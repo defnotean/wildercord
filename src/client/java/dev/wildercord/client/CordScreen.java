@@ -218,7 +218,7 @@ public class CordScreen extends Screen {
 		float s = scale();
 		int sx = Math.round(left() + searchX() * s);
 		int sy = Math.round(top() + TABS_TOP * s);
-		minecraft.textInputManager().setTextInputArea(sx, sy, sx + Math.round(SEARCH_W * s), sy + Math.round(13 * s));
+		dev.wildercord.client.compat.RenderCompat.setTextInputArea(minecraft, this, sx, sy, sx + Math.round(SEARCH_W * s), sy + Math.round(13 * s));
 		// A resize runs this again: reading the book then would undo an edit the server hasn't sent back yet.
 		if (!copied) {
 			readBook();
@@ -1694,7 +1694,7 @@ public class CordScreen extends Screen {
 				: Component.translatable("screen.wildercord.too_costly", maxMana), 0, width, WARN);
 		}
 		for (String warning : compiled.warnings()) {
-			wrap(out, Component.literal("! ").append(dev.wildercord.spell.LessonText.problem(warning)), 0, width, WARN);
+			wrap(out, Component.literal("! ").append(dev.wildercord.cast.LessonText.problem(warning)), 0, width, WARN);
 		}
 		return out;
 	}
@@ -1798,10 +1798,10 @@ public class CordScreen extends Screen {
 			wrap(out, Component.literal(text.substring(spaces)), font.width(text.substring(0, spaces)), width, TEXT);
 		}
 		if (problem != null) {
-			wrap(out, Component.literal("! ").append(dev.wildercord.spell.LessonText.problem(problem)), 0, width, WARN);
+			wrap(out, Component.literal("! ").append(dev.wildercord.cast.LessonText.problem(problem)), 0, width, WARN);
 		}
 		for (String warning : compiled.warnings()) {
-			wrap(out, Component.literal("! ").append(dev.wildercord.spell.LessonText.problem(warning)), 0, width, WARN);
+			wrap(out, Component.literal("! ").append(dev.wildercord.cast.LessonText.problem(warning)), 0, width, WARN);
 		}
 		return out;
 	}

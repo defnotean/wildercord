@@ -62,13 +62,45 @@ function Install-StagedJar([IO.FileInfo]$staged) {
         Start-Sleep -Seconds 3
     }
 
+    # Re-verify hash immediately before swapping so TOCTOU changes between check and stop cannot slip in.
+    $problem = Get-StagedJarProblem $staged
+    if ($problem) {
+        $rejected = Join-Path $staging 'rejected'
+        New-Item -ItemType Directory -Force $rejected | Out-Null
+        Move-Item -LiteralPath $staged.FullName -Destination $rejected -Force
+        if (Test-Path -LiteralPath "$($staged.FullName).sha256") { Move-Item -LiteralPath "$($staged.FullName).sha256" -Destination $rejected -Force }
+        & $Logger "rejected $($staged.Name) before swap: $problem"
+        return
+    }
+
+    $mods = Join-Path $Root 'mods'
     $old = Join-Path $Root 'old_mods'
     New-Item -ItemType Directory -Force $old | Out-Null
-    Get-ChildItem (Join-Path $Root 'mods\wildercord-*.jar') | ForEach-Object { Move-Item $_.FullName $old -Force }
-    Move-Item $staged.FullName (Join-Path $Root 'mods') -Force
-    Move-Item "$($staged.FullName).sha256" $old -Force
-    # Any older jar still waiting would otherwise be installed next time, going back a version.
-    Get-ChildItem (Join-Path $staging 'wildercord-*.jar*') -ErrorAction SilentlyContinue | ForEach-Object { Move-Item $_.FullName $old -Force }
+    $movedOld = @()
+    try {
+        Get-ChildItem (Join-Path $mods 'wildercord-*.jar') -ErrorAction SilentlyContinue | ForEach-Object {
+            $dest = Join-Path $old $_.Name
+            Move-Item -LiteralPath $_.FullName -Destination $dest -Force
+            $movedOld += $dest
+        }
+        Move-Item -LiteralPath $staged.FullName -Destination (Join-Path $mods $staged.Name) -Force
+        if (Test-Path -LiteralPath "$($staged.FullName).sha256") {
+            Move-Item -LiteralPath "$($staged.FullName).sha256" -Destination $old -Force
+        }
+    } catch {
+        Remove-Item -LiteralPath (Join-Path $mods $staged.Name) -Force -ErrorAction SilentlyContinue
+        foreach ($prev in $movedOld) {
+            if (Test-Path -LiteralPath $prev) {
+                Move-Item -LiteralPath $prev -Destination $mods -Force -ErrorAction SilentlyContinue
+            }
+        }
+        throw
+    }
+    # Move older completed jars aside so they cannot roll back a newer release; skip fresh files mid-upload.
+    $cutoff = (Get-Date).AddMinutes(-10)
+    Get-ChildItem (Join-Path $staging 'wildercord-*.jar*') -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -lt $cutoff } |
+        ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $old -Force }
     schtasks /run /tn MinecraftServer | Out-Null
     & $Logger "installed $($staged.Name) and restarted the server"
 }

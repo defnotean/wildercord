@@ -2,23 +2,38 @@ plugins {
 	id 'java'
 }
 
+def rootProps = new Properties()
+file('../../gradle.properties').withInputStream { rootProps.load(it) }
+
 group = 'dev.wildercord'
-version = '0.16.0'
+version = rootProps.getProperty('mod_version', '0.16.1-alpha')
+def geyserApiVersion = rootProps.getProperty('geyser_api_version', '2.12.1-SNAPSHOT')
 
 repositories {
 	mavenCentral()
-	maven {
-		name = 'OpenCollab'
-		url = 'https://repo.opencollab.dev/main/'
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'OpenCollab'
+				url = 'https://repo.opencollab.dev/main/'
+			}
+		}
+		filter {
+			includeGroupByRegex 'org\\.geysermc(\\..+)?'
+		}
 	}
 }
 
 dependencies {
-	compileOnly 'org.geysermc.geyser:api:2.12.1-SNAPSHOT'
+	compileOnly "org.geysermc.geyser:api:${geyserApiVersion}"
 	compileOnly 'com.google.code.gson:gson:2.11.0'
 }
 
 processResources {
+	inputs.property 'version', project.version
+	filesMatching('extension.yml') {
+		expand 'version': project.version
+	}
 	from('../../src/main/resources/wildercord-bedrock-mappings.json') {
 		into '.'
 		rename 'wildercord-bedrock-mappings.json', 'wildercord-geyser-mappings.json'
@@ -32,4 +47,5 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
 	archiveBaseName = 'wildercord-geyser-extension'
+	from('../../LICENSE')
 }

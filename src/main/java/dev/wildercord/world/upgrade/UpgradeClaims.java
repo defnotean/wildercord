@@ -35,10 +35,14 @@ public final class UpgradeClaims {
 	}
 
 	public static synchronized boolean configured(){return !PROVIDERS.isEmpty();}
-	public static synchronized Status query(ServerLevel level,UpgradePlan plan) {
-		if(PROVIDERS.isEmpty())return Status.NO_PROVIDER_CONFIGURED;
+	public static Status query(ServerLevel level,UpgradePlan plan) {
+		List<Provider> snapshot;
+		synchronized (UpgradeClaims.class) {
+			if(PROVIDERS.isEmpty())return Status.NO_PROVIDER_CONFIGURED;
+			snapshot=List.copyOf(PROVIDERS);
+		}
 		boolean unknown=false;
-		for(var provider:PROVIDERS) {
+		for(var provider:snapshot) {
 			try {
 				if(provider.id()==null || provider.id().isBlank() || provider.revision()==null || provider.revision().isBlank()){unknown=true;continue;}
 				Status status=provider.query(level,plan);

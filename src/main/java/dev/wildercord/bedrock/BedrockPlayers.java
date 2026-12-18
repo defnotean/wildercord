@@ -48,6 +48,9 @@ public final class BedrockPlayers {
 		return false;
 	}
 
+	private static volatile boolean warnedFloodgate;
+	private static volatile boolean warnedGeyser;
+
 	private static final class ApiHooks {
 		static boolean isBedrockUuid(UUID uuid) {
 			if (BedrockBridge.isFloodgateLoaded()) {
@@ -56,7 +59,11 @@ public final class BedrockPlayers {
 					if (api != null && (api.isFloodgateId(uuid) || api.isFloodgatePlayer(uuid))) {
 						return true;
 					}
-				} catch (Throwable ignored) {
+				} catch (Throwable ex) {
+					if (!warnedFloodgate) {
+						warnedFloodgate = true;
+						dev.wildercord.Wildercord.LOGGER.warn("[BedrockPlayers] Floodgate UUID lookup failed: {}", ex.toString());
+					}
 				}
 			}
 			if (BedrockBridge.isGeyserLoaded()) {
@@ -65,7 +72,11 @@ public final class BedrockPlayers {
 					if (geyser != null && geyser.connectionByUuid(uuid) != null) {
 						return true;
 					}
-				} catch (Throwable ignored) {
+				} catch (Throwable ex) {
+					if (!warnedGeyser) {
+						warnedGeyser = true;
+						dev.wildercord.Wildercord.LOGGER.warn("[BedrockPlayers] Geyser connection lookup failed: {}", ex.toString());
+					}
 				}
 			}
 			return false;

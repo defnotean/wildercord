@@ -52,6 +52,9 @@ public final class CastLock {
 			if (duration <= 0) {
 				return;
 			}
+			if (BOSS_WINDOWS.size() > 256) {
+				BOSS_WINDOWS.entrySet().removeIf(e -> now >= e.getValue().readyAt());
+			}
 			BOSS_WINDOWS.put(who.getUUID(), new PlayerWindow(now + duration, now + duration + BossRules.BOSS_HOLD_IMMUNE_TICKS));
 			UNTIL.put(who.getUUID(), now + duration);
 			interrupt(who, duration);

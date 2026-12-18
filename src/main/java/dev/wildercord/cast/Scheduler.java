@@ -57,7 +57,17 @@ public final class Scheduler {
 	private static long clock;
 	private static final List<LandWatch> LAND = new ArrayList<>();
 
+	private static final int MAX_PENDING = 16_384;
+	private static long lastOverflowWarn;
+
 	public static void later(int ticks, Runnable action) {
+		if (pending() >= MAX_PENDING) {
+			if (clock - lastOverflowWarn >= 100L) {
+				lastOverflowWarn = clock;
+				dev.wildercord.Wildercord.LOGGER.warn("Scheduler pending task ceiling ({}) reached; dropping extra scheduled callback", MAX_PENDING);
+			}
+			return;
+		}
 		TASKS.computeIfAbsent(clock + Math.max(1, ticks), k -> new ArrayList<>()).add(Effects.carryContext(action));
 	}
 
@@ -72,6 +82,7 @@ public final class Scheduler {
 
 	/** Fires once the player has left the ground and touched it again, within {@code timeout} ticks. */
 	public static void onLand(LivingEntity player, int timeout, Consumer<Vec3> action) {
+		if (LAND.size() >= MAX_PENDING) return;
 		LandWatch watch = new LandWatch(player, timeout, action);
 		watch.airborne = !player.onGround();
 		LAND.add(watch);
@@ -79,11 +90,13 @@ public final class Scheduler {
 
 	/** Fires once, when the player's health first drops below 30% within {@code timeout} ticks. */
 	public static void onLowHealth(LivingEntity player, int timeout, Runnable action) {
+		if (HURT.size() >= MAX_PENDING) return;
 		HURT.add(new HurtWatch(player, timeout, attacker -> action.run(), true));
 	}
 
 	/** Fires once, the next time the player takes damage within {@code timeout} ticks; gets the attacker (or null). */
 	public static void onHurt(LivingEntity player, int timeout, Consumer<net.minecraft.world.entity.LivingEntity> action) {
+		if (HURT.size() >= MAX_PENDING) return;
 		HURT.add(new HurtWatch(player, timeout, action, false));
 	}
 

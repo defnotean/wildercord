@@ -49,6 +49,9 @@ public final class SovereignAltarBlockEntity extends BlockEntity {
 			return;
 		}
 		if (bossUuid != null) {
+			if (!server.isPositionEntityTicking(worldPosition)) {
+				return;
+			}
 			Entity existing = server.getEntity(bossUuid);
 			if (existing == null || !existing.isAlive()) {
 				bossUuid = null;
@@ -94,6 +97,9 @@ public final class SovereignAltarBlockEntity extends BlockEntity {
 		boolean offering = stack.is(OceanItems.LEVIATHAN_HEART_PEARL)
 			|| (stack.is(OceanItems.ABYSSAL_PEARL) && stack.getCount() >= 3);
 		if (offering || sp.isCreative()) {
+			if (summonThalassor(server) == null) {
+				return InteractionResult.FAIL;
+			}
 			if (!sp.isCreative()) {
 				if (stack.is(OceanItems.LEVIATHAN_HEART_PEARL)) {
 					stack.shrink(1);
@@ -101,7 +107,6 @@ public final class SovereignAltarBlockEntity extends BlockEntity {
 					stack.shrink(3);
 				}
 			}
-			summonThalassor(server);
 			sp.sendSystemMessage(Component.translatable("message.wildercord.sovereign_altar.summoned")
 				.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD));
 			return InteractionResult.SUCCESS;
@@ -122,7 +127,9 @@ public final class SovereignAltarBlockEntity extends BlockEntity {
 		if (boss == null) return null;
 		boss.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 3.0, worldPosition.getZ() + 0.5);
 		boss.setArenaCenter(worldPosition);
-		server.addFreshEntity(boss);
+		if (!server.addFreshEntity(boss)) {
+			return null;
+		}
 		this.bossUuid = boss.getUUID();
 		this.initialSpawnDone = true;
 		this.respawnTicksRemaining = -1;

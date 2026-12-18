@@ -92,6 +92,11 @@ public final class BondGlow {
 		onGround = false;
 	}
 
+	static void restore(Look prevLook, boolean prevOnGround) {
+		current = prevLook;
+		onGround = prevOnGround;
+	}
+
 	// ------------------------------------------------------------------ whose and how
 
 	/** Carries {@code avatar}'s part in its blade's glow into its render state. */

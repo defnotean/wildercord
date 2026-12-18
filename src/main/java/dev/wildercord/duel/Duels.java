@@ -219,7 +219,7 @@ public final class Duels {
 				return true;
 			}
 			// A duellist harms nobody but their opponent: no other player, and no other player's pet.
-			Player owner = entity instanceof Player p ? p : entity instanceof OwnableEntity ownable && ownable.getOwner() instanceof Player o ? o : null;
+			Player owner = entity instanceof Player p ? p : entity instanceof OwnableEntity ownable && ownable.getRootOwner() instanceof Player o ? o : null;
 			Active mine = BY_PLAYER.get(attacker.getUUID());
 			if (mine != null && owner != null && owner != attacker && (entity != owner || !mine.duel.involves(owner.getUUID()))) {
 				return false;

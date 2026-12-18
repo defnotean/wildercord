@@ -169,6 +169,7 @@ public final class WildercordClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.level == null) {
 				// Out of the world: these let go of everything they remembered about it.
+				ChargeCircles.tick(client);
 				ArchiveAmbience.tick(client);
 				WellstoneHalo.tick(client);
 				dev.wildercord.client.fx.StormSky.tick(client);

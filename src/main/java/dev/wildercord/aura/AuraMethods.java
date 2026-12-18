@@ -32,6 +32,7 @@ public final class AuraMethods {
 	private static final Map<UUID, Asked> ASKED = new HashMap<>();
 
 	static void init() {
+		dev.wildercord.ServerState.resetOnStop(ASKED);
 		BreathingManualItem.init();
 		// Every method's manual in the mod's creative tab, after the Torn Page.
 		CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, dev.wildercord.Wildercord.id("wildercord")))

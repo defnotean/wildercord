@@ -512,6 +512,8 @@ def main(argv=None) -> int:
     parser.add_argument("--strict", action="store_true",
                         help="select all when a changed class is also reachable from mod entrypoints/mixins")
     args = parser.parse_args(argv)
+    if args.since and args.since.startswith("-"):
+        parser.error("--since must be a git ref and cannot start with '-'")
 
     root = ROOT
     build_dir = (root / args.build_dir).resolve()

@@ -71,6 +71,9 @@ public final class ResonantStrikes {
 		if (counter != null && !counter.permits(target)) return false;
 		answering=true;
 		try {
+			Cast identity=scoped!=null?scoped:cast!=null?cast:new Cast(mage);
+			if (identity.hasConsequences() && (!identity.alive() || !identity.admits(target))) return false;
+			if (counter != null && !counter.permits(target)) return false;
 			Aura.spend(striker,ResonantRules.COST,"resonant_strike");
 			if (counter != null && !counter.permits(target)) return false;
 			String name=ResonantRules.name(pair.spell().element(),pair.blade().element());
@@ -79,7 +82,6 @@ public final class ResonantStrikes {
 			extra *= (float)(target instanceof Player ? Config.get().pvpDamageScale() : 1);
 			extra *= (float)Math.max(0,Config.get().aura().damageScale());
 			extra=Math.min(extra,target instanceof Player?.75F:3F);
-			Cast identity=scoped!=null?scoped:cast!=null?cast:new Cast(mage);
 			if (identity.hasConsequences() && (!identity.alive() || !identity.admits(target))) return false;
 			SpellDefence.resonantHurt(identity,target,extra);
 			if (counter != null && !counter.afterDamage(target)) return false;

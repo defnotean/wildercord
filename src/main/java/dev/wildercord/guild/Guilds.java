@@ -256,10 +256,10 @@ public final class Guilds {
 	}
 
 	private static int accept(ServerPlayer player, Kind kind) {
-		Invite invite = ledger(player.level().getServer()).takeInvite(player.getUUID(), kind);
-		if (invite == null || invite.until() < player.level().getServer().overworld().getGameTime()) return refuse(player, kind, "no_invite");
 		if (!eligible(player, kind)) return refuse(player, kind, "eligible");
 		Ledger ledger = ledger(player.level().getServer());
+		Invite invite = ledger.takeInvite(player.getUUID(), kind);
+		if (invite == null || invite.until() < player.level().getServer().overworld().getGameTime()) return refuse(player, kind, "no_invite");
 		ledger.remember(player.getUUID(), player.getGameProfile().name());
 		Result result = ledger.change(r -> r.join(player.getUUID(), invite.guild(), kind));
 		if (result != Result.OK) return refuse(player, kind, result);

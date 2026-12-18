@@ -291,6 +291,26 @@ public final class WildercordKeys {
 			while (aura.consumeClick()) {
 				// Discarded.
 			}
+			while (next.consumeClick()) {
+				// Discarded.
+			}
+			while (open.consumeClick()) {
+				// Discarded.
+			}
+			while (backpack.consumeClick()) {
+				// Discarded.
+			}
+			while (nextLoadout.consumeClick()) {
+				// Discarded.
+			}
+			while (silk.consumeClick()) {
+				// Discarded.
+			}
+			for (KeyMapping k : CAST_N) {
+				while (k.consumeClick()) {
+					// Discarded.
+				}
+			}
 		}
 		boolean playing = client.player != null && client.player.isAlive() && client.gui.screen() == null;
 		RelayClient.beginTick(client);

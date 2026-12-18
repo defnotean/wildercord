@@ -99,25 +99,58 @@ public final class BedrockGeoRig {
 			out[outOffset + 1] = Mth.lerp(alpha, values[i0 + 1], values[i1 + 1]);
 			out[outOffset + 2] = Mth.lerp(alpha, values[i0 + 2], values[i1 + 2]);
 		}
+
+		void sampleQuat(float t, Quaternionf out, Quaternionf q0, Quaternionf q1) {
+			if (times.length == 0) {
+				out.identity();
+				return;
+			}
+			if (times.length == 1 || t <= times[0]) {
+				out.rotationZYX(values[2] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[0] * Mth.DEG_TO_RAD);
+				return;
+			}
+			int last = times.length - 1;
+			if (t >= times[last]) {
+				int base = last * 3;
+				out.rotationZYX(values[base + 2] * Mth.DEG_TO_RAD, values[base + 1] * Mth.DEG_TO_RAD, values[base] * Mth.DEG_TO_RAD);
+				return;
+			}
+			int lo = 0;
+			int hi = last;
+			while (lo + 1 < hi) {
+				int mid = (lo + hi) >>> 1;
+				if (times[mid] <= t) lo = mid;
+				else hi = mid;
+			}
+			float span = times[hi] - times[lo];
+			float alpha = span > 1.0e-6F ? (t - times[lo]) / span : 0.0F;
+			int i0 = lo * 3;
+			int i1 = hi * 3;
+			q0.rotationZYX(values[i0 + 2] * Mth.DEG_TO_RAD, values[i0 + 1] * Mth.DEG_TO_RAD, values[i0] * Mth.DEG_TO_RAD);
+			q1.rotationZYX(values[i1 + 2] * Mth.DEG_TO_RAD, values[i1 + 1] * Mth.DEG_TO_RAD, values[i1] * Mth.DEG_TO_RAD);
+			out.set(q0).slerp(q1, alpha);
+		}
 	}
 
 	private record Clip(float length, boolean loop, Track[] rotTracks, Track[] posTracks) {
-		void sample(float timeSec, float[] rotOut, float[] posOut, float weight) {
+		void sample(float timeSec, Quaternionf[] quatOut, float[] posOut, float weight, boolean blend,
+					float[] tmpVec, Quaternionf qSample, Quaternionf q0, Quaternionf q1) {
 			float t = loop && length > 0.0F ? (timeSec % length + length) % length : Mth.clamp(timeSec, 0.0F, length);
-			float[] tmp = new float[3];
 			for (int i = 0; i < rotTracks.length; i++) {
 				int o = i * 3;
 				if (rotTracks[i] != null) {
-					rotTracks[i].sample(t, tmp, 0);
-					rotOut[o] += tmp[0] * weight;
-					rotOut[o + 1] += tmp[1] * weight;
-					rotOut[o + 2] += tmp[2] * weight;
+					rotTracks[i].sampleQuat(t, qSample, q0, q1);
+					if (!blend) {
+						quatOut[i].set(qSample);
+					} else {
+						quatOut[i].slerp(qSample, weight);
+					}
 				}
 				if (posTracks[i] != null) {
-					posTracks[i].sample(t, tmp, 0);
-					posOut[o] += tmp[0] * weight;
-					posOut[o + 1] += tmp[1] * weight;
-					posOut[o + 2] += tmp[2] * weight;
+					posTracks[i].sample(t, tmpVec, 0);
+					posOut[o] += tmpVec[0] * weight;
+					posOut[o + 1] += tmpVec[1] * weight;
+					posOut[o + 2] += tmpVec[2] * weight;
 				}
 			}
 		}
@@ -126,15 +159,27 @@ public final class BedrockGeoRig {
 	private final List<BoneNode> roots;
 	private final int boneCount;
 	private final Map<String, Clip> clips;
-	private final float[] rotBuffer;
+	private final Quaternionf[] quatBuffer;
 	private final float[] posBuffer;
-	private final Quaternionf tmpQuat = new Quaternionf();
+	private final float[] scratchVec = new float[3];
+	private final Quaternionf scratchSample = new Quaternionf();
+	private final Quaternionf scratchQ0 = new Quaternionf();
+	private final Quaternionf scratchQ1 = new Quaternionf();
+	private final PoseStack scratchStack = new PoseStack();
+	private String lastBaseClip;
+	private float lastBaseSec = Float.NaN;
+	private String lastActionClip;
+	private float lastActionSec = Float.NaN;
+	private float lastActionWeight = Float.NaN;
 
 	private BedrockGeoRig(List<BoneNode> roots, int boneCount, Map<String, Clip> clips) {
 		this.roots = roots;
 		this.boneCount = boneCount;
 		this.clips = clips;
-		this.rotBuffer = new float[boneCount * 3];
+		this.quatBuffer = new Quaternionf[boneCount];
+		for (int i = 0; i < boneCount; i++) {
+			this.quatBuffer[i] = new Quaternionf();
+		}
 		this.posBuffer = new float[boneCount * 3];
 	}
 
@@ -349,19 +394,44 @@ public final class BedrockGeoRig {
 		}
 	}
 
-	public synchronized void poseClip(String baseClip, float baseTimeSec, String actionClip, float actionTimeSec, float actionWeight) {
-		java.util.Arrays.fill(rotBuffer, 0.0F);
+	private void poseClip(String baseClip, float baseTimeSec, String actionClip, float actionTimeSec, float actionWeight) {
+		if (java.util.Objects.equals(lastBaseClip, baseClip)
+				&& lastBaseSec == baseTimeSec
+				&& java.util.Objects.equals(lastActionClip, actionClip)
+				&& lastActionSec == actionTimeSec
+				&& lastActionWeight == actionWeight) {
+			return;
+		}
+		lastBaseClip = baseClip;
+		lastBaseSec = baseTimeSec;
+		lastActionClip = actionClip;
+		lastActionSec = actionTimeSec;
+		lastActionWeight = actionWeight;
+		for (int i = 0; i < boneCount; i++) {
+			quatBuffer[i].identity();
+		}
 		java.util.Arrays.fill(posBuffer, 0.0F);
 		Clip base = clips.get(baseClip);
 		Clip action = actionClip != null ? clips.get(actionClip) : null;
 		float wAct = action != null ? Mth.clamp(actionWeight, 0.0F, 1.0F) : 0.0F;
 		float wBase = 1.0F - wAct;
 		if (base != null && wBase > 0.001F) {
-			base.sample(baseTimeSec, rotBuffer, posBuffer, wBase);
+			base.sample(baseTimeSec, quatBuffer, posBuffer, wBase, false, scratchVec, scratchSample, scratchQ0, scratchQ1);
 		}
 		if (action != null && wAct > 0.001F) {
-			action.sample(actionTimeSec, rotBuffer, posBuffer, wAct);
+			// When base was skipped (wBase <= 0.001F), write action directly at full weight.
+			action.sample(actionTimeSec, quatBuffer, posBuffer, wAct, base != null && wBase > 0.001F, scratchVec, scratchSample, scratchQ0, scratchQ1);
 		}
+	}
+
+	public synchronized void poseAndSubmit(
+		String baseClip, float baseTimeSec, String actionClip, float actionTimeSec, float actionWeight,
+		PoseStack.Pose rootPose, VertexConsumer consumer, int light, int overlay, int color
+	) {
+		poseClip(baseClip, baseTimeSec, actionClip, actionTimeSec, actionWeight);
+		scratchStack.last().pose().set(rootPose.pose());
+		scratchStack.last().normal().set(rootPose.normal());
+		submit(scratchStack, consumer, light, overlay, color);
 	}
 
 	public synchronized void poseAndSubmit(
@@ -372,7 +442,7 @@ public final class BedrockGeoRig {
 		submit(stack, consumer, light, overlay, color);
 	}
 
-	public synchronized void submit(PoseStack stack, VertexConsumer consumer, int light, int overlay, int color) {
+	private void submit(PoseStack stack, VertexConsumer consumer, int light, int overlay, int color) {
 		for (BoneNode root : roots) {
 			drawBone(root, stack, consumer, light, overlay, color);
 		}
@@ -381,23 +451,24 @@ public final class BedrockGeoRig {
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int color) {
 		int off = node.index * 3;
 		stack.pushPose();
-		stack.translate(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
-		float rx = rotBuffer[off];
-		float ry = rotBuffer[off + 1];
-		float rz = rotBuffer[off + 2];
-		if (rx != 0.0F || ry != 0.0F || rz != 0.0F) {
-			RenderCompat.rotate(stack, tmpQuat.rotationZYX(rz * Mth.DEG_TO_RAD, ry * Mth.DEG_TO_RAD, rx * Mth.DEG_TO_RAD));
+		try {
+			stack.translate(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
+			Quaternionf q = quatBuffer[node.index];
+			if (q.x != 0.0F || q.y != 0.0F || q.z != 0.0F || q.w != 1.0F) {
+				RenderCompat.rotate(stack, q);
+			}
+			PoseStack.Pose pose = stack.last();
+			for (BakedQuad quad : node.quads) {
+				consumer.addVertex(pose, quad.x0, quad.y0, quad.z0).setColor(color).setUv(quad.u0, quad.v0).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				consumer.addVertex(pose, quad.x1, quad.y1, quad.z1).setColor(color).setUv(quad.u0, quad.v1).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				consumer.addVertex(pose, quad.x2, quad.y2, quad.z2).setColor(color).setUv(quad.u1, quad.v1).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				consumer.addVertex(pose, quad.x3, quad.y3, quad.z3).setColor(color).setUv(quad.u1, quad.v0).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+			}
+			for (BoneNode child : node.children) {
+				drawBone(child, stack, consumer, light, overlay, color);
+			}
+		} finally {
+			stack.popPose();
 		}
-		PoseStack.Pose pose = stack.last();
-		for (BakedQuad q : node.quads) {
-			consumer.addVertex(pose, q.x0, q.y0, q.z0).setColor(color).setUv(q.u0, q.v0).setOverlay(overlay).setLight(light).setNormal(pose, q.nx, q.ny, q.nz);
-			consumer.addVertex(pose, q.x1, q.y1, q.z1).setColor(color).setUv(q.u0, q.v1).setOverlay(overlay).setLight(light).setNormal(pose, q.nx, q.ny, q.nz);
-			consumer.addVertex(pose, q.x2, q.y2, q.z2).setColor(color).setUv(q.u1, q.v1).setOverlay(overlay).setLight(light).setNormal(pose, q.nx, q.ny, q.nz);
-			consumer.addVertex(pose, q.x3, q.y3, q.z3).setColor(color).setUv(q.u1, q.v0).setOverlay(overlay).setLight(light).setNormal(pose, q.nx, q.ny, q.nz);
-		}
-		for (BoneNode child : node.children) {
-			drawBone(child, stack, consumer, light, overlay, color);
-		}
-		stack.popPose();
 	}
 }

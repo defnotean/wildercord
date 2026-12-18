@@ -100,6 +100,11 @@ public final class TideEffects {
 	/** When each creature's Diver's Hands ends. */
 	private static final Map<UUID, Long> DIVING = new ConcurrentHashMap<>();
 
+	public static void clear() {
+		MARKERS.clear();
+		DIVING.clear();
+	}
+
 	public static void apply(Cast cast, SpellPlan.EffectNode node, Cast.Hit hit, List<LivingEntity> helped, double power, double duration,
 			int amplify, boolean passive) {
 		ServerLevel level = cast.level;

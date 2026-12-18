@@ -69,6 +69,8 @@ public abstract class BondedBladeSmithingMixin extends ItemCombinerMenu {
 		if (BondedBlades.bonded(right) || right.has(dev.wildercord.aura.RuneEtchings.RUNE)) {
 			resultSlots.setItem(0, ItemStack.EMPTY);
 			cost.set(0);
+			repairItemCountCost = 0;
+			onlyRenaming = false;
 			return;
 		}
 		if (result.isEmpty() || !BondedBlades.bonded(left) || BondedBlades.bond(left).shownName().isEmpty()) {
@@ -85,6 +87,8 @@ public abstract class BondedBladeSmithingMixin extends ItemCombinerMenu {
 			if (ItemStack.isSameItemSameComponents(kept, left)) {
 				resultSlots.setItem(0, ItemStack.EMPTY);
 				cost.set(0);
+				repairItemCountCost = 0;
+				onlyRenaming = false;
 			} else {
 				resultSlots.setItem(0, kept);
 			}

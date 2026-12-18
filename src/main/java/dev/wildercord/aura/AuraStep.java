@@ -149,7 +149,7 @@ public final class AuraStep {
 				next = up;
 				box = raised;
 			}
-			if (DungeonWards.warded(level, BlockPos.containing(next)) != warded || !level.getWorldBorder().isWithinBounds(next.x, next.z)
+			if (crossesWard(level, box, warded) || !level.getWorldBorder().isWithinBounds(next.x, next.z)
 					|| level.getBlockStates(box.inflate(0, 0.25, 0)).anyMatch(s -> s.getFluidState().is(FluidTags.LAVA) || s.is(BlockTags.FIRE))) {
 				break;
 			}
@@ -157,6 +157,17 @@ public final class AuraStep {
 			at = next;
 		}
 		return points;
+	}
+
+	private static boolean crossesWard(ServerLevel level, AABB box, boolean startWarded) {
+		for (double cx : new double[] {box.minX, box.maxX}) {
+			for (double cz : new double[] {box.minZ, box.maxZ}) {
+				if (DungeonWards.warded(level, BlockPos.containing(cx, box.minY, cz)) != startWarded) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** The dash itself: a few short teleports, the afterimages, light along the way, and a moment no harm can touch. */
@@ -177,12 +188,17 @@ public final class AuraStep {
 		// The swing straight after it is a step cut, for sword strings.
 		SwordStrings.cue(player, StringReader.Cue.STEP);
 		int ticks = AuraRules.STEP_TICKS;
+		boolean startWarded = DungeonWards.warded(level, BlockPos.containing(from));
 		for (int i = 1; i <= ticks; i++) {
 			Vec3 point = path.get(Math.min(path.size() - 1, (int) Math.round((path.size() - 1) * i / (double) ticks)));
 			Vec3 prev = path.get(Math.min(path.size() - 1, (int) Math.round((path.size() - 1) * (i - 1) / (double) ticks)));
 			boolean last = i == ticks;
 			Scheduler.later(i - 1, () -> {
 				if (!player.isAlive() || player.level() != level || player.isPassenger()) {
+					return;
+				}
+				AABB targetBox = player.getBoundingBox().move(point.subtract(player.position()));
+				if (!level.noCollision(player, targetBox) || crossesWard(level, targetBox, startWarded)) {
 					return;
 				}
 				// The view stays where the player has it: only the body moves.

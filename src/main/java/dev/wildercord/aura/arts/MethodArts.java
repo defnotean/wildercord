@@ -140,5 +140,6 @@ public final class MethodArts {
 		ArtFields.clear();
 		ArtWards.clear();
 		ArtBlocks.clear();
+		dev.wildercord.aura.MethodsBCoating.clear();
 	}
 }

@@ -57,10 +57,16 @@ public final class BedrockHud {
 				}
 			}
 		});
-		ServerDisconnects.register((handler, server) -> TRACKED_WAYPOINTS.remove(handler.player.getUUID()));
+		ServerDisconnects.register((handler, server) -> {
+			UUID id = handler.player.getUUID();
+			TRACKED_WAYPOINTS.remove(id);
+			BedrockMappings.clearPendingMenuRows(id);
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			tickCounter = 0;
 			TRACKED_WAYPOINTS.clear();
+			DISABLED.clear();
+			BedrockMappings.clearAllPendingMenuRows();
 		});
 	}
 

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = RegistrySyncManager.class, remap = false)
 public final class BedrockRegistrySyncMixin {
-	@Inject(method = "configureClient", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "configureClient", at = @At("HEAD"), cancellable = true, require = 0)
 	private static void wildercord$skipBedrockRegistrySync(
 		ServerConfigurationPacketListenerImpl handler,
 		MinecraftServer server,

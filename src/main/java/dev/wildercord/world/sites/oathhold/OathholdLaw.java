@@ -181,13 +181,27 @@ public final class OathholdLaw {
 			CityLedger ledger = ledger(level.getServer());
 			ItemStack held = server.getItemInHand(hand);
 			if (!server.isSpectator() && held.getItem() instanceof BlockItem bi) {
-				BlockPos placedPos = pos.relative(hit.getDirection());
-				ledger.markPlaced(placedPos.asLong());
-				if (bi.getBlock() == Blocks.TNT) {
-					OathholdJustice.recordTntPlaced(server, placedPos, level.getGameTime());
+				BlockPos placedPos = state.canBeReplaced() ? pos : pos.relative(hit.getDirection());
+				if (level.dimension() == Level.OVERWORLD
+						&& findContainingCity(level, placedPos).isPresent()
+						&& level.getBlockState(placedPos).canBeReplaced()) {
+					Block expectedBlock = bi.getBlock();
+					BlockPos target = placedPos.immutable();
+					ledger.markPlaced(target.asLong());
+					level.getServer().execute(() -> {
+						if (!level.hasChunkAt(target)) {
+							return;
+						}
+						if (!level.getBlockState(target).is(expectedBlock)) {
+							ledger.consumePlaced(target.asLong());
+						} else if (expectedBlock == Blocks.TNT) {
+							OathholdJustice.recordTntPlaced(server, target, level.getGameTime());
+						}
+					});
 				}
 			}
-			if (!server.isSpectator() && state.is(Blocks.TNT) && (held.is(Items.FLINT_AND_STEEL) || held.is(Items.FIRE_CHARGE))) {
+			if (!server.isSpectator() && state.is(Blocks.TNT) && findContainingCity(level, pos).isPresent()
+					&& (held.is(Items.FLINT_AND_STEEL) || held.is(Items.FIRE_CHARGE))) {
 				OathholdJustice.recordTntPlaced(server, pos, level.getGameTime());
 			}
 			if (!server.isCreative() && !server.isSpectator()
@@ -209,10 +223,11 @@ public final class OathholdLaw {
 			if (!(world instanceof ServerLevel level) || !(player instanceof ServerPlayer server)) {
 				return true;
 			}
+			boolean probing = dev.wildercord.cast.Casters.probing();
 			if (OathholdJustice.isImprisoned(server) || OathholdJustice.isProtectedPrisonBlock(level.getServer(), pos)) {
 				return false;
 			}
-			if (OathholdQuests.onBlockBroken(level, server, pos, state)) {
+			if (!probing && OathholdQuests.onBlockBroken(level, server, pos, state)) {
 				return true;
 			}
 			if (server.isCreative() || server.isSpectator()) {
@@ -222,6 +237,12 @@ public final class OathholdLaw {
 				return true;
 			}
 			CityLedger ledger = ledger(level.getServer());
+			if (probing) {
+				if (ledger.isPlaced(pos.asLong()) || state.isAir() || state.canBeReplaced()) {
+					return true;
+				}
+				return false;
+			}
 			if (ledger.consumePlaced(pos.asLong())) {
 				return true;
 			}

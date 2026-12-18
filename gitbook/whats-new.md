@@ -1,3 +1,19 @@
+# What's staged in 0.17.0: Trials of the Sovereign
+
+*Staged on `main` (current release tag is `v0.16.1-alpha`).* Install `wildercord-0.17.0-alpha+mc26.3.jar` on the server and every client once released, with Fabric API 0.161.0+26.3 and Fabric Loader 0.19.5 or newer. Back up your worlds first.
+
+- **Two Living Custom Biomes & Sanctum Wayfinder**: explore **Astral Ley-Glade** (Leybloom Clusters, Leyweaver Moths) and **Cinder Caldera** (Caldera Slag Vents, Cinderhounds), and track Sanctums with the **Sanctum Wayfinder**.
+- **[Three Co-Op Trial Sanctums & Bosses](world/coop-trials.md)**: battle **Vaelkhor** (Leyline Sanctum), **Kharvok** (Ashen Crucible, 37-bone rig), and **Nyxara** (Astral Eclipse Vault, 40-bone rig) with instanced Trial Treasuries, **Sovereign's Mantle**, and **Empowered Apex Mode**.
+- **BedrockGeoRig Overhaul & Version Handshake**: upgraded **The Archivist**, **Thalassor**, and **The Cinder Warden** to smooth `BedrockGeoRig` models, added bidirectional outdated-client warnings, and added multi-owner `"owners"` array support to `CinnamonConfig`.
+
+# What's new in 0.16.1: Crossplay & Oathbound Techniques
+
+Install `wildercord-0.16.1-alpha+mc26.3.jar` on the server and every client, with Fabric API 0.161.0+26.3 and Fabric Loader 0.19.5 or newer. This update adds items, a data component, and a worldgen structure, so **0.16.0-alpha clients must update before joining**. Back up your worlds first.
+
+- **Java + Bedrock / Console Crossplay Bridge**: optional Geyser/Floodgate bridge covering server-side localization (`9,465` strings), `1,045` sounds, tooltips, written books, chest/altar/board bridges, waypoint compass HUD, and Cumulus forms.
+- **Oathbound Knights 52 Techniques & Schematic Houses**: shared technique choreography across all four Oathbound Champion Knights, rotating `house1.schem` / `house2.schem` residences in Oathhold, and Watch Stockade tuning.
+- **Sacred Pig Quest & Placement Fixes**: boss-drop map quest leading to `wilds_sacred_pig_village`, plus neighboring-chunk dungeon ward scans and submerged Deep Ocean placement fixes.
+
 # What's new in 0.16.0: Sovereigns & Seas
 
 Install `wildercord-0.16.0-alpha+mc26.3.jar` on the server and every client, with Fabric API 0.161.0+26.3 and Fabric Loader 0.19.5 or newer. This update adds entities, structures, items, blocks and packets, so **0.15.x clients must update before joining**. Back up your worlds first.
@@ -17,7 +33,7 @@ Install `wildercord-0.16.0-alpha+mc26.3.jar` on the server and every client, wit
 ![The pocket-watch White Rabbit leading through the forest toward a gnarled Hollow Ancient Tree doorway](https://raw.githubusercontent.com/defnotean/wildercord/main/wiki/assets/images/white-rabbit-tree.jpg)
 
 - **[Cinnamon Upgrades](companions/cinnamon.md)**: Cinnamon heals injured owners and party members below 65% health, grows permanently to 3× size and strength with **Cinnamon's Grand Bow**, and carries up to 4 riders with shared 54-slot side chests, flight, and passive bolts using **Cinnamon's Flying Harness** (pausing 2–3s when hit).
-- **Boss Survivability, Arena Respawns, Readable Fire FX & Structure Non-Overlap**: raised boss health pools (past the vanilla `1,024` HP cap), enabled arena boss respawns (`LairRespawns`), replaced obscuring custom-mob fire overlays with low perimeter embers (`CustomMobFireFx`), and added global `StructureClearance` checks across all 89 structure sets so buildings never spawn inside each other.
+- **Boss Survivability, Arena Respawns, Readable Fire FX & Structure Non-Overlap**: raised boss health pools (past the vanilla `1,024` HP cap), enabled arena boss respawns (`LairRespawns`), replaced obscuring custom-mob fire overlays with low perimeter embers (`CustomMobFireFx`), and added global `StructureClearance` checks across all 93 structure sets so buildings never spawn inside each other.
 
 # What's new in 0.15.0: Shrine & Sakura
 

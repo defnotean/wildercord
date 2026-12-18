@@ -1,9 +1,6 @@
 package dev.wildercord.spell;
 
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Minecraft-free grammar, entitlement and timing contract for the first authored lesson pack:
@@ -77,40 +74,14 @@ public final class LessonPackRules {
         if (lesson != null) return maximum == 0 ? List.of() : List.of(lesson.id);
         return ExciseRules.boundedIds(ids, maximum);
     }
-    public static boolean containsIds(List<String> ids) { return lessonOfIds(ids) != null; }
-    /** The first pack lesson named anywhere in these ids. Unreadable or oversized composites fail closed as Tollgate. */
-    public static Lesson lessonOfIds(List<String> ids) {
-        int found = scan(ids);
-        return found == NONE ? null : found == MALFORMED ? Lesson.TOLLGATE : ALL.get(found);
-    }
-    /** An unreadable or oversized composite: kept out of every other path, but never named as any one lesson to the player. */
-    public static boolean malformedIds(List<String> ids) { return scan(ids) == MALFORMED; }
-    private static final int NONE = -1, MALFORMED = -2;
-    private static int scan(List<String> ids) {
-        ArrayDeque<String> pending = new ArrayDeque<>();
-        for (String id : ids) {
-            if (id == null) return MALFORMED;
-            pending.add(id);
-        }
-        int remaining = Knots.MAX_ID_LENGTH * 8;
-        while (!pending.isEmpty()) {
-            String id = pending.removeFirst();
-            if (IDS.contains(id)) return byRune(id).ordinal();
-            boolean knot = Knots.isKnot(id), woven = WovenRunes.isWoven(id);
-            if (!knot && !woven) continue;
-            if (id.length() > Knots.MAX_ID_LENGTH || (remaining -= id.length()) < 0) return MALFORMED;
-            byte[] bytes = Knots.decode(id.substring((knot ? Knots.PREFIX : WovenRunes.PREFIX).length()));
-            if (bytes == null) return MALFORMED;
-            String body = new String(bytes, StandardCharsets.UTF_8);
-            if (knot && body.contains("|")) body = body.substring(0, body.indexOf('|'));
-            if (body.isEmpty()) return MALFORMED;
-            for (String part : body.split(knot ? "," : "\n", -1)) {
-                if (part.isEmpty()) return MALFORMED;
-                pending.addLast(knot && !part.contains(":") ? "wildercord:" + part : part);
-            }
-        }
-        return NONE;
-    }
+	public static boolean containsIds(List<String> ids) { return LessonIdScan.scan(ids).pack() != null; }
+	/** The first pack lesson named anywhere in these ids. Unreadable or oversized composites fail closed as Tollgate. */
+	public static Lesson lessonOfIds(List<String> ids) {
+		LessonIdScan.Result found = LessonIdScan.scan(ids);
+		return found.malformed() ? Lesson.TOLLGATE : found.pack();
+	}
+	/** An unreadable or oversized composite: kept out of every other path, but never named as any one lesson to the player. */
+	public static boolean malformedIds(List<String> ids) { return LessonIdScan.scan(ids).malformed(); }
     /** Consent: while the gap is open a crouch refuses; only after it, and never while crouching, may the ally be reeled. */
     public static boolean consentOpen(long threaded, long now) { return now >= threaded && now - threaded < CONSENT_TICKS; }
     public static boolean mayReel(long threaded, long now, boolean crouching) { return !crouching && now >= threaded && now - threaded >= CONSENT_TICKS; }

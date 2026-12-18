@@ -25,6 +25,11 @@ public final class MethodsBCoating {
 	/** True while an echo lands, so an echo never echoes itself. */
 	private static boolean echoing;
 
+	public static void clear() {
+		GLINTED.clear();
+		echoing = false;
+	}
+
 	/** Whether {@code method} is one of the pack's (its passive worked here). */
 	public static boolean handles(String method) {
 		return MethodsBPack.METHODS.contains(method);

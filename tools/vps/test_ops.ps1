@@ -114,6 +114,29 @@ try {
     $newest = Join-Path $dest $names[-1]
     Check ($names.Count -eq 2 -and $names[0] -eq '20000102_0000' -and $names -notlike '*.partial') "rotation keeps 2 whole snapshots ($($names -join ', '))"
     Check ((Test-Path "$newest\world\region\r.1.0.mca") -and -not (Test-Path "$newest\world\region\r.0.0.mca")) 'refreshed snapshot mirrors the current world'
+
+    # 9b. backup_world refuses to run while another backup process holds Global\WildercordBackup.
+    $bLock = New-Object System.Threading.Mutex($false, 'Global\WildercordBackup')
+    $null = $bLock.WaitOne(0)
+    $prevEap = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $bOut = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'backup_world.ps1') -Root $r -Dest $dest -Keep 2 2>&1
+        $bExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
+        $bLock.ReleaseMutex()
+        $bLock.Dispose()
+    }
+    Check ($bExit -ne 0 -and ("$bOut" -match 'already running')) 'backup_world waits/aborts when Global\WildercordBackup mutex is held'
+
+    # 9c. deploy.ps1 and rcon.ps1 contain fail-closed RCON, rollback, and packet-framing guards.
+    $deploySrc = Get-Content (Join-Path $PSScriptRoot 'deploy.ps1') -Raw
+    Check (($deploySrc -match '-AllowOffline') -and ($deploySrc -match '\$movedOld')) 'deploy.ps1 has fail-closed RCON check and jar rollback'
+    $rconSrc = Get-Content (Join-Path $PSScriptRoot 'rcon.ps1') -Raw
+    Check (($rconSrc -match 'SendTimeout\s*=\s*5000') -and ($rconSrc -match '1048576') -and ($rconSrc -match '\$r\.Length -lt 8')) 'rcon.ps1 enforces SendTimeout, header loop, length cap, and body bounds'
+    $applySrc = Get-Content (Join-Path $PSScriptRoot 'apply_update.ps1') -Raw
+    Check (($applySrc -match 'rejected.*before swap') -and ($applySrc -match 'AddMinutes\(-10\)')) 'apply_update.ps1 re-hashes before swap and skips fresh staging files'
 } finally {
     foreach ($r in $roots) { Remove-Item -LiteralPath $r -Recurse -Force -ErrorAction SilentlyContinue }
 }

@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 public final class BedrockTextTranslator {
 	private static final String LANG_PATH = "/assets/wildercord/lang/en_us.json";
 	private static final Pattern PLACEHOLDER = Pattern.compile("%(?:(\\d+)\\$)?([-#+ 0,(]*\\d*(?:\\.\\d+)?[a-zA-Z%])");
+	private static final java.util.Set<String> WARNED_KEYS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 	private static volatile Map<String, String> translations;
 
 	private BedrockTextTranslator() {}
@@ -55,7 +56,10 @@ public final class BedrockTextTranslator {
 				}
 			}
 			return Collections.unmodifiableMap(map);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			if (WARNED_KEYS.add("loadLang")) {
+				dev.wildercord.Wildercord.LOGGER.warn("[BedrockTextTranslator] Failed loading {}: {}", LANG_PATH, ex.toString());
+			}
 			return Map.of();
 		}
 	}
@@ -191,7 +195,10 @@ public final class BedrockTextTranslator {
 		}
 		try {
 			return String.format(Locale.ROOT, "%" + conv, arg);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			if (WARNED_KEYS.add("fmt:" + conv)) {
+				dev.wildercord.Wildercord.LOGGER.warn("[BedrockTextTranslator] Bad format specifier '%{}': {}", conv, ex.toString());
+			}
 			return String.valueOf(arg);
 		}
 	}

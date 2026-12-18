@@ -36,15 +36,45 @@ public final class SpellLibrary {
  }
  public static int load(ServerPlayer p,String name,int slot) {
   if(slot<0||slot>=dev.wildercord.gear.SpellSlots.ALL)return fail(p,"message.wildercord.library_locked");
+  Component blocked=dev.wildercord.loadout.Loadouts.blocked(p);
+  if(blocked!=null){p.sendSystemMessage(blocked.copy().withColor(0xEFA0A0));return 0;}
   var build=list(p).stream().filter(b->b.name.equalsIgnoreCase(name)).findFirst();if(build.isEmpty())return fail(p,"message.wildercord.library_missing");
   var tier=Spellbooks.tier(p);if(tier==null||!Gear.spellOpen(p,tier,slot))return fail(p,"message.wildercord.library_locked");
-  if(build.get().runes.size()>tier.sockets)return fail(p,"message.wildercord.library_fit");
+  List<String> runes=build.get().runes;
+  if(runes.size()>tier.sockets)return fail(p,"message.wildercord.library_fit");
+  LessonIdScan.Result scan=LessonIdScan.scan(runes);
+  if(scan.malformed())return fail(p,"message.wildercord.library_fit");
+  if(scan.any()) {
+   if(tier!=CordTier.ECHO||slot>=CordTier.ECHO.spells)return fail(p,"message.wildercord.library_locked");
+   if(scan.pack()!=null&&(!MasterStudies.knows(p,scan.pack())||!MasterStudies.eligible(p,scan.pack())))return fail(p,"message.wildercord.library_locked");
+   if(scan.excise()&&(!MasterStudies.knowsExcise(p)||!MasterStudies.eligibleExcise(p)))return fail(p,"message.wildercord.library_locked");
+   if(scan.reweave()&&(!MasterStudies.knowsReweave(p)||!MasterStudies.eligibleReweave(p)))return fail(p,"message.wildercord.library_locked");
+   if(scan.relay()&&(!MasterStudies.knowsRelay(p)||!MasterStudies.eligibleRelay(p)))return fail(p,"message.wildercord.library_locked");
+  }
   // Validate every rune before modifying either the sequence or its name. Missing add-on runes remain saved.
-  for(String id:build.get().runes) {
+  for(String id:runes) {
    if(!Spellbooks.knows(p,id))return fail(p,"message.wildercord.library_unknown");
    var rune=Runes.get(id);if(rune.isEmpty()||!tier.holds(rune.get().tier()))return fail(p,"message.wildercord.library_fit");
   }
-  Spellbooks.set(p,Spellbooks.get(p).withSpell(slot,build.get().runes).withName(slot,build.get().name));
+  Spellbook before=Spellbooks.get(p);
+  Spellbook after=before.withSpell(slot,runes).withName(slot,build.get().name);
+  long now=p.level().getGameTime();
+  long[] readyAt=new long[dev.wildercord.gear.SpellSlots.ALL];
+  List<List<String>> beforeFiring=new ArrayList<>(dev.wildercord.gear.SpellSlots.ALL);
+  List<List<String>> afterFiring=new ArrayList<>(dev.wildercord.gear.SpellSlots.ALL);
+  for(int i=0;i<readyAt.length;i++) {
+   readyAt[i]=Spellbooks.readyAt(p,i);
+   beforeFiring.add(dev.wildercord.cast.SpellCaster.activeRunes(before,i,tier).stream().map(RuneDef::id).toList());
+   afterFiring.add(dev.wildercord.cast.SpellCaster.activeRunes(after,i,tier).stream().map(RuneDef::id).toList());
+  }
+  long[] ready=dev.wildercord.loadout.LoadoutRules.readyAfterLoad(beforeFiring,afterFiring,readyAt,now,i->{
+   List<RuneDef> active=dev.wildercord.cast.SpellCaster.activeRunes(after,i,tier);
+   if(active.isEmpty())return 0;
+   SpellCompiler.Compiled compiled=SpellCompiler.compile(active);
+   return compiled.isEmpty()?0:Heart.cooldownTicks(p,compiled,Heart.secretCooldown(p,active));
+  });
+  Spellbooks.set(p,after);
+  for(int i=0;i<ready.length;i++)if(ready[i]!=readyAt[i])Spellbooks.setReadyAt(p,i,ready[i]);
   p.sendSystemMessage(Component.translatable("message.wildercord.library_loaded",build.get().name,slot+1));return 1;
  }
  public static int delete(ServerPlayer p,String name) {

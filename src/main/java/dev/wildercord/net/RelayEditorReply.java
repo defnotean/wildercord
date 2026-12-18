@@ -18,16 +18,20 @@ public record RelayEditorReply(int slot, String request, List<String> accepted, 
 	public static final Type<RelayEditorReply> TYPE = new Type<>(Wildercord.id("relay_edit_result"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, RelayEditorReply> CODEC = StreamCodec.composite(
 		ByteBufCodecs.VAR_INT, RelayEditorReply::slot, ByteBufCodecs.stringUtf8(64), RelayEditorReply::request,
-		ByteBufCodecs.stringUtf8(dev.wildercord.spell.Knots.MAX_ID_LENGTH).apply(ByteBufCodecs.list(12)), RelayEditorReply::accepted,
+		ByteBufCodecs.stringUtf8(dev.wildercord.spell.Knots.MAX_ID_LENGTH).apply(ByteBufCodecs.list(32)), RelayEditorReply::accepted,
 		ByteBufCodecs.stringUtf8(1024), RelayEditorReply::reason, ByteBufCodecs.LONG, RelayEditorReply::session,
 		ByteBufCodecs.LONG, RelayEditorReply::revision, RelayEditorReply::new).cast();
 	@Override public Type<RelayEditorReply> type() { return TYPE; }
 	public static String key(List<String> ids) {
 		try {
 			var digest = java.security.MessageDigest.getInstance("SHA-256");
+			java.nio.ByteBuffer lenBuf = java.nio.ByteBuffer.allocate(4);
 			for (String id : ids) {
 				byte[] bytes = id.getBytes(StandardCharsets.UTF_8);
-				digest.update(java.nio.ByteBuffer.allocate(4).putInt(bytes.length).array()); digest.update(bytes);
+				lenBuf.clear();
+				lenBuf.putInt(bytes.length);
+				digest.update(lenBuf.array());
+				digest.update(bytes);
 			}
 			return java.util.HexFormat.of().formatHex(digest.digest());
 		} catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }

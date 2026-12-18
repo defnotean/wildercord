@@ -84,6 +84,12 @@ public final class Giants {
 			if (entity instanceof Mob mob && is(mob)) track(mob);
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> forget(entity.getUUID()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			for (Tracked tracked : GIANTS.values()) {
+				tracked.bar().removeAllPlayers();
+			}
+			GIANTS.clear();
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Mob mob && is(mob) && mob.level() instanceof ServerLevel level) fall(level, mob);
 		});
@@ -127,7 +133,7 @@ public final class Giants {
 			Mob giant = make(level, kind, new Vec3(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5), threat, false);
 			if (giant == null) return null;
 			if (!level.noCollision(giant)) continue;
-			level.addFreshEntity(giant);
+			if (!level.addFreshEntity(giant)) continue;
 			level.playSound(null, giant.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 4.0F, 0.5F);
 			Direction way = Direction.getApproximateNearest(giant.getX() - player.getX(), 0, giant.getZ() - player.getZ());
 			player.sendSystemMessage(Component.translatable("message.wildercord.giant.wakes", giant.getDisplayName(),
@@ -154,7 +160,7 @@ public final class Giants {
 		};
 		Tempering.champion(mob, threat, elite, GiantRules.TOUGHNESS, Component.translatable(kind.key()).withColor(0xE8C060));
 		mob.addTag(TAG);
-		if (add) level.addFreshEntity(mob);
+		if (add && !level.addFreshEntity(mob)) return null;
 		return mob;
 	}
 
@@ -223,7 +229,8 @@ public final class Giants {
 		double radius = GiantRules.STOMP_RADIUS + mob.getBbWidth() / 2;
 		int hit = 0;
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(radius, 2, radius),
-				e -> e != mob && e.isAlive() && !(e instanceof Enemy) && !e.isSpectator())) {
+				e -> e != mob && e.isAlive() && !(e instanceof Enemy) && !e.isSpectator()
+					&& !(e instanceof net.minecraft.world.entity.player.Player p && p.isCreative()))) {
 			double distance = Math.sqrt(victim.distanceToSqr(mob.getX(), victim.getY(), mob.getZ())) - mob.getBbWidth() / 2;
 			float damage = GiantRules.stompDamage(Math.max(0, distance));
 			if (damage <= 0) continue;

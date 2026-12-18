@@ -115,7 +115,7 @@ public final class Innates {
 
 	// ------------------------------------------------------------------ state
 
-	private record Thread(UUID id, long until, LivingEntity caster) {}
+	private record Thread(UUID id, long until, UUID casterId) {}
 
 	private record Kindle(int stacks, long last) {}
 
@@ -218,6 +218,7 @@ public final class Innates {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mannequin && entity.entityTags().contains(AFTERIMAGE_TAG)
 					&& AFTERIMAGES.stream().noneMatch(a -> a.body() == entity)) {
+				SOAKED.remove(entity.getUUID());
 				entity.discard();
 			}
 		});
@@ -344,8 +345,9 @@ public final class Innates {
 			}
 		}
 		THREAD_MEMBERS.put(id, members);
+		UUID casterId = cast.caster.getUUID();
 		for (LivingEntity t : members) {
-			THREADS.put(t.getUUID(), new Thread(id, until, cast.caster));
+			THREADS.put(t.getUUID(), new Thread(id, until, casterId));
 		}
 		dev.wildercord.cast.feel.Feels.sound(cast.level, harmed.getFirst().position(), "blood_twang", 1.0F, 1.0F);
 		ShapeRunners.steps(cast, 1, 10, ticks - 1, t -> drawThread(cast.level, members));
@@ -384,15 +386,21 @@ public final class Innates {
 			return;
 		}
 		beat[1]++;
+		Entity rawCaster = level.getEntity(thread.casterId());
+		if (!(rawCaster instanceof LivingEntity caster) || !caster.isAlive()) {
+			return;
+		}
 		echoing = true;
 		try {
-			DamageSource source = level.damageSources().indirectMagic(thread.caster(), thread.caster());
+			DamageSource source = level.damageSources().indirectMagic(caster, caster);
 			int hop = 0;
-				for (LivingEntity other : members) {
-					if (other != entity && other.isAlive() && other.level() == level && other.distanceTo(entity) < 32) {
-						Effects.readyToHurt(other);
-						SpellDefence.hurt(level, other, source, damage * THREAD_SHARE);
-						threadPulse(level, entity, other, hop++);
+			for (LivingEntity other : members) {
+				if (other != entity && other.isAlive() && other.level() == level && other.distanceTo(entity) < 32
+						&& Targets.canHarm(caster, other)) {
+					float scaled = damage * THREAD_SHARE * (other instanceof Player ? Effects.PVP_DAMAGE : 1.0F);
+					Effects.readyToHurt(other);
+					SpellDefence.hurt(level, other, source, scaled);
+					threadPulse(level, entity, other, hop++);
 				}
 			}
 		} finally {

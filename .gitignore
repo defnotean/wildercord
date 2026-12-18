@@ -42,3 +42,4 @@ wiki/vendor/
 # Local visual and benchmark review evidence
 # (review evidence, profiles, release builds and one-off patched jars)
 artifacts/
+docs/audit/evidence/**/frames/*_f[0-9]*.png

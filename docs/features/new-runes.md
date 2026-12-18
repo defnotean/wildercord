@@ -1,6 +1,8 @@
 # Runes of the world
 
-Fifty-three new runes that can't be crafted at all: each is found only in its own places. Go and
+Fifty-nine runes of the world (53 world-loot and biome runes, plus 6 authored master lesson runes:
+Relay, Reweave, Excise, Tollgate, Lifeline and Conduit) that can't be crafted at all: each is found
+only in its own places. Go and
 explore, and your spellbook grows. A rune of the world says where it comes from in its tooltip, and
 the Grimoire (the third page of the Cord screen) lists every one by where it's found, with a hint
 for the ones you haven't learned yet.

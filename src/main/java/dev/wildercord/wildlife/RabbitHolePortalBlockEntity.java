@@ -77,21 +77,25 @@ public class RabbitHolePortalBlockEntity extends BlockEntity {
 
 	/** Teleports {@code player} through this burrow portal if off cooldown, building the destination on first entry. */
 	public void enter(ServerLevel level, ServerPlayer player) {
-		long now = level.getGameTime();
-		Long prev = LAST_TELEPORT.get(player.getUUID());
-		if (prev != null && now - prev < WhiteRabbitRules.PORTAL_COOLDOWN_TICKS) {
+		if (!player.isAlive() || player.isSpectator()) {
 			return;
 		}
-		LAST_TELEPORT.put(player.getUUID(), now);
+		long now = level.getServer().overworld().getGameTime();
+		Long prev = LAST_TELEPORT.get(player.getUUID());
+		if (prev != null && now >= prev && now - prev < WhiteRabbitRules.PORTAL_COOLDOWN_TICKS) {
+			return;
+		}
 
 		if (returnPortal) {
 			BlockPos target = destinationPos != null ? destinationPos : worldPosition.above(2);
 			teleportPlayer(level, player, target, false);
+			LAST_TELEPORT.put(player.getUUID(), now);
 			level.playSound(null, target, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.9F, 1.15F);
 			player.sendSystemMessage(Component.translatable("message.wildercord.rabbit_hole.returned")
 				.withStyle(ChatFormatting.GREEN));
 			return;
 		}
+		LAST_TELEPORT.put(player.getUUID(), now);
 
 		if (!destinationBuilt || destinationPos == null) {
 			destinationPos = switch (outcome) {

@@ -8,7 +8,6 @@ import dev.wildercord.cast.ArchivistRules;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
-import dev.wildercord.client.trials.TrialTelegraphs;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,6 +34,8 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 	public ArchivistRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		this.shadowRadius = 0.6F;
+		sharedRig = null;
+		dev.wildercord.client.fx.AuraBlade.clearShapes();
 	}
 
 	private static BedrockGeoRig rig() {
@@ -109,16 +110,16 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 
 		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SKIN),
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-				TrialTelegraphs.poseStackFrom(pose), buffer, state.lightCoords, overlay, 0xFFFFFFFF));
+				pose, buffer, state.lightCoords, overlay, 0xFFFFFFFF));
 		if ((eyeArgb >>> 24) >= 4) {
 			collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(EYES),
 				(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-					TrialTelegraphs.poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, eyeArgb));
+					pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, eyeArgb));
 		}
 		if ((runeArgb >>> 24) >= 4) {
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.eyes(RUNES),
 				(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-					TrialTelegraphs.poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, runeArgb));
+					pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, runeArgb));
 		}
 
 		poseStack.popPose();

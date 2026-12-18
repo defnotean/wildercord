@@ -113,8 +113,11 @@ public final class Spirits {
 			return;
 		}
 		ServerLevel level = cast.level;
-		int existing = level.getEntities(EntityTypes.WOLF, caster.getBoundingBox().inflate(64.0),
+		java.util.List<Wolf> pack = PACKS.computeIfAbsent(caster.getUUID(), k -> new java.util.ArrayList<>());
+		pack.removeIf(w -> w.isRemoved() || !w.isAlive());
+		int nearby = level.getEntities(EntityTypes.WOLF, caster.getBoundingBox().inflate(64.0),
 			w -> w.hasAttached(WildercordAttachments.SPIRIT_UNTIL) && w.getOwner() == caster).size();
+		int existing = Math.max(pack.size(), nearby);
 		int count = Math.min(wanted, MAX_SPIRITS - existing);
 		if (count <= 0) {
 			Vfx.emit(level, ParticleTypes.POOF, around.add(0, 1, 0), 8, 0.3, 0.02);
@@ -151,30 +154,39 @@ public final class Spirits {
 				if (strength >= 0) {
 					wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, lifetime, strength, false, false));
 				}
-				PACKS.computeIfAbsent(caster.getUUID(), k -> new java.util.ArrayList<>()).add(wolf);
 			}
 			wolf.setAttached(WildercordAttachments.SPIRIT_UNTIL, level.getGameTime() + lifetime);
 			if (target != null && Targets.canHarm(caster, target)) {
 				wolf.setTarget(target);
 			}
-			level.addFreshEntity(wolf);
+			if (!level.addFreshEntity(wolf)) {
+				continue;
+			}
+			pack.add(wolf);
 			if (shadow) {
 				TechniqueVfx.shadeRise(level, wolf.position());
-				for (int t = 10; t < lifetime; t += 10) {
-					Scheduler.later(t, () -> {
-						if (!wolf.isRemoved()) {
-							TechniqueVfx.shadeAura(level, wolf);
-							if (level.getMaxLocalRawBrightness(wolf.blockPosition()) <= 7 || VoidTime.darkened(wolf)) {
-								wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 25, (int) Math.max(0, Math.round(power) - 1), false, false));
-							}
-						}
-					});
-				}
+				int shadeAmp = (int) Math.max(0, Math.round(power) - 1);
+				shadePulse(level, wolf, shadeAmp, Math.max(0, lifetime - 10));
 			} else {
 				Vfx.summon(level, wolf.position());
 			}
 			Scheduler.later(lifetime, () -> fade(wolf));
 		}
+	}
+
+	private static void shadePulse(ServerLevel level, Wolf wolf, int strengthAmp, int remaining) {
+		if (remaining <= 0) {
+			return;
+		}
+		Scheduler.later(Math.min(10, remaining), () -> {
+			if (!wolf.isRemoved() && wolf.isAlive()) {
+				TechniqueVfx.shadeAura(level, wolf);
+				if (level.getMaxLocalRawBrightness(wolf.blockPosition()) <= 7 || VoidTime.darkened(wolf)) {
+					wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 25, strengthAmp, false, false));
+				}
+				shadePulse(level, wolf, strengthAmp, remaining - 10);
+			}
+		});
 	}
 
 	private static void fade(Entity spirit) {
@@ -244,6 +256,9 @@ public final class Spirits {
 		if (!BossRules.canHoldBoss(BOSS_HOLDS.get(target.getUUID()), now)) {
 			return false;
 		}
+		if (BOSS_HOLDS.size() > 256) {
+			BOSS_HOLDS.entrySet().removeIf(e -> now >= Math.max(e.getValue().heldUntil(), e.getValue().immuneUntil()));
+		}
 		BOSS_HOLDS.put(target.getUUID(), BossRules.beginBossHold(now, capped));
 		UUID attackerId = attacker != null ? attacker.getUUID() : null;
 		Scheduler.later(capped, () -> breakOutBoss(target, attackerId));
@@ -257,15 +272,18 @@ public final class Spirits {
 		if (Effects.warded(target, "frostward")) {
 			ticks = Math.min(ticks, FROSTWARD_CAP);
 		}
-		if (isBoss(target)) {
+		boolean boss = isBoss(target);
+		if (boss) {
 			if (!canHoldBoss(target)) {
 				return;
 			}
 			ticks = BossRules.bossHoldTicks(ticks);
 		}
 		hold(target, ticks);
-		target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + ticks));
-		Reactions.mark(target, Reactions.Mark.FROZEN, ticks + 20);
+		if (!boss) {
+			target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + ticks));
+			Reactions.mark(target, Reactions.Mark.FROZEN, ticks + 20);
+		}
 		if (ticks >= 16 && target.level() instanceof ServerLevel level) {
 			// The tell: in its last half second the ice shows hairline cracks (only if it is still the same hold).
 			Scheduler.later(ticks - 10, () -> {

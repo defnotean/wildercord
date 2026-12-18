@@ -108,7 +108,7 @@ public final class Mana {
 
 	/** Adds mana, capped at the player's max. */
 	public static void restore(ServerPlayer player, float amount) {
-		if (amount <= 0 || Spellbooks.tier(player) == null) {
+		if (!Float.isFinite(amount) || amount <= 0.0F || Spellbooks.tier(player) == null) {
 			return;
 		}
 		Spellbooks.setMana(player, Math.min(max(player), Spellbooks.mana(player) + amount));

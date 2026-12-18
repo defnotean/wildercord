@@ -51,6 +51,7 @@ public final class PhysicalMagic {
 		});
 		PlayerBlockBreakEvents.BEFORE.register((world,player,pos,state,entity)->{
 			if(!(world instanceof ServerLevel level)||!PhysicalBlocks.isConstruct(state))return true;
+			if(Casters.probing())return false;
 			Cell cell=CELLS.get(GlobalPos.of(level.dimension(),pos));
 			if(cell!=null && !state.is(PhysicalBlocks.RESERVATION)&&!state.is(PhysicalBlocks.WATER))restore(level,pos,cell);
 			return false;

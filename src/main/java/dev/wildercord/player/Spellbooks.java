@@ -62,6 +62,9 @@ public final class Spellbooks {
 	}
 
 	public static void setMana(Player player, float mana) {
+		if (!Float.isFinite(mana) || mana < 0.0F) {
+			mana = 0.0F;
+		}
 		player.setAttached(WildercordAttachments.MANA, mana);
 	}
 

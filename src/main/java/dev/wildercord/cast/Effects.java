@@ -2951,8 +2951,15 @@ public final class Effects {
 	 */
 	private static final class SpanRules {
 		static {
-			PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
-				!(world instanceof ServerLevel server) || !state.is(SPAN_BLOCK.getBlock()) || !unspan(server, pos));
+			PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+				if (!(world instanceof ServerLevel server) || !state.is(SPAN_BLOCK.getBlock())) {
+					return true;
+				}
+				if (Casters.probing()) {
+					return !SPAN.containsKey(GlobalPos.of(server.dimension(), pos.immutable()));
+				}
+				return !unspan(server, pos);
+			});
 			// Only in loaded ground: the rest are saved in TemporaryBlocks, and go as their chunks load.
 			ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 				for (Map.Entry<GlobalPos, BlockState> entry : new ArrayList<>(SPAN.entrySet())) {

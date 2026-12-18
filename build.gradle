@@ -28,9 +28,16 @@ repositories {
 			includeGroup "maven.modrinth"
 		}
 	}
-	maven {
-		name = "OpenCollab"
-		url = "https://repo.opencollab.dev/main/"
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "OpenCollab"
+				url = "https://repo.opencollab.dev/main/"
+			}
+		}
+		filter {
+			includeGroupByRegex "org\\.geysermc(\\..+)?"
+		}
 	}
 }
 
@@ -83,9 +90,9 @@ dependencies {
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
 	// Optional Geyser/Floodgate/Cumulus APIs for Java <-> Bedrock crossplay translation (guarded at runtime).
-	compileOnly "org.geysermc.geyser:api:2.12.1-SNAPSHOT"
-	compileOnly "org.geysermc.floodgate:api:2.2.5-SNAPSHOT"
-	compileOnly "org.geysermc.cumulus:cumulus:1.1.2"
+	compileOnly "org.geysermc.geyser:api:${project.geyser_api_version}"
+	compileOnly "org.geysermc.floodgate:api:${project.floodgate_api_version}"
+	compileOnly "org.geysermc.cumulus:cumulus:${project.cumulus_version}"
 }
 
 processResources {

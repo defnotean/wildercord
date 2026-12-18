@@ -32,6 +32,7 @@ import java.util.Map;
  */
 public final class WildercordGeyserExtension implements Extension {
 	private static final String BUNDLED_MAPPINGS = "/wildercord-geyser-mappings.json";
+	private volatile JsonObject cachedMappings;
 
 	@Subscribe
 	public void onDefineCustomItems(GeyserDefineCustomItemsEvent event) {
@@ -54,13 +55,13 @@ public final class WildercordGeyserExtension implements Extension {
 		int registered = 0;
 		JsonObject blocks = mappings.getAsJsonObject("blocks");
 		for (Map.Entry<String, JsonElement> entry : blocks.entrySet()) {
-			JsonObject spec = entry.getValue().getAsJsonObject();
-			String carrierState = str(spec, "javaCarrierState", "");
-			String defaultTexture = str(spec, "defaultTexture", "");
-			if (!carrierState.startsWith("minecraft:note_block[") || defaultTexture.isEmpty()) {
-				continue;
-			}
 			try {
+				JsonObject spec = entry.getValue().getAsJsonObject();
+				String carrierState = str(spec, "javaCarrierState", "");
+				String defaultTexture = str(spec, "defaultTexture", "");
+				if (!carrierState.startsWith("minecraft:note_block[") || defaultTexture.isEmpty()) {
+					continue;
+				}
 				String shortName = entry.getKey().contains(":") ? entry.getKey().substring(entry.getKey().indexOf(':') + 1) : entry.getKey();
 				String safeName = "wildercord_" + shortName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
 				String displayName = str(spec, "displayName", shortName);
@@ -125,8 +126,8 @@ public final class WildercordGeyserExtension implements Extension {
 		}
 		int registered = 0;
 		for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
-			JsonObject spec = entry.getValue().getAsJsonObject();
 			try {
+				JsonObject spec = entry.getValue().getAsJsonObject();
 				String javaCarrier = str(spec, "javaCarrier", "minecraft:paper");
 				String bedrockId = str(spec, "bedrockId", entry.getKey());
 				String itemModel = str(spec, "itemModel", entry.getKey());
@@ -164,24 +165,35 @@ public final class WildercordGeyserExtension implements Extension {
 	}
 
 	private JsonObject loadMappings() {
-		Path override = dataFolder().resolve("wildercord-geyser-mappings.json");
-		if (Files.isRegularFile(override)) {
-			try (var reader = Files.newBufferedReader(override, StandardCharsets.UTF_8)) {
-				return JsonParser.parseReader(reader).getAsJsonObject();
-			} catch (Exception ex) {
-				logger().warning("Failed reading override mappings at " + override + ": " + ex.getMessage());
-			}
+		JsonObject cached = cachedMappings;
+		if (cached != null) {
+			return cached;
 		}
-		try (InputStream in = WildercordGeyserExtension.class.getResourceAsStream(BUNDLED_MAPPINGS)) {
-			if (in != null) {
-				try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-					return JsonParser.parseReader(reader).getAsJsonObject();
+		synchronized (this) {
+			if (cachedMappings != null) {
+				return cachedMappings;
+			}
+			Path override = dataFolder().resolve("wildercord-geyser-mappings.json");
+			if (Files.isRegularFile(override)) {
+				try (var reader = Files.newBufferedReader(override, StandardCharsets.UTF_8)) {
+					cachedMappings = JsonParser.parseReader(reader).getAsJsonObject();
+					return cachedMappings;
+				} catch (Exception ex) {
+					logger().warning("Failed reading override mappings at " + override + ": " + ex.getMessage());
 				}
 			}
-		} catch (Exception ex) {
-			logger().error("Failed reading bundled mappings: " + ex.getMessage());
+			try (InputStream in = WildercordGeyserExtension.class.getResourceAsStream(BUNDLED_MAPPINGS)) {
+				if (in != null) {
+					try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+						cachedMappings = JsonParser.parseReader(reader).getAsJsonObject();
+						return cachedMappings;
+					}
+				}
+			} catch (Exception ex) {
+				logger().error("Failed reading bundled mappings: " + ex.getMessage());
+			}
+			return null;
 		}
-		return null;
 	}
 
 	private static String str(JsonObject obj, String key, String fallback) {

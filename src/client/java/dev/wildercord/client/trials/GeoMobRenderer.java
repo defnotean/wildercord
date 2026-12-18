@@ -43,6 +43,7 @@ public final class GeoMobRenderer<T extends LivingEntity> extends CullableEntity
 		this.anim = Wildercord.id("animations/entity/" + assetBase + ".animation.json");
 		this.idleClip = "animation." + clipPrefix + ".idle";
 		this.walkClip = "animation." + clipPrefix + ".walk";
+		dev.wildercord.client.fx.AuraBlade.clearShapes();
 	}
 
 	private BedrockGeoRig rig() {
@@ -85,17 +86,10 @@ public final class GeoMobRenderer<T extends LivingEntity> extends CullableEntity
 		poseStack.scale(s, s, s);
 
 		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(skin),
-			(pose, buffer) -> r.poseAndSubmit(baseClip, baseSec, null, 0.0F, 0.0F, poseStackFrom(pose), buffer, state.lightCoords, overlay, 0xFFFFFFFF));
+			(pose, buffer) -> r.poseAndSubmit(baseClip, baseSec, null, 0.0F, 0.0F, pose, buffer, state.lightCoords, overlay, 0xFFFFFFFF));
 		collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(glow),
-			(pose, buffer) -> r.poseAndSubmit(baseClip, baseSec, null, 0.0F, 0.0F, poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
+			(pose, buffer) -> r.poseAndSubmit(baseClip, baseSec, null, 0.0F, 0.0F, pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
-	}
-
-	private static PoseStack poseStackFrom(PoseStack.Pose basePose) {
-		PoseStack local = new PoseStack();
-		local.last().pose().set(basePose.pose());
-		local.last().normal().set(basePose.normal());
-		return local;
 	}
 }

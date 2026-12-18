@@ -22,6 +22,11 @@ public abstract class ResistanceCapMixin {
 		if (capped == effect.getAmplifier()) {
 			return effect;
 		}
-		return new MobEffectInstance(MobEffects.RESISTANCE, effect.getDuration(), capped, effect.isAmbient(), effect.isVisible(), effect.showIcon());
+		MobEffectInstance replacement = new MobEffectInstance(MobEffects.RESISTANCE, effect.getDuration(), capped, effect.isAmbient(), effect.isVisible(), effect.showIcon());
+		MobEffectInstance hidden = ((MossveilEffectAccess) (Object) effect).mossveil$hidden();
+		if (hidden != null) {
+			((MossveilEffectAccess) (Object) replacement).mossveil$setHidden(hidden);
+		}
+		return replacement;
 	}
 }

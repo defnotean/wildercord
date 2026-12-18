@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-/** Renders Kharvok's 40-bone Blockbench rig, emissive furnace glow, and foundry combat telegraphs. */
+/** Renders Kharvok's 37-bone Blockbench rig, emissive furnace glow, and foundry combat telegraphs. */
 public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, KharvokRenderState> {
 	private static final Identifier SKIN = Wildercord.id("textures/entity/trials/kharvok.png");
 	private static final Identifier GLOW = Wildercord.id("textures/entity/trials/kharvok_glow.png");
@@ -29,6 +29,8 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 	public KharvokRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
 		super(context);
 		this.shadowRadius = 1.45F;
+		sharedRig = null;
+		dev.wildercord.client.fx.AuraBlade.clearShapes();
 	}
 
 	private static BedrockGeoRig rig() {
@@ -94,10 +96,10 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 
 		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SKIN),
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-				TrialTelegraphs.poseStackFrom(pose), buffer, state.lightCoords, overlay, tint));
+				pose, buffer, state.lightCoords, overlay, tint));
 		collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW),
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-				TrialTelegraphs.poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
+				pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
 

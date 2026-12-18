@@ -69,23 +69,25 @@ public final class TrialGateBlockEntity extends BlockEntity {
 				player.sendOverlayMessage(Component.translatable("message.wildercord.trial.active").withStyle(ChatFormatting.GOLD));
 				return;
 			}
+			if (!server.isPositionEntityTicking(sanctum.arenaCenter())) {
+				player.sendOverlayMessage(Component.translatable("message.wildercord.trial.active").withStyle(ChatFormatting.GOLD));
+				return;
+			}
 			guardian = null;
 			setChanged();
 		}
+		boolean consumeSigil = false;
 		if (slain) {
 			long remaining = BossRules.respawnTicksRemaining(slainAt, server.getGameTime());
 			if (remaining > 0) {
 				if (held.is(CoopTrialContent.LEYLINE_SIGIL)) {
-					held.shrink(1);
+					consumeSigil = true;
 				} else {
 					player.sendOverlayMessage(Component.translatable(
 						"message.wildercord.trial.cooldown", BossRules.formatRespawnRemaining(remaining)));
 					return;
 				}
 			}
-			slain = false;
-			slainAt = 0L;
-			setChanged();
 		}
 		BlockPos center = sanctum.arenaCenter();
 		BlockPos treasuryPos = sanctum.treasuryPosition();
@@ -94,9 +96,8 @@ public final class TrialGateBlockEntity extends BlockEntity {
 			party = List.of(player);
 		}
 		boolean apex = isApexTriggered(player, held);
-		if (apex && held.getItem() != CoopTrialContent.SOVEREIGNS_MANTLE && !SovereignsMantleItem.isWearingMantle(player) && isSeal(held)) {
-			held.shrink(1);
-		}
+		boolean consumeSeal = apex && held.getItem() != CoopTrialContent.SOVEREIGNS_MANTLE
+			&& !SovereignsMantleItem.isWearingMantle(player) && isSeal(held);
 		TrialBoss boss = TrialSites.createBoss(server, sanctum.trialKind());
 		if (!(boss instanceof Entity bossEntity)) {
 			return;
@@ -104,6 +105,12 @@ public final class TrialGateBlockEntity extends BlockEntity {
 		boss.configureTrial(center, worldPosition, treasuryPos, party.size(), apex);
 		if (!server.addFreshEntity(bossEntity)) {
 			return;
+		}
+		if (consumeSigil) held.shrink(1);
+		if (consumeSeal) held.shrink(1);
+		if (slain) {
+			slain = false;
+			slainAt = 0L;
 		}
 		guardian = boss.getUUID();
 		trialKind = sanctum.trialKind();

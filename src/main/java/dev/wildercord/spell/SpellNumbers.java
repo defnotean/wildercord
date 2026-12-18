@@ -30,7 +30,7 @@ public final class SpellNumbers {
 	public static final double EFFECT_FOCUS_POWER = 1.2;
 
 	public static double power(SpellPlan.EffectNode e) {
-		return Math.pow(1.5, ModifierLimits.count(e.mods, Runes.AMPLIFY)) * Math.pow(0.6, e.count(Runes.FRUGAL_MOD))
+		return Math.pow(1.5, ModifierLimits.count(e.mods, Runes.AMPLIFY)) * Math.pow(0.6, ModifierLimits.count(e.mods, Runes.FRUGAL_MOD))
 			* Math.pow(2.5, ModifierLimits.count(e.mods, Runes.OVERCHARGE_MOD)) * Math.pow(EFFECT_FOCUS_POWER, ModifierLimits.count(e.mods, Runes.FOCUS_MOD)) * RuneNumbers.power(e.mods) * Math.pow(1.3, ModifierLimits.count(e.mods, Runes.KINDLED))
 			* belatedPower(e);
 	}
@@ -278,11 +278,11 @@ public final class SpellNumbers {
 
 	/** Radius factor on a shape from Widen and Focus (and add-on radius modifiers). */
 	public static double shapeRadius(SpellPlan.Group g) {
-		return Math.pow(1.5, g.count(Runes.WIDEN)) * Math.pow(0.5, ModifierLimits.count(g.shapeMods, Runes.FOCUS_MOD)) * RuneNumbers.radius(g.shapeMods) * CircleDisciplines.profile(g).radius();
+		return Math.pow(1.5, ModifierLimits.count(g.shapeMods, Runes.WIDEN)) * Math.pow(0.5, ModifierLimits.count(g.shapeMods, Runes.FOCUS_MOD)) * RuneNumbers.radius(g.shapeMods) * CircleDisciplines.profile(g).radius();
 	}
 
 	public static double duration(SpellPlan.EffectNode e) {
-		return Math.pow(2.0, ModifierLimits.count(e.mods, Runes.EXTEND)) * Math.pow(0.6, e.count(Runes.FRUGAL_MOD)) * RuneNumbers.duration(e.mods);
+		return Math.pow(2.0, ModifierLimits.count(e.mods, Runes.EXTEND)) * Math.pow(0.6, ModifierLimits.count(e.mods, Runes.FRUGAL_MOD)) * RuneNumbers.duration(e.mods);
 	}
 
 	/** Extra times a lingering effect lands, one second apart. */
@@ -353,7 +353,7 @@ public final class SpellNumbers {
 	public static final double MAX_WIDEN = 8.0;
 
 	public static double effectRadius(SpellPlan.EffectNode e) {
-		return Math.min(MAX_WIDEN, Math.pow(1.5, e.count(Runes.WIDEN))) * Math.pow(0.5, ModifierLimits.count(e.mods, Runes.FOCUS_MOD)) * RuneNumbers.radius(e.mods);
+		return Math.min(MAX_WIDEN, Math.pow(1.5, ModifierLimits.count(e.mods, Runes.WIDEN))) * Math.pow(0.5, ModifierLimits.count(e.mods, Runes.FOCUS_MOD)) * RuneNumbers.radius(e.mods);
 	}
 
 	public static int copies(SpellPlan.Group g) {
@@ -431,15 +431,15 @@ public final class SpellNumbers {
 	}
 
 	public static int pierce(SpellPlan.Group g) {
-		return 3 * g.count(Runes.PIERCE_MOD);
+		return 3 * ModifierLimits.count(g.shapeMods, Runes.PIERCE_MOD);
 	}
 
 	public static int bounces(SpellPlan.Group g) {
-		return 3 * g.count(Runes.BOUNCE_MOD);
+		return 3 * ModifierLimits.count(g.shapeMods, Runes.BOUNCE_MOD);
 	}
 
 	public static int chainJumps(SpellPlan.Group g) {
-		return 3 * g.count(Runes.CHAIN_MOD);
+		return 3 * ModifierLimits.count(g.shapeMods, Runes.CHAIN_MOD);
 	}
 
 	public static boolean homing(SpellPlan.Group g) {

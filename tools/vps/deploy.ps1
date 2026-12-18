@@ -14,7 +14,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Jar,
     [Parameter(Mandatory = $true)][string]$ExpectedSha256,
     [string]$Root = 'C:\wildercord',
-    [int]$HealthSeconds = 300
+    [int]$HealthSeconds = 300,
+    [switch]$AllowOffline
 )
 $ErrorActionPreference = 'Stop'
 $log = Join-Path $Root 'logs\deploy.log'
@@ -59,8 +60,20 @@ try {
     $expected = $ExpectedSha256.Trim().ToUpperInvariant()
     if ((Get-Sha256 $Jar) -ne $expected) { throw "$Jar does not match the expected SHA-256" }
 
+    $serverUp = @(Get-ServerJava).Count -gt 0
     $list = Rcon 'list'
-    if ($list -and $list -notmatch 'are 0 of a max') { throw "players are online ($list); deploy when the server is empty" }
+    if ($serverUp) {
+        if (-not $list -or $list -notmatch 'are (\d+) of a max') {
+            if (-not $AllowOffline) {
+                throw "server is running but RCON 'list' returned an unrecognized response ('$list'); refusing to deploy without -AllowOffline"
+            }
+            Log "warning: RCON 'list' unrecognized ('$list') while server running; continuing due to -AllowOffline"
+        } elseif ([int]$Matches[1] -ne 0) {
+            throw "players are online ($list); deploy when the server is empty"
+        }
+    } elseif ($list -and $list -notmatch 'are 0 of a max') {
+        throw "players are online ($list); deploy when the server is empty"
+    }
 
     $watchdogWasOn = (Get-ScheduledTask -TaskName WildercordWatchdog).State -ne 'Disabled'
     if ($watchdogWasOn) { Disable-ScheduledTask -TaskName WildercordWatchdog | Out-Null }
@@ -81,9 +94,24 @@ try {
     $mods = Join-Path $Root 'mods'
     $old = Join-Path $Root 'old_mods'
     New-Item -ItemType Directory -Force $old | Out-Null
-    Get-ChildItem -LiteralPath $mods -Filter 'wildercord-*.jar' | ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $old -Force }
-    Copy-Item -LiteralPath $Jar -Destination $mods
-    if ((Get-Sha256 (Join-Path $mods $name)) -ne $expected) { throw "the copy in mods does not match the expected SHA-256" }
+    $movedOld = @()
+    try {
+        Get-ChildItem -LiteralPath $mods -Filter 'wildercord-*.jar' | ForEach-Object {
+            $dest = Join-Path $old $_.Name
+            Move-Item -LiteralPath $_.FullName -Destination $dest -Force
+            $movedOld += $dest
+        }
+        Copy-Item -LiteralPath $Jar -Destination (Join-Path $mods $name) -Force
+        if ((Get-Sha256 (Join-Path $mods $name)) -ne $expected) { throw "the copy in mods does not match the expected SHA-256" }
+    } catch {
+        Remove-Item -LiteralPath (Join-Path $mods $name) -Force -ErrorAction SilentlyContinue
+        foreach ($prev in $movedOld) {
+            if (Test-Path -LiteralPath $prev) {
+                Move-Item -LiteralPath $prev -Destination $mods -Force -ErrorAction SilentlyContinue
+            }
+        }
+        throw
+    }
 
     $launched = Get-Date
     schtasks /run /tn MinecraftServer | Out-Null

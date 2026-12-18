@@ -73,9 +73,16 @@ public final class AuraBlade {
 	public static final RenderStateDataKey<Glow> GLOW = RenderStateDataKey.create(() -> "wildercord:aura_blade");
 
 	/** The blade being drawn now (the render thread only), whether its aura has been drawn yet, and whether it's seen in first person. */
+	private record Frame(Glow glow, BondGlow.Look bond, boolean bondOnGround, boolean drawn, boolean firstPerson) {}
+
+	private static final java.util.ArrayDeque<Frame> FRAMES = new java.util.ArrayDeque<>();
 	private static Glow current;
 	private static boolean drawn;
 	private static boolean firstPerson;
+
+	private static void pushFrame() {
+		FRAMES.push(new Frame(current, BondGlow.current(), BondGlow.onGround(), drawn, firstPerson));
+	}
 
 	/** The glow {@code player}'s main-hand item has, or null. */
 	public static Glow of(Player player) {
@@ -102,6 +109,7 @@ public final class AuraBlade {
 
 	/** A hand's item is about to be drawn in third person: its aura goes with it if it's the main hand's (a bonded blade's own glow either way). */
 	public static void beginThirdPerson(EntityRenderState state, HumanoidArm arm, ItemStack stack) {
+		pushFrame();
 		Glow glow = state.getData(GLOW);
 		current = glow != null && glow.arm() == arm && stack.is(Aura.WEAPONS) ? glow : null;
 		BondGlow.beginThirdPerson(state, state instanceof net.minecraft.client.renderer.entity.state.ArmedEntityRenderState armed && armed.mainArm == arm, stack);
@@ -111,6 +119,7 @@ public final class AuraBlade {
 
 	/** The local player's item is about to be drawn in first person (the main hand's aura; a bonded blade's own glow in either hand). */
 	public static void beginFirstPerson(boolean mainHand, ItemStack stack) {
+		pushFrame();
 		Glow glow = mainHand ? of(Minecraft.getInstance().player) : null;
 		current = glow != null && stack.is(Aura.WEAPONS) ? glow : null;
 		BondGlow.beginFirstPerson(mainHand, stack);
@@ -120,6 +129,7 @@ public final class AuraBlade {
 
 	/** A bonded blade lying on the ground is about to be drawn ({@code look} from its render state, or null for any other item). */
 	public static void beginGround(BondGlow.Look look) {
+		pushFrame();
 		current = null;
 		BondGlow.beginGround(look);
 		drawn = false;
@@ -127,9 +137,18 @@ public final class AuraBlade {
 	}
 
 	public static void end() {
-		current = null;
-		BondGlow.clear();
-		drawn = false;
+		Frame prev = FRAMES.pollFirst();
+		if (prev != null) {
+			current = prev.glow();
+			BondGlow.restore(prev.bond(), prev.bondOnGround());
+			drawn = prev.drawn();
+			firstPerson = prev.firstPerson();
+		} else {
+			current = null;
+			BondGlow.clear();
+			drawn = false;
+			firstPerson = false;
+		}
 	}
 
 	/**
@@ -249,6 +268,10 @@ public final class AuraBlade {
 	record Shape(float[] edges, float baseX, float baseY, float axisX, float axisY, float length, float spread, float z, boolean flat) {}
 
 	private static final Map<List<BakedQuad>, Shape> SHAPES = new HashMap<>();
+
+	public static void clearShapes() {
+		SHAPES.clear();
+	}
 
 	private static Shape shape(List<BakedQuad> quads) {
 		Shape cached = SHAPES.get(quads);

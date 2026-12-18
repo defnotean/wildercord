@@ -21,13 +21,16 @@ public abstract class MastersHandEquipMixin {
 	@Shadow private float mainHandHeight;
 	@Shadow private float oMainHandHeight;
 	@Unique private final MastersViewMotion.EquipTransition wildercord$equip = new MastersViewMotion.EquipTransition();
-	@Unique private LocalPlayer wildercord$owner;
+	@Unique private java.lang.ref.WeakReference<LocalPlayer> wildercord$owner;
 
 	// Vanilla has already performed instant compatible replacements (including ordinary damage
 	// updates) at this point. A remaining identity mismatch really starts its lowering animation.
 	@Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isHandsBusy()Z"))
 	private void wildercord$trackEquip(LocalPlayer player, CallbackInfo ci) {
-		if (wildercord$owner != player) { wildercord$owner = player; wildercord$equip.begin(); }
+		if (wildercord$owner == null || wildercord$owner.get() != player) {
+			wildercord$owner = new java.lang.ref.WeakReference<>(player);
+			wildercord$equip.begin();
+		}
 		wildercord$equip.tick(mainHandItem != player.getMainHandItem(), player.isHandsBusy(), oMainHandHeight, mainHandHeight);
 	}
 

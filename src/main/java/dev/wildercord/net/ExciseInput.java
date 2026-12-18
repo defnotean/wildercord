@@ -15,8 +15,13 @@ public record ExciseInput(int action, int slot, long nonce) implements CustomPac
         b.writeVarInt(p.action); b.writeVarInt(p.slot); b.writeLong(p.nonce);
     }, b -> new ExciseInput(b.readVarInt(), b.readVarInt(), b.readLong()));
     @Override public Type<ExciseInput> type() { return TYPE; }
+    private static final PacketThrottle THROTTLE = PacketThrottle.casting();
     public static void init() {
         PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(TYPE, (p,c) -> ExciseCasting.input(c.player(), p.action, p.slot, p.nonce));
+        dev.wildercord.net.ServerDisconnects.register((handler, server) -> THROTTLE.forget(handler.player.getUUID()));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> THROTTLE.clear());
+        ServerPlayNetworking.registerGlobalReceiver(TYPE, (p,c) -> {
+            if (THROTTLE.allow(c.player().getUUID(), c.server().getTickCount())) ExciseCasting.input(c.player(), p.action, p.slot, p.nonce);
+        });
     }
 }

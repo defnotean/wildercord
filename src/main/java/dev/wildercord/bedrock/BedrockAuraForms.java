@@ -58,10 +58,24 @@ public final class BedrockAuraForms {
 		FormDashRules.RIPOSTE, FormDashRules.SHOVE, FormDashRules.GUARD_BREAK, FormDashRules.SPELL_CUT
 	};
 
+	private static final int MAX_NEXT_TICK = 4096;
 	private static final Map<UUID, long[]> DASH_SEQ = new ConcurrentHashMap<>();
 	private static final Map<UUID, long[]> MASTER_SEQ = new ConcurrentHashMap<>();
 	private static final Queue<Runnable> NEXT_TICK = new ConcurrentLinkedQueue<>();
+	private static final java.util.concurrent.atomic.AtomicInteger NEXT_TICK_SIZE = new java.util.concurrent.atomic.AtomicInteger();
 	private static volatile boolean initialized = false;
+
+	private static boolean online(ServerPlayer player) {
+		return player != null && !player.isRemoved() && player.connection != null && player.isAlive();
+	}
+
+	private static void enqueueNextTick(Runnable task) {
+		if (NEXT_TICK_SIZE.incrementAndGet() <= MAX_NEXT_TICK) {
+			NEXT_TICK.add(task);
+		} else {
+			NEXT_TICK_SIZE.decrementAndGet();
+		}
+	}
 
 	private BedrockAuraForms() {}
 
@@ -102,13 +116,24 @@ public final class BedrockAuraForms {
 				if (task == null) {
 					break;
 				}
-				task.run();
+				NEXT_TICK_SIZE.decrementAndGet();
+				try {
+					task.run();
+				} catch (Exception ex) {
+					dev.wildercord.Wildercord.LOGGER.warn("[BedrockAuraForms] Next-tick task failed: {}", ex.toString());
+				}
 			}
+		});
+		dev.wildercord.net.ServerDisconnects.register((handler, server) -> {
+			UUID id = handler.player.getUUID();
+			DASH_SEQ.remove(id);
+			MASTER_SEQ.remove(id);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DASH_SEQ.clear();
 			MASTER_SEQ.clear();
 			NEXT_TICK.clear();
+			NEXT_TICK_SIZE.set(0);
 		});
 	}
 
@@ -178,8 +203,8 @@ public final class BedrockAuraForms {
 		long seq = nextSeq(DASH_SEQ, player.getUUID(), epoch);
 		boolean ok = FormDash.request(player, new FormDash.Action(action, form, epoch, seq));
 		if (ok && action == WallTurnRules.PRESS) {
-			NEXT_TICK.add(() -> {
-				if (player.connection != null && !player.isRemoved()) {
+			enqueueNextTick(() -> {
+				if (online(player)) {
 					long relEpoch = FormDash.view(player).epoch();
 					long relSeq = nextSeq(DASH_SEQ, player.getUUID(), relEpoch);
 					FormDash.request(player, new FormDash.Action(WallTurnRules.RELEASE, form, relEpoch, relSeq));
@@ -194,8 +219,8 @@ public final class BedrockAuraForms {
 		long seq = nextSeq(MASTER_SEQ, player.getUUID(), epoch);
 		boolean ok = MasterForms.request(player, new MasterForms.Action(action, epoch, seq));
 		if (ok && action == WallTurnRules.PRESS) {
-			NEXT_TICK.add(() -> {
-				if (player.connection != null && !player.isRemoved()) {
+			enqueueNextTick(() -> {
+				if (online(player)) {
 					long relEpoch = MasterForms.view(player).epoch();
 					long relSeq = nextSeq(MASTER_SEQ, player.getUUID(), relEpoch);
 					MasterForms.request(player, new MasterForms.Action(WallTurnRules.RELEASE, relEpoch, relSeq));
@@ -275,7 +300,7 @@ public final class BedrockAuraForms {
 				.button(Clashes.clashing(player) ? "PRESS CLASH NOW / Unity" : "Unity & Clash Controls")
 				.button("Back to Magic Hub")
 				.validResultHandler(resp -> server.execute(() -> {
-					if (!player.isAlive()) return;
+					if (!online(player)) return;
 					switch (resp.clickedButtonId()) {
 						case 0 -> openTriggersMenu(player);
 						case 1 -> openFormsMenu(player);
@@ -304,8 +329,9 @@ public final class BedrockAuraForms {
 			}
 			b.button("Back");
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int idx = resp.clickedButtonId();
-				if (idx < all.size()) {
+				if (idx >= 0 && idx < all.size()) {
 					Aura.press(player, all.get(idx).trigger());
 				} else {
 					openMain(player);
@@ -390,6 +416,7 @@ public final class BedrockAuraForms {
 
 			b.button("Back");
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int idx = resp.clickedButtonId();
 				if (idx >= 0 && idx < actions.size()) {
 					actions.get(idx).run();
@@ -462,6 +489,7 @@ public final class BedrockAuraForms {
 
 			b.button("Back");
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int idx = resp.clickedButtonId();
 				if (idx >= 0 && idx < actions.size()) {
 					actions.get(idx).run();
@@ -489,8 +517,9 @@ public final class BedrockAuraForms {
 			}
 			b.button("Back");
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int idx = resp.clickedButtonId();
-				if (idx < TechniqueRules.MAX_SLOTS) {
+				if (idx >= 0 && idx < TechniqueRules.MAX_SLOTS) {
 					openTechniqueSlotMenu(player, idx);
 				} else {
 					openMain(player);
@@ -525,6 +554,7 @@ public final class BedrockAuraForms {
 			b.button("Back");
 
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int id = resp.clickedButtonId();
 				if (id == 0) {
 					openTechniqueWriterForm(player, slot);
@@ -568,10 +598,17 @@ public final class BedrockAuraForms {
 				.dropdown("Intent", intents, defIntent)
 				.input("Sword String (tokens: swing, full, low, leap, run, counter, step)", "swing swing", defStr)
 				.validResultHandler(resp -> server.execute(() -> {
+					if (!online(player)) return;
 					String name = resp.asInput(0);
-					String st = strokes.get(resp.asDropdown(1));
-					String rl = releases.get(resp.asDropdown(2));
-					String in = intents.get(resp.asDropdown(3));
+					int sIdx = resp.asDropdown(1);
+					int rIdx = resp.asDropdown(2);
+					int iIdx = resp.asDropdown(3);
+					if (sIdx < 0 || sIdx >= strokes.size() || rIdx < 0 || rIdx >= releases.size() || iIdx < 0 || iIdx >= intents.size()) {
+						return;
+					}
+					String st = strokes.get(sIdx);
+					String rl = releases.get(rIdx);
+					String in = intents.get(iIdx);
 					String sw = resp.asInput(4);
 					Techniques.write(player, new Techniques.Write(
 						slot,
@@ -605,8 +642,12 @@ public final class BedrockAuraForms {
 				.dropdown("Temper (Honed rank+)", tempers, defT)
 				.dropdown("Edge (Keen rank+)", edges, defE)
 				.validResultHandler(resp -> server.execute(() -> {
+					if (!online(player)) return;
 					int tIdx = resp.asDropdown(0);
 					int eIdx = resp.asDropdown(1);
+					if (tIdx < 0 || tIdx >= tempers.size() || eIdx < 0 || eIdx >= edges.size()) {
+						return;
+					}
 					String tVal = tIdx <= 0 ? "" : tempers.get(tIdx);
 					String eVal = eIdx <= 0 ? "" : edges.get(eIdx);
 					if (!tVal.equals(h.temper())) {
@@ -631,6 +672,7 @@ public final class BedrockAuraForms {
 				.button("Intent: " + w.intent())
 				.button("Back")
 				.validResultHandler(resp -> server.execute(() -> {
+					if (!online(player)) return;
 					switch (resp.clickedButtonId()) {
 						case 0 -> Techniques.inscribe(player, slot, w.stroke());
 						case 1 -> Techniques.inscribe(player, slot, w.release());
@@ -720,6 +762,7 @@ public final class BedrockAuraForms {
 
 			b.button("Back");
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int idx = resp.clickedButtonId();
 				if (idx >= 0 && idx < actions.size()) {
 					actions.get(idx).run();
@@ -736,6 +779,7 @@ public final class BedrockAuraForms {
 				.title("Name Bonded Blade")
 				.input("New Blade Name", "Dawnbreaker")
 				.validResultHandler(resp -> server.execute(() -> {
+					if (!online(player)) return;
 					String name = resp.asInput(0);
 					if (name != null && !name.isBlank()) {
 						BondedBlades.rename(player, name);
@@ -755,8 +799,9 @@ public final class BedrockAuraForms {
 			}
 			b.button("Back");
 			b.validResultHandler(resp -> server.execute(() -> {
+				if (!online(player)) return;
 				int idx = resp.clickedButtonId();
-				if (idx < offered.size()) {
+				if (idx >= 0 && idx < offered.size()) {
 					BondedBlades.choose(player, offered.get(idx));
 				} else {
 					openBladeAndLineageMenu(player);
@@ -773,6 +818,7 @@ public final class BedrockAuraForms {
 				.button("Yes, Release Bond")
 				.button("Cancel")
 				.validResultHandler(resp -> server.execute(() -> {
+					if (!online(player)) return;
 					if (resp.clickedButtonId() == 0) {
 						BondedBlades.release(player);
 					} else {
@@ -795,6 +841,7 @@ public final class BedrockAuraForms {
 				.button("Press Sword Clash Beat")
 				.button("Back")
 				.validResultHandler(resp -> server.execute(() -> {
+					if (!online(player)) return;
 					switch (resp.clickedButtonId()) {
 						case 0 -> triggerUnity(player);
 						case 1 -> Clashes.pressFor(player);

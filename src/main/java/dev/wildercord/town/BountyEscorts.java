@@ -144,6 +144,11 @@ public final class BountyEscorts {
 			llama.spawnAtLocation(level, stack.copy());
 			slot.set(ItemStack.EMPTY);
 		}
+		ItemStack body = llama.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY);
+		if (!body.isEmpty()) {
+			llama.spawnAtLocation(level, body.copy());
+			llama.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, ItemStack.EMPTY);
+		}
 		level.sendParticles(ParticleTypes.POOF, llama.getX(), llama.getY() + 0.8, llama.getZ(), 12, 0.5, 0.5, 0.5, 0.02);
 		llama.discard();
 	}

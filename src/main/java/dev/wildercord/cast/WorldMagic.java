@@ -637,7 +637,7 @@ public final class WorldMagic {
 			ANCHORED.clear();
 		});
 		PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
-			!(world instanceof ServerLevel server) || !meltCrust(server, pos.immutable(), -1, true));
+			!(world instanceof ServerLevel server) || Casters.probing() || !meltCrust(server, pos.immutable(), -1, true));
 	}
 
 	private static void watchBridge(Cast cast, List<BlockPos> frozen) {

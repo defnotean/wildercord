@@ -96,7 +96,7 @@ public final class Chorus {
 		if (ChorusRules.SOLO.contains(shape)) {
 			return new Sung(cast, root, 1);
 		}
-		long now = level.getGameTime();
+		long now = level.getServer().overworld().getGameTime();
 		int color = first.effects.isEmpty() ? RuneColors.SHAPE : RuneColors.of(first.effects.getFirst().effect);
 		Entity target = null;
 		Vec3 aim;

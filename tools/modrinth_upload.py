@@ -29,9 +29,9 @@ root = Path(__file__).resolve().parent.parent
 ledger = root / "docs/releases/modrinth-uploads.json"
 uploads = json.loads(ledger.read_text(encoding="utf-8")) if ledger.exists() else []
 digest = hashlib.sha256(args.file.read_bytes()).hexdigest()
-earlier = [u for u in uploads if u["sha256"] == digest]
+earlier = [u for u in uploads if u.get("sha256") == digest and u.get("project") == args.project]
 if earlier and not args.again:
-    sys.exit(f"{args.file.name} was already uploaded as version {earlier[-1]['versionID']}; pass --again to upload it anyway.")
+    sys.exit(f"{args.file.name} was already uploaded as version {earlier[-1]['versionID']} to {args.project}; pass --again to upload it anyway.")
 token = os.environ.get("MODRINTH_TOKEN")
 if not token:
     sys.exit("MODRINTH_TOKEN is required in the process environment.")
@@ -77,9 +77,16 @@ if args.create:
     icon = root / "src/main/resources/assets/wildercord/icon.png"
     with icon.open("rb") as image:
         created = check(session.post(f"{API}/project", files={
-            "data": (None, json.dumps(project)), "icon": ("icon.png", image, "image/png")}, timeout=(30, 180)),
+            "data": (None, json.dumps(project)), "icon": ("icon.png", image, "image/png")},
+            timeout=(30, 180), allow_redirects=False),
             "Creating the project")
     print(json.dumps({"project": created["id"], "slug": created["slug"]}))
+
+project_id = check(session.get(f"{API}/project/{args.project}", timeout=30, allow_redirects=False),
+                   f"Fetching project {args.project}")["id"]
+earlier_by_id = [u for u in uploads if u.get("sha256") == digest and u.get("project") == project_id]
+if earlier_by_id and not args.again:
+    sys.exit(f"{args.file.name} was already uploaded as version {earlier_by_id[-1]['versionID']} to {project_id}; pass --again to upload it anyway.")
 
 data = {
     "name": f"Wildercord {version}",
@@ -91,30 +98,50 @@ data = {
     "loaders": ["fabric"],
     "featured": True,
     "status": "listed",
-    "project_id": session.get(f"{API}/project/{args.project}", timeout=30).json()["id"],
+    "project_id": project_id,
     "file_parts": ["jar"] + (["sources"] if args.sources else []),
     "primary_file": "jar",
 }
 # requests stalls on large multipart uploads to Modrinth (SSLWantWriteError); curl sends them in under a minute.
+# Pass Authorization via a private temporary curl config file (-K) so the token never appears on argv.
+def _curl_escape(value):
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\r", "").replace("\n", "")
+
+
 with tempfile.TemporaryDirectory() as scratch:
-    data_file, out_file = Path(scratch, "data.json"), Path(scratch, "out.json")
+    data_file, out_file, cfg_file = Path(scratch, "data.json"), Path(scratch, "out.json"), Path(scratch, "curl.cfg")
     data_file.write_text(json.dumps(data), encoding="utf-8")
+    cfg_lines = [
+        f'header = "Authorization: {_curl_escape(token)}"',
+        f'header = "User-Agent: {_curl_escape(session.headers["User-Agent"])}"',
+    ]
+    cfg_file.write_text("\n".join(cfg_lines) + "\n", encoding="utf-8")
+    try:
+        os.chmod(cfg_file, 0o600)
+    except OSError:
+        pass
     form = ["-F", f"data=<{data_file};type=application/json",
             "-F", f"jar=@{args.file};type=application/java-archive"]
     if args.sources:
         form += ["-F", f"sources=@{args.sources};type=application/java-archive"]
-    status = subprocess.run(["curl", "-sS", "-m", "1800", "-o", str(out_file), "-w", "%{http_code}",
-                             "-H", f"Authorization: {token}", "-H", f"User-Agent: {session.headers['User-Agent']}",
-                             *form, f"{API}/version"], capture_output=True, text=True).stdout.strip()
+    proc = subprocess.run(["curl", "-sS", "-m", "1800", "-o", str(out_file), "-w", "%{http_code}",
+                           "-K", str(cfg_file), *form, f"{API}/version"],
+                          capture_output=True, text=True, check=False)
+    status = proc.stdout.strip()
+    stderr = (proc.stderr or "").replace(token, "[redacted]")
     body = out_file.read_text(encoding="utf-8") if out_file.exists() else ""
+if proc.returncode != 0:
+    sys.exit(f"curl failed (exit {proc.returncode}) while uploading the version: {stderr[:2000]}; inspect the project before retrying.")
 if status not in ("200", "201"):
-    sys.exit(f"Uploading the version returned HTTP {status}: {body[:2000]}; inspect the project before retrying.")
+    safe_body = body[:2000].replace(token, "[redacted]")
+    sys.exit(f"Uploading the version returned HTTP {status}: {safe_body}; inspect the project before retrying.")
 result = json.loads(body)
 if args.create:
     # Modrinth ignores the sides given at creation and refuses review while the environment is unknown.
     check(session.patch(f"{API}/project/{data['project_id']}", json={"client_side": "required", "server_side": "required"},
-                        timeout=30), "Setting the environment")
-    check(session.patch(f"{API}/project/{data['project_id']}", json={"status": "processing"}, timeout=30),
+                        timeout=30, allow_redirects=False), "Setting the environment")
+    check(session.patch(f"{API}/project/{data['project_id']}", json={"status": "processing"},
+                        timeout=30, allow_redirects=False),
           "Submitting the project for review")
 record = {"project": data["project_id"], "versionID": result["id"], "file": args.file.name, "sha256": digest}
 uploads.append(record)

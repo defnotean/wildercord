@@ -45,6 +45,7 @@ public final class ChargeCircles {
 		ClientLevel level = mc.level;
 		if (level == null) {
 			SHOWN.clear();
+			SUNG.clear();
 			return;
 		}
 		SHOWN.keySet().removeIf(id -> {

@@ -34,51 +34,70 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $Root 'server.properties')
 $worlds = @($level, "${level}_nether", "${level}_the_end")
 $files = @('server.properties', 'ops.json', 'whitelist.json', 'banned-players.json', 'banned-ips.json', 'usercache.json')
 
-New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-$stamp = Get-Date -Format 'yyyyMMdd_HHmm'
-$target = Join-Path $Dest "$stamp.partial"
-$started = Get-Date
-
-# Reuse the oldest snapshot (or a partial one left by a failed night) once there are enough, so the mirror only
-# has to copy what changed. Anything older than that is removed.
-$existing = @(Get-ChildItem -LiteralPath $Dest -Directory | Sort-Object Name)
-$partial = @($existing | Where-Object Name -like '*.partial')
-$whole = @($existing | Where-Object Name -notlike '*.partial')
-$older = @($whole | Select-Object -SkipLast ($Keep - 1))
-$reuse = if ($partial) { $partial[0] } elseif ($older) { $older[0] } else { $null }
-foreach ($old in $partial + $older) {
-    if ($old.FullName -ne $reuse.FullName) { Remove-Item -LiteralPath $old.FullName -Recurse -Force }
-}
-if ($reuse) { Rename-Item -LiteralPath $reuse.FullName -NewName (Split-Path $target -Leaf) }
-New-Item -ItemType Directory -Force -Path $target | Out-Null
-
-$online = $null -ne (Rcon 'list')
+$lock = New-Object System.Threading.Mutex($false, 'Global\WildercordBackup')
+$held = $false
 try {
-    if ($online) {
-        Rcon 'save-off' | Out-Null
-        $saved = Rcon 'save-all flush'
-        if ("$saved" -notmatch 'Saved the game') { Log "warning: save-all flush replied '$saved'" }
+    try { $held = $lock.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $held = $true }
+    if (-not $held) { throw 'another backup is already running' }
+
+    New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+    $stamp = Get-Date -Format 'yyyyMMdd_HHmm'
+    $target = Join-Path $Dest "$stamp.partial"
+    $started = Get-Date
+
+    # Never delete intact whole snapshots before the new backup completes; only reuse/clean leftover .partial folders.
+    $existing = @(Get-ChildItem -LiteralPath $Dest -Directory | Sort-Object Name)
+    $partial = @($existing | Where-Object Name -like '*.partial')
+    $reuse = if ($partial) { $partial[0] } else { $null }
+    foreach ($p in $partial) {
+        if ($reuse -and $p.FullName -ne $reuse.FullName) { Remove-Item -LiteralPath $p.FullName -Recurse -Force }
     }
-    foreach ($w in $worlds) {
-        $src = Join-Path $Root $w
-        $dst = Join-Path $target $w
-        if (Test-Path -LiteralPath $src) {
-            robocopy $src $dst /MIR /J /XF session.lock /R:2 /W:5 /NFL /NDL /NJH /NJS /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) { throw "robocopy failed for $src (exit $LASTEXITCODE)" }
-        } elseif (Test-Path -LiteralPath $dst) {
-            Remove-Item -LiteralPath $dst -Recurse -Force
+    if ($reuse -and $reuse.FullName -ne $target) { Rename-Item -LiteralPath $reuse.FullName -NewName (Split-Path $target -Leaf) }
+    New-Item -ItemType Directory -Force -Path $target | Out-Null
+
+    $online = $null -ne (Rcon 'list')
+    try {
+        if ($online) {
+            Rcon 'save-off' | Out-Null
+            $saved = Rcon 'save-all flush'
+            if ("$saved" -notmatch 'Saved the game') { Log "warning: save-all flush replied '$saved'" }
+        }
+        foreach ($w in $worlds) {
+            $src = Join-Path $Root $w
+            $dst = Join-Path $target $w
+            if (Test-Path -LiteralPath $src) {
+                robocopy $src $dst /MIR /J /XF session.lock /R:2 /W:5 /NFL /NDL /NJH /NJS /NP | Out-Null
+                if ($LASTEXITCODE -ge 8) { throw "robocopy failed for $src (exit $LASTEXITCODE)" }
+            } elseif (Test-Path -LiteralPath $dst) {
+                Remove-Item -LiteralPath $dst -Recurse -Force
+            }
+        }
+        foreach ($f in $files) {
+            $p = Join-Path $Root $f
+            if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $target -Force }
+        }
+    } finally {
+        if ($online) { Rcon 'save-on' | Out-Null }
+    }
+
+    if (-not (Test-Path -LiteralPath (Join-Path $target "$level\level.dat"))) { throw "snapshot has no $level\level.dat" }
+    $final = Join-Path $Dest $stamp
+    if (Test-Path -LiteralPath $final) {
+        $final = Join-Path $Dest ("{0}_{1}" -f $stamp, (Get-Date -Format 'ss'))
+    }
+    Rename-Item -LiteralPath $target -NewName (Split-Path $final -Leaf)
+
+    # Prune oldest whole snapshots only after the new snapshot is intact and renamed.
+    $whole = @(Get-ChildItem -LiteralPath $Dest -Directory | Where-Object Name -notlike '*.partial' | Sort-Object Name)
+    if ($whole.Count -gt $Keep) {
+        foreach ($old in @($whole | Select-Object -First ($whole.Count - $Keep))) {
+            Remove-Item -LiteralPath $old.FullName -Recurse -Force
         }
     }
-    foreach ($f in $files) {
-        $p = Join-Path $Root $f
-        if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $target -Force }
-    }
-} finally {
-    if ($online) { Rcon 'save-on' | Out-Null }
-}
 
-if (-not (Test-Path -LiteralPath (Join-Path $target "$level\level.dat"))) { throw "snapshot has no $level\level.dat" }
-$final = Join-Path $Dest $stamp
-Rename-Item -LiteralPath $target -NewName $stamp
-$size = (Get-ChildItem -LiteralPath $final -Recurse -File | Measure-Object Length -Sum).Sum
-Log ("BACKUP_OK {0} bytes={1} seconds={2:N0} server={3}" -f $final, $size, ((Get-Date) - $started).TotalSeconds, $(if ($online) { 'up' } else { 'down' }))
+    $size = (Get-ChildItem -LiteralPath $final -Recurse -File | Measure-Object Length -Sum).Sum
+    Log ("BACKUP_OK {0} bytes={1} seconds={2:N0} server={3}" -f $final, $size, ((Get-Date) - $started).TotalSeconds, $(if ($online) { 'up' } else { 'down' }))
+} finally {
+    if ($held) { $lock.ReleaseMutex() }
+    $lock.Dispose()
+}

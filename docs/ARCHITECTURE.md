@@ -1964,8 +1964,7 @@ To give a resonance's riddle a line about its condition, a system can keep its o
   a spell's passing block or a ward; a spell's own permission (a boss's: `spells_edit_blocks` and mob griefing); caps
   per chunk, area, dimension and caster; a saved fade that gives back the ground taken, read from a schedule, never a
   scan, and never loading a chunk for it.
-- **Bosses are only ever slowed**, never frozen, swapped or held in place, so their fights can't
-  break.
+- **Bosses resist hard crowd control.** Bosses are never swapped, levitated, or given frost-tick freeze damage (`setTicksFrozen`/`FROZEN` mark). Temporary holds/cast locks clamp strictly to 1.0–1.75s (`BossRules.BOSS_HOLD_MIN_TICKS=20`, `BOSS_HOLD_MAX_TICKS=35`) followed by 5.0s of breakout immunity (`BOSS_HOLD_IMMUNE_TICKS=100`), so fights stay responsive and cannot be stunlock-broken.
 - **Aura can't be farmed or stacked.** Only a full swing on a real foe fills it or teaches; repetition fades a place, dummies
   give a quarter and teach 40 at most, one blow earns 6 at most, experience waits at each threshold for a trial, creative
   players earn nothing. Its blows are melee (armour applies); against players its bonuses sit under the spell-defence cap

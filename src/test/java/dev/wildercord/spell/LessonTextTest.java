@@ -1,6 +1,7 @@
 package dev.wildercord.spell;
 
 import com.google.gson.JsonParser;
+import dev.wildercord.cast.LessonText;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;

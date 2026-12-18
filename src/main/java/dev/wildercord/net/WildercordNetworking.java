@@ -329,8 +329,11 @@ public final class WildercordNetworking {
 			if (!allowed(context)) {
 				return;
 			}
-			boolean relayEdit = dev.wildercord.spell.RelayRules.containsIds(payload.runes()) || dev.wildercord.cast.RelayCircles.contains(context.player(), payload.spell())
-                || dev.wildercord.spell.ReweaveRules.containsIds(payload.runes()) || dev.wildercord.spell.ExciseRules.containsIds(payload.runes()) || dev.wildercord.spell.LessonPackRules.containsIds(payload.runes()) || dev.wildercord.cast.LessonPackCasting.contains(context.player(), payload.spell()) || dev.wildercord.cast.ReweaveFields.contains(context.player(), payload.spell()) || dev.wildercord.cast.ExciseCasting.contains(context.player(), payload.spell());
+			boolean relayEdit = dev.wildercord.spell.LessonIdScan.scan(payload.runes()).any()
+				|| dev.wildercord.cast.RelayCircles.contains(context.player(), payload.spell())
+				|| dev.wildercord.cast.LessonPackCasting.contains(context.player(), payload.spell())
+				|| dev.wildercord.cast.ReweaveFields.contains(context.player(), payload.spell())
+				|| dev.wildercord.cast.ExciseCasting.contains(context.player(), payload.spell());
 			net.minecraft.network.chat.Component problem = SpellCaster.edit(context.player(), payload.spell(), payload.runes());
 			if (relayEdit) RelayEditorReply.reply(context.player(), payload, problem);
 			if (problem != null) {

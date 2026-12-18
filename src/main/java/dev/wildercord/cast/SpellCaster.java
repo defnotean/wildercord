@@ -112,26 +112,26 @@ public final class SpellCaster {
         if (ExciseCasting.contains(player, requested)) {
             int slot = requested < 0 ? Spellbooks.get(player).selected() : requested;
             String problem = ExciseCasting.problem(player, slot);
-            fail(player, dev.wildercord.spell.LessonText.problem(problem == null ? "Hold your Cast key to cut one hostile Zone knot." : problem));
+            fail(player, dev.wildercord.cast.LessonText.problem(problem == null ? "Hold your Cast key to cut one hostile Zone knot." : problem));
             return;
         }
         if (LessonPackCasting.contains(player, requested)) {
             int slot = requested < 0 ? Spellbooks.get(player).selected() : requested;
             String problem = LessonPackCasting.problem(player, slot);
-            fail(player, dev.wildercord.spell.LessonText.problem(problem == null ? "Master lessons use fresh cast-key presses; sneak and press to cancel." : problem));
+            fail(player, dev.wildercord.cast.LessonText.problem(problem == null ? "Master lessons use fresh cast-key presses; sneak and press to cancel." : problem));
             return;
         }
 		if (dev.wildercord.aura.MastersArts.committed(player) || RelayCircles.committed(player)) return;
         if (ReweaveFields.contains(player, requested)) {
             int slot = requested < 0 ? Spellbooks.get(player).selected() : requested;
             String problem = ReweaveFields.problem(player, slot);
-            fail(player, dev.wildercord.spell.LessonText.problem(problem == null ? "Reweave uses fresh cast-key presses: place, release the key, then rewrite." : problem));
+            fail(player, dev.wildercord.cast.LessonText.problem(problem == null ? "Reweave uses fresh cast-key presses: place, release the key, then rewrite." : problem));
             return;
         }
 		if (RelayCircles.contains(player, requested)) {
 			int slot = requested < 0 ? Spellbooks.get(player).selected() : requested;
 			String problem = RelayCircles.problem(player, slot);
-			fail(player, dev.wildercord.spell.LessonText.problem(problem == null ? "Relay Circle uses fresh cast-key presses: place, release the key, then press again." : problem));
+			fail(player, dev.wildercord.cast.LessonText.problem(problem == null ? "Relay Circle uses fresh cast-key presses: place, release the key, then press again." : problem));
 			return;
 		}
 		if (!player.isAlive() || player.isSpectator()) {
@@ -496,7 +496,11 @@ public final class SpellCaster {
 	 * @return null if everything was accepted, otherwise why something was left out
 	 */
 	public static Component edit(ServerPlayer player, int spell, List<String> runeIds) {
-        var pack = dev.wildercord.spell.LessonPackRules.lessonOfIds(runeIds);
+        var lessonScan = dev.wildercord.spell.LessonIdScan.scan(runeIds);
+        if (lessonScan.malformed()) {
+            return Component.literal("This master-lesson draft contains unreadable or oversized runes; the accepted row is restored.");
+        }
+        var pack = lessonScan.pack();
         if (pack != null) {
             if (spell < 0 || spell >= CordTier.ECHO.spells || runeIds.size() > CordTier.MAX_SOCKETS)
                 return Component.literal(pack.name + " needs a bounded ordinary Echo Cord row.");
@@ -510,7 +514,7 @@ public final class SpellCaster {
             Spellbooks.set(player, Spellbooks.get(player).withSpell(spell, List.copyOf(runeIds)));
             return pack.valid(raw) ? null : Component.literal(pack.grammarProblem);
         }
-        if (dev.wildercord.spell.ExciseRules.containsIds(runeIds)) {
+        if (lessonScan.excise()) {
             if (spell < 0 || spell >= CordTier.ECHO.spells || runeIds.size() > CordTier.MAX_SOCKETS)
                 return Component.literal("Excise needs a bounded ordinary Echo Cord row.");
             if (!dev.wildercord.player.MasterStudies.knowsExcise(player) || !dev.wildercord.player.MasterStudies.eligibleExcise(player))
@@ -522,11 +526,9 @@ public final class SpellCaster {
             if (raw.size() != runeIds.size()) return Component.literal("This Excise draft contains unreadable runes.");
             Spellbooks.set(player, Spellbooks.get(player).withSpell(spell, List.copyOf(runeIds)));
             ExciseCasting.cancel(player);
-            return dev.wildercord.spell.ExciseRules.valid(raw) ? null : dev.wildercord.spell.LessonText.problem(dev.wildercord.spell.ExciseRules.GRAMMAR_PROBLEM);
+            return dev.wildercord.spell.ExciseRules.valid(raw) ? null : LessonText.problem(dev.wildercord.spell.ExciseRules.GRAMMAR_PROBLEM);
         }
-        ExciseCasting.cancel(player);
-		RelayCircles.cancel(player);
-        if (dev.wildercord.spell.ReweaveRules.containsIds(runeIds)) {
+        if (lessonScan.reweave()) {
             if (spell < 0 || spell >= CordTier.ECHO.spells || runeIds.size() > CordTier.MAX_SOCKETS)
                 return Component.literal("Reweave needs a bounded ordinary Echo Cord row.");
             if (!dev.wildercord.player.MasterStudies.knowsReweave(player) || !dev.wildercord.player.MasterStudies.eligibleReweave(player))
@@ -537,11 +539,13 @@ public final class SpellCaster {
             var raw = runeIds.stream().map(Runes::get).flatMap(Optional::stream).toList();
             if (raw.size() != runeIds.size()) return Component.literal("This Reweave draft contains unreadable runes.");
             Spellbooks.set(player, Spellbooks.get(player).withSpell(spell, List.copyOf(runeIds)));
-            return dev.wildercord.spell.ReweaveRules.valid(raw) ? null : dev.wildercord.spell.LessonText.problem(dev.wildercord.spell.ReweaveRules.GRAMMAR_PROBLEM);
+            if (ExciseCasting.contains(player, spell)) ExciseCasting.cancel(player);
+            if (RelayCircles.contains(player, spell)) RelayCircles.cancel(player);
+            return dev.wildercord.spell.ReweaveRules.valid(raw) ? null : LessonText.problem(dev.wildercord.spell.ReweaveRules.GRAMMAR_PROBLEM);
         }
-		if (dev.wildercord.spell.RelayRules.containsIds(runeIds)) {
-			if (runeIds.size() > CordTier.MAX_SOCKETS)
-				return Component.literal("This Relay draft contains too many runes; the accepted row is restored.");
+		if (lessonScan.relay()) {
+			if (spell < 0 || spell >= CordTier.ECHO.spells || runeIds.size() > CordTier.MAX_SOCKETS)
+				return Component.literal("This Relay draft contains too many runes or uses an invalid slot; the accepted row is restored.");
 			if (!dev.wildercord.player.MasterStudies.knowsRelay(player) || !dev.wildercord.player.MasterStudies.eligibleRelay(player))
 				return Component.literal("Study Relay Circle at the quiet Archive lectern with eight active Heart Circles.");
 			if (Spellbooks.tier(player) != CordTier.ECHO || !dev.wildercord.gear.Gear.spellOpen(player, CordTier.ECHO, spell))
@@ -552,7 +556,9 @@ public final class SpellCaster {
 			if (runes.size() != runeIds.size()) return Component.literal("This Relay draft contains unreadable runes; the accepted row is restored.");
 			// An entitled in-progress draft stays exactly as written and cannot cast until the whole grammar is valid.
 			Spellbooks.set(player, Spellbooks.get(player).withSpell(spell, List.copyOf(runeIds)));
-			return dev.wildercord.spell.RelayRules.valid(runes) ? null : dev.wildercord.spell.LessonText.problem(dev.wildercord.spell.RelayRules.GRAMMAR_PROBLEM);
+			if (ExciseCasting.contains(player, spell)) ExciseCasting.cancel(player);
+			if (RelayCircles.contains(player, spell)) RelayCircles.cancel(player);
+			return dev.wildercord.spell.RelayRules.valid(runes) ? null : LessonText.problem(dev.wildercord.spell.RelayRules.GRAMMAR_PROBLEM);
 		}
 		CordTier tier = Spellbooks.tier(player);
 		if (tier == null) {
@@ -563,6 +569,8 @@ public final class SpellCaster {
 		}
 		Spellbook book = Spellbooks.get(player);
 		List<String> old = book.spells().get(spell);
+		java.util.Map<String, Integer> oldCounts = new java.util.HashMap<>();
+		for (String existing : old) oldCounts.merge(existing, 1, Integer::sum);
 		int limit = Math.min(CordTier.MAX_SOCKETS, Math.max(tier.sockets, old.size()));
 		List<String> kept = new ArrayList<>();
 		Component problem = null;
@@ -571,7 +579,9 @@ public final class SpellCaster {
 				problem = Component.translatable("message.wildercord.sockets_full", Component.translatable(tier.itemKey()), tier.sockets);
 				break;
 			}
-			if (old.contains(id)) {
+			int remainingOld = oldCounts.getOrDefault(id, 0);
+			if (remainingOld > 0) {
+				oldCounts.put(id, remainingOld - 1);
 				kept.add(id);
 				continue;
 			}
@@ -587,6 +597,8 @@ public final class SpellCaster {
 			}
 		}
 		Spellbooks.set(player, book.withSpell(spell, kept));
+		if (ExciseCasting.contains(player, spell)) ExciseCasting.cancel(player);
+		if (RelayCircles.contains(player, spell)) RelayCircles.cancel(player);
 		return problem;
 	}
 
@@ -597,9 +609,12 @@ public final class SpellCaster {
 	 * @return null if everything was accepted, otherwise why something was left out
 	 */
 	public static Component editPassive(ServerPlayer player, int slot, List<String> runeIds) {
-        if (dev.wildercord.spell.ExciseRules.containsIds(runeIds)) return dev.wildercord.spell.LessonText.problem(dev.wildercord.spell.ExciseRules.STORAGE_PROBLEM);
-        if (dev.wildercord.spell.LessonPackRules.containsIds(runeIds)) return Component.literal(dev.wildercord.spell.LessonPackRules.lessonOfIds(runeIds).storageProblem);
-		if (dev.wildercord.spell.RelayRules.containsIds(runeIds)) return Component.literal("Relay Circle cannot be sustained as a passive.");
+		var lessonScan = dev.wildercord.spell.LessonIdScan.scan(runeIds);
+		if (lessonScan.malformed()) return Component.literal("This passive draft contains unreadable or oversized runes.");
+		if (lessonScan.excise()) return LessonText.problem(dev.wildercord.spell.ExciseRules.STORAGE_PROBLEM);
+		if (lessonScan.reweave()) return LessonText.problem(dev.wildercord.spell.ReweaveRules.STORAGE_PROBLEM);
+		if (lessonScan.pack() != null) return LessonText.problem(lessonScan.pack().storageProblem);
+		if (lessonScan.relay()) return LessonText.problem(dev.wildercord.spell.RelayRules.STORAGE_PROBLEM);
 		CordTier tier = Spellbooks.tier(player);
 		if (tier == null) {
 			return Component.translatable("message.wildercord.no_cord");
@@ -611,6 +626,8 @@ public final class SpellCaster {
 		}
 		Spellbook book = Spellbooks.get(player);
 		List<String> old = book.passives().get(slot);
+		java.util.Map<String, Integer> oldCounts = new java.util.HashMap<>();
+		for (String existing : old) oldCounts.merge(existing, 1, Integer::sum);
 		int limit = Math.min(dev.wildercord.spell.Passives.SOCKETS, Math.max(PassiveCaster.sockets(tier), old.size()));
 		List<String> kept = new ArrayList<>();
 		Component problem = null;
@@ -619,7 +636,9 @@ public final class SpellCaster {
 				problem = Component.translatable("message.wildercord.passive_full", PassiveCaster.sockets(tier));
 				break;
 			}
-			if (old.contains(id)) {
+			int remainingOld = oldCounts.getOrDefault(id, 0);
+			if (remainingOld > 0) {
+				oldCounts.put(id, remainingOld - 1);
 				kept.add(id);
 				continue;
 			}
@@ -651,15 +670,24 @@ public final class SpellCaster {
 			.withStyle(on ? ChatFormatting.AQUA : ChatFormatting.GRAY));
 	}
 
+	private static final java.util.Map<java.util.UUID, Long> LAST_FIZZLE = new java.util.HashMap<>();
+
 	private static void fail(ServerPlayer player, Component message) {
 		player.sendOverlayMessage(message.copy().withStyle(ChatFormatting.RED));
-		// A quiet fizzle, so a cast that didn't go off is heard as well as read.
-		dev.wildercord.cast.feel.Feels.sound(player.level(), player.position(), "fizzle", 0.4F, 1.0F);
+		// Rate-limit the positional fizzle sound so spamming a cast key on cooldown does not spam nearby players.
+		long now = player.level().getGameTime();
+		long prev = LAST_FIZZLE.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2);
+		if (now - prev >= 10L) {
+			LAST_FIZZLE.put(player.getUUID(), now);
+			dev.wildercord.cast.feel.Feels.sound(player.level(), player.position(), "fizzle", 0.4F, 1.0F);
+		}
 	}
 
 	/** Mana regeneration and the starter runes, checked every few ticks. */
 	public static void init() {
 		// What the server remembers about a player goes when they leave, and about anything when it stops.
+		dev.wildercord.ServerState.forgetOnDisconnect(LAST_FIZZLE);
+		dev.wildercord.ServerState.resetOnStop(LAST_FIZZLE);
 		dev.wildercord.net.ServerDisconnects.register((handler, server) -> {
 			ServerPlayer player = handler.player;
 			java.util.UUID id = player.getUUID();
@@ -671,6 +699,7 @@ public final class SpellCaster {
 			Attunement.forget(id);
 			HeartCircles.forget(id);
 			SecretSpells.forget(id);
+			CraftedRunes.forget(id);
 			COMBO.remove(id);
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -682,6 +711,8 @@ public final class SpellCaster {
 			Reactions.clear();
 			RuneBolt.clearLive();
 			Effects.clearWards();
+			dev.wildercord.cast.packs.FarmEffects.clear();
+			dev.wildercord.cast.packs.TideEffects.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			// A charge in hand is looked after every tick: its overchannel's beats must land where the HUD says.

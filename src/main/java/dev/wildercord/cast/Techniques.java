@@ -63,11 +63,15 @@ final class Techniques {
 	static void init() {
 		// A Rampart block broken by hand crumbles away without dropping anything.
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
-			if (!(level instanceof ServerLevel server)) {
+			if (!(level instanceof ServerLevel server) || !state.is(RAMPART_BLOCK.getBlock())) {
 				return true;
 			}
-			BlockState replaced = RAMPART.remove(GlobalPos.of(server.dimension(), pos.immutable()));
-			if (replaced == null || !state.is(RAMPART_BLOCK.getBlock())) {
+			GlobalPos key = GlobalPos.of(server.dimension(), pos.immutable());
+			if (Casters.probing()) {
+				return !RAMPART.containsKey(key);
+			}
+			BlockState replaced = RAMPART.remove(key);
+			if (replaced == null) {
 				return true;
 			}
 			Vfx.emit(server, SpellMaterials.of("earth", 0xBAA17A, .14F), Vec3.atCenterOf(pos), 10, .35, .04);
@@ -853,8 +857,7 @@ final class Techniques {
 			return true;
 		}
 		for (BlockPos pos : new BlockPos[] {wall, out}) {
-			if (!level.mayInteract(player, pos) || !net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
-					.beforeBlockBreak(level, player, pos, level.getBlockState(pos), level.getBlockEntity(pos))) {
+			if (!level.mayInteract(player, pos) || !Casters.probeBreak(level, player, pos, level.getBlockState(pos), level.getBlockEntity(pos))) {
 				return false;
 			}
 		}

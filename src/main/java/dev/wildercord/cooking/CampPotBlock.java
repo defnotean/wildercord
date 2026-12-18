@@ -102,10 +102,12 @@ public class CampPotBlock extends Block {
 			server.sendOverlayMessage(Component.translatable("message.wildercord.pot.nothing").withStyle(ChatFormatting.GRAY));
 			return InteractionResult.SUCCESS;
 		}
-		for (CookingRules.Need need : recipe.needs()) {
-			take(server, item(need.item()), need.count());
+		if (!player.getAbilities().instabuild) {
+			for (CookingRules.Need need : recipe.needs()) {
+				take(server, item(need.item()), need.count());
+			}
+			stack.shrink(1);
 		}
-		if (!player.getAbilities().instabuild) stack.shrink(1);
 		give(server, new ItemStack(Meals.MEALS.get(recipe.id())));
 		level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8F, 1.1F);
 		serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 4, 0.15, 0.1, 0.15, 0.01);

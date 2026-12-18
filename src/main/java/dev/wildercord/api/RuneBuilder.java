@@ -121,6 +121,9 @@ public final class RuneBuilder {
 	 * the shape or effect it attaches to. The readout and the cast both use them.
 	 */
 	public RuneBuilder numbers(double power, double duration, double radius) {
+		if (!Double.isFinite(power) || power <= 0 || !Double.isFinite(duration) || duration <= 0 || !Double.isFinite(radius) || radius <= 0) {
+			throw new IllegalArgumentException("Rune " + id + ": numbers must be positive finite values");
+		}
 		this.numbers = new RuneNumbers.Numbers(power, duration, radius);
 		return this;
 	}
@@ -146,8 +149,8 @@ public final class RuneBuilder {
 		if (tier < 1 || tier > 4) {
 			throw new IllegalArgumentException("Rune " + id + ": tier must be 1 to 4, not " + tier);
 		}
-		if (cost < 0 || multiplier <= 0 || Double.isNaN(cost) || Double.isNaN(multiplier)) {
-			throw new IllegalArgumentException("Rune " + id + ": cost can't be negative and the multiplier must be positive");
+		if (cost < 0 || multiplier <= 0 || !Double.isFinite(cost) || !Double.isFinite(multiplier)) {
+			throw new IllegalArgumentException("Rune " + id + ": cost can't be negative and the multiplier must be positive finite");
 		}
 		Set<String> all = new LinkedHashSet<>(traits);
 		switch (family) {

@@ -90,6 +90,15 @@ import com.mojang.datafixers.util.Pair;
 public abstract class BedrockPacketTranslatorMixin {
 	@Unique
 	private static final ThreadLocal<Boolean> WILDERCORD_TRANSLATING = ThreadLocal.withInitial(() -> false);
+	@Unique
+	private final java.util.Map<Integer, Boolean> wildercord$moddedEntities = java.util.Collections.synchronizedMap(
+		new java.util.LinkedHashMap<>(64, 0.75F, true) {
+			@Override
+			protected boolean removeEldestEntry(java.util.Map.Entry<Integer, Boolean> eldest) {
+				return size() > 512;
+			}
+		}
+	);
 
 	@Inject(
 		method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
@@ -247,6 +256,18 @@ public abstract class BedrockPacketTranslatorMixin {
 
 		if (packet instanceof ClientboundAddEntityPacket addPacket) {
 			EntityType<?> origType = addPacket.getType();
+			if (BedrockMappings.isModdedEntity(origType)) {
+				boolean isLiving = origType.getCategory() != net.minecraft.world.entity.MobCategory.MISC;
+				if (player.level().getServer() != null && player.level().getServer().isSameThread()) {
+					Entity spawned = player.level().getEntity(addPacket.getId());
+					if (spawned != null) {
+						isLiving = spawned instanceof LivingEntity;
+					}
+				}
+				wildercord$moddedEntities.put(addPacket.getId(), isLiving);
+			} else {
+				wildercord$moddedEntities.remove(addPacket.getId());
+			}
 			EntityType<?> mappedType = BedrockMappings.translateEntityType(origType);
 			if (mappedType != origType) {
 				return new ClientboundAddEntityPacket(
@@ -359,7 +380,11 @@ public abstract class BedrockPacketTranslatorMixin {
 					if (type == WildercordMenus.FUSION_ALTAR) {
 						vanillaMenu = MenuType.HOPPER;
 					} else if (type == WildercordMenus.BACKPACK) {
-						int fallbackRows = player.containerMenu != null ? (player.containerMenu.slots.size() - 36) / 9 : 3;
+						int rawRows = 3;
+						if (player.level().getServer() != null && player.level().getServer().isSameThread() && player.containerMenu != null) {
+							rawRows = (player.containerMenu.slots.size() - 36) / 9;
+						}
+						int fallbackRows = Math.clamp(rawRows, 1, 6);
 						int rows = BedrockMappings.consumePendingMenuRows(player.getUUID(), fallbackRows);
 						vanillaMenu = switch (rows) {
 							case 1 -> MenuType.GENERIC_9x1;
@@ -505,13 +530,28 @@ public abstract class BedrockPacketTranslatorMixin {
 	@Unique
 	@SuppressWarnings("unchecked")
 	private ClientboundSetEntityDataPacket wildercord$translateEntityData(ClientboundSetEntityDataPacket packet, ServerPlayer player) {
-		Entity entity = player.level().getEntity(packet.id());
-		boolean stripModdedIds = entity != null && BedrockMappings.isModdedEntity(entity.getType());
+		Entity entity = null;
+		if (player.level().getServer() != null && player.level().getServer().isSameThread()) {
+			entity = player.level().getEntity(packet.id());
+		}
+		boolean stripModdedIds;
+		boolean isLiving;
+		if (entity != null) {
+			stripModdedIds = BedrockMappings.isModdedEntity(entity.getType());
+			isLiving = entity instanceof LivingEntity;
+			if (stripModdedIds) {
+				wildercord$moddedEntities.put(packet.id(), isLiving);
+			}
+		} else {
+			Boolean knownLiving = wildercord$moddedEntities.get(packet.id());
+			stripModdedIds = knownLiving != null;
+			isLiving = Boolean.TRUE.equals(knownLiving);
+		}
 		List<SynchedEntityData.DataValue<?>> items = packet.packedItems();
 		List<SynchedEntityData.DataValue<?>> out = null;
 		for (int i = 0; i < items.size(); i++) {
 			SynchedEntityData.DataValue<?> dv = items.get(i);
-			if (stripModdedIds && !BedrockMappings.shouldKeepModdedEntityDataId(entity instanceof LivingEntity, dv.id())) {
+			if (stripModdedIds && !BedrockMappings.shouldKeepModdedEntityDataId(isLiving, dv.id())) {
 				if (out == null) {
 					out = new ArrayList<>(items.subList(0, i));
 				}

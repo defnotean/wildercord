@@ -124,6 +124,15 @@ public final class CraftedRunes {
 		DISARMED.remove(id);
 	}
 
+	static void forget(UUID playerId) {
+		List<net.minecraft.world.entity.Display> list = PROSPECTED.remove(playerId);
+		if (list != null) {
+			for (net.minecraft.world.entity.Display d : list) {
+				if (d != null && !d.isRemoved()) d.discard();
+			}
+		}
+	}
+
 	static void clear() {
 		BRANDS.clear();
 		GASHED.clear();

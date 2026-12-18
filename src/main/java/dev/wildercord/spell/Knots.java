@@ -91,9 +91,9 @@ public final class Knots {
 				return "A spell with Imbue can't be tied into a Knot.";
 			}
 		}
-		// An innate rune is its caster's alone: a Knot mustn't hand it to anyone who learns the Knot.
+		// An innate rune (direct or inside a Soul Weave) is its caster's alone: a Knot mustn't hand it to anyone else.
 		for (RuneDef rune : flatten(runes)) {
-			if (Runes.innate(rune)) {
+			if (hasInnate(rune)) {
 				return "An innate rune can't be tied into a Knot: it's yours alone.";
 			}
 		}
@@ -221,7 +221,7 @@ public final class Knots {
 	}
 
 	private static Optional<RuneDef> read(String id) {
-		if (RelayRules.containsIds(List.of(id)) || ReweaveRules.containsIds(List.of(id)) || ExciseRules.containsIds(List.of(id)) || LessonPackRules.containsIds(List.of(id))) return Optional.empty();
+		if (LessonIdScan.scan(List.of(id)).any()) return Optional.empty();
 		Parsed parsed = parse(id);
 		if (parsed == null || parsed.ids().isEmpty() || parsed.ids().size() > MAX_RUNES) {
 			return Optional.empty();
@@ -237,7 +237,7 @@ public final class Knots {
 			runes.add(rune.get());
 			tier = Math.max(tier, rune.get().tier());
 		}
-		if (1 + innerDepth(runes) > MAX_DEPTH || runes.stream().anyMatch(r -> r.is(Runes.IMBUE.id()) || Runes.innate(r))) {
+		if (1 + innerDepth(runes) > MAX_DEPTH || runes.stream().anyMatch(r -> r.is(Runes.IMBUE.id()) || hasInnate(r))) {
 			return Optional.empty();
 		}
 		String name = parsed.name().isEmpty() ? SpellNames.auto(runes) : parsed.name();
@@ -245,6 +245,10 @@ public final class Knots {
 			name = "Knot";
 		}
 		return Optional.of(new RuneDef(id, name, RuneFamily.KNOT, tier, 0, 1.0, "", EffectKind.NONE, Set.of(), "", sequence(runes), "knot"));
+	}
+
+	private static boolean hasInnate(RuneDef rune) {
+		return Runes.innate(rune) || WovenRunes.contents(rune).stream().anyMatch(Runes::innate);
 	}
 
 	private record Parsed(List<String> ids, String name) {}

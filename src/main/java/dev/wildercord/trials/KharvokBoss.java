@@ -177,10 +177,6 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
 
 		if (challengers.isEmpty()) {
-			clearVentLights(server);
-			entityData.set(MOVE, IDLE);
-			entityData.set(VENT_MASK, 0);
-			entityData.set(SOAK_COUNT, 0);
 			if (++quietTicks >= QUIET_RESET_TICKS) abortTrial(server);
 			return;
 		}
@@ -473,7 +469,23 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	}
 
 	@Override
+	public void stopSeenByPlayer(ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		bar.removePlayer(player);
+	}
+
+	@Override
+	public void onRemoval(Entity.RemovalReason reason) {
+		super.onRemoval(reason);
+		bar.removeAllPlayers();
+	}
+
+	@Override
 	public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
+		if (source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)
+				|| source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) {
+			return super.hurtServer(server, source, amount);
+		}
 		if (!(source.getEntity() instanceof ServerPlayer player) || !eligible(player) || !(amount > 0.0F)) {
 			return false;
 		}
@@ -520,16 +532,20 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		output.putInt("party_size", partySize);
 		output.putInt("completed_attacks", completedAttacks);
 		output.putBoolean("apex", apex());
+		output.store("contributors", net.minecraft.core.UUIDUtil.CODEC.listOf(), List.copyOf(contributors));
 	}
 
 	@Override
 	public void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		arenaCenter = input.read("arena_center", BlockPos.CODEC).orElse(null);
+		if (arenaCenter != null) entityData.set(ARENA_CENTER_SYNC, arenaCenter);
 		gatePos = input.read("gate_pos", BlockPos.CODEC).orElse(null);
 		treasuryPos = input.read("treasury_pos", BlockPos.CODEC).orElse(null);
 		partySize = Math.max(1, input.getIntOr("party_size", 1));
 		completedAttacks = input.getIntOr("completed_attacks", 0);
 		entityData.set(APEX, input.getBooleanOr("apex", false));
+		contributors.clear();
+		input.read("contributors", net.minecraft.core.UUIDUtil.CODEC.listOf()).orElse(List.of()).stream().limit(64).forEach(contributors::add);
 	}
 }

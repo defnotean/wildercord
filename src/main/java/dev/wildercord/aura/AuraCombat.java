@@ -435,6 +435,7 @@ public final class AuraCombat {
 				}
 			}
 			case MEND -> {
+				if (target instanceof TrainingDummy) break;
 				Long last = MENDED.get(player.getUUID());
 				if (last == null || now - last >= AuraRules.VERDANT_REST) {
 					MENDED.put(player.getUUID(), now);
@@ -454,6 +455,7 @@ public final class AuraCombat {
 				}
 			}
 			case LEECH -> {
+				if (target instanceof TrainingDummy) break;
 				double drink = Math.min(AuraRules.CRIMSON_MAX, taken * AuraRules.crimsonLeech(stage));
 				if (drink > 0 && Aura.aura(player) >= AuraRules.CRIMSON_COST) {
 					Aura.spend(player, AuraRules.CRIMSON_COST, "leech");

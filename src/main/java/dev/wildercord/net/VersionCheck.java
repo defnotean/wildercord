@@ -80,6 +80,18 @@ public final class VersionCheck {
 			serverVersion, serverVersion).withStyle(ChatFormatting.YELLOW);
 	}
 
+	private static String sanitizeVersion(String raw) {
+		if (raw == null) {
+			return "";
+		}
+		StringBuilder out = new StringBuilder(raw.length());
+		for (int i = 0; i < raw.length(); i++) {
+			char c = raw.charAt(i);
+			out.append(c < 32 || c == 127 ? ' ' : c);
+		}
+		return out.toString();
+	}
+
 	public static void init() {
 		ServerState.forgetOnDisconnect(AWAITING_ACK);
 		ServerState.resetOnStop(AWAITING_ACK);
@@ -87,11 +99,14 @@ public final class VersionCheck {
 		PayloadTypeRegistry.serverboundPlay().register(ClientVersion.TYPE, ClientVersion.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ClientVersion.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			AWAITING_ACK.remove(player.getUUID());
+			if (AWAITING_ACK.remove(player.getUUID()) == null) {
+				return;
+			}
 			String mine = version();
-			if (!payload.version().equals(mine)) {
+			String reported = sanitizeVersion(payload.version());
+			if (!reported.equals(mine)) {
 				Wildercord.LOGGER.warn("Player {} connected with Wildercord {} (server runs {})",
-					player.getName().getString(), payload.version(), mine);
+					player.getName().getString(), reported, mine);
 			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

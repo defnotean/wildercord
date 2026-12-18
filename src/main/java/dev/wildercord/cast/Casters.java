@@ -53,7 +53,7 @@ public final class Casters {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);
-		return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos));
+		return probeBreak(level, player, pos, state, level.getBlockEntity(pos));
 	}
 
 	/** How deeply the current thread is inside {@link #probeBreak}; unset outside it. */

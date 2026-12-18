@@ -29,6 +29,8 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 	public NyxaraRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
 		super(context);
 		this.shadowRadius = 1.3F;
+		sharedRig = null;
+		dev.wildercord.client.fx.AuraBlade.clearShapes();
 	}
 
 	private static BedrockGeoRig rig() {
@@ -94,10 +96,10 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 
 		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SKIN),
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-				TrialTelegraphs.poseStackFrom(pose), buffer, state.lightCoords, overlay, tint));
+				pose, buffer, state.lightCoords, overlay, tint));
 		collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW),
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-				TrialTelegraphs.poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
+				pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
 

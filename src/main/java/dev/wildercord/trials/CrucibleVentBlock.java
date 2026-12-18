@@ -47,7 +47,7 @@ public final class CrucibleVentBlock extends Block {
 	}
 
 	public static boolean interactVent(Level level, BlockPos pos, Player player) {
-		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) {
+		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp) || !sp.isAlive() || sp.isSpectator()) {
 			return false;
 		}
 		if (!pos.closerToCenterThan(sp.position(), 5.5)) {

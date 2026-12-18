@@ -96,6 +96,10 @@ public final class RenderCompat {
 		mc.textInputManager().stopTextInput(screen);
 	}
 
+	public static void setTextInputArea(Minecraft mc, Screen screen, int x0, int y0, int x1, int y1) {
+		mc.textInputManager().setTextInputArea(x0, y0, x1, y1);
+	}
+
 	public static float swingProgress(ArmedEntityRenderState state) {
 		return state.swingAnimation;
 	}

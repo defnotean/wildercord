@@ -71,11 +71,16 @@ public final class ServerDisconnects {
 	}
 
 	public static void flushAll(MinecraftServer server) {
-		if (server == null || !server.isSameThread() || server.getPlayerList() == null) {
+		if (server == null || !server.isSameThread()) {
 			return;
 		}
-		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-			flushPlayer(player);
+		if (server.getPlayerList() != null) {
+			for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+				flushPlayer(player);
+			}
+		}
+		for (ServerGamePacketListenerImpl pending : List.copyOf(PENDING)) {
+			flush(pending, server);
 		}
 	}
 

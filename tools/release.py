@@ -86,6 +86,9 @@ def main(argv=None):
     notes = ROOT / "docs/releases" / f"{args.version}.md"
     if not notes.exists():
         sys.exit(f"{notes} is missing: write the release notes first (CurseForge sends them as the changelog)")
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    if dirty:
+        sys.exit(f"working tree is dirty; commit or stash changes before releasing:\n{dirty}")
     properties = (ROOT / "gradle.properties").read_text(encoding="utf-8")
     new_properties = bumped(properties, args.version)
     minecraft = parse_property(properties, "minecraft_version")
@@ -101,10 +104,6 @@ def main(argv=None):
         (ROOT / "gradle.properties").write_text(new_properties, encoding="utf-8")
         git("add", "gradle.properties")
         git("commit", "-m", f"Release {args.version}")
-        git("tag", f"v{args.version}")
-        branch = git("rev-parse", "--abbrev-ref", "HEAD", capture=True).stdout.strip()
-        git("push", "origin", branch)
-        git("push", "origin", f"v{args.version}")
 
     def do_build():
         subprocess.run([str(ROOT / "gradlew.bat"), "assemble", "--console=plain"], check=True, cwd=ROOT)
@@ -117,6 +116,12 @@ def main(argv=None):
         subprocess.run([sys.executable, "tools/run_vps_checks.py", "suite", "--suite", "release-smoke",
                         "--batch", "1", "--head", head, "--computer", args.computer,
                         "--accepted-eula", str(Path(args.server_root) / "eula.txt")], check=True, cwd=ROOT)
+
+    def do_publish_git():
+        git("tag", f"v{args.version}")
+        branch = git("rev-parse", "--abbrev-ref", "HEAD", capture=True).stdout.strip()
+        git("push", "origin", branch)
+        git("push", "origin", f"v{args.version}")
 
     def do_upload():
         jar = ROOT / "build/libs" / jar_name
@@ -133,7 +138,7 @@ def main(argv=None):
         staged = stage(ROOT / "build/libs" / jar_name, Path(args.server_root) / "staging")
         print(f"staged {staged}; the watchdog installs it while nobody is playing", flush=True)
 
-    step(1, f"bump to {args.version}, commit, tag v{args.version}, push", do_bump)
+    step(1, f"bump to {args.version} and commit locally", do_bump)
     step(2, f"build {jar_name} and sources", do_build)
     if args.skip_smoke:
         print("[3] release-smoke skipped", flush=True)
@@ -142,7 +147,7 @@ def main(argv=None):
     if args.skip_upload:
         print("[4] uploads skipped", flush=True)
     else:
-        step(4, "upload to CurseForge and Modrinth", do_upload)
+        step(4, f"tag v{args.version}, push, and upload to CurseForge and Modrinth", lambda: (do_publish_git(), do_upload()))
     if args.no_stage:
         print("[5] staging skipped", flush=True)
     else:

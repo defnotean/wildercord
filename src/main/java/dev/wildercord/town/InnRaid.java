@@ -130,6 +130,7 @@ public final class InnRaid {
 			if (!ACTIVE.isEmpty()) ACTIVE.values().removeIf(r -> !r.tick());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(InnRaid::suspend);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
 		ServerLifecycleEvents.SERVER_STARTED.register(InnRaid::resume);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && mob.entityTags().contains(TAG) && !owned(mob)) mob.discard();
@@ -356,8 +357,10 @@ public final class InnRaid {
 			Tempering.champion(mob, Math.max(BountyRules.ELITE_THREAT_MIN, threat), kinds[random.nextInt(kinds.length)], InnRaidRules.CAPTAIN_HEALTH,
 				Component.translatable("entity.wildercord.bandit_captain").withColor(COLOR));
 		}
+		if (!level.addFreshEntity(mob)) {
+			return;
+		}
 		mobs.add(mob);
-		level.addFreshEntity(mob);
 		mob.setTarget(nearest(defenders(), mob));
 		if (captain) {
 			for (ServerPlayer player : defenders()) {

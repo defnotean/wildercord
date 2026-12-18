@@ -59,6 +59,7 @@ public final class RuneEtchings {
         if (plan.isEmpty() || plan.root().groups.isEmpty() || plan.root().groups.getFirst().effects.isEmpty()) return false;
 		int rest=Math.max(RuneEtchingRules.REST,plan.cooldownTicks());
 		if (now>Long.MAX_VALUE-rest) return false;
+		if (counter != null && !counter.permits(foe)) return false;
 		p.setAttached(READY,now+rest);
 		// Creative still pays the same price: the inscription has no separate free-resource mode.
 		Spellbooks.setMana(p,mana-price);

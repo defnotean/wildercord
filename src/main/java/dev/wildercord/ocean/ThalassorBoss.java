@@ -45,6 +45,7 @@ import org.jspecify.annotations.Nullable;
 public class ThalassorBoss extends Monster {
 	private static final EntityDataAccessor<Float> JAW_OPEN = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> ATTACK_MODE = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> ATTACK_TICKS = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.INT);
 
 	private final ServerBossEvent bossEvent = new ServerBossEvent(
 		getUUID(),
@@ -81,6 +82,7 @@ public class ThalassorBoss extends Monster {
 		super.defineSynchedData(builder);
 		builder.define(JAW_OPEN, 0.0f);
 		builder.define(ATTACK_MODE, 0);
+		builder.define(ATTACK_TICKS, 0);
 	}
 
 	public float getJawOpen() {
@@ -89,6 +91,10 @@ public class ThalassorBoss extends Monster {
 
 	public int getAttackMode() {
 		return entityData.get(ATTACK_MODE);
+	}
+
+	public int getAttackTicks() {
+		return entityData.get(ATTACK_TICKS);
 	}
 
 	public void setArenaCenter(@Nullable BlockPos pos) {
@@ -147,11 +153,17 @@ public class ThalassorBoss extends Monster {
 	}
 
 	@Override
+	public void onRemoval(Entity.RemovalReason reason) {
+		super.onRemoval(reason);
+		bossEvent.removeAllPlayers();
+	}
+
+	@Override
 	protected void customServerAiStep(ServerLevel server) {
 		super.customServerAiStep(server);
 		bossEvent.setProgress(getHealth() / getMaxHealth());
 
-		if (arenaCenter != null && position().distanceToSqr(Vec3.atCenterOf(arenaCenter)) > 64.0 * 64.0) {
+		if (arenaCenter != null && position().distanceToSqr(Vec3.atCenterOf(arenaCenter)) > 40.0 * 40.0) {
 			Vec3 back = Vec3.atCenterOf(arenaCenter).add(0.0, 4.0, 0.0).subtract(position()).normalize().scale(0.5);
 			setDeltaMovement(back);
 		}
@@ -163,6 +175,7 @@ public class ThalassorBoss extends Monster {
 		LivingEntity target = getTarget();
 		if (activeAttackTicks > 0) {
 			activeAttackTicks--;
+			entityData.set(ATTACK_TICKS, entityData.get(ATTACK_TICKS) + 1);
 			int mode = getAttackMode();
 			if (mode == 1) {
 				entityData.set(JAW_OPEN, 1.0f);
@@ -174,6 +187,7 @@ public class ThalassorBoss extends Monster {
 			}
 			if (activeAttackTicks == 0) {
 				entityData.set(ATTACK_MODE, 0);
+				entityData.set(ATTACK_TICKS, 0);
 				entityData.set(JAW_OPEN, 0.0f);
 			}
 			return;
@@ -200,11 +214,13 @@ public class ThalassorBoss extends Monster {
 		if (actionCooldown <= 0 && hasLineOfSight(target)) {
 			if (phase >= 2 && random.nextInt(3) == 0) {
 				entityData.set(ATTACK_MODE, 2);
+				entityData.set(ATTACK_TICKS, 0);
 				activeAttackTicks = 36;
 				actionCooldown = phase == 3 ? 75 : 110;
 				playSound(SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.6f);
 			} else {
 				entityData.set(ATTACK_MODE, 1);
+				entityData.set(ATTACK_TICKS, 0);
 				activeAttackTicks = phase == 3 ? 40 : 28;
 				actionCooldown = phase == 3 ? 65 : 95;
 				playSound(SoundEvents.GUARDIAN_ATTACK, 1.4f, 0.55f);
@@ -227,20 +243,29 @@ public class ThalassorBoss extends Monster {
 
 	private void pulseMaelstromVortex(ServerLevel server) {
 		for (Player p : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(OceanRules.THALASSOR_VORTEX_RADIUS))) {
-			if (!p.isAlive() || p.isSpectator()) continue;
+			if (!p.isAlive() || p.isSpectator() || p.isCreative()) continue;
 			double[] pull = OceanRules.computePullVector(p.getX(), p.getY(), p.getZ(), getX(), getY(), getZ(), 0.7);
 			p.push(pull[0], 0.08, pull[2]);
+			dev.wildercord.compat.McEntities.syncVelocity(p);
 			float dmg = 6.0f * OceanRules.abyssalDamageMultiplier(OceanItems.wornSuitPieces(p));
-			p.hurtServer(server, server.damageSources().magic(), dmg);
+			p.hurtServer(server, server.damageSources().indirectMagic(this, this), dmg);
 		}
 		server.sendParticles(ParticleTypes.BUBBLE_POP, getX(), getY() + 1.0, getZ(), 20, 3.5, 1.0, 3.5, 0.12);
 	}
 
 	@Override
 	public boolean doHurtTarget(ServerLevel server, Entity target) {
+		float before = target instanceof LivingEntity living ? living.getHealth() : 0.0F;
 		boolean hit = super.doHurtTarget(server, target);
-		if (hit && target instanceof LivingEntity living && OceanItems.wornSuitPieces(living) >= 4) {
-			living.heal((float) (OceanRules.THALASSOR_MELEE_DAMAGE * OceanRules.FULL_SUIT_ABYSSAL_DAMAGE_REDUCTION * 0.5f));
+		if (hit && activeAttackTicks == 0) {
+			entityData.set(ATTACK_MODE, 3);
+			entityData.set(ATTACK_TICKS, 0);
+			activeAttackTicks = 28;
+		}
+		if (hit && target instanceof LivingEntity living && before - living.getHealth() > 0.0F
+				&& OceanItems.wornSuitPieces(living) >= 4) {
+			float lost = before - living.getHealth();
+			living.heal(lost * OceanRules.FULL_SUIT_ABYSSAL_DAMAGE_REDUCTION * 0.5f);
 		}
 		return hit;
 	}

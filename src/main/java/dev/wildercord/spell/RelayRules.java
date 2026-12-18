@@ -1,7 +1,5 @@
 package dev.wildercord.spell;
 
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.List;
 
 /** The deliberately small, Minecraft-free contract of the Archive's Relay lesson. */
@@ -51,30 +49,7 @@ public final class RelayRules {
 	 * Unreadable/oversized composites fail closed: callers must refuse them, not assume absence.
 	 */
 	public static boolean containsIds(List<String> ids) {
-		ArrayDeque<String> pending = new ArrayDeque<>();
-		for (String id : ids) {
-			if (id == null) return true;
-			pending.add(id);
-		}
-		int remaining = Knots.MAX_ID_LENGTH * 8;
-		while (!pending.isEmpty()) {
-			String id = pending.removeFirst();
-			if (ID.equals(id)) return true;
-			boolean knot = Knots.isKnot(id);
-			boolean woven = WovenRunes.isWoven(id);
-			if (!knot && !woven) continue;
-			if (id.length() > Knots.MAX_ID_LENGTH || (remaining -= id.length()) < 0) return true;
-			String prefix = knot ? Knots.PREFIX : WovenRunes.PREFIX;
-			byte[] bytes = Knots.decode(id.substring(prefix.length()));
-			if (bytes == null) return true;
-			String body = new String(bytes, StandardCharsets.UTF_8);
-			if (knot && body.contains("|")) body = body.substring(0, body.indexOf('|'));
-			if (body.isEmpty()) return true;
-			for (String part : body.split(knot ? "," : "\n", -1)) {
-				if (part.isEmpty()) return true;
-				pending.addLast(knot && !part.contains(":") ? "wildercord:" + part : part);
-			}
-		}
-		return false;
+		LessonIdScan.Result found = LessonIdScan.scan(ids);
+		return found.malformed() || found.relay();
 	}
 }

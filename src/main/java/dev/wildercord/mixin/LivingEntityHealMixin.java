@@ -1,14 +1,13 @@
 package dev.wildercord.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.wildercord.cast.CraftedRunes;
 import dev.wildercord.cast.Effects;
 import dev.wildercord.cast.PlayerAffinities;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Every way health comes back (Regeneration, a potion, food, a healing spell) goes through {@code heal}:
@@ -22,18 +21,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityHealMixin {
-	@Inject(method = "heal", at = @At("HEAD"), cancellable = true)
-	private void wildercord$heal(float amount, CallbackInfo ci) {
+	@WrapMethod(method = "heal")
+	private void wildercord$heal(float amount, Operation<Void> original) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		if (CraftedRunes.gashed(self)) {
-			ci.cancel();
 			return;
 		}
-		if (amount > 0 && !self.level().isClientSide() && Effects.applying() instanceof ServerPlayer healer && healer != self && self.isAlive()) {
-			PlayerAffinities.healed(healer, self, Math.min(amount, self.getMaxHealth() - self.getHealth()));
+		boolean track = amount > 0.0F && !self.level().isClientSide() && self.isAlive();
+		float before = track ? self.getHealth() : 0.0F;
+		original.call(amount);
+		if (!track || !self.isAlive()) {
+			return;
 		}
-		if (amount > 0 && !self.level().isClientSide() && Effects.applyingCast() != null && self.isAlive()) {
-			dev.wildercord.cast.Mastery.healed(Effects.applyingCast(), self, Math.min(amount, self.getMaxHealth() - self.getHealth()));
+		float restored = Math.max(0.0F, self.getHealth() - before);
+		if (restored <= 0.0F) {
+			return;
+		}
+		if (Effects.applying() instanceof ServerPlayer healer && healer != self) {
+			PlayerAffinities.healed(healer, self, restored);
+		}
+		if (Effects.applyingCast() != null) {
+			dev.wildercord.cast.Mastery.healed(Effects.applyingCast(), self, restored);
 		}
 	}
 }

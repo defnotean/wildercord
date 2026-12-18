@@ -47,6 +47,8 @@ public record MasteryBook(List<Entry> entries) {
 	public record Entry(String key, double xp, double practice, List<String> traits, int borrowed, int changed, List<String> offer,
 			Map<String, Integer> counters, int casts, long seed, long used, String teacher) {
 		public Entry {
+			if (!Double.isFinite(xp) || xp < 0.0) xp = 0.0;
+			if (!Double.isFinite(practice) || practice < 0.0) practice = 0.0;
 			List<String> slots = new ArrayList<>(MasteryRules.SLOTS);
 			for (int i = 0; i < MasteryRules.SLOTS; i++) {
 				slots.add(i < traits.size() && traits.get(i) != null ? traits.get(i) : "");

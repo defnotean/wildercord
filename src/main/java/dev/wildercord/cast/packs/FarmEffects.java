@@ -90,6 +90,11 @@ public final class FarmEffects {
 	private static final Map<UUID, Long> HENS = new ConcurrentHashMap<>();
 	private static final Map<GlobalPos, Long> HIVES = new ConcurrentHashMap<>();
 
+	public static void clear() {
+		HENS.clear();
+		HIVES.clear();
+	}
+
 	private static final List<Block> FLOWERS = List.of(Blocks.DANDELION, Blocks.POPPY, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY,
 		Blocks.AZURE_BLUET, Blocks.ALLIUM);
 

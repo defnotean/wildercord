@@ -184,7 +184,6 @@ public final class Backpacks {
 		if (!player.isAlive() || player.isSpectator() || !isBackpack(place.stack(player))) {
 			return false;
 		}
-		spillOverflow(player, place.stack(player));
 		BackpackTier[] opened = new BackpackTier[1];
 		boolean bedrock = dev.wildercord.bedrock.BedrockPlayers.isBedrock(player);
 		net.minecraft.world.MenuProvider provider = bedrock
@@ -194,6 +193,7 @@ public final class Backpacks {
 				@Override
 				public AbstractContainerMenu createMenu(int id, Inventory inventory, Player who) {
 					ItemStack stack = place.stack(player);
+					spillOverflow(player, stack);
 					BackpackTier tier = tierOf(stack);
 					if (tier == null) {
 						return null;
@@ -217,6 +217,7 @@ public final class Backpacks {
 					// Read here, not before: opening closes whatever was open first, and a backpack closing can put
 					// a fresh copy of itself back in its place.
 					ItemStack stack = place.stack(player);
+					spillOverflow(player, stack);
 					BackpackTier tier = tierOf(stack);
 					if (tier == null) {
 						return null;

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -239,11 +240,11 @@ public final class AuraApi {
 
 	/** The hooks registered, in order (the mod's own use). */
 	public static List<GainHook> gainHooks() {
-		return GAIN_HOOKS;
+		return Collections.unmodifiableList(GAIN_HOOKS);
 	}
 
 	public static List<SpendHook> spendHooks() {
-		return SPEND_HOOKS;
+		return Collections.unmodifiableList(SPEND_HOOKS);
 	}
 
 	/**
@@ -822,7 +823,7 @@ public final class AuraApi {
 
 	/** The string hooks registered, in order (the mod's own use). */
 	public static List<StringHook> stringHooks() {
-		return STRING_HOOKS;
+		return Collections.unmodifiableList(STRING_HOOKS);
 	}
 
 	/** When {@code player}'s art {@code id} is ready again (game time; past or 0 when it's ready). Safe on both sides for the player's own client. */
@@ -855,7 +856,7 @@ public final class AuraApi {
 	}
 
 	public static List<MomentumHook> momentumHooks() {
-		return MOMENTUM_HOOKS;
+		return Collections.unmodifiableList(MOMENTUM_HOOKS);
 	}
 
 	/** {@code player}'s momentum now, 0 to 100 (0 where momentum is off). Both sides for the player's own client. */
@@ -957,7 +958,7 @@ public final class AuraApi {
 	}
 
 	public static List<StanceHook> stanceHooks() {
-		return STANCE_HOOKS;
+		return Collections.unmodifiableList(STANCE_HOOKS);
 	}
 
 	public static void onStanceBroken(BreakHook hook) {
@@ -965,7 +966,7 @@ public final class AuraApi {
 	}
 
 	public static List<BreakHook> breakHooks() {
-		return BREAK_HOOKS;
+		return Collections.unmodifiableList(BREAK_HOOKS);
 	}
 
 	public static void onFinisher(FinisherHook hook) {
@@ -973,7 +974,7 @@ public final class AuraApi {
 	}
 
 	public static List<FinisherHook> finisherHooks() {
-		return FINISHER_HOOKS;
+		return Collections.unmodifiableList(FINISHER_HOOKS);
 	}
 
 	/** Gives breathing method {@code methodId} its own finisher (or replaces it). Register while the mod initialises. */
@@ -1034,7 +1035,7 @@ public final class AuraApi {
 	}
 
 	public static List<AwakeningHook> awakeningHooks() {
-		return AWAKENING_HOOKS;
+		return Collections.unmodifiableList(AWAKENING_HOOKS);
 	}
 
 	/** Whether {@code player} is awakened now. Both sides (everyone near is told). */
@@ -1198,7 +1199,7 @@ public final class AuraApi {
 	}
 
 	public static List<WayHook> wayHooks() {
-		return WAY_HOOKS;
+		return Collections.unmodifiableList(WAY_HOOKS);
 	}
 
 	// ------------------------------------------------------------------ techniques of one's own
@@ -1223,7 +1224,7 @@ public final class AuraApi {
 	}
 
 	public static List<TechniqueHook> techniqueHooks() {
-		return TECHNIQUE_HOOKS;
+		return Collections.unmodifiableList(TECHNIQUE_HOOKS);
 	}
 
 	/**
@@ -1349,7 +1350,7 @@ public final class AuraApi {
 	}
 
 	public static List<BladeHook> bladeHooks() {
-		return BLADE_HOOKS;
+		return Collections.unmodifiableList(BLADE_HOOKS);
 	}
 
 	/**
@@ -1464,7 +1465,7 @@ public final class AuraApi {
 	}
 
 	public static List<SparHook> sparHooks() {
-		return SPAR_HOOKS;
+		return Collections.unmodifiableList(SPAR_HOOKS);
 	}
 
 	/**
@@ -1525,7 +1526,7 @@ public final class AuraApi {
 	}
 
 	public static List<MentorHook> mentorHooks() {
-		return MENTOR_HOOKS;
+		return Collections.unmodifiableList(MENTOR_HOOKS);
 	}
 
 	/** {@code player}'s master's id, if they have one. Both sides (a client knows only its own player's). */
@@ -1583,7 +1584,7 @@ public final class AuraApi {
 	}
 
 	public static List<ClashHook> clashHooks() {
-		return CLASH_HOOKS;
+		return Collections.unmodifiableList(CLASH_HOOKS);
 	}
 
 	/** Whether {@code entity} is locked in a clash now (server). */

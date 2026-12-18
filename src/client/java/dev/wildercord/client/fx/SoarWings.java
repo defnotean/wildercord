@@ -32,16 +32,22 @@ public final class SoarWings {
 
 	/** Last wingtip positions for the wake. */
 	private static final Map<Integer, Vec3[]> TIPS = new HashMap<>();
+	private static java.lang.ref.WeakReference<ClientLevel> lastLevel;
 	private static final Glimmer.Budget WAKE = new Glimmer.Budget(240);
 
 	public static void tick(Minecraft mc) {
 		WAKE.tick();
 		ClientLevel level = mc.level;
 		if (level == null || mc.player == null) {
+			lastLevel = null;
 			TIPS.clear();
 			MODELS.values().forEach(SoarWingModel::remove);
 			MODELS.clear();
 			return;
+		}
+		if (lastLevel == null || lastLevel.get() != level) {
+			lastLevel = new java.lang.ref.WeakReference<>(level);
+			TIPS.clear();
 		}
 		MODELS.values().removeIf(model -> {
 			if (!model.belongsTo(level)) model.remove();

@@ -104,6 +104,14 @@ public final class BedrockMappings {
 		}
 	}
 
+	private static final java.util.Set<String> WARNED_KEYS = ConcurrentHashMap.newKeySet();
+
+	private static void warnOnce(String key, String message, Throwable err) {
+		if (WARNED_KEYS.add(key)) {
+			dev.wildercord.Wildercord.LOGGER.warn("[BedrockMappings] {}: {}", message, err.toString());
+		}
+	}
+
 	private static BedrockMappings loadFromClasspath() {
 		Map<String, ItemEntry> items = new LinkedHashMap<>();
 		Map<String, ItemEntry> runes = new LinkedHashMap<>();
@@ -146,7 +154,8 @@ public final class BedrockMappings {
 					particles.put(e.getKey(), e.getValue().getAsString());
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			warnOnce("load", "Failed loading " + RESOURCE_PATH, ex);
 		}
 		return new BedrockMappings(items, runes, blocks, entities, particles);
 	}
@@ -233,6 +242,16 @@ public final class BedrockMappings {
 		}
 	}
 
+	public static void clearPendingMenuRows(java.util.UUID playerId) {
+		if (playerId != null) {
+			PENDING_MENU_ROWS.remove(playerId);
+		}
+	}
+
+	public static void clearAllPendingMenuRows() {
+		PENDING_MENU_ROWS.clear();
+	}
+
 	public static int consumePendingMenuRows(java.util.UUID playerId, int fallbackRows) {
 		Integer rows = playerId == null ? null : PENDING_MENU_ROWS.remove(playerId);
 		return rows != null ? Math.clamp(rows, 1, 6) : Math.clamp(fallbackRows, 1, 6);
@@ -302,7 +321,8 @@ public final class BedrockMappings {
 				},
 				TooltipFlag.NORMAL
 			);
-		} catch (Throwable ignored) {
+		} catch (Throwable ex) {
+			warnOnce("tooltip:" + stack.getItem().toString(), "Failed collecting tooltip lore for " + stack.getItem(), ex);
 		}
 		appendWildercordOverlayLore(stack, loreLines);
 		if (!loreLines.isEmpty()) {

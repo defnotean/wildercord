@@ -8,13 +8,28 @@ Thread runes onto a Cord. Shape a spell, find its rhythm, and make it yours.
 
 **[Read the player guide](https://defnotean.github.io/wildercord/) · [Browse the changelog](https://github.com/defnotean/wildercord/blob/main/CHANGELOG.md) · [Report an issue](https://github.com/defnotean/wildercord/issues)**
 
-## New in 0.16.0: Sovereigns & Seas
+## Staged for 0.17.0: Trials of the Sovereign
+
+- **Two Custom Biomes & Sanctum Wayfinder:** explore the **Astral Ley-Glade** and volcanic **Cinder Caldera** with new ambient flora and creatures, and track Trial Sanctums with the **Sanctum Wayfinder**.
+- **Three Co-Op Trial Sanctums & Bosses:** challenge **Vaelkhor** (Leyline Sanctum), **Kharvok** (Ashen Crucible, 37-bone rig), and **Nyxara** (Astral Eclipse Vault, 40-bone rig) for instanced Trial Treasury loot, Seals, and relic weapons.
+- **Tri-Seal Progression, Sovereign's Mantle & Apex Mode:** unite the Leyline, Crucible, and Eclipse Seals into the **Sovereign's Mantle** and trigger **Empowered Apex Mode** for **Sovereign Crown** rewards.
+- **BedrockGeoRig Overhaul & Version Handshake:** upgraded **The Archivist**, **Thalassor**, and **The Cinder Warden** to smooth `BedrockGeoRig` rigs, added two-way outdated-client warnings, and expanded `CinnamonConfig` multi-owner support.
+
+## New in 0.16.1: Crossplay & Oathbound Techniques
+
+- **Java + Bedrock / Console Crossplay Bridge:** optional runtime Geyser/Floodgate bridge covering server-side localization, sounds, tooltips, written books, chest/altar/board bridges, waypoint compass HUD, and Cumulus forms.
+- **Oathbound Knights 52 Techniques & Schematic Residences:** faster articulated attack choreography across all four Oathbound Champion Knights, rotating `house1.schem` / `house2.schem` outer-ward residences, and Watch Stockade tuning.
+- **Sacred Pig Quest & Worldgen Fixes:** added the boss-drop map quest leading to `wilds_sacred_pig_village`, plus neighboring-chunk ward checks and submerged Deep Ocean placement fixes.
+
+[Read the full 0.16.1 release notes](https://github.com/defnotean/wildercord/releases/tag/v0.16.1-alpha).
+
+## Earlier in 0.16.0: Sovereigns & Seas
 
 - **Oathhold Sovereign Citadel City, 750+ Citizens, Oathbound Knights & City Law:** explore a `2,048×2,048` fortified capital with Guild Rank `F–S` requests, battle four articulated **Oathbound Champion Knights**, and watch patrolling guards arrest house-breakers or TNT saboteurs into the temporary **Watch Stockade** while builders reconstruct every damaged block live.
 - **Deep Ocean Expansion & 1:1 High-Voxel Polish:** sail and dive into 5 underwater landmarks (**Coral-Dome Sanctuary**, **Sunken Sovereign Galleon**, **Kelp-Spire Watchtower**, **Hydrothermal Vent Forge**, and **Abyssal Trench Citadel**), befriend **Pearl-Pup**, ride **Lumi-Seahorses**, collect ambergris from **Moon-Whales**, forge the 3D **Abyssal Diving Suit**, **Harpoon**, **Leviathan Glaive**, and **Conch**, and challenge the 14-segment serpent boss **Thalassor**.
 - **Forest White Rabbit & Hollow Tree Portals:** follow the pocket-watch **White Rabbit** to an ancient hollow tree that warps randomly into a crystal cave, a **Wonderland Root-Vault** treasury, or an all-bosses gauntlet.
 - **Cinnamon Upgrades:** party-lick healing for injured owners and teammates, **Cinnamon's Grand Bow** (permanent `3×` growth and boosted power), and **Cinnamon's Flying Harness** (4-rider party flight, 54-slot shared side chests, passive bolts, and a 2–3s hit pause for balance).
-- **Boss & World Polish:** higher boss health pools, timed boss arena respawns, readable perimeter fire embers on custom mobs, and global `StructureClearance` spacing across all 89 structure sets so buildings never spawn inside one another.
+- **Boss & World Polish:** higher boss health pools, timed boss arena respawns, readable perimeter fire embers on custom mobs, and global `StructureClearance` spacing across all 93 structure sets so buildings never spawn inside one another.
 
 0.15.x clients must update before joining. [Read the full 0.16.0 release notes](https://github.com/defnotean/wildercord/releases/tag/v0.16.0-alpha).
 

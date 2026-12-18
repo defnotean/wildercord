@@ -1,7 +1,5 @@
 package dev.wildercord.spell;
 
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.List;
 
 /** Minecraft-free grammar, storage and lifetime contract for the Excise lesson. */
@@ -43,31 +41,8 @@ public final class ExciseRules {
      * oversized wrappers fail closed rather than silently leaving a castable Harm behind.
      */
     public static boolean containsIds(List<String> ids) {
-        ArrayDeque<String> pending = new ArrayDeque<>();
-        for (String id : ids) {
-            if (id == null) return true;
-            pending.add(id);
-        }
-        int remaining = Knots.MAX_ID_LENGTH * 8;
-        while (!pending.isEmpty()) {
-            String id = pending.removeFirst();
-            if (ID.equals(id)) return true;
-            boolean knot = Knots.isKnot(id);
-            boolean woven = WovenRunes.isWoven(id);
-            if (!knot && !woven) continue;
-            if (id.length() > Knots.MAX_ID_LENGTH || (remaining -= id.length()) < 0) return true;
-            String prefix = knot ? Knots.PREFIX : WovenRunes.PREFIX;
-            byte[] bytes = Knots.decode(id.substring(prefix.length()));
-            if (bytes == null) return true;
-            String body = new String(bytes, StandardCharsets.UTF_8);
-            if (knot && body.contains("|")) body = body.substring(0, body.indexOf('|'));
-            if (body.isEmpty()) return true;
-            for (String part : body.split(knot ? "," : "\n", -1)) {
-                if (part.isEmpty()) return true;
-                pending.addLast(knot && !part.contains(":") ? "wildercord:" + part : part);
-            }
-        }
-        return false;
+        LessonIdScan.Result found = LessonIdScan.scan(ids);
+        return found.malformed() || found.excise();
     }
     /** Saved absolute recovery never renews on load; stale, reversed or wrapped clocks fail open. */
     public static int recoveryLeft(long now, long until) {

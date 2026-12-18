@@ -35,6 +35,7 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 	private boolean unlocked;
 	private boolean apex;
 	private String trialKind = "leyline";
+	private long unlockSeed;
 	private @Nullable BlockPos gatePos;
 	private final Set<UUID> eligible = new LinkedHashSet<>();
 	private final Set<UUID> claimed = new LinkedHashSet<>();
@@ -78,6 +79,7 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 		eligible.clear();
 		contributors.stream().limit(64).forEach(eligible::add);
 		claimed.clear();
+		unlockSeed = level != null ? level.getRandom().nextLong() : System.nanoTime();
 		setChanged();
 		if (level instanceof ServerLevel server) {
 			server.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0F, 1.25F);
@@ -105,7 +107,7 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 		}
 		setChanged();
 
-		var rng = new Random(worldPosition.asLong() ^ player.getUUID().getLeastSignificantBits());
+		var rng = new Random(worldPosition.asLong() ^ player.getUUID().getLeastSignificantBits() ^ unlockSeed);
 		give(player, primaryRelic(trialKind, rng));
 		give(player, trialSeal(trialKind));
 		give(player, new ItemStack(WildercordItems.MANA_CRYSTAL, apex ? 4 : 2));
@@ -169,6 +171,7 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 		unlocked = input.getBooleanOr("unlocked", false);
 		apex = input.getBooleanOr("apex", false);
 		trialKind = input.getStringOr("trial_kind", "leyline");
+		unlockSeed = input.getLongOr("unlock_seed", 0L);
 		gatePos = input.read("gate_pos", BlockPos.CODEC).orElse(null);
 		eligible.clear();
 		claimed.clear();
@@ -182,6 +185,7 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 		output.putBoolean("unlocked", unlocked);
 		output.putBoolean("apex", apex);
 		output.putString("trial_kind", trialKind);
+		output.putLong("unlock_seed", unlockSeed);
 		if (gatePos != null) {
 			output.store("gate_pos", BlockPos.CODEC, gatePos);
 		}

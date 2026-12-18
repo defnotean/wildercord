@@ -4,6 +4,10 @@ Wildercord separates mod mechanics, data generation, and UI logic from version-s
 
 ## 1. The Four Version-Specific Surfaces
 
+> **Branch support policy:** `main` targets Minecraft Java **26.3** (Fabric, Java 25) as the active
+> development and release branch. Any older/newer version branches (`26.2`, `26.1.x`, `1.21.11`, etc.)
+> receive fixes only when explicitly backported/forward-ported using this guide and `tools/port_helper.py`.
+
 | Surface | Path(s) | What varies per version |
 |---|---|---|
 | Build & descriptors | `gradle.properties`, `build.gradle`, `profiles/dependencies.lock.json`, `src/*/resources/fabric.mod.json`, `src/*/resources/*.mixins.json` | `minecraft_version`, `loader_version`, `loom_version`, `java_version`, `fabric_api_version`, Sodium/Iris Modrinth lock pins, Mixin `compatibilityLevel`, and (for `< 26.1`) Loom remap plugin/configurations |

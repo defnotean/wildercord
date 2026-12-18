@@ -9,7 +9,6 @@ import dev.wildercord.cast.DungeonBoss;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
-import dev.wildercord.client.trials.TrialTelegraphs;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,6 +34,8 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 	public CinderWardenRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		this.shadowRadius = 1.1F;
+		sharedRig = null;
+		dev.wildercord.client.fx.AuraBlade.clearShapes();
 	}
 
 	private static BedrockGeoRig rig() {
@@ -111,16 +112,16 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 
 		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SKIN),
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-				TrialTelegraphs.poseStackFrom(pose), buffer, state.lightCoords, overlay, 0xFFFFFFFF));
+				pose, buffer, state.lightCoords, overlay, 0xFFFFFFFF));
 		if ((glowArgb >>> 24) >= 4) {
 			collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW),
 				(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-					TrialTelegraphs.poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, glowArgb));
+					pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, glowArgb));
 		}
 		if ((eyeArgb >>> 24) >= 4) {
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.eyes(EYES),
 				(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
-					TrialTelegraphs.poseStackFrom(pose), buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, eyeArgb));
+					pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, eyeArgb));
 		}
 
 		poseStack.popPose();

@@ -225,10 +225,13 @@ public final class Teleports {
 	private static void finish(ServerPlayer player, Kind kind, Component where, Arrival arrival) {
 		ServerLevel from = player.level();
 		Vec3 left = player.position();
-		Travel.update(player, data -> data.withBack(Spot.of(player)));
+		Spot before = Spot.of(player);
 		TravelFx.depart(from, left);
 		player.stopRiding();
-		player.teleportTo(arrival.level(), arrival.pos().x, arrival.pos().y, arrival.pos().z, Set.<Relative>of(), arrival.yaw(), arrival.pitch(), true);
+		if (!player.teleportTo(arrival.level(), arrival.pos().x, arrival.pos().y, arrival.pos().z, Set.<Relative>of(), arrival.yaw(), arrival.pitch(), true)) {
+			return;
+		}
+		Travel.update(player, data -> data.withBack(before));
 		player.setDeltaMovement(Vec3.ZERO);
 		player.resetFallDistance();
 		TravelFx.arrive(arrival.level(), arrival.pos());

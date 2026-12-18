@@ -24,6 +24,9 @@ public final class WildercordEvents {
 	private static final java.util.Set<Class<?>> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	private static void guard(Object listener, Runnable call) {
+		if (FAILED.contains(listener.getClass())) {
+			return;
+		}
 		try {
 			call.run();
 		} catch (RuntimeException e) {
@@ -34,6 +37,9 @@ public final class WildercordEvents {
 	}
 
 	private static boolean guard(Object listener, java.util.function.BooleanSupplier call, boolean otherwise) {
+		if (FAILED.contains(listener.getClass())) {
+			return otherwise;
+		}
 		try {
 			return call.getAsBoolean();
 		} catch (RuntimeException e) {

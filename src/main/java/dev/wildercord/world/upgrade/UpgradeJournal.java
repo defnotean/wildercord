@@ -84,9 +84,15 @@ public final class UpgradeJournal {
 	private static boolean supportsDirectoryFsync(Path path) {
 		return path.getFileSystem().supportedFileAttributeViews().contains("posix");
 	}
+	private static volatile boolean warnedFsyncUnsupported;
 	private static void syncDirectory(Path path) throws IOException {
 		if(!supportsDirectoryFsync(path))return;
 		try(var channel=FileChannel.open(path,READ)){channel.force(true);}
-		catch(AccessDeniedException | UnsupportedOperationException ignored){}
+		catch(AccessDeniedException | UnsupportedOperationException ex){
+			if(!warnedFsyncUnsupported){
+				warnedFsyncUnsupported=true;
+				dev.wildercord.Wildercord.LOGGER.warn("Directory fsync unsupported on {}; upgrade journal durability relies on file-level force + atomic move",path,ex);
+			}
+		}
 	}
 }

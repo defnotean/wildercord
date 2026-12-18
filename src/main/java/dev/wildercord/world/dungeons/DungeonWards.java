@@ -226,6 +226,9 @@ public final class DungeonWards extends SavedData {
 	}
 
 	private static List<BoundingBox> boxesAt(ServerLevel level, BlockPos pos) {
+		if (!level.hasChunkAt(pos)) {
+			return List.of();
+		}
 		List<BoundingBox> boxes = new ArrayList<>();
 		for (Structure structure : level.structureManager().getAllStructuresAt(pos).keySet()) {
 			StructureStart start = level.structureManager().getStructureAt(pos, structure);
@@ -251,6 +254,9 @@ public final class DungeonWards extends SavedData {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
+				if (level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null) {
+					continue;
+				}
 				for (StructureStart start : dev.wildercord.compat.McWorldgen.startsForStructure(level.structureManager(), chunk, structure)) {
 					BoundingBox bb = start.getBoundingBox();
 					if (start.isValid() && pos.getX() >= bb.minX() && pos.getX() <= bb.maxX() && pos.getZ() >= bb.minZ() && pos.getZ() <= bb.maxZ()) {

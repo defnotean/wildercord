@@ -42,7 +42,10 @@ public final class SpellCompiler {
 
 		/** Mana as the player sees it: rounded up. */
 		public int manaCost() {
-			return (int) Math.ceil(cost - 1e-9);
+			if (!Double.isFinite(cost)) {
+				return Integer.MAX_VALUE;
+			}
+			return Math.max(0, (int) Math.ceil(cost - 1e-9));
 		}
 	}
 
@@ -377,7 +380,8 @@ public final class SpellCompiler {
 	/** Every modifier in the spell that changes the whole spell (see {@link #wholeSpell}), links included; an Echo's repeat counts once. */
 	private static List<RuneDef> wholeSpellMods(SpellPlan.Segment root) {
 		List<RuneDef> out = new ArrayList<>();
-		for (SpellPlan.Segment seg = root; seg != null; seg = seg.link == null ? null : seg.link.next) {
+		int steps = 0;
+		for (SpellPlan.Segment seg = root; seg != null && steps++ <= 32; seg = seg.link == null ? null : seg.link.next) {
 			for (SpellPlan.Group g : seg.groups) {
 				for (RuneDef mod : g.shapeMods) {
 					if (wholeSpell(mod)) {
@@ -390,7 +394,11 @@ public final class SpellCompiler {
 	}
 
 	private static void checkEmptyGroups(SpellPlan.Segment seg, List<String> warnings) {
-		if (seg == null) {
+		checkEmptyGroups(seg, warnings, 0);
+	}
+
+	private static void checkEmptyGroups(SpellPlan.Segment seg, List<String> warnings, int depth) {
+		if (seg == null || depth > 32) {
 			return;
 		}
 		for (SpellPlan.Group g : seg.groups) {
@@ -409,7 +417,7 @@ public final class SpellCompiler {
 			}
 		}
 		if (seg.link != null) {
-			checkEmptyGroups(seg.link.next, warnings);
+			checkEmptyGroups(seg.link.next, warnings, depth + 1);
 		}
 	}
 
@@ -430,7 +438,11 @@ public final class SpellCompiler {
 	}
 
 	private static double partCost(SpellPlan.Segment seg) {
-		if (seg == null) {
+		return partCost(seg, 0);
+	}
+
+	private static double partCost(SpellPlan.Segment seg, int depth) {
+		if (seg == null || depth > 32) {
 			return 0;
 		}
 		double total = 0;
@@ -439,8 +451,8 @@ public final class SpellCompiler {
 		}
 		if (seg.link != null) {
 			SpellPlan.Link link = seg.link;
-			double rest = partCost(link.next) * (link.link.is(Runes.PULSE.id()) ? SpellNumbers.PULSES : link.link.is(Runes.IMBUE.id()) ? SpellNumbers.IMBUE_CHARGES : 1);
-			total += link.link.cost() * product(link.mods) * link.factor + rest + partCost(link.echoPrefix);
+			double rest = partCost(link.next, depth + 1) * (link.link.is(Runes.PULSE.id()) ? SpellNumbers.PULSES : link.link.is(Runes.IMBUE.id()) ? SpellNumbers.IMBUE_CHARGES : 1);
+			total += link.link.cost() * product(link.mods) * link.factor + rest + partCost(link.echoPrefix, depth + 1);
 		}
 		return total;
 	}
@@ -564,7 +576,11 @@ public final class SpellCompiler {
 
 	/** @param after "hit" or "kill" under an On Hit or On Kill (the nearest), otherwise "" */
 	private static void describe(SpellPlan.Segment seg, String indent, String after, List<String> lines) {
-		if (seg == null) {
+		describe(seg, indent, after, lines, 0);
+	}
+
+	private static void describe(SpellPlan.Segment seg, String indent, String after, List<String> lines, int depth) {
+		if (seg == null || depth > 32) {
 			return;
 		}
 		for (SpellPlan.Group g : seg.groups) {
@@ -596,7 +612,7 @@ public final class SpellCompiler {
 			if (link.echoPrefix != null) {
 				lines.add(indent + "0.5s later, everything before this fires again" + firstOnly + ".");
 			}
-			describe(link.next, indent, after, lines);
+			describe(link.next, indent, after, lines, depth + 1);
 			return;
 		}
 		String header;
@@ -642,7 +658,7 @@ public final class SpellCompiler {
 		lines.add(indent + header);
 		String next = id.equals(Runes.ON_HIT.id()) || id.equals(Runes.ON_WEAKNESS.id()) ? "hit" : id.equals(Runes.ON_KILL.id()) ? "kill"
 			: id.equals(Runes.ON_REACTION.id()) ? "reaction" : after;
-		describe(link.next, indent + "  ", next, lines);
+		describe(link.next, indent + "  ", next, lines, depth + 1);
 	}
 
 	private static String shapePhrase(SpellPlan.Group g) {

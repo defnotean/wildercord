@@ -23,6 +23,8 @@ public abstract class MouseHandlerMixin {
 	private void wildercord$trace(double mousea, CallbackInfo ci) {
 		if (SigilTrace.capturing()) {
 			SigilTrace.mouse(accumulatedDX, accumulatedDY);
+			accumulatedDX = 0.0;
+			accumulatedDY = 0.0;
 			ci.cancel();
 		}
 	}

@@ -10,6 +10,9 @@ public final class ModifierLimits {
   if(rune.is(Runes.AMPLIFY.id()))return 3;
   if(rune.is(Runes.OVERCHARGE_MOD.id()))return 1;
   if(rune.is(Runes.EXTEND.id()))return 3;
+  // Cap cost/radius/multi-target stacking to stop zero-cost utility loops and world-spanning scans.
+  if(rune.is(Runes.FRUGAL_MOD.id()) || rune.is(Runes.WIDEN.id())
+   || rune.is(Runes.PIERCE_MOD.id()) || rune.is(Runes.BOUNCE_MOD.id()) || rune.is(Runes.CHAIN_MOD.id()))return 3;
   // ---- links-mods pack: each hearth modifier works once per rune
   if(HearthLinkRules.ownsModifier(rune))return 1;
   return Integer.MAX_VALUE;
