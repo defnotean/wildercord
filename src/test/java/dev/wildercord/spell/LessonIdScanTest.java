@@ -32,7 +32,7 @@ class LessonIdScanTest {
 	@Test
 	void rejectsNullAndOversizedDecodeBudgets() {
 		assertTrue(LessonIdScan.scan(null).malformed());
-		assertTrue(LessonIdScan.scan(List.of("wildercord:bolt", null)).malformed());
+		assertTrue(LessonIdScan.scan(java.util.Arrays.asList("wildercord:bolt", null)).malformed());
 		String bogusKnot = Knots.PREFIX + "A".repeat(Knots.MAX_ID_LENGTH + 16);
 		assertTrue(LessonIdScan.scan(List.of(bogusKnot)).malformed());
 	}

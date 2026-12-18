@@ -75,7 +75,10 @@ public final class LessonPackRules {
         if (lesson != null) return maximum == 0 ? List.of() : List.of(lesson.id);
         return ExciseRules.boundedIds(ids, maximum);
     }
-	public static boolean containsIds(List<String> ids) { return LessonIdScan.scan(ids).pack() != null; }
+	public static boolean containsIds(List<String> ids) {
+		LessonIdScan.Result found = LessonIdScan.scan(ids);
+		return found.malformed() || found.pack() != null;
+	}
 	/** The first pack lesson named anywhere in these ids. Unreadable or oversized composites fail closed as Tollgate. */
 	public static Lesson lessonOfIds(List<String> ids) {
 		LessonIdScan.Result found = LessonIdScan.scan(ids);
