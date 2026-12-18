@@ -19,7 +19,7 @@ repositories {
 			}
 		}
 		filter {
-			includeGroupByRegex 'org\\.geysermc(\\..+)?'
+			includeGroupByRegex 'org\\.(geysermc|cloudburstmc)(\\..+)?'
 		}
 	}
 }
