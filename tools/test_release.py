@@ -69,7 +69,7 @@ class ReleaseTest(unittest.TestCase):
             self.assertIn("[1] bump to 0.15.0-alpha", order[0])
             self.assertIn("[2] build wildercord-0.15.0-alpha+mc26.3.jar", order[1])
             self.assertIn("[3] release-smoke", order[2])
-            self.assertIn("[4] upload", order[3])
+            self.assertIn("[4] tag v0.15.0-alpha, push, and upload", order[3])
             self.assertIn("[5] stage", order[4])
             # Nothing was touched.
             self.assertIn("mod_version=0.14.0-alpha", (root / "gradle.properties").read_text(encoding="utf-8"))
