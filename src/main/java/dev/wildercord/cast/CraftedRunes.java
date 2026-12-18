@@ -116,16 +116,13 @@ public final class CraftedRunes {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
 	}
 
-	private static void forget(UUID id) {
+	static void forget(UUID id) {
 		BRANDS.remove(id);
 		GASHED.remove(id);
 		ASLEEP.remove(id);
 		EDGES.remove(id);
 		DISARMED.remove(id);
-	}
-
-	static void forget(UUID playerId) {
-		List<net.minecraft.world.entity.Display> list = PROSPECTED.remove(playerId);
+		List<net.minecraft.world.entity.Display> list = PROSPECTED.remove(id);
 		if (list != null) {
 			for (net.minecraft.world.entity.Display d : list) {
 				if (d != null && !d.isRemoved()) d.discard();

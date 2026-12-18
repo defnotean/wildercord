@@ -397,7 +397,7 @@ public final class Innates {
 			for (LivingEntity other : members) {
 				if (other != entity && other.isAlive() && other.level() == level && other.distanceTo(entity) < 32
 						&& Targets.canHarm(caster, other)) {
-					float scaled = damage * THREAD_SHARE * (other instanceof Player ? Effects.PVP_DAMAGE : 1.0F);
+					float scaled = damage * THREAD_SHARE * (other instanceof net.minecraft.world.entity.player.Player ? Effects.PVP_DAMAGE : 1.0F);
 					Effects.readyToHurt(other);
 					SpellDefence.hurt(level, other, source, scaled);
 					threadPulse(level, entity, other, hop++);

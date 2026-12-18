@@ -475,7 +475,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	}
 
 	@Override
-	public void onRemoval(Entity.RemovalReason reason) {
+	public void onRemoval(net.minecraft.world.entity.Entity.RemovalReason reason) {
 		super.onRemoval(reason);
 		bar.removeAllPlayers();
 	}

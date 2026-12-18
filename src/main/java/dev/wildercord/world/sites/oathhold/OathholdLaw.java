@@ -182,7 +182,7 @@ public final class OathholdLaw {
 			ItemStack held = server.getItemInHand(hand);
 			if (!server.isSpectator() && held.getItem() instanceof BlockItem bi) {
 				BlockPos placedPos = state.canBeReplaced() ? pos : pos.relative(hit.getDirection());
-				if (level.dimension() == Level.OVERWORLD
+				if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD
 						&& findContainingCity(level, placedPos).isPresent()
 						&& level.getBlockState(placedPos).canBeReplaced()) {
 					Block expectedBlock = bi.getBlock();
