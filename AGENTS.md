@@ -10,8 +10,10 @@ Read the current user request first; it takes precedence over this file. Then re
 `main` is on `mod_version=0.16.1-alpha` with `0.17.0-alpha` Co-Op Trials & `BedrockGeoRig` overhaul
 staged for release (see [docs/releases/0.17.0-alpha.md](docs/releases/0.17.0-alpha.md)). The
 2026-12-18 full-repo audit remediations (security, build/CI, spell engine, casting runtime, bosses,
-client rendering, Bedrock bridge, VPS ops scripts, docs, and bloat cleanup) are committed locally on
-`main` pending `pandora-vps` build and native client suite verification before cutting `0.17.0-alpha`.
+client rendering, Bedrock bridge, VPS ops scripts, docs, and bloat cleanup) are committed and verified
+locally on `DEFNOTEAN` (build, `2,926` JUnit 5 tests, Geyser extension, ops tests, Python tool checks,
+and native Minecraft 26.3 client suites on `adb31725c286171700c3f1319583469140e390d3`; see
+[docs/audit/2026-10-24-polish.md](docs/audit/2026-10-24-polish.md)) before cutting `0.17.0-alpha`.
 
 History: `0.14-connected-world` (Rounds 1–14) was merged directly into `main` on 2026-11-20 and
 deleted; `living-world-expansion` was merged through PR #3 on 2026-10-15 and released as `v0.13.0-alpha`.
