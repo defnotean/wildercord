@@ -458,6 +458,78 @@ def make(name):
             stroke([f(3,0),f(9,2),f(13,1)],239,2)
             stroke([f(5,-1),f(10,-3)],123,2)
         spot(13,13,6)
+    elif name=="paw":
+        poly([(5,21),(9,16),(16,14),(23,16),(27,21),(26,26),(18,25),(13,25),(8,27),(5,25)],182)
+        stroke([(7,22),(10,19),(16,17),(22,19),(25,22)],252,2)
+        for x,y in [(1,11),(7,7),(14,5),(21,7),(27,12)]:
+            poly([(x,y+1),(x+2,y),(x+4,y+2),(x+3,y+6),(x+1,y+6)],226)
+            spot(x+1,y-4,2,244)
+            spot(x+1,y+1,2)
+        stroke([(11,26),(13,28),(20,28),(22,26)],159,1)
+    elif name=="claw":
+        for x,y in [(1,11),(8,5),(16,2),(22,7)]:
+            poly([(x+1,y),(x+6,y+4),(x+7,y+10),(x+2,y+18),(x+3,y+11),(x,y+5)],180)
+            stroke([(x+1,y),(x+5,y+5),(x+5,y+10),(x+2,y+17)],247,1)
+            spot(x+1,y+19,1)
+            spot(x,y+21,2,152)
+    elif name=="spruce":
+        stroke([(3,28),(24,5)],119,3)
+        for k in range(6):
+            a,b=5+k*4,26-4*k
+            stroke([(a,b),(a-1,b-6),(a+1,b-10)],144+k*16,2)
+            stroke([(a+1,b+1),(a+6,b+1),(a+10,b-1)],205,2)
+            stroke([(a,b),(a+5,b-7)],247,1)
+        for a,b in [(12,12),(9,16),(19,11)]:
+            spot(a,b,4,92)
+            spot(a+1,b,2,253)
+    elif name=="splinter":
+        poly([(0,27),(7,15),(6,9),(10,10),(13,1),(16,6),(14,12),(27,3),(21,20),(12,29)],166)
+        stroke([(1,28),(10,16),(13,5)],242,2)
+        stroke([(7,26),(24,8),(18,19)],213,2)
+        stroke([(13,28),(19,23)],125,2)
+        spot(23,21,3)
+        spot(29,11,2,201)
+        spot(28,18,1)
+    elif name=="shelf":
+        poly([(7,23),(12,17),(12,12),(18,11),(16,16),(18,19),(20,26),(16,30),(12,30)],175)
+        poly([(0,13),(4,8),(13,3),(22,4),(28,9),(30,16),(26,20),(4,19)],155)
+        poly([(2,13),(11,6),(20,6),(27,13),(18,11),(8,15)],220)
+        stroke([(1,14),(11,16),(27,13),(30,14)],254,2)
+        for x,y in [(6,9),(16,5),(18,9),(12,12),(23,8)]:
+            spot(x,y,2,248)
+        stroke([(14,19),(13,25),(15,29)],229,2)
+    elif name=="caldera":
+        for j in range(7):
+            a=j*pi*2/7+.3
+            def v(x,z):
+                return round(15.5+cos(a)*x-sin(a)*z),round(15.5+sin(a)*x+cos(a)*z)
+            poly([v(2,0),v(11,-4),v(14,-1),v(12,2),v(6,2)],136,177)
+            stroke([v(2,-1),v(8,2),v(13,0),v(15,2)],250,2)
+            stroke([v(8,-3),v(13,-1)],195,1)
+        poly(radial(10,lambda i:5 if i%2 else 7),240)
+        poly(radial(9,lambda i:3),162)
+    elif name=="clinker":
+        poly([(2,27),(7,10),(5,5),(17,1),(21,4),(20,9),(27,10),(29,25),(23,22),(15,29)],157)
+        stroke([(17,2),(15,9),(20,12),(14,18),(16,27)],245,3)
+        stroke([(15,18),(8,15),(5,20)],237,2)
+        stroke([(27,11),(20,13),(25,18)],213,2)
+        spot(10,6,3,117)
+    elif name=="bud":
+        poly([(16,30),(10,26),(8,17),(13,5),(16,1),(20,7),(24,19),(21,26)],199)
+        poly([(16,26),(11,17),(16,8),(19,17)],254)
+        for s in (-1,1):
+            stroke([(16,28),(16+9*s,19),(16+13*s,11)],177,3)
+            stroke([(16+6*s,20),(16+11*s,18),(16+14*s,14)],239,2)
+            spot(16+9*s,4,2,207)
+    elif name=="roar":
+        for j in range(3):
+            a=j*pi*2/3
+            def chip(x,z):
+                return round(15.5+cos(a)*x-sin(a)*z),round(15.5+sin(a)*x+cos(a)*z)
+            poly([chip(-1,0),chip(4,-4),chip(15,0),chip(3,3)],170)
+            stroke([chip(1,0),chip(12,0)],248,2)
+            stroke([chip(5,4),chip(8,8),chip(4,11),chip(2,8),chip(5,4)],208,2)
+            spot(*chip(11,-7),2)
     elif name == "rime":
         for j in range(6):
             a=j*pi/3
@@ -491,7 +563,7 @@ def export(folder):
     names = ("scorch crack slag rift rosette window web current pool flame moth "
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
              "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught "
-             "drift agate flint grind viper bract hibiscus").split()
+             "drift agate flint grind viper bract hibiscus paw claw spruce splinter shelf caldera clinker bud roar").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

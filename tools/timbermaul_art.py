@@ -1,4 +1,4 @@
-"""Timbermaul Bear: its skin (TimbermaulBearModel's 128x64 box-UV layout), spawn egg, loot and field-guide text."""
+"""Timbermaul Bear: legacy 128x64 skin for packs that use the original box layout, spawn egg, loot and field-guide text."""
 from bobcat_art import egg_icon
 from item_art import hexc, ramp
 from monster_art import faces, fur, moss, shade, smooth

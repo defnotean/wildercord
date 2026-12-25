@@ -37,11 +37,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         BREAKER, SHALLOWS, VINE, COPPICE, LODE, FORK, INKBLOT, WISPS, HALO,
         REACH, PALE, LANTERN, RIME, FLOE,
         CHLADNI, PEAL, QUARTZ, BISQUE, BOIL, DRAUGHT,
-        DRIFT, AGATE, FLINT, GRIND, VIPER, BRACT, HIBISCUS;
+        DRIFT, AGATE, FLINT, GRIND, VIPER, BRACT, HIBISCUS,
+        PAW, CLAW, SPRUCE, SPLINTER, SHELF, CALDERA, CLINKER, BUD, ROAR;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private enum Surface {
-        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY;
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST;
         static Surface forOmen(Omen material) {
             return switch(material) {
                 case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
@@ -55,6 +56,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 case FLUE, GLAZE, SHERD -> FIRED;
                 case DUNE, OBSIDIAN, MAW -> BADLANDS;
                 case JUNGLE, VIPER -> CANOPY;
+                case TAIGA, CLAW, WILLOW -> OLD_GROWTH;
+                case CALDERA, HOARFROST -> CRUST;
                 case GRAVE, LANTERN, APPARITION -> HAUNTED;
                 case GALE, SAND, ASH -> DRAFT;
                 default -> NATURAL;
@@ -116,6 +119,11 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case MAW -> 0xc54031;
             case JUNGLE -> 0x458126;
             case VIPER -> 0xfc8d3c;
+            case WILLOW -> 0x7cab54;
+            case TAIGA -> 0x969537;
+            case CLAW -> 0xcb4a2b;
+            case CALDERA -> 0xff5714;
+            case HOARFROST -> 0x5297dc;
             default -> color;
         });
         hot=0xffffff-(((0xfefefe-(color&0xfefefe))>>1)&0x7f7f7f);
@@ -163,7 +171,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         var mc=Minecraft.getInstance();
         boolean solid=switch(material) {
             case MAGMA, RIVET, SLAG, PINCER, VENT, FAULT, KILN, CINDER, ANVIL, CHAIN, ASH, BONE, GRAVE, ICE,
-                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN -> true;
+                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST -> true;
             default -> false;
         };
         int i=0;
@@ -324,15 +332,82 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                         time*.2F+p.seed,.048F+.055F*d,hot,alpha);
                 }
             }
+            case OLD_GROWTH -> {
+                boolean claw=material==Omen.CLAW, grove=material==Omen.WILLOW;
+                float lean=Mth.sin(p.seed*8-time*.078F);
+                float node=(.18F+.55F*t+.26F*crest+.46F*blast)*variation;
+                int bark=safe(grove?0x668652:0x95592e);
+                int moss=safe(grove?0x97c048:p.seed<.42F?0xbd8026:0x98a835);
+                var patch=claw?(p.rim?Print.CLAW:Print.PAW):grove?Print.COPPICE:Print.SPRUCE;
+                float a=strip?-heading-1.57F:angle;
+                float size=Math.min(1,w*(p.rim?.85F:1.16F));
+                // Needles sink into a print. The animal lifts turf back
+                // up with its claws. Avoid a white wash under the paws.
+                flat(out,patch,GlowLayers.DARK,x,top+.01F,z,a,size*1.14F,shadow,alpha*.86F);
+                flat(out,patch,GlowLayers.GLOW,x,top+.022F,z,a,size,
+                    claw?gleam:moss,light*(.79F+.59F*t));
+                if(high)flat(out,patch,GlowLayers.GLOW,x,top+.022F,z,a,size,accent,light*.69F,true);
+                if(!(sprout || p.rim && p.seed<.44F))break;
+                float height=lift*node*(grove?1.03F:.58F);
+                float push=(1-node*.92F)*size*(claw?.55F:.32F);
+                float u=x+c*push,v=z+s*push;
+                float twig=Math.min(low||high?.21F:.57F,w*(.27F+.44F*node));
+                if(grove){
+                    face(out,Print.COPPICE,Layer.TRANSLUCENT,u,top+height*.51F,v,lean*.24F,
+                        twig*1.36F,bark,alpha);
+                    face(out,Print.BUD,GlowLayers.GLOW,u,top+height,v,lean*.3F,
+                        twig*.78F,hot,light*(.8F+.72F*t));
+                }else if(claw) {
+                    float curl=1.21F-.82F*t;
+                    face(out,Print.SPLINTER,Layer.TRANSLUCENT,u,top+height*.46F,v,-a,twig,bark,alpha);
+                    face(out,Print.CLAW,GlowLayers.GLOW,u,top+height,v,curl+lean*.47F,
+                        twig*.86F,gleam,alpha*(.58F+.38F*node));
+                }else {
+                    var tip=p.seed<.28F?Print.SHELF:Print.SPRUCE;
+                    face(out,tip,Layer.TRANSLUCENT,u,top+height*.53F,v,lean*.29F,
+                        twig*1.28F,p.seed<.28F?safe(0xf26534):moss,alpha);
+                }
+                if(!quiet){
+                    float d=cycle(p.seed+time*.043F);
+                    face(out,grove?Print.BUD:Print.LEAF,GlowLayers.GLOW,u+lean*.22F,top+height+d*lift*.58F,v,
+                        angle+time*.047F,.064F+d*.068F,hot,alpha*(1-d));
+                }
+            }
+            case CRUST -> {
+                boolean fire=material==Omen.CALDERA;
+                var bed=fire?Print.CALDERA:Print.ROAR;
+                var crown=fire?Print.CLINKER:Print.FLOE;
+                float scale=w*(.75F+.22F*variation);
+                float outwards=(.88F-.97F*t)*scale;
+                float u=x+outwards*c,v=z+outwards*s;
+                float q=fire?t*t:Math.min(1,t+p.seed*.27F);
+                flat(out,bed,GlowLayers.DARK,u,top+.008F,v,angle,scale*1.14F,shadow,alpha*.69F);
+                flat(out,bed,GlowLayers.GLOW,u,top+.017F,v,angle,scale,gleam,
+                    light*(.67F+.53F*q+.53F*crest));
+                if(high)flat(out,bed,GlowLayers.GLOW,u,top+.018F,v,angle,scale,accent,light*.76F,true);
+                if(!sprout && !(p.rim && p.seed<.54F))break;
+                float h=lift*(.14F+.57F*q+.31F*crest+.3F*blast);
+                float size=Math.min(low||high?.24F:.52F,w*(.36F+.29F*q)*variation);
+                float twist=angle*.36F*(fire?1:-1)+time*.036F;
+                face(out,crown,Layer.TRANSLUCENT,u,top+h*.67F,v,twist,size*1.16F,
+                    safe(fire?0x511f19:0x3285ce),alpha);
+                face(out,crown,GlowLayers.GLOW,u,top+h*.67F,v,twist,size,
+                    fire?accent:hot,light*(.72F+.51F*q));
+                float rise=cycle(p.seed+time*.053F);
+                if(!quiet)face(out,fire?Print.SPARK:Print.RIME,GlowLayers.GLOW,
+                    u+c*rise*.29F,top+h+rise*lift*.73F,v+s*rise*.29F,angle+time*.1F,
+                    fire?.081F:.144F,hot,(1-rise)*alpha);
+            }
             case CANOPY -> {
                 boolean bite=material==Omen.VIPER;
                 float cross=1-.43F*Mth.cos(p.seed*9+t*2.56F);
                 float offset=(.53F-.46F*t-.53F*blast)*w;
                 float px=x+offset*c,pz=z+offset*s;
-                float size=Math.min(.86F,w*.96F)*cross;
-                flat(out,Print.BRACT,GlowLayers.DARK,px,top+.01F,pz,angle,size*1.25F,shadow,alpha*.77F);
-                flat(out,Print.BRACT,GlowLayers.GLOW,px,top+.022F,pz,angle,size,gleam,light*(.69F+.62F*t));
-                if(high)flat(out,Print.BRACT,GlowLayers.GLOW,px,top+.022F,pz,angle,size,accent,light,true);
+                float size=Math.min(.71F,w*.79F)*cross;
+                int leaf=safe(p.seed<.36F?0x83be5c:bite?0xedd568:0x65cc86);
+                flat(out,Print.BRACT,GlowLayers.DARK,px,top+.01F,pz,angle,size*1.12F,shadow,alpha*.61F);
+                flat(out,Print.BRACT,GlowLayers.GLOW,px,top+.022F,pz,angle,size,leaf,light*(.51F+.33F*t));
+                if(high)flat(out,Print.BRACT,GlowLayers.GLOW,px,top+.022F,pz,angle,size,accent,light*.71F,true);
                 if(!sprout && !p.rim)break;
                 float h=lift*(.16F+.41F*crest+.31F*t+.26F*blast)*variation;
                 float rise=top+h;
@@ -343,7 +418,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 }
                 float b=Math.min(high||low?.25F:.45F,size*(.3F+.27F*t));
                 var blade=bite?Print.VIPER:Print.BRACT;
-                face(out,blade,GlowLayers.DARK,px,rise,pz,tilt,b*1.24F,shadow,alpha*.83F);
+                face(out,blade,GlowLayers.DARK,px,rise,pz,tilt,b*1.12F,shadow,alpha*.66F);
                 face(out,blade,GlowLayers.GLOW,px,rise,pz,tilt,b,bite?hot:color,alpha*.88F);
                 if(p.seed<.2F){
                     face(out,Print.HIBISCUS,Layer.TRANSLUCENT,px,rise+.093F,pz,angle+time*.042F,

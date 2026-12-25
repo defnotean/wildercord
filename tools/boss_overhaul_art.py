@@ -20,6 +20,7 @@ from punt_beast import reed_crowned_ferryman
 from belfry_beast import hollow_bell
 from bisque_beast import kiln_widow
 from geode_beast import sandmaw_wyrm
+from timber_beast import timbermaul_bear
 from coral_beast import rootcoil_serpent,rootcoil_leaf,rootcoil_bloom,forest_scales
 
 
@@ -28,6 +29,6 @@ def write(g):
                  tide_scribe,star_eater,storm_conductor,root_guardian,gravekeeper,ashen_stag,ember_deer,
                  drowned_bell_warden,frost_wyrmling,lantern_bearer,hollow_matron,silk_strand,
                  glass_cartographer,reed_crowned_ferryman,hollow_bell,kiln_widow,
-                 rootcoil_serpent,rootcoil_leaf,rootcoil_bloom,sandmaw_wyrm):
+                 rootcoil_serpent,rootcoil_leaf,rootcoil_bloom,sandmaw_wyrm,timbermaul_bear):
         make().write(g)
     forest_scales(g)

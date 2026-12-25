@@ -26,7 +26,8 @@ public enum Omen {
     VENOM, SPORE, RIFT, CRYSTAL, BLOOD, OATH, SUN, HOUND, ASH, STORM,
     GRAVE, LANTERN, APPARITION, GOSSAMER,
     RESONANCE, CHIME, FLUE, GLAZE, SHERD,
-    DUNE, OBSIDIAN, MAW, JUNGLE, VIPER;
+    DUNE, OBSIDIAN, MAW, JUNGLE, VIPER,
+    TAIGA, CLAW, CALDERA, WILLOW, HOARFROST;
 
     private static final Omen[] BY_ID=values();
     public static Omen material(LightOption packet) {

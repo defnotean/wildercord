@@ -228,6 +228,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "kiln_widow" -> 14;
                         case "rootcoil_serpent" -> 4;
                         case "sandmaw_wyrm" -> 32;
+                        case "timbermaul_bear" -> 14;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -263,7 +264,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "drowned_bell_warden" -> 6.03;
                     case "kharvok" -> 5.56;
                     case "nyxara","vaelkhor" -> 5.16;
-                    case "timbermaul_bear" -> 4.7;
+                    case "timbermaul_bear" -> 6.35;
                     case "shrine_cat" -> 1.3;
                     case "cinder_warden" -> 3.7;
                     case "tide_scribe","star_eater","storm_conductor" -> 4.55;
@@ -276,7 +277,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "glass_cartographer" -> 1.65;
                     case "hollow_bell" -> 1.8;
                     case "kiln_widow" -> 1.57;
-                    case "timbermaul_bear" -> 1.05;
+                    case "timbermaul_bear" -> 1.52;
                     case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
