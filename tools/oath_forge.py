@@ -442,15 +442,24 @@ def crimson_duelist():
         # Two separated, gold-tipped tails. Segments are offset toward
         # the trailing shoulder to expose the hips in the guard.
         cape=body.joint(n+'_mantle',s*3.33,28,3.37)
-        for j in range(6):
-            x=s*(3.35+j*1.42)-j*3.77
-            y=26.43-j*(3.73 if s>0 else 2.99)
-            z=5.07+j*2.29
-            cape.box('wine' if j<3 else 'garnet',x,y,z,7.24+j*.96,5.08,1.96,rx=-31,rz=-31 if s<0 else -16)
-            cape.box('wine',x+s*1.71,y,z+1,2.72+j*.43,5.16,1.41,rx=-31,rz=-31 if s<0 else -16)
-            cape.box('gold',x+s*(3.01+j*.4),y,z-.37,.66,5.04,1.94,rx=-31,rz=-31 if s<0 else -16)
-        cape.box('gold',x-1,y-2,z+1.28,10.74,.77,2.11,rx=-31,rz=-31 if s<0 else -16)
-        gem(cape,x,y+.1,z-.87,2.48,'wine','old')
+        # Two overlapping folds along a continuous cast hem. The dark
+        # cloth beneath the fold closes gaps even on the widest turn.
+        rail=[(s*(3.35+j*1.42)-j*3.65,26.43-j*(3.73 if s>0 else 3.07),
+               5.07+j*2.29) for j in range(7)]
+        for j,(a,b) in enumerate(zip(rail,rail[1:])):
+            width=6.48+j*.69
+            cape.beam('wine' if j<3 else 'garnet',a,b,width,2.1,1.24)
+            cape.beam('wine',(a[0]+s*1.45,a[1],a[2]-.73),
+                      (b[0]+s*1.45,b[1],b[2]-.73),width*.31,1.32,.91)
+        ux,uy=(-.48,.88) if s<0 else (.85,-.51)
+        for edge in (-1,1):
+            hem=[(x+edge*(3.1+j*.327)*ux,y+edge*(3.1+j*.327)*uy,z-.39) for j,(x,y,z) in enumerate(rail)]
+            cape.path('old',hem,1.13,1.88,.62)
+            cape.path('gold',[(x,y,z-.82) for x,y,z in hem],.64,.8,.34)
+        x,y,z=rail[-1]
+        cape.beam('gold',(x-ux*5.1,y-uy*5.1,z),(x+ux*5.1,y+uy*5.1,z),.88,2.14)
+        x,y,z=rail[-2]
+        gem(cape,x,y,z-1.17,2.21,'wine','gold')
     gem(body,-4.39,27.65,-5.6,2.66,'red')
     body.box('wine',0,12.12,-4.25,5.63,12.66,1.46,rx=9,rz=-9)
     for s,_ in SIDES:
