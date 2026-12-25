@@ -31,12 +31,12 @@ import org.jspecify.annotations.Nullable;
  * which will cut. Its footprint stays in the world if you sidestep.
  * This is gameplay information even with decorative trails turned off.
  */
-record SwordIntent(Vec3 target,float yaw,float remaining,float fraction,boolean left,
+record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor,float fraction,boolean left,
                    int hue,int silver,@Nullable Preview preview,boolean projectile,float pitch,float eye,List<Double> volleys) {
     static final RenderStateDataKey<SwordIntent> KEY=RenderStateDataKey.create(()->"wildercord:sword_intent");
     record Preview(List<Matrix4f> samples,Matrix4f[] body,boolean wide,List<Vector3f> earth) {}
     private record Stamp(long start,BladeMotion motion,Vec3 target,float yaw,boolean left,float scale,int steps) {}
-    private record Cached(Stamp key,Preview frames) {}
+    private record Cached(Stamp key,Preview frames,@Nullable Stamp previous) {}
     private static final WeakHashMap<SwordMaster,Cached> CACHE=new WeakHashMap<>();
 
     private static float ease(float t) {
@@ -58,11 +58,30 @@ record SwordIntent(Vec3 target,float yaw,float remaining,float fraction,boolean 
         float yaw=master.edgeYaw();
         boolean left=master.getMainArm()==HumanoidArm.LEFT;
         Vec3 target=master.edgeFoot();
+        Vec3 plantFoot=target;
+        long start=master.level().getGameTime()-(long)master.attackElapsed(0);
+        var entry=CACHE.get(master);
+        Stamp previous=null;
+        if(entry!=null && entry.key.start==start && entry.key.motion.id()==master.technique()) {
+            previous=entry.key.motion.impact()==impact?entry.previous:entry.key;
+        }
         // Replace the last fraction of network interpolation at the plant.
         // Waiting three extra ticks for the body would put the edge behind
         // the announced cut during the sole active tick.
         float root=plant(remaining);
         state.bodyRot=Mth.rotLerp(Math.max(root,ease(time*3.6F)*(remaining>=0?1:root)),state.bodyRot,yaw);
+        if(previous!=null && previous.motion.impact()==impact-life) {
+            // The server can announce a second beat on the very tick it
+            // applies the first. Finish the previous strike before the new
+            // turn. Preserve the actual position through contact and hold.
+            float age=life-remaining;
+            float keep=1-ease((age-.72F)/1.47F);
+            if(keep>0) {
+                state.bodyRot=Mth.rotLerp(keep,state.bodyRot,previous.yaw);
+                plantFoot=previous.target;
+                root=Math.max(root,keep);
+            }
+        }
         if(remaining< -3) return;
         boolean projectile=master.attackAnimation()==MasterAnimationRules.CRESCENT;
         int hue=MagicQuality.safeTelegraphs?SafeColourRules.safe(state.color):state.color;
@@ -71,16 +90,15 @@ record SwordIntent(Vec3 target,float yaw,float remaining,float fraction,boolean 
         if(remaining>.17F && remaining<=life && master.state(AuraFighter.WINDUP)) {
             var motion=BladeMotion.of(master,impact);
             int n=MagicQuality.others==MagicQuality.Level.MINIMAL?6:12;
-            var key=new Stamp(master.level().getGameTime()-(long)master.attackElapsed(0),
+            var key=new Stamp(start,
                 motion,target,yaw,left,state.scale,n);
-            var entry=CACHE.get(master);
             if(entry==null || !entry.key.equals(key)) {
-                entry=new Cached(key,build(master,key,rig,blade));
+                entry=new Cached(key,build(master,key,rig,blade),previous);
                 CACHE.put(master,entry);
             }
-            preview=entry.frames;
+            if(previous==null || life-remaining>.87F) preview=entry.frames;
         }
-        state.setData(KEY,new SwordIntent(target,yaw,remaining,time,left,hue,silver,preview,projectile,master.attackAimPitch(),
+        state.setData(KEY,new SwordIntent(target,plantFoot,yaw,remaining,root,time,left,hue,silver,preview,projectile,master.attackAimPitch(),
             (master.getEyeHeight()-.45F)*16/state.scale,projectile?master.volley():List.of()));
     }
 
@@ -126,9 +144,9 @@ record SwordIntent(Vec3 target,float yaw,float remaining,float fraction,boolean 
     }
 
     void plantBody(PoseStack stack,AuraFighterRenderState state) {
-        float weight=plant(remaining);
+        float weight=anchor;
         if(weight<=0) return;
-        var difference=target.subtract(state.x,state.y,state.z);
+        var difference=body.subtract(state.x,state.y,state.z);
         if(difference.lengthSqr()<9)
             stack.translate(difference.x*weight,difference.y*weight,difference.z*weight);
     }
@@ -152,8 +170,8 @@ record SwordIntent(Vec3 target,float yaw,float remaining,float fraction,boolean 
         // to the floating sword. Leave breathing room around the real face.
         double travel=target.distanceToSqr(new Vec3(state.x,state.y,state.z));
         if(!quiet && travel>.21) {
-            int tint=AuraFighterRenderer.tint(fade*.19F,hue);
-            collector.order(1).submitCustomGeometry(stack,RenderTypes.entityTranslucentEmissive(skin),
+            int tint=AuraFighterRenderer.tint(fade*.2F,silver);
+            collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(skin),
                 (pose,buffer)->rig.emit(preview.body,armour,!left,pose,buffer,tint,
                     OverlayTexture.NO_OVERLAY,LightCoordsUtil.FULL_BRIGHT,dressed,helmet));
         }

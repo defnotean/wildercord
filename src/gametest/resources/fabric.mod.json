@@ -18,6 +18,7 @@
       "dev.wildercord.aura.world.MasterReelTest",
       "dev.wildercord.trials.TrialScoreGalleryTest",
       "dev.wildercord.ocean.TrenchGalleryTest",
+      "dev.wildercord.aura.world.BladeContactTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

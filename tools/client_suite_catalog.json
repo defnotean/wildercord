@@ -53,6 +53,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.ocean.TrenchGalleryTest"]
   },
+  "blade-contact": {
+    "description": "Check 16 real first-person school openers plus paired standing, crouch and jump controls with blade trails off.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.BladeContactTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
