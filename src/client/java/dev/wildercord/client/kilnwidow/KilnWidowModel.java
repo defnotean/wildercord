@@ -1,6 +1,9 @@
 package dev.wildercord.client.kilnwidow;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.GuardianPanels;
+
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
@@ -28,36 +31,66 @@ public final class KilnWidowModel extends EntityModel<KilnWidowRenderState> {
 
 	public static LayerDefinition createBodyLayer() {
 		var mesh = new MeshDefinition();
-		var root = mesh.getRoot();
-		root.addOrReplaceChild("plinth_base", CubeListBuilder.create()
-			.texOffs(0, 0).addBox(-16, -4, -16, 32, 4, 32)
-			.texOffs(0, 36).addBox(-12, -8, -12, 24, 4, 24), PartPose.offset(0, 24, 0));
-		var hearth = root.addOrReplaceChild("hearth", CubeListBuilder.create()
-			.texOffs(0, 64).addBox(-10, -14, -10, 20, 6, 20), PartPose.offset(0, 24, 0));
-		var dome = hearth.addOrReplaceChild("dome", CubeListBuilder.create()
-			.texOffs(0, 90).addBox(-8, -14, -8, 16, 14, 16), PartPose.offset(0, -14, 0));
-		dome.addOrReplaceChild("chimney", CubeListBuilder.create()
-			.texOffs(64, 90).addBox(-5, -22, -5, 10, 8, 10), PartPose.offset(0, 0, 0));
-		dome.addOrReplaceChild("slag_core", CubeListBuilder.create()
-			.texOffs(128, 48).addBox(-4, -10, -10, 8, 8, 4), PartPose.offset(0, 0, 0));
-		dome.addOrReplaceChild("damper_left", CubeListBuilder.create()
-			.texOffs(128, 0).addBox(0, -12, -6, 5, 12, 12), PartPose.offset(8, 0, 0));
-		dome.addOrReplaceChild("damper_right", CubeListBuilder.create()
-			.texOffs(128, 0).mirror().addBox(-5, -12, -6, 5, 12, 12), PartPose.offset(-8, 0, 0));
-		hearth.addOrReplaceChild("leg_fl", CubeListBuilder.create()
-			.texOffs(164, 0).addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(10, -12, -8));
-		hearth.addOrReplaceChild("leg_fr", CubeListBuilder.create()
-			.texOffs(164, 0).mirror().addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(-10, -12, -8));
-		hearth.addOrReplaceChild("leg_bl", CubeListBuilder.create()
-			.texOffs(164, 0).addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(10, -12, 8));
-		hearth.addOrReplaceChild("leg_br", CubeListBuilder.create()
-			.texOffs(164, 0).mirror().addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(-10, -12, 8));
-		// Twin exhaust flues with vent slits and clinker slabs
-		var regalia = new dev.wildercord.client.BossRegalia(dome, 256, 128);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -15, 1, 4, 8, 2, -.28F, side * .14F, false);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -18, 1, 2, 3, 2, -.28F, side * .14F, true);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 7, -11, -4, 3, 7, 2, -.5F, side * .36F, false);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -10, -8, 1, 4, 1, 0, side * .62F, true);
+		var root = new GuardianPanels(mesh.getRoot());
+		var hearth = root.joint("hearth",0,24,0);
+		hearth.box(IRON,0,-11,0,18,6,19);
+		hearth.rim(BRASS,-12,10,2,2,8);
+		hearth.rim(ENAMEL,-9,8,3,3,8);
+		hearth.rim(LIGHT,-7,6,1,2,8);
+		var dome = hearth.joint("dome",0,-14,0);
+		dome.rim(BODY,-6,9,12,3,8);
+		dome.rim(BRASS,-1,10,2,3,8);
+		dome.rim(IRON,-11.5F,9.6F,2,2,8);
+		dome.rim(ENAMEL,-13,8,2,3,8);
+		dome.box(IRON,0,-14,0,12,2,12);
+		var chimney = dome.joint("chimney",0,0,0);
+		chimney.rim(BRASS,-16,5,3,2,8);
+		chimney.rim(LIGHT,-18,4,1.5F,2,8);
+		chimney.rim(IRON,-20,5,3,2,8);
+		chimney.box(BODY,0,-20,0,7,1,7);
+		// The front is a barred furnace mouth. Twin rows of ceramic eyes stay
+		// fixed to its dome while the inner firebox draws back to spit slag.
+		var core = dome.joint("slag_core",0,0,0);
+		core.box(IRON,0,-5,-10,12,9,4);
+		core.box(LIGHT,0,-5,-12.1F,10,6,1);
+		core.box(WHITE,0,-4.7F,-12.8F,6,3,1);
+		for (int x=-4; x<=4; x+=2) {
+			core.box(IRON,x,-5,-13.6F,1,7,1);
+		}
+		for (int s : new int[]{-1,1}) {
+			dome.roll(ENAMEL,s*5.4F,-10,-9,9,3,4,-s*.27F);
+			dome.roll(LIGHT,s*4.7F,-9.6F,-11.4F,4,1.3F,1,-s*.27F);
+			dome.roll(WHITE,s*8.4F,-7.9F,-9.2F,2,2,1,.7854F);
+			dome.roll(BRASS,s*7.8F,-4,-10.4F,3,8,3,s*.21F);
+			dome.roll(IRON,s*7.2F,1,-12,2,6,2,s*.45F);
+			dome.roll(LIGHT,s*6.3F,3,-12,1,2,2,s*.45F);
+			// The damper doors are soot-black blades set into glazed ceramic pauldrons.
+			var damper = dome.joint(s>0 ? "damper_left" : "damper_right",s*8,0,0);
+			damper.roll(ENAMEL,s*3,-8,0,5,11,13,s*.24F);
+			damper.roll(BRASS,s*5.4F,-8,-4,1,12,4,s*.24F);
+			for (int n=0; n<3; n++) {
+				damper.roll(IRON,s*(6+n),-10+n*3,0,4,2,12-2*n,-s*.17F);
+				damper.roll(LIGHT,s*(6+n),-10+n*3,-6.2F+n,3,1,1,-s*.17F);
+			}
+			dome.panel(IRON,s*6,-16,4,4,14,4,-.25F,0,s*.24F);
+			dome.panel(BRASS,s*7.6F,-22,5.4F,5,2,5,-.25F,0,s*.24F);
+			dome.panel(LIGHT,s*7.9F,-23,5.6F,3,1.4F,3,-.25F,0,s*.24F);
+			for (int f : new int[]{-1,1}) {
+				String name = (f<0 ? "leg_f" : "leg_b") + (s>0 ? "l" : "r");
+				var hip = hearth.joint(name,10*s,-12,8*f);
+				// Four animated hips, each ending in a pair of pointed legs.
+				for (int j=0; j<2; j++) {
+					float reach = 7+j*4, z = f*(5-j*8), rise = j*3;
+					hip.panel(IRON,s*reach*.5F,-2.5F-rise*.5F,z*.5F,3,11+j*3,3,
+						-.44F*f*(1-j*2),0,s*.91F);
+					hip.roll(BODY,s*reach,-5-rise,z,5,5,5,.7854F);
+					hip.roll(LIGHT,s*reach,-5-rise,z+f*2.55F,2,2,1,.7854F);
+					hip.roll(IRON,s*(reach+2),2-rise*.5F,z,3,14+rise,3,-s*.27F);
+					hip.roll(BRASS,s*(reach+2.4F),3,z,4,2,4,-s*.27F);
+					hip.roll(ENAMEL,s*(reach+3.6F),9,z,2,6,2,s*.14F);
+				}
+			}
+		}
 		return LayerDefinition.create(mesh, 256, 128);
 	}
 

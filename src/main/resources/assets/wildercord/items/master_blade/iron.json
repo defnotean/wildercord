@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildercord:item/master_blade/iron"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed",
+          "on_shelf",
+          "none"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildercord:item/master_blade/iron"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildercord:item/master_blade/iron_in_hand"
+    }
   }
 }

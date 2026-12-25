@@ -1,6 +1,9 @@
 package dev.wildercord.client.cartographer;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.GuardianPanels;
+
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
@@ -28,38 +31,89 @@ public final class GlassCartographerModel extends EntityModel<GlassCartographerR
 
 	public static LayerDefinition createBodyLayer() {
 		var mesh = new MeshDefinition();
-		var root = mesh.getRoot();
-		root.addOrReplaceChild("pedestal_base", CubeListBuilder.create()
-			.texOffs(0, 0).addBox(-16, -4, -16, 32, 4, 32)
-			.texOffs(0, 36).addBox(-12, -8, -12, 24, 4, 24), PartPose.offset(0, 24, 0));
-		var torso = root.addOrReplaceChild("torso", CubeListBuilder.create()
-			.texOffs(0, 64).addBox(-7, -24, -5, 14, 20, 10)
-			.texOffs(48, 64).addBox(-8, -4, -6, 16, 10, 12), PartPose.offset(0, 14, 0));
-		var head = torso.addOrReplaceChild("head", CubeListBuilder.create()
-			.texOffs(0, 94).addBox(-5, -9, -5, 10, 9, 10), PartPose.offset(0, -24, 0));
-		head.addOrReplaceChild("ring", CubeListBuilder.create()
-			.texOffs(40, 94).addBox(-8, -14, -8, 16, 6, 16), PartPose.offset(0, 0, 0));
-		torso.addOrReplaceChild("wing_left", CubeListBuilder.create()
-			.texOffs(104, 64).addBox(0, -2, -6, 6, 22, 12), PartPose.offset(7, -22, 0));
-		torso.addOrReplaceChild("wing_right", CubeListBuilder.create()
-			.texOffs(104, 64).mirror().addBox(-6, -2, -6, 6, 22, 12), PartPose.offset(-7, -22, 0));
-		var rightArm = torso.addOrReplaceChild("right_arm", CubeListBuilder.create()
-			.texOffs(128, 0).addBox(-4, -2, -3, 5, 18, 6), PartPose.offset(-10, -21, 0));
-		rightArm.addOrReplaceChild("transit", CubeListBuilder.create()
-			.texOffs(150, 0).addBox(-1, -18, -2, 2, 38, 4)
-			.texOffs(162, 0).addBox(-3, 18, -3, 6, 10, 6), PartPose.offset(-1, 10, -2));
-		var leftArm = torso.addOrReplaceChild("left_arm", CubeListBuilder.create()
-			.texOffs(128, 24).addBox(-1, -2, -3, 5, 16, 6), PartPose.offset(10, -21, 0));
-		leftArm.addOrReplaceChild("plumb_weight", CubeListBuilder.create()
-			.texOffs(150, 42).addBox(-3, 0, -3, 6, 9, 6), PartPose.offset(1, 13, -3));
-		torso.addOrReplaceChild("lens", CubeListBuilder.create()
-			.texOffs(128, 48).addBox(-3, -6, -8, 6, 8, 6), PartPose.offset(0, -14, -2));
-		// A surveyor's compass and a suspended plumb bob
-		var regalia = new dev.wildercord.client.BossRegalia(head, 256, 128);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -9, -4, 1, 7, 1, 0, side * .56F, false);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -12, -4, 1.5F, 1.5F, 1, 0, side * .78F, true);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, -9, -5, 4, 1, 1, 0, side * -.28F, false);
-		regalia.pendant(-5, -8, -5, 6);
+		var root = new GuardianPanels(mesh.getRoot());
+		var base = root.joint("pedestal_base",0,24,0);
+		// Three brass shoes of an old survey tripod converge on a levitating meridian.
+		base.rim(STONE,-1.5F,11,3,3,8);
+		base.rim(BRASS,-3.5F,10,1,2,8);
+		base.rim(IRON,-7,4,2,2,8);
+		for (int i=0; i<3; i++) {
+			float a = (float)(2*Math.PI*i/3);
+			float x = (float)Math.sin(a), z = (float)Math.cos(a);
+			base.panel(BODY,x*7,-4.4F,z*7,3,9,3,.84F,a,0);
+			base.panel(BRASS,x*11,-3,z*11,5,3,4,0,a,0);
+			base.panel(LIGHT,x*11,-5,z*11,2,1,2,0,a,0);
+		}
+		var torso = root.joint("torso",0,14,0);
+		torso.box(IRON,0,-10,0,9,20,7);
+		torso.box(BRASS,0,-2,0,12,3,9);
+		torso.box(GLASS,0,1,0,6,3,6);
+		torso.box(BODY,0,-17,0,13,12,9);
+		torso.box(ENAMEL,0,-22,0,18,4,10);
+		torso.box(BRASS,0,-24,0,11,2,9);
+		for (int s : new int[]{-1,1}) {
+			torso.roll(BRASS,s*4,-5,-5,2,11,2,s*-.36F);
+			torso.roll(LIGHT,s*3,-5,-6.2F,1,6,1,s*-.36F);
+			torso.roll(BODY,s*4,-11,4.5F,5,20,3,-s*.15F);
+			torso.roll(BRASS,s*5,-10,6.3F,1,16,1,-s*.15F);
+		}
+		var head = torso.joint("head",0,-24,0);
+		head.box(IRON,0,-5,0,9,9,9);
+		head.box(BRASS,0,-9.5F,0,11,2,10);
+		head.box(ENAMEL,0,-2.5F,-4.2F,7,3,2);
+		head.box(LIGHT,0,-5.6F,-4.8F,8,1.5F,1);
+		head.roll(WHITE,0,-5.6F,-5.6F,2,2,1,.7854F);
+		for (int s : new int[]{-1,1}) {
+			head.roll(BRASS,s*3.3F,-7,-5,6,1.4F,2,-s*.24F);
+			head.roll(GLASS,s*5.4F,-4,-1,2,10,7,s*.13F);
+			head.roll(BRASS,s*5.8F,-3,-5,1,9,1,s*.13F);
+		}
+		var ring = head.joint("ring",0,0,0);
+		ring.rim(BRASS,-12,7,1,1,12);
+		for (int i=0; i<4; i++) {
+			float a = i*1.5707964F;
+			float x = (float)Math.sin(a)*7,z = (float)Math.cos(a)*7;
+			ring.panel(LIGHT,x,-12,z,2,2,2,0,a,.7854F);
+			ring.panel(BRASS,x,-14.6F,z,1,4,1,0,a,0);
+		}
+		// Two fold-out fans of individually framed prism glass. The old wing bones
+		// still fold for the plumb strike and spread for the grid.
+		for (int s : new int[]{-1,1}) {
+			var wing = torso.joint(s>0 ? "wing_left" : "wing_right",s*7,-22,0);
+			wing.box(BRASS,s*2,1,3,6,6,5);
+			for (int i=0; i<4; i++) {
+				float x = s*(5.3F+i*3.2F), y = 4-i*2.55F, angle = s*(.13F+i*.095F);
+				int h = 22-2*i;
+				wing.roll(GLASS,x,y,4+i,3.5F,h,2,angle);
+				wing.roll(BRASS,x,y,2.7F+i,1,h+2,1,angle);
+				wing.roll(LIGHT,x+s*(1.6F+i*.38F),y-h*.43F,2+i,1.6F,4,1,angle);
+			}
+		}
+		var arm = torso.joint("right_arm",-10,-21,0);
+		arm.box(IRON,-1,6,0,4,16,4);
+		arm.box(ENAMEL,-1,1,0,7,6,7);
+		arm.box(BRASS,-1,10,-1,6,4,6);
+		var transit = arm.joint("transit",-1,10,-2);
+		transit.box(BRASS,-2,-3,-4,2,28,2);
+		transit.box(IRON,-2,15,-4,2,9,2);
+		transit.box(LIGHT,-2,19,-4,1,4,1);
+		transit.roll(ENAMEL,-2,-17,-4,7,7,3,.7854F);
+		transit.roll(LIGHT,-2,-17,-6,4,4,1,.7854F);
+		transit.roll(WHITE,-2,-17,-6.8F,2,2,1,.7854F);
+		var left = torso.joint("left_arm",10,-21,0);
+		left.box(IRON,1,5,0,4,14,4);
+		left.box(ENAMEL,1,1,0,7,6,7);
+		left.box(BRASS,1,11,-2,5,4,6);
+		var plumb = left.joint("plumb_weight",1,13,-3);
+		plumb.box(BRASS,0,2.5F,0,1,6,1);
+		plumb.roll(GLASS,0,7,0,5,5,4,.7854F);
+		plumb.roll(LIGHT,0,7,-2.5F,2,2,1,.7854F);
+		var lens = torso.joint("lens",0,-14,-2);
+		lens.box(IRON,0,0,-3.6F,10,10,3);
+		lens.wheel(BRASS,0,-5.6F,5.6F,1.5F,12);
+		lens.roll(GLASS,0,0,-5.6F,6,6,1,.7854F);
+		lens.roll(LIGHT,0,0,-6.4F,2,9,1,.5F);
+		lens.roll(WHITE,0,0,-7.3F,2,2,1,.7854F);
 		return LayerDefinition.create(mesh, 256, 128);
 	}
 

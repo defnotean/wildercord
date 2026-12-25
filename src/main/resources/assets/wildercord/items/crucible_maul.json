@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildercord:item/crucible_maul"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed",
+          "on_shelf",
+          "none"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildercord:item/crucible_maul"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildercord:item/crucible_maul_in_hand"
+    }
   }
 }

@@ -1,6 +1,9 @@
 package dev.wildercord.client.hollowbell;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.GuardianPanels;
+
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
@@ -26,33 +29,68 @@ public final class HollowBellModel extends EntityModel<HollowBellRenderState> {
 
 	public static LayerDefinition createBodyLayer() {
 		var mesh = new MeshDefinition();
-		var root = mesh.getRoot();
-		root.addOrReplaceChild("plinth_base", CubeListBuilder.create()
-			.texOffs(0, 0).addBox(-16, -4, -16, 32, 4, 32)
-			.texOffs(0, 36).addBox(-12, -8, -12, 24, 4, 24), PartPose.offset(0, 24, 0));
-		var yoke = root.addOrReplaceChild("yoke", CubeListBuilder.create()
-			.texOffs(0, 64).addBox(-11, -30, -5, 22, 6, 10), PartPose.offset(0, 14, 0));
-		yoke.addOrReplaceChild("crown", CubeListBuilder.create()
-			.texOffs(40, 94).addBox(-8, -36, -8, 16, 6, 16), PartPose.offset(0, 0, 0));
-		var mantle = yoke.addOrReplaceChild("mantle", CubeListBuilder.create()
-			.texOffs(0, 80).addBox(-8, 0, -8, 16, 14, 16), PartPose.offset(0, -24, 0));
-		mantle.addOrReplaceChild("skirt", CubeListBuilder.create()
-			.texOffs(64, 64).addBox(-10, 14, -10, 20, 8, 20), PartPose.offset(0, 0, 0));
-		mantle.addOrReplaceChild("clapper", CubeListBuilder.create()
-			.texOffs(150, 0).addBox(-2, 4, -2, 4, 20, 4)
-			.texOffs(166, 0).addBox(-4, 22, -4, 8, 7, 8), PartPose.offset(0, 0, 0));
-		mantle.addOrReplaceChild("shutter_left", CubeListBuilder.create()
-			.texOffs(128, 0).addBox(0, 2, -6, 5, 18, 12), PartPose.offset(9, 0, 0));
-		mantle.addOrReplaceChild("shutter_right", CubeListBuilder.create()
-			.texOffs(128, 0).mirror().addBox(-5, 2, -6, 5, 18, 12), PartPose.offset(-9, 0, 0));
-		mantle.addOrReplaceChild("gauge", CubeListBuilder.create()
-			.texOffs(128, 48).addBox(-4, 4, -10, 8, 8, 4), PartPose.offset(0, 0, 0));
-		// Weathered prayer streamers at either end of the yoke
-		var regalia = new dev.wildercord.client.BossRegalia(yoke, 256, 128);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 10, -29, -4, 3, 6, 2, 0, side * .28F, false);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 11, -23, -5, 2, 7, 1, -.12F, side * .11F, false);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 11, -19, -5, 2, 2, 1, 0, side * .79F, true);
-		for (int side : new int[]{-1, 1}) regalia.pendant(side * 8, -24, -5, 5);
+		var root = new GuardianPanels(mesh.getRoot());
+		var foot = root.joint("plinth_base",0,24,0);
+		foot.rim(STONE,-1.4F,11,2.8F,4,10);
+		foot.rim(BRASS,-3.1F,10,1,1.7F,10);
+		foot.rim(LIGHT,-2.3F,6,1,1,10);
+		var yoke = root.joint("yoke",0,14,0);
+		// Twin upward-curving lintels, with links and a votive lamp at each eave.
+		yoke.box(IRON,0,-27,0,31,4,7);
+		yoke.box(BRASS,0,-29,0,32,1.5F,8);
+		yoke.box(ENAMEL,0,-30.5F,0,26,2,7);
+		yoke.box(BRASS,0,-24,0,9,4,8);
+		for (int s : new int[]{-1,1}) {
+			yoke.roll(BODY,s*15,-30,0,9,3,7,-s*.4F);
+			yoke.roll(BRASS,s*15,-31.8F,0,10,1,7.6F,-s*.4F);
+			yoke.box(BRASS,s*17,-29,0,2,7,6);
+			yoke.roll(ENAMEL,s*11,-27,-4,3,3,1,.7854F);
+			yoke.roll(LIGHT,s*11,-27,-4.8F,1.4F,1.4F,1,.7854F);
+			yoke.box(BRASS,s*17,-21,0,1,10,1);
+			yoke.box(IRON,s*17,-16,0,5,2,5);
+			yoke.box(GLASS,s*17,-12,0,4,6,4);
+			yoke.box(LIGHT,s*17,-12,-2,2,4,1);
+			yoke.box(BRASS,s*17,-8.5F,0,5,1,5);
+			yoke.roll(ENAMEL,s*17,-4,0,2.6F,8,1,s*.12F);
+			yoke.roll(BRASS,s*17,-3,-1,1,5,1,s*.12F);
+		}
+		var crown = yoke.joint("crown",0,0,0);
+		crown.rim(BRASS,-33,5,3,2,8);
+		crown.wheel(ENAMEL,-38,0,5.5F,2,10);
+		crown.roll(LIGHT,0,-38,0,4,4,3,.7854F);
+		crown.roll(WHITE,0,-38,-1.6F,2,2,1,.7854F);
+		var mantle = yoke.joint("mantle",0,-24,0);
+		mantle.rim(IRON,1,5.5F,3,3,10);
+		mantle.rim(BRASS,3,7,2,2,10);
+		mantle.rim(BODY,9,8,11,2,10);
+		mantle.rim(ENAMEL,4.5F,8.6F,1.2F,2,10);
+		mantle.rim(BRASS,14,9,2,2,10);
+		// The mouth is hollow. The weighted tongue stays visible below it.
+		var skirt = mantle.joint("skirt",0,0,0);
+		skirt.rim(BODY,16,10,3,2,10);
+		skirt.rim(LIGHT,17.7F,10.7F,1,1.3F,10);
+		skirt.rim(BRASS,19,11.5F,2,2,10);
+		skirt.rim(IRON,20.6F,11.75F,1.3F,2,10);
+		var clapper = mantle.joint("clapper",0,0,0);
+		clapper.box(IRON,0,14,0,2.5F,22,2.5F);
+		clapper.box(BRASS,0,24,0,7,6,7);
+		clapper.box(ENAMEL,0,24,0,8,3,8);
+		clapper.roll(LIGHT,0,27,0,4,4,5,.7854F);
+		for (int s : new int[]{-1,1}) {
+			var vane = mantle.joint(s>0 ? "shutter_left" : "shutter_right",s*9,0,0);
+			vane.roll(IRON,s*2,8,0,3,14,8,-s*.15F);
+			vane.roll(BRASS,s*3.5F,8,-4,1,15,2,-s*.15F);
+			vane.roll(ENAMEL,s*2,9,-4.7F,3,11,1,-s*.15F);
+			vane.roll(LIGHT,s*2,8,-5.4F,1,7,1,-s*.15F);
+			mantle.roll(BRASS,s*6,9,-6,1.5F,10,2,-s*.09F);
+			mantle.roll(BRASS,s*6,9,6,1.5F,10,2,-s*.09F);
+			mantle.roll(LIGHT,s*4.7F,8,-8,1,4,1,-s*.09F);
+		}
+		var gauge = mantle.joint("gauge",0,0,0);
+		gauge.roll(BRASS,0,9,-9,7,7,2,.7854F);
+		gauge.roll(IRON,0,9,-10.3F,5,5,1,.7854F);
+		gauge.roll(LIGHT,0,9,-11,3,3,1,.7854F);
+		gauge.box(WHITE,0,9,-11.7F,1,2,1);
 		return LayerDefinition.create(mesh, 256, 128);
 	}
 

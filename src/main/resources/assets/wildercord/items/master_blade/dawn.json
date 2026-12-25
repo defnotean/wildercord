@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildercord:item/master_blade/dawn"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed",
+          "on_shelf",
+          "none"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildercord:item/master_blade/dawn"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildercord:item/master_blade/dawn_in_hand"
+    }
   }
 }

@@ -1283,6 +1283,8 @@ def write_lang(runes):
     for key in boss_encounter_text.RETIRED_KEYS:
         lang.pop(key, None)
     lang.update(boss_encounter_text.LANG)
+    import fieldkit_art
+    lang.update(fieldkit_art.LANG)
     write_json(ASSETS / "lang/en_us.json", lang)
 
 

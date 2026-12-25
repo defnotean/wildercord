@@ -2,8 +2,8 @@
 staffs: one authored Minecraft-voxel 3D build per weapon, derived from Tripo 3D voxel reference meshes.
 
 Each weapon is a list of stepped voxel boxes standing upright (handle at the bottom, centred on x = z = 8). The held model
-tilts that build onto the same diagonal a vanilla sprite uses, so the vanilla hand poses hold it, and the inventory sprite
-is drawn from the same boxes. The icon and the blade in hand therefore always agree.
+tilts that build onto the same diagonal a vanilla sprite uses, so the vanilla hand poses hold it, with the existing display transforms.
+armory_art draws the final icons with stronger profiles for small inventories.
 """
 import math
 from PIL import Image
@@ -259,8 +259,9 @@ def fetchblade():
     return parts, 21.8
 
 
-def staff_build(greater=False):
-    """A stepped voxel elemental staff with a curved crook head cradling a floating faceted elemental crystal."""
+def staff_build(element, greater=False):
+    """Shared grip. The focus stamp supplies the silhouette for this single element."""
+    import armory_art
     parts = [
         _b((7.2, 0, 7.2), (8.8, 1.0, 8.8), "metal"),
         _b((7.4, 1.0, 7.4), (8.6, 13.8, 8.6), "shaft"),
@@ -269,24 +270,8 @@ def staff_build(greater=False):
         _b((7.2, 6.0, 7.2), (8.8, 6.4, 8.8), "metal"),
         _b((7.25, 10.0, 7.25), (8.75, 10.5, 8.75), "metal"),
         _b((6.9, 13.4, 6.9), (9.1, 14.6, 9.1), "metal"),
-        # Curved voxel crook sweeping left, arching over the top, and curling down above the crystal.
-        _b((5.8, 14.4, 7.35), (7.4, 16.2, 8.65), "shaft"),
-        _b((5.2, 15.8, 7.35), (6.6, 18.8, 8.65), "shaft"),
-        _b((5.6, 18.6, 7.35), (7.4, 20.0, 8.65), "shaft"),
-        _b((6.8, 19.4, 7.35), (9.6, 20.7, 8.65), "shaft"),
-        _b((9.0, 18.2, 7.4), (10.4, 19.8, 8.6), "metal"),
-        # Metal cradle prongs & floating faceted elemental crystal gem inside the crook.
-        _b((8.4, 14.4, 7.45), (9.5, 15.6, 8.55), "metal"),
-        _b((7.2, 15.5, 7.2), (9.2, 18.1, 8.8), "crystal"),
-        _b((7.6, 15.0, 7.5), (8.8, 18.6, 8.5), "crystal"),
     ]
-    if greater:
-        parts.extend([
-            _b((4.6, 16.4, 7.5), (5.2, 18.4, 8.5), "metal"),
-            _b((7.2, 20.7, 7.5), (9.2, 21.3, 8.5), "metal"),
-            _b((6.9, 16.1, 6.9), (9.5, 17.5, 9.1), "crystal"),
-        ])
-    return parts, 21.4
+    return armory_art.staff_build(element, greater, parts)
 
 
 WEAPONS = {
@@ -514,7 +499,7 @@ def write_staffs(g, element_names):
     for el in element_names:
         for greater in (False, True):
             name = f"greater_{el}_staff" if greater else f"{el}_staff"
-            parts, length = staff_build(greater)
+            parts, length = staff_build(el, greater)
             shaft = "ebony" if greater else ("blaze" if el == "fire" else "wood")
             metal = "gold" if greater else "silver"
             wrap = "wrap_gold" if greater else "wrap"

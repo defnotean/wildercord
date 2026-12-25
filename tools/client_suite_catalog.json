@@ -23,6 +23,12 @@
       "dev.wildercord.gametest.MixinTargetsTest"
     ]
   },
+  "treasury-gallery": {
+    "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.client.TreasuryGalleryTest"]
+  },
   "facade-gallery": {
     "description": "Generate and inspect the three Trial gatehouses, entrance clearance, treasury and gate blocks.",
     "purpose": "area",

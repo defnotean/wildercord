@@ -65,3 +65,57 @@ class VisualInventoryTests(unittest.TestCase):
         self.assertCountEqual(pieces, designs + ['OathholdAnchorPiece','OathholdSectorPiece'])
         self.assertIn('ArchitecturalDetail.inlay', (root/'sites/oathhold/OathholdCanvas.java').read_text(encoding='utf8'))
 
+    def test_inventory_sprites_and_dye_masks(self):
+        root = g.ASSETS/'textures/item'
+        seen = {}
+        for path in sorted(root.rglob('*.png')):
+            with Image.open(path) as src:
+                image = src.convert('RGBA')
+            name = path.relative_to(root).as_posix()
+            data = image.tobytes()
+            self.assertTrue(data not in seen,f"{name} duplicates {seen.get(data)}")
+            seen[data] = name
+            if path.stem.endswith('backpack'):
+                r,green,b,_ = image.split()
+                self.assertEqual(r.tobytes(),green.tobytes(),name)
+                self.assertEqual(green.tobytes(),b.tobytes(),name)
+            if image.height > 32:
+                frames = {image.crop((0,i,32,i+32)).tobytes() for i in range(0,image.height,32)}
+                self.assertGreater(len(frames),1,name)
+
+    def test_loaded_items_and_quest_text(self):
+        # A JSON in models/item alone doesn't put a model into the item registry.
+        models = {p.stem for p in (g.ASSETS/'models/item').glob('*.json')
+                  if not p.stem.endswith(('_held','_in_hand'))}
+        defs = {p.stem for p in (g.ASSETS/'items').glob('*.json')}
+        self.assertFalse(models - defs, models - defs)
+        lang = json.loads((g.ASSETS/'lang/en_us.json').read_text(encoding='utf8'))
+        for source in (g.ROOT/'src/main/java/dev/wildercord/content').glob('SacredPig*.java'):
+            for key in re.findall(r'Component\.translatable\("([^"]+)"',source.read_text(encoding='utf8')):
+                self.assertIn(key,lang)
+        for body in ('inventory','armor','offhand','cursor'):
+            self.assertIn(body,lang['message.wildercord.sacred_pig.line3'])
+        self.assertIn('30 seconds',lang['message.wildercord.sacred_pig.confirm'])
+        self.assertEqual(lang['message.wildercord.sacred_pig_map.found'].count('%s'),2)
+
+    def test_new_held_models(self):
+        from regalia_art import SCHOOLS
+        from armory_art import FOCUSES
+        names = ['master_blade/'+n for n in SCHOOLS]
+        names += ['crucible_maul','sovereign_halberd','eclipse_twinblade']
+        names += [prefix+n+'_staff' for n in FOCUSES for prefix in ('','greater_')]
+        seen = {}
+        for name in names:
+            entry = json.loads((g.ASSETS/f'items/{name}.json').read_text())['model']
+            self.assertEqual(entry['fallback']['model'],f'wildercord:item/{name}_in_hand')
+            model = json.loads((g.ASSETS/f'models/item/{name}_in_hand.json').read_text())
+            shapes = tuple(tuple(e['from']+e['to']) for e in model['elements'])
+            self.assertTrue(shapes not in seen,f"{name} duplicates {seen.get(shapes)}")
+            seen[shapes] = name
+            self.assertTrue(any(e.get('light_emission',0)>0 for e in model['elements']))
+            for e in model['elements']:
+                for a,b in zip(e['from'],e['to']):
+                    self.assertTrue(-16<=a<b<=32,name)
+                for face in e['faces'].values():
+                    self.assertIn(face['texture'][1:],model['textures'],name)
+                    self.assertTrue(all(0<=v<=16 for v in face['uv']),name)

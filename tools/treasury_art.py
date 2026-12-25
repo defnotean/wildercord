@@ -2,6 +2,10 @@
 from math import cos, pi
 from PIL import Image, ImageDraw
 from inscription_art import mix
+import armory_art
+import keepsake_art
+import jewelcraft_art
+import fieldkit_art
 
 INK = (16,12,28)
 GOLD = (226,158,65)
@@ -68,79 +72,19 @@ def staff(element, color, greater, pulse):
     return im
 
 
-def blade(color, index):
-    im = Image.new('RGBA',(32,32))
-    pen = ImageDraw.Draw(im)
-    metal = mix(color,SILVER,.55)
-    tip = [(30,1),(29,1),(30,3),(28,1)][index%4]
-    shoulder = 19-(index%3)
-    curve = index%4
-    pen.polygon([(8,21),(shoulder,10),(26-curve,3),tip,(29,7+curve),(12,25)],INK)
-    pen.polygon([(9,21),(shoulder+1,10),(tip[0]-1,tip[1]+1),(27,7+curve),(12,24)],metal)
-    pen.polygon([(11,21),(tip[0]-2,tip[1]+3),(26,8+curve),(12,23)],mix(color,INK,.45))
-    pen.line((10,21,shoulder+1,10,tip[0]-1,tip[1]+1),IVORY)
-    pen.line((12,21,25,8),color)
-    for i in range(1+index//4):
-        x=15+i*3
-        pen.line((x,31-x,x+1,32-x),IVORY)
-    for w,c in ((5,INK),(3,mix(INK,color,.4)),(1,GOLD)):
-        pen.line((3,28,11,20),c,w)
-    for w,c in ((4,INK),(2,GOLD)):
-        pen.line([(5,13+curve),(7,18),(14,25),(18+curve,26)],c,w)
-    crystal(pen,10,21,4,color,1)
-    crystal(pen,3,28,3,color,0)
-    return im
-
-
-def finish(frame):
-    """Chisel the light-facing edges of every material. Keep the original cutout,
-    including tint masks, intact. Never sample across animation frames."""
-    n = frame.width
-    px = frame.load()
-    out = Image.new('RGBA',(32,32))
-    step = 32//n
-    def lum(x,y):
-        if x < 0 or x >= n or y < 0 or y >= n or not px[x,y][3]:
-            return -64
-        r,g,b,_ = px[x,y]
-        return (r*3+g*6+b)//10
-    for y in range(n):
-        for x in range(n):
-            r,g,b,a = px[x,y]
-            if not a:
-                continue
-            light = lum(x,y)
-            rgb = (r,g,b)
-            if max(rgb)-min(rgb)>6:
-                rgb = tuple(max(0,min(255,round(k+(k-light)*.22))) for k in rgb)
-            neutral = max(rgb)-min(rgb)<7
-            shadow = (13,13,13) if neutral else INK
-            shine = (255,255,255) if neutral else IVORY
-            for j in range(step):
-                for i in range(step):
-                    top = j==0 and light-lum(x,y-1)>23
-                    left = i==0 and light-lum(x-1,y)>22
-                    bottom = j==step-1 and light-lum(x,y+1)>22
-                    right = i==step-1 and light-lum(x+1,y)>22
-                    tint = min(1,light/88)
-                    if (top or left) and light>40:
-                        c = mix(rgb,shine,tint*(.35 if top and left else .19))
-                    elif bottom or right:
-                        c = mix(rgb,shadow,.32)
-                    else:
-                        c = mix(rgb,shadow,.13 if (x+y)%4 else .05)
-                    out.putpixel((x*step+i,y*step+j),(*c,a))
-    return out
-
-
 def write(g):
     base = g.ASSETS / 'textures/item'
-    blades = sorted((base/'master_blade').glob('*.png'))
+    armory_art.write(g)
+    keepsake_art.equipment(g)
+    for name in ('sacred_pig_map','sacred_pig_left_nipple'):
+        g.item_model(name,name)
+        g.write_json(g.ASSETS / ('items/'+name+'.json'),{'model':{
+            'type':'minecraft:model', 'model':'wildercord:item/'+name}})
+        g.save(Image.open(g.ROOT / 'art/items' / (name+'.png')).convert('RGBA'),base/(name+'.png'))
     for path in sorted(base.rglob('*.png')):
         if path.parent.name == 'rune' and path.stem != 'silent':
             continue
-        original = g.ROOT / 'art/items' / path.name
-        with Image.open(original if original.exists() else path) as image:
+        with Image.open(path) as image:
             src = image.convert('RGBA')
         size = src.width
         assert size in (16,32) and src.height % size == 0, path
@@ -152,9 +96,10 @@ def write(g):
             if name.endswith('_staff'):
                 element = name.removeprefix('greater_').removesuffix('_staff')
                 art = staff(element,g.ELEMENT_COLOR[element],name.startswith('greater_'),(1-cos(2*pi*i/count))/2)
-            elif path in blades:
-                color = max((p[:3] for p in (frame.get_flattened_data() if hasattr(frame, "get_flattened_data") else frame.getdata()) if p[3]),key=lambda c:max(c)-min(c)+sum(c)*.15)
-                art = blade(color,blades.index(path))
+            elif path.parent.name=='master_blade' or (path.parent==base and name in armory_art.BLADES):
+                art = armory_art.blade_icon(name,crystal)
+            elif name in armory_art.STAMPS:
+                art = armory_art.pole_icon(name,crystal)
             elif name == 'mana_crystal':
                 art = Image.new('RGBA',(32,32))
                 pen = ImageDraw.Draw(art)
@@ -164,6 +109,11 @@ def write(g):
                 crystal(pen,15,15,7,(93,208,255),phase)
                 crystal(pen,26,6,3,(203,176,255),phase)
             else:
-                art = finish(frame)
+                phase = (1-cos(2*pi*i/count))/2
+                art = (keepsake_art.special(path,frame,crystal,phase)
+                       or jewelcraft_art.draw(path,crystal,phase)
+                       or fieldkit_art.field(path,crystal))
+                if art is None:
+                    raise ValueError(f"No inventory design for {path.relative_to(base)}")
             result.paste(art,(0,i*32))
         result.save(path)

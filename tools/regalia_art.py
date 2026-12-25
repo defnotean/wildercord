@@ -163,6 +163,42 @@ SCHOOLS = {
 }
 
 
+# Keep the slots in sync with GuardianPanels.Finish. The final two materials
+# are the only emissive surfaces. Splitting glass from the light source keeps
+# the thin face and gauge marks visible in daylight.
+PANELS = {
+    'glass_cartographer':'2a3348 18202e 455978 e3ae5c 246687 56bcd2 76fffa ffffea',
+    'hollow_bell':'302d39 231e29 417d73 c48a51 235059 6bd8ad 3fffc6 faffec',
+    'kiln_widow':'34232d 2c222a 9a3f29 cc7041 643443 d16539 ff6d24 ffd583',
+}
+
+
+def panels(stem,skin,glow):
+    assert skin.size==glow.size==(256,128)
+    values = [rgb(v) for v in PANELS[stem].split()]
+    glow.paste((0,0,0,0),(0,0,256,128))
+    for slot,color in enumerate(values):
+        left,top = slot%2*128,slot//2*32
+        for y in range(32):
+            for x in range(128):
+                # Uneven course edges on fired clay, softer tarnish on the bell.
+                fleck = (x*13+y*19+x*y*7)%23
+                amount = (.66,.77,.86,.97)[fleck//6]
+                if slot==2 and stem=='kiln_widow' and (y%4==0 or (x+4*(y//4))%9==0):
+                    amount = .42
+                if slot in (1,3,4):
+                    amount = (.65,.96,.78,.71,.72,.76,.63,.89)[x%8] + (fleck-11)*.005
+                if slot==5:
+                    amount = (.63,.7,.78,.88,.99,.94,.82,.72)[(x+y//2)%8]
+                if slot>=6:
+                    amount = .97
+                    glow.putpixel((left+x,top+y),(*color,255 if slot==7 else 210))
+                shade = mix((12,10,24),color,amount)
+                if (x+y*2)%17==4 and slot in (3,5):
+                    shade = mix(shade,(255,255,212),.34)
+                skin.putpixel((left+x,top+y),(*shade,255))
+
+
 def write(g):
     root = g.ASSETS / 'textures/entity'
     for stem, colors in PALETTES.items():
@@ -171,9 +207,11 @@ def write(g):
         emission = root / (stem.removesuffix('/skin') + ('/glow.png' if '/' in stem else '_glow.png'))
         glow = Image.open(emission).convert('RGBA') if emission.exists() else None
         metal, gem = map(rgb, colors)
-        if stem not in ('bramblewalker','gloomstalker'):
+        if stem in PANELS:
+            panels(stem,skin,glow)
+        elif stem not in ('bramblewalker','gloomstalker'):
             enamel(skin,metal,gem)
-        if stem != 'rootcoil_serpent/skin':
+        if stem not in PANELS and stem != 'rootcoil_serpent/skin':
             v = 20 if stem=='gravekeeper' else skin.height-12
             tile(skin,glow,skin.width-20,v,metal,gem)
         skin.save(path)

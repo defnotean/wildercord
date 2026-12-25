@@ -81,6 +81,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 });
                 double distance = switch(name) {
                     case "rootcoil_serpent" -> 12;
+                    case "glass_cartographer","hollow_bell" -> 4.25;
+                    case "kiln_widow" -> 3.4;
                     case "thalassor","hollow_matron","mojito","frost_wyrmling","ashen_stag" -> 6.1;
                     case "reed_crowned_ferryman","drowned_bell_warden" -> 7;
                     case "kharvok","vaelkhor","nyxara","timbermaul_bear" -> 4.7;
@@ -91,6 +93,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double focus = switch (name) {
                     case "rootcoil_serpent" -> 4.4;
+                    case "glass_cartographer","hollow_bell" -> 1.65;
+                    case "kiln_widow" -> 1.24;
                     case "thalassor","timbermaul_bear" -> 1.05;
                     case "hollow_matron" -> 1.6;
                     case "oathbound_halberdier","archivist" -> 1.7;
