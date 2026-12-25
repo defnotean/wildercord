@@ -13,6 +13,7 @@
       "dev.wildercord.cast.FortuneDamageAdmissionTest",
       "dev.wildercord.party.RelayImpactTest",
       "dev.wildercord.world.dungeons.FacadeGalleryTest",
+      "dev.wildercord.aura.world.SchoolFormsGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

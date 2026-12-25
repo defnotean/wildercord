@@ -105,6 +105,25 @@ LANG.update({"boss.wildercord.master.technique." + key: " ".join(word if word in
     for word in key.split("_")) for key in TECHNIQUES})
 
 
+def school_forms():
+    "Read the names and dodge hints next to the matching combat definitions."
+    import re
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1]/'src/main/java/dev/wildercord/aura/world/SchoolForms.java'
+    rows = re.findall(r'form\((\d+), "([a-z_]+)", "([^"]+)"',path.read_text(encoding='utf8'))
+    if [int(i) for i,_,_ in rows] != list(range(1200,1264)) or len({n for _,n,_ in rows}) != len(rows):
+        raise ValueError("Expected four distinct field techniques per school")
+    for _,key,hint in rows:
+        if "boss.wildercord.master.technique."+key in LANG:
+            raise ValueError("Duplicate school technique "+key)
+        LANG["boss.wildercord.master.technique."+key] = " ".join(
+            word if word in ("and","of","the") else word.capitalize() for word in key.split("_"))
+        LANG["message.wildercord.master.read."+key] = hint
+
+
+school_forms()
+
+
 def write(g):
     for school in SCHOOLS:
         g.save(master_texture(school), g.ASSETS / f"textures/entity/master/{school}.png")

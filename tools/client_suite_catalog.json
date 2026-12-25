@@ -23,6 +23,12 @@
       "dev.wildercord.gametest.MixinTargetsTest"
     ]
   },
+  "school-forms": {
+    "description": "Duel every Sword Master with the articulated rig. Verify live openers, damage and dodge windows through all sixty-four field techniques.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SchoolFormsGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -2,7 +2,6 @@ package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.AuraFighter;
 import dev.wildercord.aura.world.MasterAnimationRules;
-import dev.wildercord.aura.world.MasterTechniques;
 import dev.wildercord.aura.world.SwordMaster;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.loader.api.FabricLoader;
@@ -29,7 +28,6 @@ public final class MasterMotion {
 	/** An afterimage: the pose it vanished from, where in the world, facing which way, and how much of it is left. */
 	public record Ghost(MasterRig.Pose pose, double x, double y, double z, float bodyRot, float alpha) {}
 
-	private static final String[] CYCLE = {"sweep", "crescent", "thrust", "break_cast"};
 	/** Ticks an afterimage lingers. */
 	private static final float GHOST_TICKS = 14;
 	/** How long a counter may come after the step and still be the vanish's cut. */
@@ -197,39 +195,28 @@ public final class MasterMotion {
 		// Wind-up strength (0 to 1, held through the freeze, dropped just after the cut) and ticks since the blow landed.
 		float amt = 0;
 		float post = -1;
-		if (code != 0) {
+		if (code >= MasterAnimationRules.CINDER_WAKE && code != MasterAnimationRules.PURSUIT_BREAK) {
+			// Use the actual authored chamber/impact/follow on every hit. This also
+			// follows the irregular clocks of multi-pulse signatures.
+			float age = master.attackElapsed(partial);
+			pose = TechniqueRig.sample(rig, loco, code, master.technique(), age, master.attackTellTicks(),
+				master.attackActiveTicks(), master.attackRecoveryTicks());
+			long begin = tick - (long) Math.floor(master.attackElapsed(0));
+			key = "form:" + code + ":" + master.technique() + ":" + begin;
+			fadeLen = 1.5F;
+			track.clip = null;
+			track.overClip = null;
+			track.tail = null;
+		} else if (code != 0) {
 			float elapsed = master.attackElapsed(partial);
 			long begin = tick - (long) Math.floor(master.attackElapsed(0));
-			MasterRig.Clip clip;
-			float time;
-			int strike = 0;
-			int tellN, activeN, recoveryN, from = 0;
-			if (code == MasterAnimationRules.TECHNIQUE && master.technique() != 0) {
-				MasterTechniques.Technique technique = MasterTechniques.byId(master.technique());
-				int last = technique.strikes().size() - 1;
-				while (strike < last && elapsed >= technique.impact(strike) + 1) strike++;
-				clip = rig.clip(CYCLE[strike % CYCLE.length]);
-				from = strike == 0 ? 0 : technique.impact(strike - 1) + 1;
-				float start = strike == 0 ? 0 : clip.strike() * 0.45F;
-				tellN = technique.impact(strike) - from;
-				activeN = 1;
-				recoveryN = strike == last ? technique.recovery() - 1 : 0;
-				time = warp(clip, elapsed - from, tellN, activeN, recoveryN, start);
-			} else {
-				boolean counter = code == MasterAnimationRules.SWEEP && begin - track.dashEnd >= -1 && begin - track.dashEnd <= COUNTER_WINDOW;
-				clip = rig.clip(counter ? "vanish" : clipFor(code));
-				tellN = master.attackTellTicks();
-				activeN = master.attackActiveTicks();
-				recoveryN = master.attackRecoveryTicks();
-				time = warp(clip, elapsed, tellN, activeN, recoveryN, counter ? clip.strike() * 0.65F : 0);
-			}
-			{
-				float local = elapsed - from;
-				post = recoveryN > 0 ? local - tellN - activeN : -1;
-				float ramp = strike == 0 || code != MasterAnimationRules.TECHNIQUE ? 1 : 0.4F;
-				amt = (local < tellN ? smooth(Math.min(1, local / Math.max(1, tellN * 0.8F)))
-					: Math.max(0, 1 - (local - tellN) / 3F)) * ramp;
-			}
+			boolean counter = code == MasterAnimationRules.SWEEP && begin - track.dashEnd >= -1 && begin - track.dashEnd <= COUNTER_WINDOW;
+			var clip = rig.clip(counter ? "vanish" : clipFor(code));
+			int tellN = master.attackTellTicks(), activeN = master.attackActiveTicks(), recoveryN = master.attackRecoveryTicks();
+			float time = warp(clip, elapsed, tellN, activeN, recoveryN, counter ? clip.strike() * 0.65F : 0);
+			post = elapsed - tellN - activeN;
+			amt = elapsed < tellN ? smooth(Math.min(1, elapsed / Math.max(1, tellN * .8F)))
+				: Math.max(0, 1 - (elapsed - tellN) / 3F);
 			if (post >= 0) {
 				track.overClip = clip;
 				track.overStart = now - post;
@@ -237,8 +224,8 @@ public final class MasterMotion {
 				track.overClip = null;
 			}
 			pose = rig.sample(clip, time, rig.newPose());
-			key = "attack:" + code + ":" + begin + ":" + strike;
-			fadeLen = strike == 0 ? 2.5F : 3;
+			key = "attack:" + code + ":" + begin;
+			fadeLen = 2.5F;
 			track.clip = clip;
 			track.clipTime = time;
 			track.tail = null;
@@ -513,7 +500,7 @@ public final class MasterMotion {
 			case MasterAnimationRules.THRUST, MasterAnimationRules.PURSUIT_BREAK, MasterAnimationRules.STONE_FAULT_MARCH -> "thrust";
 			case MasterAnimationRules.CRESCENT, MasterAnimationRules.CROSSWIND_REPRISE, MasterAnimationRules.KILN_RING -> "crescent";
 			case MasterAnimationRules.BREAK_CAST, MasterAnimationRules.STONE_FRACTURE -> "break_cast";
-			default -> CYCLE[Math.floorMod(code, CYCLE.length)];
+			default -> throw new IllegalArgumentException("No ordinary swing for "+code);
 		};
 	}
 

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The masters' hundred named sword techniques: short combos of one to four strikes. Each strike is one authored
+ * The masters' named sword techniques: short combos of one to four strikes. Each strike is one authored
  * motion (some mirrored into a backhand, spun into a whirl, carried forward by a lunge, quickened or made heavy),
  * so every technique is a distinct animated sequence. Every strike still has its own chamber and a locked aim
  * before it lands, and the whole combo ends in an open recovery. Shared by the server (timing, reach) and the client (pose).
@@ -319,6 +319,10 @@ public final class MasterTechniques {
 
 	/** IDs run from 1; 0 and anything unknown are null. */
 	public static Technique byId(int id) {
+		if (id >= SchoolForms.FIRST) {
+			var form = SchoolForms.byId(id);
+			return form == null ? null : form.combo();
+		}
 		return id >= 1 && id <= ALL.size() ? ALL.get(id - 1) : RESERVED.get(id); // ---- methods-b pack: or a reserved id
 	}
 

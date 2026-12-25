@@ -113,6 +113,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private MasterOrdinaryPlanner ordinaryPlanner;
 	private boolean ordinaryReleaseConsumed;
 	private MasterTechniques.Technique technique;
+	private SchoolExchange exchange;
+	private int lastForm, priorForm;
 	private int techniqueStrike;
 	private long techniqueBegan;
 	private final java.util.ArrayDeque<Integer> recentTechniques = new java.util.ArrayDeque<>();
@@ -785,6 +787,9 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			}
 		}
 		double targetHeight = target.getBoundingBox().getCenter().y - slashOrigin().y;
+		// In a typical duel the opening is always the school's own. At range
+		// alternate its reachable fields with the traditional crescent.
+		if ((lastForm==0 || distanceTo(target)>6 && sequence%2==0) && beginSchoolForm(level,target,now)) return;
 		if (Math.abs(targetHeight) <= 2.5 && distanceTo(target) > 6 && sequence % 3 != 0) {
 			if (approachStarted == 0) approachStarted = now;
 			if (now - approachStarted < 20) {
@@ -859,8 +864,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 				return;
 			}
 		}
-		// Once the opener and the planner's first phrase have played plain, most ordinary melee slots become one of the
-		// school's named combos; a plain cut still appears between them.
+		// Preserve the specialist signatures above. Mix a blade technique
+		// between field techniques, with occasional plain cuts or parries.
+		if (next!=MastersRules.Move.CINDER_WAKE && next!=MastersRules.Move.BREAK_CAST && distanceTo(target)<=6
+				&& sequence%3!=2 && beginSchoolForm(level,target,now)) return;
 		if (techniques && ordinaryPlanner != null && ordinaryPlanner.state().successfulDecisions() >= 2 && (next == MastersRules.Move.SWEEP || next == MastersRules.Move.THRUST) && getRandom().nextInt(4) != 0
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4) && beginTechnique(level, target, now)) return;
 		// Only the ordinary pattern fallback varies. Every earlier executor and priority retains its native admission.
@@ -990,6 +997,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 				: move == MastersRules.Move.STONE_FAULT_MARCH ? Component.translatable("message.wildercord.master.march_hint")
 				: ElementalMasters.signature(move) ? Component.translatable(ElementalMasters.hintKey(move)) // ---- masters-a pack
 				: MethodsAMasters.signature(move) ? Component.translatable(MethodsAMasters.hint(move)) // ---- methods-a pack
+				: move == MastersRules.Move.TECHNIQUE && exchange != null ? Component.translatable(exchange.form.hintKey())
 				: move == MastersRules.Move.TECHNIQUE && technique != null && packSchool >= 0 ? MethodsBMasters.hint(technique) // ---- methods-b pack
 				: packBHint(move), auraColor(), AuraFxRules.BannerKind.ART);
 	}
@@ -1243,6 +1251,73 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		retargetBetweenAttacks(level);
 	}
 
+
+	/** School forms and blade techniques share the payment, banner, wind-up,
+	 * interruption and recovery rules. A form locks each field at its tell. */
+	private boolean beginSchoolForm(ServerLevel level, LivingEntity target, long now) {
+		if (!techniques || ordinaryPlanner == null || getTarget() != target || !canHarmParticipant(target)
+				|| !hasLineOfSight(target) || Math.abs(target.getY()-getY())>1.35
+				|| target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target)<=4) return false;
+		var choice=SchoolForms.choose(school(),distanceTo(target),aura,MastersRules.phase(getHealth(),getMaxHealth()),
+				lastForm,priorForm,getRandom().nextInt(SchoolForms.PER_SCHOOL));
+		if (choice==null) return false;
+		return openForm(level,target,now,choice);
+	}
+
+	private boolean openForm(ServerLevel level, LivingEntity target, long now, SchoolForms.Form choice) {
+		if (choice.school()!=school() || !canHarmParticipant(target) || !hasLineOfSight(target)
+				|| aura<choice.combo().cost()+MastersRules.GUARD_COST) return false;
+		faceTarget(target);
+		exchange=new SchoolExchange(choice,this,target);
+		priorForm=lastForm;
+		lastForm=choice.id();
+		startTechnique(level,target,choice.combo(),now);
+		exchange.warn(this,level,target,0);
+		return true;
+	}
+
+	private void tickSchoolForm(ServerLevel level, long now, LivingEntity target) {
+		var running=exchange;
+		var combo=running.form.combo();
+		if (technique!=combo || now>attackAt) {
+			cancelAttack();
+			return;
+		}
+		var step=running.step();
+		if (step.lengthSqr()>.00001 && safeMotion(level,step)
+				&& position().add(step).distanceToSqr(target.position())>1.24) {
+			// Do not carry a paid step past its tested endpoint by inertia.
+			move(net.minecraft.world.entity.MoverType.SELF,step);
+		}
+		setDeltaMovement(0,getDeltaMovement().y,0);
+		if (now<attackAt) return;
+		setState(WINDUP,false);
+		dev.wildercord.compat.McEntities.swing(this,InteractionHand.MAIN_HAND,true);
+		var beat=running.beat();
+		running.release(level,this);
+		AuraFx.trail(this,running.trail(),beat.backhand(),auraColor(),stage(),beat.turn()?1.48F:1.23F);
+		Feels.sound(level,position(),"aura_slash",1,beat.share()>.74?.71F:beat.turn()?1.21F:.96F);
+		double damage=MastersRules.damage(partySize,discipline,MastersRules.Move.TECHNIQUE)*beat.share();
+		for (var player : new ArrayList<>(level.players())) {
+			if (exchange!=running) return;
+			if (!canHarmParticipant(player) || !running.hits(player) || !hasLineOfSight(player)) continue;
+			if (projected(player,damage)>0 && exchange==running) running.afterHit(this,player);
+		}
+		if (exchange!=running) return;
+		if (++techniqueStrike<combo.strikes().size()) {
+			if (!canHarmParticipant(target) || !hasLineOfSight(target)) {
+				cancelAttack();
+				return;
+			}
+			setState(WINDUP,true);
+			attackAt=techniqueBegan+combo.impact(techniqueStrike);
+			running.warn(this,level,target,techniqueStrike);
+		} else {
+			exchange=null;
+			finishTechnique(level,now,combo);
+		}
+	}
+
 	/** Picks one of the school's named combos the target is in reach of, avoiding the last few. Paid in beginAttack. */
 	private boolean beginTechnique(ServerLevel level, LivingEntity target, long now) {
 		if (ordinaryPlanner == null || target != getTarget() || !participant(target) || !hasLineOfSight(target)) return false;
@@ -1262,6 +1337,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	/** Package-private for fixtures: begins one of this Master's own techniques by key, as the live pick would. */
 	boolean beginNamedTechnique(String key) {
 		if (!(level() instanceof ServerLevel level) || !(getTarget() instanceof LivingEntity target)) return false;
+		for (var form : SchoolForms.all()) if (form.school()==school() && form.combo().key().equals(key)) {
+			cancelAttack();
+			return openForm(level,target,level.getGameTime(),form);
+		}
 		for (var combo : MasterTechniques.forSchool(school())) if (combo.key().equals(key)) {
 			cancelAttack();
 			return startTechnique(level, target, combo, level.getGameTime());
@@ -1285,6 +1364,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	/** Each strike tracks, then locks its aim and shows its line, then lands; the whole chain ends in one open recovery. */
 	private void tickTechnique(ServerLevel level, long now, LivingEntity target) {
+		if (exchange!=null) {
+			tickSchoolForm(level,now,target);
+			return;
+		}
 		MasterTechniques.Technique combo = technique;
 		if (combo == null || techniqueStrike >= combo.strikes().size()) { cancelAttack(); return; }
 		MasterTechniques.Strike strike = combo.strikes().get(techniqueStrike);
@@ -1352,6 +1435,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			attackAt = techniqueBegan + combo.impact(techniqueStrike);
 			return;
 		}
+		finishTechnique(level,now,combo);
+	}
+
+	private void finishTechnique(ServerLevel level, long now, MasterTechniques.Technique combo) {
 		technique = null;
 		techniqueStrike = 0;
 		attack = null;
@@ -1546,6 +1633,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			guardReadyAt = Math.max(guardReadyAt, recoverUntil);
 		}
 		pursuit = null;
+		if (exchange!=null) {
+			exchange=null;
+			setDeltaMovement(0,getDeltaMovement().y,0);
+		}
 		technique = null;
 		techniqueStrike = 0;
 		entityData.set(DATA_TECHNIQUE, 0);

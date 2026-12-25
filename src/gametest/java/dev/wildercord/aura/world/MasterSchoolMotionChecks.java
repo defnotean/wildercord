@@ -160,6 +160,8 @@ public final class MasterSchoolMotionChecks {
 			level.addNewPlayer(target);
 			master = AuraWorld.SWORD_MASTER.create(level, EntitySpawnReason.COMMAND);
 			check(master != null, "The registered master must exist");
+			// This capture checks the original counter timing against a plain opener.
+			master.plainOrdinaryOnly();
 			master.setDiscipline(school);
 			master.snapTo(origin.x, origin.y, origin.z, 0, 0);
 			level.addFreshEntity(master);

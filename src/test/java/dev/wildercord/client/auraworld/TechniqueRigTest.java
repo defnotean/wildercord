@@ -1,0 +1,45 @@
+package dev.wildercord.client.auraworld;
+
+import dev.wildercord.aura.world.MasterAnimationRules;
+import dev.wildercord.aura.world.MasterTechniques;
+import dev.wildercord.aura.world.SchoolForms;
+import java.util.ArrayList;
+import java.util.HashSet;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TechniqueRigTest {
+    @Test
+    void allBladeAndFieldTechniquesProduceFinitePosesAndDistinctOpeningCuts() {
+        var rig=MasterRig.get();
+        assertNotNull(rig);
+        var idle=rig.sample(rig.clip("idle"),0,rig.newPose());
+        var original=idle.copy();
+        var combos=new ArrayList<>(MasterTechniques.all());
+        for(var form : SchoolForms.all()) combos.add(form.combo());
+        var openers=new HashSet<Vector3f>();
+        for(var combo : combos) {
+            for(int half=0;half<=combo.duration()*2;half++) {
+                var pose=TechniqueRig.sample(rig,idle,MasterAnimationRules.TECHNIQUE,combo.id(),half*.5F,
+                    combo.lastImpact(),1,combo.recovery()-1);
+                for(int k=0;k<pose.q.length;k+=4) {
+                    float norm=0;
+                    for(int i=k;i<k+4;i++) norm+=pose.q[i]*pose.q[i];
+                    assertEquals(1,norm,.001F,combo.key());
+                }
+                for(float v : pose.p) assertTrue(Float.isFinite(v),combo.key());
+                if(half==2*combo.impact(0) && combo.id()>=SchoolForms.FIRST && combo.id()%4==0) {
+                    var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,14,0));
+                    assertTrue(tip.isFinite());
+                    assertTrue(openers.add(tip),combo.key());
+                }
+                if(half==2*combo.duration()) assertSame(idle,pose);
+            }
+        }
+        assertEquals(16,openers.size());
+        assertArrayEquals(original.q,idle.q);
+        assertArrayEquals(original.p,idle.p);
+    }
+}
