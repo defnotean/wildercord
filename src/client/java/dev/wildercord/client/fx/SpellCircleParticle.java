@@ -2,6 +2,7 @@ package dev.wildercord.client.fx;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.content.SpellCircleOption;
+import dev.wildercord.presentation.RuneMotion;
 import dev.wildercord.spell.RuneColors;
 import dev.wildercord.spell.RuneDef;
 import dev.wildercord.spell.RuneFamily;
@@ -49,18 +50,18 @@ import java.util.Locale;
 public class SpellCircleParticle extends SingleQuadParticle implements SigilGroup.Extent {
 	/** One rune on the circle: its ring pattern, its emblem and its colour. */
 	/** A rune's ring and emblem in its colour, and a fused rune's second half ({@code band2}, {@code mark2}, null for others) in its partner's. */
-	protected record Rune(TextureAtlasSprite band, TextureAtlasSprite mark, int color, TextureAtlasSprite band2, TextureAtlasSprite mark2, int color2) {
+	protected record Rune(TextureAtlasSprite band, TextureAtlasSprite mark, int color, TextureAtlasSprite band2, TextureAtlasSprite mark2, int color2, RuneFigure figure) {
 		Rune(TextureAtlasSprite band, TextureAtlasSprite mark, int color) {
-			this(band, mark, color, null, null, 0);
+			this(band, mark, color, null, null, 0, null);
 		}
 
 		static Rune of(String id, RuneDef def) {
 			int color = def == null ? 0xFFFFFF : RuneColors.of(def);
 			int second = def == null ? -1 : RuneColors.second(def);
 			if (second < 0) {
-				return new Rune(runeSprite(id, def, "band"), runeSprite(id, def, "mark"), color);
+				return new Rune(runeSprite(id, def, "band"), runeSprite(id, def, "mark"), color, null, null, 0, RuneFigure.find(id));
 			}
-			return new Rune(runeSprite(id, def, "band"), runeSprite(id, def, "mark"), color, runeSprite(id, def, "band2"), runeSprite(id, def, "mark2"), second);
+			return new Rune(runeSprite(id, def, "band"), runeSprite(id, def, "mark"), color, runeSprite(id, def, "band2"), runeSprite(id, def, "mark2"), second, RuneFigure.find(id));
 		}
 	}
 
@@ -84,6 +85,7 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
     private final dev.wildercord.presentation.RuneStroke stroke;
     private final boolean release;
     private final Rune pattern;
+    private List<Rune> flanks = List.of();
 	protected final TextureAtlasSprite line;
 	protected final TextureAtlasSprite glow;
 	/** A smooth round glow, for the big soft light behind the whole circle (the other has a sparkle and steps). */
@@ -281,10 +283,78 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 		return ((r + Math.round((255 - r) * t)) << 16) | ((g + Math.round((255 - g) * t)) << 8) | (b + Math.round((255 - b) * t));
 	}
 
+    /** A spell traced by the hand draws inward. A collision sheds fragments once.
+     * Offsetting the larger lead above the glyph keeps its centre hollow. */
+    private void scatter(float t, float alpha, float r) {
+        var figure = pattern.figure();
+        if (figure == null || cx*cx + cy*cy + cz*cz > 32*32) return;
+        var m = figure.motion();
+        var stage = release ? RuneMotion.Stage.IMPACT : RuneMotion.Stage.CAST;
+        float time = t * lifetime;
+        float arc = Mth.sin(t * Mth.PI);
+        float offset = release ? 1F + .49F*t : 1.52F - .38F*t;
+        float lead = radius * (.27F + .23F*arc);
+        int pigment = figure.accent();
+        piece(figure.lead(), 0, r*offset, .12F*Mth.sin(time*.42F), lead,
+            argb(alpha * (1 - .32F*t), lighter(pigment,.12F)), .018F);
+        // Impact packets don't identify the viewer, use the quieter
+        // shared setting. The caller already budgets local formations.
+        var quality = release ? MagicQuality.others : MagicQuality.own;
+        int count = Math.min(m.count(), switch (quality) {
+            case MINIMAL -> 0;
+            case BALANCED -> 5;
+            case FULL -> 8;
+        });
+        for (int i = 0; i < count; i++) {
+            var pose = m.sample(stage, figure.lane(i,count), time, t);
+            float reach = radius * (release ? .81F : .87F);
+            float size = radius * pose.scale() * (.45F + .16F*arc);
+            float light = alpha * pose.opacity();
+            int tint = (i & 1) == 0 ? pigment : lighter(color,.29F);
+            piece(figure.fragment(), reach*pose.x(), reach*pose.y(), pose.rotation(), size,
+                argb(light, tint), radius*.19F*pose.z());
+        }
+    }
+
+    /**
+     * In first person the rear circle is out of frame. Mirror
+     * the current group's shape and supporting runes in small pairs beside
+     * the main glyph. Never read ahead into an unreleased link.
+     */
+    SpellCircleParticle flankedBy(List<String> group, String lead, int budget) {
+        flanks = group.stream().filter(id -> !id.equals(lead)).distinct()
+            .filter(id -> RuneMotion.of(id) != null).limit(budget)
+            .map(id -> Rune.of(id,Runes.get(id).orElse(null))).toList();
+        return this;
+    }
+
+    private void flanks(float t, float opacity) {
+        for (int i=0; i<flanks.size(); i++) {
+            var rune = flanks.get(i);
+            int row = i/2;
+            float side = (i&1)==0 ? -1 : 1;
+            float enter = Mth.clamp((t-i*.043F)*4,0F,1F);
+            var m = rune.figure().motion();
+            var pose = m.sample(RuneMotion.Stage.CAST,i%m.count(),t*lifetime,t);
+            float x = side*radius*(1.76F + row*.87F + .23F*(1-enter));
+            float y = radius*(.18F*pose.y() - .45F + row*.18F);
+            float half = radius*(.24F + .08F*enter);
+            float a = opacity*enter;
+            int ink = MagicQuality.safeTelegraphs ? dev.wildercord.presentation.SafeColourRules.safe(rune.color) : rune.color;
+            piece(glow,x,y,0,half*2.1F,argb(a*.23F,ink),0);
+            piece(rune.mark,x,y,0,half,argb(a,lighter(ink,.23F)),.008F);
+            if (rune.mark2!=null) piece(rune.mark2,x,y,0,half,argb(a,rune.color2),.009F);
+            piece(rune.figure().lead(),x,y+half*1.55F,pose.rotation()*.16F,half*.59F,
+                argb(a*.8F,rune.figure().accent()),.01F);
+        }
+    }
+
     private void trace(float t, float alpha) {
         float r = radius * (release ? .52F + .68F * t : 1.12F - .42F * t);
         float progress = release ? 1 : Math.min(1, t * 1.65F);
         float fade = MagicQuality.reducedFlash ? .38F : .86F;
+        scatter(t,alpha*fade,r);
+        flanks(t,alpha*fade);
         piece(soft,0,0,0,r*1.55F,argb(alpha*fade*.26F,color),0);
         float start = release ? Math.max(0, (t - .44F) / .56F) * stroke.lines().size() : 0;
         float end = progress * stroke.lines().size();
@@ -417,6 +487,20 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 			ring(u, v, rs, fine, argb(a * shown, rune.color), 0.005F);
 			tiles(new TextureAtlasSprite[] {rune.band}, u, v, rs * 0.72F, rs * 0.4F, -star * 3, argb(a * shown * 0.9F, rune.color), 0.006F, false);
 			piece(rune.mark, u, v, ang - Mth.HALF_PI, rs * 0.5F, argb(a * shown, lighter(rune.color, 0.15F)), 0.007F);
+            // Each mark carries one satellite, aligned just outside its ring.
+            // No extra particle instances or network events per rune.
+            var figure = rune.figure();
+            if (figure != null && rs > .075F && cx*cx + cy*cy + cz*cz < 24*24
+                    && MagicQuality.others != MagicQuality.Level.MINIMAL) {
+                var motion = figure.motion();
+                var pose = motion.sample(RuneMotion.Stage.FLIGHT, 0, age + partial, 0);
+                float direction = ang + pose.x()*.56F;
+                float orbit = rs * (1.19F + pose.y()*.13F);
+                piece(figure.lead(), u + orbit*Mth.cos(direction), v + orbit*Mth.sin(direction),
+                    ang - Mth.HALF_PI + .21F*Mth.sin(pose.rotation()),
+                    rs*(.26F + .14F*pose.scale()), argb(a*shown*(MagicQuality.reducedFlash?.31F:.74F),
+                    figure.accent()), .009F);
+            }
 			if (rune.band2 != null) {
 				// A fused rune: its partner element's half, in that element's colour.
 				tiles(new TextureAtlasSprite[] {rune.band2}, u, v, rs * 0.72F, rs * 0.4F, -star * 3, argb(a * shown * 0.9F, rune.color2), 0.0061F, false);
@@ -771,7 +855,7 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 	@Override
 	public double reach() {
 		// Mastery's rings reach a little past the frame's rays.
-		return radius * 1.35 + 0.5;
+		return stroke == null ? radius * 1.35 + .5 : radius * (flanks.isEmpty() ? 3 : 5) + .2;
 	}
 
 	public static class Provider implements ParticleProvider<SpellCircleOption> {

@@ -436,6 +436,8 @@ def main():
     treasury_art.write(sys.modules[__name__])
     import regalia_art
     regalia_art.write(sys.modules[__name__])
+    import spell_sprites
+    spell_sprites.write(sys.modules[__name__])
     print(f"generated art for {len(runes)} runes, {len(CORDS)} cords")
 
 

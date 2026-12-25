@@ -26,6 +26,25 @@ class VisualInventoryTests(unittest.TestCase):
             self.assertNotIn(frozenset(combined), seen, name)
             seen.add(frozenset(combined))
 
+    def test_motion_has_original_readable_sprites_for_every_builtin(self):
+        from spell_sprites import DESIGNS, sprite
+        table = (g.ASSETS.parents[1] / 'wildercord-motion.txt').read_text(encoding='utf8')
+        entries = [r.split() for r in table.splitlines() if r and not r.startswith('#')]
+        self.assertEqual({r[0] for r in entries}, {r['path'] for r in g.read_runes()})
+        self.assertEqual(len(entries), len({r[0] for r in entries}))
+        self.assertEqual(len(entries), len({tuple(r[1:]) for r in entries}))
+        self.assertEqual({r[i] for r in entries for i in (1, 3)}, set(DESIGNS))
+        seen = set()
+        for name in DESIGNS:
+            with Image.open(g.ASSETS / f'textures/particle/magic/{name}.png') as image:
+                self.assertEqual(sprite(name).tobytes(), image.tobytes(), name)
+                self.assertEqual(image.size, (32, 32))
+                shape = bytes(p >= 96 for p in image.getchannel('A').tobytes())
+                self.assertNotIn(shape, seen, name)
+                self.assertGreater(sum(shape), 32, name)
+                self.assertLess(sum(shape), 700, name)
+                seen.add(shape)
+
     def test_sprites_never_cross_frame_boundaries(self):
         for path in (g.ASSETS / 'textures/item').rglob('*.png'):
             with Image.open(path) as image:

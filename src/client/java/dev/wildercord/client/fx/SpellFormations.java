@@ -99,9 +99,19 @@ public final class SpellFormations {
    for (String id : event.runes()) {
     if (dev.wildercord.presentation.RuneStroke.of(id)==null ||
         dev.wildercord.spell.Runes.get(id).filter(r -> r.family()==dev.wildercord.spell.RuneFamily.EFFECT).isEmpty()) continue;
-    Vec3 center = point(0,-.15,0);
-    if (center.distanceToSqr(Minecraft.getInstance().gameRenderer.mainCamera().position()) > 1.4)
-     emit(SpellCircleOption.trace(id, event.color(), .32F*event.scale(), false), center);
+    var mc = Minecraft.getInstance();
+    boolean firstPerson = caster == mc.player && mc.options.getCameraType().isFirstPerson();
+    boolean self = event.placement() == FormationPayload.CASTER && firstPerson;
+    Vec3 center = self ? caster.getEyePosition().add(forward.scale(2.9)).subtract(up.scale(.92))
+     : point(0, -.2, 0);
+    float reach = .32F*event.scale();
+    if (firstPerson) reach = Math.min(reach, .38F);
+    if (center.distanceToSqr(mc.gameRenderer.mainCamera().position()) <= 1.4) return;
+    var trace = SpellCircleOption.trace(id, event.color(), reach, false);
+    if (firstPerson && event.circle() && event.placement()!=FormationPayload.FIXED) {
+     if (spend()) mc.particleEngine.add(new SpellCircleParticle(world,center.x,center.y,center.z,trace)
+      .flankedBy(event.runes(),id,quality==MagicQuality.Level.FULL ? 6 : 4));
+    } else emit(trace,center);
     return;
    }
   }

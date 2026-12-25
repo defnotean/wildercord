@@ -42,7 +42,7 @@
     "entries": ["dev.wildercord.trials.RegaliaGalleryTest"]
   },
   "inscription-gallery": {
-    "description": "Inspect all built-in seal sprites and native cast and collision stroke extraction.",
+    "description": "Check the atlas and exact sprite UVs for every built-in cast, release and effect projectile. Photograph all release poses, aim at a lit target and launch live bolts.",
     "purpose": "area",
     "expectedCount": 1,
     "entries": ["dev.wildercord.client.fx.InscriptionGalleryTest"]

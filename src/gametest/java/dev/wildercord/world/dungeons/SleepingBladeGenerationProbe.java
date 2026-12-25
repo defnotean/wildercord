@@ -81,7 +81,7 @@ public final class SleepingBladeGenerationProbe {
   private BlockPos habitat;
   Session(long seed,Consumer<String> sink) {
    this.seed=seed;this.sink=sink;
-   emit("BEGIN suite="+SUITE+", seed="+seed+", candidates=16, seedPolicy=unchanged_random_normal_world, biomePolicy=vanilla_place_command_unfiltered");
+   emit("BEGIN suite="+SUITE+", seed="+seed+", candidates=16, seedPolicy=fixed_normal_world, biomePolicy=vanilla_place_command_unfiltered");
   }
   void habitat(BlockPos at,String biome,String structureClass,boolean allowed) {
    if(habitat!=null)throw new IllegalStateException("Sleeping blade habitat already observed");
