@@ -140,6 +140,16 @@ public enum SchoolGesture {
             stance*(float)Math.PI/180,tilt);
     }
 
+    /** Three whole-body poses shared with ordinary attacks in this style. */
+    public Pose key(int index) {
+        return switch(index) {
+            case 0 -> chamber;
+            case 1 -> impact;
+            case 2 -> follow;
+            default -> throw new IndexOutOfBoundsException(index);
+        };
+    }
+
     MasterTechniques.Primitive primitive(double reach) {
         // The shared timeline only needs keys. StrikeField resolves the actual shape.
         return new MasterTechniques.Primitive(name(),chamber,impact,follow,MasterTechniques.Shape.LANE,reach,1,1);

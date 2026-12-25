@@ -154,6 +154,11 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
         c.takeScreenshot(TestScreenshotOptions.of("duel_"+f.combo().key()).disableCounterPrefix());
         world.getServer().waitFor(server -> {
             check(failure==null,failure);
+            return level.getGameTime()-began>=f.combo().impact(0);
+        },60);
+        c.takeScreenshot(TestScreenshotOptions.of("hit_"+f.combo().key()).disableCounterPrefix());
+        world.getServer().waitFor(server -> {
+            check(failure==null,failure);
             return level.getGameTime()-began>=f.combo().lastImpact()+2;
         },80);
         c.takeScreenshot(TestScreenshotOptions.of("release_"+f.combo().key()).disableCounterPrefix());

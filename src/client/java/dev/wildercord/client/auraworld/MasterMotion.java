@@ -23,7 +23,7 @@ public final class MasterMotion {
 	public static final RenderStateDataKey<Frame> RIG = RenderStateDataKey.create(() -> "wildercord:master_rig");
 
 	/** The pose to draw, its sword hand, how much of it is there (0 mid-vanish), and the afterimage it left, if any. */
-	public record Frame(MasterRig.Pose pose, boolean left, float alpha, @Nullable Ghost ghost) {}
+	public record Frame(MasterRig.Pose pose, boolean left, float alpha, @Nullable Ghost ghost, MasterFlourish.@Nullable Trace trace) {}
 
 	/** An afterimage: the pose it vanished from, where in the world, facing which way, and how much of it is left. */
 	public record Ghost(MasterRig.Pose pose, double x, double y, double z, float bodyRot, float alpha) {}
@@ -202,7 +202,18 @@ public final class MasterMotion {
 		// Wind-up strength (0 to 1, held through the freeze, dropped just after the cut) and ticks since the blow landed.
 		float amt = 0;
 		float post = -1;
-		if (code >= MasterAnimationRules.CINDER_WAKE && code != MasterAnimationRules.PURSUIT_BREAK) {
+		var stroke = ready == null || code == 0 ? null : SchoolStroke.sample(state.method,ready,code,master.technique(),
+			master.attackElapsed(partial),master.attackTellTicks(),master.attackActiveTicks()+master.attackRecoveryTicks(),
+			master.attackAimPitch());
+		if (stroke != null) {
+			pose = TechniqueRig.sample(rig,loco,code,master.technique(),master.attackElapsed(partial),stroke.body());
+			long begin = tick - (long) Math.floor(master.attackElapsed(0));
+			key = "stroke:" + code + ":" + master.technique() + ":" + begin;
+			amt = stroke.charge();
+			post = stroke.relative();
+			fadeLen = 1;
+			track.clip = track.overClip = track.tail = null;
+		} else if (code >= MasterAnimationRules.CINDER_WAKE && code != MasterAnimationRules.PURSUIT_BREAK) {
 			// Use the actual authored chamber/impact/follow on every hit. This also
 			// follows the irregular clocks of multi-pulse signatures.
 			float age = master.attackElapsed(partial);
@@ -290,7 +301,8 @@ public final class MasterMotion {
 		MasterRig.Pose drawn = pose.copy();
 		drawn.preRotate(rig.head, new Quaternionf().rotateY(yaw).rotateX(-pitch));
 		lag(rig, track, pose, drawn, now, state, left, moving);
-		if (ready != null && code == 0 && !dying && !stagger && track.fadeFrom == null && track.tail == null)
+		if (stroke != null) SchoolGuard.wield(rig, drawn, blade, stroke.hands(), stroke.body().rootYaw());
+		else if (ready != null && code == 0 && !dying && !stagger && track.fadeFrom == null && track.tail == null)
 			SchoolGuard.wield(rig, drawn, blade, ready, 0);
 		boolean out = state.drawn > 0.5F;
 		drawn.scale(rig.sword, out ? 1 : 0);
@@ -307,7 +319,9 @@ public final class MasterMotion {
 		} else {
 			track.ghost = null;
 		}
-		state.setData(RIG, new Frame(drawn, left, alpha, ghost));
+		var trace = ready == null || stagger || dying ? null
+			: MasterFlourish.sample(rig,blade,ready,stroke,master,state,loco,partial);
+		state.setData(RIG, new Frame(drawn, left, alpha, ghost,trace));
 	}
 
 	private static final float TAU = (float) (Math.PI * 2);

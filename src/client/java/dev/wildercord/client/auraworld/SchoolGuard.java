@@ -258,16 +258,21 @@ final class SchoolGuard {
         var world=new Vector3f();
         var a=new Vector3f(-5,4,0);
         var b=new Vector3f(5,4,0);
-        for(int pass=0;pass<3;pass++) {
+        var up=inverse.transform(0,1,0,new Vector3f());
+        for(int pass=0;pass<4;pass++) {
             aim.transform(0,0,-1,point);
             inverse.transform(point);
-            if(hands.free==null) {
-                b.set(5,4,0).fma(4.47F,point);
-                for(int i=0;i<8;i++) {
-                    limit(palm,b);
-                    limit(palm,a);
-                }
-            } else limit(palm,a);
+            b.set(5,4,0).fma(4.47F,point);
+            // Keep the quillons and counterweight clear when a deep
+            // crouch and a rolled shoulder lower the hand together.
+            float minimum=10.72F-chest.m31();
+            for(int i=0;i<18;i++) {
+                if(hands.free==null) limit(palm,b);
+                limit(palm,a);
+                float low=minimum-up.dot(palm);
+                if(low>0) palm.fma(low,up);
+                else if(hands.free!=null || palm.distanceSquared(b)<80.52F) break;
+            }
             chest.transformPosition(palm,world);
             var wanted=new Matrix4f().translationRotate(world,aim);
             var contact=blade.contact(wanted);

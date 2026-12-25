@@ -16,6 +16,12 @@ final class TechniqueRig {
                                  int tell, int active, int recovery) {
         boolean combo=code==MasterAnimationRules.TECHNIQUE;
         var pose=combo?MasterTechniques.sample(id,age):MasterAnimationRules.sample(code,age,tell,active,recovery);
+        return sample(rig,base,code,id,age,pose);
+    }
+
+    static MasterRig.Pose sample(MasterRig rig, MasterRig.Pose base, int code, int id, float age,
+                                 MasterAnimationRules.Pose pose) {
+        boolean combo=code==MasterAnimationRules.TECHNIQUE;
         if (pose.weight()<=0) return base;
         var out=base.copy();
         var technique=combo?MasterTechniques.byId(id):null;

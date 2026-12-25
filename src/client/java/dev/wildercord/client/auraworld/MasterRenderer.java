@@ -123,6 +123,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			else if ((edge >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_BLADE),
 				(pose, buffer) -> rig.emit(placed, bone -> blade[bone], mirror < 0, pose, buffer, edge, overlay, light));
 		}
+		if (forged != null && frame.trace() != null && state.drawn > .5F)
+			MasterFlourish.submit(state,poseStack,collector,placed[rig.sword],forged,frame.trace(),frame.alpha());
 		poseStack.popPose();
 
 		MasterMotion.Ghost ghost = frame.ghost();

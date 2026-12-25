@@ -224,6 +224,15 @@ public final class AuraFxClient {
 		if (!(level.getEntity(payload.entity()) instanceof LivingEntity anchor) || anchor.isInvisible()) {
 			return;
 		}
+		// School strokes leave a trail sampled from the actual hand, with
+		// their own colour, timing and sweep. Keep the old trail on the
+		// lightweight renderer and on specialist attacks without a stroke.
+		if (anchor instanceof dev.wildercord.aura.world.SwordMaster master
+				&& dev.wildercord.client.auraworld.MasterMotion.enabled()) {
+			int motion = master.attackAnimation();
+			if (motion == dev.wildercord.aura.world.MasterAnimationRules.TECHNIQUE
+					|| motion >= 1 && motion <= dev.wildercord.aura.world.MasterAnimationRules.BREAK_CAST) return;
+		}
 		boolean ordinary = (payload.flags() & AuraFx.ORDINARY) != 0;
 		boolean mine = anchor == mc.player;
 		if (ordinary && (mine || MagicQuality.bladeTrails == MagicQuality.Trails.SUBTLE || MagicQuality.others == MagicQuality.Level.MINIMAL)) {

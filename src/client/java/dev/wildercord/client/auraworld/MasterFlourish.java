@@ -1,0 +1,373 @@
+package dev.wildercord.client.auraworld;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.wildercord.Wildercord;
+import dev.wildercord.aura.world.SchoolCadence;
+import dev.wildercord.aura.world.SwordMaster;
+import dev.wildercord.client.fx.MagicQuality;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+
+/** Each guard has a moving detail on the steel. The same motif gathers
+ * before a release and breaks outward at contact. All coordinates for
+ * these effects come from the actual sword joint. */
+final class MasterFlourish {
+    private static final Identifier WHITE=Wildercord.id("textures/entity/aura/haze.png");
+    private static final float TAU=2*Mth.PI;
+    private static final int LIGHT=LightCoordsUtil.FULL_BRIGHT;
+    record Trace(float load,float impact,float force,List<Matrix4f> history) {}
+
+    /** Sample the last two or three ticks of the accepted animation,
+     * independent of render FPS. Keep the live placement as the leading
+     * edge. Never leave stale trails when a hit cancels or a dash starts. */
+    static @Nullable Trace sample(MasterRig rig,MasterBlade blade,SchoolGuard.Ready guard,
+                                   SchoolStroke.@Nullable Action stroke,SwordMaster master,
+                                   AuraFighterRenderState state,MasterRig.Pose base,float partial) {
+        if(MagicQuality.bladeTrails==MagicQuality.Trails.OFF || state.deathTime>0 || state.dash>.5F) return null;
+        if(stroke==null) return new Trace(state.windup,-100,0,List.of());
+        float offset=stroke.relative();
+        var pace=SchoolCadence.of(state.method);
+        float window=pace==SchoolCadence.ECHO?4.3F:pace==SchoolCadence.THUNDER?1.85F:2.8F;
+        float start=Math.max(-pace.cut,offset-window);
+        if(offset<start || offset>window+1.3F || state.distanceToCameraSq>900)
+            return new Trace(stroke.charge(),offset,stroke.force(),List.of());
+        int steps=MagicQuality.others==MagicQuality.Level.MINIMAL?3:Math.min(11,(int)Math.ceil((offset-start)*3.6F));
+        var edges=new ArrayList<Matrix4f>(steps);
+        int code=master.attackAnimation(),id=master.technique();
+        float age=master.attackElapsed(partial);
+        for(int i=0;i<steps;i++) {
+            float before=age-(offset-start)*(steps-i)/steps;
+            var previous=SchoolStroke.sample(state.method,guard,code,id,before,master.attackTellTicks(),
+                master.attackActiveTicks()+master.attackRecoveryTicks(),master.attackAimPitch());
+            if(previous==null || stroke.beat()!=previous.beat()) continue;
+            var out=TechniqueRig.sample(rig,base,code,id,before,previous.body());
+            if(out==base) out=base.copy();
+            SchoolGuard.wield(rig,out,blade,previous.hands(),previous.body().rootYaw());
+            var placement=rig.matrices(out)[rig.sword];
+            edges.add(blade.contact(placement));
+        }
+        return new Trace(stroke.charge(),offset,stroke.force(),List.copyOf(edges));
+    }
+
+    static void submit(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,Matrix4f grip,
+                       MasterBlade blade,Trace trace,float alpha) {
+        if(state.distanceToCameraSq>1600 || alpha<.05F) return;
+        boolean quiet=MagicQuality.bladeTrails==MagicQuality.Trails.SUBTLE || MagicQuality.others==MagicQuality.Level.MINIMAL;
+        if(quiet && trace.load<.02F && trace.history.isEmpty()) return;
+        var style=SchoolCadence.of(state.method);
+        float opacity=(quiet?.58F:1)*alpha;
+        float time=state.ageInTicks;
+        collector.order(3).submitCustomGeometry(stack,RenderTypes.entityTranslucentEmissive(WHITE),
+            (pose,buffer)->new MasterFlourish(pose,buffer,grip,blade.reach(),opacity).draw(style,trace,time,quiet));
+    }
+
+    private final PoseStack.Pose pose;
+    private final VertexConsumer buffer;
+    private final Matrix4f sword;
+    private final float reach,opacity;
+    private MasterFlourish(PoseStack.Pose pose,VertexConsumer buffer,Matrix4f sword,float reach,float opacity) {
+        this.pose=pose;
+        this.buffer=buffer;
+        this.sword=sword;
+        this.reach=reach;
+        this.opacity=opacity;
+    }
+
+    private void vertex(Vector3f p,int color,float alpha) {
+        int a=Math.clamp(Math.round(255*alpha*opacity),0,255);
+        buffer.addVertex(pose,p.x,p.y,p.z).setColor((a<<24)|(color&0xFFFFFF)).setUv(.5F,.5F)
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LIGHT).setNormal(pose,0,1,0);
+    }
+
+    private void quad(Vector3f a,Vector3f b,Vector3f c,Vector3f d,int color,float start,float end) {
+        vertex(a,color,start);
+        vertex(b,color,start);
+        vertex(c,color,end);
+        vertex(d,color,end);
+    }
+
+    private Vector3f at(float distance,float across,float out) {
+        return sword.transformPosition(new Vector3f(out,-across,-distance));
+    }
+
+    /** Two intersecting tapered strips stay visible from the side. */
+    private void streak(Vector3f a,Vector3f b,float w,float tip,int color,float alpha) {
+        Vector3f dir=new Vector3f(b).sub(a);
+        if(dir.lengthSquared()<1.e-5F) return;
+        dir.normalize();
+        Vector3f x=new Vector3f(dir).cross(0,1,0);
+        if(x.lengthSquared()<.01F) x.set(1,0,0);
+        x.normalize();
+        var y=new Vector3f(dir).cross(x).normalize();
+        strip(a,b,w,tip,x,color,alpha);
+        strip(a,b,w,tip,y,color,alpha);
+    }
+
+    private void strip(Vector3f a,Vector3f b,float w,float tip,Vector3f axis,int color,float alpha) {
+        quad(new Vector3f(a).fma(-w,axis),new Vector3f(a).fma(w,axis),
+             new Vector3f(b).fma(tip,axis),new Vector3f(b).fma(-tip,axis),color,alpha,alpha*.84F);
+    }
+
+    private void jewel(Vector3f p,float w,float h,int color,float alpha) {
+        var top=new Vector3f(p).add(0,h,0);
+        var base=new Vector3f(p).sub(0,h,0);
+        streak(top,p,.01F,w,color,alpha);
+        streak(p,base,w,.01F,color,alpha);
+    }
+
+    private void halo(float center,float radius,float angle,float sweep,float width,int color,float alpha,int steps) {
+        Vector3f last=at(center,radius*Mth.cos(angle),radius*Mth.sin(angle));
+        for(int i=1;i<=steps;i++) {
+            float t=angle+sweep*i/steps;
+            var next=at(center,radius*Mth.cos(t),radius*Mth.sin(t));
+            streak(last,next,width,width,color,alpha);
+            last=next;
+        }
+    }
+
+    private static Vector3f along(Matrix4f grip,float at) {
+        return grip.transformPosition(new Vector3f(0,0,-at));
+    }
+
+    /** Layer the cutting line and the heel of the sweep separately. A
+     * thrust with little rotation leaves a bright, narrow trace. */
+    private void wake(Trace trace,int tint,int hot,float breadth,float edge) {
+        var frames=trace.history;
+        for(int i=0;i<frames.size();i++) {
+            float a=(float)i/frames.size(),b=(float)(i+1)/frames.size();
+            Matrix4f last=frames.get(i),now=i+1==frames.size()?sword:frames.get(i+1);
+            float outside=reach*edge;
+            var tip=along(last,outside);
+            var point=along(now,outside);
+            if(tip.distanceSquared(point)<.01F) continue;
+            float weight=.54F*(1-Mth.clamp((trace.impact-1)*.25F,0,1));
+            quad(tip,along(last,outside-breadth*a),along(now,outside-breadth*b),point,
+                tint,weight*a*a,weight*b*b);
+            quad(along(last,outside+.51F),along(last,outside-a*1.4F),
+                 along(now,outside-b*1.4F),along(now,outside+.51F),hot,a*.79F,b*.79F);
+            streak(tip,point,.38F*a,.39F*b,hot,.81F*b);
+        }
+    }
+
+    private static float loop(float phase) { return phase-(float)Math.floor(phase); }
+
+    private void draw(SchoolCadence style,Trace trace,float time,boolean quiet) {
+        float power=Math.min(1,trace.load+trace.force);
+        float bright=.53F+.42F*power;
+        float p=time*.076F;
+        int count=quiet?2:power>.48F?9:5;
+        switch(style) {
+            case EMBER -> {
+                wake(trace,0xe44413,0xffe671,16,.97F);
+                // Coals shed from the outside bends and climb vertically.
+                for(int i=0;i<count;i++) {
+                    float life=loop(time*.054F+i*.382F);
+                    var point=at(8+loop(.314F*i)*33,-3.1F,2*Mth.sin(p+i)).add(1-life,life*(7+7*power),0);
+                    jewel(point,(1-life)*.84F,1.34F-life,life<.34F?0xffdf55:0xff5824,bright*(1-life*.69F));
+                }
+            }
+            case GALE -> {
+                wake(trace,0x27c094,0xacffeb,10,1.07F);
+                wake(trace,0x4ad6b5,0xe3fff0,4,.72F);
+                for(int s : new int[]{1,-1}) {
+                    Vector3f last=null;
+                    for(int j=0;j<=10;j++) {
+                        float t=j/10F;
+                        var next=at(6+t*35,s*(3.7F+2*Mth.sin(t*5+p)),3*Mth.sin(5*t+p+s));
+                        if(last!=null) streak(last,next,.13F+.19F*power,.23F*(1-t),0x9effeb,bright*.83F);
+                        last=next;
+                    }
+                }
+            }
+            case STONE -> {
+                wake(trace,0xc05628,0xffbc54,21,1);
+                for(int i=0;i<count;i++) {
+                    float angle=.92F*i+p*.54F;
+                    var at=at(8+loop(.36F*i)*31,Mth.sin(angle)*6,Mth.cos(angle)*4);
+                    at.y+=.67F*Mth.sin(angle*1.7F);
+                    jewel(at,.83F+power*.39F,1.23F,0xbb7741,bright);
+                    jewel(new Vector3f(at).add(0,.67F,0),.41F,.5F,0xffbb52,bright*.85F);
+                }
+                if(trace.force>.02F) {
+                    var hit=at(reach,0,0);
+                    for(int n=0;n<9;n++) {
+                        float a=n*2.39996F,h=5+trace.impact*4;
+                        var end=new Vector3f(hit).add(h*Mth.sin(a),trace.force*(2+n%4),h*Mth.cos(a));
+                        streak(hit,end,.57F,.18F,0xff8a34,trace.force*.71F);
+                    }
+                }
+            }
+            case RIME -> {
+                wake(trace,0x61baff,0xf3ffff,9,.94F);
+                // A six-spoked snowflake turns perpendicular to the needle.
+                for(int j=0;j<6;j++) {
+                    float a=p*.39F+j*TAU/6;
+                    float x=Mth.cos(a),y=Mth.sin(a);
+                    float radius=3.19F+3.4F*power;
+                    streak(at(35,x,y),at(35,x*radius,y*radius),.25F,.07F,0xceffff,bright);
+                    for(int side : new int[]{1,-1})
+                        streak(at(35,.55F*x*radius,.55F*y*radius),
+                            at(35,.79F*x*radius+side*y,.79F*y*radius-side*x),.16F,.07F,0x57ddff,bright);
+                }
+                halo(35,2.5F+1.7F*power,p*.39F,TAU,.12F,0x87dbff,.65F,6);
+            }
+            case THUNDER -> {
+                wake(trace,0xffbf12,0xffffbf,6,1.08F);
+                for(int s : new int[]{1,-1}) {
+                    var last=at(3,s*3,0);
+                    float jitter=(float)Math.floor(time/2)*2.4F;
+                    for(int i=1;i<11;i++) {
+                        var end=at(i*4+3,s*(2.5F+(1.6F+power*2.71F)*Mth.sin(i*31.4F+i*3+jitter)),2.87F*Mth.cos(jitter+i));
+                        streak(last,end,.33F,.16F,0xffc326,bright);
+                        streak(last,end,.14F,.13F,0xfffede,bright);
+                        if(i%3==2 && power>.23F)
+                            streak(end,new Vector3f(end).add(3*s,3,1),.23F,.014F,0xfff39b,power);
+                        last=end;
+                    }
+                }
+            }
+            case VERDANT -> {
+                wake(trace,0x479d2e,0xeaff82,14,.96F);
+                for(int j=0;j<count;j++) {
+                    float life=loop(j*.22F+time*.012F), u=life*10+p;
+                    var start=at(6+life*34,4.2F*Mth.sin(u),3.2F*Mth.cos(u));
+                    var end=at(8+life*34,6.8F*Mth.sin(u),4.9F*Mth.cos(u));
+                    var bud=new Vector3f(start).lerp(end,.47F);
+                    streak(start,bud,.09F,.72F,0x69cc4d,bright);
+                    streak(bud,end,.72F,.05F,0xdbff72,bright);
+                }
+            }
+            case HOLLOW -> {
+                // The empty sections in the sword persist in the wake.
+                for(int k=0;k<4;k++) {
+                    wake(trace,0x6e27ad,0xe989ff,6,.96F-k*.207F);
+                    float a=p*1.13F+k*1.62F;
+                    var shard=at(11+8*k,5.1F*Mth.cos(a),4.1F*Mth.sin(a));
+                    jewel(shard,.94F,2,0x371550,.86F);
+                    streak(shard,new Vector3f(shard).add(.28F,1.86F,.34F),.32F,.02F,0xfe8cff,bright);
+                }
+            }
+            case STARLIT -> {
+                wake(trace,0x5f4bdd,0xffdd95,14,1);
+                Vector3f last=null;
+                for(int j=0;j<6;j++) {
+                    float a=p*.39F+j*2.76F;
+                    var star=at(8+j*6.57F,5.27F*Mth.cos(a),4*Mth.sin(a));
+                    float tick=1+power+.68F*Mth.cos(4*a);
+                    if(last!=null) streak(last,star,.08F,.11F,0x93a3ff,bright*.84F);
+                    streak(new Vector3f(star).sub(tick,0,0),new Vector3f(star).add(tick,0,0),.18F,.17F,0xffd590,.93F);
+                    jewel(star,.51F,tick,0xfff7c6,.94F);
+                    last=star;
+                }
+            }
+
+            case HOURGLASS -> {
+                wake(trace,0xe19539,0xffecab,13,.89F);
+                // A face parallel to the flat, with two ticking hands.
+                for(int side : new int[]{1,-1}) {
+                    for(int i=0;i<12;i++) {
+                        float a=i*TAU/12, x=Mth.sin(a), y=Mth.cos(a);
+                        streak(at(5+x*5.11F,y*5.11F,side*1.91F),
+                            at(5+x*(i%3==0?6.67F:5.81F),y*(i%3==0?6.67F:5.81F),side*1.91F),
+                            .19F,.14F,0xffc871,bright);
+                    }
+                    float a=(float)Math.floor(time/5)*TAU/12;
+                    streak(at(5,0,side*2),at(5+Mth.sin(a)*4.7F,Mth.cos(a)*4.7F,side*2),
+                        .28F,.12F,0xfff8cb,bright);
+                }
+            }
+            case CRIMSON -> {
+                for(int i=0;i<3;i++)
+                    wake(trace,0xc0092f,i==0?0xffcdad:0xff3860,8-i*1.7F,1.04F-.17F*i);
+                for(int i=0;i<count;i++) {
+                    float t=loop(time*.058F+i*.29F);
+                    var pt=at(10+i*3.48F,3*Mth.sin(p+i*2),2.05F*Mth.cos(.61F*p+i)).sub(0,t*t*7,0);
+                    jewel(pt,1.03F-t,1.3F-t,0xff2241,bright);
+                }
+            }
+            case TIDE -> {
+                wake(trace,0x0874de,0xc5ffff,21,1);
+                wake(trace,0x13bcde,0x68e6ff,6,.65F);
+                for(int j=0;j<3;j++) {
+                    float t=loop(time*.03F+j*.33F);
+                    halo(6+t*32,3.1F+2.81F*t,p+j*1.58F,3.94F,.18F+power*.17F,0x41e5ff,bright,10);
+                    jewel(at(6+t*32,4*Mth.cos(p+j*1.58F),4*Mth.sin(p+j*1.58F)),.52F,.68F,0xd8ffff,bright);
+                }
+            }
+            case IRON -> {
+                wake(trace,0x8a85a1,0xffe6bb,19,.98F);
+                // Opposed cutting glints, then two sprays of sparks from the edge.
+                for(int s : new int[]{1,-1}) {
+                    float t=loop(time*.018F+s*.23F);
+                    streak(at(8+28*t,s*3.5F,0),at(13+28*t,s*3.5F,0),.48F,.04F,0xffffed,.78F);
+                    if(trace.force>.03F) for(int j=0;j<7;j++) {
+                        var hot=at(31+(j%3)*4,s*3,0);
+                        var cool=new Vector3f(hot).add(s*(j+2)*1.34F,
+                            j*trace.force+2,(j%3-1)*5);
+                        streak(hot,cool,.48F,.03F,j%2==0?0xffb149:0xe3eaff,trace.force*.76F);
+                    }
+                }
+            }
+            case DUNE -> {
+                wake(trace,0xe98439,0xffdfa6,12,.95F);
+                for(int i=0;i<count+4;i++) {
+                    float t=loop(i*.29F+time*.021F);
+                    float a=p+.8F*i;
+                    var u=at(6+31*t,4+2*Mth.cos(a),4*Mth.sin(a));
+                    u.add(2*Mth.sin(i),-4*t*t,3*t);
+                    streak(u,new Vector3f(u).add(1.08F*t,-.43F,2.9F*t),.37F,.06F,0xffc674,bright);
+                }
+            }
+            case ECHO -> {
+                wake(trace,0x1b7f93,0xa5fff7,4,.98F);
+                wake(trace,0x238e87,0x6affee,4,.83F);
+                for(int i=0;i<3;i++) {
+                    float t=loop(time*.034F+i/3F);
+                    halo(10+t*32,3.43F+(4+4*power)*t,0,TAU,.28F,0x55ffee,bright*(1-t),17);
+                }
+            }
+            case DAWN -> {
+                wake(trace,0xffad1f,0xfffecc,20,1.02F);
+                for(int i=0;i<12;i++) {
+                    float a=p*.16F+i*TAU/12;
+                    float r=7+2*Mth.sin(a*6)+power*4;
+                    float u=Mth.sin(a),v=Mth.cos(a);
+                    for(int s : new int[]{-1,1})
+                        streak(at(4+u*3,v*3,2*s),at(4+u*r,v*r,2*s),.43F,.019F,0xffd052,bright);
+                }
+            }
+            case VENOM -> {
+                wake(trace,0x66bc19,0xe4ff55,9,1);
+                for(int s : new int[]{1,-1}) {
+                    Vector3f prev=null;
+                    float t=loop(time*.023F+s*.25F);
+                    for(int i=0;i<=14;i++) {
+                        float a=p*1.72F+i*.59F;
+                        var here=at(8+2.39F*i,s*4*Mth.sin(a),s*2.58F*Mth.cos(a));
+                        if(prev!=null) {
+                            float k=1-Math.min(1,Math.abs(i/14F-t)*6);
+                            streak(prev,here,.14F+.47F*k,.17F+.47F*k,s==1?0xcdff41:0xb960de,bright*.78F);
+                        }
+                        prev=here;
+                    }
+                }
+            }
+        }
+        // A tell has one readable start and end. Light travels out towards
+        // the tip and stays there through the final held portion.
+        if(trace.load>.03F) {
+            float distance=6+(reach-6)*trace.load;
+            halo(distance,1.91F+1.23F*(1-trace.load),p,TAU,.21F,0xfff8da,.72F,8);
+        }
+    }
+}

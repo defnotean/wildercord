@@ -38,7 +38,7 @@ public final class MasterTechniques {
 		public Shape shape() { return spin ? Shape.CIRCLE : primitive.shape(); }
 		public double reach() { return spin ? Math.min(primitive.reach(), 3.75) : primitive.reach(); }
 
-		Pose key(int index) {
+		public Pose key(int index) {
 			Pose base = index == 0 ? primitive.chamber() : index == 1 ? primitive.impact() : primitive.follow();
 			float stance = base.stance() + (heavy ? .06F : 0) + (step > 0 ? .08F : 0);
 			return mirrored ? new Pose(1, mirror(base.body()), mirror(base.head()), mirror(base.sword()), mirror(base.offhand()), stance, base.bladeTilt())
@@ -365,7 +365,7 @@ public final class MasterTechniques {
 		for (int i = 0; i < technique.strikes().size(); i++) {
 			Strike strike = technique.strikes().get(i);
 			if (!strike.spin()) continue;
-			float hit = technique.impact(i), start = hit - strike.tell() * .7F, end = hit + 2;
+			float hit = technique.impact(i), start = hit - strike.tell() * .79F, end = hit;
 			float turn = smooth((age - start) / (end - start));
 			if (turn > 0 && turn < 1) yaw += (strike.mirrored() ? 1 : -1) * (float) (Math.PI * 2) * turn;
 		}

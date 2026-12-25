@@ -40,10 +40,12 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,-1,z),
                         (x%4==0 || z%4==0?Blocks.DEEPSLATE_TILES:Blocks.POLISHED_DEEPSLATE).defaultBlockState());
                 observer.setGameMode(GameType.SPECTATOR);
-                for(int x=-10;x<=10;x++) for(int y=0;y<=8;y++) {
+                for(int x=-10;x<=10;x++) for(int y=0;y<=12;y++) {
                     var block=y==0 || y==2?Blocks.POLISHED_DEEPSLATE:Blocks.CONCRETE.gray();
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,y,-10),block.defaultBlockState());
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(10,y,x),block.defaultBlockState());
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(-10,y,x),block.defaultBlockState());
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,y,10),block.defaultBlockState());
                 }
                 camera(observer,0);
             });
@@ -91,8 +93,8 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
 
     private void camera(ServerPlayer observer,double angle) {
         double a=Math.toRadians(angle);
-        Vec3 camera=origin.add(6.55*Math.sin(a),.35,6.55*Math.cos(a));
-        Vec3 look=origin.add(0,1.91,0).subtract(camera.add(0,observer.getEyeHeight(),0));
+        Vec3 camera=origin.add(6.93*Math.sin(a),.48,6.93*Math.cos(a));
+        Vec3 look=origin.add(0,1.86,0).subtract(camera.add(0,observer.getEyeHeight(),0));
         float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
         observer.teleportTo(level,camera.x,camera.y,camera.z,Set.of(),yaw,pitch,false);
