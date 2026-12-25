@@ -75,21 +75,30 @@ def sandmaw_wyrm():
     segment(tail,0,0,4,2,12.9)
     segment(waist,1,0,16,3,12.3)
     segment(neck,2,0,28,0,11.8)
-    # An arch of plated back surfaces well behind the head.
-    back=r.root.joint('back',0,0,18)
-    back.box('jet',0,4.27,29,15.88,14.6,26.1)
-    for j in range(7):
-        b=(j+1)*pi/8
+    # The second arc breaks the surface off the right cheek. Shift
+    # each vertebra so even a head-on silhouette has two humps.
+    back=r.root.joint('back',-12,0,14)
+    back.beam('jet',(-11,3.4,13),(-42,2,43),15,16)
+    for j in range(9):
+        b=(j+1)*pi/10
         z=29-16.5*cos(b)
-        y=1+20.23*sin(b)
-        back.box('scale',0,y,z,17.61,7.42,17.58,rx=degrees(b))
+        x=-28+16*cos(b)
+        y=-3.1+24.8*sin(b)
+        def arc(mat,u,h,d,w,l,t,tilt=0,**faces):
+            # Column normals rotate up over the crown. Each plate
+            # meets the next under a narrow lap of dark gold.
+            back.box(mat,x+u,y+d*sin(b)+h*cos(b),z-d*cos(b)+h*sin(b),
+                     w,l,t,rx=degrees(b)+tilt,**faces)
+        arc('jet',0,0,0,18.61,9.42,19.58)
+        arc('scale',0,0,.73,20.8,8.73,20.7,east='geode',west='geode')
         for side,_ in SIDES:
-            back.box('sand',side*6,y+3*sin(b),z-3*cos(b),9.5,6.26,16.5,
-                     rx=degrees(b),east='geode',west='geode')
-        back.box('cap',0,y+9.37*sin(b),z-9.37*cos(b),14.12,6.69,4.93,rx=degrees(b),north='strata')
-        back.box('gold',0,y+11.6*sin(b),z-11.6*cos(b),13.87,1.34,1.5,rx=degrees(b))
-        back.box('jet',0,y+13.8*sin(b),z-13.8*cos(b),3.68,3.26,7.4,rx=degrees(b)+21)
-        back.box('jet',0,y+16.04*sin(b),z-16.04*cos(b),1.86,2.24,5.26,rx=degrees(b)+17)
+            arc('sand',side*7.54,0,2.19,7.4,7.27,19.56,east='geode',west='geode')
+            arc('gold',side*10.54,-2.66,1.8,2.14,1.94,20.9)
+            arc('cap',side*8.4,0,11.6,5.38,7.9,3.54)
+        arc('cap',0,0,11.73,15.8,8.54,4.24,north='strata')
+        arc('gold',0,-2.81,14.16,18.11,2.07,1.81)
+        arc('jet',0,0,16.27,4.61,4.1,8.31,21)
+        arc('jet',0,1.3,19.56,2.56,2.59,6.13,17)
 
     # The cavity recedes past the ring of inner teeth. The last plate
     # hides the neck even viewed from below, but no face fills the mouth.
@@ -159,7 +168,7 @@ def sandmaw_wyrm():
         c.sway('cowl',(-4*w,-3,-2*w),.31,(-11,0,-16))
         c.sway('throat',(0,0,6),.5,cycles=2)
         c.sway('throat',(0,0,1.44),.36,cycles=2,move=True)
-        c.sway('back',(0,1.68*w,1.5*w),0,(6,-1,0),move=True)
+        c.sway('back',(0,1.68*w,1.5*w),0,(0,-1,0),move=True)
         for j in range(4):
             c.sway('jaw_'+str(j),flare(j,4.61*w),.21*j,flare(j,6.12),cycles=2)
             c.sway('tusk_'+str(j),flare(j,3.15*w),.21*j-.11,cycles=2)

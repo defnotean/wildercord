@@ -26,6 +26,7 @@ public final class DuneGalleryTest extends TimedGallery {
         tryMove(GULP,"gulp",24,32,34);
         tryMove(GULP,"splash",24,32,34);
         tryMove(GULP,"pillar",24,32,34);
+        tryMove(GULP,"door",24,32,34);
         tryMove(GULP,"intercept",24,32,34);
         tryMove(BREACH,"vault",28,28,45);
         tryMove(BREACH,"blocked",28,28,45);
@@ -36,7 +37,7 @@ public final class DuneGalleryTest extends TimedGallery {
         tryMove(THRASH,"rim",32,32,35);
         hot=true;
         tryMove(SPIT,"torrent",19,19,68);
-        total(39);
+        total(40);
     }
 
     @Override protected void enter() {
@@ -79,6 +80,7 @@ public final class DuneGalleryTest extends TimedGallery {
             case "rise","shake","rim" -> {if(!damage && t==5)moveTarget(origin.add(0,0,9));}
             case "jet","torrent" -> {if(!damage && t==5)moveTarget(origin.add(0,0,-8));}
             case "cover","pillar" -> {}
+            case "door" -> {if(!damage && t==25)wall(true);}
             case "intercept" -> {if(!damage && t==26)wall(true);}
             case "gulp","splash" -> {
                 if(!damage && t==6)moveTarget(origin.add(6,0,5));
@@ -106,7 +108,7 @@ public final class DuneGalleryTest extends TimedGallery {
         }
         if(slot==BREACH && !damage)check(move()==BEACHED,"Breach failed to recover");
         if(barrier) {
-            check(!actor.noPhysics && actor.getBoundingBox().maxZ<origin.z+3.501,"Crossed cover "+event);
+            check(!actor.noPhysics && actor.getBoundingBox().maxZ<origin.z+3.501,"Crossed cover "+event+" "+actor.getBoundingBox()+" origin="+origin+" ghost="+actor.noPhysics);
             wall(false);
         }
         super.leave();

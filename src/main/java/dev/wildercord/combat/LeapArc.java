@@ -39,10 +39,27 @@ public record LeapArc(Vec3 from, Vec3 to, double lift, int ticks) {
     public boolean advance(ServerLevel level,Entity actor,int next) {
         var pos=at(next);
         var local=actor.getBoundingBox().move(actor.position().scale(-1)).deflate(1.0e-5);
-        if(!free(local,actor.position(),pos,box->passable(level,actor,box)))return false;
+        if(!free(local,actor.position(),pos,box->passable(level,actor,box))){
+            // A piston or scripted gate can close inside the leading
+            // edge. Give back only the occupied end of the last step.
+            Vec3 clear=retreat(local,actor.position(),at(next-2),box->passable(level,actor,box));
+            actor.setPos(clear.x,clear.y,clear.z);
+            actor.setDeltaMovement(Vec3.ZERO);
+            return false;
+        }
         actor.setPos(pos.x,pos.y,pos.z);
         actor.setDeltaMovement(Vec3.ZERO);
         return true;
+    }
+
+    static Vec3 retreat(AABB local,Vec3 current,Vec3 previous,Predicate<AABB> free) {
+        if(free.test(local.move(current)))return current;
+        int steps=(int)Math.ceil(current.distanceTo(previous)*16);
+        for(int i=1;i<=steps;i++){
+            Vec3 back=current.lerp(previous,i/(double)steps);
+            if(free.test(local.move(back)))return back;
+        }
+        return current;
     }
 
     static boolean free(AABB local,Vec3 a,Vec3 b,Predicate<AABB> free) {

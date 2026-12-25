@@ -22,6 +22,20 @@ class LeapArcTest {
         assertTrue(LeapArc.free(body,start,end,b->!roof.intersects(b)));
     }
 
+    @Test void backsOffIfTheGateClosesInsideItsNose() {
+        var body=new AABB(-1.12,0,-1.12,1.12,3.63,1.12);
+        var flight=new LeapArc(Vec3.ZERO,new Vec3(0,0,6.5),2,8);
+        var wall=new AABB(-4,0,3.5,4,7,4.5);
+        var penultimate=flight.at(2);
+        var now=flight.at(3);
+        assertTrue(body.move(now).intersects(wall));
+        var back=LeapArc.retreat(body,now,penultimate,b->!b.intersects(wall));
+        assertTrue(back.z>penultimate.z && back.z<now.z);
+        assertFalse(body.move(back).intersects(wall));
+        assertEquals(now,LeapArc.retreat(body,now,penultimate,b->true));
+        assertEquals(now,LeapArc.retreat(body,now,penultimate,b->false));
+    }
+
     @Test void rejectsInvalidPaths() {
         assertThrows(IllegalArgumentException.class,()->new LeapArc(Vec3.ZERO,Vec3.ZERO,1,0));
         assertThrows(IllegalArgumentException.class,()->new LeapArc(Vec3.ZERO,new Vec3(0,0,91),0,10));
