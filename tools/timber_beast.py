@@ -48,7 +48,8 @@ def timbermaul_bear():
 
     # Hips are the fulcrum when the bear stands up.
     hip=r.root.joint('hips',0,16,11)
-    fore=hip.joint('hump',0,20,3)
+    ring=hip.joint('shoulder_ring',0,16,0)
+    fore=ring.joint('hump',0,20,3)
     bib=fore.joint('bib',0,25,-12)
     head=fore.joint('head',0,26,-15)
     chin=head.joint('jaw',0,21.1,-21)
@@ -88,11 +89,11 @@ def timbermaul_bear():
 
         # A near-black socket sharpens the little orange eye.
         head.box('ash',3.81*s,25.93,-27.45,6.76,3.9,2.25,ry=-s*12,rz=s*13)
-        head.box('nose',3.37*s,25.54,-28.62,3.78,2.5,1.21,rz=s*15)
-        head.box('eye',3.36*s,25.46,-29.28,2.08,1.33,.42,rz=s*15)
-        head.box('nose',3.19*s,25.39,-29.56,.62,1.24,.22)
-        head.box('ivory',3.89*s,25.95,-29.69,.53,.53,.14)
-        head.box('russet',3.69*s,27.76,-28.55,7.5,3.13,3.2,rx=-9,rz=s*24)
+        head.box('nose',3.64*s,25.42,-29.31,4.21,2.86,1.49,rz=s*15)
+        head.box('eye',3.62*s,25.22,-30.1,2.83,1.67,.65,rz=s*15)
+        head.box('nose',3.57*s,25.22,-30.53,.7,1.42,.28)
+        head.box('ivory',4.21*s,25.84,-30.71,.6,.6,.27)
+        head.box('russet',3.69*s,27.81,-28.55,7.5,2.76,3.2,rx=-9,rz=s*24)
         head.box('honey',3.59*s,29.18,-28.12,5.8,1.6,2.4,rx=-7,rz=s*29)
         for k in range(3):
             clump(head,('russet','honey','cocoa')[k],s*(7.34+.68*k),25.94-k*2.33,
@@ -204,8 +205,8 @@ def timbermaul_bear():
             j.box('shelf',x+3.1*s,y+2.93,z,5.65,1.29,4.7,rz=-s*7)
             j.box('shelf',x+3.05*s,y+3.77,z,4.27,.77,3.48,rz=-s*7)
             j.box('scar',x+2.77*s,y+4.22,z,2.14,.37,2.1,rz=-s*7)
-    for i,(x,y,z,w,h,roll) in enumerate([(-9.3,32,-7,5.63,12.29,16),(-2.8,33,-4,7.88,16.75,9),
-                                        (6.1,32,-3,6.81,13.31,-12),(11.9,31.1,1,5.1,10.94,-21),
+    for i,(x,y,z,w,h,roll) in enumerate([(-13.14,33,-7,5.11,13.71,27),(-4.63,33,-4,6.82,19.33,14),
+                                        (5.57,33,-3,5.82,14.63,-13),(14.78,31.1,1,5.24,12.1,-28),
                                         (-.2,29,9.3,6.44,9.05,12)]):
         branch=bed.joint('snag_'+str(i),x,y,z)
         branch.box('bark',x,y+h/2,z,w,h,w*.91,rx=21,rz=roll,up='rings')
@@ -220,6 +221,21 @@ def timbermaul_bear():
             bed.beam('turn',(x,y,z),(x+3.26*cos(a),y+.72+cos(j),z+3.4*sin(a)),1.36,.87)
         bed.box('honey',x,y+1.23,z,2.14,1.39,2.2,ry=i*17)
 
+    # Keep the eyes beyond the cheek planes even as the head dips.
+    for j in (head,chin,r.joints['ear_left'],r.joints['ear_right']):
+        for box in j.boxes:
+            box['origin'][0]*=1.17
+            box['size'][0]*=1.17
+            if 'pivot' in box:
+                box['pivot'][0]*=1.17
+        pivot=j.data['pivot']
+        pivot[0]*=1.17
+        j.point=tuple(pivot)
+    head.translate(0,1.95,-2.3)
+    for s,n in SIDES:
+        r.joints['ear_'+n].translate(s*1.04,1.24,0)
+    rake(r,1)
+    rake(r,-1)
     bear_stride(r)
     bear_clips(r)
     return r
@@ -235,7 +251,7 @@ def bear_stride(r):
         c.sway('hump',(0,.91 if stride else .32,.43),.26,cycles=2 if stride else 1,move=True)
         c.sway('bib',(2.7,0,1.29),.14,cycles=2)
         c.sway('head',(3,4.25,2.21),.55,(1.83,0,2.23))
-        c.sway('jaw',(6.8,0,0),.72,(-18,0,0),cycles=2)
+        c.sway('jaw',(6.8,0,0),.72,(-31,0,0),cycles=2)
         c.sway('bed',(1.53,1.66,2.51),.13)
         for i in range(5):
             c.sway('snag_'+str(i),(1.06,0,(2+i*.3) if stride else 1.35),i*.145,cycles=2)
@@ -269,7 +285,6 @@ def bear_clips(r):
       ('open', (4,-2,9,-6,2), (13,0,24,-32,5), 0),
       ('die', (7,13,-9,-8,0), (-3,19,-23,-33,-7), 0),
       ('m1',  (33,6,-15,-7,4), (59,0,-43,-27,-12), 0), # warning
-      ('m2',  (11,28,-8,-22,61), (2,-21,-6,-6,26), -1), # rake
       ('m3',  (6,-8,21,-36,5), (-3,2,-8,-3,8), 0), # jaws
       ('m4',  (68,0,-51,-29,24), (-5,0,-6,-5,12), 0), # body drop
       ('m5',  (38,-9,-16,-27,4), (21,-26,13,-21,-26), 0),
@@ -282,7 +297,6 @@ def bear_clips(r):
       ('m12', (55,3,-46,-30,35), (-4,0,-8,-3,37), 0),
       ('m13', (7,-7,1,-37,16), (-4,3,-16,-2,21), 1),
       ('m14', (24,0,-3,-6,18), (63,0,-29,-41,11), 0),
-      ('m15', (11,-28,-8,-22,61), (2,21,-6,-6,26), 1), # far arm
       ('m16', (17,-29,-14,-16,48), (5,26,-17,-11,35), 1), # fell
       ('m17', (1,5,29,-8,21), (-3,0,-13,-21,36), 0), # heave
       ('m18', (28,11,-24,-14,25), (13,-13,23,-37,0), 0), # sneeze
@@ -324,3 +338,39 @@ def bear_clips(r):
             c.attack('thigh_'+n,(-up*.89,0,-4*s),(-down+kick,yaw*-.5,s*(28 if topple else 4)),
                      (-down*.37,yaw*-.4,2*s))
             c.attack('heel_'+n,(up*-.09,-2*s,3*s),(kick*.31,4*s,6*s if topple else -2*s))
+
+def rake(r,lead):
+    # A continuous 180 degree pass at constant reach. The server
+    # samples this same shoulder, wrist and five nail tips on each
+    # of the six contact ticks. Two aligned pivots split the turn
+    # between the load on the hind legs and the shoulder girdle.
+    c=r.clip('m15' if lead==1 else 'm2',2)
+    stamps=[.3125+i*.0625 for i in range(7)]
+
+    def axis(f):
+        keys={0:ZERO,.18:(0,-62*lead*f,0),.75:(0,116*lead*f,0),.889:(0,41*lead*f,0),1:ZERO}
+        for i,k in enumerate(stamps):
+            keys[k]=(0,(20.883525-90+30*i)*lead*f,0)
+        return keys
+
+    def hold(value,exit=ZERO,rest=ZERO):
+        return {0:rest,.23:value,stamps[0]:value,stamps[-1]:value,.825:exit,1:rest}
+
+    c.rot('root',axis(.33))
+    c.rot('shoulder_ring',axis(.67))
+    c.rot('hips',{0:ZERO,.198:(3,-7*lead,-5*lead),stamps[0]:ZERO,stamps[-1]:ZERO,
+                  .78:(-4,0,-7*lead),1:ZERO})
+    c.rot('hump',hold(ZERO,(-3,14*lead,1)))
+    c.move('hump',hold(ZERO))
+    c.rot('head',{0:ZERO,.239:(5,35*lead,3),.5:(-6,-11*lead,-6*lead),
+                  .74:(2,-58*lead,5*lead),1:ZERO})
+    c.rot('jaw',{0:(-15,0,0),.29:(-35,0,0),.59:(-13,0,0),1:(-15,0,0)})
+    c.rot('bed',{0:ZERO,.247:(0,6*lead,-3*lead),.541:(0,-8*lead,12*lead),.79:(0,11*lead,-7*lead),1:ZERO})
+    for s,n in SIDES:
+        active=lead==s
+        c.rot('arm_'+n,hold((25,0,0) if active else (6,0,-9*s),(13 if active else 0,0,-12*s)))
+        c.move('arm_'+n,hold((0,-.7,-3) if active else ZERO))
+        c.rot('elbow_'+n,hold(ZERO if active else (-13,0,4*s)))
+        c.rot('paw_'+n,hold(ZERO if active else (17,0,2*s),(-14,0,7*s)))
+        c.rot('thigh_'+n,hold((6,8*s,0),(10,0,5*s)))
+        c.rot('heel_'+n,hold((-6,-7*s,0)))

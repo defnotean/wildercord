@@ -388,7 +388,7 @@ moult and a second crown of rock around your new position after the scree. Stand
 
 ### Timbermaul Bear
 
-A great brown bear half again a bear's size, moss grown thick on its back, a ridge of dark hackles down its spine and old
+A scarred cinnamon bear with five ivory hooks on each paw, carrying a bed of moss, shelf mushrooms and broken spruce.
 claw scars down its flanks. A champion, a step above the other elites: 480 health, 10 armour, and a red boss bar.
 
 **Where:** alone and rarely in the taigas. It follows the server's [monster]({{ '/world/monsters/' | relative_url }})
@@ -402,12 +402,17 @@ fights.
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Rake** | A paw drawn up and out to one side | It rakes the paw across its front, from the side it was raised on. Back off out of reach, or get behind it. |
+| **Rake** | The raised shoulder pulls back and spruce bends beneath the claws | Only the passing paw hits. Retreat, or step in behind the moving claw tips. |
 | **Snap** | Head drawn back, jaws wide | It lunges and snaps down a short lane before it. Step aside. |
 | **Crush** | Reared up tall | It crushes down on a fan before it, and slows whoever it catches. Get out of the fan, or hit it hard while it's up: a heavy blow **topples** it onto its back for 2.5 seconds. |
 | **Pounce** | Crouched low, rump wiggling, a spot marked | It leaps 3 to 10 blocks onto the spot. Leave it. It lies **sprawled** 1.7 seconds after. |
-| **Charge** | Head down, pawing the ground | It charges 15 blocks along a line. Step aside. If it runs into a tree or a wall it stands **dazed** 2.2 seconds. |
-| **Log** | Claws hooked under a mossy trunk, straining | It heaves the log out of the forest floor and rolls it down a wide lane. Jump it. |
+| **Charge** | It paws the soil and a gust moves through the undergrowth | Step aside once the plants lift. A collision leaves it dazed for 2.2 seconds. Cover also stops the pounce. |
+| **Log** | A strip of moss and shelf mushrooms bends down | Jump the rolling trunk. A tree catching either end will stop it. |
+| **Falling birch** | The tall snag pitches forward | Leave the falling trunk, then jump the crown. Roused, it rolls the trunk sideways at the end. |
+| **Crosscut** | Shoulders turn one at a time | Two rakes cross. Dodge past one paw at a time. When roused, leave the patch between them before the headbutt. |
+| **Shelf bloom** | The ear twitches and spores rise | Crouch to pass under the cloud, then move away from the den. Jump the root tips that follow after its roar. |
+| **Windfall** | Splinters stir on one side of your feet | Two limbs fall across the same patch. When roused the bear pulls the outer edges in. Step into the middle or get clear. |
+| **Root ball** | The bear heaves with both paws | Move away from the first clump, then jump the next. When roused it sends high splinters from the first clump. Duck between jumps. |
 | **Dig** | Rump up, head down, scrabbling (only when you're behind it) | It kicks a spray of earth and stones back: Blindness and Slowness. Get out from behind it. |
 
 - Toppled, sprawled or dazed, it takes **half again** as much. Pinning someone, a quarter more.

@@ -143,6 +143,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.CanopyGalleryTest"]
   },
+  "timber-forms": {
+    "description": "Timbermaul both moods, two claw sweeps, jump clearance, toppling and full-width log collision.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.TimberGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

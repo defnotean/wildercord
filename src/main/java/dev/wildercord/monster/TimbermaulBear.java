@@ -10,7 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.LeapArc;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -75,8 +78,9 @@ public class TimbermaulBear extends EliteMonster {
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(TimbermaulBear.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Boolean> ROUSED = SynchedEntityData.defineId(TimbermaulBear.class, EntityDataSerializers.BOOLEAN);
 	private static final int MOVES = TimbermaulRules.MOVES;
-	private static final DustParticleOptions MARK = new DustParticleOptions(0x6B4A2B, 1.3F), LOCKED = new DustParticleOptions(0xB0413E, 1.3F),
-		MOSS = new DustParticleOptions(0x5E7F3A, 1.1F), DAZE = new DustParticleOptions(0xF2D45C, 0.9F);
+	private static final DustParticleOptions MOSS = new DustParticleOptions(0x5E7F3A, 1.1F), DAZE = new DustParticleOptions(0xF2D45C, 0.9F);
+	private @Nullable EncounterExchange branch;
+	private @Nullable LeapArc bound;
 	/** The log it sends rolling: this long and this thick. */
 	private static final float LOG_SPAN = (float) (2 * TimbermaulRules.LOG_WIDTH), LOG_GIRTH = 0.9F;
 
@@ -266,6 +270,8 @@ public class TimbermaulBear extends EliteMonster {
 		}
 		logs(level);
 		switch (move()) {
+			case TimbermaulRules.FELL,TimbermaulRules.REND,TimbermaulRules.SPORES,TimbermaulRules.CROSSING,
+					TimbermaulRules.SCATTER -> windthrow(level,target);
 			case TimbermaulRules.BLUFF -> bluff(level, target);
 			case TimbermaulRules.RAKE -> rake(level, target);
 			case TimbermaulRules.SNAP -> snap(level, target);
@@ -438,13 +444,77 @@ public class TimbermaulBear extends EliteMonster {
 		deck.played(move);
 	}
 
+	void mood(boolean angry) {
+		roused=angry;
+		entityData.set(ROUSED,angry);
+	}
+
+	private void windthrow(ServerLevel level,@Nullable LivingEntity target) {
+		hold();
+		face(dir);
+		if(branch==null || since()>=branch.pattern().duration()){
+			branch=null;
+			settle();
+			return;
+		}
+		var contact=branch.advance(level,this,target,since());
+		if(contact==null)return;
+		sound(level,position(),switch(contact.beat().omen()){
+			case SPORE -> SoundEvents.SNIFFER_DIGGING;
+			case CLAW -> SoundEvents.POLAR_BEAR_WARNING;
+			default -> SoundEvents.WOOD_BREAK;
+		},1.65F,.57F+contact.index()*.145F);
+		for(var p:prey(level,22)){
+			if(!contact.hits(p) || !hasLineOfSight(p))continue;
+			if(hit(level,p,contact.beat().share()*(move()==TimbermaulRules.SPORES?7:9)))
+				contact.impact(this,p);
+		}
+	}
+
+	/** The first point where the whole trunk no longer fits, including
+	 * a tree that catches just one end of the rolling log. */
+	private boolean catches(ServerLevel level,Vec3 at,Vec3 way){
+		Vec3 side=new Vec3(-way.z,0,way.x);
+		for(int i=-5;i<=5;i++){
+			var edge=at.add(side.scale(i*(TimbermaulRules.LOG_WIDTH-.24)/5));
+			var box=new net.minecraft.world.phys.AABB(edge.x-.24,edge.y+.06,edge.z-.24,
+				edge.x+.24,edge.y+LOG_GIRTH,edge.z+.24);
+			if(level.getBlockCollisions(this,box).iterator().hasNext())return true;
+		}
+		return false;
+	}
+
+	private void crossing(ServerLevel level,Vec3 start,double length,double half,Omen look,int life,boolean low){
+		var endpoint=start.add(dir.scale(length));
+		for(double t=.5;t<length;t+=.5){
+			var at=start.add(dir.scale(t));
+			if((low && catches(level,at,dir)) || level.getBlockCollisions(this,
+				new net.minecraft.world.phys.AABB(at.add(-.12,.74,-.12),at.add(.12,1.17,.12))).iterator().hasNext()){
+				endpoint=at;
+				break;
+			}
+		}
+		look.path(level,start,endpoint,half,low?Height.FLOOR:Height.FULL,0xe89f4e,life,false);
+	}
+
+	private LeapArc leapTo(Vec3 end){
+		return new LeapArc(position(),end,TimbermaulRules.POUNCE_ARC,TimbermaulRules.POUNCE_FLIGHT);
+	}
+
 	/** Starts a move off the deck, facing its prey (the dig keeps its back to them); false if it can't be made from here. */
-	private boolean begin(ServerLevel level, LivingEntity target, int move) {
+	boolean begin(ServerLevel level,LivingEntity target,int move) {
 		if (move != TimbermaulRules.DIG) {
 			faceTo(target);
 		}
 		from = position();
 		again = false;
+		var form=Windthrow.of(move,roused);
+		if(form!=null){
+			pose(move,form.contact(0),form.duration());
+			branch=new EncounterExchange(form,level,this,target,position(),21,roused?0xff934a:0xffc86e);
+			sound(level,position(),SoundEvents.POLAR_BEAR_WARNING,1.33F,.53F);
+			return true;
+		}
 		switch (move) {
 			case TimbermaulRules.RAKE -> {
 				entityData.set(SIDE, random.nextBoolean() ? 1 : -1);
@@ -463,10 +533,9 @@ public class TimbermaulBear extends EliteMonster {
 				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.5F);
 			}
 			case TimbermaulRules.POUNCE -> {
-				spot = within(target.position(), TimbermaulRules.pounceLength(distanceTo(target)));
-				if (Math.abs(spot.y - getY()) > 3 || !level.noCollision(this, getBoundingBox().move(spot.subtract(position())))) {
-					return false;
-				}
+				var goal=leap(level,target);
+				if(goal==null)return false;
+				spot=goal;
 				int tell = roused ? TimbermaulRules.ROUSED_POUNCE_TELL : TimbermaulRules.POUNCE_TELL;
 				pose(move, tell, tell + TimbermaulRules.POUNCE_FLIGHT + TimbermaulRules.POUNCE_RECOVER);
 				sound(level, position(), SoundEvents.HOGLIN_ANGRY, 1.3F, 0.5F);
@@ -505,40 +574,37 @@ public class TimbermaulBear extends EliteMonster {
 	/** The rake: a paw drawn back on one side and swept across its front; roused, the other paw backhands after. */
 	private void rake(ServerLevel level, @Nullable LivingEntity target) {
 		hold();
-		long s = since();
-		int tell = tell(), side = side();
-		if (target != null && s < tell - 3) {
-			faceTo(target);
-		}
+		long s=since();
+		int tell=tell(),side=side();
+		if(target!=null && s<tell-10)faceTo(target);
 		face(dir);
-		if (s < tell) {
-			// The arc it will sweep, the side the paw starts from marked red.
-			if (s % 3 == 0) {
-				for (int a = -80; a <= 80; a += 20) {
-					boolean start = side * a >= 50;
-					particle(level, arcAt(a, TimbermaulRules.RAKE_REACH * 0.85), start || s >= tell - 3 ? LOCKED : MARK);
-				}
+		if(s<tell) {
+			// The first claw bends the spruce toward the outside of
+			// the turn. The last print stays lit until the paw arrives.
+			if(s==tell-10)for(int t=0;t<TimbermaulRules.RAKE_SWEEP;t++){
+				var a=TimberRake.tip(position(),dir,side,t);
+				var b=TimberRake.tip(position(),dir,side,t+1);
+				Omen.CLAW.path(level,a.add(0,-.735,0),b.add(0,-.735,0),.47,Height.FULL,0xffb265,11+t,false);
 			}
 			return;
 		}
-		long into = s - tell;
-		if (into < TimbermaulRules.RAKE_SWEEP) {
-			double swept = TimbermaulRules.swept(into);
-			if (into == 0) {
-				sound(level, position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, 0.55F);
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.2F, 0.9F);
+		int into=(int)(s-tell);
+		if(into<TimbermaulRules.RAKE_SWEEP){
+			if(into==0){
+				sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.4F,.55F);
+				sound(level,position(),SoundEvents.POLAR_BEAR_WARNING,1.2F,.9F);
 			}
-			Vec3 paw = arcAt(side * (90 - swept), 2.2).add(0, 1.0, 0);
-			level.sendParticles(ParticleTypes.SWEEP_ATTACK, paw.x, paw.y, paw.z, 1, 0, 0, 0, 0);
-			Vec3 right = new Vec3(-dir.z, 0, dir.x);
-			for (LivingEntity victim : prey(level, TimbermaulRules.RAKE_REACH + 1)) {
-				Vec3 to = victim.position().subtract(position());
-				double off = Math.toDegrees(Math.atan2(to.dot(right), to.dot(dir)));
-				if (!struck.contains(victim.getUUID()) && TimbermaulRules.rakes(to.horizontalDistance(), off, side, swept)
-					&& hit(level, victim, TimbermaulRules.RAKE_DAMAGE)) {
+			var before=TimberRake.tip(position(),dir,side,into);
+			var now=TimberRake.tip(position(),dir,side,into+1);
+			Omen.CLAW.tube(level,before,now,.26,0xffcc78,4,true);
+			Vec3 right=new Vec3(-dir.z,0,dir.x);
+			for(var victim:prey(level,TimbermaulRules.RAKE_REACH+1)){
+				if(struck.contains(victim.getUUID()) || !hasLineOfSight(victim)
+						|| !TimberRake.clips(position(),dir,side,into,victim.getBoundingBox()))continue;
+				if(hit(level,victim,TimbermaulRules.RAKE_DAMAGE)){
 					struck.add(victim.getUUID());
-					shove(victim, right.scale(-side * TimbermaulRules.RAKE_THROW).add(dir.scale(0.3)), 0.3);
-					sound(level, victim.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.7F);
+					shove(victim,right.scale(-side*TimbermaulRules.RAKE_THROW).add(dir.scale(.3)),.3);
+					sound(level,victim.position(),SoundEvents.PLAYER_ATTACK_STRONG,1,.7F);
 				}
 			}
 			return;
@@ -568,9 +634,8 @@ public class TimbermaulBear extends EliteMonster {
 			}
 			face(dir);
 			from = position();
-			if (s % 3 == 0) {
-				line(level, from, dir, TimbermaulRules.SNAP_LENGTH, s >= tell - TimbermaulRules.SNAP_LOCK ? LOCKED : MARK);
-			}
+			if(s==tell-TimbermaulRules.SNAP_LOCK)crossing(level,from,TimbermaulRules.SNAP_LENGTH,
+				TimbermaulRules.SNAP_WIDTH,Omen.CLAW,TimbermaulRules.SNAP_LOCK+TimbermaulRules.SNAP_LUNGE,false);
 			return;
 		}
 		long into = s - tell;
@@ -586,7 +651,8 @@ public class TimbermaulBear extends EliteMonster {
 			Vec3 right = new Vec3(-dir.z, 0, dir.x);
 			for (LivingEntity victim : prey(level, TimbermaulRules.SNAP_LENGTH + 2)) {
 				Vec3 rel = victim.position().subtract(from);
-				if (!struck.contains(victim.getUUID()) && TimbermaulRules.inLane(rel.dot(dir), rel.dot(right), reach, TimbermaulRules.SNAP_WIDTH)
+				if(!struck.contains(victim.getUUID()) && hasLineOfSight(victim) && rel.dot(dir)>=travelled-.5
+					&& TimbermaulRules.inLane(rel.dot(dir),rel.dot(right),reach,TimbermaulRules.SNAP_WIDTH)
 					&& Math.abs(victim.getY() - getY()) < 2.5 && hit(level, victim, TimbermaulRules.SNAP_DAMAGE)) {
 					struck.add(victim.getUUID());
 					shove(victim, dir.scale(0.6), 0.25);
@@ -614,23 +680,17 @@ public class TimbermaulBear extends EliteMonster {
 		long s = since();
 		int tell = tell();
 		if (s < tell) {
-			if (target != null && s < tell - 4) {
+			if(target!=null && s<tell-9){
 				faceTo(target);
 			}
 			face(dir);
-			if (s % 3 == 0) {
-				ParticleOptions mark = s >= tell - 4 ? LOCKED : MARK;
-				for (int a = -70; a <= 70; a += 10) {
-					particle(level, arcAt(a, TimbermaulRules.CRUSH_RADIUS), mark);
-				}
-				for (double r = 1; r < TimbermaulRules.CRUSH_RADIUS; r += 1) {
-					particle(level, arcAt(-70, r), mark);
-					particle(level, arcAt(70, r), mark);
-				}
-			}
+			if(s==tell-9)Omen.TAIGA.fan(level,position(),dir,0,TimbermaulRules.CRUSH_RADIUS,
+				Math.toDegrees(Math.acos(TimbermaulRules.CRUSH_ARC)),Height.FULL,0xffce73,10,false);
 			return;
 		}
 		if (s == tell) {
+			Omen.CLAW.fan(level,position(),dir,0,TimbermaulRules.CRUSH_RADIUS,
+				Math.toDegrees(Math.acos(TimbermaulRules.CRUSH_ARC)),Height.FULL,0xffb858,7,true);
 			sound(level, position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6F, 0.7F);
 			sound(level, position(), groundSound(level, position()), 1.6F, 0.6F);
 			for (int a = -60; a <= 60; a += 20) {
@@ -643,7 +703,7 @@ public class TimbermaulBear extends EliteMonster {
 			for (LivingEntity victim : prey(level, TimbermaulRules.CRUSH_RADIUS + 1)) {
 				Vec3 to = victim.position().subtract(position());
 				if (TimbermaulRules.inFan(to.horizontalDistance(), dir.dot(flat(to, dir))) && Math.abs(to.y) < 2.5
-					&& hit(level, victim, TimbermaulRules.CRUSH_DAMAGE)) {
+					&& hasLineOfSight(victim) && hit(level,victim,TimbermaulRules.CRUSH_DAMAGE)) {
 					shove(victim, flat(to, dir).scale(0.4), TimbermaulRules.CRUSH_LIFT);
 					victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TimbermaulRules.CRUSH_SLOW, 1), this);
 				}
@@ -664,7 +724,7 @@ public class TimbermaulBear extends EliteMonster {
 	/** Where a pounce at its prey would come down, if it can get there: else null. */
 	private @Nullable Vec3 leap(ServerLevel level, LivingEntity target) {
 		Vec3 at = within(target.position(), TimbermaulRules.pounceLength(distanceTo(target)));
-		boolean clear = Math.abs(at.y - getY()) <= 3 && level.noCollision(this, getBoundingBox().move(at.subtract(position())));
+		boolean clear=Math.abs(at.y-getY())<=3 && leapTo(at).clear(level,this);
 		return clear ? at : null;
 	}
 
@@ -683,8 +743,11 @@ public class TimbermaulBear extends EliteMonster {
 			dir = flat(spot.subtract(position()), dir);
 			face(dir);
 			from = position();
-			if (s % 2 == 0) {
-				ring(level, spot, TimbermaulRules.POUNCE_RADIUS, s >= tell - TimbermaulRules.POUNCE_LOCK ? LOCKED : MARK);
+			if(s==tell-TimbermaulRules.POUNCE_LOCK){
+				bound=leapTo(spot);
+				int life=TimbermaulRules.POUNCE_LOCK+TimbermaulRules.POUNCE_FLIGHT;
+				Omen.CLAW.field(level,spot,0,TimbermaulRules.POUNCE_RADIUS,Height.FULL,0xffbb5d,life,false);
+				Omen.TAIGA.field(level,from,0,1.46,Height.FLOOR,0xb4bf43,TimbermaulRules.POUNCE_LOCK,false);
 			}
 			if (s % 4 == 0) {
 				dirt(level, position().subtract(dir.scale(0.8)), 4, 0.4, 0.05);
@@ -698,9 +761,10 @@ public class TimbermaulBear extends EliteMonster {
 				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.7F);
 				dirt(level, from, 14, 0.6, 0.15);
 			}
-			double t = Math.min(1, (into + 1.0) / TimbermaulRules.POUNCE_FLIGHT);
-			setPos(from.lerp(spot, t).add(0, Math.sin(t * Math.PI) * TimbermaulRules.POUNCE_ARC, 0));
-			setDeltaMovement(Vec3.ZERO);
+			if(bound==null || !bound.advance(level,this,(int)into+1)){
+				crash(level);
+				return;
+			}
 			face(dir);
 			if (into == TimbermaulRules.POUNCE_FLIGHT - 1) {
 				land(level, target);
@@ -716,7 +780,7 @@ public class TimbermaulBear extends EliteMonster {
 	/** Coming down from a pounce: whoever is under it struck, then a second leap (roused), a sprawl (missed) or a breath. */
 	private void land(ServerLevel level, @Nullable LivingEntity target) {
 		noPhysics = false;
-		setPos(spot);
+		Omen.CLAW.field(level,spot,0,TimbermaulRules.POUNCE_RADIUS,Height.FULL,0xfca962,6,true);
 		sound(level, spot, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.3F, 0.85F);
 		sound(level, spot, groundSound(level, spot), 1.5F, 0.6F);
 		dirt(level, spot, 30, 1.2, 0.2);
@@ -724,7 +788,7 @@ public class TimbermaulBear extends EliteMonster {
 		for (LivingEntity victim : prey(level, TimbermaulRules.POUNCE_RADIUS + 1)) {
 			Vec3 to = victim.position().subtract(spot);
 			if (TimbermaulRules.inRing(to.horizontalDistance(), to.y, TimbermaulRules.POUNCE_RADIUS)
-				&& hit(level, victim, TimbermaulRules.POUNCE_DAMAGE)) {
+				&& hasLineOfSight(victim) && hit(level,victim,TimbermaulRules.POUNCE_DAMAGE)) {
 				shove(victim, flat(to, dir).scale(0.6), 0.4);
 				caught = true;
 			}
@@ -754,9 +818,9 @@ public class TimbermaulBear extends EliteMonster {
 			}
 			face(dir);
 			from = position();
-			if (s % 3 == 0) {
-				line(level, from, dir, TimbermaulRules.CHARGE_LENGTH, s >= tell - TimbermaulRules.CHARGE_LOCK ? LOCKED : MARK);
-			}
+			if(s==tell-TimbermaulRules.CHARGE_LOCK)
+				crossing(level,from,TimbermaulRules.CHARGE_LENGTH,TimbermaulRules.CHARGE_WIDTH,
+					Omen.TAIGA,TimbermaulRules.CHARGE_LOCK+TimbermaulRules.CHARGE_RUN,false);
 			if (s % 5 == 0) {
 				// Pawing the ground, a forefoot dragged back.
 				dirt(level, position().add(dir.scale(1.0)), 6, 0.3, 0.12);
@@ -781,7 +845,7 @@ public class TimbermaulBear extends EliteMonster {
 				Vec3 rel = victim.position().subtract(position());
 				double along = rel.dot(dir), across = rel.dot(right);
 				if (!struck.contains(victim.getUUID()) && along > -0.5 && along < 2.2 && Math.abs(across) <= TimbermaulRules.CHARGE_WIDTH
-					&& Math.abs(rel.y) < 2.5 && hit(level, victim, TimbermaulRules.CHARGE_DAMAGE)) {
+					&& Math.abs(rel.y)<2.5 && hasLineOfSight(victim) && hit(level,victim,TimbermaulRules.CHARGE_DAMAGE)) {
 					struck.add(victim.getUUID());
 					// Tossed off the side it stood to, and on along the way it runs.
 					shove(victim, right.scale(across >= 0 ? 0.9 : -0.9).add(dir.scale(0.6)), 0.5);
@@ -810,6 +874,7 @@ public class TimbermaulBear extends EliteMonster {
 
 	/** Run headlong into a tree or a wall: bark and stone fly, leaves come down, and it stands dazed. */
 	private void crash(ServerLevel level) {
+		noPhysics=false;
 		hold();
 		Vec3 front = position().add(dir.scale(1.4)).add(0, 1, 0);
 		BlockState struckBlock = level.getBlockState(BlockPos.containing(front));
@@ -857,13 +922,9 @@ public class TimbermaulBear extends EliteMonster {
 				faceTo(target);
 			}
 			face(dir);
-			if (s % 3 == 0) {
-				ParticleOptions mark = until <= TimbermaulRules.LOG_LOCK ? LOCKED : MARK;
-				Vec3 right = new Vec3(-dir.z, 0, dir.x);
-				Vec3 start = position().add(dir.scale(1.5));
-				line(level, start.add(right.scale(TimbermaulRules.LOG_WIDTH)), dir, TimbermaulRules.LOG_LENGTH, mark);
-				line(level, start.add(right.scale(-TimbermaulRules.LOG_WIDTH)), dir, TimbermaulRules.LOG_LENGTH, mark);
-			}
+			if(until==TimbermaulRules.LOG_LOCK)
+				crossing(level,position().add(dir.scale(1.5)),TimbermaulRules.LOG_LENGTH,TimbermaulRules.LOG_WIDTH,
+					Omen.TAIGA,TimbermaulRules.LOG_LOCK+28,true);
 			if (s % 4 == 0) {
 				sound(level, position(), SoundEvents.ROOTED_DIRT_BREAK, 1.0F, 0.7F);
 				dirt(level, position().add(dir.scale(1.4)), 5, 0.6, 0.1);
@@ -913,7 +974,8 @@ public class TimbermaulBear extends EliteMonster {
 			Log log = it.next();
 			log.rolled += TimbermaulRules.LOG_SPEED;
 			Vec3 next = floor(log.from.add(log.way.scale(log.rolled)));
-			if (!log.shown.isAlive() || next.y > log.startY + 1.2 || log.rolled >= TimbermaulRules.LOG_LENGTH) {
+			if(!log.shown.isAlive() || next.y>log.startY+1.2 || log.rolled>=TimbermaulRules.LOG_LENGTH
+					|| catches(level,next,log.way)){
 				Vec3 at = log.at.add(0, 0.5, 0);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_LOG.defaultBlockState()),
 					at.x, at.y, at.z, 30, LOG_SPAN / 3, 0.3, LOG_SPAN / 3, 0.15);
@@ -968,7 +1030,7 @@ public class TimbermaulBear extends EliteMonster {
 		long s = since();
 		int tell = tell();
 		LivingEntity target = getTarget();
-		if (target != null && s < tell - 3) {
+		if(target!=null && s<tell-9){
 			// It keeps its back to them as they go round, its rump square on them.
 			dir = flat(position().subtract(target.position()), dir);
 		}
@@ -976,16 +1038,8 @@ public class TimbermaulBear extends EliteMonster {
 		double cone = roused ? TimbermaulRules.ROUSED_DIG_CONE : TimbermaulRules.DIG_CONE;
 		int half = (int) Math.toDegrees(Math.acos(-cone));
 		if (s < tell) {
-			if (s % 3 == 0) {
-				ParticleOptions mark = s >= tell - 3 ? LOCKED : MARK;
-				for (int a = 180 - half; a <= 180 + half; a += 10) {
-					particle(level, arcAt(a, TimbermaulRules.DIG_RANGE), mark);
-				}
-				for (double r = 1.5; r < TimbermaulRules.DIG_RANGE; r += 1) {
-					particle(level, arcAt(180 - half, r), mark);
-					particle(level, arcAt(180 + half, r), mark);
-				}
-			}
+			if(s==tell-9)Omen.TAIGA.fan(level,position(),dir.scale(-1),0,TimbermaulRules.DIG_RANGE,
+				half,Height.FULL,0xcf9d5a,9+TimbermaulRules.DIG_SPRAY,false);
 			if (s % 3 == 1) {
 				dirt(level, position().add(dir.scale(1.2)), 5, 0.4, 0.1);
 			}
@@ -1012,7 +1066,7 @@ public class TimbermaulBear extends EliteMonster {
 			for (LivingEntity victim : prey(level, TimbermaulRules.DIG_RANGE + 1)) {
 				Vec3 to = victim.position().subtract(position());
 				if (!struck.contains(victim.getUUID()) && TimbermaulRules.inSpray(to.horizontalDistance(), dir.dot(flat(to, dir)), roused)
-					&& Math.abs(to.y) < 2.5 && hit(level, victim, TimbermaulRules.DIG_DAMAGE)) {
+					&& Math.abs(to.y)<2.5 && hasLineOfSight(victim) && hit(level,victim,TimbermaulRules.DIG_DAMAGE)) {
 					struck.add(victim.getUUID());
 					shove(victim, flat(to, dir).scale(0.3), 0.1);
 					victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), this);
@@ -1032,14 +1086,13 @@ public class TimbermaulBear extends EliteMonster {
 		long s = since();
 		int tell = tell();
 		if (s < tell) {
-			if (target != null && s < tell - 4) {
+			if(target!=null && s<tell-10){
 				faceTo(target);
 				spot = floor(position().add(dir.scale(TimbermaulRules.HUG_AHEAD)));
 			}
 			face(dir);
-			if (s % 2 == 0) {
-				ring(level, spot, TimbermaulRules.HUG_RADIUS, s >= tell - 4 ? LOCKED : MARK);
-			}
+			if(s==tell-10)Omen.CLAW.field(level,spot,0,TimbermaulRules.HUG_RADIUS,Height.FULL,
+				0xffcf75,10+TimbermaulRules.HUG_FALL,false);
 			return;
 		}
 		face(dir);
@@ -1051,7 +1104,7 @@ public class TimbermaulBear extends EliteMonster {
 			for (LivingEntity victim : prey(level, TimbermaulRules.HUG_AHEAD + TimbermaulRules.HUG_RADIUS + 1)) {
 				Vec3 to = victim.position().subtract(spot);
 				double across = to.horizontalDistance();
-				if (TimbermaulRules.inRing(across, to.y, TimbermaulRules.HUG_RADIUS) && across < best) {
+				if(across<best && TimbermaulRules.inRing(across,to.y,TimbermaulRules.HUG_RADIUS) && hasLineOfSight(victim)) {
 					caught = victim;
 					best = across;
 				}
@@ -1116,12 +1169,11 @@ public class TimbermaulBear extends EliteMonster {
 		hold();
 		face(dir);
 		long s = since();
-		if (s < TimbermaulRules.ROAR_TELL && s % 3 == 0) {
-			ring(level, position(), TimbermaulRules.ROAR_RADIUS, s >= TimbermaulRules.ROAR_TELL - 4 ? LOCKED : MARK);
-		}
+		if(s==1)Omen.TAIGA.field(level,position(),0,TimbermaulRules.ROAR_RADIUS,Height.FULL,
+			0xffb560,TimbermaulRules.ROAR_TELL,false);
 		if (s == TimbermaulRules.ROAR_TELL) {
-			roused = true;
-			entityData.set(ROUSED, true);
+			mood(true);
+			Omen.CLAW.field(level,position(),0,TimbermaulRules.ROAR_RADIUS,Height.FULL,0xffb759,7,true);
 			sound(level, position(), SoundEvents.RAVAGER_ROAR, 2.0F, 0.7F);
 			sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.45F);
 			level.sendParticles(MOSS, getX(), getY() + 1.5, getZ(), 30, 1.6, 0.6, 1.6, 0.2);
@@ -1148,26 +1200,6 @@ public class TimbermaulBear extends EliteMonster {
 		return floor(position().add(dir.scale(Math.cos(a) * reach)).add(right.scale(Math.sin(a) * reach)));
 	}
 
-	private void particle(ServerLevel level, Vec3 at, ParticleOptions mark) {
-		level.sendParticles(mark, at.x, at.y + 0.15, at.z, 1, 0.05, 0, 0.05, 0);
-	}
-
-	/** A line marked on the ground out along a way. */
-	private void line(ServerLevel level, Vec3 start, Vec3 way, double length, ParticleOptions mark) {
-		for (double d = 0; d <= length; d += 0.8) {
-			particle(level, floor(start.add(way.scale(d))), mark);
-		}
-	}
-
-	/** A ring marked on the ground about a point. */
-	private void ring(ServerLevel level, Vec3 at, double radius, ParticleOptions mark) {
-		int count = Math.max(12, (int) (radius * 8));
-		double turn = random.nextDouble() * Math.PI * 2;
-		for (int i = 0; i < count; i++) {
-			double a = turn + i * Math.PI * 2 / count;
-			level.sendParticles(mark, at.x + Math.cos(a) * radius, at.y + 0.15, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
-		}
-	}
 
 	/** Whoever it may strike within a reach of it. */
 	private List<LivingEntity> prey(ServerLevel level, double range) {

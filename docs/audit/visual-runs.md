@@ -134,3 +134,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `a10342e178958ef6c6d2ee8f43e970cf9cde394d` | canopy-forms | passed | 147 | `5f0662e1-3c90-455a-a70e-3c00122a1728` |
 | `a10342e178958ef6c6d2ee8f43e970cf9cde394d` | dune-forms | passed | 148 | `ca309d6b-71ce-486f-87ad-5f291e259178` |
 | `a10342e178958ef6c6d2ee8f43e970cf9cde394d` | regalia-gallery | passed | 89 | `05b3078a-4625-4458-9e6b-1533a3965206` |
+| `822cb874148dd0f3f10edd107601e9b954941bd2` | regalia-gallery | passed | 88 | `c7462bc7-277e-4df3-9976-e27e0683adb6` |
+| `822cb874148dd0f3f10edd107601e9b954941bd2` | omen-gallery | passed | 94 | `3931913b-9a61-4a10-9717-8bf82801c637` |
+| `822cb874148dd0f3f10edd107601e9b954941bd2` | canopy-forms | passed | 147 | `72f857d1-1f59-435a-9685-d5d59820fe78` |

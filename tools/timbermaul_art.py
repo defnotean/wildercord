@@ -8,23 +8,7 @@ LANG = {
  'entity.wildercord.timbermaul_bear': 'Timbermaul Bear',
  'item.wildercord.timbermaul_bear_spawn_egg': 'Timbermaul Bear Spawn Egg',
  'guide.wildercord.timbermaul_bear.hint': 'Moss on its back and old claw scars down its flanks. It stood up when it saw me, and huffed.',
- 'guide.wildercord.timbermaul_bear': 'A great brown bear of the taigas, one of the champions of the wilds, half again a bear\'s '
-                                     'size, with moss grown thick on its back and a ridge of dark hackles down its spine. '
-                                     'Come near and it stands up and huffs; back off and it lets you be. Fight it and it '
-                                     'never makes the same move twice running. It draws a paw up and out to one side and '
-                                     'rakes it across its front: back off, or get behind it. It draws its head back, jaws '
-                                     'wide, and snaps down a short lane before it: step aside. It rears up tall and crushes '
-                                     'down on a fan before it: get out of the fan, or strike it hard while it is up and '
-                                     'topple it onto its back, where your blows land half again as hard. It crouches with '
-                                     'its rump wiggling and pounces on a marked spot: leave the spot, and it lies sprawled '
-                                     'where it lands. It lowers its head and paws the ground, then charges along a line: '
-                                     'step aside, and if it runs into a tree or a wall it stands dazed. It tears a '
-                                     'mossy log out of the forest floor and sends it rolling down a wide lane: jump it. '
-                                     'Stand behind it and it digs and kicks a spray of earth and stones back at you: get '
-                                     'out from behind it. Half beaten it rears and roars, shoving all about it back, and '
-                                     'fights on roused, quicker, its hackles up and its moves in pairs; and now it rears '
-                                     'with its forelegs spread wide and falls on whoever stands before it, pinning them and '
-                                     'mauling. Strike it hard to break free, or back away before it falls.',
+ 'guide.wildercord.timbermaul_bear': 'A cinnamon bear under a load of moss, mushrooms and split spruce. It stands up and huffs before a fight. Give it fourteen blocks and let it settle. If you stay, watch the high shoulder. Slip behind the claws as they pass. The other paw can come back after a roar. Step away from the snap and low rush. A tree can stop a charge or pounce, leaving the bear dazed. Leave its paw prints before it lands. A heavy blow when it rises to crush or hug will topple it. Jump the rolling log and avoid the kicked soil behind it. The falling birch sheds a low crown. Crosscut rakes two diagonals. Duck the spores, then move away from its den. Two limbs fall across the same patch in a windfall. A second root ball follows you. Once it roars, watch for a third strike from the first place. Hit it hard to free a pinned friend.',
 }
 
 FUR = ramp("#24160D", "#382416", "#4E3320", "#68472C", "#84603C")

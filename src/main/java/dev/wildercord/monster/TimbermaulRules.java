@@ -49,9 +49,10 @@ public final class TimbermaulRules {
 	/** Half beaten: reared and roaring, throwing everyone back. Once. */
 	public static final int ROAR = 14;
 	/** Every pose it has. */
-	public static final int MOVES = ROAR + 1;
+	public static final int FELL = 15, REND = 16, SPORES = 17, CROSSING = 18, SCATTER = 19;
+	public static final int MOVES = SCATTER + 1;
 	/** The moves it chooses among while fighting. */
-	public static final int[] PICKS = {RAKE, SNAP, CRUSH, POUNCE, CHARGE, LOG, DIG, HUG};
+	public static final int[] PICKS = {RAKE, SNAP, CRUSH, POUNCE, CHARGE, LOG, DIG, HUG, FELL, REND, SPORES, CROSSING, SCATTER};
 	public static final int MEMORY = 4;
 
 	/** It notices whoever comes this near, or only this near from someone sneaking, and gives up on prey this far off. */
@@ -64,10 +65,10 @@ public final class TimbermaulRules {
 	public static final int REST = 16, ROUSED_REST = 8;
 
 	/** The rake: its paw raised this long, swept across its front over this long; roused, a backhand the other way after. */
-	public static final int RAKE_TELL = 14, ROUSED_RAKE_TELL = 10, RAKE_SWEEP = 6, RAKE_BACK_TELL = 7, RAKE_RECOVER = 10;
+	public static final int RAKE_TELL = 18, ROUSED_RAKE_TELL = 14, RAKE_SWEEP = 6, RAKE_BACK_TELL = 12, RAKE_RECOVER = 10;
 	public static final double RAKE_REACH = 3.6, RAKE_DAMAGE = 8, RAKE_THROW = 0.9;
 	/** The snap: jaws gaping this long, its lane locked this long before, the lunge; roused, a second snap after. */
-	public static final int SNAP_TELL = 12, ROUSED_SNAP_TELL = 9, SNAP_LOCK = 3, SNAP_LUNGE = 5, SNAP_AGAIN_TELL = 7, SNAP_RECOVER = 12;
+	public static final int SNAP_TELL = 16, ROUSED_SNAP_TELL = 13, SNAP_LOCK = 9, SNAP_LUNGE = 5, SNAP_AGAIN_TELL = 11, SNAP_RECOVER = 12;
 	public static final double SNAP_LENGTH = 5, SNAP_WIDTH = 0.9, SNAP_STRIDE = 0.6, SNAP_DAMAGE = 9;
 	/** The crush: reared this long, then down on a fan before it; roused, it rears again at once and comes down once more. */
 	public static final int CRUSH_TELL = 20, ROUSED_CRUSH_TELL = 14, CRUSH_AGAIN_TELL = 10, CRUSH_RECOVER = 14;
@@ -77,15 +78,15 @@ public final class TimbermaulRules {
 	public static final double TOPPLE_BLOW = 6;
 	public static final int TOPPLED_TICKS = 50;
 	/** The pounce: crouched this long, its spot following its prey until this long before, the flight, and sprawled after a miss. */
-	public static final int POUNCE_TELL = 16, ROUSED_POUNCE_TELL = 12, POUNCE_AGAIN_TELL = 8, POUNCE_LOCK = 5, POUNCE_FLIGHT = 12;
+	public static final int POUNCE_TELL = 23, ROUSED_POUNCE_TELL = 18, POUNCE_AGAIN_TELL = 15, POUNCE_LOCK = 13, POUNCE_FLIGHT = 12;
 	public static final int SPRAWLED_TICKS = 34, POUNCE_RECOVER = 10;
 	public static final double POUNCE_NEAR = 3, POUNCE_REACH = 10, POUNCE_ARC = 2.5, POUNCE_RADIUS = 2.2, POUNCE_DAMAGE = 10;
 	/** The charge: pawing this long, its line locked this long before, then a run this fast for at most this long. */
-	public static final int CHARGE_TELL = 18, ROUSED_CHARGE_TELL = 12, CHARGE_AGAIN_TELL = 8, CHARGE_LOCK = 6, CHARGE_RUN = 22;
+	public static final int CHARGE_TELL = 22, ROUSED_CHARGE_TELL = 16, CHARGE_AGAIN_TELL = 14, CHARGE_LOCK = 12, CHARGE_RUN = 22;
 	public static final int DAZED_TICKS = 44, CHARGE_RECOVER = 14;
 	public static final double CHARGE_SPEED = 0.7, CHARGE_LENGTH = 15, CHARGE_WIDTH = 1.4, CHARGE_DAMAGE = 10;
 	/** The log: claws dug in this long, then the log rolls down a lane this wide at this pace; roused, a second one after. */
-	public static final int LOG_TELL = 18, ROUSED_LOG_TELL = 14, LOG_LOCK = 4, LOG_AGAIN = 14, LOG_RECOVER = 12;
+	public static final int LOG_TELL = 21, ROUSED_LOG_TELL = 18, LOG_LOCK = 12, LOG_AGAIN = 14, LOG_RECOVER = 12;
 	public static final double LOG_LENGTH = 16, LOG_WIDTH = 2.5, LOG_SPEED = 0.4, LOG_CLEAR = 0.6, LOG_DAMAGE = 7;
 	/** The dig: scrabbling this long, then kicking earth back down a cone for this long; roused, a wider cone. */
 	public static final int DIG_TELL = 14, ROUSED_DIG_TELL = 10, DIG_SPRAY = 10, DIG_RECOVER = 8;
@@ -127,6 +128,11 @@ public final class TimbermaulRules {
 			case LOG -> distance >= 4 && distance <= LOG_LENGTH - 2 ? 2 : 0;
 			case DIG -> behind && distance <= DIG_RANGE - 1 ? 4 : 0;
 			case HUG -> roused && distance <= HUG_AHEAD + HUG_RADIUS ? 2.5 : 0;
+			case FELL -> distance >= 3 && distance <= 9.5 ? (crowded?3:2.25) : 0;
+			case REND -> distance <= 4.8 && !behind ? 2.4 : 0;
+			case SPORES -> distance >= 2.5 && distance <= 7.8 ? (behind?1:1.6) : 0;
+			case CROSSING -> distance >= 4 && distance <= 12 ? 2.2 : 0;
+			case SCATTER -> distance >= 5 && distance <= 14 ? 2.2 : 0;
 			default -> 0;
 		};
 		return w;
@@ -149,7 +155,11 @@ public final class TimbermaulRules {
 	 */
 	public static boolean rakes(double across, double off, int from, double swept) {
 		double side = from * off;
-		return across <= RAKE_REACH && side <= 90 && side >= 90 - swept;
+		double leading=90-swept;
+		double trailing=leading+180.0/RAKE_SWEEP;
+		// A moving paw, including its girth, excluding the union of all
+		// the places it has been since the start of the attack.
+		return across<=RAKE_REACH && side<=Math.min(90,trailing+7) && side>=Math.max(-90,leading-7);
 	}
 
 	/** How far across its front the rake's paw has swept, so far into the sweep. */

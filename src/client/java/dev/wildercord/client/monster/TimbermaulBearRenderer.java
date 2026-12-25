@@ -4,6 +4,8 @@ import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.monster.TimbermaulBear;
+import dev.wildercord.monster.TimberRake;
+import dev.wildercord.monster.Windthrow;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 
@@ -13,7 +15,7 @@ import static dev.wildercord.monster.TimbermaulRules.*;
  * right shoulder independently. Long poses hold their planted contact. */
 public final class TimbermaulBearRenderer extends EncounterRenderer<TimbermaulBear> {
     public TimbermaulBearRenderer(EntityRendererProvider.Context context) {
-        super(context,"timbermaul_bear",.884F,1.46F);
+        super(context,"timbermaul_bear",TimberRake.SCALE,1.46F);
     }
 
     @Override protected void animate(TimbermaulBear e,View s,float partial) {
@@ -22,12 +24,17 @@ public final class TimbermaulBearRenderer extends EncounterRenderer<TimbermaulBe
         s.gaze=(e.roused()?.92F:.69F)+Mth.cos(t*.22F)*.079F;
         s.glow=.42F+.15F*Mth.sin(s.ageInTicks*.1F);
         if(move==IDLE)return;
+        var form=Windthrow.of(move,e.roused());
+        if(form!=null){
+            s.action=BeastRig.beat(form,t);
+            return;
+        }
         int clip=move==RAKE && e.side()>0?15:move;
         float at=BedrockGeoRig.strikeTime(t,tell);
         float strength=Math.min(1,t*.34F);
         switch(move) {
             case BLUFF -> at=Math.min(1,t/10)+.034F*Mth.sin(t*.52F);
-            case RAKE -> at=BedrockGeoRig.strikeTime(t,tell+RAKE_SWEEP/2);
+            case RAKE -> at=TimberRake.time(t,tell);
             case CRUSH,HUG -> at=BedrockGeoRig.strikeTime(t,tell+(move==HUG?HUG_FALL-1:0));
             case POUNCE -> at=t<tell?Math.min(.78F,.78F*t/Math.max(tell,1)):
                 .78F+.31F*Math.min(1,(t-tell)/POUNCE_FLIGHT);
