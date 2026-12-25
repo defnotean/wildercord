@@ -26,16 +26,16 @@ def kiln_widow():
         for k in range(5):
             u=2*pi*k/5+.19
             dx,dy=a*cos(u)+b*sin(u),b*cos(u)-a*sin(u)
-            if (dx-3.45)**2*.65+(dy-.4)**2<3.68:return 'cobalt',1+int(dx>=3)+int(dy<0)
+            if (dx-3.36)**2*.65+(dy-.4)**2<2.76:return 'cobalt',1+int(dx>=3)+int(dy<0)
         if y in (0,20):return 'brass',3-int(y>15)
-        if y==1 or y==19:return 'cobalt',2
-        if (y in (2,18) and x%5<=2) or (y==17 and x%5==1):return 'cobalt',3
-        if y>=10:
+        if y==1:return 'cobalt',1
+        if y==18 and x%7==1:return 'cobalt',2
+        if y>=10 and x>3:
             stem=round(7-4*sin((y-10)*.71))
             if x==stem:return 'cobalt',2
-            if abs(x-11)+abs(y-13)<3 or abs(x-2)+abs(y-15)<2:return 'cobalt',3
+            if abs(x-11)+abs(y-13)<2:return 'cobalt',3
         if x==[1,2,2,1,1,1,2,1][y%8] and y>4:return 'brass',2
-        return 'glaze',3 if x<6 and y<17 else (1 if x==14 else 2)
+        return 'glaze',4 if x<6 and y<17 else (2 if x==14 else 3)
 
     def brick(x,y):
         if (x+(y//4)*4)%7==0 or y%4==3:return 'kiln',2
@@ -67,11 +67,11 @@ def kiln_widow():
     fire=belly.joint('gate',0,23,-18.6)
     belly.box('kiln',0,18.07,-17.54,10.61,9.17,4.27,north='masonry')
     belly.box('crack',0,18.11,-19.74,7.91,6.87,.57)
-    belly.box('flame',0,17.39,-20.29,6.89,5.54,.62)
+    belly.box('flame',0,17.91,-20.29,8.47,6.32,.62)
     for i in range(5):
-        x=(i-2)*1.37
+        x=(i-2)*1.55
         belly.box('pupil',x,16.79,-20.67,.96,3.24+((i*5)%3),.34)
-        fire.box('iron',x,18.13,-21.1,.6,7.55,1.07)
+        fire.box('iron',x,18.13,-21.1,.49,7.55,.77)
     fire.box('brass',0,21.62,-21.12,7.72,.94,1.38)
     belly.box('kiln',0,14.23,-19.94,13.43,1.29,5.41)
     belly.box('brass',0,14.8,-22.26,13.77,1.02,1.61)
@@ -107,7 +107,7 @@ def kiln_widow():
     lid.box('flame',0,50.87,0,4.64,.98,4.64)
     for s,n in SIDES:
         wing=lid.joint('flue_'+n,s*8,34,6)
-        for i,(x,y,z,k) in enumerate([(10,45,8,4.5),(12,42,12,1.3),(15,38,5,4.7),(16,36,0,6)]):
+        for i,(x,y,z,k) in enumerate([(10,47,8,4.5),(12,42,12,1.3),(15,39,5,4.7),(16,36,0,6)]):
             bore=1.54 if i in (0,3) else 1.24
             wing.box('iron',s*x,(y+26)/2,z,bore*2,y-26,bore*2)
             wing.beam('iron',(s*x,y-.7,z),(s*(x+k),y+2.2,z),bore*2)
@@ -164,7 +164,7 @@ def kiln_widow():
         c=r.clip(name,span,True)
         c.sway('pot',(1.66*w,0,.9*w),.31)
         c.sway('pot',(0,.83*w,0),.09,cycles=2,move=True)
-        c.sway('gate',(0,.55,0),.06,(0,.55,0),cycles=3,move=True)
+        c.sway('gate',(0,.91,0),.06,(0,1.02,0),cycles=3,move=True)
         c.sway('lid',(0,.48,0),0,(0,.38,0),cycles=2,move=True)
         for i in range(8):
             c.sway('petal_'+str(i),flare(i,4.2*w),i*.123,flare(i,1.67))

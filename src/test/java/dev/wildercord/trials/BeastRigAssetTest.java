@@ -23,7 +23,7 @@ class BeastRigAssetTest {
         Map.entry("drowned_bell_warden",18),Map.entry("frost_wyrmling",17),
         Map.entry("lantern_bearer",16),Map.entry("hollow_matron",21),
         Map.entry("glass_cartographer",6),Map.entry("reed_crowned_ferryman",6),
-        Map.entry("hollow_bell",12),Map.entry("kiln_widow",12)
+        Map.entry("hollow_bell",12),Map.entry("kiln_widow",12),Map.entry("sandmaw_wyrm",16)
     );
 
     private JsonObject read(String path) throws Exception {
@@ -34,7 +34,9 @@ class BeastRigAssetTest {
     }
 
     @Test void noOrphansOrOffAtlasFaces() throws Exception {
-        for(String id:ROSTER.keySet()) {
+        var actors=new HashSet<>(ROSTER.keySet());
+        actors.add("rootcoil_serpent");
+        for(String id:actors) {
             var obj=read("models/entity/overhaul/"+id+".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
             var joints=new HashSet<String>();
             var desc=obj.getAsJsonObject("description");
@@ -102,6 +104,27 @@ class BeastRigAssetTest {
         assertTrue(walk.get("loop").getAsBoolean());
         assertTrue(walk.getAsJsonObject("bones").size()>=11);
         assertNotNull(getClass().getResource(ASSETS+"textures/entity/overhaul/ember_deer.png"));
+    }
+
+    @Test void aHingedViperClosesOverAnUnbrokenCoat() throws Exception {
+        var tracks=read("animations/entity/overhaul/rootcoil_serpent.animation.json").getAsJsonObject("animations");
+        for(var pose:List.of("watch","pin","lash","spray","plough","crown","wilt","grasp","sleep")) {
+            var bones=tracks.getAsJsonObject("animation.rootcoil_serpent."+pose).getAsJsonObject("bones");
+            for(var name:List.of("lower","tongue","fang_left","fang_right","hood_left","hood_right","ivy_left","ivy_right"))
+                assertTrue(bones.has(name),pose+" / "+name);
+        }
+        try(var stream=getClass().getResourceAsStream(ASSETS+"textures/entity/overhaul/forest_scales.png")){
+            var band=ImageIO.read(stream);
+            assertEquals(128,band.getWidth());
+            assertEquals(64,band.getHeight());
+            for(int y=0;y<64;y++)for(int x=0;x<128;x++)assertEquals(255,band.getRGB(x,y)>>>24);
+        }
+        for(String id:List.of("rootcoil_leaf","rootcoil_bloom")){
+            var geo=read("models/entity/overhaul/"+id+".geo.json").getAsJsonArray("minecraft:geometry")
+                .get(0).getAsJsonObject().getAsJsonArray("bones");
+            assertTrue(geo.get(0).getAsJsonObject().getAsJsonArray("cubes").size()>=10);
+            assertTrue(read("animations/entity/overhaul/"+id+".animation.json").has("animations"));
+        }
     }
 
     @Test void bodyTracksAndActionContactsAreDistinct() throws Exception {

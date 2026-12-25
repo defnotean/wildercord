@@ -173,7 +173,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     y0=(float)(contact.getLocation().y-y);
                     boolean lift=solid || surface==Surface.THICKET || surface==Surface.ORBIT ||
                         surface==Surface.LIVE || surface==Surface.DRAFT;
-                    if(lift && !quiet && !high && seed<(surface==Surface.LIVE?.16F:.33F)) {
+                    if(lift && !quiet && !high && seed<(surface==Surface.LIVE || surface==Surface.ACOUSTIC || surface==Surface.FIRED?.16F:.33F)) {
                         var state=level.getBlockState(contact.getBlockPos());
                         if(!state.isAir() && state.getFluidState().isEmpty()) {
                             ground=mc.getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
@@ -221,6 +221,9 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         for(var p:spots) {
             float depth=cx+p.x,across=cz+p.z;
             float alpha=fade*smooth((float)Math.sqrt(depth*depth+across*across+(cy+p.y)*(cy+p.y))*.87F);
+            // Fade a hanging veil by its actual distance to the eye,
+            // independent of the shadow on its floor several blocks below.
+            if(high)alpha*=smooth((Mth.sqrt(depth*depth+across*across)-.76F)*.42F);
             if(alpha<.01F) continue;
             float turn=p.angle+6.28F*p.seed;
             float flow=cycle(p.seed+elapsed*.048F);
@@ -257,16 +260,17 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         // Dark wet contact shadow, coloured bounce from the charged ground.
         flat(out,Print.SCORCH,GlowLayers.DARK,x,y,z,angle,p.size*1.19F,shadow,
             alpha*(high?.23F:under*(.76F+.24F*t)));
-        flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*1.27F,accent,
+        flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*(high?.65F:1.27F),accent,
             light*(.25F+.29F*t+.27F*crest));
-        if(high) flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*1.16F,color,
-            light*(.35F+.28F*t),true);
+        if(high) flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*.64F,color,
+            light*(.13F+.19F*t),true);
         // A broken stain is enough to join neighboring sites. Opaque
         // detail is concentrated at separated crests instead of tiled.
         boolean sprout=p.seed<(quiet?.23F:p.rim?.57F:.34F);
         if(!high && p.rock!=null) {
             float weight=(.28F+.62F*t+.37F*crest)*lift;
             float amount=(.065F+.121F*t+.03F*oscillation)*Math.min(1.3F,w*1.58F);
+            if(surface==Surface.FIRED || surface==Surface.ACOUSTIC)amount*=.66F;
             float h=amount*.56F+weight*(surface==Surface.ORBIT?.62F:.17F)+blast*lift;
             float spin=angle+time*(surface==Surface.ORBIT?.071F:.023F);
             float offset=blast*w*.74F;
@@ -280,12 +284,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 boolean glass=material==Omen.CHIME;
                 float turn=strip?-direction:p.angle;
                 float echo=(.5F+.5F*Mth.cos(12.56F*p.wave-time*(glass?.89F:.53F)));
-                float ring=.81F+.29F*echo+.08F*t+.21F*blast;
+                float ring=.71F+.27F*echo+.08F*t+.21F*blast;
                 int brass=safe(0xffbf63);
                 flat(out,Print.CHLADNI,GlowLayers.GLOW,x,top+.014F,z,turn,w*ring,
-                    glass?accent:color,light*(.78F+.46F*t+.51F*echo));
+                    glass?accent:color,light*(.57F+.34F*t+.41F*echo));
                 if(high)flat(out,Print.CHLADNI,GlowLayers.GLOW,x,top+.018F,z,turn,w*ring,
-                    hot,light*.91F,true);
+                    hot,light*.64F,true);
                 if(!sprout && (!p.rim || p.seed>.62F))break;
                 float jump=(.15F+.48F*echo+.37F*crest)*(.35F+.65F*t);
                 float h=(.08F+jump*(glass?.87F:.45F)+blast*.74F)*lift;

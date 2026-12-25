@@ -1,32 +1,86 @@
 package dev.wildercord.client.monster;
 
-import dev.wildercord.Wildercord;
+import dev.wildercord.client.render.BeastRig;
+import dev.wildercord.client.render.EncounterRenderer;
+import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.monster.SandmawWyrm;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.util.Mth;
+import static dev.wildercord.monster.SandmawRules.*;
 
-/** The Sandmaw Wyrm (see {@link SandmawWyrmModel}). Under the sand it casts no shadow. */
-public class SandmawWyrmRenderer extends WildMonsterRenderer<SandmawWyrm, SandmawWyrmModel> {
-	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Wildercord.id("sandmaw_wyrm"), "main");
+/** The whole stack arches toward the bite. Tunnelling and the buried
+ * part of a breach show through the surface disturbance alone. */
+public final class SandmawWyrmRenderer extends EncounterRenderer<SandmawWyrm> {
+    public SandmawWyrmRenderer(EntityRendererProvider.Context context) {
+        super(context,"sandmaw_wyrm",.91F,1.38F);
+    }
 
-	public SandmawWyrmRenderer(EntityRendererProvider.Context context) {
-		super(context, new SandmawWyrmModel(context.bakeLayer(LAYER)), 1.0F, Wildercord.id("textures/entity/sandmaw_wyrm.png"));
-	}
+    @Override protected float getShadowRadius(View s) {
+        return super.getShadowRadius(s)*s.opacity;
+    }
 
-	@Override
-	public void extractRenderState(SandmawWyrm wyrm, MonsterRenderState state, float partial) {
-		super.extractRenderState(wyrm, state, partial);
-		state.move = wyrm.move();
-		state.since = wyrm.since(partial);
-		state.tell = wyrm.tell();
-		state.roused = wyrm.roused();
-		for (int i = 0; i < state.moves.length; i++) {
-			state.moves[i] = wyrm.blend(i, partial);
-		}
-	}
+    @Override protected void animate(SandmawWyrm e,View s,float partial) {
+        float t=e.since(partial);
+        int m=e.move(), tell=e.tell();
+        boolean hot=e.roused();
+        s.glow=(hot?.91F:.61F)+Mth.sin(s.ageInTicks*.21F)*.09F;
+        s.gaze=.57F+.36F*Mth.cos(s.ageInTicks*.26F);
+        if(m==BURROW || m==RUMBLE || m==BREACH && t<tell) {
+            s.opacity=0;
+            return;
+        }
+        if(m==IDLE)return;
 
-	@Override
-	protected float getShadowRadius(MonsterRenderState state) {
-		return super.getShadowRadius(state) * (1 - state.veil);
-	}
+        float at=BedrockGeoRig.strikeTime(t,tell);
+        float weight=Math.min(1,t/3);
+        float pulse=Mth.sin(t*.42F);
+        switch(m) {
+            case DIVE -> {
+                float dive=Mth.clamp(t/(DIVE_TICKS*.63F),0,1);
+                at=.62F+.46F*dive;
+                s.offset=-4.5F*dive*dive;
+                if(dive>=1)s.opacity=0;
+            }
+            case ERUPT -> {
+                float rise=Mth.clamp(t/6,0,1);
+                s.offset=-4.22F*(1-rise)*(1-rise);
+                at=.67F+rise*.33F+Math.max(0,t-6)*.051F;
+                weight=1;
+            }
+            case GULP -> at=BedrockGeoRig.strikeTime(t,tell+GULP_PLUNGE);
+            case GULPED,CHOKING,STUCK,BEACHED -> {
+                at=.94F+.08F*pulse;
+                if(m==CHOKING || m==GULPED)s.roll=5*pulse;
+            }
+            case THRASH -> {
+                at=.83F+.19F*pulse;
+                s.roll=17*Mth.cos(t*.56F);
+            }
+            case SINKHOLE -> {
+                float snap=tell+(hot?ROUSED_SINK_PULL:SINK_PULL);
+                if(t<tell)at=t*.65F/Math.max(1,tell);
+                else if(t<snap-SINK_MARK)at=.68F+.11F*pulse;
+                else if(t<snap)at=1-.32F*(snap-t)/SINK_MARK;
+                else at=1+(t-snap)*.042F;
+                s.roll=pulse*7;
+            }
+            case SPIT,GEYSER -> {
+                int pace=m==SPIT?SPIT_GOUT:hot?ROUSED_GEYSER_EVERY:GEYSER_EVERY;
+                int count=m==SPIT?(hot?3:1):hot?ROUSED_GEYSER_COUNT:GEYSER_COUNT;
+                float end=tell+pace*(count-1);
+                if(t>=tell)at=t>=end?1+(t-end)*.05F:1-.22F*Mth.sin((t-tell)%pace/pace*Mth.PI);
+            }
+            case QUILLS -> {
+                if(hot && t>tell+3)at=BedrockGeoRig.strikeTime(t-tell-3,QUILL_AGAIN-3);
+            }
+            case BREACH -> {
+                float flight=Mth.clamp((t-tell)/BREACH_FLIGHT,0,1);
+                at=.49F+flight*.51F;
+                s.pitch=flight*22-10;
+                s.offset=-2.5F*(1-Mth.clamp(flight*6,0,1));
+            }
+            default -> {}
+        }
+        s.action=new BeastRig.Action("m"+m,at,weight);
+    }
 }

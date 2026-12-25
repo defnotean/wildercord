@@ -1,6 +1,11 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.render.BeastRig;
+import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.client.trials.BedrockGeoRig;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
 import dev.wildercord.aura.world.RootcoilSerpent;
 import dev.wildercord.aura.world.SerpentRules;
 import dev.wildercord.aura.world.SerpentSpine;
@@ -31,9 +36,11 @@ import java.util.WeakHashMap;
  * tree when nothing holds it up.
  */
 public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpent,SerpentRenderState> {
-	private static final Identifier SKIN=Wildercord.id("textures/entity/rootcoil_serpent/skin.png"),GLOW=Wildercord.id("textures/entity/rootcoil_serpent/glow.png");
+    private static final Identifier SKIN=Wildercord.id("textures/entity/overhaul/forest_scales.png");
+    private final BeastRig head=new BeastRig("rootcoil_serpent");
+    private final Foliage leaves=new Foliage("leaf"), blooms=new Foliage("bloom");
 	/** Texture size, the ring's sides, and how much wider than tall the body is. */
-	static final float TEX_W=384,TEX_H=128;
+    static final float TEX_W=128,TEX_H=64;
 	private static final int SIDES=8;
 	private static final double[] COS=new double[SIDES+1],SIN=new double[SIDES+1];
 	static{for(int k=0;k<=SIDES;k++){COS[k]=Math.cos(Math.PI*2*k/SIDES);SIN[k]=Math.sin(Math.PI*2*k/SIDES);}}
@@ -195,20 +202,88 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
 		super.submit(state,poseStack,collector,camera);
 		if(state.isInvisible || state.joints.length<6)return;
 		int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(state.hurt));
-		SerpentHead head=new SerpentHead(state);
-		collector.order(0).submitCustomGeometry(poseStack,RenderTypes.entityCutout(SKIN),(pose,buffer)->{
-			body(state,pose,buffer,overlay);
-			head.skin(pose,buffer,overlay,state.lights[0]);
-		});
-		collector.order(1).submitCustomGeometry(poseStack,RenderTypes.eyes(GLOW),(pose,buffer)->head.eyes(pose,buffer,overlay));
-	}
+        float[][] sides=frames(state.joints,state.joints.length/3);
+        collector.order(0).submitCustomGeometry(poseStack,RenderTypes.entityCutout(SKIN),
+            (pose,buffer)->body(state,sides,pose,buffer,overlay));
+        leaves.submit(state,sides,poseStack,collector,overlay,false);
+        blooms.submit(state,sides,poseStack,collector,overlay,true);
+
+        poseStack.pushPose();
+        poseStack.translate(state.joints[0],state.joints[1],state.joints[2]);
+        float yaw=(float)Math.atan2(-state.headX,-state.headZ);
+        float pitch=(float)Math.asin(Mth.clamp(state.headY,-1,1));
+        RenderCompat.rotate(poseStack,new Quaternionf().rotationYXZ(yaw,pitch,0));
+        String clip=switch(state.move) {
+            case SerpentRules.DORMANT, SerpentRules.RECOIL -> "sleep";
+            case SerpentRules.STRIKE, SerpentRules.TAIL_SWEEP -> "lash";
+            case SerpentRules.LUNGE, SerpentRules.TAIL_SLAM -> "pin";
+            case SerpentRules.CONSTRICT, SerpentRules.SQUEEZE -> "grasp";
+            case SerpentRules.HOOD_SPRAY -> "spray";
+            case SerpentRules.ROOT_LINE, SerpentRules.RING_COIL, SerpentRules.UNCOIL, SerpentRules.BURST -> "crown";
+            case SerpentRules.SUBMERGED, SerpentRules.DIVE -> state.hood>.46F?"spray":"plough";
+            case SerpentRules.RECOVER, SerpentRules.SPRAWLED, SerpentRules.BURIED -> "wilt";
+            default -> "watch";
+        };
+        boolean asleep=state.move==SerpentRules.DORMANT;
+        float amount=asleep?.88F:state.move==SerpentRules.WATCH?.47F:.87F+state.hood*.13F;
+        var jaws=new BeastRig.Action(clip,state.jaw,amount);
+        head.submit(poseStack,collector,state.lights[0],180,1.11F,state.hurt,!asleep,
+            state.ageInTicks,jaws,asleep?.27F:.68F,asleep?.21F:1);
+        poseStack.popPose();
+    }
+
+    /** Keep each whorl rigid and carry the frame along the spine. Submit
+     * all scales together, including the belly on a vertical neck. The
+     * tube below them is continuous through the coils and tail wrap. */
+    private static final class Foliage {
+        private final Identifier geo,animation,texture;
+        private BedrockGeoRig mesh;
+
+        Foliage(String name) {
+            String stem="entity/overhaul/rootcoil_"+name;
+            geo=Wildercord.id("models/"+stem+".geo.json");
+            animation=Wildercord.id("animations/"+stem+".animation.json");
+            texture=Wildercord.id("textures/"+stem+".png");
+        }
+
+        void submit(SerpentRenderState state,float[][] across,PoseStack stack,
+                    SubmitNodeCollector collector,int overlay,boolean bloom) {
+            if(mesh==null)mesh=BedrockGeoRig.load(geo,animation);
+            var rig=mesh;
+            collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(texture),(pose,out)->{
+                var local=new PoseStack();
+                var basis=new Matrix3f();
+                var facing=new Quaternionf();
+                var joints=state.joints;
+                int n=across.length;
+                for(int i=2;i<n-1;i++){
+                    if(bloom && i!=7 && i!=16 && i!=26 && i!=31)continue;
+                    int a=i*3-3,b=i*3+3;
+                    float[] t=norm(joints[a]-joints[b],joints[a+1]-joints[b+1],joints[a+2]-joints[b+2]);
+                    if(t==null)continue;
+                    float[] s=across[i];
+                    basis.set(s[0],s[1],s[2],
+                        s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0],
+                        -t[0],-t[1],-t[2]);
+                    facing.setFromNormalized(basis);
+                    if(bloom)facing.rotateZ(i%2==0?.63F:-.56F);
+                    local.last().set(pose);
+                    local.translate(joints[i*3],joints[i*3+1],joints[i*3+2]);
+                    RenderCompat.rotate(local,facing);
+                    float size=(float)SerpentSpine.radius(i)/14;
+                    float depth=bloom?size:Math.max(.028F,Math.min(.073F,size*1.2F));
+                    local.scale(size,size,depth);
+                    rig.poseAndSubmit("",0,null,0,0,local,out,state.lights[i],overlay,0xffffffff);
+                }
+            });
+        }
+    }
 
 	/** The tube: a flattened ring round each joint, joined to the next. Columns of the band run round the ring, dorsal at a quarter. */
-	private static void body(SerpentRenderState state,PoseStack.Pose pose,VertexConsumer buffer,int overlay){
+    private static void body(SerpentRenderState state,float[][] sides,PoseStack.Pose pose,VertexConsumer buffer,int overlay){
 		int n=state.joints.length/3;
 		int size=n*(SIDES+1)*3;
 		if(rings.length<size){rings=new float[size];normals=new float[size];}
-		float[][] sides=frames(state.joints,n);
 		for(int i=0;i<n;i++){
 			int a=Math.max(0,i-1),b=Math.min(n-1,i+1);
 			float[] t=norm(state.joints[a*3]-state.joints[b*3],state.joints[a*3+1]-state.joints[b*3+1],state.joints[a*3+2]-state.joints[b*3+2]);
@@ -227,8 +302,8 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
 		}
 		for(int i=0;i<n-1;i++){
 			float v0=(i%4)*16/TEX_H,v1=v0+16/TEX_H;
-			for(int k=0;k<SIDES;k++){
-				float u0=k*8/TEX_W,u1=(k+1)*8/TEX_W;
+            for(int k=0;k<SIDES;k++){
+                float u0=k*16/TEX_W,u1=(k+1)*16/TEX_W;
 				vertex(buffer,pose,(i*(SIDES+1)+k)*3,u0,v0,overlay,state.lights[i]);
 				vertex(buffer,pose,((i+1)*(SIDES+1)+k)*3,u0,v1,overlay,state.lights[i+1]);
 				vertex(buffer,pose,((i+1)*(SIDES+1)+k+1)*3,u1,v1,overlay,state.lights[i+1]);

@@ -71,6 +71,14 @@ def hollow_bell():
     belt(43,47,9.11,6.08,2.14,'patina')
     bell.box('iron',0,46.53,0,13.85,2.3,13.85)
     bell.box('core',0,41.15,0,15.5,3.11,15.5)
+    belt(17.72,18.68,14.64,14.66,.88,'call')
+    belt(17.04,18.59,13.48,13.97,1.18,'patina')
+    belt(16.39,17.38,12.51,12.99,1.48,'call')
+    belt(15.57,16.62,10.39,12,1.07,'gills')
+    belt(15.91,17.57,9.58,10,1.61,'call')
+    for i in range(8):
+        a=i*pi*.25
+        bell.box('gills',sin(a)*11.6,15.64-i%3*.51,-cos(a)*11.6,1.28,2.94+i%3*.76,1.07,ry=-i*45)
     belt(18.72,20,14,13.4,1.12,'iron')
     belt(20.06,25,13.33,10.89,.89,'core')
     belt(25.7,39,10.7,8,.8,'core')
@@ -203,11 +211,11 @@ def hollow_bell():
     for name,span,energy in [('idle',4.1,1),('walk',2.74,2.3)]:
         c=r.clip(name,span,True)
         c.sway('bell',(3.9*energy,2.2,4.5*energy))
-        c.sway('bell',(0,1.36*energy,0),.18,cycles=2,move=True)
+        c.sway('bell',(0,1.83*energy,0),.18,(0,2.75,0),cycles=2,move=True)
         for s,n in SIDES:
             p=.25*s
             c.sway('arch_'+n,(0,2.4*energy,s*2.5),p)
-            c.sway('arch_'+n,(.88*s,1.45*energy,.65),p+.23,move=True)
+            c.sway('arch_'+n,(.88*s,1.45*energy,.65),p+.23,(s*2.64,0,0),move=True)
             c.sway('spoke_'+n,(5,0,s*4),p+.41)
             c.sway('vault_'+n,(2,0,s*1.14),.42)
             for k in range(2):

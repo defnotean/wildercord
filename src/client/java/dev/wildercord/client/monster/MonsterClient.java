@@ -49,7 +49,6 @@ public final class MonsterClient {
 		ModelLayerRegistry.registerModelLayer(DripfangLurkerRenderer.LAYER, DripfangLurkerModel::createLayer);
 		ModelLayerRegistry.registerModelLayer(GlowlureAnglerRenderer.LAYER, GlowlureAnglerModel::createLayer);
 		ModelLayerRegistry.registerModelLayer(BloomclawMantisRenderer.LAYER, BloomclawMantisModel::createLayer);
-		ModelLayerRegistry.registerModelLayer(SandmawWyrmRenderer.LAYER, SandmawWyrmModel::createLayer);
 		ModelLayerRegistry.registerModelLayer(TimbermaulBearRenderer.LAYER, TimbermaulBearModel::createLayer);
 		ModelLayerRegistry.registerModelLayer(KarakuriSentinelRenderer.LAYER, KarakuriSentinelModel::createLayer);
 		ModelLayerRegistry.registerModelLayer(PaperLanternSpiritRenderer.LAYER, PaperLanternSpiritModel::createLayer);

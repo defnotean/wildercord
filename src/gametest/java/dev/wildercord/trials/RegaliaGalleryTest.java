@@ -27,6 +27,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         if (mob instanceof dev.wildercord.monster.SandmawWyrm wyrm) wyrm.holdPose(0);
         int move;
         if (mob instanceof dev.wildercord.monster.SandmawWyrm) move = dev.wildercord.monster.SandmawRules.IDLE;
+        else if (mob instanceof dev.wildercord.aura.world.RootcoilSerpent) move = dev.wildercord.aura.world.SerpentRules.HOOD_SPRAY;
         else if (mob instanceof dev.wildercord.aura.world.LanternBearer) move = dev.wildercord.aura.world.LanternBearerRules.WATCH;
         else if (mob instanceof dev.wildercord.aura.world.DrownedBellWarden) move = dev.wildercord.aura.world.BellWardenRules.WATCH;
         else if (mob instanceof dev.wildercord.aura.world.AshenStag) move = dev.wildercord.aura.world.AshenStagRules.WATCH;
@@ -225,6 +226,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "drowned_bell_warden" -> 12;
                         case "lantern_bearer" -> -5;
                         case "kiln_widow" -> 14;
+                        case "rootcoil_serpent" -> 4;
+                        case "sandmaw_wyrm" -> 32;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -244,7 +247,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     return (double)mob.getBbHeight();
                 });
                 double distance = switch(name) {
-                    case "rootcoil_serpent" -> 12;
+                    case "rootcoil_serpent" -> 8.84;
                     case "giant_elder","giant_colossus" -> 14;
                     case "giant_matriarch" -> 10;
                     case "glass_cartographer" -> 4.25;
@@ -255,7 +258,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "lantern_bearer" -> 4.48;
                     case "ashen_stag" -> 7.42;
                     case "thalassor","hollow_matron" -> 4.8;
-                    case "sandmaw_wyrm" -> 4.1;
+                    case "sandmaw_wyrm" -> 5.88;
                     case "reed_crowned_ferryman" -> 4.62;
                     case "drowned_bell_warden" -> 6.03;
                     case "kharvok" -> 5.56;
@@ -269,7 +272,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
                 double focus = switch (name) {
-                    case "rootcoil_serpent" -> 4.4;
+                    case "rootcoil_serpent" -> 2.99;
                     case "glass_cartographer" -> 1.65;
                     case "hollow_bell" -> 1.8;
                     case "kiln_widow" -> 1.57;
@@ -278,13 +281,15 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
                     case "frost_wyrmling" -> 1.92;
-                    case "sandmaw_wyrm" -> 1.56;
+                    case "sandmaw_wyrm" -> 1.95;
                     case "oathbound_halberdier","archivist" -> 1.7;
                     default -> height*.54;
                 };
                 double eye = focus + switch(name) {
                     case "reed_crowned_ferryman" -> .57;
                     case "hollow_bell" -> .21;
+                    case "rootcoil_serpent" -> 1.62;
+                    case "sandmaw_wyrm" -> .57;
                     case "kiln_widow" -> 1.17;
                     case "frost_wyrmling" -> 1.08;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;

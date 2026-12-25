@@ -86,7 +86,7 @@ public final class MonsterContent {
 	public static final EntityType<BloomclawMantis> BLOOMCLAW_MANTIS = monster("bloomclaw_mantis",
 		EntityType.Builder.of(BloomclawMantis::new, MobCategory.MONSTER).sized(0.7F, 1.0F).eyeHeight(0.85F));
 	public static final EntityType<SandmawWyrm> SANDMAW_WYRM = monster("sandmaw_wyrm",
-		EntityType.Builder.of(SandmawWyrm::new, MobCategory.MONSTER).sized(1.5F, 3.0F).eyeHeight(2.6F).clientTrackingRange(10));
+		EntityType.Builder.of(SandmawWyrm::new, MobCategory.MONSTER).sized(2.24F, 3.63F).eyeHeight(2.66F).clientTrackingRange(10));
 	public static final EntityType<TimbermaulBear> TIMBERMAUL_BEAR = monster("timbermaul_bear",
 		EntityType.Builder.of(TimbermaulBear::new, MobCategory.MONSTER).sized(1.8F, 2.0F).eyeHeight(1.6F).clientTrackingRange(10));
 	public static final EntityType<KarakuriSentinel> KARAKURI_SENTINEL = monster("karakuri_sentinel",
