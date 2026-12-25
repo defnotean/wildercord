@@ -79,7 +79,7 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 		BedrockGeoRig rig = rig();
 		String baseClip = state.walkAnimationSpeed > 0.08F ? "animation.cinder_warden.walk" : "animation.cinder_warden.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip = switch (state.move) {
+		String ordinaryClip = switch (state.move) {
 			case CinderWardenRules.FLARE -> "animation.cinder_warden.flare_roar";
 			case CinderWardenRules.VENT -> "animation.cinder_warden.vent";
 			case CinderWardenRules.SWEEP -> "animation.cinder_warden.chain_sweep";
@@ -92,9 +92,13 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 			default -> state.casting > .25F ? "animation.cinder_warden.flare_roar"
 				: (state.slamming > .25F ? "animation.cinder_warden.hammerfall" : null);
 		};
-		float actionSec = state.move >= CinderWardenRules.HAMMERFALL && state.move <= CinderWardenRules.FLARE
-			? BedrockGeoRig.strikeTime(state.since,state.tell) : Math.max(0,state.since/20F);
-		float actionWeight = actionClip == null ? 0 : Mth.clamp(state.since/3F,0,1);
+		float ordinaryTime = state.move >= CinderWardenRules.HAMMERFALL && state.move <= CinderWardenRules.FLARE
+			? BedrockGeoRig.strikeTime(state.since,state.tell + (state.move == CinderWardenRules.FLARE ? CinderWardenRules.FLARE_GATHER : 0)) : Math.max(0,state.since/20F);
+		float ordinaryWeight = ordinaryClip == null ? 0 : Mth.clamp(state.since/3F,0,1);
+		var form = dev.wildercord.cast.DungeonDance.warden(state.move, state.tell);
+		String actionClip = form == null ? ordinaryClip : "animation.cinder_warden." + form.clip(state.since);
+		float actionSec = form == null ? ordinaryTime : form.clipTime(state.since);
+		float actionWeight = form == null ? ordinaryWeight : form.weight(state.since);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		float flare = Math.max(Math.max(state.casting, state.slamming), Math.max(state.exposed, state.shifting));

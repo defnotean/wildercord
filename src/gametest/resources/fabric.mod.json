@@ -20,6 +20,7 @@
       "dev.wildercord.ocean.TrenchGalleryTest",
       "dev.wildercord.aura.world.BladeContactTest",
       "dev.wildercord.client.fx.OmenGalleryTest",
+      "dev.wildercord.cast.DungeonDanceGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

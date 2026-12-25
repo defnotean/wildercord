@@ -65,6 +65,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.client.fx.OmenGalleryTest"]
   },
+  "altar-forms": {
+    "description": "All sixteen Cinder Warden and Archivist moves, including both passes of the chain, cover, hazards, ink seats and counter tests.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.DungeonDanceGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

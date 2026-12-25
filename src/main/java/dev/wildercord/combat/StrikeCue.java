@@ -27,6 +27,10 @@ public record StrikeCue(Vec3 origin, Vec3 forward, StrikeField field) {
             if(area instanceof StrikeField.Band band) {
                 omen.field(level,point(band.x(),band.z(),0),band.inner(),band.outer(),
                     band.height(),color,ticks,impact);
+            } else if(area instanceof StrikeField.Fan fan) {
+                var aim=point(fan.across(),fan.along(),0).subtract(origin);
+                omen.fan(level,point(fan.x(),fan.z(),0),aim,fan.inner(),fan.outer(),fan.halfDegrees(),
+                    fan.height(),color,ticks,impact);
             } else if(area instanceof StrikeField.Lane lane) {
                 omen.path(level,point(lane.x(),lane.z(),0),point(lane.endX(),lane.endZ(),0),
                     lane.width(),lane.height(),color,ticks,impact);

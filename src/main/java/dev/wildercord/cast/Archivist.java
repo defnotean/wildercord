@@ -1,8 +1,10 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.content.ArchiveLecternBlockEntity;
 import dev.wildercord.content.RuneItem;
-import dev.wildercord.content.SigilOption;
 import dev.wildercord.content.WildercordItems;
 import dev.wildercord.player.Heart;
 import dev.wildercord.player.Spellbooks;
@@ -94,9 +96,7 @@ public class Archivist extends SpellcasterIllager {
 	private static final int VIOLET = 0xB8A0FF;
 	private static final int GOLD = 0xF5C46A;
 	private static final int PALE = 0xE8DCFF;
-	private static final int PAGE_COLOR = 0xF8EDCC;
 	private static final int INK = 0x4A3470;
-	private static final Vec3 UP = new Vec3(0, 1, 0);
 
 	/** Paper, for the pages torn from its tome. */
 	private static final ItemParticleOption PAGE = new ItemParticleOption(ParticleTypes.ITEM, Items.PAPER);
@@ -171,10 +171,8 @@ public class Archivist extends SpellcasterIllager {
 	private final long[] lastMade = new long[ArchivistRules.RESTS];
 	private boolean wasLocked;
 	private Component shownName;
-	/** What its tricks leave behind them: books about to land, rings rolling out, lines of ink running. */
+	private EncounterExchange dance;
 	private final List<Volley> volleys = new ArrayList<>();
-	private final List<Wave> waves = new ArrayList<>();
-	private final List<Lane> lanes = new ArrayList<>();
 	/** When the second volley of its last Cord is laid (0 for none). */
 	private long volleyAgainAt;
 	/** How far into each trick's pose, 0 to 1 (worked out on the client only). */
@@ -183,25 +181,6 @@ public class Archivist extends SpellcasterIllager {
 
 	/** Marks where books are about to fall, and who they have hit. */
 	private record Volley(List<Vec3> marks, long landAt, Set<UUID> struck) {
-	}
-
-	/** A ring of script rolling out along the floor. */
-	private static final class Wave {
-		private final Vec3 centre;
-		private final long began;
-		private final double speed;
-		private final Set<UUID> struck = new HashSet<>();
-		private double reached;
-
-		private Wave(Vec3 centre, long began, double speed) {
-			this.centre = centre;
-			this.began = began;
-			this.speed = speed;
-		}
-	}
-
-	/** A line of ink cut out across the floor; the lines of one slash share who they have hit. */
-	private record Lane(Vec3 from, Vec3 dir, long began, Set<UUID> struck) {
 	}
 
 	public Archivist(EntityType<? extends Archivist> type, Level level) {
@@ -300,9 +279,9 @@ public class Archivist extends SpellcasterIllager {
 				double a = rewriting * 0.45;
 				Vfx.emit(level, PAGE, c.add(Math.cos(a) * 1.4, 0.4 + Math.sin(rewriting * 0.3) * 0.4, Math.sin(a) * 1.4), 2, 0.1, 0.06);
 			}
-			// The new lines are written into the floor about it ring by ring, and a column of gold climbs out of it.
+			// Pages rise through successive shelves of the rewrite.
 			if (rewriting % 10 == 0) {
-				ElementFx.groundRing(level, position(), GOLD, 0.5, 6.0, 0.25, 16);
+				Omen.FOLIO.field(level, position(), 1, 5.72, Height.FULL, GOLD, 10, false);
 				Fx.sound(level, c, SoundEvents.ENCHANTMENT_TABLE_USE, 1.2F, 0.6F + (REWRITE_TICKS - rewriting) * 0.01F);
 			}
 			Vfx.emit(level, GOLD_DUST, position().add(0, 0.2 + (REWRITE_TICKS - rewriting) * 0.06, 0), 2, 0.25, 0.02);
@@ -312,7 +291,7 @@ public class Archivist extends SpellcasterIllager {
 				// Written: the new Cord bursts out of it in pages and light.
 				Vfx.radial(level, PAGE, c, 30, 0.45);
 				Vfx.radial(level, VIOLET_DUST, c, 40, 0.5);
-				ElementFx.groundRing(level, position(), VIOLET, 0.5, 9.0, 0.4, 14);
+				Omen.FOLIO.field(level, position(), 0, 9, Height.FULL, VIOLET, 10, true);
 				Sigils.flash(level, c, GOLD, 3.0F);
 				Fx.sound(level, c, SoundEvents.BOOK_PUT, 1.5F, 0.5F);
 				Fx.sound(level, c, SoundEvents.BELL_RESONATE, 1.0F, 0.8F);
@@ -412,7 +391,8 @@ public class Archivist extends SpellcasterIllager {
 		if (choice == ArchivistRules.SUNFALL) {
 			lastMade[ArchivistRules.SUNFALL] = now;
 			casting = DOMAIN_SECRET;
-			Sigils.target(level, CastEngine.ground(level, target.position().add(0, 1, 0)), 0xFF8A30, 7.0F, TELEGRAPH + 40);
+				Omen.SUN.field(level, CastEngine.ground(level, target.position().add(0, 1, 0)),
+					0, 7, Height.FULL, 0xff8a30, TELEGRAPH + 40, false);
 			updateName(Secrets.SUNFALL.name());
 			// Its circle spells Sunfall out, rune by rune, for anyone watching closely enough to learn it.
 			List<RuneDef> sunfall = Secrets.SUNFALL.runes();
@@ -473,12 +453,9 @@ public class Archivist extends SpellcasterIllager {
 		clearHazards();
 		Vec3 c = position();
 		tearPages(level);
-		Sigils.ground(level, c.add(0, 0.05, 0), 0xB8A0FF, 0xF5C46A, 4.0F, REWRITE_TICKS + 10);
-		Sigils.layer(level, c.add(0, 2.6, 0), new Vec3(0, 1, 0), SigilOption.RING, 0xF5C46A, 2.5F, REWRITE_TICKS + 10, 0.12F);
+		Omen.INK.field(level, c, 0, 4, Height.FULL, VIOLET, REWRITE_TICKS, false);
 		Vfx.radial(level, ParticleTypes.ENCHANT, c.add(0, 1.4, 0), 80, 0.9);
-		// The room's light is drawn in to it, and a beam of gold stands over it while it writes.
-		ElementFx.groundRing(level, c, VIOLET, 11.0, 0.5, 0.4, 20);
-		ElementFx.ray(level, c.add(0, 0.2, 0), c.add(0, 9, 0), GOLD, 0.35, REWRITE_TICKS);
+		Omen.FOLIO.tube(level, c, c.add(0, 8, 0), 1.62, GOLD, REWRITE_TICKS, false);
 		Fx.sound(level, c, SoundEvents.BOOK_PAGE_TURN, 1.5F, 0.5F);
 		Fx.sound(level, c, SoundEvents.EVOKER_PREPARE_WOLOLO, 1.5F, 0.6F);
 		Fx.sound(level, c, SoundEvents.BELL_RESONATE, 1.2F, 0.5F);
@@ -510,7 +487,7 @@ public class Archivist extends SpellcasterIllager {
 	// ------------------------------------------------------------------ its tricks
 
 	/** Starts trick {@code m} on {@code target}: its tell first, its name on the boss bar while it plays. */
-	private void beginMove(ServerLevel level, int m, LivingEntity target, boolean chained, long now) {
+	void beginMove(ServerLevel level, int m, LivingEntity target, boolean chained, long now) {
 		moveTarget = target;
 		moveChained = chained;
 		struck.clear();
@@ -520,7 +497,10 @@ public class Archivist extends SpellcasterIllager {
 		face(aim);
 		hold();
 		int tell = ArchivistRules.tell(m, chained);
-		pose(m, tell, tell + ArchivistRules.after(m), now);
+		var form = DungeonDance.library(m, tell);
+		pose(m, tell, form == null ? tell + ArchivistRules.after(m) : form.duration(), now);
+		dance = form == null ? null : new EncounterExchange(form, level, this, target == null ? this : target,
+			home == null ? position() : Vec3.atBottomCenterOf(home), ArchivistRules.ARENA, m == ArchivistRules.SNAP ? GOLD : VIOLET, aim);
 		lastMade[m] = now;
 	}
 
@@ -539,6 +519,7 @@ public class Archivist extends SpellcasterIllager {
 
 	/** Done with whatever trick or opening was under way. */
 	private void endMove() {
+		dance = null;
 		moveEpoch++;
 		move = 0;
 		moveTell = 0;
@@ -579,6 +560,7 @@ public class Archivist extends SpellcasterIllager {
 
 	/** The trick under way has run its course: into its opening, straight on into another (its last Cord), or a rest. */
 	private void moveDone(ServerLevel level, long now) {
+		dance = null;
 		int done = move;
 		int opening = ArchivistRules.opening(done);
 		if (opening != ArchivistRules.NONE) {
@@ -608,6 +590,10 @@ public class Archivist extends SpellcasterIllager {
 	/** What the trick under way does this tick, {@code moveSince} ticks in. */
 	private void moveTick(ServerLevel level, long now) {
 		int t = moveSince;
+		if (dance != null) {
+			turnLeaf(level, t);
+			return;
+		}
 		if (!ArchivistRules.open(move) && t <= moveTell) {
 			// It turns after its foe through the tell; an aimed trick stops turning a few ticks before it lands.
 			LivingEntity target = liveTarget(level);
@@ -619,10 +605,6 @@ public class Archivist extends SpellcasterIllager {
 		}
 		switch (move) {
 			case ArchivistRules.TOMES -> tomes(level, now, t);
-			case ArchivistRules.QUILL -> quill(level, now, t);
-			case ArchivistRules.RECITE -> recite(level, now, t);
-			case ArchivistRules.SNAP -> snap(level, t);
-			case ArchivistRules.ERASE -> erase(level, t);
 			case ArchivistRules.BIND -> bind(level, t);
 			case ArchivistRules.BOOKMARK -> bookmark(level, t);
 			case ArchivistRules.HUSH -> hush(level, t);
@@ -665,206 +647,62 @@ public class Archivist extends SpellcasterIllager {
 		}
 	}
 
-	/** Its quill drawn back while lines of ink run across the floor after its foe, gold once its aim settles; then slashed out. */
-	private void quill(ServerLevel level, long now, int t) {
-		int lines = ArchivistRules.quillLines(phase);
-		int lockAt = moveTell - ArchivistRules.QUILL_LOCK;
-		Vec3 feet = position();
-		if (t == 0) {
-			Fx.sound(level, feet, SoundEvents.SQUID_SQUIRT, 1.0F, 0.6F);
-		}
-		if (t == lockAt) {
-			Fx.sound(level, feet, SoundEvents.LODESTONE_COMPASS_LOCK, 1.4F, 1.2F);
-		}
-		if (t < moveTell && t % 2 == 0) {
-			DustParticleOptions dust = t >= lockAt ? GOLD_DUST : INK_DUST;
-			for (int i = 0; i < lines; i++) {
-				Vec3 dir = quillDir(i, lines);
-				for (double d = 1; d <= ArchivistRules.QUILL_REACH; d += 0.8) {
-					Vfx.emit(level, dust, feet.add(dir.scale(d)).add(0, 0.1, 0), 1, 0.05, 0);
-				}
-			}
-		}
-		if (t == moveTell) {
-			// The lines of one slash share who they have struck, so no one is cut twice by it.
-			Set<UUID> shared = new HashSet<>();
-			for (int i = 0; i < lines; i++) {
-				Vec3 dir = quillDir(i, lines);
-				lanes.add(new Lane(feet, dir, now, shared));
-				ElementFx.ray(level, feet.add(dir.scale(0.6)).add(0, 0.15, 0), feet.add(dir.scale(ArchivistRules.QUILL_REACH)).add(0, 0.15, 0),
-					GOLD, 0.25, 10);
-			}
-			Vfx.emit(level, ParticleTypes.SQUID_INK, tomeAt(), 10, 0.2, 0.05);
-			Fx.sound(level, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3F, 0.7F);
-			Fx.sound(level, feet, SoundEvents.EVOKER_FANGS_ATTACK, 1.0F, 1.3F);
+	/** A folded book passes the reader, snaps shut, then reopens.
+	 * Each contact has its own immutable page and height. */
+	private void turnLeaf(ServerLevel level, int t) {
+		var exchange = dance;
+		if (exchange == null) return;
+		face(aim);
+		LivingEntity target = liveTarget(level);
+		int age = t + 1;
+		var hit = exchange.advance(level, this, target == null ? this : target, age);
+		if (hit == null) return;
+		float force = switch (move) {
+			case ArchivistRules.QUILL -> (float) ArchivistRules.QUILL_DAMAGE;
+			case ArchivistRules.SNAP -> (float) ArchivistRules.SNAP_DAMAGE;
+			case ArchivistRules.RECITE -> (float) ArchivistRules.RECITE_DAMAGE;
+			default -> (float) ArchivistRules.ERASE_DAMAGE;
+		};
+		Vec3 at = hit.cue().origin();
+		Fx.sound(level, at, move == ArchivistRules.SNAP ? SoundEvents.CHISELED_BOOKSHELF_FALL
+			: move == ArchivistRules.RECITE ? SoundEvents.BELL_BLOCK : SoundEvents.BOOK_PAGE_TURN,
+			1.38F, .71F + .21F * hit.index());
+		Vfx.radial(level, PAGE, tomeAt(), 11, .37);
+		for (ServerPlayer p : foes(level, at, 15)) {
+			if (exchange != dance || !isAlive()) break;
+			if (!hit.hits(p)) continue;
+			strike(level, p, hit.damage(force));
+			if (move == ArchivistRules.ERASE && hit.index() == 1) wipe(level, p);
+			hit.impact(this, p);
 		}
 	}
 
-	/** Which way line {@code i} of {@code lines} runs: straight along its aim, or fanned either side of it. */
-	private Vec3 quillDir(int i, int lines) {
-		double off = lines == 1 ? 0 : (i - (lines - 1) / 2.0) * ArchivistRules.QUILL_SPREAD;
-		return aim.yRot((float) Math.toRadians(off));
-	}
-
-	/** Its tome raised high over its head while the words gather in to it; then it reads aloud and a ring of script rolls out. */
-	private void recite(ServerLevel level, long now, int t) {
-		Vec3 feet = position();
-		Vec3 tome = feet.add(0, 3.0, 0);
-		if (t == 0) {
-			Fx.sound(level, tome, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.2F, 0.8F);
-		}
-		if (t < moveTell) {
-			Vfx.emit(level, ParticleTypes.ENCHANT, tome, 6, 1.4, 0.6);
-			if (t % 2 == 0) {
-				// A ring of script drawn in toward its feet: where the one it reads will roll out from.
-				Vfx.ring(level, PALE_DUST, feet.add(0, 0.15, 0), 0.6 + 4.0 * (1 - t / (double) moveTell), 18);
-			}
-		}
-		if (t == moveTell) {
-			waves.add(new Wave(feet, now, ArchivistRules.RECITE_SPEED));
-			ElementFx.groundRing(level, feet, VIOLET, 0.3, ArchivistRules.RECITE_REACH, 0.5, (int) (ArchivistRules.RECITE_REACH / ArchivistRules.RECITE_SPEED));
-			Vfx.radial(level, PAGE, tome, 14, 0.3);
-			Fx.sound(level, tome, SoundEvents.BELL_RESONATE, 1.5F, 1.2F);
-			Fx.sound(level, tome, SoundEvents.ILLUSIONER_CAST_SPELL, 1.2F, 0.7F);
-		}
-		if (phase >= 3 && t == moveTell + ArchivistRules.RECITE_AGAIN) {
-			// Its last Cord reads a second line, faster.
-			waves.add(new Wave(feet, now, ArchivistRules.RECITE_SPEED_AGAIN));
-			ElementFx.groundRing(level, feet, GOLD, 0.3, ArchivistRules.RECITE_REACH, 0.5,
-				(int) (ArchivistRules.RECITE_REACH / ArchivistRules.RECITE_SPEED_AGAIN));
-			Fx.sound(level, tome, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5F, 1.4F);
-		}
-	}
-
-	/** Its tome thrust out and opened wide over a circle marked about it, the light drawn into the pages; then clapped shut. */
-	private void snap(ServerLevel level, int t) {
-		Vec3 feet = position();
-		Vec3 tome = tomeAt();
-		if (t == 0) {
-			Sigils.target(level, feet, VIOLET, (float) ArchivistRules.SNAP_RADIUS, moveTell + 2);
-			Fx.sound(level, tome, SoundEvents.BOOK_PAGE_TURN, 1.4F, 0.5F);
-		}
-		if (t < moveTell) {
-			if (t % 3 == 0) {
-				Vfx.ring(level, VIOLET_DUST, feet.add(0, 0.12, 0), ArchivistRules.SNAP_RADIUS, 28);
-			}
-			Vfx.emit(level, ParticleTypes.ENCHANT, tome, 4, 1.2, 0.4);
-			// In its last Cord the open pages pull at anyone near.
-			if (phase >= 3 && t % 4 == 0) {
-				pull(level);
-			}
-		}
-		if (t == moveTell) {
-			Fx.sound(level, tome, SoundEvents.BOOK_PUT, 2.0F, 0.5F);
-			Fx.sound(level, feet, SoundEvents.GENERIC_EXPLODE, 0.6F, 1.6F);
-			Sigils.flash(level, tome, PALE, 2.5F);
-			ElementFx.groundRing(level, feet, PALE, 0.5, ArchivistRules.SNAP_RADIUS + 0.5, 0.4, 8);
-			Vfx.radial(level, PAGE, tome, 20, 0.4);
-			for (ServerPlayer p : foes(level, feet, ArchivistRules.SNAP_RADIUS + 1)) {
-				double dx = p.getX() - getX();
-				double dz = p.getZ() - getZ();
-				if (!ArchivistRules.snapHits(Math.sqrt(dx * dx + dz * dz), p.getY() - getY()) || !struck.add(p.getUUID())) {
-					continue;
-				}
-				strike(level, p, ArchivistRules.SNAP_DAMAGE);
-				Vec3 away = flat(new Vec3(dx, 0, dz), aim);
-				Effects.push(p, away.scale(ArchivistRules.SNAP_PUSH).add(0, ArchivistRules.SNAP_LIFT, 0));
-			}
-		}
-	}
-
-	/** Its hand drawn across its body over a pale cone chalked on the floor before it; then it sweeps the hand out and wipes the cone. */
-	private void erase(ServerLevel level, int t) {
-		Vec3 feet = position();
-		int lockAt = moveTell - ArchivistRules.ERASE_LOCK;
-		double half = phase >= 3 ? ArchivistRules.ERASE_HALF_LATE : ArchivistRules.ERASE_HALF;
-		if (t == 0) {
-			Fx.sound(level, feet, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1.2F, 0.9F);
-		}
-		if (t == lockAt) {
-			Fx.sound(level, feet, SoundEvents.LODESTONE_COMPASS_LOCK, 1.4F, 0.8F);
-		}
-		if (t < moveTell && t % 2 == 0) {
-			DustParticleOptions dust = t >= lockAt ? GOLD_DUST : PALE_DUST;
-			// The cone's two edges and its far rim, chalked on the floor.
-			for (int s = -1; s <= 1; s += 2) {
-				Vec3 edge = aim.yRot((float) Math.toRadians(half * s));
-				for (double d = ArchivistRules.ERASE_NEAR; d <= ArchivistRules.ERASE_REACH; d += 0.9) {
-					Vfx.emit(level, dust, feet.add(edge.scale(d)).add(0, 0.1, 0), 1, 0.03, 0);
-				}
-			}
-			for (double a = -half; a <= half; a += 6) {
-				Vec3 rim = aim.yRot((float) Math.toRadians(a)).scale(ArchivistRules.ERASE_REACH);
-				Vfx.emit(level, dust, feet.add(rim).add(0, 0.1, 0), 1, 0.03, 0);
-			}
-		}
-		if (t == moveTell) {
-			ElementFx.slash(level, feet.add(0, 0.4, 0), UP, aim, PALE, 3.0, Math.toRadians(half * 2), 0.4, 1, 8);
-			ElementFx.slash(level, feet.add(0, 0.4, 0), UP, aim, PAGE_COLOR, 6.5, Math.toRadians(half * 2), 0.5, 1, 10);
-			for (double a = -half; a <= half; a += 10) {
-				Vec3 dir = aim.yRot((float) Math.toRadians(a));
-				Vfx.fling(level, PALE_DUST, feet.add(dir.scale(2)).add(0, 0.4, 0), dir, 0.6);
-			}
-			Fx.sound(level, feet, SoundEvents.BEACON_DEACTIVATE, 1.4F, 1.4F);
-			Fx.sound(level, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
-			Vec3 side = new Vec3(-aim.z, 0, aim.x);
-			for (ServerPlayer p : foes(level, feet, ArchivistRules.ERASE_REACH + 1)) {
-				Vec3 rel = p.position().subtract(feet);
-				double forward = rel.x * aim.x + rel.z * aim.z;
-				double across = rel.x * side.x + rel.z * side.z;
-				if (!ArchivistRules.cone(forward, across, rel.y, phase) || !struck.add(p.getUUID())) {
-					continue;
-				}
-				strike(level, p, ArchivistRules.ERASE_DAMAGE);
-				wipe(level, p);
-			}
-		}
-	}
-
-	/** Chains of script run from its hands to everyone it can see; when it pulls them taut, whoever it still sees is bound. */
+	/** A chain grows from each reader's assigned seat. Leave that seat or break sight
+	 * before the keys close. New arrivals never inherit somebody else's binding. */
 	private void bind(ServerLevel level, int t) {
-		Vec3 hands = position().add(0, 1.3, 0);
-		List<ServerPlayer> seen = new ArrayList<>();
+		double radius = 1.57;
+		if (t == 0) {
+			for (ServerPlayer p : foes(level, position(), ArchivistRules.BIND_RANGE)) {
+				if (!hasLineOfSight(p)) continue;
+				Vec3 seat = p.position();
+				stood.put(p.getUUID(), seat);
+				Omen.INK.field(level, seat, 0, radius + .3, Height.FULL, VIOLET, moveTell, false);
+				Omen.CHAIN.tube(level, seat.add(0, .04, 0), seat.add(0, 2.12, 0), .49, GOLD, moveTell, false);
+			}
+			Fx.sound(level, tomeAt(), SoundEvents.CHAIN_PLACE, 1.2F, .81F);
+		}
+		if (t != moveTell) return;
+		for (Vec3 seat : stood.values()) Omen.CHAIN.field(level, seat, 0, radius + .3, Height.FULL, GOLD, 6, true);
 		for (ServerPlayer p : foes(level, position(), ArchivistRules.BIND_RANGE)) {
-			if (hasLineOfSight(p)) {
-				seen.add(p);
-			}
-		}
-		if (t < moveTell) {
-			if (t % 6 == 0) {
-				Fx.sound(level, hands, SoundEvents.CHAIN_PLACE, 1.2F, 0.6F + t * 0.03F);
-			}
-			if (t % 2 == 0) {
-				// The links run out to each foe it sees, and turn gold as it is about to pull.
-				DustParticleOptions dust = t >= moveTell - 4 ? GOLD_DUST : VIOLET_DUST;
-				for (ServerPlayer p : seen) {
-					Vec3 to = p.getBoundingBox().getCenter();
-					Vec3 d = to.subtract(hands);
-					double length = d.length();
-					double reach = Math.min(length, length * (t + 2) / (double) Math.max(1, moveTell - 4));
-					for (double s = 0.6; s < reach; s += 0.7) {
-						Vfx.emit(level, dust, hands.add(d.scale(s / length)), 1, 0.02, 0);
-					}
-				}
-			}
-		}
-		if (t == moveTell) {
-			Fx.sound(level, hands, SoundEvents.CHAIN_HIT, 1.5F, 0.6F);
-			Fx.sound(level, hands, SoundEvents.ILLUSIONER_CAST_SPELL, 1.0F, 0.8F);
-			for (ServerPlayer p : seen) {
-				if (!struck.add(p.getUUID())) {
-					continue;
-				}
-				Vec3 to = p.getBoundingBox().getCenter();
-				ElementFx.ray(level, hands, to, GOLD, 0.12, 6);
-				Vfx.emit(level, GOLD_DUST, to, 10, 0.3, 0.02);
-				strike(level, p, ArchivistRules.BIND_DAMAGE);
-				p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ArchivistRules.BIND_SLOW, 1), this);
-				// In its last Cord the chains drag the bound in toward it.
-				if (phase >= 3) {
-					Vec3 in = flat(position().subtract(p.position()), aim.reverse());
-					Effects.push(p, in.scale(ArchivistRules.BIND_DRAW).add(0, 0.2, 0));
-				}
+			Vec3 seat = stood.get(p.getUUID());
+			if (seat == null || !hasLineOfSight(p)
+					|| !ArchivistRules.inMark(p.getX() - seat.x, p.getZ() - seat.z, p.getY() - seat.y, radius)) continue;
+			strike(level, p, ArchivistRules.BIND_DAMAGE);
+			p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ArchivistRules.BIND_SLOW, 1), this);
+			Fx.sound(level, seat, SoundEvents.CHAIN_HIT, 1.25F, 1.27F);
+			if (phase >= 3) {
+				Vec3 in = flat(position().subtract(p.position()), aim.reverse());
+				Effects.push(p, in.scale(ArchivistRules.BIND_DRAW).add(0, 0.2, 0));
 			}
 		}
 	}
@@ -882,16 +720,13 @@ public class Archivist extends SpellcasterIllager {
 		if (mark == null) {
 			return;
 		}
-		// The mark creeps after its foe until it stops: anyone who keeps moving outruns it.
-		if (t > 0 && t < lockAt && target != null) {
-			double[] to = ArchivistRules.creep(mark.x, mark.z, target.getX(), target.getZ());
-			mark = spot(level, to[0], to[1], Math.max(mark.y, target.getY()));
-		}
-		if (t < moveTell && t % 2 == 0) {
-			Vfx.ring(level, t >= lockAt ? GOLD_DUST : PALE_DUST, mark.add(0, 0.12, 0), ArchivistRules.BOOKMARK_RADIUS, 20);
+		if (t == 0) {
+			// A bookmark remembers the page it started on. The caster trades places with
+			// the mark, and opens its previous perch to anyone who read the throw.
+			Omen.FOLIO.field(level, mark, 0, ArchivistRules.BOOKMARK_RADIUS + .3, Height.FULL, GOLD, moveTell, false);
+			Omen.QUILL.tube(level, mark, mark.add(0, 4.25, 0), .55, PALE, moveTell, false);
 		}
 		if (t == lockAt) {
-			Sigils.target(level, mark, GOLD, (float) ArchivistRules.BOOKMARK_RADIUS, ArchivistRules.BOOKMARK_LOCK + 4);
 			Fx.sound(level, mark, SoundEvents.LODESTONE_COMPASS_LOCK, 1.4F, 1.0F);
 		}
 		if (t >= lockAt && t < moveTell) {
@@ -905,8 +740,7 @@ public class Archivist extends SpellcasterIllager {
 			if (level.noCollision(this, getDimensions(getPose()).makeBoundingBox(mark))) {
 				teleportTo(mark.x, mark.y, mark.z);
 			}
-			Sigils.flash(level, mark.add(0, 0.5, 0), GOLD, 3.0F);
-			ElementFx.groundRing(level, mark, GOLD, 0.3, ArchivistRules.BOOKMARK_RADIUS + 1.2, 0.4, 8);
+			Omen.FOLIO.field(level, mark, 0, ArchivistRules.BOOKMARK_RADIUS + .3, Height.FULL, GOLD, 8, true);
 			Vfx.radial(level, GOLD_DUST, mark.add(0, 0.5, 0), 30, 0.4);
 			Fx.sound(level, mark, SoundEvents.ENDER_EYE_DEATH, 1.4F, 0.8F);
 			Fx.sound(level, mark, SoundEvents.BOOK_PUT, 1.6F, 0.6F);
@@ -926,10 +760,7 @@ public class Archivist extends SpellcasterIllager {
 	private void hush(ServerLevel level, int t) {
 		Vec3 c = position();
 		if (t == 0) {
-			for (ServerPlayer p : foes(level, c, ArchivistRules.HUSH_RANGE)) {
-				Sigils.layer(level, p.position().add(0, 2.6, 0), UP, SigilOption.RING, PALE, 0.9F, moveTell + 2, 0.2F);
-			}
-			ElementFx.groundRing(level, c, PALE, ArchivistRules.HUSH_RANGE, 1.0, 0.3, moveTell);
+			Omen.FOLIO.field(level, c, 0, ArchivistRules.HUSH_RANGE, Height.HIGH, PALE, moveTell, false);
 			Fx.sound(level, c, SoundEvents.BEACON_POWER_SELECT, 1.2F, 0.6F);
 		}
 		if (t < moveTell && t % 4 == 0) {
@@ -942,7 +773,7 @@ public class Archivist extends SpellcasterIllager {
 			Sigils.flash(level, tomeAt(), PALE, 2.0F);
 			for (ServerPlayer p : foes(level, c, ArchivistRules.HUSH_RANGE)) {
 				stood.put(p.getUUID(), p.position());
-				Sigils.target(level, p.position(), PALE, 1.0F, ArchivistRules.HUSH_HOLD);
+				Omen.INK.field(level, p.position(), 0, ArchivistRules.HUSH_STEP, Height.FLOOR, PALE, 6, false);
 			}
 		}
 		if (t > moveTell) {
@@ -956,13 +787,15 @@ public class Archivist extends SpellcasterIllager {
 					stood.put(p.getUUID(), p.position());
 					continue;
 				}
-				if (t % 5 == 0) {
+				if ((t - moveTell) % 6 == 0) {
+					Omen.INK.field(level, was, 0, ArchivistRules.HUSH_STEP, Height.FLOOR, PALE,
+						Math.min(6, moveLeft), false);
 					Vfx.emit(level, PALE_DUST, p.position().add(0, 2.4, 0), 2, 0.15, 0);
 				}
 				if (ArchivistRules.moved(p.getX() - was.x, p.getZ() - was.z)) {
 					struck.add(p.getUUID());
 					strike(level, p, ArchivistRules.HUSH_DAMAGE);
-					ElementFx.ray(level, tomeAt(), p.getBoundingBox().getCenter(), PALE, 0.18, 6);
+					Omen.QUILL.field(level, p.position(), 0, 1.3, Height.FULL, PALE, 7, true);
 					Fx.sound(level, p.position(), SoundEvents.RESPAWN_ANCHOR_DEPLETE, 1.2F, 1.4F);
 				}
 			}
@@ -1016,9 +849,6 @@ public class Archivist extends SpellcasterIllager {
 			long left = volley.landAt() - now;
 			if (left > 0) {
 				for (Vec3 m : volley.marks()) {
-					if (left % 3 == 0) {
-						Vfx.ring(level, VIOLET_DUST, m.add(0, 0.12, 0), ArchivistRules.TOMES_RADIUS, 12);
-					}
 					// The books come into sight overhead just before they land.
 					if (left <= 6) {
 						Vfx.emit(level, BOOK, m.add(0, 1.0 + left * 0.8, 0), 1, 0.1, 0);
@@ -1031,7 +861,7 @@ public class Archivist extends SpellcasterIllager {
 			for (Vec3 m : volley.marks()) {
 				Vfx.emit(level, SHELF, m.add(0, 0.3, 0), 14, 0.5, 0.15);
 				Vfx.emit(level, BOOK, m.add(0, 0.4, 0), 4, 0.4, 0.1);
-				ElementFx.groundRing(level, m, VIOLET, 0.2, ArchivistRules.TOMES_RADIUS + 0.4, 0.3, 6);
+				Omen.FOLIO.field(level, m, 0, ArchivistRules.TOMES_RADIUS + .3, Height.FULL, VIOLET, 7, true);
 				if (landed < 3) {
 					Fx.sound(level, m, SoundEvents.BOOK_PUT, 1.4F, 0.6F + 0.1F * landed);
 					Fx.sound(level, m, SoundEvents.CHISELED_BOOKSHELF_FALL, 1.0F, 0.8F);
@@ -1047,51 +877,10 @@ public class Archivist extends SpellcasterIllager {
 				}
 			}
 		}
-		for (Wave wave : new ArrayList<>(waves)) {
-			double from = wave.reached;
-			double to = ArchivistRules.wave((int) (now - wave.began), wave.speed);
-			wave.reached = to;
-			int points = Mth.clamp((int) (to * 3), 10, 40);
-			Vfx.ring(level, VIOLET_DUST, wave.centre.add(0, 0.15, 0), to, points);
-			Vfx.ring(level, PALE_DUST, wave.centre.add(0, 0.55, 0), to, points);
-			for (ServerPlayer p : foes(level, wave.centre, to + 1.5)) {
-				double dx = p.getX() - wave.centre.x;
-				double dz = p.getZ() - wave.centre.z;
-				if (!ArchivistRules.crosses(Math.sqrt(dx * dx + dz * dz), from, to, p.getY() - wave.centre.y) || !wave.struck.add(p.getUUID())) {
-					continue;
-				}
-				strike(level, p, ArchivistRules.RECITE_DAMAGE);
-				Effects.push(p, flat(new Vec3(dx, 0, dz), aim).scale(0.6).add(0, 0.25, 0));
-			}
-			if (to >= ArchivistRules.RECITE_REACH) {
-				waves.remove(wave);
-			}
-		}
-		for (Lane lane : new ArrayList<>(lanes)) {
-			int elapsed = (int) (now - lane.began());
-			double front = ArchivistRules.quillFront(elapsed);
-			Vec3 dir = lane.dir();
-			Vec3 side = new Vec3(-dir.z, 0, dir.x);
-			for (ServerPlayer p : foes(level, lane.from(), front + 1.5)) {
-				Vec3 rel = p.position().subtract(lane.from());
-				double forward = rel.x * dir.x + rel.z * dir.z;
-				double across = rel.x * side.x + rel.z * side.z;
-				if (!ArchivistRules.lane(forward, across, rel.y, 0.5, front) || !lane.struck().add(p.getUUID())) {
-					continue;
-				}
-				strike(level, p, ArchivistRules.QUILL_DAMAGE);
-				Effects.push(p, dir.scale(0.4).add(0, 0.15, 0));
-			}
-			if (elapsed >= ArchivistRules.QUILL_GROW) {
-				lanes.remove(lane);
-			}
-		}
 	}
 
 	private void clearHazards() {
 		volleys.clear();
-		waves.clear();
-		lanes.clear();
 		volleyAgainAt = 0;
 	}
 
@@ -1108,14 +897,18 @@ public class Archivist extends SpellcasterIllager {
 			ServerPlayer p = near.get(i);
 			marks.add(spot(level, p.getX(), p.getZ(), p.getY()));
 		}
+		// Each pair falls on opposite ends of a shelf. Adjacent shelves alternate
+		// length. This leaves a corridor along the forward aisle.
+		Vec3 side = new Vec3(-aim.z, 0, aim.x);
 		for (int i = 0; i < scatter; i++) {
-			ServerPlayer p = near.get(level.getRandom().nextInt(marked));
-			double a = level.getRandom().nextDouble() * Math.PI * 2;
-			double r = ArchivistRules.TOMES_NEAR + level.getRandom().nextDouble() * (ArchivistRules.TOMES_FAR - ArchivistRules.TOMES_NEAR);
-			marks.add(spot(level, p.getX() + Math.cos(a) * r, p.getZ() + Math.sin(a) * r, p.getY()));
+			ServerPlayer p = near.get((i / 2) % marked);
+			double hand = i % 2 == 0 ? 1 : -1;
+			Vec3 at = p.position().add(side.scale(hand * (3.57 + .64 * (i / 2))))
+				.add(aim.scale((i / 2 - 1) * 3.66));
+			marks.add(spot(level, at.x, at.z, p.getY()));
 		}
 		for (Vec3 m : marks) {
-			Sigils.target(level, m, VIOLET, (float) ArchivistRules.TOMES_RADIUS, ArchivistRules.TOMES_FALL + 4);
+			Omen.FOLIO.field(level, m, 0, ArchivistRules.TOMES_RADIUS + .3, Height.FULL, VIOLET, ArchivistRules.TOMES_FALL, false);
 		}
 		Fx.sound(level, position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.8F);
 		volleys.add(new Volley(marks, now + ArchivistRules.TOMES_FALL, new HashSet<>()));
@@ -1190,19 +983,6 @@ public class Archivist extends SpellcasterIllager {
 		return position().add(-Mth.sin(yaw) * 0.62, 1.45, Mth.cos(yaw) * 0.62);
 	}
 
-	/** Its open pages pull at anyone near (though not anyone already at its feet). */
-	private void pull(ServerLevel level) {
-		for (ServerPlayer p : foes(level, position(), ArchivistRules.SNAP_PULL_RANGE)) {
-			double dx = getX() - p.getX();
-			double dz = getZ() - p.getZ();
-			double d = Math.sqrt(dx * dx + dz * dz);
-			if (d > 1.5) {
-				Effects.push(p, new Vec3(dx / d, 0, dz / d).scale(ArchivistRules.SNAP_PULL * 4));
-				Vfx.emit(level, ParticleTypes.ENCHANT, p.position().add(0, 1, 0), 3, 0.3, 0.1);
-			}
-		}
-	}
-
 	/** Wipes the longest of {@code player}'s blessings away (never a shield of absorption, nor one that never ends). */
 	private void wipe(ServerLevel level, ServerPlayer player) {
 		MobEffectInstance longest = null;
@@ -1263,7 +1043,7 @@ public class Archivist extends SpellcasterIllager {
 		Vfx.radial(level, ParticleTypes.REVERSE_PORTAL, from.add(0, 1.2, 0), 30, 0.3);
 		teleportTo(spot.x, spot.y, spot.z);
 		Vfx.radial(level, ParticleTypes.PORTAL, spot.add(0, 1.2, 0), 30, 0.4);
-		Sigils.send(level, SigilOption.flat(SigilOption.CIRCLE, 0xB8A0FF, 1.2F, 20, 0.15F), spot.add(0, 0.06, 0));
+			Omen.INK.field(level, spot, 0, 1.26, Height.FULL, VIOLET, 7, true);
 		Fx.sound(level, spot, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 0.7F);
 	}
 

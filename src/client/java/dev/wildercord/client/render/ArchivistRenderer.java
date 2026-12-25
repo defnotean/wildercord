@@ -72,7 +72,7 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 		BedrockGeoRig rig = rig();
 		String baseClip = state.walkAnimationSpeed > 0.08F ? "animation.archivist.walk" : "animation.archivist.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip = switch (state.move) {
+		String ordinaryClip = switch (state.move) {
 			case ArchivistRules.TOMES -> "animation.archivist.tomes";
 			case ArchivistRules.QUILL -> "animation.archivist.quill";
 			case ArchivistRules.RECITE -> "animation.archivist.recite";
@@ -85,10 +85,14 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 				: state.casting > .15F ? "animation.archivist.cast" : null;
 		};
 		boolean reading = state.move >= ArchivistRules.TOMES && state.move <= ArchivistRules.HUSH;
-		float actionSec = reading ? BedrockGeoRig.strikeTime(state.since, state.tell)
+		float ordinaryTime = reading ? BedrockGeoRig.strikeTime(state.since, state.tell)
 			: baseSec % (state.rewriting > .15F ? 2.36F : 1.4F);
-		float actionWeight = actionClip == null ? 0 : reading ? Mth.clamp(state.since / 3F,0,1)
+		float ordinaryWeight = ordinaryClip == null ? 0 : reading ? Mth.clamp(state.since / 3F,0,1)
 			: Math.max(state.rewriting,state.casting);
+		var form = dev.wildercord.cast.DungeonDance.library(state.move, state.tell);
+		String actionClip = form == null ? ordinaryClip : "animation.archivist." + form.clip(state.since);
+		float actionSec = form == null ? ordinaryTime : form.clipTime(state.since);
+		float actionWeight = form == null ? ordinaryWeight : form.weight(state.since);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		float eyeAlpha = state.deathTime > 0 ? Math.max(0.0F, 1.0F - state.deathTime / 14.0F) : 1.0F;

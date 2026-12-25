@@ -1,5 +1,8 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import static dev.wildercord.cast.CinderWardenRules.*;
 
 import dev.wildercord.content.dungeons.DungeonSounds;
@@ -91,21 +94,16 @@ public class CinderWarden extends DungeonBoss {
 	private final Set<UUID> struck = new HashSet<>();
 	/** When its breath last caught each, so it burns them in beats, not every tick. */
 	private final Map<UUID, Long> scorched = new HashMap<>();
-	/** Walls of fire rolling out from its hammerfalls, slag in the air, and the pools it leaves burning. */
-	private final List<Wave> waves = new ArrayList<>();
+	private EncounterExchange dance;
 	private final List<Gob> gobs = new ArrayList<>();
 	private final List<Pool> pools = new ArrayList<>();
-	/** Where its move under way is aimed (degrees, locked a few ticks before the blow), and where its sweep's chain is now. */
-	private float aim, spin;
+	private float aim, breathAxis;
 	/** Which way its next sweep goes round. */
 	private int spinWay = 1;
 	/** Its haul: the hook where the chain bit, whoever it caught, how far the chain has run out, and how far it can before stone. */
 	private Vec3 hook;
 	private LivingEntity caught;
 	private double cast, haulTo;
-	/** The seams it drags, how far each runs before stone stops it. */
-	private double[] seamYaw = new double[0];
-	private double[] seamTo = new double[0];
 	/** When it last flared, last reeled, and when its second volley of slag comes down. */
 	private long lastFlare = -FLARE_EVERY, lastReel = -REEL_EVERY, volleyAt;
 	/** Whether it has cast its lesson this phase (its first spell comes early). */
@@ -251,25 +249,8 @@ public class CinderWarden extends DungeonBoss {
 			volleyAt = 0;
 			volley(level, true);
 		}
-		waves(level);
 		gobs(level, now);
 		pools(level, now);
-	}
-
-	// ------------------------------------------------------------------ what it leaves about: fire walls, slag, burning pools
-
-	/** A wall of fire rolling out along the floor from where its fists came down. */
-	private static final class Wave {
-		final Vec3 from;
-		final double speed, reach;
-		final Set<UUID> struck = new HashSet<>();
-		double radius = 0.6;
-
-		Wave(Vec3 from, double speed, double reach) {
-			this.from = from;
-			this.speed = speed;
-			this.reach = reach;
-		}
 	}
 
 	/** A gob of slag in the air from {@code from}, landing on {@code at} at {@code lands}, lobbed {@code arc} high. */
@@ -278,33 +259,6 @@ public class CinderWarden extends DungeonBoss {
 
 	/** Slag burning on the floor until {@code until}. */
 	private record Pool(Vec3 at, long until) {
-	}
-
-	private void waves(ServerLevel level) {
-		for (int w = waves.size() - 1; w >= 0; w--) {
-			Wave wave = waves.get(w);
-			double was = wave.radius;
-			wave.radius = Math.min(wave.reach, wave.radius + wave.speed);
-			int points = (int) Math.max(8, wave.radius * 3);
-			for (int i = 0; i < points; i++) {
-				double a = Math.PI * 2 * i / points + level.getRandom().nextDouble() * 0.3;
-				Vec3 at = wave.from.add(Math.cos(a) * wave.radius, 0.15, Math.sin(a) * wave.radius);
-				Vfx.emit(level, ParticleTypes.FLAME, at, 1, 0.1, 0.02);
-				if (i % 3 == 0) {
-					Vfx.emit(level, ParticleTypes.SMALL_FLAME, at.add(0, 0.35, 0), 1, 0.1, 0.01);
-				}
-			}
-			for (LivingEntity t : foes(level, wave.from, wave.radius + 1.0)) {
-				double d = Math.hypot(t.getX() - wave.from.x, t.getZ() - wave.from.z);
-				if (crosses(d, was, wave.radius, t.getY() - wave.from.y) && wave.struck.add(t.getUUID())) {
-					hurt(level, t, WAVE_DAMAGE, 2);
-					throwFrom(t, wave.from, 0.5, 0.35);
-				}
-			}
-			if (wave.radius >= wave.reach) {
-				waves.remove(w);
-			}
-		}
 	}
 
 	private void gobs(ServerLevel level, long now) {
@@ -332,6 +286,7 @@ public class CinderWarden extends DungeonBoss {
 					throwFrom(t, at, 0.35, 0.3);
 				}
 			}
+			Omen.SLAG.field(level, at, 0, SLAG_RADIUS + .3, Height.FULL, COLOR, 7, true);
 			ElementFx.fireImpact(level, at.add(0, 0.3, 0), 1.1);
 			Vfx.emit(level, ParticleTypes.LAVA, at.add(0, 0.2, 0), 8, 0.6, 0.25);
 			Fx.sound(level, at, SoundEvents.LAVA_POP, 1.2F, 0.6F);
@@ -354,7 +309,7 @@ public class CinderWarden extends DungeonBoss {
 				Motes.glows(level, at.add(0, 0.1, 0), 2, POOL_RADIUS * 0.6, COLOR, 0.12, 16, new Vec3(0, 0.02, 0), 0.01);
 			}
 			if (now % 12 == 0) {
-				ElementFx.groundRing(level, at, COLOR, POOL_RADIUS - 0.2, POOL_RADIUS, 0.12, 12);
+				Omen.MAGMA.field(level, at, 0, POOL_RADIUS + .3, Height.FLOOR, COLOR, 12, false);
 				Vfx.emit(level, ParticleTypes.LAVA, at.add(0, 0.1, 0), 1, 0.3, 0.1);
 			}
 			if ((pool.until() - now) % POOL_EVERY == 0) {
@@ -488,13 +443,9 @@ public class CinderWarden extends DungeonBoss {
 		caught = null;
 		cast = 0;
 		aim = target != null ? yawTo(target.position()) : getYRot();
-		spin = getYRot();
 		int tell = tell(move, chained);
-		int length = switch (move) {
-			case HAMMERFALL -> tell + 3;
-			case SWEEP -> tell + SWEEP_SPIN + (phase >= 2 ? SWEEP_RETELL + SWEEP_SPIN : 0) + SWEEP_RECOVER;
-			case SEAM -> tell + SEAM_RUN + SEAM_RECOVER;
-			case VENT -> tell + VENT_BLAST + VENT_RECOVER;
+		var form = DungeonDance.warden(move, tell);
+		int length = form != null ? form.duration() : switch (move) {
 			case HAUL -> tell + HAUL_CAST + HAUL_PULL_MOST + 2;
 			case SLAG -> tell + 4 + SLAG_RECOVER;
 			case BELLOWS -> tell + BREATH_TICKS + BELLOWS_RECOVER;
@@ -538,38 +489,24 @@ public class CinderWarden extends DungeonBoss {
 				aim = getYRot();
 				Fx.sound(level, chest, SoundEvents.WARDEN_ROAR, 1.4F, 0.8F);
 				Fx.sound(level, chest, SoundEvents.BLAZE_AMBIENT, 1.2F, 0.5F);
-				ElementFx.groundRing(level, feet.add(0, 0.05, 0), ACCENT, FLARE_RADIUS - 0.3, FLARE_RADIUS, 0.3, tell + FLARE_GATHER);
+				Omen.CINDER.field(level, feet, 0, FLARE_RADIUS, Height.FULL, ACCENT, tell + FLARE_GATHER + 1, false);
 			}
 			default -> {
 			}
 		}
-	}
-
-	/**
-	 * Through its tell it turns after its prey, then holds its aim {@code lock} ticks before the blow, and holds it: the last moment
-	 * to step out of what it has marked.
-	 */
-	private void track(LivingEntity target, int t, int lock) {
-		if (target != null && t < moveTell - lock) {
-			aim = yawTo(target.position());
-			turn(aim, TURN);
-		} else {
+		dance = null;
+		if (form != null) {
 			face(aim);
+			Vec3 center = home == null ? feet : Vec3.atBottomCenterOf(home);
+			dance = new EncounterExchange(form, level, this, target == null ? this : target,
+				center, leash() - 2, move == SWEEP ? 0xffc262 : COLOR, ahead(aim));
 		}
-	}
-
-	/** Whether it has just locked its aim this tick. */
-	private boolean locks(int t, int lock) {
-		return t == moveTell - lock;
 	}
 
 	@Override
 	protected void moveTick(ServerLevel level, int move, int t, LivingEntity target) {
 		switch (move) {
-			case HAMMERFALL -> hammerfall(level, t, target);
-			case SWEEP -> sweep(level, t);
-			case SEAM -> seam(level, t, target);
-			case VENT -> vent(level, t);
+			case HAMMERFALL, SWEEP, SEAM, VENT -> foundry(level, t, target);
 			case HAUL -> haul(level, t, target);
 			case SLAG -> slag(level, t);
 			case BELLOWS -> bellows(level, t, target);
@@ -583,274 +520,67 @@ public class CinderWarden extends DungeonBoss {
 		}
 	}
 
-	// ------------------------------------------------------------------ the hammerfall: both fists down on a ring before it
-
-	private void hammerfall(ServerLevel level, int t, LivingEntity target) {
-		track(target, t, HAMMER_LOCK);
-		Vec3 feet = position();
-		Vec3 centre = feet.add(ahead(aim).scale(HAMMER_AHEAD));
-		if (t < moveTell) {
-			Vec3 fists = feet.add(0, getBbHeight() + 0.6, 0);
-			Vfx.emit(level, ParticleTypes.FLAME, fists, 3, 0.3, 0.02);
-			if (t % 3 == 0) {
-				ElementFx.embers(level, fists, 0.4, 2);
-			}
-			if (t < moveTell - HAMMER_LOCK && t % 4 == 0) {
-				ElementFx.groundRing(level, centre.add(0, 0.05, 0), COLOR, HAMMER_RADIUS - 0.3, HAMMER_RADIUS, 0.12, 5);
-			}
-			if (locks(t, HAMMER_LOCK)) {
-				Sigils.ground(level, centre.add(0, 0.06, 0), COLOR, ACCENT, (float) HAMMER_RADIUS, HAMMER_LOCK + 6);
-				ElementFx.groundRing(level, centre.add(0, 0.05, 0), ACCENT, HAMMER_RADIUS - 0.2, HAMMER_RADIUS, 0.2, HAMMER_LOCK + 2);
-				Fx.sound(level, feet, SoundEvents.CHAIN_HIT, 1.0F, 0.6F);
-			}
-			return;
-		}
-		if (t == moveTell) {
-			setState(SLAMMING, false);
-			for (LivingEntity e : foes(level, centre, HAMMER_RADIUS + 1)) {
-				double[] at = local(feet, aim, e.position());
-				if (hammerHits(at[0], at[1], e.getY() - feet.y) && strike(level, e, HAMMER_DAMAGE, 3)) {
-					throwFrom(e, centre, 1.1, 0.45);
-				}
-			}
-			ElementFx.flameBurst(level, centre.add(0, 0.4, 0), HAMMER_RADIUS, 18);
-			ElementFx.groundRing(level, centre.add(0, 0.05, 0), COLOR, 0.5, HAMMER_RADIUS + 0.8, 0.25, 10);
-			ElementFx.crack(level, centre, HAMMER_RADIUS, 40);
-			Vfx.emit(level, ParticleTypes.LAVA, centre.add(0, 0.3, 0), 16, 1.5, 0.3);
-			Fx.sound(level, centre, DungeonSounds.WARDEN_SLAM, 1.6F, 1.0F);
-			Fx.sound(level, centre, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.2F, 0.7F);
-			// From the second phase the blow sends a wall of fire rolling out along the floor: jump it.
-			if (phase >= 2) {
-				Wave wave = new Wave(centre, waveSpeed(phase), waveReach(phase));
-				wave.struck.addAll(struck);
-				waves.add(wave);
-				ElementFx.groundRing(level, centre.add(0, 0.05, 0), COLOR, 0.6, waveReach(phase), 0.35,
-					(int) Math.ceil(waveReach(phase) / waveSpeed(phase)));
-				Fx.sound(level, centre, SoundEvents.BLAZE_SHOOT, 1.4F, 0.5F);
-			}
-			return;
-		}
-		Motes.smoke(level, centre.add(0, 0.3, 0), 2, 0.8);
-	}
-
-	// ------------------------------------------------------------------ the sweep: its chains let out and dragged round in a ring
-
-	private void sweep(ServerLevel level, int t) {
-		double outer = sweepReach(phase);
-		int first = moveTell + SWEEP_SPIN;
-		int second = phase >= 2 ? first + SWEEP_RETELL : -1;
-		int end = second > 0 ? second + SWEEP_SPIN : first;
-		Vec3 feet = position();
-		if (t < moveTell) {
-			// Letting its chains out, scraping, until they lie the length of the ring.
-			face(aim);
-			setReach(outer * (t + 1) / moveTell);
-			band(level, outer, t);
-			return;
-		}
-		boolean turning = t < first || second > 0 && t >= second && t < end;
-		if (turning) {
-			if (t == moveTell) {
-				spin = aim;
-			}
-			if (t == moveTell || t == second) {
-				Fx.sound(level, feet, SoundEvents.RAVAGER_ATTACK, 1.2F, 0.6F);
-				Fx.sound(level, feet, SoundEvents.CHAIN_BREAK, 0.8F, 0.6F);
-			}
-			float was = spin;
-			spin += 36 * spinWay;
-			face(spin);
-			Vec3 dir = ahead(spin);
-			ElementFx.ray(level, feet.add(dir.scale(SWEEP_INNER)).add(0, 0.4, 0), feet.add(dir.scale(outer)).add(0, 0.4, 0), 0x8A8480, 0.12, 3);
-			Vec3 tip = feet.add(dir.scale(outer)).add(0, 0.2, 0);
-			Vfx.emit(level, ParticleTypes.FLAME, tip, 3, 0.2, 0.03);
-			ElementFx.sparks(level, tip, 3, 0.25);
-			if (t % 2 == 0) {
-				Fx.sound(level, tip, SoundEvents.CHAIN_HIT, 0.9F, 0.7F + level.getRandom().nextFloat() * 0.3F);
-			}
-			for (LivingEntity e : foes(level, feet, outer + 1)) {
-				double d = Math.hypot(e.getX() - feet.x, e.getZ() - feet.z);
-				double above = e.getY() - feet.y;
-				if (inRing(d, SWEEP_INNER, outer + 0.3) && above < SWEEP_HEIGHT && above > -1 && swept(yawTo(e.position()), was, spin)
-						&& strike(level, e, SWEEP_DAMAGE, 2)) {
-					throwFrom(e, feet, 0.9, 0.35);
-				}
-			}
-			return;
-		}
-		if (t < end) {
-			// Between turns: the chains drag to a stop and it turns them back the other way.
-			if (t == first) {
-				struck.clear();
-				spinWay = -spinWay;
-				entityData.set(DATA_SPIN, (float) spinWay);
-				aim = spin;
-			}
-			face(spin);
-			band(level, outer, t - first);
-			return;
-		}
-		setReach(outer * Math.max(0, 1 - (t - end + 1) / (double) SWEEP_RECOVER));
-		face(spin);
-		ElementFx.sparks(level, feet.add(ahead(spin + 90).scale(Math.max(1, entityData.get(DATA_REACH)))).add(0, 0.1, 0), 1, 0.1);
-	}
-
-	/** The ring its chains will scrape, marked on the floor out to their reach and in to its feet, the chains rasping as they're let out. */
-	private void band(ServerLevel level, double outer, int t) {
-		Vec3 feet = position().add(0, 0.05, 0);
-		if (t % 4 == 0) {
-			ElementFx.groundRing(level, feet, ACCENT, outer - 0.25, outer, 0.18, 5);
-			ElementFx.groundRing(level, feet, COLOR, SWEEP_INNER - 0.1, SWEEP_INNER + 0.1, 0.12, 5);
-		}
-		double out = Math.max(1, entityData.get(DATA_REACH));
-		for (int side = -1; side <= 1; side += 2) {
-			ElementFx.sparks(level, position().add(ahead(aim + 90 * side).scale(out)).add(0, 0.1, 0), 2, 0.15);
-		}
-		if (t % 3 == 0) {
-			Fx.sound(level, position(), SoundEvents.CHAIN_HIT, 0.6F, 0.5F + level.getRandom().nextFloat() * 0.2F);
-		}
-	}
-
-	// ------------------------------------------------------------------ the seam: a gauntlet dragged through the floor, bursting along its length
-
-	private void seam(ServerLevel level, int t, LivingEntity target) {
-		track(target, t, SEAM_LOCK);
-		Vec3 feet = position();
-		int tell = moveTell;
-		if (t < tell) {
-			Vec3 hand = feet.add(ahead(aim + 40).scale(1.2)).add(0, 0.2, 0);
-			ElementFx.sparks(level, hand, 3, 0.2);
-			Vfx.emit(level, ParticleTypes.LAVA, hand, 1, 0.2, 0.1);
-			if (t % 4 == 0) {
-				Fx.sound(level, hand, SoundEvents.BASALT_PLACE, 0.8F, 0.5F);
-			}
-			if (t < tell - SEAM_LOCK && t % 4 == 0) {
-				lane(level, aim, SEAM_FROM, clear(level, aim, SEAM_TO), SEAM_HALF, COLOR, 4);
-			}
-			if (locks(t, SEAM_LOCK)) {
-				double[] offs = seams(phase);
-				seamYaw = new double[offs.length];
-				seamTo = new double[offs.length];
-				for (int i = 0; i < offs.length; i++) {
-					seamYaw[i] = aim + offs[i];
-					seamTo[i] = clear(level, seamYaw[i], SEAM_TO);
-					lane(level, seamYaw[i], SEAM_FROM, seamTo[i], SEAM_HALF, ACCENT, SEAM_LOCK + SEAM_RUN + 2);
-				}
-				Fx.sound(level, hand, SoundEvents.ANVIL_LAND, 0.7F, 0.5F);
-			}
-			return;
-		}
-		int k = t - tell;
-		if (k < SEAM_RUN) {
-			double from = SEAM_FROM + k * SEAM_SPEED;
-			for (int i = 0; i < seamYaw.length; i++) {
-				double to = Math.min(SEAM_FROM + (k + 1) * SEAM_SPEED, seamTo[i]);
-				if (from > seamTo[i]) {
-					continue;
-				}
-				Vec3 dir = ahead(seamYaw[i]);
-				for (double s = from; s <= to; s += 1.0) {
-					Vec3 spot = feet.add(dir.scale(s));
-					ElementFx.flames(level, spot, 0.5, SEAM_HEIGHT, 5);
-					Vfx.emit(level, ParticleTypes.LAVA, spot.add(0, 0.2, 0), 1, 0.3, 0.15);
-				}
-				Vec3 front = feet.add(dir.scale(to));
-				Fx.sound(level, front, SoundEvents.BLAZE_SHOOT, 0.8F, 0.6F + k * 0.05F);
-				for (LivingEntity e : foes(level, feet, SEAM_TO + 2)) {
-					double[] at = local(feet, seamYaw[i], e.position());
-					double above = e.getY() - feet.y;
-					if (inLane(at[0], at[1], from - 0.6, to + 0.6, SEAM_HALF) && above > -1 && above < SEAM_HEIGHT
-							&& strike(level, e, SEAM_DAMAGE, 3)) {
-						Effects.push(e, new Vec3(0, 0.65, 0));
-					}
-				}
-			}
-			return;
-		}
-		// The seams smoulder; its gauntlet cools in the floor.
-		if (t % 3 == 0) {
-			for (int i = 0; i < seamYaw.length; i++) {
-				Motes.smoke(level, feet.add(ahead(seamYaw[i]).scale(SEAM_FROM + level.getRandom().nextDouble() * (seamTo[i] - SEAM_FROM))), 1, 0.3);
-			}
-		}
-	}
-
-	// ------------------------------------------------------------------ the vent: steam blasted out of its back
-
-	private void vent(ServerLevel level, int t) {
+	private void foundry(ServerLevel level, int t, LivingEntity target) {
+		var exchange = dance;
+		if (exchange == null) return;
+		int age = t + 1;
+		var form = exchange.pattern();
 		face(aim);
-		Vec3 feet = position();
-		Vec3 back = feet.add(ahead(aim + 180).scale(0.8)).add(0, getBbHeight() * 0.7, 0);
-		double reach = ventReach(phase);
-		double half = phase >= 2 ? VENT_HALF_LATER : VENT_HALF;
-		int tell = moveTell;
-		if (t < tell) {
-			Motes.clouds(level, back, 1, 0.3, Motes.STEAM, 0.6, 16, new Vec3(0, 0.05, 0), 0.02, 0.4);
-			if (t % 4 == 0) {
-				cone(level, aim + 180, reach, half, COLOR, 5);
-				Fx.sound(level, back, SoundEvents.LAVA_EXTINGUISH, 0.6F, 0.8F + t * 0.04F);
-			}
-			return;
+		if (move == SWEEP) {
+			setReach(7.1 * Math.min(1, age / (double) moveTell));
+			float arc = age <= moveTell ? age / (float) moveTell : 1 - (age - moveTell) / 14F;
+			face(aim + Mth.clamp(arc * 3 - 2, -1, 1) * 56);
 		}
-		if (t < tell + VENT_BLAST) {
-			if (t == tell) {
-				Fx.sound(level, back, SoundEvents.FIRE_EXTINGUISH, 1.6F, 0.5F);
-				Fx.sound(level, back, SoundEvents.BREEZE_WIND_CHARGE_BURST, 1.0F, 0.6F);
-			}
-			for (int i = 0; i < 6; i++) {
-				Vec3 dir = ahead(aim + 180 + (level.getRandom().nextDouble() * 2 - 1) * half);
-				Vec3 at = feet.add(dir.scale(1 + level.getRandom().nextDouble() * reach * 0.7)).add(0, 0.8, 0);
-				Motes.clouds(level, at, 1, 0.4, Motes.STEAM, 1.2, 20, dir.scale(0.25).add(0, 0.03, 0), 0.03, 0.5);
-			}
-			for (LivingEntity e : foes(level, feet, reach + 1)) {
-				double[] at = local(feet, aim, e.position());
-				double above = e.getY() - feet.y;
-				if (vented(at[0], at[1], phase) && above > -1 && above < 3 && strike(level, e, VENT_DAMAGE, 0)) {
-					throwFrom(e, feet, 1.0, 0.3);
-				}
-			}
-			if (t == tell + VENT_BLAST - 1) {
-				// Its steam spent, it stands wet with it: storm conducts.
-				Reactions.mark(this, Reactions.Mark.WET, phase >= 2 ? STEAM_TICKS_LATER : STEAM_TICKS);
-			}
-			return;
+		var hit = exchange.advance(level, this, target == null ? this : target, age);
+		if (hit == null) return;
+		boolean end = hit.index() + 1 == form.beats().size();
+		float force = switch (move) {
+			case SWEEP -> (float) SWEEP_DAMAGE;
+			case VENT -> (float) VENT_DAMAGE;
+			case SEAM -> (float) SEAM_DAMAGE;
+			default -> (float) HAMMER_DAMAGE;
+		};
+		Vec3 chest = position().add(0, getBbHeight() * .57, 0);
+		if (move == HAMMERFALL && hit.index() == 1) setState(SLAMMING, false);
+		if (move == VENT && end) {
+			Reactions.mark(this, Reactions.Mark.WET, phase >= 2 ? STEAM_TICKS_LATER : STEAM_TICKS);
 		}
-		if (t % 3 == 0) {
-			Motes.clouds(level, back, 1, 0.4, Motes.STEAM, 0.8, 24, new Vec3(0, 0.06, 0), 0.02, 0.4);
+		if (move == SWEEP && end) setReach(0);
+		Fx.sound(level, chest, move == SWEEP ? SoundEvents.CHAIN_HIT : move == VENT ?
+			SoundEvents.LAVA_EXTINGUISH : DungeonSounds.WARDEN_SLAM, 1.42F, .69F + hit.index() * .16F);
+		if (move == SEAM || move == HAMMERFALL) {
+			ElementFx.embers(level, position().add(ahead(aim)), 1.67, 10);
+		}
+		struck.clear();
+		for (LivingEntity enemy : foes(level, hit.cue().origin(), 16)) {
+			if (exchange != dance || !isAlive()) break;
+			if (!hit.hits(enemy) || sheltered(level, chest, enemy)) continue;
+			int burn = (move == SEAM || move == HAMMERFALL && end) ? 2 : 0;
+			if (strike(level, enemy, hit.damage(force), burn)) hit.impact(this, enemy);
 		}
 	}
 
-	/** A cone on the floor from its feet, {@code yaw} on, {@code reach} long and {@code half} degrees each way: its edges and its rim. */
-	private void cone(ServerLevel level, double yaw, double reach, double half, int color, int lifetime) {
-		Vec3 feet = position().add(0, 0.1, 0);
-		for (int side = -1; side <= 1; side += 2) {
-			ElementFx.ray(level, feet, feet.add(ahead(yaw + half * side).scale(reach)), color, 0.12, lifetime);
-		}
-		int steps = (int) Math.max(3, half / 12);
-		Vec3 last = feet.add(ahead(yaw - half).scale(reach));
-		for (int i = 1; i <= steps * 2; i++) {
-			Vec3 next = feet.add(ahead(yaw - half + half * i / steps).scale(reach));
-			ElementFx.ray(level, last, next, color, 0.1, lifetime);
-			last = next;
-		}
-	}
-
-	/** A lane on the floor from its feet, {@code yaw} on, from {@code from} to {@code to} out and {@code half} wide each way. */
-	private void lane(ServerLevel level, double yaw, double from, double to, double half, int color, int lifetime) {
-		Vec3 feet = position().add(0, 0.1, 0);
+	private void lane(ServerLevel level, double yaw, double from, double to, double half, int color, int life) {
+		if (to <= from) return;
 		Vec3 f = ahead(yaw);
-		Vec3 s = ahead(yaw + 90).scale(half);
-		Vec3 a = feet.add(f.scale(from));
-		Vec3 b = feet.add(f.scale(to));
-		ElementFx.ray(level, a.add(s), b.add(s), color, 0.12, lifetime);
-		ElementFx.ray(level, a.subtract(s), b.subtract(s), color, 0.12, lifetime);
-		ElementFx.ray(level, b.add(s), b.subtract(s), color, 0.12, lifetime);
+		Omen.CHAIN.path(level, position().add(f.scale(from)), position().add(f.scale(to + .5)),
+			half, Height.FULL, color, life, false);
 	}
+
+	private void castChain(ServerLevel level, Vec3 hand, Vec3 end) {
+		Omen.CHAIN.tube(level, hand, end, .16, 0xffb861, 3, true);
+	}
+
+	private void cone(ServerLevel level, double yaw, double reach, double half, int color, int life) {
+		Omen.CINDER.fan(level, position(), ahead(yaw), 0, reach, half, Height.FULL, color, life, false);
+	}
+
 
 	// ------------------------------------------------------------------ the haul: a wrist chain cast to drag its prey in, or itself after them
 
 	private void haul(ServerLevel level, int t, LivingEntity target) {
-		track(target, t, HAUL_LOCK);
+		// The hook commits at the initial clank. Dodging sends the Warden into the wall.
+		face(aim);
 		Vec3 feet = position();
 		Vec3 hand = feet.add(ahead(aim - 35).scale(0.9)).add(0, getBbHeight() * 0.75, 0);
 		int tell = moveTell;
@@ -861,12 +591,9 @@ public class CinderWarden extends DungeonBoss {
 			if (t % 3 == 0) {
 				Fx.sound(level, hand, SoundEvents.CHAIN_PLACE, 0.8F, 0.6F + t * 0.05F);
 			}
-			if (t < tell - HAUL_LOCK && t % 4 == 0) {
-				lane(level, aim, HAUL_FROM, clear(level, aim, HAUL_REACH), HAUL_HALF, COLOR, 4);
-			}
-			if (locks(t, HAUL_LOCK)) {
+			if (t == 0) {
 				haulTo = clear(level, aim, HAUL_REACH);
-				lane(level, aim, HAUL_FROM, haulTo, HAUL_HALF, ACCENT, HAUL_LOCK + HAUL_CAST + 2);
+				lane(level, aim, HAUL_FROM, haulTo, HAUL_HALF, ACCENT, tell + HAUL_CAST + 1);
 				Fx.sound(level, hand, SoundEvents.CHAIN_HIT, 1.0F, 0.5F);
 			}
 			return;
@@ -881,7 +608,7 @@ public class CinderWarden extends DungeonBoss {
 			cast = caught != null ? cast : HAUL_FROM + (haulTo - HAUL_FROM) * (k + 1) / HAUL_CAST;
 			setReach(cast);
 			Vec3 tip = feet.add(ahead(aim).scale(cast)).add(0, 1.0, 0);
-			ElementFx.ray(level, hand, tip, 0x8A8480, 0.12, 3);
+			castChain(level, hand, tip);
 			ElementFx.sparks(level, tip, 2, 0.15);
 			if (caught == null) {
 				LivingEntity first = null;
@@ -889,7 +616,8 @@ public class CinderWarden extends DungeonBoss {
 				for (LivingEntity e : foes(level, feet, HAUL_REACH + 1)) {
 					double[] at = local(feet, aim, e.position());
 					double above = e.getY() - feet.y;
-					if (inLane(at[0], at[1], HAUL_FROM, cast + 0.5, HAUL_HALF) && above > -1 && above < HAUL_HEIGHT && at[0] < nearest) {
+					if (inLane(at[0], at[1], HAUL_FROM, cast + 0.5, HAUL_HALF) && above > -1 && above < HAUL_HEIGHT
+							&& at[0] < nearest && !sheltered(level, hand, e)) {
 						first = e;
 						nearest = at[0];
 					}
@@ -916,6 +644,7 @@ public class CinderWarden extends DungeonBoss {
 				}
 				hook = CastEngine.ground(level, spot.add(0, 1, 0));
 				ElementFx.sparks(level, hook.add(0, 0.2, 0), 10, 0.3);
+				Omen.RIVET.path(level, feet, hook, HAUL_BOWL + getBbWidth() / 2, Height.FULL, COLOR, HAUL_PULL_MOST, false);
 				ElementFx.crack(level, hook, 1.0, 30);
 				Fx.sound(level, hook, SoundEvents.ANVIL_LAND, 0.8F, 0.6F);
 			}
@@ -926,9 +655,14 @@ public class CinderWarden extends DungeonBoss {
 			double d = caught.isAlive() ? caught.distanceTo(this) : 0;
 			setReach(Math.max(0, Math.min(cast, d)));
 			if (caught.isAlive() && !struck.contains(caught.getUUID())) {
-				ElementFx.ray(level, hand, caught.position().add(0, 1.0, 0), 0x8A8480, 0.12, 2);
+				castChain(level, hand, caught.position().add(0, 1.0, 0));
 				double[] at = local(feet, aim, caught.position());
-				if ((at[0] > -0.5 && Math.hypot(at[0], at[1]) <= HAUL_STRIKE || k >= HAUL_CAST + HAUL_DRAG) && strike(level, caught, HAUL_DAMAGE, 2)) {
+				if (sheltered(level, hand, caught) || (d > HAUL_STRIKE && k >= HAUL_CAST + HAUL_DRAG)) {
+					caught = null;
+					goTangled(level);
+					return;
+				}
+				if (at[0] > -0.5 && d <= HAUL_STRIKE && strike(level, caught, HAUL_DAMAGE, 2)) {
 					throwFrom(caught, feet, 0.8, 0.4);
 					ElementFx.fireImpact(level, caught.position().add(0, 1, 0), 0.8);
 					Fx.sound(level, feet, DungeonSounds.WARDEN_SLAM, 1.0F, 1.3F);
@@ -954,7 +688,7 @@ public class CinderWarden extends DungeonBoss {
 		Vec3 dir = to.scale(1 / left);
 		setDeltaMovement(dir.x * HAUL_PULL, getDeltaMovement().y, dir.z * HAUL_PULL);
 		face(aim);
-		ElementFx.ray(level, hand, hook.add(0, 0.2, 0), 0x8A8480, 0.12, 2);
+		castChain(level, hand, hook.add(0, 0.2, 0));
 		ElementFx.sparks(level, feet.add(0, 0.1, 0), 3, 0.2);
 		if (k % 3 == 0) {
 			Fx.sound(level, feet, SoundEvents.RAVAGER_STEP, 1.0F, 0.6F);
@@ -1019,13 +753,14 @@ public class CinderWarden extends DungeonBoss {
 			}
 			List<Vec3> spots = new ArrayList<>();
 			spots.add(CastEngine.ground(level, e.position().add(0, 0.5, 0)));
-			for (int i = 0; i < SLAG_SCATTER; i++) {
-				double a = level.getRandom().nextDouble() * Math.PI * 2;
-				double r = 1.5 + level.getRandom().nextDouble() * (SLAG_SPREAD - 1.5);
-				spots.add(CastEngine.ground(level, e.position().add(Math.cos(a) * r, 1.0, Math.sin(a) * r)));
+			// A barricade across the approach, then two lobes fore and aft on the last heat.
+			Vec3 axis = ahead(yawTo(e.position()) + (second ? 0 : 90));
+			for (int side : new int[]{-1, 1}) {
+				Vec3 at = e.position().add(axis.scale(side * SLAG_SPREAD));
+				spots.add(CastEngine.ground(level, at.add(0, 1, 0)));
 			}
 			for (Vec3 spot : spots) {
-				Sigils.target(level, spot.add(0, 0.05, 0), COLOR, (float) SLAG_RADIUS, SLAG_FALL + 2);
+				Omen.SLAG.field(level, spot, 0, SLAG_RADIUS + .3, Height.FULL, COLOR, SLAG_FALL, false);
 				gobs.add(second ? new Gob(spot.add(0, 12, 0), spot, now + SLAG_FALL, 0) : new Gob(mouth, spot, now + SLAG_FALL, 7));
 			}
 		}
@@ -1038,14 +773,21 @@ public class CinderWarden extends DungeonBoss {
 		return position().add(ahead(getYRot()).scale(0.6)).add(0, getBbHeight() * 0.85, 0);
 	}
 
-	// ------------------------------------------------------------------ the bellows: a long breath of fire in a slowly turning cone
+	private float bellowsAim(int pulse) {
+		return breathAxis + switch (pulse) { case 0 -> -29; case 1 -> 29; default -> 0; };
+	}
 
 	private void bellows(ServerLevel level, int t, LivingEntity target) {
 		Vec3 feet = position();
 		Vec3 mouth = mouth();
 		int tell = moveTell;
 		if (t < tell) {
-			track(target, t, BREATH_LOCK);
+			if (t == 0) {
+				breathAxis = aim;
+				aim = bellowsAim(0);
+				cone(level, aim, BREATH_REACH, BREATH_HALF, ACCENT, tell + 1);
+			}
+			turn(aim, TURN);
 			// Its chest swells, drawing the hall's heat in at its mouth.
 			for (int i = 0; i < 3; i++) {
 				double a = level.getRandom().nextDouble() * Math.PI * 2;
@@ -1055,22 +797,19 @@ public class CinderWarden extends DungeonBoss {
 			if (t == tell / 2) {
 				Fx.sound(level, mouth, SoundEvents.BREEZE_INHALE, 1.2F, 0.7F);
 			}
-			if (t < tell - BREATH_LOCK && t % 4 == 0) {
-				cone(level, aim, BREATH_REACH, BREATH_HALF, COLOR, 4);
-			}
-			if (locks(t, BREATH_LOCK)) {
-				cone(level, aim, BREATH_REACH, BREATH_HALF, ACCENT, BREATH_LOCK + 2);
-				Fx.sound(level, mouth, SoundEvents.BLAZE_AMBIENT, 1.2F, 0.5F);
-			}
 			return;
 		}
 		int k = t - tell;
 		if (k < BREATH_TICKS) {
-			// It breathes, turning after its prey, but slowly: run round it, or put stone between you.
-			if (target != null && target.isAlive()) {
-				turn(yawTo(target.position()), (float) breathTurn(phase));
+			int pulse = k / BREATH_EVERY;
+			aim = bellowsAim(pulse);
+			if (k % BREATH_EVERY == 0) {
+				face(aim);
+				Omen.CINDER.fan(level, feet, ahead(aim), 0, BREATH_REACH, BREATH_HALF, Height.FULL, COLOR, 6, true);
+				if (k + BREATH_EVERY < BREATH_TICKS) {
+					cone(level, bellowsAim(pulse + 1), BREATH_REACH, BREATH_HALF, ACCENT, BREATH_EVERY);
+				}
 			}
-			aim = getYRot();
 			for (int i = 0; i < 5; i++) {
 				Vec3 dir = ahead(aim + (level.getRandom().nextDouble() * 2 - 1) * BREATH_HALF).add(0, -0.12, 0);
 				Vfx.fling(level, ParticleTypes.FLAME, mouth, dir, 0.45 + level.getRandom().nextDouble() * 0.35);
@@ -1081,11 +820,12 @@ public class CinderWarden extends DungeonBoss {
 			if (k % 6 == 0) {
 				Fx.sound(level, mouth, SoundEvents.BLAZE_SHOOT, 1.0F, 0.5F + level.getRandom().nextFloat() * 0.2F);
 			}
-			if (k % 4 == 0) {
-				cone(level, aim, BREATH_REACH, BREATH_HALF, COLOR, 4);
+			if (k % BREATH_EVERY != 0 && k < BREATH_TICKS - 1) {
+				if (pulse < 2) turn(bellowsAim(pulse + 1), 8);
+				return;
 			}
 			long now = level.getGameTime();
-			for (LivingEntity e : foes(level, feet, BREATH_REACH + 1)) {
+			if (k % BREATH_EVERY == 0) for (LivingEntity e : foes(level, feet, BREATH_REACH + 1)) {
 				double[] at = local(feet, aim, e.position());
 				double above = e.getY() - feet.y;
 				if (inCone(at[0], at[1], BREATH_REACH, BREATH_HALF) && above > -1 && above < 3 && !sheltered(level, mouth, e)
@@ -1132,7 +872,7 @@ public class CinderWarden extends DungeonBoss {
 			if (k == 0) {
 				Fx.sound(level, chest, SoundEvents.WARDEN_SONIC_CHARGE, 2.0F, 0.6F);
 				// The ring closing in counts down the burst; only stone between you and it shelters you.
-				ElementFx.groundRing(level, feet.add(0, 0.05, 0), COLOR, FLARE_RADIUS, 1.0, 0.3, FLARE_GATHER);
+				Omen.ASH.field(level, feet, 0, FLARE_RADIUS, Height.FULL, COLOR, FLARE_GATHER, false);
 			}
 			if (k % 2 == 0) {
 				ElementFx.heatFlare(level, chest, 0.5 + 2.5 * k / FLARE_GATHER);
@@ -1152,8 +892,7 @@ public class CinderWarden extends DungeonBoss {
 			}
 			ElementFx.flameBurst(level, chest, 6, 40);
 			ElementFx.heatFlare(level, chest, 6);
-			ElementFx.ring(level, chest, new Vec3(0, 1, 0), ACCENT, 1, FLARE_RADIUS, 0.6, 12);
-			ElementFx.groundRing(level, feet.add(0, 0.05, 0), COLOR, 1, FLARE_RADIUS, 0.4, 10);
+			Omen.CINDER.field(level, feet, 0, FLARE_RADIUS, Height.FULL, COLOR, 9, true);
 			Vfx.emit(level, ParticleTypes.LAVA, chest, 30, 2.0, 0.5);
 			Fx.sound(level, chest, SoundEvents.GENERIC_EXPLODE, 2.0F, 0.6F);
 			Fx.sound(level, chest, SoundEvents.WARDEN_SONIC_BOOM, 2.0F, 0.6F);
@@ -1225,6 +964,8 @@ public class CinderWarden extends DungeonBoss {
 
 	@Override
 	protected void moveDone(ServerLevel level, int move, LivingEntity target) {
+		dance = null;
+		setState(SLAMMING, false);
 		switch (move) {
 			// Its fists stay sunk in the floor a moment: its back is bare.
 			case HAMMERFALL -> pose(STUCK, 0, STUCK_TICKS);
@@ -1261,6 +1002,7 @@ public class CinderWarden extends DungeonBoss {
 
 	@Override
 	protected void moveBroken(ServerLevel level, int move) {
+		dance = null;
 		setReach(0);
 		setState(SLAMMING, false);
 		hook = null;
@@ -1278,6 +1020,10 @@ public class CinderWarden extends DungeonBoss {
 	private boolean windingUp() {
 		if (move == FLARE) {
 			return moveSince < moveTell + FLARE_GATHER;
+		}
+		if (dance != null) {
+			var form = dance.pattern();
+			return moveSince < form.contact(form.beats().size() - 1);
 		}
 		return move >= HAMMERFALL && move <= FLARE && moveSince < moveTell;
 	}
@@ -1345,12 +1091,12 @@ public class CinderWarden extends DungeonBoss {
 	@Override
 	protected void onPhase(ServerLevel level, int phase) {
 		taught = false;
-		waves.clear();
+		dance = null;
 		gobs.clear();
 		pools.clear();
 		volleyAt = 0;
 		Vec3 c = position();
-		Sigils.ground(level, c.add(0, 0.05, 0), COLOR, ACCENT, 6.0F, SHIFT_TICKS + 10);
+		Omen.MAGMA.field(level, c, 0, SHIFT_REACH, Height.FULL, COLOR, SHIFT_TICKS - 4, false);
 		Fx.sound(level, c, DungeonSounds.BOSS_PHASE, 2.0F, 1.0F);
 		announce(level, "message.wildercord.cinder_warden_phase." + phase, COLOR);
 		// Two of its keepers climb out of the forge: Runebound, carrying fire (Adepts the second time).
@@ -1384,9 +1130,6 @@ public class CinderWarden extends DungeonBoss {
 			ElementFx.swirl(level, c, 1.6, getBbHeight() + 1, 2, COLOR, ACCENT);
 		}
 		ElementFx.embers(level, c.add(0, getBbHeight(), 0), 0.8, 2);
-		if (left % 10 == 0 && left > 10) {
-			ElementFx.groundRing(level, c.add(0, 0.05, 0), COLOR, SHIFT_REACH, 1.0, 0.2, 10);
-		}
 		if (left == 50) {
 			Fx.sound(level, c, SoundEvents.BLAZE_AMBIENT, 1.6F, 0.5F);
 		}
@@ -1402,11 +1145,12 @@ public class CinderWarden extends DungeonBoss {
 			for (Entity e : level.getEntities(this, getBoundingBox().inflate(SHIFT_REACH), e -> Targets.canHarm(this, e))) {
 				LivingEntity t = (LivingEntity) e;
 				Vec3 away = t.position().subtract(c);
+				if (away.horizontalDistanceSqr() > SHIFT_REACH * SHIFT_REACH || Math.abs(away.y) > 2.5) continue;
 				Vec3 push = new Vec3(away.x, 0, away.z).lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : new Vec3(away.x, 0, away.z).normalize();
 				t.hurtServer(level, level.damageSources().mobAttack(this), (float) (SHIFT_DAMAGE * power));
 				Effects.push(t, new Vec3(push.x * 1.6, 0.5, push.z * 1.6));
 			}
-			ElementFx.groundRing(level, c.add(0, 0.05, 0), COLOR, 0.5, SHIFT_REACH + 0.5, 0.3, 14);
+			Omen.MAGMA.field(level, c, 0, SHIFT_REACH, Height.FULL, COLOR, 10, true);
 			ElementFx.flameBurst(level, c.add(0, 0.5, 0), 4.0, 24);
 			Fx.sound(level, c, DungeonSounds.WARDEN_SLAM, 2.0F, 0.7F);
 		}

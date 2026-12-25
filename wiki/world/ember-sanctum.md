@@ -82,20 +82,20 @@ everyone. How reactions work is on [Reactions]({{ '/spellcraft/reactions/' | rel
 
 ### How it fights
 
-It fights with its fists, its chains and its own heat, and **never makes the same move twice running**. Each move has
-its own wind-up and marks where it will land on the floor, and the boss bar names it with a hint on what to do. Nothing
-lands until the wind-up ends, and the aim of the aimed moves locks a quarter of a second before the blow.
+The Warden fights with its fists, chains and furnace. Watch the ground between its blows. Each new patch of
+molten rock, rising chain or steam plume warns you of a separate impact. The boss bar names the move and gives
+a short hint.
 
 | Move | From | What you see | What to do |
 |---|---|---|---|
-| **Hammerfall** | Phase 1 | Both fists raised overhead, trembling, over a ring marked before it | Leave the ring (behind it is safe). From phase 2 a **wall of fire** rolls out from the blow: jump it |
-| **Chain Sweep** | Phase 1 | Its chains let out to lie along the floor, scraping, out to a marked ring | Hug its feet, stand outside the ring, or jump the chains as they come round |
-| **Seam** | Phase 1 | Crouched, gauntlets dug into the floor, a line marked out up to 13 blocks | Step off the line before the floor bursts open along it |
-| **Vent** | Phase 1 | Hunched round its core, back plates lifting and hissing, a cone marked behind it | Get out from behind it |
-| **Haul** | Phase 2 | A chain whirled overhead, faster and faster, down a marked lane | Step out of its line, or be hauled in and struck. On a miss it hauls itself after the hook, bowling people over |
-| **Slag** | Phase 2 | Head thrown back, chest heaving, marks round everyone | Keep off the marks; the pools burn a while. It favours anyone standing still |
-| **Bellows** | Phase 2 | Chest swelling, arms spread, then a long cone of fire that turns slowly after you | Run round it, or put stone between you |
-| **Flare** | Phase 3 | Curled tight round its core, flames running in across the floor, its glow beating faster | Put stone between you and it. It reaches 16 blocks, and comes at most every 15 seconds |
+| **Hammerfall** | Phase 1 | The Warden bounds forward on one fist. A second blow opens four cracks and the outer floor erupts | Dodge the first knuckle, step off the glowing rock and jump the last wave |
+| **Chain Sweep** | Phase 1 | The chains skim the ground, then double back at head height | Jump the low sweep and crouch under the return. The pocket at its feet stays clear |
+| **Seam** | Phase 1 | A fissure splits down the middle, forks, then cuts across your original position | Sidestep, slip back between the forks and jump the crosscut |
+| **Vent** | Phase 1 | The back plates hiss, then both sides vent at once | Stay in front through both blasts |
+| **Haul** | Phase 2 | Chains crawl along the ground in front of its wrist | Sidestep the hook. If it latches onto stone, the Warden hauls itself after it. Keep clear of the charge |
+| **Slag** | Phase 2 | Glowing coals land in a row across your path | Dodge toward or away from it. The pools keep burning after impact |
+| **Bellows** | Phase 2 | Three breaths flare to one side, the other and finally the middle | Circle behind its back or put stone between you |
+| **Flare** | Phase 3 | The core brightens. Heat spreads across the floor and ash fills the air | Take cover behind stone or move more than 16 blocks away. The furnace needs at least 15 seconds between flares |
 
 **Its openings.** Some moves leave it open, and the boss bar says so:
 
@@ -119,10 +119,8 @@ you keep your distance. The boss bar names each one, and the circle lands 1.4 se
 | **2** (800 to 400) | Dash Bolt › Fire Comet (Wildfire), Frost Ring › Fire Ring (Shatter), Fire Rain, Flashfire Cone |
 | **3** (400 to 0) | Drawing Bolt+ (Implode), Frost Bolt+ (Shatter), Inferno Zone, Frost Wave › Fire Wave (Shatter) |
 
-**What each phase changes.** In phase 2, Haul, Slag and Bellows join in, the Sweep turns back the other way, the
-Vent's cone grows and it rests less between moves. In phase 3 the Flare joins in, the Seam fans out into three, the
-Sweep reaches further, a second load of slag drops out of the dark, the breath turns faster, and over half its moves run
-straight on into another with a shorter wind-up.
+**What each phase changes.** Phase 2 adds Haul, Slag and Bellows and shortens its rests. In phase 3 the
+Warden can use Flare. A second volley of slag falls across the first and moves can chain with shorter warnings.
 
 **Stoking its forge.** At each phase change it can't be hurt for **3 seconds**, then the heat throws everyone within 8
 blocks back. Two Runebound wither skeletons climb out of the fire (Fire Bolt and Frost Arc; Adepts the second time).

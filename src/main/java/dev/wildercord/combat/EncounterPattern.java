@@ -1,6 +1,7 @@
 package dev.wildercord.combat;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /** A boss action with a wind-up before each contact and an open recovery.
  * The origin of every field is fixed as its warning appears. A return
@@ -10,7 +11,7 @@ public record EncounterPattern(String clip,int recovery,List<Beat> beats) {
     public enum Impulse { NONE, DRAW, LAUNCH, REPEL, LEFT, RIGHT, DROP }
 
     public record Beat(int warning,Anchor anchor,StrikeField field,double share,Impulse impulse,
-                       double stepAcross,double stepAlong) {
+                       double stepAcross,double stepAlong,String pose,@Nullable Omen omen) {
         public Beat {
             if(warning<8 || warning>100 || !Double.isFinite(share) || share<=0 || share>1.5
                     || !Double.isFinite(stepAcross+stepAlong) || Math.hypot(stepAcross,stepAlong)>warning*.48)
@@ -18,12 +19,16 @@ public record EncounterPattern(String clip,int recovery,List<Beat> beats) {
         }
 
         public Beat pass(double across,double along) {
-            return new Beat(warning,anchor,field,share,impulse,across,along);
+            return new Beat(warning,anchor,field,share,impulse,across,along,pose,omen);
+        }
+
+        public Beat play(String pose,Omen omen) {
+            return new Beat(warning,anchor,field,share,impulse,stepAcross,stepAlong,pose,omen);
         }
     }
 
     public static Beat beat(int ticks,Anchor anchor,StrikeField.Builder shape,double scale,Impulse impulse) {
-        return new Beat(ticks,anchor,shape.build(),scale,impulse,0,0);
+        return new Beat(ticks,anchor,shape.build(),scale,impulse,0,0,"",null);
     }
 
     public static EncounterPattern action(String clip,int rest,Beat... hits) {
@@ -53,9 +58,19 @@ public record EncounterPattern(String clip,int recovery,List<Beat> beats) {
 
     /** Time within the repeated strike animation. Keep the recovery side
      * of the contact key as the following warning is raised. */
-    public float clipTime(float age) {
+    private int visualBeat(float age) {
         int beat=0;
         while(beat+1<beats.size() && age>contact(beat)+2) beat++;
+        return beat;
+    }
+
+    public String clip(float age) {
+        String pose=beats.get(visualBeat(age)).pose();
+        return pose.isEmpty()?clip:pose;
+    }
+
+    public float clipTime(float age) {
+        int beat=visualBeat(age);
         int hit=contact(beat);
         float start=beat==0?0:contact(beat-1)+2;
         if(age>hit) return 1+(age-hit)/20F;

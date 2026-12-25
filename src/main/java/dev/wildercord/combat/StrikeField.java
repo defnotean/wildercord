@@ -35,6 +35,12 @@ public record StrikeField(List<Area> areas) {
             return this;
         }
 
+        /** Angles follow the same convention as spokes. */
+        public Builder fan(double x,double z,double angle,double inner,double outer,double halfDegrees) {
+            list.add(new Fan(height,x,z,angle,inner,outer,halfDegrees));
+            return this;
+        }
+
         public Builder circle(double x,double z,double radius) {
             return ring(x,z,0,radius);
         }
@@ -54,7 +60,7 @@ public record StrikeField(List<Area> areas) {
         if (areas.isEmpty() || areas.size()>16) throw new IllegalArgumentException("Strike count");
     }
 
-    public sealed interface Area permits Band, Lane {
+    public sealed interface Area permits Band, Lane, Fan {
         Height height();
         boolean contains(double x,double z);
     }
@@ -67,6 +73,20 @@ public record StrikeField(List<Area> areas) {
         public boolean contains(double px,double pz) {
             double d=(px-x)*(px-x)+(pz-z)*(pz-z);
             return d>=inner*inner && d<=outer*outer;
+        }
+    }
+
+    public record Fan(Height height,double x,double z,double angle,double inner,double outer,double halfDegrees) implements Area {
+        public Fan {
+            if(height==null || !Double.isFinite(x+z+angle+inner+outer+halfDegrees) || inner<0 || outer<=inner
+                    || halfDegrees<=0 || halfDegrees>180) throw new IllegalArgumentException("Fan");
+        }
+        public double across() { return Math.sin(Math.toRadians(angle)); }
+        public double along() { return Math.cos(Math.toRadians(angle)); }
+        public boolean contains(double px,double pz) {
+            double dx=px-x,dz=pz-z;
+            double r=Math.hypot(dx,dz);
+            return r>=inner && r<=outer && dx*across()+dz*along()+1e-9>=r*Math.cos(Math.toRadians(halfDegrees));
         }
     }
 

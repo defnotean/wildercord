@@ -51,13 +51,18 @@ public final class EncounterExchange {
 
     public EncounterExchange(EncounterPattern pattern,ServerLevel level,Mob owner,LivingEntity target,
                              Vec3 center,double radius,int color) {
+        this(pattern,level,owner,target,center,radius,color,bearing(owner,target));
+    }
+
+    public EncounterExchange(EncounterPattern pattern,ServerLevel level,Mob owner,LivingEntity target,
+                             Vec3 center,double radius,int color,Vec3 initialDirection) {
         this.pattern=pattern;
         start=owner.position();
         mark=new Vec3(target.getX(),start.y,target.getZ());
         this.center=center;
         this.radius=radius;
         this.color=color;
-        forward=bearing(owner,target);
+        forward=initialDirection.multiply(1,0,1).normalize();
         warn(level,owner,target);
     }
 
@@ -68,6 +73,11 @@ public final class EncounterExchange {
         if(v.lengthSqr()>.0001) return v.normalize();
         double yaw=Math.toRadians(owner.getYRot());
         return new Vec3(-Math.sin(yaw),0,Math.cos(yaw));
+    }
+
+    private Omen material(Mob owner) {
+        var skin=pattern.beats().get(index).omen();
+        return skin!=null?skin:Omen.of(owner,pattern.clip());
     }
 
     private void warn(ServerLevel level,Mob owner,LivingEntity target) {
@@ -82,7 +92,7 @@ public final class EncounterExchange {
         };
         cue=new StrikeCue(origin,aim,beat.field());
         step=cue.point(beat.stepAcross(),beat.stepAlong(),0).subtract(origin);
-        cue.show(level,Omen.of(owner,pattern.clip()),color,beat.warning()+1,false);
+        cue.show(level,material(owner),color,beat.warning()+1,false);
     }
 
     /** Missing the server tick cancels the contact. Loading a chunk or
@@ -106,7 +116,7 @@ public final class EncounterExchange {
         }
         if(until>0) return null;
         var hit=new Contact(index,cue,beat);
-        cue.show(level,Omen.of(owner,pattern.clip()),color,7,true);
+        cue.show(level,material(owner),color,7,true);
         if(++index<pattern.beats().size()) warn(level,owner,target);
         return hit;
     }

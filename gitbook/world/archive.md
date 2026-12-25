@@ -92,14 +92,14 @@ being killed, the lectern wakes a new one after players spend about 3 minutes ne
 
 | Trick | From | What you see | What to do |
 |---|---|---|---|
-| **Hurling tomes** | Phase 1 | Arms swept up, books wheeling faster and higher about it, marks opening under and around you | Step off the marks |
-| **Writing a line** | Phase 1 | Quill drawn back, a line of ink following you, turning gold as the aim locks | Sidestep the line |
-| **Reading aloud** | Phase 1 | Tome raised high, a ring of script drawn in at its feet, then rolling out along the floor | Jump the ring |
-| **Snapping its tome** | Phase 1 | Tome thrust out and opened flat, light drawn into it, a circle marked about 4.5 blocks round | Back out of the circle, or be thrown. Then strike: while its tome hangs shut it takes 35% more |
-| **Erasing** | Phase 2 | A hand drawn across its body, a pale cone chalked before it | Get behind it, or right under it. The sweep burns and strips a blessing. Afterwards it hangs blank and takes 50% more |
-| **Binding** | Phase 2 | Chains of script running to everyone it can see, turning gold before they pull | Break its sight behind a pillar, or get past 16 blocks |
-| **Marking its place** | Phase 3 | An arm straight up, a gold mark creeping after you, stopping just before it lands | Keep moving. It steps onto the mark in a burst, then leafs for its place and takes 30% more |
-| **Calling for quiet** | Phase 3 | A finger to its hood, a seal over everyone near, then two seconds of quiet | **Stand still**: whoever walks is struck. Hit it from where you stand |
+| **Hurling tomes** | Phase 1 | Pages flutter up from pockets of light. Books drop into them | Slip down the open aisle before they land |
+| **Crossed quills** | Phase 1 | The owl flits sideways. Two strokes cross, a third cuts across your position and a fan of feathers rises | Sidestep the crossing, step forward or back, then duck |
+| **Reading aloud** | Phase 1 | A circle of pages collapses into an ink pool, then bursts out at head height | Jump the floor wave. Move out of the pool and crouch for the return |
+| **Snapping its tome** | Phase 1 | Each cover slams shut in turn before the book hits the ground | Back away from the covers and jump the last clap. A closed tome takes 35% more damage |
+| **Erasing** | Phase 2 | Parallel patches of ink give way to a cross of quills | Dodge diagonally. The cross strips a blessing. While blank the Archivist takes 50% more damage |
+| **Binding** | Phase 2 | Script and gold chains gather around your feet | Leave the pool, duck behind a pillar or move beyond 16 blocks |
+| **Marking its place** | Phase 3 | A golden quill marks the place the Archivist will appear | Leave that spot. While it leafs for its place it takes 30% more damage |
+| **Calling for quiet** | Phase 3 | A bell sounds and pale ink settles underfoot | **Stand still** for two seconds. You can cast from where you stand |
 
 | Phase | Its spells |
 |---|---|
@@ -108,23 +108,14 @@ being killed, the lectern wakes a new one after players spend about 3 minutes ne
 | **3** | Arcane-Chill Domain, Dismantle Barrage, Sonic Boom Beam, Frost-Shock Bolt, and now and then **Sunfall** |
 
 **What each phase changes.**
-- **Phase 2:** Erasing and Binding join in, more tomes fall, three ink lines fan out, and it pauses less between moves.
-- **Phase 3:**
-  - Marking its place and Calling for quiet join in.
-  - Its earlier tricks grow stronger:
-    - a second volley of tomes
-    - a second, faster ring
-    - the open tome pulls at anyone near
-    - a wider erasing cone
-    - chains that drag the bound in
-  - Most tricks run straight on into another with a shorter tell, and it rests less.
+- **Phase 2** adds Erasing and Binding. More tomes fall and the pauses shrink.
+- **Phase 3** introduces Bookmark and Hush. A second shelf of tomes drops, the chains pull bound readers closer and the Archivist can link tricks with shorter warnings.
 
-**Sunfall** is a [secret spell](../spellcraft/secret-spells.md). A wide orange circle marks the ground
+**Sunfall** is a [secret spell](../spellcraft/secret-spells.md). A patch of sunlit ground spreads
 around you. A Shield won't hold it unless you [parry](../spellcraft/shields.md) at the last moment, so
-get out of the circle. Everyone within 40 blocks learns Sunfall's riddle.
+leave the sunlit ground. Everyone within 40 blocks learns Sunfall's riddle.
 
-**Rewriting its Cord.** At each phase change the room's light is drawn into it and a column of gold rises over it as it
-writes. It can't be hurt for **2.5 seconds**, clears away whatever its tricks left on the floor, and calls up two Runebound (a
+**Rewriting its Cord.** At each phase change a column of loose pages rises above the book. It can't be hurt for **2.5 seconds**, clears away whatever its tricks left on the floor, and calls up two Runebound (a
 skeleton and a pillager; Adepts the second time). No single blow skips a phase.
 
 ## Tips and counterplay
