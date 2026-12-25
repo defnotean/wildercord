@@ -86,6 +86,12 @@ public final class TrialSteelGalleryTest extends TrialStage {
         }
         int t=(int)age();
         String label=arm+" "+route+" age "+t;
+        if(t==arm.tell-2){
+            int last=actor instanceof KharvokBoss k?k.strokeLimit():((VaelkhorBoss)actor).strokeLimit();
+            Vec3 anchor=actor instanceof KharvokBoss k?k.strokeStart():((VaelkhorBoss)actor).strokeStart();
+            check(start.distanceToSqr(anchor)<.0001,label+" lost launch point");
+            check((last<arm.through)==(route==Route.BLOCKED),label+" rehearsal limit "+last);
+        }
         if(t==4)switch(route){
             case SIDE -> moveTarget(start.add(forge()?1.78:4.86,0,2.71));
             case INSIDE -> moveTarget(start.add(0,0,1.86));

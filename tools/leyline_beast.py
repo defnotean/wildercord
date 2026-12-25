@@ -247,4 +247,4 @@ def vaelkhor():
     for j in range(4):
         c.rot('finger_left'+str(j),{0:ZERO,.43:(-57-3*j,2,11-j*6),.61:(8,0,0),.74:(14,4,6-j*3),1:ZERO})
         c.rot('tip_left'+str(j),{0:ZERO,.44:(-54,0,0),.63:(13,0,0),1:ZERO})
-    return r
+    return r.intent()

@@ -50,6 +50,9 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> DRIVE = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.FLOAT);
+	private static final EntityDataAccessor<BlockPos> LAUNCH = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.BLOCK_POS);
+	private static final EntityDataAccessor<org.joml.Vector3fc> FRACTION = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<Integer> LAST_FRAME = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> PHASE_TWO = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> APEX = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Long> STAGGER_UNTIL = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.LONG);
@@ -110,6 +113,9 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		builder.define(BEGAN, 0L);
 		builder.define(AIM_YAW, 0.0F);
 		builder.define(DRIVE, 0.0F);
+		builder.define(LAUNCH, BlockPos.ZERO);
+		builder.define(FRACTION, new org.joml.Vector3f());
+		builder.define(LAST_FRAME, 0);
 		builder.define(PHASE_TWO, false);
 		builder.define(APEX, false);
 		builder.define(STAGGER_UNTIL, 0L);
@@ -143,6 +149,12 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 
 	public int move() { return entityData.get(MOVE); }
 	public float elapsed(float partial) { return (level().getGameTime() - entityData.get(BEGAN)) + partial; }
+	public Vec3 strokeStart() {
+		var part = entityData.get(FRACTION);
+		return Vec3.atLowerCornerOf(entityData.get(LAUNCH)).add(part.x(), part.y(), part.z());
+	}
+
+	public int strokeLimit() { return entityData.get(LAST_FRAME); }
 	public float drive() { return entityData.get(DRIVE); }
 	public float aimYaw() { return entityData.get(AIM_YAW); }
 	public boolean phaseTwo() { return entityData.get(PHASE_TWO); }
@@ -273,8 +285,12 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		if (move == ANVIL_SHATTER) {
 			var stroke = TrialStroke.HAMMER;
 			float stride = stroke.reach(target.position().subtract(position()).horizontalDistance());
+			stride = (float) dev.wildercord.aura.world.OathForm.direction(aimYaw()).clear(this, stride);
 			entityData.set(DRIVE, stride);
+			entityData.set(LAUNCH, blockPosition());
+			entityData.set(FRACTION, position().subtract(Vec3.atLowerCornerOf(blockPosition())).toVector3f());
 			blow = new TrialBlow(server, this, stroke, aimYaw(), stride);
+			entityData.set(LAST_FRAME, blow.limit());
 			return;
 		}
 		var pattern = SCORE.pattern(move);
@@ -306,7 +322,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		if (blow != null) {
 			if (blow.advance(server, this, challengers, (int) el, shatterDamage(phaseTwo(), apexMode))) {
 				finishMove(now, VaelkhorRules.scaleCooldown(15L, apexMode));
-			}
+			} else entityData.set(LAST_FRAME, blow.limit());
 		} else if (exchange != null) {
 			ServerPlayer focus = challengers.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
 			var hit = exchange.advance(server, this, focus, el);

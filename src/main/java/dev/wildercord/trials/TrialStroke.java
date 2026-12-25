@@ -52,6 +52,27 @@ public enum TrialStroke {
         if(t<=through)return Mth.lerp((t-tell)/(through-tell),ready,arrest);
         return Mth.lerp((t-through)/(duration-through),arrest,rest);
     }
+    /** A solid object can catch the blade. Check the approach to the
+     * active frames as well, so a blade never emerges on the far side. */
+    int limit(Vec3 start,float yaw,float stride,int first,List<net.minecraft.world.phys.AABB> obstacles){
+        if(obstacles.isEmpty())return through;
+        var forward=dev.wildercord.aura.world.OathForm.direction(yaw).forward();
+        for(int tick=Math.max(first,tell-3);tick<=through;tick++){
+            double before=travel(tick-1,stride);
+            Vec3 at=start.add(forward.scale(before));
+            Vec3 delta=forward.scale(travel(tick,stride)-before);
+            var pass=steel().sweep(2,EDGE,yaw,time(tick-1),time(tick),delta);
+            for(var box:obstacles)if(pass.hits(at,box))return tick-1;
+        }
+        return through;
+    }
+
+    public float recoil(float ticks,int limit){
+        if(limit>=through || ticks<=limit)return ticks;
+        float t=Mth.clamp((ticks-limit)/9,0,1);
+        return Math.max(0,limit*(1-t*t*(3-2*t))-1.8F*Mth.sin(t*2*Mth.PI));
+    }
+
     public float weight(float ticks){
         return Mth.clamp(Math.min(ticks/3,(duration-ticks)/4),0,1);
     }

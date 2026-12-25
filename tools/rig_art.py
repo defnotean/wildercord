@@ -280,6 +280,30 @@ class Rig:
         self.paint[name]=w,h,function
         return name
 
+    def intent(self):
+        """Paint the advance image from the same face rectangles.
+
+        Silvery bevels keep the striking group readable in the dark.
+        Recesses stay translucent so the original pose remains visible
+        through the rehearsal, even on a model with hundreds of parts.
+        """
+        sheet=Image.new('RGBA',(W,W))
+        for tile in self.skin.tiles.values():
+            x,y=tile['uv']
+            width,height=tile['uv_size']
+            for v in range(-1,height+1):
+                for u in range(-1,width+1):
+                    a,b=max(0,min(width-1,u)),max(0,min(height-1,v))
+                    r,g,b0,_=self.skin.textures['skin'].getpixel((x+a,y+b))
+                    tone=(r*2+g*5+b0)//8
+                    rim=min(a,b,width-a-1,height-b-1)==0
+                    reflection=24 if (a*2+b*3+x)%29<4 else 0
+                    light=min(255,(213 if rim else 107)+tone//2+reflection)
+                    alpha=238 if rim else min(211,92+tone//2+reflection)
+                    sheet.putpixel((x+u,y+v),(light,light,min(255,light+25),alpha))
+        self.skin.textures['intent']=sheet
+        return self
+
     def write(self,g):
         def write_json(name,data):
             path=g.ASSETS/name

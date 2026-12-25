@@ -211,4 +211,4 @@ def kharvok():
             c.move('hip_'+n+str(i),{0:ZERO,.08+i*.037:(2.1*s,2.1,0),
                     .14+i*.042:(3*s,-.4,0),.4:(3*s,-.5,0),.683:(3*s,-.43,0),1:ZERO})
             c.rot('talon_'+n+str(i),{0:ZERO,.22:(0,0,s*9),.62:(0,0,s*9),1:ZERO})
-    return r
+    return r.intent()

@@ -21,6 +21,7 @@ import net.minecraft.util.Mth;
 /** Renders Kharvok's articulated rig, emissive furnace glow, and foundry combat telegraphs. */
 public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, KharvokRenderState> {
 	private static final Identifier SKIN = Wildercord.id("textures/entity/trials/kharvok.png");
+	private static final Identifier INTENT = Wildercord.id("textures/entity/trials/kharvok_intent.png");
 	private static final Identifier GLOW = Wildercord.id("textures/entity/trials/kharvok_glow.png");
 	private static final Identifier GEO = Wildercord.id("models/entity/trials/kharvok.geo.json");
 	private static final Identifier ANIM = Wildercord.id("animations/entity/trials/kharvok.animation.json");
@@ -67,8 +68,8 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 		state.stations = TrialStation.active(entity, state.elapsedTicks);
 		boolean swinging = state.move == KharvokRules.ANVIL_SHATTER;
 		if (swinging) state.bodyYaw = state.aimYaw;
-		state.intent = swinging && entity.isAlive() ? TrialIntent.extract(entity, TrialStroke.HAMMER,
-			state.aimYaw, state.elapsedTicks, entity.drive()) : null;
+		state.intent = swinging && entity.isAlive() ? TrialIntent.extract(state, entity.strokeStart(), TrialStroke.HAMMER,
+			state.aimYaw, state.elapsedTicks, entity.drive(), entity.strokeLimit()) : null;
 	}
 
 	@Override
@@ -90,9 +91,10 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 			case KharvokRules.CRUCIBLE_MELTDOWN -> KharvokRules.MELTDOWN_TELL_TICKS;
 			default -> 16;
 		};
-		float actionSec = stroke != null ? stroke.time(state.elapsedTicks)
+		float age = state.intent != null ? state.intent.action() : state.elapsedTicks;
+		float actionSec = stroke != null ? stroke.time(age)
 			: pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
-		float actionWeight = stroke != null ? stroke.weight(state.elapsedTicks)
+		float actionWeight = stroke != null ? stroke.weight(age)
 			: pattern != null ? pattern.weight(state.elapsedTicks)
 			: actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
@@ -100,6 +102,10 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 		int tint = state.staggered ? 0xFFB8D4FF : 0xFFFFFFFF;
 
 		poseStack.pushPose();
+		if (state.intent != null) {
+			var shift = state.intent.offset();
+			poseStack.translate(shift.x, shift.y, shift.z);
+		}
 		RenderCompat.rotateDegrees(poseStack, Axis.YP, 180.0F - state.bodyYaw);
 		poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
 
@@ -111,7 +117,7 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 				pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
-		if (state.intent != null) state.intent.draw(rig, SKIN, poseStack, collector);
+		if (state.intent != null) state.intent.draw(rig, INTENT, poseStack, collector);
 	}
 
 	@Override protected net.minecraft.world.phys.AABB cullingBounds(KharvokBoss creature, float partial) {

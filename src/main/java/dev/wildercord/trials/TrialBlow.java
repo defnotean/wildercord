@@ -5,6 +5,8 @@ import dev.wildercord.combat.Omen;
 import dev.wildercord.combat.StrikeCue;
 import dev.wildercord.combat.StrikeField;
 import dev.wildercord.compat.McEntities;
+import java.util.ArrayList;
+import net.minecraft.world.phys.AABB;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -24,6 +26,8 @@ final class TrialBlow {
     private final TrialStroke form;
     private final float yaw;
     private final float stride;
+    private final Vec3 start;
+    private int limit;
     private final OathForm.VecMotion bearing;
     private final Set<UUID> struck=new HashSet<>();
     private @Nullable StrikeCue crack;
@@ -33,21 +37,42 @@ final class TrialBlow {
         this.yaw=yaw;
         this.stride=stride;
         bearing=OathForm.direction(yaw);
-        var start=boss.position();
+        start=boss.position();
+        limit=form.through;
+        inspect(level,boss,0);
         boolean forge=form==TrialStroke.HAMMER;
         level.playSound(null,boss.blockPosition(),forge?SoundEvents.ANVIL_PLACE:SoundEvents.BELL_BLOCK,
             SoundSource.HOSTILE,1.25F,forge?.61F:.75F);
+    }
+
+    int limit(){return limit;}
+
+    private void inspect(ServerLevel level,Mob boss,int age){
+        if(limit<form.through)return;
+        // Broad phase above the surface he is standing on. Only actual
+        // collision boxes in the swept mesh can stop the active weapon.
+        var volume=new AABB(start.add(-4.8,.15,-4.8),start.add(4.8,5.65,4.8))
+            .expandTowards(bearing.forward().scale(stride));
+        var boxes=new ArrayList<AABB>();
+        for(var shape:level.getBlockCollisions(boss,volume)){
+            for(var box:shape.toAabbs())if(box.maxY>start.y+.15)boxes.add(box);
+        }
+        if(!boxes.isEmpty())limit=form.limit(start,yaw,stride,age,boxes);
+    }
+
+    private void warn(ServerLevel level,Mob boss){
+        boolean forge=form==TrialStroke.HAMMER;
         // Lift loose material at the feet and under the actual future
         // edge. This is also a bounded vanilla hint over the bridge.
-        form.sign.field(level,start,0,1.17,StrikeField.Height.FLOOR,form.light,form.tell,false);
+        form.sign.field(level,start,0,1.17,StrikeField.Height.FLOOR,form.light,form.tell-1,false);
         Vec3 last=start;
         for(int i=0;i<6;i++){
-            float future=form.future(form.tell*i/5F);
+            float future=Math.min(limit,form.future(form.tell*i/5F));
             double d=bearing.clear(boss,form.travel(future,stride));
             Vec3 tip=form.tip(yaw,future);
             Vec3 p=start.add(bearing.forward().scale(d)).add(tip.x,0,tip.z);
             if(tip.y>2.9 || p.distanceToSqr(last)<.49)continue;
-            form.sign.field(level,p,0,forge?.53:.41,StrikeField.Height.FLOOR,form.light,form.tell+i/2,false);
+            form.sign.field(level,p,0,forge?.53:.41,StrikeField.Height.FLOOR,form.light,form.tell-1+i/2,false);
             last=p;
         }
     }
@@ -57,6 +82,17 @@ final class TrialBlow {
         boss.setYBodyRot(yaw);
         boss.setYHeadRot(yaw);
         boss.setDeltaMovement(0,boss.getDeltaMovement().y,0);
+        if(age==1 || age==form.tell-4 || form.armed(age))inspect(level,boss,age);
+        if(age==1)warn(level,boss);
+        if(limit<form.through && age>limit){
+            if(age==limit+1){
+                Vec3 point=boss.position().add(form.tip(yaw,limit));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                    point.x,point.y,point.z,9,.2,.18,.2,.1);
+                level.playSound(null,boss.blockPosition(),SoundEvents.SHIELD_BLOCK.value(),SoundSource.HOSTILE,1.4F,.55F);
+            }
+            return age>=form.duration;
+        }
         if(form.armed(age)){
             Vec3 was=boss.position();
             double step=bearing.clear(boss,form.travel(age,stride)-form.travel(age-1,stride));

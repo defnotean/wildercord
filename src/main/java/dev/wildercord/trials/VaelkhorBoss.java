@@ -51,6 +51,9 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> DRIVE = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.FLOAT);
+	private static final EntityDataAccessor<BlockPos> LAUNCH = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.BLOCK_POS);
+	private static final EntityDataAccessor<org.joml.Vector3fc> FRACTION = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<Integer> LAST_FRAME = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> PHASE_TWO = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> APEX = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Long> STAGGER_UNTIL = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.LONG);
@@ -117,6 +120,9 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		builder.define(BEGAN, 0L);
 		builder.define(AIM_YAW, 0.0F);
 		builder.define(DRIVE, 0.0F);
+		builder.define(LAUNCH, BlockPos.ZERO);
+		builder.define(FRACTION, new org.joml.Vector3f());
+		builder.define(LAST_FRAME, 0);
 		builder.define(PHASE_TWO, false);
 		builder.define(APEX, false);
 		builder.define(STAGGER_UNTIL, 0L);
@@ -170,6 +176,12 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		return (level().getGameTime() - entityData.get(BEGAN)) + partial;
 	}
 
+	public Vec3 strokeStart() {
+		var part = entityData.get(FRACTION);
+		return Vec3.atLowerCornerOf(entityData.get(LAUNCH)).add(part.x(), part.y(), part.z());
+	}
+
+	public int strokeLimit() { return entityData.get(LAST_FRAME); }
 	public float drive() { return entityData.get(DRIVE); }
 	public float aimYaw() {
 		return entityData.get(AIM_YAW);
@@ -341,8 +353,12 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		if (move == HALBERD_CLEAVE) {
 			var stroke = TrialStroke.HALBERD;
 			float stride = stroke.reach(target.position().subtract(position()).horizontalDistance());
+			stride = (float) dev.wildercord.aura.world.OathForm.direction(aimYaw()).clear(this, stride);
 			entityData.set(DRIVE, stride);
+			entityData.set(LAUNCH, blockPosition());
+			entityData.set(FRACTION, position().subtract(Vec3.atLowerCornerOf(blockPosition())).toVector3f());
 			blow = new TrialBlow(server, this, stroke, aimYaw(), stride);
+			entityData.set(LAST_FRAME, blow.limit());
 			return;
 		}
 		var pattern = SCORE.pattern(move);
@@ -384,7 +400,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		if (blow != null) {
 			if (blow.advance(server, this, challengers, (int) el, cleaveDamage(phaseTwo(), apexMode))) {
 				finishMove(now, VaelkhorRules.scaleCooldown(14L, apexMode));
-			}
+			} else entityData.set(LAST_FRAME, blow.limit());
 		} else if (exchange != null) {
 			ServerPlayer focus = challengers.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
 			var hit = exchange.advance(server, this, focus, el);

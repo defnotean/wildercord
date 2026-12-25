@@ -21,6 +21,7 @@ import net.minecraft.util.Mth;
 /** Renders Vaelkhor's 1:1 40-bone Blockbench rig, emissive leyline veins, and safe-palette telegraphs. */
 public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss, VaelkhorRenderState> {
 	private static final Identifier SKIN = Wildercord.id("textures/entity/trials/vaelkhor.png");
+	private static final Identifier INTENT = Wildercord.id("textures/entity/trials/vaelkhor_intent.png");
 	private static final Identifier GLOW = Wildercord.id("textures/entity/trials/vaelkhor_glow.png");
 	private static final Identifier GEO = Wildercord.id("models/entity/trials/vaelkhor.geo.json");
 	private static final Identifier ANIM = Wildercord.id("animations/entity/trials/vaelkhor.animation.json");
@@ -67,8 +68,8 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 		state.stations = TrialStation.active(entity, state.elapsedTicks);
 		boolean swinging = state.move == VaelkhorRules.HALBERD_CLEAVE;
 		if (swinging) state.bodyYaw = state.aimYaw;
-		state.intent = swinging && entity.isAlive() ? TrialIntent.extract(entity, TrialStroke.HALBERD,
-			state.aimYaw, state.elapsedTicks, entity.drive()) : null;
+		state.intent = swinging && entity.isAlive() ? TrialIntent.extract(state, entity.strokeStart(), TrialStroke.HALBERD,
+			state.aimYaw, state.elapsedTicks, entity.drive(), entity.strokeLimit()) : null;
 	}
 
 	@Override
@@ -92,9 +93,10 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 			case VaelkhorRules.LEYLINE_CATACLYSM -> VaelkhorRules.CATACLYSM_TELL_TICKS;
 			default -> 16;
 		};
-		float actionSec = stroke != null ? stroke.time(state.elapsedTicks)
+		float age = state.intent != null ? state.intent.action() : state.elapsedTicks;
+		float actionSec = stroke != null ? stroke.time(age)
 			: pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
-		float actionWeight = stroke != null ? stroke.weight(state.elapsedTicks)
+		float actionWeight = stroke != null ? stroke.weight(age)
 			: pattern != null ? pattern.weight(state.elapsedTicks)
 			: actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
@@ -102,6 +104,10 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 		int tint = state.staggered ? 0xFFB8D4FF : 0xFFFFFFFF;
 
 		poseStack.pushPose();
+		if (state.intent != null) {
+			var shift = state.intent.offset();
+			poseStack.translate(shift.x, shift.y, shift.z);
+		}
 		RenderCompat.rotateDegrees(poseStack, Axis.YP, 180.0F - state.bodyYaw);
 		poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
 
@@ -111,7 +117,7 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight, pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
-		if (state.intent != null) state.intent.draw(rig, SKIN, poseStack, collector);
+		if (state.intent != null) state.intent.draw(rig, INTENT, poseStack, collector);
 	}
 
 	@Override protected net.minecraft.world.phys.AABB cullingBounds(VaelkhorBoss creature, float partial) {

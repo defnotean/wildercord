@@ -176,3 +176,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c3c47c9a7e7220bd08d9985730f39d9c8280ef10` | objective-forms | passed | 74 | `5d379e84-0eea-41e2-a1a2-675e319e822d` |
 | `c3c47c9a7e7220bd08d9985730f39d9c8280ef10` | trial-forms | passed | 124 | `f65b1b5d-988d-415d-a9cd-284b41b2b63d` |
 | `c3c47c9a7e7220bd08d9985730f39d9c8280ef10` | coop-trials | passed | 70 | `af55efbd-96ae-4b5c-8034-b699bbae2406` |
+| `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | trial-steel | passed | 61 | `7b4fbc77-47a9-4f2a-a5fe-4be117fa90a7` |
+| `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | trial-forms | passed | 114 | `c1a93775-ba63-46a9-a9a7-50c85e971e16` |
+| `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | coop-trials | passed | 71 | `3d91c1c5-b971-4b49-9fdf-41c02f43ceb8` |
+| `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | objective-forms | passed | 75 | `6b3f26cc-d8c5-4068-8279-974b4e0f63fc` |

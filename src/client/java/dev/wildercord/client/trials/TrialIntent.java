@@ -13,28 +13,36 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 /** The player sees one pass of the real release while the physical body
  * is still loading. The brightest surface is the exact striking group. */
-record TrialIntent(TrialStroke form,float yaw,float time,double travel,int veil,int steel) {
-    static @org.jspecify.annotations.Nullable TrialIntent extract(Mob boss,TrialStroke form,float yaw,float age,float stride){
+record TrialIntent(TrialStroke form,float yaw,float time,Vec3 offset,Vec3 preview,float action,int veil,int steel) {
+    static TrialIntent extract(EntityRenderState state,Vec3 start,TrialStroke form,float yaw,float age,float stride,int limit){
+        // The render state still lags a short lunge during network
+        // interpolation. Plant the body on the authoritative path during
+        // the strike, then let normal interpolation take over again.
+        Vec3 forward=OathForm.direction(yaw).forward();
+        Vec3 rest=start.subtract(state.x,state.y,state.z);
+        float plant=Mth.clamp(Math.min(age/4,(form.through+5-age)/3),0,1);
+        Vec3 shift=rest.add(forward.scale(form.travel(Math.min(limit,age),stride))).scale(plant);
+        float action=form.recoil(age,limit);
         float t=Mth.clamp(age/form.tell,0,1);
-        if(t<=.04F || t>=1)return null;
-        float later=form.future(age);
-        double drive=OathForm.direction(yaw).clear(boss,form.travel(later,stride));
+        float later=Math.min(limit,form.future(age));
+        Vec3 preview=rest.add(forward.scale(form.travel(later,stride)));
         float strength=Mth.clamp((t-.04F)*5,0,1)*Mth.clamp((1-t)*6,0,1);
         if(MagicQuality.reducedFlash)strength*=.73F;
         int rgb=MagicQuality.safeTelegraphs?SafeColourRules.safe(form.light):form.light;
-        int veil=((int)(strength*39)<<24)|(rgb&0xffffff);
-        int metal=((int)(strength*184)<<24)|((rgb|0x8cb8a6)&0xffffff);
-        return new TrialIntent(form,yaw,form.time(later),drive,veil,metal);
+        int veil=((int)(strength*33)<<24)|(rgb&0xffffff);
+        int metal=((int)(strength*167)<<24)|((rgb|0x8cb8a6)&0xffffff);
+        return new TrialIntent(form,yaw,form.time(later),shift,preview,action,veil,metal);
     }
 
     void draw(BedrockGeoRig rig,Identifier skin,PoseStack stack,SubmitNodeCollector collector){
-        double rad=Math.toRadians(yaw);
+        if((steel>>>24)<3)return;
         stack.pushPose();
-        stack.translate(-Math.sin(rad)*travel,0,Math.cos(rad)*travel);
+        stack.translate(preview.x,preview.y,preview.z);
         RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
         stack.scale(.0625F,.0625F,.0625F);
         collector.order(3).submitCustomGeometry(stack,RenderTypes.entityTranslucent(skin),

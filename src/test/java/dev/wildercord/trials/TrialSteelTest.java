@@ -59,6 +59,41 @@ class TrialSteelTest {
         assertFalse(cuts(TrialStroke.HAMMER,0,0,1.85,2.7,0));
     }
 
+    @Test void bothAdvanceSkinsMatchTheirModelsAndRetainClearPixels() throws Exception {
+        for(String name:new String[]{"kharvok","vaelkhor"}){
+            String stem="/assets/wildercord/textures/entity/trials/"+name;
+            try(var base=getClass().getResourceAsStream(stem+".png");
+                var projection=getClass().getResourceAsStream(stem+"_intent.png")){
+                var body=javax.imageio.ImageIO.read(base);
+                var ghost=javax.imageio.ImageIO.read(projection);
+                assertEquals(body.getWidth(),ghost.getWidth());
+                assertEquals(body.getHeight(),ghost.getHeight());
+                int lit=0,clear=0;
+                for(int y=0;y<body.getHeight();y++)for(int x=0;x<body.getWidth();x++){
+                    int pixel=ghost.getRGB(x,y);
+                    assertEquals(body.getRGB(x,y)>>>24==0,pixel>>>24==0);
+                    if((pixel>>>24)==0)clear++;
+                    else if((pixel&255)>230)lit++;
+                }
+                assertTrue(lit>100 && clear>100);
+            }
+        }
+    }
+
+    @Test void solidCoverStopsTheRehearsalAndTheBladeAtTheSameFrame(){
+        for(var arm:TrialStroke.values()){
+            float stride=arm.reach(5.5);
+            var cover=java.util.List.of(new AABB(-6,0,2,6,7,3));
+            var behind=java.util.List.of(new AABB(-6,0,-7,6,7,-6));
+            int limit=arm.limit(Vec3.ZERO,0,stride,0,cover);
+            assertTrue(limit<arm.through,arm.name());
+            assertEquals(arm.through,arm.limit(Vec3.ZERO,0,stride,0,behind));
+            assertEquals(limit,arm.recoil(limit,limit));
+            for(int age=limit+1;age<=arm.duration;age++)assertTrue(arm.recoil(age,limit)<limit);
+            assertEquals(0,arm.recoil(arm.duration,limit),.001);
+        }
+    }
+
     @Test void forgeFractureGivesASecondIndependentJumpWindow(){
         var gap=KharvokRules.FRACTURE_TELL_TICKS;
         assertTrue(gap>10);
