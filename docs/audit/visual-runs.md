@@ -192,3 +192,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | leader-forms | passed | 154 | `d250aabd-115a-4234-87f6-9ee328a86cbe` |
 | `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | altar-forms | passed | 97 | `90d3a47d-750a-40f3-9dd6-92b8dc75646b` |
 | `08a38639537e31a11022c512951a103c4b2cea39` | rune-warnings | passed | 97 | `432c7518-f7f0-463f-9987-342fc72f78ac` |
+| `33e1667516c799da2c7ea2fd43dc813c608539a0` | landmark-forms | passed | 79 | `e661d4b7-9e89-4a18-893f-e88bcaa6f360` |
+| `33e1667516c799da2c7ea2fd43dc813c608539a0` | shrine-sanctuary | passed | 113 | `81775361-c8e2-4112-b8d7-2330293dcc7c` |
+| `82f9faf30ad560d4f31ed68297f3e2754454034f` | landmark-forms | passed | 80 | `e6c49a9e-bd9c-4d38-8456-3f1a6e07ae88` |
+| `82f9faf30ad560d4f31ed68297f3e2754454034f` | shrine-sanctuary | passed | 113 | `62fe6d3e-555b-4b51-ab6b-6399e9bdc13f` |

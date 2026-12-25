@@ -24,6 +24,8 @@ final class GlassConservatory {
         arches(p);
         bolster(p);
         glass(p);
+        arbour(p,7,10,1);
+        arbour(p,21,27,-1);
         for(int z:new int[]{1,35}){
             facade(p,z);
             for(int x:new int[]{1,27})turret(p,x,z);
@@ -84,6 +86,35 @@ final class GlassConservatory {
                 p.pile(x+side*2,-3,z+k,MOSSY_COBBLESTONE);
             }
         }
+    }
+
+    /** Train a pair of heavy hanging azalea beds over the guards.
+     * Keep daylight off the archer's starting position and the nearby path. */
+    private static void arbour(Stonework p,int x,int z,int side){
+        for(int a=-4;a<=4;a++)for(int b=-5;b<=5;b++){
+            int u=x+a,v=z+b;
+            if(u==9 && v==12 || u==19 && v==24)continue;
+            if((u==5 || u==23) && (v==6 || v==12 || v==26 || v==32))continue;
+            int r=a*a*3+2*b*b;
+            if(r>55)continue;
+            int n=noise(u,v);
+            if(r<41){
+                p.put(u,7,v,Math.abs(a)==2 || Math.abs(b)==3?STRIPPED_DARK_OAK_LOG:ROOTED_DIRT);
+                p.put(u,8,v,MOSS_BLOCK);
+                if(n<38)p.put(u,9,v,n<13?FLOWERING_AZALEA:AZALEA);
+            }
+            if(r>=32){
+                for(int d=0;d<1+n%3;d++)
+                    p.leaf(u,8-d,v,(n+d)%3==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
+            }else if(n<12)p.put(u,6,v,HANGING_ROOTS);
+        }
+        for(int a:new int[]{-2,2})for(int b:new int[]{-3,3}){
+            int u=x+a,v=z+b;
+            p.post(u,8,v,ROOF[13-Math.abs(14-u)]-1,IRON_CHAIN);
+            p.put(u,7,v,JADE);
+        }
+        p.put(x+3*side,7,z,GILT);
+        p.lamp(x+3*side,6,z,2,false);
     }
 
     private static void glass(Stonework p){

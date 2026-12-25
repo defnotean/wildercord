@@ -40,6 +40,10 @@ class LandmarkTest {
         }
         for(int x=13;x<=15;x++)for(int z=0;z<=36;z++)for(int y=1;y<=3;y++)
             assertFalse(m.containsKey(new BlockPos(x,y,z)));
+        for(int x=5;x<=9;x++)for(int z=7;z<=13;z++){
+            if(x!=5 || z!=12)assertFalse(m.get(new BlockPos(x,7,z)).isAir());
+            assertFalse(m.containsKey(new BlockPos(x,2,z)) && x!=9);
+        }
         assertTrue(m.get(new BlockPos(14,17,18)).is(OCHRE_FROGLIGHT));
         assertTrue(m.containsKey(new BlockPos(25,23,14)));
     }

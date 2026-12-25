@@ -2,6 +2,7 @@ package dev.wildercord.world.dungeons;
 
 import dev.wildercord.content.RuneSealBlock;
 import dev.wildercord.content.dungeons.DungeonBlocks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 
 import static net.minecraft.core.Direction.*;
@@ -10,8 +11,10 @@ public final class LandmarkGalleryTest extends BuildingGallery {
     @Override protected void record(){
         mount("greenhouse",new LivingGreenhousePiece(0,0,0,SOUTH),-9,Blocks.MOSS_BLOCK);
         view("front",32,12,-34,14,9,13);
+        server(()->check(!level.canSeeSky(BlockPos.containing(pos(7,2.7,10))),"bogged shade"));
         view("back",-17,26,60,14,8,17);
         view("approach",10,3,-24,14,9,3);
+        view("arbour",13,2.55,6,6,3.4,10);
         view("garden",14,3.2,3,14,7,23);
         time(13100);
         view("dusk",41,5,-24,14,7,12);
@@ -19,6 +22,7 @@ public final class LandmarkGalleryTest extends BuildingGallery {
 
         mount("sky",new MovingSkyRuinPiece(0,0,0,EAST),-16);
         view("front",-9,16,-21,12,6,14);
+        server(()->check(!level.canSeeSky(BlockPos.containing(pos(14,8.7,23))),"stray shade"));
         view("keel",28,-8,-15,12,3,14);
         view("crossing",12,9,2,12,10,24);
         view("reverse",36,30,43,12,7,13);
