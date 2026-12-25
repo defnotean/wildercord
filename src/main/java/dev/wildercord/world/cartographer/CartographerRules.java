@@ -5,7 +5,7 @@ public final class CartographerRules {
 	private CartographerRules() {}
 	public static final int IDLE = 0, SWEEP = 1, PLUMB = 2, GRID = 3;
 	public static final int START = 60, QUIET_RESET = 200, RETIRE = 36, MAX_CHALLENGERS = 64;
-	public static final double ARENA = 14, SWEEP_REACH = 6.5, SWEEP_HALF_ANGLE = Math.toRadians(70);
+	public static final double ARENA = 14, SWEEP_REACH = 6.5;
 	public static final double PLUMB_RADIUS = 2.25, SAFE_HALF_WIDTH = 1.75;
 	public static final float HEALTH = 720;
 
@@ -23,15 +23,14 @@ public final class CartographerRules {
 	}
 	/** Yaw is in radians, with zero along positive Z, positive toward positive X. */
 	public static boolean sweep(double x, double z, double yaw) {
-		double distance = Math.hypot(x, z);
-		return distance <= SWEEP_REACH && (distance < 1e-6 || (x * Math.sin(yaw) + z * Math.cos(yaw)) / distance >= Math.cos(SWEEP_HALF_ANGLE));
+		return Double.isFinite(yaw) && Survey.needles(-Math.toDegrees(yaw)).build().hits(-x,z,0,false);
 	}
 	public static boolean plumb(double x, double z, double markX, double markZ) {
 		return Math.hypot(x - markX, z - markZ) <= PLUMB_RADIUS;
 	}
-	/** The unlit meridian lane remains at least 3.5 blocks wide for the whole tell and impact. */
+	/** The first meridian leaves an open strip through the centre and two more on each side. */
 	public static boolean grid(double x, double z, boolean acrossX) {
-		return Math.abs(x) <= ARENA && Math.abs(z) <= ARENA && Math.abs(acrossX ? z : x) > SAFE_HALF_WIDTH;
+		return Survey.gridField(acrossX).build().hits(-x,z,0,false);
 	}
 	public static boolean hits(int move, double x, double y, double z, double yaw, double markX, double markZ, boolean acrossX) {
 		if (!within(x, y, z)) return false;

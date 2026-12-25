@@ -1,7 +1,6 @@
 package dev.wildercord.world.ferryman;
 
-import dev.wildercord.combat.Omen;
-import dev.wildercord.combat.StrikeField.Height;
+import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.lore.LoreJournal;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
@@ -22,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 import static dev.wildercord.world.ferryman.FerrymanRules.*;
 
-/** A deliberately challenged, moored guardian. Every impact is one server event following a fixed tell. */
+/** A deliberately challenged, moored guardian. Every contact has its own locked warning. */
 public final class ReedCrownedFerryman extends PathfinderMob implements Enemy {
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(ReedCrownedFerryman.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(ReedCrownedFerryman.class, EntityDataSerializers.LONG);
@@ -38,6 +37,7 @@ public final class ReedCrownedFerryman extends PathfinderMob implements Enemy {
 	private BlockPos mooring, bell;
 	private UUID lockedTarget;
 	private final Set<UUID> contributors = new LinkedHashSet<>(), announced = new HashSet<>();
+	private EncounterExchange exchange;
 	private boolean active, impacted;
 	private int completed, quiet;
 	private long readyAt;
@@ -86,7 +86,9 @@ public final class ReedCrownedFerryman extends PathfinderMob implements Enemy {
 		active = true; quiet = completed = 0; contributors.clear(); retire(); entityData.set(SECOND, false);
 		bar.setColor(BossEvent.BossBarColor.GREEN); readyAt = level().getGameTime() + START; setHealth(getMaxHealth()); return true;
 	}
-	private void retire() { entityData.set(MOVE, IDLE); announced.clear(); lockedTarget = null; }
+	private void retire() {
+		exchange=null;
+		entityData.set(MOVE, IDLE); announced.clear(); lockedTarget = null; }
 	private void rest() {
 		retire(); active = false; quiet = completed = 0; contributors.clear(); entityData.set(SECOND, false);
 		bar.removeAllPlayers(); setHealth(getMaxHealth());
@@ -107,15 +109,15 @@ public final class ReedCrownedFerryman extends PathfinderMob implements Enemy {
 		long now = server.getGameTime();
 		if (move() != IDLE) {
 			if (impacted) {
-				if (elapsed(0) >= tell(move()) + recovery(move())) { retire(); readyAt = now; }
+				if (exchange==null || elapsed(0)>=exchange.pattern().duration()) { retire(); readyAt=now; }
 				return;
 			}
-			// A group keeps the announced impact alive: it re-aims at the nearest warned challenger and
-			// is called off only when no warned challenger remains on the crossing.
+			// The nearest remaining passenger keeps the exchange alive. Neither
+			// the anchor marks nor the direction can change after the bell.
 			var target = nearestAnnounced(players);
 			if (target == null) { retire(); readyAt = now + RETIRE; return; }
 			lockedTarget = target.getUUID();
-			if (elapsed(0) >= tell(move())) { impact(server, players); return; }
+			strike(server,players,target);
 		} else if (now >= readyAt) begin(server, players);
 	}
 	/** The nearest still-eligible player among those the current tell was announced against. */
@@ -150,44 +152,32 @@ public final class ReedCrownedFerryman extends PathfinderMob implements Enemy {
 		lockedTarget = target.getUUID(); announced.clear(); for (var player : players) announced.add(player.getUUID());
 		bar.setName(Component.translatable("boss.wildercord.ferryman.status", getType().getDescription(), Component.translatable("boss.wildercord.ferryman." + key(move))));
 		server.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1, move == WAKE ? .55F : .9F);
-		announce(server,false);
-	}
-	private void announce(ServerLevel level,boolean hit) {
-		var at=position();
-		int time=hit?7:tell(move())+1, tint=0x80DBC4;
-		switch (move()) {
-			case SWEEP -> Omen.SURGE.fan(level,at,new Vec3(Math.sin(aim()),0,Math.cos(aim())),0,SWEEP_REACH,
-				Math.toDegrees(SWEEP_HALF_ANGLE),Height.FULL,tint,time,hit);
-			case ANCHOR -> {
-				Omen.CHAIN.field(level,at.add(markX(),0,markZ()),0,ANCHOR_RADIUS,Height.FULL,tint,time,hit);
-				if(pairedMark())Omen.CHAIN.field(level,at.add(markX2(),0,markZ2()),0,ANCHOR_RADIUS,Height.FULL,tint,time,hit);
-			}
-			case WAKE -> {
-				var across=acrossX()?new Vec3(1,0,0):new Vec3(0,0,1);
-				var outward=new Vec3(-across.z,0,across.x);
-				for(int side:new int[]{-1,1}) {
-					var bank=at.add(outward.scale(side*(ARENA+SAFE_HALF_WIDTH)*.5));
-					Omen.TIDE.path(level,bank.subtract(across.scale(ARENA)),bank.add(across.scale(ARENA)),
-						(ARENA-SAFE_HALF_WIDTH)*.5,Height.FULL,tint,time,hit);
-				}
-			}
-		}
+		var form=Passage.trace(move,secondPhase(),aim(),markX(),markZ(),markX2(),markZ2(),pairedMark(),acrossX());
+		exchange=new EncounterExchange(form,server,this,target,position(),ARENA,0x80DBC4,new Vec3(0,0,1));
 	}
 
-	private void impact(ServerLevel server, List<ServerPlayer> players) {
-		announce(server,true);
-		int move = move();
-		for (var player : players) {
-			var d = player.position().subtract(position());
-			if (!announced.contains(player.getUUID()) || !hits(move, d.x, d.y, d.z, aim(), markX(), markZ(), markX2(), markZ2(), pairedMark(), acrossX())) continue;
-			if (player.hurtServer(server, damageSources().mobAttack(this), damage(move)) && move == ANCHOR) {
-				var pull = position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(.35);
-				player.push(pull.x, .08, pull.z); player.needsSync = true;
-			}
+	private void strike(ServerLevel server,List<ServerPlayer> players,ServerPlayer target) {
+		long age=server.getGameTime()-entityData.get(BEGAN);
+		if(exchange==null || age>=exchange.pattern().duration()) {
+			retire();
+			readyAt=server.getGameTime();
+			return;
 		}
-		server.playSound(null, blockPosition(), SoundEvents.TRIDENT_HIT_GROUND, SoundSource.HOSTILE, 1.5F, .65F);
-		completed++; impacted = true; announced.clear();
-		bar.setName(getType().getDescription());
+		var contact=exchange.advance(server,this,target,age);
+		if(contact==null)return;
+		for(var player:players) {
+			if(!announced.contains(player.getUUID()) || !contact.hits(player))continue;
+			if(player.hurtServer(server,damageSources().mobAttack(this),contact.damage(damage(move()))))
+				contact.impact(this,player);
+		}
+		server.playSound(null,blockPosition(),SoundEvents.TRIDENT_HIT_GROUND,
+				SoundSource.HOSTILE,1.35F,.68F+contact.index()*.28F);
+		if(contact.index()+1==exchange.pattern().beats().size()){
+			completed++;
+			impacted=true;
+			announced.clear();
+			bar.setName(getType().getDescription());
+		}
 	}
 	@Override public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
 		if (!active || !(source.getEntity() instanceof ServerPlayer player) || !eligible(player) || !(amount > 0)) return false;

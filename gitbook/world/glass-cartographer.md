@@ -27,19 +27,18 @@ its next survey before the strike lands.
 
 | Move | Warning | How to answer | Recovery |
 |---|---|---|---|
-| Transit sweep | The brass transit arm draws back for 1.6 seconds. A marked arc shows its locked bearing and 6.5-block reach. | Step to the sides, behind the locked arc, or beyond its reach. | 1.2 seconds |
-| Plumb drop | A golden circle marks the landing for 2.2 seconds. | Leave the 2.25-block-radius circle. The plumb weight keeps its marked spot when you move; a hit pulls you slightly toward the pedestal. | 1.6 seconds |
-| Meridian grid | The prism ring opens for 2.8 seconds. Crosses mark danger, and two clear sightlines bound the safe lane. | Stand in the unlit 3.5-block lane between the sightlines through the impact. | 2 seconds |
+| Three bearings | The telescope turns and three crystal ridges form over 1.6 seconds. | Leave the ridges. The second set bisects the gaps at head height. Crouch or cross a spent ridge. | 1.2 seconds |
+| Glass plumb | The weight rises and gold gathers underfoot for 2.2 seconds. | Step out of the gold. When the glass breaks outward, step back into the clear centre. | 1.6 seconds |
+| Faulted atlas | The leaves turn edge on. Three shelves of glass grow on either side for 2.8 seconds. | Stand in a gap and watch the ground turn a quarter circle. The centre stays open through both passes. | 2 seconds |
 
-The ground markings remain readable with **Minimal** particles. Each attack can hit
-you once, and every recovery window leaves time to answer on foot. Base damage is
-6 for the transit sweep, 5 for the plumb drop and 7 for the meridian grid, before
-ordinary difficulty, tempering and defences. Base health is 720 with 10 armour and 5 armour toughness.
+Each contact has its own warning. You can take one hit per contact, even where two
+ridges cross. Recovery starts after the last contact. The Cartographer has 720 base
+health, 10 armour and 5 armour toughness.
 
-At half health the Cartographer shifts its survey order and rotates later safe
-meridian lanes between the east-west and north-south axes. A tell already underway
-keeps the bearing and safe lane it showed you. Read each new grid rather than
-relying on the previous lane.
+At half health the atlas opens the next rotation. Every move gains a third contact.
+Jump the low ring after the split bearings. Leave both the plumb and its reflection
+across the pedestal when the last light gathers. Duck under the eight compass rays
+that close the atlas.
 
 ## Leaving and returning
 

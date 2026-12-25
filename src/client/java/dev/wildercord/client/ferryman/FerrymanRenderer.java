@@ -1,6 +1,7 @@
 package dev.wildercord.client.ferryman;
 
 import dev.wildercord.world.ferryman.ReedCrownedFerryman;
+import dev.wildercord.world.ferryman.Passage;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -18,7 +19,7 @@ public final class FerrymanRenderer extends EncounterRenderer<ReedCrownedFerryma
         float t=e.elapsed(partial);
         s.glow=(e.secondPhase()?.87F:.62F)+.11F*Mth.sin(s.ageInTicks*.15F);
         if(move!=IDLE) {
-            s.action=BeastRig.move(move,t,tell(move));
+            s.action=BeastRig.beat(Passage.animation(move,e.secondPhase()),t);
             s.gaze=.62F+.38F*Math.clamp(t/tell(move),0,1);
         }
     }

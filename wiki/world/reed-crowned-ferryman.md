@@ -36,23 +36,24 @@ crossing paths give sword users dry footing close to the raft.
 
 | Move | Warning | How to answer | Recovery |
 |---|---|---|---|
-| Oar sweep | The oar draws back for 1.6 seconds. A marked arc shows its locked direction and 6.5-block reach. | Move to the sides, behind the locked sweep, or beyond its reach. | 1.2 seconds |
-| Anchor cast | A circle marks the landing for 2.2 seconds. | Leave the 2.25-block-radius circle. The anchor keeps its marked place when you move; a hit pulls you a short distance toward the raft. | 1.6 seconds |
-| Lantern wake | The mantle opens for 2.8 seconds. Crosses mark danger, and two clear lines bound the safe crossing. | Stand in the empty strip between the lines. The safe crossing stays 3.5 blocks wide through the impact. | 2 seconds |
+| Backstroke | The Ferryman draws the oar back and the water ahead churns for 1.6 seconds. | Clear the front, then jump the low wave behind the boat or move into the water it just swept. | 1.2 seconds |
+| Drop anchor | Chains gather at your feet for 2.2 seconds. | Move off the chain. Jump the returning rope and the ripple around the impact, or leave both. | 1.6 seconds |
+| Washed crossing | Water rises on both banks for 2.8 seconds. | Stand in the dry strip through the first flood. Move onto a drained bank or jump the crest that races through the strip. | 2 seconds |
 
-The markings remain visible with **Minimal** particles. Each attack can hit you
-once, and there is time to answer between attacks. The base damage is 6 for the
-oar, 5 for the anchor and 7 for the wake, before the world's normal difficulty,
-tempering and your defences. Base health is 720 with 10 armour and 5 armour toughness; progression and
-nearby challengers can increase its health through normal boss tempering.
+The first blow deals 6 base damage for the oar, 5 for the anchor and 6.3 for the
+flood. Each later contact has its own warning. Overlapping marks on one contact
+can hurt you only once. Recovery starts after the last contact. The Ferryman has
+720 base health, 10 armour and 5 armour toughness. Tempering and nearby
+challengers can raise its health.
 
-At half health the Ferryman changes its move order and rotates later safe
-crossings. A tell already in progress keeps the direction and safe area it showed
-you. Read each new wake instead of assuming the last crossing will remain safe.
+At half health the wake opens the rotation. Two travellers can draw separate
+anchors. Both stay where they fell, even if one traveller leaves. Get clear as
+the anchors rise. Jump the last inward wave of the backstroke and watch for
+a final tide partway up the drained banks.
 
 ## Leaving and returning
 
-The four paths stay open. Leaving the arena cancels an attack aimed at you. After
+The four paths stay open. An attack ends when the last warned traveller leaves. After
 ten seconds without an eligible challenger, the guardian heals and returns to its
 mooring. Ring the bell again when you are ready. Reloading a saved encounter also
 returns it to rest, so no unfinished attack lands as the world reopens.
