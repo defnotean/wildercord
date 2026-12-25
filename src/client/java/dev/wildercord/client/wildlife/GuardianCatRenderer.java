@@ -28,6 +28,8 @@ final class GuardianCatRenderer extends EncounterRenderer<ShrineCat> {
             case KURO -> {s.model=dusk;s.scale=.92F;}
             default -> {}
         }
+        if(s.nameTagAttachment!=null)
+            s.nameTagAttachment=s.nameTagAttachment.add(0,cat.variant()==dev.wildercord.wildlife.ShrineCatRules.Variant.ODIE?.34:.13,0);
         s.glow=.34F+.12F*Mth.sin(s.ageInTicks*.12F);
         s.gaze=.91F;
         var form=ShrineKata.of(cat.variant(),id);

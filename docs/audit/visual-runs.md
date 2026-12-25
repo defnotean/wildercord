@@ -148,3 +148,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `b997a322240e664cd0ca3954a3e6501f9f15ee24` | foundry-forms | passed | 141 | `41aff8ce-088d-4827-8caf-d1f5958dccff` |
 | `b997a322240e664cd0ca3954a3e6501f9f15ee24` | pride-forms | passed | 124 | `6bbd0a49-e505-41e5-a2e5-33c72d7ca09e` |
 | `b997a322240e664cd0ca3954a3e6501f9f15ee24` | regalia-gallery | passed | 88 | `180e729a-0c27-49e1-840f-6704c52b146a` |
+| `c7f75c0b026f3751d7178d26676bd951df99b202` | regalia-gallery | passed | 88 | `9a974025-0133-4c67-8789-b3e56010031c` |
+| `c7f75c0b026f3751d7178d26676bd951df99b202` | hearth-forms | passed | 155 | `ab9a4918-7dae-4ec2-8f1e-00f60d607a1d` |
+| `c7f75c0b026f3751d7178d26676bd951df99b202` | moonroof-forms | passed | 143 | `1ce6234f-a6a9-46cf-bc03-ad4844fce7d1` |
+| `c7f75c0b026f3751d7178d26676bd951df99b202` | omen-gallery | passed | 102 | `652a1228-bb14-47a6-8734-0227b0efc492` |
+| `c7f75c0b026f3751d7178d26676bd951df99b202` | shrine-sanctuary | passed | 109 | `03dac793-69ec-4b9e-b1c4-a3afdf8d08cb` |

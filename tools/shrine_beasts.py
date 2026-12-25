@@ -165,6 +165,19 @@ def face(skull,z,y,kind):
                 q=s*(11.47+i*1.4),y+4.5-i*4.11,z+1.87+i*.64
                 skull.beam('shade' if i==0 else 'coat',p,q,4.32,5.42)
                 skull.beam('pale' if i!=1 else 'shade',offset(q,-s*2,.84,-1),offset(q,s*1.33,1.45,0),1.81,3.22)
+        if long:
+            # Tear the squared outline into cheek locks of different lengths.
+            for i in range(4):
+                base=(s*(6.62+.28*i),y+3.18-i*2.5,z+.57)
+                end=(s*(11.3+i*1.13),y+4.11-i*3.28,z-.27+i*.29)
+                tone=('pale','shade','ruff','pale')[i]
+                skull.beam(tone,base,end,2.01,1.98)
+                skull.beam(tone,offset(end,x=-s*.84,y=.14),offset(end,x=1.56*s,y=.59-.39*i),.83,1.11)
+            if not warm:
+                skull.beam('snow',(s*2.44,y-2.38,z-1.14),(s*7.81,y-3.45,z-1.91),1.8,1.7)
+                skull.beam('ruff',(s*7.11,y-3.28,z-1.79),(s*10.13,y-5.17,z-1.32),1.27,1.3)
+                skull.beam('snow',(s*4.1,y-5.34,z-1.22),(s*6.52,y-8.33,z-1.69),1.41,1.63)
+                skull.beam('ruff',(s*1.88,y+5.83,z-.58),(s*4.62,y+4.22,z-.88),.86,.96)
     skull.box('pupil',0,y-2,z-2.64,2.49,1.29,1.22)
     skull.box('pupil' if sleek or rounder else 'tongue',0,y-1.71,z-2.92,2.34,1,.97)
     skull.box('pupil',0,y-3.37,z-2.85,.39,1.65,.37)
