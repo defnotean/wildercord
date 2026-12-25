@@ -156,6 +156,18 @@ public final class AshenCruciblePiece extends DungeonPiece implements TrialArena
 		hangingLantern(level, bb, 22, FLOOR + 8, 2, 1, false);
 		banner(level, bb, orangeBanner, 17, FLOOR + 5, 4, Direction.NORTH);
 		banner(level, bb, redBanner, 23, FLOOR + 5, 4, Direction.NORTH);
+        crownGate(level,bb,FLOOR,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),
+            Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState(),Blocks.SHROOMLIGHT.defaultBlockState(),
+            "  +         +  ",
+            "  #    +    #  ",
+            "  +#   *   #+  ",
+            "   #  #*#  #   ",
+            "   +# #*# #+   ",
+            "   ##+### +#   ",
+            "   #*##*##*#   ",
+            "   #*#***#*#   ",
+            "   ###+++###   ",
+            "   #########   ");
 		set(level, bb, CoopTrialContent.TRIAL_GATE.defaultBlockState(), 20, FLOOR + 1, 3);
 
 		// Smokestack bastion piers & hanging chains in outer perimeter

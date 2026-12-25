@@ -78,7 +78,7 @@ public abstract class DungeonPiece extends ScatteredFeaturePiece implements Ward
 			level.getBlockEntity(at);
 			level.getChunk(at).removeBlockEntity(at);
 		}
-		super.placeBlock(level, state, x, y, z, bb);
+		super.placeBlock(level, dev.wildercord.world.ArchitecturalDetail.inlay(this, state, x, y, z), x, y, z, bb);
 		if (state.hasBlockEntity()) level.getBlockEntity(at);
 	}
 
@@ -272,6 +272,24 @@ public abstract class DungeonPiece extends ScatteredFeaturePiece implements Ward
 	protected static BlockState topSlab(net.minecraft.world.level.block.Block slab) {
 		return slab.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP);
 	}
+
+    /** Upper facade in front of the existing gatehouse. Blank cells leave the sky visible. */
+    protected void crownGate(WorldGenLevel level, BoundingBox bb, int floor, BlockState frame, BlockState trim,
+                             BlockState lens, String... rows) {
+        for (int row = 0; row < rows.length; row++) {
+            String cells = rows[row];
+            int y = floor + 12 + rows.length - 1 - row;
+            for (int i = 0; i < cells.length(); i++) {
+                char cell = cells.charAt(i);
+                if (cell == ' ') continue;
+                int x = 20+i-cells.length()/2;
+                BlockState state = cell == '*' ? lens : cell == '+' ? trim : frame;
+                set(level,bb,state,x,y,1);
+                if (cell=='#') set(level,bb,frame,x,y,2);
+                if (cell=='+') set(level,bb,trim,x,y,0);
+            }
+        }
+    }
 
 	/** A column with a plinth and a capital: {@code base} at y0, {@code cap} at y1, {@code shaft} between. */
 	protected void pillar(WorldGenLevel level, BoundingBox bb, int x, int z, int y0, int y1, BlockState base, BlockState shaft, BlockState cap) {

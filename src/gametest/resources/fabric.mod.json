@@ -12,6 +12,7 @@
       "dev.wildercord.ritual.RenamedReagentTest",
       "dev.wildercord.cast.FortuneDamageAdmissionTest",
       "dev.wildercord.party.RelayImpactTest",
+      "dev.wildercord.world.dungeons.FacadeGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
       "dev.wildercord.client.fx.LifeOutcomeQualityTest",

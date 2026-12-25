@@ -128,7 +128,7 @@ public class ArchivePiece extends ScatteredFeaturePiece implements dev.wildercor
 			level.getBlockEntity(at);
 			level.getChunk(at).removeBlockEntity(at);
 		}
-		super.placeBlock(level, state, x, y, z, bb);
+		super.placeBlock(level, dev.wildercord.world.ArchitecturalDetail.inlay(this, state, x, y, z), x, y, z, bb);
 		if (state.hasBlockEntity()) level.getBlockEntity(at);
 	}
 
@@ -344,7 +344,21 @@ public class ArchivePiece extends ScatteredFeaturePiece implements dev.wildercor
 		set(level, bb, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.EAST, false), 19, SURFACE + 7, STAIR_START);
 		set(level, bb, CHISELED, 20, SURFACE + 7, STAIR_START);
 		set(level, bb, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.WEST, false), 21, SURFACE + 7, STAIR_START);
-		// Stepped buttresses either side, the Archive's colours on the piers, lamps and a paved apron before the way down.
+        // A cut-out keyhole, held above the lintel by a pair of stepped shoulders.
+        for (int side : new int[]{-1,1}) {
+            for (int i=0; i<3; i++) {
+                int x = 20+side*(4-i);
+                fill(level,bb,x,SURFACE+5+i,STAIR_START,x,SURFACE+6+i,STAIR_START+1,BRICKS);
+                set(level,bb,CHISELED,x,SURFACE+6+i,STAIR_START-1);
+            }
+            fill(level,bb,20+side*2,SURFACE+9,STAIR_START,20+side*2,SURFACE+11,STAIR_START,TILES);
+            set(level,bb,Blocks.SEA_LANTERN.defaultBlockState(),20+side*2,SURFACE+10,STAIR_START);
+            set(level,bb,POLISHED,20+side,SURFACE+11,STAIR_START);
+            set(level,bb,POLISHED,20+side,SURFACE+8,STAIR_START);
+        }
+        fill(level,bb,19,SURFACE+12,STAIR_START,21,SURFACE+12,STAIR_START,CHISELED);
+        set(level,bb,Blocks.AMETHYST_BLOCK.defaultBlockState(),20,SURFACE+12,STAIR_START-1);
+        // Stepped buttresses either side, the Archive's colours on the piers, lamps and a paved apron before the way down.
 		for (int x : new int[] {16, 24}) {
 			for (int y = SURFACE - 1; y <= SURFACE + 2; y++) {
 				set(level, bb, y == SURFACE - 1 ? POLISHED : wallBrick(x, y, STAIR_START), x, y, STAIR_START);

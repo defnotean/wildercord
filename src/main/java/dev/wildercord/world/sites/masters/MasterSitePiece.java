@@ -118,9 +118,27 @@ public abstract class MasterSitePiece extends DungeonPiece {
 			set(level, bb, floor, x, 0, z);
 			fill(level, bb, x, 1, z, x, top, z, AIR);
 		}
+        standards(level,bb,x0,x1);
 	}
 
-	/** A straw dummy (post, hay body, carved head) facing the entrance. */
+    /** A pair of lantern standards outside the sparring lane. Earlier than the
+     * school build, so the original path, equipment and roofs take priority. */
+    private void standards(WorldGenLevel level, BoundingBox bb, int left, int right) {
+        var cap = s(alt ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB);
+        var shaft = s(alt ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG);
+        for (int side : new int[]{-1,1}) {
+            int x = side<0 ? left+1 : right-1;
+            set(level,bb,s(Blocks.CHISELED_STONE_BRICKS),x,1,1);
+            fill(level,bb,x,2,1,x,4,1,shaft);
+            fill(level,bb,x-1,5,1,x+1,5,1,cap);
+            set(level,bb,shaft,x-side,4,1);
+            hangingLantern(level,bb,x-side,3,1,0,alt);
+            set(level,bb,s(Blocks.STONE_BRICK_WALL),x,5,1);
+            set(level,bb,cap,x,6,1);
+        }
+    }
+
+    /** A straw dummy (post, hay body, carved head) facing the entrance. */
 	protected void dummy(WorldGenLevel level, BoundingBox bb, int x, int y, int z, BlockState post) {
 		set(level, bb, post, x, y, z);
 		set(level, bb, Blocks.HAY_BLOCK.defaultBlockState(), x, y + 1, z);

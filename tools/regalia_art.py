@@ -1,5 +1,6 @@
 """Animated boss attachments. All coordinates are local to the source rigs' rest pose."""
 import json
+from math import sin, cos, radians
 from PIL import Image
 from inscription_art import mix
 
@@ -113,17 +114,17 @@ def rig(g, stem, palette):
         if name=='archivist':
             # Stacked, tipped book leaves framing the mask and loose bookmark tails.
             for i in range(3):
-                box('head',s*(4.2+i*.9),46-i*1.1,-.7,1,7-i,4,s*(15+i*12))
-                box('head',s*(4.2+i*.9),46-i*1.1,-2.8,.55,5-i,.35,s*(15+i*12),lit=True)
-            box('chest',s*5,32,-5,2,12,1,s*8)
-            box('chest',s*5.7,26,-5,1.6,1.6,1.2,45,lit=True)
+                box('head',s*(6.6+i*1.4),48-i*1.1,-2.7,1.5,10-i,4,-s*(15+i*12))
+                box('head',s*(6.6+i*1.4),48-i*1.1,-4.8,.7,8-i,.45,-s*(15+i*12),lit=True)
+            box('chest',s*5,31,-6,2,15,1,s*8)
+            box('chest',s*5.7,24,-6,1.6,1.6,1.2,45,lit=True)
         elif name=='cinder_warden':
             # Tapered furnace chimneys with white-hot throats.
             for i in range(3):
                 box('chest',s*(8+i),38+i*3,3,5-i,4,5-i,s*16)
                 box('chest',s*(8+i),39+i*3,.45+i*.5,3-i*.65,.7,.5,s*16,lit=True)
             box('head',s*3,43,-6.8,5,1.5,1.6,s*18)
-            box('head',s*4,45,-3,2,6,2,s*24)
+            box('head',s*5,46,-4,2,9,2,-s*24)
         elif name=='thalassor':
             # Gill fans swept back from the jawline, edged with bioluminescence.
             for i in range(4):
@@ -140,7 +141,6 @@ def rig(g, stem, palette):
         elif name=='nyxara':
             # A broken night halo, with alternating lunar glass and metal.
             for i in range(5):
-                from math import sin, cos, radians
                 a = radians(18+i*29)
                 x,y = s*10*sin(a),52+10*cos(a)
                 box('head',x,y,3,4.3,1.5,1.4,s*(18+i*29),lit=i%2==1)
@@ -149,10 +149,10 @@ def rig(g, stem, palette):
         elif name=='vaelkhor':
             # Swept vanes following the sovereign’s head.
             for i in range(3):
-                box('head',s*(3.2+i),53-i,-4,1,7-i,1.5,s*(15+i*16),-18)
-                box('head',s*(3.2+i),53-i,-4.85,.5,5-i,.5,s*(15+i*16),-18,True)
-            box('chest',s*3.5,41,-3,6,1.2,2,s*20)
-            box('chest',s*4.8,39,-3,1,5,1,s*15,lit=True)
+                box('head',s*(6.2+i*1.9),57-i,-9,2,11-i,2,-s*(15+i*16),-18)
+                box('head',s*(6.2+i*1.9),57-i,-10.2,.8,8-i,.5,-s*(15+i*16),-18,True)
+            box('chest',s*6,41,-7,8,1.2,2,s*20)
+            box('chest',s*8,39,-7,1,6,1,s*15,lit=True)
     geo_path.write_text(json.dumps(data,separators=(',',':'))+'\n',newline='\n')
 
 SCHOOLS = {
@@ -194,12 +194,12 @@ def write(g):
                 for x0,y0,x1,y1 in ((20,0,40,12),(44,0,70,10),(0,32,48,40)):
                     for y in range(y0,y1):
                         for x in range(x0,x1):
-                            r,b,c,a = skin.getpixel((x,y))
+                            r,green,b,a = skin.getpixel((x,y))
                             if not a:
                                 continue
-                            factor = (r+b+c)/765
+                            factor = (r+green+b)/765
                             target = mix((17,11,31),color,min(1,factor*1.55))
                             if y==y1-2 and x%4!=1:
                                 target = (241,186,99)
-                            skin.putpixel((x,y),(*mix((r,b,c),target,.63),a))
+                            skin.putpixel((x,y),(*mix((r,green,b),target,.63),a))
             skin.save(path)

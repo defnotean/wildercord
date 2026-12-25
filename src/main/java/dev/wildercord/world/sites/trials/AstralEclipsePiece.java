@@ -155,6 +155,19 @@ public final class AstralEclipsePiece extends DungeonPiece implements TrialArena
 		hangingLantern(level, bb, 22, FLOOR + 8, 2, 1, true);
 		banner(level, bb, purpleBanner, 17, FLOOR + 5, 4, Direction.NORTH);
 		banner(level, bb, cyanBanner, 23, FLOOR + 5, 4, Direction.NORTH);
+        crownGate(level,bb,FLOOR,Blocks.SMOOTH_QUARTZ.defaultBlockState(),
+            Blocks.PURPUR_BLOCK.defaultBlockState(),Blocks.SEA_LANTERN.defaultBlockState(),
+            "     ++*++     ",
+            "    +#   #+    ",
+            "   +#     #+   ",
+            "  +#       #+  ",
+            "  #  +   +  #  ",
+            "  *   +*+   *  ",
+            "  #  +   +  #  ",
+            "  +#       #+  ",
+            "   +#     #+   ",
+            "   ###+*+###   ",
+            "   #########   ");
 		set(level, bb, CoopTrialContent.TRIAL_GATE.defaultBlockState(), 20, FLOOR + 1, 3);
 
 		// Perimeter astral colonnades & suspended astrolabe spires

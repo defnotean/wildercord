@@ -122,6 +122,19 @@ public abstract class FarmPiece extends DungeonPiece {
 			set(level, bb, floor, x, ground(), z);
 			prop(level, bb, x, ground() - 1, z, Blocks.DIRT.defaultBlockState());
 		}
+        // Lanterned fence returns signpost the approach from the fields.
+        int base = ground()+1;
+        for (int side : new int[]{-1,1}) {
+            int x = width/2-m+side*4;
+            for (int k=0;k<3;k++) {
+                int px = x+side*k;
+                set(level,bb,s(Blocks.COBBLESTONE),px,base-1,0);
+                set(level,bb,s(Blocks.SPRUCE_FENCE),px,base,0);
+            }
+            set(level,bb,s(Blocks.MOSSY_STONE_BRICKS),x,base,0);
+            set(level,bb,s(Blocks.STONE_BRICK_WALL),x,base+1,0);
+            set(level,bb,s(Blocks.LANTERN),x,base+2,0);
+        }
 	}
 
 	/** Fills a column down from a spot until it meets ground, as vanilla props up its desert temples (at most 12 blocks). */

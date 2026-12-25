@@ -53,7 +53,7 @@ public abstract class EmberwoodPiece extends StructurePiece {
 			level.getBlockEntity(at);
 			level.getChunk(at).removeBlockEntity(at);
 		}
-		super.placeBlock(level, state, x, y, z, clip);
+		super.placeBlock(level, dev.wildercord.world.ArchitecturalDetail.inlay(this, state, x, y, z), x, y, z, clip);
 		if (state.hasBlockEntity()) level.getBlockEntity(at);
 	}
 

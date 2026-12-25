@@ -220,7 +220,21 @@ public class EmberSanctumPiece extends DungeonPiece {
 			set(level, bb, x % 4 == 0 ? GILDED : CHISELED, x, 10, 9);
 		}
 		for (int x : new int[] {18, 22}) hangingLantern(level, bb, x, 8, 9, 1, false);
-		// The stepped gable over the gate, its peak a gilded block between two magma eyes.
+        // Black iron ribs converge on a furnace slit above the causeway.
+        for (int side : new int[]{-1,1}) {
+            for (int i=0;i<5;i++) {
+                int x=CX+side*(6-i);
+                fill(level,bb,x,12+i,7,x,13+i,8,BASALT);
+                set(level,bb,CHISELED,x,13+i,6);
+            }
+            fill(level,bb,CX+side,15,8,CX+side,19,8,BLACKSTONE);
+            fill(level,bb,CX+side*7,17,8,CX+side*7,20,8,BASALT);
+            set(level,bb,Blocks.SHROOMLIGHT.defaultBlockState(),CX+side*7,21,8);
+            set(level,bb,CHISELED,CX+side*7,22,8);
+        }
+        fill(level,bb,CX,15,8,CX,18,8,Blocks.SHROOMLIGHT.defaultBlockState());
+        fill(level,bb,CX-1,19,8,CX+1,19,8,CHISELED);
+        // The stepped gable over the gate, its peak a gilded block between two magma eyes.
 		for (int k = 0; k <= 4; k++) fill(level, bb, 15 + k, 11 + k, 9, 25 - k, 11 + k, 10, face);
 		set(level, bb, GILDED, CX, 16, 9);
 		set(level, bb, MAGMA, CX - 2, 13, 9);

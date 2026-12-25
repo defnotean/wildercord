@@ -23,6 +23,12 @@
       "dev.wildercord.gametest.MixinTargetsTest"
     ]
   },
+  "facade-gallery": {
+    "description": "Generate and inspect the three Trial gatehouses, entrance clearance, treasury and gate blocks.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.FacadeGalleryTest"]
+  },
   "regalia-gallery": {
     "description": "Thirty named entity portraits and native visual verification of animated attachments.",
     "purpose": "area",

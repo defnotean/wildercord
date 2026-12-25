@@ -153,7 +153,10 @@ public final class OathholdCanvas {
 		if (!state.hasBlockEntity() && level.getBlockState(at).hasBlockEntity()) {
 			level.getChunk(at).removeBlockEntity(at);
 		}
-		level.setBlock(at, state, 2);
+		var motif = Math.max(Math.abs(lx), Math.abs(lz)) < 96
+            ? dev.wildercord.world.ArchitecturalDetail.Motif.KEY
+            : dev.wildercord.world.ArchitecturalDetail.Motif.VAULT;
+        level.setBlock(at, ly >= 0 ? dev.wildercord.world.ArchitecturalDetail.inlay(motif,state,lx,ly,lz) : state, 2);
 	}
 
 	public BlockState get(int lx, int ly, int lz) {

@@ -27,6 +27,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         int move;
         if (mob instanceof dev.wildercord.monster.SandmawWyrm) move = dev.wildercord.monster.SandmawRules.IDLE;
         else if (mob instanceof dev.wildercord.aura.world.LanternBearer) move = dev.wildercord.aura.world.LanternBearerRules.WATCH;
+        else if (mob instanceof dev.wildercord.aura.world.DrownedBellWarden) move = dev.wildercord.aura.world.BellWardenRules.WATCH;
+        else if (mob instanceof dev.wildercord.aura.world.AshenStag) move = dev.wildercord.aura.world.AshenStagRules.WATCH;
+        else if (mob instanceof dev.wildercord.aura.world.Mojito) move = dev.wildercord.aura.world.MojitoRules.WATCH;
+        else if (mob instanceof dev.wildercord.aura.world.HollowMatron) move = dev.wildercord.aura.world.HollowMatronRules.WATCH;
+        else if (mob instanceof dev.wildercord.aura.world.FrostWyrmling) move = dev.wildercord.aura.world.FrostWyrmlingRules.WATCH;
         else return;
         try {
             var method = mob.getClass().getDeclaredMethod("pose",int.class,int.class,int.class);
@@ -76,17 +81,18 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 });
                 double distance = switch(name) {
                     case "rootcoil_serpent" -> 12;
-                    case "thalassor","reed_crowned_ferryman","hollow_matron" -> 5.6;
-                    case "kharvok","vaelkhor","nyxara","drowned_bell_warden","timbermaul_bear" -> 4.7;
+                    case "thalassor","hollow_matron","mojito","frost_wyrmling","ashen_stag" -> 6.1;
+                    case "reed_crowned_ferryman","drowned_bell_warden" -> 7;
+                    case "kharvok","vaelkhor","nyxara","timbermaul_bear" -> 4.7;
                     case "shrine_cat" -> 1.9;
-                    case "frost_wyrmling","cinder_warden","mojito" -> 3.7;
+                    case "cinder_warden" -> 3.7;
                     case "archivist","oathbound_halberdier" -> 4.4;
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
                 double focus = switch (name) {
                     case "rootcoil_serpent" -> 4.4;
-                    case "thalassor","frost_wyrmling","timbermaul_bear","drowned_bell_warden" -> 1.05;
-                    case "hollow_matron" -> 2.4;
+                    case "thalassor","timbermaul_bear" -> 1.05;
+                    case "hollow_matron" -> 1.6;
                     case "oathbound_halberdier","archivist" -> 1.7;
                     default -> height*.54;
                 };
