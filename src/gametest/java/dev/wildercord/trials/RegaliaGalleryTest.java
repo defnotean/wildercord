@@ -92,6 +92,15 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 boolean held=state.rise>=GRAB_AT/(float)RISE_TICKS && !state.thrown;
                 if (hilt.visible!=held || floor.visible==held)
                     throw new AssertionError("Mojito lost or duplicated his blade at "+move+"."+n);
+                if (move==CHOP && state.elapsed>=18 && state.elapsed<=29) {
+                    var body=root.getChild("body");
+                    var neck=body.getChild("neck");
+                    var transform=new org.joml.Matrix4f();
+                    for (var p : List.of(body,neck,neck.getChild("head"),hilt))
+                        transform.translate(p.x,p.y,p.z).rotateZYX(p.zRot,p.yRot,p.xRot).scale(p.xScale,p.yScale,p.zScale);
+                    float tip=transform.transformPosition(new org.joml.Vector3f(-31,0,0)).y;
+                    if (Math.abs(tip-24.25F)>.12F) throw new AssertionError("Unplanted blade at "+state.elapsed+" is "+tip);
+                }
                 for (var part : root.getAllParts()) {
                     if (!Float.isFinite(part.x+part.y+part.z+part.xRot+part.yRot+part.zRot))
                         throw new AssertionError("Invalid limb transform "+move+"."+n);
@@ -118,7 +127,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         record Frame(String label,int move,int tell,int tick,int side) {}
         for (var f : List.of(
                 new Frame("sleep",DORMANT,0,0,0), new Frame("peek",RISE,0,8,0),
-                new Frame("stretch",RISE,0,24,0), new Frame("sweep",SWEEP,SWEEP_TELL,10,1),
+                new Frame("bite",RISE,0,19,0), new Frame("stretch",RISE,0,24,0), new Frame("sweep",SWEEP,SWEEP_TELL,10,1),
                 new Frame("slash",SWEEP,SWEEP_TELL,17,1), new Frame("rear",CHOP,CHOP_TELL,12,0),
                 new Frame("tug",CHOP,CHOP_TELL,21,0), new Frame("leap",POUNCE,POUNCE_TELL,22,0),
                 new Frame("dig",DIG,DIG_TELL,21,0), new Frame("howl",HOWL,HOWL_TELL,27,0),

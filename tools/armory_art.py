@@ -425,6 +425,8 @@ def write(g):
         parts,length = master_build(name) if name in SCHOOLS else trial_build(name)
         display = dict(smith.GLAIVE_DISPLAY if name=='sovereign_halberd' else
                        smith.MAUL_DISPLAY if name=='crucible_maul' else smith.HANDHELD)
+        if name in SCHOOLS:
+            display.update(smith.view(48,34,[-1.62,5.32,-.48],.72))
         if name=='eclipse_twinblade':
             # Keep the player's knuckles between the two points.
             for k,t in (('firstperson',[-1.85,3.8,-1.3]), ('thirdperson',[0,0,0])):

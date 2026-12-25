@@ -549,12 +549,12 @@ import world_art as _wa  # noqa: E402
 from item_art import mix as _mix  # noqa: E402
 
 
-def _display_poses():
+def _display_poses(scale=.57, lift=2.15):
     from forged_weapon_art import view
     return {
         "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 7.5, 0.5], "scale": [0.9, 0.9, 0.9]},
         "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 7.5, 0.5], "scale": [0.9, 0.9, 0.9]},
-        **view(46,-7,[-1.42,2.9,-.91],.63),
+        **view(46,-6,[-1.28,lift,-1.36],scale),
         "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
         "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
         "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
@@ -724,7 +724,7 @@ def _build_3d_weapon_models(g):
             _elem(8.9, 16.6, 7.3, 9.9, 24.5, 8.7, "gold"),
             _elem(8.4, 24.0, 7.3, 9.4, 27.6, 8.7, "gold"),
         ],
-        "display": _display_poses(),
+        "display": _display_poses(.51,1.79),
     }
     g.write_json(g.ASSETS / "models/item/leviathan_glaive_in_hand.json", glaive_in_hand)
 
@@ -766,9 +766,9 @@ def _build_3d_weapon_models(g):
         ],
         "display": {
             **_display_poses(),
-            "firstperson_lefthand": {"rotation": [12, 125, -8], "translation": [0, 1.5, -1.5], "scale": [0.75, 0.75, 0.75]},
+            "firstperson_lefthand": {"rotation": [12, 125, -8], "translation": [-1.75, 3.65, -2.4], "scale": [0.53, 0.53, 0.53]},
             "thirdperson_lefthand": {"rotation": [20, 135, 0], "translation": [0, 3.0, 1.5], "scale": [0.75, 0.75, 0.75]},
-            "firstperson_righthand": {"rotation": [12, -55, 8], "translation": [0, 1.5, -1.5], "scale": [0.75, 0.75, 0.75]},
+            "firstperson_righthand": {"rotation": [12, -55, 8], "translation": [-1.75, 3.65, -2.4], "scale": [0.53, 0.53, 0.53]},
             "thirdperson_righthand": {"rotation": [20, -45, 0], "translation": [0, 3.0, 1.5], "scale": [0.75, 0.75, 0.75]},
         },
     }

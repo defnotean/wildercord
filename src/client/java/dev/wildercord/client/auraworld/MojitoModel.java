@@ -97,6 +97,48 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 		// The flank lands with a small bounce, then lies still.
 		if(s.deathTime>17)body.y-=2.0F*(float)(Math.exp(-.5F*(s.deathTime-17))*Math.abs(Mth.sin((s.deathTime-17)*.9F)));
 		props(s);
+		bladeContact(s);
+	}
+
+	private final org.joml.Matrix4f jawSpace=new org.joml.Matrix4f();
+
+	/** The greatsword extends 31 model pixels along local -X. Solve the
+	 * rotation about the bite that puts the tip on the ground. Its pivot
+	 * remains in the mouth, including during the two tugs on a stuck blade. */
+	private void bladeContact(MojitoRenderState s){
+		if(s.deathTime>0||s.thrown)return;
+		float k=s.elapsed-s.tell;
+		boolean chop=s.move==MojitoRules.CHOP;
+		boolean sweep=s.move==MojitoRules.SWEEP;
+		boolean grab=s.rise>GRAB-.13F&&s.rise<GRAB+.13F;
+		if(!chop&&!sweep&&!grab)return;
+		jawSpace.identity();
+		into(body);
+		into(neck);
+		into(head);
+		jawSpace.translate(sword.x,sword.y,sword.z);
+		if(grab){
+			float grasp=beat(s.rise,GRAB-.13F,GRAB,GRAB+.13F);
+			if(s.rise<GRAB){
+				fallen.x=Mth.lerp(grasp,fallen.x,jawSpace.m30());
+				fallen.y=Mth.lerp(grasp,fallen.y,jawSpace.m31());
+				fallen.z=Mth.lerp(grasp,fallen.z,jawSpace.m32());
+				fallen.yRot=Mth.lerp(grasp,fallen.yRot,0);
+			}else sword.xRot=Mth.HALF_PI*grasp;
+			return;
+		}
+		float weight=chop?smooth(k,-3,.5F):smooth(s.elapsed,0,Math.max(1,s.tell-1));
+		float floor=chop?24.25F:21.35F;
+		float down=(jawSpace.m31()-floor)/31+jawSpace.m21()*Mth.sin(sword.yRot);
+		double length=Math.hypot(jawSpace.m01(),jawSpace.m11())*Mth.cos(sword.yRot);
+		if(length<.01)return;
+		float angle=(float)(Math.asin(Math.clamp(down/length,-1,1))-Math.atan2(jawSpace.m01(),jawSpace.m11()));
+		sword.zRot=Mth.lerp(weight,sword.zRot,Mth.clamp(angle,-1.29F,1.29F));
+	}
+
+	private void into(ModelPart part){
+		jawSpace.translate(part.x,part.y,part.z).rotateZYX(part.zRot,part.yRot,part.xRot)
+			.scale(part.xScale,part.yScale,part.zScale);
 	}
 
 	/** The hit-stop: the chop holds a beat on the ground with the blade stuck before the tugging starts. */
@@ -218,6 +260,11 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 		neckX=1.36F-.81F*peek-.99F*grip-.21F*stretch;
 		neckY=.34F*(1-grip)-.47F*peek;
 		headX=.32F*(1-grip)-.45F*peek-.23F*stretch;
+		float bite=beat(r,.26F,GRAB,GRAB+.11F);
+		neckX+=1.19F*bite;
+		headX+=.39F*bite;
+		neckY*=1-bite;
+		roll*=1-bite;
 		headZ=.32F*peek;
 		jawX=.24F*beat(r,.23F,.35F,GRAB);
 		earX=-.35F*peek;
@@ -296,8 +343,8 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 				pitch+=-1.01F*rear-.13F*pull;
 				foot(0,-5.7F,5.3F,rear);
 				foot(1,-3.4F,6.9F,rear);
-				neckX+=-.45F*rear+.8F*down-.16F*pull;
-				headX+=-.32F*rear+.28F*down+.12F*pull;
+				neckX+=-.45F*rear+1.56F*down-.23F*pull;
+				headX+=-.32F*rear+.53F*down+.16F*pull;
 				headZ+=.51F*rear+.06F*pull;
 				yaw-=.24F*rear;
 				neckY+=.22F*rear-.17F*pull;
