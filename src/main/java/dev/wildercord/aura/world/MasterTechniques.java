@@ -15,9 +15,9 @@ public final class MasterTechniques {
 	private MasterTechniques() {}
 
 	/** Ticks before the first strike lands, and before each later one. School tempo scales both. */
-	public static final int FIRST_TELL = 5, FOLLOW_TELL = 3, MIN_TELL = 2;
-	/** A combo's opening strike never chambers quicker than a Master's quickest ordinary cut. */
-	public static final int MIN_OPENING_TELL = 3;
+	public static final int FIRST_TELL = 9, FOLLOW_TELL = 6, MIN_TELL = 6;
+	/** Keep a visible draw before the first beat, even on the fastest return. */
+	public static final int MIN_OPENING_TELL = 8;
 	public static final double STEP = 2.0;
 	/** Upper bound on a whole chain's damage, as a multiple of one technique hit. */
 	public static final double MAX_SHARE = 1.75;
@@ -282,6 +282,7 @@ public final class MasterTechniques {
 				if (ElementalMasters.owns(school)) tell = ElementalMasters.tell(heavy, spin, step > 0); // ---- masters-a pack
 				if (MastersPackB.owns(school)) tell = MastersPackB.tell(i, tell); // ---- masters-b pack
 				if (MethodsAMasters.owns(school)) tell = MethodsAMasters.tell(i, tell); // ---- methods-a pack
+				tell = SchoolCadence.of(MastersRules.schoolId(school)).warning(tell, i, heavy, quick);
 				double damage = share * primitive.damage() * (heavy ? 1.3 : 1) * (quick ? .85 : 1);
 				strikes.add(new Strike(primitive, mirrored, spin, step, quick, heavy, tell, damage));
 				at += tell;

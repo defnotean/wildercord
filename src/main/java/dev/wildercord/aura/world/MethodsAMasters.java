@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The Tide, Iron and Dune Masters (the methods-a pack): their school ids, ordinary patterns, named techniques, signature
  * forms and first-clear lessons. Shared Master code calls in through short marked hooks; everything school-specific lives here.
- * Their tempo is the retuned one: every strike tells for 5 to 7 ticks, every chain recovers for 6 to 8.
+ * Their tempo is the retuned one: every strike tells for 6 to 14 ticks, every chain recovers for 6 to 8.
  */
 public final class MethodsAMasters {
 	private MethodsAMasters() {}
@@ -17,7 +17,7 @@ public final class MethodsAMasters {
 	/** Ten to twelve, clear of the original three and of the other packs' schools. */
 	public static final int TIDE = 10, IRON = 11, DUNE = 12;
 	public static final List<Integer> SCHOOLS = List.of(TIDE, IRON, DUNE);
-	public static final int MIN_TELL = 5, MAX_TELL = 7, MIN_RECOVERY = 6, MAX_RECOVERY = 8;
+	public static final int MIN_TELL = 6, MAX_TELL = 14, MIN_RECOVERY = 6, MAX_RECOVERY = 8;
 	/** Each school keeps at least this many named techniques. */
 	public static final int MIN_TECHNIQUES = 20;
 
@@ -113,7 +113,7 @@ public final class MethodsAMasters {
 		};
 	}
 
-	/** Every strike of these schools shows its answer for 5 to 7 ticks; chained strikes keep a longer floor than a fresh combo. */
+	/** Every strike of these schools shows its answer for 6 to 14 ticks; chained strikes keep a longer floor than a fresh combo. */
 	public static int tell(int index, int authored) {
 		return Math.max(MIN_TELL, Math.min(MAX_TELL, authored + (index == 0 ? 0 : 4)));
 	}

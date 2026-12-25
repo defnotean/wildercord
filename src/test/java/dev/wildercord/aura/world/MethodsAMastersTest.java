@@ -64,7 +64,7 @@ class MethodsAMastersTest {
 		for (int authored = -5; authored < 40; authored++) {
 			for (int index = 0; index < 4; index++) {
 				int tell = MethodsAMasters.tell(index, authored);
-				assertTrue(tell >= 5 && tell <= 7, "tell " + tell);
+				assertTrue(tell >= 6 && tell <= 14, "tell " + tell);
 			}
 			int recovery = MethodsAMasters.recovery(authored);
 			assertTrue(recovery >= 6 && recovery <= 8, "recovery " + recovery);

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The Starlit, Hourglass and Crimson Masters: their school ids, ordinary patterns, named techniques and signature
  * forms. Shared Master code calls in through short marked hooks; everything school-specific lives here.
- * Their tempo is the retuned one: every strike tells for 5 to 7 ticks, every chain recovers for 6 to 8.
+ * Their tempo is the retuned one: every strike tells for 6 to 14 ticks, every chain recovers for 6 to 8.
  */
 public final class MastersPackB {
 	private MastersPackB() {}
@@ -17,7 +17,7 @@ public final class MastersPackB {
 	/** Wire values follow each method's index in BreathingMethods.BUILT_IN, so 3 to 6 stay free for other schools. */
 	public static final int STARLIT = 7, HOURGLASS = 8, CRIMSON = 9;
 	public static final List<Integer> SCHOOLS = List.of(STARLIT, HOURGLASS, CRIMSON);
-	public static final int MIN_TELL = 5, MAX_TELL = 7, MIN_RECOVERY = 6, MAX_RECOVERY = 8;
+	public static final int MIN_TELL = 6, MAX_TELL = 14, MIN_RECOVERY = 6, MAX_RECOVERY = 8;
 	/** Each school keeps at least this many named techniques. */
 	public static final int MIN_TECHNIQUES = 25;
 
@@ -121,7 +121,7 @@ public final class MastersPackB {
 		};
 	}
 
-	/** Every strike of these schools shows its answer for 5 to 7 ticks; chained strikes keep a longer floor than a fresh combo. */
+	/** Every strike of these schools shows its answer for 6 to 14 ticks; chained strikes keep a longer floor than a fresh combo. */
 	public static int tell(int index, int authored) {
 		return Math.max(MIN_TELL, Math.min(MAX_TELL, authored + (index == 0 ? 0 : 4)));
 	}

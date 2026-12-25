@@ -407,7 +407,32 @@ def read_rewards(words):
     return out
 
 
+def read_cadences():
+    pace = _src("aura/world/SchoolCadence.java")
+    rows = re.findall(r"^\s*([A-Z]+)\s*\(\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),", pace, re.M)
+    if len(rows) != 16:
+        raise ValueError("Expected a cadence for all sixteen Masters")
+    return {k: tuple(map(int, values)) for k, *values in rows}
+
+
+def read_school_forms():
+    source = _src("aura/world/SchoolForms.java")
+    names = list(read_cadences())
+    forms = {school: [] for school in names}
+    records = re.findall(r'form\((\d+),\s*"(\w+)",\s*"[^"]+",\s*[\d.]+,\s*(\d+),(.+?)\);', source, re.S)
+    if len(records) != 64:
+        raise ValueError("Expected four forms for each Master")
+    for number, key, recovery, body in records:
+        intervals = list(map(int, re.findall(r'beat\(\w+,\s*(\d+),', body)))
+        if not intervals:
+            raise ValueError("No beats for " + key)
+        hits = [sum(intervals[:i+1]) for i in range(len(intervals))]
+        forms[names[(int(number)-1200)//4]].append((key, hits, int(recovery)))
+    return forms
+
+
 def read_techniques():
+    clocks = read_cadences()
     mt = _src("aura/world/MasterTechniques.java")
     consts = _ints(mt)
     first, follow, least = consts["FIRST_TELL"], consts["FOLLOW_TELL"], consts["MIN_TELL"]
@@ -465,6 +490,13 @@ def read_techniques():
                     tell = max(t["min"], min(t["max"], t["min"] + (t["heavy"] if heavy else 0) + (t["turn"] if spin or step else 0)))
                 elif t and t["kind"] == "clamp":
                     tell = max(t["min"], min(t["max"], tell + (t["first"] if i == 0 else t["follow"])))
+                point = clocks[school][1]
+                baseline = max(8, point) if i == 0 else max(6, (point*2+1)//3)
+                if heavy:
+                    baseline += 2
+                if quick:
+                    baseline = max(8 if i == 0 else 6, baseline-1)
+                tell = max(baseline, tell)
                 shape = "CIRCLE" if spin else prim["shape"]
                 reach = min(prim["reach"], 3.75) if spin else prim["reach"]
                 at += tell
@@ -519,6 +551,8 @@ def _span(values):
 def techniques_page():
     words = lang()
     techniques, info = read_techniques()
+    forms = read_school_forms()
+    clocks = read_cadences()
     signatures, mb_keys = read_signatures(words)
     mb_sig = dict(re.findall(r'"(\w+)"\s*,\s*MethodsBSignatureRules\.Signature\.(\w+)', _src("aura/world/MethodsBMasters.java")))
     effects = read_signature_effects()
@@ -535,7 +569,7 @@ def techniques_page():
                    for s in schools}
     lines = ["# Master techniques", "",
              f"There are {len(schools)} Sword Masters, one for each breathing method. Each one fights with its own set of named "
-             f"techniques: {len(techniques)} in all. A technique is one to four strikes. "
+             f"techniques. Together they know {len(techniques)} blade combinations and 64 school forms. Each combines one to four strikes. "
              "Each strike has a **wind-up** (the Master's tell) and a **shape**, and the shape tells you how to get out of the way.", "",
              "## The Masters", "",
              "| Master | Breathing method | Signature moves | First clear teaches | Techniques |", "|---|---|---|---|---|"]
@@ -581,6 +615,16 @@ def techniques_page():
         lines.append("")
         if lesson:
             lines += [f"> {lesson}", ""]
+        sweep, point, cast, rest = clocks[s]
+        lines += ["### School forms", "",
+                  f"Watch for a sweep after {seconds(sweep)}, a thrust after {seconds(point)} or a crescent after {seconds(cast)}. "
+                  f"The Master needs {seconds(rest)} to recover from a sweep or thrust.", "",
+                  "| Form | When to dodge | Impacts after the wind-up begins | Recovery |", "|---|---|---|---|"]
+        for key, hits, recovery in forms[s]:
+            name = words['boss.wildercord.master.technique.'+key]
+            hint = words['message.wildercord.master.read.'+key]
+            lines.append(f"| {cell(name)} | {cell(hint)} | {' → '.join(seconds(hit) for hit in hits)} | {seconds(recovery)} |")
+        lines += ["","### Blade combinations",""]
         lines += ["| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |", "|---|---|---|---|---|---|"]
         for t in ts:
             name = words.get(f"boss.wildercord.master.technique.{t['key']}", titled(t["key"]))

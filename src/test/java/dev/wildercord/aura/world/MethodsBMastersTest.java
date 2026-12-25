@@ -57,8 +57,8 @@ class MethodsBMastersTest {
 			signatures.add(own.getFirst().key());
 			Set<String> shapes = new HashSet<>();
 			for (var technique : techniques) {
-				// The first tell reads at 5 to 7 ticks; the chain ends in a 6 to 8 tick open recovery.
-				assertTrue(technique.impact(0) >= 5 && technique.impact(0) <= 7, technique.key() + " tells " + technique.impact(0));
+				// The opening is held for at least eight ticks; the chain ends in a 6 to 8 tick open recovery.
+				assertTrue(technique.impact(0) >= 8 && technique.impact(0) <= 14, technique.key() + " tells " + technique.impact(0));
 				assertTrue(technique.recovery() >= 6 && technique.recovery() <= 8, technique.key() + " recovers " + technique.recovery());
 				assertTrue(technique.impact(1) - technique.impact(0) >= MasterTechniques.MIN_TELL, technique.key());
 				assertTrue(technique.cost() + MastersRules.GUARD_COST <= MastersRules.AURA_MAX);

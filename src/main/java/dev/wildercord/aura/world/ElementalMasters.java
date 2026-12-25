@@ -19,8 +19,8 @@ public final class ElementalMasters {
 	/** First-clear bits these schools own in {@link MasterVictoryRules.Progress}. */
 	public static final int VICTORY_MASK = (1 << RIME) | (1 << THUNDER) | (1 << VERDANT) | (1 << HOLLOW);
 
-	/** Technique timing for these schools: every strike is warned for 5 to 7 ticks and every chain ends 6 to 8 ticks open. */
-	public static final int MIN_TELL = 5, MAX_TELL = 7, MIN_RECOVERY = 6, MAX_RECOVERY = 8;
+	/** Technique timing for these schools: every strike is warned for 6 to 14 ticks and every chain ends 6 to 8 ticks open. */
+	public static final int MIN_TELL = 6, MAX_TELL = 14, MIN_RECOVERY = 6, MAX_RECOVERY = 8;
 	/** The shared exchange pause after the Master spends its Aura. */
 	public static final int EXCHANGE_PAUSE = MastersRules.BREATH_TICKS;
 	/** How many recent techniques a Master refuses to repeat (mirrors SwordMaster's recent-technique window). */

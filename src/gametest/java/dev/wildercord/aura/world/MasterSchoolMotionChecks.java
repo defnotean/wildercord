@@ -178,7 +178,9 @@ public final class MasterSchoolMotionChecks {
 			began = level.getGameTime() - (long) master.attackElapsed(0);
 			return true;
 		}, 45);
-		long resetAt = began + opening.tell + opening.recovery - 1;
+		var tempo=SchoolCadence.of(MastersRules.schoolId(school));
+		int duration=tempo.tell(opening)+tempo.recovery(opening);
+		long resetAt = began + duration - 1;
 		world.getServer().waitFor(server -> {
 			if (level.getGameTime() < resetAt) return false;
 			check(level.getGameTime() == resetAt && !master.state(AuraFighter.WINDUP)
@@ -189,7 +191,7 @@ public final class MasterSchoolMotionChecks {
 			target.setDeltaMovement(Vec3.ZERO);
 			master.setTarget(target);
 			return true;
-		}, opening.tell + opening.recovery + 10);
+		}, duration + 10);
 		world.getServer().waitFor(server -> {
 			if (!(school == MastersRules.GALE ? master.reprisePending() : master.fracturePending())) return false;
 			check(master.attackAnimation() == (school == MastersRules.GALE ? 7 : 8) && master.attackElapsed(0) <= 1,

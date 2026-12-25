@@ -47,7 +47,7 @@ final class SchoolGuard {
             new Grip(-2,-4,-5,-78,28,11),null,43,3.3F,1.8F,1.1F)),
         // Gale runs with the trailing edge streaming behind an extended lead arm.
         Map.entry("gale",new Stance(10,3,-3.7F,.8F,27,30,-13,
-            new Grip(-8,-4,4,-143,20,-18),new Palm(5,-1,-7),31,5.2F,3.5F,1.24F)),
+            new Grip(-8,-4,4,-121,25,-18),new Palm(5,-1,-7),31,5.2F,3.5F,1.24F)),
         // Stone carries the slab over one shoulder, elbows tucked, feet apart.
         Map.entry("stone",new Stance(9.3F,5.6F,-1.7F,.15F,2,19,3,
             new Grip(-3,1,-5,-104,44,15),null,93,2.7F,2.34F,.71F)),
@@ -56,7 +56,7 @@ final class SchoolGuard {
             new Grip(-4,-1,-7.6F,39,6,-19),new Palm(5,-3,6),114,3,.65F,.98F)),
         // Thunder is compressed above the front knee in a cross-body draw.
         Map.entry("thunder",new Stance(8.15F,3.4F,-5.5F,1.16F,29,34,8,
-            new Grip(-1,-5,-5,88,1,-28),new Palm(4,-5,-4),35,4.15F,1.27F,1.33F)),
+            new Grip(-1,-5,-5,65,8,-28),new Palm(4,-5,-4),35,4.15F,1.27F,1.33F)),
         // Verdant keeps the seed hand open to the sky; the tip sways like a branch.
         Map.entry("verdant",new Stance(11.3F,3.51F,-1.5F,.42F,2,12,-6,
             new Grip(-7,-5,-3,-66,57,-12),new Palm(8,1,-5),71,3,2,.88F)),
@@ -68,28 +68,28 @@ final class SchoolGuard {
             new Grip(-7,4,-4,-83,18,-27),new Palm(2,-2,-4),97,2.51F,2.29F,.8F)),
         // Hourglass holds the cage at eye height and measures the passing beat.
         Map.entry("hourglass",new Stance(11.91F,2.6F,1.24F,-.04F,0,-22,0,
-            new Grip(-5,2,-6,-41,74,36),new Palm(4,-4,-4),60,2,1.62F,1)),
+            new Grip(-7,1,-5,-78,66,4),new Palm(4,-4,-4),60,2,1.62F,1)),
         // Crimson advances with a high elbow and a forward, grasping free hand.
         Map.entry("crimson",new Stance(8.68F,4.87F,4,-1.08F,31,-19,16,
             new Grip(-9,2,2,-132,40,0),new Palm(4,-4,-6),38,4.8F,2.6F,1.18F)),
         // Tide rolls the whole weight across a low, broad two-handed guard.
         Map.entry("tide",new Stance(9.92F,4.61F,-2,.84F,8,14,-12,
-            new Grip(-2,-3,-6,-63,-14,4),null,78,3.91F,1.38F,.94F)),
+            new Grip(-2,-3,-6,-68,-11,4),null,78,3.91F,1.38F,.94F)),
         // Iron braces the flat across the breast like a shield.
         Map.entry("iron",new Stance(9.82F,4.25F,2.61F,-.26F,10,-13,0,
             new Grip(0,-3,-5,55,41,-31),null,107,2.46F,1.2F,.79F)),
         // Dune balances on the rear leg with the curved blade sweeping out to the side.
         Map.entry("dune",new Stance(9.17F,3.62F,4.64F,.92F,-13,-44,19,
-            new Grip(-8,-4,1,-94,8,19),new Palm(8,4,-1),54,4.33F,.91F,1.11F)),
+            new Grip(-8,-4,1,-116,14,19),new Palm(8,4,-1),54,4.33F,.91F,1.11F)),
         // Echo listens with the fork out to the left. The free hand damps the resonance.
         Map.entry("echo",new Stance(10.73F,3.58F,-2.72F,.31F,5,31,-10,
             new Grip(-1,-2,-6,61,22,-42),new Palm(3,3,-3),53,3.42F,1.84F,.96F)),
         // Dawn holds a formal, upright salute with the sun just above the heart.
         Map.entry("dawn",new Stance(11.74F,2.43F,-1.64F,0,-5,2,0,
-            new Grip(-2,-2,-6,-19,79,59),null,76,2.75F,2.79F,.9F)),
+            new Grip(-3,-2,-6,-56,81,33),null,76,2.75F,2.79F,.9F)),
         // Venom coils just off the ground with the point already hunting a gap.
         Map.entry("venom",new Stance(7.64F,4.58F,4.85F,-1.1F,36,-32,-16,
-            new Grip(-7,-4,-4,-49,-5,28),new Palm(8,-5,2),48,4.31F,.69F,1.23F))
+            new Grip(-7,-4,-4,-67,-3,18),new Palm(8,-5,2),48,4.31F,.69F,1.23F))
     );
 
     static @Nullable Stance school(String method) { return TABLE.get(method); }
@@ -117,7 +117,7 @@ final class SchoolGuard {
                 pitch=4*breath+8*moving;
                 tie=6*sweep;
                 open=sweep;
-                g=g.vary(.7F*pass,sweep,1.7F*step,11*breath-18*moving,6*sweep-9*step,8*pass);
+                g=g.vary(.7F*pass,sweep,1.7F*step,8*breath-12*moving,6*sweep-9*step,8*pass);
             }
             case "stone" -> {
                 squat=-.33F*breath-1.26F*Math.abs(step);
@@ -156,8 +156,8 @@ final class SchoolGuard {
                 g=g.vary(1.54F*breath,sweep,1.64F*sweep,17*breath,7*sweep+4*pass,24*breath);
             }
             case "hourglass" -> {
-                float tick=(float)Math.floor((age%60)/15);
-                float hand=(tick<2?tick:3-tick)*2-1;
+                float swing=(age+.01F)%60;
+                float hand=Mth.clamp(Math.min(swing-14,46-swing),-1,1);
                 yaw=4*hand;
                 g=g.vary(.26F*hand,.34F*hand,0,2*hand,7*hand,4*step);
             }
@@ -185,7 +185,7 @@ final class SchoolGuard {
                 tie=5*breath;
                 yaw=12*breath+10*pass;
                 open=1.4F*sweep;
-                g=g.vary(.76F*breath,1.13F*sweep,2*pass,-17*sweep,7*breath-5*step,23*breath);
+                g=g.vary(.76F*breath,1.13F*sweep,2*pass,-11*sweep,7*breath-5*step,23*breath);
             }
             case "echo" -> {
                 float repeat=Mth.sin(phase-.68F);
@@ -197,7 +197,7 @@ final class SchoolGuard {
             case "dawn" -> {
                 pitch=2.6F*breath;
                 squat=-.33F*punch;
-                g=g.vary(0,.76F*breath,.31F*pass,2*step,4*breath,7*sweep);
+                g=g.vary(0,.76F*breath,.31F*pass,2*step,2*breath,7*sweep);
             }
             case "venom" -> {
                 sway=1.11F*breath;
@@ -205,7 +205,7 @@ final class SchoolGuard {
                 yaw=10*sweep+12*pass;
                 tie=9*breath;
                 open=1.37F*step;
-                g=g.vary(.72F*breath,1.12F*sweep,1.23F*pass,19*breath,7*sweep,19*sweep);
+                g=g.vary(.72F*breath,1.12F*sweep,1.23F*pass,12*breath,7*sweep,19*sweep);
             }
         }
 

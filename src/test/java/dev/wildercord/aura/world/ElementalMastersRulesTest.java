@@ -100,10 +100,10 @@ class ElementalMastersRulesTest {
 			for (boolean spin : new boolean[] {false, true})
 				for (boolean step : new boolean[] {false, true}) {
 					int tell = ElementalMasters.tell(heavy, spin, step);
-					assertTrue(tell >= 5 && tell <= 7);
+					assertTrue(tell >= 6 && tell <= 8);
 				}
-		assertEquals(5, ElementalMasters.tell(false, false, false));
-		assertEquals(7, ElementalMasters.tell(true, true, true));
+		assertEquals(6, ElementalMasters.tell(false, false, false));
+		assertEquals(8, ElementalMasters.tell(true, true, true));
 		for (int count = -3; count <= 9; count++) {
 			int recovery = ElementalMasters.recovery(count);
 			assertTrue(recovery >= 6 && recovery <= 8, "count " + count);

@@ -84,7 +84,7 @@ class MastersPackBTest {
 	}
 
 	@Test
-	void everyStrikeTellsFiveToSevenTicksAndEveryChainRecoversSixToEight() {
+	void everyStrikeHasASchoolWarningAndEveryChainRecoversSixToEight() {
 		for (int school : SCHOOLS) for (var technique : MasterTechniques.forSchool(school)) {
 			int previous = 0;
 			for (int i = 0; i < technique.strikes().size(); i++) {
@@ -96,14 +96,14 @@ class MastersPackBTest {
 			assertTrue(technique.cost() + MastersRules.GUARD_COST <= MastersRules.AURA_MAX);
 		}
 		for (int school : SCHOOLS) for (MastersRules.Move move : MastersPackB.pattern(school)) {
-			// The shared ordinary cuts are a Master's quick blade, faster than its authored techniques.
-			assertTrue(move.tell >= 3 && move.tell < MastersPackB.MIN_TELL, move.name());
-			assertTrue(move.recovery >= 3 && move.recovery < MastersPackB.MIN_RECOVERY, move.name());
+			var pace=SchoolCadence.of(MastersRules.schoolId(school));
+			assertTrue(pace.tell(move)>=8 && pace.tell(move)<=15, move.name());
+			assertTrue(pace.recovery(move)>=6 && pace.recovery(move)<=14, move.name());
 			assertNotNull(MastersPackB.answer(move), "Every ordinary attack names its answer");
 		}
 		for (int index = 0; index < 4; index++) for (int authored = -50; authored <= 50; authored++) {
 			int tell = MastersPackB.tell(index, authored);
-			assertTrue(tell >= 5 && tell <= 7);
+			assertTrue(tell >= 6 && tell <= 14);
 			int recovery = MastersPackB.recovery(authored);
 			assertTrue(recovery >= 6 && recovery <= 8);
 		}

@@ -84,7 +84,7 @@ public final class MethodsBMasters {
 	}
 
 	// ------------------------------------------------------------------ techniques
-	// Two strikes each: a 5-tick tell (7 with a step or a spin), a 7-tick open recovery. The last line is the signature.
+	// Two strikes per entry, with a school-specific draw and a seven-tick open recovery. The last line is the signature.
 
 	public static final String ECHO_TABLE = """
 		ringing_pair SWEEP ~SWEEP

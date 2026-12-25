@@ -18,11 +18,13 @@ final class SchoolExchange {
     final SchoolForms.Form form;
     private final Vec3 start, bearing, mark;
     private StrikeCue cue;
-    private Vec3 step;
+    private Vec3 step, flank;
+    private final SchoolCadence tempo;
     private int index;
 
     SchoolExchange(SchoolForms.Form form, SwordMaster master, LivingEntity target) {
         this.form=form;
+        tempo=SchoolCadence.of(MastersRules.schoolId(form.school()));
         start=master.position();
         bearing=master.flatLook();
         mark=new Vec3(target.getX(),start.y,target.getZ());
@@ -44,7 +46,8 @@ final class SchoolExchange {
         };
         Vec3 aim=first?bearing:master.flatLook();
         cue=new StrikeCue(origin,aim,beat.field());
-        step=cue.point(beat.across(),beat.advance(),0).subtract(origin).scale(1.0/beat.tell());
+        step=cue.point(beat.across(),beat.advance(),0).subtract(origin);
+        flank=new Vec3(-aim.z,0,aim.x).scale(beat.backhand()?-1:1);
         int color=master.auraColor();
         cue.warn(level,color,beat.tell());
         sign(level,master,color,beat);
@@ -152,7 +155,14 @@ final class SchoolExchange {
         }
     }
 
-    Vec3 step() { return step; }
+    /** Integrate one slice of the committed path. A missed or blocked
+     * step never teleports the master forward on the next server tick. */
+    Vec3 step(int remaining) {
+        double t=beat().tell();
+        double from=1-(remaining+1)/t, to=1-remaining/t;
+        return step.scale(tempo.progress(to)-tempo.progress(from))
+            .add(flank.scale(tempo.arc(to)-tempo.arc(from)));
+    }
 
     boolean hits(LivingEntity player) { return cue.hits(player); }
 
