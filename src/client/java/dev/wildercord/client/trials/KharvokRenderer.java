@@ -1,12 +1,12 @@
 package dev.wildercord.client.trials;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.trials.TrialScore;
+import dev.wildercord.trials.TrialStation;
 import dev.wildercord.trials.KharvokBoss;
 import dev.wildercord.trials.KharvokRules;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -21,11 +21,11 @@ import net.minecraft.util.Mth;
 public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, KharvokRenderState> {
 	private static final Identifier SKIN = Wildercord.id("textures/entity/trials/kharvok.png");
 	private static final Identifier GLOW = Wildercord.id("textures/entity/trials/kharvok_glow.png");
-	private static final Identifier MARK = Wildercord.id("textures/entity/trials/vaelkhor_mark.png");
 	private static final Identifier GEO = Wildercord.id("models/entity/trials/kharvok.geo.json");
 	private static final Identifier ANIM = Wildercord.id("animations/entity/trials/kharvok.animation.json");
 
 	private static BedrockGeoRig sharedRig;
+	private final TrialTelegraphs stations = new TrialTelegraphs(TrialScore.KHARVOK);
 
 	public KharvokRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
 		super(context);
@@ -48,8 +48,9 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 
 	@Override
 	protected boolean shouldRenderEntity(KharvokBoss entity, Frustum frustum, double x, double y, double z, float partial) {
+		boolean objective = entity.move() == KharvokRules.CHAIN_SHACKLE || entity.move() == KharvokRules.CRUCIBLE_MELTDOWN;
 		return superShouldRenderEntity(entity, frustum, x, y, z, partial)
-			|| frustum.isVisible(entity.getBoundingBox().inflate(18.0, 4.0, 18.0));
+			|| frustum.isVisible(entity.getBoundingBox().inflate(objective ? 36.0 : 8.0, 6.0, objective ? 36.0 : 8.0));
 	}
 
 	@Override
@@ -62,19 +63,13 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 		state.phaseTwo = entity.phaseTwo();
 		state.staggered = entity.staggered();
 		state.hurtFlash = entity.hurtTime > 0 ? Math.max(0.0F, (entity.hurtTime - partial) / 10.0F) : 0.0F;
-		state.ventMask = entity.ventMask();
-		state.soakCount = entity.soakCount();
-		state.soakFilledMask = entity.soakFilledMask();
-		double px = Mth.lerp(partial, entity.xo, entity.getX());
-		double pz = Mth.lerp(partial, entity.zo, entity.getZ());
-		var center = entity.effectiveCenter();
-		state.centerOffsetX = (float) (center.getX() + 0.5 - px);
-		state.centerOffsetZ = (float) (center.getZ() + 0.5 - pz);
+		state.stations = TrialStation.active(entity, state.elapsedTicks);
 	}
 
 	@Override
 	public void submit(KharvokRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		super.submit(state, poseStack, collector, camera);
+		stations.draw(poseStack, collector, state, state.stations, state.elapsedTicks);
 		if (state.isInvisible) return;
 		BedrockGeoRig rig = rig();
 		String baseClip = state.move == KharvokRules.STRIDE ? "animation.kharvok.stride" : "animation.kharvok.idle";
@@ -108,33 +103,6 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 				pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
-
-		if (state.move == KharvokRules.CRUCIBLE_MELTDOWN
-			|| (state.move == KharvokRules.CHAIN_SHACKLE && state.ventMask != 0)) {
-			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(MARK),
-				(pose, buffer) -> drawTelegraphs(state, pose, buffer));
-		}
-	}
-
-	private static void drawTelegraphs(KharvokRenderState s, PoseStack.Pose p, VertexConsumer b) {
-		if (s.move == KharvokRules.CRUCIBLE_MELTDOWN && s.soakCount > 0) {
-			for (int i = 0; i < s.soakCount; i++) {
-				boolean filled = (s.soakFilledMask & (1 << i)) != 0;
-				int color = TrialTelegraphs.color(filled ? 0xDD40E8B0 : 0xDDF86820);
-				TrialTelegraphs.ring(p, b, s.centerOffsetX + (float) KharvokRules.MELTDOWN_SOAK_OFFSETS[i][0],
-					s.centerOffsetZ + (float) KharvokRules.MELTDOWN_SOAK_OFFSETS[i][1], (float) KharvokRules.SOAK_RADIUS, color);
-			}
-		} else if (s.move == KharvokRules.CHAIN_SHACKLE && s.ventMask != 0) {
-			int color = TrialTelegraphs.color(0xCCF59B2A);
-			for (int i = 0; i < 4; i++) {
-				if ((s.ventMask & (1 << i)) != 0) {
-					float tx = s.centerOffsetX + KharvokRules.VENT_OFFSETS[i][0];
-					float tz = s.centerOffsetZ + KharvokRules.VENT_OFFSETS[i][1];
-					TrialTelegraphs.line(p, b, 0.0F, 0.0F, tx, tz, 0.11F, color);
-					TrialTelegraphs.ring(p, b, tx, tz, 1.8F, color);
-				}
-			}
-		}
 	}
 
 	@Override protected net.minecraft.world.phys.AABB cullingBounds(KharvokBoss creature, float partial) {

@@ -170,3 +170,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `0b238255f67702a74edcc64ad10a37b9e4bf208e` | leader-forms | passed | 144 | `790a3643-b873-436d-b302-d8039daa10ea` |
 | `0b238255f67702a74edcc64ad10a37b9e4bf208e` | regalia-gallery | passed | 92 | `ec8e6019-4d41-46af-b21b-c25594c29a57` |
 | `0b238255f67702a74edcc64ad10a37b9e4bf208e` | omen-gallery | passed | 119 | `cd08b88e-f74f-45ba-99a2-f8a8840ad169` |
+| `887a7bc9aa14f4d59be91e4757add04bf212fc92` | regalia-gallery | passed | 93 | `812e87ff-9359-4aa8-8a10-944ed248b64c` |
+| `887a7bc9aa14f4d59be91e4757add04bf212fc92` | leader-forms | passed | 145 | `a1eec193-6298-44d3-99a8-ab541b6f8e5f` |
+| `887a7bc9aa14f4d59be91e4757add04bf212fc92` | omen-gallery | passed | 115 | `8878318d-10b5-4197-b612-d8564971333d` |

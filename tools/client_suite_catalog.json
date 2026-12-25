@@ -209,6 +209,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.events.EventGalleryTest"]
   },
+  "objective-forms": {
+    "description": "Three trial interrupts and three refuges with actual blocks, progress, visuals, mitigation, expiry and accessible warnings.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.TrialStationGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

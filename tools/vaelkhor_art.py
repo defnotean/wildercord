@@ -323,8 +323,6 @@ def _write_sovereign_equipment(g):
 
 
 def write(g):
-    g.save(Image.new("RGBA", (2, 2), (255, 255, 255, 255)), g.ASSETS / "textures/entity/trials/vaelkhor_mark.png")
-
     block_modes = {
         "trial_gate": "gate",
         "trial_treasury": "treasury",

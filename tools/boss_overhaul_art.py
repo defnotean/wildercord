@@ -20,6 +20,7 @@ from punt_beast import reed_crowned_ferryman
 from belfry_beast import hollow_bell
 from bisque_beast import kiln_widow
 from geode_beast import sandmaw_wyrm
+import trial_stations
 from event_leaders import mirror_coat,riftcaller,bandit_captain,tribulation_herald,tribulation_shadow
 from oath_forge import walking_keep,crimson_duelist,storm_falcon,dawn_regent
 from shrine_beasts import guardian_yuki,guardian_odie,guardian_freya,guardian_kuro
@@ -43,3 +44,4 @@ def write(g):
         make().write(g)
     forest_scales(g)
     mirror_coat(g)
+    trial_stations.write(g)

@@ -2,8 +2,6 @@ package dev.wildercord.trials;
 
 import dev.wildercord.combat.EncounterPattern;
 import dev.wildercord.combat.StrikeCue;
-import dev.wildercord.gametest.CombatGallery;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -11,7 +9,7 @@ import java.util.List;
 /** Stage a fight at each point in a guardian's rotation and run it twice.
  * Only the completed-action counter is seeded. The production AI chooses
  * and starts the action and the normal server resolves every contact. */
-public final class TrialScoreGalleryTest extends CombatGallery {
+public final class TrialScoreGalleryTest extends TrialStage {
     private TrialScore score;
     private EncounterPattern action;
     private int slot,index,hits,dodges,expected;
@@ -53,37 +51,9 @@ public final class TrialScoreGalleryTest extends CombatGallery {
         started=done=false;
         index=0;
         hp=HEALTH;
-        challenger(origin.add(0,0,3));
-        actor=switch(guardian) {
-            case KHARVOK -> CoopTrialContent.KHARVOK.create(level,EntitySpawnReason.COMMAND);
-            case NYXARA -> CoopTrialContent.NYXARA.create(level,EntitySpawnReason.COMMAND);
-            case VAELKHOR -> CoopTrialContent.VAELKHOR.create(level,EntitySpawnReason.COMMAND);
-        };
-        check(actor!=null,score.name());
-        ((TrialBoss)actor).configureTrial(center,center.offset(0,0,-17),center.offset(0,0,17),1,false);
-        int previous=0;
-        while(previous<20 && score.move(previous,false)!=move) previous++;
-        check(previous<20,"Unreachable "+pattern.clip());
-        try {
-            var count=actor.getClass().getDeclaredField("completedAttacks");
-            count.setAccessible(true);
-            count.setInt(actor,previous);
-        } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
-        actor.snapTo(origin.x,origin.y,origin.z,0,0);
-        actor.setYHeadRot(0);
-        actor.setYBodyRot(0);
-        level.addFreshEntity(actor);
+        guardian(guardian,move,false);
         boolean wide=pattern.beats().stream().anyMatch(b -> b.anchor()==EncounterPattern.Anchor.ARENA);
         camera(wide?-11:-7.5,wide?10:4.15,wide?15:12.6,0,wide?.25:1.6,wide?0:2.3);
-    }
-
-    private int move() {
-        return switch(actor) {
-            case VaelkhorBoss boss -> boss.move();
-            case NyxaraBoss boss -> boss.move();
-            case KharvokBoss boss -> boss.move();
-            default -> throw new AssertionError();
-        };
     }
 
     private long age() { return level.getGameTime()-began; }

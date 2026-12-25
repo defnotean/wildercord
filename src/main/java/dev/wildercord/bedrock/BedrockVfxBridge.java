@@ -97,10 +97,45 @@ public final class BedrockVfxBridge {
 					continue;
 				}
 				emitNearbyBoltTrails(player);
+				if ((tickCounter & 7) == 0) emitTrialStations(player);
 			}
 		});
 
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> tickCounter = 0);
+	}
+
+	// Entity rigs are client-only. Preserve the playable locations on
+	// Bedrock with small vanilla bundles, even if RuneBolt is absent.
+	private static void emitTrialStations(ServerPlayer player) {
+		for (var mob : player.level().getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class,
+				player.getBoundingBox().inflate(38), m -> m instanceof dev.wildercord.trials.TrialBoss)) {
+			var boss = (dev.wildercord.trials.TrialBoss) mob;
+			var sites = dev.wildercord.trials.TrialStation.active(boss, boss.elapsed(0));
+			for (var site : sites) {
+				List<Packet<? super ClientGamePacketListener>> points = new ArrayList<>(14);
+				var light = dust(site.color(), 1.65F);
+				var at = site.floor();
+				if (site.radius() == 0) {
+					for (int k = 1; k <= 8; k++) {
+						var p = mob.position().lerp(at, k / 8.0);
+						points.add(single(light, true, true, p.x, p.y + 1.97 + .65 * Math.sin(k * .7),
+							p.z, .12F, .15F, .12F, .02F, 3));
+					}
+					points.add(single(ParticleTypes.END_ROD, true, true, at.x, at.y + 2.66, at.z,
+						.38F, .6F, .38F, .03F, 10));
+				} else {
+					for (int k = 0; k < 12; k++) {
+						double angle = Math.PI * k / 6;
+						points.add(single(light, true, true, at.x + site.radius() * Math.cos(angle),
+							at.y + (site.held() ? .16 : k % 2 == 0 ? .68 : .26), at.z + site.radius() * Math.sin(angle),
+							.08F, .13F, .08F, .01F, 3));
+					}
+					points.add(single(site.held() ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.END_ROD,
+						true, true, at.x, at.y + .39, at.z, .74F, .15F, .74F, .02F, 6));
+				}
+				player.connection.send(new ClientboundBundlePacket(points));
+			}
+		}
 	}
 
 	private static void emitNearbyBoltTrails(ServerPlayer player) {

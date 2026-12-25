@@ -1,5 +1,7 @@
 package dev.wildercord.client.trials;
 
+import dev.wildercord.trials.TrialStation;
+import java.util.List;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 /** Client render snapshot for Vaelkhor, the Leyline Sovereign and its arena telegraphs. */
@@ -11,10 +13,5 @@ public final class VaelkhorRenderState extends EntityRenderState {
 	public boolean phaseTwo;
 	public boolean staggered;
 	public float hurtFlash;
-	public int conduitMask;
-	public float centerOffsetX, centerOffsetZ;
-	public int soakCount;
-	public int soakFilledMask;
-	public final float[] soakX = new float[3];
-	public final float[] soakZ = new float[3];
+	public List<TrialStation> stations = List.of();
 }
