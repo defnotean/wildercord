@@ -34,11 +34,12 @@ public final class LandmarkGalleryTest extends BuildingGallery {
 
         mount("sanctuary",new CatSanctuaryPiece(0,0,0,WEST),4);
         view("front",59,30,-44,28,28,32);
+        view("balconies",92,30,20,28,26,40);
         view("spire",79,64,102,28,33,44);
-        view("bridge",28,6.4,10,28,11,23);
+        view("bridge",28,8.6,9,28,11,25);
         for(int i=0;i<4;i++){
             int f=4+9*i;
-            view("hall"+(i+1),28,f+2.8,20.5+i*2,28,f+3.4,39);
+            view("hall"+(i+1),29.75,f+3.4,21.5+i*2,28,f+3.4,39);
         }
         time(13300);
         view("dusk",14,16,-44,28,29,32);

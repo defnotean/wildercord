@@ -22,6 +22,7 @@ final class GlassConservatory {
 
     static void build(Stonework p){
         arches(p);
+        bolster(p);
         glass(p);
         for(int z:new int[]{1,35}){
             facade(p,z);
@@ -51,6 +52,37 @@ final class GlassConservatory {
             int d=Math.min(Math.min(Math.abs(x-10),Math.abs(x-18)),Math.min(x-1,27-x));
             p.post(x,d<2?-4:d==2?-2:-1,z,-1,d==0?CHISELED_STONE_BRICKS:STONE_BRICKS);
             if(x!=14)p.ledge(x,-1,z==1?0:36,STONE_BRICK_SLAB);
+        }
+    }
+
+    private static void bolster(Stonework p){
+        // Express the load path below the glass. Each face has a carved
+        // springing over a wider foot and pockets of tree roots.
+        for(int x:new int[]{1,10,18,27})for(int z:new int[]{1,35}){
+            int side=z==1?-1:1;
+            p.post(x,-4,z+side,-1,CHISELED_STONE_BRICKS);
+            for(int sign:new int[]{-1,1}){
+                if(x==1 && sign<0 || x==27 && sign>0)continue;
+                p.post(x+sign,-3,z+side,-1,MOSSY_STONE_BRICKS);
+                p.put(x+2*sign,-1,z+side,STONE_BRICKS);
+                p.corbel(x+2*sign,-2,z+side,STONE_BRICK_STAIRS,sign>0?WEST:EAST);
+                p.corbel(x+3*sign,-1,z+side,STONE_BRICK_STAIRS,sign>0?WEST:EAST);
+            }
+        }
+        for(int x:new int[]{0,28}){
+            int side=x==0?1:-1;
+            for(int z:PIERS){
+                p.post(x,-4,z,-1,CHISELED_STONE_BRICKS);
+                for(int sign:new int[]{-1,1}){
+                    if(z==1 && sign<0 || z==35 && sign>0)continue;
+                    p.post(x,-3,z+sign,-1,MOSSY_STONE_BRICKS);
+                    p.corbel(x,-2,z+2*sign,STONE_BRICK_STAIRS,sign>0?SOUTH:NORTH);
+                }
+                int k=z==35?-1:1;
+                p.pile(x,-4,z+k,MANGROVE_ROOTS);
+                p.pile(x+side,-4,z+k,DARK_OAK_LOG);
+                p.pile(x+side*2,-3,z+k,MOSSY_COBBLESTONE);
+            }
         }
     }
 
@@ -152,20 +184,34 @@ final class GlassConservatory {
         p.across(11,5,face,17,QUARTZ_BRICKS);
         p.across(11,5,z,17,JADE);
         p.lamp(14,4,face,0,false);
-        // Lit four-leaf rose, eleven blocks across. The transparent amber
-        // petals catch the hanging lamps behind the mullions after dusk.
-        p.panel(9,16,face,new Block[]{QUARTZ_BRICKS,JADE,HONEY,OCHRE_FROGLIGHT,STAINED_GLASS.lime(),RIB},
-            "   00000   ",
-            "  0113110  ",
-            " 014121410 ",
-            "01441314410",
-            "01141314110",
-            "03221312230",
-            "01141314110",
-            "01441514410",
-            " 014151410 ",
-            "  0115110  ",
-            "   00000   ");
+        // Petals are recessed a block into the arch. The darker mullions
+        // outline a warm heart even when the garden behind it is backlit.
+        var colors=new Block[]{QUARTZ_BRICKS,JADE,HONEY,OCHRE_FROGLIGHT,STAINED_GLASS.lime(),RIB,
+            STAINED_GLASS.pink(),PEARLESCENT_FROGLIGHT,CHISELED_QUARTZ_BLOCK,STAINED_GLASS.orange()};
+        p.panel(9,16,face,colors,
+            "   00800   ",
+            "  0173710  ",
+            " 011767110 ",
+            "01661716610",
+            "07671317670",
+            "03713931730",
+            "07671317670",
+            "01661716610",
+            " 014767410 ",
+            "  0173710  ",
+            "   00800   ");
+        p.put(14,11,face,OCHRE_FROGLIGHT);
+        for(int x=11;x<=17;x++)for(int y=8;y<=14;y++)
+            if((x-14)*(x-14)+(y-11)*(y-11)<11)
+                p.put(x,y,z,STAINED_GLASS.orange());
+        for(int x:new int[]{6,22}){
+            p.put(x,5,face,QUARTZ_BRICKS);
+            p.lamp(x,4,face,1,false);
+        }
+        for(int x:new int[]{10,18}){
+            p.post(x,1,face,4,RIB);
+            p.put(x,5,face,CHISELED_QUARTZ_BLOCK);
+        }
         p.put(14,17,face,CHISELED_QUARTZ_BLOCK);
         p.put(14,18,face,GILT);
         p.put(14,19,face,END_ROD);
@@ -186,8 +232,21 @@ final class GlassConservatory {
             }
         }
         for(int y:new int[]{4,9,12,13,14})p.put(x,y,z,OCHRE_FROGLIGHT);
-        p.put(x,17,z,GILT);
-        p.put(x,18,z,END_ROD);
+        p.put(x,17,z,JADE);
+        p.put(x,18,z,GILT);
+        p.put(x,19,z,END_ROD);
+        int sx=x==1?1:-1,sz=z==1?1:-1;
+        for(int k=-1;k<=1;k++){
+            p.put(x+sx*2,15,z+k,JADE);
+            p.put(x+k,15,z+sz*2,JADE);
+        }
+        for(int i=0;i<4;i++){
+            int u=x+sx*(i+2),v=z-sz;
+            for(int h=0;h<3+(i%2);h++)p.leaf(u,7-h,v,h%2==0?AZALEA_LEAVES:FLOWERING_AZALEA_LEAVES);
+            p.leaf(x-sx,8,z+sz*(2+i),FLOWERING_AZALEA_LEAVES);
+        }
+        p.put(x-sx,10,z+sz*2,OCHRE_FROGLIGHT);
+        p.put(x+sx*2,10,z-sz,OCHRE_FROGLIGHT);
     }
 
     private static void wings(Stonework p,int z,int turn){

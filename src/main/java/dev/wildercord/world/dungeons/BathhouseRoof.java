@@ -81,6 +81,32 @@ final class BathhouseRoof {
         stack(p,9,26,30);
         stack(p,29,24,27);
         entrance(p);
+        // A moon window and a row of hooded lamps on the rear vault.
+        for(int x=13;x<=25;x++){
+            p.put(x,6,43,STRIPPED_SPRUCE_LOG);
+            p.put(x,10,43,WOOD);
+            if((x-13)%3==0){
+                p.post(x,5,43,10,STRIPPED_DARK_OAK_LOG);
+                p.put(x,5,43,STONE_BRICKS);
+                p.put(x,10,44,WOOD);
+                p.lamp(x,9,44,1,false);
+            }
+        }
+        p.panel(16,11,43,new Block[]{WOOD,BRONZE,STAINED_GLASS.orange(),OCHRE_FROGLIGHT,BLUE},
+            "  111  "," 12321 ","1231321","1331331","1231321"," 12321 ","  111  ");
+        brow(p,19,12,39,45,6,3,BRONZE);
+        for(int side:new int[]{-1,1}){
+            int x=19+16*side;
+            for(int z=9;z<=33;z++){
+                p.put(x,6,z,RED);
+                p.put(x,7,z,MANGROVE_FENCE);
+                if((z-9)%5==0){
+                    p.post(x,7,z,11,WOOD);
+                    p.put(x+side,11,z,STRIPPED_SPRUCE_LOG);
+                    p.lamp(x+side,10,z,1,false);
+                }
+            }
+        }
     }
 
     private static void inset(Stonework p,int a,int y,int c,int b,int d){

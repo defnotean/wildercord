@@ -50,7 +50,67 @@ final class Skyship {
         p.along(12,17,22,24,COPPER);
         p.put(12,18,23,SEA_LANTERN);
         p.put(12,19,23,END_ROD);
+        portico(p);
         dial(p);
+    }
+
+    private static void portico(Stonework p){
+        for(int side:new int[]{-1,1}){
+            int x=12+side*4;
+            p.box(x-1,5,1,x+1,6,2,QUARTZ_BRICKS);
+            p.post(x,7,1,12,BONE);
+            p.post(x+side,7,1,12,COPPER);
+            p.post(x+side,8,0,11,BLUE);
+            p.put(x+side,11,0,GILT);
+            p.put(x,7,1,GILT);
+            p.put(x,12,1,GILT);
+            p.put(x,13,1,CHISELED_QUARTZ_BLOCK);
+            p.put(x,14,1,BONE);
+            p.put(x,15,1,SEA_LANTERN);
+            p.put(x,16,1,END_ROD);
+            p.post(x+side,1,2,4,BONE);
+            p.put(x+side,2,2,CHISELED_QUARTZ_BLOCK);
+            p.put(x+side,4,2,GILT);
+            for(int d=1;d<=3;d++){
+                p.post(x-side*d,10+d,1,13,QUARTZ_BRICKS);
+                p.corbel(x-side*d,9+d,1,QUARTZ_STAIRS,side<0?WEST:EAST);
+                p.put(x-side*d,13,1,COPPER);
+                p.put(x-side*d,14,1,CUT_COPPER_SLAB.waxed().oxidized());
+                p.put(x-side*d,13,2,QUARTZ_BRICKS);
+            }
+            int outer=12+side*9;
+            for(int z:new int[]{4,14,24}){
+                p.put(outer,1,z,COPPER);
+                p.put(outer,2,z,CHISELED_QUARTZ_BLOCK);
+                p.put(outer,3,z,QUARTZ_PILLAR);
+                p.put(outer,4,z,CHISELED_QUARTZ_BLOCK);
+                p.put(outer,5,z,COPPER);
+                p.put(outer,6,z,SEA_LANTERN);
+                for(int k=-1;k<=1;k++){
+                    p.leaf(outer+k,4,z+1,k==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
+                    p.leaf(outer+side,4+k,z,AZALEA_LEAVES);
+                }
+            }
+            for(int z:new int[]{8,17,21}){
+                int u=outer+side;
+                p.put(u,1,z,MOSS_BLOCK);
+                p.put(u,2,z,FLOWERING_AZALEA);
+                p.leaf(u+side,0,z,FLOWERING_AZALEA_LEAVES);
+                p.leaf(u+side,-1,z,AZALEA_LEAVES);
+                p.leaf(u,-2,z,AZALEA_LEAVES);
+            }
+            // A small free fragment drifts just clear of the keel.
+            int xx=12+side*10,zz=14+side*9;
+            p.frame(xx-1,-5,zz-1,xx+1,zz+1,QUARTZ_SLAB);
+            p.put(xx,-5,zz,CHISELED_QUARTZ_BLOCK);
+            p.put(xx,-6,zz,COPPER);
+            p.put(xx,-7,zz,SEA_LANTERN);
+        }
+        p.put(12,14,1,GILT);
+        p.put(12,13,1,SEA_LANTERN);
+        p.put(12,12,1,CHISELED_QUARTZ_BLOCK);
+        p.put(12,14,2,WHITE);
+        p.put(12,15,1,END_ROD);
     }
 
     private static void keel(Stonework p){

@@ -18,6 +18,39 @@ final class ShrineGalleries {
 
         for(int tier=0;tier<4;tier++)gallery(p,tier);
         greatRoof(p);
+        for(int z:new int[]{29,55}){
+            p.across(21,40,z,35,WOOD);
+            for(int x:new int[]{22,25,31,34}){
+                int drop=z==29 && (x==25 || x==31)?2:1;
+                p.post(x,41,z,41,IRON_CHAIN);
+                p.post(x,40-drop,z,39,IRON_CHAIN);
+                p.put(x,39-drop,z,PEARLESCENT_FROGLIGHT);
+                p.put(x,38-drop,z,CHERRY_SLAB);
+            }
+        }
+        for(int x:new int[]{21,35})for(int z:new int[]{29,38,56}){
+            p.post(x,27,z,30,IRON_CHAIN);
+            p.put(x,27,z,OCHRE_FROGLIGHT);
+            p.put(x,26,z,CHERRY_SLAB);
+        }
+        // Project carved returns at both short fronts and a crest on each side.
+        for(int tier=0;tier<3;tier++){
+            int high=13+9*tier;
+            for(int side:new int[]{-1,1}){
+                int edge=28+side*(26-tier*2);
+                for(int dz=-8;dz<=8;dz++){
+                    int h=high+4-Math.abs(dz)/2;
+                    int z=43+dz;
+                    int a=Math.min(edge,edge-side*4),b=Math.max(edge,edge-side*4);
+                    p.box(a,high,z,b,h,z,WOOD);
+                    p.across(a,h,z,b,INK);
+                    p.put(edge,h-1,z,AMBER);
+                    for(int x=a;x<=b;x++)p.stair(x,h+1,z,DEEPSLATE_TILE_STAIRS,dz<0?NORTH:SOUTH);
+                }
+                p.put(edge,high+1,43,OCHRE_FROGLIGHT);
+                p.put(edge,high+2,43,AMBER);
+            }
+        }
         // Two strings of lanterns lead the traveller to the bridge.
         for(int side:new int[]{-1,1}){
             int x=28+side*5;
@@ -105,6 +138,8 @@ final class ShrineGalleries {
                 else p.stair(x,h+1+lift,z,DEEPSLATE_TILE_STAIRS,facing);
                 if(end<=1){
                     p.put(x,h+lift-1,z,end==0?AMBER:RED);
+                    if(end==0 && step!=0 && ridge(step-Integer.signum(step))>h)
+                        p.put(x,h+lift,z,AMBER);
                     p.put(x,h+lift-2,z,WOOD);
                 }
             }
