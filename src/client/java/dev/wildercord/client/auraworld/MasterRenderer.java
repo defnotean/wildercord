@@ -104,6 +104,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		setupRotations(state, poseStack, state.bodyRot, state.scale);
 		poseStack.scale(mirror / 16, 1 / 16F, 1 / 16F);
 		Matrix4f[] placed = rig.matrices(frame.pose());
+		if (forged != null && state.drawn > 0.5F) placed[rig.sword] = forged.contact(placed[rig.sword]);
 		Identifier skin = RIG_SKINS.computeIfAbsent(state.method, method -> Wildercord.id("textures/entity/master_rig/" + (MASTER_SKINS.contains(method) ? method : "base") + ".png"));
 		boolean whole = frame.alpha() >= 0.999F;
 		int body = (Math.round(frame.alpha() * 255) << 24) | 0xFFFFFF;
@@ -133,6 +134,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			setupRotations(state, poseStack, ghost.bodyRot(), state.scale);
 			poseStack.scale(mirror / 16, 1 / 16F, 1 / 16F);
 			Matrix4f[] image = rig.matrices(ghost.pose());
+			if (forged != null && state.drawn > 0.5F) image[rig.sword] = forged.contact(image[rig.sword]);
 			int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),
 				(pose, buffer) -> rig.emit(image, armour, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet));

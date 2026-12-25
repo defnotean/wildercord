@@ -39,6 +39,12 @@ class TechniqueRigTest {
                     assertEquals(1,norm,.001F,combo.key());
                 }
                 for(float v : pose.p) assertTrue(Float.isFinite(v),combo.key());
+                var blade=MasterBlade.ARSENAL.get(dev.wildercord.aura.world.MastersRules.schoolId(combo.school()));
+                var hilt=rig.matrices(pose)[rig.sword];
+                var adjusted=blade.contact(hilt);
+                assertEquals(hilt.m31(),adjusted.m31());
+                if(blade.lowest(adjusted)<-.001F)
+                    fail(combo.key()+" age "+half*.5F+" below by "+blade.lowest(adjusted));
                 if(half==2*combo.impact(0) && combo.id()>=SchoolForms.FIRST && combo.id()%4==0) {
                     var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,0,-24.25F));
                     assertTrue(tip.isFinite());
