@@ -36,7 +36,7 @@
     "entries": ["dev.wildercord.world.dungeons.FacadeGalleryTest"]
   },
   "regalia-gallery": {
-    "description": "Thirty named entity portraits and native visual verification of animated attachments.",
+    "description": "Photograph thirty base encounters and their variants, including all sixteen Sword Masters, three roaming giants and four shrine cats.",
     "purpose": "area",
     "expectedCount": 1,
     "entries": ["dev.wildercord.trials.RegaliaGalleryTest"]

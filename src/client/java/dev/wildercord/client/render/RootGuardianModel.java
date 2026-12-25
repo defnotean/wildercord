@@ -1,5 +1,7 @@
 package dev.wildercord.client.render;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.cast.RootGuardianRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -36,7 +38,50 @@ public final class RootGuardianModel extends EntityModel<DungeonBossRenderState>
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 7, -17, 0, 2, 6, 1, 0, side * .79F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 9, -19, 0, 2, 3, 1, 0, side * .45F, true);
 		for (int side : new int[]{-1, 1}) regalia.pendant(side * 6, -11, -5, 4);
-		return LayerDefinition.create(mesh,128,64);
+		// Bark scallops frame the exposed sapwood. Keep the heart and all
+		// three animated bindings in front of the new chest relief.
+		var mask = new GuardianPanels(head,128);
+		var oak = new GuardianPanels(trunk,128);
+		var crown = new GuardianPanels(head.getChild("crown"),128);
+		mask.box(IRON,0,-5,-5.06F,9.6F,5.03F,1.44F);
+		mask.panel(BRASS,0,-4.67F,-6.43F,1.93F,6.24F,1.58F,-.21F,0,0);
+		mask.roll(ENAMEL,0,-8.92F,-5.48F,3.79F,3.79F,1.37F,.785F);
+		mask.roll(LIGHT,0,-8.92F,-6.37F,2.05F,2.05F,.79F,.785F);
+		crown.box(ENAMEL,0,-3.6F,0,14.71F,3.4F,12.7F);
+		for (int s : new int[]{-1,1}) {
+		    mask.roll(LIGHT,s*2.84F,-5.6F,-5.92F,2.34F,1.25F,.67F,-s*.3F);
+		    mask.roll(BODY,s*3.13F,-7,-6,5.04F,1.42F,2.12F,-s*.37F);
+		    mask.roll(GLASS,s*4.46F,-4.14F,-5.25F,1.17F,6.88F,1.9F,s*.33F);
+		    mask.roll(BODY,s*2.67F,-1.9F,-5.21F,2.27F,5.51F,1.97F,s*.22F);
+		    crown.roll(BODY,s*6.93F,-5.88F,0,2.13F,11.26F,2.65F,s*.43F);
+		    crown.roll(BRASS,s*8.73F,-8.61F,0,6.18F,1.7F,1.6F,-s*.24F);
+		    crown.roll(BODY,s*10.85F,-11.43F,0,1.87F,6.28F,2,s*.25F);
+		    crown.roll(ENAMEL,s*11.69F,-14.37F,0,5.29F,3.16F,4.6F,s*.19F);
+		    crown.roll(GLASS,s*13.1F,-15.46F,0,4.8F,2.21F,3.86F,-s*.29F);
+		    crown.roll(ENAMEL,s*5.84F,-10.54F,0,5.99F,3.62F,4.87F,s*.42F);
+		    crown.box(LIGHT,s*9.63F,-7.1F,0,1.21F,2.66F,1.22F);
+		    for (int i=0;i<3;i++) {
+		        oak.roll(i==1?BRASS:BODY,s*5.12F,-10.5F+4.52F*i,-4.95F,2.53F,5.42F,1.17F,-s*.27F);
+		        oak.panel(STONE,s*6.23F,-8.5F+4.72F*i,1,2.44F,6.27F,9,.18F,0,-s*.28F);
+		    }
+		    var branch = trunk.getChild(s<0?"right":"left");
+		    var arm = new GuardianPanels(branch,128);
+		    arm.roll(BODY,s*.67F,1.43F,0,8.4F,7.25F,8.51F,s*.18F);
+		    arm.roll(ENAMEL,s*1.18F,-2.12F,0,9,3.23F,9,s*.18F);
+		    arm.roll(GLASS,s*2.36F,-3.84F,-1,6.27F,1.66F,6.56F,s*.19F);
+		    arm.roll(BRASS,0,2,-4.47F,3.86F,3.86F,1,.785F);
+		    arm.roll(LIGHT,0,2,-5.17F,1.88F,1.88F,.67F,.785F);
+		    arm.box(STONE,0,12,0,6.8F,7.7F,6.53F);
+		    arm.box(BRASS,0,10,0,7.4F,1.21F,7.22F);
+		    var leg = new GuardianPanels(trunk.getChild(s<0?"leg_right":"leg_left"),128);
+		    leg.box(STONE,0,8,0,6.2F,7.9F,7.16F);
+		    leg.box(ENAMEL,0,5,0,6.53F,2.43F,7.73F);
+		    for (int j=-1;j<=1;j++) {
+		        arm.box(BODY,j*2.15F,15,-2.47F,1.96F,4.36F,3.37F);
+		        leg.panel(BODY,j*2.09F,10.48F,-3.36F,1.89F,2.65F,5,.36F,0,0);
+		    }
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 	@Override public void setupAnim(DungeonBossRenderState s) {
 		super.setupAnim(s);

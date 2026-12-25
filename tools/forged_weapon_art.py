@@ -329,6 +329,11 @@ HANDHELD = {
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [-1.35, 3.55, -.55], "scale": [.68, .68, .68]},
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
 }
+# Broad heads need more room when the attack meter reaches the idle position.
+MAUL_DISPLAY = dict(HANDHELD)
+for _side in ('firstperson_righthand','firstperson_lefthand'):
+    MAUL_DISPLAY[_side] = dict(HANDHELD[_side], translation=[-2.37,3.55,-1.3], scale=[.65]*3)
+
 # Polearm display transforms: gripped on the rear shaft wrap so the long haft, forward wrap, collar, and curved glaive blade extend ahead.
 GLAIVE_DISPLAY = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 7.5, .5], "scale": [.90, .90, .90]},
@@ -442,7 +447,8 @@ def held_model(name):
     parts, length = build()
     tex = textures(name)
     tex["particle"] = tex[next(iter(mats))]
-    display = dict(GLAIVE_DISPLAY if name == "skyrend_glaive" else HANDHELD)
+    display = dict(GLAIVE_DISPLAY if name == "skyrend_glaive" else
+                   MAUL_DISPLAY if name == "bulwark_maul" else HANDHELD)
     display["ground"] = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [.5, .5, .5]}
     display["fixed"] = {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}
     return {"textures": tex, "elements": elements(parts, length, angle), "display": display}

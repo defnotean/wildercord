@@ -1,5 +1,7 @@
 package dev.wildercord.client.render;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.cast.TideScribeRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -95,7 +97,53 @@ public class TideScribeModel extends EntityModel<DungeonBossRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -4, 1, 1, 6, 1, -.59F, side * .95F, true);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, -2, 2, 5, 1, -.53F, side * .26F, false);
 		for (int side : new int[]{-1, 1}) regalia.pendant(side * 5, -4, -3, 3);
-		return LayerDefinition.create(mesh, 128, 64);
+		// Pearl diadem and lionfish fins. The scroll retains its script mask,
+		// silhouettes and rolled ends even during the two-handed page tear.
+		var face = new GuardianPanels(body.getChild("head"),128);
+		face.box(IRON,0,-4.12F,-4.32F,9.55F,4,1.46F);
+		face.box(BRASS,0,-7.5F,0,10.45F,1.2F,10.45F);
+		face.box(BODY,0,-8.83F,0,9.57F,1.75F,9.61F);
+		face.roll(BRASS,0,-8.38F,-5.29F,4.17F,4.17F,1.25F,.785F);
+		face.roll(WHITE,0,-8.38F,-6.03F,2.36F,2.36F,.94F,.785F);
+		var stole = new GuardianPanels(body,128);
+		stole.box(BODY,0,-11.5F,0,11.88F,4.1F,7.19F);
+		stole.box(BRASS,0,-10.18F,0,12.12F,.82F,7.66F);
+		stole.box(ENAMEL,0,-.5F,0,11,3.5F,6.8F);
+		stole.box(BRASS,0,-1.8F,0,11.36F,.82F,7.25F);
+		for (int s : new int[]{-1,1}) {
+		    face.roll(LIGHT,s*2.35F,-4.22F,-5.19F,2.38F,.98F,.37F,-s*.29F);
+		    face.roll(BRASS,s*3.1F,-5.78F,-5.22F,3.48F,.95F,.57F,-s*.42F);
+		    face.roll(BODY,s*3.18F,-1.39F,-4.43F,2.1F,4.64F,1.6F,s*.39F);
+		    for (int i=0;i<4;i++) {
+		        float roll=s*(.42F+.54F*i);
+		        face.roll(i%2==0?BODY:ENAMEL,s*(5.47F+i*.43F),-7.5F+i*2.04F,-.8F,1.88F,8.07F-i*.43F,3.2F,roll);
+		        face.roll(GLASS,s*(5.47F+i*.43F),-7.5F+i*2.04F,-2.31F,.79F,8.72F-i*.43F,.84F,roll);
+		    }
+		    stole.roll(BRASS,s*2.27F,-8,-3.72F,.83F,7.78F,.67F,-s*.59F);
+		    var cuff = new GuardianPanels(body.getChild(s<0?"right_arm":"left_arm"),128);
+		    cuff.box(ENAMEL,s,1,0,5.5F,4.3F,5.9F);
+		    cuff.box(BRASS,s,2.95F,0,5.73F,.95F,6.2F);
+		    cuff.box(BODY,s,7.4F,0,4.91F,4,5.23F);
+		    cuff.box(BRASS,s,9.53F,0,5.32F,.99F,5.45F);
+		    var spindle = new GuardianPanels(scroll.getChild(s<0?"right_rod":"left_rod"),128);
+		    spindle.box(ENAMEL,0,0,0,1.6F,9.85F,1.55F);
+		    for (int tip : new int[]{-1,1}) {
+		        spindle.box(BRASS,0,tip*4.45F,0,2.51F,1.41F,2.51F);
+		        spindle.roll(WHITE,0,tip*5.76F,0,1.54F,1.54F,1.67F,.785F);
+		    }
+		}
+		var pen = new GuardianPanels(rightArm.getChild("quill"),128);
+		pen.box(BRASS,0,-2.22F,0,1.43F,7.53F,1.43F);
+		for (int j=0;j<4;j++) pen.roll(j==3?WHITE:GLASS,-1.36F,-5.3F-j*1.62F,0,1.45F,4.51F,1.1F,-.72F);
+		for (int n=0;n<TENDRILS;n++) {
+		    var segment = body.getChild("tendril_"+n).getChild("mid");
+		    var collar = new GuardianPanels(segment,128);
+		    collar.box(BRASS,0,.62F,0,2.76F,1.53F,2.76F);
+		    collar.box(LIGHT,0,2.25F,-1.13F,1,.6F,.56F);
+		    var end = new GuardianPanels(segment.getChild("tip"),128);
+		    end.roll(GLASS,0,4.95F,0,1.93F,1.93F,1.51F,.785F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

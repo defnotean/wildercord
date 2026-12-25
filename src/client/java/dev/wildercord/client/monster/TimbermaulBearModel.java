@@ -1,5 +1,7 @@
 package dev.wildercord.client.monster;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.monster.TimbermaulRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -114,7 +116,45 @@ public class TimbermaulBearModel extends EntityModel<MonsterRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -2, -3, 2, 5, 2, .23F, side * -.33F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, 0, -2, 2, 4, 2, .35F, side * -.49F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, 0, -8, 1, 4, 1, .46F, side * .17F, true);
-		return LayerDefinition.create(mesh, 128, 64);
+		// Scarred muzzle, a pale V of winter fur and split knuckle tufts.
+		// The claws on the forepaws follow the maul and the standing swipe.
+		var muzzle = new GuardianPanels(head,128);
+		muzzle.box(IRON,0,.36F,-9.88F,4.83F,2.06F,1.51F);
+		muzzle.box(GLASS,0,1.9F,-9.87F,4.1F,1.12F,1.18F);
+		var bite = new GuardianPanels(head.getChild("jaw"),128);
+		bite.box(IRON,0,.54F,-2.35F,4.65F,1.47F,4.14F);
+		var ruff = new GuardianPanels(hips,128);
+		var back = new GuardianPanels(hips.getChild("hackles"),128);
+		for (int i=0;i<4;i++) {
+		    back.panel(i==0?GLASS:BODY,0,-1.3F+i*.58F,i*2.49F,5.1F-i*.72F,2.91F,2.8F,-.57F,0,0);
+		}
+		for (int s : new int[]{-1,1}) {
+		    muzzle.roll(IRON,s*2.44F,-1.61F,-6.23F,3.23F,2.2F,1.27F,-s*.29F);
+		    muzzle.roll(LIGHT,s*2.54F,-1.6F,-6.97F,1.47F,.8F,.5F,-s*.29F);
+		    muzzle.roll(BODY,s*2.42F,-3.23F,-5.87F,4.56F,1.5F,2.86F,-s*.39F);
+		    muzzle.box(WHITE,s*1.84F,2.49F,-9.61F,.84F,2.61F,1.12F);
+		    muzzle.box(STONE,s*1.33F,.54F,-10.71F,.95F,.71F,.41F);
+		    for (int i=0;i<3;i++) {
+		        muzzle.roll(i==0?BRASS:ENAMEL,s*(3.55F+.51F*i),.48F-i*.96F,-5.17F+i*1.33F,2.32F,5.49F,2.7F,-s*.31F);
+		        ruff.roll(i==1?BRASS:BODY,s*(4.81F+.92F*i),-6.5F+i*.72F,-14.56F+i*2.36F,4.32F,7.18F,4.25F,s*.52F);
+		        ruff.roll(ENAMEL,s*(5.63F+.7F*i),-2.48F,-12.44F+i*2.9F,3.37F,7.2F,4.1F,-s*.34F);
+		    }
+		    ruff.roll(GLASS,s*2.57F,-2.06F,-18.11F,3.57F,8.6F,1.74F,s*.57F);
+		    ruff.roll(WHITE,s*2.26F,-2.6F,-19.12F,1.17F,6.7F,.58F,s*.57F);
+		    for (int pair=0;pair<2;pair++) {
+		        var joint = pair==0 ? hips.getChild(s<0?"right_foreleg":"left_foreleg")
+		            : root.getChild(s<0?"right_hind_leg":"left_hind_leg");
+		        var paw = new GuardianPanels(joint,128);
+		        paw.box(BODY,0,5.8F,-.45F,5.58F,4.1F,5.6F);
+		        paw.box(IRON,0,8.49F,-1.36F,5.76F,2.88F,6.23F);
+		        for (int i=-1;i<=1;i++) {
+		            paw.box(STONE,i*1.91F,8.57F,-3.63F,1.77F,2.55F,2.9F);
+		            paw.panel(GLASS,i*1.91F,8.84F,-5.19F,1.05F,1.07F,pair==0?2.83F:1.95F,.31F,0,0);
+		        }
+		    }
+		}
+		muzzle.roll(BRASS,-2.97F,-2.53F,-7.4F,.49F,4.02F,.42F,.41F);
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

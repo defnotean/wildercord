@@ -69,12 +69,12 @@ public final class HollowMatronModel extends EntityModel<HollowMatronRenderState
 		var mask = new GuardianPanels(head,128);
 		var shell = new GuardianPanels(abdomen,128);
 		var thorax = new GuardianPanels(body,128);
-		mask.box(IRON,0,-1.6F,-2.78F,7.3F,4.2F,1.85F);
+		mask.box(IRON,0,-1.6F,-2.81F,7.61F,4.2F,2.18F);
 		mask.roll(BRASS,0,-3.4F,-3.35F,2.44F,2.44F,1.5F,.785F);
 		mask.roll(LIGHT,0,-3.4F,-4.2F,1.45F,1.45F,.9F,.785F);
 		for (int sign : new int[]{-1,1}) {
 		    for (int i=0;i<3;i++) {
-		        mask.roll(LIGHT,sign*(1.15F+i*1.22F),-1.27F-i*.27F,-3.85F,1.64F-i*.3F,1.63F-i*.28F,.86F,.785F);
+		        mask.roll(LIGHT,sign*(1.03F+i*1.13F),-1.02F-i*.49F,-3.91F,1.03F-i*.17F,1.14F-i*.15F,.84F,.22F*sign);
 		        thorax.roll(ENAMEL,sign*(3.35F+i*.72F),-3.18F,-4+i*2,2.8F,3.25F,3,sign*.71F);
 		        thorax.roll(BRASS,sign*(4.5F+i*.72F),-4.35F,-4+i*2,1.32F,2.8F,1.33F,sign*.71F);
 		    }

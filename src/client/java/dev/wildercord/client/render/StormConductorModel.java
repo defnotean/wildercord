@@ -1,5 +1,7 @@
 package dev.wildercord.client.render;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.cast.StormConductorRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -35,7 +37,39 @@ public final class StormConductorModel extends EntityModel<DungeonBossRenderStat
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -11, 0, 1, 4, 1, 0, 0, true);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, 7, 0, 1, 6, 1, 0, side * -.42F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, 10, 0, 2, 2, 2, 0, side * .78F, true);
-		return LayerDefinition.create(mesh,128,64);
+		// Six porcelain insulators around a copper dynamo. Every lantern, shroud
+		// and counterweight follows the existing rod through its discharge.
+		var cradle = new GuardianPanels(cage,128);
+		cradle.box(ENAMEL,0,0,0,11.37F,8,11.37F);
+		for (int s : new int[]{-1,1}) {
+		    cradle.rim(BRASS,s*4.23F,6.24F,1.99F,1.44F,12);
+		    cradle.rim(IRON,s*5.66F,4.55F,1.32F,1.8F,10);
+		}
+		for (int i=0;i<6;i++) {
+		    var spoke = new GuardianPanels(cage.getChild("rod"+i),128);
+		    spoke.box(BRASS,0,0,9.66F,3.73F,3.22F,7.75F);
+		    spoke.box(IRON,0,0,9.92F,4.2F,4.13F,2.33F);
+		    spoke.box(LIGHT,0,-1.93F,11.45F,1.26F,1.05F,9.82F);
+		    spoke.box(ENAMEL,0,0,16.95F,4.7F,11.16F,4.7F);
+		    spoke.box(BRASS,0,5.18F,16.95F,5.42F,1.36F,5.42F);
+		    spoke.box(GLASS,0,6.67F,16.95F,3.21F,1.97F,3.21F);
+		    spoke.box(WHITE,0,8.1F,16.95F,1.35F,1.78F,1.35F);
+		    for (int j=0;j<3;j++) {
+		        spoke.box(j==1?GLASS:STONE,0,-3.6F+2.14F*j,16.95F,5.41F,.85F,5.41F);
+		        spoke.box(LIGHT,0,-2.71F+2.14F*j,19.42F,3.73F,.92F,.72F);
+		    }
+		    spoke.box(IRON,0,-7,16.95F,6.36F,3.5F,6.36F);
+		    spoke.box(BRASS,0,-8.63F,16.95F,6.66F,.97F,6.66F);
+		    spoke.box(BRASS,0,-5.44F,16.95F,6.66F,.94F,6.66F);
+		    spoke.box(GLASS,0,-9.68F,16.95F,4.32F,1.5F,4.32F);
+		    spoke.roll(WHITE,0,-11.38F,16.95F,2.68F,2.68F,2.86F,.785F);
+		}
+		var needle = new GuardianPanels(baton,128);
+		needle.box(BRASS,0,-5.55F,0,2.53F,10.17F,2.53F);
+		for (int i=0;i<3;i++) needle.box(BODY,0,-3.54F-2.77F*i,0,3.7F,1.08F,3.7F);
+		needle.wheel(BRASS,-14,0,3.57F,1.24F,10);
+		needle.roll(WHITE,0,-14,0,3.93F,3.93F,3.64F,.785F);
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 	@Override public void setupAnim(DungeonBossRenderState s) {
 		super.setupAnim(s);

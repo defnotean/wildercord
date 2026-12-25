@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.LanternBearerRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
@@ -77,7 +79,57 @@ public final class LanternBearerModel extends EntityModel<LanternBearerRenderSta
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -8, -2, 2, 1, 2, 0, side * -.65F, true);
 		regalia.pendant(5, -7, -2, 4);
 		regalia.pendant(-5, -7, -2, 2);
-		return LayerDefinition.create(mesh,128,128);
+		// Bell hood, night watch cloak and a vented courier lamp. The chain
+		// swings independently at the tip of the crook. Keep its centre free.
+		var face = new GuardianPanels(body.getChild("head"),128);
+		var watch = new GuardianPanels(body,128);
+		var robes = new GuardianPanels(skirt,128);
+		face.box(IRON,0,-3.37F,-4.12F,7.57F,6.73F,1.4F);
+		face.box(ENAMEL,0,-7.7F,-.5F,9.54F,2.55F,9.54F);
+		face.box(BRASS,0,-6.53F,-.5F,10.13F,.86F,10.22F);
+		face.box(BODY,0,-9.29F,-.5F,7.1F,1.85F,7.17F);
+		face.wheel(BRASS,-10.7F,-.5F,2.24F,1.14F,10);
+		face.roll(LIGHT,0,-7.11F,-5.72F,2.08F,2.08F,.8F,.785F);
+		watch.box(ENAMEL,0,-10.34F,0,12.4F,3.94F,8.46F);
+		watch.box(BRASS,0,-8.43F,0,12.7F,.83F,8.74F);
+		watch.box(BODY,0,-1,0,10.58F,3,8.33F);
+		watch.roll(BRASS,0,-1,-4.36F,3.4F,3.4F,1.09F,.785F);
+		watch.roll(LIGHT,0,-1,-5.12F,1.91F,1.91F,.61F,.785F);
+		for (int s : new int[]{-1,1}) {
+		    face.roll(WHITE,s*1.94F,-3.75F,-4.89F,1.33F,1.65F,.63F,.18F*s);
+		    face.roll(BRASS,s*3.65F,-2.71F,-4.68F,.92F,6.42F,1.1F,s*.21F);
+		    for (int i=0;i<3;i++) {
+		        face.box(BODY,s*(.66F+i*1.08F),-.47F,-4.83F,.52F,3-i*.38F,.71F);
+		        robes.roll(i==2?BODY:ENAMEL,s*(2+i*1.57F),6,-4.06F,1.88F,13+i,1,-s*.16F);
+		        robes.roll(i==2?LIGHT:BRASS,s*(2.76F+i*1.57F),11-i*.8F,-4.86F,1.48F,1.48F,.91F,.785F);
+		    }
+		    watch.roll(BRASS,s*2.46F,-6.81F,-4.1F,6.73F,.79F,.86F,-s*.64F);
+		    var upper = body.getChild(s<0?"armR":"armL");
+		    var coat = new GuardianPanels(upper,128);
+		    coat.roll(BODY,s*.25F,.43F,0,5.72F,4.78F,6.12F,s*.26F);
+		    coat.roll(BRASS,0,2.41F,0,5.96F,.78F,6.25F,s*.26F);
+		    var sleeve = new GuardianPanels(upper.getChild("fore"),128);
+		    sleeve.box(ENAMEL,0,3,0,4.41F,5.99F,4.41F);
+		    sleeve.box(BRASS,0,5.69F,0,4.95F,1.16F,4.96F);
+		}
+		var crook = body.getChild("armL").getChild("fore").getChild("crook");
+		var hook = new GuardianPanels(crook,128);
+		hook.box(BRASS,0,-23,-.21F,1.96F,4,1.97F);
+		hook.panel(BRASS,0,-24.32F,-2.56F,1.66F,1.57F,5.3F,.23F,0,0);
+		var beacon = new GuardianPanels(crook.getChild("tip").getChild("lantern"),128);
+		beacon.box(BRASS,0,1.52F,0,6.26F,1.03F,6.24F);
+		beacon.box(ENAMEL,0,7.31F,0,6.17F,1.51F,6.17F);
+		beacon.box(BRASS,0,8.34F,0,4.43F,.69F,4.41F);
+		beacon.roll(LIGHT,0,9.88F,0,2.29F,2.29F,2.43F,.785F);
+		beacon.box(WHITE,0,4.29F,0,4.64F,4.3F,4.62F);
+		for (int x : new int[]{-1,1}) for (int z : new int[]{-1,1})
+		    beacon.box(BRASS,x*2.46F,4.46F,z*2.46F,.81F,5.68F,.81F);
+		var shovel = new GuardianPanels(body.getChild("armR").getChild("fore").getChild("spade"),128);
+		shovel.box(BRASS,0,5.93F,0,2.4F,3.37F,2.42F);
+		shovel.box(ENAMEL,0,9.31F,0,5.67F,5.91F,1.35F);
+		shovel.box(GLASS,0,11.96F,0,5.69F,.83F,1.46F);
+		shovel.roll(BRASS,0,9.41F,-.74F,2.54F,2.54F,.61F,.785F);
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override public void setupAnim(LanternBearerRenderState s){

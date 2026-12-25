@@ -57,12 +57,40 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 if (!hidden) mc.gui.hud.toggle();
                 mc.gui.toastManager().clear();
             });
-            for (String name : ROSTER) {
+            var portraits = new java.util.ArrayList<>(ROSTER);
+            portraits.addAll(List.of("giant_elder","giant_colossus","giant_matriarch","cat_odie","cat_freya","cat_kuro"));
+            for (var school : List.of("gale","stone","rime","thunder","verdant","hollow","starlit",
+                    "hourglass","crimson","tide","iron","dune","echo","dawn","venom")) portraits.add("master_"+school);
+            for (String portrait : portraits) {
+                boolean giant = portrait.startsWith("giant_");
+                String name = portrait.startsWith("master_") ? "sword_master"
+                    : portrait.startsWith("cat_") ? "shrine_cat" : portrait;
                 int id = server.computeOnServer(s -> {
                     var level = s.overworld();
-                    var type = BuiltInRegistries.ENTITY_TYPE.getValue(Wildercord.id(name));
-                    if (type == null || !(type.create(level, EntitySpawnReason.COMMAND) instanceof Mob mob))
-                        throw new AssertionError("Cannot display " + name);
+                    Mob mob;
+                    if (giant) {
+                        var kind = dev.wildercord.monster.GiantRules.Kind.valueOf(name.substring(6).toUpperCase(java.util.Locale.ROOT));
+                        mob = dev.wildercord.monster.Giants.make(level,kind,new net.minecraft.world.phys.Vec3(0,181,0),1,false);
+                        if (mob==null) throw new AssertionError("Cannot create " + name);
+                        mob.setCustomName(null);
+                    } else {
+                        var type = BuiltInRegistries.ENTITY_TYPE.getValue(Wildercord.id(name));
+                        if (type == null || !(type.create(level, EntitySpawnReason.COMMAND) instanceof Mob subject))
+                            throw new AssertionError("Cannot display " + name);
+                        mob = subject;
+                    }
+                    if (mob instanceof dev.wildercord.aura.world.SwordMaster master) {
+                        String school = portrait.equals("sword_master") ? "ember" : portrait.substring(7);
+                        master.setMethod(dev.wildercord.aura.BreathingMethods.byId(school).orElseThrow());
+                        var blade = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD);
+                        blade.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,Wildercord.id("master_blade/"+school));
+                        master.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, blade);
+                    }
+                    if (mob instanceof dev.wildercord.wildlife.ShrineCat cat) {
+                        var key = portrait.equals("shrine_cat") ? "YUKI" : portrait.substring(4).toUpperCase(java.util.Locale.ROOT);
+                        cat.configureGuardian(dev.wildercord.wildlife.ShrineCatRules.Variant.valueOf(key),
+                            new net.minecraft.core.BlockPos(0,181,0),new net.minecraft.core.BlockPos(0,181,0));
+                    }
                     mob.snapTo(0,181,0,21,0);
                     mob.setYBodyRot(21);
                     mob.setYHeadRot(21);
@@ -81,16 +109,19 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 });
                 double distance = switch(name) {
                     case "rootcoil_serpent" -> 12;
+                    case "giant_elder","giant_colossus" -> 14;
+                    case "giant_matriarch" -> 10;
                     case "glass_cartographer","hollow_bell" -> 4.25;
                     case "kiln_widow" -> 3.4;
                     case "mojito","frost_wyrmling" -> 6;
-                    case "ashen_stag" -> 7.95;
+                    case "ashen_stag" -> 6.83;
                     case "thalassor","hollow_matron" -> 4.8;
-                    case "sandmaw_wyrm" -> 5.4;
+                    case "sandmaw_wyrm" -> 4.1;
+                    case "root_guardian" -> 5.4;
                     case "reed_crowned_ferryman" -> 6.8;
-                    case "drowned_bell_warden" -> 5.55;
+                    case "drowned_bell_warden" -> 6.03;
                     case "kharvok","vaelkhor","nyxara","timbermaul_bear" -> 4.7;
-                    case "shrine_cat" -> 1.9;
+                    case "shrine_cat" -> 1.3;
                     case "cinder_warden" -> 3.7;
                     case "archivist","oathbound_halberdier" -> 4.4;
                     default -> Math.clamp(height*1.55, 3, 9);
@@ -101,7 +132,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "kiln_widow" -> 1.24;
                     case "thalassor","timbermaul_bear" -> 1.05;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.38;
-                    case "ashen_stag" -> 3.15;
+                    case "ashen_stag" -> 2.72;
                     case "sandmaw_wyrm" -> 1.56;
                     case "oathbound_halberdier","archivist" -> 1.7;
                     default -> height*.54;
@@ -114,7 +145,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
-                c.takeScreenshot(TestScreenshotOptions.of("regalia_"+name).disableCounterPrefix());
+                c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
                 server.runOnServer(s -> {
                     var mob = s.overworld().getEntity(id);
                     if (mob != null) mob.discard();

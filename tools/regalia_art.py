@@ -178,6 +178,12 @@ PANELS = {
 # Additional material strips occupy a dedicated 256x128 region to the right
 # of each painted skin. Preserve the placement of the original phase masks.
 INSETS = {
+    'tide_scribe': '224056 1d1a36 1c7693 e3ad5e 3e497a 69e0e0 53ffc9 f8ffcf',
+    'root_guardian': '43342d 271e27 72442d cf894d 59722c acd552 b3ff42 fffabb',
+    'storm_conductor': '41475f 202031 5a7492 e1a65b 245473 50c5fb 77edff fffce4',
+    'timbermaul_bear': '492f2a 211826 713728 b67540 4a2925 c99e6c f7c651 ffe6c1',
+    'lantern_bearer/skin': '493343 17172a 764036 d79a44 3d4761 93ad9d ff9e39 fffdb3',
+    'mojito/skin': '36374b 151526 376554 d8af60 134139 b4e496 b8ff54 ffffd8',
     'ferryman': '382f38 213131 287665 dda75c 7c5836 a6bc57 76ffce e5ffed',
     'sandmaw_wyrm': '4f3033 2e1b28 a25131 e2ae59 632434 f8df9c ff6728 fff3b7',
     'star_eater': '201a45 0f0925 66359e d687bc 39296d 9784fc f455da fcf8ff',

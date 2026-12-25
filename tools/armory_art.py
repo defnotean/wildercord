@@ -418,7 +418,8 @@ def write(g):
             img = smith._material(style,to_hex(shade),to_hex(main),to_hex(mix(glint,BONE,.33)))
             g.save(img,g.ASSETS / ('textures/block/'+key+'_'+channel+'.png'))
         parts,length = master_build(name) if name in SCHOOLS else trial_build(name)
-        display = dict(smith.GLAIVE_DISPLAY if name=='sovereign_halberd' else smith.HANDHELD)
+        display = dict(smith.GLAIVE_DISPLAY if name=='sovereign_halberd' else
+                       smith.MAUL_DISPLAY if name=='crucible_maul' else smith.HANDHELD)
         if name=='eclipse_twinblade':
             # Keep the player's knuckles between the two points.
             for k,t in (('firstperson',[-1.85,3.8,-1.3]), ('thirdperson',[0,0,0])):
