@@ -15,8 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Set;
 
-/** Record every school in guard from the same three cameras. No forced
- * poses. The normal entity renderer sees the synchronized school. The two
+/** Record the three idle angles, then raise and break each guard
+ * on the server. The normal entity renderer sees the synchronized school. The two
  * bands on the wall give the same size cues on every capture. */
 public final class MasteryGalleryTest implements FabricClientGameTest {
     private ServerLevel level;
@@ -83,6 +83,19 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                     });
                     c.takeScreenshot(TestScreenshotOptions.of(view+"_"+key).disableCounterPrefix());
                 }
+                world.getServer().runOnServer(server -> {
+                    camera(server.getPlayerList().getPlayers().getFirst(),-21);
+                    if(!master.raiseGuard()) throw new AssertionError(key+" could not guard");
+                });
+                c.waitFor(mc -> mc.level.getEntity(master.getId()) instanceof SwordMaster view
+                    && view.pose(AuraFighter.GUARD,0)>.95F,18);
+                c.takeScreenshot(TestScreenshotOptions.of("block_"+key).disableCounterPrefix());
+                world.getServer().runOnServer(server ->
+                    master.guardBroken(level,server.getPlayerList().getPlayers().getFirst()));
+                c.waitFor(mc -> mc.level.getEntity(master.getId()) instanceof SwordMaster view
+                    && !view.state(AuraFighter.GUARD) && view.pose(AuraFighter.STAGGER,0)>.95F,18);
+                c.waitTicks(3);
+                c.takeScreenshot(TestScreenshotOptions.of("break_"+key).disableCounterPrefix());
             }
         } finally {
             if(previous==null) System.clearProperty("wildercord.masterRig");

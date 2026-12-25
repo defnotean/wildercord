@@ -1,5 +1,6 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.SchoolCadence;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -47,7 +48,7 @@ final class SchoolGuard {
             new Grip(-2,-4,-5,-78,28,11),null,43,3.3F,1.8F,1.1F)),
         // Gale runs with the trailing edge streaming behind an extended lead arm.
         Map.entry("gale",new Stance(10,3,-3.7F,.8F,27,30,-13,
-            new Grip(-8,-4,4,-121,25,-18),new Palm(5,-1,-7),31,5.2F,3.5F,1.24F)),
+            new Grip(-8,-4,4,-107,22,-18),new Palm(5,-1,-7),31,5.2F,3.5F,1.24F)),
         // Stone carries the slab over one shoulder, elbows tucked, feet apart.
         Map.entry("stone",new Stance(9.3F,5.6F,-1.7F,.15F,2,19,3,
             new Grip(-3,1,-5,-104,44,15),null,93,2.7F,2.34F,.71F)),
@@ -62,7 +63,7 @@ final class SchoolGuard {
             new Grip(-7,-5,-3,-66,57,-12),new Palm(8,1,-5),71,3,2,.88F)),
         // Hollow offers an empty palm, dragging the broken edge away behind it.
         Map.entry("hollow",new Stance(9.41F,4.1F,-3,.8F,16,51,-22,
-            new Grip(-8,-5,1,-124,-13,31),new Palm(2,2,-6),81,4,.48F,.86F)),
+            new Grip(-8,-5,1,-111,-13,31),new Palm(2,2,-6),81,4,.48F,.86F)),
         // Starlit traces a high orbit over the brow.
         Map.entry("starlit",new Stance(11.5F,2.82F,1,.04F,-8,-15,5,
             new Grip(-7,4,-4,-83,18,-27),new Palm(2,-2,-4),97,2.51F,2.29F,.8F)),
@@ -71,7 +72,7 @@ final class SchoolGuard {
             new Grip(-7,1,-5,-78,66,4),new Palm(4,-4,-4),60,2,1.62F,1)),
         // Crimson advances with a high elbow and a forward, grasping free hand.
         Map.entry("crimson",new Stance(8.68F,4.87F,4,-1.08F,31,-19,16,
-            new Grip(-9,2,2,-132,40,0),new Palm(4,-4,-6),38,4.8F,2.6F,1.18F)),
+            new Grip(-9,2,2,-113,44,0),new Palm(4,-4,-6),38,4.8F,2.6F,1.18F)),
         // Tide rolls the whole weight across a low, broad two-handed guard.
         Map.entry("tide",new Stance(9.92F,4.61F,-2,.84F,8,14,-12,
             new Grip(-2,-3,-6,-68,-11,4),null,78,3.91F,1.38F,.94F)),
@@ -86,7 +87,7 @@ final class SchoolGuard {
             new Grip(-1,-2,-6,61,22,-42),new Palm(3,3,-3),53,3.42F,1.84F,.96F)),
         // Dawn holds a formal, upright salute with the sun just above the heart.
         Map.entry("dawn",new Stance(11.74F,2.43F,-1.64F,0,-5,2,0,
-            new Grip(-3,-2,-6,-56,81,33),null,76,2.75F,2.79F,.9F)),
+            new Grip(-3,-2,-6,-57,82,-42),null,76,2.75F,2.79F,.9F)),
         // Venom coils just off the ground with the point already hunting a gap.
         Map.entry("venom",new Stance(7.64F,4.58F,4.85F,-1.1F,36,-32,-16,
             new Grip(-7,-4,-4,-67,-3,18),new Palm(8,-5,2),48,4.31F,.69F,1.23F))
@@ -100,10 +101,18 @@ final class SchoolGuard {
      * Stride comes from distance covered; the idle action runs on time. */
     static Ready stance(MasterRig rig, MasterRig.Pose base, String name, Stance s,
                         float age,float travel,float moving,float block) {
+        return stance(rig,base,name,s,age,travel,moving,block,0,0);
+    }
+
+    static Ready stance(MasterRig rig, MasterRig.Pose base, String name, Stance s,
+                        float age,float travel,float moving,float block,float dash,float stagger) {
+        var style=SchoolCadence.of(name);
+        var defence=SchoolSteps.defence(style);
         float phase=age*2*Mth.PI/s.cycle;
         float breath=Mth.sin(phase), sweep=Mth.cos(phase), punch=breath*breath;
         float gait=travel*s.stepRate*.6662F;
-        float pass=Mth.sin(gait)*moving, step=Mth.cos(gait)*moving;
+        var stepShape=SchoolSteps.walk(style,gait);
+        float pass=stepShape.pass()*moving, step=stepShape.step()*moving;
         float sway=0, squat=0, yaw=0, pitch=0, tie=0, open=0;
         Grip g=s.guard;
         switch(name) {
@@ -209,11 +218,19 @@ final class SchoolGuard {
             }
         }
 
+        // Open the body for a block or an evasion before the next load.
+        float braced=block*(1-stagger);
+        float skid=defence.slip()*dash;
+        yaw+=stepShape.open()*moving+(defence.hip()-s.turn)*braced+skid;
+        tie+=defence.roll()*stagger-.32F*skid;
+        pitch+=defence.fold()*stagger+dash*Math.abs(defence.slip())*.32F;
+        squat+=stepShape.rise()*moving-defence.duck()*braced-1.32F*dash;
         int hip=rig.index("hips");
         float offset=s.weight+sway;
         float lead=s.lead*(1-.75F*moving);
-        float apart=s.width-.44F*moving;
-        float drop=s.height+squat-.89F*moving-.61F*block;
+        float apart=s.width-.44F*moving+stepShape.lateral()*moving+.53F*braced;
+        float drop=s.height+squat-.67F*moving;
+        drop=Math.max(6.58F,drop);
         float stride=lead+s.stride*pass;
         float far=Math.abs(apart-2)+Math.abs(offset);
         // Lower the pelvis if a wide step would otherwise drag the sole.
@@ -238,7 +255,10 @@ final class SchoolGuard {
                 .rotateX(-.16F-.086F*Math.abs(stride)-.097F*lift).rotateZ(side*(.1F+apart*.033F)));
         }
         // Guarding changes the weapon line without erasing the school's profile.
-        g=g.vary(0,1.6F*block,-.8F*block,0,(34-g.elevation)*.35F*block,19*block);
+        g=g.mix(defence.bind(),braced);
+        if(stagger>0 || dash>0) g=g.vary(-2*stagger,-2.7F*stagger,3*dash,
+            defence.roll()*stagger-skid*.75F,-.67F*defence.fold()*stagger-11*dash,skid);
+        if(braced>0) open+=braced*(defence.hip()*.08F-open);
         Palm free=s.free==null?null:new Palm(s.free.x+.67F*pass,s.free.y+open+.77F*step,s.free.z+1.15F*pass);
         return new Ready(g,free);
     }

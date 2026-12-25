@@ -185,7 +185,7 @@ public final class MasterMotion {
 		SchoolGuard.Ready ready = null;
 		if (discipline != null && blade != null && state.drawn > .5F) {
 			ready = SchoolGuard.stance(rig, loco, state.method, discipline, state.ageInTicks,
-				state.walkAnimationPos, moving, state.guard);
+				state.walkAnimationPos, moving, state.guard, state.dash, state.stagger);
 			SchoolGuard.wield(rig, loco, blade, ready, 0);
 		} else if (moving > 0) {
 			MasterRig.Clip walk = rig.clip("walk");
@@ -271,12 +271,13 @@ public final class MasterMotion {
 			}
 		}
 
-		if (stagger) {
-			// Rocked back on its heels.
+		if (stagger && ready == null) {
+			// Fallback for a discipline supplied without a stance.
 			pose.preRotate(rig.torso, new Quaternionf().rotateX(0.35F * state.stagger));
 			pose.preRotate(rig.head, new Quaternionf().rotateX(0.25F * state.stagger));
 			key = "stagger";
 		}
+		if (stagger) key = "stagger";
 		if (dying) key = "death";
 		polish(rig, track, state, pose, now, amt, post, moving, code != 0, stagger, dying);
 
@@ -302,20 +303,22 @@ public final class MasterMotion {
 		drawn.preRotate(rig.head, new Quaternionf().rotateY(yaw).rotateX(-pitch));
 		lag(rig, track, pose, drawn, now, state, left, moving);
 		if (stroke != null) SchoolGuard.wield(rig, drawn, blade, stroke.hands(), stroke.body().rootYaw());
-		else if (ready != null && code == 0 && !dying && !stagger && track.fadeFrom == null && track.tail == null)
+		else if (ready != null && code == 0 && !dying && track.fadeFrom == null && track.tail == null)
 			SchoolGuard.wield(rig, drawn, blade, ready, 0);
 		boolean out = state.drawn > 0.5F;
 		drawn.scale(rig.sword, out ? 1 : 0);
 		drawn.scale(rig.sheathHilt, out ? 0 : 1);
 
-		float alpha = dash ? 0.12F : Mth.clamp((float) (now - track.dashEnd) / 2F, 0.12F, 1);
+		float veil = ready == null ? .12F : SchoolSteps.defence(
+			dev.wildercord.aura.world.SchoolCadence.of(state.method)).veil();
+		float alpha = dash ? veil : Mth.clamp((float) (now - track.dashEnd) / 2F, veil, 1);
 		Ghost ghost = null;
 		float since = (float) (now - track.dashStart);
 		if (track.ghost != null && since < GHOST_TICKS) {
 			MasterRig.Pose image = track.ghost.copy();
 			image.scale(rig.sword, out ? 1 : 0);
 			image.scale(rig.sheathHilt, out ? 0 : 1);
-			ghost = new Ghost(image, track.gx, track.gy, track.gz, track.gyaw, 0.55F * (1 - since / GHOST_TICKS));
+			ghost = new Ghost(image, track.gx, track.gy, track.gz, track.gyaw, .625F * (1 - veil) * (1 - since / GHOST_TICKS));
 		} else {
 			track.ghost = null;
 		}

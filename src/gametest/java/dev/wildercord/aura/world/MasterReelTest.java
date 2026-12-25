@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -67,7 +68,7 @@ public final class MasterReelTest implements FabricClientGameTest {
             c.runOnClient(mc -> {
                 MastersNpcCaptureProbe.configure(mc);
                 if(!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                mc.options.fov().set(41);
+                mc.options.fov().set(44);
             });
             c.waitTicks(16);
             world.getConnection().waitForChunksRender();
@@ -75,6 +76,7 @@ public final class MasterReelTest implements FabricClientGameTest {
                 int school=n;
                 try {
                     world.getServer().runOnServer(server -> create(school));
+                    c.runOnClient(mc -> mc.options.fov().set(lens(school)));
                     c.waitTicks(14);
                     record(c,world,school);
                 } finally {
@@ -92,15 +94,36 @@ public final class MasterReelTest implements FabricClientGameTest {
         }
     }
 
+    private static int lens(int school) {
+        return switch(school) {
+            case MastersRules.EMBER, MastersRules.STONE, MethodsBMasters.DAWN -> 49;
+            case ElementalMasters.THUNDER, MastersPackB.CRIMSON, MethodsAMasters.IRON -> 46;
+            case ElementalMasters.RIME, ElementalMasters.HOLLOW, MethodsAMasters.DUNE -> 38;
+            case MastersRules.GALE, MethodsBMasters.VENOM -> 40;
+            default -> 44;
+        };
+    }
+
     private void camera(int school) {
         // The lens stays put for the complete phrase. Keep lateral
         // passes and deep lunges in the shot.
         double side=switch(school) {
             case MastersRules.GALE, MethodsAMasters.DUNE, MethodsBMasters.ECHO -> -6.45;
+            case MastersPackB.CRIMSON -> 7.45;
+            case ElementalMasters.THUNDER,MethodsAMasters.IRON -> -7.35;
             default -> -5.83;
         };
-        double x=school==MastersRules.GALE?1.06:0;
-        Vec3 camera=origin.add(side,1.55,6.4),focus=origin.add(x,1.73,1.12);
+        double x=switch(school) {
+            case MastersRules.GALE,MethodsAMasters.DUNE -> 1.06;
+            case MastersPackB.CRIMSON -> -1.85;
+            default -> 0;
+        };
+        double z=switch(school) {
+            case MastersPackB.CRIMSON, MethodsAMasters.IRON -> 3.21;
+            case ElementalMasters.THUNDER -> 2.55;
+            default -> 1.17;
+        };
+        Vec3 camera=origin.add(side,1.34,z+5.25),focus=origin.add(x,1.64,z);
         Vec3 look=focus.subtract(camera.add(0,observer.getEyeHeight(),0));
         float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
@@ -163,10 +186,22 @@ public final class MasterReelTest implements FabricClientGameTest {
             if(active>=0 && accepted<0) accepted=n;
             if(accepted>=0) check(active==n-accepted,id+" expected "+(n-accepted)+" got "+active);
             int frame=n;
+            // A tick step runs the server once, but the client may still
+            // be stepping (or be one tick ahead after a periodic clock
+            // update). Let it settle, then transmit the actual level time.
+            c.waitTicks(1);
+            c.waitFor(mc -> !mc.level.tickRateManager().runsNormally() &&
+                !mc.level.tickRateManager().isSteppingForward(),12);
+            long stamp=w.getServer().computeOnServer(server -> {
+                long tick=level.getGameTime();
+                observer.connection.send(new ClientboundSetTimePacket(tick,java.util.Map.of()));
+                return tick;
+            });
             c.waitFor(mc -> {
+                if(mc.level.getGameTime()!=stamp) return false;
                 var entity=mc.level.getEntity(master.getId());
                 if(!(entity instanceof SwordMaster m) || !m.method().id().equals(id)) return false;
-                return active<0 || m.technique()==combo.id() && Math.abs(m.attackElapsed(0)-active)<=1;
+                return active<0 || m.technique()==combo.id() && m.attackElapsed(0)==active;
             },15);
             c.takeScreenshot(TestScreenshotOptions.of("motion_"+id+"_"+String.format(java.util.Locale.ROOT,"%03d",frame))
                 .disableCounterPrefix());

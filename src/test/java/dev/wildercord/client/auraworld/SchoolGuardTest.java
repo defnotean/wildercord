@@ -1,6 +1,7 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.MastersRules;
+import dev.wildercord.aura.world.SchoolCadence;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +10,23 @@ import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SchoolGuardTest {
+    @Test
+    void eachDefenceAndEachWalkingRhythmIsDistinct() {
+        var defences=new HashSet<SchoolGuard.Grip>();
+        var phases=new HashSet<java.util.List<SchoolSteps.Stride>>();
+        for(var school:SchoolCadence.values()) {
+            assertTrue(defences.add(SchoolSteps.defence(school).bind()),school.name());
+            var path=new java.util.ArrayList<SchoolSteps.Stride>();
+            for(int t=0;t<64;t++) {
+                var s=SchoolSteps.walk(school,t*.09817477F);
+                assertTrue(Math.abs(s.step())<=1.001F && Math.abs(s.pass())<1.26F);
+                path.add(s);
+            }
+            assertTrue(phases.add(path),school.name());
+        }
+        assertEquals(16,defences.size());
+    }
+
     @Test
     void everySchoolHasAUniqueGuardAndKeepsBothHandsOnTheGripThroughItsGait() {
         var rig=MasterRig.get();
@@ -23,10 +41,11 @@ class SchoolGuardTest {
             assertNotNull(style,name);
             assertNotNull(blade,name);
             if(style.joined()) twoHanded++;
-            for(int time=0;time<240;time++) {
+            for(int time=0;time<480;time++) {
                 var pose=rig.sample(rig.clip("idle"),time/40F,rig.newPose());
                 float walking=time<80?0:time<160?.5F:1;
-                var ready=SchoolGuard.stance(rig,pose,name,style,time/2F,time*.19F,walking,time%40<20?0:1);
+                var ready=SchoolGuard.stance(rig,pose,name,style,time/2F,time*.19F,walking,time%40<20?0:1,
+                        time>=240 && time<360?1:0,time>=360?1:0);
                 SchoolGuard.wield(rig,pose,blade,ready,0);
                 var placed=rig.matrices(pose);
                 var grip=placed[rig.sword];
