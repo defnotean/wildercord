@@ -233,6 +233,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.RuneWarningGalleryTest"]
   },
+  "landmark-forms": {
+    "description": "The greenhouse, sanctuary, bathhouse and sky ruin in four orientations. Inspect lit facades, supports, clocks, landing clearance, seals and chests.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.LandmarkGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

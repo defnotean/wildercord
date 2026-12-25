@@ -111,6 +111,7 @@ public final class CatSanctuaryPiece extends DungeonPiece {
 		floor2(level, bb, p);
 		floor3(level, bb, p);
 		floor4(level, bb, p);
+		ShrineGalleries.build(craft(level, bb));
 		stairwells(level, bb);
 		inhabitants(level, bb);
 	}
@@ -318,8 +319,6 @@ public final class CatSanctuaryPiece extends DungeonPiece {
 		chest(level, bb, 47, F1 + 1, 64, DungeonWorldgen.CAT_SANCTUARY_HALL, Direction.WEST, 11);
 
 		// Broad tiered pagoda eave skirt & 2nd-story exterior balcony railing.
-		JapaneseArchitecture.pagodaTierRoofApron(p, 5, 17, 51, 69, F2, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, DARK_LOG);
-		balconyRailing(level, bb, 7, 19, 49, 67, F2 + 1);
 	}
 
 	private void floor2(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -376,8 +375,6 @@ public final class CatSanctuaryPiece extends DungeonPiece {
 			Blocks.CARPET.yellow().defaultBlockState(), Direction.NORTH);
 		chest(level, bb, 11, F2 + 1, 23, DungeonWorldgen.CAT_SANCTUARY_HALL, Direction.EAST, 22);
 
-		JapaneseArchitecture.pagodaTierRoofApron(p, 7, 19, 49, 67, F3, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, CHERRY_PLANKS);
-		balconyRailing(level, bb, 9, 21, 47, 65, F3 + 1);
 	}
 
 	private void floor3(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -426,8 +423,6 @@ public final class CatSanctuaryPiece extends DungeonPiece {
 			Blocks.CARPET.pink().defaultBlockState(), Direction.SOUTH);
 		chest(level, bb, 43, F3 + 1, 61, DungeonWorldgen.CAT_SANCTUARY_HALL, Direction.WEST, 33);
 
-		JapaneseArchitecture.pagodaTierRoofApron(p, 9, 21, 47, 65, F4, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, VERMILION);
-		balconyRailing(level, bb, 11, 23, 45, 63, F4 + 1);
 	}
 
 	private void floor4(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -481,15 +476,6 @@ public final class CatSanctuaryPiece extends DungeonPiece {
 			set(level, bb, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), sl[0], F4 + 10, sl[1]);
 		}
 
-		// Sweeping hipped crown pagoda roof + ornate golden Sorin spire finial.
-		JapaneseArchitecture.pagodaTierRoofApron(p, 11, 23, 45, 63, F4 + 12, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, VERMILION);
-		hipRoof(level, bb, 11, 23, 45, 63, F4 + 12, Blocks.DEEPSLATE_TILE_STAIRS, DEEPSLATE_TILES, Blocks.GOLD_BLOCK.defaultBlockState());
-		set(level, bb, Blocks.GOLD_BLOCK.defaultBlockState(), 28, F4 + 30, 43);
-		set(level, bb, VERMILION, 28, F4 + 31, 43);
-		set(level, bb, Blocks.GOLD_BLOCK.defaultBlockState(), 28, F4 + 32, 43);
-		set(level, bb, VERMILION, 28, F4 + 33, 43);
-		set(level, bb, Blocks.GOLD_BLOCK.defaultBlockState(), 28, F4 + 34, 43);
-		set(level, bb, Blocks.SEA_LANTERN.defaultBlockState(), 28, F4 + 35, 43);
 	}
 
 	/** Timber-framed shoji pagoda walls with stone plinth row, kumimono top corbels & spruce trapdoor window lattice. */
@@ -541,18 +527,6 @@ public final class CatSanctuaryPiece extends DungeonPiece {
 		for (int z : zs) {
 			fill(level, bb, x0, beamY, z, x1, beamY, z, beam);
 			set(level, bb, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), centerX, beamY - 1, z);
-		}
-	}
-
-	private void balconyRailing(WorldGenLevel level, BoundingBox bb, int x0, int z0, int x1, int z1, int y) {
-		BlockState fence = Blocks.DARK_OAK_FENCE.defaultBlockState();
-		for (int x = x0; x <= x1; x++) {
-			set(level, bb, fence, x, y, z0);
-			set(level, bb, fence, x, y, z1);
-		}
-		for (int z = z0 + 1; z < z1; z++) {
-			set(level, bb, fence, x0, y, z);
-			set(level, bb, fence, x1, y, z);
 		}
 	}
 

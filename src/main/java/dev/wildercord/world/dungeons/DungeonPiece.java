@@ -86,6 +86,15 @@ public abstract class DungeonPiece extends ScatteredFeaturePiece implements Ward
 		placeBlock(level, state, x, y, z, bb);
 	}
 
+	/** Shared, clipped drawing tools for local architectural details. */
+	protected final Stonework craft(WorldGenLevel level, BoundingBox clip) {
+		return new Stonework((x, y, z, state) -> {
+			var at = getWorldPos(x, y, z);
+			if (clip.isInside(at) && !level.getBlockState(at).hasBlockEntity())
+				set(level, clip, state, x, y, z);
+		}, (x, y, z, state) -> fillColumnDown(level, state, x, y, z, clip));
+	}
+
 	/**
 	 * Clears trees over the piece's footprint, from local y 1 to 30 above its top: leaves, logs, vines and mangrove roots
 	 * become air, so a forest site stands in its own clearing. Sites that call this generate after vegetation.

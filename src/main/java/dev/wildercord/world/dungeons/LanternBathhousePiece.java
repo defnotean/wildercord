@@ -14,7 +14,6 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -99,7 +98,7 @@ public final class LanternBathhousePiece extends DungeonPiece {
 		karahafuPorch(level, bb);
 		onsenInterior(level, bb);
 		vaultAndToriiPortal(level, bb);
-		roofAndCupola(level, bb, p);
+		BathhouseRoof.build(craft(level, bb));
 
 		if (Config.get().monsters().spawnRate() > 0) {
 			// 14 Dungeon Defenders (7 PaperLanternSpirits + 7 KarakuriSentinels) guarding approach, bridge & pools.
@@ -347,20 +346,5 @@ public final class LanternBathhousePiece extends DungeonPiece {
 		sealDoorAcross(level, bb, 34, 17, 21, F + 1, F + 4, RuneSealBlock.Element.FIRE, RuneSealBlock.Element.WIND);
 		chest(level, bb, 17, F + 1, 40, DungeonWorldgen.LANTERN_BATHHOUSE_VAULT, Direction.NORTH, 202);
 		chest(level, bb, 21, F + 1, 40, DungeonWorldgen.LANTERN_BATHHOUSE_VAULT, Direction.NORTH, 303);
-	}
-
-	private void roofAndCupola(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
-		JapaneseArchitecture.upturnedEaveSkirt(p, 3, 7, 35, 35, F + 9, Blocks.DARK_OAK_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, DEEPSLATE, true);
-		hipRoof(level, bb, 4, 8, 34, 34, F + 9, Blocks.DARK_OAK_STAIRS, DEEPSLATE, POLISHED);
-
-		fill(level, bb, 17, F + 23, 19, 21, F + 23, 23, POLISHED);
-		for (int[] cp : new int[][]{{17, 19}, {21, 19}, {17, 23}, {21, 23}}) {
-			fill(level, bb, cp[0], F + 24, cp[1], cp[0], F + 25, cp[1], CYPRESS);
-		}
-		set(level, bb, Blocks.LANTERN.defaultBlockState(), 18, F + 24, 19);
-		set(level, bb, Blocks.LANTERN.defaultBlockState(), 20, F + 24, 19);
-		set(level, bb, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true), 19, F + 24, 21);
-		fill(level, bb, 17, F + 26, 19, 21, F + 26, 23, DARK_OAK);
-		fill(level, bb, 18, F + 27, 20, 20, F + 27, 22, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
 	}
 }

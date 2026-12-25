@@ -14,12 +14,26 @@ import java.util.*;
 
 /** A visibly suspended ruin with shifting stepping stones, scaffold access and a recovery terrace. */
 public final class MovingSkyRuinPiece extends DungeonPiece {
- public MovingSkyRuinPiece(int x,int y,int z,Direction f){super(DungeonWorldgen.SKY_RUIN_PIECE,x,y,z,25,18,29,f);}
+ private static final int DROP=8;
+ public MovingSkyRuinPiece(int x,int y,int z,Direction f){
+  super(DungeonWorldgen.SKY_RUIN_PIECE,x,y-DROP,z,25,30,29,f);
+ }
+ // Old saves use an eighteen-block box with the deck at its base.
+ @Override protected int getWorldY(int y){return super.getWorldY(y+(boundingBox.getYSpan()==30?DROP:0));}
  public MovingSkyRuinPiece(CompoundTag tag){super(DungeonWorldgen.SKY_RUIN_PIECE,tag);}
  static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
-  var chunk=c.chunkPos();var piece=new MovingSkyRuinPiece(chunk.getMinBlockX(),0,chunk.getMinBlockZ(),Direction.Plane.HORIZONTAL.getRandomDirection(c.random()));var entrance=piece.getWorldPos(12,0,1);
-  int y=c.chunkGenerator().getFirstOccupiedHeight(entrance.getX(),entrance.getZ(),Heightmap.Types.WORLD_SURFACE_WG,c.heightAccessor(),c.randomState());piece.move(0,Math.min(c.heightAccessor().getMaxY()-20,y+8),0);
-  return Optional.of(new Structure.GenerationStub(new BlockPos(entrance.getX(),piece.getBoundingBox().minY(),entrance.getZ()),b->b.addPiece(piece)));
+  var chunk=c.chunkPos();var piece=new MovingSkyRuinPiece(chunk.getMinBlockX(),0,chunk.getMinBlockZ(),Direction.Plane.HORIZONTAL.getRandomDirection(c.random()));
+  // Check across the footprint. An entrance over the valley says nothing
+  // about the ridge under the vault at the far end.
+  int highest=Integer.MIN_VALUE;
+  for(int x:new int[]{0,6,12,18,24})for(int z:new int[]{0,7,14,21,28}){
+   BlockPos at=piece.localPosition(x,0,z);
+   highest=Math.max(highest,c.chunkGenerator().getFirstOccupiedHeight(at.getX(),at.getZ(),
+       Heightmap.Types.WORLD_SURFACE_WG,c.heightAccessor(),c.randomState()));
+  }
+  if(highest+DROP+2>c.heightAccessor().getMaxY()-21)return Optional.empty();
+  piece.move(0,Math.min(c.heightAccessor().getMaxY()-21,highest+DROP+6),0);
+  return Optional.of(new Structure.GenerationStub(piece.localPosition(12,0,1),b->b.addPiece(piece)));
  }
  @Override public void postProcess(WorldGenLevel level,StructureManager structures,ChunkGenerator generator,RandomSource random,BoundingBox bb,ChunkPos chunk,BlockPos reference) {
   DungeonWards.remember(level,this);var stone=Blocks.SMOOTH_QUARTZ.defaultBlockState();
@@ -42,6 +56,7 @@ public final class MovingSkyRuinPiece extends DungeonPiece {
   for(int x:new int[]{10,14}){fill(level,bb,x,7,26,x,9,26,Blocks.QUARTZ_BRICKS.defaultBlockState());set(level,bb,carved,x,10,26);}
   set(level,bb,Blocks.AMETHYST_BLOCK.defaultBlockState(),12,13,26);
   ruin(level,bb,copper,carved);
+  if(getBoundingBox().getYSpan()==30)Skyship.build(craft(level,bb));
   for(int y=1;y<=7;y++)set(level,bb,Blocks.SCAFFOLDING.defaultBlockState(),12,y,3);
   // Optional outer route uses physical scaffolding, while the central moving puzzle stays available.
   if(variant()!=0){for(int z=8;z<=19;z++)set(level,bb,Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState(),5,6,z);for(int y=1;y<=7;y++)set(level,bb,Blocks.SCAFFOLDING.defaultBlockState(),5,y,8);fill(level,bb,5,6,19,8,6,19,stone);}

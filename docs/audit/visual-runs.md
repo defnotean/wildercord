@@ -191,3 +191,4 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | grove-warnings | passed | 83 | `74816c09-3636-4b2a-819a-ac1436c87e27` |
 | `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | leader-forms | passed | 154 | `d250aabd-115a-4234-87f6-9ee328a86cbe` |
 | `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | altar-forms | passed | 97 | `90d3a47d-750a-40f3-9dd6-92b8dc75646b` |
+| `08a38639537e31a11022c512951a103c4b2cea39` | rune-warnings | passed | 97 | `432c7518-f7f0-463f-9987-342fc72f78ac` |
