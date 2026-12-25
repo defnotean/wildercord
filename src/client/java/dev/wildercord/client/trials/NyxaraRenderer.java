@@ -84,7 +84,12 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 			case NyxaraRules.TOTAL_ECLIPSE -> "animation.nyxara.total_eclipse";
 			default -> null;
 		};
-		float actionSec = Math.max(0.0F, state.elapsedTicks / 20.0F);
+		int contact = switch (state.move) {
+			case NyxaraRules.CRESCENT_SEVER -> NyxaraRules.SEVER_TELL_TICKS;
+			case NyxaraRules.TOTAL_ECLIPSE -> NyxaraRules.ECLIPSE_TELL_TICKS;
+			default -> 16;
+		};
+		float actionSec = BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
 		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
@@ -132,5 +137,9 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 				}
 			}
 		}
+	}
+
+	@Override protected net.minecraft.world.phys.AABB cullingBounds(NyxaraBoss creature, float partial) {
+		return superCullingBounds(creature,partial).inflate(2.65,1.9,2.65);
 	}
 }

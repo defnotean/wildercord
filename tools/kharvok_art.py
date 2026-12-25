@@ -1,8 +1,6 @@
 """Trial II (Ashen Crucible & Kharvok) assets: block/entity textures, Bedrock rig/anim, relics, advancements, and English text."""
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
 from PIL import Image
 
@@ -31,21 +29,6 @@ LANG = {
     "advancements.wildercord.world.defeat_kharvok.title": "Crucible Sovereign Quenched",
     "advancements.wildercord.world.defeat_kharvok.description": "Defeat Kharvok, the Crucible Sovereign inside the Ashen Crucible",
 }
-
-
-def _round_numbers(obj):
-    if isinstance(obj, float):
-        return round(obj, 4)
-    if isinstance(obj, list):
-        return [_round_numbers(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _round_numbers(v) for k, v in obj.items()}
-    return obj
-
-
-def _write_compact_json(path: Path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def _icon_maul():
@@ -115,16 +98,6 @@ def _tex_crucible_vent():
 
 
 def write(g):
-    src_dir = g.ROOT / "art/blockbench/kharvok"
-    with Image.open(src_dir / "kharvok_diffuse.png") as diff:
-        g.save(diff.convert("RGBA"), g.ASSETS / "textures/entity/trials/kharvok.png")
-    with Image.open(src_dir / "kharvok_glow.png") as glow:
-        g.save(glow.convert("RGBA"), g.ASSETS / "textures/entity/trials/kharvok_glow.png")
-
-    geo_data = _round_numbers(json.loads((src_dir / "kharvok_crucible_sovereign.geo.json").read_text(encoding="utf-8")))
-    anim_data = _round_numbers(json.loads((src_dir / "kharvok_crucible_sovereign.animation.json").read_text(encoding="utf-8")))
-    _write_compact_json(g.ASSETS / "models/entity/trials/kharvok.geo.json", geo_data)
-    _write_compact_json(g.ASSETS / "animations/entity/trials/kharvok.animation.json", anim_data)
 
     g.save(_tex_crucible_vent(), g.ASSETS / "textures/block/crucible_vent.png")
     g.write_json(g.ASSETS / "blockstates/crucible_vent.json", {"variants": {"": {"model": "wildercord:block/crucible_vent"}}})

@@ -113,19 +113,60 @@ class VisualInventoryTests(unittest.TestCase):
                 swatch = image.crop((w-20,v,w,v+12))
                 self.assertEqual(swatch.getchannel('A').getextrema(),(255,255),name)
         for name in RIGS:
-            model = json.loads((g.ASSETS / ('models/entity/'+name+'.geo.json')).read_text())
-            geo = model['minecraft:geometry'][0]
-            lit = 0
-            for bone in geo['bones']:
-                for cube in bone.get('cubes',[]):
-                    for face in cube['uv'].values():
-                        if face['uv'] == [244,240]:
-                            lit+=1
-                        for axis in range(2):
-                            start = face['uv'][axis]
-                            end = start+face['uv_size'][axis]
-                            self.assertTrue(0 <= min(start,end) <= max(start,end) <= 256, name)
-            self.assertGreaterEqual(lit,12,name)
+            self.check_rig(name)
+
+    def check_rig(self,name):
+        model = json.loads((g.ASSETS / ('models/entity/'+name+'.geo.json')).read_text())
+        geo = model['minecraft:geometry'][0]
+        desc = geo['description']
+        size = (desc['texture_width'],desc['texture_height'])
+        path = g.ASSETS / ('textures/entity/'+name)
+        images = {}
+        masks = RIGS[name]
+        for layer in ('',*masks):
+            with Image.open(str(path)+('_' if layer else '')+layer+'.png') as image:
+                self.assertEqual(image.size,size,name)
+                images[layer]=image.getchannel('A').copy()
+        lit={key:0 for key in masks}
+        names=set()
+        edges=0
+        for bone in geo['bones']:
+            if names:
+                self.assertIn(bone['parent'],names,name)
+            self.assertNotIn(bone['name'],names,name)
+            names.add(bone['name'])
+            for cube in bone.get('cubes',[]):
+                self.assertGreater(min(cube['size']),0)
+                self.assertEqual(len(cube['uv']),6)
+                for face in cube['uv'].values():
+                    u,v=face['uv']
+                    w,h=face['uv_size']
+                    self.assertTrue(0<=u<u+w<=size[0] and 0<=v<v+h<=size[1],name)
+                    area=(u,v,u+w,v+h)
+                    self.assertEqual(images[''].crop(area).getextrema(),(255,255),name)
+                    for key in masks:
+                        if images[key].crop(area).getbbox():
+                            lit[key]+=1
+                    edges+=1
+        for k,v in lit.items():
+            self.assertGreaterEqual(v,12,(name,k))
+            self.assertLess(v,edges*.6,(name,k))
+        clips=json.loads((g.ASSETS/f'animations/entity/{name}.animation.json').read_text())['animations']
+        self.assertGreaterEqual(len(clips),5,name)
+        moving=set()
+        for clip in clips.values():
+            self.assertGreater(clip['animation_length'],0,name)
+            for key,paths in clip['bones'].items():
+                self.assertIn(key,names,name)
+                moving.add(key)
+                for track in paths.values():
+                    times=list(map(float,track))
+                    self.assertEqual(sorted(times),times)
+                    self.assertEqual(times[0],0)
+                    self.assertAlmostEqual(times[-1],clip['animation_length'],places=4)
+                    if clip['loop']:
+                        self.assertEqual(list(track.values())[0],list(track.values())[-1],(name,key))
+        self.assertGreaterEqual(len(moving),12,name)
 
     def test_all_sword_schools_are_equipped(self):
         from regalia_art import FITTINGS, SCHOOLS

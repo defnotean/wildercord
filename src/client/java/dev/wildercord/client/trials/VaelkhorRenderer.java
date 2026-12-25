@@ -90,7 +90,12 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 			case VaelkhorRules.LEYLINE_CATACLYSM -> "animation.vaelkhor.leyline_cataclysm";
 			default -> null;
 		};
-		float actionSec = Math.max(0.0F, state.elapsedTicks / 20.0F);
+		int contact = switch (state.move) {
+			case VaelkhorRules.HALBERD_CLEAVE -> VaelkhorRules.CLEAVE_TELL_TICKS;
+			case VaelkhorRules.LEYLINE_CATACLYSM -> VaelkhorRules.CATACLYSM_TELL_TICKS;
+			default -> 16;
+		};
+		float actionSec = BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
 		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
@@ -135,5 +140,9 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 				}
 			}
 		}
+	}
+
+	@Override protected net.minecraft.world.phys.AABB cullingBounds(VaelkhorBoss creature, float partial) {
+		return superCullingBounds(creature,partial).inflate(2.65,1.9,2.65);
 	}
 }

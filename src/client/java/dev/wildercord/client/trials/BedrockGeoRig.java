@@ -394,6 +394,14 @@ public final class BedrockGeoRig {
 		}
 	}
 
+	/** Generated strike clips reach contact at one second. Retiming just
+	 * the lead-in keeps the cut tied to a shortened or delayed server tell. */
+	public static float strikeTime(float ageTicks, int tellTicks) {
+		if (!Float.isFinite(ageTicks) || ageTicks <= 0) return 0;
+		if (tellTicks <= 0) return ageTicks / 20F;
+		return ageTicks < tellTicks ? ageTicks / tellTicks : 1 + (ageTicks - tellTicks) / 20F;
+	}
+
 	private void poseClip(String baseClip, float baseTimeSec, String actionClip, float actionTimeSec, float actionWeight) {
 		if (java.util.Objects.equals(lastBaseClip, baseClip)
 				&& lastBaseSec == baseTimeSec

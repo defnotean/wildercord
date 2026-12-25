@@ -79,22 +79,22 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 		BedrockGeoRig rig = rig();
 		String baseClip = state.walkAnimationSpeed > 0.08F ? "animation.cinder_warden.walk" : "animation.cinder_warden.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip;
-		if (state.moves[CinderWardenRules.SPENT] > 0.35F) {
-			actionClip = "animation.cinder_warden.spent_slump";
-		} else {
-			actionClip = switch (state.move) {
-				case CinderWardenRules.FLARE, CinderWardenRules.VENT -> "animation.cinder_warden.flare_roar";
-				case CinderWardenRules.SWEEP, CinderWardenRules.HAUL -> "animation.cinder_warden.chain_sweep";
-				case CinderWardenRules.HAMMERFALL, CinderWardenRules.SEAM, CinderWardenRules.SLAG, CinderWardenRules.BELLOWS ->
-					"animation.cinder_warden.hammerfall";
-				default -> state.casting > 0.25F ? "animation.cinder_warden.flare_roar"
-					: (state.slamming > 0.25F ? "animation.cinder_warden.hammerfall" : null);
-			};
-		}
-		float actionSec = actionClip == null ? 0.0F : Math.max(0.0F, state.since / 20.0F);
-		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, Math.max(Math.max(state.casting, state.slamming),
-			state.move > 0 && state.move < state.moves.length ? Math.max(0.55F, state.moves[state.move]) : 0.65F));
+		String actionClip = switch (state.move) {
+			case CinderWardenRules.FLARE -> "animation.cinder_warden.flare_roar";
+			case CinderWardenRules.VENT -> "animation.cinder_warden.vent";
+			case CinderWardenRules.SWEEP -> "animation.cinder_warden.chain_sweep";
+			case CinderWardenRules.HAUL -> "animation.cinder_warden.haul";
+			case CinderWardenRules.HAMMERFALL -> "animation.cinder_warden.hammerfall";
+			case CinderWardenRules.SEAM -> "animation.cinder_warden.seam";
+			case CinderWardenRules.SLAG -> "animation.cinder_warden.slag";
+			case CinderWardenRules.BELLOWS -> "animation.cinder_warden.bellows";
+			case CinderWardenRules.SPENT, CinderWardenRules.STUCK -> "animation.cinder_warden.spent_slump";
+			default -> state.casting > .25F ? "animation.cinder_warden.flare_roar"
+				: (state.slamming > .25F ? "animation.cinder_warden.hammerfall" : null);
+		};
+		float actionSec = state.move >= CinderWardenRules.HAMMERFALL && state.move <= CinderWardenRules.FLARE
+			? BedrockGeoRig.strikeTime(state.since,state.tell) : Math.max(0,state.since/20F);
+		float actionWeight = actionClip == null ? 0 : Mth.clamp(state.since/3F,0,1);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		float flare = Math.max(Math.max(state.casting, state.slamming), Math.max(state.exposed, state.shifting));
@@ -149,5 +149,9 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 			}
 			default -> 0.0F;
 		};
+	}
+
+	@Override protected net.minecraft.world.phys.AABB cullingBounds(CinderWarden creature, float partial) {
+		return superCullingBounds(creature,partial).inflate(2.2,1.8,2.2);
 	}
 }

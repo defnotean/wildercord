@@ -1,6 +1,4 @@
-"""Animated boss attachments. All coordinates are local to the source rigs' rest pose."""
-import json
-from math import sin, cos, radians
+"""Boss palette atlas, dress for the Masters and layers for worn armour."""
 from PIL import Image
 from inscription_art import mix
 
@@ -35,12 +33,12 @@ PALETTES = {
     'shrine_cat_yuki': ('628eb7','92ffff'),
 }
 RIGS = {
-    'overhaul/archivist': ('b78c51','48fff1','runes'),
-    'overhaul/cinder_warden': ('814036','ff832e','glow'),
-    'overhaul/thalassor': ('337a93','74faff','glow'),
-    'trials/kharvok': ('a74a30','ffbd59','glow'),
-    'trials/nyxara': ('7c539e','ff96f5','glow'),
-    'trials/vaelkhor': ('bb8c40','96fff3','glow'),
+    'overhaul/archivist': ('runes','eyes'),
+    'overhaul/cinder_warden': ('glow','eyes'),
+    'overhaul/thalassor': ('glow',),
+    'trials/kharvok': ('glow',),
+    'trials/nyxara': ('glow',),
+    'trials/vaelkhor': ('glow',),
 }
 
 
@@ -85,76 +83,6 @@ def tile(skin, glow, u, v, metal, gem):
                     glow.putpixel((u+x,v+y),(*gem,230 if (x+y)%3 else 140))
             skin.putpixel((u+x,v+y),(*color,255))
 
-
-def rig(g, stem, palette):
-    geo_path = g.ASSETS / f"models/entity/{stem}.geo.json"
-    data = json.loads(geo_path.read_text())
-    bones = {b['name']:b for b in data['minecraft:geometry'][0]['bones']}
-    name = stem.split('/')[-1]
-    base = g.ASSETS / 'textures/entity'
-    path = base / (stem+'.png')
-    emission = base / (stem+'_'+palette[2]+'.png')
-    skin, glow = Image.open(path).convert('RGBA'), Image.open(emission).convert('RGBA')
-    metal, gem = map(rgb,palette[:2])
-    enamel(skin,metal,gem)
-    tile(skin,glow,232,240,metal,gem)
-    import hero_armor
-    hero_armor.adorn(name,bones,skin,glow)
-    skin.save(path)
-    glow.save(emission)
-
-    def box(joint, x,y,z, w,h,d, roll=0, pitch=0, lit=False):
-        # Band, edge and gem each have a dedicated swatch in the unused lower-right corner.
-        uv = {side:{'uv':[244 if lit else 232,240], 'uv_size':[8 if lit else 12,12]}
-              for side in ('north','south','east','west','up','down')}
-        cube = dict(origin=[round(x-w/2,3),round(y-h/2,3),round(z-d/2,3)],
-                    size=[w,h,d],pivot=[x,y,z],rotation=[pitch,0,roll],uv=uv)
-        bones[joint].setdefault('cubes',[]).append(cube)
-
-    for s in (-1,1):
-        if name=='archivist':
-            # Stacked, tipped book leaves framing the mask and loose bookmark tails.
-            for i in range(3):
-                box('head',s*(6.6+i*1.4),48-i*1.1,-2.7,1.5,10-i,4,-s*(15+i*12))
-                box('head',s*(6.6+i*1.4),48-i*1.1,-4.8,.7,8-i,.45,-s*(15+i*12),lit=True)
-            box('chest',s*5,31,-6,2,15,1,s*8)
-            box('chest',s*5.7,24,-6,1.6,1.6,1.2,45,lit=True)
-        elif name=='cinder_warden':
-            # Tapered furnace chimneys with white-hot throats.
-            for i in range(3):
-                box('chest',s*(8+i),38+i*3,3,5-i,4,5-i,s*16)
-                box('chest',s*(8+i),39+i*3,.45+i*.5,3-i*.65,.7,.5,s*16,lit=True)
-            box('head',s*3,43,-6.8,5,1.5,1.6,s*18)
-            box('head',s*5,46,-4,2,9,2,-s*24)
-        elif name=='thalassor':
-            # Gill fans swept back from the jawline, edged with bioluminescence.
-            for i in range(4):
-                box('head',s*(8+i*.9),29-i*2,-25,1.5,5,13,s*(22+i*8),-38+i*16)
-                box('head',s*(9+i*.9),29-i*2,-25,.65,1,14,s*(22+i*8),-38+i*16,True)
-            box('jaw',s*6,19,-39,1.5,6,2,s*9,12)
-        elif name=='kharvok':
-            # Ram cheek guards, stepped iron gorget and rivet heads.
-            for i in range(3):
-                box('chest',s*(4+i*1.9),42-i*3,-6,9,3,2,s*22)
-                box('chest',s*(5+i*1.9),42-i*3,-7.2,1.5,1.5,.7,45,lit=True)
-            box('head',s*5,51,-4,2,8,4,s*13,18)
-            box('head',s*4.4,54,-6,1,5,1,s*13,lit=True)
-        elif name=='nyxara':
-            # A broken night halo, with alternating lunar glass and metal.
-            for i in range(5):
-                a = radians(18+i*29)
-                x,y = s*10*sin(a),52+10*cos(a)
-                box('head',x,y,3,4.3,1.5,1.4,s*(18+i*29),lit=i%2==1)
-            box('chest',s*6,40,-4,1,12,1,s*14)
-            box('chest',s*7.6,33,-4,2,2,1,45,lit=True)
-        elif name=='vaelkhor':
-            # Swept vanes following the sovereign’s head.
-            for i in range(3):
-                box('head',s*(6.2+i*1.9),57-i,-9,2,11-i,2,-s*(15+i*16),-18)
-                box('head',s*(6.2+i*1.9),57-i,-10.2,.8,8-i,.5,-s*(15+i*16),-18,True)
-            box('chest',s*6,41,-7,8,1.2,2,s*20)
-            box('chest',s*8,39,-7,1,6,1,s*15,lit=True)
-    geo_path.write_text(json.dumps(data,separators=(',',':'))+'\n',newline='\n')
 
 SCHOOLS = {
     'ember':'ff6d36', 'tide':'3ed4f8', 'iron':'c7ddf2', 'dune':'ffba65',
@@ -323,8 +251,6 @@ def write(g):
         skin.save(path)
         if glow is not None:
             glow.save(emission)
-    for stem,palette in RIGS.items():
-        rig(g,stem,palette)
     for style in TRIM:
         trim = Image.new('RGBA',(256,128))
         panels(style,trim,Image.new('RGBA',(256,128)))

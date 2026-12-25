@@ -240,7 +240,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "rootcoil_serpent" -> 4.4;
                     case "glass_cartographer","hollow_bell" -> 1.65;
                     case "kiln_widow" -> 1.24;
-                    case "thalassor","timbermaul_bear" -> 1.05;
+                    case "timbermaul_bear" -> 1.05;
+                    case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.38;
                     case "ashen_stag" -> 2.72;
                     case "sandmaw_wyrm" -> 1.56;

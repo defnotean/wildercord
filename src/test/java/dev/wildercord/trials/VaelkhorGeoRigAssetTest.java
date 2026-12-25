@@ -19,16 +19,19 @@ class VaelkhorGeoRigAssetTest {
 	}
 
 	@Test
-	void geoAndAnimationClipsMatch40BoneModel() throws IOException {
+	void crownBellGauntletsAndHalberdAreIndependent() throws IOException {
 		JsonObject geo = JsonParser.parseString(Files.readString(res("assets/wildercord/models/entity/trials/vaelkhor.geo.json"))).getAsJsonObject();
 		var bones = geo.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
-		assertEquals(40, bones.size(), "Expected 40 bones in Vaelkhor rig");
+		assertEquals(49, bones.size(), "Expected 49 bones in the floating cathedral");
+		var names = new java.util.HashSet<String>();
+		for (var bone : bones) names.add(bone.getAsJsonObject().get("name").getAsString());
+		assertTrue(names.containsAll(java.util.List.of("cathedral","great_bell","clapper","palm_left","palm_right","halberd","standard")));
 		int cubes = 0;
 		for (var el : bones) {
 			var b = el.getAsJsonObject();
 			if (b.has("cubes")) cubes += b.getAsJsonArray("cubes").size();
 		}
-		assertEquals(211 + 16 + 53, cubes, "Original rig, crest and collar, articulated mantle and equipment");
+		assertEquals(302, cubes, "Cathedral crown, hanging bell, cloak, gauntlets and weapon");
 
 		JsonObject anims = JsonParser.parseString(Files.readString(res("assets/wildercord/animations/entity/trials/vaelkhor.animation.json")))
 			.getAsJsonObject().getAsJsonObject("animations");

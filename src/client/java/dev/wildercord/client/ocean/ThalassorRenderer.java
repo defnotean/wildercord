@@ -85,4 +85,8 @@ public final class ThalassorRenderer extends CullableEntityRenderer<ThalassorBos
 
 		poseStack.popPose();
 	}
+
+	@Override protected net.minecraft.world.phys.AABB cullingBounds(ThalassorBoss creature, float partial) {
+		return superCullingBounds(creature,partial).inflate(2.4,1.45,2.4);
+	}
 }

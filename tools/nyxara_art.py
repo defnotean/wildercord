@@ -1,8 +1,6 @@
 """Trial III (Astral Eclipse Vault & Nyxara) assets: textures, Bedrock rig/anim, relics, advancements, and English text."""
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
 from PIL import Image
 
@@ -35,21 +33,6 @@ LANG = {
     "advancements.wildercord.world.apex_sovereign.title": "Apex Sovereign",
     "advancements.wildercord.world.apex_sovereign.description": "Conquer an Empowered Apex Co-Op Trial and claim the Sovereign Crown",
 }
-
-
-def _round_numbers(obj):
-    if isinstance(obj, float):
-        return round(obj, 4)
-    if isinstance(obj, list):
-        return [_round_numbers(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _round_numbers(v) for k, v in obj.items()}
-    return obj
-
-
-def _write_compact_json(path: Path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def _icon_twinblade():
@@ -106,16 +89,6 @@ def _tex_astral_prism():
 
 
 def write(g):
-    src_dir = g.ROOT / "art/blockbench/nyxara"
-    with Image.open(src_dir / "nyxara_diffuse.png") as diff:
-        g.save(diff.convert("RGBA"), g.ASSETS / "textures/entity/trials/nyxara.png")
-    with Image.open(src_dir / "nyxara_glow.png") as glow:
-        g.save(glow.convert("RGBA"), g.ASSETS / "textures/entity/trials/nyxara_glow.png")
-
-    geo_data = _round_numbers(json.loads((src_dir / "nyxara_eclipse_sovereign.geo.json").read_text(encoding="utf-8")))
-    anim_data = _round_numbers(json.loads((src_dir / "nyxara_eclipse_sovereign.animation.json").read_text(encoding="utf-8")))
-    _write_compact_json(g.ASSETS / "models/entity/trials/nyxara.geo.json", geo_data)
-    _write_compact_json(g.ASSETS / "animations/entity/trials/nyxara.animation.json", anim_data)
 
     g.save(_tex_astral_prism(), g.ASSETS / "textures/block/astral_prism.png")
     g.write_json(g.ASSETS / "blockstates/astral_prism.json", {"variants": {"": {"model": "wildercord:block/astral_prism"}}})

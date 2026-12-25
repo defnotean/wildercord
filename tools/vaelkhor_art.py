@@ -4,8 +4,6 @@ recipes, advancements, and English text.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
 from PIL import Image
 
@@ -74,22 +72,6 @@ LANG = {
     "advancements.wildercord.world.claim_trial_treasury.title": "Shares of the Sanctum",
     "advancements.wildercord.world.claim_trial_treasury.description": "Claim an instanced reward from a Trial Treasury",
 }
-
-
-def _round_numbers(obj):
-    if isinstance(obj, float):
-        return round(obj, 4)
-    if isinstance(obj, list):
-        return [_round_numbers(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _round_numbers(v) for k, v in obj.items()}
-    return obj
-
-
-def _write_compact_json(path: Path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
-    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def _icon_halberd():
@@ -337,17 +319,7 @@ def _write_sovereign_equipment(g):
 
 
 def write(g):
-    src_dir = g.ROOT / "art/blockbench/vaelkhor"
-    with Image.open(src_dir / "vaelkhor_diffuse.png") as diff:
-        g.save(diff.convert("RGBA"), g.ASSETS / "textures/entity/trials/vaelkhor.png")
-    with Image.open(src_dir / "vaelkhor_glow.png") as glow:
-        g.save(glow.convert("RGBA"), g.ASSETS / "textures/entity/trials/vaelkhor_glow.png")
     g.save(Image.new("RGBA", (2, 2), (255, 255, 255, 255)), g.ASSETS / "textures/entity/trials/vaelkhor_mark.png")
-
-    geo_data = _round_numbers(json.loads((src_dir / "vaelkhor_leyline_sovereign.geo.json").read_text(encoding="utf-8")))
-    anim_data = _round_numbers(json.loads((src_dir / "vaelkhor_leyline_sovereign.animation.json").read_text(encoding="utf-8")))
-    _write_compact_json(g.ASSETS / "models/entity/trials/vaelkhor.geo.json", geo_data)
-    _write_compact_json(g.ASSETS / "animations/entity/trials/vaelkhor.animation.json", anim_data)
 
     block_modes = {
         "trial_gate": "gate",

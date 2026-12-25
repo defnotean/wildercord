@@ -72,19 +72,23 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 		BedrockGeoRig rig = rig();
 		String baseClip = state.walkAnimationSpeed > 0.08F ? "animation.archivist.walk" : "animation.archivist.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip;
-		if (state.rewriting > 0.15F) {
-			actionClip = "animation.archivist.rewrite";
-		} else if (state.casting > 0.15F) {
-			actionClip = "animation.archivist.cast";
-		} else if (state.move != ArchivistRules.NONE && !ArchivistRules.open(state.move)) {
-			actionClip = "animation.archivist.trick_slam";
-		} else {
-			actionClip = null;
-		}
-		float actionSec = actionClip == null ? 0.0F : Math.max(0.0F, state.since / 20.0F);
-		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, Math.max(Math.max(state.rewriting, state.casting),
-			state.move >= 0 && state.move < state.moves.length ? Math.max(0.55F, state.moves[state.move]) : 0.65F));
+		String actionClip = switch (state.move) {
+			case ArchivistRules.TOMES -> "animation.archivist.tomes";
+			case ArchivistRules.QUILL -> "animation.archivist.quill";
+			case ArchivistRules.RECITE -> "animation.archivist.recite";
+			case ArchivistRules.SNAP -> "animation.archivist.snap";
+			case ArchivistRules.ERASE -> "animation.archivist.erase";
+			case ArchivistRules.BIND -> "animation.archivist.bind";
+			case ArchivistRules.BOOKMARK -> "animation.archivist.bookmark_throw";
+			case ArchivistRules.HUSH -> "animation.archivist.hush";
+			default -> state.rewriting > .15F ? "animation.archivist.rewrite"
+				: state.casting > .15F ? "animation.archivist.cast" : null;
+		};
+		boolean reading = state.move >= ArchivistRules.TOMES && state.move <= ArchivistRules.HUSH;
+		float actionSec = reading ? BedrockGeoRig.strikeTime(state.since, state.tell)
+			: baseSec % (state.rewriting > .15F ? 2.36F : 1.4F);
+		float actionWeight = actionClip == null ? 0 : reading ? Mth.clamp(state.since / 3F,0,1)
+			: Math.max(state.rewriting,state.casting);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		float eyeAlpha = state.deathTime > 0 ? Math.max(0.0F, 1.0F - state.deathTime / 14.0F) : 1.0F;
@@ -123,5 +127,9 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 		}
 
 		poseStack.popPose();
+	}
+
+	@Override protected net.minecraft.world.phys.AABB cullingBounds(Archivist creature, float partial) {
+		return superCullingBounds(creature,partial).inflate(2.1,1.3,2.1);
 	}
 }
