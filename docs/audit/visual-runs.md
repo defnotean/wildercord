@@ -117,3 +117,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | silk-forms | passed | 119 | `8e9ddf8c-2653-4911-a836-ed76cb6e7a95` |
 | `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | omen-gallery | passed | 64 | `593a0dba-8b44-43dc-be0e-3942c5719401` |
 | `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | belfry-forms | passed | 94 | `3b1d5520-0c71-4826-96f2-c7a0bfab88e8` |
+| `2b4ee97e5640f83e6747995b80656ae0919bea76` | glacier-forms | passed | 100 | `2262f4ac-2195-493b-b0a3-1b650a18af33` |
+| `2b4ee97e5640f83e6747995b80656ae0919bea76` | silk-forms | passed | 120 | `279fba0a-0643-4359-8687-fc6bf873920b` |

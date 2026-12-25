@@ -220,10 +220,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
                         case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
                         case "ashen_stag" -> 37;
-                        case "hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 5;
+                        case "hollow_bell","hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 5;
                         case "frost_wyrmling" -> 32;
                         case "drowned_bell_warden" -> 12;
                         case "lantern_bearer" -> -5;
+                        case "kiln_widow" -> 14;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -246,8 +247,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "rootcoil_serpent" -> 12;
                     case "giant_elder","giant_colossus" -> 14;
                     case "giant_matriarch" -> 10;
-                    case "glass_cartographer","hollow_bell" -> 4.25;
-                    case "kiln_widow" -> 3.4;
+                    case "glass_cartographer" -> 4.25;
+                    case "hollow_bell" -> 4.91;
+                    case "kiln_widow" -> 5.2;
                     case "mojito" -> 7.8;
                     case "frost_wyrmling" -> 5.6;
                     case "lantern_bearer" -> 4.48;
@@ -268,8 +270,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double focus = switch (name) {
                     case "rootcoil_serpent" -> 4.4;
-                    case "glass_cartographer","hollow_bell" -> 1.65;
-                    case "kiln_widow" -> 1.24;
+                    case "glass_cartographer" -> 1.65;
+                    case "hollow_bell" -> 1.8;
+                    case "kiln_widow" -> 1.57;
                     case "timbermaul_bear" -> 1.05;
                     case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
@@ -281,6 +284,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double eye = focus + switch(name) {
                     case "reed_crowned_ferryman" -> .57;
+                    case "hollow_bell" -> .21;
+                    case "kiln_widow" -> 1.17;
                     case "frost_wyrmling" -> 1.08;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
                     case "shrine_cat" -> .33;

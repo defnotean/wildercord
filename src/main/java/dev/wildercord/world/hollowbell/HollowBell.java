@@ -1,5 +1,6 @@
 package dev.wildercord.world.hollowbell;
 
+import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.lore.LoreJournal;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -24,15 +25,13 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Float> AIM = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.FLOAT);
-	private static final EntityDataAccessor<Float> MARK_X = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.FLOAT);
-	private static final EntityDataAccessor<Float> MARK_Z = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.FLOAT);
-	private static final EntityDataAccessor<Boolean> ACROSS = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> SECOND = SynchedEntityData.defineId(HollowBell.class, EntityDataSerializers.BOOLEAN);
 	private final ServerBossEvent bar = new ServerBossEvent(getUUID(), getType().getDescription(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
 	private BlockPos plinth, belfry;
 	private UUID lockedTarget;
 	private final Set<UUID> contributors = new LinkedHashSet<>(), announced = new HashSet<>();
-	private boolean active, impacted;
+	private boolean active;
+	private EncounterExchange exchange;
 	private int completed, quiet;
 	private long readyAt;
 
@@ -56,7 +55,7 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) {
 		super.defineSynchedData(b);
 		b.define(MOVE, IDLE); b.define(BEGAN, 0L); b.define(AIM, 0F);
-		b.define(MARK_X, 0F); b.define(MARK_Z, 0F); b.define(ACROSS, false); b.define(SECOND, false);
+		b.define(SECOND, false);
 	}
 
 	public int move() { return entityData.get(MOVE); }
@@ -65,9 +64,6 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 	public float elapsed(float partial) { return level().getGameTime() - entityData.get(BEGAN) + partial; }
 	public float aim() { return entityData.get(AIM); }
 	public float aimRadians() { return aim(); }
-	public float markX() { return entityData.get(MARK_X); }
-	public float markZ() { return entityData.get(MARK_Z); }
-	public boolean acrossX() { return entityData.get(ACROSS); }
 	public boolean secondPhase() { return entityData.get(SECOND); }
 	public boolean isSecondPhase() { return secondPhase(); }
 	public boolean active() { return active; }
@@ -112,6 +108,8 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 		entityData.set(MOVE, IDLE);
 		announced.clear();
 		lockedTarget = null;
+		exchange = null;
+		bar.setName(getType().getDescription());
 	}
 
 	private void rest() {
@@ -149,18 +147,20 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 		quiet = 0;
 		long now = server.getGameTime();
 		if (move() != IDLE) {
-			if (impacted) {
-				if (elapsed(0) >= tell(move()) + recovery(move())) { retire(); readyAt = now; }
+			if (exchange == null || elapsed(0) >= exchange.pattern().duration()) {
+				retire();
+				readyAt = now;
 				return;
 			}
-			var target = server.getPlayerByUUID(lockedTarget);
-			if (!(target instanceof ServerPlayer player) || !eligible(player)) { retire(); readyAt = now + RETIRE; return; }
-			if (elapsed(0) >= tell(move())) { impact(server, players); return; }
-		} else if (now >= readyAt) begin(server, players);
+			if (lockedTarget == null) return; // recovery
+			var target = players.stream().filter(p -> p.getUUID().equals(lockedTarget)).findFirst().orElse(null);
+			if (target == null) { retire(); readyAt = now + RETIRE; return; }
+			var hit = exchange.advance(server, this, target, (long) elapsed(0));
+			if (hit != null) impact(server, players, hit);
+		} else if (now >= readyAt) begin(server, players, IDLE);
 	}
 
-	private void begin(ServerLevel server, List<ServerPlayer> players) {
-		impacted = false;
+	void begin(ServerLevel server, List<ServerPlayer> players, int requested) {
 		var target = players.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
 		boolean second = second(getHealth(), getMaxHealth());
 		if (second && !secondPhase()) {
@@ -168,12 +168,10 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 			entityData.set(SECOND, true);
 			bar.setColor(BossEvent.BossBarColor.WHITE);
 		}
-		int move = nextMove(completed, secondPhase());
+		int move = requested == IDLE ? nextMove(completed, secondPhase()) : requested;
+		var plan = Objects.requireNonNull(Peal.of(move, secondPhase()));
 		var d = target.position().subtract(position());
 		entityData.set(AIM, (float) Math.atan2(d.x, d.z));
-		entityData.set(MARK_X, (float) Math.clamp(d.x, -ARENA + CLAPPER_RADIUS, ARENA - CLAPPER_RADIUS));
-		entityData.set(MARK_Z, (float) Math.clamp(d.z, -ARENA + CLAPPER_RADIUS, ARENA - CLAPPER_RADIUS));
-		entityData.set(ACROSS, secondPhase() && (completed / 3) % 2 == 0);
 		entityData.set(BEGAN, server.getGameTime());
 		entityData.set(MOVE, move);
 		setYRot((float) -Math.toDegrees(aim()));
@@ -183,25 +181,25 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 		announced.clear();
 		for (var player : players) announced.add(player.getUUID());
 		bar.setName(Component.translatable("boss.wildercord.hollow_bell.status", getType().getDescription(), Component.translatable("boss.wildercord.hollow_bell." + key(move))));
-		server.playSound(null, blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.2F, move == CHORD ? .6F : .9F);
+		exchange = new EncounterExchange(plan, server, this, target, position(), ARENA, 0x82FDE6);
+		server.playSound(null, blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.2F, .57F + .07F * move);
 	}
 
-	private void impact(ServerLevel server, List<ServerPlayer> players) {
-		int move = move();
+	private void impact(ServerLevel server, List<ServerPlayer> players, EncounterExchange.Contact hit) {
 		for (var player : players) {
-			var d = player.position().subtract(position());
-			if (!announced.contains(player.getUUID()) || !hits(move, d.x, d.y, d.z, markX(), markZ(), acrossX())) continue;
-			if (player.hurtServer(server, damageSources().mobAttack(this), damage(move)) && move == CLAPPER) {
-				var pull = position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(.35);
-				player.push(pull.x, .08, pull.z);
-				player.needsSync = true;
-			}
+			if (!announced.contains(player.getUUID()) || !hit.hits(player)) continue;
+			if (player.hurtServer(server, damageSources().mobAttack(this), hit.damage(damage(move()))))
+				hit.impact(this, player);
 		}
-		server.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.5F, .65F);
-		completed++;
-		impacted = true;
-		announced.clear();
-		bar.setName(getType().getDescription());
+		var sound = hit.beat().field().areas().getFirst().height() == dev.wildercord.combat.StrikeField.Height.HIGH
+			? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.BELL_BLOCK;
+		server.playSound(null, blockPosition(), sound, SoundSource.HOSTILE, 1.38F, .69F + hit.index() * .19F);
+		if (hit.index() + 1 == exchange.pattern().beats().size()) {
+			completed++;
+			lockedTarget = null;
+			announced.clear();
+			bar.setName(getType().getDescription());
+		}
 	}
 
 	@Override public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {

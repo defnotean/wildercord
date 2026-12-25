@@ -62,7 +62,8 @@ public final class OmenGalleryTest extends CombatGallery {
             // Walk down to eye height to see clearance over slabs, and
             // whether a crest still has depth from the side.
             for(Omen material:List.of(Omen.SURGE,Omen.BRIAR,Omen.INK,Omen.STATIC,Omen.ECLIPSE,Omen.GALE,
-                    Omen.GRAVE,Omen.LANTERN,Omen.APPARITION,Omen.ICE,Omen.GOSSAMER)) {
+                    Omen.GRAVE,Omen.LANTERN,Omen.APPARITION,Omen.ICE,Omen.GOSSAMER,
+                    Omen.RESONANCE,Omen.CHIME,Omen.FLUE,Omen.GLAZE,Omen.SHERD)) {
                 server(()->{
                     camera(-3.8,.24,6.2,0,.44,1.23);
                     int tint=switch(material) {
@@ -70,6 +71,8 @@ public final class OmenGalleryTest extends CombatGallery {
                         case BRIAR -> 0x82c441;
                         case ECLIPSE -> 0xbd56fa;
                         case INK -> 0x38ebbf;
+                        case RESONANCE,CHIME -> 0x95ffe6;
+                        case FLUE,GLAZE,SHERD -> 0xffb359;
                         default -> 0x77c9f5;
                     };
                     material.path(level,origin.add(-4,0,.45),origin.add(4,0,.45),1.58,

@@ -119,6 +119,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.SilkGalleryTest"]
   },
+  "peal-forms": {
+    "description": "Challenge the Hollow Bell and check all thirty-four releases, escapes and rests in both phases.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.hollowbell.PealGalleryTest"]
+  },
+  "firing-forms": {
+    "description": "Challenge the Kiln Widow and check all thirty-four releases, escapes and rests in both phases.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.kilnwidow.FiringGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

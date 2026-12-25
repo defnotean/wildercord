@@ -22,7 +22,8 @@ class BeastRigAssetTest {
         Map.entry("gravekeeper",13),Map.entry("ashen_stag",20),
         Map.entry("drowned_bell_warden",18),Map.entry("frost_wyrmling",17),
         Map.entry("lantern_bearer",16),Map.entry("hollow_matron",21),
-        Map.entry("glass_cartographer",6),Map.entry("reed_crowned_ferryman",6)
+        Map.entry("glass_cartographer",6),Map.entry("reed_crowned_ferryman",6),
+        Map.entry("hollow_bell",12),Map.entry("kiln_widow",12)
     );
 
     private JsonObject read(String path) throws Exception {

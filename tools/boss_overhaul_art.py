@@ -17,11 +17,13 @@ from elegy_beast import lantern_bearer
 from weaver_beast import hollow_matron,silk_strand
 from sextant_beast import glass_cartographer
 from punt_beast import reed_crowned_ferryman
+from belfry_beast import hollow_bell
+from bisque_beast import kiln_widow
 
 
 def write(g):
     for make in (archivist,cinder_warden,thalassor,nyxara,kharvok,vaelkhor,
                  tide_scribe,star_eater,storm_conductor,root_guardian,gravekeeper,ashen_stag,ember_deer,
                  drowned_bell_warden,frost_wyrmling,lantern_bearer,hollow_matron,silk_strand,
-                 glass_cartographer,reed_crowned_ferryman):
+                 glass_cartographer,reed_crowned_ferryman,hollow_bell,kiln_widow):
         make().write(g)

@@ -27,27 +27,30 @@ gives you three seconds before its first firing cycle. Reading the book, visitin
 court or finishing the peaceful **Eleven Winters at the Gate** story does not begin
 combat. Guardians must be enabled, and the world must be above Peaceful difficulty.
 
-The Kiln Widow remains anchored at the central firing plinth. Its ceramic mantle,
-copper draft flues, slag ladle arm and firebreak dampers each announce the next cycle
-before the heat lands.
+The Kiln Widow braces her six feet around the firing plinth. Watch the
+grate between her eyes and the blue flowers on her shutters. When a shutter
+lifts, the chimney behind it is about to draw.
 
 ## Read the firing cycle
 
-| Move | Warning | How to answer | Recovery |
-|---|---|---|---|
-| Kiln draft | The copper flues flare for 1.6 seconds. An annular ring marks the 3.0-to-6.5-block firing band around the plinth. | Step onto the cooled hearth directly beside the plinth (within 3 blocks) or out beyond 6.5 blocks. | 1.2 seconds |
-| Slag pour | A glowing ember circle marks the floor for 2.2 seconds. | Leave the 2.25-block-radius circle. The ladle keeps its marked spot when you move; a hit pulls you slightly toward the plinth. | 1.6 seconds |
-| Firebreak sweep | The dampers open for 2.8 seconds. Crosses mark the hot sectors, and two clear sightlines bound the cooled firebreak flue lane. | Stand in the unlit 3.5-block firebreak lane between the sightlines through the impact. | 2 seconds |
+Smoke curled around a boot marks an intake. Duck under smoke hanging at
+head height. Bubbles and pale shards mark the places where hot glaze will
+land or a porcelain foot will close.
 
-The ground markings remain readable with **Minimal** particles. Each attack can hit
-you once, and every recovery window leaves time to answer on foot. Base damage is
-6 for the kiln draft, 5 for the slag pour and 7 for the firebreak sweep, before
-ordinary difficulty, tempering and defences. Base health is 720 with 10 armour and 5 armour toughness.
+| Call | First warning | How to answer |
+|---|---|---|
+| Intake | 1.8 s | Slip between the smoking vents. The second draw switches sides. |
+| Glaze | 1.95 s | Leave the drop, then jump the splinters radiating from its first landing. |
+| Flue | 2 s | Keep to the clear strip through the middle or duck as each side exhales. |
+| Tongs | 1.65 s | Move off the footprints. Cross behind her before her front legs snap shut. |
+| Broken china | 1.55 s | Step away from the three broken pots. Duck under the shower that follows. |
+| Boil over | 2.15 s | Cross the bubbling rim and stay away from the spot where you started. |
 
-At half health the Kiln Widow shifts its firing cadence and rotates later cooled
-firebreak lanes between the east-west and north-south causeways. A tell already
-underway keeps the bearing and cooled lane it showed you. Read each new sweep rather
-than relying on the previous lane.
+At half health, the Widow starts with a **Flue** and heats the middle strip
+after the second sweep. Her intakes can pull you into a closing foot. During
+Broken china, keep moving until the third shower lands, then watch the first
+mark for another eruption. The grate opens for at least 1.2 seconds after
+each full sequence.
 
 ## Leaving and returning
 

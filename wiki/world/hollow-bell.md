@@ -27,26 +27,29 @@ three seconds before its first strike. Reading the book, visiting the sanctum or
 finishing the peaceful **What the Empty Bell Kept** story does not begin combat.
 Guardians must be enabled, and the world must be above Peaceful difficulty.
 
-The Hollow Bell remains anchored at the central pedestal. Its oxidized bronze mantle,
-swinging yoke, dropping plumb weight and opening acoustic vanes each announce its
-next resonance before the strike lands.
+The Hollow Bell floats above the pedestal. Watch the mouth of the bell, the
+broken arch and the little chimes hanging from its chains. The arch can turn
+even while the chimes are still swinging from the last stroke.
 
 ## Read the resonance
 
-| Move | Warning | How to answer | Recovery |
-|---|---|---|---|
-| Rim toll | The bronze bell tilts for 1.6 seconds. A marked arc shows its locked bearing and 6.5-block reach. | Step to the sides, behind the locked arc, or beyond its reach. | 1.2 seconds |
-| Plumb drop | A copper circle marks the floor for 2.2 seconds. | Leave the 2.25-block-radius circle. The plumb weight keeps its marked spot when you move; a hit pulls you slightly toward the pedestal. | 1.6 seconds |
-| Hush wave | The acoustic vanes open for 2.8 seconds. Crosses mark danger, and two clear sightlines bound the quiet lane. | Stand in the unlit 3.5-block damping lane between the sightlines through the impact. | 2 seconds |
+Dust gathers into patterns where the floor is about to shake. **Jump** over a
+pulse at your boots. **Crouch** under crystals suspended at head height. When
+the whole column rises, move sideways out of it.
 
-The ground markings remain readable with **Minimal** particles. Each attack can hit
-you once, and every recovery window leaves time to answer on foot. Base damage is
-6 for the rim toll, 5 for the plumb drop and 7 for the hush wave, before ordinary
-difficulty, tempering and defences. Base health is 720 with 10 armour and 5 armour toughness.
+| Call | First warning | How to answer |
+|---|---|---|
+| Toll | 1.6 s | The floor shivers between 3 and 6.5 blocks out. Stay close or jump the wave. A second wave travels farther. |
+| Clapper | 2.2 s | Leave the falling weight's imprint, then duck under the echo outside it. |
+| Chord | 2.8 s | Find the 3.5-block quiet lane between the crystals. Turn across the hall for the second note. |
+| Canon | 1.9 s | Clear one side of the original mark, then the other. Duck as the two voices join. |
+| Vespers | 1.8 s | Step aside as the mouth swings toward you. Cut back through the middle as both sides answer. |
+| Closing service | 2.1 s | Cross the rings moving toward the pedestal, then get clear of the final downbeat. |
 
-At half health the Hollow Bell shifts its cadence and rotates later quiet lanes
-between the east-west and north-south axes. A tell already underway keeps the bearing
-and quiet lane it showed you. Read each new wave rather than relying on the previous lane.
+At half health, the Bell starts again with a **Chord**. Watch for a third
+note along the lane and a new Clapper mark at your feet. Closing service ends
+with a ring around a fresh quiet eye. The Bell leaves 1.2 to 2 seconds after
+the last stroke to hit back.
 
 ## Leaving and returning
 

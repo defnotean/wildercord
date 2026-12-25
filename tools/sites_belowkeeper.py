@@ -41,7 +41,7 @@ LANG = {
     "book.wildercord.belowkeeper_station.3": "The surveyors in the Crystal Labs and Deepslate Vaults measured the same deep resonance that gathers inside our Bell Sanctum.",
     "book.wildercord.belowkeeper_station.4": "Before you leave a station, flip the lever on the northeast shutter lamp. A steady light tells the next watch that the gallery is quiet.",
     "book.wildercord.bell_sanctum.1": "This sanctum hangs The Hollow Bell above a copper-and-deepslate resonance ring. It was cast to test how pressure waves travel through stone.",
-    "book.wildercord.bell_sanctum.2": "Ring the Listening Belfry only when ready. Stand inside the quiet eye beneath the bell during its toll, step clear of its clapper drop, and hold the damped lane during its chord.",
+    "book.wildercord.bell_sanctum.2": "Ring the Listening Belfry only when ready. Dust at your boots means jump. If crystals hang at your head, duck. Follow the quiet lane as it turns. The bell often answers itself.",
 }
 
 

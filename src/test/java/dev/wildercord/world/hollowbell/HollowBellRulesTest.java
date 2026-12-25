@@ -1,42 +1,94 @@
 package dev.wildercord.world.hollowbell;
 
+import dev.wildercord.combat.EncounterPattern;
+import dev.wildercord.combat.Omen;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.List;
 import org.junit.jupiter.api.Test;
-
 import static dev.wildercord.world.hollowbell.HollowBellRules.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HollowBellRulesTest {
-	@Test
-	void moveOrderReordersInSecondPhaseAndKeepsWindowsReadable() {
-		assertEquals(TOLL, nextMove(0, false));
-		assertEquals(CLAPPER, nextMove(1, false));
-		assertEquals(CHORD, nextMove(2, false));
-		assertEquals(CHORD, nextMove(0, true));
-		assertEquals(TOLL, nextMove(1, true));
-		assertEquals(CLAPPER, nextMove(2, true));
-		for (int move : new int[]{TOLL, CLAPPER, CHORD}) {
-			assertTrue(tell(move) >= 32, "every tell lasts at least 1.6s: " + move);
-			assertTrue(recovery(move) >= 24, "every move leaves a recovery window: " + move);
-			assertTrue(damage(move) >= 5 && damage(move) <= 7);
-			assertNotEquals("idle", key(move));
-		}
-		assertTrue(second(90, 180));
-		assertFalse(second(91, 180));
-	}
+    @Test void cycleAndPhaseSwitch() {
+        assertEquals(List.of(TOLL,CLAPPER,CHORD,CANON,VESPERS,SILENCE),java.util.stream.IntStream.range(0,6)
+            .mapToObj(i->nextMove(i,false)).toList());
+        assertEquals(List.of(CHORD,TOLL,CLAPPER,SILENCE,CANON,VESPERS),java.util.stream.IntStream.range(6,12)
+            .mapToObj(i->nextMove(i,true)).toList());
+        assertFalse(second(91,180));
+        assertTrue(second(90,180));
+        assertTrue(second(1,180));
+        assertFalse(second(0,0));
+        assertTrue(within(14,0,-14));
+        assertFalse(within(14.1,0,0));
+        assertFalse(within(0,6,0));
+        assertNull(Peal.of(IDLE,false));
+        assertEquals(0,damage(IDLE));
+        assertEquals("idle",key(IDLE));
+    }
 
-	@Test
-	void hitShapesMatchTheirMarkedSafeZones() {
-		assertTrue(hits(TOLL, 0, 0, 5.0, 0, 0, true), "inside annular toll ring (3.0..6.5)");
-		assertFalse(hits(TOLL, 0, 0, 2.0, 0, 0, true), "quiet eye directly beneath the bell (< 3.0) is safe");
-		assertFalse(hits(TOLL, 0, 0, 7.0, 0, 0, true), "beyond outer toll ring (> 6.5) is safe");
+    @Test void contactWindowsPowerAndEscapes() {
+        var clips=new HashSet<String>();
+        var poses=new HashSet<String>();
+        var warnings=new HashSet<Omen>();
+        int strikes=0;
+        for(boolean hot:List.of(false,true))for(int i=1;i<=6;i++){
+            var plan=Peal.of(i,hot);
+            assertTrue(clips.add(plan.clip()));
+            assertTrue(plan.recovery()>=24);
+            assertTrue(plan.contact(0)>=32);
+            assertTrue(damage(i)>=5 && damage(i)<=7);
+            assertNotEquals("idle",key(i));
+            int j=0;
+            for(var note:plan.beats()){
+                assertTrue(note.warning()>=16);
+                int t=plan.contact(j++);
+                assertEquals(note.pose(),plan.clip(t));
+                assertEquals(1,plan.clipTime(t),.001F);
+                assertEquals(1,plan.weight(t),.001F);
+                assertTrue(note.pose().matches("m([1-9]|1[012])"));
+                assertNotNull(note.omen());
+                warnings.add(note.omen());
+                poses.add(note.pose());
+                assertFalse(note.field().hits(0,0,5,false));
+                int safe=0,hazard=0;
+                for(int u=-24;u<=24;u++)for(int v=-24;v<=24;v++) {
+                    if(note.field().hits(u*.5,v*.5,0,false))hazard++; else safe++;
+                }
+                assertTrue(hazard>=6 && safe>=40,plan.clip()+" "+j);
+                strikes++;
+            }
+        }
+        assertEquals(34,strikes);
+        assertEquals(12,poses.size());
+        assertEquals(Set.of(Omen.RESONANCE,Omen.CHIME),warnings);
+    }
 
-		assertTrue(hits(CLAPPER, 4.0, 0, -3.0, 3.0, -3.0, true), "inside locked clapper circle");
-		assertFalse(hits(CLAPPER, 6.0, 0, -3.0, 3.0, -3.0, true), "stepping outside locked clapper circle avoids impact");
+    private static EncounterPattern.Beat first(int move) {
+        return Peal.of(move,false).beats().getFirst();
+    }
 
-		assertFalse(hits(CHORD, 6.0, 0, 1.5, 0, 0, true), "3.5-block east-west damped lane is safe");
-		assertTrue(hits(CHORD, 6.0, 0, 2.5, 0, 0, true), "outside east-west damped lane is struck");
-		assertFalse(hits(CHORD, -1.5, 0, 6.0, 0, 0, false), "3.5-block north-south damped lane is safe");
-		assertTrue(hits(CHORD, -2.5, 0, 6.0, 0, 0, false), "outside north-south damped lane is struck");
-		assertFalse(hits(CHORD, 20.0, 0, 20.0, 0, 0, true), "outside arena bounds is never hit");
-	}
+    @Test void soundHasAnEyeAndCanChangeRegister() {
+        var wave=first(TOLL).field();
+        assertTrue(wave.hits(0,5,0,false));
+        assertTrue(wave.hits(0,3,0,false));
+        assertFalse(wave.hits(0,2,0,false));
+        assertFalse(wave.hits(0,7,0,false));
+        assertFalse(wave.hits(0,5,1,false));
+        assertEquals(EncounterPattern.Anchor.MARK,first(CLAPPER).anchor());
+        assertTrue(first(CLAPPER).field().hits(1,0,0,false));
+        assertFalse(first(CLAPPER).field().hits(3,0,0,false));
+        var overtone=Peal.of(CLAPPER,false).beats().getLast().field();
+        assertTrue(overtone.hits(0,4,0,false));
+        assertFalse(overtone.hits(0,4,0,true));
+    }
+
+    @Test void shutterTurnsACleanQuarterTurn() {
+        var chord=Peal.of(CHORD,false);
+        assertFalse(chord.beats().getFirst().field().hits(1.5,6,0,false));
+        assertTrue(chord.beats().getFirst().field().hits(2.5,6,0,false));
+        assertFalse(chord.beats().getLast().field().hits(6,1.5,0,false));
+        assertTrue(chord.beats().getLast().field().hits(6,2.5,0,false));
+        assertFalse(chord.beats().getFirst().field().hits(20,20,0,false));
+    }
 }

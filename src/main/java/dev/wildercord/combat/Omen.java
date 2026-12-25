@@ -24,7 +24,8 @@ public enum Omen {
     KILN, CINDER, CHAIN, INK, FOLIO, QUILL, TIME, BLOOM, ICE, STATIC,
     SHADE, SAND, GALE, TIDE, ANVIL, STAR, PETAL, BRIAR, BONE,
     VENOM, SPORE, RIFT, CRYSTAL, BLOOD, OATH, SUN, HOUND, ASH, STORM,
-    GRAVE, LANTERN, APPARITION, GOSSAMER;
+    GRAVE, LANTERN, APPARITION, GOSSAMER,
+    RESONANCE, CHIME, FLUE, GLAZE, SHERD;
 
     private static final Omen[] BY_ID=values();
     public static Omen material(LightOption packet) {

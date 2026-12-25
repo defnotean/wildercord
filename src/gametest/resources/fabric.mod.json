@@ -29,6 +29,8 @@
       "dev.wildercord.aura.world.GlacierGalleryTest",
       "dev.wildercord.aura.world.BarrowGalleryTest",
       "dev.wildercord.aura.world.SilkGalleryTest",
+      "dev.wildercord.world.hollowbell.PealGalleryTest",
+      "dev.wildercord.world.kilnwidow.FiringGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

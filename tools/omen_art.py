@@ -341,6 +341,65 @@ def make(name):
         spot(3,9)
         spot(23,3,2)
         spot(26,8)
+    elif name == "chladni":
+        # Tracer dust gathers along the still nodes of a vibrating tile.
+        for y in range(32):
+            for x in range(32):
+                u,v=(x-15.5)*pi/16,(y-15.5)*pi/16
+                f=sin(2*u)*sin(v)+sin(2*v)*sin(u)
+                g=(7*x*y+3*x+13*y)%11
+                if u*u+v*v<9.7 and abs(f)<.12+.026*g:
+                    spot(x,y,1,255-6*g,254-9*g)
+        for k in range(8):
+            a=k*pi/4
+            x=round(15+12*cos(a))
+            y=round(15+12*sin(a))
+            spot(x,y,2)
+    elif name == "peal":
+        for s in (-1,1):
+            def t(x,y):return 15.5+s*(x+.5),y
+            stroke([t(0,1),t(4,6),t(5,13),t(9,15),t(10,19),t(6,24),t(0,30)],248,2)
+            stroke([t(5,2),t(9,7),t(9,11),t(14,16),t(14,20),t(12,23)],173)
+            stroke([t(3,10),t(6,16),t(6,19),t(0,25)],214)
+        poly([(15,10),(18,17),(15,23),(13,17)],244)
+        spot(8,25,2)
+        spot(22,25,2)
+    elif name == "quartz":
+        poly([(4,24),(7,12),(16,3),(23,9),(20,13),(26,17),(22,26),(13,30)],164)
+        poly([(6,23),(10,13),(16,5),(14,18),(19,14),(23,17),(16,25),(10,28)],226)
+        poly([(11,24),(14,17),(17,19),(21,15),(23,18),(16,26)],122)
+        stroke([(5,24),(8,12),(16,4),(22,9)],255,2)
+        stroke([(20,13),(25,17),(22,24)],255)
+        spot(3,12,2)
+        spot(26,7)
+    elif name == "bisque":
+        poly([(2,5),(16,0),(28,3),(24,14),(30,23),(21,30),(8,28),(11,18),(4,18)],162)
+        poly([(3,6),(16,2),(26,4),(21,14),(27,22),(19,28),(9,27),(13,17),(6,16)],255)
+        stroke([(3,7),(18,3),(26,6)],77,2)
+        stroke([(11,25),(20,25),(27,21)],127,2)
+        for i in range(5):
+            a=i*2*pi/5
+            x,y=round(16+4*cos(a)),round(14+4*sin(a))
+            poly([(16,14),(x-1,y+2),(x-2,y),(x,y-2),(x+2,y)],63)
+        spot(15,13,3)
+        stroke([(11,15),(15,20),(14,24),(19,26)],149,2)
+    elif name == "boil":
+        for x,y,r in [(16,19,10),(6,10,5),(22,7,5),(26,17,4),(7,24,4)]:
+            poly([(u-16+x,v-16+y) for u,v in radial(10,lambda i:r)],163,147)
+            stroke([(x-r,y),(x-r//2,y-r+1),(x+1,y-r),(x+r-1,y-2)],246,2)
+            stroke([(x+r//2,y+r//2),(x,y+r-1),(x-r//2,y+r//2)],198)
+            spot(x-1,y-2,2)
+    elif name == "draught":
+        poly([(3,26),(9,20),(5,14),(6,9),(11,3),(18,2),(22,6),
+              (16,6),(13,10),(15,12),(24,9),(30,14),(28,22),(23,23),
+              (19,29),(12,30),(11,26)],159,142)
+        stroke([(3,25),(12,22),(7,15),(8,8),(13,5),(16,5)],227,2)
+        stroke([(11,28),(17,25),(22,18),(18,16),(14,18),(12,16)],244,2)
+        stroke([(25,22),(28,17),(26,13),(23,12)],195,2)
+        spot(3,6,2)
+        spot(21,3,2)
+        spot(23,5)
+        spot(6,29)
     elif name == "rime":
         for j in range(6):
             a=j*pi/3
@@ -373,7 +432,7 @@ def make(name):
 def export(folder):
     names = ("scorch crack slag rift rosette window web current pool flame moth "
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
-             "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe").split()
+             "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

@@ -35,11 +35,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         FLAME, MOTH, CRESCENT, FANG, SPIKE, FIN, SPARK, BUBBLE, FOAM,
         LEAF, THORN, FEATHER, PAGE, CHAIN, SHARD, CURRENT_TAIL,
         BREAKER, SHALLOWS, VINE, COPPICE, LODE, FORK, INKBLOT, WISPS, HALO,
-        REACH, PALE, LANTERN, RIME, FLOE;
+        REACH, PALE, LANTERN, RIME, FLOE,
+        CHLADNI, PEAL, QUARTZ, BISQUE, BOIL, DRAUGHT;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private enum Surface {
-        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET;
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED;
         static Surface forOmen(Omen material) {
             return switch(material) {
                 case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
@@ -49,6 +50,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 case QUILL, INK, FOLIO -> INKWELL;
                 case ICE -> FROZEN;
                 case GOSSAMER -> SPINNERET;
+                case RESONANCE, CHIME -> ACOUSTIC;
+                case FLUE, GLAZE, SHERD -> FIRED;
                 case GRAVE, LANTERN, APPARITION -> HAUNTED;
                 case GALE, SAND, ASH -> DRAFT;
                 default -> NATURAL;
@@ -101,6 +104,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case LANTERN -> 0x55efc2;
             case ICE -> 0x4788d6;
             case GOSSAMER -> 0x9d63f9;
+            case RESONANCE -> 0x2ddda8;
+            case CHIME -> 0xcf93f7;
+            case GLAZE, FLUE -> 0xfc411c;
+            case SHERD -> 0x7779ff;
             default -> color;
         });
         hot=0xffffff-(((0xfefefe-(color&0xfefefe))>>1)&0x7f7f7f);
@@ -147,7 +154,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         var sampled=new ArrayList<Spot>(sites.size());
         var mc=Minecraft.getInstance();
         boolean solid=switch(material) {
-            case MAGMA, RIVET, SLAG, PINCER, VENT, FAULT, KILN, CINDER, ANVIL, CHAIN, ASH, BONE, GRAVE, ICE -> true;
+            case MAGMA, RIVET, SLAG, PINCER, VENT, FAULT, KILN, CINDER, ANVIL, CHAIN, ASH, BONE, GRAVE, ICE,
+                RESONANCE, CHIME, SHERD, FLUE, GLAZE -> true;
             default -> false;
         };
         int i=0;
@@ -266,6 +274,80 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         }
 
         switch(surface) {
+            case ACOUSTIC -> {
+                // Sand sweeps into the still nodes of a vibrating floor.
+                // At the higher register quartz floats free of the grout.
+                boolean glass=material==Omen.CHIME;
+                float turn=strip?-direction:p.angle;
+                float echo=(.5F+.5F*Mth.cos(12.56F*p.wave-time*(glass?.89F:.53F)));
+                float ring=.81F+.29F*echo+.08F*t+.21F*blast;
+                int brass=safe(0xffbf63);
+                flat(out,Print.CHLADNI,GlowLayers.GLOW,x,top+.014F,z,turn,w*ring,
+                    glass?accent:color,light*(.78F+.46F*t+.51F*echo));
+                if(high)flat(out,Print.CHLADNI,GlowLayers.GLOW,x,top+.018F,z,turn,w*ring,
+                    hot,light*.91F,true);
+                if(!sprout && (!p.rim || p.seed>.62F))break;
+                float jump=(.15F+.48F*echo+.37F*crest)*(.35F+.65F*t);
+                float h=(.08F+jump*(glass?.87F:.45F)+blast*.74F)*lift;
+                float d=w*(.17F+.19F*jump);
+                float u=x+c*d,v=z+s*d;
+                float sz=Math.min(w*(.24F+.14F*t+.11F*echo),high?.22F:low?.239F:.43F);
+                float tilt=glass?(.62F*oscillation):(.12F*Mth.sin(time*.31F+p.angle));
+                Print crystal=glass?Print.QUARTZ:Print.PEAL;
+                face(out,crystal,GlowLayers.DARK,u,top+h,v,tilt,sz*1.23F,shadow,alpha*.71F);
+                face(out,crystal,GlowLayers.GLOW,u,top+h,v,tilt,sz,glass?accent:gleam,
+                    alpha*(.67F+.33F*jump));
+                if(!quiet) {
+                    face(out,Print.SPARK,GlowLayers.GLOW,u,top+h+sz*.41F,v,tilt,
+                        (.08F+.07F*t)*variation,glass?brass:hot,alpha);
+                    flat(out,Print.HALO,GlowLayers.GLOW,u,top+.017F,v,turn,sz*(1.3F+jump),
+                        brass,alpha*(.46F+.23F*echo));
+                }
+            }
+            case FIRED -> {
+                // Heat darkens the paving, then lifts chips of patterned
+                // porcelain or pulls a twist of smoke down into the flue.
+                boolean broken=material==Omen.SHERD, vapor=material==Omen.FLUE;
+                float flow=cycle(p.seed+time*.046F);
+                float heat=(.3F+.5F*t+.2F*crest);
+                int blue=safe(0x5258b9), clay=safe(0xff661d);
+                flat(out,vapor?Print.WISPS:broken?Print.CRACK:Print.BOIL,
+                    GlowLayers.GLOW,x,top+.016F,z,angle,w*(.88F+.28F*t),vapor?clay:gleam,
+                    light*(.65F+.6F*heat));
+                if(high)flat(out,Print.WISPS,GlowLayers.GLOW,x,top+.026F,z,
+                    -angle,w*1.16F,hot,light*.72F,true);
+                if(!sprout && (!p.rim || p.seed>.5F))break;
+                float rise=lift*(.22F+.56F*heat+.28F*blast);
+                float sz=Math.min(w*(.34F+.12F*heat),high?.29F:low?.21F:.49F);
+                float spin=p.angle+time*(p.seed<.47F?.106F:-.117F);
+                if(broken) {
+                    float arc=rise*(.24F+.72F*crest+.34F*t);
+                    float push=w*(.35F-.26F*t+.96F*blast);
+                    float u=x+c*push,v=z+s*push;
+                    face(out,Print.BISQUE,Layer.TRANSLUCENT,u,top+arc,v,spin,sz*1.21F,
+                        blue,alpha*.91F);
+                    face(out,Print.BISQUE,GlowLayers.GLOW,u,top+arc,v,spin,sz,
+                        p.seed<.28F?hot:safe(0xffe0af),alpha*.88F);
+                } else if(vapor) {
+                    float py=top+rise*(.17F+.67F*(1-flow));
+                    float d=sz*(1-flow)*1.3F;
+                    float u=x+Mth.cos(spin)*d,v=z+Mth.sin(spin)*d;
+                    float curl=sz*(1.53F-flow*.47F);
+                    face(out,Print.DRAUGHT,GlowLayers.DARK,u,py,v,spin,curl*1.23F,
+                        safe(0x533636),alpha*.49F);
+                    face(out,Print.DRAUGHT,GlowLayers.GLOW,u,py,v,spin,curl,
+                        gleam,alpha*(.37F+.57F*flow));
+                } else {
+                    float py=top+rise*(.14F+.61F*flow+.31F*crest);
+                    float steam=sz*(1.19F-.61F*flow);
+                    face(out,Print.BOIL,GlowLayers.GLOW,x,py,z,angle,steam,hot,
+                        alpha*(.82F-.44F*flow));
+                    flat(out,Print.SLAG,GlowLayers.GLOW,x,top+.02F,z,angle,w*heat,
+                        clay,alpha*.78F);
+                }
+                if(!quiet)face(out,Print.SPARK,GlowLayers.GLOW,x,top+rise*(.4F+.52F*flow),z,
+                    spin,.09F*variation,hot,alpha);
+            }
             case SPINNERET -> {
                 // Long taut webbing catches the light only where the floor
                 // actually receives silk. Finer knots lift with her feet.

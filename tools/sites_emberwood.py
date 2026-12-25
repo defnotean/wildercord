@@ -41,7 +41,7 @@ LANG = {
     "book.wildercord.emberwood_yard.3": "Our charcoal tallies match the ledgers in the Mountain Forge Halls, Prospector's Camps, and the ceramic Kiln Court deeper in the Reach.",
     "book.wildercord.emberwood_yard.4": "Before nightfall, throw the lever on the eastern draft lamp. A steady light tells the next burner that the kiln is banked and the firebreak holds.",
     "book.wildercord.kiln_court.1": "Here stands the Emberwood Kiln Court, where The Kiln Widow was cast from brick and iron slag to test the draft of the great firing rings.",
-    "book.wildercord.kiln_court.2": "Stoke the Kiln Heartstone only when ready. Step clear of its annular kiln draft and molten glaze drop, and hold the unlit firebreak lane during its damper sweep.",
+    "book.wildercord.kiln_court.2": "Stoke the Kiln Heartstone only when ready. Dodge the grasping feet. Slip between the smoking intakes and duck when the flues sweep past your head. Boiling glaze spits sharp china.",
 }
 
 
