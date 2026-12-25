@@ -91,13 +91,15 @@ public abstract class ScoreGallery extends CombatGallery {
         if(++index<action.beats().size()) choosePosition();
     }
 
+    protected Vec3 feet() { return actor.position(); }
+
     private void choosePosition() {
         var beat=action.beats().get(index);
         var centerOfField=switch(beat.anchor()) {
             case START -> origin;
             case MARK -> mark;
             case ARENA -> origin;
-            case FOOT -> actor.position();
+            case FOOT -> feet();
             case RETARGET -> target.position();
         };
         Vec3 aim=forward;

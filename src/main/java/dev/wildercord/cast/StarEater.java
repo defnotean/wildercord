@@ -1,5 +1,7 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.content.SigilOption;
 import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.content.dungeons.DungeonSounds;
@@ -172,9 +174,7 @@ public class StarEater extends DungeonBoss {
 	/** Its stare's line, in degrees. */
 	private double gazeYaw;
 	private double gazePitch;
-	/** Its whip: where round it began, and which way it goes. */
-	private double lashFrom;
-	private int lashWay = 1;
+	private double cageBearing;
 	private final float[] shown = new float[FIGURES];
 	private final float[] shownO = new float[FIGURES];
 	/** How far its shards have wheeled round it: quicker with its shield up, quicker yet between phases and as it swallows the light. */
@@ -588,14 +588,8 @@ public class StarEater extends DungeonBoss {
 				continue;
 			}
 			if (el % 2 == 1) {
-				double out = Math.min(ring.reach, to + ring.speed * 2);
-				if (ring.high) {
-					ElementFx.ring(level, ring.centre.add(0, 2.05, 0), new Vec3(0, 1, 0), ACCENT, to, out, 0.45, 3);
-					ElementFx.ring(level, ring.centre.add(0, 1.7, 0), new Vec3(0, 1, 0), COLOR, to, out, 0.2, 3);
-				} else {
-					ElementFx.ring(level, ring.centre.add(0, 0.45, 0), new Vec3(0, 1, 0), COLOR, to, out, 0.45, 3);
-					ElementFx.groundRing(level, ring.centre, ACCENT, to, out, 0.3, 3);
-				}
+				Omen.STAR.field(level, ring.centre, Math.max(0, from - .4), Math.min(ring.reach + .5, to + ring.speed),
+					ring.high ? Height.HIGH : Height.FLOOR, ACCENT, 4, true);
 			}
 			if (to <= 0) {
 				continue;
@@ -655,6 +649,12 @@ public class StarEater extends DungeonBoss {
 			bounced = false;
 		}
 		Vec3 at = target != null ? target.position() : centre();
+		if (perform(level, "star_eater", m, target, floor())) {
+			face(at, 180);
+			setDeltaMovement(Vec3.ZERO);
+			Fx.sound(level, heart(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.66F, m == HORIZON ? .5F : .94F);
+			return;
+		}
 		int tell = StarEaterRules.tell(m, pair);
 		switch (m) {
 			case LANCE -> aim = target != null ? target.getBoundingBox().getCenter() : heart().add(facing(getYRot()).scale(8));
@@ -665,15 +665,11 @@ public class StarEater extends DungeonBoss {
 			}
 			case CAGE -> mark = ground(level, kept(at, 11));
 			case STARFALL -> {
-				// Besides one on each of its prey, a few fall scattered about the floor wherever they like.
+				// Four points around the nearest prey and a fifth at their feet.
 				for (int i = 0; i < STARFALL_SCATTER; i++) {
-					double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * STARFALL_SPREAD;
+					double a = Math.toRadians(getYRot() + 45 + 90 * i), r = i % 2 == 0 ? 3.33 : STARFALL_SPREAD * .84;
 					marks.add(ground(level, kept(at.add(Math.cos(a) * r, 0, Math.sin(a) * r), 11)));
 				}
-			}
-			case LASH -> {
-				lashFrom = getYRot();
-				lashWay = random.nextBoolean() ? 1 : -1;
 			}
 			default -> {
 			}
@@ -687,13 +683,10 @@ public class StarEater extends DungeonBoss {
 			case VOLLEY -> tell + VOLLEY_EVERY * (StarEaterRules.volley(phase) - 1) + 1 + VOLLEY_RECOVER;
 			case LANCE -> tell + 1 + LANCE_RECOVER + (phase >= 3 ? LANCE_RETELL + 1 : 0);
 			case PLUNGE -> tell + PLUNGE_FALL + 1;
-			case NOVA -> tell + NOVA_GAP * (StarEaterRules.rings(phase).length - 1) + 1 + NOVA_RECOVER;
 			case GAZE -> tell + GAZE_TICKS + GAZE_RECOVER;
 			case CAGE -> tell + StarEaterRules.cageShut(phase) + 1 + CAGE_RECOVER;
 			case STARFALL -> tell + STARFALL_HANG + (int) Math.ceil(STARFALL_HEIGHT / STARFALL_SPEED) + 2 + STARFALL_RECOVER;
-			case HORIZON -> tell + HORIZON_PULL + 1 + HORIZON_RECOVER;
 			case GATHER -> tell + GATHER_FLIGHT + 1;
-			case LASH -> tell + LASH_SPIN + 1 + (phase >= 3 ? LASH_RETELL + LASH_SPIN + 1 : 0) + LASH_RECOVER;
 			default -> tell + 1;
 		};
 	}
@@ -737,18 +730,19 @@ public class StarEater extends DungeonBoss {
 
 	@Override
 	protected void moveTick(ServerLevel level, int m, int t, LivingEntity target) {
+		if (dance != null) {
+			constellation(level, m, t, target);
+			return;
+		}
 		switch (m) {
 			case VOLLEY -> volley(level, t, target);
 			case LANCE -> lance(level, t, target);
 			case PLUNGE -> plunge(level, t, target);
 			case GROUNDED -> grounded(level, t);
-			case NOVA -> nova(level, t);
 			case GAZE -> gaze(level, t, target);
 			case CAGE -> cage(level, t, target);
 			case STARFALL -> starfall(level, t);
-			case HORIZON -> horizon(level, t);
 			case GATHER -> gather(level, t);
-			case LASH -> lash(level, t, target);
 			default -> {
 			}
 		}
@@ -757,6 +751,15 @@ public class StarEater extends DungeonBoss {
 	/** Holds where it floats. */
 	private void hold() {
 		setDeltaMovement(getDeltaMovement().scale(0.5));
+	}
+
+	/** The five arms fire in alternating pairs above and below the eye. */
+	private static Vec3 tine(Vec3 aim, int k) {
+		if (k == 0) return aim;
+		int side = k % 2 == 1 ? 1 : -1;
+		int rank = (k + 1) / 2;
+		return aim.yRot((float) (.37 * side * rank))
+			.add(0, (rank % 2 == 1 ? .26 : -.21) * side, 0).normalize();
 	}
 
 	/** Its shards fanned out before its eye, then loosed one after another, each homing in on whoever it watches. */
@@ -775,8 +778,8 @@ public class StarEater extends DungeonBoss {
 			if (t % 3 == 0) {
 				// The fan it is about to loose, glinting out before it, one line for each shard.
 				for (int k = 0; k < n; k++) {
-					Vec3 dir = f.yRot((float) ((k - (n - 1) / 2.0) * 0.3));
-					ElementFx.ray(level, c.add(dir.scale(1.2)), c.add(dir.scale(3.2)), ACCENT, 0.03, 3);
+					Vec3 dir = tine(f, k);
+					Omen.CRYSTAL.shell(level, c.add(dir.scale(1.4)), 0, .32, ACCENT, 4, false);
 					Vfx.emit(level, ParticleTypes.END_ROD, c.add(dir.scale(1.4)), 1, 0.05, 0.01);
 				}
 			}
@@ -784,7 +787,7 @@ public class StarEater extends DungeonBoss {
 		}
 		int k = (t - tell) / VOLLEY_EVERY;
 		if ((t - tell) % VOLLEY_EVERY == 0 && k < n) {
-			Vec3 dir = f.yRot((float) ((k - (n - 1) / 2.0) * 0.3));
+			Vec3 dir = tine(f, k);
 			Shard s = new Shard(Shard.HOMING, c.add(dir.scale(1.4)), new HashSet<>());
 			s.motion = dir.scale(VOLLEY_SPEED);
 			s.target = target;
@@ -805,7 +808,7 @@ public class StarEater extends DungeonBoss {
 		hold();
 		Vec3 c = heart();
 		// Its aim follows its prey until a moment before each throw, then holds.
-		boolean aiming = t < tell - LANCE_LOCK || twice && t > tell && t < second - LANCE_LOCK;
+		boolean aiming = t < 3 || twice && t > tell && t < tell + 3;
 		if (aiming && target != null) {
 			aim = target.getBoundingBox().getCenter();
 		}
@@ -831,7 +834,9 @@ public class StarEater extends DungeonBoss {
 					end = hit.getLocation();
 				}
 				boolean locked = !aiming;
-				ElementFx.ray(level, c.add(dir.scale(1.6)), end, locked ? ACCENT : COLOR, locked ? 0.06 : 0.025, 3);
+				Omen.CRYSTAL.tube(level, c.add(dir.scale(1.6)), end, .51, locked ? ACCENT : COLOR, 4, false);
+				if (locked && hit.getType() != HitResult.Type.MISS)
+					Omen.STAR.shell(level, end, 0, .76, ACCENT, 4, false);
 			}
 			return;
 		}
@@ -853,7 +858,7 @@ public class StarEater extends DungeonBoss {
 
 	/** It rises high, a mark following its prey below, and drops onto the mark like a falling star. */
 	private void plunge(ServerLevel level, int t, LivingEntity target) {
-		int tell = moveTell, lock = tell - PLUNGE_LOCK;
+		int tell = moveTell, lock = Math.max(1, tell - 9);
 		Vec3 c = heart();
 		if (t < tell) {
 			if (t < lock && target != null) {
@@ -868,11 +873,11 @@ public class StarEater extends DungeonBoss {
 			}
 			if (t == lock) {
 				Fx.sound(level, mark, SoundEvents.LODESTONE_COMPASS_LOCK, 1.6F, 0.9F);
-				Sigils.target(level, mark.add(0, 0.05, 0), ACCENT, (float) PLUNGE_RADIUS, PLUNGE_LOCK + PLUNGE_FALL + 2);
+				Omen.METEOR.field(level, mark, 0, PLUNGE_RADIUS, Height.FULL, ACCENT, tell - lock + PLUNGE_FALL + 1, false);
 			}
 			if (t % 2 == 0) {
 				// Where it will land: a ring the width of its landing, pale once it stops following.
-				ElementFx.groundRing(level, mark, t >= lock ? ACCENT : COLOR, PLUNGE_RADIUS - 0.2, PLUNGE_RADIUS, 0.25, 3);
+				if (t < lock) Omen.STAR.field(level, mark, 0, PLUNGE_RADIUS, Height.FULL, COLOR, 3, false);
 				Vfx.emit(level, ParticleTypes.END_ROD, c.add(0, -0.8, 0), 2, 0.4, 0.02);
 			}
 			return;
@@ -884,7 +889,7 @@ public class StarEater extends DungeonBoss {
 			}
 			setDeltaMovement(mark.subtract(position()).scale(1.0 / (fall - t)));
 			Vfx.emit(level, ParticleTypes.END_ROD, c, 4, 0.3, 0.02);
-			ElementFx.ray(level, c, c.add(0, 2.5, 0), ACCENT, 0.2, 3);
+			Omen.METEOR.tube(level, c, c.add(0, 2.5, 0), 1.16, ACCENT, 5, true);
 			return;
 		}
 		if (t == fall) {
@@ -895,7 +900,7 @@ public class StarEater extends DungeonBoss {
 				}
 			}
 			ElementFx.voidImpact(level, mark.add(0, 0.5, 0), 2.0);
-			ElementFx.crack(level, mark, PLUNGE_RADIUS, 40);
+			Omen.METEOR.field(level, mark, 0, PLUNGE_RADIUS, Height.FULL, ACCENT, 8, true);
 			net.minecraft.world.level.block.state.BlockState under = ElementFx.groundBlock(level, mark);
 			Vfx.emit(level, new BlockParticleOption(ParticleTypes.BLOCK, under), mark.add(0, 0.2, 0), 30, 1.2, 0.2);
 			ElementFx.stoneShards(level, mark.add(0, 0.2, 0), under, 12, 0.4);
@@ -935,39 +940,19 @@ public class StarEater extends DungeonBoss {
 		tilt(left * 3.0);
 	}
 
-	/** Sunk low with its shards spun flat about it, it sends rings skimming out over the floor, low or high, each with its own chime. */
-	private void nova(ServerLevel level, int t) {
-		int tell = moveTell;
-		boolean[] order = StarEaterRules.rings(phase);
-		drift(new Vec3(getX(), floor() + 1, getZ()), 0.2, 0.5);
-		tilt(10);
-		Vec3 c = heart(), base = new Vec3(getX(), floor(), getZ());
-		if (t == 0) {
-			Fx.sound(level, c, SoundEvents.CONDUIT_ACTIVATE, 1.6F, 1.0F);
-		}
-		figure(DATA_LOOSED, Math.min(1, (t + 1) / (float) tell));
-		for (int k = 0; k < order.length; k++) {
-			int at = tell + k * NOVA_GAP;
-			boolean high = order[k];
-			if (t >= at - 8 && t < at) {
-				if (t == at - 8) {
-					// A low chime for a ring to jump, a high one for a ring to crouch under.
-					Fx.sound(level, c, SoundEvents.AMETHYST_BLOCK_CHIME, 1.8F, high ? 1.6F : 0.6F);
-				}
-				if (t % 2 == 0) {
-					double h = high ? 2.05 : 0.45;
-					ElementFx.ring(level, base.add(0, h, 0), new Vec3(0, 1, 0), high ? ACCENT : COLOR, 1.6, 2.0, 0.3, 3);
-					Vfx.emit(level, ParticleTypes.END_ROD, base.add(0, h, 0), 2, 1.2, 0.01);
-				}
-			}
-			if (t == at) {
-				rings.add(new Ring(base, level.getGameTime(), NOVA_SPEED[phase], NOVA_REACH, high, NOVA_DAMAGE));
-				Fx.sound(level, c, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.6F, high ? 1.3F : 0.8F);
-				figure(DATA_EYE, 0.6F);
-			}
-		}
-		if (t > tell) {
-			figure(DATA_EYE, Math.max(0, entityData.get(DATA_EYE) - 0.08F));
+	private void constellation(ServerLevel level, int m, int t, LivingEntity target) {
+		hold();
+		if (m == HORIZON) figure(DATA_DARK, Math.min(1, (t + 1) / 16F));
+		if (lashLimp()) figure(DATA_LIMP, 1);
+		var hit = dance.advance(level, this, target, t + 1);
+		if (hit == null) return;
+		struck.clear();
+		Fx.sound(level, heart(), m == LASH ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.AMETHYST_CLUSTER_BREAK,
+			1.87F, (m == HORIZON ? 1.46F - .38F * hit.index() : .61F + .35F * hit.index()));
+		for (LivingEntity foe : foesNear(level, hit.cue().origin(), 14)) {
+			if (!hit.hits(foe) || !strike(level, foe, hit.beat().share(), struck)) continue;
+			if (m == HORIZON) fling(foe, hit.cue().origin(), hit.index() < 2 ? -.84 : 1.1, hit.index() < 2 ? .11 : .38);
+			else hit.impact(this, foe);
 		}
 	}
 
@@ -977,7 +962,7 @@ public class StarEater extends DungeonBoss {
 		hold();
 		Vec3 c = heart();
 		if (t < tell) {
-			if (t < tell - GAZE_LOCK && target != null) {
+			if (t < tell - 8 && target != null) {
 				face(target.getBoundingBox().getCenter(), 6);
 				gazeYaw = getYRot();
 				gazePitch = entityData.get(DATA_PITCH);
@@ -987,8 +972,8 @@ public class StarEater extends DungeonBoss {
 			}
 			figure(DATA_EYE, (t + 1) / (float) tell);
 			if (t % 2 == 0) {
-				boolean locked = t >= tell - GAZE_LOCK;
-				ElementFx.ray(level, c, gazeEnd(level, c), locked ? ACCENT : COLOR, locked ? 0.04 : 0.02, 3);
+				boolean locked = t >= tell - 8;
+				Omen.ECLIPSE.tube(level, c, gazeEnd(level, c), StarEaterRules.gazeHalf(phase), locked ? ACCENT : COLOR, 4, false);
 			}
 			return;
 		}
@@ -997,11 +982,12 @@ public class StarEater extends DungeonBoss {
 			figure(DATA_EYE, Math.max(0, entityData.get(DATA_EYE) - 0.1F));
 			return;
 		}
-		if (target != null && target.isAlive()) {
-			// The stare turns after its prey, but no faster than it can: outrun it, or put a pillar between you.
+		// The pupil shutters between pulses. It can only turn on the first
+		// two frames after each flash. Its next burning path then stays fixed.
+		if (el % GAZE_EVERY >= 1 && el % GAZE_EVERY <= 2 && target != null && target.isAlive()) {
 			Vec3 to = target.getBoundingBox().getCenter().subtract(c);
 			double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-			double turn = StarEaterRules.gazeTurn(phase);
+			double turn = StarEaterRules.gazeTurn(phase) * 3;
 			gazeYaw = StarEaterRules.turn(gazeYaw, Math.toDegrees(Math.atan2(-to.x, to.z)), turn);
 			gazePitch = StarEaterRules.turn(gazePitch, -Math.toDegrees(Math.atan2(to.y, Math.max(flat, 0.05))), turn);
 		}
@@ -1016,8 +1002,9 @@ public class StarEater extends DungeonBoss {
 			Fx.sound(level, c, SoundEvents.BEACON_DEACTIVATE, 1.8F, 1.4F);
 		}
 		if (el % 2 == 0) {
-			ElementFx.ray(level, c, end, ACCENT, 0.25, 3);
-			ElementFx.ray(level, c, end, COLOR, 0.1, 3);
+			boolean burns = el % GAZE_EVERY == 0;
+			Omen.ECLIPSE.tube(level, c, end, StarEaterRules.gazeHalf(phase), burns ? ACCENT : COLOR, 4, burns);
+			if (burns) Omen.STAR.shell(level, end, 0, .9, ACCENT, 6, true);
 			Vfx.emit(level, ParticleTypes.END_ROD, end, 3, 0.2, 0.05);
 		}
 		if (el % GAZE_EVERY == GAZE_EVERY - 2) {
@@ -1061,8 +1048,9 @@ public class StarEater extends DungeonBoss {
 		hold();
 		Vec3 c = heart();
 		if (t < tell) {
-			if (t < tell - CAGE_LOCK && target != null) {
+			if (t < 2 && target != null) {
 				mark = ground(level, kept(target.position(), 11));
+				cageBearing = Math.atan2(getZ() - mark.z, getX() - mark.x);
 			}
 			face(mark.add(0, 1, 0), 8);
 			if (t == 0) {
@@ -1070,28 +1058,29 @@ public class StarEater extends DungeonBoss {
 			}
 			figure(DATA_LOOSED, (t + 1) / (float) tell);
 			if (t % 2 == 0) {
-				ElementFx.groundRing(level, mark, COLOR, CAGE_RADIUS - 0.2, CAGE_RADIUS, 0.2, 3);
+				Omen.STAR.field(level, mark, 0, 1.5, Height.FULL, COLOR, 4, false);
 				for (int i = 0; i < n; i++) {
-					double a = i * Math.PI * 2 / n;
+					double a = cageBearing + i * Math.PI * 2 / n;
+					Omen.CRYSTAL.shell(level, mark.add(Math.cos(a) * CAGE_RADIUS, 1, Math.sin(a) * CAGE_RADIUS), 0, .39, ACCENT, 4, false);
 					Vfx.emit(level, ParticleTypes.END_ROD, mark.add(Math.cos(a) * CAGE_RADIUS, 1.0, Math.sin(a) * CAGE_RADIUS), 1, 0.05, 0.0);
 				}
 			}
 			if (t == tell - CAGE_LOCK) {
 				Fx.sound(level, mark, SoundEvents.LODESTONE_COMPASS_LOCK, 1.6F, 1.1F);
 				for (int i = 0; i < n; i++) {
-					double a = i * Math.PI * 2 / n;
-					ElementFx.ray(level, c, mark.add(Math.cos(a) * CAGE_RADIUS, 1.0, Math.sin(a) * CAGE_RADIUS), ACCENT, 0.04, 4);
+					double a = cageBearing + i * Math.PI * 2 / n;
+					Omen.RIFT.path(level, mark.add(Math.cos(a) * CAGE_RADIUS, 0, Math.sin(a) * CAGE_RADIUS), mark,
+						.32, Height.FULL, ACCENT, CAGE_LOCK + 2, false);
 				}
 			}
 			return;
 		}
 		if (t == tell) {
-			double start = random.nextDouble() * Math.PI * 2;
 			for (int i = 0; i < n; i++) {
 				Shard s = new Shard(Shard.CAGED, mark, struck);
 				s.ground = mark;
 				s.hang = shut;
-				s.angle = start + i * Math.PI * 2 / n;
+				s.angle = cageBearing + i * Math.PI * 2 / n;
 				s.damage = CAGE_DAMAGE;
 				s.pos = mark.add(Math.cos(s.angle) * CAGE_RADIUS, 1.0, Math.sin(s.angle) * CAGE_RADIUS);
 				shards.add(s);
@@ -1104,8 +1093,7 @@ public class StarEater extends DungeonBoss {
 				Fx.sound(level, mark, SoundEvents.TRIDENT_RETURN, 1.2F, 1.0F + el / (float) shut);
 			}
 			if (el % 2 == 0) {
-				double r = StarEaterRules.closing(el, shut);
-				ElementFx.groundRing(level, mark, ACCENT, Math.max(0, r - 0.15), r, 0.2, 3);
+				Omen.STAR.field(level, mark, 0, 1.5, Height.FULL, ACCENT, 4, false);
 			}
 			return;
 		}
@@ -1117,7 +1105,7 @@ public class StarEater extends DungeonBoss {
 					strike(level, foe, CAGE_DAMAGE, struck);
 				}
 			}
-			ElementFx.shatterRing(level, mark.add(0, 1, 0), 1.5);
+			Omen.CRYSTAL.field(level, mark, 0, 1.5, Height.FULL, ACCENT, 6, true);
 			Vfx.radial(level, ParticleTypes.END_ROD, mark.add(0, 1, 0), 16, 0.25);
 			Fx.sound(level, mark, SoundEvents.GLASS_BREAK, 1.6F, 0.9F);
 			figure(DATA_LOOSED, 0);
@@ -1156,7 +1144,7 @@ public class StarEater extends DungeonBoss {
 			if (t % 2 == 0) {
 				boolean settled = t >= tell - STARFALL_LOCK;
 				for (Vec3 at : marks) {
-					ElementFx.groundRing(level, at, settled ? ACCENT : COLOR, STARFALL_RADIUS - 0.15, STARFALL_RADIUS, 0.2, 3);
+					Omen.METEOR.field(level, at, 0, STARFALL_RADIUS, Height.FULL, settled ? ACCENT : COLOR, 4, false);
 					Vfx.emit(level, ParticleTypes.END_ROD, at.add(0, STARFALL_HEIGHT, 0), 1, 0.15, 0.0);
 				}
 			}
@@ -1172,82 +1160,11 @@ public class StarEater extends DungeonBoss {
 				s.hang = STARFALL_HANG;
 				s.damage = STARFALL_DAMAGE;
 				shards.add(s);
-				ElementFx.ray(level, c, s.pos, ACCENT, 0.04, 4);
+				Omen.METEOR.field(level, at, 0, STARFALL_RADIUS, Height.FULL, ACCENT, STARFALL_HANG + (int) Math.ceil(STARFALL_HEIGHT / STARFALL_SPEED), false);
 			}
 			Fx.sound(level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6F, 1.6F);
 		}
 		figure(DATA_EYE, Math.max(0, entityData.get(DATA_EYE) - 0.05F));
-	}
-
-	/** Its eye gone black, it swallows the light and drags everything toward a grinding ring of shards under it, then caves in. */
-	private void horizon(ServerLevel level, int t) {
-		int tell = moveTell;
-		drift(centre().add(0, 2.5, 0), 0.15, 0.5);
-		tilt(25);
-		Vec3 c = heart(), base = new Vec3(getX(), floor(), getZ());
-		if (t < tell) {
-			figure(DATA_DARK, (t + 1) / (float) tell);
-			figure(DATA_EYE, 0);
-			if (t == 0 || t == tell / 2) {
-				Fx.sound(level, c, SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.6F);
-			}
-			if (t % 4 == 0) {
-				ElementFx.implode(level, c, 3.0, 6);
-			}
-			if (t % 2 == 0) {
-				ElementFx.groundRing(level, base, COLOR, HORIZON_RADIUS - 0.3, HORIZON_RADIUS, 0.2, 3);
-				ElementFx.groundRing(level, base, ACCENT, GRIND_RADIUS - 0.2, GRIND_RADIUS, 0.25, 3);
-			}
-			return;
-		}
-		int el = t - tell;
-		if (el < HORIZON_PULL) {
-			figure(DATA_DARK, 1);
-			Set<UUID> grind = el % GRIND_EVERY == 0 ? new HashSet<>() : null;
-			for (LivingEntity foe : foesNear(level, base.add(0, 1, 0), HORIZON_RADIUS + 1)) {
-				double dx = base.x - foe.getX(), dz = base.z - foe.getZ();
-				double d = Math.sqrt(dx * dx + dz * dz), h = foe.getY() - floor();
-				double drag = StarEaterRules.drag(d);
-				if (drag > 0 && h < 6) {
-					Effects.push(foe, new Vec3(dx / d * drag, 0, dz / d * drag));
-				}
-				if (grind != null && StarEaterRules.grinds(d, h)) {
-					strike(level, foe, GRIND_DAMAGE, grind);
-				}
-			}
-			if (el % 10 == 0) {
-				Fx.sound(level, c, SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.6F + el / (float) HORIZON_PULL * 0.4F);
-			}
-			if (el % 3 == 0) {
-				ElementFx.implode(level, c, 4.0, 6);
-				Vfx.emit(level, ParticleTypes.REVERSE_PORTAL, base.add(0, 0.5, 0), 6, 3.0, 0.02);
-			}
-			if (el % 2 == 0) {
-				ElementFx.groundRing(level, base, ACCENT, GRIND_RADIUS - 0.3, GRIND_RADIUS, 0.35, 3);
-				ElementFx.flatSigil(level, base, SigilOption.CRACKED, COLOR, GRIND_RADIUS, 3, 0.4);
-				boolean warn = el >= HORIZON_PULL - 10;
-				ElementFx.groundRing(level, base, warn ? ACCENT : COLOR, COLLAPSE_RADIUS - 0.2, COLLAPSE_RADIUS, warn ? 0.35 : 0.15, 3);
-			}
-			if (el == HORIZON_PULL - 10) {
-				// Swelling to cave in: get clear of the inner ring.
-				Fx.sound(level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.0F, 0.5F);
-			}
-			return;
-		}
-		if (el == HORIZON_PULL) {
-			for (LivingEntity foe : foesNear(level, base.add(0, 1, 0), COLLAPSE_RADIUS + 1.5)) {
-				double dx = foe.getX() - base.x, dz = foe.getZ() - base.z;
-				if (StarEaterRules.collapses(Math.sqrt(dx * dx + dz * dz), foe.getY() - floor()) && strike(level, foe, COLLAPSE_DAMAGE, struck)) {
-					fling(foe, base, 1.2, 0.5);
-				}
-			}
-			ElementFx.blackCore(level, c, 2.0, 10);
-			ElementFx.ring(level, base.add(0, 0.6, 0), new Vec3(0, 1, 0), ACCENT, 0.5, COLLAPSE_RADIUS + 1, 0.6, 8);
-			Vfx.radial(level, ParticleTypes.END_ROD, c, 40, 0.45);
-			Fx.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.6F, 0.6F);
-			Fx.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 1.4F, 0.8F);
-		}
-		figure(DATA_DARK, Math.max(0, entityData.get(DATA_DARK) - 0.08F));
 	}
 
 	/** Broken open, it reaches for the shards it shed and calls them all home in straight lines. */
@@ -1263,7 +1180,7 @@ public class StarEater extends DungeonBoss {
 			if (t % 3 == 0) {
 				// A thread to each shard it will call: the line it will fly home along.
 				for (Vec3 s : strewn) {
-					ElementFx.ray(level, s.add(0, 0.3, 0), c, ACCENT, 0.03, 3);
+					Omen.CRYSTAL.tube(level, s.add(0, 0.3, 0), c, .3, ACCENT, 5, false);
 					Vfx.emit(level, ParticleTypes.END_ROD, s.add(0, 0.3, 0), 2, 0.1, 0.05);
 				}
 			}
@@ -1282,70 +1199,9 @@ public class StarEater extends DungeonBoss {
 		figure(DATA_EYE, Math.max(0, entityData.get(DATA_EYE) - 0.03F));
 	}
 
-	/** Broken open, its tendrils curled up and back, then whipped all the way round it; after, they hang limp. */
-	private void lash(ServerLevel level, int t, LivingEntity target) {
-		int tell = moveTell, second = tell + LASH_SPIN + 1 + LASH_RETELL;
-		boolean twice = phase >= 3;
-		drift(new Vec3(getX(), floor() + 1, getZ()), 0.2, 0.4);
-		Vec3 c = heart(), base = new Vec3(getX(), floor(), getZ());
-		boolean telling = t < tell || twice && t > tell + LASH_SPIN && t < second;
-		if (twice && t == tell + LASH_SPIN + 1) {
-			// It curls them back the other way for a second whip.
-			struck.clear();
-			lashFrom = getYRot();
-			lashWay = -lashWay;
-		}
-		if (telling) {
-			if (target != null) {
-				face(target.getBoundingBox().getCenter(), 6);
-				lashFrom = getYRot();
-			}
-			if (t == 0 || t == tell + LASH_SPIN + 1) {
-				Fx.sound(level, c, SoundEvents.BREEZE_INHALE, 1.6F, 0.7F);
-			}
-			figure(DATA_LIMP, 0);
-			figure(DATA_EYE, 0.3F);
-			if (t % 2 == 0) {
-				ElementFx.groundRing(level, base, COLOR, LASH_REACH - 0.2, LASH_REACH, 0.25, 3);
-			}
-			return;
-		}
-		int s = t < second || !twice ? tell : second;
-		int el = t - s + 1;
-		if (el >= 1 && el <= LASH_SPIN) {
-			for (LivingEntity foe : foesNear(level, base.add(0, 1, 0), LASH_REACH + 1)) {
-				double dx = foe.getX() - base.x, dz = foe.getZ() - base.z;
-				double offset = (Math.toDegrees(Math.atan2(-dx, dz)) - lashFrom) * lashWay;
-				if (StarEaterRules.swept(offset, el, LASH_SPIN) && StarEaterRules.lashes(Math.sqrt(dx * dx + dz * dz), foe.getY() - floor())
-						&& strike(level, foe, LASH_DAMAGE, struck)) {
-					fling(foe, base, 0.9, 0.35);
-				}
-			}
-			double yaw = lashFrom + lashWay * el * 360.0 / LASH_SPIN;
-			turnTo((float) yaw);
-			ElementFx.slash(level, base.add(0, 1.1, 0), new Vec3(0, 1, 0), facing(yaw), el % 2 == 0 ? ACCENT : COLOR, LASH_REACH * 0.8, 1.7, 0.35, 2, 5);
-			if (el == 1) {
-				Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.6F);
-			}
-			return;
-		}
-		if (t >= limpFrom()) {
-			figure(DATA_LIMP, 1);
-			figure(DATA_EYE, 0);
-			if (t == limpFrom()) {
-				Vfx.emit(level, ParticleTypes.END_ROD, c, 6, 0.6, 0.02);
-			}
-		}
-	}
-
-	/** When its tendrils go limp after its whip. */
-	private int limpFrom() {
-		return phase >= 3 ? moveTell + LASH_SPIN + 1 + LASH_RETELL + LASH_SPIN : moveTell + LASH_SPIN;
-	}
-
 	/** Whether its tendrils hang limp after a whip, open to blows. */
 	private boolean lashLimp() {
-		return move == LASH && moveSince >= limpFrom();
+		return move == LASH && dance != null && moveSince >= dance.pattern().contact(1);
 	}
 
 	// ------------------------------------------------------------------ its shards in flight
@@ -1397,7 +1253,6 @@ public class StarEater extends DungeonBoss {
 				if (s.age >= s.hang) {
 					return true;
 				}
-				s.angle += 0.09;
 				double r = StarEaterRules.closing(s.age, s.hang);
 				s.pos = s.ground.add(Math.cos(s.angle) * r, 1.0, Math.sin(s.angle) * r);
 			}
@@ -1406,7 +1261,7 @@ public class StarEater extends DungeonBoss {
 					// Hanging glinting under the glass over its mark, a moment before it drops.
 					s.hang--;
 					if (s.age % 2 == 0) {
-						ElementFx.ray(level, s.pos, s.pos.add(0, -1.2, 0), ACCENT, 0.05, 3);
+					Omen.CRYSTAL.shell(level, s.pos, 0, .39, ACCENT, 4, false);
 						Vfx.emit(level, ParticleTypes.END_ROD, s.pos, 2, 0.1, 0.02);
 					}
 					return false;
@@ -1450,11 +1305,10 @@ public class StarEater extends DungeonBoss {
 			}
 		}
 		if (s.heavy) {
-			ElementFx.ray(level, from, s.pos, COLOR, 0.16, 3);
-			ElementFx.ray(level, from, s.pos, ACCENT, 0.07, 3);
+			Omen.CRYSTAL.tube(level, from, s.pos, .5, ACCENT, 3, true);
 			Vfx.emit(level, new DustParticleOptions(ACCENT, 1.4F), s.pos, 2, 0.08, 0.0);
 		} else {
-			ElementFx.ray(level, from, s.pos, ACCENT, 0.06, 3);
+			Omen.CRYSTAL.tube(level, from, s.pos, .30, ACCENT, 3, true);
 			Vfx.emit(level, new DustParticleOptions(COLOR, 1.0F), s.pos, 1, 0.05, 0.0);
 		}
 		if (parried(level, s)) {
@@ -1491,7 +1345,7 @@ public class StarEater extends DungeonBoss {
 		}
 		ElementFx.shards(level, at.add(0, 0.2, 0), 1.0, 8);
 		Vfx.radial(level, ParticleTypes.END_ROD, at.add(0, 0.3, 0), 10, 0.15);
-		ElementFx.groundRing(level, at, ACCENT, 0.2, STARFALL_RADIUS, 0.3, 5);
+		Omen.METEOR.field(level, at, 0, STARFALL_RADIUS, Height.FULL, ACCENT, 7, true);
 		Fx.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 1.4F);
 		Fx.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 1.0F);
 	}

@@ -1,5 +1,7 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.content.SigilOption;
 import dev.wildercord.content.dungeons.DungeonSounds;
@@ -59,9 +61,8 @@ public final class StormConductor extends DungeonBoss {
 	private List<BlockPos> rods;
 	/** When it last made each of its own moves, by id, so it waits a while before the same again. */
 	private final long[] made = new long[StormConductorRules.MOVES + 1];
-	/** Whoever this swing (and a second beat after it, and each wave of rolling thunder) has already caught: once each. */
+	/** Each beat may strike the same challenger only once. */
 	private final Set<UUID> struck = new HashSet<>(), struck2 = new HashSet<>();
-	private final List<Set<UUID>> waves = new ArrayList<>();
 	/** Where the move under way is aimed (locked a few ticks before it lands). */
 	private float aim;
 	/** Whether this move already follows straight on from another, and the opening it still owes after one that did. */
@@ -150,10 +151,11 @@ public final class StormConductor extends DungeonBoss {
 	private void start(ServerLevel level, int move, LivingEntity target) {
 		aim = yawTo(target.position());
 		turnTo(aim);
-		struck.clear(); struck2.clear(); waves.clear(); marks.clear(); marks2.clear(); marked.clear(); lines.clear(); held.clear();
+		struck.clear(); struck2.clear(); marks.clear(); marks2.clear(); marked.clear(); lines.clear(); held.clear();
 		ball = null;
 		made[move] = level.getGameTime();
-		pose(move, StormConductorRules.tell(move), StormConductorRules.length(move, phase));
+		if (!perform(level, "storm_conductor", move, target, podium().y))
+			pose(move, StormConductorRules.tell(move), StormConductorRules.length(move, phase));
 		begun(level, move, target);
 	}
 
@@ -185,6 +187,7 @@ public final class StormConductor extends DungeonBoss {
 
 	/** Left open after its held note or its discharge, its baton drooping and its core dark. */
 	private void opening(ServerLevel level, int move) {
+		dance = null;
 		pose(move, 0, StormConductorRules.length(move, phase));
 		Vec3 core = position().add(0, 1.3, 0);
 		Feels.sound(level, core, "storm_fizz", 1.4F, 0.6F);
@@ -195,7 +198,7 @@ public final class StormConductor extends DungeonBoss {
 	}
 
 	@Override protected void moveBroken(ServerLevel level, int move) {
-		marks.clear(); marks2.clear(); marked.clear(); lines.clear(); held.clear(); waves.clear();
+		marks.clear(); marks2.clear(); marked.clear(); lines.clear(); held.clear();
 		ball = null; owed = 0;
 		entityData.set(DATA_BEAT, 0.0F);
 	}
@@ -239,16 +242,15 @@ public final class StormConductor extends DungeonBoss {
 
 	@Override protected void moveTick(ServerLevel level, int move, int t, LivingEntity target) {
 		if (home == null) return;
+		if (dance != null) {
+			conduct(level, move, t, target);
+			return;
+		}
 		switch (move) {
 			case StormConductorRules.DOWNBEAT -> downbeat(level, t, target);
-			case StormConductorRules.CRESCENDO -> crescendo(level, t);
-			case StormConductorRules.STACCATO -> staccato(level, t, target);
 			case StormConductorRules.FERMATA -> fermata(level, t);
-			case StormConductorRules.GALE -> gale(level, t, target);
-			case StormConductorRules.DISCHARGE -> discharge(level, t);
 			case StormConductorRules.BALL -> ball(level, t, target);
 			case StormConductorRules.CHORD -> chord(level, t);
-			case StormConductorRules.ROLL -> roll(level, t);
 			case StormConductorRules.COUNTERPOINT -> counterpoint(level, t);
 			case StormConductorRules.WINDED, StormConductorRules.SPENT -> slumped(level, move, t);
 			default -> { }
@@ -289,12 +291,13 @@ public final class StormConductor extends DungeonBoss {
 			Vec3 m = marks.get(i);
 			boolean drawn = drawnBy(level, m) != null;
 			if (k == until) {
-				Sigils.flash(level, m.add(0, 0.2, 0), WHITE, 1.6F);
+				Omen.STORM.field(level, m, 0, StormConductorRules.DOWN_RADIUS, Height.FULL, drawn ? BLUE : WHITE,
+					StormConductorRules.DOWN_LOCK + 1, false);
 				Feels.sound(level, m, "tell_tick", 1.0F, 1.4F);
 				if (drawn) ElementFx.arc(level, m.add(0, 0.2, 0), rodTop(drawnBy(level, m)), BLUE, 0.06, 1, false, 6);
 			}
 			if (k % 2 == 0) {
-				Sigils.target(level, m, k >= until ? WHITE : drawn ? BLUE : BOLT, (float) StormConductorRules.DOWN_RADIUS, 3);
+				if (k < until) Omen.STATIC.field(level, m, 0, StormConductorRules.DOWN_RADIUS, Height.FULL, drawn ? BLUE : BOLT, 4, false);
 				Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, m.add(0, 0.1, 0), 1, StormConductorRules.DOWN_RADIUS * 0.5, 0.01);
 			}
 		}
@@ -321,6 +324,7 @@ public final class StormConductor extends DungeonBoss {
 				Feels.sound(level, top, "storm_zap", 1.3F, 0.8F);
 				continue;
 			}
+			Omen.STORM.field(level, m, 0, StormConductorRules.DOWN_RADIUS, Height.FULL, WHITE, 6, true);
 			ElementFx.bolt(level, m.add(0, 10, 0), m.add(0, 0.1, 0), 0.35, 2, 2);
 			Vfx.lightning(level, m);
 			any = true;
@@ -332,88 +336,38 @@ public final class StormConductor extends DungeonBoss {
 		if (any) Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, tip(), 12, 0.3, 0.2);
 	}
 
-	// ------------------------------------------------------------------ the crescendo
-
-	/** Its baton circling faster and faster over its head; then a low ring of lightning rolls out along the floor. Jump it. */
-	private void crescendo(ServerLevel level, int t) {
-		int tell = StormConductorRules.CRESC_TELL;
-		Vec3 c = podium();
-		int rolls = StormConductorRules.rolls(StormConductorRules.CRESC_REACH, StormConductorRules.CRESC_SPEED);
-		if (t < tell) {
-			if (t % 4 == 0) {
-				ElementFx.groundRing(level, c, BLUE, 0.5, 1.5 + t * 0.12, 0.2, 5);
-				Feels.sound(level, c, "storm_pip", 0.9F, 0.6F + t * 0.06F);
-			}
-			double a = t * t * 0.03;
-			Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, tip().add(Math.cos(a) * 0.8, 0, Math.sin(a) * 0.8), 2, 0.05, 0.01);
-			if (t == tell - 4) Feels.sound(level, c, "tell_rumble", 1.2F, 1.2F);
-			return;
-		}
-		ring(level, t - tell, rolls, struck, t == tell);
-		if (phase >= 3) {
-			int k = t - tell - StormConductorRules.CRESC_AGAIN;
-			if (k >= 0) ring(level, k, rolls, struck2, k == 0);
-			else if (k > -6 && k % 2 == 0) ElementFx.groundRing(level, c, BLUE, 0.5, 2.0, 0.2, 4);
-		}
-	}
-
-	/** One ring of its crescendo, {@code k} ticks out from its podium. */
-	private void ring(ServerLevel level, int k, int rolls, Set<UUID> swing, boolean first) {
-		if (k >= rolls) return;
-		Vec3 c = podium();
-		if (first) {
-			beat();
-			ElementFx.groundRing(level, c.add(0, 0.05, 0), BOLT, 0.3, StormConductorRules.CRESC_REACH, 0.4, rolls);
-			ElementFx.groundRing(level, c.add(0, 0.1, 0), WHITE, 0.2, StormConductorRules.CRESC_REACH, 0.15, rolls);
-			Feels.sound(level, c, "storm_crack", 1.4F, 1.3F);
-			Feels.sound(level, c, "storm_roll", 1.0F, 1.4F);
-		}
-		double from = k * StormConductorRules.CRESC_SPEED, to = from + StormConductorRules.CRESC_SPEED;
-		if (k % 2 == 0) for (int i = 0; i < 8; i++) {
-			double a = i * Math.PI / 4 + k * 0.2;
-			Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, c.add(Math.cos(a) * to, 0.3, Math.sin(a) * to), 1, 0.1, 0.02);
-		}
-		for (LivingEntity e : prey(level)) {
-			double d = flat(e.position(), c);
-			if (StormConductorRules.crosses(d, from, to, e.getY() - c.y) && strike(level, e, StormConductorRules.CRESC_DAMAGE, swing))
-				push(e, e.position().subtract(c), StormConductorRules.CRESC_SHOVE, 0.3);
-		}
-	}
-
-	// ------------------------------------------------------------------ the staccato
-
-	/** Quick flicks of its baton while a line of sparks is marked toward its prey; then the sparks pop along it, near to far, on the beat. */
-	private void staccato(ServerLevel level, int t, LivingEntity target) {
-		int tell = StormConductorRules.STAC_TELL, lock = StormConductorRules.STAC_LOCK, n = StormConductorRules.lines(phase);
-		track(t, tell, lock, target);
-		Vec3 c = podium();
-		if (t < tell) {
-			if (t % 3 == 0) { beat(); Feels.sound(level, tip(), "storm_tick", 0.9F, 1.2F + t * 0.03F); }
-			if (t % 2 == 0) for (int l = 0; l < n; l++) {
-				Vec3 dir = ahead(aim + (float) StormConductorRules.lane(l, n, StormConductorRules.STAC_SPREAD, 0));
-				Vec3 end = c.add(dir.scale(StormConductorRules.spark(StormConductorRules.STAC_COUNT - 1)));
-				ElementFx.ray(level, c.add(dir.scale(StormConductorRules.spark(0))).add(0, 0.08, 0), end.add(0, 0.08, 0), t >= tell - lock ? WHITE : BOLT, 0.06, 3);
-				for (int i = 0; i < StormConductorRules.STAC_COUNT; i += 3)
-					Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, c.add(dir.scale(StormConductorRules.spark(i))).add(0, 0.15, 0), 1, 0.05, 0.0);
-			}
-			if (t == tell - lock) Feels.sound(level, c, "tell_tick", 1.0F, 1.5F);
-			return;
-		}
-		int i = StormConductorRules.popping(t - tell);
-		if (i < 0) return;
+	/** The wing pipes fold on each beat. Shelter from the wind by
+	 * ducking below the high notes, then jump the floor gust. */
+	private void conduct(ServerLevel level, int move, int t, LivingEntity target) {
+		turnTo(aim);
+		var hit = dance.advance(level, this, target, t + 1);
+		if (hit == null) return;
 		beat();
-		List<LivingEntity> prey = prey(level);
-		for (int l = 0; l < n; l++) {
-			Vec3 at = c.add(ahead(aim + (float) StormConductorRules.lane(l, n, StormConductorRules.STAC_SPREAD, 0)).scale(StormConductorRules.spark(i)));
-			ElementFx.bolt(level, at.add(0, 2.5, 0), at.add(0, 0.1, 0), 0.12, 0, 1);
-			ElementFx.sparks(level, at.add(0, 0.2, 0), 6, 0.3);
-			Sigils.flash(level, at.add(0, 0.4, 0), WHITE, 1.2F);
-			for (LivingEntity e : prey) {
-				Vec3 d = e.position().subtract(at);
-				if (StormConductorRules.sparked(d.x, d.z, e.getY() - c.y)) strike(level, e, StormConductorRules.STAC_DAMAGE, struck);
-			}
+		struck.clear();
+		double base = switch (move) {
+			case StormConductorRules.ROLL -> StormConductorRules.ROLL_DAMAGE;
+			case StormConductorRules.GALE -> StormConductorRules.GALE_DAMAGE;
+			case StormConductorRules.DISCHARGE -> StormConductorRules.DIS_DAMAGE;
+			case StormConductorRules.STACCATO -> StormConductorRules.STAC_DAMAGE;
+			default -> StormConductorRules.CRESC_DAMAGE;
+		};
+		String sound = switch (move) {
+			case StormConductorRules.GALE -> "wind_gale";
+			case StormConductorRules.STACCATO -> "storm_pip";
+			case StormConductorRules.ROLL -> "storm_boom";
+			case StormConductorRules.DISCHARGE -> "storm_crack";
+			default -> "storm_zap";
+		};
+		Feels.sound(level, hit.cue().origin(), sound, 1.5F, .66F + hit.index() * .29F);
+		Feels.sound(level, tip(), "note_effect", 1.3F, .64F + hit.index() * .37F);
+		for (LivingEntity e : prey(level)) {
+			if (!hit.hits(e) || !strike(level, e, hit.damage((float) base), struck)) continue;
+			if (move == StormConductorRules.GALE && hit.index() < 2) {
+				Vec3 dir = hit.cue().forward();
+				push(e, new Vec3(-dir.z, 0, dir.x).scale(hit.index() == 0 ? 1 : -1),
+					StormConductorRules.GALE_SHOVE, .15);
+			} else hit.impact(this, e);
 		}
-		Feels.sound(level, c.add(ahead(aim).scale(StormConductorRules.spark(i))), "storm_pip", 1.2F, 0.8F + i * 0.08F);
 	}
 
 	// ------------------------------------------------------------------ the held note
@@ -424,8 +378,8 @@ public final class StormConductor extends DungeonBoss {
 		Vec3 c = podium();
 		List<LivingEntity> prey = prey(level);
 		if (t < tell) {
-			if (t % 3 == 0) for (LivingEntity e : prey) Sigils.target(level, e.position(), BLUE, 0.8F, 4);
-			if (t % 4 == 0) ElementFx.groundRing(level, c, BLUE, ARENA, ARENA - 2, 0.2, 5);
+			if (t % 4 == 0) for (LivingEntity e : prey)
+				Omen.TIME.field(level, e.position(), StormConductorRules.FERM_MOVED, 1.04, Height.FULL, BLUE, 5, false);
 			Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, tip(), 2, 0.15, 0.01);
 			if (t == tell - 4) Feels.sound(level, c, "tell_toll", 1.4F, 0.8F);
 			return;
@@ -437,13 +391,24 @@ public final class StormConductor extends DungeonBoss {
 			for (LivingEntity e : prey) held.put(e.getUUID(), e.position());
 		}
 		if (k > hold) return;
+		// A rest between the two held notes. No movement is remembered through the rest.
+		if (k >= 11 && k <= 20) {
+			if (k == 11) Feels.sound(level, c, "note_effect", 1.3F, 1.6F);
+			if (k == 20) Feels.sound(level, c, "tell_toll", 1.4F, .92F);
+			for (LivingEntity e : prey) {
+				held.put(e.getUUID(), e.position());
+				if (k == 17) Omen.TIME.field(level, e.position(), StormConductorRules.FERM_MOVED, 1.04, Height.FULL, BLUE, 4, false);
+			}
+			return;
+		}
 		if (k % 4 == 0) Feels.sound(level, c, "storm_hum", 1.2F, 0.6F);
 		if (k % 2 == 0) {
 			for (int i = 0; i < 4; i++) {
 				double a = random.nextDouble() * Math.PI * 2, r = 2 + random.nextDouble() * (ARENA - 4);
 				Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, c.add(Math.cos(a) * r, 1 + random.nextDouble() * 3, Math.sin(a) * r), 1, 0.1, 0.0);
 			}
-			for (LivingEntity e : prey) if (!struck.contains(e.getUUID())) ElementFx.flatSigil(level, e.position(), SigilOption.RING, BLUE, 0.7, 3, 0.0);
+			for (LivingEntity e : prey) if (!struck.contains(e.getUUID()))
+				Omen.STATIC.field(level, held.getOrDefault(e.getUUID(), e.position()), StormConductorRules.FERM_MOVED, .91, Height.FULL, BOLT, 3, false);
 		}
 		if (k == 0 || k % StormConductorRules.FERM_EVERY != 0) return;
 		for (LivingEntity e : prey) {
@@ -456,99 +421,6 @@ public final class StormConductor extends DungeonBoss {
 		}
 	}
 
-	// ------------------------------------------------------------------ the gale
-
-	/** Its baton swept back while the air is drawn in toward it across a wedge of floor; then swung across, and a gale blows the wedge clear. */
-	private void gale(ServerLevel level, int t, LivingEntity target) {
-		int tell = StormConductorRules.GALE_TELL, lock = StormConductorRules.GALE_LOCK;
-		boolean wide = phase >= 3;
-		double angle = wide ? StormConductorRules.GALE_ANGLE_WIDE : StormConductorRules.GALE_ANGLE, reach = StormConductorRules.GALE_REACH;
-		track(t, tell, lock, target);
-		Vec3 c = podium();
-		if (t < tell) {
-			if (t % 3 == 0) {
-				int color = t >= tell - lock ? AIR : MINT;
-				for (int s = -1; s <= 1; s += 2) ElementFx.ray(level, c.add(0, 0.08, 0), c.add(ahead(aim + (float) (s * angle)).scale(reach)).add(0, 0.08, 0), color, 0.08, 4);
-				for (int i = -2; i < 2; i++) {
-					Vec3 a = c.add(ahead(aim + (float) (i * angle / 2)).scale(reach)), b = c.add(ahead(aim + (float) ((i + 1) * angle / 2)).scale(reach));
-					ElementFx.ray(level, a.add(0, 0.08, 0), b.add(0, 0.08, 0), color, 0.05, 4);
-				}
-				ElementFx.swirl(level, position(), 1.6, 3.2, 2, MINT, AIR);
-			}
-			// The air drawn in along the floor toward it, from all across the wedge.
-			double a = aim + (random.nextDouble() * 2 - 1) * angle, r = 3 + random.nextDouble() * (reach - 3);
-			Vec3 from = c.add(ahead((float) a).scale(r)).add(0, 0.4 + random.nextDouble(), 0);
-			Motes.clouds(level, from, 1, 0.2, AIR, 0.5, 8, c.subtract(from).normalize().scale(0.25), 0.02, 0.4);
-			if (t == 0) Feels.sound(level, c, "wind_eddy", 1.2F, 0.7F);
-			if (t == tell - lock) { Sigils.flash(level, tip(), AIR, 1.6F); Feels.sound(level, c, "tell_tick", 1.0F, 1.3F); }
-			if (t == tell - 5) Feels.sound(level, c, "wind_whirl", 1.3F, 1.1F);
-			return;
-		}
-		if (t == tell) {
-			beat();
-			Feels.sound(level, c, "wind_gale", 1.6F, 0.9F);
-			Feels.sound(level, c, "wind_crash", 1.2F, 1.2F);
-			ElementFx.gustRing(level, c, 3.0);
-			ElementFx.windImpact(level, position().add(ahead(aim).scale(1.6)).add(0, 1.2, 0), 1.4);
-			for (int i = 0; i < 9; i++) {
-				Vec3 dir = ahead(aim + (float) ((i / 4.0 - 1) * angle));
-				Motes.clouds(level, c.add(dir.scale(1.5)).add(0, 0.6, 0), 2, 0.3, AIR, 0.7, 10, dir.scale(0.8), 0.05, 0.5);
-				Vfx.fling(level, ParticleTypes.SMALL_GUST, c.add(dir.scale(2)).add(0, 0.8, 0), dir, 0.6);
-			}
-			Vec3 f = ahead(aim);
-			for (LivingEntity e : prey(level)) {
-				Vec3 d = e.position().subtract(c);
-				double forward = d.x * f.x + d.z * f.z, side = d.x * -f.z + d.z * f.x;
-				if (!StormConductorRules.blown(forward, side, e.getY() - c.y, wide) || !strike(level, e, StormConductorRules.GALE_DAMAGE, struck)) continue;
-				boolean low = e.isShiftKeyDown();
-				push(e, new Vec3(d.x, 0, d.z).normalize().add(f).scale(0.5), StormConductorRules.shove(low), low ? 0 : 0.25);
-			}
-		}
-		else if (t < tell + 4) {
-			for (int i = 0; i < 3; i++) {
-				Vec3 dir = ahead(aim + (float) ((random.nextDouble() * 2 - 1) * angle));
-				Motes.clouds(level, c.add(dir.scale(2 + (t - tell) * 2)).add(0, 0.6, 0), 1, 0.3, AIR, 0.6, 8, dir.scale(0.6), 0.05, 0.4);
-			}
-		}
-	}
-
-	// ------------------------------------------------------------------ the discharge
-
-	/** Its baton pointed straight down and its cage spun up, crackling ever louder round its feet; then it lets it all go at once. Get away. */
-	private void discharge(ServerLevel level, int t) {
-		int tell = StormConductorRules.DIS_TELL;
-		boolean wide = phase >= 3;
-		double radius = wide ? StormConductorRules.DIS_RADIUS_WIDE : StormConductorRules.DIS_RADIUS;
-		Vec3 c = podium();
-		if (t < tell) {
-			if (t % 3 == 0) {
-				ElementFx.groundRing(level, c.add(0, 0.05, 0), t >= tell - 4 ? WHITE : BOLT, radius - 0.2, radius, 0.15, 4);
-				Feels.sound(level, c, "storm_whine", 0.9F, 0.8F + t * 0.06F);
-			}
-			for (int i = 0; i < 2 + t / 4; i++) {
-				double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * radius;
-				Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, c.add(Math.cos(a) * r, 0.15, Math.sin(a) * r), 1, 0.05, 0.05);
-			}
-			if (t % 4 == 1) ElementFx.arc(level, position().add(0, 1.2, 0), c.add(random.nextDouble() * 2 - 1, 0.1, random.nextDouble() * 2 - 1), BLUE, 0.05, 1, false, 4);
-			if (t == tell - 4) Feels.sound(level, c, "tell_crack", 1.4F, 1.0F);
-			return;
-		}
-		if (t != tell) return;
-		beat();
-		ElementFx.stormImpact(level, position().add(0, 0.8, 0), wide ? 1.6 : 1.3);
-		ElementFx.groundRing(level, c.add(0, 0.05, 0), WHITE, 0.5, radius + 0.5, 0.4, 6);
-		ElementFx.groundRing(level, c.add(0, 0.1, 0), BOLT, 0.3, radius, 0.2, 8);
-		for (int i = 0; i < 10; i++) {
-			double a = i * Math.PI / 5;
-			ElementFx.arc(level, position().add(0, 1.0, 0), c.add(Math.cos(a) * radius, 0.1, Math.sin(a) * radius), WHITE, 0.07, 2, true, 6);
-		}
-		Vfx.thunderclap(level, position().add(0, 1, 0), radius, false);
-		Feels.sound(level, c, "storm_boom", 1.6F, 1.1F);
-		for (LivingEntity e : prey(level)) {
-			if (StormConductorRules.discharged(flat(e.position(), c), e.getY() - c.y, wide) && strike(level, e, StormConductorRules.DIS_DAMAGE, struck))
-				push(e, e.position().subtract(c), StormConductorRules.DIS_SHOVE, 0.35);
-		}
-	}
 
 	// ------------------------------------------------------------------ the ball lightning
 
@@ -563,7 +435,8 @@ public final class StormConductor extends DungeonBoss {
 		if (t < tell) {
 			ElementFx.orb(level, tip(), BOLT, 0.15 + t * 0.03, 3);
 			Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, tip(), 2, 0.2, 0.03);
-			if (t % 3 == 0 && hunted != null) Sigils.target(level, hunted.position(), BOLT, 0.8F, 4);
+			if (t % 4 == 0 && hunted != null)
+				Omen.STATIC.shell(level, hunted.getBoundingBox().getCenter(), .58, .89, BOLT, 5, false);
 			if (t % 5 == 0) Feels.sound(level, tip(), "storm_hum", 0.9F, 0.8F + t * 0.04F);
 			if (t == tell - 4) Feels.sound(level, tip(), "tell_zap", 1.1F, 0.9F);
 			return;
@@ -575,7 +448,10 @@ public final class StormConductor extends DungeonBoss {
 			double step = phase >= 3 ? StormConductorRules.BALL_FOLLOW_FAST : StormConductorRules.BALL_FOLLOW;
 			double dx = hunted.getX() - ball.x, dz = hunted.getZ() - ball.z, f = StormConductorRules.pace(dx, dz, step);
 			double y = ball.y + (c.y + StormConductorRules.BALL_HEIGHT - ball.y) * 0.15;
-			Vec3 next = new Vec3(ball.x + dx * f, y, ball.z + dz * f);
+			// A visible alternating current bends the approach, easing to a direct
+			// line within a rod's capture radius.
+			double curl = Math.sin((t - tell) * .19) * Math.clamp((Math.hypot(dx, dz) - 1.5) / 4, 0, .81);
+			Vec3 next = new Vec3(ball.x + (dx - dz * curl) * f, y, ball.z + (dz + dx * curl) * f);
 			double away = flat(next, c);
 			if (away > ARENA) next = new Vec3(c.x + (next.x - c.x) * ARENA / away, next.y, c.z + (next.z - c.z) * ARENA / away);
 			ball = next;
@@ -600,10 +476,13 @@ public final class StormConductor extends DungeonBoss {
 		}
 		if (stopped) {
 			if (t == tell + life) Feels.sound(level, ball, "tell_zap", 1.3F, 1.3F);
-			if ((t - tell - life) % 3 == 0) ElementFx.groundRing(level, new Vec3(ball.x, c.y + 0.05, ball.z), WHITE, StormConductorRules.BALL_POP - 0.2, StormConductorRules.BALL_POP, 0.15, 4);
+			if (t == tell + life) Omen.STORM.field(level, new Vec3(ball.x, c.y, ball.z), 0,
+				StormConductorRules.BALL_POP, Height.FULL, WHITE, StormConductorRules.BALL_STOP, false);
 			if (t >= length - 1) burst(level);
 			return;
 		}
+		if ((t - tell) % 3 == 0) Omen.STATIC.field(level, new Vec3(ball.x, c.y, ball.z), 0,
+			StormConductorRules.BALL_POP, Height.FULL, BOLT, 4, false);
 		for (LivingEntity e : prey(level)) {
 			if (StormConductorRules.touches(ball.x - e.getX(), ball.y - e.getY(), ball.z - e.getZ())) { burst(level); moveLeft = 1; return; }
 		}
@@ -612,6 +491,7 @@ public final class StormConductor extends DungeonBoss {
 	/** Its ball lightning bursting where it is. */
 	private void burst(ServerLevel level) {
 		if (ball == null) return;
+		Omen.STORM.field(level, new Vec3(ball.x, podium().y, ball.z), 0, StormConductorRules.BALL_POP, Height.FULL, WHITE, 8, true);
 		ElementFx.stormImpact(level, ball, 1.2);
 		Vfx.lightning(level, ball.add(0, -StormConductorRules.BALL_HEIGHT, 0));
 		Feels.sound(level, ball, "storm_crack", 1.5F, 1.0F);
@@ -622,7 +502,7 @@ public final class StormConductor extends DungeonBoss {
 
 	// ------------------------------------------------------------------ the chord
 
-	/** Its baton pointed at one quiet rod, then the other, while lines are drawn between them and back to it; then lightning runs along them. */
+	/** Current jumps first between two quiet rods, then from both to the podium. */
 	private void chord(ServerLevel level, int t) {
 		int tell = StormConductorRules.CHORD_TELL, ticks = StormConductorRules.CHORD_TICKS, again = StormConductorRules.CHORD_AGAIN;
 		if (lines.isEmpty()) { if (t == 0) moveLeft = 1; return; }
@@ -646,7 +526,11 @@ public final class StormConductor extends DungeonBoss {
 	}
 
 	private void drawLines(ServerLevel level, int color) {
-		for (Vec3[] l : lines) ElementFx.ray(level, l[0].add(0, 0.1, 0), l[1].add(0, 0.1, 0), color, 0.07, 4);
+		for (Vec3[] l : lines) {
+			Omen.STATIC.path(level, l[0], l[1], StormConductorRules.CHORD_HALF, Height.FULL, color, 4, false);
+			Omen.STATIC.field(level, l[0], 0, StormConductorRules.CHORD_HALF, Height.FULL, color, 4, false);
+		}
+		Omen.STATIC.field(level, podium(), 0, StormConductorRules.CHORD_HALF, Height.FULL, color, 4, false);
 	}
 
 	/** One pulse of its chord, {@code k} ticks in: lightning running along every line, catching whoever stands on one, once. */
@@ -658,51 +542,20 @@ public final class StormConductor extends DungeonBoss {
 			Feels.sound(level, podium(), "note_effect", 1.2F, 1.4F);
 			for (Vec3[] l : lines) ElementFx.sparks(level, l[0].add(0, 1, 0), 10, 0.4);
 		}
-		if (k % 2 == 0) for (Vec3[] l : lines) ElementFx.arc(level, l[0].add(0, 0.6, 0), l[1].add(0, 0.6, 0), k == 0 ? WHITE : BOLT, 0.1, 2, false, 3);
 		double floor = podium().y;
-		for (LivingEntity e : prey(level)) for (Vec3[] l : lines) {
+		// Across the rods first, then along the two descending forks.
+		int from = k < ticks / 2 ? 0 : 1, end = k < ticks / 2 ? 1 : lines.size();
+		for (int index = from; index < end; index++) {
+			var l = lines.get(index);
+			if (k % (ticks / 2) == 0) {
+				Omen.STORM.path(level, l[0], l[1], StormConductorRules.CHORD_HALF, Height.FULL, WHITE, 4, true);
+				ElementFx.arc(level, l[0].add(0, .6, 0), l[1].add(0, .6, 0), BOLT, .1, 2, false, 4);
+			}
+		}
+		for (LivingEntity e : prey(level)) for (int index = from; index < end; index++) {
+			var l = lines.get(index);
 			double d = StormConductorRules.segment(e.getX(), e.getZ(), l[0].x, l[0].z, l[1].x, l[1].z);
 			if (StormConductorRules.chorded(d, e.getY() - floor)) { strike(level, e, StormConductorRules.CHORD_DAMAGE, swing); break; }
-		}
-	}
-
-	// ------------------------------------------------------------------ the rolling thunder
-
-	/** Its baton drawn back and beating slow while the walls rumble; then rings of thunder roll in from the walls, one by one. Jump each. */
-	private void roll(ServerLevel level, int t) {
-		int tell = StormConductorRules.ROLL_TELL, gap = StormConductorRules.ROLL_GAP, n = StormConductorRules.waves(phase);
-		double from = StormConductorRules.ROLL_FROM, speed = StormConductorRules.ROLL_SPEED;
-		Vec3 c = podium();
-		while (waves.size() < n) waves.add(new HashSet<>());
-		if (t < tell) {
-			if (t % 3 == 0) ElementFx.groundRing(level, c.add(0, 0.05, 0), t >= tell - 4 ? WHITE : BLUE, from, from - 0.4, 0.2, 4);
-			if (t % 2 == 0) {
-				double a = random.nextDouble() * Math.PI * 2;
-				Motes.clouds(level, c.add(Math.cos(a) * from, 1.5 + random.nextDouble() * 2, Math.sin(a) * from), 1, 0.5, 0x3A4A66, 1.2, 14, Vec3.ZERO, 0.02, 0.6);
-			}
-			if (t % 5 == 0) beat();
-			if (t == tell - 4) Feels.sound(level, c, "storm_roll", 1.4F, 0.7F);
-			return;
-		}
-		List<LivingEntity> prey = prey(level);
-		for (int w = 0; w < n; w++) {
-			int k = t - tell - w * gap;
-			if (k < 0) continue;
-			double r0 = from - k * speed, r1 = r0 - speed;
-			if (r1 < 1.0) continue;
-			if (k == 0) {
-				beat();
-				ElementFx.groundRing(level, c.add(0, 0.05, 0), BOLT, from, 1.0, 0.4, StormConductorRules.rolls(from - 1.0, speed));
-				ElementFx.groundRing(level, c.add(0, 0.1, 0), WHITE, from, 1.0, 0.15, StormConductorRules.rolls(from - 1.0, speed));
-				Feels.sound(level, c, "storm_roll", 1.5F, 0.9F + w * 0.1F);
-				Feels.sound(level, c, "storm_crack", 1.0F, 0.7F);
-			}
-			if (k % 2 == 0) for (int i = 0; i < 10; i++) {
-				double a = i * Math.PI / 5 + k * 0.1;
-				Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, c.add(Math.cos(a) * r1, 0.3, Math.sin(a) * r1), 1, 0.1, 0.02);
-			}
-			for (LivingEntity e : prey)
-				if (StormConductorRules.crosses(flat(e.position(), c), r0, r1, e.getY() - c.y)) strike(level, e, StormConductorRules.ROLL_DAMAGE, waves.get(w));
 		}
 	}
 
@@ -725,7 +578,7 @@ public final class StormConductor extends DungeonBoss {
 		if (k % 3 == 0) {
 			beat();
 			int color = k >= tell - 4 ? WHITE : BOLT;
-			for (Vec3 at : set) ElementFx.flatSigil(level, at, SigilOption.CIRCLE, drawnBy(level, at) != null ? BLUE : color, 0.85, 4, 0.0);
+			if (k == 0) for (Vec3 at : set) tile(level, at, drawnBy(level, at) != null ? BLUE : color, tell, false);
 			Feels.sound(level, podium(), "storm_tick", 0.9F, 1.0F + k * 0.04F);
 		}
 		if (k % 2 == 0) for (int i = 0; i < 4 && !set.isEmpty(); i++)
@@ -733,12 +586,18 @@ public final class StormConductor extends DungeonBoss {
 		if (k == tell - 4) Feels.sound(level, podium(), "tell_zap", 1.1F, 1.2F);
 	}
 
+	// A short rectangular strip matches all four corners of a two-block tile.
+	private void tile(ServerLevel level, Vec3 at, int color, int ticks, boolean hit) {
+		double r = StormConductorRules.COUNTER_TILE * .5;
+		Omen.STATIC.path(level, at.add(-r, 0, 0), at.add(r, 0, 0), r, Height.FULL, color, ticks, hit);
+	}
+
 	/** Lightning onto every square of half {@code half}, catching whoever stands on one (unless a rod draws it off them). */
 	private void fallOn(ServerLevel level, List<Vec3> set, int half, Set<UUID> swing) {
 		beat();
 		Vec3 c = podium();
 		for (Vec3 at : set) {
-			ElementFx.flatSigil(level, at, SigilOption.GLOW, WHITE, 0.95, 6, 0.0);
+			tile(level, at, WHITE, 6, true);
 			Vfx.emit(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.2, 0), 3, 0.5, 0.05);
 		}
 		for (int i = 0; i < 6 && !set.isEmpty(); i++) {
@@ -884,7 +743,7 @@ public final class StormConductor extends DungeonBoss {
 		if (!isAlive() || state(SHIFTING) || now < nextGround) return false;
 		groundedUntil = now + 100; nextGround = now + 160; rodIndex = (rodIndex + 1) % 3;
 		interrupt(); readyAt = now + 40; setState(EXPOSED, true); setState(GUARDED, false);
-		Sigils.ground(level, position(), color(), accent(), 3, 40);
+		Omen.STATIC.field(level, podium(), .36, 2.3, Height.FLOOR, accent(), 16, true);
 		announce(level, "message.wildercord.storm_grounded", accent()); return true;
 	}
 

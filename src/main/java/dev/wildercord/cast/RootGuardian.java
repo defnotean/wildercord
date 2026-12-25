@@ -1,5 +1,7 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import static dev.wildercord.cast.RootGuardianRules.*;
 
 import dev.wildercord.content.dungeons.DungeonSounds;
@@ -76,9 +78,11 @@ public final class RootGuardian extends DungeonBoss {
 	private long pruneAt, exposedUntil;
 	/** Whoever its move under way has struck already, so no one is struck twice by one swing. */
 	private final Set<UUID> struck = new HashSet<>();
-	/** Where its move under way is aimed (degrees, locked a few ticks before the blow), and which arm it lashes with. */
+	/** Fixed bearing and the two sap streams, cut short by arena walls. */
 	private float aim;
 	private int side = 1;
+	private final double[] runoffs = new double[2];
+	private Vec3 sapSource;
 	/** Whether its lash caught anyone, and whether its charge ran into stone. */
 	private boolean landed, walled;
 	/** Where its roots will come up, and where its boughs will fall, in order. */
@@ -90,7 +94,7 @@ public final class RootGuardian extends DungeonBoss {
 	private LivingEntity caught;
 	private int dragged;
 	/** How far its sap runs or its charge carries before stone, how far its charge has carried, its thorns' turn, and how many boughs fall. */
-	private double reach, spokeOffset, charged;
+	private double reach, charged;
 	private int drops;
 	/** Pods in the air, briars where they burst, sap lying in pools, and when its pollen settles. */
 	private final List<Pod> flying = new ArrayList<>();
@@ -229,25 +233,11 @@ public final class RootGuardian extends DungeonBoss {
 		return g != null ? g : at;
 	}
 
-	/** A cone on the floor from its feet, {@code yaw} on, {@code reach} long and {@code half} degrees each way: its edges and its rim. */
-	private void cone(ServerLevel level, double yaw, double reach, double half, int color, int lifetime) {
-		Vec3 feet = position().add(0, .1, 0);
-		for (int s = -1; s <= 1; s += 2) ElementFx.ray(level, feet, feet.add(ahead(yaw + half * s).scale(reach)), color, .12, lifetime);
-		int steps = (int) Math.max(3, half / 12);
-		Vec3 last = feet.add(ahead(yaw - half).scale(reach));
-		for (int i = 1; i <= steps * 2; i++) {
-			Vec3 next = feet.add(ahead(yaw - half + half * i / steps).scale(reach));
-			ElementFx.ray(level, last, next, color, .1, lifetime);
-			last = next;
-		}
-	}
-
 	/** A lane on the floor from its feet, {@code yaw} on, from {@code from} to {@code to} out and {@code half} wide each way. */
 	private void lane(ServerLevel level, double yaw, double from, double to, double half, int color, int lifetime) {
-		Vec3 feet = position().add(0, .1, 0), f = ahead(yaw), s = ahead(yaw + 90).scale(half), a = feet.add(f.scale(from)), b = feet.add(f.scale(to));
-		ElementFx.ray(level, a.add(s), b.add(s), color, .12, lifetime);
-		ElementFx.ray(level, a.subtract(s), b.subtract(s), color, .12, lifetime);
-		ElementFx.ray(level, b.add(s), b.subtract(s), color, .12, lifetime);
+		Vec3 f = ahead(yaw);
+		Omen.FAULT.path(level, position().add(f.scale(from)), position().add(f.scale(to)), half,
+			Height.FULL, color, lifetime, false);
 	}
 
 	/** Dirt and root thrown up out of the floor at {@code at}. */
@@ -354,7 +344,7 @@ public final class RootGuardian extends DungeonBoss {
 			Motes.clouds(level, c.add(0, 1.4, 0), 3, CLOUD_RADIUS * .45, POLLEN_TINT, 1.4, 30, new Vec3(0, .01, 0), .02, .3);
 			Vfx.emit(level, ParticleTypes.FALLING_NECTAR, c.add(0, 2.5, 0), 3, CLOUD_RADIUS * .4, 0);
 		}
-		if (now % 10 == 0) ElementFx.groundRing(level, c.add(0, .05, 0), POLLEN_TINT, CLOUD_RADIUS - .2, CLOUD_RADIUS, .08, 12);
+		if (now % 10 == 0) Omen.SPORE.field(level, c, 0, CLOUD_RADIUS, Height.FULL, POLLEN_TINT, 12, false);
 		List<LivingEntity> in = foes(level, c, CLOUD_RADIUS).stream().filter(t -> flat(t.position(), c) <= CLOUD_RADIUS).toList();
 		// A spark anywhere in it, it on fire, or anyone burning walking in, and it all goes up.
 		if (isOnFire() || in.stream().anyMatch(Entity::isOnFire) || now % 2 == 0 && Effects.scorching(level, getBoundingBox().inflate(CLOUD_RADIUS, 1, CLOUD_RADIUS))) {
@@ -414,7 +404,7 @@ public final class RootGuardian extends DungeonBoss {
 				continue;
 			}
 			if (now % 6 == 0) {
-				ElementFx.groundRing(level, b.at().add(0, .05, 0), COLOR, SEEDS_RADIUS - .15, SEEDS_RADIUS, .1, 7);
+				Omen.BRIAR.field(level, b.at(), 0, SEEDS_RADIUS, Height.FULL, COLOR, 7, false);
 				Vfx.emit(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState()), b.at().add(0, .3, 0), 3, .7, 0);
 			}
 			if ((b.until() - now) % BRIAR_EVERY == 0) for (LivingEntity t : in) {
@@ -451,9 +441,8 @@ public final class RootGuardian extends DungeonBoss {
 			}
 			if (now % 4 == 0) {
 				Vfx.emit(level, ParticleTypes.LANDING_HONEY, p.from().lerp(p.to(), level.getRandom().nextDouble()).add(0, .1, 0), 2, SAP_HALF * .6, 0);
-				Vec3 s = ahead(yawFrom(p.from(), p.to()) + 90).scale(SAP_HALF);
-				ElementFx.ray(level, p.from().add(s).add(0, .06, 0), p.to().add(s).add(0, .06, 0), SAP_TINT, .08, 5);
-				ElementFx.ray(level, p.from().subtract(s).add(0, .06, 0), p.to().subtract(s).add(0, .06, 0), SAP_TINT, .08, 5);
+				Omen.BLOOM.path(level, p.from(), p.to(), SAP_HALF, Height.FLOOR, SAP_TINT, 5, false);
+				Omen.BLOOM.field(level, p.to(), 0, SAP_HALF, Height.FLOOR, SAP_TINT, 5, false);
 			}
 			for (LivingEntity t : on) t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 2, false, true));
 		}
@@ -490,30 +479,35 @@ public final class RootGuardian extends DungeonBoss {
 		walled = false;
 		moveTarget = target;
 		aim = yawTo(target.position());
+		if (perform(level, "root_guardian", move, target, getY())) {
+			face(aim);
+			setDeltaMovement(0, getDeltaMovement().y, 0);
+			Fx.sound(level, position(), SoundEvents.ROOTED_DIRT_BREAK, 1.35F, .58F);
+			return;
+		}
 		int length = switch (move) {
 			case SPEARS -> tell + (phase >= 3 ? SPEARS_SECOND : 0) + SPEARS_RECOVER;
-			case LASH -> tell + (phase >= 3 ? LASH_BACK : 0) + LASH_RECOVER;
 			case SEEDS -> tell + SEEDS_FLIGHT + SEEDS_RECOVER;
 			case SAP -> tell + SAP_RUN + SAP_RECOVER;
 			case CREEP -> tell + CREEP_TICKS + DRAG_MOST + CREEP_RECOVER;
-			case THORNS -> tell + THORNS_RUN + (phase >= 3 ? THORNS_SECOND + THORNS_RUN : 0) + THORNS_RECOVER;
 			case UPROOT -> tell + CHARGE_TICKS + (phase >= 3 ? RETELL + CHARGE_TICKS : 0);
 			case POLLEN -> tell + POLLEN_RECOVER;
 			case CANOPY -> tell + boughs(level, target) * CANOPY_EVERY + CANOPY_RECOVER;
 			default -> tell;
 		};
-		if (move == LASH) { side = -side; entityData.set(DATA_SIDE, (float) side); }
 		pose(move, tell, length);
 	}
 
 	@Override protected void moveTick(ServerLevel level, int move, int t, LivingEntity target) {
+		if (dance != null) {
+			fold(level, move, t, target);
+			return;
+		}
 		switch (move) {
 			case SPEARS -> spears(level, t, target);
-			case LASH -> lash(level, t, target);
 			case SEEDS -> seeds(level, t, target);
 			case SAP -> sap(level, t, target);
 			case CREEP -> creep(level, t, target);
-			case THORNS -> thorns(level, t, target);
 			case UPROOT -> uproot(level, t, target);
 			case POLLEN -> pollen(level, t, target);
 			case CANOPY -> canopy(level, t, target);
@@ -572,7 +566,7 @@ public final class RootGuardian extends DungeonBoss {
 	private void feel(ServerLevel level, LivingEntity target, int lifetime) {
 		for (LivingEntity e : nearest(level, target, SPEARS_MOST)) {
 			Vec3 at = ground(level, e.position());
-			ElementFx.groundRing(level, at.add(0, .05, 0), COLOR, SPEARS_RADIUS - .2, SPEARS_RADIUS, .1, lifetime);
+			Omen.BRIAR.field(level, at, 0, SPEARS_RADIUS, Height.FULL, COLOR, lifetime, false);
 			heave(level, at, 1);
 		}
 	}
@@ -580,10 +574,18 @@ public final class RootGuardian extends DungeonBoss {
 	/** The rings settle: here they come up, whoever stands there now or not. */
 	private void settle(ServerLevel level, LivingEntity target, int lock) {
 		marks.clear();
-		for (LivingEntity e : nearest(level, target, SPEARS_MOST)) marks.add(ground(level, e.position()));
+		for (LivingEntity e : nearest(level, target, SPEARS_MOST)) {
+			Vec3 at = ground(level, e.position());
+			marks.add(at);
+			if (phase >= 2) {
+				Vec3 along = e.position().subtract(position()).multiply(1, 0, 1).normalize();
+				if (along.lengthSqr() < .01) along = ahead(aim);
+				// The fork cuts off retreat. Sidestep instead of running straight back.
+				marks.add(ground(level, within(at.add(along.scale(2.31)), leash() - 1)));
+			}
+		}
 		for (Vec3 at : marks) {
-			ElementFx.groundRing(level, at.add(0, .05, 0), ACCENT, SPEARS_RADIUS - .25, SPEARS_RADIUS, .2, lock + 2);
-			ElementFx.crack(level, at, SPEARS_RADIUS, lock + 6);
+			Omen.BRIAR.field(level, at, 0, SPEARS_RADIUS, Height.FULL, ACCENT, lock + 2, false);
 			heave(level, at, 6);
 			Fx.sound(level, at, SoundEvents.ROOTED_DIRT_HIT, 1, .7F);
 		}
@@ -595,10 +597,7 @@ public final class RootGuardian extends DungeonBoss {
 			for (LivingEntity e : foes(level, at, SPEARS_RADIUS + 1))
 				if (flat(e.position(), at) <= SPEARS_RADIUS && e.getY() - at.y > -.5 && e.getY() - at.y < SPEARS_HEIGHT && strike(level, e, SPEARS_DAMAGE))
 					Effects.push(e, new Vec3(0, .55, 0));
-			for (int i = 0; i < 4; i++) {
-				Vec3 base = at.add(ElementFx.flatDir(i * Math.PI / 2 + .4).scale(.45));
-				ElementFx.ray(level, base, base.add(ElementFx.flatDir(i * Math.PI / 2 + .4).scale(.3)).add(0, SPEARS_HEIGHT - i * .3, 0), BARK, .22, 10);
-			}
+			Omen.BRIAR.field(level, at, 0, SPEARS_RADIUS, Height.FULL, ACCENT, 10, true);
 			ElementFx.stoneShards(level, at.add(0, .2, 0), ElementFx.groundBlock(level, at), 12, .35);
 			Vfx.emit(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), at.add(0, 1, 0), 14, .4, .2);
 			ElementFx.earthImpact(level, at, 1);
@@ -607,43 +606,23 @@ public final class RootGuardian extends DungeonBoss {
 		}
 	}
 
-	// ------------------------------------------------------------------ the lash: its lowest binding swung across before it
-
-	private void lash(ServerLevel level, int t, LivingEntity target) {
-		int back = moveTell + LASH_BACK;
-		boolean twice = phase >= 3 && t > moveTell;
-		track(target, t, twice ? back : moveTell, LASH_LOCK);
-		Vec3 feet = position(), whip = binding();
-		if (t == 0) { Fx.sound(level, whip, SoundEvents.HANGING_ROOTS_BREAK, 1.4F, .5F); Fx.sound(level, whip, SoundEvents.WOOD_HIT, 1, .5F); }
-		int blow = twice ? back : moveTell;
-		// In its last phase it hauls the whip straight back the other way.
-		if (twice && t == moveTell + 1) { struck.clear(); side = -side; entityData.set(DATA_SIDE, (float) side); }
-		if (t < blow) {
-			// It uncoils the binding off its trunk and draws it back over its shoulder.
-			if (t % 2 == 0) Vfx.emit(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), whip, 2, .3, .02);
-			if (t < blow - LASH_LOCK && t % 4 == 0) cone(level, aim, LASH_REACH, LASH_HALF, COLOR, 5);
-			if (t == blow - LASH_LOCK) {
-				cone(level, aim, LASH_REACH, LASH_HALF, ACCENT, LASH_LOCK + 2);
-				Fx.sound(level, whip, SoundEvents.MANGROVE_ROOTS_HIT, 1.2F, .5F);
-			}
-			return;
+	private void fold(ServerLevel level, int move, int t, LivingEntity target) {
+		face(aim);
+		var hit = dance.advance(level, this, target, t + 1);
+		if (hit == null) return;
+		struck.clear();
+		boolean lash = move == LASH;
+		if (lash) {
+			side = hit.index() == 0 ? -1 : 1;
+			entityData.set(DATA_SIDE, (float) side);
 		}
-		if (t != blow) return;
-		// The whip cracks across the cone and flings whoever it catches aside.
-		Vec3 aside = ahead(aim - 90 * side);
-		for (LivingEntity e : foes(level, feet, LASH_REACH + 1)) {
-			double[] at = local(feet, aim, e.position());
-			double dy = e.getY() - feet.y;
-			if (inArc(at[0], at[1], LASH_REACH, LASH_HALF) && dy > -.5 && dy < LASH_HEIGHT && strike(level, e, LASH_DAMAGE)) {
-				Effects.push(e, aside.scale(LASH_SHOVE).add(ahead(aim).scale(.2)).add(0, .3, 0));
-				landed = true;
-			}
+		Fx.sound(level, position(), lash ? SoundEvents.MANGROVE_ROOTS_BREAK : SoundEvents.ROOTS_BREAK, 1.6F, .7F + hit.index() * .18F);
+		Fx.sound(level, position(), lash ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.WARDEN_DIG, 1.37F, .61F);
+		for (LivingEntity e : foes(level, hit.cue().origin(), 11)) {
+			if (!hit.hits(e) || !strike(level, e, hit.damage((float) (lash ? LASH_DAMAGE : THORNS_DAMAGE)))) continue;
+			landed = true;
+			hit.impact(this, e);
 		}
-		ElementFx.slash(level, feet.add(0, 1, 0), new Vec3(0, 1, 0), ahead(aim), COLOR, LASH_REACH * .85, Math.toRadians(LASH_HALF * 2), .14, 2, 8);
-		ElementFx.slash(level, feet.add(0, .8, 0), new Vec3(0, 1, 0), ahead(aim), BARK, LASH_REACH * .7, Math.toRadians(LASH_HALF * 2), .1, 2, 10);
-		Vfx.emit(level, ParticleTypes.SWEEP_ATTACK, feet.add(ahead(aim).scale(3)).add(0, 1, 0), 3, 1.2, 0);
-		Fx.sound(level, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, .5F);
-		Fx.sound(level, feet, SoundEvents.MANGROVE_ROOTS_BREAK, 1.2F, .8F);
 	}
 
 	// ------------------------------------------------------------------ seed pods: lobbed out of its crown, bursting into briars
@@ -656,17 +635,18 @@ public final class RootGuardian extends DungeonBoss {
 			// Its crown swells and shakes, pods fattening among the leaves.
 			if (t % 2 == 0) { Vfx.emit(level, ParticleTypes.PALE_OAK_LEAVES, crown, 2, .8, .02); Motes.glows(level, crown, 2, .7, BARK, .3, 10, Vec3.ZERO, .02); }
 			if (t < moveTell - SEEDS_LOCK) {
-				if (t % 3 == 0) for (Vec3 at : aimed(level, target)) ElementFx.groundRing(level, at.add(0, .05, 0), COLOR, SEEDS_RADIUS - .2, SEEDS_RADIUS, .1, 4);
+			if (t % 3 == 0) for (Vec3 at : aimed(level, target))
+				Omen.BLOOM.field(level, at, 0, SEEDS_RADIUS, Height.FULL, COLOR, 4, false);
 			} else if (t == moveTell - SEEDS_LOCK) {
 				marks.clear();
 				marks.addAll(aimed(level, target));
 				for (int i = marks.size(); i < RootGuardianRules.pods(phase); i++) {
-					double a = level.getRandom().nextDouble() * Math.PI * 2, d = SEEDS_NEAR + 1 + level.getRandom().nextDouble() * (SEEDS_FAR - SEEDS_NEAR - 1);
-					marks.add(ground(level, within(position().add(ElementFx.flatDir(a).scale(d)), leash() - 2)));
+					double d = Math.min(SEEDS_FAR, SEEDS_NEAR + 1.8 + i * .74);
+					float offset = (i % 2 == 0 ? 1 : -1) * 32 * ((i + 1) / 2);
+					marks.add(ground(level, within(position().add(ahead(aim + offset).scale(d)), leash() - 2)));
 				}
 				for (Vec3 at : marks) {
-					ElementFx.groundRing(level, at.add(0, .05, 0), ACCENT, SEEDS_RADIUS - .25, SEEDS_RADIUS, .18, SEEDS_LOCK + SEEDS_FLIGHT + 2);
-					Sigils.target(level, at.add(0, .06, 0), ACCENT, (float) SEEDS_RADIUS, SEEDS_LOCK + SEEDS_FLIGHT + 2);
+					Omen.BLOOM.field(level, at, 0, SEEDS_RADIUS, Height.FULL, ACCENT, SEEDS_LOCK + SEEDS_FLIGHT + 2, false);
 				}
 				Fx.sound(level, crown, SoundEvents.AZALEA_LEAVES_HIT, 1.2F, .5F);
 			}
@@ -695,37 +675,50 @@ public final class RootGuardian extends DungeonBoss {
 	// ------------------------------------------------------------------ sap: gushed from its heart down a lane, left lying in a pool
 
 	private void sap(ServerLevel level, int t, LivingEntity target) {
-		track(target, t, SAP_LOCK);
+		int lock = Math.min(10, moveTell - 1);
+		track(target, t, lock);
 		Vec3 h = heart(), feet = position();
 		if (t == 0) { Fx.sound(level, h, SoundEvents.HONEY_BLOCK_SLIDE, 1.4F, .5F); Fx.sound(level, h, SoundEvents.WOOD_HIT, 1, .4F); }
 		if (t < moveTell) {
 			// Its heart bulges and weeps sap.
 			if (t % 2 == 0) Vfx.emit(level, ParticleTypes.DRIPPING_HONEY, h, 2, .25, 0);
 			if (t % 3 == 0) Motes.glows(level, h, 2, .3, SAP_TINT, .25, 12, Vec3.ZERO, .01);
-			if (t < moveTell - SAP_LOCK && t % 4 == 0) lane(level, aim, SAP_FROM, clear(level, aim, SAP_TO), SAP_HALF, COLOR, 5);
-			if (t == moveTell - SAP_LOCK) {
-				reach = clear(level, aim, SAP_TO);
-				lane(level, aim, SAP_FROM, reach, SAP_HALF, ACCENT, SAP_LOCK + SAP_RUN + 2);
+			if (t == moveTell - lock) {
+				sapSource = feet;
+				for (int i = 0; i < 2; i++) {
+					double angle = aim + (i == 0 ? -16 : 16);
+					runoffs[i] = clear(level, angle, SAP_TO);
+					Vec3 f = ahead(angle);
+					Omen.BLOOM.path(level, feet.add(f.scale(SAP_FROM)), feet.add(f.scale(runoffs[i])), SAP_HALF,
+						Height.FULL, SAP_TINT, lock + SAP_RUN + 1, false);
+				}
 				Fx.sound(level, h, SoundEvents.HONEY_BLOCK_PLACE, 1.4F, .5F);
 			}
 			return;
 		}
 		int k = t - moveTell;
 		if (k >= SAP_RUN) { if (k % 3 == 0) Vfx.emit(level, ParticleTypes.DRIPPING_HONEY, h, 1, .2, 0); return; }
-		// The gush runs out down the lane, holding fast whoever it washes over.
-		double was = Math.min(reach, front(k, SAP_SPEED, SAP_FROM)), now = Math.min(reach, front(k + 1, SAP_SPEED, SAP_FROM));
 		if (k == 0) {
 			Fx.sound(level, h, SoundEvents.HONEY_DRINK, 1.6F, .5F);
 			Fx.sound(level, h, SoundEvents.HONEY_BLOCK_BREAK, 1.4F, .6F);
 		}
-		Vec3 f = ahead(aim);
+		if (sapSource == null) return;
+		for (int i = 0; i < 2; i++) {
+			double angle = aim + (i == 0 ? -16 : 16);
+			gush(level, k, sapSource, angle, runoffs[i]);
+		}
+	}
+
+	private void gush(ServerLevel level, int k, Vec3 feet, double angle, double reach) {
+		double was = Math.min(reach, front(k, SAP_SPEED, SAP_FROM)), now = Math.min(reach, front(k + 1, SAP_SPEED, SAP_FROM));
+		Vec3 f = ahead(angle);
 		for (double d = was; d <= now; d += .5) {
 			Vec3 at = feet.add(f.scale(d)).add(0, .3, 0);
 			Vfx.emit(level, ParticleTypes.FALLING_HONEY, at.add(0, .5, 0), 3, SAP_HALF * .5, 0);
 			Motes.glows(level, at, 2, SAP_HALF * .4, SAP_TINT, .35, 14, new Vec3(0, -.01, 0), .02);
 		}
 		for (LivingEntity e : foes(level, feet, reach + 1)) {
-			double[] at = local(feet, aim, e.position());
+			double[] at = local(feet, angle, e.position());
 			if (onLane(at[0], at[1], SAP_FROM, now, SAP_HALF) && Math.abs(e.getY() - feet.y) < 2 && strike(level, e, SAP_DAMAGE)) {
 				MonsterMagic.root(level, e, SAP_HOLD);
 				Vfx.emit(level, ParticleTypes.LANDING_HONEY, e.position().add(0, .2, 0), 8, .4, 0);
@@ -755,9 +748,9 @@ public final class RootGuardian extends DungeonBoss {
 			tip = ground(level, feet.add(ahead(aim).scale(1.4)));
 			tipYaw = aim;
 			if (t % 2 == 0) heave(level, leg, 3);
-			if (t % 3 == 0) ElementFx.groundRing(level, tip.add(0, .05, 0), COLOR, .3, .6, .1, 4);
+			if (t % 3 == 0) Omen.BRIAR.field(level, tip, 0, CREEP_CATCH, Height.FLOOR, COLOR, 4, false);
 			if (t == moveTell - 4) {
-				ElementFx.groundRing(level, tip.add(0, .05, 0), ACCENT, .4, .8, .16, 8);
+				Omen.BRIAR.field(level, tip, 0, CREEP_CATCH, Height.FLOOR, ACCENT, 8, false);
 				Fx.sound(level, tip, SoundEvents.ROOTED_DIRT_HIT, 1.2F, .5F);
 			}
 			return;
@@ -775,10 +768,11 @@ public final class RootGuardian extends DungeonBoss {
 			return;
 		}
 		// The root runs under the floor after its prey, a mound of earth heaving along over it. It turns wide.
-		if (target != null) tipYaw = steer(tipYaw, yawFrom(tip, target.position()), CREEP_TURN);
+		// Surface in short bounds with a straight, jumpable last stride.
+		if (target != null && (t - moveTell) % 10 < 6) tipYaw = steer(tipYaw, yawFrom(tip, target.position()), CREEP_TURN * 1.54);
 		tip = ground(level, within(tip.add(ahead(tipYaw).scale(CREEP_SPEED)), leash() - 1));
 		heave(level, tip, 3);
-		if (t % 2 == 0) ElementFx.groundRing(level, tip.add(0, .05, 0), COLOR, .25, .55, .1, 3);
+		if (t % 2 == 0) Omen.BRIAR.field(level, tip, 0, CREEP_CATCH, Height.FLOOR, COLOR, 3, true);
 		if (t % 4 == 0) Fx.sound(level, tip, SoundEvents.ROOTED_DIRT_STEP, 1.2F, .6F);
 		if (t % 8 == 0) Fx.sound(level, tip, SoundEvents.SNIFFER_DIGGING, .8F, .8F);
 		for (LivingEntity e : foes(level, tip, CREEP_CATCH + 1)) {
@@ -834,82 +828,6 @@ public final class RootGuardian extends DungeonBoss {
 		moveLeft = Math.min(moveLeft, CREEP_RECOVER);
 	}
 
-	// ------------------------------------------------------------------ thorns: burst out along spokes all round it
-
-	private void thorns(ServerLevel level, int t, LivingEntity target) {
-		face(aim);
-		Vec3 feet = position();
-		int second = moveTell + THORNS_RUN + THORNS_SECOND;
-		if (t == 0) {
-			spokeOffset = 0;
-			Fx.sound(level, feet, SoundEvents.SWEET_BERRY_BUSH_PLACE, 1.4F, .5F);
-			Fx.sound(level, feet, SoundEvents.WOOD_HIT, 1.2F, .5F);
-		}
-		if (t < moveTell) {
-			// It hunches and its bark bristles, and lines split the floor out from it where the thorns will run.
-			bristle(level, t);
-			spokes(level, t, moveTell);
-			return;
-		}
-		int k = t - moveTell;
-		if (k < THORNS_RUN) { run(level, k); return; }
-		if (phase < 3 || t >= second + THORNS_RUN) return;
-		// In its last phase it bristles again at once, and the next thorns run out between the first.
-		if (t == moveTell + THORNS_RUN) { struck.clear(); spokeOffset = 180.0 / THORNS_SPOKES; Fx.sound(level, feet, SoundEvents.SWEET_BERRY_BUSH_PLACE, 1.4F, .7F); }
-		if (t < second) { bristle(level, t); spokes(level, t - moveTell - THORNS_RUN, THORNS_SECOND); return; }
-		run(level, t - second);
-	}
-
-	private void bristle(ServerLevel level, int t) {
-		if (t % 2 != 0) return;
-		Vec3 feet = position();
-		Vfx.emit(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState()), feet.add(0, 1.4, 0), 3, .6, .05);
-		Vfx.emit(level, ParticleTypes.CRIT, feet.add(0, 1.2, 0), 2, .7, .05);
-	}
-
-	/** The spokes on the floor through a tell of {@code tell} ticks, {@code t} in: following lines, then fixed bright ones. */
-	private void spokes(ServerLevel level, int t, int tell) {
-		int lock = Math.min(6, tell - 2);
-		if (t < tell - lock ? t % 4 != 0 : t != tell - lock) return;
-		boolean fixed = t >= tell - lock;
-		Vec3 feet = position().add(0, .1, 0);
-		for (int i = 0; i < THORNS_SPOKES; i++) {
-			Vec3 d = ahead(aim + spokeOffset + i * 360.0 / THORNS_SPOKES);
-			ElementFx.ray(level, feet.add(d.scale(THORNS_FROM)), feet.add(d.scale(THORNS_REACH)), fixed ? ACCENT : COLOR, fixed ? .16 : .1, fixed ? lock + THORNS_RUN + 1 : 5);
-		}
-		if (fixed) {
-			ElementFx.crack(level, position(), 2, lock + 4);
-			Fx.sound(level, feet, SoundEvents.SWEET_BERRY_BUSH_BREAK, 1.4F, .5F);
-		}
-	}
-
-	/** The thorns' front running out along every spoke, {@code k} ticks after they set off. */
-	private void run(ServerLevel level, int k) {
-		Vec3 feet = position();
-		double was = k == 0 ? THORNS_FROM - .5 : Math.min(THORNS_REACH, front(k, THORNS_SPEED, THORNS_FROM)), now = Math.min(THORNS_REACH, front(k + 1, THORNS_SPEED, THORNS_FROM));
-		if (k == 0) {
-			Fx.sound(level, feet, SoundEvents.THORNS_HIT, 1.6F, .6F);
-			Fx.sound(level, feet, SoundEvents.EVOKER_FANGS_ATTACK, 1.2F, .7F);
-		}
-		if (k % 2 == 0) Fx.sound(level, feet, SoundEvents.SWEET_BERRY_BUSH_BREAK, 1.2F, .6F + k * .05F);
-		for (int i = 0; i < THORNS_SPOKES; i++) {
-			Vec3 d = ahead(aim + spokeOffset + i * 360.0 / THORNS_SPOKES);
-			for (double r = Math.max(THORNS_FROM, was); r <= now; r += .6) {
-				Vec3 at = ground(level, feet.add(d.scale(r)));
-				ElementFx.ray(level, at, at.add(d.scale(.15)).add(0, .9 + level.getRandom().nextDouble() * .7, 0), BARK, .1, 8);
-				Vfx.emit(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState()), at.add(0, .4, 0), 2, .2, .05);
-			}
-		}
-		for (LivingEntity e : foes(level, feet, THORNS_REACH + 1)) {
-			double[] at = local(feet, aim, e.position());
-			double along = spoke(at[0], at[1], THORNS_SPOKES, spokeOffset, THORNS_HALF), dy = e.getY() - feet.y;
-			if (along >= THORNS_FROM - .5 && along <= now && dy > -.5 && dy < THORNS_HEIGHT && strike(level, e, THORNS_DAMAGE)) {
-				throwFrom(e, feet, .3, .45);
-				Vfx.emit(level, ParticleTypes.CRIT, e.position().add(0, 1, 0), 8, .3, .1);
-			}
-		}
-	}
-
 	// ------------------------------------------------------------------ uprooting: its legs torn out of the floor and a charge
 
 	private void uproot(ServerLevel level, int t, LivingEntity target) {
@@ -935,16 +853,15 @@ public final class RootGuardian extends DungeonBoss {
 
 	/** Its legs tearing free while it turns after its prey, {@code t} into a wind-up of {@code tell}; the lane it will run fixed near the end. */
 	private void aimCharge(ServerLevel level, int t, int tell, LivingEntity target) {
-		track(target, t, tell, UPROOT_LOCK);
+		int lock = Math.min(tell - 1, 11);
+		track(target, t, tell, lock);
 		Vec3 feet = position();
 		double most = CHARGE_SPEED * CHARGE_TICKS + 1;
 		if (t % 2 == 0) for (int s = -1; s <= 1; s += 2) heave(level, feet.add(ahead(getYRot() + 90 * s).scale(.45)), 3);
 		if (t % 5 == 0) Fx.sound(level, feet, SoundEvents.ROOTS_BREAK, 1.2F, .5F + t * .02F);
-		if (t < tell - UPROOT_LOCK) { if (t % 4 == 0) lane(level, aim, .5, clear(level, aim, most), CHARGE_HALF, COLOR, 5); }
-		else if (t == tell - UPROOT_LOCK) {
+		if (t == tell - lock) {
 			reach = clear(level, aim, most);
-			lane(level, aim, .5, reach, CHARGE_HALF, ACCENT, UPROOT_LOCK + 6);
-			ElementFx.crack(level, feet, 1.5, UPROOT_LOCK + 6);
+			lane(level, aim, .5, reach, CHARGE_HALF, ACCENT, lock + 6);
 			Fx.sound(level, feet, SoundEvents.WOOD_FALL, 1.4F, .5F);
 		}
 	}
@@ -978,7 +895,7 @@ public final class RootGuardian extends DungeonBoss {
 		setDeltaMovement(f.x * CHARGE_SPEED, getDeltaMovement().y, f.z * CHARGE_SPEED);
 		charged += CHARGE_SPEED;
 		heave(level, feet, 4);
-		if (k % 2 == 0) ElementFx.crack(level, feet, 1, 12);
+		if (k % 2 == 0) Omen.FAULT.path(level, feet.subtract(f.scale(.6)), feet.add(f.scale(1.8)), CHARGE_HALF, Height.FULL, COLOR, 7, true);
 		if (k % 3 == 0) Fx.sound(level, feet, SoundEvents.RAVAGER_STEP, 1.4F, .5F);
 		for (LivingEntity e : foes(level, feet, 3)) {
 			double[] at = local(feet, aim, e.position());
@@ -1008,7 +925,7 @@ public final class RootGuardian extends DungeonBoss {
 			Motes.glows(level, crown, n, .8, POLLEN_TINT, .25, 14, new Vec3(0, -.03, 0), .03);
 			if (t % 4 == 0) Fx.sound(level, crown, SoundEvents.AZALEA_LEAVES_HIT, 1.2F, .6F + t * .03F);
 			if (t == moveTell - 6) {
-				ElementFx.groundRing(level, feet.add(0, .05, 0), POLLEN_TINT, CLOUD_RADIUS - .25, CLOUD_RADIUS, .16, 8);
+				Omen.SPORE.field(level, feet, 0, CLOUD_RADIUS, Height.FULL, POLLEN_TINT, 8, false);
 				Fx.sound(level, crown, SoundEvents.CHERRY_LEAVES_BREAK, 1.4F, .5F);
 			}
 			return;
@@ -1051,14 +968,13 @@ public final class RootGuardian extends DungeonBoss {
 				marks.clear();
 				for (LivingEntity e : marked) if (e.isAlive() && e.level() == level) marks.add(ground(level, e.position()));
 				for (int tries = 0; marks.size() < drops && tries < 40; tries++) {
-					double a = level.getRandom().nextDouble() * Math.PI * 2, d = 2.5 + level.getRandom().nextDouble() * 7;
+				double a = Math.toRadians(aim + 90 + tries * 137.5), d = 3.5 + tries * 1.2 % 6;
 					Vec3 at = ground(level, within(feet.add(ElementFx.flatDir(a).scale(d)), leash() - 2));
 					if (marks.stream().allMatch(m -> flat(m, at) > CANOPY_RADIUS * 1.6)) marks.add(at);
 				}
 				for (int i = 0; i < marks.size(); i++) {
 					Vec3 at = marks.get(i);
 					shadow(level, at, ACCENT, CANOPY_LOCK + i * CANOPY_EVERY + 2);
-					Sigils.target(level, at.add(0, .06, 0), ACCENT, (float) CANOPY_RADIUS, CANOPY_LOCK + i * CANOPY_EVERY + 2);
 				}
 				Fx.sound(level, crown, SoundEvents.WOOD_BREAK, 1.4F, .5F);
 			}
@@ -1071,7 +987,8 @@ public final class RootGuardian extends DungeonBoss {
 		for (LivingEntity e : foes(level, at, CANOPY_RADIUS + 1))
 			if (flat(e.position(), at) <= CANOPY_RADIUS && e.getY() - at.y > -.5 && e.getY() - at.y < 2.5 && strike(level, e, CANOPY_DAMAGE))
 				Effects.push(e, new Vec3(0, -.2, 0));
-		ElementFx.ray(level, at.add(0, 7, 0), at, BARK, .4, 5);
+		Omen.BRIAR.tube(level, at.add(0, 7, 0), at, .69, BARK, 7, true);
+		Omen.FAULT.field(level, at, 0, CANOPY_RADIUS, Height.FULL, ACCENT, 9, true);
 		ElementFx.earthImpact(level, at, 1.3);
 		ElementFx.stoneShards(level, at.add(0, .2, 0), ElementFx.groundBlock(level, at), 10, .35);
 		Vfx.emit(level, ParticleTypes.PALE_OAK_LEAVES, at.add(0, 1, 0), 18, 1, .1);
@@ -1082,7 +999,7 @@ public final class RootGuardian extends DungeonBoss {
 
 	/** A bough's shadow on the floor at {@code at}. */
 	private void shadow(ServerLevel level, Vec3 at, int color, int lifetime) {
-		ElementFx.groundRing(level, at.add(0, .05, 0), color, CANOPY_RADIUS - .3, CANOPY_RADIUS, color == ACCENT ? .2 : .1, lifetime);
+		Omen.BLOOM.field(level, at, 0, CANOPY_RADIUS, Height.FULL, color, lifetime, false);
 		Vfx.emit(level, ParticleTypes.PALE_OAK_LEAVES, at.add(0, 4, 0), 2, .8, 0);
 	}
 
@@ -1206,25 +1123,23 @@ public final class RootGuardian extends DungeonBoss {
 		if (left % 4 == 0) ElementFx.swirl(level, c, 1.8, tall + 1, 2, COLOR, ACCENT);
 		if (left % 2 == 0) heave(level, c.add(ElementFx.flatDir(left * .7).scale(1.2)), 3);
 		Motes.glows(level, heart(), 1, .2, ACCENT, .3, 10, new Vec3(0, .05, 0), .02);
-		if (left % 10 == 0 && left > 20) ElementFx.groundRing(level, c.add(0, .05, 0), COLOR, SHIFT_REACH - .3, SHIFT_REACH, .14, 10);
 		if (left == 50) Fx.sound(level, c, SoundEvents.ROOTED_DIRT_BREAK, 1.6F, .5F);
 		if (left == 40) Fx.sound(level, c, SoundEvents.WOOD_FALL, 1.6F, .4F);
 		if (left == 30) Fx.sound(level, c, SoundEvents.RAVAGER_ROAR, 1.4F, .5F);
 		if (left == 20) {
 			setState(SLAMMING, true);
-			ElementFx.groundRing(level, c.add(0, .05, 0), ACCENT, SHIFT_REACH - .3, SHIFT_REACH, .24, 18);
-			ElementFx.crack(level, c, SHIFT_REACH, 20);
+			Omen.BRIAR.field(level, c, 0, SHIFT_REACH, Height.FULL, ACCENT, 17, false);
 			Fx.sound(level, c, SoundEvents.MANGROVE_ROOTS_HIT, 1.6F, .5F);
 		}
 		if (left != 4) return;
 		setState(SLAMMING, false);
 		for (LivingEntity t : foes(level, c, SHIFT_REACH))
 			if (flat(t.position(), c) <= SHIFT_REACH && Math.abs(t.getY() - c.y) < 2.5) { hurt(level, t, SHIFT_DAMAGE); throwFrom(t, c, 1.4, .5); }
-		ElementFx.groundRing(level, c.add(0, .05, 0), COLOR, .5, SHIFT_REACH + .5, .3, 14);
+		Omen.BRIAR.field(level, c, 0, SHIFT_REACH, Height.FULL, COLOR, 12, true);
 		ElementFx.earthImpact(level, c, 2.5);
 		for (int i = 0; i < 10; i++) {
 			Vec3 at = ground(level, c.add(ElementFx.flatDir(i * Math.PI / 5).scale(SHIFT_REACH * .75)));
-			ElementFx.ray(level, at, at.add(ElementFx.flatDir(i * Math.PI / 5).scale(.3)).add(0, 2.2, 0), BARK, .2, 12);
+			Omen.BRIAR.tube(level, at, at.add(ElementFx.flatDir(i * Math.PI / 5).scale(.3)).add(0, 2.2, 0), .4, BARK, 8, true);
 		}
 		Fx.sound(level, c, SoundEvents.ROOTS_BREAK, 2, .5F);
 		Fx.sound(level, c, SoundEvents.WOOD_BREAK, 1.8F, .4F);

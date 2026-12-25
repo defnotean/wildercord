@@ -71,6 +71,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.DungeonDanceGalleryTest"]
   },
+  "keeper-forms": {
+    "description": "Four vault keepers. Verify all 36 scripted contacts and clean escapes, including the flooded-pit and airborne caster height rules.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.KeeperDanceGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

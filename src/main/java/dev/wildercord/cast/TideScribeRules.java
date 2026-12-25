@@ -368,6 +368,11 @@ public final class TideScribeRules {
 		return distance > lo - 0.5 && distance <= hi + 0.5 && height > -1.5 && height < WAVE_HEIGHT;
 	}
 
+	/** A quiet sector of the rim stays dry as the inward rush closes. */
+	public static boolean onTide(double along, double distance) {
+		return along >= distance * Math.cos(Math.toRadians(149));
+	}
+
 	/** Whether its burst up out of the water catches someone {@code dx},{@code dz} from the spot and {@code height} above the floor. */
 	public static boolean burst(double dx, double dz, double height) {
 		return dx * dx + dz * dz <= DIVE_RADIUS * DIVE_RADIUS && height > -1.5 && height < 3.5;

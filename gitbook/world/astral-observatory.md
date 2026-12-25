@@ -96,16 +96,16 @@ each one has its own pose, sounds and marks on the floor.
 
 | Move | From | What it does | Counter |
 |---|---|---|---|
-| **Volley** | Phase 1 | Fans out homing shards, one every quarter second: 3 in phase 1, 4 in phase 2, 5 in phase 3 | Knock them back into it. Each one takes 16 off its shield |
-| **Lance** | Phase 1 | A thread of light runs from it to you, then it throws a spear of shards along it. The aim locks a quarter second before the throw | Step off the line. Or knock the spear back to break its shield outright. It lurches after throwing. In phase 3 a second spear follows |
-| **Plunge** | Phase 1 | Rises 9 blocks while a ring 6 blocks wide follows you across the floor, then drops onto it | Leave the ring. It lies on the floor for **2 seconds** (1.5 in phase 3), and blades reach it through its shield. From phase 2 the landing sends out a ring wave to jump; in phase 3 it bounces once |
-| **Nova** | Phase 1 | Sends rings out across the floor, each with a chime: a low ring at your feet or a high one at your head | Jump the low ring, crouch under the high one. 1 ring in phase 1, 2 in phase 2, 3 faster rings in phase 3 |
-| **Gaze** | Phase 2 | Its eye opens and a beam stares after you for 2 seconds, searing and setting you alight | Outrun its turn, or put a pillar between you |
-| **Cage** | Phase 2 | A ring opens under you and 6 shards (8 in phase 3) close in on it, shutting in under a second | Slip out before it shuts |
-| **Starfall** | Phase 3 | Marks open under up to four players and four more about the room, and stars come down on them | Keep off the marks. It likes this move when you're up on a pillar or hiding |
-| **Horizon** | Phase 3 | Swallows the light. For nearly 2 seconds everything within 12 blocks is dragged toward a grinding ring, then the floor within 4 blocks of the middle caves in | Walk out against the pull and get clear before it caves in |
-| **Gathering** | Shield broken | Threads of light run to the shards it shed, and they fly home in straight lines. Every one that gets home brings its shield back sooner | Keep out of their lines, tread the shards to dust first, or knock them back |
-| **Lash** | Shield broken | Its tendrils whip round it, reaching 3.5 blocks | Back out of reach. Afterwards it hangs limp and takes **50% more** on top of being open. In phase 3 a second whip comes round the other way |
+| **Volley** | Phase 1 | Alternating arms loose a fan of homing crystals above and below the eye | Swing as a shard reaches you to knock 16 off its shield |
+| **Lance** | Phase 1 | Crystals gather into a straight spear. Its course holds steady after a short aim | Sidestep the glint or knock the spear back to break the shield |
+| **Plunge** | Phase 1 | A falling shadow settles as the Star-Eater climbs | Leave the shadow and strike through its shield when it lands. Jump the landing wave from phase 2. It bounces once in phase 3 |
+| **Nova** | Phase 1 | A five-pointed star opens low, a high corona follows, then a second star opens in the gaps | Jump, crouch, then jump again. The second star turns 36 degrees |
+| **Gaze** | Phase 2 | The pupil snaps toward you between flashes and holds still before each burn | Move sideways as the pupil locks or stand behind a pillar |
+| **Cage** | Phase 2 | Crystal teeth appear around the player before sliding straight toward the center | Slip out between the teeth before they meet |
+| **Starfall** | Phase 3 | The vault sheds stars over up to four challengers and four more spots around its prey | Leave the falling dust and watch the gaps between the impacts |
+| **Horizon** | Phase 3 | Two dark bands sink into your starting position, then the center and five arms erupt | Cross into a spent band and stand between the last arms |
+| **Gathering** | Shield broken | Scattered crystals pull free of the floor and return to the eye | Tread on them before the recall or bat them away to delay the shield |
+| **Lash** | Shield broken | Two arms cut in opposite directions as the star moves | Dodge past the first flank, then clear the second sweep. A limp Star-Eater takes **50% more** damage |
 
 **Its spells.** It casts now and then between its moves, but never while its shield is broken. Each spell is named on
 the boss bar and lands 1.4 seconds after its circle opens.
@@ -118,10 +118,8 @@ the boss bar and lands 1.4 seconds after its circle opens.
 
 **What each phase changes.**
 
-- **Phase 2** adds the Gaze and the Cage, two rings to each Nova and a ring wave to each landing, and it rests less
-  between moves.
-- **Phase 3** adds Starfall and Horizon. Half the time it makes its moves in pairs, with shorter tells. It throws two
-  spears and lashes twice, bounces on its plunge, lies on the floor for less time and waits less between its big moves.
+- **Phase 2** adds Gaze and Cage, a wave on landing, and shorter rests.
+- **Phase 3** adds Starfall and Horizon. The Star-Eater can link attacks, throw a second spear or bounce off a landing. Its recovery on the floor shortens.
 
 **The eclipse.** At each phase change it can't be hurt for **3 seconds**. It rises with its eye blazing and draws in
 everything within 12 blocks, then everyone within 6 blocks is hurt and flung away as a stronger shield bursts open.

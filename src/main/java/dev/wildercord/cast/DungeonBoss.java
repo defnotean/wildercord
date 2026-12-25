@@ -1,5 +1,6 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.content.RuneItem;
 import dev.wildercord.content.dungeons.DungeonAltarBlockEntity;
 import dev.wildercord.player.Spellbooks;
@@ -115,6 +116,23 @@ public abstract class DungeonBoss extends Monster {
 	protected int move, moveTell, moveSince, moveLeft;
 	/** Whoever it began its move under way at. */
 	protected LivingEntity moveTarget;
+
+	protected EncounterExchange dance;
+	private int danceMove;
+
+	/** Start a fixed cast on the arena floor. A reactive move owns its own
+	 * timer instead. Chained selections always discard the preceding field. */
+	protected boolean perform(ServerLevel level, String keeper, int id, LivingEntity target, double height) {
+		dance = null;
+		var pattern = KeeperDance.of(keeper, id);
+		if (pattern == null) return false;
+		Vec3 base = home == null ? position() : Vec3.atBottomCenterOf(home);
+		danceMove = id;
+		dance = EncounterExchange.grounded(pattern, level, this, target, base, leash(), color(), height);
+		pose(id, pattern.contact(0), pattern.duration());
+		return true;
+	}
+
 	private Component shownName;
 	/** Every player who has hurt it (saved), for their share of its loot. */
 	private final Set<UUID> fighters = new LinkedHashSet<>();
@@ -541,6 +559,7 @@ public abstract class DungeonBoss extends Monster {
 	 * pose. Called again during a move, it goes on into the new one from its start.
 	 */
 	protected void pose(int move, int tell, int length) {
+		if (move != danceMove) dance = null;
 		this.move = move;
 		this.moveTell = tell;
 		this.moveSince = 0;
@@ -552,6 +571,7 @@ public abstract class DungeonBoss extends Monster {
 
 	/** Its move under way stops without anything more. */
 	private void endMove() {
+		dance = null;
 		move = 0;
 		moveLeft = 0;
 		moveSince = 0;

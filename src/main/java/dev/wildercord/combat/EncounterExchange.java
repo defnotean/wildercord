@@ -44,7 +44,7 @@ public final class EncounterExchange {
     private final EncounterPattern pattern;
     private final Vec3 start, mark, center, forward;
     private final int color;
-    private final double radius;
+    private final double radius, altitude;
     private StrikeCue cue;
     private Vec3 step;
     private int index;
@@ -56,8 +56,26 @@ public final class EncounterExchange {
 
     public EncounterExchange(EncounterPattern pattern,ServerLevel level,Mob owner,LivingEntity target,
                              Vec3 center,double radius,int color,Vec3 initialDirection) {
+        this(pattern,level,owner,target,center,radius,color,initialDirection,Double.NaN);
+    }
+
+    /** Hovering casters write the pattern on the floor, or on the
+     * surface of the flood. Airborne body height is independent of it. */
+    public static EncounterExchange grounded(EncounterPattern pattern,ServerLevel level,Mob owner,
+                                              LivingEntity target,Vec3 center,double radius,int color,double height) {
+        if(!Double.isFinite(height)) throw new IllegalArgumentException("height");
+        return new EncounterExchange(pattern,level,owner,target,center,radius,color,bearing(owner,target),height);
+    }
+
+    private Vec3 project(Vec3 p) {
+        return Double.isNaN(altitude)?p:new Vec3(p.x,altitude,p.z);
+    }
+
+    private EncounterExchange(EncounterPattern pattern,ServerLevel level,Mob owner,LivingEntity target,
+                              Vec3 center,double radius,int color,Vec3 initialDirection,double height) {
         this.pattern=pattern;
-        start=owner.position();
+        altitude=height;
+        start=project(owner.position());
         mark=new Vec3(target.getX(),start.y,target.getZ());
         this.center=center;
         this.radius=radius;
@@ -82,13 +100,15 @@ public final class EncounterExchange {
 
     private void warn(ServerLevel level,Mob owner,LivingEntity target) {
         var beat=pattern.beats().get(index);
-        Vec3 aim=beat.anchor()==EncounterPattern.Anchor.RETARGET?bearing(owner,target):forward;
+        // A lost target cannot move the next hazard or crash a chained cast.
+        boolean track=target!=null && target.isAlive() && target.level()==level;
+        Vec3 aim=track && beat.anchor()==EncounterPattern.Anchor.RETARGET?bearing(owner,target):forward;
         var origin=switch(beat.anchor()) {
             case START -> start;
             case MARK -> mark;
-            case ARENA -> center;
-            case FOOT -> owner.position();
-            case RETARGET -> new Vec3(target.getX(),owner.getY(),target.getZ());
+            case ARENA -> project(center);
+            case FOOT -> project(owner.position());
+            case RETARGET -> track?project(new Vec3(target.getX(),owner.getY(),target.getZ())):mark;
         };
         cue=new StrikeCue(origin,aim,beat.field());
         step=cue.point(beat.stepAcross(),beat.stepAlong(),0).subtract(origin);

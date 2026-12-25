@@ -2,6 +2,7 @@ package dev.wildercord.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.cast.DungeonBoss;
+import dev.wildercord.cast.KeeperDance;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -15,6 +16,7 @@ public abstract class DungeonBossRenderer<T extends DungeonBoss> extends Cullabl
     private final BeastRig rig;
     private final float size;
     private final int last;
+    private final String keeper;
 
     protected DungeonBossRenderer(EntityRendererProvider.Context context,String stem,float scale,float shadow,int lastAttack) {
         super(context);
@@ -22,6 +24,7 @@ public abstract class DungeonBossRenderer<T extends DungeonBoss> extends Cullabl
         size=scale;
         shadowRadius=shadow;
         last=lastAttack;
+        keeper=stem;
     }
 
     @Override protected AABB cullingBounds(T e,float partial) {
@@ -59,6 +62,8 @@ public abstract class DungeonBossRenderer<T extends DungeonBoss> extends Cullabl
 
     protected BeastRig.Action pose(DungeonBossRenderState s) {
         if(s.deathTime>0) return new BeastRig.Action("die",Math.min(.81F,s.deathTime/40),Math.min(1,s.deathTime/8));
+        var pattern=KeeperDance.of(keeper,s.move);
+        if(pattern!=null) return BeastRig.beat(pattern,s.since);
         if(s.move>last || s.exposed>.03F && s.move==0 && s.casting<.12F)
             return new BeastRig.Action("open",.54F+.11F*Mth.sin(s.ageInTicks*.21F),s.move>last?1:s.exposed);
         if(s.move>0) return BeastRig.move(s.move,s.since,s.tell);

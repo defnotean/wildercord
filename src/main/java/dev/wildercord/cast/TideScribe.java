@@ -1,5 +1,7 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.content.SigilOption;
 import dev.wildercord.content.dungeons.DungeonAltarBlock;
 import dev.wildercord.content.dungeons.DungeonBlocks;
@@ -623,7 +625,14 @@ public class TideScribe extends DungeonBoss {
 		from = position();
 		goal = position();
 		entityData.set(DATA_GO, 0.0F);
-		pose(move, TideScribeRules.tell(move), TideScribeRules.length(move, phase));
+		if (perform(level, "tide_scribe", move, target, move == TideScribeRules.BREAKER ? waveBase() : floorY())) {
+			goal = null;
+			setDeltaMovement(Vec3.ZERO);
+			Fx.sound(level, position(), move == TideScribeRules.BREAKER ? SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE
+				: SoundEvents.BOOK_PAGE_TURN, 1.6F, 0.58F);
+		} else {
+			pose(move, TideScribeRules.tell(move), TideScribeRules.length(move, phase));
+		}
 	}
 
 	/** Into the second go of the move under way: a fresh tell of {@code tell} ticks, {@code length} in all, off the other hand. */
@@ -734,14 +743,6 @@ public class TideScribe extends DungeonBoss {
 		yHeadRot = yaw;
 	}
 
-	/** Its aim follows {@code target} until {@code lock} ticks before the blow at {@code tell}, then holds. */
-	private void track(int t, int tell, int lock, LivingEntity target) {
-		if (target != null && t <= tell - lock) {
-			aim = yawTo(target.position());
-		}
-		turnTo(aim);
-	}
-
 	/** The pit floor's height. */
 	private double floorY() {
 		return home.getY();
@@ -775,15 +776,15 @@ public class TideScribe extends DungeonBoss {
 			pose(TideScribeRules.SURFACED, 0, TideScribeRules.length(TideScribeRules.SURFACED, phase));
 			return;
 		}
+		if (dance != null) {
+			tidalStroke(level, move, t, target);
+			return;
+		}
 		int tell = moveTell;
 		switch (move) {
-			case TideScribeRules.QUILLS -> quills(level, t, tell, target);
 			case TideScribeRules.SCRIPT -> script(level, t, tell, target);
 			case TideScribeRules.WHIRLPOOL -> whirlpool(level, t, tell, target);
 			case TideScribeRules.RIPTIDE -> riptide(level, t, tell, target);
-			case TideScribeRules.INK -> ink(level, t, tell, target);
-			case TideScribeRules.PAGES -> pages(level, t, tell, target);
-			case TideScribeRules.BREAKER -> breaker(level, t, tell, target);
 			case TideScribeRules.DIVE -> dive(level, t, tell, target);
 			case TideScribeRules.TIDE_CALL -> tideCall(level, t, tell, target);
 			case TideScribeRules.BOWED -> bowed(level, t);
@@ -804,63 +805,30 @@ public class TideScribe extends DungeonBoss {
 		return new Vec3(at.x, surface(), at.z);
 	}
 
-	/**
-	 * The volley: it draws its quill back and the lanes the quills will fly down are drawn on the floor before it, following its
-	 * prey until they hold still a moment before it throws. In its third phase it throws again from the other hand, down the gaps.
-	 */
-	private void quills(ServerLevel level, int t, int tell, LivingEntity target) {
-		int n = TideScribeRules.QUILL_LANES[Math.min(3, phase)];
-		double spread = TideScribeRules.QUILL_SPREAD[Math.min(3, phase)];
-		double offset = again == 1 ? spread / 2 : 0;
-		Vec3 hand = position().add(0, 1.2, 0);
-		goal = position();
-		if (t < tell) {
-			track(t, tell, TideScribeRules.QUILL_LOCK, target);
-			boolean locked = t > tell - TideScribeRules.QUILL_LOCK;
-			if (t == 0) {
-				Fx.sound(level, hand, SoundEvents.ENCHANTMENT_TABLE_USE, 1.2F, 1.5F);
-				Fx.sound(level, hand, SoundEvents.BOOK_PAGE_TURN, 1.4F, 0.8F);
+	private void tidalStroke(ServerLevel level, int move, int t, LivingEntity target) {
+		turnTo(aim);
+		var hit = dance.advance(level, this, target, t + 1);
+		if (hit == null) return;
+		struck.clear();
+		double strength = switch (move) {
+			case TideScribeRules.QUILLS -> TideScribeRules.QUILL_DAMAGE;
+			case TideScribeRules.PAGES -> TideScribeRules.PAGE_DAMAGE;
+			case TideScribeRules.INK -> TideScribeRules.INK_DAMAGE;
+			default -> TideScribeRules.BREAKER_DAMAGE;
+		};
+		Fx.sound(level, position(), switch (move) {
+			case TideScribeRules.QUILLS -> SoundEvents.GLOW_INK_SAC_USE;
+			case TideScribeRules.PAGES -> SoundEvents.BOOK_PAGE_TURN;
+			case TideScribeRules.INK -> SoundEvents.SQUID_SQUIRT;
+			default -> SoundEvents.PLAYER_SPLASH_HIGH_SPEED;
+		}, 1.6F, 0.78F + hit.index() * 0.23F);
+		for (LivingEntity p : prey(level)) {
+			if (!hit.hits(p) || !strike(level, p, hit.damage((float) strength), struck)) continue;
+			hit.impact(this, p);
+			if (move == TideScribeRules.INK && hit.index() == 1) {
+				p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, TideScribeRules.INK_BLIND, 0, false, true), this);
+				p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TideScribeRules.INK_SLOW, 0, false, true), this);
 			}
-			if (t == tell - TideScribeRules.QUILL_LOCK) {
-				Fx.sound(level, hand, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.6F, 1.6F);
-			}
-			if (t % 2 == 0 || locked) {
-				for (int i = 0; i < n; i++) {
-					Vec3 dir = ahead((float) (aim + TideScribeRules.lane(i, n, spread, offset)));
-					Vec3 near = marked(position().add(dir.scale(TideScribeRules.QUILL_NEAR)));
-					Vec3 far = marked(position().add(dir.scale(TideScribeRules.QUILL_REACH)));
-					ElementFx.ray(level, near, far, locked ? ACCENT : COLOR, locked ? 0.07 : 0.035, 3);
-				}
-			}
-			Vfx.emit(level, ParticleTypes.ENCHANT, hand.add(ahead(aim + 90).scale(-0.6)), 3, 0.2, 0.3);
-			return;
-		}
-		if (t == tell) {
-			for (int i = 0; i < n; i++) {
-				Vec3 dir = ahead((float) (aim + TideScribeRules.lane(i, n, spread, offset)));
-				ElementFx.ray(level, hand, hand.add(dir.scale(TideScribeRules.QUILL_REACH)).add(0, -0.4, 0), ACCENT, 0.12, 6);
-				Vfx.fling(level, ParticleTypes.CRIT, hand.add(dir), dir, 1.6);
-				Vfx.emit(level, ParticleTypes.SQUID_INK, hand.add(dir.scale(1.2)), 3, 0.1, 0.05);
-			}
-			for (LivingEntity p : prey(level)) {
-				double dx = p.getX() - getX();
-				double dz = p.getZ() - getZ();
-				double h = p.getY() - floorY();
-				for (int i = 0; i < n; i++) {
-					Vec3 f = ahead((float) (aim + TideScribeRules.lane(i, n, spread, offset)));
-					if (TideScribeRules.quilled(dx * f.x + dz * f.z, dx * -f.z + dz * f.x, h)) {
-						if (strike(level, p, TideScribeRules.QUILL_DAMAGE, struck)) {
-							Vfx.emit(level, ParticleTypes.SQUID_INK, p.getBoundingBox().getCenter(), 6, 0.2, 0.05);
-						}
-						break;
-					}
-				}
-			}
-			Fx.sound(level, hand, SoundEvents.TRIDENT_THROW, 1.4F, 1.4F);
-			Fx.sound(level, hand, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.6F);
-		}
-		if (moveLeft == 1 && phase >= 3 && again == 0) {
-			secondGo(TideScribeRules.QUILLS, TideScribeRules.QUILL_AGAIN, TideScribeRules.QUILL_AGAIN + 6);
 		}
 	}
 
@@ -886,7 +854,6 @@ public class TideScribe extends DungeonBoss {
 			}
 			if (t == 0) {
 				Fx.sound(level, page, SoundEvents.BOOK_PAGE_TURN, 1.4F, 0.7F);
-				ElementFx.flatSigil(level, marked(position()), SigilOption.CIRCLE, COLOR, 3.0, tell, 0.06);
 			}
 			return;
 		}
@@ -918,15 +885,14 @@ public class TideScribe extends DungeonBoss {
 		}
 		if (target != null) {
 			for (int i = 0; i < scatter; i++) {
-				double a = random.nextDouble() * Math.PI * 2;
-				double r = 1.8 + random.nextDouble() * (TideScribeRules.GLYPH_SPREAD - 1.8);
-				words.add(onFloor(kept(target.getX() + Math.cos(a) * r, 0, target.getZ() + Math.sin(a) * r)));
+				// A broken pen spiral leaves a way out between the strokes.
+				double a = Math.toRadians(aim + 77 + i * 131 + (words == glyphs2 ? 90 : 0));
+				double r = Math.min(TideScribeRules.GLYPH_SPREAD, 2.8 + i * .43);
+				words.add(onFloor(kept(target.getX() - Math.sin(a) * r, 0, target.getZ() + Math.cos(a) * r)));
 			}
 		}
-		float size = (float) (TideScribeRules.GLYPH_RADIUS * 2);
 		for (Vec3 g : words) {
-			Sigils.target(level, g, COLOR, size, fuse);
-			ElementFx.flatSigil(level, g, SigilOption.STAR, ACCENT, size * 0.7, fuse, 0.08);
+			Omen.INK.field(level, g, 0, TideScribeRules.GLYPH_RADIUS, Height.FULL, COLOR, fuse, false);
 			Vfx.emit(level, ParticleTypes.SQUID_INK, g.add(0, 0.2, 0), 6, 0.4, 0.02);
 		}
 		if (!words.isEmpty()) {
@@ -951,8 +917,7 @@ public class TideScribe extends DungeonBoss {
 	private void burstWords(ServerLevel level, List<Vec3> words, Set<UUID> swing) {
 		List<LivingEntity> prey = prey(level);
 		for (Vec3 g : words) {
-			Sigils.flash(level, g.add(0, 0.6, 0), ACCENT, 2.5F);
-			ElementFx.groundRing(level, g, ACCENT, 0.2, TideScribeRules.GLYPH_RADIUS, 0.2, 6);
+			Omen.QUILL.field(level, g, 0, TideScribeRules.GLYPH_RADIUS, Height.FULL, ACCENT, 7, true);
 			Vfx.emit(level, ParticleTypes.SQUID_INK, g.add(0, 0.6, 0), 14, 0.5, 0.15);
 			Vfx.emit(level, ParticleTypes.END_ROD, g.add(0, 0.3, 0), 6, 0.3, 0.2);
 			for (LivingEntity p : prey) {
@@ -978,11 +943,13 @@ public class TideScribe extends DungeonBoss {
 		if (t == 0) {
 			aim = getYRot();
 			Fx.sound(level, top, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 1.6F, 0.8F);
-			ElementFx.groundRing(level, top.subtract(0, 0.08, 0), COLOR, TideScribeRules.WHIRL_RADIUS, TideScribeRules.WHIRL_CORE, 0.25, tell);
-			Sigils.target(level, top, ACCENT, (float) (TideScribeRules.WHIRL_CORE * 2), tell + TideScribeRules.WHIRL_TICKS);
+			Omen.MAELSTROM.field(level, top, TideScribeRules.WHIRL_CORE, TideScribeRules.WHIRL_RADIUS,
+				Height.FLOOR, COLOR, tell, false);
+			Omen.BREACH.field(level, top, 0, TideScribeRules.WHIRL_CORE, Height.FULL, ACCENT, tell + TideScribeRules.WHIRL_TICKS, false);
 		}
 		// Turning, slowly as it winds up and then fast.
-		float turn = t < tell ? t * 1.5F : tell * 1.5F + (t - tell) * 22F;
+		int spin = Math.max(0, t - tell);
+		float turn = t < tell ? t * 1.5F : tell * 1.5F + (spin <= 22 ? spin : 44 - spin) * 22F;
 		turnTo(aim + turn);
 		if (t < tell) {
 			double r = TideScribeRules.WHIRL_RADIUS * (1 - t / (double) tell);
@@ -1000,7 +967,7 @@ public class TideScribe extends DungeonBoss {
 		for (int i = 0; i < 4; i++) {
 			double frac = (k * 0.08 + i / 4.0) % 1.0;
 			double r = TideScribeRules.WHIRL_RADIUS * (1 - frac);
-			double a = k * 0.5 + frac * 6 + i * Math.PI / 2;
+			double a = (k <= 22 ? k : 44 - k) * 0.5 + frac * 6 + i * Math.PI / 2;
 			Vfx.emit(level, ParticleTypes.BUBBLE, top.add(Math.cos(a) * r, -0.2, Math.sin(a) * r), 2, 0.1, 0.02);
 		}
 		Vfx.emit(level, ParticleTypes.CURRENT_DOWN, top.add(0, -0.4, 0), 4, TideScribeRules.WHIRL_CORE * 0.5, 0.05);
@@ -1024,14 +991,14 @@ public class TideScribe extends DungeonBoss {
 					continue;
 				}
 				Vec3 n = in.scale(1 / d);
-				Vec3 round = new Vec3(-n.z, 0, n.x);
+				Vec3 round = new Vec3(-n.z, 0, n.x).scale(k <= 22 ? 1 : -1);
 				Effects.push(p, n.add(round.scale(0.6)).normalize().scale(drag * 2.5).subtract(p.getDeltaMovement().scale(0.5).multiply(1, 0, 1)));
 			}
 		}
 		// Its heart churns.
 		if (k % TideScribeRules.WHIRL_EVERY == TideScribeRules.WHIRL_EVERY / 2) {
 			struck.clear();
-			ElementFx.groundRing(level, top.subtract(0, 0.08, 0), ACCENT, 0.3, TideScribeRules.WHIRL_CORE, 0.3, 6);
+			Omen.MAELSTROM.field(level, top, 0, TideScribeRules.WHIRL_CORE, Height.FULL, ACCENT, 6, true);
 			Vfx.emit(level, ParticleTypes.BUBBLE_COLUMN_UP, top.add(0, -1.2, 0), 12, TideScribeRules.WHIRL_CORE * 0.5, 0.2);
 			Fx.sound(level, top, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.4F, 0.6F);
 			for (LivingEntity p : prey) {
@@ -1043,13 +1010,12 @@ public class TideScribe extends DungeonBoss {
 		}
 		if (phase >= 3) {
 			if (moveLeft == 10) {
-				ElementFx.groundRing(level, top, ACCENT, TideScribeRules.WHIRL_FLING, TideScribeRules.WHIRL_FLING, 0.3, 10);
-				Sigils.target(level, top, ACCENT, (float) (TideScribeRules.WHIRL_FLING * 2), 10);
+				Omen.SURGE.field(level, top, 0, TideScribeRules.WHIRL_FLING, Height.FULL, ACCENT, 10, false);
 				Fx.sound(level, top, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.8F, 1.2F);
 			}
 			if (moveLeft == 1) {
 				// Everything near its heart is thrown back out.
-				ElementFx.groundRing(level, top, ACCENT, 0.5, TideScribeRules.WHIRL_FLING + 2, 0.4, 8);
+				Omen.BREACH.field(level, top, 0, TideScribeRules.WHIRL_FLING, Height.FULL, ACCENT, 8, true);
 				Vfx.radial(level, ParticleTypes.SPLASH, top, 30, 0.6);
 				Fx.sound(level, top, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.8F, 0.6F);
 				for (LivingEntity p : prey) {
@@ -1066,27 +1032,18 @@ public class TideScribe extends DungeonBoss {
 	}
 
 	/**
-	 * The riptide: it coils back and the lane it will tear down is drawn on the water, following its prey until it holds a moment
-	 * before it goes; then it races down it, sweeping whoever's in the lane along before it. In its third phase it turns at the
-	 * end and tears back again.
+	 * The shell plants itself against the current. Foam rises down its fixed heading.
+	 * In the last phase a second current turns back from the far end.
 	 */
 	private void riptide(ServerLevel level, int t, int tell, LivingEntity target) {
 		Vec3 dir = ahead(aim);
 		if (t < tell) {
-			track(t, tell, TideScribeRules.RIP_LOCK, target);
-			dir = ahead(aim);
+			turnTo(aim);
 			goal = position();
-			boolean locked = t > tell - TideScribeRules.RIP_LOCK;
-			if (!locked) {
+			if (t == 0) {
 				from = position();
-			}
-			if (t % 2 == 0 || locked) {
-				Vec3 side = new Vec3(-dir.z, 0, dir.x).scale(TideScribeRules.RIP_HALF);
-				Vec3 a = marked(from);
-				Vec3 b = marked(from.add(dir.scale(TideScribeRules.RIP_REACH)));
-				ElementFx.ray(level, a.add(side), b.add(side), locked ? ACCENT : COLOR, locked ? 0.07 : 0.04, 3);
-				ElementFx.ray(level, a.subtract(side), b.subtract(side), locked ? ACCENT : COLOR, locked ? 0.07 : 0.04, 3);
-				ElementFx.ray(level, a, b, COLOR, 0.02, 3);
+				Omen.SURGE.path(level, marked(from.add(dir.scale(.5))), marked(from.add(dir.scale(TideScribeRules.RIP_REACH))),
+					TideScribeRules.RIP_HALF, Height.FULL, ACCENT, tell + 1, false);
 			}
 			// Coiling back, the water boiling at its tail.
 			Vfx.emit(level, ParticleTypes.BUBBLE, position().subtract(dir.scale(0.9)).add(0, 0.4, 0), 3, 0.3, 0.06);
@@ -1103,6 +1060,7 @@ public class TideScribe extends DungeonBoss {
 			double front = Math.min(TideScribeRules.RIP_REACH, (k + 1) * 1.5);
 			goal = kept(from.x + dir.x * (front - 1.5), getY(), from.z + dir.z * (front - 1.5));
 			Vec3 at = marked(from.add(dir.scale(front)));
+			Omen.FIN.path(level, at.subtract(dir.scale(1.5)), at, TideScribeRules.RIP_HALF, Height.FULL, COLOR, 5, true);
 			Vfx.emit(level, ParticleTypes.SPLASH, at, 14, 0.8, 0.2);
 			Vfx.emit(level, ParticleTypes.BUBBLE, at.add(0, -0.4, 0), 6, 0.7, 0.1);
 			Vfx.fling(level, ParticleTypes.CLOUD, at, dir.add(0, 0.3, 0), 0.3);
@@ -1133,149 +1091,6 @@ public class TideScribe extends DungeonBoss {
 		}
 	}
 
-	/**
-	 * The ink: its head swells dark and the cone it will spray is drawn before it, following its prey until it holds; then a cloud
-	 * of ink bursts across it, blinding and slowing whoever it catches. Wider in its third phase. Its back is the safe side.
-	 */
-	private void ink(ServerLevel level, int t, int tell, LivingEntity target) {
-		goal = position();
-		boolean wide = phase >= 3;
-		double angle = wide ? TideScribeRules.INK_ANGLE_WIDE : TideScribeRules.INK_ANGLE;
-		Vec3 head = position().add(0, 1.6, 0);
-		if (t < tell) {
-			track(t, tell, TideScribeRules.INK_LOCK, target);
-			boolean locked = t > tell - TideScribeRules.INK_LOCK;
-			if (t % 3 == 0 || t == tell - TideScribeRules.INK_LOCK + 1) {
-				Vec3 base = marked(position());
-				Vec3 l = ahead((float) (aim - angle));
-				Vec3 r = ahead((float) (aim + angle));
-				int c = locked ? ACCENT : COLOR;
-				ElementFx.ray(level, base.add(l), base.add(l.scale(TideScribeRules.INK_REACH)), c, 0.05, 3);
-				ElementFx.ray(level, base.add(r), base.add(r.scale(TideScribeRules.INK_REACH)), c, 0.05, 3);
-				ElementFx.slash(level, base, new Vec3(0, 1, 0), ahead(aim), c, TideScribeRules.INK_REACH, Math.toRadians(angle * 2), 0.15, 0, 3);
-			}
-			Vfx.emit(level, ParticleTypes.SQUID_INK, head, 2 + t / 4, 0.15 + t * 0.01, 0.01);
-			if (t == 0) {
-				Fx.sound(level, head, SoundEvents.SQUID_SQUIRT, 0.8F, 1.6F);
-			}
-			if (t == tell - TideScribeRules.INK_LOCK) {
-				Fx.sound(level, head, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.6F, 0.5F);
-			}
-			return;
-		}
-		Vec3 f = ahead(aim);
-		if (t == tell) {
-			for (LivingEntity p : prey(level)) {
-				double dx = p.getX() - getX();
-				double dz = p.getZ() - getZ();
-				if (TideScribeRules.inked(dx * f.x + dz * f.z, dx * -f.z + dz * f.x, p.getY() - getY(), wide)
-					&& strike(level, p, TideScribeRules.INK_DAMAGE, struck)) {
-					p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, TideScribeRules.INK_BLIND, 0, false, true), this);
-					p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TideScribeRules.INK_SLOW, 0, false, true), this);
-				}
-			}
-			for (int i = -3; i <= 3; i++) {
-				Vec3 d = ahead((float) (aim + angle * i / 3.0));
-				Vfx.fling(level, ParticleTypes.SQUID_INK, head.add(d), d.add(0, -0.1, 0), 0.9);
-				Vfx.fling(level, ParticleTypes.SQUID_INK, head.add(d), d, 0.6);
-			}
-			Fx.sound(level, head, SoundEvents.SQUID_SQUIRT, 1.8F, 0.6F);
-			Fx.sound(level, head, SoundEvents.GLOW_INK_SAC_USE, 1.2F, 0.5F);
-		}
-		int k = t - tell;
-		if (k > 0 && k < 8) {
-			// The cloud hangs a moment over where it sprayed.
-			for (int i = 0; i < 3; i++) {
-				double a = aim + (random.nextDouble() * 2 - 1) * angle;
-				double r = 1.5 + random.nextDouble() * (TideScribeRules.INK_REACH - 1.5);
-				Vfx.emit(level, ParticleTypes.SQUID_INK, position().add(ahead((float) a).scale(r)).add(0, 1.0, 0), 4, 0.6, 0.02);
-			}
-		}
-	}
-
-	/**
-	 * The pages: it tears its pages out and they wheel round it in a ring, marked on the floor, cutting whoever stands in the ring
-	 * as they pass; inside the ring, close against it, is safe, and so is well outside. It drifts after its prey as they wheel.
-	 * In its third phase the ring draws in and then flies out across the floor at the end (jump it).
-	 */
-	private void pages(ServerLevel level, int t, int tell, LivingEntity target) {
-		Vec3 base = marked(position());
-		if (t < tell) {
-			goal = position();
-			if (target != null) {
-				turnTo(yawTo(target.position()));
-			}
-			if (t == 0) {
-				ElementFx.groundRing(level, base, COLOR, TideScribeRules.PAGE_INNER, TideScribeRules.PAGE_INNER, 0.12, tell + 4);
-				ElementFx.groundRing(level, base, COLOR, TideScribeRules.PAGE_OUTER, TideScribeRules.PAGE_OUTER, 0.12, tell + 4);
-				Fx.sound(level, base, SoundEvents.BOOK_PAGE_TURN, 1.6F, 0.6F);
-			}
-			if (t % 3 == 0) {
-				Fx.sound(level, position(), SoundEvents.BOOK_PAGE_TURN, 1.2F, 0.8F + t * 0.05F);
-			}
-			// Pages torn loose, fluttering out from its scroll.
-			Vfx.emit(level, ParticleTypes.ENCHANT, position().add(0, 1.3, 0), 4, 0.6, 0.4);
-			Vfx.emit(level, ParticleTypes.END_ROD, position().add(0, 1.3, 0), 1, 0.4, 0.05);
-			return;
-		}
-		int k = t - tell;
-		if (k < TideScribeRules.PAGES_TICKS) {
-			// It drifts after its prey as the ring wheels.
-			if (target != null) {
-				Vec3 to = new Vec3(target.getX() - getX(), 0, target.getZ() - getZ());
-				double d = to.length();
-				goal = d > 0.5 ? kept(getX() + to.x / d * 0.6, getY(), getZ() + to.z / d * 0.6) : position();
-			}
-			double mid = (TideScribeRules.PAGE_INNER + TideScribeRules.PAGE_OUTER) / 2;
-			for (int i = 0; i < 6; i++) {
-				double a = k * 0.35 + i * Math.PI / 3;
-				Vfx.emit(level, ParticleTypes.END_ROD, position().add(Math.cos(a) * mid, 1.0, Math.sin(a) * mid), 1, 0.4, 0.01);
-				Vfx.emit(level, ParticleTypes.ENCHANT, position().add(Math.cos(a) * mid, 1.2, Math.sin(a) * mid), 2, 0.6, 0.05);
-			}
-			if (k % 10 == 0) {
-				ElementFx.orbit(level, position().add(0, 1.0, 0), mid, 6, 10, COLOR, ACCENT);
-				ElementFx.groundRing(level, base, COLOR, TideScribeRules.PAGE_INNER, TideScribeRules.PAGE_INNER, 0.1, 10);
-				ElementFx.groundRing(level, base, COLOR, TideScribeRules.PAGE_OUTER, TideScribeRules.PAGE_OUTER, 0.1, 10);
-			}
-			boolean drawIn = phase >= 3 && k >= TideScribeRules.PAGES_TICKS - 10;
-			if (k % TideScribeRules.PAGES_EVERY == TideScribeRules.PAGES_EVERY / 2 && !drawIn) {
-				struck.clear();
-				Fx.sound(level, position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 1.5F);
-				for (LivingEntity p : prey(level)) {
-					if (TideScribeRules.cut(Math.hypot(p.getX() - getX(), p.getZ() - getZ()), p.getY() - floorY())
-						&& strike(level, p, TideScribeRules.PAGE_DAMAGE, struck)) {
-						Vfx.emit(level, ParticleTypes.SWEEP_ATTACK, p.getBoundingBox().getCenter(), 1, 0, 0);
-					}
-				}
-			}
-			if (phase >= 3 && k == TideScribeRules.PAGES_TICKS - 10) {
-				// The ring draws in tight and glows: about to fly.
-				ElementFx.groundRing(level, base, ACCENT, TideScribeRules.PAGE_OUTER, TideScribeRules.PAGE_OUTER, 0.25, 10);
-				ElementFx.groundRing(level, base, ACCENT, TideScribeRules.PAGE_OUTER, TideScribeRules.PAGE_FLY_REACH, 0.08, 10);
-				Fx.sound(level, position(), SoundEvents.ENCHANTMENT_TABLE_USE, 1.6F, 1.6F);
-			}
-			return;
-		}
-		// Its third phase: the ring flies out across the floor.
-		goal = position();
-		int j = k - TideScribeRules.PAGES_TICKS;
-		double r0 = TideScribeRules.PAGE_OUTER + j * TideScribeRules.PAGE_FLY_SPEED;
-		double r1 = r0 + TideScribeRules.PAGE_FLY_SPEED;
-		if (j == 0) {
-			ElementFx.groundRing(level, base, ACCENT, TideScribeRules.PAGE_OUTER, TideScribeRules.PAGE_FLY_REACH, 0.35,
-				TideScribeRules.rolls(TideScribeRules.PAGE_FLY_REACH - TideScribeRules.PAGE_OUTER, TideScribeRules.PAGE_FLY_SPEED));
-			Fx.sound(level, position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.8F);
-		}
-		for (int i = 0; i < 8; i++) {
-			double a = i * Math.PI / 4 + j * 0.2;
-			Vfx.emit(level, ParticleTypes.END_ROD, base.add(Math.cos(a) * r1, 0.3, Math.sin(a) * r1), 1, 0.1, 0.01);
-		}
-		for (LivingEntity p : prey(level)) {
-			if (TideScribeRules.crosses(Math.hypot(p.getX() - getX(), p.getZ() - getZ()), r0, r1, p.getY() - base.y)) {
-				strike(level, p, TideScribeRules.PAGE_DAMAGE, struck2);
-			}
-		}
-	}
 
 	/**
 	 * How high off the pit floor its waves roll: along the floor when the pit is dry, and along the water's top when it's flooded,
@@ -1283,83 +1098,6 @@ public class TideScribe extends DungeonBoss {
 	 */
 	private double waveBase() {
 		return floorY() + (flooded() ? 1.6 : 0);
-	}
-
-	/**
-	 * The breaker: it rises up out of the pit, water streaming off it, the reach of the wave marked faintly about it; then it
-	 * drops and a ring of water rolls out from where it landed (jump it, or duck under it on the bottom of a flooded pit). In
-	 * its third phase a second ring follows the first.
-	 */
-	private void breaker(ServerLevel level, int t, int tell, LivingEntity target) {
-		if (t < tell) {
-			goal = new Vec3(getX(), Math.min(floorY() + 4.5, from.y + 2.0 * t / tell), getZ());
-			if (target != null) {
-				turnTo(yawTo(target.position()));
-			}
-			Vec3 c = marked(position());
-			if (t == 0) {
-				Sigils.ground(level, c, COLOR, ACCENT, 3.0F, tell);
-				ElementFx.groundRing(level, c, COLOR, TideScribeRules.BREAKER_REACH, TideScribeRules.BREAKER_REACH, 0.08, tell);
-				Fx.sound(level, c, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.6F, 0.5F);
-			}
-			ElementFx.drip(level, position().add(0, 1.0, 0), 0.6, 2);
-			Vfx.emit(level, ParticleTypes.SPLASH, c, 6, 1.2, 0.1);
-			if (t == tell - 5) {
-				Fx.sound(level, c, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 1.2F, 1.6F);
-			}
-			return;
-		}
-		int k = t - tell;
-		goal = new Vec3(getX(), floorY() + 0.4, getZ());
-		if (k == 0) {
-			spot = marked(position());
-			ElementFx.groundRing(level, spot, ACCENT, 0.5, TideScribeRules.BREAKER_REACH, 0.5,
-				TideScribeRules.rolls(TideScribeRules.BREAKER_REACH, TideScribeRules.BREAKER_SPEED));
-			Vfx.radial(level, ParticleTypes.SPLASH, spot, 40, 0.8);
-			Sigils.flash(level, spot.add(0, 0.4, 0), ACCENT, 3.0F);
-			Fx.sound(level, spot, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2.0F, 0.5F);
-			Fx.sound(level, spot, SoundEvents.GENERIC_SPLASH, 1.6F, 0.7F);
-		}
-		if (spot == null) {
-			spot = marked(position());
-		}
-		double base = waveBase();
-		roll(level, spot, base, k, struck);
-		if (phase >= 3) {
-			int j = k - TideScribeRules.BREAKER_AGAIN;
-			if (j == 0) {
-				ElementFx.groundRing(level, spot, ACCENT, 0.5, TideScribeRules.BREAKER_REACH, 0.5,
-					TideScribeRules.rolls(TideScribeRules.BREAKER_REACH, TideScribeRules.BREAKER_SPEED));
-				Fx.sound(level, spot, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.8F, 0.7F);
-			}
-			if (j >= 0) {
-				roll(level, spot, base, j, struck2);
-			}
-		}
-	}
-
-	/** One tick of a breaker's ring rolling out from {@code c}, {@code k} ticks after it began, at {@code base}. */
-	private void roll(ServerLevel level, Vec3 c, double base, int k, Set<UUID> swing) {
-		double r0 = k * TideScribeRules.BREAKER_SPEED;
-		double r1 = r0 + TideScribeRules.BREAKER_SPEED;
-		if (r0 > TideScribeRules.BREAKER_REACH) {
-			return;
-		}
-		for (int i = 0; i < 14; i++) {
-			double a = i * Math.PI * 2 / 14 + k * 0.1;
-			Vfx.emit(level, ParticleTypes.SPLASH, c.add(Math.cos(a) * r1, 0.2, Math.sin(a) * r1), 2, 0.15, 0.1);
-		}
-		if (k % 5 == 0) {
-			Fx.sound(level, c, SoundEvents.GENERIC_SPLASH, 0.8F, 1.0F + k * 0.02F);
-		}
-		for (LivingEntity p : prey(level)) {
-			Vec3 out = new Vec3(p.getX() - c.x, 0, p.getZ() - c.z);
-			double d = out.length();
-			if (TideScribeRules.crosses(d, r0, r1, p.getY() - base) && strike(level, p, TideScribeRules.BREAKER_DAMAGE, swing)) {
-				Vec3 n = d < 0.1 ? ahead(getYRot()) : out.scale(1 / d);
-				Effects.push(p, n.scale(TideScribeRules.BREAKER_SHOVE).add(0, 0.3, 0));
-			}
-		}
 	}
 
 	/**
@@ -1401,8 +1139,7 @@ public class TideScribe extends DungeonBoss {
 				Fx.sound(level, top, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.0F, 0.8F);
 			}
 			if (k == lock) {
-				Sigils.target(level, top, ACCENT, (float) (TideScribeRules.DIVE_RADIUS * 2), TideScribeRules.DIVE_LOCK);
-				ElementFx.groundRing(level, top, ACCENT, TideScribeRules.DIVE_RADIUS, TideScribeRules.DIVE_RADIUS, 0.2, TideScribeRules.DIVE_LOCK);
+				Omen.BREACH.field(level, top, 0, TideScribeRules.DIVE_RADIUS, Height.FULL, ACCENT, TideScribeRules.DIVE_LOCK, false);
 				Fx.sound(level, top, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.6F, 1.2F);
 			}
 			if (k > lock && (k - lock) % 4 == 0) {
@@ -1421,7 +1158,7 @@ public class TideScribe extends DungeonBoss {
 			Vfx.emit(level, ParticleTypes.BUBBLE_COLUMN_UP, top, 30, 0.6, 0.6);
 			Vfx.radial(level, ParticleTypes.SPLASH, top, 30, 0.6);
 			Vfx.emit(level, ParticleTypes.SQUID_INK, top.add(0, 0.8, 0), 20, 0.6, 0.1);
-			Sigils.flash(level, top.add(0, 0.6, 0), ACCENT, 3.0F);
+			Omen.BREACH.field(level, top, 0, TideScribeRules.DIVE_RADIUS, Height.FULL, ACCENT, 8, true);
 			Fx.sound(level, top, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2.0F, 0.8F);
 			Fx.sound(level, top, SoundEvents.SQUID_SQUIRT, 1.4F, 0.5F);
 			entityData.set(DATA_DEPTH, 0.0F);
@@ -1437,18 +1174,17 @@ public class TideScribe extends DungeonBoss {
 		Vec3 c = Vec3.atBottomCenterOf(home);
 		Vec3 floor = new Vec3(c.x, surface(), c.z);
 		goal = new Vec3(c.x, floorY() + 2.5, c.z);
-		if (target != null) {
-			turnTo(yawTo(target.position()));
-		}
+		turnTo(aim);
+		Vec3 incoming = ahead(aim);
 		if (t < tell) {
 			if (t == 0) {
-				ElementFx.groundRing(level, floor, ACCENT, TideScribeRules.CALL_FROM, TideScribeRules.CALL_FROM, 0.3, tell);
-				Sigils.ground(level, floor, COLOR, ACCENT, 4.0F, tell);
+				Omen.TIDE.fan(level, floor, incoming, TideScribeRules.CALL_FROM - 1.43, TideScribeRules.CALL_FROM + .5,
+					149, Height.FLOOR, ACCENT, tell, false);
 				Fx.sound(level, floor, SoundEvents.CONDUIT_ACTIVATE, 1.6F, 0.8F);
 			}
 			// The water gathers at the rim.
 			for (int i = 0; i < 4; i++) {
-				double a = random.nextDouble() * Math.PI * 2;
+				double a = Math.atan2(incoming.z, incoming.x) + (random.nextDouble() - .5) * Math.toRadians(298);
 				Vfx.emit(level, ParticleTypes.SPLASH,
 					floor.add(Math.cos(a) * TideScribeRules.CALL_FROM, 0.2, Math.sin(a) * TideScribeRules.CALL_FROM), 4, 0.3, 0.1);
 			}
@@ -1462,14 +1198,13 @@ public class TideScribe extends DungeonBoss {
 		double r0 = TideScribeRules.CALL_FROM - k * TideScribeRules.CALL_SPEED;
 		double r1 = r0 - TideScribeRules.CALL_SPEED;
 		if (k == 0) {
-			ElementFx.groundRing(level, floor, ACCENT, TideScribeRules.CALL_FROM, 0.5, 0.5,
-				TideScribeRules.rolls(TideScribeRules.CALL_FROM, TideScribeRules.CALL_SPEED));
 			Fx.sound(level, floor, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2.0F, 0.5F);
 		}
 		if (r0 > 0) {
 			double r = Math.max(0.3, r1);
-			for (int i = 0; i < 16; i++) {
-				double a = i * Math.PI / 8 - k * 0.08;
+			if (k % 2 == 0) Omen.SURGE.fan(level, floor, incoming, Math.max(0, r1 - 1), r0 + .5, 149, Height.FLOOR, COLOR, 4, true);
+			for (int i = 0; i < 15; i++) {
+				double a = Math.atan2(incoming.z, incoming.x) + Math.toRadians(21 * (i - 7));
 				Vfx.emit(level, ParticleTypes.SPLASH, floor.add(Math.cos(a) * r, 0.2, Math.sin(a) * r), 2, 0.15, 0.12);
 			}
 			if (k % 4 == 0) {
@@ -1479,6 +1214,7 @@ public class TideScribe extends DungeonBoss {
 			for (LivingEntity p : prey(level)) {
 				Vec3 in = new Vec3(c.x - p.getX(), 0, c.z - p.getZ());
 				double d = in.length();
+				if (!TideScribeRules.onTide(-in.dot(incoming), d)) continue;
 				if (TideScribeRules.crosses(d, r1, r0, p.getY() - base) && strike(level, p, TideScribeRules.CALL_DAMAGE, struck)) {
 					Vec3 n = d < 0.1 ? Vec3.ZERO : in.scale(1 / d);
 					Effects.push(p, n.scale(TideScribeRules.CALL_SWEEP).add(0, 0.2, 0));

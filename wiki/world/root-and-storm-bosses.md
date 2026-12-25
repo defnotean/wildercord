@@ -45,15 +45,15 @@ It has 850 health and starts with three glowing **bindings**. While it is bound,
 
 | Move | From | Its tell | Counter |
 |---|---|---|---|
-| **Spears** | Phase 1 | Sinks its arms into the floor while rings creep after each player, then settle | Step off your ring once it settles. A second wave in phase 3 |
-| **Lash** | Phase 1 | Draws a binding back over one shoulder over a marked cone | Get beside or behind it, or out of reach. If it hits no one, the lash snags in the floor. In phase 3 it lashes back with the other arm |
-| **Seeds** | Phase 1 | Arms up, its crown swelling, as rings mark where the pods will land | Keep off the rings. The pods burst into briars; burn them away |
-| **Sap** | Phase 1 | Arches back as its heart weeps sap down a marked lane | Step out of the lane. The pool holds you fast, so don't walk into it. Set it alight while it stands in it to cut a binding |
-| **Creep** | Phase 1 | Stamps a leg, then a root tunnels after you for up to 2.5 seconds | Jump it or sidestep. If you're burning when it reaches you, the fire runs back up the root and cuts a binding. It's never used up close |
-| **Thorns** | Phase 2 | Hunches over, bristling, as six spokes are marked on the floor around it | Stand between the spokes. In phase 3 a second burst fills the gaps |
-| **Uproot** | Phase 2 | Tears its legs free of the floor and charges down a marked lane | Step out of the lane, or lure it into a wall. Charges twice in phase 3 |
-| **Pollen** | Phase 2 | Shakes its crown and a ring flashes, then a cloud spreads that saps your strength | Get out of the cloud, then light it to flash it and cut a binding. Lasts longer in phase 3 |
-| **Canopy** | Phase 3 | Raises its arms high while shadows follow each player, then lock, and boughs come crashing down | Step out of every shadow. It takes a while to recover afterwards |
+| **Spears** | Phase 1 | Soil breaks up underfoot. A second mound grows behind you from phase 2 | Sidestep the fork. Phase 3 grows a second crop where you land |
+| **Lash** | Phase 1 | One claw hooks across the body. The other sweeps high as a root breaks through below | Leave the first sweep and duck the second away from the mound. Two misses leave it snagged |
+| **Seeds** | Phase 1 | The crown sheds pods onto patches of new growth | Clear the blooms. Burn the briars before moving back in |
+| **Sap** | Phase 1 | Honey drips from the heart and two amber streams spread apart | Escape between them at range. Ignite the pools if the Guardian stands in one |
+| **Creep** | Phase 1 | A mound steers toward you in short bursts, then holds a straight course | Jump or turn sharply as it straightens. A miss leaves the leg stuck |
+| **Thorns** | Phase 2 | Four diagonal beds of thorns surround the shell, then the earth bulges between them | Jump the raised band. The next four beds turn to close the first gaps, and the center bursts |
+| **Uproot** | Phase 2 | Claws gouge a furrow through the floor before the charge | Lure it toward a wall, then sidestep. Watch for the return in phase 3 |
+| **Pollen** | Phase 2 | A gold haze rises from the crown | Step out of the cloud and light it to cut a binding |
+| **Canopy** | Phase 3 | Falling leaves settle over a sequence of patches under the canopy | Leave each patch before a bough falls. Attack as it recovers |
 
 **Its openings.** Each one is named on the boss bar with "strike now!"
 
@@ -77,7 +77,7 @@ distance.
 
 ### Storm Conductor
 
-It has 950 health. It never leaves its podium: it conducts the storm with a baton, and the storm answers on the beat.
+The Conductor has 950 health. Its wing pipes play across the hall, with the heaviest chords centered on the podium.
 While charged it takes half damage.
 
 - One of three lightning rods in the arena sparks. Stand within 2 blocks of that rod to **ground** the boss.
@@ -90,16 +90,16 @@ bar names every move and what to do about it. Its coils glow brighter as it wind
 
 | Move | From | Its tell | Counter |
 |---|---|---|---|
-| **Downbeat** | Phase 1 | Raises its baton high while a mark follows each player, then the mark holds still for a moment | Step off your mark, or stand by a rod and let it take the bolt. Two beats in phase 3 |
-| **Crescendo** | Phase 1 | Circles its baton faster and faster overhead, then sweeps it down | Jump the ring that rolls out over the floor. Two rings in phase 3 |
-| **Staccato** | Phase 1 | Flicks its baton down a marked line toward you. The aim locks just before | Step off the line before the sparks pop along it. Three lines fanned out in phase 3 |
-| **Fermata** | Phase 1 | Holds its baton straight up under a toll, with a mark under each player, then listens for a second and a half | Hold still. Anyone who moves while the note is held is struck. Afterwards it's **winded** for 2 seconds |
-| **Gale** | Phase 1 | Sweeps its baton back to one side, twisting, as air is drawn in over a marked cone | Crouch to keep your feet (you're shoved about a third as far), or get beside or behind it. Wider in phase 3 |
-| **Discharge** | Phase 1 | Only when you're within 4 blocks. Points its baton at its feet as its cage spins up inside a crackling ring | Get out of the ring (3.5 blocks, 4 in phase 3). Afterwards it's **spent** for nearly 2 seconds |
-| **Ball Lightning** | Phase 2 | An orb swells at the baton's tip, then drifts after you and bursts at a touch or where it stops under a ring | Outpace it and step out of its ring. Or lead it into the sparking rod: the rod swallows it and grounds the Conductor. Quicker in phase 3 |
-| **Chord** | Phase 2 | Points at one quiet rod, then the other, and lines of lightning are drawn between them and back to its podium | Keep off the lines. Needs two quiet rods still standing. A second pulse in phase 3 |
-| **Rolling Thunder** | Phase 2 | Draws its baton back while the walls rumble | Rings close in from 12 blocks out, one after another. Jump each as it reaches you. Four rings in phase 3 |
-| **Counterpoint** | Phase 3 | Beats side to side while half the floor around it is marked in squares | Stand on an unmarked square. Half a second later the other half is marked, so step across |
+| **Downbeat** | Phase 1 | Static gathers under each player before the bolt lands | Move when the sparks settle, or let a rod take the bolt. Expect a second beat in phase 3 |
+| **Crescendo** | Phase 1 | Three notes spread out from the podium | Jump the inner two bands. Crouch under the outer note or jump the final burst by the podium |
+| **Staccato** | Phase 1 | Two clusters of sparks close across your first position, then lightning finds your new one | Cross the gap, sidestep the closing sparks and keep moving through the last bolt |
+| **Fermata** | Phase 1 | A toll starts two short holds with a rest between them | Stand still as the air crackles around your boots. Reposition during the quiet beat. Strike when the Conductor is winded |
+| **Gale** | Phase 1 | One wing sweeps, then the other. A low gust splits the middle | Duck both wings and jump or sidestep the last gust |
+| **Discharge** | Phase 1 | Six electrical forks meet at the podium, then the core overloads | Get between the first forks. Clear the center, jump the low forks and attack during the opening |
+| **Ball Lightning** | Phase 2 | A ball curves after you. Static crackles across the floor beneath it | Lead it into the sparking rod to ground the Conductor or stay clear of its burst |
+| **Chord** | Phase 2 | Lightning jumps between two quiet rods, then down each fork toward the podium | Wait until the first arc dies to cross it. Phase 3 repeats the pulse |
+| **Rolling Thunder** | Phase 2 | Thunder builds along both walls in parallel bands | Jump the outer and inner bands. Dodge sideways off the final seam and crouch under the crossbar |
+| **Counterpoint** | Phase 3 | Square tiles begin to crackle in a checkerboard | Start on an uncharged tile, then step across after the first flash |
 
 It's open to full damage while winded or spent, as well as while grounded. Its spells (shock and arcs, then rain and
 prisms, then bolts and lances) come between its moves, more often when you keep your distance.
@@ -110,7 +110,7 @@ prisms, then bolts and lances) come between its moves, more often when you keep 
 - **Phase 3** adds Counterpoint. It rests half as long, comes back to each move sooner, and makes its moves in pairs:
   a Fermata runs into a Downbeat (you still get the winded opening after), a Gale into a Staccato, a Crescendo into
   Rolling Thunder, a Chord into Ball Lightning, and so on.
-- **Between phases** it raises its baton straight up and trembles while storm clouds gather and lightning falls onto
+- **Between phases** it spreads both wings while storm clouds gather and lightning falls onto
   the tip, until it all comes down at once.
 
 ![Copper induction coils and the central conductor]({{ '/assets/screenshots/mountain-observatory/storm_spire_instrument_floor.png' | relative_url }})
@@ -137,6 +137,6 @@ prisms, then bolts and lances) come between its moves, more often when you keep 
 - Dodge its lash and circle to its flank while it's snagged.
 - In the Spire, watch for the sparking rod. Get to it and the Conductor drops whatever it was doing.
 - Fight near a rod. It takes the Conductor's bolts for you.
-- Read the baton: raised means a mark to step off, circling means a ring to jump, straight up under a toll means freeze.
+- Read the charged floor and the wings together. A gust at shoulder height is a cue to duck.
 - Strike when it's winded after a Fermata or spent after a Discharge.
 - Lead Ball Lightning into the sparking rod to ground the Conductor without walking there yourself.
