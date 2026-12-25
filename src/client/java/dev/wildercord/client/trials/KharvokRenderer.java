@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.trials.TrialScore;
 import dev.wildercord.trials.KharvokBoss;
 import dev.wildercord.trials.KharvokRules;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,7 +17,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-/** Renders Kharvok's 37-bone Blockbench rig, emissive furnace glow, and foundry combat telegraphs. */
+/** Renders Kharvok's articulated rig, emissive furnace glow, and foundry combat telegraphs. */
 public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, KharvokRenderState> {
 	private static final Identifier SKIN = Wildercord.id("textures/entity/trials/kharvok.png");
 	private static final Identifier GLOW = Wildercord.id("textures/entity/trials/kharvok_glow.png");
@@ -78,19 +79,19 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 		BedrockGeoRig rig = rig();
 		String baseClip = state.move == KharvokRules.STRIDE ? "animation.kharvok.stride" : "animation.kharvok.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip = switch (state.move) {
-			case KharvokRules.ANVIL_SHATTER -> "animation.kharvok.anvil_shatter";
+		var pattern = TrialScore.KHARVOK.pattern(state.move);
+		String actionClip = pattern != null ? "animation.kharvok." + pattern.clip() : switch (state.move) {
 			case KharvokRules.CHAIN_SHACKLE -> "animation.kharvok.chain_shackle";
 			case KharvokRules.CRUCIBLE_MELTDOWN -> "animation.kharvok.crucible_meltdown";
 			default -> null;
 		};
 		int contact = switch (state.move) {
-			case KharvokRules.ANVIL_SHATTER -> KharvokRules.SHATTER_TELL_TICKS;
 			case KharvokRules.CRUCIBLE_MELTDOWN -> KharvokRules.MELTDOWN_TELL_TICKS;
 			default -> 16;
 		};
-		float actionSec = BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
-		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
+		float actionSec = pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
+		float actionWeight = pattern != null ? pattern.weight(state.elapsedTicks)
+			: actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		int tint = state.staggered ? 0xFFB8D4FF : 0xFFFFFFFF;
@@ -108,7 +109,7 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 
 		poseStack.popPose();
 
-		if (state.move == KharvokRules.ANVIL_SHATTER || state.move == KharvokRules.CRUCIBLE_MELTDOWN
+		if (state.move == KharvokRules.CRUCIBLE_MELTDOWN
 			|| (state.move == KharvokRules.CHAIN_SHACKLE && state.ventMask != 0)) {
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(MARK),
 				(pose, buffer) -> drawTelegraphs(state, pose, buffer));
@@ -116,10 +117,7 @@ public final class KharvokRenderer extends CullableEntityRenderer<KharvokBoss, K
 	}
 
 	private static void drawTelegraphs(KharvokRenderState s, PoseStack.Pose p, VertexConsumer b) {
-		if (s.move == KharvokRules.ANVIL_SHATTER && s.elapsedTicks <= KharvokRules.SHATTER_ACTIVE_END_TICKS) {
-			int color = TrialTelegraphs.color(s.elapsedTicks >= KharvokRules.SHATTER_TELL_TICKS ? 0xEEFFF1A0 : 0xCCF86A28);
-			TrialTelegraphs.cleaveCone(p, b, s.aimYaw, (float) KharvokRules.SHATTER_HALF_ANGLE_RAD, (float) KharvokRules.SHATTER_REACH, color);
-		} else if (s.move == KharvokRules.CRUCIBLE_MELTDOWN && s.soakCount > 0) {
+		if (s.move == KharvokRules.CRUCIBLE_MELTDOWN && s.soakCount > 0) {
 			for (int i = 0; i < s.soakCount; i++) {
 				boolean filled = (s.soakFilledMask & (1 << i)) != 0;
 				int color = TrialTelegraphs.color(filled ? 0xDD40E8B0 : 0xDDF86820);

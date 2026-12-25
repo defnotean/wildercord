@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.monster.Tempering;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,8 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 	private int quietTicks;
 	private boolean moveImpacted;
 	private long readyAtTick;
+	private static final TrialScore SCORE = TrialScore.NYXARA;
+	private @Nullable EncounterExchange exchange;
 
 	public NyxaraBoss(EntityType<? extends NyxaraBoss> type, Level level) {
 		super(type, level);
@@ -175,6 +178,12 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
 
 		if (challengers.isEmpty()) {
+			if (exchange != null) {
+				exchange = null;
+				entityData.set(MOVE, IDLE);
+				updateBarSubtitle(IDLE);
+				readyAtTick = server.getGameTime() + 12;
+			}
 			if (++quietTicks >= QUIET_RESET_TICKS) abortTrial(server);
 			return;
 		}
@@ -195,7 +204,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		}
 
 		int currentMove = move();
-		if (currentMove == CRESCENT_SEVER || currentMove == PRISM_CONVERGENCE || currentMove == TOTAL_ECLIPSE) {
+		if (exchange != null || currentMove == PRISM_CONVERGENCE || currentMove == TOTAL_ECLIPSE) {
 			tickAttack(server, challengers, now, currentMove);
 			return;
 		}
@@ -204,7 +213,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		facePosition(target.position());
 
 		double distSq = distanceToSqr(target);
-		if (now >= readyAtTick && (distSq <= (SEVER_REACH * SEVER_REACH) || completedAttacks % 2 == 1)) {
+		if (now >= readyAtTick && (distSq <= (SEVER_REACH * SEVER_REACH) || nextAttack(completedAttacks, phaseTwo()) != CRESCENT_SEVER)) {
 			beginAttack(server, challengers, target, now);
 			return;
 		}
@@ -218,7 +227,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 			Vec3 dir = target.position().subtract(position()).multiply(1.0, 0.0, 1.0);
 			double len = dir.length();
 			if (len > 0.05) {
-				Vec3 step = dir.scale(0.20 / len);
+				Vec3 step = dir.scale(0.264 / len);
 				setDeltaMovement(step.x, getDeltaMovement().y, step.z);
 			}
 		} else {
@@ -241,7 +250,10 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		entityData.set(MOVE, move);
 		updateBarSubtitle(move);
 
-		if (move == CRESCENT_SEVER) {
+		var pattern = SCORE.pattern(move);
+		if (pattern != null) {
+			exchange = new EncounterExchange(pattern, server, this, target,
+				Vec3.atBottomCenterOf(effectiveCenter()), ARENA_RADIUS - 2.1, SCORE.color);
 			server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.3F, 1.3F);
 		} else if (move == PRISM_CONVERGENCE) {
 			int count = prismCount(Math.max(partySize, challengers.size()), apex());
@@ -264,28 +276,22 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 	private void tickAttack(ServerLevel server, List<ServerPlayer> challengers, long now, int move) {
 		long el = now - entityData.get(BEGAN);
 		boolean apexMode = apex();
-		if (move == CRESCENT_SEVER) {
-			if (!moveImpacted && el >= SEVER_TELL_TICKS + 1) {
-				moveImpacted = true;
-				float yaw = aimYaw();
-				float dmg = severDamage(phaseTwo(), apexMode);
+		if (exchange != null) {
+			ServerPlayer focus = challengers.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
+			var hit = exchange.advance(server, this, focus, el);
+			if (hit != null) {
+				float dmg = hit.damage(severDamage(phaseTwo(), apexMode));
 				for (ServerPlayer p : challengers) {
-					Vec3 d = p.position().subtract(position());
-					if (VaelkhorRules.inCleaveArc(d.x, d.z, yaw, SEVER_REACH, SEVER_HALF_ANGLE_RAD)) {
-						p.hurtServer(server, damageSources().mobAttack(this), dmg);
-						Vec3 push = d.multiply(1.0, 0.0, 1.0);
-						double len = push.length();
-						if (len > 0.01) {
-							p.push(push.x / len * 0.55, 0.25, push.z / len * 0.55);
-							p.needsSync = true;
-						}
+					if (hit.hits(p) && p.hurtServer(server, damageSources().mobAttack(this), dmg)) {
+						hit.impact(this, p);
 					}
 				}
-				server.sendParticles(ParticleTypes.WITCH, getX(), getY() + 1.5, getZ(), 24, 2.2, 0.6, 2.2, 0.04);
-				server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.5F, 1.2F);
+				var at = hit.cue().origin();
+				server.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.65, at.z, 14, 1.15, 0.46, 1.15, 0.04);
+				server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.5F, 1.2F + .1F * hit.index());
 			}
-			if (el >= SEVER_DURATION_TICKS) {
-				finishMove(now, VaelkhorRules.scaleCooldown(14L, apexMode));
+			if (el >= exchange.pattern().duration()) {
+				finishMove(now, VaelkhorRules.scaleCooldown(13L, apexMode));
 			}
 		} else if (move == PRISM_CONVERGENCE) {
 			if (prismMask() == 0) {
@@ -351,6 +357,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 	}
 
 	private void finishMove(long now, long cooldown) {
+		exchange = null;
 		completedAttacks++;
 		entityData.set(MOVE, IDLE);
 		entityData.set(BEGAN, now);

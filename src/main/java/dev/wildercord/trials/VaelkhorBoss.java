@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.monster.Tempering;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -73,6 +74,8 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	private int quietTicks;
 	private boolean moveImpacted;
 	private long readyAtTick;
+	private static final TrialScore SCORE = TrialScore.VAELKHOR;
+	private @Nullable EncounterExchange exchange;
 
 	public VaelkhorBoss(EntityType<? extends VaelkhorBoss> type, Level level) {
 		super(type, level);
@@ -254,6 +257,12 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
 
 		if (challengers.isEmpty()) {
+			if (exchange != null) {
+				exchange = null;
+				entityData.set(MOVE, IDLE);
+				updateBarSubtitle(IDLE);
+				readyAtTick = server.getGameTime() + 12;
+			}
 			if (++quietTicks >= QUIET_RESET_TICKS) {
 				abortTrial(server);
 			}
@@ -276,7 +285,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		}
 
 		int currentMove = move();
-		if (currentMove == HALBERD_CLEAVE || currentMove == BELL_TOLL_CONDUIT || currentMove == LEYLINE_CATACLYSM) {
+		if (exchange != null || currentMove == BELL_TOLL_CONDUIT || currentMove == LEYLINE_CATACLYSM) {
 			tickAttack(server, challengers, now, currentMove);
 			return;
 		}
@@ -287,7 +296,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		facePosition(target.position());
 
 		double distSq = distanceToSqr(target);
-		if (now >= readyAtTick && (distSq <= (CLEAVE_REACH * CLEAVE_REACH) || completedAttacks % 2 == 1)) {
+		if (now >= readyAtTick && (distSq <= (CLEAVE_REACH * CLEAVE_REACH) || nextAttack(completedAttacks, phaseTwo()) != HALBERD_CLEAVE)) {
 			beginAttack(server, challengers, target, now);
 			return;
 		}
@@ -301,7 +310,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 			Vec3 dir = target.position().subtract(position()).multiply(1.0, 0.0, 1.0);
 			double len = dir.length();
 			if (len > 0.05) {
-				Vec3 step = dir.scale(0.18 / len);
+				Vec3 step = dir.scale(0.155 / len);
 				setDeltaMovement(step.x, getDeltaMovement().y, step.z);
 			}
 		} else {
@@ -324,7 +333,10 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		entityData.set(MOVE, move);
 		updateBarSubtitle(move);
 
-		if (move == HALBERD_CLEAVE) {
+		var pattern = SCORE.pattern(move);
+		if (pattern != null) {
+			exchange = new EncounterExchange(pattern, server, this, target,
+				Vec3.atBottomCenterOf(effectiveCenter()), ARENA_RADIUS - 2.1, SCORE.color);
 			server.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.2F, 0.75F);
 		} else if (move == BELL_TOLL_CONDUIT) {
 			int count = conduitCount(Math.max(partySize, challengers.size()), apex());
@@ -357,27 +369,22 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	private void tickAttack(ServerLevel server, List<ServerPlayer> challengers, long now, int move) {
 		long el = now - entityData.get(BEGAN);
 		boolean apexMode = apex();
-		if (move == HALBERD_CLEAVE) {
-			if (!moveImpacted && el >= CLEAVE_TELL_TICKS + 1) {
-				moveImpacted = true;
-				float yaw = aimYaw();
-				float dmg = cleaveDamage(phaseTwo(), apexMode);
+		if (exchange != null) {
+			ServerPlayer focus = challengers.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
+			var hit = exchange.advance(server, this, focus, el);
+			if (hit != null) {
+				float dmg = hit.damage(cleaveDamage(phaseTwo(), apexMode));
 				for (ServerPlayer p : challengers) {
-					Vec3 d = p.position().subtract(position());
-					if (inCleaveArc(d.x, d.z, yaw, CLEAVE_REACH, CLEAVE_HALF_ANGLE_RAD)) {
-						p.hurtServer(server, damageSources().mobAttack(this), dmg);
-						Vec3 push = d.multiply(1.0, 0.0, 1.0);
-						double plen = push.length();
-						if (plen > 0.01) {
-							p.push(push.x / plen * 0.65, 0.25, push.z / plen * 0.65);
-							p.needsSync = true;
-						}
+					if (hit.hits(p) && p.hurtServer(server, damageSources().mobAttack(this), dmg)) {
+						hit.impact(this, p);
 					}
 				}
-				server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.5F, 0.6F);
+				var at = hit.cue().origin();
+				server.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.65, at.z, 14, 1.15, 0.46, 1.15, 0.04);
+				server.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.5F, 0.71F + .1F * hit.index());
 			}
-			if (el >= CLEAVE_DURATION_TICKS) {
-				finishMove(now, scaleCooldown(14L, apexMode));
+			if (el >= exchange.pattern().duration()) {
+				finishMove(now, VaelkhorRules.scaleCooldown(14L, apexMode));
 			}
 		} else if (move == BELL_TOLL_CONDUIT) {
 			if (conduitMask() == 0) {
@@ -446,6 +453,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	}
 
 	private void finishMove(long now, long cooldown) {
+		exchange = null;
 		completedAttacks++;
 		entityData.set(MOVE, IDLE);
 		entityData.set(BEGAN, now);

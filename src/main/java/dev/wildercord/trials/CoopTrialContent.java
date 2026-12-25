@@ -168,8 +168,8 @@ public final class CoopTrialContent {
 	public static final EntityType<VaelkhorBoss> VAELKHOR = Registry.register(
 		BuiltInRegistries.ENTITY_TYPE, VAELKHOR_KEY,
 		EntityType.Builder.of(VaelkhorBoss::new, MobCategory.MONSTER)
-			.sized(1.9F, 4.0F)
-			.eyeHeight(3.3F)
+			.sized(2.36F, 4.72F)
+			.eyeHeight(3.64F)
 			.clientTrackingRange(16)
 			.fireImmune()
 			.build(VAELKHOR_KEY));
@@ -178,8 +178,8 @@ public final class CoopTrialContent {
 	public static final EntityType<KharvokBoss> KHARVOK = Registry.register(
 		BuiltInRegistries.ENTITY_TYPE, KHARVOK_KEY,
 		EntityType.Builder.of(KharvokBoss::new, MobCategory.MONSTER)
-			.sized(1.9F, 4.0F)
-			.eyeHeight(3.3F)
+			.sized(3.25F, 3.15F)
+			.eyeHeight(1.78F)
 			.clientTrackingRange(16)
 			.fireImmune()
 			.build(KHARVOK_KEY));
@@ -188,8 +188,8 @@ public final class CoopTrialContent {
 	public static final EntityType<NyxaraBoss> NYXARA = Registry.register(
 		BuiltInRegistries.ENTITY_TYPE, NYXARA_KEY,
 		EntityType.Builder.of(NyxaraBoss::new, MobCategory.MONSTER)
-			.sized(1.8F, 4.0F)
-			.eyeHeight(3.3F)
+			.sized(1.46F, 3.52F)
+			.eyeHeight(2.68F)
 			.clientTrackingRange(16)
 			.fireImmune()
 			.build(NYXARA_KEY));

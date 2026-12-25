@@ -41,6 +41,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.MasterReelTest"]
   },
+  "trial-forms": {
+    "description": "Exercise all fifteen trial weapon patterns through the real AI. Confirm a hit and a dodge on each beat and capture the tells.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.TrialScoreGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

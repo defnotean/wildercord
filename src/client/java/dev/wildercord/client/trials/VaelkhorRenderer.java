@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.trials.TrialScore;
 import dev.wildercord.trials.VaelkhorBoss;
 import dev.wildercord.trials.VaelkhorRules;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -84,19 +85,19 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 		BedrockGeoRig rig = rig();
 		String baseClip = state.move == VaelkhorRules.STRIDE ? "animation.vaelkhor.stride" : "animation.vaelkhor.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip = switch (state.move) {
-			case VaelkhorRules.HALBERD_CLEAVE -> "animation.vaelkhor.halberd_cleave";
+		var pattern = TrialScore.VAELKHOR.pattern(state.move);
+		String actionClip = pattern != null ? "animation.vaelkhor." + pattern.clip() : switch (state.move) {
 			case VaelkhorRules.BELL_TOLL_CONDUIT -> "animation.vaelkhor.bell_toll_conduit";
 			case VaelkhorRules.LEYLINE_CATACLYSM -> "animation.vaelkhor.leyline_cataclysm";
 			default -> null;
 		};
 		int contact = switch (state.move) {
-			case VaelkhorRules.HALBERD_CLEAVE -> VaelkhorRules.CLEAVE_TELL_TICKS;
 			case VaelkhorRules.LEYLINE_CATACLYSM -> VaelkhorRules.CATACLYSM_TELL_TICKS;
 			default -> 16;
 		};
-		float actionSec = BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
-		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
+		float actionSec = pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
+		float actionWeight = pattern != null ? pattern.weight(state.elapsedTicks)
+			: actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		int tint = state.staggered ? 0xFFB8D4FF : 0xFFFFFFFF;
@@ -112,7 +113,7 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 
 		poseStack.popPose();
 
-		if (state.move == VaelkhorRules.HALBERD_CLEAVE || state.move == VaelkhorRules.LEYLINE_CATACLYSM
+		if (state.move == VaelkhorRules.LEYLINE_CATACLYSM
 			|| (state.move == VaelkhorRules.BELL_TOLL_CONDUIT && state.conduitMask != 0)) {
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(MARK),
 				(pose, buffer) -> drawTelegraphs(state, pose, buffer));
@@ -120,10 +121,7 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 	}
 
 	private static void drawTelegraphs(VaelkhorRenderState s, PoseStack.Pose p, VertexConsumer b) {
-		if (s.move == VaelkhorRules.HALBERD_CLEAVE && s.elapsedTicks <= VaelkhorRules.CLEAVE_ACTIVE_END_TICKS) {
-			int color = TrialTelegraphs.color(s.elapsedTicks >= VaelkhorRules.CLEAVE_TELL_TICKS ? 0xEEFFF1A0 : 0xCCF04050);
-			TrialTelegraphs.cleaveCone(p, b, s.aimYaw, (float) VaelkhorRules.CLEAVE_HALF_ANGLE_RAD, (float) VaelkhorRules.CLEAVE_REACH, color);
-		} else if (s.move == VaelkhorRules.LEYLINE_CATACLYSM && s.soakCount > 0) {
+		if (s.move == VaelkhorRules.LEYLINE_CATACLYSM && s.soakCount > 0) {
 			for (int i = 0; i < s.soakCount; i++) {
 				boolean filled = (s.soakFilledMask & (1 << i)) != 0;
 				int color = TrialTelegraphs.color(filled ? 0xDD40E8B0 : 0xDDF05830);

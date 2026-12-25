@@ -78,9 +78,10 @@ public final class NyxaraRules {
 	}
 
 	public static String moveKey(int move) {
+		var action=TrialScore.NYXARA.pattern(move);
+		if (action != null) return action.clip();
 		return switch (move) {
 			case STRIDE -> "stride";
-			case CRESCENT_SEVER -> "crescent_sever";
 			case PRISM_CONVERGENCE -> "prism_convergence";
 			case TOTAL_ECLIPSE -> "total_eclipse";
 			default -> "idle";
@@ -88,10 +89,7 @@ public final class NyxaraRules {
 	}
 
 	public static int nextAttack(int completed, boolean phaseTwo) {
-		if (phaseTwo && completed % 3 == 2) {
-			return TOTAL_ECLIPSE;
-		}
-		return completed % 2 == 0 ? CRESCENT_SEVER : PRISM_CONVERGENCE;
+		return TrialScore.NYXARA.move(completed,phaseTwo);
 	}
 
 	public static float staggerDamage(float incoming, boolean staggered) {

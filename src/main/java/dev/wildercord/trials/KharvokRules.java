@@ -78,9 +78,10 @@ public final class KharvokRules {
 	}
 
 	public static String moveKey(int move) {
+		var action=TrialScore.KHARVOK.pattern(move);
+		if (action != null) return action.clip();
 		return switch (move) {
 			case STRIDE -> "stride";
-			case ANVIL_SHATTER -> "anvil_shatter";
 			case CHAIN_SHACKLE -> "chain_shackle";
 			case CRUCIBLE_MELTDOWN -> "crucible_meltdown";
 			default -> "idle";
@@ -88,10 +89,7 @@ public final class KharvokRules {
 	}
 
 	public static int nextAttack(int completed, boolean phaseTwo) {
-		if (phaseTwo && completed % 3 == 2) {
-			return CRUCIBLE_MELTDOWN;
-		}
-		return completed % 2 == 0 ? ANVIL_SHATTER : CHAIN_SHACKLE;
+		return TrialScore.KHARVOK.move(completed,phaseTwo);
 	}
 
 	public static float staggerDamage(float incoming, boolean staggered) {

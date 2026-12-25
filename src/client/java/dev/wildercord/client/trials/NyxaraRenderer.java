@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.trials.TrialScore;
 import dev.wildercord.trials.NyxaraBoss;
 import dev.wildercord.trials.NyxaraRules;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,7 +17,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-/** Renders Nyxara's 40-bone Blockbench rig, emissive astral script, and eclipse telegraphs. */
+/** Renders Nyxara's articulated rig, emissive astral script, and eclipse telegraphs. */
 public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, NyxaraRenderState> {
 	private static final Identifier SKIN = Wildercord.id("textures/entity/trials/nyxara.png");
 	private static final Identifier GLOW = Wildercord.id("textures/entity/trials/nyxara_glow.png");
@@ -78,19 +79,19 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 		BedrockGeoRig rig = rig();
 		String baseClip = state.move == NyxaraRules.STRIDE ? "animation.nyxara.stride" : "animation.nyxara.idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip = switch (state.move) {
-			case NyxaraRules.CRESCENT_SEVER -> "animation.nyxara.crescent_sever";
+		var pattern = TrialScore.NYXARA.pattern(state.move);
+		String actionClip = pattern != null ? "animation.nyxara." + pattern.clip() : switch (state.move) {
 			case NyxaraRules.PRISM_CONVERGENCE -> "animation.nyxara.prism_convergence";
 			case NyxaraRules.TOTAL_ECLIPSE -> "animation.nyxara.total_eclipse";
 			default -> null;
 		};
 		int contact = switch (state.move) {
-			case NyxaraRules.CRESCENT_SEVER -> NyxaraRules.SEVER_TELL_TICKS;
 			case NyxaraRules.TOTAL_ECLIPSE -> NyxaraRules.ECLIPSE_TELL_TICKS;
 			default -> 16;
 		};
-		float actionSec = BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
-		float actionWeight = actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
+		float actionSec = pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
+		float actionWeight = pattern != null ? pattern.weight(state.elapsedTicks)
+			: actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 		int tint = state.staggered ? 0xFFB8D4FF : 0xFFFFFFFF;
@@ -108,7 +109,7 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 
 		poseStack.popPose();
 
-		if (state.move == NyxaraRules.CRESCENT_SEVER || state.move == NyxaraRules.TOTAL_ECLIPSE
+		if (state.move == NyxaraRules.TOTAL_ECLIPSE
 			|| (state.move == NyxaraRules.PRISM_CONVERGENCE && state.prismMask != 0)) {
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(MARK),
 				(pose, buffer) -> drawTelegraphs(state, pose, buffer));
@@ -116,10 +117,7 @@ public final class NyxaraRenderer extends CullableEntityRenderer<NyxaraBoss, Nyx
 	}
 
 	private static void drawTelegraphs(NyxaraRenderState s, PoseStack.Pose p, VertexConsumer b) {
-		if (s.move == NyxaraRules.CRESCENT_SEVER && s.elapsedTicks <= NyxaraRules.SEVER_ACTIVE_END_TICKS) {
-			int color = TrialTelegraphs.color(s.elapsedTicks >= NyxaraRules.SEVER_TELL_TICKS ? 0xEEFFF1A0 : 0xCCB46CFF);
-			TrialTelegraphs.cleaveCone(p, b, s.aimYaw, (float) NyxaraRules.SEVER_HALF_ANGLE_RAD, (float) NyxaraRules.SEVER_REACH, color);
-		} else if (s.move == NyxaraRules.TOTAL_ECLIPSE && s.soakCount > 0) {
+		if (s.move == NyxaraRules.TOTAL_ECLIPSE && s.soakCount > 0) {
 			for (int i = 0; i < s.soakCount; i++) {
 				boolean filled = (s.soakFilledMask & (1 << i)) != 0;
 				int color = TrialTelegraphs.color(filled ? 0xDD40E8B0 : 0xDDB46CFF);

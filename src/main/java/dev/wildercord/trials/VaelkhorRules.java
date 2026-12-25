@@ -114,9 +114,10 @@ public final class VaelkhorRules {
 	}
 
 	public static String moveKey(int move) {
+		var action=TrialScore.VAELKHOR.pattern(move);
+		if (action != null) return action.clip();
 		return switch (move) {
 			case STRIDE -> "stride";
-			case HALBERD_CLEAVE -> "halberd_cleave";
 			case BELL_TOLL_CONDUIT -> "bell_toll_conduit";
 			case LEYLINE_CATACLYSM -> "leyline_cataclysm";
 			default -> "idle";
@@ -124,10 +125,7 @@ public final class VaelkhorRules {
 	}
 
 	public static int nextAttack(int completed, boolean phaseTwo) {
-		if (phaseTwo && completed % 3 == 2) {
-			return LEYLINE_CATACLYSM;
-		}
-		return completed % 2 == 0 ? HALBERD_CLEAVE : BELL_TOLL_CONDUIT;
+		return TrialScore.VAELKHOR.move(completed,phaseTwo);
 	}
 
 	public static boolean withinArena(double dx, double dy, double dz) {
