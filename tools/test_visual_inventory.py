@@ -180,6 +180,29 @@ class VisualInventoryTests(unittest.TestCase):
         self.assertIn('30 seconds',lang['message.wildercord.sacred_pig.confirm'])
         self.assertEqual(lang['message.wildercord.sacred_pig_map.found'].count('%s'),2)
 
+    def test_both_hands_show_the_weapon_profile(self):
+        from regalia_art import SCHOOLS, TRIM
+        from armory_art import FOCUSES
+        base = g.ASSETS/'models/item'
+        names = ['master_blade/'+n for n in SCHOOLS]
+        names += ['crucible_maul','sovereign_halberd','eclipse_twinblade','skyrend_glaive',
+                  'tide_cleaver_harpoon','leviathan_glaive','tidecaller_conch','oathkeeper','bulwark_maul','lumenedge','fetchblade']
+        names += [prefix+n+'_staff' for n in FOCUSES for prefix in ('','greater_')]
+        for name in names:
+            disp = json.loads((base/(name+'_in_hand.json')).read_text())['display']
+            left, right = (disp['firstperson_'+s+'hand'] for s in ('left','right'))
+            self.assertEqual(left['translation'],right['translation'],name)
+            self.assertEqual(left['scale'],right['scale'],name)
+            self.assertLess(abs(right['rotation'][1]),62,name)
+            self.assertEqual(left['rotation'][1]-right['rotation'][1],180,name)
+            self.assertEqual(left['rotation'][2],-right['rotation'][2],name)
+        layers = g.ASSETS/'textures/entity/armor_trim'
+        self.assertEqual(set(TRIM),{path.stem for path in layers.glob('*.png')})
+        for name in TRIM:
+            with Image.open(layers/(name+'.png')) as im:
+                self.assertEqual(im.size,(256,128))
+                self.assertEqual(im.getchannel('A').getextrema(),(255,255))
+
     def test_new_held_models(self):
         from regalia_art import SCHOOLS
         from armory_art import FOCUSES

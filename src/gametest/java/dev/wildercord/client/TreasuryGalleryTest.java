@@ -179,7 +179,7 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
             c.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
             var hands = new ArrayList<>(List.of("sovereign_halberd","crucible_maul","eclipse_twinblade",
                 "fetchblade","lumenedge","bulwark_maul","skyrend_glaive","oathkeeper","leviathan_glaive",
-                "tide_cleaver_harpoon"));
+                "tide_cleaver_harpoon","tidecaller_conch"));
             for (String element : List.of("fire","frost","earth","arcane","storm","wind","life","void","time","blood")) {
                 hands.add(element+"_staff");
                 hands.add("greater_"+element+"_staff");

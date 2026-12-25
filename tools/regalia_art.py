@@ -257,9 +257,24 @@ FITTINGS = {
 }
 
 
+# Eight materials per style, in the same order as GuardianPanels.Finish.
+TRIM = {
+    'emberweave':    '512331 2e1527 97262e ec9a31 ee4f20 ffac1c ffd33d ffeea1',
+    'rimebound':     '354675 253056 8aaddd c9eaff 609cec 59c7ff a6f8ff f1fffc',
+    'stonebound':    '827669 3d3537 93522e cf923e 69962e a3cc3b d9f85a f5db99',
+    'sovereign':     '30346a 1c1941 24368c f5b544 334399 1ccfe8 8affff fffecf',
+    'mirror_thread': '64598e 221e4a 7268ab efeaff a5a2ec 91cef9 b1f3ff ffffee',
+    'mossveil':      '394225 242519 59712f d88c45 89a53a 739427 cfe45c fff1ba',
+    'reedwater':     '474329 36251d d6c779 f3ae43 787f29 cba44a ffea9e fff1c7',
+    'rootbound':     '512e28 37181f 96562c d88c36 859531 987530 f6bd59 ffea95',
+}
+
+
 def panels(stem,skin,glow):
     assert skin.size==glow.size==(256,128)
-    if stem in FITTINGS:
+    if stem in TRIM:
+        colors = TRIM[stem]
+    elif stem in FITTINGS:
         colors = '464155 1a1a30 '+FITTINGS[stem]+' '+SCHOOLS[stem]+' fffedf'
     else:
         colors = PANELS[stem] if stem in PANELS else INSETS[stem]
@@ -310,6 +325,10 @@ def write(g):
             glow.save(emission)
     for stem,palette in RIGS.items():
         rig(g,stem,palette)
+    for style in TRIM:
+        trim = Image.new('RGBA',(256,128))
+        panels(style,trim,Image.new('RGBA',(256,128)))
+        g.save(trim,root/'armor_trim'/(style+'.png'))
     for school, accent in SCHOOLS.items():
         color = rgb(accent)
         fittings = Image.new('RGBA',(256,128))

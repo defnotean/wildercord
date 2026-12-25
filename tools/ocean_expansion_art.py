@@ -550,11 +550,11 @@ from item_art import mix as _mix  # noqa: E402
 
 
 def _display_poses():
+    from forged_weapon_art import view
     return {
         "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 7.5, 0.5], "scale": [0.9, 0.9, 0.9]},
         "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 7.5, 0.5], "scale": [0.9, 0.9, 0.9]},
-        "firstperson_righthand": {"rotation": [0, -92, 42], "translation": [0, 0.4, -1.6], "scale": [0.6, 0.6, 0.6]},
-        "firstperson_lefthand": {"rotation": [0, 88, -42], "translation": [0, 0.4, -1.6], "scale": [0.6, 0.6, 0.6]},
+        **view(46,-7,[-1.42,2.9,-.91],.63),
         "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
         "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
         "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
@@ -766,6 +766,8 @@ def _build_3d_weapon_models(g):
         ],
         "display": {
             **_display_poses(),
+            "firstperson_lefthand": {"rotation": [12, 125, -8], "translation": [0, 1.5, -1.5], "scale": [0.75, 0.75, 0.75]},
+            "thirdperson_lefthand": {"rotation": [20, 135, 0], "translation": [0, 3.0, 1.5], "scale": [0.75, 0.75, 0.75]},
             "firstperson_righthand": {"rotation": [12, -55, 8], "translation": [0, 1.5, -1.5], "scale": [0.75, 0.75, 0.75]},
             "thirdperson_righthand": {"rotation": [20, -45, 0], "translation": [0, 3.0, 1.5], "scale": [0.75, 0.75, 0.75]},
         },

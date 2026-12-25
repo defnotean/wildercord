@@ -322,24 +322,32 @@ def elements(parts, length, angle=None, lift=0.0, flip=False, base=0.0):
     return out
 
 
+# Display rotations act after the model's -45 degree tilt. Looking directly
+# along an edge loses the school insignia and the openings between the tines.
+# The engine negates yaw and roll for the left hand. Reflect the other face
+# about the camera's centre so the tall blade leans away from the reticle.
+def view(yaw, roll, offset, scale):
+    return {
+        'firstperson_righthand': {'rotation':[0, -yaw, roll],'translation':offset,'scale':[scale]*3},
+        'firstperson_lefthand': {'rotation':[0, 180-yaw, -roll],'translation':offset,'scale':[scale]*3},
+    }
+
+
 HANDHELD = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, .5], "scale": [.85, .85, .85]},
     "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4, .5], "scale": [.85, .85, .85]},
-    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [-1.35, 3.55, -.55], "scale": [.68, .68, .68]},
-    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [-1.35, 3.55, -.55], "scale": [.68, .68, .68]},
+    **view(49,35,[-1.5,4.55,-.35],.73),
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
 }
 # Broad heads need more room when the attack meter reaches the idle position.
 MAUL_DISPLAY = dict(HANDHELD)
-for _side in ('firstperson_righthand','firstperson_lefthand'):
-    MAUL_DISPLAY[_side] = dict(HANDHELD[_side], translation=[-2.37,3.55,-1.3], scale=[.65]*3)
+MAUL_DISPLAY.update(view(53,38,[-1.86,3.85,-1.05],.63))
 
 # Polearm display transforms: gripped on the rear shaft wrap so the long haft, forward wrap, collar, and curved glaive blade extend ahead.
 GLAIVE_DISPLAY = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 7.5, .5], "scale": [.90, .90, .90]},
     "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 7.5, .5], "scale": [.90, .90, .90]},
-    "firstperson_righthand": {"rotation": [0, -92, 42], "translation": [-1.1, 2.05, -1.8], "scale": [.60, .60, .60]},
-    "firstperson_lefthand": {"rotation": [0, 88, -42], "translation": [-1.1, 2.05, -1.8], "scale": [.60, .60, .60]},
+    **view(46,39,[-1.65,3.6,-1.05],.64),
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
 }
 
@@ -500,6 +508,7 @@ def write_staffs(g, element_names):
     for i, el in enumerate(element_names):
         g.save(_material(*STAFF_GEMS[el], seed=i + 51), g.ASSETS / f"textures/block/staff_gem_{el}.png")
     display = dict(HANDHELD)
+    display.update(view(40,37,[-1.75,4.39,-.6],.7))
     display["ground"] = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [.5, .5, .5]}
     display["fixed"] = {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}
     for el in element_names:

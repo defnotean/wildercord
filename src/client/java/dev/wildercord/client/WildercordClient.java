@@ -66,6 +66,7 @@ public final class WildercordClient implements ClientModInitializer {
 				helper.register(new dev.wildercord.client.render.AuraShellLayer(avatar, context));
 				helper.register(new dev.wildercord.client.render.AuraBodyLayer(avatar));
 				helper.register(new dev.wildercord.client.ocean.AbyssalDivingSuitLayer(avatar, context));
+				helper.register(new dev.wildercord.client.render.FieldArmorLayer(avatar));
 			}
 		});
 		EntityRendererRegistry.register(WildercordEntities.TRAINING_DUMMY, TrainingDummyRenderer::new);
