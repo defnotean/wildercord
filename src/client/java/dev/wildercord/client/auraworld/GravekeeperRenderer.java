@@ -1,6 +1,7 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.aura.world.WildDance;
 import dev.wildercord.aura.world.Gravekeeper;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
@@ -21,14 +22,17 @@ public final class GravekeeperRenderer extends EncounterRenderer<Gravekeeper> {
         int move=e.move();
         float elapsed=e.elapsed(partial);
         state.glow=.74F+.14F*Mth.sin(state.ageInTicks*.14F);
+        var form=WildDance.tomb(move,e.tell());
+        if(form!=null) {
+            state.action=BeastRig.beat(form,elapsed);
+            return;
+        }
         int warning=switch(move) {
             case GUARD -> GUARD_TICKS;
             case LISTEN -> LISTEN_TELL;
             case VERDICT -> VERDICT_CROUCH+VERDICT_LEAP;
             case HANDS -> HANDS_TELL;
-            case HEEL -> HEEL_TELL;
             case RAMPART -> RAMPART_TELL;
-            case RITE -> RITE_TICKS;
             default -> e.tell();
         };
         if(move==IDLE || move==RECOVER) return;

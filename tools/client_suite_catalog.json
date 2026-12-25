@@ -83,6 +83,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.KeeperReactionsTest"]
   },
+  "wild-forms": {
+    "description": "Gravekeeper and Ashen Stag scripted beats, locked charges, footfalls, ash and both stampede waves.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.WildGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

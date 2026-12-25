@@ -206,12 +206,12 @@ within about 12 blocks and it rises. Fire can't hurt it.
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Tossing** | Head low and twisted, a tine scraping sparks | Sidestep as its head comes up. Its chest is bare after. |
-| **Bucking** | Tail flagged, head down to its knees (at whoever is behind) | It kicks embers out behind. Don't linger at its tail. |
-| **Rearing** | Up on its hind legs, belly bare, the ground before it ringed with flame | Get out from under its hooves, then jump the ring of fire. |
-| **Charging** | Pawing, snorting smoke, settling a line | It charges, leaving a burning wake. Step aside. Out of room, it **skids** with its flank turned (40% more). Led into a trunk or the bank, it's **stuck fast** (half again as much). |
-| **Raking Cinders** | Brow down, antlers dragged side to side | Cinders land where you're going, each in a closing ring of embers. Change your line. |
-| **Calling the Herd** | Head thrown back, bellowing, throat bare | Deer of embers charge down marked lanes. Stand in the gaps. |
+| **Tossing** | Two ash furrows close together under the tines | Step across both before the upward toss. Its chest is exposed as the head comes up. |
+| **Bucking** | Two hoofprints break open behind the stag | Move sideways, then jump the fan of coals. |
+| **Rearing** | Both forehooves rise above the fracturing ground | Leave the prints. Jump the two widening breaks or slip behind the stag. |
+| **Charging** | Furrows appear in the ash as it paws | It charges, leaving a burning wake. Step aside. Out of room, it **skids** with its flank turned (40% more). Led into a trunk or the bank, it's **stuck fast** (half again as much). |
+| **Raking Cinders** | Brow down, antlers dragged side to side | Hot spots appear ahead of your stride. Double back before the cinders fall. |
+| **Calling the Herd** | Head thrown back, bellowing, throat bare | Deer rise along one edge of the glade. Stand between the tracks they carve in the ash. |
 | **Smoking** | It shakes off a pall of smoke | The smoke blinds you. Get out of it. Then it **stalks** low with its glow banked, snorting softly, and **lunges**: sidestep the spring. |
 | **Locking Antlers** | Antlers levelled, forehoof scraping | Step aside. Caught, two blows to its throat from the front free you, and it reels 2 seconds, taking half again as much. |
 
@@ -221,13 +221,13 @@ within about 12 blocks and it rises. Fire can't hurt it.
 
 ### Half beaten
 
-**Kindling.** It rears and bellows, fire running up its antlers, with a ring marking the blast. Get out of the ring, then
+**Kindling.** It rears and bellows, fire running up its antlers, and the ground beneath it glows. Clear the hot earth, then
 jump the great wave that follows. Then it fights on kindled:
 
 - One move can run straight into another.
 - Its charge becomes a **Cinder Rush**, three charges one after another.
-- It rears, bucks and lunges twice over.
-- A second herd comes half a lane over from the first.
+- It tosses and kicks faster. The coals spread wider, and a second lunge follows the first.
+- A second herd runs back through the gaps. Step into the rows the first herd has just cleared.
 - A second cinder lands where you stand.
 
 ### What it gives

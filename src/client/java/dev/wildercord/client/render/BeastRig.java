@@ -44,6 +44,20 @@ public final class BeastRig {
         return (Math.clamp((int)(brightness*255),0,255)<<24)|0xffffff;
     }
 
+    /** One full-bright translucent pass for a running apparition. */
+    public void ghost(PoseStack stack,SubmitNodeCollector collector,float yaw,float size,float age,int argb) {
+        if(rig==null) rig=BedrockGeoRig.load(geo,animation);
+        var mesh=rig;
+        stack.pushPose();
+        RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
+        float unit=size/16;
+        stack.scale(unit,unit,unit);
+        collector.order(3).submitCustomGeometry(stack,RenderTypes.entityTranslucent(skin),
+            (pose,buffer)->mesh.poseAndSubmit(prefix+"walk",age/20,null,0,0,pose,buffer,
+                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,argb));
+        stack.popPose();
+    }
+
     public void submit(PoseStack stack, SubmitNodeCollector collector,int light,float bodyYaw,
                        float size,boolean hurt,boolean moving,float age,Action action,float aura,float gaze) {
         if(rig==null) rig=BedrockGeoRig.load(geo,animation);

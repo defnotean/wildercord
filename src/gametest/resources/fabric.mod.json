@@ -23,6 +23,7 @@
       "dev.wildercord.cast.DungeonDanceGalleryTest",
       "dev.wildercord.cast.KeeperDanceGalleryTest",
       "dev.wildercord.cast.KeeperReactionsTest",
+      "dev.wildercord.aura.world.WildGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

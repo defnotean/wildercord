@@ -1,6 +1,12 @@
 package dev.wildercord.client.auraworld;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.Wildercord;
+import dev.wildercord.aura.world.EmberHerd;
+import dev.wildercord.aura.world.WildDance;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.phys.AABB;
 import dev.wildercord.aura.world.AshenStag;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
@@ -17,11 +23,55 @@ public final class AshenStagRenderer extends EncounterRenderer<AshenStag> {
         super(context,"ashen_stag",1.065F,1.4F);
     }
 
+    private static final class Glade extends View {
+        EmberHerd tracks=EmberHerd.EMPTY;
+        double clock;
+    }
+
+    @Override public View createRenderState() { return new Glade(); }
+
+    @Override protected AABB cullingBounds(AshenStag e,float partial) {
+        var box=super.cullingBounds(e,partial);
+        var herd=e.tracks();
+        if(herd.deer().isEmpty())return box;
+        var start=herd.deer().getFirst().origin();
+        return box.minmax(new AABB(start,start).inflate(28,4,28));
+    }
+
+    @Override public void submit(View s,PoseStack stack,SubmitNodeCollector out,CameraRenderState camera) {
+        super.submit(s,stack,out,camera);
+        if(s.deathTime>0 || s.isInvisible)return;
+        var glade=(Glade)s;
+        for(var deer:glade.tracks.deer()){
+            float t=(float)(glade.clock-deer.start());
+            int lead=deer.lead()?HERD_TELL:7;
+            if(t < -lead || through(t-1))continue;
+            var at=deer.position(Math.max(0,t));
+            float phase=t<0?(t+lead)/lead:1;
+            float stride=(t<0?t*.35F:t*1.87F)+(float)deer.offset()*2;
+            float fade=Math.clamp((float)(2*HERD_WIDTH/DEER_SPEED+1-t)/3,0,1);
+            int opacity=(int)((t<0?30+96*phase:212)*fade);
+            int color=deer.lead()?0xFFAD65:0xFF702E;
+            stack.pushPose();
+            stack.translate(at.x-s.x,at.y-s.y-(1-phase)*.54,at.z-s.z);
+            s.model.ghost(stack,out,deer.yaw(),deer.lead()?.77F:.67F,stride,(opacity<<24)|color);
+            stack.popPose();
+        }
+    }
+
     @Override protected void animate(AshenStag e,View s,float partial) {
+        Glade state=(Glade)s;
+        state.tracks=e.tracks();
+        state.clock=e.level().getGameTime()+(double)partial;
         int move=e.move();
         float t=e.elapsed(partial);
         float lift=rise(move,t);
         s.glow=e.kindled()?.86F+.14F*Mth.sin(s.ageInTicks*.3F):.28F+.56F*lift+.12F*Mth.sin(s.ageInTicks*.08F);
+        var form=WildDance.glade(move,e.kindled());
+        if(form!=null) {
+            s.action=BeastRig.beat(form,t);
+            return;
+        }
         if(move==STALK) s.glow*=.31F;
         if(lift<1) {
             s.action=new BeastRig.Action("bed",s.ageInTicks/20,1-lift*lift*(3-2*lift));

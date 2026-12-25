@@ -1,11 +1,15 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.combat.ChargePath;
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -53,7 +57,14 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	/** Whether it has kindled, so the client can set its antlers alight. */
 	private static final EntityDataAccessor<Boolean> KINDLED=SynchedEntityData.defineId(AshenStag.class,EntityDataSerializers.BOOLEAN);
 	private static final EntityDimensions BEDDED=EntityDimensions.scalable(2.4F,2.0F).withEyeHeight(1.7F),STANDING=EntityDimensions.scalable(2.4F,3.6F).withEyeHeight(3.0F);
-	private static final DustParticleOptions EMBER=new DustParticleOptions(0xFF6A1A,1.4F),EMBER_SMALL=new DustParticleOptions(0xFFA040,.8F),SOOT=new DustParticleOptions(0x2A2420,1.6F);
+	// Keep the fractional origin separate from the integral block so the
+	// network's 32-bit floats also work far from the world origin.
+	private static final EntityDataAccessor<BlockPos> HERD_FLOOR=SynchedEntityData.defineId(AshenStag.class,EntityDataSerializers.BLOCK_POS);
+	private static final EntityDataAccessor<Vector3fc> HERD_AT=SynchedEntityData.defineId(AshenStag.class,EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<Vector3fc> HERD_TRACKS=SynchedEntityData.defineId(AshenStag.class,EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<Long> HERD_START=SynchedEntityData.defineId(AshenStag.class,EntityDataSerializers.LONG);
+	private EmberHerd tracks=EmberHerd.EMPTY;
+	private EncounterExchange dance;
 	private final ServerBossEvent bar=new ServerBossEvent(getUUID(),getType().getDescription(),BossEvent.BossBarColor.RED,BossEvent.BossBarOverlay.NOTCHED_10);
 	private boolean bound;
 	private BlockPos bed=BlockPos.ZERO,gladeMin=BlockPos.ZERO,gladeMax=BlockPos.ZERO;
@@ -92,10 +103,8 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	/** A cinder raked up, arcing from {@code from} down onto {@code to}. */
 	private record Cinder(Vec3 from,Vec3 to,long born,double peak){}
 	private final List<Cinder> cinders=new ArrayList<>();
-	/** An ember deer of the herd, running {@code dir} across the lane at {@code centre} along the herd's facing {@code f} from {@code o},
-	 *  {@code r} its right; setting off at {@code born}, its lane marked before; {@code lead} the first down its lane. */
-	private record Deer(Vec3 o,Vec3 f,Vec3 r,double centre,int dir,long born,boolean lead,Set<UUID> struck){}
-	private final List<Deer> herd=new ArrayList<>();
+	private record Runner(EmberHerd.Deer deer,Set<UUID> struck){}
+	private final List<Runner> herd=new ArrayList<>();
 	/** The pall of smoke, where it hangs and until when. */
 	private Vec3 smokeAt;
 	private long smokeUntil;
@@ -123,12 +132,17 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	public int tell(){return entityData.get(TELL);}
 	public int side(){return entityData.get(SIDE);}
 	public boolean kindled(){return entityData.get(KINDLED);}
+	void setKindled(boolean active){
+		entityData.set(KINDLED,active);
+		bar.setColor(active?BossEvent.BossBarColor.YELLOW:BossEvent.BossBarColor.RED);
+	}
 	public float elapsed(float partial){return (float)(level().getGameTime()-entityData.get(BEGAN))+partial;}
 	private long since(){return level().getGameTime()-entityData.get(BEGAN);}
 	private Vec3 spot(){return Vec3.atBottomCenterOf(bed);}
 
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b){
 		super.defineSynchedData(b);b.define(MOVE,AshenStagRules.DORMANT);b.define(BEGAN,0L);b.define(TELL,0);b.define(SIDE,0);b.define(KINDLED,false);
+		b.define(HERD_FLOOR,BlockPos.ZERO);b.define(HERD_AT,new Vector3f());b.define(HERD_TRACKS,new Vector3f());b.define(HERD_START,-1L);
 	}
 	@Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(MOVE.equals(key))refreshDimensions();}
 	@Override protected EntityDimensions getDefaultDimensions(Pose pose){return move()==AshenStagRules.DORMANT?BEDDED:STANDING;}
@@ -139,6 +153,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 
 	private void pose(int move,int ticks){pose(move,ticks,0);}
 	private void pose(int move,int ticks,int tell){
+		dance=null;
 		int was=move();entityData.set(MOVE,move);entityData.set(BEGAN,level().getGameTime());entityData.set(TELL,tell);left=ticks;getNavigation().stop();
 		if(was!=move)refreshDimensions();
 		if(!AshenStagRules.scripted(move))bar.setName(Component.translatable("boss.wildercord.ashen_stag.status",getType().getDescription(),
@@ -147,10 +162,11 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	/** Back down in its bed, whole again, its fire banked and the fight forgotten. */
 	private void bedDown(){
 		pose(AshenStagRules.DORMANT,0);hold();setHealth(getMaxHealth());setTarget(null);bar.removeAllPlayers();quiet=0;clearFire();
-		entityData.set(KINDLED,false);bar.setColor(BossEvent.BossBarColor.RED);forget();
+		setKindled(false);forget();
 	}
 	/** Every move and everything it left about the glade, forgotten. */
 	private void forget(){
+		entityData.set(HERD_START,-1L);
 		deck.clear();Arrays.fill(lastMade,-9999);links=0;again=0;strips.clear();waves.clear();cinders.clear();herd.clear();smokeAt=null;locked=null;
 		preyLast=null;preyVel=Vec3.ZERO;
 	}
@@ -213,9 +229,6 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		return position().add(f.scale(high?1.0:low?2.2:1.7)).add(0,high?4.0:low?2.0:3.0,0);
 	}
 	private void sound(ServerLevel level,Vec3 at,SoundEvent s,float volume,float pitch){level.playSound(null,at.x,at.y,at.z,s,SoundSource.HOSTILE,volume,pitch);}
-	private void ring(ServerLevel level,Vec3 at,double r,ParticleOptions dust,int n){
-		for(int i=0;i<n;i++){double a=i*Math.PI*2/n;level.sendParticles(dust,at.x+Math.cos(a)*r,at.y+.15,at.z+Math.sin(a)*r,1,0,0,0,0);}
-	}
 	private BlockState ground(ServerLevel level,Vec3 at){
 		var s=level.getBlockState(BlockPos.containing(at.x,at.y-.5,at.z));return s.isAir()?Blocks.DIRT.defaultBlockState():s;
 	}
@@ -298,10 +311,8 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 			if(preyLast!=null){var v=preyVel.scale(.7).add(at.subtract(preyLast).multiply(1,0,1).scale(.3));preyVel=v.length()>1?v.normalize():v;}
 			preyLast=at;}else{preyLast=null;preyVel=Vec3.ZERO;}
 		smoulder(level);waves(level);cinders(level);herd(level);pall(level);
+		if(dance!=null){play(level,target);return;}
 		switch(move()){
-			case AshenStagRules.TOSS->toss(level,target);
-			case AshenStagRules.BUCK->buck(level,target);
-			case AshenStagRules.REAR->rear(level,target);
 			case AshenStagRules.CHARGE->charge(level,target);
 			case AshenStagRules.SKID->skidding(level,target);
 			case AshenStagRules.RUSH->rush(level,target);
@@ -354,36 +365,43 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	}
 
 	/** Sets off on {@code move} at {@code target}, {@code chained} when run straight on into from the last one (a shorter tell). */
-	private void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
+	void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
 		long now=level.getGameTime();lastMade[move]=now;if(move!=AshenStagRules.KINDLE)deck.played(move);
 		chased=0;struck.clear();this.chained=chained;again=0;
 		if(target!=null)aim=yawTo(target.position());
 		var h=head();
 		switch(move){
-			case AshenStagRules.TOSS->{
-				entityData.set(SIDE,random.nextBoolean()?1:-1);pose(move,0,chained?AshenStagRules.TOSS_TELL_CHAINED:AshenStagRules.TOSS_TELL);
-				sound(level,h,SoundEvents.GRINDSTONE_USE,1.2F,.6F);Feels.sound(level,h,"aura_ashen_stag_snort",1.2F,1.1F);
+			case AshenStagRules.TOSS,AshenStagRules.BUCK,AshenStagRules.REAR->{
+				if(move==AshenStagRules.BUCK)aim=getYRot();
+				face(aim);still();
+				var form=Objects.requireNonNull(WildDance.glade(move,kindled()));
+				pose(move,form.duration(),form.contact(0));
+				dance=new EncounterExchange(form,level,this,target,spot(),29,0xFF8937,ahead(aim));
+				if(move==AshenStagRules.REAR)bellow(level,1.2F,1.2F);
+				else Feels.sound(level,h,"aura_ashen_stag_snort",1.2F,move==AshenStagRules.BUCK?.72F:1.18F);
 			}
-			case AshenStagRules.BUCK->{
-				aim=getYRot();entityData.set(SIDE,0);pose(move,0,chained?AshenStagRules.BUCK_TELL_CHAINED:AshenStagRules.BUCK_TELL);
-				Feels.sound(level,position(),"aura_ashen_stag_snort",1.2F,.85F);
-			}
-			case AshenStagRules.REAR->{pose(move,0,chained?AshenStagRules.REAR_TELL_CHAINED:AshenStagRules.REAR_TELL);bellow(level,1.2F,1.2F);}
 			case AshenStagRules.CHARGE->{
 				if(AshenStagRules.rushes(kindled(),chained)){
 					runs=0;pose(AshenStagRules.RUSH,0,AshenStagRules.RUSH_TELL);
 					bellow(level,1.8F,.85F);Feels.sound(level,position(),"aura_ashen_stag_paw",1.4F,.9F);
 				}else{pose(move,0,chained?AshenStagRules.CHARGE_TELL_CHAINED:AshenStagRules.CHARGE_TELL);Feels.sound(level,h,"aura_ashen_stag_paw",1.4F,1);}
+				warnRun(level,target);
 			}
 			case AshenStagRules.RAKE->{pose(move,0,AshenStagRules.RAKE_TELL);sound(level,h,SoundEvents.GRAVEL_BREAK,1.4F,.7F);Feels.sound(level,h,"aura_ashen_stag_snort",1.2F,1);}
 			case AshenStagRules.STAMPEDE->{pose(move,0,AshenStagRules.HERD_TELL);call(level,target);bellow(level,2F,.7F);}
-			case AshenStagRules.SMOKE->{pose(move,0,AshenStagRules.SMOKE_TELL);sound(level,h,SoundEvents.WOLF_SHAKE,1.6F,.5F);Feels.sound(level,h,"aura_ashen_stag_snort",1.2F,.8F);}
+			case AshenStagRules.SMOKE->{
+				pose(move,0,AshenStagRules.SMOKE_TELL);
+				Omen.SHADE.field(level,position(),0,AshenStagRules.SMOKE_RADIUS,Height.FULL,0x735355,tell()+2,false);
+				sound(level,h,SoundEvents.WOLF_SHAKE,1.6F,.5F);Feels.sound(level,h,"aura_ashen_stag_snort",1.2F,.8F);
+			}
 			case AshenStagRules.LOCK->{
 				locked=null;lockBlows=0;pose(move,0,AshenStagRules.LOCK_TELL);
+				warnRun(level,target);
 				sound(level,h,SoundEvents.GOAT_PREPARE_RAM,1.6F,.6F);Feels.sound(level,h,"aura_ashen_stag_snort",1.3F,.9F);
 			}
 			case AshenStagRules.KINDLE->{
-				entityData.set(KINDLED,true);bar.setColor(BossEvent.BossBarColor.YELLOW);pose(move,0,AshenStagRules.KINDLE_TELL);
+				setKindled(true);pose(move,0,AshenStagRules.KINDLE_TELL);
+				Omen.CINDER.field(level,position(),0,AshenStagRules.KINDLE_RADIUS,Height.FULL,0xFF772B,tell()+1,false);
 				locked=null;bellow(level,2F,.8F);
 			}
 			default->pose(AshenStagRules.WATCH,gap());
@@ -399,100 +417,28 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		spent(links>0?recover+AshenStagRules.CHAIN_REST:recover);links=0;
 	}
 
-	/**
-	 * The toss. Head dropped low and twisted to one side, the low tine scraping sparks off the ash, turning hard after its prey until
-	 * the aim locks; then wrenched up through whoever is square in front of it, and held up a moment, its chest bare.
-	 */
-	private void toss(ServerLevel level,LivingEntity target){
-		still();long el=since();int tell=tell(),s=side();
-		if(el<=tell-AshenStagRules.TOSS_LOCK && target!=null){turn(yawTo(target.position()),(float)AshenStagRules.TOSS_TURN);aim=getYRot();}else face(aim);
-		var f=ahead(aim);
-		if(el<tell){
-			var tine=position().add(f.scale(2.4)).add(-f.z*s*.9,.2,f.x*s*.9);
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK,tine.x,tine.y,tine.z,3,.2,.05,.2,.08);
-			if(el%2==0)level.sendParticles(ParticleTypes.SMALL_FLAME,tine.x,tine.y,tine.z,1,.15,.02,.15,.01);
-			if(el%4==0)sound(level,tine,SoundEvents.GRINDSTONE_USE,.9F,.6F+el/(float)tell*.6F);
-		}
-		if(el==tell){
-			var h=head();
-			Feels.sound(level,h,"aura_ashen_stag_gore",1.5F,.9F+random.nextFloat()*.2F);sound(level,h,SoundEvents.PLAYER_ATTACK_SWEEP,1.4F,.7F);
-			var at=position().add(f.scale(2.2)).add(0,1.4,0);
-			level.sendParticles(ParticleTypes.SWEEP_ATTACK,at.x,at.y,at.z,1,0,0,0,0);
-			level.sendParticles(ParticleTypes.FLAME,at.x,at.y,at.z,16,.5,.8,.5,.06);
-			for(var p:prey(level))if(reaches(AshenStagRules.TOSS,p) && struck.add(p.getUUID()))hit(level,p,AshenStagRules.TOSS_DAMAGE,.3,position(),.95);
-		}
-		if(el>=tell+AshenStagRules.TOSS_HOLD)after(level,AshenStagRules.TOSS,AshenStagRules.TOSS_RECOVER);
-	}
-
-	/**
-	 * The buck. Tail flagged and head down to its knees, its weight thrown onto its forelegs; then both hind hooves lashed out behind it,
-	 * kicking a fan of embers after them. Kindled, it wheels round on its forelegs and bucks again at whoever ran in behind it.
-	 */
-	private void buck(ServerLevel level,LivingEntity target){
-		still();face(aim);long el=since();int tell=tell();
-		var f=ahead(aim);var back=position().subtract(f.scale(2.2));
-		if(el<tell){
-			if(el%2==0)level.sendParticles(ParticleTypes.WHITE_ASH,back.x,back.y+1.4,back.z,4,.5,.3,.5,.02);
-			if(el==tell/2)Feels.sound(level,position(),"aura_ashen_stag_paw",1.2F,1.2F);
-			if(el>=tell-4)level.sendParticles(ParticleTypes.SMALL_FLAME,back.x,back.y+.6,back.z,2,.4,.3,.4,.01);
-		}
-		if(el==tell){
-			Feels.sound(level,back,"aura_ashen_stag_kick",1.5F,.9F+random.nextFloat()*.2F);sound(level,back,SoundEvents.FIRECHARGE_USE,1.2F,.8F);
-			level.sendParticles(ParticleTypes.WHITE_ASH,back.x,back.y+1,back.z,20,.6,.4,.6,.1);
-			for(int i=0;i<18;i++){
-				double a=Math.toRadians((random.nextDouble()*2-1)*AshenStagRules.FAN_ANGLE),r=1+random.nextDouble()*(AshenStagRules.FAN_REACH-1);
-				double bx=-f.x*Math.cos(a)-f.z*Math.sin(a),bz=-f.z*Math.cos(a)+f.x*Math.sin(a);
-				level.sendParticles(ParticleTypes.FLAME,getX()+bx*r,getY()+.6,getZ()+bz*r,1,.1,.1,.1,.02);
-			}
-			for(var p:prey(level)){
-				if(!struck.add(p.getUUID()))continue;
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ(),fw=dx*f.x+dz*f.z,sd=dx*-f.z+dz*f.x,ht=p.getY()-getY();
-				if(reaches(AshenStagRules.BUCK,p))hit(level,p,AshenStagRules.BUCK_DAMAGE,1.8,position(),.35);
-				else if(AshenStagRules.fans(fw,sd,ht)){hit(level,p,AshenStagRules.FAN_DAMAGE,.5,back,.2);p.igniteForSeconds(2);}
+	/** The tines gather and toss, the hocks kick coals onto the soil, and the
+	 * forehooves break the ground in widening shelves. */
+	private void play(ServerLevel level,LivingEntity target){
+		still();face(aim);int move=move();
+		var strike=dance.advance(level,this,target,since());
+		if(strike!=null){
+			double damage=switch(move){
+				case AshenStagRules.TOSS->AshenStagRules.TOSS_DAMAGE;
+				case AshenStagRules.BUCK->AshenStagRules.BUCK_DAMAGE;
+				default->AshenStagRules.REAR_DAMAGE;
+			};
+			boolean coal=strike.index()>0 && move!=AshenStagRules.TOSS;
+			Feels.sound(level,position(),move==AshenStagRules.TOSS?"aura_ashen_stag_snort":"aura_ashen_stag_stomp",1.65F,strike.index()==0?.82F:1.22F);
+			sound(level,position(),coal?SoundEvents.FIRECHARGE_USE:SoundEvents.MACE_SMASH_GROUND_HEAVY,1.27F,.64F);
+			for(var p:prey(level))if(strike.hits(p) && hasLineOfSight(p) &&
+					GuardianBite.land(level,this,p,strike.damage((float)damage),AshenStagRules.PIERCE)){
+				strike.impact(this,p);
+				if(coal && kindled())p.igniteForSeconds(1);
 			}
 		}
-		if(el>=tell+3){
-			if(kindled() && again==0 && target!=null){
-				again=1;struck.clear();turn(yawTo(target.position())+180,(float)AshenStagRules.BUCK_PIVOT);aim=getYRot();
-				pose(AshenStagRules.BUCK,0,AshenStagRules.BUCK_RETELL);Feels.sound(level,position(),"aura_ashen_stag_snort",1.3F,1.1F);
-				level.sendParticles(ParticleTypes.WHITE_ASH,getX(),getY()+.1,getZ(),14,.8,.1,.8,.06);
-			}else after(level,AshenStagRules.BUCK,AshenStagRules.BUCK_RECOVER);
-		}
-	}
-
-	/**
-	 * The rear. Up on its hind legs, belly bare, tracking its prey until the aim locks, embers gathering at its forehooves and the
-	 * ground where they will land ringed with flame; then both forehooves stamped down, crushing whoever is under them and sending a
-	 * ring of fire running out across the ash. Kindled, it rears again and stamps a second ring.
-	 */
-	private void rear(ServerLevel level,LivingEntity target){
-		still();long el=since();int tell=tell();boolean twice=kindled();
-		int second=tell+AshenStagRules.REAR_AGAIN;
-		boolean tracking=el<=tell-AshenStagRules.REAR_LOCK || (twice && el>tell+2 && el<=second-AshenStagRules.REAR_LOCK);
-		if(tracking && target!=null){turn(yawTo(target.position()),12);aim=getYRot();}else face(aim);
-		long to=el<=tell?tell:second;
-		if(el<to && (el<=tell || twice)){
-			var f=ahead(aim);var hooves=position().add(f.scale(1.2)).add(0,2.6,0);
-			level.sendParticles(ParticleTypes.SMALL_FLAME,hooves.x,hooves.y,hooves.z,2,.3,.3,.3,.01);
-			if(to-el<=8)ring(level,floor(level,position().add(f.scale(AshenStagRules.REAR_AHEAD))),AshenStagRules.REAR_RADIUS,EMBER,16);
-		}
-		if(el==tell || (twice && el==second))stamp(level);
-		if(el>=tell+(twice?AshenStagRules.REAR_AGAIN:0)+4)after(level,AshenStagRules.REAR,AshenStagRules.REAR_RECOVER);
-	}
-	/** Both forehooves down ahead of it: whoever is under them crushed, and a ring of fire sent running out. */
-	private void stamp(ServerLevel level){
-		var f=ahead(aim);var at=floor(level,position().add(f.scale(AshenStagRules.REAR_AHEAD)));long now=level.getGameTime();
-		Feels.sound(level,at,"aura_ashen_stag_stomp",1.7F,.9F+random.nextFloat()*.1F);sound(level,at,SoundEvents.MACE_SMASH_GROUND_HEAVY,1.8F,.8F);
-		level.sendParticles(new BlockParticleOption(ParticleTypes.DUST_PILLAR,ground(level,at)),at.x,at.y+.1,at.z,30,1.2,.1,1.2,.2);
-		ring(level,at,AshenStagRules.REAR_RADIUS*.7,EMBER,20);
-		level.sendParticles(ParticleTypes.LAVA,at.x,at.y+.2,at.z,6,.6,.1,.6,0);
-		level.sendParticles(ParticleTypes.WHITE_ASH,at.x,at.y+.2,at.z,30,1,.2,1,.1);
-		var w=new Wave(at,AshenStagRules.WAVE_SPEED,AshenStagRules.WAVE_REACH,AshenStagRules.WAVE_DAMAGE,.45,now);
-		for(var p:prey(level)){
-			double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-			if(AshenStagRules.crushes(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY())){hit(level,p,AshenStagRules.REAR_DAMAGE,.8,at,.4);w.struck.add(p.getUUID());}
-		}
-		waves.add(w);
+		if(--left<=0)after(level,move,move==AshenStagRules.REAR?AshenStagRules.REAR_RECOVER:
+				move==AshenStagRules.BUCK?AshenStagRules.BUCK_RECOVER:AshenStagRules.TOSS_RECOVER);
 	}
 	/** The rings of fire running out across the ash; jump them. */
 	private void waves(ServerLevel level){
@@ -502,9 +448,11 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 			var w=it.next();double r0=(now-w.born-1)*w.speed,r1=(now-w.born)*w.speed;
 			if(r0>w.max){it.remove();continue;}
 			if(r1<=0)continue;
-			var at=new Vec3(w.x,w.y,w.z);int n=Math.max(12,(int)(r1*5));
-			for(int i=0;i<n;i++){double a=i*Math.PI*2/n+random.nextDouble()*.1;
-				level.sendParticles(i%2==0?ParticleTypes.FLAME:EMBER,w.x+Math.cos(a)*r1,w.y+.2,w.z+Math.sin(a)*r1,1,.05,.1,.05,.01);}
+			var at=new Vec3(w.x,w.y,w.z);
+			if((now-w.born)%2==1){
+				Omen.SLAG.field(level,at,Math.max(.01,r0-.24),r1+.21,Height.FLOOR,0xFFA13F,5,true);
+				if(r1<w.max-1)Omen.ASH.field(level,at,r1,Math.min(w.max,r1+3*w.speed),Height.FLOOR,0xFF8731,4,false);
+			}
 			if((now-w.born)%3==0)sound(level,at,SoundEvents.FIRECHARGE_USE,.8F,.6F+(float)(r1/w.max)*.6F);
 			for(var p:prey(level)){
 				double d=Math.sqrt(p.distanceToSqr(w.x,p.getY(),w.z));
@@ -514,17 +462,28 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 			}
 		}
 	}
+	private void warnRun(ServerLevel level,LivingEntity target){
+		int move=move();
+		if(target!=null)aim=yawTo(target.position());
+		// The head can turn into this line, but the line cannot follow the player.
+		boolean lock=move==AshenStagRules.LOCK,leap=move==AshenStagRules.LUNGE;
+		double reach=switch(move){
+			case AshenStagRules.RUSH->AshenStagRules.RUSH_REACH;
+			case AshenStagRules.LOCK->AshenStagRules.LOCK_REACH;
+			case AshenStagRules.LUNGE->AshenStagRules.LUNGE_REACH;
+			default->AshenStagRules.CHARGE_REACH;
+		};
+		var f=ahead(aim);
+		double limit=reach+(leap?3.4:3.2);
+		if(!lock && !leap)while(limit>3.3 && !inGlade(position().add(f.scale(limit)),0))limit-=.5;
+		ChargePath.warn(level,this,f,lock?.37:leap?.25:-.31,limit,lock?1.3:leap?1.6:2,
+				lock?Omen.FAULT:leap?Omen.SHADE:Omen.ASH,0xFFA242,tell()+3);
+	}
 
-	/**
-	 * The charge. Pawing the ash with its head down, smoke snorted from its nostrils, tracking its prey until the aim locks; then its
-	 * whole weight run along that line, running down whoever is in the way and leaving a burning wake. Out of room it skids round with
-	 * its flank turned; a trunk or the bank stops it short with its antlers driven in.
-	 */
 	private void charge(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell();
 		if(el<=tell){
 			still();
-			if(el<=tell-AshenStagRules.CHARGE_LOCK && target!=null)aim=yawTo(target.position());
 			face(aim);var h=head();
 			if(el%5==0)Feels.sound(level,position(),"aura_ashen_stag_paw",1.2F,.9F+random.nextFloat()*.2F);
 			if(el%4==0)level.sendParticles(ParticleTypes.WHITE_ASH,getX(),getY()+.1,getZ(),8,.4,0,.4,.05);
@@ -569,11 +528,10 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		long el=since();int tell=tell();
 		if(el<=tell){
 			still();
-			if(el<=tell-3 && target!=null)aim=yawTo(target.position());
 			turn(aim,24);var h=head();
 			if(el%4==0)level.sendParticles(ParticleTypes.WHITE_ASH,getX(),getY()+.1,getZ(),8,.4,0,.4,.05);
 			level.sendParticles(ParticleTypes.FLAME,h.x,h.y+.4,h.z,2,.3,.2,.3,.02);
-			if(el==tell){aim=getYRot();runFrom=position();}
+			if(el==tell){face(aim);runFrom=position();}
 			return;
 		}
 		face(aim);
@@ -587,6 +545,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		lay(level,AshenStagRules.RUSH_TRAIL);
 		if(++runs>=AshenStagRules.RUSH_RUNS){skid(level);return;}
 		struck.clear();pose(AshenStagRules.RUSH,0,AshenStagRules.RUSH_TURN);
+		warnRun(level,target);
 		Feels.sound(level,position(),"aura_ashen_stag_paw",1.3F,1.15F);
 	}
 	/** The embers this run left along its track, from where it set off to where it is now, smouldering {@code ticks}. */
@@ -607,6 +566,12 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		for(var st:strips){
 			double dx=st.bx()-st.ax(),dz=st.bz()-st.az();boolean patch=dx*dx+dz*dz<.25;int n=Math.max(2,(int)Math.sqrt(dx*dx+dz*dz));
 			// Dying down toward the end: smoke instead of flame.
+			if((st.until()-now)%15==0 || st.until()-now==AshenStagRules.EMBER_TICKS-1 ||
+					st.until()-now==AshenStagRules.RUSH_TRAIL-1 || st.until()-now==AshenStagRules.PATCH_TICKS-1){
+				var at=new Vec3(st.ax(),st.y(),st.az());
+				if(patch)Omen.SLAG.field(level,at,0,AshenStagRules.EMBER_WIDTH,Height.FLOOR,0xFD6417,15,false);
+				else Omen.SLAG.path(level,at,new Vec3(st.bx(),st.y(),st.bz()),AshenStagRules.EMBER_WIDTH,Height.FLOOR,0xFD6417,15,false);
+			}
 			boolean low=st.until()-now<25;
 			if(now%3==0){
 				if(patch)level.sendParticles(low?ParticleTypes.SMOKE:ParticleTypes.FLAME,st.ax(),st.y()+.1,st.az(),3,.5,.02,.5,.005);
@@ -667,6 +632,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		if(flat.length()>AshenStagRules.CINDER_RANGE)aimAt=position().add(flat.normalize().scale(AshenStagRules.CINDER_RANGE)).add(0,aimAt.y-getY(),0);
 		var to=floor(level,aimAt);double far=to.subtract(from).horizontalDistance();
 		cinders.add(new Cinder(from,to,level.getGameTime(),3+.25*far));
+		Omen.CINDER.field(level,to,0,AshenStagRules.CINDER_RADIUS,Height.FULL,0xFF9F30,AshenStagRules.CINDER_FLIGHT+1,false);
 	}
 	/** The cinders in the air, and bursting where they come down. */
 	private void cinders(ServerLevel level){
@@ -678,10 +644,10 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 				var at=c.from().lerp(c.to(),t).add(0,c.peak()*4*t*(1-t),0);
 				level.sendParticles(ParticleTypes.FLAME,at.x,at.y,at.z,2,.1,.1,.1,.01);
 				level.sendParticles(ParticleTypes.SMOKE,at.x,at.y,at.z,1,.1,.1,.1,.01);
-				if((now-c.born())%2==0)ring(level,c.to(),AshenStagRules.CINDER_RADIUS*(1+(1-t)*.8),t>.6?EMBER:EMBER_SMALL,14);
 				continue;
 			}
 			it.remove();var to=c.to();
+			Omen.CINDER.field(level,to,0,AshenStagRules.CINDER_RADIUS,Height.FULL,0xFF9F30,6,true);
 			sound(level,to,SoundEvents.LAVA_POP,1.4F,.8F);sound(level,to,SoundEvents.FIRECHARGE_USE,1F,1.1F);
 			level.sendParticles(ParticleTypes.LAVA,to.x,to.y+.2,to.z,5,.5,.1,.5,0);
 			level.sendParticles(ParticleTypes.FLAME,to.x,to.y+.2,to.z,16,.6,.2,.6,.05);
@@ -691,51 +657,52 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		}
 	}
 
-	/**
-	 * Calls the herd: lanes across the glade, one through where its prey stands and the others every few strides either side, each
-	 * marked with embers until two ember deer run down it one behind the other. Kindled, a second herd follows half a lane over, the
-	 * other way.
-	 */
+	public EmberHerd tracks(){
+		long now=entityData.get(HERD_START);
+		if(now!=tracks.called()){
+			var at=entityData.get(HERD_AT);var course=entityData.get(HERD_TRACKS);
+			var origin=Vec3.atLowerCornerOf(entityData.get(HERD_FLOOR)).add(at.x(),at.y(),at.z());
+			tracks=EmberHerd.call(origin,course.x(),course.y(),(int)course.z(),now);
+		}
+		return tracks;
+	}
+
 	private void call(ServerLevel level,LivingEntity target){
 		herd.clear();
-		var o=position();var f=ahead(aim);var r=new Vec3(-f.z,0,f.x);long now=level.getGameTime();
-		double preyF=target==null?0:target.position().subtract(o).dot(f);int dir=random.nextBoolean()?1:-1;
-		int waves=kindled()?2:1;
-		for(int w=0;w<waves;w++){
-			double[] lanes=AshenStagRules.lanes(preyF+w*AshenStagRules.LANE_SPACING/2);int d=w==0?dir:-dir;
-			for(int i=0;i<lanes.length;i++)for(int k=0;k<2;k++){
-				long born=now+AshenStagRules.HERD_TELL+k*AshenStagRules.HERD_STAGGER+(i%2)*3+w*AshenStagRules.HERD_AGAIN;
-				herd.add(new Deer(o,f,r,lanes[i],d,born,k==0,new HashSet<>()));
-			}
-		}
+		var start=blockPosition();
+		var fraction=position().subtract(Vec3.atLowerCornerOf(start));
+		float depth=target==null?0:(float)target.position().subtract(position()).dot(ahead(aim));
+		int direction=(random.nextBoolean()?1:-1)*(kindled()?2:1);
+		entityData.set(HERD_FLOOR,start);
+		entityData.set(HERD_AT,new Vector3f((float)fraction.x,(float)fraction.y,(float)fraction.z));
+		entityData.set(HERD_TRACKS,new Vector3f(aim,depth,direction));
+		entityData.set(HERD_START,level.getGameTime());
+		for(var deer:tracks().deer())herd.add(new Runner(deer,new HashSet<>()));
 	}
-	/** The herd: lanes marked before the deer come, then the deer running down them, trampling whoever stands in the lane. */
+
 	private void herd(ServerLevel level){
 		if(herd.isEmpty())return;
 		long now=level.getGameTime();
 		for(var it=herd.iterator();it.hasNext();){
-			var e=it.next();long wait=e.born()-now;
-			if(wait>0){
-				if(e.lead() && wait%4==0 && wait<=AshenStagRules.HERD_TELL)for(double x=-AshenStagRules.HERD_WIDTH;x<=AshenStagRules.HERD_WIDTH;x+=2)for(int s=-1;s<=1;s+=2){
-					var at=e.o().add(e.f().scale(e.centre()+s*AshenStagRules.LANE_HALF)).add(e.r().scale(x));
-					level.sendParticles(EMBER,at.x,e.o().y+.15,at.z,1,0,0,0,0);
+			var runner=it.next();var deer=runner.deer();
+			long t=now-deer.start();
+			if(t<0){
+				if(deer.lead() && t==-AshenStagRules.HERD_TELL+1){
+					var from=deer.position(0);var to=deer.position(2*AshenStagRules.HERD_WIDTH/AshenStagRules.DEER_SPEED);
+					Omen.ASH.path(level,from,to,AshenStagRules.LANE_HALF+.3,Height.FLOOR,0xFE943D,AshenStagRules.HERD_TELL+2,false);
+					sound(level,from,SoundEvents.HORSE_GALLOP,.82F,.58F);
 				}
 				continue;
 			}
-			long t=-wait;
 			if(AshenStagRules.through(t)){it.remove();continue;}
-			double from=AshenStagRules.lateral(e.dir(),t-1),to=AshenStagRules.lateral(e.dir(),t);
-			var pos=e.o().add(e.f().scale(e.centre())).add(e.r().scale(to));
-			level.sendParticles(ParticleTypes.FLAME,pos.x,pos.y+1.0,pos.z,5,.4,.5,.4,.02);
-			level.sendParticles(ParticleTypes.SMALL_FLAME,pos.x,pos.y+1.8,pos.z,2,.2,.2,.2,.01);
-			level.sendParticles(ParticleTypes.WHITE_ASH,pos.x,pos.y+.2,pos.z,3,.4,.1,.4,.02);
-			if(e.lead() && t%4==0)sound(level,pos,SoundEvents.HORSE_GALLOP,.9F,1.2F+random.nextFloat()*.2F);
-			for(var p:prey(level)){
-				var v=p.position().subtract(e.o());
-				if(AshenStagRules.trampled(v.dot(e.r()),from,to,v.dot(e.f()),e.centre(),p.getY()-e.o().y) && e.struck().add(p.getUUID()))
-					hit(level,p,AshenStagRules.DEER_DAMAGE,1.2,p.position().subtract(e.r().scale(e.dir())),.35);
-			}
+			var pos=deer.position(t);
+			level.sendParticles(ParticleTypes.FLAME,pos.x,pos.y+1.0,pos.z,3,.4,.5,.4,.02);
+			level.sendParticles(ParticleTypes.WHITE_ASH,pos.x,pos.y+.2,pos.z,4,.4,.1,.4,.02);
+			if(deer.lead() && t%4==0)sound(level,pos,SoundEvents.HORSE_GALLOP,.9F,1.2F+random.nextFloat()*.2F);
+			for(var p:prey(level))if(deer.touches(p.position(),t) && runner.struck().add(p.getUUID()))
+				hit(level,p,AshenStagRules.DEER_DAMAGE,1.2,p.position().subtract(deer.side().scale(deer.direction())),.35);
 		}
+		if(herd.isEmpty())entityData.set(HERD_START,-1L);
 	}
 	/** Head thrown back bellowing the herd on, its throat bare, until they are well under way. */
 	private void stampede(ServerLevel level){
@@ -743,7 +710,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		var h=head();
 		if(el%3==0)level.sendParticles(ParticleTypes.LARGE_SMOKE,h.x,h.y+.5,h.z,2,.3,.3,.3,.03);
 		if(el==tell){bellow(level,1.8F,.9F);sound(level,position(),SoundEvents.HORSE_GALLOP,1.6F,.8F);}
-		if(el>=tell+AshenStagRules.HERD_HOLD)after(level,AshenStagRules.STAMPEDE,AshenStagRules.HERD_RECOVER);
+		if(el>=tell+AshenStagRules.HERD_HOLD+(kindled()?AshenStagRules.HERD_AGAIN:0))after(level,AshenStagRules.STAMPEDE,AshenStagRules.HERD_RECOVER);
 	}
 
 	/** The smoke. Antlers shaken until smoke pours off them; then a pall thrown out where it stands, and it slips away into it. */
@@ -780,6 +747,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		if(since()%12==0)Feels.sound(level,head(),"aura_ashen_stag_snort",.5F,1.3F);
 		if(distanceTo(target)<=AshenStagRules.STALK_NEAR || --left<=0){
 			getNavigation().stop();aim=yawTo(target.position());struck.clear();pose(AshenStagRules.LUNGE,0,AshenStagRules.LUNGE_TELL);
+			warnRun(level,target);
 			var h=head();Feels.sound(level,h,"aura_ashen_stag_snort",1.5F,1.2F);
 			level.sendParticles(ParticleTypes.FLAME,h.x,h.y+.5,h.z,12,.5,.3,.5,.04);
 		}
@@ -789,7 +757,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		long el=since();int tell=tell();
 		if(el<=tell){
 			still();
-			if(el<=tell-AshenStagRules.LUNGE_LOCK && target!=null){turn(yawTo(target.position()),20);aim=getYRot();}else face(aim);
+			turn(aim,27);
 			if(el%3==0){var h=head();level.sendParticles(ParticleTypes.SMALL_FLAME,h.x,h.y+.4,h.z,3,.6,.3,.6,.01);}
 			return;
 		}
@@ -804,6 +772,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		}
 		if(kindled() && again==0){
 			again=1;struck.clear();pose(AshenStagRules.LUNGE,0,AshenStagRules.LUNGE_RETELL);Feels.sound(level,head(),"aura_ashen_stag_snort",1.4F,1.3F);
+			warnRun(level,target);
 		}else after(level,AshenStagRules.SMOKE,AshenStagRules.LUNGE_RECOVER);
 	}
 
@@ -816,7 +785,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		if(locked!=null){holding(level,now);return;}
 		if(el<=tell){
 			still();
-			if(el<=tell-AshenStagRules.LOCK_LOCK && target!=null){turn(yawTo(target.position()),15);aim=getYRot();}else face(aim);
+			turn(aim,18);
 			if(el%5==0)Feels.sound(level,position(),"aura_ashen_stag_paw",1.1F,1.1F);
 			var f=ahead(aim);var hoof=position().add(f.scale(1.2));
 			if(el%2==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,hoof)),hoof.x,hoof.y+.1,hoof.z,4,.2,.05,.2,.1);
@@ -884,12 +853,12 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 			if(el%3==0){level.sendParticles(ParticleTypes.LAVA,h.x,h.y+1,h.z,2,.5,.3,.5,0);sound(level,h,SoundEvents.LAVA_POP,1F,.8F);}
 			for(int i=0;i<3;i++){double a=random.nextDouble()*Math.PI*2,d=random.nextDouble()*8;
 				level.sendParticles(ParticleTypes.SMALL_FLAME,getX()+Math.cos(a)*d,getY()+4+random.nextDouble()*2,getZ()+Math.sin(a)*d,0,0,-.2,0,1);}
-			if(el%4==0)ring(level,position(),AshenStagRules.KINDLE_RADIUS,EMBER,40);
 			if(el%8==0)sound(level,position(),SoundEvents.FIRECHARGE_USE,1.2F,.6F);
 			if(el==tell/2)bellow(level,2F,.6F);
 		}
 		if(el==tell){
 			var at=position();
+			Omen.CINDER.field(level,at,0,AshenStagRules.KINDLE_RADIUS,Height.FULL,0xFF772B,7,true);
 			sound(level,at,SoundEvents.MACE_SMASH_GROUND_HEAVY,2.4F,.6F);Feels.sound(level,at,"aura_ashen_stag_stomp",2F,.8F);sound(level,at,SoundEvents.BLAZE_SHOOT,2F,.6F);
 			level.sendParticles(ParticleTypes.EXPLOSION,at.x,at.y+1,at.z,3,1,.4,1,0);
 			level.sendParticles(ParticleTypes.FLAME,at.x,at.y+.5,at.z,60,3,.5,3,.1);
@@ -938,7 +907,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	/** Whether {@code move}, along the locked aim, reaches {@code p}. */
 	private boolean reaches(int move,LivingEntity p){
 		var f=ahead(aim);double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-		return AshenStagRules.hits(move,dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY());
+		return hasLineOfSight(p) && AshenStagRules.hits(move,dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY());
 	}
 	/** A blow landing on {@code p}, through part of its armour, knocking it {@code shove} away from {@code from} and {@code lift} up. */
 	private void hit(ServerLevel level,LivingEntity p,double damage,double shove,Vec3 from,double lift){
@@ -960,7 +929,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		long el=since();int tell=tell();
 		return switch(move){
 			case AshenStagRules.LOCK->locked!=null;
-			case AshenStagRules.REAR->el<tell || (kindled() && el>tell+2 && el<tell+AshenStagRules.REAR_AGAIN);
+			case AshenStagRules.REAR->el<tell || (dance!=null && el>tell+2 && el<dance.pattern().contact(1));
 			case AshenStagRules.TOSS->el>tell;
 			default->false;
 		};
@@ -1025,7 +994,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 		// Mid-fight it comes back on its feet, whatever it was doing when the chunk unloaded, and still kindled if it had.
 		if(in.getBooleanOr("stag_awake",false)){
 			pose(AshenStagRules.WATCH,AshenStagRules.GAP);lastCut=0;
-			boolean k=in.getBooleanOr("stag_kindled",false);entityData.set(KINDLED,k);if(k)bar.setColor(BossEvent.BossBarColor.YELLOW);
+			setKindled(in.getBooleanOr("stag_kindled",false));
 		}else pose(AshenStagRules.DORMANT,0);
 	}
 }

@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 /** Presentation-only state for independent encounter AIs. The render
  * pass uses only the snapshot collected on the main thread. */
 public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRenderer<T,EncounterRenderer.View> {
-    public static final class View extends LivingEntityRenderState {
+    public static class View extends LivingEntityRenderState {
         public float yaw,scale,glow,gaze,offset,roll,pitch;
         public BeastRig.Action action;
         public BeastRig model;
