@@ -307,7 +307,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         float tint=light*(.38F+.48F*t+.32F*crest);
         int gleam=p.seed<.61F?color:hot;
         // Dark wet contact shadow, coloured bounce from the charged ground.
-        if(surface==Surface.GROVE)light*=.69F;
+        if(surface==Surface.GROVE) {
+            light*=.84F;
+            under=.28F;
+        }
         flat(out,Print.SCORCH,GlowLayers.DARK,x,y,z,angle,p.size*1.19F,shadow,
             alpha*(high?.23F:under*(.76F+.24F*t)));
         flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*(high?.65F:1.27F),accent,
@@ -392,7 +395,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 boolean blade=material==Omen.RETRIEVE;
                 boolean grass=material==Omen.MOWN || material==Omen.TAILSPIN;
                 float scale=size*(paw?.69F:earthy?.77F:grass?.74F:blade?.66F:.9F);
-                flat(out,ground,GlowLayers.DARK,x,top+.012F,z,rotation,scale*1.03F,shadow,alpha*.86F);
+                flat(out,ground,GlowLayers.DARK,x,top+.012F,z,rotation,scale*1.03F,shadow,alpha*.58F);
                 flat(out,ground,GlowLayers.GLOW,x,top+.026F,z,rotation,scale,
                     earthy && p.seed<.42F?collar:color,alpha*(.28F+.4F*t)*(p.rim?1:.77F));
                 if(high)flat(out,ground,GlowLayers.GLOW,x,top+.032F,z,rotation,scale,pale,light,true);

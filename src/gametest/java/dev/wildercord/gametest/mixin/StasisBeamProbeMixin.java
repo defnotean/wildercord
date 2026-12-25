@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Original Beam and clip each execute once; the probe records only their real arguments/results. */
+/** Beam performs one collision query through the shared path. The probe only records it inside actual delivery. */
 @Mixin(value = CastEngine.class, remap = false)
 public abstract class StasisBeamProbeMixin {
     @WrapMethod(method = "beam(Ldev/wildercord/cast/Cast;Ldev/wildercord/spell/SpellPlan$Group;Ldev/wildercord/spell/SpellPlan$Link;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Ldev/wildercord/cast/Vfx$Theme;)V",
@@ -27,7 +27,7 @@ public abstract class StasisBeamProbeMixin {
         StasisDeliveryProbe.beam(cast, group, from, direction, () -> original.call(cast, group, link, from, direction, theme));
     }
 
-    @WrapOperation(method = "beam", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"),
+    @WrapOperation(method = "beamPath", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"),
         require = 1, expect = 1, allow = 1)
     private static BlockHitResult wildercord$clip(ServerLevel level, ClipContext context, Operation<BlockHitResult> original) {
         BlockHitResult result = original.call(level, context);
