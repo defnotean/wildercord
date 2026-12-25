@@ -31,6 +31,10 @@ public final class MasterReelTest implements FabricClientGameTest {
     private static final float HEALTH=200;
     private static final class Challenger extends FakePlayer {
         Challenger(ServerLevel level) { super(level,new GameProfile(UUID.randomUUID(),"DuelPartner")); }
+        @Override public void tick() {
+            super.tick();
+            if(damageCooldownTime>0) damageCooldownTime--;
+        }
         @Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) { return false; }
     }
 

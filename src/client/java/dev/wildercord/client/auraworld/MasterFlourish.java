@@ -74,16 +74,24 @@ final class MasterFlourish {
         float opacity=(quiet?.5F:1)*alpha*(MagicQuality.reducedFlash?.65F:1);
         float time=state.ageInTicks;
         collector.order(3).submitCustomGeometry(stack,RenderTypes.eyes(WHITE),
-            (pose,buffer)->new MasterFlourish(pose,buffer,grip,blade.reach(),opacity).draw(style,trace,time,quiet));
+            (pose,buffer)->{
+                var effects=new MasterFlourish(pose,buffer,grip,blade.reach(),opacity);
+                effects.draw(style,trace,time,quiet);
+                if(!quiet && state.guard>.03F) effects.parry(style,time,state.guard);
+            });
     }
 
     static void foreshadow(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,
-                           SwordIntent intent,float reach,float fade,boolean quiet) {
+                           SwordIntent intent,float reach,float fade,boolean quiet,Vector3f observer) {
         var style=SchoolCadence.of(state.method);
         float time=state.ageInTicks;
         var end=intent.preview().samples().getLast();
         collector.order(3).submitCustomGeometry(stack,RenderTypes.eyes(WHITE),
-            (pose,buffer)->new MasterFlourish(pose,buffer,end,reach,fade).before(style,intent,time,quiet));
+            (pose,buffer)->{
+                var effects=new MasterFlourish(pose,buffer,end,reach,fade);
+                effects.observer=observer;
+                effects.before(style,intent,time,quiet);
+            });
     }
 
     private void before(SchoolCadence style,SwordIntent future,float time,boolean quiet) {
@@ -255,7 +263,10 @@ final class MasterFlourish {
         this.opacity=opacity;
     }
 
+    private @Nullable Vector3f observer;
+
     private void vertex(Vector3f p,int color,float alpha) {
+        if(observer!=null) alpha*=MasterBlade.veil(p,observer);
         int a=Math.clamp(Math.round(255*alpha*opacity),0,255);
         buffer.addVertex(pose,p.x,p.y,p.z).setColor((a<<24)|(color&0xFFFFFF)).setUv(.5F,.5F)
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LIGHT).setNormal(pose,0,1,0);
@@ -544,6 +555,132 @@ final class MasterFlourish {
     }
 
     private static float loop(float phase) { return phase-(float)Math.floor(phase); }
+
+    /** A block borrows the geometry of its school. All points are
+     * attached to the actual moving grip, including the decorated tip. */
+    private void parry(SchoolCadence school,float time,float strength) {
+        float t=time*.086F;
+        for(int i=0;i<8;i++) {
+            float p=i/7F;
+            float d=6+(reach-8)*p;
+            float s=Mth.sin(t*2+i*1.2F),c=Mth.cos(t*2+i*1.2F);
+            float alpha=(.64F+.14F*c)*strength;
+            float mid=1-Math.abs(p*2-1);
+            int sign=(i&1)==0?-1:1;
+            switch(school) {
+                case EMBER -> {
+                    // Plumes open like the draught of a furnace.
+                    var foot=at(d,2,0);
+                    var coal=at(d-2,4+mid*4,s*2);
+                    var flame=new Vector3f(coal).add(c*2,5+3*mid+2*s,sign);
+                    streak(foot,coal,1.3F,.91F,0xff4622,alpha);
+                    streak(coal,flame,1,.04F,0xffae2a,alpha);
+                    jewel(new Vector3f(flame).add(c,1.8F+s,0),.46F,.87F,0xffda90,alpha);
+                }
+                case GALE -> {
+                    // The wind peels apart into vanes.
+                    var from=at(d,-1,0);
+                    var to=at(d-6,-5-5*mid,2*c);
+                    var far=at(d-11,-7-mid*6,3*c);
+                    streak(from,to,.51F,1.16F,0x78eade,alpha);
+                    streak(to,far,1.16F,.02F,0xeafffa,alpha);
+                }
+                case STONE -> {
+                    // Interlocking scales of freely suspended rock.
+                    var slab=at(d,sign*(4+1.3F*mid),s*.77F);
+                    shard(slab,at(d+3.5F,sign*7,0).sub(slab),2.67F,0x804722,0xffbf6a,alpha);
+                }
+                case RIME -> {
+                    for(int hand:new int[]{1,-1}) {
+                        var ice=at(d,hand*4,c);
+                        var tip=at(d+2,hand*(6+7*mid),s);
+                        shard(ice,tip.sub(ice),1.24F,0x208bdd,0xe9ffff,alpha);
+                    }
+                }
+                case THUNDER -> {
+                    // Lightning jumps between the forks of a lightning rod.
+                    var a=at(d,-3,0);
+                    var spike=at(d+1,-5-mid*4-2*s,3*c);
+                    bolt(a,spike,alpha);
+                    if(i<7) bolt(spike,at(d+5,-3,0),alpha*.86F);
+                }
+                case VERDANT -> {
+                    var stem=at(d,3,0);
+                    var leaf=at(d+3,sign*(6+3*mid),2*s);
+                    var tip=at(d+7,sign*(7+4*mid),2*c);
+                    streak(stem,leaf,.37F,1.93F,0x4ee838,alpha);
+                    streak(leaf,tip,1.93F,.02F,0xc0fe4a,alpha);
+                    if(i%3==1) jewel(leaf,.88F,1.57F,0xff739e,alpha);
+                }
+                case HOLLOW -> {
+                    var chip=at(d,sign*(9-3*c),s*2);
+                    shard(chip,at(d+2,sign*4,0).sub(chip),1.16F,0x4e258c,0xb65ef7,alpha);
+                }
+                case STARLIT -> {
+                    var a=at(d,sign*(3+4*mid),s);
+                    jewel(a,.67F,2.37F,0xfff7fe,alpha);
+                    streak(new Vector3f(a).add(1.96F,0,0),new Vector3f(a).sub(1.96F,0,0),.35F,.2F,0xbabaff,alpha);
+                    if(i<7) streak(a,at(d+5,-sign*(3+4*mid),s),.17F,.17F,0xaa80fe,alpha);
+                }
+                case HOURGLASS -> {
+                    float r=1.8F+7*(1-mid);
+                    halo(d,r,t,TAU*.63F,.3F,0xffc754,alpha,12);
+                    jewel(at(d,r*c,r*s),.86F,1.02F,0xffecb7,alpha);
+                }
+                case CRIMSON -> {
+                    var point=at(d-3,4+mid*5+c,2*s);
+                    streak(at(d+1,1,0),point,1.72F,.51F,0xff091a,alpha);
+                    streak(point,at(d-6,3+mid*4+c,2*s),.56F,.02F,0xff9381,alpha);
+                }
+                case TIDE -> {
+                    if((i&1)==0) {
+                        float surge=loop(t*.56F+i*.39F);
+                        float at=d+surge*8;
+                        halo(at,5+4*surge,-t+i,TAU*.73F,.63F,0x5cdeff,alpha*(1-surge),16);
+                        jewel(at(at,5*c,5*s),.59F,1.28F,0xc2fbff,alpha);
+                    }
+                }
+                case IRON -> {
+                    // Bolted plates fan out like a portcullis.
+                    var plate=at(d,-6-mid*3,0);
+                    streak(at(d,3,0),plate,2.12F,1.89F,0x7387a2,alpha*.78F);
+                    streak(plate,at(d+2,-6-mid*3,0),.42F,.32F,0xffccb2,alpha);
+                    jewel(at(d,-4,0),.64F,.73F,0xff8736,alpha);
+                }
+                case DUNE -> {
+                    for(int j=0;j<3;j++) {
+                        float x=loop(p+t*.23F+j*.26F),k=7+x*(reach-10);
+                        float height=3+Mth.sin(x*Mth.PI)*5+j*1.69F;
+                        streak(at(k,height,c),at(k-3,height-s,0),.83F,.09F,j==2?0xffd67b:0xdb6b2a,alpha);
+                    }
+                }
+                case ECHO -> {
+                    // Dissipating duplicate edges between the two prongs.
+                    if(i<3) {
+                        float delay=loop(t*.32F+p*2.7F);
+                        for(int side:new int[]{-1,1})
+                            streak(at(7,side*(2+delay*7),0),at(reach,side*(2+delay*10),0),
+                                .68F,.29F,side>0?0x63ffdf:0xac92fb,alpha*(1-delay));
+                    }
+                }
+                case DAWN -> {
+                    var sun=at(11,0,0);
+                    var ray=at(11+(p-.5F)*24,-9-mid*7,0);
+                    streak(sun,ray,1.54F,.06F,0xffbf35,alpha);
+                    jewel(ray,.63F,1.29F,0xfff1ae,alpha);
+                }
+                case VENOM -> {
+                    for(int j:new int[]{1,-1}) {
+                        float a=t+i*.91F,b=a+.91F;
+                        var head=at(d,6*Mth.cos(a)*j,6*Mth.sin(a)*j);
+                        var tail=at(d+4.5F,6*Mth.cos(b)*j,6*Mth.sin(b)*j);
+                        streak(head,tail,1.23F,.56F,j<0?0xc452ef:0xb6ed21,alpha);
+                        if(i==0) jewel(head,1.47F,1.83F,0xebff52,alpha);
+                    }
+                }
+            }
+        }
+    }
 
     private void draw(SchoolCadence style,Trace trace,float time,boolean quiet) {
         float power=Math.min(1,trace.load+trace.force);

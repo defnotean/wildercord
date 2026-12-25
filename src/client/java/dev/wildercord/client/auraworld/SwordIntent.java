@@ -152,7 +152,7 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
     }
 
     void draw(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,
-              MasterBlade blade,MasterRig rig,MasterRig.Filter armour,Identifier skin,boolean dressed,boolean helmet) {
+              MasterBlade blade,MasterRig rig,MasterRig.Filter armour,Identifier skin,boolean dressed,boolean helmet,Vec3 viewer) {
         if(preview==null) return;
         boolean quiet=MagicQuality.others==MagicQuality.Level.MINIMAL || MagicQuality.reducedFlash;
         var frames=preview.samples;
@@ -165,11 +165,18 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
         float scale=state.scale/16F;
         stack.scale(left?scale:-scale,scale,scale);
         float lead=ease((fraction-.1F)/.64F);
-        float weight=fade*(quiet?.58F:.76F);
+        var live=new Vec3(state.x,state.y,state.z);
+        var view=viewer.subtract(target);
+        var observer=BladeMotion.axes(yaw,state.scale,left).invert().transformPosition(view.toVector3f());
+        boolean near=view.lengthSqr()<17;
+        float weight=fade*(quiet?.58F:.76F)*(near?.74F:1);
+
         // A suggestion of hands and shoulders supplies scale and direction
         // to the floating sword. Leave breathing room around the real face.
-        double travel=target.distanceToSqr(new Vec3(state.x,state.y,state.z));
-        if(!quiet && travel>.21) {
+        double travel=target.distanceToSqr(live);
+        // Seen head on, two torsos hide the real master's preparation.
+        if(!quiet && travel>.21 && view.lengthSqr()>3
+                && view.normalize().dot(viewer.subtract(live).normalize())<.963) {
             int tint=AuraFighterRenderer.tint(fade*.2F,silver);
             collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(skin),
                 (pose,buffer)->rig.emit(preview.body,armour,!left,pose,buffer,tint,
@@ -178,11 +185,11 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
         if(preview.wide && !quiet) {
             int first=Math.round((.07F+.41F*lead)*end);
             int chase=Math.round((.48F+.35F*lead)*end);
-            blade.intent(stack,collector,frames.get(first),hue,silver,.21F*weight);
-            blade.intent(stack,collector,frames.get(chase),hue,silver,.38F*weight);
+            if(!near) blade.intent(stack,collector,frames.get(first),hue,silver,.21F*weight,observer);
+            blade.intent(stack,collector,frames.get(chase),hue,silver,.38F*weight,observer);
         }
-        blade.intent(stack,collector,frames.getLast(),hue,silver,weight);
-        MasterFlourish.foreshadow(state,stack,collector,this,blade.reach(),fade,quiet);
+        blade.intent(stack,collector,frames.getLast(),hue,silver,weight,observer);
+        MasterFlourish.foreshadow(state,stack,collector,this,blade.reach(),fade,quiet,observer);
         stack.popPose();
     }
 }

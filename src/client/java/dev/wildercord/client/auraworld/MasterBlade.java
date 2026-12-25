@@ -82,7 +82,7 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
 
     /** The preview is the actual faceted model. Silvered ridges and a
      * translucent fuller keep the blade readable on bright and dark ground. */
-    void intent(PoseStack stack,SubmitNodeCollector collector,Matrix4f grip,int hue,int silver,float alpha) {
+    void intent(PoseStack stack,SubmitNodeCollector collector,Matrix4f grip,int hue,int silver,float alpha,Vector3f observer) {
         if(alpha<=.012F) return;
         var type=RenderTypes.entityTranslucentEmissive(MIST);
         boolean mirror=stack.last().pose().determinant3x3()*grip.determinant3x3()<0;
@@ -105,12 +105,21 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
                 for(int c=0;c<4;c++) {
                     int k=q+5*(mirror?3-c:c);
                     grip.transformPosition(weapon[k],weapon[k+1],weapon[k+2],vertex);
-                    buffer.addVertex(pose,vertex.x,vertex.y,vertex.z).setColor(color)
+                    float f=veil(vertex,observer);
+                    int mist=(Math.round((color>>>24)*f)<<24)|(color&0xffffff);
+                    buffer.addVertex(pose,vertex.x,vertex.y,vertex.z).setColor(mist)
                         .setUv(.5F,.5F).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
                         .setLight(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT).setNormal(pose,normal.x,normal.y,normal.z);
                 }
             }
         });
+    }
+
+    /** Fade where a future edge would cross the eye. This is purely
+     * local to the spectator. Keep the distant half of a thrust visible. */
+    static float veil(Vector3f point,Vector3f observer) {
+        float t=Math.clamp((point.distance(observer)-8)/19,0,1);
+        return t*t*(3-2*t);
     }
 
     private static void emit(float[] data,PoseStack.Pose pose,VertexConsumer buffer,Matrix4f joint,
