@@ -16,6 +16,7 @@ import org.joml.Vector3f;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,6 +37,8 @@ public final class MasterRig {
 	public final Map<String, Clip> clips;
 	public final int sword, sheathHilt, head, torso;
 	final float fps;
+	private final int leftArm;
+	private final float[] coveredHead, sleeve;
 
 	public record Bone(String name, int parent, float[] pos, float[] rot, float[] quads) {}
 
@@ -93,6 +96,27 @@ public final class MasterRig {
 		this.sheathHilt = index("sheath_hilt");
 		this.head = index("head");
 		this.torso = index("torso");
+		this.leftArm = index("arm_l");
+		this.coveredHead = below(bones[head].quads(), 10);
+		this.sleeve = below(bones[leftArm].quads(), 3);
+	}
+
+	// The bake emits six adjacent faces per cuboid. Retire the tall hair
+	// spikes under closed helms, and the stock red pauldron where the
+	// school replaces it. Keep both skin layers, ears, normals and UVs.
+	static float[] below(float[] faces, float limit) {
+		int box = 6 * QUAD;
+		if (faces.length % box != 0) return faces;
+		float[] out = new float[faces.length];
+		int count = 0;
+		boxes: for (int b = 0; b < faces.length; b += box) {
+			for (int q = b; q < b + box; q += QUAD) {
+				for (int j = 1; j < 20; j += 5) if (faces[q + j] > limit) continue boxes;
+			}
+			System.arraycopy(faces, b, out, count, box);
+			count += box;
+		}
+		return Arrays.copyOf(out, count);
 	}
 
 	/** The rig, loaded once; null (and the old model kept) if it's missing or broken. */
@@ -257,11 +281,17 @@ public final class MasterRig {
 	 * out under culled render types.
 	 */
 	public void emit(Matrix4f[] placed, Filter filter, boolean mirrored, PoseStack.Pose pose, VertexConsumer buffer, int argb, int overlay, int light) {
+		emit(placed, filter, mirrored, pose, buffer, argb, overlay, light, false, false);
+	}
+
+	void emit(Matrix4f[] placed, Filter filter, boolean mirrored, PoseStack.Pose pose, VertexConsumer buffer,
+	          int argb, int overlay, int light, boolean dressed, boolean helmet) {
 		Vector3f v = new Vector3f();
 		Vector3f n = new Vector3f();
 		Matrix3f normal = new Matrix3f();
 		for (int bone = 0; bone < bones.length; bone++) {
-			float[] quads = bones[bone].quads();
+			float[] quads = helmet && bone == head ? coveredHead
+				: dressed && bone == leftArm ? sleeve : bones[bone].quads();
 			if (quads.length == 0 || !filter.draws(bone)) continue;
 			Matrix4f m = placed[bone];
 			if (Math.abs(m.determinant3x3()) < 1.0E-6F) continue;

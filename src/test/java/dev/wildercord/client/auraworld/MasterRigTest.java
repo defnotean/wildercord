@@ -25,6 +25,19 @@ class MasterRigTest {
 	}
 
 	@Test
+	void helmetsKeepBothSkinLayersAndEarsAndReplaceOnlyThreeSpikes() {
+		MasterRig rig = MasterRig.get();
+		assertNotNull(rig);
+		int box = MasterRig.QUAD * 6;
+		float[] head = rig.bones[rig.head].quads();
+		float[] arm = rig.bones[rig.index("arm_l")].quads();
+		assertEquals(4 * box, MasterRig.below(head, 10).length);
+		assertEquals(2 * box, MasterRig.below(arm, 3).length);
+		assertEquals(7 * box, head.length);
+		assertEquals(3 * box, arm.length);
+	}
+
+	@Test
 	void neverSinksBelowTheFloor() {
 		MasterRig rig = MasterRig.get();
 		assertNotNull(rig);

@@ -93,6 +93,13 @@ final class MasterAttire extends RenderLayer<AuraFighterRenderState, MasterModel
         stack.popPose();
     }
 
+    static boolean closedHelm(String school) {
+        return switch (school) {
+            case "stone", "gale", "iron", "venom", "dune" -> true;
+            default -> false;
+        };
+    }
+
     private static Fittings dress(String school) {
         MeshDefinition mesh = new MeshDefinition();
         var root = new GuardianPanels(mesh.getRoot());

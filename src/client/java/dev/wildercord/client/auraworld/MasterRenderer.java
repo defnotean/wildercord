@@ -94,6 +94,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, getWhiteOverlayProgress(state));
 		int light = state.lightCoords;
 		boolean[] blade = blade(rig);
+		boolean dressed = MASTER_SKINS.contains(state.method);
+		boolean helmet = MasterAttire.closedHelm(state.method);
 
 		poseStack.pushPose();
 		poseStack.scale(state.scale, state.scale, state.scale);
@@ -104,12 +106,12 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		boolean whole = frame.alpha() >= 0.999F;
 		int body = (Math.round(frame.alpha() * 255) << 24) | 0xFFFFFF;
 		collector.order(0).submitCustomGeometry(poseStack, whole ? RenderTypes.entityCutout(skin) : RenderTypes.entityTranslucent(skin),
-			(pose, buffer) -> rig.emit(placed, bone -> true, mirror < 0, pose, buffer, body, overlay, light));
+			(pose, buffer) -> rig.emit(placed, bone -> true, mirror < 0, pose, buffer, body, overlay, light, dressed, helmet));
 		attire.combat(state.method,rig,placed,poseStack,collector,light,overlay,body,0);
 		float glow = (.7F + .3F * state.windup) * AuraFighterRenderer.alive(state) * frame.alpha();
 		int eyes = AuraFighterRenderer.tint(glow, state.color);
 		if ((eyes >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_GLOW),
-			(pose, buffer) -> rig.emit(placed, bone -> !blade[bone], mirror < 0, pose, buffer, eyes, overlay, light));
+			(pose, buffer) -> rig.emit(placed, bone -> !blade[bone], mirror < 0, pose, buffer, eyes, overlay, light, dressed, helmet));
 		AuraBlade.Glow aura = state.getData(AuraBlade.GLOW);
 		if (aura != null && state.drawn > 0.5F) {
 			int edge = AuraFighterRenderer.tint(Math.min(1, aura.strength()) * frame.alpha(), aura.color());
@@ -129,7 +131,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			Matrix4f[] image = rig.matrices(ghost.pose());
 			int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),
-				(pose, buffer) -> rig.emit(image, bone -> true, mirror < 0, pose, buffer, tint, overlay, light));
+				(pose, buffer) -> rig.emit(image, bone -> true, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet));
 			attire.combat(state.method,rig,image,poseStack,collector,light,overlay,tint,2);
 			poseStack.popPose();
 		}
