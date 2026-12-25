@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.OathboundBastionRules;
 import dev.wildercord.aura.world.OathboundTechnique;
 import net.minecraft.client.model.EntityModel;
@@ -214,7 +216,48 @@ public final class OathboundBastionModel extends EntityModel<OathboundBastionRen
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -9, 0, 2, 5, 2, 0, 0, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, -3, 2, 4, 2, 0, 0, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, -4, 1, 2, 1, 0, 0, true);
-		return LayerDefinition.create(mesh, 128, 128);
+		// The Bastion bears a portcullis on both gorget and shield. A deep
+		// brow leaves two unobstructed slits under the original crown peaks.
+		var helm = new GuardianPanels(head,128);
+		helm.box(IRON,0,-5.12F,-4.06F,8.71F,4.22F,1.18F);
+		helm.box(BRASS,0,-7.11F,-4.38F,9.22F,1.74F,1.54F);
+		helm.box(BRASS,0,-4.31F,-4.84F,1.27F,7.72F,.95F);
+		helm.roll(LIGHT,0,-7.4F,-5.27F,1.92F,1.92F,.51F,.785F);
+		var plate = new GuardianPanels(body,128);
+		plate.box(ENAMEL,0,-7.57F,-3,10.67F,6.32F,1.6F);
+		plate.box(BRASS,0,-10.45F,-3.67F,10.92F,.92F,1.07F);
+		for (int i=-2;i<=2;i++) plate.box(BRASS,i*1.8F,-7.17F,-3.95F,.78F,4.8F-i*i*.57F,.74F);
+		var gate = new GuardianPanels(shield,128);
+		gate.box(ENAMEL,2.57F,-3.48F,0,1.24F,15.31F,11.47F);
+		for(int i=-2;i<=2;i++) {
+		    gate.box(BRASS,3.44F,-3.55F,2.19F*i,.74F,12-i*i*.97F,.85F);
+		    gate.box(LIGHT,3.44F,-10.29F,2.19F*i,.75F,1.32F,1.38F);
+		}
+		for(int s : new int[]{-1,1}) {
+		    helm.roll(LIGHT,s*2.29F,-5.5F,-4.85F,2.31F,.86F,.47F,-s*.18F);
+		    helm.roll(BODY,s*3.21F,-2.75F,-4.19F,2.22F,5.47F,1.59F,s*.37F);
+		    for (int j=0;j<2;j++) helm.box(BRASS,s*(1.54F+j*1.22F),-2.45F,-5,.52F,3.47F,.6F);
+		    var guard = new GuardianPanels(s<0?right:left,128);
+		    guard.box(ENAMEL,s*.37F,-.56F,0,7.61F,6.73F,7.78F);
+		    for(int j=0;j<3;j++) {
+		        guard.box(BRASS,s*.37F,-3.41F+2.9F*j,0,8.02F,1,8.09F);
+		        guard.box(BRASS,s*(.41F+2.34F*(j-1)),-4.54F,-1.41F,1.49F,2.27F,3.71F);
+		    }
+		    guard.roll(BRASS,s*.37F,-.69F,-4.13F,3.53F,3.53F,1,.785F);
+		    guard.roll(LIGHT,s*.37F,-.69F,-4.76F,1.85F,1.85F,.77F,.785F);
+		    var boot = new GuardianPanels(hips.getChild(s<0?"legR":"legL").getChild(s<0?"shinR":"shinL"),128);
+		    boot.box(BODY,0,2.85F,0,5.33F,6.1F,5.36F);
+		    boot.box(BRASS,0,4.55F,0,5.47F,1.47F,5.51F);
+		    boot.roll(BRASS,0,.65F,-2.92F,3.34F,3.34F,1.2F,.785F);
+		    gate.box(BRASS,3.61F,-3.67F+s*2.67F,0,1.02F,1.13F,12.81F);
+		    gate.box(BRASS,2.76F,-3.41F,s*5.74F,1.81F,16,1.04F);
+		}
+		var flail = new GuardianPanels(mace,128);
+		flail.box(IRON,0,0,-12.65F,6.22F,6.22F,4.57F);
+		flail.box(LIGHT,0,0,-12.75F,6.51F,6.51F,1.07F);
+		flail.box(BRASS,0,0,-15.03F,6.65F,6.65F,1.22F);
+		flail.roll(WHITE,0,0,-17.61F,2.47F,2.47F,1.43F,.785F);
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

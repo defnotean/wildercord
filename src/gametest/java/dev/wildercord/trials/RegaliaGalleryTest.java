@@ -42,10 +42,41 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         }
     }
 
+    private static void sharedModels() {
+        var tree = dev.wildercord.client.monster.BramblewalkerModel.createLayer().bakeRoot();
+        var cat = dev.wildercord.client.monster.GloomstalkerModel.createLayer().bakeRoot();
+        var shrine = dev.wildercord.client.wildlife.ShrineCatModel.createLayer().bakeRoot();
+        var oak = new dev.wildercord.client.monster.BramblewalkerModel(tree);
+        var ice = new dev.wildercord.client.monster.GloomstalkerModel(cat);
+        var guard = new dev.wildercord.client.wildlife.ShrineCatModel(shrine);
+        var state = new dev.wildercord.client.monster.MonsterRenderState();
+        var role = new dev.wildercord.client.wildlife.ShrineCatRenderState();
+        // Reuse each baked model between successive entities, including a return to the normal form.
+        for (int i : new int[]{0,1,2,0}) {
+            state.giant = i!=0;
+            state.ashColossus = i==2;
+            role.role = i==1 ? dev.wildercord.wildlife.ShrineCatRules.ROLE_GUARDIAN
+                : dev.wildercord.wildlife.ShrineCatRules.ROLE_VILLAGE;
+            oak.setupAnim(state);
+            ice.setupAnim(state);
+            guard.setupAnim(role);
+            var body = tree.getChild("body");
+            if (body.getChild("elder").visible != (i==1) || body.getChild("colossus").visible != (i==2)
+                    || body.getChild("left_arm").getChild("knots").visible!=state.giant
+                    || cat.getChild("body").getChild("snow").visible!=state.giant
+                    || cat.getChild("front_left").getChild("socks").visible!=state.giant
+                    || shrine.getChild("head").getChild("diadem").visible!=(i==1)
+                    || shrine.getChild("body").getChild("ceremonial").visible!=(i==1))
+                throw new AssertionError("Encounter details leaked into a different variant "+i);
+        }
+    }
+
     @Override public void runTest(ClientGameTestContext c) {
+        String previousRig = System.getProperty("wildercord.masterRig");
         boolean hidden = c.computeOnClient(mc -> mc.gui.hud.isHidden());
         try (var w = c.worldBuilder().create()) {
             c.waitTicks(30);
+            c.runOnClient(mc -> sharedModels());
             var server = w.getServer();
             for (var command : List.of("gamerule spawn_mobs false","time set 3000","weather clear",
                     "fill -16 180 -16 16 180 16 polished_deepslate",
@@ -57,6 +88,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 if (!hidden) mc.gui.hud.toggle();
                 mc.gui.toastManager().clear();
             });
+            System.setProperty("wildercord.masterRig","false");
             var portraits = new java.util.ArrayList<>(ROSTER);
             portraits.addAll(List.of("giant_elder","giant_colossus","giant_matriarch","cat_odie","cat_freya","cat_kuro"));
             for (var school : List.of("gale","stone","rime","thunder","verdant","hollow","starlit",
@@ -146,6 +178,17 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
+                if (name.equals("sword_master")) {
+                    c.runOnClient(mc -> {
+                        System.setProperty("wildercord.masterRig","true");
+                        if (dev.wildercord.client.auraworld.MasterRig.get()==null
+                            || !dev.wildercord.client.auraworld.MasterMotion.enabled())
+                            throw new AssertionError("Missing player-facing master rig");
+                    });
+                    c.waitTicks(9);
+                    c.takeScreenshot(TestScreenshotOptions.of("rig_"+portrait).disableCounterPrefix());
+                    c.runOnClient(mc -> System.setProperty("wildercord.masterRig","false"));
+                }
                 server.runOnServer(s -> {
                     var mob = s.overworld().getEntity(id);
                     if (mob != null) mob.discard();
@@ -153,6 +196,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 c.waitTicks(2);
             }
         } finally {
+            if (previousRig == null) System.clearProperty("wildercord.masterRig");
+            else System.setProperty("wildercord.masterRig",previousRig);
             c.runOnClient(mc -> { if (mc.gui.hud.isHidden()!=hidden) mc.gui.hud.toggle(); });
         }
     }

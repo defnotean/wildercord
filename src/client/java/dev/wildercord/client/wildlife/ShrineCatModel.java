@@ -1,5 +1,7 @@
 package dev.wildercord.client.wildlife;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.wildlife.ShrineCatRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -217,17 +219,70 @@ public class ShrineCatModel extends EntityModel<ShrineCatRenderState> {
 			PartPose.offset(0.0F, 0.0F, 2.8F));
 
 		// Bell and folded paper ribbons
-		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		var diadem = head.addOrReplaceChild("diadem",CubeListBuilder.create(),PartPose.ZERO);
+		var regalia = new dev.wildercord.client.BossRegalia(diadem, 128, 128);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -1, 0, 1, 3, 1, .45F, side * -.31F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, 1, -1, 1, 2, 1, 0, side * .5F, true);
 		regalia.facet(0, -3, -4.5F, 1, 1, 1, 0, .78F, true);
-		return LayerDefinition.create(mesh, 128, 128);
+		// The temple accessories belong to the shrine guardians. Tamed and
+		// village cats keep the regular collar, ears and unobstructed outline.
+		var eyes = new GuardianPanels(diadem,128);
+		var silk = new GuardianPanels(body,128).joint("ceremonial",0,0,0);
+		var snow = new GuardianPanels(diadem,128).joint("snow",0,0,0);
+		var dawn = new GuardianPanels(diadem,128).joint("sun",0,0,0);
+		var rose = new GuardianPanels(diadem,128).joint("rose",0,0,0);
+		var night = new GuardianPanels(diadem,128).joint("moon",0,0,0);
+		silk.box(BODY,0,-1.89F,-3.44F,6.36F,2.24F,2.75F);
+		silk.box(BRASS,0,-.78F,-3.57F,6.58F,.61F,2.85F);
+		silk.roll(BRASS,0,1.32F,-5.41F,2.5F,2.5F,.84F,.785F);
+		silk.roll(IRON,0,1.32F,-5.97F,1.57F,1.57F,.58F,.785F);
+		silk.roll(WHITE,0,1.32F,-6.38F,.79F,.79F,.46F,.785F);
+		eyes.roll(BRASS,0,-3.74F,-4.37F,1.86F,1.86F,.9F,.785F);
+		eyes.roll(LIGHT,0,-3.74F,-4.97F,1.08F,1.08F,.46F,.785F);
+		for(int s : new int[]{-1,1}) {
+		    eyes.box(IRON,s*1.79F,-1.57F,-4.55F,1.53F,1.46F,.43F);
+		    eyes.box(LIGHT,s*1.79F,-1.54F,-4.81F,1.22F,1.13F,.18F);
+		    eyes.box(IRON,s*1.79F,-1.53F,-4.93F,.45F,1.03F,.12F);
+		    eyes.box(WHITE,s*1.79F-.23F,-1.94F,-5.01F,.4F,.39F,.16F);
+		    eyes.roll(BRASS,s*1.65F,-3.03F,-4.64F,2.57F,.44F,.36F,s*.28F);
+		    silk.roll(ENAMEL,s*2.93F,-1.14F,-.25F,1.42F,4,5.9F,-s*.31F);
+		    silk.roll(BRASS,s*3.48F,.65F,-.25F,1.54F,.61F,6.05F,-s*.31F);
+		    silk.box(GLASS,s*3.66F,-1.03F,-.71F,.78F,1.91F,.73F);
+		    for (int i=0;i<3;i++) {
+		        snow.roll(i==1?WHITE:GLASS,s*(2.76F+i*.54F),-3.85F+i*.52F,-2.83F,.71F,3.3F-i*.48F,.93F,s*(.63F+i*.33F));
+		        dawn.roll(BRASS,s*(1+i*.9F),-4.43F+i*.41F,-3.81F,.62F,2.51F,.81F,s*(.15F+i*.35F));
+		        dawn.roll(WHITE,s*(1.26F+i*1.2F),-5.52F+i*.55F,-3.82F,.8F,.8F,.91F,.785F);
+		    }
+		    night.roll(BODY,s*3.33F,-2.63F,-2.31F,1.32F,4.56F,1.95F,s*.56F);
+		    night.roll(GLASS,s*4.13F,-4.91F,-2.21F,.92F,1.72F,1.33F,-s*.19F);
+		    night.box(BRASS,s*3.57F,-.42F,-3.89F,.37F,2.63F,.38F);
+		    night.roll(LIGHT,s*3.57F,.93F,-3.94F,.98F,.98F,.71F,.785F);
+		}
+		snow.roll(GLASS,0,-5.06F,-3.53F,1.74F,1.74F,1.41F,.785F);
+		night.wheel(BRASS,-4.46F,-4.31F,1.34F,.48F,8);
+		for(int i=0;i<6;i++) {
+		    float a=i*Mth.TWO_PI/6;
+		    rose.roll(i%2==1?BODY:GLASS,2.77F+Mth.sin(a)*1.27F,-3.5F-Mth.cos(a)*1.27F,-4.09F,1.1F,1.63F,1.2F,a);
+		}
+		rose.roll(WHITE,2.77F,-3.5F,-4.74F,1.23F,1.23F,.75F,.785F);
+		for(int i=0;i<2;i++) {
+		    rose.roll(BODY,3.56F+i*.74F,-1.42F,-3.76F,.64F,3.09F-i,.73F,-.21F);
+		    rose.roll(BRASS,3.89F+i*.66F,.18F-i*.54F,-3.76F,.91F,.91F,.72F,.785F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override
 	public void setupAnim(ShrineCatRenderState state) {
 		super.setupAnim(state);
 		ShrineCatRules.Variant v = ShrineCatRules.Variant.byId(state.variant);
+		boolean guardian = state.role == ShrineCatRules.ROLE_GUARDIAN;
+		var diadem = head.getChild("diadem");
+		diadem.visible = body.getChild("ceremonial").visible = guardian;
+		diadem.getChild("sun").visible = v == ShrineCatRules.Variant.ODIE;
+		diadem.getChild("moon").visible = v == ShrineCatRules.Variant.KURO;
+		diadem.getChild("rose").visible = v == ShrineCatRules.Variant.FREYA;
+		diadem.getChild("snow").visible = v == ShrineCatRules.Variant.YUKI;
 		fluffyCoat.visible = v.fluffyCoat;
 		chestRuff.visible = v.fluffyCoat;
 		chinTuft.visible = v.fluffyCoat;

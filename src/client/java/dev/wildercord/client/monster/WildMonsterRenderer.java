@@ -57,6 +57,7 @@ public class WildMonsterRenderer<T extends WildMonster, M extends EntityModel<Mo
 		state.engorged = monster instanceof BogWitchFrog frog && frog.engorged();
 		state.variantTint = monster.variant().tint;
 		state.giant = monster.giant();
+		state.ashColossus = state.giant && monster.variant() == dev.wildercord.monster.MonsterVariantRules.Variant.ASH;
 		if (state.giant) {
 			state.move = monster.giantMove();
 			state.since = monster.giantSince(partial);

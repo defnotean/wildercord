@@ -1,5 +1,7 @@
 package dev.wildercord.client.monster;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.monster.GiantRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -99,7 +101,46 @@ public class BramblewalkerModel extends EntityModel<MonsterRenderState> {
             regalia.facet(side*6,-11,-2,2,4,1,0,side*.86F,true);
             regalia.facet(side*3,-6,-6,3,2,1,0,side*-.3F,false);
         }
-        return LayerDefinition.create(mesh, 128, 64);
+        // Only a giant carries the heartwood mantle. A knotwork oak rises
+        // over the Elder, a cracked basalt kiln over the Colossus.
+        var mask = new GuardianPanels(crest,128);
+        mask.box(IRON,0,-1.32F,-6.52F,10.3F,5.87F,1.48F);
+        var bark = new GuardianPanels(body,128).joint("heartwood",0,0,0);
+        bark.roll(STONE,0,-7,-4.9F,8.91F,8.91F,1.82F,.785F);
+        bark.roll(BRASS,0,-7,-5.9F,6.42F,6.42F,1.31F,.785F);
+        bark.roll(IRON,0,-7,-6.66F,4.7F,4.7F,.74F,.785F);
+        bark.roll(LIGHT,0,-7,-7.16F,3.33F,3.33F,.52F,.785F);
+        bark.roll(WHITE,0,-7,-7.54F,1.45F,1.45F,.37F,.785F);
+        var oak = new GuardianPanels(body,128).joint("elder",0,0,0);
+        var kiln = new GuardianPanels(body,128).joint("colossus",0,0,0);
+        for (int s : new int[]{-1,1}) {
+            mask.roll(WHITE,s*2.52F,-1.88F,-7.38F,2.53F,1.16F,.71F,-s*.26F);
+            mask.roll(BODY,s*3.26F,-3.54F,-7.11F,5.33F,1.75F,1.74F,-s*.42F);
+            mask.roll(BRASS,s*4.13F,-.27F,-6.9F,1.43F,6.35F,1.8F,s*.34F);
+            for (int i=0;i<3;i++) {
+                bark.roll(i==1?BODY:STONE,s*5.7F,-10.7F+i*3.42F,-3.23F,3.46F,4.7F,4.32F,s*.43F);
+                bark.roll(BRASS,s*5.7F,-10.7F+i*3.42F,-5.71F,1.12F,4.35F,1.17F,s*.56F);
+                oak.roll(BODY,s*(6.72F+i*2.94F),-19-i*.64F,2.86F,2.81F,12-i*.7F,3.21F,s*(.25F+i*.24F));
+                oak.roll(ENAMEL,s*(7.79F+i*4.32F),-24+i*.64F,2.61F,7.42F-i,4.43F,6.37F,s*.32F);
+                oak.roll(GLASS,s*(8.76F+i*4.23F),-26+i*.67F,1.8F,5.81F-i,2.38F,5.91F,s*.25F);
+                oak.box(BRASS,s*(9.37F+i*3.42F),-19+i*.61F,-.44F,.59F,6.52F,.66F);
+                oak.roll(WHITE,s*(9.37F+i*3.42F),-15+i*.6F,-.44F,1.87F,1.87F,1.54F,.785F);
+                float x=s*(6.9F+i*3.26F), y=-21.5F+i*2.57F;
+                kiln.roll(IRON,x,y,1,4.53F,14-i*2,5.34F,s*.22F);
+                kiln.roll(BODY,x+s*.71F,y-4+i,1,5.27F,2.82F,6.52F,s*.22F);
+                kiln.roll(LIGHT,x+s*1.29F,y-6+i,1,4.62F,1.23F,5.68F,s*.22F);
+                kiln.roll(LIGHT,x,y,-1.93F,1.14F,7-i,1.46F,s*.22F);
+            }
+            var arm = new GuardianPanels(body.getChild(s<0?"right_arm":"left_arm"),128).joint("knots",0,0,0);
+            arm.roll(BODY,s*.75F,1.36F,0,8.75F,5.8F,8.53F,s*.16F);
+            arm.roll(BRASS,s*.45F,4.19F,0,9.16F,1.31F,8.77F,s*.16F);
+            arm.roll(IRON,s*1.4F,1.71F,-4.81F,4.87F,4.87F,2,.785F);
+            arm.roll(LIGHT,s*1.4F,1.71F,-5.93F,2.66F,2.66F,.61F,.785F);
+            arm.box(STONE,0,11.3F,0,7.25F,6.57F,7.04F);
+            arm.box(BRASS,0,13.53F,0,7.84F,1.37F,7.62F);
+            for (int j=-1;j<=1;j++) arm.box(BODY,j*2.34F,16.61F,-3.21F,2.04F,5.32F,2.88F);
+        }
+        return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	private static void arm(PartDefinition body, String name, float x, boolean mirror) {
@@ -129,7 +170,11 @@ public class BramblewalkerModel extends EntityModel<MonsterRenderState> {
 	@Override
 	public void setupAnim(MonsterRenderState state) {
 		super.setupAnim(state);
-        head.getChild("giant_crest").visible = state.giant;
+		head.getChild("giant_crest").visible = state.giant;
+		body.getChild("heartwood").visible = state.giant;
+		body.getChild("elder").visible = state.giant && !state.ashColossus;
+		body.getChild("colossus").visible = state.ashColossus;
+		rightArm.getChild("knots").visible = leftArm.getChild("knots").visible = state.giant;
 		float t = state.ageInTicks;
 		float walk = Math.min(1, state.walkAnimationSpeed);
 		float pos = state.walkAnimationPos;

@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.OathboundBladeChampionRules;
 import dev.wildercord.aura.world.OathboundTechnique;
 import net.minecraft.client.model.EntityModel;
@@ -235,7 +237,44 @@ public final class OathboundBladeChampionModel extends EntityModel<OathboundBlad
 		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, 0, 1, 8, 2, -.8F, side * .4F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -9, 1, 1, 4, 1, -.7F, side * .4F, true);
-		return LayerDefinition.create(mesh, 128, 128);
+		// Scarlet falcon and split chevrons. Keep the riposte star unoccluded.
+		var helm = new GuardianPanels(head,128);
+		helm.box(IRON,0,-4.6F,-4.48F,8.15F,3.27F,1.4F);
+		helm.panel(BRASS,0,-3.7F,-5.28F,1.02F,5.75F,1.3F,-.22F,0,0);
+		var plume = new GuardianPanels(head.getChild("plumeBase"),128);
+		plume.box(BRASS,0,-1.35F,0,4.19F,2.81F,4.28F);
+		plume.panel(BODY,0,-4.28F,3.25F,3.26F,3.88F,9.57F,.13F,0,0);
+		plume.panel(LIGHT,0,-5.29F,3.25F,1.06F,2.5F,9.84F,.13F,0,0);
+		var bib = new GuardianPanels(body,128);
+		var cloth = new GuardianPanels(body.getChild("tabardFront"),128);
+		var guard = new GuardianPanels(greatsword,128);
+		for(int s : new int[]{-1,1}) {
+		    helm.roll(LIGHT,s*2.2F,-4.76F,-5.28F,2.92F,.78F,.61F,-s*.36F);
+		    helm.roll(BRASS,s*2.46F,-6.29F,-5.11F,4.96F,1.13F,1.06F,-s*.37F);
+		    helm.roll(GLASS,s*3.28F,-2.21F,-4.34F,1.9F,4.14F,1.72F,s*.48F);
+		    cloth.box(BRASS,s*2.07F,4,-.62F,.67F,8,.47F);
+		    cloth.roll(ENAMEL,s*1.08F,5.75F,-.82F,2.95F,1,.53F,-s*.56F);
+		    for(int j=0;j<3;j++) {
+		        bib.roll(j==1?BODY:BRASS,s*2.49F,-9.1F+2.18F*j,-3.48F,5.89F,1.51F,1.03F,-s*.49F);
+		    }
+		    guard.roll(BRASS,s*4.43F,-6.87F,0,1.08F,4.88F,1.23F,s*.53F);
+		    var plate = new GuardianPanels(s<0?right:left,128);
+		    plate.roll(BODY,s*.8F,-1.18F,0,6.39F,4.26F,6.35F,s*.23F);
+		    plate.roll(GLASS,s*1.33F,-2.92F,0,6.68F,1.72F,6.96F,s*.24F);
+		    plate.roll(BRASS,s*.25F,.81F,0,6.61F,1.05F,6.78F,s*.23F);
+		    plate.roll(BRASS,s*.47F,-1.21F,-3.45F,3.45F,3.45F,1.27F,.785F);
+		    plate.roll(LIGHT,s*.47F,-1.21F,-4.16F,1.95F,1.95F,.78F,.785F);
+		    var vambrace = new GuardianPanels(body.getChild(s<0?"right":"left").getChild(s<0?"foreR":"foreL"),128);
+		    vambrace.box(ENAMEL,0,3.64F,0,4.55F,4.31F,4.52F);
+		    vambrace.box(BRASS,0,5.13F,0,4.89F,1.02F,4.92F);
+		}
+		bib.roll(IRON,0,-8.7F,-4.07F,3.58F,3.58F,1.14F,.785F);
+		bib.roll(LIGHT,0,-8.7F,-4.71F,1.83F,1.83F,.71F,.785F);
+		guard.box(ENAMEL,0,-17.67F,0,2.27F,21,1.33F);
+		guard.box(LIGHT,0,-17.13F,0,.56F,20,1.41F);
+		guard.roll(BODY,0,-4.44F,0,3.47F,3.47F,3.22F,.785F);
+		guard.roll(WHITE,0,-4.44F,0,1.76F,1.76F,3.42F,.785F);
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

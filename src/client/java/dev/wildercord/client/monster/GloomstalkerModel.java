@@ -1,5 +1,7 @@
 package dev.wildercord.client.monster;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.monster.GiantRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -104,7 +106,42 @@ public class GloomstalkerModel extends EntityModel<MonsterRenderState> {
             regalia.facet(side*3,-4,1,1,3,1,-.76F,side*.38F,true);
             regalia.facet(side*2,2,-4,1,3,1,.35F,side*.18F,false);
         }
-        return LayerDefinition.create(mesh, 128, 64);
+        // Frost Matriarch. The mirrored sabres, rime mantle and split tail
+        // are nested under the three moving joints of the larger silhouette.
+        var ice = new GuardianPanels(crest,128);
+        var mantle = new GuardianPanels(body,128).joint("snow",0,0,0);
+        var plume = new GuardianPanels(tip,128).joint("comet",0,0,0);
+        ice.box(IRON,0,-.64F,-4.55F,5.41F,2.5F,1.53F);
+        ice.box(ENAMEL,0,.78F,-7.12F,3.35F,1.24F,1.05F);
+        ice.roll(GLASS,0,-2.29F,-5.02F,1.73F,1.73F,1,.785F);
+        ice.roll(WHITE,0,-2.29F,-5.72F,.91F,.91F,.46F,.785F);
+        mantle.box(ENAMEL,0,-.57F,-7.49F,8.81F,7.47F,4.63F);
+        mantle.roll(BRASS,0,1.31F,-9.72F,3.27F,3.27F,1.19F,.785F);
+        mantle.roll(LIGHT,0,1.31F,-10.42F,1.79F,1.79F,.85F,.785F);
+        for (int s : new int[]{-1,1}) {
+            ice.roll(LIGHT,s*1.71F,-.87F,-5.45F,1.32F,.63F,.57F,-s*.34F);
+            ice.roll(BODY,s*1.88F,-1.79F,-4.63F,2.34F,.93F,1.73F,-s*.41F);
+            ice.panel(WHITE,s*1.57F,2,-6.3F,.91F,3.14F,.91F,-.18F,0,s*.15F);
+            ice.panel(GLASS,s*1.19F,3.82F,-6.51F,.56F,1.57F,.57F,.18F,0,s*.3F);
+            for(int j=0;j<3;j++) {
+                ice.panel(j==1?GLASS:BODY,s*3.08F,-1.51F+j*.84F,-1.71F,1.62F,2.14F,6.2F,.52F-.35F*j,s*.43F,0);
+                plume.panel(GLASS,s*(1.12F+j*.41F),0,6,1.51F,1.74F,7.52F-j,.42F-.47F*j,s*.37F,0);
+            }
+            for (int i=0;i<5;i++) {
+                mantle.panel(i%2==0?BODY:ENAMEL,s*(3.88F-.38F*i),-2+i*.11F,-5.45F+i*2.54F,2.1F,6.13F-i*.44F,3.53F,-.74F,0,s*.45F);
+                mantle.panel(GLASS,s*(4.94F-.47F*i),-4.09F+i*.21F,-3.97F+i*2.54F,1.36F,4.46F-i*.46F,1.54F,-.74F,0,s*.45F);
+                mantle.panel(LIGHT,s*(5.74F-.5F*i),-5.43F+i*.32F,-2.78F+i*2.54F,.89F,2.41F-i*.21F,.89F,-.74F,0,s*.45F);
+            }
+            for (int pair=0;pair<2;pair++) {
+                var leg = root.getChild((pair==0?"front_":"back_")+(s<0?"right":"left"));
+                var paw = new GuardianPanels(leg,128).joint("socks",0,0,0);
+                paw.box(ENAMEL,0,3.49F,0,3.66F,3.57F,3.65F);
+                paw.box(BRASS,0,4.56F,0,3.91F,.67F,3.81F);
+                paw.box(GLASS,0,6.26F,-.78F,3.52F,1.95F,4.74F);
+                for (int i=-1;i<=1;i++) paw.box(WHITE,i*1.14F,6.91F,-3.21F,.7F,.66F,1.3F);
+            }
+        }
+        return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	private static void leg(PartDefinition root, String name, float x, float z, boolean mirror) {
@@ -118,7 +155,10 @@ public class GloomstalkerModel extends EntityModel<MonsterRenderState> {
 	@Override
 	public void setupAnim(MonsterRenderState state) {
 		super.setupAnim(state);
-        head.getChild("giant_crest").visible = state.giant;
+		head.getChild("giant_crest").visible = state.giant;
+		body.getChild("snow").visible = tip.getChild("comet").visible = state.giant;
+		frontRight.getChild("socks").visible = frontLeft.getChild("socks").visible = state.giant;
+		backRight.getChild("socks").visible = backLeft.getChild("socks").visible = state.giant;
 		float t = state.ageInTicks;
 		float walk = Math.min(1, state.walkAnimationSpeed);
 		float pos = state.walkAnimationPos * 0.75F;

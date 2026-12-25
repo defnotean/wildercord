@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.OathboundBannerMarshalRules;
 import dev.wildercord.aura.world.OathboundTechnique;
 import net.minecraft.client.model.EntityModel;
@@ -220,7 +222,56 @@ public final class OathboundBannerMarshalModel extends EntityModel<OathboundBann
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -7, 1, 2, 5, 2, .3F, side * .54F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -6, 2, 2, 6, 1, .5F, side * .12F, false);
 		for (int side : new int[]{-1, 1}) regalia.pendant(side * 5, -6, -1, 3);
-		return LayerDefinition.create(mesh, 128, 128);
+		// A fluted sun visor with six laurel leaves. Gilding and seams live on
+		// the flying cloth itself, clear of the grip and the raised shield.
+		var helmet = new GuardianPanels(head,128);
+		helmet.box(IRON,0,-4.42F,-4.19F,8.73F,4.31F,1.25F);
+		helmet.box(BRASS,0,-6.64F,-4.57F,9.6F,.83F,1.23F);
+		helmet.roll(BRASS,0,-7.42F,-5,3.89F,3.89F,1.33F,.785F);
+		helmet.roll(WHITE,0,-7.42F,-5.76F,2.14F,2.14F,.68F,.785F);
+		helmet.box(BRASS,0,-3.68F,-4.83F,1.16F,6.39F,.9F);
+		var mail = new GuardianPanels(body,128);
+		mail.box(ENAMEL,0,-7.6F,-2.78F,10.27F,6.79F,1.76F);
+		mail.roll(BRASS,0,-8.45F,-4.19F,5.6F,5.6F,1.27F,.785F);
+		mail.roll(IRON,0,-8.45F,-4.88F,4.09F,4.09F,.72F,.785F);
+		mail.roll(LIGHT,0,-8.45F,-5.38F,2.92F,2.92F,.5F,.785F);
+		var silk = new GuardianPanels(bannerCloth,128);
+		silk.roll(BRASS,0,5.73F,-.56F,5.73F,5.73F,.68F,.785F);
+		silk.roll(BODY,0,5.73F,-.94F,3.65F,3.65F,.39F,.785F);
+		silk.roll(WHITE,0,5.73F,-1.26F,2.03F,2.03F,.32F,.785F);
+		var standard = new GuardianPanels(backpack,128);
+		standard.wheel(BRASS,-24.15F,2,3.1F,1.2F,10);
+		standard.roll(WHITE,0,-24.15F,2,2.88F,2.88F,2.03F,.785F);
+		var shield = new GuardianPanels(aegisShield,128);
+		shield.box(ENAMEL,3,0,0,.92F,9.54F,9.54F);
+		shield.box(BRASS,3.62F,0,0,.45F,3.26F,3.26F);
+		shield.box(WHITE,4.07F,0,0,.53F,1.91F,1.91F);
+		var sabre = new GuardianPanels(sunblade,128);
+		sabre.box(BRASS,0,-13,0,3.23F,16.26F,1.29F);
+		sabre.box(WHITE,0,-13,0,.73F,16.33F,1.39F);
+		sabre.roll(BODY,0,-4.1F,0,3.61F,3.61F,2.39F,.785F);
+		sabre.roll(LIGHT,0,-4.1F,0,1.94F,1.94F,2.57F,.785F);
+		for(int s : new int[]{-1,1}) {
+		    silk.box(BRASS,s*4.64F,6,0,.73F,12.1F,1.15F);
+		    silk.box(BODY,s*3.85F,6,0,.87F,12.1F,1.26F);
+		    standard.roll(BRASS,s*6.21F,-21.56F,2,2.49F,2.49F,2.66F,.785F);
+		    helmet.roll(LIGHT,s*2.21F,-5.26F,-5.02F,2.41F,.92F,.68F,-s*.23F);
+		    for(int j=0;j<3;j++) {
+		        helmet.roll(GLASS,s*(1.44F+.91F*j),-2.56F,-4.83F,.53F,3.79F-.58F*j,.68F,s*.2F);
+		        helmet.roll(j==1?ENAMEL:BRASS,s*(3.89F+j*.84F),-7.65F+j*.93F,-1.36F,1.67F,5.54F-j,1.44F,s*(.43F+.24F*j));
+		    }
+		    shield.box(BRASS,3.31F,s*5.04F,0,1.08F,1.04F,10.31F);
+		    shield.box(BRASS,3.31F,0,s*4.97F,1.08F,10.31F,1.03F);
+		    shield.box(LIGHT,3.57F,s*3,0,.76F,1.87F,.77F);
+		    shield.box(LIGHT,3.57F,0,s*3,.76F,.77F,1.87F);
+		    var guard = new GuardianPanels(s<0?right:left,128);
+		    guard.roll(GLASS,s*.35F,-.52F,0,6.37F,4.36F,6.42F,s*.24F);
+		    guard.roll(BRASS,s*.64F,-2.48F,0,6.79F,.85F,6.79F,s*.24F);
+		    guard.roll(BRASS,-s*.14F,1.37F,0,6.81F,.94F,6.8F,s*.24F);
+		    guard.roll(BODY,s*.64F,-.69F,-3.41F,3.46F,3.46F,1.04F,.785F);
+		    guard.roll(LIGHT,s*.64F,-.69F,-4.06F,1.66F,1.66F,.71F,.785F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

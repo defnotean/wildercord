@@ -178,6 +178,16 @@ PANELS = {
 # Additional material strips occupy a dedicated 256x128 region to the right
 # of each painted skin. Preserve the placement of the original phase masks.
 INSETS = {
+    'bramblewalker': '403031 291f23 985136 d8994b 567237 a6bd4c ff7130 ffe2a0',
+    'gloomstalker': '303551 141935 4f72ab cda765 376087 9ddff3 54eaff f6ffff',
+    'shrine_cat_yuki': '4c567d 232c48 567cd0 f4c674 355886 aee7ff 8cdeff f6faff',
+    'shrine_cat_kuro': '3b2d5a 1f1630 77509c d89050 493773 c7baf5 b88cfc ffedff',
+    'shrine_cat_freya': '673446 2f2139 b53657 eebb62 803558 ffab9d f764ad fff1c5',
+    'shrine_cat_odie': '6c482f 302437 c96428 f1b85d 814239 ffcd80 ffa94b fff3b8',
+    'oathbound_halberdier/skin': '4b5271 272b44 547cb2 d6c495 384d79 c0dafa 41d6ff e6ffff',
+    'oathbound_banner_marshal/skin': '67423c 2f2344 a93446 dbab52 32796d f4d9a9 ffce51 fffbd8',
+    'oathbound_blade_champion/skin': '555173 1e2645 b53240 e6ad51 743951 e2e6f5 ff4a44 fff8c0',
+    'oathbound_bastion/skin': '4d4f62 1a2436 39496b f1ac35 1d3454 88a8cb ffbb4a fffdb6',
     'tide_scribe': '224056 1d1a36 1c7693 e3ad5e 3e497a 69e0e0 53ffc9 f8ffcf',
     'root_guardian': '43342d 271e27 72442d cf894d 59722c acd552 b3ff42 fffabb',
     'storm_conductor': '41475f 202031 5a7492 e1a65b 245473 50c5fb 77edff fffce4',

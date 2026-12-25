@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.OathboundHalberdierRules;
 import dev.wildercord.aura.world.OathboundTechnique;
 import net.minecraft.client.model.EntityModel;
@@ -200,7 +202,47 @@ public final class OathboundHalberdierModel extends EntityModel<OathboundHalberd
 		regalia.facet(0, -10, 1, 2, 6, 2, -.62F, 0, false);
 		regalia.facet(0, -12, 5, 2, 6, 2, -1.4F, 0, false);
 		regalia.facet(0, -11, 8, 1, 4, 1, .36F, 0, true);
-		return LayerDefinition.create(mesh, 128, 128);
+		// Cold steel feathers and a two-sided crescent axe. The slender
+		// silhouette preserves the original spear tip and its storm arc.
+		var helm = new GuardianPanels(head,128);
+		helm.box(IRON,0,-5.27F,-4.08F,8.73F,3.4F,1.15F);
+		helm.panel(BRASS,0,-3.55F,-5.28F,1.42F,4.73F,1.65F,-.42F,0,0);
+		var lamellae = new GuardianPanels(body,128);
+		lamellae.box(ENAMEL,0,-10.87F,0,10.57F,2.65F,7.19F);
+		var lance = new GuardianPanels(halberd,128);
+		for(int s : new int[]{-1,1}) {
+		    helm.roll(LIGHT,s*2.48F,-5.27F,-4.96F,2.16F,.79F,.71F,-s*.29F);
+		    helm.roll(GLASS,s*2.52F,-6.83F,-4.51F,4.51F,.8F,1.27F,-s*.39F);
+		    helm.roll(BODY,s*3.37F,-2.92F,-4.06F,1.92F,5.15F,1.52F,s*.37F);
+		    var feathers = new GuardianPanels(head.getChild(s<0?"wingR":"wingL"),128);
+		    for(int j=0;j<3;j++) {
+		        feathers.panel(j==1?BODY:GLASS,s*(.22F+j*.57F),-2+j*.44F,1.11F+j*1.15F,1.31F,7.2F-j,1.52F,-.65F,0,s*.28F);
+		        feathers.panel(LIGHT,s*(.98F+j*.57F),-4.46F+j*.76F,3.16F+j*.82F,.91F,2.12F,.81F,-.65F,0,s*.28F);
+		        lamellae.roll(j==1?ENAMEL:BODY,s*2.42F,-8.83F+2.32F*j,-2.87F,5,2.15F,1.69F,-s*.31F);
+		        lamellae.roll(GLASS,s*2.39F,-7.99F+2.32F*j,-3.71F,5.32F,.71F,.63F,-s*.31F);
+		    }
+		    var arm = new GuardianPanels(s<0?right:left,128);
+		    arm.roll(ENAMEL,s*.62F,-.62F,0,6.4F,4.98F,6.46F,s*.23F);
+		    for (int i=0;i<3;i++) {
+		        arm.panel(i==1?BODY:GLASS,s*(1.46F+i*.82F),-2.74F+i*.95F,0,4.64F,1.47F,6.67F,-.32F,0,-s*.38F);
+		    }
+		    arm.roll(BRASS,s*.32F,-.72F,-3.48F,3,3,1,.785F);
+		    arm.roll(LIGHT,s*.32F,-.72F,-4.17F,1.76F,1.76F,.83F,.785F);
+		    var boot = new GuardianPanels(hips.getChild(s<0?"legR":"legL").getChild(s<0?"shinR":"shinL"),128);
+		    boot.box(BODY,0,3,0,4.52F,4.25F,5.48F);
+		    boot.roll(ENAMEL,0,.39F,-3.13F,3.19F,3.19F,1.23F,.785F);
+		    boot.roll(GLASS,0,.39F,-3.87F,1.97F,1.97F,.57F,.785F);
+		}
+		lamellae.roll(BRASS,0,-9.67F,-3.69F,3.37F,3.37F,1.46F,.785F);
+		lamellae.roll(LIGHT,0,-9.67F,-4.59F,2.36F,2.36F,.71F,.785F);
+		lance.box(ENAMEL,0,-19.18F,-2.33F,2.44F,4.73F,6.35F);
+		lance.panel(GLASS,0,-20.24F,-5.71F,1.81F,6.93F,2.15F,.27F,0,0);
+		lance.panel(LIGHT,0,-20.25F,-6.89F,1.87F,6.84F,.55F,.27F,0,0);
+		lance.panel(GLASS,0,-16.36F,-5.36F,1.79F,3.74F,2.13F,-.51F,0,0);
+		lance.panel(BRASS,0,-19,2.8F,1.75F,2.93F,5.49F,-.39F,0,0);
+		for(int y : new int[]{-23,-15,-7,5,10}) lance.box(BRASS,0,y,0,2.49F,1.34F,2.54F);
+		lance.box(LIGHT,0,-19,-2,2.61F,1.29F,4.89F);
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

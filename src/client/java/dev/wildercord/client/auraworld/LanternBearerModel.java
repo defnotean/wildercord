@@ -191,7 +191,8 @@ public final class LanternBearerModel extends EntityModel<LanternBearerRenderSta
 	private void stand(){
 		by=0;bX=.08F;bY=0;bZ=0;hX=.1F;hY=0;
 		rX=-.25F;rY=0;rZ=.1F;rE=-.35F;spadeW=-.08F;spadeSlide=0;
-		lX=-.45F;lY=0;lZ=-.1F;lE=-.5F;crookW=0;crookSlide=0;swing=0;swingZ=0;
+		// Hold the crook clear of the visor at rest. Keep the deliberate lantern poses in each tell.
+		lX=-.45F;lY=-.38F;lZ=.22F;lE=-.5F;crookW=0;crookSlide=0;swing=0;swingZ=0;
 		skirtX=0;capeX=.12F;
 	}
 	private void apply(){
