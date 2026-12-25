@@ -32,14 +32,18 @@ public record StrikeCue(Vec3 origin, Vec3 forward, StrikeField field) {
     }
 
     private void show(ServerLevel level,int color,int ticks,boolean hit) {
-        double edge=hit?.128:.045;
+        double edge=hit?.154:.085;
         for (var area : field.areas()) {
-            double height=area.height()==StrikeField.Height.HIGH?1.61:.12;
+            boolean high=area.height()==StrikeField.Height.HIGH;
+            boolean jump=area.height()==StrikeField.Height.FLOOR;
+            double height=high?1.61:jump?.16:.105;
             if (area instanceof StrikeField.Band band) {
                 var at=point(band.x(),band.z(),height-.08);
                 if (band.inner()>0)
                     Light.groundRing(level,at,color,band.inner(),band.inner(),edge,ticks);
                 Light.groundRing(level,at,color,hit?band.inner():band.outer(),band.outer(),edge,ticks);
+                if (!hit && jump)
+                    Light.groundRing(level,at.add(0,.24,0),color,band.outer(),band.outer(),.038,ticks);
                 if (!hit && band.inner()==0)
                     Light.groundRing(level,at,color,band.outer()*.21,band.outer()*.9,.033,ticks);
             } else if (area instanceof StrikeField.Lane lane) {
@@ -55,6 +59,11 @@ public record StrikeCue(Vec3 origin, Vec3 forward, StrikeField field) {
                 } else {
                     Light.ray(level,a.add(offset),b.add(offset),color,edge,ticks);
                     Light.ray(level,a.subtract(offset),b.subtract(offset),color,edge,ticks);
+                    // Uprights mark lanes to jump or duck. They stand only at
+                    // the short ends to avoid another line across the sight.
+                    if (jump || high) for (var v : new Vec3[] {a,b}) {
+                        Light.ray(level,v,v.add(0,jump?.42:-.5,0),color,.087,ticks);
+                    }
                     Light.ray(level,a.add(offset),a.subtract(offset),color,edge,ticks);
                     Light.ray(level,b.add(offset),b.subtract(offset),color,edge,ticks);
                 }

@@ -47,8 +47,109 @@ final class SchoolExchange {
         step=cue.point(beat.across(),beat.advance(),0).subtract(origin).scale(1.0/beat.tell());
         int color=master.auraColor();
         cue.warn(level,color,beat.tell());
+        sign(level,master,color,beat);
+
         if (anchor==SchoolForms.Anchor.AIM || anchor==SchoolForms.Anchor.MARK)
             Light.ray(level,origin.add(0,.12,0),origin.add(0,1.2,0),color,.035,beat.tell());
+    }
+
+    private void sign(ServerLevel level,SwordMaster master,int color,SchoolForms.Beat beat) {
+        // Signs on the fighter are separate from the ground boundaries.
+        // Each is short, contained, and leaves the counter space clear.
+        var hilt=master.position().add(0,1.27,0);
+        var axis=cue.forward();
+        var right=new Vec3(-axis.z,0,axis.x);
+        var up=new Vec3(0,1,0);
+        var crest=hilt.add(0,1.21,0);
+        int life=beat.tell();
+        switch(form.school()) {
+            case MastersRules.EMBER -> {
+                for(int sign=-1;sign<=1;sign++) {
+                    var p=hilt.add(right.scale(.69*sign));
+                    Light.ray(level,p,p.add(right.scale(.21*sign)).add(0,sign==0?1.39:.89,0),color,.083,life);
+                }
+            }
+            case MastersRules.GALE -> {
+                for(int s : new int[]{-1,1})
+                    Light.slash(level,hilt.add(0,s*.32,0),up,axis.scale(s),color,.96,2.98,.09,life-2,life);
+            }
+            case MastersRules.STONE -> {
+                for(int s : new int[]{-1,1}) {
+                    var p=master.position().add(right.scale(.86*s));
+                    Light.ray(level,p,p.add(0,1.22,0),color,.133,life);
+                }
+            }
+            case ElementalMasters.RIME -> {
+                for(int i=0;i<3;i++) {
+                    double a=i*Math.PI/3;
+                    var d=right.scale(Math.cos(a)*.42).add(0,Math.sin(a)*.42,0);
+                    Light.ray(level,crest.subtract(d),crest.add(d),color,.07,life);
+                }
+            }
+            case ElementalMasters.THUNDER -> {
+                var p=crest.add(right.scale(.41));
+                Light.ray(level,p.add(0,.47,0),crest.add(0,-.09,0),color,.11,life);
+                Light.ray(level,crest.add(0,-.09,0),p,color,.087,life);
+                Light.ray(level,p,crest.add(0,-.62,0),color,.1,life);
+            }
+            case ElementalMasters.VERDANT -> {
+                for(int s : new int[]{-1,1}) {
+                    var tip=crest.add(right.scale(.72*s)).add(0,-.39,0);
+                    Light.slash(level,tip,axis,right.scale(s),color,.42,2.64,.074,life-2,life);
+                }
+            }
+            case ElementalMasters.HOLLOW -> {
+                Light.ring(level,crest,axis,color,.68,.21,.112,life);
+                Light.orb(level,crest,color|Light.DARK,.27,life);
+            }
+            case MastersPackB.STARLIT -> {
+                for(int s : new int[]{-1,1}) {
+                    var p=crest.add(right.scale(.68*s)).add(0,-.26,0);
+                    Light.orb(level,p,color,.126,life);
+                    Light.ray(level,p,crest,color,.054,life);
+                }
+                Light.orb(level,crest,color,.22,life);
+            }
+            case MastersPackB.HOURGLASS -> {
+                for(int s : new int[]{-1,1}) {
+                    var p=crest.add(0,.37*s,0);
+                    var side=right.scale(.29);
+                    Light.ray(level,p.add(side),p.subtract(side),color,.072,life);
+                    Light.ray(level,p.add(side),crest.add(0,-.37*s,0).subtract(side),color,.056,life);
+                }
+            }
+            case MastersPackB.CRIMSON -> {
+                for(int s : new int[]{-1,1})
+                    Light.slash(level,hilt,axis,right.scale(s),color,1.12,1.87,.135,life-1,life);
+            }
+            case MethodsAMasters.TIDE -> {
+                for(int i=0;i<3;i++) Light.ring(level,master.position().add(0,.21+i*.27,0),up,
+                    color,1.25-i*.27,.24,.061,life-i);
+            }
+            case MethodsAMasters.IRON -> {
+                var p=crest.add(0,.16,0);
+                Light.ray(level,crest.add(0,-.57,0),p,color,.096,life);
+                Light.ray(level,p.add(right.scale(.38)),p.subtract(right.scale(.38)),color,.21,life);
+            }
+            case MethodsAMasters.DUNE -> {
+                Light.slash(level,crest,axis,up.scale(-1),color,.47,3.83,.122,life-2,life);
+                Light.orb(level,crest.add(right.scale(.22)),color,.11,life);
+            }
+            case MethodsBMasters.ECHO -> {
+                for(int i=0;i<3;i++) Light.ring(level,crest.add(axis.scale(.2*i)),axis,color,
+                    .57-.17*i,.06+.08*i,.062,life);
+            }
+            case MethodsBMasters.DAWN -> {
+                Light.orb(level,crest,color,.33,life);
+                Light.ray(level,crest.add(right.scale(.88)),crest.subtract(right.scale(.88)),color,.049,life);
+            }
+            case MethodsBMasters.VENOM -> {
+                for(int s : new int[]{-1,1}) {
+                    var p=crest.add(right.scale(.39*s));
+                    Light.ray(level,p,p.add(right.scale(-.21*s)).add(0,-.65,0),color,.092,life);
+                }
+            }
+        }
     }
 
     Vec3 step() { return step; }

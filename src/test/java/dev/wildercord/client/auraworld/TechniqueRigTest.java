@@ -12,6 +12,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TechniqueRigTest {
     @Test
+    void sixteenForgePatternsHaveARealBladeAndLuminousInlays() {
+        assertEquals(16,MasterBlade.ARSENAL.size());
+        for(var weapon : MasterBlade.ARSENAL.values()) {
+            assertFalse(weapon.weapon().isEmpty());
+            assertFalse(weapon.edge().isEmpty());
+        }
+    }
+
+    @Test
     void allBladeAndFieldTechniquesProduceFinitePosesAndDistinctOpeningCuts() {
         var rig=MasterRig.get();
         assertNotNull(rig);
@@ -31,7 +40,7 @@ class TechniqueRigTest {
                 }
                 for(float v : pose.p) assertTrue(Float.isFinite(v),combo.key());
                 if(half==2*combo.impact(0) && combo.id()>=SchoolForms.FIRST && combo.id()%4==0) {
-                    var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,14,0));
+                    var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,0,-24.25F));
                     assertTrue(tip.isFinite());
                     assertTrue(openers.add(tip),combo.key());
                 }

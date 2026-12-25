@@ -94,6 +94,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, getWhiteOverlayProgress(state));
 		int light = state.lightCoords;
 		boolean[] blade = blade(rig);
+		var forged = MasterBlade.ARSENAL.get(state.method);
+		MasterRig.Filter armour = bone -> forged == null || !blade[bone];
 		boolean dressed = MASTER_SKINS.contains(state.method);
 		boolean helmet = MasterAttire.closedHelm(state.method);
 
@@ -106,7 +108,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		boolean whole = frame.alpha() >= 0.999F;
 		int body = (Math.round(frame.alpha() * 255) << 24) | 0xFFFFFF;
 		collector.order(0).submitCustomGeometry(poseStack, whole ? RenderTypes.entityCutout(skin) : RenderTypes.entityTranslucent(skin),
-			(pose, buffer) -> rig.emit(placed, bone -> true, mirror < 0, pose, buffer, body, overlay, light, dressed, helmet));
+			(pose, buffer) -> rig.emit(placed, armour, mirror < 0, pose, buffer, body, overlay, light, dressed, helmet));
+		if (forged != null) forged.submit(poseStack,collector,placed[rig.sword],0,body,light,overlay);
 		attire.combat(state.method,rig,placed,poseStack,collector,light,overlay,body,0);
 		float glow = (.7F + .3F * state.windup) * AuraFighterRenderer.alive(state) * frame.alpha();
 		int eyes = AuraFighterRenderer.tint(glow, state.color);
@@ -115,7 +118,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		AuraBlade.Glow aura = state.getData(AuraBlade.GLOW);
 		if (aura != null && state.drawn > 0.5F) {
 			int edge = AuraFighterRenderer.tint(Math.min(1, aura.strength()) * frame.alpha(), aura.color());
-			if ((edge >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_BLADE),
+			if (forged != null) forged.submit(poseStack,collector,placed[rig.sword],1,edge,light,overlay);
+			else if ((edge >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_BLADE),
 				(pose, buffer) -> rig.emit(placed, bone -> blade[bone], mirror < 0, pose, buffer, edge, overlay, light));
 		}
 		poseStack.popPose();
@@ -131,7 +135,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			Matrix4f[] image = rig.matrices(ghost.pose());
 			int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),
-				(pose, buffer) -> rig.emit(image, bone -> true, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet));
+				(pose, buffer) -> rig.emit(image, armour, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet));
+			if (forged != null) forged.submit(poseStack,collector,image[rig.sword],2,tint,light,overlay);
 			attire.combat(state.method,rig,image,poseStack,collector,light,overlay,tint,2);
 			poseStack.popPose();
 		}

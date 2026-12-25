@@ -81,7 +81,7 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
             c.runOnClient(mc -> {
                 MastersNpcCaptureProbe.configure(mc);
                 if(!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                mc.options.fov().set(53);
+                mc.options.fov().set(47);
             });
             c.waitTicks(10);
             world.getConnection().waitForChunksRender();
@@ -146,12 +146,17 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
 
     private void capture(ClientGameTestContext c, TestSingleplayerContext world, SchoolForms.Form f,int slot) {
         if(slot!=0) world.getServer().runOnServer(server -> start(f));
-        int picture=(slot==3?f.combo().lastImpact():f.combo().impact(0))-3;
+        int picture=Math.round(f.combo().impact(0)*.52F);
         world.getServer().waitFor(server -> {
             check(failure==null,failure);
             return armed && level.getGameTime()-began>=picture;
         },90);
         c.takeScreenshot(TestScreenshotOptions.of("duel_"+f.combo().key()).disableCounterPrefix());
+        world.getServer().waitFor(server -> {
+            check(failure==null,failure);
+            return level.getGameTime()-began>=f.combo().lastImpact();
+        },80);
+        c.takeScreenshot(TestScreenshotOptions.of("release_"+f.combo().key()).disableCounterPrefix());
         world.getServer().waitFor(server -> {
             check(failure==null,failure);
             return receipt && recovered;

@@ -452,3 +452,35 @@ def write(g):
             'cases':[{'when':['gui','fixed','on_shelf','none'],
                       'model':{'type':'minecraft:model','model':ref}}],
             'fallback':{'type':'minecraft:model','model':ref+'_in_hand'}}})
+    master_armory(g)
+
+
+def master_armory(g):
+    # Use the same authored stamps and thicknesses on the articulated rig.
+    # The grip is centred on the palm. The blade runs down local -Z.
+    from PIL import Image
+    materials = ('shaft','wrap','metal','ribbon','edge','crystal')
+    atlas = Image.new('RGBA',(256,512))
+    collection = {}
+    for row, name in enumerate(sorted(SCHOOLS)):
+        metal = 'silver' if name in ('rime','iron','echo','starlit','gale','tide','stone') else 'gold'
+        for column,texture in enumerate((f'forge_{name}_shaft', 'staff_ebony','staff_'+metal,
+                                          'staff_gem_blood','skyrend_glaive_edge',f'forge_{name}_crystal')):
+            with Image.open(g.ASSETS / f'textures/block/{texture}.png') as source:
+                assert source.size==(32,32)
+                atlas.paste(source,(32*column,32*row))
+        boxes,length = master_build(name)
+        # A full draw is slightly longer than a player sword. Keep the
+        # guard clear of the fingers and retain the point of every fork.
+        blade = []
+        for (x,y,z),(x2,y2,z2),mat,_ in boxes:
+            def grip(at):
+                return (3.12-at)*(1.06 if at<=3.12 else 24.25/(length-3.12))
+            box = ((z-8)*1.12,-grip(y),(8-x2)*1.28,(z2-z)*1.12,grip(y)-grip(y2),(x2-x)*1.28)
+            assert min(box[3:])>0 and 2*(box[3]+box[5])<32 and box[4]+box[5]<32
+            blade.append([materials.index(mat),*[round(v,4) for v in box]])
+        collection[name] = dict(row=row,boxes=blade)
+    import json
+    g.save(atlas,g.ASSETS / 'textures/entity/master_rig/armory.png')
+    path = g.ASSETS / 'rigs/master_blades.json'
+    path.write_text(json.dumps(collection,separators=(',',':'))+'\n',encoding='utf8',newline='\n')
