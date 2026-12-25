@@ -173,19 +173,24 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
 
         // A suggestion of hands and shoulders supplies scale and direction
         // to the floating sword. Leave breathing room around the real face.
-        double travel=target.distanceToSqr(live);
-        // Seen head on, two torsos hide the real master's preparation.
-        double separation=view.normalize().cross(target.subtract(live)).lengthSqr();
-        if(!quiet && travel>.16 && view.lengthSqr()>3 && separation>(near?.52:.12)) {
-            float strength=ease((float)(separation-.12)/.75F);
-            int tint=AuraFighterRenderer.tint(fade*(.19F+.31F*strength),silver);
+        // Measure separation at chest height. A camera looking straight down
+        // the incoming blade has a clear point but cannot see two torsos.
+        // Measuring at the floor overestimates their apparent separation.
+        Vec3 displacement=target.subtract(live);
+        Vec3 sight=view.subtract(0,1.31*state.scale,0).normalize();
+        double lateral=displacement.x*sight.z-displacement.z*sight.x;
+        double projected=sight.cross(displacement).lengthSqr();
+        double visible=Math.sqrt(.76*lateral*lateral+.24*projected);
+        float strength=ease((float)(visible-(near?.41:.21))/.79F);
+        if(!quiet && strength>.015F && view.lengthSqr()>3) {
+            int tint=AuraFighterRenderer.tint(fade*.49F*strength,silver);
             collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(skin),
                 (pose,buffer)->rig.emit(preview.body,armour,!left,pose,buffer,tint,
                     OverlayTexture.NO_OVERLAY,LightCoordsUtil.FULL_BRIGHT,dressed,helmet));
             // The silhouette must include the school's helmet, shoulder
             // pieces and breastplate, even in a projected pose.
             attire.combat(state.method,rig,preview.body,stack,collector,LightCoordsUtil.FULL_BRIGHT,
-                OverlayTexture.NO_OVERLAY,AuraFighterRenderer.tint(fade*(.13F+.23F*strength),silver),1);
+                OverlayTexture.NO_OVERLAY,AuraFighterRenderer.tint(fade*.35F*strength,silver),1);
         }
         if(preview.wide && !quiet) {
             int first=Math.round((.07F+.41F*lead)*end);

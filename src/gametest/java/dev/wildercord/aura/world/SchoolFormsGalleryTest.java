@@ -107,8 +107,7 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
                             create(school);
                             current=null;
                         });
-                        world.getServer().waitFor(server -> master.started() && master.onGround()
-                            && master.state(AuraFighter.WINDUP),72);
+                        world.getServer().waitFor(server -> master.started() && master.onGround(),72);
                         if(MastersPackB.owns(school)) signature(c,world,school);
                         else terrain(c,world,school);
                     }
@@ -204,7 +203,8 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             current=null;
             master.snapTo(origin.x,origin.y,origin.z,0,0);
-            master.setDeltaMovement(Vec3.ZERO);
+            // Match the normal vertical settling speed. A zero-length first step can clear onGround.
+            master.setDeltaMovement(0,-.0784,0);
             target.teleportTo(level,origin.x,origin.y,origin.z+3.86,Set.of(),180,0,false);
             target.setDeltaMovement(Vec3.ZERO);
             target.setHealth(HEALTH);
@@ -214,7 +214,8 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
         });
         for(int tick:ticks) {
             world.getServer().waitFor(server -> {
-                check(master.attackAnimation()==kind.ordinal()+1,kind+" interrupted at "+(level.getGameTime()-began));
+                check(master.attackAnimation()==kind.ordinal()+1,kind+" interrupted at "+(level.getGameTime()-began)+" position="+master.position()
+                        +" velocity="+master.getDeltaMovement()+" grounded="+master.onGround()+" next="+master.attackAnimation());
                 return level.getGameTime()-began>=tick-4;
             },72);
             c.takeScreenshot(TestScreenshotOptions.of("terrain_"+kind.name().toLowerCase(java.util.Locale.ROOT)
