@@ -32,6 +32,15 @@
     "wildercord:omen/page",
     "wildercord:omen/chain",
     "wildercord:omen/shard",
-    "wildercord:omen/current_tail"
+    "wildercord:omen/current_tail",
+    "wildercord:omen/breaker",
+    "wildercord:omen/shallows",
+    "wildercord:omen/vine",
+    "wildercord:omen/coppice",
+    "wildercord:omen/lode",
+    "wildercord:omen/fork",
+    "wildercord:omen/inkblot",
+    "wildercord:omen/wisps",
+    "wildercord:omen/halo"
   ]
 }

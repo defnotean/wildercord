@@ -33,9 +33,27 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
     private enum Print {
         SCORCH, CRACK, SLAG, RIFT, ROSETTE, WINDOW, WEB, CURRENT, POOL,
         FLAME, MOTH, CRESCENT, FANG, SPIKE, FIN, SPARK, BUBBLE, FOAM,
-        LEAF, THORN, FEATHER, PAGE, CHAIN, SHARD, CURRENT_TAIL;
+        LEAF, THORN, FEATHER, PAGE, CHAIN, SHARD, CURRENT_TAIL,
+        BREAKER, SHALLOWS, VINE, COPPICE, LODE, FORK, INKBLOT, WISPS, HALO;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
+    private enum Surface {
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT;
+        static Surface forOmen(Omen material) {
+            return switch(material) {
+                case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
+                case BRIAR, BLOOM, SPORE, PETAL -> THICKET;
+                case STORM, STATIC -> LIVE;
+                case CRYSTAL, RIFT, ECLIPSE, METEOR, STAR -> ORBIT;
+                case QUILL, INK, FOLIO -> INKWELL;
+                case GALE, SAND, ASH -> DRAFT;
+                default -> NATURAL;
+            };
+        }
+    }
+    private final Surface surface;
+    private final boolean strip;
+    private final float heading;
     private record Spot(float x,float y,float z,float size,float angle,float wave,
                         float seed,boolean rim,@Nullable TextureAtlasSprite rock) {}
     private final EnumMap<Print,TextureAtlasSprite> atlas=new EnumMap<>(Print.class);
@@ -111,6 +129,9 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         var origin=new Vec3(x,y,z);
         var axis=option.stretch() && Omen.valid(option)?new Vec3(option.a(),option.b(),option.c()):Vec3.ZERO;
         axisY=(float)axis.y;
+        surface=Surface.forOmen(material);
+        strip=option.stretch();
+        heading=strip?(float)Math.atan2(axis.z,axis.x):0;
         centre=origin.add(axis.scale(.5));
         radius=Omen.valid(option)?option.width()+axis.length()*.5+5:0;
         int cap=quiet?66:MagicQuality.others==MagicQuality.Level.BALANCED?164:226;
@@ -122,9 +143,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             default -> false;
         };
         int i=0;
+        float offset=cycle((float)((x*.4129+z*.6247)%1));
         for(var sample:sites) {
             var pos=sample.position();
-            float seed=cycle(++i*.61803399F+.38197F);
+            float seed=cycle(++i*.61803399F+.38197F+offset);
             float y0=(float)pos.y;
             TextureAtlasSprite ground=null;
             if(!water && mc.player!=null) {
@@ -133,7 +155,9 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,mc.player));
                 if(contact.getType()!=HitResult.Type.MISS) {
                     y0=(float)(contact.getLocation().y-y);
-                    if(solid && !quiet && seed<.37) {
+                    boolean lift=solid || surface==Surface.THICKET || surface==Surface.ORBIT ||
+                        surface==Surface.LIVE || surface==Surface.DRAFT;
+                    if(lift && !quiet && !high && seed<(surface==Surface.LIVE?.16F:.33F)) {
                         var state=level.getBlockState(contact.getBlockPos());
                         if(!state.isAir() && state.getFluidState().isEmpty()) {
                             ground=mc.getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
@@ -185,8 +209,200 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             float turn=p.angle+6.28F*p.seed;
             float flow=cycle(p.seed+elapsed*.048F);
             if(water) water(out,p,elapsed,turn,flow,load,alpha);
+            else if(surface!=Surface.NATURAL) disturbance(out,p,f,elapsed,load,alpha);
             else ground(out,p,f,elapsed,turn,flow,load,alpha);
         }
+    }
+
+    /**
+     * Local ground motion. Only the light beneath a boot is continuous.
+     * A few patches grow, peel up, or foam over at the leading edge.
+     * The short-lived particles that refresh a mobile hazard retain
+     * their height between updates instead of restarting the wind-up.
+     */
+    private void disturbance(QuadParticleRenderState out,Spot p,float f,float time,float load,float alpha) {
+        float x=cx+p.x,z=cz+p.z;
+        float y=cy+p.y+.033F+.014F*p.seed;
+        float top=y+(high?1.7F:.017F);
+        float t=lifetime<=6 && !impact?.82F:load;
+        float direction=strip?heading:p.angle;
+        float angle=direction+(.5F-p.seed)*1.36F;
+        float c=Mth.cos(direction),s=Mth.sin(direction);
+        float oscillation=Mth.sin(1.75F*p.x+2.24F*p.z-time*.24F);
+        float crest=1-Mth.clamp(Math.abs(p.wave-f)*3.2F,0,1);
+        float blast=impact?f:0;
+        float lift=high?.34F:low?.46F:1.28F;
+        float w=Math.min(p.size,1.45F);
+        float light=(p.rim?.7F:.42F)*alpha;
+        float variation=.74F+.26F*oscillation;
+        float under=surface==Surface.ORBIT || surface==Surface.INKWELL?.77F:.47F;
+        float tint=light*(.38F+.48F*t+.32F*crest);
+        int gleam=p.seed<.61F?color:hot;
+        // Dark wet contact shadow, coloured bounce from the charged ground.
+        flat(out,Print.SCORCH,GlowLayers.DARK,x,y,z,angle,p.size*1.19F,shadow,
+            alpha*(high?.23F:under*(.76F+.24F*t)));
+        flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*1.27F,accent,
+            light*(.25F+.29F*t+.27F*crest));
+        if(high) flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*1.16F,color,
+            light*(.35F+.28F*t),true);
+        // A broken stain is enough to join neighboring sites. Opaque
+        // detail is concentrated at separated crests instead of tiled.
+        boolean sprout=p.seed<(quiet?.23F:p.rim?.57F:.34F);
+        if(!high && p.rock!=null) {
+            float weight=(.28F+.62F*t+.37F*crest)*lift;
+            float amount=(.065F+.121F*t+.03F*oscillation)*Math.min(1.3F,w*1.58F);
+            float h=amount*.56F+weight*(surface==Surface.ORBIT?.62F:.17F)+blast*lift;
+            float spin=angle+time*(surface==Surface.ORBIT?.071F:.023F);
+            float offset=blast*w*.74F;
+            debris(out,p.rock,x+c*offset,y+h,z+s*offset,amount,spin,alpha);
+        }
+
+        switch(surface) {
+            case SURF -> {
+                // A continuous body of displaced water. The crest travels
+                // across each row in one direction and folds back as foam.
+                float a=material==Omen.MAELSTROM?direction+Mth.HALF_PI:direction;
+                float shift=w*(.08F*oscillation+.19F*blast);
+                float px=x+Mth.cos(a)*shift,pz=z+Mth.sin(a)*shift;
+                float wave=lift*(.054F+.084F*variation+.23F*crest+.16F*blast);
+                flat(out,Print.INKBLOT,Layer.TRANSLUCENT,x,top+.01F,z,angle,w*1.14F,
+                    safe(0x125177),alpha*(high?.19F:.53F));
+                flat(out,Print.SHALLOWS,GlowLayers.GLOW,px,top+.015F+wave*.43F,pz,
+                    -a+Mth.HALF_PI,w*1.16F,p.rim?gleam:color,light*(.64F+.47F*variation));
+                if(!sprout && (p.seed>.71F || !p.rim)) return;
+                float h=(.12F+.27F*t+.18F*crest+.15F*blast)*lift*(.71F+.51F*variation);
+                float size=Math.min(w*(.62F+.33F*t),h*1.36F);
+                float py=top+size*.82F+wave*.22F;
+                // The crest has a dark back and a luminous lip, and stays
+                // rooted in the surface as the camera turns past it.
+                screen(out,Print.BREAKER,px,py,pz,a,size,accent,alpha*.85F);
+                if(!quiet && p.seed<.36F) {
+                    face(out,Print.FOAM,GlowLayers.GLOW,px,py+size*.13F,pz,oscillation*.38F,
+                        size*.52F,hot,light*(.76F+.31F*t));
+                    face(out,Print.BUBBLE,GlowLayers.GLOW,px-s*.14F,py+size*(.41F+variation),pz+c*.14F,
+                        0,size*.19F,hot,alpha*.84F);
+                }
+            }
+            case THICKET -> {
+                boolean flowers=material==Omen.SPORE || material==Omen.BLOOM;
+                float rush=smooth(1.51F*t+.43F*crest-.64F*p.seed);
+                if(p.seed<.61F)
+                    flat(out,Print.CRACK,GlowLayers.GLOW,x,top+.02F,z,-angle,p.size*.91F,
+                        flowers?color:accent,tint*.87F);
+                if(!sprout) return;
+                float w0=(.16F+.54F*rush+.39F*blast)*Math.min(lift,w*1.54F);
+                float size=flowers?w0*.63F:w0;
+                float lean=angle+1.1F+oscillation*.23F;
+                // Two interlocking vertical planes grow out of the same
+                // fracture. Real turf chips ride up the root beside them.
+                screen(out,flowers?Print.COPPICE:Print.VINE,x,top+size*.88F,z,lean,size,
+                    flowers?safe(0x74b44d):safe(0xb68748),alpha);
+                if(!quiet) screen(out,Print.COPPICE,x,top+size*.73F,z,lean+1.43F,size*.92F,accent,alpha*.93F);
+                float px=x+.18F*c*size,py=top+size*1.49F,pz=z+.18F*s*size;
+                face(out,flowers?Print.ROSETTE:Print.THORN,GlowLayers.GLOW,px,py,pz,
+                    lean*.19F,size*.41F,flowers?hot:accent,light*.94F);
+                if(!quiet && p.seed<.35F) {
+                    float a=time*.12F+angle;
+                    face(out,Print.LEAF,Layer.TRANSLUCENT,px+Mth.cos(a)*.29F,py+lift*(.43F*variation+blast),
+                        pz+Mth.sin(a)*.29F,a,size*.23F,gleam,alpha*.9F);
+                }
+            }
+            case LIVE -> {
+                // Tiny sparks race along the joints of each charged tile.
+                float snap=MagicQuality.reducedFlash?.6F:Mth.clamp(.62F+.44F*Mth.sin(time*.71F+angle),.25F,1);
+                flat(out,Print.CRACK,GlowLayers.GLOW,x,top+.016F,z,-angle,p.size*.97F,gleam,tint*(.56F+.55F*snap));
+                if(!sprout) return;
+                float h=lift*(.22F+.59F*t+.42F*crest+.62F*blast)*variation;
+                float size=Math.min(h*.63F,w*.91F);
+                if(p.seed<.37F) {
+                    float py=top+size*.96F;
+                    face(out,Print.FORK,GlowLayers.GLOW,x,py,z,.2F*oscillation,size,hot,
+                        alpha*(.48F+.51F*snap));
+                    face(out,Print.SCORCH,GlowLayers.GLOW,x,py,z,0,size*.81F,accent,alpha*.24F);
+                }
+                float rise=cycle(p.seed+time*.066F);
+                face(out,Print.SPARK,GlowLayers.GLOW,x+c*.18F,top+.08F+h*rise,z+s*.18F,angle,
+                    w*(.09F+.18F*(1-rise)),hot,alpha);
+            }
+            case ORBIT -> {
+                boolean sinking=material==Omen.ECLIPSE || material==Omen.RIFT;
+                boolean stone=material==Omen.CRYSTAL;
+                float a=angle+(sinking?-1:1)*time*(.033F+.035F*load);
+                if(p.rim || p.seed<.43F)
+                    flat(out,sinking?Print.HALO:Print.RIFT,GlowLayers.GLOW,x,top+.014F,z,a,p.size*.89F,
+                        p.rim?color:accent,tint*.86F);
+                if(!sprout) return;
+                float h=lift*(.26F+.4F*variation+blast);
+                if(!stone && !sinking && !impact) h+=lift*(1-f*f)*(1.25F+2.28F*p.seed);
+                float size=Math.min(w,.79F)*(.25F+.29F*t)*(.68F+.45F*variation);
+                if(stone) {
+                    size*=1.47F;
+                    h=.91F*size+blast*lift;
+                    screen(out,Print.LODE,x,top+h,z,angle,size,accent,alpha);
+                    if(!quiet) screen(out,Print.LODE,x,top+h*.73F,z,angle+1.44F,size*.76F,color,alpha);
+                } else if(sinking) {
+                    float pull=.12F+.19F*t;
+                    face(out,Print.CRESCENT,GlowLayers.GLOW,x-c*pull,top+h*.68F,z-s*pull,a,
+                        size*.63F,color,light);
+                } else {
+                    face(out,Print.LODE,Layer.TRANSLUCENT,x,top+h,z,Mth.PI+.23F*oscillation,
+                        size,hot,alpha*.95F);
+                    if(!quiet) face(out,Print.SCORCH,GlowLayers.GLOW,x,top+h+.04F,z,0,
+                        size*1.4F,accent,alpha*.48F);
+                }
+                face(out,Print.SPARK,GlowLayers.GLOW,x,top+h,z,a,size*.58F,hot,alpha*.99F);
+            }
+            case INKWELL -> {
+                // A heavy dark spill with a thin moving edge and droplets
+                // that stretch up into quills, or a loose sheet of paper.
+                float a=-angle+t*.32F;
+                if(!high) flat(out,Print.INKBLOT,Layer.TRANSLUCENT,x,top+.012F,z,a,
+                    w*(.74F+.38F*t),safe(0x141236),alpha*.9F);
+                if(p.rim || p.seed<.33F)
+                    flat(out,Print.SHALLOWS,GlowLayers.GLOW,x,top+.025F,z,a+.09F*oscillation,
+                        w*.88F,accent,tint);
+                if(!sprout) return;
+                float flow=cycle(p.seed+time*.047F);
+                float h=lift*(.17F+.51F*flow+.42F*blast);
+                float size=Math.min(.33F,w*(.26F+.12F*t));
+                float dx=c*.16F*oscillation,dz=s*.16F*oscillation;
+                if(material==Omen.INK) {
+                    float r=size*(.41F+.32F*variation);
+                    face(out,Print.INKBLOT,Layer.TRANSLUCENT,x+dx,top+h,z+dz,angle,r,safe(0x211442),alpha);
+                    face(out,Print.BUBBLE,GlowLayers.GLOW,x+dx,top+h,z+dz,angle,r,accent,light);
+                } else {
+                    boolean feather=material==Omen.QUILL;
+                    if(feather && !impact) h=lift*((1-t)*1.44F+.18F+.37F*variation);
+                    float tilt=feather?-.49F+oscillation*.13F:oscillation*.81F;
+                    face(out,figure,Layer.TRANSLUCENT,x+dx,top+h,z+dz,tilt,size,safe(0xffdf98),alpha);
+                    face(out,figure,GlowLayers.GLOW,x+dx,top+h,z+dz,tilt,size,gleam,light*.59F);
+                }
+            }
+            case DRAFT -> {
+                float phase=cycle(p.seed+time*.072F);
+                float d=(phase-.5F)*w;
+                float h=lift*(.22F+.47F*t+.16F*oscillation+blast);
+                float k=alpha*(1-Mth.abs(phase-.5F)*1.49F);
+                flat(out,Print.WISPS,GlowLayers.GLOW,x+c*d,top+.02F,z+s*d,-angle,
+                    w*.98F,gleam,k*(.49F+.42F*t));
+                if(!sprout) return;
+                float width=w*(.54F+.28F*t);
+                Facing.along(tangent.set(c,0,s),x+c*d,top+h,z+s*d,q);
+                quad(out,atlas.get(Print.WISPS),GlowLayers.GLOW,x+c*d,top+h,z+s*d,width,hot,k*.94F);
+                face(out,Print.LEAF,Layer.TRANSLUCENT,x+s*d,top+h*1.1F,z+c*d,angle+time*.21F,
+                    w*.17F,material==Omen.GALE?safe(0xafdf73):color,k);
+            }
+            default -> {}
+        }
+    }
+
+    /** Upright surfaces follow their local flow and show a back face
+     * when viewed from the other side. No rotation around the view axis. */
+    private void screen(QuadParticleRenderState out,Print art,float x,float y,float z,float angle,
+                        float half,int rgb,float alpha) {
+        float side=x*Mth.cos(angle)+z*Mth.sin(angle);
+        q.rotationY((side>0?-Mth.HALF_PI:Mth.HALF_PI)-angle);
+        quad(out,atlas.get(art),Layer.TRANSLUCENT,x,y,z,half,rgb,alpha);
     }
 
     private void ground(QuadParticleRenderState out,Spot p,float f,float time,float turn,float flow,float load,float alpha) {
@@ -201,7 +417,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         if(high) warmth*=.64F;
         if(floor==Print.ROSETTE) warmth*=.81F;
         float a=p.angle+.69F*Mth.sin(turn*3);
-        if(material==Omen.TIDE || material==Omen.GALE || material==Omen.SAND || material==Omen.MOON)
+        if(material==Omen.MOON)
             a+=time*.065F;
         if(material==Omen.TIME) a-=Math.floor(time/3)*.52F;
         float u=high?bottom+1.67F:bottom+.013F;
@@ -250,13 +466,13 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     if(p.rim && !low) h+=.42F*load;
                 }
             }
-            case SILK, MOTH, ECLIPSE, MOON, PETAL -> {
+            case SILK, MOTH, MOON -> {
                 float beat=Mth.sin(time*.68F+turn);
                 drift+=.15F*phase;
                 width*=.67F+.12F*beat;
                 h=reach*(1.28F+.59F*phase)+blast;
                 if(material==Omen.SILK && p.seed<.32F) detail=Print.CRESCENT;
-                if(material==Omen.MOTH || material==Omen.SILK || material==Omen.PETAL) tilt=.39F*beat;
+                if(material==Omen.MOTH || material==Omen.SILK) tilt=.39F*beat;
                 else tilt=turn+time*.08F;
                 if(p.rim && !quiet && !high && p.seed<.56F) {
                     // Small moths escaping the shadow at the edge of a pool.
@@ -265,17 +481,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                         fz+Mth.cos(branch)*.18F,beat*.46F,width*.61F,hot,warmth*.9F);
                 }
             }
-            case METEOR, STAR, VERDICT, QUILL, STATIC -> {
+            case VERDICT -> {
                 // A high spark drops into its own shadow. The distance
                 // remaining, rather than a flash, is the countdown.
                 float height=impact?rise*blast:(1-f*f)*rise*(2.19F+1.48F*p.seed);
                 h=height+width*.42F;
                 drift*=.4F;
-                if(material==Omen.QUILL) tilt=s*.28F-.47F;
-                if(material==Omen.STATIC) {
-                    h=(1-load)*1.44F+.1F+.83F*p.seed;
-                    tilt=s*.13F;
-                }
                 if(p.rim && !quiet && !impact)
                     for(int k=1;k<4;k++) face(out,Print.SPARK,GlowLayers.GLOW,
                         fx+c*drift,u+h+k*.27F*rise,fz+s*drift,tilt,width*(.67F-.13F*k),color,warmth*(1-k*.22F));
@@ -292,21 +503,16 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 if(material==Omen.SPIRE && p.rim && !low) width*=1.2F;
                 drift*=.28F;
             }
-            case BLOOM, BRIAR, ICE, CRYSTAL, BONE -> {
+            case ICE, BONE -> {
                 width*=.6F+.84F*power;
                 h=width*.59F+blast*.6F;
                 tilt=c*.36F;
             }
-            case FOLIO, INK, TIME -> {
+            case TIME -> {
                 h+=rise*flow*.78F;
-                tilt=material==Omen.TIME?turn-(int)(time/3)*.48F:phase*.72F;
+                tilt=turn-(int)(time/3)*.48F;
                 drift+=.26F*phase;
                 width*=.82F;
-            }
-            case TIDE, SAND, STORM, GALE, ASH -> {
-                h+=rise*(.57F*travelling+.35F*phase);
-                drift+=.29F*c;
-                tilt+=time*.11F;
             }
             default -> {
                 h+=flow*rise*.44F;
@@ -349,6 +555,20 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         float up=0;
         Print crest=figure;
         switch(material) {
+            case STATIC, STORM, STAR, ECLIPSE, CRYSTAL, METEOR, BRIAR, RIFT -> {
+                // Returning shards and the burning pupil occupy a volume.
+                // Their wakes inherit the same material as the surface.
+                boolean electric=material==Omen.STATIC || material==Omen.STORM;
+                crest=electric?Print.FORK:material==Omen.BRIAR?Print.VINE:
+                    material==Omen.ECLIPSE?Print.CRESCENT:Print.LODE;
+                tilt=angle+time*(electric?.024F:.093F);
+                if(!p.rim && p.seed>.45F) return;
+                face(out,Print.SCORCH,GlowLayers.GLOW,fx,fy,fz,angle,scale*1.4F,accent,w*.23F);
+                face(out,crest,GlowLayers.GLOW,fx+c*drift,fy,fz+s*drift,tilt,
+                    scale*(impact?.96F:.77F),paint,w*(.48F+.38F*wave));
+                if(!quiet && p.seed<.27F) face(out,Print.SPARK,GlowLayers.GLOW,fx,fy,fz,turn,scale*.44F,hot,w*.91F);
+                return;
+            }
             case JAWS -> {
                 // Two rows of closing teeth. Orient the lower jaw upward.
                 float sign=p.y-axisY*p.wave>0?1:-1;

@@ -59,6 +59,28 @@ public final class OmenGalleryTest extends CombatGallery {
                 shot("reaction_"+String.format(java.util.Locale.ROOT,"%02d",first));
                 client.waitTicks(7);
             }
+            // Walk down to eye height to see clearance over slabs, and
+            // whether a crest still has depth from the side.
+            for(Omen material:List.of(Omen.SURGE,Omen.BRIAR,Omen.INK,Omen.STATIC,Omen.ECLIPSE,Omen.GALE)) {
+                server(()->{
+                    camera(-3.8,.24,6.2,0,.44,1.23);
+                    int tint=switch(material) {
+                        case SURGE -> 0x51d9ec;
+                        case BRIAR -> 0x82c441;
+                        case ECLIPSE -> 0xbd56fa;
+                        case INK -> 0x38ebbf;
+                        default -> 0x77c9f5;
+                    };
+                    material.path(level,origin.add(-4,0,.45),origin.add(4,0,.45),1.58,
+                        material==Omen.GALE?StrikeField.Height.HIGH:StrikeField.Height.FULL,tint,27,false);
+                });
+                client.waitTicks(7);
+                shot("rising_"+material.name().toLowerCase(java.util.Locale.ROOT));
+                client.waitTicks(15);
+                shot("close_"+material.name().toLowerCase(java.util.Locale.ROOT));
+                client.waitTicks(7);
+            }
+            server(()->camera(-7.5,4.1,12.5,0,1.52,2.22));
             client.runOnClient(mc->{
                 MagicQuality.others=MagicQuality.Level.MINIMAL;
                 MagicQuality.reducedFlash=true;
