@@ -121,11 +121,14 @@ def kharvok():
         if s==1:
             # Throwing arm with a broad grooved head. The smaller upper
             # handle and the bronze rings rotate with the pivot.
+            haft=tool.joint('counterturn',29.34,30.36,-6.71)
+            target=haft
             def hammer(mat,x,y,w,h,d,**surfaces):
-                tool.box(mat,x,y,-6.77,w,h,d,rz=-19,pivot=(29.34,30.36,-6.71),**surfaces)
+                target.box(mat,x,y,-6.77,w,h,d,rz=-19,pivot=(29.34,30.36,-6.71),**surfaces)
             hammer('shade',29.34,39.51,5.33,23.61,5.49)
             for y in (36.23,43.76,48.21):
                 hammer('gold',29.34,y,7.37,2.78,7.87)
+            target=haft.joint('edge',29.34,30.36,-6.71)
             hammer('iron',29.34,49.88,10,6.49,9.84)
             hammer('steel',29.34,55.31,22.35,9.34,13.44,north='stamp',south='stamp')
             hammer('iron',29.34,60.2,26.57,2.73,16.74)
@@ -164,7 +167,6 @@ def kharvok():
                     c.rot('shin_'+n+str(i),{t:(0,0,s*pos[1]*1.6) for t,pos in keys.items()})
                     c.rot('talon_'+n+str(i),{t:(0,0,-s*pos[1]*3.23) for t,pos in keys.items()})
     for name,duration,at,hammer,clamp,turn,pressure in [
-        ('anvil_shatter',1.7,.47,126,13,16,2),
         ('chain_shackle',2.12,.48,18,78,-31,3),
         ('crucible_meltdown',3.1,.66,31,46,0,10),
         ('riveter',1.93,.48,115,22,-28,4),
@@ -184,4 +186,29 @@ def kharvok():
             c.attack('pincer_'+n,(0,0,-21*s),(0,0,12*s),(0,0,7*s),at)
             for i in range(3):
                 c.attack('hip_'+n+str(i),(0,4*s,0),(0,-s*4,0),ZERO,at-.03*i)
+    # A right-to-centre piston. The feet clamp first. Pressure rises
+    # while the upper turntable traverses. The head lands before the
+    # delayed ground fracture and stays embedded for the warning.
+    c=r.clip('anvil_shatter',2.5)
+    def press(joint,braced,open_,near,hit,spring,move=False):
+        c.keys(joint,{0:ZERO,.17:braced,.298:braced,.322:open_,
+                      .367:near,.4:hit,.438:spring,.49:hit,.674:hit,
+                      .815:tuple((a+b)*.5 for a,b in zip(open_,hit)),1:ZERO},
+               'position' if move else 'rotation')
+    press(deck,(0,-19,0),(0,3,0),(0,22,0),(0,30,0),(0,32,0))
+    press(deck,(0,3,1),(0,1,-1),(0,-1,-2),(0,-1,-3),(0,1,-2),True)
+    press('arm_right',(6,17,21),(0,24,9),(0,38,1),(0,45,0),(0,46,0))
+    press('tool_right',(20,-11,-9),(-51,-22,-6),(-104,-35,-2),
+          (-151,-40,0),(-147,-40,0))
+    c.rot('counterturn',{0:ZERO,.255:(0,0,19),.69:(0,0,19),1:ZERO})
+    press('arm_left',(3,8,-18),(7,-23,-11),(7,-37,6),(16,-52,19),(21,-54,17))
+    press('tool_left',(-51,2,13),(-38,4,6),(-15,-7,-13),(2,7,-32),(-4,9,-22))
+    press(prow,(21,18,4),(11,3,3),(1,-20,1),(-16,-30,0),(-19,-32,-3))
+    press(pot,(0,7,0),(0,9,0),(0,8,0),ZERO,(0,6,0),True)
+    for s,n in SIDES:
+        press('pincer_'+n,(0,0,-14*s),(0,0,-19*s),(0,0,12*s),(0,0,9*s),(0,0,14*s))
+        for i in range(3):
+            c.move('hip_'+n+str(i),{0:ZERO,.08+i*.037:(2.1*s,2.1,0),
+                    .14+i*.042:(3*s,-.4,0),.4:(3*s,-.5,0),.683:(3*s,-.43,0),1:ZERO})
+            c.rot('talon_'+n+str(i),{0:ZERO,.22:(0,0,s*9),.62:(0,0,s*9),1:ZERO})
     return r

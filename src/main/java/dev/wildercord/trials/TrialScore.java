@@ -13,9 +13,7 @@ import static dev.wildercord.combat.StrikeField.draw;
  * remain the interruptible objective and the party's shared burden. */
 public enum TrialScore {
     KHARVOK(0xff842f,new int[]{2,3,5,6,7,3,8},new int[]{2,3,4,6,5,8,3,7,4},
-        action("anvil_shatter",16,
-            beat(KharvokRules.SHATTER_TELL_TICKS,START,draw().circle(.42,3.62,2.4)
-                .floor().line(-3.9,4.67,3.9,4.67,.82).line(.4,1,.4,7.1,.73),1,LAUNCH)),
+        null,
         action("riveter",15,
             beat(17,MARK,draw().circle(0,0,2.22),.63,REPEL),
             beat(12,RETARGET,draw().circle(0,0,2.46),.61,REPEL),
@@ -49,9 +47,7 @@ public enum TrialScore {
             beat(17,START,draw().line(0,-.5,0,13.5,1.82),1,REPEL).pass(0,7),
             beat(11,FOOT,draw().ring(0,0,2.46,6.81),.81,DRAW).pass(2.31,-1))),
     VAELKHOR(0xffcb65,new int[]{2,3,2,7,6,3,5,8},new int[]{2,3,4,5,7,6,3,8,4,7},
-        action("halberd_cleave",17,
-            beat(VaelkhorRules.CLEAVE_TELL_TICKS,START,draw().line(-4.5,1.6,4.5,5.82,1.31)
-                .line(0,1,0,6.6,.91),1,LEFT)),
+        null,
         action("sentence",17,
             beat(21,MARK,draw().line(0,-9,0,9,1.12),.72,NONE),
             beat(12,MARK,draw().line(-9,0,9,0,1.12),.83,NONE),
@@ -70,12 +66,16 @@ public enum TrialScore {
 
     public final int color;
     private final int[] first,second;
+    // Only the moth opens with magic. The others rehearse and swing
+    // a physical weapon before returning to their field rotations.
+    private final @Nullable EncounterPattern opener;
     private final List<EncounterPattern> actions;
 
-    TrialScore(int color,int[] first,int[] second,EncounterPattern... actions) {
+    TrialScore(int color,int[] first,int[] second,@Nullable EncounterPattern opener,EncounterPattern... actions) {
         this.color=color;
         this.first=first;
         this.second=second;
+        this.opener=opener;
         this.actions=List.of(actions);
     }
 
@@ -85,7 +85,7 @@ public enum TrialScore {
     }
 
     public @Nullable EncounterPattern pattern(int slot) {
-        if(slot==2) return actions.getFirst();
-        return slot>=5 && slot<=8?actions.get(slot-4):null;
+        if(slot==2) return opener;
+        return slot>=5 && slot<=8?actions.get(slot-5):null;
     }
 }

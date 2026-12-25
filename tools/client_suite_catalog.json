@@ -215,6 +215,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.trials.TrialStationGalleryTest"]
   },
+  "trial-steel": {
+    "description": "Swept hammer and halberd heads, physical reach, cover, dodging inside the arc and jumping the separate delayed fracture.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.TrialSteelGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

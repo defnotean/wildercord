@@ -21,6 +21,10 @@ public final class TrialScoreGalleryTest extends TrialStage {
     @Override protected void record() {
         for(var guardian:TrialScore.values()) for(int move:List.of(2,5,6,7,8)) {
             var pattern=guardian.pattern(move);
+            if(move==2 && guardian!=TrialScore.NYXARA){
+                check(pattern==null,"Unexpected field for a physical weapon");
+                continue;
+            }
             expected+=pattern.beats().size();
             for(boolean hit:List.of(true,false)) {
                 server(() -> create(guardian,move,pattern,hit));

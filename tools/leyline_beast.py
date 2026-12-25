@@ -149,19 +149,21 @@ def vaelkhor():
         hand.box('rim',x-s*6.4,27.18,-14,3.59,3.62,4.17,rz=s*32)
     pole=r.joints['palm_right'].joint('halberd',28,27,-13)
     def weapon(mat,x,y,z,w,h,d,roll=0):
-        pole.box(mat,x,y,z,w,h,d,rz=roll)
+        target.box(mat,x,y,z,w,h,d,rz=roll)
+    target=pole
     weapon('umber',28,30,-13,2.24,53,2.46)
     for y in (8,12,18,37,44,54):
         weapon('gold',28,y,-13,3.28,2.26,3.27)
     weapon('gold',28,5.57,-13,2.64,4.23,2.77)
     weapon('rim',28,2.83,-13,1.46,3.38,1.65)
+    target=pole.joint("edge",28,27,-13)
     weapon('gold',28,50.33,-13,4.23,11.46,3.5)
     weapon('rim',28,58.94,-13,3.68,6.84,2.33)
     weapon('rim',28,63.43,-13,1.56,4.77,1.58)
     weapon('gold',31.36,50.19,-13,17.98,3.51,3.55)
     weapon('rim',22.66,50.19,-13,4.57,1.69,1.78)
-    pole.hoop('gold',30.41,50.31,-13,10.68,4.71,3.35,n=8,start=-56,stop=59)
-    pole.hoop('rim',30.41,50.31,-13,12.98,1.71,2.45,n=9,start=-62,stop=63)
+    target.hoop('gold',30.41,50.31,-13,10.68,4.71,3.35,n=8,start=-56,stop=59)
+    target.hoop('rim',30.41,50.31,-13,12.98,1.71,2.45,n=9,start=-62,stop=63)
     weapon('gold',28,50.23,-15.21,4.16,4.21,1.59,45)
     weapon('lamp',28,50.23,-16.27,2.52,2.51,.86,45)
 
@@ -182,7 +184,6 @@ def vaelkhor():
                     c.sway('finger_'+n+str(i),(-9,2,4),.39+i*.071)
                     c.sway('tip_'+n+str(i),(-13,0,0),.35+i*.071)
     for name,seconds,at,cleave,ring,bind in [
-        ('halberd_cleave',1.81,.48,113,8,6),
         ('bell_toll_conduit',2.36,.56,16,54,24),
         ('leyline_cataclysm',3.14,.63,41,45,74),
         ('sentence',2.04,.56,88,16,38),
@@ -207,4 +208,43 @@ def vaelkhor():
             c.attack('tip_left'+str(i),(5,0,0),(-bind*.91,0,0),ZERO,at+.043)
         for i in range(8):
             c.attack('tower_'+str(i),(0,i%3+1,0),(0,bind*.09,0),ZERO,at+.012*i,True)
+    # The gauntlet first catches the weight with the butt of the spear
+    # braced in its palm. At release it carries the blade across the
+    # chest. The banners and the tongue of the bell trail the arrest.
+    c=r.clip('halberd_cleave',1.68)
+    def sweep(joint,wind,open_,near,hit,pass_,finish,recoil,move=False,rest=ZERO):
+        c.keys(joint,{0:rest,.29:wind,.445:wind,.47:open_,.536:near,
+                      .59524:hit,.652:pass_,.706:finish,.831:recoil,1:rest},
+               'position' if move else 'rotation')
+    sweep(robe,(0,-57,-4),(0,-49,-2),(0,-7,0),(0,36,0),
+          (0,78,3),(1,103,5),(0,57,4))
+    sweep(robe,(0,2.75,4),(0,2.19,2),(0,-1.21,-2),(0,-2.82,-3.11),
+          (0,-2.36,-3.54),(0,-1.01,-1),(0,1.37,.66),True)
+    sweep('vambrace_right',(6,12,6),(6,10,3),(2,2,-1),
+          (0,-1,-1.41),(-2,-2,0),(-4,1,4),(-3,9,6),True)
+    sweep(pole,(-26,0,-23),(-48,0,-11),(-92,0,-3),
+          (-109,0,0),(-114,-4,-7),(-112,-6,-16),(-61,14,-23))
+    sweep('palm_right',(2,-2,13),(3,0,8),(0,0,0),ZERO,
+          (6,-7,-5),(11,-10,-11),(4,-8,-13))
+    sweep('vambrace_left',(-6,-5,-5),(-5,-5,0),(1,-1,5),(3,9,11),
+          (4,11,7),(5,6,5),(-2,-3,-4),True)
+    sweep('palm_left',(-43,-18,31),(-46,-20,19),(-24,-13,9),
+          (-8,24,26),(9,32,31),(14,27,21),(-8,11,-7))
+    sweep(crown,(-8,51,4),(-9,47,2),(-4,7,0),(4,-28,0),
+          (6,-56,-3),(6,-69,-5),(-3,-44,-3))
+    sweep(train,(-11,33,2),(-12,39,1),(-16,17,-6),(-14,-23,-12),
+          (-11,-42,-19),(-7,-64,-11),(6,-27,11))
+    sweep(bell,(0,1,-13),(0,3,-12),(-7,-6,16),(2,-8,32),
+          (3,8,22),(3,5,-21),(0,0,8))
+    sweep(clapper,(0,1,15),(0,3,19),(-7,-6,-15),(2,-8,-29),
+          (3,8,26),(3,5,33),(0,0,-22))
+    for s,n in SIDES:
+        for i in range(7):
+            k=i/6
+            c.rot('banner_'+n+str(i),{0:ZERO,.39:(5,12,9*s),
+                   .47:(1,11,11*s),.622+k*.06:(19,-43-12*k,-26),
+                   .79+k*.03:(-4,27,16),1:ZERO})
+    for j in range(4):
+        c.rot('finger_left'+str(j),{0:ZERO,.43:(-57-3*j,2,11-j*6),.61:(8,0,0),.74:(14,4,6-j*3),1:ZERO})
+        c.rot('tip_left'+str(j),{0:ZERO,.44:(-54,0,0),.63:(13,0,0),1:ZERO})
     return r

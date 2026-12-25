@@ -32,6 +32,13 @@ class TrialScoreTest {
             }
             for(int move=0;move<=9;move++) {
                 var action=score.pattern(move);
+                if(move==2 && score!=TrialScore.NYXARA) {
+                    assertNull(action);
+                    var arm=score==TrialScore.KHARVOK?TrialStroke.HAMMER:TrialStroke.HALBERD;
+                    assertTrue(unique.add(arm.clip));
+                    assertEquals(arm.clip,score==TrialScore.KHARVOK?KharvokRules.moveKey(move):VaelkhorRules.moveKey(move));
+                    continue;
+                }
                 if(move!=2 && (move<5 || move>8)) {
                     assertNull(action);
                     continue;
@@ -75,10 +82,11 @@ class TrialScoreTest {
 
     @Test
     void fissureCrescentAndBellWaveHaveDifferentDodges() {
-        var fault=TrialScore.KHARVOK.pattern(2).beats().getFirst().field();
+        var fault=TrialStroke.CRACK;
         assertTrue(fault.hits(.4,6.5,0,false));
         assertFalse(fault.hits(.4,6.5,.8,false));
-        assertTrue(fault.hits(.42,3.62,.8,false));
+        assertFalse(fault.hits(.42,3.62,.8,false));
+        assertTrue(fault.hits(3,2.32,0,false));
         var crescent=TrialScore.NYXARA.pattern(2).beats().getFirst().field();
         assertTrue(crescent.hits(-6,0,0,false));
         assertFalse(crescent.hits(-6,0,0,true));

@@ -20,7 +20,8 @@ public final class KharvokRules {
 
 	public static final int SHATTER_TELL_TICKS = 15;
 	public static final int SHATTER_ACTIVE_END_TICKS = 22;
-	public static final int SHATTER_DURATION_TICKS = 31;
+	public static final int FRACTURE_TELL_TICKS = 13;
+	public static final int SHATTER_DURATION_TICKS = SHATTER_ACTIVE_END_TICKS + FRACTURE_TELL_TICKS + 10;
 	public static final double SHATTER_REACH = 6.8;
 	public static final double SHATTER_HALF_ANGLE_RAD = Math.toRadians(72.0);
 	public static final float SHATTER_DAMAGE_P1 = 13.0F;
@@ -82,6 +83,7 @@ public final class KharvokRules {
 		if (action != null) return action.clip();
 		return switch (move) {
 			case STRIDE -> "stride";
+			case ANVIL_SHATTER -> TrialStroke.HAMMER.clip;
 			case CHAIN_SHACKLE -> "chain_shackle";
 			case CRUCIBLE_MELTDOWN -> "crucible_meltdown";
 			default -> "idle";

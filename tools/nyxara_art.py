@@ -19,7 +19,7 @@ LANG = {
     "boss.wildercord.nyxara.stride": "Gliding",
     "boss.wildercord.nyxara.crescent_sever": "Crescent Sever!",
     "boss.wildercord.nyxara.prism_convergence": "Prism Convergence — Align the prisms!",
-    "boss.wildercord.nyxara.total_eclipse": "Total Eclipse — Stand in the rings!",
+    "boss.wildercord.nyxara.total_eclipse": "Total Eclipse — Stand inside the crystals!",
     "boss.wildercord.nyxara.starfall": "Starfall — Leave the stars, avoid the five rays",
     "boss.wildercord.nyxara.moon_shears": "Moon Shears — Cross behind each wing",
     "boss.wildercord.nyxara.silken_cage": "Silken Cage — Wait inside, duck, then jump",

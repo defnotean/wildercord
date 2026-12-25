@@ -22,13 +22,17 @@ class VaelkhorGeoRigAssetTest {
 	void crownBellGauntletsAndHalberdAreIndependent() throws IOException {
 		JsonObject geo = JsonParser.parseString(Files.readString(res("assets/wildercord/models/entity/trials/vaelkhor.geo.json"))).getAsJsonObject();
 		var bones = geo.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
-		assertEquals(49, bones.size(), "Expected 49 bones in the floating cathedral");
+		assertEquals(50, bones.size(), "Cathedral with a separate striking edge");
 		var names = new java.util.HashSet<String>();
 		for (var bone : bones) names.add(bone.getAsJsonObject().get("name").getAsString());
-		assertTrue(names.containsAll(java.util.List.of("cathedral","great_bell","clapper","palm_left","palm_right","halberd","standard")));
+		assertTrue(names.containsAll(java.util.List.of("edge","cathedral","great_bell","clapper","palm_left","palm_right","halberd","standard")));
 		int cubes = 0;
 		for (var el : bones) {
 			var b = el.getAsJsonObject();
+			if (b.get("name").getAsString().equals("edge")) {
+				assertEquals("halberd", b.get("parent").getAsString());
+				assertEquals(24, b.getAsJsonArray("cubes").size(), "Keep the haft out of the contact mesh");
+			}
 			if (b.has("cubes")) cubes += b.getAsJsonArray("cubes").size();
 		}
 		assertEquals(302, cubes, "Cathedral crown, hanging bell, cloak, gauntlets and weapon");

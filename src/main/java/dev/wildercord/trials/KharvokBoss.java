@@ -49,6 +49,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.FLOAT);
+	private static final EntityDataAccessor<Float> DRIVE = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> PHASE_TWO = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> APEX = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Long> STAGGER_UNTIL = SynchedEntityData.defineId(KharvokBoss.class, EntityDataSerializers.LONG);
@@ -69,6 +70,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	private long readyAtTick;
 	private static final TrialScore SCORE = TrialScore.KHARVOK;
 	private @Nullable EncounterExchange exchange;
+	private @Nullable TrialBlow blow;
 
 	public KharvokBoss(EntityType<? extends KharvokBoss> type, Level level) {
 		super(type, level);
@@ -107,6 +109,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		builder.define(MOVE, IDLE);
 		builder.define(BEGAN, 0L);
 		builder.define(AIM_YAW, 0.0F);
+		builder.define(DRIVE, 0.0F);
 		builder.define(PHASE_TWO, false);
 		builder.define(APEX, false);
 		builder.define(STAGGER_UNTIL, 0L);
@@ -140,6 +143,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 
 	public int move() { return entityData.get(MOVE); }
 	public float elapsed(float partial) { return (level().getGameTime() - entityData.get(BEGAN)) + partial; }
+	public float drive() { return entityData.get(DRIVE); }
 	public float aimYaw() { return entityData.get(AIM_YAW); }
 	public boolean phaseTwo() { return entityData.get(PHASE_TWO); }
 	public boolean apex() { return entityData.get(APEX); }
@@ -180,7 +184,8 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
 
 		if (challengers.isEmpty()) {
-			if (exchange != null) {
+			if (exchange != null || blow != null) {
+				blow = null;
 				exchange = null;
 				entityData.set(MOVE, IDLE);
 				updateBarSubtitle(IDLE);
@@ -219,7 +224,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		}
 
 		int currentMove = move();
-		if (exchange != null || currentMove == CHAIN_SHACKLE || currentMove == CRUCIBLE_MELTDOWN) {
+		if (blow != null || exchange != null || currentMove == CHAIN_SHACKLE || currentMove == CRUCIBLE_MELTDOWN) {
 			tickAttack(server, challengers, now, currentMove);
 			return;
 		}
@@ -265,6 +270,13 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		entityData.set(MOVE, move);
 		updateBarSubtitle(move);
 
+		if (move == ANVIL_SHATTER) {
+			var stroke = TrialStroke.HAMMER;
+			float stride = stroke.reach(target.position().subtract(position()).horizontalDistance());
+			entityData.set(DRIVE, stride);
+			blow = new TrialBlow(server, this, stroke, aimYaw(), stride);
+			return;
+		}
 		var pattern = SCORE.pattern(move);
 		if (pattern != null) {
 			exchange = new EncounterExchange(pattern, server, this, target,
@@ -291,7 +303,11 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	private void tickAttack(ServerLevel server, List<ServerPlayer> challengers, long now, int move) {
 		long el = now - entityData.get(BEGAN);
 		boolean apexMode = apex();
-		if (exchange != null) {
+		if (blow != null) {
+			if (blow.advance(server, this, challengers, (int) el, shatterDamage(phaseTwo(), apexMode))) {
+				finishMove(now, VaelkhorRules.scaleCooldown(15L, apexMode));
+			}
+		} else if (exchange != null) {
 			ServerPlayer focus = challengers.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
 			var hit = exchange.advance(server, this, focus, el);
 			if (hit != null) {
@@ -372,6 +388,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	}
 
 	private void finishMove(long now, long cooldown) {
+		blow = null;
 		exchange = null;
 		completedAttacks++;
 		entityData.set(MOVE, IDLE);

@@ -118,6 +118,7 @@ public final class VaelkhorRules {
 		if (action != null) return action.clip();
 		return switch (move) {
 			case STRIDE -> "stride";
+			case HALBERD_CLEAVE -> TrialStroke.HALBERD.clip;
 			case BELL_TOLL_CONDUIT -> "bell_toll_conduit";
 			case LEYLINE_CATACLYSM -> "leyline_cataclysm";
 			default -> "idle";

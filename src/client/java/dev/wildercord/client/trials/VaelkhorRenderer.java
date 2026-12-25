@@ -6,6 +6,7 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.trials.TrialScore;
+import dev.wildercord.trials.TrialStroke;
 import dev.wildercord.trials.TrialStation;
 import dev.wildercord.trials.VaelkhorBoss;
 import dev.wildercord.trials.VaelkhorRules;
@@ -64,6 +65,10 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 		state.staggered = entity.staggered();
 		state.hurtFlash = entity.hurtTime > 0 ? Math.max(0.0F, (entity.hurtTime - partial) / 10.0F) : 0.0F;
 		state.stations = TrialStation.active(entity, state.elapsedTicks);
+		boolean swinging = state.move == VaelkhorRules.HALBERD_CLEAVE;
+		if (swinging) state.bodyYaw = state.aimYaw;
+		state.intent = swinging && entity.isAlive() ? TrialIntent.extract(entity, TrialStroke.HALBERD,
+			state.aimYaw, state.elapsedTicks, entity.drive()) : null;
 	}
 
 	@Override
@@ -77,7 +82,8 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 		String baseClip = state.move == VaelkhorRules.STRIDE ? "animation.vaelkhor.stride" : "animation.vaelkhor.idle";
 		float baseSec = state.ageInTicks / 20.0F;
 		var pattern = TrialScore.VAELKHOR.pattern(state.move);
-		String actionClip = pattern != null ? "animation.vaelkhor." + pattern.clip() : switch (state.move) {
+		TrialStroke stroke = state.move == VaelkhorRules.HALBERD_CLEAVE ? TrialStroke.HALBERD : null;
+		String actionClip = stroke != null ? stroke.action() : pattern != null ? "animation.vaelkhor." + pattern.clip() : switch (state.move) {
 			case VaelkhorRules.BELL_TOLL_CONDUIT -> "animation.vaelkhor.bell_toll_conduit";
 			case VaelkhorRules.LEYLINE_CATACLYSM -> "animation.vaelkhor.leyline_cataclysm";
 			default -> null;
@@ -86,8 +92,10 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 			case VaelkhorRules.LEYLINE_CATACLYSM -> VaelkhorRules.CATACLYSM_TELL_TICKS;
 			default -> 16;
 		};
-		float actionSec = pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
-		float actionWeight = pattern != null ? pattern.weight(state.elapsedTicks)
+		float actionSec = stroke != null ? stroke.time(state.elapsedTicks)
+			: pattern != null ? pattern.clipTime(state.elapsedTicks) : BedrockGeoRig.strikeTime(state.elapsedTicks,contact);
+		float actionWeight = stroke != null ? stroke.weight(state.elapsedTicks)
+			: pattern != null ? pattern.weight(state.elapsedTicks)
 			: actionClip == null ? 0.0F : Math.min(1.0F, state.elapsedTicks / 3.0F);
 
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
@@ -103,6 +111,7 @@ public final class VaelkhorRenderer extends CullableEntityRenderer<VaelkhorBoss,
 			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight, pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
+		if (state.intent != null) state.intent.draw(rig, SKIN, poseStack, collector);
 	}
 
 	@Override protected net.minecraft.world.phys.AABB cullingBounds(VaelkhorBoss creature, float partial) {

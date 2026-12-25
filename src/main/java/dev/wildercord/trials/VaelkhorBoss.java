@@ -50,6 +50,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.FLOAT);
+	private static final EntityDataAccessor<Float> DRIVE = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> PHASE_TWO = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> APEX = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Long> STAGGER_UNTIL = SynchedEntityData.defineId(VaelkhorBoss.class, EntityDataSerializers.LONG);
@@ -76,6 +77,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	private long readyAtTick;
 	private static final TrialScore SCORE = TrialScore.VAELKHOR;
 	private @Nullable EncounterExchange exchange;
+	private @Nullable TrialBlow blow;
 
 	public VaelkhorBoss(EntityType<? extends VaelkhorBoss> type, Level level) {
 		super(type, level);
@@ -114,6 +116,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		builder.define(MOVE, IDLE);
 		builder.define(BEGAN, 0L);
 		builder.define(AIM_YAW, 0.0F);
+		builder.define(DRIVE, 0.0F);
 		builder.define(PHASE_TWO, false);
 		builder.define(APEX, false);
 		builder.define(STAGGER_UNTIL, 0L);
@@ -167,6 +170,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		return (level().getGameTime() - entityData.get(BEGAN)) + partial;
 	}
 
+	public float drive() { return entityData.get(DRIVE); }
 	public float aimYaw() {
 		return entityData.get(AIM_YAW);
 	}
@@ -257,7 +261,8 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0.0F, 1.0F));
 
 		if (challengers.isEmpty()) {
-			if (exchange != null) {
+			if (exchange != null || blow != null) {
+				blow = null;
 				exchange = null;
 				entityData.set(MOVE, IDLE);
 				updateBarSubtitle(IDLE);
@@ -285,7 +290,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		}
 
 		int currentMove = move();
-		if (exchange != null || currentMove == BELL_TOLL_CONDUIT || currentMove == LEYLINE_CATACLYSM) {
+		if (blow != null || exchange != null || currentMove == BELL_TOLL_CONDUIT || currentMove == LEYLINE_CATACLYSM) {
 			tickAttack(server, challengers, now, currentMove);
 			return;
 		}
@@ -333,6 +338,13 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		entityData.set(MOVE, move);
 		updateBarSubtitle(move);
 
+		if (move == HALBERD_CLEAVE) {
+			var stroke = TrialStroke.HALBERD;
+			float stride = stroke.reach(target.position().subtract(position()).horizontalDistance());
+			entityData.set(DRIVE, stride);
+			blow = new TrialBlow(server, this, stroke, aimYaw(), stride);
+			return;
+		}
 		var pattern = SCORE.pattern(move);
 		if (pattern != null) {
 			exchange = new EncounterExchange(pattern, server, this, target,
@@ -369,7 +381,11 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	private void tickAttack(ServerLevel server, List<ServerPlayer> challengers, long now, int move) {
 		long el = now - entityData.get(BEGAN);
 		boolean apexMode = apex();
-		if (exchange != null) {
+		if (blow != null) {
+			if (blow.advance(server, this, challengers, (int) el, cleaveDamage(phaseTwo(), apexMode))) {
+				finishMove(now, VaelkhorRules.scaleCooldown(14L, apexMode));
+			}
+		} else if (exchange != null) {
 			ServerPlayer focus = challengers.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElseThrow();
 			var hit = exchange.advance(server, this, focus, el);
 			if (hit != null) {
@@ -453,6 +469,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	}
 
 	private void finishMove(long now, long cooldown) {
+		blow = null;
 		exchange = null;
 		completedAttacks++;
 		entityData.set(MOVE, IDLE);

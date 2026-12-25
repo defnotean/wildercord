@@ -45,6 +45,7 @@
       "dev.wildercord.aura.world.DrillBannerMarshalTest",
       "dev.wildercord.cast.events.EventGalleryTest",
       "dev.wildercord.trials.TrialStationGalleryTest",
+      "dev.wildercord.trials.TrialSteelGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

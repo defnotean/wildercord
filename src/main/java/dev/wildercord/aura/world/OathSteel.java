@@ -123,7 +123,14 @@ public final class OathSteel {
 
     /** Register only the surfaces that can make damaging contact. */
     public OathSteel(String model,Map<Integer,List<String>> manifest){
-        var list=resource("models/entity/overhaul/"+model+".geo.json")
+        this("overhaul",model,id->"m"+id,manifest);
+    }
+
+    /** Named clips can share the same swept-metal sampler. */
+    public OathSteel(String folder,String model,java.util.function.IntFunction<String> clipName,
+                     Map<Integer,List<String>> manifest) {
+        String asset=folder+"/"+model;
+        var list=resource("models/entity/"+asset+".geo.json")
             .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
         var pivots=new HashMap<String,Vector3f>();
         var parents=new HashMap<String,String>();
@@ -135,10 +142,10 @@ public final class OathSteel {
             if(b.has("parent"))parents.put(key,b.get("parent").getAsString());
             bones.put(key,b);
         }
-        var anim=resource("animations/entity/overhaul/"+model+".animation.json").getAsJsonObject("animations");
+        var anim=resource("animations/entity/"+asset+".animation.json").getAsJsonObject("animations");
         for(var entry:manifest.entrySet()){
             int id=entry.getKey();
-            var tracks=anim.getAsJsonObject("animation."+model+".m"+id).getAsJsonObject("bones");
+            var tracks=anim.getAsJsonObject("animation."+model+"."+clipName.apply(id)).getAsJsonObject("bones");
             Map<String,Track> clip=new HashMap<>();
             for(String name:entry.getValue()){
                 var chain=new ArrayList<String>();
@@ -172,8 +179,12 @@ public final class OathSteel {
     /** Low leading corner for the small ground reactions under the blade.
      * This sample never participates in collision or damage. */
     Vec3 leading(OathForm form,int stroke,float yaw,float time) {
-        var m=joint(form,stroke,yaw,time);
-        var metalPoints=metal.get(form.bone(stroke)).vertices;
+        return leading(form.move(),form.bone(stroke),yaw,time);
+    }
+
+    public Vec3 leading(int clip,String part,float yaw,float time) {
+        var m=joint(clip,part,yaw,time);
+        var metalPoints=metal.get(part).vertices;
         Vector3f best=new Vector3f();
         float score=Float.NEGATIVE_INFINITY;
         for(int i=0;i<metalPoints.length;i+=3){

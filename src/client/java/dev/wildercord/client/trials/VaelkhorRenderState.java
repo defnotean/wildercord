@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 /** Client render snapshot for Vaelkhor, the Leyline Sovereign and its arena telegraphs. */
 public final class VaelkhorRenderState extends EntityRenderState {
 	public float bodyYaw;
+	@org.jspecify.annotations.Nullable TrialIntent intent;
 	public int move;
 	public float elapsedTicks;
 	public float aimYaw;

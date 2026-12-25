@@ -32,9 +32,11 @@ Across the Overworld stand three `41×32×41` warded Co-Op Trial arenas designed
 
 ## Sovereign Counterplay
 
-- **Vaelkhor:** Sidestep **Halberd Cleave** arcs, dampen lit **Leyline Conduits** during **Bell Toll Conduit** to stagger the boss, and split across glowing **Anchor Rings** during Phase 2 **Leyline Cataclysm**.
-- **Kharvok:** Dodge **Anvil Shatter** magma cones, quench every lit **Crucible Quench Vent** during **Chain Shackle** to shatter Kharvok's guard (`+35%` stagger damage), and cool the foundry rings during Phase 2 **Crucible Meltdown**.
-- **Nyxara:** Sidestep **Crescent Sever** twinblade cones, align every lit **Astral Alignment Prism** during **Prism Convergence** to stagger Nyxara, and soak lunar rings during Phase 2 **Total Eclipse**.
+- **Vaelkhor** shows you the **Halberd Cleave** before swinging. Watch the pale blade. Step inside its reach or back beyond the tip. Follow the floating lozenges to the bells and dampen each lit **Leyline Conduit** to interrupt **Bell Toll Conduit**.
+- **Kharvok** raises the foundry hammer for **Anvil Shatter**. Move sideways before it drops. After it lands, jump the glowing cracks or step between them. During **Chain Shackle**, follow the swinging links and quench every lit vent to stagger Kharvok and deal 35% more damage.
+- **Nyxara** cuts two paths that meet in front of her during **Crescent Sever**. Step away from both paths and crouch if you are in the high outer wave. Follow the moths and align every lit **Astral Alignment Prism** during **Prism Convergence** to stagger her.
+
+In the second phase, split up to cover all the refuges. Look for bell towers during **Leyline Cataclysm**, forge tongs during **Crucible Meltdown**, and crystals during **Total Eclipse**. The vanes fold down and the inlay changes color when someone steps inside. Stay until impact. You still take some damage, and each empty refuge costs the party more. Bedrock shows the same objectives with particles.
 
 ## Tri-Seal Progression & Relics
 
