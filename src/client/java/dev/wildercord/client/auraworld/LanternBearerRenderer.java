@@ -1,6 +1,7 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.LanternBearer;
+import dev.wildercord.aura.world.Barrow;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -33,7 +34,15 @@ public final class LanternBearerRenderer extends EncounterRenderer<LanternBearer
         } else if(move==LIGHTS_OUT) {
             s.opacity=lightsSolid(t);
         }
-        if(move==RECOVER || move==SNAGGED) {
+        var form=Barrow.of(move,e.roused());
+        if(form!=null){
+            s.action=BeastRig.beat(form,t);
+            s.gaze=move==BACKSWEEP?0:.38F;
+            s.offset+=Mth.sin(t*.217F)*.17F;
+        } else if(move==LIGHTS_OUT && t>SNUFF_TELL){
+            float turn=(t-SNUFF_TELL)%LIGHTS_ROUND-LIGHTS_GONE;
+            s.action=BeastRig.move(REAP,Math.max(0,turn),LIGHTS_GLIMMER);
+        } else if(move==RECOVER || move==SNAGGED) {
             s.action=new BeastRig.Action("open",.77F+.08F*Mth.sin(t*.3F),Math.min(1,t/3));
             s.gaze*=.62F;
         } else if(move!=WATCH && move!=RISE && move!=BED) {

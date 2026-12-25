@@ -101,6 +101,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.BelfryGalleryTest"]
   },
+  "glacier-forms": {
+    "description": "Glacier Den attacks in both phases. Rays, airborne strikes, cover behind a new pillar, shell and following frost wave.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.GlacierGalleryTest"]
+  },
+  "barrow-forms": {
+    "description": "Night combat, walls against wisps, hook snag, three attacks from darkness, four multi-beat attacks in two phases.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.BarrowGalleryTest"]
+  },
+  "silk-forms": {
+    "description": "Two phases, traps, jump, globs, interrupted reel and ambush, three player strikes on real silk, pillar plunge and fall.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SilkGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

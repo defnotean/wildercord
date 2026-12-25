@@ -299,6 +299,72 @@ def make(name):
             stroke(pts,194,4,73)
             stroke(pts,255,1)
             spot(*pts[0],2)
+    elif name == "reach":
+        # A bone-white knuckle at each bend and a darker, broken radius.
+        poly([(13,31),(14,25),(8,18),(8,14),(12,16),(20,14),(22,19),(18,24),(19,31)],105)
+        stroke([(15,31),(16,22),(11,19),(10,16)],215,2)
+        stroke([(19,31),(18,25),(21,21)],168,2)
+        for joints in (
+            [(13,21),(8,20),(4,16),(3,13),(6,11)],
+            [(12,18),(9,12),(8,6),(11,2),(12,5)],
+            [(15,18),(15,9),(15,4),(19,1),(19,5)],
+            [(18,18),(21,11),(22,6),(26,4),(25,9)],
+            [(20,20),(25,15),(27,12),(29,12),(28,15)]):
+            stroke(joints,111,3)
+            stroke(joints,226,1)
+            for x,y in joints[1:4]:
+                spot(x-1,y,2,255)
+        stroke([(14,20),(18,19),(19,17)],250)
+        spot(15,23,2,251)
+    elif name == "pale":
+        # A hood with an empty face and two beads of fire.
+        poly([(3,29),(6,17),(10,14),(10,10),(13,4),(20,0),(18,6),
+              (23,11),(24,16),(29,24),(23,22),(19,30),(17,25),
+              (10,31),(11,24),(7,22)],198,196)
+        poly([(13,18),(9,13),(15,6),(21,13),(20,18),(15,21)],235)
+        poly([(12,16),(12,12),(16,9),(20,13),(19,18),(16,20)],27,247)
+        poly([(17,19),(21,17),(23,15),(26,22),(21,20),(18,24),(14,25)],158)
+        stroke([(2,26),(7,17),(9,17),(12,10),(17,3)],255,2)
+        spot(13,14,2)
+        spot(18,14,2)
+        spot(5,10,2)
+        stroke([(25,3),(24,7),(27,9)],218,2)
+    elif name == "lantern":
+        # Long flame with a dark heart, torn end and blue outer tongue.
+        poly([(2,13),(7,16),(9,5),(13,9),(19,0),(19,6),(25,13),(23,19),
+              (28,14),(29,21),(23,28),(16,31),(10,29),(4,22)],152,155)
+        poly([(7,13),(11,17),(14,11),(17,6),(17,12),(22,17),(21,23),
+              (26,19),(23,25),(17,30),(12,28),(8,23)],242)
+        poly([(12,25),(16,16),(19,21),(17,26),(14,27)],94)
+        stroke([(12,27),(16,29),(21,27),(25,22)],255,2)
+        spot(6,6,2)
+        spot(3,9)
+        spot(23,3,2)
+        spot(26,8)
+    elif name == "rime":
+        for j in range(6):
+            a=j*pi/3
+            def p(x,z):
+                return round(15.5+cos(a)*x-sin(a)*z),round(15.5+sin(a)*x+cos(a)*z)
+            stroke([p(2,0),p(15,0)],213,2,213)
+            for s in (-1,1):
+                stroke([p(3,0),p(6,3*s),p(4,4*s)],244,2)
+                stroke([p(9,0),p(13,4*s)],251)
+                spot(*p(14,5*s),1,193)
+            spot(*p(7,0),2,255)
+    elif name == "floe":
+        poly([(0,12),(6,5),(13,6),(17,1),(26,3),(30,9),(26,13),
+              (31,21),(26,28),(22,27),(15,31),(6,29),(3,25),(6,20)],132,121)
+        for facet in [
+            [(0,12),(12,7),(18,11),(13,18),(8,17)],
+            [(18,11),(19,3),(28,9),(25,14)],
+            [(15,19),(21,13),(28,21),(23,26),(18,28)],
+            [(9,20),(14,20),(15,28),(6,27)]]:
+            poly(facet,216,163)
+            stroke(facet[:3],253)
+        stroke([(3,15),(9,20),(14,19),(17,23)],252)
+        spot(27,2,2)
+        spot(4,22)
     else:
         raise ValueError(name)
     return im
@@ -307,7 +373,7 @@ def make(name):
 def export(folder):
     names = ("scorch crack slag rift rosette window web current pool flame moth "
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
-             "breaker shallows vine coppice lode fork inkblot wisps halo").split()
+             "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

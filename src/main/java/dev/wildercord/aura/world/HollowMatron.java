@@ -1,10 +1,12 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -36,18 +38,10 @@ import java.util.*;
  * boss bar comes up. The hall going quiet sends her back up her thread, healed. The hall is hers: anything hostile in it she webs and
  * kills.
  * <p>
- * On her feet she picks her next move from what suits where her prey stands, never the one she just made while another will do,
- * and each comes with its own tell. Reared with her fangs dripping she lunges and bites along the line she settled on, and a bite
- * that finds nobody sinks her fangs in the floor; forelegs raised to one side she scythes them across at chest height (duck under);
- * head down and fangs pumping she spits web that slows and leaves the floor sticky; crouched with the spot marked she pounces on it;
- * reared with her forelegs trembling she drums the floor and sends a ring of dust out to jump; abdomen curled under she shoots a
- * thread that hauls whoever it catches in to her fangs (two blows on her snap it); abdomen raised at whoever is behind her she flicks
- * stinging hairs out in a cone; and abdomen thrown up she shoots silk into the roof and brings web down on the rings marked under her
- * prey. She skitters aside from some blows, and hurt too fast she backs away across the hall.
- * <p>
- * Half beaten she rouses: hunched and quivering with silk streaming off her, then thrown wide in a blast that flings everyone near
- * her back and leaves web across the floor. Roused she is quicker, runs her moves on into one another, scythes back the way she
- * came, spits three globs, drums twice, flicks her hairs twice and wider, and brings down more web, some of it ahead of whoever runs.
+ * Hinged forelegs shepherd challengers into the fangs. A missed bite leaves those fangs stuck in
+ * the floor. She scythes high and low and flicks two fans of barbs from her abdomen. After the
+ * moult she completes a third movement. Web shots, the reeling thread, ceiling snares and pounding
+ * waves commit to their own paths. Escaping a haul takes two blows on the Matron or solid cover.
  * <p>
  * Wounded, she makes for one of the silk pillars and climbs it. At the top she turns head-down, her brood hatch from the egg sacs
  * round the walls, and dust sifts down onto the spot she has marked under her prey; then she plunges onto it. Strike the pillar's silk
@@ -86,7 +80,9 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	private final MoveDeck deck=new MoveDeck(5);
 	private final long[] lastMade=new long[32];{Arrays.fill(lastMade,-9999);}
 	private int links,again;
-	private boolean chained;
+	private EncounterExchange dance;
+	private Vec3 silkFrom=Vec3.ZERO;
+	private Vec3[] silkShots=new Vec3[0];
 	/** Hurt taken lately, fading; enough of it sends her backing off. */
 	private double stung;
 	/** A glob of web in flight: where it is, which way and how fast it goes, and how far it has left to go. */
@@ -107,7 +103,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	private Vec3 caughtAt=Vec3.ZERO;
 	private int snaps;
 	private long lastSnap=-99;
-	private static final DustParticleOptions SILK_DUST=new DustParticleOptions(0xEDEDE4,1.4F),VENOM=new DustParticleOptions(0x8CC63F,.9F),HAIR=new DustParticleOptions(0xA08060,.7F);
+	private static final DustParticleOptions VENOM=new DustParticleOptions(0x8CC63F,.9F);
 	/** The spiderlings that hatch from her sacs carry this, so she spares them while she fights. */
 	private static final BlockState SILK=Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState();
 	public static final String BROOD="wildercord_hollow_brood";
@@ -147,6 +143,10 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	public int side(){return entityData.get(SIDE);}
 	public float anchor(){return entityData.get(ANCHOR);}
 	public boolean roused(){return entityData.get(ROUSED);}
+	void setRoused(boolean active){
+		entityData.set(ROUSED,active);
+		bar.setColor(active?BossEvent.BossBarColor.RED:BossEvent.BossBarColor.WHITE);
+	}
 	public float elapsed(float partial){return (float)(level().getGameTime()-entityData.get(BEGAN))+partial;}
 	private long since(){return level().getGameTime()-entityData.get(BEGAN);}
 	/** The floor under her thread. */
@@ -165,6 +165,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 
 	private void pose(int move,int ticks){pose(move,ticks,0);}
 	private void pose(int move,int ticks,int tell){
+		dance=null;
 		int was=move();entityData.set(MOVE,move);entityData.set(BEGAN,level().getGameTime());entityData.set(TELL,tell);left=ticks;getNavigation().stop();
 		if(was!=move)refreshDimensions();
 		if(!HollowMatronRules.scripted(move))bar.setName(Component.translatable("boss.wildercord.hollow_matron.status",getType().getDescription(),
@@ -173,7 +174,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	/** Back up her thread under the nest, whole again. */
 	private void climbed(){
 		pose(HollowMatronRules.DORMANT,0);hold();setHealth(getMaxHealth());setTarget(null);bar.removeAllPlayers();quiet=0;globs.clear();pillar=null;
-		entityData.set(ROUSED,false);bar.setColor(BossEvent.BossBarColor.WHITE);forget();
+		setRoused(false);forget();
 	}
 	/** Every move and everything it left about the hall, forgotten. */
 	private void forget(){
@@ -297,15 +298,13 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		}
 		stung*=HollowMatronRules.STING_FADE;
 		var target=getTarget();
-		switch(move()){
-			case HollowMatronRules.BITE->bite(level,target);
-			case HollowMatronRules.SCYTHE->scythe(level,target);
+		if(dance!=null)weave(level,target);
+		else switch(move()){
 			case HollowMatronRules.SPIT->spit(level,target);
 			case HollowMatronRules.POUNCE->pounce(level,target);
 			case HollowMatronRules.DRUM->drum(level);
 			case HollowMatronRules.REEL->reel(level,target);
 			case HollowMatronRules.HAUL->haul(level);
-			case HollowMatronRules.BRISTLE->bristle(level,target);
 			case HollowMatronRules.SNARE->snare(level,target);
 			case HollowMatronRules.STUCK->stuck(level);
 			case HollowMatronRules.ROUSE->rouse(level);
@@ -355,41 +354,45 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	}
 
 	/** Sets off on {@code move} at {@code target}, {@code chained} when run straight on into from the last one (a shorter tell). */
-	private void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
+	void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
 		long now=level.getGameTime();lastMade[move]=now;if(move!=HollowMatronRules.ROUSE)deck.played(move);
-		chased=0;struck.clear();this.chained=chained;again=0;
+		chased=0;struck.clear();again=0;
 		if(target!=null)aim=yawTo(target.position());
 		var h=head();
+		var form=WebDance.of(move,roused());
+		if(form!=null && target!=null){
+			var forward=ahead(aim);
+			if(move==HollowMatronRules.BRISTLE)aim+=180;
+			face(aim);still();pose(move,form.duration(),form.contact(0));
+			dance=new EncounterExchange(form,level,this,target,spot(),28,0xF0ACFF,forward);
+			hiss(level,1.2F,move==HollowMatronRules.SCYTHE?1.15F:.86F);
+			return;
+		}
 		switch(move){
-			case HollowMatronRules.BITE->{
-				pose(move,0,chained?HollowMatronRules.BITE_TELL_CHAINED:HollowMatronRules.BITE_TELL);
-				hiss(level,1.1F,1.3F);sound(level,h,SoundEvents.SPIDER_AMBIENT,1.2F,.7F);
-			}
-			case HollowMatronRules.SCYTHE->{
-				entityData.set(SIDE,random.nextBoolean()?1:-1);pose(move,0,chained?HollowMatronRules.SCYTHE_TELL_CHAINED:HollowMatronRules.SCYTHE_TELL);
-				hiss(level,1.2F,1.15F);
-			}
 			case HollowMatronRules.SPIT->{
 				pose(move,0,chained?HollowMatronRules.SPIT_TELL_CHAINED:HollowMatronRules.SPIT_TELL);
+				spool(level,target,true);
 				Feels.sound(level,h,"aura_hollow_matron_chitter",1.2F,1.1F);sound(level,h,SoundEvents.SLIME_SQUISH_SMALL,1,.7F);
 			}
 			case HollowMatronRules.POUNCE->{
-				leapTo=target!=null?new Vec3(target.getX(),getY(),target.getZ()):position();
+				var off=target==null?Vec3.ZERO:target.position().subtract(position()).multiply(1,0,1);
+				leapTo=position().add(off.length()>HollowMatronRules.POUNCE_REACH?
+					off.normalize().scale(HollowMatronRules.POUNCE_REACH):off);
+				if(!inHall(leapTo,0))leapTo=position();
 				pose(move,0,chained?HollowMatronRules.POUNCE_TELL_CHAINED:HollowMatronRules.POUNCE_TELL);
+				Omen.GOSSAMER.field(level,leapTo,0,HollowMatronRules.POUNCE_RADIUS,Height.FULL,0xEDB5FC,
+					tell()+HollowMatronRules.POUNCE_TICKS+1,false);
 				Feels.sound(level,h,"aura_hollow_matron_chitter",1.3F,.8F);sound(level,position(),SoundEvents.GOAT_PREPARE_RAM,1,1.4F);
 			}
 			case HollowMatronRules.DRUM->{
 				entityData.set(SIDE,0);pose(move,0,chained?HollowMatronRules.DRUM_TELL_CHAINED:HollowMatronRules.DRUM_TELL);
+				Omen.BONE.field(level,position(),0,2.2,Height.FLOOR,0xECD2A1,tell()+1,false);
 				Feels.sound(level,h,"aura_hollow_matron_chitter",1.4F,.7F);
 			}
 			case HollowMatronRules.REEL->{
 				threadAt=null;pose(move,0,chained?HollowMatronRules.REEL_TELL_CHAINED:HollowMatronRules.REEL_TELL);
+				spool(level,target,false);
 				sound(level,position(),SoundEvents.TRIPWIRE_ATTACH,1.2F,.6F);Feels.sound(level,h,"aura_hollow_matron_chitter",1.1F,1.2F);
-			}
-			case HollowMatronRules.BRISTLE->{
-				if(target!=null)aim=yawTo(target.position())+180;
-				pose(move,0,chained?HollowMatronRules.BRISTLE_TELL_CHAINED:HollowMatronRules.BRISTLE_TELL);
-				sound(level,position(),SoundEvents.SILVERFISH_AMBIENT,1.4F,.6F);
 			}
 			case HollowMatronRules.SNARE->{
 				pose(move,0,HollowMatronRules.SNARE_TELL);
@@ -397,6 +400,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			}
 			case HollowMatronRules.ROUSE->{
 				pose(move,0,HollowMatronRules.ROUSE_TELL);reeled=null;threadAt=null;
+				Omen.VENOM.field(level,position(),0,HollowMatronRules.ROUSE_RADIUS,Height.FULL,0xC4ED60,tell()+1,false);
 				hiss(level,1.8F,.7F);sound(level,h,SoundEvents.SPIDER_AMBIENT,1.8F,.5F);
 			}
 			default->pose(HollowMatronRules.WATCH,gap());
@@ -411,41 +415,62 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		}
 		spent(links>0?recover+HollowMatronRules.CHAIN_REST:recover);links=0;
 	}
-
-	/**
-	 * The bite. Reared back with her fangs spread and venom dripping off them, turning after her prey until the aim locks; then a
-	 * lunge straight along that line, biting whoever is in front of her. A bite that finds nobody drives her fangs into the floor.
-	 */
-	private void bite(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell();
-		if(el<=tell-HollowMatronRules.BITE_LOCK && target!=null){turn(yawTo(target.position()),HollowMatronRules.TURN);aim=getYRot();}else face(aim);
-		if(el<tell){
-			still();
-			var h=head();if(el%2==0)level.sendParticles(VENOM,h.x,h.y-.2,h.z,2,.25,.05,.25,0);
-			if(el==tell-HollowMatronRules.BITE_LOCK)sound(level,h,SoundEvents.SPIDER_HURT,.7F,1.6F);
-			return;
-		}
-		if(el<=tell+HollowMatronRules.LUNGE_TICKS){
-			double reach=roused()?HollowMatronRules.LUNGE_ROUSED:HollowMatronRules.LUNGE;
-			var step=ahead(aim).scale(reach/HollowMatronRules.LUNGE_TICKS);
-			move(MoverType.SELF,new Vec3(step.x,-.3,step.z));setDeltaMovement(Vec3.ZERO);
-			if(el==tell+1){
-				var h=head();Feels.sound(level,h,"aura_hollow_matron_bite",1.4F,.9F+random.nextFloat()*.2F);sound(level,h,SoundEvents.EVOKER_FANGS_ATTACK,1,1.3F);
-				level.sendParticles(ParticleTypes.CRIT,h.x,h.y,h.z,10,.4,.3,.4,.2);
+	private void weave(ServerLevel level,LivingEntity target){
+		still();face(aim);
+		int move=move();
+		boolean bite=move==HollowMatronRules.BITE,barbs=move==HollowMatronRules.BRISTLE;
+		var blow=dance.advance(level,this,target,since());
+		if(blow!=null){
+			double base=bite?HollowMatronRules.BITE_DAMAGE:
+				barbs?HollowMatronRules.BRISTLE_DAMAGE:HollowMatronRules.SCYTHE_DAMAGE;
+			if(bite && blow.index()==1)hiss(level,1.7F,.82F);
+			else if(barbs)sound(level,position(),SoundEvents.SILVERFISH_AMBIENT,1.4F,.6F+blow.index()*.2F);
+			else sound(level,head(),SoundEvents.PLAYER_ATTACK_SWEEP,1.34F,.68F+blow.index()*.2F);
+			for(var p:prey(level)){
+				if(!blow.hits(p)||!hasLineOfSight(p))continue;
+				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				blow.impact(this,p);
+				if(barbs)p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,HollowMatronRules.BRISTLE_WEAK,0,false,true),this);
+				if(bite && blow.index()==1){
+					struck.add(p.getUUID());
+					p.addEffect(new MobEffectInstance(MobEffects.POISON,HollowMatronRules.BITE_POISON,0,false,true),this);
+				}
 			}
-			for(var p:prey(level))if(reaches(HollowMatronRules.BITE,p) && struck.add(p.getUUID())){
-				hit(level,p,HollowMatronRules.BITE_DAMAGE,.6,position(),.2);p.addEffect(new MobEffectInstance(MobEffects.POISON,HollowMatronRules.BITE_POISON,0,false,true),this);
-			}
-			return;
 		}
-		still();
-		if(el<tell+HollowMatronRules.LUNGE_TICKS+2)return;
-		if(struck.isEmpty()){
-			// Nobody there: her fangs go into the floor and stick.
+		if(--left>0)return;
+		if(bite && struck.isEmpty()){
 			links=0;pose(HollowMatronRules.STUCK,HollowMatronRules.STUCK_TICKS);
-			var h=head();level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,h)),h.x,h.y-.6,h.z,20,.4,.1,.4,.1);
+			var h=head();
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,h)),h.x,h.y-.6,h.z,20,.4,.1,.4,.1);
 			sound(level,h,SoundEvents.GRAVEL_BREAK,1.4F,.7F);
-		}else after(level,HollowMatronRules.BITE,HollowMatronRules.BITE_RECOVER);
+		}else after(level,move,bite?HollowMatronRules.BITE_RECOVER:
+			barbs?HollowMatronRules.BRISTLE_OPEN:HollowMatronRules.SCYTHE_RECOVER);
+	}
+
+	/** The silk takes a bearing and elevation once, even when aimed uphill. A
+	 * wall clips both the ghost thread and the eventual physical projectile. */
+	private void spool(ServerLevel level,LivingEntity target,boolean cast){
+		face(aim);still();
+		silkFrom=head().add(0,cast?.4:0,0);
+		Vec3 to=target!=null?target.position().add(0,target.getBbHeight()*.5,0):silkFrom.add(ahead(aim).scale(10));
+		double reach=Math.max(2,Math.sqrt(to.subtract(silkFrom).horizontalDistanceSqr()));
+		double distance=cast?HollowMatronRules.GLOB_RANGE:HollowMatronRules.REEL_RANGE;
+		double radius=cast?HollowMatronRules.GLOB_RADIUS:HollowMatronRules.THREAD_RADIUS;
+		int count=cast?HollowMatronRules.globs(roused()):1;
+		silkShots=new Vec3[count];
+		for(int i=0;i<count;i++){
+			var flat=ahead(aim+(float)((i-(count-1)/2.0)*HollowMatronRules.SPIT_FAN));
+			var dir=new Vec3(flat.x*reach,to.y-silkFrom.y,flat.z*reach).normalize();
+			silkShots[i]=dir;
+			var end=silkFrom.add(dir.scale(distance));
+			var wall=level.clip(new ClipContext(silkFrom,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
+			if(wall.getType()!=HitResult.Type.MISS)end=wall.getLocation();
+			Omen.GOSSAMER.tube(level,silkFrom,end,radius,cast?0xEBB0FF:0xFFF2CE,tell()+3,false);
+		}
+	}
+
+	private boolean visible(ServerLevel level,Vec3 from,Vec3 to){
+		return level.clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()==HitResult.Type.MISS;
 	}
 	/** Her fangs stuck fast in the floor, wrenching at them, her face bare; then torn free. */
 	private void stuck(ServerLevel level){
@@ -458,62 +483,19 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,h)),h.x,h.y-.4,h.z,16,.4,.2,.4,.15);
 		pose(HollowMatronRules.WATCH,gap());
 	}
-	/**
-	 * The scythe. Her forelegs raised high and drawn back to one side, glinting at the tips, wheeling after her prey until it locks;
-	 * then scythed across in front of her at chest height through whoever is standing, knocking them aside. Duck under it. Roused,
-	 * they come straight back the other way.
-	 */
-	private void scythe(ServerLevel level,LivingEntity target){
-		still();long el=since();int tell=tell(),s=side();
-		if(el<=tell-HollowMatronRules.SCYTHE_LOCK && target!=null){turn(yawTo(target.position()),HollowMatronRules.TURN);aim=getYRot();}else face(aim);
-		var f=ahead(aim);var across=new Vec3(-f.z*s,0,f.x*s);
-		if(el<tell && el%2==0){
-			var tip=position().add(f.scale(1.2)).add(across.scale(-1.6)).add(0,2.8,0);
-			level.sendParticles(ParticleTypes.CRIT,tip.x,tip.y,tip.z,2,.15,.15,.15,.05);
-		}
-		if(el==tell){Feels.sound(level,head(),"aura_hollow_matron_sweep",1.4F,.9F+random.nextFloat()*.2F);sound(level,head(),SoundEvents.PLAYER_ATTACK_SWEEP,1.2F,.7F);}
-		if(el==tell+HollowMatronRules.SCYTHE_TICKS/2){
-			for(int i=-4;i<=4;i++){
-				double a=Math.toRadians(aim)+i*.3,r=HollowMatronRules.SCYTHE_REACH*.8;
-				level.sendParticles(ParticleTypes.SWEEP_ATTACK,getX()-Math.sin(a)*r,getY()+1.2,getZ()+Math.cos(a)*r,1,0,0,0,0);
-			}
-			for(var p:prey(level)){
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				boolean ducked=p.isCrouching() || p.isShiftKeyDown() || p.isVisuallySwimming();
-				if(HollowMatronRules.scythes(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY(),ducked) && struck.add(p.getUUID()))
-					hit(level,p,HollowMatronRules.SCYTHE_DAMAGE,1.1,p.position().subtract(across),.3);
-			}
-		}
-		if(el<tell+HollowMatronRules.SCYTHE_TICKS)return;
-		if(roused() && again==0){
-			again=1;struck.clear();entityData.set(SIDE,-s);pose(HollowMatronRules.SCYTHE,0,HollowMatronRules.SCYTHE_BACK);hiss(level,1,1.3F);
-			return;
-		}
-		after(level,HollowMatronRules.SCYTHE,HollowMatronRules.SCYTHE_RECOVER);
-	}
-	/**
-	 * The spit. Head down and fangs pumping, web dribbling off them, tracking her prey until the aim locks; then a glob of web spat
-	 * along that line (roused, three in a fan). It slows whoever it lands on, and leaves the floor sticky where it splats.
-	 */
+	/** The globs follow the silk cast during windup. A miss can leave sticky silk. */
 	private void spit(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell();
-		if(el<=tell-HollowMatronRules.SPIT_LOCK && target!=null)aim=yawTo(target.position());
 		face(aim);still();
 		if(el<tell){
 			var h=head();if(el%2==0)level.sendParticles(ParticleTypes.ITEM_COBWEB,h.x,h.y-.2,h.z,2,.15,.05,.15,0);
 			if(el%4==0)sound(level,h,SoundEvents.SLIME_SQUISH_SMALL,.8F,.6F+el/(float)Math.max(1,tell)*.6F);
 		}
 		if(el==tell){
-			var h=head().add(0,.4,0);
-			Vec3 to=target!=null?target.position().add(0,target.getBbHeight()*.5,0):h.add(ahead(aim).scale(10));
-			double reach=Math.max(2,Math.sqrt(to.subtract(h).horizontalDistanceSqr()));
-			int n=HollowMatronRules.globs(roused());var volley=new HashSet<UUID>();
-			for(int i=0;i<n;i++){
-				// Along the locked line (and fanned out either side of it), but at her prey's height.
-				var flat=ahead(aim+(float)((i-(n-1)/2.0)*HollowMatronRules.SPIT_FAN));
-				var dir=new Vec3(flat.x*reach,to.y-h.y,flat.z*reach).normalize();
+			var h=silkFrom;
+			var volley=new HashSet<UUID>();
+			for(var dir:silkShots)
 				globs.add(new Glob(h,dir.scale(HollowMatronRules.GLOB_SPEED),HollowMatronRules.GLOB_RANGE,volley));
-			}
 			Feels.sound(level,h,"aura_hollow_matron_spit",1.4F,.9F+random.nextFloat()*.2F);
 			level.sendParticles(ParticleTypes.ITEM_COBWEB,h.x,h.y,h.z,10,.2,.2,.2,.1);
 		}
@@ -524,14 +506,16 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		if(globs.isEmpty())return;
 		for(var it=globs.iterator();it.hasNext();){
 			var g=it.next();
-			var next=g.at.add(g.step);
+			var next=g.at.add(g.step.scale(Math.min(1,g.left/g.step.length())));
 			var hitBlock=level.clip(new ClipContext(g.at,next,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
+			if(hitBlock.getType()!=HitResult.Type.MISS)next=hitBlock.getLocation();
 			ServerPlayer struck=null;
 			for(var p:prey(level)){
 				var c=p.position().add(0,p.getBbHeight()*.5,0);
-				if(nearest(g.at,next,c).distanceToSqr(c)<=HollowMatronRules.GLOB_RADIUS*HollowMatronRules.GLOB_RADIUS){struck=p;break;}
+				if(nearest(g.at,next,c).distanceToSqr(c)<=HollowMatronRules.GLOB_RADIUS*HollowMatronRules.GLOB_RADIUS
+						&& visible(level,g.at,c)){struck=p;break;}
 			}
-			for(int i=0;i<3;i++){var at=g.at.add(g.step.scale(i/3.0));level.sendParticles(ParticleTypes.ITEM_COBWEB,at.x,at.y,at.z,2,.08,.08,.08,0);}
+			Omen.GOSSAMER.tube(level,g.at,next,.31,0xF1CBFF,4,true);
 			if(struck!=null){
 				splat(level,struck.position().add(0,struck.getBbHeight()*.5,0));
 				if(g.volley.add(struck.getUUID()) && GuardianBite.land(level,this,struck,(float)HollowMatronRules.SPIT_DAMAGE,HollowMatronRules.PIERCE))
@@ -544,6 +528,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		}
 	}
 	private void splat(ServerLevel level,Vec3 at){
+		Omen.GOSSAMER.shell(level,at,0,1.13,0xF0C6FF,7,true);
 		Feels.sound(level,at,"aura_hollow_matron_splat",1.2F,.9F+random.nextFloat()*.2F);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB,at.x,at.y,at.z,24,.5,.5,.5,.08);
 	}
@@ -562,18 +547,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		long el=since();int tell=tell();
 		if(el<=tell){
 			still();
-			if(el<=tell-HollowMatronRules.POUNCE_LOCK && target!=null){
-				aim=yawTo(target.position());
-				var to=target.position();var off=to.subtract(position()).multiply(1,0,1);
-				if(off.length()>HollowMatronRules.POUNCE_REACH)to=position().add(off.normalize().scale(HollowMatronRules.POUNCE_REACH));
-				leapTo=new Vec3(to.x,getY(),to.z);
-			}
 			face(aim);
-			if(el%2==0){
-				double k=el/(double)Math.max(1,tell);var at=floor(level,leapTo);
-				ring(level,at,HollowMatronRules.POUNCE_RADIUS*(1.6-.6*k),SILK_DUST,16);
-				if(el%4==0)level.sendParticles(ParticleTypes.ITEM_COBWEB,at.x,at.y+.2,at.z,3,.6,0,.6,0);
-			}
 			if(el==tell-HollowMatronRules.POUNCE_LOCK)sound(level,position(),SoundEvents.SPIDER_STEP,1.2F,.6F);
 			if(el==tell){
 				leapFrom=position();if(!inHall(leapTo,0))leapTo=leapFrom;
@@ -591,17 +565,13 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		setNoGravity(false);
 		Feels.sound(level,position(),"aura_hollow_matron_land",1.6F,1.1F);
 		level.sendParticles(ParticleTypes.POOF,getX(),getY()+.2,getZ(),24,1.4,.1,1.4,.04);
-		ring(level,position(),HollowMatronRules.POUNCE_RADIUS,SILK_DUST,24);
+		Omen.GOSSAMER.field(level,position(),0,HollowMatronRules.POUNCE_RADIUS,Height.FULL,0xEDB5FC,7,true);
 		for(var p:prey(level))if(reaches(HollowMatronRules.POUNCE,p) && struck.add(p.getUUID()))hit(level,p,HollowMatronRules.POUNCE_DAMAGE,1.2,position(),.4);
 		after(level,HollowMatronRules.POUNCE,HollowMatronRules.POUNCE_RECOVER);
 	}
 
 	/** A vanilla sound, from her. */
 	private void sound(ServerLevel level,Vec3 at,SoundEvent s,float volume,float pitch){level.playSound(null,at.x,at.y,at.z,s,SoundSource.HOSTILE,volume,pitch);}
-	/** A ring of {@code n} motes {@code r} out round {@code at}, just off the floor. */
-	private void ring(ServerLevel level,Vec3 at,double r,ParticleOptions dust,int n){
-		for(int i=0;i<n;i++){double a=i*Math.PI*2/n;level.sendParticles(dust,at.x+Math.cos(a)*r,at.y+.15,at.z+Math.sin(a)*r,1,0,0,0,0);}
-	}
 	/** What the floor at {@code at} is made of, for the dust it throws up. */
 	private BlockState ground(ServerLevel level,Vec3 at){var s=level.getBlockState(BlockPos.containing(at.x,at.y-.5,at.z));return s.isAir()?Blocks.DIRT.defaultBlockState():s;}
 	/** The floor under (or just over) {@code at}. */
@@ -615,6 +585,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		var pos=hit.getType()==HitResult.Type.MISS?at:hit.getLocation();
 		if(patches.size()>=24)patches.remove(0);
 		patches.add(new Patch(pos,level.getGameTime()+HollowMatronRules.PATCH_TICKS));
+		Omen.GOSSAMER.field(level,pos,0,HollowMatronRules.PATCH_RADIUS,Height.FLOOR,0xDFBAF1,21,false);
 	}
 
 	/**
@@ -636,7 +607,12 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			level.sendParticles(ParticleTypes.POOF,at.x,at.y+.2,at.z,16,1.4,.1,1.4,.04);
 			waves.add(new Wave(at,level.getGameTime()));
 		}
-		if(roused() && again==0 && el>=tell+3){again=1;pose(HollowMatronRules.DRUM,0,HollowMatronRules.DRUM_AGAIN);return;}
+		if(roused() && again==0 && el>=tell+3){
+			again=1;
+			pose(HollowMatronRules.DRUM,0,HollowMatronRules.DRUM_AGAIN);
+			Omen.BONE.field(level,position(),0,2.2,Height.FLOOR,0xECD2A1,tell()+1,false);
+			return;
+		}
 		if(el>=tell+HollowMatronRules.DRUM_LOW)after(level,HollowMatronRules.DRUM,HollowMatronRules.DRUM_RECOVER);
 	}
 	/** The rings of dust running out across the floor from where she drummed; jump them. */
@@ -647,11 +623,11 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			var w=it.next();double r0=(now-w.born-1)*HollowMatronRules.WAVE_SPEED,r1=(now-w.born)*HollowMatronRules.WAVE_SPEED;
 			if(r0>HollowMatronRules.WAVE_REACH){it.remove();continue;}
 			if(r1<=0)continue;
-			var at=new Vec3(w.x,w.y,w.z);int n=Math.max(12,(int)(r1*5));
-			var dust=new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at));
-			for(int i=0;i<n;i++){
-				double a=i*Math.PI*2/n+random.nextDouble()*.1;
-				level.sendParticles(i%3==0?ParticleTypes.ITEM_COBWEB:dust,w.x+Math.cos(a)*r1,w.y+.2,w.z+Math.sin(a)*r1,1,.05,.1,.05,.01);
+			var at=new Vec3(w.x,w.y,w.z);
+			if((now-w.born)%2==1){
+				double edge=Math.min(HollowMatronRules.WAVE_REACH,r1+HollowMatronRules.WAVE_SPEED*3);
+				if(edge>r1)Omen.GOSSAMER.field(level,at,r1,edge,Height.FLOOR,0xEDB5FC,4,false);
+				Omen.BONE.field(level,at,Math.max(0,r0-.4),r1+.4,Height.FLOOR,0xE4C2AB,5,true);
 			}
 			if((now-w.born)%3==0)sound(level,at,SoundEvents.GRAVEL_HIT,.9F,.6F+(float)(r1/HollowMatronRules.WAVE_REACH)*.6F);
 			for(var p:prey(level)){
@@ -661,13 +637,10 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		}
 	}
 
-	/**
-	 * The reel. Her abdomen curled under her and her spinnerets aimed past her fangs, a feeler of silk drifting out toward her prey,
-	 * turning after them until the aim locks; then a thread shot along that line. Sidestep it. Whoever it catches is hauled in.
-	 */
+	/** The tether is a single advancing front. Stepping aside or using a pillar can stop a haul. */
 	private void reel(ServerLevel level,LivingEntity target){
 		still();long el=since();int tell=tell();
-		if(el<=tell-HollowMatronRules.REEL_LOCK && target!=null){turn(yawTo(target.position()),HollowMatronRules.TURN);aim=getYRot();}else face(aim);
+		face(aim);
 		if(el<tell){
 			var h=head();var f=ahead(aim);double out=.6+el*.08;
 			if(el%2==0)level.sendParticles(ParticleTypes.ITEM_COBWEB,h.x+f.x*out,h.y-.3,h.z+f.z*out,2,.1,.1,.1,.01);
@@ -675,20 +648,19 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			return;
 		}
 		if(el==tell){
-			var h=head();threadAt=h;threadLeft=HollowMatronRules.REEL_RANGE;
-			Vec3 to=target!=null?target.position().add(0,target.getBbHeight()*.5,0):h.add(ahead(aim).scale(10));
-			var flat=ahead(aim);double reach=Math.max(2,Math.sqrt(to.subtract(h).horizontalDistanceSqr()));
-			threadStep=new Vec3(flat.x*reach,to.y-h.y,flat.z*reach).normalize().scale(HollowMatronRules.THREAD_SPEED);
+			var h=silkFrom;threadAt=h;threadLeft=HollowMatronRules.REEL_RANGE;
+			threadStep=silkShots[0].scale(HollowMatronRules.THREAD_SPEED);
 			sound(level,h,SoundEvents.TRIPWIRE_CLICK_ON,1.4F,.6F);Feels.sound(level,h,"aura_hollow_matron_spit",1,1.4F);
 		}
 		if(threadAt==null){links=0;spent(HollowMatronRules.REEL_MISS);return;}
-		var next=threadAt.add(threadStep);
+		var next=threadAt.add(threadStep.scale(Math.min(1,threadLeft/threadStep.length())));
 		var wall=level.clip(new ClipContext(threadAt,next,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
 		boolean blocked=wall.getType()!=HitResult.Type.MISS;if(blocked)next=wall.getLocation();
 		ServerPlayer caught=null;
 		for(var p:prey(level)){
 			var c=p.position().add(0,p.getBbHeight()*.5,0);
-			if(nearest(threadAt,next,c).distanceToSqr(c)<=HollowMatronRules.THREAD_RADIUS*HollowMatronRules.THREAD_RADIUS){caught=p;break;}
+			if(nearest(threadAt,next,c).distanceToSqr(c)<=HollowMatronRules.THREAD_RADIUS*HollowMatronRules.THREAD_RADIUS
+					&& visible(level,threadAt,c)){caught=p;break;}
 		}
 		thread(level,head(),caught!=null?caught.position().add(0,caught.getBbHeight()*.5,0):next);
 		if(caught!=null){threadAt=null;catchOn(level,caught);return;}
@@ -702,8 +674,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	}
 	/** Her thread, a line of silk from {@code from} to {@code to}. */
 	private void thread(ServerLevel level,Vec3 from,Vec3 to){
-		var step=to.subtract(from);int n=Math.max(2,(int)(step.length()*2));
-		for(int i=0;i<=n;i++){var at=from.add(step.scale(i/(double)n));level.sendParticles(ParticleTypes.ITEM_COBWEB,at.x,at.y,at.z,1,0,0,0,0);}
+		Omen.GOSSAMER.tube(level,from,to,.16,0xF0CCFF,3,true);
 	}
 	/** Her thread has {@code p}: she starts hauling them in. */
 	private void catchOn(ServerLevel level,ServerPlayer p){
@@ -722,7 +693,11 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		var stop=position().add(ahead(aim).scale(HollowMatronRules.HAUL_STOP));
 		double k=Math.min(1,el/(double)HollowMatronRules.HAUL_PULL);k=k*k;
 		var at=caughtAt.add(stop.subtract(caughtAt).scale(k));
-		if(p.position().distanceToSqr(at)>.01 && level.noCollision(p,p.getBoundingBox().move(at.subtract(p.position()))))p.teleportTo(at.x,at.y,at.z);
+		if(!visible(level,head(),p.position().add(0,p.getBbHeight()*.5,0))
+				|| !level.noCollision(p,p.getBoundingBox().move(at.subtract(p.position())))){
+			snap(level);return;
+		}
+		if(p.position().distanceToSqr(at)>.01)p.teleportTo(at.x,at.y,at.z);
 		p.setDeltaMovement(Vec3.ZERO);p.needsSync=true;
 		var h=head();
 		thread(level,h,p.position().add(0,p.getBbHeight()*.5,0));
@@ -730,7 +705,10 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			if(el%4==0)sound(level,p.position(),SoundEvents.FISHING_BOBBER_RETRIEVE,1,.7F+el*.03F);
 			if(el%5==0)Feels.sound(level,position(),"aura_hollow_matron_climb",.9F,1.2F);
 		}else{
-			if(el==HollowMatronRules.HAUL_PULL)hiss(level,1.3F,1.2F);
+			if(el==HollowMatronRules.HAUL_PULL){
+				hiss(level,1.3F,1.2F);
+				Omen.VENOM.field(level,stop,0,1.1,Height.FULL,0xC4ED60,HollowMatronRules.HAUL_TICKS-HollowMatronRules.HAUL_PULL,false);
+			}
 			if(el%2==0)level.sendParticles(VENOM,h.x,h.y-.2,h.z,3,.25,.05,.25,0);
 		}
 		if(el<HollowMatronRules.HAUL_TICKS)return;
@@ -750,42 +728,9 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		spent(HollowMatronRules.REEL_SNAPPED);
 	}
 
-	/**
-	 * The bristle. Whoever has got round behind her, she swings her raised abdomen at, the hairs on it standing up and shedding and
-	 * her hind legs scraping at it; then a cone of stinging hairs flicked out behind her, weakening whoever it catches. Get round to
-	 * her side. After it her abdomen stays raised and bare; roused, she flicks a second time, wider.
-	 */
-	private void bristle(ServerLevel level,LivingEntity target){
-		still();long el=since();int tell=tell();
-		if(el<=tell-HollowMatronRules.BRISTLE_LOCK && target!=null){turn(yawTo(target.position())+180,HollowMatronRules.TURN);aim=getYRot();}else face(aim);
-		var back=ahead(aim).scale(-1);var tail=position().add(back.scale(1.6)).add(0,1.6,0);
-		if(el<tell){
-			if(el%2==0)level.sendParticles(HAIR,tail.x,tail.y,tail.z,4,.5,.3,.5,.02);
-			if(el%3==0)sound(level,tail,SoundEvents.GRAVEL_HIT,.7F,1.4F+el*.02F);
-			return;
-		}
-		if(el==tell){
-			boolean wide=again==1;var f=ahead(aim);
-			for(var p:prey(level)){
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(HollowMatronRules.bristles(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY(),wide) && struck.add(p.getUUID())){
-					hit(level,p,HollowMatronRules.BRISTLE_DAMAGE,.7,position(),.15);
-					p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,HollowMatronRules.BRISTLE_WEAK,0,false,true),this);
-				}
-			}
-			double half=Math.toRadians(wide?HollowMatronRules.BRISTLE_WIDE:HollowMatronRules.BRISTLE_ANGLE);
-			for(int i=-5;i<=5;i++){
-				double a=Math.toRadians(aim+180)+i*half/5;
-				for(int j=1;j<=6;j++){double r=j*HollowMatronRules.BRISTLE_REACH/6;level.sendParticles(HAIR,getX()-Math.sin(a)*r,getY()+1.1,getZ()+Math.cos(a)*r,1,.1,.1,.1,0);}
-			}
-			sound(level,tail,SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),1.1F,1.6F);sound(level,tail,SoundEvents.SILVERFISH_AMBIENT,1.2F,1.4F);
-		}
-		if(roused() && again==0 && el>=tell+3){again=1;struck.clear();pose(HollowMatronRules.BRISTLE,0,HollowMatronRules.BRISTLE_AGAIN);return;}
-		if(el>=tell+HollowMatronRules.BRISTLE_OPEN)after(level,HollowMatronRules.BRISTLE,6);
-	}
 
 	/**
-	 * The snare. Abdomen thrown up, she shoots silk into the roof; rings close on the floor under her prey (and roused, ahead of whoever
+	 * The snare. Webbing grows under each player. Roused, she casts it ahead of whoever
 	 * runs) and a few about the hall; then clumps of web come down on them, holding fast whoever is still in one. Keep moving.
 	 */
 	private void snare(ServerLevel level,LivingEntity target){
@@ -824,12 +769,13 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			var n=it.next();long age=now-n.born();var at=n.at();
 			if(age<HollowMatronRules.SNARE_FALL){
 				double k=age/(double)HollowMatronRules.SNARE_FALL;
-				if(age%2==0)ring(level,at,HollowMatronRules.SNARE_RADIUS*(1.5-.5*k),SILK_DUST,14);
+				if(age==0)Omen.GOSSAMER.field(level,at,0,HollowMatronRules.SNARE_RADIUS,Height.FULL,0xF4BEF8,HollowMatronRules.SNARE_FALL+1,false);
 				if(age%3==0)level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST,SILK),at.x,at.y+6-5*k,at.z,3,.4,.2,.4,0);
 				continue;
 			}
 			sound(level,at,SoundEvents.WOOL_PLACE,1.2F,.7F);sound(level,at,SoundEvents.SLIME_SQUISH,.9F,.8F);Feels.sound(level,at,"aura_hollow_matron_splat",1.1F,.8F);
 			level.sendParticles(ParticleTypes.ITEM_COBWEB,at.x,at.y+.5,at.z,20,.7,.4,.7,.05);
+			Omen.GOSSAMER.field(level,at,0,HollowMatronRules.SNARE_RADIUS,Height.FULL,0xF4BEF8,7,true);
 			for(var p:prey(level))if(HollowMatronRules.snared(p.getX()-at.x,p.getY()-at.y,p.getZ()-at.z)){
 				hit(level,p,HollowMatronRules.SNARE_DAMAGE,0,at,0);
 				p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,HollowMatronRules.SNARE_ROOT,5,false,true),this);
@@ -848,7 +794,8 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			var at=c.at();
 			for(var p:prey)if(HollowMatronRules.sticks(p.getX()-at.x,p.getY()-at.y,p.getZ()-at.z))
 				p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,10,3,false,false),this);
-			if(now%4==0)level.sendParticles(ParticleTypes.ITEM_COBWEB,at.x,at.y+.1,at.z,2,HollowMatronRules.PATCH_RADIUS*.5,0,HollowMatronRules.PATCH_RADIUS*.5,0);
+			if((c.until()-now)%20<=1)Omen.GOSSAMER.field(level,at,0,HollowMatronRules.PATCH_RADIUS,Height.FLOOR,0xDFBAF1,
+				(int)Math.min(21,c.until()-now),false);
 		}
 	}
 
@@ -861,17 +808,16 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		if(el<tell){
 			if(el%2==0){
 				level.sendParticles(ParticleTypes.ITEM_COBWEB,getX(),getY()+1.5,getZ(),4,1,.6,1,.08);
-				ring(level,position(),HollowMatronRules.ROUSE_RADIUS,SILK_DUST,28);
-				ring(level,position(),HollowMatronRules.ROUSE_RADIUS*(1-el/(double)Math.max(1,tell)),VENOM,16);
 			}
 			if(el%6==0)sound(level,position(),SoundEvents.SPIDER_AMBIENT,1.2F,.5F+el*.01F);
 			if(el%9==0)Feels.sound(level,head(),"aura_hollow_matron_chitter",1.3F,.7F);
 			return;
 		}
 		if(el==tell){
+			Omen.VENOM.field(level,position(),0,HollowMatronRules.ROUSE_RADIUS,Height.FULL,0xC4ED60,7,true);
 			for(var p:prey(level))if(HollowMatronRules.blasts(p.getX()-getX(),p.getY()-getY(),p.getZ()-getZ()))
 				hit(level,p,HollowMatronRules.ROUSE_DAMAGE,1.6,position(),.6);
-			entityData.set(ROUSED,true);bar.setColor(BossEvent.BossBarColor.RED);
+			setRoused(true);
 			for(int i=0;i<6;i++){double a=i*Math.PI/3+random.nextDouble()*.5,r=2.5+random.nextDouble()*4;patch(level,position().add(Math.cos(a)*r,.5,Math.sin(a)*r));}
 			sound(level,position(),SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),1.8F,.6F);hiss(level,2,.8F);
 			level.sendParticles(ParticleTypes.ITEM_COBWEB,getX(),getY()+1,getZ(),60,2.5,1,2.5,.2);
@@ -892,7 +838,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	private boolean intact(){return pillar!=null && topOf(level(),pillar)>=top;}
 	private Vec3 pillarAt(){return new Vec3(pillar.getX()+.5,pillar.getY(),pillar.getZ()+.5);}
 	/** Off to the nearest standing pillar; false if none stands. */
-	private boolean haste(ServerLevel level){
+	boolean haste(ServerLevel level){
 		lastAmbush=level.getGameTime();
 		BlockPos best=null;int bestTop=-1;double far=Double.MAX_VALUE;
 		for(var foot:pillars){
@@ -950,7 +896,11 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		if(el<coil && target!=null)mark=new Vec3(target.getX(),floor,target.getZ());
 		if(!inHall(mark,0))mark=spot();
 		turn(yawTo(mark),24);
-		if(el==coil)Feels.sound(level,head(),"aura_hollow_matron_chitter",1.6F,.75F);
+		if(el==coil){
+			Feels.sound(level,head(),"aura_hollow_matron_chitter",1.6F,.75F);
+			Omen.GOSSAMER.field(level,mark,0,HollowMatronRules.PLUNGE_RADIUS,Height.FULL,0xEAB4FF,
+				HollowMatronRules.LURK_TELL+HollowMatronRules.PLUNGE_TICKS+1,false);
+		}
 		if(el>=coil){
 			var dust=new BlockParticleOption(ParticleTypes.FALLING_DUST,SILK);
 			level.sendParticles(dust,mark.x,getY()+1,mark.z,5,1.2,.4,1.2,0);
@@ -972,6 +922,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		Feels.sound(level,position(),"aura_hollow_matron_land",2F,.9F);
 		level.sendParticles(ParticleTypes.POOF,getX(),getY()+.2,getZ(),30,1.8,.1,1.8,.05);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB,getX(),getY()+.5,getZ(),24,1.6,.4,1.6,.05);
+		Omen.GOSSAMER.field(level,position(),0,HollowMatronRules.PLUNGE_RADIUS,Height.FULL,0xEAB4FF,7,true);
 		for(var p:prey(level))if(reaches(HollowMatronRules.PLUNGE,p))hit(level,p,HollowMatronRules.PLUNGE_DAMAGE,1.4,position(),.5);
 		spent(HollowMatronRules.PLUNGE_RECOVER);
 	}
@@ -1079,11 +1030,12 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		return HollowMatronRules.hits(move,dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY());
 	}
 	/** A blow landing on {@code p}, through part of its armour, knocking it {@code shove} away from {@code from} and {@code lift} up. */
-	private void hit(ServerLevel level,LivingEntity p,double damage,double shove,Vec3 from,double lift){
-		if(!GuardianBite.land(level,this,p,(float)damage,HollowMatronRules.PIERCE))return;
+	private boolean hit(ServerLevel level,LivingEntity p,double damage,double shove,Vec3 from,double lift){
+		if(!GuardianBite.land(level,this,p,(float)damage,HollowMatronRules.PIERCE))return false;
 		if(shove>0)p.knockback(shove,from.x-p.getX(),from.z-p.getZ(),level.damageSources().mobAttack(this),0);
 		if(lift>0)p.setDeltaMovement(p.getDeltaMovement().add(0,lift,0));
 		p.needsSync=true;
+		return true;
 	}
 	private Vec3 ahead(float yaw){double r=Math.toRadians(yaw);return new Vec3(-Math.sin(r),0,Math.cos(r));}
 
@@ -1158,7 +1110,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		// Mid-fight she comes back on her feet, whatever she was doing when the chunk unloaded.
 		if(in.getBooleanOr("matron_awake",false)){
 			pose(HollowMatronRules.WATCH,HollowMatronRules.GAP);setNoGravity(false);lastCut=0;
-			boolean r=in.getBooleanOr("matron_roused",false);entityData.set(ROUSED,r);bar.setColor(r?BossEvent.BossBarColor.RED:BossEvent.BossBarColor.WHITE);
+		setRoused(in.getBooleanOr("matron_roused",false));
 		}else{pose(HollowMatronRules.DORMANT,0);setNoGravity(true);}
 	}
 }

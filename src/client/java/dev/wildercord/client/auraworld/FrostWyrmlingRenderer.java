@@ -1,6 +1,7 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.FrostWyrmling;
+import dev.wildercord.aura.world.Glacier;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -19,7 +20,12 @@ public final class FrostWyrmlingRenderer extends EncounterRenderer<FrostWyrmling
         float lift=rise(move,t);
         s.glow=.45F+.16F*Mth.sin(s.ageInTicks*.18F);
         s.gaze=lift;
-        if(lift<1) {
+        var form=Glacier.of(move,e.fierce());
+        if(form!=null){
+            s.action=BeastRig.beat(form,t);
+            s.gaze=move==TAIL?0:.33F;
+            if(e.fierce())s.glow+=.26F;
+        } else if(lift<1) {
             s.action=new BeastRig.Action("bed",s.ageInTicks*.05F,1-lift*lift*(3-2*lift));
         } else if(move==SPRAWL || move==DAZED || move==RECOVER) {
             s.action=new BeastRig.Action("open",.84F+.08F*Mth.sin(t*.3F),Math.min(1,t/3));
@@ -29,7 +35,10 @@ public final class FrostWyrmlingRenderer extends EncounterRenderer<FrostWyrmling
             s.action=BeastRig.move(move,t,tell);
             if(move==POUNCE && t>tell) s.offset=(float)hop(t-tell);
             if(move==SHELL || move==ICEFALL || move==BREATH) s.glow=.71F+.22F*Mth.sin(t*.65F);
-            if(move==TAIL && e.side()<0)s.roll=Mth.sin(t/tell*Mth.PI)*7;
+            if(move==BREATH && t>=tell){
+                s.gaze=0;
+                s.glow=.86F+.1F*Mth.sin(t*.92F);
+            }
         }
     }
 }

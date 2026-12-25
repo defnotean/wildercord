@@ -18,6 +18,23 @@ public abstract class TimedGallery extends ScoreGallery {
         shot("hit_"+event);
     }
 
+    /** Countercheck selected moves from standing eye height. This is the
+     * observer's view, independent of the server-side dodge path. */
+    protected boolean eyeLevel() { return false; }
+
+    @Override protected void survey() {
+        if(!eyeLevel())return;
+        server(() -> camera(.43,0,7.4,0,1.15,.8));
+        if(action==null) {
+            until(() -> done || age()>=warning-5,140);
+            shot("sight_"+event);
+        }else for(int i=0;i<action.beats().size();i++){
+            int when=action.contact(i)-5;
+            until(() -> done || age()>=when,140);
+            shot("sight_"+action.clip()+"_"+i);
+        }
+    }
+
     protected abstract void step(int t);
 
     @Override protected final void reactive() {

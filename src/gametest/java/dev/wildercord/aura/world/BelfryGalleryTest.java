@@ -39,6 +39,7 @@ public final class BelfryGalleryTest extends TimedGallery {
         warden.begin(level,slot,target,false);
         camera(-8.3,4.9,14.35,0,2.05,2.6);
     }
+    @Override protected boolean eyeLevel(){return split || action==null;}
     @Override protected int move(){return ((DrownedBellWarden)actor).move();}
 
     @Override protected void step(int t){

@@ -61,7 +61,8 @@ public final class OmenGalleryTest extends CombatGallery {
             }
             // Walk down to eye height to see clearance over slabs, and
             // whether a crest still has depth from the side.
-            for(Omen material:List.of(Omen.SURGE,Omen.BRIAR,Omen.INK,Omen.STATIC,Omen.ECLIPSE,Omen.GALE)) {
+            for(Omen material:List.of(Omen.SURGE,Omen.BRIAR,Omen.INK,Omen.STATIC,Omen.ECLIPSE,Omen.GALE,
+                    Omen.GRAVE,Omen.LANTERN,Omen.APPARITION,Omen.ICE,Omen.GOSSAMER)) {
                 server(()->{
                     camera(-3.8,.24,6.2,0,.44,1.23);
                     int tint=switch(material) {

@@ -1,6 +1,7 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.HollowMatron;
+import dev.wildercord.aura.world.WebDance;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -30,7 +31,11 @@ public final class HollowMatronRenderer extends EncounterRenderer<HollowMatron> 
         web.length=0;
         float d=drop(move,t);
         s.glow=(e.roused()?.87F:.57F)+.13F*Mth.sin(s.ageInTicks*.16F);
-        if(d<1) {
+        var form=WebDance.of(move,e.roused());
+        if(form!=null){
+            s.action=BeastRig.beat(form,t);
+            if(move==BRISTLE)s.gaze=0;
+        } else if(d<1) {
             s.action=new BeastRig.Action("bed",s.ageInTicks*.05F,1-d*d*(3-2*d));
             web.length=(float)(e.anchor()-s.y);
         } else if(move==TUMBLE || move==STUCK || move==RECOVER) {

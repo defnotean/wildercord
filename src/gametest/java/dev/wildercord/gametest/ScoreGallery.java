@@ -46,6 +46,7 @@ public abstract class ScoreGallery extends CombatGallery {
                     shot("hit_"+pattern.clip()+"_"+i);
                 }
             } else if(hit) photograph();
+            else survey();
             until(() -> done,180);
             server(() -> {
                 leave();
@@ -56,6 +57,7 @@ public abstract class ScoreGallery extends CombatGallery {
 
     protected void leave() {}
     protected void photograph() {}
+    protected void survey() {}
     protected void reactive() { throw new AssertionError("Unexpected reactive move "+slot); }
     protected final int age() { return (int)(level.getGameTime()-began); }
     protected final void confirmed(boolean actual,String key) {

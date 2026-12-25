@@ -105,33 +105,27 @@ healed.
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Low Reap** | Crouched, spade scraping the ground | Swept at ankle height round its front. Jump it. |
-| **Hooking** | Crook drawn back, a soul-fire line running to you | Step off the line. If it misses, its crook is **snagged**, an opening. |
-| **Soul Wisps** | Lantern whirled over its hood | 3 wisps home in on you. Break line of sight and they gutter out. |
-| **Open Graves** | Spade raised, a closing ring under each player | Be out of your ring before it closes. Its spade sticks after, so strike. |
-| **Lantern Flare** | Hunched round its lantern as souls pour in | It flares out all round it, 4.5 blocks. Get clear. |
-| **Grave Earth** | Bent over its spade at its right foot | Earth is flung round you, each landing ringed. Step off the rings, or close in under it. |
-| **Backsweep** | Looks over its shoulder at whoever is behind | Its crook whips low behind it. Get to its flank. |
-| **Soul Breath** | Lantern raised to its hood, head cocked | A cone that turns the way its head leans. Go the other way, or round its back, where it takes a quarter more. Strike while it coughs after. |
+| **Low Reap** | Hands reach through the ground beneath a dragging blade. | Jump the spade, then duck the crook that follows at head height. |
+| **Hooking** | Chains draw taut under the lifted crook. | Step sideways. An empty hook snags in the earth. Press the attack while the Bearer tugs it free. |
+| **Soul Wisps** | Lantern whirling overhead. | Three pale fires follow you. Get behind stone to break their sight. |
+| **Open Graves** | The spade strikes the ground. Fingers break through the earth at your feet. | Clear the hands before they close and fling you into the air. |
+| **Lantern Flare** | Blue fire gathers tight around the lamp. | Back off the first flare, then jump the wave of ghosts or move back inside it. |
+| **Grave Earth** | Bent over the spade, lifting clods. | Follow the shadows of the airborne clods. Move away from the hands beneath them. |
+| **Parting Glance** | Flame creeps around behind the Bearer. | Stay off its back. Slip between the two chains reaching from behind. |
+| **Dirge** | Pale faces appear on one side. | Pass through the first opening as fire takes the other side. Sidestep the final breath straight ahead. |
 
-- It takes less from the front. Spent, snagged, stuck or coughing, it takes a third more, and 40% more while snagged.
-- It fades to smoke from some blows and can't be touched until it's back. Hurt too fast, it drifts away out of reach.
+- Give it room when it turns to smoke. Strike after a missed hook or when the spade sticks.
+- The back and sides are easier to hurt. Watch for the flare behind it.
 
 ### Half beaten
 
-**Rite of Candles.** It stands in a long rite while the candles flare and the field goes dark, taking only half. Be away
-from it before the burst, then jump the ring of fire that rolls out across the field. Then it fights on roused:
+**Rite of Candles.** As the flames gather, run at least six blocks away. Jump the fire that follows the blast.
 
-- One move can run straight into another.
-- Its reap sweeps back the way it came, and it throws its hook twice.
-- More wisps, 5 at a time.
-- A grave opens where you're going, not just where you stand.
-- A ring of fire rolls out after its flare, and a second fan of earth follows the first.
-- Its breath lasts longer and sweeps back across.
+- A hand rises where you began Low Reap. The crook can try a second time after a miss.
+- Five wisps follow you. A second grave can open where you are headed and a second fan of clods lands in the gaps.
+- Duck under the raised flames at the end of Lantern Flare. Jump the ground burst after Parting Glance. Dirge finishes with four low paths of flame at your starting place.
 
-**Lights Out**, roused only. It snuffs its lantern and the field goes dark. Then it stands up behind one player after
-another, its lantern glimmering low, and reaps, three rounds of it. Turn round and strike it as it glimmers, and its
-lantern flares back up.
+**Lights Out.** The candles go dark. The Bearer appears behind you three times. Each glimmer fixes the direction of the next cut. Listen for the chain and move away from the faces in the earth before it swings. The lantern returns after the third ambush.
 
 ### What it gives
 
@@ -149,34 +143,27 @@ spider waits. Come within about 13 blocks and she rises.
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Biting** | Reared back, fangs dripping, settling a line | Sidestep. A bite poisons for 3 seconds. If she misses, her **fangs stick fast** and her face is bare: half again as much damage. |
-| **Scything** | Forelegs raised and drawn back | Swept across at chest height. Crouch under it or step back. |
-| **Spitting** | Head down, fangs pumping | A glob of web: Slowness III for 3 seconds and a sticky floor. Step aside. |
-| **Leaping** | Crouched, a closing ring marking the spot | Get out of the ring. She lies spent after. |
-| **Drumming** | Reared, forelegs drumming faster and faster | A ring of dust runs out along the floor. Jump it. She's low and open after. |
-| **Casting her thread** | Abdomen curled under, head low | A thread shoots along a line and **hauls in** whoever it catches. Step off the line. Caught, two blows snap it and she reels. |
-| **Bristling** | Raised abdomen swung at whoever is behind | Stinging hairs fly out in a cone behind her: Weakness for 4 seconds. Get to her side. Her abdomen is bare after: strike her rear for nearly double. |
-| **Raining silk** | Abdomen thrown up at the roof | Rings close under everyone and round the hall, and clumps of web drop, holding you fast for 2 seconds. Keep moving. |
+| **Biting** | Two strands close in from either side. | Step between the pincers, then slip sideways before the poisoned fangs close. A missed bite leaves her **fangs stuck fast**. |
+| **Cross Stitch** | The first web hangs at head height. | Crouch under the first scythe and jump the low one that follows. |
+| **Spitting** | Small knots float into the flight path. | Slip out of the path or shelter behind stone. A hit slows you and a miss leaves sticky silk on the floor. |
+| **Leaping** | Silk spreads beneath you as the legs fold. | Move out of the web before she lands. Punish her as she recovers. |
+| **Drumming** | Her front legs pound the floor and disturb the silk. | Jump the travelling wave of earth. |
+| **Casting her thread** | A single plait hangs between the fangs and the target. | Step away before she throws it. Two blows on the Matron break a tether. A pillar can block it. |
+| **Bristling** | Barbs lift on either side of her abdomen. | Cross the gap between the fans, then leave the gap as she fires down the middle. |
+| **Raining silk** | Clumps gather on the roof and new webs appear underfoot. | Leave the web before the clump drops. The silk stays sticky for five seconds. |
 
-- She takes less from the front and a little more from behind.
+- Her face normally turns blows. Punish a stuck bite and the soft abdomen.
 - She skitters away from some blows. Hurt too fast, she backs off.
 
-**Up the silk.** Once she's down to 70% health, and every 26 seconds after, she makes for a silk pillar and climbs it,
-waking her brood: two cave spiders, one more for each extra player, up to five. Then she **plunges** on one player, with
-dust falling where she'll land. Get out from under it. Three strikes on her pillar's silk bring her down: she falls and
-lies stunned about 3.5 seconds, the best time to strike.
+**Up the silk.** Once she reaches 70% health, she can make for a silk pillar every 26 seconds. She climbs high and wakes her brood, starting with two cave spiders and adding one per extra player up to five. Watch the dust and webbing under her prey. Leave the web before she plunges. Three strikes on her pillar while she climbs or hangs there cut her down. She lands hard and lies stunned for about three and a half seconds.
 
 ### Half beaten
 
-She hunches quivering, silk streaming up off her, with a ring marking how far the blast will reach. Get out of the ring.
-She throws herself wide, flinging everyone back and leaving web all about. Then she fights on roused:
+She hunches quivering and her venom stains the floor. Leave the stain before the blast. Six sticky patches remain.
 
-- One move can run straight into another.
-- She swings her scythe back the way it came.
-- Three globs of web in a fan, and two rings of drumming.
-- A second, wider flick of hairs.
-- A longer lunge.
-- More web, some of it laid ahead of anyone running.
+- A low rake follows the bite. Jump it. Cross Stitch ends in an X where you first stood.
+- She spits three globs in a fan and drums twice. Duck the last spray of barbs.
+- She can link two moves. Silk falls ahead of running players as well as where they stood.
 
 ### What it gives
 
@@ -236,33 +223,25 @@ about 12 blocks of the hoard and it wakes.
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Biting** | Neck coiled in an S, frost steaming from its jaws | It lunges and snaps 5.5 blocks out. Sidestep. |
-| **Sweeping** | Looks over its shoulder, tail raised, fin frosting | A low lash through everywhere but its front. Jump it. |
-| **Wing Gale** | Wings mantled forward and cupped | Three beats, each a gale that shoves you. Get to its side, or crouch and take only a quarter of the shove. |
-| **Frost Breath** | Head high, chest aglow, ice pillars rising beside you | A beam sweeps across the hall, 10 blocks out, chilling and slowing. Hide behind a pillar or get behind it. |
-| **Pouncing** | Crouched, rump wiggling | Three hops, each landing marked, the last widest. Keep moving sideways. |
-| **Diving** | Hanging under the dome, a pale line drawn to you | When the line flares it dives down it and skids on. Step off the line. It lies **sprawled** 1.5 seconds after, belly bare (a third more). |
-| **Tobogganing** | Head low, it breathes a strip of ice at you and turns its back | It slides down the strip tail first. Get off the strip. It lies sprawled on its side after. |
-| **Icefall** | Reared back, head up to the dome | Icicles fall on frost marks by you, three for each player. Keep moving. Its belly is bare throughout. |
+| **Crossbite** | Its claws draw in and the snow to one side pales. | Dodge the hook. The jaws cross the first step at a diagonal. Move past the shoulder before they close. |
+| **Sweeping** | Its tail rises and snow gathers behind it. | Jump the low sweep. Crouch if the plume of sleet catches you in front. |
+| **Downburst** | Both wings cup the snow in front of it. | The first gust pulls you in. Take the gap between the next two, then duck under the wind that fills the gap. |
+| **Frost Breath** | Two pillars burst from the ice. The first patch to freeze gives away the starting side. | Hide behind a pillar or get behind the drake. The frost sweeps across the whole fan. |
+| **Pouncing** | Its haunches bunch up and ice forms underfoot. | Keep moving through three landings. The last breaks a larger patch. |
+| **Diving** | The drake hangs overhead. A patch of snow hardens to crystal. | Move sideways. The frozen track continues beyond the impact. Strike the exposed belly after the skid. |
+| **Tobogganing** | A strip of ice forms and the drake turns tail first. | Get off the strip and attack when it sprawls. |
+| **Icefall** | Icicles shake loose above little frost blooms. | Keep moving until the last icicle breaks. |
 
-- It takes less from the front. Its flanks take full damage, and recovering after a move it takes a third more.
+- Its flanks take full damage. Hit them while the drake recovers for a third more.
 - It hops aside from some blows. Hurt too fast, it beats away across the hall.
 
 ### Half beaten
 
-**Ice Shell.** It wraps its wings round itself in a glowing, cracking shell and takes only a fifth. Then it bursts out
-across a white ring (get clear), a frost ring rolls out across the hall (jump it), and it stands dazed 2 seconds, taking
-40% more. Then it fights on fierce:
+**Ice Shell.** The drake wraps its wings around itself. Run clear of the shattering shell and jump the frost wave. The drake stands dazed for two seconds and takes 40% more damage.
 
-- One move can run straight into another.
-- It bites twice.
-- One more hop to its pounce and one more beat to its gale.
-- Its breath sweeps back the other way.
-- More icicles, five for each player.
-
-**Rime Lances**, fierce only. It rears and slams its forefeet down, and cracks race out across the floor, one of them
-straight at each player. Lances burst up along every crack out to 14 blocks and fling you up. Step off the crack. Its
-belly is bare while it does.
+- Its moves can run straight into one another. A crystal erupts where you stood at the start of Crossbite. Ice forks behind its tail after the plume.
+- A low gust finishes Downburst. Jump it or stay close. Expect four pounces, a return sweep of its breath and five falling icicles per player.
+- **Rime Lances** begin with six rays of crystal. Step back onto the first rays as they melt. The next six rise in the gaps. For the last eruption, stay between four and seven blocks from the centre. Its belly is exposed.
 
 ### What it gives
 

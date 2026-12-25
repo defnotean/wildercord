@@ -1,5 +1,11 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
+import dev.wildercord.combat.StrikeCue;
+import dev.wildercord.combat.StrikeField;
+import dev.wildercord.combat.ChargePath;
 import dev.wildercord.aura.arts.ArtBlocks;
 import dev.wildercord.cast.BlockFx;
 import dev.wildercord.cast.MoveDeck;
@@ -8,7 +14,6 @@ import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -38,12 +43,10 @@ import java.util.*;
  * bar comes up. The hall going quiet sends it back to its mound, healed. The hall is its own: anything hostile in it, it freezes
  * where it stands.
  * <p>
- * On its feet it never makes the same move twice running, and each has its own tell. Neck coiled back in an S, it lunges and snaps.
- * Looking back over its shoulder with its tail raised, it whips the tail round low through everything but its front. Wings mantled
- * forward, it beats up gale after gale of snow that shoves everyone before it. Head drawn high and chest aglow, it raises pillars of
- * ice by its prey and sweeps its breath across the hall. Rump wiggling in a crouch, it bounds after its prey in a string of hops.
- * It beats up under the dome, draws a frost line on the floor and dives down it, skidding into a sprawl. It breathes a glazed strip
- * along the floor, turns its back and toboggans tail first down it. It roars at the dome and the icicles come down on frost marks.
+ * Crosses its steps to bite, sweeps powder off the ice with its tail and draws adventurers into a downburst.
+ * Ice pillars can shelter a challenger from the sweeping breath. Glassy scales form under its landing spots, above
+ * icicles and along the glazed path where it dives and skids. Once unbound, its forefeet summon two interlocking
+ * crowns of rime followed by a third eruption centred on its own feet.
  * It hops aside out from under some blows, and hurt too fast it beats away back across the hall.
  * <p>
  * Half beaten it wraps itself in its wings in a shell of ice that closes over it, bursts out in a ring of frost, and fights on
@@ -79,15 +82,17 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	private final MoveDeck deck=new MoveDeck(FrostWyrmlingRules.MEMORY);
 	private int links;
 	/** Half beaten and out of its shell: quicker, and its moves run into one another. */
-	private boolean fierce;
+	private static final EntityDataAccessor<Boolean> FIERCE=SynchedEntityData.defineId(FrostWyrmling.class,EntityDataSerializers.BOOLEAN);
+	public boolean fierce(){return entityData.get(FIERCE);}
+	void setFierce(boolean value){
+		entityData.set(FIERCE,value);
+		bar.setColor(value?BossEvent.BossBarColor.WHITE:BossEvent.BossBarColor.BLUE);
+	}
 	/** Whoever this blow has already struck. */
 	private final Set<UUID> struck=new HashSet<>();
 	/** The ice pillars it raised for its breath. */
 	private final List<Vec3> pillars=new ArrayList<>();
-	/** Rime Lances: where its forefeet came down, the yaws of the lines it sent out, and who a lance has already flung this time. */
-	private Vec3 slam=Vec3.ZERO;
-	private float[] lanes=new float[0];
-	private final Set<UUID> lanced=new HashSet<>();
+	private EncounterExchange dance;
 	/** Hurt taken lately, fading; enough of it sends it beating away. */
 	private double stung;
 	/** A ring of frost running out along the floor from where it burst its shell. */
@@ -123,6 +128,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b){
 		super.defineSynchedData(b);b.define(MOVE,FrostWyrmlingRules.DORMANT);b.define(BEGAN,0L);b.define(TELL,0);b.define(SIDE,0);
+		b.define(FIERCE,false);
 	}
 	@Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(MOVE.equals(key))refreshDimensions();}
 	@Override protected EntityDimensions getDefaultDimensions(Pose pose){return move()==FrostWyrmlingRules.DORMANT?CURLED:STANDING;}
@@ -134,6 +140,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 
 	private void pose(int move,int ticks){pose(move,ticks,0);}
 	private void pose(int move,int ticks,int tell){
+		dance=null;
 		int was=move();entityData.set(MOVE,move);entityData.set(BEGAN,level().getGameTime());entityData.set(TELL,tell);left=ticks;getNavigation().stop();
 		if(was!=move)refreshDimensions();
 		// Only a dive keeps it up on its wings.
@@ -144,7 +151,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	/** Curled up again on its mound, whole, and calm again. */
 	private void curlUp(){
 		pose(FrostWyrmlingRules.DORMANT,0);hold();setHealth(getMaxHealth());setTarget(null);bar.removeAllPlayers();quiet=0;
-		fierce=false;bar.setColor(BossEvent.BossBarColor.BLUE);deck.clear();Arrays.fill(lastMade,-9999);links=0;waves.clear();thaw();pillars.clear();
+		setFierce(false);deck.clear();Arrays.fill(lastMade,-9999);links=0;waves.clear();thaw();pillars.clear();
 	}
 	/** The icicles still hanging or falling, gone. */
 	private void thaw(){for(var i:icicles)if(i.ice!=null && !i.ice.isRemoved())i.ice.discard();icicles.clear();}
@@ -266,16 +273,13 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		}
 		stung*=FrostWyrmlingRules.STING_FADE;
 		var target=getTarget();
-		switch(move()){
-			case FrostWyrmlingRules.BITE->bite(level,target);
-			case FrostWyrmlingRules.TAIL->tail(level);
-			case FrostWyrmlingRules.GALE->gale(level,target);
+		if(dance!=null)breakIce(level,target);
+		else switch(move()){
 			case FrostWyrmlingRules.BREATH->breath(level,target);
 			case FrostWyrmlingRules.POUNCE->pounce(level,target);
 			case FrostWyrmlingRules.DIVE->dive(level,target);
 			case FrostWyrmlingRules.SLIDE->toboggan(level);
 			case FrostWyrmlingRules.ICEFALL->icefall(level);
-			case FrostWyrmlingRules.LANCES->lances(level,target);
 			case FrostWyrmlingRules.SHELL->shell(level);
 			case FrostWyrmlingRules.BOUND->{face(aim);move(MoverType.SELF,new Vec3(slide.x,-.3,slide.z));setDeltaMovement(Vec3.ZERO);if(--left<=0)pose(FrostWyrmlingRules.WATCH,2);}
 			case FrostWyrmlingRules.RECOVER->{still();if(since()%12==6){var h=head();level.sendParticles(ParticleTypes.CLOUD,h.x,h.y-.3,h.z,3,.2,.05,.2,.01);}if(--left<=0)pose(FrostWyrmlingRules.WATCH,gap());}
@@ -305,15 +309,15 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		if(left<=0){
 			long now=level.getGameTime();
 			int pick;
-			if(FrostWyrmlingRules.shells(getHealth(),getMaxHealth(),fierce))pick=FrostWyrmlingRules.SHELL;
+			if(FrostWyrmlingRules.shells(getHealth(),getMaxHealth(),fierce()))pick=FrostWyrmlingRules.SHELL;
 			else{
 				long[] since=new long[lastMade.length];
 				for(int i=0;i<since.length;i++)since[i]=now-lastMade[i];
-				pick=FrostWyrmlingRules.choose(deck,d,yawTo(target.position())-getYRot(),target.getY()-getY(),since,fierce,random.nextDouble());
+				pick=FrostWyrmlingRules.choose(deck,d,yawTo(target.position())-getYRot(),target.getY()-getY(),since,fierce(),random.nextDouble());
 				// A long chase ends in bounds, or the icicles, from wherever it got to.
 				if(pick<0 && chased>=60 && d>=5){
-					if(since[FrostWyrmlingRules.POUNCE]>=FrostWyrmlingRules.rest(FrostWyrmlingRules.POUNCE,fierce)/2)pick=FrostWyrmlingRules.POUNCE;
-					else if(since[FrostWyrmlingRules.ICEFALL]>=FrostWyrmlingRules.rest(FrostWyrmlingRules.ICEFALL,fierce)/2)pick=FrostWyrmlingRules.ICEFALL;
+					if(since[FrostWyrmlingRules.POUNCE]>=FrostWyrmlingRules.rest(FrostWyrmlingRules.POUNCE,fierce())/2)pick=FrostWyrmlingRules.POUNCE;
+					else if(since[FrostWyrmlingRules.ICEFALL]>=FrostWyrmlingRules.rest(FrostWyrmlingRules.ICEFALL,fierce())/2)pick=FrostWyrmlingRules.ICEFALL;
 				}
 			}
 			if(pick>=0){links=0;begin(level,pick,target,false);return;}
@@ -325,27 +329,31 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	}
 
 	/** Start {@code move} at {@code target}; {@code chained} when it runs straight on into it from another, fierce. */
-	private void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
+	void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
 		lastMade[move]=level.getGameTime();deck.played(move);chased=0;struck.clear();
 		if(target!=null)aim=yawTo(target.position());
+		var form=Glacier.of(move,fierce());
+		if(form!=null && target!=null){
+			if(move==FrostWyrmlingRules.TAIL)aim=getYRot();
+			face(aim);still();pose(move,form.duration(),form.contact(0));
+			dance=new EncounterExchange(form,level,this,target,spot(),32,0x72EAFF,ahead(aim));
+			if(move==FrostWyrmlingRules.LANCES)roar(level,1.8F,.85F);
+			else Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.3F,1);
+			return;
+		}
 		switch(move){
-			case FrostWyrmlingRules.BITE->{pose(move,0,FrostWyrmlingRules.BITE_TELL);Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.1F,1.2F);}
-			case FrostWyrmlingRules.TAIL->{
-				aim=getYRot();
-				// It sweeps round from the far side, so the tail comes at its prey round behind it.
-				double s=target==null?1:FrostWyrmlingRules.wrap(yawTo(target.position())-aim);
-				entityData.set(SIDE,s>=0?-1:1);pose(move,0,fierce?FrostWyrmlingRules.TAIL_TELL_FIERCE:FrostWyrmlingRules.TAIL_TELL);
-				Feels.sound(level,position(),"aura_frost_wyrmling_snarl",1,1.1F);
-			}
-			case FrostWyrmlingRules.GALE->{pose(move,0,FrostWyrmlingRules.GALE_TELL);Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.3F,.85F);Feels.sound(level,position().add(0,2,0),"aura_frost_wyrmling_wing",1.2F,.7F);}
 			case FrostWyrmlingRules.BREATH->{entityData.set(SIDE,random.nextBoolean()?1:-1);pillars.clear();pose(move,0,FrostWyrmlingRules.BREATH_TELL);Feels.sound(level,head(),"aura_frost_wyrmling_breath",1.4F,.7F);}
 			case FrostWyrmlingRules.POUNCE->{pose(move,0,FrostWyrmlingRules.POUNCE_TELL);Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.4F,1);}
 			case FrostWyrmlingRules.DIVE->{from=position();to=position();pose(move,0,FrostWyrmlingRules.DIVE_TELL);Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.5F,.9F);}
-			case FrostWyrmlingRules.SLIDE->{glide=ahead(aim);pose(move,0,FrostWyrmlingRules.SLIDE_TELL);Feels.sound(level,head(),"aura_frost_wyrmling_breath",1.4F,1.1F);}
+			case FrostWyrmlingRules.SLIDE->{
+				glide=ahead(aim);pose(move,0,FrostWyrmlingRules.SLIDE_TELL);
+				ChargePath.warn(level,this,glide,-.3,FrostWyrmlingRules.SLIDE_REACH+FrostWyrmlingRules.SLIDE_RADIUS,
+					FrostWyrmlingRules.SLIDE_RADIUS,Omen.ICE,0x89DFF3,tell()+6);
+				Feels.sound(level,head(),"aura_frost_wyrmling_breath",1.4F,1.1F);
+			}
 			case FrostWyrmlingRules.ICEFALL->{pose(move,0,FrostWyrmlingRules.ICEFALL_TELL);roar(level,1.9F,.7F);sound(level,position(),SoundEvents.LIGHTNING_BOLT_THUNDER,.7F,.5F);}
-			case FrostWyrmlingRules.LANCES->{pose(move,0,FrostWyrmlingRules.LANCE_TELL);roar(level,1.8F,.85F);}
 			case FrostWyrmlingRules.SHELL->{
-				fierce=true;bar.setColor(BossEvent.BossBarColor.WHITE);pose(move,0,FrostWyrmlingRules.SHELL_TELL);roar(level,2F,.7F);
+				setFierce(true);pose(move,0,FrostWyrmlingRules.SHELL_TELL);roar(level,2F,.7F);
 				Feels.sound(level,position().add(0,2,0),"aura_frost_wyrmling_wing",1.6F,.6F);
 			}
 			default->{}
@@ -354,119 +362,93 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	/** Done with {@code move}: fierce, maybe straight on into another; otherwise spent for {@code recover} ticks, longer after a run. */
 	private void after(ServerLevel level,int move,int recover){
 		var target=getTarget();
-		if(fierce && target!=null && links<FrostWyrmlingRules.CHAIN_MOST){
+		if(fierce() && target!=null && links<FrostWyrmlingRules.CHAIN_MOST){
 			int next=FrostWyrmlingRules.chain(move,distanceTo(target),random.nextDouble());
 			if(next>=0 && level.getGameTime()-lastMade[next]>=FrostWyrmlingRules.rest(next,true)/2){links++;begin(level,next,target,true);return;}
 		}
 		spent(links>0?recover+FrostWyrmlingRules.CHAIN_REST:recover);links=0;
 	}
 
-	/**
-	 * Neck coiled back low in an S through the tell, jaws parting with frost steaming off them, turning after its prey until just
-	 * before; then a lunge and its jaws snapped shut on whatever is in front of it. Fierce, it gathers itself and snaps again, aimed
-	 * afresh: a sidestep takes it out of the line, and it has to be taken twice.
-	 */
-	private void bite(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell(),again=tell+FrostWyrmlingRules.BITE_HOLD+FrostWyrmlingRules.BITE_AGAIN;
-		boolean second=fierce && el>tell+FrostWyrmlingRules.BITE_HOLD;
-		long snap=second?again:tell;
-		if(target!=null && el<snap-3 && (el<tell || second))aim=turned(aim,yawTo(target.position()),8);
-		face(aim);still();
-		if(el<snap && el%3==0){var h=head();level.sendParticles(ParticleTypes.CLOUD,h.x,h.y-.4,h.z,1,.1,.05,.1,.005);level.sendParticles(ParticleTypes.SNOWFLAKE,h.x,h.y-.4,h.z,2,.15,.1,.15,.01);}
-		if(el==snap-4 && second)Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1F,1.35F);
-		if(el==snap || el==snap+1){
-			if(el==snap)struck.clear();
-			var f=ahead(aim);move(MoverType.SELF,new Vec3(f.x*FrostWyrmlingRules.BITE_LUNGE/2,-.3,f.z*FrostWyrmlingRules.BITE_LUNGE/2));setDeltaMovement(Vec3.ZERO);
-		}
-		if(el==snap+1){
-			var h=head().add(ahead(aim).scale(1.2));
-			Feels.sound(level,h,"aura_frost_wyrmling_bite",1.4F,.9F+random.nextFloat()*.2F);
-			level.sendParticles(ParticleTypes.SNOWFLAKE,h.x,h.y-.6,h.z,12,.4,.3,.4,.05);
-			level.sendParticles(ParticleTypes.ITEM_SNOWBALL,h.x,h.y-.6,h.z,6,.3,.2,.3,.08);
-			var f=ahead(aim);
+	private void breakIce(ServerLevel level,LivingEntity target){
+		still();face(aim);
+		int move=move();
+		var blow=dance.advance(level,this,target,since());
+		if(blow!=null){
+			double base=switch(move){
+				case FrostWyrmlingRules.TAIL->FrostWyrmlingRules.TAIL_DAMAGE;
+				case FrostWyrmlingRules.GALE->FrostWyrmlingRules.GALE_DAMAGE*1.76;
+				case FrostWyrmlingRules.LANCES->FrostWyrmlingRules.LANCE_DAMAGE;
+				default->FrostWyrmlingRules.BITE_DAMAGE;
+			};
+			boolean spines=move==FrostWyrmlingRules.LANCES;
+			if(spines){
+				Feels.sound(level,position(),"aura_frost_wyrmling_lance",1.65F,.74F+blow.index()*.17F);
+				growLances(level,blow.cue());
+			}else if(move==FrostWyrmlingRules.GALE)Feels.sound(level,head(),"aura_frost_wyrmling_wing",1.6F,.7F+blow.index()*.2F);
+			else if(move==FrostWyrmlingRules.BITE)Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.4F,.8F+blow.index()*.25F);
+			else sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.87F,.68F+blow.index()*.22F);
 			for(var p:prey(level)){
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(!struck.contains(p.getUUID()) && FrostWyrmlingRules.bitten(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY())){struck.add(p.getUUID());hit(level,p,FrostWyrmlingRules.BITE_DAMAGE,.9,position(),.4);}
+				if(!blow.hits(p) || !hasLineOfSight(p))continue;
+				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				blow.impact(this,p);
+				if(spines)p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,FrostWyrmlingRules.BREATH_SLOW,1,false,true),this);
 			}
 		}
-		if(el>=(fierce?again:tell)+FrostWyrmlingRules.BITE_HOLD)after(level,FrostWyrmlingRules.BITE,FrostWyrmlingRules.BITE_RECOVER);
+		if(--left>0)return;
+		after(level,move,switch(move){
+			case FrostWyrmlingRules.TAIL->FrostWyrmlingRules.TAIL_RECOVER;
+			case FrostWyrmlingRules.GALE->FrostWyrmlingRules.GALE_RECOVER;
+			case FrostWyrmlingRules.LANCES->FrostWyrmlingRules.LANCE_RECOVER;
+			default->FrostWyrmlingRules.BITE_RECOVER;
+		});
+	}
+
+	/** Raise the visible crown on the very axes that were tested.
+	 * Keep the first stars short lived so the next gaps remain readable. */
+	private void growLances(ServerLevel level,StrikeCue cue){
+		for(var area:cue.field().areas()){
+			if(area instanceof StrikeField.Lane arm){
+				for(int j=0;j<5;j++){
+					double t=.05+.22*j;
+					var base=cue.point(arm.x()+(arm.endX()-arm.x())*t,arm.z()+(arm.endZ()-arm.z())*t,0);
+					icicle(level,base,1.15F+.29F*j,9);
+				}
+			}else if(area instanceof StrikeField.Band ring){
+				int count=ring.inner()==0?8:19;
+				double r=ring.inner()*.46+ring.outer()*.54;
+				for(int j=0;j<count;j++){
+					double a=j*2*Math.PI/count;
+					icicle(level,cue.point(Math.cos(a)*r,Math.sin(a)*r,0),j%2==0?3.19F:2.21F,15);
+				}
+			}
+		}
+	}
+
+	private void icicle(ServerLevel level,Vec3 base,float height,int stay){
+		if(!inHall(base,-.5))return;
+		var at=new Vec3(base.x,floor(level,base.x,base.y+.4,base.z)-.26,base.z);
+		var dir=at.subtract(position()).multiply(1,0,1).normalize();
+		BlockFx.shard(level,at,height,.86F,dir.x,dir.z,.22F,stay);
 	}
 	/**
-	 * Crouched and looking back over its shoulder through the tell, tail raised and curled, frost gathering on the fin at its tip;
-	 * then whipped round low from the far side through everything but its front. Jump it.
-	 */
-	private void tail(ServerLevel level){
-		face(aim);still();
-		long el=since();int tell=tell(),side=side();
-		var f=ahead(aim);
-		if(el<tell){
-			if(el%2==0){var tip=position().subtract(f.scale(3.2)).add(0,1.8,0);level.sendParticles(ParticleTypes.SNOWFLAKE,tip.x,tip.y,tip.z,2,.2,.2,.2,.01);level.sendParticles(PALE,tip.x,tip.y,tip.z,1,.15,.15,.15,0);}
-			return;
-		}
-		int k=(int)(el-tell)+1;
-		if(k==1)Feels.sound(level,position().subtract(f.scale(2.6)),"aura_frost_wyrmling_tail",1.5F,.85F+random.nextFloat()*.15F);
-		if(k<=FrostWyrmlingRules.TAIL_TICKS){
-			double was=FrostWyrmlingRules.tail(side,k-1),now=FrostWyrmlingRules.tail(side,k);
-			for(int j=0;j<=4;j++){
-				var dir=ahead((float)(aim+was+(now-was)*j/4));
-				for(double r=1.5;r<=FrostWyrmlingRules.TAIL_REACH;r+=1.3)level.sendParticles(j%2==0?ParticleTypes.SNOWFLAKE:PALE,getX()+dir.x*r,getY()+.35,getZ()+dir.z*r,1,.08,.05,.08,.01);
-			}
-			for(var p:prey(level)){
-				if(struck.contains(p.getUUID()))continue;
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(!FrostWyrmlingRules.lashed(side,k,yawTo(p.position())-aim,Math.sqrt(dx*dx+dz*dz),p.getY()-getY()))continue;
-				struck.add(p.getUUID());
-				hit(level,p,FrostWyrmlingRules.TAIL_DAMAGE,1.4,position(),.3);
-			}
-		}
-		if(k>=FrostWyrmlingRules.TAIL_TICKS+2)after(level,FrostWyrmlingRules.TAIL,FrostWyrmlingRules.TAIL_RECOVER);
-	}
-	/**
-	 * Reared a little through the tell with its wings mantled forward and cupped, snow swirling up round it; then beaten down again
-	 * and again, each beat a gale of snow along its aim that stings and shoves everyone before it (fierce, one beat more). Get round
-	 * to its side, or crouch into the wind.
-	 */
-	private void gale(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell(),beats=fierce?FrostWyrmlingRules.GALE_BEATS_FIERCE:FrostWyrmlingRules.GALE_BEATS;
-		if(target!=null && (el<tell-3 || el>tell))aim=turned(aim,yawTo(target.position()),el<tell?8:3);
-		face(aim);still();
-		if(el<tell){if(el%2==0)level.sendParticles(ParticleTypes.SNOWFLAKE,getX(),getY()+1.5,getZ(),6,2,1,2,.04);return;}
-		long k=el-tell;
-		if(k%FrostWyrmlingRules.GALE_EVERY==0 && k/FrostWyrmlingRules.GALE_EVERY<beats){
-			struck.clear();
-			var f=ahead(aim);
-			Feels.sound(level,position().add(0,2,0),"aura_frost_wyrmling_wing",1.7F,.8F+random.nextFloat()*.15F);
-			sound(level,position().add(f.scale(2)),SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),1.2F,.7F);
-			for(int i=0;i<36;i++){
-				double sp=(random.nextDouble()-.5)*1.6;
-				level.sendParticles(i%3==0?ParticleTypes.POOF:ParticleTypes.SNOWFLAKE,getX()+f.x*1.5,getY()+.4+random.nextDouble()*2,getZ()+f.z*1.5,0,f.x-f.z*sp,.02,f.z+f.x*sp,.9);
-			}
-			for(var p:prey(level)){
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(struck.contains(p.getUUID()) || !FrostWyrmlingRules.gusted(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY()))continue;
-				struck.add(p.getUUID());
-				hit(level,p,FrostWyrmlingRules.GALE_DAMAGE,0,position(),0);
-				double shove=FrostWyrmlingRules.GALE_SHOVE*(p.isShiftKeyDown()?FrostWyrmlingRules.GALE_CROUCH:1);
-				p.knockback(shove,-f.x,-f.z,level.damageSources().mobAttack(this),0);p.needsSync=true;
-			}
-		}
-		if(k>=(beats-1)*FrostWyrmlingRules.GALE_EVERY+4)after(level,FrostWyrmlingRules.GALE,FrostWyrmlingRules.GALE_RECOVER);
-	}
-	/**
-	 * Head drawn back high through the tell, chest swelling and aglow, turning after its prey until just before; as it draws breath
-	 * two pillars of ice burst up either side of its prey (fierce, a third off to one side). Then a beam of frost swept from one side
-	 * of the hall to the other (fierce, and back), chilling, slowing and freezing whoever it crosses. Get behind a pillar, or behind it.
+	 * Head drawn back high with its chest aglow and its line of sight locked. When it draws breath,
+	 * two pillars of ice burst up either side of its prey (fierce(), a third off to one side). Then a beam of frost swept from one side
+	 * of the hall to the other (fierce(), and back), chilling, slowing and freezing whoever it crosses. Get behind a pillar, or behind it.
 	 */
 	private void breath(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell(),dir=side(),passes=fierce?2:1;
-		if(target!=null && el<tell-4)aim=turned(aim,yawTo(target.position()),12);
+		long el=since();int tell=tell(),dir=side(),passes=fierce()?2:1;
 		face(aim);still();
 		if(el==2 && target!=null){
 			var f=ahead(yawTo(target.position()));var r=new Vec3(-f.z,0,f.x);
 			int hold=tell-2+passes*FrostWyrmlingRules.BREATH_TICKS+4;
 			pillar(level,target.position().add(r.scale(FrostWyrmlingRules.PILLAR_SIDE)),hold);
 			pillar(level,target.position().subtract(r.scale(FrostWyrmlingRules.PILLAR_SIDE)),hold);
-			if(fierce)pillar(level,position().add(ahead((float)(aim+(random.nextBoolean()?1:-1)*(30+random.nextDouble()*20))).scale(6)),hold);
+			if(fierce())pillar(level,position().add(ahead((float)(aim+(random.nextBoolean()?1:-1)*(30+random.nextDouble()*20))).scale(6)),hold);
+			Omen.GALE.fan(level,position(),ahead(aim),.8,FrostWyrmlingRules.BREATH_REACH,
+				FrostWyrmlingRules.BREATH_SWING+FrostWyrmlingRules.BREATH_WIDTH,Height.FULL,0xAAE8FD,tell(),false);
+			var first=ahead((float)(aim+FrostWyrmlingRules.beam(dir,0)));
+			Omen.ICE.fan(level,position(),first,.8,FrostWyrmlingRules.BREATH_REACH,FrostWyrmlingRules.BREATH_WIDTH,
+				Height.FULL,0x81DBFF,tell(),false);
 		}
 		var h=head();
 		if(el<tell){
@@ -480,6 +462,15 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		if(k%6==0)Feels.sound(level,h,"aura_frost_wyrmling_breath",1F,1.3F);
 		float beam=(float)(aim+FrostWyrmlingRules.beam(dir,k));
 		var f=ahead(beam);
+		if(k%2==0){
+			Omen.ICE.fan(level,position(),f,.8,FrostWyrmlingRules.BREATH_REACH,FrostWyrmlingRules.BREATH_WIDTH,
+				Height.FULL,0x86DCFC,4,true);
+			if(k+5<passes*FrostWyrmlingRules.BREATH_TICKS){
+				var next=ahead((float)(aim+FrostWyrmlingRules.beam(dir,k+5)));
+				Omen.GALE.fan(level,position(),next,.8,FrostWyrmlingRules.BREATH_REACH,FrostWyrmlingRules.BREATH_WIDTH,
+					Height.FULL,0xC5EDFF,6,false);
+			}
+		}
 		// The beam, stopped short by any pillar in its way.
 		double ground=getY()+.4;
 		for(double r=1;r<=FrostWyrmlingRules.BREATH_REACH;r+=.8){
@@ -520,12 +511,12 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		return level.clip(new ClipContext(h,eye,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()!=HitResult.Type.MISS;
 	}
 	/**
-	 * Crouched low through the tell with its rump wiggling, tracking its prey; then a string of bounding hops (fierce, one more),
+	 * Crouched low through the tell with its rump wiggling, tracking its prey; then a string of bounding hops (fierce(), one more),
 	 * each aimed afresh where its prey stands as it gathers itself, the spot marked in frost on the floor, and each landing claws
 	 * first; the last lands hardest and widest. Keep moving sideways.
 	 */
 	private void pounce(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell(),hops=FrostWyrmlingRules.hops(fierce);
+		long el=since();int tell=tell(),hops=FrostWyrmlingRules.hops(fierce());
 		if(el<tell){
 			if(el<=tell-3 && target!=null)aim=turned(aim,yawTo(target.position()),10);
 			face(aim);still();
@@ -543,10 +534,10 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 			to=from.add(ahead(aim).scale(Math.min(FrostWyrmlingRules.HOP_REACH,d)));
 			for(int n=0;n<8 && !inHall(to,-1.5);n++)to=from.add(to.subtract(from).scale(.75));
 			to=new Vec3(to.x,floor(level,to.x,from.y+.5,to.z),to.z);
+			(last?Omen.CRYSTAL:Omen.ICE).field(level,to,0,radius,Height.FULL,0x84D6FF,FrostWyrmlingRules.HOP_CYCLE,false);
 			Feels.sound(level,head(),"aura_frost_wyrmling_snarl",.9F,1.2F+i*.08F);
 		}
 		face(aim);
-		if(c%2==0)ring(level,to,radius,last?WHITE:FROST,last?20:14);
 		if(c<FrostWyrmlingRules.HOP_GAP){still();return;}
 		if(c==FrostWyrmlingRules.HOP_GAP){
 			Feels.sound(level,position(),"aura_frost_wyrmling_bound",1.3F,.9F+random.nextFloat()*.2F);
@@ -557,6 +548,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		level.sendParticles(ParticleTypes.SNOWFLAKE,getX(),getY()+1+FrostWyrmlingRules.hop(s+.5),getZ(),2,.8,.3,.8,.01);
 		if(c<FrostWyrmlingRules.HOP_CYCLE-1)return;
 		var at=position();
+		(last?Omen.CRYSTAL:Omen.ICE).field(level,at,0,radius,Height.FULL,0x84D6FF,6,true);
 		Feels.sound(level,at,"aura_frost_wyrmling_land",last?2F:1.5F,(last?.8F:1F)+random.nextFloat()*.15F);
 		for(int n=0;n<24;n++){double a=n*Math.PI*2/24,r=radius*.8;level.sendParticles(n%2==0?ParticleTypes.POOF:ParticleTypes.SNOWFLAKE,at.x+Math.cos(a)*r,at.y+.1,at.z+Math.sin(a)*r,1,.1,0,.1,.04);}
 		level.sendParticles(ParticleTypes.ITEM_SNOWBALL,at.x,at.y+.2,at.z,last?36:18,radius*.5,.2,radius*.5,.1);
@@ -565,15 +557,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		}
 		if(last)after(level,FrostWyrmlingRules.POUNCE,FrostWyrmlingRules.POUNCE_RECOVER);
 	}
-	/** A ring of {@code n} motes of {@code dust} at radius {@code r} round {@code at}, just off the floor. */
-	private void ring(ServerLevel level,Vec3 at,double r,ParticleOptions dust,int n){
-		for(int i=0;i<n;i++){double a=i*Math.PI*2/n;level.sendParticles(dust,at.x+Math.cos(a)*r,at.y+.15,at.z+Math.sin(a)*r,1,0,0,0,0);}
-	}
-	/**
-	 * Crouched, then up off the floor on great beats of its wings to hang under the dome, a pale frost line drawn across the floor from
-	 * under it to its prey, following them; the line flares white and holds as its aim fixes, it tucks its wings, and it dives down the
-	 * line and skids on along the ice, sprawling at the end of it. Step off the line once it flares, then go for its belly.
-	 */
+	/** The shadow freezes into a patch of ice on lock. The skid continues beyond the landing. */
 	private void dive(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell(),up=FrostWyrmlingRules.DIVE_CROUCH+FrostWyrmlingRules.DIVE_RISE,lock=tell-FrostWyrmlingRules.DIVE_LOCK;
 		if(el<FrostWyrmlingRules.DIVE_CROUCH){
@@ -607,10 +591,13 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 			if(el==lock){from=position();Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.6F,1.2F);sound(level,to,SoundEvents.AMETHYST_BLOCK_RESONATE,1.4F,.6F);}
 			face(aim);
 			if(el%5==0)Feels.sound(level,position().add(0,2,0),"aura_frost_wyrmling_wing",1.2F,1.05F);
-			if(el%2==0 || el>=lock){
-				var start=new Vec3(getX(),to.y,getZ());var run=to.subtract(start);int n=Math.max(3,(int)(run.length()*1.6));
-				for(int i=0;i<=n;i++){var at=start.add(run.scale(i/(double)n));level.sendParticles(el>=lock?WHITE:PALE,at.x,at.y+.12,at.z,1,0,0,0,0);}
-				ring(level,to,FrostWyrmlingRules.DIVE_RADIUS,el>=lock?WHITE:FROST,12);
+			if(el==up || el==lock){
+				var start=new Vec3(getX(),to.y,getZ());
+				boolean fixed=el==lock;
+				int lead=fixed?tell-lock+FrostWyrmlingRules.DIVE_TICKS:lock-up;
+				(fixed?Omen.CRYSTAL:Omen.GALE).field(level,to,0,FrostWyrmlingRules.DIVE_RADIUS+1,Height.FULL,0x8BD7FF,lead+1,false);
+				if(fixed)Omen.ICE.path(level,start,to.add(ahead(aim).scale(FrostWyrmlingRules.DIVE_SKID_REACH)),
+						FrostWyrmlingRules.DIVE_RADIUS,Height.FULL,0x8CE6FF,lead+FrostWyrmlingRules.DIVE_SKID,false);
 			}
 			return;
 		}
@@ -628,6 +615,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 			// Down: the floor shaken, and on along the ice.
 			setNoGravity(false);glide=ahead(aim);
 			var at=position();
+			Omen.CRYSTAL.field(level,at,0,FrostWyrmlingRules.DIVE_RADIUS+1,Height.FULL,0x8BD7FF,7,true);
 			Feels.sound(level,at,"aura_frost_wyrmling_land",2.2F,.7F);sound(level,at,SoundEvents.MACE_SMASH_GROUND_HEAVY,1.2F,.8F);
 			level.sendParticles(ParticleTypes.ITEM_SNOWBALL,at.x,at.y+.2,at.z,40,1.6,.2,1.6,.15);
 			level.sendParticles(ParticleTypes.POOF,at.x,at.y+.2,at.z,20,1.4,.1,1.4,.08);
@@ -721,10 +709,10 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	/**
 	 * Head reared back to the dome with a roar and a rumble, wings half open, snow sifting down all over the hall; then a frost mark
 	 * appears under each of its prey every few ticks, an icicle shaking loose over each, and down they come one after another
-	 * (fierce, more of them). Keep moving and they fall behind you; its pale belly is bared all the while.
+	 * (fierce(), more of them). Keep moving and they fall behind you; its pale belly is bared all the while.
 	 */
 	private void icefall(ServerLevel level){
-		long el=since();int tell=tell(),marks=fierce?FrostWyrmlingRules.MARKS_FIERCE:FrostWyrmlingRules.MARKS;
+		long el=since();int tell=tell(),marks=fierce()?FrostWyrmlingRules.MARKS_FIERCE:FrostWyrmlingRules.MARKS;
 		face(aim);still();
 		if(el%2==0)for(int i=0;i<3;i++){
 			double x=getX()+(random.nextDouble()-.5)*24,z=getZ()+(random.nextDouble()-.5)*24;
@@ -742,6 +730,8 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 				double y=floor(level,at.x,p.getY()+.5,at.z);at=new Vec3(at.x,y,at.z);
 				var ice=new Icicle(at,now,now+tell-FrostWyrmlingRules.MARK_AT,ceiling(level,at));
 				ice.ice=hang(level,at,ice.top);
+				Omen.CRYSTAL.field(level,at,0,FrostWyrmlingRules.ICICLE_RADIUS,Height.FULL,0xA2EFFF,
+					tell-FrostWyrmlingRules.MARK_AT+FrostWyrmlingRules.ICICLE_FALL+1,false);
 				icicles.add(ice);
 			}
 		}
@@ -783,7 +773,6 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		for(var it=icicles.iterator();it.hasNext();){
 			var i=it.next();long land=i.drop+FrostWyrmlingRules.ICICLE_FALL;
 			if(now<i.drop){
-				if((now-i.marked)%2==0)ring(level,i.at,FrostWyrmlingRules.ICICLE_RADIUS,FROST,12);
 				if((now-i.marked)%3==0)level.sendParticles(ParticleTypes.SNOWFLAKE,i.at.x,i.top-ICICLE_H,i.at.z,2,.15,.1,.15,.01);
 				if(now==i.drop-4)sound(level,new Vec3(i.at.x,i.top,i.at.z),SoundEvents.GLASS_HIT,1F,.6F);
 				continue;
@@ -792,7 +781,8 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 				tween(i.ice,spike(ICICLE_W,ICICLE_H,(float)Math.max(0,i.top-i.at.y-ICICLE_H*.6)),FrostWyrmlingRules.ICICLE_FALL);
 				sound(level,new Vec3(i.at.x,i.top,i.at.z),SoundEvents.AMETHYST_BLOCK_CHIME,1.2F,.7F);
 			}
-			if(now<land){ring(level,i.at,FrostWyrmlingRules.ICICLE_RADIUS,WHITE,14);continue;}
+			if(now<land)continue;
+			Omen.ICE.field(level,i.at,0,FrostWyrmlingRules.ICICLE_RADIUS,Height.FULL,0x87DCFF,7,true);
 			// Down: shattered on the floor.
 			it.remove();
 			if(i.ice!=null && !i.ice.isRemoved())i.ice.discard();
@@ -830,11 +820,12 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		if(el<tell){
 			// About to burst: glowing, cracking, the reach marked.
 			level.sendParticles(WHITE,getX(),getY()+1.5,getZ(),4,1.2,1.2,1.2,0);
-			if(el%2==0)ring(level,position(),FrostWyrmlingRules.BURST_RADIUS,WHITE,22);
+			if(el==warn)Omen.CRYSTAL.field(level,position(),0,FrostWyrmlingRules.BURST_RADIUS,Height.FULL,0x8CDEFF,FrostWyrmlingRules.SHELL_WARN+1,false);
 			if(el%3==0)sound(level,position(),SoundEvents.GLASS_HIT,1.4F,.5F+(el-warn)*.05F);
 			return;
 		}
 		var at=position();
+		Omen.CRYSTAL.field(level,at,0,FrostWyrmlingRules.BURST_RADIUS,Height.FULL,0x8CDEFF,7,true);
 		roar(level,2.2F,.8F);
 		sound(level,at,SoundEvents.GLASS_BREAK,2F,.5F);sound(level,at,SoundEvents.MACE_SMASH_GROUND_HEAVY,1.4F,.7F);
 		var ice=new BlockParticleOption(ParticleTypes.BLOCK,Blocks.BLUE_ICE.defaultBlockState());
@@ -860,10 +851,10 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 			double r0=(now-w.born-1)*w.speed,r1=(now-w.born)*w.speed;
 			if(r0>w.max){it.remove();continue;}
 			var at=new Vec3(w.x,w.y,w.z);
-			int n=Math.max(12,(int)(r1*5));
-			for(int i=0;i<n;i++){
-				double a=i*Math.PI*2/n,x=w.x+Math.cos(a)*r1,z=w.z+Math.sin(a)*r1;
-				level.sendParticles(i%3==0?ParticleTypes.SNOWFLAKE:FROST,x,w.y+.25,z,1,.05,.05,.05,0);
+			if((now-w.born)%2==0){
+				double edge=Math.min(w.max,r1+w.speed*3);
+				if(edge>r1)Omen.ICE.field(level,at,r1,edge,Height.FLOOR,0x76DCFC,4,false);
+				Omen.CRYSTAL.field(level,at,Math.max(0,r0-.24),r1+.42,Height.FLOOR,0xA3E1FD,5,true);
 			}
 			if((now-w.born)%3==0)sound(level,at,SoundEvents.AMETHYST_BLOCK_CHIME,.9F,.6F+(float)(r1/w.max)*.6F);
 			for(var p:prey){
@@ -874,70 +865,6 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		}
 	}
 
-	/**
-	 * Rime Lances. Reared up on its hind legs through the tell, wings wide, turning a little after its prey; then down on its
-	 * forefeet. Frost cracks race out along the floor from where they land, one line at each player and the rest fanned evenly round
-	 * it, and close behind the crack lances of ice burst up one after another out to the hall's edge, flinging whoever stands on one;
-	 * they stand a moment and sink, and it stands spent.
-	 */
-	private void lances(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell();
-		if(el<tell-4 && target!=null)aim=turned(aim,yawTo(target.position()),6);
-		face(aim);still();
-		if(el<tell){
-			if(el%3==0)level.sendParticles(ParticleTypes.SNOWFLAKE,getX(),getY()+3,getZ(),6,1.8,.5,.8,.02);
-			return;
-		}
-		long s=el-tell;
-		if(s==0){
-			slam=position().add(ahead(aim).scale(1.2));lanced.clear();
-			var yaws=new ArrayList<Float>();yaws.add(aim);
-			for(var p:prey(level))if(p!=target)yaws.add(yawTo(p.position()));
-			float[] arr=new float[yaws.size()];for(int i=0;i<arr.length;i++)arr[i]=yaws.get(i);
-			lanes=FrostWyrmlingRules.lines(arr);
-			Feels.sound(level,slam,"aura_frost_wyrmling_land",2F,.75F);
-			Feels.sound(level,slam,"aura_frost_wyrmling_lance",2F,1);
-			level.sendParticles(ParticleTypes.ITEM_SNOWBALL,slam.x,slam.y+.2,slam.z,30,1.2,.1,1.2,.12);
-			level.sendParticles(ParticleTypes.POOF,slam.x,slam.y+.2,slam.z,16,1,.1,1,.06);
-		}
-		var crack=new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.PACKED_ICE.defaultBlockState());
-		double run=FrostWyrmlingRules.LANCE_REACH-FrostWyrmlingRules.LANCE_START;
-		double crackWas=s==0?FrostWyrmlingRules.LANCE_START:Math.min(FrostWyrmlingRules.LANCE_REACH,FrostWyrmlingRules.LANCE_START+s*run/FrostWyrmlingRules.LANCE_WARN);
-		double crackNow=Math.min(FrostWyrmlingRules.LANCE_REACH,FrostWyrmlingRules.LANCE_START+(s+1)*run/FrostWyrmlingRules.LANCE_WARN);
-		double front=FrostWyrmlingRules.lanceFront(s),was=FrostWyrmlingRules.lanceFront(s-1);
-		for(float lane:lanes){
-			var f=ahead(lane);
-			// The crack, racing out ahead: the warning.
-			for(double d=crackWas;d<crackNow;d+=.7){
-				double y=floor(level,slam.x+f.x*d,slam.y,slam.z+f.z*d);
-				level.sendParticles(crack,slam.x+f.x*d,y+.1,slam.z+f.z*d,2,.15,0,.15,0);
-				level.sendParticles(ParticleTypes.SNOWFLAKE,slam.x+f.x*d,y+.15,slam.z+f.z*d,1,.1,.05,.1,.01);
-			}
-			// The lances, bursting up behind it.
-			if(front>was){
-				double x=slam.x+f.x*front,z=slam.z+f.z*front,y=floor(level,x,slam.y,z);
-				float h=(float)(1.5+front*.09+random.nextDouble()*.5),w=(float)(.7+random.nextDouble()*.25);
-				dev.wildercord.cast.BlockFx.shard(level,new Vec3(x,y-.35,z),h,w,f.x,f.z,.18F+random.nextFloat()*.12F,FrostWyrmlingRules.LANCE_HOLD);
-				level.sendParticles(crack,x,y+.3,z,6,.25,.2,.25,.1);
-				if(((int)front)%3==0)Feels.sound(level,new Vec3(x,y,z),"aura_frost_wyrmling_frost",.9F,1.3F+random.nextFloat()*.3F);
-			}
-		}
-		if(front>0 && s<FrostWyrmlingRules.LANCE_WARN+FrostWyrmlingRules.LANCE_RUN+3){
-			for(var p:prey(level)){
-				if(lanced.contains(p.getUUID()))continue;
-				for(float lane:lanes){
-					var f=ahead(lane);double dx=p.getX()-slam.x,dz=p.getZ()-slam.z;
-					if(!FrostWyrmlingRules.lanced(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-slam.y,front))continue;
-					lanced.add(p.getUUID());
-					hit(level,p,FrostWyrmlingRules.LANCE_DAMAGE,.3,slam,FrostWyrmlingRules.LANCE_LIFT);
-					p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,FrostWyrmlingRules.BREATH_SLOW,1,false,true));
-					level.sendParticles(crack,p.getX(),p.getY()+.5,p.getZ(),14,.3,.4,.3,.15);
-					break;
-				}
-			}
-		}
-		if(s>=FrostWyrmlingRules.LANCE_WARN+FrostWyrmlingRules.LANCE_RUN+6)after(level,FrostWyrmlingRules.LANCES,FrostWyrmlingRules.LANCE_RECOVER);
-	}
 	/** The top of the floor near ({@code x}, {@code y}, {@code z}): up out of a drift, or down off a ledge, a few blocks at most. */
 	private static double floor(ServerLevel level,double x,double y,double z){
 		var at=BlockPos.containing(x,y,z).mutable();
@@ -974,7 +901,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	private void still(){getNavigation().stop();var v=getDeltaMovement();setDeltaMovement(0,Math.min(0,v.y),0);}
 	private boolean wounded(){return FrostWyrmlingRules.wounded(getHealth(),getMaxHealth());}
 	/** Ticks before its next blow. */
-	private int gap(){return (fierce?FrostWyrmlingRules.GAP_FIERCE:FrostWyrmlingRules.GAP)+random.nextInt(3);}
+	private int gap(){return (fierce()?FrostWyrmlingRules.GAP_FIERCE:FrostWyrmlingRules.GAP)+random.nextInt(3);}
 
 	/** Players it could be fighting right now. */
 	private List<ServerPlayer> prey(ServerLevel level){
@@ -983,11 +910,12 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		return out;
 	}
 	/** A blow landing on {@code p}, through part of its armour, knocking it {@code shove} away from {@code from} and {@code lift} up. */
-	private void hit(ServerLevel level,LivingEntity p,double damage,double shove,Vec3 from,double lift){
-		if(!GuardianBite.land(level,this,p,(float)damage,FrostWyrmlingRules.PIERCE))return;
+	private boolean hit(ServerLevel level,LivingEntity p,double damage,double shove,Vec3 from,double lift){
+		if(!GuardianBite.land(level,this,p,(float)damage,FrostWyrmlingRules.PIERCE))return false;
 		if(shove>0)p.knockback(shove,from.x-p.getX(),from.z-p.getZ(),level.damageSources().mobAttack(this),0);
 		if(lift>0)p.setDeltaMovement(p.getDeltaMovement().add(0,lift,0));
 		p.needsSync=true;
+		return true;
 	}
 	private Vec3 ahead(float yaw){double r=Math.toRadians(yaw);return new Vec3(-Math.sin(r),0,Math.cos(r));}
 
@@ -1046,7 +974,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		super.addAdditionalSaveData(out);
 		out.putBoolean("wyrm_bound",bound);out.store("wyrm_mound",BlockPos.CODEC,mound);out.putFloat("wyrm_rest",rest);
 		out.store("wyrm_hall_min",BlockPos.CODEC,hallMin);out.store("wyrm_hall_max",BlockPos.CODEC,hallMax);
-		out.putBoolean("wyrm_awake",!FrostWyrmlingRules.scripted(move()));out.putLong("wyrm_ticked",lastTick);out.putBoolean("wyrm_fierce",fierce);
+		out.putBoolean("wyrm_awake",!FrostWyrmlingRules.scripted(move()));out.putLong("wyrm_ticked",lastTick);out.putBoolean("wyrm_fierce",fierce());
 	}
 	@Override protected void readAdditionalSaveData(ValueInput in){
 		super.readAdditionalSaveData(in);
@@ -1055,7 +983,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		hallMin=in.read("wyrm_hall_min",BlockPos.CODEC).orElse(mound);hallMax=in.read("wyrm_hall_max",BlockPos.CODEC).orElse(mound);
 		lastTick=in.getLongOr("wyrm_ticked",-1L);
 		// Once out of its shell it stays fierce, unloaded or not.
-		fierce=in.getBooleanOr("wyrm_fierce",false);bar.setColor(fierce?BossEvent.BossBarColor.WHITE:BossEvent.BossBarColor.BLUE);
+		setFierce(in.getBooleanOr("wyrm_fierce",false));
 		// Mid-fight it comes back on its feet, whatever it was doing when the chunk unloaded.
 		if(in.getBooleanOr("wyrm_awake",false)){pose(FrostWyrmlingRules.WATCH,FrostWyrmlingRules.GAP);lastCut=0;}else pose(FrostWyrmlingRules.DORMANT,0);
 	}

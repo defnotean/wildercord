@@ -30,6 +30,8 @@ class OmenArtTest {
             assertTrue(mask.chars().anyMatch(a->a>125),name);
             assertTrue(masks.add(mask.toString()),name);
         }
-        assertEquals(34,names.size());
+        assertEquals(39,names.size());
+        for(String id:new String[]{"reach","pale","lantern","floe","rime"})
+            assertTrue(names.contains("wildercord:omen/"+id),id);
     }
 }
