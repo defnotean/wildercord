@@ -200,9 +200,14 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         cat.configureGuardian(dev.wildercord.wildlife.ShrineCatRules.Variant.valueOf(key),
                             new net.minecraft.core.BlockPos(0,181,0),new net.minecraft.core.BlockPos(0,181,0));
                     }
-                    mob.snapTo(0,181,0,21,0);
-                    mob.setYBodyRot(21);
-                    mob.setYHeadRot(21);
+                    float turn=switch(name) {
+                        case "archivist","thalassor" -> 9;
+                        case "cinder_warden","nyxara","vaelkhor" -> 13;
+                        default -> 21;
+                    };
+                    mob.snapTo(0,181,0,turn,0);
+                    mob.setYBodyRot(turn);
+                    mob.setYHeadRot(turn);
                     pose(mob);
                     mob.setNoAi(true);
                     mob.setNoGravity(true);
@@ -230,7 +235,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "root_guardian" -> 5.4;
                     case "reed_crowned_ferryman" -> 6.8;
                     case "drowned_bell_warden" -> 6.03;
-                    case "kharvok","vaelkhor","nyxara","timbermaul_bear" -> 4.7;
+                    case "kharvok" -> 5.56;
+                    case "nyxara","vaelkhor" -> 5.16;
+                    case "timbermaul_bear" -> 4.7;
                     case "shrine_cat" -> 1.3;
                     case "cinder_warden" -> 3.7;
                     case "archivist","oathbound_halberdier" -> 4.4;
@@ -249,7 +256,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     default -> height*.54;
                 };
                 double eye = focus + switch(name) {
-                    case "thalassor", "reed_crowned_ferryman" -> 1.8;
+                    case "reed_crowned_ferryman" -> 1.8;
+                    case "thalassor","cinder_warden","archivist" -> .23;
                     case "shrine_cat" -> .33;
                     default -> .71;
                 };

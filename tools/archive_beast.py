@@ -57,7 +57,7 @@ def archivist():
     # The spine sits behind the jewel. Offset the four bars in Z to
     # avoid a shared plane where the corners cross.
     lens=spine.joint('lens',0,20,-5.31)
-    lens.box('ink',0,20,-4.44,9.7,8.6,3.6,rz=45)
+    lens.box('ink',0,20,-4.44,9.2,8.6,3.6,rz=45)
     for i,(w,h,z) in enumerate([(11.9,2,-6),(9.1,4.2,-6.2),(6.42,6.2,-6.36),(3.44,7.65,-6.45)]):
         lens.box('iris',0,20,z,w,h,.54)
     lens.box('pupil',0,20,-6.85,2.65,6.73,.58)
@@ -74,7 +74,7 @@ def archivist():
         spine.box('gold',s*7.39,20,-6.47,1.73,1.84,1.78,rz=45)
         cover=spine.joint('cover_'+n,s*.63,20,0)
         def page(mat,x,y,z,w,h,d,**k):
-            cover.box(mat,x*s,y,z,w,h,d,0,s*10,s*6,pivot=(0,20,0),**k)
+            cover.box(mat,x*s,y,z,w,h,d,0,s*13,s*9,pivot=(0,20,0),**k)
         page('binding',7.4,20,1.61,13.26,19,1.04)
         page('vellum',7.3,20,-.07,12.43,18.38,2.65)
         for j in range(5):
@@ -93,7 +93,7 @@ def archivist():
 
         # Seven parchment pinions, stepped and splayed around the book hinge.
         wing=cover.joint('fan_'+n,5*s,19,1)
-        for i,(x,y,w,pitch) in enumerate(((10,29,12,46),(15,29,16,39),(16,26,17,24),
+        for i,(x,y,w,pitch) in enumerate(((10,30,15,51),(15,30,19,44),(16,26,18,26),
                                          (17,22,17,11),(17,19,19,3),(16,16,16,-9),(14,14,13,-22))):
             p=wing.joint('page_'+n+'_'+str(i),6.3*s,19.1,1.5+i*.48)
             pivot=(s*x,y,1.5+i*.48)
@@ -104,6 +104,7 @@ def archivist():
                   rx=-6,ry=-s*8,rz=s*pitch,pivot=pivot)
             p.box('paper',*offset(pivot,s*(w*.5+1.1),1.41,.14),1.17,1.08,.38,
                   rx=-6,ry=-s*8,rz=s*pitch,pivot=pivot)
+        wing.translate(s*1.96,1.37,-2.19)
         # Two brass keys, different lengths. The gaps in the bows are real.
         for i in range(2):
             x=s*(6.8+5*i)
@@ -116,6 +117,7 @@ def archivist():
             key.box('edge',x+s*.57,y-5.27,0,.69,3.04,.92)
             key.box('gold',x+s*1.22,y-6.34,0,1.72,.85,1.08)
             key.box('gold',x+s*1.11,y-5.16,0,1.26,.47,1.02)
+            hook.translate(s*.6,-.45,-2.3)
     ribbon=spine.joint('bookmark',0,14.9,-5.23)
     ribbon.box('bookmark',0,11.36,-4.87,3.42,7.18,1.24)
     ribbon.box('gold',0,13.73,-5.91,3.91,1.36,1.04)
@@ -136,7 +138,7 @@ def archivist():
         clip.sway(ribbon,(8,5,7),.63).sway(tip,(14,-9,9),.49)
         for s,n in SIDES:
             clip.sway('cover_'+n,(1,s*4.6,s*1.85),.45)
-            clip.sway('fan_'+n,(-2,s*15*sweep,s*5.3*sweep),.31)
+            clip.sway('fan_'+n,(-2,s*8*sweep,s*5.3*sweep),.31,base=(0,s*17,0))
             for i in range(7):
                 clip.sway('page_'+n+'_'+str(i),(3,s*6,s*4.7),.36-.036*i)
             for i in range(2):

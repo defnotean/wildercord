@@ -84,9 +84,9 @@ def cinder_warden():
     jaw.box('char',0,24,-17.4,15.1,9.1,8)
     jaw.box('vent',0,24,-21.54,12.6,6.18,1.5)
     jaw.box('melt',0,23.64,-22.2,12,4.1,.9)
-    jaw.box('fire',0,23.17,-22.79,10.5,2.98,.54)
+    jaw.box('fire',0,23.57,-22.85,11.97,4.46,.59)
     for i in range(-3,4):
-        jaw.box('char',i*2.04,24,-23.08,.93,6.97,1.72,rx=-5)
+        jaw.box('char',i*2.04,24,-23.08,.77,6.97,1.72,rx=-5)
         jaw.box('bronze',i*2.04,25.9,-24.06,.76,1.97,.41)
     for y in (20.6,27.33):
         jaw.box('basalt',0,y,-20.37,15.54,1.7,7.53)
@@ -103,7 +103,11 @@ def cinder_warden():
         shoulder.box('iron',s*21.25,21.51,-6.03,10.25,8.86,10.3,rz=s*21)
         shoulder.box('bronze',s*21.88,20.48,-6.75,11.61,3.19,11.56,rx=28,rz=s*18)
         elbow=shoulder.joint('elbow_'+n,s*21.66,20.19,-6.76)
-        elbow.box('melt',s*23.43,16.2,-10.45,11.21,14,11.7,rx=32,rz=10*s)
+        elbow.box('char',s*23.43,16.2,-10.45,11.21,14,11.7,rx=32,rz=10*s,
+                  north='rift',south='rift',up='rift',east='rift',west='rift')
+        elbow.box('melt',s*24.11,14.31,-13.8,13.13,1.08,12.65,rx=13,rz=8*s)
+        elbow.box('basalt',s*26.41,16.66,-12.48,8.33,6.71,13.61,rx=12,rz=8*s,
+                  north='rift',east='rift',west='rift')
         elbow.box('char',s*23.97,16.44,-9.35,13.5,9,11.74,rx=28,rz=9*s,north='rift')
         elbow.box('basalt',s*24.24,15.18,-14.34,10.34,7.79,6.29,rx=25,rz=12*s,north='rift')
         elbow.box('iron',s*24.62,12.12,-12.5,15,3.54,14.68,rx=10,rz=-s*7)
@@ -130,6 +134,14 @@ def cinder_warden():
         for j in (-1,0,1):
             foot.box('basalt',s*(9.4+3.46*j),2,3,3.34,4,6.2,rx=0)
 
+    head.translate(0,2.94,2.11)
+    trunk.box('char',0,16,-11.1,16.71,9.44,7.12)
+    trunk.box('melt',0,16.62,-14.46,14.14,7.12,2.19)
+    trunk.box('fire',0,16.62,-15.68,9.78,6.57,.81)
+    for j in (-3,-2,-1,1,2,3):
+        trunk.box('char',2.13*j,16.79,-16.12,.77,7.91,1.24,rz=-j*3)
+    trunk.box('bronze',0,12.43,-14.67,16.3,1.11,4.37)
+    trunk.box('copper',0,20.06,-14.67,16.3,.84,4.37)
     # A little piston travel on the shoulder leaves the fists grounded.
     idle=r.clip('idle',3.4,True)
     idle.sway(trunk,(0,.85,0),move=True).sway(head,(3,7,2),.25)

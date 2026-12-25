@@ -150,6 +150,19 @@ class Joint:
     def joint(self,name,x,y,z):
         return self.rig.joint(name,x,y,z,self)
 
+    def translate(self,x,y,z):
+        """Adjust the rest placement of a complete branch with all pivots."""
+        delta=x,y,z
+        self.point=add(self.point,delta)
+        self.data['pivot']=vector(self.point)
+        for cube in self.boxes:
+            for key in ('origin','pivot'):
+                if key in cube:
+                    cube[key]=vector(add(cube[key],delta))
+        for child in self.rig.joints.values():
+            if child.data.get('parent')==self.name:
+                child.translate(x,y,z)
+
     def box(self,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0,pivot=None,**surfaces):
         assert min(w,h,d)>0 and set(surfaces)<=set(FACES), (self.name,mat,(x,y,z,w,h,d),surfaces)
         b=dict(origin=vector((x-w*.5,y-h*.5,z-d*.5)),size=vector((w,h,d)),

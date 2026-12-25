@@ -73,7 +73,7 @@ def thalassor():
         jaw.box('fang',s*9.54,18.03,-17.86,4.83,4.63,10.51,rx=22,rz=s*21)
         head.box('mantle',s*12.87,27.74,-16.64,7.6,11.43,10.8,rz=-s*16)
         head.box('ocean',s*11.41,33.21,-16.64,9.34,8.43,10.39,rz=s*19)
-        for i,(x,y,z) in enumerate([(6.16,34.22,-21.94),(9.72,29.16,-21.26)]):
+        for i,(x,y,z) in enumerate([(6.52,34.42,-22.91),(10.62,29.32,-24.02)]):
             socket=head.joint('eye_'+n+str(i),x*s,y,z)
             socket.box('abyss',x*s,y,z,5.86,5.23,3.6,rz=s*(23-i*31))
             socket.box('reef',x*s,y,z-1.97,4.68,4.16,1.12,rz=s*(23-i*31))
@@ -135,9 +135,15 @@ def thalassor():
                     arm.box('star',q[0],q[1],q[2]-.98,1.37-.14*j,1.47-.13*j,1.32,rz=45)
                 parent,p=arm,q
 
+    # Lift the lantern clear of the port eye. Separate the tendril fans.
+    lure.translate(2.51,.91,0)
+    head.beam('mantle',(0,36,-12),(2.51,37.91,-12.1),2.95)
+    for s,n in SIDES:
+        for i in range(4):
+            r.joints['ribbon_'+n+str(i)+'_0'].translate(s*(i-1)*1.21,-.46,-5.33)
     idle=r.clip('swim_idle',3.14,True)
     idle.sway(back,(0,1.36,0),move=True).sway(back,(3.8,3.6,2.1),.32)
-    idle.sway(head,(1.92,-4.4,-2.3),.19).sway(jaw,(4.53,0,0),.61,(-3.6,0,0))
+    idle.sway(head,(1.92,-4.4,-2.3),.19).sway(jaw,(4.53,0,0),.61,(-7.6,0,0))
     idle.sway(lure,(4,7,3),.63).sway(bulb,(11,2,9),.53)
     for j in range(5):
         idle.sway('tail_'+str(j),(4,10+j*1.44,3),.46-j*.11)
