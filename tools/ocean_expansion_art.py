@@ -969,7 +969,7 @@ def _build_blocks_and_armor_layers(g):
     layer3d = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     glow3d = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
 
-    B_BASE, B_HI, B_LO = (182, 128, 48), (232, 184, 86), (108, 70, 24)
+    B_BASE, B_HI, B_LO = (195, 114, 31), (255, 219, 111), (92, 42, 14)
     TEAL_M = _verdigris_metal((30, 98, 104), (62, 162, 166), (16, 56, 62), patina=(142, 104, 46), seed=81)
     BRASS_M = _verdigris_metal(B_BASE, B_HI, B_LO, patina=(58, 124, 114), seed=82)
     DARK_BR = _verdigris_metal((146, 96, 38), B_HI, B_LO, patina=(62, 120, 108), seed=83)
@@ -990,7 +990,7 @@ def _build_blocks_and_armor_layers(g):
             return (156, 248, 255, 145)
         if lx - ly in (1, 2) and 1 <= lx <= 3:
             return (236, 255, 255, 110)
-        return (72, 224, 245, 38)
+        return (39, 221, 239, 60)
 
     def suit_helm_glass_glow(face, lx, ly, fw, fh, sh, gx, gy):
         # Corner/rim HUD ticks only so center faceplate stays crisp and unobstructed
@@ -1002,12 +1002,27 @@ def _build_blocks_and_armor_layers(g):
         return None
 
     def suit_cuirass(face, lx, ly, fw, fh, sh, gx, gy):
-        col = TEAL_M(face, lx, ly, fw, fh, sh, gx, gy)
-        if face in ("front", "back") and ly in (3, 7, 11, 15):
-            return (*B_HI, 255)
-        if face == "front" and lx in (8, 9) and 2 <= ly <= 16:
-            return (*B_BASE, 255)
-        return col
+        if face == "front":
+            # A second, smaller pressure window, echoing the brass helmet.
+            r2 = (lx - 8.5) ** 2 + (ly - 8) ** 2
+            if r2 < 18:
+                if lx in (7, 10) or ly in (6, 10):
+                    return (*B_HI, 255)
+                return (93, 248, 249, 255) if lx + ly < 16 else (11, 151, 188, 255)
+            if r2 < 38:
+                return (*(B_HI if lx+ly<16 else B_BASE),255)
+            if r2 < 46:
+                return (*B_LO,255)
+            if lx in (1,2,15,16) and ly in (2,3,8,9,14,15):
+                return (*(B_HI if ly%2==0 else B_BASE),255)
+        if face in ("left","right","back") and ly in (1,2,14,15):
+            return (*(B_HI if ly%2 else B_BASE),255)
+        return TEAL_M(face, lx, ly, fw, fh, sh, gx, gy)
+
+    def porthole(face, lx, ly, fw, fh, sh, gx, gy):
+        if face=="front" and (lx-8.5)**2+(ly-8)**2<18 and lx not in (7,10) and ly not in (6,10):
+            return (71, 233, 244, 145)
+        return None
 
     def suit_tank(face, lx, ly, fw, fh, sh, gx, gy):
         col = BRASS_M(face, lx, ly, fw, fh, sh, gx, gy)
@@ -1030,18 +1045,24 @@ def _build_blocks_and_armor_layers(g):
         return None
 
     def suit_greave(face, lx, ly, fw, fh, sh, gx, gy):
-        weave = (lx + ly) % 2 == 0
-        c = (32, 146, 94) if weave else (20, 96, 62)
+        # Folded blades of kelp instead of a one-pixel checker.
+        line = (lx + (ly if lx < fw/2 else -ly)//2) % 5
+        colors = ((10,47,42),(17,72,38),(50,122,29),(96,158,40),(178,210,64))
+        c = colors[line]
         if ly <= 1:
-            c = (128, 78, 34)
-        elif lx in (0, fw - 1) or ly == fh - 1:
-            c = (16, 64, 44)
-        return (*c, 255)
+            c = B_LO if ly == 1 else B_BASE
+        elif lx in (0,fw-1) or ly==fh-1:
+            c = colors[0]
+        return (*c,255)
 
     def suit_boot(face, lx, ly, fw, fh, sh, gx, gy):
         if ly >= fh - 3 or face == "bottom":
             return (*_mix((36, 56, 64), (58, 86, 94), 0.25 if _wa.noise(gx, gy, 88) > 0.5 else 0.0), 255)
-        return DARK_BR(face, lx, ly, fw, fh, sh, gx, gy)
+        if ly in (1,2) and face!="top":
+            return (*(B_HI if ly==1 else B_LO),255)
+        if face=="front" and lx in (4,5,6) and ly<5:
+            return (*B_BASE,255)
+        return (100+sh*10,47+sh*6,29+sh*5,255)
 
     def suit_arm_gauntlet_glow(face, lx, ly, fw, fh, sh, gx, gy):
         if face not in ("top", "bottom") and ly == 2 and (1 <= lx <= fw - 2):
@@ -1057,7 +1078,7 @@ def _build_blocks_and_armor_layers(g):
         ((178, 66, 3, 7, 7), BRASS_M, None),
         ((0, 85, 6, 6, 3), BRASS_M, None),
         ((199, 66, 10, 10, 1), suit_helm_glass, suit_helm_glass_glow),
-        ((81, 0, 18, 20, 12), suit_cuirass, None),
+        ((81, 0, 18, 20, 12), suit_cuirass, porthole),
         ((152, 41, 20, 4, 14), _verdigris_metal((122, 74, 34), (168, 112, 54), (74, 42, 18), patina=(96, 62, 30), seed=84), None),
         ((106, 85, 5, 5, 2), suit_gauge, suit_gauge_glow),
         ((90, 41, 6, 16, 6), suit_tank, None),

@@ -3,7 +3,7 @@ staffs: one authored Minecraft-voxel 3D build per weapon, derived from Tripo 3D 
 
 Each weapon is a list of stepped voxel boxes standing upright (handle at the bottom, centred on x = z = 8). The held model
 tilts that build onto the same diagonal a vanilla sprite uses, so the vanilla hand poses hold it, with the existing display transforms.
-armory_art draws the final icons with stronger profiles for small inventories.
+blade_school and staff_art draw the final inventory icons on their own pixel grid.
 """
 import math
 from PIL import Image
@@ -513,6 +513,8 @@ def write_staffs(g, element_names):
                 "shaft": f"wildercord:block/staff_{shaft}",
                 "metal": f"wildercord:block/staff_{metal}",
                 "wrap": f"wildercord:block/staff_{wrap}",
+                "edge": "wildercord:block/skyrend_glaive_edge",
+                "ribbon": "wildercord:block/staff_gem_blood",
                 "crystal": f"wildercord:block/staff_gem_{el}",
                 "particle": f"wildercord:block/staff_gem_{el}",
             }

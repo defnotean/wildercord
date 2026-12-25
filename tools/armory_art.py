@@ -1,37 +1,158 @@
-"""Forged icons and in-hand profiles, authored tip first. One unit is a smith's half-block
-in the model's 16-unit coordinate space. The same stamped profile drives both views."""
-from PIL import Image, ImageDraw
+"""Held weapon geometry, drawn from point to socket. Separate materials are
+forged to different thicknesses. The flat inventory sprites live in blade_school
+and staff_art so their silhouettes can stay legible in a sixteen-pixel slot.
+"""
 import forged_weapon_art as smith
 from inscription_art import mix
 from regalia_art import SCHOOLS, rgb
 
 INK = rgb('151023')
 BONE = rgb('fff6cf')
-BRASS = rgb('e9a149')
 STEEL = rgb('a2b9d0')
-# The left and right boundaries of each successive section, looking point up.
-# The centre channel may bend from the hilt. Each guard has two offsets, measured
-# up the blade at the inner and outer shoulders. Negative offsets hook down.
+
+# s = silver edge, e = enamel, c = crystal, g = metal, d = dark, r = ribbon.
 BLADES = {
-    'crimson':   ([(3,4),(1,4),(0,3),(-1,3),(-2,2),(-2,1),(-3,1),(-2,2)], (0,-2), 'fang'),
-    'dawn':      ([(-1,1),(-2,2),(-2,2),(-3,3),(-2,2),(-2,2),(-3,3),(-2,2)], (1,3), 'sun'),
-    'dune':      ([(4,5),(1,5),(-1,5),(-3,4),(-3,3),(-2,2),(-2,2),(-1,2)], (-1,-3), 'sand'),
-    'echo':      ([(1,2),(0,2),(-1,2),(-2,2),(-2,2),(-2,2),(-3,2),(-2,2)], (0,0), 'fork'),
-    'ember':     ([(-2,-1),(-2,1),(-3,2),(-2,3),(-2,2),(-3,2),(-3,3),(-2,2)], (1,2), 'fang'),
-    'gale':      ([(-5,-4),(-5,-2),(-4,-1),(-4,0),(-3,1),(-3,1),(-2,2),(-2,1)], (-1,1), 'wind'),
-    'hollow':    ([(0,1),(-2,2),(-3,3),(-3,3),(-2,2),(-2,2),(-3,3),(-3,3)], (-1,-3), 'rift'),
-    'hourglass': ([(-2,2),(-3,3),(-2,2),(-1,1),(-1,1),(-2,2),(-3,3),(-2,2)], (0,0), 'sand'),
-    'iron':      ([(-2,1),(-3,2),(-3,3),(-3,3),(-3,3),(-3,3),(-3,3),(-3,3)], (0,-1), 'forge'),
-    'rime':      ([(0,1),(-1,2),(-2,3),(-1,2),(-2,3),(-3,3),(-2,2),(-2,2)], (1,4), 'fork'),
-    'starlit':   ([(-1,1),(-2,2),(-1,1),(-1,1),(-2,2),(-2,2),(-2,2),(-3,3)], (1,-1), 'sun'),
-    'stone':     ([(-3,2),(-4,3),(-4,3),(-4,3),(-4,3),(-3,3),(-3,3),(-3,3)], (0,1), 'forge'),
-    'thunder':   ([(3,4),(0,3),(-2,2),(-4,1),(-2,3),(-1,2),(-3,1),(-2,1)], (1,-2), 'wind'),
-    'tide':      ([(2,3),(0,3),(-2,2),(-3,1),(-3,1),(-3,2),(-2,3),(-1,2)], (-1,2), 'wind'),
-    'venom':     ([(-3,-2),(-3,0),(-2,2),(-1,3),(-1,3),(-2,2),(-3,1),(-2,2)], (0,3), 'fang'),
-    'verdant':   ([(0,1),(-2,2),(-3,3),(-4,4),(-3,3),(-3,3),(-2,2),(-1,1)], (2,3), 'wind'),
-    'oathkeeper':([(-1,1),(-2,2),(-3,3),(-3,3),(-3,3),(-3,3),(-3,3),(-2,2)], (0,-2), 'forge'),
-    'lumenedge': ([(-1,1),(-2,2),(-2,2),(-2,2),(-2,2),(-2,2),(-3,3),(-3,3)], (0,2), 'sun'),
-    'fetchblade':([(-1,1),(-2,2),(-3,3),(-3,3),(-3,3),(-3,3),(-3,3),(-2,2)], (0,1), 'fang'),
+    'ember': (
+        '.........s.....', '........ss.....', '.......sse.....', '......ssec.....',
+        '......seec.....', '.....seeec.....', '.....seeecc....', '....seeeccc....',
+        '....seecee.....', '.....seecee....', '.....seeeee....', '....seeeec.....',
+        '...seececc.....', '....seeecc.....', '.....seeec.....', '.....seeec.....',
+        '....seeecc.....', '.....seeec.....', '...g.seeec.g...', '...ggseeecgg...',
+        '...ggggcgggg...', '.gg.gcccccgg...', 'g.gggeeegg.gggg', 'c....ggggg....c',
+    ),
+    'gale': (
+        '............s..', '...........ss..', '..........sss..', '.........sees..',
+        '........seecs..', '........seec...', '.......seecc...', '.......secc....',
+        '......seecc....', '......secc.....', '.....seecs.....', '.....seecs.....',
+        '.....scees.....', '.....scees.....', '.....scees.....', '.....seecs.....',
+        '......secs.....', '......secs.....', '.s....scs....s.', '.ss...gcg...ss.',
+        '..sgs.gcg.gsg..', 's..sggcccgss..s', '.ggggsgcccgsgg.', '...ssgggggss...',
+        '.....ssgss.....',
+    ),
+    'stone': (
+        '....sgsgsgs....', '...ssggggses...', '..seeeeegess...', '..sseeeecess...',
+        '..sseeeeeces...', '..sseeeccses...', '..sseeceees....', '...sesceess....',
+        '....ssceess....', '....geeccsg....', '...gsscessg....', '...ssseesssg...',
+        '...sseeecees...', '...sceeecess...', '...sceeecess...', '...sseecsess...',
+        '...sseceesss...', '...ssceesess...', '....seeeees....', '.....sgggs.....',
+        '..gggsgcgsggg..', '.gggggcccgssss.', '.gggsggcggsggg.', '..gggsgggsggg..',
+        '.....sgggs.....',
+    ),
+    'rime': (
+        '.......s.......', '.......s.......', '......cs.......', '......scs......',
+        '......scs......', '.....gcccg.....', '......scs......', '......scs......',
+        '......scs......', '.......c.......', '.......c.......', '......scs......',
+        '......scs......', '.....scccs.....', '......scs......', '......scs......',
+        '.s....scs....s.', '..ss..scs..ss..', '...sgsscssgs...', 's...sscscs....s',
+        '.ssgggcccgsgss.', '.ggsscccccssgg.', '...sgcccccgs...', '.sssgggcgggsss.',
+        '.....sscss.....', '....s..g..s....',
+    ),
+    'thunder': (
+        '............c..', '...........sc..', '..........scc..', '.........sccc..',
+        '........sccg...', '.......sccg....', '......scccg....', '.....sccccgggg.',
+        '....sgggccccc..', '........sccc...', '.......sccc....', '......sccc.....',
+        '.....sccc......', '....sccggggg...', '...sgggcccc....', '......sccc.....',
+        '......scc......', '......sc.......', '.g....gcg....g.', 'gg...gcg...ggg.',
+        '..ggggcccgsgg..', 'ggggggcccgggggg', '.gg..ggcgg..gg.', '....ggggggg....',
+    ),
+    'verdant': (
+        '.........s.....', '........sss....', '.......scs.....', '......sccs.....',
+        '......sces.....', '.....scees.....', '.....sceec.....', '....sceecs.....',
+        '....seeecs.....', '...seceees.....', '....seeecc.....', '....seeeecs....',
+        '.....seceec....', '......secec....', '.....ceees.....', '....seccs......',
+        '.....eces......', '......ecs......', '...rr..ecs..rr.', '..rrrrgcgrrrr..',
+        '..errrgrgrrre..', 'ceeergggggrreec', '.ceerrrggrrrec.', '....regrger....',
+        '......ege......',
+    ),
+    'hollow': (
+        '.......s.......', '.......s.......', '......ds.......', '......dcd......',
+        '......dcd......', '.....eced......', '......dcd......', '.......c.......',
+        '...............', '.......d.......', '......dcd......', '......cdc......',
+        '......gcg......', '......dc.......', '.......d.......', '...............',
+        '...............', '.......c.......', '......dcd......', '..d...dcd...d..',
+        '..dd..dcd..dd..', '..dcd.dee.dcd..', '.d.dddeceddd.d.', '..dddeccceddd..',
+        '....deccced....', '.dcd.dgcgd.dcd.', '..dd...g...dd..',
+    ),
+    'starlit': (
+        '.......s.......', '......scs......', '......ses......', '.....sees......',
+        '.....seees.....', '.....seees.....', '....secees.....', '.....seees.....',
+        '.....seges.....', '.....scecs.....', '.....seces.....', '.....seees.....',
+        '.....seees.....', '.....seees.....', '.....seces.....', '.....scecs.....',
+        '.....seges.....', '.....seees.....', '.....seees.....', '.g....ses....g.',
+        '.gg...gcg...gg.', '.egg.ggsgg.gge.', '..eggggcgggge..', '...gggcccgsg...',
+        '....gggcggg....', '.....egege.....',
+    ),
+    'hourglass': (
+        '.......s.......', '.......s.......', '.......s.......', '.......g.......',
+        '.......g.......', '.......g.......', '.......g.......', '.......g.......',
+        '.......g.......', '.......g.......', '.......g.......', '.......g.......',
+        '.......g.......', '.......g.......', '.......g.......', '.......g.......',
+        '......gg.......', '......ggg......', '..ggggggggggg..', '.gg.gcccccg.gg.',
+        '.g...gcccg...g.', '.g....gcg....g.', '.g.....c.....g.', '.g....gcg....g.',
+        '.g...gcgcg...g.', '.gg.gcccccg.gg.', '..ggggggggggg..', '.....gcgcg.....',
+    ),
+    'crimson': (
+        '.........c.....', '........ec.....', '........ces....', '.......cees....',
+        '......cees.....', '.....cees......', '....scees......', '....scees......',
+        '.....scees.....', '.....seces.....', '......seces....', '......seecs....',
+        '.......seecs...', '.......scees...', '......scees....', '.....scees.....',
+        '.....seces.....', '......secs.....', 'd.....ses.....d', 'ddd...scs...ddd',
+        'dccdd.gcg.ddccd', 'deceedgccdeeced', 'dddeeeccceeeddd', 'd.d.degcged.d.d',
+        '..d...dgd...d..',
+    ),
+    'tide': (
+        '..........ss...', '.........sccs..', '........scccs..', '........sc.es..',
+        '........sc.scs.', '........cc.ecs.', '.......sc..cs..', '......sc..cs...',
+        '......scccs....', '.....ssccs.....', '.....sccs......', '....scs..ss....',
+        '....scs.scss...', '....scs..scs...', '....scs..scs...', '.....sccscs....',
+        '.....ssccs.....', '.....gscs......', '...gg.gsg.gg...', '..g..ggcgg..g..',
+        '..gsggcccgsgg..', '...ggccsccgg...', '....ggccsgg....', '.....ggcgg.....',
+    ),
+    'iron': (
+        '......sgs......', '......sgs......', '......sgs......', '.....ssss......',
+        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....ssess.....',
+        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....ssess.....',
+        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....ssess.....',
+        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....sdeds.....',
+        '.....sdeds.....', '.g...sdeds...g.', '.ggggggcgggggg.', '.gssgggcgggssg.',
+        '.d...ggcgg...d.', '.....ggggg.....',
+    ),
+    'dune': (
+        '...........g...', '...........gg..', '...........gg..', '...........gsg.',
+        '..........gssg.', '.........gsssg.', '.........gssg..', '........gsssg..',
+        '.......gsssg...', '......gsssg....', '.....gsssg.....', '....gsssg......',
+        '....gsccg......', '.....gscg......', '.....gscg......', '......gsg......',
+        '......gsg......', '......gsg......', '..g...gcg......', '..sgg.gcg......',
+        '..gggggcgggggg.', '....gggrrrrgg..', '.....rrgrrrr...', '.....rrgr.rrr..',
+        '.....r.g..rrr..', '.......g...rrr.',
+    ),
+    'echo': (
+        '....c.....c....', '....cs...sc....', '....ce...ec....', '....ce...ec....',
+        '....ce...ec....', '....ce...ec....', '....ce...ec....', '....ce...ec....',
+        '....ce...ec....', '....ce...ec....', '....ce...ec....', '....ce...ec....',
+        '....ce...ec....', '....ce...ec....', '....ce...ec....', '....ce...ec....',
+        '....cg...gc....', '....cgg.ggc....', '...sggcccggs...', '..sgcceeeccgs..',
+        '.sgceegeeecgs..', '..sgcceeeccgs..', '...sggcccggs...', '....ggggggg....',
+        '....ssgggss....',
+    ),
+    'dawn': (
+        '.......s.......', '......scs......', '......scs......', '......scs......',
+        '......scs......', '.....scccs.....', '.....scccs.....', '.....scccs.....',
+        '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....',
+        '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....',
+        '.....sgcgs.....', '.....scgcs.....', '.g..ssgggss..g.', '..g..ggcgg..g..',
+        '...ggggcgggg...', '.g..gcccccg..g.', 'gggggccsccggggg', '...gggcccgsg...',
+        '.g.ggggcgggg.g.', '..g..ggggg..g..', 'g...g..g..g...g',
+    ),
+    'venom': (
+        '..........c....', '..........cc...', '.........sec...', '.........sec...',
+        '........seec...', '.......seec....', '......seeec....', '.....seeec.....',
+        '.....secc......', '.....sescc.....', '.....se.c......', '.....ssec......',
+        '......ssec.....', '......seec.....', '.......sec.....', '.......sec.....',
+        '..gg...sec.....', '.ggcgg.se......', '.gcggggsec.....', '.g...gggec.....',
+        '..g....geg.....', '..gggggggggg...', '...gggggg...g..', '.....gggggggg..',
+        '.....ggggg.....', '......ggg......',
+    ),
 }
 
 SPECIAL = {
@@ -46,73 +167,6 @@ def edge(name):
     return rgb((SCHOOLS | SPECIAL)[name])
 
 
-def blade_icon(name, jewel):
-    """Lay out an enamelled edge at native GUI resolution, avoiding rotation resampling."""
-    profile, (inner, outer), kind = BLADES[name]
-    color = edge(name)
-    metal = STEEL if name in ('iron','stone','rime','echo','starlit','gale','tide','hollow') else BRASS
-    base = mix(INK, color, .36 if name!='iron' else .43)
-    highlight = mix(color, BONE, .67)
-    im = Image.new('RGBA',(32,32))
-    p = ImageDraw.Draw(im)
-
-    def pos(i, n):
-        return (27 - 2*i + n, 4 + 2*i + n)
-    # The tip tapers and the lit edge follows the curvature of the cutting side.
-    left = [pos(i,a) for i,(a,b) in enumerate(profile)]
-    right = [pos(i,b) for i,(a,b) in enumerate(profile)]
-    mid = [pos(i,(a+b)//2) for i,(a,b) in enumerate(profile)]
-    t = min(30, mid[0][0]+2), max(1, mid[0][1]-2)
-    left[0] = tuple(min(30,max(1,v)) for v in left[0])
-    right[0] = tuple(min(30,max(1,v)) for v in right[0])
-    mid[0] = tuple(min(30,max(1,v)) for v in mid[0])
-    ring = [t] + left + [(9,22)] + right[::-1] + [t]
-    p.line(ring,INK,3,joint='curve')
-    p.polygon(ring,base)
-    p.polygon([t]+left+mid[::-1],mix(color,STEEL,.3))
-    p.line([t]+left,highlight)
-    p.line([t]+right,mix(color,INK,.25))
-    p.line(mid,INK,2)
-    p.line(mid[1:],color)
-    if kind in ('forge','rift','sun'):
-        for i in (2,4,6):
-            x,y = mid[i]
-            p.line((x-1,y-1,x+1,y+1),highlight)
-    if kind=='rift':
-        p.polygon([(24,5),(24,10),(20,13),(20,10)],(0,0,0,0))
-    if kind=='fork':
-        p.line((18,7,11,14,11,17),INK,3)
-        p.line((18,7,11,14,11,17),color)
-    if kind=='wind':
-        p.line((18,20,22,16,23,12),color)
-        p.point((18,20),BONE)
-    if kind=='sand':
-        p.line((14,14,17,17,21,13,21,10),metal)
-    for w,c in [(5,INK),(3,base),(1,mix(metal,INK,.27))]:
-        p.line((3,28,11,20),c,w)
-    for k in (4,7):
-        p.line((k-1,30-k,k+1,32-k),metal)
-    for s in (-1,1):
-        a,b = 10+s*4+inner,21+s*4-inner
-        x,y = 10+s*7+outer,21+s*7-outer
-        tip = (x+2,y-2) if kind in ('fang','fork') else (x,y)
-        line = [(10,21),(a,b),(x,y),tip]
-        for w,c in [(5,INK),(3,mix(metal,INK,.22)),(1,mix(metal,BONE,.43))]:
-            p.line(line,c,w,joint='curve')
-        if kind in ('sun','forge','sand'):
-            jewel(p,x,y,2,color,1)
-    if kind=='sun':
-        for x,y in [(13,7),(24,16),(7,10)]:
-            p.line((x-1,y,x+1,y),metal)
-            p.line((x,y-1,x,y+1),BONE)
-    gem = rgb('71ffb2') if name=='fetchblade' else color
-    jewel(p,10,21,4,gem,1)
-    jewel(p,3,28,3,gem,.15)
-    return im
-
-
-# Rows describe the blade facing the player, from the finial towards the grip.
-# Instead of warping a generic axe, each head is carved with its own negative space.
 STAMPS = {
     'sovereign_halberd': (
         '........s........',
@@ -154,104 +208,123 @@ STAMPS = {
         '......gggggg.....',
         '.......gcg.......',
     ),
-    'bulwark_maul': (
-        '......sssss......',
-        '.sss.ggggggg.sss.',
-        'sdddgsddcddsgddds',
-        'sggggsdcccdsggggs',
-        'sdddgsccgccsgddds',
-        'sggggsdcccdsggggs',
-        'sdddgsddcddsgddds',
-        '.sss.ggggggg.sss.',
-        '......ggggg......',
+}
+
+
+FOCUSES = {
+    'fire': (
+        '.....c.....', '......cc...', '......cc...', '....c.cccg.',
+        '....cccccg.', '...gcccgcg.', '..ggcccccg.', '..gggccgg..',
+        '...ggcgg...', '....ege....',
     ),
-    'skyrend_glaive': (
-        '.............s...',
-        '...........sss...',
-        '..........ses....',
-        '.........secs....',
-        '........seecs....',
-        '.......seecs.....',
-        '......seecs......',
-        '.....sseecs......',
-        '.......secs......',
-        '......sees.......',
-        '.....sseg...s....',
-        '.......ggggg.....',
-        '.......gcg.......',
+    'frost': (
+        '.....c.....', '....scs....', '....scs....', '...scccs...',
+        '...scccs...', '..gcccccg..', '...gccc....', '...gggg....',
+        '....ggg....', '....ege....',
     ),
-    'leviathan_glaive': (
-        '........s........',
-        '.......scs.......',
-        '......scccs......',
-        '.....sccccc..s...',
-        '....seccces.ss...',
-        '....seccceese....',
-        '...seecccees.....',
-        '....seecees......',
-        '....seeces.......',
-        '.....seeeg...g...',
-        '......ggggggg....',
-        '.......gcg.......',
+    'earth': (
+        '...ccsc....', '..ceggcec..', '.eccsgccce.', '.eeeggceee.',
+        '.sseeeeggs.', '..ssseeess.', '...ssggg...', '....gcg....',
+        '.....g.....', '....ege....',
     ),
-    'tide_cleaver_harpoon': (
-        '........s........',
-        '.......sss.......',
-        '......ssgss......',
-        '.....ssecess.....',
-        '.....seecees.....',
-        '....sseeceess....',
-        '...ssssecessss...',
-        '...ss..scs..ss...',
-        '...s...sgs...s...',
-        '.......sgs.......',
-        '......ggggg......',
-        '.......gcg.......',
+    'arcane': (
+        '.....c.....', '...gcccg...', '...gcccg...', '..gcccccg..',
+        '..gccgccg..', '..gcccccg..', '...gcccg...', '....gcg....',
+        '....ggg....', '....ege....',
+    ),
+    'storm': (
+        '.......cc..', '......ccc..', '.....ccc...', '....cccg...',
+        '...gccccgg.', '..ggcccccgg', '.....ccc...', '....ccc....',
+        '....cc.....', '....ege....',
+    ),
+    'wind': (
+        '...ccccg...', '..ccggccc..', '.cgccggc...', 'cgcg..gccc.',
+        'cgeg.ecg.c.', 'cgegeggg.c.', '.ccgcecceg.', '..gggccgg..',
+        '....ggg....', '....ege....',
+    ),
+    'life': (
+        '.......c...', '......ecg..', '.....cecg..', '.....cecg..',
+        '....ccg....', '.c..ce.....', '.gccegcg...', '..gcgcggc..',
+        '...ggcgg...', '....ege....',
+    ),
+    'void': (
+        '....eee....', '..eeddddee.', '.eddgccgdd.', '.ddgccccgd.',
+        'gggccdccggg', '.ddgccccgd.', '..ddgccgd..', '...eedde...',
+        '....gcg....', '....ege....',
+    ),
+    'time': (
+        '.ggggggggg.', '..gcccccg..', '..g.ccc.g..', '..g..c..g..',
+        '..g..g..g..', '..g..c..g..', '..g.ccc.g..', '..gcccccg..',
+        '.ggggggggg.', '....ege....',
+    ),
+    'blood': (
+        '.....c.....', '.....c.....', '....ecg....', '...ecccg...',
+        '...ecccg...', '..ecccccg..', '..geccceg..', '..eggcggg..',
+        '...eggge...', '....ege....',
     ),
 }
 
-# Separate stamps for the elemental focuses. The socket is the middle of the final row.
-FOCUSES = {
+GREATER = {
     'fire': (
-        '......g....', '.....gcg...', '..g..gcg...', '..cg.gccg.g',
-        'g.gggcccg.g', 'gggcccccggg', '.ggcccccgg.',
-        '.gggcccgg..', '..eggcgge..', '...ggggg...', '....ege....'),
+        '.......c.....', '.......cc....', '......ccc....', '..g...ccc.g..',
+        '..cg.gcccgcc.', '.cccecccgcc..', '.ccccgccccc..', '.ccccggcccc..',
+        '.ccgccccccg..', '.gcgcccccg...', '..ggccscggg..', '..ggggcggg...',
+        '...ggcccgg...', '....egcge....', '.....ege.....',
+    ),
     'frost': (
-        '.....c.....', '....gcg....', '..g.gcg.g..', '...ggcgg...',
-        '.gggcccggg.', 'ccccccccccc', '.gggcccggg.', '...ggcgg...',
-        '..g.gcg.g..', '....gcg....', '....ege....'),
+        '......c......', '..c...c...c..', '..cc..c..cc..', '...cc.c.cc...',
+        '....ccccc....', '..c..ccc..c..', '...cccccc....', 'scccccccccccs',
+        '...cccccc....', '..c..ccc..c..', '....ccccc....', '...cc.c.cc...',
+        '..cs..c..sc..', '.....gcg.....', '.....ege.....',
+    ),
     'earth': (
-        '...eeeee...', '..eggggge..', '.egcgcgcge.', 'eggcccccgge',
-        'egccgggccge', 'egcccgcccge', 'eggcccccgge',
-        '.eggcccgge.', '..eggggge..', '...eegee...', '....ege....'),
+        '......c......', '.....cccg....', '..g..gccg..g.', '..cgcgccgcgc.',
+        '.gcgcgccgcgcg', '.gcccgccgccc.', '.eggcccccggg.', '..sgggcgggs..',
+        '..ssggcggss..', '...ssgggss...', '...essggse...', '....gegeg....',
+        '.....gcg.....', '.....gcg.....', '.....ege.....',
+    ),
     'arcane': (
-        '.....g.....', '....gcg....', '....gcg....', '...ggcgg...',
-        '.gggcccggg.', 'gcccccccccg', '.gggcccggg.', '...ggcgg...',
-        '....gcg....', '....gcg....', '....ege....'),
+        '....ggggg....', '..ggg........', '.gg..........', '.g.....c.....',
+        '..gg....ccc..', '.gg...ccccc..', '.gg..cccsccc.', '.gg...ccccc..',
+        '.gg...ccc....', '.gg....c.....', '..ggg....ggg.', '...ggggggg...',
+        '....gggcg....', '.....gcg.....', '.....ege.....',
+    ),
     'storm': (
-        '......ggcg.', '.....ggcg..', '....ggcg...', '...ggcg....',
-        '..ggccgggg.', '.ggcccccg..', 'ggggcccg...', '....gcg....',
-        '...gcg.....', '..gcgg.....', '.cg.ege....'),
+        '...ss..cc....', '..sssseeccs..', '.gssseecccss.', '.sssscccssee.',
+        'sseeeccceeess', 'ggggcccccccgg', '.ggggcccccgg.', '......cccg...',
+        '.....cccg....', '....ccc......', '....cc.......', '...sc.gc.....',
+        '..cc.ggg.....', '....ggcgg....', '.....ege.....',
+    ),
     'wind': (
-        '....ggggggg', '..gggccccg.', '.ggcccgg...', 'ggccgg.....',
-        'gcgg...ggg.', 'gg..gggccg.', 'ggggccgg...',
-        '.ggggg.....', '..gg..gg...', '...gggg....', '....ege....'),
+        '.....ccccc...', '....ccggccc..', '....cg..egcc.', '...cc.cgc.ec.',
+        's..cg.cc..cg.', 'ss.ccgg..ccc.', '.ssggccccgg..', '.sssgggcgsss.',
+        '..sssggcgss..', '.ssssgggsss..', '.sssggg.ssss.', '..ss.ggg.ss..',
+        '...s.egcge.s.', '....g.g.g....', '.....ege.....',
+    ),
     'life': (
-        '.....gg....', '....gcg....', '....gcg...g', 'g...gcg..gg',
-        'gg..gcg.gcg', 'gcg.ggg.gcg', 'gccggggccg.', '.ggccgccg..',
-        '...ggcgg...', '....gcg....', '....ege....'),
+        '.....ccc.....', '...cecccce...', '..ceeeeececc.', '.cccceggcecc.',
+        'eccecccecccec', 'cceeggeeegcec', '.cgegcccgegc.', '..eeeegggee..',
+        '..c.egge.e...', '....eegge....', '...ceggegc...', '..cgeeggeec..',
+        '....egcge....', '.....gcg.....', '.....ege.....',
+    ),
     'void': (
-        '....ggg....', '..gggc.....', '.ggg.......', 'ggg.....c..',
-        'ggc....ccc.', 'ggc.....c..', 'gggc......g', '.gggcccgggg',
-        '..gggggggg.', '....gggg...', '....ege....'),
+        '...eeeeee....', '..eddd..de...', '.edd....d.e..', '.ed.....c.de.',
+        'ed....cgc..dd', 'ed.....c...de', 'ed.........de', '.ed.......de.',
+        '.eed......de.', '..eed.....ed.', '...eeggdeed..', '....eeegee...',
+        '....geceg....', '.....gcg.....', '.....ege.....',
+    ),
     'time': (
-        '.ggggggggg.', '..gcccccg..', '..ggcccgg..', '...ggcgg...',
-        '....gcg....', '....ggg....', '...ggcgg...', '..gg.c.gg..',
-        '..g.ccc.g..', '.ggggggggg.', '....ege....'),
+        '....ggcgg....', '..ggg.g.ggg..', '..g...g...g..', '.g.c..g..c.g.',
+        'gg...gg....gg', 'g.....gg....g', 'gc....cg...cg', 'g....g......g',
+        '.g.c.....c.g.', '..g...g...g..', '..ggg.g.ggg..', '....ggggg....',
+        '.....grg.....', '...rrgggrr...', '.....ege.....',
+    ),
     'blood': (
-        '.....c.....', '....gcg....', '....gcg....', '...gcccg...',
-        '..gcccccg..', '.gcccccccg.', '.gcgcccccg.', '.ggcccccgg.',
-        '..ggcccgg..', '...ggggg...', '....ege....'),
+        'd...........d', 'dd.........dd', 'edd..c....dde', 'eccd.ccc.dcce',
+        'eccdccccdccce', 'egccgcccgccge', 'edgggcccgggde', 'd..eggcccge.d',
+        '...eegccge...', '...deggcgd...', '....degcd....', '.....gcg.....',
+        '.....gcg.....', '.....ggg.....', '.....ege.....',
+    ),
 }
 
 
@@ -278,73 +351,23 @@ def stamp_boxes(stamp, top, scale, thick=1.0, flip=False):
             b,t = -y1*scale,-y*scale
             if flip:
                 l,r,b,t = -r,-l,-t,-b
-            z = {'s':.33,'e':.47,'g':.61,'d':.72,'c':.74}[ch]*thick
-            mat = {'s':'edge','e':'shaft','g':'metal','d':'wrap','c':'crystal'}[ch]
+            z = {'s':.33,'e':.47,'g':.61,'d':.72,'c':.74,'r':.34}[ch]*thick
+            mat = {'s':'edge','e':'shaft','g':'metal','d':'wrap','c':'crystal','r':'ribbon'}[ch]
             parts.append(smith._b((8+l,top+b,8-z),(8+r,top+t,8+z),mat))
     return parts
 
 
 def staff_build(element, greater, handle):
-    # The engraved haft keeps the existing first-person grip and hand offsets.
     parts = list(handle)
-    step = .72 if greater else .6
-    parts += stamp_boxes(FOCUSES[element],14.45+11*step,step,1.35 if greater else 1.2)
+    stamp = (GREATER if greater else FOCUSES)[element]
+    step = .55 if greater else .61
+    height = 14.42 + len(stamp)*step
+    parts += stamp_boxes(stamp,height,step,1.29 if greater else 1.15)
     if greater:
-        for s in (-1,1):
-            x = 8 + s*2.1
-            parts += [
-                smith._b((x-.3,12,7.75),(x+.3,14.45,8.25),'metal'),
-                smith._b((x-.46,11.25,7.55),(x+.46,12,8.45),'crystal'),
-                smith._b((min(x,8)-.2,14,7.62),(max(x,8)+.2,14.45,8.38),'metal'),
-            ]
+        for y in (7,8,11.4,12.3):
+            parts.append(smith._b((7.3,y,7.22),(8.7,y+.28,8.78),'metal'))
         parts.append(smith._b((7.22,.21,7.04),(8.78,.7,8.96),'crystal'))
-    return parts,21.4
-
-
-def pole_icon(name, jewel):
-    stamp, color = STAMPS[name], edge(name)
-    depth = len(stamp)
-    palette = {'s':mix(color,BONE,.73), 'e':mix(color,INK,.43),
-               'c':color, 'd':mix(INK,STEEL,.23), 'g':BRASS}
-    im = Image.new('RGBA',(32,32))
-    p = ImageDraw.Draw(im)
-    double = name=='eclipse_twinblade'
-    for w,c in [(5,INK),(3,mix(INK,STEEL,.28)),(1,BRASS)]:
-        p.line((3,28,25,6),c,w)
-    for k in range(5,22,4):
-        p.line((k-1,30-k,k+1,32-k),BRASS,2)
-        p.point((k-1,30-k),BONE)
-    if double:
-        p.line((11,20,20,11),mix(color,INK,.4),4)
-        p.line((11,20,20,11),BRASS,2)
-    else:
-        jewel(p,3,28,3,color,0)
-    for side in range(2 if double else 1):
-        pixels = {}
-        for j in range(32):
-            for i in range(32):
-                # Reverse-map at 45 degrees with a little oversampling for narrow prongs.
-                u = round((i+j-31)*.62+8)
-                v = round((24-i+j)*.56)
-                if 0<=u<17 and 0<=v<depth:
-                    ch = stamp[v][u]
-                    if ch!='.':
-                        x,y = (31-i,31-j) if side else (i,j)
-                        col = palette[ch]
-                        if u<8:
-                            col = mix(col,BONE,.19)
-                        elif u>9:
-                            col = mix(col,INK,.19)
-                        pixels[x,y] = col
-        for x,y in pixels:
-            p.rectangle((x-1,y-1,x+1,y+1),INK)
-        for (x,y),col in pixels.items():
-            if (x,y-1) not in pixels:
-                col = mix(col,BONE,.31)
-            p.point((x,y),col)
-        cx=round(27-(depth-2)*.9)
-        jewel(p,31-cx if side else cx,cx if side else 31-cx, 2 if double else 3,color,.84)
-    return im
+    return parts,height
 
 
 def grip():
@@ -357,29 +380,11 @@ def grip():
 
 
 def master_build(name):
-    profile, (inner, outer), kind = BLADES[name]
-    boxes = grip()
-    def box(x,y,w,h,d,material):
-        boxes.append(smith._b((8+x-w/2,y,8-d/2),(8+x+w/2,y+h,8+d/2),material))
-    for s in (-1,1):
-        box(s*1.42,5.5+inner*.25,3.2,.86,1.24,'metal')
-        box(s*3.17,5.5+min(inner,outer)*.25,1.12,.86+abs(outer-inner)*.25,1.32,'metal')
-        box(s*3.75,5.57+outer*.25,.65,1.8 if kind in ('fang','fork') else .72,1.13,'crystal')
-    box(0,5.46,2.66,1.66,1.85,'metal')
-    box(0,5.68,1.23,1.18,2.06,'crystal')
-    # The blade is eight flared sections with a recessed luminous channel.
-    for i,(a,b) in enumerate(reversed(profile)):
-        x,w = (a+b)*.245,(b-a)*.49
-        y = 7.12 + i*1.8
-        if kind=='rift' and i in (4,5):
-            for s in (-1,1):
-                box(x+s*w*.33,y,w*.34,1.8,.8,'edge')
-        else:
-            box(x,y,w,1.8,.64,'edge')
-            if w>.6:
-                box(x,y,w*.63,1.8,.78,'shaft')
-                box(x,y,min(.42,w*.35),1.8,.86,'crystal')
-    return boxes,21.52
+    stamp = BLADES[name]
+    step = .58 if name not in ('iron','stone','echo') else .64
+    height = 5.58 + len(stamp)*step
+    thickness = 1.42 if name in ('stone','iron') else 1.0
+    return grip()+stamp_boxes(stamp,height,step,thickness),height
 
 
 def trial_build(name):
@@ -432,6 +437,7 @@ def write(g):
             'shaft': 'wildercord:block/'+key+'_shaft',
             'metal': 'wildercord:block/staff_'+metal,
             'wrap': 'wildercord:block/staff_ebony',
+            'ribbon': 'wildercord:block/staff_gem_blood',
             'crystal': 'wildercord:block/'+key+'_crystal',
             'edge': 'wildercord:block/skyrend_glaive_edge',
             'particle': 'wildercord:block/'+key+'_shaft',

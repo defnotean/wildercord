@@ -3,6 +3,7 @@
     "shaft": "wildercord:block/forge_sovereign_halberd_shaft",
     "metal": "wildercord:block/staff_gold",
     "wrap": "wildercord:block/staff_ebony",
+    "ribbon": "wildercord:block/staff_gem_blood",
     "crystal": "wildercord:block/forge_sovereign_halberd_crystal",
     "edge": "wildercord:block/skyrend_glaive_edge",
     "particle": "wildercord:block/forge_sovereign_halberd_shaft"

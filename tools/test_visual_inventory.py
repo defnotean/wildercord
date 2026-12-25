@@ -45,6 +45,43 @@ class VisualInventoryTests(unittest.TestCase):
                 self.assertLess(sum(shape), 700, name)
                 seen.add(shape)
 
+    def test_gem_pictograms_survive_inventory_scale(self):
+        from inscription_art import crest
+        from rune_glyphs import DESIGNS
+        names = {r['path'] for r in g.read_runes()}
+        self.assertFalse(DESIGNS.keys() - names)
+        seen = {}
+        for name in names:
+            mask = crest(name)
+            for size in (32,16):
+                mark = mask.resize((size,size),Image.Resampling.BOX)
+                bitmap = bytes(t >= 78 for t in mark.tobytes())
+                self.assertGreater(sum(bitmap), 5, name)
+                self.assertTrue(bitmap not in seen, f'{name} matches {seen.get(bitmap)} at {size}px')
+                seen[bitmap] = name
+
+    def test_wardrobe_uses_matching_layers(self):
+        from keepsake_art import box, PARTS, MATERIALS, wardrobe
+        root = g.ASSETS/'textures/entity/equipment'
+        self.assertEqual({p.stem for p in (root/'humanoid').glob('*.png')}, set(MATERIALS))
+        for path in root.rglob('*.png'):
+            if path.stem not in MATERIALS:
+                continue
+            inner = path.parent.name == 'humanoid_leggings'
+            with Image.open(path) as image:
+                self.assertEqual(image.size,(128,64),path)
+                self.assertEqual(image.tobytes(),wardrobe(path.stem,inner).tobytes(),path)
+                alpha = image.getchannel('A')
+                for part,uv in PARTS.items():
+                    x,y,w,h = box(*uv)['front']
+                    face = alpha.crop((2*x,2*y,2*(x+w),2*(y+h)))
+                    if inner and part in ('helm','arm'):
+                        self.assertIsNone(face.getbbox(),path)
+                    if not inner and part=='helm' and face.getbbox():
+                        self.assertIn(0,face.crop((3,6,13,12)).tobytes(),path)
+                    if not inner and part=='leg' and path.stem!='reedwater' and face.getbbox():
+                        self.assertIsNone(face.crop((0,0,8,8)).getbbox(),path)
+
     def test_sprites_never_cross_frame_boundaries(self):
         for path in (g.ASSETS / 'textures/item').rglob('*.png'):
             with Image.open(path) as image:

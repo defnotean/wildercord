@@ -1,7 +1,5 @@
 package dev.wildercord.client.auraworld;
 
-import dev.wildercord.client.GuardianPanels;
-import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.MojitoRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
@@ -73,59 +71,7 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 		// The magic he gathers at his sides to fire off.
 		body.addOrReplaceChild("orbL",box(64,60,-2,-2,-2,4,4,4),PartPose.offset(16,-7,-3));
 		body.addOrReplaceChild("orbR",box(64,60,-2,-2,-2,4,4,4),PartPose.offset(-16,-7,-3));
-		// Laurel rosettes and temple sprigs
-		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -5, -3, 2, 5, 1, .3F, side * .86F, false);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -5, -2, 1, 4, 1, .2F, side * 1.15F, true);
-		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, -6, -3, 2, 4, 1, .4F, side * .42F, false);
-		regalia.facet(0, -5, -5, 2, 2, 1, 0, .785F, true);
-		// Emerald parade harness, curled coat, swept eyebrows. Forge the same
-		// sword twice because the sleeping portrait has a separate ground prop.
-		var muzzle = new GuardianPanels(head,128);
-		var mane = new GuardianPanels(neck,128);
-		var strap = new GuardianPanels(body,128);
-		muzzle.box(IRON,0,-2.44F,-9.92F,4.6F,2.12F,1.25F);
-		muzzle.box(GLASS,0,-3.32F,-10.1F,2.3F,.5F,.86F);
-		mane.box(BODY,0,-.72F,0,8.47F,3.68F,8.44F);
-		mane.box(BRASS,0,-1.95F,0,8.68F,.89F,8.71F);
-		mane.box(BRASS,0,.87F,0,8.74F,.86F,8.66F);
-		mane.roll(BRASS,0,.77F,-4.61F,4.47F,4.47F,1.33F,.785F);
-		mane.roll(ENAMEL,0,.77F,-5.3F,3.01F,3.01F,.61F,.785F);
-		mane.roll(LIGHT,0,.77F,-5.71F,1.8F,1.8F,.48F,.785F);
-		for (int s : new int[]{-1,1}) {
-		    muzzle.box(BODY,s*2.94F,-3,-5.12F,2.41F,2.61F,.86F);
-		    muzzle.roll(LIGHT,s*2.87F,-3.14F,-5.72F,1.41F,1.07F,.54F,-s*.24F);
-		    muzzle.roll(GLASS,s*2.74F,-4.3F,-5.24F,3.36F,.84F,1,-s*.34F);
-		    muzzle.roll(STONE,s*1.55F,-1.45F,-9.38F,1.85F,2.56F,2.21F,-s*.23F);
-		    var ear = new GuardianPanels(head.getChild(s>0?"earL":"earR"),128);
-		    ear.box(BRASS,0,5.41F,0,2.63F,1.17F,4.51F);
-		    ear.roll(BODY,0,7.54F,0,3.41F,3.47F,4.3F,s*.24F);
-		    ear.roll(LIGHT,0,7.41F,-2.32F,1.47F,1.47F,.64F,.785F);
-		    for (int j=0;j<3;j++) {
-		        mane.roll(j==2?GLASS:STONE,s*3,-6.53F+j*1.31F,-2.21F,2.27F,3.16F,3.57F,s*.83F);
-		        strap.roll(BODY,s*5,-2.77F+j*.83F,-6.14F+j*3.2F,1.37F,5.47F,3.29F,s*.18F);
-		        strap.box(BRASS,s*5.76F,-.81F+j*.83F,-6.14F+j*3.2F,.84F,.84F,3.3F);
-		    }
-		    var charge = new GuardianPanels(body.getChild(s>0?"orbL":"orbR"),128);
-		    charge.wheel(BRASS,0,0,3.66F,.78F,8);
-		    charge.roll(WHITE,0,0,-2.27F,2.02F,2.02F,.68F,.785F);
-		}
-		var knot = new GuardianPanels(head.getChild("topknot"),128);
-		knot.box(BRASS,0,-8,-.58F,7.5F,.97F,7.57F);
-		knot.box(STONE,0,-9.73F,-.41F,6.2F,2.72F,6.41F);
-		knot.roll(BRASS,0,-8.37F,-4.53F,2.89F,2.89F,.94F,.785F);
-		knot.roll(LIGHT,0,-8.37F,-5.13F,1.62F,1.62F,.77F,.785F);
-		for (var joint : java.util.List.of(head.getChild("sword"),root.getChild("fallen"))) {
-		    var blade = new GuardianPanels(joint,128);
-		    blade.box(ENAMEL,-15.5F,0,0,23.7F,2.21F,1.26F);
-		    blade.box(GLASS,-16.18F,1.42F,0,23.76F,.74F,1.13F);
-		    blade.box(LIGHT,-15.8F,0,0,20.51F,.41F,1.42F);
-		    blade.box(BRASS,-3.82F,0,0,1.86F,7.27F,2.35F);
-		    blade.roll(BODY,-4.55F,0,0,3.36F,3.36F,2.53F,.785F);
-		    blade.roll(LIGHT,-4.55F,0,0,1.73F,1.73F,2.85F,.785F);
-		    for (int j=0;j<4;j++) blade.roll(BRASS,-8-j*4.75F,0,0,.9F,.9F,1.48F,.785F);
-		}
-		return LayerDefinition.create(mesh, 384, 128);
+		return LayerDefinition.create(mesh,128,128);
 	}
 
 	@Override public void setupAnim(MojitoRenderState s){

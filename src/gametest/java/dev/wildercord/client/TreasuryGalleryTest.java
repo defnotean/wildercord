@@ -148,29 +148,44 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
             c.waitTicks(8);
             pages(c,"Treasury",items);
             pages(c,"Runes",runes);
-            for (String set : List.of("emberweave","rimebound","stonebound")) {
+            // The sash belongs in the gear tray. The other 23 wearables are
+            // rendered in their real armor slots, in complete or mixed sets.
+            for (String[] outfit : List.of(
+                    new String[]{"emberweave","emberweave_helmet","emberweave_chestplate","emberweave_leggings","emberweave_boots"},
+                    new String[]{"rimebound","rimebound_helmet","rimebound_chestplate","rimebound_leggings","rimebound_boots"},
+                    new String[]{"stonebound","stonebound_helmet","stonebound_chestplate","stonebound_leggings","stonebound_boots"},
+                    new String[]{"diving","abyssal_diving_helm","bathysphere_chestplate","kelp_weave_greaves","trench_boots"},
+                    new String[]{"forest","mossveil_cowl","mirror_thread_mantle","","rootbound_greaves"},
+                    new String[]{"court","sovereign_crown","sovereigns_mantle","","reedwater_waders"},
+                    new String[]{"dewglass","dewglass_spectacles","","",""})) {
+                int index = 0;
                 for (String slot : List.of("head","chest","legs","feet")) {
-                    String piece = switch (slot) {
-                        case "head" -> "helmet";
-                        case "chest" -> "chestplate";
-                        case "legs" -> "leggings";
-                        default -> "boots";
-                    };
-                    server.runCommand("item replace entity @a armor."+slot+" with wildercord:"+set+"_"+piece);
+                    String item = outfit[++index];
+                    server.runCommand("item replace entity @a armor."+slot+" with "
+                        +(item.isEmpty() ? "minecraft:air" : "wildercord:"+item));
                 }
-                c.runOnClient(mc -> {
-                    mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-                    mc.gui.toastManager().clear();
-                    mc.gui.hud.getChat().clearMessages(false);
-                });
-                c.waitTicks(10);
-                c.takeScreenshot(TestScreenshotOptions.of("armor_"+set).disableCounterPrefix());
+                for (boolean back : List.of(false,true)) {
+                    c.runOnClient(mc -> {
+                        mc.options.setCameraType(back ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+                            : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                        mc.gui.toastManager().clear();
+                        mc.gui.hud.getChat().clearMessages(false);
+                    });
+                    c.waitTicks(10);
+                    c.takeScreenshot(TestScreenshotOptions.of("armor_"+outfit[0]+(back?"_back":"")).disableCounterPrefix());
+                }
             }
+            server.runCommand("item replace entity @a armor.head with minecraft:air");
             c.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-            for (String name : List.of("fire_staff","greater_life_staff","greater_time_staff","greater_void_staff",
-                    "sovereign_halberd","crucible_maul","eclipse_twinblade","tide blade","hollow blade","iron blade",
-                    "fetchblade","lumenedge","bulwark_maul","skyrend_glaive","oathkeeper","leviathan_glaive",
-                    "tide_cleaver_harpoon","greater_fire_staff","greater_frost_staff","greater_wind_staff")) {
+            var hands = new ArrayList<>(List.of("sovereign_halberd","crucible_maul","eclipse_twinblade",
+                "fetchblade","lumenedge","bulwark_maul","skyrend_glaive","oathkeeper","leviathan_glaive",
+                "tide_cleaver_harpoon"));
+            for (String element : List.of("fire","frost","earth","arcane","storm","wind","life","void","time","blood")) {
+                hands.add(element+"_staff");
+                hands.add("greater_"+element+"_staff");
+            }
+            for (String method : METHODS) hands.add(method+" blade");
+            for (String name : hands) {
                 var stack = items.stream().filter(e -> e.label.equals(name.replace('_',' '))).findFirst().orElseThrow().item;
                 server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND,stack.copy()));
                 // A heavy weapon takes longer to reach its idle hand height than a sword.
