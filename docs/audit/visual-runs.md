@@ -154,3 +154,4 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c7f75c0b026f3751d7178d26676bd951df99b202` | omen-gallery | passed | 102 | `652a1228-bb14-47a6-8734-0227b0efc492` |
 | `c7f75c0b026f3751d7178d26676bd951df99b202` | shrine-sanctuary | passed | 109 | `03dac793-69ec-4b9e-b1c4-a3afdf8d08cb` |
 | `7d71a7bce8b8cf5f9fb6ce680b31bd2adbff0bf1` | regalia-gallery | passed | 89 | `a5c0c02f-e732-49c9-961b-ee447dd7657f` |
+| `d7c69a1ddebda0e9daf2f3c644cd0a9e930a3dc5` | regalia-gallery | passed | 88 | `1de7dc94-1353-4cfc-bfc1-09146cd237f1` |

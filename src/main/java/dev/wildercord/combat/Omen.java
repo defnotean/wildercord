@@ -28,7 +28,8 @@ public enum Omen {
     RESONANCE, CHIME, FLUE, GLAZE, SHERD,
     DUNE, OBSIDIAN, MAW, JUNGLE, VIPER,
     TAIGA, CLAW, CALDERA, WILLOW, HOARFROST,
-    PAPER, HEARTH, SUZU, NIGHTFALL;
+    PAPER, HEARTH, SUZU, NIGHTFALL,
+    KEEP, PENNON, SQUALL, AURORA;
 
     private static final Omen[] BY_ID=values();
     public static Omen material(LightOption packet) {

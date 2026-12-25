@@ -588,6 +588,70 @@ def make(name):
             poly([k(6,13),k(8,12),k(7,22),k(6,20)],0,0)
             stroke([k(2,14),k(7,11),k(14,5)],178)
             stroke([k(4,25),k(9,24),k(15,19)],146,2)
+    elif name=="mortar":
+        # Vault stones fan apart under the weight of the keep.
+        for j in range(7):
+            a=(j*51+8)*pi/180
+            def p(x,y):
+                return round(15.5+x*cos(a)-y*sin(a)),round(15.5+x*sin(a)+y*cos(a))
+            depth=15-j%3
+            poly([p(5,-1),p(depth,-5),p(depth,5),p(5,1)],124,150)
+            stroke([p(depth-1,-5),p(11,-3),p(9,-3),p(5,-1)],253,2)
+            stroke([p(8,-2),p(8,2)],201)
+        poly(radial(7,lambda _:4),255)
+    elif name=="merlon":
+        poly([(2,5),(8,5),(8,10),(12,10),(12,3),(19,3),(19,10),
+              (24,10),(24,5),(29,5),(29,14),(26,18),(24,27),
+              (16,30),(7,27),(5,18),(2,14)],142)
+        stroke([(2,5),(7,5),(7,10),(12,10),(12,3),(19,3),(19,10),(24,10),(24,5),(29,5)],250,2)
+        stroke([(7,15),(16,16),(25,15)],206,2)
+        poly([(15,13),(20,20),(15,26),(11,20)],253)
+        spot(15,18,3,69)
+    elif name=="fray":
+        for i in range(6):
+            x=i*3
+            poly([(0,23+i),(2+x,17+i),(11+x//2,16+i),(20,7+i),(31,1+i*2),
+                  (22,10+i),(10,21+i),(x//3,24+i)],114+i*23,166)
+        stroke([(1,26),(8,19),(17,15),(26,5),(30,4)],252,2)
+        stroke([(8,30),(14,24),(19,24),(26,19),(29,15)],232)
+        spot(7,14)
+        spot(25,22)
+    elif name=="plume_ribbon":
+        poly([(0,9),(5,4),(12,3),(18,7),(22,15),(27,20),(31,21),
+              (27,24),(21,24),(18,21),(14,17),(15,24),(21,29),
+              (14,28),(7,21),(6,12),(9,9),(6,8)],172)
+        stroke([(0,9),(5,5),(13,5),(17,9),(21,16),(27,21),(31,21)],255,2)
+        stroke([(15,28),(9,21),(10,14),(8,9)],226,2)
+        stroke([(12,8),(14,14),(18,17)],79)
+    elif name=="talon":
+        for i in range(3):
+            x=i*5
+            poly([(x,30),(3+x,18),(10+x,9),(21+x,2),(12+x,12),(8+x,21)],167,168)
+            stroke([(x,30),(4+x,19),(12+x,10),(21+x,2)],241,2)
+        stroke([(0,12),(9,15),(13,12),(18,12),(21,9),(30,10)],255)
+        spot(19,25)
+    elif name=="pinion":
+        poly([(0,30),(6,23),(4,15),(10,7),(9,14),(14,5),(31,1),(23,8),
+              (29,6),(22,14),(14,16),(19,17),(14,22),(8,23)],193)
+        stroke([(1,29),(7,19),(14,13),(22,6),(29,2)],255,2)
+        stroke([(8,22),(12,17),(18,17)],238)
+        stroke([(7,15),(14,9),(14,5)],123)
+    elif name=="daybreak":
+        d.ellipse((9,9,22,22),tone(198))
+        d.ellipse((12,12,19,19),tone(251))
+        for j in range(12):
+            a=j*pi/6
+            def p(x,y):
+                return round(15.5+x*cos(a)-y*sin(a)),round(15.5+x*sin(a)+y*cos(a))
+            poly([p(8,-1),p(15-(j%2)*4,0),p(8,1)],236)
+            if j%2:spot(*p(14,0))
+    elif name=="laurels":
+        stroke([(3,30),(10,24),(15,17),(21,11),(24,5)],201,2)
+        for i in range(3):
+            x,y=6+i*5,27-i*7
+            poly([(x,y),(x-3,y-6),(x,y-13),(x+2,y-7)],181)
+            poly([(x,y),(x+7,y),(x+13,y-5),(x+7,y-4)],249)
+        poly([(19,10),(21,3),(29,0),(25,7)],226)
     elif name=="sable":
         d.ellipse((2,1,30,30),tone(187))
         d.ellipse((9,0,33,22),tone(0,0))
@@ -629,7 +693,7 @@ def export(folder):
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
              "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught "
              "drift agate flint grind viper bract hibiscus paw claw spruce splinter shelf caldera clinker bud roar "
-             "shide whisker fan_sun coal suzu sakura night_eye sable").split()
+             "shide whisker fan_sun coal suzu sakura night_eye sable mortar merlon fray plume_ribbon talon pinion daybreak laurels").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

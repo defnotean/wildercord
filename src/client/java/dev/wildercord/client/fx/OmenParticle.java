@@ -39,11 +39,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         CHLADNI, PEAL, QUARTZ, BISQUE, BOIL, DRAUGHT,
         DRIFT, AGATE, FLINT, GRIND, VIPER, BRACT, HIBISCUS,
         PAW, CLAW, SPRUCE, SPLINTER, SHELF, CALDERA, CLINKER, BUD, ROAR,
-        SHIDE, WHISKER, FAN_SUN, COAL, SUZU, SAKURA, NIGHT_EYE, SABLE;
+        SHIDE, WHISKER, FAN_SUN, COAL, SUZU, SAKURA, NIGHT_EYE, SABLE,
+        MORTAR, MERLON, FRAY, PLUME_RIBBON, TALON, PINION, DAYBREAK, LAURELS;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private enum Surface {
-        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE;
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE, COURT;
         static Surface forOmen(Omen material) {
             return switch(material) {
                 case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
@@ -60,6 +61,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 case TAIGA, CLAW, WILLOW -> OLD_GROWTH;
                 case CALDERA, HOARFROST -> CRUST;
                 case PAPER, HEARTH, SUZU, NIGHTFALL -> SHRINE;
+                case KEEP, PENNON, SQUALL, AURORA -> COURT;
                 case GRAVE, LANTERN, APPARITION -> HAUNTED;
                 case GALE, SAND, ASH -> DRAFT;
                 default -> NATURAL;
@@ -130,6 +132,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case HEARTH -> 0xf65c19;
             case SUZU -> 0xff77a1;
             case NIGHTFALL -> 0x6228a6;
+            case KEEP -> 0xc4844b;
+            case PENNON -> 0x9b1831;
+            case SQUALL -> 0x417fe1;
+            case AURORA -> 0x279e70;
             default -> color;
         });
         hot=0xffffff-(((0xfefefe-(color&0xfefefe))>>1)&0x7f7f7f);
@@ -177,7 +183,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         var mc=Minecraft.getInstance();
         boolean solid=switch(material) {
             case MAGMA, RIVET, SLAG, PINCER, VENT, FAULT, KILN, CINDER, ANVIL, CHAIN, ASH, BONE, GRAVE, ICE,
-                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST -> true;
+                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST, KEEP, SQUALL -> true;
             default -> false;
         };
         int i=0;
@@ -336,6 +342,51 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     float d=cycle(p.seed+time*.091F);
                     face(out,Print.SPARK,GlowLayers.GLOW,px-c*d*w,top+h+lift*d*.25F,pz-s*d*w,
                         time*.2F+p.seed,.048F+.055F*d,hot,alpha);
+                }
+            }
+            case COURT -> {
+                float breeze=Mth.sin(time*.27F+p.seed*5);
+                float liftOff=cycle(p.seed+time*.051F);
+                float extent=lift*(.23F+.58F*t+.32F*crest+blast);
+                float k=Math.min(lift*.47F,w*(.38F+.23F*variation));
+                boolean keep=material==Omen.KEEP, silk=material==Omen.PENNON, wind=material==Omen.SQUALL;
+                Print floorMark=keep?Print.MORTAR:silk?Print.FRAY:wind?Print.TALON:Print.DAYBREAK;
+                float theta=keep?angle:silk?direction+breeze*.2F:wind?angle+.23F*time:angle-.037F*time;
+                flat(out,floorMark,GlowLayers.DARK,x,top+.016F,z,theta,w*.91F,shadow,alpha);
+                flat(out,floorMark,GlowLayers.GLOW,x,top+.026F,z,theta,w*.84F,gleam,alpha*(.59F+.34F*t));
+                if(high)flat(out,floorMark,GlowLayers.GLOW,x,top+.027F,z,theta,w*.83F,gleam,alpha*.71F,true);
+                if(!sprout)break;
+                if(keep) {
+                    float size=k*(.49F+.35F*t+.47F*crest);
+                    float h=top+size*.58F+blast*lift;
+                    face(out,Print.MERLON,Layer.TRANSLUCENT,x,h,z,.05F*breeze,size*1.57F,safe(0x48282b),alpha);
+                    face(out,Print.MERLON,GlowLayers.GLOW,x,h+.06F,z,.05F*breeze,size*1.28F,color,alpha*(.43F+.43F*t));
+                    if(!quiet && p.rock!=null)debris(out,p.rock,x,top+size*.22F,z,size*.46F,angle,alpha);
+                } else if(silk) {
+                    float drift=(liftOff-.51F)*w;
+                    float height=top+extent*(.22F+.87F*liftOff);
+                    face(out,Print.PLUME_RIBBON,Layer.TRANSLUCENT,x+c*drift,height,z+s*drift,breeze,
+                        k*1.3F,safe(0x931833),alpha);
+                    face(out,Print.PLUME_RIBBON,GlowLayers.GLOW,x+c*drift,height,z+s*drift,breeze,
+                        k*1.06F,gleam,alpha*(.44F+.45F*t));
+                    if(!quiet)face(out,Print.SPARK,GlowLayers.GLOW,x-s*.13F,top+lift*liftOff,z+c*.13F,
+                        breeze,.051F,hot,alpha*(1-liftOff));
+                } else if(wind) {
+                    float spin=direction+time*.21F;
+                    float dx=w*Mth.cos(spin)*.63F,dz=w*Mth.sin(spin)*.63F;
+                    face(out,Print.PINION,Layer.TRANSLUCENT,x+dx,top+extent*liftOff,z+dz,
+                        spin,k*1.22F,safe(0x293669),alpha);
+                    face(out,Print.PINION,GlowLayers.GLOW,x+dx,top+extent*liftOff,z+dz,
+                        spin,k*.93F,hot,alpha);
+                    if(!quiet)face(out,Print.FORK,GlowLayers.GLOW,x,top+extent*.22F,z,
+                        theta,k*.73F,color,alpha*crest);
+                } else {
+                    float h=top+extent*(.32F+.49F*liftOff);
+                    face(out,Print.LAURELS,Layer.TRANSLUCENT,x,h,z,breeze*.42F,
+                        k*1.39F,safe(0x10574a),alpha);
+                    face(out,Print.LAURELS,GlowLayers.GLOW,x,h+.03F,z,breeze*.42F,
+                        k,gleam,alpha*(.46F+.43F*t));
+                    if(!quiet)face(out,Print.SPARK,GlowLayers.GLOW,x,top+extent*.94F,z,0,.11F,hot,alpha*crest);
                 }
             }
             case SHRINE -> {

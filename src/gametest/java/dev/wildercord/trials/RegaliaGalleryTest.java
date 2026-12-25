@@ -238,8 +238,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                             default -> 24;
                         };
                         case "oathbound_bastion","oathbound_banner_marshal" -> 9;
-                        case "oathbound_halberdier" -> 16;
-                        case "oathbound_blade_champion" -> -17;
+                        case "oathbound_halberdier" -> 5;
+                        case "oathbound_blade_champion" -> 9;
                         case "giant_elder","giant_colossus" -> 9;
                         default -> 21;
                     };
@@ -286,7 +286,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "oathbound_blade_champion" -> 4.3;
                     case "oathbound_banner_marshal" -> 4.79;
                     case "oathbound_bastion" -> 4.19;
-                    case "oathbound_halberdier" -> 4.47;
+                    case "oathbound_halberdier" -> 4.93;
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
                 double focus = switch (name) {

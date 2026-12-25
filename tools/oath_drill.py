@@ -67,7 +67,7 @@ def reach(shoulder,wrist,bend,length):
 # Yaw increases towards the shield. All distances are authored in pixels.
 REST={
  'bastion': ((16,18,-7,-37,-35,-6),(-13.3,16.93,-9.3,19,-1,-4),(-3,-8,1),(0,0,0),0,0),
- 'champion':((13.27,31.07,1.79,108,2.34,-4),(-11.1,15.53,-4.17,12,-56,66),(2,13,3),(0,0,0),0,0),
+ 'champion':((13.69,31.83,4.13,95.46,1.98,-2),(-11.1,15.53,-4.17,12,-56,66),(2,13,3),(0,0,0),0,0),
  'falcon':((11.7,14.38,-9.54,74,2.15,0),ZERO+ZERO,(-16,-31,-5),(0,0,0),0,0),
  'marshal':((11.3,20.64,-6.66,-58,-25.4,-5),(-10.01,18.36,-10.2,11,3,2),(3,-6,-2),(0,0,0),0,0)
 }
@@ -98,7 +98,7 @@ def solve(r,kind,pose,flutter=0,walk=False):
     put('breast',lean,hips)
     put('mask',(-lean[0]*.67+flutter*1.61,-lean[1]*.78,-lean[2]*.8+flutter*.61))
     if kind=='champion':
-        put('crest',(4+f*.42,4-flutter*7-f*.9,2+f*.18-flutter*4))
+        put('crest',(4+f*.42,4-flutter*7-f*.9,2+f*.18-flutter*4+2))
     if kind=='marshal':
         put('halo',(0,0,f*.29+flutter*8))
         put('crest',(-3+f*.08,-7+flutter*5,f*.22+6))
