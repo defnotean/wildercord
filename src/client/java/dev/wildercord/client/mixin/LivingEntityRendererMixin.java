@@ -51,6 +51,10 @@ public abstract class LivingEntityRendererMixin implements dev.wildercord.client
 		at = @At("HEAD"), cancellable = true)
 	private void wildercord$replaceSuit(LivingEntityRenderState v, boolean visible, boolean translucent, boolean outline, CallbackInfoReturnable<RenderType> ci) {
 		if (EventMantle.replace(v)) ci.setReturnValue(null);
+		else if (visible && EventMantle.rival(v)) {
+			ci.setReturnValue(net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(
+				dev.wildercord.Wildercord.id("textures/entity/overhaul/mirror_coat.png")));
+		}
 	}
 
 	@Inject(method = "shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z",

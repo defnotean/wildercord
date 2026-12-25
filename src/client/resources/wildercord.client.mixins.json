@@ -16,6 +16,7 @@
 		"ModelPartChildrenAccessor",
 		"ArticulatedPlayerModelMixin",
 		"LivingEntityRendererMixin",
+		"RivalPoseMixin",
 		"ClientLevelMixin",
 		"AvatarRendererStyleMixin",
 		"AvatarRendererGearMixin",

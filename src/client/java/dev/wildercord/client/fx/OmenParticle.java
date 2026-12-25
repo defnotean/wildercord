@@ -395,11 +395,13 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     if(!quiet)flat(out,Print.HALO,GlowLayers.GLOW,x,top+.06F,z,a,r*.55F,gleam,alpha*step);
                 }else{
                     float arc=angle+time*.081F;
+                    // Keep the target visible across a marked floor, even at eye level.
+                    size*=high?.74F:.61F;
                     float dx=r*.37F*Mth.sin(arc),dz=r*.37F*Mth.cos(arc);
-                    float h=top+lift*(.13F+.65F*t+.11F*oscillation+.59F*blast);
+                    float h=top+lift*(.09F+.48F*t+.07F*oscillation+.48F*blast);
                     float tilt=.87F*oscillation+blast*4;
                     face(out,Print.SPLINTER_GLASS,Layer.TRANSLUCENT,x+dx,h,z+dz,
-                        tilt,size*1.23F,safe(0x333369),alpha);
+                        tilt,size*1.23F,safe(0x333369),alpha*.81F);
                     face(out,Print.SPLINTER_GLASS,GlowLayers.GLOW,x+dx,h,z+dz,
                         tilt,size,gleam,alpha*(.69F+.31F*crest));
                     if(!quiet)face(out,Print.SPLINTER_GLASS,GlowLayers.GLOW,x-dx,top+(h-top)*.53F,z-dz,

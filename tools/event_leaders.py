@@ -76,17 +76,25 @@ def privateer(r):
     cheek=axe.joint('axe_edge',0,0,-12.4)
     # Dark forge marks and a stepped bright crescent. The beard hangs
     # below the socket, with a pronounced undercut on the inner edge.
+    r.texture('edge',3,2,lambda x,y: ('pearl',4 if x==1 else 3))
+    r.texture('flat',6,3,lambda x,y: ('steel',2 if x<2 else 3))
     for j,(start,end) in enumerate([(6.3,8.23),(5.6,9.14),(4.4,9.74),(3.7,10.32),
             (2.64,10.72),(1.21,10.97),(.91,11.19),(.89,11.22),(.9,11.09),
             (.93,10.86),(1.84,10.35),(4.39,9.81),(5.34,9.33),(6.51,8.84),(7.34,8.31)]):
         z=-19.11+j*.98
-        cheek.box('steel',(start+end)*.5,0,z,end-start,1.78,1)
-        cheek.box('pearl',end-.22,0,z,1.08,1.37,1.02)
+        cheek.box('steel',(start+end)*.5,0,z,end-start,1.78,.98,up='flat',down='flat')
+        cheek.box('pearl',end-.22,0,z,1.21,1.94,.98,up='edge',down='edge',east='edge')
         if end-start>3:
-            cheek.box('iron',(start+end)*.5-.43,0,z,end-start-1.54,2.12,1)
+            def bevel(x,y,step=j,low=start,high=end):
+                depth=low+(high-low)*x/11
+                if depth<2.91 or depth>high-1.39:
+                    return 'lunar',1
+                return 'steel',2 if step+int(depth*.68) in (6,7,8,15) else 1
+            stamp=r.texture('cheek'+str(j),12,2,bevel)
+            cheek.box('steel',(start+end)*.5-.43,0,z,end-start-1.63,2.12,.98,up=stamp,down=stamp)
     for s in (-1,1):
         y=s*1.13
-        cheek.path('steel',[(2.44,y,-13.61),(6.16,y,-15.46),(8.53,y,-13.86),
+        cheek.path('pearl',[(2.44,y,-13.61),(6.16,y,-15.46),(8.53,y,-13.86),
                              (6.94,y,-11.58),(5.09,y,-12.21),(5.97,y,-12.92)],.62,.46)
         cheek.box('amber',2.03,y,-12.51,1.09,.62,1.09,ry=45)
 
@@ -280,7 +288,7 @@ def riftcaller():
     for j in range(-4,5):
         width=(.76,2.17,3.71,4.71,5.23)[4-abs(j)]
         eye.box('rune' if abs(j)>2 else 'gaze',0,28.76+j*.91,-5.25,width,.96,.59)
-    eye.box('pit',0,28.57,-5.66,.77,6.11,.38)
+    eye.box('pit',0,28.57,-5.66,1.19,6.76,.38)
     eye.box('blush',.61,29.74,-5.81,.52,1.68,.28)
     gem(hood,0,34.28,-2.77,1.69,'silk','old')
     lower=core.joint('whorl',0,15.64,.18)
@@ -637,6 +645,15 @@ def tribulation_shadow():
             wing.box('aqua',s*x-.7,y+.76,z-1.41,.49,size*.63,.61,rz=s*(turn-9))
             wing.box('haze',s*(x+3.56),y-.67,z,1.26,1.57,1.21,rz=s*(33+i))
             wing.box('mirror',s*(x-2.63),y-2.41,z-.22,.82,.81,.96,rz=-s*(17+i))
+    # A clasped sash crosses the worn breastplate but leaves its centre exposed.
+    for i in range(7):
+        gem(mantle,4.78-i*1.67,20.68-i*.91,-4.38,1.26,'haze','lunar',.47)
+    for s,n in SIDES:
+        flap=mantle.joint(n+'_panel',s*3.07,13.81,1.41)
+        for j in range(4):
+            flap.box('violet',s*(5.06+j*.61),13.46-j*2.59,.88,3.14+.31*j,3.63,6.67,rz=s*14)
+            flap.box('haze',s*(5.96+j*.87),13.46-j*2.59,-2.48,.82,3.82,1.04,rz=s*14)
+        gem(flap,s*6.71,5.46,-2.34,1.64,'mirror','lunar',.88)
     return glass_drill(r)
 
 def glass_drill(r):
@@ -647,6 +664,7 @@ def glass_drill(r):
         c.sway('crown',(0,16,7),.17)
         c.sway('crown',(0,.99,0),move=True)
         for s,n in SIDES:
+            c.sway(n+'_panel',(-6 if walk else -2,s*4,3*s),s*.2,base=(-8,0,s*4))
             c.sway(n+'_hood',(2.11,-4*s,s*6),s*.12)
             c.sway(n+'_veil',(-9,5*s,7*s),s*.09,base=(-21 if walk else 0,s*5,0))
             c.sway(n+'_ribbon',(-8,11*s,-8*s),s*.14,base=(-13 if walk else -1,0,1))
@@ -669,6 +687,7 @@ def glass_drill(r):
         c.attack('crown',(0,bank,-18),(0,-tilt,92))
         c.attack('crown',(0,3.31,-.61),(0,1.04,-3.41),move=True)
         for s,n in SIDES:
+            c.attack(n+'_panel',(-12,4*s,3*s),(-22,tilt*s,7*s))
             c.attack(n+'_hood',(-7,bank*.37,-s*11),(9,-bank*.33,s*14))
             c.attack(n+'_veil',(3,12*s,-s*11),(-34,bank,-s*13+tilt))
             c.attack(n+'_ribbon',(14,s*8,s*11),(-23,flare*.41,s*23+tilt))
@@ -680,3 +699,36 @@ def glass_drill(r):
                          (s*(2.47+scale*1.64)+tilt*.33,-27 if down else raise_by-2.61*j,-(j+1)*scale*1.91),
                          (s*4.1,-8 if down else j*.81,1.22),move=True)
     return r
+
+def mirror_coat(g):
+    """Bare hands, cuffs and the underlayer below the copied chest piece."""
+    from PIL import Image, ImageDraw
+    from rig_art import tone
+    im=Image.new('RGBA',(64,64))
+    d=ImageDraw.Draw(im)
+    def ink(m,i=2):
+        return tone(DYES[m])[i]+(255,)
+    def fill(x,y,w,h,mat):
+        for v in range(h):
+            for u in range(w):
+                shade=1 if u%4==3 or v==h-1 else 3 if v%5==0 and u%5<2 else 2
+                im.putpixel((x+u,y+v),ink(mat,shade))
+    fill(0,0,32,16,'pit')
+    fill(0,16,16,16,'night')
+    fill(16,16,24,16,'violet')
+    fill(40,16,16,16,'violet')
+    for x,width in [(0,16),(16,24),(40,16)]:
+        for y,mat in [(25,'haze'),(26,'coal'),(27,'mirror'),(28,'pit')]:
+            d.line((x,y,x+width-1,y),ink(mat,1 if mat=='mirror' else 2))
+    fill(40,29,16,3,'night')
+    fill(0,29,16,3,'coal')
+    for x in (41,45,49,53):
+        d.line((x,22,x,24),ink('haze'))
+        d.point((x,23),ink('andromeda',1))
+        d.line((x,29,x+1,29),ink('lunar',1))
+    for i in range(8):
+        d.point((20+i,20+min(i,7-i)),ink('lunar',2))
+        d.point((20+i,21+min(i,7-i)),ink('haze'))
+    for p in [(23,24),(24,24),(23,27),(24,27),(10,12),(13,12)]:
+        d.point(p,ink('andromeda',3))
+    g.save(im,g.ASSETS/'textures/entity/overhaul/mirror_coat.png')

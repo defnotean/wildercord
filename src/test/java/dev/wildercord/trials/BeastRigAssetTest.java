@@ -103,6 +103,15 @@ class BeastRigAssetTest {
         }
     }
 
+    @Test void rivalWearsAnOpaqueGloveBeneathCopiedArmour() throws Exception {
+        try(var stream=getClass().getResourceAsStream(ASSETS+"textures/entity/overhaul/mirror_coat.png")){
+            var coat=ImageIO.read(stream);
+            assertEquals(64,coat.getWidth());
+            assertEquals(64,coat.getHeight());
+            for(int y=20;y<32;y++)for(int x=40;x<56;x++)assertEquals(255,coat.getRGB(x,y)>>>24);
+        }
+    }
+
     @Test void herdGallopsIndependently() throws Exception {
         var geo=read("models/entity/overhaul/ember_deer.geo.json");
         var bones=geo.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");

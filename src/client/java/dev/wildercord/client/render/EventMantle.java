@@ -52,6 +52,49 @@ public final class EventMantle {
         return s!=null && s.role!=EventLeader.SHADOW;
     }
 
+    public static boolean rival(LivingEntityRenderState state){
+        Frame s=state.getData(KEY);
+        return s!=null && s.role==EventLeader.SHADOW;
+    }
+
+    /** Keep vanilla head, hands, equipment and armour layers on their
+     * original skeleton. Replace the two outstretched zombie arms with
+     * a low guard and a free hand that directs the reflected spell. */
+    public static void conduct(net.minecraft.client.model.monster.zombie.ZombieModel<?> model,
+                               net.minecraft.client.renderer.entity.state.ZombieRenderState v){
+        Frame s=v.getData(KEY);
+        if(s==null)return;
+        boolean right=v.mainArm==net.minecraft.world.entity.HumanoidArm.RIGHT;
+        var sword=model.getArm(v.mainArm);
+        var palm=model.getArm(right?net.minecraft.world.entity.HumanoidArm.LEFT:net.minecraft.world.entity.HumanoidArm.RIGHT);
+        float breath=Mth.sin(v.ageInTicks*.109F);
+        float gait=Mth.sin(v.walkAnimationPos*.7F)*v.walkAnimationSpeed;
+        float load=0,send=0,lean=0;
+        if(s.move>0) {
+            var move=s.role.move(s.move);
+            float age=s.age;
+            float time=move.field()!=null?move.field().clipTime(age):move.time(age);
+            float weight=move.field()!=null?move.field().weight(age)
+                :Mth.clamp(Math.min(age/3,(move.duration()-age)/4),0,1);
+            load=weight*Mth.clamp(Math.min(time/.66F,(1-time)/.21F),0,1);
+            send=weight*Mth.clamp(Math.min((time-.76F)/.23F,(1.48F-time)/.43F),0,1);
+            lean=switch(s.move){
+                case 1,2 -> move.field().current(age)%2==0?-.67F:.67F;
+                case 3 -> -.44F;
+                case 4 -> .91F;
+                case 5 -> .37F;
+                default -> -.13F;
+            };
+        }
+        sword.xRot=-.27F+.07F*breath+gait*.61F+.63F*load-.28F*send;
+        sword.yRot=-.44F+lean*(load-send)*.54F;
+        sword.zRot=.31F+.03F*breath+.36F*load+.27F*send;
+        palm.xRot=-.49F-.06F*breath-gait*.77F-1.41F*load-1.21F*send;
+        palm.yRot=.44F+lean*(load*.74F-send*.53F);
+        palm.zRot=-.41F-.75F*load+.31F*send;
+        if(!right){sword.zRot*=-1;sword.yRot*=-1;palm.zRot*=-1;palm.yRot*=-1;}
+    }
+
     public static boolean present(LivingEntityRenderState state){
         return state.getData(KEY)!=null;
     }
