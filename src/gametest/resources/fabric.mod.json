@@ -47,6 +47,7 @@
       "dev.wildercord.trials.TrialStationGalleryTest",
       "dev.wildercord.trials.TrialSteelGalleryTest",
       "dev.wildercord.aura.world.GroveWarningGalleryTest",
+      "dev.wildercord.cast.RuneWarningGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

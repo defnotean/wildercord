@@ -41,6 +41,7 @@ public record LightOption(int kind, int color, float a, float b, float c, float 
 	 * one end of the stroke to the other. For FIELD and SHELL, a is the
 	 * protected inner radius. Width is always the outer or half width.
 	 * Yaw stores a material, pitch the height band and roll the release flag.
+	 * A negative roll is -(elapsed ticks + 1) for tracking warnings only.
 	 * Retain the existing packet shape for established clients and relays. */
 	public static final int SCAR = 5, FIELD = 6, TUBE = 7, SHELL = 8;
 

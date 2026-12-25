@@ -24,11 +24,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -129,10 +126,7 @@ public final class SecretSpells {
 	}
 
 	private static Vec3 aim(Cast cast, double range) {
-		Vec3 from = cast.caster.getEyePosition();
-		Vec3 to = from.add(cast.caster.getLookAngle().scale(range));
-		BlockHitResult hit = cast.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, cast.caster));
-		return hit.getType() == HitResult.Type.MISS ? to : hit.getLocation();
+		return CastEngine.aim(cast.level, cast.caster, cast.caster.getLookAngle(), range);
 	}
 
 	// ------------------------------------------------------------------ the spells
@@ -223,12 +217,14 @@ public final class SecretSpells {
 	private static final double LANCE_START = 1.2;
 
 	/** A small sun sinks onto the point, then bursts; the ground burns. */
+	static final double SUN_RADIUS = 7.0;
+
 	private static void sunfall(Cast cast, double power) {
 		ServerLevel level = cast.level;
 		Vec3 point = CastEngine.ground(level, aim(cast, CastEngine.AIM_RANGE));
-		Sigils.target(level, point, 0xFF8A30, 7.0F, 42);
-		Sigils.ground(level, point, 0xFFB050, 0xFFE8A0, 3.5F, 42);
 		int fall = 36;
+		dev.wildercord.combat.Omen.SUN.field(level, point, 0, SUN_RADIUS,
+			dev.wildercord.combat.StrikeField.Height.FULL, 0xFF8A30, fall + 2, false);
 		for (int t = 0; t <= fall; t += 2) {
 			int tick = t;
 			Scheduler.later(t + 1, () -> {
@@ -260,7 +256,7 @@ public final class SecretSpells {
 			}
 			Vec3 c = point.add(0, 1.0, 0);
 			ScreenFx.shake(level, c, 1.0F, 48);
-			Effects.explode(cast, c, 7.0, power * 2.2);
+			Effects.explode(cast, c, SUN_RADIUS, power * 2.2);
 			Sigils.flash(level, c, 0xFFFFD080, 3.0F);
 			Vfx.shockwave(level, point, 8.0, Vfx.theme("fire"), 8);
 			// A pillar of fire out of the blast (not if it lands on the caster), rings of it climbing, and a

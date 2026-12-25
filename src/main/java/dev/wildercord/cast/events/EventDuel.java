@@ -225,6 +225,7 @@ public final class EventDuel extends Goal {
         if(action.steel()){
             if(t>action.warning())strike(level,action,t);
         }else if(action.rune()){
+            Runebound.maintainIntent(level,self,t,action.warning());
             if(t==action.warning() && self.hasLineOfSight(opponent)){
                 var spell=Runebound.spellOf(self);
                 if(!spell.isEmpty()){

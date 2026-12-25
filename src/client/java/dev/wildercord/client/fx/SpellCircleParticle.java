@@ -84,6 +84,7 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 	private final float roundel;
     private final dev.wildercord.presentation.RuneStroke stroke;
     private final boolean release;
+    private final int renewal;
     private final Rune pattern;
     private List<Rune> flanks = List.of();
 	protected final TextureAtlasSprite line;
@@ -163,6 +164,14 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 		this.scriptTurn = level.getRandom().nextFloat() * Mth.TWO_PI;
 		this.patternTurn = level.getRandom().nextFloat() * Mth.TWO_PI;
 		this.lifetime = Math.max(2, option.lifetime());
+		if (option.winding()) {
+			// Continue from the same angles each time the hand moves, including
+			// its interpolation endpoints, even if the first packet arrived late.
+			age = (int) option.sigil();
+			scriptTurn = patternTurn = 0;
+			for (int i = 0; i < age; i++) revolve();
+			renewal = age + dev.wildercord.combat.Omen.REFRESH;
+		} else renewal = Integer.MAX_VALUE;
 		this.gravity = 0;
 		this.hasPhysics = false;
 		this.xd = 0;
@@ -229,15 +238,17 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 		xo = x;
 		yo = y;
 		zo = z;
+		revolve();
+		if (age++ >= lifetime || age >= renewal) remove();
+	}
+
+	private void revolve() {
 		oScriptTurn = scriptTurn;
 		scriptTurn += switch(design) { case GYRE -> .035F; case ANCHOR,VIGIL -> .003F; case ECLIPSE -> -.009F; default -> .012F; };
 		oPatternTurn = patternTurn;
 		patternTurn -= switch(design) { case TEMPEST -> .045F; case RESERVOIR,MERCY -> .008F; default -> .018F; };
 		oStarTurn = starTurn;
 		starTurn += switch(design) { case ANCHOR -> 0; case GYRE,PILGRIM -> .024F; case CONFLUENCE -> -.016F; default -> .006F; };
-		if (age++ >= lifetime) {
-			remove();
-		}
 	}
 
 	/** How far the circle has opened, 0 to 1. */

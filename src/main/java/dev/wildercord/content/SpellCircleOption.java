@@ -30,6 +30,12 @@ public record SpellCircleOption(List<String> runes, int color, float radius, flo
     /** Rank-zero stroke cues reuse the same bounded packet and particle budget as seals. */
     public static final int TRACE = 1 << 25;
     public static final int RELEASE = 1 << 26;
+    /** For a rank-zero monster seal, sigil is the elapsed time on its cast clock. */
+    public static final int WINDUP = 1 << 27;
+
+    public boolean winding() {
+        return rank == 0 && flags == WINDUP && lifetime > 1 && lifetime <= 160 && sigil >= 0 && sigil < lifetime;
+    }
 
     public static SpellCircleOption trace(String id, int color, float radius, boolean release) {
         return new SpellCircleOption(List.of(id), color, radius, 0, 0, release ? 11 : 8, 0, 0L,

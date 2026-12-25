@@ -14,7 +14,6 @@ import dev.wildercord.spell.RuneFamily;
 import dev.wildercord.spell.Runes;
 import dev.wildercord.spell.SpellCompiler;
 import dev.wildercord.spell.SpellNames;
-import dev.wildercord.spell.SpellSigil;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -346,6 +345,8 @@ public final class Runebound {
 		}
 		state.castAt = 0;
 		state.readyAt = Math.max(state.readyAt, mob.level().getGameTime() + delay);
+		var marks = mob.getAttached(WildercordAttachments.RUNE_MARKS);
+		if (marks != null && marks.castAt() != 0) mob.setAttached(WildercordAttachments.RUNE_MARKS, marks.casting(0));
 		mob.setCustomName(nameplate(spell, mob.entityTags().contains("wildercord.adept"), false));
 	}
 
@@ -364,10 +365,10 @@ public final class Runebound {
 			return;
 		}
 		boolean adept = mob.entityTags().contains("wildercord.adept");
-		int color = elementColor(spell);
 		if (now % 20 == mob.getId() % 20) {
-			// A faint rune circle turns at its feet.
-			Vfx.ring(level, new DustParticleOptions(color, 0.7F), mob.position().add(0, 0.08, 0), 0.7, 10);
+			// Ambient sparks stay close to the hand. A moving field means a real cast.
+			Vfx.emit(level, dev.wildercord.content.SigilOption.glow(elementColor(spell), .19F),
+				hands(mob, mob.getLookAngle(), .24F), 2, .08, .01);
 			Vfx.emit(level, ParticleTypes.ENCHANT, mob.position().add(0, mob.getBbHeight() + 0.3, 0), 2, 0.2, 0.3);
 		}
 		if (CastLock.locked(mob)) {
@@ -380,6 +381,8 @@ public final class Runebound {
 			mob.getNavigation().stop();
 			if (target != null && target.isAlive()) {
 				aimAt(mob, target);
+				if (target.level() == level) RuneWake.warn(level, mob, spell, mob.getLookAngle(),
+					TELEGRAPH - (int) (state.castAt - now), TELEGRAPH);
 			}
 			if (now >= state.castAt) {
 				state.castAt = 0;
@@ -467,16 +470,27 @@ public final class Runebound {
 			.add(0, -0.3 - mob.getBbHeight() * 0.18, 0);
 	}
 
-	/** The warning: the spell's circle opens in the caster's hand, and where an area spell will land is marked. */
+	/** Enemy spells disturb the terrain. Friendly casts keep the readable hand seal. */
 	public static void telegraph(ServerLevel level, Mob mob, List<RuneDef> spell, LivingEntity target, int ticks) {
+		Vec3 look = target.getBoundingBox().getCenter().subtract(mob.getEyePosition()).normalize();
+		chime(level, mob);
+		RuneWake.warn(level, mob, spell, look, 0, ticks);
+	}
+
+	/** Used by encounter leaders after restoring their locked facing for this tick. */
+	public static void maintainIntent(ServerLevel level, Mob mob, int elapsed, int ticks) {
+		if (RuneWake.due(elapsed, ticks))
+			RuneWake.warn(level, mob, spellOf(mob), mob.getLookAngle(), elapsed, ticks);
+	}
+
+	public static void announce(ServerLevel level, Mob mob, List<RuneDef> spell, LivingEntity target, int ticks) {
 		int color = elementColor(spell);
 		Vec3 look = target.getBoundingBox().getCenter().subtract(mob.getEyePosition()).normalize();
-		// The spell's own circle, readable ring by ring: learn the runes and you know what's coming.
-		Sigils.spell(level, mob.getEyePosition().subtract(look.scale(0.7)).add(0, -0.3, 0), look, spell, color, TELEGRAPH_RADIUS, ticks + 4);
-		String shape = spell.getFirst().path();
-		if (shape.equals("zone") || shape.equals("rain") || shape.equals("mine") || shape.equals("domain")) {
-			Sigils.target(level, CastEngine.ground(level, target.position().add(0, 1, 0)), color, 3.0F, ticks + 10);
-		}
+		Sigils.spell(level, hands(mob, look, TELEGRAPH_RADIUS), look, spell, color, TELEGRAPH_RADIUS, ticks + 4);
+		chime(level, mob);
+	}
+
+	private static void chime(ServerLevel level, Mob mob) {
 		Fx.sound(level, mob.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 0.9F, 1.2F);
 		Fx.sound(level, mob.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F);
 	}

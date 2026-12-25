@@ -73,6 +73,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         }
     }
     private final Surface surface;
+    private final int expires;
     private final boolean strip;
     private final float heading;
     private record Spot(float x,float y,float z,float size,float angle,float wave,
@@ -96,6 +97,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         gravity=0;
         hasPhysics=false;
         lifetime=Math.clamp(option.lifetime(),1,160);
+        age=Omen.windAge(option);
+        expires=Omen.expires(option);
         water=option.volume();
         low=!water && option.pitch()==StrikeField.Height.FLOOR.ordinal();
         high=!water && option.pitch()==StrikeField.Height.HIGH.ordinal();
@@ -190,7 +193,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         centre=origin.add(axis.scale(.5));
         radius=Omen.valid(option)?option.width()+axis.length()*.5+5:0;
         int cap=quiet?66:MagicQuality.others==MagicQuality.Level.BALANCED?164:226;
-        if(surface==Surface.GROVE && lifetime<=6)cap=Math.min(cap,quiet?32:76);
+        if(option.roll()<0)cap=Math.min(cap,quiet?42:136);
+        if(surface==Surface.GROVE)cap=Math.min(cap,quiet?32:material==Omen.TAILSPIN?65:81);
         if(material==Omen.SCENT && lifetime>30)cap=quiet?9:18;
         var sites=OmenScatter.sites(option,cap);
         var sampled=new ArrayList<Spot>(sites.size());
@@ -202,7 +206,9 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             default -> false;
         };
         int i=0;
-        float offset=cycle((float)((x*.4129+z*.6247)%1));
+        // Moving spells renew the samples as their aim changes. Keep
+        // the same tufts and stones alive across the whole windup.
+        float offset=option.roll()<0?cycle(material.ordinal()*.391F):cycle((float)((x*.4129+z*.6247)%1));
         for(var sample:sites) {
             var pos=sample.position();
             float seed=cycle(++i*.61803399F+.38197F+offset);
@@ -240,7 +246,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
     }
 
     @Override public void tick() {
-        if(++age>=lifetime) remove();
+        if(++age>=expires) remove();
     }
 
     private static float cycle(float n) { return n-(float)Math.floor(n); }
@@ -301,6 +307,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         float tint=light*(.38F+.48F*t+.32F*crest);
         int gleam=p.seed<.61F?color:hot;
         // Dark wet contact shadow, coloured bounce from the charged ground.
+        if(surface==Surface.GROVE)light*=.69F;
         flat(out,Print.SCORCH,GlowLayers.DARK,x,y,z,angle,p.size*1.19F,shadow,
             alpha*(high?.23F:under*(.76F+.24F*t)));
         flat(out,Print.SCORCH,GlowLayers.GLOW,x,top,z,angle,p.size*(high?.65F:1.27F),accent,
@@ -382,26 +389,28 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 };
                 float rotation=material==Omen.TAILSPIN?faceDir+time*.085F:
                     paw && !strip?faceDir+.11F*oscillation:strip?faceDir:angle;
-                float scale=size*(paw?.92F:earthy?.94F:1.11F);
+                boolean blade=material==Omen.RETRIEVE;
+                boolean grass=material==Omen.MOWN || material==Omen.TAILSPIN;
+                float scale=size*(paw?.69F:earthy?.77F:grass?.74F:blade?.66F:.9F);
                 flat(out,ground,GlowLayers.DARK,x,top+.012F,z,rotation,scale*1.03F,shadow,alpha*.86F);
                 flat(out,ground,GlowLayers.GLOW,x,top+.026F,z,rotation,scale,
-                    earthy && p.seed<.42F?collar:gleam,alpha*(.45F+.47F*t));
+                    earthy && p.seed<.42F?collar:color,alpha*(.28F+.4F*t)*(p.rim?1:.77F));
                 if(high)flat(out,ground,GlowLayers.GLOW,x,top+.032F,z,rotation,scale,pale,light,true);
-                if(!sprout && !(p.rim && p.seed<(quiet?.27F:.46F)))break;
+                if(!sprout || p.seed>(quiet?.16F:blade?.14F:grass?.24F:p.rim?.42F:.28F))break;
                 float hue=light*(.63F+.29F*t);
                 float offset=blast*size*.92F;
                 float h=top+lift*(.07F+.27F*t+.22F*crest+.24F*blast);
-                float s0=Math.min(size*.61F,lift*.5F);
+                float s0=Math.min(size*(blade?.54F:.49F),lift*.46F);
                 switch(material){
                     case TAILSPIN, MOWN -> {
                         boolean circle=material==Omen.TAILSPIN;
                         float bend=(circle?.84F:.48F)*oscillation+(circle?.31F:.59F)*t;
                         float d=(circle?.64F:.38F)*size*(flick-.31F);
                         float px=x-s*d+c*offset,pz=z+c*d+s*offset;
-                        float y0=top+s0*.67F+.16F*flick;
+                        float y0=top+s0*.54F+.1F*flick;
                         face(out,Print.BURNT_TUFT,Layer.TRANSLUCENT,x,y0,z,bend,s0,sod,alpha);
                         face(out,Print.BURNT_TUFT,GlowLayers.GLOW,x,y0,z,bend,s0,gleam,hue);
-                        if(!quiet)face(out,Print.SWARD,GlowLayers.GLOW,px,y0+.21F*flick,pz,
+                        if(!quiet && flick>.3F)face(out,Print.SWARD,GlowLayers.GLOW,px,y0+.21F*flick,pz,
                             -bend+.51F,s0*(.31F+.64F*flick),pale,alpha*(1-flick));
                     }
                     case CLOD, ROOTCUT -> {

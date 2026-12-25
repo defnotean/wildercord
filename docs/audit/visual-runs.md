@@ -182,3 +182,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | objective-forms | passed | 75 | `6b3f26cc-d8c5-4068-8279-974b4e0f63fc` |
 | `c9862f495bc24eb1926e8be90efc84b9317686c4` | trial-steel | passed | 61 | `720b4098-2bb0-4a58-aebc-9fbe87edb336` |
 | `c9862f495bc24eb1926e8be90efc84b9317686c4` | coop-trials | passed | 72 | `5e70d67b-7cea-4cfa-a0b9-360a05794edc` |
+| `0578152123509b1a67d41fef916795a6bd4247d5` | grove-warnings | passed | 80 | `e6232a62-1670-47cb-893d-988e312ff612` |
+| `0578152123509b1a67d41fef916795a6bd4247d5` | regalia-gallery | passed | 98 | `eac86d33-49fd-47ca-9717-f42986ad5fef` |
+| `0578152123509b1a67d41fef916795a6bd4247d5` | omen-gallery | passed | 149 | `3fc9a11c-5bc2-47cb-908b-22498e2d0561` |

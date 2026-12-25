@@ -466,13 +466,14 @@ public final class CastEngine {
 		}
 	}
 
-	private static void beam(Cast cast, SpellPlan.Group g, SpellPlan.Link anchored, Vec3 from, Vec3 dir, Vfx.Theme theme) {
-		LivingEntity caster = cast.caster;
-		Vec3 to = from.add(dir.scale(BEAM_RANGE * Mastery.range(cast)));
-		BlockHitResult block = cast.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+	record Beam(Vec3 stop, BlockHitResult block, List<Entity> hits) {}
+
+	static Beam beamPath(ServerLevel level, LivingEntity caster, SpellPlan.Group g, Vec3 from, Vec3 dir, double reach) {
+		Vec3 to = from.add(dir.scale(reach));
+		BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
 		Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
 		List<Entity> along = new ArrayList<>();
-		for (Entity e : cast.level.getEntities(caster, new AABB(from, end).inflate(1.0), e -> e instanceof LivingEntity && e.isAlive())) {
+		for (Entity e : level.getEntities(caster, new AABB(from, end).inflate(1.0), e -> e instanceof LivingEntity && e.isAlive())) {
 			if (e.getBoundingBox().inflate(0.3).clip(from, end).isPresent() || e.getBoundingBox().contains(from)) {
 				along.add(e);
 			}
@@ -486,6 +487,15 @@ public final class CastEngine {
 		if (!along.isEmpty() && along.size() == maxHits && SpellNumbers.pierce(g) == 0) {
 			stop = along.getLast().getBoundingBox().getCenter();
 		}
+		return new Beam(stop, block, along);
+	}
+
+	private static void beam(Cast cast, SpellPlan.Group g, SpellPlan.Link anchored, Vec3 from, Vec3 dir, Vfx.Theme theme) {
+		LivingEntity caster = cast.caster;
+		Beam path = beamPath(cast.level, caster, g, from, dir, BEAM_RANGE * Mastery.range(cast));
+		var along = path.hits();
+		var stop = path.stop();
+		var block = path.block();
 		Vfx.beam(cast.level, from.add(dir.scale(0.8)), stop, theme);
 		if (!along.isEmpty()) {
 			for (Entity e : along) {
@@ -494,6 +504,7 @@ public final class CastEngine {
 			}
 			chain(cast, g, anchored, along.getFirst(), theme);
 		} else if (block.getType() != HitResult.Type.MISS) {
+			Vec3 end = block.getLocation();
 			Vfx.impact(cast.level, end, theme, 0.7);
 			onHit(cast, g, new Cast.Hit(List.of(), end, dir, from, block.getBlockPos(), block.getDirection(), false), anchored);
 		}
@@ -691,11 +702,17 @@ public final class CastEngine {
 		if (!at.fromCaster(cast.caster)) {
 			return ground(cast.level, at.pos());
 		}
-		LivingEntity caster = cast.caster;
-		Vec3 from = caster.getEyePosition();
-		Vec3 to = from.add(caster.getLookAngle().scale(AIM_RANGE * Mastery.range(cast)));
-		BlockHitResult hit = cast.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-		return ground(cast.level, hit.getType() == HitResult.Type.MISS ? to : hit.getLocation());
+		return ground(cast.level, aim(cast.level, cast.caster, cast.caster.getLookAngle(), AIM_RANGE * Mastery.range(cast)));
+	}
+
+	static Vec3 aim(ServerLevel level, LivingEntity caster, Vec3 look, double range) {
+		return clip(level, caster, caster.getEyePosition(), look, range);
+	}
+
+	static Vec3 clip(ServerLevel level, LivingEntity caster, Vec3 from, Vec3 look, double range) {
+		Vec3 to = from.add(look.scale(range));
+		BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+		return hit.getType() == HitResult.Type.MISS ? to : hit.getLocation();
 	}
 
 	/** Drops a point onto the ground below it (up to 16 blocks). */

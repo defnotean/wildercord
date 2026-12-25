@@ -129,6 +129,21 @@ public enum Omen {
         if(valid(packet)) Sigils.send(level,packet,at);
     }
 
+    /** A short lease for monster spells that turn during anticipation.
+     * Replacements share one clock, even while their footprints move.
+     * The ground clears on its own if the caster dies or gets interrupted. */
+    public static final int REFRESH=4;
+
+    public static int windAge(LightOption packet) {
+        if(!packet.warning() || !(packet.roll()<0))return 0;
+        return Math.clamp(Math.round(-packet.roll())-1,0,Math.clamp(packet.lifetime()-1,0,159));
+    }
+
+    public static int expires(LightOption packet) {
+        int total=Math.clamp(packet.lifetime(),1,160);
+        return packet.warning() && packet.roll()<0?Math.min(total,windAge(packet)+REFRESH):total;
+    }
+
     public static boolean valid(LightOption packet) {
         if(!packet.warning() || !Float.isFinite(packet.width()+packet.a()+packet.b()+packet.c()
                 +packet.yaw()+packet.pitch()+packet.roll())

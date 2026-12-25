@@ -383,6 +383,8 @@ public abstract class DungeonBoss extends Monster {
 			getNavigation().stop();
 			if (castTarget != null && castTarget.isAlive()) {
 				Runebound.aimAt(this, castTarget);
+				if (casting != null && castTarget.level() == level)
+					RuneWake.warn(level, this, casting, getLookAngle(), TELEGRAPH - (int) (castAt - now), TELEGRAPH);
 			}
 			if (now >= castAt) {
 				castAt = 0;

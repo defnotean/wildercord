@@ -478,7 +478,7 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 		castTarget = target;
 		castWindup = CAST_WINDUP;
 		dev.wildercord.cast.Runebound.aimAt(this, target);
-		dev.wildercord.cast.Runebound.telegraph(level, this, spell, target, CAST_WINDUP);
+		dev.wildercord.cast.Runebound.announce(level, this, spell, target, CAST_WINDUP);
 	}
 
 	/** The target, her owner and her own state are checked again: anything may have changed during the windup. */

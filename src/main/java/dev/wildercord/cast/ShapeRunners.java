@@ -561,10 +561,9 @@ final class ShapeRunners {
 		Fx.sound(cast.level, origin, net.minecraft.sounds.SoundEvents.WARDEN_SONIC_CHARGE, 0.5F, 1.6F);
 	}
 
-	/** Blitz: the caster flashes forward up to 8 blocks and strikes everything along the way. */
-	static void blitz(Cast cast, SpellPlan.Group g, SpellPlan.Link anchored, Vfx.Theme theme) {
-		LivingEntity caster = cast.caster;
-		Vec3 look = caster.getLookAngle();
+	record Dash(Vec3 end, Vec3 dir) {}
+
+	static Dash blitzPath(net.minecraft.server.level.ServerLevel level, LivingEntity caster, Vec3 look) {
 		// On the ground, a dash runs level: looking a little down shouldn't drive it into the floor.
 		double rise = caster.onGround() ? Math.max(0, look.y) : look.y;
 		Vec3 dir = new Vec3(look.x, Math.max(-0.35, Math.min(0.35, rise)), look.z);
@@ -573,11 +572,21 @@ final class ShapeRunners {
 		Vec3 end = start;
 		for (double d = 0.4; d <= 8.0; d += 0.4) {
 			Vec3 spot = start.add(dir.scale(d));
-			if (!cast.level.noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(spot))) {
+			if (!level.noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(spot))) {
 				break;
 			}
 			end = spot;
 		}
+		return new Dash(end, dir);
+	}
+
+	/** Blitz: the caster flashes forward up to 8 blocks and strikes everything along the way. */
+	static void blitz(Cast cast, SpellPlan.Group g, SpellPlan.Link anchored, Vfx.Theme theme) {
+		LivingEntity caster = cast.caster;
+		Vec3 start = caster.position();
+		Dash dash = blitzPath(cast.level, caster, caster.getLookAngle());
+		Vec3 end = dash.end();
+		Vec3 dir = dash.dir();
 		double width = SpellNumbers.blitzWidth(g);
 		Vec3 a = start.add(0, 0.9, 0);
 		Vec3 b = end.add(0, 0.9, 0);

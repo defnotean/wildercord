@@ -339,6 +339,15 @@ public class Archivist extends SpellcasterIllager {
 			getNavigation().stop();
 			if (castTarget != null && castTarget.isAlive()) {
 				Runebound.aimAt(this, castTarget);
+				int elapsed = TELEGRAPH - (int) (castAt - now);
+				if (castTarget.level() == level && RuneWake.due(elapsed, TELEGRAPH)) {
+					if (casting == DOMAIN_SECRET) RuneWake.sun(level, this, getLookAngle(), elapsed, TELEGRAPH);
+					else {
+						var choices = spells();
+						if (casting >= 0 && casting < choices.size())
+							RuneWake.warn(level, this, choices.get(casting), getLookAngle(), elapsed, TELEGRAPH);
+					}
+				}
 			}
 			if (now >= castAt) {
 				castAt = 0;
@@ -391,13 +400,10 @@ public class Archivist extends SpellcasterIllager {
 		if (choice == ArchivistRules.SUNFALL) {
 			lastMade[ArchivistRules.SUNFALL] = now;
 			casting = DOMAIN_SECRET;
-				Omen.SUN.field(level, CastEngine.ground(level, target.position().add(0, 1, 0)),
-					0, 7, Height.FULL, 0xff8a30, TELEGRAPH + 40, false);
 			updateName(Secrets.SUNFALL.name());
 			// Its circle spells Sunfall out, rune by rune, for anyone watching closely enough to learn it.
-			List<RuneDef> sunfall = Secrets.SUNFALL.runes();
 			Vec3 look = target.getBoundingBox().getCenter().subtract(getEyePosition()).normalize();
-			Sigils.spell(level, Runebound.hands(this, look, 0.55F), look, sunfall, Secrets.SUNFALL.color(), 0.55F, TELEGRAPH + 4);
+			RuneWake.sun(level, this, look, 0, TELEGRAPH);
 			Fx.sound(level, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.2F, 0.6F);
 			return;
 		}
