@@ -34,6 +34,32 @@ class SchoolCadenceTest {
     }
 
     @Test
+    void everyDisciplineChangesFootingAndReadsMovementWithoutRepeatingTheLastForm() {
+        var evasions=new HashSet<Double>();
+        var rotations=new HashSet<List<Integer>>();
+        for(var style : SchoolCadence.values()) {
+            assertTrue(evasions.add(style.sidestepAngle(0)));
+            var choices=new java.util.ArrayList<Integer>();
+            int school=style.ordinal(),last=0,prior=0;
+            for(int i=0;i<48;i++) {
+                int phase=i%3;
+                double distance=i%2==0?3.4:4.75;
+                var pick=style.reply(distance,(i&2)!=0,(i&4)!=0,(i&8)!=0,i,phase,0);
+                var form=SchoolForms.choose(school,distance,MastersRules.AURA_MAX,phase,last,prior,pick);
+                assertNotNull(form,style.name());
+                assertEquals(school,form.school());
+                if(i==0) assertEquals(SchoolForms.FIRST+4*school,form.id());
+                assertNotEquals(last,form.id());
+                prior=last;
+                last=form.id();
+                choices.add(style.usesField(i,distance,phase)?last%4:-1);
+            }
+            assertTrue(rotations.add(choices),style.name());
+        }
+        assertEquals(16,rotations.size());
+    }
+
+    @Test
     void allSchoolPathsReturnToTheirAnnouncedEndpoint() {
         for(var form : SchoolForms.all()) {
             var pace=SchoolCadence.of(MastersRules.schoolId(form.school()));

@@ -23,7 +23,7 @@ import static dev.wildercord.aura.world.SchoolGesture.*;
 final class SchoolStroke {
     private SchoolStroke() {}
 
-    record Action(Ready hands,Pose body,float charge,float relative,float force,int beat) {}
+    record Action(Ready hands,Pose body,float charge,float relative,float force,int beat,SchoolGesture gesture,boolean reverse,float drive,float travel) {}
 
     private record Path(Grip chamber,Grip impact,Grip follow) {
         Path reverse() { return new Path(chamber.reverse(),impact.reverse(),follow.reverse()); }
@@ -73,6 +73,97 @@ final class SchoolStroke {
         };
     }
 
+    /**
+     * A distinct preparation for every form, followed by the appropriate
+     * high, low or open cut. At a glance the Master shows which of its
+     * four patterns it is committing to, even before a sign appears.
+     */
+    private static Path opening(SchoolForms.Form form,int beat,Path path) {
+        Grip start=path.chamber,hit=path.impact,finish=path.follow;
+        if(beat==0) start=switch(form.combo().key()) {
+            // Ember: axe head, hearth, wide fan, planted fire.
+            case "bellows_path" -> g(-2,5,-4,-8,117,4);
+            case "hearth_spill" -> g(-3,-5,-4,-62,-14,34);
+            case "wildfire_fan" -> g(-4,-1,-5,-111,2,-52);
+            case "bonfire_heart" -> g(-2,2,-6,-61,78,44);
+            // Gale: passing wing, vertical vault, low cross, full turn.
+            case "returning_kite" -> g(-10,-3,2,-108,0,7);
+            case "vane_vault" -> g(-7,4,3,-136,59,14);
+            case "swallow_stairs" -> g(-4,-5,-6,-53,-8,35);
+            case "eye_of_the_gust" -> g(-11,1,0,-128,3,-87);
+            case "quarry_steps" -> g(-2,6,-2,-6,127,-8);
+            case "dolmen_press" -> g(-3,1,-5,-81,45,10);
+            case "granite_drum" -> g(-2,3,-5,-37,81,33);
+            case "split_monolith" -> g(-1,-1,-6,61,36,-16);
+            case "hoarfrost_lattice" -> g(-7,1,-3,-21,0,19);
+            case "frozen_window" -> g(0,2,-5,87,58,14);
+            case "skaters_weave" -> g(-8,-4,-4,-54,-8,51);
+            case "whiteout_shards" -> g(-6,5,-3,-107,37,-19);
+            case "rod_and_fork" -> g(0,-6,-4,103,0,71);
+            case "storm_switch" -> g(-8,4,-2,-66,78,29);
+            case "thrice_struck" -> g(-4,6,-2,19,103,34);
+            case "flashover" -> g(-2,-1,-6,134,16,84);
+            case "seed_and_thorn" -> g(-7,2,-5,-83,48,-29);
+            case "trellis_vault" -> g(-4,-7,-2,-51,-13,13);
+            case "briar_crook" -> g(-8,4,1,-114,18,-43);
+            case "roots_underfoot" -> g(-4,0,-5,-29,83,57);
+            case "negative_space" -> g(0,2,-4,135,39,65);
+            case "empty_corridor" -> g(-10,-4,4,-139,-13,-33);
+            case "dark_between" -> g(-2,0,-6,92,7,58);
+            case "noonday_void" -> g(-7,-5,-1,-93,17,7);
+            case "north_star" -> g(-10,-4,1,-94,-17,-29);
+            case "hunting_stars" -> g(-7,6,1,-51,103,39);
+            case "fallen_lyre" -> g(-4,2,-6,76,22,0);
+            case "five_lanterns" -> g(-8,1,-4,-69,36,-9);
+            case "borrowed_second" -> g(-8,2,-3,-92,58,22);
+            case "pendulum_gate" -> g(-9,-4,0,-102,1,11);
+            case "clockwise" -> g(0,-1,-4,97,8,-83);
+            case "sands_recalled" -> g(-4,4,-5,-12,76,57);
+            case "red_shears" -> g(-9,4,0,-108,58,6);
+            case "heartseeker" -> g(-6,-1,-1,-34,-8,-39);
+            case "scarlet_vise" -> g(1,2,-4,97,29,43);
+            case "three_claws" -> g(-10,-2,3,-119,31,-22);
+            case "shore_break" -> g(-3,4,-4,-81,61,-25);
+            case "undertow_channel" -> g(-1,-5,-5,43,-13,21);
+            case "whirlpool_stair" -> g(-3,-1,-4,95,7,-76);
+            case "split_stream" -> g(-4,-3,-5,-112,22,47);
+            case "battering_line" -> g(-2,-3,-5,42,58,-63);
+            case "anvil_and_pin" -> g(-2,5,-3,-21,128,-26);
+            case "riveted_wall" -> g(-1,0,-5,21,81,67);
+            case "foundry_lock" -> g(-3,1,-5,-76,4,-83);
+            case "shifting_sickle" -> g(-10,-4,2,-122,-13,-74);
+            case "glasswind" -> g(0,2,-4,116,35,-39);
+            case "lost_oasis" -> g(-6,4,1,-133,71,18);
+            case "drifting_walls" -> g(-7,-4,-5,-69,0,-66);
+            case "aftertone" -> g(-7,3,-4,-62,53,-3);
+            case "chamber_music" -> g(-3,1,-6,71,32,-34);
+            case "answering_bells" -> g(-6,4,-4,-37,92,48);
+            case "twin_overtones" -> g(-9,-2,-4,-103,4,68);
+            case "eastern_shutters" -> g(-3,-5,-4,-71,-13,-8);
+            case "solar_disc" -> g(-1,-2,-6,63,14,46);
+            case "sundial_sweep" -> g(-2,1,-5,-37,84,56);
+            case "sky_ladder" -> g(-4,-5,-3,-109,8,7);
+            case "adder_trail" -> g(0,-5,-4,96,-13,81);
+            case "shed_skin" -> g(-10,2,2,-71,31,12);
+            case "hooked_fangs" -> g(-7,-2,-4,-18,15,-29);
+            case "snakes_nest" -> g(-2,-3,-5,71,6,63);
+            default -> start;
+        };
+        var areas=form.beats().get(beat).field().areas();
+        switch(areas.getFirst().height()) {
+            case FLOOR -> {
+                hit=new Grip(hit.x(),Math.min(hit.y(),-5),hit.z(),hit.bearing(),Math.min(hit.elevation(),-18),hit.twist());
+                finish=finish.vary(0,-.94F,0,0,-9,0);
+            }
+            case HIGH -> {
+                hit=new Grip(hit.x(),2,hit.z(),hit.bearing(),4,hit.twist());
+                finish=finish.vary(0,1.21F,0,0,12,0);
+            }
+            case FULL -> { }
+        }
+        return new Path(start,hit,finish);
+    }
+
     /** Choose a school motion even for an ordinary reply. A legacy named
      * combo retains its own body keys and high, low or point constraints. */
     private static SchoolGesture gesture(SchoolCadence school,boolean line) {
@@ -96,7 +187,7 @@ final class SchoolStroke {
         };
     }
 
-    private record Keys(Path path,Pose wind,Pose hit,Pose follow,boolean heavy,boolean palm) {}
+    private record Keys(Path path,Pose wind,Pose hit,Pose follow,boolean heavy,boolean palm,SchoolGesture gesture,boolean reverse) {}
 
     private static Keys keys(SchoolCadence school,int code,MasterTechniques.@Nullable Technique combo,
                              int beat,float targetPitch) {
@@ -106,7 +197,8 @@ final class SchoolStroke {
         SchoolGesture move=form==null?gesture(school,lane):form.beats().get(beat).motion();
         Path path=blade(move);
         boolean palm=false;
-        if(form==null) {
+        if(form!=null) path=opening(form,beat,path);
+        else {
             Grip start=path.chamber, hit=path.impact, finish=path.follow;
             String kind=strike!=null?strike.primitive().name():switch(code) {
                 case THRUST -> "THRUST";
@@ -163,8 +255,8 @@ final class SchoolStroke {
         }
         if(strike!=null && strike.mirrored()) path=path.reverse();
         return strike==null?new Keys(path,move.key(0),move.key(1),move.key(2),
-                code==BREAK_CAST || school.stop>1,palm):
-            new Keys(path,strike.key(0),strike.key(1),strike.key(2),strike.heavy(),palm);
+                code==BREAK_CAST || school.stop>1,palm,move,false):
+            new Keys(path,strike.key(0),strike.key(1),strike.key(2),strike.heavy(),palm,move,strike.mirrored());
     }
 
     private static float smooth(float v) {
@@ -256,6 +348,8 @@ final class SchoolStroke {
                 Mth.lerp(weight,free.y(),-6*Mth.cos(off.x())+force),
                 Mth.lerp(weight,free.z(),-6*stretch));
         }
-        return new Action(new Ready(grip,free),body,charge,offset,force,i);
+        float drive=smooth((age-release+.8F)/(hit-release+.8F));
+        float travel=Math.max(0,Mth.sin(Mth.PI*Mth.clamp((age-start)/(hit-start),0,1)));
+        return new Action(new Ready(grip,free),body,charge,offset,force,i,keys.gesture,keys.reverse,drive,travel);
     }
 }

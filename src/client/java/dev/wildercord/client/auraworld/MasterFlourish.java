@@ -37,20 +37,24 @@ final class MasterFlourish {
         if(stroke==null) return new Trace(state.windup,-100,0,List.of());
         float offset=stroke.relative();
         var pace=SchoolCadence.of(state.method);
-        float window=pace==SchoolCadence.ECHO?4.3F:pace==SchoolCadence.THUNDER?1.85F:2.8F;
-        float start=Math.max(-pace.cut,offset-window);
-        if(offset<start || offset>window+1.3F || state.distanceToCameraSq>900)
+        float window=pace==SchoolCadence.ECHO?4.6F:2.8F+.81F*pace.stop;
+        // After the hit, retain the arc while it dissipates. Basing the
+        // tail solely on time since the last movement would make a held
+        // heavy strike leave the faintest trail of all.
+        float end=Math.min(offset,0);
+        float start=-pace.cut;
+        if(offset<start || offset>window || state.distanceToCameraSq>900)
             return new Trace(stroke.charge(),offset,stroke.force(),List.of());
-        int steps=MagicQuality.others==MagicQuality.Level.MINIMAL?3:Math.min(11,(int)Math.ceil((offset-start)*3.6F));
+        int steps=MagicQuality.others==MagicQuality.Level.MINIMAL?4:Math.min(13,(int)Math.ceil((end-start)*3.75F));
         var edges=new ArrayList<Matrix4f>(steps);
         int code=master.attackAnimation(),id=master.technique();
         float age=master.attackElapsed(partial);
         for(int i=0;i<steps;i++) {
-            float before=age-(offset-start)*(steps-i)/steps;
+            float before=age-offset+Mth.lerp(i/(float)steps,start,end);
             var previous=SchoolStroke.sample(state.method,guard,code,id,before,master.attackTellTicks(),
                 master.attackActiveTicks()+master.attackRecoveryTicks(),master.attackAimPitch());
             if(previous==null || stroke.beat()!=previous.beat()) continue;
-            var out=TechniqueRig.sample(rig,base,code,id,before,previous.body());
+            var out=SchoolFootwork.sample(rig,base,code,id,before,previous);
             if(out==base) out=base.copy();
             SchoolGuard.wield(rig,out,blade,previous.hands(),previous.body().rootYaw());
             var placement=rig.matrices(out)[rig.sword];
@@ -65,9 +69,9 @@ final class MasterFlourish {
         boolean quiet=MagicQuality.bladeTrails==MagicQuality.Trails.SUBTLE || MagicQuality.others==MagicQuality.Level.MINIMAL;
         if(quiet && trace.load<.02F && trace.history.isEmpty()) return;
         var style=SchoolCadence.of(state.method);
-        float opacity=(quiet?.58F:1)*alpha;
+        float opacity=(quiet?.5F:1)*alpha*(MagicQuality.reducedFlash?.65F:1);
         float time=state.ageInTicks;
-        collector.order(3).submitCustomGeometry(stack,RenderTypes.entityTranslucentEmissive(WHITE),
+        collector.order(3).submitCustomGeometry(stack,RenderTypes.eyes(WHITE),
             (pose,buffer)->new MasterFlourish(pose,buffer,grip,blade.reach(),opacity).draw(style,trace,time,quiet));
     }
 
@@ -150,12 +154,15 @@ final class MasterFlourish {
             var tip=along(last,outside);
             var point=along(now,outside);
             if(tip.distanceSquared(point)<.01F) continue;
-            float weight=.54F*(1-Mth.clamp((trace.impact-1)*.25F,0,1));
-            quad(tip,along(last,outside-breadth*a),along(now,outside-breadth*b),point,
-                tint,weight*a*a,weight*b*b);
-            quad(along(last,outside+.51F),along(last,outside-a*1.4F),
-                 along(now,outside-b*1.4F),along(now,outside+.51F),hot,a*.79F,b*.79F);
-            streak(tip,point,.38F*a,.39F*b,hot,.81F*b);
+            float fade=1-Mth.clamp((trace.impact-.82F)/3.35F,0,1);
+            float width=Math.min(breadth,reach*.83F);
+            quad(tip,along(last,outside-width*(.18F+.82F*a)),along(now,outside-width*(.18F+.82F*b)),point,
+                tint,.36F*a*fade,.36F*b*fade);
+            quad(tip,along(last,outside-width*.48F*a),along(now,outside-width*.48F*b),point,
+                tint,.27F*a*fade,.27F*b*fade);
+            quad(along(last,outside+.57F),along(last,outside-a*1.61F),
+                 along(now,outside-b*1.61F),along(now,outside+.57F),hot,a*.76F*fade,b*.76F*fade);
+            streak(tip,point,.44F*a,.47F*b,hot,.67F*b*fade);
         }
     }
 
@@ -163,7 +170,7 @@ final class MasterFlourish {
 
     private void draw(SchoolCadence style,Trace trace,float time,boolean quiet) {
         float power=Math.min(1,trace.load+trace.force);
-        float bright=.53F+.42F*power;
+        float bright=.45F+.44F*power;
         float p=time*.076F;
         int count=quiet?2:power>.48F?9:5;
         switch(style) {

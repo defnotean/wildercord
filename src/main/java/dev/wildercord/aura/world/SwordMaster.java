@@ -719,10 +719,13 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			// Braking ends the measured, collision-checked step; residual momentum may not carry it past its safe path.
 			setDeltaMovement(0, getDeltaMovement().y, 0);
 			setState(DASH, false);
-			// The sidestep is the draw: a challenger left in reach takes a cut straight out of it.
-			if (MasterMoveCatalog.legacy().forMove(MastersRules.Move.SWEEP).availableIn(discipline)
-				&& ordinaryEligibility(level, target, now).contains(MastersRules.Move.SWEEP)) {
-				beginAttack(level, target, MastersRules.Move.SWEEP, now);
+			// The step is the draw. The reply still pays its full cost and
+			// can only use an eligible attack with a complete warning.
+			var counter=pace().counter();
+			var legal=ordinaryEligibility(level,target,now);
+			if(!legal.contains(counter)) counter=MastersRules.Move.SWEEP;
+			if(legal.contains(counter) && MasterMoveCatalog.legacy().forMove(counter).availableIn(discipline)) {
+				beginAttack(level,target,counter,now);
 				return;
 			}
 		}
@@ -791,20 +794,21 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			}
 		}
 		double targetHeight = target.getBoundingBox().getCenter().y - slashOrigin().y;
-		// In a typical duel the opening is always the school's own. At range
-		// alternate its reachable fields with the traditional crescent.
-		if ((lastForm==0 || distanceTo(target)>6 && sequence%2==0) && beginSchoolForm(level,target,now)) return;
+		// Each school opens with its own form and reads distance before
+		// mixing blade work into the remainder of its pattern.
+		boolean wantsField=pace().usesField(sequence,distanceTo(target),MastersRules.phase(getHealth(),getMaxHealth()));
+		if ((lastForm==0 || distanceTo(target)>6 && wantsField) && beginSchoolForm(level,target,now)) return;
 		if (Math.abs(targetHeight) <= 2.5 && distanceTo(target) > 6 && sequence % 3 != 0) {
 			if (approachStarted == 0) approachStarted = now;
 			if (now - approachStarted < 20) {
 				endOrdinaryPhrase();
-				getNavigation().moveTo(target, discipline == MastersRules.GALE ? 1.9 : 1.7);
+				getNavigation().moveTo(target, pace().closingSpeed());
 				return;
 			}
 		}
 		if (!hasLineOfSight(target)) {
 			endOrdinaryPhrase();
-			getNavigation().moveTo(target, discipline == MastersRules.GALE ? 1.4 : 1.2);
+			getNavigation().moveTo(target, pace().closingSpeed()*.78);
 			return;
 		}
 		MastersRules.Move next = MastersRules.needsCrescent(distanceTo(target), targetHeight) ? MastersRules.Move.CRESCENT
@@ -871,7 +875,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		// Preserve the specialist signatures above. Mix a blade technique
 		// between field techniques, with occasional plain cuts or parries.
 		if (next!=MastersRules.Move.CINDER_WAKE && next!=MastersRules.Move.BREAK_CAST && distanceTo(target)<=6
-				&& sequence%3!=2 && beginSchoolForm(level,target,now)) return;
+				&& wantsField && beginSchoolForm(level,target,now)) return;
 		if (techniques && ordinaryPlanner != null && ordinaryPlanner.state().successfulDecisions() >= 2 && (next == MastersRules.Move.SWEEP || next == MastersRules.Move.THRUST) && getRandom().nextInt(4) != 0
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4) && beginTechnique(level, target, now)) return;
 		// Only the ordinary pattern fallback varies. Every earlier executor and priority retains its native admission.
@@ -1265,8 +1269,13 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (!techniques || ordinaryPlanner == null || getTarget() != target || !canHarmParticipant(target)
 				|| !hasLineOfSight(target) || Math.abs(target.getY()-getY())>1.35
 				|| target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target)<=4) return false;
-		var choice=SchoolForms.choose(school(),distanceTo(target),aura,MastersRules.phase(getHealth(),getMaxHealth()),
-				lastForm,priorForm,getRandom().nextInt(SchoolForms.PER_SCHOOL));
+		int phase=MastersRules.phase(getHealth(),getMaxHealth());
+		Vec3 toward=position().subtract(target.position()).multiply(1,0,1).normalize();
+		Vec3 travel=target.getKnownMovement();
+		int proposal=pace().reply(distanceTo(target),travel.dot(toward)>.09,
+			Math.abs(travel.x*toward.z-travel.z*toward.x)>.075,!target.onGround(),
+			sequence,phase,getRandom().nextInt(SchoolForms.PER_SCHOOL));
+		var choice=SchoolForms.choose(school(),distanceTo(target),aura,phase,lastForm,priorForm,proposal);
 		if (choice==null) return false;
 		return openForm(level,target,now,choice);
 	}
@@ -1560,15 +1569,14 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		return true;
 	}
 
-	/** A short sidestep across the blow's line, onto safe arena ground; straight back if neither side is clear. */
+	/** Use the school's exit angle, then its reflection, then straight back. */
 	private boolean sidestep(ServerLevel level, LivingEntity from, long now) {
 		Vec3 away = position().subtract(from.position());
 		Vec3 flat = new Vec3(away.x, 0, away.z);
 		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, getYRot()).multiply(1, 0, 1).normalize() : flat.normalize();
-		Vec3 side = new Vec3(-flat.z, 0, flat.x);
-		if (getRandom().nextBoolean()) side = side.scale(-1);
-		for (Vec3 way : new Vec3[] {side, side.scale(-1), flat}) {
-			if (!safeMotion(level, way.scale(0.65))) continue;
+		double angle=pace().sidestepAngle(sequence);
+		for (Vec3 way : new Vec3[] {rotate(flat,angle),rotate(flat,-angle),flat}) {
+			if (!safeMotion(level, way.scale(0.65)) || position().add(way.scale(.65)).distanceToSqr(from.position())<1.2) continue;
 			endOrdinaryPhrase();
 			getNavigation().stop();
 			dodgeDirection = way;
@@ -1583,7 +1591,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	/** A slipped blow: a blur where it stood, and a swish (a step's footfall when it moved). */
 	private void slip(ServerLevel level, boolean stepped) {
 		AuraFx.trail(this, AuraFxRules.Stroke.SWEEP, false, auraColor(), stage(), 0.5F);
-		Feels.sound(level, position(), stepped ? "aura_step" : "aura_slash", 0.7F, stepped ? 1.4F : 1.8F);
+		Feels.sound(level, position(), stepped ? "aura_step" : "aura_slash", 0.7F, pace().pitch*(stepped?1.19F:1.52F));
 	}
 
 	/** For game tests that measure what a landed blow does: spends its focus and ends any sidestep so the next blow can't be slipped. */

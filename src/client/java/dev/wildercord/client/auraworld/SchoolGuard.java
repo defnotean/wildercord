@@ -297,7 +297,7 @@ final class SchoolGuard {
     }
 
     /** Law of cosines with an explicit pole for elbows and knees. */
-    private static Quaternionf joint(MasterRig rig,MasterRig.Pose pose,String upper,String lower,
+    static Quaternionf joint(MasterRig rig,MasterRig.Pose pose,String upper,String lower,
                                      Vector3f target,Vector3f pole,float a,float b) {
         float length=target.length();
         if(length<1E-5F) target.set(0,-1,0);
@@ -315,7 +315,7 @@ final class SchoolGuard {
         return second;
     }
 
-    private static void set(MasterRig.Pose out,int i,Quaternionf q) {
+    static void set(MasterRig.Pose out,int i,Quaternionf q) {
         out.q[i*4]=q.x;
         out.q[i*4+1]=q.y;
         out.q[i*4+2]=q.z;

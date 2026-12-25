@@ -1,0 +1,180 @@
+package dev.wildercord.aura.world;
+
+import com.mojang.authlib.GameProfile;
+import dev.wildercord.gametest.MastersNpcCaptureProbe;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Use Minecraft's tick step to film one accepted encounter per school.
+ * The integrated server still moves, attacks, charges aura, attributes
+ * damage and advances recovery. No render state or animation is injected.
+ * Captures include a short guard at the start of each school. */
+public final class MasterReelTest implements FabricClientGameTest {
+    private static final float HEALTH=200;
+    private static final class Challenger extends FakePlayer {
+        Challenger(ServerLevel level) { super(level,new GameProfile(UUID.randomUUID(),"DuelPartner")); }
+        @Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) { return false; }
+    }
+
+    private ServerLevel level;
+    private Vec3 origin;
+    private SwordMaster master;
+    private Challenger target;
+    private ServerPlayer observer;
+    private long time;
+
+    @Override public void runTest(ClientGameTestContext c) {
+        var saved=c.computeOnClient(MastersNpcCaptureProbe.Options::save);
+        String previous=System.getProperty("wildercord.masterRig");
+        System.setProperty("wildercord.masterRig","true");
+        try (var world=c.worldBuilder().create()) {
+            c.waitTicks(30);
+            for(String command : List.of("difficulty normal","gamerule spawn_mobs false",
+                    "gamerule natural_health_regeneration false","gamerule advance_time false","time set 3000",
+                    "weather clear")) world.getServer().runCommand(command);
+            world.getServer().runOnServer(server -> {
+                observer=server.getPlayerList().getPlayers().getFirst();
+                level=observer.level();
+                origin=new Vec3(observer.getBlockX()+.5,181,observer.getBlockZ()+.5);
+                for(int x=-16;x<=16;x++) for(int z=-16;z<=16;z++)
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,-1,z),
+                        (x%4==0 || z%4==0?Blocks.DEEPSLATE_TILES:Blocks.POLISHED_DEEPSLATE).defaultBlockState());
+                observer.setGameMode(GameType.SPECTATOR);
+                for(int h=0;h<11;h++) for(int x=-14;x<=14;x++) for(int side : new int[]{-14,14}) {
+                    var block=h==0 || h==4?Blocks.DEEPSLATE_BRICKS:Blocks.CONCRETE.gray();
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,h,side),block.defaultBlockState());
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(side,h,x),block.defaultBlockState());
+                }
+                camera(0);
+            });
+            c.runOnClient(mc -> {
+                MastersNpcCaptureProbe.configure(mc);
+                if(!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                mc.options.fov().set(44);
+            });
+            c.waitTicks(16);
+            world.getConnection().waitForChunksRender();
+            for(int n=0;n<MastersRules.SCHOOLS;n++) {
+                int school=n;
+                try {
+                    world.getServer().runOnServer(server -> create(school));
+                    c.waitTicks(14);
+                    record(c,world,school);
+                } finally {
+                    world.getServer().runOnServer(server -> {
+                        server.tickRateManager().setFrozen(false);
+                        if(master!=null) { master.discard(); master=null; }
+                        if(target!=null) { target.discard(); target=null; }
+                    });
+                }
+            }
+        } finally {
+            if(previous==null) System.clearProperty("wildercord.masterRig");
+            else System.setProperty("wildercord.masterRig",previous);
+            c.runOnClient(mc -> { MastersNpcCaptureProbe.end(); saved.restore(mc); });
+        }
+    }
+
+    private void camera(int school) {
+        // The lens stays put for the complete phrase. Keep lateral
+        // passes and deep lunges in the shot.
+        double side=switch(school) {
+            case MastersRules.GALE, MethodsAMasters.DUNE, MethodsBMasters.ECHO -> -6.45;
+            default -> -5.83;
+        };
+        double x=school==MastersRules.GALE?1.06:0;
+        Vec3 camera=origin.add(side,1.55,6.4),focus=origin.add(x,1.41,1.12);
+        Vec3 look=focus.subtract(camera.add(0,observer.getEyeHeight(),0));
+        float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
+        float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
+        observer.teleportTo(level,camera.x,camera.y,camera.z,Set.of(),yaw,pitch,false);
+    }
+
+    private void create(int school) {
+        camera(school);
+        target=new Challenger(level);
+        target.setGameMode(GameType.SURVIVAL);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH);
+        target.setHealth(HEALTH);
+        target.snapTo(origin.x,origin.y,origin.z+4,180,0);
+        target.setYHeadRot(180);
+        target.setYBodyRot(180);
+        level.addNewPlayer(target);
+        master=AuraWorld.SWORD_MASTER.create(level,EntitySpawnReason.COMMAND);
+        check(master!=null,"Expected registered Sword Master");
+        if(MethodsBMasters.owns(school)) master.setPackSchool(school);
+        else master.setDiscipline(school);
+        master.snapTo(origin.x,origin.y,origin.z,0,0);
+        master.setYHeadRot(0);
+        master.setYBodyRot(0);
+        master.setNoAi(true);
+        level.addFreshEntity(master);
+    }
+
+    private void record(ClientGameTestContext c, TestSingleplayerContext w,int school) {
+        String id=MastersRules.schoolId(school);
+        var form=SchoolForms.byId(SchoolForms.FIRST+4*school);
+        var combo=form.combo();
+        w.getServer().runOnServer(server -> {
+            server.tickRateManager().setFrozen(true);
+            time=level.getGameTime();
+        });
+        c.waitTicks(3);
+        int accepted=-1;
+        for(int n=0;n<combo.duration()+26;n++) {
+            if(n==12) w.getServer().runOnServer(server -> {
+                master.setNoAi(false);
+                master.mobInteract(target,InteractionHand.MAIN_HAND);
+                master.mobInteract(target,InteractionHand.MAIN_HAND);
+                check(SwordMaster.ready(target)==1,"Enrolment "+id);
+                master.setTarget(target);
+            });
+            w.getServer().runOnServer(server -> {
+                time=level.getGameTime();
+                if(!server.tickRateManager().stepGameIfPaused(1))
+                    throw new AssertionError(id+" cannot advance a frame");
+            });
+            w.getServer().waitFor(server -> level.getGameTime()>time,12);
+            int active=w.getServer().computeOnServer(server -> {
+                check(level.getGameTime()==time+1,id+" skipped a server frame");
+                check(master.isAlive() && target.isAlive(),id+" actors lost");
+                if(master.attackAnimation()==0) return -1;
+                check(master.technique()==combo.id(),id+" unexpected opener "+master.technique());
+                return (int)master.attackElapsed(0);
+            });
+            if(active>=0 && accepted<0) accepted=n;
+            if(accepted>=0) check(active==n-accepted,id+" expected "+(n-accepted)+" got "+active);
+            int frame=n;
+            c.waitFor(mc -> {
+                var entity=mc.level.getEntity(master.getId());
+                if(!(entity instanceof SwordMaster m) || !m.method().id().equals(id)) return false;
+                return active<0 || m.technique()==combo.id() && Math.abs(m.attackElapsed(0)-active)<=1;
+            },15);
+            c.takeScreenshot(TestScreenshotOptions.of("motion_"+id+"_"+String.format(java.util.Locale.ROOT,"%03d",frame))
+                .disableCounterPrefix());
+            if(active==combo.duration()-1) break;
+        }
+        check(accepted>=0,id+" did not attack");
+        System.out.println("SWORD_REEL "+id+" "+accepted+" "+combo.key()+" "+combo.duration()
+            +" "+java.util.Arrays.toString(combo.impacts()));
+    }
+
+    private static void check(boolean ok,String why) { if(!ok) throw new AssertionError(why); }
+}

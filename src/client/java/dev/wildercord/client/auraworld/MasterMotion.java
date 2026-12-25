@@ -206,7 +206,7 @@ public final class MasterMotion {
 			master.attackElapsed(partial),master.attackTellTicks(),master.attackActiveTicks()+master.attackRecoveryTicks(),
 			master.attackAimPitch());
 		if (stroke != null) {
-			pose = TechniqueRig.sample(rig,loco,code,master.technique(),master.attackElapsed(partial),stroke.body());
+			pose = SchoolFootwork.sample(rig,loco,code,master.technique(),master.attackElapsed(partial),stroke);
 			long begin = tick - (long) Math.floor(master.attackElapsed(0));
 			key = "stroke:" + code + ":" + master.technique() + ":" + begin;
 			amt = stroke.charge();

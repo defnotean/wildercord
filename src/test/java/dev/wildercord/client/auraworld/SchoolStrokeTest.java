@@ -43,6 +43,28 @@ class SchoolStrokeTest {
     }
 
     @Test
+    void eachFormHasADistinctOpeningAndAPressureHoldBeforeTheCut() {
+        var starts=new HashSet<Vector3f>();
+        for(var form : SchoolForms.all()) {
+            var combo=form.combo();
+            var name=MastersRules.schoolId(combo.school());
+            var cut=new Cut(name,TECH,combo.id(),combo.lastImpact(),combo.recovery());
+            int warn=combo.impact(0);
+            float held=warn-Math.min(.44F*warn,SchoolCadence.of(name).cut);
+            assertTrue(starts.add(cut.at(held)),combo.key());
+            assertEquals(1,cut.stroke(held).charge(),.001F,combo.key());
+            var h=form.beats().getFirst().field().areas().getFirst().height();
+            float pitch=cut.stroke(warn).hands().sword().elevation();
+            switch(h) {
+                case FLOOR -> assertTrue(pitch<=-18,combo.key());
+                case HIGH -> assertTrue(pitch>0,combo.key());
+                case FULL -> { }
+            }
+        }
+        assertEquals(64,starts.size());
+    }
+
+    @Test
     void everySwingStaysFinitePlaysOnTheHitAndClearsTheFloor() {
         var all=new ArrayList<>(MasterTechniques.all());
         for(var f : SchoolForms.all()) all.add(f.combo());
@@ -88,7 +110,7 @@ class SchoolStrokeTest {
         Vector3f at(float time) {
             var sample=stroke(time);
             assertNotNull(sample);
-            var pose=TechniqueRig.sample(rig,base,code,id,time,sample.body());
+            var pose=SchoolFootwork.sample(rig,base,code,id,time,sample);
             if(pose==base) pose=base.copy();
             SchoolGuard.wield(rig,pose,blade,sample.hands(),sample.body().rootYaw());
             var placed=rig.matrices(pose);
