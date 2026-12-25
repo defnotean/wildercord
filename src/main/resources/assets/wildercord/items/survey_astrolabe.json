@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildercord:item/survey_astrolabe"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed",
+          "on_shelf",
+          "none"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildercord:item/placed/survey_astrolabe"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildercord:item/survey_astrolabe"
+    }
   }
 }

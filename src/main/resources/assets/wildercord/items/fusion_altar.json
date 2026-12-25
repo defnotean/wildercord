@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wildercord:block/fusion_altar"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "fixed",
+          "on_shelf",
+          "none"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "wildercord:item/placed/fusion_altar"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wildercord:block/fusion_altar"
+    }
   }
 }

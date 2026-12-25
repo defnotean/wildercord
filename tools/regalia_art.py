@@ -99,6 +99,8 @@ def rig(g, stem, palette):
     metal, gem = map(rgb,palette[:2])
     enamel(skin,metal,gem)
     tile(skin,glow,232,240,metal,gem)
+    import hero_armor
+    hero_armor.adorn(name,bones,skin,glow)
     skin.save(path)
     glow.save(emission)
 

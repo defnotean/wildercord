@@ -168,7 +168,9 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
             }
             c.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
             for (String name : List.of("fire_staff","greater_life_staff","greater_time_staff","greater_void_staff",
-                    "sovereign_halberd","crucible_maul","eclipse_twinblade","tide blade","hollow blade","iron blade")) {
+                    "sovereign_halberd","crucible_maul","eclipse_twinblade","tide blade","hollow blade","iron blade",
+                    "fetchblade","lumenedge","bulwark_maul","skyrend_glaive","oathkeeper","leviathan_glaive",
+                    "tide_cleaver_harpoon","greater_fire_staff","greater_frost_staff","greater_wind_staff")) {
                 var stack = items.stream().filter(e -> e.label.equals(name.replace('_',' '))).findFirst().orElseThrow().item;
                 server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND,stack.copy()));
                 c.waitTicks(16);

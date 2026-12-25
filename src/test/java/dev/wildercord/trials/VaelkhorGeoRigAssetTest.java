@@ -28,7 +28,7 @@ class VaelkhorGeoRigAssetTest {
 			var b = el.getAsJsonObject();
 			if (b.has("cubes")) cubes += b.getAsJsonArray("cubes").size();
 		}
-		assertEquals(211 + 16, cubes, "Original rig plus twelve head vanes/inlays and four collar parts");
+		assertEquals(211 + 16 + 53, cubes, "Original rig, crest and collar, articulated mantle and equipment");
 
 		JsonObject anims = JsonParser.parseString(Files.readString(res("assets/wildercord/animations/entity/trials/vaelkhor.animation.json")))
 			.getAsJsonObject().getAsJsonObject("animations");

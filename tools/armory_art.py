@@ -421,7 +421,7 @@ def write(g):
         display = dict(smith.GLAIVE_DISPLAY if name=='sovereign_halberd' else smith.HANDHELD)
         if name=='eclipse_twinblade':
             # Keep the player's knuckles between the two points.
-            for k,t in (('firstperson',[0,0,0]), ('thirdperson',[0,0,0])):
+            for k,t in (('firstperson',[-1.85,3.8,-1.3]), ('thirdperson',[0,0,0])):
                 for hand in ['righthand','lefthand']:
                     display[k+'_'+hand] = dict(display[k+'_'+hand],translation=t)
         display['ground'] = {'rotation':[0,0,0],'translation':[0,2,0],'scale':[.5,.5,.5]}

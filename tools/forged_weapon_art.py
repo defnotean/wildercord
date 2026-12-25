@@ -325,16 +325,16 @@ def elements(parts, length, angle=None, lift=0.0, flip=False, base=0.0):
 HANDHELD = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, .5], "scale": [.85, .85, .85]},
     "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4, .5], "scale": [.85, .85, .85]},
-    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]},
-    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [.68, .68, .68]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [-1.35, 3.55, -.55], "scale": [.68, .68, .68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [-1.35, 3.55, -.55], "scale": [.68, .68, .68]},
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
 }
 # Polearm display transforms: gripped on the rear shaft wrap so the long haft, forward wrap, collar, and curved glaive blade extend ahead.
 GLAIVE_DISPLAY = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 7.5, .5], "scale": [.90, .90, .90]},
     "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 7.5, .5], "scale": [.90, .90, .90]},
-    "firstperson_righthand": {"rotation": [0, -92, 42], "translation": [0, .4, -1.6], "scale": [.60, .60, .60]},
-    "firstperson_lefthand": {"rotation": [0, 88, -42], "translation": [0, .4, -1.6], "scale": [.60, .60, .60]},
+    "firstperson_righthand": {"rotation": [0, -92, 42], "translation": [-1.1, 2.05, -1.8], "scale": [.60, .60, .60]},
+    "firstperson_lefthand": {"rotation": [0, 88, -42], "translation": [-1.1, 2.05, -1.8], "scale": [.60, .60, .60]},
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
 }
 

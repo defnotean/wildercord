@@ -30,14 +30,17 @@ public final class FacadeGalleryTest implements FabricClientGameTest {
                 c.waitTicks(16);
                 // A flat photography floor at entrance level. No edits to live terrain.
                 int x0 = gate.getX();
-                for (int y=158;y<=159;y++) {
-                    server.runCommand("fill "+(x0-60)+" "+y+" -44 "+(x0+60)+" "+y+" 52 "+
-                        (y==158 ? "minecraft:stone" : "minecraft:grass_block"));
-                }
-                server.runCommand("fill "+(x0-2)+" 159 -42 "+(x0+2)+" 159 0 minecraft:gravel");
                 server.runOnServer(s -> {
                     var level = s.overworld();
                     var box = piece.getBoundingBox();
+                    var cell = new net.minecraft.core.BlockPos.MutableBlockPos();
+                    for (int x=x0-60;x<=x0+60;x++) for (int z=-44;z<=52;z++) {
+                        boolean road = Math.abs(x-x0)<=2 && z<=0;
+                        level.setBlock(cell.set(x,158,z),Blocks.STONE.defaultBlockState(),2);
+                        level.setBlock(cell.set(x,159,z),(road ? Blocks.GRAVEL : Blocks.GRASS_BLOCK).defaultBlockState(),2);
+                    }
+                    if (!level.getBlockState(new net.minecraft.core.BlockPos(x0+10,159,-5)).is(Blocks.GRASS_BLOCK))
+                        throw new AssertionError("Photography floor failed to load");
                     piece.postProcess(level,level.structureManager(),level.getChunkSource().getGenerator(),
                         RandomSource.create(341),box,ChunkPos.containing(box.getCenter()),box.getCenter());
                     if (!level.getBlockState(gate).is(dev.wildercord.trials.CoopTrialContent.TRIAL_GATE)

@@ -6,6 +6,7 @@ import armory_art
 import keepsake_art
 import jewelcraft_art
 import fieldkit_art
+import block_collection_art
 
 INK = (16,12,28)
 GOLD = (226,158,65)
@@ -82,7 +83,7 @@ def write(g):
             'type':'minecraft:model', 'model':'wildercord:item/'+name}})
         g.save(Image.open(g.ROOT / 'art/items' / (name+'.png')).convert('RGBA'),base/(name+'.png'))
     for path in sorted(base.rglob('*.png')):
-        if path.parent.name == 'rune' and path.stem != 'silent':
+        if path.parent.name == 'placed' or (path.parent.name == 'rune' and path.stem != 'silent'):
             continue
         with Image.open(path) as image:
             src = image.convert('RGBA')
@@ -117,3 +118,4 @@ def write(g):
                     raise ValueError(f"No inventory design for {path.relative_to(base)}")
             result.paste(art,(0,i*32))
         result.save(path)
+    block_collection_art.write(g,crystal)
