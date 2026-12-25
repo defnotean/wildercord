@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import java.util.List;
+import static dev.wildercord.aura.world.MojitoRules.*;
 
 /** Neutral daylight turntable. Checks client presence, then records a front three-quarter view. */
 public final class RegaliaGalleryTest implements FabricClientGameTest {
@@ -71,12 +72,79 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         }
     }
 
+    private static void checkGait() {
+        var root = dev.wildercord.client.auraworld.MojitoModel.createLayer().bakeRoot();
+        var model = new dev.wildercord.client.auraworld.MojitoModel(root);
+        var hilt = root.getChild("body").getChild("neck").getChild("head").getChild("sword");
+        var floor = root.getChild("fallen");
+        var state = new dev.wildercord.client.auraworld.MojitoRenderState();
+        for (int move=DORMANT;move<=PRANCE;move++) {
+            state.move=move;
+            state.tell=move==ZOOMIES?ZOOM_TELL:16;
+            for (int n=0;n<=240;n++) {
+                state.ageInTicks=state.elapsed=n*.5F;
+                state.rise=rise(move,state.elapsed);
+                state.thrown=move==FETCH && n>=32;
+                state.side=move==FETCH?(n<32?0:n<60?1:3):(n%4==0?1:-1);
+                state.walkAnimationSpeed=.78F;
+                state.walkAnimationPos=n*.18F;
+                model.setupAnim(state);
+                boolean held=state.rise>=GRAB_AT/(float)RISE_TICKS && !state.thrown;
+                if (hilt.visible!=held || floor.visible==held)
+                    throw new AssertionError("Mojito lost or duplicated his blade at "+move+"."+n);
+                for (var part : root.getAllParts()) {
+                    if (!Float.isFinite(part.x+part.y+part.z+part.xRot+part.yRot+part.zRot))
+                        throw new AssertionError("Invalid limb transform "+move+"."+n);
+                }
+            }
+        }
+    }
+
+    // Staged frames from a live client. Set the synced fields locally, keeping
+    // the server passive so the neighboring shots cannot start an encounter.
+    private static <T> void field(dev.wildercord.aura.world.Mojito dog, String key,T value) {
+        try {
+            var f=dog.getClass().getDeclaredField(key);
+            f.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            var data=(net.minecraft.network.syncher.EntityDataAccessor<T>) f.get(null);
+            dog.getEntityData().set(data,value);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(key,e);
+        }
+    }
+
+    private static void dogFrames(ClientGameTestContext c,int id) {
+        record Frame(String label,int move,int tell,int tick,int side) {}
+        for (var f : List.of(
+                new Frame("sleep",DORMANT,0,0,0), new Frame("peek",RISE,0,8,0),
+                new Frame("stretch",RISE,0,24,0), new Frame("sweep",SWEEP,SWEEP_TELL,10,1),
+                new Frame("slash",SWEEP,SWEEP_TELL,17,1), new Frame("rear",CHOP,CHOP_TELL,12,0),
+                new Frame("tug",CHOP,CHOP_TELL,21,0), new Frame("leap",POUNCE,POUNCE_TELL,22,0),
+                new Frame("dig",DIG,DIG_TELL,21,0), new Frame("howl",HOWL,HOWL_TELL,27,0),
+                new Frame("gallop",ZOOMIES,ZOOM_TELL,34,0), new Frame("skid",ZOOMIES,ZOOM_TELL,46,0),
+                new Frame("prance",PRANCE,0,3,0), new Frame("volley",BOLTS,BOLT_TELL,15,0),
+                new Frame("rest",FLOP,0,16,0))) {
+            c.runOnClient(mc -> {
+                var dog=(dev.wildercord.aura.world.Mojito)mc.level.getEntity(id);
+                field(dog,"MOVE",f.move());
+                field(dog,"BEGAN",mc.level.getGameTime()-f.tick()+1);
+                field(dog,"TELL",f.tell());
+                field(dog,"SIDE",f.side());
+                dog.shownMove=-1;
+                dog.prevMove=DORMANT;
+            });
+            c.waitTicks(1);
+            c.takeScreenshot(TestScreenshotOptions.of("poodle_"+f.label()).disableCounterPrefix());
+        }
+    }
+
     @Override public void runTest(ClientGameTestContext c) {
         String previousRig = System.getProperty("wildercord.masterRig");
         boolean hidden = c.computeOnClient(mc -> mc.gui.hud.isHidden());
         try (var w = c.worldBuilder().create()) {
             c.waitTicks(30);
-            c.runOnClient(mc -> sharedModels());
+            c.runOnClient(mc -> { sharedModels(); checkGait(); });
             var server = w.getServer();
             for (var command : List.of("gamerule spawn_mobs false","time set 3000","weather clear",
                     "fill -16 180 -16 16 180 16 polished_deepslate",
@@ -145,7 +213,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "giant_matriarch" -> 10;
                     case "glass_cartographer","hollow_bell" -> 4.25;
                     case "kiln_widow" -> 3.4;
-                    case "mojito","frost_wyrmling" -> 6;
+                    case "mojito" -> 7.8;
+                    case "frost_wyrmling" -> 6;
                     case "ashen_stag" -> 6.83;
                     case "thalassor","hollow_matron" -> 4.8;
                     case "sandmaw_wyrm" -> 4.1;
@@ -178,6 +247,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
+                if (name.equals("mojito")) dogFrames(c,id);
                 if (name.equals("sword_master")) {
                     c.runOnClient(mc -> {
                         System.setProperty("wildercord.masterRig","true");

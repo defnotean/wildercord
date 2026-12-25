@@ -106,43 +106,32 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 		return el<at?el:el<at+1.5F?at:el-1.5F;
 	}
 
-	/**
-	 * What swings loose from the body: the topknot, the tail's pom, the beard and the blade in his jaws each trail what carries them by
-	 * a different phase, so they whip after a turn and settle; his head and neck run on past a blow and ring out; his breath, his coat
-	 * and his weight each have their own period.
-	 */
 	private void secondary(MojitoRenderState s){
 		float t=s.ageInTicks,r=s.rise;
-		float walk=Math.min(1,s.walkAnimationSpeed)*r,step=s.walkAnimationPos*.7F;
-		boolean moving=s.move!=0&&s.tell>0;
-		float since=moving?s.elapsed-s.tell:-1;
-		float ring=since>=0?(float)(Math.exp(-.3F*since)*Mth.sin(since*.95F)):0;
-		// Topknot: bobs a beat behind the stride, tips against the head's turn, and bounces off a blow.
-		topknot.xRot=Mth.sin(step*2-1.1F)*.12F*walk+Mth.sin(t*.05F+.6F)*.03F-.25F*ring;
-		topknot.zRot=-neck.yRot*.25F+Mth.sin(t*.037F)*.04F;
-		// Pom: swings out behind a stride and a wag, a beat after the tail carrying it.
-		pom.xRot=Mth.sin(step-1.5F)*.35F*walk+Mth.sin(t*.1F-1.2F)*.1F+.5F*ring;
-		pom.zRot=-tail.yRot*.6F+Mth.sin(t*.3F-1.0F)*.2F*r;
-		// Beard and collar swing under the chin with the head.
-		beard.xRot=Mth.sin(step*2-.5F)*.15F*walk+Mth.sin(t*.07F+1.0F)*.04F+.3F*Math.max(0,head.xRot);
-		collar.zRot=Mth.sin(t*.06F+2.0F)*.015F;
-		// The greatsword in his jaws lags the head: its tip swings against a turn of the neck and wobbles with the trot.
-		sword.yRot=-neck.yRot*.2F+Mth.sin(step-.8F)*.05F*walk;
-		sword.zRot=Mth.sin(t*.09F-.6F)*.02F+.12F*ring+Mth.sin(step*2-1.4F)*.04F*walk;
-		// Follow-through: head and neck run on past the blow and settle; the body dips with it.
-		if(since>=0&&s.deathTime<=0&&s.move!=MojitoRules.RECOVER&&s.move!=MojitoRules.FLOP){
-			neck.xRot+=.12F*ring;head.xRot+=.2F*(float)(Math.exp(-.3F*Math.max(0,since-1))*Mth.sin(Math.max(0,since-1)*.95F));
-			body.xRot+=.05F*ring;
-		}
-		// Breathing on offset periods: the barrel, the neck and the head do not line up, and his weight drifts from side to side.
-		float calm=(1-walk)*(1-r*0)*r;
-		body.yScale=1+Mth.sin(t*.08F)*.01F*(1-walk);
-		neck.xRot+=Mth.sin(t*.047F+1.3F)*.02F*r;
-		head.zRot+=Mth.sin(t*.055F+2.4F)*.025F*r;
-		body.zRot+=Mth.sin(t*.031F)*.015F*calm;
-		earL.zRot+=Mth.sin(t*.12F+.4F)*.04F;earR.zRot+=Mth.sin(t*.12F+1.9F)*.04F;
-		// The hind legs give a little as the blow lands.
-		if(since>=0&&since<8)for(int i=2;i<4;i++)shins[i].xRot+=.12F*(float)(Math.exp(-.35F*since)*Mth.cos(since*.9F));
+		float stride=s.walkAnimationPos*1.31F;
+		float breath=Mth.sin(t*(r>.7F?.133F:.073F));
+		float wag=Mth.sin(t*.37F);
+		float since=s.elapsed-s.tell;
+		if(s.move==MojitoRules.BOLTS&&since>=0)since%=MojitoRules.BOLT_EVERY;
+		else if(s.move==MojitoRules.HOWL&&since>=0)since%=MojitoRules.HOWL_EVERY;
+		float kick=since>=0&&s.tell>0?(float)(Math.exp(-.32F*since)*Mth.sin(1.1F*since)):0;
+		float speed=Math.min(1,s.walkAnimationSpeed)*r;
+		float alert=beat(loop(t/79),.55F,.59F,.67F);
+		float left=Mth.sin(stride-1.17F)*speed;
+		float right=Mth.sin(stride-1.45F)*speed;
+		body.yScale=1+breath*(.013F+.021F*(1-r));
+		topknot.xRot=.16F*left-.47F*kick+.07F*breath;
+		topknot.zRot=-.31F*head.zRot-.19F*neck.yRot+.09F*right;
+		earL.zRot-=.41F*alert+.12F*left+.23F*kick;
+		earR.zRot+=.08F*right+.31F*kick;
+		earR.xRot-=.27F*beat(loop((t+13)/119),.47F,.52F,.65F);
+		pom.xRot=.43F*right+.17F*Mth.sin(t*.18F-1)+.54F*kick;
+		pom.zRot=-.57F*tail.yRot+.38F*r*Mth.sin(t*.37F-1.17F);
+		collar.zRot=-.17F*neck.yRot-.11F*body.zRot;
+		beard.xRot=.26F*Math.max(0,head.xRot)+.16F*right-.22F*kick;
+		sword.yRot=-.09F*neck.yRot+.04F*wag*speed;
+		sword.zRot=.02F*breath+.068F*left+.105F*kick;
+		tongue.zRot-=.17F*neck.yRot+.19F*head.zRot;
 	}
 
 	/** 0 to 1 over {@code ticks}, from {@code from}, eased out. */
@@ -150,209 +139,391 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 	/** 0 to 1 as {@code t} runs {@code from} to {@code to}, eased in and out. */
 	private static float smooth(float t,float from,float to){float k=Mth.clamp((t-from)/(to-from),0,1);return k*k*(3-2*k);}
 
-	/** The whole pose for {@code move}, {@code el} ticks in: curled asleep or standing (or between), walking, then the move itself. */
+	// Movement in local leg space. Each paw has a contact portion with constant
+	// backward travel and a faster, lifted return. Thigh and shin lengths come
+	// from the original model, so the knee folds instead of stretching the leg.
+	private void foot(int i,float z,float y,float weight){
+		float q=Mth.clamp((y*y+z*z-THIGH*THIGH-FOOT*FOOT)/(2*THIGH*FOOT),-.998F,.99999F);
+		float knee=(float)Math.acos(q);
+		float thigh=(float)(Math.atan2(z,y)-Math.atan2(FOOT*Mth.sin(knee),THIGH+FOOT*q));
+		u[i]=Mth.lerp(weight,u[i],thigh);
+		l[i]=Mth.lerp(weight,l[i],knee);
+	}
+
+	private static float loop(float v){return v-(float)Math.floor(v);}
+	private static float beat(float t,float start,float peak,float finish){
+		return smooth(t,start,peak)*(1-smooth(t,peak,finish));
+	}
+
+	private void stride(float cycle,float speed,boolean run){
+		float load=run?.34F:.56F;
+		float reach=run?9:5.4F;
+		for(int i=0;i<4;i++){
+			// The trot uses opposite pairs. At a gallop he leads with one paw
+			// and passes his hind paws under his chest before pushing off.
+			float phase=run?switch(i){case 0->0;case 1->.13F;case 2->.52F;default->.65F;}
+				:(i==0||i==3?0:.5F);
+			float step=loop(cycle-phase);
+			float arc=Mth.clamp((step-load)/(1-load),0,1);
+			float z=step<load?Mth.lerp(step/load,-reach,reach):reach*(1-2*smooth(arc,0,1));
+			float lift=Mth.sin(Mth.PI*arc);
+			float y=(float)Math.sqrt(13.85F*13.85F-z*z);
+			foot(i,z,y-lift*(run?5.1F:i<2?3.45F:2.6F),speed);
+		}
+		float a=Mth.TWO_PI*cycle;
+		pitch+=speed*(run?.175F*Mth.sin(a-.35F):.035F*Mth.sin(2*a));
+		roll+=speed*(run?.045F:.075F)*Mth.sin(a+.65F);
+		neckX+=speed*(run?.18F+.17F*Mth.sin(a-.95F):.083F*Mth.sin(2*a-.7F));
+		headX-=speed*(run?.14F*Mth.sin(a-1.12F):.035F*Mth.sin(2*a-1));
+		earX+=speed*((run?-.87F:-.15F)+Mth.sin((run?1:2)*a-1.4F)*.29F);
+		tailX-=speed*(run?.73F:.26F);
+		tailY+=speed*.36F*Mth.sin(a-1.8F);
+	}
+
 	private void pose(MojitoRenderState s,int move,float el,int tell,int side){
-		float r=s.rise,t=s.ageInTicks;
-		java.util.Arrays.fill(uz,0);roll=0;yaw=0;headZ=0;jawX=0;earZ=0;tailY=0;lying=0;
+		float r=s.rise,t=s.ageInTicks,awake=smooth(r,.55F,1);
+		java.util.Arrays.fill(uz,0);
+		yaw=headZ=jawX=earZ=lying=0;
 		curl(r,t);
-		// Breathing, slow and deep asleep, and his gaze followed once he is up.
-		pitch+=Mth.sin(t*.07F)*.01F;neckX+=Mth.sin(t*.07F+.5F)*.025F;
-		neckY+=Mth.clamp(s.yRot,-60,60)*Mth.DEG_TO_RAD*.5F*r;headX+=s.xRot*Mth.DEG_TO_RAD*.4F*r;
-		// The tongue lolling, and the tail going.
-		tongueX=Mth.sin(t*.15F)*.08F;tailY+=Mth.sin(t*.3F)*.2F*r;
-		// Walking: a springy trot, diagonal pairs together, the head bobbing and the ears bouncing with it.
-		float walk=Math.min(1,s.walkAnimationSpeed)*r,step=s.walkAnimationPos*.7F;
-		float sw=Mth.cos(step)*walk*.55F;
-		u[0]+=sw;u[3]+=sw;u[1]-=sw;u[2]-=sw;
-		l[0]+=Math.max(0,-Mth.sin(step))*walk*1.0F;l[3]+=Math.max(0,-Mth.sin(step))*walk*.5F;
-		l[1]+=Math.max(0,Mth.sin(step))*walk*1.0F;l[2]+=Math.max(0,Mth.sin(step))*walk*.5F;
-		neckX+=Mth.sin(step*2)*walk*.05F;earX+=Mth.sin(step*2+1)*walk*.15F;tailY+=Mth.sin(step)*walk*.3F;
+		float calm=1-Math.min(1,s.walkAnimationSpeed);
+		float breath=Mth.sin(t*(.078F+.066F*r));
+		pitch+=breath*.021F*calm;
+		neckX+=Mth.sin(t*.092F+.9F)*.042F*calm;
+		neckY+=Mth.clamp(s.yRot,-58,58)*Mth.DEG_TO_RAD*.55F*awake;
+		headX+=Mth.clamp(s.xRot,-52,52)*Mth.DEG_TO_RAD*.55F*awake;
+		tongueX=Mth.sin(t*.48F)*.11F*awake;
+		tailY+=Mth.sin(t*.37F)*.26F*awake;
+		if(move==MojitoRules.WATCH||move==MojitoRules.BED)
+			stride(s.walkAnimationPos*.105F,(1-calm)*awake,false);
 		attack(move,el,tell,side,t);
 		apply();
 	}
-	/**
-	 * Curled asleep to standing, {@code r} 0 to 1: lying on his belly, forelegs out in front, hind legs folded under and his chin on his
-	 * paws, tail curled round; he lifts his head, dips it to the sword and takes it up, gets his hind legs then his forelegs under him,
-	 * shakes his coat out from his ears to his tail, and barks round the sword.
-	 */
+
+	// One ear wakes before the dog does. The chin finds the hilt at GRAB,
+	// followed by a long stretch and two separate steps onto the forepaws.
 	private void curl(float r,float t){
-		float lift=smooth(r,0,.25F),dip=Mth.sin(Mth.PI*smooth(r,.26F,GRAB+.08F)),hind=smooth(r,GRAB+.04F,.52F),fore=smooth(r,.48F,SHAKE-.02F);
-		float shake=Mth.sin(Mth.PI*smooth(r,SHAKE,SHAKE+.2F)),bark=Mth.sin(Mth.PI*smooth(r,.88F,1));
-		u[0]=u[1]=Mth.lerp(fore,-1.45F,0);l[0]=l[1]=Mth.lerp(fore,.1F,0);
-		u[2]=u[3]=Mth.lerp(hind,-1.2F,HIND_U);l[2]=l[3]=Mth.lerp(hind,2.7F,HIND_L);
-		// Up on his haunches before his forelegs come under him, and lying a little over on one hip while asleep.
-		pitch=.25F*hind*(1-fore);roll=.18F*(1-hind);
-		neckX=Mth.lerp(lift,1.35F,.35F)+.75F*dip;neckY=Mth.lerp(lift,.4F,0);
-		headX=Mth.lerp(lift,.3F,0)+.35F*dip;
-		tailX=Mth.lerp(fore,-1.7F,-.45F);tailY=.9F*(1-fore);
-		earX=0;
-		// The shake: a roll running down him, his head going hardest, ears and tail flying.
-		float w=Mth.sin(t*2.4F);
-		roll+=w*.13F*shake;neckY+=Mth.sin(t*2.4F+.7F)*.55F*shake;headZ+=Mth.sin(t*2.4F+1.2F)*.35F*shake;
-		earZ+=Math.abs(Mth.sin(t*2.4F+1.6F))*.9F*shake;tailY+=Mth.sin(t*2.4F+2.2F)*.6F*shake;
-		neckX-=.35F*bark;headX-=.15F*bark;jawX+=.25F*bark;
+		float peek=beat(r,.015F,.18F,GRAB);
+		float grip=smooth(r,GRAB-.06F,GRAB+.105F);
+		float hips=smooth(r,.32F,.51F),stand=smooth(r,.485F,SHAKE);
+		float stretch=beat(r,.37F,.49F,.63F);
+		for(int i=0;i<2;i++){
+			float k=smooth(r,.46F+i*.045F,.59F+i*.041F);
+			u[i]=Mth.lerp(k,-1.49F,0);
+			l[i]=Mth.lerp(k,.16F,0)+beat(k,.08F,.5F,1)*.9F;
+			u[i+2]=Mth.lerp(hips,-1.25F,HIND_U);
+			l[i+2]=Mth.lerp(hips,2.7F,HIND_L);
+		}
+		pitch=.31F*stretch;
+		roll=.15F*(1-hips)-.12F*beat(r,.45F,.55F,.62F);
+		neckX=1.36F-.81F*peek-.99F*grip-.21F*stretch;
+		neckY=.34F*(1-grip)-.47F*peek;
+		headX=.32F*(1-grip)-.45F*peek-.23F*stretch;
+		headZ=.32F*peek;
+		jawX=.24F*beat(r,.23F,.35F,GRAB);
+		earX=-.35F*peek;
+		tailX=Mth.lerp(stand,-1.58F,-.45F)+.55F*stretch;
+		tailY=1.12F*(1-hips)+.64F*Mth.sin(31*r)*stretch;
+		float ripple=beat(r,SHAKE,.735F,.875F);
+		float phase=64*(r-SHAKE);
+		headZ+=.5F*Mth.sin(phase)*ripple;
+		neckY+=.52F*Mth.sin(phase-.55F)*ripple;
+		roll+=.22F*Mth.sin(phase-1.4F)*ripple;
+		earZ+=.87F*Math.abs(Mth.sin(phase-.9F))*ripple;
+		tailY+=.85F*Mth.sin(phase-2.6F)*ripple;
+		float bark=beat(r,.85F,.915F,.958F)+.7F*beat(r,.942F,.971F,1);
+		neckX-=.37F*bark;
+		headX-=.23F*bark;
+		jawX+=.28F*bark;
 	}
 
-	/**
-	 * His moves, laid over the standing pose, each wound up through its tell so it reads from across the grove, then thrown fast. The
-	 * sweep crouches him low, head wrenched round to one side, and sweeps the blade along the grass to the other; the chop rears him
-	 * up on his hind legs and brings him crashing down head first; the chase turns his head back after his tail; dizzy, he sways;
-	 * the pounce crouches him with his rump up and wiggling, then stretches him out in the air; the fetch cocks his head back and
-	 * flings it round, then gallops him after the sword (or stands him waiting, head tilted, for it to come back); prancing, he
-	 * high-steps; digging, his forepaws scrabble with his head down; the shake shivers him then throws a roll down him nose to tail;
-	 * the howl sits him back with his muzzle to the sky; the bolts lift his head as the magic swells at his sides; the hop tucks his
-	 * legs up; spent, he pants; the zoomies bow him down, rump up and tail going, then gallop him flat out; flopped, he lies on his
-	 * side with his tongue out.
-	 */
+	/** A low play bow, a twisting sweep, and the landing all need a
+	 * different weight distribution over the front paws. */
+	private void crouch(float front,float back,float bias){
+		for(int i=0;i<2;i++){
+			float sign=i==0?1:-1;
+			foot(i,-3.4F+sign*bias,9.4F+sign*bias*.45F,front);
+			foot(i+2,1.7F+sign*bias*.55F,9.05F,back);
+			uz[i]=-sign*.19F*front;
+			uz[i+2]=-sign*.17F*back;
+		}
+		pitch+=.25F*(front-back);
+	}
+
 	private void attack(int move,float el,int tellTicks,int side,float t){
-		float tell=Math.max(1,tellTicks);
-		float wind=ramp(el,0,tell),go=ramp(el,tell,2);
+		float tell=Math.max(1,tellTicks),k=el-tell;
+		float wind=smooth(el,0,tell*.76F);
 		switch(move){
-			case MojitoRules.WATCH->tailY+=Mth.sin(t*.55F)*.2F;
-			case MojitoRules.SWEEP->{
-				// Low on bent forelegs, head down and wrenched round to one side; then swept right across to the other along the grass.
-				float p=Mth.clamp((el-tell)/MojitoRules.SWEEP_TICKS,0,1),sw=el<tell?side*.95F*wind:side*Mth.lerp(p*p*(3-2*p),.95F,-1.05F);
-				neckY+=sw;yaw+=.3F*sw;headZ-=.3F*sw;neckX+=.5F*wind;headX-=.2F*wind;
-				u[0]-=.35F*wind;u[1]-=.35F*wind;l[0]+=.8F*wind;l[1]+=.8F*wind;pitch+=.12F*wind;
-				uz[0]=uz[2]=-.1F*sw;uz[1]=uz[3]=-.1F*sw;roll-=.06F*sw;tailY+=.4F*sw;earZ+=.3F*Math.abs(sw);
+			case MojitoRules.DORMANT, MojitoRules.BED -> {
+				float dream=beat(loop(t/89),.6F,.65F,.87F);
+				headZ+=.08F*dream;
+				u[0]+=.22F*dream* Mth.sin(t*1.05F);
+				earZ+=.39F*dream;
+				tailY+=.2F*dream*Mth.sin(t*.66F);
 			}
-			case MojitoRules.CHOP->{
-				// Reared up on his hind legs, forepaws curled up before him and head high; then down head first, the blade into the ground,
-				// and tugging at it while it sticks.
-				float slam=ramp(el,tell,2),rear=wind*(1-slam),tug=el>tell+3?Mth.sin(el*1.3F)*slam:0;
-				pitch+=-.9F*rear+.22F*slam;
-				u[0]=Mth.lerp(rear,u[0],-1.25F)-.35F*slam;u[1]=Mth.lerp(rear,u[1],-1.05F)-.35F*slam;l[0]+=1.3F*rear;l[1]+=1.1F*rear;
-				l[2]+=.35F*rear;l[3]+=.35F*rear;u[2]-=.15F*rear;u[3]-=.15F*rear;
-				neckX+=-.4F*rear+.95F*slam+.06F*tug;headX+=-.2F*rear+.3F*slam;neckY+=.08F*tug;
-				tailX-=.5F*rear;earX-=.5F*rear+.3F*slam;jawX+=.1F*rear;
+			case MojitoRules.WATCH -> {
+				float look=loop(t/124F);
+				float cock=beat(look,.18F,.29F,.48F)-beat(look,.63F,.68F,.8F);
+				headZ+=.27F*cock;
+				neckX+=.075F*Mth.sin(t*.24F)-.14F*Math.abs(cock);
+				earX-=.23F*Math.abs(cock);
+				tailY+=Mth.sin(t*.65F)*(.3F+.21F*Math.abs(cock));
 			}
-			case MojitoRules.CHASE->{
-				// Head turned right back to his tail, the tail whisking away from it; then round and round after it at a skipping trot.
-				float k=wind,a=el*1.4F;
-				neckY+=side*1.35F*k;headZ+=side*.35F*k;yaw+=side*.25F*k;roll-=side*.08F*k;
-				tailY+=-side*.7F*k+Mth.sin(t*1.8F)*.5F*k;tailX-=.3F*k;
-				if(el>tell){float sw=Mth.sin(a)*.5F;u[0]+=sw;u[3]+=sw;u[1]-=sw;u[2]-=sw;l[0]+=Math.max(0,-Mth.sin(a));l[1]+=Math.max(0,Mth.sin(a));earZ+=.6F;}
-				jawX+=.1F*k;
+			case MojitoRules.SWEEP -> {
+				// The body coils first. On release the tip covers the same
+				// six ticks as the swept sector on the server.
+				float arc=(float)MojitoRules.blade(side,k)*Mth.DEG_TO_RAD;
+				float coil=arc*wind;
+				float pass=beat(k,-1,3,MojitoRules.SWEEP_TICKS+1);
+				crouch(wind,.48F*wind,1.96F*coil);
+				yaw+=coil*.29F;
+				neckY+=.68F*coil;
+				neckX+=.52F*wind+.19F*pass;
+				headX-=.18F*wind;
+				headZ-=.15F*coil;
+				roll-=.11F*coil;
+				earX-=.6F*pass;
+				earZ+=.23F*wind;
+				tailY-=.61F*coil;
+				// A step past the planted paw opens his shoulders on the exit.
+				foot(side>0?1:0,-5.8F,9.1F,pass);
 			}
-			case MojitoRules.DIZZY->{
-				// Swaying where he stands, legs splayed to stay up, head lolling round.
-				float k=ramp(el,0,4),w=Mth.sin(el*.35F);
-				roll+=w*.13F*k;yaw+=Mth.sin(el*.2F)*.1F*k;
-				neckX+=.3F*k;neckY+=Mth.sin(el*.22F)*.45F*k;headZ+=Mth.sin(el*.35F+1)*.35F*k;
-				uz[0]=.22F*k;uz[1]=-.22F*k;uz[2]=.18F*k;uz[3]=-.18F*k;
-				jawX+=.2F*k;tongueX=(.4F+.15F*w)*k;earZ+=(.3F+.2F*w)*k;tailX-=.6F*k;
+			case MojitoRules.CHOP -> {
+				float gather=beat(el,0,tell*.29F,tell*.63F);
+				float down=smooth(k,-2.9F,.7F);
+				float rear=smooth(el,tell*.22F,tell*.76F)*(1-down);
+				float pull=beat(k,2,5,7)+beat(k,7,10,14);
+				crouch(gather+.84F*down,.73F*gather+.51F*rear,pull);
+				pitch+=-1.01F*rear-.13F*pull;
+				foot(0,-5.7F,5.3F,rear);
+				foot(1,-3.4F,6.9F,rear);
+				neckX+=-.45F*rear+.8F*down-.16F*pull;
+				headX+=-.32F*rear+.28F*down+.12F*pull;
+				headZ+=.51F*rear+.06F*pull;
+				yaw-=.24F*rear;
+				neckY+=.22F*rear-.17F*pull;
+				earX-=.57F*rear;
+				earZ+=.42F*beat(k,-2,1,6);
+				tailX-=.94F*rear;
 			}
-			case MojitoRules.POUNCE->{
-				float air=Mth.clamp((el-tell-1)/MojitoRules.POUNCE_TICKS,0,1),flying=el>tell?Mth.sin(Mth.PI*air):0,landed=el>tell+1+MojitoRules.POUNCE_TICKS?1:0;
-				// Crouched with his chest to the grass and his rump up, wiggling it more and more; then stretched out flat in the air,
-				// forelegs reaching; then head down hard onto where he lands.
-				float crouch=wind*(1-go),wig=Mth.sin(t*2.2F)*crouch*smooth(el,tell*.4F,tell);
-				u[0]-=.55F*crouch;u[1]-=.55F*crouch;l[0]+=1.1F*crouch;l[1]+=1.1F*crouch;
-				pitch+=.18F*crouch;neckX+=.2F*crouch;headX-=.25F*crouch;yaw+=.12F*wig;roll+=.06F*wig;tailY+=Mth.sin(t*1.6F)*.6F*crouch;
-				u[0]=Mth.lerp(flying,u[0],-1.15F);u[1]=Mth.lerp(flying,u[1],-1.05F);l[0]=Mth.lerp(flying,l[0],.3F);l[1]=Mth.lerp(flying,l[1],.3F);
-				u[2]=Mth.lerp(flying,u[2],1.15F);u[3]=Mth.lerp(flying,u[3],1.05F);l[2]=Mth.lerp(flying,l[2],-.2F);l[3]=Mth.lerp(flying,l[3],-.2F);
-				pitch+=Mth.lerp(air,-.25F,.3F)*flying;earX-=.9F*flying;tailX-=.6F*flying;
-				neckX+=.7F*landed;headX+=.2F*landed;u[0]-=.3F*landed;u[1]-=.3F*landed;l[0]+=.6F*landed;l[1]+=.6F*landed;
+			case MojitoRules.CHASE -> {
+				float chase=smooth(k,-1,3);
+				stride(k*.143F,chase,false);
+				neckY+=side*wind*(1.35F-.25F*chase);
+				headZ+=side*.32F*wind;
+				yaw+=side*.34F*wind;
+				roll-=side*.26F*chase;
+				neckX+=wind*(.28F+.15F*Mth.sin(k*.65F));
+				tailY+=wind*(-1.05F*side+.52F*Mth.sin(t*1.47F));
+				earZ+=.83F*chase;
+				earX-=.61F*chase;
+				uz[side>0?0:1]-=side*.27F*chase;
 			}
-			case MojitoRules.FETCH->{
-				if(side==0){
-					// Head cocked back to throw, eyes on his prey, rump up and tail going; flung round as the sword leaves his jaws.
-					neckY-=.55F*wind;headZ+=.25F*wind;neckX-=.1F*wind;pitch+=.08F*wind;tailY+=Mth.sin(t*1.6F)*.6F*wind;
-					u[0]-=.3F*wind;u[1]-=.3F*wind;l[0]+=.5F*wind;l[1]+=.5F*wind;
-				}else if(side==3){
-					// Can't get to it: stood waiting, head tilted, ears up and tail going, for it to come back to him.
-					float k=ramp(el,0,4);
-					headZ+=.4F*k;neckX-=.15F*k;earX-=.3F*k;earZ-=.05F*k;jawX+=.15F*k;tailY+=Mth.sin(t*1.2F)*.5F*k;
-				}else{
-					// Bounding after it flat out, ears flying, mouth open for it.
-					float a=(el-tell)*1.4F,c=Mth.sin(a),k=ramp(el,tell,4);
-					u[0]=Mth.lerp(k,u[0],c*.9F);u[1]=Mth.lerp(k,u[1],c*.9F-.2F);l[0]=l[1]=Mth.lerp(k,l[0],Math.max(0,-Mth.cos(a))*1.2F);
-					u[2]=Mth.lerp(k,u[2],HIND_U-c*.9F);u[3]=Mth.lerp(k,u[3],HIND_U-c*.9F+.2F);l[2]=l[3]=Mth.lerp(k,l[2],HIND_L+Math.max(0,Mth.cos(a))*.6F);
-					pitch+=c*.1F*k;neckX+=(.25F-c*.08F)*k;earX-=1.0F*k;tailX-=.5F*k;jawX+=.3F*k;tongueX=(.5F+Mth.sin(a*2)*.3F)*k;
+			case MojitoRules.DIZZY -> {
+				float a=el*.46F,sway=Mth.sin(a),steady=1-smooth(el,18,MojitoRules.DIZZY_TICKS);
+				crouch(.62F,.36F,sway*3.8F*steady);
+				roll+=sway*.24F*steady;
+				yaw+=Mth.sin(a-.79F)*.32F*steady;
+				neckY+=Mth.sin(a-1.6F)*.71F*steady;
+				neckX+=.5F+.28F*Mth.sin(a-1.1F)*steady;
+				headZ+=Mth.sin(a-2.2F)*.61F*steady;
+				tailX-=.85F;
+				jawX+=.32F;
+				tongueX=.65F+.22F*sway;
+				foot(0,-3,7.5F,beat(el,4,8,11));
+				foot(1,-2,7,beat(el,11,16,19));
+			}
+			case MojitoRules.POUNCE -> {
+				float p=Mth.clamp(k/MojitoRules.POUNCE_TICKS,0,1);
+				float bow=wind*(1-smooth(k,-1,2));
+				float launch=beat(k,-.5F,2,7);
+				float glide=beat(p,0,.42F,1);
+				float recoil=beat(p,.55F,.88F,1.14F);
+				float land=smooth(p,.8F,1);
+				crouch(bow+.88F*land,.89F*bow+.45F*land,0);
+				float wiggle=Mth.sin(t*1.44F)*bow;
+				yaw+=.12F*wiggle;
+				tailY+=.71F*wiggle;
+				pitch+=.17F*bow-.37F*launch+.25F*recoil;
+				neckX+=.18F*bow-.15F*launch+.39F*land;
+				headX-=.34F*bow;
+				for(int i=0;i<2;i++){
+					float flight=Math.max(glide,launch);
+					u[i]=Mth.lerp(flight,u[i],-1.52F+.21F*i);
+					l[i]=Mth.lerp(flight,l[i],.23F);
+					foot(i,-6.5F+i,10.2F-i,recoil);
+					u[i+2]=Mth.lerp(flight,u[i+2],1.23F-.24F*i);
+					l[i+2]=Mth.lerp(flight,l[i+2],.14F);
+					foot(i+2,-4.2F,8.8F,recoil);
+				}
+				earX-=1.18F*glide;
+				tailX-=.82F*glide;
+			}
+			case MojitoRules.FETCH -> {
+				float turn=smooth(k,-3,1),release=wind*(1-smooth(k,1,6));
+				crouch(.72F*release,.25F*release,1.8F);
+				float sling=(1-2*turn)*release;
+				neckY-=sling*.99F;
+				headZ+=sling*.39F;
+				yaw-=sling*.33F;
+				roll-=.18F*sling;
+				neckX-=.15F*release;
+				tailY+=.6F*sling;
+				if(side==3){
+					headZ+=.54F;
+					neckX-=.36F;
+					foot(0,-2.1F,6.4F,1);
+					jawX+=.24F;
+					tailY+=Mth.sin(t*1.03F)*.49F;
+				}else if(side!=0){
+					float run=smooth(k,0,5);
+					stride(k*.113F,run,true);
+					jawX+=.34F*run;
+					tongueX+=.66F*run;
+					neckX+=side==2?.41F*run:.12F*run;
 				}
 			}
-			case MojitoRules.PRANCE->{
-				// High-stepping on the spot with the sword caught, head high and proud, the whole of him bouncing and his tail going.
-				float k=ramp(el,0,3),a=el*.9F,fl=Math.max(0,Mth.sin(a)),fr=Math.max(0,-Mth.sin(a));
-				u[0]-=.85F*fl*k;l[0]+=1.3F*fl*k;u[1]-=.85F*fr*k;l[1]+=1.3F*fr*k;
-				u[2]+=.15F*fr*k;u[3]+=.15F*fl*k;
-				pitch-=(.1F+.05F*Math.abs(Mth.sin(a)))*k;neckX-=.3F*k;headX-=.1F*k;earX+=Mth.sin(a*2)*.25F*k;
-				tailY+=Mth.sin(t*1.8F)*.7F*k;tailX-=.15F*k;
+			case MojitoRules.PRANCE -> {
+				float p=loop(el/13);
+				float left=beat(p,0,.25F,.5F),right=beat(p,.5F,.75F,1);
+				foot(0,-6,5,left);
+				foot(1,-6,5,right);
+				foot(2,1.5F,11,right);
+				foot(3,1.5F,11,left);
+				pitch-=.18F;
+				neckX-=.31F;
+				roll+=.12F*(right-left);
+				headZ-=.23F*(right-left);
+				tailY+=Mth.sin(t*1.22F)*.8F;
+				earZ+=.38F*(left+right);
 			}
-			case MojitoRules.DIG->{
-				// Head down between his forelegs, his chest low and rump high, forepaws scrabbling at the ground like mad.
-				float k=ramp(el,0,4),a=el*(el<tell?.9F:1.7F),dig=el<tell?.6F:1;
-				pitch+=.25F*k;neckX+=.65F*k;headX+=.15F*k;
-				u[0]+=(-.5F+Mth.sin(a)*.6F*dig)*k;l[0]+=(.7F+Math.max(0,Mth.cos(a))*.8F*dig)*k;
-				u[1]+=(-.5F-Mth.sin(a)*.6F*dig)*k;l[1]+=(.7F+Math.max(0,-Mth.cos(a))*.8F*dig)*k;
-				uz[2]=.15F*k;uz[3]=-.15F*k;l[2]+=.25F*k;l[3]+=.25F*k;
-				earX+=.3F*k;tailX-=.3F*k;tailY+=Mth.sin(t*1.2F)*.4F*k;
-			}
-			case MojitoRules.SHAKE->{
-				// A shiver running through his coat, ears up; then the shake, a roll running down him, his head going hardest, ears and
-				// tail flying.
-				float shiver=wind*(1-go),shake=el>=tell?Mth.sin(Mth.PI*Mth.clamp((el-tell)/8F,0,1)):0;
-				roll+=Mth.sin(t*4.5F)*.035F*shiver;neckY+=Mth.sin(t*4.5F+.5F)*.05F*shiver;earX-=.3F*shiver;
-				uz[0]=.15F*wind;uz[1]=-.15F*wind;uz[2]=.12F*wind;uz[3]=-.12F*wind;
-				float w=Mth.sin(t*2.6F);
-				roll+=w*.16F*shake;neckY+=Mth.sin(t*2.6F+.7F)*.6F*shake;headZ+=Mth.sin(t*2.6F+1.2F)*.4F*shake;
-				earZ+=Math.abs(Mth.sin(t*2.6F+1.6F))*1.0F*shake;tailY+=Mth.sin(t*2.6F+2.2F)*.7F*shake;
-			}
-			case MojitoRules.HOWL->{
-				// Sat back on his haunches, forelegs straight, muzzle to the sky; his jaws opening wide with each ring he sends out.
-				float since=el>tell?(el-tell)%MojitoRules.HOWL_EVERY:99,cry=el>tell&&el<tell+MojitoRules.HOWL_RINGS*MojitoRules.HOWL_EVERY?Math.max(0,1-since/10):0;
-				u[2]-=.7F*wind;u[3]-=.7F*wind;l[2]+=1.4F*wind;l[3]+=1.4F*wind;
-				u[0]+=.15F*wind;u[1]+=.15F*wind;pitch-=.45F*wind;
-				neckX-=.6F*wind;headX-=.55F*wind+.1F*cry;jawX+=.15F*wind+.25F*cry;
-				earX-=.2F*wind;tailX-=.3F*wind;
-			}
-			case MojitoRules.BOLTS->{
-				// Head up and feet planted wide as the magic swells at his sides, jolted a little with every volley he looses.
-				float since=el>tell?(el-tell)%MojitoRules.BOLT_EVERY:99,kick=el>tell?Math.max(0,1-since/3):0;
-				neckX-=.35F*wind;headX-=.15F*wind;
-				uz[0]=.18F*wind;uz[1]=-.18F*wind;uz[2]=.15F*wind;uz[3]=-.15F*wind;
-				pitch-=.06F*kick;neckX-=.1F*kick;earZ+=.3F*wind+.3F*kick;
-			}
-			case MojitoRules.HOP->{
-				// Legs tucked up under him in the air; sideways, he leans away from the hop; backwards, his forehand lifts.
-				float p=Mth.clamp(el/Math.max(1,MojitoRules.HOP_TICKS),0,1),tuck=Mth.sin(Mth.PI*p);
-				u[0]-=.6F*tuck;u[1]-=.6F*tuck;l[0]+=1.2F*tuck;l[1]+=1.2F*tuck;
-				u[2]-=.4F*tuck;u[3]-=.4F*tuck;l[2]+=.7F*tuck;l[3]+=.7F*tuck;
-				if(side==0){pitch-=.25F*tuck;neckX-=.2F*tuck;}
-				else{roll=side*.3F*tuck;yaw=-side*.2F*tuck;for(int i=0;i<4;i++)uz[i]=side*.3F*tuck;}
-				earX-=.6F*tuck;
-			}
-			case MojitoRules.RECOVER->{
-				// Spent: head low, tongue right out and panting, his sides heaving.
-				float k=ramp(el,0,4),pant=Mth.sin(el*1.4F);
-				neckX+=.45F*k;headX-=.1F*k;pitch+=.03F*k+.02F*pant*k;roll+=.02F*pant*k;
-				jawX+=.2F*k;tongueX=(.25F+.2F*pant)*k;
-				uz[0]=-.1F*k;uz[1]=.1F*k;tailX-=.25F*k;earX+=.1F*k;
-			}
-			case MojitoRules.ZOOMIES->{
-				if(el<=tell){
-					// The play bow: chest down on his forelegs, rump in the air and tail going wild.
-					u[0]-=1.3F*wind;u[1]-=1.3F*wind;l[0]+=.2F*wind;l[1]+=.2F*wind;
-					pitch+=.45F*wind;neckX-=.3F*wind;headX+=.1F*wind;
-					tailY+=Mth.sin(t*1.6F)*.7F*wind;tailX-=.2F*wind;earZ+=.3F*wind;jawX+=.1F*wind;
-				}else{
-					// Flat out round and round, forelegs together and hind legs together, ears flying and tongue flapping.
-					float a=(el-tell)*1.5F,c=Mth.sin(a);
-					u[0]=c*.9F;u[1]=c*.9F-.2F;l[0]=l[1]=Math.max(0,-Mth.cos(a))*1.2F;
-					u[2]=HIND_U-c*.9F;u[3]=HIND_U-c*.9F+.2F;l[2]=l[3]=HIND_L+Math.max(0,Mth.cos(a))*.6F;
-					pitch+=c*.1F;neckX+=.2F-c*.08F;earX-=1.0F;tailX-=.7F;tailY+=Mth.sin(a*2)*.3F;
-					jawX+=.15F;tongueX=.6F+Mth.sin(a*2)*.3F;
-					roll-=.15F;
+			case MojitoRules.DIG -> {
+				float dig=smooth(k,-5,1),scoop=loop(k/(2*MojitoRules.DIG_EVERY));
+				crouch(.75F*wind,.24F*wind,0);
+				// Alternate paws so the flick finishes as each clod goes out.
+				for(int i=0;i<2;i++){
+					float p=loop(scoop+.5F*i);
+					float curl=beat(p,.02F,.25F,.62F);
+					float rip=smooth(p,.61F,.96F);
+					foot(i,5.1F-13*smooth(p,.04F,.56F)+13*rip,10.2F-5*curl,.4F*wind+.6F*dig);
+					uz[i]=(.14F+.23F*curl)*(i==0?-1:1);
 				}
+				neckX+=wind*(.54F+.14F*Mth.cos(scoop*4*Mth.PI));
+				neckY+=wind*.31F*Mth.sin(scoop*Mth.TWO_PI);
+				roll+=.16F*dig*Mth.sin(scoop*Mth.TWO_PI);
+				earX+=.31F*wind;
+				tailY+=.68F*Mth.sin(t*.92F)*wind;
 			}
-			case MojitoRules.FLOP->{
-				// Flopped over on his side, legs out, tongue lolling, panting, his tail thumping the ground.
-				float k=ramp(el,0,6),pant=Mth.sin(el*1.5F);
-				lying=k;roll=Mth.lerp(k,roll,1.45F);
-				for(int i=0;i<4;i++){u[i]=Mth.lerp(k,u[i],i<2?-.5F:.4F);l[i]=Mth.lerp(k,l[i],.25F);uz[i]=Mth.lerp(k,uz[i],-.2F);}
-				neckX=Mth.lerp(k,neckX,.6F);neckY=Mth.lerp(k,neckY,-.3F);headZ-=.2F*k;
-				pitch=Mth.lerp(k,pitch,.02F*pant);jawX+=.25F*k;tongueX=(.35F+.2F*pant)*k;
-				tailX=Mth.lerp(k,tailX,-1.4F);tailY+=Math.abs(Mth.sin(el*.6F))*.5F*k;
+			case MojitoRules.SHAKE -> {
+				float charge=wind*(1-smooth(k,-1,1));
+				float wave=beat(k,-1,1.9F,9.5F),phase=k*2.12F;
+				crouch(.68F*wind,.54F*wind,0);
+				neckX+=.23F*charge;
+				headZ+=(.075F*charge+.74F*wave)*Mth.sin(phase);
+				neckY+=wave*.75F*Mth.sin(phase-.53F);
+				roll+=wave*.29F*Mth.sin(phase-1.46F);
+				yaw+=wave*.27F*Mth.sin(phase-2);
+				earZ+=wave*1.2F*Math.abs(Mth.sin(phase-.83F));
+				tailY+=wave*1.16F*Mth.sin(phase-2.91F);
+			}
+			case MojitoRules.HOWL -> {
+				float pulse=k<0||k>=MojitoRules.HOWL_RINGS*MojitoRules.HOWL_EVERY?0:
+					1-smooth(k%MojitoRules.HOWL_EVERY,0,9);
+				crouch(0,wind,0);
+				foot(2,-1.3F,4,wind);
+				foot(3,-1.3F,4,wind);
+				pitch-=.24F*wind+.07F*pulse;
+				neckX-=.57F*wind+.19F*pulse;
+				headX-=.77F*wind+.29F*pulse;
+				earX-=.45F*wind;
+				jawX+=.15F*wind+.39F*pulse;
+				tailX-=.81F*wind;
+				tailY+=.6F*wind;
+			}
+			case MojitoRules.BOLTS -> {
+				float kick=k<0||k>=MojitoRules.BOLT_VOLLEYS*MojitoRules.BOLT_EVERY?0:
+					1-smooth(k%MojitoRules.BOLT_EVERY,0,5);
+				float s=(int)(k/MojitoRules.BOLT_EVERY)%2==0?1:-1;
+				crouch(.46F*wind,.7F*wind,s*kick*2);
+				neckX-=.34F*wind+.31F*kick;
+				neckY+=s*.19F*kick;
+				headZ+=s*.28F*kick;
+				pitch-=.14F*kick;
+				earZ+=.45F*wind+.28F*kick;
+				tailX+=.49F*wind;
+			}
+			case MojitoRules.HOP -> {
+				float p=Mth.clamp(el/MojitoRules.HOP_TICKS,0,1);
+				float leap=beat(p,0,.42F,1);
+				for(int i=0;i<4;i++){
+					float wide=side*(i%2==0?1:-1);
+					foot(i,(i<2?-4:1)+wide*2,6.8F+wide,leap);
+					uz[i]=side*.42F*leap;
+				}
+				pitch+=(side==0?-.4F:.12F)*Mth.sin(p*Mth.TWO_PI);
+				yaw-=side*.41F*leap;
+				roll+=side*.32F*leap;
+				headZ-=side*.38F*leap;
+				earX-=.69F*leap;
+				tailY-=side*.82F*leap;
+			}
+			case MojitoRules.RECOVER -> {
+				float spent=smooth(el,0,4),pant=Mth.sin(el*1.16F);
+				crouch(.55F*spent,.37F*spent,1);
+				neckX+=spent*(.58F+.08F*pant);
+				headX-=.22F*spent;
+				jawX+=.34F*spent;
+				tongueX+=spent*(.55F+.3F*pant);
+				earX+=.29F*spent;
+				tailX-=.55F*spent;
+			}
+			case MojitoRules.ZOOMIES -> {
+				float bow=wind*(1-smooth(k,-1,2));
+				foot(0,-12.6F,3.4F,bow);
+				foot(1,-11.4F,4.6F,bow);
+				pitch+=.54F*bow;
+				neckX-=.27F*bow;
+				yaw+=.16F*Mth.sin(t*1.44F)*bow;
+				tailY+=.84F*Mth.sin(t*1.63F)*bow;
+				earZ+=.52F*bow;
+				// The two marked dash windows fall at 25 and 55 ticks into
+				// the run. The paws slide forwards during the bark.
+				float d=k<25||k>=25+2*MojitoRules.DASH_EVERY?-1:(k-25)%MojitoRules.DASH_EVERY;
+				float brake=beat(d,-.8F,1.6F,MojitoRules.DASH_SKID+.5F);
+				float run=smooth(k,0,3)*(1-brake);
+				float dash=beat(d,MojitoRules.DASH_SKID-1,MojitoRules.DASH_SKID+1,
+						MojitoRules.DASH_SKID+MojitoRules.DASH_TICKS);
+				stride(k*.135F,run,true);
+				roll-=.22F*run*(1-dash);
+				headZ+=.17F*run;
+				for(int i=0;i<2;i++){
+					foot(i,-8.9F,9,brake);
+					foot(i+2,2,5,brake);
+				}
+				pitch-=.39F*brake;
+				headX+=.27F*brake;
+				tailX-=.45F*brake;
+				neckX+=.17F*dash;
+				earX-=.32F*dash;
+				jawX+=.26F*(brake+run);
+				tongueX+=.79F*run;
+			}
+			case MojitoRules.FLOP -> {
+				float drop=smooth(el,0,7),pant=Mth.sin(el*.89F);
+				float bounce=beat(el,6,9,13);
+				lying=drop;
+				roll=1.55F*drop-.27F*bounce;
+				for(int i=0;i<4;i++){
+					u[i]=Mth.lerp(drop,u[i],i<2?-.6F+.29F*i:.34F+.16F*i);
+					l[i]=Mth.lerp(drop,l[i],.26F)+bounce*.8F;
+					uz[i]=-.24F*drop+(i==1?.52F*bounce:0);
+				}
+				neckX+=drop*(.31F+pant*.06F);
+				neckY-=drop*.41F;
+				headZ-=drop*.21F;
+				jawX+=.28F*drop;
+				tongueX+=drop*(.57F+.25F*pant);
+				tailX-=drop*1.02F;
+				tailY+=drop*(beat(loop(el/17),.05F,.18F,.45F)*.87F+.14F);
 			}
 			default->{}
 		}
@@ -370,22 +541,31 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 	}
 
 	/**
-	 * Sets the body's height so whatever reaches lowest just touches the floor: a paw or a knee, or his belly while he lies curled.
-	 * However his legs are bent and however he is pitched, he stands (or lies) on the ground rather than floating or sinking.
+	 * Project the belly, knees and paw boxes onto world down. Rolling into a
+	 * turn changes which outside foot bears the load. During a leap the server
+	 * provides the actual elevation and this only resolves the folded legs.
 	 */
 	private void ground(){
-		float b=body.xRot,low=0;
-		for(float y:new float[]{-4.5F,4.5F})for(float z:new float[]{-9,9})low=Math.max(low,lift(y,z,b));
+		float pitchSin=Mth.sin(body.xRot),pitchCos=Mth.cos(body.xRot);
+		float rollSin=Mth.sin(body.zRot),rollCos=Mth.cos(body.zRot);
+		float ax=rollSin*Mth.cos(body.yRot);
+		float ay=(rollCos*pitchCos+rollSin*Mth.sin(body.yRot)*pitchSin)*body.yScale;
+		float az=-rollCos*pitchSin+rollSin*Mth.sin(body.yRot)*pitchCos;
+		float low=4.5F*(Math.abs(ax)+Math.abs(ay))+9*Math.abs(az);
 		for(int i=0;i<4;i++){
-			float zp=i<2?FRONT:HIND,a=legs[i].xRot,c=a+shins[i].xRot;
-			float ky=3+THIGH*Mth.cos(a),kz=zp+THIGH*Mth.sin(a);
-			float hy=ky+FOOT*Mth.cos(c)+2*Math.abs(Mth.sin(c)),hz=kz+FOOT*Mth.sin(c);
-			low=Math.max(low,Math.max(lift(ky+1.5F,kz,b),lift(hy,hz,b)));
+			var leg=legs[i];
+			float sr=Mth.sin(leg.zRot),cr=Mth.cos(leg.zRot);
+			float ankleX=ax*cr+ay*sr,vertical=ay*cr-ax*sr;
+			float hip=ax*leg.x+ay*leg.y+az*leg.z;
+			float knee=hip+THIGH*(vertical*Mth.cos(leg.xRot)+az*Mth.sin(leg.xRot));
+			float a=leg.xRot+shins[i].xRot;
+			float across=az*Mth.cos(a)-vertical*Mth.sin(a);
+			float down=vertical*Mth.cos(a)+az*Mth.sin(a);
+			float toe=knee+Math.max(FOOT*down,6*down)+Math.abs(ankleX)*2+Math.max(-2.5F*across,1.5F*across);
+			low=Math.max(low,Math.max(knee+1.52F,toe));
 		}
 		body.y=24-low;
 	}
-	/** How far below the body's pivot a point in the body (at {@code y}, {@code z}) sits, the body pitched {@code b}. */
-	private static float lift(float y,float z,float b){return y*Mth.cos(b)-z*Mth.sin(b);}
 
 	/** A blow he takes: he flinches, head tossed up and ears flung back, his body jolted. */
 	private void hurt(MojitoRenderState s){
@@ -440,7 +620,11 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 			orb.visible=size>.03F;
 			orb.xScale=orb.yScale=orb.zScale=size;
 			orb.yRot=s.ageInTicks*.25F;orb.xRot=s.ageInTicks*.17F;
-			orb.y=-7+Mth.sin(s.ageInTicks*.2F)*.6F;
+			float side=orb==orbL?1:-1;
+			float a=s.elapsed*.33F+side*.7F;
+			orb.x=side*(13+Mth.cos(a)*2+3*size);
+			orb.y=-4-size*3.5F+Mth.sin(a)*2.5F;
+			orb.z=-4-7*Math.max(0,size-1);
 		}
 	}
 }
