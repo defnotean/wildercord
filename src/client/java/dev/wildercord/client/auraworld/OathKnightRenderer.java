@@ -65,7 +65,7 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
         s.phase=t;
         float future=go+form.span()*Mth.clamp(.11F+(t-.14F)*.82F,.11F,.81F);
         s.preview=form.time(future,tell);
-        s.along=form.distance(future,tell)-form.distance(age,tell);
+        s.along=OathForm.direction(s.yaw).clear(knight,form.distance(future,tell)-form.distance(age,tell));
         s.tint=form.house().tint;
     }
 

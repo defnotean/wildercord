@@ -178,43 +178,28 @@ public final class OathboundHalberdierRules {
 		return maxHealth > 0.0F && (health / maxHealth) < EMPOWERED_RATIO;
 	}
 
-	/** Global combat speed multiplier - lower is faster. */
+	/** Cooldown multiplier. Strike timing belongs to the drill. */
 	public static final double SPEED = 0.55;
 
 	/** Windup ticks for a given move, accelerated during Overdrive. */
 	public static int tellTicks(int move, boolean empowered) {
 		OathboundTechnique tech = technique(move);
-		if (tech != null) {
-			int base = Math.max(3, (int) Math.round(tech.tell() * SPEED));
-			return empowered ? Math.max(2, (int) Math.round(base * EMPOWERED_TELL_SCALE)) : base;
-		}
-		int base = switch (move) {
+		int base = tech != null ? tech.tell() : switch (move) {
 			case TEMPEST_WHIRL -> WHIRL_TELL;
 			case SHADOWSTEP_THRUST -> THRUST_TELL;
 			case HOOK_AND_REAP -> HOOK_TELL;
 			case SKY_VAULT_CRASH -> CRASH_TELL;
 			default -> 0;
 		};
-		base = base == 0 ? 0 : Math.max(3, (int) Math.round(base * SPEED));
-		return base == 0 ? 0 : Math.max(2, (int) Math.round(base * (empowered ? EMPOWERED_TELL_SCALE : 1.0)));
+		return new OathForm(OathForm.House.FALCON, move).warning(base, empowered);
 	}
 
-	/** Total duration of a combat move in ticks. */
+	/** Preserve the whole committed stroke and its visible recovery. */
 	public static int moveDuration(int move, boolean empowered) {
-		OathboundTechnique tech = technique(move);
-		if (tech != null) {
-			return tellTicks(move, empowered)
-				+ Math.max(2, (int) Math.round(tech.active() * SPEED))
-				+ Math.max(2, (int) Math.round(tech.recovery() * SPEED));
-		}
 		int tell = tellTicks(move, empowered);
 		return switch (move) {
-			case TEMPEST_WHIRL -> tell + Math.max(2, (int) Math.round((WHIRL_DURATION - WHIRL_TELL) * SPEED));
-			case SHADOWSTEP_THRUST -> tell + Math.max(2, (int) Math.round(THRUST_DASH_TICKS * SPEED)) + Math.max(2, (int) Math.round((THRUST_DURATION - THRUST_TELL - THRUST_DASH_TICKS) * SPEED));
-			case HOOK_AND_REAP -> tell + Math.max(2, (int) Math.round((HOOK_DURATION - HOOK_TELL) * SPEED));
-			case SKY_VAULT_CRASH -> tell + Math.max(3, (int) Math.round(CRASH_RECOVERY * SPEED));
 			case STAGGERED -> STAGGER_TICKS;
-			default -> 0;
+			default -> tell == 0 ? 0 : new OathForm(OathForm.House.FALCON, move).duration(tell);
 		};
 	}
 

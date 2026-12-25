@@ -19,9 +19,9 @@ Six magical monsters live beside the zombies and skeletons, and **fallen knights
 | [Karakuri Sentinel](#karakuri-sentinel) | Cat Sanctuary, Lantern Bathhouse | Brass chest gears spin & it winds back a naginata lunge | Heavy strikes, lightning or fire; stagger between swings | Gold Nuggets |
 | [Paper Lantern Spirit](#paper-lantern-spirit) | Cat Sanctuary, Lantern Bathhouse | It unhinges its ember jaw and charges a flame burst | Shoot before detonation or dodge the flame pulse | Lanterns |
 | [Fallen Knight](#fallen-knight) | Strongholds, ancient cities, expeditions, dungeons | Blade raised, a line of light on the ground | Step off the line; break its guard with an axe | Manual Pages, Aura Shards |
-| [Oathbound Bastion](#oathbound-bastion) | Deep haunts (strongholds, ancient cities, expeditions) | Hexagonal shield barrier, overhead mace windup | Shatter guard with an axe; bait Shield-Ram into walls; clear shockwave ring | Iron/Stone Manual Pages, 2–3 Aura Shards, Gold, Iron, Diamonds |
-| [Oathbound Blade-Champion](#oathbound-blade-champion) | Deep haunts (strongholds, ancient cities, expeditions) | Two-handed diagonal blade parry, forward pommel lunge, overhead Zweihänder arch | Smash Wrathful Riposte with an axe; dodge the shield-shattering Pommel-Break Lunge; sidestep the Guillotine fissure | Crimson/Ember Manual Pages, 2–4 Aura Shards, Gold, Iron, Diamonds |
-| [Oathbound Halberdier](#oathbound-halberdier) | Deep haunts (strongholds, ancient cities, expeditions) | Sweeping cyan storm coil, blink-thrust crouch, overhead halberd arch | Sidestep the 4-way Thunderbolt cross; interrupt halberd windups with an axe | Thunder/Gale Manual Pages, 2–4 Aura Shards, Iron, Gold, Diamonds |
+| [Oathbound Bastion](#oathbound-bastion) | Deep haunts (strongholds, ancient cities, expeditions) | Raised battlements, shield braced, mace overhead | Shatter guard with an axe; bait Shield-Ram into walls; clear shockwave ring | Iron/Stone Manual Pages, 2–3 Aura Shards, Gold, Iron, Diamonds |
+| [Oathbound Blade-Champion](#oathbound-blade-champion) | Deep haunts (strongholds, ancient cities, expeditions) | Crimson streamers, a projected swing and an overhead Zweihänder | Smash Wrathful Riposte with an axe; dodge the shield-shattering Pommel-Break Lunge; sidestep the falling edge | Crimson/Ember Manual Pages, 2–4 Aura Shards, Gold, Iron, Diamonds |
+| [Oathbound Halberdier](#oathbound-halberdier) | Deep haunts (strongholds, ancient cities, expeditions) | Lifted feathers, crouched thrust, overhead halberd | Sidestep the 4-way Thunderbolt cross; interrupt halberd windups with an axe | Thunder/Gale Manual Pages, 2–4 Aura Shards, Iron, Gold, Diamonds |
 | [Oathbound Banner-Marshal](#oathbound-banner-marshal) | Deep haunts (strongholds, ancient cities, expeditions) | Skyward sword & blazing banner ring, chest Sun-Shield lock, overhead command arch | Smash Solar Aegis with an axe; focus down first to stop rally heals; step out of Sovereign Judgment pillars | Dawn/Hourglass Manual Pages, 3–4 Aura Shards, Gold, Emeralds, Diamonds |
 
 Any of the six can also be [Runebound](runebound.md). Their magic counts as spells, so
@@ -135,15 +135,19 @@ Empty armour still moved by a swordsman's aura, glowing in the colours of its ol
 - **Drops:** always a **Manual Page** for its method (four pages and a book bind into its Breathing Manual), and about
   one time in four an **Aura Shard** for [aura-forged gear](../progression/aura.md#aura-forged-gear).
 
+### Reading a knight's intent
+
+The translucent figure shows the knight's next movement. Watch the hands and the traveling edge. A direct hit needs contact with the moving weapon, shield or boot. A spell has its own warning in the terrain. Jump low disturbances, crouch under high ones and step out of full-height effects. A follow-up has its own windup. Keep watching until the knight settles back into guard.
+
 ## Oathbound Bastion
 
 
 An unbroken champion of the Way of the Bulwark who haunts strongholds, ancient cities, and expeditions alongside fallen knights (`650` health, `18` armour, `8` armour toughness). Crowned in antique gold over obsidian plate and draped in a royal navy quilted tabard and cape, it fights behind a towering Sun-Anvil Greatshield and a glowing Flanged Greatmace, accelerating and hitting harder below half health.
 
-- **Aegis Phalanx Brace:** it crouches behind its grounded greatshield inside a hexagonal Aura barrier. Frontal blows deal barely a scratch and arrows fly straight back at whoever fired them; flank it or **smash its guard with an axe** to leave it staggered (`+45%` damage taken).
+- **Aegis Phalanx Brace** raises the greatshield as blocks of masonry rise at its foot. Flank the knight or break the guard with an axe. The shield reflects arrows.
 - **Shield-Ram Stampede:** it pitches forward and charges with its shield locked ahead like a battering ram. Step aside and **lead it into a stone wall** to stun it cleanly.
-- **Anvil Slam:** it hoists its flaming greatmace overhead above a glowing floor ring before dropping to one knee and driving the mace into the ground, sending out an expanding golden shockwave (`5.8`-block radius). Punish its kneeling recovery window immediately after.
-- **Shield-Bash Sweep & Sun-Mace Cleave:** close-range wide shield sweeps (inflicting Slowness II) and heavy mace strikes keep aggressive melee fighters honest.
+- **Anvil Slam** raises the mace as the floor breaks into stones. Jump when the mace comes down or leave the `5.8`-block shockwave. Punish the kneeling recovery.
+- **Shield-Bash Sweep** slows on contact with the tower shield. Sidestep the face of the shield. The mace can follow on a second beat during **Cross Guard Counter**. A thrown aegis rebounds along three different paths. Duck the high middle pass.
 - **Drops:** `2–3` **Manual Pages** (Iron and Stone), `2–3` **Aura Shards**, gold ingots, iron ingots, and diamonds.
 
 ## Oathbound Blade-Champion
@@ -151,10 +155,10 @@ An unbroken champion of the Way of the Bulwark who haunts strongholds, ancient c
 
 An elite duel-master of the Way of the Blade who haunts strongholds, ancient cities, and sunken expeditions alongside Bastions and fallen knights (`560` health, `15` armour, `7` armour toughness). Clad in fluted silver and gold plate with a crimson diagonal sash, glowing red T-visor, flowing crimson plume, and split parchment-crimson banner cape, it enters **Crimson Overdrive** below half health (`+18%` damage, faster windups).
 
-- **Wrathful Riposte:** it locks its rune-etched Zweihänder diagonally across its chest. Frontal swings trigger an immediate golden-crimson counter-cleave and projectiles ricochet back at their shooter; flank it or **smash its parry with an axe** to stagger it (`+45%` damage taken).
+- **Wrathful Riposte** catches frontal swings on the raised blade and reflects projectiles. When the red figure appears, the counter has locked onto its target. Step behind the shoulder or break the guard with an axe.
 - **Pommel-Break Lunge:** it coils low and rockets forward with the pommel first. **Blocking with a shield shatters your guard**, putting your shield on a `5`-second cooldown and slowing you down.
-- **Crimson Crescent Cleave:** wide `180°` waist-high horizontal sweeps punish anyone circling lazily at medium range.
-- **Sky-Rending Guillotine:** after hoisting its Zweihänder high behind its plumed helm, it plunges the blade straight down into the stone, unleashing a forward crimson fissure (`6.5` blocks long) — sidestep the line and punish its ground-embedded recovery window.
+- **Crimson Crescent Cleave** sweeps across the waist. Watch the glowing blade for the follow-up. **Cross Cut** reverses direction. **Blade Flurry** changes from slashes to a thrust and a rising cut. **Crimson Tempest** turns five times.
+- **Sky-Rending Guillotine** draws the Zweihänder behind the plumed helm. Let the blade commit and move to the side. The edge can strike close to the knight or far in front. Attack during the recovery.
 - **Drops:** `2–3` **Manual Pages** (Crimson and Ember), `2–4` **Aura Shards**, gold ingots, iron ingots, and diamonds.
 
 ## Oathbound Halberdier
@@ -162,10 +166,10 @@ An elite duel-master of the Way of the Blade who haunts strongholds, ancient cit
 
 A swift polearm sentinel of the Way of the Storm-Glaive who haunts strongholds, ancient cities, and sunken expeditions alongside Bastions, Blade-Champions, and fallen knights (`520` health, `13` armour, `6` armour toughness). Clad in gunmetal-indigo and cobalt plate with swept silver helm wings, a glowing cyan falcon-beak visor, flowing dark navy scarf, and violet-cyan rune circuits, it enters **Storm-Glaive Overdrive** below half health (`+18%` damage, faster tells).
 
-- **Tempest Whirl Cleave:** spins its Storm-Halberd through a wide `360°` cyan-and-violet lightning arc (`4.6`-block radius). **Smash its telegraphed windups with an axe** to stagger it (`+45%` damage taken).
-- **Shadowstep Blink-Thrust:** rockets straight ahead in a burst of electric sparks to skewer targets at long reach (`4.2` blocks).
-- **Hook-and-Reap Pull:** reaches out with the rear fluke of its halberd (`5.4`-block line) to yank prey inward off-balance with Slowness II.
-- **Valkyrie Sky-Vault & Thunderbolt Crash:** hoists its halberd overhead before plunging it into the stone to detonate a `6`-block four-way lightning cross across the floor.
+- **Tempest Whirl Cleave** sends up a curl of feathers. Its spinning glass edge can hit behind the knight. Step inside the haft or retreat beyond the point. An axe hit during the windup staggers the knight.
+- **Shadowstep Thrust** drives the spear point straight through the stance you see in the afterimage. Step across its path. A solid wall stops the dash.
+- **Hook-and-Reap** catches a player on the hooked head of the halberd, pulls them toward the knight and applies Slowness II. Close in before the hook bites.
+- **Valkyrie Sky-Vault** strikes a four-way cross with lightning. Leave the center and jump the arms or stand between them. Watch for the diagonals on **Thunder Stomp**.
 - **Drops:** `2–3` **Manual Pages** (Thunder and Gale), `2–4` **Aura Shards**, iron ingots, gold ingots, and diamonds.
 
 ## Oathbound Banner-Marshal
@@ -173,10 +177,10 @@ A swift polearm sentinel of the Way of the Storm-Glaive who haunts strongholds, 
 
 A regal commander of the Way of the Sovereign Banner who leads Oathbound knights in strongholds, ancient cities, and sunken expeditions (`600` health, `17` armour, `8` armour toughness). Clad in ivory-white and burnished gold plate over an emerald surcoat with a golden laurel crown, shoulder angel wings, glowing chest Sun-Core, octagonal Solar Aegis Shield, Sovereign Sunblade, and towering War-Banner, it ignites **Solar Sovereignty** below half health (`+16%` damage, faster commands).
 
-- **Decree of the Standard:** raises its blade toward a golden floor circle, healing itself and all nearby fallen or Oathbound knights within `12` blocks (`+8` health, Strength I, and Resistance I for `8` seconds). Focus the Banner-Marshal early before it bolsters its squad.
-- **Solar Aegis Guard:** locks its sun-shield across its chest; arrows deflect back and frontal strikes trigger a Sunblade Counter-Thrust unless you **smash its guard with an axe** (`+45%` staggered damage taken).
-- **Radiant Sunblade Cleave:** wide diagonal broadsword sweeps cleave close attackers.
-- **Heaven's Lance & Sovereign Judgment:** calls down pillars of solar light inside a `5.5`-block ring — sidestep outside the glowing rune circle before impact.
+- **Decree of the Standard** raises the sunblade to heal the Marshal and nearby knights within `12` blocks. They regain eight health and receive Strength I and Resistance I for eight seconds. The raised standard also strengthens allies during Rallying Cry, Solar Flare and Banner Plant.
+- **Solar Aegis Guard** locks the shield across the chest. Arrows bounce back. A frontal strike triggers a counter-thrust. Sidestep the golden afterimage or shatter the guard with an axe.
+- **Radiant Sunblade Cleave** cuts across the body. Watch the sword tip as the Marshal steps into a lunge.
+- **Heavenly Lance** marks three patches of ground with golden laurels. **Sovereign Judgment** strikes within `5.5` blocks. Leave the bright center and jump the outer flare.
 - **Drops:** `2–3` **Manual Pages** (Dawn and Hourglass), `3–4` **Aura Shards**, gold ingots, emeralds, and diamonds.
 
 ## Mage-Hunter (0.13)

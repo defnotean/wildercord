@@ -179,6 +179,30 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.wildlife.MoonroofGalleryTest"]
   },
+  "redoubt-forms": {
+    "description": "Bastion weapon contacts, spell fields, sight lines and separate escapes for every repeated stroke.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.DrillBastionTest"]
+  },
+  "zweihander-forms": {
+    "description": "BladeChampion weapon contacts, spell fields, sight lines and separate escapes for every repeated stroke.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.DrillBladeChampionTest"]
+  },
+  "glaive-forms": {
+    "description": "Halberdier weapon contacts, spell fields, sight lines and separate escapes for every repeated stroke.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.DrillHalberdierTest"]
+  },
+  "standard-forms": {
+    "description": "BannerMarshal weapon contacts, spell fields, sight lines and separate escapes for every repeated stroke.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.DrillBannerMarshalTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

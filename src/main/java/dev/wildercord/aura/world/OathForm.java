@@ -65,12 +65,34 @@ public record OathForm(House house,int move) {
         };
     };}
 
+    public int warning(int base,boolean empowered) {
+        if(base<=0)return 0;
+        int required;
+        if(!damage() || brace())required=base;
+        else if(bone(0)==null)required=Math.max(20,base+6);
+        else required=Math.max(switch(house){
+            case BASTION -> 18;
+            case CHAMPION -> 15;
+            case FALCON -> 14;
+            case MARSHAL -> 16;
+        },base+4);
+        return empowered?Math.max(4,Math.round(.85F*required)):required;
+    }
+
+    public int duration(int tell) {
+        return through(tell)+settle();
+    }
+
     public int span(){return switch(house){
         case BASTION -> switch(move){case 2 -> 12;case 10,11 -> 8;default -> 5;};
         case CHAMPION -> switch(move){case 9 -> 3;case 10 -> 7;case 16,3 -> 6;default -> 4;};
         case FALCON -> switch(move){case 1,9,11,16 -> 7;case 8 -> 3;default -> 5;};
         case MARSHAL -> move==10?8:5;
     };}
+
+    public int contact(int tell,int stroke) {
+        return start(tell,stroke)+(span()+1)/2;
+    }
 
     public int gap(){return switch(house){
         case BASTION -> 12;
@@ -110,6 +132,25 @@ public record OathForm(House house,int move) {
         case MARSHAL -> switch(move){case 2,7 -> .67;case 10 -> 4.17;
             case 12 -> .92;case 16 -> .66;default -> 0;};
     };}
+
+    public static VecMotion direction(float yaw){
+        double a=Math.toRadians(yaw);
+        return new VecMotion(new net.minecraft.world.phys.Vec3(-Math.sin(a),0,Math.cos(a)));
+    }
+    public record VecMotion(net.minecraft.world.phys.Vec3 forward) {
+        /** Stop the rehearsal and the actual step at the first solid wall.
+         * Project onto the locked bearing so a diagonal cannot slide around it. */
+        public double clear(net.minecraft.world.entity.Mob mob,double blocks) {
+            if(Math.abs(blocks)<1e-7)return 0;
+            var requested=forward.scale(blocks);
+            var step=net.minecraft.world.entity.Entity.collideBoundingBox(mob,requested,
+                mob.getBoundingBox(),mob.level(),java.util.List.of());
+            double fraction=1;
+            if(Math.abs(requested.x)>1e-7)fraction=Math.min(fraction,step.x/requested.x);
+            if(Math.abs(requested.z)>1e-7)fraction=Math.min(fraction,step.z/requested.z);
+            return blocks*Math.max(0,fraction);
+        }
+    }
 
     public double distance(float age,int tell) {
         double total=travel();

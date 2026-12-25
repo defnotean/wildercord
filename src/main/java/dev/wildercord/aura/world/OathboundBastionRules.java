@@ -205,17 +205,13 @@ public final class OathboundBastionRules {
 		return maxHealth > 0 && health <= maxHealth * EMPOWERED_RATIO;
 	}
 
-	/** Global combat speed multiplier - lower is faster. */
+	/** Cooldown multiplier. Strike timing belongs to the drill. */
 	public static final double SPEED = 0.55;
 
 	/** Windup/tell ticks before {@code move} strikes (compressed by 15% when empowered). */
 	public static int tellTicks(int move, boolean empowered) {
 		OathboundTechnique tech = technique(move);
-		if (tech != null) {
-			int base = Math.max(3, (int) Math.round(tech.tell() * SPEED));
-			return empowered ? Math.max(2, (int) Math.round(base * EMPOWERED_TELL_SCALE)) : base;
-		}
-		int base = switch (move) {
+		int base = tech != null ? tech.tell() : switch (move) {
 			case PHALANX_BRACE -> PHALANX_TELL;
 			case SHIELD_RAM -> RAM_TELL;
 			case ANVIL_SLAM -> ANVIL_TELL;
@@ -223,30 +219,16 @@ public final class OathboundBastionRules {
 			case MACE_CLEAVE -> CLEAVE_TELL;
 			default -> 0;
 		};
-		base = Math.max(0, (int) Math.round(base * SPEED));
-		if (base <= 0 || !empowered) {
-			return base;
-		}
-		return Math.max(3, (int) Math.round(base * EMPOWERED_TELL_SCALE));
+		return new OathForm(OathForm.House.BASTION, move).warning(base, empowered);
 	}
 
-	/** Total ticks {@code move} runs before returning to {@link #IDLE_MARCH}. */
+	/** Preserve the whole committed stroke and its visible recovery. */
 	public static int moveDuration(int move, boolean empowered) {
-		OathboundTechnique tech = technique(move);
-		if (tech != null) {
-			return tellTicks(move, empowered)
-				+ Math.max(2, (int) Math.round(tech.active() * SPEED))
-				+ Math.max(2, (int) Math.round(tech.recovery() * SPEED));
-		}
 		int tell = tellTicks(move, empowered);
 		return switch (move) {
-			case PHALANX_BRACE -> Math.max(tell + 2, (int) Math.round(PHALANX_DURATION * SPEED));
-			case SHIELD_RAM -> tell + Math.max(2, (int) Math.round(RAM_CHARGE_TICKS * SPEED)) + 2;
-			case ANVIL_SLAM -> tell + Math.max(3, (int) Math.round(ANVIL_RECOVERY * SPEED));
-			case SHIELD_BASH -> tell + Math.max(2, (int) Math.round((BASH_DURATION - BASH_TELL) * SPEED));
-			case MACE_CLEAVE -> tell + Math.max(2, (int) Math.round((CLEAVE_DURATION - CLEAVE_TELL) * SPEED));
+			case PHALANX_BRACE -> PHALANX_DURATION;
 			case STAGGERED -> STAGGER_AXE_TICKS;
-			default -> 0;
+			default -> tell == 0 ? 0 : new OathForm(OathForm.House.BASTION, move).duration(tell);
 		};
 	}
 

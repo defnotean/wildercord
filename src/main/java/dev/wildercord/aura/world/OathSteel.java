@@ -152,6 +152,21 @@ final class OathSteel {
         return basis;
     }
 
+    /** Low leading corner for the small ground reactions under the blade.
+     * This sample never participates in collision or damage. */
+    Vec3 leading(OathForm form,int stroke,float yaw,float time) {
+        var m=joint(form,stroke,yaw,time);
+        var metalPoints=metal.get(form.bone(stroke)).vertices;
+        Vector3f best=new Vector3f();
+        float score=Float.NEGATIVE_INFINITY;
+        for(int i=0;i<metalPoints.length;i+=3){
+            var p=m.transformPosition(metalPoints[i],metalPoints[i+1],metalPoints[i+2],new Vector3f());
+            float s=p.x*p.x+p.z*p.z-1.35F*p.y;
+            if(s>score){best.set(p);score=s;}
+        }
+        return new Vec3(best.x,best.y,best.z);
+    }
+
     /** One tick, with the actual wall-constrained displacement. Keep the
      * previous world origin as a double until after subtracting the target. */
     BladeSweep sweep(OathForm form,int tell,int stroke,int age,float yaw,Vec3 delta) {

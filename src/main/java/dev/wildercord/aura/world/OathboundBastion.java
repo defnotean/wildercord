@@ -1,11 +1,8 @@
 package dev.wildercord.aura.world;
 
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.MoveDeck;
-import dev.wildercord.cast.Sigils;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.compat.McEntities;
-import dev.wildercord.content.SigilOption;
 import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.monster.MonsterMagic;
 import dev.wildercord.world.sites.oathhold.OathholdLaw;
@@ -25,15 +22,11 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -50,15 +43,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * The Oathbound Bastion — Knight #1 (Way of the Bulwark), an unbroken champion knight clad in obsidian-iron and gold plate,
@@ -76,24 +64,14 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 	private static final EntityDataAccessor<Float> PREVIEW_ELAPSED = SynchedEntityData.defineId(OathboundBastion.class, EntityDataSerializers.FLOAT);
 
 	private static final int HEX_GOLD = 0xFFD048;
-	private static final Vec3 UP = new Vec3(0, 1, 0);
-
-	/** Client-side PoseBlend interpolation state (same convention as DrownedBellWarden). */
-	public int shownMove = -1, prevMove = -1, shownTell, prevTell;
-	public float shownElapsed, prevElapsed, switchedAt = -100.0F;
 
 	private final MoveDeck deck = new MoveDeck(OathboundBastionRules.MEMORY);
 	private final long[] lastUsed = new long[32];
-	private final Set<UUID> struck = new HashSet<>();
+	private final OathCourse course = new OathCourse();
 
 	private float aim;
 	private int moveTicksLeft;
 	private int gapTicks = 10;
-	private boolean anvilHitFired;
-	private boolean bashHitFired;
-	private boolean cleaveHitFired;
-	private boolean techHitFired;
-	private int techHitCount;
 	private long recentDamageWindowEnd;
 	private float recentDamage;
 
@@ -202,12 +180,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 		entityData.set(TELL, tell);
 		entityData.set(BEGAN, level.getGameTime());
 		moveTicksLeft = duration;
-		anvilHitFired = false;
-		bashHitFired = false;
-		cleaveHitFired = false;
-		techHitFired = false;
-		techHitCount = 0;
-		struck.clear();
+		course.reset();
 		getNavigation().stop();
 
 		if (target != null) {
@@ -236,7 +209,6 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 			case OathboundBastionRules.ANVIL_SLAM -> {
 				entityData.set(BARRIER, 0.35F);
 				Feels.sound(level, chest, "duelist_knight_windup", 1.2F, 0.78F);
-				Light.groundRing(level, position(), HEX_GOLD, 0.4, 2.8, 0.08, tell);
 			}
 			case OathboundBastionRules.SHIELD_BASH -> {
 				entityData.set(BARRIER, 0.75F);
@@ -281,7 +253,6 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 			entityData.set(EMPOWERED, nowEmpowered);
 			if (nowEmpowered) {
 				Feels.sound(level, chestPos(), "aura_bell_warden_knell", 1.3F, 1.25F);
-				Light.groundRing(level, position(), HEX_GOLD, 0.3, 3.6, 0.12, 12);
 			}
 		}
 
@@ -297,16 +268,18 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 
 		switch (move()) {
 			case OathboundBastionRules.PHALANX_BRACE -> tickPhalanx(level, target);
-			case OathboundBastionRules.SHIELD_RAM -> tickShieldRam(level, target);
-			case OathboundBastionRules.ANVIL_SLAM -> tickAnvilSlam(level, target);
-			case OathboundBastionRules.SHIELD_BASH -> tickShieldBash(level, target);
-			case OathboundBastionRules.MACE_CLEAVE -> tickMaceCleave(level, target);
 			case OathboundBastionRules.STAGGERED -> tickStaggered(level);
+			case OathboundBastionRules.IDLE_MARCH -> tickIdleMarch(level, target);
 			default -> {
-				if (OathboundBastionRules.technique(move()) != null) {
-					tickTechnique(level, target);
-				} else {
-					tickIdleMarch(level, target);
+				still();
+				face(aim);
+				boolean wall = course.advance(level, this, aim);
+				if (wall && move() == OathboundBastionRules.SHIELD_RAM) {
+					dust(level, position(), 21, 0.85);
+					sound(level, position(), SoundEvents.MACE_SMASH_GROUND, 1.18F, 0.64F);
+					enterStagger(level, OathboundBastionRules.STAGGER_WALL_TICKS);
+				} else if (--moveTicksLeft <= 0) {
+					finishMove(level, move(), target);
 				}
 			}
 		}
@@ -382,249 +355,12 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 		entityData.set(BARRIER, 1.0F);
 		if (since() % 6 == 0) {
 			Vec3 front = chestPos().add(ahead(getYRot()).scale(1.15));
-			Sigils.layer(level, front, ahead(getYRot()), SigilOption.RING, HEX_GOLD, 0.9F, 8, 0.1F);
+			OathGround.sign(house()).field(level, front.add(0,-1.2,0),0,.94,
+				dev.wildercord.combat.StrikeField.Height.FLOOR, HEX_GOLD,7,false);
 			level.sendParticles(ParticleTypes.WAX_ON, front.x, front.y, front.z, 2, 0.35, 0.45, 0.35, 0.02);
 		}
 		if (--moveTicksLeft <= 0) {
 			finishMove(level, OathboundBastionRules.PHALANX_BRACE, target);
-		}
-	}
-
-	private void tickShieldRam(ServerLevel level, @Nullable LivingEntity target) {
-		long el = since();
-		int tell = tell();
-		if (el < tell) {
-			still();
-			if (target != null && el <= tell - 3) {
-				turnToward(yawTo(target.position()), 14.0F);
-				aim = getYRot();
-			}
-			face(aim);
-			if (el % 3 == 0) {
-				level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 0.3, getZ(), 4, 0.4, 0.15, 0.4, 0.04);
-				dust(level, position(), 5, 0.35);
-			}
-			moveTicksLeft--;
-			return;
-		}
-
-		face(aim);
-		Vec3 forward = ahead(aim);
-		if (el >= tell + OathboundBastionRules.RAM_CHARGE_TICKS) {
-			still();
-			if (--moveTicksLeft <= 0) {
-				finishMove(level, OathboundBastionRules.SHIELD_RAM, target);
-			}
-			return;
-		}
-		move(MoverType.SELF, new Vec3(forward.x * OathboundBastionRules.RAM_SPEED, -0.15, forward.z * OathboundBastionRules.RAM_SPEED));
-		setDeltaMovement(Vec3.ZERO);
-
-		if (tickCount % 2 == 0) {
-			Feels.sound(level, position(), "duelist_knight_step", 1.1F, 1.05F);
-			dust(level, position().subtract(forward.scale(0.8)), 7, 0.4);
-			level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 0.4, getZ(), 3, 0.3, 0.2, 0.3, 0.05);
-		}
-
-		double dmg = OathboundBastionRules.scaleDamage(OathboundBastionRules.RAM_DAMAGE, empowered());
-		Vec3 impactPoint = position().add(forward.scale(1.1));
-		for (LivingEntity foe : targetsIn(level, impactPoint, OathboundBastionRules.RAM_HIT_RADIUS + 0.7)) {
-			if (!struck.add(foe.getUUID())) {
-				continue;
-			}
-			landBlow(level, foe, dmg, OathboundBastionRules.RAM_KNOCKBACK, position().subtract(forward), 0.35);
-		}
-
-		if (horizontalCollision || wallAhead(level, forward)) {
-			sound(level, chestPos(), SoundEvents.ANVIL_LAND, 1.4F, 0.72F);
-			dust(level, position().add(forward.scale(1.2)), 20, 0.6);
-			level.sendParticles(ParticleTypes.CRIT, chestPos().x, chestPos().y, chestPos().z, 12, 0.5, 0.4, 0.5, 0.25);
-			enterStagger(level, OathboundBastionRules.STAGGER_WALL_TICKS);
-			return;
-		}
-
-		if (--moveTicksLeft <= 0) {
-			finishMove(level, OathboundBastionRules.SHIELD_RAM, target);
-		}
-	}
-
-	private boolean wallAhead(ServerLevel level, Vec3 forward) {
-		Vec3 probe = position().add(forward.scale(getBbWidth() * 0.55 + 0.45)).add(0, 1.1, 0);
-		BlockPos bp = BlockPos.containing(probe);
-		BlockState state = level.getBlockState(bp);
-		return !state.getCollisionShape(level, bp).isEmpty();
-	}
-
-	private void tickAnvilSlam(ServerLevel level, @Nullable LivingEntity target) {
-		still();
-		long el = since();
-		int tell = tell();
-		if (el < tell) {
-			if (target != null && el <= tell - 5) {
-				turnToward(yawTo(target.position()), 12.0F);
-				aim = getYRot();
-			}
-			face(aim);
-			if (el % 4 == 0) {
-				Sigils.layer(level, position().add(0, 0.06, 0), UP, SigilOption.RING, HEX_GOLD, 2.4F, 6, 0.08F);
-				level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 2.6, getZ(), 3, 0.4, 0.3, 0.4, 0.04);
-			}
-			moveTicksLeft--;
-			return;
-		}
-
-		face(aim);
-		if (!anvilHitFired) {
-			anvilHitFired = true;
-			Vec3 impact = position().add(ahead(aim).scale(1.2));
-			Feels.sound(level, impact, "aura_bell_warden_hammer", 1.4F, 0.9F);
-			sound(level, impact, SoundEvents.ANVIL_LAND, 1.4F, 0.75F);
-			sound(level, impact, SoundEvents.MACE_SMASH_GROUND, 1.2F, 0.8F);
-			Light.groundRing(level, position(), HEX_GOLD, 0.5, OathboundBastionRules.ANVIL_SHOCKWAVE_RADIUS, 0.16, 14);
-			Sigils.layer(level, position().add(0, 0.08, 0), UP, SigilOption.CIRCLE, HEX_GOLD, 3.0F, 12, 0.1F);
-			dust(level, position(), 28, 1.5);
-			for (int i = 0; i < 16; i++) {
-				double a = i * Math.PI * 2.0 / 16.0;
-				double r = 2.6 + (i % 2) * 1.4;
-				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floorState(level, position())),
-					getX() + Math.cos(a) * r, getY() + 0.15, getZ() + Math.sin(a) * r, 3, 0.15, 0.25, 0.15, 0.18);
-			}
-
-			boolean emp = empowered();
-			for (LivingEntity foe : targetsIn(level, position(), OathboundBastionRules.ANVIL_SHOCKWAVE_RADIUS + 0.6)) {
-				double dist = Math.hypot(foe.getX() - getX(), foe.getZ() - getZ());
-				if (Math.abs(foe.getY() - getY()) > 2.4) {
-					continue;
-				}
-				double dmg = OathboundBastionRules.anvilShockwaveDamage(dist, emp);
-				if (dmg > 0.0) {
-					landBlow(level, foe, dmg, 1.15, position(), OathboundBastionRules.ANVIL_LIFT);
-				}
-			}
-		}
-
-		if (--moveTicksLeft <= 0) {
-			finishMove(level, OathboundBastionRules.ANVIL_SLAM, target);
-		}
-	}
-
-	private void tickShieldBash(ServerLevel level, @Nullable LivingEntity target) {
-		still();
-		long el = since();
-		int tell = tell();
-		if (el < tell) {
-			if (target != null && el <= tell - 3) {
-				turnToward(yawTo(target.position()), 14.0F);
-				aim = getYRot();
-			}
-			face(aim);
-			moveTicksLeft--;
-			return;
-		}
-
-		face(aim);
-		if (!bashHitFired) {
-			bashHitFired = true;
-			Vec3 forward = ahead(aim);
-			Feels.sound(level, chestPos(), "aura_bell_warden_swing", 1.25F, 1.0F);
-			Feels.sound(level, chestPos(), "duelist_clash", 1.1F, 0.85F);
-			Light.slash(level, position().add(0, 1.35, 0), UP, forward, HEX_GOLD, 3.2, 2.35, 0.18, 5, 9);
-			double dmg = OathboundBastionRules.scaleDamage(OathboundBastionRules.BASH_DAMAGE, empowered());
-			for (LivingEntity foe : targetsIn(level, position(), OathboundBastionRules.BASH_REACH + 0.6)) {
-				double dist = Math.hypot(foe.getX() - getX(), foe.getZ() - getZ());
-				double relYaw = yawTo(foe.position()) - getYRot();
-				if (OathboundBastionRules.inCone(dist, foe.getY() - getY(), relYaw, OathboundBastionRules.BASH_REACH, OathboundBastionRules.BASH_HALF_ANGLE_DEG)) {
-					if (landBlow(level, foe, dmg, OathboundBastionRules.BASH_KNOCKBACK, position(), 0.25)) {
-						foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, OathboundBastionRules.BASH_SLOW_TICKS, 1, false, true), this);
-					}
-				}
-			}
-		}
-
-		if (--moveTicksLeft <= 0) {
-			finishMove(level, OathboundBastionRules.SHIELD_BASH, target);
-		}
-	}
-
-	private void tickMaceCleave(ServerLevel level, @Nullable LivingEntity target) {
-		still();
-		long el = since();
-		int tell = tell();
-		if (el < tell) {
-			if (target != null && el <= tell - 3) {
-				turnToward(yawTo(target.position()), 14.0F);
-				aim = getYRot();
-			}
-			face(aim);
-			moveTicksLeft--;
-			return;
-		}
-
-		face(aim);
-		if (!cleaveHitFired) {
-			cleaveHitFired = true;
-			Vec3 forward = ahead(aim);
-			Feels.sound(level, chestPos(), "aura_bell_warden_slam", 1.15F, 1.15F);
-			Light.slash(level, position().add(0, 1.45, 0), UP, forward, 0xFFAC28, 3.4, 1.85, 0.16, 4, 8);
-			Vec3 arc = position().add(forward.scale(2.0)).add(0, 1.2, 0);
-			level.sendParticles(ParticleTypes.FLAME, arc.x, arc.y, arc.z, 10, 0.5, 0.35, 0.5, 0.04);
-			double dmg = OathboundBastionRules.scaleDamage(OathboundBastionRules.CLEAVE_DAMAGE, empowered());
-			for (LivingEntity foe : targetsIn(level, position(), OathboundBastionRules.CLEAVE_REACH + 0.6)) {
-				double dist = Math.hypot(foe.getX() - getX(), foe.getZ() - getZ());
-				double relYaw = yawTo(foe.position()) - getYRot();
-				if (OathboundBastionRules.inCone(dist, foe.getY() - getY(), relYaw, OathboundBastionRules.CLEAVE_REACH, OathboundBastionRules.CLEAVE_HALF_ANGLE_DEG)) {
-					landBlow(level, foe, dmg, OathboundBastionRules.CLEAVE_KNOCKBACK, position(), 0.18);
-				}
-			}
-		}
-
-		if (--moveTicksLeft <= 0) {
-			finishMove(level, OathboundBastionRules.MACE_CLEAVE, target);
-		}
-	}
-
-	private void tickTechnique(ServerLevel level, @Nullable LivingEntity target) {
-		OathboundTechnique tech = OathboundBastionRules.technique(move());
-		if (tech == null) {
-			tickIdleMarch(level, target);
-			return;
-		}
-		long el = since();
-		int tell = tell();
-		boolean emp = empowered();
-		if (el < tell) {
-			still();
-			if (target != null && el <= tell - 3) {
-				aim = Mth.rotLerp(0.22F, aim, yawTo(target.position()));
-			}
-			face(aim);
-			if (el % 4 == 0) {
-				OathboundCombat.windupFx(level, this, tech, aim, el);
-			}
-			moveTicksLeft--;
-			return;
-		}
-		face(aim);
-		long active = el - tell;
-		OathboundCombat.motion(this, tech, aim, active);
-		if (tech.motion() == OathboundTechnique.Motion.PLANTED) {
-			still();
-		}
-		if (!techHitFired && active >= tech.hitDelay()) {
-			techHitFired = true;
-			techHitCount = 1;
-			OathboundCombat.strike(level, this, tech, aim, struck, emp, OathboundBastionRules.PIERCE);
-			OathboundCombat.strikeFx(level, this, tech, aim);
-		} else if (tech.shape() == OathboundTechnique.Shape.MULTI_HIT && techHitCount < tech.hits()
-				&& active >= tech.hitDelay() + techHitCount * 4L) {
-			techHitCount++;
-			OathboundCombat.strike(level, this, tech, aim, struck, emp, OathboundBastionRules.PIERCE);
-		}
-		if (tech.motion() == OathboundTechnique.Motion.DASH && active % 2 == 0) {
-			dust(level, position(), 4, 0.3);
-		}
-		if (--moveTicksLeft <= 0) {
-			finishMove(level, move(), target);
 		}
 	}
 
@@ -733,30 +469,6 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 			recentDamageWindowEnd = now + 40L;
 		}
 		return hurt;
-	}
-
-	private boolean landBlow(ServerLevel level, LivingEntity foe, double damage, double shove, Vec3 from, double lift) {
-		if (!GuardianBite.land(level, this, foe, (float) damage, OathboundBastionRules.PIERCE)) {
-			return false;
-		}
-		if (shove > 0) {
-			foe.knockback(shove, from.x - foe.getX(), from.z - foe.getZ(), level.damageSources().mobAttack(this), 0.0F);
-		}
-		if (lift > 0) {
-			foe.setDeltaMovement(foe.getDeltaMovement().add(0.0, lift, 0.0));
-		}
-		McEntities.syncVelocity(foe);
-		return true;
-	}
-
-	private List<LivingEntity> targetsIn(ServerLevel level, Vec3 center, double radius) {
-		AABB box = new AABB(center, center).inflate(radius, 3.0, radius);
-		LivingEntity currentTarget = getTarget();
-		return level.getEntitiesOfClass(LivingEntity.class, box, e ->
-			e.isAlive() && e != this && !(e instanceof OathboundBastion)
-				&& (e instanceof Player p && !p.isCreative() && !p.isSpectator()
-					|| e instanceof IronGolem
-					|| (currentTarget != null && e == currentTarget)));
 	}
 
 	private Vec3 chestPos() {

@@ -181,43 +181,30 @@ public final class OathboundBannerMarshalRules {
 		return maxHealth > 0.0F && (health / maxHealth) < EMPOWERED_RATIO;
 	}
 
-	/** Global combat speed multiplier - lower is faster. */
+	/** Cooldown multiplier. Strike timing belongs to the drill. */
 	public static final double SPEED = 0.55;
 
 	/** Windup ticks for a given move, sped up slightly when Empowered. */
 	public static int tellTicks(int move, boolean empowered) {
 		OathboundTechnique tech = technique(move);
-		if (tech != null) {
-			int base = Math.max(3, (int) Math.round(tech.tell() * SPEED));
-			return empowered ? Math.max(2, (int) Math.round(base * EMPOWERED_TELL_SCALE)) : base;
-		}
-		int base = switch (move) {
+		int base = tech != null ? tech.tell() : switch (move) {
 			case DECREE_OF_THE_STANDARD -> DECREE_TELL;
 			case SOLAR_AEGIS_GUARD -> GUARD_TELL;
 			case RADIANT_SUNBLADE_CLEAVE -> CLEAVE_TELL;
 			case SOVEREIGN_JUDGMENT -> JUDGMENT_TELL;
 			default -> 0;
 		};
-		base = base == 0 ? 0 : Math.max(3, (int) Math.round(base * SPEED));
-		return base == 0 ? 0 : Math.max(2, (int) Math.round(base * (empowered ? EMPOWERED_TELL_SCALE : 1.0)));
+		return new OathForm(OathForm.House.MARSHAL, move).warning(base, empowered);
 	}
 
-	/** Total duration of a scripted combat move in ticks. */
+	/** Preserve the whole committed stroke and its visible recovery. */
 	public static int moveDuration(int move, boolean empowered) {
-		OathboundTechnique tech = technique(move);
-		if (tech != null) {
-			return tellTicks(move, empowered)
-				+ Math.max(2, (int) Math.round(tech.active() * SPEED))
-				+ Math.max(2, (int) Math.round(tech.recovery() * SPEED));
-		}
 		int tell = tellTicks(move, empowered);
 		return switch (move) {
-			case DECREE_OF_THE_STANDARD -> tell + Math.max(2, (int) Math.round((DECREE_DURATION - DECREE_TELL) * SPEED));
-			case SOLAR_AEGIS_GUARD -> tell + Math.max(2, (int) Math.round(GUARD_WINDOW * SPEED)) + 3;
-			case RADIANT_SUNBLADE_CLEAVE -> tell + Math.max(2, (int) Math.round((CLEAVE_DURATION - CLEAVE_TELL) * SPEED));
-			case SOVEREIGN_JUDGMENT -> tell + Math.max(3, (int) Math.round(JUDGMENT_RECOVERY * SPEED));
+			case DECREE_OF_THE_STANDARD -> DECREE_DURATION;
+			case SOLAR_AEGIS_GUARD -> tell + GUARD_WINDOW + 4;
 			case STAGGERED -> STAGGER_AXE_TICKS;
-			default -> 0;
+			default -> tell == 0 ? 0 : new OathForm(OathForm.House.MARSHAL, move).duration(tell);
 		};
 	}
 

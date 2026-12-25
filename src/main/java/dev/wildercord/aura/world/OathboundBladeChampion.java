@@ -1,12 +1,10 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Fx;
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.Sigils;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.compat.McEntities;
-import dev.wildercord.content.SigilOption;
 import dev.wildercord.content.WildercordSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -23,17 +21,13 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -51,15 +45,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * The Oathbound Blade-Champion — Knight #2 (Way of the Blade), a duel-master elite knight in fluted silver-and-gold
@@ -81,25 +70,14 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 
 	private static final int HEX_CRIMSON = 0xE63830;
 	private static final int HEX_GOLD = 0xFFD048;
-	private static final Vec3 UP = new Vec3(0, 1, 0);
-
-	/** Client-side PoseBlend interpolation state (same convention as OathboundBastion). */
-	public int shownMove = -1, prevMove = -1, shownTell, prevTell;
-	public float shownElapsed, prevElapsed, switchedAt = -100.0F;
 
 	private final MoveDeck deck = new MoveDeck(OathboundBladeChampionRules.MEMORY);
 	private final long[] lastUsed = new long[32];
-	private final Set<UUID> struck = new HashSet<>();
+	private final OathCourse course = new OathCourse();
 
 	private float aim;
 	private int moveTicksLeft;
 	private int gapTicks = 9;
-	private boolean crescentHitFired;
-	private boolean pommelHitFired;
-	private boolean guillotineHitFired;
-	private boolean riposteCounterHitFired;
-	private boolean techHitFired;
-	private int techHitCount;
 
 	{
 		Arrays.fill(lastUsed, -9999L);
@@ -209,13 +187,7 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 		entityData.set(RIPOSTE_TRIGGERED, false);
 		entityData.set(RIPOSTE_BEGAN, 0L);
 		moveTicksLeft = duration;
-		crescentHitFired = false;
-		pommelHitFired = false;
-		guillotineHitFired = false;
-		riposteCounterHitFired = false;
-		techHitFired = false;
-		techHitCount = 0;
-		struck.clear();
+		course.reset();
 		getNavigation().stop();
 
 		if (target != null) {
@@ -234,7 +206,6 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 		switch (nextMove) {
 			case OathboundBladeChampionRules.WRATHFUL_RIPOSTE -> {
 				Feels.sound(level, chest, "duelist_clash", 0.9F, 1.25F);
-				Sigils.layer(level, chest.add(ahead(aim).scale(0.8)), ahead(aim), SigilOption.RING, HEX_GOLD, 1.35F, tell + 8, 1);
 			}
 			case OathboundBladeChampionRules.CRESCENT_CLEAVE ->
 				Feels.sound(level, chest, "duelist_knight_windup", 1.15F, 1.05F);
@@ -242,7 +213,6 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 				Feels.sound(level, chest, "duelist_knight_windup", 1.05F, 1.25F);
 			case OathboundBladeChampionRules.GUILLOTINE_SLAM -> {
 				Feels.sound(level, chest, "duelist_knight_windup", 1.3F, 0.85F);
-				Light.groundRing(level, position(), HEX_CRIMSON, 0.35, 2.2, 0.08, tell);
 			}
 			case OathboundBladeChampionRules.STAGGERED ->
 				sound(level, chest, SoundEvents.SHIELD_BREAK.value(), 1.3F, 0.9F);
@@ -262,7 +232,6 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 		if (!empowered() && OathboundBladeChampionRules.empowered(getHealth(), getMaxHealth())) {
 			entityData.set(EMPOWERED, true);
 			Feels.sound(level, chestPos(), "duelist_clash", 1.35F, 0.88F);
-			Light.groundRing(level, position(), HEX_CRIMSON, 0.5, 4.5, 0.14, 18);
 			Sigils.flash(level, chestPos(), 0xFFFF3830, 2.2F);
 		}
 
@@ -334,208 +303,23 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 	}
 
 	private void tickActiveMove(ServerLevel level, int move, @Nullable LivingEntity target) {
-		long el = since();
-		int tell = tell();
-		boolean emp = empowered();
-
-		switch (move) {
-			case OathboundBladeChampionRules.WRATHFUL_RIPOSTE -> {
-				still();
-				if (target != null && !riposteTriggered() && el <= tell + 12) {
-					aim = Mth.rotLerp(0.28F, aim, yawTo(target.position()));
-					face(aim);
-				} else {
-					face(aim);
-				}
-				if (riposteTriggered() && !riposteCounterHitFired) {
-					long counterEl = level.getGameTime() - entityData.get(RIPOSTE_BEGAN);
-					if (counterEl >= 3L) {
-						riposteCounterHitFired = true;
-						double mult = emp ? OathboundBladeChampionRules.EMPOWERED_DAMAGE_MULT : 1.0;
-						Vec3 center = chestPos();
-						Vec3 forward = ahead(aim);
-						Light.slash(level, center, UP, forward, HEX_GOLD, 3.6, 2.4, 0.22, 1, 12);
-						Light.slash(level, center.add(0, 0.12, 0), UP, forward, HEX_CRIMSON, 3.3, 2.2, 0.18, 1, 10);
-						Feels.sound(level, center, "duelist_clash", 1.3F, 1.05F);
-						for (LivingEntity foe : targetsIn(level, position(), OathboundBladeChampionRules.RIPOSTE_COUNTER_REACH + 1.0)) {
-							if (OathboundBladeChampionRules.inCleaveArc(aim, foe.getX() - getX(), foe.getZ() - getZ(),
-									OathboundBladeChampionRules.RIPOSTE_COUNTER_REACH, OathboundBladeChampionRules.RIPOSTE_COUNTER_HALF_ANGLE_DEG)) {
-								strikeWithKnockback(level, foe, OathboundBladeChampionRules.RIPOSTE_COUNTER_DAMAGE * mult,
-									OathboundBladeChampionRules.RIPOSTE_COUNTER_KNOCKBACK, 0.14);
-							}
-						}
-					}
-				}
-			}
-			case OathboundBladeChampionRules.CRESCENT_CLEAVE -> {
-				still();
-				if (target != null && el < tell) {
-					aim = Mth.rotLerp(0.22F, aim, yawTo(target.position()));
-				}
-				face(aim);
-				if (!crescentHitFired && el >= tell + 2) {
-					crescentHitFired = true;
-					double mult = emp ? OathboundBladeChampionRules.EMPOWERED_DAMAGE_MULT : 1.0;
-					Vec3 center = chestPos().add(ahead(aim).scale(0.6));
-					Light.slash(level, center, UP, ahead(aim), HEX_CRIMSON, 3.8, 2.6, 0.24, 1, 11);
-					Light.slash(level, center.add(0, 0.08, 0), UP, ahead(aim), 0xFFFFFF, 3.4, 2.2, 0.10, 1, 8);
-					Feels.sound(level, center, "duelist_clash", 1.15F, 0.95F);
-					for (LivingEntity foe : targetsIn(level, position(), OathboundBladeChampionRules.CRESCENT_REACH + 1.0)) {
-						if (OathboundBladeChampionRules.inCleaveArc(aim, foe.getX() - getX(), foe.getZ() - getZ(),
-								OathboundBladeChampionRules.CRESCENT_REACH, OathboundBladeChampionRules.CRESCENT_HALF_ANGLE_DEG)) {
-							strikeWithKnockback(level, foe, OathboundBladeChampionRules.CRESCENT_DAMAGE * mult,
-								OathboundBladeChampionRules.CRESCENT_KNOCKBACK, 0.12);
-						}
-					}
-				}
-			}
-			case OathboundBladeChampionRules.POMMEL_BREAK -> {
-				if (el < tell) {
-					still();
-					if (target != null) {
-						aim = Mth.rotLerp(0.32F, aim, yawTo(target.position()));
-					}
-					face(aim);
-				} else if (el < tell + OathboundBladeChampionRules.POMMEL_LUNGE_TICKS) {
-					face(aim);
-					Vec3 dir = ahead(aim);
-					double speed = OathboundBladeChampionRules.POMMEL_LUNGE_SPEED * (emp ? 1.12 : 1.0);
-					setDeltaMovement(dir.x * speed, Math.min(0.0, getDeltaMovement().y), dir.z * speed);
-					move(MoverType.SELF, getDeltaMovement());
-					if (el % 2 == 0) {
-						dust(level, position(), 3, 0.25);
-					}
-					if (!pommelHitFired) {
-						Vec3 tip = chestPos().add(dir.scale(1.15));
-						double mult = emp ? OathboundBladeChampionRules.EMPOWERED_DAMAGE_MULT : 1.0;
-						for (LivingEntity foe : targetsIn(level, tip, OathboundBladeChampionRules.POMMEL_REACH)) {
-							if (struck.add(foe.getUUID())) {
-								pommelHitFired = true;
-								boolean shattered = shatterShield(level, foe);
-								strikeWithKnockback(level, foe, OathboundBladeChampionRules.POMMEL_DAMAGE * mult,
-									OathboundBladeChampionRules.POMMEL_KNOCKBACK, 0.16);
-								foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, OathboundBladeChampionRules.POMMEL_SLOW_TICKS, 1));
-								Sigils.flash(level, foe.position().add(0, foe.getBbHeight() * 0.55, 0),
-									shattered ? 0xFFFFD048 : 0xFFFF4838, shattered ? 1.8F : 1.2F);
-								Feels.sound(level, foe.position(), shattered ? "aura_perfect_guard" : "aura_guard", 1.25F, 0.85F);
-								break;
-							}
-						}
-					}
-				} else {
-					still();
-					face(aim);
-				}
-			}
-			case OathboundBladeChampionRules.GUILLOTINE_SLAM -> {
-				still();
-				if (target != null && el < tell - 4) {
-					aim = Mth.rotLerp(0.18F, aim, yawTo(target.position()));
-				}
-				face(aim);
-				if (el == Math.max(2, tell / 2)) {
-					Sigils.layer(level, position().add(0, 1.9, 0), ahead(aim), SigilOption.CIRCLE, HEX_CRIMSON, 1.4F, 14, -1);
-				}
-				if (!guillotineHitFired && el >= tell) {
-					guillotineHitFired = true;
-					landGuillotine(level);
-				}
-			}
-			case OathboundBladeChampionRules.STAGGERED -> {
-				still();
-				face(aim);
-			}
-			default -> {
-				if (OathboundBladeChampionRules.technique(move) != null) {
-					tickTechnique(level, move, target);
-					return;
-				}
-			}
-		}
-
-		moveTicksLeft--;
-		if (moveTicksLeft <= 0) {
-			entityData.set(MOVE, OathboundBladeChampionRules.IDLE_STALK);
-			entityData.set(TELL, 0);
-			entityData.set(RIPOSTE_TRIGGERED, false);
-			gapTicks = emp ? OathboundBladeChampionRules.MOVE_GAP_EMPOWERED : OathboundBladeChampionRules.MOVE_GAP_TICKS;
-		}
-	}
-
-	private void tickTechnique(ServerLevel level, int move, @Nullable LivingEntity target) {
-		OathboundTechnique tech = OathboundBladeChampionRules.technique(move);
-		if (tech == null) {
-			return;
-		}
-		long el = since();
-		int tell = tell();
-		boolean emp = empowered();
-		if (el < tell) {
-			still();
-			if (target != null && el <= tell - 3) {
-				aim = Mth.rotLerp(0.24F, aim, yawTo(target.position()));
-			}
-			face(aim);
-			if (el % 4 == 0) {
-				OathboundCombat.windupFx(level, this, tech, aim, el);
-			}
-			moveTicksLeft--;
-			return;
+		still();
+		if (form().counter() && !entityData.get(RIPOSTE_TRIGGERED) && target != null && since() <= tell() + 12) {
+			aim = Mth.rotLerp(0.25F, aim, yawTo(target.position()));
 		}
 		face(aim);
-		long active = el - tell;
-		OathboundCombat.motion(this, tech, aim, active);
-		if (tech.motion() == OathboundTechnique.Motion.PLANTED) {
-			still();
+		if (move != OathboundBladeChampionRules.STAGGERED) {
+			course.advance(level, this, aim);
 		}
-		if (!techHitFired && active >= tech.hitDelay()) {
-			techHitFired = true;
-			techHitCount = 1;
-			OathboundCombat.strike(level, this, tech, aim, struck, emp, OathboundBladeChampionRules.PIERCE);
-			OathboundCombat.strikeFx(level, this, tech, aim);
-		} else if (tech.shape() == OathboundTechnique.Shape.MULTI_HIT && techHitCount < tech.hits()
-				&& active >= tech.hitDelay() + techHitCount * 3L) {
-			techHitCount++;
-			OathboundCombat.strike(level, this, tech, aim, struck, emp, OathboundBladeChampionRules.PIERCE);
-		}
-		if (tech.motion() == OathboundTechnique.Motion.DASH && active % 2 == 0) {
-			dust(level, position(), 3, 0.25);
-		}
-		moveTicksLeft--;
-		if (moveTicksLeft <= 0) {
+		if (--moveTicksLeft <= 0) {
 			entityData.set(MOVE, OathboundBladeChampionRules.IDLE_STALK);
 			entityData.set(TELL, 0);
 			entityData.set(RIPOSTE_TRIGGERED, false);
-			gapTicks = emp ? OathboundBladeChampionRules.MOVE_GAP_EMPOWERED : OathboundBladeChampionRules.MOVE_GAP_TICKS;
+			gapTicks = empowered() ? OathboundBladeChampionRules.MOVE_GAP_EMPOWERED : OathboundBladeChampionRules.MOVE_GAP_TICKS;
 		}
 	}
 
-	private void landGuillotine(ServerLevel level) {		Vec3 forward = ahead(aim);
-		Vec3 impact = position().add(forward.scale(2.1));
-		boolean emp = empowered();
-
-		Light.groundRing(level, impact, HEX_CRIMSON, 0.4, 3.8, 0.20, 16);
-		Light.slash(level, position().add(0, 1.1, 0), new Vec3(-forward.z, 0, forward.x), forward, HEX_CRIMSON, 3.8, 2.2, 0.26, 1, 12);
-		for (int step = 1; step <= 6; step++) {
-			Vec3 pt = position().add(forward.scale(step * 1.05));
-			dust(level, pt, 8, 0.45);
-			level.sendParticles(ParticleTypes.FLAME, pt.x, pt.y + 0.18, pt.z, 4, 0.2, 0.08, 0.2, 0.02);
-		}
-		sound(level, impact, SoundEvents.MACE_SMASH_GROUND, 1.4F, 0.85F);
-		Feels.sound(level, impact, "duelist_clash", 1.35F, 0.78F);
-
-		for (LivingEntity foe : targetsIn(level, position(), OathboundBladeChampionRules.GUILLOTINE_LINE_LENGTH + 1.5)) {
-			double dx = foe.getX() - getX();
-			double dz = foe.getZ() - getZ();
-			if (OathboundBladeChampionRules.inGuillotineLine(aim, dx, dz)) {
-				double dist = Math.hypot(dx, dz);
-				double dmg = OathboundBladeChampionRules.guillotineDamage(dist, emp);
-				strikeWithKnockback(level, foe, dmg, OathboundBladeChampionRules.GUILLOTINE_KNOCKBACK, 0.24);
-			}
-		}
-	}
-
-	private static boolean shatterShield(ServerLevel level, LivingEntity foe) {
+	static boolean shatterShield(ServerLevel level, LivingEntity foe) {
 		if (!(foe instanceof Player player)) {
 			return false;
 		}
@@ -611,47 +395,17 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 		if (applied && parried) {
 			Fx.sound(level, chestPos(), WildercordSounds.SHIELD_PARRY, 1.25F, 1.05F);
 			Sigils.flash(level, chestPos().add(ahead(getYRot()).scale(0.85)), 0xFFFFD048, 1.6F);
-			// Trigger immediate Wrathful Riposte counter-cleave!
+			// Lock the counter on the attacker before showing the rehearsal.
 			entityData.set(RIPOSTE_TRIGGERED, true);
 			entityData.set(RIPOSTE_BEGAN, level.getGameTime());
-			moveTicksLeft = Math.max(moveTicksLeft, OathboundBladeChampionRules.RIPOSTE_COUNTER_TICKS);
+			course.reset();
+			moveTicksLeft = form().duration(OathForm.ANSWER_TELL);
 			if (src instanceof LivingEntity attacker) {
 				aim = yawTo(attacker.position());
 				face(aim);
 			}
 		}
 		return applied;
-	}
-
-	private boolean strikeWithKnockback(ServerLevel level, LivingEntity foe, double damage, double shove, double lift) {
-		double xRatio = -(foe.getX() - getX());
-		double zRatio = -(foe.getZ() - getZ());
-		double d = Math.hypot(xRatio, zRatio);
-		if (d < 1.0e-4) {
-			Vec3 f = ahead(aim);
-			xRatio = -f.x;
-			zRatio = -f.z;
-		} else {
-			xRatio /= d;
-			zRatio /= d;
-		}
-		GuardianBite.land(level, this, foe, (float) damage, OathboundBladeChampionRules.PIERCE);
-		foe.knockback(shove, xRatio, zRatio, level.damageSources().mobAttack(this), 0.0F);
-		if (lift > 0.0) {
-			foe.setDeltaMovement(foe.getDeltaMovement().add(0.0, lift, 0.0));
-		}
-		McEntities.syncVelocity(foe);
-		return true;
-	}
-
-	private List<LivingEntity> targetsIn(ServerLevel level, Vec3 center, double radius) {
-		AABB box = new AABB(center, center).inflate(radius, 3.0, radius);
-		LivingEntity currentTarget = getTarget();
-		return level.getEntitiesOfClass(LivingEntity.class, box, e ->
-			e.isAlive() && e != this && !(e instanceof OathboundBladeChampion)
-				&& (e instanceof Player p && !p.isCreative() && !p.isSpectator()
-					|| e instanceof IronGolem
-					|| (currentTarget != null && e == currentTarget)));
 	}
 
 	private Vec3 chestPos() {

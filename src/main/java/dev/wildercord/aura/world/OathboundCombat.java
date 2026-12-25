@@ -1,37 +1,21 @@
 package dev.wildercord.aura.world;
 
-import dev.wildercord.cast.Light;
-import dev.wildercord.cast.Sigils;
-import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.compat.McEntities;
-import dev.wildercord.content.SigilOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
-/**
- * Shared attack executor for every Oathbound technique. The four knights keep their own hand-built signature moves, but the
- * fifty-plus extra attacks all route through here, so one geometry contract, one damage path, and one effect table cover
- * them all.
- */
+/** Power and status effects. OathCourse verifies geometry before applying either. */
 public final class OathboundCombat {
-	private static final Vec3 UP = new Vec3(0, 1, 0);
 	private OathboundCombat() {}
 
 	/** Every living target a knight is allowed to hurt: players in survival, iron golems, and whatever it is hunting. */
@@ -40,6 +24,7 @@ public final class OathboundCombat {
 		LivingEntity current = self instanceof Mob mob ? mob.getTarget() : null;
 		return level.getEntitiesOfClass(LivingEntity.class, box, e ->
 				e.isAlive() && e != self && !isOathbound(e)
+                        && (!(e instanceof Player human) || !human.isCreative() && !human.isSpectator())
 						&& (e instanceof Player p && !p.isCreative() && !p.isSpectator()
 						|| e instanceof IronGolem
 						|| (current != null && e == current)));
@@ -52,12 +37,7 @@ public final class OathboundCombat {
 				|| e instanceof OathboundBannerMarshal;
 	}
 
-	/** Whether {@code foe} stands inside the technique's swept volume when the knight faces {@code yaw}. */
-	public static boolean covers(OathboundTechnique t, float yaw, Vec3 origin, LivingEntity foe) {
-		return inVolume(t, yaw, foe.getX() - origin.x, foe.getZ() - origin.z);
-	}
-
-	/** Pure geometry behind {@link #covers}: offsets in blocks from the knight, facing yaw in degrees. */
+	/** Coarse selection geometry retained for range estimates only. */
 	public static boolean inVolume(OathboundTechnique t, float yaw, double dx, double dz) {
 		double dist = Math.hypot(dx, dz);
 		double rad = Math.toRadians(yaw);
@@ -82,33 +62,104 @@ public final class OathboundCombat {
 		};
 	}
 
-	/**
-	 * Applies one hit pulse of {@code t}. {@code struck} keeps a target from being hit twice by one pulse; multi-hit
-	 * techniques pass a fresh set for each pulse so a flurry really lands several times.
-	 */
-	public static boolean strike(ServerLevel level, LivingEntity self, OathboundTechnique t, float yaw,
-			Set<UUID> struck, boolean empowered, double pierce) {
-		double mult = empowered ? 1.15 : 1.0;
-		Vec3 origin = self.position();
-		boolean any = false;
-		for (LivingEntity foe : targetsIn(level, self, origin, t.reach() + 1.0)) {
-			if (!covers(t, yaw, origin, foe)) {
-				continue;
-			}
-			if (t.shape() != OathboundTechnique.Shape.MULTI_HIT && !struck.add(foe.getUUID())) {
-				continue;
-			}
-			if (!land(level, self, foe, t.damage() * mult, pierce, t.knockback(), origin, t.lift())) {
-				continue;
-			}
-			any = true;
-			applyEffect(self, foe, t);
-			if (t.shape() == OathboundTechnique.Shape.PULL_LINE || t.shape() == OathboundTechnique.Shape.PULL_RADIUS) {
-				pull(level, self, foe, t.speed() > 0.0 ? t.speed() : 0.9);
-			}
-		}
-		return any;
-	}
+
+    /** Once per target and beat. Only called following an exact swept hit
+     * or inside a spell the floor already announced. */
+    static <T extends Mob & OathForm.Knight> void impact(ServerLevel level,T self,LivingEntity foe,
+                                                      OathForm form,Vec3 origin){
+        int m=form.move();
+        boolean second=self.empowered();
+        var technique=switch(form.house()){
+            case BASTION -> OathboundBastionRules.technique(m);
+            case CHAMPION -> OathboundBladeChampionRules.technique(m);
+            case FALCON -> OathboundHalberdierRules.technique(m);
+            case MARSHAL -> OathboundBannerMarshalRules.technique(m);
+        };
+        double distance=origin.subtract(foe.position()).horizontalDistance();
+        double pierce=switch(form.house()){
+            case BASTION -> OathboundBastionRules.PIERCE;
+            case CHAMPION -> OathboundBladeChampionRules.PIERCE;
+            case FALCON -> OathboundHalberdierRules.PIERCE;
+            case MARSHAL -> OathboundBannerMarshalRules.PIERCE;
+        };
+        if(technique!=null){
+            double damage=technique.damage()*(second?1.15:1.0);
+            // The two new second cuts share the original power budget.
+            if(form.strokes()>technique.hits())damage*=.68;
+            double rise=technique.effect()==OathboundTechnique.Effect.LAUNCH?0:technique.lift();
+            if(!land(level,self,foe,damage,pierce,technique.knockback(),origin,rise))return;
+            applyEffect(self,foe,technique);
+            if(technique.shape()==OathboundTechnique.Shape.PULL_LINE ||
+               technique.shape()==OathboundTechnique.Shape.PULL_RADIUS)
+                pull(level,self,foe,technique.speed()>0?technique.speed():.9);
+            return;
+        }
+        switch(form.house()){
+            case BASTION -> {
+                double mult=second?OathboundBastionRules.EMPOWERED_DAMAGE_MULT:1;
+                switch(m){
+                    case OathboundBastionRules.SHIELD_RAM ->
+                        land(level,self,foe,mult*OathboundBastionRules.RAM_DAMAGE,pierce,OathboundBastionRules.RAM_KNOCKBACK,origin,.35);
+                    case OathboundBastionRules.ANVIL_SLAM ->
+                        land(level,self,foe,OathboundBastionRules.anvilShockwaveDamage(distance,second),pierce,1.15,origin,OathboundBastionRules.ANVIL_LIFT);
+                    case OathboundBastionRules.SHIELD_BASH -> {
+                        if(land(level,self,foe,mult*OathboundBastionRules.BASH_DAMAGE,pierce,OathboundBastionRules.BASH_KNOCKBACK,origin,.25))
+                            foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,OathboundBastionRules.BASH_SLOW_TICKS,1),self);
+                    }
+                    case OathboundBastionRules.MACE_CLEAVE ->
+                        land(level,self,foe,mult*OathboundBastionRules.CLEAVE_DAMAGE,pierce,OathboundBastionRules.CLEAVE_KNOCKBACK,origin,.18);
+                }
+            }
+            case CHAMPION -> {
+                double mult=second?OathboundBladeChampionRules.EMPOWERED_DAMAGE_MULT:1;
+                switch(m){
+                    case OathboundBladeChampionRules.WRATHFUL_RIPOSTE ->
+                        land(level,self,foe,mult*OathboundBladeChampionRules.RIPOSTE_COUNTER_DAMAGE,pierce,
+                            OathboundBladeChampionRules.RIPOSTE_COUNTER_KNOCKBACK,origin,.14);
+                    case OathboundBladeChampionRules.CRESCENT_CLEAVE ->
+                        land(level,self,foe,mult*OathboundBladeChampionRules.CRESCENT_DAMAGE,pierce,OathboundBladeChampionRules.CRESCENT_KNOCKBACK,origin,.12);
+                    case OathboundBladeChampionRules.POMMEL_BREAK -> {
+                        OathboundBladeChampion.shatterShield(level,foe);
+                        if(land(level,self,foe,mult*OathboundBladeChampionRules.POMMEL_DAMAGE,pierce,OathboundBladeChampionRules.POMMEL_KNOCKBACK,origin,.16))
+                            foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,OathboundBladeChampionRules.POMMEL_SLOW_TICKS,1),self);
+                    }
+                    case OathboundBladeChampionRules.GUILLOTINE_SLAM -> {
+                        double base=distance<=OathboundBladeChampionRules.GUILLOTINE_CLOSE_RADIUS ?
+                            OathboundBladeChampionRules.GUILLOTINE_CLOSE_DAMAGE:OathboundBladeChampionRules.GUILLOTINE_LINE_DAMAGE;
+                        land(level,self,foe,mult*base,pierce,OathboundBladeChampionRules.GUILLOTINE_KNOCKBACK,origin,.31);
+                    }
+                }
+            }
+            case FALCON -> {
+                double mult=second?OathboundHalberdierRules.EMPOWERED_DAMAGE_MULT:1;
+                switch(m) {
+                    case OathboundHalberdierRules.TEMPEST_WHIRL ->
+                        land(level,self,foe,mult*OathboundHalberdierRules.WHIRL_DAMAGE,pierce,OathboundHalberdierRules.WHIRL_KNOCKBACK,origin,.24);
+                    case OathboundHalberdierRules.SHADOWSTEP_THRUST ->
+                        land(level,self,foe,mult*OathboundHalberdierRules.THRUST_DAMAGE,pierce,OathboundHalberdierRules.THRUST_KNOCKBACK,origin,.18);
+                    case OathboundHalberdierRules.HOOK_AND_REAP -> {
+                        if(land(level,self,foe,mult*OathboundHalberdierRules.HOOK_DAMAGE,pierce,0,origin,.24)){
+                            pull(level,self,foe,OathboundHalberdierRules.HOOK_PULL_SPEED);
+                            foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,OathboundHalberdierRules.HOOK_SLOW_TICKS,1),self);
+                        }
+                    }
+                    case OathboundHalberdierRules.SKY_VAULT_CRASH ->
+                        land(level,self,foe,OathboundHalberdierRules.crashDamage(distance,second),pierce,OathboundHalberdierRules.CRASH_KNOCKBACK,origin,.37);
+                }
+            }
+            case MARSHAL -> {
+                double mult=second?OathboundBannerMarshalRules.EMPOWERED_DAMAGE_MULT:1;
+                switch(m){
+                    case OathboundBannerMarshalRules.SOLAR_AEGIS_GUARD ->
+                        land(level,self,foe,mult*OathboundBannerMarshalRules.COUNTER_DAMAGE,pierce,OathboundBannerMarshalRules.COUNTER_KNOCKBACK,origin,.18);
+                    case OathboundBannerMarshalRules.RADIANT_SUNBLADE_CLEAVE ->
+                        land(level,self,foe,mult*OathboundBannerMarshalRules.CLEAVE_DAMAGE,pierce,OathboundBannerMarshalRules.CLEAVE_KNOCKBACK,origin,.16);
+                    case OathboundBannerMarshalRules.SOVEREIGN_JUDGMENT ->
+                        land(level,self,foe,OathboundBannerMarshalRules.judgmentDamage(distance,second),pierce,OathboundBannerMarshalRules.JUDGMENT_KNOCKBACK,origin,.26);
+                }
+            }
+        }
+    }
 
 	/** The shared damage path, matching the knights' signature attacks. */
 	public static boolean land(ServerLevel level, LivingEntity self, LivingEntity foe, double damage, double pierce,
@@ -156,139 +207,4 @@ public final class OathboundCombat {
 		McEntities.syncVelocity(foe);
 	}
 
-	/** Moves the knight's body for dash, leap, and backstep techniques. */
-	public static void motion(LivingEntity self, OathboundTechnique t, float yaw, long active) {
-		Vec3 forward = ahead(yaw);
-		switch (t.motion()) {
-			case DASH -> {
-				if (active <= t.committedTicks()) {
-					double speed = t.speed() > 0.0 ? t.speed() * 1.35 : 0.95;
-					self.setDeltaMovement(forward.x * speed, Math.min(0.0, self.getDeltaMovement().y), forward.z * speed);
-					self.move(MoverType.SELF, self.getDeltaMovement());
-					self.setDeltaMovement(Vec3.ZERO);
-				}
-			}
-			case LEAP -> {
-				if (active == 0L) {
-					double speed = t.speed() > 0.0 ? t.speed() * 1.35 : 0.75;
-					self.setDeltaMovement(forward.x * speed, 0.52, forward.z * speed);
-				}
-			}
-			case BACKSTEP -> {
-				if (active <= 6L) {
-					double speed = t.speed() > 0.0 ? t.speed() * 1.35 : 0.70;
-					self.setDeltaMovement(-forward.x * speed, Math.min(0.0, self.getDeltaMovement().y), -forward.z * speed);
-					self.move(MoverType.SELF, self.getDeltaMovement());
-					self.setDeltaMovement(Vec3.ZERO);
-				}
-			}
-			case PLANTED -> {}
-		}
-	}
-
-	/** Pre-impact telegraph: a sigil on the ground or a ring in the air, coloured by the technique. */
-	public static void windupFx(ServerLevel level, LivingEntity self, OathboundTechnique t, float yaw, long el) {
-		Vec3 origin = self.position();
-		Vec3 chest = self.position().add(0.0, self.getBbHeight() * 0.6, 0.0);
-		Vec3 forward = ahead(yaw);
-		switch (t.shape()) {
-			case CONE, WIDE_ARC, MULTI_HIT ->
-					Sigils.layer(level, chest.add(forward.scale(0.9)), forward, SigilOption.RING, t.color(), 1.1F, 6, 0.15F);
-			case LINE, TWIN_LINE, PULL_LINE, CROSS ->
-					Light.groundRing(level, origin, t.color(), 0.3, Math.min(4.0, t.reach()), 0.08, 6);
-			case RADIUS, RING, PULL_RADIUS, ORBITAL ->
-					Light.groundRing(level, origin, t.color(), 0.3, t.reach(), 0.08, 6);
-		}
-		if (el % 6 == 0) {
-			level.sendParticles(ParticleTypes.WAX_ON, chest.x, chest.y, chest.z, 2, 0.4, 0.4, 0.4, 0.03);
-		}
-	}
-
-	/** The impact flourish. Shape decides the geometry, archetype decides the sound, colour decides the palette. */
-	public static void strikeFx(ServerLevel level, LivingEntity self, OathboundTechnique t, float yaw) {
-		Vec3 origin = self.position();
-		Vec3 chest = origin.add(0.0, self.getBbHeight() * 0.6, 0.0);
-		Vec3 forward = ahead(yaw);
-		double span = Math.toRadians(t.half()) * 2.0;
-		switch (t.shape()) {
-			case CONE, MULTI_HIT -> {
-				Light.slash(level, chest, UP, forward, t.color(), t.reach(), span, 0.2, 1, 9);
-				level.sendParticles(ParticleTypes.CRIT, chest.x + forward.x, chest.y, chest.z + forward.z, 8, 0.4, 0.35, 0.4, 0.12);
-			}
-			case WIDE_ARC -> {
-				Light.slash(level, chest, UP, forward, t.color(), t.reach() * 0.95, 2.6, 0.24, 1, 12);
-				Light.slash(level, chest.add(0.0, 0.1, 0.0), UP, forward, 0xFFFFFF, t.reach() * 0.85, 2.4, 0.10, 1, 8);
-			}
-			case LINE -> {
-				Light.ray(level, origin.add(0.0, 0.9, 0.0), origin.add(forward.scale(t.reach())).add(0.0, 0.9, 0.0), t.color(), 0.3, 8);
-				level.sendParticles(ParticleTypes.END_ROD, chest.x + forward.x * 1.5, chest.y, chest.z + forward.z * 1.5,
-						6, 0.2, 0.2, 0.2, 0.06);
-			}
-			case TWIN_LINE -> {
-				Light.ray(level, origin.add(0.0, 0.9, 0.0), origin.add(forward.scale(t.reach())).add(0.0, 0.9, 0.0), t.color(), 0.3, 8);
-				Light.ray(level, origin.add(0.0, 0.9, 0.0), origin.subtract(forward.scale(t.reach())).add(0.0, 0.9, 0.0), t.color(), 0.3, 8);
-			}
-			case RADIUS -> Light.groundRing(level, origin, t.color(), 0.4, t.reach(), 0.15, 12);
-			case RING -> Light.ring(level, origin.add(0.0, 0.1, 0.0), UP, t.color(), t.inner(), t.reach(), 0.15, 14);
-			case CROSS -> {
-				Light.groundRing(level, origin, t.color(), 0.3, t.inner(), 0.14, 12);
-				for (int i = 0; i < 4; i++) {
-					Vec3 dir = new Vec3(i == 0 ? 1 : i == 1 ? -1 : 0, 0, i == 2 ? 1 : i == 3 ? -1 : 0);
-					Light.ray(level, origin.add(0.0, 0.12, 0.0), origin.add(dir.scale(t.reach())).add(0.0, 0.12, 0.0),
-							t.color(), 0.32, 10);
-				}
-			}
-			case PULL_RADIUS, PULL_LINE, ORBITAL -> {
-				Light.groundRing(level, origin, t.color(), 0.4, t.reach(), 0.12, 10);
-				level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, chest.x, chest.y, chest.z, 10, 0.5, 0.4, 0.5, 0.02);
-			}
-		}
-		playImpactSound(level, origin, soundFor(t.archetype()), pitchFor(t.archetype()));
-		Feels.sound(level, chest, feelFor(t.archetype()), 1.1F, pitchFor(t.archetype()));
-	}
-
-	private static String feelFor(OathboundTechnique.Archetype a) {
-		return switch (a) {
-			case OVERHEAD_SLAM, LEAP_SLAM, STOMP, KNEEL_STRIKE -> "aura_bell_warden_hammer";
-			case SHIELD_PUSH, GUARD_BRACE -> "aura_bell_warden_shell";
-			case ROAR, CAST_RAISE -> "aura_bell_warden_knell";
-			case OVERHAND_THROW -> "aura_bell_warden_charge";
-			default -> "duelist_clash";
-		};
-	}
-
-	private static SoundEvent soundFor(OathboundTechnique.Archetype a) {
-		return switch (a) {
-			case OVERHEAD_SLAM, LEAP_SLAM, STOMP, KNEEL_STRIKE -> SoundEvents.MACE_SMASH_GROUND;
-			case SHIELD_PUSH -> SoundEvents.ANVIL_LAND;
-			case GUARD_BRACE -> SoundEvents.SHIELD_BLOCK.value();
-			case ROAR -> SoundEvents.WARDEN_ROAR;
-			case CAST_RAISE -> SoundEvents.BELL_RESONATE;
-			case OVERHAND_THROW -> SoundEvents.TRIDENT_THROW.value();
-			case THRUST -> SoundEvents.TRIDENT_HIT;
-			case SPIN_SWEEP, HORIZONTAL_SWEEP, DIAGONAL_SLASH, CROSS_CUT, FLURRY, WEAPON_TWIRL ->
-					SoundEvents.PLAYER_ATTACK_SWEEP;
-			case UPPERCUT -> SoundEvents.PLAYER_ATTACK_STRONG;
-			case BACKSTEP -> SoundEvents.PLAYER_ATTACK_STRONG;
-		};
-	}
-
-	private static float pitchFor(OathboundTechnique.Archetype a) {
-		return switch (a) {
-			case OVERHEAD_SLAM, LEAP_SLAM, STOMP, KNEEL_STRIKE -> 0.82F;
-			case ROAR -> 0.65F;
-			case CAST_RAISE -> 1.25F;
-			case THRUST, FLURRY -> 1.15F;
-			default -> 0.95F;
-		};
-	}
-
-	private static void playImpactSound(ServerLevel level, Vec3 at, SoundEvent event, float pitch) {
-		level.playSound(null, at.x, at.y, at.z, event, SoundSource.HOSTILE, 1.25F, pitch);
-	}
-
-	public static Vec3 ahead(float yaw) {
-		double rad = Math.toRadians(yaw);
-		return new Vec3(-Math.sin(rad), 0.0, Math.cos(rad));
-	}
 }
