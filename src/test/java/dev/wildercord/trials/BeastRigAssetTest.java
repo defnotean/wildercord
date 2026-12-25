@@ -1,0 +1,112 @@
+package dev.wildercord.trials;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The pack, skin, two emissive masks, rig hierarchy and each advertised
+ * move must agree. A typo would otherwise fail silently in the renderer. */
+class BeastRigAssetTest {
+    private static final String ASSETS="/assets/wildercord/";
+    private static final Map<String,Integer> ROSTER=Map.ofEntries(
+        Map.entry("tide_scribe",9),Map.entry("star_eater",10),
+        Map.entry("storm_conductor",10),Map.entry("root_guardian",9)
+    );
+
+    private JsonObject read(String path) throws Exception {
+        try(var stream=getClass().getResourceAsStream(ASSETS+path)) {
+            assertNotNull(stream,path);
+            return JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+
+    @Test void noOrphansOrOffAtlasFaces() throws Exception {
+        for(String id:ROSTER.keySet()) {
+            var obj=read("models/entity/overhaul/"+id+".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+            var joints=new HashSet<String>();
+            var desc=obj.getAsJsonObject("description");
+            int width=desc.get("texture_width").getAsInt(),height=desc.get("texture_height").getAsInt();
+            int parts=0;
+            for(var element:obj.getAsJsonArray("bones")) {
+                var bone=element.getAsJsonObject();
+                String key=bone.get("name").getAsString();
+                if(bone.has("parent")) assertTrue(joints.contains(bone.get("parent").getAsString()),id+" / "+key);
+                assertTrue(joints.add(key),id+" duplicate bone "+key);
+                for(var block:bone.getAsJsonArray("cubes")) {
+                    parts++;
+                    var cube=block.getAsJsonObject();
+                    for(var size:cube.getAsJsonArray("size")) assertTrue(size.getAsDouble()>0,key);
+                    var faces=cube.getAsJsonObject("uv");
+                    assertEquals(6,faces.size(),id+" / "+key);
+                    for(var entry:faces.entrySet()) {
+                        var map=entry.getValue().getAsJsonObject();
+                        var start=map.getAsJsonArray("uv");
+                        var size=map.getAsJsonArray("uv_size");
+                        for(int i=0;i<2;i++) {
+                            int a=start.get(i).getAsInt(),b=size.get(i).getAsInt();
+                            assertTrue(a>0 && b>0 && a+b<(i==0?width:height),id+" off atlas "+key);
+                        }
+                    }
+                }
+            }
+            assertTrue(joints.size()>=12 && parts>=90,id+" incomplete skeleton");
+            var clips=read("animations/entity/overhaul/"+id+".animation.json").getAsJsonObject("animations");
+            for(var entry:clips.entrySet()) {
+                var clip=entry.getValue().getAsJsonObject();
+                double duration=clip.get("animation_length").getAsDouble();
+                assertTrue(duration>0 && Double.isFinite(duration),entry.getKey());
+                for(var track:clip.getAsJsonObject("bones").entrySet()) {
+                    assertTrue(joints.contains(track.getKey()),id+" missing "+track.getKey());
+                    for(var channel:track.getValue().getAsJsonObject().entrySet()) {
+                        for(var node:channel.getValue().getAsJsonObject().entrySet()) {
+                            double t=Double.parseDouble(node.getKey());
+                            assertTrue(t>=0 && t<=duration+.0001,entry.getKey());
+                            for(var n:node.getValue().getAsJsonArray()) assertTrue(Double.isFinite(n.getAsDouble()));
+                        }
+                    }
+                }
+            }
+            for(String suffix:List.of("","_glow","_eyes")) {
+                try(var stream=getClass().getResourceAsStream(ASSETS+"textures/entity/overhaul/"+id+suffix+".png")) {
+                    assertNotNull(stream,id+suffix);
+                    var skin=ImageIO.read(stream);
+                    assertEquals(width,skin.getWidth(),id);
+                    assertEquals(height,skin.getHeight(),id);
+                    int colored=0;
+                    for(int y=0;y<height;y++) for(int x=0;x<width;x++) if((skin.getRGB(x,y)>>>24)>0) colored++;
+                    assertTrue(colored>=8,id+suffix);
+                }
+            }
+        }
+    }
+
+    @Test void bodyTracksAndActionContactsAreDistinct() throws Exception {
+        for(var boss:ROSTER.entrySet()) {
+            String id=boss.getKey(),prefix="animation."+id+".";
+            var clips=read("animations/entity/overhaul/"+id+".animation.json").getAsJsonObject("animations");
+            for(String name:List.of("idle","walk","cast","open","die")) assertTrue(clips.has(prefix+name),id+" "+name);
+            var strokes=new HashSet<JsonElement>();
+            for(int i=1;i<=boss.getValue();i++) {
+                String label=prefix+"m"+i;
+                var action=clips.getAsJsonObject(label);
+                assertNotNull(action,label);
+                assertTrue(action.get("animation_length").getAsDouble()>1,label);
+                var tracks=action.getAsJsonObject("bones");
+                assertTrue(strokes.add(tracks),label+" duplicates another action");
+                boolean touched=false;
+                for(var part:tracks.entrySet()) for(var axis:part.getValue().getAsJsonObject().entrySet())
+                    for(String stamp:axis.getValue().getAsJsonObject().keySet())
+                        touched|=Math.abs(Double.parseDouble(stamp)-1)<.0001;
+                assertTrue(touched,label+" missing impact sample");
+            }
+        }
+    }
+}

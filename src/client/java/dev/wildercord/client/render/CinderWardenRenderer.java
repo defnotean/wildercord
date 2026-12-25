@@ -53,7 +53,9 @@ public class CinderWardenRenderer extends CullableEntityRenderer<CinderWarden, D
 	@Override
 	public void extractRenderState(CinderWarden boss, DungeonBossRenderState state, float partial) {
 		super.extractRenderState(boss, state, partial);
-		state.bodyYaw = Mth.lerp(partial, boss.yBodyRotO, boss.yBodyRot);
+		state.walkAnimationSpeed = boss.walkAnimation.speed(partial);
+		state.deathTime = boss.deathTime > 0 ? boss.deathTime + partial : 0;
+		state.bodyYaw = Mth.rotLerp(partial, boss.yBodyRotO, boss.yBodyRot);
 		state.hurtFlash = boss.hurtTime > 0 ? Math.max(0.0F, (boss.hurtTime - partial) / 10.0F) : 0.0F;
 		state.casting = boss.castPose(partial);
 		state.shifting = boss.shiftPose(partial);

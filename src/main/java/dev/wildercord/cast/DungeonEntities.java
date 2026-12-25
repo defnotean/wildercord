@@ -25,22 +25,22 @@ public final class DungeonEntities {
 
 	private static final ResourceKey<EntityType<?>> STAR_EATER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Wildercord.id("star_eater"));
 
-	/** The Astral Observatory's keeper: a floating knot of void, its eye ringed with star shards. */
+	/** The Astral Observatory's keeper: a five-jawed maw protecting its eye with orbiting shards. */
 	public static final EntityType<StarEater> STAR_EATER = Registry.register(BuiltInRegistries.ENTITY_TYPE, STAR_EATER_KEY,
 		EntityType.Builder.<StarEater>of(StarEater::new, MobCategory.MONSTER)
-			.sized(1.4F, 1.6F)
-			.eyeHeight(0.8F)
+			.sized(2.02F, 3.04F)
+			.eyeHeight(1.54F)
 			.clientTrackingRange(10)
 			.fireImmune()
 			.build(STAR_EATER_KEY));
 
 	private static final ResourceKey<EntityType<?>> TIDE_SCRIBE_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Wildercord.id("tide_scribe"));
 
-	/** The Drowned Scriptorium's keeper: a drowned sorcerer trailing ink, who floods its arena and drains it again. */
+	/** The Drowned Scriptorium's keeper: a living library trailing ink, who floods its arena and drains it again. */
 	public static final EntityType<TideScribe> TIDE_SCRIBE = Registry.register(BuiltInRegistries.ENTITY_TYPE, TIDE_SCRIBE_KEY,
 		EntityType.Builder.<TideScribe>of(TideScribe::new, MobCategory.MONSTER)
-			.sized(0.9F, 2.3F)
-			.eyeHeight(1.95F)
+			.sized(1.81F, 3.13F)
+			.eyeHeight(1.48F)
 			.clientTrackingRange(10)
 			.build(TIDE_SCRIBE_KEY));
 
@@ -53,8 +53,8 @@ public final class DungeonEntities {
 	}
 	private static final ResourceKey<EntityType<?>> ROOT_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Wildercord.id("root_guardian"));
 	public static final EntityType<RootGuardian> ROOT_GUARDIAN = Registry.register(BuiltInRegistries.ENTITY_TYPE, ROOT_KEY,
-		EntityType.Builder.<RootGuardian>of(RootGuardian::new, MobCategory.MONSTER).sized(1.5F, 2.8F).eyeHeight(2.4F).clientTrackingRange(10).build(ROOT_KEY));
+		EntityType.Builder.<RootGuardian>of(RootGuardian::new, MobCategory.MONSTER).sized(2.54F, 3.13F).eyeHeight(1.12F).clientTrackingRange(10).build(ROOT_KEY));
 	private static final ResourceKey<EntityType<?>> STORM_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Wildercord.id("storm_conductor"));
 	public static final EntityType<StormConductor> STORM_CONDUCTOR = Registry.register(BuiltInRegistries.ENTITY_TYPE, STORM_KEY,
-		EntityType.Builder.<StormConductor>of(StormConductor::new, MobCategory.MONSTER).sized(1.3F, 2.4F).eyeHeight(2.0F).clientTrackingRange(10).build(STORM_KEY));
+		EntityType.Builder.<StormConductor>of(StormConductor::new, MobCategory.MONSTER).sized(1.56F, 3F).eyeHeight(2.48F).clientTrackingRange(10).build(STORM_KEY));
 }

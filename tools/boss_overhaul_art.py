@@ -1,12 +1,17 @@
-"""Six original articulated boss rigs for BedrockGeoRig."""
+"""Original articulated boss rigs for BedrockGeoRig."""
 from archive_beast import archivist
 from kiln_beast import cinder_warden
 from manta_beast import thalassor
 from eclipse_beast import nyxara
 from crucible_beast import kharvok
 from leyline_beast import vaelkhor
+from nautilus_beast import tide_scribe
+from midnight_beast import star_eater
+from pipe_beast import storm_conductor
+from terrace_beast import root_guardian
 
 
 def write(g):
-    for make in (archivist,cinder_warden,thalassor,nyxara,kharvok,vaelkhor):
+    for make in (archivist,cinder_warden,thalassor,nyxara,kharvok,vaelkhor,
+                 tide_scribe,star_eater,storm_conductor,root_guardian):
         make().write(g)

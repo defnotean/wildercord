@@ -201,7 +201,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                             new net.minecraft.core.BlockPos(0,181,0),new net.minecraft.core.BlockPos(0,181,0));
                     }
                     float turn=switch(name) {
-                        case "archivist","thalassor" -> 9;
+                        case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
                         case "cinder_warden","nyxara","vaelkhor" -> 13;
                         default -> 21;
                     };
@@ -232,7 +232,6 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "ashen_stag" -> 6.83;
                     case "thalassor","hollow_matron" -> 4.8;
                     case "sandmaw_wyrm" -> 4.1;
-                    case "root_guardian" -> 5.4;
                     case "reed_crowned_ferryman" -> 6.8;
                     case "drowned_bell_warden" -> 6.03;
                     case "kharvok" -> 5.56;
@@ -240,6 +239,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "timbermaul_bear" -> 4.7;
                     case "shrine_cat" -> 1.3;
                     case "cinder_warden" -> 3.7;
+                    case "tide_scribe","star_eater","storm_conductor" -> 4.55;
+                    case "root_guardian" -> 5.2;
                     case "archivist","oathbound_halberdier" -> 4.4;
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
@@ -257,7 +258,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double eye = focus + switch(name) {
                     case "reed_crowned_ferryman" -> 1.8;
-                    case "thalassor","cinder_warden","archivist" -> .23;
+                    case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
                     case "shrine_cat" -> .33;
                     default -> .71;
                 };

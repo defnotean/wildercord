@@ -53,7 +53,9 @@ public class ArchivistRenderer extends CullableEntityRenderer<Archivist, Archivi
 	@Override
 	public void extractRenderState(Archivist archivist, ArchivistRenderState state, float partial) {
 		super.extractRenderState(archivist, state, partial);
-		state.bodyYaw = Mth.lerp(partial, archivist.yBodyRotO, archivist.yBodyRot);
+		state.walkAnimationSpeed = archivist.walkAnimation.speed(partial);
+		state.deathTime = archivist.deathTime > 0 ? archivist.deathTime + partial : 0;
+		state.bodyYaw = Mth.rotLerp(partial, archivist.yBodyRotO, archivist.yBodyRot);
 		state.hurtFlash = archivist.hurtTime > 0 ? Math.max(0.0F, (archivist.hurtTime - partial) / 10.0F) : 0.0F;
 		state.casting = archivist.castPose(partial);
 		state.rewriting = archivist.rewritePose(partial);
