@@ -605,6 +605,13 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			int slot=discipline==MastersPackB.CRIMSON?3:discipline==MastersPackB.HOURGLASS?2:1;
 			return beginPackSignature(level,target,slot,now);
 		}
+		if (discipline==MastersRules.EMBER) return beginKiln(level,target,now);
+		if (discipline==MastersRules.STONE) {
+			sequence=3;
+			var opening=StoneMarch.prepare(this,target,discipline,sequence,aura,now,marchReadyAt);
+			return opening!=null && tryBeginMarch(level,target,now,opening);
+		}
+		if (MethodsAMasters.owns(discipline)) return beginWave(level,target,now);
 		return tryBeginSignature(level, target, now);
 	}
 	private boolean tryBeginSignature(ServerLevel level, ServerPlayer player, long now) {
@@ -632,6 +639,35 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	public MethodsASignatureRules.Receipt methodsAReceipt() { return methodsAReceipt; }
 
 	// ---- masters-b pack
+	private boolean beginKiln(ServerLevel level,ServerPlayer player,long now) {
+		EmberKiln opening = packSchool >= 0 ? null : EmberKiln.prepare(this, player, discipline, sequence, aura, now, kilnReadyAt);
+		if (opening != null) {
+			beginAttack(level, player, MastersRules.Move.KILN_RING, now);
+			kiln = opening;
+			kilnReadyAt = now + EmberKilnRules.COOLDOWN;
+			// Reserve the complete timeline at admission. Interruption cannot shorten the promised punish window.
+			recoverUntil = Math.max(recoverUntil, opening.endsAt());
+			guardReadyAt = Math.max(guardReadyAt, recoverUntil);
+			if (!opening.tick(now)) cancelAttack();
+			return true;
+		}
+		return false;
+	}
+
+	private boolean beginWave(ServerLevel level,ServerPlayer player,long now) {
+		MethodsASignature opening = MethodsASignature.prepare(this, player, discipline, sequence, aura, now, methodsAReadyAt);
+		if (opening != null) {
+			beginAttack(level, player, opening.kind(), now);
+			methodsA = opening;
+			methodsAReadyAt = now + MethodsAMasters.cooldown(opening.kind());
+			recoverUntil = Math.max(recoverUntil, opening.endsAt());
+			guardReadyAt = Math.max(guardReadyAt, recoverUntil);
+			if (!opening.tick(now)) cancelAttack();
+			return true;
+		}
+		return false;
+	}
+
 	boolean beginPackSignature(ServerLevel level,ServerPlayer player,int slot,long now) {
 		MastersPackBSignature opening=MastersPackBSignature.prepare(this,player,discipline,slot,aura,now,packBReadyAt);
 		if(opening==null) return false;
@@ -943,17 +979,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (!MastersRules.needsCrescent(distanceTo(target), targetHeight)
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4)
 			&& next != MastersRules.Move.CINDER_WAKE && target instanceof ServerPlayer player) {
-			EmberKiln opening = packSchool >= 0 ? null : EmberKiln.prepare(this, player, discipline, sequence, aura, now, kilnReadyAt);
-			if (opening != null) {
-				beginAttack(level, target, MastersRules.Move.KILN_RING, now);
-				kiln = opening;
-				kilnReadyAt = now + EmberKilnRules.COOLDOWN;
-				// Reserve the complete timeline at admission. Interruption cannot shorten the promised punish window.
-				recoverUntil = Math.max(recoverUntil, opening.endsAt());
-				guardReadyAt = Math.max(guardReadyAt, recoverUntil);
-				if (!opening.tick(now)) cancelAttack();
-				return;
-			}
+			if (beginKiln(level,player,now)) return;
 		}
 		if (!MastersRules.needsCrescent(distanceTo(target), targetHeight)
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4)
@@ -976,16 +1002,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (!MastersRules.needsCrescent(distanceTo(target), targetHeight)
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4)
 			&& target instanceof ServerPlayer player) {
-			MethodsASignature opening = MethodsASignature.prepare(this, player, discipline, sequence, aura, now, methodsAReadyAt);
-			if (opening != null) {
-				beginAttack(level, target, opening.kind(), now);
-				methodsA = opening;
-				methodsAReadyAt = now + MethodsAMasters.cooldown(opening.kind());
-				recoverUntil = Math.max(recoverUntil, opening.endsAt());
-				guardReadyAt = Math.max(guardReadyAt, recoverUntil);
-				if (!opening.tick(now)) cancelAttack();
-				return;
-			}
+			if (beginWave(level,player,now)) return;
 		}
 		// Preserve the specialist signatures above. Mix a blade technique
 		// between field techniques, with occasional plain cuts or parries.

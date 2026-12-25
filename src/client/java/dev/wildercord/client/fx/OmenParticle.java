@@ -33,7 +33,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
     private enum Print {
         SCORCH, CRACK, SLAG, RIFT, ROSETTE, WINDOW, WEB, CURRENT, POOL,
         FLAME, MOTH, CRESCENT, FANG, SPIKE, FIN, SPARK, BUBBLE, FOAM,
-        LEAF, THORN, FEATHER, PAGE, CHAIN, SHARD
+        LEAF, THORN, FEATHER, PAGE, CHAIN, SHARD, CURRENT_TAIL;
+        final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private record Spot(float x,float y,float z,float size,float angle,float wave,
                         float seed,boolean rim,@Nullable TextureAtlasSprite rock) {}
@@ -43,10 +44,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
     private final List<Spot> spots;
     private final Vec3 centre;
     private final double radius;
+    private final float axisY;
     private final boolean water,low,high,impact,quiet;
     private final int color,hot,shadow,accent;
     private final Quaternionf q=new Quaternionf();
     private final Quaternionf base=new Quaternionf();
+    private final org.joml.Vector3f tangent=new org.joml.Vector3f();
     private float cx,cy,cz;
 
     OmenParticle(ClientLevel level,double x,double y,double z,LightOption option) {
@@ -107,6 +110,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         };
         var origin=new Vec3(x,y,z);
         var axis=option.stretch() && Omen.valid(option)?new Vec3(option.a(),option.b(),option.c()):Vec3.ZERO;
+        axisY=(float)axis.y;
         centre=origin.add(axis.scale(.5));
         radius=Omen.valid(option)?option.width()+axis.length()*.5+5:0;
         int cap=quiet?66:MagicQuality.others==MagicQuality.Level.BALANCED?164:226;
@@ -141,11 +145,11 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 seed,sample.edge(),ground));
         }
         spots=List.copyOf(sampled);
-        // Resolve only textures used by this family. Keep no sprite cache
-        // across a resource reload.
-        for(Print print:new Print[]{floor,figure,Print.SCORCH,Print.SPARK,Print.BUBBLE,Print.FOAM,
-                Print.SHARD,Print.FLAME,Print.SPIKE,Print.CRESCENT,Print.MOTH})
-            atlas.computeIfAbsent(print,p->SpellCircleParticle.particleSprite("omen/"+p.name().toLowerCase(Locale.ROOT)));
+        // A crest can change its sprite mid-flight, e.g. foam becomes
+        // dorsal fins when a breach opens. Resolve every motif, including
+        // secondary ones. Hold no sprite references across world reloads.
+        for(Print print:Print.values())
+            atlas.put(print,SpellCircleParticle.particleSprite(print.path));
     }
 
     private static int safe(int tint) {
@@ -192,6 +196,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         float power=impact?1-f:.42F+.58F*load;
         float travelling=1-Mth.clamp(Math.abs(f-p.wave)*3.1F,0,1);
         float warmth=alpha*(p.rim?.81F:.54F);
+        // Seen edge-on, the two halves of a raised veil overlap. Thin
+        // it and show the individual hanging crescents between folds.
+        if(high) warmth*=.64F;
+        if(floor==Print.ROSETTE) warmth*=.81F;
         float a=p.angle+.69F*Mth.sin(turn*3);
         if(material==Omen.TIDE || material==Omen.GALE || material==Omen.SAND || material==Omen.MOON)
             a+=time*.065F;
@@ -208,6 +216,8 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             // A raised canopy leaves a clearly open channel underneath.
             flat(out,floor,GlowLayers.GLOW,fx,u+.019F,fz,a,half,color,warmth*.53F,true);
         }
+        if(figure==Print.WINDOW && p.seed>(p.rim?.48F:.23F)) return;
+        if(high && !p.rim && p.seed>.32F) return;
         if(!p.rim && p.seed>(quiet?.23F:.68F) && p.rock==null) return;
 
         float phase=Mth.sin(turn+time*.13F),s=Mth.sin(turn),c=Mth.cos(turn);
@@ -248,20 +258,24 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 if(material==Omen.SILK && p.seed<.32F) detail=Print.CRESCENT;
                 if(material==Omen.MOTH || material==Omen.SILK || material==Omen.PETAL) tilt=.39F*beat;
                 else tilt=turn+time*.08F;
-                if(p.rim && !quiet) {
+                if(p.rim && !quiet && !high && p.seed<.56F) {
                     // Small moths escaping the shadow at the edge of a pool.
                     float branch=turn+time*.1F;
                     face(out,Print.MOTH,GlowLayers.GLOW,fx+Mth.sin(branch)*.18F,u+h+reach*.68F,
                         fz+Mth.cos(branch)*.18F,beat*.46F,width*.61F,hot,warmth*.9F);
                 }
             }
-            case METEOR, STAR, VERDICT, QUILL -> {
+            case METEOR, STAR, VERDICT, QUILL, STATIC -> {
                 // A high spark drops into its own shadow. The distance
                 // remaining, rather than a flash, is the countdown.
                 float height=impact?rise*blast:(1-f*f)*rise*(2.19F+1.48F*p.seed);
                 h=height+width*.42F;
                 drift*=.4F;
                 if(material==Omen.QUILL) tilt=s*.28F-.47F;
+                if(material==Omen.STATIC) {
+                    h=(1-load)*1.44F+.1F+.83F*p.seed;
+                    tilt=s*.13F;
+                }
                 if(p.rim && !quiet && !impact)
                     for(int k=1;k<4;k++) face(out,Print.SPARK,GlowLayers.GLOW,
                         fx+c*drift,u+h+k*.27F*rise,fz+s*drift,tilt,width*(.67F-.13F*k),color,warmth*(1-k*.22F));
@@ -337,12 +351,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         switch(material) {
             case JAWS -> {
                 // Two rows of closing teeth. Orient the lower jaw upward.
-                float sign=p.y>0?1:-1;
+                float sign=p.y-axisY*p.wave>0?1:-1;
                 tilt=sign>0?0:Mth.PI;
                 tilt+=.21F*s;
                 up=sign*(1-load)*.36F;
                 if(!p.rim) crest=Print.BUBBLE;
-                else scale*=1.42F;
+                else scale*=1.25F;
             }
             case MAELSTROM -> {
                 up=.16F*s;
@@ -350,9 +364,11 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 drift*=2;
             }
             case NET -> {
+                if(!p.rim && p.seed>.56F) return;
+                w*=.68F;
                 up=.14F*Mth.sin(time*.26F+angle);
                 tilt=angle+time*.09F;
-                scale*=1.16F;
+                scale*=.88F;
             }
             case LURE -> {
                 up=(1-load)*.31F;
@@ -377,6 +393,25 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         }
         // Do not project a bright flash through a diver's camera.
         float x=fx+c*drift,y=fy+up,z=fz+s*drift;
+        if(material==Omen.MAELSTROM) {
+            // Carry the whitewater around the actual sphere. In a hollow
+            // wave the current never spirals into the safe centre.
+            float a=time*(.024F+.019F*load)*(1-.26F*p.wave);
+            float px=p.x*Mth.cos(a)-p.z*Mth.sin(a);
+            float pz=p.z*Mth.cos(a)+p.x*Mth.sin(a);
+            x=cx+px;
+            z=cz+pz;
+            fx=x;
+            fz=z;
+            paint=p.rim?safe(0x7ceaff):hot;
+            scale*=.65F;
+            float len=Mth.sqrt(px*px+pz*pz);
+            if(len>.1F) {
+                Facing.along(tangent.set(-pz/len,0,px/len),x,y,z,q);
+                quad(out,atlas.get(Print.CURRENT_TAIL),GlowLayers.GLOW,x,y,z,Math.min(2.2F,p.size*1.68F),
+                    color,w*(.72F+.31F*wave));
+            }
+        }
         face(out,Print.SCORCH,GlowLayers.DARK,fx,fy,fz,angle,scale*1.23F,shadow,w*.21F);
         face(out,Print.SCORCH,GlowLayers.GLOW,x,y,z,angle,scale*1.73F,accent,w*(.17F+.18F*wave));
         face(out,crest,GlowLayers.GLOW,x,y,z,tilt,scale*(impact?1.26F:.88F),paint,w*(.72F+.22F*wave));

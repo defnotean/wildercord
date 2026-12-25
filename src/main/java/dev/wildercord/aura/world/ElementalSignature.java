@@ -1,7 +1,8 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
+import dev.wildercord.combat.Omen;
+import static dev.wildercord.combat.StrikeField.Height.FULL;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -139,8 +140,7 @@ final class ElementalSignature {
 			marks.get(marking).add(new double[] {player.getX() - origin.x, player.getZ() - origin.z});
 		for (int pulse = 0; pulse < RimeLatticeRules.PULSES; pulse++) {
 			int from = RimeLatticeRules.markAt(pulse), at = RimeLatticeRules.freezeAt(pulse);
-			if (age >= from && age < at && (age - from) % RimeLatticeRules.WARNING_REFRESH == 0)
-				for (double[] mark : marks.get(pulse)) drawPlus(mark, false, Math.min(RimeLatticeRules.WARNING_REFRESH + 1, at - age));
+			if(age==from) for(double[] mark:marks.get(pulse)) drawPlus(mark,false,at-from+1);
 		}
 		int freezing = RimeLatticeRules.freezingPulse(age);
 		if (freezing < 0) return;
@@ -156,31 +156,25 @@ final class ElementalSignature {
 
 	private void drawPlus(double[] mark, boolean impact, int life) {
 		int cx = RimeLatticeRules.cell(mark[0]), cz = RimeLatticeRules.cell(mark[1]);
-		int[][] cells = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-		for (int[] cell : cells) {
-			double x0 = (cx + cell[0]) * RimeLatticeRules.CELL, z0 = (cz + cell[1]) * RimeLatticeRules.CELL, s = RimeLatticeRules.CELL;
-			Vec3 a = origin.add(x0, .1, z0), b = origin.add(x0 + s, .1, z0), c = origin.add(x0 + s, .1, z0 + s), d = origin.add(x0, .1, z0 + s);
-			int color = impact ? master.auraColor() : 0xBFEFFF;
-			double width = impact ? .1 : .05;
-			Light.ray(level, a, b, color, width, life); Light.ray(level, b, c, color, width, life);
-			Light.ray(level, c, d, color, width, life); Light.ray(level, d, a, color, width, life);
-		}
+		double size=RimeLatticeRules.CELL;
+		var middle=origin.add((cx+.5)*size,0,(cz+.5)*size);
+		int color=impact?master.auraColor():0x83e5ff;
+		// Five frozen cells in three non-overlapping pieces.
+		Omen.ICE.path(level,middle.add(-1.5*size,0,0),middle.add(1.5*size,0,0),size*.5,FULL,color,life,impact);
+		for(int s:new int[]{-1,1}) Omen.ICE.path(level,middle.add(0,0,s*.5*size),
+			middle.add(0,0,s*1.5*size),size*.5,FULL,color,life,impact);
 	}
 
 	// ---- Thunder: three conductors, struck rod by rod; each bolt chains through crowded challengers.
 	private void thunder(int age) {
-		if (age < ThunderChainRules.strikeAt(ThunderChainRules.RODS - 1) && age % ThunderChainRules.WARNING_REFRESH == 0) {
-			for (int rod = 0; rod < rods.length; rod++) {
-				if (age >= ThunderChainRules.strikeAt(rod)) continue;
-				int life = (int) Math.min(ThunderChainRules.WARNING_REFRESH + 1, ThunderChainRules.strikeAt(rod) - age);
-				drawRing(rodAt(rod), ThunderChainRules.ROD, 0xFFF6B0, .05, life);
-				Light.ray(level, rodAt(rod), rodAt(rod).add(0, 2.2, 0), master.auraColor(), .06, life);
-			}
-		}
+		if(age==0) for(int i=0;i<rods.length;i++)
+			Omen.STATIC.field(level,rodAt(i),0,ThunderChainRules.ROD,FULL,0xffce40,
+				ThunderChainRules.strikeAt(i)+1,false);
 		int rod = ThunderChainRules.strikingRod(age);
 		if (rod < 0) return;
 		Vec3 at = rodAt(rod);
-		Light.ray(level, at.add(0, 7, 0), at, master.auraColor(), .16, 5);
+		Omen.STATIC.field(level,at,0,ThunderChainRules.ROD,FULL,master.auraColor(),6,true);
+		dev.wildercord.cast.ElementFx.arc(level,at.add(0,7,0),at,master.auraColor(),.17,3,false,5);
 		release(at);
 		List<ServerPlayer> players = challengers();
 		int n = players.size();
@@ -193,7 +187,8 @@ final class ElementalSignature {
 		}
 		boolean[] hit = ThunderChainRules.chain(at.x, at.z, xs, zs, heights, spent);
 		for (int i = 0; i < n; i++) if (hit[i] && struck.add(players.get(i).getUUID())) {
-			Light.ray(level, at.add(0, 1, 0), players.get(i).position().add(0, 1, 0), master.auraColor(), .08, 4);
+			dev.wildercord.cast.ElementFx.arc(level,at.add(0,1,0),players.get(i).position().add(0,1,0),
+				master.auraColor(),.083,2,false,4);
 			strike(players.get(i), ThunderChainRules.DAMAGE);
 		}
 	}
@@ -203,12 +198,11 @@ final class ElementalSignature {
 	// ---- Verdant: a ring of petals around the challenger's spot opens, cutting and rooting whoever is inside.
 	private void verdant(int age) {
 		if (age < VerdantBloomRules.TELL) {
-			if (age % VerdantBloomRules.WARNING_REFRESH == 0)
-				drawRing(centre.add(0, .1, 0), VerdantBloomRules.RADIUS, master.auraColor(), .06,
-					Math.min(VerdantBloomRules.WARNING_REFRESH + 1, VerdantBloomRules.TELL - age));
+			if(age==0) Omen.BLOOM.field(level,centre,0,VerdantBloomRules.RADIUS,FULL,
+				master.auraColor(),VerdantBloomRules.TELL+1,false);
 			return;
 		}
-		drawRing(centre.add(0, .1, 0), VerdantBloomRules.RADIUS, master.auraColor(), .12, 5);
+		Omen.BLOOM.field(level,centre,0,VerdantBloomRules.RADIUS,FULL,master.auraColor(),7,true);
 		release(centre);
 		for (ServerPlayer player : challengers()) {
 			if (!VerdantBloomRules.hits(player.getX() - centre.x, player.getZ() - centre.z, player.getY() - centre.y)) continue;
@@ -221,10 +215,10 @@ final class ElementalSignature {
 	// ---- Hollow: a well tugs everyone in reach toward the Master; sprinting breaks its hold. Then the core collapses.
 	private void hollow(int age) {
 		if (age < HollowPullRules.TELL) {
-			if (age % HollowPullRules.WARNING_REFRESH == 0) {
-				int life = Math.min(HollowPullRules.WARNING_REFRESH + 1, HollowPullRules.TELL - age);
-				drawRing(origin.add(0, .1, 0), HollowPullRules.CORE, master.auraColor(), .07, life);
-				drawRing(origin.add(0, .1, 0), HollowPullRules.REACH, 0xE0B0FF, .04, life);
+			if(age==0) {
+				Omen.SHADE.field(level,origin,0,HollowPullRules.CORE,FULL,master.auraColor(),HollowPullRules.TELL+1,false);
+				Omen.GALE.field(level,origin,HollowPullRules.CORE,HollowPullRules.REACH,FULL,0x866294,
+					HollowPullRules.TELL+1,false);
 			}
 			if (HollowPullRules.pulling(age)) for (ServerPlayer player : challengers()) {
 				double[] tug = HollowPullRules.tug(player.getX() - origin.x, player.getZ() - origin.z, player.isSprinting());
@@ -236,19 +230,11 @@ final class ElementalSignature {
 			}
 			return;
 		}
-		drawRing(origin.add(0, .1, 0), HollowPullRules.CORE, master.auraColor(), .14, 5);
+		Omen.SHADE.field(level,origin,0,HollowPullRules.CORE,FULL,master.auraColor(),7,true);
 		release(origin);
 		for (ServerPlayer player : challengers())
 			if (HollowPullRules.hits(player.getX() - origin.x, player.getZ() - origin.z, player.getY() - origin.y))
 				strike(player, HollowPullRules.DAMAGE);
-	}
-
-	private void drawRing(Vec3 at, double radius, int color, double width, int life) {
-		int segments = 16;
-		for (int i = 0; i < segments; i++) {
-			double a = i * Math.PI * 2 / segments, b = (i + 1) * Math.PI * 2 / segments;
-			Light.ray(level, at.add(Math.cos(a) * radius, 0, Math.sin(a) * radius), at.add(Math.cos(b) * radius, 0, Math.sin(b) * radius), color, width, life);
-		}
 	}
 
 	private boolean validOwner() {

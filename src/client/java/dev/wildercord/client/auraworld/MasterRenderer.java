@@ -100,7 +100,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		boolean helmet = MasterAttire.closedHelm(state.method);
 		var intent=state.getData(SwordIntent.KEY);
 		if(intent!=null && forged!=null) intent.draw(state,poseStack,collector,forged,rig,armour,
-			Wildercord.id("textures/entity/master_rig/"+state.method+".png"),dressed,helmet,camera.pos);
+			Wildercord.id("textures/entity/master_rig/"+state.method+".png"),dressed,helmet,camera.pos,attire);
 		if(frame==null) return;
 		float mirror = frame.left() ? 1 : -1;
 

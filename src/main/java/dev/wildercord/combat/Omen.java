@@ -76,6 +76,16 @@ public enum Omen {
         send(level,LightOption.SCAR,from,to.subtract(from),half,height,color,life,hit);
     }
 
+    /** A wedge of ground with a real blind side. Angles are measured
+     * from its locked direction, including sectors crossing north. */
+    public void fan(ServerLevel level,Vec3 at,Vec3 aim,double inner,double outer,double halfDegrees,
+                    Height height,int color,int life,boolean hit) {
+        if(halfDegrees<=0 || !Double.isFinite(halfDegrees) || !(aim.horizontalDistanceSqr()>0)) return;
+        if(halfDegrees>=180) field(level,at,inner,outer,height,color,life,hit);
+        else send(level,LightOption.FIELD,at,new Vec3(inner,Math.atan2(aim.z,aim.x),-Math.toRadians(halfDegrees)),
+            outer,height,color,life,hit);
+    }
+
     public void field(ServerLevel level,Vec3 at,double inner,double outer,Height height,int color,int life,boolean hit) {
         send(level,LightOption.FIELD,at,new Vec3(inner,0,0),outer,height,color,life,hit);
     }

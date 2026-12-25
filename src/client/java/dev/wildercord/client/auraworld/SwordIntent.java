@@ -152,7 +152,7 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
     }
 
     void draw(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,
-              MasterBlade blade,MasterRig rig,MasterRig.Filter armour,Identifier skin,boolean dressed,boolean helmet,Vec3 viewer) {
+              MasterBlade blade,MasterRig rig,MasterRig.Filter armour,Identifier skin,boolean dressed,boolean helmet,Vec3 viewer,MasterAttire attire) {
         if(preview==null) return;
         boolean quiet=MagicQuality.others==MagicQuality.Level.MINIMAL || MagicQuality.reducedFlash;
         var frames=preview.samples;
@@ -182,6 +182,10 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
             collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(skin),
                 (pose,buffer)->rig.emit(preview.body,armour,!left,pose,buffer,tint,
                     OverlayTexture.NO_OVERLAY,LightCoordsUtil.FULL_BRIGHT,dressed,helmet));
+            // The silhouette must include the school's helmet, shoulder
+            // pieces and breastplate, even in a projected pose.
+            attire.combat(state.method,rig,preview.body,stack,collector,LightCoordsUtil.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY,AuraFighterRenderer.tint(fade*(.13F+.23F*strength),silver),1);
         }
         if(preview.wide && !quiet) {
             int first=Math.round((.07F+.41F*lead)*end);

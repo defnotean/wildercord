@@ -1,7 +1,9 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
+import dev.wildercord.combat.Omen;
+import static dev.wildercord.combat.StrikeField.Height.FLOOR;
+import static dev.wildercord.combat.StrikeField.Height.FULL;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +26,6 @@ import java.util.UUID;
  * from one form. Each beat adds to a {@link MethodsASignatureRules.Receipt} the master keeps after the form ends.
  */
 final class MethodsASignature {
-	private static final int WARN = 0xE8E4D0, SAFE = 0xF4EEDC;
 	private final SwordMaster master;
 	private final ServerLevel level;
 	private final MastersRules.Move kind;
@@ -72,9 +73,19 @@ final class MethodsASignature {
 			int current = beat++;
 			land(current);
 			if (beat >= beats.length) return done();
+			show(beat,beats[beat]-age+1,false);
 			return true;
 		}
-		if (age % MethodsASignatureRules.WARNING_REFRESH == 0) warn(age, MethodsASignatureRules.WARNING_REFRESH + 1);
+		if(beat==0) {
+			int lock=beats[0]-switch(kind) {
+				case IRON_ANVIL_VERDICT -> MethodsASignatureRules.HAMMER_LOCK;
+				case DUNE_SHIFTING_SANDS -> MethodsASignatureRules.LANE_LOCK;
+				default -> beats[0];
+			};
+			if(age==lock) show(0,beats[0]-age+1,false);
+			else if(age<lock && age%MethodsASignatureRules.WARNING_REFRESH==0)
+				show(0,Math.min(lock-age,MethodsASignatureRules.WARNING_REFRESH),false);
+		}
 		return true;
 	}
 
@@ -101,28 +112,12 @@ final class MethodsASignature {
 	}
 
 	private void land(int index) {
-		int color = master.auraColor();
 		swing();
-		switch (kind) {
-			case TIDE_UNDERTOW_RING -> {
-				if (index == 0) {
-					ring(origin, MethodsASignatureRules.WAVE_INNER, color, .10, 5);
-					ring(origin, MethodsASignatureRules.WAVE_OUTER, color, .14, 5);
-				} else ring(origin, MethodsASignatureRules.UNDERTOW_RADIUS, color, .14, 5);
-				Feels.sound(level, origin, "aura_tide_impact", 1, index == 0 ? 1.0F : .7F);
-			}
-			case IRON_ANVIL_VERDICT -> {
-				if (index == 0) {
-					ring(spot, MethodsASignatureRules.HAMMER_RADIUS, color, .16, 5);
-					Light.ray(level, spot.add(0, 4, 0), spot, color, .3, 5);
-				} else ring(origin, MethodsASignatureRules.SHOCK_RADIUS, color, .12, 5);
-				Feels.sound(level, index == 0 ? spot : origin, "aura_iron_impact", 1, index == 0 ? .9F : .6F);
-			}
-			default -> {
-				if (index == 0) lane(color, .14, 5);
-				else ring(origin, MethodsASignatureRules.STORM_RADIUS, color, .12, 5);
-				Feels.sound(level, origin, "aura_dune_impact", 1, index == 0 ? 1.1F : .8F);
-			}
+		show(index,7,true);
+		switch(kind) {
+			case TIDE_UNDERTOW_RING -> Feels.sound(level,origin,"aura_tide_impact",1,index==0?1:.7F);
+			case IRON_ANVIL_VERDICT -> Feels.sound(level,index==0?spot:origin,"aura_iron_impact",1,index==0?.9F:.6F);
+			default -> Feels.sound(level,origin,"aura_dune_impact",1,index==0?1.1F:.8F);
 		}
 		Vec3 from = kind == MastersRules.Move.IRON_ANVIL_VERDICT && index == 0 ? spot.add(0, 1, 0) : origin.add(0, 1, 0);
 		// Snapshot before any reaction so a callback cannot drag a safe challenger into the resolving beat.
@@ -152,26 +147,25 @@ final class MethodsASignature {
 		receipt = receipt.beat(hit, Math.max(0, present.size() - hit));
 	}
 
-	/** Draws the next beat's ground, and once a beat is spent, Dune's pale lane that is now safe. */
-	private void warn(int age, int life) {
-		switch (kind) {
+	/** The dry eye of the wave, the jumpable aftershock and the safe path
+	 * through a storm use exactly the radii and bearing from the hit rules. */
+	private void show(int index,int life,boolean hit) {
+		int color=master.auraColor();
+		switch(kind) {
 			case TIDE_UNDERTOW_RING -> {
-				if (beat == 0) {
-					ring(origin, MethodsASignatureRules.WAVE_INNER, SAFE, .05, life);
-					ring(origin, MethodsASignatureRules.WAVE_OUTER, WARN, .06, life);
-				} else ring(origin, MethodsASignatureRules.UNDERTOW_RADIUS, WARN, .07, life);
+				if(index==0) Omen.TIDE.field(level,origin,MethodsASignatureRules.WAVE_INNER,
+					MethodsASignatureRules.WAVE_OUTER,FULL,color,life,hit);
+				else Omen.TIDE.field(level,origin,0,MethodsASignatureRules.UNDERTOW_RADIUS,FULL,color,life,hit);
 			}
 			case IRON_ANVIL_VERDICT -> {
-				if (beat == 0) ring(spot, MethodsASignatureRules.HAMMER_RADIUS, age >= MethodsASignatureRules.HAMMER - MethodsASignatureRules.HAMMER_LOCK
-					? 0xFFFFFF : WARN, .07, life);
-				else ring(origin, MethodsASignatureRules.SHOCK_RADIUS, WARN, .06, life);
+				if(index==0) Omen.ANVIL.field(level,spot,0,MethodsASignatureRules.HAMMER_RADIUS,FULL,color,life,hit);
+				else Omen.FAULT.field(level,origin,0,MethodsASignatureRules.SHOCK_RADIUS,FLOOR,color,life,hit);
 			}
 			default -> {
-				if (beat == 0) lane(WARN, .06, life);
-				else {
-					ring(origin, MethodsASignatureRules.STORM_RADIUS, WARN, .06, life);
-					lane(SAFE, .09, life);
-				}
+				if(index==0) Omen.SAND.path(level,origin,origin.add(aim.scale(MethodsASignatureRules.LANE_REACH)),
+					MethodsASignatureRules.LANE_HALF_WIDTH,FULL,color,life,hit);
+				else Omen.sandstorm(level,origin,aim,MethodsASignatureRules.LANE_HALF_WIDTH,
+					MethodsASignatureRules.STORM_RADIUS,color,life,hit);
 			}
 		}
 	}
@@ -204,21 +198,5 @@ final class MethodsASignature {
 	private static Vec3 look(float yaw) {
 		double r = Math.toRadians(yaw);
 		return new Vec3(-Math.sin(r), 0, Math.cos(r));
-	}
-
-	private void ring(Vec3 center, double r, int color, double width, int life) {
-		int n = Math.max(8, (int) Math.ceil(r * 4));
-		for (int i = 0; i < n; i++) {
-			double a = Math.PI * 2 * i / n, b = Math.PI * 2 * (i + 1) / n;
-			Light.ray(level, center.add(Math.cos(a) * r, .12, Math.sin(a) * r), center.add(Math.cos(b) * r, .12, Math.sin(b) * r), color, width, life);
-		}
-	}
-
-	private void lane(int color, double width, int life) {
-		Vec3 side = new Vec3(-aim.z, 0, aim.x).scale(MethodsASignatureRules.LANE_HALF_WIDTH), base = origin.add(0, .12, 0),
-			tip = base.add(aim.scale(MethodsASignatureRules.LANE_REACH));
-		Light.ray(level, base.add(side), tip.add(side), color, width, life);
-		Light.ray(level, base.subtract(side), tip.subtract(side), color, width, life);
-		Light.ray(level, tip.add(side), tip.subtract(side), color, width, life);
 	}
 }

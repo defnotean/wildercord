@@ -1,7 +1,8 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
+import dev.wildercord.combat.Omen;
+import static dev.wildercord.combat.StrikeField.Height.FULL;
 import dev.wildercord.cast.Motes;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.server.level.ServerLevel;
@@ -90,17 +91,9 @@ final class EmberAfterburn {
 			Vec3 start = lane.start();
 			if (!clear(level, master, origin.add(0, .9, 0), start.add(0, .9, 0))) continue;
 			Vec3 end = clipped(start, lane.reach());
-			Vec3 low = start.add(0, .12, 0), high = end.add(0, .12, 0);
-			// Two edges show the actual safe boundary; short crossbars distinguish a wake from a flying crescent.
-			for (int sign : new int[] {-1, 1}) {
-				Vec3 offset = side.scale(sign * EmberWakeRules.HALF_WIDTH);
-				Light.ray(level, low.add(offset), high.add(offset), color, impact ? .16 : .055, life);
-			}
-			for (double at = 0; at <= low.distanceTo(high); at += 1.5) {
-				Vec3 point = low.add(aim.scale(at));
-				Light.ray(level, point.subtract(side.scale(EmberWakeRules.HALF_WIDTH)), point.add(side.scale(EmberWakeRules.HALF_WIDTH)), color, .045, life);
-				if (impact) Motes.burst(level, point.add(0, .4, 0), 3, color, .06, 8, .05);
-			}
+			Omen.CINDER.path(level,start,end,EmberWakeRules.HALF_WIDTH,FULL,color,life,impact);
+			if(impact) for(double at=0;at<=start.distanceTo(end);at+=1.5)
+				Motes.burst(level,start.add(aim.scale(at)).add(0,.52,0),3,color,.06,8,.05);
 		}
 	}
 

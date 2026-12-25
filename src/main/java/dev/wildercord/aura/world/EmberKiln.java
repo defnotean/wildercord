@@ -1,7 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
+import dev.wildercord.combat.Omen;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -155,21 +155,8 @@ final class EmberKiln {
 			&& !entity.isSpectator() && !entity.getUUID().equals(player)).isEmpty();
 	}
 
-	private Vec3 point(double radius, int boundary) {
-		double angle = EmberKilnRules.angle(boundary);
-		return origin.add(Math.cos(angle) * radius, .12, Math.sin(angle) * radius);
-	}
-	private void draw(boolean impact, long now) {
-		int life = impact ? 5 : (int) Math.min(EmberKilnRules.WARNING_REFRESH + 1, began + EmberKilnRules.TELL - now);
-		for (int i = 0; i < sectors.length; i++) {
-			if (!sectors[i]) continue;
-			Vec3 inner = point(EmberKilnRules.INNER, i), nextInner = point(EmberKilnRules.INNER, i + 1);
-			double outline = EmberKilnRules.OUTER / Math.cos(Math.PI / EmberKilnRules.SECTORS);
-			Vec3 outer = point(outline, i), nextOuter = point(outline, i + 1);
-			Light.ray(level, inner, nextInner, impact ? master.auraColor() : 0x73E2CB, impact ? .12 : .065, life);
-			Light.ray(level, outer, nextOuter, master.auraColor(), impact ? .12 : .065, life);
-			if (impact || !sectors[Math.floorMod(i - 1, sectors.length)]) Light.ray(level, inner, outer, master.auraColor(), .065, life);
-			if (!sectors[(i + 1) % sectors.length]) Light.ray(level, nextInner, nextOuter, master.auraColor(), .065, life);
-		}
+	private void draw(boolean impact,long now) {
+		int life=impact?7:(int)Math.min(EmberKilnRules.WARNING_REFRESH,began+EmberKilnRules.TELL-now);
+		Omen.kiln(level,origin,EmberKilnRules.INNER,EmberKilnRules.OUTER,sectors,master.auraColor(),life,impact);
 	}
 }

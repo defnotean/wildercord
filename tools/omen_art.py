@@ -105,6 +105,17 @@ def make(name):
                 spot(*points[10], 2, 196)
         if name=="pool":
             poly(radial(12, lambda i: 6-i%3), 255, 91)
+    elif name == "current_tail":
+        for row, points in enumerate([
+            [(0,13),(5,12),(16,12),(22,14),(25,14),(28,11)],
+            [(2,16),(7,16),(12,14),(20,15),(23,17),(29,17),(31,14)],
+            [(5,20),(15,18),(21,20),(27,19)],
+        ]):
+            stroke(points, 169, 3, 93)
+            stroke(points[1:], 231 if row==1 else 165, 1, 219)
+            spot(*points[-1], 2, 255)
+        spot(27,8,2,212)
+        spot(18,10,1,188)
     elif name == "flame":
         poly([(14,1),(17,6),(17,10),(22,15),(23,10),(27,16),(27,22),(21,29),(12,30),
               (6,26),(5,17),(9,19),(8,11),(11,8),(12,12),(15,9)], 93, 181)
@@ -204,7 +215,7 @@ def make(name):
 
 def export(folder):
     names = ("scorch crack slag rift rosette window web current pool flame moth "
-             "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard").split()
+             "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

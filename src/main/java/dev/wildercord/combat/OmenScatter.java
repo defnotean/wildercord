@@ -27,11 +27,13 @@ public final class OmenScatter {
         var result=new ArrayList<Site>();
         if(packet.stretch()) {
             var axis=new Vec3(packet.a(),packet.b(),packet.c());
-            if(packet.volume()) tube(result,axis,packet.width(),max);
+            if(packet.volume() && Omen.material(packet)==Omen.JAWS) jaw(result,axis,packet.width(),max);
+            else if(packet.volume()) tube(result,axis,packet.width(),max);
             else path(result,axis,packet.width(),max);
         } else if(packet.volume()) shell(result,packet.a(),packet.width(),max);
-        else band(result,packet.a(),packet.width(),max);
-        if(packet.kind()==LightOption.FIELD) {
+        else if(packet.c()<0) band(result,packet.a(),packet.width(),max,packet.b(),Math.min(Math.PI,-packet.c()));
+        else band(result,packet.a(),packet.width(),max,0,Math.PI);
+        if(packet.kind()==LightOption.FIELD && packet.c()>=0) {
             if(Omen.material(packet)==Omen.KILN) {
                 int mask=((int)packet.b()&65535) | ((int)packet.c()<<16);
                 if(mask!=0) result.removeIf(site->{
@@ -76,8 +78,10 @@ public final class OmenScatter {
 
     /** Fill the wound, preserving the clean centre of an annulus. Change
      * the angle from one course to the next so there are no radial rails. */
-    private static void band(List<Site> out,double inner,double outer,int cap) {
-        double area=Math.PI*(outer*outer-inner*inner);
+    private static void band(List<Site> out,double inner,double outer,int cap,double angle,double halfTurn) {
+        double arc=halfTurn*2;
+        boolean cone=halfTurn<Math.PI;
+        double area=halfTurn*(outer*outer-inner*inner);
         double stride=Math.max(.73,Math.sqrt(area/cap));
         int rings=Math.clamp((int)Math.ceil((outer-inner)/stride),1,Math.min(18,cap/4));
         double thickness=(outer-inner)/rings;
@@ -86,16 +90,40 @@ public final class OmenScatter {
             int left=rings-j;
             double future=left*(r+outer-thickness*.5)*.5;
             int budget=cap-out.size();
-            int count=Math.clamp((int)Math.ceil(TAU*r/stride),3,
+            int count=Math.clamp((int)Math.ceil(arc*r/stride),3,
                 Math.min(budget-3*(left-1),Math.max(3,(int)Math.round(budget*r/future))));
             boolean edge=j==rings-1 || inner>0 && j==0;
-            double size=Math.min(2.6,Math.max(thickness,TAU*r/count)*.84);
+            double size=Math.min(2.6,Math.max(thickness,arc*r/count)*.84);
             for(int i=0;i<count;i++) {
-                double a=(i+.17*Math.sin(GOLDEN*i))*TAU/count+j*GOLDEN;
+                double a=cone?angle-halfTurn+(i+.5+.15*Math.sin(GOLDEN*i+j))*arc/count
+                    :(i+.17*Math.sin(GOLDEN*i))*TAU/count+j*GOLDEN;
                 double distance=r+thickness*(edge?.12:.21)*Math.sin(i*GOLDEN+j);
                 double safe=inner==0?size:Math.min(size,(distance-inner)*1.53);
                 var at=new Vec3(Math.cos(a)*distance,0,Math.sin(a)*distance);
-                out.add(new Site(at,(float)safe,(float)a,(float)((distance-inner)/(outer-inner)),edge));
+                out.add(new Site(at,(float)safe,(float)a,(float)((distance-inner)/(outer-inner)),edge || cone && (i==0 || i==count-1)));
+            }
+        }
+    }
+
+    /** Opposed upper and lower rows of teeth follow the bite, with
+     * a bow of small bubbles joining the jaws at the sides. */
+    private static void jaw(List<Site> out,Vec3 axis,double radius,int cap) {
+        var along=axis.normalize();
+        var lateral=along.cross(Math.abs(along.y)>.94?EAST:UP).normalize();
+        var up=lateral.cross(along);
+        int rows=Math.clamp((int)Math.ceil(axis.length()/.86),2,cap/6);
+        int across=cap>=10*rows?5:3;
+        for(int row=0;row<rows;row++) {
+            double t=(row+.48)/rows;
+            var mid=axis.scale(t);
+            for(int tooth=0;tooth<across;tooth++) {
+                double a=(tooth+.3)/(across-.4)*Math.PI;
+                for(int sign:new int[]{-1,1}) {
+                    double side=radius*.88*Math.cos(a);
+                    var p=mid.add(lateral.scale(side)).add(up.scale(sign*radius*.82*Math.sin(a)));
+                    out.add(new Site(p,(float)Math.min(.83,radius*.35),(float)a,(float)t,
+                        tooth>0 && tooth<across-1));
+                }
             }
         }
     }

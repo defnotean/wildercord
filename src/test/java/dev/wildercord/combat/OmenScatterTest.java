@@ -69,6 +69,18 @@ class OmenScatterTest {
     }
 
     @Test
+    void aFanNeverWarnsBehindTheClawOrInsideItsDeadZone() {
+        var arc=new LightOption(LightOption.FIELD,0,1.3F,(float)Math.PI,-.71F,8.2F,Omen.KILN.ordinal(),0,0,23);
+        var wedge=OmenScatter.sites(arc,165);
+        assertTrue(wedge.size()>30);
+        for(var site:wedge) {
+            var p=site.position();
+            assertTrue(p.length()>1.3 && p.length()<8.2);
+            assertTrue(p.x<0 && Math.abs(p.z/p.x)<Math.tan(.71));
+        }
+    }
+
+    @Test
     void protectCoverAndTheShelterInsideSand() {
         var kiln=new LightOption(LightOption.FIELD,0,2.75F,1,32768,5.5F,Omen.KILN.ordinal(),0,0,40);
         var fire=OmenScatter.sites(kiln,180);
@@ -82,6 +94,21 @@ class OmenScatterTest {
         var sand=OmenScatter.sites(storm,160);
         assertTrue(sand.stream().anyMatch(p->p.position().z<0 && Math.abs(p.position().x)<1));
         for(var mark:sand) assertTrue(Math.abs(mark.position().x)>1.1 || mark.position().z<0);
+    }
+
+    @Test
+    void bothRowsOfTeethStayInTheRealWaterColumn() {
+        for(var aim:List.of(new Vec3(0,0,11),new Vec3(3,-8,2),new Vec3(0,18,0))) {
+            var bite=new LightOption(LightOption.TUBE,0,(float)aim.x,(float)aim.y,(float)aim.z,
+                2.15F,Omen.JAWS.ordinal(),1,0,15);
+            for(int cap:List.of(12,16,66,164)) {
+                var actual=new dev.wildercord.ocean.DepthField.Tube(Vec3.ZERO,aim,bite.width());
+                var teeth=OmenScatter.sites(bite,cap);
+                assertTrue(teeth.size()<=cap);
+                assertTrue(teeth.stream().anyMatch(OmenScatter.Site::edge));
+                for(var tooth:teeth) assertTrue(actual.hits(tooth.position()));
+            }
+        }
     }
 
     @Test

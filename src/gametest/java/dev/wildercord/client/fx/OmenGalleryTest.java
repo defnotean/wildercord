@@ -1,0 +1,89 @@
+package dev.wildercord.client.fx;
+
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField;
+import dev.wildercord.gametest.CombatGallery;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Exercise every environmental material on real, uneven terrain, including
+ * the small-effects path. Retain copies of all floor cells to detect edits. */
+public final class OmenGalleryTest extends CombatGallery {
+    private record Cell(BlockPos pos,BlockState block) {}
+    private final List<Cell> floor=new ArrayList<>();
+
+    @Override protected void verifyTick() {}
+
+    @Override protected void prepareArena() {
+        super.prepareArena();
+        for(int x=-9;x<=9;x++) for(int z=-8;z<=8;z++) {
+            var at=center.offset(x,-1,z);
+            level.setBlockAndUpdate(at,(z>=1?Blocks.MOSS_BLOCK:z< -2?
+                Blocks.POLISHED_TUFF:Blocks.DEEPSLATE_BRICKS).defaultBlockState());
+            if(z>=3 || z<=-3)
+                level.setBlockAndUpdate(at.above(),(z>=3?Blocks.MOSSY_COBBLESTONE_SLAB:
+                    Blocks.POLISHED_TUFF_SLAB).defaultBlockState());
+            for(int dy=0;dy<4;dy++) {
+                var pos=at.above(dy);
+                floor.add(new Cell(pos,level.getBlockState(pos)));
+            }
+        }
+    }
+
+    @Override protected void record() {
+        var quality=client.computeOnClient(mc->MagicQuality.others);
+        boolean reduced=client.computeOnClient(mc->MagicQuality.reducedFlash);
+        boolean safe=client.computeOnClient(mc->MagicQuality.safeTelegraphs);
+        try {
+            server(()->camera(.31,7.7,11.22,0,0,0));
+            Omen[] materials=Omen.values();
+            for(int i=0;i<materials.length;i+=3) {
+                int first=i;
+                server(()->{
+                    for(int j=0;j<3 && first+j<materials.length;j++) {
+                        Omen material=materials[first+j];
+                        Vec3 at=origin.add((j-1)*4.57,0,-5);
+                        int tint=switch(j) {case 0 -> 0xff7f45;case 1 -> 0x55cbfa;default -> 0xe7c251;};
+                        if(material.ordinal()>=Omen.SURGE.ordinal() && material.ordinal()<=Omen.FIN.ordinal()) {
+                            material.tube(level,at.add(0,1.4,0),at.add(0,1.4,10),1.32,tint,15,false);
+                        } else {
+                            material.path(level,at,at.add(0,0,10),1.57,StrikeField.Height.FULL,tint,15,false);
+                        }
+                    }
+                });
+                client.waitTicks(9);
+                shot("reaction_"+String.format(java.util.Locale.ROOT,"%02d",first));
+                client.waitTicks(7);
+            }
+            client.runOnClient(mc->{
+                MagicQuality.others=MagicQuality.Level.MINIMAL;
+                MagicQuality.reducedFlash=true;
+                MagicQuality.safeTelegraphs=true;
+            });
+            server(()->{
+                Omen.FAULT.fan(level,origin.add(-4.75,0,4.75),new Vec3(0,0,-1),1,8,33,
+                    StrikeField.Height.FLOOR,0xff1133,24,false);
+                Omen.SILK.field(level,origin.add(0,0,2),1.35,2.58,StrikeField.Height.HIGH,0xb07eff,24,false);
+                Omen.BREACH.tube(level,origin.add(4.6,0,-4),origin.add(4.6,1,5),1.3,0x55fadc,24,false);
+            });
+            client.waitTicks(14);
+            shot("reaction_minimal");
+            client.waitTicks(12);
+            server(()->{
+                for(var cell:floor)
+                    check(level.getBlockState(cell.pos).equals(cell.block),"A warning changed "+cell.pos);
+                System.out.println("OMEN_GALLERY "+materials.length+" materials, "+floor.size()+" unchanged floor cells");
+            });
+        } finally {
+            client.runOnClient(mc->{
+                MagicQuality.others=quality;
+                MagicQuality.reducedFlash=reduced;
+                MagicQuality.safeTelegraphs=safe;
+            });
+        }
+    }
+}

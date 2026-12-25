@@ -94,9 +94,23 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
                 int school=n;
                 try {
                     world.getServer().runOnServer(server -> create(school));
-                    for(int i=0;i<4;i++) {
-                        capture(c,world,SchoolForms.byId(SchoolForms.FIRST+4*n+i),i);
-                        if(i==0 && MastersPackB.owns(school)) signature(c,world,school);
+                    for(int i=0;i<4;i++) capture(c,world,SchoolForms.byId(SchoolForms.FIRST+4*n+i),i);
+                    if(MastersPackB.owns(school) || ElementalMasters.owns(school) || MethodsAMasters.owns(school)
+                            || school==MastersRules.EMBER || school==MastersRules.STONE) {
+                        // A fifth exhibition move may exceed the original
+                        // trial's aura. Start a second normal duel so all
+                        // real admission and payment checks still apply.
+                        world.getServer().runOnServer(server -> {
+                            current=null;
+                            master.discard();
+                            target.discard();
+                            create(school);
+                            current=null;
+                        });
+                        world.getServer().waitFor(server -> master.started() && master.onGround()
+                            && master.state(AuraFighter.WINDUP),72);
+                        if(MastersPackB.owns(school)) signature(c,world,school);
+                        else terrain(c,world,school);
                     }
                 } finally {
                     world.getServer().runOnServer(server -> {
@@ -174,6 +188,44 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
             check(failure==null,failure);
             return receipt && recovered;
         },80);
+    }
+
+    private void terrain(ClientGameTestContext c,TestSingleplayerContext world,int school) {
+        MastersRules.Move kind=school==MastersRules.EMBER?MastersRules.Move.KILN_RING
+            :school==MastersRules.STONE?MastersRules.Move.STONE_FAULT_MARCH
+            :MethodsAMasters.owns(school)?MethodsAMasters.signature(school):ElementalMasters.signatureMove(school);
+        int[] ticks=switch(kind) {
+            case STONE_FAULT_MARCH -> new int[]{StoneMarchRules.TELL,StoneMarchRules.SECOND,StoneMarchRules.THIRD};
+            case RIME_LATTICE -> new int[]{RimeLatticeRules.freezeAt(0),RimeLatticeRules.freezeAt(1),RimeLatticeRules.freezeAt(2)};
+            case THUNDER_CHAIN -> new int[]{ThunderChainRules.strikeAt(0),ThunderChainRules.strikeAt(1),ThunderChainRules.strikeAt(2)};
+            case TIDE_UNDERTOW_RING,IRON_ANVIL_VERDICT,DUNE_SHIFTING_SANDS -> MethodsASignatureRules.beats(kind);
+            default -> new int[]{kind.tell};
+        };
+        world.getServer().runOnServer(server -> {
+            current=null;
+            master.snapTo(origin.x,origin.y,origin.z,0,0);
+            master.setDeltaMovement(Vec3.ZERO);
+            target.teleportTo(level,origin.x,origin.y,origin.z+3.86,Set.of(),180,0,false);
+            target.setDeltaMovement(Vec3.ZERO);
+            target.setHealth(HEALTH);
+            began=level.getGameTime();
+            check(master.beginSignatureForTest(level,target,began),"Cannot begin "+kind);
+            check(master.attackAnimation()==kind.ordinal()+1,"Wrong field "+kind);
+        });
+        for(int tick:ticks) {
+            world.getServer().waitFor(server -> {
+                check(master.attackAnimation()==kind.ordinal()+1,kind+" interrupted at "+(level.getGameTime()-began));
+                return level.getGameTime()-began>=tick-4;
+            },72);
+            c.takeScreenshot(TestScreenshotOptions.of("terrain_"+kind.name().toLowerCase(java.util.Locale.ROOT)
+                +"_"+tick).disableCounterPrefix());
+        }
+        world.getServer().waitFor(server -> level.getGameTime()-began>=ticks[ticks.length-1]+1,55);
+        world.getServer().runOnServer(server -> {
+            check(master.isAlive() && target.isAlive(),kind+" actor lost");
+            check(!master.state(AuraFighter.WINDUP),kind+" windup persisted through recovery");
+            System.out.println("MASTER_TERRAIN "+kind+" beats="+ticks.length+" hp="+target.getHealth());
+        });
     }
 
     private MastersRules.Move special;

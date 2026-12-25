@@ -1,7 +1,8 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
+import dev.wildercord.combat.Omen;
+import static dev.wildercord.combat.StrikeField.Height.FLOOR;
 import dev.wildercord.cast.Targets;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.party.Parties;
@@ -237,24 +238,19 @@ final class StoneMarch {
 		master.setYRot(yaw); master.setYHeadRot(yaw); master.setYBodyRot(yaw);
 		master.getLookControl().setLookAt(origin.x + aim.x * 8, master.getEyeY(), origin.z + aim.z * 8);
 	}
-	private void draw(int pulse, long now, boolean cancelled) {
-		for (int band = 0; band < initialPrefix; band++) {
-			boolean spent = cancelled || band >= prefix || (consumed & 1 << band) != 0;
-			boolean impact = band == pulse && band < prefix;
-			int life = cancelled || now >= began + StoneMarchRules.THIRD ? StoneMarchRules.RECOVERY
-				: StoneMarchRules.WARNING_REFRESH + 1;
-			int color = spent ? 0x73E2CB : master.auraColor();
-			double low = StoneMarchRules.start(band), high = StoneMarchRules.end(band), width = StoneMarchRules.HALF_WIDTH;
-			Vec3 a = point(low, -width), b = point(low, width), c = point(high, -width), d = point(high, width);
-			for (Vec3[] edge : new Vec3[][] {{a, b}, {a, c}, {b, d}, {c, d}}) Light.ray(level, edge[0], edge[1], color, .055, life);
-			if (impact) Light.ray(level, point((low + high) * .5, -width), point((low + high) * .5, width), master.auraColor(), .14, 5);
-			if (!spent) {
-				// One/two/three centered crossbars identify pulse order even when reduced effects suppress particles.
-				for (int mark = 1; mark <= band + 1; mark++) {
-					double at = low + StoneMarchRules.LENGTH * mark / (band + 2);
-					Light.ray(level, point(at, -.45), point(at, .45), color, .075, life);
-				}
-			}
+	private void draw(int pulse,long now,boolean cancelled) {
+		if(cancelled) return;
+		for(int band=0;band<prefix;band++) {
+			boolean impact=band==pulse;
+			if(!impact && (consumed & 1<<band)!=0) continue;
+			double low=StoneMarchRules.start(band),high=StoneMarchRules.end(band);
+			int life=impact?7:(int)Math.min(StoneMarchRules.WARNING_REFRESH,
+				began+StoneMarchRules.pulseAge(band)-now);
+			// The nearest fault heats first. Each subsequent shelf
+			// darkens until the one immediately before it has erupted.
+			int ticksAway=StoneMarchRules.pulseAge(band)-(int)(now-began);
+			int tint=ticksAway<=8?0xffd095:ticksAway<=20?master.auraColor():0xac6347;
+			Omen.FAULT.path(level,point(low,0),point(high,0),StoneMarchRules.HALF_WIDTH,FLOOR,tint,life,impact);
 		}
 	}
 	boolean released() { return released; }

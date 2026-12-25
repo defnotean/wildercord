@@ -59,6 +59,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.BladeContactTest"]
   },
+  "omen-gallery": {
+    "description": "Exercise every warning material on real steps and turf, including reduced effects and protected ground cells.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.client.fx.OmenGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
