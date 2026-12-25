@@ -168,6 +168,9 @@ public final class AstralEclipsePiece extends DungeonPiece implements TrialArena
             "   +#     #+   ",
             "   ###+*+###   ",
             "   #########   ");
+		TrialMasonry.ECLIPSE.build((state,x,y,z) -> set(level,bb,state,x,y,z),
+			tile,smoothQuartz,Blocks.QUARTZ_BRICKS.defaultBlockState(),
+			Blocks.PURPUR_BLOCK.defaultBlockState(),starGlass,lantern);
 		set(level, bb, CoopTrialContent.TRIAL_GATE.defaultBlockState(), 20, FLOOR + 1, 3);
 
 		// Perimeter astral colonnades & suspended astrolabe spires

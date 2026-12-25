@@ -22,12 +22,19 @@ public final class FacadeGalleryTest implements FabricClientGameTest {
             server.runCommand("gamerule spawn_mobs false");
             c.runOnClient(mc -> { if (!hidden) mc.gui.hud.toggle(); });
             for (DungeonPiece piece : List.of(new LeylineSanctumPiece(0,155,0,Direction.SOUTH),
-                    new AshenCruciblePiece(64,155,0,Direction.SOUTH),
-                    new AstralEclipsePiece(128,155,0,Direction.SOUTH))) {
+                    new AshenCruciblePiece(160,155,0,Direction.SOUTH),
+                    new AstralEclipsePiece(320,155,0,Direction.SOUTH))) {
                 TrialArenaPiece trial = (TrialArenaPiece)piece;
                 var gate = trial.gatePosition();
                 server.runCommand("tp @a " + (gate.getX()+4.5) + " 172 -24 8 0");
                 c.waitTicks(16);
+                // A flat photography floor at entrance level. No edits to live terrain.
+                int x0 = gate.getX();
+                for (int y=158;y<=159;y++) {
+                    server.runCommand("fill "+(x0-60)+" "+y+" -44 "+(x0+60)+" "+y+" 52 "+
+                        (y==158 ? "minecraft:stone" : "minecraft:grass_block"));
+                }
+                server.runCommand("fill "+(x0-2)+" 159 -42 "+(x0+2)+" 159 0 minecraft:gravel");
                 server.runOnServer(s -> {
                     var level = s.overworld();
                     var box = piece.getBoundingBox();
@@ -40,6 +47,12 @@ public final class FacadeGalleryTest implements FabricClientGameTest {
                         var at = piece.localPosition(20,9,z);
                         if (!level.getBlockState(at).isAir()) throw new AssertionError("Entrance blocked: "+at);
                     }
+                    for (int x : new int[]{2,38}) for (int z : new int[]{2,38}) {
+                        for (int y=7;y<18;y++) {
+                            if (level.getBlockState(piece.localPosition(x,y,z)).isAir())
+                                throw new AssertionError("Unsupported trial corner "+x+","+y+","+z);
+                        }
+                    }
                     int lamps = 0;
                     for (int x=13;x<=27;x++) for (int y=19;y<=30;y++) {
                         var state = level.getBlockState(piece.localPosition(x,y,1));
@@ -49,6 +62,12 @@ public final class FacadeGalleryTest implements FabricClientGameTest {
                 });
                 c.waitTicks(45);
                 c.takeScreenshot(TestScreenshotOptions.of("facade_"+trial.trialKind()).disableCounterPrefix());
+                server.runCommand("tp @a "+(x0+32)+" 185 -19 39 17");
+                c.waitTicks(20);
+                c.takeScreenshot(TestScreenshotOptions.of("court_"+trial.trialKind()).disableCounterPrefix());
+                server.runCommand("tp @a "+(x0+.5)+" 163 10 0 -12");
+                c.waitTicks(16);
+                c.takeScreenshot(TestScreenshotOptions.of("interior_"+trial.trialKind()).disableCounterPrefix());
             }
         } finally {
             c.runOnClient(mc -> { if (mc.gui.hud.isHidden()!=hidden) mc.gui.hud.toggle(); });

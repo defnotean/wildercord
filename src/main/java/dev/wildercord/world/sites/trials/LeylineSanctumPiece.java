@@ -177,6 +177,9 @@ public final class LeylineSanctumPiece extends DungeonPiece implements TrialAren
             "   +##   ##+   ",
             "   ###+*+###   ",
             "   #########   ");
+		TrialMasonry.LEYLINE.build((state,x,y,z) -> set(level,bb,state,x,y,z),
+			tile,brick,Blocks.CHISELED_DEEPSLATE.defaultBlockState(),
+			Blocks.DARK_PRISMARINE.defaultBlockState(),Blocks.STAINED_GLASS.cyan().defaultBlockState(),lantern);
 		set(level, bb, CoopTrialContent.TRIAL_GATE.defaultBlockState(), 20, FLOOR + 1, 3);
 
 		// Eight tall ruined perimeter arches around the outer rim (r ~ 19, outside combat floor)

@@ -122,9 +122,28 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
                     if (rune.id().startsWith("wildercord:"))
                         runes.add(new Entry(rune.path().replace('_',' '),RuneItem.stack(rune)));
                 }
-                if (items.size()<350 || runes.size()!=dev.wildercord.presentation.RuneStroke.count())
-                    throw new AssertionError("Incomplete inventory");
-                Wildercord.LOGGER.info("TREASURY_GALLERY items={} runes={}",items.size(),runes.size());
+                // Some rewards are a custom ITEM_MODEL on a vanilla stack. These
+                // definitions are valid even though there is no same-named Item.
+                int registered = items.size()-METHODS.size();
+                var models = new java.util.HashSet<net.minecraft.resources.Identifier>();
+                for (var e : items) models.add(e.item.get(DataComponents.ITEM_MODEL));
+                var definitions = mc.getResourceManager().listResources("items",id ->
+                    id.getNamespace().equals("wildercord") && id.getPath().endsWith(".json"));
+                for (var resource : definitions.keySet().stream().sorted().toList()) {
+                    String path = resource.getPath();
+                    String name = path.substring(6,path.length()-5);
+                    var model = Wildercord.id(name);
+                    if (!models.add(model)) continue;
+                    var item = new ItemStack(Items.PAPER);
+                    item.set(DataComponents.ITEM_MODEL,model);
+                    items.add(new Entry(name.replace('_',' '),item));
+                    Wildercord.LOGGER.info("TREASURY_MODEL_OVERRIDE {}",name);
+                }
+                Wildercord.LOGGER.info("TREASURY_GALLERY registered={} definitions={} stacks={} runes={}",
+                    registered,definitions.size(),items.size(),runes.size());
+                if (registered==0 || definitions.size()<356 || models.size()<definitions.size()
+                    || runes.size()!=dev.wildercord.presentation.RuneStroke.count())
+                    throw new AssertionError("Incomplete inventory. See TREASURY_GALLERY for counts");
             });
             c.waitTicks(8);
             pages(c,"Treasury",items);
