@@ -51,8 +51,14 @@ public final class SandmawRules {
 	public static final int BEACHED = 15;
 	/** Half beaten: rearing and thrashing, throwing everyone back. Once. */
 	public static final int THRASH = 16;
+	/** Armour heaves away from the spine. */
+	public static final int MOLT = 17;
+	/** Two opposed scissor cuts with the mandibles. */
+	public static final int SHEAR = 18;
+	/** A loose shelf collapses and scatters chips. */
+	public static final int SCREE = 19;
 	/** The moves it chooses among once up. */
-	public static final int[] PICKS = {SLAM, SPIT, GULP, SINKHOLE, GEYSER, QUILLS};
+	public static final int[] PICKS = {SLAM, SPIT, GULP, SINKHOLE, GEYSER, QUILLS, MOLT, SHEAR, SCREE};
 	public static final int MEMORY = 4;
 
 	/** Under the sand it feels footsteps this far off, or only this near from someone sneaking. */
@@ -71,14 +77,14 @@ public final class SandmawRules {
 	public static final int MAX_SURFACED = 260;
 	public static final double DIVE_HURT = 0.25;
 
-	/** The slam: reared back this long, its line locked this long before it falls, then stuck this long. Roused, once more. */
-	public static final int SLAM_TELL = 16, ROUSED_SLAM_TELL = 11, SLAM_AGAIN_TELL = 8, SLAM_LOCK = 4, STUCK_TICKS = 30;
+	/** The slam commits at the start of the draw. The ring of displaced sand follows the teeth. */
+	public static final int SLAM_TELL = 23, ROUSED_SLAM_TELL = 18, SLAM_AGAIN_TELL = 16, STUCK_TICKS = 30;
 	public static final double SLAM_LENGTH = 6.5, SLAM_WIDTH = 1.3, SLAM_DAMAGE = 10;
-	/** The spit: reared this long, its aim locked this long before, a gout this long; roused, three gouts fanned this many degrees. */
-	public static final int SPIT_TELL = 14, SPIT_LOCK = 3, SPIT_GOUT = 8, SPIT_RECOVER = 16;
+	/** Sand thrown in a widening, three-dimensional fan. Each pass gets its own tell. */
+	public static final int SPIT_TELL = 19, SPIT_GOUT = 16, SPIT_RECOVER = 16;
 	public static final double SPIT_RANGE = 12, SPIT_CONE = 0.8, SPIT_DAMAGE = 3, SPIT_FAN = 25;
-	/** The gulp: reared this long, its spot following its prey until this long before, the plunge, then the hold or the choke. */
-	public static final int GULP_TELL = 18, ROUSED_GULP_TELL = 13, GULP_LOCK = 4, GULP_PLUNGE = 4;
+	/** The gulp: reared this long, its destination committed at the start, the plunge, then the hold or the choke. */
+	public static final int GULP_TELL = 24, ROUSED_GULP_TELL = 17, GULP_PLUNGE = 8;
 	public static final int GULP_HOLD = 60, GULP_CHEW_EVERY = 20, CHOKING_TICKS = 36, GULP_RECOVER = 20;
 	/** How far off it plunges at most, who it swallows, and who else the plunge strikes. */
 	public static final double GULP_REACH = 7, GULP_RADIUS = 1.6, GULP_SPLASH = 2.6, GULP_SPLASH_DAMAGE = 6;
@@ -92,10 +98,10 @@ public final class SandmawRules {
 	public static final int GEYSER_COUNT = 5, ROUSED_GEYSER_COUNT = 7, GEYSER_RECOVER = 16;
 	public static final double GEYSER_RADIUS = 1.3, GEYSER_DAMAGE = 7, GEYSER_LAUNCH = 0.8, GEYSER_REACH = 16;
 	/** The spines: rattling this long with the rays drawn, then loosed; roused, a second volley so long after, turned between. */
-	public static final int QUILL_TELL = 18, QUILL_RAYS = 8, QUILL_AGAIN = 14, QUILL_RECOVER = 20;
+	public static final int QUILL_TELL = 21, QUILL_RAYS = 8, QUILL_AGAIN = 17;
 	public static final double QUILL_LENGTH = 10, QUILL_WIDTH = 0.8, QUILL_DAMAGE = 6;
-	/** The breach: the furrow shown this long (its line locked this long before), the flight, the crash and lying beached. */
-	public static final int BREACH_TELL = 24, ROUSED_BREACH_TELL = 12, BREACH_LOCK = 6, BREACH_FLIGHT = 16, BEACHED_TICKS = 36;
+	/** The breach: the dunes buckle from mouth to landing, the flight, the crash and lying beached. */
+	public static final int BREACH_TELL = 28, ROUSED_BREACH_TELL = 20, BREACH_FLIGHT = 16, BEACHED_TICKS = 36;
 	/** How far it flies (past its prey by so much), how high, and how far apart the ends may stand in height. */
 	public static final double BREACH_MIN = 8, BREACH_MAX = 16, BREACH_PAST = 4, BREACH_ARC = 4, BREACH_STEP = 5;
 	/** How near and far its prey must be for it to breach, and how often it does when they are. */
@@ -139,6 +145,9 @@ public final class SandmawRules {
 			case GULP -> distance >= 2 && distance <= GULP_REACH ? 2 : 0;
 			case SINKHOLE -> distance <= SINK_RADIUS ? distance <= 5 ? 1.5 : 1.2 : 0;
 			case GEYSER -> distance >= 3 && distance <= GEYSER_REACH ? distance > 8 ? 2.5 : 2 : 0;
+			case MOLT -> distance <= 6.3 ? crowded ? 3.2 : .91 : 0;
+			case SHEAR -> distance <= 6.7 ? 2.61 : 0;
+			case SCREE -> distance >= 3 && distance <= 13 ? distance > 8 ? 2.1 : 1.25 : 0;
 			case QUILLS -> distance <= QUILL_LENGTH - 3 ? crowded ? 3 : 1.5 : 0;
 			default -> 0;
 		};

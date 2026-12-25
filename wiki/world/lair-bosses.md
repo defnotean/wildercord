@@ -340,7 +340,7 @@ have no lair and guard no boon. So far there are two.
 
 ### Sandmaw Wyrm
 
-A great ringed worm, sand-hided, with a ridge of spines down its back and four jaw-plates round its mouth. 360 health.
+A great ringed worm with a ridged arch of flint, a fan of glassy quills and a mouth that opens like a trap. 360 health.
 
 **Where:** alone and rarely in deserts, badlands, eroded badlands and wooded badlands. It follows the server's
 [monster]({{ '/world/monsters/' | relative_url }}) settings, `monsters.enabled` and `monsters.spawn_rate`, and has no
@@ -352,25 +352,29 @@ after you, and nothing can touch it while it's under.
 | Move | The tell | What to do |
 |---|---|---|
 | **Rising** | The ground under you rumbles for a second | It bursts up and flings everyone about it into the air. Get off the rumbling ground. |
-| **Breaching** | A way off, a furrow runs out at you | It leaps 8 to 16 blocks out along the furrow and crashes down. Step off it. It lies **beached** 1.8 seconds after, taking half again as much. |
+| **Breaching** | Two mouths open in the sand | Stay clear of both ends. Its body can clip you as it rises or falls, but there is room under the arch. A tall wall can stop it. Punish the exposed belly for 1.8 seconds. |
 
 **Up.** It never makes the same move twice running:
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Slam** | Rearing back, a line marked | Its head slams down along the line. Step off it. It sticks there 1.5 seconds, taking half again as much. |
-| **Spit** | Throat swelling, the edges of a cone marked | A cone of sand: Blindness and Slowness. Step out of the marked edges. |
-| **Gulp** | Reared over a marked spot, jaws gaping | It plunges down and swallows whoever is still there, chewing every second for up to 3 seconds. Friends who hit it hard make it choke you back up. If it catches nothing it chokes, open, for 1.8 seconds (half again as much). |
+| **Slam** | A tunnel of teeth opens under its chin | Sidestep the head, then jump the sand around its tip. The wyrm sticks for 1.5 seconds and takes half again as much. |
+| **Spit** | Its throat swells and grit starts to blow | The spray blinds and slows. Shelter behind stone or circle out of the gust. |
+| **Gulp** | The open mouth leaves a smaller bite inside a wide dust splash | Leave both prints. It swallows anyone in the center and chews once a second for up to 3 seconds. Hit hard to free a friend. If it misses or strikes cover, punish the throat for 1.8 seconds. |
 | **Sinkhole** | Head buried, its jaws marked on the sand | Everything within 9 blocks is dragged toward its jaws. Walk out against the pull before they snap. |
 | **Geysers** | Plunged into the sand | Geysers burst up under you one after another, five of them. Keep moving. |
-| **Spines** | Coiled tight | It looses its spines along 8 rays all round it. Stand in the gaps. |
+| **Spines** | The back fans open | Dodge between the eight trails of black glass. Crouch as the last crown lifts to head height. |
+| **Cast skin** | Both sides bulge and the back arches | Take the space in front of its face, then jump the skin it throws behind it. |
+| **Half turn** | The left and right cheek plates hinge in turn | Circle past the first hook and follow it through the second. |
+| **Scree fall** | Loose stones hover overhead | Leave the collapse, then jump the five cracks spreading out of it. |
 
 - While it gulps, drags or sends up geysers, it takes a quarter more.
 - After 13 seconds up, or once it has lost a quarter of its health, it dives again.
 
-**Half beaten** it thrashes, throwing back everyone within 7 blocks and taking half meanwhile, then fights on roused: it
-slams twice, spits three gouts in a fan, looses a second volley of spines into the gaps, sends up seven geysers, drags
-for longer, and breaches again straight back at you.
+**Half beaten** it strikes inside 3½ blocks, then from there to 7. Step into the quiet center once the jaws close.
+It now follows the slam with a pull, spits three gouts, fires into the gaps between spines, sends up seven geysers,
+drags for longer and can vault back. The hooks reverse and end with four cracks. Watch for falling stone after the
+moult and a second crown of rock around your new position after the scree. Stand in the hollow middle of that crown.
 
 **What it gives:** 3 to 6 bones, 2 to 4 gold ingots, 1 to 3 emeralds, and a 35% chance of a diamond.
 

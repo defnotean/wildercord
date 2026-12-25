@@ -59,7 +59,7 @@ public final class SerpentSpine {
 	 */
 	public record Pose(double[][] neck, double pitch, double jaw) {}
 
-	static final Pose WATCHING = new Pose(FIGHT_NECK, Double.NaN, 0.12);
+	static final Pose WATCHING = new Pose(new double[][]{{0,4.3,1.3},{.89,2.95,1.42},{-.72,1,.61},BASE},Double.NaN,.24);
 	/** A bite: drawn back and up with the jaws gaping, then snapped forward and down at whoever is in front. */
 	static final Pose DRAWN = new Pose(new double[][]{{0, 4.6, -0.3}, {0, 3.4, 0.9}, {0, 1.0, 0.9}, BASE}, 10, 0.75);
 	static final Pose BITE = new Pose(new double[][]{{0, 1.7, 4.3}, {0, 3.4, 2.4}, {0, 1.1, 0.2}, BASE}, 45, 0.05);
@@ -88,7 +88,7 @@ public final class SerpentSpine {
 	static final Pose RAISED = new Pose(new double[][]{{0, 5.5, 1.5}, {0, 4.1, 0.8}, {0, 1.0, 0.8}, BASE}, 60, 0.6);
 	static final Pose BURIED = new Pose(new double[][]{{0, 0.6, 2.9}, {0, 2.7, 2.7}, {0, 1.5, 0.1}, BASE}, 80, 0.1);
 	/** The spray: hood spread and head drawn back, jaws wide; then thrust out and down as it spits. */
-	static final Pose HOODED = new Pose(new double[][]{{0, 4.6, 0.5}, {0, 3.6, 1.4}, {0, 1.0, 0.7}, BASE}, -15, 0.7);
+	static final Pose HOODED = new Pose(new double[][]{{-.42, 4.6, 0.73}, {1.07, 3.05, 1.05}, {-.69, 1.12, .51}, BASE}, 1, .86);
 	static final Pose SPRAYING = new Pose(new double[][]{{0, 3.4, 2.4}, {0, 3.3, 1.6}, {0, 1.0, 0.6}, BASE}, 20, 1.0);
 	/** Coiling round: its head low and out in front, running. */
 	static final Pose RINGING = new Pose(new double[][]{{0, 1.1, 4.4}, {0, 1.2, 2.6}, {0, 0.85, 0.9}, BASE}, 10, 0.3);

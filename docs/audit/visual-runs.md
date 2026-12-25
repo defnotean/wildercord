@@ -123,3 +123,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `4bedcee8d35bf14babafb48dab48ffd54befb453` | peal-forms | passed | 163 | `6019e35f-ba2e-499b-b8ac-516a348fba5b` |
 | `4bedcee8d35bf14babafb48dab48ffd54befb453` | firing-forms | passed | 154 | `ec7026cd-9eb8-47e5-82aa-592689261176` |
 | `4bedcee8d35bf14babafb48dab48ffd54befb453` | omen-gallery | passed | 74 | `d344302c-6756-4481-a175-1a9cab1dc82a` |
+| `27ede28c774cbcce60e25e50dd920d0fc85b18c5` | regalia-gallery | passed | 88 | `e3b54517-4569-4058-9098-b10bf249b65c` |
+| `27ede28c774cbcce60e25e50dd920d0fc85b18c5` | peal-forms | passed | 162 | `9b8c20c5-f95f-4a92-953b-22a1e1f58072` |
+| `27ede28c774cbcce60e25e50dd920d0fc85b18c5` | firing-forms | passed | 154 | `755c5a76-02dc-4356-8b92-348bc52c1eb4` |

@@ -400,6 +400,64 @@ def make(name):
         spot(21,3,2)
         spot(23,5)
         spot(6,29)
+    elif name == "drift":
+        for i in range(4):
+            y=7+i*5
+            stroke([(x,y+round(1.9*sin(x*.28+.51*i))) for x in range(2+i,31-i)],211-14*i,2,201)
+            stroke([(x,y-1+round(1.9*sin(x*.28+.51*i))) for x in range(7,20+i)],253,1)
+            spot(3+i*5,y-3,1)
+        spot(13,1)
+        spot(20,3)
+        spot(26,4,1)
+    elif name == "agate":
+        poly([(1,15),(9,6),(17,4),(25,7),(30,14),(24,28),(13,30),(6,24)],152,184)
+        stroke([(2,16),(9,7),(20,5),(28,11),(30,16),(24,27),(10,28)],242)
+        stroke([(6,19),(7,14),(14,9),(21,10),(26,16),(22,24),(12,25),(8,22)],233,2)
+        poly([(13,21),(10,17),(13,13),(20,12),(22,17),(20,21)],84)
+        stroke([(15,13),(19,13),(21,16)],255)
+        spot(17,20,2)
+    elif name == "flint":
+        poly([(7,27),(8,14),(19,2),(23,10),(20,17),(27,13),(24,26),(18,30)],142)
+        poly([(10,16),(18,4),(18,14),(14,22),(15,26),(10,24)],226)
+        poly([(18,27),(21,19),(25,16),(23,24)],214)
+        stroke([(7,25),(9,14),(18,3),(21,7)],255,2)
+        stroke([(8,28),(17,29),(23,26)],227)
+        stroke([(5,20),(6,14),(12,7)],192)
+        spot(24,5)
+        spot(4,23)
+    elif name == "grind":
+        poly([(4,30),(5,19),(13,9),(24,2),(28,1),(23,8),(20,15),
+              (19,25),(16,28)],217)
+        poly([(4,30),(5,19),(13,9),(20,5),(12,14),(9,21),(8,30)],142)
+        stroke([(12,26),(14,16),(19,9),(26,3)],255,2)
+        stroke([(20,26),(22,16),(26,11)],191)
+        stroke([(4,26),(12,28),(18,25)],96,2)
+        spot(6,13,2)
+        spot(9,7)
+    elif name == "viper":
+        poly([(3,5),(14,2),(22,6),(21,13),(13,26),(7,31),(11,18),(8,15)],199)
+        poly([(4,5),(11,6),(14,11),(12,18),(10,14),(7,12)],105)
+        stroke([(4,5),(12,3),(20,6),(20,12),(13,23)],253,2)
+        poly([(22,17),(27,9),(28,17),(25,21)],229,211)
+        spot(23,25,2)
+    elif name == "bract":
+        poly([(2,29),(4,16),(7,8),(18,3),(29,2),(28,12),(23,17),(22,22),(16,26)],196)
+        stroke([(4,27),(13,15),(24,8)],255,2)
+        for i in range(3):
+            stroke([(6+i*5,23-i*5),(6+i*5,16-i*4)],117,2)
+            stroke([(10+i*5,22-i*5),(17+i*5,22-i*5)],117,2)
+        stroke([(5,16),(8,9),(16,5),(27,3)],251,1)
+        spot(22,24,2)
+        spot(27,17)
+    elif name == "hibiscus":
+        for i in range(5):
+            a=2*pi*i/5
+            def f(x,y):
+                return (round(15.5+cos(a)*x-sin(a)*y),round(15.5+sin(a)*x+cos(a)*y))
+            poly([f(2,0),f(9,-5),f(13,-4),f(14,1),f(11,5),f(6,4)],194)
+            stroke([f(3,0),f(9,2),f(13,1)],239,2)
+            stroke([f(5,-1),f(10,-3)],123,2)
+        spot(13,13,6)
     elif name == "rime":
         for j in range(6):
             a=j*pi/3
@@ -432,7 +490,8 @@ def make(name):
 def export(folder):
     names = ("scorch crack slag rift rosette window web current pool flame moth "
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
-             "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught").split()
+             "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught "
+             "drift agate flint grind viper bract hibiscus").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

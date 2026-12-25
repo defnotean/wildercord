@@ -63,7 +63,8 @@ public final class OmenGalleryTest extends CombatGallery {
             // whether a crest still has depth from the side.
             for(Omen material:List.of(Omen.SURGE,Omen.BRIAR,Omen.INK,Omen.STATIC,Omen.ECLIPSE,Omen.GALE,
                     Omen.GRAVE,Omen.LANTERN,Omen.APPARITION,Omen.ICE,Omen.GOSSAMER,
-                    Omen.RESONANCE,Omen.CHIME,Omen.FLUE,Omen.GLAZE,Omen.SHERD)) {
+                    Omen.RESONANCE,Omen.CHIME,Omen.FLUE,Omen.GLAZE,Omen.SHERD,
+                    Omen.DUNE,Omen.MAW,Omen.OBSIDIAN,Omen.JUNGLE,Omen.VIPER)) {
                 server(()->{
                     camera(-3.8,.24,6.2,0,.44,1.23);
                     int tint=switch(material) {
@@ -72,7 +73,8 @@ public final class OmenGalleryTest extends CombatGallery {
                         case ECLIPSE -> 0xbd56fa;
                         case INK -> 0x38ebbf;
                         case RESONANCE,CHIME -> 0x95ffe6;
-                        case FLUE,GLAZE,SHERD -> 0xffb359;
+                        case JUNGLE,VIPER -> 0xbddd61;
+                        case FLUE,GLAZE,SHERD,OBSIDIAN,DUNE,MAW -> 0xffb359;
                         default -> 0x77c9f5;
                     };
                     material.path(level,origin.add(-4,0,.45),origin.add(4,0,.45),1.58,

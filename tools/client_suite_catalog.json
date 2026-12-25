@@ -131,6 +131,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.kilnwidow.FiringGalleryTest"]
   },
+  "dune-forms": {
+    "description": "Sandmaw shell patterns, sightlines, body collision under the vault and mid-leap construction.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.DuneGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

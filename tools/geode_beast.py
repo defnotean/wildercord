@@ -12,8 +12,8 @@ def sandmaw_wyrm():
         'agate':'341220 581925 8e2424 c33d26 f5804c',
         'scar':'451925 8c2638 b6392b dd5531 ff8541',
         'gold':'663016 a2561b d4871a ffac36 ffe494',
-        'ivory':'6d3925 b77443 dfac72 f9dca5 fff6d9',
-        'bone':'713122 c3633a e39754 f7c180 ffe6b4',
+        'ivory':'924c31 d6a371 f7ddae fff1d4 fffff2',
+        'bone':'6f3225 9e5537 d68d55 e4bf85 fce0b5',
         'dark':'09050b 150a10 22111b 361429 462132',
         'pulp':'2d0817 571124 8c1c23 a93128 e64f2f',
         'vein':'bb380a f5801f fff498',
@@ -26,7 +26,7 @@ def sandmaw_wyrm():
             return [('agate',0),('agate',1),('scar',2),('scar',2),('scar',4),
                     ('agate',2),('agate',3),('cap',4)][d]
         if d==8:return 'sand',1
-        return 'sand',3 if y<5 else 2
+        return 'sand',2 if y<5 else 1
 
     def stone(x,y):
         if y==10:return 'scale',1
@@ -38,7 +38,7 @@ def sandmaw_wyrm():
 
     def enamel(x,y):
         if x==0 or x==8:return 'bone',2
-        if y<3+int(x%3==1):return 'bone',1+(x%2)
+        if y<2+int(x%3==1):return 'bone',2+(x%2)
         if x==6 and y<8:return 'bone',3
         return 'ivory',3+int(x<4)
     r.texture('strata',13,11,stone)
@@ -77,11 +77,11 @@ def sandmaw_wyrm():
     segment(neck,2,0,28,0,11.8)
     # An arch of plated back surfaces well behind the head.
     back=r.root.joint('back',0,0,18)
-    back.box('jet',0,3.87,24,15.88,14.6,26.1)
+    back.box('jet',0,4.27,29,15.88,14.6,26.1)
     for j in range(7):
         b=(j+1)*pi/8
-        z=24-14.5*cos(b)
-        y=-2+14.23*sin(b)
+        z=29-16.5*cos(b)
+        y=1+20.23*sin(b)
         back.box('scale',0,y,z,17.61,7.42,17.58,rx=degrees(b))
         for side,_ in SIDES:
             back.box('sand',side*6,y+3*sin(b),z-3*cos(b),9.5,6.26,16.5,
@@ -134,8 +134,8 @@ def sandmaw_wyrm():
         jaw(plate,'cap',0,15.83,-18.28,13.84,4.92,4.92,north='geode')
         jaw(plate,'vein',0,16.33,-20.54,11.44,.84,1.01)
         jaw(tusk,'bone',0,13.4,-20.3,12.67,5.47,5.64,-3)
-        jaw(tusk,'ivory',0,13.16,-23.45,9.51,4.21,5.41,-14,north='tooth')
-        jaw(tusk,'ivory',0,11.72,-26.74,6.53,3.69,4.58,-31,north='tooth')
+        jaw(tusk,'ivory',0,13.16,-23.45,8.79,4.21,5.41,-14,north='tooth')
+        jaw(tusk,'ivory',0,11.72,-26.74,5.38,3.69,4.58,-31,north='tooth')
         jaw(tusk,'ivory',0,9.56,-29.01,4.23,2.59,4.66,-47)
         jaw(tusk,'ivory',0,7.07,-30.44,2.51,1.91,3.56,-66)
         jaw(tusk,'ivory',0,5.11,-31.28,1.36,1.01,2.74,-73)
@@ -153,13 +153,13 @@ def sandmaw_wyrm():
 
     for name,duration,w in [('idle',3.12,1),('walk',1.33,1.78)]:
         c=r.clip(name,duration,True)
-        c.sway('foot',(2,4*w,3*w),.12)
-        c.sway('waist',(-2*w,2,3*w),.02)
-        c.sway('neck',(3*w,-3,3*w),.85)
-        c.sway('cowl',(-4*w,-3,-2*w),.31,(-6,0,0))
+        c.sway('foot',(2,4*w,3*w),.12,(-10,0,-12))
+        c.sway('waist',(-2*w,2,3*w),.02,(11,0,20))
+        c.sway('neck',(3*w,-3,3*w),.85,(5,0,7))
+        c.sway('cowl',(-4*w,-3,-2*w),.31,(-11,0,-16))
         c.sway('throat',(0,0,6),.5,cycles=2)
         c.sway('throat',(0,0,1.44),.36,cycles=2,move=True)
-        c.sway('back',(0,1.68*w,1.5*w),0,(0,-3,0),move=True)
+        c.sway('back',(0,1.68*w,1.5*w),0,(6,-1,0),move=True)
         for j in range(4):
             c.sway('jaw_'+str(j),flare(j,4.61*w),.21*j,flare(j,6.12),cycles=2)
             c.sway('tusk_'+str(j),flare(j,3.15*w),.21*j-.11,cycles=2)
@@ -182,7 +182,10 @@ def sandmaw_wyrm():
         ( -1, -9, 34,-6, 5, 19,  4), # quills
         ( 32,-58, 13,12,28, 11, -7), # leap
         (-63,-73,-14,31,11, 12,-22), # beached
-        (-11, 22, 32, 7,32,  8,  5)  # thrash
+        (-11, 22, 32, 7,32,  8,  5), # thrash
+        ( 16, -7,-37,23,13,  5,  8), # shed armour
+        ( 12,-45,-29,21,-2, -8, -3), # shear left
+        (  7,-37, 31,24,-1, 13, -5)  # shear right
     ]
     extra=[('cast',(18,-25,16,12,19,5,3)),('open',(-13,8,-14,18,33,8,1)),
            ('die',(11,-65,-31,0,28,8,-25))]

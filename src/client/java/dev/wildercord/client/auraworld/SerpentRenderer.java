@@ -203,6 +203,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
 		if(state.isInvisible || state.joints.length<6)return;
 		int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(state.hurt));
         float[][] sides=frames(state.joints,state.joints.length/3);
+        if(!SerpentRules.scripted(state.move))liftNeck(state,sides);
         collector.order(0).submitCustomGeometry(poseStack,RenderTypes.entityCutout(SKIN),
             (pose,buffer)->body(state,sides,pose,buffer,overlay));
         leaves.submit(state,sides,poseStack,collector,overlay,false);
@@ -230,6 +231,27 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
         head.submit(poseStack,collector,state.lights[0],180,1.11F,state.hurt,!asleep,
             state.ageInTicks,jaws,asleep?.27F:.68F,asleep?.21F:1);
         poseStack.popPose();
+    }
+
+    /** A raised cobra shows its belly straight ahead. Parallel transport
+     * from the tail alone gives a random roll when the body is wrapped
+     * around a tree. Ease the neck frame toward the hood on the way up. */
+    private static void liftNeck(SerpentRenderState state,float[][] sides) {
+        float[] joints=state.joints;
+        int stop=Math.min(sides.length-1,SerpentSpine.neckJoints());
+        for(int i=0;i<stop;i++){
+            int a=Math.max(0,i-1)*3,b=i*3+3;
+            float[] t=norm(joints[a]-joints[b],joints[a+1]-joints[b+1],joints[a+2]-joints[b+2]);
+            if(t==null || t[1]<.16F)continue;
+            var s=sides[i];
+            float ux=s[1]*t[2]-s[2]*t[1],uy=s[2]*t[0]-s[0]*t[2],uz=s[0]*t[1]-s[1]*t[0];
+            float across=-state.headZ*s[0]+state.headX*s[2];
+            float along=-state.headZ*ux+state.headX*uz;
+            float weight=Math.min(1,(stop-i)/3F)*Math.min(1,(t[1]-.16F)*1.94F);
+            float angle=(float)Math.atan2(along,across)*weight;
+            float sn=Mth.sin(angle),cs=Mth.cos(angle);
+            sides[i]=new float[]{cs*s[0]+sn*ux,cs*s[1]+sn*uy,cs*s[2]+sn*uz};
+        }
     }
 
     /** Keep each whorl rigid and carry the frame along the spine. Submit

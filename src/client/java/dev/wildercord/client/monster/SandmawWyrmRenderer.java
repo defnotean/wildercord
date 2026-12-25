@@ -3,6 +3,7 @@ package dev.wildercord.client.monster;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import dev.wildercord.client.trials.BedrockGeoRig;
+import dev.wildercord.monster.FaultSands;
 import dev.wildercord.monster.SandmawWyrm;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
@@ -30,6 +31,11 @@ public final class SandmawWyrmRenderer extends EncounterRenderer<SandmawWyrm> {
             return;
         }
         if(m==IDLE)return;
+        var form=FaultSands.of(m,hot);
+        if(form!=null) {
+            s.action=BeastRig.beat(form,t);
+            return;
+        }
 
         float at=BedrockGeoRig.strikeTime(t,tell);
         float weight=Math.min(1,t/3);
@@ -69,9 +75,6 @@ public final class SandmawWyrmRenderer extends EncounterRenderer<SandmawWyrm> {
                 int count=m==SPIT?(hot?3:1):hot?ROUSED_GEYSER_COUNT:GEYSER_COUNT;
                 float end=tell+pace*(count-1);
                 if(t>=tell)at=t>=end?1+(t-end)*.05F:1-.22F*Mth.sin((t-tell)%pace/pace*Mth.PI);
-            }
-            case QUILLS -> {
-                if(hot && t>tell+3)at=BedrockGeoRig.strikeTime(t-tell-3,QUILL_AGAIN-3);
             }
             case BREACH -> {
                 float flight=Mth.clamp((t-tell)/BREACH_FLIGHT,0,1);

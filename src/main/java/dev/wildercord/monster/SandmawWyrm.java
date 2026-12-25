@@ -1,5 +1,10 @@
 package dev.wildercord.monster;
 
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.LeapArc;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
+import net.minecraft.world.level.ClipContext;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.Targets;
 import dev.wildercord.spell.RuneDef;
@@ -7,7 +12,6 @@ import dev.wildercord.spell.Runes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -54,9 +58,10 @@ import java.util.UUID;
  * <p>Under the sand it can't be struck; a furrow of sand trails it as it swims after its prey. Beneath them the ground
  * rumbles (step off it) and it bursts up, flinging all about; or, now and then, a furrow runs out at its prey from afar and
  * it breaches clean out along it, down across them, and lies beached a while after. Up, it never makes the same move twice
- * running (see {@link SandmawRules}): the slam along a line, the spit down a cone, the gulp on a marked spot that swallows
+ * running (see {@link SandmawRules}): a crushing bite and its aftershock, a moving fan of grit, a lunge that swallows
  * whoever stands there, the sinkhole that drags everyone in toward its jaws, geysers sent up beneath its prey one after
- * another, and its spines loosed along marked rays. Half beaten it thrashes and fights on roused.</p>
+ * another, a barrage of obsidian quills, shedding its plates, shearing with both mandibles and collapsing a shelf of sand.
+ * Half beaten it lashes out, lifting the ground in two steps, and fights on roused.</p>
  *
  * <p>The move under way, when it began and how long its tell is are synced, and the client eases each move's pose in and out
  * ({@link #blend}); the old pose flags are still kept for the veil and the shadow.</p>
@@ -66,9 +71,10 @@ public class SandmawWyrm extends EliteMonster {
 	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Boolean> ROUSED = SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.BOOLEAN);
-	private static final int MOVES = SandmawRules.THRASH + 1;
-	private static final DustParticleOptions SAND = new DustParticleOptions(0xD9B26F, 1.4F), SPINE = new DustParticleOptions(0x8A5A2B, 1.1F),
-		SPINE_NEXT = new DustParticleOptions(0xE8D9A8, 1.1F), MAW = new DustParticleOptions(0xB0413E, 1.5F);
+	private static final int MOVES = SandmawRules.SCREE + 1;
+	private static final DustParticleOptions MAW = new DustParticleOptions(0xB0413E, 1.5F);
+	private @Nullable EncounterExchange exchange;
+	private @Nullable LeapArc arc;
 
 	/** A geyser marked beneath someone, and when it goes up. */
 	private record Geyser(Vec3 at, long when) {}
@@ -78,7 +84,7 @@ public class SandmawWyrm extends EliteMonster {
 	private final List<Geyser> geysers = new ArrayList<>();
 	private final float[] blend = new float[MOVES], blendO = new float[MOVES];
 	private int left, down, up, rest, pressed, marked, gouts;
-	private double hurtSinceRise, broke, quillStart;
+	private double hurtSinceRise, broke;
 	private boolean lastBreach, again, roused;
 	private Vec3 dir = new Vec3(0, 0, 1), aim = new Vec3(0, 0, 1), spot = Vec3.ZERO, from = Vec3.ZERO, to = Vec3.ZERO;
 	private @Nullable UUID swallowed;
@@ -213,7 +219,8 @@ public class SandmawWyrm extends EliteMonster {
 				}
 			}
 			case SandmawRules.DIVE -> diving(level);
-			case SandmawRules.SLAM -> slam(level, target);
+			case SandmawRules.SLAM, SandmawRules.QUILLS, SandmawRules.SHEAR,
+					SandmawRules.MOLT, SandmawRules.SCREE -> carapace(level,target);
 			case SandmawRules.STUCK -> stuck(level);
 			case SandmawRules.SPIT -> spit(level, target);
 			case SandmawRules.GULP -> gulp(level, target);
@@ -221,7 +228,6 @@ public class SandmawWyrm extends EliteMonster {
 			case SandmawRules.CHOKING -> choking(level);
 			case SandmawRules.SINKHOLE -> sinkhole(level);
 			case SandmawRules.GEYSER -> geyser(level, target);
-			case SandmawRules.QUILLS -> quills(level);
 			case SandmawRules.BREACH -> breach(level, target);
 			case SandmawRules.BEACHED -> beached(level);
 			case SandmawRules.THRASH -> thrash(level);
@@ -243,11 +249,14 @@ public class SandmawWyrm extends EliteMonster {
 
 	/** Whether a move is still in its tell. */
 	private boolean telling(int move, long since) {
-		return since < tell() && (move == SandmawRules.SLAM || move == SandmawRules.SPIT || move == SandmawRules.GULP
-			|| move == SandmawRules.SINKHOLE || move == SandmawRules.GEYSER || move == SandmawRules.QUILLS || move == SandmawRules.BREACH);
+		return since < tell() && (exchange!=null || move == SandmawRules.SPIT || move == SandmawRules.GULP
+			|| move == SandmawRules.SINKHOLE || move == SandmawRules.GEYSER || move == SandmawRules.BREACH
+			|| move == SandmawRules.THRASH);
 	}
 
 	private void pose(int move, int tell, int ticks) {
+		exchange = null;
+		arc = null;
 		entityData.set(MOVE, move);
 		entityData.set(TELL, tell);
 		entityData.set(BEGAN, level().getGameTime());
@@ -302,7 +311,7 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		if (SandmawRules.rises(across, down)) {
 			lastBreach = false;
-			pose(SandmawRules.RUMBLE, SandmawRules.RUMBLE_TICKS, SandmawRules.RUMBLE_TICKS);
+			warnRise(level);
 			return;
 		}
 		if (getNavigation().isDone() || tickCount % 8 == 0) {
@@ -331,11 +340,16 @@ public class SandmawWyrm extends EliteMonster {
 		}
 	}
 
+	private void warnRise(ServerLevel level) {
+		pose(SandmawRules.RUMBLE,SandmawRules.RUMBLE_TICKS,SandmawRules.RUMBLE_TICKS);
+		Omen.DUNE.field(level,position(),0,SandmawRules.ERUPT_RADIUS+getBbWidth()/2,
+			Height.FULL,0xffd98f,SandmawRules.RUMBLE_TICKS+1,false);
+	}
+
 	/** The ground rumbling where it is about to burst up: step off it. */
 	private void rumble(ServerLevel level) {
 		hold();
 		sand(level, position(), 6, 0.8, 0.05);
-		ring(level, position(), SandmawRules.ERUPT_RADIUS, SAND, 14);
 		if (tickCount % 4 == 0) {
 			playSound(groundSound(level, position()), 1.2F, 0.5F);
 		}
@@ -352,6 +366,7 @@ public class SandmawWyrm extends EliteMonster {
 		playSound(SoundEvents.RAVAGER_ROAR, 1.6F, 0.6F);
 		playSound(groundSound(level, position()), 1.6F, 0.6F);
 		double reach = SandmawRules.ERUPT_RADIUS + getBbWidth() / 2;
+		Omen.DUNE.field(level,position(),0,reach,Height.FULL,0xffcd73,6,true);
 		for (LivingEntity victim : prey(level, reach + 1)) {
 			if (victim.position().subtract(position()).horizontalDistance() <= reach + victim.getBbWidth() / 2) {
 				strike(level, victim, SandmawRules.ERUPT_DAMAGE, position(), 0.4, SandmawRules.ERUPT_LAUNCH);
@@ -395,8 +410,7 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		getLookControl().setLookAt(target, 30, 30);
 		if (SandmawRules.thrashes(roused, getHealth(), getMaxHealth())) {
-			pose(SandmawRules.THRASH, 0, SandmawRules.THRASH_TICKS);
-			playSound(SoundEvents.RAVAGER_ROAR, 2F, 0.4F);
+			shake(level);
 			return;
 		}
 		if (rest > 0) {
@@ -422,39 +436,47 @@ public class SandmawWyrm extends EliteMonster {
 			p -> p.isAlive() && Targets.canHarm(this, p)).size() >= 2;
 	}
 
-	private void begin(ServerLevel level, int move, LivingEntity target) {
+	void begin(ServerLevel level, int move, LivingEntity target) {
 		dir = flat(target.position().subtract(position()), dir);
 		face(dir);
+		var form=FaultSands.of(move,roused);
+		if(form!=null) {
+			pose(move,form.contact(0),form.duration());
+			exchange=new EncounterExchange(form,level,this,target,position(),18,0xFFC584);
+			playSound(move==SandmawRules.QUILLS?SoundEvents.ARMADILLO_UNROLL_START:SoundEvents.RAVAGER_AMBIENT,1.6F,.54F);
+			return;
+		}
 		switch (move) {
-			case SandmawRules.SLAM -> {
-				int tell = roused ? SandmawRules.ROUSED_SLAM_TELL : SandmawRules.SLAM_TELL;
-				again = false;
-				pose(move, tell, tell + 6);
-				playSound(SoundEvents.RAVAGER_AMBIENT, 1.6F, 0.45F);
+			case SandmawRules.RUMBLE -> warnRise(level);
+			case SandmawRules.THRASH -> shake(level);
+			case SandmawRules.BREACH -> {
+				if(!beginBreach(level,target,roused?SandmawRules.ROUSED_BREACH_TELL:SandmawRules.BREACH_TELL,false))
+					settle();
 			}
 			case SandmawRules.SPIT -> {
 				gouts = roused ? 3 : 1;
 				int tell = SandmawRules.SPIT_TELL;
 				pose(move, tell, tell + gouts * SandmawRules.SPIT_GOUT + SandmawRules.SPIT_RECOVER);
 				aim = target.getEyePosition().subtract(mouth()).normalize();
+				fanOfGrit(level,0,tell,false);
 				playSound(SoundEvents.CAMEL_DASH_READY, 1.6F, 0.5F);
 				playSound(SoundEvents.SAND_FALL, 1.4F, 0.6F);
 			}
 			case SandmawRules.GULP -> {
 				int tell = roused ? SandmawRules.ROUSED_GULP_TELL : SandmawRules.GULP_TELL;
-				spot = within(target.position(), SandmawRules.GULP_REACH);
-				if (Math.abs(spot.y - getY()) > 4) {
-					// Too far up or down to plunge on: nothing comes of it this time.
-					settle();
-					return;
-				}
+				var chosen=within(target.position(),SandmawRules.GULP_REACH);
 				pose(move, tell, tell + SandmawRules.GULP_PLUNGE + 1);
+				arc=localArc(level,chosen,2,SandmawRules.GULP_PLUNGE);
+				spot=arc.to();
+				bitePrint(level,tell+SandmawRules.GULP_PLUNGE+1,false);
 				playSound(SoundEvents.RAVAGER_ROAR, 1.4F, 0.8F);
 				playSound(SoundEvents.CAMEL_EAT, 1.6F, 0.5F);
 			}
 			case SandmawRules.SINKHOLE -> {
 				int pull = roused ? SandmawRules.ROUSED_SINK_PULL : SandmawRules.SINK_PULL;
 				pose(move, SandmawRules.SINK_TELL, SandmawRules.SINK_TELL + pull + SandmawRules.SINK_RECOVER);
+				Omen.DUNE.field(level,position(),0,SandmawRules.SINK_RADIUS,Height.FULL,0xEDAD6B,
+					SandmawRules.SINK_TELL+pull+1,false);
 				playSound(SoundEvents.SNIFFER_DIGGING, 2F, 0.5F);
 				playSound(SoundEvents.SAND_BREAK, 1.6F, 0.5F);
 			}
@@ -465,65 +487,38 @@ public class SandmawWyrm extends EliteMonster {
 				pose(move, SandmawRules.GEYSER_TELL, SandmawRules.GEYSER_TELL + (count - 1) * every + SandmawRules.GEYSER_FUSE + SandmawRules.GEYSER_RECOVER);
 				playSound(SoundEvents.WARDEN_DIG, 1.6F, 0.7F);
 			}
-			case SandmawRules.QUILLS -> {
-				quillStart = yawTo(target.position());
-				pose(move, SandmawRules.QUILL_TELL, SandmawRules.QUILL_TELL + (roused ? SandmawRules.QUILL_AGAIN : 0) + 4 + SandmawRules.QUILL_RECOVER);
-				playSound(SoundEvents.ARMADILLO_UNROLL_START, 2F, 0.5F);
-			}
 			default -> settle();
 		}
 	}
 
-	// ------------------------------------------------------------------ the slam
-
-	/**
-	 * Reared up with its head swung round to follow its prey, the line before it scored in the sand, then slammed down along it
-	 * to stick fast. Roused, it wrenches free and slams again at once if they are still near.
-	 */
-	private void slam(ServerLevel level, @Nullable LivingEntity target) {
+	/** The lower jaw throws up a second wave. Hooks, quills and
+	 * armour plates telegraph their own height and separate returns. */
+	private void carapace(ServerLevel level,@Nullable LivingEntity target) {
 		hold();
-		long s = since();
-		int tell = tell();
-		boolean locked = s >= tell - SandmawRules.SLAM_LOCK;
-		if (!locked && target != null) {
-			dir = flat(target.position().subtract(position()), dir);
-		}
 		face(dir);
-		if (s < tell && s % 2 == 0) {
-			line(level, position(), dir, 1, SandmawRules.SLAM_LENGTH, locked ? MAW : SAND, 0.75);
+		if (exchange == null) { settle(); return; }
+		var plan = exchange.pattern();
+		if (since() >= plan.duration()) {
+			if (move() == SandmawRules.SLAM) {
+				pose(SandmawRules.STUCK,0,SandmawRules.STUCK_TICKS);
+				playSound(SoundEvents.RAVAGER_STUNNED,1.4F,.6F);
+			} else settle();
+			return;
 		}
-		if (s < tell && s % 5 == 0) {
-			playSound(SoundEvents.SAND_STEP, 1.2F, 0.5F);
+		var hit = exchange.advance(level,this,target,since());
+		if (hit == null) return;
+		playSound(hit.beat().omen()==Omen.OBSIDIAN ? SoundEvents.AMETHYST_CLUSTER_BREAK :
+			SoundEvents.RAVAGER_ATTACK,1.38F,.6F+hit.index()*.19F);
+		for (var victim:prey(level,22)) {
+			if (!hit.hits(victim) || !hasLineOfSight(victim)) continue;
+			double power = FaultSands.force(move()) * hit.beat().share();
+			if (victim.hurtServer(level,damageSources().mobAttack(this),tier().hit(power))) hit.impact(this,victim);
 		}
-		if (s == tell) {
-			playSound(SoundEvents.RAVAGER_ATTACK, 1.8F, 0.55F);
-			playSound(groundSound(level, position()), 1.8F, 0.6F);
-			BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, position()));
-			for (double d = 1; d <= SandmawRules.SLAM_LENGTH; d += 0.75) {
-				Vec3 p = position().add(dir.scale(d));
-				level.sendParticles(dust, p.x, p.y + 0.2, p.z, 6, 0.5, 0.1, 0.5, 0.2);
-			}
-			Vec3 side = new Vec3(-dir.z, 0, dir.x);
-			for (LivingEntity victim : prey(level, SandmawRules.SLAM_LENGTH + 1)) {
-				Vec3 to = victim.position().subtract(position());
-				if (SandmawRules.inLine(to.dot(dir), to.dot(side)) && Math.abs(to.y) < 2.5) {
-					strike(level, victim, SandmawRules.SLAM_DAMAGE, position(), 0.3, 0.3);
-				}
-			}
-		}
-		if (left == 0) {
-			if (roused && !again && target != null && distanceTo(target) <= SandmawRules.SLAM_LENGTH + 2) {
-				again = true;
-				dir = flat(target.position().subtract(position()), dir);
-				pose(SandmawRules.SLAM, SandmawRules.SLAM_AGAIN_TELL, SandmawRules.SLAM_AGAIN_TELL + 6);
-				playSound(SoundEvents.GRAVEL_BREAK, 1.6F, 0.6F);
-				sand(level, position().add(dir.scale(2)), 16, 0.6, 0.15);
-			} else {
-				again = false;
-				pose(SandmawRules.STUCK, 0, SandmawRules.STUCK_TICKS);
-				playSound(SoundEvents.RAVAGER_STUNNED, 1.4F, 0.6F);
-			}
-		}
+	}
+
+	void posture(boolean hot) {
+		roused = hot;
+		entityData.set(ROUSED,hot);
 	}
 
 	/** Its head stuck fast in the sand, tugging at it: hit it now. */
@@ -544,73 +539,70 @@ public class SandmawWyrm extends EliteMonster {
 
 	// ------------------------------------------------------------------ the spit
 
-	/**
-	 * Its throat swelling as it draws a breath, the edges of the cone it will spit down scored on the ground, then a gout of sand
-	 * down it: stinging, blinding and slowing. Roused, three gouts fanned one after another, each one's line marked during the
-	 * one before.
-	 */
+	/** Each pass through the sand has its own bearing, elevation and
+	 * visible leading edge. It can hit only the part it has swept so far. */
 	private void spit(ServerLevel level, @Nullable LivingEntity target) {
 		hold();
-		long s = since();
-		int tell = tell();
-		Vec3 mouth = mouth();
-		if (s < tell - SandmawRules.SPIT_LOCK && target != null) {
-			Vec3 to = target.getEyePosition().subtract(mouth);
-			if (to.lengthSqr() > 1e-4) {
-				aim = to.normalize();
-				dir = flat(aim, dir);
+		long s=since(), into=s-tell();
+		int k=into<0?0:(int)(into/SandmawRules.SPIT_GOUT);
+		if(k>=gouts) {
+			if(left==0)settle();
+			return;
+		}
+		Vec3 gout=fanned(k);
+		face(flat(gout,dir));
+		if(into<0){
+			if(s%5==0)playSound(SoundEvents.SAND_FALL,1.4F,.5F+s*.03F);
+			return;
+		}
+		int frame=(int)(into%SandmawRules.SPIT_GOUT);
+		if(frame==0){
+			struck.clear();
+			playSound(SoundEvents.LLAMA_SPIT,1.8F,.45F);
+			playSound(SoundEvents.SAND_BREAK,1.6F,.6F);
+			if(k+1<gouts) fanOfGrit(level,k+1,SandmawRules.SPIT_GOUT,false);
+			fanOfGrit(level,k,8,true);
+		}
+		if(frame>=8)return;
+		var mouth=mouth();
+		double length=SandmawRules.SPIT_RANGE;
+		for(int i=-3;i<=3;i++){
+			Vec3 ray=gout.yRot((float)Math.toRadians(i*10));
+			Vec3 rim=clip(level,mouth,mouth.add(ray.scale(length)));
+			double d=Math.min(rim.distanceTo(mouth),length*(frame+1)/8);
+			if(d<.1)continue;
+			var p=mouth.add(ray.scale(d));
+			sand(level,p,5,.14+d*.046,.09);
+		}
+		for(var victim:prey(level,length+2)){
+			if(struck.contains(victim.getUUID()))continue;
+			var to=victim.getEyePosition().subtract(mouth);
+			double d=to.length();
+			if(d>length*(frame+1)/8 || d<length*Math.max(0,frame-1)/8) continue;
+			double dot=d<.0001?1:to.normalize().dot(gout);
+			if(!SandmawRules.inSpit(d,dot) || !hasLineOfSight(victim))continue;
+			struck.add(victim.getUUID());
+			if(strike(level,victim,SandmawRules.SPIT_DAMAGE,mouth,.2,.1)){
+				victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,25,0),this);
+				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,46,1),this);
 			}
 		}
-		long into = s - tell;
-		int k = into < 0 ? -1 : (int) (into / SandmawRules.SPIT_GOUT);
-		Vec3 gout = k >= 0 && k < gouts ? fanned(k) : aim;
-		face(flat(gout, dir));
-		int next = into < 0 ? 0 : k + 1;
-		if (next < gouts && s % 3 == 0) {
-			Vec3 way = flat(fanned(next), dir);
-			ParticleOptions mark = next == 0 ? SAND : SPINE_NEXT;
-			double edge = Math.toDegrees(Math.acos(SandmawRules.SPIT_CONE));
-			line(level, position(), way.yRot((float) Math.toRadians(edge)), 1.5, SandmawRules.SPIT_RANGE, mark, 1.2);
-			line(level, position(), way.yRot((float) Math.toRadians(-edge)), 1.5, SandmawRules.SPIT_RANGE, mark, 1.2);
-		}
-		if (into < 0 && s % 4 == 0) {
-			playSound(SoundEvents.SAND_FALL, 1.2F, 0.5F + s * 0.03F);
-		}
-		if (k >= 0 && k < gouts) {
-			if (into % SandmawRules.SPIT_GOUT == 0) {
-				struck.clear();
-				playSound(SoundEvents.LLAMA_SPIT, 1.8F, 0.45F);
-				playSound(SoundEvents.SAND_BREAK, 1.6F, 0.6F);
-			}
-			BlockParticleOption dust = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
-			BlockParticleOption grit = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState());
-			for (double d = 1; d <= SandmawRules.SPIT_RANGE; d += 1.5) {
-				Vec3 p = mouth.add(gout.scale(d));
-				double spread = 0.15 + d * 0.08;
-				level.sendParticles(dust, p.x, p.y, p.z, 3, spread, spread, spread, 0.02);
-			}
-			for (int i = 0; i < 4; i++) {
-				Vec3 v = gout.yRot((float) ((random.nextDouble() - 0.5) * 0.6)).add(0, (random.nextDouble() - 0.5) * 0.3, 0);
-				level.sendParticles(grit, mouth.x, mouth.y, mouth.z, 0, v.x, v.y, v.z, 0.9);
-			}
-			for (LivingEntity victim : prey(level, SandmawRules.SPIT_RANGE + 1)) {
-				if (struck.contains(victim.getUUID())) {
-					continue;
-				}
-				Vec3 to = victim.getEyePosition().subtract(mouth);
-				double distance = to.length();
-				double dot = distance < 1e-4 ? 1 : to.normalize().dot(gout);
-				if (SandmawRules.inSpit(distance, dot) && hasLineOfSight(victim)) {
-					struck.add(victim.getUUID());
-					if (strike(level, victim, SandmawRules.SPIT_DAMAGE, mouth, 0.2, 0.1)) {
-						victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), this);
-						victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), this);
-					}
-				}
-			}
-		}
-		if (left == 0) {
-			settle();
+	}
+
+	private Vec3 clip(ServerLevel level,Vec3 from,Vec3 end) {
+		return level.clip(new ClipContext(from,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getLocation();
+	}
+
+	private void fanOfGrit(ServerLevel level,int index,int life,boolean hit) {
+		// Fill the cone in slices. Clip every slice against solid ground.
+		Vec3 start=mouth(),way=fanned(index);
+		double half=Math.acos(SandmawRules.SPIT_CONE);
+		for(int i=-4;i<=4;i++){
+			Vec3 ray=way.yRot((float)(half*i/4));
+			Vec3 end=clip(level,start,start.add(ray.scale(SandmawRules.SPIT_RANGE)));
+			double d=end.distanceTo(start);
+			if(d<.1)continue;
+			Omen.DUNE.tube(level,start,end,Math.min(.81,.17+d*.055),0xFFC579,life+1,hit);
 		}
 	}
 
@@ -622,59 +614,62 @@ public class SandmawWyrm extends EliteMonster {
 
 	// ------------------------------------------------------------------ the gulp
 
-	/**
-	 * Rearing back over a spot marked on the ground before it, jaws gnashing, then plunging down on it maw first: whoever
-	 * stands there is swallowed, and those about it knocked flying; nobody there and it chokes on a mouthful of sand.
-	 */
-	private void gulp(ServerLevel level, @Nullable LivingEntity target) {
-		long s = since();
-		int tell = tell();
-		boolean locked = s >= tell - SandmawRules.GULP_LOCK;
-		if (s < tell) {
-			hold();
-			if (!locked && target != null) {
-				Vec3 next = within(target.position(), SandmawRules.GULP_REACH);
-				if (Math.abs(next.y - getY()) <= 4) {
-					spot = next;
-				}
-			}
-			dir = flat(spot.subtract(position()), dir);
-			face(dir);
-			if (s % 2 == 0) {
-				ring(level, spot, SandmawRules.GULP_RADIUS, locked ? MAW : SAND, 14);
-				sand(level, spot, 2, SandmawRules.GULP_RADIUS / 2, 0.02);
-			}
-			if (s % 6 == 0) {
-				playSound(SoundEvents.CAMEL_EAT, 1.4F, 0.5F);
-			}
-			if (s == tell - SandmawRules.GULP_LOCK) {
-				playSound(SoundEvents.RAVAGER_ROAR, 1.6F, 0.9F);
-			}
-			return;
+	/** Lower the landing point in half-block steps along the bearing
+	 * until the whole body fits. The mark never follows a running player. */
+	private LeapArc localArc(ServerLevel level,Vec3 chosen,double lift,int ticks) {
+		var a=position();
+		double length=a.subtract(chosen).horizontalDistance();
+		for(double reach=length;reach>1;reach-=.5){
+			var end=floor(a.lerp(chosen,reach/length));
+			if(Math.abs(end.y-a.y)>4)continue;
+			var plan=new LeapArc(a,end,lift,ticks);
+			if(plan.clear(level,this))return plan;
 		}
-		long into = s - tell;
-		if (into == 0) {
-			from = position();
-			noPhysics = true;
-			playSound(SoundEvents.PHANTOM_SWOOP, 1.6F, 0.5F);
-		}
-		if (into < SandmawRules.GULP_PLUNGE) {
-			double t = (into + 1) / (double) SandmawRules.GULP_PLUNGE;
-			Vec3 at = from.lerp(spot, t).add(0, Math.sin(t * Math.PI) * 2, 0);
-			setPos(at.x, at.y, at.z);
-			setDeltaMovement(Vec3.ZERO);
-			face(dir);
-			return;
-		}
-		noPhysics = false;
-		setPos(spot.x, spot.y, spot.z);
+		return new LeapArc(a,a,0,ticks);
+	}
+
+	private void obstructed(ServerLevel level,boolean breach) {
+		noPhysics=false;
+		again=false;
 		setDeltaMovement(Vec3.ZERO);
+		pose(breach?SandmawRules.BEACHED:SandmawRules.CHOKING,0,
+			breach?SandmawRules.BEACHED_TICKS:SandmawRules.CHOKING_TICKS);
+		playSound(SoundEvents.RAVAGER_STUNNED,1.45F,.57F);
+		sand(level,position(),24,1,.12);
+	}
+
+	private void bitePrint(ServerLevel level,int life,boolean hit) {
+		Omen.MAW.field(level,spot,0,SandmawRules.GULP_RADIUS,Height.FULL,0xF99859,life,hit);
+		Omen.DUNE.field(level,spot,SandmawRules.GULP_RADIUS,SandmawRules.GULP_SPLASH,Height.FULL,
+			0xFFCE83,life,hit);
+	}
+
+	private void gulp(ServerLevel level,@Nullable LivingEntity target) {
+		long into=since()-tell();
+		face(dir);
+		if(into<0){
+			hold();
+			if(into%6==0)playSound(SoundEvents.CAMEL_EAT,1.4F,.55F);
+			if(into==-5)playSound(SoundEvents.RAVAGER_ROAR,1.6F,.9F);
+			return;
+		}
+		if(into==0){
+			noPhysics=true;
+			playSound(SoundEvents.PHANTOM_SWOOP,1.6F,.5F);
+		}
+		if(arc==null || !arc.advance(level,this,(int)into+1)){
+			obstructed(level,false);
+			return;
+		}
+		if(into<SandmawRules.GULP_PLUNGE)return;
+		noPhysics=false;
+		bitePrint(level,7,true);
 		playSound(SoundEvents.RAVAGER_ATTACK, 1.8F, 0.5F);
 		playSound(groundSound(level, spot), 1.8F, 0.6F);
 		sand(level, spot, 30, 1.2, 0.2);
 		LivingEntity caught = null;
 		double best = Double.MAX_VALUE;
-		List<LivingEntity> near = prey(level, SandmawRules.GULP_SPLASH + 2);
+		List<LivingEntity> near = prey(level,SandmawRules.GULP_SPLASH+2).stream().filter(this::hasLineOfSight).toList();
 		for (LivingEntity victim : near) {
 			Vec3 to = victim.position().subtract(spot);
 			double across = to.horizontalDistance();
@@ -792,7 +787,6 @@ public class SandmawWyrm extends EliteMonster {
 		int pull = roused ? SandmawRules.ROUSED_SINK_PULL : SandmawRules.SINK_PULL;
 		if (s < tell) {
 			if (s % 4 == 0) {
-				ring(level, position(), SandmawRules.SINK_RADIUS, SAND, 40);
 				playSound(SoundEvents.SAND_FALL, 1.4F, 0.5F);
 			}
 			sand(level, position(), 3, 1, 0.05);
@@ -818,16 +812,13 @@ public class SandmawWyrm extends EliteMonster {
 					// Inward and round: the sand swirling down toward the jaws.
 					level.sendParticles(grit, x, getY() + 0.1, z, 0, -Math.cos(a) - Math.sin(a) * 0.6, 0.05, -Math.sin(a) + Math.cos(a) * 0.6, 0.25);
 				}
-				ring(level, position(), SandmawRules.SINK_RADIUS, SAND, 24);
 			}
 			if (s % 5 == 0) {
 				playSound(SoundEvents.SAND_BREAK, 1.6F, 0.4F + random.nextFloat() * 0.2F);
 			}
 			if (into >= pull - SandmawRules.SINK_MARK) {
-				if (s % 2 == 0) {
-					ring(level, position(), SandmawRules.SINK_JAWS, MAW, 16);
-				}
 				if (into == pull - SandmawRules.SINK_MARK) {
+					Omen.MAW.field(level,position(),0,SandmawRules.SINK_JAWS,Height.FULL,0xFFAA51,SandmawRules.SINK_MARK+1,false);
 					playSound(SoundEvents.CAMEL_EAT, 1.8F, 0.4F);
 				}
 			}
@@ -836,6 +827,7 @@ public class SandmawWyrm extends EliteMonster {
 		if (into == pull) {
 			playSound(SoundEvents.RAVAGER_ATTACK, 2F, 0.5F);
 			playSound(SoundEvents.GENERIC_EAT.value(), 1.6F, 0.4F);
+			Omen.MAW.field(level,position(),0,SandmawRules.SINK_JAWS,Height.FULL,0xFF9957,7,true);
 			sand(level, position(), 40, 1.5, 0.3);
 			for (LivingEntity victim : prey(level, SandmawRules.SINK_JAWS + 1)) {
 				Vec3 to = victim.position().subtract(position());
@@ -886,6 +878,7 @@ public class SandmawWyrm extends EliteMonster {
 					at = target.position();
 				}
 				geysers.add(new Geyser(at, level.getGameTime() + SandmawRules.GEYSER_FUSE));
+				Omen.DUNE.field(level,at,0,SandmawRules.GEYSER_RADIUS,Height.FULL,0xffce86,SandmawRules.GEYSER_FUSE+1,false);
 				sound(level, at, SoundEvents.SAND_BREAK, 1.4F, 0.6F);
 				sound(level, at, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1.2F, 0.6F);
 			}
@@ -905,12 +898,11 @@ public class SandmawWyrm extends EliteMonster {
 			Vec3 at = g.at();
 			long fuse = g.when() - now;
 			if (fuse > 0) {
-				if (fuse % 2 == 0) {
-					ring(level, at, SandmawRules.GEYSER_RADIUS, fuse <= 4 ? MAW : SAND, 10);
-				}
 				sand(level, at, 2, 0.4, 0.05);
 				return false;
 			}
+			if(fuse<0)return true;
+			Omen.DUNE.field(level,at,0,SandmawRules.GEYSER_RADIUS,Height.FULL,0xFFD495,7,true);
 			sound(level, at, SoundEvents.BREEZE_SHOOT, 1.4F, 0.6F);
 			sound(level, at, groundSound(level, at), 1.6F, 0.6F);
 			BlockParticleOption grit = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at));
@@ -932,71 +924,6 @@ public class SandmawWyrm extends EliteMonster {
 		});
 	}
 
-	// ------------------------------------------------------------------ the spines
-
-	/**
-	 * Its spines raised and rattling, the rays they will fly along scored on the ground all round, then loosed: stand in a gap.
-	 * Roused, a second volley follows down the gaps of the first, its rays marked as soon as the first has flown.
-	 */
-	private void quills(ServerLevel level) {
-		hold();
-		long s = since();
-		int tell = tell();
-		double second = quillStart + 180.0 / SandmawRules.QUILL_RAYS;
-		if (s < tell && s % 3 == 0) {
-			rays(level, quillStart, SPINE);
-		}
-		if (s < tell && s % 4 == 0) {
-			playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.4F, 0.5F + random.nextFloat() * 0.3F);
-		}
-		if (s == tell) {
-			volley(level, quillStart);
-		}
-		if (roused && s > tell && s < tell + SandmawRules.QUILL_AGAIN) {
-			if (s % 3 == 0) {
-				rays(level, second, SPINE_NEXT);
-			}
-			if (s % 4 == 0) {
-				playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.4F, 0.7F + random.nextFloat() * 0.3F);
-			}
-		}
-		if (roused && s == tell + SandmawRules.QUILL_AGAIN) {
-			volley(level, second);
-		}
-		if (left == 0) {
-			settle();
-		}
-	}
-
-	/** The rays a volley will fly along, scored on the ground. */
-	private void rays(ServerLevel level, double start, ParticleOptions mark) {
-		for (int i = 0; i < SandmawRules.QUILL_RAYS; i++) {
-			line(level, position(), ahead(start + i * 360.0 / SandmawRules.QUILL_RAYS), 1.5, SandmawRules.QUILL_LENGTH, mark, 1);
-		}
-	}
-
-	private void volley(ServerLevel level, double start) {
-		struck.clear();
-		playSound(SoundEvents.ARROW_SHOOT, 2F, 0.5F);
-		playSound(SoundEvents.ARMADILLO_ROLL, 1.6F, 0.5F);
-		for (int i = 0; i < SandmawRules.QUILL_RAYS; i++) {
-			Vec3 way = ahead(start + i * 360.0 / SandmawRules.QUILL_RAYS);
-			for (double d = 1; d <= SandmawRules.QUILL_LENGTH; d += 0.7) {
-				Vec3 p = position().add(way.scale(d));
-				level.sendParticles(ParticleTypes.CRIT, p.x, p.y + 0.9, p.z, 1, 0.05, 0.05, 0.05, 0);
-			}
-			level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.2, getZ(), 0, way.x, 0.02, way.z, 1.4);
-		}
-		for (LivingEntity victim : prey(level, SandmawRules.QUILL_LENGTH + 1)) {
-			Vec3 to = victim.position().subtract(position());
-			if (SandmawRules.quilled(yawTo(victim.position()), to.horizontalDistance(), to.y, start) && struck.add(victim.getUUID())) {
-				strike(level, victim, SandmawRules.QUILL_DAMAGE, position(), 0.5, 0.2);
-			}
-		}
-	}
-
-	// ------------------------------------------------------------------ the breach
-
 	/**
 	 * From under the sand, a furrow run out toward its prey and on past them, to breach clean out along it; fails, and returns
 	 * false, if the far end is much higher or lower than here.
@@ -1005,15 +932,19 @@ public class SandmawWyrm extends EliteMonster {
 		Vec3 to = target.position().subtract(position());
 		Vec3 way = flat(to, dir);
 		Vec3 end = floor(position().add(way.scale(SandmawRules.breachLength(to.horizontalDistance()))));
-		if (Math.abs(end.y - getY()) > 5) {
-			return false;
-		}
+		if(Math.abs(end.y-getY())>SandmawRules.BREACH_STEP)return false;
+		var course=new LeapArc(position(),end,SandmawRules.BREACH_ARC,SandmawRules.BREACH_FLIGHT);
+		if(!course.clear(level,this))return false;
 		dir = way;
 		from = position();
 		this.to = end;
 		lastBreach = true;
 		again = back;
 		pose(SandmawRules.BREACH, tell, tell + SandmawRules.BREACH_FLIGHT);
+		arc=course;
+		Omen.DUNE.path(level,from,end,1.5,Height.FULL,0xffca84,tell+SandmawRules.BREACH_FLIGHT,false);
+		Omen.MAW.field(level,from,0,SandmawRules.BREACH_BURST,Height.FULL,0xffc577,tell+1,false);
+		Omen.MAW.field(level,end,0,SandmawRules.BREACH_CRASH,Height.FULL,0xfca962,tell+SandmawRules.BREACH_FLIGHT,false);
 		face(dir);
 		playSound(SoundEvents.WARDEN_DIG, 1.6F, 0.5F);
 		return true;
@@ -1029,27 +960,7 @@ public class SandmawWyrm extends EliteMonster {
 		int tell = tell();
 		if (s < tell) {
 			hold();
-			boolean locked = s >= tell - SandmawRules.BREACH_LOCK;
-			if (!locked && target != null) {
-				Vec3 off = target.position().subtract(from);
-				Vec3 way = flat(off, dir);
-				Vec3 end = floor(from.add(way.scale(SandmawRules.breachLength(off.horizontalDistance()))));
-				if (Math.abs(end.y - from.y) <= 5) {
-					dir = way;
-					to = end;
-				}
-			}
 			face(dir);
-			if (s % 2 == 0) {
-				BlockParticleOption grit = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, from));
-				double length = to.subtract(from).horizontalDistance();
-				double reached = Math.min(length, length * (s + 4) / (double) (tell - SandmawRules.BREACH_LOCK + 4));
-				for (double d = 0; d <= reached; d += 1) {
-					Vec3 p = from.lerp(to, length < 1e-4 ? 0 : d / length);
-					level.sendParticles(grit, p.x, p.y + 0.1, p.z, 2, 0.3, 0.05, 0.3, 0.05);
-				}
-				ring(level, to, SandmawRules.BREACH_CRASH, locked ? MAW : SAND, 16);
-			}
 			if (s % 6 == 0) {
 				playSound(groundSound(level, from), 1.4F, 0.5F);
 				sound(level, from.lerp(to, 0.5), SoundEvents.SAND_STEP, 1.4F, 0.5F);
@@ -1058,6 +969,8 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		long into = s - tell;
 		if (into == 0) {
+			if(arc==null || !arc.clear(level,this)){obstructed(level,true);return;}
+			Omen.MAW.field(level,from,0,SandmawRules.BREACH_BURST,Height.FULL,0xffc577,7,true);
 			noPhysics = true;
 			surfaced();
 			playSound(SoundEvents.RAVAGER_ROAR, 2F, 0.6F);
@@ -1069,17 +982,18 @@ public class SandmawWyrm extends EliteMonster {
 				}
 			}
 		}
-		double t = Math.min(1, (into + 1) / (double) SandmawRules.BREACH_FLIGHT);
-		Vec3 at = from.lerp(to, t).add(0, Math.sin(t * Math.PI) * SandmawRules.BREACH_ARC, 0);
-		setPos(at.x, at.y, at.z);
-		setDeltaMovement(Vec3.ZERO);
+		if(arc==null || !arc.advance(level,this,(int)into+1)){
+			obstructed(level,true);
+			return;
+		}
 		face(dir);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
 			getX(), getY() + 1, getZ(), 5, 0.5, 0.8, 0.5, 0.02);
 		// Its long body trails behind it down to the furrow: whoever stands on the furrow where it passes is struck.
 		for (LivingEntity victim : prey(level, 2.5)) {
 			Vec3 off = victim.position().subtract(position());
-			if (off.horizontalDistance() <= 1.5 + victim.getBbWidth() / 2 && victim.getY() < getY() + getBbHeight()
+			if (off.horizontalDistance()<=getBbWidth()/2+victim.getBbWidth()/2
+				&& victim.getY()<getY()+getBbHeight() && victim.getY()+victim.getBbHeight()>getY()
 				&& !struck.contains(victim.getUUID())) {
 				struck.add(victim.getUUID());
 				if (strike(level, victim, SandmawRules.BREACH_PASS_DAMAGE, position(), 0, 0.5)) {
@@ -1091,7 +1005,7 @@ public class SandmawWyrm extends EliteMonster {
 			return;
 		}
 		noPhysics = false;
-		setPos(to.x, to.y, to.z);
+		Omen.MAW.field(level,to,0,SandmawRules.BREACH_CRASH,Height.FULL,0xfca962,6,true);
 		playSound(SoundEvents.RAVAGER_ATTACK, 2F, 0.5F);
 		playSound(groundSound(level, to), 2F, 0.5F);
 		sand(level, to, 50, 1.5, 0.3);
@@ -1127,35 +1041,38 @@ public class SandmawWyrm extends EliteMonster {
 	// ------------------------------------------------------------------ the thrash
 
 	/** Half beaten: coiling, then a thrash that flings everyone near it away, and it fights on roused, quicker and fiercer. */
+	private void shake(ServerLevel level) {
+		pose(SandmawRules.THRASH,18,SandmawRules.THRASH_TICKS);
+		Omen.MAW.field(level,position(),0,3.5,Height.FULL,0xffb772,19,false);
+		playSound(SoundEvents.RAVAGER_ROAR,2F,.4F);
+	}
+
 	private void thrash(ServerLevel level) {
 		hold();
-		long s = since();
-		if (s < 8 && s % 2 == 0) {
-			sand(level, position(), 10, 1, 0.1);
-		}
-		if (s == 8) {
-			roused = true;
-			entityData.set(ROUSED, true);
-			playSound(SoundEvents.RAVAGER_ROAR, 2.2F, 0.35F);
-			playSound(groundSound(level, position()), 2F, 0.5F);
-			for (LivingEntity victim : prey(level, SandmawRules.THRASH_RADIUS + 1)) {
-				Vec3 off = victim.position().subtract(position());
-				if (off.horizontalDistance() <= SandmawRules.THRASH_RADIUS && Math.abs(off.y) < 3) {
-					strike(level, victim, SandmawRules.THRASH_DAMAGE, position(), SandmawRules.THRASH_PUSH, 0.5);
-				}
+		long s=since();
+		if(s==18 || s==32){
+			boolean first=s==18;
+			if(first) {
+				posture(true);
+				Omen.DUNE.field(level,position(),3.5,SandmawRules.THRASH_RADIUS,Height.FLOOR,0xffca83,15,false);
+			}
+			var material=first?Omen.MAW:Omen.DUNE;
+			material.field(level,position(),first?0:3.5,first?3.5:SandmawRules.THRASH_RADIUS,
+				first?Height.FULL:Height.FLOOR,0xffbe82,6,true);
+			playSound(SoundEvents.RAVAGER_ROAR,1.42F,first?.4F:.57F);
+			for(var victim:prey(level,SandmawRules.THRASH_RADIUS+1)){
+				var p=victim.position().subtract(position());
+				double d=p.horizontalDistance();
+				if(Math.abs(p.y)>2.5 || !hasLineOfSight(victim))continue;
+				if(first?d<=3.5:d>=3.5 && d<=SandmawRules.THRASH_RADIUS && p.y<=.62)
+					strike(level,victim,SandmawRules.THRASH_DAMAGE,position(),SandmawRules.THRASH_PUSH,.52);
 			}
 		}
-		if (s >= 8 && s <= 20) {
-			ring(level, position(), 1 + (s - 8) / 12.0 * (SandmawRules.THRASH_RADIUS - 1), SAND, 24);
+		if(s%4==0){
+			sand(level,position(),8,1.4,.15);
+			playSound(SoundEvents.SAND_BREAK,1.4F,.5F);
 		}
-		if (s > 8 && s % 4 == 0) {
-			sand(level, position(), 12, 1.4, 0.15);
-			playSound(SoundEvents.SAND_BREAK, 1.4F, 0.5F);
-		}
-		if (left == 0) {
-			deck.clear();
-			settle();
-		}
+		if(left==0){ deck.clear(); settle(); }
 	}
 
 	// ------------------------------------------------------------------ reach, sand and sound
@@ -1181,16 +1098,6 @@ public class SandmawWyrm extends EliteMonster {
 	private static Vec3 flat(Vec3 v, Vec3 fallback) {
 		Vec3 f = new Vec3(v.x, 0, v.z);
 		return f.lengthSqr() < 1e-6 ? fallback : f.normalize();
-	}
-
-	/** The way across the ground at a yaw. */
-	private static Vec3 ahead(double yaw) {
-		double r = Math.toRadians(yaw);
-		return new Vec3(-Math.sin(r), 0, Math.cos(r));
-	}
-
-	private float yawTo(Vec3 at) {
-		return (float) Math.toDegrees(Math.atan2(-(at.x - getX()), at.z - getZ()));
 	}
 
 	private Vec3 mouth() {
@@ -1225,24 +1132,6 @@ public class SandmawWyrm extends EliteMonster {
 	private void sand(ServerLevel level, Vec3 at, int count, double spread, double speed) {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at)), at.x, at.y + 0.1, at.z, count, spread, 0.1, spread, speed);
 	}
-
-	/** A ring marked on the ground about a point. */
-	private void ring(ServerLevel level, Vec3 at, double radius, ParticleOptions mark, int count) {
-		double turn = random.nextDouble() * Math.PI * 2;
-		for (int i = 0; i < count; i++) {
-			double a = turn + i * Math.PI * 2 / count;
-			level.sendParticles(mark, at.x + Math.cos(a) * radius, at.y + 0.15, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
-		}
-	}
-
-	/** A line marked on the ground out along a way, from one distance to another. */
-	private void line(ServerLevel level, Vec3 at, Vec3 way, double near, double far, ParticleOptions mark, double step) {
-		for (double d = near; d <= far; d += step) {
-			level.sendParticles(mark, at.x + way.x * d, at.y + 0.15, at.z + way.z * d, 1, 0.05, 0, 0.05, 0);
-		}
-	}
-
-	// ------------------------------------------------------------------ out of reach under the sand
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
