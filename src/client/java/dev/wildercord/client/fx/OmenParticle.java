@@ -41,11 +41,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         PAW, CLAW, SPRUCE, SPLINTER, SHELF, CALDERA, CLINKER, BUD, ROAR,
         SHIDE, WHISKER, FAN_SUN, COAL, SUZU, SAKURA, NIGHT_EYE, SABLE,
         MORTAR, MERLON, FRAY, PLUME_RIBBON, TALON, PINION, DAYBREAK, LAURELS,
-        WOUND, IRIS, NOTCH, DOUBLOON, CLOISTER, TABLET, SILVERING, SPLINTER_GLASS;
+        WOUND, IRIS, NOTCH, DOUBLOON, CLOISTER, TABLET, SILVERING, SPLINTER_GLASS,
+        SWARD, BURNT_TUFT, TURN_SOD, PADS, BERRY, SWORDLEAF, TURF, BUCKLE, SPRAY, ECHO, SPRINT, SPEARPOINT;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private enum Surface {
-        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE, COURT, PROCESSION;
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE, COURT, PROCESSION, GROVE;
         static Surface forOmen(Omen material) {
             return switch(material) {
                 case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
@@ -64,6 +65,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 case PAPER, HEARTH, SUZU, NIGHTFALL -> SHRINE;
                 case KEEP, PENNON, SQUALL, AURORA -> COURT;
                 case FISSURE, PLUNDER, VOTIVE, REFLECTION -> PROCESSION;
+                case MOWN, ROOTCUT, TAILSPIN, PAWFALL, RETRIEVE, CLOD, COLLAR, BAY, SCENT, FLANK -> GROVE;
                 case GRAVE, LANTERN, APPARITION -> HAUNTED;
                 case GALE, SAND, ASH -> DRAFT;
                 default -> NATURAL;
@@ -142,6 +144,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case PLUNDER -> 0x984127;
             case VOTIVE -> 0x0c8779;
             case REFLECTION -> 0x5255b5;
+            case MOWN, TAILSPIN, PAWFALL, SCENT -> 0x1cc584;
+            case ROOTCUT, CLOD -> 0xb57339;
+            case RETRIEVE, COLLAR -> 0xe49736;
+            case BAY, FLANK -> 0x3dbacf;
             default -> color;
         });
         hot=0xffffff-(((0xfefefe-(color&0xfefefe))>>1)&0x7f7f7f);
@@ -184,12 +190,15 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         centre=origin.add(axis.scale(.5));
         radius=Omen.valid(option)?option.width()+axis.length()*.5+5:0;
         int cap=quiet?66:MagicQuality.others==MagicQuality.Level.BALANCED?164:226;
+        if(surface==Surface.GROVE && lifetime<=6)cap=Math.min(cap,quiet?32:76);
+        if(material==Omen.SCENT && lifetime>30)cap=quiet?9:18;
         var sites=OmenScatter.sites(option,cap);
         var sampled=new ArrayList<Spot>(sites.size());
         var mc=Minecraft.getInstance();
         boolean solid=switch(material) {
             case MAGMA, RIVET, SLAG, PINCER, VENT, FAULT, KILN, CINDER, ANVIL, CHAIN, ASH, BONE, GRAVE, ICE,
-                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST, KEEP, SQUALL, FISSURE, PLUNDER -> true;
+                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST, KEEP, SQUALL, FISSURE, PLUNDER,
+                ROOTCUT, CLOD, TAILSPIN, PAWFALL -> true;
             default -> false;
         };
         int i=0;
@@ -348,6 +357,108 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     float d=cycle(p.seed+time*.091F);
                     face(out,Print.SPARK,GlowLayers.GLOW,px-c*d*w,top+h+lift*d*.25F,pz-s*d*w,
                         time*.2F+p.seed,.048F+.055F*d,hot,alpha);
+                }
+            }
+            case GROVE -> {
+                // The cut grass bends towards the blade. A throw leaves
+                // silver seed heads, a landing presses the turf down, and
+                // the bark runs away from him in moving folds of grass.
+                float faceDir=Mth.HALF_PI-direction;
+                float size=Math.min(.86F,w);
+                int pale=safe(0xcdffec);
+                int collar=safe(0xffbd4e);
+                int sod=safe(0x417351);
+                float flick=cycle(p.seed*3.1F+time*.069F);
+                boolean paw=material==Omen.PAWFALL || material==Omen.SCENT;
+                boolean earthy=material==Omen.ROOTCUT || material==Omen.CLOD;
+                Print ground=switch(material){
+                    case PAWFALL,SCENT -> Print.PADS;
+                    case ROOTCUT,CLOD -> Print.TURF;
+                    case MOWN,TAILSPIN -> Print.SWARD;
+                    case BAY -> Print.ECHO;
+                    case RETRIEVE -> Print.SWORDLEAF;
+                    case COLLAR -> Print.POOL;
+                    default -> Print.SPRINT;
+                };
+                float rotation=material==Omen.TAILSPIN?faceDir+time*.085F:
+                    paw && !strip?faceDir+.11F*oscillation:strip?faceDir:angle;
+                float scale=size*(paw?.92F:earthy?.94F:1.11F);
+                flat(out,ground,GlowLayers.DARK,x,top+.012F,z,rotation,scale*1.03F,shadow,alpha*.86F);
+                flat(out,ground,GlowLayers.GLOW,x,top+.026F,z,rotation,scale,
+                    earthy && p.seed<.42F?collar:gleam,alpha*(.45F+.47F*t));
+                if(high)flat(out,ground,GlowLayers.GLOW,x,top+.032F,z,rotation,scale,pale,light,true);
+                if(!sprout && !(p.rim && p.seed<(quiet?.27F:.46F)))break;
+                float hue=light*(.63F+.29F*t);
+                float offset=blast*size*.92F;
+                float h=top+lift*(.07F+.27F*t+.22F*crest+.24F*blast);
+                float s0=Math.min(size*.61F,lift*.5F);
+                switch(material){
+                    case TAILSPIN, MOWN -> {
+                        boolean circle=material==Omen.TAILSPIN;
+                        float bend=(circle?.84F:.48F)*oscillation+(circle?.31F:.59F)*t;
+                        float d=(circle?.64F:.38F)*size*(flick-.31F);
+                        float px=x-s*d+c*offset,pz=z+c*d+s*offset;
+                        float y0=top+s0*.67F+.16F*flick;
+                        face(out,Print.BURNT_TUFT,Layer.TRANSLUCENT,x,y0,z,bend,s0,sod,alpha);
+                        face(out,Print.BURNT_TUFT,GlowLayers.GLOW,x,y0,z,bend,s0,gleam,hue);
+                        if(!quiet)face(out,Print.SWARD,GlowLayers.GLOW,px,y0+.21F*flick,pz,
+                            -bend+.51F,s0*(.31F+.64F*flick),pale,alpha*(1-flick));
+                    }
+                    case CLOD, ROOTCUT -> {
+                        float push=material==Omen.CLOD?.18F+.25F*oscillation:.33F*t;
+                        float y0=h+lift*blast*.62F;
+                        float lean=push+time*.051F+p.angle*.16F;
+                        face(out,Print.TURN_SOD,Layer.TRANSLUCENT,x+c*push,y0,z+s*push,
+                            lean,s0*1.1F,safe(0x956341),alpha);
+                        face(out,Print.TURN_SOD,GlowLayers.GLOW,x+c*push,y0,z+s*push,
+                            lean,s0*1.1F,p.seed>.6F?color:collar,hue);
+                        if(!quiet)face(out,Print.BURNT_TUFT,Layer.TRANSLUCENT,x,top+s0*.72F,z,
+                            -.21F*oscillation,s0,safe(0x83c96a),alpha);
+                    }
+                    case PAWFALL, SCENT -> {
+                        boolean run=material==Omen.SCENT;
+                        float thrust=run?flick*t:1-t;
+                        float drift=(run?-.47F:.36F)*thrust+offset;
+                        float y0=top+s0*.76F+thrust*thrust*.36F;
+                        float px=x+c*drift,pz=z+s*drift;
+                        float roll=oscillation*.16F+(run?.57F:0);
+                        face(out,run?Print.SPRINT:Print.BERRY,Layer.TRANSLUCENT,
+                            px,y0,pz,roll,s0,run?color:sod,alpha);
+                        face(out,run?Print.SPRINT:Print.BERRY,GlowLayers.GLOW,
+                            px,y0,pz,roll,s0,pale,hue);
+                        if(!quiet && !run)face(out,Print.PADS,GlowLayers.GLOW,x,top+.18F+lift*(1-t),z,
+                            .26F*oscillation,s0*.79F,gleam,alpha*(1-t));
+                    }
+                    case COLLAR -> {
+                        float height=top+lift*(.12F+1.34F*flick*(1-flick)+t*.61F);
+                        float sway=oscillation*.5F;
+                        if(p.seed<.21F){
+                            face(out,Print.BUCKLE,Layer.TRANSLUCENT,x,h,z,sway,s0,collar,alpha);
+                            face(out,Print.BUCKLE,GlowLayers.GLOW,x,h,z,sway,s0,collar,light);
+                        }
+                        face(out,Print.SPRAY,GlowLayers.GLOW,x+c*flick*.32F,height,z+s*flick*.32F,
+                            sway,s0*(.68F-.39F*flick),pale,alpha);
+                    }
+                    case BAY -> {
+                        float wind=cycle(flick+p.wave);
+                        float y0=top+(.37F*lift+.24F)*Mth.sin(wind*Mth.PI);
+                        float at=.44F*wind;
+                        face(out,Print.ECHO,GlowLayers.GLOW,x+c*at,y0,z+s*at,
+                            oscillation*.11F,s0*(.77F+.53F*wind),pale,alpha);
+                        face(out,Print.BURNT_TUFT,Layer.TRANSLUCENT,x,top+s0*.7F,z,
+                            -.71F*wind,s0,safe(0x86dc9c),alpha);
+                    }
+                    case RETRIEVE, FLANK -> {
+                        boolean launch=material==Omen.FLANK;
+                        float rise=launch?flick*1.21F:t*.39F;
+                        float pitch=launch?oscillation*.27F:(-1.1F+.22F*oscillation);
+                        var sprig=launch?Print.SPEARPOINT:Print.SWORDLEAF;
+                        face(out,sprig,Layer.TRANSLUCENT,x,h+rise,z,pitch,s0,pale,alpha);
+                        face(out,sprig,GlowLayers.GLOW,x,h+rise,z,pitch,s0,color,hue);
+                        if(!quiet)face(out,Print.SPARK,GlowLayers.GLOW,x,h+rise+s0,z,-time*.08F,
+                            s0*.39F,collar,alpha*(1-flick));
+                    }
+                    default -> {}
                 }
             }
             case PROCESSION -> {

@@ -30,7 +30,8 @@ public enum Omen {
     TAIGA, CLAW, CALDERA, WILLOW, HOARFROST,
     PAPER, HEARTH, SUZU, NIGHTFALL,
     KEEP, PENNON, SQUALL, AURORA,
-    FISSURE, PLUNDER, VOTIVE, REFLECTION;
+    FISSURE, PLUNDER, VOTIVE, REFLECTION,
+    MOWN, ROOTCUT, TAILSPIN, PAWFALL, RETRIEVE, CLOD, COLLAR, BAY, SCENT, FLANK;
 
     private static final Omen[] BY_ID=values();
     public static Omen material(LightOption packet) {

@@ -180,3 +180,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | trial-forms | passed | 114 | `c1a93775-ba63-46a9-a9a7-50c85e971e16` |
 | `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | coop-trials | passed | 71 | `3d91c1c5-b971-4b49-9fdf-41c02f43ceb8` |
 | `9b0278d51a0fda2815109b4c2bbc48b468d5199d` | objective-forms | passed | 75 | `6b3f26cc-d8c5-4068-8279-974b4e0f63fc` |
+| `c9862f495bc24eb1926e8be90efc84b9317686c4` | trial-steel | passed | 61 | `720b4098-2bb0-4a58-aebc-9fbe87edb336` |
+| `c9862f495bc24eb1926e8be90efc84b9317686c4` | coop-trials | passed | 72 | `5e70d67b-7cea-4cfa-a0b9-360a05794edc` |

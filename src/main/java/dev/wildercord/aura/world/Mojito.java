@@ -4,7 +4,6 @@ import dev.wildercord.cast.MoveDeck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -56,7 +55,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 	private static final EntityDataAccessor<Vector3fc> SWORD=SynchedEntityData.defineId(Mojito.class,EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Boolean> THROWN=SynchedEntityData.defineId(Mojito.class,EntityDataSerializers.BOOLEAN);
 	/** Dirt, and the stars round his head when he is dizzy. */
-	private static final DustParticleOptions EARTH=new DustParticleOptions(0x6B4A2B,1.6F),STAR=new DustParticleOptions(0xFFE066,1.1F),SHADOW=new DustParticleOptions(0x1A1A22,1.8F);
+	private static final DustParticleOptions EARTH=new DustParticleOptions(0x6B4A2B,1.6F),STAR=new DustParticleOptions(0xFFE066,1.1F);
 	private static final EntityDimensions CURLED=EntityDimensions.scalable(3.6F,2.6F).withEyeHeight(2.0F),STANDING=EntityDimensions.scalable(3.6F,5.0F).withEyeHeight(4.4F);
 	/** His magic: mint green. */
 	private static final DustParticleOptions MINT=new DustParticleOptions(0x7CFFB2,1.5F),MINT_SMALL=new DustParticleOptions(0x7CFFB2,.8F);
@@ -385,6 +384,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			case MojitoRules.ZOOMIES->{zoomStruck.clear();dashAt=-1;pose(move,0,MojitoRules.ZOOM_TELL);bark(level,2F,.75F);}
 			default->{}
 		}
+		MojitoWake.brace(level,move,position(),ahead(aim),tell());
 	}
 	/** Done with {@code move}: wild, maybe straight on into another blow; otherwise spent for {@code recover} ticks, longer after a run. */
 	private void after(ServerLevel level,int move,int recover){
@@ -448,11 +448,12 @@ public final class Mojito extends PathfinderMob implements Enemy {
 		if(el<tell-3 && target!=null){turn(yawTo(target.position()),6);aim=getYRot();}
 		face(aim);
 		if(el<tell){
-			if(el>=tell-8 && el%2==0)for(double r=1;r<=MojitoRules.CHOP_LENGTH;r+=1){var at=bladeAt(0,r);level.sendParticles(MINT_SMALL,at.x,at.y,at.z,1,.1,0,.1,0);}
+			if(el%3==1 || el==tell-3)MojitoWake.chop(level,position(),ahead(aim),tell-(int)el);
 			return;
 		}
 		long k=el-tell;
 		if(k==0){
+			MojitoWake.split(level,position(),ahead(aim),false);
 			var at=bladeAt(0,MojitoRules.CHOP_LENGTH*.6);
 			sound(level,at,SoundEvents.ANVIL_LAND,1.4F,.5F);sound(level,at,SoundEvents.MACE_SMASH_GROUND_HEAVY,2F,.7F);
 			for(double r=1;r<=MojitoRules.CHOP_LENGTH;r+=.75){
@@ -464,12 +465,12 @@ public final class Mojito extends PathfinderMob implements Enemy {
 		}else if(k<MojitoRules.CHOP_CRACK){
 			// The crack creeping on past the blade, the ground splitting along it.
 			double r=MojitoRules.CHOP_LENGTH+(MojitoRules.CRACK_LENGTH-MojitoRules.CHOP_LENGTH)*k/(double)MojitoRules.CHOP_CRACK;
-			for(double x=MojitoRules.CHOP_LENGTH;x<=r;x+=1){var p=bladeAt(0,x);level.sendParticles(MINT_SMALL,p.x,p.y-.2,p.z,1,.2,0,.2,0);}
 			var tip=bladeAt(0,r);
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK,tip.x,tip.y,tip.z,4,.3,.1,.3,.05);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,tip)),tip.x,tip.y,tip.z,3,.3,.05,.3,.05);
 			if(k%2==1)sound(level,tip,SoundEvents.ROOTED_DIRT_BREAK,1.2F,.6F+k*.05F);
 		}else if(k==MojitoRules.CHOP_CRACK){
+			MojitoWake.split(level,position(),ahead(aim),true);
 			var mid=bladeAt(0,(MojitoRules.CHOP_LENGTH+MojitoRules.CRACK_LENGTH)/2);
 			sound(level,mid,SoundEvents.GRAVEL_BREAK,2F,.5F);sound(level,mid,SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),2F,.7F);
 			for(double x=MojitoRules.CHOP_LENGTH;x<=MojitoRules.CRACK_LENGTH;x+=1){
@@ -504,6 +505,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 		var drift=target==null?Vec3.ZERO:target.position().subtract(position()).multiply(1,0,1);
 		drift=drift.length()>3?drift.normalize().scale(MojitoRules.CHASE_DRIFT):Vec3.ZERO;
 		move(MoverType.SELF,new Vec3(drift.x,-.3,drift.z));setDeltaMovement(Vec3.ZERO);
+		if(k%5==0)MojitoWake.spin(level,position());
 		// Round often enough to come by everyone again.
 		if(k%10==1)struck.clear();
 		if(k%5==1)sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.6F,.7F+random.nextFloat()*.2F);
@@ -543,8 +545,9 @@ public final class Mojito extends PathfinderMob implements Enemy {
 		if(el<tell){
 			still();
 			if(el%4==0)level.sendParticles(ParticleTypes.POOF,getX(),getY()+.2,getZ(),6,1,.1,1,.03);
-			if(el%2==0)ring(level,landing,MojitoRules.POUNCE_RADIUS,SHADOW,20);
-			else ring(level,landing,MojitoRules.POUNCE_RADIUS*(1-el/(double)tell),MINT_SMALL,12);
+			long lock=tell-MojitoRules.POUNCE_LOCK;
+			if(el==lock)MojitoWake.paw(level,landing,MojitoRules.POUNCE_LOCK+n+1,false);
+			else if(el<lock && el%3==1)MojitoWake.paw(level,landing,4,false);
 			return;
 		}
 		if(el==tell){
@@ -557,21 +560,17 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			double vy=1.2*(1-2.0*k/(n-1));
 			move(MoverType.SELF,new Vec3(leapStep.x,vy,leapStep.z));setDeltaMovement(Vec3.ZERO);
 			level.sendParticles(MINT,getX(),getY()+2.5,getZ(),3,1,1,1,0);
-			ring(level,landing,MojitoRules.POUNCE_RADIUS,SHADOW,16);
 			return;
 		}
 		move(MoverType.SELF,new Vec3(0,-3,0));setDeltaMovement(Vec3.ZERO);
 		var at=position();
+		MojitoWake.paw(level,at,7,true);
 		sound(level,at,SoundEvents.MACE_SMASH_GROUND_HEAVY,2.2F,.7F);sound(level,at,SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),1.6F,.6F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.2,at.z,40,2,.2,2,.15);
 		level.sendParticles(ParticleTypes.END_ROD,at.x,at.y+.3,at.z,16,1.2,.2,1.2,.08);
 		for(var p:prey(level))if(MojitoRules.lands(p.getX()-at.x,p.getY()-at.y,p.getZ()-at.z))hit(level,p,MojitoRules.POUNCE_DAMAGE,1.4,at,.5);
 		waves.add(new Wave(at,MojitoRules.WAVE_SPEED,MojitoRules.WAVE_REACH,MojitoRules.WAVE_DAMAGE,MojitoRules.WAVE_LIFT,level.getGameTime()));
 		after(level,MojitoRules.POUNCE,MojitoRules.POUNCE_RECOVER);
-	}
-	/** A ring of {@code n} motes of {@code dust} at radius {@code r} round {@code at}, just off the ground. */
-	private void ring(ServerLevel level,Vec3 at,double r,ParticleOptions dust,int n){
-		for(int i=0;i<n;i++){double a=i*Math.PI*2/n;level.sendParticles(dust,at.x+Math.cos(a)*r,at.y+.15,at.z+Math.sin(a)*r,1,0,0,0,0);}
 	}
 	/** The rings of magic running out along the ground, catching whoever is standing as they pass, until they run out. */
 	private void waves(ServerLevel level){
@@ -583,11 +582,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			double r0=(now-w.born-1)*w.speed,r1=(now-w.born)*w.speed;
 			if(r0>w.max){it.remove();continue;}
 			var at=new Vec3(w.x,w.y,w.z);
-			int n=Math.max(12,(int)(r1*5));
-			for(int i=0;i<n;i++){
-				double a=i*Math.PI*2/n,x=w.x+Math.cos(a)*r1,z=w.z+Math.sin(a)*r1;
-				level.sendParticles(i%3==0?ParticleTypes.ELECTRIC_SPARK:MINT,x,w.y+.25,z,1,.05,.05,.05,0);
-			}
+			MojitoWake.wave(level,at,r0,r1);
 			if((now-w.born)%3==0)sound(level,at,SoundEvents.AMETHYST_BLOCK_CHIME,.9F,.6F+(float)(r1/w.max)*.6F);
 			for(var p:prey){
 				if(w.struck.contains(p.getUUID()))continue;
@@ -607,6 +602,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			still();
 			if(el<=tell-MojitoRules.FETCH_LOCK && target!=null)turn(yawTo(target.position()),10);
 			aim=getYRot();face(aim);
+			if(el%4==1 || el==tell-MojitoRules.FETCH_LOCK)MojitoWake.rush(level,position(),ahead(aim),true);
 			if(el%4==0){var h=head();level.sendParticles(MINT,h.x,h.y-.6,h.z,3,.8,.2,.8,0);}
 			if(el%5==0)sound(level,head(),voice().pantSound().value(),1.2F,1.1F);
 			return;
@@ -719,6 +715,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			var flat=to.subtract(from).multiply(1,0,1);
 			if(flat.length()>MojitoRules.DIG_RANGE){flat=flat.normalize().scale(MojitoRules.DIG_RANGE);to=new Vec3(from.x+flat.x,to.y,from.z+flat.z);}
 			to=floor(level,to);
+			MojitoWake.clod(level,to,false);
 			clods.add(new Clod(from,to,level.getGameTime(),3+.25*flat.length()));
 			sound(level,from,SoundEvents.ROOTED_DIRT_BREAK,1.6F,.7F+random.nextFloat()*.2F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.DIRT.defaultBlockState()),from.x,from.y,from.z,10,.4,.3,.4,.15);
@@ -744,9 +741,9 @@ public final class Mojito extends PathfinderMob implements Enemy {
 				var at=c.from().lerp(to,t).add(0,c.peak()*4*t*(1-t),0);
 				level.sendParticles(dirt,at.x,at.y,at.z,3,.2,.2,.2,0);
 				level.sendParticles(EARTH,at.x,at.y,at.z,1,.15,.15,.15,0);
-				ring(level,to,MojitoRules.DIG_RADIUS*(1+(1-t)*.8),(now-c.born())%2==0?EARTH:MINT_SMALL,10);
 				continue;
 			}
+			MojitoWake.clod(level,to,true);
 			sound(level,to,SoundEvents.GRAVEL_BREAK,1.6F,.6F+random.nextFloat()*.2F);sound(level,to,SoundEvents.ROOTED_DIRT_FALL,1.4F,.6F);
 			level.sendParticles(dirt,to.x,to.y+.3,to.z,24,.6,.3,.6,.15);
 			level.sendParticles(ParticleTypes.POOF,to.x,to.y+.3,to.z,6,.5,.2,.5,.02);
@@ -828,7 +825,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			sound(level,position(),SoundEvents.WOLF_SHAKE,2.4F,.5F);sound(level,position(),SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),1.8F,.7F);
 			level.sendParticles(ParticleTypes.SPLASH,getX(),getY()+3,getZ(),80,2.5,1.5,2.5,.4);
 			level.sendParticles(ParticleTypes.POOF,getX(),getY()+2,getZ(),30,2,1,2,.15);
-			ring(level,position(),MojitoRules.SHAKE_RADIUS,MINT,32);
+			MojitoWake.shake(level,position());
 			double r=MojitoRules.SHAKE_RADIUS;
 			for(var p:prey(level))if(p.distanceToSqr(getX(),p.getY(),getZ())<=r*r && Math.abs(p.getY()-getY())<5)
 				hit(level,p,MojitoRules.SHAKE_DAMAGE,MojitoRules.SHAKE_PUSH,position(),MojitoRules.SHAKE_LIFT);
@@ -911,13 +908,13 @@ public final class Mojito extends PathfinderMob implements Enemy {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),getX(),getY()+.2,getZ(),6,1,.1,1,.15);
 				if(d%2==0)sound(level,position(),SoundEvents.GRAVEL_HIT,1.6F,.6F);
 				var f=ahead(aim);
-				for(double r=2;r<=MojitoRules.DASH_SPEED*run;r+=1.5){var at=position().add(f.scale(r));level.sendParticles(MINT_SMALL,at.x,at.y+.2,at.z,1,.1,0,.1,0);}
+				if(d%3==0)MojitoWake.rush(level,position(),f,false);
 				if(d==skid-1)dashStep=f.scale(MojitoRules.DASH_SPEED);
 			}else if(d<skid+run && !(d>skid && horizontalCollision)){
 				face(aim);
 				move(MoverType.SELF,new Vec3(dashStep.x,-.3,dashStep.z));setDeltaMovement(Vec3.ZERO);
 				if(d==skid)sound(level,position(),SoundEvents.BREEZE_WIND_CHARGE_BURST.value(),1.6F,.8F);
-				if(d%2==0){sound(level,position(),SoundEvents.WOLF_STEP.value(),1.8F,.7F);trail.add(new Spot(getX(),getY(),getZ(),now+MojitoRules.TRAIL_TICKS));}
+				if(d%2==0){sound(level,position(),SoundEvents.WOLF_STEP.value(),1.8F,.7F);MojitoWake.track(level,position());trail.add(new Spot(getX(),getY(),getZ(),now+MojitoRules.TRAIL_TICKS));}
 				level.sendParticles(ParticleTypes.CLOUD,getX(),getY()+.5,getZ(),3,.8,.2,.8,.02);
 			}else{
 				// Back round onto a circle from wherever the dash left him.
@@ -937,6 +934,7 @@ public final class Mojito extends PathfinderMob implements Enemy {
 			move(MoverType.SELF,new Vec3(step.x,-.3,step.z));setDeltaMovement(Vec3.ZERO);
 			if(el%3==0){
 				sound(level,position(),SoundEvents.WOLF_STEP.value(),1.6F,.6F+random.nextFloat()*.1F);
+				MojitoWake.track(level,position());
 				trail.add(new Spot(getX(),getY(),getZ(),now+MojitoRules.TRAIL_TICKS));
 			}
 			if(random.nextInt(25)==0)bark(level,1.6F,.8F+random.nextFloat()*.1F);

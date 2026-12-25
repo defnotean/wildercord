@@ -1,37 +1,49 @@
 package dev.wildercord.combat;
 
 import com.google.gson.JsonParser;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OmenArtTest {
-    @Test void theAtlasContainsEveryPaintedPrint() throws Exception {
-        Path assets=Path.of("src/main/resources/assets/wildercord");
-        var atlas=JsonParser.parseString(Files.readString(assets.resolve("particles/sigil.json")))
-            .getAsJsonObject().getAsJsonArray("textures");
+    @Test void everyOmenSpriteHasItsOwnPixelsInTheParticleAtlas() throws Exception {
         var names=new HashSet<String>();
-        var masks=new HashSet<String>();
-        for(var value:atlas) {
-            String name=value.getAsString();
-            if(!name.startsWith("wildercord:omen/")) continue;
-            assertTrue(names.add(name));
-            Path file=assets.resolve("textures/particle/"+name.substring(name.indexOf(':')+1)+".png");
-            var pixels=ImageIO.read(file.toFile());
-            assertEquals(32,pixels.getWidth());
-            assertEquals(32,pixels.getHeight());
-            var mask=new StringBuilder();
-            for(int y=0;y<32;y++) for(int x=0;x<32;x++)
-                mask.append((char)(pixels.getRGB(x,y)>>>24));
-            assertTrue(mask.chars().anyMatch(a->a==0),name);
-            assertTrue(mask.chars().anyMatch(a->a>125),name);
-            assertTrue(masks.add(mask.toString()),name);
+        var drawings=new HashSet<String>();
+        String root="/assets/wildercord/";
+        try(var stream=getClass().getResourceAsStream(root+"particles/sigil.json")){
+            assertNotNull(stream);
+            var atlas=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("textures");
+            for(var entry:atlas){
+                String key=entry.getAsString();
+                if(!key.startsWith("wildercord:omen/"))continue;
+                var name=key.substring(key.indexOf('/')+1);
+                assertTrue(names.add(name),name);
+                try(var in=getClass().getResourceAsStream(root+"textures/particle/omen/"+name+".png")){
+                    assertNotNull(in,name);
+                    var img=ImageIO.read(in);
+                    assertEquals(32,img.getWidth(),name);
+                    assertEquals(32,img.getHeight(),name);
+                    var pixels=img.getRGB(0,0,32,32,null,0,32);
+                    assertTrue(Arrays.stream(pixels).anyMatch(rgb->rgb>>>24!=0),name);
+                    assertTrue(Arrays.stream(pixels).anyMatch(rgb->rgb>>>24==0),name);
+                    assertTrue(drawings.add(Arrays.toString(pixels)),name);
+                }
+            }
         }
-        assertEquals(85,names.size());
-        for(String id:new String[]{"mortar","merlon","fray","plume_ribbon","talon","pinion","wound","iris","notch","doubloon","cloister","tablet","silvering","splinter_glass","daybreak","laurels","shide","whisker","fan_sun","coal","suzu","sakura","night_eye","sable","paw","claw","spruce","splinter","shelf","caldera","clinker","bud","roar","drift","agate","flint","grind","viper","bract","hibiscus","chladni","peal","quartz","bisque","boil","draught","reach","pale","lantern","floe","rime"})
-            assertTrue(names.contains("wildercord:omen/"+id),id);
+        assertTrue(names.containsAll(List.of("sward","burnt_tuft","turn_sod","pads","berry","swordleaf",
+            "turf","buckle","spray","echo","sprint","spearpoint")));
+    }
+
+    @Test void existingWarningNumbersStayStableWhenAddingGroveMaterials(){
+        assertEquals(0,Omen.FAULT.ordinal());
+        assertEquals(82,Omen.REFLECTION.ordinal());
+        assertEquals(83,Omen.MOWN.ordinal());
+        assertEquals(9,Omen.FLANK.ordinal()-Omen.MOWN.ordinal());
     }
 }

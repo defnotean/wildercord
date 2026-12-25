@@ -758,6 +758,109 @@ def make(name):
         spot(24,24)
         spot(27,22)
         spot(4,7)
+    elif name == "sward":
+        # Wind lays long pieces of cut grass over each other.
+        for i in range(7):
+            x,y=1+(3*i)%16,5+i*4
+            blade=[(x,y),(x+8,y-2),(x+15,y-5),(x+10,y),(x+4,y+1)]
+            poly(blade,119+i*11,182)
+            stroke([blade[0],blade[1],blade[2]],237,1)
+        stroke([(2,24),(8,21),(17,19),(26,13),(29,9)],255,1)
+    elif name == "burnt_tuft":
+        for x,y,ex,ey,brightness in [(5,27,0,9,104),(11,29,8,2,147),(20,28,30,3,192),
+                                      (17,28,17,6,218),(23,27,30,15,178)]:
+            mid=((x+ex)//2,(y+ey)//2)
+            poly([(x,y),(mid[0]-2,mid[1]),(ex,ey),(mid[0]+2,mid[1]+1),(x+3,y)],brightness)
+            stroke([(x,y-2),mid,(ex,ey)],245)
+        stroke([(4,22),(14,19),(22,14),(28,7)],255,2)
+        for x,y in ((24,7),(17,2),(4,15)):
+            spot(x,y)
+    elif name == "turn_sod":
+        poly([(3,14),(8,7),(20,7),(28,15),(25,22),(16,28),(6,24)],94)
+        poly([(6,15),(8,8),(18,6),(27,14),(18,17),(13,21)],185)
+        poly([(5,15),(18,9),(25,13),(18,15),(13,19)],226)
+        for x,y in [(7,9),(12,5),(15,7),(21,6)]:
+            stroke([(x+6,y+4),(x+3,y),(x,y-1)],255,2)
+        for x,y in [(7,17),(16,20),(23,17),(12,21)]:
+            stroke([(x,y),(x+2,y+1),(x,y+4),(x+2,y+7)],164)
+    elif name == "pads":
+        # A broad central heel and four individually angled toes.
+        for x,y,w,dy in [(3,11,5,2),(10,4,5,0),(18,3,5,-1),(25,10,5,-2)]:
+            poly([(x,y+2),(x+1,y),(x+w-1,y+1),(x+w,y+5),(x+w-2,y+8),
+                  (x+1,y+7),(x-1,y+4)],211)
+            stroke([(x,y+2),(x+2,y+1),(x+w-1,y+2)],255)
+            spot(x+w//2-dy,y-2,1,242)
+        poly([(4,25),(6,21),(11,19),(14,13),(18,13),(20,17),(26,21),
+              (27,26),(25,29),(16,27),(7,29)],190)
+        stroke([(5,26),(8,22),(13,19),(15,15),(18,15),(20,19),(25,22),(26,25)],255,2)
+        stroke([(10,25),(16,23),(22,25)],126)
+    elif name == "berry":
+        # A wild berry stem with two leaves turned skyward.
+        stroke([(6,28),(16,18),(18,8),(24,3)],201,2)
+        poly([(15,18),(6,14),(2,7),(10,7),(15,12)],166)
+        poly([(16,17),(21,9),(30,6),(29,11),(23,18)],196)
+        stroke([(5,9),(14,16),(26,10)],255)
+        for x,y in [(22,22),(15,24),(20,26)]:
+            box((x-2,y-2,x+3,y+3),177)
+            spot(x-1,y-1,2,255)
+    elif name == "swordleaf":
+        poly([(9,18),(14,10),(20,6),(30,1),(25,12),(18,17),(12,21)],192)
+        stroke([(9,18),(15,10),(28,3)],251,2)
+        stroke([(11,20),(27,5)],136,2)
+        stroke([(12,21),(21,15),(28,6)],244)
+        stroke([(3,14),(8,17),(14,24),(16,29)],204,3)
+        stroke([(4,28),(12,20)],255,2)
+        spot(2,26,4,227)
+        spot(9,19,4,250)
+    elif name == "turf":
+        for points in [[(0,19),(6,13),(9,6),(15,8),(18,2)],
+                       [(7,30),(9,23),(16,17),(22,21),(31,13)],
+                       [(15,30),(20,26),(27,26)],[(16,17),(17,12),(26,5)]]:
+            stroke(points,102,4)
+            stroke([(x,y-1) for x,y in points],226,2)
+        for x,y in ((2,10),(13,14),(20,3),(28,23),(25,10)):
+            box((x,y,x+3,y+2),147,211)
+            spot(x,y,2,246)
+    elif name == "buckle":
+        for r,l,w in [(12,88,5),(11,205,3),(9,255,1)]:
+            pts=radial(8,lambda i:r,pi/8)
+            stroke(pts+pts[:1],l,w)
+        box((9,5,22,10),109)
+        box((11,7,20,12),224)
+        poly([(16,10),(22,16),(16,23),(10,16)],184)
+        poly([(16,12),(19,16),(13,16)],255)
+        spot(15,17,2,121)
+        stroke([(10,26),(15,28),(21,26)],255,2)
+    elif name == "spray":
+        poly([(17,1),(18,8),(25,18),(25,24),(21,29),(12,29),(7,24),(7,19),(13,12)],116,174)
+        stroke([(17,1),(14,11),(9,19),(9,23),(13,28),(18,28)],242,2)
+        stroke([(16,13),(12,19),(12,22)],255,2)
+        stroke([(19,8),(24,16),(25,22),(22,27)],207)
+        spot(19,24,3)
+        spot(6,8)
+        spot(24,3)
+    elif name == "echo":
+        for i in range(3):
+            y=4+8*i
+            stroke([(1,y+7),(8,y+5),(13,y+2),(16,y),(22,y+4),(30,y+6)],123,3)
+            stroke([(2,y+5),(9,y+3),(16,y-2),(21,y+2),(30,y+4)],242,1)
+        spot(14,27,3)
+    elif name == "sprint":
+        for s in (-1,1):
+            def q(x,y):
+                return round(15.5+s*x),y
+            poly([q(0,1),q(4,11),q(10,12),q(15,8),q(11,16),q(5,16),q(0,23)],150)
+            stroke([q(1,5),q(3,11),q(8,13),q(13,11)],238,2)
+            stroke([q(2,21),q(6,18),q(13,20)],221,2)
+            stroke([q(4,24),q(7,22)],200)
+        stroke([(16,11),(16,29)],252,2)
+    elif name == "spearpoint":
+        poly([(15,1),(22,9),(19,20),(15,29),(10,18),(9,10)],149)
+        poly([(15,2),(12,10),(15,21),(18,11)],240)
+        stroke([(3,15),(8,11),(15,2),(25,12),(29,14)],255,2)
+        stroke([(2,18),(7,20),(13,29)],217,2)
+        stroke([(19,29),(24,19),(29,18)],193,2)
+        spot(14,11,3)
     else:
         raise ValueError(name)
     return im
@@ -768,7 +871,8 @@ def export(folder):
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
              "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught "
              "drift agate flint grind viper bract hibiscus paw claw spruce splinter shelf caldera clinker bud roar "
-             "shide whisker fan_sun coal suzu sakura night_eye sable mortar merlon fray plume_ribbon talon pinion daybreak laurels wound iris notch doubloon cloister tablet silvering splinter_glass").split()
+             "shide whisker fan_sun coal suzu sakura night_eye sable mortar merlon fray plume_ribbon talon pinion daybreak laurels wound iris notch doubloon cloister tablet silvering splinter_glass "
+             "sward burnt_tuft turn_sod pads berry swordleaf turf buckle spray echo sprint spearpoint").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))
