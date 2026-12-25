@@ -1,6 +1,7 @@
 package dev.wildercord.client.fx;
 
 import dev.wildercord.cast.RuneBolt;
+import dev.wildercord.presentation.RuneStroke;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -103,6 +104,7 @@ public final class BoltComets {
 		private int gone = -1;
 		private String effects = "";
 		private boolean authored;
+        private RuneStroke[] strokes = new RuneStroke[0];
 
 		Comet(ClientLevel level, RuneBolt bolt) {
 			super(level, bolt.getX(), bolt.getY(), bolt.getZ(), SpellCircleParticle.particleSprite("sigil_beam"));
@@ -121,8 +123,13 @@ public final class BoltComets {
 			color = bolt.getEntityData().get(RuneBolt.DATA_COLOR);
 			secondary = bolt.getEntityData().get(RuneBolt.DATA_SECONDARY);
 			style = bolt.getEntityData().get(RuneBolt.DATA_STYLE);
-			effects = bolt.getEntityData().get(RuneBolt.DATA_EFFECTS);
-			authored = dev.wildercord.cast.FlightBodies.covers(effects);
+			String next = bolt.getEntityData().get(RuneBolt.DATA_EFFECTS);
+            if (!next.equals(effects)) {
+                effects = next;
+                authored = dev.wildercord.cast.FlightBodies.covers(effects);
+                strokes = java.util.Arrays.stream(next.split(",", 9)).limit(8).map(RuneStroke::of)
+                    .filter(java.util.Objects::nonNull).toArray(RuneStroke[]::new);
+            }
 		}
 
 		@Override
@@ -187,13 +194,16 @@ public final class BoltComets {
 
 		@Override
 		public void extract(QuadParticleRenderState state, Camera camera, float partial) {
-			// Authored fire flights replace the generic comet rather than layering another full comet over it.
-			if (authored) return;
+			if (authored && (strokes.length == 0 || gone >= 0)) return;
 			Vec3 cam = camera.position();
 			Vec3 head = bolt.isRemoved() ? (trail.isEmpty() ? bolt.position() : trail.peekFirst()) : bolt.getPosition(partial);
 			float fade = gone >= 0 ? Math.max(0, gone / (float) TRAIL) : Mth.clamp((age + partial) / 2F, 0, 1);
 			Vector3f h = new Vector3f((float) (head.x - cam.x), (float) (head.y - cam.y), (float) (head.z - cam.z));
-			// The trail: from the head back through the remembered positions, tapering and fading.
+			if (gone < 0 && strokes.length > 0 && h.lengthSquared() > 1.44F && h.lengthSquared() < 1024F) {
+                flight(state,h,age+partial,fade);
+            }
+            if (authored) return;
+            // The trail: from the head back through the remembered positions, tapering and fading.
 			Vector3f prev = h;
 			int i = 0;
 			Iterator<Vec3> it = trail.iterator();
@@ -236,7 +246,41 @@ public final class BoltComets {
 			}
 		}
 
-		private void ribbon(QuadParticleRenderState state, Vector3f from, Vector3f to, float w, int argb) {
+		/** Move the actual stroke vertices in the plane normal to velocity. A travelling
+         * glint picks out the next stroke while the body turns, opens or folds. */
+        private void flight(QuadParticleRenderState state, Vector3f h, float time, float alpha) {
+            var quality = bolt.getOwner() == Minecraft.getInstance().player ? MagicQuality.own : MagicQuality.others;
+            if (quality == MagicQuality.Level.MINIMAL) return;
+            Vec3 v = bolt.getDeltaMovement();
+            if (v.lengthSqr() < 1e-6) return;
+            Vec3 forward = v.normalize();
+            Vec3 right = Math.abs(forward.y) > .99 ? new Vec3(1,0,0) : forward.cross(new Vec3(0,1,0)).normalize();
+            Vec3 up = right.cross(forward);
+            RuneStroke pattern = strokes[(age / 6) % strokes.length];
+            float phase = (time % 14F) / 14F;
+            float radius = (authored ? .22F : .31F) * girth();
+            int tint = MagicQuality.safeTelegraphs ? dev.wildercord.presentation.SafeColourRules.safe(color) : color;
+            float opacity = alpha * (MagicQuality.reducedFlash ? .35F : .76F);
+            int ink = argb(opacity,hot(tint,.36F));
+            int glint = (int)(phase*pattern.lines().size());
+            int i = 0;
+            for (var line : pattern.lines()) {
+                var a = pattern.pose(line.x(),line.y(),phase);
+                var b = pattern.pose(line.endX(),line.endY(),phase);
+                Vector3f start = vertex(h,a,right,up,forward,radius);
+                Vector3f end = vertex(h,b,right,up,forward,radius);
+                ribbon(state,start,end,radius*.22F,ink);
+                if (i++ == glint) billboard(state,end,radius*.48F,argb(opacity,hot(tint,.85F)));
+            }
+        }
+
+        private static Vector3f vertex(Vector3f h, RuneStroke.Point point, Vec3 right, Vec3 up, Vec3 forward, float r) {
+            double x = point.x()*r, y = point.y()*r, z = (point.depth()-.7F)*r;
+            return new Vector3f(h).add((float)(right.x*x + up.x*y + forward.x*z),
+                (float)(right.y*x + up.y*y + forward.y*z), (float)(right.z*x + up.z*y + forward.z*z));
+        }
+
+        private void ribbon(QuadParticleRenderState state, Vector3f from, Vector3f to, float w, int argb) {
 			Vector3f d = new Vector3f(to).sub(from);
 			float length = d.length();
 			if ((argb >>> 24) < 3 || length < 1.0E-3F || w <= 0) {

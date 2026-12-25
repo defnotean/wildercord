@@ -27,7 +27,16 @@ import java.util.List;
  */
 public record SpellCircleOption(List<String> runes, int color, float radius, float yaw, float pitch, int lifetime, int rank, long sigil, int flags)
 		implements ParticleOptions {
-	/** A circle with no mastery: a monster's, a scroll's, a glyph's. */
+    /** Rank-zero stroke cues reuse the same bounded packet and particle budget as seals. */
+    public static final int TRACE = 1 << 25;
+    public static final int RELEASE = 1 << 26;
+
+    public static SpellCircleOption trace(String id, int color, float radius, boolean release) {
+        return new SpellCircleOption(List.of(id), color, radius, 0, 0, release ? 11 : 8, 0, 0L,
+            release ? RELEASE : TRACE);
+    }
+
+    /** A circle with no mastery: a monster's, a scroll's, a glyph's. */
 	public SpellCircleOption(List<String> runes, int color, float radius, float yaw, float pitch, int lifetime) {
 		this(runes, color, radius, yaw, pitch, lifetime, 0, 0L, 0);
 	}

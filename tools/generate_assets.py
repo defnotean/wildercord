@@ -327,12 +327,17 @@ def main():
     tex = ASSETS / "textures/item"
 
     # Runes.
+    import inscription_art
+    strokes = inscription_art.drawings()
+    assert set(strokes) == {r["path"] for r in runes}
     cases = []
     for r in runes:
         accent = FAMILY_COLOR[r["family"]] if r["family"] != "effect" else ELEMENT_COLOR[r["element"]]
         # Innate runes wear the Tier IV treatment (a slow pulse): they're one of a kind.
         art_tier = 4 if r["path"] in INNATE else r["tier"]
-        art = item_art.rune_icon(r["path"], r["family"], r["element"], art_tier) if item_art else stone(r["family"], accent, glyph_for(r["path"]))
+        pair = FUSED.get(r["path"])
+        partner = next((ELEMENT_COLOR[e] for e in pair if e != r["element"]), None) if pair else None
+        art = inscription_art.frames(r, art_tier, strokes[r["path"]], accent, partner)
         save(art, tex / f"rune/{r['path']}.png")
         item_model(f"rune/{r['path']}", f"rune/{r['path']}")
         cases.append({"when": f"wildercord:{r['path']}", "model": {"type": "minecraft:model", "model": f"wildercord:item/rune/{r['path']}"}})

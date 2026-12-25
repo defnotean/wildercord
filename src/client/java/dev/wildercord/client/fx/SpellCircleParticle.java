@@ -81,7 +81,9 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 	/** A secret spell's id: its circle gets a centrepiece of its own instead of the star. */
 	private final String secret;
 	private final float roundel;
-	private final Rune pattern;
+    private final dev.wildercord.presentation.RuneStroke stroke;
+    private final boolean release;
+    private final Rune pattern;
 	protected final TextureAtlasSprite line;
 	protected final TextureAtlasSprite glow;
 	/** A smooth round glow, for the big soft light behind the whole circle (the other has a sparkle and steps). */
@@ -111,7 +113,10 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 	protected SpellCircleParticle(ClientLevel level, double x, double y, double z, SpellCircleOption option) {
 		super(level, x, y, z, particleSprite("sigil_band"));
 		this.color = (MagicQuality.safeTelegraphs ? dev.wildercord.presentation.SafeColourRules.safe(option.color()) : option.color()) & 0xFFFFFF;
-		this.baseColor = this.color;
+        release = option.flags() == SpellCircleOption.RELEASE;
+        stroke = option.rank() == 0 && (release || option.flags() == SpellCircleOption.TRACE) && option.runes().size() == 1
+            ? dev.wildercord.presentation.RuneStroke.of(option.runes().getFirst()) : null;
+        this.baseColor = this.color;
 		this.look = option.rank() > 0 ? new MasteryAttachments.Look(0, option.rank(), option.sigil(), option.flags()) : MasteryAttachments.Look.NONE;
 		if (option.rank() > 0) {
 			settle(this.look);
@@ -276,8 +281,32 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 		return ((r + Math.round((255 - r) * t)) << 16) | ((g + Math.round((255 - g) * t)) << 8) | (b + Math.round((255 - b) * t));
 	}
 
-	@Override
-	public void extract(QuadParticleRenderState state, Camera camera, float partial) {
+    private void trace(float t, float alpha) {
+        float r = radius * (release ? .52F + .68F * t : 1.12F - .42F * t);
+        float progress = release ? 1 : Math.min(1, t * 1.65F);
+        float fade = MagicQuality.reducedFlash ? .38F : .78F;
+        float start = release ? Math.max(0, (t - .44F) / .56F) * stroke.lines().size() : 0;
+        float end = progress * stroke.lines().size();
+        float phase = release ? .25F + .55F*t : t*.25F;
+        int ink = argb(alpha * fade, lighter(color,.32F));
+        int i = 0;
+        for (var segment : stroke.lines()) {
+            float lo = Math.max(0, start - i), hi = Math.min(1, end - i);
+            i++;
+            if (hi <= lo) continue;
+            var a = stroke.pose(segment.x(),segment.y(),phase);
+            var b = stroke.pose(segment.endX(),segment.endY(),phase);
+            float x = Mth.lerp(hi,a.x(),b.x()) * r, y = Mth.lerp(hi,a.y(),b.y()) * r;
+            line(Mth.lerp(lo,a.x(),b.x())*r, Mth.lerp(lo,a.y(),b.y())*r,
+                x, y, r*.055F, ink, .01F);
+            if (hi < 1 || (release && lo > 0)) {
+                piece(glow,x,y,0,r*.2F,argb(alpha*fade,color),.012F);
+            }
+        }
+    }
+
+    @Override
+    public void extract(QuadParticleRenderState state, Camera camera, float partial) {
 		float alpha = fade(partial);
 		if (alpha <= 0.01F) {
 			return;
@@ -290,7 +319,15 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
 		cx = (float) (c.x - cam.x);
 		cy = (float) (c.y - cam.y);
 		cz = (float) (c.z - cam.z);
-		light = LightCoordsUtil.FULL_BRIGHT;
+        light = LightCoordsUtil.FULL_BRIGHT;
+        if (stroke != null) {
+            if (cx*cx + cy*cy + cz*cz > 1.2F) {
+                plane.set(Facing.toward(cx, cy, cz, new Quaternionf()));
+                trace((age + partial) / lifetime, alpha);
+            }
+            this.state = null;
+            return;
+        }
 		float grow = part(open, 0, 0.3F);
 		float r = size(partial) * (0.55F + 0.45F * (1 - (1 - grow) * (1 - grow)));
 		// Once it's open, a gentle pulse.

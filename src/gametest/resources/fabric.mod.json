@@ -12,6 +12,7 @@
       "dev.wildercord.ritual.RenamedReagentTest",
       "dev.wildercord.cast.FortuneDamageAdmissionTest",
       "dev.wildercord.party.RelayImpactTest",
+      "dev.wildercord.client.fx.InscriptionGalleryTest",
       "dev.wildercord.client.fx.LifeOutcomeQualityTest",
       "dev.wildercord.client.fx.ScreenEffectSettingTest",
       "dev.wildercord.client.fx.SafeTelegraphsTest",

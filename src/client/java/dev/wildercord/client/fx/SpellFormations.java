@@ -52,7 +52,9 @@ public final class SpellFormations {
    Canvas c = new Canvas(mc.level, caster, a.event, quality);
    // A packet handled before the next game tick can first be drawn at age one.
    // Emit the rear circle once on its first render tick rather than requiring age zero.
-   if (!a.circleDrawn) { if(a.event.circle())c.circle(); a.circleDrawn=true; }
+   if (!a.circleDrawn) { if(a.event.circle())c.circle();
+    if (a.event.placement()!=FormationPayload.CIRCLE_ONLY && quality!=MagicQuality.Level.MINIMAL) c.inscribe();
+    a.circleDrawn=true; }
    if (age > 0 && a.event.placement()!=FormationPayload.CIRCLE_ONLY) c.draw((int) age);
    return false;
   });
@@ -91,6 +93,17 @@ public final class SpellFormations {
   void emit(ParticleOptions option, Vec3 at) {
    if (!spend()) return;
    world.addParticle(option, at.x, at.y, at.z, 0, 0, 0);
+  }
+  void inscribe() {
+   // The shape already owns the silhouette. Draw the effect just below it, clear of the aiming point.
+   for (String id : event.runes()) {
+    if (dev.wildercord.presentation.RuneStroke.of(id)==null ||
+        dev.wildercord.spell.Runes.get(id).filter(r -> r.family()==dev.wildercord.spell.RuneFamily.EFFECT).isEmpty()) continue;
+    Vec3 center = point(0,-.15,0);
+    if (center.distanceToSqr(Minecraft.getInstance().gameRenderer.mainCamera().position()) > 1.4)
+     emit(SpellCircleOption.trace(id, event.color(), .32F*event.scale(), false), center);
+    return;
+   }
   }
   void circle() {
    Vec3 behind = caster.getEyePosition().subtract(forward.scale(1.8)).add(0, -0.3, 0);

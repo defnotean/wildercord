@@ -189,7 +189,12 @@ public final class Feels {
 		if (feel != null) {
 			standard = run(Phase.IMPACT, feel, theme, level, at, null, null, null, 0);
 		}
-		if (authored) {
+        // Decorative collision trace only. Outcome-owned effects keep their own success/failure language.
+        if (!authored && feel != null && size >= .4 && dev.wildercord.presentation.RuneStroke.of(feel.effectId()) != null) {
+            Fx.particle(level, dev.wildercord.content.SpellCircleOption.trace(feel.effectId(),
+                theme.primary(), (float)Math.min(.85, .28 + size * .38), true), at, 1, 0, 0);
+        }
+        if (authored) {
 			// Actual owners supply outcome material/voice; a collision alone cannot invent success.
 		} else if (standard) {
 			Vfx.impactDefault(level, at, theme, size, true);

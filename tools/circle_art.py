@@ -607,6 +607,13 @@ def main(preview=False):
     generate_excise_lesson.circles(bands, marks)
     import generate_lesson_pack
     generate_lesson_pack.circles(bands, marks)
+    import inscription_art
+    for name, paths in inscription_art.drawings().items():
+        parts = inscription_art.marks_for(paths, name in second)
+        marks[name] = parts[0]
+        if name in second:
+            band2, _, tint = second[name]
+            second[name] = band2, parts[1], tint
     # Every rune's ring and emblem must be its own (a fused rune's counted with both halves).
     def whole(table, path, index):
         return frozenset(table[path]) | (frozenset(second[path][index]) if path in second else frozenset())
