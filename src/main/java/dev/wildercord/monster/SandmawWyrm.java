@@ -603,6 +603,17 @@ public class SandmawWyrm extends EliteMonster {
 			double d=end.distanceTo(start);
 			if(d<.1)continue;
 			Omen.DUNE.tube(level,start,end,Math.min(.81,.17+d*.055),0xFFC579,life+1,hit);
+			if(d>1.5 && Math.abs(ray.y)<.46){
+				Vec3 wind=ray.multiply(1,0,1);
+				var at=floor(start.add(wind.scale(d*.68)));
+				// Below the leading edge, loose drifts peel off the
+				// ground. Stop at the same wall as the suspended grit.
+				if(Math.abs(at.y-getY())<=3){
+					double reach=Math.min(.88,d*.083);
+					Omen.DUNE.path(level,at.subtract(wind.scale(reach)),at.add(wind.scale(reach)),
+						reach*.71,Height.FULL,0xf8c785,life+1,hit);
+				}
+			}
 		}
 	}
 

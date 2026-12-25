@@ -32,6 +32,7 @@
       "dev.wildercord.world.hollowbell.PealGalleryTest",
       "dev.wildercord.world.kilnwidow.FiringGalleryTest",
       "dev.wildercord.monster.DuneGalleryTest",
+      "dev.wildercord.aura.world.CanopyGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

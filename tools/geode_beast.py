@@ -87,13 +87,16 @@ def sandmaw_wyrm():
         def arc(mat,u,h,d,w,l,t,tilt=0,**faces):
             # Column normals rotate up over the crown. Each plate
             # meets the next under a narrow lap of dark gold.
-            back.box(mat,x+u,y+d*sin(b)+h*cos(b),z-d*cos(b)+h*sin(b),
-                     w,l,t,rx=degrees(b)+tilt,**faces)
+            dz=h*sin(b)-d*cos(b)
+            theta=pi*.243
+            back.box(mat,x+u*cos(theta)-dz*sin(theta),y+d*sin(b)+h*cos(b),
+                     z+u*sin(theta)+dz*cos(theta),w,l,t,rx=degrees(b)+tilt,ry=-degrees(theta),**faces)
         arc('jet',0,0,0,18.61,9.42,19.58)
         arc('scale',0,0,.73,20.8,8.73,20.7,east='geode',west='geode')
         for side,_ in SIDES:
             arc('sand',side*7.54,0,2.19,7.4,7.27,19.56,east='geode',west='geode')
-            arc('gold',side*10.54,-2.66,1.8,2.14,1.94,20.9)
+            arc('gold',side*10.54,-2.88,1.8,2.14,1.55,20.9)
+            arc('sand',side*11.2,.21,3.56,.92,5.63,13.6,east='strata',west='strata')
             arc('cap',side*8.4,0,11.6,5.38,7.9,3.54)
         arc('cap',0,0,11.73,15.8,8.54,4.24,north='strata')
         arc('gold',0,-2.81,14.16,18.11,2.07,1.81)

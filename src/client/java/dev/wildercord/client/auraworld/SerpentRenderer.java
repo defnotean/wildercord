@@ -8,6 +8,7 @@ import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import dev.wildercord.aura.world.RootcoilSerpent;
 import dev.wildercord.aura.world.SerpentRules;
+import dev.wildercord.aura.world.Canopy;
 import dev.wildercord.aura.world.SerpentSpine;
 import dev.wildercord.client.compat.CullableEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -145,7 +146,8 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
 		trail.pitch=Double.isNaN(trail.pitch)?look:trail.pitch+(look-trail.pitch)*ease;
 		trail.jaw+=(pose.jaw()-trail.jaw)*Math.min(1,ease*1.5);
 		// Its hood spreads as it rears to spray, and as it towers to rouse.
-		boolean spread=move==SerpentRules.HOOD_SPRAY || move==SerpentRules.DIVE && tell==SerpentRules.ROUSE_TELL && el<tell+4;
+		boolean spread=move==SerpentRules.ORCHID || move==SerpentRules.ARBOR || move==SerpentRules.RAINFOIL ||
+			move==SerpentRules.HOOD_SPRAY || move==SerpentRules.DIVE && tell==SerpentRules.ROUSE_TELL && el<tell+4;
 		trail.hood+=((spread?1:0)-trail.hood)*Math.min(1,ease*1.2);
 		double[][] neck=SerpentSpine.neck(trail.neck);
 		double weave=Math.sin(serpent.walkAnimation.position(partial)*.6)*.45*Math.min(1,serpent.walkAnimation.speed(partial)*3);
@@ -168,7 +170,8 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
 			else y=y<floor+lie?floor+lie:Math.max(floor+lie,y-FALL*dt);
 			joints[i]=new double[]{x,y,z};
 		}
-		if(move==SerpentRules.SQUEEZE)shape(joints,neck.length-1,SerpentSpine.wrap(),yaw,ex,ey,ez,ease);
+		if(Canopy.of(move,tell)!=null)shape(joints,neck.length-1,SerpentSpine.canopy(move,el,tell),yaw,ex,ey,ez,ease);
+		else if(move==SerpentRules.SQUEEZE)shape(joints,neck.length-1,SerpentSpine.wrap(),yaw,ex,ey,ez,ease);
 		else if(move==SerpentRules.TAIL_SLAM)shape(joints,neck.length-1,SerpentSpine.slam(el,tell),yaw,ex,ey,ez,ease);
 		// The sweep eases into its coil through the tell, then the tail goes round with no lag behind the blow.
 		else if(move==SerpentRules.TAIL_SWEEP)shape(joints,neck.length-1,SerpentSpine.sweep(el,tell,serpent.side()),yaw,ex,ey,ez,el>=tell?1:ease);
@@ -216,11 +219,11 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
         RenderCompat.rotate(poseStack,new Quaternionf().rotationYXZ(yaw,pitch,0));
         String clip=switch(state.move) {
             case SerpentRules.DORMANT, SerpentRules.RECOIL -> "sleep";
-            case SerpentRules.STRIKE, SerpentRules.TAIL_SWEEP -> "lash";
+            case SerpentRules.STRIKE, SerpentRules.TAIL_SWEEP, SerpentRules.FORK -> "lash";
             case SerpentRules.LUNGE, SerpentRules.TAIL_SLAM -> "pin";
-            case SerpentRules.CONSTRICT, SerpentRules.SQUEEZE -> "grasp";
-            case SerpentRules.HOOD_SPRAY -> "spray";
-            case SerpentRules.ROOT_LINE, SerpentRules.RING_COIL, SerpentRules.UNCOIL, SerpentRules.BURST -> "crown";
+            case SerpentRules.CONSTRICT, SerpentRules.SQUEEZE, SerpentRules.BOA -> "grasp";
+            case SerpentRules.HOOD_SPRAY, SerpentRules.RAINFOIL -> "spray";
+            case SerpentRules.ARBOR, SerpentRules.ORCHID, SerpentRules.ROOT_LINE, SerpentRules.RING_COIL, SerpentRules.UNCOIL, SerpentRules.BURST -> "crown";
             case SerpentRules.SUBMERGED, SerpentRules.DIVE -> state.hood>.46F?"spray":"plough";
             case SerpentRules.RECOVER, SerpentRules.SPRAWLED, SerpentRules.BURIED -> "wilt";
             default -> "watch";

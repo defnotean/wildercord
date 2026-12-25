@@ -7,7 +7,9 @@ import dev.wildercord.cast.Scheduler;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -65,6 +67,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	private long lastTick=-1;
 	// The fight, server side only.
 	/** The yaw its current blow is locked along. */
+	private EncounterExchange bough;
 	private float aim;
 	private int chased,struggles,bursts,circle,links;
 	private long lastSlip=-999;
@@ -149,6 +152,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	/** Back round the trunk, whole again. */
 	private void coil(){
 		letGo(false);dropClods();dropSpikes();roots.clear();rippleAge=-1;
+		bough=null;
 		deck.clear();Arrays.fill(lastMade,-9999);links=0;
 		noPhysics=false;setNoGravity(false);
 		pose(SerpentRules.DORMANT,0);hold();setHealth(getMaxHealth());setTarget(null);bar.removeAllPlayers();quiet=0;
@@ -280,6 +284,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			case SerpentRules.ROOT_LINE->rootLine(level,target);
 			case SerpentRules.HOOD_SPRAY->spray(level,target);
 			case SerpentRules.RING_COIL->ringCoil(level);
+			case SerpentRules.ARBOR,SerpentRules.FORK,SerpentRules.RAINFOIL,SerpentRules.BOA,SerpentRules.ORCHID->canopy(level,target);
 			case SerpentRules.SPRAWLED,SerpentRules.BURIED->stuck(level);
 			default->watch(level,target);
 		}
@@ -343,10 +348,81 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	private boolean behind(LivingEntity e){return SerpentRules.behind(yawTo(e.position())-getYRot());}
 
 	/** It begins {@code move} at {@code target}; {@code chained} when it runs straight on from the last, with a shorter tell. */
-	private void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
+	/** Waking from the third swim changes the entire crown sequence. */
+	void emerged(boolean wet){
+		dived=wet;
+		water=false;
+		bar.setColor(wet?BossEvent.BossBarColor.RED:BossEvent.BossBarColor.GREEN);
+	}
+
+	private void canopy(ServerLevel level,LivingEntity target) {
+		face(aim);
+		setDeltaMovement(Vec3.ZERO);
+		if(bough==null || since()>=bough.pattern().duration()){
+			bough=null;
+			links=0;
+			pose(SerpentRules.WATCH,gap());
+			return;
+		}
+		var contact=bough.advance(level,this,target,since());
+		if(contact==null)return;
+		Feels.sound(level,mouth(),switch(contact.beat().omen()){
+			case VIPER, JAWS -> "aura_serpent_strike";
+			case JUNGLE, TIDE, BRIAR -> "aura_serpent_slam";
+			default -> "aura_serpent_hiss";
+		},1.3F,.84F+.19F*contact.index());
+		for(var p:prey(level)) {
+			if(!contact.hits(p) || !hasLineOfSight(p))continue;
+			float force=contact.damage((float)SerpentRules.TIER.hit(15));
+			if(hit(level,p,force,0)){contact.impact(this,p);landed=true;}
+		}
+	}
+
+	/** Use the origin and bearing of the committed jaws. A chomp
+	 * drops from the raised head, while a rush skims just above the soil. */
+	private void jaws(ServerLevel level,int move,int life,boolean hit) {
+		boolean strike=move==SerpentRules.STRIKE;
+		double reach=strike?5.6:SerpentRules.LUNGE_REACH+3.4;
+		var start=position().add(0,strike?3.72:1.37,0);
+		var end=position().add(ahead(aim).scale(reach)).add(0,strike?1.57:1.1,0);
+		Omen.VIPER.tube(level,start,end,strike?1.16:1.45,0xffcd52,life,hit);
+		Omen.JUNGLE.path(level,position(),end.add(0,strike?-1.57:-1.1,0),
+			strike?1.5:2,Height.FULL,0xcfdc62,life,hit);
+	}
+
+	/** The player sees the swinging tongue of sap spread over the
+	 * leaves in the order in which the five spurts will land. */
+	private void sap(ServerLevel level,int life) {
+		for(int tick=0;tick<=SerpentRules.SPRAY_TICKS;tick+=SerpentRules.SPRAY_EVERY){
+			double jet=SerpentRules.jet(side(),tick,dived);
+			var way=around(jet,1,0).subtract(position());
+			Omen.VENOM.fan(level,position(),way,.5,SerpentRules.SPRAY_REACH,
+				SerpentRules.SPRAY_JET,Height.FULL,0xb5d752,life+tick,false);
+		}
+	}
+
+	/** Warn the sweep in order. A player on the far side can jump
+	 * later, just as the next section of the fern bed turns over. */
+	private void fernBed(ServerLevel level,int tell) {
+		for(int i=0;i<SerpentRules.SWEEP_TICKS;i++){
+			var way=around(SerpentRules.tail(side(),i+.5),1,0).subtract(position());
+			Omen.JUNGLE.fan(level,position(),way,.16,SerpentRules.SWEEP_REACH+.5,181./SerpentRules.SWEEP_TICKS,
+				Height.FLOOR,0xafe04a,tell+i+1,false);
+		}
+	}
+
+	void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
 		lastMade[move]=level.getGameTime();deck.played(move);struck.clear();landed=false;chased=0;
 		aim=move==SerpentRules.TAIL_SWEEP?getYRot():yawTo(target.position());
 		entityData.set(SIDE,random.nextBoolean()?1:-1);
+		var form=Canopy.of(move,dived);
+		if(form!=null){
+			face(aim);
+			pose(move,0,form.contact(0));
+			bough=new EncounterExchange(form,level,this,target,trunk(),SerpentRules.ARENA,dived?0x83EDB8:0xFFDB73);
+			Feels.sound(level,mouth(),"aura_serpent_challenge",1.2F,dived?1.27F:.84F);
+			return;
+		}
 		int tell=switch(move){
 			case SerpentRules.STRIKE->chained?SerpentRules.STRIKE_CHAIN_TELL:SerpentRules.STRIKE_TELL;
 			case SerpentRules.LUNGE->SerpentRules.LUNGE_TELL;
@@ -370,6 +446,11 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			default->{ringUp(target);Feels.sound(level,position().add(0,1,0),"aura_serpent_uncoil",1.2F,1.3F);}
 		}
 		pose(move,0,tell);
+		if(move==SerpentRules.TAIL_SWEEP)fernBed(level,tell);
+		if(move==SerpentRules.RING_COIL){
+			Omen.JUNGLE.field(level,middle,0,ringR,Height.FULL,0xb0da56,tell+SerpentRules.RING_CLOSE,false);
+			Omen.VIPER.field(level,middle,ringR-.55,ringR+.38,Height.FULL,0xffca64,tell+1,false);
+		}
 	}
 
 	/** Done with {@code move}: roused, it may run straight on into another; otherwise it is spent, belly bare, for {@code recover} ticks. */
@@ -393,12 +474,15 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var m=mouth();
 		if(el<tell){
 			if(el%3==0)level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM,m.x,m.y,m.z,2,.25,.2,.25,0);
-			if(el==tell-SerpentRules.STRIKE_LOCK){Feels.sound(level,m,"aura_serpent_hiss",1.2F,1.7F);level.sendParticles(ParticleTypes.CRIT,m.x,m.y,m.z,6,.3,.3,.3,.05);}
+			if(el==tell-SerpentRules.STRIKE_LOCK){
+				Feels.sound(level,m,"aura_serpent_hiss",1.2F,1.7F);
+				jaws(level,SerpentRules.STRIKE,SerpentRules.STRIKE_LOCK+1,false);
+			}
 			return;
 		}
 		if(el==tell){
 			Feels.sound(level,m,"aura_serpent_strike",1.3F,.9F+random.nextFloat()*.2F);
-			for(int i=1;i<=5;i++){var at=position().add(ahead(aim).scale(i)).add(0,1.6,0);level.sendParticles(ParticleTypes.CRIT,at.x,at.y,at.z,2,.15,.15,.15,.02);}
+			jaws(level,SerpentRules.STRIKE,6,true);
 			for(var p:prey(level))if(reaches(SerpentRules.STRIKE,p) && hit(level,p,SerpentRules.STRIKE_DAMAGE,.5))landed=true;
 		}
 		if(el>=tell+SerpentRules.STRIKE_HOLD)after(level,SerpentRules.STRIKE,SerpentRules.STRIKE_RECOVER);
@@ -418,24 +502,18 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			if(el%2==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),getX(),getY()+.1,getZ(),5,1.2,.05,1.2,.1);
 			if(el==tell-SerpentRules.LUNGE_LOCK){
 				Feels.sound(level,mouth(),"aura_serpent_hiss",1.3F,1.5F);
-				for(double r=2;r<=SerpentRules.LUNGE_REACH+2;r+=1){var at=position().add(ahead(aim).scale(r));level.sendParticles(new DustParticleOptions(0x6B4A2B,1.6F),at.x,at.y+.15,at.z,2,.3,.02,.3,0);}
+				jaws(level,SerpentRules.LUNGE,SerpentRules.LUNGE_LOCK+SerpentRules.LUNGE_TICKS,false);
 			}
 			return;
 		}
 		if(el==tell)Feels.sound(level,position().add(0,1,0),"aura_serpent_lunge",1.4F,1);
 		Vec3 lungeStep=ahead(aim).scale(SerpentRules.LUNGE_REACH/SerpentRules.LUNGE_TICKS);
-		Vec3 t=trunk();
-		if(Math.hypot(getX()-t.x,getZ()-t.z)<4.2){
-			Vec3 radial=new Vec3(getX()-t.x,0,getZ()-t.z);
-			if(radial.lengthSqr()>0.01){
-				radial=radial.normalize();
-				Vec3 tan=new Vec3(-radial.z,0,radial.x);
-				if(tan.dot(lungeStep)<0)tan=tan.scale(-1);
-				lungeStep=tan.scale(0.65).add(radial.scale(0.45)).normalize().scale(lungeStep.length());
-			}
-		}
+		// Keep the marked bearing even near the trunk. Solid cover
+		// checks the actual advance, so there is no unseen side step.
+		var before=position();
 		move(MoverType.SELF,lungeStep);setDeltaMovement(Vec3.ZERO);
-		level.sendParticles(ParticleTypes.CLOUD,getX(),getY()+.3,getZ(),3,.6,.1,.6,.02);
+		Omen.VIPER.tube(level,before.add(0,1.05,0),position().add(ahead(aim).scale(2.5)).add(0,1.05,0),
+			1.38,0xffcf63,4,true);
 		for(var p:prey(level))if(!struck.contains(p.getUUID()) && reaches(SerpentRules.LUNGE,p)){struck.add(p.getUUID());if(hit(level,p,SerpentRules.LUNGE_DAMAGE,.9))landed=true;}
 		if(el<tell+SerpentRules.LUNGE_TICKS-1)return;
 		if(landed){after(level,SerpentRules.LUNGE,SerpentRules.LUNGE_RECOVER);return;}
@@ -473,9 +551,14 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		face(aim);setDeltaMovement(Vec3.ZERO);
 		if(el<tell){
 			if(el%2==0)level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM,getX(),getY()+3,getZ(),3,1.5,1,1.5,0);
-			// Its aim set, the ground where the tail will come down darkens.
-			if(el>=tell-SerpentRules.TAIL_LOCK){var down=position().add(ahead(aim).scale(SerpentRules.SLAM_AHEAD));
-				level.sendParticles(new DustParticleOptions(0x6B4A2B,1.6F),down.x,down.y+.15,down.z,10,SerpentRules.SHOCK_RADIUS*.45,.02,SerpentRules.SHOCK_RADIUS*.45,0);}
+			if(el==tell-SerpentRules.TAIL_LOCK){
+				var down=position().add(ahead(aim).scale(SerpentRules.SLAM_AHEAD));
+				Omen.JUNGLE.field(level,down,0,SerpentRules.SHOCK_RADIUS,Height.FULL,0xa6da65,SerpentRules.TAIL_LOCK+1,false);
+				for(int i=0;i<SerpentRules.DEBRIS;i++){
+					float a=aim+(float)((i-(SerpentRules.DEBRIS-1)*.5)*SerpentRules.DEBRIS_FAN);
+					Omen.BRIAR.path(level,down,down.add(ahead(a).scale(9.6)),.52,Height.FULL,0xdfac53,SerpentRules.TAIL_LOCK+10,false);
+				}
+			}
 			return;
 		}
 		if(el==tell){
@@ -483,7 +566,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			var ground=ground(level,down);
 			Feels.sound(level,down,"aura_serpent_slam",1.8F,.9F+random.nextFloat()*.15F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground),down.x,down.y+.2,down.z,60,1.4,.2,1.4,.25);
-			level.sendParticles(ParticleTypes.EXPLOSION,down.x,down.y+.4,down.z,1,0,0,0,0);
+			Omen.JUNGLE.field(level,down,0,SerpentRules.SHOCK_RADIUS,Height.FULL,0xb1d84b,6,true);
 			for(var p:prey(level))if(p.position().distanceToSqr(down)<=SerpentRules.SHOCK_RADIUS*SerpentRules.SHOCK_RADIUS
 				&& GuardianBite.land(level,this,p,(float)SerpentRules.SHOCK_DAMAGE,SerpentRules.SLAM_PIERCE)){
 				p.push(0,.45,0);p.needsSync=true;landed=true;
@@ -513,7 +596,6 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),tip.x,tip.y,tip.z,4,.2,.2,.2,.1);
 				Feels.sound(level,tip,"aura_serpent_hiss",.8F,1.8F+random.nextFloat()*.3F);
 			}
-			if(el>=tell-4)for(int i=0;i<24;i++){var at=around(i*15,SerpentRules.SWEEP_REACH,.1);level.sendParticles(new DustParticleOptions(0x6B4A2B,1.3F),at.x,at.y,at.z,1,.1,0,.1,0);}
 			return;
 		}
 		int tick=(int)(el-tell)+1;
@@ -521,7 +603,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		double a0=SerpentRules.tail(side,tick-1),a1=SerpentRules.tail(side,tick);
 		for(int k=0;k<=2;k++){
 			double a=a0+(a1-a0)*k/2;
-			var mid=around(a,SerpentRules.SWEEP_REACH*.6,.4);level.sendParticles(ParticleTypes.SWEEP_ATTACK,mid.x,mid.y,mid.z,1,0,0,0,0);
+			if(k==1)Omen.VIPER.path(level,position(),around(a,SerpentRules.SWEEP_REACH,0),.58,Height.FLOOR,0xffc861,4,true);
 			var tip=around(a,SerpentRules.SWEEP_REACH,.2);level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,tip)),tip.x,tip.y,tip.z,4,.3,.1,.3,.1);
 		}
 		for(var p:prey(level)){
@@ -547,8 +629,11 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			var m=mouth();
 			if(el%3==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),m.x,m.y-.5,m.z,3,.4,.3,.4,0);
 			if(el==tell-SerpentRules.ROOT_LOCK)sound(level,position(),SoundEvents.ROOTED_DIRT_HIT,1.4F,.5F);
-			if(el>=tell-SerpentRules.ROOT_LOCK)for(float yaw:lines())for(double r=SerpentRules.ROOT_FROM;r<=SerpentRules.ROOT_REACH;r+=1.5){
-				var at=position().add(ahead(yaw).scale(r));level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.1,at.z,1,.2,0,.2,.05);
+			if(el==tell-SerpentRules.ROOT_LOCK)for(float yaw:lines()){
+				var way=ahead(yaw);
+				Omen.JUNGLE.path(level,position().add(way.scale(SerpentRules.ROOT_FROM)),
+					position().add(way.scale(SerpentRules.ROOT_REACH)),SerpentRules.ROOT_HALF,Height.FULL,
+					0xc8dd4e,SerpentRules.ROOT_LOCK+13,false);
 			}
 			return;
 		}
@@ -610,13 +695,13 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	 */
 	private void spray(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell(),side=side();
-		if(el<=tell-4 && target!=null)aim=yawTo(target.position());
+		if(el<=tell-10 && target!=null)aim=yawTo(target.position());
 		setDeltaMovement(Vec3.ZERO);
 		var m=mouth();
 		if(el<tell){
 			face(aim);
 			if(el%2==0)level.sendParticles(ParticleTypes.DRIPPING_HONEY,m.x,m.y,m.z,3,.3,.2,.3,0);
-			if(el==tell-4){Feels.sound(level,m,"aura_serpent_hiss",1.4F,.8F);sound(level,m,SoundEvents.BEEHIVE_DRIP,1.5F,.5F);}
+			if(el==tell-10){sap(level,11);Feels.sound(level,m,"aura_serpent_hiss",1.4F,.8F);sound(level,m,SoundEvents.BEEHIVE_DRIP,1.5F,.5F);}
 			return;
 		}
 		int tick=(int)(el-tell);
@@ -624,11 +709,11 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var far=around(jet,SerpentRules.SPRAY_REACH,.4);var dir=far.subtract(position());
 		face((float)Math.toDegrees(Math.atan2(-dir.x,dir.z)));
 		m=mouth();
-		for(int i=1;i<=8;i++){var at=m.add(far.subtract(m).scale(i/8.0));level.sendParticles(ParticleTypes.FALLING_HONEY,at.x,at.y,at.z,1,.15,.15,.15,0);if(i%3==0)level.sendParticles(ParticleTypes.SPIT,at.x,at.y,at.z,1,.1,.1,.1,.02);}
+		if(tick%2==0)Omen.VENOM.tube(level,m,far,.47,0xb7ed50,5,true);
 		if(tick%4==0)sound(level,m,SoundEvents.LLAMA_SPIT,1.3F,.6F+random.nextFloat()*.2F);
 		if(tick%SerpentRules.SPRAY_EVERY==0)for(var p:prey(level)){
 			int hits=splashed.getOrDefault(p.getUUID(),0);
-			if(hits>=SerpentRules.SPRAY_HITS)continue;
+			if(hits>=SerpentRules.SPRAY_HITS || !hasLineOfSight(p))continue;
 			double[] b=SerpentSpine.fromWorld(new double[]{p.getX()-getX(),p.getY()-getY(),p.getZ()-getZ()},aim);
 			if(!SerpentRules.sprays(jet,Math.toDegrees(Math.atan2(b[0],b[2])),Math.hypot(b[0],b[2]),b[1]))continue;
 			splashed.put(p.getUUID(),hits+1);
@@ -671,6 +756,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			double r0=SerpentRules.ring(ringR,tick-1),r1=SerpentRules.ring(ringR,tick);
 			a=ringStart+side*(2*Math.PI+tick*.35);at=onRing(level,a,Math.max(1.5,r1));
 			if(tick==1)Feels.sound(level,middle,"aura_serpent_constrict",1.5F,.8F);
+			Omen.VIPER.field(level,middle,Math.max(0,r1-.23),r0+.18,Height.FULL,0xfed35b,4,true);
 			for(var p:prey(level)){
 				if(struck.contains(p.getUUID()))continue;
 				double dist=Math.hypot(p.getX()-middle.x,p.getZ()-middle.z);
@@ -690,11 +776,8 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		}
 		var was=position();setPos(at.x,at.y,at.z);
 		var step=at.subtract(was);if(step.horizontalDistanceSqr()>1e-4)face((float)Math.toDegrees(Math.atan2(-step.x,step.z)));
-		// The ring it has run so far shows on the ground.
-		if(el>set && el<=set+lap)for(int i=0;i<24;i++){
-			double b=ringStart+side*2*Math.PI*i/24;if(i*lap>(el-set)*24)break;
-			var on=onRing(level,b,ringR);level.sendParticles(new DustParticleOptions(0x6B4A2B,1.4F),on.x,on.y+.1,on.z,1,.1,0,.1,0);
-		}
+		if(el>set && el<=set+lap && el%3==0)
+			Omen.JUNGLE.field(level,at,0,.97,Height.FLOOR,0x99d84d,(int)(lap+set-el+4),false);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.1,at.z,3,.5,.05,.5,.05);
 	}
 
@@ -788,7 +871,12 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(el<=tell-SerpentRules.CONSTRICT_LOCK && target!=null)aim=yawTo(target.position());
 		face(aim);setDeltaMovement(Vec3.ZERO);
 		if(el<tell){
-			if(el%2==0){var at=position().add(ahead(aim).scale(2));level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM,at.x,at.y+1,at.z,4,1.6,.6,1.6,0);}
+			if(el==tell-SerpentRules.CONSTRICT_LOCK) {
+				Omen.JUNGLE.path(level,position(),position().add(ahead(aim).scale(3.8)),2,Height.FULL,0x97d255,
+					SerpentRules.CONSTRICT_LOCK+1,false);
+				Omen.VIPER.field(level,position().add(ahead(aim).scale(2)),1.38,2.1,Height.FULL,0xffbd43,
+					SerpentRules.CONSTRICT_LOCK+1,false);
+			}
 			return;
 		}
 		var p=prey(level).stream().filter(q->reaches(SerpentRules.CONSTRICT,q)).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
@@ -802,6 +890,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var in=p.getLastClientInput();gripping=in.jump() || in.left() || in.right();
 		pose(SerpentRules.SQUEEZE,SerpentRules.SQUEEZE_TICKS);
 		p.sendOverlayMessage(Component.translatable("message.wildercord.rootcoil_serpent.caught").withColor(0xD8C070));
+		Omen.VIPER.shell(level,p.position().add(0,.87,0),.75,1.19,0xffcf5a,11,false);
 		Feels.sound(level,p.position(),"aura_serpent_constrict",1.4F,.9F);
 	}
 
@@ -821,6 +910,8 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		}
 		gripping=pressing;
 		long el=since();
+		if(el%SerpentRules.SQUEEZE_EVERY==3)
+			Omen.JUNGLE.shell(level,p.position().add(0,.91,0),.68,.97,0xa7dc52,8,false);
 		if(el%SerpentRules.SQUEEZE_EVERY==0){
 			hit(level,p,SerpentRules.SQUEEZE_DAMAGE,0);
 			Feels.sound(level,p.position(),"aura_serpent_constrict",.8F,1.2F);
@@ -862,10 +953,14 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	 * health, it {@code rouse}s first: it towers, shaking, earth pouring off it, then brings its whole length down so hard it throws
 	 * back everyone near, and roots ripple out across the island.
 	 */
-	private void diveIn(ServerLevel level,boolean rouse){
+	void diveIn(ServerLevel level,boolean rouse){
 		var t=trunk();ring=Math.atan2(getZ()-t.z,getX()-t.x);circle=random.nextBoolean()?1:-1;from=position();
 		aim=yawTo(ringPoint());
 		pose(SerpentRules.DIVE,SerpentRules.DIVE_TICKS,rouse?SerpentRules.ROUSE_TELL:SerpentRules.DIVE_TICKS/2);
+		if(rouse){
+			Omen.JUNGLE.field(level,position(),0,4.5,Height.FULL,0xfed872,SerpentRules.ROUSE_TELL,false);
+			Omen.BRIAR.field(level,position(),0,SerpentRules.ROUSE_REACH,Height.FLOOR,0xb7da61,SerpentRules.ROUSE_TELL+17,false);
+		}
 		if(rouse){Feels.sound(level,mouth(),"aura_serpent_challenge",1.8F,.8F);sound(level,mouth(),SoundEvents.RAVAGER_ROAR,1.6F,.6F);}
 		else Feels.sound(level,mouth(),"aura_serpent_dive",1.6F,1);
 	}
@@ -906,6 +1001,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	private void ripple(ServerLevel level){
 		rippleAge++;
 		double r0=Math.min(SerpentRules.ROUSE_REACH,(rippleAge-1)*SerpentRules.ROUSE_SPEED),r1=Math.min(SerpentRules.ROUSE_REACH,rippleAge*SerpentRules.ROUSE_SPEED);
+		Omen.JUNGLE.field(level,rippleAt,r0,r1,Height.FLOOR,0xcce264,5,true);
 		int n=(int)Math.max(8,r1*2.2);
 		for(int i=0;i<n;i++){
 			double a=2*Math.PI*i/n;var at=new Vec3(rippleAt.x+Math.cos(a)*r1,rippleAt.y,rippleAt.z+Math.sin(a)*r1);
@@ -929,6 +1025,31 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var t=trunk();return new Vec3(t.x+Math.cos(ring)*SerpentRules.RING,t.y-SerpentRules.DEPTH,t.z+Math.sin(ring)*SerpentRules.RING);
 	}
 
+	/** Freeze the leap at the first boil on the surface. Swimmers can
+	 * change course once that wake has formed. */
+	private void boil(ServerLevel level,LivingEntity target,double surface){
+		from=position();
+		var goal=target!=null?target.position():Vec3.atBottomCenterOf(landing());
+		var dir=goal.subtract(from).multiply(1,0,1);
+		double len=dir.length();
+		to=len>2?goal.subtract(dir.scale(1.5/len)):goal;
+		aim=yawTo(to);
+		var spring=new Vec3(getX(),surface,getZ());
+		int life=SerpentRules.BURST_TELL+SerpentRules.BURST_TICKS;
+		Omen.BREACH.field(level,spring,0,1.95,Height.FULL,0x92f1b0,SerpentRules.BURST_TELL,false);
+		Omen.VIPER.field(level,goal,0,2.16,Height.FULL,0xffc751,life,false);
+		for(int i=1;i<=4;i++){
+			var a=breaching((i-1)*.25).add(0,1.15,0);
+			var b=breaching(i*.25).add(0,1.15,0);
+			Omen.TIDE.tube(level,a,b,1.58,0x6ecdb4,SerpentRules.BURST_TELL+i*2,false);
+		}
+		Feels.sound(level,spring,"aura_serpent_burst",1.6F,1);
+	}
+
+	private Vec3 breaching(double fraction) {
+		return from.lerp(to,fraction).add(0,Math.sin(Math.PI*fraction)*2.5,0);
+	}
+
 	/** Circling under the water out of reach, a trail of bubbles above it; then it stops, the water boils, and it comes. */
 	private void submerged(ServerLevel level,LivingEntity target){
 		setDeltaMovement(Vec3.ZERO);
@@ -939,19 +1060,13 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			face((float)Math.toDegrees(Math.atan2(-(-Math.sin(ring)*circle),Math.cos(ring)*circle)));
 			if(tickCount%3==0)level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP,at.x,surface-.4,at.z,3,.6,.2,.6,.05);
 		}else{
-			if(target!=null)aim=yawTo(target.position());
+			if(left==SerpentRules.BURST_TELL)boil(level,target,surface);
 			face(aim);
-			if(left==SerpentRules.BURST_TELL)Feels.sound(level,new Vec3(getX(),surface,getZ()),"aura_serpent_burst",1.6F,1);
 			level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP,getX(),surface-.4,getZ(),6,.9,.2,.9,.1);
 			if(left%3==0)splash(level,new Vec3(getX(),surface,getZ()),6);
 		}
 		if(--left>0)return;
-		from=position();
-		var goal=target!=null?target.position():Vec3.atBottomCenterOf(landing());
-		// It comes up short of where its prey stood, so it lands in front of them rather than inside them.
-		var dir=goal.subtract(from).multiply(1,0,1);double len=dir.length();
-		to=len>2?goal.subtract(dir.scale(1.5/len)):goal;
-		aim=yawTo(to);struck.clear();
+		struck.clear();
 		pose(SerpentRules.BURST,0);
 		splash(level,new Vec3(getX(),surface,getZ()),30);
 	}
@@ -960,7 +1075,8 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	private void burst(ServerLevel level){
 		face(aim);setDeltaMovement(Vec3.ZERO);
 		double s=Math.min(1,since()/(double)SerpentRules.BURST_TICKS);
-		setPos(from.x+(to.x-from.x)*s,from.y+(to.y-from.y)*s+Math.sin(Math.PI*s)*2.5,from.z+(to.z-from.z)*s);
+		var atStep=breaching(s);
+		setPos(atStep.x,atStep.y,atStep.z);
 		for(var p:prey(level))if(!struck.contains(p.getUUID()) && reaches(SerpentRules.BURST,p)){struck.add(p.getUUID());hit(level,p,SerpentRules.BURST_DAMAGE,.9);}
 		if(s<1)return;
 		bursts++;
@@ -979,13 +1095,16 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	/** Players it could be fighting right now. */
 	private List<ServerPlayer> prey(ServerLevel level){
 		var out=new ArrayList<ServerPlayer>();
+		double reach=SerpentRules.ROOT_REACH+2;
+		for(var p:level.players())if(p.isAlive() && !p.isCreative() && !p.isSpectator()
+			&& p.distanceToSqr(this)<reach*reach && p.distanceToSqr(trunk())<SerpentRules.LEASH*SerpentRules.LEASH)out.add(p);
 		for(var p:level.players())if(p.isAlive() && !p.isCreative() && !p.isSpectator() && p.distanceToSqr(this)<12*12)out.add(p);
 		return out;
 	}
 	/** Whether {@code move}, along the locked aim, reaches {@code p}. */
 	private boolean reaches(int move,LivingEntity p){
 		double[] b=SerpentSpine.fromWorld(new double[]{p.getX()-getX(),p.getY()-getY(),p.getZ()-getZ()},aim);
-		return SerpentRules.hits(move,b[2],b[0],b[1]);
+		return SerpentRules.hits(move,b[2],b[0],b[1]) && hasLineOfSight(p);
 	}
 	/** A blow landing on {@code p}, through part of its armour, knocking it {@code shove} along the aim; whether it hurt. */
 	private boolean hit(ServerLevel level,LivingEntity p,double damage,double shove){return hit(level,p,damage,shove,ahead(aim));}

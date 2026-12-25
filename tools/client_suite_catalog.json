@@ -137,6 +137,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.monster.DuneGalleryTest"]
   },
+  "canopy-forms": {
+    "description": "Dry and wet crowns, root range, tail and lunge openings, the hold and a leap from a flooded basin.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.CanopyGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -129,3 +129,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `34d2fbfd7be289a9e802acadaafca69a5ddb84a0` | dune-forms | failed | 112 | `3f467ed0-5619-4c81-913f-e49a4de3651e` |
 | `34d2fbfd7be289a9e802acadaafca69a5ddb84a0` | regalia-gallery | passed | 88 | `0985e2d2-f792-4f3b-b039-6e92500dae8c` |
 | `34d2fbfd7be289a9e802acadaafca69a5ddb84a0` | omen-gallery | passed | 84 | `0c15870f-d8a6-4e37-989c-5aabfd95345b` |
+| `b6c8353f58fbb6c570c0cdc387ff0a6d8a48feb4` | dune-forms | passed | 148 | `804faf51-dc12-4bd2-bdb6-62d7d64aa7fa` |
+| `b6c8353f58fbb6c570c0cdc387ff0a6d8a48feb4` | regalia-gallery | passed | 88 | `adf67aff-a4f0-4edd-98a7-edc1310b4055` |

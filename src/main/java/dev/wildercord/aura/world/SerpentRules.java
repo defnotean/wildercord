@@ -50,6 +50,8 @@ public final class SerpentRules {
 	public static final int SPRAWLED = 18;
 	/** Its head stuck in the earth after driving the roots: it has to work it free. */
 	public static final int BURIED = 19;
+	/** Crown and body duets. Each has its own second phase after the swim. */
+	public static final int ARBOR = 20, FORK = 21, RAINFOIL = 22, BOA = 23, ORCHID = 24;
 
 	/** How hard it is among the guardians (see {@link BossTier}). */
 	public static final BossTier TIER = BossTier.APPRENTICE;
@@ -89,13 +91,13 @@ public final class SerpentRules {
 	/** The share of what armour, Protection and Resistance would stop that its fangs and coils go through anyway. */
 	public static final double PIERCE = 0.45;
 	/** A bite: the head drawn back in an S, its aim set {@link #STRIKE_LOCK} ticks before it snaps; quicker when chained on. */
-	public static final int STRIKE_TELL = 10, STRIKE_LOCK = 3, STRIKE_CHAIN_TELL = 7, STRIKE_HOLD = 3, STRIKE_RECOVER = 14;
+	public static final int STRIKE_TELL = 15, STRIKE_LOCK = 8, STRIKE_CHAIN_TELL = 12, STRIKE_HOLD = 3, STRIKE_RECOVER = 15;
 	/** A lunge: it coils right down, then throws itself along a line it set {@link #LUNGE_LOCK} ticks before. */
-	public static final int LUNGE_TELL = 14, LUNGE_LOCK = 4, LUNGE_TICKS = 6, LUNGE_RECOVER = 16;
+	public static final int LUNGE_TELL = 18, LUNGE_LOCK = 11, LUNGE_TICKS = 7, LUNGE_RECOVER = 18;
 	public static final double LUNGE_REACH = 9;
 	/** A lunge that catches nobody leaves it sprawled this long, taking half again as much. */
 	public static final int SPRAWL_TICKS = 36;
-	public static final int CONSTRICT_TELL = 10, CONSTRICT_LOCK = 3, CONSTRICT_RECOVER = 14;
+	public static final int CONSTRICT_TELL = 17, CONSTRICT_LOCK = 10, CONSTRICT_RECOVER = 14;
 	/** Longest it holds anyone, and how often it squeezes. */
 	public static final int SQUEEZE_TICKS = 70, SQUEEZE_EVERY = 10;
 	/** Ways out of its coils: this many struggles (fresh presses of jump or a strafe), or this much damage dealt to it while it holds. */
@@ -116,13 +118,13 @@ public final class SerpentRules {
 	public static final int DIVE_TICKS = 40, ROUSE_TELL = 24;
 	public static final double ROUSE_SPEED = 0.7, ROUSE_REACH = 12, ROUSE_HEIGHT = 1.0, ROUSE_DAMAGE = TIER.hit(14);
 	/** The water phase: how long it circles between bursts, and how many bursts before it comes ashore. */
-	public static final int CIRCLE_TICKS = 50, BURST_TELL = 10, BURST_TICKS = 6, BURSTS = 3;
+	public static final int CIRCLE_TICKS = 50, BURST_TELL = 17, BURST_TICKS = 10, BURSTS = 3;
 	/** Its path round the island under the water: radius from the trunk, and how far below the trunk's foot (the ring's bed). */
 	public static final double RING = 11.25, DEPTH = 4;
 	public static final double CIRCLE_SPEED = 0.35;
 
 	/** The tail slam: its tell, its rest after, and the least time between two. It is thrown from up to {@link #SLAM_REACH} away. */
-	public static final int TAIL_TELL = 14, TAIL_LOCK = 3, TAIL_RECOVER = 20, TAIL_REST = 100;
+	public static final int TAIL_TELL = 18, TAIL_LOCK = 12, TAIL_RECOVER = 20, TAIL_REST = 100;
 	public static final double SLAM_REACH = 13;
 	/** Where the tail comes down, ahead of its feet, and the shock there: everyone within {@link #SHOCK_RADIUS} of it is hit. */
 	public static final double SLAM_AHEAD = 2.2, SHOCK_RADIUS = 2.8, SHOCK_DAMAGE = TIER.hit(10);
@@ -144,7 +146,7 @@ public final class SerpentRules {
 	 * The tail sweep: its tip lifts and rattles behind it, then whips a whole turn round it, from back over one shoulder, round the
 	 * front and on round the back again, {@link #SWEEP_REACH} out and ankle high. Jump it. What it does to anyone at its back.
 	 */
-	public static final int SWEEP_TELL = 12, SWEEP_TICKS = 8, SWEEP_RECOVER = 14, SWEEP_REST = 60;
+	public static final int SWEEP_TELL = 17, SWEEP_TICKS = 11, SWEEP_RECOVER = 14, SWEEP_REST = 60;
 	public static final double SWEEP_REACH = 7.5, SWEEP_HEIGHT = 0.8, SWEEP_DAMAGE = TIER.hit(16), SWEEP_START = 150;
 	/**
 	 * The root line: it rears and hisses down at the ground, the earth cracks along its aim for the last {@link #ROOT_LOCK} ticks, then
@@ -152,7 +154,7 @@ public final class SerpentRules {
 	 * {@link #ROOT_REACH}, {@link #ROOT_HALF} either side. Step off the line. Its head stays stuck {@link #ROOT_STUCK} ticks after.
 	 * Roused, it drives three lines, {@link #ROOT_FAN} degrees apart.
 	 */
-	public static final int ROOT_TELL = 16, ROOT_LOCK = 4, ROOT_STUCK = 30, ROOT_REST = 80;
+	public static final int ROOT_TELL = 18, ROOT_LOCK = 12, ROOT_STUCK = 30, ROOT_REST = 80;
 	public static final double ROOT_FROM = 2.5, ROOT_REACH = 15, ROOT_SPEED = 1.0, ROOT_HALF = 1.1, ROOT_HEIGHT = 2.5, ROOT_LIFT = 0.55;
 	public static final double ROOT_DAMAGE = TIER.hit(18), ROOT_FAN = 24;
 	/**
@@ -160,7 +162,7 @@ public final class SerpentRules {
 	 * head across from one side of its aim to the other over {@link #SPRAY_TICKS} ticks. Each splash stings and slows; nobody takes
 	 * more than {@link #SPRAY_HITS}. Get round its side or out of reach. Reared up for it, its belly is bare.
 	 */
-	public static final int SPRAY_TELL = 14, SPRAY_TICKS = 16, SPRAY_EVERY = 4, SPRAY_HITS = 2, SPRAY_RECOVER = 12, SPRAY_REST = 120, SPRAY_SLOW = 50;
+	public static final int SPRAY_TELL = 18, SPRAY_TICKS = 16, SPRAY_EVERY = 4, SPRAY_HITS = 2, SPRAY_RECOVER = 12, SPRAY_REST = 120, SPRAY_SLOW = 50;
 	public static final double SPRAY_REACH = 8.5, SPRAY_HALF = 32, SPRAY_HALF_ROUSED = 52, SPRAY_JET = 14, SPRAY_DAMAGE = TIER.hit(7);
 	/**
 	 * The ring coil: it slides out to a ring {@link #RING_R} round where its prey stood, laps it once laying its body round, then
@@ -206,12 +208,17 @@ public final class SerpentRules {
 			case RING_COIL -> "ring_coil";
 			case SPRAWLED -> "sprawled";
 			case BURIED -> "buried";
+			case ARBOR -> "arbor";
+			case FORK -> "fork";
+			case RAINFOIL -> "rainfoil";
+			case BOA -> "boa";
+			case ORCHID -> "orchid";
 			default -> "watch";
 		};
 	}
 
 	/** The blows it picks among. */
-	public static final int[] PICKS = {STRIKE, LUNGE, TAIL_SLAM, CONSTRICT, TAIL_SWEEP, ROOT_LINE, HOOD_SPRAY, RING_COIL};
+	public static final int[] PICKS = {STRIKE, LUNGE, TAIL_SLAM, CONSTRICT, TAIL_SWEEP, ROOT_LINE, HOOD_SPRAY, RING_COIL, ARBOR, FORK, RAINFOIL, BOA, ORCHID};
 
 	/** The least time between two of {@code move}; shorter once it is roused. */
 	public static int rest(int move, boolean roused) {
@@ -223,6 +230,10 @@ public final class SerpentRules {
 			case ROOT_LINE -> ROOT_REST;
 			case HOOD_SPRAY -> SPRAY_REST;
 			case RING_COIL -> RING_REST;
+			case ARBOR, ORCHID -> 124;
+			case BOA -> 165;
+			case FORK -> 86;
+			case RAINFOIL -> 145;
 			default -> 0;
 		};
 		return roused ? r * 7 / 10 : r;
@@ -249,6 +260,11 @@ public final class SerpentRules {
 				case ROOT_LINE -> d >= 5 && d <= ROOT_REACH ? 2.5 : d >= 3 && d < 5 ? 0.8 : 0;
 				case HOOD_SPRAY -> !behind && d >= 2.5 && d <= SPRAY_REACH ? 2 : 0;
 				case RING_COIL -> d >= 2 && d <= 9 ? (roused ? 2 : 1.5) : 0;
+				case ARBOR -> d >= 4.8 && d <= 12 ? (behind ? .5 : 2.45) : 0;
+				case FORK -> !behind && d <= 6.8 ? 2.8 : 0;
+				case RAINFOIL -> d >= 6 && d <= 14.7 ? 2.6 : 0;
+				case BOA -> d <= 7.4 ? (behind ? 3.25 : 1.25) : 0;
+				case ORCHID -> d >= 2 && d <= 10 ? (roused ? 2.35 : 1.65) : 0;
 				default -> 0;
 			};
 		}

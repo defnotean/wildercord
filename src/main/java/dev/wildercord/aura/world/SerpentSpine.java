@@ -105,6 +105,8 @@ public final class SerpentSpine {
 
 	/** {@link #pose(int, float, int)} for a blow swung to {@code side}, 1 or -1: a sweep to the other side is the same, mirrored. */
 	public static Pose pose(int move, float el, int tell, int side) {
+		var plan = Canopy.of(move,tell);
+		if(plan!=null)return crown(plan.clip(el),plan.clipTime(el));
 		Pose p = switch (move) {
 			// The snap begins a tick before the bite lands, so the jaws meet as the damage does.
 			case SerpentRules.STRIKE -> el < tell - 1 ? DRAWN : BITE;
@@ -130,6 +132,88 @@ public final class SerpentSpine {
 		double[][] neck = new double[4][];
 		for (int k = 0; k < 4; k++) neck[k] = new double[]{-p.neck()[k][0], p.neck()[k][1], p.neck()[k][2]};
 		return new Pose(neck, p.pitch(), p.jaw());
+	}
+
+	/** Rotate the entire curve about the base. These turns preserve
+	 * neck length even when the two fangs cross over in one phrase. */
+	private static Pose turn(Pose profile,double degrees,double pitch,double jaw) {
+		double[][] knot=new double[4][];
+		for(int i=0;i<4;i++){
+			double[] p=profile.neck()[i];
+			double[] v=toWorld(new double[]{p[0],p[1],p[2]-BASE[2]},(float)-degrees);
+			knot[i]=new double[]{v[0],v[1],v[2]+BASE[2]};
+		}
+		return new Pose(knot,pitch,jaw);
+	}
+
+	private static Pose crown(String motion, float time) {
+		double snap=smooth((time-.8)/.2);
+		double draw=smooth(time/.73), shake=Math.sin(time*26)*draw;
+		boolean contact=time>=.938;
+		return switch(motion){
+			case "raise" -> turn(contact?BRACED:WOUND,14-28*draw,-12+19*draw, .23+.49*draw);
+			case "vault" -> turn(contact?THROWN:TOWERING, -27+51*snap, -33+54*snap,.71-.52*snap);
+			case "stake" -> turn(contact?BURIED:RAISED, 12*(1-draw),45+36*snap,.45-.42*snap);
+			case "left" -> turn(contact?BITE:DRAWN,-18+57*draw, 9+28*snap,.95-.92*snap);
+			case "right" -> turn(contact?FLUNG:WOUND,31-80*draw,5+9*snap,.77-.7*snap);
+			case "spear" -> turn(contact?FLUNG:HOODED,14-14*draw,4+9*snap,.88-.77*snap);
+			case "rattle" -> turn(contact?HOODED:TOWERING, 4*shake,-34+4*shake+34*snap,.46+.11*shake);
+			case "blow" -> turn(contact?SPRAYING:HOODED,19-39*draw,4+17*snap,.38+.6*draw);
+			case "glance" -> turn(contact?WHIPPED:COCKED,41-55*snap,25-8*draw,.28+.39*draw);
+			case "knot" -> turn(contact?THROWN:LOOM,-64+51*draw,36-17*snap,.12+.32*snap);
+			case "bloom" -> turn(contact?TOWERING:BRACED,23*Math.sin(time*5),4-32*draw,.27+.61*draw);
+			default -> throw new IllegalArgumentException(motion);
+		};
+	}
+
+	/** Separate body paths for the five crown attacks. Arc length
+	 * determines the tip. A longer arch spends part of the tail. */
+	public static double[][] canopy(int move, float el, int tell) {
+		var plan=Canopy.of(move,tell);
+		double t=plan.clipTime(el);
+		double rise=smooth(t/.78), drop=smooth((t-.79)/.21);
+		double w=rise*(1-drop), wave=Math.sin(el*.38);
+		List<double[]> path=new ArrayList<>();
+		for(int i=0;i<=128;i++){
+			double u=i/128.,a=u*Math.PI*2;
+			double x,y,z;
+			switch(move) {
+				case SerpentRules.ARBOR -> {
+					// Uprights beside the head. The tail flies out far
+					// behind to counterbalance the front of the arch.
+					x=4.8*Math.sin(a);z=-1.4-5.8*Math.sin(2*a);
+					y=.75+(1.1+3.8*w)*Math.pow(Math.sin(a),4);
+				}
+				case SerpentRules.FORK -> {
+					double sign=plan.clip(el).equals("right")?-1:1;
+					x=3.2*Math.sin(a*1.55)-sign*2.1*u*(1-2*drop);
+					z=-1.4-25*u;
+					y=.75+u*.34*(1+Math.sin(3*a+el*.52));
+				}
+				case SerpentRules.RAINFOIL -> {
+					double b=1.73*a;
+					double radius=1.4+3.5*u;
+					x=radius*Math.sin(b);
+					z=-radius*Math.cos(b);
+					y=.75+u*(.56+4.9*w+.43*Math.sin(5*a+el*1.12));
+				}
+				case SerpentRules.BOA -> {
+					double b=a*1.5;
+					double radius=1.4+(4.6-1.96*w)*u;
+					x=-radius*Math.sin(b);z=-radius*Math.cos(b);
+					y=.75+Math.pow(Math.sin(a*.5),2)*1.28*w;
+				}
+				case SerpentRules.ORCHID -> {
+					double b=a*1.24;
+					double radius=1.4+6*u+u*(.8+.48*w)*Math.sin(5*b);
+					x=radius*Math.sin(b);z=-radius*Math.cos(b);
+					y=.75+u*(1+.66*Math.cos(b*5+wave))*(.45+1.76*w);
+				}
+				default -> throw new IllegalArgumentException("No canopy "+move);
+			}
+			path.add(new double[]{x,y,z});
+		}
+		return resample(path,0,JOINTS-neckJoints()+1);
 	}
 
 	/**

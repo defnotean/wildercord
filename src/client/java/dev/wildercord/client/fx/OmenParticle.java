@@ -799,9 +799,16 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 boolean hotSand=material==Omen.DUNE;
                 if(!p.rim && p.seed>.31F)return;
                 float flicker=.31F+.69F*wave;
-                float mote=hotSand?.043F:.149F;
+                float mote=hotSand?.058F:.149F;
                 float amount=w*(.61F+.34F*load)*flicker;
-                if(hotSand && p.seed>.42F)return;
+                if(hotSand && p.seed>.52F)return;
+                if(hotSand && p.rim && p.seed<.32F){
+                    // Sunlit curls catch at the bottom of the jet. Leave
+                    // the middle transparent when looking into the wind.
+                    float size=.13F+.11F*wave;
+                    face(out,Print.WISPS,GlowLayers.GLOW,fx+c*drift,fy-.23F,fz+s*drift,
+                        turn*.13F,size,safe(0xffce7e),amount*.85F);
+                }
                 face(out,hotSand?Print.SPARK:material==Omen.JUNGLE?Print.BRACT:Print.VIPER,
                     GlowLayers.GLOW,fx+c*drift,fy,fz+s*drift,turn,mote*(1+wave*.53F),paint,amount);
                 if(!quiet && p.seed<.13F)

@@ -70,13 +70,18 @@ blocks of the tree and it uncoils and slides down to meet you.
 | Move | The tell | What to do |
 |---|---|---|
 | **Striking** | Drawn back with a hiss | It bites straight out. Step aside. |
-| **Lunging** | Wound low, dust stirring before it, a line marked | It throws itself 9 blocks along the line. Step aside. If it finds nobody it lies **sprawled**, an opening. |
+| **Lunging** | The head slips low and a bed of fern fronds lifts | Step out of the jaws once the hiss peaks. Solid cover can check the rush. A miss leaves the belly exposed. |
 | **Coiling to grab** | Gathering its coils | It grabs and **constricts** you for up to 3.5 seconds. Press jump or a strafe key six times to struggle free, or have friends hit it hard. It won't grab again for 8 seconds. |
 | **Tail slam** | Tail rises over its back | It comes down in front of it with a shock. Anyone keeping off has 5 clods of the island flung at them. |
 | **Tail sweep** | Head turned back over its shoulder, tail rattling (when you're behind it) | One full turn at ankle height, 7.5 blocks out. Jump it. |
 | **Driving roots** | Reared tall, staring down as the earth cracks along its aim | Roots burst up along a 15-block line, too tall to jump. Step off the line. Its **head sticks in the earth** after, an opening. |
 | **Hood spread** | Hood spread and dripping | A jet of sap sweeps across its front, 8.5 blocks out, stinging and slowing. Get round its side or out of reach. Its belly is bare meanwhile. |
-| **Coiling round** | You hang about near it | It slides out round you in a ring, laps it once and draws it shut. Get out before it closes. |
+| **Coiling round** | Leaves rustle around your feet and gold fangs rise at the edge | Run out before the loop closes. |
+| **Living arch** | The body forms twin arches and the plants lift on either side | Pass between the uprights. Duck under the high branches. |
+| **Split tongue** | One cheek draws back, then the other | Two bites cross in front. Slip outside the first and follow its backswing. |
+| **Leaf veins** | Droplets gather above your head | Leave the falling rain and jump the six spreading veins. |
+| **Tail and tooth** | The head peers over one shoulder | Jump the tail behind it, then get away from the teeth in front. |
+| **Opening the orchid** | A five-petal flower spreads from the tree spirit | Stand in a gap and retreat from the swelling seed. |
 
 - Its scales turn blows from the front: it takes half there and a little less on its flanks. It slips aside from some
   blows to its face.
@@ -87,12 +92,15 @@ blocks of the tree and it uncoils and slides down to meet you.
 
 It towers with its hood spread, earth pouring off it, and crashes down, throwing back everyone near. Roots ripple out
 across the island, knee high: jump them. Then it dives into the water ring, where it takes only a quarter, and bursts out
-three times. Each time the water boils for half a second where it will come out, then it arcs out at where you stood.
+three times. Each time the water boils for just under a second. The wake and the glint of the jaws show where it will land. Move after the boil begins.
 Then it comes back ashore, roused:
 
 - More than half the time, one move runs straight into another.
 - Its roots come three lines at a time, fanned out.
 - Its sap spray swings wider.
+- The arch ends in a low rush down the middle. Jump it. Expect a third fang down the center after the crossing bites.
+- Rain leaves a new hollow crown around your feet. Stand in the middle. Jump the pull after tail and tooth.
+- The orchid releases pollen between the old petals. Duck as it lifts.
 
 Leave the grove and it climbs back to its tree, healed.
 
