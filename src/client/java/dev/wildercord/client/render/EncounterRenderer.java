@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
  * pass uses only the snapshot collected on the main thread. */
 public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRenderer<T,EncounterRenderer.View> {
     public static class View extends LivingEntityRenderState {
-        public float yaw,scale,glow,gaze,offset,roll,pitch;
+        public float yaw,scale,glow,gaze,opacity,offset,roll,pitch;
         public BeastRig.Action action;
         public BeastRig model;
         public boolean hit,walking;
@@ -46,7 +46,7 @@ public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRen
         s.walking=e.walkAnimation.speed(partial)>.06F;
         s.scale=scale;
         s.glow=.75F;
-        s.gaze=1;
+        s.gaze=s.opacity=1;
         s.offset=s.roll=s.pitch=0;
         s.action=null;
         s.model=model;
@@ -68,7 +68,7 @@ public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRen
         if(s.roll!=0) dev.wildercord.client.compat.RenderCompat.rotateDegrees(stack,com.mojang.math.Axis.ZP,s.roll);
         if(s.pitch!=0) dev.wildercord.client.compat.RenderCompat.rotateDegrees(stack,com.mojang.math.Axis.XP,s.pitch);
         s.model.submit(stack,collector,s.lightCoords,s.yaw,s.scale,s.hit,s.walking,
-            s.ageInTicks,s.action,s.glow,s.gaze);
+            s.ageInTicks,s.action,s.glow,s.gaze,s.opacity);
         stack.popPose();
     }
 }

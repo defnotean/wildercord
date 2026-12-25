@@ -1,5 +1,7 @@
 package dev.wildercord.world.cartographer;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.lore.LoreJournal;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -184,9 +186,32 @@ public final class GlassCartographer extends PathfinderMob implements Enemy {
 		for (var player : players) announced.add(player.getUUID());
 		bar.setName(Component.translatable("boss.wildercord.cartographer.status", getType().getDescription(), Component.translatable("boss.wildercord.cartographer." + key(move))));
 		server.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.1F, move == GRID ? .65F : 1.0F);
+		announce(server,false);
+	}
+	private void announce(ServerLevel level,boolean hit) {
+		var at=position();
+		int time=hit?7:tell(move())+1, tint=0x71F4ED;
+		switch (move()) {
+			case SWEEP -> Omen.CRYSTAL.fan(level,at,new Vec3(Math.sin(aim()),0,Math.cos(aim())),0,SWEEP_REACH,
+				Math.toDegrees(SWEEP_HALF_ANGLE),Height.FULL,tint,time,hit);
+			case PLUMB -> {
+				Omen.STAR.field(level,at.add(markX(),0,markZ()),0,PLUMB_RADIUS,Height.FULL,tint,time,hit);
+			}
+			case GRID -> {
+				var across=acrossX()?new Vec3(1,0,0):new Vec3(0,0,1);
+				var outward=new Vec3(-across.z,0,across.x);
+				for(int side:new int[]{-1,1}) {
+					var bank=at.add(outward.scale(side*(ARENA+SAFE_HALF_WIDTH)*.5));
+					Omen.RIFT.path(level,bank.subtract(across.scale(ARENA)),bank.add(across.scale(ARENA)),
+						(ARENA-SAFE_HALF_WIDTH)*.5,Height.FULL,tint,time,hit);
+				}
+			}
+		}
 	}
 
+
 	private void impact(ServerLevel server, List<ServerPlayer> players) {
+		announce(server,true);
 		int move = move();
 		for (var player : players) {
 			var d = player.position().subtract(position());

@@ -32,9 +32,7 @@ public final class AuraWorldClient {
 	private static final Map<String, Identifier> DUELIST_SKINS = new HashMap<>();
 
 	public static void init() {
-		ModelLayerRegistry.registerModelLayer(dev.wildercord.client.ferryman.FerrymanRenderer.LAYER, dev.wildercord.client.ferryman.FerrymanModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.world.ferryman.FerrymanContent.FERRYMAN, dev.wildercord.client.ferryman.FerrymanRenderer::new);
-		ModelLayerRegistry.registerModelLayer(dev.wildercord.client.cartographer.GlassCartographerModel.LAYER, dev.wildercord.client.cartographer.GlassCartographerModel::createBodyLayer);
 		EntityRendererRegistry.register(dev.wildercord.world.cartographer.CartographerContent.CARTOGRAPHER, dev.wildercord.client.cartographer.GlassCartographerRenderer::new);
 		ModelLayerRegistry.registerModelLayer(dev.wildercord.client.hollowbell.HollowBellModel.LAYER, dev.wildercord.client.hollowbell.HollowBellModel::createBodyLayer);
 		EntityRendererRegistry.register(dev.wildercord.world.hollowbell.HollowBellContent.BELL, dev.wildercord.client.hollowbell.HollowBellRenderer::new);
@@ -56,17 +54,13 @@ public final class AuraWorldClient {
 		ModelLayerRegistry.registerModelLayer(GravekeeperRenderer.LAYER,GravekeeperModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.SwordTombs.KEEPER,GravekeeperRenderer::new);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.SERPENT,SerpentRenderer::new);
-		ModelLayerRegistry.registerModelLayer(BellWardenRenderer.LAYER,BellWardenModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.BELL_WARDEN,BellWardenRenderer::new);
 		ModelLayerRegistry.registerModelLayer(AshenStagRenderer.LAYER,AshenStagModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.ASHEN_STAG,AshenStagRenderer::new);
 		ModelLayerRegistry.registerModelLayer(MojitoRenderer.LAYER,MojitoModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.MOJITO,MojitoRenderer::new);
-		ModelLayerRegistry.registerModelLayer(HollowMatronRenderer.LAYER,HollowMatronModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.HOLLOW_MATRON,HollowMatronRenderer::new);
-		ModelLayerRegistry.registerModelLayer(FrostWyrmlingRenderer.LAYER,FrostWyrmlingModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.FROST_WYRMLING,FrostWyrmlingRenderer::new);
-		ModelLayerRegistry.registerModelLayer(LanternBearerRenderer.LAYER,LanternBearerModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.aura.world.Guardians.LANTERN_BEARER,LanternBearerRenderer::new);
 		var stonehorn=new ModelLayerLocation(Wildercord.id("stonehorn"),"main");
 		var galeclaw=new ModelLayerLocation(Wildercord.id("galeclaw"),"main");

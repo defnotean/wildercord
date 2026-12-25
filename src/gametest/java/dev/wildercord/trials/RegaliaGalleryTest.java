@@ -220,6 +220,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
                         case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
                         case "ashen_stag" -> 37;
+                        case "frost_wyrmling","hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 9;
+                        case "drowned_bell_warden","lantern_bearer" -> 12;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -245,11 +247,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "glass_cartographer","hollow_bell" -> 4.25;
                     case "kiln_widow" -> 3.4;
                     case "mojito" -> 7.8;
-                    case "frost_wyrmling" -> 6;
+                    case "frost_wyrmling" -> 6.17;
                     case "ashen_stag" -> 7.42;
                     case "thalassor","hollow_matron" -> 4.8;
                     case "sandmaw_wyrm" -> 4.1;
-                    case "reed_crowned_ferryman" -> 6.8;
+                    case "reed_crowned_ferryman" -> 4.62;
                     case "drowned_bell_warden" -> 6.03;
                     case "kharvok" -> 5.56;
                     case "nyxara","vaelkhor" -> 5.16;
@@ -267,14 +269,14 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "kiln_widow" -> 1.24;
                     case "timbermaul_bear" -> 1.05;
                     case "thalassor" -> 1.4;
-                    case "hollow_matron","reed_crowned_ferryman" -> 1.38;
+                    case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
                     case "sandmaw_wyrm" -> 1.56;
                     case "oathbound_halberdier","archivist" -> 1.7;
                     default -> height*.54;
                 };
                 double eye = focus + switch(name) {
-                    case "reed_crowned_ferryman" -> 1.8;
+                    case "reed_crowned_ferryman" -> .47;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
                     case "shrine_cat" -> .33;
                     default -> .71;

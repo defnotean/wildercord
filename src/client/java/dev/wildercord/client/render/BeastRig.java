@@ -60,6 +60,12 @@ public final class BeastRig {
 
     public void submit(PoseStack stack, SubmitNodeCollector collector,int light,float bodyYaw,
                        float size,boolean hurt,boolean moving,float age,Action action,float aura,float gaze) {
+        submit(stack,collector,light,bodyYaw,size,hurt,moving,age,action,aura,gaze,1);
+    }
+
+    public void submit(PoseStack stack, SubmitNodeCollector collector,int light,float bodyYaw,
+                       float size,boolean hurt,boolean moving,float age,Action action,float aura,float gaze,float opacity) {
+        if(opacity<=0)return;
         if(rig==null) rig=BedrockGeoRig.load(geo,animation);
         var mesh=rig;
         String base=prefix+(moving?"walk":"idle");
@@ -72,14 +78,14 @@ public final class BeastRig {
         RenderCompat.rotateDegrees(stack,Axis.YP,180-bodyYaw);
         float unit=size/16;
         stack.scale(unit,unit,unit);
-        collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,light,overlay,0xffffffff));
+        collector.order(0).submitCustomGeometry(stack,opacity>=1?RenderTypes.entityCutout(skin):RenderTypes.entityTranslucent(skin),
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,light,overlay,alpha(opacity)));
         if(aura>.02F) collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(glow),
             (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,
-                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(aura)));
+                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(aura*opacity)));
         if(gaze>.02F) collector.order(2).submitCustomGeometry(stack,RenderTypes.eyes(eyes),
             (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,
-                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(gaze)));
+                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(gaze*opacity)));
         stack.popPose();
     }
 }

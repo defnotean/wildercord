@@ -11,9 +11,17 @@ from pipe_beast import storm_conductor
 from terrace_beast import root_guardian
 from barrow_beast import gravekeeper
 from cinderstag_beast import ashen_stag,ember_deer
+from flotsam_beast import drowned_bell_warden
+from wing_beast import frost_wyrmling
+from elegy_beast import lantern_bearer
+from weaver_beast import hollow_matron,silk_strand
+from sextant_beast import glass_cartographer
+from punt_beast import reed_crowned_ferryman
 
 
 def write(g):
     for make in (archivist,cinder_warden,thalassor,nyxara,kharvok,vaelkhor,
-                 tide_scribe,star_eater,storm_conductor,root_guardian,gravekeeper,ashen_stag,ember_deer):
+                 tide_scribe,star_eater,storm_conductor,root_guardian,gravekeeper,ashen_stag,ember_deer,
+                 drowned_bell_warden,frost_wyrmling,lantern_bearer,hollow_matron,silk_strand,
+                 glass_cartographer,reed_crowned_ferryman):
         make().write(g)
