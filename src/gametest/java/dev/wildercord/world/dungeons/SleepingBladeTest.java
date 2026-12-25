@@ -116,7 +116,11 @@ public final class SleepingBladeTest implements FabricClientGameTest {
 			c.waitTicks(10);c.runOnClient(mc->mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND));c.waitTicks(10);c.runOnClient(mc->check(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen,"Actual awarded lore opens for reading"));shot(c,"sleeping_blade_last_oath");
 		}
 		dev.wildercord.Wildercord.LOGGER.info("SLEEPING_BLADE_GENERATION PRIOR_CHECKS completed=12_rotated_variants,persisted_provenance,draw_interruptions,unique_claim,bond_ownership,guard_tradeoff,unprovenanced_socket_false,book_screen");
-		try(var natural=c.worldBuilder().setUseConsistentSettings(false).create();
+		// Stable normal terrain with both rejected footing and a valid landmark.
+		// A random 4x4 grid may fall entirely in another site's clearance
+		// area before the blade's own footing and placement code can run.
+		try(var natural=c.worldBuilder().setUseConsistentSettings(false)
+				.adjustSettings(settings -> settings.setSeed("9042416993483404492")).create();
 			var probe=natural.getServer().computeOnServer(s->SleepingBladeGenerationProbe.begin(s.overworld().getSeed()))) {
 			c.waitTicks(40);natural.getServer().runCommand("gamerule spawn_mobs false");natural.getServer().runCommand("time set 6000");
 			BlockPos habitat=natural.getServer().computeOnServer(s->{
