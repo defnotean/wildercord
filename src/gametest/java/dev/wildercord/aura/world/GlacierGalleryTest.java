@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.gametest.TimedGallery;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import static dev.wildercord.aura.world.FrostWyrmlingRules.*;
@@ -18,10 +19,14 @@ public final class GlacierGalleryTest extends TimedGallery {
         furious=false;
         tryMove(BREATH,"pillars",16,24,40);
         tryMove(POUNCE,"spring",25,25,53);
+        client.waitTicks(29);
         tryMove(DIVE,"dive",25,28,41);
         tryMove(SLIDE,"skid",16,18,29);
+        client.waitTicks(40);
         tryMove(ICEFALL,"fall",24,26,35);
+        client.waitTicks(34);
         tryMove(SHELL,"shell",40,40,59);
+        client.waitTicks(24);
         tryMove(SHELL,"shards",45,45,59);
         total(27);
     }
@@ -50,6 +55,18 @@ public final class GlacierGalleryTest extends TimedGallery {
         if(!damage && event.equals("pillars") && t==5) {
             // Put the first pillar exactly between the jaws and the target.
             moveTarget(origin.add(-5,0,5.4));
+        }
+        if(slot==SHELL && t==11 && damage) {
+            // At least four complete crystals (shaft and tip). Both
+            // halves sample light above the floor, even as they lean.
+            var crystals=level.getEntitiesOfClass(Display.BlockDisplay.class,actor.getBoundingBox().inflate(5),
+                d->d.entityTags().contains("wildercord.fx") && d.tickCount<=11);
+            check(crystals.size()>=8,"Incomplete ice shell at "+t);
+            for(var d:crystals) {
+                var anchor=d.blockPosition();
+                check(anchor.getY()>=center.getY() && level.getMaxLocalRawBrightness(anchor)>9,
+                    "Dark ice display at "+anchor);
+            }
         }
         switch(event){
             case "spring" -> {

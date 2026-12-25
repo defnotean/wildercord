@@ -636,12 +636,23 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         Print crest=figure;
         switch(material) {
             case GOSSAMER -> {
-                float size=Math.max(.11F,scale*1.35F);
-                if(axisY!=0 || p.rim){
-                    face(out,Print.WEB,GlowLayers.DARK,fx,fy,fz,angle,size*1.19F,shadow,w*.8F);
-                    face(out,Print.WEB,GlowLayers.GLOW,fx,fy,fz,angle,size,paint,w*(.46F+.49F*load));
+                // Looking straight down a thread used to stack a hundred
+                // opaque webs in front of her fangs. Keep dew and knots at
+                // the rim, with a clear core and a sheen racing outwards.
+                float eye=smooth((Mth.sqrt(fx*fx+fy*fy+fz*fz)-.59F)*.37F);
+                float knot=strip?(.52F+.48F*wave):1;
+                float size=strip?Math.clamp(scale*.64F,.079F,.207F):scale;
+                float lit=w*(.12F+.88F*eye)*knot;
+                if(p.rim || !strip){
+                    if(!quiet && p.seed<.32F)
+                        face(out,Print.WEB,GlowLayers.DARK,fx,fy,fz,angle,size*1.16F,shadow,lit*.49F);
+                    face(out,Print.WEB,GlowLayers.GLOW,fx,fy,fz,angle,size,paint,lit*(.51F+.42F*load));
                 }
-                if(p.seed<.44F)face(out,Print.SPARK,GlowLayers.GLOW,fx,fy,fz,angle,.08F,hot,w*.78F);
+                if(p.seed<.33F) {
+                    float shine=(strip?.043F:.078F)*(.74F+.45F*wave);
+                    face(out,Print.BUBBLE,Layer.TRANSLUCENT,fx,fy,fz,angle,shine*1.46F,color,lit);
+                    face(out,Print.SPARK,GlowLayers.GLOW,fx,fy,fz,angle,shine,hot,lit);
+                }
                 return;
             }
             case LANTERN, APPARITION, CHAIN -> {

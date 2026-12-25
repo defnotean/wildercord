@@ -112,3 +112,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c4e8c190beffae5cc416dd3a4a3e2d2235ef230c` | regalia-gallery | passed | 88 | `48ed6a42-c9e0-45db-9aab-744369fc2a05` |
 | `c4e8c190beffae5cc416dd3a4a3e2d2235ef230c` | belfry-forms | passed | 94 | `770d840c-77a3-4c4a-98fd-800806d5ef5a` |
 | `c4e8c190beffae5cc416dd3a4a3e2d2235ef230c` | area-combat-bosses | passed | 627 | `3e0ec8ef-c532-41d2-b2e8-cfc615501c92` |
+| `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | glacier-forms | passed | 95 | `60d65ec1-571b-46af-b16a-e28b8bbfcff0` |
+| `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | barrow-forms | passed | 127 | `260f8585-93c4-4f4f-aa80-3c6e86ade5b1` |
+| `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | silk-forms | passed | 119 | `8e9ddf8c-2653-4911-a836-ed76cb6e7a95` |
+| `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | omen-gallery | passed | 64 | `593a0dba-8b44-43dc-be0e-3942c5719401` |
+| `c4c7809c9606d6f77ed9c924951c8c8be5b5d4de` | belfry-forms | passed | 94 | `3b1d5520-0c71-4826-96f2-c7a0bfab88e8` |

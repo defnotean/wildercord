@@ -109,9 +109,16 @@ public final class BlockFx {
 		Quaternionf turn = new Quaternionf().rotateY((float) Math.atan2(dx, dz)).rotateX(lean).rotateY((float) Math.PI / 4);
 		float body = height * 0.7F;
 		float tip = width * 0.5F;
-		Display.BlockDisplay shaft = display(level, base, Blocks.BLUE_ICE.defaultBlockState(), leaning(turn, width, 0.02F, 0));
-		Display.BlockDisplay point = display(level, base, Blocks.PACKED_ICE.defaultBlockState(), leaning(turn, tip, 0.02F, 0));
+		// The crystal starts below the floor. Minecraft samples light at the
+		// entity's origin, independently of the displayed block's transform.
+		// Keep the anchor above the crust and offset every key by the same
+		// world-space amount, even for a tilted spear.
+		Vec3 anchor = base.add(0, CRYSTAL_LIGHT, 0);
+		Display.BlockDisplay shaft = display(level, anchor, Blocks.BLUE_ICE.defaultBlockState(), leaning(turn, width, 0.02F, 0));
+		Display.BlockDisplay point = display(level, anchor, Blocks.PACKED_ICE.defaultBlockState(), leaning(turn, tip, 0.02F, 0));
 		if (shaft == null || point == null) {
+			if (shaft != null) shaft.discard();
+			if (point != null) point.discard();
 			return;
 		}
 		Scheduler.later(1, () -> {
@@ -128,9 +135,11 @@ public final class BlockFx {
 		});
 	}
 
+	private static final float CRYSTAL_LIGHT = .875F;
+
 	/** A {@code w}-wide, {@code h}-tall block turned by {@code turn} about the middle of its foot, its foot {@code up} along its own axis. */
 	private static Transformation leaning(Quaternionf turn, float w, float h, float up) {
-		Vector3f shift = new Vector3f(-w / 2, up, -w / 2).rotate(turn);
+		Vector3f shift = new Vector3f(-w / 2, up, -w / 2).rotate(turn).add(0, -CRYSTAL_LIGHT, 0);
 		return new Transformation(shift, new Quaternionf(turn), new Vector3f(w, h, w), new Quaternionf());
 	}
 
