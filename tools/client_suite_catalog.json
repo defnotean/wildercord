@@ -203,6 +203,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.DrillBannerMarshalTest"]
   },
+  "leader-forms": {
+    "description": "Four event leaders. Check 32 marked contacts, the three real axe strokes and a wall, spell release and interruption, retained names and copied player gear.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.events.EventGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

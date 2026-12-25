@@ -89,6 +89,8 @@ public final class WorldEvents {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(TAG) && !LIVE.contains(entity.getUUID())) {
 				entity.discard();
+			} else if (entity instanceof Mob mob) {
+				EventDuel.install(mob);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(WorldEvents::tick);

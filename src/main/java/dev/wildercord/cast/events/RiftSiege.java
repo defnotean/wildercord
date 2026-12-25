@@ -490,6 +490,9 @@ public final class RiftSiege {
 		if (riftcallerSpell != null) {
 			riftcaller = mob.getUUID();
 			mob.addTag(RIFTCALLER_TAG);
+			mob.setCustomName(Component.translatable("entity.wildercord.riftcaller").withColor(0xff7ce0));
+			mob.setCustomNameVisible(true);
+			EventDuel.install(mob);
 			AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
 			if (health != null) {
 				health.addOrReplacePermanentModifier(new AttributeModifier(RIFTCALLER_HEALTH, 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));

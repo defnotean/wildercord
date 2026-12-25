@@ -548,6 +548,19 @@ public final class WildercordAttachments {
 		builder -> builder.syncWith(RuneMarks.STREAM_CODEC, AttachmentSyncPredicate.all())
 	);
 
+	/** The event identity comes from saved entity tags. A new attack sends
+	 * one start time and a locked bearing to present spectators and late joiners. */
+	public record LeaderPose(int role, int move, long started, float yaw) {
+		public static final StreamCodec<ByteBuf, LeaderPose> STREAM_CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, LeaderPose::role, ByteBufCodecs.VAR_INT, LeaderPose::move,
+			ByteBufCodecs.VAR_LONG, LeaderPose::started, ByteBufCodecs.FLOAT, LeaderPose::yaw, LeaderPose::new);
+	}
+
+	public static final AttachmentType<LeaderPose> LEADER_POSE = AttachmentRegistry.create(
+		Wildercord.id("leader_pose"),
+		builder -> builder.syncWith(LeaderPose.STREAM_CODEC, AttachmentSyncPredicate.all())
+	);
+
 	/**
 	 * The game time a player's spellguard last held (absent: it never has), so it recharges from then (see
 	 * {@code cast.SpellDefence}). Saved, so leaving and coming back doesn't recharge it; synced, for the Cord screen's
@@ -697,5 +710,3 @@ public final class WildercordAttachments {
 
 	public static void init() {}
 }
-
-

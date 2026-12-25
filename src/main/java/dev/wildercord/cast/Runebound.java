@@ -1,5 +1,7 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.cast.events.EventDuel;
+
 import dev.wildercord.Wildercord;
 import dev.wildercord.content.RuneItem;
 import dev.wildercord.content.WildercordItems;
@@ -131,6 +133,10 @@ public final class Runebound {
 			}
 			if (!pool(converted).isEmpty()) {
 				bind(converted, spell, previous.entityTags().contains(ADEPT_TAG));
+				if (previous.hasAttached(WildercordAttachments.LEADER_POSE)) {
+					converted.setCustomName(previous.getCustomName());
+					converted.setCustomNameVisible(previous.isCustomNameVisible());
+				}
 			} else {
 				converted.removeAttached(WildercordAttachments.RUNEBOUND);
 				converted.removeAttached(WildercordAttachments.RUNE_MARKS);
@@ -316,7 +322,7 @@ public final class Runebound {
 		};
 	}
 
-	static double power(ServerLevel level) {
+	public static double power(ServerLevel level) {
 		return switch (level.getDifficulty()) {
 			case PEACEFUL, EASY -> 0.6;
 			case NORMAL -> 0.8;
@@ -328,6 +334,11 @@ public final class Runebound {
 
 	/** Cuts a monster's telegraphed cast short and holds its next one back {@code delay} ticks (Silence, Manaburn). */
 	public static void interrupt(Mob mob, int delay) {
+		EventDuel leader = EventDuel.of(mob);
+		if (leader != null) {
+			leader.interrupt(delay);
+			return;
+		}
 		State state = STATES.get(mob.getUUID());
 		List<RuneDef> spell = spellOf(mob);
 		if (state == null || spell.isEmpty()) {
@@ -339,6 +350,9 @@ public final class Runebound {
 	}
 
 	private static void tick(ServerLevel level, Mob mob) {
+		// The leader's own attack clock casts this same Cord. Never give it
+		// a second spell timer or write an Adept name over its event identity.
+		if (mob.hasAttached(WildercordAttachments.LEADER_POSE)) return;
 		long now = level.getGameTime();
 		State state = STATES.computeIfAbsent(mob.getUUID(), k -> {
 			State s = new State();
@@ -399,12 +413,16 @@ public final class Runebound {
 
 	/** Whether a Runebound is telegraphing a cast right now (for the tests, and for what can break one). */
 	public static boolean casting(Mob mob) {
+		EventDuel leader = EventDuel.of(mob);
+		if (leader != null) return leader.casting();
 		State state = STATES.get(mob.getUUID());
 		return state != null && state.castAt > 0;
 	}
 
 	/** Breaks the cast a Runebound is telegraphing (its next comes a little later). Returns whether it had one. */
 	public static boolean interrupt(Mob mob) {
+		EventDuel leader = EventDuel.of(mob);
+		if (leader != null) return leader.casting() && leader.interrupt(40);
 		State state = STATES.get(mob.getUUID());
 		if (state == null || state.castAt <= 0) {
 			return false;

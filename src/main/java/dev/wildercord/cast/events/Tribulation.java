@@ -335,6 +335,7 @@ public final class Tribulation {
 			ScreenFx.shake(level, at, 0.4F, 24);
 			overlay(Component.translatable("message.wildercord.tribulation.herald").withColor(COLOR));
 		}
+		if (herald) EventDuel.install(mob);
 		mobs.add(mob);
 		strike(at);
 	}

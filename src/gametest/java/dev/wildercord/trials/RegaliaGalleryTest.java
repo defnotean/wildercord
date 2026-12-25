@@ -1,6 +1,9 @@
 package dev.wildercord.trials;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.cast.events.EventActors;
+import dev.wildercord.cast.events.EventLeader;
+import dev.wildercord.player.WildercordAttachments;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -184,6 +187,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
             });
             System.setProperty("wildercord.masterRig","false");
             var portraits = new java.util.ArrayList<>(ROSTER);
+            for(var leader:EventLeader.values())portraits.add(leader.model);
             portraits.addAll(List.of("giant_elder","giant_colossus","giant_matriarch","cat_odie","cat_freya","cat_kuro"));
             for (var school : List.of("gale","stone","rime","thunder","verdant","hollow","starlit",
                     "hourglass","crimson","tide","iron","dune","echo","dawn","venom")) portraits.add("master_"+school);
@@ -191,10 +195,13 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 boolean giant = portrait.startsWith("giant_");
                 String name = portrait.startsWith("master_") ? "sword_master"
                     : portrait.startsWith("cat_") ? "shrine_cat" : portrait;
+                var leader = java.util.Arrays.stream(EventLeader.values())
+                    .filter(role->role.model.equals(name)).findFirst().orElse(null);
                 int id = server.computeOnServer(s -> {
                     var level = s.overworld();
                     Mob mob;
-                    if (giant) {
+                    if (leader!=null) mob=EventActors.make(level,leader,true);
+                    else if (giant) {
                         var kind = dev.wildercord.monster.GiantRules.Kind.valueOf(name.substring(6).toUpperCase(java.util.Locale.ROOT));
                         mob = dev.wildercord.monster.Giants.make(level,kind,new net.minecraft.world.phys.Vec3(0,181,0),1,false);
                         if (mob==null) throw new AssertionError("Cannot create " + name);
@@ -231,6 +238,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
                         case "giant_matriarch" -> 48;
+                        case "tribulation_shadow","tribulation_herald" -> 7;
+                        case "bandit_captain" -> 11;
+                        case "riftcaller" -> -7;
                         case "shrine_cat" -> switch(portrait) {
                             case "cat_odie" -> 23;
                             case "cat_freya" -> -16;
@@ -257,10 +267,16 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 double height = c.computeOnClient(mc -> {
                     var mob = mc.level.getEntity(id);
                     if (mob == null) throw new AssertionError("Missing client entity " + name);
+                    if(leader!=null) {
+                        var suit=mob.getAttached(WildercordAttachments.LEADER_POSE);
+                        if(suit==null || suit.role()!=leader.ordinal())throw new AssertionError("Role "+leader);
+                    }
                     return (double)mob.getBbHeight();
                 });
                 double distance = switch(name) {
                     case "rootcoil_serpent" -> 8.84;
+                    case "tribulation_shadow","riftcaller" -> 4.64;
+                    case "tribulation_herald","bandit_captain" -> 4.86;
                     case "giant_elder" -> 9.67;
                     case "giant_colossus" -> 10.74;
                     case "giant_matriarch" -> 6.72;
@@ -291,6 +307,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double focus = switch (name) {
                     case "rootcoil_serpent" -> 2.99;
+                    case "tribulation_shadow","riftcaller" -> 1.31;
+                    case "tribulation_herald","bandit_captain" -> 1.42;
                     case "glass_cartographer" -> 1.65;
                     case "hollow_bell" -> 1.8;
                     case "kiln_widow" -> 1.57;

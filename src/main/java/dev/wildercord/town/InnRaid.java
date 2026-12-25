@@ -55,6 +55,7 @@ import java.util.UUID;
 public final class InnRaid {
 	private static final int COLOR = 0xE0A060;
 	public static final String TAG = "wildercord.inn_raid";
+	public static final String CAPTAIN_TAG = "wildercord.bandit_captain";
 	private static final List<EntityType<? extends Mob>> BANDITS = List.of(EntityTypes.PILLAGER, EntityTypes.VINDICATOR, EntityTypes.PILLAGER);
 
 	/** Raids by the inn's dimension and middle, so two inns at the same spot in different dimensions stay apart. */
@@ -351,6 +352,7 @@ public final class InnRaid {
 		mob.setPersistenceRequired();
 		mob.addTag(TAG);
 		if (captain) {
+			mob.addTag(CAPTAIN_TAG);
 			int threat = 0;
 			for (ServerPlayer player : defenders()) threat = Math.max(threat, TemperingRules.threat(Heart.circles(player), Aura.stage(player)));
 			TemperingRules.Elite[] kinds = TemperingRules.Elite.values();

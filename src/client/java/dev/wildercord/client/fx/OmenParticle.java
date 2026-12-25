@@ -40,11 +40,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         DRIFT, AGATE, FLINT, GRIND, VIPER, BRACT, HIBISCUS,
         PAW, CLAW, SPRUCE, SPLINTER, SHELF, CALDERA, CLINKER, BUD, ROAR,
         SHIDE, WHISKER, FAN_SUN, COAL, SUZU, SAKURA, NIGHT_EYE, SABLE,
-        MORTAR, MERLON, FRAY, PLUME_RIBBON, TALON, PINION, DAYBREAK, LAURELS;
+        MORTAR, MERLON, FRAY, PLUME_RIBBON, TALON, PINION, DAYBREAK, LAURELS,
+        WOUND, IRIS, NOTCH, DOUBLOON, CLOISTER, TABLET, SILVERING, SPLINTER_GLASS;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private enum Surface {
-        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE, COURT;
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE, COURT, PROCESSION;
         static Surface forOmen(Omen material) {
             return switch(material) {
                 case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
@@ -62,6 +63,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 case CALDERA, HOARFROST -> CRUST;
                 case PAPER, HEARTH, SUZU, NIGHTFALL -> SHRINE;
                 case KEEP, PENNON, SQUALL, AURORA -> COURT;
+                case FISSURE, PLUNDER, VOTIVE, REFLECTION -> PROCESSION;
                 case GRAVE, LANTERN, APPARITION -> HAUNTED;
                 case GALE, SAND, ASH -> DRAFT;
                 default -> NATURAL;
@@ -136,6 +138,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case PENNON -> 0x9b1831;
             case SQUALL -> 0x417fe1;
             case AURORA -> 0x279e70;
+            case FISSURE -> 0x91168b;
+            case PLUNDER -> 0x984127;
+            case VOTIVE -> 0x0c8779;
+            case REFLECTION -> 0x5255b5;
             default -> color;
         });
         hot=0xffffff-(((0xfefefe-(color&0xfefefe))>>1)&0x7f7f7f);
@@ -183,7 +189,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         var mc=Minecraft.getInstance();
         boolean solid=switch(material) {
             case MAGMA, RIVET, SLAG, PINCER, VENT, FAULT, KILN, CINDER, ANVIL, CHAIN, ASH, BONE, GRAVE, ICE,
-                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST, KEEP, SQUALL -> true;
+                RESONANCE, CHIME, SHERD, FLUE, GLAZE, DUNE, MAW, OBSIDIAN, CALDERA, WILLOW, TAIGA, CLAW, HOARFROST, KEEP, SQUALL, FISSURE, PLUNDER -> true;
             default -> false;
         };
         int i=0;
@@ -342,6 +348,62 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     float d=cycle(p.seed+time*.091F);
                     face(out,Print.SPARK,GlowLayers.GLOW,px-c*d*w,top+h+lift*d*.25F,pz-s*d*w,
                         time*.2F+p.seed,.048F+.055F*d,hot,alpha);
+                }
+            }
+            case PROCESSION -> {
+                boolean torn=material==Omen.FISSURE, gold=material==Omen.PLUNDER, holy=material==Omen.VOTIVE;
+                Print stamp=torn?Print.WOUND:gold?Print.NOTCH:holy?Print.CLOISTER:Print.SILVERING;
+                float r=Math.min(.94F,w*.89F);
+                float a=torn?angle+.07F*oscillation:gold?angle+.25F:holy?direction+time*.018F:angle;
+                float d=cycle(time*.047F+p.seed*2.36F);
+                flat(out,stamp,GlowLayers.DARK,x,top+.016F,z,a,r*1.08F,shadow,alpha);
+                flat(out,stamp,GlowLayers.GLOW,x,top+.028F,z,a,r,gleam,alpha*(.54F+.37F*t));
+                if(high)flat(out,stamp,GlowLayers.GLOW,x,top+.03F,z,a,r,gleam,alpha*.64F,true);
+                if(!sprout)break;
+                float size=Math.min(lift*.46F,r*.63F);
+                if(torn){
+                    // The fissure opens from below. A pupil above each rip
+                    // looks across the field before the pieces snap shut.
+                    float h=top+lift*(.14F+.52F*t+.09F*oscillation+blast);
+                    float open=1-Math.min(1,Math.abs(t-.89F));
+                    float gaze=oscillation*.08F*r;
+                    face(out,Print.WISPS,Layer.TRANSLUCENT,x,(h+top)*.5F,z,oscillation*.18F,
+                        size*1.6F,safe(0x280e42),alpha);
+                    face(out,Print.IRIS,Layer.TRANSLUCENT,x+gaze,h,z,.17F*oscillation,
+                        size*(.54F+.68F*open),safe(0x311329),alpha);
+                    face(out,Print.IRIS,GlowLayers.GLOW,x+gaze,h,z,.17F*oscillation,
+                        size*(.28F+.7F*open),gleam,alpha);
+                }else if(gold){
+                    // A short ballistic bounce, with the next coin already leaving the mud.
+                    float toss=4*d*(1-d);
+                    float x0=x+s*(d-.5F)*r,z0=z-c*(d-.5F)*r;
+                    float h=top+lift*(.07F+toss*(.21F+.51F*t)+.7F*blast);
+                    float spin=d*6.28F;
+                    face(out,Print.DOUBLOON,Layer.TRANSLUCENT,x0,h,z0,spin,
+                        size*.82F,safe(0x7b341d),alpha);
+                    face(out,Print.DOUBLOON,GlowLayers.GLOW,x0,h,z0,spin,size*.71F,
+                        gleam,alpha*(.75F+.22F*Mth.sin(2*spin)));
+                    if(!quiet && d>.55F)face(out,Print.SPARK,GlowLayers.GLOW,x0+.04F,h+.08F,z0,
+                        spin,.085F,hot,alpha);
+                }else if(holy){
+                    // Prayer plaques stand upright in succession on a
+                    // measured beat, each with a gilded bar at its foot.
+                    float step=Mth.clamp(2*t-.89F*p.wave,0,1);
+                    float h=top+lift*(.12F+.56F*step+.26F*crest+.51F*blast);
+                    face(out,Print.TABLET,Layer.TRANSLUCENT,x,h,z,.04F*oscillation,size*1.14F,safe(0xb26e36),alpha);
+                    face(out,Print.TABLET,GlowLayers.GLOW,x,h,z,.04F*oscillation,size,hot,alpha*(.39F+.58F*step));
+                    if(!quiet)flat(out,Print.HALO,GlowLayers.GLOW,x,top+.06F,z,a,r*.55F,gleam,alpha*step);
+                }else{
+                    float arc=angle+time*.081F;
+                    float dx=r*.37F*Mth.sin(arc),dz=r*.37F*Mth.cos(arc);
+                    float h=top+lift*(.13F+.65F*t+.11F*oscillation+.59F*blast);
+                    float tilt=.87F*oscillation+blast*4;
+                    face(out,Print.SPLINTER_GLASS,Layer.TRANSLUCENT,x+dx,h,z+dz,
+                        tilt,size*1.23F,safe(0x333369),alpha);
+                    face(out,Print.SPLINTER_GLASS,GlowLayers.GLOW,x+dx,h,z+dz,
+                        tilt,size,gleam,alpha*(.69F+.31F*crest));
+                    if(!quiet)face(out,Print.SPLINTER_GLASS,GlowLayers.GLOW,x-dx,top+(h-top)*.53F,z-dz,
+                        -tilt,size*.48F,hot,alpha*.84F);
                 }
             }
             case COURT -> {

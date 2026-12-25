@@ -683,6 +683,81 @@ def make(name):
         stroke([(3,15),(9,20),(14,19),(17,23)],252)
         spot(27,2,2)
         spot(4,22)
+    elif name == "wound":
+        # A tear stretched through the tile, warped into staggered shelves.
+        poly([(0,14),(8,12),(11,6),(21,10),(31,7),(26,15),(28,23),(19,21),
+              (13,27),(10,18)],100,180)
+        poly([(0,15),(9,14),(12,9),(18,13),(30,8),(23,15),(26,22),
+              (18,18),(14,25),(10,16)],224,212)
+        stroke([(2,15),(10,15),(13,12),(19,15),(29,10)],255,2)
+        stroke([(12,15),(14,21),(18,16),(23,19),(21,15)],37,2)
+        for x,y in [(5,9),(16,6),(7,21),(20,24),(27,4),(29,22)]:
+            spot(x,y)
+    elif name == "iris":
+        # Slit opens inside the split. Pupil stays unlit.
+        poly([(1,16),(9,8),(16,5),(22,9),(30,16),(22,23),(15,26),(7,22)],125)
+        poly([(3,16),(11,9),(20,9),(28,16),(20,22),(11,22)],247)
+        poly([(8,16),(15,7),(23,16),(15,24)],150)
+        poly([(11,16),(16,6),(20,16),(16,25)],253)
+        poly([(14,16),(16,9),(17,16),(16,21)],0,0)
+        stroke([(0,9),(10,4),(15,4)],225)
+        stroke([(17,27),(23,27),(31,22)],221)
+    elif name == "notch":
+        # Boot print of a nailed, salt-stained sea boot.
+        poly([(7,4),(11,1),(20,1),(24,5),(24,13),(21,18),(10,18),(6,11)],176,212)
+        poly([(10,21),(21,21),(21,27),(18,30),(12,30),(10,28)],202,183)
+        for y in (5,10,15):
+            stroke([(9,y-1),(15,y+1),(22,y-1)],248,2)
+        box((13,23,18,27),103)
+        spot(15,24)
+        for x,y in [(5,6),(4,20),(25,14),(27,8),(8,27)]:
+            spot(x,y)
+    elif name == "doubloon":
+        poly(radial(12,lambda _:13),105)
+        poly(radial(12,lambda _:12,-pi/12),239)
+        poly(radial(12,lambda _:9),156)
+        stroke([(5,10),(10,5),(17,4)],255,2)
+        poly([(10,18),(9,13),(13,16),(16,10),(18,16),(22,12),(21,18)],255)
+        box((11,20,20,21),234)
+        stroke([(18,27),(23,25),(26,22)],255)
+        spot(26,2,3)
+    elif name == "cloister":
+        for x,y in [(15,5),(5,15),(25,15),(15,25)]:
+            poly([(x,y-5),(x+5,y),(x,y+5),(x-5,y)],235,216)
+            poly([(x,y-3),(x+3,y),(x,y+3),(x-3,y)],92,150)
+            spot(x-1,y-1,3)
+        poly([(10,10),(20,10),(20,20),(10,20)],123,147)
+        box((13,13,17,17),237)
+        for x in (6,23):
+            for y in (6,23):
+                spot(x,y)
+    elif name == "tablet":
+        poly([(7,5),(16,0),(24,5),(23,26),(16,31),(8,26)],131)
+        poly([(9,6),(16,2),(22,6),(21,25),(16,29),(10,25)],238)
+        box((11,7,20,23),143)
+        stroke([(12,11),(15,8),(19,11),(15,15),(12,11)],249,2)
+        stroke([(16,14),(16,22)],255,2)
+        stroke([(13,18),(19,18)],235)
+        box((14,25,17,26),252)
+    elif name == "silvering":
+        poly([(0,15),(9,5),(18,8),(26,4),(31,17),(20,26),(11,23),(5,26)],148,165)
+        poly([(15,13),(14,4),(19,8),(24,6)],231,177)
+        poly([(14,15),(1,17),(9,6)],222,172)
+        poly([(17,18),(29,15),(26,22),(18,26)],255,183)
+        for path in [[(2,27),(12,19),(15,15),(26,4)],[(7,4),(15,15),(18,30)],
+                     [(1,16),(15,15),(22,16),(28,12),(31,12)],[(16,16),(26,25)]]:
+            stroke(path)
+        spot(14,14,4)
+    elif name == "splinter_glass":
+        poly([(2,14),(22,1),(29,17),(7,30)],128,210)
+        poly([(5,15),(22,3),(26,16),(9,27)],208,200)
+        poly([(5,15),(22,3),(13,16),(10,25)],255,243)
+        stroke([(21,6),(11,24)],255,2)
+        stroke([(23,11),(18,20)],243)
+        stroke([(8,29),(29,16)],255)
+        spot(24,24)
+        spot(27,22)
+        spot(4,7)
     else:
         raise ValueError(name)
     return im
@@ -693,7 +768,7 @@ def export(folder):
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
              "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught "
              "drift agate flint grind viper bract hibiscus paw claw spruce splinter shelf caldera clinker bud roar "
-             "shide whisker fan_sun coal suzu sakura night_eye sable mortar merlon fray plume_ribbon talon pinion daybreak laurels").split()
+             "shide whisker fan_sun coal suzu sakura night_eye sable mortar merlon fray plume_ribbon talon pinion daybreak laurels wound iris notch doubloon cloister tablet silvering splinter_glass").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))

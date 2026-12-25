@@ -28,6 +28,8 @@ class BeastRigAssetTest {
         Map.entry("giant_elder",28), Map.entry("giant_colossus",28), Map.entry("giant_matriarch",28),
         Map.entry("guardian_yuki",12),Map.entry("guardian_odie",12),
         Map.entry("guardian_freya",12),Map.entry("guardian_kuro",12),
+        Map.entry("bandit_captain",8),Map.entry("riftcaller",10),
+        Map.entry("tribulation_herald",10),Map.entry("tribulation_shadow",10),
         Map.entry("oathbound_bastion",19),Map.entry("oathbound_blade_champion",18),
         Map.entry("oathbound_halberdier",18),Map.entry("oathbound_banner_marshal",18)
     );

@@ -71,7 +71,7 @@ REST={
  'falcon':((11.7,14.38,-9.54,74,2.15,0),ZERO+ZERO,(-16,-31,-5),(0,0,0),0,0),
  'marshal':((11.3,20.64,-6.66,-58,-25.4,-5),(-10.01,18.36,-10.2,11,3,2),(3,-6,-2),(0,0,0),0,0)
 }
-REACH={'bastion':(10.18,27.78,9.83),'champion':(6.28,27.24,8.32),
+REACH={'captain':(7.38,22.16,7.62),'bastion':(10.18,27.78,9.83),'champion':(6.28,27.24,8.32),
        'falcon':(6.35,23.54,9.4),'marshal':(7.23,27.4,8.34)}
 
 
@@ -97,6 +97,10 @@ def solve(r,kind,pose,flutter=0,walk=False):
 
     put('breast',lean,hips)
     put('mask',(-lean[0]*.67+flutter*1.61,-lean[1]*.78,-lean[2]*.8+flutter*.61))
+    if kind=='captain':
+        put('plume',(-.37*f-.14*x,flutter*9+.24*f,.51*f+7*flutter))
+        put('purse',(3+.31*x+3*flutter,2*flutter,.14*f-1.4*flutter))
+        put('knot',(-.63*f+flutter*5,-7+flutter*8+f*.86,flutter*6))
     if kind=='champion':
         put('crest',(4+f*.42,4-flutter*7-f*.9,2+f*.18-flutter*4+2))
     if kind=='marshal':

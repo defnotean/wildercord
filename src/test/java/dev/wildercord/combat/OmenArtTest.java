@@ -30,8 +30,8 @@ class OmenArtTest {
             assertTrue(mask.chars().anyMatch(a->a>125),name);
             assertTrue(masks.add(mask.toString()),name);
         }
-        assertEquals(77,names.size());
-        for(String id:new String[]{"mortar","merlon","fray","plume_ribbon","talon","pinion","daybreak","laurels","shide","whisker","fan_sun","coal","suzu","sakura","night_eye","sable","paw","claw","spruce","splinter","shelf","caldera","clinker","bud","roar","drift","agate","flint","grind","viper","bract","hibiscus","chladni","peal","quartz","bisque","boil","draught","reach","pale","lantern","floe","rime"})
+        assertEquals(85,names.size());
+        for(String id:new String[]{"mortar","merlon","fray","plume_ribbon","talon","pinion","wound","iris","notch","doubloon","cloister","tablet","silvering","splinter_glass","daybreak","laurels","shide","whisker","fan_sun","coal","suzu","sakura","night_eye","sable","paw","claw","spruce","splinter","shelf","caldera","clinker","bud","roar","drift","agate","flint","grind","viper","bract","hibiscus","chladni","peal","quartz","bisque","boil","draught","reach","pale","lantern","floe","rime"})
             assertTrue(names.contains("wildercord:omen/"+id),id);
     }
 }
