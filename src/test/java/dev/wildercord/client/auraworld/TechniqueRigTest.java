@@ -15,8 +15,12 @@ class TechniqueRigTest {
     void sixteenForgePatternsHaveARealBladeAndLuminousInlays() {
         assertEquals(16,MasterBlade.ARSENAL.size());
         for(var weapon : MasterBlade.ARSENAL.values()) {
-            assertFalse(weapon.weapon().isEmpty());
-            assertFalse(weapon.edge().isEmpty());
+            assertTrue(weapon.weapon().length>=23*400);
+            assertTrue(weapon.edge().length>0 && weapon.edge().length<weapon.weapon().length);
+            assertTrue(weapon.reach()>40 && weapon.reach()<48);
+            float balance=0;
+            for(int i=2;i<weapon.points().length;i+=3) balance=Math.max(balance,weapon.points()[i]);
+            assertTrue(balance>9.5F);
         }
     }
 
@@ -46,7 +50,7 @@ class TechniqueRigTest {
                 if(blade.lowest(adjusted)<-.001F)
                     fail(combo.key()+" age "+half*.5F+" below by "+blade.lowest(adjusted));
                 if(half==2*combo.impact(0) && combo.id()>=SchoolForms.FIRST && combo.id()%4==0) {
-                    var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,0,-24.25F));
+                    var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,0,-blade.reach()));
                     assertTrue(tip.isFinite());
                     assertTrue(openers.add(tip),combo.key());
                 }

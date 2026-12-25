@@ -1,0 +1,100 @@
+package dev.wildercord.aura.world;
+
+import dev.wildercord.gametest.MastersNpcCaptureProbe;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Set;
+
+/** Record every school in guard from the same three cameras. No forced
+ * poses. The normal entity renderer sees the synchronized school. The two
+ * bands on the wall give the same size cues on every capture. */
+public final class MasteryGalleryTest implements FabricClientGameTest {
+    private ServerLevel level;
+    private Vec3 origin;
+    private SwordMaster master;
+
+    @Override public void runTest(ClientGameTestContext c) {
+        var saved=c.computeOnClient(MastersNpcCaptureProbe.Options::save);
+        String previous=System.getProperty("wildercord.masterRig");
+        System.setProperty("wildercord.masterRig","true");
+        try (var world=c.worldBuilder().create()) {
+            c.waitTicks(30);
+            for(String command : List.of("difficulty normal","gamerule spawn_mobs false",
+                    "gamerule natural_health_regeneration false","gamerule advance_time false","time set 3000",
+                    "weather clear")) world.getServer().runCommand(command);
+            world.getServer().runOnServer(server -> {
+                ServerPlayer observer=server.getPlayerList().getPlayers().getFirst();
+                level=observer.level();
+                origin=new Vec3(observer.getBlockX()+.5,181,observer.getBlockZ()+.5);
+                for(int x=-10;x<=10;x++) for(int z=-10;z<=10;z++)
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,-1,z),
+                        (x%4==0 || z%4==0?Blocks.DEEPSLATE_TILES:Blocks.POLISHED_DEEPSLATE).defaultBlockState());
+                observer.setGameMode(GameType.SPECTATOR);
+                for(int x=-10;x<=10;x++) for(int y=0;y<=8;y++) {
+                    var block=y==0 || y==2?Blocks.POLISHED_DEEPSLATE:Blocks.CONCRETE.gray();
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,y,-10),block.defaultBlockState());
+                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(10,y,x),block.defaultBlockState());
+                }
+                camera(observer,0);
+            });
+            c.runOnClient(mc -> {
+                MastersNpcCaptureProbe.configure(mc);
+                if(!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+                mc.options.fov().set(43);
+            });
+            c.waitTicks(10);
+            world.getConnection().waitForChunksRender();
+            for(int n=0;n<MastersRules.SCHOOLS;n++) {
+                int school=n;
+                String key=MastersRules.schoolId(n);
+                world.getServer().runOnServer(server -> {
+                    if(master!=null) master.discard();
+                    master=AuraWorld.SWORD_MASTER.create(level,EntitySpawnReason.COMMAND);
+                    if(master==null) throw new AssertionError("Missing sword master");
+                    if(MethodsBMasters.owns(school)) master.setPackSchool(school);
+                    else master.setDiscipline(school);
+                    master.setNoAi(true);
+                    master.snapTo(origin.x,origin.y,origin.z,0,0);
+                    master.setYHeadRot(0);
+                    master.setYBodyRot(0);
+                    level.addFreshEntity(master);
+                });
+                for(String view : List.of("guard","side","front")) {
+                    world.getServer().runOnServer(server -> camera(server.getPlayerList().getPlayers().getFirst(),
+                        switch(view) { case "guard" -> -33; case "side" -> -83; default -> 0; }));
+                    c.waitTicks(view.equals("guard")?12:5);
+                    c.runOnClient(mc -> {
+                        var visible=mc.level.getEntity(master.getId());
+                        if(!(visible instanceof SwordMaster m) || !m.method().id().equals(key)
+                                || !m.state(AuraFighter.DRAWN) || m.attackAnimation()!=0)
+                            throw new AssertionError("Expected "+key+" at rest with weapon drawn");
+                    });
+                    c.takeScreenshot(TestScreenshotOptions.of(view+"_"+key).disableCounterPrefix());
+                }
+            }
+        } finally {
+            if(previous==null) System.clearProperty("wildercord.masterRig");
+            else System.setProperty("wildercord.masterRig",previous);
+            c.runOnClient(mc -> { MastersNpcCaptureProbe.end(); saved.restore(mc); });
+        }
+    }
+
+    private void camera(ServerPlayer observer,double angle) {
+        double a=Math.toRadians(angle);
+        Vec3 camera=origin.add(6.55*Math.sin(a),.35,6.55*Math.cos(a));
+        Vec3 look=origin.add(0,1.91,0).subtract(camera.add(0,observer.getEyeHeight(),0));
+        float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
+        float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
+        observer.teleportTo(level,camera.x,camera.y,camera.z,Set.of(),yaw,pitch,false);
+    }
+}

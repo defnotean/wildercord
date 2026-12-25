@@ -3,6 +3,7 @@ forged to different thicknesses. The flat inventory sprites live in blade_school
 and staff_art so their silhouettes can stay legible in a sixteen-pixel slot.
 """
 import forged_weapon_art as smith
+import master_forge
 from inscription_art import mix
 from regalia_art import SCHOOLS, rgb
 
@@ -11,150 +12,6 @@ BONE = rgb('fff6cf')
 STEEL = rgb('a2b9d0')
 
 # s = silver edge, e = enamel, c = crystal, g = metal, d = dark, r = ribbon.
-BLADES = {
-    'ember': (
-        '.........s.....', '........ss.....', '.......sse.....', '......ssec.....',
-        '......seec.....', '.....seeec.....', '.....seeecc....', '....seeeccc....',
-        '....seecee.....', '.....seecee....', '.....seeeee....', '....seeeec.....',
-        '...seececc.....', '....seeecc.....', '.....seeec.....', '.....seeec.....',
-        '....seeecc.....', '.....seeec.....', '...g.seeec.g...', '...ggseeecgg...',
-        '...ggggcgggg...', '.gg.gcccccgg...', 'g.gggeeegg.gggg', 'c....ggggg....c',
-    ),
-    'gale': (
-        '............s..', '...........ss..', '..........sss..', '.........sees..',
-        '........seecs..', '........seec...', '.......seecc...', '.......secc....',
-        '......seecc....', '......secc.....', '.....seecs.....', '.....seecs.....',
-        '.....scees.....', '.....scees.....', '.....scees.....', '.....seecs.....',
-        '......secs.....', '......secs.....', '.s....scs....s.', '.ss...gcg...ss.',
-        '..sgs.gcg.gsg..', 's..sggcccgss..s', '.ggggsgcccgsgg.', '...ssgggggss...',
-        '.....ssgss.....',
-    ),
-    'stone': (
-        '....sgsgsgs....', '...ssggggses...', '..seeeeegess...', '..sseeeecess...',
-        '..sseeeeeces...', '..sseeeccses...', '..sseeceees....', '...sesceess....',
-        '....ssceess....', '....geeccsg....', '...gsscessg....', '...ssseesssg...',
-        '...sseeecees...', '...sceeecess...', '...sceeecess...', '...sseecsess...',
-        '...sseceesss...', '...ssceesess...', '....seeeees....', '.....sgggs.....',
-        '..gggsgcgsggg..', '.gggggcccgssss.', '.gggsggcggsggg.', '..gggsgggsggg..',
-        '.....sgggs.....',
-    ),
-    'rime': (
-        '.......s.......', '.......s.......', '......cs.......', '......scs......',
-        '......scs......', '.....gcccg.....', '......scs......', '......scs......',
-        '......scs......', '.......c.......', '.......c.......', '......scs......',
-        '......scs......', '.....scccs.....', '......scs......', '......scs......',
-        '.s....scs....s.', '..ss..scs..ss..', '...sgsscssgs...', 's...sscscs....s',
-        '.ssgggcccgsgss.', '.ggsscccccssgg.', '...sgcccccgs...', '.sssgggcgggsss.',
-        '.....sscss.....', '....s..g..s....',
-    ),
-    'thunder': (
-        '............c..', '...........sc..', '..........scc..', '.........sccc..',
-        '........sccg...', '.......sccg....', '......scccg....', '.....sccccgggg.',
-        '....sgggccccc..', '........sccc...', '.......sccc....', '......sccc.....',
-        '.....sccc......', '....sccggggg...', '...sgggcccc....', '......sccc.....',
-        '......scc......', '......sc.......', '.g....gcg....g.', 'gg...gcg...ggg.',
-        '..ggggcccgsgg..', 'ggggggcccgggggg', '.gg..ggcgg..gg.', '....ggggggg....',
-    ),
-    'verdant': (
-        '.........s.....', '........sss....', '.......scs.....', '......sccs.....',
-        '......sces.....', '.....scees.....', '.....sceec.....', '....sceecs.....',
-        '....seeecs.....', '...seceees.....', '....seeecc.....', '....seeeecs....',
-        '.....seceec....', '......secec....', '.....ceees.....', '....seccs......',
-        '.....eces......', '......ecs......', '...rr..ecs..rr.', '..rrrrgcgrrrr..',
-        '..errrgrgrrre..', 'ceeergggggrreec', '.ceerrrggrrrec.', '....regrger....',
-        '......ege......',
-    ),
-    'hollow': (
-        '.......s.......', '.......s.......', '......ds.......', '......dcd......',
-        '......dcd......', '.....eced......', '......dcd......', '.......c.......',
-        '...............', '.......d.......', '......dcd......', '......cdc......',
-        '......gcg......', '......dc.......', '.......d.......', '...............',
-        '...............', '.......c.......', '......dcd......', '..d...dcd...d..',
-        '..dd..dcd..dd..', '..dcd.dee.dcd..', '.d.dddeceddd.d.', '..dddeccceddd..',
-        '....deccced....', '.dcd.dgcgd.dcd.', '..dd...g...dd..',
-    ),
-    'starlit': (
-        '.......s.......', '......scs......', '......ses......', '.....sees......',
-        '.....seees.....', '.....seees.....', '....secees.....', '.....seees.....',
-        '.....seges.....', '.....scecs.....', '.....seces.....', '.....seees.....',
-        '.....seees.....', '.....seees.....', '.....seces.....', '.....scecs.....',
-        '.....seges.....', '.....seees.....', '.....seees.....', '.g....ses....g.',
-        '.gg...gcg...gg.', '.egg.ggsgg.gge.', '..eggggcgggge..', '...gggcccgsg...',
-        '....gggcggg....', '.....egege.....',
-    ),
-    'hourglass': (
-        '.......s.......', '.......s.......', '.......s.......', '.......g.......',
-        '.......g.......', '.......g.......', '.......g.......', '.......g.......',
-        '.......g.......', '.......g.......', '.......g.......', '.......g.......',
-        '.......g.......', '.......g.......', '.......g.......', '.......g.......',
-        '......gg.......', '......ggg......', '..ggggggggggg..', '.gg.gcccccg.gg.',
-        '.g...gcccg...g.', '.g....gcg....g.', '.g.....c.....g.', '.g....gcg....g.',
-        '.g...gcgcg...g.', '.gg.gcccccg.gg.', '..ggggggggggg..', '.....gcgcg.....',
-    ),
-    'crimson': (
-        '.........c.....', '........ec.....', '........ces....', '.......cees....',
-        '......cees.....', '.....cees......', '....scees......', '....scees......',
-        '.....scees.....', '.....seces.....', '......seces....', '......seecs....',
-        '.......seecs...', '.......scees...', '......scees....', '.....scees.....',
-        '.....seces.....', '......secs.....', 'd.....ses.....d', 'ddd...scs...ddd',
-        'dccdd.gcg.ddccd', 'deceedgccdeeced', 'dddeeeccceeeddd', 'd.d.degcged.d.d',
-        '..d...dgd...d..',
-    ),
-    'tide': (
-        '..........ss...', '.........sccs..', '........scccs..', '........sc.es..',
-        '........sc.scs.', '........cc.ecs.', '.......sc..cs..', '......sc..cs...',
-        '......scccs....', '.....ssccs.....', '.....sccs......', '....scs..ss....',
-        '....scs.scss...', '....scs..scs...', '....scs..scs...', '.....sccscs....',
-        '.....ssccs.....', '.....gscs......', '...gg.gsg.gg...', '..g..ggcgg..g..',
-        '..gsggcccgsgg..', '...ggccsccgg...', '....ggccsgg....', '.....ggcgg.....',
-    ),
-    'iron': (
-        '......sgs......', '......sgs......', '......sgs......', '.....ssss......',
-        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....ssess.....',
-        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....ssess.....',
-        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....ssess.....',
-        '.....ssess.....', '.....ssess.....', '.....ssess.....', '.....sdeds.....',
-        '.....sdeds.....', '.g...sdeds...g.', '.ggggggcgggggg.', '.gssgggcgggssg.',
-        '.d...ggcgg...d.', '.....ggggg.....',
-    ),
-    'dune': (
-        '...........g...', '...........gg..', '...........gg..', '...........gsg.',
-        '..........gssg.', '.........gsssg.', '.........gssg..', '........gsssg..',
-        '.......gsssg...', '......gsssg....', '.....gsssg.....', '....gsssg......',
-        '....gsccg......', '.....gscg......', '.....gscg......', '......gsg......',
-        '......gsg......', '......gsg......', '..g...gcg......', '..sgg.gcg......',
-        '..gggggcgggggg.', '....gggrrrrgg..', '.....rrgrrrr...', '.....rrgr.rrr..',
-        '.....r.g..rrr..', '.......g...rrr.',
-    ),
-    'echo': (
-        '....c.....c....', '....cs...sc....', '....ce...ec....', '....ce...ec....',
-        '....ce...ec....', '....ce...ec....', '....ce...ec....', '....ce...ec....',
-        '....ce...ec....', '....ce...ec....', '....ce...ec....', '....ce...ec....',
-        '....ce...ec....', '....ce...ec....', '....ce...ec....', '....ce...ec....',
-        '....cg...gc....', '....cgg.ggc....', '...sggcccggs...', '..sgcceeeccgs..',
-        '.sgceegeeecgs..', '..sgcceeeccgs..', '...sggcccggs...', '....ggggggg....',
-        '....ssgggss....',
-    ),
-    'dawn': (
-        '.......s.......', '......scs......', '......scs......', '......scs......',
-        '......scs......', '.....scccs.....', '.....scccs.....', '.....scccs.....',
-        '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....',
-        '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....', '.....sgcgs.....',
-        '.....sgcgs.....', '.....scgcs.....', '.g..ssgggss..g.', '..g..ggcgg..g..',
-        '...ggggcgggg...', '.g..gcccccg..g.', 'gggggccsccggggg', '...gggcccgsg...',
-        '.g.ggggcgggg.g.', '..g..ggggg..g..', 'g...g..g..g...g',
-    ),
-    'venom': (
-        '..........c....', '..........cc...', '.........sec...', '.........sec...',
-        '........seec...', '.......seec....', '......seeec....', '.....seeec.....',
-        '.....secc......', '.....sescc.....', '.....se.c......', '.....ssec......',
-        '......ssec.....', '......seec.....', '.......sec.....', '.......sec.....',
-        '..gg...sec.....', '.ggcgg.se......', '.gcggggsec.....', '.g...gggec.....',
-        '..g....geg.....', '..gggggggggg...', '...gggggg...g..', '.....gggggggg..',
-        '.....ggggg.....', '......ggg......',
-    ),
-}
-
 SPECIAL = {
     'oathkeeper':'51f5ff', 'lumenedge':'ffd43c', 'fetchblade':'ff414c',
     'bulwark_maul':'ce79ff', 'crucible_maul':'ff853f', 'skyrend_glaive':'83dfff',
@@ -379,14 +236,6 @@ def grip():
     ]
 
 
-def master_build(name):
-    stamp = BLADES[name]
-    step = .58 if name not in ('iron','stone','echo') else .64
-    height = 5.58 + len(stamp)*step
-    thickness = 1.42 if name in ('stone','iron') else 1.0
-    return grip()+stamp_boxes(stamp,height,step,thickness),height
-
-
 def trial_build(name):
     double = name=='eclipse_twinblade'
     parts = []
@@ -411,6 +260,7 @@ def trial_build(name):
 
 
 def write(g):
+    castings = master_forge.write(g)
     for name in list(SCHOOLS) + ['eclipse_twinblade','crucible_maul','sovereign_halberd']:
         path = 'master_blade/'+name if name in SCHOOLS else name
         color = edge(name)
@@ -422,11 +272,22 @@ def write(g):
             to_hex = lambda p: bytes(p).hex()
             img = smith._material(style,to_hex(shade),to_hex(main),to_hex(mix(glint,BONE,.33)))
             g.save(img,g.ASSETS / ('textures/block/'+key+'_'+channel+'.png'))
-        parts,length = master_build(name) if name in SCHOOLS else trial_build(name)
+        if name in SCHOOLS:
+            parts,length,palm = castings[name]
+        else:
+            parts,length = trial_build(name)
         display = dict(smith.GLAIVE_DISPLAY if name=='sovereign_halberd' else
                        smith.MAUL_DISPLAY if name=='crucible_maul' else smith.HANDHELD)
         if name in SCHOOLS:
-            display.update(smith.view(48,34,[-1.62,5.32,-.48],.72))
+            # Scale about the lower grip. The item model is tilted by -45
+            # degrees and the display transform adds another 55.
+            from math import sin,cos,radians
+            away = (length/2-palm)*1.84
+            for hand in ('right','left'):
+                keyhand = 'thirdperson_'+hand+'hand'
+                display[keyhand] = dict(display[keyhand],scale=[1.84]*3,
+                    translation=[0,round(away*cos(radians(10))-1.5,3),round(1.5-away*sin(radians(10)),3)])
+            display.update(smith.view(48,34,[-1.76,5.33,-.68],.61))
         if name=='eclipse_twinblade':
             # Keep the player's knuckles between the two points.
             for k,t in (('firstperson',[-1.85,3.8,-1.3]), ('thirdperson',[0,0,0])):
@@ -444,43 +305,17 @@ def write(g):
             'edge': 'wildercord:block/skyrend_glaive_edge',
             'particle': 'wildercord:block/'+key+'_shaft',
         }
-        g.write_json(g.ASSETS / ('models/item/'+path+'_in_hand.json'), {
-            'textures': tex, 'elements': smith.elements(parts,length,-45), 'display': display})
+        if name in SCHOOLS:
+            tex.update(gold='wildercord:block/staff_gold',spark='wildercord:block/skyrend_glaive_edge')
+        result = g.ASSETS / ('models/item/'+path+'_in_hand.json')
+        model = {'textures': tex, 'elements': smith.elements(parts,length,-45), 'display': display}
+        if name in SCHOOLS:
+            master_forge.write_casting(result,model)
+        else:
+            g.write_json(result,model)
         ref = 'wildercord:item/'+path
         g.write_json(g.ASSETS / ('items/'+path+'.json'), {'model': {
             'type': 'minecraft:select', 'property':'minecraft:display_context',
             'cases':[{'when':['gui','fixed','on_shelf','none'],
                       'model':{'type':'minecraft:model','model':ref}}],
             'fallback':{'type':'minecraft:model','model':ref+'_in_hand'}}})
-    master_armory(g)
-
-
-def master_armory(g):
-    # Use the same authored stamps and thicknesses on the articulated rig.
-    # The grip is centred on the palm. The blade runs down local -Z.
-    from PIL import Image
-    materials = ('shaft','wrap','metal','ribbon','edge','crystal')
-    atlas = Image.new('RGBA',(256,512))
-    collection = {}
-    for row, name in enumerate(sorted(SCHOOLS)):
-        metal = 'silver' if name in ('rime','iron','echo','starlit','gale','tide','stone') else 'gold'
-        for column,texture in enumerate((f'forge_{name}_shaft', 'staff_ebony','staff_'+metal,
-                                          'staff_gem_blood','skyrend_glaive_edge',f'forge_{name}_crystal')):
-            with Image.open(g.ASSETS / f'textures/block/{texture}.png') as source:
-                assert source.size==(32,32)
-                atlas.paste(source,(32*column,32*row))
-        boxes,length = master_build(name)
-        # A full draw is slightly longer than a player sword. Keep the
-        # guard clear of the fingers and retain the point of every fork.
-        blade = []
-        for (x,y,z),(x2,y2,z2),mat,_ in boxes:
-            def grip(at):
-                return (3.12-at)*(1.06 if at<=3.12 else 24.25/(length-3.12))
-            box = ((z-8)*1.12,-grip(y),(8-x2)*1.28,(z2-z)*1.12,grip(y)-grip(y2),(x2-x)*1.28)
-            assert min(box[3:])>0 and 2*(box[3]+box[5])<32 and box[4]+box[5]<32
-            blade.append([materials.index(mat),*[round(v,4) for v in box]])
-        collection[name] = dict(row=row,boxes=blade)
-    import json
-    g.save(atlas,g.ASSETS / 'textures/entity/master_rig/armory.png')
-    path = g.ASSETS / 'rigs/master_blades.json'
-    path.write_text(json.dumps(collection,separators=(',',':'))+'\n',encoding='utf8',newline='\n')
