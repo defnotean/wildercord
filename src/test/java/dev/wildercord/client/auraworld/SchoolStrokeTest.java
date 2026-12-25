@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.SwordGrip;
+import dev.wildercord.aura.world.SchoolStroke;
 import dev.wildercord.aura.world.MasterAnimationRules;
 import dev.wildercord.aura.world.MasterTechniques;
 import dev.wildercord.aura.world.MastersRules;
@@ -93,7 +95,7 @@ class SchoolStrokeTest {
         final int code,id,tell,rest;
         final MasterRig rig=MasterRig.get();
         final MasterRig.Pose base=rig.sample(rig.clip("idle"),0,rig.newPose());
-        final SchoolGuard.Ready ready;
+        final SwordGrip.Ready ready;
         final MasterBlade blade;
 
         Cut(String school,int code,int id,int tell,int rest) {

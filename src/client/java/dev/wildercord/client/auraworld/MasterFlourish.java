@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.SwordGrip;
+import dev.wildercord.aura.world.SchoolStroke;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.wildercord.Wildercord;
@@ -30,7 +32,7 @@ final class MasterFlourish {
     /** Sample the last two or three ticks of the accepted animation,
      * independent of render FPS. Keep the live placement as the leading
      * edge. Never leave stale trails when a hit cancels or a dash starts. */
-    static @Nullable Trace sample(MasterRig rig,MasterBlade blade,SchoolGuard.Ready guard,
+    static @Nullable Trace sample(MasterRig rig,MasterBlade blade,SwordGrip.Ready guard,
                                    SchoolStroke.@Nullable Action stroke,SwordMaster master,
                                    AuraFighterRenderState state,MasterRig.Pose base,float partial) {
         if(MagicQuality.bladeTrails==MagicQuality.Trails.OFF || state.deathTime>0 || state.dash>.5F) return null;

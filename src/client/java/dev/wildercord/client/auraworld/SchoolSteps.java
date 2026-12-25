@@ -2,7 +2,7 @@ package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.SchoolCadence;
 import net.minecraft.util.Mth;
-import static dev.wildercord.client.auraworld.SchoolGuard.Grip;
+import dev.wildercord.aura.world.SwordGrip.Grip;
 
 /** Steps between attacks. The support foot always stays down. Travel comes
  * from actual walking distance, so a blocked approach settles into guard. */

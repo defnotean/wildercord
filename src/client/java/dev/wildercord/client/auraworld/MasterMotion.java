@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.SwordGrip;
+import dev.wildercord.aura.world.SchoolStroke;
 import dev.wildercord.aura.world.AuraFighter;
 import dev.wildercord.aura.world.MasterAnimationRules;
 import dev.wildercord.aura.world.SwordMaster;
@@ -182,7 +184,7 @@ public final class MasterMotion {
 		float moving = Mth.clamp(state.walkAnimationSpeed * 2F, 0, 1);
 		var discipline = SchoolGuard.school(state.method);
 		var blade = MasterBlade.ARSENAL.get(state.method);
-		SchoolGuard.Ready ready = null;
+		SwordGrip.Ready ready = null;
 		if (discipline != null && blade != null && state.drawn > .5F) {
 			ready = SchoolGuard.stance(rig, loco, state.method, discipline, state.ageInTicks,
 				state.walkAnimationPos, moving, state.guard, state.dash, state.stagger);
@@ -275,11 +277,13 @@ public final class MasterMotion {
 			// Fallback for a discipline supplied without a stance.
 			pose.preRotate(rig.torso, new Quaternionf().rotateX(0.35F * state.stagger));
 			pose.preRotate(rig.head, new Quaternionf().rotateX(0.25F * state.stagger));
-			key = "stagger";
 		}
 		if (stagger) key = "stagger";
 		if (dying) key = "death";
-		polish(rig, track, state, pose, now, amt, post, moving, code != 0, stagger, dying);
+		// Do not add frame-dependent recoil or breathing to the loaded
+		// skeleton. Its root also drives collision and sword intent.
+		if (stroke == null || stroke.body().weight()<.999F)
+			polish(rig, track, state, pose, now, amt, post, moving, code != 0, stagger, dying);
 
 		if (!key.equals(track.key)) {
 			track.fadeFrom = track.last;
@@ -287,6 +291,7 @@ public final class MasterMotion {
 			track.fadeLen = fadeLen;
 			track.key = key;
 		}
+		if (stroke!=null && stroke.body().weight()>=.999F) track.fadeFrom=null;
 		if (track.fadeFrom != null) {
 			float w = (float) ((now - track.fadeStart) / track.fadeLen);
 			if (w >= 1) track.fadeFrom = null;

@@ -171,6 +171,7 @@ def ember(f):
         path.extend([(y+.9,-.56,w,1.15),(y+3,1.05,w-.58,1),(y+5.3,1.46,w-.7,.93),(y+7.3,.12,w-.09,1.04)])
     f.sword(path+[(39.5,.98,1.9,.86),(42,.64,1.03,.61),(44,-.25,.026,.034)],
             [EDGE,DARK,FACE,HOT,RUNE,FACE,EDGE])
+    f.stop = len(f.faces)
     f.pair([(0,4,.68,.78),(3.9,3.5,1.07,1.18),(5.98,4.27,1.16,.94),
             (6.17,6.04,.75,.7),(5.51,7.63,.035,.035)])
     for s in (-1,1):
@@ -184,6 +185,7 @@ def gale(f):
              (20,.55,2.32,.81),(21,.89,2.86,.8),(24,1.81,2.29,.72),(30,3.2,1.86,.69),
              (35,3.41,1.49,.68),(39,2.71,1.01,.57),(42.5,1.5,.03,.035)],
             [EDGE,FACE,DARK,HOT,FACE,BEVEL,EDGE])
+    f.stop = len(f.faces)
     for s in (-1,1):
         for k in range(4 if s==1 else 6):
             v = math.radians(26*k-42)
@@ -203,6 +205,7 @@ def stone(f):
             x = s*(w+.55)
             f.loft([(y,x,.32,.5),(y+1.55,x,w,1.5),(y+5.72,x,w+.19,1.58),
                     (y+7.65,x-.52*s,w*.72,1.37)],RIDGE,[BEVEL,DARK,FACE,BEVEL])
+    f.stop = len(f.faces)
     f.pair([(0,3.7,1.28,1.6),(4.6,3.19,.99,1),(6.1,3.6,1.27,1.52),(6.75,3.76,.73,.9)])
     for s in (-1,1):
         f.barb(s*3.9,3.33,s*2.74,.91,.84)
@@ -215,6 +218,7 @@ def rime(f):
         w = 2.75-.19*i
         path.extend([(y,0,w-.61,.87),(y+.86,0,w,1.12),(y+1.2,0,w+.18,1.1),(y+3,0,w-.45,.92)])
     f.sword(path+[(33.79,0,1.43,.88),(34.5,0,2.15,1),(44.65,0,.03,.04)])
+    f.stop = len(f.faces)
     for s in (-1,1):
         for x,y,w in [(5,10,1.08),(8,6.85,1.36),(6.87,1.2,1.03),(2.8,.33,.67)]:
             f.barb(.86*s,3.9,x*s,y,w)
@@ -231,6 +235,7 @@ def thunder(f):
             [EDGE,BEVEL,DARK,HOT,RUNE,FACE,EDGE])
     for x,y,w in [(0,13,4.82),(1,23,4.8),(1.44,33,3.73)]:
         f.barb(x,y,-w+.2,y-4.4,1.32,CHISEL)
+    f.stop = len(f.faces)
     f.pair([(0,3.77,.7,.71),(4.3,3.57,.91,.93),(6.1,3.9,1.58,1.19),(5.66,6.72,.03,.06)])
     for s in (-1,1):
         f.barb(5.11*s,4.05,7.62*s,2.86,1)
@@ -241,6 +246,7 @@ def verdant(f):
              (18,.69,3.1,1.04),(20,.4,3.78,1.02),(23,-.23,2.98,1),
              (28,-.22,3.91,1.11),(30,-.1,3.25,.93),(35,.44,2.43,.88),
              (36,.64,2.84,.87),(43.5,1.23,.04,.06)])
+    f.stop = len(f.faces)
     for s in (-1,1):
         f.trim([(-s*1.46,4.74,.41,.43),(s*2,8,.55,.44),(s*2.17,10,.4,.41),
                 (-s*2.83,15,.47,.39),(-s*3.97,17,.35,.32),(-s*1.18,21,.1,.11)],
@@ -262,6 +268,7 @@ def hollow(f):
                 (y+8.74,1.98 if j<3 else .65,.04,.044)],RIDGE,[EDGE,FACE,DARK,BEVEL])
         if j in (1,2):
             f.barb(-1.67,y+3.7,-3.53,y+7.66,.98)
+    f.stop = len(f.faces)
     f.pair([(0,3.57,.76,.78),(3.72,3.24,.97,1),(5.43,4.45,1.43,1.19),
             (5.32,6.48,.7,.55),(4.17,8.33,.03,.05)],[BEVEL,DARK,FACE,EDGE])
     for s in (-1,1):
@@ -273,6 +280,7 @@ def starlit(f):
     f.sword([(3.9,0,4,1.26),(8,0,3.05,1.1),(11,0,3.63,1.27),(12.2,0,3.25,1.13),
              (37,0,1.93,.78),(39.1,0,1.55,.73),(43.9,0,.03,.04)],
             [EDGE,FACE,DARK,FACE,DARK,FACE,EDGE])
+    f.stop = len(f.faces)
     f.pair([(0,3.37,.7,1),(3.98,3.48,.79,1.03),(5.97,4.4,1.12,1.13),
             (6.43,6.28,.65,.6),(5.82,8.29,.05,.035)])
     for i,(x,y) in enumerate([(0,7.22),(-1.14,12),(.61,16.26),(.88,19.1),(-.42,23.94),
@@ -288,6 +296,7 @@ def hourglass(f):
     f.sword([(8.3,0,1.78,1),(10,0,2.96,1.33),(13,0,2.2,1.13),
              (35,0,1.23,.77),(44.6,0,.03,.035)],[EDGE,BEVEL,DARK,GOLD,DARK,BEVEL,EDGE])
     # An open cage on the crossguard with sand trapped at the waist.
+    f.stop = len(f.faces)
     f.circle(0,5.13,3.67,.69)
     f.pair([(3.43,5.02,.62,.67),(6.44,5.02,1.26,1.3),(8.38,5.02,.03,.04)])
     for s in (-1,1):
@@ -308,6 +317,7 @@ def crimson(f):
                  (y+5.05,1.05,w-.09,1.11),(y+6.37,.12,w-.61,.97)]
     f.sword(path+[(39,-.43,1.47,.82),(41,.64,1.02,.7),(43.67,.5,.05,.03)])
     # Segmented bat-wing quillons.
+    f.stop = len(f.faces)
     f.pair([(0,4.02,.74,.85),(3.28,4.13,1.73,1),(5.48,5.53,1.27,.98),(8.67,3.13,.025,.04)],
            [BEVEL,FACE,DARK,EDGE])
     for s in (-1,1):
@@ -326,6 +336,7 @@ def tide(f):
                 (x-1.62*b,y+5.49*b,1.62*b,1.19),(x-3.63*b,y+4.3*b,1.18*b,.94),
                 (x-4.15*b,y+2.4*b,.75*b,.71),(x-3.76*b,y+.93*b,.04,.05)],
                [EDGE,METAL,BEVEL,EDGE])
+    f.stop = len(f.faces)
     f.pair([(0,3.54,.83,.98),(3.35,3.57,.97,1.1),(5.13,4.82,1.1,1),
             (6.56,3.58,.74,.8),(6.15,1.48,.04,.06)])
     f.circle(0,3.8,1.98,.48,1.1)
@@ -335,6 +346,7 @@ def iron(f):
     f.sword([(3.75,0,3.11,1.39),(8,0,4.18,1.53),(11,0,3.47,1.33),(29,0,3.36,1.35),
              (34,0,3.52,1.41),(39,0,3.26,1.29),(46.5,0,.04,.05)],
             [EDGE,BEVEL,FACE,DARK,FACE,BEVEL,EDGE])
+    f.stop = len(f.faces)
     f.pair([(0,3.68,.85,.89),(5,3.37,1.06,1.2),(6.03,3.53,1.11,1.29),
             (6.88,4.06,1.74,1.59),(7.43,5.17,1.17,.99)])
     for y in (8.1,12,35,39):
@@ -350,6 +362,7 @@ def dune(f):
              (17,2.71,2.73,1.14),(22,4.18,2.96,1.22),(28,5.04,2.91,1.19),
              (33,4.76,2.67,1.14),(38,3.22,2.15,1.05),(42,1.21,1.11,.74),
              (45.6,-1.77,.025,.03)],[EDGE,BEVEL,FACE,DARK,BEVEL,FACE,EDGE])
+    f.stop = len(f.faces)
     f.trim([(-7.41,3,.05,.06),(-6,5.22,1.13,.88),(-3.91,4.3,1,1),(0,3.77,.64,.66),
             (4.18,2.61,1.03,.87),(5.9,3.41,1.13,1.03),(5.48,5.93,.03,.05)])
     # Twin pennants under the basket.
@@ -362,10 +375,12 @@ def dune(f):
 def echo(f):
     # Light shows through both the tuning fork and the resonator below it.
     f.circle(0,4.22,3.74,.67,mats=[EDGE,RUNE,FACE,EDGE])
+    f.steel = len(f.faces)
     for s in (-1,1):
         f.sword([(6.99,s*2.25,.84,.69),(9.22,s*1.42,.74,.61),(12.52,s*2.34,1.97,.98),
                  (14.27,s*2.32,1.22,.86),(39,s*2.18,.91,.72),(43.75,s*1.39,.04,.06)],
                 [EDGE,BEVEL,DARK,HOT,RUNE,FACE,EDGE])
+    f.stop = len(f.faces)
     f.pair([(0,3.55,.7,.73),(3.91,2.88,.81,.91),(6.22,4.28,1.28,1.17),
             (6.62,6.53,.89,.65),(5.15,8.72,.03,.04)])
     f.circle(0,3.76,2.3,.39,1.1,[BEVEL,HOT,RUNE,BEVEL])
@@ -376,6 +391,7 @@ def dawn(f):
              (12.6,0,3.03,1.2),(14.21,0,2.49,1.04),(34.13,0,1.85,.91),
              (35.7,0,2.34,1.13),(40,0,2.13,.9),(45,0,.03,.04)],
             [EDGE,EDGE,BEVEL,HOT,GOLD,EDGE,EDGE])
+    f.stop = len(f.faces)
     for s in (-1,1):
         for x,y,w in [(9.1,3.7,1.52),(6.8,6.6,.83),(5.29,9.04,1.03),(6.33,.48,.87),(3.47,-.3,.62)]:
             f.barb(s*1.31,3.74,s*x,y,w,[GOLD,METAL,GOLD,EDGE])
@@ -388,6 +404,7 @@ def venom(f):
              (25.72,2.57,3.07,1.15),(27,2.29,3.38,1.16),(30,3.17,2.59,.98),(35,2.78,1.88,.84),
              (40,1.56,1.24,.61),(44.7,-.93,.04,.05)],
             [EDGE,BEVEL,FACE,DARK,FACE,RUNE,HOT])
+    f.stop = len(f.faces)
     # The guard is the lower jaw; a plated snake coils around the tang.
     f.trim([(0,-5.43,.08,.12),(1.54,-3.31,.64,.62),(1.55,-2.15,.8,.63),(-1.44,.06,.76,.72),
             (-1.52,1.47,.81,.76),(1.2,2.63,1,.84),(-1,4.24,.97,.94),(-4.35,4.33,1.27,1.13),
@@ -462,10 +479,14 @@ def write(g):
         key = func.__name__
         f = Forge(key)
         f.hilt(key in ('iron','stone','tide','dawn'))
+        # Only the forged cutting faces inflict contact. Guards, grips and
+        # decorations still participate in visible ground clearance.
+        f.steel = len(f.faces)
         func(f)
+        assert 0 < f.steel < f.stop <= len(f.faces)
         for column,color in enumerate(' '.join(ALLOYS[key]).split()):
             atlas.paste(swatch(color,row*31+column),(column*32,row*32))
-        collection[key] = dict(row=row,points=f.points,faces=f.faces)
+        collection[key] = dict(row=row,points=f.points,faces=f.faces,steel=f.steel,stop=f.stop)
         castings[key] = cast(f)
     g.save(atlas,g.ASSETS / 'textures/entity/master_rig/armory.png')
     path = g.ASSETS / 'rigs/master_blades.json'

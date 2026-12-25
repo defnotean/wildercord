@@ -1,4 +1,4 @@
-package dev.wildercord.client.auraworld;
+package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.world.MasterAnimationRules;
 import dev.wildercord.aura.world.MasterAnimationRules.Joint;
@@ -7,9 +7,9 @@ import dev.wildercord.aura.world.MasterTechniques;
 import dev.wildercord.aura.world.SchoolCadence;
 import dev.wildercord.aura.world.SchoolForms;
 import dev.wildercord.aura.world.SchoolGesture;
-import dev.wildercord.client.auraworld.SchoolGuard.Grip;
-import dev.wildercord.client.auraworld.SchoolGuard.Palm;
-import dev.wildercord.client.auraworld.SchoolGuard.Ready;
+import dev.wildercord.aura.world.SwordGrip.Grip;
+import dev.wildercord.aura.world.SwordGrip.Palm;
+import dev.wildercord.aura.world.SwordGrip.Ready;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -20,10 +20,10 @@ import static dev.wildercord.aura.world.SchoolGesture.*;
  * points a long blade behind the duellist for much of its useful arc.
  * Instead draw back, hold the chosen line, accelerate through the cut,
  * stop on contact, then let the shoulders carry the sword through. */
-final class SchoolStroke {
+public final class SchoolStroke {
     private SchoolStroke() {}
 
-    record Action(Ready hands,Pose body,float charge,float relative,float force,int beat,SchoolGesture gesture,boolean reverse,float drive,float travel) {}
+    public record Action(Ready hands,Pose body,float charge,float relative,float force,int beat,SchoolGesture gesture,boolean reverse,float drive,float travel) {}
 
     private record Path(Grip chamber,Grip impact,Grip follow) {
         Path reverse() { return new Path(chamber.reverse(),impact.reverse(),follow.reverse()); }
@@ -243,8 +243,8 @@ final class SchoolStroke {
                 }
                 case "PALM" -> {
                     palm=true;
-                    hit=start.vary(-1,-2,2,-11,-9,0);
-                    finish=start.vary(0,-1,1,-4,-3,0);
+                    hit=g(-6,-2,-7,12,-4,42);
+                    finish=start.vary(1,-2,-1,-27,-19,-11);
                 }
                 default -> {
                     // Preserve the school's native sweep plane at chest height.
@@ -277,7 +277,7 @@ final class SchoolStroke {
         return Math.min(.36F*space,pace.stop+2.2F);
     }
 
-    static @Nullable Action sample(String school,Ready ready,int code,int id,float age,int tell,int rest,float targetPitch) {
+    public static @Nullable Action sample(String school,Ready ready,int code,int id,float age,int tell,int rest,float targetPitch) {
         if(!Float.isFinite(age) || age<0 || age>=tell+rest || code<1) return null;
         var combo=code==TECHNIQUE?MasterTechniques.byId(id):null;
         if(combo==null && code>BREAK_CAST) return null;
@@ -350,6 +350,17 @@ final class SchoolStroke {
         }
         float drive=smooth((age-release+.8F)/(hit-release+.8F));
         float travel=Math.max(0,Mth.sin(Mth.PI*Mth.clamp((age-start)/(hit-start),0,1)));
-        return new Action(new Ready(grip,free),body,charge,offset,force,i,keys.gesture,keys.reverse,drive,travel);
+        var form=combo==null?null:SchoolForms.byId(combo.id());
+        var plane=form!=null?form.beats().get(i).field().areas().getFirst().height():
+            combo==null?(code==CINDER_WAKE?dev.wildercord.combat.StrikeField.Height.FLOOR:dev.wildercord.combat.StrikeField.Height.FULL):
+            switch(combo.strikes().get(i).primitive().shape()) {
+                case ARC_LOW -> dev.wildercord.combat.StrikeField.Height.FLOOR;
+                case ARC_HIGH -> dev.wildercord.combat.StrikeField.Height.HIGH;
+                default -> dev.wildercord.combat.StrikeField.Height.FULL;
+            };
+        float recover=1-smooth((offset-hang)/(arc-hang));
+        float planeWeight=code==CRESCENT?0:smooth((offset+2.1F)/1.1F)*recover;
+        float point=code==CRESCENT?0:smooth((offset+1.1F)/1.1F)*recover;
+        return new Action(new Ready(grip,free,plane,planeWeight,point),body,charge,offset,force,i,keys.gesture,keys.reverse,drive,travel);
     }
 }

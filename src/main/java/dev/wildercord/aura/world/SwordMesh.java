@@ -1,0 +1,115 @@
+package dev.wildercord.aura.world;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import org.joml.Matrix4f;
+
+/**
+ * Same stations, edges and faces on both sides of the connection. The
+ * hammering, fluting and forks are in the model, not a radius attached to
+ * the tip. All positions are in pixels in the sword hand's frame.
+ */
+public final class SwordMesh {
+    public static final Map<String,SwordMesh> SCHOOL=read();
+
+    private final int row;
+    private final float[] points;
+    private final int[] faces;
+    private final int[] cutting;
+    private final float reach;
+
+    private static Map<String,SwordMesh> read() {
+        var models=new HashMap<String,SwordMesh>();
+        try(var in=SwordMesh.class.getResourceAsStream("/assets/wildercord/rigs/master_blades.json")) {
+            if(in==null) throw new IllegalStateException("Missing forged school weapons");
+            var entries=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject();
+            for(var entry:entries.entrySet()) models.put(entry.getKey(),new SwordMesh(entry.getValue().getAsJsonObject()));
+        } catch(IOException problem) {
+            throw new IllegalStateException("Unable to read forged school weapons",problem);
+        }
+        return Map.copyOf(models);
+    }
+
+    private SwordMesh(JsonObject obj) {
+        row=obj.get("row").getAsInt();
+        var source=obj.getAsJsonArray("points");
+        points=new float[source.size()*3];
+        float end=0;
+        for(int i=0;i<source.size();i++) {
+            var v=source.get(i).getAsJsonArray();
+            points[3*i]=v.get(2).getAsFloat();
+            points[3*i+1]=-v.get(0).getAsFloat();
+            points[3*i+2]=-v.get(1).getAsFloat();
+            end=Math.max(end,-points[3*i+2]);
+        }
+        reach=end;
+        var quads=obj.getAsJsonArray("faces");
+        faces=new int[quads.size()*5];
+        int n=0;
+        var edges=new int[quads.size()*4];
+        int first=obj.get("steel").getAsInt(),after=obj.get("stop").getAsInt();
+        for(int f=0;f<quads.size();f++) {
+            var quad=quads.get(f).getAsJsonArray();
+            for(int i=0;i<5;i++) faces[5*f+i]=quad.get(i).getAsInt();
+            // The wrapping, pommel and bent ends of a crossguard cannot
+            // hit. Retain the full sharpened section right to its heel.
+            if(f>=first && f<after)
+                for(int i=1;i<=4;i++) edges[n++]=faces[5*f+i]*3;
+        }
+        if(n==0 || reach<=0) throw new IllegalArgumentException("Empty cutting edge on row "+row);
+        cutting=java.util.Arrays.copyOf(edges,n);
+    }
+
+    public int row() { return row; }
+    public int faceCount() { return faces.length/5; }
+    public int material(int face) { return faces[face*5]; }
+    public int point(int face,int corner) { return faces[face*5+corner+1]; }
+    public float[] positions() { return points.clone(); }
+    public float reach() { return reach; }
+    int[] steel() { return cutting; }
+    float[] vertices() { return points; }
+
+    /** Supporting vertex including the pommel, guard and
+     * two off-centre points of the Echo fork. */
+    public float lowest(Matrix4f m) {
+        float lowest=Float.MAX_VALUE;
+        float x=m.m01(),y=m.m11(),z=m.m21();
+        for(int i=0;i<points.length;i+=3) {
+            lowest=Math.min(lowest,x*points[i]+y*points[i+1]+z*points[i+2]);
+        }
+        return m.m31()+lowest;
+    }
+
+    /** Keep the palm fixed and pitch the socket up just far enough for
+     * ground contact. Solve after motion blending and follow-through so
+     * a long blade cannot sink during the recovery either. */
+    public Matrix4f contact(Matrix4f grip) {
+        if(grip.m31()>=reach+1 || grip.m21()<=0 || lowest(grip)>=.08F) return grip;
+        float x=-grip.m20(),z=-grip.m22();
+        // A vertical pile driver otherwise flips from one side to the
+        // other when the wrist crosses the nadir. Bias it forward there.
+        float side=(float)Math.hypot(x,z);
+        if(side<.42F) z-=(.42F-side)*1.45F;
+        float length=(float)Math.hypot(x,z);
+        if(length<.01F) { z=-1; x=0; length=1; }
+        float ax=-z/length, az=x/length;
+        float lo=0,hi=1.98F;
+        var transform=new Matrix4f();
+        for(int i=0;i<11;i++) {
+            float mid=(lo+hi)*.5F;
+            tilt(grip,transform,mid,ax,az);
+            if(lowest(transform)<.08F) lo=mid;
+            else hi=mid;
+        }
+        return tilt(grip,transform,hi,ax,az);
+    }
+
+    private static Matrix4f tilt(Matrix4f grip,Matrix4f result,float turn,float ax,float az) {
+        return result.rotation(turn,ax,0,az).mul(grip).setTranslation(grip.m30(),grip.m31(),grip.m32());
+    }
+}

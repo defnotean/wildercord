@@ -1,5 +1,6 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.SwordGrip;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SchoolCadence;
 import org.joml.Vector3f;
@@ -12,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SchoolGuardTest {
     @Test
     void eachDefenceAndEachWalkingRhythmIsDistinct() {
-        var defences=new HashSet<SchoolGuard.Grip>();
+        var defences=new HashSet<SwordGrip.Grip>();
         var phases=new HashSet<java.util.List<SchoolSteps.Stride>>();
         for(var school:SchoolCadence.values()) {
             assertTrue(defences.add(SchoolSteps.defence(school).bind()),school.name());
