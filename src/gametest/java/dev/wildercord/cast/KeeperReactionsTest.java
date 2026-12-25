@@ -127,6 +127,8 @@ public final class KeeperReactionsTest extends ScoreGallery {
 
     @Override protected void reactive() {
         int t=age();
+        check(level.getEntitiesOfClass(DungeonBoss.class,actor.getBoundingBox().inflate(30)).size()==1,
+            name+" overlapping encounters");
         if(damage) {
             if(t==tell-5 && name.equals("sap")) moveTarget(origin.add(-1.39,0,4.8));
             if(t==first+1 && name.equals("fermata")) moveTarget(origin.add(1.6,0,5));
@@ -195,7 +197,8 @@ public final class KeeperReactionsTest extends ScoreGallery {
                 (add?Blocks.DARK_PRISMARINE:Blocks.AIR).defaultBlockState());
         }
         level.setBlockAndUpdate(center,add?DungeonBlocks.ALTAR.defaultBlockState()
-            .setValue(DungeonAltarBlock.KIND,DungeonAltarBlock.Kind.TIDE):Blocks.AIR.defaultBlockState());
+            .setValue(DungeonAltarBlock.KIND,DungeonAltarBlock.Kind.TIDE)
+            .setValue(DungeonAltarBlock.AWAKE,true):Blocks.AIR.defaultBlockState());
     }
 
     /** A deterministic shard on the far side, left over from a broken
