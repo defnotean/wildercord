@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.AshenStagRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
@@ -62,7 +64,49 @@ public final class AshenStagModel extends EntityModel<AshenStagRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -3, -3, 1, 6, 2, -.58F, side * .72F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -4, -2, 1, 4, 1, -.32F, side * 1.03F, true);
 		regalia.facet(0, -3.6F, -7.3F, 1.8F, 1.8F, 1, 0, .785F, true);
-		return LayerDefinition.create(mesh,128,128);
+		// A split, scorched rack with ivory tips. The lower leaves follow the
+		// individual leg and neck rotations even as the stag folds down to rest.
+		var skull = new GuardianPanels(head,128);
+		var breast = new GuardianPanels(neck,128);
+		var saddle = new GuardianPanels(body,128);
+		skull.box(IRON,0,-1,-11.1F,4.6F,2.3F,1.25F);
+		skull.box(GLASS,0,.65F,-9.4F,3.4F,1.1F,4);
+		skull.panel(BODY,0,-3.25F,-8,2.6F,1.8F,4,-.4F,0,0);
+		skull.roll(LIGHT,0,-2.5F,-9.6F,1.25F,1.25F,.8F,.785F);
+		for (int s : new int[]{-1,1}) {
+		    skull.roll(IRON,s*2,-2.2F,-7,2.7F,2.1F,1.35F,-s*.33F);
+		    skull.roll(LIGHT,s*2,-2.25F,-7.71F,1.55F,.68F,.4F,-s*.33F);
+		    skull.roll(GLASS,s*2.15F,-.6F,-6,1.28F,2.35F,3.45F,s*.28F);
+		    skull.box(BODY,s*1.4F,-1.05F,-11.9F,.6F,.64F,.45F);
+		    var rack = new GuardianPanels(head.getChild(s<0?"antlerR":"antlerL"),128);
+		    rack.box(BODY,0,-1,0,3.45F,2.7F,3.45F);
+		    rack.box(BRASS,0,-2,0,3.55F,.7F,3.55F);
+		    rack.roll(BODY,s*2.45F,-6,0,6,1.75F,1.8F,-s*.23F);
+		    rack.roll(BRASS,s*5.75F,-7.8F,0,1.55F,4,1.6F,s*.55F);
+		    rack.roll(LIGHT,s*7,-9.65F,0,1.15F,2.4F,1.3F,s*.49F);
+		    rack.roll(GLASS,s*3,-8.6F,0,1.25F,4.6F,1.25F,-s*.16F);
+		    rack.roll(WHITE,s*2.67F,-11,0,.9F,1.9F,.9F,-s*.15F);
+		    for (int i=0;i<4;i++) {
+		        breast.panel(i%2==0?STONE:BODY,s*3,-9+i*2,1,2,3.6F,6,-.37F,0,-s*.49F);
+		        breast.roll(i==1?LIGHT:BRASS,s*2.6F,-8+i*2,-3.85F,1,3.5F,1.25F,s*.77F);
+		        saddle.panel(i%2==0?BODY:STONE,s*5.2F,-2,-8+i*4,1.5F,6,2.85F,-.42F,0,-s*.12F);
+		        saddle.panel(LIGHT,s*6,-1.7F,-8+i*4,.51F,4,.68F,-.56F,0,-s*.12F);
+		    }
+		}
+		breast.roll(ENAMEL,0,-3,-4,3.8F,3.8F,1.3F,.785F);
+		breast.roll(LIGHT,0,-3,-4.85F,2.25F,2.25F,.85F,.785F);
+		breast.roll(WHITE,0,-3,-5.34F,1,1,.4F,.785F);
+		for (int i=0;i<5;i++) {
+		    saddle.panel(BODY,0,-5.7F,-9+i*3.7F,3,3.9F,2.6F,-.71F,0,0);
+		    saddle.panel(BRASS,0,-7,-7.8F+i*3.7F,1.6F,2.45F,1.35F,-.71F,0,0);
+		}
+		for (String foot : new String[]{"legFL","legFR","legHL","legHR"}) {
+		    var greave = new GuardianPanels(body.getChild(foot).getChild("shin"),128);
+		    greave.box(STONE,0,4.9F,0,2.8F,2.4F,2.8F);
+		    greave.box(BRASS,0,4.16F,0,3,.67F,3);
+		    greave.box(LIGHT,0,5.42F,-1.5F,1.3F,.57F,.35F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override public void setupAnim(AshenStagRenderState s){

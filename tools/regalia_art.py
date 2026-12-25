@@ -175,9 +175,55 @@ PANELS = {
 }
 
 
+# Additional material strips occupy a dedicated 256x128 region to the right
+# of each painted skin. Preserve the placement of the original phase masks.
+INSETS = {
+    'ferryman': '382f38 213131 287665 dda75c 7c5836 a6bc57 76ffce e5ffed',
+    'sandmaw_wyrm': '4f3033 2e1b28 a25131 e2ae59 632434 f8df9c ff6728 fff3b7',
+    'star_eater': '201a45 0f0925 66359e d687bc 39296d 9784fc f455da fcf8ff',
+    'ashen_stag/skin': '3d2a32 211d28 844139 d17c43 82342f e3c192 ff7731 ffe9a9',
+    'frost_wyrmling/skin': '243359 19273a 4073a9 ffcf7f 365f83 91ddfa 85faff f2ffff',
+    'hollow_matron/skin': '3b263d 211728 71334a c97066 76243e f2cfad ff3439 fff1bd',
+    'drowned_bell_warden/skin': '31404f 1b2731 287366 eab65e 804335 76bab4 51ffdd fdf2b6',
+    'gravekeeper': '352840 221e32 59425d c6a06f 465568 b7a391 a979e7 f8e5ff',
+}
+OVERLAYS = {
+    'star_eater': ('eye','shards'),
+    'tide_scribe': ('script',),
+    'bramblewalker': ('eyes',),
+    'gloomstalker': ('eyes','flare'),
+}
+
+
+def extend_layers(root,stem,skin,glow):
+    width,height = skin.size
+    assert width in (64,128,512) and height in (64,128,512), stem
+    def extended(image, inset=None):
+        assert image.size==(width,height)
+        result = Image.new('RGBA',(width+256,max(height,128)))
+        result.paste(image,(0,0))
+        if inset:
+            result.paste(inset,(width,0))
+        return result
+    colors = Image.new('RGBA',(256,128))
+    lights = Image.new('RGBA',(256,128))
+    panels(stem,colors,lights)
+    for channel in OVERLAYS.get(stem,()):
+        path = root/(stem+'_'+channel+'.png')
+        # Shard highlights and the eye have separate intensity curves.
+        overlay = Image.open(path).convert('RGBA')
+        layer = None
+        if stem=='star_eater':
+            layer = lights.copy()
+            x = 128 if channel=='eye' else 0
+            layer.paste((0,0,0,0),(x,96,x+128,128))
+        extended(overlay,layer).save(path)
+    return extended(skin,colors), extended(glow,lights) if glow is not None else None
+
+
 def panels(stem,skin,glow):
     assert skin.size==glow.size==(256,128)
-    values = [rgb(v) for v in PANELS[stem].split()]
+    values = [rgb(v) for v in (PANELS[stem] if stem in PANELS else INSETS[stem]).split()]
     glow.paste((0,0,0,0),(0,0,256,128))
     for slot,color in enumerate(values):
         left,top = slot%2*128,slot//2*32
@@ -216,6 +262,8 @@ def write(g):
         if stem not in PANELS and stem != 'rootcoil_serpent/skin':
             v = 20 if stem=='gravekeeper' else skin.height-12
             tile(skin,glow,skin.width-20,v,metal,gem)
+        if stem in INSETS:
+            skin,glow = extend_layers(root,stem,skin,glow)
         skin.save(path)
         if glow is not None:
             glow.save(emission)

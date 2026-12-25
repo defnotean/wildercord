@@ -1,5 +1,7 @@
 package dev.wildercord.client.monster;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.monster.SandmawRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -85,7 +87,46 @@ public class SandmawWyrmModel extends EntityModel<MonsterRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -3, -4, 2, 5, 2, .29F, side * .47F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, 0, -5, 1, 4, 1, .18F, side * .29F, true);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, 0, -5, 1, 3, 1, .22F, side * .12F, false);
-		return LayerDefinition.create(mesh, 128, 64);
+		// Desert worm. The plated scutes ride the existing four joint bends.
+		// Each loop starts inside the shell and ends in a backward-swept hook.
+		var ring = body;
+		for (int i=0; i<4; i++) {
+		    ring = ring.getChild("seg_"+i);
+		    var shell = new GuardianPanels(ring,128);
+		    float r = size[i]/2;
+		    shell.box(IRON,0,-7.7F,0,size[i]+1,2.8F,size[i]+1);
+		    shell.box(BRASS,0,-8.8F,0,size[i]+1.6F,.7F,size[i]+1.6F);
+		    shell.roll(BODY,0,-5.5F,-r-.5F,4.5F,4.5F,1,.7854F);
+		    shell.roll(LIGHT,0,-5.5F,-r-1.1F,2.3F,2.3F,.5F,.7854F);
+		    shell.panel(BODY,0,-5.8F,r+2,3,3.5F,5,.48F,0,0);
+		    for (int sign : new int[]{-1,1}) {
+		        shell.roll(BODY,sign*(r-1.5F),-4.6F,-r-.48F,r-1,5.7F,1.4F,sign*.29F);
+		        shell.roll(BRASS,sign*(r-1.5F),-4.6F,-r-1.2F,.65F,5.7F,.42F,sign*.29F);
+		        shell.roll(BODY,sign*(r+.45F),-4,0,2.5F,6,size[i]-.6F,sign*.24F);
+		        shell.roll(GLASS,sign*(r+1.7F),-6.2F,-1.3F,2,6,2,sign*.7F);
+		        shell.roll(BRASS,sign*(r+3.7F),-8.35F,-1.3F,1.1F,2.8F,1.1F,sign*.86F);
+		        shell.panel(ENAMEL,sign*(r+.4F),-4,r-.1F,2.6F,4.5F,4,.57F,0,sign*.26F);
+		    }
+		}
+		var mouth = new GuardianPanels(head,128);
+		mouth.box(IRON,0,-4,-5.35F,8,7,.5F);
+		mouth.wheel(ENAMEL,-4,-5.9F,2.5F,1.25F,10);
+		mouth.box(LIGHT,0,-4,-5.88F,2,1.1F,.4F);
+		for (int i=0; i<4; i++) {
+		    int s = i%2==0 ? -1 : 1;
+		    var jaw = new GuardianPanels(head.getChild("jaw_"+i),128);
+		    if (i<2) {
+		        jaw.box(BODY,.55F*s,0,-2.4F,1.4F,6.5F,5);
+		        jaw.panel(BRASS,.9F*s,0,-5,1.5F,5,3,0,.3F*s,0);
+		        for (int j=-1;j<=1;j++) jaw.panel(GLASS,-.25F*s,j*1.8F,-6.1F,1.2F,1.1F,j==0?4:2.7F,0,.83F*s,0);
+		        mouth.roll(IRON,s*3,-7.55F,-4.75F,4.5F,2.8F,2,-s*.31F);
+		        mouth.roll(LIGHT,s*3,-7.55F,-5.9F,2.5F,1.05F,.45F,-s*.31F);
+		    } else {
+		        jaw.box(ENAMEL,0,s*.56F,-2,5,1.6F,4.7F);
+		        for (int j=-1;j<=1;j++) jaw.panel(GLASS,j*1.55F,-s*.25F,-4.2F,1.1F,1.1F,2.8F,-.65F*s,0,0);
+		    }
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override

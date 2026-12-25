@@ -1,5 +1,7 @@
 package dev.wildercord.client.ferryman;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.*;
@@ -46,7 +48,73 @@ public final class FerrymanModel extends EntityModel<FerrymanRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -6, -3, 1, 8, 1, .22F, side * .23F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, -9, -1, 1, 3, 1, .34F, side * .48F, true);
 		for (int side : new int[]{-1, 1}) regalia.pendant(side * 7, -2, -4, 3);
-		return LayerDefinition.create(mesh,512,512);
+		// The prow is old timber lashed over pontoons. Twin boat lights and a
+		// reed canopy frame the floating mask while keeping the oar sweep clear.
+		var boat = new GuardianPanels(hull,512);
+		boat.box(IRON,0,-3,-17,34,4,2.8F);
+		boat.box(BRASS,0,-5,-17,34,.85F,3.1F);
+		boat.roll(ENAMEL,0,-4.8F,-18.5F,6,6,1.3F,.785F);
+		boat.roll(BRASS,0,-4.8F,-19.4F,4,4,.72F,.785F);
+		boat.roll(LIGHT,0,-4.8F,-19.9F,2,2,.55F,.785F);
+		var cloak = new GuardianPanels(mantle,512);
+		var hood = new GuardianPanels(crown,512);
+		hood.box(IRON,0,1.5F,-5.75F,11,8,2.45F);
+		hood.box(BRASS,0,-1,-6.8F,16,1.65F,2.4F);
+		hood.box(BODY,0,-2.6F,-6.3F,19,1.55F,3.2F);
+		hood.roll(BRASS,0,-4.1F,-7.1F,4,4,1.2F,.785F);
+		hood.roll(LIGHT,0,-4.1F,-8,2.6F,2.6F,.8F,.785F);
+		for (int s : new int[]{-1,1}) {
+		    boat.panel(ENAMEL,s*17,-2.8F,-20.4F,7.8F,5,10,-.56F,0,0);
+		    boat.panel(BRASS,s*17,-5.7F,-24.6F,6.7F,3,2,-.5F,0,0);
+		    boat.box(IRON,s*16,-6,3,2,3,26);
+		    for (int j=-1;j<=1;j++) {
+		        boat.box(ENAMEL,s*16,-7.8F,11*j,2.5F,5,2.5F);
+		        boat.box(BRASS,s*16,-9.9F,11*j,3,1.2F,3);
+		    }
+		    boat.box(IRON,s*16,-10.4F,-16,1.5F,12,1.5F);
+		    boat.box(BRASS,s*16,-11.8F,-16,5,1,5);
+		    boat.box(LIGHT,s*16,-14,-16,3.4F,4,3.4F);
+		    boat.box(ENAMEL,s*16,-16,-16,6,1.5F,6);
+		    boat.box(BRASS,s*16,-17.3F,-16,3,1.5F,3);
+		    boat.box(ENAMEL,s*14,-16,13,1.8F,24,1.8F);
+		    for (int j=0;j<4;j++) {
+		        boat.roll(j%2==0?BODY:ENAMEL,s*(13-j*3.5F),-28-j*2,13,5.4F,2.6F,2,s*.52F);
+		        boat.roll(j%2==0?GLASS:BODY,s*(13-j*3.5F),-28.65F-j*2,13,5.5F,1,10,s*.52F);
+		        boat.box(BRASS,s*14,-9-j*5.2F,13,2.4F,1,2.4F);
+		    }
+		    cloak.roll(IRON,s*8,-15,-3.8F,5,15,5,s*.31F);
+		    cloak.roll(ENAMEL,s*10,-12,-4.3F,4.2F,5,5,s*.32F);
+		    var leaf = new GuardianPanels(mantle.getChild(s>0?"left":"right"),512);
+		    leaf.box(BRASS,s*8.85F,9.5F,-.91F,.8F,19,.85F);
+		    for (int i=0;i<3;i++) {
+		        leaf.roll(i==1?GLASS:BODY,s*(8-i*1.85F),5+i*3,-1.7F,5.3F,1.65F,1,s*.66F);
+		        leaf.box(ENAMEL,s*(8-i*2),18.4F,-.2F,1.7F,3+i,2);
+		    }
+		    hood.roll(LIGHT,s*2.34F,1.6F,-7.24F,2.7F,1,.8F,-s*.23F);
+		    hood.roll(ENAMEL,s*4.25F,2.7F,-7,1.4F,6.2F,1,s*.36F);
+		    for (int j=0;j<3;j++) {
+		        hood.roll(GLASS,s*(3+j*3),-6+j*.6F,-5,1.2F,9-j,2,s*(.2F+j*.28F));
+		        hood.roll(BRASS,s*(3.8F+j*3.96F),-10+j*1.49F,-5,1.7F,3.75F,2,s*(.2F+j*.28F));
+		    }
+		}
+		var lamp = new GuardianPanels(mantle.getChild("lantern"),512);
+		lamp.box(IRON,0,2,-.1F,9,1.2F,9);
+		lamp.roll(WHITE,0,7,-3.2F,3.5F,3.5F,1,.785F);
+		lamp.roll(BRASS,0,12,0,2.5F,2.5F,2.5F,.785F);
+		for (int s : new int[]{-1,1}) lamp.box(BRASS,s*3,7,-3,.85F,8,.85F);
+		var paddle = new GuardianPanels(hull.getChild("oar"),512);
+		for (int z : new int[]{-65,-56,-48,-12,-8,4}) paddle.box(BRASS,0,0,z,2.6F,2.6F,1.3F);
+		paddle.box(ENAMEL,0,0,-76,8.4F,3.2F,18.2F);
+		paddle.box(BRASS,0,0,-82,8.7F,3.6F,1.6F);
+		paddle.box(BODY,0,0,-75,4.2F,3.45F,12);
+		paddle.box(BRASS,0,0,-75,1.6F,3.65F,12);
+		paddle.box(BRASS,0,0,-85,8.72F,3.7F,1.2F);
+		var iron = new GuardianPanels(anchor,512);
+		for (int j=0;j<5;j++) iron.roll(IRON,0,1+j*2.4F,0,2.4F,2.4F,1.5F,.785F);
+		iron.box(IRON,0,17,0,3.25F,10,3.25F);
+		iron.box(BRASS,0,14,0,11,1.5F,3.75F);
+		iron.roll(LIGHT,0,16,-1.92F,2.2F,2.2F,.8F,.785F);
+		return LayerDefinition.create(mesh, 768, 512);
 	}
 	@Override public void setupAnim(FerrymanRenderState s) {
 		super.setupAnim(s);

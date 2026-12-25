@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.BellWardenRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
@@ -58,7 +60,52 @@ public final class BellWardenModel extends EntityModel<BellWardenRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 9, -2, 0, 2, 4, 2, 0, side * .15F, true);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, -6, -5, 2, 4, 2, .4F, side * .45F, false);
 		for (int side : new int[]{-1, 1}) regalia.pendant(side * 8, 0, -5, 4);
-		return LayerDefinition.create(mesh,128,128);
+		// A patinated belfry with a heavy square yoke. Leave the aperture clear
+		// and carry the strike marks down to the freely swinging iron clapper.
+		var shell = new GuardianPanels(bell,128);
+		shell.box(IRON,0,1.25F,0,19.6F,2.2F,19.6F);
+		shell.box(BRASS,0,2.49F,0,20.2F,1.1F,20.2F);
+		shell.box(BRASS,0,-9.23F,0,17.3F,1.2F,17.3F);
+		shell.box(ENAMEL,0,-11.53F,0,12.85F,3.1F,12.85F);
+		shell.box(BRASS,0,-13,0,12,1.2F,12);
+		shell.wheel(BRASS,-14,0,3.66F,1.76F,10);
+		shell.box(IRON,0,-3.56F,-8.27F,11.3F,3.6F,1.34F);
+		shell.box(LIGHT,0,-3.52F,-9,8.5F,.98F,.7F);
+		shell.roll(GLASS,0,-3.6F,-9.35F,3.65F,3.65F,.87F,.785F);
+		shell.roll(WHITE,0,-3.6F,-9.97F,1.76F,1.76F,.58F,.785F);
+		var belt = new GuardianPanels(body,128);
+		belt.box(IRON,0,-1.67F,0,15.2F,3,10.25F);
+		belt.roll(BRASS,0,-1.9F,-5.1F,4.55F,4.55F,1.4F,.785F);
+		belt.roll(BODY,0,-1.9F,-6,3,3,.65F,.785F);
+		var hammer = new GuardianPanels(clapper,128);
+		hammer.box(BRASS,0,6.84F,0,8,2,8);
+		hammer.box(IRON,0,12,0,8.55F,3.7F,8.55F);
+		hammer.box(BRASS,0,13.9F,0,8,1,8);
+		hammer.roll(LIGHT,0,10,-4.5F,2.6F,2.6F,.7F,.785F);
+		for (int sign : new int[]{-1,1}) {
+		    shell.box(BODY,sign*7.3F,-4.16F,-7.5F,2.61F,9.6F,2.6F);
+		    shell.box(BRASS,sign*7.85F,-4.2F,-8.5F,1.24F,10,1.48F);
+		    for (int j=0;j<3;j++) {
+		        shell.roll(BRASS,sign*(2.1F+2*j),-6.97F,-8.19F,1.2F,1.2F,1,.785F);
+		        shell.roll(j==1?LIGHT:GLASS,sign*(3.5F+j*2.66F),1.39F,-9.9F,1.15F,1.15F,.53F,.785F);
+		        shell.roll(BODY,sign*(6+j*1.7F),-9-j,-1,1.66F,6+j,1.6F,sign*(.4F+.24F*j));
+		    }
+		    var arm = body.getChild(sign<0?"right":"left");
+		    var plate = new GuardianPanels(arm,128);
+		    plate.roll(BODY,sign*.6F,.64F,0,9.5F,5.12F,9,sign*.15F);
+		    plate.roll(BRASS,sign*.3F,2.9F,0,10,1.36F,9.8F,sign*.15F);
+		    plate.roll(IRON,sign*1,.37F,-4.56F,4.2F,4.2F,1,.785F);
+		    plate.roll(LIGHT,sign*1,.37F,-5.26F,2.32F,2.32F,.6F,.785F);
+		    var cuff = new GuardianPanels(arm.getChild("fore"),128);
+		    cuff.box(IRON,0,5,0,7.8F,4,7.8F);
+		    cuff.box(BRASS,0,6.3F,0,8.2F,1.34F,8.2F);
+		    for (int i=-1;i<=1;i++) cuff.box(BODY,i*2.3F,10,-3.64F,2,4.85F,1.66F);
+		    var shin = new GuardianPanels(hips.getChild(sign==-1?"legR":"legL").getChild("shin"),128);
+		    shin.box(BODY,0,2.54F,0,8,5,8);
+		    shin.box(BRASS,0,.66F,0,8.5F,1.37F,8.5F);
+		    shin.box(IRON,0,4.5F,-1,7.88F,2.7F,9.11F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override public void setupAnim(BellWardenRenderState s){

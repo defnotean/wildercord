@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.FrostWyrmlingRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
@@ -79,7 +81,51 @@ public final class FrostWyrmlingModel extends EntityModel<FrostWyrmlingRenderSta
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -4, -1, 2, 8, 2, -.9F, side * .31F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -2, -1, 1, 6, 1, -1.08F, side * .7F, true);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, 1, -3, 1, 3, 1, .27F, side * -.32F, true);
-		return LayerDefinition.create(mesh,128,128);
+		// A snow-glass muzzle, a deeply shaded throat and segmented ice sails.
+		// The outer wing is free to fold independently of the leading edge.
+		var brow = new GuardianPanels(head,128);
+		var bite = new GuardianPanels(head.getChild("jaw"),128);
+		brow.panel(BODY,0,-3.1F,-6,3,2.1F,8,-.2F,0,0);
+		brow.box(ENAMEL,0,-.75F,-10.95F,5.45F,2.2F,1.2F);
+		bite.box(GLASS,0,1.75F,-3,4.65F,1.15F,5);
+		bite.box(IRON,0,.16F,-3,4.4F,.55F,5.25F);
+		var throat = new GuardianPanels(neck1,128);
+		var nape = new GuardianPanels(neck2,128);
+		var fluke = new GuardianPanels(tail3.getChild("fin"),128);
+		for (int j=0;j<3;j++) {
+		    throat.panel(j==2?GLASS:BODY,0,2.94F,-1.4F-j*2.5F,6.5F,1.5F,2.8F,.28F,0,0);
+		    nape.panel(j==2?GLASS:ENAMEL,0,2.54F,-1-j*2.36F,5.4F,1.4F,2.5F,.28F,0,0);
+		}
+		for (int s : new int[]{-1,1}) {
+		    brow.roll(IRON,s*2.75F,-1,-5.85F,2.6F,2.6F,1.15F,-s*.33F);
+		    brow.roll(LIGHT,s*2.78F,-1.05F,-6.48F,1.83F,.94F,.55F,-s*.33F);
+		    brow.roll(GLASS,s*2.27F,-2.5F,-6.04F,3.85F,1.1F,1.75F,-s*.38F);
+		    brow.box(IRON,s*1.5F,-1.04F,-11.67F,1.1F,.72F,.5F);
+		    brow.box(WHITE,s*2.27F,.94F,-10,.75F,1.9F,.8F);
+		    for (int i=0;i<3;i++) {
+		        brow.panel(i==1?BODY:GLASS,s*4.5F,-2+i*1.42F,0,1.52F,3.1F,8-i,.55F-.31F*i,s*.53F,0);
+		        brow.panel(LIGHT,s*6,-3.7F+i*2.27F,2.5F,.87F,1.43F,4-i*.5F,.55F-.31F*i,s*.53F,0);
+		    }
+		    var wingPart = body.getChild(s>0?"wingL":"wingR");
+		    var ridge = new GuardianPanels(wingPart,128);
+		    var outer = new GuardianPanels(wingPart.getChild("outer"),128);
+		    ridge.box(BODY,s*ARM/2,-.65F,0,ARM,1.67F,2.36F);
+		    ridge.box(GLASS,s*ARM/2,-.95F,-1.22F,ARM,.65F,.6F);
+		    for (int i=0;i<3;i++) {
+		        ridge.panel(GLASS,s*(1.25F+2.8F*i),-.1F,5,.82F,.81F,10.5F,0,.088F*s,0);
+		        outer.panel(i==0?GLASS:BODY,s*(1.35F+3*i),-.1F,5,1.2F,1,11,0,.15F*s,0);
+		        outer.panel(LIGHT,s*(2+3*i),0,10,1,.83F,3,0,.15F*s,0);
+		    }
+		    outer.panel(GLASS,s*8,0,-.8F,4,1.4F,1.63F,0,s*.49F,0);
+		    fluke.panel(GLASS,s*2.8F,0,3,2.7F,1.3F,8,0,s*.49F,0);
+		    fluke.panel(LIGHT,s*4.8F,0,6,1.2F,.87F,3,0,s*.49F,0);
+		}
+		for (int i=0;i<5;i++) {
+		    var spike = new GuardianPanels(body.getChild("spine"+i),128);
+		    spike.box(GLASS,0,-2,0,1.8F,4.2F,2.6F);
+		    spike.box(WHITE,0,-4.5F,0,1.3F,1.65F,1.6F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override public void setupAnim(FrostWyrmlingRenderState s){

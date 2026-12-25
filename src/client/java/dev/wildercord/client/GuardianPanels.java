@@ -9,14 +9,21 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 public final class GuardianPanels {
     public enum Finish { STONE, IRON, BODY, BRASS, ENAMEL, GLASS, LIGHT, WHITE }
     private final PartDefinition parent;
+    private final int firstColumn;
     private int count;
 
     public GuardianPanels(PartDefinition parent) {
+        this(parent,0);
+    }
+
+    /** A model with a hand-painted skin keeps its original UVs in the first columns. */
+    public GuardianPanels(PartDefinition parent, int firstColumn) {
         this.parent = parent;
+        this.firstColumn = firstColumn;
     }
 
     public GuardianPanels joint(String name, float x, float y, float z) {
-        return new GuardianPanels(parent.addOrReplaceChild(name,CubeListBuilder.create(),PartPose.offset(x,y,z)));
+        return new GuardianPanels(parent.addOrReplaceChild(name,CubeListBuilder.create(),PartPose.offset(x,y,z)),firstColumn);
     }
 
     public void box(Finish material, float x, float y, float z, float w, float h, float d) {
@@ -31,7 +38,7 @@ public final class GuardianPanels {
                       float pitch, float yaw, float roll) {
         if (2*(w+d)>128 || h+d>32) throw new IllegalArgumentException("Panel crosses material " + material);
         int index = material.ordinal();
-        var cube = CubeListBuilder.create().texOffs(128*(index%2),32*(index/2))
+        var cube = CubeListBuilder.create().texOffs(firstColumn+128*(index%2),32*(index/2))
             .addBox(-w/2,-h/2,-d/2,w,h,d);
         parent.addOrReplaceChild("plate_"+count++,cube,PartPose.offsetAndRotation(x,y,z,pitch,yaw,roll));
     }

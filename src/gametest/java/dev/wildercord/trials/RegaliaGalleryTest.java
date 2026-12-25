@@ -51,7 +51,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     "fill -16 180 -16 16 180 16 polished_deepslate",
                     "fill -16 181 -12 16 199 -12 gray_concrete",
                     "fill -16 181 -11 16 181 -11 sea_lantern",
-                    "gamemode creative @a","tp @a 0 181 7 180 0")) server.runCommand(command);
+                    "gamemode spectator @a","tp @a 0 181 7 180 0")) server.runCommand(command);
             c.waitTicks(24);
             c.runOnClient(mc -> {
                 if (!hidden) mc.gui.hud.toggle();
@@ -83,8 +83,12 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "rootcoil_serpent" -> 12;
                     case "glass_cartographer","hollow_bell" -> 4.25;
                     case "kiln_widow" -> 3.4;
-                    case "thalassor","hollow_matron","mojito","frost_wyrmling","ashen_stag" -> 6.1;
-                    case "reed_crowned_ferryman","drowned_bell_warden" -> 7;
+                    case "mojito","frost_wyrmling" -> 6;
+                    case "ashen_stag" -> 7.95;
+                    case "thalassor","hollow_matron" -> 4.8;
+                    case "sandmaw_wyrm" -> 5.4;
+                    case "reed_crowned_ferryman" -> 6.8;
+                    case "drowned_bell_warden" -> 5.55;
                     case "kharvok","vaelkhor","nyxara","timbermaul_bear" -> 4.7;
                     case "shrine_cat" -> 1.9;
                     case "cinder_warden" -> 3.7;
@@ -96,12 +100,19 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "glass_cartographer","hollow_bell" -> 1.65;
                     case "kiln_widow" -> 1.24;
                     case "thalassor","timbermaul_bear" -> 1.05;
-                    case "hollow_matron" -> 1.6;
+                    case "hollow_matron","reed_crowned_ferryman" -> 1.38;
+                    case "ashen_stag" -> 3.15;
+                    case "sandmaw_wyrm" -> 1.56;
                     case "oathbound_halberdier","archivist" -> 1.7;
                     default -> height*.54;
                 };
-                double pitch = Math.toDegrees(Math.atan2(1.62-focus,distance));
-                server.runCommand("tp @a 0.0 181 " + distance + " 180 " + pitch);
+                double eye = focus + switch(name) {
+                    case "thalassor", "reed_crowned_ferryman" -> 1.8;
+                    case "shrine_cat" -> .33;
+                    default -> .71;
+                };
+                double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));
+                server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+name).disableCounterPrefix());
                 server.runOnServer(s -> {

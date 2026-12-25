@@ -6,7 +6,7 @@ import unittest
 from PIL import Image
 import generate_assets as g
 from inscription_art import drawings, marks_for
-from regalia_art import RIGS, PALETTES
+from regalia_art import RIGS, PALETTES, INSETS, OVERLAYS
 
 
 class VisualInventoryTests(unittest.TestCase):
@@ -40,8 +40,21 @@ class VisualInventoryTests(unittest.TestCase):
             if name == 'rootcoil_serpent/skin':
                 continue
             with Image.open(g.ASSETS / ('textures/entity/'+name+'.png')) as image:
-                v = 20 if name=='gravekeeper' else image.height-12
-                swatch = image.crop((image.width-20,v,image.width,v+12))
+                w,h = image.size
+                if name in INSETS:
+                    w -= 256
+                    self.assertEqual(image.crop((w,0,w+256,128)).getchannel('A').getextrema(),(255,255),name)
+                    h = 64 if name in ('star_eater','sandmaw_wyrm','timbermaul_bear','storm_conductor','root_guardian','tide_scribe','bramblewalker','gloomstalker','gravekeeper') else h
+                    root = g.ASSETS/'textures/entity'
+                    glow = root / (name.removesuffix('/skin')+('/glow.png' if '/' in name else '_glow.png'))
+                    overlays = [root / (name+'_'+key+'.png') for key in OVERLAYS.get(name,())]
+                    if glow.exists():
+                        overlays.append(glow)
+                    for layer in overlays:
+                        with Image.open(layer) as other:
+                            self.assertEqual(image.size,other.size,layer)
+                v = 20 if name=='gravekeeper' else h-12
+                swatch = image.crop((w-20,v,w,v+12))
                 self.assertEqual(swatch.getchannel('A').getextrema(),(255,255),name)
         for name in RIGS:
             model = json.loads((g.ASSETS / ('models/entity/'+name+'.geo.json')).read_text())

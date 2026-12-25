@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import dev.wildercord.aura.world.SwordTombRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.*;
@@ -48,7 +50,55 @@ public final class GravekeeperModel extends EntityModel<GravekeeperRenderState> 
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -10, -4, 1, 4, 1, 0, side * .23F, false);
 		regalia.facet(0, -9, -5, 2, 4, 1, 0, 0, true);
 		regalia.pendant(6, -7, -4, 5);
-		return LayerDefinition.create(mesh,128,64);
+		// Stepped stone grave markers and veiled eyes. The pall and hanging brass
+		// pieces move with the cloth, and the notches follow the existing blade.
+		var visor = new GuardianPanels(head,128);
+		visor.box(IRON,0,-4.67F,-5.45F,13.12F,5.43F,1.66F);
+		visor.box(BODY,0,-9.5F,0,14.6F,2.66F,12.63F);
+		visor.box(BRASS,0,-8.27F,0,14.95F,.9F,13);
+		visor.roll(GLASS,0,-10,-6.73F,4.2F,4.2F,1,.785F);
+		visor.roll(LIGHT,0,-10,-7.33F,2.23F,2.23F,.7F,.785F);
+		var mail = new GuardianPanels(body,128);
+		mail.box(BODY,0,-12,0,16,3.5F,11.25F);
+		mail.box(BRASS,0,-12.85F,0,16.45F,.99F,11.78F);
+		mail.box(IRON,0,1,0,13.75F,3.44F,9.76F);
+		mail.roll(BRASS,0,-6,-5.5F,6,6,1.2F,.785F);
+		mail.roll(IRON,0,-6,-6.2F,4.38F,4.38F,.63F,.785F);
+		mail.box(LIGHT,0,-6,-6.61F,1.23F,4.35F,.43F);
+		mail.box(LIGHT,0,-6.67F,-6.63F,3,1.14F,.47F);
+		var pall = new GuardianPanels(cloth,128);
+		var fringe = new GuardianPanels(cloth.getChild("hem"),128);
+		var edge = new GuardianPanels(sword,128);
+		edge.box(IRON,0,12,0,2.72F,21,2.34F);
+		edge.box(LIGHT,0,11.78F,-1.32F,.75F,17.1F,.51F);
+		edge.box(BRASS,0,0,0,13,2.58F,4.5F);
+		edge.roll(IRON,0,.8F,-2.45F,4.32F,4.32F,1,.785F);
+		edge.roll(LIGHT,0,.8F,-3.13F,2.17F,2.17F,.63F,.785F);
+		for (int sign : new int[]{-1,1}) {
+		    visor.roll(LIGHT,sign*2.83F,-5.1F,-6.5F,3.39F,.82F,.7F,-sign*.23F);
+		    visor.roll(STONE,sign*5.3F,-2.62F,-5.87F,2.7F,6.1F,1.55F,sign*.25F);
+		    visor.roll(BRASS,sign*4.8F,-2.12F,-6.74F,.8F,5.44F,.59F,sign*.25F);
+		    visor.roll(ENAMEL,sign*5,-11.7F,-1,2.1F,6.35F,3.1F,sign*.35F);
+		    mail.roll(ENAMEL,sign*4.7F,-6.8F,-4.25F,3,11,2,-sign*.31F);
+		    mail.roll(BRASS,sign*4.4F,-6.83F,-5.5F,.75F,11,.71F,-sign*.31F);
+		    pall.box(BRASS,sign*4.5F,6,-.48F,1,12,.56F);
+		    fringe.box(BRASS,sign*4.5F,2,-.47F,1,4,.55F);
+		    fringe.roll(GLASS,sign*4.5F,4,-.4F,2.5F,2.5F,.8F,.785F);
+		    edge.box(GLASS,sign*1.65F,12.52F,0,.69F,23.22F,1.73F);
+		    edge.roll(BRASS,sign*5.85F,-1,0,1.78F,5,2.67F,-sign*.4F);
+		    var pauldron = new GuardianPanels(body.getChild(sign<0?"right":"left"),128);
+		    for (int tier=0;tier<3;tier++) {
+		        pauldron.roll(tier==1?BODY:ENAMEL,sign*(.5F+tier*.51F),tier*2-2,0,8.8F-tier,3,9.3F-tier,sign*.19F);
+		        pauldron.roll(BRASS,sign*(.5F+tier*.51F),tier*2-1,0,9.18F-tier,.82F,9.64F-tier,sign*.19F);
+		    }
+		    pauldron.box(IRON,0,10,0,7.23F,5.5F,7.25F);
+		    pauldron.box(BRASS,0,10.8F,0,7.66F,1.25F,7.65F);
+		    var boot = new GuardianPanels(body.getChild(sign<0?"legR":"legL"),128);
+		    boot.box(ENAMEL,0,10,0,6.74F,7,7);
+		    boot.box(IRON,0,12.77F,-1,6.94F,2.4F,8.44F);
+		    boot.roll(BRASS,0,8,-3.7F,3.4F,3.4F,1.33F,.785F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override public void setupAnim(GravekeeperRenderState s){

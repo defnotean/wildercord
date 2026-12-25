@@ -173,7 +173,8 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
                     "tide_cleaver_harpoon","greater_fire_staff","greater_frost_staff","greater_wind_staff")) {
                 var stack = items.stream().filter(e -> e.label.equals(name.replace('_',' '))).findFirst().orElseThrow().item;
                 server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND,stack.copy()));
-                c.waitTicks(16);
+                // A heavy weapon takes longer to reach its idle hand height than a sword.
+                c.waitTicks(42);
                 c.runOnClient(mc -> {
                     mc.gui.toastManager().clear();
                     mc.gui.hud.getChat().clearMessages(false);

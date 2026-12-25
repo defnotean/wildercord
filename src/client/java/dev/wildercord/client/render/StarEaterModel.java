@@ -1,5 +1,7 @@
 package dev.wildercord.client.render;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import static dev.wildercord.cast.StarEaterRules.CAGE;
 import static dev.wildercord.cast.StarEaterRules.GATHER;
 import static dev.wildercord.cast.StarEaterRules.GAZE;
@@ -116,7 +118,42 @@ public class StarEaterModel extends EntityModel<DungeonBossRenderState> {
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -5, 0, 2, 6, 2, 0, side * -.71F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, 5, 0, 2, 6, 2, 0, side * .71F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, 0, -1, 2, 2, 1, 0, side * .79F, true);
-		return LayerDefinition.create(mesh, 64, 64);
+		// A black pupil inside two broken lenses. The pale facets on the orbit
+		// use the shield mask, the rose iris the casting mask.
+		var lens = new GuardianPanels(core,64);
+		lens.wheel(IRON,0,-5.9F,5.9F,2.25F,16);
+		lens.wheel(BRASS,0,-7.1F,5.2F,.75F,16);
+		lens.wheel(BODY,0,-6.9F,4,1.6F,12);
+		lens.wheel(LIGHT,0,-7.45F,3.05F,1.6F,12);
+		lens.box(IRON,0,0,-7.4F,2.5F,5.9F,1.2F);
+		lens.roll(IRON,0,0,-7.55F,3.1F,3.1F,1,.785F);
+		lens.roll(GLASS,-1.35F,-1.65F,-8.16F,1.35F,1.35F,.6F,.785F);
+		for (int s : new int[]{-1,1}) {
+		    for (int i=0;i<3;i++) {
+		        lens.roll(ENAMEL,s*(6.5F+i*1.4F),-4+i*2.1F,-2.5F,2.2F,7,2.5F,s*(.4F+i*.3F));
+		        lens.roll(GLASS,s*(8.2F+i*1.85F),-7+i*3,-2.5F,1.2F,4,1.3F,s*(.4F+i*.3F));
+		    }
+		}
+		for (int i=0;i<4;i++) {
+		    var spike = new GuardianPanels(core.getChild("spike_"+i),64);
+		    spike.box(BODY,0,-4,0,3,5,3);
+		    spike.roll(GLASS,0,-7.2F,0,1.6F,3.7F,1.6F,i%2==0?-.24F:.24F);
+		    var ray = core.getChild("tendril_"+i);
+		    var strand = new GuardianPanels(ray,64);
+		    strand.box(BRASS,0,5,0,2.45F,1.1F,2.45F);
+		    var point = new GuardianPanels(ray.getChild("tip"),64);
+		    point.roll(LIGHT,0,6,0,2.45F,2.45F,2,.785F);
+		}
+		for (int i=0;i<SHARDS;i++) {
+		    var prism = new GuardianPanels(orbit.getChild("shard_"+i),64);
+		    prism.box(ENAMEL,0,0,0,3.6F,4.3F,3.6F);
+		    for (int sign : new int[]{-1,1}) {
+		        prism.box(BRASS,0,sign*2.15F,0,3.85F,.6F,3.85F);
+		        prism.roll(GLASS,0,sign*3.5F,0,2.2F,2.2F,2.4F,.785F);
+		    }
+		    prism.roll(WHITE,0,0,-1.9F,1.8F,1.8F,.9F,.785F);
+		}
+		return LayerDefinition.create(mesh, 320, 128);
 	}
 
 	@Override

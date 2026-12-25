@@ -1,5 +1,7 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.client.GuardianPanels;
+import static dev.wildercord.client.GuardianPanels.Finish.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.aura.world.HollowMatronRules;
 import net.minecraft.client.model.EntityModel;
@@ -62,7 +64,51 @@ public final class HollowMatronModel extends EntityModel<HollowMatronRenderState
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -1, -2, 1, 1, 1, 0, side * .45F, true);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, 1, -4, 1, 4, 1, -.45F, side * .4F, false);
 		for (int side : new int[]{-1, 1}) regalia.facet(side * 1, 3, -5, 1, 2, 1, 0, side * 1, true);
-		return LayerDefinition.create(mesh,128,128);
+		// Eight lancet feet and a row of silk-covered brood chambers on the back.
+		// The tips are children of the fangs, keeping the silk attack readable.
+		var mask = new GuardianPanels(head,128);
+		var shell = new GuardianPanels(abdomen,128);
+		var thorax = new GuardianPanels(body,128);
+		mask.box(IRON,0,-1.6F,-2.78F,7.3F,4.2F,1.85F);
+		mask.roll(BRASS,0,-3.4F,-3.35F,2.44F,2.44F,1.5F,.785F);
+		mask.roll(LIGHT,0,-3.4F,-4.2F,1.45F,1.45F,.9F,.785F);
+		for (int sign : new int[]{-1,1}) {
+		    for (int i=0;i<3;i++) {
+		        mask.roll(LIGHT,sign*(1.15F+i*1.22F),-1.27F-i*.27F,-3.85F,1.64F-i*.3F,1.63F-i*.28F,.86F,.785F);
+		        thorax.roll(ENAMEL,sign*(3.35F+i*.72F),-3.18F,-4+i*2,2.8F,3.25F,3,sign*.71F);
+		        thorax.roll(BRASS,sign*(4.5F+i*.72F),-4.35F,-4+i*2,1.32F,2.8F,1.33F,sign*.71F);
+		    }
+		    var tooth = new GuardianPanels(head.getChild(sign>0?"fangL":"fangR"),128);
+		    tooth.panel(GLASS,0,2.4F,-1,1.8F,4.55F,1.6F,-.27F,0,sign*.18F);
+		    tooth.panel(BRASS,-sign*.61F,4.42F,-1.88F,.84F,2.4F,.91F,-.56F,0,sign*.53F);
+		    for (int j=0;j<4;j++) {
+		        float z=1.4F+3.55F*j;
+		        shell.roll(BODY,sign*6.7F,-2,z,3,7,3.5F,-sign*.33F);
+		        shell.roll(ENAMEL,sign*5,-5.46F,z,5.7F,2.4F,3.55F,sign*.42F);
+		        shell.roll(j==1||j==2?LIGHT:BRASS,sign*4.69F,-6.27F,z,5.8F,1.17F,1.3F,sign*.41F);
+		        shell.roll(GLASS,sign*8.3F,-2.5F,z,1.3F,3.45F,2.17F,-sign*.39F);
+		    }
+		}
+		shell.box(IRON,0,-6.15F,7,4.7F,2.3F,14);
+		for (int i=0;i<3;i++) {
+		    shell.box(BRASS,0,-7.36F,3+i*4,3.4F,1.3F,3.1F);
+		    shell.box(LIGHT,0,-8,3+i*4,2.32F,1.17F,2.4F);
+		}
+		for (int i=0;i<8;i++) {
+		    int sign=side(i);
+		    var upper = body.getChild("hip"+i).getChild("femur");
+		    var elbow = new GuardianPanels(upper,128);
+		    var lower = new GuardianPanels(upper.getChild("tibia"),128);
+		    elbow.box(BODY,sign*9.6F,0,0,5.5F,2.8F,2.8F);
+		    elbow.box(BRASS,sign*8.1F,0,0,.72F,3,3);
+		    elbow.box(IRON,sign*12,0,0,3.35F,3.35F,3.35F);
+		    elbow.roll(LIGHT,sign*12,0,-1.9F,1.6F,1.6F,.6F,.785F);
+		    lower.box(ENAMEL,sign*3,0,0,4,2.5F,2.5F);
+		    lower.box(BRASS,sign*4.8F,0,0,.85F,2.66F,2.66F);
+		    lower.box(IRON,sign*11.84F,0,0,4.4F,1.8F,1.8F);
+		    lower.box(GLASS,sign*14,0,0,1.75F,1.15F,1.2F);
+		}
+		return LayerDefinition.create(mesh, 384, 128);
 	}
 
 	@Override public void setupAnim(HollowMatronRenderState s){
