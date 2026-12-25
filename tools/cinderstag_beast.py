@@ -180,3 +180,63 @@ def ashen_stag():
             c.attack('limb_'+n+'1',(kick*.33,0,2*s),(-kick,1,8*s))
             c.attack('hock_'+n+'1',(-kick*.22,0,0),(kick*.14,0,0))
     return r
+
+
+def ember_deer():
+    """One translucent pass for a member of the herd. A long spine, narrow
+    muzzle and flickering tail distinguish the runners from their caller."""
+    r=Rig('overhaul/ember_deer',{
+        'haze':'59101a 973026 c94520 fa7530 ffac45',
+        'coal':'2b1021 57151d 8e1a1a c6371b ee6c22',
+        'stag':'8c180b b83711 dc551b f99221 ffb83e',
+        'heat':'d8370d ff8820 fff4a8',
+        'halo':'f97712 ffd752 fffff0',
+    },{})
+    spine=r.root.joint('spine',0,21,3)
+    spine.box('haze',0,21,0,10.7,9,24,rx=-4)
+    spine.box('stag',0,23,-1,9.8,7.4,27,rx=-6)
+    spine.box('heat',0,24.3,3.7,5.5,3.55,24,rx=-4)
+    spine.box('haze',0,22.2,-10,11.89,13,9.7,rx=-15)
+    neck=spine.joint('neck',0,24,-10)
+    neck.beam('stag',(0,23,-11),(0,33.2,-18),7.63,8)
+    neck.beam('heat',(0,21.6,-13),(0,32,-20),4.1,3.5)
+    neck.box('stag',0,33.44,-19.6,8,7.81,9.91,rx=-9)
+    neck.box('heat',0,31,-25,5.5,4.75,6.42,rx=-21)
+    neck.box('coal',0,30.4,-28,5,2.91,2.7,rx=-18)
+    tail=spine.joint('tail',0,23,12)
+    tail.beam('heat',(0,23.5,12),(0,28,19),4.22)
+    tail.beam('halo',(0,28,19),(0,28.4,26.5),1.86)
+    for s,n in SIDES:
+        neck.box('halo',s*3.4,34.21,-24,2.3,2.12,2.29,rz=25*s)
+        neck.beam('coal',(s*2,34.6,-16),(s*8,38,-12.9),2.57)
+        neck.path('heat',[(s*2.8,36,-18),(s*6.6,41,-12),(s*10,44,-7)],1.76)
+        neck.beam('halo',(s*6.53,41,-11.9),(s*6.53,44,-14),1.26)
+        neck.beam('halo',(s*10,44,-7),(s*12,48,-6),1.14)
+        for j in range(3):
+            spine.box('heat',s*5.25,21.5,-5+j*4,1,8-j*1.36,1.72,rx=29)
+            neck.beam('haze',(s*2.6,34-j*3.44,-17+j*2),(s*3.86,34-j*2.63,-7+j*3),2.67)
+        for rear in [True,False]:
+            z=9 if rear else -9
+            part=('rear_' if rear else 'fore_')+n
+            foot=(s*4,3,z)
+            knee=(s*4,11.32,z+(3 if rear else -2.5))
+            hip=spine.joint(part,s*4,21,z)
+            hip.beam('coal',hip.point,knee,4,5.44)
+            hip.box('haze',s*4,19.7,z,5.6,8.6,7)
+            hip.box('heat',*knee,3.74,3.76,3.86)
+            shin=hip.joint('shin_'+part,*knee)
+            shin.beam('stag',knee,foot,2.22)
+            shin.box('halo',*foot,2.8,2.41,3.36)
+            shin.box('coal',s*4,1.44,z-1.13,3.24,2.78,4.56,rx=8)
+    c=r.clip('walk',.53,True)
+    c.sway(spine,(7.3,1.42,2.5),.2)
+    c.sway(spine,(0,2.72,0),.11,(0,3.4,0),move=True)
+    c.sway(neck,(-8,3,0),.34,(-10,0,0))
+    c.sway(tail,(17,11,2),.3)
+    for s,n in SIDES:
+        for rear in [False,True]:
+            k=('rear_' if rear else 'fore_')+n
+            phase=.09*s+(.52 if rear else 0)
+            c.sway(k,(48 if rear else 51,0,s*2),phase)
+            c.sway('shin_'+k,(-37,0,0),phase-.11,(24 if rear else -22,0,0))
+    return r

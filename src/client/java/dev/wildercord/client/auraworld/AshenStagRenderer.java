@@ -23,6 +23,8 @@ public final class AshenStagRenderer extends EncounterRenderer<AshenStag> {
         super(context,"ashen_stag",1.065F,1.4F);
     }
 
+    private final BeastRig runner=new BeastRig("ember_deer");
+
     private static final class Glade extends View {
         EmberHerd tracks=EmberHerd.EMPTY;
         double clock;
@@ -48,13 +50,13 @@ public final class AshenStagRenderer extends EncounterRenderer<AshenStag> {
             if(t < -lead || through(t-1))continue;
             var at=deer.position(Math.max(0,t));
             float phase=t<0?(t+lead)/lead:1;
-            float stride=(t<0?t*.35F:t*1.87F)+(float)deer.offset()*2;
+            float stride=(t<0?t*.22F:t)+(float)deer.offset()*2;
             float fade=Math.clamp((float)(2*HERD_WIDTH/DEER_SPEED+1-t)/3,0,1);
             int opacity=(int)((t<0?30+96*phase:212)*fade);
-            int color=deer.lead()?0xFFAD65:0xFF702E;
+            int color=deer.lead()?0xFFFFFF:0xFFBF86;
             stack.pushPose();
             stack.translate(at.x-s.x,at.y-s.y-(1-phase)*.54,at.z-s.z);
-            s.model.ghost(stack,out,deer.yaw(),deer.lead()?.77F:.67F,stride,(opacity<<24)|color);
+            runner.ghost(stack,out,deer.yaw(),deer.lead()?.89F:.78F,stride,(opacity<<24)|color);
             stack.popPose();
         }
     }

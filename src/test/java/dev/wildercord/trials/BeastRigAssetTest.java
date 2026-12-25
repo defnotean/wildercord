@@ -89,6 +89,17 @@ class BeastRigAssetTest {
         }
     }
 
+    @Test void herdGallopsIndependently() throws Exception {
+        var geo=read("models/entity/overhaul/ember_deer.geo.json");
+        var bones=geo.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
+        assertTrue(bones.size()>=12);
+        var walk=read("animations/entity/overhaul/ember_deer.animation.json").getAsJsonObject("animations")
+            .getAsJsonObject("animation.ember_deer.walk");
+        assertTrue(walk.get("loop").getAsBoolean());
+        assertTrue(walk.getAsJsonObject("bones").size()>=11);
+        assertNotNull(getClass().getResource(ASSETS+"textures/entity/overhaul/ember_deer.png"));
+    }
+
     @Test void bodyTracksAndActionContactsAreDistinct() throws Exception {
         for(var boss:ROSTER.entrySet()) {
             String id=boss.getKey(),prefix="animation."+id+".";
