@@ -389,9 +389,11 @@ def main(preview=False):
         im = s.image(halo=0 if name in ("glow", "band", "beam") else 0.32)
         im.save(PARTICLES / f"sigil_{name}.png")
         images[name] = im
+    import omen_art
+    environmental = omen_art.export(PARTICLES)
     (ASSETS / "particles").mkdir(parents=True, exist_ok=True)
     (ASSETS / "particles/sigil.json").write_text(json.dumps(
-        {"textures": [f"wildercord:sigil_{n}" for n in sigils]}, indent=2) + "\n", encoding="utf-8", newline="\n")
+        {"textures": [f"wildercord:sigil_{n}" for n in sigils] + environmental}, indent=2) + "\n", encoding="utf-8", newline="\n")
     sprites = {
         "hud/beat_ring": beat_ring(),
         "wheel/ring": wheel_ring(),

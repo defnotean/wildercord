@@ -191,6 +191,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		offer(SwordApproach.planted(position(),aim,pace(),window),attackTellTicks());
 	}
 
+	void lockSignature(Vec3 aim,int tick,int window) {
+		offer(SwordApproach.planted(position(),aim,pace(),window),tick);
+	}
+
 	private void clearSteel() {
 		entityData.set(EDGE_TICK,0);
 		approach=null;
@@ -597,6 +601,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		getNavigation().stop(); setDeltaMovement(0, getDeltaMovement().y, 0);
 		sequence = 1; signatureReadyAt = 0;
 		setTarget(target);
+		if (MastersPackB.owns(discipline)) {
+			int slot=discipline==MastersPackB.CRIMSON?3:discipline==MastersPackB.HOURGLASS?2:1;
+			return beginPackSignature(level,target,slot,now);
+		}
 		return tryBeginSignature(level, target, now);
 	}
 	private boolean tryBeginSignature(ServerLevel level, ServerPlayer player, long now) {
@@ -624,6 +632,18 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	public MethodsASignatureRules.Receipt methodsAReceipt() { return methodsAReceipt; }
 
 	// ---- masters-b pack
+	boolean beginPackSignature(ServerLevel level,ServerPlayer player,int slot,long now) {
+		MastersPackBSignature opening=MastersPackBSignature.prepare(this,player,discipline,slot,aura,now,packBReadyAt);
+		if(opening==null) return false;
+		beginAttack(level,player,opening.kind(),now);
+		packB=opening;
+		packBReadyAt=now+MastersPackB.cooldown(opening.kind());
+		recoverUntil=Math.max(recoverUntil,opening.endsAt());
+		guardReadyAt=Math.max(guardReadyAt,recoverUntil);
+		if(!opening.tick(now)) cancelAttack();
+		return true;
+	}
+
 	boolean packBPending() { return packB != null; }
 	boolean canMaintainPackB(MastersPackBSignature instance) {
 		return packB == instance && attack == instance.kind() && canMaintainAfterburn() && !isNoAi();
@@ -950,16 +970,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (!MastersRules.needsCrescent(distanceTo(target), targetHeight)
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4)
 			&& target instanceof ServerPlayer player) {
-			MastersPackBSignature opening = MastersPackBSignature.prepare(this, player, discipline, sequence, aura, now, packBReadyAt);
-			if (opening != null) {
-				beginAttack(level, target, opening.kind(), now);
-				packB = opening;
-				packBReadyAt = now + MastersPackB.cooldown(opening.kind());
-				recoverUntil = Math.max(recoverUntil, opening.endsAt());
-				guardReadyAt = Math.max(guardReadyAt, recoverUntil);
-				if (!opening.tick(now)) cancelAttack();
-				return;
-			}
+			if (beginPackSignature(level, player, sequence, now)) return;
 		}
 		// ---- methods-a pack: one ordinary slot in four may open the school's signature instead.
 		if (!MastersRules.needsCrescent(distanceTo(target), targetHeight)
@@ -1462,7 +1473,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			if(!canHarmParticipant(player) || !contact.hits(position(),player.getBoundingBox()) || !hasLineOfSight(player)) continue;
 			// Averting the eyes and finding the coil's opening can still
 			// defeat the enchantment. Neither can add uncut victims.
-			if(signature!=null && !MethodsBMasters.hits(signature,this,player,position(),approach.aim(),techniqueBegan)) continue;
+			if(signature!=null && !MethodsBMasters.permits(signature,this,player)) continue;
 			if(projected(player,damage)>0 && technique==combo && canHarmParticipant(player)) {
 				if(signature!=null) MethodsBMasters.afflict(signature,this,player);
 				if(pattern!=null) pattern.afterHit(this,player);

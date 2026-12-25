@@ -3,7 +3,8 @@ package dev.wildercord.aura.world;
 import dev.wildercord.aura.AuraFx;
 import dev.wildercord.aura.AuraFxRules;
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +26,6 @@ import java.util.UUID;
  * beat is drawn before it lands and no challenger takes more than {@link MastersPackB#CHAIN_CAP} from one form.
  */
 final class MastersPackBSignature {
-	private static final int SPENT = 0xF2D98A;
 	private final SwordMaster master;
 	private final ServerLevel level;
 	private final MastersRules.Move kind;
@@ -54,7 +54,7 @@ final class MastersPackBSignature {
 			case MastersPackB.HOURGLASS -> HourglassRewindRules.eligible(school, sequence, distance, height, aura, now, readyAt);
 			default -> CrimsonFrenzyRules.eligible(school, sequence, distance, height, aura, master.getHealth(), master.getMaxHealth(), now, readyAt);
 		};
-		if (!eligible) return null;
+		if (!eligible || school!=MastersPackB.STARLIT && distance>3.06*master.getScale()) return null;
 		Vec3 toward = target.position().subtract(master.position());
 		float yaw = (float) Math.toDegrees(Math.atan2(-toward.x, toward.z));
 		List<Vec3> stars = new ArrayList<>();
@@ -85,7 +85,10 @@ final class MastersPackBSignature {
 			double price = CrimsonFrenzyRules.price(master.getMaxHealth());
 			master.setHealth((float) Math.max(1, master.getHealth() - price));
 		}
-		track(age);
+		if(age==0) {
+			if(kind==MastersRules.Move.CRIMSON_FRENZY) lock(CrimsonFrenzyRules.BEATS[0],0);
+			if(kind==MastersRules.Move.HOURGLASS_REWIND) lock(HourglassRewindRules.STRIKE,0);
+		}
 		hold();
 		return switch (kind) {
 			case STARLIT_CONSTELLATION -> starlit(age);
@@ -94,16 +97,21 @@ final class MastersPackBSignature {
 		};
 	}
 
-	/** Hourglass and Crimson follow the target until their lock; Starlit's stars are placed at admission. */
-	private void track(int age) {
-		int impact = kind == MastersRules.Move.HOURGLASS_REWIND ? HourglassRewindRules.STRIKE
-			: kind == MastersRules.Move.CRIMSON_FRENZY && beat < CrimsonFrenzyRules.BEATS.length ? CrimsonFrenzyRules.BEATS[beat] : -1;
-		int lock = kind == MastersRules.Move.HOURGLASS_REWIND ? HourglassRewindRules.LOCK : CrimsonFrenzyRules.LOCK;
-		if (impact < 0 || age >= impact - lock || !(master.getTarget() instanceof ServerPlayer target) || !roster.contains(target.getUUID())) return;
-		Vec3 toward = target.position().subtract(origin);
-		if (toward.horizontalDistanceSqr() < 1e-4) return;
-		yaw = (float) Math.toDegrees(Math.atan2(-toward.x, toward.z));
-		aim = look(yaw);
+	/** Face once per beat. Rewind keeps the same bearing for both thrusts. */
+	private void lock(int impact,int start) {
+		if(start>0 && kind==MastersRules.Move.CRIMSON_FRENZY
+				&& master.getTarget() instanceof ServerPlayer player && roster.contains(player.getUUID())) {
+			var d=player.position().subtract(origin);
+			if(d.horizontalDistanceSqr()>.0001) {
+				yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));
+				aim=look(yaw);
+			}
+		}
+		master.lockSignature(aim,impact,impact-start);
+	}
+
+	private float cut(double damage) {
+		return strike(master::replyTouches,damage,origin.add(0,1,0));
 	}
 
 	private void hold() {
@@ -118,8 +126,8 @@ final class MastersPackBSignature {
 		while (beat < StarlitConstellationRules.STARS && age >= StarlitConstellationRules.burst(beat)) {
 			Vec3 star = stars.get(beat);
 			beat++;
-			Light.ray(level, star, star.add(0, StarlitConstellationRules.HIGH, 0), master.auraColor(), .35, 6);
-			ring(star, master.auraColor(), .12, 6);
+			Omen.STAR.field(level,star,0,StarlitConstellationRules.RADIUS,StrikeField.Height.FULL,
+				master.auraColor(),7,true);
 			Feels.sound(level, star, "aura_slash", 1, 1.4F + beat * .1F);
 			swing();
 			strike(player -> {
@@ -128,36 +136,23 @@ final class MastersPackBSignature {
 			}, StarlitConstellationRules.DAMAGE, star.add(0, 1, 0));
 		}
 		if (beat >= StarlitConstellationRules.STARS) return done();
-		if (age % StarlitConstellationRules.WARNING_REFRESH == 0) {
-			int life = StarlitConstellationRules.WARNING_REFRESH + 1;
-			for (int i = beat; i < stars.size(); i++) {
-				ring(stars.get(i), i == beat ? 0xFFFFFF : 0x9DB7FF, i == beat ? .09 : .05, life);
-				if (i + 1 < stars.size()) Light.ray(level, stars.get(i).add(0, .15, 0), stars.get(i + 1).add(0, .15, 0), 0x9DB7FF, .03, life);
-			}
-		}
+		if(age==0) for(int i=0;i<stars.size();i++)
+			Omen.STAR.field(level,stars.get(i),0,StarlitConstellationRules.RADIUS,StrikeField.Height.FULL,
+				i==0?0xebeeff:0x9db7ff,StarlitConstellationRules.burst(i)+1,false);
 		return true;
 	}
 
 	private boolean hourglass(int age) {
 		if (beat == 0 && age >= HourglassRewindRules.STRIKE || beat == 1 && age >= HourglassRewindRules.REPLAY) {
 			boolean replay = beat++ == 1;
-			lane(HourglassRewindRules.REACH, HourglassRewindRules.HALF_WIDTH, master.auraColor(), .12, 5);
 			Feels.sound(level, origin, "aura_slash", 1, replay ? .6F : 1.1F);
 			swing();
-			strike(player -> {
-				double[] f = frame(player);
-				return HourglassRewindRules.hits(f[0], f[1], f[2]);
-			}, HourglassRewindRules.DAMAGE, origin.add(0, 1, 0));
+			cut(HourglassRewindRules.DAMAGE);
 			if (replay) return done();
+			lock(HourglassRewindRules.REPLAY,age);
 			return true;
 		}
-		if (age % HourglassRewindRules.WARNING_REFRESH == 0) {
-			int life = HourglassRewindRules.WARNING_REFRESH + 1;
-			if (beat == 0 && age >= HourglassRewindRules.STRIKE - HourglassRewindRules.LOCK)
-				lane(HourglassRewindRules.REACH, HourglassRewindRules.HALF_WIDTH, 0xE0C060, .06, life);
-			// The spent lane stays gold until it replays: the first cut's ground is not safe to step back into.
-			if (beat == 1) lane(HourglassRewindRules.REACH, HourglassRewindRules.HALF_WIDTH, SPENT, .07, life);
-		}
+
 		return true;
 	}
 
@@ -168,13 +163,10 @@ final class MastersPackBSignature {
 		}
 		if (beat < CrimsonFrenzyRules.BEATS.length && age >= CrimsonFrenzyRules.BEATS[beat]) {
 			int current = beat++;
-			shape(current, master.auraColor(), .12, 5);
 			Feels.sound(level, origin, "aura_slash", 1, .8F + current * .1F);
 			swing();
-			float lost = strike(player -> {
-				double[] f = frame(player);
-				return CrimsonFrenzyRules.hits(current, f[0], f[1], f[2], player.isCrouching());
-			}, CrimsonFrenzyRules.DAMAGE, origin.add(0, 1, 0));
+			float lost=cut(CrimsonFrenzyRules.DAMAGE);
+			if(beat<CrimsonFrenzyRules.BEATS.length) lock(CrimsonFrenzyRules.BEATS[beat],age);
 			if (lost > 0) {
 				landed++;
 				double heal = CrimsonFrenzyRules.heal(master.getMaxHealth());
@@ -182,8 +174,6 @@ final class MastersPackBSignature {
 			}
 		}
 		if (beat >= CrimsonFrenzyRules.BEATS.length) return done();
-		if (age % CrimsonFrenzyRules.WARNING_REFRESH == 0 && age >= CrimsonFrenzyRules.BEATS[beat] - CrimsonFrenzyRules.LOCK)
-			shape(beat, 0xB0303A, .06, CrimsonFrenzyRules.WARNING_REFRESH + 1);
 		return true;
 	}
 
@@ -204,11 +194,6 @@ final class MastersPackBSignature {
 		return total;
 	}
 
-	/** {forward along the locked aim, side across it, height} from the planted origin. */
-	private double[] frame(ServerPlayer player) {
-		Vec3 d = player.position().subtract(origin);
-		return new double[] {d.x * aim.x + d.z * aim.z, d.x * -aim.z + d.z * aim.x, d.y};
-	}
 
 	private boolean done() { finished = true; released = true; return false; }
 	private void swing() { dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true); }
@@ -230,47 +215,5 @@ final class MastersPackBSignature {
 	private static Vec3 look(float yaw) {
 		double r = Math.toRadians(yaw);
 		return new Vec3(-Math.sin(r), 0, Math.cos(r));
-	}
-
-	private void ring(Vec3 center, int color, double width, int life) {
-		double r = StarlitConstellationRules.RADIUS;
-		for (int i = 0; i < 8; i++) {
-			double a = Math.PI * 2 * i / 8, b = Math.PI * 2 * (i + 1) / 8;
-			Light.ray(level, center.add(Math.cos(a) * r, .12, Math.sin(a) * r), center.add(Math.cos(b) * r, .12, Math.sin(b) * r), color, width, life);
-		}
-	}
-
-	private void lane(double reach, double half, int color, double width, int life) {
-		Vec3 side = new Vec3(-aim.z, 0, aim.x).scale(half), base = origin.add(0, .12, 0), tip = base.add(aim.scale(reach));
-		Light.ray(level, base.add(side), tip.add(side), color, width, life);
-		Light.ray(level, base.subtract(side), tip.subtract(side), color, width, life);
-		Light.ray(level, tip.add(side), tip.subtract(side), color, width, life);
-	}
-
-	private void shape(int index, int color, double width, int life) {
-		double reach = CrimsonFrenzyRules.REACH[index];
-		switch (CrimsonFrenzyRules.SHAPES[index]) {
-			case LANE -> lane(reach, CrimsonFrenzyRules.LANE_WIDTH, color, width, life);
-			case CIRCLE -> {
-				for (int i = 0; i < 12; i++) {
-					double a = Math.PI * 2 * i / 12, b = Math.PI * 2 * (i + 1) / 12;
-					Light.ray(level, origin.add(Math.cos(a) * reach, .12, Math.sin(a) * reach),
-						origin.add(Math.cos(b) * reach, .12, Math.sin(b) * reach), color, width, life);
-				}
-			}
-			default -> {
-				// Low arcs are drawn at the shins, high arcs at the head: the line's height is the answer.
-				double y = CrimsonFrenzyRules.SHAPES[index] == MasterTechniques.Shape.ARC_HIGH ? 1.6 : .3;
-				Vec3 side = new Vec3(-aim.z, 0, aim.x);
-				Vec3 previous = null;
-				for (int i = -3; i <= 3; i++) {
-					double angle = i * Math.toRadians(18);
-					Vec3 dir = aim.scale(Math.cos(angle)).add(side.scale(Math.sin(angle)));
-					Vec3 point = origin.add(dir.scale(reach)).add(0, y, 0);
-					if (previous != null) Light.ray(level, previous, point, color, width, life);
-					previous = point;
-				}
-			}
-		}
 	}
 }

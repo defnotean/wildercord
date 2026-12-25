@@ -244,7 +244,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	/** How long after a guard drops before it can be raised again. */
 	protected int guardRest() { return AuraWorldRules.MOB_GUARD_REST; }
 
-	/** Raises its guard (the tell is the pose, a ring of its light braced in front, and the guard's hum). */
+	/** Raises its guard. Each Master has a distinct effect anchored to its own blade. */
 	public boolean raiseGuard() {
 		long now = level().getGameTime();
 		if (guarding() || now < guardReadyAt || slashAt > 0 || now < staggerUntil) {
@@ -255,10 +255,12 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 		setState(GUARD, true);
 		getNavigation().stop();
 		if (level() instanceof ServerLevel level) {
-			Vec3 look = flatLook();
-			Vec3 at = position().add(0, 1.1, 0).add(look.scale(0.8));
-			Light.ring(level, at, look, auraColor(), 0.2, 0.9, 0.06, 8);
-			Light.ring(level, at, look, AuraVfx.hot(auraColor(), 0.5), 0.1, 0.6, 0.03, 6);
+			if (!(this instanceof SwordMaster)) {
+				Vec3 look = flatLook();
+				Vec3 at = position().add(0, 1.1, 0).add(look.scale(0.8));
+				Light.ring(level, at, look, auraColor(), 0.2, 0.9, 0.06, 8);
+				Light.ring(level, at, look, AuraVfx.hot(auraColor(), 0.5), 0.1, 0.6, 0.03, 6);
+			}
 			Feels.sound(level, position().add(0, 1, 0), "aura_guard", 0.8F, 0.95F);
 		}
 		dev.wildercord.compat.McEntities.swing(this, InteractionHand.MAIN_HAND, true);

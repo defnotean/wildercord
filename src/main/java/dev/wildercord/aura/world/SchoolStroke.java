@@ -276,7 +276,7 @@ public final class SchoolStroke {
 
     public static @Nullable Action sample(String school,Ready ready,int code,int id,float age,int tell,int rest,float targetPitch) {
         if(!Float.isFinite(age) || age<0 || age>=tell+rest || code<1) return null;
-        var combo=code==TECHNIQUE?MasterTechniques.byId(id):null;
+        var combo=MasterTechniques.phrase(code,id);
         if(combo==null && code>STONE_FRACTURE) return null;
         // Specialist steps and braces keep their own body animation up
         // to the last plant. Only then does the weapon start its reply.
@@ -355,7 +355,10 @@ public final class SchoolStroke {
                 Mth.lerp(weight,free.z(),-6*stretch));
         }
         float drive=smooth((age-release+.8F)/(hit-release+.8F));
-        float travel=Math.max(0,Mth.sin(Mth.PI*Mth.clamp((age-start)/(hit-start),0,1)));
+        // Both turns of Rewind use the same leg compression. Using the
+        // total beat length would move the replay's shoulder as it cuts.
+        float travelWindow=code==MastersRules.Move.HOURGLASS_REWIND.ordinal()+1?8:space;
+        float travel=Math.max(0,Mth.sin(Mth.PI*Mth.clamp(1+offset/travelWindow,0,1)));
         var form=combo==null?null:SchoolForms.byId(combo.id());
         var plane=form!=null?form.beats().get(i).plane():
             combo==null?(code==CINDER_WAKE?SchoolForms.Plane.FLOOR:SchoolForms.Plane.FULL):

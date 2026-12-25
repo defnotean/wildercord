@@ -262,7 +262,7 @@ public class ThalassorBoss extends Monster {
 
 	private void warn(ServerLevel server,LivingEntity target) {
 		field=hunt.field(track,target.getBoundingBox().getCenter(),beat);
-		field.show(server,hunt.color,hunt.warning(beat)+1,false);
+		field.show(server,dev.wildercord.combat.Omen.water(hunt.clip),hunt.color,hunt.warning(beat)+1,false);
 		playSound(switch(hunt) {
 			case MAELSTROM,NET -> SoundEvents.ELDER_GUARDIAN_CURSE;
 			case BREACH,WHIP -> SoundEvents.PLAYER_SPLASH;
@@ -311,7 +311,7 @@ public class ThalassorBoss extends Monster {
 	}
 
 	private void release(ServerLevel server,LivingEntity target) {
-		field.show(server,hunt.color,6,true);
+		field.show(server,dev.wildercord.combat.Omen.water(hunt.clip),hunt.color,8,true);
 		playSound(hunt==AbyssalHunt.BITE?SoundEvents.PLAYER_ATTACK_STRONG:SoundEvents.PLAYER_SPLASH,
 			1.6F,.46F+beat*.13F);
 		Vec3 at=hunt==AbyssalHunt.LANTERN?track.mark():track.mouth();

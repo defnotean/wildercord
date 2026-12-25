@@ -321,6 +321,21 @@ public final class BedrockVfxBridge {
 
 	private static Packet<?> translateLightOption(LightOption lo, boolean ov, boolean always, double x, double y, double z) {
 		DustParticleOptions d = dust(lo.color(), 1.55F);
+		if (lo.warning()) {
+			// A Bedrock observer gets vanilla particles in the same occupied
+			// cells, including real openings in waves and submerged nets.
+			var sites = dev.wildercord.combat.OmenScatter.sites(lo, 16);
+			if (sites.isEmpty()) return null;
+			List<Packet<? super ClientGamePacketListener>> out = new ArrayList<>(sites.size());
+			double height = lo.volume() ? 0 : lo.pitch() == 2 ? 1.67 : .16;
+			for (var cell : sites) {
+				Vec3 p = cell.position();
+				var type = !cell.edge() && lo.volume() ? ParticleTypes.BUBBLE : d;
+				out.add(single(type, ov, always, x + p.x, y + height + p.y, z + p.z,
+					.08F, lo.pitch() == 1 ? .19F : .04F, .08F, .015F, lo.roll() > 0 ? 3 : 2));
+			}
+			return bundleOrSingle(out);
+		}
 		return switch (lo.kind()) {
 			case LightOption.RING -> {
 				List<Packet<? super ClientGamePacketListener>> out = new ArrayList<>(12);

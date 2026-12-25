@@ -415,6 +415,7 @@ public class LightParticle extends SingleQuadParticle implements SigilGroup.Exte
 		@Override
 		public Particle createParticle(LightOption option, ClientLevel level, double x, double y, double z, double xa, double ya, double za,
 				RandomSource random) {
+			if (option.warning()) return new OmenParticle(level, x, y, z, option);
 			return new LightParticle(level, x, y, z, option);
 		}
 	}

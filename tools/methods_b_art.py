@@ -73,15 +73,15 @@ _ARTS = {
 _SCHOOLS = {"echo": "Echo", "dawn": "Dawn", "venom": "Venom"}
 
 _LESSONS = {
-    "echo": "Echo master: my blows ring twice. Leave the lane before the second toll, then counter.",
+    "echo": "Echo master: my blows ring twice. Sidestep both cuts before you counter.",
     "dawn": "Dawn master: when my sun gathers, turn your eyes away. Then dodge and counter.",
-    "venom": "Venom master: my coil closes on all sides but one. Find the gap, then counter.",
+    "venom": "Venom master: watch the point curl back. Get beyond its reach, then counter.",
 }
 
 _HINTS = {
-    "toll_hint": "Leave the lane! It tolls twice.",
+    "toll_hint": "Clear the returning edge. It tolls twice!",
     "glare_hint": "Look away from the light!",
-    "coil_hint": "Find the gap in the coil!",
+    "coil_hint": "Stay beyond the coiling blade!",
     "answer.arc": "Step back or parry!",
     "answer.arc_low": "Jump it or parry!",
     "answer.arc_high": "Crouch under it or parry!",

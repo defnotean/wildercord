@@ -37,6 +37,17 @@ public record LightOption(int kind, int color, float a, float b, float c, float 
 	public static final int ORB = 3;
 	public static final int ARC = 4;
 
+	/** Environmental warnings. For SCAR and TUBE, a/b/c are the vector from
+	 * one end of the stroke to the other. For FIELD and SHELL, a is the
+	 * protected inner radius. Width is always the outer or half width.
+	 * Yaw stores a material, pitch the height band and roll the release flag.
+	 * Retain the existing packet shape for established clients and relays. */
+	public static final int SCAR = 5, FIELD = 6, TUBE = 7, SHELL = 8;
+
+	public boolean warning() { return kind>=SCAR && kind<=SHELL; }
+	public boolean volume() { return kind==TUBE || kind==SHELL; }
+	public boolean stretch() { return kind==SCAR || kind==TUBE; }
+
 	public static final MapCodec<LightOption> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 		Codec.INT.fieldOf("kind").forGetter(LightOption::kind),
 		Codec.INT.fieldOf("color").forGetter(LightOption::color),

@@ -175,9 +175,10 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
         // to the floating sword. Leave breathing room around the real face.
         double travel=target.distanceToSqr(live);
         // Seen head on, two torsos hide the real master's preparation.
-        if(!quiet && travel>.21 && view.lengthSqr()>3
-                && view.normalize().dot(viewer.subtract(live).normalize())<.963) {
-            int tint=AuraFighterRenderer.tint(fade*.2F,silver);
+        double separation=view.normalize().cross(target.subtract(live)).lengthSqr();
+        if(!quiet && travel>.16 && view.lengthSqr()>3 && separation>(near?.52:.12)) {
+            float strength=ease((float)(separation-.12)/.75F);
+            int tint=AuraFighterRenderer.tint(fade*(.19F+.31F*strength),silver);
             collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(skin),
                 (pose,buffer)->rig.emit(preview.body,armour,!left,pose,buffer,tint,
                     OverlayTexture.NO_OVERLAY,LightCoordsUtil.FULL_BRIGHT,dressed,helmet));

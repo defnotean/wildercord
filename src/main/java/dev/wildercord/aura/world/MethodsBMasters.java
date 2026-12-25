@@ -188,13 +188,12 @@ public final class MethodsBMasters {
 
 	// ------------------------------------------------------------------ the signatures in the world
 
-	/** Whether {@code player} is caught, the Master at {@code origin} aiming along {@code aim}. */
-	static boolean hits(MethodsBSignatureRules.Signature signature, SwordMaster master, ServerPlayer player, Vec3 origin, Vec3 aim, long began) {
-		Vec3 side = new Vec3(-aim.z, 0, aim.x);
-		Vec3 delta = player.position().subtract(origin);
-		Vec3 line = master.getEyePosition().subtract(player.getEyePosition());
-		double facing = line.lengthSqr() < 1e-6 ? 1 : player.getLookAngle().dot(line.normalize());
-		return MethodsBSignatureRules.hits(signature, delta.dot(aim), delta.dot(side), delta.y, facing, MethodsBSignatureRules.gapDegrees(began));
+	/** The steel has already touched the player. Only Dawn's vow
+	 * can still spare them when they turn their eyes away. */
+	static boolean permits(MethodsBSignatureRules.Signature signature,SwordMaster master,ServerPlayer player) {
+		if(signature!=MethodsBSignatureRules.Signature.GLARE) return true;
+		Vec3 line=master.getEyePosition().subtract(player.getEyePosition());
+		return line.lengthSqr()<1.e-6 || player.getLookAngle().dot(line.normalize())>MethodsBSignatureRules.GLARE_FACING;
 	}
 
 	/** What a signature leaves on a player it caught, beyond the cut. */

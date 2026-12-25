@@ -57,7 +57,7 @@ LANG = {
     "boss.wildercord.master.break_cast": "Spellbreaker thrust",
     "boss.wildercord.master.pursuit_break": "Pursuit dash",
     "boss.wildercord.master.pursuit_strike": "Pursuit strike",
-    "message.wildercord.master.pursuit_hint": "Leave the lane or parry!",
+    "message.wildercord.master.pursuit_hint": "Slip past the point or parry!",
     "message.wildercord.master.pursuit_lesson": "Hold a spell too long and I will dash at you: release, sidestep or parry.",
     "boss.wildercord.master.crosswind_reprise": "Crosswind Reprise",
     "boss.wildercord.master.crosswind_reply": "Crosswind reply",

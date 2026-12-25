@@ -1,6 +1,5 @@
 package dev.wildercord.combat;
 
-import dev.wildercord.cast.Light;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -83,10 +82,7 @@ public final class EncounterExchange {
         };
         cue=new StrikeCue(origin,aim,beat.field());
         step=cue.point(beat.stepAcross(),beat.stepAlong(),0).subtract(origin);
-        cue.warn(level,color,beat.warning());
-        if(beat.anchor()==EncounterPattern.Anchor.RETARGET || beat.anchor()==EncounterPattern.Anchor.MARK) {
-            Light.ray(level,origin.add(0,.18,0),origin.add(0,2.3,0),color,.047,beat.warning());
-        }
+        cue.show(level,Omen.of(owner,pattern.clip()),color,beat.warning()+1,false);
     }
 
     /** Missing the server tick cancels the contact. Loading a chunk or
@@ -110,7 +106,7 @@ public final class EncounterExchange {
         }
         if(until>0) return null;
         var hit=new Contact(index,cue,beat);
-        cue.release(level,color);
+        cue.show(level,Omen.of(owner,pattern.clip()),color,7,true);
         if(++index<pattern.beats().size()) warn(level,owner,target);
         return hit;
     }

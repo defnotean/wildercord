@@ -59,6 +59,16 @@ class BladeSweepTest {
                 int tell=motion.tell(move);
                 swings.add(new BladeMotion(name,move.ordinal()+1,0,tell,motion.recovery(move),0,tell));
             }
+            if(name.equals("hourglass") || name.equals("crimson")) {
+                for(var swing:signatures(name)) {
+                    swings.add(swing);
+                    check(swing,name.equals("crimson")?switch(swing.impact()) {
+                        case 13 -> "FLOOR";
+                        case 25 -> "HIGH";
+                        default -> "FULL";
+                    }:"FULL");
+                }
+            }
             var all=new ArrayList<>(MasterTechniques.forSchool(school));
             for(var f:SchoolForms.all()) if(f.school()==school) all.add(f.combo());
             for(var combo:all) for(var tick:combo.impacts())
@@ -76,6 +86,25 @@ class BladeSweepTest {
                 }
             }
         }
+    }
+
+    private static List<BladeMotion> signatures(String name) {
+        boolean rewound=name.equals("hourglass");
+        var move=rewound?MastersRules.Move.HOURGLASS_REWIND:MastersRules.Move.CRIMSON_FRENZY;
+        int[] ticks=rewound?new int[]{13,27}:new int[]{13,25,37,49};
+        var result=new ArrayList<BladeMotion>();
+        for(int tick:ticks) result.add(new BladeMotion(name,move.ordinal()+1,0,move.tell,move.recovery,0,tick));
+        if(rewound) for(int f=0;f<=12;f++) assertTrue(result.getFirst().grip(f/12F)
+            .equals(result.getLast().grip(f/12F),.0001F),"The replay must trace the same steel");
+        return result;
+    }
+
+    @Test
+    void onlyTheCameraEndOfThePreviewFades() {
+        var camera=new Vector3f(27,8,-41);
+        assertEquals(0,MasterBlade.veil(new Vector3f(camera).add(5,0,0),camera));
+        assertEquals(.5,MasterBlade.veil(new Vector3f(camera).add(0,0,17.5F),camera),.0001);
+        assertEquals(1,MasterBlade.veil(new Vector3f(camera).add(0,28,0),camera));
     }
 
     private static AABB body(double x,double y,double z,double height) {

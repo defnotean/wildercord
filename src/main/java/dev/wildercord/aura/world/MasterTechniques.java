@@ -384,4 +384,34 @@ public final class MasterTechniques {
 		id = school(MethodsBMasters.VENOM, MethodsBMasters.VENOM_TABLE, id);
 		if (id - 1 != MethodsBMasters.LAST_TECHNIQUE) throw new IllegalStateException("Echo, Dawn and Venom must fill ids 349-417, not to " + (id - 1));
 	}
+
+	/** These stationary combinations have their own AI and cooldown.
+	 * Borrow the regular strike sampler without giving them selectable
+	 * technique IDs or including them in a school's ordinary rotation. */
+	private static final class Special {
+		private static Technique phrase(String name,int school,int rest,double cost,int[] impacts,String... motions) {
+			List<Strike> actions=new ArrayList<>();
+			for(int i=0;i<motions.length;i++) {
+				var primitive=PRIMITIVES.get(motions[i]);
+				boolean spin="WHIRL".equals(motions[i]);
+				int window=impacts[i]-(i==0?0:impacts[i-1]);
+				actions.add(new Strike(primitive,"HIGH".equals(motions[i]),spin,0,false,spin,window,1));
+			}
+			return new Technique(-1,name,school,List.copyOf(actions),impacts.clone(),rest,cost);
+		}
+
+		private static final Technique REWIND=phrase("rewind",MastersPackB.HOURGLASS,
+			HourglassRewindRules.RECOVERY,HourglassRewindRules.COST,
+			new int[]{HourglassRewindRules.STRIKE,HourglassRewindRules.REPLAY},"THRUST","THRUST");
+		private static final Technique FRENZY=phrase("blood_frenzy",MastersPackB.CRIMSON,
+			CrimsonFrenzyRules.RECOVERY,CrimsonFrenzyRules.COST,
+			CrimsonFrenzyRules.BEATS,"LOW","HIGH","DRIVE","WHIRL");
+	}
+
+	static Technique phrase(int code,int id) {
+		if(code==MasterAnimationRules.TECHNIQUE) return byId(id);
+		if(code==MastersRules.Move.HOURGLASS_REWIND.ordinal()+1) return Special.REWIND;
+		if(code==MastersRules.Move.CRIMSON_FRENZY.ordinal()+1) return Special.FRENZY;
+		return null;
+	}
 }

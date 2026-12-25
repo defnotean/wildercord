@@ -41,8 +41,8 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
     static {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             var test=active;
-            if(test!=null && test.level.getServer()==server && test.current!=null && test.failure==null && !test.recovered) {
-                try { test.observe(); } catch(AssertionError error) { test.failure=error.getMessage(); }
+            if(test!=null && test.level.getServer()==server && (test.current!=null || test.special!=null) && test.failure==null && !test.recovered) {
+                try { if(test.special!=null) test.specialTick(); else test.observe(); } catch(AssertionError error) { test.failure=error.getMessage(); }
             }
         });
     }
@@ -94,7 +94,10 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
                 int school=n;
                 try {
                     world.getServer().runOnServer(server -> create(school));
-                    for(int i=0;i<4;i++) capture(c,world,SchoolForms.byId(SchoolForms.FIRST+4*n+i),i);
+                    for(int i=0;i<4;i++) {
+                        capture(c,world,SchoolForms.byId(SchoolForms.FIRST+4*n+i),i);
+                        if(i==0 && MastersPackB.owns(school)) signature(c,world,school);
+                    }
                 } finally {
                     world.getServer().runOnServer(server -> {
                         current=null;
@@ -171,6 +174,79 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
             check(failure==null,failure);
             return receipt && recovered;
         },80);
+    }
+
+    private MastersRules.Move special;
+    private int beat;
+    private float before;
+
+    private void signature(ClientGameTestContext c,TestSingleplayerContext world,int school) {
+        var kind=MastersPackB.signature(school);
+        world.getServer().runOnServer(server -> {
+            current=null;
+            special=kind;
+            master.snapTo(origin.x,origin.y,origin.z,0,0);
+            master.setDeltaMovement(Vec3.ZERO);
+            target.teleportTo(level,origin.x,origin.y,origin.z+2.31,Set.of(),180,0,false);
+            target.setDeltaMovement(Vec3.ZERO);
+            target.setHealth(HEALTH);
+            began=level.getGameTime();
+            check(master.beginSignatureForTest(level,target,began),"Cannot begin "+kind);
+            yaw=master.edgeYaw();
+            before=HEALTH;
+            beat=0;
+            recovered=false;
+        });
+        int[] ticks=switch(kind) {
+            case CRIMSON_FRENZY -> CrimsonFrenzyRules.BEATS;
+            case HOURGLASS_REWIND -> new int[]{13,27};
+            default -> new int[]{14,20,26,32};
+        };
+        for(int tick:ticks) {
+            world.getServer().waitFor(server -> {
+                check(failure==null,failure);
+                return level.getGameTime()-began>=tick-4;
+            },65);
+            c.takeScreenshot(TestScreenshotOptions.of("signature_"+kind.name().toLowerCase(java.util.Locale.ROOT)
+                +"_"+tick).disableCounterPrefix());
+        }
+        world.getServer().waitFor(server -> {
+            check(failure==null,failure);
+            return recovered;
+        },65);
+        world.getServer().runOnServer(server -> {
+            check(beat==ticks.length,kind+" missing contacts");
+            special=null;
+        });
+    }
+
+    private void specialTick() {
+        int t=(int)(level.getGameTime()-began);
+        boolean stars=special==MastersRules.Move.STARLIT_CONSTELLATION;
+        int planned=stars?StarlitConstellationRules.burst(beat):special==MastersRules.Move.CRIMSON_FRENZY
+            ?CrimsonFrenzyRules.BEATS[beat]:beat==0?13:27;
+        if(t<planned && !stars) {
+            check(master.edgeTick()==planned && master.edgeYaw()==yaw,special+" changed its preview");
+            check(target.getHealth()==before,special+" struck early "+t);
+        }
+        if(t==planned) {
+            if(!stars) {
+                boolean contact=target.getHealth()<before;
+                check(contact==(beat%2==0),special+" hit="+contact+" at "+t);
+                before=target.getHealth();
+            }
+            beat++;
+            if(t==special.tell) {
+                check(!master.state(AuraFighter.WINDUP),special+" stuck in windup");
+                recovered=true;
+            } else if(!stars) {
+                yaw=master.edgeYaw();
+                var d=Vec3.directionFromRotation(0,yaw).scale(beat%2==0?2.31:4.2);
+                target.teleportTo(level,origin.x+d.x,origin.y,origin.z+d.z,Set.of(),180,0,false);
+                target.setDeltaMovement(Vec3.ZERO);
+            }
+            System.out.println("MASTER_SIGNATURE "+special+" beat="+beat+" health="+target.getHealth());
+        }
     }
 
     private void observe() {

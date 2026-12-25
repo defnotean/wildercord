@@ -29,13 +29,14 @@ public final class Sigils {
 		if (Fx.muted()) {
 			return;
 		}
-		// Nothing but a beam may open right in front of someone's eyes: a circle there fills the whole
-		// screen in first person. (A circle under your own feet is further than this, and still shows.)
-		boolean beam = sigil instanceof dev.wildercord.content.LightOption light && light.kind() == dev.wildercord.content.LightOption.RAY;
+		// A danger footprint can start at the eye and extend far beyond it.
+		// Its particles soften locally around each viewer.
+		boolean extended = sigil instanceof dev.wildercord.content.LightOption light
+			&& (light.kind() == dev.wildercord.content.LightOption.RAY || light.warning());
 		// One packet for everyone it reaches, built only if someone does (see Fx.inRange).
 		net.minecraft.network.protocol.Packet<?> packet = null;
 		for (ServerPlayer player : level.players()) {
-			if (player != except && player.distanceToSqr(at) <= RANGE * RANGE && (beam || eyeDistanceSqr(player, at) > EYE_CLEARANCE * EYE_CLEARANCE)
+			if (player != except && player.distanceToSqr(at) <= RANGE * RANGE && (extended || eyeDistanceSqr(player, at) > EYE_CLEARANCE * EYE_CLEARANCE)
 					&& Fx.inRange(level, player, true, at.x, at.y, at.z)) {
 				if (packet == null) {
 					packet = Fx.packet(sigil, true, true, at.x, at.y, at.z, 1, 0, 0, 0, 0);
