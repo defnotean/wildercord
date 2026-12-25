@@ -97,7 +97,14 @@ public class GloomstalkerModel extends EntityModel<MonsterRenderState> {
 		leg(root, "front_left", 2.0F, -6.5F, true);
 		leg(root, "back_right", -2.0F, 7.5F, false);
 		leg(root, "back_left", 2.0F, 7.5F, true);
-		return LayerDefinition.create(mesh, 128, 64);
+		var crest = body.getChild("head").addOrReplaceChild("giant_crest", CubeListBuilder.create(), PartPose.ZERO);
+        var regalia = new dev.wildercord.client.BossRegalia(crest,128,64);
+        for (int side : new int[]{-1, 1}) {
+            regalia.facet(side*2,-3,0,1,6,1,-.76F,side*.38F,false);
+            regalia.facet(side*3,-4,1,1,3,1,-.76F,side*.38F,true);
+            regalia.facet(side*2,2,-4,1,3,1,.35F,side*.18F,false);
+        }
+        return LayerDefinition.create(mesh, 128, 64);
 	}
 
 	private static void leg(PartDefinition root, String name, float x, float z, boolean mirror) {
@@ -111,6 +118,7 @@ public class GloomstalkerModel extends EntityModel<MonsterRenderState> {
 	@Override
 	public void setupAnim(MonsterRenderState state) {
 		super.setupAnim(state);
+        head.getChild("giant_crest").visible = state.giant;
 		float t = state.ageInTicks;
 		float walk = Math.min(1, state.walkAnimationSpeed);
 		float pos = state.walkAnimationPos * 0.75F;

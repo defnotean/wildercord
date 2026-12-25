@@ -52,6 +52,12 @@ public final class KilnWidowModel extends EntityModel<KilnWidowRenderState> {
 			.texOffs(164, 0).addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(10, -12, 8));
 		hearth.addOrReplaceChild("leg_br", CubeListBuilder.create()
 			.texOffs(164, 0).mirror().addBox(-2, 0, -2, 4, 12, 4), PartPose.offset(-10, -12, 8));
+		// Twin exhaust flues with vent slits and clinker slabs
+		var regalia = new dev.wildercord.client.BossRegalia(dome, 256, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -15, 1, 4, 8, 2, -.28F, side * .14F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -18, 1, 2, 3, 2, -.28F, side * .14F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 7, -11, -4, 3, 7, 2, -.5F, side * .36F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -10, -8, 1, 4, 1, 0, side * .62F, true);
 		return LayerDefinition.create(mesh, 256, 128);
 	}
 

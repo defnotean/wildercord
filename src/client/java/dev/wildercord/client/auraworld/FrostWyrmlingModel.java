@@ -74,6 +74,11 @@ public final class FrostWyrmlingModel extends EntityModel<FrostWyrmlingRenderSta
 				.texOffs(40,76).addBox(sign>0?0:-9,-.5F,-.5F,9,1,1)
 				.texOffs(40,82).addBox(sign>0?0:-9,0,0,9,0,10),PartPose.offset(sign*ARM,0,0));
 		}
+		// Backward ice fins with a split leading edge
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -4, -1, 2, 8, 2, -.9F, side * .31F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -2, -1, 1, 6, 1, -1.08F, side * .7F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, 1, -3, 1, 3, 1, .27F, side * -.32F, true);
 		return LayerDefinition.create(mesh,128,128);
 	}
 

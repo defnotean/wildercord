@@ -215,6 +215,11 @@ public final class OathboundBannerMarshalModel extends EntityModel<OathboundBann
 			CubeListBuilder.create().texOffs(50, 52).mirror().addBox(-1.7F, -1.2F, -3.0F, 4, 3, 2),
 			PartPose.ZERO);
 
+		// Standard bearer side pennants
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -7, 1, 2, 5, 2, .3F, side * .54F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -6, 2, 2, 6, 1, .5F, side * .12F, false);
+		for (int side : new int[]{-1, 1}) regalia.pendant(side * 5, -6, -1, 3);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 

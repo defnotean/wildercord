@@ -29,6 +29,12 @@ public final class StormConductorModel extends EntityModel<DungeonBossRenderStat
 		// Its baton, rising out of the top of its cage, with a knot of charge at the tip.
 		var baton=body.addOrReplaceChild("baton",CubeListBuilder.create().texOffs(48,24).addBox(-1,-12,-1,2,12,2),PartPose.offset(0,-5,0));
 		baton.addOrReplaceChild("tip",CubeListBuilder.create().texOffs(64,24).addBox(-1.5F,-3,-1.5F,3,3,3),PartPose.offset(0,-12,0));
+		// Forked lightning collectors
+		var regalia = new dev.wildercord.client.BossRegalia(cage, 128, 64);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -7, 0, 2, 7, 2, 0, side * .4F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -11, 0, 1, 4, 1, 0, 0, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, 7, 0, 1, 6, 1, 0, side * -.42F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, 10, 0, 2, 2, 2, 0, side * .78F, true);
 		return LayerDefinition.create(mesh,128,64);
 	}
 	@Override public void setupAnim(DungeonBossRenderState s) {

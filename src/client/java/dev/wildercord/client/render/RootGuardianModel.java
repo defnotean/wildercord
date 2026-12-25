@@ -30,6 +30,12 @@ public final class RootGuardianModel extends EntityModel<DungeonBossRenderState>
 		}
 		trunk.addOrReplaceChild("heart", CubeListBuilder.create().texOffs(96,0).addBox(-3,-4,-1,6,8,1), PartPose.offset(0,-6,-5));
 		for(int i=0;i<3;i++) trunk.addOrReplaceChild("binding"+i,CubeListBuilder.create().texOffs(48,24).addBox(-7,-1,-.5F,14,2,1),PartPose.offsetAndRotation(0,-9+i*3,-6,0,0,(i-1)*.15F));
+		// Forked sapwood spires above the canopy
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 64);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -15, 0, 3, 8, 2, .22F, side * .23F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 7, -17, 0, 2, 6, 1, 0, side * .79F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 9, -19, 0, 2, 3, 1, 0, side * .45F, true);
+		for (int side : new int[]{-1, 1}) regalia.pendant(side * 6, -11, -5, 4);
 		return LayerDefinition.create(mesh,128,64);
 	}
 	@Override public void setupAnim(DungeonBossRenderState s) {

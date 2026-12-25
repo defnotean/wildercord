@@ -33,7 +33,13 @@ final class SerpentHead {
 			box(pose,buffer,overlay,light,side*5,5.5F,2,2,2,8,96,22,.35F);      // horn, swept back and up
 			box(pose,buffer,overlay,light,side*2.5F,-4,23,1,3,1,120,0,0);       // fang
 		}
-		// The hood, folded away behind the skull until it spreads.
+		// Staggered crown quills fold back against the spine during the chase.
+        for(int side=-1;side<=1;side+=2) {
+            box(pose,buffer,overlay,light,side*4,7+hood,5,2,2,8,96,22,.7F+.3F*hood);
+            box(pose,buffer,overlay,light,side*7,4,6,2,2,8,96,22,.38F+.4F*hood);
+            box(pose,buffer,overlay,light,side*3.6F,-3,19,1,3,1,120,0,0);
+        }
+        // The hood, folded away behind the skull until it spreads.
 		if(hood>.02F)for(int side=-1;side<=1;side+=2)
 			box(pose,buffer,overlay,light,side*(5.5F+4*hood),2,3,1+8*hood,4+8*hood,1.5F,64,0,0);
 		// The jaw, hinged under the back of the skull.

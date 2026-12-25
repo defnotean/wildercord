@@ -56,6 +56,12 @@ public final class HollowMatronModel extends EntityModel<HollowMatronRenderState
 			var femur=hip.addOrReplaceChild("femur",CubeListBuilder.create().texOffs(0,50).addBox(s>0?0:-FEMUR,-1,-1,FEMUR,2,2),PartPose.ZERO);
 			femur.addOrReplaceChild("tibia",CubeListBuilder.create().texOffs(0,56).addBox(s>0?0:-TIBIA,-.75F,-.75F,TIBIA,1.5F,1.5F),PartPose.offset(s*FEMUR,0,0));
 		}
+		// Clustered ruby eyes and hook mandibles
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, -2, -3, 2, 2, 1, 0, side * .45F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -1, -2, 1, 1, 1, 0, side * .45F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, 1, -4, 1, 4, 1, -.45F, side * .4F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 1, 3, -5, 1, 2, 1, 0, side * 1, true);
 		return LayerDefinition.create(mesh,128,128);
 	}
 

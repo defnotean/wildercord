@@ -92,7 +92,14 @@ public class BramblewalkerModel extends EntityModel<MonsterRenderState> {
 		// Stumpy root-legs, spreading at the foot.
 		leg(root, "right_leg", -3.6F, false);
 		leg(root, "left_leg", 3.6F, true);
-		return LayerDefinition.create(mesh, 128, 64);
+		var crest = body.getChild("head").addOrReplaceChild("giant_crest", CubeListBuilder.create(), PartPose.ZERO);
+        var regalia = new dev.wildercord.client.BossRegalia(crest,128,64);
+        for (int side : new int[]{-1, 1}) {
+            regalia.facet(side*4,-8,-3,2,8,2,-.4F,side*.5F,false);
+            regalia.facet(side*6,-11,-2,2,4,1,0,side*.86F,true);
+            regalia.facet(side*3,-6,-6,3,2,1,0,side*-.3F,false);
+        }
+        return LayerDefinition.create(mesh, 128, 64);
 	}
 
 	private static void arm(PartDefinition body, String name, float x, boolean mirror) {
@@ -122,6 +129,7 @@ public class BramblewalkerModel extends EntityModel<MonsterRenderState> {
 	@Override
 	public void setupAnim(MonsterRenderState state) {
 		super.setupAnim(state);
+        head.getChild("giant_crest").visible = state.giant;
 		float t = state.ageInTicks;
 		float walk = Math.min(1, state.walkAnimationSpeed);
 		float pos = state.walkAnimationPos;

@@ -284,7 +284,8 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
     private void trace(float t, float alpha) {
         float r = radius * (release ? .52F + .68F * t : 1.12F - .42F * t);
         float progress = release ? 1 : Math.min(1, t * 1.65F);
-        float fade = MagicQuality.reducedFlash ? .38F : .78F;
+        float fade = MagicQuality.reducedFlash ? .38F : .86F;
+        piece(soft,0,0,0,r*1.55F,argb(alpha*fade*.26F,color),0);
         float start = release ? Math.max(0, (t - .44F) / .56F) * stroke.lines().size() : 0;
         float end = progress * stroke.lines().size();
         float phase = release ? .25F + .55F*t : t*.25F;
@@ -298,7 +299,8 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
             var b = stroke.pose(segment.endX(),segment.endY(),phase);
             float x = Mth.lerp(hi,a.x(),b.x()) * r, y = Mth.lerp(hi,a.y(),b.y()) * r;
             line(Mth.lerp(lo,a.x(),b.x())*r, Mth.lerp(lo,a.y(),b.y())*r,
-                x, y, r*.055F, ink, .01F);
+                x, y, r*.084F, ink, .01F);
+            piece(glow,x,y,0,r*.32F,argb(alpha*fade*.42F,color),.011F);
             if (hi < 1 || (release && lo > 0)) {
                 piece(glow,x,y,0,r*.2F,argb(alpha*fade,color),.012F);
             }

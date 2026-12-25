@@ -97,4 +97,3 @@ def stone(r, paths, color, second, tier, phase):
 def frames(r, tier, paths, color, second):
     count = 12 if tier >= 3 else 1
     return [stone(r, paths, color, second, tier, (1-cos(2*pi*i/count))/2) for i in range(count)]
-

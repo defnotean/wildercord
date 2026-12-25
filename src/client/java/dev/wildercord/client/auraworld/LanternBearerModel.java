@@ -71,6 +71,12 @@ public final class LanternBearerModel extends EntityModel<LanternBearerRenderSta
 					.texOffs(100,60).addBox(-1.5F,7,-1.5F,3,1,3),PartPose.offset(0,-.5F,-4.5F));
 			}
 		}
+		// Shrine eaves with mismatched votives
+		var regalia = new dev.wildercord.client.BossRegalia(body.getChild("head"), 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -7, -2, 4, 1, 2, 0, side * -.3F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -8, -2, 2, 1, 2, 0, side * -.65F, true);
+		regalia.pendant(5, -7, -2, 4);
+		regalia.pendant(-5, -7, -2, 2);
 		return LayerDefinition.create(mesh,128,128);
 	}
 

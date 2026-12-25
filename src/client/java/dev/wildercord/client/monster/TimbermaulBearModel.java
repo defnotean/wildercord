@@ -109,6 +109,11 @@ public class TimbermaulBearModel extends EntityModel<MonsterRenderState> {
 			PartPose.offset(-4.0F, HIND_Y, 4.0F));
 		root.addOrReplaceChild("left_hind_leg", CubeListBuilder.create().texOffs(16, 46).mirror().addBox(-2.0F, 0.0F, -3.0F, 4.0F, 10.0F, 5.0F),
 			PartPose.offset(4.0F, HIND_Y, 4.0F));
+		// Layered bark cheek plates and notched tusks
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 64);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -2, -3, 2, 5, 2, .23F, side * -.33F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, 0, -2, 2, 4, 2, .35F, side * -.49F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, 0, -8, 1, 4, 1, .46F, side * .17F, true);
 		return LayerDefinition.create(mesh, 128, 64);
 	}
 

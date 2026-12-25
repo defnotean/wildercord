@@ -110,6 +110,12 @@ public class StarEaterModel extends EntityModel<DungeonBossRenderState> {
 		for (int i = 0; i < SHARDS; i++) {
 			orbit.addOrReplaceChild("shard_" + i, CubeListBuilder.create().texOffs(48, 0).addBox(-1.5F, -3.0F, -1.5F, 3.0F, 6.0F, 3.0F), PartPose.ZERO);
 		}
+		// Two arcs of broken eclipse glass
+		var regalia = new dev.wildercord.client.BossRegalia(core, 64, 64);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, 0, 0, 2, 7, 2, 0, 0, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -5, 0, 2, 6, 2, 0, side * -.71F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, 5, 0, 2, 6, 2, 0, side * .71F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, 0, -1, 2, 2, 1, 0, side * .79F, true);
 		return LayerDefinition.create(mesh, 64, 64);
 	}
 

@@ -57,6 +57,11 @@ public final class AshenStagModel extends EntityModel<AshenStagRenderState> {
 			shin.addOrReplaceChild("hoof",CubeListBuilder.create().texOffs(40,56).addBox(-1.5F,6,-1.5F,3,2,3),PartPose.ZERO);
 		}
 		body.addOrReplaceChild("tail",CubeListBuilder.create().texOffs(52,56).addBox(-1.5F,0,0,3,4,2),PartPose.offsetAndRotation(0,-3,12,.3F,0,0));
+		// Ember leaf fans and a forehead coal
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -3, -3, 1, 6, 2, -.58F, side * .72F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -4, -2, 1, 4, 1, -.32F, side * 1.03F, true);
+		regalia.facet(0, -3.6F, -7.3F, 1.8F, 1.8F, 1, 0, .785F, true);
 		return LayerDefinition.create(mesh,128,128);
 	}
 

@@ -71,6 +71,12 @@ public final class MojitoModel extends EntityModel<MojitoRenderState> {
 		// The magic he gathers at his sides to fire off.
 		body.addOrReplaceChild("orbL",box(64,60,-2,-2,-2,4,4,4),PartPose.offset(16,-7,-3));
 		body.addOrReplaceChild("orbR",box(64,60,-2,-2,-2,4,4,4),PartPose.offset(-16,-7,-3));
+		// Laurel rosettes and temple sprigs
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -5, -3, 2, 5, 1, .3F, side * .86F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -5, -2, 1, 4, 1, .2F, side * 1.15F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, -6, -3, 2, 4, 1, .4F, side * .42F, false);
+		regalia.facet(0, -5, -5, 2, 2, 1, 0, .785F, true);
 		return LayerDefinition.create(mesh,128,128);
 	}
 

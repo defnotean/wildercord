@@ -23,6 +23,12 @@
       "dev.wildercord.gametest.MixinTargetsTest"
     ]
   },
+  "regalia-gallery": {
+    "description": "Thirty named entity portraits and native visual verification of animated attachments.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.RegaliaGalleryTest"]
+  },
   "inscription-gallery": {
     "description": "Inspect all built-in seal sprites and native cast and collision stroke extraction.",
     "purpose": "area",

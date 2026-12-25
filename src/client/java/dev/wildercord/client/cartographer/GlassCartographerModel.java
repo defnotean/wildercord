@@ -54,6 +54,12 @@ public final class GlassCartographerModel extends EntityModel<GlassCartographerR
 			.texOffs(150, 42).addBox(-3, 0, -3, 6, 9, 6), PartPose.offset(1, 13, -3));
 		torso.addOrReplaceChild("lens", CubeListBuilder.create()
 			.texOffs(128, 48).addBox(-3, -6, -8, 6, 8, 6), PartPose.offset(0, -14, -2));
+		// A surveyor's compass and a suspended plumb bob
+		var regalia = new dev.wildercord.client.BossRegalia(head, 256, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -9, -4, 1, 7, 1, 0, side * .56F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -12, -4, 1.5F, 1.5F, 1, 0, side * .78F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, -9, -5, 4, 1, 1, 0, side * -.28F, false);
+		regalia.pendant(-5, -8, -5, 6);
 		return LayerDefinition.create(mesh, 256, 128);
 	}
 

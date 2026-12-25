@@ -40,6 +40,12 @@ public final class FerrymanModel extends EntityModel<FerrymanRenderState> {
 		var anchor = hull.addOrReplaceChild("anchor", CubeListBuilder.create().texOffs(128,256).addBox(-.7F,0,-.7F,1.4F,12,1.4F)
 			.addBox(-1,12,-1,2,9,2).addBox(-5,14,-1,10,2,2).addBox(-6,20,-1,12,2,2), PartPose.offset(-12,-18,-5));
 		for(int side:new int[]{-1,1}) anchor.addOrReplaceChild("fluke"+side, CubeListBuilder.create().texOffs(128,256).addBox(-1,-5,-1.5F,2,6,3), PartPose.offsetAndRotation(side*5,20,0,0,0,side*.5F));
+		// Reed spray with river lights at the tips
+		var regalia = new dev.wildercord.client.BossRegalia(crown, 512, 512);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 6, -5, -2, 1, 8, 1, .34F, side * .48F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -6, -3, 1, 8, 1, .22F, side * .23F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, -9, -1, 1, 3, 1, .34F, side * .48F, true);
+		for (int side : new int[]{-1, 1}) regalia.pendant(side * 7, -2, -4, 3);
 		return LayerDefinition.create(mesh,512,512);
 	}
 	@Override public void setupAnim(FerrymanRenderState s) {

@@ -42,6 +42,12 @@ public final class GravekeeperModel extends EntityModel<GravekeeperRenderState> 
 		var cloth=body.addOrReplaceChild("cloth",CubeListBuilder.create().texOffs(64,48).addBox(-5,0,-.2F,10,13,0),PartPose.offset(0,4,-4.4F));
 		cloth.addOrReplaceChild("hem",CubeListBuilder.create().texOffs(64,48).addBox(-5,0,-.2F,10,5,0),PartPose.offset(0,13,0));
 		body.addOrReplaceChild("crest",CubeListBuilder.create().texOffs(40,0).addBox(-3,-3,-.5F,6,6,1),PartPose.offset(0,-6,-4.5F));
+		// Broken portcullis and a single votive chain
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 32);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -10, -3, 2, 7, 2, 0, side * .16F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -10, -4, 1, 4, 1, 0, side * .23F, false);
+		regalia.facet(0, -9, -5, 2, 4, 1, 0, 0, true);
+		regalia.pendant(6, -7, -4, 5);
 		return LayerDefinition.create(mesh,128,64);
 	}
 

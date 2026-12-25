@@ -231,6 +231,10 @@ public final class OathboundBladeChampionModel extends EntityModel<OathboundBlad
 			CubeListBuilder.create().texOffs(72, 48).mirror().addBox(-1.7F, -1.2F, -3.0F, 4, 3, 2),
 			PartPose.ZERO);
 
+		// Paired sword fins
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, 0, 1, 8, 2, -.8F, side * .4F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -9, 1, 1, 4, 1, -.7F, side * .4F, true);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 

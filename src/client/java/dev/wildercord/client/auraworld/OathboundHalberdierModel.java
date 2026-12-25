@@ -195,6 +195,11 @@ public final class OathboundHalberdierModel extends EntityModel<OathboundHalberd
 			CubeListBuilder.create().texOffs(58, 52).mirror().addBox(-1.7F, -1.2F, -3.0F, 4, 3, 2),
 			PartPose.ZERO);
 
+		// A single swept horsehair plume
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		regalia.facet(0, -10, 1, 2, 6, 2, -.62F, 0, false);
+		regalia.facet(0, -12, 5, 2, 6, 2, -1.4F, 0, false);
+		regalia.facet(0, -11, 8, 1, 4, 1, .36F, 0, true);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 

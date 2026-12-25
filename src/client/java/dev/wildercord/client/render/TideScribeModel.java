@@ -89,6 +89,12 @@ public class TideScribeModel extends EntityModel<DungeonBossRenderState> {
 			PartPose.offset(6.5F, 0.0F, 0.0F));
 		scroll.addOrReplaceChild("right_rod", CubeListBuilder.create().texOffs(58, 36).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 10.0F, 1.0F),
 			PartPose.offset(-6.5F, 0.0F, 0.0F));
+		// Swept gills and hanging pearl tassels
+		var regalia = new dev.wildercord.client.BossRegalia(body.getChild("head"), 128, 64);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -6, 0, 2, 7, 1, -.35F, side * .65F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -4, 1, 1, 6, 1, -.59F, side * .95F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, -2, 2, 5, 1, -.53F, side * .26F, false);
+		for (int side : new int[]{-1, 1}) regalia.pendant(side * 5, -4, -3, 3);
 		return LayerDefinition.create(mesh, 128, 64);
 	}
 

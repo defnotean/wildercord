@@ -79,6 +79,12 @@ public class SandmawWyrmModel extends EntityModel<MonsterRenderState> {
 			PartPose.offset(0.0F, -7.0F, -5.0F));
 		head.addOrReplaceChild("jaw_3", CubeListBuilder.create().texOffs(12, 44).addBox(-2.0F, -0.5F, -4.0F, 4.0F, 1.0F, 4.0F),
 			PartPose.offset(0.0F, -1.0F, -5.0F));
+		// Saw teeth running down the jaws
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 64);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -6, -2, 2, 6, 2, -.65F, side * .56F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 5, -3, -4, 2, 5, 2, .29F, side * .47F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, 0, -5, 1, 4, 1, .18F, side * .29F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 2, 0, -5, 1, 3, 1, .22F, side * .12F, false);
 		return LayerDefinition.create(mesh, 128, 64);
 	}
 

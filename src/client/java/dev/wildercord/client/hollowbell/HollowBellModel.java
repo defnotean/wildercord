@@ -47,6 +47,12 @@ public final class HollowBellModel extends EntityModel<HollowBellRenderState> {
 			.texOffs(128, 0).mirror().addBox(-5, 2, -6, 5, 18, 12), PartPose.offset(-9, 0, 0));
 		mantle.addOrReplaceChild("gauge", CubeListBuilder.create()
 			.texOffs(128, 48).addBox(-4, 4, -10, 8, 8, 4), PartPose.offset(0, 0, 0));
+		// Weathered prayer streamers at either end of the yoke
+		var regalia = new dev.wildercord.client.BossRegalia(yoke, 256, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 10, -29, -4, 3, 6, 2, 0, side * .28F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 11, -23, -5, 2, 7, 1, -.12F, side * .11F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 11, -19, -5, 2, 2, 1, 0, side * .79F, true);
+		for (int side : new int[]{-1, 1}) regalia.pendant(side * 8, -24, -5, 5);
 		return LayerDefinition.create(mesh, 256, 128);
 	}
 

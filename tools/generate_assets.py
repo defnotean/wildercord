@@ -432,6 +432,10 @@ def main():
     technique_art.write(sys.modules[__name__])
     import blade_art  # The bonded blade: each tier's emblem, each trait's glyph, the ceremony's steps on the Blade tab.
     blade_art.write(sys.modules[__name__])
+    import treasury_art
+    treasury_art.write(sys.modules[__name__])
+    import regalia_art
+    regalia_art.write(sys.modules[__name__])
     print(f"generated art for {len(runes)} runes, {len(CORDS)} cords")
 
 

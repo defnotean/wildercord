@@ -52,6 +52,12 @@ public final class BellWardenModel extends EntityModel<BellWardenRenderState> {
 		body.getChild("right").getChild("fore").addOrReplaceChild("chain",CubeListBuilder.create().texOffs(72,14).addBox(-3.5F,.5F,-3.5F,7,4,7),PartPose.ZERO);
 		var clapper=body.getChild("left").getChild("fore").addOrReplaceChild("clapper",CubeListBuilder.create().texOffs(72,60).addBox(-1,0,-1,2,6,2),PartPose.offset(0,10,0));
 		clapper.addOrReplaceChild("ball",CubeListBuilder.create().texOffs(80,60).addBox(-3.5F,6,-3.5F,7,8,7),PartPose.ZERO);
+		// Barnacled sound bars and hanging brass chimes
+		var regalia = new dev.wildercord.client.BossRegalia(bell, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, -5, 0, 2, 8, 2, 0, side * .15F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 9, -2, 0, 2, 4, 2, 0, side * .15F, true);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 8, -6, -5, 2, 4, 2, .4F, side * .45F, false);
+		for (int side : new int[]{-1, 1}) regalia.pendant(side * 8, 0, -5, 4);
 		return LayerDefinition.create(mesh,128,128);
 	}
 

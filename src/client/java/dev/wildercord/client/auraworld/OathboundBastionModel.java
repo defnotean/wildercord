@@ -209,6 +209,11 @@ public final class OathboundBastionModel extends EntityModel<OathboundBastionRen
 			leg.addOrReplaceChild(sign == -1 ? "shinR" : "shinL", shinCube, PartPose.offset(0.0F, 6.0F, 0.0F));
 		}
 
+		// Crenellated visor
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -9, 0, 2, 5, 2, 0, 0, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, -3, 2, 4, 2, 0, 0, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 4, -8, -4, 1, 2, 1, 0, 0, true);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 

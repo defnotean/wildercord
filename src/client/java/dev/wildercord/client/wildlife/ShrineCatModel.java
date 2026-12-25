@@ -216,6 +216,11 @@ public class ShrineCatModel extends EntityModel<ShrineCatRenderState> {
 			CubeListBuilder.create().texOffs(28, 74).addBox(-1.0F, -1.0F, 0.0F, 2, 2, 3),
 			PartPose.offset(0.0F, 0.0F, 2.8F));
 
+		// Bell and folded paper ribbons
+		var regalia = new dev.wildercord.client.BossRegalia(head, 128, 128);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, -1, 0, 1, 3, 1, .45F, side * -.31F, false);
+		for (int side : new int[]{-1, 1}) regalia.facet(side * 3, 1, -1, 1, 2, 1, 0, side * .5F, true);
+		regalia.facet(0, -3, -4.5F, 1, 1, 1, 0, .78F, true);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 

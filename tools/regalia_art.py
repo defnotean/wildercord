@@ -1,0 +1,205 @@
+"""Animated boss attachments. All coordinates are local to the source rigs' rest pose."""
+import json
+from PIL import Image
+from inscription_art import mix
+
+# Base metal, luminous mineral. Java parts use the last 20 x 12 UV tile.
+PALETTES = {
+    'ashen_stag/skin': ('ab5836','ffb854'),
+    'drowned_bell_warden/skin': ('b28852','44ffdc'),
+    'frost_wyrmling/skin': ('75aaca','c8ffff'),
+    'hollow_matron/skin': ('805778','ff3854'),
+    'lantern_bearer/skin': ('ba7639','ffe79e'),
+    'mojito/skin': ('5fa267','d3ff6b'),
+    'rootcoil_serpent/skin': ('47846a','b8ff79'),
+    'glass_cartographer': ('627aaa','82fdff'),
+    'ferryman': ('ad8c4e','baff94'),
+    'hollow_bell': ('a1815f','58dffe'),
+    'kiln_widow': ('884039','ff9748'),
+    'gravekeeper': ('807493','bd9aff'),
+    'sandmaw_wyrm': ('b56837','ffe1a1'),
+    'timbermaul_bear': ('754833','f7d6a3'),
+    'root_guardian': ('70543c','beff75'),
+    'star_eater': ('6445a5','ff95fe'),
+    'storm_conductor': ('b18e51','aaf5ff'),
+    'tide_scribe': ('398a99','82ffce'),
+    'bramblewalker': ('915932','ffaf50'),
+    'gloomstalker': ('416589','98fbff'),
+    'oathbound_bastion/skin': ('ae8646','ffbd4e'),
+    'oathbound_blade_champion/skin': ('935f65','ff6851'),
+    'oathbound_halberdier/skin': ('6d8798','7eeaff'),
+    'oathbound_banner_marshal/skin': ('9e454f','ffd970'),
+    'shrine_cat_freya': ('b9528a','ffcfef'),
+    'shrine_cat_kuro': ('695095','b499ff'),
+    'shrine_cat_odie': ('b57130','ffde79'),
+    'shrine_cat_yuki': ('628eb7','92ffff'),
+}
+RIGS = {
+    'overhaul/archivist': ('b78c51','48fff1','runes'),
+    'overhaul/cinder_warden': ('814036','ff832e','glow'),
+    'overhaul/thalassor': ('337a93','74faff','glow'),
+    'trials/kharvok': ('a74a30','ffbd59','glow'),
+    'trials/nyxara': ('7c539e','ff96f5','glow'),
+    'trials/vaelkhor': ('bb8c40','96fff3','glow'),
+}
+
+
+def rgb(code):
+    return tuple(bytes.fromhex(code))
+
+
+def enamel(im, metal, light):
+    """Tint shadows toward the encounter and pick out the top bevel. Preserve every cutout."""
+    src = im.copy()
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r,g,b,a = src.getpixel((x,y))
+            if not a:
+                continue
+            value = (r+g+b)/765
+            shade = mix((10,9,27),metal,value*.75)
+            color = mix((r,g,b),shade,.23*(1-value))
+            if y > 0 and x > 0:
+                above = src.getpixel((x,y-1))
+                if (not above[3] or sum(above[:3])+110<r+g+b) and value>.17:
+                    color = mix(color,light,.21)
+                elif y+1<im.height and not src.getpixel((x,y+1))[3]:
+                    color = mix(color,(10,8,29),.28)
+            px[x,y] = (*color,a)
+
+
+def tile(skin, glow, u, v, metal, gem):
+    for y in range(12):
+        for x in range(20):
+            if x < 12:
+                shade = (.28,.47,.81,.63,.47,.34)[x%6]
+                if y in (2,5,9):
+                    shade = .92 if y==2 else .7
+                color = mix((21,15,29),metal,shade)
+                if (x+y)%8==0:
+                    color = mix(color,(255,226,151),.34)
+            else:
+                color = mix(metal,gem,.86 if (x+y)%4 else .53)
+                if glow is not None:
+                    glow.putpixel((u+x,v+y),(*gem,230 if (x+y)%3 else 140))
+            skin.putpixel((u+x,v+y),(*color,255))
+
+
+def rig(g, stem, palette):
+    geo_path = g.ASSETS / f"models/entity/{stem}.geo.json"
+    data = json.loads(geo_path.read_text())
+    bones = {b['name']:b for b in data['minecraft:geometry'][0]['bones']}
+    name = stem.split('/')[-1]
+    base = g.ASSETS / 'textures/entity'
+    path = base / (stem+'.png')
+    emission = base / (stem+'_'+palette[2]+'.png')
+    skin, glow = Image.open(path).convert('RGBA'), Image.open(emission).convert('RGBA')
+    metal, gem = map(rgb,palette[:2])
+    enamel(skin,metal,gem)
+    tile(skin,glow,232,240,metal,gem)
+    skin.save(path)
+    glow.save(emission)
+
+    def box(joint, x,y,z, w,h,d, roll=0, pitch=0, lit=False):
+        # Band, edge and gem each have a dedicated swatch in the unused lower-right corner.
+        uv = {side:{'uv':[244 if lit else 232,240], 'uv_size':[8 if lit else 12,12]}
+              for side in ('north','south','east','west','up','down')}
+        cube = dict(origin=[round(x-w/2,3),round(y-h/2,3),round(z-d/2,3)],
+                    size=[w,h,d],pivot=[x,y,z],rotation=[pitch,0,roll],uv=uv)
+        bones[joint].setdefault('cubes',[]).append(cube)
+
+    for s in (-1,1):
+        if name=='archivist':
+            # Stacked, tipped book leaves framing the mask and loose bookmark tails.
+            for i in range(3):
+                box('head',s*(4.2+i*.9),46-i*1.1,-.7,1,7-i,4,s*(15+i*12))
+                box('head',s*(4.2+i*.9),46-i*1.1,-2.8,.55,5-i,.35,s*(15+i*12),lit=True)
+            box('chest',s*5,32,-5,2,12,1,s*8)
+            box('chest',s*5.7,26,-5,1.6,1.6,1.2,45,lit=True)
+        elif name=='cinder_warden':
+            # Tapered furnace chimneys with white-hot throats.
+            for i in range(3):
+                box('chest',s*(8+i),38+i*3,3,5-i,4,5-i,s*16)
+                box('chest',s*(8+i),39+i*3,.45+i*.5,3-i*.65,.7,.5,s*16,lit=True)
+            box('head',s*3,43,-6.8,5,1.5,1.6,s*18)
+            box('head',s*4,45,-3,2,6,2,s*24)
+        elif name=='thalassor':
+            # Gill fans swept back from the jawline, edged with bioluminescence.
+            for i in range(4):
+                box('head',s*(8+i*.9),29-i*2,-25,1.5,5,13,s*(22+i*8),-38+i*16)
+                box('head',s*(9+i*.9),29-i*2,-25,.65,1,14,s*(22+i*8),-38+i*16,True)
+            box('jaw',s*6,19,-39,1.5,6,2,s*9,12)
+        elif name=='kharvok':
+            # Ram cheek guards, stepped iron gorget and rivet heads.
+            for i in range(3):
+                box('chest',s*(4+i*1.9),42-i*3,-6,9,3,2,s*22)
+                box('chest',s*(5+i*1.9),42-i*3,-7.2,1.5,1.5,.7,45,lit=True)
+            box('head',s*5,51,-4,2,8,4,s*13,18)
+            box('head',s*4.4,54,-6,1,5,1,s*13,lit=True)
+        elif name=='nyxara':
+            # A broken night halo, with alternating lunar glass and metal.
+            for i in range(5):
+                from math import sin, cos, radians
+                a = radians(18+i*29)
+                x,y = s*10*sin(a),52+10*cos(a)
+                box('head',x,y,3,4.3,1.5,1.4,s*(18+i*29),lit=i%2==1)
+            box('chest',s*6,40,-4,1,12,1,s*14)
+            box('chest',s*7.6,33,-4,2,2,1,45,lit=True)
+        elif name=='vaelkhor':
+            # Swept vanes following the sovereign’s head.
+            for i in range(3):
+                box('head',s*(3.2+i),53-i,-4,1,7-i,1.5,s*(15+i*16),-18)
+                box('head',s*(3.2+i),53-i,-4.85,.5,5-i,.5,s*(15+i*16),-18,True)
+            box('chest',s*3.5,41,-3,6,1.2,2,s*20)
+            box('chest',s*4.8,39,-3,1,5,1,s*15,lit=True)
+    geo_path.write_text(json.dumps(data,separators=(',',':'))+'\n',newline='\n')
+
+SCHOOLS = {
+    'ember':'ff6d36', 'tide':'3ed4f8', 'iron':'c7ddf2', 'dune':'ffba65',
+    'dawn':'ffce6b', 'thunder':'f7e954', 'gale':'93ffe0', 'verdant':'88d247',
+    'venom':'bfef35', 'hollow':'ad83ff', 'stone':'b59379', 'starlit':'b1b3ff',
+    'echo':'68e8df', 'hourglass':'f3ca7a', 'crimson':'fb3955', 'rime':'95e3fc',
+}
+
+
+def write(g):
+    root = g.ASSETS / 'textures/entity'
+    for stem, colors in PALETTES.items():
+        path = root / (stem+'.png')
+        skin = Image.open(path).convert('RGBA')
+        emission = root / (stem.removesuffix('/skin') + ('/glow.png' if '/' in stem else '_glow.png'))
+        glow = Image.open(emission).convert('RGBA') if emission.exists() else None
+        metal, gem = map(rgb, colors)
+        if stem not in ('bramblewalker','gloomstalker'):
+            enamel(skin,metal,gem)
+        if stem != 'rootcoil_serpent/skin':
+            v = 20 if stem=='gravekeeper' else skin.height-12
+            tile(skin,glow,skin.width-20,v,metal,gem)
+        skin.save(path)
+        if glow is not None:
+            glow.save(emission)
+    for stem,palette in RIGS.items():
+        rig(g,stem,palette)
+    for school, accent in SCHOOLS.items():
+        color = rgb(accent)
+        for folder in ('master','master_rig'):
+            path = root / folder / (school+'.png')
+            source = g.ROOT / 'art/master' / path.name if folder=='master_rig' else path
+            skin = Image.open(source).convert('RGBA')
+            enamel(skin,color,(255,222,155))
+            if folder=='master_rig':
+                # Re-colour the brocade and scarf only. The pale shared vfx mask
+                # in the lower half must retain its original alpha.
+                for x0,y0,x1,y1 in ((20,0,40,12),(44,0,70,10),(0,32,48,40)):
+                    for y in range(y0,y1):
+                        for x in range(x0,x1):
+                            r,b,c,a = skin.getpixel((x,y))
+                            if not a:
+                                continue
+                            factor = (r+b+c)/765
+                            target = mix((17,11,31),color,min(1,factor*1.55))
+                            if y==y1-2 and x%4!=1:
+                                target = (241,186,99)
+                            skin.putpixel((x,y),(*mix((r,b,c),target,.63),a))
+            skin.save(path)
