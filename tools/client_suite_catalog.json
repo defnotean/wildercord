@@ -77,6 +77,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.KeeperDanceGalleryTest"]
   },
+  "keeper-reactions": {
+    "description": "The remaining 24 vault keeper moves against a server challenger. Includes flooded water, airborne shards, live rods and environmental hazards.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.KeeperReactionsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
