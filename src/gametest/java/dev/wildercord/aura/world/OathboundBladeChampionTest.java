@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
 /**
@@ -272,20 +273,30 @@ public final class OathboundBladeChampionTest implements FabricClientGameTest {
 				c.setTarget(null);
 				c.startMove(level(s), OathboundBladeChampionRules.WRATHFUL_RIPOSTE, null);
 			});
-			context.waitTicks(OathboundBladeChampionRules.RIPOSTE_TELL + 2);
+			check(await(context, world, 15, s -> {
+				var c = (OathboundBladeChampion) level(s).getEntity(champId);
+				return c.move() == OathboundBladeChampionRules.WRATHFUL_RIPOSTE && c.elapsed(0) >= c.tell();
+			}), "Champion did not reach the riposte window");
+			// A reflected shot covers the gap back to the player in one tick.
+			// Sample after the actual projectile tick so a slow render frame
+			// cannot hide a reversal followed by a hit and immediate removal.
+			var reversed = new AtomicBoolean();
 			int arrowId = server.computeOnServer(s -> {
 				ServerLevel l = level(s);
 				ServerPlayer p = player(s);
-				Arrow arrow = new Arrow(l, p, new ItemStack(Items.ARROW), null);
+				Arrow arrow = new Arrow(l, p, new ItemStack(Items.ARROW), null) {
+					@Override
+					public void tick() {
+						super.tick();
+						if (!isRemoved() && getDeltaMovement().z < -0.1) reversed.set(true);
+					}
+				};
 				arrow.setPos(0.5, 122.2, -1.5);
 				arrow.setDeltaMovement(new Vec3(0.0, 0.0, 1.8));
 				l.addFreshEntity(arrow);
 				return arrow.getId();
 			});
-			boolean reflected = await(context, world, 15, s -> {
-				Entity a = level(s).getEntity(arrowId);
-				return a != null && a.getDeltaMovement().z < -0.1;
-			});
+			boolean reflected = await(context, world, 15, s -> reversed.get());
 			check(reflected, "Arrow hitting frontal Wrathful Riposte did not deflect back at shooter");
 			server.runOnServer(s -> {
 				Entity a = level(s).getEntity(arrowId);
