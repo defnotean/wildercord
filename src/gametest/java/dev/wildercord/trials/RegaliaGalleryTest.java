@@ -19,6 +19,24 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         "rootcoil_serpent","sandmaw_wyrm","timbermaul_bear","shrine_cat","sword_master",
         "oathbound_bastion","oathbound_banner_marshal","oathbound_blade_champion","oathbound_halberdier");
 
+    // Exercise the combat model without starting a fight or changing any production visibility rules.
+    private static void pose(Mob mob) {
+        if (mob instanceof dev.wildercord.aura.world.RootcoilSerpent serpent)
+            serpent.bind(new net.minecraft.core.BlockPos(0,181,0),0);
+        if (mob instanceof dev.wildercord.monster.SandmawWyrm wyrm) wyrm.holdPose(0);
+        int move;
+        if (mob instanceof dev.wildercord.monster.SandmawWyrm) move = dev.wildercord.monster.SandmawRules.IDLE;
+        else if (mob instanceof dev.wildercord.aura.world.LanternBearer) move = dev.wildercord.aura.world.LanternBearerRules.WATCH;
+        else return;
+        try {
+            var method = mob.getClass().getDeclaredMethod("pose",int.class,int.class,int.class);
+            method.setAccessible(true);
+            method.invoke(mob,move,0,100);
+        } catch (ReflectiveOperationException error) {
+            throw new AssertionError(error);
+        }
+    }
+
     @Override public void runTest(ClientGameTestContext c) {
         boolean hidden = c.computeOnClient(mc -> mc.gui.hud.isHidden());
         try (var w = c.worldBuilder().create()) {
@@ -43,6 +61,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     mob.snapTo(0,181,0,21,0);
                     mob.setYBodyRot(21);
                     mob.setYHeadRot(21);
+                    pose(mob);
                     mob.setNoAi(true);
                     mob.setNoGravity(true);
                     mob.setPersistenceRequired();
@@ -56,12 +75,23 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     return (double)mob.getBbHeight();
                 });
                 double distance = switch(name) {
-                    case "thalassor","rootcoil_serpent","reed_crowned_ferryman" -> 10;
-                    case "kharvok","vaelkhor","nyxara" -> 9;
+                    case "rootcoil_serpent" -> 12;
+                    case "thalassor","reed_crowned_ferryman","hollow_matron" -> 5.6;
+                    case "kharvok","vaelkhor","nyxara","drowned_bell_warden","timbermaul_bear" -> 4.7;
+                    case "shrine_cat" -> 1.9;
+                    case "frost_wyrmling","cinder_warden","mojito" -> 3.7;
+                    case "archivist","oathbound_halberdier" -> 4.4;
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
-                double pitch = Math.toDegrees(Math.atan2(1.62-height*.54,distance));
-                server.runCommand("tp @a 0 181 " + distance + " 180 " + pitch);
+                double focus = switch (name) {
+                    case "rootcoil_serpent" -> 4.4;
+                    case "thalassor","frost_wyrmling","timbermaul_bear","drowned_bell_warden" -> 1.05;
+                    case "hollow_matron" -> 2.4;
+                    case "oathbound_halberdier","archivist" -> 1.7;
+                    default -> height*.54;
+                };
+                double pitch = Math.toDegrees(Math.atan2(1.62-focus,distance));
+                server.runCommand("tp @a 0.0 181 " + distance + " 180 " + pitch);
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+name).disableCounterPrefix());
                 server.runOnServer(s -> {
