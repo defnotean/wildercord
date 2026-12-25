@@ -69,7 +69,7 @@ public abstract class WildMonster extends Monster implements RuneboundKin {
 	private static final EntityDataAccessor<Integer> GIANT_TELL = SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> GIANT_BEGAN = SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Boolean> GIANT_ROUSED = SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.BOOLEAN);
-	private static final int GIANT_MOVES = 16;
+	private static final int GIANT_MOVES = Math.max(GiantRules.Bramble.MOVES, GiantRules.Matriarch.MOVES);
 
 	private final float[] pose = new float[FLAGS];
 	private final float[] poseO = new float[FLAGS];
@@ -205,6 +205,10 @@ public abstract class WildMonster extends Monster implements RuneboundKin {
 		this.fight = fight;
 		goalSelector.addGoal(0, fight);
 		giantPose(0, 0);
+	}
+
+	@Nullable GiantFight giantFight() {
+		return fight;
 	}
 
 	void giantPose(int move, int tell) {

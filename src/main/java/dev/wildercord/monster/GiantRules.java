@@ -127,8 +127,10 @@ public final class GiantRules {
 
 		public static final int IDLE = 0, STOMP = 1, SWEEP = 2, HURL = 3, ROOTS = 4, GRAB = 5, CLUTCH = 6, STUMBLE = 7, HAMMER = 8,
 			STUCK = 9, BRAMBLES = 10, KINDLE = 11, ROAR = 12;
-		public static final int MOVES = ROAR + 1;
-		public static final int[] PICKS = {STOMP, SWEEP, HURL, ROOTS, GRAB, HAMMER, BRAMBLES, KINDLE};
+		/** Press / braid, tap / peal, piston / shear, vent / catkin, and wheel / wake. */
+		public static final int PAIR = 13, FLOW = 14, REACH = 15, VOLLEY = 16, TURN = 17;
+		public static final int MOVES = TURN + 1;
+		public static final int[] PICKS = {STOMP, SWEEP, HURL, ROOTS, GRAB, HAMMER, BRAMBLES, KINDLE, PAIR, FLOW, REACH, VOLLEY, TURN};
 		public static final int MEMORY = 3;
 		/** The pause between moves (ticks), and roused; and the chance roused that it goes straight into another. */
 		public static final int REST = 30, ROUSED_REST = 16;
@@ -202,6 +204,11 @@ public final class GiantRules {
 			w[5] = d >= HAMMER_NEAR && d <= HAMMER_LENGTH ? 2 : 0;
 			w[6] = elder && d <= BRAMBLE_REACH ? (crowded ? 3 : 1.5) : 0;
 			w[7] = !elder && d <= KINDLE_RADIUS ? (crowded ? 3.5 : 1.5) : 0;
+			w[8] = elder ? (d <= 17 ? 4 : 0) : d < 6 ? 5 : 0;
+			w[9] = elder ? (d <= 10 ? 4 : 0) : d <= 12 ? 4 : 0;
+			w[10] = d <= (elder ? 8 : 11) ? 4 : 0;
+			w[11] = d >= 3 && d <= (elder ? 22 : 24) ? 5 : 0;
+			w[12] = d <= (elder ? 7 : 6) ? (crowded ? 6 : 3) : 0;
 			return w;
 		}
 
@@ -247,8 +254,9 @@ public final class GiantRules {
 
 		public static final int IDLE = 0, POUNCE = 1, SPRAWL = 2, SWIPES = 3, TAIL = 4, HOWL = 5, BREATH = 6, VANISH = 7, LUNGE = 8,
 			ICICLES = 9, ROAR = 10;
-		public static final int MOVES = ROAR + 1;
-		public static final int[] PICKS = {POUNCE, SWIPES, TAIL, HOWL, BREATH, VANISH, ICICLES};
+		public static final int HOOK = 11, MIRROR = 12, CURL = 13, CROWN = 14, PURSUIT = 15;
+		public static final int MOVES = PURSUIT + 1;
+		public static final int[] PICKS = {POUNCE, SWIPES, TAIL, HOWL, BREATH, VANISH, ICICLES, HOOK, MIRROR, CURL, CROWN, PURSUIT};
 		public static final int MEMORY = 3;
 		public static final int REST = 24, ROUSED_REST = 12;
 		public static final double CHAIN = 0.35;
@@ -313,6 +321,11 @@ public final class GiantRules {
 			w[4] = d >= BREATH_NEAR && d <= BREATH_RADIUS && !behind ? 2.5 : 0;
 			w[5] = d >= VANISH_NEAR && d <= VANISH_FAR ? 2 : 0;
 			w[6] = d <= ICICLE_REACH ? (crowded ? 2.5 : 1.5) : 0;
+			w[7] = !behind && d <= 4.8 ? 5 : 0;
+			w[8] = !behind && d >= 2 && d <= 9 ? 3.8 : 0;
+			w[9] = d <= 6 ? (crowded ? 5 : 2.5) : 0;
+			w[10] = d >= 3 && d <= 18 ? 4 : 0;
+			w[11] = !behind && d >= 3 && d <= 10 ? 4 : 0;
 			return w;
 		}
 

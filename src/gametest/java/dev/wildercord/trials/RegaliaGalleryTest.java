@@ -199,6 +199,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         mob = dev.wildercord.monster.Giants.make(level,kind,new net.minecraft.world.phys.Vec3(0,181,0),1,false);
                         if (mob==null) throw new AssertionError("Cannot create " + name);
                         mob.setCustomName(null);
+                        mob.setCustomNameVisible(false);
                     } else {
                         var type = BuiltInRegistries.ENTITY_TYPE.getValue(Wildercord.id(name));
                         if (type == null || !(type.create(level, EntitySpawnReason.COMMAND) instanceof Mob subject))
@@ -229,7 +230,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "rootcoil_serpent" -> 4;
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
-                        case "giant_matriarch" -> 42;
+                        case "giant_matriarch" -> 48;
                         case "giant_elder","giant_colossus" -> 9;
                         default -> 21;
                     };
@@ -251,9 +252,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 });
                 double distance = switch(name) {
                     case "rootcoil_serpent" -> 8.84;
-                    case "giant_elder" -> 10.48;
-                    case "giant_colossus" -> 12;
-                    case "giant_matriarch" -> 7.28;
+                    case "giant_elder" -> 9.67;
+                    case "giant_colossus" -> 10.74;
+                    case "giant_matriarch" -> 6.72;
                     case "glass_cartographer" -> 4.25;
                     case "hollow_bell" -> 4.91;
                     case "kiln_widow" -> 5.2;

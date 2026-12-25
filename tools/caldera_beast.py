@@ -53,11 +53,11 @@ def giant_colossus():
     well=torso.joint('crater',0,41,2)
     well.box('pitch',0,42,2,25,9,25)
     well.box('ember',0,47,2,24,3,24,up='melt')
-    well.box('vein',0,48.7,2,17,1.4,17,up='melt')
+    well.box('vein',0,49.3,2,19,2.6,19,up='melt')
     for i in range(16):
         a=i*pi/8
         x,z=sin(a),-cos(a)
-        h=(0,3,2,5,4,6,9,7,8,11,6,8,6,3,5,2)[i]
+        h=(-2,0,2,5,4,6,9,7,8,11,6,8,6,3,3,0)[i]
         # Flaring, scorched inner wall. Only core and fissures glow.
         well.box('ember',x*13,46+h*.35,2+z*13,5.29,5+h*.56,3,ry=-degrees(a))
         well.beam('stone',(x*12.5,37,2+z*12.5),(x*16,49+h,2+z*16),5.74,5.35,
@@ -102,6 +102,7 @@ def giant_colossus():
         base=(20*s,41,2)
         lip=(25*s,54,2)
         vent.beam('ember',base,lip,8,8)
+        vent.beam('stone',offset(base,z=-4.5),offset(lip,z=-4.5),.93,1.58)
         for i in (-1,1):
             vent.beam('metal',offset(base,x=i*1.8,z=-4.18),offset(lip,x=i*1.8,z=-4.18),2.81,1.38)
             for j in (-1,1):
@@ -155,7 +156,7 @@ def foundry_motion(r):
         c.sway('foundation',(1.7,6,3.6) if step else (1,0,.31))
         c.sway('basin',(-2.17,-10,-1.4) if step else (1.31,1.47,.47),.18)
         c.sway('brow',(2,5,1),.41)
-        c.sway('crater',(1.62,.91,.3),.22,(-9,0,0))
+        c.sway('crater',(1.62,.91,.3),.22,(-17,0,0))
         c.sway('jaw',(4.7,0,0),.46,(-5,0,0))
         for s,n in SIDES:
             phase=.5 if s==1 else 0
@@ -210,7 +211,7 @@ def foundry_motion(r):
                  (7,-wind*.15,lead*3))
         c.attack('jaw',(-6,0,0),(-31 if not lead else -14,0,0),(-18,0,0))
         c.attack('crater',(-6 if vents>=0 else -21,-wind*.31,lead*6),
-                 (-29 if vents<0 else -14,wind*.42,-lead*3),(3,0,lead*2),rest=(-9,0,0))
+                 (-29 if vents<0 else -14,wind*.42,-lead*3),(3,0,lead*2),rest=(-17,0,0))
         for s,n in SIDES:
             live=not lead or lead==s
             reach=drive if live else -bow*.77

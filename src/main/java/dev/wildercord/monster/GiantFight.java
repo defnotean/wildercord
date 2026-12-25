@@ -2,9 +2,12 @@ package dev.wildercord.monster;
 
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.Targets;
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.monster.GiantRules.Kind;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -40,6 +43,8 @@ public abstract class GiantFight extends Goal {
 
 	protected final WildMonster mob;
 	protected final MoveDeck deck;
+	protected final Kind kind;
+	private @Nullable EncounterExchange art;
 	/** Whoever the move under way has hit already. */
 	protected final Set<UUID> struck = new HashSet<>();
 	/** The move under way, its tell, ticks into it, ticks left of it, and the rest before the next. */
@@ -52,6 +57,8 @@ public abstract class GiantFight extends Goal {
 
 	protected GiantFight(WildMonster mob, int memory) {
 		this.mob = mob;
+		this.kind = mob instanceof Gloomstalker ? Kind.MATRIARCH
+			: mob.variant() == MonsterVariantRules.Variant.ASH ? Kind.COLOSSUS : Kind.ELDER;
 		this.deck = new MoveDeck(memory);
 		this.roused = mob.giantRoused();
 		setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -144,7 +151,12 @@ public abstract class GiantFight extends Goal {
 		if (move != 0) {
 			int was = move;
 			face(dir);
-			act(level, move, since++, target);
+			if (art != null) {
+				int elapsed = Math.max(0, (int) mob.giantSince(0));
+				perform(level, target, art, elapsed);
+				since = elapsed;
+				left = art.pattern().duration() - elapsed + 1;
+			} else act(level, move, since++, target);
 			if (move == was && --left <= 0) {
 				after(level, was, target);
 				// The same move posed afresh (a second stomp, the next swipe) has ticks left again.
@@ -176,10 +188,61 @@ public abstract class GiantFight extends Goal {
 			}
 			return;
 		}
+		commit(level, next, target);
+	}
+
+	/** One entry point for both a deck selection and a combat rehearsal. */
+	final void commit(ServerLevel level, int next, LivingEntity target) {
 		deck.played(next);
 		dir = flat(target.position().subtract(mob.position()), dir);
 		face(dir);
-		begin(level, next, target);
+		var plan = GiantArts.of(kind, next, roused);
+		if (plan == null) {
+			begin(level, next, target);
+			return;
+		}
+		pose(next, plan.contact(0), plan.duration());
+		art = new EncounterExchange(plan, level, mob, target, feet(), 34, color(), dir);
+		sound(level, feet(), switch (kind) {
+			case ELDER -> SoundEvents.BELL_BLOCK;
+			case COLOSSUS -> SoundEvents.ANVIL_PLACE;
+			case MATRIARCH -> SoundEvents.POWDER_SNOW_BREAK;
+		}, 1.6F, .56F);
+	}
+
+	protected int color() {
+		return switch (kind) {
+			case MATRIARCH -> 0xADEEFF;
+			case ELDER -> 0xAED65C;
+			case COLOSSUS -> 0xFF792F;
+		};
+	}
+
+	protected Omen groundSign() {
+		return switch (kind) {
+			case MATRIARCH -> Omen.HOARFROST;
+			case ELDER -> Omen.WILLOW;
+			case COLOSSUS -> Omen.CALDERA;
+		};
+	}
+
+	private void perform(ServerLevel level, @Nullable LivingEntity target, EncounterExchange exchange, int age) {
+		hold();
+		var contact = exchange.advance(level, mob, target, age);
+		if (contact == null) return;
+		var cue = contact.cue();
+		sound(level, cue.origin(), switch (kind) {
+			case ELDER -> contact.beat().omen() == Omen.CHIME ? SoundEvents.BELL_RESONATE : SoundEvents.WOOD_BREAK;
+			case COLOSSUS -> SoundEvents.ANVIL_LAND;
+			case MATRIARCH -> SoundEvents.GLASS_BREAK;
+		}, 1.9F, .56F + .16F * contact.index());
+		clods(level, cue.origin(), 12, 1.3, .08);
+		float base = kind == Kind.MATRIARCH ? 6 : kind == Kind.ELDER ? 7 : 8;
+		for (var victim : prey(level, 36)) {
+			if (!contact.hits(victim) || !mob.hasLineOfSight(victim)) continue;
+			if (victim.hurtServer(level, mob.damageSources().mobAttack(mob), contact.damage(base)))
+				contact.impact(mob, victim);
+		}
 	}
 
 	/** Someone near enough and in sight to fight, nearest first. */
@@ -220,6 +283,7 @@ public abstract class GiantFight extends Goal {
 
 	/** Sets a move going: its pose and tell synced, its length, and no one struck yet. */
 	protected void pose(int move, int tell, int ticks) {
+		this.art = null;
 		this.move = move;
 		this.tell = tell;
 		this.since = 0;
@@ -390,30 +454,5 @@ public abstract class GiantFight extends Goal {
 	/** Bits of the ground thrown up about a point. */
 	protected void clods(ServerLevel level, Vec3 at, int count, double spread, double speed) {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at)), at.x, at.y + 0.1, at.z, count, spread, 0.1, spread, speed);
-	}
-
-	/** A ring marked on the ground about a point. */
-	protected void ring(ServerLevel level, Vec3 at, double radius, ParticleOptions mark, int count) {
-		double turn = mob.getRandom().nextDouble() * Math.PI * 2;
-		for (int i = 0; i < count; i++) {
-			double a = turn + i * Math.PI * 2 / count;
-			level.sendParticles(mark, at.x + Math.cos(a) * radius, at.y + 0.15, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
-		}
-	}
-
-	/** An arc marked on the ground ahead of it, so many degrees wide, at a radius. */
-	protected void arc(ServerLevel level, Vec3 at, Vec3 way, double radius, double degrees, ParticleOptions mark, int count) {
-		double base = Math.toDegrees(Math.atan2(-way.x, way.z));
-		for (int i = 0; i <= count; i++) {
-			Vec3 p = ahead(base - degrees / 2 + degrees * i / count).scale(radius);
-			level.sendParticles(mark, at.x + p.x, at.y + 0.15, at.z + p.z, 1, 0, 0, 0, 0);
-		}
-	}
-
-	/** A line marked on the ground out along a way, from one distance to another. */
-	protected void line(ServerLevel level, Vec3 at, Vec3 way, double near, double far, ParticleOptions mark, double step) {
-		for (double d = near; d <= far; d += step) {
-			level.sendParticles(mark, at.x + way.x * d, at.y + 0.15, at.z + way.z * d, 1, 0.05, 0, 0.05, 0);
-		}
 	}
 }

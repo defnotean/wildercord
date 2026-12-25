@@ -139,3 +139,4 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `822cb874148dd0f3f10edd107601e9b954941bd2` | canopy-forms | passed | 147 | `72f857d1-1f59-435a-9685-d5d59820fe78` |
 | `486294ef050029c2659022b898af34f08b7fa112` | timber-forms | passed | 145 | `ac1da272-c5de-40e6-bd3f-72d84a4e74be` |
 | `486294ef050029c2659022b898af34f08b7fa112` | regalia-gallery | passed | 88 | `00b72d7d-0136-411d-83de-746339f0ca8c` |
+| `27512c1f0dfac6545750b58326cfd688eb214d0f` | regalia-gallery | passed | 88 | `7b28b3af-bbb8-436c-86fd-65fa24200626` |

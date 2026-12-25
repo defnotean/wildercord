@@ -4,6 +4,8 @@ import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.monster.GiantRules.Bramble;
+import dev.wildercord.monster.GiantArts;
+import dev.wildercord.monster.GiantRules.Kind;
 import dev.wildercord.monster.GiantRules.Matriarch;
 import dev.wildercord.monster.Gloomstalker;
 import dev.wildercord.monster.MonsterRules;
@@ -42,6 +44,11 @@ final class GiantRenderer<T extends WildMonster> extends EncounterRenderer<T> {
         state.glow=Math.min(1,fire+.13F*Mth.sin(state.ageInTicks*(ash?.24F:.09F))
             +(tell>0?.36F*Mth.clamp(t/tell,0,1):0));
         if(move<=0)return;
+        var art=GiantArts.of(cat?Kind.MATRIARCH:ash?Kind.COLOSSUS:Kind.ELDER,move,roused);
+        if(art!=null){
+            state.action=BeastRig.beat(art,t+1);
+            return;
+        }
         float w=Mth.clamp(t/3,0,1);
         float at=BedrockGeoRig.strikeTime(t,Math.max(1,tell));
         if(cat) {

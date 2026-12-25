@@ -1,5 +1,7 @@
 package dev.wildercord.monster;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import static dev.wildercord.monster.GiantRules.Bramble.*;
 
 import dev.wildercord.cast.ElementFx;
@@ -27,7 +29,7 @@ import java.util.UUID;
 /**
  * The Elder Bramblewalker's and the Ash Colossus's fight ({@link GiantRules.Bramble}). Each move has its own tell marked on
  * the ground and its own way out: the stomp's quake and the shockwave after it (jump the wave), the sweep of an arm across its
- * front (behind it or out past it), the hurled clod (out of the closing ring), the burrowing root (outrun it or turn it on a
+ * front (behind it or out past it), the hurled clod (out of the disturbed earth), the burrowing root (outrun it or turn it on a
  * corner), the grab (strike it to break its grip), the hammer down a lane (step out of it, then punish it while it's stuck),
  * the Elder's brambles and the Colossus's kindling. The Colossus's clods burn where they land, and roused it leaves burning
  * footprints behind it.
@@ -39,8 +41,8 @@ final class BrambleGiantFight extends GiantFight {
 
 	private final boolean colossus;
 	private final ElementFx.Palette tint;
-	/** Its marks on the ground: where something will land, the brighter edge of it, and its brambles. */
-	private final DustParticleOptions warn, bright, thorn;
+	/** Leaf motes cling to a trapped victim. */
+	private final DustParticleOptions thorn;
 	/** Which arm sweeps (1 swings right to left), and whether this is the move's second go roused. */
 	private int side = 1;
 	private boolean twice;
@@ -68,8 +70,6 @@ final class BrambleGiantFight extends GiantFight {
 		super(mob, MEMORY);
 		this.colossus = colossus;
 		this.tint = colossus ? ElementFx.FIRE : ElementFx.EARTH;
-		this.warn = new DustParticleOptions(colossus ? 0xFF6A2A : 0xC8A060, 1.6F);
-		this.bright = new DustParticleOptions(colossus ? 0xFFD060 : 0xF0E0A0, 2.0F);
 		this.thorn = new DustParticleOptions(0x5AC850, 1.4F);
 	}
 
@@ -216,7 +216,8 @@ final class BrambleGiantFight extends GiantFight {
 			drift = seen != null && now.distanceToSqr(seen) < 9 ? drift.scale(0.7).add(now.subtract(seen).scale(0.3)) : Vec3.ZERO;
 			seen = now;
 		}
-		if (colossus && roused && mob.tickCount % 6 == 0 && feet().distanceToSqr(lastPrint) > 4) {
+		if (colossus && roused && move == 0 && mob.getNavigation().isInProgress()
+				&& mob.tickCount % 6 == 0 && feet().distanceToSqr(lastPrint) > 4) {
 			lastPrint = feet();
 			leave(floor(feet()), 1.4, 0, BURN_TICKS, true);
 		}
@@ -236,8 +237,10 @@ final class BrambleGiantFight extends GiantFight {
 		Vec3 feet = feet();
 		double inner = STOMP_INNER + hw();
 		if (t < tell) {
-			if (t % 3 == 0) {
-				ring(level, feet, inner, warn, 30);
+			if (t == 0) {
+				groundSign().field(level, feet, 0, inner, Height.FULL, color(), tell + 1, false);
+				(colossus ? Omen.SLAG : Omen.BRIAR).field(level, feet, inner, WAVE_FAR + hw(),
+					Height.FLOOR, color(), tell + WAVE, false);
 			}
 			if (t % 5 == 0) {
 				clods(level, feet, 6, inner * 0.4, 0.05);
@@ -248,6 +251,7 @@ final class BrambleGiantFight extends GiantFight {
 			return;
 		}
 		if (t == tell) {
+			groundSign().field(level, feet, 0, inner, Height.FULL, color(), 7, true);
 			sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.5F);
 			sound(level, feet, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.5F, 0.6F);
 			ElementFx.crack(level, feet, inner, 40);
@@ -271,10 +275,8 @@ final class BrambleGiantFight extends GiantFight {
 		if (radius > WAVE_FAR) {
 			return;
 		}
-		BlockParticleOption dirt = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, feet));
-		int count = (int) (radius * 5);
-		ring(level, feet, radius + hw(), dirt, count);
-		ring(level, feet, radius + hw(), colossus ? ParticleTypes.FLAME : bright, count / 2);
+		groundSign().field(level, feet, radius + hw() - WAVE_BAND, radius + hw() + WAVE_BAND,
+			Height.FLOOR, color(), 4, true);
 		if ((t - tell) % 3 == 0) {
 			sound(level, feet, groundSound(level, feet), 1.5F, 0.5F);
 		}
@@ -294,7 +296,7 @@ final class BrambleGiantFight extends GiantFight {
 		MonsterMagic.sound(level, feet(), "monster_bramble_lash", 1.6F, 0.5F);
 	}
 
-	/** An arm drawn back to one side while the arc it will cover is marked; swung across its front, flinging aside whoever it meets. */
+	/** A gust of bark or iron chips shows which shoulder will lead. */
 	private void sweeping(ServerLevel level, int t, @Nullable LivingEntity target) {
 		hold();
 		Vec3 feet = feet();
@@ -302,10 +304,10 @@ final class BrambleGiantFight extends GiantFight {
 			dir = flat(target.position().subtract(feet), dir);
 		}
 		if (t < tell) {
-			if (t % 3 == 0) {
-				arc(level, feet, dir, SWEEP_FAR + hw(), SWEEP_ARC, warn, 26);
-				arc(level, feet, dir, SWEEP_NEAR + hw(), SWEEP_ARC, warn, 8);
-				arc(level, feet, turned(side * SWEEP_ARC / 2), SWEEP_FAR + hw() - 1, 16, bright, 4);
+			if (t == tell - 6 || (t < tell - 6 && t % 4 == 0)) {
+				groundSign().fan(level, feet, dir, SWEEP_NEAR + hw(), SWEEP_FAR + hw(),
+					SWEEP_ARC / 2 + 8, Height.FULL, color(), t == tell - 6 ? 7 + SWEEP_SWING : 4, false);
+				clods(level, feet.add(turned(side * SWEEP_ARC / 2).scale(hw() + 1.4)), 9, .42, .13);
 			}
 			return;
 		}
@@ -322,15 +324,14 @@ final class BrambleGiantFight extends GiantFight {
 		double a0 = side * half * (1 - 2.0 * (t - tell) / SWEEP_SWING), a1 = side * half * (1 - 2.0 * (t - tell + 1) / SWEEP_SWING);
 		double lo = Math.min(a0, a1) - 8, hi = Math.max(a0, a1) + 8;
 		Vec3 swept = turned((a0 + a1) / 2);
-		for (double d = SWEEP_NEAR + hw(); d <= SWEEP_FAR + hw(); d += 0.8) {
-			level.sendParticles(colossus ? ParticleTypes.FLAME : ParticleTypes.SWEEP_ATTACK, feet.x + swept.x * d, feet.y + 1.2, feet.z + swept.z * d,
-				1, 0.1, 0.2, 0.1, 0);
-		}
+		(colossus ? Omen.SLAG : Omen.BRIAR).fan(level, feet, swept, SWEEP_NEAR + hw(),
+			SWEEP_FAR + hw(), (hi - lo) * .5, Height.FULL, color(), 5, true);
 		clods(level, feet.add(swept.scale(SWEEP_FAR + hw() - 1)), 5, 0.4, 0.15);
 		Vec3 fling = right().scale(-side);
 		for (LivingEntity e : prey(level, SWEEP_FAR)) {
 			double d = across(e), a = angleTo(e.position());
-			if (d >= SWEEP_NEAR && d <= SWEEP_FAR && a >= lo && a <= hi && !high(e) && first(e)) {
+			if (d >= SWEEP_NEAR && d <= SWEEP_FAR && a >= lo && a <= hi && !high(e)
+					&& mob.hasLineOfSight(e) && first(e)) {
 				Vec3 out = flat(e.position().subtract(feet), dir);
 				smack(level, e, SWEEP_HIT, fling.scale(SWEEP_THROW).add(out.scale(0.4)).add(0, 0.45, 0));
 			}
@@ -345,7 +346,7 @@ final class BrambleGiantFight extends GiantFight {
 		sound(level, feet(), groundSound(level, feet()), 2.0F, 0.5F);
 	}
 
-	/** A clod torn up and heaved overhead while a ring closes on where it will land; thrown, it bursts there. */
+	/** A clod torn up and heaved overhead as the ground lifts where it will land, thrown, it bursts there. */
 	private void hurling(ServerLevel level, int t, @Nullable LivingEntity target) {
 		hold();
 		Vec3 feet = feet();
@@ -354,11 +355,9 @@ final class BrambleGiantFight extends GiantFight {
 			dir = flat(aim.subtract(feet), dir);
 		}
 		if (t < tell) {
-			if (t % 2 == 0) {
-				ring(level, aim, HURL_RADIUS + 2.5 * (1 - (double) t / tell), warn, 18);
-			}
-			if (t % 4 == 0) {
-				ring(level, aim, HURL_RADIUS, bright, 14);
+			if (t == tell - HURL_LOCK || (t < tell - HURL_LOCK && t % 3 == 0)) {
+				(colossus ? Omen.CALDERA : Omen.TAIGA).field(level, aim, 0, HURL_RADIUS, Height.FULL,
+					color(), t == tell - HURL_LOCK ? HURL_LOCK + HURL_FLIGHT + 1 : 3, false);
 			}
 			Vec3 front = feet.add(dir.scale(hw() + 0.8));
 			if (t < 8) {
@@ -393,6 +392,7 @@ final class BrambleGiantFight extends GiantFight {
 		ElementFx.earthImpact(level, aim.add(0, 0.3, 0), 1.6);
 		ElementFx.crack(level, aim, HURL_RADIUS, 30);
 		ElementFx.groundRing(level, aim, tint.primary(), 0.5, HURL_RADIUS + 0.5, 0.6, 10);
+		groundSign().field(level, aim, 0, HURL_RADIUS, Height.FULL, color(), 6, true);
 		clods(level, aim, 40, 1.2, 0.3);
 		for (LivingEntity e : preyAt(level, aim, HURL_RADIUS, 2.5)) {
 			if (first(e)) {
@@ -425,7 +425,8 @@ final class BrambleGiantFight extends GiantFight {
 				sound(level, front, SoundEvents.ROOTED_DIRT_BREAK, 1.6F, 0.5F + t * 0.02F);
 			}
 			if (t % 4 == 0) {
-				line(level, feet, dir, hw() + 1, hw() + 1 + 4.0 * t / tell, warn, 0.6);
+				groundSign().fan(level, feet, dir, hw(), hw() + 4, roused ? 39 : 15,
+					Height.FLOOR, color(), 4, false);
 			}
 			return;
 		}
@@ -456,6 +457,11 @@ final class BrambleGiantFight extends GiantFight {
 			}
 			root[0] = next;
 			root[1] = way;
+			if ((t - tell) % 2 == 0) {
+				groundSign().path(level, next, next.add(way.scale(ROOT_SPEED * 4)),
+					ROOT_CATCH, Height.FLOOR, color(), 4, false);
+				groundSign().field(level, next, 0, ROOT_CATCH, Height.FLOOR, color(), 5, true);
+			}
 			clods(level, next, 4, 0.25, 0.12);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), next.x, next.y + 0.15, next.z,
 				3, 0.2, 0.05, 0.2, 0.08);
@@ -504,12 +510,11 @@ final class BrambleGiantFight extends GiantFight {
 			if (target != null && t < tell - 4) {
 				dir = flat(target.position().subtract(feet), dir);
 			}
-			if (t % 3 == 0) {
-				arc(level, feet, dir, GRAB_RANGE + hw(), 90, warn, 18);
-				arc(level, feet, dir, GRAB_NEAR + hw(), 90, warn, 6);
+			if (t == tell - 4 || (t < tell - 4 && t % 3 == 0)) {
+				(colossus ? Omen.PINCER : Omen.BRIAR).fan(level, feet, dir, 0, GRAB_RANGE + hw(),
+					Math.toDegrees(Math.acos(GRAB_CONE)), Height.FULL, color(), t == tell - 4 ? 5 : 3, false);
 			}
 			if (t == tell - 4) {
-				arc(level, feet, dir, GRAB_RANGE + hw(), 90, bright, 18);
 				sound(level, feet, SoundEvents.RAVAGER_STEP, 2.0F, 0.6F);
 			}
 			return;
@@ -519,10 +524,12 @@ final class BrambleGiantFight extends GiantFight {
 			MonsterMagic.sound(level, feet, "monster_bramble_lash", 2.0F, 0.5F);
 		}
 		mob.setDeltaMovement(dir.x * 0.3, mob.getDeltaMovement().y, dir.z * 0.3);
+		if (t % 2 == 0) groundSign().fan(level, feet, dir, 0, GRAB_RANGE + hw(),
+			Math.toDegrees(Math.acos(GRAB_CONE)), Height.FULL, color(), 4, true);
 		Vec3 hand = hand().add(0, -mob.getBbHeight() * 0.5, 0);
 		level.sendParticles(colossus ? ParticleTypes.FLAME : ParticleTypes.SWEEP_ATTACK, hand.x, hand.y, hand.z, 2, 0.3, 0.3, 0.3, 0);
 		for (LivingEntity e : prey(level, GRAB_RANGE)) {
-			if (grabs(across(e), dot(e.position())) && !high(e)) {
+			if (grabs(across(e), dot(e.position())) && !high(e) && mob.hasLineOfSight(e)) {
 				held = e.getUUID();
 				heldTaken = 0;
 				pose(CLUTCH, 0, CLUTCH_TICKS);
@@ -614,13 +621,9 @@ final class BrambleGiantFight extends GiantFight {
 				laneFrom = feet;
 				dir = lane;
 			}
-			if (t % 3 == 0) {
-				DustParticleOptions mark = t >= tell - HAMMER_LOCK ? bright : warn;
-				Vec3 edge = new Vec3(-lane.z, 0, lane.x).scale(HAMMER_WIDTH);
-				line(level, laneFrom.add(edge), lane, hw(), HAMMER_LENGTH + hw(), mark, 0.7);
-				line(level, laneFrom.subtract(edge), lane, hw(), HAMMER_LENGTH + hw(), mark, 0.7);
-				Vec3 end = laneFrom.add(lane.scale(HAMMER_LENGTH + hw()));
-				line(level, end.subtract(edge), new Vec3(-lane.z, 0, lane.x), 0, HAMMER_WIDTH * 2, mark, 0.5);
+			if (t == tell - HAMMER_LOCK || (t < tell - HAMMER_LOCK && t % 3 == 0)) {
+				groundSign().path(level, laneFrom, laneFrom.add(lane.scale(HAMMER_LENGTH + hw())),
+					HAMMER_WIDTH, Height.FULL, color(), t == tell - HAMMER_LOCK ? HAMMER_LOCK + 1 : 3, false);
 			}
 			if (t == tell - HAMMER_LOCK) {
 				sound(level, feet, SoundEvents.RAVAGER_ROAR, 1.8F, 0.6F);
@@ -633,6 +636,8 @@ final class BrambleGiantFight extends GiantFight {
 		sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.6F);
 		sound(level, feet, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.5F, 0.5F);
 		ElementFx.earthImpact(level, laneFrom.add(lane.scale(hw() + 1)).add(0, 0.3, 0), 2);
+		groundSign().path(level, laneFrom, laneFrom.add(lane.scale(HAMMER_LENGTH + hw())),
+			HAMMER_WIDTH, Height.FULL, color(), 8, true);
 		for (double d = hw(); d <= HAMMER_LENGTH + hw(); d += 1.5) {
 			Vec3 p = floor(laneFrom.add(lane.scale(d)));
 			ElementFx.crack(level, p, 1.4, 30);
@@ -649,7 +654,8 @@ final class BrambleGiantFight extends GiantFight {
 		for (LivingEntity e : prey(level, HAMMER_LENGTH + 1)) {
 			Vec3 off = e.position().subtract(laneFrom);
 			double along = off.x * lane.x + off.z * lane.z, aside = off.z * lane.x - off.x * lane.z;
-			if (GiantRules.inLane(along, aside, HAMMER_LENGTH + hw(), HAMMER_WIDTH) && !high(e) && first(e)) {
+			if (GiantRules.inLane(along, aside, HAMMER_LENGTH + hw(), HAMMER_WIDTH)
+					&& !high(e) && mob.hasLineOfSight(e) && first(e)) {
 				strike(level, e, HAMMER_HIT, e.position().subtract(lane), 0.3, 0.7);
 			}
 		}
@@ -690,9 +696,7 @@ final class BrambleGiantFight extends GiantFight {
 			if (t % 4 == 0) {
 				ElementFx.leafSpiral(level, feet, hw() + 1, mob.getBbHeight(), 10);
 			}
-			if (t % 3 == 0) {
-				ring(level, feet, hw() + 0.5, thorn, 16);
-			}
+			if (t == 0) Omen.BLOOM.field(level, feet, 0, hw() + .67, Height.FLOOR, color(), tell, false);
 			return;
 		}
 		if (t != tell) {
@@ -722,10 +726,7 @@ final class BrambleGiantFight extends GiantFight {
 		double reach = KINDLE_RADIUS + hw();
 		if (t < tell) {
 			ElementFx.embers(level, feet.add(0, mob.getBbHeight() * 0.5, 0), hw() + 1, 2 + t / 5);
-			if (t % 3 == 0) {
-				ring(level, feet, reach, ParticleTypes.FLAME, 40);
-				ring(level, feet, hw() + (reach - hw()) * t / tell, warn, 24);
-			}
+			if (t == 0) Omen.CALDERA.field(level, feet, 0, reach, Height.FULL, color(), tell + 1, false);
 			if (t % 8 == 0) {
 				sound(level, feet, SoundEvents.FIRECHARGE_USE, 1.6F, 0.5F + t * 0.03F);
 			}
@@ -738,6 +739,7 @@ final class BrambleGiantFight extends GiantFight {
 		if (t != tell) {
 			return;
 		}
+		Omen.CALDERA.field(level, feet, 0, reach, Height.FULL, color(), 9, true);
 		sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.7F);
 		sound(level, feet, SoundEvents.BLAZE_SHOOT, 2.5F, 0.4F);
 		ElementFx.flameBurst(level, feet.add(0, 1, 0), reach, 80);
@@ -762,6 +764,8 @@ final class BrambleGiantFight extends GiantFight {
 	private void roaring(ServerLevel level, int t) {
 		hold();
 		Vec3 feet = feet();
+		if (t == 0 || t == 6) groundSign().field(level, feet, 0, ROAR_RADIUS + hw(),
+			Height.FULL, color(), 7, t == 6);
 		if (t == 6) {
 			sound(level, feet, SoundEvents.RAVAGER_ROAR, 3.0F, 0.4F);
 			for (LivingEntity e : prey(level, ROAR_RADIUS)) {
@@ -812,6 +816,8 @@ final class BrambleGiantFight extends GiantFight {
 
 	/** Burning ground, setting alight whoever stands in it. */
 	private void burning(ServerLevel level, Patch p, int age) {
+		if (age % 12 == 0) Omen.MAGMA.field(level, p.at(), 0, p.radius(), Height.FLOOR, color(),
+			Math.min(13, p.until() - mob.tickCount), true);
 		if (age % 4 == 0) {
 			ElementFx.flames(level, p.at(), p.radius(), 0.8, 3);
 		}
@@ -827,16 +833,14 @@ final class BrambleGiantFight extends GiantFight {
 		Vec3 at = p.at();
 		double r = p.radius();
 		if (age < p.fuse()) {
-			if (age % 3 == 0) {
-				ring(level, at, r, thorn, 14);
-				ring(level, at, r * age / p.fuse(), warn, 8);
-			}
+			if (age <= 1) Omen.BRIAR.field(level, at, 0, r, Height.FULL, color(), p.fuse() - age + 1, false);
 			if (age % 6 == 0) {
 				clods(level, at, 3, r * 0.5, 0.05);
 			}
 			return;
 		}
 		if (age == p.fuse()) {
+			Omen.BRIAR.field(level, at, 0, r, Height.FULL, color(), 7, true);
 			sound(level, at, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, 1.8F, 0.6F);
 			sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.8F, 0.6F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), at.x, at.y + 0.5, at.z,
@@ -850,6 +854,7 @@ final class BrambleGiantFight extends GiantFight {
 			return;
 		}
 		if (age % 5 == 0) {
+			groundSign().field(level, at, 0, r, Height.FLOOR, color(), 6, true);
 			level.sendParticles(thorn, at.x, at.y + 0.4, at.z, 6, r * 0.5, 0.3, r * 0.5, 0);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState()), at.x, at.y + 0.3, at.z,
 				2, r * 0.5, 0.2, r * 0.5, 0);

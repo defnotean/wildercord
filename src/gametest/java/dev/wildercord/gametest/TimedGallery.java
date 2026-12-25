@@ -37,12 +37,17 @@ public abstract class TimedGallery extends ScoreGallery {
 
     protected abstract void step(int t);
 
+    protected boolean attributed() {
+        return target.getLastDamageSource()!=null && target.getLastDamageSource().getEntity()==actor;
+    }
+
     @Override protected final void reactive() {
         int t=age();
         step(t);
+        if(done)return;
         if(target.getHealth()<HEALTH) {
             check(t>=first,event+" early at "+t);
-            check(target.getLastDamageSource()!=null && target.getLastDamageSource().getEntity()==actor,event+" attribution");
+            check(attributed(),event+" attribution");
             confirmed(true,event+" at "+t);done=true;
         }else if(t>=last) {
             confirmed(false,event+" at "+t+" state "+move());done=true;

@@ -57,8 +57,8 @@ def giant_matriarch():
     head=throat.joint('face',0,23,-18)
     fur(rump,'kit',(0,22,14),17,14,19,'belly',-7)
     fur(rump,'kit',(0,28,16),13,5,13,'belly')
-    fur(ribs,'kit',(0,21,3),15,11,18,'belly',5)
-    ribs.box('milk',0,16,3,10,5,20,-7)
+    fur(ribs,'kit',(0,21,6),15,11,27,'cat_coat',5)
+    ribs.box('milk',0,16,5,10,5,27,-7)
     fur(ribs,'kit',(0,20,-8),19,17,20,'belly',-7)
     throat.box('ridge',0,21,-13,20,19,13,9)
     throat.box('icicle',0,15,-15,15,11,10,8)
@@ -82,7 +82,7 @@ def giant_matriarch():
             (2,13,-17,2,4,-16,4)
         ]):
             m=('ridge','icicle','ice') if i<5 else ('icicle','ice','ice')
-            shard(wing,(s*x,h,d),(s*X,Y,Z),b,*m)
+            shard(wing,(s*x,h,d),(s*X*.93,Y,Z-3),b*.93,*m)
     # Crown is a different joint from the ruff and folds away on a leap.
     coronet=throat.joint('coronet',0,27,-17)
     for a,h in ((0,23),(18,18),(34,21),(49,18),(65,19),(81,16),(95,14)):
@@ -132,8 +132,8 @@ def giant_matriarch():
         head.beam('tusk',(s*3.03,14,-29.11),(s*2.65,12.19,-28.62),.77,.76)
         for rear in (False,True):
             x,z,y=(s*7,15,23) if rear else (s*7.5,-9,20)
-            knee=(s*9,13,11+s) if rear else (s*9.5,12,-11+s*2)
-            hock=(s*10,7,23+s*4) if rear else (s*11.5,6,-20+s*5)
+            knee=(s*9,13,11-2*s) if rear else (s*9.5,12,-11+s*2)
+            hock=(s*10,7,23-s*3) if rear else (s*11.5,6,-20+s*7.5)
             tag=('hind_' if rear else 'fore_')+n
             thigh=(rump if rear else ribs).joint(tag,x,y,z)
             wrist=thigh.joint('shin_'+tag,*knee)
@@ -163,6 +163,10 @@ def giant_matriarch():
         tail.beam('kit',p,q,w,w,lap=2.4,north='paw_spots',east='paw_spots',west='paw_spots',
                   up='paw_spots',south='paw_spots',down='milk')
     tail.box('milk',*chain[-1],9,9,9,rx=23,rz=-28,north='paw_spots')
+    rump.translate(0,0,5)
+    ribs.translate(0,0,-8)
+    for s,n in SIDES:
+        r.joints['hind_'+n].translate(0,0,-2.6*s)
     pride_steps(r)
     return r
 
@@ -174,12 +178,12 @@ def pride_steps(r):
         c=r.clip('walk' if walking else 'idle',1.42 if walking else 3.65,True)
         c.sway('croup',(2,4,2) if walking else (.7,.4,.4))
         c.sway('ribs',(-2,-6,-3) if walking else (1.9,1.2,.4),.12)
-        c.sway('mantle',(1,3,1.5),.33)
-        c.sway('face',(-1.6,5 if not walking else -2.5,2.1),.54)
+        c.sway('mantle',(1,5,1.5),.33,(0,0 if walking else 8,0))
+        c.sway('face',(-1.6,17 if not walking else -2.5,2.1),.18,(1,0 if walking else 5,0))
         c.sway('jaw',(-2.1,0,0),.51,(-9,0,0))
         c.sway('coronet',(2,1,1),.36)
         for i in range(9):
-            c.sway('tail_'+str(i),(3.1,4.37,-1.93),-i*.095)
+            c.sway('tail_'+str(i),(2.7,3.87,-1.73),-i*.095)
         for s,n in SIDES:
             c.sway('frill_'+n,(2,2*s,3*s),s*.09)
             c.sway('ear_'+n,(s*6,s*3,s*3),s*.17,cycles=2 if s==1 else 1)

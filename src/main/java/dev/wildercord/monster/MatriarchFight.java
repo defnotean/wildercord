@@ -1,11 +1,13 @@
 package dev.wildercord.monster;
 
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.LeapArc;
+import dev.wildercord.combat.StrikeField.Height;
 import static dev.wildercord.monster.GiantRules.Matriarch.*;
 
 import dev.wildercord.cast.ElementFx;
 import dev.wildercord.cast.Motes;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -43,8 +45,7 @@ final class MatriarchFight extends GiantFight {
 	private static final int CHILL_MOST = 80;
 	private static final ElementFx.Palette TINT = ElementFx.FROST;
 
-	/** Her marks on the snow: where something will land, the brighter edge of it, and rime. */
-	private final DustParticleOptions warn, bright, rime;
+	private @Nullable LeapArc leap;
 	private final BlockParticleOption snow;
 	/** Whether this is the move's second go roused, and whether her pounce found anyone. */
 	private boolean twice, landed;
@@ -71,9 +72,6 @@ final class MatriarchFight extends GiantFight {
 
 	MatriarchFight(WildMonster mob) {
 		super(mob, MEMORY);
-		this.warn = new DustParticleOptions(0x9AD8FF, 1.6F);
-		this.bright = new DustParticleOptions(0xF0FAFF, 2.0F);
-		this.rime = new DustParticleOptions(0xCFEFFF, 1.0F);
 		this.snow = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
 	}
 
@@ -246,12 +244,14 @@ final class MatriarchFight extends GiantFight {
 
 	private void pounce(ServerLevel level, int tell) {
 		landed = false;
+		leap = null;
+		aim = feet().add(dir.scale(hw() + POUNCE_NEAR));
 		pose(POUNCE, tell, tell + POUNCE_LEAP + 6);
 		MonsterMagic.sound(level, feet(), "monster_gloom_growl", 2.0F, 0.6F);
 		sound(level, feet(), SoundEvents.POWDER_SNOW_STEP, 1.6F, 0.6F);
 	}
 
-	/** Crouched with her haunches up, a ring on the snow follows her prey until it settles; then she leaps onto it. */
+	/** Her crown folds and the snow at the landing site rises, then freezes in place. */
 	private void pouncing(ServerLevel level, int t, @Nullable LivingEntity target) {
 		double r = POUNCE_RADIUS + hw() * 0.5;
 		if (t < tell) {
@@ -264,12 +264,9 @@ final class MatriarchFight extends GiantFight {
 				sound(level, aim, SoundEvents.POWDER_SNOW_BREAK, 1.6F, 0.7F);
 				sound(level, feet(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.6F);
 			}
-			if (t % 2 == 0) {
-				boolean locked = t >= tell - POUNCE_LOCK;
-				ring(level, aim, r, locked ? bright : warn, 20);
-				ring(level, aim, r * 0.5, rime, 8);
-				Vec3 way = flat(aim.subtract(feet()), dir);
-				line(level, feet(), way, hw() + 0.5, Math.max(hw() + 0.5, feet().distanceTo(aim) - r), rime, 1.2);
+			if (t == tell - POUNCE_LOCK || (t < tell - POUNCE_LOCK && t % 3 == 0)) {
+				Omen.HOARFROST.field(level, aim, 0, r, Height.FULL, color(),
+					t == tell - POUNCE_LOCK ? POUNCE_LOCK + POUNCE_LEAP : 3, false);
 			}
 			Vec3 feet = feet();
 			level.sendParticles(snow, feet.x, feet.y + 0.2, feet.z, 3, hw(), 0.1, hw(), 0.05);
@@ -278,15 +275,20 @@ final class MatriarchFight extends GiantFight {
 		int k = t - tell;
 		if (k == 0) {
 			from = feet();
+			if (Math.abs(aim.y - from.y) > 9 || aim.distanceToSqr(from) > 32 * 32) {
+				sprawl(level, TORN_TICKS);
+				return;
+			}
+			leap = new LeapArc(from, aim, LEAP_HEIGHT, POUNCE_LEAP);
 			MonsterMagic.sound(level, from, "monster_gloom_pounce", 2.2F, 0.6F);
 			sound(level, from, SoundEvents.POWDER_SNOW_BREAK, 2.0F, 0.6F);
 		}
 		if (k < POUNCE_LEAP) {
-			double f = (k + 1) / (double) POUNCE_LEAP;
-			Vec3 to = from.add(aim.subtract(from).scale(f)).add(0, LEAP_HEIGHT * 4 * f * (1 - f), 0);
-			mob.move(MoverType.SELF, to.subtract(feet()));
-			mob.setDeltaMovement(Vec3.ZERO);
-			mob.resetFallDistance();
+			if (leap == null || !leap.advance(level, mob, k + 1)) {
+				sound(level, feet(), SoundEvents.GLASS_BREAK, 1.81F, .72F);
+				sprawl(level, TORN_TICKS);
+				return;
+			}
 			Vec3 p = feet().add(0, mob.getBbHeight() * 0.5, 0);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, p.x, p.y, p.z, 6, hw() * 0.6, 0.3, hw() * 0.6, 0.02);
 			if (k == POUNCE_LEAP - 1) {
@@ -302,12 +304,13 @@ final class MatriarchFight extends GiantFight {
 		sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 0.8F);
 		sound(level, feet, SoundEvents.POWDER_SNOW_BREAK, 2.2F, 0.5F);
 		sound(level, feet, SoundEvents.GLASS_BREAK, 1.4F, 0.6F);
+		Omen.HOARFROST.field(level, feet, 0, r, Height.FULL, color(), 8, true);
 		ElementFx.frostImpact(level, feet.add(0, 0.3, 0), 2.0);
 		ElementFx.shatterRing(level, feet, r);
 		ElementFx.groundRing(level, feet, TINT.secondary(), 0.5, r + 0.5, 0.6, 12);
 		level.sendParticles(snow, feet.x, feet.y + 0.3, feet.z, 60, r * 0.5, 0.3, r * 0.5, 0.25);
 		for (LivingEntity e : preyAt(level, feet, r, 2.5)) {
-			if (first(e) && strike(level, e, POUNCE_HIT, feet, 0.9, 0.45)) {
+			if (first(e) && mob.hasLineOfSight(e) && strike(level, e, POUNCE_HIT, feet, 0.9, 0.45)) {
 				chill(e, 60);
 				landed = true;
 			}
@@ -356,10 +359,10 @@ final class MatriarchFight extends GiantFight {
 			if (target != null && t < tell - 3) {
 				turnToward(target.position().subtract(feet()), 20);
 			}
-			if (t % 2 == 0) {
-				arc(level, feet(), dir, SWIPE_RADIUS + hw(), SWIPE_ARC, warn, 14);
-				Vec3 start = feet().add(turned(side * SWIPE_ARC / 2).scale(SWIPE_RADIUS + hw()));
-				level.sendParticles(bright, start.x, start.y + 0.15, start.z, 3, 0.1, 0, 0.1, 0);
+			if (t == tell - 3 || (t < tell - 3 && t % 3 == 0)) {
+				// Two quarter steps carry her into the announced crescent.
+				Omen.CLAW.fan(level, feet().add(dir.scale(SWIPE_STEP * .5)), dir, 0,
+					SWIPE_RADIUS + hw(), SWIPE_ARC * .5, Height.FULL, color(), t == tell - 3 ? 5 : 3, false);
 			}
 			Vec3 paw = paw(side);
 			Motes.glows(level, paw, 2, 0.2, TINT.primary(), 0.3, 10, new Vec3(0, 0.02, 0), 0.02);
@@ -373,6 +376,8 @@ final class MatriarchFight extends GiantFight {
 		Vec3 feet = feet();
 		sound(level, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.6F);
 		sound(level, feet, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.6F + mob.getRandom().nextFloat() * 0.3F);
+		Omen.CLAW.fan(level, feet, dir, 0, SWIPE_RADIUS + hw(), SWIPE_ARC * .5,
+			Height.FULL, color(), 6, true);
 		ElementFx.slash(level, feet.add(0, mob.getBbHeight() * 0.5, 0), side > 0 ? UP : DOWN, dir, TINT.secondary(),
 			SWIPE_RADIUS + hw(), Math.toRadians(SWIPE_ARC), 1.0, 4, 8);
 		for (int i = 0; i <= 8; i++) {
@@ -380,7 +385,8 @@ final class MatriarchFight extends GiantFight {
 			level.sendParticles(ParticleTypes.SNOWFLAKE, p.x, p.y + 0.8, p.z, 3, 0.2, 0.3, 0.2, 0.03);
 		}
 		for (LivingEntity e : prey(level, SWIPE_RADIUS)) {
-			if (!high(e) && GiantRules.inArc(across(e), angleTo(e.position()), SWIPE_RADIUS, SWIPE_ARC) && first(e)
+			if (!high(e) && GiantRules.inArc(across(e), angleTo(e.position()), SWIPE_RADIUS, SWIPE_ARC)
+					&& mob.hasLineOfSight(e) && first(e)
 					&& strike(level, e, SWIPE_HIT, feet, 0.4, 0.2)) {
 				MonsterMagic.shove(e, right().scale(-side * 0.5));
 				chill(e, 25);
@@ -403,12 +409,8 @@ final class MatriarchFight extends GiantFight {
 		hold();
 		Vec3 feet = feet(), back = dir.reverse();
 		if (t < tell) {
-			if (t % 2 == 0) {
-				arc(level, feet, back, TAIL_RADIUS + hw(), TAIL_ARC, warn, 14);
-				arc(level, feet, back, (TAIL_RADIUS + hw()) * 0.6, TAIL_ARC, rime, 8);
-				Vec3 start = feet.add(turned(side * (180 - TAIL_ARC / 2)).scale(TAIL_RADIUS + hw()));
-				level.sendParticles(bright, start.x, start.y + 0.15, start.z, 3, 0.1, 0, 0.1, 0);
-			}
+			if (t == 0) groundSign().fan(level, feet, back, 0, TAIL_RADIUS + hw(), TAIL_ARC * .5,
+				Height.FLOOR, color(), tell + 1, false);
 			double lash = Math.sin(t * 0.9) * 40;
 			Vec3 tip = feet.add(turned(180 + lash).scale(hw() + 1.6)).add(0, 0.6, 0);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, tip.x, tip.y, tip.z, 2, 0.15, 0.15, 0.15, 0.01);
@@ -420,6 +422,8 @@ final class MatriarchFight extends GiantFight {
 		if (t != tell) {
 			return;
 		}
+		groundSign().fan(level, feet, back, 0, TAIL_RADIUS + hw(), TAIL_ARC * .5,
+			Height.FLOOR, color(), 6, true);
 		sound(level, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.45F);
 		sound(level, feet, SoundEvents.POWDER_SNOW_BREAK, 2.0F, 0.6F);
 		ElementFx.slash(level, feet.add(0, 0.5, 0), side > 0 ? DOWN : UP, back, TINT.secondary(),
@@ -427,7 +431,8 @@ final class MatriarchFight extends GiantFight {
 		Vec3 mid = feet.add(back.scale(hw() + TAIL_RADIUS * 0.5));
 		level.sendParticles(snow, mid.x, mid.y + 0.3, mid.z, 30, TAIL_RADIUS * 0.4, 0.2, TAIL_RADIUS * 0.4, 0.15);
 		for (LivingEntity e : prey(level, TAIL_RADIUS)) {
-			if (!high(e) && across(e) <= TAIL_RADIUS && GiantRules.Matriarch.behind(dot(e.position())) && first(e)
+			if (e.getY() - feet.y <= .62 && GiantRules.inArc(across(e), angleTo(e.position()) - 180,
+					TAIL_RADIUS, TAIL_ARC) && mob.hasLineOfSight(e) && first(e)
 					&& e.hurtServer(level, mob.damageSources().mobAttack(mob), TAIL_HIT)) {
 				Vec3 away = flat(e.position().subtract(feet), back).scale(0.3);
 				Vec3 fling = right().scale(-side * TAIL_THROW).add(away);
@@ -444,10 +449,7 @@ final class MatriarchFight extends GiantFight {
 		Vec3 feet = feet();
 		double r = HOWL_RADIUS + hw();
 		if (t < tell) {
-			if (t % 2 == 0) {
-				ring(level, feet, r, warn, 28);
-				ring(level, feet, r * (t + 1) / (double) tell, rime, 16);
-			}
+			if (t == 0) groundSign().field(level, feet, 0, r, Height.FULL, color(), tell + 1, false);
 			Motes.glows(level, head().add(0, 0.4, 0), 2, 0.3, TINT.secondary(), 0.3, 16, new Vec3(0, 0.06, 0), 0.02);
 			if (t == 6 || t == 14) {
 				MonsterMagic.sound(level, feet, "monster_gloom_ambient", 2.0F, 0.5F);
@@ -462,6 +464,7 @@ final class MatriarchFight extends GiantFight {
 		}
 		sound(level, feet, SoundEvents.POWDER_SNOW_BREAK, 2.2F, 0.5F);
 		sound(level, feet, SoundEvents.POLAR_BEAR_WARNING, 2.4F, 0.4F);
+		groundSign().field(level, feet, 0, r, Height.FULL, color(), 9, true);
 		ElementFx.gustRing(level, feet, r);
 		ElementFx.groundRing(level, feet, TINT.primary(), 1, r, 0.8, 16);
 		ElementFx.frostCreep(level, feet, r, 60);
@@ -504,10 +507,11 @@ final class MatriarchFight extends GiantFight {
 		hold();
 		Vec3 feet = feet(), mouth = mouth();
 		if (t < tell) {
-			if (t % 2 == 0) {
-				arc(level, feet, dir, BREATH_RADIUS + hw(), 2 * BREATH_SWEEP + BREATH_WIDTH, warn, 18);
-				Vec3 edge = turned(GiantRules.Matriarch.breathAngle(0, breathBack));
-				line(level, feet, edge, hw() + 0.5, BREATH_RADIUS + hw(), bright, 1.0);
+			if (t == 0) {
+				groundSign().fan(level, feet, dir, 0, BREATH_RADIUS + hw(), BREATH_SWEEP + BREATH_WIDTH * .5,
+					Height.FULL, color(), tell + 1, false);
+				Omen.ICE.fan(level, feet, turned(GiantRules.Matriarch.breathAngle(0, breathBack)),
+					0, BREATH_RADIUS + hw(), BREATH_WIDTH * .5, Height.FULL, color(), tell + 1, false);
 			}
 			Vec3 off = new Vec3(roll() - 0.5, roll() * 0.6, roll() - 0.5).scale(5);
 			Motes.seek(level, mouth.add(off), mouth, TINT.secondary(), 0.3, 14, 0.4);
@@ -532,9 +536,11 @@ final class MatriarchFight extends GiantFight {
 				sound(level, mouth, k % 8 == 0 ? SoundEvents.SNOW_GOLEM_SHOOT : SoundEvents.POWDER_SNOW_STEP, 1.6F, 0.5F);
 			}
 			if (k % BREATH_EVERY == 0) {
+				Omen.ICE.fan(level, feet, way, 0, BREATH_RADIUS + hw(),
+					BREATH_WIDTH * .5, Height.FULL, color(), BREATH_EVERY + 1, true);
 				for (LivingEntity e : prey(level, BREATH_RADIUS)) {
 					if (!high(e) && GiantRules.inArc(across(e), angleTo(e.position()) - angle, BREATH_RADIUS, BREATH_WIDTH)
-							&& e.hurtServer(level, mob.damageSources().freeze(), BREATH_HIT)) {
+							&& mob.hasLineOfSight(e) && e.hurtServer(level, mob.damageSources().freeze(), BREATH_HIT)) {
 						chill(e, 30);
 					}
 				}
@@ -554,6 +560,7 @@ final class MatriarchFight extends GiantFight {
 		Vec3 feet = feet();
 		if (t < tell) {
 			hold();
+			if (t == 0) groundSign().field(level, feet, 0, hw() + 1, Height.FLOOR, color(), tell, false);
 			level.sendParticles(snow, feet.x, feet.y + 0.3, feet.z, 6, hw(), 0.2, hw(), 0.08);
 			if (t == tell - 1) {
 				mob.giantState(WildMonster.VEILED, true);
@@ -573,7 +580,8 @@ final class MatriarchFight extends GiantFight {
 		if (t % 3 == 0) {
 			Vec3 now = feet();
 			level.sendParticles(snow, now.x, now.y + 0.1, now.z, 4, hw() * 0.5, 0, hw() * 0.5, 0.02);
-			level.sendParticles(rime, now.x, now.y + 0.1, now.z, 2, hw() * 0.4, 0, hw() * 0.4, 0);
+			Omen.CLAW.field(level, now.add(right().scale((t % 6 == 0 ? .43 : -.43) * hw())),
+				0, .63, Height.FLOOR, 0xDFFAFF, 10, true);
 			sound(level, now, SoundEvents.SNOW_STEP, 0.6F, 0.6F);
 		}
 		if (t % 10 == 5) {
@@ -595,7 +603,7 @@ final class MatriarchFight extends GiantFight {
 		sound(level, feet, SoundEvents.POWDER_SNOW_BREAK, 2.0F, 0.6F);
 	}
 
-	/** Risen out of the snow low and coiled, the line she'll run marked; then she runs it, and a wall in the way stops her hard. */
+	/** Risen out of the snow low and coiled, she raises a wake of crusted ice. Running into a wall leaves her exposed. */
 	private void lunging(ServerLevel level, int t, @Nullable LivingEntity target) {
 		Vec3 feet = feet();
 		double length = LUNGE_SPEED * LUNGE_TICKS + hw();
@@ -608,12 +616,9 @@ final class MatriarchFight extends GiantFight {
 			if (t == tell - 4) {
 				sound(level, feet, SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.7F);
 			}
-			if (t % 2 == 0) {
-				line(level, feet, lungeWay, hw(), length, t >= tell - 4 ? bright : warn, 1.0);
-				Vec3 side = new Vec3(-lungeWay.z, 0, lungeWay.x).scale(LUNGE_CATCH + hw() * 0.5);
-				line(level, feet.add(side), lungeWay, hw(), length, rime, 1.6);
-				line(level, feet.subtract(side), lungeWay, hw(), length, rime, 1.6);
-			}
+			if (t == tell - 4 || (t < tell - 4 && t % 3 == 0))
+				groundSign().path(level, feet, feet.add(lungeWay.scale(length)), LUNGE_CATCH + hw(),
+					Height.FULL, color(), t == tell - 4 ? LUNGE_TICKS + 4 : 3, false);
 			return;
 		}
 		int k = t - tell;
@@ -626,8 +631,9 @@ final class MatriarchFight extends GiantFight {
 			step(lungeWay.scale(LUNGE_SPEED));
 			Vec3 now = feet();
 			level.sendParticles(snow, now.x, now.y + 0.3, now.z, 8, hw(), 0.2, hw(), 0.15);
+			if (k % 2 == 0) Omen.CLAW.field(level, now, 0, LUNGE_CATCH + hw(), Height.FULL, color(), 4, true);
 			for (LivingEntity e : preyAt(level, now, LUNGE_CATCH + hw(), 2)) {
-				if (first(e) && strike(level, e, LUNGE_HIT, now.subtract(lungeWay.scale(2)), 1.0, 0.45)) {
+				if (mob.hasLineOfSight(e) && first(e) && strike(level, e, LUNGE_HIT, now.subtract(lungeWay.scale(2)), 1.0, 0.45)) {
 					chill(e, 40);
 				}
 			}
@@ -677,6 +683,7 @@ final class MatriarchFight extends GiantFight {
 
 	private void hang(ServerLevel level, Vec3 at) {
 		icicles.add(new Icicle(at, mob.tickCount + ICICLE_FALL));
+		Omen.CRYSTAL.field(level, at, 0, ICICLE_RADIUS, Height.FULL, color(), ICICLE_FALL + 1, false);
 		sound(level, at.add(0, 6, 0), SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.8F + mob.getRandom().nextFloat() * 0.4F);
 	}
 
@@ -686,9 +693,6 @@ final class MatriarchFight extends GiantFight {
 			Vec3 at = icicle.at();
 			int due = icicle.falls() - mob.tickCount;
 			if (due > 0) {
-				if (due % 2 == 0) {
-					ring(level, at, ICICLE_RADIUS, due <= 5 ? bright : warn, 12);
-				}
 				if (due % 2 == 1) {
 					// Hanging high, then dropping fast in its last ticks.
 					double f = due / (double) ICICLE_FALL;
@@ -700,6 +704,7 @@ final class MatriarchFight extends GiantFight {
 				continue;
 			}
 			it.remove();
+			groundSign().field(level, at, 0, ICICLE_RADIUS, Height.FULL, color(), 7, true);
 			ElementFx.shards(level, at.add(0, 0.3, 0), ICICLE_RADIUS, 10);
 			ElementFx.frostImpact(level, at.add(0, 0.3, 0), 1.0);
 			sound(level, at, SoundEvents.GLASS_BREAK, 1.6F, 0.7F + mob.getRandom().nextFloat() * 0.3F);
@@ -722,13 +727,12 @@ final class MatriarchFight extends GiantFight {
 			sound(level, feet, SoundEvents.POLAR_BEAR_WARNING, 2.4F, 0.4F);
 		}
 		if (t < 10) {
-			if (t % 2 == 0) {
-				ring(level, feet, ROAR_RADIUS + hw(), warn, 28);
-			}
+			if (t == 0) groundSign().field(level, feet, 0, ROAR_RADIUS + hw(), Height.FULL, color(), 11, false);
 			Motes.glows(level, head(), 3, 0.5, TINT.secondary(), 0.4, 16, new Vec3(0, 0.08, 0), 0.04);
 			return;
 		}
 		if (t == 10) {
+			groundSign().field(level, feet, 0, ROAR_RADIUS + hw(), Height.FULL, color(), 8, true);
 			sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 1.6F, 0.7F);
 			sound(level, feet, SoundEvents.GLASS_BREAK, 2.0F, 0.5F);
 			ElementFx.shatterRing(level, feet, ROAR_RADIUS + hw());
