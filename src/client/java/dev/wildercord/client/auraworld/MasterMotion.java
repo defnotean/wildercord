@@ -180,7 +180,14 @@ public final class MasterMotion {
 		// Locomotion: idle breathing, crossed into the walk as it covers ground.
 		MasterRig.Pose loco = rig.sample(rig.clip("idle"), state.ageInTicks / 20F, rig.newPose());
 		float moving = Mth.clamp(state.walkAnimationSpeed * 2F, 0, 1);
-		if (moving > 0) {
+		var discipline = SchoolGuard.school(state.method);
+		var blade = MasterBlade.ARSENAL.get(state.method);
+		SchoolGuard.Ready ready = null;
+		if (discipline != null && blade != null && state.drawn > .5F) {
+			ready = SchoolGuard.stance(rig, loco, state.method, discipline, state.ageInTicks,
+				state.walkAnimationPos, moving, state.guard);
+			SchoolGuard.wield(rig, loco, blade, ready, 0);
+		} else if (moving > 0) {
 			MasterRig.Clip walk = rig.clip("walk");
 			MasterRig.Pose step = rig.sample(walk, state.walkAnimationPos / STRIDE * walk.length(), rig.newPose());
 			MasterRig.blend(loco, step, moving, loco);
@@ -283,6 +290,8 @@ public final class MasterMotion {
 		MasterRig.Pose drawn = pose.copy();
 		drawn.preRotate(rig.head, new Quaternionf().rotateY(yaw).rotateX(-pitch));
 		lag(rig, track, pose, drawn, now, state, left, moving);
+		if (ready != null && code == 0 && !dying && !stagger && track.fadeFrom == null && track.tail == null)
+			SchoolGuard.wield(rig, drawn, blade, ready, 0);
 		boolean out = state.drawn > 0.5F;
 		drawn.scale(rig.sword, out ? 1 : 0);
 		drawn.scale(rig.sheathHilt, out ? 0 : 1);
