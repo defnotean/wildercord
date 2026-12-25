@@ -67,7 +67,7 @@ public final class MasterReelTest implements FabricClientGameTest {
             c.runOnClient(mc -> {
                 MastersNpcCaptureProbe.configure(mc);
                 if(!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-                mc.options.fov().set(44);
+                mc.options.fov().set(41);
             });
             c.waitTicks(16);
             world.getConnection().waitForChunksRender();
@@ -100,7 +100,7 @@ public final class MasterReelTest implements FabricClientGameTest {
             default -> -5.83;
         };
         double x=school==MastersRules.GALE?1.06:0;
-        Vec3 camera=origin.add(side,1.55,6.4),focus=origin.add(x,1.41,1.12);
+        Vec3 camera=origin.add(side,1.55,6.4),focus=origin.add(x,1.73,1.12);
         Vec3 look=focus.subtract(camera.add(0,observer.getEyeHeight(),0));
         float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
@@ -138,7 +138,8 @@ public final class MasterReelTest implements FabricClientGameTest {
         });
         c.waitTicks(3);
         int accepted=-1;
-        for(int n=0;n<combo.duration()+26;n++) {
+        int last=-1;
+        for(int n=0;n<combo.duration()+52;n++) {
             if(n==12) w.getServer().runOnServer(server -> {
                 master.setNoAi(false);
                 master.mobInteract(target,InteractionHand.MAIN_HAND);
@@ -169,9 +170,11 @@ public final class MasterReelTest implements FabricClientGameTest {
             },15);
             c.takeScreenshot(TestScreenshotOptions.of("motion_"+id+"_"+String.format(java.util.Locale.ROOT,"%03d",frame))
                 .disableCounterPrefix());
+            last=active;
             if(active==combo.duration()-1) break;
         }
         check(accepted>=0,id+" did not attack");
+        check(last==combo.duration()-1,id+" filmed only through "+last);
         System.out.println("SWORD_REEL "+id+" "+accepted+" "+combo.key()+" "+combo.duration()
             +" "+java.util.Arrays.toString(combo.impacts()));
     }

@@ -166,6 +166,215 @@ final class MasterFlourish {
         }
     }
 
+    /** Carve the arc as the blade crosses it. Inputs are sockets from
+     * the solved stroke, so even a low sweeping thrust can leave tracks.
+     * The mark belongs to the movement, not a billboard in front of it. */
+    private void engrave(SchoolCadence style,Trace trace,float time) {
+        var frames=trace.history;
+        if(frames.isEmpty()) return;
+        float age=Math.max(0,trace.impact);
+        float fade=1-Mth.clamp((age-.63F)/3.1F,0,1);
+        if(fade<=0) return;
+        for(int i=0;i<frames.size();i++) {
+            float a=(i+.5F)/frames.size();
+            float light=fade*(.14F+.81F*a);
+            Matrix4f from=frames.get(i),to=i+1<frames.size()?frames.get(i+1):sword;
+            Vector3f u=along(from,reach),v=along(to,reach);
+            if(u.distanceSquared(v)<.06F) continue;
+            var mid=new Vector3f(u).lerp(v,.5F);
+            float r=i*2.399963F;
+            float s=Mth.sin(r),c=Mth.cos(r);
+            switch(style) {
+                case EMBER -> {
+                    // A saw-toothed bank of flame streaming upwards.
+                    float h=6+9*a+4*s;
+                    var curl=new Vector3f(mid).add(2*c,h*.57F+age,.86F*s);
+                    var end=new Vector3f(mid).add(5*s,h+age*2,2*c);
+                    quad(u,v,curl,curl,0xff4c12,light*.92F,light*.51F);
+                    streak(mid,curl,1.96F*a,1.1F*a,0xff9724,light);
+                    streak(curl,end,1.3F*a,.03F,0xff4411,light*.75F);
+                    jewel(new Vector3f(end).add(c,2.57F,s),.47F,.91F,0xffc640,light);
+                }
+                case GALE -> {
+                    // Paired air currents cross above and below the edge.
+                    for(int sign:new int[]{-1,1}) {
+                        float p=sign*5+age*sign*2;
+                        float t=5.4F*i/frames.size(),next=5.4F*(i+1)/frames.size();
+                        var left=along(from,reach+Mth.sin(t)*p).add(0,Mth.cos(t)*p,0);
+                        var right=along(to,reach+Mth.sin(next)*p).add(0,Mth.cos(next)*p,0);
+                        streak(left,right,.45F*a,.55F*a,0x90ffe5,light);
+                        if(i%3==1) streak(left,along(to,reach-6),.77F*a,.05F,0xbbffef,light*.64F);
+                    }
+                }
+                case STONE -> {
+                    // Short separated slabs. Chips break away at the joint.
+                    var p=new Vector3f(u).lerp(v,.12F);
+                    var q=new Vector3f(v).lerp(u,.13F);
+                    float depth=9+11*a+6*s;
+                    var b=along(from,reach-depth);
+                    var d=along(to,reach-depth+3*c);
+                    quad(p,q,d,b,0xb7532a,.73F*light,.21F*light);
+                    streak(p,q,1.16F,.86F,0xffbd67,light);
+                    streak(p,b,.49F,.04F,0xf6a952,light);
+                    float k=1.5F+age*2.2F;
+                    var flint=new Vector3f(mid).add(k*c,3+k*1.5F,5*s);
+                    shard(flint,new Vector3f(c*2,3.1F+1.74F*s,1),1.1F+a,0xa35028,0xf69744,light);
+                }
+                case RIME -> {
+                    if(i%2==0) {
+                        float angle=i*TAU/frames.size();
+                        var axis=new Vector3f(Mth.cos(angle)*6,7+5*s,Mth.sin(angle)*6);
+                        shard(along(from,reach-7+age*2),axis,1.34F,0x147cda,0xcdfdff,light);
+                    }
+                    streak(u,v,.31F,.57F,0xefedff,light*.79F);
+                }
+                case THUNDER -> {
+                    var kink=new Vector3f(mid).add(4*s,6*c,5*s);
+                    bolt(u,kink,light);
+                    bolt(kink,v,light);
+                    if(i%2==0) {
+                        var fork=new Vector3f(kink).add(7*c,8*s,5);
+                        bolt(kink,fork,light*.81F);
+                        bolt(fork,new Vector3f(fork).add(2*c,4,-5),light*.49F);
+                    }
+                }
+                case VERDANT -> {
+                    var stem=along(from,reach-9);
+                    streak(stem,along(to,reach-9),.74F,.64F,0x54ac39,light);
+                    var petal=new Vector3f(mid).add(3*c,age*1.2F+2*s,4*s);
+                    var tip=new Vector3f(petal).add(6*c,6+age*2,4*s);
+                    streak(stem,petal,.04F,1.87F,i%2==0?0x77d437:0x318554,light);
+                    streak(petal,tip,1.87F,.05F,0xb7f454,light);
+                    streak(petal,new Vector3f(tip).add(2*s,2,c),.25F,.04F,0xfaff97,light);
+                }
+                case HOLLOW -> {
+                    if(i%3==0) {
+                        // Floating empty diamonds cut across the void.
+                        var low=along(from,reach-16);
+                        var far=new Vector3f(mid).add(c*6,3+s*6,3*c);
+                        var near=new Vector3f(mid).sub(c*6,3+s*6,3*c);
+                        var peak=along(to,reach+4);
+                        streak(near,low,.6F,.04F,0xe27cff,light);
+                        streak(far,low,.6F,.04F,0x7232f9,light);
+                        streak(near,peak,.6F,.1F,0x9526e7,light);
+                        streak(far,peak,.6F,.1F,0xff8ff6,light);
+                    }
+                }
+                case STARLIT -> {
+                    float f=reach+age*1.6F;
+                    var here=along(from,f+5*s);
+                    var next=along(to,f+5*Mth.sin(r+2.399963F));
+                    streak(here,next,.19F,.23F,0xb49cff,light);
+                    if(i%2==1) {
+                        jewel(here,.91F,4.2F,0xfff7be,light);
+                        var ray=new Vector3f(3,0,2*s);
+                        streak(new Vector3f(here).sub(ray),new Vector3f(here).add(ray),.35F,.21F,0xffd396,light);
+                    }
+                }
+                case HOURGLASS -> {
+                    // Like the marks around a pocket watch, with repeated
+                    // images of the sword hand counting the quarter hours.
+                    boolean quarter=i%3==0;
+                    streak(along(from,reach+2),along(from,quarter?8:reach-4),
+                        quarter?.82F:.51F,.18F,quarter?0xffeaa9:0xffae42,light);
+                    if(quarter) jewel(u,1.13F,1.67F,0xffc466,light);
+                    streak(u,v,.26F,.26F,0xb3834b,light);
+                }
+                case CRIMSON -> {
+                    // Three torn streamers. Barbs point against the cut.
+                    if(i%2==1) {
+                        var barb=along(from,reach-15);
+                        streak(v,barb,1.35F,.06F,0xff102d,light);
+                        var end=along(from,reach+5);
+                        streak(v,end,1,.03F,0xfb2337,light);
+                        jewel(end.sub(s,1+age*age*1.5F,2*c),.7F,1.35F,0xff0734,light);
+                    }
+                }
+                case TIDE -> {
+                    var foam=new Vector3f(mid).add(3*s,3+4*c+age*1.7F,2*c);
+                    streak(u,foam,1.28F,.78F,0x49cdff,light);
+                    streak(foam,v,.76F,.52F,0xdefeff,light);
+                    if(i%3==1) {
+                        var crest=new Vector3f(foam).add(c*7,4+age,5*s);
+                        var hook=new Vector3f(crest).add(s*4,-2.2F,c*3);
+                        streak(foam,crest,1.65F,.72F,0x0a8bff,light);
+                        streak(crest,hook,.73F,.13F,0x9affff,light);
+                        jewel(hook.add(1,3,c),.83F,.83F,0xb9fffd,light);
+                    }
+                }
+                case IRON -> {
+                    // One hard white bevel and twin engraved fuller lines.
+                    streak(u,v,.96F,.88F,0xffefdc,light);
+                    for(int j=1;j<=2;j++)
+                        streak(along(from,reach-4*j),along(to,reach-4*j),.27F,.24F,0xb5c1df,light);
+                    var end=new Vector3f(mid).add(12*c,6+5*s+age,8*s);
+                    streak(mid,end,.56F,.02F,i%2==0?0xfd8023:0xffce72,light);
+                }
+                case DUNE -> {
+                    for(int j=0;j<5;j++) {
+                        var sand=along(from,reach+6-3*j);
+                        sand.add(2*s*j+age*2,c*j-1.35F*age*age,2*c*j);
+                        var wind=new Vector3f(sand).add(-3-j,s*1.15F,c*4);
+                        streak(sand,wind,.59F,.11F,j%2==0?0xffcb80:0xd98734,light);
+                    }
+                }
+                case ECHO -> {
+                    if(i%4==1) {
+                        var axis=new Vector3f(mid).sub(along(from,0)).normalize();
+                        var x=new Vector3f(axis).cross(0,1,0);
+                        if(x.lengthSquared()<.01F) x.set(1,0,0);
+                        x.normalize();
+                        var y=new Vector3f(axis).cross(x);
+                        var center=along(from,reach-4+age*2);
+                        float size=10+age*5-4*a;
+                        var last=new Vector3f(center).fma(size,x);
+                        for(int j=1;j<=18;j++) {
+                            var next=new Vector3f(center).fma(size*Mth.cos(j*TAU/18),x).fma(size*Mth.sin(j*TAU/18),y);
+                            streak(last,next,.56F,.39F,0x55f9dc,light);
+                            last=next;
+                        }
+                    }
+                }
+                case DAWN -> {
+                    var ray=along(from,reach+(i%2==1?12:5)+age*2);
+                    streak(along(from,reach-8),ray,1.42F,.04F,0xffcb4d,light);
+                    if(i%2==1) {
+                        streak(u,ray,.74F,.01F,0xfffeed,light);
+                        jewel(ray,.6F,1.59F,0xf3ebbe,light);
+                    }
+                }
+                case VENOM -> {
+                    for(int sign:new int[]{-1,1}) {
+                        float t=i*.96F+age*.72F+time*.09F;
+                        var near=along(from,reach-7+sign*7*Mth.sin(t)).add(0,sign*5*Mth.cos(t),0);
+                        var far=along(to,reach-7+sign*7*Mth.sin(t+.96F)).add(0,sign*5*Mth.cos(t+.96F),0);
+                        int color=sign<0?0xbe4eeb:0xbcfa3a;
+                        streak(near,far,.86F,.81F,color,light);
+                        if(i%3==2) jewel(near.sub(0,1+age*age,0),.97F,1.61F,color,light);
+                    }
+                }
+            }
+        }
+    }
+
+    private void bolt(Vector3f a,Vector3f b,float alpha) {
+        streak(a,b,1.12F,.82F,0xffaa16,alpha*.72F);
+        streak(a,b,.52F,.28F,0xfffbd3,alpha);
+    }
+
+    private void shard(Vector3f center,Vector3f axis,float width,int dark,int light,float alpha) {
+        var top=new Vector3f(center).add(axis);
+        var base=new Vector3f(center).fma(-.61F,axis);
+        var p=new Vector3f(center).add(width,0,0);
+        var q=new Vector3f(center).sub(width,0,0);
+        var r=new Vector3f(center).add(0,0,width);
+        var s=new Vector3f(center).sub(0,0,width);
+        quad(top,p,base,r,dark,alpha,alpha*.62F);
+        quad(top,r,base,q,light,alpha,alpha*.74F);
+        quad(top,q,base,s,dark,alpha,alpha*.41F);
+        quad(top,s,base,p,light,alpha,alpha*.46F);
+    }
+
     private static float loop(float phase) { return phase-(float)Math.floor(phase); }
 
     private void draw(SchoolCadence style,Trace trace,float time,boolean quiet) {
@@ -173,6 +382,7 @@ final class MasterFlourish {
         float bright=.45F+.44F*power;
         float p=time*.076F;
         int count=quiet?2:power>.48F?9:5;
+        if(!quiet && !MagicQuality.reducedFlash) engrave(style,trace,time);
         switch(style) {
             case EMBER -> {
                 wake(trace,0xe44413,0xffe671,16,.97F);
@@ -197,7 +407,7 @@ final class MasterFlourish {
                 }
             }
             case STONE -> {
-                wake(trace,0xc05628,0xffbc54,21,1);
+                if(quiet || MagicQuality.reducedFlash) wake(trace,0xb16b43,0xffc062,13,1);
                 for(int i=0;i<count;i++) {
                     float angle=.92F*i+p*.54F;
                     var at=at(8+loop(.36F*i)*31,Mth.sin(angle)*6,Mth.cos(angle)*4);
@@ -215,7 +425,7 @@ final class MasterFlourish {
                 }
             }
             case RIME -> {
-                wake(trace,0x61baff,0xf3ffff,9,.94F);
+                wake(trace,0x61baff,0xf3ffff,7,.76F);
                 // A six-spoked snowflake turns perpendicular to the needle.
                 for(int j=0;j<6;j++) {
                     float a=p*.39F+j*TAU/6;
@@ -229,7 +439,7 @@ final class MasterFlourish {
                 halo(35,2.5F+1.7F*power,p*.39F,TAU,.12F,0x87dbff,.65F,6);
             }
             case THUNDER -> {
-                wake(trace,0xffbf12,0xffffbf,6,1.08F);
+                wake(trace,0x9666e7,0xffcb46,4,.84F);
                 for(int s : new int[]{1,-1}) {
                     var last=at(3,s*3,0);
                     float jitter=(float)Math.floor(time/2)*2.4F;
@@ -279,7 +489,7 @@ final class MasterFlourish {
             }
 
             case HOURGLASS -> {
-                wake(trace,0xe19539,0xffecab,13,.89F);
+                wake(trace,0xe19539,0xffecab,8,.76F);
                 // A face parallel to the flat, with two ticking hands.
                 for(int side : new int[]{1,-1}) {
                     for(int i=0;i<12;i++) {
@@ -312,7 +522,7 @@ final class MasterFlourish {
                 }
             }
             case IRON -> {
-                wake(trace,0x8a85a1,0xffe6bb,19,.98F);
+                wake(trace,0x63717b,0xfde1bc,9,.81F);
                 // Opposed cutting glints, then two sprays of sparks from the edge.
                 for(int s : new int[]{1,-1}) {
                     float t=loop(time*.018F+s*.23F);
@@ -326,7 +536,7 @@ final class MasterFlourish {
                 }
             }
             case DUNE -> {
-                wake(trace,0xe98439,0xffdfa6,12,.95F);
+                wake(trace,0xe98439,0xffdfa6,5,.71F);
                 for(int i=0;i<count+4;i++) {
                     float t=loop(i*.29F+time*.021F);
                     float a=p+.8F*i;
@@ -354,7 +564,7 @@ final class MasterFlourish {
                 }
             }
             case VENOM -> {
-                wake(trace,0x66bc19,0xe4ff55,9,1);
+                wake(trace,0x7036ad,0xcbff46,4,.58F);
                 for(int s : new int[]{1,-1}) {
                     Vector3f prev=null;
                     float t=loop(time*.023F+s*.25F);
