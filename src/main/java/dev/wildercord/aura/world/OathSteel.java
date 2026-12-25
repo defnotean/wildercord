@@ -22,7 +22,7 @@ import org.joml.Vector3f;
  * tracks, regardless of a player's resource packs. No client classes or
  * client-supplied positions participate in contact.
  */
-final class OathSteel {
+public final class OathSteel {
     private static final Map<OathForm.House,OathSteel> ARMORY=new ConcurrentHashMap<>();
     private static final int[] BOX={0,1,3,2, 4,6,7,5, 0,4,5,1, 2,3,7,6, 0,2,6,4, 1,5,7,3};
     private static final float DEG=(float)Math.PI/180;
@@ -106,8 +106,24 @@ final class OathSteel {
         return new Mesh(points,index,List.copyOf(path));
     }
 
-    private OathSteel(OathForm.House house){
-        var list=resource("models/entity/overhaul/"+house.model+".geo.json")
+    private static OathSteel armament(OathForm.House house){
+        Map<Integer,List<String>> manifest=new HashMap<>();
+        int n=house==OathForm.House.BASTION?19:18;
+        for(int id=1;id<=n;id++){
+            var form=new OathForm(house,id);
+            var parts=new ArrayList<String>();
+            for(int i=0;i<form.strokes();i++){
+                var part=form.bone(i);
+                if(part!=null && !parts.contains(part))parts.add(part);
+            }
+            if(!parts.isEmpty())manifest.put(id,parts);
+        }
+        return new OathSteel(house.model,manifest);
+    }
+
+    /** Register only the surfaces that can make damaging contact. */
+    public OathSteel(String model,Map<Integer,List<String>> manifest){
+        var list=resource("models/entity/overhaul/"+model+".geo.json")
             .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
         var pivots=new HashMap<String,Vector3f>();
         var parents=new HashMap<String,String>();
@@ -119,15 +135,12 @@ final class OathSteel {
             if(b.has("parent"))parents.put(key,b.get("parent").getAsString());
             bones.put(key,b);
         }
-        var anim=resource("animations/entity/overhaul/"+house.model+".animation.json").getAsJsonObject("animations");
-        int n=house==OathForm.House.BASTION?19:18;
-        for(int id=1;id<=n;id++){
-            var form=new OathForm(house,id);
-            var tracks=anim.getAsJsonObject("animation."+house.model+".m"+id).getAsJsonObject("bones");
+        var anim=resource("animations/entity/overhaul/"+model+".animation.json").getAsJsonObject("animations");
+        for(var entry:manifest.entrySet()){
+            int id=entry.getKey();
+            var tracks=anim.getAsJsonObject("animation."+model+".m"+id).getAsJsonObject("bones");
             Map<String,Track> clip=new HashMap<>();
-            for(int i=0;i<form.strokes();i++){
-                String name=form.bone(i);
-                if(name==null)continue;
+            for(String name:entry.getValue()){
                 var chain=new ArrayList<String>();
                 for(String node=name;node!=null;node=parents.get(node)){
                     chain.add(0,node);
@@ -143,12 +156,16 @@ final class OathSteel {
         }
     }
 
-    static OathSteel forHouse(OathForm.House house){return ARMORY.computeIfAbsent(house,OathSteel::new);}
+    static OathSteel forHouse(OathForm.House house){return ARMORY.computeIfAbsent(house,OathSteel::armament);}
 
     Matrix4f joint(OathForm form,int i,float yaw,float seconds){
+        return joint(form.move(),form.bone(i),yaw,seconds);
+    }
+
+    private Matrix4f joint(int clip,String group,float yaw,float seconds){
         var basis=new Matrix4f().rotateY((180-yaw)*DEG).scale(1F/16);
-        var tracks=clips.get(form.move());
-        for(String name:metal.get(form.bone(i)).lineage)tracks.get(name).apply(basis,seconds);
+        var tracks=clips.get(clip);
+        for(String name:metal.get(group).lineage)tracks.get(name).apply(basis,seconds);
         return basis;
     }
 
@@ -172,11 +189,15 @@ final class OathSteel {
     BladeSweep sweep(OathForm form,int tell,int stroke,int age,float yaw,Vec3 delta) {
         int start=form.start(tell,stroke);
         if(age<=start || age>start+form.span())throw new IllegalArgumentException("Outside a stroke");
-        Mesh mesh=metal.get(form.bone(stroke));
+        return sweep(form.move(),form.bone(stroke),yaw,form.time(age-1,tell),form.time(age,tell),delta);
+    }
+
+    public BladeSweep sweep(int clip,String group,float yaw,float before,float after,Vec3 delta) {
+        Mesh mesh=metal.get(group);
         var poses=new ArrayList<Matrix4f>(13);
         for(int sample=0;sample<=12;sample++){
             float u=sample/12F;
-            Matrix4f m=joint(form,stroke,yaw,form.time(age-1+u,tell));
+            Matrix4f m=joint(clip,group,yaw,before+u*(after-before));
             m.translateLocal((float)delta.x*u,(float)delta.y*u,(float)delta.z*u);
             poses.add(m);
         }

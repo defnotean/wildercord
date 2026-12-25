@@ -157,3 +157,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d7c69a1ddebda0e9daf2f3c644cd0a9e930a3dc5` | regalia-gallery | passed | 88 | `1de7dc94-1353-4cfc-bfc1-09146cd237f1` |
 | `6df4bf92d0883cfdab4cc999ad12c626d4d2b4de` | regalia-gallery | passed | 148 | `1aedd2d8-29f4-481e-bdb6-be2719d0f7f0` |
 | `6df4bf92d0883cfdab4cc999ad12c626d4d2b4de` | omen-gallery | passed | 111 | `a56b799d-5593-4497-9047-6821aa5f114a` |
+| `15621ebe83677567ebd9614d89c85d8ad478cb9c` | zweihander-forms | passed | 124 | `3e045b06-1457-44d7-8e4b-cf52cd436aae` |
+| `15621ebe83677567ebd9614d89c85d8ad478cb9c` | glaive-forms | passed | 98 | `01974627-5d59-457b-848e-6309f63edf43` |
+| `15621ebe83677567ebd9614d89c85d8ad478cb9c` | redoubt-forms | failed | 81 | `15e9e418-bc9c-4a91-94c6-2007de61cb0d` |
+| `15621ebe83677567ebd9614d89c85d8ad478cb9c` | standard-forms | passed | 71 | `7c23caa0-3068-4a84-9757-43866c3d5636` |
+| `15621ebe83677567ebd9614d89c85d8ad478cb9c` | oathbound-knights | passed | 183 | `7c7239d8-82ed-4b97-b27c-bcf81d7f08a8` |

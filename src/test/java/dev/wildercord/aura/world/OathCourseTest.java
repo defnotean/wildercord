@@ -5,6 +5,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OathCourseTest {
+    @Test void shieldReboundsBetweenDistinctFlanks(){
+        var form=new OathForm(OathForm.House.BASTION,15);
+        double[][] line={{-1.6,4.32},{-.2,5.8},{1.8,3.45}};
+        for(int i=0;i<3;i++){
+            var path=OathGround.spell(form,i);
+            assertTrue(path.hits(line[i][0],line[i][1],0,false));
+            assertFalse(path.hits(-line[i][0],line[i][1],0,i==1));
+        }
+    }
+
     @Test void everyStrikeIsEitherAnActualWeaponOrAWarnedSpell(){
         int magic=0,arms=0;
         for(var house:OathForm.House.values()){

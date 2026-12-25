@@ -52,6 +52,11 @@ public final class BeastRig {
     /** Project the future pose from the same animation that will play. */
     public void echo(PoseStack stack,SubmitNodeCollector collector,float yaw,float size,
                      String clip,float seconds,int argb) {
+        echo(stack,collector,yaw,size,clip,seconds,argb,null,0);
+    }
+
+    public void echo(PoseStack stack,SubmitNodeCollector collector,float yaw,float size,
+                     String clip,float seconds,int argb,String edge,int steel) {
         if(rig==null) rig=BedrockGeoRig.load(geo,animation);
         var mesh=rig;
         stack.pushPose();
@@ -59,8 +64,8 @@ public final class BeastRig {
         float unit=size/16;
         stack.scale(unit,unit,unit);
         collector.order(3).submitCustomGeometry(stack,RenderTypes.entityTranslucent(skin),
-            (pose,buffer)->mesh.poseAndSubmit(prefix+clip,seconds,null,0,0,pose,buffer,
-                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,argb));
+            (pose,buffer)->mesh.intent(prefix+clip,seconds,pose,buffer,
+                LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,argb,edge,steel));
         stack.popPose();
     }
 

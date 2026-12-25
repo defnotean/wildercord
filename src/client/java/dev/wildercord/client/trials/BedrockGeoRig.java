@@ -450,13 +450,28 @@ public final class BedrockGeoRig {
 		submit(stack, consumer, light, overlay, color);
 	}
 
-	private void submit(PoseStack stack, VertexConsumer consumer, int light, int overlay, int color) {
+	/** One projected strike. Keep the attacking surface legible through
+	 * the fainter body without drawing the whole rig a second time. */
+	public synchronized void intent(
+		String clip, float seconds, PoseStack.Pose rootPose, VertexConsumer consumer,
+		int light, int overlay, int tint, String strikingPart, int steel
+	) {
+		poseClip(clip, seconds, null, 0, 0);
+		scratchStack.last().pose().set(rootPose.pose());
+		scratchStack.last().normal().set(rootPose.normal());
 		for (BoneNode root : roots) {
-			drawBone(root, stack, consumer, light, overlay, color);
+			drawBone(root, scratchStack, consumer, light, overlay, tint, strikingPart, steel);
 		}
 	}
 
-	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int color) {
+	private void submit(PoseStack stack, VertexConsumer consumer, int light, int overlay, int color) {
+		for (BoneNode root : roots) {
+			drawBone(root, stack, consumer, light, overlay, color, null, 0);
+		}
+	}
+
+	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
+		int color = node.name.equals(strikingPart) ? steel : tint;
 		int off = node.index * 3;
 		stack.pushPose();
 		try {
@@ -473,7 +488,7 @@ public final class BedrockGeoRig {
 				consumer.addVertex(pose, quad.x3, quad.y3, quad.z3).setColor(color).setUv(quad.u1, quad.v0).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
 			}
 			for (BoneNode child : node.children) {
-				drawBone(child, stack, consumer, light, overlay, color);
+				drawBone(child, stack, consumer, light, overlay, tint, strikingPart, steel);
 			}
 		} finally {
 			stack.popPose();

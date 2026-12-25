@@ -17,9 +17,9 @@ public final class DrillBastionTest extends OathGallery {
         attempt(13,0,"anvil_drop",0,3.2);
         attempt(14,0,"cross_guard_counter_1",0,2.21);
         attempt(14,1,"cross_guard_counter_2",0,3.14);
-        attempt(15,0,"shield_ricochet_1",-1.6,4.32);
+        attempt(15,0,"shield_ricochet_1",1.6,4.32);
         attempt(15,1,"shield_ricochet_2",0.2,5.8);
-        attempt(15,2,"shield_ricochet_3",1.8,3.45);
+        attempt(15,2,"shield_ricochet_3",-1.8,3.45);
         attempt(16,0,"mace_sweep_low",0,2.58);
         attempt(17,0,"bulwark_roar",0,5.8);
         attempt(18,0,"seismic_line",0,7.14);

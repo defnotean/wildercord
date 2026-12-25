@@ -443,13 +443,13 @@ def crimson_duelist():
         # the trailing shoulder to expose the hips in the guard.
         cape=body.joint(n+'_mantle',s*3.33,28,3.37)
         for j in range(6):
-            x=s*(3.35+j*1.39)-j*1.67
-            y=26.43-j*3.74
-            z=5.07+j*2.47
-            cape.box('wine' if j<3 else 'garnet',x,y,z,6.94+j*.78,5.08,1.96,rx=-34,rz=8)
-            cape.box('wine',x+s*1.71,y,z+1,2.72+j*.43,5.16,1.41,rx=-34,rz=8)
-            cape.box('gold',x+s*(3.01+j*.4),y,z-.37,.66,5.04,1.94,rx=-34,rz=8)
-        cape.box('gold',x-1,y-2,z+1.28,10.74,.77,2.11,rx=-34,rz=8)
+            x=s*(3.35+j*1.42)-j*3.77
+            y=26.43-j*(3.73 if s>0 else 2.99)
+            z=5.07+j*2.29
+            cape.box('wine' if j<3 else 'garnet',x,y,z,7.24+j*.96,5.08,1.96,rx=-31,rz=-31 if s<0 else -16)
+            cape.box('wine',x+s*1.71,y,z+1,2.72+j*.43,5.16,1.41,rx=-31,rz=-31 if s<0 else -16)
+            cape.box('gold',x+s*(3.01+j*.4),y,z-.37,.66,5.04,1.94,rx=-31,rz=-31 if s<0 else -16)
+        cape.box('gold',x-1,y-2,z+1.28,10.74,.77,2.11,rx=-31,rz=-31 if s<0 else -16)
         gem(cape,x,y+.1,z-.87,2.48,'wine','old')
     gem(body,-4.39,27.65,-5.6,2.66,'red')
     body.box('wine',0,12.12,-4.25,5.63,12.66,1.46,rx=9,rz=-9)
@@ -512,18 +512,18 @@ def storm_falcon():
         skirt.box('blue',s*6.62,11,.47,3.34,8.68,8.46,rz=s*22)
         skirt.beam('steel',(s*4.94,14,-3.74),(s*8.74,7,-3.16),.88,1.13)
         scarf=body.joint(n+'_mantle',s*4.22,24.22,3.04)
-        shift=3.47*s
+        shift=3.84*s
         # The windward scarf divides into uneven trailing streamers.
         pts=[(s*3.71,25.3,2.23),(6.27,24.29+shift*.53,8.06),
-             (13.06,25+shift,10.28),(20.42,22.65+shift,11.73),
-             (27.47,23.34+shift,11.61),(30.93-s*2.2,21.07+shift,11.87),
-             (33.36-s*2.48,18.41+shift,11.23)]
+             (14.68,27.11+shift,8.28),(22.42,27.65+shift,8.13),
+             (31.47,27.34+shift,8.61),(36.93-s*2.2,25.08+shift,8.87),
+             (40.36-s*2.48,21.4+shift,9.23)]
         scarf.path('ocean',pts,3.77 if s<0 else 2.44,1.89)
         scarf.path('blue',[(x,y+1.06,z-.38) for x,y,z in pts],1.79,1.47)
         if s<0:
             scarf.path('lunar',[(x,y-1.31,z-.45) for x,y,z in pts[1:-1]],.68,1.51)
             for j in range(3):
-                scarf.beam('lunar',(12.1+j*1.58,19.47,9.18),(15.83+j*1.58,22.49,9.36),.93,.65)
+                scarf.beam('lunar',(15.1+j*1.58,22.47,7.18),(18.83+j*1.58,25.49,7.36),.93,.65)
     body.box('ocean',0,25.27,-1.29,12.62,3.48,11.2,rz=-8)
     body.box('blue',0,24.19,-5.03,10.66,2.81,4.48,rz=10)
     head=body.joint('mask',0,26,-1.71)

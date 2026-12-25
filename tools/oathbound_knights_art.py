@@ -11,10 +11,7 @@ LANG = {
     "entity.wildercord.oathbound_bastion": "Oathbound Bastion",
     "item.wildercord.oathbound_bastion_spawn_egg": "Oathbound Bastion Spawn Egg",
     "guide.wildercord.oathbound_bastion": (
-        "An unbroken champion knight of the Way of the Bulwark clad in gold-filigreed obsidian plate, crouched behind "
-        "a towering Sun-Anvil Greatshield and wielding a glowing Flanged Greatmace. When braced behind its hexagonal Aura "
-        "barrier, frontal blows bounce off and arrows fly straight back; shatter its stance with an axe, bait its "
-        "Shield-Ram into a wall, and clear the expanding ring of its Anvil Slam."
+        'A living keep in obsidian plate. Watch for rising masonry. Its tower shield and spiked mace can strike separately. Break the brace with an axe or bait the ram into a wall. Jump the low shockwave as the greatmace falls.'
     ),
     "guide.wildercord.oathbound_bastion.hint": (
         "Commands the deepest haunts — strongholds, ancient cities, and sunken expeditions — alongside fallen knights."
@@ -24,11 +21,7 @@ LANG = {
     "entity.wildercord.oathbound_blade_champion": "Oathbound Blade-Champion",
     "item.wildercord.oathbound_blade_champion_spawn_egg": "Oathbound Blade-Champion Spawn Egg",
     "guide.wildercord.oathbound_blade_champion": (
-        "A peerless duel-master of the Way of the Blade armored in fluted silver and gold plate with a trailing "
-        "crimson plume, diagonal sash, and split parchment-crimson banner cape. When it sets its Zweihänder in "
-        "Wrathful Riposte, frontal swings trigger an immediate golden-crimson counter-cleave and arrows bounce straight "
-        "back; smash its stance with an axe, dodge the shield-shattering Pommel-Break Lunge, and clear the crimson "
-        "ground fissure of its Sky-Rending Guillotine."
+        'The red figure shows the path of the Zweihänder. Step to the side as the blade commits to the Guillotine. A raised guard reflects arrows and answers a frontal blow after a short delay. Break the guard with an axe. Contact with the pommel disables your shield.'
     ),
     "guide.wildercord.oathbound_blade_champion.hint": (
         "Commands the deepest haunts — strongholds, ancient cities, and sunken expeditions — alongside fallen knights."
@@ -36,10 +29,7 @@ LANG = {
     "entity.wildercord.oathbound_halberdier": "Oathbound Halberdier",
     "item.wildercord.oathbound_halberdier_spawn_egg": "Oathbound Halberdier Spawn Egg",
     "guide.wildercord.oathbound_halberdier": (
-        "A swift storm-glaive sentinel of the Oathbound order in gunmetal-indigo and cobalt plate, masked behind a "
-        "winged falcon-beak helm and glowing cyan eyes. It chains 360-degree Tempest Whirls, high-speed Shadowstep "
-        "Thrusts, Hook-and-Reap pulls, and four-way Thunderbolt Crashes; interrupt its telegraphed halberd windups "
-        "with an axe to break its poise."
+        'Watch the feathers lift and follow the blue hook. Move inside the haft on a wide spin or sidestep the poised spear. An axe can interrupt the whirl, hook and sky vault. Leave the center and jump the low lightning cross.'
     ),
     "guide.wildercord.oathbound_halberdier.hint": (
         "Commands the deepest haunts — strongholds, ancient cities, and sunken expeditions — alongside fallen knights."
@@ -47,10 +37,7 @@ LANG = {
     "entity.wildercord.oathbound_banner_marshal": "Oathbound Banner-Marshal",
     "item.wildercord.oathbound_banner_marshal_spawn_egg": "Oathbound Banner-Marshal Spawn Egg",
     "guide.wildercord.oathbound_banner_marshal": (
-        "A regal Oathbound commander of the Way of the Sovereign Banner armored in ivory-white and gold plate over an "
-        "emerald surcoat, crowned with a golden laurel wreath and bearing a tall Sovereign War-Banner. It rallies nearby "
-        "knights with Strength, Resistance, and healing beneath its golden Decree, reflects arrows behind its Solar Aegis "
-        "shield, and calls down vertical pillars of judgment; break its guard with an axe."
+        "Gold and green laurels precede the Marshal's sun spells. Step out of the bright center and jump the outer Judgment flare. Duck the high rallying cry. The banner strengthens nearby knights. Shatter the mirror guard with an axe."
     ),
     "guide.wildercord.oathbound_banner_marshal.hint": (
         "Commands the deepest haunts — strongholds, ancient cities, and sunken expeditions — alongside fallen knights."

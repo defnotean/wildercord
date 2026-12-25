@@ -17,6 +17,7 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
         float preview,phase;
         double along;
         int tint;
+        String steel;
     }
     public OathKnightRenderer(EntityRendererProvider.Context context,OathForm.House house) {
         super(context,house.model,1,house==OathForm.House.BASTION?.88F:.61F);
@@ -67,6 +68,7 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
         s.preview=form.time(future,tell);
         s.along=OathForm.direction(s.yaw).clear(knight,form.distance(future,tell)-form.distance(age,tell));
         s.tint=form.house().tint;
+        s.steel=form.bone(i);
     }
 
     @Override public void submit(View v,PoseStack stack,SubmitNodeCollector collector,CameraRenderState camera){
@@ -76,8 +78,9 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
         double yaw=s.yaw*Math.PI/180;
         stack.pushPose();
         stack.translate(-Math.sin(yaw)*s.along,.03,Math.cos(yaw)*s.along);
-        int a=(int)(99*Mth.clamp((s.phase-.065F)*5,0,1)*Mth.clamp((1-s.phase)*6,0,1));
-        s.model.echo(stack,collector,s.yaw,s.scale,s.action.clip(),s.preview,(a<<24)|s.tint);
+        int a=(int)(55*Mth.clamp((s.phase-.065F)*5,0,1)*Mth.clamp((1-s.phase)*6,0,1));
+        s.model.echo(stack,collector,s.yaw,s.scale,s.action.clip(),s.preview,(a<<24)|s.tint,
+            s.steel,((a*3)<<24)|(s.tint|0x4d453c));
         stack.popPose();
     }
 }

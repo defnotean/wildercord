@@ -82,7 +82,9 @@ abstract class OathGallery extends TimedGallery {
             else moveTarget(origin.add(8.86,0,-2));
         }
         if(wall)check(actor.getZ()-origin.z<2.65,"Crossed the wall");
-        if(t==warning+form.span()+1 && !damage)check(target.getHealth()==HEALTH,"Recovery hit");
+        int end=form.bone(beat)==null?first:warning+form.span();
+        if(damage && t>end)throw new AssertionError(event+" missed its own beat at "+end);
+        if(!damage && t>end)check(target.getHealth()==HEALTH,"Recovery hit");
     }
 
     @Override protected void photograph(){
