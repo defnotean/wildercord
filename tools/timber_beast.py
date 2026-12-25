@@ -89,12 +89,12 @@ def timbermaul_bear():
 
         # A near-black socket sharpens the little orange eye.
         head.box('ash',3.81*s,25.93,-27.45,6.76,3.9,2.25,ry=-s*12,rz=s*13)
-        head.box('nose',3.64*s,25.42,-29.31,4.21,2.86,1.49,rz=s*15)
-        head.box('eye',3.62*s,25.22,-30.1,2.83,1.67,.65,rz=s*15)
-        head.box('nose',3.57*s,25.22,-30.53,.7,1.42,.28)
-        head.box('ivory',4.21*s,25.84,-30.71,.6,.6,.27)
-        head.box('russet',3.69*s,27.81,-28.55,7.5,2.76,3.2,rx=-9,rz=s*24)
-        head.box('honey',3.59*s,29.18,-28.12,5.8,1.6,2.4,rx=-7,rz=s*29)
+        head.box('nose',4.03*s,25.91,-29.31,4.91,3.31,1.49,rz=s*15)
+        head.box('eye',4.07*s,25.78,-30.1,3.24,1.97,.65,rz=s*15)
+        head.box('nose',3.96*s,25.86,-30.53,.78,1.56,.28)
+        head.box('ivory',4.59*s,26.45,-30.71,.6,.6,.27)
+        head.box('russet',3.95*s,28.24,-28.55,7.5,2.76,3.2,rx=-9,rz=s*24)
+        head.box('honey',3.91*s,29.64,-28.12,5.8,1.6,2.4,rx=-7,rz=s*29)
         for k in range(3):
             clump(head,('russet','honey','cocoa')[k],s*(7.34+.68*k),25.94-k*2.33,
                   -25.31+1.14*k,5.73,6.8,4.75,-s*(38-7*k),-3)
@@ -111,27 +111,28 @@ def timbermaul_bear():
                                  (4.68,24.1,-28.96,2.72),(5.7,22.34,-28.23,2.2)]):
         head.box('scar',-x,y,z,1.18 if i else .76,l,.67,rx=-5,rz=-25)
     head.box('mouth',0,20.63,-26.9,8.35,6.74,4.71,rx=8)
-    head.box('snout',0,23.21,-28.55,8.61,5.28,6.73,rx=8)
-    head.box('sable',0,22.85,-31.15,8.47,3.25,1.66)
+    head.box('snout',0,22.05,-28.55,8.61,5.28,6.73,rx=8)
+    head.box('sable',0,21.69,-31.15,8.47,3.25,1.66)
     for s,name in SIDES:
-        head.box('snout',s*2.16,22.34,-31.82,4.17,3.01,1.96,rz=s*5)
-        head.box('nose',s*2.98,22.51,-32.9,.49,.42,.31)
-        head.box('nose',s*1.99,21.97,-32.9,.51,.38,.31)
-    head.box('nose',0,24.2,-32.19,5.85,3.17,2.53,rx=8)
-    head.box('ash',0,23.41,-32.87,3.75,2.24,1.93,rx=8)
-    head.box('sable',0,21.87,-32.7,.54,2.04,.46)
+        head.box('snout',s*2.16,21.18,-31.82,4.17,3.01,1.96,rz=s*5)
+        head.box('nose',s*2.98,21.35,-32.9,.49,.42,.31)
+        head.box('nose',s*1.99,20.81,-32.9,.51,.38,.31)
+    head.box('nose',0,23.04,-32.19,5.85,3.17,2.53,rx=8)
+    head.box('ash',0,22.25,-32.87,3.75,2.24,1.93,rx=8)
+    head.box('sable',0,20.71,-32.7,.54,2.04,.46)
     for s,name in SIDES:
-        head.box('nose',s*1.71,24.26,-33.57,1.32,1.26,.45,rz=s*11)
-        head.box('ash',s*1.58,24.23,-33.83,.85,.43,.15,rz=s*11)
-        head.box('ivory',s*3.21,20.3,-30.38,1.47,3.21,1.56,rx=-12,rz=-s*5)
-        head.box('ivory',s*3.12,18.71,-30.04,.92,1.51,1.09,rx=-16,rz=-s*6)
+        head.box('nose',s*1.71,23.10,-33.57,1.32,1.26,.45,rz=s*11)
+        head.box('ash',s*1.58,23.07,-33.83,.85,.43,.15,rz=s*11)
+        head.box('ivory',s*3.21,19.14,-30.38,1.47,3.21,1.56,rx=-12,rz=-s*5)
+        head.box('ivory',s*3.12,17.55,-30.04,.92,1.51,1.09,rx=-16,rz=-s*6)
         for k in range(2):
-            head.box('ivory',s*(.66+k*1.13),20.77,-31.4,.94,1.38-k*.29,1.13)
+            head.box('ivory',s*(.66+k*1.13),19.61,-31.4,.94,1.38-k*.29,1.13)
         chin.box('ivory',s*2.87,18.96,-28.77,1.02,2.47,1.08,rx=-7,rz=s*9)
     chin.box('cocoa',0,18,-25.27,8.54,3.45,9.44,rx=-4)
     chin.box('mouth',0,19.61,-25.71,7.7,1.36,9.57)
     chin.box('scar',0,20.34,-26.74,4.58,.76,6.39,rx=6)
     chin.box('snout',0,17.23,-29.22,6.9,2.8,3.44,rx=-7)
+    chin.translate(0,-1.16,0)
 
     # Separate elbows, wrists, hocks and toes. The hooked tips lie
     # above the floor in the rest pose and follow the paw in a rake.

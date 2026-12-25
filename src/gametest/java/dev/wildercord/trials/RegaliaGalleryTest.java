@@ -229,6 +229,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "rootcoil_serpent" -> 4;
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
+                        case "giant_matriarch" -> 42;
+                        case "giant_elder","giant_colossus" -> 9;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -249,8 +251,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 });
                 double distance = switch(name) {
                     case "rootcoil_serpent" -> 8.84;
-                    case "giant_elder","giant_colossus" -> 14;
-                    case "giant_matriarch" -> 10;
+                    case "giant_elder" -> 10.48;
+                    case "giant_colossus" -> 12;
+                    case "giant_matriarch" -> 7.28;
                     case "glass_cartographer" -> 4.25;
                     case "hollow_bell" -> 4.91;
                     case "kiln_widow" -> 5.2;
@@ -278,6 +281,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "hollow_bell" -> 1.8;
                     case "kiln_widow" -> 1.57;
                     case "timbermaul_bear" -> 1.52;
+                    case "giant_elder" -> 3.22;
+                    case "giant_colossus" -> 2.96;
+                    case "giant_matriarch" -> 1.54;
                     case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
@@ -295,6 +301,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "frost_wyrmling" -> 1.08;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
                     case "shrine_cat" -> .33;
+                    case "giant_colossus" -> 2.47;
+                    case "giant_matriarch" -> 1.09;
                     default -> .71;
                 };
                 double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));

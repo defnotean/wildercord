@@ -24,10 +24,13 @@ import java.util.function.ToIntFunction;
  */
 public class WildMonsterRenderer<T extends WildMonster, M extends EntityModel<MonsterRenderState>> extends MobRenderer<T, MonsterRenderState, M> {
 	private final Identifier texture;
+	private final GiantRenderer<T> giants;
 
 	public WildMonsterRenderer(EntityRendererProvider.Context context, M model, float shadow, Identifier texture) {
 		super(context, model, shadow);
 		this.texture = texture;
+		this.giants = (model instanceof GloomstalkerModel || model instanceof BramblewalkerModel)
+				? new GiantRenderer<>(context) : null;
 	}
 
 	/** Adds a layer holding only what glows, drawn at full brightness with the ARGB {@code color} gives each frame. */
@@ -58,7 +61,10 @@ public class WildMonsterRenderer<T extends WildMonster, M extends EntityModel<Mo
 		state.variantTint = monster.variant().tint;
 		state.giant = monster.giant();
 		state.ashColossus = state.giant && monster.variant() == dev.wildercord.monster.MonsterVariantRules.Variant.ASH;
-		if (state.giant) {
+		state.titan = null;
+		if (state.giant && giants != null) {
+			state.titan = giants.createRenderState();
+			giants.extractRenderState(monster, state.titan, partial);
 			state.move = monster.giantMove();
 			state.since = monster.giantSince(partial);
 			state.tell = monster.giantTell();
@@ -67,6 +73,19 @@ public class WildMonsterRenderer<T extends WildMonster, M extends EntityModel<Mo
 				state.moves[i] = monster.giantBlend(i, partial);
 			}
 		}
+	}
+
+	@Override
+	public void submit(MonsterRenderState state, PoseStack poses, SubmitNodeCollector collector,
+			net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+		if (state.titan != null) giants.submit(state.titan, poses, collector, camera);
+		else super.submit(state, poses, collector, camera);
+	}
+
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(T monster, float partial) {
+		var bounds = super.getBoundingBoxForCulling(monster, partial);
+		return monster.giant() ? bounds.inflate(3.6, 1.92, 3.6) : bounds;
 	}
 
 	/** How far into a giant's tell it is, 0 to 1 (0 between moves and once the move has come). */

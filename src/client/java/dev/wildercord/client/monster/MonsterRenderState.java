@@ -24,6 +24,7 @@ public class MonsterRenderState extends LivingEntityRenderState {
 	public int variantTint = 0xFFFFFF;
 	/** 0.13: whether it's a giant, fighting by the moves below ({@code GiantRules.Bramble}, {@code GiantRules.Matriarch}). */
 	public boolean giant;
+	public dev.wildercord.client.render.EncounterRenderer.View titan;
 	public boolean ashColossus;
 	/** An elite's move under way, by its rules' id (the Sandmaw Wyrm's, {@code SandmawRules}; the Timbermaul Bear's, {@code TimbermaulRules}; a giant's). */
 	public int move;
