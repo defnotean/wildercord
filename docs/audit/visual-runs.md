@@ -185,3 +185,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `0578152123509b1a67d41fef916795a6bd4247d5` | grove-warnings | passed | 80 | `e6232a62-1670-47cb-893d-988e312ff612` |
 | `0578152123509b1a67d41fef916795a6bd4247d5` | regalia-gallery | passed | 98 | `eac86d33-49fd-47ca-9717-f42986ad5fef` |
 | `0578152123509b1a67d41fef916795a6bd4247d5` | omen-gallery | passed | 149 | `3fc9a11c-5bc2-47cb-908b-22498e2d0561` |
+| `1d4562c850e9a44ff40e4f43ffc3ce3eb6a09562` | rune-warnings | failed | 56 | `e30ea760-7e03-4074-a0a9-b26f85959946` |
+| `1d4562c850e9a44ff40e4f43ffc3ce3eb6a09562` | grove-warnings | passed | 84 | `df8f6549-de37-4c7d-9866-30873102cf51` |
+| `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | rune-warnings | failed | 103 | `fa295a78-215f-4e6e-8ffe-e1a618cee1b0` |
+| `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | grove-warnings | passed | 83 | `74816c09-3636-4b2a-819a-ac1436c87e27` |
+| `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | leader-forms | passed | 154 | `d250aabd-115a-4234-87f6-9ee328a86cbe` |
+| `f3ba4674e74ac1bf01ae690d5e31c7c0631921b2` | altar-forms | passed | 97 | `90d3a47d-750a-40f3-9dd6-92b8dc75646b` |

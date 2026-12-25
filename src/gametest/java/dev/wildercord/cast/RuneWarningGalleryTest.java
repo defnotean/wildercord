@@ -56,6 +56,10 @@ public final class RuneWarningGalleryTest extends CombatGallery {
             actor.snapTo(origin.x,origin.y,origin.z,0,0);
             Runebound.bind(actor,List.of(runes),true);
             level.addFreshEntity(actor);
+            // A stationary NoAI fixture never takes the gravity step that
+            // registers its feet. Only stand it up where the floor is solid.
+            check(!level.noCollision(actor,actor.getBoundingBox().move(0,-.01,0)),key+" missing floor");
+            actor.setOnGround(true);
             actor.setTarget(target);
             switch(scene){
                 case "domain" -> camera(-12.3,12,14,0,.8,0);
@@ -107,6 +111,10 @@ public final class RuneWarningGalleryTest extends CombatGallery {
             Vec3 point=first.origin().add(first.extent());
             if(tick==4)before=point;
             else after=point;
+            if(scene.equals("charge")){
+                check(actor.onGround() && first.strip() && first.extent().horizontalDistance()>5,
+                    "charge stopped early "+first+" onGround="+actor.onGround());
+            }
             if(scene.equals("domain"))check(first.origin().distanceTo(actor.position())<.01 &&
                 first.width()==SpellNumbers.domainRadius(group),"domain missed caster");
             if(scene.equals("mines") || scene.equals("fork"))check(preview.size()==SpellNumbers.copies(group)
@@ -135,6 +143,7 @@ public final class RuneWarningGalleryTest extends CombatGallery {
             blocked++;
         }else{
             check(target.getHealth()<HEALTH,scene+" missed "+target.position());
+            if(scene.equals("charge"))check(actor.position().distanceTo(after)<.06,"charge departed from warning");
             hits++;
         }
         System.out.println("Runebound "+scene+" marks "+preview.size()+" hp "+target.getHealth());
