@@ -37,7 +37,7 @@ LANG['message.wildercord.coilroot.guarded'] = 'The serpent still guards it.'
 GROVE_BIOMES = ['minecraft:jungle', 'minecraft:sparse_jungle', 'minecraft:bamboo_jungle']
 
 # The skin's palette: dark olive along the spine, moss down the flanks, a pale ochre belly, bone horns.
-SPINE, FLANK, SADDLE, BELLY, SCUTE = (38, 60, 30), (78, 118, 56), (28, 40, 22), (204, 190, 128), (160, 146, 92)
+SPINE, FLANK, SADDLE, BELLY, SCUTE = (20, 86, 65), (43, 139, 92), (17, 35, 42), (225, 202, 121), (167, 122, 61)
 HORN, FANG, MOUTH, THROAT = (176, 160, 122), (236, 228, 204), (150, 62, 66), (92, 30, 36)
 
 
@@ -109,6 +109,16 @@ def body(rng):
     flank = np.minimum(flank, np.abs(x + 0.5 - 64))
     blotch = np.abs(((y + 8) % 16) - 7.5) / 3.5 + flank / 4
     base = mixc(base, SADDLE, np.clip((1 - blotch) * 4, 0, 0.6))
+    # Alternating jade shields with amber edges. Four segments tile as a
+    # single repeat, and the side markings wrap continuously at x = 0.
+    base = np.where((np.abs(diamond - .81)<.145)[...,None],(98,175,94),base)
+    base = np.where((np.abs(diamond - .48)<.113)[...,None],(222,153,61),base)
+    base = np.where((diamond<.24)[...,None],(167,243,136),base)
+    rosette = abs(((y+8)%32)-15.5)/6.35 + flank/6.75
+    base = np.where((rosette<1)[...,None],(238,185,78),base)
+    base = np.where((rosette<.72)[...,None],(16,51,47),base)
+    base = np.where((rosette<.38)[...,None],(134,226,162),base)
+    base = np.where((np.abs(up+.38)<.069)[...,None],(21,62,50),base)
     # Pale scutes under the belly: broad bands two rows apart with a darker seam.
     belly = np.clip((-up - 0.45) / 0.35, 0, 1)
     scute = mixc(BELLY, SCUTE, ((y % 4) == 3).astype(float))

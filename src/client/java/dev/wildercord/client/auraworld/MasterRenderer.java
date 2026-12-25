@@ -37,11 +37,15 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 	private static final Identifier RIG_GLOW = Wildercord.id("textures/entity/master_rig/glow.png");
 	private static final Identifier RIG_BLADE = Wildercord.id("textures/entity/master_rig/blade_glow.png");
 
+	private final MasterAttire attire;
+
 	public MasterRenderer(EntityRendererProvider.Context context) {
 		super(context, new MasterModel(context.bakeLayer(AuraWorldClient.DUELIST)),
 			state -> SKINS.computeIfAbsent(state.method, method -> Wildercord.id((MASTER_SKINS.contains(method) ? "textures/entity/master/" : "textures/entity/duelist/") + method + ".png")),
 			Wildercord.id("textures/entity/duelist/glow.png"),
 			state -> AuraFighterRenderer.tint((.7F + .3F * state.windup) * AuraFighterRenderer.alive(state), state.color), 1);
+		attire = new MasterAttire(this,MASTER_SKINS);
+		addLayer(attire);
 	}
 
 	@Override
@@ -101,6 +105,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		int body = (Math.round(frame.alpha() * 255) << 24) | 0xFFFFFF;
 		collector.order(0).submitCustomGeometry(poseStack, whole ? RenderTypes.entityCutout(skin) : RenderTypes.entityTranslucent(skin),
 			(pose, buffer) -> rig.emit(placed, bone -> true, mirror < 0, pose, buffer, body, overlay, light));
+		attire.combat(state.method,rig,placed,poseStack,collector,light,overlay,body,0);
 		float glow = (.7F + .3F * state.windup) * AuraFighterRenderer.alive(state) * frame.alpha();
 		int eyes = AuraFighterRenderer.tint(glow, state.color);
 		if ((eyes >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_GLOW),
@@ -125,6 +130,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),
 				(pose, buffer) -> rig.emit(image, bone -> true, mirror < 0, pose, buffer, tint, overlay, light));
+			attire.combat(state.method,rig,image,poseStack,collector,light,overlay,tint,2);
 			poseStack.popPose();
 		}
 	}

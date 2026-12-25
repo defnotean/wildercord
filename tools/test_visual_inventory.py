@@ -71,6 +71,19 @@ class VisualInventoryTests(unittest.TestCase):
                             self.assertTrue(0 <= min(start,end) <= max(start,end) <= 256, name)
             self.assertGreaterEqual(lit,12,name)
 
+    def test_all_sword_schools_are_equipped(self):
+        from regalia_art import FITTINGS, SCHOOLS
+        self.assertEqual(set(FITTINGS),set(SCHOOLS))
+        source = (g.ROOT/'src/client/java/dev/wildercord/client/auraworld/MasterAttire.java').read_text(encoding='utf8')
+        self.assertCountEqual(re.findall(r'case "(\w+)" ->',source), SCHOOLS)
+        for name in SCHOOLS:
+            with Image.open(g.ASSETS/f'textures/entity/master_regalia/{name}.png') as image:
+                self.assertEqual(image.size,(256,128))
+                self.assertEqual(image.getchannel('A').getextrema(),(255,255))
+        for layer in ['skin','glow']:
+            with Image.open(g.ASSETS/f'textures/entity/rootcoil_serpent/{layer}.png') as image:
+                self.assertEqual(image.size,(384,128))
+
     def test_world_pieces_have_a_design(self):
         root = g.ROOT / 'src/main/java/dev/wildercord/world'
         pieces = {p.stem for p in root.rglob('*Piece.java') if 'void postProcess(' in p.read_text(encoding='utf8')}

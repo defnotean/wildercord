@@ -178,6 +178,7 @@ PANELS = {
 # Additional material strips occupy a dedicated 256x128 region to the right
 # of each painted skin. Preserve the placement of the original phase masks.
 INSETS = {
+    'rootcoil_serpent/skin':'36402e 182728 258363 d89147 165047 9dc45b b2ff68 fffab4',
     'bramblewalker': '403031 291f23 985136 d8994b 567237 a6bd4c ff7130 ffe2a0',
     'gloomstalker': '303551 141935 4f72ab cda765 376087 9ddff3 54eaff f6ffff',
     'shrine_cat_yuki': '4c567d 232c48 567cd0 f4c674 355886 aee7ff 8cdeff f6faff',
@@ -237,9 +238,35 @@ def extend_layers(root,stem,skin,glow):
     return extended(skin,colors), extended(glow,lights) if glow is not None else None
 
 
+# Armour, trim, enamel and glass. Order matches the sixteen master robes.
+FITTINGS = {
+    'ember':     'b04a2e f1af53 673243 f9984c',
+    'gale':      '267963 f2e094 336b7c 9bded9',
+    'stone':     '5d5261 d1a777 765648 bf9981',
+    'rime':      '3564a4 c1e3ff 42336b 8ae7ff',
+    'thunder':   '836338 fbb443 50326e fff291',
+    'verdant':   '43683b d7ab64 285344 9fd350',
+    'hollow':    '473561 cc9683 312f58 a073ce',
+    'starlit':   '72569b fbc98b 29376d 9faceb',
+    'hourglass': '745440 e5af58 315866 ffe29b',
+    'crimson':   '9e1c36 e4af5b 4e172d f4795a',
+    'tide':      '167586 e6c17b 28567d 6bd3d1',
+    'iron':      '667d8e c5894f 463e60 b2cee3',
+    'dune':      'bc6742 f7b14c 8d4e39 ffde96',
+    'echo':      '2a847d c58a48 29516d 7abade',
+    'dawn':      'd07739 f5d970 a1433b f5d29b',
+    'venom':     '506c2a d6bd78 373c61 89c659',
+}
+
+
 def panels(stem,skin,glow):
     assert skin.size==glow.size==(256,128)
-    values = [rgb(v) for v in (PANELS[stem] if stem in PANELS else INSETS[stem]).split()]
+    if stem in FITTINGS:
+        colors = '464155 1a1a30 '+FITTINGS[stem]+' '+SCHOOLS[stem]+' fffedf'
+    else:
+        colors = PANELS[stem] if stem in PANELS else INSETS[stem]
+    values = [rgb(v) for v in colors.split()]
+    assert len(values)==8
     glow.paste((0,0,0,0),(0,0,256,128))
     for slot,color in enumerate(values):
         left,top = slot%2*128,slot//2*32
@@ -287,6 +314,9 @@ def write(g):
         rig(g,stem,palette)
     for school, accent in SCHOOLS.items():
         color = rgb(accent)
+        fittings = Image.new('RGBA',(256,128))
+        panels(school, fittings, Image.new('RGBA',(256,128)))
+        g.save(fittings,root / 'master_regalia' / (school+'.png'))
         for folder in ('master','master_rig'):
             path = root / folder / (school+'.png')
             source = g.ROOT / 'art/master' / path.name if folder=='master_rig' else path
