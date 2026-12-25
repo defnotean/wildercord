@@ -11,4 +11,5 @@ public class ShrineCatRenderState extends LivingEntityRenderState {
 	public boolean tamed;
 	public int actionTick;
 	public int earFlick;
+	public dev.wildercord.client.render.EncounterRenderer.View guardian;
 }

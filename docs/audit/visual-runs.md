@@ -144,3 +144,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | foundry-forms | failed | 117 | `fef2135c-6a2a-46c6-8ca1-52d7efd216bc` |
 | `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | pride-forms | passed | 124 | `c5b21fbc-275c-4539-bc85-0f1a5320c3bf` |
 | `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | regalia-gallery | passed | 88 | `305c2b1c-972b-4c17-b0a1-292b75ae4bfe` |
+| `b997a322240e664cd0ca3954a3e6501f9f15ee24` | grove-forms | passed | 144 | `e84162bd-3a77-4c08-aea5-8292ef55be49` |
+| `b997a322240e664cd0ca3954a3e6501f9f15ee24` | foundry-forms | passed | 141 | `41aff8ce-088d-4827-8caf-d1f5958dccff` |
+| `b997a322240e664cd0ca3954a3e6501f9f15ee24` | pride-forms | passed | 124 | `6bbd0a49-e505-41e5-a2e5-33c72d7ca09e` |
+| `b997a322240e664cd0ca3954a3e6501f9f15ee24` | regalia-gallery | passed | 88 | `180e729a-0c27-49e1-840f-6704c52b146a` |

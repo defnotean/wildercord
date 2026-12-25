@@ -65,7 +65,8 @@ public final class OmenGalleryTest extends CombatGallery {
                     Omen.GRAVE,Omen.LANTERN,Omen.APPARITION,Omen.ICE,Omen.GOSSAMER,
                     Omen.RESONANCE,Omen.CHIME,Omen.FLUE,Omen.GLAZE,Omen.SHERD,
                     Omen.DUNE,Omen.MAW,Omen.OBSIDIAN,Omen.JUNGLE,Omen.VIPER,
-                Omen.TAIGA,Omen.CLAW,Omen.CALDERA,Omen.WILLOW,Omen.HOARFROST)) {
+                Omen.TAIGA,Omen.CLAW,Omen.CALDERA,Omen.WILLOW,Omen.HOARFROST,
+                    Omen.PAPER,Omen.HEARTH,Omen.SUZU,Omen.NIGHTFALL)) {
                 server(()->{
                     camera(-3.8,.24,6.2,0,.44,1.23);
                     int tint=switch(material) {
@@ -75,10 +76,14 @@ public final class OmenGalleryTest extends CombatGallery {
                         case INK -> 0x38ebbf;
                         case RESONANCE,CHIME -> 0x95ffe6;
                         case JUNGLE,VIPER -> 0xbddd61;
-                case TAIGA,CLAW -> 0xffbf5a;
-                case CALDERA -> 0xff653e;
-                case WILLOW -> 0xc0e251;
-                case HOARFROST -> 0x94dfed;
+                        case TAIGA,CLAW -> 0xffbf5a;
+                        case CALDERA -> 0xff653e;
+                        case WILLOW -> 0xc0e251;
+                        case HOARFROST -> 0x94dfed;
+                        case PAPER -> 0xb1f795;
+                        case HEARTH -> 0xffc343;
+                        case SUZU -> 0xffbddd;
+                        case NIGHTFALL -> 0xbb81ff;
                         case FLUE,GLAZE,SHERD,OBSIDIAN,DUNE,MAW -> 0xffb359;
                         default -> 0x77c9f5;
                     };

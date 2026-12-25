@@ -192,6 +192,15 @@ Four custom-modeled guardian cats preside over the **Cat Sanctuary** pagoda and 
 - **Freya** (Floor 3, `680` health, plush grey shorthair with rose-pink collar and swinging silver Suzu bell): grants **Silver-Bell Chime** (`Absorption I + Haste I`), and when tamed boosts attack/casting tempo and chimes near allies.
 - **Kuro** (Floor 4 roof master, `840` health, notched left ear & golden eyes): grants **Night-Stalker Grace** (`Speed II, Strength I, Night Vision`) and unlocks taming for all four cats!
 
+**Read the pagoda floor.** Each guardian has four sequences. At half health a third move joins each new sequence. The cat finishes any sequence it has already started before switching. A guardian who yields stops fighting immediately.
+
+| Floor | Watch for | How to escape |
+| --- | --- | --- |
+| Yuki | Raised paw, whisker cut, torn paper, woven shrine | Cross to the tucked side of the paw. Jump the low paper, then move clear of the second tear. Leave the center when a paper knot tightens. |
+| Odie | Drowsy purr, hearth roll, hot coals, sunwheel | Duck the purr and jump the flare. Let the second patch of embers settle before stepping back. Sun rays turn half a gap between pulses. |
+| Freya | Bell lesson, swinging Suzu, sakura bell, silver tassels | Jump the first low note and crouch under the high one. The twin bells hit their rims first and their centers second. |
+| Kuro | Notched cross, violet sleeve, night dash, cat eyes | Sidestep the trailing cloth. Kuro crosses back and can cut behind himself on the third pass. Shelter behind a solid pillar to stop a dash. |
+
 Tame any cleared quartet cat with cooked salmon/cod or a **Suzu Cat-Bell Charm** (which also rings to call following cats back, unseat resting cats when sneaking, and summon back a fallen companion without ever duplicating sitting or distant cats). Sneak-click a tamed cat to toggle between loafing/sitting and following; tamed quartet cats never permanently die to owner hits, thorns, or dungeon hazards.
 
 ## Sakura Villagers

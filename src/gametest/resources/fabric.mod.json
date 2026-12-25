@@ -37,6 +37,8 @@
       "dev.wildercord.monster.ElderGalleryTest",
       "dev.wildercord.monster.ColossusGalleryTest",
       "dev.wildercord.monster.MatriarchGalleryTest",
+      "dev.wildercord.wildlife.HearthGalleryTest",
+      "dev.wildercord.wildlife.MoonroofGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

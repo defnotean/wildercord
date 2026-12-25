@@ -231,6 +231,12 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
                         case "giant_matriarch" -> 48;
+                        case "shrine_cat" -> switch(portrait) {
+                            case "cat_odie" -> 23;
+                            case "cat_freya" -> -16;
+                            case "cat_kuro" -> 31;
+                            default -> 24;
+                        };
                         case "giant_elder","giant_colossus" -> 9;
                         default -> 21;
                     };
@@ -269,7 +275,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "kharvok" -> 5.56;
                     case "nyxara","vaelkhor" -> 5.16;
                     case "timbermaul_bear" -> 6.35;
-                    case "shrine_cat" -> 1.3;
+                    case "shrine_cat" -> 4.24;
                     case "cinder_warden" -> 3.7;
                     case "tide_scribe","star_eater","storm_conductor" -> 4.55;
                     case "root_guardian" -> 5.2;
@@ -282,6 +288,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "hollow_bell" -> 1.8;
                     case "kiln_widow" -> 1.57;
                     case "timbermaul_bear" -> 1.52;
+                    case "shrine_cat" -> portrait.equals("cat_kuro")?.92:1.02;
                     case "giant_elder" -> 3.22;
                     case "giant_colossus" -> 2.96;
                     case "giant_matriarch" -> 1.54;

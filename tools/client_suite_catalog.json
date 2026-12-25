@@ -167,6 +167,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.monster.MatriarchGalleryTest"]
   },
+  "hearth-forms": {
+    "description": "Yuki and Odie in both phases with every contact, dodge and a nonlethal yield.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.HearthGalleryTest"]
+  },
+  "moonroof-forms": {
+    "description": "Freya and Kuro in both phases, blocked dashes and a yield during the windup.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.MoonroofGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

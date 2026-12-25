@@ -23,6 +23,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -77,6 +79,15 @@ public class ShrineCat extends TamableAnimal {
 	private static final EntityDataAccessor<Integer> DATA_ROLE = SynchedEntityData.defineId(ShrineCat.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> DATA_LOAFING = SynchedEntityData.defineId(ShrineCat.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_ACTION_TICK = SynchedEntityData.defineId(ShrineCat.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> KATA = SynchedEntityData.defineId(ShrineCat.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(ShrineCat.class, EntityDataSerializers.LONG);
+	private static final EntityDimensions[] GUARDIANS = {
+		EntityDimensions.scalable(1.31F, 1.78F).withEyeHeight(1.34F),
+		EntityDimensions.scalable(1.52F, 1.47F).withEyeHeight(1.01F),
+		EntityDimensions.scalable(1.24F, 1.78F).withEyeHeight(1.38F),
+		EntityDimensions.scalable(1.22F, 1.36F).withEyeHeight(.89F)
+	};
+	private final ShrineChallenge trial = new ShrineChallenge(this);
 
 	private final ServerBossEvent bossBar = new ServerBossEvent(
 		getUUID(),
@@ -90,7 +101,6 @@ public class ShrineCat extends TamableAnimal {
 	private boolean sanctuaryFinished;
 	private boolean wave1Summoned;
 	private boolean wave2Summoned;
-	private int specialCooldown = 36;
 	private int perkCooldown = 20;
 	private int companionPowerCooldown = 80;
 	private int earFlickTicks;
@@ -106,6 +116,8 @@ public class ShrineCat extends TamableAnimal {
 		builder.define(DATA_ROLE, ShrineCatRules.ROLE_VILLAGE);
 		builder.define(DATA_LOAFING, false);
 		builder.define(DATA_ACTION_TICK, 0);
+		builder.define(KATA, 0);
+		builder.define(BEGAN, 0L);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -125,7 +137,7 @@ public class ShrineCat extends TamableAnimal {
 		goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.42F) {
 			@Override
 			public boolean canUse() {
-				return !isOrderedToSit() && !isLoafing() && super.canUse();
+				return getRole() != ShrineCatRules.ROLE_GUARDIAN && !isOrderedToSit() && !isLoafing() && super.canUse();
 			}
 		});
 		goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.15, true) {
@@ -133,19 +145,19 @@ public class ShrineCat extends TamableAnimal {
 			public boolean canUse() {
 				int r = getRole();
 				return !isOrderedToSit() && !isLoafing()
-					&& (r == ShrineCatRules.ROLE_GUARDIAN || r == ShrineCatRules.ROLE_TAMED) && super.canUse();
+					&& r == ShrineCatRules.ROLE_TAMED && super.canUse();
 			}
 
 			@Override
 			public boolean canContinueToUse() {
-				return !isOrderedToSit() && !isLoafing() && super.canContinueToUse();
+				return getRole() == ShrineCatRules.ROLE_TAMED && !isOrderedToSit() && !isLoafing() && super.canContinueToUse();
 			}
 		});
 		goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.05, 10.0F, 2.5F));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.78) {
 			@Override
 			public boolean canUse() {
-				return !isLoafing() && super.canUse();
+				return getRole() != ShrineCatRules.ROLE_GUARDIAN && !isLoafing() && super.canUse();
 			}
 		});
 		goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0F));
@@ -190,7 +202,36 @@ public class ShrineCat extends TamableAnimal {
 		return entityData.get(DATA_ROLE);
 	}
 
+	@Override
+	protected EntityDimensions getDefaultDimensions(Pose pose) {
+		return getRole() == ShrineCatRules.ROLE_GUARDIAN ? GUARDIANS[variant().id] : super.getDefaultDimensions(pose);
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (DATA_ROLE.equals(key) || DATA_VARIANT.equals(key)) refreshDimensions();
+	}
+
+	public int kata() {
+		return entityData.get(KATA);
+	}
+
+	public float kataAge(float partial) {
+		return (float)(level().getGameTime() - entityData.get(BEGAN)) + partial;
+	}
+
+	void choreograph(int move) {
+		entityData.set(BEGAN, level().getGameTime());
+		entityData.set(KATA, move);
+	}
+
+	void challenge(ServerLevel level, Player player, int move) {
+		trial.begin(level, player, homePos, move);
+	}
+
 	public void setRole(int role) {
+		if (role != ShrineCatRules.ROLE_GUARDIAN) trial.cancel();
 		entityData.set(DATA_ROLE, role);
 	}
 
@@ -356,7 +397,13 @@ public class ShrineCat extends TamableAnimal {
 			}
 		}
 		if (challenger == null || Math.abs(challenger.getY() - getY()) >= 5.5) {
+			trial.cancel();
 			setTarget(null);
+			if (homePos != null && distanceToSqr(Vec3.atBottomCenterOf(homePos)) < 4) {
+				setLoafing(variant() == ShrineCatRules.Variant.ODIE);
+				setOrderedToSit(variant() == ShrineCatRules.Variant.FREYA);
+				setInSittingPose(isOrderedToSit());
+			}
 			if (getHealth() < getMaxHealth() && tickCount % 20 == 0) {
 				heal(2.0F);
 			}
@@ -369,81 +416,7 @@ public class ShrineCat extends TamableAnimal {
 		setOrderedToSit(false);
 		setInSittingPose(false);
 		setTarget(challenger);
-		if (specialCooldown > 0) {
-			specialCooldown--;
-			return;
-		}
-		specialCooldown = 36;
-		performVariantTrialMove(level, challenger);
-	}
-
-	private void performVariantTrialMove(ServerLevel level, Player challenger) {
-		triggerAction();
-		ShrineCatRules.Variant v = variant();
-		float dmg = ShrineCatRules.chillTrialDamage(v, true);
-		switch (v) {
-			case YUKI -> {
-				level.playSound(null, blockPosition(), SoundEvents.OCELOT_AMBIENT, SoundSource.HOSTILE, 0.9F, 1.35F);
-				level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.4, getZ(), 14, 1.4, 0.3, 1.4, 0.04);
-				level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.6, getZ(), 18, 2.0, 0.4, 2.0, 0.03);
-				Vec3 leap = challenger.position().subtract(position()).multiply(1, 0, 1);
-				if (leap.lengthSqr() > 0.01) {
-					setDeltaMovement(leap.normalize().scale(0.75).add(0, 0.28, 0));
-				}
-				if (distanceToSqr(challenger) <= 25.0) {
-					challenger.hurtServer(level, damageSources().mobAttack(this), dmg);
-					challenger.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
-				}
-			}
-			case ODIE -> {
-				level.playSound(null, blockPosition(), SoundEvents.CAT_PURR_BABY.value(), SoundSource.HOSTILE, 1.0F, 0.85F);
-				level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.4, getZ(), 20, 1.8, 0.3, 1.8, 0.04);
-				level.sendParticles(ParticleTypes.LAVA, getX(), getY() + 0.5, getZ(), 8, 1.2, 0.2, 1.2, 0.02);
-				if (distanceToSqr(challenger) <= 25.0) {
-					challenger.hurtServer(level, damageSources().mobAttack(this), dmg);
-					challenger.setRemainingFireTicks(60);
-					Vec3 push = challenger.position().subtract(position()).multiply(1, 0, 1);
-					if (push.lengthSqr() > 0.01) {
-						Vec3 p = push.normalize().scale(0.65);
-						challenger.push(p.x, 0.34, p.z);
-					}
-				}
-			}
-			case FREYA -> {
-				level.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.1F, 1.45F);
-				level.sendParticles(ParticleTypes.NOTE, getX(), getY() + 0.7, getZ(), 16, 2.2, 0.4, 2.2, 0.1);
-				level.sendParticles(ParticleTypes.CHERRY_LEAVES, getX(), getY() + 0.9, getZ(), 18, 2.0, 0.5, 2.0, 0.05);
-				level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.6, getZ(), 10, 1.4, 0.3, 1.4, 0.04);
-				addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 60, 0, true, false));
-				addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 0, true, false));
-				if (distanceToSqr(challenger) <= 28.0) {
-					challenger.hurtServer(level, damageSources().indirectMagic(this, this), dmg);
-					challenger.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, true));
-					Vec3 away = challenger.position().subtract(position()).multiply(1, 0, 1);
-					if (away.lengthSqr() > 0.01) {
-						Vec3 push = away.normalize().scale(0.85);
-						challenger.push(push.x, 0.30, push.z);
-					}
-				}
-			}
-			case KURO -> {
-				level.playSound(null, blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.8F, 1.4F);
-				level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.4, getZ(), 18, 0.7, 0.3, 0.7, 0.04);
-				level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 0.5, getZ(), 12, 0.6, 0.3, 0.6, 0.03);
-				Vec3 look = challenger.getLookAngle().multiply(1, 0, 1);
-				Vec3 behind = look.lengthSqr() > 0.01
-					? challenger.position().subtract(look.normalize().scale(1.8))
-					: position();
-				BlockPos dst = BlockPos.containing(behind);
-				if (level.getBlockState(dst).isAir() && level.getBlockState(dst.above()).isAir() && !level.getBlockState(dst.below()).isAir()) {
-					teleportTo(behind.x, dst.getY(), behind.z);
-				}
-				if (distanceToSqr(challenger) <= 20.0) {
-					challenger.hurtServer(level, damageSources().mobAttack(this), dmg);
-					challenger.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, true));
-				}
-			}
-		}
+		trial.tick(level, challenger, homePos);
 	}
 
 	private int countFloorSentries(ServerLevel level) {

@@ -20,6 +20,7 @@ from punt_beast import reed_crowned_ferryman
 from belfry_beast import hollow_bell
 from bisque_beast import kiln_widow
 from geode_beast import sandmaw_wyrm
+from shrine_beasts import guardian_yuki,guardian_odie,guardian_freya,guardian_kuro
 from oldgrowth_beast import giant_elder
 from caldera_beast import giant_colossus
 from pride_beast import giant_matriarch
@@ -33,6 +34,7 @@ def write(g):
                  drowned_bell_warden,frost_wyrmling,lantern_bearer,hollow_matron,silk_strand,
                  glass_cartographer,reed_crowned_ferryman,hollow_bell,kiln_widow,
                  rootcoil_serpent,rootcoil_leaf,rootcoil_bloom,sandmaw_wyrm,timbermaul_bear,
-                 giant_elder,giant_colossus,giant_matriarch):
+                 giant_elder,giant_colossus,giant_matriarch,
+                 guardian_yuki,guardian_odie,guardian_freya,guardian_kuro):
         make().write(g)
     forest_scales(g)

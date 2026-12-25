@@ -38,11 +38,12 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
         REACH, PALE, LANTERN, RIME, FLOE,
         CHLADNI, PEAL, QUARTZ, BISQUE, BOIL, DRAUGHT,
         DRIFT, AGATE, FLINT, GRIND, VIPER, BRACT, HIBISCUS,
-        PAW, CLAW, SPRUCE, SPLINTER, SHELF, CALDERA, CLINKER, BUD, ROAR;
+        PAW, CLAW, SPRUCE, SPLINTER, SHELF, CALDERA, CLINKER, BUD, ROAR,
+        SHIDE, WHISKER, FAN_SUN, COAL, SUZU, SAKURA, NIGHT_EYE, SABLE;
         final String path="omen/"+name().toLowerCase(Locale.ROOT);
     }
     private enum Surface {
-        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST;
+        NATURAL, SURF, THICKET, LIVE, ORBIT, INKWELL, DRAFT, FROZEN, HAUNTED, SPINNERET, ACOUSTIC, FIRED, BADLANDS, CANOPY, OLD_GROWTH, CRUST, SHRINE;
         static Surface forOmen(Omen material) {
             return switch(material) {
                 case TIDE, SURGE, MAELSTROM, BREACH, FIN -> SURF;
@@ -58,6 +59,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 case JUNGLE, VIPER -> CANOPY;
                 case TAIGA, CLAW, WILLOW -> OLD_GROWTH;
                 case CALDERA, HOARFROST -> CRUST;
+                case PAPER, HEARTH, SUZU, NIGHTFALL -> SHRINE;
                 case GRAVE, LANTERN, APPARITION -> HAUNTED;
                 case GALE, SAND, ASH -> DRAFT;
                 default -> NATURAL;
@@ -124,6 +126,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case CLAW -> (color&255)>(color>>16&255)?0x438bdf:0xcb4a2b;
             case CALDERA -> 0xff5714;
             case HOARFROST -> 0x5297dc;
+            case PAPER -> 0x56ab68;
+            case HEARTH -> 0xf65c19;
+            case SUZU -> 0xff77a1;
+            case NIGHTFALL -> 0x6228a6;
             default -> color;
         });
         hot=0xffffff-(((0xfefefe-(color&0xfefefe))>>1)&0x7f7f7f);
@@ -330,6 +336,54 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                     float d=cycle(p.seed+time*.091F);
                     face(out,Print.SPARK,GlowLayers.GLOW,px-c*d*w,top+h+lift*d*.25F,pz-s*d*w,
                         time*.2F+p.seed,.048F+.055F*d,hot,alpha);
+                }
+            }
+            case SHRINE -> {
+                boolean paper=material==Omen.PAPER,sun=material==Omen.HEARTH,rose=material==Omen.SUZU;
+                Print stamp=paper?Print.WHISKER:sun?Print.FAN_SUN:rose?Print.SAKURA:Print.SABLE;
+                float wind=cycle(time*.036F+p.seed);
+                float chirp=Mth.sin(time*.47F+p.seed*6);
+                float a=paper?(strip?-heading:angle):sun?.25F*chirp:rose?angle+time*.077F:-angle-time*.048F;
+                float size=Math.min(w,p.rim?.66F:.91F)*(.75F+crest*.37F);
+                float pulse=.61F+.26F*t+.2F*oscillation;
+                float h=lift*(.17F+.51F*t+.32F*crest+.38F*blast);
+                float dx=paper?wind*w:rose?chirp*.28F:sun?0:(1-t)*w;
+                float px=x+dx*c,pz=z+dx*s;
+                flat(out,stamp,GlowLayers.DARK,x,top+.012F,z,a,size*1.15F,shadow,alpha*.8F);
+                flat(out,stamp,GlowLayers.GLOW,x,top+.021F,z,a,size,gleam,alpha*pulse);
+                if(high)flat(out,stamp,GlowLayers.GLOW,x,top+.023F,z,a,size,hot,light,true);
+                if(!sprout)break;
+                float span=Math.min(low||high?.19F:.43F,size*(.52F+.2F*variation));
+                if(paper){
+                    float angleOfPaper=chirp*.86F;
+                    float lifted=top+h*(.34F+.83F*wind);
+                    face(out,Print.SHIDE,Layer.TRANSLUCENT,px,lifted,pz,angleOfPaper,
+                        span*1.23F,safe(0x317c6d),alpha);
+                    face(out,Print.SHIDE,GlowLayers.GLOW,px,lifted,pz,angleOfPaper,span,
+                        hot,alpha*(1-.43F*wind));
+                    if(!quiet)face(out,Print.LEAF,GlowLayers.GLOW,x,top+h*.29F,z,a,.13F,accent,alpha);
+                }else if(sun){
+                    face(out,Print.COAL,Layer.TRANSLUCENT,x,top+span*.36F,z,chirp*.17F,
+                        span*1.31F,safe(0x923821),alpha);
+                    face(out,Print.COAL,GlowLayers.GLOW,x,top+span*.48F,z,chirp*.18F,span,gleam,alpha*pulse);
+                    if(!quiet)face(out,Print.SPARK,GlowLayers.GLOW,x+chirp*.18F,top+h*wind,z,
+                        a,.105F,hot,alpha*(1-wind));
+                }else if(rose){
+                    float at=top+h*(.81F+.19F*chirp);
+                    if(p.rim) {
+                        face(out,Print.SUZU,Layer.TRANSLUCENT,px,at,pz,chirp*.69F,
+                            span*1.21F,safe(0x975078),alpha);
+                        face(out,Print.SUZU,GlowLayers.GLOW,px,at,pz,chirp*.69F,
+                            span,hot,alpha*pulse);
+                    }
+                    if(!quiet || !p.rim)face(out,Print.SAKURA,GlowLayers.GLOW,x,top+h*wind,z,a,
+                        span*.53F,color,alpha*(1-wind));
+                }else{
+                    float wrap=.21F+t*.68F;
+                    face(out,Print.WISPS,Layer.TRANSLUCENT,px,top+h*.33F,pz,-a,
+                        span*1.53F,safe(0x31144c),alpha*wrap);
+                    face(out,Print.NIGHT_EYE,GlowLayers.GLOW,px,top+h*.54F,pz,-chirp*.19F,
+                        span,safe(0xffc237),alpha*(t+.31F));
                 }
             }
             case OLD_GROWTH -> {

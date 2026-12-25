@@ -530,6 +530,71 @@ def make(name):
             stroke([chip(1,0),chip(12,0)],248,2)
             stroke([chip(5,4),chip(8,8),chip(4,11),chip(2,8),chip(5,4)],208,2)
             spot(*chip(11,-7),2)
+    elif name=="shide":
+        # Folded streamers, a dry edge and a single red seal (tinted in game).
+        poly([(7,1),(15,1),(15,9),(22,9),(22,16),(17,16),(17,22),(25,22),
+              (25,29),(12,31),(12,24),(8,24),(8,16),(13,16),(13,12),(7,12)],221)
+        box((7,10,15,12),128)
+        box((13,14,21,16),135)
+        box((12,22,17,24),121)
+        stroke([(7,1),(14,1),(14,8)],254,2)
+        stroke([(24,24),(24,28),(14,30)],255,1)
+        box((9,4,12,8),96)
+        spot(10,5,2,220)
+    elif name=="whisker":
+        for j in range(3):
+            stroke([(2,22+j*4),(10,13+j*4),(18,8+j*3),(28,5+j*3)],135,3)
+            stroke([(3,21+j*4),(10,12+j*4),(18,7+j*3),(28,4+j*3)],241,2)
+            spot(5+j*8,13-j*5,2)
+        poly([(22,17),(24,23),(30,25),(24,26),(22,31),(20,26),(16,25),(20,23)],225)
+    elif name=="fan_sun":
+        for j in range(9):
+            a=j*pi/8
+            p=lambda x,y:(round(15.5+x*cos(a)-y*sin(a)),round(22-x*sin(a)-y*cos(a)))
+            poly([p(9,-1),p(9,1),p(14 if j%2 else 16,1),p(14 if j%2 else 16,-1)],247)
+        for i in range(3):
+            pts=[(round(15.5+(8-i)*cos(j*pi/18)),round(22-(8-i)*sin(j*pi/18))) for j in range(19)]
+            poly(pts,222-i*32)
+        box((1,22,30,23),247)
+        box((6,26,27,27),162)
+    elif name=="coal":
+        poly([(3,17),(8,14),(10,6),(14,8),(19,0),(20,11),(25,7),(29,16),(27,26),(21,30),
+              (10,30),(4,25)],144,199)
+        poly([(6,20),(10,13),(14,16),(17,9),(19,20),(23,16),(26,24),(20,29),(11,28)],253,235)
+        poly([(8,25),(11,21),(13,24),(20,21),(25,25),(22,29),(11,29)],77)
+        stroke([(7,27),(12,25),(18,27),(21,24),(24,26)],248,2)
+    elif name=="suzu":
+        d.ellipse((11,0,20,10),outline=tone(235),width=2)
+        d.ellipse((4,6,27,29),tone(156),outline=tone(249),width=2)
+        d.arc((6,10,23,22),195,275,fill=tone(255),width=3)
+        box((2,16,29,19),236)
+        box((3,19,28,20),90)
+        box((14,24,17,30),0,0)
+        d.ellipse((13,21,18,26),tone(36),outline=tone(87))
+    elif name=="sakura":
+        for j in range(5):
+            a=2*j*pi/5+.27
+            p=lambda x,y:(round(15.5+x*cos(a)-y*sin(a)),round(15.5+x*sin(a)+y*cos(a)))
+            poly([p(2,0),p(8,5),p(13,4),p(15,2),p(12,0),p(15,-2),p(13,-4),p(8,-5)],153+j*13,240)
+            stroke([p(5,0),p(9,3),p(13,2)],253)
+            stroke([p(1,0),p(8,-1)],225,2)
+            spot(*p(7,0),2)
+        d.ellipse((12,12,19,19),tone(234))
+    elif name=="night_eye":
+        for s in (-1,1):
+            def k(x,y):return round(15.5+s*x),y
+            poly([k(1,19),k(4,14),k(14,8),k(13,17),k(8,21),k(2,22)],197)
+            stroke([k(2,19),k(6,16),k(13,10)],255,2)
+            poly([k(6,13),k(8,12),k(7,22),k(6,20)],0,0)
+            stroke([k(2,14),k(7,11),k(14,5)],178)
+            stroke([k(4,25),k(9,24),k(15,19)],146,2)
+    elif name=="sable":
+        d.ellipse((2,1,30,30),tone(187))
+        d.ellipse((9,0,33,22),tone(0,0))
+        d.arc((5,2,31,27),70,190,fill=tone(253),width=2)
+        poly([(20,5),(22,10),(27,12),(22,14),(20,19),(18,14),(13,12),(18,10)],245)
+        spot(27,3,2)
+        spot(12,5,2)
     elif name == "rime":
         for j in range(6):
             a=j*pi/3
@@ -563,7 +628,8 @@ def export(folder):
     names = ("scorch crack slag rift rosette window web current pool flame moth "
              "crescent fang spike fin spark bubble foam leaf thorn feather page chain shard current_tail "
              "breaker shallows vine coppice lode fork inkblot wisps halo reach pale lantern rime floe chladni peal quartz bisque boil draught "
-             "drift agate flint grind viper bract hibiscus paw claw spruce splinter shelf caldera clinker bud roar").split()
+             "drift agate flint grind viper bract hibiscus paw claw spruce splinter shelf caldera clinker bud roar "
+             "shide whisker fan_sun coal suzu sakura night_eye sable").split()
     (folder / "omen").mkdir(parents=True, exist_ok=True)
     for name in names:
         make(name).save(folder / "omen" / (name + ".png"))
