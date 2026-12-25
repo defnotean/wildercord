@@ -25,6 +25,7 @@
       "dev.wildercord.cast.KeeperReactionsTest",
       "dev.wildercord.aura.world.WildGalleryTest",
       "dev.wildercord.gametest.MooringGalleryTest",
+      "dev.wildercord.aura.world.BelfryGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

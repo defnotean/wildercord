@@ -58,7 +58,7 @@ def hollow_matron():
     # catches the eye above the eight real eyes, even while inverted.
     dome=body.joint('chapel',0,22,6)
     dome.box('dark',0,33,9,31,27,27.6)
-    dome.box('plate',0,43.11,9,26,14.27,23)
+    dome.box('plate',0,43.11,9,28,14.27,25)
     dome.box('garnet',0,49.63,9,19,9.54,16.5)
     dome.box('dark',0,54.5,9,12.68,7.32,12.33)
     for i in range(8):
@@ -79,6 +79,24 @@ def hollow_matron():
         dome.beam('lace',tip(14,48),tip(14.3,54.7),1)
         dome.box('ivory',*tip(14.27,51.75),2,2,2,rz=45)
         dome.beam('strand',tip(19.64,38),pos(19,1,32),.69)
+    # Traction silk stays under strain over the heavy dome. A hanging web
+    # is flatter on the shoulders and rises to one pale knot on top.
+    for s,n in SIDES:
+        apex=(s*.47,60,-.44)
+        corner=(s*14.8,47,-7.8)
+        knee=(s*24.4,37.4,-4)
+        edge=(s*30.6,28.63,2)
+        dome.path('lace',[apex,corner,knee,edge],1.4)
+        dome.path('lace',[apex,(s*7.35,49,-10.7),(s*11.28,37,-10.48),(s*13.5,30.6,-11)],1.18)
+        dome.path('strand',[corner,(s*16.2,38,-8.8),(s*18,27.4,-10.6)],1.46)
+        for j in range(3):
+            first=(s*(7.41+1.44*j),50-j*5.17,-10.9)
+            mid=(s*(12.8+1.85*j),45.36-j*5,-10.72)
+            last=(s*(15+3*j),46.71-j*4.67,-8.34)
+            dome.path('lace',[first,mid,last],.77)
+        dome.path('strand',[knee,(s*22.6,31,-6),(s*20.3,29.6,-8),corner],.93)
+        for j in range(4):
+            dome.box('lace',s*(23.5+j*1.92),33.2-j*2.38,-4.61+1.41*j,1.19,5+j%2*4,1.36,rz=-6*s)
     dome.box('shell',0,58.91,9,5.7,4.2,5.7)
     dome.box('ivory',0,62.54,9,2.24,7.41,2.24)
     dome.box('lace',0,62.38,9,6.33,1.35,1.38)
@@ -90,8 +108,8 @@ def hollow_matron():
     # Front pair reaches forward under the mandibles. Rear pair carries
     # the bulk of the dome, with loose web spanning the outer arches.
     for s,n in SIDES:
-        for i,(w,h,z,x,fz) in enumerate([(17,25,-20,18,-32),(25,28,-11,32,-18),
-                                           (27,29,6,36,10),(22,31,16,27,30)]):
+        for i,(w,h,z,x,fz) in enumerate([(16.5,27,-22,14,-33),(26,29.6,-12,28,-21),
+                                           (32,27,3,41,1),(28.4,31,17,41.6,31)]):
             tag=n+str(i)
             hip=(s*9,17,i*5-10)
             knee=(s*w,h,z)

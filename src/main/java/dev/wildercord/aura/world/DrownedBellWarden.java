@@ -1,10 +1,13 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.combat.ChargePath;
+import dev.wildercord.combat.EncounterExchange;
+import dev.wildercord.combat.Omen;
+import dev.wildercord.combat.StrikeField.Height;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -33,12 +36,10 @@ import java.util.*;
  * the nave (or the first blow) gets it to its feet, its bell tolling as it straightens, and then the boss bar comes up. The
  * chapel going quiet sends it back to its vigil, healed. The hall is its own: anything hostile in it, it kills.
  * <p>
- * On its feet it never makes the same move twice running. Close in it whirls its clapper all the way round, brings it down overhand
- * along a line that splits the floor and sticks there, or lifts the bell off its own head and drops it over a marked circle; further
- * off it lashes its chain out and drags back whoever it catches, punches the floor so that water spouts up under its prey, charges
- * with its bell lowered and rings it on whatever stops it, makes its bell hum in a cone that follows its prey, or pours water from its
- * bell's lip and drags the whole floor in toward its fists. Struck, its bell sends a ring rolling along the floor. Half beaten it tears
- * its bell open and fights on cracked, quicker, in pairs, and harder. It steps back out from under some blows, and hurt too fast it
+ * Its bell has four set pieces. Each blow names the next piece of floor to break or flood. The peal skips
+ * between two sectors and ends overhead. Pillars still stop it. After the bell cracks, the winding chains
+ * catch a third time. Water spouts and waves keep their own time after it recovers.
+ * A wall can daze a charging warden, and the clapper must be pulled free after the keel splits.
  * hunches down under its bell until the moment passes.
  */
 public final class DrownedBellWarden extends PathfinderMob implements Enemy {
@@ -80,6 +81,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	}
 	private final List<Volley> volleys=new ArrayList<>();
 	/** Where its bell comes down, or is down. */
+	private EncounterExchange dance;
 	private Vec3 drop;
 	/** Hurt taken lately, fading; enough of it sends it under its bell. */
 	private double stung;
@@ -104,6 +106,10 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	public int move(){return entityData.get(MOVE);}
 	public int tell(){return entityData.get(TELL);}
 	public boolean cracked(){return entityData.get(CRACKED);}
+	void setCracked(boolean active){
+		entityData.set(CRACKED,active);
+		bar.setColor(active?BossEvent.BossBarColor.PURPLE:BossEvent.BossBarColor.BLUE);
+	}
 	public float elapsed(float partial){return (float)(level().getGameTime()-entityData.get(BEGAN))+partial;}
 	private long since(){return level().getGameTime()-entityData.get(BEGAN);}
 	private Vec3 spot(){return Vec3.atBottomCenterOf(vigil);}
@@ -121,6 +127,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 
 	private void pose(int move,int ticks){pose(move,ticks,0);}
 	private void pose(int move,int ticks,int tell){
+		dance=null;
 		int was=move();entityData.set(MOVE,move);entityData.set(BEGAN,level().getGameTime());entityData.set(TELL,tell);left=ticks;getNavigation().stop();
 		if(was!=move)refreshDimensions();
 		if(!BellWardenRules.scripted(move))bar.setName(Component.translatable("boss.wildercord.drowned_bell_warden.status",getType().getDescription(),
@@ -129,7 +136,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	/** Back on its knees at its vigil, whole again, its bell mended and the fight forgotten. */
 	private void kneelDown(){
 		pose(BellWardenRules.DORMANT,0);hold();setHealth(getMaxHealth());setTarget(null);bar.removeAllPlayers();quiet=0;
-		entityData.set(CRACKED,false);bar.setColor(BossEvent.BossBarColor.BLUE);forget();
+		setCracked(false);forget();
 	}
 	/** Everything it was in the middle of, dropped. */
 	private void forget(){
@@ -171,11 +178,6 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	/** The middle of the bell it wears over its head and shoulders. */
 	private Vec3 bell(){return position().add(0,move()==BellWardenRules.DORMANT?2.6:3.8,0);}
 	private void sound(ServerLevel level,Vec3 at,SoundEvent s,float volume,float pitch){level.playSound(null,at.x,at.y,at.z,s,SoundSource.HOSTILE,volume,pitch);}
-	/** A ring of {@code dust} {@code r} out round {@code at}, just off the floor. */
-	private void ring(ServerLevel level,Vec3 at,double r,ParticleOptions dust,int n){
-		double off=random.nextDouble()*Math.PI*2/n;
-		for(int i=0;i<n;i++){double a=off+i*Math.PI*2/n;level.sendParticles(dust,at.x+Math.cos(a)*r,at.y+.15,at.z+Math.sin(a)*r,1,0,0,0,0);}
-	}
 	/** The floor block under {@code at}, for the dust it kicks up. */
 	private BlockState ground(ServerLevel level,Vec3 at){
 		var s=level.getBlockState(BlockPos.containing(at.x,at.y-.5,at.z));return s.isAir()?Blocks.DEEPSLATE_TILES.defaultBlockState():s;
@@ -256,15 +258,12 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		}
 		stung*=BellWardenRules.STING_FADE;
 		var target=getTarget();
+		if(dance!=null){play(level,target);return;}
 		switch(move()){
-			case BellWardenRules.SWING->whirl(level,target);
-			case BellWardenRules.HAMMER->hammer(level,target);
 			case BellWardenRules.SLAM->slam(level,target);
 			case BellWardenRules.CHARGE->charge(level,target);
 			case BellWardenRules.TOLL->knell(level,target);
-			case BellWardenRules.LASH->lash(level,target);
 			case BellWardenRules.COVER->cover(level,target);
-			case BellWardenRules.PEAL->peal(level,target);
 			case BellWardenRules.UNDERTOW->undertow(level,target);
 			case BellWardenRules.CRACK->crack(level,target);
 			case BellWardenRules.STUCK->stuck(level);
@@ -312,37 +311,52 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	}
 
 	/** Sets off on {@code move} at {@code target}, {@code chained} when run straight on into from the last one (a shorter tell). */
-	private void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
+	void begin(ServerLevel level,int move,LivingEntity target,boolean chained){
 		long now=level.getGameTime();lastMade[move]=now;if(move!=BellWardenRules.CRACK)deck.played(move);
 		chased=0;struck.clear();this.chained=chained;again=0;
 		if(target!=null)aim=yawTo(target.position());
 		var b=bell();
+		var form=Belfry.of(move,cracked());
+		if(form!=null && target!=null){
+			face(aim);still();pose(move,form.duration(),form.contact(0));
+			dance=new EncounterExchange(form,level,this,target,spot(),24,0x64E7C8,ahead(aim));
+			if(move==BellWardenRules.PEAL)sound(level,b,SoundEvents.BELL_RESONATE,1.8F,.8F);
+			else if(move==BellWardenRules.LASH)sound(level,b,SoundEvents.CHAIN_HIT,1.4F,.7F);
+			else Feels.sound(level,b,move==BellWardenRules.SWING?"aura_bell_warden_gather":"aura_bell_warden_rise",1.24F,.81F);
+			return;
+		}
 		switch(move){
-			case BellWardenRules.SWING->{
-				pose(move,0,chained?BellWardenRules.SWING_TELL_CHAINED:BellWardenRules.SWING_TELL);
-				sound(level,b,SoundEvents.GRINDSTONE_USE,1.3F,.5F);Feels.sound(level,b,"aura_bell_warden_gather",1.1F,.8F);
-			}
-			case BellWardenRules.HAMMER->{
-				pose(move,0,chained?BellWardenRules.HAMMER_TELL_CHAINED:BellWardenRules.HAMMER_TELL);
-				sound(level,b,SoundEvents.CHAIN_PLACE,1.3F,.6F);Feels.sound(level,b,"aura_bell_warden_rise",1.2F,1.3F);
-			}
 			case BellWardenRules.SLAM->{
 				pose(move,0,chained?BellWardenRules.SLAM_TELL_CHAINED:BellWardenRules.SLAM_TELL);
+				Omen.BREACH.path(level,position(),position().add(ahead(aim).scale(3.5)),2.5,Height.FULL,0x4CB9CB,tell()+1,false);
 				Feels.sound(level,b,"aura_bell_warden_rise",1,1.5F);sound(level,b,SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE,1.2F,.7F);
 			}
-			case BellWardenRules.CHARGE->{pose(move,0,chained?BellWardenRules.CHARGE_TELL_CHAINED:BellWardenRules.CHARGE_TELL);Feels.sound(level,b,"aura_bell_warden_charge",1.6F,1);}
-			case BellWardenRules.TOLL->{pose(move,0,chained?BellWardenRules.TOLL_TELL_CHAINED:BellWardenRules.TOLL_TELL);Feels.sound(level,b,"aura_bell_warden_gather",1.4F,1);}
-			case BellWardenRules.LASH->{pose(move,0,chained?BellWardenRules.LASH_TELL_CHAINED:BellWardenRules.LASH_TELL);sound(level,b,SoundEvents.CHAIN_HIT,1.4F,.7F);}
+			case BellWardenRules.CHARGE->{pose(move,0,chained?BellWardenRules.CHARGE_TELL_CHAINED:BellWardenRules.CHARGE_TELL);warnCharge(level);Feels.sound(level,b,"aura_bell_warden_charge",1.6F,1);}
+			case BellWardenRules.TOLL->{
+				pose(move,0,chained?BellWardenRules.TOLL_TELL_CHAINED:BellWardenRules.TOLL_TELL);
+				Feels.sound(level,b,"aura_bell_warden_gather",1.4F,1);
+				Omen.BELL.field(level,position(),0,2.4,Height.FLOOR,0x76DCDE,tell()+3,false);
+			}
 			case BellWardenRules.COVER->{
-				drop=null;pose(move,0,chained?BellWardenRules.COVER_TELL_CHAINED:BellWardenRules.COVER_TELL);
+				pose(move,0,chained?BellWardenRules.COVER_TELL_CHAINED:BellWardenRules.COVER_TELL);
+				double reach=target==null?BellWardenRules.COVER_NEAR:
+						BellWardenRules.drop(Math.sqrt(distanceToSqr(target.getX(),getY(),target.getZ())));
+				drop=floor(level,position().add(ahead(aim).scale(reach)));
+				Omen.BELL.field(level,drop,0,BellWardenRules.COVER_RADIUS,Height.FULL,0xF7C068,tell()+1,false);
 				sound(level,b,SoundEvents.BELL_RESONATE,1.4F,.6F);Feels.sound(level,b,"aura_bell_warden_rise",1.3F,.7F);
 			}
-			case BellWardenRules.PEAL->{pose(move,0,BellWardenRules.PEAL_TELL);sound(level,b,SoundEvents.BELL_RESONATE,1.8F,.8F);}
 			case BellWardenRules.UNDERTOW->{
 				pose(move,0,BellWardenRules.UNDERTOW_POUR+BellWardenRules.UNDERTOW_PULL);
+				double gap=cracked()?BellWardenRules.CRUSH_RADIUS_CRACKED:BellWardenRules.CRUSH_RADIUS;
+				Omen.MAELSTROM.field(level,position(),gap,BellWardenRules.UNDERTOW_RADIUS,Height.FLOOR,0x408898,tell(),false);
+				Omen.BREACH.field(level,position(),0,gap,Height.FULL,0x90DEDA,tell()+1,false);
 				sound(level,b,SoundEvents.BUCKET_EMPTY,1.6F,.5F);Feels.sound(level,b,"aura_bell_warden_breath",1.4F,.7F);
 			}
-			case BellWardenRules.CRACK->{pose(move,0,BellWardenRules.CRACK_TELL);Feels.sound(level,b,"aura_bell_warden_shell",1.6F,.7F);sound(level,b,SoundEvents.GRINDSTONE_USE,1.6F,.4F);}
+			case BellWardenRules.CRACK->{
+				pose(move,0,BellWardenRules.CRACK_TELL);
+				Omen.RIFT.field(level,position(),0,BellWardenRules.CRACK_RADIUS,Height.FULL,0x5BDDC4,tell()+1,false);
+				Feels.sound(level,b,"aura_bell_warden_shell",1.6F,.7F);sound(level,b,SoundEvents.GRINDSTONE_USE,1.6F,.4F);
+			}
 			default->pose(BellWardenRules.WATCH,gap());
 		}
 	}
@@ -356,91 +370,46 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		spent(links>0?recover+BellWardenRules.CHAIN_REST:recover);links=0;
 	}
 
-	/**
-	 * Feet planted and twisted far round, the clapper trailing and scraping a ring of sparks on the floor at its reach; then all the way
-	 * round in {@link BellWardenRules#SWING_SPIN} ticks, catching each in turn as the clapper comes past. Cracked, a step toward its prey
-	 * and round again. Then a dizzy beat.
-	 */
-	private void whirl(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell();
-		if(el<tell){
-			still();
-			if(target!=null && el<=tell-3){turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();}
-			face(aim);
-			// The second whirl comes stepping in.
-			if(again>0){var s=ahead(aim).scale(BellWardenRules.SWING_STEP/BellWardenRules.SWING_RETELL);move(MoverType.SELF,new Vec3(s.x,-.1,s.z));setDeltaMovement(Vec3.ZERO);}
-			if(el%3==0)ring(level,position(),BellWardenRules.SWING_REACH,ParticleTypes.SCRAPE,30);
-			if(el%4==1){var c=position().add(ahead(aim+150).scale(2.2));level.sendParticles(ParticleTypes.CRIT,c.x,c.y+.2,c.z,3,.2,.05,.2,.1);sound(level,c,SoundEvents.GRINDSTONE_USE,.6F,1.4F);}
-			return;
-		}
-		face(aim);still();
-		long k=el-tell;
-		if(k==1){Feels.sound(level,bell().add(0,-1.5,0),"aura_bell_warden_swing",1.6F,.85F+random.nextFloat()*.1F);sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.4F,.6F);}
-		if(k>=1 && k<=BellWardenRules.SWING_SPIN){
-			for(int i=0;i<3;i++){
-				var c=position().add(ahead(aim+(float)((k-1+i/3.0)*360/BellWardenRules.SWING_SPIN)).scale(3.6));
-				level.sendParticles(ParticleTypes.SWEEP_ATTACK,c.x,c.y+1.4,c.z,1,0,0,0,0);level.sendParticles(ParticleTypes.SPLASH,c.x,c.y+.3,c.z,4,.3,.1,.3,.2);
-			}
+	private void play(ServerLevel level,LivingEntity target){
+		still();face(aim);
+		int move=move();
+		var blow=dance.advance(level,this,target,since());
+		if(blow!=null){
+			double base=switch(move) {
+				case BellWardenRules.SWING->BellWardenRules.SWING_DAMAGE;
+				case BellWardenRules.HAMMER->BellWardenRules.HAMMER_DAMAGE;
+				case BellWardenRules.LASH->BellWardenRules.LASH_DAMAGE;
+				default->BellWardenRules.PEAL_DAMAGE*1.52;
+			};
+			boolean chant=move==BellWardenRules.PEAL;
+			if(chant)toll(level,1.6F,.67F+blow.index()*.26F);
+			else if(move==BellWardenRules.HAMMER){
+				sound(level,position(),SoundEvents.ANVIL_LAND,1.7F,.52F+blow.index()*.13F);
+				dust(level,position().add(ahead(aim).scale(2)),16,.83);
+			}else sound(level,bell(),SoundEvents.CHAIN_HIT,1.68F,.56F+blow.index()*.28F);
 			for(var p:prey(level)){
-				if(struck.contains(p.getUUID()))continue;
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(BellWardenRules.whirls(Math.sqrt(dx*dx+dz*dz),p.getY()-getY()) && BellWardenRules.swept(yawTo(p.position())-aim,k)){
-					struck.add(p.getUUID());hit(level,p,BellWardenRules.SWING_DAMAGE,1.2,position(),.25);
-				}
+				if(!blow.hits(p) || !hasLineOfSight(p))continue;
+				if(chant && level.clip(new ClipContext(bell(),p.getEyePosition(),ClipContext.Block.COLLIDER,
+						ClipContext.Fluid.NONE,this)).getType()!=HitResult.Type.MISS)continue;
+				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				blow.impact(this,p);
+				if(chant)p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,BellWardenRules.PEAL_SLOW,1,false,true),this);
 			}
+		}
+		if(--left>0)return;
+		if(move==BellWardenRules.HAMMER){
+			links=0;pose(BellWardenRules.STUCK,BellWardenRules.STUCK_TICKS);still();
+			sound(level,position().add(ahead(aim).scale(3.4)),SoundEvents.ZOMBIE_ATTACK_IRON_DOOR,1F,.5F);
 			return;
 		}
-		if(k<=BellWardenRules.SWING_SPIN+3)return;
-		if(cracked() && again==0){
-			again=1;struck.clear();pose(BellWardenRules.SWING,0,BellWardenRules.SWING_RETELL);
-			sound(level,bell(),SoundEvents.GRINDSTONE_USE,1.3F,.65F);return;
-		}
-		after(level,BellWardenRules.SWING,BellWardenRules.SWING_RECOVER);
+		after(level,move,move==BellWardenRules.SWING?BellWardenRules.SWING_RECOVER:
+				move==BellWardenRules.PEAL?BellWardenRules.PEAL_RECOVER:BellWardenRules.LASH_RECOVER);
 	}
 
-	/**
-	 * The clapper raised overhead in both hands, back arched, turning after its prey until the aim locks with a glint down the line; then
-	 * brought down, and the floor splits on along the line beyond. Cracked, it raises it again and strikes a second time. The last blow
-	 * sticks fast in the floor.
-	 */
-	private void hammer(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell();
-		if(el<=tell-BellWardenRules.HAMMER_LOCK && target!=null){turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();}
-		face(aim);still();
-		var f=ahead(aim);
-		if(el<tell){
-			if(el%3==0){var c=position().add(f.scale(-.6)).add(0,6.2,0);level.sendParticles(ParticleTypes.DRIPPING_WATER,c.x,c.y,c.z,3,.3,.1,.3,0);}
-			if(el==tell-BellWardenRules.HAMMER_LOCK)sound(level,bell(),SoundEvents.CHAIN_HIT,1.2F,1.4F);
-			if(el>tell-BellWardenRules.HAMMER_LOCK)for(double s=1;s<=BellWardenRules.SPLIT_REACH;s+=1){var c=position().add(f.scale(s));level.sendParticles(ParticleTypes.BUBBLE_POP,c.x,c.y+.15,c.z,1,.05,0,.05,0);}
-			return;
-		}
-		long k=el-tell;
-		if(k==0){
-			var at=position().add(f.scale(3.4));
-			Feels.sound(level,at,"aura_bell_warden_hammer",1.6F,.9F+random.nextFloat()*.2F);sound(level,at,SoundEvents.ANVIL_LAND,1.2F,.5F);
-			level.sendParticles(ParticleTypes.SPLASH,at.x,at.y+.1,at.z,24,.5,.1,.5,.25);level.sendParticles(ParticleTypes.CRIT,at.x,at.y+.2,at.z,10,.4,.1,.4,.2);dust(level,at,20,.5);
-			for(var p:prey(level))if(reaches(BellWardenRules.HAMMER,p)){struck.add(p.getUUID());hit(level,p,BellWardenRules.HAMMER_DAMAGE,.4,position(),0);}
-			return;
-		}
-		if(k<=BellWardenRules.SPLIT_TICKS){
-			double from=BellWardenRules.split(k-1),to=BellWardenRules.split(k);
-			for(double s=from;s<=to;s+=.5){var c=floor(level,position().add(f.scale(s)));level.sendParticles(new BlockParticleOption(ParticleTypes.DUST_PILLAR,ground(level,c)),c.x,c.y+.1,c.z,6,.2,.1,.2,.2);}
-			sound(level,position().add(f.scale(to)),SoundEvents.DEEPSLATE_BREAK,1.2F,.6F);
-			for(var p:prey(level)){
-				if(struck.contains(p.getUUID()))continue;
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(BellWardenRules.splits(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY(),from,to)){struck.add(p.getUUID());hit(level,p,BellWardenRules.SPLIT_DAMAGE,.3,position(),.5);}
-			}
-			return;
-		}
-		if(k<BellWardenRules.SPLIT_TICKS+2)return;
-		if(cracked() && again==0){
-			again=1;struck.clear();pose(BellWardenRules.HAMMER,0,BellWardenRules.HAMMER_RETELL);
-			sound(level,bell(),SoundEvents.CHAIN_PLACE,1.3F,.75F);Feels.sound(level,bell(),"aura_bell_warden_rise",1.1F,1.45F);return;
-		}
-		links=0;pose(BellWardenRules.STUCK,BellWardenRules.STUCK_TICKS);still();
-		sound(level,position().add(f.scale(3.4)),SoundEvents.ZOMBIE_ATTACK_IRON_DOOR,1F,.5F);
+	private void warnCharge(ServerLevel level){
+		ChargePath.warn(level,this,ahead(aim),-.25,BellWardenRules.CHARGE_REACH+2.8,2,Omen.SURGE,0x54D9B8,tell()+3);
 	}
+
 	/** Its clapper stuck fast in the floor, hauling on it; then torn loose. */
 	private void stuck(ServerLevel level){
 		still();face(aim);
@@ -450,13 +419,9 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		if(--left<=0){sound(level,at,SoundEvents.STONE_BREAK,1.4F,.6F);dust(level,at,24,.5);pose(BellWardenRules.WATCH,gap());}
 	}
 
-	/**
-	 * Both fists raised while it tracks its prey; then down on the floor ahead of it, and marks bubble up under its prey and round
-	 * about: each spouts {@link BellWardenRules#SPOUT_DELAY} ticks later. Cracked, a second volley comes up where its prey then stands.
-	 */
+	/** Both fists drive columns of water out of the floor under each challenger. */
 	private void slam(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell();
-		if(el<=tell-3 && target!=null){turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();}
 		face(aim);still();
 		if(el<tell){
 			if(el%3==0){var c=position().add(0,5.6,0);level.sendParticles(ParticleTypes.FALLING_WATER,c.x,c.y,c.z,6,1.2,.2,1.2,0);}
@@ -465,8 +430,9 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		if(el==tell){
 			var at=position().add(ahead(aim).scale(2.2));
 			Feels.sound(level,at,"aura_bell_warden_slam",1.6F,.95F+random.nextFloat()*.1F);sound(level,at,SoundEvents.MACE_SMASH_GROUND,1.2F,.8F);
-			ring(level,at,1.8,ParticleTypes.SPLASH,20);level.sendParticles(ParticleTypes.CLOUD,at.x,at.y+.2,at.z,8,.8,.1,.8,.05);dust(level,at,16,.8);
-			for(var p:prey(level))if(reaches(BellWardenRules.SLAM,p))hit(level,p,BellWardenRules.FIST_DAMAGE,.8,at,.3);
+			Omen.BREACH.path(level,position(),position().add(ahead(aim).scale(3.5)),2.5,Height.FULL,0x4CB9CB,7,true);
+			level.sendParticles(ParticleTypes.CLOUD,at.x,at.y+.2,at.z,8,.8,.1,.8,.05);dust(level,at,16,.8);
+			for(var p:prey(level))if(hasLineOfSight(p) && reaches(BellWardenRules.SLAM,p))hit(level,p,BellWardenRules.FIST_DAMAGE,.8,at,.3);
 			volley(level,false);
 		}
 		if(el>=tell+BellWardenRules.SLAM_HOLD)after(level,BellWardenRules.SLAM,BellWardenRules.SLAM_RECOVER);
@@ -477,11 +443,13 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		for(var p:prey(level)){
 			at.add(floor(level,p.position()));
 			if(!second)for(int i=0;i<BellWardenRules.SPOUT_SCATTER;i++){
-				double a=(i+random.nextDouble()*.6)*Math.PI*2/BellWardenRules.SPOUT_SCATTER,r=2+random.nextDouble()*(BellWardenRules.SPOUT_SPREAD-2);
+				double a=(i+.5)*Math.PI*2/BellWardenRules.SPOUT_SCATTER+Math.toRadians(aim);
+				double r=i%2==0?3.26:BellWardenRules.SPOUT_SPREAD;
 				var c=p.position().add(Math.cos(a)*r,0,Math.sin(a)*r);if(inHall(c,0))at.add(floor(level,c));
 			}
 		}
 		if(at.isEmpty())return;
+		for(var p:at)Omen.BREACH.field(level,p,0,BellWardenRules.SPOUT_RADIUS,Height.FULL,0x8BDEDD,BellWardenRules.SPOUT_DELAY+1,false);
 		volleys.add(new Volley(at,level.getGameTime()+BellWardenRules.SPOUT_DELAY,second));
 		sound(level,at.get(0),SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE,1.4F,1.2F);
 	}
@@ -492,12 +460,13 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 			var v=it.next();
 			if(!isAlive()){it.remove();continue;}
 			if(now<v.bursts){
-				if((v.bursts-now)%2==0)for(var at:v.at){ring(level,at,BellWardenRules.SPOUT_RADIUS,ParticleTypes.BUBBLE_POP,10);level.sendParticles(ParticleTypes.FISHING,at.x,at.y+.1,at.z,2,.4,0,.4,0);}
+				if((v.bursts-now)%3==0)for(var at:v.at)level.sendParticles(ParticleTypes.FISHING,at.x,at.y+.1,at.z,2,.4,0,.4,0);
 				if(v.bursts-now==5)sound(level,v.at.get(0),SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE,1.4F,1.4F);
 				continue;
 			}
 			int n=0;
 			for(var at:v.at){
+				Omen.BREACH.field(level,at,0,BellWardenRules.SPOUT_RADIUS,Height.FULL,0x8BDEDD,7,true);
 				level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP,at.x,at.y+.5,at.z,30,.4,1.4,.4,.3);level.sendParticles(ParticleTypes.SPLASH,at.x,at.y+3,at.z,30,.6,.6,.6,.4);
 				if(n++<3)sound(level,at,SoundEvents.PLAYER_SPLASH_HIGH_SPEED,1.2F,.8F+random.nextFloat()*.3F);
 				for(var p:prey)if(!v.struck.contains(p.getUUID()) && BellWardenRules.spouts(p.getX()-at.x,p.getZ()-at.z,p.getY()-at.y)){
@@ -517,7 +486,6 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	 */
 	private void charge(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell();
-		if(el<=tell-BellWardenRules.CHARGE_LOCK && target!=null){turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();}
 		face(aim);
 		if(el<=tell){
 			still();
@@ -528,7 +496,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		var step=ahead(aim).scale(BellWardenRules.CHARGE_REACH/BellWardenRules.CHARGE_TICKS);
 		move(MoverType.SELF,new Vec3(step.x,-.2,step.z));setDeltaMovement(Vec3.ZERO);
 		if(el%2==0){Feels.sound(level,position(),"aura_bell_warden_step",1.3F,1.1F);level.sendParticles(ParticleTypes.SPLASH,getX(),getY()+.1,getZ(),10,.6,0,.6,.2);}
-		for(var p:prey(level))if(!struck.contains(p.getUUID()) && reaches(BellWardenRules.CHARGE,p)){struck.add(p.getUUID());hit(level,p,BellWardenRules.CHARGE_DAMAGE,1.5,position().subtract(ahead(aim)),.35);}
+		for(var p:prey(level))if(!struck.contains(p.getUUID()) && hasLineOfSight(p) && reaches(BellWardenRules.CHARGE,p)){struck.add(p.getUUID());hit(level,p,BellWardenRules.CHARGE_DAMAGE,1.5,position().subtract(ahead(aim)),.35);}
 		if(horizontalCollision){
 			toll(level,1.8F,1.1F);sound(level,bell(),SoundEvents.ANVIL_LAND,1.4F,.6F);
 			level.sendParticles(ParticleTypes.CRIT,bell().x,bell().y,bell().z,16,.8,.6,.8,.3);dust(level,position().add(ahead(aim).scale(1.5)),20,.6);
@@ -536,7 +504,11 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		}
 		if(el>=tell+BellWardenRules.CHARGE_TICKS || !inHall(position(),0)){
 			sound(level,position(),SoundEvents.RAVAGER_STEP,1.4F,.6F);dust(level,position(),12,.8);
-			if(cracked() && again==0 && target!=null){again=1;struck.clear();pose(BellWardenRules.CHARGE,0,BellWardenRules.CHARGE_RETELL);Feels.sound(level,bell(),"aura_bell_warden_charge",1.6F,1.15F);return;}
+			if(cracked() && again==0 && target!=null){
+				again=1;struck.clear();aim=yawTo(target.position());
+				pose(BellWardenRules.CHARGE,0,BellWardenRules.CHARGE_RETELL);warnCharge(level);
+				Feels.sound(level,bell(),"aura_bell_warden_charge",1.6F,1.15F);return;
+			}
 			after(level,BellWardenRules.CHARGE,BellWardenRules.CHARGE_RECOVER);
 		}
 	}
@@ -573,8 +545,11 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 			var w=it.next();long age=now-w.born;double r=age*w.speed,was=Math.max(0,(age-1)*w.speed);
 			if(r>w.max || !isAlive()){it.remove();continue;}
 			if(age<1)continue;
-			int n=Math.min(64,Math.max(10,(int)(r*5)));double off=random.nextDouble()*Math.PI*2/n;
-			for(int i=0;i<n;i++){double a=off+i*Math.PI*2/n;level.sendParticles(i%3==0?ParticleTypes.GLOW:ParticleTypes.SPLASH,w.at.x+Math.cos(a)*r,w.at.y+.15,w.at.z+Math.sin(a)*r,1,0,.05,0,0);}
+			if(age%2==1){
+				double front=Math.min(w.max,r+w.speed*3);
+				if(front>r)Omen.SURGE.field(level,w.at,r,front,Height.FLOOR,0x63DBE6,4,false);
+				Omen.BELL.field(level,w.at,Math.max(0,was-.35),r+.57,Height.FLOOR,0xE7B37B,5,true);
+			}
 			for(var p:prey){
 				if(w.struck.contains(p.getUUID()))continue;
 				double dx=p.getX()-w.at.x,dz=p.getZ()-w.at.z;
@@ -583,59 +558,19 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		}
 	}
 
-	/**
-	 * The chain on its forearm whirled overhead, faster and faster, while it turns after its prey; the aim locks with the chain's rattle
-	 * and a line of bubbles along it; then lashed out along the line, dragging whoever it catches back to its feet. Cracked, it lashes
-	 * twice.
-	 */
-	private void lash(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell();
-		if(el<=tell-BellWardenRules.LASH_LOCK && target!=null){turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();}
-		face(aim);still();
-		var f=ahead(aim);
-		if(el<tell){
-			double a=el*(.5+el*.04);var c=position().add(Math.cos(a)*1.8,5.6,Math.sin(a)*1.8);level.sendParticles(ParticleTypes.CRIT,c.x,c.y,c.z,2,.05,.05,.05,0);
-			if(el%4==0)sound(level,c,SoundEvents.CHAIN_HIT,.8F,.8F+el*.03F);
-			if(el>tell-BellWardenRules.LASH_LOCK)for(double s=BellWardenRules.LASH_NEAR;s<=BellWardenRules.LASH_REACH;s+=1){var d=position().add(f.scale(s));level.sendParticles(ParticleTypes.BUBBLE_POP,d.x,d.y+.15,d.z,1,.05,0,.05,0);}
-			return;
-		}
-		if(el==tell){
-			Feels.sound(level,bell(),"aura_bell_warden_swing",1.4F,1.3F);sound(level,position(),SoundEvents.CHAIN_BREAK,1.4F,.6F);
-			for(double s=1;s<=BellWardenRules.LASH_REACH;s+=.5){var c=position().add(f.scale(s));level.sendParticles(ParticleTypes.CRIT,c.x,c.y+1.2,c.z,1,.05,.05,.05,0);if(s%2==0)level.sendParticles(ParticleTypes.SPLASH,c.x,c.y+.2,c.z,3,.2,0,.2,.1);}
-			for(var p:prey(level))if(reaches(BellWardenRules.LASH,p) && hit(level,p,BellWardenRules.LASH_DAMAGE,0,position(),0)){
-				double t=BellWardenRules.tug(distanceTo(p));var n=new Vec3(getX()-p.getX(),0,getZ()-p.getZ()).normalize().scale(t);
-				p.setDeltaMovement(p.getKnownMovement().add(n.x,.3,n.z));p.needsSync=true;
-				sound(level,p.position(),SoundEvents.CHAIN_HIT,1.2F,.5F);
-			}
-		}
-		if(el<tell+BellWardenRules.LASH_HOLD)return;
-		if(cracked() && again==0){again=1;pose(BellWardenRules.LASH,0,BellWardenRules.LASH_RETELL);sound(level,bell(),SoundEvents.CHAIN_HIT,1.4F,.85F);return;}
-		after(level,BellWardenRules.LASH,BellWardenRules.LASH_RECOVER);
-	}
-
-	/**
-	 * Gripping its bell's rim, it lifts it off its own head while it tracks its prey, and a circle bubbles on the floor where it means to
-	 * bring it down, glowing once the aim locks; then down mouth first over the circle. It hauls it back up with its head bare a while,
-	 * taking blows from anywhere. Cracked, the landing sends a ring out from the bell.
-	 */
+	/** The bell drops onto its first mark and leaves the frame exposed. */
 	private void cover(ServerLevel level,LivingEntity target){
 		long el=since();int tell=tell();
-		if(el<=tell-BellWardenRules.COVER_LOCK && target!=null){
-			turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();
-			drop=floor(level,position().add(ahead(aim).scale(BellWardenRules.drop(Math.sqrt(distanceToSqr(target.getX(),getY(),target.getZ()))))));
-		}
-		if(drop==null)drop=floor(level,position().add(ahead(aim).scale(BellWardenRules.COVER_NEAR)));
 		face(aim);still();
 		if(el<tell){
-			boolean locked=el>tell-BellWardenRules.COVER_LOCK;
-			if(locked || el%2==0)ring(level,drop,BellWardenRules.COVER_RADIUS,locked?ParticleTypes.GLOW:ParticleTypes.BUBBLE_POP,26);
 			if(el%4==0){var b=bell().add(0,2,0);level.sendParticles(ParticleTypes.FALLING_WATER,b.x,b.y,b.z,6,1,.3,1,0);}
 			if(el==tell-BellWardenRules.COVER_LOCK)sound(level,drop,SoundEvents.BELL_RESONATE,1.4F,1.2F);
 			return;
 		}
 		if(el==tell){
 			sound(level,drop,SoundEvents.ANVIL_LAND,1.6F,.5F);sound(level,drop,SoundEvents.BELL_BLOCK,2F,.6F);Feels.sound(level,drop,"aura_bell_warden_slam",1.6F,.8F);
-			ring(level,drop,BellWardenRules.COVER_RADIUS,ParticleTypes.SPLASH,30);level.sendParticles(ParticleTypes.CLOUD,drop.x,drop.y+.3,drop.z,12,1.2,.2,1.2,.05);dust(level,drop,24,1.2);
+			Omen.BELL.field(level,drop,0,BellWardenRules.COVER_RADIUS,Height.FULL,0xF7C068,7,true);
+			level.sendParticles(ParticleTypes.CLOUD,drop.x,drop.y+.3,drop.z,12,1.2,.2,1.2,.05);dust(level,drop,24,1.2);
 			for(var p:prey(level)){double dx=p.getX()-drop.x,dz=p.getZ()-drop.z;if(BellWardenRules.covers(dx,dz,p.getY()-drop.y))hit(level,p,BellWardenRules.COVER_DAMAGE,1.0,drop,.3);}
 			if(cracked())waves.add(new Wave(drop,level.getGameTime(),BellWardenRules.WAVE_SPEED,BellWardenRules.WAVE_REACH,BellWardenRules.COVER_RING,.3));
 			return;
@@ -645,42 +580,6 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 			sound(level,bell(),SoundEvents.BELL_RESONATE,1.2F,.7F);drop=null;
 			after(level,BellWardenRules.COVER,BellWardenRules.COVER_RECOVER);
 		}
-	}
-
-	/**
-	 * Hands on its bell's rim, it makes it hum louder and louder; then the sound goes out in a cone before it, pulsing, while it turns
-	 * slowly after its prey. Each pulse stings and slows whoever it reaches in the open. A pillar stops it; its back is bare.
-	 */
-	private void peal(ServerLevel level,LivingEntity target){
-		long el=since();int tell=tell();boolean c=cracked();
-		var b=bell();
-		if(el<tell){
-			if(target!=null)turn(yawTo(target.position()),BellWardenRules.TURN);aim=getYRot();face(aim);still();
-			if(el%3==0)level.sendParticles(ParticleTypes.NOTE,b.x,b.y+1.2,b.z,2,.8,.3,.8,1);
-			if(el==tell-6)sound(level,b,SoundEvents.BELL_RESONATE,2F,1.2F);
-			return;
-		}
-		long k=el-tell;
-		if(target!=null)turn(yawTo(target.position()),(float)(c?BellWardenRules.PEAL_TURN_CRACKED:BellWardenRules.PEAL_TURN));
-		aim=getYRot();face(aim);still();
-		double half=c?BellWardenRules.PEAL_ANGLE_CRACKED:BellWardenRules.PEAL_ANGLE;
-		if(k%2==0)for(int i=0;i<6;i++){
-			float a=aim+(float)((random.nextDouble()*2-1)*half);double r=1.5+random.nextDouble()*(BellWardenRules.PEAL_REACH-1.5);var at=b.add(ahead(a).scale(r));
-			level.sendParticles(ParticleTypes.NOTE,at.x,at.y-1.5+random.nextDouble()*2,at.z,1,0,0,0,random.nextDouble());
-		}
-		if(k%BellWardenRules.PEAL_EVERY==0){
-			Feels.sound(level,b,"aura_bell_warden_ring",1.6F,.8F);sound(level,b,SoundEvents.AMETHYST_BLOCK_RESONATE,1.4F,.6F);
-			for(int i=1;i<=3;i++){var at=b.add(ahead(aim).scale(i*3)).add(0,-1.5,0);level.sendParticles(ParticleTypes.SONIC_BOOM,at.x,at.y,at.z,1,0,0,0,0);}
-			var f=ahead(aim);
-			for(var p:prey(level)){
-				double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-				if(!BellWardenRules.peals(dx*f.x+dz*f.z,dx*-f.z+dz*f.x,p.getY()-getY(),c))continue;
-				// A pillar or a wall between them takes it.
-				if(level.clip(new ClipContext(b,p.getEyePosition(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()!=HitResult.Type.MISS)continue;
-				if(hit(level,p,BellWardenRules.PEAL_DAMAGE,.3,position(),0))p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,BellWardenRules.PEAL_SLOW,1,false,true),this);
-			}
-		}
-		if(k>=BellWardenRules.PEAL_TICKS)after(level,BellWardenRules.PEAL,BellWardenRules.PEAL_RECOVER);
 	}
 
 	/**
@@ -697,10 +596,6 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 			if(el%3==0)level.sendParticles(ParticleTypes.SPLASH,getX(),getY()+.1,getZ(),8,1.2,0,1.2,.2);
 			if(el<BellWardenRules.UNDERTOW_POUR)return;
 			if((el-BellWardenRules.UNDERTOW_POUR)%10==0)sound(level,position(),SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE,2F,.6F);
-			if(el%2==0){
-				double r=BellWardenRules.UNDERTOW_RADIUS*(1-((el-BellWardenRules.UNDERTOW_POUR)%10)/10.0);
-				ring(level,position(),r,ParticleTypes.SPLASH,(int)(r*4)+8);ring(level,position(),r*.8,ParticleTypes.FISHING,(int)(r*2)+4);
-			}
 			for(var p:prey(level)){
 				double dx=getX()-p.getX(),dz=getZ()-p.getZ(),d=Math.sqrt(dx*dx+dz*dz),g=BellWardenRules.drag(d,c);
 				if(g<=0)continue;
@@ -711,7 +606,8 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		if(el==tell){
 			double r=c?BellWardenRules.CRUSH_RADIUS_CRACKED:BellWardenRules.CRUSH_RADIUS;
 			sound(level,position(),SoundEvents.MACE_SMASH_GROUND_HEAVY,2F,.7F);Feels.sound(level,position(),"aura_bell_warden_slam",1.8F,.7F);
-			ring(level,position(),r,ParticleTypes.SPLASH,36);ring(level,position(),r*.6,ParticleTypes.CLOUD,18);dust(level,position(),30,r*.5);
+			Omen.BREACH.field(level,position(),0,r,Height.FULL,0x90DEDA,7,true);
+			dust(level,position(),30,r*.5);
 			for(var p:prey(level)){double dx=p.getX()-getX(),dz=p.getZ()-getZ();if(BellWardenRules.crushes(Math.sqrt(dx*dx+dz*dz),p.getY()-getY(),c))hit(level,p,BellWardenRules.CRUSH_DAMAGE,1.4,position(),.5);}
 		}
 		if(el>=tell+2)after(level,BellWardenRules.UNDERTOW,BellWardenRules.UNDERTOW_RECOVER);
@@ -727,17 +623,17 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		still();if(target!=null)turn(yawTo(target.position()),4);aim=getYRot();
 		var b=bell();
 		if(el<tell){
-			if(el%4==0){ring(level,position(),BellWardenRules.CRACK_RADIUS,ParticleTypes.GLOW,40);sound(level,b,SoundEvents.GRINDSTONE_USE,1.4F,.4F+el*.01F);}
+			if(el%4==0)sound(level,b,SoundEvents.GRINDSTONE_USE,1.4F,.4F+el*.01F);
 			if(el%6==0)sound(level,b,SoundEvents.BELL_RESONATE,1.6F,.5F+el*.02F);
 			if(el==tell/2)sound(level,b,SoundEvents.WARDEN_ROAR,1.6F,.7F);
 			level.sendParticles(ParticleTypes.END_ROD,b.x,b.y,b.z,2,.8,.6,.8,.03+el*.002);
 			return;
 		}
 		if(el==tell){
-			entityData.set(CRACKED,true);bar.setColor(BossEvent.BossBarColor.PURPLE);
+			setCracked(true);
 			Feels.sound(level,b,"aura_bell_warden_knell",2.6F,.6F);sound(level,b,SoundEvents.GENERIC_EXPLODE.value(),1.6F,.7F);sound(level,b,SoundEvents.GLASS_BREAK,1.6F,.5F);
 			level.sendParticles(ParticleTypes.EXPLOSION,b.x,b.y,b.z,4,1,1,1,0);level.sendParticles(ParticleTypes.GLOW,b.x,b.y,b.z,60,1.5,1,1.5,.4);
-			ring(level,position(),BellWardenRules.CRACK_RADIUS*.6,ParticleTypes.SPLASH,30);dust(level,position(),30,2);
+			Omen.RIFT.field(level,position(),0,BellWardenRules.CRACK_RADIUS,Height.FULL,0x5BDDC4,7,true);dust(level,position(),30,2);
 			for(var p:prey(level)){double dx=p.getX()-getX(),dz=p.getZ()-getZ();if(BellWardenRules.blasts(Math.sqrt(dx*dx+dz*dz),p.getY()-getY()))hit(level,p,BellWardenRules.CRACK_DAMAGE,2,position(),.6);}
 			waves.add(new Wave(position(),level.getGameTime(),BellWardenRules.CRACK_WAVE_SPEED,BellWardenRules.CRACK_WAVE_REACH,BellWardenRules.CRACK_WAVE_DAMAGE,.5));
 		}
@@ -851,7 +747,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		// Mid-fight it comes back on its feet, whatever it was doing when the chunk unloaded, its bell as cracked as it left it.
 		if(in.getBooleanOr("warden_awake",false)){
 			pose(BellWardenRules.WATCH,BellWardenRules.GAP);lastCut=0;
-			boolean c=in.getBooleanOr("warden_cracked",false);entityData.set(CRACKED,c);if(c)bar.setColor(BossEvent.BossBarColor.PURPLE);
+			setCracked(in.getBooleanOr("warden_cracked",false));
 		}else pose(BellWardenRules.DORMANT,0);
 	}
 }

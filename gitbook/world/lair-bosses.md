@@ -316,33 +316,28 @@ it kneels again, healed. Bell chapels are never built close to a Drowned Scripto
 
 | Move | The tell | What to do |
 |---|---|---|
-| **Whirling** | Feet planted, twisted far round, its clapper scraping a ring of sparks | It whirls all the way round, catching everyone inside the ring. Get outside the sparks. It staggers after. |
-| **Hammering** | Clapper raised overhead, a glint and a line of bubbles | The floor splits on along the line, 9 blocks out. Step off it. The clapper **sticks fast** about 2 seconds, its chest bare (half again as much). |
-| **Pounding the floor** | Both fists up, water running off them | Marks bubble up under you and round about, each spouting a moment later. Step off the marks. |
-| **Charging** | Bell lowered, pawing the floor, bell ringing low | It charges along the line it settled on. Step aside. Lead it into a wall or a pillar and it **rings its bell** on the stone, dazed 3 seconds (half again as much). |
-| **Tolling** | Clapper raised to its own bell | A ring rolls out along the floor from its feet. Jump it. |
-| **Lashing its chain** | Chain whirled overhead faster and faster, bubbles running along the line | It lashes the chain out and drags whoever it catches back to its feet. Step off the line, or stand right inside its reach. |
-| **Bringing its bell down** | It lifts its bell off its head while a circle bubbles on the floor ahead | It brings the bell down mouth first over the circle. Leave it. Then it hunches over the bell **bare-headed**, taking half again as much from anywhere. |
-| **Pealing** | Hands on its bell's rim, humming louder and louder | A cone of sound, 10 blocks long, that slowly follows you round, stinging and slowing. Get behind a pillar, or round to its back, which takes a third more meanwhile. |
-| **Drawing the tide** | Arms flung wide, water pouring off its bell | It drags the whole floor in toward it while it gathers its fists, then brings them down at its feet. Run out against the pull. Its fists are stuck in the floor a while after. |
+| **Swinging the yard** | The chains tighten round its fist. | Circle the first swing, then jump the water sweeping back. |
+| **Hammering** | Stone cracks under the raised clapper. | Dodge the first impact. The break forks left and right. Step between the forks and jump the returning chain. The clapper **sticks fast** for almost two seconds. |
+| **Pounding the floor** | Water gathers under both fists. | Keep clear of the fists. Move again when water begins to boil under you. |
+| **Charging** | Water surges away from its lowered bell. | Step aside. Lure it into a pillar and it rings its own bell, dazed for three seconds. |
+| **Tolling** | Bronze light pools at its feet. | Jump over the advancing water. |
+| **Casting the dragnet** | Two lengths of chain cross at head height. | Crouch under the chains, then jump the net as it closes. |
+| **Bringing its bell down** | An amber pool forms beneath the lifted bell. | Leave the pool and strike while the Warden is **bare-headed**. |
+| **Calling the drowned choir** | A brass shimmer crosses one side of the aisle. | The second note answers on the opposite side. Duck the last note. A pillar can block the sound. |
+| **Drawing the tide** | Water drains towards its fists. | Run against the pull to escape the crush. |
 
-- Its bell turns blows from the front, about a third less. Its back and sides take full damage, and recovering after a
-  move it takes a third more.
-- Struck from the front, it sometimes steps back out of reach. Hurt too fast, it hunches down **under its bell** for 2
-  seconds, where blows only ring it and throw you back, and comes out tolling.
+- Its bell turns frontal blows. Hit its back or sides, especially while it recovers. A stuck clapper, a bare head and a dazed Warden all give you time to punish it.
+- It sometimes steps out of reach after a frontal hit. Hurt too fast, it shelters under its bell for two seconds. Blows during that time throw you back. It comes out tolling.
 
 ### Half beaten
 
-**Cracking its bell.** It grips its bell and wrenches at it, light leaking from a widening crack and a glowing ring
-marking the blast. Get out of the ring, then jump the great ring that rolls out after. Then it fights on cracked,
-quicker, with its moves in pairs:
+**Splitting the bell.** Run out of the spreading fracture, then jump the wave that follows it. Now it can link two moves together.
 
-- It whirls, hammers and lashes twice over.
-- It charges again.
-- A second volley of spouts lands where you then stand.
-- A second, faster ring rolls off its bell when it tolls, and another when its bell comes down.
-- Its peal is wider and turns faster.
-- Its undertow drags harder and crushes wider.
+- Duck under the high net after the low return swing. Move away from the bell at the end of the dragnet.
+- Its clapper tears a wider path on the way back. The choir ends in eight directions.
+- It can charge twice. A second volley of spouts erupts where you moved.
+- A faster wave follows the toll and a wave rolls off the dropped bell.
+- Its undertow pulls harder and the crush reaches further.
 
 ### What it gives
 

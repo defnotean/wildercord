@@ -133,13 +133,25 @@ def reed_crowned_ferryman():
         oar.beam('white',(s*10,28,-6),(x,y,-10.33),1.47)
         for j in range(3):
             oar.box('white',x+j*.74,y-j*.91,-11.26,3.31,.84,1.74,rz=40)
+    body.translate(0,5.52,0)
+    for s,n in SIDES:
+        hull.beam('night',(s*3.35,33.52,0),(s*3.4,25.55,0),2.12)
+        hull.beam('bronze',(s*3.35,28,0),(s*3.35,26,0),2.42)
+        head.beam('white',(2+s*2.76,46,-5.31),(s*5.8,42.8,-2.78),1.48)
+        head.beam('white',(s*5.8,42.8,-2.78),(s*6.1,40.67,.42),.86)
+    for j in range(5):
+        i=j-2
+        body.beam('reed' if j%2 else 'leaf',(6,37,i*1.31),(14+i*1.07,25,2+i*1.44),2.14,1.7)
+        body.beam('rush',(14+i*1.07,25,2+i*1.44),(20+i*1.63,20+i,3+i*1.43),1.27)
+    oar.beam('bronze',(21,4,-10.6),(25,-2,-10.67),3.81,1.9)
+    oar.beam('gold',(20,4,-11.6),(24,-2,-11.67),1.13,.78)
     for key,length,walk in [('idle',4.84,False),('walk',2.07,True)]:
         c=r.clip(key,length,True)
         c.sway(hull,(1.66,2.11,2.27),.11)
         c.sway(hull,(0,.51,0),.34,(0,.72,0),move=True)
         c.sway(body,(3,8,2),.31)
         c.sway(head,(3,6,4),.67)
-        c.sway(crown,(3,2,4),.52,(1,0,-8))
+        c.sway(crown,(3,2,4),.52,(6,0,-6))
         c.sway(oar,(7,6,9 if walk else 3),.12)
         c.sway(chain,(4,-18,7),.3)
         c.sway(blossom,(11,21,13),.62)

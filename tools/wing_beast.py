@@ -1,5 +1,6 @@
 """A glacier hatchling. Three fingers of each sail pull sheets of blue
 ice taut. Smaller crystalline scales continue into the tail's vane."""
+from math import sin
 from rig_art import Rig, SIDES, ZERO, offset
 
 
@@ -29,8 +30,8 @@ def frost_wyrmling():
         return 'ivorytip',min(4,2+(v<4)+(v==0))
     def panel(x,y):
         if (x*5+y*3)%103==13:return 'light',2
-        if y>24-x//5:return 'ice',3-(x%3==0)
-        return ('scale' if y<8 else 'skim',min(4,1+y//14+(x+y//5)%5//4))
+        if y>19-x//5:return 'ice',3-(x%3==0)
+        return 'skim',min(4,1+y//6+(x+y//5)%5//4)
     r.texture('plates',16,20,mail)
     r.texture('rib',17,25,breast)
     r.texture('sail',14,27,panel)
@@ -43,15 +44,21 @@ def frost_wyrmling():
     body=r.root.joint('keel',0,18,3)
     body.box('deep',0,17.8,2,16,13.6,30.5,rx=-3)
     body.box('scale',0,20.7,1.3,15.45,12.23,28,rx=5,west='plates',east='plates')
-    body.box('ivorytip',0,15.8,-8.5,14,11.13,15.5,rx=11,north='rib')
-    body.box('scale',0,23,-11,16.1,15.2,12.3,rx=18,north='rib',west='plates',east='plates')
-    body.box('ivorytip',0,21.7,-16.67,10,14,5.05,rx=18,north='rib')
+    body.box('scale',0,16.71,-8,13.82,12.11,16.21,rx=11,north='plates')
+    body.box('scale',0,22.33,-11,14.81,13.22,12.55,rx=18,north='plates',west='plates',east='plates')
+    for j in range(5):
+        w=(6.74,9.16,10.97,9.44,7.47)[j]
+        body.box('ivorytip',0,13.54+j*3.35,-16.8-(2-abs(j-2))*.92,w,4.23,4.11,rx=13,north='rib')
+        for s,n in SIDES:
+            body.box('scale',s*(w*.52+.36),14.14+j*3.27,-17.56,1.86,4.28,2.33,rz=s*(2-j)*6)
     for j in range(6):
         point(body,(0,24,j*4-4),(0,31+j%2,6+j*4),4.32,('deep','blade','snow'))
     # An S-curve from the thick base of the throat to a narrow fox-like muzzle.
     neck=body.joint('throat',0,24,-12)
-    neck.box('scale',0,29.6,-13.22,11.2,17,11.32,rx=9,north='rib',west='plates',east='plates')
-    neck.box('ivorytip',0,29.85,-18.41,6.8,14.5,3,rx=9,north='rib')
+    neck.box('scale',0,31.2,-13.4,9.51,17,10.64,rx=7,north='plates',west='plates',east='plates')
+    neck.box('skim',0,38.82,-13.72,8.25,9.6,9.88,rx=-15,north='plates')
+    for j in range(5):
+        neck.box('ivorytip',0,27.8+j*3.33,-18.34+.81*sin(j*.91),6.67-j*.54,4.29,2.79,rx=12-j*4,north='rib')
     throat=neck.joint('crest',0,35,-12.35)
     throat.box('skim',0,37,-15.88,10.5,12.55,10.37,rx=-36,north='rib')
     head=throat.joint('skull',0,41,-19)
@@ -82,8 +89,12 @@ def frost_wyrmling():
                   ((10+j*1.7)*s,47-j*3,-10+j*1.3),3.7,
                   ('scale','ice','snow') if j%2 else ('blade','snow','ice'))
         for j in range(4):
-            point(neck,(s*4.34,25+j*3.01,-11),((8+j)*s,28+j*4.11,-1),3.75,
+            point(neck,(s*4.34,27+j*4.01,-11),((8+j)*s,31+j*5.36,1),4.29,
                   ('deep','blade','snow'))
+        point(head,(4.72*s,44.5,-20),(17.77*s,52.41,-7),4.2,('blade','snow','light'))
+        point(head,(3.6*s,45.36,-16),(13.28*s,55,2),2.9,('ice','blade','snow'))
+        point(head,(s*6,41.47,-23),(s*14,38.62,-6.3),4.2,('scale','blade','snow'))
+        point(neck,(s*3.32,39.2,-12),(s*14.4,46,1),4.9,('deep','blade','snow'))
         # The long thumb points skyward. A forearm carries the folded wing away
         # from the spine. Layer the membrane behind the struts to reveal the veins.
         wing=body.joint('arm_'+n,s*6,23,-6)
@@ -96,9 +107,9 @@ def frost_wyrmling():
         point(sail,(s*22,53,1),(s*19,57,-4),3.2,('ivory','ivorytip','snow'))
         # Variable hem lengths produce three arched scallops. Individual sheet
         # panels catch different bands of blue under the upper arm.
-        for j,(start,end) in enumerate([(33,20),(39,24),(52,26),(53,24),
-                   (52,20),(51,24),(50,30),(48,31),(46,27),(43,21),(40,17),
-                   (38,24),(36,28),(34,31),(31,29),(29,26)]):
+        for j,(start,end) in enumerate([(33,20),(39,22),(52,24),(53,20),
+                   (52,16),(51,24),(50,29),(48,30),(46,25),(43,17),(40,13),
+                   (38,22),(36,28),(34,31),(31,27),(29,22)]):
             x=15.15+2.49*j
             z=4.44+.15*j
             sail.box('scale',s*x,(start+end)/2,z,2.57,start-end,1.3,north='sail',south='sail')
@@ -106,7 +117,7 @@ def frost_wyrmling():
         crown=(s*22,54,2)
         sail.path('deep',[crown,(s*35,49,2.6),(s*47,38,4.13),(s*54,27,5)],3.25)
         sail.path('scale',[offset(crown,y=1.42),(s*35,50.4,2.7),(s*47,39.5,4.13)],1.67)
-        for x,y in [(25,20),(40,17),(54,26)]:
+        for x,y in [(25,16),(40,13),(54,22)]:
             sail.beam('deep',crown,(s*x,y,4.4),1.74)
             point(sail,(s*x,y+2,4.4),(s*(x+2.2),y-3.9,3.6),2.33,('scale','ice','light'))
         point(sail,crown,(s*36,54,8.3),2.27,('deep','scale','ice'))
@@ -144,17 +155,25 @@ def frost_wyrmling():
     for i in [-2,-1,0,1,2]:
         point(branch,path[-1],(-12+i*2.55,4+abs(i),-30+i*2.59),3.92,
               ('scale','blade','snow') if i%2 else ('blade','snow','light'))
+    throat.translate(0,7.88,-1.77)
+    for s,n in SIDES:
+        sail=r.joints['wrist_'+n]
+        sail.translate(s*2.5,3.75,-1)
+        r.joints['arm_'+n].beam('scale',(s*20,33,3),(s*22.5,39,1.5),4.36)
+        for j in range(6):
+            point(sail,(s*(23+j*4),53-j*2.1,1),(s*(28+j*4.18),55.5-j*2.47,.86),
+                  1.47,('deep','scale','ice'))
     for label,t,walk in [('idle',3.67,False),('walk',1.29,True)]:
         c=r.clip(label,t,True)
         c.sway(body,(0,1.21 if walk else .51,0),.3,(0,.65,0),cycles=2 if walk else 1,move=True)
         c.sway(body,(2,5 if walk else 1.3,2))
         c.sway(neck,(5,5,2),.21)
         c.sway(throat,(-3,4,1),.31)
-        c.sway(head,(2,6,4),.61,(0,7,0))
+        c.sway(head,(2,6,4),.61,(-9,12,0))
         c.sway(jaw,(3,0,0),.49,(-4,0,0))
         for s,n in SIDES:
-            c.sway('arm_'+n,(6,-7*s,7*s),.33)
-            c.sway('wrist_'+n,(3,8*s,3*s),.57,(0,-14*s,-2*s))
+            c.sway('arm_'+n,(6,-7*s,7*s),.33,(4,7*s,2*s))
+            c.sway('wrist_'+n,(3,8*s,3*s),.57,(4,3*s,-4*s))
             c.sway('horn_'+n,(2,0,s*2),.4)
             for back in [True,False]:
                 part=('back_' if back else 'front_')+n
@@ -165,7 +184,7 @@ def frost_wyrmling():
     c=r.clip('bed',5.11,True)
     c.sway(body,(0,.4,0),.11,(0,-7,1),move=True)
     c.sway(neck,(2,1,0),.2,(-53,30,-24))
-    c.sway(throat,(1,1,1),.2,(-9,38,-14))
+    c.sway(throat,(1,1,1),.2,(-7,45,-14))
     c.sway(head,(2,2,0),.5,(31,38,-11))
     for s,n in SIDES:
         c.sway('arm_'+n,(2,1,1),.41,(33,-41*s,-22*s))

@@ -95,6 +95,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.gametest.MooringGalleryTest"]
   },
+  "belfry-forms": {
+    "description": "Both bell phases, four branching attacks, two blows of the water spout, charge, toll, cover, drag and the crack. Check every warning and escape.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.BelfryGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

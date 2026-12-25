@@ -61,7 +61,7 @@ def lantern_bearer():
         hood.beam('reed',(0,52.8,-6.87),(s*7.21,47.55,-8.56),3.11,5)
         hood.beam('veil',(s*6.35,48.87,-7.37),(s*8.87,37,-4),4.2,6.47)
         hood.beam('black',(s*4.79,48,-9),(s*5.22,40.6,-6),1.74,2.35)
-        mask.box('black',s*2.55,45.45,-11.87,3.2,3.72,1.72,rz=19*s)
+        mask.box('black',s*2.55,45.45,-11.87,3.69,4.22,1.72,rz=19*s)
         mask.box('soul',s*2.48,45.26,-12.81,1.04,1.51,.74,rz=s*13)
         mask.box('ivory',s*2.81,47.68,-11.48,4.16,1.31,2.39,rz=21*s)
     mask.beam('ivory',(0,44.3,-12),(0,41.7,-15.53),4.11)
@@ -91,7 +91,7 @@ def lantern_bearer():
         b=(x,39.47-j*.27,-12.6+j*1.74)
         hand.beam('ivory',a,b,.91)
         hand.beam('ivory',b,offset(b,x=-.78,y=1.76),.71)
-    for j,(x,y,z) in enumerate([(-24,46,-8),(-32,49,-3),(-16,52,-4)]):
+    for j,(x,y,z) in enumerate([(-24,47,-8),(-32,43,-3),(-16,52,-4)]):
         ember=root.joint('wisp'+str(j),x,y,z)
         ember.box('ice',x,y,z,3.46,3.77,3.32,rz=45)
         ember.box('soul',x,y-.15,z-1.12,2.04,2.3,2.44,rz=45)
@@ -128,9 +128,9 @@ def lantern_bearer():
         y=31-i*2.83
         x=-7.1 if i<5 else -6.4+(i-5)*3.5
         a=(x,y,4.5)
-        b=(x-6.88,y-8,9+i*.4)
-        c=(x-14.79,y-6.44+i*.34,17+i*.35)
-        d=(x-23-i*.26,max(1.55,y-12.4),20)
+        b=(x-11.88,y-7,7+i*.21)
+        c=(x-20.79,y-3.44+i*.34,11+i*.28)
+        d=(x-27-i*.26,max(1.55,y-11.4),13)
         strip=root.joint('ribbon'+str(i),*a)
         mat=['veil','reed','black','veil'][i%4]
         strip.beam(mat,a,b,4.47,4.36)

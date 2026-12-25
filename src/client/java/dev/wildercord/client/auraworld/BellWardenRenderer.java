@@ -1,5 +1,6 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.Belfry;
 import dev.wildercord.aura.world.DrownedBellWarden;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
@@ -19,7 +20,10 @@ public final class BellWardenRenderer extends EncounterRenderer<DrownedBellWarde
         float lift=rise(move,t);
         s.glow=(e.cracked()?.96F:.61F)+.14F*Mth.sin(s.ageInTicks*.13F);
         s.gaze=.37F+.63F*lift;
-        if(lift<1) {
+        var form=Belfry.of(move,e.cracked());
+        if(form!=null) {
+            s.action=BeastRig.beat(form,t);
+        } else if(lift<1) {
             s.action=new BeastRig.Action("bed",s.ageInTicks*.05F,1-lift*lift*(3-2*lift));
         } else if(move==STUCK || move==DAZED || move==RECOVER) {
             s.action=new BeastRig.Action("open",.84F+.08F*Mth.sin(t*.3F),Math.min(1,t/3));

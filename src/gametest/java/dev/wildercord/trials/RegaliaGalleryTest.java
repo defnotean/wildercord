@@ -220,8 +220,10 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
                         case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
                         case "ashen_stag" -> 37;
-                        case "frost_wyrmling","hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 9;
-                        case "drowned_bell_warden","lantern_bearer" -> 12;
+                        case "hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 5;
+                        case "frost_wyrmling" -> 32;
+                        case "drowned_bell_warden" -> 12;
+                        case "lantern_bearer" -> -5;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -247,7 +249,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "glass_cartographer","hollow_bell" -> 4.25;
                     case "kiln_widow" -> 3.4;
                     case "mojito" -> 7.8;
-                    case "frost_wyrmling" -> 6.17;
+                    case "frost_wyrmling" -> 5.6;
+                    case "lantern_bearer" -> 4.48;
                     case "ashen_stag" -> 7.42;
                     case "thalassor","hollow_matron" -> 4.8;
                     case "sandmaw_wyrm" -> 4.1;
@@ -271,12 +274,14 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
+                    case "frost_wyrmling" -> 1.92;
                     case "sandmaw_wyrm" -> 1.56;
                     case "oathbound_halberdier","archivist" -> 1.7;
                     default -> height*.54;
                 };
                 double eye = focus + switch(name) {
-                    case "reed_crowned_ferryman" -> .47;
+                    case "reed_crowned_ferryman" -> .57;
+                    case "frost_wyrmling" -> 1.08;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
                     case "shrine_cat" -> .33;
                     default -> .71;
