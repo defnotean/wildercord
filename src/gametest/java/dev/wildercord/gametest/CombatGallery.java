@@ -28,6 +28,13 @@ public abstract class CombatGallery implements FabricClientGameTest {
     protected static final float HEALTH=300;
     protected static final class Challenger extends FakePlayer {
         Challenger(ServerLevel level) { super(level,new GameProfile(UUID.randomUUID(),"TrialPartner")); }
+        // Fabric's FakePlayer.tick() is empty. Match the ordinary
+        // ServerPlayer.tick() countdown, once per world tick. Never
+        // clear immunity immediately or between contacts.
+        @Override public void tick() {
+            super.tick();
+            if(damageCooldownTime>0) damageCooldownTime--;
+        }
         @Override public boolean isInvulnerableTo(ServerLevel level,DamageSource source) { return false; }
     }
     private static volatile CombatGallery active;
