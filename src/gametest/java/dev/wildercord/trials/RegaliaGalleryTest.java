@@ -45,7 +45,6 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     mob.setYHeadRot(21);
                     mob.setNoAi(true);
                     mob.setNoGravity(true);
-                    mob.setInvulnerable(true);
                     mob.setPersistenceRequired();
                     if (!level.addFreshEntity(mob)) throw new AssertionError(name);
                     return mob.getId();
