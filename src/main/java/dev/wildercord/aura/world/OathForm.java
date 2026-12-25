@@ -44,7 +44,7 @@ public record OathForm(House house,int move) {
     };}
 
     /** Contact group on the model. A null group is an actual spell cast. */
-    public String bone(int stroke){return switch(house){
+    public String bone(int stroke){if(!damage())return null;return switch(house){
         case BASTION -> switch(move){
             case 2,4,10 -> "board";
             case 14 -> stroke==0?"board":"edge";

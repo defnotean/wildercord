@@ -66,10 +66,10 @@ def reach(shoulder,wrist,bend,length):
 # Palm, off hand, torso inclination / yaw / bank, hips, step and billow.
 # Yaw increases towards the shield. All distances are authored in pixels.
 REST={
- 'bastion': ((16,18,-7,-37,-35,-6),(-11.2,18.1,-10,14,0,-2),(-3,-8,1),(0,0,0),0,0),
- 'champion':((12.47,32.57,-6.64,103,3.4,1),(-8.67,15.97,-3.76,12,-56,78),(4,23,4),(0,0,0),0,0),
- 'falcon':((10.7,14.31,-10.51,79,2.7,0),ZERO+ZERO,(-16,-31,-5),(0,0,0),0,0),
- 'marshal':((11,20.64,-8.04,-52,-24,-5),(-10.01,18.36,-10.2,11,3,2),(3,-6,-2),(0,0,0),0,0)
+ 'bastion': ((16,18,-7,-37,-35,-6),(-13.3,16.93,-9.3,19,-1,-4),(-3,-8,1),(0,0,0),0,0),
+ 'champion':((13.27,31.07,1.79,108,2.34,-4),(-11.1,15.53,-4.17,12,-56,66),(2,13,3),(0,0,0),0,0),
+ 'falcon':((11.7,14.38,-9.54,74,2.15,0),ZERO+ZERO,(-16,-31,-5),(0,0,0),0,0),
+ 'marshal':((11.3,20.64,-6.66,-58,-25.4,-5),(-10.01,18.36,-10.2,11,3,2),(3,-6,-2),(0,0,0),0,0)
 }
 REACH={'bastion':(10.18,27.78,9.83),'champion':(6.28,27.24,8.32),
        'falcon':(6.35,23.54,9.4),'marshal':(7.23,27.4,8.34)}
@@ -103,10 +103,29 @@ def solve(r,kind,pose,flutter=0,walk=False):
         put('halo',(0,0,f*.29+flutter*8))
         put('crest',(-3+f*.08,-7+flutter*5,f*.22+6))
         put('standard',(f*.31+flutter*3,-12+f*.62+flutter*7,flutter*6))
+    def shoulder_limit(hold,side):
+        start=shoulder(side)
+        diff=sub(hold[:3],start)
+        radius=length*1.975
+        return add(start,scale(unit(diff),min(radius,dist(start,hold[:3]))))+hold[3:]
+
+    p=shoulder_limit(p,1)
     sword=grip_rotation(*p[3:])
     if kind=='falcon':
-        wrist=add(p[:3],turn(0,0,-16.87,*sword))
+        # Slide the guide hand down the haft. If the blade is cast
+        # too far for the second hand to follow, release and balance.
+        point=shoulder(-1)
+        axis=turn(0,0,-1,*sword)
+        v=sub(point,p[:3])
+        center=dot(v,axis)
+        radius=length*1.952
+        half=sqrt(max(0,radius*radius-dot(v,v)+center*center))
+        forward=min(16.87,max(4.54,center+half))
+        wrist=add(p[:3],scale(axis,forward))
         q=wrist+p[3:]
+        if dist(wrist,point)>radius+.6:
+            q=lerp(q,(-10,15,-4,-49,-35,31),min(1,(dist(wrist,point)-radius-.6)/3))
+    q=shoulder_limit(q,-1)
     for s,n in SIDES:
         joint=shoulder(s)
         hold=p if s>0 else q
@@ -134,6 +153,14 @@ def clip(r,kind,name,duration,states,loop=False):
     tracks={}
     for t,(pose,flutter) in sorted(states.items()):
         values=solve(r,kind,pose,flutter,name=='walk')
+        if kind=='falcon' and name=='m7':
+            # Pivot on the far boot and thrust the right sabaton through
+            # center. At full extension the steel toe points forward.
+            a,b=values['right_thigh']
+            v=min(1,max(0,(t-.65)/.35),max(0,(1.63-t)/.5))
+            values['right_thigh']=lerp(a,(57,6,-37),v),offset(b,x=-v*6.48,y=v*2.24,z=-v*1.16)
+            a,b=values['right_greave']
+            values['right_greave']=lerp(a,(8,-6,12),v),b
         for bone,channels in values.items():
             for k,v in enumerate(channels):
                 tracks.setdefault((bone,k),{})[t/duration]=v

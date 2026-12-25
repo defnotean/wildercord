@@ -15,15 +15,27 @@ import org.joml.Matrix4f;
  * in doubles until after subtracting the master, even near the world border.
  */
 public final class BladeSweep {
-    private final SwordMesh blade;
+    private final float[] steel;
+    private final int[] faces;
     private final List<Matrix4f> frames;
     private final float radius;
 
     public BladeSweep(SwordMesh blade,List<Matrix4f> frames,float scale) {
         if(frames.isEmpty() || !Float.isFinite(scale) || scale<=0) throw new IllegalArgumentException();
-        this.blade=blade;
+        this.steel=blade.vertices();
+        this.faces=blade.steel();
         this.frames=List.copyOf(frames);
         radius=scale*(blade.reach()+48)/16;
+    }
+
+    /** A cutting bone of a Bedrock rig with its own indexed geometry. */
+    BladeSweep(float[] points,int[] indices,List<Matrix4f> frames,float radius) {
+        if(frames.isEmpty() || points.length==0 || indices.length==0 || !(radius>0))
+            throw new IllegalArgumentException("Empty weapon sweep");
+        this.steel=points;
+        this.faces=indices;
+        this.frames=List.copyOf(frames);
+        this.radius=radius;
     }
 
     public boolean hits(Vec3 foot,AABB target) {
@@ -32,8 +44,6 @@ public final class BladeSweep {
         if(!Double.isFinite(offset.lengthSqr()+w+h+d) || Math.abs(offset.x)>w+radius
                 || Math.abs(offset.z)>d+radius || Math.abs(offset.y)>h+radius) return false;
         var half=new Box(w,h,d);
-        float[] steel=blade.vertices();
-        int[] faces=blade.steel();
         float[] prior=null,now=new float[steel.length];
         for(var joint:frames) {
             float a=joint.m30()-(float)offset.x,b=joint.m31()-(float)offset.y,c=joint.m32()-(float)offset.z;
