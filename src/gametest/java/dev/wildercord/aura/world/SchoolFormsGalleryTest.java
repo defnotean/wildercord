@@ -1,7 +1,6 @@
 package dev.wildercord.aura.world;
 
 import com.mojang.authlib.GameProfile;
-import dev.wildercord.combat.StrikeCue;
 import dev.wildercord.gametest.MastersNpcCaptureProbe;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -31,6 +30,10 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
     private static final float HEALTH=200;
     private static final class Challenger extends FakePlayer {
         Challenger(ServerLevel level) { super(level,new GameProfile(UUID.randomUUID(),"DuelPartner")); }
+        @Override public void tick() {
+            super.tick();
+            if(damageCooldownTime>0) damageCooldownTime--;
+        }
         @Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) { return false; }
     }
 
@@ -50,6 +53,8 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
     private Challenger target;
     private SchoolForms.Form current;
     private int hits, misses;
+    private Vec3 locked;
+    private float yaw;
     private boolean armed, receipt, expected, recovered;
     private long began;
     private String failure;
@@ -71,7 +76,7 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,-1,z),
                         (x%4==0 || z%4==0?Blocks.DEEPSLATE_TILES:Blocks.POLISHED_DEEPSLATE).defaultBlockState());
                 observer.setGameMode(GameType.SPECTATOR);
-                Vec3 camera=origin.add(6.2,3.2,6.2),focus=origin.add(0,.74,1.9);
+                Vec3 camera=origin.add(5.2,1.45,6.28),focus=origin.add(0,1.18,2.1);
                 Vec3 look=focus.subtract(camera.add(0,observer.getEyeHeight(),0));
                 float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
                 float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
@@ -98,7 +103,7 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
                     });
                 }
             }
-            check(hits+misses==64 && hits>=16 && misses>=16,"Expected both confirmed hits and dodges");
+            check(hits==32 && misses==32,"Expected both confirmed hits and dodges");
             System.out.println("School forms first beats confirmed "+hits+" hits and "+misses+" dodges");
         } finally {
             active=null;
@@ -146,7 +151,7 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
 
     private void capture(ClientGameTestContext c, TestSingleplayerContext world, SchoolForms.Form f,int slot) {
         if(slot!=0) world.getServer().runOnServer(server -> start(f));
-        int picture=Math.round(f.combo().impact(0)*.52F);
+        int picture=Math.round(f.combo().impact(0)*.58F);
         world.getServer().waitFor(server -> {
             check(failure==null,failure);
             return armed && level.getGameTime()-began>=picture;
@@ -178,37 +183,31 @@ public final class SchoolFormsGalleryTest implements FabricClientGameTest {
                 key+" saw attack "+master.attackAnimation()+" / "+master.technique());
             check(master.attackElapsed(0)<=1 && master.attackTellTicks()==combo.lastImpact(),key+" clock");
             began=level.getGameTime()-(long)master.attackElapsed(0);
-            var beat=current.beats().getFirst();
-            var foot=switch(beat.anchor()) {
-                case BASE, FOOT -> origin;
-                case AIM, MARK -> origin.add(0,0,4);
-            };
-            var cue=new StrikeCue(foot,new Vec3(0,0,1),beat.field());
-            // Move the challenger once after commitment. In every second
-            // and third exchange seek an exposed and safe point respectively.
-            if(combo.id()%4==1 || combo.id()%4==2) {
-                boolean want=combo.id()%4==1;
-                double best=Double.POSITIVE_INFINITY;
-                Vec3 destination=null;
-                for(int i=-32;i<=32;i++) for(int j=-18;j<=36;j++) {
-                    double x=i*.25,z=j*.25;
-                    Vec3 at=origin.add(x,0,z);
-                    if(at.distanceToSqr(origin)<2.89 || at.distanceToSqr(target.position())>=best) continue;
-                    if(beat.field().hits(-x,at.z-foot.z,0,false)!=want) continue;
-                    destination=at;
-                    best=at.distanceToSqr(target.position());
-                }
-                check(destination!=null,key+" missing counter space");
+            check(master.edgeTick()==combo.impact(0) && master.edgeTell()==combo.impact(0),key+" missing intent");
+            locked=master.edgeFoot();
+            yaw=master.edgeYaw();
+            var aim=Vec3.directionFromRotation(0,yaw);
+            // Leave the opponent at the committed mark for two forms.
+            // Then move beyond the end or to the other side of the blade.
+            int variant=combo.id()%4;
+            expected=variant<2;
+            if(!expected) {
+                var destination=variant==2 ? locked.add(aim.scale(4.47))
+                    : locked.add(aim.scale(2.92)).add(aim.z*3,0,-aim.x*3);
                 target.teleportTo(level,destination.x,destination.y,destination.z,Set.of(),180,0,false);
                 target.setDeltaMovement(Vec3.ZERO);
             }
-            expected=cue.hits(target);
             armed=true;
         }
         long age=level.getGameTime()-began;
         check(master.isAlive() && master.technique()==combo.id() && !master.isNoAi(),key+" interrupted at "+age);
-        if(age<combo.impact(0)) check(target.getHealth()==HEALTH,key+" early damage");
+        if(age<combo.impact(0)) {
+            check(target.getHealth()==HEALTH,key+" early damage");
+            check(master.edgeTick()==combo.impact(0) && master.edgeFoot().distanceToSqr(locked)<.001
+                && master.edgeYaw()==yaw,key+" preview chased a dodge at "+age+" "+locked+" / "+master.edgeFoot());
+        }
         if(age==combo.impact(0)) {
+            check(master.position().distanceToSqr(locked)<.0025,key+" missed its plant "+locked+" "+master.position());
             boolean hit=target.getHealth()<HEALTH;
             check(expected==hit,key+" expected hit "+expected+" got "+hit+" at "+target.position());
             if(hit) {

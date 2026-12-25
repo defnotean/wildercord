@@ -15,7 +15,7 @@ class SchoolFormsTest {
     void everyBeatIsWarnedReachableAndEscapable() {
         var ids=new HashSet<Integer>();
         var keys=new HashSet<String>();
-        var readings=new HashSet<List<StrikeField>>();
+        var readings=new HashSet<List<SchoolForms.Beat>>();
         var motions=EnumSet.noneOf(SchoolGesture.class);
         for (var t : MasterTechniques.all()) {
             ids.add(t.id());
@@ -28,7 +28,7 @@ class SchoolFormsTest {
             assertTrue(keys.add(t.key()),t.key());
             assertSame(t,MasterTechniques.byId(t.id()));
             assertEquals((t.id()-SchoolForms.FIRST)/4,t.school());
-            assertTrue(readings.add(f.beats().stream().map(SchoolForms.Beat::field).toList()),t.key());
+            assertTrue(readings.add(f.beats()),t.key());
             assertEquals(f.beats().size(),t.strikes().size());
             int elapsed=0;
             double total=0;
@@ -38,12 +38,17 @@ class SchoolFormsTest {
                 assertTrue(b.tell()>=(i==0?9:6));
                 assertEquals(elapsed+=b.tell(),t.impact(i));
                 total+=b.share();
-                int hits=0,misses=0;
-                for (int x=-32;x<=32;x++) for (int z=-32;z<=32;z++) {
-                    if (b.field().hits(x*.25,z*.25,0,false)) hits++;
-                    else misses++;
-                }
-                assertTrue(hits>0 && misses>0,t.key());
+                var motion=new BladeMotion(MastersRules.schoolId(f.school()),MasterAnimationRules.TECHNIQUE,
+                    t.id(),t.lastImpact(),t.recovery(),0,t.impact(i));
+                var path=motion.sweep(0,1,false);
+                var origin=net.minecraft.world.phys.Vec3.ZERO;
+                assertFalse(path.hits(origin,new net.minecraft.world.phys.AABB(-.3,0,4.5,.3,1.8,5.1)),t.key());
+                var body=new net.minecraft.world.phys.AABB(-.3,0,1.75,.3,1.8,2.35);
+                assertTrue(path.hits(origin,body),t.key()+" beat "+i+" never reached its intended target");
+                if(b.plane()==SchoolForms.Plane.FLOOR)
+                    assertFalse(path.hits(origin,body.move(0,1.1,0)),t.key()+" beat "+i+" cannot be jumped");
+                if(b.plane()==SchoolForms.Plane.HIGH)
+                    assertFalse(path.hits(origin,new net.minecraft.world.phys.AABB(-.3,0,1.75,.3,1.5,2.35)),t.key()+" beat "+i+" cannot be ducked");
             }
             assertTrue(total<=MasterTechniques.MAX_SHARE);
             assertTrue(t.recovery()>=7);

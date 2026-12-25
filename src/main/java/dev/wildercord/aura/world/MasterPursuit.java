@@ -3,7 +3,6 @@ package dev.wildercord.aura.world;
 import dev.wildercord.aura.AuraFx;
 import dev.wildercord.aura.AuraFxRules;
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.Statuses;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.player.Spellbooks;
@@ -103,6 +102,7 @@ final class MasterPursuit {
 			strikeOrigin = master.position();
 			// Capture cover with the actual landing. Removing it later cannot expose an unmarked longer strike.
 			warnedReach = clippedReach(strikeOrigin);
+			master.plantReply(aim,MasterPursuitRules.STRIKE_TELL);
 			Feels.sound(level, strikeOrigin, "duelist_knight_windup", 1, 1.35F);
 			AuraFx.banner(master, Component.translatable("boss.wildercord.master.pursuit_strike"),
 				Component.translatable("message.wildercord.master.pursuit_hint"), master.auraColor(), AuraFxRules.BannerKind.ART);
@@ -115,8 +115,8 @@ final class MasterPursuit {
 			dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
 			AuraFx.trail(master, AuraFxRules.Stroke.THRUST, false, master.auraColor(), master.stage(), 1.1F);
 			Feels.sound(level, strikeOrigin, "aura_slash", 1, .95F);
-			Vec3 delta = target.position().subtract(strikeOrigin), side = new Vec3(-aim.z, 0, aim.x);
-			if (MasterPursuitRules.hits(delta.dot(aim), delta.dot(side), delta.y) && delta.dot(aim) <= warnedReach
+			Vec3 delta = target.position().subtract(strikeOrigin);
+			if (master.replyTouches(target) && delta.dot(aim) <= warnedReach
 				&& master.hasLineOfSight(target) && EmberAfterburn.clear(level, master, strikeOrigin.add(0, .9, 0), target.getBoundingBox().getCenter())) {
 				Effects.withSource(master, () -> {
 					MasterHitReceipt.Result hit = MasterHitReceipt.measure(master, target, () -> master.projected(target, damage));
@@ -125,7 +125,6 @@ final class MasterPursuit {
 			}
 			return false;
 		}
-		if (age % MasterPursuitRules.WARNING_REFRESH == 0 || age == MasterPursuitRules.WINDUP + MasterPursuitRules.DASH_TICKS) warn(age);
 		return true;
 	}
 
@@ -148,24 +147,6 @@ final class MasterPursuit {
 		master.getLookControl().setLookAt(master.getX() + aim.x * 8, master.getEyeY(), master.getZ() + aim.z * 8);
 	}
 
-	private void warn(long age) {
-		int life = Math.min(MasterPursuitRules.WARNING_REFRESH + 1, (int) (MasterPursuitRules.TELL - age));
-		Vec3 side = new Vec3(-aim.z, 0, aim.x);
-		if (strikeOrigin == null) {
-			// Parallel runway edges show the committed body path; these cause no damage.
-			for (int sign : new int[] {-1, 1}) {
-				Vec3 from = start.add(side.scale(sign * .45)).add(0, .12, 0);
-				Light.ray(level, from, from.add(travel), master.auraColor(), .055, life);
-			}
-		} else {
-			Vec3 from = strikeOrigin.add(0, .12, 0), end = from.add(aim.scale(warnedReach));
-			for (int sign : new int[] {-1, 1}) {
-				Vec3 offset = side.scale(sign * MasterPursuitRules.HALF_WIDTH);
-				Light.ray(level, from.add(offset), end.add(offset), master.auraColor(), .07, life);
-			}
-			Light.ray(level, end.subtract(side.scale(MasterPursuitRules.HALF_WIDTH)), end.add(side.scale(MasterPursuitRules.HALF_WIDTH)), master.auraColor(), .07, life);
-		}
-	}
 
 	private double clippedReach(Vec3 origin) {
 		double reach = MasterPursuitRules.REACH;

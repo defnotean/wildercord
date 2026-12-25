@@ -1,10 +1,8 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.MethodsBArtRules;
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -190,43 +188,6 @@ public final class MethodsBMasters {
 
 	// ------------------------------------------------------------------ the signatures in the world
 
-	/** Shows where a signature will land, for {@code ticks}: the rung lane, the gathering sun, the coil with its gap. */
-	static void warn(ServerLevel level, MethodsBSignatureRules.Signature signature, int strike, Vec3 feet, Vec3 aim, long began, int color,
-		int ticks) {
-		Vec3 side = new Vec3(-aim.z, 0, aim.x);
-		switch (signature) {
-			case TOLL -> {
-				double w = MethodsBSignatureRules.TOLL_HALF_WIDTH;
-				Vec3 end = feet.add(aim.scale(MethodsBSignatureRules.TOLL_REACH));
-				Light.ray(level, feet, end, color, strike > 0 ? 0.14 : 0.08, ticks);
-				Light.ray(level, feet.add(side.scale(w)), end.add(side.scale(w)), 0xE4E0F4, 0.04, ticks);
-				Light.ray(level, feet.add(side.scale(-w)), end.add(side.scale(-w)), 0xE4E0F4, 0.04, ticks);
-				Feels.sound(level, feet, "aura_echo_art", 0.9F, strike > 0 ? 1.3F : 1.0F);
-			}
-			case GLARE -> {
-				Vec3 sun = feet.add(0, 3.2, 0);
-				for (int i = 0; i < 8; i++) {
-					double a = Math.PI * 2 * i / 8;
-					Light.ray(level, sun, sun.add(Math.cos(a) * 1.6, -0.6, Math.sin(a) * 1.6), i % 2 == 0 ? 0xFFF4C8 : 0xFFC0D0, 0.06, ticks);
-				}
-				Light.ray(level, feet, sun, 0xFFFFFF, 0.1, ticks);
-				Feels.sound(level, sun, "aura_dawn_art", 0.9F, 0.9F + 0.15F * strike);
-			}
-			case COIL -> {
-				double gap = MethodsBSignatureRules.gapDegrees(began);
-				double half = MethodsBSignatureRules.COIL_GAP_DEGREES / 2;
-				for (int d = -180; d < 180; d += 20) {
-					if (Math.abs(MethodsBSignatureRules.wrap(d - gap)) <= half) continue;
-					Light.ray(level, feet, feet.add(rotate(aim, side, d).scale(MethodsBSignatureRules.COIL_RADIUS)), color, 0.06, ticks);
-				}
-				// The gap's edges, bright, so the way out reads at a glance.
-				for (double edge : new double[] {gap - half, gap + half})
-					Light.ray(level, feet, feet.add(rotate(aim, side, edge).scale(MethodsBSignatureRules.COIL_RADIUS + 1)), 0xFFFFFF, 0.1, ticks);
-				Feels.sound(level, feet, "aura_venom_art", 0.9F, 0.9F + 0.1F * strike);
-			}
-		}
-	}
-
 	/** Whether {@code player} is caught, the Master at {@code origin} aiming along {@code aim}. */
 	static boolean hits(MethodsBSignatureRules.Signature signature, SwordMaster master, ServerPlayer player, Vec3 origin, Vec3 aim, long began) {
 		Vec3 side = new Vec3(-aim.z, 0, aim.x);
@@ -243,11 +204,5 @@ public final class MethodsBMasters {
 			case GLARE -> player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, MethodsBSignatureRules.GLARE_BLIND, 0, false, true), master);
 			case COIL -> player.addEffect(new MobEffectInstance(MobEffects.POISON, MethodsBSignatureRules.COIL_POISON, 0, false, true), master);
 		}
-	}
-
-	/** {@code aim} turned {@code degrees} toward {@code side} (its left). */
-	static Vec3 rotate(Vec3 aim, Vec3 side, double degrees) {
-		double r = Math.toRadians(degrees);
-		return aim.scale(Math.cos(r)).add(side.scale(Math.sin(r)));
 	}
 }

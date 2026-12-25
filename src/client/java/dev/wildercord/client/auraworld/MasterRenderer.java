@@ -51,6 +51,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 	@Override
 	public void extractRenderState(SwordMaster master, AuraFighterRenderState state, float partial) {
 		super.extractRenderState(master, state, partial);
+		SwordIntent.extract(master,state,partial);
 		state.setData(MasterModel.FRAME, null);
 		dev.wildercord.client.combat.ArticulatedCombat.extractMaster(master, state, partial);
 		// This rig owns the entire swipe, including cancellation. A vanilla swing may not survive
@@ -89,8 +90,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		super.submit(state, poseStack, collector, camera);
 		MasterMotion.Frame frame = state.getData(MasterMotion.RIG);
 		MasterRig rig = MasterRig.get();
-		if (frame == null || rig == null || state.isInvisible) return;
-		float mirror = frame.left() ? 1 : -1;
+		if (rig == null || state.isInvisible) return;
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, getWhiteOverlayProgress(state));
 		int light = state.lightCoords;
 		boolean[] blade = blade(rig);
@@ -98,8 +98,14 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		MasterRig.Filter armour = bone -> forged == null || !blade[bone];
 		boolean dressed = MASTER_SKINS.contains(state.method);
 		boolean helmet = MasterAttire.closedHelm(state.method);
+		var intent=state.getData(SwordIntent.KEY);
+		if(intent!=null && forged!=null) intent.draw(state,poseStack,collector,forged,rig,armour,
+			Wildercord.id("textures/entity/master_rig/"+state.method+".png"),dressed,helmet);
+		if(frame==null) return;
+		float mirror = frame.left() ? 1 : -1;
 
 		poseStack.pushPose();
+		if(intent!=null) intent.plantBody(poseStack,state);
 		poseStack.scale(state.scale, state.scale, state.scale);
 		setupRotations(state, poseStack, state.bodyRot, state.scale);
 		poseStack.scale(mirror / 16, 1 / 16F, 1 / 16F);

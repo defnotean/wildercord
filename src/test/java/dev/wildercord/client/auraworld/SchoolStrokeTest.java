@@ -55,7 +55,7 @@ class SchoolStrokeTest {
             float held=warn-Math.min(.44F*warn,SchoolCadence.of(name).cut);
             assertTrue(starts.add(cut.at(held)),combo.key());
             assertEquals(1,cut.stroke(held).charge(),.001F,combo.key());
-            var h=form.beats().getFirst().field().areas().getFirst().height();
+            var h=form.beats().getFirst().plane();
             float pitch=cut.stroke(warn).hands().sword().elevation();
             switch(h) {
                 case FLOOR -> assertTrue(pitch<=-18,combo.key());

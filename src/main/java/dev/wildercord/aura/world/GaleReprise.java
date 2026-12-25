@@ -3,7 +3,6 @@ package dev.wildercord.aura.world;
 import dev.wildercord.aura.AuraFx;
 import dev.wildercord.aura.AuraFxRules;
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -84,6 +83,7 @@ final class GaleReprise {
 			if (!master.onGround() || master.position().distanceToSqr(start.add(travel)) > .04) return cancel();
 			replyOrigin = master.position();
 			warnedReach = clippedReach(replyOrigin);
+			master.plantReply(aim,GaleRepriseRules.REPLY_TELL);
 			Feels.sound(level, replyOrigin, "duelist_knight_windup", 1, 1.5F);
 			AuraFx.banner(master, Component.translatable("boss.wildercord.master.crosswind_reply"),
 				Component.translatable("message.wildercord.master.crosswind_hint"), master.auraColor(), AuraFxRules.BannerKind.ART);
@@ -96,14 +96,13 @@ final class GaleReprise {
 			dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
 			AuraFx.trail(master, AuraFxRules.Stroke.THRUST, false, master.auraColor(), master.stage(), 1);
 			Feels.sound(level, replyOrigin, "aura_slash", 1, 1.2F);
-			Vec3 delta = target.position().subtract(replyOrigin), side = new Vec3(-aim.z, 0, aim.x);
-			if (GaleRepriseRules.hits(delta.dot(aim), delta.dot(side), delta.y) && delta.dot(aim) <= warnedReach
+			Vec3 delta = target.position().subtract(replyOrigin);
+			if (master.replyTouches(target) && delta.dot(aim) <= warnedReach
 				&& master.hasLineOfSight(target) && EmberAfterburn.clear(level, master, replyOrigin.add(0, .9, 0), target.getBoundingBox().getCenter())) {
 				Effects.withSource(master, () -> master.projected(target, GaleRepriseRules.DAMAGE));
 			}
 			return false;
 		}
-		if (age % GaleRepriseRules.WARNING_REFRESH == 0 || age == GaleRepriseRules.GATHER + GaleRepriseRules.STEP_TICKS) warn(age);
 		return true;
 	}
 
@@ -122,21 +121,6 @@ final class GaleReprise {
 		master.getLookControl().setLookAt(master.getX() + aim.x * 8, master.getEyeY(), master.getZ() + aim.z * 8);
 	}
 
-	private void warn(long age) {
-		int life = Math.min(GaleRepriseRules.WARNING_REFRESH + 1, (int) (GaleRepriseRules.TELL - age));
-		if (replyOrigin == null) {
-			Vec3 edge = new Vec3(-travel.z, 0, travel.x).normalize().scale(.45);
-			for (int sign : new int[] {-1, 1}) {
-				Vec3 from = start.add(edge.scale(sign)).add(0, .12, 0);
-				Light.ray(level, from, from.add(travel), master.auraColor(), .055, life);
-			}
-		} else {
-			Vec3 side = new Vec3(-aim.z, 0, aim.x).scale(GaleRepriseRules.HALF_WIDTH);
-			Vec3 from = replyOrigin.add(0, .12, 0), end = from.add(aim.scale(warnedReach));
-			for (int sign : new int[] {-1, 1}) Light.ray(level, from.add(side.scale(sign)), end.add(side.scale(sign)), master.auraColor(), .07, life);
-			Light.ray(level, end.subtract(side), end.add(side), master.auraColor(), .07, life);
-		}
-	}
 
 	/** Cover at the warning clips the accepted lane; removing it cannot reveal unmarked reach. */
 	private double clippedReach(Vec3 origin) {

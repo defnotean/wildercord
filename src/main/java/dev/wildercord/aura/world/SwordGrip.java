@@ -90,8 +90,8 @@ public final class SwordGrip {
 
     public static @Nullable Stance school(String method) { return TABLE.get(method); }
 
-    public record Ready(Grip sword,@Nullable Palm free,dev.wildercord.combat.StrikeField.Height plane,float planeWeight,float centre) {
-        public Ready(Grip sword,@Nullable Palm free) { this(sword,free,dev.wildercord.combat.StrikeField.Height.FULL,0,0); }
+    public record Ready(Grip sword,@Nullable Palm free,SchoolForms.Plane plane,float planeWeight,float centre) {
+        public Ready(Grip sword,@Nullable Palm free) { this(sword,free,SchoolForms.Plane.FULL,0,0); }
     }
 
     public record Hold(Vector3f palm,Vector3f off,Quaternionf relative,Matrix4f joint) {}
@@ -107,8 +107,8 @@ public final class SwordGrip {
         var a=new Vector3f(-5,4,0);
         var b=new Vector3f(5,4,0);
         var up=inverse.transform(0,1,0,new Vector3f());
-        boolean high=hands.plane==dev.wildercord.combat.StrikeField.Height.HIGH;
-        boolean low=hands.plane==dev.wildercord.combat.StrikeField.Height.FLOOR;
+        boolean high=hands.plane==SchoolForms.Plane.HIGH;
+        boolean low=hands.plane==SchoolForms.Plane.FLOOR;
         float align=hands.planeWeight;
         if(align>0 && (high || low)) {
             // Raise the wrist itself on a high cut. Merely lifting the

@@ -77,6 +77,172 @@ final class MasterFlourish {
             (pose,buffer)->new MasterFlourish(pose,buffer,grip,blade.reach(),opacity).draw(style,trace,time,quiet));
     }
 
+    static void foreshadow(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,
+                           SwordIntent intent,float reach,float fade,boolean quiet) {
+        var style=SchoolCadence.of(state.method);
+        float time=state.ageInTicks;
+        var end=intent.preview().samples().getLast();
+        collector.order(3).submitCustomGeometry(stack,RenderTypes.eyes(WHITE),
+            (pose,buffer)->new MasterFlourish(pose,buffer,end,reach,fade).before(style,intent,time,quiet));
+    }
+
+    private void before(SchoolCadence style,SwordIntent future,float time,boolean quiet) {
+        var ghosts=future.preview().samples();
+        int end=ghosts.size()-1;
+        float loading=future.fraction();
+        int color=future.hue(),silver=future.silver();
+        if(!quiet && future.preview().wide()) {
+            for(int i=1;i<=end;i++) {
+                float t=i/(float)end;
+                float lit=.13F+.41F*Math.max(0,1-3*Math.abs(t-loading));
+                var start=ghosts.get(i-1);
+                var stop=ghosts.get(i);
+                float width=reach*(.22F+.32F*t);
+                quad(along(start,reach),along(start,reach-width),along(stop,reach-width),along(stop,reach),color,lit*.29F,lit*.26F);
+                quad(along(start,reach),along(start,reach-.74F),along(stop,reach-.74F),along(stop,reach),silver,lit,lit);
+            }
+        }
+        // Sparks run up the blade just ahead of the real cut.
+        float n=loading*loading;
+        var point=at(4+(reach-4)*n,0,0);
+        jewel(point,.52F+loading,.79F+loading,silver,quiet?.43F:.84F);
+        if(future.projectile()) {
+            for(double volley:future.volleys()) {
+                float a=(float)volley*Mth.DEG_TO_RAD*(future.left()?-1:1);
+                float b=-future.pitch()*Mth.DEG_TO_RAD;
+                var axis=new Vector3f(-Mth.sin(a)*Mth.cos(b),Mth.sin(b),-Mth.cos(a)*Mth.cos(b));
+                var side=new Vector3f(Mth.cos(a),0,-Mth.sin(a));
+                // Actual incoming crescent fronts, including party spread.
+                for(int i=0;i<(quiet?2:4);i++) {
+                    var core=new Vector3f(0,future.eye(),0).fma(40+37*i+11*loading,axis);
+                    Vector3f last=null,lastInner=null;
+                    for(int j=-6;j<=6;j++) {
+                        float f=j/6F;
+                        var here=new Vector3f(core).fma(11*f,side).fma(-6*f*f,axis);
+                        var inner=new Vector3f(here).fma(-3*(1-f*f),axis).add(0,3*(1-f*f),0);
+                        if(last!=null) {
+                            quad(last,here,inner,lastInner,silver,.72F,.11F);
+                            streak(last,here,.42F,.42F,color,.74F);
+                        }
+                        last=here;
+                        lastInner=inner;
+                    }
+                }
+            }
+        }
+        if(quiet) return;
+        int index=0;
+        for(var ground:future.preview().earth()) {
+            int i=index++;
+            float f=loop(i*.618F+time*.046F);
+            float c=Mth.cos(2.4F*i),s=Mth.sin(2.4F*i);
+            float lift=1.7F+7*n;
+            float alpha=.38F+.39F*loading;
+            var p=new Vector3f(ground);
+            switch(style) {
+                case EMBER -> {
+                    // Ash boils and already-charred cinders lift off the surface.
+                    var coal=p.add(0,.38F,0);
+                    var flame=new Vector3f(coal).add(s*.81F,lift*(.72F+.28F*c),c*.7F);
+                    streak(coal,flame,1.34F,.04F,0xff5816,alpha);
+                    jewel(new Vector3f(flame).add(f*c,f*5,f*s),.58F,.96F,0xffcb57,alpha);
+                }
+                case GALE -> {
+                    // Wind turns suspended leaves edge-on as the foot lands.
+                    var leaf=p.add(3*s,lift*f*1.5F,3*c);
+                    var u=new Vector3f(c*2.4F,1.1F,s*2.4F);
+                    var v=new Vector3f(-s*.71F,Mth.cos(f*TAU),c*.71F);
+                    quad(new Vector3f(leaf).sub(u),new Vector3f(leaf).add(v),
+                        new Vector3f(leaf).add(u),new Vector3f(leaf).sub(v),silver,alpha,.2F);
+                }
+                case STONE -> {
+                    p.y+=.47F+f*f*lift*.56F;
+                    shard(p,new Vector3f(c*.74F,1.4F+f,s),1.25F,0x8a5034,0xffca85,alpha);
+                }
+                case RIME -> {
+                    var spine=new Vector3f(s*1.9F,lift*f+1.8F,c*1.42F);
+                    shard(p,spine,.9F+f,0x49c4ff,0xd5fbff,alpha);
+                }
+                case THUNDER -> {
+                    if(i%3==0) {
+                        var arc=new Vector3f(p).add(1.6F*s,lift*.47F,1.6F*c);
+                        bolt(p,arc,alpha);
+                        bolt(arc,new Vector3f(p).add(-s,lift+2,-c),alpha);
+                    }
+                }
+                case VERDANT -> {
+                    var shoot=new Vector3f(p).add(1.38F*c,lift*(.62F+.31F*s),s);
+                    streak(p,shoot,.72F,.21F,0x6acb25,alpha);
+                    var leaf=new Vector3f(shoot).add(-3*c,1.37F,-3*s);
+                    streak(shoot,leaf,1.16F,.06F,0xcaff51,alpha);
+                    if(i%3==1) jewel(shoot,.86F,1.12F,0xff7796,alpha);
+                }
+                case HOLLOW -> {
+                    // Upright shards descend and disappear into the floor.
+                    p.y+=(1-f)*lift*1.63F;
+                    shard(p,new Vector3f(c*1.4F,-2.6F,s),.87F,0x7027b6,0xcd76ff,alpha);
+                }
+                case STARLIT -> {
+                    var star=p.add(c,lift*(1+f),s);
+                    jewel(star,.44F,2.8F,silver,alpha);
+                    streak(new Vector3f(star).add(-2,0,0),new Vector3f(star).add(2,0,0),.32F,.1F,0xd49eff,alpha);
+                }
+                case HOURGLASS -> {
+                    // Two streams of sand meet at a motionless pinch.
+                    for(int side:new int[]{-1,1}) {
+                        float drop=(f-.5F)*lift;
+                        jewel(new Vector3f(p).add(side*c*drop*.48F,lift*.5F-drop,side*s*drop*.48F),.49F,.72F,silver,alpha);
+                    }
+                }
+                case CRIMSON -> {
+                    var tooth=new Vector3f(p).add(3*c,lift*(1-f*.57F),3*s);
+                    streak(p,tooth,1.3F,.07F,0xfd1543,alpha);
+                    streak(tooth,new Vector3f(tooth).add(-c,1,-s),.47F,.06F,0xffafa3,alpha);
+                }
+                case TIDE -> {
+                    if(i%3!=0) break;
+                    float r=1.2F+4*f;
+                    for(int k=0;k<9;k++) {
+                        float a=TAU*k/9,b=TAU*(k+1)/9;
+                        var u=new Vector3f(p).add(r*Mth.cos(a),.14F,r*Mth.sin(a));
+                        var v=new Vector3f(p).add(r*Mth.cos(b),.14F,r*Mth.sin(b));
+                        streak(u,v,.33F,.3F,0x53dbff,alpha*(1-f));
+                    }
+                    jewel(p.add(c,lift*f,s),.69F,1.53F,silver,alpha);
+                }
+                case IRON -> {
+                    // Magnetic filings stand on end before the blow.
+                    float h=lift*(.53F+.38F*f);
+                    streak(p,new Vector3f(p).add(c,h,s),.74F,.54F,0x9eaabc,alpha);
+                    jewel(p.add(c,h,s),.64F,.48F,0xffce7c,alpha);
+                }
+                case DUNE -> {
+                    for(int j=0;j<3;j++) {
+                        float a=f*TAU+j*2.09F;
+                        jewel(new Vector3f(p).add(Mth.cos(a)*3,f*lift*.56F,Mth.sin(a)*3),.63F,.43F,
+                            j==1?0xff7b37:0xffd469,alpha);
+                    }
+                }
+                case ECHO -> {
+                    for(int d:new int[]{-1,1}) {
+                        var fork=p;
+                        float angle=lift*f;
+                        streak(new Vector3f(fork).add(1.2F*d,0,0),new Vector3f(fork).add(1.47F*d,angle,0),.4F,.18F,0x75ffea,alpha);
+                    }
+                }
+                case DAWN -> {
+                    float beam=lift*1.31F*(.67F+.32F*s);
+                    streak(p,new Vector3f(p).add(0,beam,0),1.06F,.06F,0xffb841,alpha*.74F);
+                    jewel(p.add(0,.64F,0),.82F,1.28F,silver,alpha);
+                }
+                case VENOM -> {
+                    var bead=p.add(c*1.72F,lift*f*.62F,s*1.72F);
+                    jewel(bead,(1-f)*1.44F,1.32F-f,i%3==1?0xb05ef9:0xc2ff57,alpha);
+                }
+            }
+        }
+    }
+
     private final PoseStack.Pose pose;
     private final VertexConsumer buffer;
     private final Matrix4f sword;

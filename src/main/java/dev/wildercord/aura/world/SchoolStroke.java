@@ -1,12 +1,7 @@
 package dev.wildercord.aura.world;
 
-import dev.wildercord.aura.world.MasterAnimationRules;
 import dev.wildercord.aura.world.MasterAnimationRules.Joint;
 import dev.wildercord.aura.world.MasterAnimationRules.Pose;
-import dev.wildercord.aura.world.MasterTechniques;
-import dev.wildercord.aura.world.SchoolCadence;
-import dev.wildercord.aura.world.SchoolForms;
-import dev.wildercord.aura.world.SchoolGesture;
 import dev.wildercord.aura.world.SwordGrip.Grip;
 import dev.wildercord.aura.world.SwordGrip.Palm;
 import dev.wildercord.aura.world.SwordGrip.Ready;
@@ -149,8 +144,7 @@ public final class SchoolStroke {
             case "snakes_nest" -> g(-2,-3,-5,71,6,63);
             default -> start;
         };
-        var areas=form.beats().get(beat).field().areas();
-        switch(areas.getFirst().height()) {
+        switch(form.beats().get(beat).plane()) {
             case FLOOR -> {
                 hit=new Grip(hit.x(),Math.min(hit.y(),-5),hit.z(),hit.bearing(),Math.min(hit.elevation(),-18),hit.twist());
                 finish=finish.vary(0,-.94F,0,0,-9,0);
@@ -193,7 +187,7 @@ public final class SchoolStroke {
                              int beat,float targetPitch) {
         var strike=combo==null?null:combo.strikes().get(beat);
         var form=combo==null?null:SchoolForms.byId(combo.id());
-        boolean lane=strike==null?code==THRUST || code==BREAK_CAST: strike.shape()==MasterTechniques.Shape.LANE;
+        boolean lane=strike==null?code==THRUST || code==BREAK_CAST || code==PURSUIT_BREAK || code==CROSSWIND_REPRISE || code==STONE_FRACTURE: strike.shape()==MasterTechniques.Shape.LANE;
         SchoolGesture move=form==null?gesture(school,lane):form.beats().get(beat).motion();
         Path path=blade(move);
         boolean palm=false;
@@ -201,7 +195,10 @@ public final class SchoolStroke {
         else {
             Grip start=path.chamber, hit=path.impact, finish=path.follow;
             String kind=strike!=null?strike.primitive().name():switch(code) {
-                case THRUST -> "THRUST";
+                case THRUST, PURSUIT_BREAK -> "THRUST";
+                case CROSSWIND_REPRISE -> "REPLY";
+                case STONE_FRACTURE -> "PLUNGE";
+                case CINDER_WAKE -> "LOW";
                 case BREAK_CAST -> "DROP";
                 case CRESCENT -> "CAST";
                 default -> "SWEEP";
@@ -280,7 +277,16 @@ public final class SchoolStroke {
     public static @Nullable Action sample(String school,Ready ready,int code,int id,float age,int tell,int rest,float targetPitch) {
         if(!Float.isFinite(age) || age<0 || age>=tell+rest || code<1) return null;
         var combo=code==TECHNIQUE?MasterTechniques.byId(id):null;
-        if(combo==null && code>BREAK_CAST) return null;
+        if(combo==null && code>STONE_FRACTURE) return null;
+        // Specialist steps and braces keep their own body animation up
+        // to the last plant. Only then does the weapon start its reply.
+        int window=switch(code) {
+            case CROSSWIND_REPRISE -> GaleRepriseRules.REPLY_TELL;
+            case STONE_FRACTURE -> StoneFractureRules.REPLY_TELL;
+            case PURSUIT_BREAK -> MasterPursuitRules.STRIKE_TELL;
+            default -> tell;
+        };
+        if(age<tell-window || code==CINDER_WAKE && age>=tell+6) return null;
         SchoolCadence pace=SchoolCadence.of(school);
         int i=0, count=combo==null?1:combo.strikes().size();
         if(combo!=null) {
@@ -289,7 +295,7 @@ public final class SchoolStroke {
         var keys=keys(pace,code,combo,i,targetPitch);
         Path path=keys.path;
         int hit=combo==null?tell:combo.impact(i);
-        int duration=combo==null?tell:combo.strikes().get(i).tell();
+        int duration=combo==null?window:combo.strikes().get(i).tell();
         float start=hit-duration+(i==0?0:carry(pace,duration));
         float space=hit-start;
         float release=hit-Math.min(space*.44F,pace.cut);
@@ -351,12 +357,12 @@ public final class SchoolStroke {
         float drive=smooth((age-release+.8F)/(hit-release+.8F));
         float travel=Math.max(0,Mth.sin(Mth.PI*Mth.clamp((age-start)/(hit-start),0,1)));
         var form=combo==null?null:SchoolForms.byId(combo.id());
-        var plane=form!=null?form.beats().get(i).field().areas().getFirst().height():
-            combo==null?(code==CINDER_WAKE?dev.wildercord.combat.StrikeField.Height.FLOOR:dev.wildercord.combat.StrikeField.Height.FULL):
+        var plane=form!=null?form.beats().get(i).plane():
+            combo==null?(code==CINDER_WAKE?SchoolForms.Plane.FLOOR:SchoolForms.Plane.FULL):
             switch(combo.strikes().get(i).primitive().shape()) {
-                case ARC_LOW -> dev.wildercord.combat.StrikeField.Height.FLOOR;
-                case ARC_HIGH -> dev.wildercord.combat.StrikeField.Height.HIGH;
-                default -> dev.wildercord.combat.StrikeField.Height.FULL;
+                case ARC_LOW -> SchoolForms.Plane.FLOOR;
+                case ARC_HIGH -> SchoolForms.Plane.HIGH;
+                default -> SchoolForms.Plane.FULL;
             };
         float recover=1-smooth((offset-hang)/(arc-hang));
         float planeWeight=code==CRESCENT?0:smooth((offset+2.1F)/1.1F)*recover;

@@ -3,7 +3,6 @@ package dev.wildercord.aura.world;
 import dev.wildercord.aura.AuraFx;
 import dev.wildercord.aura.AuraFxRules;
 import dev.wildercord.cast.Effects;
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.feel.Feels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -67,6 +66,7 @@ final class StoneFracture {
 			master.dropGuard();
 			warned = true;
 			warnedReach = clippedReach();
+			master.plantReply(aim,StoneFractureRules.REPLY_TELL);
 			Feels.sound(level, origin, "duelist_knight_windup", 1, .65F);
 			AuraFx.banner(master, Component.translatable("boss.wildercord.master.fracture_reply"),
 				Component.translatable("message.wildercord.master.fracture_hint"), master.auraColor(), AuraFxRules.BannerKind.ART);
@@ -77,15 +77,14 @@ final class StoneFracture {
 			dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
 			AuraFx.trail(master, AuraFxRules.Stroke.THRUST, false, master.auraColor(), master.stage(), 1.1F);
 			Feels.sound(level, origin, "aura_slash", 1, .75F);
-			Vec3 delta = target.position().subtract(origin), side = new Vec3(-aim.z, 0, aim.x);
-			if (StoneFractureRules.hits(delta.dot(aim), delta.dot(side), delta.y) && delta.dot(aim) <= warnedReach
+			Vec3 delta = target.position().subtract(origin);
+			if (master.replyTouches(target) && delta.dot(aim) <= warnedReach
 				&& master.hasLineOfSight(target) && EmberAfterburn.clear(level, master, origin.add(0, .9, 0), target.getBoundingBox().getCenter())) {
 				Effects.withSource(master, () -> master.projected(target,
 					MastersRules.damage(master.challengerCount(), MastersRules.STONE, MastersRules.Move.STONE_FRACTURE)));
 			}
 			return false;
 		}
-		if (age % StoneFractureRules.WARNING_REFRESH == 0 || age == StoneFractureRules.PLANT + StoneFractureRules.BRACE) warn(age);
 		return true;
 	}
 
@@ -107,19 +106,6 @@ final class StoneFracture {
 		master.getLookControl().setLookAt(origin.x + aim.x * 8, master.getEyeY(), origin.z + aim.z * 8);
 	}
 
-	private void warn(long age) {
-		int life = Math.min(StoneFractureRules.WARNING_REFRESH + 1, (int) (StoneFractureRules.TELL - age));
-		Vec3 side = new Vec3(-aim.z, 0, aim.x), feet = origin.add(0, .12, 0);
-		if (!warned) {
-			// A short front crossbar announces the brace; it does not claim the later attack lane.
-			Vec3 front = feet.add(aim.scale(.8));
-			Light.ray(level, front.subtract(side.scale(.7)), front.add(side.scale(.7)), master.auraColor(), .08, life);
-		} else {
-			Vec3 edge = side.scale(StoneFractureRules.HALF_WIDTH), end = feet.add(aim.scale(warnedReach));
-			for (int sign : new int[] {-1, 1}) Light.ray(level, feet.add(edge.scale(sign)), end.add(edge.scale(sign)), master.auraColor(), .07, life);
-			Light.ray(level, end.subtract(edge), end.add(edge), master.auraColor(), .07, life);
-		}
-	}
 
 	/** Cover clips the committed warning, so removing it can never reveal unmarked damage. */
 	private double clippedReach() {

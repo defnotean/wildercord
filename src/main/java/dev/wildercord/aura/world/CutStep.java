@@ -68,7 +68,7 @@ public record CutStep(float across,float height,float push,float vault,float yaw
             case WRAITH, MIRAGE -> 1.2F;
             default -> 0;
         };
-        if(cut.hands().plane()==dev.wildercord.combat.StrikeField.Height.HIGH)
+        if(cut.hands().plane()==SchoolForms.Plane.HIGH)
             vault+=cut.hands().planeWeight()*2.6F;
         // Each ankle is a fixed support during a heavy press. Work back
         // from the shorter available leg length to the height of the belt.

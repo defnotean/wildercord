@@ -96,7 +96,7 @@ class BladeSweepTest {
                 for(int i=0;i<form.beats().size();i++) {
                     var swing=new BladeMotion(name,MasterAnimationRules.TECHNIQUE,
                         combo.id(),combo.lastImpact(),combo.recovery(),0,combo.impact(i));
-                    check(swing,form.beats().get(i).field().areas().getFirst().height().name());
+                    check(swing,form.beats().get(i).plane().name());
                 }
             }
             for(var combo:MasterTechniques.forSchool(school)) {

@@ -19,6 +19,7 @@ import org.joml.Vector3f;
  * Lengths and the contact solver both use model pixels (16 per block). */
 record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, SwordMesh mesh) {
     private static final Identifier ATLAS=Wildercord.id("textures/entity/master_rig/armory.png");
+    private static final Identifier MIST=Wildercord.id("textures/entity/aura/haze.png");
     private static final int QUAD=4*5+3;
     static final Map<String,MasterBlade> ARSENAL=read();
 
@@ -77,6 +78,39 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
         boolean mirror=stack.last().pose().determinant3x3()*joint.determinant3x3()<0;
         collector.order(order).submitCustomGeometry(stack,type,(pose,buffer)->
             emit(order==1?edge:weapon,pose,buffer,joint,mirror,color,light,overlay));
+    }
+
+    /** The preview is the actual faceted model. Silvered ridges and a
+     * translucent fuller keep the blade readable on bright and dark ground. */
+    void intent(PoseStack stack,SubmitNodeCollector collector,Matrix4f grip,int hue,int silver,float alpha) {
+        if(alpha<=.012F) return;
+        var type=RenderTypes.entityTranslucentEmissive(MIST);
+        boolean mirror=stack.last().pose().determinant3x3()*grip.determinant3x3()<0;
+        collector.order(2).submitCustomGeometry(stack,type,(pose,buffer)->{
+            var vertex=new Vector3f();
+            var normal=new Vector3f();
+            var transform=grip.normal(new Matrix3f());
+            int[] tints=new int[11];
+            for(int i=0;i<11;i++) {
+                boolean rim=i==3 || i==9 || i==6;
+                boolean core=i==8 || i==10;
+                float opacity=rim?1:core?.84F:i==0 || i==7?.36F:.56F;
+                int rgb=rim?silver:core?0xffffff:hue;
+                tints[i]=Math.clamp(Math.round(255*opacity*alpha),0,255)<<24 | (rgb&0xffffff);
+            }
+            for(int q=0;q<weapon.length;q+=QUAD) {
+                normal.set(weapon[q+20],weapon[q+21],weapon[q+22]);
+                transform.transform(normal).normalize();
+                int color=tints[(int)(weapon[q+3]*16)];
+                for(int c=0;c<4;c++) {
+                    int k=q+5*(mirror?3-c:c);
+                    grip.transformPosition(weapon[k],weapon[k+1],weapon[k+2],vertex);
+                    buffer.addVertex(pose,vertex.x,vertex.y,vertex.z).setColor(color)
+                        .setUv(.5F,.5F).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
+                        .setLight(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT).setNormal(pose,normal.x,normal.y,normal.z);
+                }
+            }
+        });
     }
 
     private static void emit(float[] data,PoseStack.Pose pose,VertexConsumer buffer,Matrix4f joint,

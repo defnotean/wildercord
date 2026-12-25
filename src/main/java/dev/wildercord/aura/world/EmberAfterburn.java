@@ -111,19 +111,6 @@ final class EmberAfterburn {
 		return block.getType() == HitResult.Type.MISS ? end : block.getLocation().add(0, -.9, 0);
 	}
 
-	/** Short-lived outlines stop refreshing on cancellation rather than leaving a ghost warning for the whole tell. */
-	static void warnCut(SwordMaster master, Vec3 origin, Vec3 aim, int remaining) {
-		ServerLevel level = (ServerLevel) master.level();
-		int color = master.auraColor(), life = Math.min(EmberWakeRules.WARNING_REFRESH + 1, remaining);
-		Vec3 side = new Vec3(-aim.z, 0, aim.x), feet = origin.add(0, .1, 0);
-		for (int sign : new int[] {-1, 1}) {
-			Vec3 shoulder = feet.add(aim.scale(2.75)).add(side.scale(sign * 3));
-			Light.ray(level, feet.add(side.scale(sign * .8)), shoulder, color, .055, life);
-			Light.ray(level, shoulder, feet.add(aim.scale(4)).add(side.scale(sign * 3)), color, .055, life);
-		}
-		Light.ray(level, feet.add(aim.scale(4)).add(side.scale(-3)), feet.add(aim.scale(4)).add(side.scale(3)), color, .055, life);
-	}
-
 	static boolean clear(ServerLevel level, SwordMaster master, Vec3 from, Vec3 to) {
 		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, master)).getType() == HitResult.Type.MISS;
 	}

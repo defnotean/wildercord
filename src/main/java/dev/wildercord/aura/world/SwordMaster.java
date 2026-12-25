@@ -7,7 +7,6 @@ import dev.wildercord.aura.BreathingMethods;
 import dev.wildercord.aura.CastHitRules;
 import dev.wildercord.aura.Stance;
 import dev.wildercord.aura.Crescents;
-import dev.wildercord.cast.Light;
 import dev.wildercord.cast.RuneBolt;
 import dev.wildercord.cast.Statuses;
 import dev.wildercord.cast.feel.Feels;
@@ -113,6 +112,16 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private MasterOrdinaryPlanner ordinaryPlanner;
 	private boolean ordinaryReleaseConsumed;
 	private MasterTechniques.Technique technique;
+	// The integer footprint and fractional offset retain sub-pixel
+	// precision even on a distant trial at the world border.
+	private static final EntityDataAccessor<BlockPos> EDGE_BLOCK = SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.BLOCK_POS);
+	private static final EntityDataAccessor<org.joml.Vector3fc> EDGE_OFFSET = SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.VECTOR3);
+	private static final EntityDataAccessor<Float> EDGE_YAW = SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.FLOAT);
+	private static final EntityDataAccessor<Integer> EDGE_TICK = SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> EDGE_VOLLEY = SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> EDGE_TELL = SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.INT);
+	private SwordApproach approach;
+	private Vec3 firstMark;
 	private SchoolExchange exchange;
 	private int lastForm, priorForm;
 	private int techniqueStrike;
@@ -120,10 +129,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private final java.util.ArrayDeque<Integer> recentTechniques = new java.util.ArrayDeque<>();
 	/** Scripted signature fixtures pin exact ordinary exchanges; live fights always draw combos. */
 	private boolean techniques = true;
-	// ---- methods-b pack: the Echo, Dawn or Venom school this Master teaches (-1 for Ember, Gale and Stone), and a
-	// Tolling Bell's first lane, which its second toll rings down again.
 	private int packSchool = -1;
-	private Vec3 signatureAim;
 
 	public SwordMaster(EntityType<? extends SwordMaster> type, Level level) {
 		super(type, level);
@@ -143,9 +149,106 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		builder.define(DATA_ATTACK_BEGIN, 0L);
 		builder.define(DATA_ATTACK_AIM_PITCH, 0F);
 		builder.define(DATA_TECHNIQUE, 0);
+		builder.define(EDGE_BLOCK,BlockPos.ZERO);
+		builder.define(EDGE_OFFSET,new org.joml.Vector3f());
+		builder.define(EDGE_YAW,0F);
+		builder.define(EDGE_TICK,0);
+		builder.define(EDGE_VOLLEY,1);
+		builder.define(EDGE_TELL,0);
 	}
 
 	/** 0 is idle; otherwise the move's ordinal plus one. IDs 1–4 remain the original four attacks. Server-authored. */
+	/** Immutable future pose for a tracking client. The tick is relative to
+	 * the accepted combo clock. Never extrapolate from walk animation. */
+	public int edgeTick() { return entityData.get(EDGE_TICK); }
+	public int edgeTell() { return entityData.get(EDGE_TELL); }
+	public java.util.List<Double> volley() { return MastersRules.volleyAngles(entityData.get(EDGE_VOLLEY)); }
+	public float edgeYaw() { return entityData.get(EDGE_YAW); }
+	public Vec3 edgeFoot() {
+		var rest=entityData.get(EDGE_OFFSET);
+		return Vec3.atLowerCornerOf(entityData.get(EDGE_BLOCK)).add(rest.x(),rest.y(),rest.z());
+	}
+
+	private void offer(SwordApproach path,int tick) {
+		approach=path;
+		var block=BlockPos.containing(path.landing());
+		entityData.set(EDGE_BLOCK,block);
+		entityData.set(EDGE_OFFSET,path.landing().subtract(Vec3.atLowerCornerOf(block)).toVector3f());
+		entityData.set(EDGE_YAW,path.yaw());
+		entityData.set(EDGE_TELL,path.tell());
+		entityData.set(EDGE_TICK,tick);
+		turnToEdge();
+	}
+
+	private void turnToEdge() {
+		float yaw=edgeYaw();
+		setYRot(yaw);
+		setYHeadRot(yaw);
+		setYBodyRot(yaw);
+	}
+
+	void plantReply(Vec3 aim,int window) {
+		offer(SwordApproach.planted(position(),aim,pace(),window),attackTellTicks());
+	}
+
+	private void clearSteel() {
+		entityData.set(EDGE_TICK,0);
+		approach=null;
+	}
+
+	/** One non-tracking step per tick. A blocked step loses its remaining
+	 * distance. Never recover it by clipping, jumping, or teleporting. */
+	private void advanceSteel(ServerLevel level,long now) {
+		if(approach==null) return;
+		int remaining=(int)(attackAt-now);
+		var delta=approach.step(remaining);
+		if(delta.lengthSqr()>1.0E-9 && safeMotion(level,delta)) {
+			move(net.minecraft.world.entity.MoverType.SELF,delta);
+		}
+		setDeltaMovement(0,getDeltaMovement().y,0);
+		if(position().distanceToSqr(approach.at(remaining))>.0025) {
+			// An unexpected obstruction during the last part of a tell
+			// cancels contact instead of moving a committed danger.
+			if(remaining<5) clearSteel();
+			else offer(SwordApproach.planted(position(),approach.aim(),pace(),remaining),edgeTick());
+		}
+		if(approach!=null) turnToEdge();
+	}
+
+	private BladeSweep steel() {
+		if(edgeTick()<=0 || position().distanceToSqr(edgeFoot())>.0025) return null;
+		return BladeMotion.of(this,edgeTick()).sweep(edgeYaw(),getScale(),getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
+	}
+
+	boolean replyTouches(ServerPlayer player) {
+		var contact=steel();
+		return contact!=null && contact.hits(position(),player.getBoundingBox());
+	}
+
+	private void commitStrike(LivingEntity target) {
+		var combo=technique;
+		var strike=combo.strikes().get(techniqueStrike);
+		var signature=MethodsBMasters.signature(combo.key());
+		int impact=combo.impact(techniqueStrike);
+		if(exchange!=null) {
+			offer(exchange.line(this,target,techniqueStrike),impact);
+			return;
+		}
+		// Toll repeats the first exact bearing and Coil returns to the
+		// first footprint. Other cuts read the opponent anew between hits.
+		boolean repeat=signature==MethodsBSignatureRules.Signature.TOLL
+			|| signature==MethodsBSignatureRules.Signature.COIL;
+		if(repeat && techniqueStrike>0 && approach!=null) {
+			offer(SwordApproach.planted(position(),approach.aim(),pace(),strike.tell()),impact);
+		} else {
+			var mark=repeat?firstMark:target.position();
+			double drive=strike.step()*1.8;
+			var path=SwordApproach.plan(position(),mark,flatLook(),pace(),strike.tell(),
+				0,drive,Math.max(0,distanceTo(target)-2.66)+drive,strike.mirrored());
+			offer(path,impact);
+		}
+	}
+
 	public int attackAnimation() { return entityData.get(DATA_ATTACK); }
 
 	/** Accepted crescent elevation in degrees (positive down), held through its entire recovery. */
@@ -603,6 +706,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		}
 		if (started && !auraFixed && now >= breathingUntil && Double.isFinite(aura) && aura >= 0) aura = Math.min(MastersRules.AURA_MAX, aura + MastersRules.auraTrickle(partySize));
 		if (attackAnimation() != 0 && now >= entityData.get(DATA_ATTACK_BEGIN) + attackTellTicks() + attackActiveTicks() + attackRecoveryTicks()) {
+			clearSteel();
 			entityData.set(DATA_ATTACK, 0);
 			entityData.set(DATA_ATTACK_AIM_PITCH, 0F);
 			entityData.set(DATA_TECHNIQUE, 0);
@@ -960,6 +1064,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	private void beginAttack(ServerLevel level, LivingEntity target, MastersRules.Move move, long now, MasterOrdinaryPlanner.Proposal proposal) {
 		dropGuard();
+		clearSteel();
 		attack = move;
 		ordinaryReleaseConsumed = false;
 		entityData.set(DATA_ATTACK, move.ordinal() + 1);
@@ -989,11 +1094,17 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		lockedAim = null;
 		lockedOrigin = null;
 		faceTarget(target);
-		if (move == MastersRules.Move.CINDER_WAKE) {
-			// The whole two-beat shape is committed before its first warning, not re-aimed at the second beat.
-			lockedAim = flatLook();
-			lockedOrigin = position();
-			EmberAfterburn.warnCut(this, lockedOrigin, lockedAim, move.tell);
+		if (move==MastersRules.Move.CINDER_WAKE) {
+			lockedAim=flatLook();
+			lockedOrigin=position();
+			plantReply(lockedAim,move.tell);
+		} else if(move==MastersRules.Move.SWEEP || move==MastersRules.Move.THRUST || move==MastersRules.Move.BREAK_CAST) {
+			lockedAim=flatLook();
+			lockedOrigin=position();
+			int tell=pace().tell(move);
+			var path=SwordApproach.plan(position(),target.position(),lockedAim,pace(),tell,0,
+				move==MastersRules.Move.THRUST?1.85:.75,Math.max(0,distanceTo(target)-2.45),false);
+			offer(path,tell);
 		}
 		syncAnimationPitch(move == MastersRules.Move.CRESCENT ? target.getBoundingBox().getCenter().subtract(slashOrigin()) : Vec3.ZERO);
 		setState(WINDUP, true);
@@ -1174,30 +1285,19 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			guardReadyAt = Math.max(guardReadyAt, recoverUntil);
 			return;
 		}
-		if (attack == MastersRules.Move.CINDER_WAKE && now < attackAt && (attackAt - now) % EmberWakeRules.WARNING_REFRESH == 0) {
-			EmberAfterburn.warnCut(this, lockedOrigin, lockedAim, (int) (attackAt - now));
-		}
-		int lock = Math.min(8, Math.max(4, pace().tell(attack)-2));
-		if (lockedAim == null && now < attackAt - lock) {
-			faceTarget(target);
-			if (attack == MastersRules.Move.CRESCENT) syncAnimationPitch(target.getBoundingBox().getCenter().subtract(slashOrigin()));
-		}
-		if (lockedAim == null && now >= attackAt - lock) {
-			Vec3 toward = target.getBoundingBox().getCenter().subtract(slashOrigin());
-			lockedAim = attack == MastersRules.Move.CRESCENT && toward.lengthSqr() > 1.0E-6 ? toward.normalize() : flatLook();
-			syncAnimationPitch(lockedAim);
-			lockedOrigin = position();
-			Vec3 feet = position().add(0, 0.1, 0);
-			if (attack == MastersRules.Move.CRESCENT) {
-				for (double angle : MastersRules.volleyAngles(partySize)) {
-					Light.ray(level, slashOrigin(), slashOrigin().add(rotate(lockedAim, angle).scale(Math.min(MastersRules.PROJECTILE_RANGE, toward.length()))), auraColor(), 0.08, lock + 2);
+		if(attack==MastersRules.Move.CRESCENT) {
+			int lock=Math.min(8,Math.max(4,pace().tell(attack)-2));
+			if(lockedAim==null) {
+				faceTarget(target);
+				Vec3 toward=target.getBoundingBox().getCenter().subtract(slashOrigin());
+				syncAnimationPitch(toward);
+				if(now>=attackAt-lock) {
+					lockedAim=toward.lengthSqr()>1.0E-6?toward.normalize():flatLook();
+					entityData.set(EDGE_VOLLEY,partySize);
+					plantReply(lockedAim.multiply(1,0,1).normalize(),lock);
 				}
-			} else {
-				boolean fan=attack==MastersRules.Move.SWEEP;
-				double length=attack==MastersRules.Move.THRUST?6:4;
-				warnEdge(level,feet,lockedAim,length,.8,fan,lock+1);
 			}
-		}
+		} else advanceSteel(level,now);
 		if (now < attackAt) return;
 		if (attack == MastersRules.Move.CINDER_WAKE && now != attackAt) {
 			cancelAttack();
@@ -1214,7 +1314,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			Feels.sound(level, position(), "aura_slash", 1, pace().pitch);
 			AuraFx.trail(this, AuraFxRules.Stroke.SWEEP, false, auraColor(), stage(), 1.2F);
 			Set<UUID> struck = new HashSet<>();
-			for (double angle : MastersRules.volleyAngles(partySize)) {
+			for (double angle : volley()) {
 				Crescents.launch(this, slashOrigin(), rotate(aim, angle), auraColor(), slashDamage(), 1.0, slashSpeed(), slashRange(), slashWidth(),
 					AuraRules.SLASH_TARGETS, false, mayCut(), (flight, foe) -> {
 						// Extra lanes add positioning pressure, never overlapping damage on the same player.
@@ -1222,17 +1322,16 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 					});
 			}
 		} else {
-			Vec3 side = new Vec3(-aim.z, 0, aim.x);
+			var contact=steel();
 			AuraFx.trail(this, (released == MastersRules.Move.SWEEP || released == MastersRules.Move.CINDER_WAKE) ? AuraFxRules.Stroke.SWEEP : AuraFxRules.Stroke.THRUST, false, auraColor(), stage(), 1.2F);
 			Feels.sound(level, position(), "aura_slash", 1, pace().pitch);
-			for (ServerPlayer player : ordinary ? new ArrayList<>(level.players()) : level.players()) {
-				if (ordinary && (attack != released || !canMaintainAfterburn())) {
+			for (ServerPlayer player : new ArrayList<>(level.players())) {
+				if (attack != released || !canMaintainAfterburn()) {
 					if (attack == released) cancelAttack();
 					return;
 				}
 				if (!participant(player)) continue;
-				Vec3 delta = player.position().subtract(origin);
-				if (MastersRules.hits(released, delta.dot(aim), delta.dot(side), delta.y)
+				if (contact!=null && contact.hits(position(),player.getBoundingBox())
 					&& (released == MastersRules.Move.CINDER_WAKE ? EmberAfterburn.clear(level, this, origin.add(0, .9, 0), player.getBoundingBox().getCenter()) : hasLineOfSight(player))) {
 					if (released == MastersRules.Move.BREAK_CAST) {
 						var charge = player.getAttached(WildercordAttachments.CHARGE);
@@ -1245,7 +1344,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 				}
 			}
 		}
-		if (ordinary && attack != released) return; // Preserve cancellation recovery and do not hit later roster entries.
+		if (attack != released) return; // Preserve cancellation recovery and do not hit later roster entries.
 		if (released == MastersRules.Move.CINDER_WAKE && canMaintainAfterburn()) {
 			afterburn = new EmberAfterburn(this, origin, aim, partySize, now);
 			afterburn.tick(now);
@@ -1263,8 +1362,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 
-	/** School forms and blade techniques share the payment, banner, wind-up,
-	 * interruption and recovery rules. A form locks each field at its tell. */
+	/** School forms and blade techniques share the payment, banner, strike,
+	 * interruption and recovery rules. Each step commits at its tell. */
 	private boolean beginSchoolForm(ServerLevel level, LivingEntity target, long now) {
 		if (!techniques || ordinaryPlanner == null || getTarget() != target || !canHarmParticipant(target)
 				|| !hasLineOfSight(target) || Math.abs(target.getY()-getY())>1.35
@@ -1288,68 +1387,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		priorForm=lastForm;
 		lastForm=choice.id();
 		startTechnique(level,target,choice.combo(),now);
-		exchange.warn(this,level,target,0);
 		return true;
-	}
-
-	private void warnEdge(ServerLevel level,Vec3 start,Vec3 forward,double reach,double half,boolean arc,int life) {
-		Vec3 right=new Vec3(-forward.z,0,forward.x);
-		Vec3 end=start.add(forward.scale(reach));
-		Light.ray(level,start,end,auraColor(),.046,life);
-		double width=arc?Math.min(3,half+reach*.8):half;
-		for(int side : new int[]{-1,1}) {
-			Vec3 outer=start.add(right.scale(half*side));
-			Vec3 corner=end.add(right.scale(width*side));
-			if(arc && reach>2.75) {
-				Vec3 bend=start.add(forward.scale(2.75)).add(right.scale(width*side));
-				Light.ray(level,outer,bend,auraColor(),.055,life);
-				outer=bend;
-			}
-			Light.ray(level,outer,corner,auraColor(),.055,life);
-		}
-		Light.ray(level,end.add(right.scale(-width)),end.add(right.scale(width)),auraColor(),.042,life);
-	}
-
-	private void tickSchoolForm(ServerLevel level, long now, LivingEntity target) {
-		var running=exchange;
-		var combo=running.form.combo();
-		if (technique!=combo || now>attackAt) {
-			cancelAttack();
-			return;
-		}
-		var step=running.step((int)(attackAt-now));
-		if (step.lengthSqr()>.00001 && safeMotion(level,step)
-				&& position().add(step).distanceToSqr(target.position())>1.24) {
-			// Do not carry a paid step past its tested endpoint by inertia.
-			move(net.minecraft.world.entity.MoverType.SELF,step);
-		}
-		setDeltaMovement(0,getDeltaMovement().y,0);
-		if (now<attackAt) return;
-		setState(WINDUP,false);
-		dev.wildercord.compat.McEntities.swing(this,InteractionHand.MAIN_HAND,true);
-		var beat=running.beat();
-		running.release(level,this);
-		AuraFx.trail(this,running.trail(),beat.backhand(),auraColor(),stage(),beat.turn()?1.48F:1.23F);
-		Feels.sound(level,position(),"aura_slash",1,pace().pitch*(beat.share()>.74?.83F:beat.turn()?1.08F:1));
-		double damage=MastersRules.damage(partySize,discipline,MastersRules.Move.TECHNIQUE)*beat.share();
-		for (var player : new ArrayList<>(level.players())) {
-			if (exchange!=running) return;
-			if (!canHarmParticipant(player) || !running.hits(player) || !hasLineOfSight(player)) continue;
-			if (projected(player,damage)>0 && exchange==running) running.afterHit(this,player);
-		}
-		if (exchange!=running) return;
-		if (++techniqueStrike<combo.strikes().size()) {
-			if (!canHarmParticipant(target) || !hasLineOfSight(target)) {
-				cancelAttack();
-				return;
-			}
-			setState(WINDUP,true);
-			attackAt=techniqueBegan+combo.impact(techniqueStrike);
-			running.warn(this,level,target,techniqueStrike);
-		} else {
-			exchange=null;
-			finishTechnique(level,now,combo);
-		}
 	}
 
 	/** Picks one of the school's named combos the target is in reach of, avoiding the last few. Paid in beginAttack. */
@@ -1384,95 +1422,68 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	private boolean startTechnique(ServerLevel level, LivingEntity target, MasterTechniques.Technique chosen, long now) {
 		technique = chosen;
-		signatureAim = null;
+		firstMark=target.position();
 		techniqueStrike = 0;
 		techniqueBegan = now;
 		recentTechniques.addLast(technique.id());
 		while (recentTechniques.size() > 6) recentTechniques.removeFirst();
 		entityData.set(DATA_TECHNIQUE, technique.id());
 		beginAttack(level, target, MastersRules.Move.TECHNIQUE, now);
+		commitStrike(target);
 		recoverUntil = Math.max(recoverUntil, now + technique.duration());
 		guardReadyAt = Math.max(guardReadyAt, recoverUntil);
 		return true;
 	}
 
-	/** Each strike tracks, then locks its aim and shows its line, then lands; the whole chain ends in one open recovery. */
-	private void tickTechnique(ServerLevel level, long now, LivingEntity target) {
-		if (exchange!=null) {
-			tickSchoolForm(level,now,target);
+	/** One authoritative contact per beat. Movement and the future sword
+	 * commit together. A callback can still cancel the rest of the chain. */
+	private void tickTechnique(ServerLevel level,long now,LivingEntity target) {
+		var combo=technique;
+		if(combo==null || techniqueStrike>=combo.strikes().size()
+				|| exchange!=null && exchange.form.combo()!=combo || now>attackAt) {
+			cancelAttack();
 			return;
 		}
-		MasterTechniques.Technique combo = technique;
-		if (combo == null || techniqueStrike >= combo.strikes().size()) { cancelAttack(); return; }
-		MasterTechniques.Strike strike = combo.strikes().get(techniqueStrike);
-		long impact = techniqueBegan + combo.impact(techniqueStrike);
-		attackAt = impact;
-		int lock = Math.min(8, Math.max(4, strike.tell() - 2));
-		if (lockedAim == null && now < impact - lock) faceTarget(target);
-		MethodsBSignatureRules.Signature signature = MethodsBMasters.signature(combo.key()); // ---- methods-b pack
-		if (lockedAim == null && now >= impact - lock) {
-			lockedAim = flatLook();
-			Vec3 feet = position().add(0, 0.1, 0);
-			if (signature != null) {
-				// A Tolling Bell's second toll rings down the first lane, and a coil's second closing keeps its gap, wherever the Master has turned since.
-				if ((signature == MethodsBSignatureRules.Signature.TOLL || signature == MethodsBSignatureRules.Signature.COIL) && techniqueStrike > 0 && signatureAim != null) lockedAim = signatureAim;
-				else signatureAim = lockedAim;
-				if (signature == MethodsBSignatureRules.Signature.TOLL && techniqueStrike > 0 && lockedOrigin != null) feet = lockedOrigin.add(0, 0.1, 0);
-				MethodsBMasters.warn(level, signature, techniqueStrike, feet, lockedAim, techniqueBegan, auraColor(), lock + 2);
-			} else if (strike.shape() == MasterTechniques.Shape.CIRCLE) {
-				for (int i = 0; i < 8; i++) {
-					Vec3 spoke = rotate(lockedAim, i * 45);
-					Light.ray(level, feet, feet.add(spoke.scale(strike.reach())), auraColor(), 0.06, lock + 2);
-				}
-			} else {
-				boolean fan=strike.shape()!=MasterTechniques.Shape.LANE;
-				warnEdge(level,feet,lockedAim,strike.reach(),fan?.8:strike.primitive().width(),fan,lock+1);
+		advanceSteel(level,now);
+		if(now<attackAt) return;
+		var strike=combo.strikes().get(techniqueStrike);
+		var signature=MethodsBMasters.signature(combo.key());
+		var pattern=exchange;
+		var contact=steel();
+		setState(WINDUP,false);
+		dev.wildercord.compat.McEntities.swing(this,InteractionHand.MAIN_HAND,true);
+		var trail=pattern!=null?pattern.trail():strike.shape()==MasterTechniques.Shape.LANE?
+			AuraFxRules.Stroke.THRUST:AuraFxRules.Stroke.SWEEP;
+		AuraFx.trail(this,trail,strike.mirrored(),auraColor(),stage(),strike.heavy()?1.43F:1.21F);
+		Feels.sound(level,position(),"aura_slash",1,pace().pitch*(strike.heavy() || strike.damage()>.74?.83F:strike.quick()?1.12F:1));
+		double damage=MastersRules.damage(partySize,discipline,MastersRules.Move.TECHNIQUE)*strike.damage();
+		if(contact!=null) for(var player:new ArrayList<>(level.players())) {
+			if(attack!=MastersRules.Move.TECHNIQUE || technique!=combo) return;
+			if(!canHarmParticipant(player) || !contact.hits(position(),player.getBoundingBox()) || !hasLineOfSight(player)) continue;
+			// Averting the eyes and finding the coil's opening can still
+			// defeat the enchantment. Neither can add uncut victims.
+			if(signature!=null && !MethodsBMasters.hits(signature,this,player,position(),approach.aim(),techniqueBegan)) continue;
+			if(projected(player,damage)>0 && technique==combo && canHarmParticipant(player)) {
+				if(signature!=null) MethodsBMasters.afflict(signature,this,player);
+				if(pattern!=null) pattern.afterHit(this,player);
 			}
-			if (MastersPackB.owns(discipline) && techniqueStrike > 0) // ---- masters-b pack: each later strike names its answer
-				AuraFx.banner(this, Component.translatable("boss.wildercord.master.technique." + combo.key()),
-					Component.translatable(MastersPackB.answer(strike.shape())), auraColor(), AuraFxRules.BannerKind.ART);
 		}
-		// A lunge carries the master forward through its chamber, never into the challenger or off safe ground.
-		int travel = Math.max(1, Math.min(8, strike.tell()));
-		if (strike.step() > 0 && now >= impact - travel && now <= impact && distanceTo(target) > 1.6) {
-			Vec3 step = (lockedAim == null ? flatLook() : lockedAim).scale(strike.step() / travel * 1.8);
-			if (safeMotion(level, step)) setDeltaMovement(step.x, getDeltaMovement().y, step.z);
-			else setDeltaMovement(0, getDeltaMovement().y, 0);
-		} else if (strike.step() > 0) setDeltaMovement(0, getDeltaMovement().y, 0);
-		if (now < impact) return;
-		Vec3 aim = lockedAim == null ? flatLook() : lockedAim;
-		Vec3 side = new Vec3(-aim.z, 0, aim.x);
-		Vec3 origin = position();
-		if (signature == MethodsBSignatureRules.Signature.TOLL && techniqueStrike > 0 && lockedOrigin != null) origin = lockedOrigin;
-		else if (signature != null) lockedOrigin = origin;
-		setState(WINDUP, false);
-		dev.wildercord.compat.McEntities.swing(this, InteractionHand.MAIN_HAND, true);
-		AuraFx.trail(this, strike.shape() == MasterTechniques.Shape.LANE ? AuraFxRules.Stroke.THRUST : AuraFxRules.Stroke.SWEEP,
-			strike.mirrored(), auraColor(), stage(), strike.heavy() ? 1.4F : 1.2F);
-		Feels.sound(level, origin, "aura_slash", 1, pace().pitch*(strike.heavy() ? .84F : strike.quick() ? 1.14F : 1));
-		double damage = MastersRules.damage(partySize, discipline, MastersRules.Move.TECHNIQUE) * strike.damage();
-		for (ServerPlayer player : new ArrayList<>(level.players())) {
-			if (attack != MastersRules.Move.TECHNIQUE || technique != combo) return; // A damage callback cancelled the chain.
-			if (!participant(player)) continue;
-			Vec3 delta = player.position().subtract(origin);
-			if (signature != null) {
-				if (MethodsBMasters.hits(signature, this, player, origin, aim, techniqueBegan) && hasLineOfSight(player)) {
-					MethodsBMasters.afflict(signature, this, player);
-					projected(player, damage);
-				}
-			} else if (strike.hits(delta.dot(aim), delta.dot(side), delta.y, player.isCrouching()) && hasLineOfSight(player))
-				projected(player, damage);
+		if(attack!=MastersRules.Move.TECHNIQUE || technique!=combo) return;
+		if(++techniqueStrike<combo.strikes().size()) {
+			if(!canHarmParticipant(target) || !hasLineOfSight(target)) {
+				cancelAttack();
+				return;
+			}
+			setState(WINDUP,true);
+			attackAt=techniqueBegan+combo.impact(techniqueStrike);
+			commitStrike(target);
+			if(pattern==null && MastersPackB.owns(discipline))
+				AuraFx.banner(this,Component.translatable("boss.wildercord.master.technique."+combo.key()),
+					Component.translatable(MastersPackB.answer(combo.strikes().get(techniqueStrike).shape())),auraColor(),AuraFxRules.BannerKind.ART);
+		} else {
+			exchange=null;
+			finishTechnique(level,now,combo);
 		}
-		if (attack != MastersRules.Move.TECHNIQUE || technique != combo) return;
-		lockedAim = null;
-		if (signature == null) lockedOrigin = null; // A toll keeps its first origin for the second.
-		setDeltaMovement(0, getDeltaMovement().y, 0);
-		if (++techniqueStrike < combo.strikes().size()) {
-			setState(WINDUP, true);
-			attackAt = techniqueBegan + combo.impact(techniqueStrike);
-			return;
-		}
-		finishTechnique(level,now,combo);
 	}
 
 	private void finishTechnique(ServerLevel level, long now, MasterTechniques.Technique combo) {
@@ -1612,6 +1623,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	private void cancelAttack() {
+		clearSteel();
 		endOrdinaryPhrase();
 		if (march != null) {
 			march.stop();
