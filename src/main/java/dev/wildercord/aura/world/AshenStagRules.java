@@ -280,6 +280,17 @@ public final class AshenStagRules {
 	public static boolean crosses(double distance, double from, double to, double height) {
 		return distance > from - 0.5 && distance <= to + 0.5 && height > -1.5 && height < WAVE_HEIGHT;
 	}
+	/** Each scrape casts farther across the trail. The central throw comes
+	 * first, followed by the left and right tips of the antlers. */
+	public static double rakeOffset(int throwIndex) {
+		return switch (throwIndex) {
+			case 1 -> -1.35;
+			case 2 -> 1.35;
+			case 3 -> -2.67;
+			case 4 -> 2.67;
+			default -> 0;
+		};
+	}
 	/** Whether a cinder bursting at an offset of ({@code dx},{@code dy},{@code dz}) from someone burns them. */
 	public static boolean cinders(double dx, double dy, double dz) {
 		return dx * dx + dz * dz <= CINDER_RADIUS * CINDER_RADIUS && dy > -1.5 && dy < 2.5;

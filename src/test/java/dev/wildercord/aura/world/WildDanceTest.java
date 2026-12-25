@@ -54,6 +54,14 @@ class WildDanceTest {
         assertFalse(hot.beats().getLast().field().hits(0,-6,1,false));
     }
 
+    @Test void fiveThrowsCrossThePathAndWiden() {
+        assertEquals(0,AshenStagRules.rakeOffset(0));
+        assertEquals(-AshenStagRules.rakeOffset(1),AshenStagRules.rakeOffset(2));
+        assertEquals(-AshenStagRules.rakeOffset(3),AshenStagRules.rakeOffset(4));
+        assertTrue(AshenStagRules.rakeOffset(2)<AshenStagRules.CINDER_RADIUS);
+        assertTrue(AshenStagRules.rakeOffset(4)>AshenStagRules.CINDER_RADIUS);
+    }
+
     @Test void herdRunsBackThroughTheGapsAndNeverBeforeOrAfterItsPass(){
         var center=new Vec3(23560122.74,83,-19853646.30);
         for(int direction:new int[]{-2,2})for(float yaw:new float[]{0,17,90,-62,178}) {

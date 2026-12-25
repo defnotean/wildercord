@@ -86,7 +86,7 @@ public final class WildGalleryTest extends ScoreGallery {
                 case "silence" -> { if(t==27)moveTarget(origin.add(-5,0,5)); }
                 case "pall" -> { if(t==16)moveTarget(origin.add(5,0,5)); }
                 case "runners" -> { if(t==4)moveTarget(origin.add(0,0,6.5)); }
-                case "rake" -> { if(t==39)moveTarget(origin.add(7,0,-6)); }
+                case "rake" -> { if(t==29)moveTarget(origin.add(7,0,-6)); if(t==42)moveTarget(origin.add(-9,0,-3)); }
                 case "pyre" -> { if(t==6)moveTarget(origin.add(12,0,-11)); }
                 default -> { if(t==4)moveTarget(origin.add(5,0,4)); }
             }

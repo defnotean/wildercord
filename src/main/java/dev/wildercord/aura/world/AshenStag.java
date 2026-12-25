@@ -627,7 +627,12 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	/** A cinder flung from the antler tips at {@code target}: on where they are going if {@code lead}, on where they stand otherwise. */
 	private void fling(ServerLevel level,LivingEntity target,Vec3 from,boolean lead){
 		var aimAt=target.position().add(lead?preyVel.scale(12):Vec3.ZERO);
-		double j=lead?1.5:.5;aimAt=aimAt.add((random.nextDouble()*2-1)*j,0,(random.nextDouble()*2-1)*j);
+		if(lead){
+			int note=(int)(since()-tell())/AshenStagRules.RAKE_EVERY;
+			var facing=ahead(aim);
+			double across=AshenStagRules.rakeOffset(note);
+			aimAt=aimAt.add(-facing.z*across,0,facing.x*across);
+		}
 		var flat=aimAt.subtract(position()).multiply(1,0,1);
 		if(flat.length()>AshenStagRules.CINDER_RANGE)aimAt=position().add(flat.normalize().scale(AshenStagRules.CINDER_RANGE)).add(0,aimAt.y-getY(),0);
 		var to=floor(level,aimAt);double far=to.subtract(from).horizontalDistance();
