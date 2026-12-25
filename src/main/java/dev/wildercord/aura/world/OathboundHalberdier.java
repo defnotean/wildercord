@@ -61,7 +61,8 @@ import java.util.UUID;
  *
  * <p>All timings, whirl radii, hook-pull speeds, and 4-way thunder cross rules live in {@link OathboundHalberdierRules}.</p>
  */
-public final class OathboundHalberdier extends PathfinderMob implements Enemy {
+public final class OathboundHalberdier extends PathfinderMob implements Enemy, OathForm.Knight {
+	@Override public OathForm.House house() { return OathForm.House.FALCON; }
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(OathboundHalberdier.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(OathboundHalberdier.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(OathboundHalberdier.class, EntityDataSerializers.INT);

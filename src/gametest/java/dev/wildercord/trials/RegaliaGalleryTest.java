@@ -237,6 +237,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                             case "cat_kuro" -> 31;
                             default -> 24;
                         };
+                        case "oathbound_bastion","oathbound_banner_marshal" -> 9;
+                        case "oathbound_halberdier" -> -12;
+                        case "oathbound_blade_champion" -> 13;
                         case "giant_elder","giant_colossus" -> 9;
                         default -> 21;
                     };
@@ -279,7 +282,10 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "cinder_warden" -> 3.7;
                     case "tide_scribe","star_eater","storm_conductor" -> 4.55;
                     case "root_guardian" -> 5.2;
-                    case "archivist","gravekeeper","oathbound_halberdier" -> 4.4;
+                    case "archivist","gravekeeper" -> 4.4;
+                    case "oathbound_blade_champion" -> 5.3;
+                    case "oathbound_bastion","oathbound_banner_marshal" -> 4.19;
+                    case "oathbound_halberdier" -> 4.93;
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
                 double focus = switch (name) {
@@ -297,7 +303,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "ashen_stag" -> 2.72;
                     case "frost_wyrmling" -> 1.92;
                     case "sandmaw_wyrm" -> 1.95;
-                    case "oathbound_halberdier","archivist" -> 1.7;
+                    case "oathbound_halberdier" -> 1.21;
+                    case "oathbound_blade_champion","oathbound_banner_marshal" -> 1.51;
+                    case "archivist" -> 1.7;
                     default -> height*.54;
                 };
                 double eye = focus + switch(name) {

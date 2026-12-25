@@ -1,0 +1,83 @@
+package dev.wildercord.client.auraworld;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.wildercord.aura.world.OathForm;
+import dev.wildercord.client.render.BeastRig;
+import dev.wildercord.client.render.EncounterRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
+
+/** Both the living suit and its momentary intent use the authored rig. */
+public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends EncounterRenderer<T> {
+    private static final class KnightView extends View {
+        float preview,phase;
+        double along;
+        int tint;
+    }
+    public OathKnightRenderer(EntityRendererProvider.Context context,OathForm.House house) {
+        super(context,house.model,1,house==OathForm.House.BASTION?.88F:.61F);
+    }
+    @Override public View createRenderState(){return new KnightView();}
+    @Override protected AABB cullingBounds(T e,float partial){
+        return super.cullingBounds(e,partial).inflate(6,3,6);
+    }
+    @Override protected void animate(T knight,View v,float partial) {
+        KnightView s=(KnightView)v;
+        s.preview=-1;
+        s.glow=knight.empowered()?.82F:.46F;
+        s.gaze=.99F;
+        if(knight.move()<=0)return;
+        OathForm form=knight.form();
+        float age=Math.max(0,knight.elapsed(partial));
+        int tell=knight.tell();
+        s.yaw=knight.getYRot();
+        if(form.stagger()){
+            s.action=new BeastRig.Action("m"+knight.move(),Math.min(1.57F,age/9),Mth.clamp(age/2,0,1));
+            s.glow=.19F;
+            return;
+        }
+        if(form.brace()){
+            float response=knight.answer(partial);
+            if(!form.counter() || response<0) {
+                s.action=new BeastRig.Action("guard",Math.min(1.45F,age/(1+tell)),Mth.clamp(age/3,0,1));
+                s.glow=.89F;
+                return;
+            }
+            age=response;
+            tell=OathForm.ANSWER_TELL;
+        }
+        s.action=new BeastRig.Action("m"+knight.move(),form.time(age,tell),Mth.clamp(age/3,0,1));
+        if(!form.damage())return;
+        int i=form.stroke(age,tell);
+        float go=form.start(tell,i),until=go-age;
+        if(until<=-form.span() && i+1<form.strokes()){
+            go=form.start(tell,++i);
+            until=go-age;
+        }
+        s.glow+=.44F*Mth.clamp(1-Math.abs(until)/9,0,1);
+        if(until<=0 || form.bone(i)==null)return;
+        float t=Mth.clamp(1-until/(i==0?tell:form.gap()),0,1);
+        if(t<=.065F)return;
+        s.phase=t;
+        float future=go+form.span()*Mth.clamp(.11F+(t-.14F)*.82F,.11F,.81F);
+        s.preview=form.time(future,tell);
+        s.along=form.distance(future,tell)-form.distance(age,tell);
+        s.tint=form.house().tint;
+    }
+
+    @Override public void submit(View v,PoseStack stack,SubmitNodeCollector collector,CameraRenderState camera){
+        super.submit(v,stack,collector,camera);
+        KnightView s=(KnightView)v;
+        if(s.isInvisible || s.deathTime>0 || s.preview<0)return;
+        double yaw=s.yaw*Math.PI/180;
+        stack.pushPose();
+        stack.translate(-Math.sin(yaw)*s.along,.03,Math.cos(yaw)*s.along);
+        int a=(int)(99*Mth.clamp((s.phase-.065F)*5,0,1)*Mth.clamp((1-s.phase)*6,0,1));
+        s.model.echo(stack,collector,s.yaw,s.scale,s.action.clip(),s.preview,(a<<24)|s.tint);
+        stack.popPose();
+    }
+}

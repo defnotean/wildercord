@@ -65,7 +65,9 @@ import java.util.UUID;
  *
  * <p>All timings, command aura radius, shield arc, and judgment pillar falloff live in {@link OathboundBannerMarshalRules}.</p>
  */
-public final class OathboundBannerMarshal extends PathfinderMob implements Enemy {
+public final class OathboundBannerMarshal extends PathfinderMob implements Enemy, OathForm.Knight {
+	@Override public OathForm.House house() { return OathForm.House.MARSHAL; }
+	@Override public float answer(float partial) { return guardCountered() ? guardCounterElapsed(partial) : -1; }
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(OathboundBannerMarshal.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(OathboundBannerMarshal.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(OathboundBannerMarshal.class, EntityDataSerializers.INT);

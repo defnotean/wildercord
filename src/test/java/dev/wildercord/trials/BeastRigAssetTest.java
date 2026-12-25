@@ -27,7 +27,9 @@ class BeastRigAssetTest {
         Map.entry("timbermaul_bear",22),
         Map.entry("giant_elder",28), Map.entry("giant_colossus",28), Map.entry("giant_matriarch",28),
         Map.entry("guardian_yuki",12),Map.entry("guardian_odie",12),
-        Map.entry("guardian_freya",12),Map.entry("guardian_kuro",12)
+        Map.entry("guardian_freya",12),Map.entry("guardian_kuro",12),
+        Map.entry("oathbound_bastion",19),Map.entry("oathbound_blade_champion",18),
+        Map.entry("oathbound_halberdier",18),Map.entry("oathbound_banner_marshal",18)
     );
 
     private JsonObject read(String path) throws Exception {

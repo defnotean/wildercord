@@ -66,7 +66,8 @@ import java.util.UUID;
  *
  * <p>All timings, damage numbers, and shield geometry live in {@link OathboundBastionRules}.</p>
  */
-public final class OathboundBastion extends PathfinderMob implements Enemy {
+public final class OathboundBastion extends PathfinderMob implements Enemy, OathForm.Knight {
+	@Override public OathForm.House house() { return OathForm.House.BASTION; }
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(OathboundBastion.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(OathboundBastion.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(OathboundBastion.class, EntityDataSerializers.INT);

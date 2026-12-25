@@ -68,7 +68,9 @@ import java.util.UUID;
  *
  * <p>All timings, parry angles, and fissure geometry live in {@link OathboundBladeChampionRules}.</p>
  */
-public final class OathboundBladeChampion extends PathfinderMob implements Enemy {
+public final class OathboundBladeChampion extends PathfinderMob implements Enemy, OathForm.Knight {
+	@Override public OathForm.House house() { return OathForm.House.CHAMPION; }
+	@Override public float answer(float partial) { return riposteTriggered() ? riposteCounterElapsed(partial) : -1; }
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(OathboundBladeChampion.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(OathboundBladeChampion.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(OathboundBladeChampion.class, EntityDataSerializers.INT);
