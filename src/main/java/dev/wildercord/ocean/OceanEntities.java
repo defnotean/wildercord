@@ -50,7 +50,7 @@ public final class OceanEntities {
 
 	public static final EntityType<ThalassorBoss> THALASSOR = register(
 		"thalassor",
-		EntityType.Builder.of(ThalassorBoss::new, MobCategory.MONSTER).sized(3.2F, 2.2F).fireImmune()
+		EntityType.Builder.of(ThalassorBoss::new, MobCategory.MONSTER).sized(3.55F, 2.67F).eyeHeight(1.78F).fireImmune()
 	);
 
 	public static final EntityType<BrineMerchant> BRINE_MERCHANT = register(

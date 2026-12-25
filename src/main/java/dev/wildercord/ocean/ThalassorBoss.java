@@ -22,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -38,11 +37,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Thalassor, Abyssal Sovereign: 14-segment serpentine trench leviathan guarding the Abyssal Trench Citadel.
- * Progresses through 3 distinct phases (Patrol, Maelstrom + Escort Summons, Sovereign Fury Swept Hydro-Beam)
- * and respawns via its arena's Sovereign Altar.
+ * Abyssal Trench Citadel guardian. Telegraphs volumes in the water,
+ * remembers a diver's depth and brings escorts into later phases.
  */
 public class ThalassorBoss extends Monster {
+	private static final EntityDataAccessor<Float> DIVE_PITCH = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> JAW_OPEN = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> ATTACK_MODE = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> ATTACK_TICKS = SynchedEntityData.defineId(ThalassorBoss.class, EntityDataSerializers.INT);
@@ -56,7 +55,10 @@ public class ThalassorBoss extends Monster {
 
 	private @Nullable BlockPos arenaCenter;
 	private int actionCooldown = 40;
-	private int activeAttackTicks;
+	private int completed,lastPhase,beat;
+	private @Nullable AbyssalHunt hunt;
+	private AbyssalHunt.@Nullable Track track;
+	private @Nullable DepthField field;
 	private int summonCooldown = 140;
 
 	public ThalassorBoss(EntityType<? extends ThalassorBoss> type, Level level) {
@@ -80,10 +82,13 @@ public class ThalassorBoss extends Monster {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
+		builder.define(DIVE_PITCH, 0.0f);
 		builder.define(JAW_OPEN, 0.0f);
 		builder.define(ATTACK_MODE, 0);
 		builder.define(ATTACK_TICKS, 0);
 	}
+
+	public float divePitch() { return entityData.get(DIVE_PITCH); }
 
 	public float getJawOpen() {
 		return entityData.get(JAW_OPEN);
@@ -107,7 +112,6 @@ public class ThalassorBoss extends Monster {
 
 	@Override
 	protected void registerGoals() {
-		goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
 		goalSelector.addGoal(5, new RandomSwimmingGoal(this, 0.85, 40));
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 24.0f));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -132,6 +136,11 @@ public class ThalassorBoss extends Monster {
 	@Override
 	public void travel(Vec3 input) {
 		if (isEffectiveAi() && isInWater()) {
+			if (hunt!=null) {
+				setDeltaMovement(Vec3.ZERO);
+				holdBearing();
+				return;
+			}
 			moveRelative(getSpeed(), input);
 			move(MoverType.SELF, getDeltaMovement());
 			setDeltaMovement(getDeltaMovement().scale(0.92));
@@ -164,104 +173,187 @@ public class ThalassorBoss extends Monster {
 		bossEvent.setProgress(getHealth() / getMaxHealth());
 
 		if (arenaCenter != null && position().distanceToSqr(Vec3.atCenterOf(arenaCenter)) > 40.0 * 40.0) {
-			Vec3 back = Vec3.atCenterOf(arenaCenter).add(0.0, 4.0, 0.0).subtract(position()).normalize().scale(0.5);
-			setDeltaMovement(back);
+			if (hunt != null) finishAction(25);
+			var back = Vec3.atCenterOf(arenaCenter).add(0,4,0).subtract(position());
+			getNavigation().stop();
+			setDeltaMovement(back.normalize().scale(.48));
+			return;
 		}
-
 		int phase = OceanRules.thalassorPhase(getHealth(), getMaxHealth());
 		if (actionCooldown > 0) actionCooldown--;
 		if (summonCooldown > 0) summonCooldown--;
 
-		LivingEntity target = getTarget();
-		if (activeAttackTicks > 0) {
-			activeAttackTicks--;
-			entityData.set(ATTACK_TICKS, entityData.get(ATTACK_TICKS) + 1);
-			int mode = getAttackMode();
-			if (mode == 1) {
-				entityData.set(JAW_OPEN, 1.0f);
-				if (target != null && target.isAlive() && activeAttackTicks % 8 == 0) {
-					fireHydroBeam(server, target);
-				}
-			} else if (mode == 2 && activeAttackTicks % 6 == 0) {
-				pulseMaelstromVortex(server);
-			}
-			if (activeAttackTicks == 0) {
-				entityData.set(ATTACK_MODE, 0);
-				entityData.set(ATTACK_TICKS, 0);
-				entityData.set(JAW_OPEN, 0.0f);
-			}
+		var target=getTarget();
+		if (target==null || !eligible(target) || distanceToSqr(target)>42*42) {
+			if (hunt!=null) finishAction(24);
 			return;
 		}
 
-		if (target == null || !target.isAlive()) return;
-
-		if (phase >= 2 && summonCooldown <= 0) {
-			summonCooldown = phase == 3 ? 220 : 300;
-			int existing = server.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(32.0),
-				e -> e instanceof SirenVeilJelly || e instanceof CoralSpineMako).size();
-			if (existing < 4) {
-				for (int i = 0; i < 2; i++) {
-					Monster minion = (i == 0 ? OceanEntities.SIREN_VEIL_JELLY : OceanEntities.CORAL_SPINE_MAKO)
-						.create(server, EntitySpawnReason.MOB_SUMMONED);
-					if (minion != null) {
-						minion.setPos(getX() + (i == 0 ? 4.0 : -4.0), getY() + 1.0, getZ());
-						server.addFreshEntity(minion);
-					}
-				}
-			}
+		if (hunt!=null) {
+			advance(server,target,phase);
+			return;
 		}
 
-		if (actionCooldown <= 0 && hasLineOfSight(target)) {
-			if (phase >= 2 && random.nextInt(3) == 0) {
-				entityData.set(ATTACK_MODE, 2);
-				entityData.set(ATTACK_TICKS, 0);
-				activeAttackTicks = 36;
-				actionCooldown = phase == 3 ? 75 : 110;
-				playSound(SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.6f);
-			} else {
-				entityData.set(ATTACK_MODE, 1);
-				entityData.set(ATTACK_TICKS, 0);
-				activeAttackTicks = phase == 3 ? 40 : 28;
-				actionCooldown = phase == 3 ? 65 : 95;
-				playSound(SoundEvents.GUARDIAN_ATTACK, 1.4f, 0.55f);
-			}
+		if (phase>=2 && summonCooldown<=0) summonEscort(server,phase);
+		double range=distanceTo(target);
+		if (phase!=lastPhase) {
+			lastPhase=phase;
+			completed=0;
+		}
+		if (actionCooldown<=0 && range<=21 && hasLineOfSight(target)) {
+			startAction(server,target,AbyssalHunt.choose(phase,completed,range));
+			return;
+		}
+		getLookControl().setLookAt(target,30,30);
+		// Swim round an opponent during the opening between casts. Get
+		// back in range before committing to the next line of sight.
+		if (range>9 || !hasLineOfSight(target)) {
+			if (tickCount%9==0 || getNavigation().isDone()) getNavigation().moveTo(target,1.15);
+		} else if (isInWater()) {
+			getNavigation().stop();
+			var flat=target.position().subtract(position()).multiply(1,0,1).normalize();
+			double side=(completed%2==0?1:-1)*(phase==3?.22:.14);
+			var slide=new Vec3(-flat.z*side,Math.clamp((target.getY()-getY())*.06,-.11,.11),flat.x*side);
+			setDeltaMovement(slide.add(flat.scale(range<4?-.15:.015)));
 		}
 	}
 
-	private void fireHydroBeam(ServerLevel server, LivingEntity target) {
-		Vec3 from = getEyePosition();
-		Vec3 to = target.getEyePosition();
-		for (int i = 1; i <= 10; i++) {
-			Vec3 pt = from.lerp(to, i / 10.0);
-			server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pt.x, pt.y, pt.z, 2, 0.12, 0.12, 0.12, 0.01);
-		}
-		if (from.distanceToSqr(to) <= 24.0 * 24.0) {
-			float dmg = OceanRules.THALASSOR_BEAM_DAMAGE * OceanRules.abyssalDamageMultiplier(OceanItems.wornSuitPieces(target));
-			target.hurtServer(server, server.damageSources().indirectMagic(this, this), dmg);
+	private boolean eligible(LivingEntity living) {
+		return living.level()==level() && living.isAlive() && !living.isSpectator()
+			&& (!(living instanceof Player player) || !player.isCreative());
+	}
+
+	private void summonEscort(ServerLevel server,int phase) {
+		summonCooldown = phase == 3 ? 220 : 300;
+		int existing = server.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(32.0),
+			e -> e instanceof SirenVeilJelly || e instanceof CoralSpineMako).size();
+		for (int i=0;i<Math.min(2,4-existing);i++) {
+			Monster minion=(i==0?OceanEntities.SIREN_VEIL_JELLY:OceanEntities.CORAL_SPINE_MAKO)
+				.create(server,EntitySpawnReason.MOB_SUMMONED);
+			if (minion==null) continue;
+			minion.setPos(getX()+(i==0?4:-4),getY()+1,getZ());
+			if (server.getFluidState(minion.blockPosition()).is(net.minecraft.tags.FluidTags.WATER)
+					&& server.noCollision(minion)) server.addFreshEntity(minion);
 		}
 	}
 
-	private void pulseMaelstromVortex(ServerLevel server) {
-		for (Player p : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(OceanRules.THALASSOR_VORTEX_RADIUS))) {
-			if (!p.isAlive() || p.isSpectator() || p.isCreative()) continue;
-			double[] pull = OceanRules.computePullVector(p.getX(), p.getY(), p.getZ(), getX(), getY(), getZ(), 0.7);
-			p.push(pull[0], 0.08, pull[2]);
-			dev.wildercord.compat.McEntities.syncVelocity(p);
-			float dmg = 6.0f * OceanRules.abyssalDamageMultiplier(OceanItems.wornSuitPieces(p));
-			p.hurtServer(server, server.damageSources().indirectMagic(this, this), dmg);
+	private void startAction(ServerLevel server,LivingEntity target,AbyssalHunt action) {
+		getNavigation().stop();
+		setDeltaMovement(Vec3.ZERO);
+		hunt=action;
+		beat=0;
+		track=AbyssalHunt.Track.aim(position().add(0,1.29,0),target.getBoundingBox().getCenter());
+		entityData.set(ATTACK_MODE,action.id);
+		entityData.set(ATTACK_TICKS,0);
+		entityData.set(DIVE_PITCH,(float)Math.toDegrees(Math.asin(Math.clamp(track.forward().y,-1,1))));
+		holdBearing();
+		bossEvent.setName(getType().getDescription().copy().append("  ·  ")
+			.append(net.minecraft.network.chat.Component.translatable("boss.wildercord.thalassor."+action.clip)));
+		warn(server,target);
+	}
+
+	private void holdBearing() {
+		var axis=track.forward();
+		float yaw=(float)Math.toDegrees(Math.atan2(-axis.x,axis.z));
+		setYRot(yaw);
+		setYHeadRot(yaw);
+		setYBodyRot(yaw);
+	}
+
+	private void warn(ServerLevel server,LivingEntity target) {
+		field=hunt.field(track,target.getBoundingBox().getCenter(),beat);
+		field.show(server,hunt.color,hunt.warning(beat)+1,false);
+		playSound(switch(hunt) {
+			case MAELSTROM,NET -> SoundEvents.ELDER_GUARDIAN_CURSE;
+			case BREACH,WHIP -> SoundEvents.PLAYER_SPLASH;
+			case LANTERN -> SoundEvents.AMETHYST_BLOCK_CHIME;
+			case HYDRO_BEAM,BITE -> SoundEvents.GUARDIAN_ATTACK;
+		},1.54F,.62F+beat*.17F);
+	}
+
+	private void advance(ServerLevel server,LivingEntity target,int phase) {
+		int age=getAttackTicks()+1;
+		entityData.set(ATTACK_TICKS,age);
+		entityData.set(JAW_OPEN,hunt.weight(age));
+		holdBearing();
+		if (age<=hunt.impact(0) && isInWater()) {
+			double now=(double)age/hunt.impact(0);
+			double before=(double)(age-1)/hunt.impact(0);
+			var by=path(now).subtract(path(before));
+			// Normal collision wins over the authored rush.
+			if (by.lengthSqr()>.00001 && server.getFluidState(BlockPos.containing(position().add(by)))
+					.is(net.minecraft.tags.FluidTags.WATER)) move(MoverType.SELF,by);
 		}
-		server.sendParticles(ParticleTypes.BUBBLE_POP, getX(), getY() + 1.0, getZ(), 20, 3.5, 1.0, 3.5, 0.12);
+		if (beat<hunt.count() && age==hunt.impact(beat)) {
+			release(server,target);
+			if (++beat<hunt.count()) warn(server,target);
+		}
+		if (age>=hunt.duration()) {
+			completed++;
+			finishAction(switch(phase) { case 3 -> 10; case 2 -> 16; default -> 21; });
+		}
+	}
+
+	private Vec3 path(double t) {
+		double u=Math.clamp((t-.32)/.68,0,1);
+		double drive=u*u*(3-2*u);
+		return switch(hunt) {
+			case BITE -> track.forward().scale(8.84*drive);
+			case BREACH -> {
+				Vec3 delta=track.mark().subtract(track.mouth());
+				double dash=Math.min(1,10.6/Math.max(.001,delta.length()));
+				yield delta.scale(drive*dash).add(0,-3.86*Math.sin(Math.PI*t)+1.2*drive,0);
+			}
+			case LANTERN -> new Vec3(0,1.6*Math.sin(Math.PI*t),0);
+			case NET -> track.side().scale(Math.sin(Math.PI*t)*2.7);
+			default -> Vec3.ZERO;
+		};
+	}
+
+	private void release(ServerLevel server,LivingEntity target) {
+		field.show(server,hunt.color,6,true);
+		playSound(hunt==AbyssalHunt.BITE?SoundEvents.PLAYER_ATTACK_STRONG:SoundEvents.PLAYER_SPLASH,
+			1.6F,.46F+beat*.13F);
+		Vec3 at=hunt==AbyssalHunt.LANTERN?track.mark():track.mouth();
+		server.sendParticles(ParticleTypes.BUBBLE_POP,at.x,at.y,at.z,24,1.7,.89,1.7,.14);
+		// Include a non-player aggressor, without harming neutral wildlife
+		// or our own escorts in the rest of the water column.
+		for (LivingEntity living:server.getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(39),
+				e -> e!=this && (e==target || e instanceof Player) && eligible(e))) {
+			if (!field.hits(living.getBoundingBox().getCenter()) || !hasLineOfSight(living)) continue;
+			float dmg=hunt.damage(beat)*OceanRules.abyssalDamageMultiplier(OceanItems.wornSuitPieces(living));
+			boolean accepted=hunt==AbyssalHunt.BITE?doHurtTarget(server,living)
+				:living.hurtServer(server,server.damageSources().indirectMagic(this,this),dmg);
+			if (!accepted || !living.isAlive()) continue;
+			var current=switch(hunt) {
+				case MAELSTROM -> track.mouth().subtract(living.getBoundingBox().getCenter()).normalize().scale(.72);
+				case BREACH -> new Vec3(0,.67,0);
+				case LANTERN -> new Vec3(0,-.38,0);
+				case WHIP -> track.side().scale(beat==0?.77:-.77);
+				case NET -> track.forward().scale(-.34);
+				default -> track.forward().scale(.51);
+			};
+			living.push(current.x,current.y,current.z);
+			dev.wildercord.compat.McEntities.syncVelocity(living);
+		}
+	}
+
+	private void finishAction(int cooldown) {
+		field=null;
+		hunt=null;
+		track=null;
+		actionCooldown=cooldown;
+		entityData.set(ATTACK_MODE,0);
+		entityData.set(ATTACK_TICKS,0);
+		entityData.set(JAW_OPEN,0F);
+		entityData.set(DIVE_PITCH,0F);
+		bossEvent.setName(getType().getDescription());
 	}
 
 	@Override
 	public boolean doHurtTarget(ServerLevel server, Entity target) {
 		float before = target instanceof LivingEntity living ? living.getHealth() : 0.0F;
 		boolean hit = super.doHurtTarget(server, target);
-		if (hit && activeAttackTicks == 0) {
-			entityData.set(ATTACK_MODE, 3);
-			entityData.set(ATTACK_TICKS, 0);
-			activeAttackTicks = 28;
-		}
 		if (hit && target instanceof LivingEntity living && before - living.getHealth() > 0.0F
 				&& OceanItems.wornSuitPieces(living) >= 4) {
 			float lost = before - living.getHealth();

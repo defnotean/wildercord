@@ -47,6 +47,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.trials.TrialScoreGalleryTest"]
   },
+  "trench-forms": {
+    "description": "Exercise all seven Thalassor attacks and verify damage and three-dimensional escapes in a real water tank.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.ocean.TrenchGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -28,7 +28,8 @@ public final class OceanRenderStates {
 		public float hurtFlash;
 		public float jawOpen;
 		public int attackMode;
-		public float attackSec;
+		public float attackAge;
+		public float divePitch;
 	}
 
 	public static class BrineMerchantState extends LivingEntityRenderState {

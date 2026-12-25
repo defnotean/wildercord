@@ -7,6 +7,7 @@ import dev.wildercord.client.compat.CullableEntityRenderer;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.ocean.ThalassorBoss;
+import dev.wildercord.ocean.AbyssalHunt;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -52,7 +53,8 @@ public final class ThalassorRenderer extends CullableEntityRenderer<ThalassorBos
 		state.hurtFlash = entity.hurtTime > 0 ? Math.max(0.0F, (entity.hurtTime - partial) / 10.0F) : 0.0F;
 		state.jawOpen = entity.getJawOpen();
 		state.attackMode = entity.getAttackMode();
-		state.attackSec = state.attackMode != 0 ? (entity.getAttackTicks() + partial) / 20.0F : 0.0F;
+		state.attackAge = entity.getAttackTicks() + partial;
+		state.divePitch = entity.divePitch();
 	}
 
 	@Override
@@ -62,31 +64,33 @@ public final class ThalassorRenderer extends CullableEntityRenderer<ThalassorBos
 		BedrockGeoRig rig = rig();
 		String baseClip = "animation.thalassor.swim_idle";
 		float baseSec = state.ageInTicks / 20.0F;
-		String actionClip = switch (state.attackMode) {
-			case 1 -> "animation.thalassor.hydro_beam";
-			case 2 -> "animation.thalassor.maelstrom_spin";
-			case 3 -> "animation.thalassor.bite_lunge";
-			default -> state.jawOpen > 0.25F ? "animation.thalassor.hydro_beam" : null;
-		};
-		float actionWeight = actionClip == null ? 0.0F : Math.max(0.75F, Math.min(1.0F, state.jawOpen));
+		var action=AbyssalHunt.byId(state.attackMode);
+		String actionClip=action==null?null:"animation.thalassor."+action.clip;
+		float actionWeight=action==null?0:action.weight(state.attackAge);
+		float actionSec=action==null?0:action.clipTime(state.attackAge);
 		int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(state.hurtFlash > 0.0F));
 
 		poseStack.pushPose();
 		RenderCompat.rotateDegrees(poseStack, Axis.YP, 180.0F - state.bodyYaw);
-		float s = 0.78F / 16.0F;
+		if (action==AbyssalHunt.HYDRO_BEAM || action==AbyssalHunt.BITE || action==AbyssalHunt.BREACH) {
+			poseStack.translate(0,1.29F,0);
+			RenderCompat.rotateDegrees(poseStack,Axis.XP,Mth.clamp(state.divePitch,-60,60)*actionWeight);
+			poseStack.translate(0,-1.29F,0);
+		}
+		float s = 0.92F / 16.0F;
 		poseStack.scale(s, s, s);
 
 		collector.order(0).submitCustomGeometry(poseStack, RenderTypes.entityCutout(SKIN),
-			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, state.attackSec, actionWeight,
+			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
 				pose, buffer, state.lightCoords, overlay, 0xFFFFFFFF));
 		collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(GLOW),
-			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, state.attackSec, actionWeight,
+			(pose, buffer) -> rig.poseAndSubmit(baseClip, baseSec, actionClip, actionSec, actionWeight,
 				pose, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
 
 		poseStack.popPose();
 	}
 
 	@Override protected net.minecraft.world.phys.AABB cullingBounds(ThalassorBoss creature, float partial) {
-		return superCullingBounds(creature,partial).inflate(2.4,1.45,2.4);
+		return superCullingBounds(creature,partial).inflate(3.5,3.25,3.5);
 	}
 }
