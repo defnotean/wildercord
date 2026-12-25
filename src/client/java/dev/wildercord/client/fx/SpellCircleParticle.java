@@ -292,8 +292,8 @@ public class SpellCircleParticle extends SingleQuadParticle implements SigilGrou
         var stage = release ? RuneMotion.Stage.IMPACT : RuneMotion.Stage.CAST;
         float time = t * lifetime;
         float arc = Mth.sin(t * Mth.PI);
-        float offset = release ? 1F + .49F*t : 1.52F - .38F*t;
-        float lead = radius * (.27F + .23F*arc);
+        float offset = release ? 1.25F + .54F*t : 1.62F - .26F*t;
+        float lead = radius * (.24F + .20F*arc);
         int pigment = figure.accent();
         piece(figure.lead(), 0, r*offset, .12F*Mth.sin(time*.42F), lead,
             argb(alpha * (1 - .32F*t), lighter(pigment,.12F)), .018F);

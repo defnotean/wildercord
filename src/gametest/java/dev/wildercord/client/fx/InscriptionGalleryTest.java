@@ -118,7 +118,7 @@ public final class InscriptionGalleryTest implements FabricClientGameTest {
                 double spacing = columns==5 ? 2.18 : 1.93;
                 double x = ((columns-1)/2.0 - i%columns) * spacing;
                 double y = 185.52 + ((columns==5 ? .5 : 1) - i/columns) * (columns==5 ? 2.9 : 2.12);
-                var particle = new Still(mc,rune,x,y,columns==5?.64F:.50F,release,frame);
+                var particle = new Still(mc,rune,x,y,columns==5?.59F:.43F,release,frame);
                 mc.particleEngine.add(particle);
                 posed.add(particle);
                 i++;

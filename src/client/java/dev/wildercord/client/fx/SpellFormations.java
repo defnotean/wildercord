@@ -103,6 +103,7 @@ public final class SpellFormations {
     boolean firstPerson = caster == mc.player && mc.options.getCameraType().isFirstPerson();
     boolean self = event.placement() == FormationPayload.CASTER && firstPerson;
     Vec3 center = self ? caster.getEyePosition().add(forward.scale(2.9)).subtract(up.scale(.92))
+     : firstPerson && event.placement()==FormationPayload.LEGACY ? point(-1.1,-.30,0)
      : point(0, -.2, 0);
     float reach = .32F*event.scale();
     if (firstPerson) reach = Math.min(reach, .38F);
