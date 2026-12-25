@@ -140,3 +140,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `486294ef050029c2659022b898af34f08b7fa112` | timber-forms | passed | 145 | `ac1da272-c5de-40e6-bd3f-72d84a4e74be` |
 | `486294ef050029c2659022b898af34f08b7fa112` | regalia-gallery | passed | 88 | `00b72d7d-0136-411d-83de-746339f0ca8c` |
 | `27512c1f0dfac6545750b58326cfd688eb214d0f` | regalia-gallery | passed | 88 | `7b28b3af-bbb8-436c-86fd-65fa24200626` |
+| `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | grove-forms | failed | 120 | `fe2e2816-efee-4036-bb08-929aceafd4aa` |
+| `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | foundry-forms | failed | 117 | `fef2135c-6a2a-46c6-8ca1-52d7efd216bc` |
+| `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | pride-forms | passed | 124 | `c5b21fbc-275c-4539-bc85-0f1a5320c3bf` |
+| `1a3d27fc3a6f822ac6972611a3f04d897bd5f8ce` | regalia-gallery | passed | 88 | `305c2b1c-972b-4c17-b0a1-292b75ae4bfe` |

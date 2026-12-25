@@ -307,7 +307,7 @@ final class MatriarchFight extends GiantFight {
 		Omen.HOARFROST.field(level, feet, 0, r, Height.FULL, color(), 8, true);
 		ElementFx.frostImpact(level, feet.add(0, 0.3, 0), 2.0);
 		ElementFx.shatterRing(level, feet, r);
-		ElementFx.groundRing(level, feet, TINT.secondary(), 0.5, r + 0.5, 0.6, 12);
+
 		level.sendParticles(snow, feet.x, feet.y + 0.3, feet.z, 60, r * 0.5, 0.3, r * 0.5, 0.25);
 		for (LivingEntity e : preyAt(level, feet, r, 2.5)) {
 			if (first(e) && mob.hasLineOfSight(e) && strike(level, e, POUNCE_HIT, feet, 0.9, 0.45)) {
@@ -466,7 +466,7 @@ final class MatriarchFight extends GiantFight {
 		sound(level, feet, SoundEvents.POLAR_BEAR_WARNING, 2.4F, 0.4F);
 		groundSign().field(level, feet, 0, r, Height.FULL, color(), 9, true);
 		ElementFx.gustRing(level, feet, r);
-		ElementFx.groundRing(level, feet, TINT.primary(), 1, r, 0.8, 16);
+
 		ElementFx.frostCreep(level, feet, r, 60);
 		for (LivingEntity e : prey(level, HOWL_RADIUS)) {
 			if (!e.entityTags().contains(PUP) && across(e) <= HOWL_RADIUS) {

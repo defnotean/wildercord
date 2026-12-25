@@ -300,3 +300,19 @@ class Rig:
     def summary(self):
         return (self.name,len(self.joints),sum(len(b.boxes) for b in self.joints.values()),
                 len(self.clips),sum(s[2] for s in self.skin.shelves))
+
+
+def backhand(r,source,dest):
+    """Reflect an opposing stroke about the sagittal plane. A paw or
+    wrist on the other side must take the lead on the returning cut."""
+    clip=r.clips['animation.'+r.name+'.'+source]
+    other=r.clip(dest,clip.seconds)
+    other.contact=clip.contact
+    for name,track in clip.tracks.items():
+        reverse=name.replace('left','#swap#').replace('right','left').replace('#swap#','right')
+        if reverse not in r.joints:
+            reverse=name
+        for channel,keys in track.items():
+            other.tracks.setdefault(reverse,{})[channel]={
+                time:([x,-y,-z] if channel=='rotation' else [-x,y,z]) for time,(x,y,z) in keys.items()
+            }

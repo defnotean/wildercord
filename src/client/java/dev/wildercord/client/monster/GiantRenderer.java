@@ -49,6 +49,13 @@ final class GiantRenderer<T extends WildMonster> extends EncounterRenderer<T> {
             state.action=BeastRig.beat(art,t+1);
             return;
         }
+        boolean other=entity.pose(WildMonster.ALT,partial)>.49F;
+        int id=move;
+        if(cat) {
+            if(other && move==Matriarch.SWIPES)id=26;
+            if(!other && move==Matriarch.TAIL)id=27;
+            if(other && move==Matriarch.BREATH)id=28;
+        } else if(other && move==Bramble.SWEEP)id=28;
         float w=Mth.clamp(t/3,0,1);
         float at=BedrockGeoRig.strikeTime(t,Math.max(1,tell));
         if(cat) {
@@ -62,7 +69,10 @@ final class GiantRenderer<T extends WildMonster> extends EncounterRenderer<T> {
                 case Matriarch.LUNGE -> {
                     if(t>=tell)at=1+.052F*Mth.sin(t*.91F);
                 }
-                case Matriarch.HOWL,Matriarch.BREATH,Matriarch.ICICLES -> {
+                case Matriarch.BREATH -> {
+                    if(t>=tell)at=1+(t-tell)/20;
+                }
+                case Matriarch.HOWL,Matriarch.ICICLES -> {
                     if(t>=tell)at=1+.09F*Mth.sin((t-tell)*.58F);
                 }
                 case Matriarch.SPRAWL,Matriarch.ROAR -> at=Math.min(1,t/5)+.047F*Mth.sin(t*.7F);
@@ -78,6 +88,6 @@ final class GiantRenderer<T extends WildMonster> extends EncounterRenderer<T> {
                 case Bramble.SWEEP -> at=BedrockGeoRig.strikeTime(t,tell+Bramble.SWEEP_SWING/2);
             }
         }
-        state.action=new BeastRig.Action("m"+move,at,w);
+        state.action=new BeastRig.Action("m"+id,at,w);
     }
 }

@@ -32,19 +32,20 @@ abstract class GiantGallery extends TimedGallery {
         tryMove(SWEEP,"wall",SWEEP_TELL,SWEEP_TELL,30);
         tryMove(HURL,"hurl",HURL_TELL,HURL_TELL+HURL_FLIGHT,46);
         tryMove(ROOTS,"roots",ROOTS_TELL,ROOTS_TELL,63);
+        tryMove(ROOTS,"sidestep",ROOTS_TELL,ROOTS_TELL,63);
         tryMove(GRAB,"catch",GRAB_TELL,GRAB_TELL+10,43);
         tryMove(GRAB,"release",GRAB_TELL,GRAB_TELL+10,40);
         tryMove(HAMMER,"hammer",HAMMER_TELL,HAMMER_TELL,34);
         tryMove(HAMMER,"blocked",HAMMER_TELL,HAMMER_TELL,34);
         if(kind==Kind.COLOSSUS)tryMove(KINDLE,"kindle",KINDLE_TELL,KINDLE_TELL,36);
         else tryMove(BRAMBLES,"garden",BRAMBLES_TELL,BRAMBLES_TELL+BRAMBLE_FUSE,45);
-        total(36);
+        total(37);
     }
 
     protected double range(){
         return switch(event) {
             case "stamp","catch","release" -> 4.16;
-            case "quake","roots" -> 10.44;
+            case "quake","roots","sidestep" -> 10.44;
             case "hurl","garden" -> 11.3;
             case "hammer","blocked","wall" -> 8.36;
             default -> 5.94;
@@ -92,7 +93,10 @@ abstract class GiantGallery extends TimedGallery {
                 if(t==warning+1){moveTarget(origin.add(0,1.2,10.44));target.setOnGround(false);}
             }
             case "garden" -> {if(t==warning+7)moveTarget(origin.add(6,0,10));}
-            case "roots" -> {if(t==warning-1)moveTarget(origin.add(-13,0,1));}
+            case "roots","sidestep" -> {
+                int since=t-warning+(event.equals("roots")?2:-1);
+                if(since>0 && since<=18)moveTarget(origin.add(-since*.27,0,10.44));
+            }
             case "stamp" -> {if(t==warning-4)moveTarget(origin.add(12,0,11));}
             case "sweep" -> {if(t==warning-5)moveTarget(origin.add(0,0,-5));}
             case "catch" -> {if(t==warning-3)moveTarget(origin.add(-8,0,1));}

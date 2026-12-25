@@ -154,7 +154,7 @@ public final class GiantRules {
 		public static final float HURL_HIT = 7;
 
 		/** The root: the tell, how fast it burrows and turns, how long it lasts, how near it catches, its reach, and the spread roused. */
-		public static final int ROOTS_TELL = 20, ROOT_TICKS = 40;
+		public static final int ROOTS_TELL = 20, ROOT_TICKS = 40, ROOT_LOCK = 8, ROOT_STRAIGHT = 7;
 		public static final double ROOT_SPEED = 0.6, ROOT_TURN = 4, ROOT_CATCH = 1.2, ROOTS_NEAR = 5, ROOTS_FAR = 24, ROOT_SPREAD = 30;
 		public static final float ROOT_HIT = 4;
 

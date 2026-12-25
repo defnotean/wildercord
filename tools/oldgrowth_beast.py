@@ -1,6 +1,6 @@
 """Elder Bramblewalker. Root stilts, a bell tree and an oil lamp
 sitting in a hollow between the ribs of the trunk."""
-from rig_art import Rig,SIDES,ZERO,offset
+from rig_art import Rig,SIDES,ZERO,offset,backhand
 
 
 def giant_elder():
@@ -157,6 +157,7 @@ def giant_elder():
                            (17,55,2,1.21,6),(27,47,-2,.92,6),(30,52,1,1.09,0),(14,45,0,.85,3)]:
             leaf_clump(crown,(s*x,y+(extra if x>12 else 0),z),w,d)
     old_growth(r)
+    backhand(r,'m2','m28')
     return r
 
 

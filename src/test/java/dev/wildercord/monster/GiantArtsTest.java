@@ -56,6 +56,13 @@ class GiantArtsTest {
         assertFalse(high.hits(2,0,0,false));
     }
 
+    @Test void aRootCommitsBeforeItChases() {
+        assertTrue(GiantRules.Bramble.ROOT_LOCK>=8);
+        assertTrue(GiantRules.Bramble.ROOT_LOCK<GiantRules.Bramble.ROOTS_TELL);
+        assertTrue(GiantRules.Bramble.ROOT_STRAIGHT*GiantRules.Bramble.ROOT_SPEED
+            > GiantRules.Bramble.ROOT_CATCH*3);
+    }
+
     @Test void theSlalomUsesTheOriginalBearingEvenWhenTheCatHasMoved() {
         var three=GiantArts.of(Kind.MATRIARCH,GiantRules.Matriarch.MIRROR,true);
         for(var b:three.beats()) {

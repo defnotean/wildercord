@@ -1,6 +1,6 @@
 """A fallen foundry, walking on the knuckles of two crucibles."""
 from math import pi,cos,sin,degrees
-from rig_art import Rig,SIDES,ZERO,offset
+from rig_art import Rig,SIDES,ZERO,offset,backhand
 
 
 def giant_colossus():
@@ -147,6 +147,7 @@ def giant_colossus():
             fist.box('pitch',x,3.71,-28+k,4.33,4.8,4,19,0,0,north='stone')
         fist.box('scoria',s*15,7,-16,5,8,10,13,s*17,-13*s)
     foundry_motion(r)
+    backhand(r,'m2','m28')
     return r
 
 

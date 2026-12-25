@@ -256,8 +256,8 @@ final class BrambleGiantFight extends GiantFight {
 			sound(level, feet, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.5F, 0.6F);
 			ElementFx.crack(level, feet, inner, 40);
 			ElementFx.earthImpact(level, feet.add(0, 0.2, 0), 2.5);
-			ElementFx.groundRing(level, feet, tint.primary(), hw(), inner, 0.8, 12);
-			ElementFx.groundRing(level, feet, tint.secondary(), inner, WAVE_FAR + hw(), WAVE_BAND * 2, WAVE);
+
+
 			clods(level, feet, 60, inner * 0.5, 0.35);
 			if (colossus) {
 				ElementFx.flameBurst(level, feet.add(0, 0.3, 0), inner, 40);
@@ -391,7 +391,7 @@ final class BrambleGiantFight extends GiantFight {
 		sound(level, aim, groundSound(level, aim), 2.0F, 0.6F);
 		ElementFx.earthImpact(level, aim.add(0, 0.3, 0), 1.6);
 		ElementFx.crack(level, aim, HURL_RADIUS, 30);
-		ElementFx.groundRing(level, aim, tint.primary(), 0.5, HURL_RADIUS + 0.5, 0.6, 10);
+
 		groundSign().field(level, aim, 0, HURL_RADIUS, Height.FULL, color(), 6, true);
 		clods(level, aim, 40, 1.2, 0.3);
 		for (LivingEntity e : preyAt(level, aim, HURL_RADIUS, 2.5)) {
@@ -412,7 +412,7 @@ final class BrambleGiantFight extends GiantFight {
 		hold();
 		Vec3 feet = feet();
 		if (t < tell) {
-			if (target != null) {
+			if (target != null && t < tell - ROOT_LOCK) {
 				dir = flat(target.position().subtract(feet), dir);
 			}
 			Vec3 front = feet.add(dir.scale(hw() + 0.6));
@@ -424,9 +424,16 @@ final class BrambleGiantFight extends GiantFight {
 			if (t % 5 == 0) {
 				sound(level, front, SoundEvents.ROOTED_DIRT_BREAK, 1.6F, 0.5F + t * 0.02F);
 			}
-			if (t % 4 == 0) {
-				groundSign().fan(level, feet, dir, hw(), hw() + 4, roused ? 39 : 15,
-					Height.FLOOR, color(), 4, false);
+			if (t == tell - ROOT_LOCK) {
+				Vec3 start = feet.add(dir.scale(hw() + 1));
+				sound(level, start, colossus ? SoundEvents.LAVA_POP : SoundEvents.WOOD_BREAK, 1.88F, .72F);
+				// These roots cannot steer until they leave the cracked surface.
+				if (roused) {
+					uncurl(level, start, turned(-ROOT_SPREAD));
+					uncurl(level, start, turned(ROOT_SPREAD));
+				} else uncurl(level, start, dir);
+			} else if (t < tell - ROOT_LOCK && t % 4 == 0) {
+				groundSign().field(level, front, 0, 1.24, Height.FLOOR, color(), 4, false);
 			}
 			return;
 		}
@@ -447,7 +454,9 @@ final class BrambleGiantFight extends GiantFight {
 		Iterator<Vec3[]> it = roots.iterator();
 		while (it.hasNext()) {
 			Vec3[] root = it.next();
-			Vec3 at = root[0], way = target != null ? steer(root[1], target.position().subtract(root[0]), ROOT_TURN) : root[1];
+			Vec3 at = root[0];
+			Vec3 way = target != null && t >= tell + ROOT_STRAIGHT
+				? steer(root[1], target.position().subtract(root[0]), ROOT_TURN) : root[1];
 			Vec3 next = floor(at.add(way.scale(ROOT_SPEED)));
 			if (Math.abs(next.y - at.y) > 1.5 || t - tell >= ROOT_TICKS) {
 				clods(level, at, 16, 0.5, 0.2);
@@ -491,6 +500,11 @@ final class BrambleGiantFight extends GiantFight {
 		if (roots.isEmpty() && t > tell && left > 8) {
 			left = 8;
 		}
+	}
+
+	private void uncurl(ServerLevel level, Vec3 start, Vec3 direction) {
+		groundSign().path(level, start, start.add(direction.scale(ROOT_STRAIGHT * ROOT_SPEED)),
+			ROOT_CATCH, Height.FLOOR, color(), ROOT_LOCK + ROOT_STRAIGHT, false);
 	}
 
 	/** A way turned toward another by at most so many degrees. */
@@ -744,7 +758,7 @@ final class BrambleGiantFight extends GiantFight {
 		sound(level, feet, SoundEvents.BLAZE_SHOOT, 2.5F, 0.4F);
 		ElementFx.flameBurst(level, feet.add(0, 1, 0), reach, 80);
 		ElementFx.fireImpact(level, feet.add(0, 1.5, 0), 3);
-		ElementFx.groundRing(level, feet, tint.primary(), hw(), reach, 1.2, 10);
+
 		Motes.smoke(level, feet.add(0, mob.getBbHeight() * 0.5, 0), 12, hw() + 1);
 		for (LivingEntity e : prey(level, KINDLE_RADIUS)) {
 			if (across(e) <= KINDLE_RADIUS && !high(e) && first(e) && strike(level, e, KINDLE_HIT, feet, 1.0, 0.5)) {

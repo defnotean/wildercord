@@ -121,7 +121,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             case VIPER -> 0xfc8d3c;
             case WILLOW -> 0x7cab54;
             case TAIGA -> 0x969537;
-            case CLAW -> 0xcb4a2b;
+            case CLAW -> (color&255)>(color>>16&255)?0x438bdf:0xcb4a2b;
             case CALDERA -> 0xff5714;
             case HOARFROST -> 0x5297dc;
             default -> color;
@@ -334,9 +334,10 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
             }
             case OLD_GROWTH -> {
                 boolean claw=material==Omen.CLAW, grove=material==Omen.WILLOW;
+                boolean frost=claw && (color&255)>(color>>16&255);
                 float lean=Mth.sin(p.seed*8-time*.078F);
                 float node=(.18F+.55F*t+.26F*crest+.46F*blast)*variation;
-                int bark=safe(grove?0x668652:0x95592e);
+                int bark=safe(grove?0x668652:frost?0x446eca:0x95592e);
                 int moss=safe(grove?0x97c048:p.seed<.42F?0xbd8026:0x98a835);
                 var patch=claw?(p.rim?Print.CLAW:Print.PAW):grove?Print.COPPICE:Print.SPRUCE;
                 float a=strip?-heading-1.57F:angle;
@@ -359,7 +360,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                         twig*.78F,hot,light*(.8F+.72F*t));
                 }else if(claw) {
                     float curl=1.21F-.82F*t;
-                    face(out,Print.SPLINTER,Layer.TRANSLUCENT,u,top+height*.46F,v,-a,twig,bark,alpha);
+                    face(out,frost?Print.FLOE:Print.SPLINTER,Layer.TRANSLUCENT,u,top+height*.46F,v,-a,twig,bark,alpha);
                     face(out,Print.CLAW,GlowLayers.GLOW,u,top+height,v,curl+lean*.47F,
                         twig*.86F,gleam,alpha*(.58F+.38F*node));
                 }else {
@@ -369,7 +370,7 @@ final class OmenParticle extends SingleQuadParticle implements SigilGroup.Extent
                 }
                 if(!quiet){
                     float d=cycle(p.seed+time*.043F);
-                    face(out,grove?Print.BUD:Print.LEAF,GlowLayers.GLOW,u+lean*.22F,top+height+d*lift*.58F,v,
+                    face(out,grove?Print.BUD:frost?Print.RIME:Print.LEAF,GlowLayers.GLOW,u+lean*.22F,top+height+d*lift*.58F,v,
                         angle+time*.047F,.064F+d*.068F,hot,alpha*(1-d));
                 }
             }

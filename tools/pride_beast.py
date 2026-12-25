@@ -2,7 +2,7 @@
 Its looping tail is a chain of tapered spotted vertebrae. The dark
 rosettes and the tapered markings around the eyes are atlas tiles."""
 from math import cos, sin, radians
-from rig_art import Rig, ZERO, SIDES, offset
+from rig_art import Rig, ZERO, SIDES, offset, backhand
 
 
 def giant_matriarch():
@@ -47,6 +47,7 @@ def giant_matriarch():
         return ('milk' if y%16>13 else 'kit',2+int((x//3+2*(y//2))%5==0))
     for key,n in [('cat_coat',30),('paw_spots',10),('belly',19)]:
         r.texture(key,n,round(n*.82),rosette)
+    r.texture('shin_coat',9,25,rosette)
     def fur(j,m,p,w,h,d,t='cat_coat',rx=0,rz=0):
         return j.box(m,*p,w,h,d,rx=rx,rz=rz,
                      north=t,south=t,east=t,west=t,up=t,down='milk')
@@ -141,7 +142,9 @@ def giant_matriarch():
             thigh.beam('kit',(x,y+1,z),knee,8.87 if rear else 7.85,11 if rear else 8,
                        north='paw_spots',east='belly',west='belly',south='belly')
             fur(thigh,'smoke',(x,y,z),9,12,12,'belly',-22 if rear else 14,rz=s*6)
-            wrist.beam('kit',knee,hock,5.9,5.4,north='paw_spots',east='paw_spots',west='paw_spots')
+            marks='shin_coat' if s<0 else 'paw_spots'
+            wrist.beam('kit',knee,hock,6.27,5.86,north=marks,east=marks,west=marks)
+            paw.box('milk',*hock,5.25,5.4,5.76,rx=15,north='paw_spots')
             if rear:
                 paw.beam('kit',hock,offset(hock,y=-4,z=-2),4.81,north='paw_spots')
             else:
@@ -168,6 +171,9 @@ def giant_matriarch():
     for s,n in SIDES:
         r.joints['hind_'+n].translate(0,0,-2.6*s)
     pride_steps(r)
+    backhand(r,'m3','m26')
+    backhand(r,'m4','m27')
+    backhand(r,'m6','m28')
     return r
 
 
@@ -230,6 +236,9 @@ def pride_steps(r):
         'm25':(14,-13,-4,5,-8,49,0,17)
     }
     for name,(up,down,spin,swat,muzzle,paw,lead,curl) in cues.items():
+        if name=='m6':
+            glacier_breath(r)
+            continue
         c=r.clip(name,1.72)
         dead=name=='die'
         sweep=name in ('m4','m17','m18')
@@ -259,3 +268,17 @@ def pride_steps(r):
         for i in range(9):
             c.attack('tail_'+str(i),(1.1*i,-curl*.39,4-i),(curl*.48 if i<3 else 3,
                      curl*(.54-i*.071),-14 if sweep else 8-i),(4,-curl*.28,i-6))
+
+
+def glacier_breath(r):
+    # Reach the starting edge at one second, then carry the head
+    # across the same 90 degrees in 30 ticks as Matriarch.breathAngle.
+    c=r.clip('m6',3)
+    for joint,f,w in [('ribs',.16,3),('mantle',.31,-1),('face',.53,-7)]:
+        c.rot(joint,{0:ZERO,.23:(w+4,32*f,0),1/3:(w,45*f,0),.583333:(w,0,0),
+                     5/6:(w,-45*f,0),1:ZERO})
+    c.rot('jaw',{0:(-9,0,0),.23:(-4,0,0),1/3:(-39,0,0),5/6:(-38,0,0),1:(-9,0,0)})
+    c.rot('coronet',{0:ZERO,.23:(15,0,0),1/3:(-11,0,0),5/6:(-12,0,0),1:ZERO})
+    for s,n in SIDES:
+        c.rot('frill_'+n,{0:ZERO,1/3:(-8,6*s,23*s),.58:(-6,2*s,14*s),5/6:(-7,3*s,22*s),1:ZERO})
+        c.rot('fore_'+n,{0:ZERO,1/3:(-3,-7.2,0),5/6:(-3,7.2,0),1:ZERO})
