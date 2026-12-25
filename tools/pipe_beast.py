@@ -96,6 +96,11 @@ def storm_conductor():
             rod.box('gold',s*18+2.29*side,51,-1.6,1.63,5.9,1.62)
             rod.box('arc',s*18+2.29*side,54,-1.6,1.44,1.65,1.55)
         rod.box('bolt',s*18,51,-1.6,1.87,1.92,2.27,rz=45)
+        # Little forked arcs run along the two charged prongs.
+        charge=rod.joint('spark_'+n,s*18,54,-1.6)
+        charge.path('arc',[(s*x,y,-1.6) for x,y in [(15.7,54),(14,55.3),(13,54.84),(11.7,56.48)]],.61)
+        charge.path('bolt',[(s*x,y,-1.6) for x,y in [(20.3,54),(22,56),(24,54.8),(25,57),(28,56.43),(30,58.9)]],.78)
+        charge.beam('arc',(22*s,56,-1.6),(21.3*s,58.2,-1.7),.46)
         tail=chest.joint('train_'+n,s*2,24,3)
         for i in range(5):
             y=2+i*2.36
@@ -122,6 +127,7 @@ def storm_conductor():
         for s,n in SIDES:
             c.sway('shoulder_'+n,(3,5*s,18*speed*s),.18)
             c.sway('wing_'+n,(2,-6*s,13*s*speed),.09)
+            c.sway('spark_'+n,(9,11,3),.13*s,cycles=4)
             c.sway('fork_'+n,(-6,5,-11*s*speed),.09)
             c.sway('train_'+n,(6,7*s,8*s),.68)
             c.sway('talon_'+n,(-6,0,-5*s),.62)
@@ -141,6 +147,7 @@ def storm_conductor():
         for s,n in SIDES:
             c.attack('shoulder_'+n,(-5,-s*19,w*s+yaw*.4),(6,s*23,-h*s+yaw*.4),(-3,0,-6*s))
             c.attack('wing_'+n,(-13,s*4,-s*17),(6,-s*11,s*17),at=.6)
+            c.attack('spark_'+n,(3,-16,4),(18,21,12))
             c.attack('fork_'+n,(-19,8,-s*w*.41),(-56,0,s*h*.72))
             c.attack('train_'+n,(4,0,-6*s),(-23,7*s,17*s),at=.59)
             c.attack('talon_'+n,(12,0,-8*s),(59,-s*18,3*s))

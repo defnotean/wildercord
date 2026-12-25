@@ -111,7 +111,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
 
     // Staged frames from a live client. Set the synced fields locally, keeping
     // the server passive so the neighboring shots cannot start an encounter.
-    private static <T> void field(dev.wildercord.aura.world.Mojito dog, String key,T value) {
+    private static <T> void field(Mob dog, String key,T value) {
         try {
             var f=dog.getClass().getDeclaredField(key);
             f.setAccessible(true);
@@ -120,6 +120,22 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
             dog.getEntityData().set(data,value);
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(key,e);
+        }
+    }
+
+    private static void stagFrames(ClientGameTestContext c,int id) {
+        record Frame(String label,int move,int tell,int tick) {}
+        for(var f:List.of(new Frame("sleep",0,0,9),new Frame("rise",1,0,14),new Frame("toss",4,18,12),
+                new Frame("buck",5,16,16),new Frame("rear",6,26,19),new Frame("charge",7,19,15),
+                new Frame("kindle",19,32,21),new Frame("spent",18,0,16))) {
+            c.runOnClient(mc -> {
+                var stag=(dev.wildercord.aura.world.AshenStag)mc.level.getEntity(id);
+                field(stag,"MOVE",f.move());
+                field(stag,"BEGAN",mc.level.getGameTime()-f.tick()+1);
+                field(stag,"TELL",f.tell());
+            });
+            c.waitTicks(1);
+            c.takeScreenshot(TestScreenshotOptions.of("stag_"+f.label()).disableCounterPrefix());
         }
     }
 
@@ -202,7 +218,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     }
                     float turn=switch(name) {
                         case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
-                        case "cinder_warden","nyxara","vaelkhor" -> 13;
+                        case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
+                        case "ashen_stag" -> 37;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -229,7 +246,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "kiln_widow" -> 3.4;
                     case "mojito" -> 7.8;
                     case "frost_wyrmling" -> 6;
-                    case "ashen_stag" -> 6.83;
+                    case "ashen_stag" -> 7.42;
                     case "thalassor","hollow_matron" -> 4.8;
                     case "sandmaw_wyrm" -> 4.1;
                     case "reed_crowned_ferryman" -> 6.8;
@@ -241,7 +258,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "cinder_warden" -> 3.7;
                     case "tide_scribe","star_eater","storm_conductor" -> 4.55;
                     case "root_guardian" -> 5.2;
-                    case "archivist","oathbound_halberdier" -> 4.4;
+                    case "archivist","gravekeeper","oathbound_halberdier" -> 4.4;
                     default -> Math.clamp(height*1.55, 3, 9);
                 };
                 double focus = switch (name) {
@@ -267,6 +284,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
                 if (name.equals("mojito")) dogFrames(c,id);
+                if (name.equals("ashen_stag")) stagFrames(c,id);
                 if (name.equals("sword_master")) {
                     c.runOnClient(mc -> {
                         System.setProperty("wildercord.masterRig","true");

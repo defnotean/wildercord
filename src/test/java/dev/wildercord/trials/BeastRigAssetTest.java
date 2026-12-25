@@ -18,7 +18,8 @@ class BeastRigAssetTest {
     private static final String ASSETS="/assets/wildercord/";
     private static final Map<String,Integer> ROSTER=Map.ofEntries(
         Map.entry("tide_scribe",9),Map.entry("star_eater",10),
-        Map.entry("storm_conductor",10),Map.entry("root_guardian",9)
+        Map.entry("storm_conductor",10),Map.entry("root_guardian",9),
+        Map.entry("gravekeeper",13),Map.entry("ashen_stag",20)
     );
 
     private JsonObject read(String path) throws Exception {

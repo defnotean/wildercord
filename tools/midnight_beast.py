@@ -18,7 +18,7 @@ def star_eater():
         'rose':'d70749 ff3282 ff9dce',
         'white':'fe7ac5 ffbaa9 fff1ce',
     },{'flare':'glow','rose':'eyes','white':'eyes'})
-    cy=26.52
+    cy=28.6
     body=r.joint('singularity',0,cy,0)
     body.box('carbon',0,cy,3,19,19,14,rz=45)
     body.box('void',0,cy,0,18.17,18.17,11.51)
@@ -27,9 +27,9 @@ def star_eater():
     palate=body.joint('inner_ring',0,cy,-6)
     for i in range(20):
         a=90+18*i
-        p=arc(0,cy,9.39,a,-7.1)
-        q=arc(0,cy,6.56+(i%2)*.58,a+6,-8)
-        palate.beam('tooth' if i%2 else 'wine',p,q,1.94,1.73)
+        p=arc(0,cy,9.39,a,-7.4)
+        q=arc(0,cy,6.95+(i%2)*.67,a+6,-8)
+        palate.beam('tooth' if i%2 else 'wine',p,q,1.63,1.76)
         palate.box('tooth',*q,1.18,1.23,1.4,rz=a+15)
     pupil=body.joint('pupil',0,cy,-6.3)
     for k,(size,thick,z,mat) in enumerate([(6,1.21,-5.93,'wine'),(4.46,1.14,-6.76,'garnet'),
@@ -48,39 +48,39 @@ def star_eater():
         # Chevron folds, wide sockets and short off-axis ridges break up
         # the outline at both the tooth line and the tips.
         for index,(radius,width,height,z,depth) in enumerate([
-                (12.92,16,5.8,-.5,14),(16.34,13.67,5.4,.3,13.62),
-                (19.66,9.56,5,.61,11.7),(22.67,6.9,4.8,.73,8.74),
-                (25.2,3.84,4.13,.37,6.11),(27.54,2.1,3.44,.22,3.51)]):
+                (12.92,16,5.8,-.5,14),(16.34,13.4,5.4,.3,13.62),
+                (20.46,10.51,6.3,.61,11.7),(24.67,7.72,5.6,.73,8.74),
+                (28.3,5.17,5.36,.37,6.11),(31.56,2.95,4.51,.22,3.51)]):
             bone=lip if index<2 else tip
             sector(bone,('carbon','jasper','carbon','violet','jasper','violet')[index],radius,0,z,
                    height,width,depth)
         for s in [-1,1]:
-            sector(lip,'jasper',14.32,s*4.6,-4,4.08,10.33,8.45,-s*28)
-            sector(lip,'wine',12.45,s*4.11,-7.64,3.2,10.51,3.3,-s*31)
-            sector(lip,'garnet',15.76,s*4.67,-8.16,1.99,10,1.96,-s*29)
-            sector(lip,'flare',16.28,s*4.74,-9.38,.92,9.73,.7,-s*29)
-            sector(tip,'violet',20.35,s*3.84,-4.12,11.19,1.76,4.67,-s*18)
-            sector(tip,'jasper',23.13,s*1.88,-5.2,8.21,1.23,2.53,-s*11)
-        tip.beam('garnet',pos(16.36,0,-7.31),pos(26.34,0,-2.2),2.55)
-        tip.beam('flare',pos(17.2,0,-8.9),pos(24.5,0,-4.16),1.14)
-        sector(tip,'flare',23,0,-5.61,1.85,1.8,1.2,45)
+            sector(lip,'jasper',14.32,s*4.6,-4,4.08,10.33,8.45,s*28)
+            sector(lip,'wine',12.45,s*4.11,-7.64,3.2,10.51,3.3,s*31)
+            sector(lip,'garnet',15.76,s*4.67,-8.16,1.99,10,1.96,s*29)
+            sector(lip,'flare',16.28,s*4.74,-9.38,.92,9.73,.7,s*29)
+            sector(tip,'violet',23.14,s*3.86,-4.12,14.2,1.76,4.67,-s*18)
+            sector(tip,'jasper',26.38,s*1.88,-5.2,11.24,1.23,2.53,-s*11)
+        tip.beam('garnet',pos(16.36,0,-7.72),pos(31.4,0,-2.2),2.55)
+        tip.beam('flare',pos(17.2,0,-8.9),pos(28.6,0,-3.76),1.14)
+        sector(tip,'flare',28,0,-5.61,1.85,1.8,1.2,45)
         for j in range(-3,4):
             side=2.14*j
-            reach=15.3-abs(side)*.54
+            reach=15.7-abs(side)*.56
             length=[4.9,3.54,3.72,2.65][abs(j)]
             bite=radians(j*9)
             root=pos(reach,side,-9.37)
             end=pos(reach-length,side-length*sin(bite),-10.6)
-            lip.beam('pearl' if j%2==0 else 'tooth',root,end,1.77,2.52)
+            lip.beam('pearl' if j%2==0 else 'tooth',root,end,1.59,2.39)
             sector(lip,'tooth',reach-length-.36,side-length*sin(bite),-10.61,1.52,.86,1.54,12*j)
         # Each of the five main shield satellites carries a second chip.
         g=a+36
-        p=arc(0,cy,23.3,g,2)
+        p=arc(0,cy,28.78 if i!=2 else 24.91,g,1.76)
         shield=body.joint(f'guard{i}',*p)
-        shield.box('carbon',*p,5.1,5.4,5,rz=g+37)
+        shield.box('carbon',*p,5.4,5.4,5,rz=g+37)
         shield.box('violet',*offset(p,z=-2.2),3.83,4.42,2.43,rz=g+37)
         shield.box('flare',*offset(p,z=-3.6),2.75,1.34,1.18,rz=g)
-        shield.box('jasper',*arc(0,cy,22,g+11,-.34),2.41,2,.89,rz=g+58)
+        shield.box('jasper',*arc(0,cy,25,g+13,-.34),2.41,2,.89,rz=g+58)
     for name,t,dist in [('idle',3.2,.96),('walk',1.86,1.7)]:
         c=r.clip(name,t,True)
         c.sway(body,(0,dist,0),move=True)
