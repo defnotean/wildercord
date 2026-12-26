@@ -47,6 +47,8 @@ class CityGatesTest {
 
     @Test void duty(){
         assertEquals(40,GateRoad.ALL.size());
+        assertTrue(OathholdPopulation.sampleAllPlannedCitizens().containsAll(GateRoad.ALL),
+            "The outer end of a guardroom can be beyond the curtain line");
         for(var station:GateRoad.ALL){
             boolean outer=Math.max(Math.abs(station.lx()),Math.abs(station.lz()))>500;
             int r=outer?GateRoad.OUTER:GateRoad.INNER;

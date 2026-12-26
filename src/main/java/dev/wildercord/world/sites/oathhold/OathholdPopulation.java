@@ -29,14 +29,16 @@ public final class OathholdPopulation {
 	/** Dry-run count of all deterministic citizens planned across a full 2,048x2,048 city. */
 	public static int countPlannedCitizens() {
 		final int[] count = {0};
-		emitCityCitizens(-960, 960, -960, 960, p -> count[0]++);
+		int r = OathholdOrigin.HALF_SIZE;
+		emitCityCitizens(-r, r - 1, -r, r - 1, p -> count[0]++);
 		return count[0];
 	}
 
 	/** Dry-run list of sampled/all planned citizens for unit contract verification. */
 	public static List<PlannedSpawn> sampleAllPlannedCitizens() {
 		List<PlannedSpawn> all = new ArrayList<>(1024);
-		emitCityCitizens(-960, 960, -960, 960, all::add);
+		int r = OathholdOrigin.HALF_SIZE;
+		emitCityCitizens(-r, r - 1, -r, r - 1, all::add);
 		return all;
 	}
 
