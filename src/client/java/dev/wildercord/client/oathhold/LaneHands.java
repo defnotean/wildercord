@@ -100,10 +100,11 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
             turn=atan2(b.m32()-z,x-b.m30());
             x=.5*(x+b.m30());y=.5*(y+b.m31());z=.5*(z+b.m32());
         }
-        double unit=bodyScale/16.,size=16;
+        double unit=bodyScale/16.,size=16,level=0;
         if(f.pass!=null){
             var pass=f.pass;
             double lean=pass.lean(y*unit,z*unit);
+            level=lean*pass.weight();
             stack.mulPose(new Matrix4f().rotationX((float)-lean));
             // Ease into both palms. Express the common endpoint in the
             // leaning frame of each actor, cancelling differences in
@@ -119,6 +120,13 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         stack.pushPose();
         stack.translate(x,y,z);
         stack.scale((float)size,(float)size,(float)size);
+        // Keep the parcel level over its centre even as the two bodies
+        // lean in opposite directions to meet. Its knot stays on top.
+        if(level!=0){
+            stack.translate(0,.057,-.113);
+            stack.mulPose(new Matrix4f().rotationX((float)level));
+            stack.translate(0,-.057,.113);
+        }
         stack.mulPose(new Matrix4f().rotationY((float)turn).rotateZ((float)bank));
         double swing=view.walkAnimationSpeed*sin(view.walkAnimationPos*.98);
         int light=view.lightCoords;
