@@ -419,3 +419,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `5cf5a5c08034a29a908766875460a881df6cb77b` | crossing-walk | passed | 170 | `a3f0f605-fece-4983-9b22-e13a88bd53ae` |
 | `5cf5a5c08034a29a908766875460a881df6cb77b` | fishing-walk | passed | 117 | `54b1049d-761d-469c-b672-34f437c5ecca` |
 | `5cf5a5c08034a29a908766875460a881df6cb77b` | city-portraits | passed | 137 | `bfa98910-e21e-438f-ab86-c7dc6c6400d7` |
+| `a93a8ab89e47e97c925fc1a91f95951752cb20a8` | gate-walk | failed | 51 | `947b8c0d-663c-4d9b-a184-973240dae705` |
+| `5fa9e8e082019d0ff78a3ae0e6ab209812802732` | gate-walk | passed | 248 | `45cae5b2-e457-4737-86da-eb8ad9f9420d` |
