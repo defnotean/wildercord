@@ -75,6 +75,8 @@ public class OathholdCitizen extends WanderingTrader {
 	private int homeZ;
 	private int tetherRadius = 12;
 	private boolean hasHome;
+	private static final EntityDataAccessor<Boolean> DATA_AT_OARS =
+		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.BOOLEAN);
 	private boolean temporaryCrew;
 	private @Nullable BlockPos repairTargetPos;
 	private @Nullable UUID pursuitTargetId;
@@ -99,6 +101,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(DATA_SKIN_TONE, 0);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
+		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);
 	}
 
@@ -138,6 +141,14 @@ public class OathholdCitizen extends WanderingTrader {
 
 	public @Nullable UUID pursuitTargetId() {
 		return pursuitTargetId;
+	}
+
+	public boolean atOars() {
+		return entityData.get(DATA_AT_OARS);
+	}
+
+	void takeOars() {
+		entityData.set(DATA_AT_OARS, true);
 	}
 
 	public void markTemporaryCrew(boolean temp) {

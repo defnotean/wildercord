@@ -41,6 +41,7 @@
 		"MobConversionMixin",
 		"IronGolemCofferKinMixin",
 		"ItemEntityAccessor",
+		"HarborBoatMixin",
 		"TemporaryBlockDropsMixin",
 		"EvokerFangsMixin",
 		"EndermanMixin",

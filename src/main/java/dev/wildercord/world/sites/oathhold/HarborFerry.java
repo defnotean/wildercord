@@ -17,8 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -30,8 +28,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import static dev.wildercord.world.sites.oathhold.CrossingPier.*;
 
-/** Ring for a crossing. The pilot is the first passenger, so the server
- * rows the boat. Vanilla buoyancy, collision and dismount still apply. */
+/** Ring for a crossing. The pilot rows from the stern, so the server
+ * steers the boat. Vanilla buoyancy, collision and dismount still apply. */
 final class HarborFerry {
     private static final String SERVICE="wildercord.two_bells";
     private static final Map<OathholdOrigin.Origin,Trip> UNDERWAY=new HashMap<>();
@@ -119,6 +117,7 @@ final class HarborFerry {
         boat.setYRot(yaw);
         pilot.configure(OathholdCitizenRules.Archetype.FISHMONGER_SAILOR,X,2,-dir*END,pos,2);
         pilot.markTemporaryCrew(true);
+        pilot.takeOars();
         pilot.setCustomName(Component.literal(dir>0?"Senn":"Hol"));
         pilot.setNoAi(true);
         dev.wildercord.compat.McEntities.setPermanentlyInvulnerable(pilot,true);
@@ -159,7 +158,7 @@ final class HarborFerry {
 
         boolean step(){
             if(!rider.isAlive() || rider.level()!=level || rider.getVehicle()!=boat ||
-                !pilot.isAlive() || boat.isRemoved() || boat.getFirstPassenger()!=pilot || ++ticks>1200)
+                !pilot.isAlive() || boat.isRemoved() || boat.getControllingPassenger()!=pilot || ++ticks>1200)
                 return end(false);
             double z=boat.getZ()-city.originZ()-.5;
             double toGo=END-2.45-z*dir;
@@ -179,8 +178,6 @@ final class HarborFerry {
             pilot.setYBodyRot(yaw);
             boat.setDeltaMovement(dx,boat.getDeltaMovement().y,dz);
             boat.setPaddleState(true,true);
-            if(ticks%19==0)level.playSound(null,boat.blockPosition(),SoundEvents.BOAT_PADDLE_WATER,
-                SoundSource.NEUTRAL,.72F,.85F+.1F*(ticks%3));
             if(ticks==130)caption(dir>0?"My mother kept a lamp in that tower. Just below the glass.":"They used to count the boats from that arch.");
             if(ticks==290)caption(dir>0?"Hear the change in the echo under the stone?":"You can hear the whole city breathe under here.");
             if(ticks==445)caption(dir>0?"Look west for the wheels. The seventh boat is between them.":"The roof like green ice is Herring Hall. My sister works upstairs.");

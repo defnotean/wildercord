@@ -83,10 +83,26 @@ public final class CrossingWalkTest extends FleetWalk {
             var result=UseBlockCallback.EVENT.invoker().interact(p,level,InteractionHand.MAIN_HAND,hit);
             check(p.getVehicle() instanceof Boat,"did not board "+result+" "+p.position());
             boat=(Boat)p.getVehicle();
-            check(boat.getFirstPassenger() instanceof OathholdCitizen && boat.getPassengers().size()==2,"pilot");
-            pilot=(OathholdCitizen)boat.getFirstPassenger();
+            check(boat.getControllingPassenger() instanceof OathholdCitizen && boat.getPassengers().size()==2,"pilot");
+            pilot=(OathholdCitizen)boat.getControllingPassenger();
             check(pilot.isTemporaryCrew(),"crew");
             arrived=false;
+        });
+    }
+
+    private void privateBoat(){
+        server(()->{
+            var p=player();
+            var ordinary=EntityTypes.SPRUCE_BOAT.create(level,EntitySpawnReason.EVENT);
+            ordinary.setInitialPos(p.getX(),168.8,p.getZ());
+            var crew=dev.wildercord.world.sites.oathhold.OathholdContent.CITIZEN.create(level,EntitySpawnReason.EVENT);
+            crew.snapTo(ordinary.position(),0,0);
+            check(level.addFreshEntity(ordinary) && level.addFreshEntity(crew),"private boat");
+            check(crew.startRiding(ordinary,true,true) && p.startRiding(ordinary,true,true),"private crew");
+            check(ordinary.getControllingPassenger()==p,"ordinary boat stole controls");
+            p.stopRiding();
+            crew.discard();
+            ordinary.discard();
         });
     }
 
@@ -102,13 +118,14 @@ public final class CrossingWalkTest extends FleetWalk {
                     check(boat.isRemoved() && pilot.isRemoved(),"service left behind");
                     arrived=true;
                 }else{
-                    check(boat.getFirstPassenger()==pilot && boat.isInWater(),"underway "+boat.position());
+                    check(boat.getControllingPassenger()==pilot && boat.isInWater(),"underway "+boat.position());
                     if(Math.abs(boat.getZ())<14)check(Math.abs(boat.getX()-879.5)<1.3,"under bridge");
                     System.out.println("FERRY passing "+boat.position());
                 }
             });
             if(arrived)break;
-            boolean riding=client.computeOnClient(mc->mc.player.getVehicle() instanceof Boat);
+            boolean riding=client.computeOnClient(mc->mc.player.getVehicle() instanceof Boat b &&
+                b.getControllingPassenger() instanceof OathholdCitizen c && c.atOars() && b.getPaddleState(0));
             if(riding)samples++;
             if(riding && (t==0 || t==120 || t==210 || t==270 || t==360 || t==450 || t==540)){
                 client.takeScreenshot(TestScreenshotOptions.of("build_ferry_"+(side>0?"hol":"senn")+t).disableCounterPrefix());
@@ -139,6 +156,7 @@ public final class CrossingWalkTest extends FleetWalk {
             server(()->player().stopRiding());
             client.waitTicks(4);
             server(()->check(boat.isRemoved() && pilot.isRemoved(),"dismount"));
+            privateBoat();
         }finally{
             client.runOnClient(mc->mc.options.setCameraType(camera));
         }
