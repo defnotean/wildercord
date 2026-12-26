@@ -39,6 +39,10 @@ public abstract class BuildingGallery implements FabricClientGameTest {
     private Vec3 base,east,north;
 
     protected abstract void record();
+    protected int spacing(){return 224;}
+    protected int fieldOfView(){return 52;}
+    protected int distance(){return 8;}
+    protected int delay(boolean initial){return initial?56:22;}
 
     @Override public final void runTest(ClientGameTestContext c){
         client=c;
@@ -57,8 +61,8 @@ public abstract class BuildingGallery implements FabricClientGameTest {
             });
             c.runOnClient(mc->{
                 mc.getWindow().setWindowed(1280,720);
-                mc.options.renderDistance().set(8);
-                mc.options.fov().set(52);
+                mc.options.renderDistance().set(distance());
+                mc.options.fov().set(fieldOfView());
                 if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();
                 mc.resizeGui();
             });
@@ -81,7 +85,7 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         first=true;
         server(()->{
             piece=site;
-            int x=(index%5)*224,z=(index/5)*224;
+            int x=(index%5)*spacing(),z=(index/5)*spacing();
             index++;
             var zero=site.localPosition(0,0,0);
             site.move(x-zero.getX(),168-datum-zero.getY(),z-zero.getZ());
@@ -123,7 +127,7 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
         server(()->eye.teleportTo(level,from.x,from.y-eye.getEyeHeight(),from.z,Set.<Relative>of(),yaw,pitch,false));
-        client.waitTicks(first?56:22);
+        client.waitTicks(delay(first));
         first=false;
         client.runOnClient(mc->mc.gui.toastManager().clear());
         client.takeScreenshot(TestScreenshotOptions.of("build_"+name+"_"+angle).disableCounterPrefix());

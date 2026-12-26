@@ -19,7 +19,7 @@ import java.util.List;
 
 /** A badlands forge dojo of the Ember or Crimson school: a brick hall, a smoking chimney and a sealed vault. */
 public final class ForgeDojoPiece extends MasterSitePiece {
-	public ForgeDojoPiece(int x, int y, int z, Direction facing, boolean alt) { super(MasterSites.FORGE_DOJO, x, y, z, 17, 18, 19, facing, alt); }
+	public ForgeDojoPiece(int x, int y, int z, Direction facing, boolean alt) { super(MasterSites.FORGE_DOJO, x, y, z, 17, 23, 19, facing, alt); }
 	public ForgeDojoPiece(CompoundTag tag) { super(MasterSites.FORGE_DOJO, tag); }
 	@Override public String site() { return "master_forge_dojo"; }
 	@Override public List<String> schools() { return List.of("ember", "crimson"); }
@@ -36,7 +36,7 @@ public final class ForgeDojoPiece extends MasterSitePiece {
 		Block roofStairs = alt ? Blocks.NETHER_BRICK_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS;
 		BlockState roofUnder = alt ? s(Blocks.NETHER_BRICKS) : s(Blocks.DEEPSLATE_TILES);
 		BlockState roofCap = alt ? s(Blocks.NETHER_BRICK_SLAB) : s(Blocks.DEEPSLATE_TILE_SLAB);
-		pad(level, bb, 0, 0, 16, 18, 17, s(Blocks.POLISHED_BLACKSTONE), s(Blocks.BLACKSTONE));
+		pad(level, bb, 0, 0, 16, 18, 22, s(Blocks.POLISHED_BLACKSTONE), s(Blocks.BLACKSTONE));
 		// The hall: brick walls over a dark blackstone dado, a patterned floor.
 		room(level, bb, 1, 0, 2, 15, 7, 12, wall);
 		walls(level, bb, 1, 1, 2, 15, 7, 12, brick);
@@ -86,10 +86,6 @@ public final class ForgeDojoPiece extends MasterSitePiece {
 			set(level, bb, stair(trimStairs, Direction.NORTH, true), x, 7, 1);
 			set(level, bb, stair(trimStairs, Direction.SOUTH, true), x, 7, 13);
 		}
-		hipRoof(level, bb, 1, 2, 15, 12, 8, roofStairs, roofUnder, roofCap);
-		for (int x : new int[]{6, 10}) set(level, bb, s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL), x, 15, 7);
-		set(level, bb, s(Blocks.POLISHED_BLACKSTONE_BRICK_WALL), 8, 15, 7);
-		set(level, bb, s(Blocks.LANTERN), 8, 16, 7);
 		// Corner towers rising through the eaves, each capped with a lantern.
 		for (int[] c : new int[][]{{0, 1}, {15, 1}, {0, 12}, {15, 12}}) {
 			fill(level, bb, c[0], 1, c[1], c[0] + 1, 9, c[1] + 1, stone);
@@ -150,6 +146,7 @@ public final class ForgeDojoPiece extends MasterSitePiece {
 		// The yard behind: fuel and quench barrels by the chimney.
 		set(level, bb, s(Blocks.BARREL), 14, 1, 15); set(level, bb, s(Blocks.COAL_BLOCK), 15, 1, 15);
 		set(level, bb, s(Blocks.WATER_CAULDRON), 14, 1, 16);
+		ForgeGables.build(craft(level, bb), alt);
 	}
 
 	@Override public List<BoundingBox> wardedBoxes() { return List.of(worldBox(5, 0, 12, 11, 5, 17)); }

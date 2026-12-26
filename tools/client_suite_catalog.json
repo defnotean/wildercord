@@ -245,6 +245,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.wilds.CherryGalleryTest"]
   },
+  "forge-courts": {
+    "description": "Build the giant Ember and Crimson courts, trace every step on both approaches and enter the original forge trials.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.FurnaceGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

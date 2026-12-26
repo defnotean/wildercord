@@ -50,6 +50,7 @@
       "dev.wildercord.cast.RuneWarningGalleryTest",
       "dev.wildercord.world.dungeons.LandmarkGalleryTest",
       "dev.wildercord.world.sites.wilds.CherryGalleryTest",
+      "dev.wildercord.world.sites.masters.FurnaceGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

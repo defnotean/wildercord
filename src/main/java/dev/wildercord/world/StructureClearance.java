@@ -127,7 +127,7 @@ public final class StructureClearance {
 		register("highland_survey_ring", "highland_survey_ring", Domain.LAND, 36, 12, 2026101602, 24, false);
 		register("lantern_bathhouse", "lantern_bathhouse", Domain.LAND, 36, 12, 20261120, 28, false);
 		register("living_greenhouse", "living_greenhouse", Domain.LAND, 32, 10, 20261004, 28, false);
-		register("master_forge_dojo", "master_forge_dojo", Domain.LAND, 44, 16, 2026101001, 30, false);
+		register("master_forge_dojo", "master_forge_dojo", Domain.LAND, 44, 16, 2026101001, 64, false);
 		register("master_quarry_hall", "master_quarry_hall", Domain.LAND, 46, 16, 2026101003, 30, false);
 		register("master_resonance_chamber", "master_resonance_chamber", Domain.LAND, 50, 18, 2026101008, 30, true);
 		register("master_root_temple", "master_root_temple", Domain.LAND, 44, 14, 2026101005, 30, false);
