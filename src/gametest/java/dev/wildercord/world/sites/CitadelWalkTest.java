@@ -81,8 +81,8 @@ public final class CitadelWalkTest extends OathholdWalk {
         view("meridians",79,20,-117,80,45,-128);
         view("stacks",86,21,-121,105,27,-145);
         view("ground",92,20,-127,82,24,-120);
-        view("study",91,40,-110,76,33,-127);
-        view("atlas",78,40,-144,81,41,-124);
+        view("study",97,39,-114,99,39,-122);
+        view("atlas",80,40,-139,80,44,-124);
         view("belfry",134,60,0,150,70,-106);
         loaded(150,115,-140);
         view("west_front",150,38,-31,150,55,-88);
