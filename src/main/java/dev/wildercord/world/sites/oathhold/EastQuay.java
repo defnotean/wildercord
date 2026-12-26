@@ -125,7 +125,7 @@ final class EastQuay {
         p.put(0,8,0,DARK_OAK_SLAB);
         for(int s:SIDES){
             p.put(s,2,0,FLOWER_POT);
-            p.put(0,2,s,AZALEA);
+            p.put(0,2,s,POTTED_FERN);
         }
     }
 

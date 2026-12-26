@@ -237,6 +237,10 @@ public class OathholdCitizen extends WanderingTrader {
 		if (!(player instanceof ServerPlayer server) || hand != InteractionHand.MAIN_HAND) {
 			return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
+		if (HarborFerry.isPilot(this)) {
+			server.sendOverlayMessage(Component.literal("Stay aboard for the opposite pier. Sneak to step off into the water."));
+			return InteractionResult.SUCCESS;
+		}
 		entityData.set(DATA_WAVE_TICK, 24);
 		OathholdCitizenRules.Archetype role = archetype();
 

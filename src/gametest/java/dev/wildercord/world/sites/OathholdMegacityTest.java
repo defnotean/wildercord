@@ -199,6 +199,13 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 				check(harborWater.getFluidState().is(Fluids.WATER), "East Imperial Harbor basin water missing at x=+760 (by-2): " + harborWater);
 				var galleonMast = blockAt(l, ox + 758, by + 18, oz - 58);
 				check(galleonMast.is(Blocks.DARK_OAK_LOG), "Harbor Galleon mainmast missing at (758, -58): " + galleonMast);
+				for(int sign:new int[]{-1,1})for(int x=942;x<=971;x++)for(int w=-2;w<=2;w++) {
+					int z=sign*120+w;
+					for(int h=-2;h<=-1;h++)check(blockAt(l,ox+x,by+h,oz+z).getFluidState().is(Fluids.WATER),
+						"Dam across sea gate at "+x+","+z);
+					for(int h=0;h<4;h++)check(blockAt(l,ox+x,by+h,oz+z).isAir(),
+						"Obstruction through sea gate at "+x+","+z);
+				}
 				var eastSeaGate = blockAt(l, ox + 960, by + 18, oz + 108);
 				check(!eastSeaGate.isAir(), "East Harbor Sea-Gate Bastion missing at x=+960: " + eastSeaGate);
 

@@ -115,6 +115,7 @@
       "dev.wildercord.world.sites.ShipyardWalkTest",
       "dev.wildercord.world.sites.HarborTradesWalkTest",
       "dev.wildercord.world.sites.BerthWalkTest",
+      "dev.wildercord.world.sites.CrossingWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

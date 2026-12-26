@@ -83,7 +83,8 @@ public final class OathholdTerrain {
 					carveWaterColumn(c, lx, lz, -4, -1, Math.max(surfLocal + 4, 24), minLocalY, maxLocalY);
 					continue;
 				}
-				if (zone == OathholdOrigin.Zone.OUTER_HARBOR && isHarborBasinWater(lx, lz)) {
+				if ((zone == OathholdOrigin.Zone.OUTER_HARBOR || zone == OathholdOrigin.Zone.OUTER_WALL)
+						&& isHarborBasinWater(lx, lz)) {
 					carveWaterColumn(c, lx, lz, -8, -1, Math.max(surfLocal + 4, 28), minLocalY, maxLocalY);
 					continue;
 				}
@@ -100,7 +101,9 @@ public final class OathholdTerrain {
 	}
 
 	public static boolean isHarborBasinWater(int lx, int lz) {
-		// Seawall & promenade along lx 500..548; north & south stone quays at |lz| >= 224; 3 finger piers protruding east
+		// The east curtain starts at 956. Grading the seven columns
+		// between quay and gate as street used to dam both channels.
+		if (lx >= 949 && lx <= 955) return Math.abs(Math.abs(lz) - 120) <= 11;
 		if (lx < 556 || lx > 948 || Math.abs(lz) > 224) return false;
 		if (Math.abs(lz) >= 210) return false;
 		// Stone cargo finger piers extending from seawall at z ~ -120, 0, +120

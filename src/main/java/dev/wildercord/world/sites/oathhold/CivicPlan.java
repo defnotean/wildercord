@@ -28,6 +28,17 @@ final class CivicPlan {
             end=Math.max(end,y);
             layers[y-BASE]=b;
         }
+        /** A planter of leaves can take a flower in the structural drawing,
+         * but the flower drops on the first neighbour update in the world. */
+        void plantBoxes(){
+            for(int i=1;i<layers.length;i++){
+                if(layers[i]==null || layers[i-1]==null ||
+                    !(layers[i-1].getBlock() instanceof net.minecraft.world.level.block.LeavesBlock))continue;
+                if(layers[i].getBlock() instanceof net.minecraft.world.level.block.FlowerBlock ||
+                    layers[i].is(Blocks.LANTERN) || layers[i].is(Blocks.SOUL_LANTERN))
+                    layers[i-1]=Blocks.MOSS_BLOCK.defaultBlockState();
+            }
+        }
         void trim(){layers=Arrays.copyOfRange(layers,start-BASE,end-BASE+1);}
     }
 
@@ -40,7 +51,10 @@ final class CivicPlan {
     CivicPlan(Consumer<Stonework> build,boolean linkFences){
         build.accept(new Stonework(this::put,this::put));
         frozen=true;
-        for(var c:columns.values())c.trim();
+        for(var c:columns.values()){
+            c.trim();
+            c.plantBoxes();
+        }
         if(linkFences)joinRails();
     }
 

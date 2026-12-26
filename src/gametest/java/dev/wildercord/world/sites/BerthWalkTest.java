@@ -48,6 +48,13 @@ public final class BerthWalkTest extends FleetWalk {
                 new AABB(pos(645,1,-284),pos(779,8,-221))).size();
             check(fish==16,"fresh catch "+fish);
         }
+        for(var h:HOMES)if((h[1]<0)==north){
+            var loose=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new AABB(pos(h[0]-10,0,h[1]-14),pos(h[0]+10,28,h[1]+14)),
+                e->e.getItem().getItem() instanceof net.minecraft.world.item.BlockItem b &&
+                    b.getBlock() instanceof net.minecraft.world.level.block.FlowerBlock);
+            check(loose.isEmpty(),"broken flower box at "+h[0]+" "+h[1]);
+        }
         int n=0,steps=0;
         for(var a:OathholdPopulation.sampleAllPlannedCitizens()){
             if(a.lx()<483 || a.lx()>last || a.lz()*sign<222 || a.lz()*sign>288)continue;
@@ -87,7 +94,7 @@ public final class BerthWalkTest extends FleetWalk {
         view("home",838,4,-234,834,3,-244);
         view("blue",842,10,-239,835,11,-245);
         view("sleep",839,18,-241,836,18,-249);
-        view("lane",880,4,-256,824,9,-256);
+        view("lane",880,4,-254,824,9,-256);
         view("back",916,23,-261,829,14,-263);
         view("link",624,5,-215,591,8,-238);
         time(18000);

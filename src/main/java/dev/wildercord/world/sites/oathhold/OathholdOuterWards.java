@@ -217,7 +217,7 @@ public final class OathholdOuterWards {
 			if (Math.abs(p) <= 24) continue;
 			for (int s : new int[]{-934, 934}) {
 				OathholdStreetscape.ornateStreetLamp(c, p, 1, s, false);
-				OathholdStreetscape.ornateStreetLamp(c, s, 1, p, true);
+				if (s < 0 || Math.abs(p) >= 210) OathholdStreetscape.ornateStreetLamp(c, s, 1, p, true);
 				if (Math.floorMod(p, 96) == 0) {
 					OathholdStreetscape.cargoCluster(c, p + 4, 1, s, p);
 					if (!(s > 0 && Math.abs(p) <= 240)) {

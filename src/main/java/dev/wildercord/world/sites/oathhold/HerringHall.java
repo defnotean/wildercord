@@ -78,7 +78,9 @@ final class HerringHall {
                 a.post(s*20,21,v,26,FRAME);
             }
             a.post(0,23,v,38,FRAME);
-            if(v%24!=0)panier(a,0,22,v,11);
+            if(v%24!=0){
+                for(int s:SIDES)panier(a,7*s,22,v,Math.abs(v)==12?6:10);
+            }
             else if(v!=0){
                 banner(a,0,19,v,3,9,v>0?BLUE:TEAL);
                 for(int s:SIDES)a.post(3*s,21,v,22,IRON_CHAIN);
