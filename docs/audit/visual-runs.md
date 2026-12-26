@@ -349,3 +349,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `6e6be936925396b53d0b5a3f9700ecc9a43c50f9` | toll-views | passed | 83 | `7e92b2e4-6785-4058-8bf1-9b89aa09a7b5` |
 | `6622e8ee89fc85a5b69e87bf99afc8565b3482c5` | parallax-views | passed | 76 | `de107b2f-ad39-4152-8650-51672426d8d0` |
 | `6c9c79b72592de88fc86228e45c25ae7898e70f2` | toll-views | passed | 85 | `bafbe793-983c-4196-ad16-51efe4cc2ed1` |
+| `681090771dce9042cd5c38f46fe71d82980631f9` | area-mounts-taming | passed | 199 | `9d1cc9d0-fa9b-4a53-8d38-d930844a7099` |
+| `681090771dce9042cd5c38f46fe71d82980631f9` | area-guis-hud | failed | 48 | `9913d036-a18e-4cd9-8623-1832f00c7818` |
+| `ad553b728e981b17b69fd486868f98bf85ad9ffc` | area-guis-hud | passed | 146 | `fd3ad482-d7dd-4c68-8a46-c9639e5e655d` |
+| `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | court-histories | passed | 70 | `c91b2fd1-2de2-49d4-aa8c-036999a38990` |
+| `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | school-companions | passed | 99 | `20f4ace4-8285-46bf-a645-6918a997fda8` |
+| `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | sect-stories | passed | 58 | `a3b87a08-1f0f-4492-b354-adeb41b59de5` |
+| `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | satchel-gallery | passed | 110 | `123f3a4d-b9f9-457b-a161-74f632a2cf21` |
