@@ -93,22 +93,28 @@ public abstract class BuildingGallery implements FabricClientGameTest {
             int x=(index%5)*spacing(),z=(index/5)*spacing();
             index++;
             var zero=site.localPosition(0,0,0);
-            site.move(x-zero.getX(),168-datum-zero.getY(),z-zero.getZ());
+            int grade=grade();
+            site.move(x-zero.getX(),grade-datum-zero.getY(),z-zero.getZ());
             base=Vec3.atBottomCenterOf(site.localPosition(0,0,0));
             east=Vec3.atBottomCenterOf(site.localPosition(1,0,0)).subtract(base);
             north=Vec3.atBottomCenterOf(site.localPosition(0,0,1)).subtract(base);
             var bounds=site.getBoundingBox();
             var center=bounds.getCenter();
             eye.teleportTo(level,center.getX(),bounds.maxY()+10,center.getZ(),Set.<Relative>of(),0,60,false);
-            for(int a=bounds.minX()-26;a<=bounds.maxX()+26;a++){
-                for(int b=bounds.minZ()-26;b<=bounds.maxZ()+26;b++){
-                    level.setBlock(new BlockPos(a,168,b),floor.defaultBlockState(),2);
-                }
-            }
+            terrain(bounds,grade,floor);
             place(site);
             verify();
             System.out.println("BUILDING "+name+" "+bounds);
         });
+    }
+
+    protected int grade(){return 168;}
+    protected void terrain(BoundingBox bounds,int grade,Block floor){
+        for(int a=bounds.minX()-26;a<=bounds.maxX()+26;a++){
+            for(int b=bounds.minZ()-26;b<=bounds.maxZ()+26;b++){
+                level.setBlock(new BlockPos(a,grade,b),floor.defaultBlockState(),2);
+            }
+        }
     }
 
     /** A neutral daylight studio for moving inhabitants, in real chunks. */

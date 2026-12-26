@@ -1,7 +1,9 @@
 package dev.wildercord.world.sites.water;
 
 import dev.wildercord.world.dungeons.BuildingGallery;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
@@ -20,6 +22,29 @@ public final class ShoreViewsTest extends BuildingGallery {
             var state=at(x,y+i,z);
             check(state.getCollisionShape(level,net.minecraft.core.BlockPos.containing(pos(x,y+i,z))).isEmpty(),
                 "blocked entrance "+x+","+y+","+z+" by "+state);
+        }
+    }
+
+    private boolean submerged;
+    @Override protected int grade(){
+        int sea=level.getChunkSource().getGenerator().getSeaLevel();
+        return submerged?Math.max(level.getMinY()+4,sea-27):super.grade();
+    }
+
+    @Override protected void terrain(BoundingBox box,int grade,Block floor){
+        if(floor!=WATER && !submerged){
+            super.terrain(box,grade,floor);
+            return;
+        }
+        int base=grade-(submerged?0:4);
+        int line=grade+(submerged?25:0);
+        for(int a=box.minX()-26;a<=box.maxX()+26;a++)for(int b=box.minZ()-26;b<=box.maxZ()+26;b++){
+            int reach=Math.min(Math.min(a-box.minX(),box.maxX()-a),Math.min(b-box.minZ(),box.maxZ()-b));
+            int bed=base+(reach< -24?line-base:(a+b+1120)%11==0?1:0);
+            level.setBlock(new BlockPos(a,base,b),SANDSTONE.defaultBlockState(),2);
+            for(int y=base+1;y<=line;y++){
+                level.setBlock(new BlockPos(a,y,b),(y>bed?WATER:SANDSTONE).defaultBlockState(),2);
+            }
         }
     }
 
@@ -47,7 +72,7 @@ public final class ShoreViewsTest extends BuildingGallery {
             for(int z=22;z<=27;z++)block(5,10,z,WATER);
             block(1,32,9,LANTERN);
         });
-        view("face",1,16,-13,5,20,19);
+        view("face",-11,16,-18,5,20,17);
         view("shoulder",33,32,-5,5,17,14);
         view("return",-26,31,36,5,19,15);
         view("slip",5,12,30,5,13,22);
@@ -171,5 +196,20 @@ public final class ShoreViewsTest extends BuildingGallery {
         view("shoulder",36,37,-21,13,16,11);
         view("return",-12,33,41,13,16,11);
         view("pool",12,9,10,13,5,16);
+        submerged=true;
+        mount("deepchapel",new SunkenShrinePiece(0,0,0,NORTH),2,SANDSTONE);
+        client.waitTicks(35);
+        server(()->{
+            block(8,5,4,CONDUIT);
+            block(12,6,14,CHEST);
+            block(8,5,10,WATER);
+            block(8,3,7,WATER);
+            check(at(8,6,11).isAir(),"dry floor");
+            check(at(8,7,11).isAir(),"dry room");
+            if(grade()+22<level.getChunkSource().getGenerator().getSeaLevel())block(8,22,9,LIGHTNING_ROD.waxed().unaffected());
+        });
+        view("dive",6,11,-9,8,10,9);
+        view("tunnel",8,3.6,4,8,3.6,9);
+        view("inside",7,7.6,13,10,6,10);
     }
 }

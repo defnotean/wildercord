@@ -264,7 +264,7 @@ final class Tidewater {
         p.put(13,26,6,CAMPFIRE);
         for(int x=1;x<=13;x++)for(int dy=-6;dy<=5;dy++){
             int dx=x-7,r=dx*dx+dy*dy;
-            if(r<24||r>36)continue;
+            if(r<20||r>32)continue;
             Block wood=Math.abs(dx)==Math.abs(dy)||dx==0||dy==0?RUSSET:STRIPPED_DARK_OAK_LOG;
             for(int z:new int[]{10,12})p.put(x,hub+dy,z,wood);
             if((x+dy)%2==0)p.put(x,hub+dy,11,STRIPPED_ACACIA_LOG);
@@ -276,6 +276,17 @@ final class Tidewater {
                 p.put(7+s*n,hub+n,12,SPRUCE_PLANKS);
                 p.put(7+s*n,hub-n,12,SPRUCE_PLANKS);
             }
+        }
+        // A full spoke at each quarter. The race drops from the east
+        // end to leave the wheel and hub in view on the opposite bank.
+        for(int x=7;x<=14;x++){
+            p.put(x,hub+6,10,STRIPPED_SPRUCE_LOG);
+            p.put(x,hub+6,12,STRIPPED_SPRUCE_LOG);
+        }
+        p.put(6,hub+6,11,STRIPPED_SPRUCE_LOG);
+        for(int s:new int[]{-1,1}){
+            p.put(7+s*4,hub,12,STRIPPED_SPRUCE_LOG);
+            p.put(7,hub+s*4,12,STRIPPED_SPRUCE_LOG);
         }
         p.put(7,hub,13,RUSSET);
         p.put(7,hub,14,CHISELED_TUFF_BRICKS);
@@ -529,21 +540,21 @@ final class Tidewater {
             int dx=x-13,dy=y-20;
             double angle=Math.atan2(dy,dx)+Math.PI;
             double radial=Math.hypot(dx,dy);
-            double outer=8.5+angle*.48;
+            double pitch=5.4;
+            double outer=6.75+angle*pitch/(Math.PI*2);
             if(radial>outer || (y<15 && x>=10 && x<=16))continue;
             double turn=outer-radial;
-            double sweep=angle+turn*.11;
-            int chamber=(int)Math.floor(sweep*3.3);
-            boolean seam=Math.cos(sweep*20)<-.67;
-            int lip=(int)Math.round(1.35*Math.cos(turn*1.48));
-            int front=4-lip+(seam?1:0)+(int)(radial*.16);
+            double distance=turn%pitch;
+            int chamber=(int)Math.floor(angle*1.575);
+            double crown=Math.sin(distance*Math.PI/pitch);
+            int front=6-(int)Math.round(2.8*crown)+(int)(radial/7);
             int back=10-(int)Math.max(0,radial-8);
-            if(back<front)back=front;
-            Block enamel=seam?MILK:chamber%2==0?RUSSET:chamber%3==0?DIORITE:MILK;
-            if(turn%4.2<.64)enamel=tangerine;
-            if(radial<1.5)enamel=SHROOMLIGHT;
-            p.along(x,y,front,back,enamel);
-            if(turn%4.2<.64)p.put(x,y,front-1,RED_SANDSTONE_SLAB);
+            Block enamel=chamber%2==0?MILK:SMOOTH_SANDSTONE;
+            if(distance<=1.45 || distance>4.86)enamel=tangerine;
+            if(distance>1.45 && distance<2.5)enamel=RUSSET;
+            if(radial<1.22)enamel=SHROOMLIGHT;
+            p.along(x,y,front,Math.max(front,back),enamel);
+            if(distance>2.5 && distance<4.86)p.put(x,y,front-1,SMOOTH_QUARTZ);
         }
         for(int s:new int[]{-1,1}){
             int x=13+4*s;
