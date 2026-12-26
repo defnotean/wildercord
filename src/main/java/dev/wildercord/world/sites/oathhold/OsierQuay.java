@@ -43,6 +43,7 @@ final class OsierQuay {
                 c.bed(i,q.loft(s)?7:1,j,color,q.side().face);
             }
             if(q.boat()){
+                FishStall.river(c,q);
                 WillowSlip.place(c,q);
                 OarBook.read(c,q);
             }
@@ -110,9 +111,8 @@ final class OsierQuay {
             if(v!=0)p.put(x,h+1,v,Math.floorMod(x,4)<2?sail:WOOL.white());
         }
         for(int x=-3;x<=3;x++){
-            p.put(x,1,-2,BARREL);
-            if(q.boat())p.put(x,2,-2,cargo(x%2==0?DEAD_TUBE_CORAL_FAN:DEAD_BRAIN_CORAL_FAN));
-            else p.put(x,2,-2,x%2==0?POTTED_AZURE_BLUET:POTTED_ORANGE_TULIP);
+            p.put(x,1,-2,x==2?SMOKER:q.boat()?PACKED_ICE:BARREL);
+            if(!q.boat() && x!=2)p.put(x,2,-2,x%2==0?POTTED_AZURE_BLUET:POTTED_ORANGE_TULIP);
         }
         p.across(-3,1,2,3,STRIPPED_DARK_OAK_LOG);
         p.put(0,1,2,q.boat()?SMOKER:LOOM);

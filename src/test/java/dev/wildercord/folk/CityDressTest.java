@@ -86,6 +86,14 @@ final class CityDressTest {
             for(var name:List.of("idle","work","greet","talk","walk","hush","gasp","cheer"))assertTrue(clips.has(prefix+name),id);
             assertEquals(CityDress.seconds(role),clips.getAsJsonObject(prefix+"work").get("animation_length").getAsFloat(),.001F,id);
             if(role==Archetype.FISHMONGER_SAILOR){
+                var cast=clips.getAsJsonObject(prefix+"cast");
+                assertEquals(dev.wildercord.world.sites.oathhold.QuayAngler.CAST,
+                    Math.round(20*cast.get("animation_length").getAsFloat()));
+                for(String joint:List.of("kit_line","carried_net","reed_0","reed_1","reed_2","rod_eye")){
+                    assertTrue(root.getAsJsonArray("bones").asList().stream()
+                        .anyMatch(b->joint.equals(b.getAsJsonObject().get("name").getAsString())),joint);
+                    if(joint.startsWith("reed_"))assertTrue(cast.getAsJsonObject("bones").has(joint),joint);
+                }
                 var clip=clips.getAsJsonObject(prefix+"row");
                 assertTrue(clip.get("loop").getAsBoolean());
                 assertEquals(1F,clip.get("animation_length").getAsFloat(),.001F,id);

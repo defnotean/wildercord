@@ -10,6 +10,7 @@ import dev.wildercord.folk.RoadHand;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.town.WayfarerKeeper;
@@ -41,6 +42,7 @@ public final class FolkPortrait {
     private record Frame(String role,String dye,float scale,float yaw,float age,
                          String gesture,float t,float weight,float gaze,String kit,int palette,PracticeSteel.Hand hand) {}
     private static final RenderStateDataKey<SparringView> MATCH=RenderStateDataKey.create(()->"wildercord:sparring");
+    private static final RenderStateDataKey<Integer> HOOK=RenderStateDataKey.create(()->"wildercord:bobber");
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final TravellerView partner=new TravellerView();
@@ -87,6 +89,16 @@ public final class FolkPortrait {
                 float stroke=b.getRowingTime(0,partial)/(Mth.PI*2F);
                 snap=new Frame(snap.role,"",snap.scale*.91F,b.getYRot(partial),snap.age,"row",
                     stroke,1,0,"bedside",snap.palette,null);
+            }
+            long line=citizen.line();
+            if(line!=0 && job==Archetype.FISHMONGER_SAILOR){
+                float t=entity.level().getGameTime()-QuayAngler.start(line)+partial;
+                if(t>=0 && t<QuayAngler.CAST){
+                    float w=Mth.clamp(Math.min(t,QuayAngler.CAST-t)/6,0,1);
+                    snap=new Frame(snap.role,"",snap.scale,QuayAngler.yaw(line),snap.age,
+                        "cast",t/20,w,0,"kit_line",snap.palette,null);
+                    v.setData(HOOK,QuayAngler.fish(line));
+                }
             }
             long event=citizen.spectator();
             if(event!=0){
@@ -267,10 +279,15 @@ public final class FolkPortrait {
         try{
             // InventoryScreen sets bodyRot after extracting entity data.
             // The bed and the boat both set their passenger's bearing.
-            float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)?s.yaw:v.bodyRot;
+            float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)
+                || "cast".equals(s.gesture)?s.yaw:v.bodyRot;
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
+            if("cast".equals(s.gesture) && v.distanceToCameraSq<36*36){
+                var hit=v.getData(HOOK);
+                if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,s.t,s.weight,hit,unit,light);
+            }
             if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,s.t,s.weight,
                 s.age,v.distanceToCameraSq,light,overlay);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),

@@ -677,6 +677,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WillowWalkTest"]
   },
+  "angler-walk": {
+    "description": "Follow a full cast, bring the catch to the stall and check fish and payment on return and reopen.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.AnglingTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

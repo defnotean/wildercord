@@ -229,7 +229,7 @@ public final class BedrockGeoRig {
 						if (name.startsWith("fine_") || name.equals("blink")) continue;
 						float[] s = vec3(cube.get("size"));
 						float area = s[0] * s[1] + s[1] * s[2] + s[0] * s[2];
-						if (area < 21 && !name.equals("head") && !name.equals("mouth")) continue;
+						if (area < 21 && !name.equals("head") && !name.equals("mouth") && !name.startsWith("reed_")) continue;
 					}
 					bakeCube(cube, piv, texW, texH, quads);
 				}
@@ -610,6 +610,7 @@ public final class BedrockGeoRig {
 	}
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
+        if("kit_line".equals(carried) && (node.name.equals("carried_net") || node.name.equals("cod")))return;
         if("unarmed".equals(carried) && node.name.startsWith("grip_"))return;
         if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("pack")
                 || node.name.equals("cape") || node.name.equals("queue")))return;

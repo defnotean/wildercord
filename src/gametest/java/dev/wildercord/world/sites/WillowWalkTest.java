@@ -25,7 +25,7 @@ import static net.minecraft.world.level.block.Blocks.*;
 public final class WillowWalkTest extends FleetWalk {
     private ServerPlayer player(){return level.getServer().getPlayerList().getPlayers().getFirst();}
 
-    private void build(OathholdCanvas c){
+    static void build(OathholdCanvas c){
         for(int x=c.clipMinLx();x<=c.clipMaxLx();x++)for(int z=c.clipMinLz();z<=c.clipMaxLz();z++){
             if(OathholdOrigin.classify(x,z)==OathholdOrigin.Zone.INNER_MOAT){
                 c.fill(x,-7,z,x,-1,z,OathholdCanvas.WATER);
@@ -41,7 +41,7 @@ public final class WillowWalkTest extends FleetWalk {
     }
 
     private void village(){
-        place("osier",-24,192,191,332,this::build);
+        place("osier",-24,192,191,332,WillowWalkTest::build);
         server(()->{
             OathholdLaw.registerCityNow(level,0,169,0);
             var path=new CityFootpath(level,169,44,242,191,288).from(72,0,260);
@@ -137,7 +137,7 @@ public final class WillowWalkTest extends FleetWalk {
     private void mill(Direction side,int index,Item input,int count,Item output,int earned){
         dir=side;
         int x=x(0,0),z=z(0,0);
-        place("mill"+index,x-73,z-73,x+73,z+73,this::build);
+        place("mill"+index,x-73,z-73,x+73,z+73,WillowWalkTest::build);
         server(()->{
             var path=new CityFootpath(level,169,x-36,z-36,x+36,z+36).from(x(-1,-15),0,z(-1,-15));
             book(x(2,6),1,z(2,6),2);
@@ -170,13 +170,13 @@ public final class WillowWalkTest extends FleetWalk {
         client.waitTicks(21);
         var moved=paddle().distance(before);
         check(moved>.5,"wheel stationary "+moved);
-        scene("feed",3,4,9,4,2,5);
+        scene("feed",2,3,8,4,2,5);
         if(index==0){
             scene("race",11,4,7,11,6,-2);
             scene("low",17,3,5,11,5,-2);
-            scene("tower",-5,5,21,-12,12,-3);
+            scene("tower",-10,5,13,-15,12,-3);
             scene("bank",6,6,19,10,5,-4);
-            scene("bend",38,32,34,7,3,1);
+            scene("bend",27,31,26,7,3,1);
             scene("roof",18,44,9,-21,13,0);
             time(17100);
             scene("dusk",25,9,22,6,8,-5);

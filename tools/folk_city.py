@@ -504,7 +504,7 @@ def sailor(v=0):
         x=X+1.31-j*1.61
         p.arms[1].box('straw',x,21.67,-.96,1.14,3.17,8.21,rx=-12,rz=14)
         p.arms[1].box(L,x,18.06,-3.6,.67,7.63,.66,rz=-7)
-    a=p.grip[1]
+    a=p.grip[1].joint('carried_net',X,Y,-.24)
     for j in range(4):
         a.box('straw',X+1.46*j,Y-.01,-.92,.53,12.51,.56,rz=-6)
     for j in range(8):a.box(L,X+2.21,Y-5.46+j*1.54,-.97,5.06,.48,.62,rz=4)
@@ -536,7 +536,70 @@ def sailor(v=0):
     say(a)
     p.bend_knees()
     rowing(p,m)
+    angling(p,m)
     return finish(p,m,a)
+
+
+def angling(p,m):
+    """A forward throw, two nods of the cork and a short upwards strike.
+    The last three joints bow behind the wrist, then rush ahead of it.
+    Keys coincide with the world events in QuayAngler, at twenty ticks/s.
+    """
+    on=p.grip[1].joint('kit_line',X,Y,-.24)
+    on.box('wood',X,Y+3,-.24,1.31,17.8,1.23)
+    on.box('hide',X,Y-.38,-.24,1.7,6.4,1.64)
+    for y in (-5.6,2.91,6.33,10.68):
+        on.box(G,X,Y+y,-.24,1.54,.74,1.55)
+    on.box('iron',X-1.54,Y+3.83,-.23,2.34,2.62,2.61)
+    on.box('straw',X-1.6,Y+3.81,-.23,1.5,2.89,2.91)
+    on.box(G,X-3.21,Y+4.41,-.23,1.42,.8,.84)
+    for i in range(3):
+        y=Y+11.61+7.72*i
+        on=on.joint('reed_'+str(i),X,y,-.24)
+        size=1.19-.22*i
+        on.box('wood' if i==0 else 'straw',X,y+3.91,-.24,size,8.01,size)
+        on.box(U,X,y+7.35,-.24,size+.35,.81,size+.35)
+        on.box(G,X,y+6.87,-.24,size+.29,.22,size+.24)
+    eye=on.joint('rod_eye',X,Y+35,-.24)
+    eye.box('silver',X,Y+35.2,-.24,.86,1.01,.86)
+
+    a=p.rig.clip('cast',9.2,False)
+    def times(d):
+        return {t/184:v for t,v in d.items()}
+    tilt=3*(p.fold%2)-2
+    a.move('root',times({0:(0,0,0),14:(0,-.6,.13),25:(0,-.86,-.78),42:(0,0,0),
+        107:(0,-.16,-.19),113:(0,-1.03,-.86),121:(0,-.24,.51),153:(0,-.2,0),184:(0,0,0)}))
+    m.turn(a,'body',times({10:(5,13,-2),17:(9,19,-3),24:(-16,-9,-6),31:(-13,-11,-6),
+        43:(-5,3,2),78:(-6,1,2),105:(-7,2,2),114:(-15,1,-3),121:(9,11,1),
+        130:(4,7,1),145:(-8,-4,3),159:(-11,-18,2),169:(-6,-12,1)}))
+    m.turn(a,'head',times({8:(3,-12,1),17:(-4,-20,-1),26:(11,8,3),42:(-6,-4,1),
+        68:(-5,4,4),78:(-8,-8,-4),91:(-7,1,1),107:(-9,-6,3),117:(-2,0,0),
+        126:(-12,-10,1),148:(-9,13,2),158:(-17,21,-1),172:(-10,29,3)}))
+    m.arms(a,1,times({
+        0:hold(21,53,-19,out=24),12:hold(41,75,17,out=30),17:hold(69,66,51,out=34),
+        21:hold(68,45,14,out=28),25:hold(53,19,-53,out=17),
+        31:hold(50,17,-65,out=16),43:hold(32,34,-56+tilt,out=11),
+        66:hold(26,39,-61+tilt,out=12),76:hold(23,43,-58+tilt,out=11),
+        80:hold(27,41,-63+tilt,out=12),96:hold(25,38,-59+tilt,out=13),
+        111:hold(31,31,-64+tilt,out=10),115:hold(38,28,-63,out=9),
+        121:hold(57,64,-18,out=18),128:hold(38,71,-26,out=15),
+        138:hold(29,72,-33,out=19),146:hold(43,64,-17,out=20),
+        158:hold(37,65,-21,out=24),169:hold(21,55,-27,out=31),184:hold(16,41,-7,out=25)}))
+    m.arms(a,-1,times({
+        0:hold(7,28,out=15),18:hold(37,35,out=16),24:hold(-11,29,out=27),
+        40:hold(11,55,out=18),52:hold(31,47,out=4,swing=-48),
+        99:hold(23,49,out=3,swing=-46),114:hold(34,44,out=1,swing=-46),
+        123:hold(36,53,out=5,swing=-37),129:hold(25,67,out=4,swing=-41),
+        137:hold(29,52,out=2,swing=-40),148:hold(44,37,out=12,swing=-16),
+        158:hold(64,19,out=15),171:hold(22,43,out=22),184:hold(14,27,out=16)}))
+    for i in range(3):
+        shape={0:0,12:-4,17:-11,22:14,26:24,30:-17,34:5,40:-4,48:-2,71:-4,78:-10,84:-3,
+               104:-3,113:-13,121:-21,130:-12,141:-9,148:-6,156:-12,160:4,166:-3,184:0}
+        a.rot('reed_'+str(i),times({k:(v*(.38+i*.31),0,0) for k,v in shape.items()}))
+    m.turn(a,'leg_right',times({13:(-6,8,3),25:(-12,14,6),39:(-4,12,4),116:(-9,9,7),126:(-6,10,4)}))
+    m.turn(a,'leg_left',times({16:(9,0,0),24:(16,1,0),68:(7,2,0),114:(14,1,-3),129:(6,1,0)}))
+    m.turn(a,'shin_left',times({24:(-17,0,0),68:(-6,0,0),114:(-14,0,0),129:(-6,0,0)}))
+    m.soften(a)
 
 
 def rowing(p,m):

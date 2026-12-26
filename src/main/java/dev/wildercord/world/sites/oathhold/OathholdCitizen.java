@@ -67,6 +67,9 @@ public class OathholdCitizen extends WanderingTrader {
 
 	private static final EntityDataAccessor<Long> SPECTATOR =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
+	private static final EntityDataAccessor<Long> FISHING =
+		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
+	private @Nullable QuayAngler angler;
 	private @Nullable Vec3 attention;
 
 	private String givenName = "Citizen";
@@ -104,6 +107,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);
+		builder.define(FISHING, 0L);
 	}
 
 	@Override
@@ -114,10 +118,21 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
 		goalSelector.addGoal(2, new WatchmanPursuitGoal(this, 0.72));
 		goalSelector.addGoal(2, new RepairWorkGoal(this, 0.62));
+		goalSelector.addGoal(3, new QuayAngler.Shift(this));
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.30));
 		goalSelector.addGoal(9, new InteractGoal(this, Player.class, 3.0F, 0.5F));
 		goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
+	}
+
+	public long line() { return entityData.get(FISHING); }
+	void line(long value) { entityData.set(FISHING, value); }
+	@Nullable QuayAngler angler() { return angler; }
+	public int basket() { return angler == null ? -1 : angler.stock(); }
+	public BlockPos workplace() { return new BlockPos(homeX, homeY, homeZ); }
+	boolean freeForWork() {
+		return hasHome && attention == null && !temporaryCrew && pursuitTargetId == null
+			&& repairTargetPos == null && !isTrading() && !isPassenger() && !isSleeping();
 	}
 
 	public void triggerWorkSwing() {
@@ -182,6 +197,7 @@ public class OathholdCitizen extends WanderingTrader {
 		this.entityData.set(DATA_SKIN_TONE, id.skinTone());
 		this.givenName = id.givenName();
 		stall = Frontage.counter(lx, ly, lz, archetype);
+		angler = archetype == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.at(lx, ly, lz) : null;
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
 		this.homeX = worldHome.getX();
 		this.homeY = worldHome.getY();
@@ -272,6 +288,8 @@ public class OathholdCitizen extends WanderingTrader {
 			level().playSound(null, blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}
+
+		if (angler != null && !isTrading() && angler.swap(server, this)) return InteractionResult.SUCCESS;
 
 		if (TournamentPrizes.offer(server, this)) return InteractionResult.SUCCESS;
 
@@ -453,6 +471,7 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putInt("HomeZ", homeZ);
 		output.putInt("TetherRadius", tetherRadius);
 		output.putBoolean("OathholdTempCrew", temporaryCrew);
+		if (angler != null) angler.save(output);
 	}
 
 	@Override
@@ -474,6 +493,7 @@ public class OathholdCitizen extends WanderingTrader {
 		entityData.set(DATA_STYLE, input.getIntOr("CityDress", CityDress.appearance(givenName, homeX, homeY, homeZ)) & 8191);
 		tetherRadius = Math.max(2, input.getIntOr("TetherRadius", 12));
 		temporaryCrew = input.getBooleanOr("OathholdTempCrew", false);
+		angler = role == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.load(input) : null;
 		setPersistenceRequired();
 	}
 

@@ -39,7 +39,7 @@ final class OarBook {
     static void read(OathholdCanvas c,WillowBank q){
         var ship=log(q);
         c.lecternBook(q.x(-3,16),1,q.z(-3,16),q.side().face,ship.name(),"The boat book",
-            List.of(ship.log(),"Borrow a boat. Keep to the lamps under the four bridges. The corner mills make bread in the southeast, planks in the southwest, paper in the northwest and wool in the northeast."));
+            List.of(ship.log(),"Borrow a boat. Follow the lamps under the bridges. At the corners look for bread southeast, planks southwest, paper northwest and wool northeast. Bring three wheat seeds to someone casting from a slip for a share of the catch."));
     }
 
     static void mill(OathholdCanvas c,WillowBank q){

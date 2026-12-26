@@ -20,6 +20,15 @@ final class FishStall {
             sample(c,543,4,z,i*s>0?Items.SALMON:Items.COD,false);
         }
     }
+    static void river(OathholdCanvas c,WillowBank q){
+        float angle=(float)Math.toRadians(-q.side().yaw());
+        int center=-q.hand()*11;
+        for(int k:new int[]{-3,-1,1,3}){
+            int u=center+k;
+            sample(c,q.x(u,13),2,q.z(u,13),k<0?Items.SALMON:Items.COD,false,angle);
+        }
+    }
+
     static void herring(OathholdCanvas c,int x,int z,int side){
         sample(c,x,5,z,x%4<2?Items.SALMON:Items.COD,true,side>0?0:(float)Math.PI);
     }
