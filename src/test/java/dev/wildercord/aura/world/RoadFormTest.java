@@ -12,6 +12,12 @@ import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 
 class RoadFormTest {
+    @Test void theKneelAndTheStandingBowBothHaveTime(){
+        for(int i=-2;i<=60;i++){
+            assertEquals(i>=0 && i<23,AuraWorldRules.kneels(314L+i,314L+AuraWorldRules.BOW_TICKS));
+        }
+    }
+
     private static EnumSet<Cut> moves(Figure f){
         var cuts=EnumSet.noneOf(Cut.class);
         for(int n=0;n<8;n++){

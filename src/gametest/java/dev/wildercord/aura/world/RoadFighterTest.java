@@ -187,9 +187,13 @@ public final class RoadFighterTest extends BuildingGallery {
                 check(d.isAlive() && !road.busy(),"did not yield");
             });
         }finally{freeze(false);}
-        client.waitTicks(8);
+        client.waitTicks(15);
+        server(()->check(((Duelist)fighter).state(AuraFighter.YIELD) && !((Duelist)fighter).state(AuraFighter.BOW),"kneel"));
         client.takeScreenshot(TestScreenshotOptions.of("road_yield").disableCounterPrefix());
-        client.waitTicks(95);
+        client.waitTicks(22);
+        server(()->check(!((Duelist)fighter).state(AuraFighter.YIELD) && ((Duelist)fighter).state(AuraFighter.BOW),"bow"));
+        client.takeScreenshot(TestScreenshotOptions.of("road_bow").disableCounterPrefix());
+        client.waitTicks(66);
         server(()->check(!DuelistDuels.inDuel(player()) && player().isAlive(),"duel failed to resolve"));
     }
 

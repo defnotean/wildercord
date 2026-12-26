@@ -214,9 +214,10 @@ public class Duelist extends AuraFighter {
 		dashUntil = 0;
 		setState(WINDUP, false);
 		setState(DASH, false);
-		setState(DRAWN, false);
-		setState(YIELD, false);
-		setState(BOW, true);
+		// The duel resolves immediately. The farewell has time to play.
+        setState(DRAWN, beaten);
+        setState(YIELD, beaten);
+        setState(BOW, !beaten);
 		setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		removeAllEffects();
 		clearFire();
@@ -228,10 +229,12 @@ public class Duelist extends AuraFighter {
 		} else {
 			restUntil = now + AuraWorldRules.REST_TICKS;
 		}
-		if (level() instanceof ServerLevel level) {
-			Feels.sound(level, position().add(0, 1, 0), "duelist_sheathe", 0.9F, 1.0F);
-			Feels.sound(level, position().add(0, 1, 0), "duelist_bow", 0.8F, 1.0F);
-		}
+		if (!beaten && level() instanceof ServerLevel level) farewell(level);
+    }
+
+    private void farewell(ServerLevel level){
+        Feels.sound(level, position().add(0, 1, 0), "duelist_sheathe", 0.9F, 1.0F);
+        Feels.sound(level, position().add(0, 1, 0), "duelist_bow", 0.8F, 1.0F);
 	}
 
 	/** It yields: down on one knee, its blade lowered. */
@@ -454,6 +457,15 @@ public class Duelist extends AuraFighter {
 	/** Beaten: it bows to its victor, then walks a few steps away and is gone. */
 	private void leave(ServerLevel level, long now) {
 		long bowEnds = leaveAt - 60;
+        if(AuraWorldRules.kneels(now,bowEnds)){
+            getNavigation().stop();
+            return;
+        }
+        if(state(YIELD)){
+            setState(YIELD,false);
+            setState(DRAWN,false);
+            farewell(level);
+        }
 		if (now < bowEnds) {
 			setState(BOW, true);
 			getNavigation().stop();

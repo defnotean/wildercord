@@ -108,6 +108,11 @@ public final class AuraWorldRules {
 	public static final int REST_TICKS = 600;
 	/** How long a duelist bows before it leaves its victor (ticks). */
 	public static final int BOW_TICKS = 50;
+    /** The victor can see the kneel before the teacher rises and bows.
+     * Use the existing farewell time so tournaments keep their rhythm. */
+    public static boolean kneels(long now,long bowEnds){
+        return now>=bowEnds-BOW_TICKS && now<bowEnds-BOW_TICKS+23;
+    }
 
 	// ------------------------------------------------------------------ guards (duelists and knights alike)
 
