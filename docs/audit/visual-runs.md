@@ -456,3 +456,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `a924377fbbac4068849eda2150fcaae72c6801ae` | fair-walk | passed | 127 | `51ffe077-43a8-4b4b-a774-74882492cd3f` |
 | `a924377fbbac4068849eda2150fcaae72c6801ae` | moon-show | passed | 139 | `7e7bd69e-284f-4ef2-8e31-35943802b78e` |
 | `a924377fbbac4068849eda2150fcaae72c6801ae` | street-players | passed | 328 | `ec86acc6-fb42-4f27-a994-c658004e064d` |
+| `13f2eec0f65804d4fb2461f377f8c140e252dbb5` | high-street | passed | 188 | `1980ca40-7408-423e-8608-e550861be25f` |
+| `c742ff8f4f1f50043810bb43decfe0ed2a666101` | workshop-day | passed | 81 | `44cce126-7123-4e53-bbdf-3e38818be75b` |
+| `c742ff8f4f1f50043810bb43decfe0ed2a666101` | high-street | passed | 188 | `53a1d604-2d4e-4a0f-a7a2-8f7028cfcd38` |
+| `0215e3379fed6246dbe0579c405325cb55315e9e` | workshop-day | passed | 86 | `d5d3e885-18f4-4e6d-8d59-fb3ca6543e34` |
+| `0215e3379fed6246dbe0579c405325cb55315e9e` | high-street | passed | 187 | `b584d359-75cd-4103-844d-ac3d995d9637` |
