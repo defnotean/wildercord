@@ -1,0 +1,117 @@
+package dev.wildercord.folk;
+
+import dev.wildercord.world.dungeons.BuildingGallery;
+import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
+import dev.wildercord.world.sites.oathhold.OathholdContent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntitySpawnReason;
+
+/** One frontal study of each job at rest, then a family group of all
+ * four cuts. Restart with the observer near the middle of the street. */
+public final class CityDressGalleryTest extends BuildingGallery {
+    private record Model(Archetype job,int cut,int skin,int style,String name,UUID id,int network,double x){}
+    private final List<Model> row=new ArrayList<>();
+    private static final int[] FIRST={1,0,0,1,1,0,0,1,1,0,1,0,1,0,1,0};
+    private static final int[] TONE={0,3,1,2,0,0,1,3,3,1,0,2,1,0,3,0};
+
+    @Override protected int fieldOfView(){return 38;}
+    @Override protected int delay(boolean first){return first?48:12;}
+    @Override protected int distance(){return 10;}
+
+    @Override protected void record(){
+        square("city",84);
+        server(()->{
+            for(var job:Archetype.values()){
+                int i=job.ordinal();
+                for(int j=0;j<4;j++){
+                    int cut=(j+FIRST[i])%4;
+                    int tone=(j+TONE[i])%4;
+                    int sample=0;
+                    while(sample<90000){
+                        var who=OathholdCitizenRules.identityFor(sample,14,i,job);
+                        int style=CityDress.outfit(who,sample,14,i);
+                        if((style&3)==cut && who.skinTone()==tone && (j!=0 || (style&252)==0))break;
+                        sample++;
+                    }
+                    check(sample<90000,"missing example "+job+" "+cut);
+                    var citizen=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+                    double x=(i-7.5)*10.1+(j-1.5)*2.5;
+                    var point=pos(x,0,0);
+                    citizen.configure(job,sample,14,i,BlockPos.containing(point),6);
+                    citizen.snapTo(point.x,point.y,point.z,0,0);
+                    citizen.setYBodyRot(0);
+                    citizen.setYHeadRot(0);
+                    citizen.setNoAi(true);
+                    check(level.addFreshEntity(citizen),"spawn "+job);
+                    row.add(new Model(job,cut,tone,citizen.style(),citizen.getName().getString(),
+                        citizen.getUUID(),citizen.getId(),x));
+                }
+            }
+        });
+        view("line",0,1.89,11,0,.95,0);
+        inspect();
+        for(int i=0;i<row.size();i+=4){
+            var person=row.get(i);
+            var x=person.x();
+            String name=person.job().id;
+            duringPause(person);
+            view(name,x-1.03,1.46,4.14,x,1.15,0);
+            view(name+"_family",x+3.76,1.27,8.28,x+3.76,1.11,0);
+            if(person.job()==Archetype.STREET_SWEEPER || person.job()==Archetype.CARPENTER_MASON){
+                if(person.job()==Archetype.CARPENTER_MASON)
+                    server(()->((OathholdCitizen)level.getEntity(person.id())).triggerWorkSwing());
+                view(name+"_work",x+2.16,1.32,3.6,x,1.14,0);
+            }
+        }
+        view("return",0,2.12,9,0,1,0);
+    }
+
+    private void duringPause(Model person){
+        int n=person.network();
+        float length=CityDress.seconds(person.job());
+        int wait=client.computeOnClient(mc->{
+            int elapsed=mc.level.getEntity(n).tickCount+Math.floorMod(n*71,239)+delay(false);
+            float period=(length+2.9F)*20;
+            float remaining=length*20+15-elapsed%period;
+            return (int)Math.ceil(remaining<0?remaining+period:remaining);
+        });
+        if(wait>0)client.waitTicks(wait);
+    }
+
+    private void inspect(){
+        client.runOnClient(mc->{
+            for(var model:row){
+                var e=mc.level.getEntity(model.network());
+                check(e instanceof OathholdCitizen,"client missing "+model);
+                match(model,(OathholdCitizen)e);
+            }
+        });
+    }
+
+    private void match(Model m,OathholdCitizen e){
+        check(e.getName().getString().equals(m.name()) && e.style()==m.style() && e.skinTone()==m.skin()
+            && m.cut()==(e.style()&3) && m.job()==e.archetype(),"wardrobe mismatch "+m);
+    }
+
+    @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){
+        try(var next=save.open()){
+            client.waitTicks(57);
+            next.getServer().runOnServer(s->row.replaceAll(m->{
+                var entity=s.overworld().getEntity(m.id());
+                check(entity instanceof OathholdCitizen,"lost "+m);
+                var e=(OathholdCitizen)entity;
+                match(m,e);
+                return new Model(m.job(),m.cut(),m.skin(),m.style(),m.name(),m.id(),e.getId(),m.x());
+            }));
+            client.waitTicks(21);
+            inspect();
+            System.out.println("CITY TAILORS "+row.size()+" names, looks, palettes and jobs survived reload");
+        }
+    }
+}

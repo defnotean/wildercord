@@ -287,6 +287,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.HarborPortraitsTest"]
   },
+  "city-portraits": {
+    "description": "64 full-size Oathhold studies, all jobs and palette bands, including old-world identity keys and restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.CityDressGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

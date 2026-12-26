@@ -4,6 +4,7 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.town.WayfarerKeeper;
 import dev.wildercord.world.sites.belowkeeper.BelowkeeperResident;
 import dev.wildercord.world.sites.emberwood.KilnKeeperResident;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.highland.CairnKeeperResident;
 import dev.wildercord.world.sites.water.ReedkeeperResident;
 import java.util.Locale;
@@ -89,7 +90,7 @@ public enum LocalFolk {
         UseEntityCallback.EVENT.register((player,level,hand,target,hit)->{
             if(!level.isClientSide() && !player.isSpectator() && hand==InteractionHand.MAIN_HAND
                 && target instanceof LivingEntity resident && player.distanceToSqr(target)<=36
-                && (look(resident)!=NONE || HarborPerson.look(resident)!=null)){
+                && (look(resident)!=NONE || resident instanceof OathholdCitizen || HarborPerson.look(resident)!=null)){
                 resident.setAttached(Tracking.GREETING,level.getGameTime());
             }
             return InteractionResult.PASS;

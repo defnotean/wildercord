@@ -59,6 +59,8 @@ public class OathholdCitizen extends WanderingTrader {
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_SKIN_TONE =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> DATA_STYLE =
+		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_WAVE_TICK =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
 
@@ -90,6 +92,7 @@ public class OathholdCitizen extends WanderingTrader {
 		super.defineSynchedData(builder);
 		builder.define(DATA_ARCHETYPE, OathholdCitizenRules.Archetype.TOWNSFOLK.ordinal());
 		builder.define(DATA_SKIN_TONE, 0);
+		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
 	}
 
@@ -147,6 +150,10 @@ public class OathholdCitizen extends WanderingTrader {
 		return entityData.get(DATA_SKIN_TONE);
 	}
 
+	public int style() {
+		return entityData.get(DATA_STYLE);
+	}
+
 	public int waveTick() {
 		return entityData.get(DATA_WAVE_TICK);
 	}
@@ -156,6 +163,7 @@ public class OathholdCitizen extends WanderingTrader {
 		this.entityData.set(DATA_ARCHETYPE, archetype.ordinal());
 		this.entityData.set(DATA_SKIN_TONE, id.skinTone());
 		this.givenName = id.givenName();
+		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
 		this.homeX = worldHome.getX();
 		this.homeY = worldHome.getY();
 		this.homeZ = worldHome.getZ();
@@ -363,6 +371,7 @@ public class OathholdCitizen extends WanderingTrader {
 		super.addAdditionalSaveData(output);
 		output.putString("Archetype", archetype().id);
 		output.putInt("SkinTone", skinTone());
+		output.putInt("CityDress", style());
 		output.putString("GivenName", givenName);
 		output.putBoolean("HasHome", hasHome);
 		output.putInt("HomeX", homeX);
@@ -383,6 +392,7 @@ public class OathholdCitizen extends WanderingTrader {
 		homeX = input.getIntOr("HomeX", 0);
 		homeY = input.getIntOr("HomeY", 64);
 		homeZ = input.getIntOr("HomeZ", 0);
+		entityData.set(DATA_STYLE, input.getIntOr("CityDress", CityDress.appearance(givenName, homeX, homeY, homeZ)) & 8191);
 		tetherRadius = Math.max(2, input.getIntOr("TetherRadius", 12));
 		temporaryCrew = input.getBooleanOr("OathholdTempCrew", false);
 		setPersistenceRequired();

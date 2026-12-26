@@ -34,8 +34,10 @@ public final class BedrockGeoRig {
 		final float x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3;
 		final float u0, v0, u1, v1;
 		final float nx, ny, nz;
+		final int channel;
 
-		BakedQuad(Vector3f[] v, float u0, float v0, float u1, float v1, Vector3f n) {
+		BakedQuad(Vector3f[] v, float u0, float v0, float u1, float v1, Vector3f n, int channel) {
+			this.channel = channel;
 			this.x0 = v[0].x; this.y0 = v[0].y; this.z0 = v[0].z;
 			this.x1 = v[1].x; this.y1 = v[1].y; this.z1 = v[1].z;
 			this.x2 = v[2].x; this.y2 = v[2].y; this.z2 = v[2].z;
@@ -159,6 +161,7 @@ public final class BedrockGeoRig {
 	private final List<BoneNode> roots;
 	private final int headIndex;
 	private String carried;
+	private int palette;
 	private final int boneCount;
 	private final Map<String, Clip> clips;
 	private final Quaternionf[] quatBuffer;
@@ -368,7 +371,8 @@ public final class BedrockGeoRig {
 			for (Vector3f vert : verts) {
 				vert.sub(bonePivot[0], bonePivot[1], bonePivot[2]);
 			}
-			out.add(new BakedQuad(verts, u0, v0, u1, v1, normal));
+			int channel = fObj.has("wildercord_dye") ? fObj.get("wildercord_dye").getAsInt() : -1;
+			out.add(new BakedQuad(verts, u0, v0, u1, v1, normal, channel));
 		}
 	}
 
@@ -469,7 +473,7 @@ public final class BedrockGeoRig {
 	/** Apply a resident's attention after animation sampling. Restore the
 	 * cached head before another member of the same class shares the pose. */
 	public synchronized void resident(
-		String base, float time, String action, float seconds, float weight, float glance, float pitch, String kit,
+		String base, float time, String action, float seconds, float weight, float glance, float pitch, String kit, int shades,
 		PoseStack.Pose root, VertexConsumer consumer, int light, int overlay, int color
 	) {
 		poseClip(base, time, action, seconds, weight);
@@ -479,12 +483,14 @@ public final class BedrockGeoRig {
 		Quaternionf head = quatBuffer[headIndex];
 		scratchSample.set(head);
 		carried = kit;
+		palette = shades;
 		try {
 			head.rotateY(-glance * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD);
 			submit(scratchStack, consumer, light, overlay, color);
 		} finally {
 			head.set(scratchSample);
 			carried = null;
+			palette = 0;
 		}
 	}
 
@@ -525,10 +531,13 @@ public final class BedrockGeoRig {
 			}
 			PoseStack.Pose pose = stack.last();
 			for (BakedQuad quad : node.quads) {
-				consumer.addVertex(pose, quad.x0, quad.y0, quad.z0).setColor(color).setUv(quad.u0, quad.v0).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
-				consumer.addVertex(pose, quad.x1, quad.y1, quad.z1).setColor(color).setUv(quad.u0, quad.v1).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
-				consumer.addVertex(pose, quad.x2, quad.y2, quad.z2).setColor(color).setUv(quad.u1, quad.v1).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
-				consumer.addVertex(pose, quad.x3, quad.y3, quad.z3).setColor(color).setUv(quad.u1, quad.v0).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				// Four equal bands of texels. A per-face channel selects
+				// two bits without making a material or a draw per swatch.
+				float dy = quad.channel < 0 ? 0 : ((palette >>> quad.channel) & 3) * .25F;
+				consumer.addVertex(pose, quad.x0, quad.y0, quad.z0).setColor(color).setUv(quad.u0, quad.v0 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				consumer.addVertex(pose, quad.x1, quad.y1, quad.z1).setColor(color).setUv(quad.u0, quad.v1 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				consumer.addVertex(pose, quad.x2, quad.y2, quad.z2).setColor(color).setUv(quad.u1, quad.v1 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				consumer.addVertex(pose, quad.x3, quad.y3, quad.z3).setColor(color).setUv(quad.u1, quad.v0 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
 			}
 			for (BoneNode child : node.children) {
 				drawBone(child, stack, consumer, light, overlay, tint, strikingPart, steel);

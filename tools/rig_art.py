@@ -310,7 +310,7 @@ class Rig:
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(data,separators=(',',':'),allow_nan=False)+'\n',encoding='utf8',newline='\n')
         bones=[bone.data for bone in self.joints.values()]
-        desc=dict(identifier='geometry.wildercord.'+self.name,texture_width=W,texture_height=W,
+        desc=dict(identifier='geometry.wildercord.'+self.name,texture_width=W,texture_height=self.skin.textures['skin'].height,
                   visible_bounds_width=12,visible_bounds_height=10,visible_bounds_offset=[0,3,0])
         write_json('models/entity/'+self.stem+'.geo.json',
                    {'format_version':'1.12.0','minecraft:geometry':[dict(description=desc,bones=bones)]})

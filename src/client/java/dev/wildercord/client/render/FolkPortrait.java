@@ -6,6 +6,9 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.folk.LocalFolk;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
+import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.town.WayfarerKeeper;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectMember;
@@ -28,7 +31,7 @@ import net.minecraft.world.entity.LivingEntity;
  * submission. No deferred draw holds a reference to a mob or a level. */
 public final class FolkPortrait {
     private record Frame(String role,String dye,float scale,float yaw,float age,
-                         String gesture,float t,float weight,float gaze,String kit) {}
+                         String gesture,float t,float weight,float gaze,String kit,int palette) {}
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final Map<String,Identifier> skins=new HashMap<>();
@@ -37,7 +40,13 @@ public final class FolkPortrait {
         if(entity.isInvisible() || !entity.isAlive() || entity.isBaby() || entity.isSleeping() && !(entity instanceof SectMember))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
-        else{
+        else if(entity instanceof OathholdCitizen citizen){
+            var job=citizen.archetype();
+            int style=citizen.style();
+            float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+            snap=resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
+                since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+        }else{
             var local=LocalFolk.look(entity);
             var visitor=HarborPerson.look(entity);
             if(local==LocalFolk.NONE && visitor==null)return;
@@ -45,15 +54,16 @@ public final class FolkPortrait {
                 || entity instanceof BrineMerchant trader && trader.isTrading();
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             snap=visitor==null?
-                resident(entity,v,local.id,"",local.height,local.seconds,since,speaking):
-                resident(entity,v,visitor.rig(entity.getUUID()),"",visitor.height,visitor.seconds,since,speaking);
+                resident(entity,v,local.id,local.height,local.seconds,since,speaking,0,0):
+                resident(entity,v,visitor.rig(entity.getUUID()),visitor.height,visitor.seconds,since,speaking,0,0);
         }
         if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
         v.setData(KEY,snap);
     }
 
     private static Frame resident(LivingEntity person,LivingEntityRenderState v,
-                                  String rig,String dye,float scale,float duration,float greeting,boolean speaking){
+                                  String rig,float scale,float duration,float greeting,boolean speaking,
+                                  int palette,int swinging){
         float age=v.ageInTicks+Math.floorMod(person.getId()*71,239);
         float seconds=duration>0?(age/20)%(duration+2.9F):0;
         float weight=duration>0?Mth.clamp(Math.min(seconds,duration-seconds)*4,0,1):0;
@@ -67,8 +77,13 @@ public final class FolkPortrait {
             seconds=age/20;
             weight=speaking?1:Mth.clamp((88-greeting)/5,0,1);
         }
+        if(swinging>0 && greeting>=88){
+            action="repair";
+            seconds=Math.max(0,16-swinging)/20F;
+            weight=Mth.clamp(Math.min(seconds,.8F-seconds)*11,0,1);
+        }
         if(v.walkAnimationSpeed>.1F)weight=0;
-        return new Frame(rig,dye,scale,v.bodyRot,age,action,seconds,weight,1-.67F*weight,"");
+        return new Frame(rig,"",scale,v.bodyRot,age,action,seconds,weight,1-.67F*weight,"",palette);
     }
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
@@ -118,7 +133,7 @@ public final class FolkPortrait {
             if(role==SectRole.SWEEPER)kit="kit_broom";
         }
         return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
-            duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit);
+            duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0);
     }
 
     public static boolean present(LivingEntityRenderState state){return state.getData(KEY)!=null;}
@@ -153,7 +168,7 @@ public final class FolkPortrait {
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,pose,buffer,light,overlay,-1));
+                (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
         }finally{
             stack.popPose();
         }

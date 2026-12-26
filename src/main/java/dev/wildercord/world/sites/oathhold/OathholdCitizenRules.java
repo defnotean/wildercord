@@ -1,9 +1,12 @@
 package dev.wildercord.world.sites.oathhold;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Pure naming, role metadata, and contextual dialogue rules for the 750+ named {@link OathholdCitizen}
+ * Pure naming, role metadata, and contextual dialogue rules for the named {@link OathholdCitizen}
  * inhabitants of Oathhold.
  */
 public final class OathholdCitizenRules {
@@ -65,6 +68,14 @@ public final class OathholdCitizenRules {
 		"Florian", "Gideon", "Hadrian", "Julian", "Lucian", "Matthias", "Ronan", "Tobias"
 	);
 
+	/** The middle group on the original name roll, Aeliana through Zora. */
+	static boolean feminine(String name) {
+		int split = name.indexOf(' ');
+		String first = split > 0 ? name.substring(0, split) : name;
+		int seat = GIVEN_NAMES.indexOf(first);
+		return seat >= 26 && seat <= 50;
+	}
+
 	private static final List<String> SURNAMES = List.of(
 		"Ashvale", "Blackwood", "Brightstone", "Copperfield", "Dawnforge", "Eldermere", "Fairwind", "Goldweaver",
 		"Greymantle", "Hartford", "Ironbrow", "Keepwatch", "Larkspur", "Meadowbrook", "Nightingale", "Oakenshield",
@@ -76,6 +87,43 @@ public final class OathholdCitizenRules {
 
 	/** Deterministically derives a persistent unique identity for the citizen placed at {@code (lx, ly, lz)}. */
 	public static Identity identityFor(int lx, int ly, int lz, Archetype archetype) {
+		Identity named = Census.ROLL.get(new Place(lx, ly, lz, archetype));
+		return named == null ? original(lx, ly, lz, archetype) : named;
+	}
+
+	private record Place(int x, int y, int z, Archetype office) {}
+
+	/** Retain the original pair for the first match. A second given name
+	 * distinguishes relatives, including relatives in different professions.
+	 * Existing saves still deserialize their own names. */
+	private static class Census {
+		static final Map<Place, Identity> ROLL = roster();
+
+		private static Map<Place, Identity> roster() {
+			var names = new HashSet<String>();
+			var map = new HashMap<Place, Identity>();
+			for (var at : OathholdPopulation.sampleAllPlannedCitizens()) {
+				var who = original(at.lx(), at.ly(), at.lz(), at.archetype());
+				if (!names.add(who.givenName())) {
+					String[] parts = who.givenName().split(" ", 2);
+					boolean woman = feminine(parts[0]);
+					int seed = mix(at.lx() * 3727 + at.lz() * 7717 + at.ly());
+					for (int i = 0; i < GIVEN_NAMES.size(); i++) {
+						String middle = GIVEN_NAMES.get(Math.floorMod(seed + i, GIVEN_NAMES.size()));
+						if (middle.equals(parts[0]) || feminine(middle) != woman) continue;
+						String personal = parts[0] + " " + middle + " " + parts[1];
+						if (!names.add(personal)) continue;
+						who = new Identity(personal + " — " + who.title(), personal, who.title(), who.archetype(), who.skinTone());
+						break;
+					}
+				}
+				map.put(new Place(at.lx(), at.ly(), at.lz(), at.archetype()), who);
+			}
+			return Map.copyOf(map);
+		}
+	}
+
+	private static Identity original(int lx, int ly, int lz, Archetype archetype) {
 		int h1 = mix(lx * 73856093 ^ ly * 19349663 ^ lz * 83492791 ^ (archetype.ordinal() * 265443576));
 		int h2 = mix(lz * 73856093 ^ lx * 19349663 ^ (ly + 17) * 83492791 ^ (archetype.ordinal() * 1103515245));
 		String given = GIVEN_NAMES.get(Math.floorMod(h1, GIVEN_NAMES.size()));

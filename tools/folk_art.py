@@ -238,3 +238,5 @@ def write(g):
     import folk_blossoms, folk_sea
     folk_blossoms.write(g)
     folk_sea.write(g)
+    import folk_crowd
+    folk_crowd.write(g)

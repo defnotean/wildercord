@@ -1,0 +1,82 @@
+package dev.wildercord.folk;
+
+import com.google.gson.JsonParser;
+import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
+import dev.wildercord.world.sites.oathhold.OathholdPopulation;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+final class CityDressTest {
+    @Test void eachResidentHasANameAndRecognizableOutfit(){
+        var names=new HashSet<String>();
+        var faces=new HashSet<String>();
+        for(var at:OathholdPopulation.sampleAllPlannedCitizens()){
+            var who=OathholdCitizenRules.identityFor(at.lx(),at.ly(),at.lz(),at.archetype());
+            int fit=CityDress.outfit(who,at.lx(),at.ly(),at.lz());
+            String rig=CityDress.rig(at.archetype(),fit);
+            int palette=CityDress.palette(who.skinTone(),fit);
+            assertTrue(names.add(who.givenName()),who.givenName());
+            assertTrue(faces.add(rig+" "+palette),who.givenName());
+            assertEquals(who.skinTone(),palette&3);
+            assertEquals(fit,CityDress.outfit(who,at.lx(),at.ly(),at.lz()));
+        }
+        assertEquals(OathholdPopulation.countPlannedCitizens(),names.size());
+        assertEquals(names.size(),faces.size());
+    }
+
+    @Test void stableCutsAcrossOldNamesAndSkinChoices(){
+        int a=CityDress.appearance("Wren Holm",127,6,37);
+        int b=CityDress.appearance("Julian Stonehelm",127,6,37);
+        assertEquals(1,a&1);
+        assertEquals(0,b&1);
+        assertEquals(a,CityDress.appearance("Wren Holm",127,6,37));
+        assertEquals(3,CityDress.palette(-1,a)&3);
+        assertEquals(CityDress.palette(0,a)&~3,CityDress.palette(3,a)&~3);
+    }
+
+    @Test void wholeCrowdHasPaintedMaterialBandsAndTheCorrectWorkLoop() throws Exception {
+        var distinct=new HashSet<String>();
+        var base=Path.of("src/main/resources/assets/wildercord");
+        for(var role:Archetype.values())for(int i=0;i<4;i++){
+            String id=CityDress.rig(role,i);
+            var model=Files.readString(base.resolve("models/entity/folk/"+id+".geo.json"));
+            assertTrue(distinct.add(model.replace(id,"")));
+            var root=JsonParser.parseString(model).getAsJsonObject().getAsJsonArray("minecraft:geometry")
+                .get(0).getAsJsonObject();
+            var desc=root.getAsJsonObject("description");
+            var sheet=ImageIO.read(base.resolve("textures/entity/folk/"+id+".png").toFile());
+            assertEquals(desc.get("texture_width").getAsInt(),sheet.getWidth());
+            assertEquals(desc.get("texture_height").getAsInt(),sheet.getHeight());
+            var masks=new HashSet<Integer>();
+            int step=sheet.getHeight()/4;
+            for(var part:root.getAsJsonArray("bones"))for(var cube:part.getAsJsonObject().getAsJsonArray("cubes")){
+                for(var face:cube.getAsJsonObject().getAsJsonObject("uv").entrySet()){
+                    var tile=face.getValue().getAsJsonObject();
+                    if(!tile.has("wildercord_dye"))continue;
+                    int mask=tile.get("wildercord_dye").getAsInt();
+                    masks.add(mask);
+                    int x=tile.getAsJsonArray("uv").get(0).getAsInt();
+                    int y=tile.getAsJsonArray("uv").get(1).getAsInt();
+                    assertTrue(y+tile.getAsJsonArray("uv_size").get(1).getAsInt()<=step,id);
+                    for(int band=0;band<4;band++)assertEquals(255,sheet.getRGB(x,y+band*step)>>>24,id);
+                }
+            }
+            assertEquals(Set.of(0,2,4,6,8),masks,id);
+            var clips=JsonParser.parseString(Files.readString(base.resolve("animations/entity/folk/"+id+".animation.json")))
+                .getAsJsonObject().getAsJsonObject("animations");
+            String prefix="animation."+id+".";
+            for(var name:List.of("idle","work","greet","talk","walk"))assertTrue(clips.has(prefix+name),id);
+            assertEquals(CityDress.seconds(role),clips.getAsJsonObject(prefix+"work").get("animation_length").getAsFloat(),.001F,id);
+            if(role==Archetype.CARPENTER_MASON)
+                assertEquals(.8F,clips.getAsJsonObject(prefix+"repair").get("animation_length").getAsFloat(),.001F,id);
+        }
+    }
+}

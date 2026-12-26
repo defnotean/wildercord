@@ -57,6 +57,7 @@
       "dev.wildercord.world.sites.masters.SectStoriesTest",
       "dev.wildercord.folk.KeeperPortraitsTest",
       "dev.wildercord.folk.HarborPortraitsTest",
+      "dev.wildercord.folk.CityDressGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
