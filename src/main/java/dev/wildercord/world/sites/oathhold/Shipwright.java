@@ -15,7 +15,7 @@ import static dev.wildercord.world.sites.oathhold.ShipRegister.*;
 final class Shipwright {
     private Shipwright(){}
     static final Block MAST=DARK_OAK_LOG, OAK=STRIPPED_DARK_OAK_LOG, BOARD=DARK_OAK_PLANKS;
-    static final Block ROPE=SPRUCE_FENCE, LINE=IRON_CHAIN, DECK=SPRUCE_PLANKS;
+    static final Block ROPE=SPRUCE_FENCE, LINE=DARK_OAK_FENCE, DECK=SPRUCE_PLANKS;
     static final Block RED=RED_NETHER_BRICKS, PURPLE=CONCRETE.purple();
 
     static Block wood(ShipRegister f){

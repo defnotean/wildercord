@@ -24,6 +24,26 @@ class FleetTest {
         }
     }
 
+    @Test void rigging(){
+        var east=net.minecraft.world.level.block.CrossCollisionBlock.EAST;
+        var west=net.minecraft.world.level.block.CrossCollisionBlock.WEST;
+        var test=new CivicPlan(p->p.rib(-18,10,0,17,34,0,DARK_OAK_FENCE),true);
+        for(int x=-18;x<17;x++){
+            int y=10+Math.round((x+18)*24f/35);
+            assertTrue(test.at(x,y,0).getValue(east));
+            assertTrue(test.at(x+1,y,0).getValue(west));
+        }
+        for(var f:ShipRegister.values()){
+            var p=ImperialFleet.plan(f);
+            int links=0;
+            for(int x=-57;x<=57;x++)for(int y=25;y<84;y++){
+                var b=p.at(x,y,0);
+                if(b!=null && b.is(DARK_OAK_FENCE) && b.getValue(east))links++;
+            }
+            assertTrue(links>8,"missing stays on "+f+" "+links);
+        }
+    }
+
     @Test void posts(){
         assertEquals(76,ShipCompany.ALL.size());
         for(var person:ShipCompany.ALL){

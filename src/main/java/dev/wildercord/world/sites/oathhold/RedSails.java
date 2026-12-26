@@ -97,13 +97,17 @@ final class RedSails {
         p.rib(x,top+3,0,bx,by,w,LINE);
         p.put(bx,by,w,GOLD);
         p.rib(x,low,0,x-round(reach*.86)+1,low-2,w,MAST);
-        p.rib(x+1,low,0,x+9,low+4,-8,OAK);
-        p.rib(x,top,0,x+9,low+4,-8,LINE);
-        for(int j=0;j<8;j++){
-            int end=top-round((h-4)*j/8.0);
-            for(int y=0;y<=end-low;y++)
-                p.put(x+j,low+y,-j,y==end-low?MAST:y%6==0?RED:CANVAS);
+        p.rib(x,low,0,x+9,low,-9,OAK);
+        p.rib(x,top+2,0,x+9,low+4,-9,LINE);
+        for(int j=0;j<=9;j++){
+            int end=top-round((h-4)*j/9.0);
+            for(int y=low;y<=end;y++){
+                var cloth=y==end || y==low?MAST:(y-low)%6==0 || j==9?RED:CANVAS;
+                p.put(x+j,y,-j,cloth);
+                if(j>0)p.put(x+j,y,1-j,cloth);
+            }
         }
+        p.put(x+9,low,-9,GOLD);
     }
 
     private static void cabin(Stonework p){

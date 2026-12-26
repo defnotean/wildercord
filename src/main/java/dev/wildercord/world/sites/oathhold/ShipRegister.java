@@ -55,5 +55,4 @@ enum ShipRegister {
     int z(int w){return z+turn*w;}
     int berth(){return (outer()?1:-1)*Integer.signum(z)*turn;}
     int bridge(){return outer()?60:52;}
-    int mast(){return this==GREEN_BELL?-5:-2;}
 }

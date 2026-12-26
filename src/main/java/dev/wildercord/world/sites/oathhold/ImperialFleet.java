@@ -16,7 +16,7 @@ import static dev.wildercord.world.sites.oathhold.ShipRegister.*;
 final class ImperialFleet {
     private ImperialFleet(){}
     private static final CivicPlan[] PLANS=java.util.Arrays.stream(ShipRegister.values())
-        .map(f->new CivicPlan(w->build(w.facade(0,0,0,f.turn==1?SOUTH:NORTH),f)))
+        .map(f->new CivicPlan(w->build(w.facade(0,0,0,f.turn==1?SOUTH:NORTH),f),true))
         .toArray(CivicPlan[]::new);
 
     static CivicPlan plan(ShipRegister f){return PLANS[f.ordinal()];}

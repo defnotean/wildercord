@@ -4,6 +4,9 @@ import dev.wildercord.world.dungeons.Stonework;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.function.Consumer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Compile the stonework of a landmark once. Later sectors visit only the
@@ -31,9 +34,38 @@ final class CivicPlan {
     private static int key(int x,int z){return x<<16|(z&0xffff);}
 
     CivicPlan(Consumer<Stonework> build){
+        this(build,false);
+    }
+
+    CivicPlan(Consumer<Stonework> build,boolean linkFences){
         build.accept(new Stonework(this::put,this::put));
         frozen=true;
         for(var c:columns.values())c.trim();
+        if(linkFences)joinRails();
+    }
+
+    // Structure placement suppresses neighbour updates. Connect the whole
+    // rig before clipping. A later chunk cannot see the previous one's rails.
+    private static boolean rail(BlockState state){
+        return state!=null && (state.getBlock() instanceof FenceBlock || state.is(Blocks.IRON_BARS));
+    }
+
+    private void joinRails(){
+        for(var entry:columns.int2ObjectEntrySet()){
+            int key=entry.getIntKey(),x=key>>16,z=(short)key;
+            var column=entry.getValue();
+            for(int i=0;i<column.layers.length;i++){
+                var state=column.layers[i];
+                if(!rail(state))continue;
+                for(var edge:CrossCollisionBlock.PROPERTY_BY_DIRECTION.entrySet()){
+                    var d=edge.getKey();
+                    var next=at(x+d.getStepX(),column.start+i,z+d.getStepZ());
+                    if(rail(next) || next!=null && next.isSolidRender())
+                        state=state.setValue(edge.getValue(),true);
+                }
+                column.layers[i]=state;
+            }
+        }
     }
 
     private void put(int x,int y,int z,BlockState block){

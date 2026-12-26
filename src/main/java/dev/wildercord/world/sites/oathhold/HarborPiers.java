@@ -16,7 +16,7 @@ import static dev.wildercord.world.sites.oathhold.Shipwright.*;
  * approaches to the sea gates at z = +/-120. */
 final class HarborPiers {
     private HarborPiers(){}
-    static final CivicPlan PLAN=new CivicPlan(HarborPiers::build);
+    static final CivicPlan PLAN=new CivicPlan(HarborPiers::build,true);
 
     static void place(OathholdCanvas c){
         PLAN.place(c);
