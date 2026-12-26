@@ -88,7 +88,8 @@ public enum LocalFolk {
         });
         UseEntityCallback.EVENT.register((player,level,hand,target,hit)->{
             if(!level.isClientSide() && !player.isSpectator() && hand==InteractionHand.MAIN_HAND
-                && target instanceof LivingEntity resident && player.distanceToSqr(target)<=36 && look(resident)!=NONE){
+                && target instanceof LivingEntity resident && player.distanceToSqr(target)<=36
+                && (look(resident)!=NONE || HarborPerson.look(resident)!=null)){
                 resident.setAttached(Tracking.GREETING,level.getGameTime());
             }
             return InteractionResult.PASS;

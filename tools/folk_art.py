@@ -235,3 +235,6 @@ def write(g):
     sect_class.write(g)
     import folk_inns
     folk_inns.write(g)
+    import folk_blossoms, folk_sea
+    folk_blossoms.write(g)
+    folk_sea.write(g)

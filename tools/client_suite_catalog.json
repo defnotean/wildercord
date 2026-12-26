@@ -281,6 +281,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.KeeperPortraitsTest"]
   },
+  "harbor-portraits": {
+    "description": "Three saved identities for each of six Sakura and three Brine trades, costumes and low-light detail.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.HarborPortraitsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

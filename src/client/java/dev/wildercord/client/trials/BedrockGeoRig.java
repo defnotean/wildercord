@@ -512,6 +512,8 @@ public final class BedrockGeoRig {
 		if (carried != null && node.name.startsWith("kit_") && !node.name.equals(carried)
 				&& !(node.name.equals("kit_pen") && carried.equals("kit_brush"))
 				&& !(node.name.equals("kit_spoon") && carried.equals("kit_pan"))) return;
+		// Emissive attachments retain the scene light on faces and clothes.
+		if (carried != null && node.name.startsWith("lit_")) light = 0xF000F0;
 		int color = node.name.equals(strikingPart) ? steel : tint;
 		int off = node.index * 3;
 		stack.pushPose();

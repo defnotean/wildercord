@@ -278,7 +278,7 @@ def lantern(h,x,y,z,name="lamp",glow='lantern',wood=B):
     a.box(M,x,y-1,z,.59,2.48,.62)
     a.box(wood,x,y-2.31,z,3.03,1.16,3.09)
     a.box(M,x,y-2.76,z,4.12,.48,4.1)
-    a.box(glow,x,y-4.8,z,3.29,4,3.29)
+    a.joint('lit_'+name,x,y-4.8,z).box(glow,x,y-4.8,z,3.29,4,3.29)
     for s in S:
         for t in S:a.box(wood,x+1.56*s,y-4.91,z+1.57*t,.44,4.19,.43)
     a.box(wood,x,y-6.93,z,4.12,.87,4.08)
@@ -543,9 +543,9 @@ def kilnkeeper():
                        (X-1.67*s,Y+8.97,-.78),(X-1.09*s,Y+9.76,-.76)],.77)
     a.box(M,X,Y+3.47,-1.21,1.61,1.52,1.22)
     a.box('coal',X,Y+8.2,-.71,3.29,2.95,3.31,rx=26,rz=19)
-    a.box('cinder',X-.11,Y+8.57,-1.44,3.08,2.28,2.85,rx=-18,rz=6)
+    a.joint('lit_coal',X,Y+8,0).box('cinder',X-.11,Y+8.57,-1.44,3.08,2.28,2.85,rx=-18,rz=6)
     for i in range(3):
-        a.joint('spark'+str(i),X,Y+9,-1.4).box('cinder',X-.84+i*.89,Y+9,-1.51,.63,.72,.63,rz=45)
+        a.joint('lit_spark'+str(i),X,Y+9,-1.4).box('cinder',X-.84+i*.89,Y+9,-1.51,.63,.72,.63,rz=45)
     m=Motion(p,hold(21,64,-19,out=21,roll=-17),hold(-34,79,43,out=19,reach=-18,swing=42),
              torso=(-2,-11,-3),look=(1,21,4),step=29,pace=.88,greet='wave',phase=.16)
     a=m.work(3.8)
@@ -556,7 +556,7 @@ def kilnkeeper():
     m.turn(a,'body',{.21:(-12,6,-7),.5:(3,-10,1),.81:(-13,14,6)})
     for i in range(3):
         t=.3+.157*i
-        a.move('spark'+str(i),{0:(0,0,0),t:(0,0,0),t+.13:((1-i)*3.71,6.88,1.75),
+        a.move('lit_spark'+str(i),{0:(0,0,0),t:(0,0,0),t+.13:((1-i)*3.71,6.88,1.75),
                              t+.22:((1-i)*6.22,8.7,3),t+.225:(0,0,0),1:(0,0,0)})
     m.soften(a)
     return p
@@ -590,7 +590,7 @@ def belowkeeper():
         bottle.box('glass',x,9.75,-4.7,1.86,3.58,1.71)
         bottle.box('wisp',x,9.89,-5.31,1.42,2.33,.77)
         p.motion.append(('phial'+str(j),(5,5.3,5.08),.28*j))
-    glow=p.head.joint('wisp',-5.11,30.43,.17)
+    glow=p.head.joint('lit_wisp',-5.11,30.43,.17)
     glow.path('wisp',[(-5.68,30.42,.19),(-8.21,31.17,.19),(-8.91,33.31,.2),
                       (-6.01,35.76,.31),(-5.82,37.31,.36),(-7.32,38.67,.46)],1.19)
     glow.box('glass',-7.54,32.64,.35,2.91,2.53,2.37,ry=26,rz=23)
@@ -598,7 +598,7 @@ def belowkeeper():
     for j in range(2):
         glow.box(G,-6.83+j,28.24,.34,.35,4.83,.47)
         glow.box('silver',-6.83+j,25.82-j*.38,.35,.66,2.24,.61)
-    p.motion.append(('wisp',(5.1,11,12),.3))
+    p.motion.append(('lit_wisp',(5.1,11,12),.3))
     a=p.grip[1]
     a.box('silver',X,Y+.27,0,1.03,13.01,1.04)
     a.box(B,X,Y,0,1.19,6.21,1.12)
@@ -615,7 +615,7 @@ def belowkeeper():
     m.arms(a,-1,{.21:hold(11,71,109,reach=19),.36:hold(41,79,95,reach=36,swing=14),
                  .39:hold(71,23,88,reach=43),.66:hold(47,38,76,out=25),.81:hold(34,46,91,out=51)})
     m.turn(a,'head',{.17:(-6,-21,3),.38:(-15,-14,5),.59:(16,-4,7),.82:(6,12,11)})
-    a.move('wisp',{0:(0,0,0),.28:(-2.13,.41,0),.41:(-2.58,4.91,2),.83:(-3.11,1.26,0),1:(0,0,0)})
+    a.move('lit_wisp',{0:(0,0,0),.28:(-2.13,.41,0),.41:(-2.58,4.91,2),.83:(-3.11,1.26,0),1:(0,0,0)})
     m.soften(a)
     return p
 

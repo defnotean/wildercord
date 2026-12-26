@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.folk.LocalFolk;
+import dev.wildercord.folk.HarborPerson;
+import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.town.WayfarerKeeper;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectMember;
@@ -36,17 +38,21 @@ public final class FolkPortrait {
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
         else{
-            var outfit=LocalFolk.look(entity);
-            if(outfit==LocalFolk.NONE)return;
-            boolean speaking=entity instanceof WayfarerKeeper trader && trader.isTrading();
-            snap=resident(entity,v,partial,outfit.id,"",outfit.height,outfit.seconds,
-                entity.level().getGameTime()-LocalFolk.greeting(entity)+partial,speaking);
+            var local=LocalFolk.look(entity);
+            var visitor=HarborPerson.look(entity);
+            if(local==LocalFolk.NONE && visitor==null)return;
+            boolean speaking=entity instanceof WayfarerKeeper host && host.isTrading()
+                || entity instanceof BrineMerchant trader && trader.isTrading();
+            float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+            snap=visitor==null?
+                resident(entity,v,local.id,"",local.height,local.seconds,since,speaking):
+                resident(entity,v,visitor.rig(entity.getUUID()),"",visitor.height,visitor.seconds,since,speaking);
         }
         if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
         v.setData(KEY,snap);
     }
 
-    private static Frame resident(LivingEntity person,LivingEntityRenderState v,float partial,
+    private static Frame resident(LivingEntity person,LivingEntityRenderState v,
                                   String rig,String dye,float scale,float duration,float greeting,boolean speaking){
         float age=v.ageInTicks+Math.floorMod(person.getId()*71,239);
         float seconds=duration>0?(age/20)%(duration+2.9F):0;
