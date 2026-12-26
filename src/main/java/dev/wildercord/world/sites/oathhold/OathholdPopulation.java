@@ -59,8 +59,8 @@ public final class OathholdPopulation {
 			c.spawnMob(4, 1, z + 8, AuraWorld.OATHBOUND_BASTION, z > 0 ? 180.0F : 0.0F, true);
 		}
 		for (int x : new int[]{-760, -360, 360, 760}) {
-			c.spawnMob(x, 1, -4, AuraWorld.OATHBOUND_BLADE_CHAMPION, x > 0 ? -90.0F : 90.0F, true);
-			c.spawnMob(x + 8, 1, 4, AuraWorld.OATHBOUND_HALBERDIER, x > 0 ? 90.0F : -90.0F, true);
+			c.spawnMob(x, x > 710 ? 2 : 1, -4, AuraWorld.OATHBOUND_BLADE_CHAMPION, x > 0 ? -90.0F : 90.0F, true);
+			c.spawnMob(x + 8, x > 710 ? 2 : 1, 4, AuraWorld.OATHBOUND_HALBERDIER, x > 0 ? 90.0F : -90.0F, true);
 		}
 	}
 
@@ -357,6 +357,11 @@ public final class OathholdPopulation {
 		}
 		if (minX <= 73 && maxX >= -73 && minZ <= 674 && maxZ >= 534) {
 			for (var p : ExchangeStaff.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
+		if (minX <= 884 && maxX >= 580 && minZ <= 211 && maxZ >= -211) {
+			for (var p : ShipCompany.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}

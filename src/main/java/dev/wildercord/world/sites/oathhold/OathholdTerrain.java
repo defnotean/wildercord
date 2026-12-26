@@ -99,7 +99,7 @@ public final class OathholdTerrain {
 		}
 	}
 
-	private static boolean isHarborBasinWater(int lx, int lz) {
+	public static boolean isHarborBasinWater(int lx, int lz) {
 		// Seawall & promenade along lx 500..548; north & south stone quays at |lz| >= 224; 3 finger piers protruding east
 		if (lx < 556 || lx > 948 || Math.abs(lz) > 224) return false;
 		if (Math.abs(lz) >= 210) return false;

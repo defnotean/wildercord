@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Four colossal Outer Metropolitan Landmarks at 600-950 blocks from the center:
  * Great Oathbound Tournament Colosseum & Tent Concourse (West), Bustling Imperial Harbor Quay,
- * Lighthouse & 6 Galleons (East), Grand King's Square & Exchange (South), and High Sovereign Abbey (North).
+ * Lighthouses & the six ships (East), Grand King's Square & Exchange (South), and High Sovereign Abbey (North).
  */
 public final class OathholdOuterLandmarks {
 	private OathholdOuterLandmarks() {}
@@ -73,21 +73,8 @@ public final class OathholdOuterLandmarks {
 		OathholdStreetscape.merchantWagon(c, 547, 2, -78, true, 651);
 		OathholdStreetscape.merchantWagon(c, 547, 2, 78, true, 652);
 
-		for (int pz : new int[]{-120, 0, 120}) {
-			c.fillWeatheredStone(555, -2, pz - 6, 710, 1, pz + 6);
-			c.fill(556, 1, pz - 4, 708, 1, pz + 4, OathholdCanvas.SPRUCE);
-			for (int x = 570; x <= 685; x += 24) {
-				OathholdStreetscape.ornateStreetLamp(c, x, 2, pz - 5, false);
-				OathholdStreetscape.ornateStreetLamp(c, x, 2, pz + 5, false);
-				OathholdStreetscape.cargoCluster(c, x + 6, 2, pz - 4, x + pz);
-			}
-			OathholdStreetscape.merchantWagon(c, 608, 2, pz, false, 670 + pz);
-			// Towering Timber Harbor Cargo Crane near tip of pier
-			c.fill(694, 2, pz - 1, 695, 15, pz - 1, OathholdCanvas.DARK_OAK_LOG);
-			c.fill(694, 14, pz - 1, 704, 14, pz - 1, OathholdCanvas.DARK_OAK);
-			c.fill(703, 9, pz - 1, 703, 13, pz - 1, OathholdCanvas.CHAIN);
-			c.fill(702, 7, pz - 2, 704, 8, pz, OathholdCanvas.SPRUCE);
-		}
+		HarborPiers.place(c);
+		ImperialFleet.place(c);
 
 		// Admiralty Harbor Guildhall + Dockside Harbor Tavern & patio tables
 		OathholdBuildings.build(c, 0, 504, -24, 534, 24, 3,
@@ -107,11 +94,6 @@ public final class OathholdOuterLandmarks {
 		buildHarborLighthouse(c, 840, -16);
 		buildHarborLighthouse(c, 928, -158);
 
-		// Six 3-Mast Sailing Galleons with Emerald-Cross white sails moored across Harbor Basin!
-		int[][] galleons = {{626, -58}, {626, 58}, {760, -58}, {760, 58}, {844, -150}, {844, 150}};
-		for (int[] g : galleons) {
-			buildGalleon(c, g[0], g[1]);
-		}
 	}
 
 	private static void buildHarborLighthouse(OathholdCanvas c, int lhx, int lhz) {
@@ -139,68 +121,6 @@ public final class OathholdOuterLandmarks {
 		c.fill(lhx - 1, 46, lhz - 1, lhx + 1, 49, lhz + 1, OathholdCanvas.OCHRE_LIGHT);
 		c.ribbedDome(lhx, 51, lhz, 5, 5, OathholdCanvas.GOLD, OathholdCanvas.RAW_GOLD, OathholdCanvas.GOLD);
 		c.flagPennant(lhx, 57, lhz);
-	}
-
-	private static void buildGalleon(OathholdCanvas c, int cx, int cz) {
-		if (!c.intersects(cx - 28, cz - 14, cx + 30, cz + 14)) return;
-		BlockState hull = OathholdCanvas.DARK_OAK;
-		BlockState trim = OathholdCanvas.SPRUCE_LOG;
-		BlockState deck = OathholdCanvas.SPRUCE;
-		BlockState mast = OathholdCanvas.DARK_OAK_LOG;
-		BlockState sailWhite = Blocks.WOOL.white().defaultBlockState();
-		BlockState sailGreen = Blocks.WOOL.green().defaultBlockState();
-
-		for (int dx = -22; dx <= 22; dx++) {
-			int halfBeam = Math.max(1, (int) Math.round(7.5 * Math.sqrt(Math.max(0.0, 1.0 - (dx * dx) / 505.0))));
-			for (int dz = -halfBeam; dz <= halfBeam; dz++) {
-				for (int dy = -3; dy <= 3; dy++) {
-					boolean edge = Math.abs(dz) >= halfBeam - 1 || dy <= -2 || Math.abs(dx) >= 20;
-					if (edge) {
-						c.set(cx + dx, dy, cz + dz, dy == 3 ? trim : hull);
-					} else if (dy == 1) {
-						c.set(cx + dx, dy, cz + dz, deck);
-					} else if (dy > 1) {
-						c.set(cx + dx, dy, cz + dz, OathholdCanvas.AIR);
-					}
-				}
-			}
-		}
-		// Tiered sterncastle with cabin windows + forecastle + bowsprit
-		c.fill(cx - 21, 4, cz - 5, cx - 10, 7, cz + 5, hull);
-		c.fill(cx - 20, 8, cz - 4, cx - 11, 8, cz + 4, deck);
-		c.set(cx - 21, 6, cz - 2, OathholdCanvas.OCHRE_LIGHT);
-		c.set(cx - 21, 6, cz + 2, OathholdCanvas.OCHRE_LIGHT);
-		c.fill(cx + 12, 4, cz - 4, cx + 19, 5, cz + 4, hull);
-		c.fill(cx + 13, 6, cz - 3, cx + 18, 6, cz + 3, deck);
-		c.fill(cx + 21, 5, cz, cx + 29, 5, cz, mast);
-		c.chest(cx - 14, 2, cz, Direction.EAST, OathholdSites.LOOT_MARKET, cx * 5L + cz);
-
-		// 3 Masts (Mizzen, Main at cx-2 preserving DARK_OAK_LOG probe at (758, by+18, -58), Foremast) with Emerald Cross Sails
-		int[][] masts = {{cx - 14, 22, 4}, {cx - 2, 30, 7}, {cx + 10, 25, 6}};
-		for (int[] m : masts) {
-			int mx = m[0], topH = m[1], halfW = m[2];
-			c.fill(mx, 2, cz, mx, topH, cz, mast);
-			// Lower course sail + Upper topsail emblazoned with Emerald Cross
-			int[][] tiers = (mx == cx - 14)
-				? new int[][]{{11, 19, 4}}
-				: new int[][]{{8, 16, halfW}, {18, topH - 3, Math.max(4, halfW - 1)}};
-			for (int[] t : tiers) {
-				int sy0 = t[0], sy1 = t[1], hw = t[2];
-				int midY = (sy0 + sy1) / 2;
-				for (int sy = sy0; sy <= sy1; sy++) {
-					int bulge = (sy > sy0 + 1 && sy < sy1 - 1) ? 2 : 1;
-					for (int sz = cz - hw; sz <= cz + hw; sz++) {
-						boolean inCross = (Math.abs(sz - cz) <= 1 && Math.abs(sy - midY) <= 3)
-							|| (sy == midY && Math.abs(sz - cz) <= Math.max(2, hw - 2));
-						c.set(mx + bulge, sy, sz, inCross ? sailGreen : sailWhite);
-					}
-				}
-			}
-			c.flagPennant(mx, topH, cz);
-		}
-		c.set(cx - 19, 9, cz - 3, OathholdCanvas.LANTERN);
-		c.set(cx - 19, 9, cz + 3, OathholdCanvas.LANTERN);
-		c.set(cx + 16, 7, cz, OathholdCanvas.LANTERN);
 	}
 
 	private static void buildKingsExchangeSquare(OathholdCanvas c) {

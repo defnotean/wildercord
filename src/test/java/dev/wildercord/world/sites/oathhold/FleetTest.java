@@ -1,0 +1,78 @@
+package dev.wildercord.world.sites.oathhold;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import static net.minecraft.world.level.block.Blocks.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FleetTest {
+    @BeforeAll static void init(){
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+
+    private static void clear(ShipRegister f,int x,int y,int z){
+        var p=ImperialFleet.plan(f);
+        var below=p.at(f.turn*x,y,f.turn*z);
+        assertTrue(below!=null && !below.isAir(),"no floor "+f+" "+x+" "+y+" "+z);
+        for(int v=1;v<=3;v++){
+            var b=p.at(x*f.turn,y+v,z*f.turn);
+            assertTrue(b==null || b.isAir(),"closed at "+f+" "+x+","+(y+v)+","+z+" by "+b);
+        }
+    }
+
+    @Test void posts(){
+        assertEquals(76,ShipCompany.ALL.size());
+        for(var person:ShipCompany.ALL){
+            var f=java.util.Arrays.stream(ShipRegister.values())
+                .min(java.util.Comparator.comparingInt(s->Math.abs(person.lx()-s.x)+Math.abs(person.lz()-s.z))).orElseThrow();
+            clear(f,(person.lx()-f.x)*f.turn,person.ly()-1,(person.lz()-f.z)*f.turn);
+        }
+    }
+    @Test void flightDecks(){
+        for(var f:ShipRegister.values()){
+            for(int s:new int[]{-1,1}){
+                for(int i=0;i<4;i++)for(int z=4;z<=5;z++)clear(f,-16+4*i,1,z*s);
+                for(int y=f.deck;y<=f.stern;y++)clear(f,-17+(f.stern-y),y,s*6);
+                for(int y=f.deck;y<=f.bow;y++)clear(f,18-(f.bow-y),y,s*6);
+                clear(f,-18,f.stern,s*6);
+                clear(f,19,f.bow,s*6);
+            }
+            clear(f,-14*f.turn,1,0);
+            clear(f,-12,f.deck,2);
+            clear(f,16,1,-2);
+            for(int i=1;i<=f.deck;i++)clear(f,i,i,0);
+            for(int i=f.beam-3;i<=f.bridge();i++){
+                int y=Math.min(f.deck,Math.max(1,f.deck+6+f.beam-i));
+                clear(f,6,y,i*f.berth());
+            }
+        }
+    }
+
+    @Test void berthsAndChannels(){
+        var pier=HarborPiers.PLAN;
+        for(int start:new int[]{729,798,879}){
+            for(int x=start-5;x<=start+5;x++)for(int z=-7;z<=7;z++){
+                assertTrue(OathholdTerrain.isHarborBasinWater(x,z));
+                for(int y=-2;y<4;y++)assertNull(pier.at(x,y,z),"blocked at "+x+" "+z+" "+y);
+            }
+        }
+        var ships=new java.util.HashSet<String>();
+        var people=OathholdPopulation.sampleAllPlannedCitizens();
+        for(var p:ShipCompany.ALL)assertTrue(people.contains(p));
+        for(var f:ShipRegister.values()){
+            int[] limits=ImperialFleet.plan(f).bounds();
+            assertTrue(limits[0]>=-65 && limits[2]<=65 && limits[1]>=-62 && limits[3]<=62);
+            assertTrue(ships.add(f.name));
+            assertTrue(ships.add(f.log.get(0)));
+            assertTrue(ships.add(f.order));
+            var deck=pier.at(f.x(6),1,f.z(f.berth()*f.bridge()));
+            assertTrue(deck!=null && !deck.isAir());
+        }
+        var hart=ShipRegister.PEARL_HART;
+        assertTrue(ImperialFleet.plan(hart).at(-2,18,0).is(DARK_OAK_LOG));
+    }
+}
