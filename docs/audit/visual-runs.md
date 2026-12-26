@@ -470,3 +470,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `5532dd51c6245a8d023063518d24d611be364b2f` | order-drill | passed | 211 | `104312aa-5040-4271-a7d4-2e168019b570` |
 | `c1863a3b0122ec3b3889d8beadd58a624d34cbb0` | order-drill | passed | 211 | `787649ae-6e59-41d7-a9d6-7b17c92baa1d` |
 | `c1863a3b0122ec3b3889d8beadd58a624d34cbb0` | citadel-walk | passed | 122 | `24d3b964-c40d-4f39-b0ee-c2226dcc6645` |
+| `4c6bb078577400e71daec602e2c0ce55e44cd20e` | paddock-walk | failed | 37 | `b4b35d84-0ae5-40ae-ae55-1a3412e503d6` |
+| `4c6bb078577400e71daec602e2c0ce55e44cd20e` | tournament-round | passed | 78 | `8c50bd79-55b5-4b0a-83c6-e1fcae7785ed` |
+| `4c6bb078577400e71daec602e2c0ce55e44cd20e` | tournament-walk | passed | 130 | `f1f1be93-c6a2-432d-a141-2b314f2b8697` |
+| `c3b51664e6decff8dd575801b15517481e0ef020` | paddock-walk | passed | 68 | `b1f2cbee-2c3f-48a3-b98b-4701b4bf64e8` |
+| `c3b51664e6decff8dd575801b15517481e0ef020` | tournament-round | passed | 79 | `7a63fdb6-563c-464a-befd-01688b9385b8` |
