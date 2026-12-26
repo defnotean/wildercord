@@ -57,7 +57,7 @@ final class WardStreets {
             int seed=OathholdOrigin.hash(x,3+i,z);
             var roof=STYLES[(seed/3+i)%STYLES.length];
             var home=new House(7,court||manor?5:6,2+seed%3,type,roof,
-                (court?-row:row)>0?SOUTH:NORTH);
+                (court?-row:row)>0?SOUTH:NORTH,OathholdOrigin.hash(x,195+i,z)<59);
             var trade=i==0?Trade.forOffice(OathholdPopulation.quadrantMerchant(b.east(),b.north(),roll))
                 :i==result.length-1?Trade.forOffice(OathholdPopulation.quadrantSecondary(b.east(),b.north(),roll))
                 :Trade.neighborhood(type,seed+i);
@@ -81,7 +81,10 @@ final class WardStreets {
                 OathholdBuildings.place(c,b.cx(),1,b.cz()-10*b.front(),fallback,Trade.CURIO,b.roll());
             }
         }
-        for(Address address:addresses(b))address.place(c);
+        var homes=addresses(b);
+        for(Address address:homes)address.place(c);
+        var crossing=GalleryLink.forBlock(b,homes);
+        if(crossing!=null)crossing.place(c);
     }
 
     private static void curb(Stonework p){

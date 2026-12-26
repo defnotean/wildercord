@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 public final class WardWalkTest extends OathholdWalk {
     private void streets(){
         var route=new CityFootpath(level,169,-89,7,105,201).from(8,0,104);
-        int beds=0,people=0,shops=0,doors=0;
+        int beds=0,people=0,shops=0,doors=0,attics=0,links=0;
         for(var point:WardSurvey.route()){
             int x=point.x(),y=point.y(),z=point.z();
             switch(point.kind()){
@@ -21,6 +21,14 @@ public final class WardWalkTest extends OathholdWalk {
                 case SHOP -> {
                     route.steps(x,y-1,z);
                     shops++;
+                }
+                case LINK -> {
+                    route.steps(x,y-1,z);
+                    links++;
+                }
+                case ATTIC -> {
+                    route.steps(x,y-1,z);
+                    attics++;
                 }
                 case PERSON -> {
                     route.steps(x,y-1,z);
@@ -35,8 +43,9 @@ public final class WardWalkTest extends OathholdWalk {
         }
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-90,0,5),pos(107,41,202))).size();
         check(shops==40 && doors==4 && people==74 && beds>=62,"incomplete district "+shops+" / "+doors+" / "+people+" / "+beds);
+        check(attics>10 && links>=13,"lost roof or link");
         check(n==people,"census "+people+" found "+n);
-        System.out.println("WARD WALK 16 blocks, "+shops+" shops with "+beds+" loft beds, "+doors+" original entrances, "+n+" people");
+        System.out.println("WARD WALK 16 blocks, "+shops+" shops with "+beds+" loft beds, "+doors+" original entrances, "+n+" people, "+attics+" roof rooms and "+links/13+" crossings");
     }
 
     @Override protected void record(){

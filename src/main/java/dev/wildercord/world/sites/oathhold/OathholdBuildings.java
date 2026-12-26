@@ -47,7 +47,10 @@ public final class OathholdBuildings {
     }
 
     enum Roof { GABLE, BOW, CROSS, STEPPED }
-    record House(int r,int d,int floors,Theme theme,Roof roof,Direction front){
+    record House(int r,int d,int floors,Theme theme,Roof roof,Direction front,boolean attic){
+        House(int r,int d,int floors,Theme theme,Roof roof,Direction front){
+            this(r,d,floors,theme,roof,front,false);
+        }
         int step(){return -r+2;}
         int pillowX(){return Math.min(4,r-3);}
         int pillowZ(){return -Math.min(3,d-2);}
@@ -58,7 +61,7 @@ public final class OathholdBuildings {
         int dz(int u,int v){return v*front.getStepZ()-u*front.getStepX();}
         int top(){return 5*floors;}
         CivicPlan plan(){return HOMES.computeIfAbsent(this,k->new CivicPlan(b->
-            TownFrame.build(b.facade(0,0,0,k.front()),k)));}
+            TownFrame.build(b.facade(0,0,0,k.front()),k),k.attic()));}
     }
 
     record Shop(int r,int d,Trade trade,Direction front){

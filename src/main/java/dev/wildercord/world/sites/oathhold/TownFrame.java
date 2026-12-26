@@ -63,7 +63,8 @@ final class TownFrame {
             p.put(s*w,1,t*d,f.foot);
             for(int y=5;y<peak;y+=5)p.put(s*w,y,t*d,f.belt);
         }
-        roof(p,h,f);
+        if(h.attic())Roofwork.draw(p.facade(0,peak,0,SOUTH),h);
+        else roof(p,h,f);
         rooms(p,h,f);
         staircase(p,h);
     }
@@ -284,7 +285,8 @@ final class TownFrame {
             p.put(x+1,y+2,b-1,POTTED_POPPY);
             p.across(x,y+3,b-1,x+1,BEAM);
             p.put(x-1,y+1,b,CRAFTING_TABLE);
-            p.across(1,y+1,b+1,w-2,floor%2==0?CARPET.red():CARPET.blue());
+            if(floor==1 && w==7)p.across(1,y,b+1,w-2,WOOL.blue());
+            else p.across(1,y+1,b+1,w-2,floor%2==0?CARPET.red():CARPET.blue());
             if(open){
                 p.across(1,y+1,1,w-2,SPRUCE_PLANKS);
                 p.put(1,y+2,1,LANTERN);
@@ -307,8 +309,8 @@ final class TownFrame {
 
     private static void staircase(Stonework p,House h){
         // One flight per floor. Start at +3, land at -2. A flight
-        // overhead leaves four blocks of headroom on the flight below it.
-        for(int k=0;k<h.floors()-1;k++){
+        // overhead leaves three blocks of headroom on the flight below it.
+        for(int k=0;k<h.floors()-(h.attic()?0:1);k++){
             int y=k*5;
             for(int i=0;i<h.width();i++){
                 int x=h.step()+i;
@@ -316,6 +318,7 @@ final class TownFrame {
                 p.box(x,y+1,4,x,y+3,4,AIR);
                 for(int j=0;j<5;j++){
                     int z=3-j,top=y+1+j;
+                    p.put(x,top-1,z,JOIST);
                     p.stair(x,top,z,SPRUCE_STAIRS,NORTH);
                     p.box(x,top+1,z,x,top+4,z,AIR);
                 }

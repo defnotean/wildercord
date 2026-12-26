@@ -43,7 +43,7 @@ public final class WardSurvey {
         }
     }
 
-    public enum Kind { BED, PERSON, SHOP, DOOR }
+    public enum Kind { BED, PERSON, SHOP, DOOR, ATTIC, LINK }
     public record Stop(int x,int y,int z,Kind kind){}
 
     public static List<Stop> route(){
@@ -63,10 +63,15 @@ public final class WardSurvey {
                 }
                 list.add(new Stop(s.dx()+b.left()+x,2,s.dz()+b.back()+z,Kind.DOOR));
             }
-            for(var home:WardStreets.addresses(b)){
+            var homes=WardStreets.addresses(b);
+            var cross=GalleryLink.forBlock(b,homes);
+            if(cross!=null)for(int u=-6;u<=6;u++)
+                list.add(new Stop(cross.x()+u+s.dx(),7,cross.z()+s.dz(),Kind.LINK));
+            for(var home:homes){
                 int x=s.dx()+home.x(),z=s.dz()+home.z();
                 list.add(new Stop(x,2,z,Kind.SHOP));
                 var house=home.house();
+                if(house.attic())list.add(new Stop(x,2+house.top(),z,Kind.ATTIC));
                 for(int i=1;i<house.floors();i++){
                     list.add(new Stop(x+house.turn()*house.pillowX(),2+5*i,z+house.turn()*house.pillowZ(),Kind.BED));
                 }
