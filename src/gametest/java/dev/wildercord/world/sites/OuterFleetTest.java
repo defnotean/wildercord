@@ -6,6 +6,7 @@ public final class OuterFleetTest extends FleetWalk {
         for(int s:new int[]{-1,1}){
             var route=new CityFootpath(level,169,742,-225,946,225).from(744,1,215*s);
             route.steps(942,1,215*s);
+            check(at(s<0?842:854,3,209*s).is(net.minecraft.world.level.block.Blocks.LANTERN),"quay lights "+s);
             if(s<0)vessel(route,844,-150,-1,12,8,16,13);
             else vessel(route,844,150,1,9,5,8,8);
         }

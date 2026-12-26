@@ -57,6 +57,16 @@ class FleetTest {
         for(var f:ShipRegister.values()){
             var p=ImperialFleet.plan(f);
             int center=ShipColours.pile(f);
+            assertEquals(switch(f){
+                case SUN_CROWN, SCARLET_KITE -> 18;
+                case PEARL_HART, GREEN_BELL -> 27;
+                case TWILIGHT_SCHOOL, FIRE_SALT -> 199;
+            },Math.abs(f.z(center*f.berth())));
+            for(int u=4;u<=8;u++){
+                int z=f.z(f.berth()*(f.bridge()-(f.outer()?1:0)));
+                var lamp=HarborPiers.PLAN.at(f.x(u),3,z);
+                assertFalse(lamp!=null && lamp.is(LANTERN),"quay light in gangway "+f);
+            }
             for(int i=center-3;i<=center+3;i++)for(int x=4;x<=8;x++){
                 clear(f,x,1,i*f.berth());
                 var b=p.at(x*f.turn,5,i*f.berth()*f.turn);

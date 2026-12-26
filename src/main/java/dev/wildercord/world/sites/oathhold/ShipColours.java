@@ -14,7 +14,7 @@ import static dev.wildercord.world.sites.oathhold.Shipwright.*;
  * At the signal house the last four spans belong to the hall. */
 final class ShipColours {
     private ShipColours(){}
-    static int pile(ShipRegister ship){return ship.outer()?49:ship.x==766?31:40;}
+    static int pile(ShipRegister ship){return ship.outer()?49:ship.x(6)==SignalHouse.X?31:40;}
     static void place(Stonework local,ShipRegister ship){
         int d=ship.berth(),stop=pile(ship);
         var p=local.facade(6,0,d*stop,d>0?SOUTH:NORTH);

@@ -79,8 +79,11 @@ final class HarborPiers {
                 q.put(x,1,s,(x%8==0)?LIT:GOLD);
                 q.put(x,1,10*s,TEAL);
                 if(x>=556 && x%12==0){
-                    q.post(x,-7,-s,2,MAST);
-                    q.put(x,3,-s,LANTERN);
+                    // The outer gangways replace columns up to x=840 and 852.
+                    // Give the last quay light its own pile off the walking line.
+                    int pile=x==(s<0?840:852)?x+2:x;
+                    q.post(pile,-7,-s,2,MAST);
+                    q.put(pile,3,-s,LANTERN);
                 }
                 if(x%16==7)flambeau(q,x,2,s*10);
                 if(x%14==7)for(int j=2;j<=6;j++)
@@ -110,7 +113,7 @@ final class HarborPiers {
                 else p.put(x,h,z,u==4?BOARD:x%5==0?BIRCH_PLANKS:DECK);
                 if(u==6){
                     p.put(x,h+1,z,DARK_OAK_FENCE);
-                    if(j>16 && x%8==0 || j==13){
+                    if(j>16 && x%8==0 && x!=768 || j==13){
                         p.box(x-1,-7,z-1,x+1,h+1,z+1,MAST);
                         p.put(x,h+2,z,LANTERN);
                     }
