@@ -202,7 +202,6 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 				set(level, clip, n < 18 ? CRACKED_BRICK : n < 40 ? MOSSY_BRICK : TILE, x, y, z);
 			}
 		}
-		for (int y = DECK + 1; y <= s; y++) set(level, clip, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH), 17, y, 24);
 		// The tower floor: a flagged court at the ground, open over the shaft, packed under its outer ring.
 		for (int x = 14; x <= 20; x++) for (int z = 22; z <= 28; z++) {
 			boolean inner = x >= 16 && x <= 18 && z >= 24 && z <= 26;
@@ -233,9 +232,16 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 		// The bell beam over the shaft and the old bell hung from it.
 		fill(level, clip, 15, s + 4, 25, 19, s + 4, 25, POLISHED);
 		set(level, clip, Blocks.BELL.defaultBlockState().setValue(BellBlock.FACING, Direction.EAST).setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING), 17, s + 3, 25);
-		set(level, clip, Blocks.COBWEB.defaultBlockState(), 16, s + 1, 26);
-		set(level, clip, Blocks.COBWEB.defaultBlockState(), 18, s + 1, 26);
-		set(level, clip, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 17, s + 2, 27);
+		// Give the door its full headroom and the top rung a side landing.
+		// Lay the ladder last so the flagstones cannot erase its upper end.
+		set(level, clip, CHISELED, 19, s + 3, 25);
+		set(level, clip, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 19, s + 2, 25);
+		for (int x : new int[]{16,18}) {
+			fill(level, clip, x, s, 24, x, s, 26, POLISHED);
+			set(level, clip, AIR, x, s + 1, 26);
+		}
+		set(level, clip, CHISELED, 17, s, 26);
+		for (int y = DECK + 1; y <= s + 1; y++) set(level, clip, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH), 17, y, 24);
 		// A flagged approach south from the door.
 		for (int x = 16; x <= 18; x++) for (int z = 28; z <= 31; z++) {
 			int n = noise(x, s, z);

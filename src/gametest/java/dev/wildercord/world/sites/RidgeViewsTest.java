@@ -100,7 +100,12 @@ public final class RidgeViewsTest extends BuildingGallery {
                     check(at(17,h,24).canSurvive(level,point(17,h,24)),"ladder backing at "+h);
                     open(17,h,25);
                 }
+                block(17,s+1,24,LADDER);
                 open(17,s+1,27);
+                for(int x:new int[]{16,18})for(int z=24;z<=26;z++){
+                    check(at(x,s,z).isSolid(),"missing shaft landing");
+                    open(x,s+1,z);
+                }
             });
             view("beam",14,s+3,34,17,s+3,25);
             view("climb",17,7,26,17,16,24);
