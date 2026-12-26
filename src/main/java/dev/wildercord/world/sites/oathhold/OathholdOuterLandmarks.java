@@ -14,6 +14,7 @@ public final class OathholdOuterLandmarks {
 		buildImperialHarbor(c);
 		buildKingsExchangeSquare(c);
 		buildSovereignAbbey(c);
+		HighStreet.place(c);
 	}
 
 	private static void buildColosseum(OathholdCanvas c) {

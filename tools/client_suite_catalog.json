@@ -713,6 +713,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.StreetPlayersTest"]
   },
+  "high-street": {
+    "description": "Visit all four trades by the Abbey and Exchange. Reach 57 posts, their ledgers and both sides of the mill gallery.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HighStreetWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
