@@ -39,6 +39,7 @@ public final class OathholdOuterLandmarks {
 		FishingFleet.place(c);
         SignalHouse.place(c);
         BoatChapel.place(c);
+        WindStreet.place(c);
 	}
 
 	private static void buildKingsExchangeSquare(OathholdCanvas c) {

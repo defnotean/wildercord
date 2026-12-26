@@ -390,6 +390,11 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
+		if (minX <= 946 && maxX >= 925 && ((minZ <= -230 && maxZ >= -284) || (minZ <= 284 && maxZ >= 230))) {
+			for (var p : WindHands.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
 		if (minX<=923 && maxX>=483 && ((minZ<=-222 && maxZ>=-288) || (minZ<=288 && maxZ>=222))) {
 			for (var p : BerthFolk.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
