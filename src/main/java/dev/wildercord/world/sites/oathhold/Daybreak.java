@@ -1,0 +1,156 @@
+package dev.wildercord.world.sites.oathhold;
+
+import com.mojang.serialization.Codec;
+import dev.wildercord.Wildercord;
+import dev.wildercord.compat.McEntities;
+import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import static net.minecraft.world.level.block.Blocks.*;
+
+/** The testimony in the harbour belongs to each listener. The arms are
+ * driven by world time. A player may walk away and complete a call later,
+ * even in another Oathhold. No timed input is necessary. */
+public final class Daybreak {
+    private Daybreak(){}
+    private static final class Data {
+        static final AttachmentType<Integer> BOOK=AttachmentRegistry.create(Wildercord.id("buy_the_morning"),
+            b->b.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.targetOnly()));
+        static final AttachmentType<Long> SCRATCH=AttachmentRegistry.create(Wildercord.id("rusk"),
+            b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
+        static void init(){}
+    }
+    public static final int CALL=4,WAKE=8,PATCH=16;
+    public static final int BEAT=54,PAUSE=87,TURN=BEAT*4+PAUSE;
+    private static final int[] SIGNS={0,2,0,1};
+    private static final String[] LABEL={"Left","Both","Right"};
+    private static final List<String> WITNESSES=List.of(
+        "One. We hauled seven people through the skylight. Two of them are still passing a hat for the girl at the bells.",
+        "Two. The kettle floated off the stove. There was ice in the cups by the time the boat arrived.",
+        "Three. They said the man in grey stole a page from the harbour register. Ask the four ward posts what was written on it.",
+        "Seven. I went back because a dog was barking. The rest of her blanket was hanging from a peach tree.",
+        "Four. The boy came down through a window with a lamp key in his teeth. Never saw a swimmer go so fast.",
+        "Five. The east lamp in the windows of the peach house. It looked as if the sun had come up on the roof.",
+        "Six. The tower answered once for each boat that came in. At the end they rang twice. One more boat, one more child."
+    );
+    static void init(){Data.init();}
+    public static long wag(Player p){return p.getAttachedOrElse(Data.SCRATCH,-8192L);}
+    public static int pages(Player p){return p.getAttachedOrElse(Data.BOOK,0);}
+    static void write(ServerPlayer p,int bits){p.setAttached(Data.BOOK,bits);}
+    public static int shown(long time){
+        int phase=Math.floorMod(time,TURN);
+        return phase<4*BEAT?SIGNS[phase/BEAT]:-1;
+    }
+    public static boolean arm(long time,int side){
+        int k=shown(time);
+        return k==1 || k==(side<0?0:2);
+    }
+
+    static int press(int pages,int key){
+        int i=pages&7;
+        if((pages&CALL)!=0 || key<0 || key>2)return pages;
+        return (pages&~7)|(key==SIGNS[i]?i+1:0);
+    }
+    static String next(int book){
+        if((book&CALL)==0)return "East pier. Watch the striped arms between the Pearl Hart and Green Bell. Repeat the four lifts on the three stone keys by Kit's book.";
+        if((book&WAKE)==0)return "Walk east past the lighthouse. At the seven gold boats, touch the dark stone below the unlit one.";
+        if((book&PATCH)==0)return "Across the pier from the lanterns, touch the stone paw beneath the black dog.";
+        return "Take the scrap to Sen's winter garden, just east of the abbey. Bring one white wool for the torn blanket.";
+    }
+    static int trail(ServerPlayer p){
+        var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);
+        String note=next(pages(p));
+        String place="";
+        if(city!=null){
+            int bits=pages(p);
+            int x=(bits&CALL)==0?760:(bits&WAKE)==0?920:(bits&PATCH)==0?923:87;
+            int z=(bits&CALL)==0?-4:(bits&WAKE)==0?-5:(bits&PATCH)==0?4:-576;
+            place="  ("+(x+city.originX())+", "+(z+city.originZ())+")";
+        }
+        say(p,"Buy Back the Morning   ·   "+note+place);
+        return 1;
+    }
+    static void say(ServerPlayer p,String text){
+        p.sendSystemMessage(Component.literal(text).withStyle(ChatFormatting.GOLD));
+    }
+
+    static InteractionResult harbor(ServerPlayer p,BlockPos pos){
+        if(!p.getMainHandItem().isEmpty() || p.isSpectator() || !p.isAlive() ||
+                !pos.closerToCenterThan(p.position(),5.5))return InteractionResult.PASS;
+        var city=OathholdLaw.findContainingCity(p.level(),pos).orElse(null);
+        if(city==null || pos.getY()!=city.baseY()+2)return InteractionResult.PASS;
+        var level=p.level();
+        int x=pos.getX()-city.originX(),z=pos.getZ()-city.originZ(),book=pages(p);
+        if(x==923 && z==4 && level.getBlockState(pos).is(CHISELED_QUARTZ_BLOCK)
+                && level.getBlockState(pos.below()).is(RoyalMasonry.BRASS)){
+            long now=level.getGameTime();
+            if(now-wag(p)>=0 && now-wag(p)<28)return InteractionResult.SUCCESS;
+            p.setAttached(Data.SCRATCH,now);
+            if((book&WAKE)!=0 && (book&PATCH)==0){
+                write(p,book|PATCH);
+                say(p,"Rusk puts a damp scrap of blanket on your knee. There's a red stitch in the corner. You press it between the pages of your journal.");
+                p.giveExperiencePoints(26);
+                level.playSound(null,pos,SoundEvents.ITEM_PICKUP,SoundSource.NEUTRAL,.52F,.78F);
+                trail(p);
+            }else{
+                level.sendParticles(ParticleTypes.HEART,pos.getX()+.5,pos.getY()+2.32,pos.getZ()+.5,2,.19,.034,.21,.021);
+                say(p,(book&WAKE)==0?"Rusk leans against you and watches the one dark boat.":"Rusk beats time against the bench with his tail.");
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if(z==-4 && x>=759 && x<=761 && level.getBlockState(pos).is(CHISELED_QUARTZ_BLOCK)
+                && level.getBlockState(pos.below()).is(RoyalMasonry.BRASS)){
+            if((book&CALL)!=0){trail(p);return InteractionResult.SUCCESS;}
+            int key=761-x,after=press(book,key);
+            int n=after&7;
+            write(p,after);
+            level.playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,.53F,n==0?.53F:.827F+key*.155F);
+            if(n==4){
+                level.sendParticles(ParticleTypes.END_ROD,pos.getX()+.5,pos.getY()+1.2,pos.getZ()+.5,22,.53,.27,.35,.036);
+                p.giveExperiencePoints(51);
+                McEntities.placeItemBackInInventory(p,new ItemStack(Items.SEA_LANTERN,7));
+                say(p,"Kit   ·   Left, right, left, both. That's what I sent. Someone still alive. Bring a boat.");
+                trail(p);
+            }else if(n>0){
+                p.sendOverlayMessage(Component.literal(LABEL[key]+"  ·  "+n+" of 4   ·   "+LABEL[SIGNS[n]]+" next")
+                    .withStyle(ChatFormatting.AQUA));
+            }else say(p,"Both arms rest between calls. Start on the left. The far stone is left, the middle calls both and the near one is right.");
+            return InteractionResult.SUCCESS;
+        }
+        if(z!=-5 || x<914 || x>926 || x%2!=0 || !level.getBlockState(pos).is(GILDED_BLACKSTONE)
+                || !level.getBlockState(pos.above()).is(QUARTZ_BRICKS))return InteractionResult.PASS;
+        int n=(x-914)/2;
+        boolean missing=x==BoatChapel.X;
+        if(!missing || (book&WAKE)!=0){
+            say(p,"Paper Boats   ·   "+WITNESSES.get(n));
+            if(missing)trail(p);
+            return InteractionResult.SUCCESS;
+        }
+        if((book&CALL)==0){
+            say(p,"Jo   ·   They've waited a long time to hear a boy from the signal house call them home.");
+            trail(p);
+            return InteractionResult.SUCCESS;
+        }
+        write(p,book|WAKE);
+        p.giveExperiencePoints(72);
+        McEntities.placeItemBackInInventory(p,new ItemStack(Items.HEART_OF_THE_SEA));
+        level.playSound(null,pos,SoundEvents.BELL_RESONATE,SoundSource.BLOCKS,.8F,1.22F);
+        level.sendParticles(ParticleTypes.FLAME,pos.getX()+.5,pos.getY()+2.18,pos.getZ()+.5,16,.18,.19,.16,.011);
+        say(p,"Jo   ·   "+WITNESSES.get(n)+"\nA black dog lifts his head when he hears the bell.");
+        trail(p);
+        return InteractionResult.SUCCESS;
+    }
+}

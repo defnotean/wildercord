@@ -656,10 +656,12 @@ public final class OathholdQuests {
 							? "IMPRISONED (" + Math.max(1L, (OathholdJustice.remainingSentenceTicks(p) + 19L) / 20L) + "s remaining)"
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
-						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p))
+						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
+                        + "\nBuy Back the Morning   ·   /adventurer morning")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})
+			.then(literal("morning").executes(ctx -> Daybreak.trail(ctx.getSource().getPlayerOrException())))
 			.then(literal("supper").executes(ctx -> SupperBook.directions(ctx.getSource().getPlayerOrException())))
 			.then(literal("post").executes(ctx -> HighLetters.directions(ctx.getSource().getPlayerOrException())))
 			.then(literal("abandon").executes(ctx -> {

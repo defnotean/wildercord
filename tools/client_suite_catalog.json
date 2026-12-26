@@ -785,6 +785,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SupperWalkTest"]
   },
+  "signal-walk": {
+    "description": "Replay the distress call, light seven paper boats, follow Rusk and walk all three decks.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SignalWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
