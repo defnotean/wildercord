@@ -29,7 +29,7 @@ import java.util.Optional;
 public final class VenomZigguratPiece extends WildsPiece {
 	/** The plaza around the ziggurat. */
 	static final int MARGIN = 6;
-	public VenomZigguratPiece(int x, int z, Direction facing) { super(WildsSites.VENOM_ZIGGURAT, x, z, 23, 22, 23, facing, MARGIN); }
+	public VenomZigguratPiece(int x, int z, Direction facing) { super(WildsSites.VENOM_ZIGGURAT, x, z, 23, 39, 23, facing, MARGIN); }
 	public VenomZigguratPiece(CompoundTag tag) { super(WildsSites.VENOM_ZIGGURAT, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return surface(c, new VenomZigguratPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 5);
@@ -48,7 +48,7 @@ public final class VenomZigguratPiece extends WildsPiece {
 		clearCanopy(level, bb);
 		DungeonWards.remember(level, this);
 		footing(level, bb, -MARGIN, -MARGIN, 22 + MARGIN, 22 + MARGIN, s(Blocks.COBBLESTONE));
-		clear(level, bb, -MARGIN, 1, -MARGIN, 22 + MARGIN, 21, 22 + MARGIN);
+		clear(level, bb, -MARGIN, 1, -MARGIN, 22 + MARGIN, 38, 22 + MARGIN);
 		plaza(level, bb);
 		// Four tiers, each two in and three up from the last.
 		for (int t = 0; t < 4; t++) for (int x = 2 * t; x <= 22 - 2 * t; x++) for (int z = 2 * t; z <= 22 - 2 * t; z++) for (int y = 3 * t; y <= 3 * t + 2; y++)
@@ -134,6 +134,7 @@ public final class VenomZigguratPiece extends WildsPiece {
 		guard(level, bb, EntityTypes.BOGGED, 9, 12, 12, List.of(Runes.BOLT, Runes.VENOM), false);
 		guard(level, bb, EntityTypes.BOGGED, 13, 12, 10, List.of(Runes.BOLT, Runes.VENOM), false);
 		guard(level, bb, EntityTypes.WITCH, 9, 1, 10, List.of(Runes.ZONE, Runes.VENOM), true);
+		NightRoad.venom(craft(level, bb));
 	}
 
 	/** The cut clearing: a worn mossy plaza, lily pools beside the avenue, smoking obelisks along it and at the corners. */

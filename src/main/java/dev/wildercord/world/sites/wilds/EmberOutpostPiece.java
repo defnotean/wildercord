@@ -28,7 +28,7 @@ import java.util.Optional;
  * The wart in its walls matches the forest around it.
  */
 public final class EmberOutpostPiece extends WildsPiece {
-	public EmberOutpostPiece(int x, int z, Direction facing) { super(WildsSites.EMBER_OUTPOST, x, z, 19, 18, 19, facing); }
+	public EmberOutpostPiece(int x, int z, Direction facing) { super(WildsSites.EMBER_OUTPOST, x, z, 19, 34, 19, facing); }
 	public EmberOutpostPiece(CompoundTag tag) { super(WildsSites.EMBER_OUTPOST, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return cave(c, new EmberOutpostPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 9, 34, 100, 6);
@@ -116,6 +116,7 @@ public final class EmberOutpostPiece extends WildsPiece {
 		guard(level, bb, EntityTypes.WITHER_SKELETON, 5, 1, 6, List.of(Runes.BOLT, Runes.EMBER), false);
 		guard(level, bb, EntityTypes.WITHER_SKELETON, 13, 1, 6, List.of(Runes.BOLT, Runes.EMBER), false);
 		guard(level, bb, EntityTypes.WITHER_SKELETON, 9, 1, 8, List.of(Runes.BURST, Runes.FIRE), true);
+		NightRoad.ember(craft(level, bb), highCavern());
 	}
 
 	/** Upside-down stairs around the tower's outside at {@code y}, each leaning on the wall, solid at the corners. */

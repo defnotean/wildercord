@@ -23,6 +23,10 @@ import java.util.Optional;
 abstract class WildsPiece extends DungeonPiece {
 	/** How far a site's footing reaches below its floor. */
 	static final int SINK = 6;
+	// Sample the cave before generation. A neighbour may decorate a chunk
+	// before us, so the decision must survive saves and population order.
+	private boolean highCavern = true;
+	protected final boolean highCavern() { return highCavern; }
 
 	WildsPiece(StructurePieceType type, int x, int z, int width, int height, int depth, Direction facing) {
 		this(type, x, z, width, height, depth, facing, 0);
@@ -35,6 +39,12 @@ abstract class WildsPiece extends DungeonPiece {
 
 	WildsPiece(StructurePieceType type, CompoundTag tag) {
 		super(type, tag);
+		highCavern = tag.getBooleanOr("HighCavern", false);
+	}
+
+	@Override protected void addAdditionalSaveData(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext context, CompoundTag tag) {
+		super.addAdditionalSaveData(context, tag);
+		if (this instanceof EmberOutpostPiece || this instanceof EchoPostPiece) tag.putBoolean("HighCavern", highCavern);
 	}
 
 	/** Local y=0 is the floor: the box's lowest {@link #SINK} layers are footing. */
@@ -107,7 +117,10 @@ abstract class WildsPiece extends DungeonPiece {
 				for (int k = 0; k <= 3 && !any; k++) any = solid(corner.getBlock(y - k));
 				footed &= any && corner.getBlock(y + 1).getFluidState().isEmpty();
 			}
-			if (footed) return place(c, piece, y);
+			if (footed) {
+				piece.highCavern = floorAt(centre, y, b.getYSpan() - SINK - 1);
+				return place(c, piece, y);
+			}
 		}
 		return Optional.empty();
 	}

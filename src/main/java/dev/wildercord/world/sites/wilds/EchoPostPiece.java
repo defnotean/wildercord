@@ -23,7 +23,7 @@ import java.util.Optional;
  * structure set). Its records sit behind a Wind and Void seal.
  */
 public final class EchoPostPiece extends WildsPiece {
-	public EchoPostPiece(int x, int z, Direction facing) { super(WildsSites.ECHO_POST, x, z, 17, 10, 17, facing); }
+	public EchoPostPiece(int x, int z, Direction facing) { super(WildsSites.ECHO_POST, x, z, 17, 26, 17, facing); }
 	public EchoPostPiece(CompoundTag tag) { super(WildsSites.ECHO_POST, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return cave(c, new EchoPostPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 8, -50, -10, 6);
@@ -92,6 +92,7 @@ public final class EchoPostPiece extends WildsPiece {
 		set(level, bb, s(Blocks.AMETHYST_CLUSTER), 5, 1, 12);
 		set(level, bb, s(Blocks.AMETHYST_CLUSTER), 11, 1, 12);
 		set(level, bb, s(Blocks.SOUL_LANTERN), 6, 1, 11);
+		NightRoad.echo(craft(level, bb), highCavern());
 	}
 
 	@Override public List<BoundingBox> wardedBoxes() { return List.of(worldBox(3, 0, 10, 13, 6, 13)); }

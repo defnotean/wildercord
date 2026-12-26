@@ -83,6 +83,7 @@
       "dev.wildercord.world.sites.travel.PilgrimRoadTest",
       "dev.wildercord.world.sites.water.ShoreViewsTest",
       "dev.wildercord.world.sites.mine.PitViewsTest",
+      "dev.wildercord.world.sites.wilds.MarchViewsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

@@ -26,7 +26,7 @@ import java.util.Optional;
  * lantern room.
  */
 public final class VoidLanternPiece extends WildsPiece {
-	public VoidLanternPiece(int x, int z, Direction facing) { super(WildsSites.VOID_LANTERN, x, z, 15, 36, 15, facing); }
+	public VoidLanternPiece(int x, int z, Direction facing) { super(WildsSites.VOID_LANTERN, x, z, 15, 52, 15, facing); }
 	public VoidLanternPiece(CompoundTag tag) { super(WildsSites.VOID_LANTERN, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return surface(c, new VoidLanternPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 4, 40);
@@ -46,7 +46,7 @@ public final class VoidLanternPiece extends WildsPiece {
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox bb, ChunkPos chunk, BlockPos reference) {
 		DungeonWards.remember(level, this);
-		clear(level, bb, 0, 1, 0, 14, 35, 14);
+		clear(level, bb, 0, 1, 0, 14, 51, 14);
 		for (int x = 0; x <= 14; x++) for (int z = 0; z <= 14; z++) {
 			double d = dist(x, z, C, C);
 			if (d > 7.2) continue;
@@ -112,6 +112,7 @@ public final class VoidLanternPiece extends WildsPiece {
 		set(level, bb, s(Blocks.END_ROD), C, 35, C);
 		guard(level, bb, EntityTypes.ENDERMAN, 6, 1, 6, List.of(Runes.BOLT, Runes.BLIND), false);
 		guard(level, bb, EntityTypes.ENDERMAN, 7, 12, 6, List.of(Runes.BOLT, Runes.PULL), true);
+		NightRoad.crescent(craft(level, bb));
 	}
 
 	@Override public List<BoundingBox> wardedBoxes() { return List.of(worldBox(3, 11, 8, 11, 21, 11), worldBox(3, 22, 3, 11, 30, 11)); }

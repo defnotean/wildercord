@@ -26,7 +26,7 @@ import java.util.Optional;
  * and the whole square slides into the hidden sanctum below, where a sandstorm adept watches an Earth and Wind seal.
  */
 public final class DuneTemplePiece extends WildsPiece {
-	public DuneTemplePiece(int x, int z, Direction facing) { super(WildsSites.DUNE_TEMPLE, x, z, 21, 17, 21, facing); }
+	public DuneTemplePiece(int x, int z, Direction facing) { super(WildsSites.DUNE_TEMPLE, x, z, 21, 30, 21, facing); }
 	public DuneTemplePiece(CompoundTag tag) { super(WildsSites.DUNE_TEMPLE, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return surface(c, new DuneTemplePiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 5);
@@ -40,7 +40,7 @@ public final class DuneTemplePiece extends WildsPiece {
 		DungeonWards.remember(level, this);
 		footing(level, bb, 0, 0, 20, 20, s(Blocks.SANDSTONE));
 		fill(level, bb, 0, 0, 0, 20, 0, 20, s(Blocks.SANDSTONE));
-		clear(level, bb, 0, 1, 0, 20, 16, 20);
+		clear(level, bb, 0, 1, 0, 20, 29, 20);
 		// The hidden sanctum under the hall.
 		room(level, bb, 4, -6, 4, 16, -1, 16, s(Blocks.CUT_SANDSTONE));
 		for (int[] p : new int[][]{{6, 6}, {14, 6}, {6, 11}, {14, 11}}) set(level, bb, s(Blocks.OCHRE_FROGLIGHT), p[0], -6, p[1]);
@@ -140,6 +140,7 @@ public final class DuneTemplePiece extends WildsPiece {
 		guard(level, bb, EntityTypes.HUSK, 6, 1, 8, List.of(Runes.BOLT, Runes.MIRE), false);
 		guard(level, bb, EntityTypes.HUSK, 14, 1, 10, List.of(Runes.BOLT, Runes.MIRE), false);
 		guard(level, bb, EntityTypes.HUSK, 13, -5, 7, List.of(Runes.ZONE, Runes.SANDSTORM), true);
+		NightRoad.scarab(craft(level, bb));
 	}
 
 	/** A sandstone pilaster standing proud of the wall, chiselled at foot and head. */

@@ -25,7 +25,7 @@ import java.util.Optional;
  * keeps the old reliquary shut.
  */
 public final class RimeMonasteryPiece extends WildsPiece {
-	public RimeMonasteryPiece(int x, int z, Direction facing) { super(WildsSites.RIME_MONASTERY, x, z, 23, 20, 23, facing); }
+	public RimeMonasteryPiece(int x, int z, Direction facing) { super(WildsSites.RIME_MONASTERY, x, z, 23, 34, 23, facing); }
 	public RimeMonasteryPiece(CompoundTag tag) { super(WildsSites.RIME_MONASTERY, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return surface(c, new RimeMonasteryPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 4);
@@ -41,7 +41,7 @@ public final class RimeMonasteryPiece extends WildsPiece {
 		DungeonWards.remember(level, this);
 		footing(level, bb, 0, 0, 22, 22, s(Blocks.COBBLESTONE));
 		for (int x = 0; x <= 22; x++) for (int z = 0; z <= 22; z++) set(level, bb, noise(x, z) < 50 ? s(Blocks.SNOW_BLOCK) : stone(x, 0, z), x, 0, z);
-		clear(level, bb, 0, 1, 0, 22, 19, 22);
+		clear(level, bb, 0, 1, 0, 22, 33, 22);
 		for (int x = 0; x <= 22; x++) for (int z = 0; z <= 22; z++) if (noise(z, x) < 45) set(level, bb, s(Blocks.SNOW), x, 1, z);
 		// The broken outer wall, with its gate.
 		for (int x = 0; x <= 22; x++) for (int z = 0; z <= 22; z++) {
@@ -132,7 +132,7 @@ public final class RimeMonasteryPiece extends WildsPiece {
 		towerRing(level, bb, 12, true);
 		for (int x = 16; x <= 19; x++) set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, true), x, 4, 14);
 		hangingLantern(level, bb, 17, 3, 14, 0, false);
-		hipRoof(level, bb, 15, 15, 20, 20, 16, Blocks.DEEPSLATE_TILE_STAIRS, s(Blocks.DEEPSLATE_TILES), s(Blocks.DEEPSLATE_TILE_SLAB));
+		Marches.rime(craft(level, bb));
 	}
 
 	/** A course of upside-down stairs around the bell tower's outside at {@code y}; a flat band of slabs when not {@code corbel}. */

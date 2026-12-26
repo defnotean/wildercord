@@ -443,6 +443,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.mine.PitViewsTest"]
   },
+  "march-views": {
+    "description": "Inspect the nine wilderness sites, guarded routes, cave variants, secrets, temple stairs, traps and daylight column.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.wilds.MarchViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

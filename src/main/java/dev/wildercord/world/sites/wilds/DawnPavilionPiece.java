@@ -25,7 +25,7 @@ import java.util.Optional;
  * on the shrine's roof lights by day.
  */
 public final class DawnPavilionPiece extends WildsPiece {
-	public DawnPavilionPiece(int x, int z, Direction facing) { super(WildsSites.DAWN_PAVILION, x, z, 19, 12, 19, facing); }
+	public DawnPavilionPiece(int x, int z, Direction facing) { super(WildsSites.DAWN_PAVILION, x, z, 19, 29, 19, facing); }
 	public DawnPavilionPiece(CompoundTag tag) { super(WildsSites.DAWN_PAVILION, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return surface(c, new DawnPavilionPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 6);
@@ -52,7 +52,7 @@ public final class DawnPavilionPiece extends WildsPiece {
 			BoundingBox bb, ChunkPos chunk, BlockPos reference) {
 		footing(level, bb, 0, 0, 18, 18, s(Blocks.DIRT));
 		fill(level, bb, 0, 0, 0, 18, 0, 18, s(Blocks.GRASS_BLOCK));
-		clear(level, bb, 0, 1, 0, 18, 11, 18);
+		clear(level, bb, 0, 1, 0, 18, 28, 18);
 		int[] box = shrine();
 		for (int x = 0; x <= 18; x++) for (int z = 0; z <= 18; z++) {
 			boolean inShrine = x >= box[0] && x <= box[2] && z >= box[1] && z <= box[3];
@@ -134,6 +134,7 @@ public final class DawnPavilionPiece extends WildsPiece {
 		chest(level, bb, chest[0], 1, chest[1], WildsSites.DAWN_VAULT, Direction.NORTH, 2);
 		DungeonWards.remember(level, this);
 		dev.wildercord.folk.RoadHand.TUTOR.place(level, bb, getWorldPos(9, 1, 5));
+		Marches.sunrise(craft(level, bb), towardSunrise());
 	}
 
 	/** The local spot of the shrine's chest (for the game test). */

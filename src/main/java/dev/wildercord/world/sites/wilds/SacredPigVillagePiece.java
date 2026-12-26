@@ -22,9 +22,9 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import java.util.List;
 import java.util.Optional;
 
-/** A tiny forest village where a sacred pig is sick and the cure costs everything you own. */
+/** Two smallholders, one sacred patient, and a choice of remedies. */
 public final class SacredPigVillagePiece extends WildsPiece {
-	private static final int W = 24, H = 10, D = 24;
+	private static final int W = 24, H = 24, D = 24;
 
 	public SacredPigVillagePiece(int x, int z, Direction facing) {
 		super(WildsSites.SACRED_PIG_VILLAGE, x, z, W, H, D, facing);
@@ -80,6 +80,7 @@ public final class SacredPigVillagePiece extends WildsPiece {
 		// Loot chest in priest hut
 		chest(level, bb, 5, 1, 5, WildsSites.SACRED_PIG_HALL, Direction.SOUTH, 1);
 
+		Marches.village(craft(level, bb));
 		// Spawn sick sacred pig and priest (once, in the chunk containing the pen center)
 		BlockPos pigPos = getWorldPos(7, 1, 17);
 		if (bb.isInside(pigPos) && level.getLevel() instanceof ServerLevel sl) {
@@ -93,18 +94,6 @@ public final class SacredPigVillagePiece extends WildsPiece {
 		fill(level, bb, x0, y0 - 1, z0, x1, y0 - 1, z1, s(Blocks.COBBLESTONE));
 		// door
 		clear(level, bb, (x0 + x1) / 2, y0, z1, (x0 + x1) / 2, y0 + 1, z1);
-		// roof
-		for (int i = 0; i <= (x1 - x0) / 2 + 1; i++) {
-			int ry = y1 + i;
-			int rx0 = x0 - 1 + i;
-			int rx1 = x1 + 1 - i;
-			if (rx0 > rx1) break;
-			for (int x = rx0; x <= rx1; x++) {
-				for (int z = z0 - 1; z <= z1 + 1; z++) {
-					set(level, bb, s(Blocks.SPRUCE_PLANKS), x, ry, z);
-				}
-			}
-		}
 		// interior
 		set(level, bb, s(Blocks.CRAFTING_TABLE), x0 + 1, y0, z0 + 1);
 		set(level, bb, s(Blocks.LANTERN), (x0 + x1) / 2, y1 - 1, (z0 + z1) / 2);

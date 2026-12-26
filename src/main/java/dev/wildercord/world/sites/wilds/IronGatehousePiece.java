@@ -30,7 +30,7 @@ import java.util.Optional;
  * tremor adept inside.
  */
 public final class IronGatehousePiece extends WildsPiece {
-	public IronGatehousePiece(int x, int z, Direction facing) { super(WildsSites.IRON_GATEHOUSE, x, z, 25, 20, 15, facing); }
+	public IronGatehousePiece(int x, int z, Direction facing) { super(WildsSites.IRON_GATEHOUSE, x, z, 25, 35, 15, facing); }
 	public IronGatehousePiece(CompoundTag tag) { super(WildsSites.IRON_GATEHOUSE, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		return surface(c, new IronGatehousePiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 6);
@@ -57,7 +57,7 @@ public final class IronGatehousePiece extends WildsPiece {
 		DungeonWards.remember(level, this);
 		footing(level, bb, 0, 0, 24, 14, s(Blocks.TERRACOTTA));
 		fill(level, bb, 0, 0, 0, 24, 0, 14, s(Blocks.TERRACOTTA));
-		clear(level, bb, 0, 1, 0, 24, 19, 14);
+		clear(level, bb, 0, 1, 0, 24, 34, 14);
 		fill(level, bb, 9, 0, 0, 15, 0, 14, s(Blocks.STONE_BRICKS));
 		// The left tower: a button door, a ladder to the upper room and out onto the rampart and the roof.
 		walls(level, bb, 0, 0, 1, 6, 16, 9);
@@ -135,6 +135,7 @@ public final class IronGatehousePiece extends WildsPiece {
 		guard(level, bb, EntityTypes.SKELETON, 9, 11, 5, List.of(Runes.BOLT, Runes.SHACKLE), false);
 		guard(level, bb, EntityTypes.SKELETON, 15, 11, 5, List.of(Runes.BOLT, Runes.SHACKLE), false);
 		guard(level, bb, EntityTypes.VINDICATOR, 20, 1, 3, List.of(Runes.BURST, Runes.TREMOR), true);
+		Marches.iron(craft(level, bb));
 	}
 
 	/** Upside-down stairs under a tower's battlements on its front and back faces, from x0 to x1 at {@code y}. */
