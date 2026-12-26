@@ -527,3 +527,15 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d9b120bf217897b0edc858b94dee22e105316b21` | signal-walk | passed | 99 | `2476787c-b28d-4e9b-8907-d43f58fc0062` |
 | `952c5a3a27d83723863baf7b708f246d43d7f7a5` | rusk-walk | passed | 113 | `33e7331d-6a76-401c-8c61-3507af702a92` |
 | `952c5a3a27d83723863baf7b708f246d43d7f7a5` | rusk-reel | passed | 132 | `59b790b5-a0c2-48cf-baa3-d879dd9b664f` |
+| `fee301c9d61730fe43b2cccfc417636e930d4fc7` | outer-fleet | passed | 126 | `ba45b31a-20c6-442e-8b30-c39f45abe2af` |
+| `fee301c9d61730fe43b2cccfc417636e930d4fc7` | inner-fleet | failed | 41 | `fb437cba-4af3-4936-92b6-6c5ce8caac5c` |
+| `fee301c9d61730fe43b2cccfc417636e930d4fc7` | fishing-walk | passed | 114 | `26f4551d-fea2-4023-a722-07a1d4f0d22a` |
+| `fee301c9d61730fe43b2cccfc417636e930d4fc7` | signal-walk | failed | 36 | `7403612e-7b49-4fe9-b7c3-10453381ecf0` |
+| `fee301c9d61730fe43b2cccfc417636e930d4fc7` | crossing-walk | passed | 171 | `96f5e418-608b-4c39-b05c-bf030e2d4417` |
+| `b844de6a2838ff7e13c83542ee5de5eee91980ca` | inner-fleet | passed | 208 | `cffb4965-e5d9-4fd1-8ea6-afbb29cb70f5` |
+| `b844de6a2838ff7e13c83542ee5de5eee91980ca` | signal-walk | passed | 107 | `07ff200b-c800-42dc-9ea3-6e33f99156a3` |
+| `b844de6a2838ff7e13c83542ee5de5eee91980ca` | outer-fleet | passed | 130 | `8c072d88-eb93-4fdc-b25b-0c904c561eda` |
+| `b844de6a2838ff7e13c83542ee5de5eee91980ca` | crossing-walk | passed | 172 | `2cdefe5d-3c4a-48e9-a41e-edee6eeb57b8` |
+| `78e6c8a1239edb21f4c29161b416aa5fa10f5001` | wind-street | failed | 42 | `74a96563-d040-488e-a39b-51fcbcb25ad4` |
+| `78e6c8a1239edb21f4c29161b416aa5fa10f5001` | berth-walk | passed | 148 | `1c67dead-d53b-4413-bcdd-89d43d10ff4f` |
+| `a5c85f675bc2f9ca0c3ae518934b6f562a19e741` | wind-street | passed | 137 | `723d64ad-116d-487d-8888-a7e387d33320` |
