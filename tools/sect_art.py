@@ -152,9 +152,9 @@ def hair(p,kind,high=False):
             a.box(color,s*2.92,26.49,7.66,2.31,9.56,2.73,rx=-9,rz=8*s)
             if tall:
                 for i in range(3):
-                    a.box(color,s*(2.11+1.12*i),21.33-i*4.78,8.56+i*1.12,
+                    a.box(color,s*(2.11+1.62*i),21.33-i*4.78,8.56+i*1.12,
                           4.74-i,5.87,3.57-i*.31,rx=-11,rz=s*(21-7*i))
-                    a.box(color,s*(4.25+i),20.73-i*4.78,8.16+i*1.1,
+                    a.box(color,s*(4.25+1.69*i),20.73-i*4.78,8.16+i*1.1,
                           1.51,5.81,2.23,rx=-13,rz=s*(9+6*i))
         if tall:
             a.box(color,0,20.29,9.04,4.68,12.6,3.33,rx=-14)
@@ -265,6 +265,11 @@ def command(school):
     f.box('lip',3.27,28.66,-4.44,.39,1.61,.33,rz=-28)
     sash(p,'ink',C,M,length=7,proud=True)
     shoulders(p,4)
+    for s in S:
+        p.arms[s].box('skin',s*HAND,17.59,-.15,4.71,3.06,4.44)
+        p.fore[s].box('skin',s*HAND,15.46,-.14,4.26,3.91,4.48)
+        p.fore[s].box('ink',s*HAND,13.63,-.54,4.47,2.64,4.61)
+        p.fore[s].box(M,s*HAND,14.77,-.55,4.55,.54,4.73)
     a=p.pack
     a.beam('ink',(-9,4,4),(7,25,4),2.67,2.19)
     a.beam(M,(-9,4,4),(-8.22,5,4),3,2.55)
@@ -297,7 +302,8 @@ def keeper(school):
         a.box('paper',HAND+t,Y+5.46,-1.71,1.78,3.51+.41*t,2.32,rz=-t*9)
         a.box('wood',HAND+t*1.19,Y+7.12+.26*t,-1.73,1.08,.88,1.26)
     a=p.grip[-1]
-    a.box('wood',-HAND,Y-1.1,-.54,.75,9.85,.77)
+    a.box('wood',-HAND,Y-.22,-.54,.95,11.64,.92)
+    a.box(M,-HAND,Y+5.44,-.58,1.01,1.04,1.06)
     a.box(M,-HAND,Y-5.77,-.56,.93,1.27,1)
     a.box('paper',-HAND,Y-7.01,-.54,1.26,2.1,1.14)
     a.box('ink',-HAND,Y-8.29,-.53,.65,1.54,.78)
@@ -351,12 +357,18 @@ def matriarch(school):
         p.motion.append(('earring_'+str(s),(6,0,8*s),.4*s))
     star(p.face,0,29.88,-4.61,'fire',.6)
     # Gem spinning freely above the palm. The ritual is harmless.
-    h=p.grip[-1].joint('pearl',-HAND,Y+5.51,-.61)
-    h.box('fire',-HAND,Y+5.51,-.61,3.23,3.23,3.26,ry=45,rz=45)
-    h.box(M,-HAND,Y+5.51,-.61,3.93,.63,3.85,ry=45)
+    palm=p.grip[-1]
+    palm.box('skin',-HAND-.61,Y+.27,-1.42,4.66,1.68,4.17)
+    for j in range(3):
+        palm.box('skin',-HAND-2.69,Y+1.01,-.62-j,1.41,.97,.92,rz=-34)
+    h=palm.joint('pearl',-HAND,Y+6.46,-.61)
+    h.box('fire',-HAND,Y+6.46,-.61,3.71,3.71,3.38,ry=45,rz=45)
+    h.box(C,-HAND,Y+6.46,-.61,2.89,4.93,3.42,ry=45)
+    h.box(M,-HAND,Y+4.71,-.61,3.6,.48,3.61,ry=45)
+    h.box(M,-HAND,Y+8.84,-.61,1.42,1.42,1.51,rz=45)
     for s in S:
-        h.box('fire',-HAND+3.86*s,Y+5.48+s,-.63,.67,.67,.67,rz=45)
-        h.box(M,-HAND+3.25*s,Y+5.2,-.4,.48,.47,2.53,ry=34)
+        h.box('fire',-HAND+4.08*s,Y+6.48+s,-.63,.67,.67,.67,rz=45)
+        h.box(M,-HAND+3.52*s,Y+6.4,-.4,.48,.47,2.53,ry=34)
     return p
 
 

@@ -91,8 +91,8 @@ def study(p,k):
     if k<4:
         right=(hold(24,42,-23,reach=31,out=3,roll=-39),hold(27,33,-37,reach=1,out=13,roll=-46),
                hold(27,38,-58,reach=12,out=16,roll=117),hold(18,33,-41,reach=-4,out=18,roll=117))[k]
-        left=(hold(22,38,72,reach=39,out=3),hold(52,55,102,reach=8,out=28),
-              hold(38,41,83,reach=23,out=23),hold(24,91,128,out=11,reach=-13))[k]
+        left=(hold(22,38,72,reach=39,out=3),hold(51,53,104,reach=-14,out=31),
+              hold(38,41,83,reach=23,out=23),hold(31,98,119,out=21,reach=-29))[k]
         m=Motion(p,right,left,torso=((-4,6,1),(-7,16,-4),(-4,23,-5),(3,8,-2))[k],
                  look=(4,(0,-11,-18,-10)[k],1),phase=k*.22,step=28-k*3,pace=.78+k*.11,
                  greet='bow',breath=3.47+k*.57,free=0)
@@ -105,7 +105,7 @@ def study(p,k):
             practice(m,k,'form_'+form,form)
         return
     if k==4:
-        m=Motion(p,hold(39,61,86,reach=19,out=4,swing=60),hold(47,91,111,reach=23,out=2,swing=52),
+        m=Motion(p,hold(48,57,86,reach=16,out=3,swing=59),hold(57,75,111,reach=25,out=3,swing=38),
                  look=(-5,6,-3),torso=(3,-12,0),step=19,pace=1.18,greet='nod',free=0)
         a=m.work(4.8)
         # Call the cadence and correct a student's angle.
@@ -118,8 +118,8 @@ def study(p,k):
         m.turn(a,'mouth',{.3:(0,-.55,-.13),.36:(0,-.14,-.03),.43:(0,-.66,-.3),
             .48:(0,0,0),.64:(0,0,0),.7:(0,-.68,-.23),.75:(0,-.16,-.07)},True)
     elif k==5:
-        m=Motion(p,hold(19,44,-5,reach=12,out=14,roll=-10),hold(21,91,16,reach=-13,out=25,roll=-39),
-                 torso=(0,-10,3),look=(-5,12,-5),step=16,free=0)
+        m=Motion(p,hold(19,44,-5,reach=12,out=14,roll=-10),hold(26,97,24,reach=-41,out=33,roll=-62),
+                 torso=(0,11,3),look=(-5,-13,-5),step=16,free=0)
         a=m.work(5.3)
         m.turn(a,'body',{.22:(-11,12,-5),.64:(-15,9,-4),.87:(0,-5,3)})
         m.turn(a,'head',{.23:(-19,17,-5),.41:(-21,7,-3),.58:(-20,13,-9),.85:(4,-8,4)})
@@ -132,7 +132,7 @@ def study(p,k):
                  phase=.18,torso=(-6,-8,1),free=1,greet='wave')
         a=m.work(3.3)
         m.arms(a,-1,{.18:hold(21,43,5,reach=-27,out=36,roll=12),
-                   .37:hold(12,59,2,reach=42,out=7,roll=2),.46:hold(15,61,0,reach=43,out=6),
+                   .37:hold(12,59,2,reach=25,out=7,roll=2),.46:hold(15,61,0,reach=43,out=6),
                    .62:hold(19,47,-3,reach=-18,out=31,roll=13),
                    .8:hold(13,58,-1,reach=39,out=6),.86:hold(16,58,0,reach=41,out=7)})
         m.arms(a,1,{.19:hold(43,62,98,reach=47),.41:hold(35,45,83,reach=23),
@@ -140,11 +140,11 @@ def study(p,k):
         a.sway('body',(5,23,4),.43,(-14,0,4),2)
         a.sway('head',(-2,11,3),.22,(-12,-6,0),2)
     else:
-        m=Motion(p,hold(21,39,44,out=26),hold(30,81,-4,reach=-19,out=19,roll=-6),
-                 look=(1,11,-4),torso=(1,-17,-3),step=14,pace=1.31,greet='nod',free=0,breath=5.7)
+        m=Motion(p,hold(21,39,44,out=26),hold(21,92,-9,reach=-47,out=38,roll=-7),
+                 look=(3,-15,-4),torso=(1,13,-3),step=14,pace=1.31,greet='nod',free=0,breath=5.7)
         a=m.work(6.4)
-        m.arms(a,-1,{.22:hold(36,76,0,out=27,reach=-25),.39:hold(51,73,-15,out=21,reach=-27),
-                      .62:hold(54,78,4,reach=-12,out=22),.78:hold(36,84,1,out=23,reach=-21)})
+        m.arms(a,-1,{.22:hold(29,73,-4,out=38,reach=-46),.39:hold(43,63,-15,out=25,reach=-38),
+                      .62:hold(51,69,-1,reach=-28,out=26),.78:hold(32,74,4,out=32,reach=-38)})
         m.arms(a,1,{.27:hold(6,41,56,out=47),.43:hold(61,47,83,out=57),
                      .63:hold(32,76,101,reach=65),.85:hold(6,81,79,reach=57)})
         m.turn(a,'head',{.15:(-6,23,5),.33:(4,26,0),.49:(16,7,1),.69:(11,6,-7),.81:(1,21,-3)})
