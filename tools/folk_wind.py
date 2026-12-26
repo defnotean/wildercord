@@ -367,6 +367,61 @@ def nim():
     return p
 
 
+def tob():
+    # The brothers have the same eyes and chestnut-red shocks of hair.
+    # There is no permanent moustache. He raises the drawing on his palm.
+    p=Person('dawn_tob',6,'chestnut',BLUE,BLUE,'coal',width=1.11,brow=9,eye='wood',face=2,smile=1)
+    h=p.head
+    p.locks(-1)
+    for s in S:
+        for j in range(4):
+            p.hair.box('copper',s*(3.691+.382*j),29.242-.573*j,-3.051+1.483*j,
+                       1.576,2.261,1.724,rx=j*16,rz=s*(14+j*11))
+        p.face.box(H,s*2.48,26.53,-4.37,.31,.21,.217)
+        earring(h,s,4.899,25.003,-.73)
+        p.arms[s].box(U,X*s,17.371,0,4.183,2.039,4.682)
+        p.arms[s].box(W,X*s,17.669,0,4.279,.526,4.753)
+        p.arms[s].box(G,X*s,16.695,0,4.279,.442,4.753)
+        p.body.box(U,s*2.347,19.284,-3.221,2.714,7.55,.833,rz=18*s)
+        p.body.box(L,s*1.633,19.926,-3.786,.641,7.069,.558,rz=21*s)
+        p.skirt.box(BLUE,s*3.939,11.437,.224,3.038,4.569,6.411,rz=13*s)
+        p.skirt.box(U,s*4.264,9.627,.217,3.226,.904,6.675,rz=13*s)
+        k=p.legs[s]
+        k.box(U,s*2.181,8.77,0,4.173,5.918,4.293)
+        k.box(B,s*2.161,4.961,.12,4.231,2.51,4.26)
+        k.box(H,s*2.161,6.041,.12,4.319,.992,4.371)
+    h.box(V,0,32,0,10.169,2.836,9.816,rz=5)
+    h.box(V,0,33.66,.077,8.122,2.313,7.651,rz=5)
+    h.box(G,0,30.835,-.093,10.41,1.176,10.007,rz=5)
+    h.box('copper',-.18,30.471,-4.533,2.416,1.499,.881,rz=-32)
+    h.box(C,-3.46,31.238,-5.219,1.289,1.157,.371,rz=32)
+    p.scarf(C)
+    for j in range(3):
+        p.trim.box(G,1.262,14.829+j*1.832,-3.992,.762,.792,.425)
+    purse(p.body,4.675,12.364,-2.76,3.049)
+    hand=p.fore[1]
+    hand.box('skin',X,12.251,-1.052,3.834,3.051,3.343)
+    # The back of the hand faces the listener as the forearm comes up.
+    for s in S:
+        hand.path(I,[(X,Y,-2.829),(X+s*.576,Y+.183,-2.849),
+                     (X+s*1.161,Y-.264,-2.832),(X+s*1.765,Y+.391,-2.844)],.414,.227)
+    p.fore[-1].box(T,-X,14.617,0,3.727,.45,3.793)
+    p.fore[-1].box(J,-X,15.208,0,3.758,.643,3.811)
+    m=Motion(p,hold(7,33,0,out=16),hold(12,51,3,out=13,reach=18),torso=(-3,-9,1),
+             look=(-2,16,-5),step=24,pace=1.078,phase=.39,greet='wave',free=-1,breath=5.083)
+    a=m.work(6.173)
+    m.turn(a,'head',{.146:(-27,-16,8),.32:(-17,-21,-3),.53:(0,4,0),.61:(3,-7,-5),
+                     .7:(9,-8,5),.81:(8,1,2),.92:(-2,5,-2)})
+    m.turn(a,'body',{.18:(-9,-8,5),.34:(-11,1,4),.49:(1,4,0),.73:(6,-9,-4),.88:(-4,-8,1)})
+    m.arms(a,1,{.21:hold(18,76,-34,reach=11,out=19),.319:hold(24,68,-43,reach=21,out=13),
+                .49:hold(36,111,5,reach=34,swing=27,out=-19),.66:hold(39,112,6,reach=36,swing=29,out=-17),
+                .737:hold(45,97,4,reach=31,swing=27,out=-16),.86:hold(23,48,-12,out=19)})
+    m.arms(a,-1,{.23:hold(21,63,2,reach=29),.44:hold(6,33,0,out=13),
+                 .61:hold(-2,21,0,out=19),.87:hold(17,58,0,out=21)})
+    m.soften(a)
+    return p
+
+
 def write(g):
-    for create in (ren,miri,yun,nim):
+    for create in (ren,miri,yun,nim,tob):
         create().rig.write(g)

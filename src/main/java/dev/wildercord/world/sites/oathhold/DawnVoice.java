@@ -20,6 +20,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
         if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
             return new Page(Component.literal("Later. Someone's coming."),0);
+        if(who().done==0){
+            if(n>=3)return FirstLaugh.answer(who(),visitor,n);
+            return speak(n,history,FirstLaugh.pages(visitor));
+        }
         if(who()==DawnWitness.LOU && n==4)return SixWages.consent(visitor);
         if(who()==DawnWitness.NESSA && n>=4 && n<=9)return SixWages.hearing(visitor,n);
         if(who()==DawnWitness.NESSA && (Daybreak.pages(visitor)&Daybreak.PAID)!=0){
@@ -37,6 +41,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         if(n==3)return new Page(Component.literal((bits&w.done)==0?w.help:Daybreak.next(bits)),0,MORE);
         String first=(bits&w.done)!=0?w.later:w.greeting;
         String greeting=last==0?first:switch(w){
+            case TOB->(last&1)!=0?"Me and Nim, we've been swapping jokes. Have you got any?":"Been taking a few steps before breakfast. I managed six.";
             case REN->(last&1)!=0?"Tied your shoes in a stirrup knot yet?":"I got the saw back. He'd left it outside the door in a new case.";
             case MIRI->(last&1)!=0?"You know the hand trick, don't you?":"I'm still perfecting wings. Did you bring yours?";
             case YUN->(last&1)!=0?"I know that voice. Tell me where you've been.":"I've got a new bell to show you. Listen.";
@@ -50,9 +55,11 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
+        if(w.done==0)return new Page(Component.literal(FirstLaugh.greeting(w,bits,greeting)),0,
+            ask(w.ask1,1),ask(w.ask2,2),FirstLaugh.offer(w,bits));
         boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
         if(paid && w.done!=0)greeting=switch(w){
-            case REN,MIRI,YUN,NIM->greeting;
+            case REN,MIRI,YUN,NIM,TOB->greeting;
             case KIT->"She paid for two places at the baths. We got in as far as the second step. We held hands the whole time.";
             case JO->"When we got Kit off the seventh boat, I asked what he had inside his coat. Two little eyes blinked at me. Rusk used to fit in a glove.";
             case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";

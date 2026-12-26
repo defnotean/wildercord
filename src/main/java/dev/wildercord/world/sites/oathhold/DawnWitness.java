@@ -102,7 +102,15 @@ public enum DawnWitness {
         "Badly. My brother once rowed us all the way back to the same step because I kept saying I could see my breakfast.",
         "Why two fish?",
         "When he came home even the sound of water boiling set his hands shaking. We sat up here for a month. He could let a whole line out before he noticed he was steady.",
-        "Ask Yun downstairs about the girl with the chalk. One of her pictures belongs up here with us.",0);
+        "Ask Yun downstairs about the girl with the chalk. One of her pictures belongs up here with us.",0),
+    TOB(850,2,190,FISHMONGER_SAILOR,"Tob Dyer","Sailor on leave","Fire Salt",
+        "Do you mind if we talk here? I'm trying to see the roof of my brother's house.",
+        "A little higher each morning. I can see the sea from the deck.",
+        "What happened to your hand?",
+        "Face paint. A passenger the size of my boot kept crying, and all I could think to do was draw on a moustache. Laughed her head off. I was so scared I laughed too.",
+        "Is this as far as you go?",
+        "Yesterday I had my back to that post. Today I can see it behind me. Come and stand on this side for me. I want to look at something the other way for a bit.",
+        "Nim up on the roof wants to know what happened. Ask Ren at the rescue station on the north wall if she still has the drawings.",0);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -113,14 +121,14 @@ public enum DawnWitness {
         return switch(this){
             case KIT->.749F;case JO->.941F;case SEN->.887F;case CAL->.977F;
             case NESSA->.852F;case LOU->.918F;case PIP->.893F;case FER->.93F;
-            case REN->.977F;case MIRI->.733F;case YUN->.895F;case NIM->.934F;
+            case REN->.977F;case MIRI->.733F;case YUN->.895F;case NIM->.934F;case TOB->.963F;
         };
     }
     public float seconds(){
         return switch(this){
             case KIT->4.781F;case JO->6.217F;case SEN->5.562F;case CAL->6.843F;
             case NESSA->5.298F;case LOU->6.114F;case PIP,FER->4.03F;
-            case REN->6.342F;case MIRI->4.525F;case YUN->7.145F;case NIM->5.836F;
+            case REN->6.342F;case MIRI->4.525F;case YUN->7.145F;case NIM->5.836F;case TOB->6.173F;
         };
     }
     final int x,y,z;

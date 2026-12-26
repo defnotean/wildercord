@@ -2,6 +2,7 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.world.sites.oathhold.Playbill;
+import dev.wildercord.world.sites.oathhold.FirstLaugh;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -21,10 +22,44 @@ public final class WindShow {
     private WindShow(){}
     private static final Identifier TEXTURE=Wildercord.id("textures/entity/aura/haze.png");
 
+    private static void personal(LevelRenderContext context,Minecraft mc,net.minecraft.client.multiplayer.ClientLevel level){
+        var camera=context.levelState().cameraRenderState;
+        var eye=camera.pos;
+        float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double time=level.getGameTime()%36000+partial;
+        for(var player:level.players()){
+            long flight=FirstLaugh.flight(player);
+            if(flight==0 || !player.isAlive() || player.isSpectator() || player.isInvisibleTo(mc.player))continue;
+            double age=level.getGameTime()-abs(flight)+1+partial;
+            if(age<0 || age>320)continue;
+            var origin=player.getPosition(partial);
+            var delta=origin.subtract(eye);
+            if(delta.lengthSqr()>64*64 ||
+                    !camera.cullFrustum.isVisible(player.getBoundingBox().inflate(5,6,5)))continue;
+            double height=1.57+2.86*span(age,0,12,299,320);
+            double angle=-toRadians(player.getViewYRot(partial));
+            boolean close=delta.lengthSqr()<27*27;
+            boolean dark=Playbill.night(level.getOverworldClockTime());
+            var stack=context.poseStack();
+            stack.pushPose();
+            stack.translate(delta.x,delta.y,delta.z);
+            context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(TEXTURE),(pose,ink)->{
+                var d=new FairPaint(pose,ink);
+                d.stallLight(dark);
+                d.push(0,0,0).yaw(angle+PI);
+                CarpStreamers.carried(d,time,flight>0,height,close);
+                d.pop();
+            });
+            stack.popPose();
+        }
+    }
+
     public static void submit(LevelRenderContext context){
         var mc=Minecraft.getInstance();
         var level=mc.level;
-        if(level==null || mc.player==null || level.dimension()!=Level.OVERWORLD)return;
+        if(level==null || mc.player==null)return;
+        personal(context,mc,level);
+        if(level.dimension()!=Level.OVERWORLD)return;
         var bill=Playbill.watching(mc.player);
         if(bill==null)return;
         var camera=context.levelState().cameraRenderState;
@@ -44,6 +79,10 @@ public final class WindShow {
         double t=level.getGameTime()%36000+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean late=Playbill.night(level.getOverworldClockTime());
         boolean close=abs(z+10)<46 && abs(x+8)<42 && y<44;
+        int memory=FirstLaugh.pages(mc.player);
+        double age=level.getGameTime()-FirstLaugh.tug(mc.player)+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double pull=age<0?1:step(age,0,39);
+        double lift=FirstLaugh.raised(memory)?pull:1-pull;
         var stack=context.poseStack();
         stack.pushPose();
         stack.translate(-x,-y,-z);
@@ -54,12 +93,14 @@ public final class WindShow {
             if(station){
                 if(aux)RescueBoat.bell(d,t);
                 if(seen){
-                    RescueBoat.launch(d,t,close);
-                    if(close)RescueBoat.stores(d,t,handle);
+                    RescueBoat.launch(d,t,close,lift);
+                    if(close)RescueBoat.stores(d,t,handle,lift);
                 }
             }else{
                 if(seen){
                     CarpStreamers.fly(d,t,close);
+                    if((memory&FirstLaugh.FLY)!=0)ChalkWings.banner(d,t,age<0 || (memory&FirstLaugh.GIFT)!=0?180:age,
+                        (memory&FirstLaugh.JOKE)!=0);
                     if(close)PaperShop.balcony(d,t,handle);
                 }
                 if(aux && close)PaperShop.stall(d,t);

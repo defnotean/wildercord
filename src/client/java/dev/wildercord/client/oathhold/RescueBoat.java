@@ -58,7 +58,7 @@ final class RescueBoat {
         return d.pos(x,lift(x)+1.731*layer,s*(spread(x,layer)+outer));
     }
 
-    static void launch(FairPaint d,double t,boolean close){
+    static void launch(FairPaint d,double t,boolean close,double raised){
         double swing=sin(t*PI/89),roll=sin(t*PI/51+.31);
         for(int s:SIDES){
             d.push(-16+s*5,11.971,3);
@@ -71,7 +71,7 @@ final class RescueBoat {
         }
         var port=d.pos(-21,11.454,3);
         var starboard=d.pos(-11,11.454,3);
-        d.push(-16+.064*swing,4.223+.035*roll,3.304+.166*swing).tip(.039*roll).lean(.017*swing);
+        d.push(-16+.064*swing,4.223+.035*roll+raised*2.348,3.304+.166*swing).tip(.039*roll).lean(.017*swing);
         d.box(0,.022,0,7.741,.164,.258,TAR);
         for(int s:SIDES)for(int j=0;j<10;j++){
             double level=j*.1,tall=level+.1;
@@ -140,6 +140,7 @@ final class RescueBoat {
             d.box(x,lift(x),0,.127,.221,.635,HEMP);
         }
         if(close){
+            if(raised>.025)ChalkWings.keel(d);
             for(int s:SIDES){
                 d.push(0,1.492,s*.564).yaw(.072*s).lean(.09*s);
                 d.box(0,0,0,8.539,.079,.108,HEMP);
@@ -166,7 +167,7 @@ final class RescueBoat {
             d.line(0,.67*s,0,0,.891*s,0,.049,HEMP);
         }
     }
-    static void stores(FairPaint d,double t,boolean handle){
+    static void stores(FairPaint d,double t,boolean handle,double raised){
         for(int s:SIDES){
             d.push(-16+s*8,4.637,7.741).tip(.062);
             ring(d);
@@ -186,7 +187,7 @@ final class RescueBoat {
         for(int j=0;j<4;j++)rim(d,.188*j,.854-j*.051,.186,.054,HEMP,24);
         d.pop();
         if(handle){
-            d.push(-8,2.527,7.578).tip(PI/2);
+            d.push(-8,2.527,7.578).tip(PI/2).yaw(raised*PI*4.25);
             turn(d,20,DARK,-.21,.28,.146,.28,.206,.202);
             for(int i=0;i<8;i++){
                 d.push(0,.213,0).yaw(i*PI/4);

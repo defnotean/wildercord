@@ -851,6 +851,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WindPeopleTest"]
   },
+  "river-kite": {
+    "description": "Carry the hand trick to Fire Salt, earn the blue kite and sail along the quay",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RiverKiteTest"]
+  },
+  "first-laugh": {
+    "description": "Look under the boat, deliver the drawing with golden wings and fly the Sun Carp",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FirstLaughTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

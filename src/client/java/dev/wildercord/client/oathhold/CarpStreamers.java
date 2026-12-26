@@ -21,12 +21,26 @@ final class CarpStreamers {
         new CarpStreamers(d,t,false,close).fly();
     }
 
+    /** The silk and scales on a personal line bend just like the
+     * big fish above the loft. The wind holds the head above the player. */
+    static void carried(FairPaint d,double time,boolean red,double height,boolean detailed){
+        var fish=new CarpStreamers(d,time*1.45,red,detailed,.257);
+        var grip=d.pos(.32,1.34,0);
+        double x=.407*sin(fish.phase),y=height+.218*cos(fish.phase),z=.302+.176*sin(fish.t);
+        d.push(x,y,z).yaw(-PI/2+.249*sin(fish.phase*.8)).lean(.114+.102*sin(fish.phase)).scale(fish.size);
+        for(int s:SIDES)d.thread(grip,fish.skin(.09,s*.982,0),.017,IVORY);
+        fish.paint();
+        d.pop();
+    }
     private CarpStreamers(FairPaint paint,double now,boolean red,boolean close){
+        this(paint,now,red,close,red?1.04:.801);
+    }
+    private CarpStreamers(FairPaint paint,double now,boolean red,boolean close,double multiplier){
         d=paint;
         t=now*TAU/120;
         phase=t+(red?0:1.1);
         breath=sin(phase*.6);
-        size=red?1.04:.801;
+        size=multiplier;
         base=red?0xef4511:0x154bb9;
         light=red?0xff8b18:0x40adff;
         shade=red?0x8d1331:0x172573;
@@ -52,13 +66,17 @@ final class CarpStreamers {
         d.thread(new Vector3f(fixed).add(0,.043F,0),knot,.024,IVORY);
         d.push(u,h+.54*sin(phase),v+.56*breath).yaw(-.117+.091*sin(phase*.8))
             .lean(.083+.107*sin(phase*.6)).tip(.12*cos(phase)).scale(size);
-        for(int i=0;i<3;i++)d.thread(knot,skin(0,TAU*i/3,0),.035,IVORY);
+        for(int i=0;i<3;i++)d.thread(knot,skin(0,TAU*i/3,0),.035*size,IVORY);
+        paint();
+        d.pop();
+    }
+
+    private void paint(){
         body();
         face();
         if(near)scales();
         fins();
         tails();
-        d.pop();
     }
 
     private double radius(double x){
@@ -133,7 +151,7 @@ final class CarpStreamers {
                     d.thread(prior,next,.066*size,IVORY);
                     prior=next;
                 }
-                d.thread(skin(x,a-.074,.075),skin(x+.298,a+.018,.075),.044,gild);
+                d.thread(skin(x,a-.074,.075),skin(x+.298,a+.018,.075),.044*size,gild);
             }
         }
     }
@@ -161,7 +179,7 @@ final class CarpStreamers {
             }
             if(near)for(int i=0;i<3;i++){
                 double angle=a+s*(.563+i*.15);
-                d.thread(skin(2.48,angle,.036),skin(3.18-.113*i,angle-.16*s,.033),.065,IVORY);
+                d.thread(skin(2.48,angle,.036),skin(3.18-.113*i,angle-.16*s,.033),.065*size,IVORY);
             }
         }
     }

@@ -142,6 +142,7 @@ final class PaperShop {
         if(handle){
             d.push(-11,18,-3).scale(1.578);
             reel(d,1,t);
+            d.yaw(t*.141);
             d.box(0,.713,0,.629,.09,.12,COPPER);
             d.box(.237,.818,0,.091,.211,.083,GOLD);
             d.pop();

@@ -20,6 +20,9 @@ RELICS = set(armory_art.SPECIAL) | {
 
 
 def icon(name, phase):
+    if name in ('sun_carp','river_carp'):
+        import flying_carp
+        return flying_carp.sun() if name == 'sun_carp' else flying_carp.river()
     if name == 'rusks_bell':
         import rusks_bell
         return rusks_bell.draw()
