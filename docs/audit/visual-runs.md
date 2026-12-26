@@ -411,3 +411,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `89c04e2eb75bbacea3815fd6f1e2fbbfcc32fcfa` | quay-walk | passed | 192 | `f5976567-980a-4c9b-a5cf-785dbb6edc85` |
 | `9583de707df1f0f7613e0646bf87f750ee3c837e` | berth-walk | passed | 179 | `1e2a85cb-be56-4ca6-b7f6-7e3dcb0a1d9e` |
 | `9583de707df1f0f7613e0646bf87f750ee3c837e` | harbor-trades | passed | 153 | `217cb6f7-7be4-4563-8357-0dbeaaa19e8b` |
+| `90cf0ef6b90b02510c24b41c346d930ec3d3d4d1` | crossing-walk | failed | 92 | `8fab8a76-69c4-4e05-8cf5-487be2575a10` |
+| `90cf0ef6b90b02510c24b41c346d930ec3d3d4d1` | berth-walk | passed | 162 | `a56eb5c9-24de-4574-8b2d-3f4b4648f22b` |
+| `2753d2c756e95b7baedc79c7dc5592ee11253019` | crossing-walk | failed | 102 | `cad8d244-2569-4a7e-9fe7-31762cf0425e` |
+| `91c003145f2e0ee386d00d9fa83d61c3aa2cd68e` | crossing-walk | passed | 188 | `9c891d4b-ffec-40f3-80fa-0df48514e49c` |
+| `91c003145f2e0ee386d00d9fa83d61c3aa2cd68e` | fishing-walk | passed | 120 | `e61119a6-8fb1-4004-855e-61942b6eda0f` |
