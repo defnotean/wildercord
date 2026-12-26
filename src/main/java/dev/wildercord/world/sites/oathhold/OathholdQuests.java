@@ -656,10 +656,11 @@ public final class OathholdQuests {
 							? "IMPRISONED (" + Math.max(1L, (OathholdJustice.remainingSentenceTicks(p) + 19L) / 20L) + "s remaining)"
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
-						+ TournamentPrizes.status(p) + EarlyBell.status(p))
+						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p))
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})
+			.then(literal("post").executes(ctx -> HighLetters.directions(ctx.getSource().getPlayerOrException())))
 			.then(literal("abandon").executes(ctx -> {
 				abandonJob(ctx.getSource().getPlayerOrException());
 				return 1;

@@ -169,6 +169,7 @@ public final class OathholdLaw {
 		WorkshopDay.init();
 		EightEnds.init();
 		Nosebag.init();
+		HighLetters.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -200,6 +201,11 @@ public final class OathholdLaw {
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.FLETCHING_TABLE)) {
 				var result = EightEnds.table(server, pos);
+				if (result != InteractionResult.PASS) return result;
+			}
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+					(state.is(Blocks.DARK_OAK_SLAB) || state.is(Blocks.GILDED_BLACKSTONE))) {
+				var result = HighLetters.tap(server, pos);
 				if (result != InteractionResult.PASS) return result;
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && Nosebag.control(state)) {

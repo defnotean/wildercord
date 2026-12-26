@@ -85,6 +85,7 @@ final class WardStreets {
         for(Address address:homes)address.place(c);
         var crossing=GalleryLink.forBlock(b,homes);
         if(crossing!=null)crossing.place(c);
+        for(var a:homes)if(a.house().attic())LostMail.place(c,a);
     }
 
     private static void curb(Stonework p){

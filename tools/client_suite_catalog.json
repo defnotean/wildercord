@@ -743,6 +743,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PaddockVisitTest"]
   },
+  "roof-post": {
+    "description": "Read sixteen eyewitnesses on their actual roofs, write back, and ride the four winds.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RoofPostTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
