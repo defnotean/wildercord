@@ -17,7 +17,11 @@ public final class GroveViewsTest extends BuildingGallery {
     }
 
     private void open(int x,int y,int z){
-        for(int i=0;i<2;i++){
+        var shape=at(x,y,z).getCollisionShape(level,BlockPos.containing(pos(x,y,z)));
+        // Mist and ash are a single carpet layer. Demand two clear
+        // blocks above them as well, so the player's head still fits.
+        int floor=!shape.isEmpty() && shape.max(net.minecraft.core.Direction.Axis.Y)<=1.0/16?1:0;
+        for(int i=floor;i<floor+2;i++){
             var state=at(x,y+i,z);
             check(state.getCollisionShape(level,net.minecraft.core.BlockPos.containing(pos(x,y+i,z))).isEmpty(),
                 "blocked entrance "+x+","+y+","+z+" by "+state);
