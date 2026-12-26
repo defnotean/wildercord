@@ -82,7 +82,7 @@ final class LaneShift extends Goal {
         double x=at.getX()+.5+dx,y=at.getY()+(sitting?.5:0),z=at.getZ()+.5+dz;
         if(!at.equals(target)){target=at;pathAge=0;}
         double range=hypot(x-mob.getX(),z-mob.getZ());
-        if(abs(mob.getY()-y)<.22 && range<(sitting?.195:.186)){
+        if(abs(mob.getY()-y)<.22 && range<(sitting?.195:.278)){
             mob.getNavigation().stop();
             pathAge=0;
             return true;
@@ -117,7 +117,7 @@ final class LaneShift extends Goal {
         return true;
     }
     private void speak(LaneTrip trip,Lane l,long now){
-        if(!trip.keeper() || asked==trip.round(now) || mob.tickCount%7!=0)return;
+        if(!trip.keeper() || asked==trip.round(now) || mob.tickCount%5!=0)return;
         var list=mob.level().getEntitiesOfClass(OathholdCitizen.class,mob.getBoundingBox().inflate(2.92,1,2.92));
         for(var b:list){
             var guest=b.errand;
@@ -165,7 +165,7 @@ final class LaneShift extends Goal {
             int cornerZ=Lane.center(l.z())+19*s;
             var corner=home.offset(l.x(2)-trip.x(),0,cornerZ-trip.z());
             if(mob.distanceToSqr(corner.getX()+.5,corner.getY(),corner.getZ()+.5)>5.2
-                   && mob.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(trip.spot(home,l,2,1)))>134 && pathAge<148){
+                   && mob.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(trip.standingAt(home,l)))>134 && pathAge<148){
                 cueNow(now,trip.delivery(now,hour,mob.archetype(),false));
                 approach(corner,0,0,false,pace);
                 return;
@@ -200,13 +200,14 @@ final class LaneShift extends Goal {
             return;
         }
 
-        var stop=trip.spot(home,l,2,seller?-1:1);
-        if(!approach(stop,-.052*s,(seller?-1:1)*.041*s,false,pace)){
+        var stop=trip.standingAt(home,l);
+        if(!approach(stop,-.074*s,trip.station()*.125*s,false,pace)){
             cueNow(now,trip.delivery(now,hour,mob.archetype(),false));return;
         }
         var desk=trip.spot(home,l,1,0);
         face(desk.getX()+.5,desk.getY()+1.157,desk.getZ()+.5);
         cueNow(now,seller?COUNTER:BROWSE);
-        if(t>=OUT-87 && t<TEA-TURNS*CHANGE-48)speak(trip,l,now);
+        // Let a pair that has walked from the far corner finish before tea.
+        if(t>=OUT-112 && t<=BACK-TURNS*CHANGE-232)speak(trip,l,now);
     }
 }

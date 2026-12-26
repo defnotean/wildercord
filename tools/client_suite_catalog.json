@@ -773,6 +773,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FourWaysWalkTest"]
   },
+  "lane-reel": {
+    "description": "Follow one actual conversation tick by tick and three breaks including seated props.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LaneReelTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

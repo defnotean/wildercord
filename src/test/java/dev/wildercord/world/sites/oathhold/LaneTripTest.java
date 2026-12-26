@@ -29,6 +29,14 @@ class LaneTripTest {
                 pairs.merge(l,trip.keeper()?1:2,Integer::sum);
                 var first=visits.put(l,trip);
                 if(first==null)continue;
+                var seller=trip.keeper()?trip:first;
+                var guest=trip.keeper()?first:trip;
+                var a=seller.standingAt(new net.minecraft.core.BlockPos(seller.x(),2,seller.z()),l);
+                var b=guest.standingAt(new net.minecraft.core.BlockPos(guest.x(),2,guest.z()),l);
+                assertEquals(2*l.side(),b.getZ()-a.getZ());
+                assertEquals(l.x(2),a.getX());
+                assertEquals(l.x(2),b.getX());
+                assertEquals(17*l.side(),guest.z()-seller.z());
                 var sides=new HashSet<Boolean>();
                 var seen=new HashSet<Integer>();
                 for(int visit=0;visit<12;visit++){

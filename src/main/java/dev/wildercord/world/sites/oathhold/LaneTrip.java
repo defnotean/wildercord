@@ -47,6 +47,11 @@ public record LaneTrip(int x,int z,int side,boolean keeper,List<Lane> shops,int 
     public BlockPos spot(BlockPos home,Lane l,int out,int u){
         return home.offset(l.x(out)-x,0,l.z(u)-z);
     }
+    /** Meet without trading places in the one-block strip between the
+     * displays and the step. Guests approach from the outer corner at
+     * z = 21 * side, the keeper from the yard at z = 4 * side. */
+    int station(){return keeper?1:-1;}
+    BlockPos standingAt(BlockPos home,Lane l){return spot(home,l,2,station());}
     public BlockPos marker(BlockPos home,long tick){return spot(home,lane(tick),1,0);}
     public boolean settles(long tick){
         return (Math.floorMod(round(tick)/shops.size()+offset/11,2)==0)==keeper;
