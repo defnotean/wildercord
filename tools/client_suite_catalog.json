@@ -533,6 +533,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FoundryWalkTest"]
   },
+  "canal-walk": {
+    "description": "Follow both banks, cross the two bridges and check the six crews and the Lamp Bearer",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CanalWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

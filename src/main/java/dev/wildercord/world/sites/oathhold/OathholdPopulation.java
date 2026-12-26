@@ -302,6 +302,16 @@ public final class OathholdPopulation {
 				}
 			}
 		}
+
+		// Enroll the canal hands last. Keep the order of earlier inhabitants
+		// when resolving duplicate names and outfits.
+		if (minX <= 6 && maxX >= -6 && maxZ >= 11 && minZ <= 135) {
+			for (var crew : CanalCrew.values()) {
+				int x = 6 * crew.side;
+				if (x < minX || x > maxX || crew.z < minZ || crew.z > maxZ) continue;
+				out.accept(new PlannedSpawn(x, 1, crew.z, crew.craft, 4, -90.0F * crew.side));
+			}
+		}
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

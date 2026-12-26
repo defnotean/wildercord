@@ -14,13 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
 /**
- * Dense 1:1 implementation of the Lower Sovereign City inside the Inner Wall:
- * Landscaped Circular Statue Fountain Plaza with Raised Sidewalks, Central Canal Promenade & Cafes,
+ * The Lower Sovereign City inside the inner wall.
+ * Lantern Square, six canal boats, bridges and cafes,
  * Vibrant Grand Market Hall & Bazaar, Blacksmiths' Great Forge Yard, Arched Stone Aqueduct,
  * Two-Story Atrium Guildhall, Gilded Lantern Grand Inn + Beer-Garden, and Multi-Story Furnished Shops.
  */
@@ -43,127 +42,19 @@ public final class OathholdInnerCore {
 	}
 
 	private static void buildFountainPlaza(OathholdCanvas c) {
-		int cx = 0, cz = 176;
-		if (!c.intersects(cx - 28, cz - 28, cx + 28, cz + 40)) return;
-
-		// Processional carriageway (y=0) flanked by raised sidewalks (y=1) skirting the central Statue Fountain
-		for (int x = Math.max(-24, c.clipMinLx()); x <= Math.min(24, c.clipMaxLx()); x++) {
-			for (int z = Math.max(149, c.clipMinLz()); z <= Math.min(213, c.clipMaxLz()); z++) {
-				double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
-				if (d <= 11.2) {
-					if (d >= 9.6) {
-						c.set(x, 1, z, OathholdCanvas.TUFF_BRICKS);
-						c.set(x, 2, z, OathholdCanvas.slab(Blocks.STONE_BRICK_SLAB, false));
-					} else if (d <= 2.6) {
-						c.set(x, 1, z, OathholdCanvas.STONE_BRICKS);
-						c.set(x, 2, z, OathholdCanvas.TUFF_BRICKS);
-					} else {
-						boolean glow = Math.floorMod(x, 3) == 0 && Math.floorMod(z, 3) == 0;
-						c.set(x, 0, z, glow ? OathholdCanvas.SEA_LANTERN : OathholdCanvas.STONE_BRICKS);
-						c.set(x, 1, z, OathholdCanvas.WATER);
-					}
-				} else if (Math.abs(x) >= 12 && z <= 208) {
-					c.set(x, 1, z, ((x + z) & 1) == 0 ? OathholdCanvas.STONE_BRICKS : OathholdCanvas.POLISHED_ANDESITE);
-				} else if (Math.abs(x) == 11 && z <= 208 && z >= 152) {
-					c.set(x, 1, z, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, x < 0 ? Direction.WEST : Direction.EAST, false));
-				} else if (d <= 22.0 || Math.abs(x) <= 10) {
-					c.set(x, 0, z, Math.floorMod(Math.round(d), 4) == 0 ? OathholdCanvas.TUFF_BRICKS : OathholdCanvas.POLISHED_ANDESITE);
-				}
-			}
-		}
-
-		// Central Sculpted Hero Knight Fountain Monument
-		c.fill(cx - 1, 1, cz - 1, cx + 1, 4, cz + 1, OathholdCanvas.STONE_BRICKS);
-		OathholdStreetscape.knightMonument(c, cx, 5, cz);
-
-		// Corner boxwood hedges, ornate lamps, benches, stalls & supply wagons
-		OathholdStreetscape.hedgePlanter(c, -23, 2, 152, -17, 158);
-		OathholdStreetscape.hedgePlanter(c, 17, 2, 152, 23, 158);
-		OathholdStreetscape.hedgePlanter(c, -23, 2, 194, -17, 200);
-		OathholdStreetscape.hedgePlanter(c, 17, 2, 194, 23, 200);
-		for (int[] l : new int[][]{{-13, 162}, {13, 162}, {-13, 190}, {13, 190}, {-14, 176}, {14, 176}, {-13, 206}, {13, 206}}) {
-			OathholdStreetscape.ornateStreetLamp(c, l[0], 2, l[1], false);
-		}
-		OathholdStreetscape.parkBench(c, -13, 2, 170, Direction.EAST);
-		OathholdStreetscape.parkBench(c, 13, 2, 170, Direction.WEST);
-		OathholdStreetscape.parkBench(c, -13, 2, 182, Direction.EAST);
-		OathholdStreetscape.parkBench(c, 13, 2, 182, Direction.WEST);
-
-		OathholdStreetscape.marketStall(c, -20, 2, 176, Blocks.WOOL.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), 1);
-		OathholdStreetscape.marketStall(c, 20, 2, 176, Blocks.WOOL.blue().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), 2);
-		OathholdStreetscape.merchantWagon(c, -6, 1, 200, true, 3);
-		OathholdStreetscape.merchantWagon(c, 6, 1, 156, true, 4);
-
+		if (!c.intersects(-26, 150, 26, 212)) return;
+		LanternSquare.PLAN.place(c, 0, 0, 176);
 		c.spawnMob(-7, 1, 160, AuraWorld.OATHBOUND_HALBERDIER, 45.0F, true);
 		c.spawnMob(7, 1, 194, AuraWorld.OATHBOUND_BLADE_CHAMPION, -135.0F, true);
 	}
 
 	private static void buildCentralCanalAndBridges(OathholdCanvas c) {
-		if (!c.intersects(-24, -44, 24, 150)) return;
-
-		for (int z = Math.max(-9, c.clipMinLz()); z <= Math.min(148, c.clipMaxLz()); z++) {
-			c.fill(-11, -3, z, -10, 1, z, OathholdCanvas.STONE_BRICKS);
-			c.fill(10, -3, z, 11, 1, z, OathholdCanvas.STONE_BRICKS);
-			boolean bridgeGap = Math.abs(z - 116) <= 4 || Math.abs(z - 56) <= 4 || Math.abs(z + 4) <= 4;
-			if (!bridgeGap) {
-				if (Math.floorMod(z, 8) == 0) {
-					OathholdStreetscape.chainRailingBollard(c, -10, 2, z, Math.floorMod(z, 16) == 0);
-					OathholdStreetscape.chainRailingBollard(c, 10, 2, z, Math.floorMod(z, 16) == 0);
-				} else {
-					c.set(-10, 2, z, OathholdStreetscape.horizontalChain(true));
-					c.set(10, 2, z, OathholdStreetscape.horizontalChain(true));
-				}
-			}
-		}
-
-		// Three Arched Stone Footbridges across the Central Canal
-		for (int bz : new int[]{116, 56}) {
-			buildCanalBridge(c, bz);
-		}
-
-		// Five Masted Wooden Canal Cargo Barges moored in water (leaving z = 80 clear open water)
-		// The flat bridge is a three-way junction with the first flight of stairs.
-		c.fill(-13, -1, -8, 13, 0, -1, OathholdCanvas.STONE_BRICKS);
-		c.fill(-12, 0, -7, 12, 0, -2, OathholdCanvas.POLISHED_ANDESITE);
-		c.fill(-10, 1, -1, 10, 1, -1, OathholdCanvas.TUFF_BRICKS);
-		c.clear(-11, 1, -9, 11, 2, -2);
-		for (int[] boat : new int[][]{{0, 134}, {-3, 98}, {3, 72}, {0, 34}}) {
-			OathholdStreetscape.canalBarge(c, boat[0], -1, boat[1], true);
-		}
-
-		// Canal-Side Promenade Cafe Patios, Benches, Planters & Villagers
-		BlockState redCarpet = Blocks.CARPET.red().defaultBlockState();
-		BlockState cyanCarpet = Blocks.CARPET.cyan().defaultBlockState();
-		BlockState greenCarpet = Blocks.CARPET.green().defaultBlockState();
-		BlockState whiteWool = Blocks.WOOL.white().defaultBlockState();
-		for (int cz : new int[]{138, 102, 74, 40, 12}) {
-			OathholdStreetscape.patioTable(c, -15, 1, cz, cz % 2 == 0 ? redCarpet : greenCarpet, whiteWool);
-			OathholdStreetscape.patioTable(c, 15, 1, cz, cz % 2 == 0 ? cyanCarpet : redCarpet, whiteWool);
-		}
-		for (int tz : new int[]{128, 92, 66, 30, -16}) {
-			OathholdStreetscape.treePlanter(c, -19, 0, tz, tz > 60);
-			OathholdStreetscape.treePlanter(c, 19, 0, tz, tz <= 60);
-			OathholdStreetscape.parkBench(c, -13, 1, tz - 2, Direction.EAST);
-			OathholdStreetscape.parkBench(c, 13, 1, tz - 2, Direction.WEST);
-		}
+		if (c.intersects(-26, -9, 26, 149)) SixLightCanal.place(c);
 	}
 
-	/** Arched stone footbridge over the Central Canal centered at local Z = {@code bz}. */
+	/** The north bridge is covered. The market span carries the sun wheels. */
 	public static void buildCanalBridge(OathholdCanvas c, int bz) {
-		if (!c.intersects(-16, bz - 5, 16, bz + 5)) return;
-		for (int x = -13; x <= 13; x++) {
-			int archLift = Math.max(0, 3 - (x * x) / 40);
-			c.fill(x, archLift, bz - 3, x, archLift, bz + 3, OathholdCanvas.POLISHED_ANDESITE);
-			c.fill(x, archLift - 1, bz - 3, x, archLift - 1, bz + 3, OathholdCanvas.STONE_BRICKS);
-			c.set(x, archLift + 1, bz - 3, OathholdCanvas.TUFF_BRICKS);
-			c.set(x, archLift + 1, bz + 3, OathholdCanvas.TUFF_BRICKS);
-			if (Math.abs(x) == 9) {
-				c.set(x, archLift + 2, bz - 3, OathholdCanvas.LANTERN);
-				c.set(x, archLift + 2, bz + 3, OathholdCanvas.LANTERN);
-			}
-		}
-		c.fill(-12, -4, bz - 3, -11, 1, bz + 3, OathholdCanvas.STONE_BRICKS);
-		c.fill(11, -4, bz - 3, 12, 1, bz + 3, OathholdCanvas.STONE_BRICKS);
+		SixLightCanal.crossing(c, bz);
 	}
 
 	private static void buildWestAqueduct(OathholdCanvas c) {
