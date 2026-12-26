@@ -67,6 +67,7 @@
       "dev.wildercord.aura.world.RoadFighterTest",
       "dev.wildercord.world.sites.masters.CompanionTest",
       "dev.wildercord.world.sites.masters.SkyCourtGalleryTest",
+      "dev.wildercord.world.sites.masters.QuarryGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

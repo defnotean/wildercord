@@ -127,6 +127,37 @@ public final class QuarryHallPiece extends MasterSitePiece {
 		lectern(level, bb, 6, 1, 3);
 		chest(level, bb, 12, 1, 2, MasterSites.supplies(site()), Direction.SOUTH, 1);
 		quarry(level, bb, rim, timber, wallTop);
+		// The witness seats face the pit, with one uninterrupted aisle to
+		// the quarry. Overhead, rings trace the projection of the shaft.
+		var p = craft(level, bb);
+		var iron = Blocks.CUT_COPPER.waxed().exposed();
+		for (int i : new int[]{4, 6, 8, 10, 12, 14}) {
+			for (int sign : new int[]{-1, 1}) {
+				int x = 9 + sign * i / 2;
+				int z = 10 + (i == 4 || i == 6 ? 5 : 0);
+				if (i <= 6) p.stair(x, 1, z, trim, Direction.SOUTH);
+				if (i >= 8) p.put(x, 7, 7, alt ? iron : Blocks.CHISELED_STONE_BRICKS);
+			}
+		}
+		for (int i : new int[]{4, 14}) {
+			p.stair(i, 1, 8, trim, i == 4 ? Direction.WEST : Direction.EAST);
+			p.stair(i, 1, 11, trim, i == 4 ? Direction.WEST : Direction.EAST);
+		}
+		for (int x=3; x<=15; x++) for (int z=4; z<=16; z++) {
+			double d=dist(x,z,9,10);
+			if (d > 3.5 && d <= 4.5) {
+				p.put(x,0,z,alt ? iron : Blocks.POLISHED_DIORITE);
+				p.put(x,-1,z,(x+z)%3 == 0 ? Blocks.OCHRE_FROGLIGHT : Blocks.CHISELED_STONE_BRICKS);
+			}
+			if (d > 3.75 && d <= 4.8) {
+				p.put(x,6,z,alt ? Blocks.POLISHED_BASALT : Blocks.TUFF_BRICKS);
+				if ((x+z)%4 == 0) p.put(x,5,z,alt ? Blocks.SHROOMLIGHT : Blocks.SEA_LANTERN);
+			}
+		}
+		p.panel(6,15,0,new Block[]{alt ? iron : Blocks.POLISHED_DIORITE,Blocks.POLISHED_BASALT,
+				alt ? Blocks.SHROOMLIGHT : Blocks.SEA_LANTERN,Blocks.DARK_PRISMARINE},
+			alt ? new String[]{"  000  "," 01010 ","0011100","0112110","0011100"," 01010 ","  000  "} :
+				new String[]{"   0   ","  030  "," 03030 ","0302030"," 03030 ","  030  ","   0   "});
 	}
 
 	/** The working quarry east of the hall, reached through a side door: a stepped pit, two derricks and stockpiles of cut stone. */

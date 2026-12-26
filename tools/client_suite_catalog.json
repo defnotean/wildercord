@@ -347,6 +347,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.SkyCourtGalleryTest"]
   },
+  "quarry-courts": {
+    "description": "Check the approach into the Stone and Iron quarries and inspect the inhabited court and the guarded sparring pit.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.QuarryGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
