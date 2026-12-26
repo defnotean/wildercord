@@ -428,3 +428,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `7ded375de7dc2291b403e2148ec45de97be54131` | rampart-walk | passed | 160 | `c6999918-9460-4635-9fe0-f54027bcb4cd` |
 | `7ded375de7dc2291b403e2148ec45de97be54131` | crossing-walk | passed | 168 | `10f8d312-2f6f-4135-a9ca-99a575838437` |
 | `7ded375de7dc2291b403e2148ec45de97be54131` | gate-walk | passed | 225 | `1c8517be-31ef-4f76-be63-367097779971` |
+| `4e8864babbd872a9a09dc3fa6a8df2d249bcda67` | perimeter-walk | passed | 126 | `e4cdecd8-ed87-4e1c-86e0-37cd3c83e653` |
+| `4e8864babbd872a9a09dc3fa6a8df2d249bcda67` | rampart-walk | passed | 160 | `a8f3c37c-8a02-4a68-a53c-c9dfa92b218a` |
