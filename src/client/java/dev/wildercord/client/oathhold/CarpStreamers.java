@@ -94,7 +94,17 @@ final class CarpStreamers {
                 var r=skin(x,b,0);
                 var s=skin(x0,b,0);
                 d.panel(p,q,r,s,dye);
-                d.panel(p,s,r,q,j<2?IVORY:j<6?tone(shade,199):tone(shade,127));
+                // Cutout draws backfaces too. The liner sits inside the skin,
+                // otherwise its darker colour wins the depth test from outside.
+                if(near && (j<10 || j>18)){
+                    var pa=skin(x0,a,-.041);
+                    var pb=skin(x0,b,-.041);
+                    var qa=skin(x,a,-.041);
+                    var qb=skin(x,b,-.041);
+                    d.panel(pa,pb,qb,qa,j<2?IVORY:j<6?tone(shade,199):tone(shade,127));
+                    if(j==0)d.panel(p,s,pb,pa,gild);
+                    if(j==25)d.panel(q,qa,qb,r,gild);
+                }
                 if(j==0){
                     d.thread(p,s,.081*size,gild);
                     d.thread(q,r,.045*size,shade);
@@ -179,7 +189,6 @@ final class CarpStreamers {
 
     private void cloth(Vector3f a,Vector3f b,Vector3f c,Vector3f e,int color){
         d.panel(a,b,c,e,color);
-        d.panel(a,e,c,b,tone(color,218));
     }
     private void tails(){
         for(int i=0;i<5;i++){
@@ -188,12 +197,12 @@ final class CarpStreamers {
             double angle=asin(s);
             var a=skin(10.75,angle,.018);
             var b=skin(10.75,PI-angle,.018);
-            int color=i==2?IVORY:i==0 || i==4?light:fin;
+            int color=switch(i){case 0,4->fin;case 1,3->base;default->IVORY;};
             for(int j=1;j<=20;j++){
                 double p=j/20d,u=10.75+reach*p;
                 double y=yc(u)+s*(.525+1.183*p)+p*.387*cos(phase*1.41-u*.84+i*.37);
                 double v=zc(u)+p*.49*sin(phase*2+i+u);
-                double h=(.207+.12*sin(p*PI))*(1-.78*p*p);
+                double h=(.218+.176*sin(p*PI))*(1-.78*p*p);
                 var c=d.pos(u,y-h,v-h*.46);
                 var f=d.pos(u,y+h,v+h*.46);
                 cloth(a,b,c,f,color);

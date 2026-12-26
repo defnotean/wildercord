@@ -845,6 +845,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WindStreetTest"]
   },
+  "wind-people": {
+    "description": "Meet the four makers by the gallery and the lifeboat and check their stories after opening the world again",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WindPeopleTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

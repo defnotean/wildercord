@@ -150,6 +150,7 @@
       "dev.wildercord.world.sites.RuskWalkTest",
       "dev.wildercord.world.sites.RuskReelTest",
       "dev.wildercord.world.sites.WindStreetTest",
+      "dev.wildercord.world.sites.WindPeopleTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

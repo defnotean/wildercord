@@ -260,3 +260,5 @@ def write(g):
     folk_crossings.write(g)
     import folk_dawn
     folk_dawn.write(g)
+    import folk_wind
+    folk_wind.write(g)

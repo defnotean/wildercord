@@ -20,7 +20,7 @@ final class WindHands {
         int n=WindStreet.N,s=WindStreet.S;
         post(a,n,-11,0,6,CARPENTER_MASON,78);
         post(a,n,-19,0,2,FISHMONGER_SAILOR,22);
-        post(a,n,-16,0,-4,TOWNSFOLK,-76);
+        post(a,n,-15,0,4,TOWNSFOLK,108);
         post(a,n,-22,0,-2,BLACKSMITH,-45);
         post(a,n,-6,0,8,ALCHEMIST_HERBALIST,142);
         post(a,n,9,0,1,BAKER_COOK,82);

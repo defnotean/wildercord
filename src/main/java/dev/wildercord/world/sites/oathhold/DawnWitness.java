@@ -70,7 +70,39 @@ public enum DawnWitness {
         "His mother did the lining. I did the green letters to match her eyes. He asked if I'd put my name next to his, to save him having to tell me how he felt.",
         "Why keep the list?",
         "Len heard them read his own name before he got back to the lamp. For a moment he was quite certain he was dead. Then he was furious. He took the page away.",
-        "Read what he left by the samples. If you have the page from the abbey, I'll let you have his signed reply.",Daybreak.CONSENT);
+        "Read what he left by the samples. If you have the page from the abbey, I'll let you have his signed reply.",Daybreak.CONSENT),
+    REN(929,1,-268,CARPENTER_MASON,"Ren Aster","Station carpenter","The boat cradle",
+        "Try this knot. Go on. Oh, you've used the end I was standing on. Give us a moment.",
+        "I owe you the apology I meant to give that little girl. I thought she was making a mess of my boat.",
+        "Where did you learn that?",
+        "I sewed harness on the west road. The first time I tried to moor a boat I did it like a stirrup. Couldn't get the thing loose. They had to saw off part of the pier.",
+        "Why so many coats of varnish?",
+        "Those are Miri's people down there. She remembers the pitch of a voice, where a tooth is missing. I sand round every one, even the fellow who ran off with my saw.",
+        "The wheel's on the right post as you face the boat. Turn it with a free hand, then step back to see what we saved.",0),
+    MIRI(931,1,-272,TOWNSFOLK,"Miri Aster","Chalk artist","Under the thwart",
+        "Could you smile for a minute? Wait. A little longer. You have two different cheeks.",
+        "Yun sent me some silk. There's room for you if I do the ears first.",
+        "Who is that on the slate?",
+        "Nim's big brother. He borrowed my pretty chalk and drew a moustache on the wrong side of his hand. He'd lift it up to his face whenever I was scared.",
+        "Where did you wake up?",
+        "On a coat under the seat. He kept saying his arms were tired, so I drew him a pair of wings. He said he could feel them coming in.",
+        "Turn the wheel on the post. Look at my chalk under the boat and then come back. I want to send a message to the kite house.",0),
+    YUN(933,1,242,CLOTHIER_TAILOR,"Yun Rei","Painter of silk","The paper loft",
+        "Speak again, please. I know people better by their voices. Yours has a little bit of the street in it.",
+        "I have the first one pinned up by my bed. The fold goes right through that splendid nose.",
+        "Have we met?",
+        "I once stood next to my father for half a concert before he cleared his throat. That little cough, there he was. We had such a laugh on the way home.",
+        "Why does this kite have a bell?",
+        "I can tell my own work from fifty paces. It rings twice when it dips. You could take it round the block with your eyes shut if somebody else did the walking.",
+        "A small artist at the north rescue station caught a face we need. Find the red and white bell tower on this side of the harbour.",0),
+    NIM(928,17,244,CLOTHIER_TAILOR,"Nim Dyer","Line tender","Roof of the paper loft",
+        "Got a minute? Hold my sleeve. Half the city thinks this is a good place for quiet reflection.",
+        "He put the same silly face on his hand again. Couldn't breathe for laughing. The boat can wait another day.",
+        "Do you ever get seasick?",
+        "Badly. My brother once rowed us all the way back to the same step because I kept saying I could see my breakfast.",
+        "Why two fish?",
+        "When he came home even the sound of water boiling set his hands shaking. We sat up here for a month. He could let a whole line out before he noticed he was steady.",
+        "Ask Yun downstairs about the girl with the chalk. One of her pictures belongs up here with us.",0);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -81,12 +113,14 @@ public enum DawnWitness {
         return switch(this){
             case KIT->.749F;case JO->.941F;case SEN->.887F;case CAL->.977F;
             case NESSA->.852F;case LOU->.918F;case PIP->.893F;case FER->.93F;
+            case REN->.977F;case MIRI->.733F;case YUN->.895F;case NIM->.934F;
         };
     }
     public float seconds(){
         return switch(this){
             case KIT->4.781F;case JO->6.217F;case SEN->5.562F;case CAL->6.843F;
             case NESSA->5.298F;case LOU->6.114F;case PIP,FER->4.03F;
+            case REN->6.342F;case MIRI->4.525F;case YUN->7.145F;case NIM->5.836F;
         };
     }
     final int x,y,z;

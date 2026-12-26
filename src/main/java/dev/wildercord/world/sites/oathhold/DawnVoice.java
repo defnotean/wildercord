@@ -37,6 +37,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         if(n==3)return new Page(Component.literal((bits&w.done)==0?w.help:Daybreak.next(bits)),0,MORE);
         String first=(bits&w.done)!=0?w.later:w.greeting;
         String greeting=last==0?first:switch(w){
+            case REN->(last&1)!=0?"Tied your shoes in a stirrup knot yet?":"I got the saw back. He'd left it outside the door in a new case.";
+            case MIRI->(last&1)!=0?"You know the hand trick, don't you?":"I'm still perfecting wings. Did you bring yours?";
+            case YUN->(last&1)!=0?"I know that voice. Tell me where you've been.":"I've got a new bell to show you. Listen.";
+            case NIM->(last&2)!=0?"It's a good day for him today.":"You can let go of my sleeve now. Here comes the wind.";
             case KIT->(last&2)!=0?"You kept quiet about that key. Thanks. "+first:"My sister asked after you. "+first;
             case JO->(last&2)!=0?"Rusk knows that step. "+first:"You can check my thumb again if you like. "+first;
             case SEN->(last&2)!=0?"She finished drawing the peach tree. "+first:"I moved the beds together. "+first;
@@ -47,7 +51,8 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
         boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
-        if(paid)greeting=switch(w){
+        if(paid && w.done!=0)greeting=switch(w){
+            case REN,MIRI,YUN,NIM->greeting;
             case KIT->"She paid for two places at the baths. We got in as far as the second step. We held hands the whole time.";
             case JO->"When we got Kit off the seventh boat, I asked what he had inside his coat. Two little eyes blinked at me. Rusk used to fit in a glove.";
             case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";
