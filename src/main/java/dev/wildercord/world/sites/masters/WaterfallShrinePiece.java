@@ -139,6 +139,36 @@ public final class WaterfallShrinePiece extends MasterSitePiece {
 		dummy(level, bb, 0, 1, 5, fence); dummy(level, bb, 16, 1, 5, fence); target(level, bb, 0, 1, 9, fence); target(level, bb, 16, 1, 9, fence);
 		chest(level, bb, 15, 1, 1, MasterSites.supplies(site()), Direction.WEST, 1);
 		approach(level, bb, carved, chiseled, rim, light);
+		var p = craft(level, bb);
+		for (int x : new int[]{1,15}) {
+			for (int j=0; j<4; j++) {
+				int z=11-j*2;
+				int y=2+(3-j)*(alt?2:3);
+				p.post(x,1,z,y,alt ? Blocks.DARK_PRISMARINE : Blocks.PACKED_ICE);
+				p.put(x,y,z,Blocks.SEA_LANTERN);
+				p.put(x,y+1,z,alt ? Blocks.PRISMARINE_BRICK_SLAB : Blocks.BLUE_ICE);
+				if (alt) {
+					p.post(x,1,z-1,y-1,Blocks.STRIPPED_MANGROVE_LOG);
+					p.put(x,y-1,z-1,Blocks.CUT_COPPER.waxed().exposed());
+				}
+			}
+		}
+		for (int x=0; x<=16; x++) {
+			int a=Math.abs(x-8),h=7+Math.max(0,a-5);
+			p.box(x,h,0,x,h,2,alt ? Blocks.DARK_PRISMARINE : Blocks.BLUE_ICE);
+			p.put(x,h,0,alt ? Blocks.CUT_COPPER.waxed().exposed() : Blocks.PACKED_ICE);
+			if (a%3==0) p.put(x,h+1,0,Blocks.SEA_LANTERN);
+			if (a>=5) p.put(x,h-1,1,alt ? Blocks.STRIPPED_MANGROVE_LOG : Blocks.SNOW_BLOCK);
+		}
+		for (int x : new int[]{4,12}) {
+			p.post(x,7,1,9,alt ? Blocks.STRIPPED_MANGROVE_LOG : Blocks.QUARTZ_BLOCK);
+			p.put(x,10,1,Blocks.SEA_LANTERN);
+			p.put(x,11,1,alt ? Blocks.DARK_PRISMARINE_SLAB : Blocks.BLUE_ICE);
+		}
+		p.panel(6,10,0,new Block[]{alt ? Blocks.DARK_PRISMARINE : Blocks.BLUE_ICE,
+				alt ? Blocks.CUT_COPPER.waxed().exposed() : Blocks.SNOW_BLOCK,Blocks.SEA_LANTERN},
+			alt ? new String[]{"01110","11001","10200","00111","11100"} :
+				new String[]{" 010 ","11011","01210","11011"," 010 "});
 	}
 
 	/** The path in from the cleared ring: flagstones to the gate between two stone lanterns. */

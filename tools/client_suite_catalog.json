@@ -353,6 +353,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.QuarryGalleryTest"]
   },
+  "water-courts": {
+    "description": "Inspect the ice rose and the crest over the temple. Verify the entire approach and headroom at every ledge in both waterfall trials.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.WaterGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
