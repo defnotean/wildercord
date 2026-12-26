@@ -119,6 +119,9 @@ public final class DiscipleLife {
         }else if(duty==SectDuty.SNOOZE || duty==SectDuty.VIGIL){
             fatigue=duty==SectDuty.SNOOZE?-26:-5;
             drain=4;
+        }else if(duty==SectDuty.HUNT || duty==SectDuty.PROVISIONS || duty==SectDuty.WATER || duty==SectDuty.FETCH){
+            drain=17;
+            fatigue=13;
         }else if(duty==SectDuty.TRAVEL){
             drain=13;
             fatigue=10;

@@ -72,7 +72,7 @@ final class StudyHalls {
                 q.stair(x,i+1,offset,SPRUCE_STAIRS,NORTH);
                 q.post(x,i+2,offset,i+5,AIR);
             }
-            q.put(-7,i+1,offset,SPRUCE_FENCE);
+            if(i>0)q.put(-7,i+1,offset,SPRUCE_FENCE);
         }
         q.box(-9,8,-3,-8,8,1,AIR);
         q.box(-9,8,1,-8,8,1,SPRUCE_PLANKS);

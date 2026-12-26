@@ -35,7 +35,8 @@ final class SchoolPlan {
 
     private static final ConcurrentHashMap<String,SchoolPlan> CAMPUSES=new ConcurrentHashMap<>();
     static final Extent PLATEAU=new Extent(R,R);
-    static final Extent CAMPUS=new Extent(82,31);
+    static final Extent OLD_CAMPUS=new Extent(82,31);
+    static final Extent CAMPUS=new Extent(115,31);
 
     static SchoolPlan campus(String school){
         return CAMPUSES.computeIfAbsent(school,name->{

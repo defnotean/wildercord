@@ -27,6 +27,45 @@ DRILLS={
 }
 
 
+# The release carries the student's own handwriting. Upper arm, elbow,
+# elevation, out, reach, yaw of the point, roll, cant of the torso,
+# weight dropped through the front leg. The school biases the plane of
+# the entire action including the coil and the final follow-through.
+LINES={
+    'novice':       (68,19,-97, 13,  9,  6,-10,  5, .53), # cuts too deep
+    'copyist':      (44,57,-51, 17, 24, 46, 17, -6, .45), # flick the brush
+    'orchard':      (93,29,-31, 34, -6,-14,-26, -8,1.72), # lift from a squat
+    'sprinter':     (77, 8,-73,  7, 14,  2,  4, 11,1.92), # full extension
+    'votary':       (54,37,-89,  6, 36, -7,  2,  0, .08), # centreline
+    'runner':       (65,22,-65, 71,  5,-49, 12,-15, .42), # passing sweep
+    'sleeper':      (37,49,-93, 42,-14,-25,-36, 19,1.32), # slipping low
+    'dancer':       (89,36,-28, 74, 39, 21, 61,-16,-.64), # suspended fan
+    'herbalist':    (52,47,-60,  5, 43, 36,-24,  4, .69), # cross the basket
+    'wanderer':     (91,14,-84, 29, 31, 58, -6, 18,1.58), # long backhand
+    'angler':       (74,56,-14, 47, -4,-42, 17,  8, .22), # draw the line up
+    'reader':       (61,16,-76, 13, -7,-21, 24, -6, .95), # narrow point
+    'intermediate': (82, 9,-96, 36, 20, 21, 14, 13,1.37), # break a guard
+    'inner':        (61,35,-36, 14, 11,-38,-26, -4, .38), # parry and lift
+    'ringer':       (86,31,-89, 58, -7,-55,  9, -9, .74), # strike both bells
+    'sentinel':     (49,41,-67,  3, 37, 11,-21,  1, .12), # stop and turn it
+}
+
+
+def release(who,cut,high,spread,lean,roll,beat,continuation):
+    arm,elbow,slope,out,reach,yaw,bank,_,_=LINES[who]
+    if beat:
+        slope=-81 if who in ('reader','sprinter') else -77-slope*.48
+        yaw=-yaw*.7
+        out=18 if who in ('copyist','reader') else 41
+        arm=78
+        elbow=12
+    a=1 if continuation else 0
+    tilt=max(-136,min(18,slope+(cut+73)*.53+(a*(-16 if high else 19))))
+    return hold(arm+.31*lean-a*9,elbow+4*a,tilt,reach=reach+8*a,
+                out=out+.24*(spread-27)+4*a,turn=yaw+(cut+73)*.2+7*a,
+                roll=bank+.14*roll-7*a)
+
+
 def tutor(m,form,values):
     who=m.p.role
     tempo,beats,hip,side,step,roll,lift=DRILLS[who]
@@ -39,7 +78,7 @@ def tutor(m,form,values):
     # school. The path through the stations belongs to its wielder.
     ready=hold(19,46,-24,reach=14,out=13,roll=roll-8)
     take=hold(98 if high else 12,53 if high else 36,start,reach=11,out=spread,roll=roll)
-    pay=hold(83+lean*.43,16,cut,reach=22,out=12,roll=roll*.3)
+    bank,drop=LINES[who][-2:]
     through=hold(63+lean*.24,18,cut-17 if high else cut+16,reach=27,out=16,roll=-22)
     catch=hold(38,65,-16,reach=42,out=19,roll=66)
     guard=hold(31,52,-29,reach=11,out=28,roll=-53)
@@ -112,19 +151,18 @@ def tutor(m,form,values):
         flip=-1 if n else 1
         turn=flip*twist
         # Off the forward knee, down, across or up according to school.
-        main=pay if n==0 else (point if who in ('copyist','sprinter','reader') else
-            hold(78+lean*.24,24,-85-start*.36,reach=24,out=spread,roll=roll*-.91))
+        main=release(who,cut,high,spread,lean,roll,n,False)
         coil=take if n==0 else hold(37,66,cut+18,reach=8,out=spread,roll=roll+39)
         r[beat-.105]=coil
         r[beat-.083]=coil
         r[beat]=main
-        r[beat+.048]=through if not n else point
+        r[beat+.048]=release(who,cut,high,spread,lean,roll,n,True)
         x=side*flip
         z=step*(1.04 if n else 1)
         shoulder=lean+(.6 if n else 0)
         torso.update({beat-.132:(5,turn*.88,-roll*.18),beat-.081:(7,turn,-8*flip),
                       beat-.032:(shoulder*.32,.38*turn,-2*flip),
-                      beat:(shoulder,-turn*.49,7*flip),beat+.035:(shoulder-2,-turn*.61,10*flip),
+                      beat:(shoulder,-turn*.49,bank*flip),beat+.035:(shoulder-2,-turn*.61,(bank+2)*flip),
                       beat+.098:(-6,-turn*.37,5*flip)})
         head.update({beat-.15:(1,-turn*.52,-5),beat-.079:(-2,-turn*.7,5),
                      beat:(-shoulder*.63,turn*.32,-6),beat+.085:(-1,turn*.4,3)})
@@ -133,8 +171,8 @@ def tutor(m,form,values):
         heel.update({beat-.11:(-7,-12,-7),beat-.04:(-12,-19,-13),
                      beat+.016:(-13-lift,-28,-8-x),beat+.095:(-11,-19,-9)})
         move.update({beat-.122:(-x*.32,-.42,z*.24),beat-.076:(0,-.74,z*.11),
-                     beat-.041:(x*.23,-.93,-z*.49),beat:(x,-.71-z*.24,-z),
-                     beat+.065:(x*.87,-.82,-z*.91),beat+.119:(x*.42,-.34,-z*.51)})
+                     beat-.041:(x*.23,-.93,-z*.49),beat:(x,-drop-z*.22,-z),
+                     beat+.065:(x*.87,-drop*.87,-z*.91),beat+.119:(x*.42,-.34,-z*.51)})
         cloth.update({beat-.127:(-6,0,3),beat:(-13-z,turn*.32,-6),beat+.086:(-6,turn*.25,2)})
         drift.update({beat-.083:(-2,-6,4),beat+.04:(-33-z*3,turn*.43,8),beat+.11:(-13,-13,-7)})
     if who in ('inner','sentinel'):

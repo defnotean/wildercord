@@ -34,6 +34,9 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CHANGED=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> FITNESS=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
+    private final SectGather gathering=new SectGather();
+    public SectGather gathering(){return gathering;}
+    public void setGrounds(boolean enabled){gathering.grounds(enabled);}
     private final SectHearth hearth=new SectHearth();
     private DiscipleLife life=new DiscipleLife(SectCast.NOVICE,0);
 
@@ -79,11 +82,15 @@ public final class SectMember extends PathfinderMob {
     public SectDay.Plan plan(){
         long time=level().getOverworldClockTime();
         var calendar=SectDay.now(person(),time,campus);
-        return resident()?hearth.choose(this,calendar,time):calendar;
+        if(!resident())return calendar;
+        var trip=gathering.choose(this,calendar,time);
+        return trip!=calendar?trip:hearth.choose(this,calendar,time);
     }
     void reconsider(){schedule=null;}
     public BlockPos destination(){return destination==null?blockPosition():destination;}
 
+    int across(BlockPos delta){return east.getX()*delta.getX()+east.getZ()*delta.getZ();}
+    int inward(BlockPos delta){return north.getX()*delta.getX()+north.getZ()*delta.getZ();}
     BlockPos local(int x,int z){return center.offset(east.multiply(x)).offset(north.multiply(z));}
 
     public BlockPos positionFor(SectDay.Plan task){
@@ -161,10 +168,29 @@ public final class SectMember extends PathfinderMob {
         // Cutting repeatedly across the central paving wastes a full bell.
         walk.add(local(-22,14));
         walk.add(local(22,17));
+        for(int s:new int[]{-1,1}){
+            walk.add(local(49*s,1));
+            walk.add(local(70*s,0));
+            walk.add(local(85*s,0));
+        }
         paths=List.copyOf(walk);
     }
 
     private BlockPos nextStop(BlockPos goal){
+        if(resident() && seat()>=12){
+            // A direct partial path ends below the pillow. Use the two
+            // stair landings as separate targets, also on the way down.
+            int wing=seat()<16?-1:1;
+            var foot=local(52*wing,-12+8*wing);
+            var top=local(62*wing,-12+8*wing).above(8);
+            boolean upstairs=goal.getY()==top.getY();
+            if(upstairs && getY()<top.getY()-.6 && foot.closerToCenterThan(position(),32)){
+                if(getY()<=foot.getY()+.4 && !foot.closerToCenterThan(position(),1.45))return foot;
+                return top;
+            }
+            if(!upstairs && getY()>foot.getY()+2 && top.closerToCenterThan(position(),26))
+                return foot;
+        }
         if(goal.closerToCenterThan(position(),38))return goal;
         BlockPos best=goal;
         double nearest=goal.distSqr(blockPosition());
@@ -189,7 +215,7 @@ public final class SectMember extends PathfinderMob {
         face(yaw);
     }
 
-    private void face(float facing){
+    void face(float facing){
         setYRot(facing);
         setYHeadRot(facing);
         setYBodyRot(facing);
@@ -219,6 +245,7 @@ public final class SectMember extends PathfinderMob {
         }
         visitor=null;
         if(resident()){
+            gathering.update(this,level,level.getOverworldClockTime());
             day(level);
             return;
         }
@@ -317,7 +344,7 @@ public final class SectMember extends PathfinderMob {
         boolean drill=schedule.duty()==SectDuty.DRILL;
         double dx=getX()-destination.getX()-.5,dz=getZ()-destination.getZ()-.5;
         if(Math.abs(getY()-destination.getY())>1 || dx*dx+dz*dz>(drill?.28:.65)){
-            act((hearth.movingPot(schedule)?SectDuty.PROVISIONS:SectDuty.TRAVEL).ordinal());
+            act((hearth.movingPot(schedule)?SectDuty.PROVISIONS:gathering.travel(schedule)).ordinal());
             if(tickCount<nextPathTick || !nav.isDone())return;
             nextPathTick=tickCount+Math.min(100,17+attempts*9);
             var stop=nextStop(destination);
@@ -349,7 +376,9 @@ public final class SectMember extends PathfinderMob {
             duty=SectDuty.SNOOZE;
         }
         act(duty.ordinal());
-        hearth.work(level,this,schedule,level.getOverworldClockTime());
+        var arrived=schedule;
+        hearth.work(level,this,arrived,level.getOverworldClockTime());
+        gathering.work(this,level,arrived,level.getOverworldClockTime());
         if(duty==SectDuty.SOCIAL || duty==SectDuty.WATCH || duty==SectDuty.WAIT){
             if((tickCount+seat())%13==0){
                 Player guest=level.getNearestPlayer(this,4);
@@ -387,6 +416,7 @@ public final class SectMember extends PathfinderMob {
         super.addAdditionalSaveData(out);
         life.write(out);
         hearth.write(out);
+        gathering.write(out);
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
@@ -405,6 +435,7 @@ public final class SectMember extends PathfinderMob {
         life=new DiscipleLife(person(),campus);
         life.read(in);
         hearth.read(in);
+        gathering.read(in);
         updateFitness();
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();

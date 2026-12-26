@@ -146,17 +146,17 @@ def forge(name,row,t):
     stop=len(f.faces)
     if t:
         for side in (-1,1):
-            depth=side*(.57+t*.056)
+            depth=side*(.58+t*.069)
             run=(0,3,5,8)[t]
-            f.trim([(x,y,.15 if i+1<run else .026,.168)
+            f.trim([(x,y,.092+t*.063 if i+1<run else .026,.19)
                     for i,(y,x,w,d) in enumerate(stations[:run])],LIT,depth)
             if t>=2:
                 for i in range(1,run-1):
                     y,x,w,d=stations[i]
                     v,u,ww,_=stations[i+1]
                     sign=1 if i%2 else -1
-                    f.barb(x,y-.4,u+ww*.62*sign,v-.2,.17,GEM,depth)
-                    if t==3:f.barb(x,y-.4,u-ww*.62*sign,v-.2,.17,GEM,depth)
+                    f.barb(x,y-.4,u+ww*.62*sign,v-.2,.21,GEM,depth)
+                    if t==3:f.barb(x,y-.4,u-ww*.62*sign,v-.2,.21,GEM,depth)
     return dict(row=row,points=f.points,faces=f.faces,steel=start,stop=stop)
 
 

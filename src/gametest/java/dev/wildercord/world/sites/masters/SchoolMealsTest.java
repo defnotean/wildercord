@@ -42,18 +42,18 @@ public final class SchoolMealsTest extends BuildingGallery {
         mount("kitchen",SchoolCourtPiece.campus(upper,-6),-6);
         view("from_yard",39,4,-9,62,2,-12);
         time(905);
-        view("larder",65.38,2.73,-17.46,66.49,2.01,-20.74);
+        view("larder",67.57,2.73,-17.36,66.49,2.01,-20.74);
         until(1100,()->cook().duty()==DELIVER,"did not reach larder");
-        view("select",65.01,2.6,-17.74,66.26,2.06,-20);
+        view("select",67.49,2.67,-17.96,66.26,2.06,-20);
         until(225,()->cook().duty()==PREPARE,"did not chop");
         server(()->check(stock().pots()==0 && stock().wheat()==4,"ingredient debit "+stock()));
-        view("board",65.97,2.9,-13.27,67,2,-16);
+        view("board",67.44,2.68,-13.51,66.99,1.96,-15.86);
         view("cut",65.23,3.37,-16.87,66.74,1.91,-15.96);
         until(216,()->cook().duty()==COOK,"no boiling pot");
         view("stove",67.14,3.39,-8.67,68.38,2.16,-12);
-        view("boil",68.81,2.7,-14.57,68.26,2,-12);
+        view("boil",68.33,2.67,-14.56,68.26,2.01,-12);
         until(238,()->cook().duty()==SERVE,"cook did not serve");
-        view("serve",65.11,2.56,-8.04,66.92,2,-9.28);
+        view("serve",67.07,2.56,-6.21,66.92,2,-9.28);
         until(134,()->stock().pots()==1,"pot missing");
         server(()->{
             check(stock().portions()==38 && stock().dish()==SectPantry.Dish.BROTH,"menu "+stock());
@@ -63,7 +63,7 @@ public final class SchoolMealsTest extends BuildingGallery {
         view("arrival",42,3,-8,53,2,-12);
         until(1160,()->fed()>=10,"empty tables");
         view("supper",51.36,3.1,-11.35,62,2,-11.91);
-        view("table",57.42,2.86,-8.85,55.3,1.99,-6);
+        view("table",57.65,2.61,-6.69,55.3,2.06,-6);
         client.waitTicks(160);
         server(()->{
             check(stock().eaten()==fed(),"a pupil took seconds "+stock());

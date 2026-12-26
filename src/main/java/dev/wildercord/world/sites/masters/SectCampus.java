@@ -41,6 +41,7 @@ final class SectCampus extends GreatCourt {
         }
         MountainGate.draw(c.p,c.silk);
         StudyHalls.draw(c.p,c.silk,house);
+        SectGrounds.extend(land,c.silk);
     }
 
     private void square(){
@@ -144,12 +145,14 @@ final class SectCampus extends GreatCourt {
             boolean corner=(x==25 || x==32) && (z== -29 || z== -24);
             if(edge==0 || corner){
                 land.floor(x,0,z,STONE_BRICKS);
+                p.put(x,-1,z,STONE_BRICKS);
                 if(z==-30 && x%3==0){
                     p.put(x,1,z,CHISELED_STONE_BRICKS);
                     p.put(x,2,z,LANTERN);
                 }
             }else{
-                land.floor(x,-1,z,(x+z)%4==0?SEA_LANTERN:PRISMARINE);
+                land.floor(x,-2,z,(x+z)%4==0?SEA_LANTERN:PRISMARINE);
+                p.put(x,-1,z,WATER);
                 p.put(x,0,z,WATER);
                 if(z== -28 && (x==27 || x==31))p.put(x,1,z,LILY_PAD);
             }

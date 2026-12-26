@@ -49,7 +49,12 @@ public final class SectDay {
         if(t<4940)return morning(who,day);
         if(t<8250)return study(who,day);
         if(tick<11800)return afternoon(who,tick,incident(time,campus));
-        if(t<13900)return supper(who);
+        if(t<13900){
+            if(who==SectCast.INSTRUCTOR && t<12640)return at(VIGIL,Place.TABLE,1,0);
+            if(who==SectCast.RINGER && t<12400)return doAt(BELL,13,23,0,1);
+            if(who==SectCast.ELDER && t<12720)return at(SOCIAL,Place.TABLE,0,1);
+            return supper(who);
+        }
         if(t<16700)return evening(who,day);
         return windingDown(who,day);
     }

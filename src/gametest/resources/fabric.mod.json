@@ -61,6 +61,7 @@
       "dev.wildercord.world.sites.SovereignWalkTest",
       "dev.wildercord.world.sites.masters.PracticeGalleryTest",
       "dev.wildercord.world.sites.masters.SchoolMealsTest",
+      "dev.wildercord.world.sites.masters.SchoolErrandsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

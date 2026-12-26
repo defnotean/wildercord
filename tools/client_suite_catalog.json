@@ -311,6 +311,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.SchoolMealsTest"]
   },
+  "school-errands": {
+    "description": "Follow four rotating jobs from a live woodland and stocked pond through the mill and kitchen to the next day.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SchoolErrandsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

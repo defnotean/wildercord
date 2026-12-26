@@ -65,7 +65,13 @@ public final class SchoolCourtPiece extends DungeonPiece {
         tag.putBoolean("Campus",lower);
     }
 
-    private Extent extent(){return lower?CAMPUS:PLATEAU;}
+    private Extent extent(){
+        if(!lower)return PLATEAU;
+        var box=getBoundingBox();
+        int width=Math.max(box.getXSpan(),box.getZSpan());
+        return width==OLD_CAMPUS.width()?OLD_CAMPUS:CAMPUS;
+    }
+    boolean hasGrounds(){return lower && extent()==CAMPUS;}
     @Override protected int getWorldX(int x,int z){
         return super.getWorldX(x+extent().across(),z+extent().inward());
     }
