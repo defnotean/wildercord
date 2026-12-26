@@ -316,6 +316,7 @@ def make(i,school):
     lapel=F if i in (1,3,5,10) else 'ink' if grade>=2 else C
     sash(p,coat,lapel,M if i in (3,7,11,13,15) else U if i in (2,6,8) else 'paper',length=hem,proud=grade>1)
     clothes(p,i,coat)
+    p.bend_knees()
     sword(p,grade)
     return p
 

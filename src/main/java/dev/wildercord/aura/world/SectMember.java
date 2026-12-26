@@ -34,6 +34,19 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CHANGED=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> FITNESS=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> MATCH=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> INLAY=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.BLOCK_POS);
+    private final SectSparring sparring=new SectSparring();
+    public SectSparring sparring(){return sparring;}
+    public long matchStart(){return entityData.get(START);}
+    public int matchCode(){return entityData.get(MATCH);}
+    public BlockPos matchMark(){return entityData.get(INLAY);}
+    void match(int code,long time,BlockPos origin){
+        entityData.set(MATCH,code);
+        entityData.set(INLAY,origin);
+        entityData.set(START,time);
+    }
     private final SectGather gathering=new SectGather();
     public SectGather gathering(){return gathering;}
     public void setGrounds(boolean enabled){gathering.grounds(enabled);}
@@ -143,6 +156,9 @@ public final class SectMember extends PathfinderMob {
         builder.define(FITNESS,0);
         builder.define(VOICE,Component.empty());
         builder.define(FADE,0L);
+        builder.define(START,0L);
+        builder.define(MATCH,0);
+        builder.define(INLAY,BlockPos.ZERO);
     }
 
     public SectRole rank(){return SectRole.get(entityData.get(RANK));}
@@ -282,7 +298,7 @@ public final class SectMember extends PathfinderMob {
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
             exchange.tick(level,this,level.getOverworldClockTime());
-            day(level);
+            if(!sparring.tick(this,level,now))day(level);
             return;
         }
         var period=SectRole.Period.at(level.getOverworldClockTime());
@@ -446,6 +462,7 @@ public final class SectMember extends PathfinderMob {
         }
         if(isSleeping())stopSleeping();
         exchange.leave(this);
+        sparring.leave(this,level().getGameTime());
         visitor=player;
         getNavigation().stop();
         long now=level().getGameTime();
@@ -460,6 +477,7 @@ public final class SectMember extends PathfinderMob {
         hearth.write(out);
         gathering.write(out);
         friends.write(out);
+        sparring.write(out);
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
@@ -481,6 +499,7 @@ public final class SectMember extends PathfinderMob {
         gathering.read(in);
         friends=new SectFriends(person(),campus);
         friends.read(in);
+        sparring.read(in);
         updateFitness();
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();

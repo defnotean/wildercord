@@ -14,6 +14,7 @@ import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.DiscipleForm;
 import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.client.auraworld.PracticeSteel;
+import dev.wildercord.client.auraworld.SparringView;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
 import dev.wildercord.aura.world.SectDuty;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class FolkPortrait {
     private record Frame(String role,String dye,float scale,float yaw,float age,
                          String gesture,float t,float weight,float gaze,String kit,int palette,PracticeSteel.Hand hand) {}
+    private static final RenderStateDataKey<SparringView> MATCH=RenderStateDataKey.create(()->"wildercord:sparring");
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final Map<String,Identifier> skins=new HashMap<>();
@@ -90,6 +92,8 @@ public final class FolkPortrait {
     }
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
+        var sparring=SparringView.sample(m,v,partial);
+        if(sparring!=null)v.setData(MATCH,sparring);
         var role=m.rank();
         String school=MastersRules.schoolId(m.school());
         String dye=m.school()==MastersRules.EMBER?"":"_"+school;
@@ -185,6 +189,11 @@ public final class FolkPortrait {
         float pitch=Mth.clamp(v.xRot,-31,33)*s.gaze;
         int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(v.hasRedOverlay));
         int light=v.lightCoords;
+        var sparring=v.getData(MATCH);
+        if(sparring!=null){
+            sparring.submit(mesh,skin,stack,collector,v,light,overlay);
+            return;
+        }
         stack.pushPose();
         try{
             // InventoryScreen sets bodyRot after extracting entity data.

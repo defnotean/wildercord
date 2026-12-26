@@ -1,0 +1,171 @@
+package dev.wildercord.aura.world;
+
+import java.util.HashMap;
+import java.util.Map;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import static dev.wildercord.aura.world.FencingPass.Motion.mix;
+
+/**
+ * Analytic two-link arms and legs for the articulated folk rig. The
+ * right hand and sword use one position. At a bind the orientation is
+ * constrained by the actual curved section of steel at that distance.
+ * Bones are returned in parent space for BedrockGeoRig. This class has
+ * no dependency on the game client or on a previous render frame.
+ */
+public final class FighterRig {
+    private FighterRig(){}
+    static final float RAD=(float)Math.PI/180;
+    public record Pose(float lift,Map<String,Quaternionf> joints,Matrix4f weapon){}
+    private record Foot(float x,float y,float z,float roll){}
+    private record Limb(Quaternionf upper,Quaternionf lower){}
+
+    public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body){
+        GuardPose a=move.start(lead).pose(),b=move.end(lead).pose();
+        float t=move.amount();
+        float turn=mix(a.turn(),b.turn(),t),lean=mix(a.lean(),b.lean(),t);
+        float roll=mix(a.bank(),b.bank(),t);
+        var spine=new Quaternionf().rotationYXZ(turn*RAD,lean*RAD,roll*RAD);
+        float lift=mix(a.lift(),b.lift(),t);
+        Foot right=foot(move,lead,scale,1),left=foot(move,lead,scale,-1);
+        if(lift<=0)lift=Math.min(lift,Math.min(hip(right,1),hip(left,-1)));
+        var shoulder=spine.transform(new Vector3f(6.25F,9.85F,.12F)).add(0,11.4F+lift,0);
+        var arm=new Vector3f(mix(a.x(),b.x(),t),mix(a.y(),b.y(),t),mix(a.z(),b.z(),t));
+        keep(arm,1.36F,8.76F);
+        var hand=new Vector3f(arm).add(shoulder);
+        var from=grip(a,move.from().meet(),move,lead,scale,hand,steel);
+        var to=grip(b,move.to().meet(),move,lead,scale,hand,steel);
+        Quaternionf rotation;
+        if(move.bound()){
+            var p=move.from().meet();
+            var q=move.to().meet();
+            var joint=new FencingPass.Anchor(mix(p.x(),q.x(),t),mix(p.y(),q.y(),t),mix(p.z(),q.z(),t));
+            rotation=aim(joint,move,lead,scale,hand,steel,mix(a.edge(),b.edge(),t));
+        }else rotation=from.slerp(to,t);
+        var blade=new Matrix4f().translationRotate(hand,rotation);
+        if(steel!=null)blade=steel.contact(blade);
+        if(!body)return new Pose(lift,Map.of(),blade);
+
+        Map<String,Quaternionf> joints=new HashMap<>(18);
+        joints.put("body",spine);
+        // Keep attention on the other pupil. The hood leads the shoulder
+        // on entry. Ribbons and coat tails follow it out of the turn.
+        float glance=(float)Math.atan2(move.x(true)+move.x(false),move.z(true)+move.z(false));
+        var target=new Quaternionf().rotationYXZ(glance*.72F+turn*.15F*RAD,
+            (.16F*lean-4+Math.min(12,-lift*1.4F))*RAD,roll*.29F*RAD);
+        joints.put("head",new Quaternionf(spine).conjugate().mul(target));
+        float speed=(b.turn()-a.turn())*(float)Math.sin(Math.PI*t);
+        float air=Math.max(0,lift);
+        joints.put("cape",r(lean*.3F-4-Math.abs(speed)*.32F-air*5,-speed*.23F,roll*.34F));
+        joints.put("hem",r(-lean*.68F-6-air*3,-turn*.61F,roll*-.42F));
+        joints.put("tie",r(-lean*.39F-3,-speed*.3F,-roll*.55F));
+        joints.put("fall",r(-7-Math.abs(speed)*.18F,-speed*.21F,roll*.31F));
+        var inverse=new Quaternionf(spine).conjugate();
+        var sword=arm(arm,1);
+        joints.put("arm_right",new Quaternionf(inverse).mul(sword.upper));
+        joints.put("fore_right",new Quaternionf(sword.upper).conjugate().mul(sword.lower));
+        var free=new Vector3f(mix(a.offX(),b.offX(),t),mix(a.offY(),b.offY(),t),mix(a.offZ(),b.offZ(),t));
+        keep(free,1.45F,8.76F);
+        var balance=arm(free,-1);
+        joints.put("arm_left",inverse.mul(balance.upper));
+        joints.put("fore_left",new Quaternionf(balance.upper).conjugate().mul(balance.lower));
+        leg(joints,right,lift,1,"right");
+        leg(joints,left,lift,-1,"left");
+        return new Pose(lift,joints,blade);
+    }
+
+    private static Quaternionf grip(GuardPose g,FencingPass.Anchor mark,FencingPass.Motion m,
+                                    boolean lead,float height,Vector3f palm,SwordMesh model){
+        return mark==null?r(g.incline(),-g.bearing(),g.edge()):aim(mark,m,lead,height,palm,model,g.edge());
+    }
+
+    private static Quaternionf r(float x,float y,float z){
+        return new Quaternionf().rotationYXZ(y*RAD,x*RAD,z*RAD);
+    }
+
+    public static Vector3f crossing(FencingPass.Anchor mark,FencingPass.Motion m,boolean lead,float height){
+        float sign=lead?1:-1;
+        return new Vector3f(mark.x()*sign-m.x(lead),mark.y(),mark.z()*sign-m.z(lead)).div(height);
+    }
+
+    private static Quaternionf aim(FencingPass.Anchor mark,FencingPass.Motion m,boolean lead,
+                                    float height,Vector3f palm,SwordMesh model,float edge){
+        Vector3f ray=crossing(mark,m,lead,height).sub(palm);
+        float d=ray.length();
+        float yaw=(float)Math.atan2(-ray.x,-ray.z);
+        float pitch=(float)Math.atan2(ray.y,Math.hypot(ray.x,ray.z));
+        var turn=new Quaternionf().rotationYXZ(yaw,pitch,edge*RAD);
+        if(model==null || d<.1F)return turn;
+        var steel=model.centerline(d);
+        return turn.mul(new Quaternionf().rotationTo(steel,new Vector3f(0,0,-1)));
+    }
+
+    private static void keep(Vector3f v,float min,float max){
+        float d=v.length();
+        if(d<.001F)v.set(0,-min,0);
+        else if(d<min || d>max)v.mul(Math.clamp(d,min,max)/d);
+    }
+
+    private static Limb arm(Vector3f target,int side){
+        return solve(target,new Vector3f(.72F*side,-1,.67F),
+            new Vector3f(0,-4.73F,-.12F),new Vector3f(0,-4.05F,-.24F));
+    }
+
+    private static Limb solve(Vector3f target,Vector3f outward,Vector3f start,Vector3f end){
+        float distance=target.length();
+        var axis=new Vector3f(target).div(distance);
+        float along=(distance*distance+start.lengthSquared()-end.lengthSquared())/(2*distance);
+        float bend=(float)Math.sqrt(Math.max(0,start.lengthSquared()-along*along));
+        outward.fma(-outward.dot(axis),axis);
+        if(outward.lengthSquared()<1E-6F){
+            outward.set(0,0,1).cross(axis);
+            if(outward.lengthSquared()<1E-6F)outward.set(1,0,0);
+        }
+        var joint=outward.normalize(bend).fma(along,axis);
+        return new Limb(new Quaternionf().rotationTo(start,joint),
+            new Quaternionf().rotationTo(end,new Vector3f(target).sub(joint)));
+    }
+
+    private static float hip(Foot foot,int side){
+        float x=foot.x-2.07F*side;
+        float sq=x*x+foot.z*foot.z;
+        return foot.y+(float)Math.sqrt(Math.max(19,10.065F*10.065F-sq))-11.7F;
+    }
+
+    private static Foot foot(FencingPass.Motion m,boolean lead,float height,int side){
+        var from=m.start(lead);
+        var to=m.end(lead);
+        var a=from.pose();
+        var b=to.pose();
+        float raw=Math.clamp(m.since()/(m.to().tick()-m.from().tick()),0,1);
+        // First move the foot on the advancing side. Keep the other
+        // planted in world coordinates until the new support takes over.
+        float dx=(to.x()-from.x())/height,dz=(to.z()-from.z())/height;
+        float priority=Math.abs(dx)>Math.abs(dz)?dx:-dz*(b.step()>=0?1:-1);
+        float delay=Math.abs(priority)<1?.04F:side*priority>0?0:.30F;
+        float stride=Math.clamp((raw-delay)/(1-delay-(delay==0?.30F:0)),0,1);
+        float f=stride*stride*(3-2*stride);
+        float t=m.amount();
+        float x=dx*(f-t)+side*(3.47F+Math.max(0,-mix(a.lift(),b.lift(),f))*.20F);
+        float z=dz*(f-t)-side*mix(a.step(),b.step(),f);
+        float raise=mix(a.step()*side>=0?a.raised():0,b.step()*side>=0?b.raised():0,t);
+        float air=Math.max(0,mix(a.lift(),b.lift(),t));
+        float travel=(float)Math.hypot(dx,dz)+Math.abs(a.step()-b.step())*.47F;
+        float step=(float)Math.sin(Math.PI*stride)*Math.min(2.65F,travel*.29F);
+        return new Foot(x,1.62F+air+raise+step,z,Math.min(37,raise*3+step*6));
+    }
+
+    private static void leg(Map<String,Quaternionf> pose,Foot foot,float lift,int side,String suffix){
+        var ankle=new Vector3f(foot.x-2.07F*side,foot.y-11.7F-lift,foot.z);
+        float horizontal=(float)Math.hypot(ankle.x,ankle.z);
+        float max=(float)Math.sqrt(Math.max(.01F,10.07F*10.07F-ankle.y*ankle.y));
+        if(horizontal>max){ankle.x*=max/horizontal;ankle.z*=max/horizontal;}
+        keep(ankle,1.57F,10.07F);
+        var limb=solve(ankle,new Vector3f(.35F*side,.14F,-1),
+            new Vector3f(0,-5.79F,0),new Vector3f(0,-4.29F,0));
+        pose.put("leg_"+suffix,limb.upper);
+        pose.put("shin_"+suffix,new Quaternionf(limb.upper).conjugate().mul(limb.lower));
+        pose.put("foot_"+suffix,new Quaternionf(limb.lower).conjugate().mul(r(-foot.roll,-11*side,0)));
+    }
+}

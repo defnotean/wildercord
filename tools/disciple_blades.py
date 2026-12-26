@@ -157,7 +157,10 @@ def forge(name,row,t):
                     sign=1 if i%2 else -1
                     f.barb(x,y-.4,u+ww*.62*sign,v-.2,.21,GEM,depth)
                     if t==3:f.barb(x,y-.4,u-ww*.62*sign,v-.2,.21,GEM,depth)
-    return dict(row=row,points=f.points,faces=f.faces,steel=start,stop=stop)
+    # The same centerline that was used for the actual forged cross
+    # sections lets both hands steer a curved blade into contact.
+    return dict(row=row,points=f.points,faces=f.faces,steel=start,stop=stop,
+                spine=[[round(y,4),round(x,4)] for y,x,_,_ in stations])
 
 
 def write(g,atlas,swatch):

@@ -29,6 +29,22 @@ public final class SwordMesh {
     private final int[] faces;
     private final int[] cutting;
     private final float reach;
+    private final float[] spine;
+
+    /** Return a point on the bent centerline at a distance from the
+     * grip. The supplied length is radial, not the station along -Z. */
+    public org.joml.Vector3f centerline(float distance){
+        if(spine.length<4)return new org.joml.Vector3f(0,0,-distance);
+        for(int i=2;i<spine.length;i+=2){
+            float z=spine[i-2],y=spine[i-1];
+            float dz=spine[i]-z,dy=spine[i+1]-y;
+            if(spine[i]*spine[i]+spine[i+1]*spine[i+1]<distance*distance && i+2<spine.length)continue;
+            float a=dz*dz+dy*dy,b=y*dy+z*dz,c=z*z+y*y-distance*distance;
+            float t=Math.clamp((-b+(float)Math.sqrt(Math.max(0,b*b-a*c)))/a,0,1);
+            return new org.joml.Vector3f(0,-y-dy*t,-z-dz*t);
+        }
+        throw new IllegalStateException("Incomplete blade");
+    }
 
     private static Map<String,SwordMesh> read(String file) {
         var models=new HashMap<String,SwordMesh>();
@@ -44,6 +60,11 @@ public final class SwordMesh {
 
     private SwordMesh(JsonObject obj) {
         row=obj.get("row").getAsInt();
+        var path=obj.getAsJsonArray("spine");
+        spine=new float[path==null?0:2*path.size()];
+        for(int i=0;i<spine.length;i++){
+            spine[i]=path.get(i/2).getAsJsonArray().get(i%2).getAsFloat();
+        }
         var source=obj.getAsJsonArray("points");
         points=new float[source.size()*3];
         float end=0;

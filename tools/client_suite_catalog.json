@@ -323,6 +323,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.FriendsAtSchoolTest"]
   },
+  "school-sparring": {
+    "description": "Real platform partners, frame-by-frame sword contact, interruption, safety, results after reloading.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SparringTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -168,6 +168,20 @@ class Person:
             fore.box('skin',x,12.42,-.28,3.45,2.84,3.81)
             fore.box('skin',x-s*1.28,12.84,-1.77,1.29,1.75,1.6)
 
+    def bend_knees(self):
+        """Keep the original UVs and the resting pose. The boot and shin
+        now have separate hinges for a planted lunge or a kneeling guard."""
+        for s,suffix in SIDES:
+            thigh=self.legs[s]
+            calf=thigh.joint('shin_'+suffix,s*2.07,5.91,0)
+            boot=calf.joint('foot_'+suffix,s*2.07,1.62,0)
+            for b in list(thigh.boxes):
+                middle=b['origin'][1]+b['size'][1]*.5
+                if middle>6.1:
+                    continue
+                thigh.boxes.remove(b)
+                (boot if middle<2.5 else calf).boxes.append(b)
+
     def cuffs(self,shirt,band='gold',glove=None):
         for s in S:
             x=s*HAND

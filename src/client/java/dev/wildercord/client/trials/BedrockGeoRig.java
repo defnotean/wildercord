@@ -528,6 +528,30 @@ public final class BedrockGeoRig {
 		}
 	}
 
+    private Map<String, Quaternionf> joints;
+
+    /** A solved pose has no residual translation from an idle clip.
+     * Matrices belong to the immutable render snapshot. The clip cache
+     * stays untouched when another fighter uses this mesh next. */
+    public synchronized void articulated(
+        Map<String, Quaternionf> rotations, String kit, int shades,
+        PoseStack.Pose root, VertexConsumer consumer, int light, int overlay, int tint
+    ) {
+        poseClip("", 0, null, 0, 0);
+        scratchStack.last().pose().set(root.pose());
+        scratchStack.last().normal().set(root.normal());
+        joints = rotations;
+        carried = kit;
+        palette = shades;
+        try {
+            submit(scratchStack, consumer, light, overlay, tint);
+        } finally {
+            joints = null;
+            carried = null;
+            palette = 0;
+        }
+    }
+
 	/** One projected strike. Keep the attacking surface legible through
 	 * the fainter body without drawing the whole rig a second time. */
 	public synchronized void intent(
@@ -560,7 +584,7 @@ public final class BedrockGeoRig {
 		stack.pushPose();
 		try {
 			stack.translate(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
-			Quaternionf q = quatBuffer[node.index];
+			Quaternionf q = joints == null ? quatBuffer[node.index] : joints.getOrDefault(node.name, quatBuffer[node.index]);
 			if (q.x != 0.0F || q.y != 0.0F || q.z != 0.0F || q.w != 1.0F) {
 				RenderCompat.rotate(stack, q);
 			}
