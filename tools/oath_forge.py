@@ -282,6 +282,7 @@ def greaves(r,kind):
         upper=r.root.joint(n+'_thigh',s*width*.68,hip,0)
         foot=upper.joint(n+'_greave',x,8.5 if bulk else 9.68,z-2.15)
         knee=foot.point
+        boot=foot.joint(n+'_boot',x*1.25 if falcon else x,2.18,z)
         upper.beam('mail',upper.point,knee,width*.92,width)
         upper.beam(metal,(s*width*.84,hip-2,-.65*z),knee,width*.83,width*.96)
         if bulk:
@@ -291,18 +292,18 @@ def greaves(r,kind):
             foot.beam('iron',knee,(x*1.11,4.67,z+2.5),4.32,4.87)
             foot.beam('blue',(x*1.11,4.67,z+2.5),(x*1.25,1.77,z),3.2,3.71)
             foot.beam('lunar',(x*1.12,4.7,z+2.11),(x*1.3,6.17,z+4.8),1.32,1.32)
-            foot.box('blue',x*1.25,1.75,z-1.16,6.32,2.63,6.37,ry=-s*21)
+            boot.box('blue',x*1.25,1.75,z-1.16,6.32,2.63,6.37,ry=-s*21)
             for j in range(-1,2):
                 tx=x*1.25+j*2.07
-                foot.box('steel',tx,1.25,z-4.01+abs(j)*.37,1.57,2.17,3.17,rx=7)
-                foot.box('lunar',tx,.61,z-5.87+abs(j)*.36,1,.98,1.44,rx=-22)
+                boot.box('steel',tx,1.25,z-4.01+abs(j)*.37,1.57,2.17,3.17,rx=7)
+                boot.box('lunar',tx,.61,z-5.87+abs(j)*.36,1,.98,1.44,rx=-22)
         else:
             foot.box(metal,x,6.07,z,width*.96,7.72,width*1.04,rx=-11)
-            foot.box('mail',x,2.24,z,width*1.04,2.01,width*1.17)
-            foot.box(metal,x,1.61,z-width*.29,width*1.11,2.93,width*1.48)
-            foot.box(trim,x,1.97,z-width*.83,width*1.07,1.65,width*.71,rx=-21)
-            foot.box(trim if bulk else 'iron',x,.59,z-width*.3,width*1.14,.94,width*1.8)
-            foot.box(trim,x,3.17,z-.26,width*1.09,1.09,width*1.17,rx=-13)
+            boot.box('mail',x,2.24,z,width*1.04,2.01,width*1.17)
+            boot.box(metal,x,1.61,z-width*.29,width*1.11,2.93,width*1.48)
+            boot.box(trim,x,1.97,z-width*.83,width*1.07,1.65,width*.71,rx=-21)
+            boot.box(trim if bulk else 'iron',x,.59,z-width*.3,width*1.14,.94,width*1.8)
+            boot.box(trim,x,3.17,z-.26,width*1.09,1.09,width*1.17,rx=-13)
             foot.beam(trim,(x,2.77,z-width*.55),(x,8.68,z-width*.68),.61 if not bulk else 1.77,.84)
         foot.box(metal,*knee,width*1.16,width*.98,width*.87,rx=7)
         if bulk:

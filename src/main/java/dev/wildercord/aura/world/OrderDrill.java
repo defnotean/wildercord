@@ -85,14 +85,17 @@ public final class OrderDrill extends Goal {
         var mark=pass.mark(house,0);
         Vec3 origin=mark.in(court);
         double distance=self.distanceToSqr(origin);
-        if(distance>1.56 || Math.abs(origin.y-self.getY())>.11){
+        // A heavy suit may finish its navigation several steps off the
+        // mark. Walk in the last few paces if there is a clear approach.
+        if(distance>16 || Math.abs(origin.y-self.getY())>.11 || distance>1.0 &&
+                !level.noCollision(self,self.getBoundingBox().expandTowards(origin.subtract(self.position())))){
             if(--pause<=0){
                 self.getNavigation().moveTo(origin.x,origin.y,origin.z,.76);
                 pause=19;
             }
             return;
         }
-        step(origin,Mth.rotLerp(.36F,self.getYRot(),mark.yaw()),.144);
+        step(origin,Mth.rotLerp(.36F,self.getYRot(),mark.yaw()),.202);
         if(house!=pass.lead() || distance>.001 || !self.onGround() || now<next)return;
         next=now+9;
         if(!level.isBrightOutside())return;

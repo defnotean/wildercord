@@ -55,7 +55,7 @@ public record OathForm(House house,int move) {
         case CHAMPION -> move==3?"pommel":"edge";
         case FALCON -> switch(move){
             case 4,12,13,18 -> null;
-            case 7 -> "right_greave";
+            case 7 -> "right_boot";
             default -> "edge";
         };
         case MARSHAL -> switch(move){

@@ -51,29 +51,44 @@ def boots(rig,kind,frames,paths):
     """
     times_sorted=sorted(frames)
     last=times_sorted[-1]
+    # Plant a boot through the middle of its support interval. Plan the
+    # landing in world coordinates before lifting the trailing foot.
+    for a,b in zip(times_sorted,times_sorted[1:]):
+        for t in range(a+1,b):
+            f=(t-a)/(b-a)
+            paths[t]=lerp(paths[a],paths[b],f)
+            frames[t]={n+'_thigh':((),lerp(frames[a][n+'_thigh'][1],
+                frames[b][n+'_thigh'][1],f)) for _,n in SIDES}
     for side,n in SIDES:
         thigh=n+'_thigh'
         shin=n+'_greave'
         h=rig.joints[thigh].point
         k=rig.joints[shin].point
-        ankle=(k[0]*(1.25 if kind=='falcon' else 1),.16,k[2]+2.15)
+        boot=n+'_boot'
+        ankle=rig.joints[boot].point
         u=dist(h,k)
         w=dist(k,ankle)
         def floor(t):
             px,pz,yaw=paths[t]
             return add((px,0,pz),turn(*ankle,0,180-yaw,0))
-        anchor=floor(0)
-        for j,time in enumerate(times_sorted):
+        stance=5 if kind=='bastion' else 4
+        for time in range(last+1):
             data=frames[time]
             hip=add(h,data[thigh][1])
             px,pz,yaw=paths[time]
-            drift=dist(floor(time),anchor)
-            phase=(time+((5 if kind=='bastion' else 4) if side<0 else 0))%(10 if kind=='bastion' else 8)
-            free=phase>=4
-            if drift>9 or free or time==last:
-                anchor=lerp(anchor,floor(time),1 if free or time==last else .61)
-            stride=0 if not j else dist(floor(time),floor(times_sorted[j-1]))
-            lift=sin(pi*max(0,phase-4)/(6 if kind=='bastion' else 4))*min(4.2,.62*stride)
+            phase=(time+(stance if side<0 else 0))%(2*stance)
+            start=time-phase+stance//2
+            a=max(0,min(last,start))
+            b=max(0,min(last,start+2*stance))
+            k0=max(0,(phase-stance)/stance)
+            anchor=lerp(floor(a),floor(b),k0*k0*(3-2*k0))
+            # Clamp at the reach of the hip, then roll out of the stride.
+            ref=floor(time)
+            drift=dist(ref,anchor)
+            if drift>7.69:
+                anchor=lerp(ref,anchor,7.69/drift)
+            anchor=lerp(ref,anchor,min(1,time/6,(last-time)/6))
+            lift=sin(pi*k0)*min(3.7,.26*dist(floor(a),floor(b)))
             aim_foot=add(turn(*sub(anchor,(px,0,pz)),0,yaw-180,0),(0,lift,0))
             axis=unit(sub(aim_foot,hip))
             gap=max(.01,dist(hip,aim_foot))
@@ -86,6 +101,11 @@ def boots(rig,kind,frames,paths):
             foot_q=rot_to(sub(ankle,k),sub(aim_foot,knee))
             # Absorb reach error in the overlapping plate above the knee.
             pivot=sub(aim_foot,apply(foot_q,sub(ankle,k)))
+            # A separate ankle lets the greave fold while the sole lies
+            # flush against the sand. Pull the toe up on the free step.
+            rise=radians(3.46*lift)*.5
+            sole=times((-foot_q[0],-foot_q[1],-foot_q[2],foot_q[3]),(sin(rise),0,0,cos(rise)))
+            data[boot]=(xyz(sole),(0,0,0))
             data[thigh]=(xyz(thigh_q),sub(hip,h))
             data[shin]=(xyz(times(undo,foot_q)),sub(apply(undo,sub(pivot,hip)),sub(k,h)))
 
@@ -153,11 +173,12 @@ class Exercise:
             for t in times:
                 q=self.beats[k][t]
                 frames[t]=solve(r,k,q,sin(t*2*pi*4/length))
-            boots(r,k,frames,path)
+            boots(r,k,frames,path.copy())
             clip=r.clip('yard',length/20)
             for name in frames[0]:
                 for ch in (0,1):
-                    values={t/length:frames[t][name][ch] for t in times}
+                    samples=range(length+1) if name.endswith(('_thigh','_greave','_boot')) else times
+                    values={t/length:frames[t][name][ch] for t in samples}
                     if not any(any(v) for v in values.values()):
                         continue
                     if len(set(values.values()))==1:

@@ -22,7 +22,7 @@ public final class OrderDrillTest extends FleetWalk {
     private final AABB yard=new AABB(-90,184,-125,-54,193,-74);
     private final EnumMap<House,Mob> people=new EnumMap<>(House.class);
     @Override protected int delay(boolean first){return first?103:21;}
-    @Override protected int fieldOfView(){return 51;}
+    @Override protected int fieldOfView(){return 55;}
     private long next(){
         var s=world.getServer();
         s.runOnServer(server->{
@@ -74,10 +74,13 @@ public final class OrderDrillTest extends FleetWalk {
         String name=lead==House.CHAMPION?"door":"heron";
         var first=people.get(lead);
         var second=people.get(pass.reply());
-        view(name,-74,18.91,z+7.8,-74,18.48,z);
+        view(name,-74.51,18.74,z+8.33,-74.51,18.58,z);
         loaded(-74,16,z);
         world.getServer().waitFor(s->{
             var drill=OrderDrill.current(first);
+            if(level.getGameTime()%83==0)for(var m:people.values())
+                System.out.println("DRILL "+((OathForm.Knight)m).house()+" "+m.position()+" ground "+m.onGround()+
+                    " move "+((OathForm.Knight)m).move()+" target "+m.getTarget()+" session "+OrderDrill.current(m));
             if(drill==null || drill.start()<=level.getGameTime())return false;
             s.tickRateManager().setFrozen(true);
             return true;
