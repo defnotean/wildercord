@@ -12,6 +12,7 @@ public final class OathholdOuterWards {
 		Boulevards.place(c);
 		Lockside.place(c);
 		Garrison.place(c);
+		OsierQuay.place(c);
 		buildUrbanGrid(c);
 	}
 

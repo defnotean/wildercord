@@ -671,6 +671,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PerimeterWalkTest"]
   },
+  "willow-walk": {
+    "description": "Traverse the towpath, piers, houses and four watermills. Test all four trades and moving paddles.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WillowWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

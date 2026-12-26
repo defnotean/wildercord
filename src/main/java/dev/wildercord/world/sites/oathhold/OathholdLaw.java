@@ -163,6 +163,7 @@ public final class OathholdLaw {
 		ExchangeTime.init();
 		TurningGlass.init();
 		ShipyardWheel.init();
+		MillWheel.init();
 		LongBreath.init();
 		HarborFerry.init();
 		ServerState.forgetOnDisconnect(LAST_THEFT_WARN);
@@ -183,6 +184,11 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+					(state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE))) {
+				var result = MillTrade.use(server, pos);
+				if (result != InteractionResult.PASS) return result;
+			}
 			CityLedger ledger = ledger(level.getServer());
 			ItemStack held = server.getItemInHand(hand);
 			if (!server.isSpectator() && held.getItem() instanceof BlockItem bi) {
