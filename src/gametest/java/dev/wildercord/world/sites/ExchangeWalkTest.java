@@ -38,7 +38,10 @@ public final class ExchangeWalkTest extends OathholdWalk {
     /** Check the transformation that has actually reached the client.
      * Local +Y is the direction of each arm. Both dials read clockwise. */
     private void verifyHands(int hour,int minutes){
-        client.waitTicks(10);
+        // Read the current IDs after travelling, including after a
+        // distant face went out of tracking range and its chunk reloaded.
+        server(this::readClocks);
+        client.waitTicks(12);
         client.runOnClient(mc->{
             for(int i=0;i<hands.length;i++){
                 var entity=mc.level.getEntity(hands[i]);
@@ -112,14 +115,17 @@ public final class ExchangeWalkTest extends OathholdWalk {
             OathholdPopulation.build(c);
         });
         server(this::street);
+        client.runOnClient(mc->mc.options.broadcastOptions());
         view("towers",74,28,670,1,37,568);
         loaded(0,131,563);
         view("hall",-26,16,647,0,40,569);
         view("flags",4,57,678,0,55,553);
         view("clock",6,53,619,0,54,587);
+        view("first_time",19,56,572,1,54,573);
         verifyHands(8,6);
         time(4250);
         view("quarter",6,53,619,0,54,587);
+        view("second_time",19,56,572,1,54,573);
         verifyHands(10,15);
         view("street",19,5,655,0,24,589);
         view("boats",-4,8,662,0,15,624);
@@ -156,6 +162,7 @@ public final class ExchangeWalkTest extends OathholdWalk {
         view("north",9,54,511,0,54,541);
         time(15750);
         view("evening",9,54,511,0,54,541);
+        view("last_time",-19,56,554,-1,54,553);
         verifyHands(9,45);
         view("crown",89,104,666,0,51,555);
         view("glass",-56,13,627,-26,22,580);
