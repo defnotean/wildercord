@@ -2,7 +2,6 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.world.sites.oathhold.Playbill;
-import dev.wildercord.world.sites.oathhold.WindStreet;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -34,7 +33,7 @@ public final class WindShow {
         var root=bill.origin().offset(X,0,station?N:S);
         double x=eye.x-root.getX()-.5,y=eye.y-root.getY(),z=eye.z-root.getZ()-.5;
         if(abs(z)>99 || abs(x)>105 || abs(y-16)>77)return;
-        if(!camera.cullFrustum.isVisible(new AABB(root).move(-10,18,-3).inflate(18,20,31)))return;
+        if(!camera.cullFrustum.isVisible(new AABB(root).move(-10,21,-3).inflate(18,25,31)))return;
         var main=station?root.offset(-3,12,-16):root.offset(-6,22,-15);
         var other=station?root.offset(-1,28,-19):root.offset(-6,8,-15);
         boolean seen=level.hasChunkAt(main) && level.getBlockState(main).is(Blocks.SEA_LANTERN);

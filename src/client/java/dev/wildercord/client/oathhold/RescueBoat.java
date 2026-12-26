@@ -168,7 +168,7 @@ final class RescueBoat {
     }
     static void stores(FairPaint d,double t,boolean handle){
         for(int s:SIDES){
-            d.push(-16+s*8,4.637,6.673).tip(.062);
+            d.push(-16+s*8,4.637,7.741).tip(.062);
             ring(d);
             d.pop();
         }

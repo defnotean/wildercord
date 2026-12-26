@@ -37,15 +37,20 @@ final class CarpStreamers {
 
     private void fly(){
         boolean red=size>1;
-        double u=red?-17:-20, h=red?30:24.34, v=red?17.5:14.8;
+        double u=red?-17:-20, h=red?36.79:29.96, v=red?14.56:12.978;
         double anchor=red?-20:-24;
-        double height=red?22:18;
-        var fixed=d.pos(anchor,height,red?6:8);
+        double height=red?22.138:18.25;
+        if(red){
+            d.box(anchor,height,7.969,.181,.225,4.21,DARK);
+            d.box(anchor,height,9.833,.27,.283,.171,GOLD);
+            d.line(anchor,20.321,6,anchor,22.114,9.346,.091,COPPER);
+        }
+        var fixed=d.pos(anchor,height,red?9.833:8);
         var nose=d.pos(u-.45,h+.54*sin(phase),v+.56*breath);
         var knot=new Vector3f(nose).lerp(fixed,.178f);
         d.thread(fixed,knot,.043,0xc08a46);
         d.thread(new Vector3f(fixed).add(0,.043F,0),knot,.024,IVORY);
-        d.push(u,h+.54*sin(phase),v+.56*breath).yaw(-.184+.11*sin(phase*.8))
+        d.push(u,h+.54*sin(phase),v+.56*breath).yaw(-.117+.091*sin(phase*.8))
             .lean(.083+.107*sin(phase*.6)).tip(.12*cos(phase)).scale(size);
         for(int i=0;i<3;i++)d.thread(knot,skin(0,TAU*i/3,0),.035,IVORY);
         body();
@@ -126,7 +131,6 @@ final class CarpStreamers {
     private void face(){
         for(int s:SIDES){
             double x=1.877,a=s==1?.09:PI-.09;
-            var at=skin(x,a,.017);
             double r=radius(x);
             d.push(x,yc(x)+r*sin(a),zc(x)+r*cos(a)).yaw(s==1?0:PI).tip(-.09*s);
             d.tip(PI*.5);
