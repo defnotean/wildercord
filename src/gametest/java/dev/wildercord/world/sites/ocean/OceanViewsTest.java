@@ -50,6 +50,8 @@ public final class OceanViewsTest extends BuildingGallery {
         view("shoulder",-17,32,-20,22,13,7);
         view("return",59,25,36,24,14,7);
         view("guns",29,9,7,14,8,5);
+        view("prow",-7,14,-16,18,12,7);
+        view("beam",22,11,-23,22,13,7);
         mount("abyssalcitadel",new AbyssalCitadelPiece(0,0,0,WEST),3);
         server(()->{
             court();
@@ -98,12 +100,16 @@ public final class OceanViewsTest extends BuildingGallery {
 
         depth=26;
         mount("wetship",new SunkenGalleonPiece(0,0,0,WEST),3);
-        view("sail",2,15,-3,18,18,6);
-        view("cabin",34,12.2,7,41,11.4,7);
+        view("sail",3,16,-3,16,17,6);
+        view("guns",26,9,7,14,9,9);
+        view("cabin",34,12.35,7,40,11.4,7);
         view("hold",21,6,7,28,4,7);
         server(()->{
             for(int y=4;y<=11;y++)block(22,y,7,WATER);
             block(28,4,7,CHEST);block(41,11,9,CHEST);
+            open(28,5,7);block(41,12,9,WATER);
+            block(38,11,7,CARTOGRAPHY_TABLE);block(38,10,7,dev.wildercord.world.dungeons.Joinery.RUSSET);
+            for(int x=21;x<=27;x++)open(x,4,7);
         });
 
         depth=18;
@@ -141,6 +147,8 @@ public final class OceanViewsTest extends BuildingGallery {
         for(var pos:BlockPos.betweenClosed(new BlockPos(area.minX(),area.minY(),area.minZ()),new BlockPos(area.maxX(),area.maxY(),area.maxZ()))){
             var state=level.getBlockState(pos);
             if(state.is(WATER))level.setBlock(pos,AIR.defaultBlockState(),18);
+            else if(state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED))
+                level.setBlock(pos,state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,false),18);
         }
     }
 

@@ -147,6 +147,29 @@ final class Fleet {
         q.across(2,17,0,4,WOOL.cyan());
         q.across(2,16,0,3,WOOL.white());
         q.across(4,16,1,6,WOOL.cyan());
+        for(int s:new int[]{-1,1}){
+            q.put(-4,13,s*2,ADZE);
+            q.put(-4,14,s*2,BELL);
+            q.put(-3,15,s*2,BELL);
+            q.put(-3,14,s*2,OCHRE_FROGLIGHT);
+            q.put(-3,14,s*3,STAINED_GLASS.yellow());
+            q.put(-2,13,s*2,ADZE);
+            q.put(-1,12,s*2,ADZE);
+            q.rib(0,12,2*s,3,11,s,DARK_PRISMARINE);
+            q.rib(1,15,s,3,13,s*2,PRISMARINE_BRICKS);
+            q.put(3,12,s*2,ADZE);
+            q.put(5,11,s,ADZE);
+            q.put(5,8,s,VERDIGRIS);
+            q.put(5,9,s,DARK_PRISMARINE);
+            q.put(4,9,s,SEA_LANTERN);
+            q.put(2,8,s*2,ADZE);
+            q.put(-2,8,s*2,ADZE);
+            q.put(-4,11,s,DARK_PRISMARINE);
+        }
+        q.put(-7,12,0,ADZE);
+        q.put(-7,12,-1,DARK_PRISMARINE_SLAB);
+        q.rib(-1,15,0,-2,17,0,DARK_PRISMARINE);
+        q.put(-2,18,0,ADZE);
         q.put(4,16,0,WOOL.cyan());
         q.across(4,15,1,5,WOOL.white());
     }
@@ -234,6 +257,7 @@ final class Fleet {
         p.put(40,23,7,ADZE);
         p.put(40,24,7,LIGHTNING_ROD.waxed().exposed());
 
+        belowDecks(p);
         squareSail(p,12,11,23,5,false);
         squareSail(p,23,11,27,6,true);
         squareSail(p,35,14,25,5,false);
@@ -247,6 +271,70 @@ final class Fleet {
         }
     }
 
+
+    private static void belowDecks(Stonework p){
+        // Ballast, bound bales and broken ribs. Leave a three-block
+        // swimming lane under both companionways, right to the coffer.
+        for(int side:new int[]{-1,1}){
+            int d=7+side*4;
+            for(int i=0;i<=6;i++){
+                int x=10+i*4;
+                p.post(x,4,d,6,STRIPPED_SPRUCE_LOG);
+                p.put(x,4,d,ADZE);
+                p.put(x,6,d-side,BEAM);
+                p.put(x,6,d-side*2,(i+side)%2==0?OCHRE_FROGLIGHT:SPRUCE_SLAB);
+                p.put(x,9,d,BEAM);
+                if(x<=31 && x>=14)p.put(x,9,d,ADZE);
+            }
+            for(int x:new int[]{11,18,23,29,35}){
+                for(int i=0;i<3;i++){
+                    int h=4+Math.floorMod(x+side+i,2);
+                    int z=d-side;
+                    p.post(x+i,4,z,h,SPRUCE_PLANKS);
+                    p.put(x+i,h,z,i==1?DARK_OAK_TRAPDOOR:STRIPPED_OAK_LOG);
+                }
+            }
+            p.put(17,4,d-side*2,BRAIN_CORAL_BLOCK);
+            p.put(17,5,d-side*2,BRAIN_CORAL);
+            p.put(27,4,d-side*2,HORN_CORAL_BLOCK);
+            p.put(27,5,d-side*2,SEA_PICKLE);
+            for(int x=19;x<=20;x++)p.put(x,4,d-2*side,DRIED_KELP_BLOCK);
+            p.post(30,4,7+side,5,BELL);
+            p.put(30,5,7+side,RUSSET);
+            p.put(30,6,7+side,SEA_LANTERN);
+            // Captain's quarters. A pair of benches flanks the chart
+            // table. One amber light is still lit above the berth.
+            p.box(35,10,7+side*2,42,10,7+side*2,STRIPPED_DARK_OAK_LOG);
+            for(int x=35;x<=42;x++)for(int j=-1;j<=1;j++){
+                int z=7+side*(2+j);
+                p.put(x,10,z,j==0?STRIPPED_SPRUCE_LOG:DARK_OAK_PLANKS);
+            }
+            int z=7+side*3;
+            for(int x:new int[]{35,39,42}){
+                p.post(x,11,z+side,12,BEAM);
+                p.put(x,12,z+side,ADZE);
+            }
+            p.put(37,11,z,SPRUCE_PLANKS);
+            p.stair(36,11,z,DARK_OAK_STAIRS,WEST);
+            p.stair(38,11,z,DARK_OAK_STAIRS,EAST);
+            p.put(37,12,z,SEA_PICKLE);
+            p.put(42,12,z,OCHRE_FROGLIGHT);
+            p.put(41,12,z,STAINED_GLASS.yellow());
+            p.put(42,11,z-side,BOOKSHELF);
+            p.put(40,12,z+side,SEA_LANTERN);
+            p.put(38,11,7+side,SPRUCE_TRAPDOOR);
+            p.put(40,10,7+side,BELL);
+            p.put(36,10,7+side,ADZE);
+            p.put(42,12,7+side,WOOL.red());
+        }
+        p.put(34,10,7,ADZE);
+        p.across(35,10,7,42,SPRUCE_PLANKS);
+        p.put(38,10,7,RUSSET);
+        p.put(40,10,7,VERDIGRIS);
+        p.across(26,3,7,30,BELL);
+        p.put(28,3,7,HONEYCOMB_BLOCK);
+    }
+
     /** The topsail drapes across the lower yard. The clew is torn and
      * luffing on a different side of each mast. */
     private static void squareSail(Stonework p,int mast,int foot,int peak,int span,boolean striped){
@@ -256,20 +344,20 @@ final class Fleet {
         p.put(mast,peak,7,OCHRE_FROGLIGHT);
         int top=peak-3;
         for(int v=-span;v<=span;v++){
-            int lean=(v*(mast==12?1:-1)+span)/4;
+            int lean=(v*(mast==12?1:-1)+span+1)/2;
             int z=7+v;
             p.put(mast-lean,top,z,STRIPPED_DARK_OAK_LOG);
             p.put(mast-lean+1,top,z,RUSSET);
             int length=top-foot-2-Math.floorMod(v*7+mast,3);
             for(int i=1;i<=length;i++){
                 if(v==1 && i>2 && i<6 || v==-2 && i>3 && mast!=23 || v==2 && i==4)continue;
-                int belly=(int)Math.rint(Math.sin(Math.PI*i/(length+1))*2);
+                int belly=(int)Math.rint(Math.sin(Math.PI*i/(length+1))*2.8);
                 int x=mast-lean-belly;
                 int h=top-i;
-                Block cloth=striped && Math.abs(v)%4<2?WOOL.white():i<3 && !striped?WOOL.red():
+                Block cloth=striped && Math.abs(v)%4<2?WOOL.white():(i<3 || Math.abs(v)==3) && !striped?WOOL.red():
                     i==length && v%3==0?WOOL.white():Math.abs(v)==span?WOOL.yellow():MAROON;
                 p.put(x,h,z,cloth);
-                if(i==1 || i==length)p.put(x+1,h,z,cloth);
+                if(i==1 || i==length || Math.abs(v)!=span)p.put(x+1,h,z,cloth);
                 if(i==length && Math.floorMod(mast+v,4)==1)p.put(x,h-1,z,WOOL.red());
             }
         }

@@ -83,6 +83,14 @@ final class Kiln {
             }
             if(r>=18 && r<33)centre.put(x,14,z,r%3==0?HOT:CINDER);
         }
+        // Banked radiance behind the glass of the dry upper shop.
+        // Under water this reads as an open crucible without lava ticks.
+        for(int dx=-5;dx<=5;dx++)for(int dz=-5;dz<=5;dz++){
+            int d=dx*dx+dz*dz;
+            if(d>26 || d<4)continue;
+            p.put(13+dx,15,13+dz,(d+dz)%3==0?OCHRE_FROGLIGHT:HOT);
+            if(d<16)p.put(13+dx,16,13+dz,STAINED_GLASS.orange());
+        }
         for(int s:new int[]{-1,1}){
             p.post(13+s,4,18,6,VERDIGRIS);
             p.put(13+s,5,18,OCHRE_FROGLIGHT);
