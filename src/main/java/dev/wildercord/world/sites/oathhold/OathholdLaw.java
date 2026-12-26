@@ -164,6 +164,8 @@ public final class OathholdLaw {
 		TurningGlass.init();
 		ShipyardWheel.init();
 		MillWheel.init();
+		EarlyBell.init();
+		StarDial.init();
 		LongBreath.init();
 		HarborFerry.init();
 		ServerState.forgetOnDisconnect(LAST_THEFT_WARN);
@@ -187,6 +189,10 @@ public final class OathholdLaw {
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
 					(state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE))) {
 				var result = MillTrade.use(server, pos);
+				if (result != InteractionResult.PASS) return result;
+			}
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && server.getMainHandItem().isEmpty()) {
+				var result = StarDial.touch(server, pos);
 				if (result != InteractionResult.PASS) return result;
 			}
 			CityLedger ledger = ledger(level.getServer());

@@ -656,7 +656,7 @@ public final class OathholdQuests {
 							? "IMPRISONED (" + Math.max(1L, (OathholdJustice.remainingSentenceTicks(p) + 19L) / 20L) + "s remaining)"
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
-						+ TournamentPrizes.status(p))
+						+ TournamentPrizes.status(p) + EarlyBell.status(p))
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})

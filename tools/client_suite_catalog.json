@@ -683,6 +683,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.AnglingTest"]
   },
+  "star-garden": {
+    "description": "Walk the starlight garden, light all eight shutters in Survival and revisit the account after saving.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.StarGardenWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
