@@ -475,3 +475,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `4c6bb078577400e71daec602e2c0ce55e44cd20e` | tournament-walk | passed | 130 | `f1f1be93-c6a2-432d-a141-2b314f2b8697` |
 | `c3b51664e6decff8dd575801b15517481e0ef020` | paddock-walk | passed | 68 | `b1f2cbee-2c3f-48a3-b98b-4701b4bf64e8` |
 | `c3b51664e6decff8dd575801b15517481e0ef020` | tournament-round | passed | 79 | `7a63fdb6-563c-464a-befd-01688b9385b8` |
+| `de0525f7f6dd8f9f57d0697fa5aa98720bbeb859` | ward-walk | passed | 138 | `313799f6-60f9-4d22-ae85-6df0b01014cc` |
+| `99ed9008ff0f1a9b0fdd532950a50f3d9f34ba94` | roof-post | passed | 213 | `75bd364a-100e-4eb6-b2d3-02bc8828fd0e` |
+| `d5230cd7a2ed07e0410d34e1fed561030ebe43b7` | roof-post | passed | 232 | `b46b8556-a466-4754-b193-8407c61b4537` |
+| `10cc76bc986b539d9e6ee886b2e3a5b4e2172442` | post-flight | passed | 224 | `01e93e86-5cd7-464f-b77b-0113954ca6f2` |
+| `a64f9cf1436a591c15b487ac9574b2f9bc41543f` | post-flight | passed | 227 | `8a293435-ed76-4c6b-a559-afc611a3fe75` |
