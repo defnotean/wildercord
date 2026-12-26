@@ -26,7 +26,7 @@ import java.util.Optional;
  * dug from the side), and behind it a trapped villager beside the crew's cache. Local y 14 is the ground.
  */
 public final class CollapsedDelvePiece extends MinePiece {
-	static final int WIDTH = 17, HEIGHT = 33, DEPTH = 26, SURFACE = 14, FLOOR = 3;
+	static final int WIDTH = 17, HEIGHT = 40, DEPTH = 26, SURFACE = 14, FLOOR = 3;
 
 	public CollapsedDelvePiece(int x, int y, int z, Direction facing) {
 		super(MineSites.COLLAPSED_DELVE, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -97,13 +97,6 @@ public final class CollapsedDelvePiece extends MinePiece {
 			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, true), 6, SURFACE + 11, z);
 			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, true), 10, SURFACE + 11, z);
 		}
-		fill(level, bb, 6, SURFACE + 13, 5, 10, SURFACE + 13, 5, beamX);
-		for (int[] w : new int[][] {{0, 2}, {1, 2}, {2, 1}, {2, 0}, {2, -1}, {1, -2}, {0, -2}, {-1, -2}, {-2, -1}, {-2, 0}, {-2, 1}, {-1, 2}}) {
-			set(level, bb, w[0] == 0 ? s(Blocks.STRIPPED_SPRUCE_LOG) : beamZ, 8, SURFACE + 15 + w[1], 5 + w[0]);
-		}
-		for (int y = SURFACE + 14; y <= SURFACE + 16; y++) set(level, bb, s(Blocks.SPRUCE_FENCE), 8, y, 5);
-		set(level, bb, s(Blocks.SPRUCE_FENCE), 8, SURFACE + 15, 4);
-		set(level, bb, s(Blocks.SPRUCE_FENCE), 8, SURFACE + 15, 6);
 		hangingLantern(level, bb, 8, SURFACE + 11, 3, 3, false);
 		for (int x : new int[] {5, 11}) for (int z : new int[] {3, 7}) set(level, bb, s(Blocks.LANTERN), x, SURFACE + 13, z);
 		fill(level, bb, 7, SURFACE, 0, 9, SURFACE + 4, 1, AIR);
@@ -181,5 +174,6 @@ public final class CollapsedDelvePiece extends MinePiece {
 		fill(level, bb, 5, FLOOR + 9, 18, 11, FLOOR + 9, 22, cobble);
 		fill(level, bb, 6, FLOOR + 1, 19, 6, FLOOR + 3, 19, gravel);
 		fill(level, bb, 10, FLOOR + 1, 19, 10, FLOOR + 3, 19, gravel);
+		Pithead.delve(craft(level, bb));
 	}
 }

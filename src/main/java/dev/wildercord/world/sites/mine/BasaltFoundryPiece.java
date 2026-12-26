@@ -25,7 +25,7 @@ import java.util.Optional;
  * closed on every side, so their lava never spreads. Local y 0 is the floor.
  */
 public final class BasaltFoundryPiece extends MinePiece {
-	static final int WIDTH = 19, HEIGHT = 18, DEPTH = 21;
+	static final int WIDTH = 19, HEIGHT = 26, DEPTH = 21;
 
 	public BasaltFoundryPiece(int x, int y, int z, Direction facing) {
 		super(MineSites.BASALT_FOUNDRY, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -61,7 +61,7 @@ public final class BasaltFoundryPiece extends MinePiece {
 		Palette wall = Palette.of(Blocks.BLACKSTONE, 6, Blocks.POLISHED_BLACKSTONE_BRICKS, 3, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, 2, Blocks.GILDED_BLACKSTONE, 1);
 		Palette course = Palette.of(Blocks.POLISHED_BLACKSTONE_BRICKS, 5, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, 2);
 		Palette paving = Palette.of(Blocks.POLISHED_BLACKSTONE_BRICKS, 6, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, 2, Blocks.POLISHED_BLACKSTONE, 2);
-		fill(level, bb, 0, 1, 0, 18, 17, 20, AIR);
+		fill(level, bb, 0, 1, 0, 18, HEIGHT - 1, 20, AIR);
 		footing(level, bb, 0, 0, 18, 20, 0, s(Blocks.BASALT));
 		// The hall: worn blackstone walls over a brick plinth, basalt posts at the corners and bays.
 		room(level, bb, 1, 0, 1, 17, 9, 19, black);
@@ -172,5 +172,6 @@ public final class BasaltFoundryPiece extends MinePiece {
 		guard(level, bb, EntityTypes.WITHER_SKELETON, 9, 1, 12, List.of(Runes.BOLT, Runes.EMBER), true);
 		sentry(level, bb, EntityTypes.BLAZE, 12, 2, 4);
 		sentry(level, bb, EntityTypes.MAGMA_CUBE, 6, 1, 15);
+		Pithead.basalt(craft(level, bb));
 	}
 }

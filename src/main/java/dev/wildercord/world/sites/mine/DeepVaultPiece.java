@@ -30,19 +30,30 @@ import java.util.Optional;
  * on the ground at {@link #surface()}.
  */
 public final class DeepVaultPiece extends MinePiece {
-	static final int WIDTH = 17, DEPTH = 29, FLOOR_Y = -5, TOWER = 8, SHAFT_X = 8, SHAFT_Z = 5;
+	static final int WIDTH = 17, DEPTH = 29, FLOOR_Y = -5, TOWER = 26, SHAFT_X = 8, SHAFT_Z = 5;
+	private final int crown;
 
 	public DeepVaultPiece(int x, int y, int z, int height, Direction facing) {
 		super(MineSites.DEEP_VAULT, x, y, z, WIDTH, height, DEPTH, facing);
+		crown = height >= TOWER + 8 ? TOWER : 8;
 	}
 
 	public DeepVaultPiece(CompoundTag tag) {
 		super(MineSites.DEEP_VAULT, tag);
+		// The original vent was eight blocks high. Old starts can
+		// still own unbuilt chunks on the other side of the shaft.
+		crown = tag.getIntOr("Headroom", 8) == TOWER ? TOWER : 8;
 	}
 
-	/** The ground's local height: the piece reaches {@link #TOWER} blocks above it. */
+	@Override
+	protected void addAdditionalSaveData(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext context, CompoundTag tag) {
+		super.addAdditionalSaveData(context, tag);
+		tag.putInt("Headroom", crown);
+	}
+
+	/** The ground's local height, independent of the age of the start. */
 	int surface() {
-		return getBoundingBox().getYSpan() - TOWER;
+		return getBoundingBox().getYSpan() - crown;
 	}
 
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
@@ -136,7 +147,7 @@ public final class DeepVaultPiece extends MinePiece {
 		fill(level, bb, SHAFT_X, 1, SHAFT_Z + 1, SHAFT_X, 6, SHAFT_Z + 1, brick);
 		fill(level, bb, SHAFT_X, 1, SHAFT_Z, SHAFT_X, top - 1, SHAFT_Z, s(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.SOUTH));
 		// The vent tower: a polished plinth course, rough walls with chiseled quoins, slit windows on sills under hoods.
-		fill(level, bb, 5, top + 1, 2, 11, top + TOWER - 1, 8, AIR);
+		fill(level, bb, 5, top + 1, 2, 11, top + crown - 1, 8, AIR);
 		room(level, bb, 6, top, 3, 10, top + 5, 7, cobbled);
 		walls(level, bb, 6, top + 2, 3, 10, top + 4, 7, rough);
 		walls(level, bb, 6, top + 1, 3, 10, top + 1, 7, Palette.of(Blocks.POLISHED_DEEPSLATE, 1));
@@ -181,6 +192,7 @@ public final class DeepVaultPiece extends MinePiece {
 		set(level, bb, s(Blocks.SOUL_LANTERN), 7, top + 1, 6);
 		hangingLantern(level, bb, 9, top + 4, 4, 0, true);
 		footing(level, bb, 5, 2, 11, 8, top, cobbled);
+		Pithead.vault(craft(level, bb), top, crown == TOWER);
 	}
 
 	/** The vault itself, its door wall included, cannot be dug into: the seals are the way in. */

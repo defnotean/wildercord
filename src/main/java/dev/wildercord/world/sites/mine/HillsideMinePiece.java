@@ -21,7 +21,7 @@ import java.util.Optional;
  * crew's tally, and a rail line into a framed tunnel whose walls still show ore. Peaceful. Local y 4 is the yard.
  */
 public final class HillsideMinePiece extends MinePiece {
-	static final int WIDTH = 15, HEIGHT = 24, DEPTH = 34, YARD = 4;
+	static final int WIDTH = 15, HEIGHT = 29, DEPTH = 34, YARD = 4;
 
 	public HillsideMinePiece(int x, int y, int z, Direction facing) {
 		super(MineSites.HILLSIDE_MINE, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -173,5 +173,6 @@ public final class HillsideMinePiece extends MinePiece {
 		chest(level, bb, 10, YARD + 1, DEPTH - 4, MineSites.HILLSIDE, Direction.WEST, 413);
 		set(level, bb, s(Blocks.IRON_ORE), 7, YARD + 1, DEPTH - 2);
 		set(level, bb, s(Blocks.COPPER_ORE), 6, YARD + 2, DEPTH - 2);
+		Pithead.pit(craft(level, bb));
 	}
 }

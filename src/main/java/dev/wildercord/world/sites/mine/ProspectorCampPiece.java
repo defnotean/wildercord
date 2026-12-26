@@ -24,7 +24,7 @@ import java.util.Optional;
  * lookout tower flying a red flag that can be seen across the badlands. Peaceful. Local y 0 is the trodden ground.
  */
 public final class ProspectorCampPiece extends MinePiece {
-	static final int WIDTH = 25, HEIGHT = 19, DEPTH = 25;
+	static final int WIDTH = 25, HEIGHT = 26, DEPTH = 25;
 
 	public ProspectorCampPiece(int x, int y, int z, Direction facing) {
 		super(MineSites.PROSPECTOR_CAMP, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -128,12 +128,8 @@ public final class ProspectorCampPiece extends MinePiece {
 			if (!corner && (x == 18 || x == 21 || z == 15 || z == 18)) set(level, bb, s(Blocks.SPRUCE_FENCE), x, 9, z);
 		}
 		chest(level, bb, 20, 9, 17, MineSites.CAMP, Direction.WEST, 472);
-		// A hipped roof over the deck, a lamp under it.
-		hipRoof(level, bb, 18, 15, 21, 18, 12, Blocks.SPRUCE_STAIRS, plank, s(Blocks.SPRUCE_SLAB));
 		hangingLantern(level, bb, 20, 13, 16, 2, false);
-		// The flag on its pole, standing through the roof where it can be seen across the badlands.
-		fill(level, bb, 21, 12, 18, 21, 17, 18, s(Blocks.SPRUCE_FENCE));
-		fill(level, bb, 22, 16, 18, 23, 17, 18, Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
 		dev.wildercord.folk.RoadHand.ASSAYER.place(level, bb, getWorldPos(12, 1, 5));
+		Pithead.claim(craft(level, bb));
 	}
 }

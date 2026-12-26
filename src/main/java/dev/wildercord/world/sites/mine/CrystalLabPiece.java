@@ -26,7 +26,7 @@ import java.util.Optional;
  * gets in. Peaceful. Local y 33 is the ground.
  */
 public final class CrystalLabPiece extends MinePiece {
-	static final int WIDTH = 21, HEIGHT = 52, DEPTH = 21, SURFACE = 33, CX = 10, CY = 9, CZ = 10, PLATFORM = 6;
+	static final int WIDTH = 21, HEIGHT = 63, DEPTH = 21, SURFACE = 33, CX = 10, CY = 9, CZ = 10, PLATFORM = 6;
 
 	public CrystalLabPiece(int x, int y, int z, Direction facing) {
 		super(MineSites.CRYSTAL_LAB, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -220,6 +220,7 @@ public final class CrystalLabPiece extends MinePiece {
 		set(level, bb, s(Blocks.TINTED_GLASS), 17, SURFACE + 2, 10);
 		set(level, bb, s(Blocks.AMETHYST_CLUSTER), 17, SURFACE + 3, 10);
 		barrel(level, bb, CX + 3, SURFACE + 1, z0 - 1, null, 0);
+		Pithead.lab(craft(level, bb));
 	}
 
 	/** An amethyst spur {@code h} high out of a basalt and calcite collar, with buds on its shoulders. */

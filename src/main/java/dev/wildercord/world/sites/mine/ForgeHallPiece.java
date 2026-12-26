@@ -25,7 +25,7 @@ import java.util.Optional;
  * a hoist and the quench trough.
  */
 public final class ForgeHallPiece extends MinePiece {
-	static final int WIDTH = 33, HEIGHT = 24, DEPTH = 27;
+	static final int WIDTH = 33, HEIGHT = 35, DEPTH = 27;
 
 	public ForgeHallPiece(int x, int y, int z, Direction facing) {
 		super(MineSites.FORGE_HALL, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -53,7 +53,7 @@ public final class ForgeHallPiece extends MinePiece {
 		Palette plinth = Palette.of(Blocks.DEEPSLATE_BRICKS, 7, Blocks.CRACKED_DEEPSLATE_BRICKS, 2, Blocks.COBBLED_DEEPSLATE, 1);
 		Palette wall = Palette.of(Blocks.STONE_BRICKS, 9, Blocks.CRACKED_STONE_BRICKS, 2, Blocks.MOSSY_STONE_BRICKS, 1);
 		Palette paving = Palette.of(Blocks.POLISHED_DEEPSLATE, 7, Blocks.DEEPSLATE_TILES, 2, Blocks.CRACKED_DEEPSLATE_TILES, 1);
-		fill(level, bb, 0, 1, 0, 22, 23, 26, AIR);
+		fill(level, bb, 0, 1, 0, 22, HEIGHT - 1, 26, AIR);
 		footing(level, bb, 0, 0, 22, 26, 0, s(Blocks.COBBLED_DEEPSLATE));
 		// The hall: a dark plinth course under worn stone brick walls, deepslate pilasters, a flat ceiling under the roof.
 		room(level, bb, 1, 0, 1, 21, 11, 25, stone);
@@ -169,6 +169,7 @@ public final class ForgeHallPiece extends MinePiece {
 			sconce(level, bb, 2, 4, z, Direction.EAST, false);
 			sconce(level, bb, 20, 4, z, Direction.WEST, false);
 		}
+		Pithead.guild(craft(level, bb));
 	}
 
 	/** The working yard east of the hall, reached by a side door, its low wall open to the road and the slope. */

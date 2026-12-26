@@ -27,7 +27,7 @@ import java.util.Optional;
  * falls away at least 8 blocks past the shrine. Local y 1 is the floor.
  */
 public final class MinersRestPiece extends MinePiece {
-	static final int WIDTH = 11, HEIGHT = 21, DEPTH = 17, DROP = 8;
+	static final int WIDTH = 11, HEIGHT = 29, DEPTH = 17, DROP = 8;
 
 	public MinersRestPiece(int x, int y, int z, Direction facing) {
 		super(MineSites.MINERS_REST, x, y, z, WIDTH, HEIGHT, DEPTH, facing);
@@ -116,7 +116,6 @@ public final class MinersRestPiece extends MinePiece {
 		set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, true), 6, 12, 4);
 		fill(level, bb, 4, 13, 3, 6, 13, 5, chiseled);
 		set(level, bb, s(Blocks.BELL).setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING), 5, 12, 4);
-		spire(level, bb, 5, 4, 2, 14, Blocks.STONE_BRICK_STAIRS, brick, chiseled, s(Blocks.LIGHTNING_ROD.waxed().unaffected()));
 		// Lamps hung at the roof's four corners and banners on the front pillars.
 		for (int x : new int[] {1, 9}) for (int z : new int[] {0, 8}) hangingLantern(level, bb, x, 5, z, 0, false);
 		for (int x : new int[] {2, 8}) banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.ORANGE), x, 4, 0, Direction.NORTH);
@@ -163,5 +162,6 @@ public final class MinersRestPiece extends MinePiece {
 		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, true), 4, 4, 9);
 		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, true), 6, 4, 9);
 		hangingLantern(level, bb, 5, 4, 9);
+		Pithead.memorial(craft(level, bb));
 	}
 }
