@@ -107,6 +107,7 @@ public class EmberSanctumPiece extends DungeonPiece {
 		vault(level, bb);
 		exterior(level, bb);
 		// The doors go in after the rooms: each room's box writes its end walls, which would wall them up.
+		Parallax.furnace(craft(level, bb));
 		gate(level, bb, 10, RuneSealBlock.Element.FIRE, RuneSealBlock.Element.EARTH);
 		gate(level, bb, 36, RuneSealBlock.Element.VOID, RuneSealBlock.Element.STORM);
 		guards(level, bb);

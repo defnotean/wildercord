@@ -491,6 +491,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.dungeons.FolioViewsTest"]
   },
+  "parallax-views": {
+    "description": "Cross the smiths' causeway, bridges and forge, sight through the astronomers' slit, and inspect all six seals, both altars, caches and map.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.ParallaxViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

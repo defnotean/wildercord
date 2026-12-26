@@ -91,6 +91,7 @@
       "dev.wildercord.world.dungeons.GroveViewsTest",
       "dev.wildercord.world.dungeons.UnderwatchViewsTest",
       "dev.wildercord.world.dungeons.FolioViewsTest",
+      "dev.wildercord.world.dungeons.ParallaxViewsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

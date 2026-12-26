@@ -43,7 +43,7 @@ import java.util.Set;
  */
 public class AstralObservatoryPiece extends DungeonPiece {
 	public static final int WIDTH = 42;
-	public static final int HEIGHT = 32;
+	public static final int HEIGHT = 73;
 	public static final int DEPTH = 76;
 	/** The floor's local y. */
 	public static final int F = 12;
@@ -132,6 +132,7 @@ public class AstralObservatoryPiece extends DungeonPiece {
 		corridor(level, bb);
 		dome(level, bb);
 		vault(level, bb);
+		if (getBoundingBox().getYSpan() >= 73) Parallax.orrery(craft(level, bb));
 		gate(level, bb, 10, RuneSealBlock.Element.VOID, RuneSealBlock.Element.ARCANE);
 		gate(level, bb, 34, RuneSealBlock.Element.TIME, RuneSealBlock.Element.WIND);
 		guards(level, bb);
@@ -353,7 +354,7 @@ public class AstralObservatoryPiece extends DungeonPiece {
 	@Override
 	public java.util.List<BoundingBox> wardedBoxes() {
 		return java.util.List.of(
-			worldBox(CX - DOME_R - 3, 0, DOME_Z - DOME_R - 3, CX + DOME_R + 3, HEIGHT - 1, Math.min(DEPTH - 1, DOME_Z + DOME_R + 3)),
+			worldBox(CX - DOME_R - 3, 0, DOME_Z - DOME_R - 3, CX + DOME_R + 3, getBoundingBox().getYSpan() - 1, Math.min(DEPTH - 1, DOME_Z + DOME_R + 3)),
 			worldBox(30, 0, 53, WIDTH - 1, F + 10, 67));
 	}
 
