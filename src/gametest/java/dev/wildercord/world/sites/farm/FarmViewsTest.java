@@ -31,7 +31,7 @@ public final class FarmViewsTest extends BuildingGallery {
             block(18,1,10,DISPENSER);
             open(11,1,8);
         });
-        view("face",8,7,-21,11,10,13);
+        view("face",5,7,-26,11,12,13);
         view("shoulder",32,29,-16,11,10,13);
         view("return",-12,25,40,11,10,13);
         view("well",14,3,6,18,1,10);
@@ -48,7 +48,7 @@ public final class FarmViewsTest extends BuildingGallery {
         view("face",6,6,-23,9,9,11);
         view("shoulder",30,28,-18,9,9,11);
         view("return",-14,24,38,9,9,11);
-        view("sheds",8,6,-2,9,5,16);
+        view("sheds",10,4,6,9,5,16);
         mount("herbalist",new HerbalistPiece(0,0,EAST),0);
         server(()->{
             block(8,1,5,OAK_DOOR);
@@ -59,7 +59,7 @@ public final class FarmViewsTest extends BuildingGallery {
         view("face",5,3,-15,8,6,8);
         view("shoulder",22,19,-11,8,6,8);
         view("return",-7,16,26,8,6,8);
-        view("glass",-11,6,-5,1,4,8);
+        view("glass",-16,7,-7,2,5,8);
         mount("granary",new GranaryPiece(0,0,NORTH),0);
         server(()->{
             block(16,1,13,CHEST);
@@ -81,7 +81,7 @@ public final class FarmViewsTest extends BuildingGallery {
         view("face",9,3,-11,12,6,12);
         view("shoulder",26,19,-7,12,6,12);
         view("return",-3,16,30,12,6,12);
-        view("door",9,4,1,7,5,14);
+        view("door",9,3,4,7,5,14);
         mount("orchard",new OrchardPiece(0,0,WEST),0);
         server(()->{
             block(12,0,14,CHEST);
@@ -93,7 +93,7 @@ public final class FarmViewsTest extends BuildingGallery {
         view("face",9,6,-18,12,9,12);
         view("shoulder",30,26,-13,12,9,12);
         view("return",-8,23,35,12,9,12);
-        view("garden",14,3,6,9,7,13);
+        view("garden",12,2.45,9,11,4,14);
         mount("scarecrow",new ScarecrowPiece(0,0,EAST),0);
         server(()->{
             block(20,1,20,CHEST);

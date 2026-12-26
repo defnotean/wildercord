@@ -119,6 +119,22 @@ final class Harvest {
                 n==0?STRIPPED_OAK_LOG:BAMBOO_PLANKS);
         }
         cupola(p,x,16,z,HONEY,BEAM,SHROOMLIGHT);
+        for(int k=0;k<2;k++){
+            p.box(20+k,5+k,0,20+k,5+k,9,VERDANT.step().defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,EAST));
+            p.box(23-k,5+k,0,23-k,5+k,9,VERDANT.step().defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,WEST));
+        }
+        for(int a:new int[]{5,13}){
+            p.post(a,3,9,4,STRIPPED_SPRUCE_LOG);
+            p.put(a,5,9,HONEYCOMB_BLOCK);
+            p.put(a,6,9,LANTERN);
+        }
+        for(int a:new int[]{4,6,12,14})for(int b:new int[]{3,5,7,10}){
+            int h=b<6?0:1;
+            p.put(a,h,b,GRASS_BLOCK);
+            p.put(a,h+1,b,DANDELION);
+        }
         // Bee-shaped weather vane on the hive.
         p.across(8,23,16,11,WOOL.yellow());
         p.put(9,23,16,BEAM);
@@ -169,6 +185,15 @@ final class Harvest {
             }
         }
         saddle(p,8,6,3,15,7,plum,TAR,MILK);
+        for(int z:new int[]{6,12})for(int i=1;i<=6;i++)for(int s:new int[]{-1,1}){
+            int a=8+s*(7-i);
+            if(a==14&&z==6)continue;
+            p.stair(a,6+i,z,CRIMSON_STAIRS,s<0?EAST:WEST);
+        }
+        for(int z:new int[]{5,13}){
+            p.put(8,13,z,STRIPPED_DARK_OAK_LOG);
+            p.put(8,14,z,LIGHTNING_ROD.waxed().unaffected());
+        }
         // Flush violet ribs and a pale cross on either gable.
         for(int i=0;i<=6;i++)for(int z:new int[]{3,15})for(int s:new int[]{-1,1}){
             p.stair(8+s*(7-i),6+i,z,WOOL_STAIRS.purple(),s<0?EAST:WEST);
@@ -233,11 +258,11 @@ final class Harvest {
         }
         p.panel(7,14,4,new Block[]{HONEYCOMB_BLOCK,BAMBOO_MOSAIC,SHROOMLIGHT},
             "   0   ",
-            "  010  ",
+            " 0 2 0 ",
+            "0 010 0",
             " 0 1 0 ",
-            "  212  ",
-            "0  1  0",
-            " 02120 ",
+            "0 212 0",
+            " 0 1 0 ",
             "  010  ",
             "   1   ");
         for(int x:new int[]{4,16}){
@@ -321,6 +346,7 @@ final class Harvest {
     }
 
     private static void ram(Stonework p,int x,int y,int z){
+        rail(p,x-1,y-1,z,x+1,BEAM);
         p.put(x-1,y,z,SPRUCE_FENCE);
         p.put(x+1,y,z,SPRUCE_FENCE);
         p.across(x-1,y+1,z,x+1,WOOL.white());
@@ -348,7 +374,7 @@ final class Harvest {
             if(h<4)p.leaf(x-2,h,z-1,FLOWERING_AZALEA_LEAVES);
         }
         int[][] limbs={{3,12,10,3},{6,15,7,4},{5,14,16,4},{7,11,20,3},{12,18,12,4},
-            {15,17,18,4},{19,15,16,4},{21,13,11,3},{15,14,7,4},{18,12,5,3},{11,17,9,3}};
+            {15,17,18,4},{19,15,16,4},{21,13,11,3},{16,16,7,3},{20,12,5,3},{11,18,9,3}};
         for(int[] tip:limbs){
             int x=tip[0],y=tip[1],z=tip[2],r=tip[3];
             int x0=(11+x)/2,z0=(14+z)/2;
@@ -360,11 +386,15 @@ final class Harvest {
                 int d=a*a+b*b;
                 if(d>r*r||x+a<0||x+a>24||z+b<0||z+b>24)continue;
                 int n=Math.floorMod((a+x)*37+b*17+z*29,13);
-                int h=y+1+(d<r*r-4?1:0)+(d<3?1:0);
+                int h=y+1+(d<r*r-4?1:0)+(d<3?1:0)+(n==4?1:0)-(n==6?1:0);
                 if(n==0 && d>r*r-4)continue;
                 p.leaf(x+a,h,z+b,CHERRY_LEAVES);
                 p.leaf(x+a,h-1,z+b,n==3?FLOWERING_AZALEA_LEAVES:CHERRY_LEAVES);
                 if(n%4==0)p.leaf(x+a,h-2,z+b,CHERRY_LEAVES);
+                if(n==8 && d>=r*r-4){
+                    p.leaf(x+a,h-2,z+b,FLOWERING_AZALEA_LEAVES);
+                    p.leaf(x+a,h-3,z+b,CHERRY_LEAVES);
+                }
             }
             p.lamp(x,y-2,z,1+(x%3),false);
             if(x<20){
@@ -420,15 +450,21 @@ final class Harvest {
             p.put(cx+1,14-a,z-2,a%3==0?HONEYCOMB_BLOCK:rag);
             if(a<5)p.put(13,14-a,9,rag);
         }
+        p.rib(11,14,9,16,10,8,DYED_TERRACOTTA.purple());
+        p.rib(15,10,8,20,12,8,STRIPPED_DARK_OAK_LOG);
+        p.post(15,7,8,10,rag);
+        p.post(13,9,8,12,BLACKSTONE);
+        p.put(12,12,8,HONEYCOMB_BLOCK);
+        p.put(12,14,8,HONEYCOMB_BLOCK);
         p.post(12,15,11,17,BEAM);
         octagon(p,13,16,10,3,DYED_TERRACOTTA.orange(),PUMPKIN);
         for(int h=17;h<=19;h++)octagon(p,13,h,10,3,h==18?PUMPKIN:DYED_TERRACOTTA.orange(),SHROOMLIGHT);
         p.panel(11,19,7,new Block[]{PUMPKIN,SHROOMLIGHT,BEAM},
             "20002",
-            "01010",
-            "10001",
-            "01110");
-        octagon(p,13,20,10,5,DEEPSLATE_TILE_SLAB,black);
+            "21212",
+            "12021",
+            "21112");
+        octagon(p,13,20,10,6,DEEPSLATE_TILE_SLAB,black);
         p.box(8,20,7,16,20,13,black);
         for(int i=0;i<6;i++){
             int x=13-(i*i)/8;

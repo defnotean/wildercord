@@ -178,18 +178,6 @@ public final class GranaryPiece extends FarmPiece {
 				set(level, bb, stair(Blocks.DARK_OAK_STAIRS, towardCentre(dx, dz), true), x, 13, z);
 			}
 		}
-		// The cap: rings of stairs climbing inward to a point.
-		for (int k = 0; k <= 4; k++) {
-			int r = 4 - k, inner = r - 1;
-			for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
-				int d2 = dx * dx + dz * dz;
-				if (d2 > r * r + r) continue;
-				boolean ring = r > 0 && (inner < 0 || d2 > inner * inner + inner);
-				set(level, bb, ring ? stair(Blocks.DARK_OAK_STAIRS, towardCentre(dx, dz), false) : s(Blocks.DARK_OAK_PLANKS), cx + dx, 14 + k, cz + dz);
-			}
-		}
-		set(level, bb, s(Blocks.DARK_OAK_FENCE), cx, 19, cz);
-		set(level, bb, s(Blocks.LIGHTNING_ROD.waxed().unaffected()), cx, 20, cz);
 		// Slit windows round the shaft.
 		for (int y : new int[]{7, 11}) {
 			set(level, bb, s(Blocks.GLASS_PANE), cx, y, cz - 3);
