@@ -21,15 +21,16 @@ final class TownFrame {
 
     private record Finish(Block foot,Block plaster,Block belt,Block roof,Block step,Block tile){
         static Finish of(House h){
+            int j=h.roof().ordinal();
             return switch(h.theme()){
-                case CITADEL -> new Finish(LOW,CALCITE,BRASS,SPRUCE_PLANKS,SPRUCE_STAIRS,SPRUCE_SLAB);
-                case IRONWORKS_NW -> new Finish(DEEPSLATE_BRICKS,BRICKS,COBBLED_DEEPSLATE,
+                case CITADEL -> new Finish(LOW,j==1?SMOOTH_SANDSTONE:j==2?DYED_TERRACOTTA.white():CALCITE,BRASS,SPRUCE_PLANKS,SPRUCE_STAIRS,SPRUCE_SLAB);
+                case IRONWORKS_NW -> new Finish(DEEPSLATE_BRICKS,j==0?TERRACOTTA:j==1?CALCITE:j==2?BRICKS:DYED_TERRACOTTA.red(),COBBLED_DEEPSLATE,
                     DEEPSLATE_TILES,DEEPSLATE_TILE_STAIRS,DEEPSLATE_TILE_SLAB);
-                case SCHOLARS_NE -> new Finish(ASHLAR,SMOOTH_QUARTZ,MINT,TEAL,
+                case SCHOLARS_NE -> new Finish(ASHLAR,j==1?DYED_TERRACOTTA.cyan():j==3?BOND:SMOOTH_QUARTZ,MINT,TEAL,
                     CUT_COPPER_STAIRS.waxed().oxidized(),CUT_COPPER_SLAB.waxed().oxidized());
-                case MERCHANTS_SW -> new Finish(STONE_BRICKS,SMOOTH_SANDSTONE,TERRACOTTA,
+                case MERCHANTS_SW -> new Finish(STONE_BRICKS,j==0?BRICKS:j==2?DYED_TERRACOTTA.yellow():SMOOTH_SANDSTONE,TERRACOTTA,
                     MANGROVE_PLANKS,MANGROVE_STAIRS,MANGROVE_SLAB);
-                case MARITIME_SE -> new Finish(TUFF_BRICKS,CALCITE,WARPED_PLANKS,
+                case MARITIME_SE -> new Finish(TUFF_BRICKS,j==0?DYED_TERRACOTTA.lightBlue():j==1?MINT:j==3?BOND:CALCITE,WARPED_PLANKS,
                     DARK_PRISMARINE,DARK_PRISMARINE_STAIRS,DARK_PRISMARINE_SLAB);
             };
         }
@@ -95,6 +96,7 @@ final class TownFrame {
                 p.put(0,3,0,LIT);
                 for(int u=-radius;u<=radius;u++){
                     p.leaf(u,1,2,u%2==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
+                    if(Math.abs(u)<radius)p.put(u,2,2,u==0?POTTED_POPPY:POTTED_CORNFLOWER);
                     p.stair(u,4,2,SPRUCE_STAIRS,NORTH);
                 }
             }else window(p,0,2,radius,false,roof==Roof.CROSS);

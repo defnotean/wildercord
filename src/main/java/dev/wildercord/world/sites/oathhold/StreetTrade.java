@@ -73,6 +73,26 @@ final class StreetTrade {
         }
         p.put(u,6,d+3,GOLD);
         fit(p,s);
+        // The street-side stall matches the stock behind the counter.
+        // Keep the middle three tiles of every entry unoccupied.
+        if(w>=7)for(int t:SIDES){
+            int a=t*(w-2);
+            p.put(a,1,d+1,DESK);
+            p.put(a+t,1,d+1,BEAM);
+            p.put(a+t,2,d+1,t<0?POTTED_FERN:POTTED_RED_TULIP);
+            Block sale=switch(s.trade()){
+                case BREAD -> t<0?CAKE:HAY_BLOCK;
+                case TAILOR -> t<0?WOOL.magenta():WOOL.pink();
+                case ROOTS -> t<0?POTTED_BLUE_ORCHID:POTTED_CRIMSON_FUNGUS;
+                case SMITH -> t<0?ANVIL:RAW_COPPER_BLOCK;
+                case SAWYER -> t<0?STRIPPED_CHERRY_LOG:OAK_SLAB;
+                case MAPS -> t<0?BOOKSHELF:LECTERN;
+                case FISH -> t<0?DEAD_BRAIN_CORAL:PACKED_ICE;
+                case COINS -> t<0?SMALL_AMETHYST_BUD:AMETHYST_BLOCK;
+                case CURIO -> t<0?BELL:END_ROD;
+            };
+            p.put(a,2,d+1,cargo(sale));
+        }
     }
 
     private static void fit(Stonework p,Shop s){

@@ -258,7 +258,7 @@ public final class OathholdPopulation {
 					out.accept(new PlannedSpawn(p, 1, s, (Math.abs(p) & 64) == 0
 						? OathholdCitizenRules.Archetype.FISHMONGER_SAILOR : OathholdCitizenRules.Archetype.TOWNSFOLK, 12, 0.0F));
 				}
-				if (s >= minX && s <= maxX && p >= minZ && p <= maxZ && (s < 0 || Math.abs(p) >= 240)) {
+				if (s >= minX && s <= maxX && p >= minZ && p <= maxZ && (s < 0 || Math.abs(p) >= 270)) {
 					out.accept(new PlannedSpawn(s, 1, p, OathholdCitizenRules.Archetype.NOBLE_PATRON, 12, 90.0F));
 				}
 			}
@@ -326,6 +326,15 @@ public final class OathholdPopulation {
 				if (OathholdOrigin.overlapsMajorFeature(gx + 4, gz + 4, gx + 44, gz + 44)) continue;
 				if (WardPlan.at(gx + 4, gz + 4).householder())
 					out.accept(new PlannedSpawn(x, 2, z, OathholdCitizenRules.Archetype.TOWNSFOLK, 8, 180.0F));
+			}
+		}
+		if (minX <= 668 && maxX >= -668 && minZ <= 668 && maxZ >= -668
+			&& (minX <= -594 || maxX >= 594 || minZ <= -594 || maxZ >= 594)) {
+			for (var b : RingReach.ALL) {
+				if (b.x(0,0)+36<minX || b.x(0,0)-36>maxX || b.z(0,0)+36<minZ || b.z(0,0)-36>maxZ) continue;
+				for (var p : b.people()) {
+					if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+				}
 			}
 		}
 	}

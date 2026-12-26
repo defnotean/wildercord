@@ -56,8 +56,34 @@ final class SmallGardens {
         for(int t:SIDES)p.lamp(x+2*t,height-2,z+t,1,false);
     }
 
+    private static void line(Stonework p,int z,Theme district,int trim){
+        int y=trim==1?9:10;
+        for(int i=-4;i<=4;i++)p.put(i,y,z,OathholdStreetscape.chainAxis(Direction.Axis.X));
+        for(int s:SIDES)p.put(4*s,y,z,GOLD);
+        if(trim==2){
+            p.lamp(0,y-1,z,4,false);
+            for(int s:SIDES){
+                p.post(2*s,y-4,z,y-1,color(district));
+                p.post(3*s,y-3,z,y-1,color(district));
+                p.put(2*s,y-3,z,GOLD);
+            }
+        }else{
+            Block dye=switch(district){
+                case IRONWORKS_NW -> WOOL.red();
+                case SCHOLARS_NE -> WOOL.cyan();
+                case MERCHANTS_SW -> WOOL.magenta();
+                default -> WOOL.blue();
+            };
+            p.box(-3,y-3,z,-2,y-1,z,trim==0?dye:WOOL.white());
+            p.box(1,y-2,z,3,y-1,z,trim==1?dye:WOOL.white());
+            p.put(2,y-3,z,trim==0?dye:WOOL.yellow());
+            p.put(0,y-1,z,WOOL.lightGray());
+        }
+    }
+
     static void gardens(Stonework p,Theme district,int trim){
         Block brick=color(district);
+        line(p,14,district,trim);
         for(int s:SIDES){
             var a=p.facade(s*17,0,-10,s>0?WEST:EAST);
             a.frame(-10,0,-3,10,3,brick);
@@ -102,6 +128,7 @@ final class SmallGardens {
     static void street(Stonework p,Theme district,int trim){
         Block accent=color(district);
         for(int s:SIDES){
+            line(p,14*s,district,Math.floorMod(trim+s,3));
             p.along(s*3,0,-20,20,accent);
             p.across(-20,0,s*3,20,accent);
             for(int t:SIDES){
@@ -142,6 +169,7 @@ final class SmallGardens {
     static void lodge(Stonework p,Theme district,int trim){
         Block accent=color(district);
         for(int t:SIDES){
+            if(t>0 || trim==2)line(p,16*t,district,trim);
             p.across(-20,0,5*t,20,accent);
             p.along(3*t,0,-21,21,accent);
             for(int s:SIDES){

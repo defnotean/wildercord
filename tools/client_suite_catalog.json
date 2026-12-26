@@ -551,6 +551,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WardWalkTest"]
   },
+  "lockside-walk": {
+    "description": "Walk from the outer canal through two bridges, four loading ramps and the stair to a watch bell.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LocksideWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

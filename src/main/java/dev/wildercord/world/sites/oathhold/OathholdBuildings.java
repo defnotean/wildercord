@@ -54,6 +54,8 @@ public final class OathholdBuildings {
         int width(){return r>=7?2:1;}
         boolean loft(){return r>=8 && d>=7;}
         int turn(){return front==NORTH?-1:1;}
+        int dx(int u,int v){return u*front.getStepZ()+v*front.getStepX();}
+        int dz(int u,int v){return v*front.getStepZ()-u*front.getStepX();}
         int top(){return 5*floors;}
         CivicPlan plan(){return HOMES.computeIfAbsent(this,k->new CivicPlan(b->
             TownFrame.build(b.facade(0,0,0,k.front()),k)));}
@@ -70,16 +72,18 @@ public final class OathholdBuildings {
         DyeColor.PURPLE,DyeColor.CYAN,DyeColor.GREEN,DyeColor.ORANGE};
 
     static void place(OathholdCanvas c,int cx,int y,int cz,House home,Trade trade,int seed){
-        if(!c.intersects(cx-home.r-2,cz-home.d-3,cx+home.r+2,cz+home.d+3))return;
+        int reach=Math.max(home.r+2,home.d+3);
+        if(!c.intersects(cx-reach,cz-reach,cx+reach,cz+reach))return;
         home.plan().place(c,cx,y,cz);
         new Shop(home.r,home.d,trade,home.front).plan().place(c,cx,y,cz);
-        int turn=home.turn();
+        int px=home.pillowX(),pz=home.pillowZ();
         for(int i=1;i<home.floors;i++){
-            c.bed(cx+turn*home.pillowX(),y+5*i+1,cz+turn*home.pillowZ(),
-                COVERS[Math.floorMod(seed+i,COVERS.length)],turn>0?EAST:WEST);
+            c.bed(cx+home.dx(px,pz),y+5*i+1,cz+home.dz(px,pz),
+                COVERS[Math.floorMod(seed+i,COVERS.length)],home.front.getCounterClockWise());
         }
         if(home.loft() || home.r>=7 && (seed&3)==0){
-            c.chest(cx+turn*(home.r-2),y+1,cz-turn*(home.d-2),home.front,
+            int a=home.r-2,b=2-home.d;
+            c.chest(cx+home.dx(a,b),y+1,cz+home.dz(a,b),home.front,
                 home.theme==Theme.SCHOLARS_NE?OathholdSites.LOOT_ARCANUM:OathholdSites.LOOT_MARKET,seed*17L);
         }
     }

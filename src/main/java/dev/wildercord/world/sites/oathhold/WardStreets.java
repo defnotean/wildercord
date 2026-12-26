@@ -85,6 +85,16 @@ final class WardStreets {
     }
 
     private static void curb(Stonework p){
+        // Repeat up to the midline. Adjacent blocks agree on the
+        // material of every shared paving stone, even at intersections.
+        for(int x=-24;x<=24;x++)for(int z=-24;z<=24;z++){
+            int a=Math.abs(x),b=Math.abs(z),k=Math.min(a,b);
+            if(Math.max(a,b)<22)continue;
+            Block tile=k>=22?(k==24?LIT:k==22?LOW:BOND):
+                Math.max(a,b)==24?k==0?LIT:k%8==0?CHISELED_STONE_BRICKS:MUD_BRICKS:
+                k%8==0?PALE:MID;
+            p.put(x,-1,z,tile);
+        }
         p.box(-22,0,-22,22,0,22,ASHLAR);
         p.frame(-21,0,-21,21,21,MID);
         for(Direction way:FACES){

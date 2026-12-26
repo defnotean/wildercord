@@ -19,8 +19,7 @@ public final class OathholdOuterWards {
 
 	public static void build(OathholdCanvas c) {
 		buildCausewaysAndArches(c);
-		buildRingCanalPromenade(c);
-		buildRingCanalBridges(c);
+		Lockside.place(c);
 		buildOuterPatrolRing(c);
 		buildUrbanGrid(c);
 	}
@@ -212,102 +211,6 @@ public final class OathholdOuterWards {
 		c.spawnMob(cx, 1, 4, AuraWorld.OATHBOUND_BASTION, cx > 0 ? 90.0F : -90.0F, true);
 	}
 
-	private static void buildRingCanalPromenade(OathholdCanvas c) {
-		if (!c.intersects(-645, -645, 645, 645)) return;
-		// North & South Ring Canal banks at z = +-621 and +-639
-		for (int z : new int[]{-639, -621, 621, 639}) {
-			if (c.clipMinLz() <= z && c.clipMaxLz() >= z) {
-				for (int x = Math.max(-638, c.clipMinLx()); x <= Math.min(638, c.clipMaxLx()); x++) {
-					if (Math.abs(x) <= 72 || x >= 500 || (x <= -540 && Math.abs(z) <= 72)) continue;
-					if (Math.floorMod(Math.abs(x), 8) == 0) {
-						boolean lamp = Math.floorMod(Math.abs(x), 24) == 0;
-						c.set(x, 1, z, OathholdCanvas.TUFF_BRICKS);
-						if (lamp) {
-							OathholdStreetscape.ornateStreetLamp(c, x, 1, z, false);
-						}
-					} else {
-						c.set(x, 1, z, OathholdStreetscape.horizontalChain(false));
-					}
-					if (Math.floorMod(Math.abs(x), 96) == 48 && z > 0) {
-						OathholdStreetscape.canalBarge(c, x, -1, 630, false);
-						OathholdStreetscape.canalBarge(c, x, -1, -630, false);
-					}
-				}
-			}
-		}
-		// West & East Ring Canal banks at x = +-621 and +-639
-		for (int x : new int[]{-639, -621, 621, 639}) {
-			if (c.clipMinLx() <= x && c.clipMaxLx() >= x) {
-				for (int z = Math.max(-638, c.clipMinLz()); z <= Math.min(638, c.clipMaxLz()); z++) {
-					if (Math.abs(z) <= 72 || (x > 0 && Math.abs(z) <= 264)) continue;
-					if (Math.floorMod(Math.abs(z), 8) == 0) {
-						boolean lamp = Math.floorMod(Math.abs(z), 24) == 0;
-						c.set(x, 1, z, OathholdCanvas.TUFF_BRICKS);
-						if (lamp) {
-							OathholdStreetscape.ornateStreetLamp(c, x, 1, z, true);
-						}
-					} else {
-						c.set(x, 1, z, OathholdStreetscape.horizontalChain(true));
-					}
-					if (Math.floorMod(Math.abs(z), 96) == 48 && x > 0) {
-						OathholdStreetscape.canalBarge(c, -630, -1, z, true);
-						if (Math.abs(z) >= 280) {
-							OathholdStreetscape.canalBarge(c, 630, -1, z, true);
-						}
-					}
-				}
-			}
-		}
-	}
-
-	private static void buildRingCanalBridges(OathholdCanvas c) {
-		for (int pos : new int[]{-360, -144, 144, 360}) {
-			for (int cz : new int[]{630, -630}) {
-				if (c.intersects(pos - 6, cz - 12, pos + 6, cz + 12)) {
-					bridgeOverZCanal(c, pos, cz);
-				}
-			}
-			if (c.intersects(-642, pos - 6, -618, pos + 6)) {
-				bridgeOverXCanal(c, -630, pos);
-			}
-			if (Math.abs(pos) >= 280 && c.intersects(618, pos - 6, 642, pos + 6)) {
-				bridgeOverXCanal(c, 630, pos);
-			}
-		}
-	}
-
-	private static void bridgeOverZCanal(OathholdCanvas c, int cx, int cz) {
-		for (int z = cz - 10; z <= cz + 10; z++) {
-			int dz = Math.abs(z - cz);
-			int y = Math.max(0, 3 - (dz * dz) / 36);
-			c.fill(cx - 4, y, z, cx + 4, y, z, ANDESITE);
-			c.fill(cx - 4, y - 1, z, cx + 4, y - 1, z, STONE);
-			c.set(cx - 4, y + 1, z, OathholdCanvas.TUFF_BRICKS);
-			c.set(cx + 4, y + 1, z, OathholdCanvas.TUFF_BRICKS);
-			c.clear(cx - 3, y + 1, z, cx + 3, y + 6, z);
-			if (dz == 0 || dz == 8) {
-				c.set(cx - 4, y + 2, z, OathholdCanvas.LANTERN);
-				c.set(cx + 4, y + 2, z, OathholdCanvas.LANTERN);
-			}
-		}
-	}
-
-	private static void bridgeOverXCanal(OathholdCanvas c, int cx, int cz) {
-		for (int x = cx - 10; x <= cx + 10; x++) {
-			int dx = Math.abs(x - cx);
-			int y = Math.max(0, 3 - (dx * dx) / 36);
-			c.fill(x, y, cz - 4, x, y, cz + 4, ANDESITE);
-			c.fill(x, y - 1, cz - 4, x, y - 1, cz + 4, STONE);
-			c.set(x, y + 1, cz - 4, OathholdCanvas.TUFF_BRICKS);
-			c.set(x, y + 1, cz + 4, OathholdCanvas.TUFF_BRICKS);
-			c.clear(x, y + 1, cz - 3, x, y + 6, cz + 3);
-			if (dx == 0 || dx == 8) {
-				c.set(x, y + 2, cz - 4, OathholdCanvas.LANTERN);
-				c.set(x, y + 2, cz + 4, OathholdCanvas.LANTERN);
-			}
-		}
-	}
-
 	private static void buildOuterPatrolRing(OathholdCanvas c) {
 		if (!c.intersects(-942, -942, 942, 942)) return;
 		for (int p = -912; p <= 912; p += 32) {
@@ -334,7 +237,7 @@ public final class OathholdOuterWards {
 		for (int gx = startGridX; gx <= endGridX; gx += 48) {
 			for (int gz = startGridZ; gz <= endGridZ; gz += 48) {
 				int x0 = gx + 4, x1 = gx + 44, z0 = gz + 4, z1 = gz + 44;
-				if (!c.intersects(x0 - 3, z0 - 3, x1 + 3, z1 + 3)) continue;
+				if (!c.intersects(x0 - 4, z0 - 4, x1 + 4, z1 + 4)) continue;
 				if (overlapsMajorFeature(x0, z0, x1, z1)) continue;
 
 				WardStreets.build(c, WardPlan.at(x0, z0));
