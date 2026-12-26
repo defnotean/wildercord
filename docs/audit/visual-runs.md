@@ -402,3 +402,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `f4a32602d0d5bc67673b7b7ccd1ae7c9a83b0458` | inner-fleet | passed | 180 | `ce6961d7-fd4e-4c5c-bfdd-02c52a7ea7e5` |
 | `f4a32602d0d5bc67673b7b7ccd1ae7c9a83b0458` | outer-fleet | passed | 114 | `8f0980cd-a716-4faa-8349-f68d65058437` |
 | `515e1553a1eeecb3730fd6e28f88862b44b746cc` | beacon-walk | passed | 115 | `c5a9692a-05d8-4fd7-86fa-7decbcd31726` |
+| `bd5a7bd7df17f6c51276fbac36d3d8d51358d80d` | quay-walk | passed | 178 | `aade4ae4-9d7f-4d27-8eae-b3299afd5c79` |
+| `453ee2d047268bd5d25322a29f1adb5d624c68aa` | city-streets | passed | 426 | `88106ad5-c49e-4232-9eeb-f064b600ce70` |
