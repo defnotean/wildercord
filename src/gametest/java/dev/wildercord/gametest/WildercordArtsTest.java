@@ -97,6 +97,10 @@ public class WildercordArtsTest implements FabricClientGameTest {
 	private static final Map<java.util.UUID, Integer> ART_HITS = new java.util.concurrent.ConcurrentHashMap<>();
 	/** Observation only: retain actual damage/arrival receipts for the native Bolt Step endpoint check. */
 	private static volatile boolean traceBoltStep;
+	// The API exposes read-only views. Register the suite once, then
+	// scope each observer to its own paid action on the server thread.
+	private static final List<AuraApi.SpendHook> spending = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final List<AuraApi.StringHook> completing = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private static boolean hooked;
 	/** A sword's full swing comes back in 11 ticks: a swing as soon as it's full again. */
 	private static final int FULL = 13;
@@ -109,7 +113,13 @@ public class WildercordArtsTest implements FabricClientGameTest {
 		TestMethods.plain();
 		if (!hooked) {
 			hooked = true;
-			AuraApi.onString((player, art, ctx) -> PERFORMED.add(art.id()));
+			AuraApi.onString((player, art, ctx) -> {
+				PERFORMED.add(art.id());
+				for (var observer : completing) observer.performed(player, art, ctx);
+			});
+			AuraApi.onSpend((player, amount, reason, backlash) -> {
+				for (var observer : spending) observer.spent(player, amount, reason, backlash);
+			});
 			net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 				if (source.is(Aura.DAMAGE) && taken > 0 && entity.entityTags().contains(TAG)) {
 					ART_HITS.merge(entity.getUUID(), 1, Integer::sum);
@@ -1143,7 +1153,7 @@ public class WildercordArtsTest implements FabricClientGameTest {
 						&& releaseTick == paidTick + timing.windup(), "The original paid counter releases once on its fixed active tick");
 				} catch (RuntimeException | AssertionError problem) { failure = "Completion observer: " + problem; }
 			};
-			AuraApi.onSpend(spend); AuraApi.onString(complete);
+			spending.add(spend); completing.add(complete);
 		}
 		boolean resident() {
 			return owner.isAlive() && !owner.isRemoved() && owner.level() == level && owner.getId() == entity
@@ -1170,7 +1180,7 @@ public class WildercordArtsTest implements FabricClientGameTest {
 		}
 		@Override public void close() {
 			if (closed) return;
-			closed = true; AuraApi.spendHooks().remove(spend); AuraApi.stringHooks().remove(complete);
+			closed = true; spending.remove(spend); completing.remove(complete);
 		}
 	}
 
@@ -1252,7 +1262,7 @@ public class WildercordArtsTest implements FabricClientGameTest {
 			};
 			try {
 				on(world, player -> {
-					AuraApi.onString(hook);
+					completing.add(hook);
 					// The original isolated performer-price fixture reset individual rests. Keep that setup,
 					// but never clear or shorten actual physical commitment; genuine input has its own suite.
 					player.removeAttached(SwordStrings.COOLDOWNS);
@@ -1275,7 +1285,7 @@ public class WildercordArtsTest implements FabricClientGameTest {
 				});
 				check(result == null, result);
 			} finally {
-				on(world, player -> { AuraApi.stringHooks().remove(hook); return null; });
+				on(world, player -> { completing.remove(hook); return null; });
 			}
 			context.waitTicks(timing.recovery() + 1);
 		}
