@@ -26,7 +26,17 @@ public enum SectDuty {
     BELL("bell","mallet"),
     SOCIAL("talk",null),
     WATCH("watch",null),
-    TRAVEL("amble",null);
+    TRAVEL("amble",null),
+    PREPARE("chop","board"),
+    SERVE("carry","basket"),
+    LISTEN("watch",null),
+    FETCH("amble","pail"),
+    DRAW_WATER("draw","pail"),
+    WATER("amble","water"),
+    PROVISIONS("amble","basket"),
+    HUNT("amble","steel"),
+    STALK("watch","steel"),
+    TAKE("work","steel");
 
     public final String clip;
     public final String kit;

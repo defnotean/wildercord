@@ -1,6 +1,6 @@
 """Ceremonial tailoring for the sixteen martial schools. A seven by
 seven stitch appears on the sash, the mantle, and the school banners.
-The trainees' wooden practice swords are part of their articulated rig.
+Every disciple's practice sword is attached to the articulated right hand.
 """
 from folk_art import Person,SWATCH,S,HAND,brim,purse,star
 
@@ -193,32 +193,9 @@ def shoulders(p,k):
 
 
 def sword(p,grade):
-    wood=grade<2
-    a=p.grip[1].joint('kit_steel',HAND,Y,-.24)
-    x=HAND
-    length=(17,18,21,24)[grade]
-    metal='wood' if wood else 'silver'
-    edge='straw' if wood else U if grade<3 else M
-    guard='belt' if wood else M
-    a.box(guard,x,Y,-.24,1.02,8.32,1.08)
-    a.box('hide' if wood else 'ink',x,Y,-.24,1.24,5.61,1.32)
-    a.box(guard,x,Y+2.74,-.24,5.81,.78,1.62)
-    a.box(guard,x,Y+3.08,-.24,3.43,.77,1.56)
-    a.box(guard,x,Y-3.68,-.24,1.82,1.24,1.77)
-    a.box(metal,x,Y+3.27+length*.5,-.24,1.86,length,.92)
-    a.box(edge,x-.86,Y+3.27+length*.5,-.24,.43,length,.96)
-    a.box(edge,x+.86,Y+3.27+length*.5,-.24,.43,length,.96)
-    a.box(metal,x,Y+3.43+length,-.24,1.42,1.43,.84,rz=45)
-    a.box(edge,x,Y+4.42+length,-.24,.58,1.54,.67)
-    if grade>=2:
-        for s in S:
-            a.box(M,x+s*2.13,Y+3.32,-.27,2.97,.78,1.46,rz=-s*34)
-            a.box(C,x,Y+3.92+length*.45,-.24+s*.49,.55,length*.91,.22)
-            a.box(M,x,Y+5.72,-.24+s*.56,1.09,2.46,.38,rz=45)
-            a.box(M,x,Y+3.24,-.24+s*.95,1.88,1.88,.5,rz=45)
-            a.box('fire',x,Y+3.24,-.24+s*1.24,1.06,1.05,.38,rz=45)
-        tassel(a,'pommel',x,Y-4.1,-.27,C,.83)
-        p.motion.append(('pommel',(13,10,18),.36))
+    # The articulated marker is the only pivot from which the school
+    # blade and its trail are drawn. It carries no duplicate steel.
+    p.grip[1].joint('kit_steel',HAND,Y,-.24)
 
 
 def pupil(grade,school,variation=0):

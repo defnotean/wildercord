@@ -33,6 +33,18 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Integer> SEAT=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CHANGED=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> FITNESS=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
+    private DiscipleLife life=new DiscipleLife(SectCast.NOVICE,0);
+
+    public int food(){return entityData.get(FITNESS)&31;}
+    public int energy(){return (entityData.get(FITNESS)>>>5)&127;}
+    public int strength(){return (entityData.get(FITNESS)>>>12)&127;}
+    public int power(){return (entityData.get(FITNESS)>>>19)&127;}
+    public DiscipleLife life(){return life;}
+    public void updateFitness(){
+        entityData.set(FITNESS,life.food()|(life.rest()<<5)|(life.strength()<<12)|(life.effective()<<19));
+    }
+
     public static final int STILL=0,WORK=1,BOW=2,TALK=3,REST=4;
     private final BlockPos[] posts=new BlockPos[4];
     private List<BlockPos> aisles=List.of();
@@ -93,6 +105,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(SEAT,0);
         builder.define(ACTION,STILL);
         builder.define(CHANGED,0L);
+        builder.define(FITNESS,0);
     }
 
     public SectRole rank(){return SectRole.get(entityData.get(RANK));}
@@ -112,6 +125,8 @@ public final class SectMember extends PathfinderMob {
         entityData.set(HOUSE,SectRole.school(house));
         entityData.set(RANK,role.ordinal());
         entityData.set(SEAT,seat);
+        life=new DiscipleLife(person(),campus);
+        updateFitness();
         yaw=facing;
         posts[0]=training.immutable();
         posts[1]=study.immutable();
@@ -184,6 +199,10 @@ public final class SectMember extends PathfinderMob {
         super.customServerAiStep(level);
         if(posts[0]==null)return;
         long now=level.getGameTime();
+        if(resident() && (tickCount+seat()*7)%20==0){
+            life.live(duty(),now,Math.floorDiv(level.getOverworldClockTime(),24000L));
+            updateFitness();
+        }
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
                 && visitor.level()==level && distanceToSqr(visitor)<100){
             if(now>=speaking && action()==BOW)act(TALK);
@@ -346,6 +365,7 @@ public final class SectMember extends PathfinderMob {
 
     @Override protected void addAdditionalSaveData(ValueOutput out){
         super.addAdditionalSaveData(out);
+        life.write(out);
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
@@ -361,6 +381,9 @@ public final class SectMember extends PathfinderMob {
         entityData.set(RANK,SectRole.read(in.getStringOr("Rank","novice")).ordinal());
         entityData.set(SEAT,in.getIntOr("Seat",0));
         campus=in.getIntOr("Campus",0);
+        life=new DiscipleLife(person(),campus);
+        life.read(in);
+        updateFitness();
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();
         for(int i=0;i<8;i++){

@@ -30,7 +30,7 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
     }
 
     /** Bake the solid pass and the luminous inlay from the common blade. */
-    private static MasterBlade bake(SwordMesh mesh) {
+    static MasterBlade bake(SwordMesh mesh) {
         int row=mesh.row();
         float[] xyz=mesh.positions();
         var skin=new float[mesh.faceCount()*QUAD];
@@ -60,7 +60,7 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
             skin[count++]=across.x;
             skin[count++]=across.y;
             skin[count++]=across.z;
-            if(material>=8) {
+            if(material>=8 && material<=10) {
                 System.arraycopy(skin,base,hot,lit,QUAD);
                 lit+=QUAD;
             }

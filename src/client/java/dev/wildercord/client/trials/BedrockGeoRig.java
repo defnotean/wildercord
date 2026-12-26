@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -470,6 +471,39 @@ public final class BedrockGeoRig {
 		submit(stack, consumer, light, overlay, color);
 	}
 
+	/** The pose used for the model is also the coordinate system for
+	 * its held equipment. This samples only the ancestors of the wrist,
+	 * independent of whether a previous frame was drawn at this time. */
+	public synchronized Matrix4f socket(String name, String base, float time, String action, float seconds, float weight) {
+		poseClip(base, time, action, seconds, weight);
+		var result = new Matrix4f();
+		for (BoneNode root : roots) {
+			if (toSocket(root, name, result)) return result;
+		}
+		throw new IllegalArgumentException("Missing equipment joint " + name + " in " + base);
+	}
+
+	private boolean toSocket(BoneNode node, String name, Matrix4f result) {
+		boolean used = node.name.equals(name);
+		if (!used) {
+			for (BoneNode child : node.children) {
+				if (toSocket(child, name, result)) {
+					used = true;
+					break;
+				}
+			}
+		}
+		if (used) {
+			int off = node.index * 3;
+			// The search unwinds from the wrist toward the root. Apply
+			// the parent's rotation and then translation on the left.
+			Quaternionf q = quatBuffer[node.index];
+			result.rotateLocal(q);
+			result.translateLocal(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
+		}
+		return used;
+	}
+
 	/** Apply a resident's attention after animation sampling. Restore the
 	 * cached head before another member of the same class shares the pose. */
 	public synchronized void resident(
@@ -516,7 +550,8 @@ public final class BedrockGeoRig {
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
 		if (carried != null && node.name.startsWith("kit_") && !node.name.equals(carried)
-				&& !(node.name.equals("kit_pen") && carried.equals("kit_brush"))
+				&& !(node.name.equals("kit_cleaver") && carried.equals("kit_board"))
+                && !(node.name.equals("kit_pen") && carried.equals("kit_brush"))
 				&& !(node.name.equals("kit_spoon") && carried.equals("kit_pan"))) return;
 		// Emissive attachments retain the scene light on faces and clothes.
 		if (carried != null && node.name.startsWith("lit_")) light = 0xF000F0;

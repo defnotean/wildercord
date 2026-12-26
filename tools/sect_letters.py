@@ -420,6 +420,16 @@ DOING={
     "bell":"I give the bell room to finish ringing before I strike again. It can carry all the way to the road.",
     "social":"We’re exchanging the day’s news. By the time it gets to the upper hall, it’ll be quite a tale.",
     "watch":"Somebody’s got to keep an eye on things. The view from here is good enough to make it worth doing.",
+    "prepare":"I’m slicing the vegetables. Keep the green tops. They’re the best part of the broth.",
+    "serve":"I’ll take these through while they’re hot. Will you hold the door?",
+    "listen":"Give me a moment. I’d like to hear the end of this.",
+    "fetch":"There’s a cold spring below the pines. I’ll fill the pail before the kitchen runs dry.",
+    "draw_water":"Hold the rope for me. It burns your hands if it slips.",
+    "water":"I’ll have to start over if I spill this before I get back.",
+    "provisions":"Smell that? Fresh from the hill. Let’s get it to the cooks.",
+    "hunt":"Look for tracks under the ferns. They’re hard to see on the path.",
+    "stalk":"Step where I step. Even these leaves make too much noise.",
+    "take":"Give me a little room. I only want one clean cut.",
     "travel":"I’m on my way across the court. Walk with me a little.",
 }
 

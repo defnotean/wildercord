@@ -151,6 +151,24 @@ class Day(Motion):
         a.sway('head',(-4,13,4),.21,(-11,-11,0),2)
         self.soften(a)
 
+    def prepare(self):
+        a=self.work(3.65 if self.i==8 else 4.21,'chop')
+        self.keep(a,-1,hold(25,54,2,reach=41,out=4,turn=4))
+        lift=hold(48,66,-53,reach=32,roll=-8)
+        cut=hold(26,49,-89,reach=42,roll=-4)
+        seq={0:hold(16,57,-68,reach=24)}
+        for j in (0,.13,.26,.51,.64,.77):
+            seq[j+.02]=lift
+            seq[j+.079]=cut
+            seq[j+.111]=hold(31,52,-78,reach=41,roll=-3)
+        seq[.436]=hold(24,42,-88,reach=31,out=12)
+        seq[1]=seq[0]
+        self.arms(a,1,seq)
+        a.sway('body',(3,3,1),.11,(-11,6,1),2)
+        self.turn(a,'head',{.03:(-22,4,3),.34:(-16,8,1),.41:(-4,-22,3),
+                             .49:(-18,4,-1),.8:(-22,4,3),.93:(-7,8,1)})
+        self.soften(a)
+
     def pot(self):
         a=self.work(4.6,'stir')
         self.keep(a,1,hold(19,44,1,reach=27,out=3))
@@ -170,6 +188,18 @@ class Day(Motion):
         self.keep(a,-1,hold(35,33,0,reach=37,out=0))
         a.sway('body',(4,1,2),.14,(-5,0,1))
         a.sway('head',(-2,9,4),.32,(-13,0,-2))
+        self.soften(a)
+
+    def water(self):
+        a=self.work(3.8,'draw')
+        right=hold(8,11,0,out=16)
+        self.arms(a,1,{0:right,.21:hold(55,12,41,reach=9),.43:hold(59,9,73,reach=6),
+            .59:hold(61,12,42,reach=11),.73:hold(43,25,16,reach=21),.88:right,1:right})
+        self.arms(a,-1,{.2:hold(24,51,19),.41:hold(-27,11,-6,out=26),
+            .6:hold(46,12,23,reach=38),.77:hold(36,41,14,reach=27)})
+        self.turn(a,'body',{.19:(-19,4,1),.43:(-51,6,-9),.6:(-31,-4,-6),.83:(-6,-7,0)})
+        self.turn(a,'head',{.22:(-14,11,-1),.46:(-9,4,2),.72:(-16,12,-3)})
+        self.turn(a,'root',{.22:(0,-1,-1),.45:(0,-2,-3),.67:(0,-1,-1)},True)
         self.soften(a)
 
     def fishing(self):
@@ -234,8 +264,10 @@ class Day(Motion):
 
 def life(p,i,k):
     d=Day(p,i)
-    if i<12 or i in (18,19,20):d.sitting()
-    if i in (0,1,3,6,8,9,10,12,15,16,17,18,20):d.observe()
+    d.sitting()
+    if i in (2,8):d.prepare()
+    if i<16:d.water()
+    d.observe()
     if i<=11 or i in (12,14,16,17,18):d.reading()
     if i in (0,1,3,6,8,10,16,18,20):d.mischief()
     for tool,action in [('pan',d.pot),('basket',d.haul),('pole',d.fishing),

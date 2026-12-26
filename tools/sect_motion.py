@@ -1,7 +1,4 @@
-"""Training exercises. The intermediate partner shows a short form
-and the inner disciple meets the blow. The common count is 96 ticks.
-Practice steel never participates in an actual attack.
-"""
+"""School technique, personal timing and seated forms."""
 from folk_motion import Motion,hold
 
 
@@ -101,8 +98,10 @@ def study(p,k):
                 a.rot('leg_left',{0:(-6-k,-11,-7-k)})
                 a.rot('leg_right',{0:(5+k,9,8+k)})
         stillness(m,k)
+        from sect_forms import DRILLS,tutor
         for form in HOUSES:
-            practice(m,k,'form_'+form,form)
+            if p.role in DRILLS:tutor(m,form,FORMS[form])
+            else:practice(m,k,'form_'+form,form)
         return
     if k==4:
         m=Motion(p,hold(48,57,86,reach=16,out=3,swing=59),hold(57,75,111,reach=25,out=3,swing=38),

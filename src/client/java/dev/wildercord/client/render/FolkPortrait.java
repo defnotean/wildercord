@@ -11,6 +11,9 @@ import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.town.WayfarerKeeper;
 import dev.wildercord.aura.world.MastersRules;
+import dev.wildercord.aura.world.DiscipleForm;
+import dev.wildercord.aura.world.SectCast;
+import dev.wildercord.client.auraworld.PracticeSteel;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
 import dev.wildercord.aura.world.SectDuty;
@@ -31,7 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
  * submission. No deferred draw holds a reference to a mob or a level. */
 public final class FolkPortrait {
     private record Frame(String role,String dye,float scale,float yaw,float age,
-                         String gesture,float t,float weight,float gaze,String kit,int palette) {}
+                         String gesture,float t,float weight,float gaze,String kit,int palette,PracticeSteel.Hand hand) {}
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final Map<String,Identifier> skins=new HashMap<>();
@@ -83,7 +86,7 @@ public final class FolkPortrait {
             weight=Mth.clamp(Math.min(seconds,.8F-seconds)*11,0,1);
         }
         if(v.walkAnimationSpeed>.1F)weight=0;
-        return new Frame(rig,"",scale,v.bodyRot,age,action,seconds,weight,1-.67F*weight,"",palette);
+        return new Frame(rig,"",scale,v.bodyRot,age,action,seconds,weight,1-.67F*weight,"",palette,null);
     }
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
@@ -102,6 +105,7 @@ public final class FolkPortrait {
         var duty=m.duty();
         String kit=duty.kit;
         float yaw=v.bodyRot;
+        PracticeSteel.Hand hand=null;
         switch(m.action()){
             case SectMember.BOW -> {
                 act="greet";
@@ -126,6 +130,22 @@ public final class FolkPortrait {
                 }
             }
         }
+        if(role.sword() && "kit_steel".equals(kit)){
+            var user=pupil.rank==role?pupil:switch(role){
+                case OUTER -> SectCast.COPYIST;
+                case INTERMEDIATE -> SectCast.INTERMEDIATE;
+                case INNER -> SectCast.INNER;
+                default -> SectCast.NOVICE;
+            };
+            boolean cutting=duty==SectDuty.DRILL || duty==SectDuty.TAKE;
+            var stroke=DiscipleForm.of(user).sample(clock,partial,m.strength(),m.power());
+            hand=new PracticeSteel.Hand(m.school(),stroke,cutting);
+            if(cutting){
+                act="form_"+school;
+                seconds=stroke.seconds(0);
+                w*=stroke.weight();
+            }
+        }
         if(v.walkAnimationSpeed>.12F && duty!=SectDuty.TRAVEL || act==null)w=0;
         if(duty==SectDuty.IDLE || duty==SectDuty.DRILL){
             if(role==SectRole.ARCHIVIST)kit="kit_brush";
@@ -133,7 +153,7 @@ public final class FolkPortrait {
             if(role==SectRole.SWEEPER)kit="kit_broom";
         }
         return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
-            duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0);
+            duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0,hand);
     }
 
     public static boolean present(LivingEntityRenderState state){return state.getData(KEY)!=null;}
@@ -167,6 +187,8 @@ public final class FolkPortrait {
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
+            if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,s.t,s.weight,
+                s.age,v.distanceToCameraSq,light,overlay);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
                 (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
         }finally{

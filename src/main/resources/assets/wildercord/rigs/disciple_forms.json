@@ -1,0 +1,105 @@
+{
+  "novice": {
+    "period": 117,
+    "beats": [
+      0.48
+    ]
+  },
+  "copyist": {
+    "period": 106,
+    "beats": [
+      0.34,
+      0.68
+    ]
+  },
+  "orchard": {
+    "period": 128,
+    "beats": [
+      0.52
+    ]
+  },
+  "sprinter": {
+    "period": 86,
+    "beats": [
+      0.31,
+      0.59
+    ]
+  },
+  "votary": {
+    "period": 136,
+    "beats": [
+      0.61
+    ]
+  },
+  "runner": {
+    "period": 93,
+    "beats": [
+      0.39,
+      0.71
+    ]
+  },
+  "sleeper": {
+    "period": 144,
+    "beats": [
+      0.53
+    ]
+  },
+  "dancer": {
+    "period": 101,
+    "beats": [
+      0.35,
+      0.7
+    ]
+  },
+  "herbalist": {
+    "period": 112,
+    "beats": [
+      0.45
+    ]
+  },
+  "wanderer": {
+    "period": 103,
+    "beats": [
+      0.38,
+      0.72
+    ]
+  },
+  "angler": {
+    "period": 121,
+    "beats": [
+      0.55
+    ]
+  },
+  "reader": {
+    "period": 110,
+    "beats": [
+      0.41,
+      0.67
+    ]
+  },
+  "intermediate": {
+    "period": 94,
+    "beats": [
+      0.38
+    ]
+  },
+  "inner": {
+    "period": 94,
+    "beats": [
+      0.71
+    ]
+  },
+  "ringer": {
+    "period": 84,
+    "beats": [
+      0.32,
+      0.55
+    ]
+  },
+  "sentinel": {
+    "period": 84,
+    "beats": [
+      0.745
+    ]
+  }
+}

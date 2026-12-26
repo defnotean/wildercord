@@ -62,6 +62,26 @@ def ladle(p):
     a.box('hide',-X,Y-7.41,-1.01,1.55,1.57,.44)
 
 
+def chop(p):
+    # A shallow maple tray. Daikon, chive stems and pepper halves sit
+    # above its lip, clear of the thumb. The cleaver is on the other rig.
+    b=kit(p,'board',-1)
+    b.box('wood',-X,Y+.88,-.4,10.85,1.17,6.96)
+    b.box('straw',-X,Y+1.51,-.4,10.47,.27,6.78)
+    for s in S:
+        b.box('belt',-X+4.97*s,Y+1.55,-.4,.42,.68,6.51)
+    b.box('moss',-X-2.38,Y+1.91,-1.66,4.01,.79,.76,ry=13)
+    b.box('jade',-X-2.43,Y+1.91,-.74,3.88,.68,.52,ry=6)
+    b.box('paper',-X+.19,Y+2.18,.64,5.98,1.29,1.81,ry=-4)
+    for i in range(3):
+        b.box('ochre' if i==1 else 'carmine',-X+.58+i*1.29,Y+2.01,-1.59,.93,.89,1.23)
+    a=kit(p,'cleaver')
+    a.box('belt',X,Y+.91,-.34,1.07,5.54,1.04)
+    a.box('gold',X,Y+2.87,-.34,1.39,.57,1.73)
+    a.box('iron',X,Y+5.95,-1.74,.64,5.83,3.77)
+    a.box('mist',X,Y+6.01,-3.65,.57,5.76,.62)
+
+
 def produce(p):
     b=kit(p,'basket')
     basket(b,X,Y+2,-1.36,6.91)
@@ -70,6 +90,24 @@ def produce(p):
         b.box(hue,x,Y+4.64+(i%2)*.5,z,1.92,2.21,2.26,rz=11*i)
         b.box('jade',x+.47,Y+5.8+(i%2)*.53,z,.67,.87,1.13,rz=-46)
     b.box('paper',X+2.07,Y+2.02,-5,2.13,6.71,.55,rz=-9)
+
+
+def pail(p,full):
+    b=kit(p,'water' if full else 'pail')
+    b.box('wood',X,Y,-.24,6.59,.87,.84)
+    for s in S:
+        b.box('iron',X+s*2.84,Y-2.33,-.24,.5,5.41,.58)
+        b.box('brass',X+s*3.46,Y-5.2,-.24,.76,1.12,1.52)
+        b.box('wood',X+s*2.93,Y-6.34,-.24,.78,5.32,6.34)
+        b.box('wood',X,Y-6.34,-.24+2.93*s,5.39,5.32,.76)
+        for y in (-8.44,-4.47):
+            b.box('iron',X+s*3.12,Y+y,-.24,.66,.63,6.59)
+            b.box('iron',X,Y+y,-.24+3.03*s,6.59,.63,.76)
+    b.box('hide',X,Y-8.95,-.24,6.27,.57,6.23)
+    if full:
+        b.box('blue',X,Y-4.49,-.24,5.6,.62,5.67)
+        b.box('wisp',X+.81,Y-4.11,.69,2.73,.32,.65)
+        b.box('mist',X-1.16,Y-4.14,-.94,1.79,.33,.49)
 
 
 def pole(p):
@@ -151,14 +189,17 @@ def secret(p,i):
 
 def tools(p,i):
     if i in (0,1):secret(p,i)
-    if i<12:quilt(p,i)
+    quilt(p,i)
     if i<18:book(p)
     if i in (1,11):brush(p)
-    if i in (0,2,5,10,19,20):produce(p)
-    if i<=15 or i in (18,19):bowl(p)
+    if i<16 or i in (19,20):produce(p)
+    bowl(p)
     if i in (0,6,9,20):broom(p)
-    if i in (2,8):ladle(p)
-    if i==10:pole(p)
-    if i in (8,10,20):rake(p)
+    if i in (2,8):ladle(p);chop(p)
+    if i<16:
+        pole(p)
+        pail(p,False)
+        pail(p,True)
+    if i<16 or i==20:rake(p)
     if i==7:fan(p)
     if i==14:mallet(p)

@@ -321,6 +321,8 @@ def make(i,school):
 
 
 def write(g):
+    from sect_forms import timing
+    timing(g)
     from sect_motion import study
     from sect_tools import tools
     from sect_idle import life

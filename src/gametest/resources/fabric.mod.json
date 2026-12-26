@@ -59,6 +59,7 @@
       "dev.wildercord.folk.HarborPortraitsTest",
       "dev.wildercord.folk.CityDressGalleryTest",
       "dev.wildercord.world.sites.SovereignWalkTest",
+      "dev.wildercord.world.sites.masters.PracticeGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

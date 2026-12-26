@@ -15,7 +15,14 @@ import org.joml.Matrix4f;
  * the tip. All positions are in pixels in the sword hand's frame.
  */
 public final class SwordMesh {
-    public static final Map<String,SwordMesh> SCHOOL=read();
+    public static final Map<String,SwordMesh> SCHOOL=read("master_blades");
+    private static final class Exercise {
+        private static final Map<String,SwordMesh> ARMS=read("disciple_blades");
+    }
+
+    public static SwordMesh practice(int school,int grade){
+        return Exercise.ARMS.get(MastersRules.schoolId(school)+"/"+Math.clamp(grade,0,3));
+    }
 
     private final int row;
     private final float[] points;
@@ -23,9 +30,9 @@ public final class SwordMesh {
     private final int[] cutting;
     private final float reach;
 
-    private static Map<String,SwordMesh> read() {
+    private static Map<String,SwordMesh> read(String file) {
         var models=new HashMap<String,SwordMesh>();
-        try(var in=SwordMesh.class.getResourceAsStream("/assets/wildercord/rigs/master_blades.json")) {
+        try(var in=SwordMesh.class.getResourceAsStream("/assets/wildercord/rigs/"+file+".json")) {
             if(in==null) throw new IllegalStateException("Missing forged school weapons");
             var entries=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject();
             for(var entry:entries.entrySet()) models.put(entry.getKey(),new SwordMesh(entry.getValue().getAsJsonObject()));

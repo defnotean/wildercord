@@ -488,6 +488,8 @@ def write(g):
             atlas.paste(swatch(color,row*31+column),(column*32,row*32))
         collection[key] = dict(row=row,points=f.points,faces=f.faces,steel=f.steel,stop=f.stop)
         castings[key] = cast(f)
+    import disciple_blades
+    disciple_blades.write(g,atlas,swatch)
     g.save(atlas,g.ASSETS / 'textures/entity/master_rig/armory.png')
     path = g.ASSETS / 'rigs/master_blades.json'
     path.write_text(json.dumps(collection,separators=(',',':'))+'\n',encoding='utf8',newline='\n')

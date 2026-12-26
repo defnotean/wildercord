@@ -81,6 +81,41 @@ final class MasterFlourish {
             });
     }
 
+    /** A student's edge grows from a glint to a complete expression of
+     * the school. The same quiet, reduced flash and trail preferences as
+     * the master apply, with a smaller footprint in a full courtyard. */
+    private static final int[] SILK={0xff6b1e,0x29cda7,0xf88039,0x63c7fc,
+        0xffd045,0x73d538,0xad35ef,0x8b82ff,0xffbd67,0xe81f4a,0x009eec,
+        0xbdadc0,0xff9d35,0x31cbc4,0xffc454,0x99dd21};
+
+    static void practice(PoseStack stack,SubmitNodeCollector collector,Matrix4f grip,
+                         int school,float reach,Trace trace,float age,float power) {
+        if(MagicQuality.bladeTrails==MagicQuality.Trails.OFF)return;
+        boolean minimal=MagicQuality.others==MagicQuality.Level.MINIMAL;
+        boolean quiet=MagicQuality.bladeTrails==MagicQuality.Trails.SUBTLE || minimal;
+        var style=SchoolCadence.of(dev.wildercord.aura.world.MastersRules.schoolId(school));
+        float opacity=(.15F+.75F*power)*(quiet?.53F:1)*(MagicQuality.reducedFlash?.56F:1);
+        int hue=SILK[style.ordinal()];
+        int silver=0xffffff-((0xfefefe-(hue&0xfefefe))>>1 & 0x7f7f7f);
+        float flash=Math.max(0,Math.min(1,trace.load+trace.force));
+        var tip=grip.transformPosition(new Vector3f(0,0,-reach));
+        collector.order(3).submitCustomGeometry(stack,RenderTypes.eyes(WHITE),(pose,buffer)->{
+            var fx=new MasterFlourish(pose,buffer,grip,reach,opacity);
+            if(power<.32F) {
+                fx.wake(trace,0xd89c55,0xffecd7,1.6F+power*11,1);
+                if(flash>.1F)fx.jewel(tip,.22F+flash*.48F,.9F,0xffecc5,flash*.89F);
+            }else if(power<.52F || minimal) {
+                fx.wake(trace,hue,silver,3+power*9,1);
+                if(flash>.18F)fx.halo(reach*.79F,1+flash*2,age*.22F,4,.19F,silver,flash,7);
+            }else{
+                // School motifs are written about a 42 pixel master
+                // blade. Scale their coordinates to this trainee's steel.
+                fx.motifScale=reach/42;
+                fx.draw(style,trace,age,quiet);
+            }
+        });
+    }
+
     static void foreshadow(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,
                            SwordIntent intent,float reach,float fade,boolean quiet,Vector3f observer) {
         var style=SchoolCadence.of(state.method);
@@ -279,8 +314,9 @@ final class MasterFlourish {
         vertex(d,color,end);
     }
 
+    private float motifScale=1;
     private Vector3f at(float distance,float across,float out) {
-        return sword.transformPosition(new Vector3f(out,-across,-distance));
+        return sword.transformPosition(new Vector3f(out*motifScale,-across*motifScale,-distance*motifScale));
     }
 
     /** Two intersecting tapered strips stay visible from the side. */
