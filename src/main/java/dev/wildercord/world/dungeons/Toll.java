@@ -136,6 +136,35 @@ final class Toll {
                 p.rib(20+s*3,14,z-1,20,15,z-1,TUSK);
             }
         }
+        // In the moon pool room the two branches of the shell point
+        // down at the first gate. Keep the crown solid above the water.
+        for(int s:new int[]{-1,1}){
+            int x=20+s*3;
+            p.post(x,9,23,13,MILK);
+            p.put(x,10,23,FOAM);
+            p.put(x,12,23,GLINT);
+            p.put(x,13,23,GILT);
+            p.put(x+s,9,23,DEEP);
+            p.put(x+s,10,23,LAGOON);
+            p.put(x+s,11,23,TUSK);
+            p.put(x+s,12,23,GLASSY);
+            p.put(x+s,13,23,MILK);
+            p.put(x-s,13,23,KELP);
+            p.put(x-2*s,13,23,FOAM);
+            for(int z=16;z<=22;z++){
+                int h=20+s*(z<19?4:3);
+                p.put(h,8,z,z%3==1?GLINT:VERDIGRIS);
+                p.put(h+s,8,z,z%3==1?TUSK:LAGOON);
+                p.put(h,14,z,z%3==1?PEARL:MILK);
+                if(z%2==0){
+                    p.put(h+s,14,z,GILT);
+                    p.put(h+s*2,13,z,VERDIGRIS);
+                }
+            }
+        }
+        p.put(20,13,23,PEARL);
+        p.put(20,14,23,GILT);
+        p.put(20,8,22,FOAM);
         // A fan of translucent flutes opens over the archive. The
         // scalloped rim and back ribs follow the same folding surface.
         for(int dx=-19;dx<=19;dx++)for(int y=22;y<=55;y++){

@@ -68,6 +68,8 @@ public final class TollViewsTest extends BuildingGallery {
         view("gate",20,10.62,17,20,11,24);
         view("stacks",18,11,25,20,14,37);
         view("shelf",11,10.62,27,11,11,37);
+        view("return",21,11,23,20,12,15);
+        view("runes",21,11,19,20,11,24);
         view("pit",19,11,49,20,8,63);
         view("dome",23,8,60,20,22,63);
         view("vault",32,11,63,36,11,63);
@@ -153,6 +155,10 @@ public final class TollViewsTest extends BuildingGallery {
         block(20,6,63,DungeonBlocks.ALTAR);
         for(int z=18;z<=50;z++)if(z!=24&&z!=42)open(20,9,z);
         if(depth==0)return;
+        var gate=BlockPos.containing(pos(20,10,23));
+        int glow=level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,gate);
+        System.out.println("MOON POOL brightness "+glow);
+        check(glow>=11,"unlit puzzle "+glow);
         for(int z=15;z<=23;z++)for(int x=13;x<=27;x++)for(int y=9;y<=14;y++)dry(x,y,z);
         for(int z=25;z<=41;z++)for(int x=9;x<=31;x++)for(int y=9;y<=16;y++)dry(x,y,z);
         for(int z=43;z<=49;z++)for(int x=18;x<=22;x++)for(int y=9;y<=12;y++)dry(x,y,z);
