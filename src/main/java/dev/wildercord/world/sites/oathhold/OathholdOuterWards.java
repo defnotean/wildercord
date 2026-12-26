@@ -11,25 +11,8 @@ public final class OathholdOuterWards {
 	public static void build(OathholdCanvas c) {
 		Boulevards.place(c);
 		Lockside.place(c);
-		buildOuterPatrolRing(c);
+		Garrison.place(c);
 		buildUrbanGrid(c);
-	}
-
-	private static void buildOuterPatrolRing(OathholdCanvas c) {
-		if (!c.intersects(-942, -942, 942, 942)) return;
-		for (int p = -912; p <= 912; p += 32) {
-			if (Math.abs(p) <= 24) continue;
-			for (int s : new int[]{-934, 934}) {
-				OathholdStreetscape.ornateStreetLamp(c, p, 1, s, false);
-				if (s < 0 || Math.abs(p) >= 210) OathholdStreetscape.ornateStreetLamp(c, s, 1, p, true);
-				if (Math.floorMod(p, 96) == 0) {
-					OathholdStreetscape.cargoCluster(c, p + 4, 1, s, p);
-					if (!(s > 0 && Math.abs(p) <= 240)) {
-						OathholdStreetscape.merchantWagon(c, s - (s > 0 ? 4 : -4), 1, p + 6, true, p + s);
-					}
-				}
-			}
-		}
 	}
 
 	private static void buildUrbanGrid(OathholdCanvas c) {

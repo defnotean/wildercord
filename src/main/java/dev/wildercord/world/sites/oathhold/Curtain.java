@@ -23,7 +23,7 @@ final class Curtain {
             var strips=new CivicPlan[4];
             for(int i=0;i<strips.length;i++){
                 boolean outer=i>=2,relief=i%2!=0;
-                strips[i]=new CivicPlan(w->bay(w.facade(0,0,0,s.face),outer,relief),true);
+                strips[i]=new CivicPlan(w->bay(w.facade(0,0,0,s.face),outer,relief,s),true);
             }
             map.put(s,strips);
         }
@@ -55,7 +55,7 @@ final class Curtain {
         }
     }
 
-    private static void bay(Stonework p,boolean outer,boolean trim){
+    private static void bay(Stonework p,boolean outer,boolean trim,GateRoad side){
         int w=outer?4:3,h=outer?20:17;
         Block stone=outer?ASHLAR:BOND;
         p.box(-8,-6,-w,7,5,w,DARK);
@@ -110,18 +110,36 @@ final class Curtain {
             b.lamp(t*6,h-7,2,2,false);
         }
         int icon=outer?15:13;
+        Block cloth=switch(side){
+            case SOUTH -> BLUE;
+            case WEST -> DYED_TERRACOTTA.red();
+            case NORTH -> DARK_PRISMARINE;
+            case EAST -> INDIGO;
+        };
         for(int x=-3;x<=3;x++){
             int m=Math.abs(x);
             int top=icon-m/2;
             int low=icon-8+m;
-            a.post(x,low,1,top,m==3?BRASS:BLUE);
+            a.post(x,low,1,top,m==3?BRASS:cloth);
             a.put(x,low,1,GOLD);
             a.put(x,top,1,GOLD);
             a.post(x,top+1,1,h-2,x%2==0?BOND:LOW);
         }
-        a.post(0,icon-6,2,icon-1,GOLD);
-        a.across(-2,icon-3,2,2,GOLD);
-        a.put(0,icon-3,2,LIT);
+        // Radiant sun, sword between the lists, abbey bell and anchor.
+        Block[] metals={GOLD,LIT,BOND};
+        switch(side){
+            case SOUTH -> {
+                a.post(0,icon-6,2,icon-1,GOLD);
+                a.across(-2,icon-3,2,2,GOLD);
+                a.put(0,icon-3,2,LIT);
+            }
+            case WEST -> a.panel(-2,icon-1,2,metals,
+                "  2  ","0 2 0","0 2 0","00200","  1  ","  0  ");
+            case NORTH -> a.panel(-2,icon-1,2,metals,
+                "  0  "," 000 "," 010 "," 000 ","00000","  2  ");
+            case EAST -> a.panel(-2,icon-1,2,metals,
+                "  1  "," 000 ","  0  ","0 0 0","00000","  0  ");
+        }
         if(!outer){
             b.across(-7,6,1,7,PALE);
             b.across(-7,h-2,1,7,PALE);

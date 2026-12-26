@@ -665,6 +665,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RampartWalkTest"]
   },
+  "perimeter-walk": {
+    "description": "Cross the perimeter districts, stable yards, archive gallery, stair, infirmary and corner garden.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PerimeterWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
