@@ -90,10 +90,10 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
             var vertex=new Vector3f();
             var normal=new Vector3f();
             var transform=grip.normal(new Matrix3f());
-            int[] tints=new int[11];
-            for(int i=0;i<11;i++) {
-                boolean rim=i==3 || i==9 || i==6;
-                boolean core=i==8 || i==10;
+            int[] tints=new int[SwordMesh.MATERIALS];
+            for(int i=0;i<tints.length;i++) {
+                boolean rim=i==3 || i==9 || i==6 || i==14;
+                boolean core=i==8 || i==10 || i==12;
                 float opacity=rim?1:core?.84F:i==0 || i==7?.36F:.56F;
                 int rgb=rim?silver:core?0xffffff:hue;
                 tints[i]=Math.clamp(Math.round(255*opacity*alpha),0,255)<<24 | (rgb&0xffffff);
@@ -101,7 +101,7 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
             for(int q=0;q<weapon.length;q+=QUAD) {
                 normal.set(weapon[q+20],weapon[q+21],weapon[q+22]);
                 transform.transform(normal).normalize();
-                int color=tints[(int)(weapon[q+3]*16)];
+                int color=tints[(int)(weapon[q+3]*SwordMesh.MATERIALS)];
                 for(int c=0;c<4;c++) {
                     int k=q+5*(mirror?3-c:c);
                     grip.transformPosition(weapon[k],weapon[k+1],weapon[k+2],vertex);

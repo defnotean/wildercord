@@ -77,6 +77,24 @@ class RoadFormTest {
         assertTrue(hits>300);
     }
 
+    @Test void everyIntentTintAddressesAnAtlasColumn(){
+        var columns=new HashSet<Integer>();
+        for(int id=0;id<16;id++){
+            var samples=new java.util.ArrayList<SwordMesh>();
+            samples.add(SwordMesh.SCHOOL.get(MastersRules.schoolId(id)));
+            for(int grade=0;grade<4;grade++)samples.add(SwordMesh.practice(id,grade));
+            for(var role:Kind.values())samples.add(new Figure(role,id).weapon());
+            for(var blade:samples)for(int i=0;i<blade.faceCount();i++){
+                int material=blade.material(i);
+                columns.add(material);
+                int index=(int)(((material*32+1.5F)/512)*SwordMesh.MATERIALS);
+                assertEquals(material,index);
+                assertTrue(index>=0 && index<SwordMesh.MATERIALS);
+            }
+        }
+        assertTrue(columns.contains(14) && columns.contains(15));
+    }
+
     @Test void hookHasNoContactInItsHandleOrInTheGapUnderTheBeard(){
         var blade=new Figure(Kind.HUNTER,6).weapon();
         var prism=new BladeSweep(blade,java.util.List.of(new Matrix4f().scaling(1/16F)),1);

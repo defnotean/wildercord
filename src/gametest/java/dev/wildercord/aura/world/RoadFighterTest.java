@@ -57,7 +57,9 @@ public final class RoadFighterTest extends BuildingGallery {
         for(int i=0;i<16;i++){
             int id=i;
             server(()->teacher(id,true));
-            view("coat_"+MastersRules.schoolId(id),.34,1.63,2.14,0,1.36,-2);
+            var pose=new RoadForm.Figure(RoadForm.Kind.TEACHER,id).waiting();
+            boolean high=pose.incline()>36;
+            view("coat_"+MastersRules.schoolId(id),.34,high?2.36:1.63,high?3.97:2.26,0,high?2.12:1.36,-2);
             if(i==0){
                 server(()->((Duelist)fighter).holdPose(0));
                 view("travelling",3.21,1.71,.12,0,1.1,-2);
@@ -90,7 +92,7 @@ public final class RoadFighterTest extends BuildingGallery {
 
     private void recordEnemy(String name,boolean hook,boolean dodge){
         server(()->enemy(hook));
-        if(!dodge)view(name,-2.87,1.87,1.82,-1.3,1.15,-1.92);
+        if(!dodge)view(name,1.99,1.52,1.04,-1.3,1.27,-1.92);
         view(name+"_ready",-1.19,1.92,4.55,0,1.67,-1.93);
         freeze(true);
         try{

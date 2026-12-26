@@ -15,6 +15,8 @@ import org.joml.Matrix4f;
  * the tip. All positions are in pixels in the sword hand's frame.
  */
 public final class SwordMesh {
+    /** 512px atlas, sixteen 32px swatches including the five training metals and woods. */
+    public static final int MATERIALS=16;
     public static final Map<String,SwordMesh> SCHOOL=read("master_blades");
     private static final class Exercise {
         private static final Map<String,SwordMesh> ARMS=read("disciple_blades");
@@ -89,6 +91,7 @@ public final class SwordMesh {
         for(int f=0;f<quads.size();f++) {
             var quad=quads.get(f).getAsJsonArray();
             for(int i=0;i<5;i++) faces[5*f+i]=quad.get(i).getAsInt();
+            if(material(f)<0 || material(f)>=MATERIALS)throw new IllegalArgumentException("Unknown blade metal");
             // The wrapping, pommel and bent ends of a crossguard cannot
             // hit. Retain the full sharpened section right to its heel.
             if(f>=first && f<after)
