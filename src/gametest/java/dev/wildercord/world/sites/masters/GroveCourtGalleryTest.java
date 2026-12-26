@@ -22,7 +22,8 @@ public final class GroveCourtGalleryTest extends SchoolGallery {
             view("court",0,2.62,-17,0,10,0);
             view("pit",0,2.62,-2,0,-1,7);
             view("crown",0,16,0,0,17,6);
-            view("mask",8,49,-70,0,72,-10);
+            view("mask",8,73,-84,0,89,-9);
+            view("landmark",1,31,-116,0,52,0);
             time(12900);
             view("evening",-30,23,-101,0,41,0);
             time(14000);

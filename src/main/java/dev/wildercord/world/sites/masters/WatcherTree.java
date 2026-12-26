@@ -25,7 +25,7 @@ final class WatcherTree {
         for(int y=4;y<=108;y++){
             double t=y/108.0;
             int x=(int)Math.round(Math.sin(t*6)*2);
-            int r=19+(int)Math.round(Math.pow(2*t-1,2)*9);
+            int r=19+(int)Math.round(Math.pow(2*t-1,2)*9)-Math.max(0,y-74)*2/3;
             for(int u=-r-3;u<=r+3;u++){
                 int a=grain(Math.floorDiv(u,3),y/12,77);
                 double w=Math.sqrt(Math.max(0,(r+3)*(r+3)-u*u));
@@ -74,6 +74,26 @@ final class WatcherTree {
                 crown(p,x,h-7,z+17,14,5,s==1);
                 crown(p,x,h-4,z-18,13,6,s>0);
             }
+            // The lowest forward fork carries a pair of luminous
+            // offerings. Spread it toward the visitor below the skyline.
+            sweep(p,BARK,OLD,HEART,new int[]{13*s,62,-9,6},
+                new int[]{30*s,70,-19,5},new int[]{45*s,73,-24,4},new int[]{52*s,78,-30,2});
+            sweep(p,BARK,OLD,HEART,new int[]{7*s,72,-8,6},new int[]{19*s,86,-19,4},
+                new int[]{25*s,89,-23,3},new int[]{38*s,93,-22,3});
+            sweep(p,OLD,BARK,HEART,new int[]{4*s,80,-1,5},
+                new int[]{6*s,94,-8,4},new int[]{15*s,105,-17,2});
+            crown(p,52*s,80,-31,11,5,s<0);
+            crown(p,45*s,78,-20,8,5,s<0);
+            crown(p,42*s,96,-20,12,6,s>0);
+            crown(p,25*s,91,-23,8,4,s>0);
+            crown(p,15*s,106,-17,12,6,s<0);
+            crown(p,4*s,109,-6,13,6,s<0);
+            lantern(p,s*32,70,-21,11);
+            lantern(p,s*48,75,-26,17);
+            lantern(p,s*20,87,-20,15);
+            filament(p,s*26,89,-25,17,true);
+            filament(p,s*41,73,-24,18,false);
+            lantern(p,7*s,96,-12,21);
             int h=s==1?70:80;
             chapel(p,34*s,h,-1);
             for(int j=0;j<4;j++)filament(p,(40+j*2)*s,h+5,-5-j,9+j*3,j%2==1);

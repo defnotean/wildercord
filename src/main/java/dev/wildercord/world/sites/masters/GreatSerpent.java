@@ -25,11 +25,16 @@ final class GreatSerpent {
     private GreatSerpent(){}
     static void build(Stonework p){
         coils(p);
+        sweep(p,HIDE,SHADOW,GREEN,new int[]{-28,26,32,8},new int[]{0,17,36,10},
+            new int[]{19,21,29,10},new int[]{21,33,31,9},new int[]{8,36,32,9},
+            new int[]{0,29,33,9});
+        sweep(p,LEAF,HIDE,BACK,new int[]{0,20,14,7},new int[]{-2,27,24,8},new int[]{0,32,35,8});
+        p=p.at(0,0,21,NORTH);
         for(int y=26;y<=109;y++){
             double t=(double)(y-26)/83;
             int z=11-(int)Math.round(17*t*t);
             int x=(int)Math.round(Math.sin(6.25*t)*7);
-            int radius=(int)Math.round(8+4*t);
+            int radius=(int)Math.round(9+4*t);
             for(int u=-radius;u<=radius;u++){
                 int w=(int)Math.round(Math.sqrt(radius*radius-u*u));
                 int v=z-w;
@@ -42,13 +47,15 @@ final class GreatSerpent {
             if(y%7==0 && y>42)p.put(x,y,z-radius-2,SHINE);
         }
         hood(p);
-        jaws(p);
+        jaws(p.at(0,-2,0,NORTH));
     }
 
     private static void coils(Stonework p){
         // The coils thread around the turrets. Half of each loop is in
         // front of the wall and half behind it.
         for(int s:SIDES){
+            sweep(p,HIDE,LEAF,BACK,new int[]{s*18,22,-28,8},new int[]{s*18,14,-23,7},
+                new int[]{s*23,10,-10,7},new int[]{s*33,13,-6,8});
             for(int j=0;j<2;j++){
                 int h=16+24*j;
                 for(int i=0;i<=95;i++){
@@ -61,6 +68,7 @@ final class GreatSerpent {
                     if(x*s<18 && y<31 && z<0)continue;
                     Block side=i%10<3?LEAF:GREEN;
                     globe(p,x,y,z,r,side,HIDE,i%9<=2?SHADOW:BACK);
+                    if(i%12==0)globe(p,x,y+r-2,z,3,HIDE,LEAF,GREEN);
                     if(i%2==0)globe(p,x,y+r-1,z,2,BACK,SHADOW,PURPUR_BLOCK);
                     int u=(int)Math.round(Math.sin(t)*r*.72);
                     int v=(int)Math.round(Math.cos(t)*r*.72);
@@ -116,6 +124,9 @@ final class GreatSerpent {
             p.box(s*11-4,103,-26,s*11+4,109,-22,NIGHT);
             globe(p,s*11,106,-26,3,SHINE,GREEN,SHINE);
             p.post(s*11,104,-29,108,NIGHT);
+            p.post(s*10,104,-29,108,SHINE);
+            p.post(s*12,104,-29,108,SHINE);
+            p.put(s*11,108,-29,SHINE);
             sweep(p,GREEN,HIDE,BACK,new int[]{s*7,107,-29,2},new int[]{s*12,110,-27,2},new int[]{s*18,112,-17,2});
             p.box(s*5-1,105,-34,s*5+1,106,-32,NIGHT);
             for(int j=0;j<=17;j++){
