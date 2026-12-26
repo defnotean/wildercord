@@ -7,7 +7,6 @@ import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
 
-
 import dev.wildercord.aura.world.AuraWorld;
 import java.util.EnumMap;
 import java.util.List;
@@ -42,8 +41,8 @@ final class CityGates {
                 c.chest(15,2,z,WEST,OathholdSites.LOOT_ARMORY,z*17L);
             }
             if(w==GateRoad.SOUTH){
-                c.spawnMob(-5,2,r+18,AuraWorld.OATHBOUND_HALBERDIER,0F,true);
-                c.spawnMob(5,2,r+18,AuraWorld.OATHBOUND_BASTION,0F,true);
+                c.spawnMob(-5,outer?2:6,r+18,AuraWorld.OATHBOUND_HALBERDIER,0F,true);
+                c.spawnMob(5,outer?2:6,r+18,AuraWorld.OATHBOUND_BASTION,0F,true);
             }
             c.lecternBook(w.x(-17,r+2),2,w.z(-17,r+2),w.face.getOpposite(),
                 w.badge+(outer?" Watch":" Passage"),"The gate book",List.of(ledger(w,outer),route(w,outer)));
@@ -89,7 +88,7 @@ final class CityGates {
         for(int s:SIDES){
             var a=p.facade(19*s,0,0,SOUTH);
             tower(a,s,side,outer);
-            if(!outer)GateGuardians.warden(p.facade(14*s,0,16,SOUTH),s);
+            if(!outer)GateGuardians.warden(p.facade(14*s,4,16,SOUTH),s);
             else chain(p,s);
         }
         alley(p,high);
@@ -97,17 +96,19 @@ final class CityGates {
     }
 
     private static void bridge(Stonework p,boolean outer){
-        int end=outer?30:24;
+        if(!outer){
+            palaceBridge(p);
+            return;
+        }
+        int end=30;
         for(int v=1;v<=end;v++){
-            int w=outer?10:9;
+            int w=10;
             p.across(-w,0,v,w,LOW);
-            p.across(-w,1,v,w,outer?STRIPPED_SPRUCE_WOOD:PALE);
+            p.across(-w,1,v,w,STRIPPED_SPRUCE_WOOD);
             for(int s:SIDES){
-                if(outer){
-                    for(int k=0;k<3;k++)p.put((1+2*k)*s,1,v,v%6==0?DARK_OAK_WOOD:OAK_PLANKS);
-                    p.put(4*s,1,v,STRIPPED_DARK_OAK_WOOD);
-                }
-                p.put(s*7,1,v,outer?ASHLAR:BOND);
+                for(int k=0;k<3;k++)p.put((1+2*k)*s,1,v,v%6==0?DARK_OAK_WOOD:OAK_PLANKS);
+                p.put(4*s,1,v,STRIPPED_DARK_OAK_WOOD);
+                p.put(s*7,1,v,ASHLAR);
                 p.put(s*6,1,v,v%5==0?LIT:BRASS);
                 if(v<7)continue;
                 int x=9*s;
@@ -118,29 +119,70 @@ final class CityGates {
                 if(post){
                     p.post(x,-6,v,0,ASHLAR);
                     p.rib(x,0,v,x,-2,v-2,MID);
-                    p.put(x,4,v,outer?LANTERN:SOUL_LANTERN);
-                }
-                if(!outer && v>=12 && v<=20){
-                    p.box(Math.min(x,14*s),-6,v,Math.max(x,14*s),1,v,ASHLAR);
-                    p.put(x,1,v,BOND);
+                    p.put(x,4,v,LANTERN);
                 }
                 if(v==end-1){
                     p.box(x-1,-6,v-1,x+1,2,v,LOW);
                     p.box(x-1,3,v-1,x+1,3,v,WHITE);
                     p.put(x,4,v,GOLD);
-                    p.put(x,5,v,outer?LIT:SEA_LANTERN);
+                    p.put(x,5,v,LIT);
                     p.put(x,6,v,DARK);
                 }
             }
         }
-        if(!outer){
-            for(int x=-5;x<=5;x++)for(int v=-5;v<=5;v++){
-                int d=Math.abs(x)+Math.abs(v);
-                boolean sun=x==0 || v==0 || Math.abs(x)==Math.abs(v);
-                if(d<=5)p.put(x,1,15+v,sun?(d==0?LIT:GOLD):BLUE);
+        for(int u=-7;u<=7;u++)p.stair(u,1,end,SPRUCE_STAIRS,NORTH);
+    }
+
+    /** Carry the avenue over the water. The dry road in the terrain
+     * plan runs right across the moat, so cut a real opening below it.
+     * Keep a six-wide clear course under both the deck and the wardens. */
+    private static void palaceBridge(Stonework p){
+        for(int v=7;v<=24;v++){
+            int y=Math.min(5,Math.min(v-5,25-v));
+            boolean stair=v<=10 || v>=20;
+            int width=v>=10 && v<=20?18:10;
+            p.box(-width,-6,v,width,y-1,v,LOW);
+            if(width==18){
+                if(v>=11 && v<=18){
+                    p.box(-width,-5,v,width,-1,v,WATER);
+                    int top=v==11 || v==18?2:3;
+                    p.box(-width,0,v,width,top,v,AIR);
+                    p.across(-width,top+1,v,width,ASHLAR);
+                    for(int u=-18;u<=18;u+=6){
+                        p.put(u,top+1,v,v==14 || v==15?SEA_LANTERN:PALE);
+                    }
+                }else{
+                    p.box(-width,0,v,width,y-1,v,MID);
+                }
+                p.across(-width,y,v,width,BOND);
+                for(int s:SIDES){
+                    p.put(s*18,y,v,GOLD);
+                    if(v==10 || v==19){
+                        p.post(s*18,-5,v,y-1,PALE);
+                        p.put(s*18,1,v,CHISELED_QUARTZ_BLOCK);
+                        p.put(s*18,2,v,SEA_LANTERN);
+                    }
+                }
+            }
+            for(int u=-7;u<=7;u++){
+                if(stair)p.stair(u,y,v,Math.abs(u)==6?POLISHED_ANDESITE_STAIRS:QUARTZ_STAIRS,
+                    v<=10?SOUTH:NORTH);
+                else p.put(u,y,v,Math.abs(u)==6?BRASS:PALE);
+            }
+            for(int s:SIDES){
+                int x=s*9;
+                boolean post=v==10 || v==19 || v==23;
+                p.across(x-1,y,v,x+1,BOND);
+                p.put(x,y+1,v,post?CHISELED_QUARTZ_BLOCK:QUARTZ_PILLAR);
+                p.put(x,y+2,v,post?GOLD:POLISHED_DIORITE_SLAB);
+                if(post)p.put(x,y+3,v,SOUL_LANTERN);
             }
         }
-        for(int u=-7;u<=7;u++)p.stair(u,1,end,outer?SPRUCE_STAIRS:QUARTZ_STAIRS,NORTH);
+        for(int x=-5;x<=5;x++)for(int v=-4;v<=4;v++){
+            int d=Math.abs(x)+Math.abs(v);
+            boolean ray=x==0 || v==0 || Math.abs(x)==Math.abs(v);
+            if(d<=5)p.put(x,5,15+v,ray?(d==0?LIT:GOLD):BLUE);
+        }
     }
 
     private static void chain(Stonework p,int s){

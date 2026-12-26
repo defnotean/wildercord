@@ -2,6 +2,9 @@ package dev.wildercord.world.sites;
 
 import dev.wildercord.world.sites.oathhold.*;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.phys.AABB;
 import static net.minecraft.world.level.block.Blocks.*;
 
@@ -41,11 +44,19 @@ public final class GateWalkTest extends FleetWalk {
         int start=outer?31:25;
         path=new CityFootpath(level,169,x0-35,z0-35,x0+35,z0+35).from(x(0,start),0,z(0,start));
         for(int u=-5;u<=5;u++){
-            for(int v=0;v<start;v++)step(u,1,v);
+            for(int v=0;v<start;v++){
+                int h=outer || v<7?1:v<11?v-5:v<20?5:25-v;
+                step(u,h,v);
+            }
             if(!outer && face==Direction.NORTH){
                 for(int j=1;j<=15;j++)step(u,j+1,-j);
                 step(u,16,-17);
             }else step(u,0,-8);
+        }
+        if(!outer)for(int u=-28;u<=28;u++)for(int v=12;v<=17;v++){
+            int i=x(u,v),j=z(u,v);
+            for(int y=-2;y<0;y++)check(at(i,y,j).is(WATER),"dry "+i+","+j);
+            for(int y=0;y<4;y++)check(at(i,y,j).isAir(),"blocked "+i+","+y+","+j);
         }
         book(x(-17,2),2,z(-17,2),2);
         path.near(x(-17,2),1,z(-17,2));
@@ -76,6 +87,32 @@ public final class GateWalkTest extends FleetWalk {
         view(name,x(u,v),y,z(u,v),x(a,d),b,z(a,d));
     }
 
+    private Boat boat;
+    private void cross(){
+        int dx=face.getStepZ(),dz=-face.getStepX();
+        look("arch",-34,2,16,2,6,15);
+        server(()->{
+            boat=EntityTypes.SPRUCE_BOAT.create(level,EntitySpawnReason.EVENT);
+            boat.setInitialPos(x(-24,14)+.5,168.83,z(-24,14)+.5);
+            boat.setYRot(face.getCounterClockWise().toYRot());
+            check(level.addFreshEntity(boat),"launch");
+        });
+        for(int t=0;t<29;t++){
+            server(()->{
+                double along=(boat.getX()-.5-x0)*dx+(boat.getZ()-.5-z0)*dz;
+                if(along<25)boat.setDeltaMovement(.57*dx,boat.getDeltaMovement().y,.57*dz);
+            });
+            client.waitTicks(5);
+        }
+        server(()->{
+            double along=(boat.getX()-.5-x0)*dx+(boat.getZ()-.5-z0)*dz;
+            check(along>22 && boat.isInWater(),"stuck at "+boat.position());
+            System.out.println("MOAT "+face+" under the wardens "+boat.position());
+            boat.discard();
+        });
+        if(face==Direction.SOUTH)look("waterway",0,2,14,24,2,15);
+    }
+
     private void visit(String name,Direction normal,boolean outside){
         face=normal;
         outer=outside;
@@ -88,12 +125,13 @@ public final class GateWalkTest extends FleetWalk {
         server(this::walk);
         look("wide",8,21,69,0,25,0);
         loaded(x(-17,2),2,z(-17,2));
+        if(!outer)cross();
         look("bridge",0,4,39,0,23,0);
         if(face==Direction.SOUTH){
             look("crown",27,47,43,9,32,0);
             look("shoulder",45,10,52,12,22,0);
             look("return",-12,16,-58,0,26,0);
-            look("port",-2,4,19,-1,10,0);
+            look("port",-2,outer?4:8,19,-1,10,0);
             look("door",-3,4,3,-19,5,1);
             look("watch",-14,4,1,-20,4,2);
             look("rise",-15,12,1,-23,14,3);
@@ -103,8 +141,8 @@ public final class GateWalkTest extends FleetWalk {
                 look("wings",37,59,23,18,51,0);
                 look("eyes",-17,53,20,-20,54,3);
             }else{
-                look("warden",4,12,31,12,15,16);
-                look("sword",-4,6,24,-13,12,16);
+                look("warden",4,12,31,12,19,16);
+                look("sword",-4,7,24,-13,16,16);
             }
             time(17800);
             look("night",10,14,54,1,19,0);

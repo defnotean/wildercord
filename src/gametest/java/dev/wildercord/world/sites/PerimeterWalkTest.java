@@ -67,7 +67,7 @@ public final class PerimeterWalkTest extends FleetWalk {
         view("stairs",-112,6,928,-124,11,950);
         view("step",-104,3,950,-122,16,950);
         view("archive",-131,12,945,-133,11,953);
-        view("walk",-126,22,946,-135,11,930);
+        view("walk",-135,22,945,-154,9,926);
         view("forge",-77,6,931,-74,5,949);
         view("anvil",-82,3,942,-81,4,951);
         view("dummy",-73,3,934,-62,5,923);
@@ -91,7 +91,7 @@ public final class PerimeterWalkTest extends FleetWalk {
         view("beds",-266,3,946,-257,3,952);
         view("stair",-354,12,925,-365,8,946);
         view("range",-216,3,938,-216,4,952);
-        view("high",-244,59,968,-241,7,917);
+        view("high",-258,41,974,-269,6,921);
         road("bread",-576,-384);
         view("lane",-522,6,935,-448,4,941);
         view("green",-512,4,935,-502,5,949);
@@ -106,7 +106,7 @@ public final class PerimeterWalkTest extends FleetWalk {
             walk.steps(950,0,954);
             walk.steps(960,20,958);
         });
-        view("rose",923,6,922,947,15,944);
+        view("rose",936,4,914,936,9,942);
         view("shrines",939,30,913,931,3,936);
         view("spire",922,15,922,960,38,960);
     }

@@ -28,7 +28,14 @@ class CityGatesTest {
             var plan=CityGates.plan(r,outer);
             ShipyardTest.together(r.name(),plan);
             for(int v=0;v<=(outer?30:24);v++){
-                for(int u=-5;u<=5;u++)clear(plan,r.x(u,v),1,r.z(u,v));
+                int floor=outer || v<=6?1:v<11?v-5:v<20?5:25-v;
+                for(int u=-5;u<=5;u++)clear(plan,r.x(u,v),floor,r.z(u,v));
+            }
+            if(!outer)for(int u=-18;u<=18;u++)for(int v=12;v<=17;v++){
+                int x=r.x(u,v),z=r.z(u,v);
+                for(int h=-5;h<0;h++)assertTrue(plan.at(x,h,z).is(WATER));
+                for(int h=0;h<=3;h++)assertTrue(plan.at(x,h,z).isAir());
+                assertFalse(plan.at(x,4,z).isAir());
             }
             int floor=outer?20:17;
             for(int s:new int[]{-1,1}){
