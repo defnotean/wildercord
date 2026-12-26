@@ -19,10 +19,11 @@ public final class CitadelWalkTest extends OathholdWalk {
     }
 
     private void route(int x,int end){
+        int h=0;
         for(int z=-28;z>=end;z--){
-            int h=0;
-            while(h<=16 && !at(x,h+1,z).isAir())h++;
-            check(h<=16 && !at(x,h,z).isAir() && at(x,h+2,z).isAir(),"route "+x+","+z+" height "+h);
+            if(at(x,h+1,z).getBlock() instanceof net.minecraft.world.level.block.StairBlock)h++;
+            check(h<=16 && !at(x,h,z).isAir() && at(x,h+1,z).isAir() && at(x,h+2,z).isAir(),
+                "route "+x+","+z+" height "+h);
             if(z< -51)check(h==16,"no paving "+x+","+z);
         }
     }
