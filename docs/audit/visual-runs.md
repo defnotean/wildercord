@@ -384,3 +384,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `715744a3e66ac96d244c0fed724bf45a00d20363` | parade-walk | failed | 79 | `ec40fdb1-bd64-435c-8471-af7009308599` |
 | `715744a3e66ac96d244c0fed724bf45a00d20363` | lockside-walk | passed | 140 | `0e9c3e5c-79ca-4c59-943f-2a08a9a0070a` |
 | `715744a3e66ac96d244c0fed724bf45a00d20363` | ward-walk | passed | 167 | `60293349-145f-41f4-b76e-9c40549fa2d1` |
+| `01d40d1cd7e778120368a5e972f54e75c2ddae51` | tournament-walk | passed | 146 | `25db3b31-7bda-4403-a244-72a1a2f4dac8` |
+| `01d40d1cd7e778120368a5e972f54e75c2ddae51` | parade-walk | passed | 150 | `66118321-7a3d-4805-abcd-86e4714fd8f4` |
+| `4ee2eca4e4a11b1de986082a5c7a729676a4057a` | tournament-round | failed | 95 | `fb5fb9f0-2553-466e-ba58-ba6d5a1a1839` |
+| `4ee2eca4e4a11b1de986082a5c7a729676a4057a` | tournament-walk | passed | 152 | `76411811-9733-410d-8de2-635592e0ad96` |
+| `4ee2eca4e4a11b1de986082a5c7a729676a4057a` | oathbound-knights | passed | 218 | `169adb0e-d1db-4b8f-bd91-363fceb3912e` |
+| `981e89ba36c0a55e872d3d57b7bb4dfc5a644fbd` | tournament-round | passed | 84 | `a554cd66-3210-40cb-9977-d5b1edc80ae0` |
