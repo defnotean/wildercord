@@ -24,7 +24,7 @@ public final class HerbalistPiece extends FarmPiece {
 
 	private static final int MARGIN = 5;
 
-	public HerbalistPiece(int x, int z, Direction facing) { super(FarmSites.HERBALIST, x, 0, z, 17, 13, 17, facing, MARGIN); }
+	public HerbalistPiece(int x, int z, Direction facing) { super(FarmSites.HERBALIST, x, 0, z, 17, 17, 17, facing, MARGIN); }
 	public HerbalistPiece(CompoundTag tag) { super(FarmSites.HERBALIST, tag); }
 
 	@Override
@@ -68,27 +68,6 @@ public final class HerbalistPiece extends FarmPiece {
 		for (int x : new int[]{6, 10}) fill(level, bb, x, 2, 13, x, 4, 13, log);
 		fill(level, bb, 3, 4, 5, 13, 4, 5, log); fill(level, bb, 3, 4, 13, 13, 4, 13, log);
 		fill(level, bb, 3, 4, 5, 3, 4, 13, log); fill(level, bb, 13, 4, 5, 13, 4, 13, log);
-		for (int i = 0; i < 6; i++) {
-			int y = 5 + i;
-			fill(level, bb, 2 + i, y, 4, 2 + i, y, 14, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
-			fill(level, bb, 14 - i, y, 4, 14 - i, y, 14, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST, false));
-			fill(level, bb, 3 + i, y, 5, 13 - i, y, 5, planks);
-			fill(level, bb, 3 + i, y, 13, 13 - i, y, 13, planks);
-		}
-		fill(level, bb, 8, 10, 4, 8, 10, 14, s(Blocks.SPRUCE_PLANKS));
-		fill(level, bb, 8, 11, 4, 8, 11, 14, s(Blocks.SPRUCE_SLAB));
-		set(level, bb, s(Blocks.SPRUCE_FENCE), 8, 12, 4); set(level, bb, s(Blocks.SPRUCE_FENCE), 8, 12, 14);
-		// Corbels under the long eaves.
-		for (int z = 4; z <= 14; z++) {
-			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, true), 2, 4, z);
-			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, true), 14, 4, z);
-		}
-		// Cross windows in both gables, framed in stripped logs.
-		for (int z : new int[]{5, 13}) {
-			fill(level, bb, 7, 6, z, 9, 8, z, log);
-			fill(level, bb, 8, 6, z, 8, 8, z, s(Blocks.GLASS));
-			set(level, bb, s(Blocks.GLASS), 7, 7, z); set(level, bb, s(Blocks.GLASS), 9, 7, z);
-		}
 		for (int z : new int[]{8, 10}) { set(level, bb, s(Blocks.GLASS), 3, 2, z); set(level, bb, s(Blocks.GLASS), 13, 2, z); }
 		for (int x : new int[]{5, 11}) { set(level, bb, s(Blocks.GLASS), x, 2, 5); set(level, bb, s(Blocks.GLASS), x, 2, 13); }
 		// Flowering shrubs under the windows.
@@ -126,6 +105,7 @@ public final class HerbalistPiece extends FarmPiece {
 		pergola(level, bb);
 		stillroom(level, bb);
 		grounds(level, bb);
+		Harvest.herbalist(craft(level, bb));
 		dev.wildercord.folk.RoadHand.HERBALIST.place(level, bb, getWorldPos(8, 1, 3));
 	}
 

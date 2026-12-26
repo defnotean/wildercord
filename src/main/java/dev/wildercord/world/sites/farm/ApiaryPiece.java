@@ -24,7 +24,7 @@ public final class ApiaryPiece extends FarmPiece {
 
 	private static final int MARGIN = 5;
 
-	public ApiaryPiece(int x, int z, Direction facing) { super(FarmSites.APIARY, x, 0, z, 19, 10, 19, facing, MARGIN); }
+	public ApiaryPiece(int x, int z, Direction facing) { super(FarmSites.APIARY, x, 0, z, 19, 26, 19, facing, MARGIN); }
 	public ApiaryPiece(CompoundTag tag) { super(FarmSites.APIARY, tag); }
 
 	@Override
@@ -99,16 +99,6 @@ public final class ApiaryPiece extends FarmPiece {
 		}
 		set(level, bb, s(Blocks.POTTED_RED_TULIP), 4, 3, 16); set(level, bb, s(Blocks.POTTED_RED_TULIP), 14, 3, 16);
 		for (int x = 6; x <= 12; x++) set(level, bb, stair(Blocks.OAK_STAIRS, Direction.NORTH, true), x, 5, 15);
-		Block roof = Blocks.SPRUCE_STAIRS;
-		for (int x = 4; x <= 14; x++) {
-			set(level, bb, stair(roof, Direction.NORTH, false), x, 6, 14);
-			set(level, bb, stair(roof, Direction.NORTH, false), x, 7, 15);
-			set(level, bb, s(Blocks.SPRUCE_PLANKS), x, 7, 16);
-			set(level, bb, s(Blocks.SPRUCE_SLAB), x, 8, 16);
-			set(level, bb, stair(roof, Direction.SOUTH, false), x, 7, 17);
-			set(level, bb, stair(roof, Direction.SOUTH, false), x, 6, 18);
-		}
-		for (int x : new int[]{5, 13}) fill(level, bb, x, 6, 15, x, 6, 17, s(Blocks.OAK_PLANKS));
 		hangingLantern(level, bb, 7, 6, 16, 0, false); hangingLantern(level, bb, 11, 6, 16, 0, false);
 		hangingLantern(level, bb, 5, 5, 14, 0, false); hangingLantern(level, bb, 13, 5, 14, 0, false);
 		fill(level, bb, 5, 2, 15, 13, 2, 17, s(Blocks.OAK_PLANKS));
@@ -126,6 +116,7 @@ public final class ApiaryPiece extends FarmPiece {
 		retainingWalls(level, bb, lip);
 		honeyHouse(level, bb);
 		meadow(level, bb);
+		Harvest.apiary(craft(level, bb));
 		dev.wildercord.folk.RoadHand.BEEKEEPER.place(level, bb, getWorldPos(9, 2, 8));
 	}
 

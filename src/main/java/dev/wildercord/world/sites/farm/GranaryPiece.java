@@ -60,36 +60,6 @@ public final class GranaryPiece extends FarmPiece {
 			set(level, bb, stair(Blocks.COBBLESTONE_STAIRS, Direction.WEST, false), 18, 1, z);
 		}
 		for (int x = 4; x <= 16; x++) set(level, bb, stair(Blocks.COBBLESTONE_STAIRS, Direction.SOUTH, false), x, 1, 23);
-		for (int i = 0; i < 8; i++) {
-			int y = 7 + i;
-			fill(level, bb, 2 + i, y, 5, 2 + i, y, 23, stairs(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
-			fill(level, bb, 18 - i, y, 5, 18 - i, y, 23, stairs(Blocks.DARK_OAK_STAIRS, Direction.WEST, false));
-			fill(level, bb, 3 + i, y, 6, 17 - i, y, 6, planks);
-			fill(level, bb, 3 + i, y, 22, 17 - i, y, 22, planks);
-		}
-		// Corbels under the long eaves.
-		for (int z = 5; z <= 23; z++) {
-			set(level, bb, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, true), 2, 6, z);
-			set(level, bb, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, true), 18, 6, z);
-		}
-		fill(level, bb, 10, 14, 5, 10, 14, 23, s(Blocks.DARK_OAK_PLANKS));
-		fill(level, bb, 10, 15, 5, 10, 15, 23, s(Blocks.DARK_OAK_SLAB));
-		// A framed hayloft door in the front gable, a hoist beam over it, and a rose window in the back gable.
-		fill(level, bb, 8, 8, 6, 12, 12, 6, beam);
-		fill(level, bb, 9, 9, 6, 11, 11, 6, s(Blocks.HAY_BLOCK));
-		set(level, bb, topSlab(Blocks.DARK_OAK_SLAB), 10, 13, 5); set(level, bb, topSlab(Blocks.DARK_OAK_SLAB), 10, 13, 4);
-		set(level, bb, Blocks.IRON_CHAIN.defaultBlockState(), 10, 12, 4);
-		set(level, bb, s(Blocks.HAY_BLOCK), 10, 11, 4);
-		fill(level, bb, 10, 9, 22, 10, 11, 22, s(Blocks.GLASS));
-		set(level, bb, s(Blocks.GLASS), 9, 10, 22); set(level, bb, s(Blocks.GLASS), 11, 10, 22);
-		// A louvred cupola on the ridge, a lantern in it and a rod on its cap.
-		fill(level, bb, 9, 15, 13, 11, 15, 15, beam);
-		for (int x : new int[]{9, 11}) for (int z : new int[]{13, 15}) fill(level, bb, x, 16, z, x, 17, z, frame);
-		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, true), 10, 17, 13); set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, true), 10, 17, 15);
-		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, true), 9, 17, 14); set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, true), 11, 17, 14);
-		hipRoof(level, bb, 9, 13, 11, 15, 18, Blocks.DARK_OAK_STAIRS, beam, s(Blocks.DARK_OAK_SLAB));
-		set(level, bb, s(Blocks.LIGHTNING_ROD.waxed().unaffected()), 10, 21, 14);
-		hangingLantern(level, bb, 10, 16, 14, 0, false);
 		// Windows with sills and hoods.
 		for (int z : new int[]{10, 18}) {
 			for (int x : new int[]{3, 17}) fill(level, bb, x, 3, z, x, 4, z, s(Blocks.GLASS));
@@ -151,6 +121,7 @@ public final class GranaryPiece extends FarmPiece {
 			set(level, bb, crop == Blocks.BEETROOTS ? s(crop).setValue(BlockStateProperties.AGE_3, 3) : crop(crop, 4 + noise(x, z) % 4), x, 1, z);
 		}
 		set(level, bb, s(Blocks.COMPOSTER), -5, 1, 0);
+		Harvest.barn(craft(level, bb));
 	}
 
 	/** A dry-stone wall round the farmyard, piers with lanterns at its corners, a stone gateway where the path comes in. */

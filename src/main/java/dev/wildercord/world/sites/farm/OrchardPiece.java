@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * stands in the back corner, and the wild wood is cleared back from the wall so the orchard shows from afar.
  */
 public final class OrchardPiece extends FarmPiece {
-	public OrchardPiece(int x, int z, Direction facing) { super(FarmSites.ORCHARD, x, 0, z, 25, 13, 25, facing); }
+	public OrchardPiece(int x, int z, Direction facing) { super(FarmSites.ORCHARD, x, 0, z, 25, 24, 25, facing); }
 	public OrchardPiece(CompoundTag tag) { super(FarmSites.ORCHARD, tag); }
 
 	@Override
@@ -108,22 +108,6 @@ public final class OrchardPiece extends FarmPiece {
 			else if (n < 40) set(level, bb, s(Blocks.FERN), x, 1, z);
 			else if (n < 50) set(level, bb, s(Blocks.FLOWERING_AZALEA), x, 1, z);
 		}
-		// A pergola over the ring: stone posts at the corners, timber beams draped in blossom, a lantern over the pedestal.
-		var beam = s(Blocks.STRIPPED_OAK_LOG);
-		for (int x : new int[]{9, 15}) for (int z : new int[]{9, 15}) {
-			fill(level, bb, x, 2, z, x, 4, z, s(Blocks.STONE_BRICKS));
-			set(level, bb, chiseled, x, 5, z);
-		}
-		for (int x : new int[]{11, 13}) set(level, bb, s(Blocks.MOSSY_STONE_BRICK_WALL), x, 2, 9);
-		fill(level, bb, 10, 5, 9, 14, 5, 9, beam); fill(level, bb, 10, 5, 15, 14, 5, 15, beam);
-		fill(level, bb, 9, 5, 10, 9, 5, 14, beam); fill(level, bb, 15, 5, 10, 15, 5, 14, beam);
-		fill(level, bb, 10, 5, 12, 14, 5, 12, beam);
-		for (int x = 9; x <= 15; x++) for (int z = 9; z <= 15; z++) {
-			boolean edge = x == 9 || x == 15 || z == 9 || z == 15;
-			if (edge && noise(x, 6, z) < 45) set(level, bb, leaves(noise(z, 6, x) < 50 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.CHERRY_LEAVES), x, 6, z);
-		}
-		hangingLantern(level, bb, 12, 4, 12, 0, false);
-		hangingLantern(level, bb, 12, 4, 9, 0, false);
 		set(level, bb, s(Blocks.CHISELED_STONE_BRICKS), 12, 1, 12);
 		set(level, bb, s(Blocks.POTTED_FLOWERING_AZALEA), 12, 2, 12);
 		chest(level, bb, 12, 0, 14, FarmSites.ORCHARD_CACHE, Direction.SOUTH, 2);
@@ -136,9 +120,6 @@ public final class OrchardPiece extends FarmPiece {
 		walls(level, bb, 17, 1, 18, 23, 1, 23, s(Blocks.MOSSY_COBBLESTONE));
 		walls(level, bb, 17, 2, 18, 23, 4, 23, s(Blocks.OAK_PLANKS));
 		for (int x : new int[]{17, 23}) for (int z : new int[]{18, 23}) fill(level, bb, x, 1, z, x, 4, z, s(Blocks.STRIPPED_SPRUCE_LOG));
-		gableRoof(level, bb, 17, 18, 23, 23, 5, false, Blocks.SPRUCE_STAIRS, s(Blocks.SPRUCE_PLANKS), Palette.of(Blocks.OAK_PLANKS, 3, Blocks.STRIPPED_OAK_LOG, 1));
-		set(level, bb, s(Blocks.GLASS_PANE), 20, 6, 18);
-		set(level, bb, s(Blocks.GLASS_PANE), 20, 6, 23);
 		for (int y = 2; y <= 3; y++) {
 			for (int z = 20; z <= 21; z++) { set(level, bb, s(Blocks.GLASS_PANE), 17, y, z); set(level, bb, s(Blocks.GLASS_PANE), 23, y, z); }
 			set(level, bb, s(Blocks.GLASS_PANE), 18, y, 18);
@@ -175,5 +156,6 @@ public final class OrchardPiece extends FarmPiece {
 		set(level, bb, s(Blocks.OAK_FENCE), 19, 1, 2); set(level, bb, s(Blocks.LANTERN), 19, 2, 2);
 		set(level, bb, s(Blocks.HAY_BLOCK), 19, 1, 4); set(level, bb, s(Blocks.PUMPKIN), 19, 1, 3);
 		set(level, bb, s(Blocks.MELON), 14, 1, 3);
+		Harvest.orchard(craft(level, bb));
 	}
 }

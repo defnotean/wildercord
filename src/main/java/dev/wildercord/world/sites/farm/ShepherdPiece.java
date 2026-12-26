@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * shut; a round stone fold out on the slope, and a cairn with a lamp for whoever is out after the flock at night.
  */
 public final class ShepherdPiece extends FarmPiece {
-	public ShepherdPiece(int x, int z, Direction facing) { super(FarmSites.SHEPHERD, x, 0, z, 27, 12, 23, facing); }
+	public ShepherdPiece(int x, int z, Direction facing) { super(FarmSites.SHEPHERD, x, 0, z, 27, 17, 23, facing); }
 	public ShepherdPiece(CompoundTag tag) { super(FarmSites.SHEPHERD, tag); }
 
 	@Override
@@ -41,6 +41,7 @@ public final class ShepherdPiece extends FarmPiece {
 			set(level, bb, s(Blocks.MOSSY_COBBLESTONE), b[0], 1, b[1]);
 			if (noise(b[0], b[1]) < 50) set(level, bb, s(Blocks.MOSSY_COBBLESTONE_SLAB), b[0] + 1, 1, b[1]);
 		}
+		Harvest.fold(craft(level, bb));
 		dev.wildercord.folk.RoadHand.SHEPHERD.place(level, bb, getWorldPos(7, 1, 11));
 	}
 
@@ -56,23 +57,6 @@ public final class ShepherdPiece extends FarmPiece {
 		// A beam along each eave.
 		fill(level, bb, 2, 4, 13, 12, 4, 13, s(Blocks.STRIPPED_SPRUCE_LOG).setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
 		fill(level, bb, 2, 4, 19, 12, 4, 19, s(Blocks.STRIPPED_SPRUCE_LOG).setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
-		for (int i = 0; i < 4; i++) {
-			int y = 4 + i;
-			fill(level, bb, 1, y, 12 + i, 13, y, 12 + i, stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH, false));
-			fill(level, bb, 1, y, 20 - i, 13, y, 20 - i, stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false));
-			if (i > 0) {
-				fill(level, bb, 2, y, 13 + i, 2, y, 19 - i, s(Blocks.SPRUCE_PLANKS));
-				fill(level, bb, 12, y, 13 + i, 12, y, 19 - i, s(Blocks.SPRUCE_PLANKS));
-			}
-		}
-		fill(level, bb, 1, 7, 16, 13, 7, 16, s(Blocks.DARK_OAK_PLANKS));
-		fill(level, bb, 1, 8, 16, 13, 8, 16, s(Blocks.DARK_OAK_SLAB));
-		set(level, bb, s(Blocks.SPRUCE_FENCE), 1, 9, 16);
-		// Eaves corbelled out over both long walls.
-		for (int x = 2; x <= 12; x++) {
-			set(level, bb, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH, true), x, 3, 12);
-			set(level, bb, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, true), x, 3, 20);
-		}
 		// The chimney: a broad stone stack against the east gable, narrowing above the eaves.
 		fill(level, bb, 13, 0, 15, 13, 5, 17, stone);
 		fill(level, bb, 13, 6, 16, 13, 9, 16, stone);

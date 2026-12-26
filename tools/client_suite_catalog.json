@@ -419,6 +419,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.RoadLettersTest"]
   },
+  "farm-views": {
+    "description": "Sight lines, eight working farm plans, wells, doorways, hives, ladder, press and hidden caches",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.farm.FarmViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

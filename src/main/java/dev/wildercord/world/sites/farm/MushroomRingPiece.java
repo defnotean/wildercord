@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class MushroomRingPiece extends FarmPiece {
 	private static final int C = 10;
 
-	public MushroomRingPiece(int x, int z, Direction facing) { super(FarmSites.MUSHROOM_RING, x, 0, z, 21, 13, 21, facing); }
+	public MushroomRingPiece(int x, int z, Direction facing) { super(FarmSites.MUSHROOM_RING, x, 0, z, 21, 26, 21, facing); }
 	public MushroomRingPiece(CompoundTag tag) { super(FarmSites.MUSHROOM_RING, tag); }
 
 	@Override
@@ -31,7 +31,7 @@ public final class MushroomRingPiece extends FarmPiece {
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox bb, ChunkPos chunk, BlockPos reference) {
 		site(level, bb, s(Blocks.PODZOL), 5);
 		var wall = s(Blocks.MOSSY_STONE_BRICKS);
-		var shingle = s(Blocks.DARK_OAK_PLANKS);
+		var shingle = s(Blocks.RED_MUSHROOM_BLOCK);
 		for (int x = 0; x <= 20; x++) for (int z = 0; z <= 20; z++) {
 			double d = dist(x, z, C, C);
 			if (d <= 8.5) {
@@ -55,7 +55,7 @@ public final class MushroomRingPiece extends FarmPiece {
 				double outer = 10.5 - 1.5 * k;
 				int dx = x - C, dz = z - C;
 				Direction in = Math.abs(dx) >= Math.abs(dz) ? (dx < 0 ? Direction.EAST : Direction.WEST) : (dz < 0 ? Direction.NORTH : Direction.SOUTH);
-				set(level, bb, d > outer - 0.8 ? stair(Blocks.DARK_OAK_STAIRS, in, false) : shingle, x, 8 + k, z);
+				set(level, bb, d > outer - 0.8 ? stair(Blocks.MANGROVE_STAIRS, in, false) : shingle, x, 8 + k, z);
 				if (k == 3 && d <= 5.5) set(level, bb, s(Blocks.MUSHROOM_STEM), x, 12, z);
 			}
 		}
@@ -104,5 +104,6 @@ public final class MushroomRingPiece extends FarmPiece {
 		set(level, bb, s(Blocks.COMPOSTER), 14, 1, 6);
 		chest(level, bb, C, 1, 16, FarmSites.MUSHROOM_CELLAR, Direction.SOUTH, 1);
 		set(level, bb, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP), 9, 1, 16);
+		Harvest.toadstool(craft(level, bb));
 	}
 }

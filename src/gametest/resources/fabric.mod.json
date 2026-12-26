@@ -79,6 +79,7 @@
       "dev.wildercord.folk.RoadPlacementsTest",
       "dev.wildercord.folk.RoadPortraitsTest",
       "dev.wildercord.folk.RoadLettersTest",
+      "dev.wildercord.world.sites.farm.FarmViewsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

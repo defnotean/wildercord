@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * the east field is dry, and a button on the old well drops water into its empty cell to wake it.
  */
 public final class WindmillPiece extends FarmPiece {
-	public WindmillPiece(int x, int z, Direction facing) { super(FarmSites.WINDMILL, x, 0, z, 23, 19, 23, facing); }
+	public WindmillPiece(int x, int z, Direction facing) { super(FarmSites.WINDMILL, x, 0, z, 23, 28, 23, facing); }
 	public WindmillPiece(CompoundTag tag) { super(FarmSites.WINDMILL, tag); }
 
 	@Override
@@ -48,20 +48,6 @@ public final class WindmillPiece extends FarmPiece {
 		walls(level, bb, 8, 1, 10, 14, 5, 16, Palette.of(Blocks.COBBLESTONE, 5, Blocks.MOSSY_COBBLESTONE, 2, Blocks.STONE_BRICKS, 3));
 		walls(level, bb, 8, 6, 10, 14, 12, 16, planks);
 		for (int x : new int[]{8, 14}) for (int z : new int[]{10, 16}) fill(level, bb, x, 1, z, x, 12, z, s(Blocks.STRIPPED_SPRUCE_LOG));
-		// A hipped roof stepped in dark oak, stairs on every edge.
-		for (int i = 0; i < 4; i++) {
-			int y = 13 + i, x0 = 7 + i, x1 = 15 - i, z0 = 9 + i, z1 = 17 - i;
-			fill(level, bb, x0, y, z0, x1, y, z1, s(Blocks.DARK_OAK_PLANKS));
-			for (int x = x0; x <= x1; x++) {
-				set(level, bb, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, false), x, y, z0);
-				set(level, bb, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false), x, y, z1);
-			}
-			for (int z = z0 + 1; z < z1; z++) {
-				set(level, bb, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false), x0, y, z);
-				set(level, bb, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, false), x1, y, z);
-			}
-		}
-		set(level, bb, s(Blocks.LIGHTNING_ROD.weathering().unaffected()), 11, 17, 13);
 		// Timber beams across the plank storey, where it meets the stone and under the eaves.
 		for (int y : new int[]{6, 12}) {
 			for (int z : new int[]{10, 16}) fill(level, bb, 9, y, z, 13, y, z, s(Blocks.STRIPPED_SPRUCE_LOG).setValue(BlockStateProperties.AXIS, Direction.Axis.X));
@@ -159,32 +145,11 @@ public final class WindmillPiece extends FarmPiece {
 		chest(level, bb, 10, 7, 12, FarmSites.WINDMILL_LOFT, Direction.EAST, 1);
 		set(level, bb, s(Blocks.HAY_BLOCK), 13, 7, 15);
 		set(level, bb, s(Blocks.HAY_BLOCK), 12, 7, 15);
-		// The sails: a hub on the front wall and four cloth arms turning one way.
-		fill(level, bb, 11, 10, 8, 11, 10, 9, s(Blocks.SPRUCE_LOG).setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-		var arm = s(Blocks.SPRUCE_FENCE);
-		var cloth = s(Blocks.WOOL.white());
-		fill(level, bb, 11, 11, 8, 11, 17, 8, arm);
-		fill(level, bb, 12, 13, 8, 12, 17, 8, cloth);
-		fill(level, bb, 12, 10, 8, 18, 10, 8, arm);
-		fill(level, bb, 13, 9, 8, 18, 9, 8, cloth);
-		fill(level, bb, 11, 4, 8, 11, 9, 8, arm);
-		fill(level, bb, 10, 4, 8, 10, 8, 8, cloth);
-		fill(level, bb, 4, 10, 8, 10, 10, 8, arm);
-		fill(level, bb, 4, 11, 8, 9, 11, 8, cloth);
-		// Lattice bars along the outer edge of each sail, a boss on the hub.
-		fill(level, bb, 13, 13, 8, 13, 17, 8, arm);
-		fill(level, bb, 12, 12, 8, 13, 12, 8, arm);
-		fill(level, bb, 13, 8, 8, 18, 8, 8, arm);
-		fill(level, bb, 12, 8, 8, 12, 9, 8, arm);
-		fill(level, bb, 9, 4, 8, 9, 8, 8, arm);
-		fill(level, bb, 9, 9, 8, 10, 9, 8, arm);
-		fill(level, bb, 4, 12, 8, 9, 12, 8, arm);
-		fill(level, bb, 10, 11, 8, 10, 12, 8, arm);
-		set(level, bb, s(Blocks.DARK_OAK_PLANKS), 11, 10, 7);
 		// Sacks of the last harvest by the door.
 		set(level, bb, s(Blocks.HAY_BLOCK), 15, 1, 16);
 		set(level, bb, s(Blocks.HAY_BLOCK), 16, 1, 16);
 		set(level, bb, s(Blocks.HAY_BLOCK), 15, 2, 16);
 		set(level, bb, s(Blocks.COMPOSTER), 7, 1, 16);
+		Harvest.windmill(craft(level, bb));
 	}
 }

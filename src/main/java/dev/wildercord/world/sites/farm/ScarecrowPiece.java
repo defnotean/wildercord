@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * own spawn list), so the sign at the door asks you not to linger.
  */
 public final class ScarecrowPiece extends FarmPiece {
-	public ScarecrowPiece(int x, int z, Direction facing) { super(FarmSites.SCARECROW, x, 0, z, 23, 14, 23, facing); }
+	public ScarecrowPiece(int x, int z, Direction facing) { super(FarmSites.SCARECROW, x, 0, z, 23, 29, 23, facing); }
 	public ScarecrowPiece(CompoundTag tag) { super(FarmSites.SCARECROW, tag); }
 
 	@Override
@@ -63,19 +63,6 @@ public final class ScarecrowPiece extends FarmPiece {
 		for (int[] b : new int[][]{{6, 4, 10}, {5, 5, 10}, {8, 5, 10}, {9, 6, 10}, {7, 6, 9}, {7, 7, 8}, {7, 5, 11}, {4, 6, 10}}) set(level, bb, dead, b[0], b[1], b[2]);
 		set(level, bb, s(Blocks.COBWEB), 6, 5, 10); set(level, bb, s(Blocks.COBWEB), 8, 6, 10);
 		set(level, bb, s(Blocks.COARSE_DIRT), 7, 0, 10);
-		// The great scarecrow over the middle of the field: a tall post and crossbar, a straw body in a ragged coat and a
-		// lantern-lit head, a soul lantern swinging from one arm. It is the first thing seen across the furrows.
-		set(level, bb, s(Blocks.COARSE_DIRT), 11, 0, 10);
-		fill(level, bb, 10, 1, 9, 12, 8, 11, AIR);
-		fill(level, bb, 11, 1, 10, 11, 4, 10, s(Blocks.STRIPPED_SPRUCE_LOG));
-		fill(level, bb, 11, 5, 10, 11, 6, 10, s(Blocks.HAY_BLOCK));
-		set(level, bb, s(Blocks.WOOL.brown()), 11, 5, 9);
-		set(level, bb, facing(Blocks.JACK_O_LANTERN, Direction.SOUTH), 11, 7, 10);
-		set(level, bb, s(Blocks.CARPET.brown()), 11, 8, 10);
-		for (int x : new int[]{9, 10, 12, 13}) set(level, bb, s(Blocks.SPRUCE_FENCE), x, 6, 10);
-		set(level, bb, s(Blocks.SPRUCE_FENCE), 13, 5, 10);
-		hangingLantern(level, bb, 13, 4, 10, 0, true);
-		set(level, bb, s(Blocks.WOOL.brown()), 9, 5, 10);
 		// The old grain silo by the gate: a round fieldstone tower open to the sky, its top broken off at odd heights.
 		Palette silo = Palette.of(Blocks.COBBLESTONE, 4, Blocks.MOSSY_COBBLESTONE, 3, Blocks.ANDESITE, 1);
 		for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
@@ -147,5 +134,6 @@ public final class ScarecrowPiece extends FarmPiece {
 		set(level, bb, s(Blocks.COBWEB), 20, 2, 15);
 		set(level, bb, s(Blocks.HAY_BLOCK), 20, 1, 15);
 		sign(level, bb, standingSign(), 16, 1, 12, "farm_scarecrow", 2);
+		Harvest.lastHarvest(craft(level, bb));
 	}
 }
