@@ -7,7 +7,7 @@ permalink: /world/wilds-sites/
 
 # Wild Places
 
-Fourteen distinctive sites across the wild corners of the world, from the jungle, the Nether and the End to peaceful Japanese cherry-blossom settlements. Eight old ruins
+Fifteen distinctive sites across the wild corners of the world, from the jungle, the Nether and the End to peaceful Japanese cherry-blossom settlements. Eight old ruins
 guard a vault behind an **element rune seal**: open it with the matching rune magic. Vaults hold a breathing method manual page, runes of that place's elements, and Wildercord
 materials: an Aura Shard, a Blank Rune, a Mana Crystal and a Spell Scroll. Each site also has a hall chest that anyone
 can open, with Torn Pages among its finds. Two Emberwood Reach landmarks—the **Emberwood Charcoal Yard** and
@@ -15,6 +15,7 @@ the **Emberwood Kiln Court**—appear in warm border woodlands without a rune se
 
 | Site | Where | Seal / Feature | Manual / Focus |
 |---|---|---|---|
+| Sacred Pig Village | Forests, taiga, plains | Help Sister Pella care for Buttercup | A healing relic |
 | Venom Ziggurat | Jungles | Life and Void | Venom |
 | Dune Temple | Deserts | Earth and Wind | Dune |
 | Rime Monastery | Snowy plains, snowy taiga, ice spikes, groves | Frost and Time | Rime |
@@ -30,9 +31,23 @@ the **Emberwood Kiln Court**—appear in warm border woodlands without a rune se
 | Sakura Onsen Village | Cherry groves, meadows, groves, windswept hills, flower forests | Terraced Ryokan Inn, steaming Rotenburo hot springs, Ramen pavilion, Calligraphy gazebo | Dawn |
 | Sakura Castle-Town | Cherry groves, plains, meadows, forests, birch forests | Shirakabe castle walls, Yagura towers, 3-tier Bell-Pagoda, Kendo Dojo & Forge, Market arcade | Iron |
 
+## The Orchard Bell
+
+Use the **Map to the Sacred Pig** found among boss drops. The new village has a pink pig over the arch and a striped awning by the pen. Speak to Sister Pella beside Buttercup. Ask her about the river and the two notes before you come back to hear what happened next.
+
+1. Bring **three carrots** from the garden. Look for the brown ear to twitch.
+2. Give **one honey bottle**. Pella returns the bottle. Come back to the same village if you need to leave between doses.
+3. Bring **one golden carrot**. You can craft one or finish the Flour Sack deliveries for a basket. Listen for the bell.
+
+The whole pen shares one recovery. Everyone who contributed at least once can collect one relic from this village. Earlier helpers should return to Pella. If your client only shows chat, hold the ingredient in your main hand and sneak while speaking to her.
+
+Use the relic to heal three hearts on yourself, your pets and teammates in sight within eight blocks. It recharges in one minute. Ringing it with nobody hurt keeps it ready.
+
+**The old rite is optional and permanent.** It grants the same relic. Choosing to prepare the rite and then sneaking while interacting again within 30 seconds costs every item in your inventory, including armor, offhand, cursor and packed containers. Greet her normally to cancel. No ordinary conversation or ingredient costs your other belongings.
+
 ## Venom Ziggurat
 
-A stepped, mossy pyramid in the jungle. Climb the front stair to the shrine on top, where two Bogged with venom
+A great horned serpent coils around a mossy pyramid in the jungle. Climb the front stair to the shrine on top, where two Bogged with venom
 spells keep watch. The way to the vault is the tunnel at the back. It has **tripwires** that fire poison darts
 from both walls, so step over them or cut them. A witch with venom magic waits beside the seal.
 
@@ -45,19 +60,19 @@ sanctum for small finds. A ladder in the sanctum's corner leads back up under a 
 
 ## Rime Monastery
 
-A broken monastery in the snow, with monks' cells, a frozen fountain, a chapel with its roof half fallen in and a
+A broken monastery in the snow, with monks' cells, a frozen fountain, a rose window over a broken chapel ceiling and a
 bell tower you can climb. No one guards it. The stair behind the chapel pews goes down to a crypt, and the seal is
 in its wall.
 
 ## Iron Gatehouse
 
-A ruined gate across an old road in the badlands and the Emberwood Reach. The portcullis is down. Skeletons with shackle spells hold the
+Two red windsocks fly over a gate across an old road in the badlands and the Emberwood Reach. The portcullis is down. Skeletons with shackle spells hold the
 rampart, reached by the ladder in the left tower (its iron door opens with the buttons beside it). The vault is
 the right tower's strongroom, opened from inside the hall, and a vindicator adept stands inside it.
 
 ## Dawn Pavilion
 
-A cherry wood pavilion with a stepped roof. A small white shrine always stands on its **east** side, facing the
+A cherry wood pavilion under an immense copper sun. A small white shrine always stands on its **east** side, facing the
 sunrise, with a lamp that wakes with daylight. Nothing here fights you. Open the seal to reach the shrine's chest.
 
 ## Echo Post
@@ -73,7 +88,7 @@ forest around it. Wither skeletons with ember spells hold the yard, and the stro
 
 ## Void Lantern
 
-A purpur tower on an End island, with a lit cage on the roof. Endermen with bolt, blind and pull spells live inside. Climb
+A purpur tower on an End island holds a suspended crystal in four claws. Endermen with bolt, blind and pull spells live inside. Climb
 the ladder to the second floor, open the seal into the alcove, and climb on to the lantern room at the top, where
 the vault chest sits.
 
