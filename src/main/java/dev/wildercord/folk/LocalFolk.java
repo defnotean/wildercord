@@ -41,6 +41,8 @@ public enum LocalFolk {
         private static final AttachmentType<Long> GREETING=AttachmentRegistry.create(
             Wildercord.id("local_greeting"),b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
 
+        private static final AttachmentType<Boolean> TABLE_TIP=AttachmentRegistry.create(
+            Wildercord.id("shown_table"),b->b.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
         private static final AttachmentType<Boolean> POST_TIP=AttachmentRegistry.create(
             Wildercord.id("shown_post"),b->b.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
         static void init(){}
@@ -81,7 +83,7 @@ public enum LocalFolk {
         return entity.getAttachedOrElse(Tracking.GREETING,-1000L);
     }
 
-    static void greet(LivingEntity actor,boolean first){
+    public static void greet(LivingEntity actor,boolean first){
         actor.setAttached(Tracking.GREETING,actor.level().getGameTime()-(first?0:31));
     }
 
@@ -110,6 +112,13 @@ public enum LocalFolk {
                     player.setAttached(Tracking.POST_TIP,true);
                     if(RoadBook.of(player).taken()==0)
                         player.sendSystemMessage(RoadVoice.line("short").copy().withColor(0x9cd3bc));
+                }
+                if(resident instanceof OathholdCitizen city && city.errand()!=null
+                     && !player.getAttachedOrElse(Tracking.TABLE_TIP,false)){
+                    player.setAttached(Tracking.TABLE_TIP,true);
+                    if(!RoadVoice.writing(player.getMainHandItem()))
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            "Talk to a neighbour with a feather or satchel. Ask to help, then come back for supper. /adventurer supper").withColor(0x9cd3bc));
                 }
                 resident.setAttached(Tracking.GREETING,level.getGameTime());
             }

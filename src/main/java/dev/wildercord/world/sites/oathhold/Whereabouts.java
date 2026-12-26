@@ -33,6 +33,15 @@ public final class Whereabouts {
     }
 
     private static int d2(int x,int z,int u,int v){return (x-u)*(x-u)+(z-v)*(z-v);}
+    public static Lane closest(int x,int z,Lane.Use trade){
+        Lane best=null;
+        for(var l:Index.SHOPS){
+            if(l.trade()!=trade)continue;
+            if(best==null || d2(l.x(1),l.z(),x,z)<d2(best.x(1),best.z(),x,z))best=l;
+        }
+        return java.util.Objects.requireNonNull(best);
+    }
+
     public static List<Lane> nearby(Waypost w){
         var legs=new Lane[4];
         for(Lane l:Index.SHOPS){
@@ -90,6 +99,7 @@ public final class Whereabouts {
         msg.append(Component.literal("\n"+(HighLetters.read(card,w.ward())<4?"Unread letter":"Roof post")+
             "    ·    "+office.sign()+"   "+route(w,origin,office.x(),office.z())+
             "   ·   /adventurer post").withStyle(ChatFormatting.AQUA));
+        msg.append(Component.literal("\nBring a feather to a neighbour.    ·    /adventurer supper").withStyle(ChatFormatting.YELLOW));
         p.sendSystemMessage(msg);
         return InteractionResult.SUCCESS;
     }

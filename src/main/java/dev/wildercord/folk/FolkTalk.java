@@ -78,7 +78,14 @@ public final class FolkTalk {
         return player.getAttachedOrElse(BOOK,VisitorBook.EMPTY);
     }
 
+    public static boolean listening(ServerPlayer visitor,LivingEntity speaker){
+        Audience a=visitor.getAttached(SESSION);
+        return a!=null && a.uuid.equals(speaker.getUUID()) && a.id==speaker.getId();
+    }
+
     private static @Nullable Speaker speaker(LivingEntity entity){
+        if(entity instanceof dev.wildercord.world.sites.oathhold.OathholdCitizen citizen && citizen.errand()!=null)
+            return new dev.wildercord.world.sites.oathhold.WindowVoice(citizen);
         if(entity instanceof SectMember pupil)return new SectVoice(pupil);
         if(entity instanceof net.minecraft.world.entity.npc.villager.Villager priest
                 && priest.entityTags().contains(dev.wildercord.content.SacredPigQuest.PRIEST_TAG))return new Pella(priest);

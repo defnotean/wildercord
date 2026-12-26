@@ -79,6 +79,9 @@ public class OathholdCitizen extends WanderingTrader {
 	private FairPitch.@Nullable Use window;
 	private @Nullable Vec3 attention;
 
+    private @Nullable UUID neighbour;
+    private long listeningUntil;
+    private long greetedUntil;
 	private String givenName = "Citizen";
 	private int homeX;
 	private int homeY;
@@ -147,9 +150,58 @@ public class OathholdCitizen extends WanderingTrader {
 	public int basket() { return angler == null ? -1 : angler.stock(); }
 	public BlockPos workplace() { return new BlockPos(homeX, homeY, homeZ); }
 	boolean freeForWork() {
-		return hasHome && attention == null && !temporaryCrew && pursuitTargetId == null
+		return hasHome && neighbour == null && attention == null && !temporaryCrew && pursuitTargetId == null
 			&& repairTargetPos == null && !isTrading() && !isPassenger() && !isSleeping();
 	}
+
+    String neighbourName(){return givenName;}
+    boolean willing(ServerPlayer p){
+        return errand!=null && (neighbour==null || neighbour.equals(p.getUUID()))
+            && attention==null && pursuitTargetId==null && repairTargetPos==null
+            && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
+    }
+
+    void listenAtWindow(ServerPlayer p,boolean first,boolean done){
+        if(done){
+            if(p.getUUID().equals(neighbour))neighbour=null;
+        }else if(willing(p)){
+            neighbour=p.getUUID();
+            listeningUntil=level().getGameTime()+dev.wildercord.folk.FolkTalk.TIMEOUT;
+            if(first)triggerWorkSwing();
+            dev.wildercord.folk.LocalFolk.greet(this,first);
+            getNavigation().stop();
+        }
+    }
+
+    private void takeNotice(ServerLevel field){
+        long now=field.getGameTime();
+        if(neighbour!=null){
+            var visitor=field.getEntity(neighbour);
+            if(now>=listeningUntil || !(visitor instanceof ServerPlayer guest) || !guest.isAlive()
+                    || guest.isSpectator() || distanceToSqr(guest)>36 || !willing(guest)
+                    || !dev.wildercord.folk.FolkTalk.listening(guest,this)){
+                neighbour=null;
+                return;
+            }
+            getNavigation().stop();
+            getLookControl().setLookAt(guest,34,28);
+            float to=(float)Math.toDegrees(Math.atan2(getX()-guest.getX(),guest.getZ()-getZ()));
+            setYRot(net.minecraft.util.Mth.rotLerp(.29F,getYRot(),to));
+            setYBodyRot(getYRot());
+        }else if(tickCount%31==0 && now>=greetedUntil && freeForWork() && waveTick()==0){
+            var action=LaneTrip.act(walkAbout());
+            if(action!=LaneTrip.Act.REST && action!=LaneTrip.Act.COUNTER && action!=LaneTrip.Act.BROWSE)return;
+            for(var p:field.players()){
+                if(p.isSpectator() || !p.isAlive() || distanceToSqr(p)>22 || !SupperBook.of(p).knows(getUUID())
+                    || !hasLineOfSight(p) || OathholdLaw.isWanted(p) || OathholdJustice.isPersecuted(p))continue;
+                getLookControl().setLookAt(p,36,27);
+                entityData.set(DATA_WAVE_TICK,22);
+                dev.wildercord.folk.LocalFolk.greet(this,true);
+                greetedUntil=now+1413;
+                return;
+            }
+        }
+    }
 
 	public void triggerWorkSwing() {
 		entityData.set(DATA_WAVE_TICK, 16);
@@ -255,6 +307,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
+        if(errand!=null && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
 			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
@@ -319,6 +372,12 @@ public class OathholdCitizen extends WanderingTrader {
 			level().playSound(null, blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}
+
+        if(errand!=null && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
+            if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
+                server.sendOverlayMessage(Component.literal(givenName+" is busy. Try again in a moment."));
+            return InteractionResult.SUCCESS;
+        }
 
 		if (angler != null && !isTrading() && angler.swap(server, this)) return InteractionResult.SUCCESS;
 

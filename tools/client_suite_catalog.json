@@ -779,6 +779,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LaneReelTest"]
   },
+  "supper-walk": {
+    "description": "Use a feather and a satchel, make a choice, bring plain goods, take a meal and return the next day.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SupperWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

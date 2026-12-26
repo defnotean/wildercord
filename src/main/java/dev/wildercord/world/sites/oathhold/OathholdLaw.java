@@ -170,6 +170,7 @@ public final class OathholdLaw {
 		EightEnds.init();
 		Nosebag.init();
 		HighLetters.init();
+		SupperBook.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
