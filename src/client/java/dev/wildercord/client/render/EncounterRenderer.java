@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
+import dev.wildercord.combat.ClipChange;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 
@@ -18,8 +19,12 @@ public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRen
         public BeastRig.Action action;
         public BeastRig model;
         public boolean hit,walking;
+        private ClipChange.From from;
     }
 
+    // View instances are recycled across mobs. Each real actor keeps
+    // its own unprefixed clip times, including when two share a renderer.
+    private final java.util.Map<T,ClipChange> transitions=new java.util.WeakHashMap<>();
     private final BeastRig model;
     private final float scale;
 
@@ -58,6 +63,10 @@ public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRen
             s.gaze*=1-t;
             s.offset-=t*.48F;
         }
+        var action=s.action;
+        s.from=transitions.computeIfAbsent(e,ignored->new ClipChange()).advance(
+            s.ageInTicks,s.walking,action==null?null:action.clip(),
+            action==null?0:action.seconds(),action==null?0:action.weight());
     }
 
     @Override public void submit(View s,PoseStack stack,SubmitNodeCollector collector,CameraRenderState camera) {
@@ -68,7 +77,7 @@ public abstract class EncounterRenderer<T extends Mob> extends CullableEntityRen
         if(s.roll!=0) dev.wildercord.client.compat.RenderCompat.rotateDegrees(stack,com.mojang.math.Axis.ZP,s.roll);
         if(s.pitch!=0) dev.wildercord.client.compat.RenderCompat.rotateDegrees(stack,com.mojang.math.Axis.XP,s.pitch);
         s.model.submit(stack,collector,s.lightCoords,s.yaw,s.scale,s.hit,s.walking,
-            s.ageInTicks,s.action,s.glow,s.gaze,s.opacity);
+            s.ageInTicks,s.action,s.glow,s.gaze,s.opacity,s.from);
         stack.popPose();
     }
 }

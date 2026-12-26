@@ -76,7 +76,17 @@ public final class BeastRig {
 
     public void submit(PoseStack stack, SubmitNodeCollector collector,int light,float bodyYaw,
                        float size,boolean hurt,boolean moving,float age,Action action,float aura,float gaze,float opacity) {
+        submit(stack,collector,light,bodyYaw,size,hurt,moving,age,action,aura,gaze,opacity,null);
+    }
+
+    public void submit(PoseStack stack, SubmitNodeCollector collector,int light,float bodyYaw,
+                       float size,boolean hurt,boolean moving,float age,Action action,float aura,
+                       float gaze,float opacity,dev.wildercord.combat.ClipChange.From old) {
         if(opacity<=0)return;
+        var before=old==null?null:old.previous();
+        var from=before==null?null:new BedrockGeoRig.From(prefix+(before.walk()?"walk":"idle"),
+            before.age()/20F,before.clip()==null?null:prefix+before.clip(),
+            before.sec(),before.weight(),old.amount());
         if(rig==null) rig=BedrockGeoRig.load(geo,animation);
         var mesh=rig;
         String base=prefix+(moving?"walk":"idle");
@@ -90,12 +100,12 @@ public final class BeastRig {
         float unit=size/16;
         stack.scale(unit,unit,unit);
         collector.order(0).submitCustomGeometry(stack,opacity>=1?RenderTypes.entityCutout(skin):RenderTypes.entityTranslucent(skin),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,light,overlay,alpha(opacity)));
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,pose,buffer,light,overlay,alpha(opacity)));
         if(aura>.02F) collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(glow),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,pose,buffer,
                 LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(aura*opacity)));
         if(gaze>.02F) collector.order(2).submitCustomGeometry(stack,RenderTypes.eyes(eyes),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,pose,buffer,
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,pose,buffer,
                 LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(gaze*opacity)));
         stack.popPose();
     }

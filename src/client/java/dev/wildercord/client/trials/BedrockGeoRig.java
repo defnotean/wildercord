@@ -177,6 +177,10 @@ public final class BedrockGeoRig {
 	private String lastActionClip;
 	private float lastActionSec = Float.NaN;
 	private float lastActionWeight = Float.NaN;
+    public record From(String base,float age,String clip,float sec,float weight,float amount){}
+    private From lastFrom;
+    private Quaternionf[] outgoing;
+    private float[] shift;
 
 	private BedrockGeoRig(List<BoneNode> roots, int boneCount, Map<String, Clip> clips, int headIndex) {
 		this.headIndex = headIndex;
@@ -424,13 +428,32 @@ public final class BedrockGeoRig {
 	}
 
 	private void poseClip(String baseClip, float baseTimeSec, String actionClip, float actionTimeSec, float actionWeight) {
-		if (java.util.Objects.equals(lastBaseClip, baseClip)
+
+        poseClip(baseClip,baseTimeSec,actionClip,actionTimeSec,actionWeight,null);
+    }
+
+    private void poseClip(String baseClip, float baseTimeSec, String actionClip, float actionTimeSec,
+                          float actionWeight, From from) {
+		if (lastFrom==from && java.util.Objects.equals(lastBaseClip, baseClip)
 				&& lastBaseSec == baseTimeSec
 				&& java.util.Objects.equals(lastActionClip, actionClip)
 				&& lastActionSec == actionTimeSec
 				&& lastActionWeight == actionWeight) {
 			return;
 		}
+        if(from!=null){
+            // Allocate just once per participating mesh. Copy the outgoing
+            // local pose before sampling into the shared skin/eye buffers.
+            if(outgoing==null){
+                outgoing=new Quaternionf[boneCount];
+                for(int i=0;i<boneCount;i++)outgoing[i]=new Quaternionf();
+                shift=new float[boneCount*3];
+            }
+            poseClip(from.base,from.age,from.clip,from.sec,from.weight);
+            for(int i=0;i<boneCount;i++)outgoing[i].set(quatBuffer[i]);
+            System.arraycopy(posBuffer,0,shift,0,shift.length);
+        }
+        lastFrom=from;
 		lastBaseClip = baseClip;
 		lastBaseSec = baseTimeSec;
 		lastActionClip = actionClip;
@@ -451,7 +474,21 @@ public final class BedrockGeoRig {
 			// When base was skipped (wBase <= 0.001F), write action directly at full weight.
 			action.sample(actionTimeSec, quatBuffer, posBuffer, wAct, base != null && wBase > 0.001F, scratchVec, scratchSample, scratchQ0, scratchQ1);
 		}
+        if(from!=null){
+            for(int i=0;i<boneCount;i++)quatBuffer[i].slerp(outgoing[i],1-from.amount);
+            for(int i=0;i<posBuffer.length;i++)posBuffer[i]=Mth.lerp(from.amount,shift[i],posBuffer[i]);
+        }
 	}
+
+    public synchronized void poseAndSubmit(
+        String base,float age,String clip,float sec,float weight,From from,
+        PoseStack.Pose rootPose,VertexConsumer consumer,int light,int overlay,int color
+    ){
+        poseClip(base,age,clip,sec,weight,from);
+        scratchStack.last().pose().set(rootPose.pose());
+        scratchStack.last().normal().set(rootPose.normal());
+        submit(scratchStack,consumer,light,overlay,color);
+    }
 
 	public synchronized void poseAndSubmit(
 		String baseClip, float baseTimeSec, String actionClip, float actionTimeSec, float actionWeight,
