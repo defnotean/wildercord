@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends EncounterRenderer<T> {
     private static final class KnightView extends View {
         float preview,phase;
-        double along,dx,dz;
+        double along;
         int tint;
         String steel;
     }
@@ -31,7 +31,6 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
     @Override protected void animate(T knight,View v,float partial) {
         KnightView s=(KnightView)v;
         s.preview=-1;
-        s.dx=s.dz=0;
         s.glow=knight.empowered()?.82F:.46F;
         s.gaze=.99F;
         if(knight.move()<=0){
@@ -43,8 +42,10 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
                 var origin=mark.in(session.court());
                 double x=origin.x-s.x,z=origin.z-s.z;
                 if(x*x+z*z<4 && age<pass.duration()+4){
-                    s.dx=x;
-                    s.dz=z;
+                    // Set the snapshot before the renderer samples the ground
+                    // so the shadow travels with the suit on fast entries.
+                    s.x=origin.x;
+                    s.z=origin.z;
                     s.yaw=mark.yaw();
                     s.walking=false;
                     s.action=new BeastRig.Action("yard",Mth.clamp(age,0,pass.duration())/20F,1);
@@ -94,10 +95,7 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
 
     @Override public void submit(View v,PoseStack stack,SubmitNodeCollector collector,CameraRenderState camera){
         KnightView s=(KnightView)v;
-        stack.pushPose();
-        stack.translate(s.dx,0,s.dz);
         super.submit(v,stack,collector,camera);
-        stack.popPose();
         if(s.isInvisible || s.deathTime>0 || s.preview<0)return;
         double yaw=s.yaw*Math.PI/180;
         stack.pushPose();

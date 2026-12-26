@@ -78,9 +78,6 @@ public final class OrderDrillTest extends FleetWalk {
         loaded(-74,16,z);
         world.getServer().waitFor(s->{
             var drill=OrderDrill.current(first);
-            if(level.getGameTime()%83==0)for(var m:people.values())
-                System.out.println("DRILL "+((OathForm.Knight)m).house()+" "+m.position()+" ground "+m.onGround()+
-                    " move "+((OathForm.Knight)m).move()+" target "+m.getTarget()+" session "+OrderDrill.current(m));
             if(drill==null || drill.start()<=level.getGameTime())return false;
             s.tickRateManager().setFrozen(true);
             return true;
