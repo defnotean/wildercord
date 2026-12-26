@@ -97,6 +97,10 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         mount(label,site,datum,Blocks.STONE,site::localPosition);
     }
 
+    protected final void mount(String label,dev.wildercord.world.ArchivePiece site,int datum){
+        mount(label,site,datum,Blocks.GRASS_BLOCK,site::localPosition);
+    }
+
     @FunctionalInterface private interface Origin {BlockPos at(int x,int y,int z);}
     private void mount(String label,StructurePiece site,int datum,Block floor,Origin anchor){
         name=label;

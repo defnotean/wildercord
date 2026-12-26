@@ -485,6 +485,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.dungeons.UnderwatchViewsTest"]
   },
+  "folio-views": {
+    "description": "Inspect the Archive stairs and galleries, verify all three doors, follow each Rootbound Maze path separately to its chest and the sealed garden.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.FolioViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

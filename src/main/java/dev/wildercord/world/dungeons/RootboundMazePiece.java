@@ -28,7 +28,7 @@ public class RootboundMazePiece extends DungeonPiece {
 	private static final BlockState LAMP = Blocks.SHROOMLIGHT.defaultBlockState();
 
 	public RootboundMazePiece(int x, int y, int z, Direction facing) {
-		super(DungeonWorldgen.ROOTBOUND_MAZE_PIECE, x, y, z, 31, 18, 43, facing);
+		super(DungeonWorldgen.ROOTBOUND_MAZE_PIECE, x, y, z, 31, 51, 43, facing);
 	}
 
 	public RootboundMazePiece(CompoundTag tag) {
@@ -50,6 +50,7 @@ public class RootboundMazePiece extends DungeonPiece {
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox bb, ChunkPos chunkPos, BlockPos reference) {
 		DungeonWards.remember(level, this);
+		if (getBoundingBox().getYSpan() >= 51) clearCanopy(level, bb);
 		// Two forked galleries, a crossing and a final garden. The open arches make the route readable.
 		room(level, bb, 8, 0, 0, 22, 7, 11, BRICK);
 		room(level, bb, 2, 0, 10, 13, 7, 25, STONE);
@@ -78,6 +79,7 @@ public class RootboundMazePiece extends DungeonPiece {
 			}
 		}
 		interior(level, bb);
+		if (getBoundingBox().getYSpan() >= 51) Frontispiece.maze(craft(level, bb));
 		// Two side prizes tempt the player into both branches before the sealed vault.
 		chest(level, bb, 4, 1, 20, DungeonWorldgen.ROOT_HALL, Direction.EAST, 101);
 		chest(level, bb, 26, 1, 20, DungeonWorldgen.ROOT_HALL, Direction.WEST, 102);

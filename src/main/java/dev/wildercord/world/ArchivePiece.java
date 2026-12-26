@@ -53,7 +53,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  */
 public class ArchivePiece extends ScatteredFeaturePiece implements dev.wildercord.world.dungeons.WardedPiece {
 	public static final int WIDTH = 41;
-	public static final int HEIGHT = 40;
+	public static final int HEIGHT = 63;
 	public static final int DEPTH = 92;
 	/** Local y of the ground at the entrance (where you stand). */
 	public static final int SURFACE = 26;
@@ -83,6 +83,11 @@ public class ArchivePiece extends ScatteredFeaturePiece implements dev.wildercor
 		return getWorldPos(20, 0, STAIR_START);
 	}
 
+	/** Entrance-relative, including the turn and the eight-block forecourt. */
+	public BlockPos localPosition(int x, int y, int z) {
+		return getWorldPos(x, y, z).immutable();
+	}
+
 	@Override protected int getWorldX(int x, int z) { return super.getWorldX(x, z + COURT); }
 	@Override protected int getWorldZ(int x, int z) { return super.getWorldZ(x, z + COURT); }
 
@@ -107,6 +112,13 @@ public class ArchivePiece extends ScatteredFeaturePiece implements dev.wildercor
 		sealDoor(level, bb, 60, RuneSealBlock.Element.FIRE, RuneSealBlock.Element.WIND);
 		arena(level, bb);
 		vault(level, bb);
+		if (getBoundingBox().getYSpan() >= HEIGHT) {
+			var plan = new dev.wildercord.world.dungeons.Stonework((x, y, z, state) -> {
+				var at = getWorldPos(x, y, z);
+				if (bb.isInside(at) && !level.getBlockState(at).hasBlockEntity()) set(level, bb, state, x, y, z);
+			}, (x, y, z, state) -> fillColumnDown(level, state, x, y, z, bb));
+			dev.wildercord.world.dungeons.Frontispiece.archive(plan);
+		}
 		guards(level, bb);
 	}
 
@@ -178,7 +190,9 @@ public class ArchivePiece extends ScatteredFeaturePiece implements dev.wildercor
 	private void clearForecourt(WorldGenLevel level, BoundingBox bb) {
 		for (int x = 3; x <= WIDTH - 4; x++) {
 			for (int z = -COURT; z <= TERRACE_Z + 14; z++) {
-				for (int y = SURFACE - 3; y <= HEIGHT + 24; y++) {
+				var column = getWorldPos(x, 0, z);
+				if (!bb.isInside(column.getX(), bb.minY(), column.getZ())) continue;
+				for (int y = SURFACE - 3; y <= getBoundingBox().getYSpan() + 24; y++) {
 					BlockState state = getBlock(level, x, y, z, bb);
 					if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(Blocks.VINE) || state.is(Blocks.BEE_NEST)
 							|| state.is(Blocks.COCOA)) {
