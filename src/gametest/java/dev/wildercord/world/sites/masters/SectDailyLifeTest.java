@@ -86,7 +86,11 @@ public final class SectDailyLifeTest extends BuildingGallery {
         double x=beat==2?p.taskX():p.x();
         double z=beat==2?p.taskZ():p.z();
         if(p.pupil()==SectCast.ANGLER && beat==2){
-            view(label,20.57,2.52,-19.34,21,1.92,-23);
+            view(label,23.7,2.75,-26.17,21,1.92,-23);
+            return;
+        }
+        if(p.pupil()==SectCast.SLEEPER && beat==0){
+            view(label,-20.83,2.69,20.34,-20.34,1.72,25);
             return;
         }
         if(p.pupil()==SectCast.COPYIST){

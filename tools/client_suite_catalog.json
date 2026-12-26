@@ -275,6 +275,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.SectStoriesTest"]
   },
+  "keeper-portraits": {
+    "description": "Inspect regional guides and inn staff with their working equipment, including client identity across reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.KeeperPortraitsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

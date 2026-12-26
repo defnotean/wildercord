@@ -34,6 +34,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+
 import java.util.Optional;
 import java.util.Random;
 
@@ -59,7 +63,15 @@ public class WayfarerKeeper extends WanderingTrader {
 		}
 	}
 
-	private Role role = Role.COOK;
+	private static final Role[] ROLES=Role.values();
+	private static final EntityDataAccessor<Integer> TRADE=SynchedEntityData.defineId(WayfarerKeeper.class,EntityDataSerializers.INT);
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder data){
+		super.defineSynchedData(data);
+		data.define(TRADE,Role.COOK.ordinal());
+	}
+
 	/** A caravaneer's stock for each traveller, kept for its stay so a rune once bought stays bought. */
 	private final java.util.Map<java.util.UUID, MerchantOffers> stock = new java.util.HashMap<>();
 
@@ -69,11 +81,11 @@ public class WayfarerKeeper extends WanderingTrader {
 	}
 
 	public Role role() {
-		return role;
+		return ROLES[Math.floorMod(entityData.get(TRADE),ROLES.length)];
 	}
 
 	public void setRole(Role role) {
-		this.role = role;
+		entityData.set(TRADE,role.ordinal());
 		setCustomName(Component.translatable("entity.wildercord.wayfarer_keeper." + role.id));
 		setCustomNameVisible(true);
 		setDespawnDelay(role == Role.CARAVANEER ? CaravanRules.STAY_TICKS : 0);
@@ -93,6 +105,7 @@ public class WayfarerKeeper extends WanderingTrader {
 
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
+		Role role=role();
 		if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND && player.isSecondaryUseActive() && role != Role.CARAVANEER) {
 			InnRooms.open(server);
 			return InteractionResult.SUCCESS;
@@ -222,13 +235,14 @@ public class WayfarerKeeper extends WanderingTrader {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
-		output.putString("Role", role.id);
+		output.putString("Role", role().id);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		role = Role.of(input.getStringOr("Role", Role.COOK.id));
+		Role role = Role.of(input.getStringOr("Role", Role.COOK.id));
+		entityData.set(TRADE,role.ordinal());
 		if (role != Role.CARAVANEER) setDespawnDelay(0);
 	}
 }

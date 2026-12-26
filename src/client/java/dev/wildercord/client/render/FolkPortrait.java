@@ -3,6 +3,8 @@ package dev.wildercord.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
+import dev.wildercord.folk.LocalFolk;
+import dev.wildercord.town.WayfarerKeeper;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
@@ -33,9 +35,34 @@ public final class FolkPortrait {
         if(entity.isInvisible() || !entity.isAlive() || entity.isBaby() || entity.isSleeping() && !(entity instanceof SectMember))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
-        else return;
+        else{
+            var outfit=LocalFolk.look(entity);
+            if(outfit==LocalFolk.NONE)return;
+            boolean speaking=entity instanceof WayfarerKeeper trader && trader.isTrading();
+            snap=resident(entity,v,partial,outfit.id,"",outfit.height,outfit.seconds,
+                entity.level().getGameTime()-LocalFolk.greeting(entity)+partial,speaking);
+        }
         if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
         v.setData(KEY,snap);
+    }
+
+    private static Frame resident(LivingEntity person,LivingEntityRenderState v,float partial,
+                                  String rig,String dye,float scale,float duration,float greeting,boolean speaking){
+        float age=v.ageInTicks+Math.floorMod(person.getId()*71,239);
+        float seconds=duration>0?(age/20)%(duration+2.9F):0;
+        float weight=duration>0?Mth.clamp(Math.min(seconds,duration-seconds)*4,0,1):0;
+        String action="work";
+        if(greeting>=0 && greeting<31){
+            action="greet";
+            seconds=greeting/20;
+            weight=Mth.clamp(Math.min(greeting,31-greeting)/4,0,1);
+        }else if(speaking || greeting>=31 && greeting<88){
+            action="talk";
+            seconds=age/20;
+            weight=speaking?1:Mth.clamp((88-greeting)/5,0,1);
+        }
+        if(v.walkAnimationSpeed>.1F)weight=0;
+        return new Frame(rig,dye,scale,v.bodyRot,age,action,seconds,weight,1-.67F*weight,"");
     }
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
@@ -113,7 +140,10 @@ public final class FolkPortrait {
         int light=v.lightCoords;
         stack.pushPose();
         try{
-            RenderCompat.rotateDegrees(stack,Axis.YP,180-s.yaw);
+            // InventoryScreen sets bodyRot after extracting entity data.
+            // Only sleepers have a separate yaw fixed by the pillow.
+            float bearing="sleep".equals(s.gesture)?s.yaw:v.bodyRot;
+            RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),

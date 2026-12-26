@@ -1,0 +1,97 @@
+package dev.wildercord.folk;
+
+import dev.wildercord.Wildercord;
+import dev.wildercord.town.WayfarerKeeper;
+import dev.wildercord.world.sites.belowkeeper.BelowkeeperResident;
+import dev.wildercord.world.sites.emberwood.KilnKeeperResident;
+import dev.wildercord.world.sites.highland.CairnKeeperResident;
+import dev.wildercord.world.sites.water.ReedkeeperResident;
+import java.util.Locale;
+import java.util.Set;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
+
+/** The site's original persistent tag owns this identity. Copy a small
+ * wardrobe choice to tracking clients when that resident is loaded.
+ * A profession or custom name alone never replaces an ordinary villager. */
+public enum LocalFolk {
+    NONE(1,1,null),
+    COOK(.976F,3.06F,null),
+    STABLEMASTER(1.016F,4.02F,null),
+    EMISSARY(1.01F,5.4F,null),
+    CARAVANEER(.986F,5.15F,null),
+    REEDKEEPER(.944F,5.35F,ReedkeeperResident.TAG),
+    CAIRNKEEPER(1.053F,5.7F,CairnKeeperResident.TAG),
+    KILNKEEPER(.971F,3.8F,KilnKeeperResident.TAG),
+    BELOWKEEPER(1.012F,6.42F,BelowkeeperResident.TAG);
+
+    private static final LocalFolk[] ALL=values();
+    private static final class Tracking {
+        private static final AttachmentType<Integer> OUTFIT=AttachmentRegistry.create(
+            Wildercord.id("local_wardrobe"),b->b.syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.all()));
+        private static final AttachmentType<Long> GREETING=AttachmentRegistry.create(
+            Wildercord.id("local_greeting"),b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
+
+        static void init(){}
+    }
+
+    public final String id;
+    public final float height;
+    public final float seconds;
+    public final String tag;
+
+    LocalFolk(float height,float seconds,String tag){
+        this.id=name().toLowerCase(Locale.ROOT);
+        this.height=height;
+        this.seconds=seconds;
+        this.tag=tag;
+    }
+
+    public static LocalFolk forSite(Set<String> labels){
+        for(var role:ALL)if(role.tag!=null && labels.contains(role.tag))return role;
+        return NONE;
+    }
+
+    public static LocalFolk look(LivingEntity entity){
+        if(entity instanceof WayfarerKeeper host){
+            return switch(host.role()){
+                case COOK -> COOK;
+                case STABLEMASTER -> STABLEMASTER;
+                case EMISSARY -> EMISSARY;
+                case CARAVANEER -> CARAVANEER;
+            };
+        }
+        if(!(entity instanceof Villager))return NONE;
+        int index=entity.getAttachedOrElse(Tracking.OUTFIT,0);
+        return index<=0 || index>=ALL.length?NONE:ALL[index];
+    }
+
+    public static long greeting(LivingEntity entity){
+        return entity.getAttachedOrElse(Tracking.GREETING,-1000L);
+    }
+
+    public static void init(){
+        Tracking.init();
+        ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
+            if(entity instanceof Villager villager){
+                var role=forSite(villager.entityTags());
+                if(role!=NONE)villager.setAttached(Tracking.OUTFIT,role.ordinal());
+            }
+        });
+        UseEntityCallback.EVENT.register((player,level,hand,target,hit)->{
+            if(!level.isClientSide() && !player.isSpectator() && hand==InteractionHand.MAIN_HAND
+                && target instanceof LivingEntity resident && player.distanceToSqr(target)<=36 && look(resident)!=NONE){
+                resident.setAttached(Tracking.GREETING,level.getGameTime());
+            }
+            return InteractionResult.PASS;
+        });
+    }
+}

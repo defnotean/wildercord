@@ -186,6 +186,7 @@ public final class Wildercord implements ModInitializer {
 		// The world of aura: wandering duelists, fallen knights, aura-forged gear.
 		dev.wildercord.aura.world.AuraWorld.init();
 		dev.wildercord.folk.FolkTalk.init();
+		dev.wildercord.folk.LocalFolk.init();
 		// The world's own magic, spells that grow and the marks magic leaves, tied to each other.
 		dev.wildercord.cast.WorldBonds.init();
 		dev.wildercord.cast.feel.Feels.init();

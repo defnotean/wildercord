@@ -233,3 +233,5 @@ def write(g):
     sect_art.write(g)
     import sect_class
     sect_class.write(g)
+    import folk_inns
+    folk_inns.write(g)

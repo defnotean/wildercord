@@ -38,7 +38,7 @@ public final class SectCommunityTest extends BuildingGallery {
         view("refectory",51,3,-12,62,2,-13);
         view("library",52,3,12,64,3,12);
         view("mountain",2,39,-43,0,39,59);
-        view("summit",10,60,-22,0,36,60);
+        view("summit",10,60,-16,0,44,94);
         view("stair",0,2.62,28,0,37,87);
         server(()->{
             int active=0;
@@ -53,7 +53,7 @@ public final class SectCommunityTest extends BuildingGallery {
         view("reading",-20,6,3,-43,3,6);
         view("window",-55,11,12,-43,10,10);
         view("balcony",-44,11,9,-23,3,0);
-        view("bell",11,3.3,16,14,3,25);
+        view("bell",7.5,3.3,20,13,4,26);
         view("sky",111,82,-47,0,22,37);
         view("desks",-51,3,12,-65,3,12);
         gather(440);
@@ -72,7 +72,7 @@ public final class SectCommunityTest extends BuildingGallery {
         view("pillow",-53,2.34,-17,-57,1.68,-18);
         view("pillow_side",-55.93,2.78,-16.34,-56.6,1.68,-18);
         view("top",-56.34,4.21,-17.75,-56.34,1.68,-18);
-        view("study",-43,3,13,-43,3,-9);
+        view("study",-44.49,3,10,-44.49,3,-9);
         view("silence",-26,34,-7,0,16,14);
         server(()->{
             report("SLEEP");
@@ -100,6 +100,7 @@ public final class SectCommunityTest extends BuildingGallery {
     private void report(String phase){
         long n=residents.stream().filter(m->m.duty()==m.plan().duty()).count();
         System.out.println("RESIDENCE "+phase+" "+n+"/"+residents.size());
+        check(n==residents.size(),"missing "+phase+" members "+n);
         for(var m:residents)if(m.duty()!=m.plan().duty())
             System.out.println("TRANSIT "+m.seat()+" "+m.blockPosition()+" -> "+m.destination()+" "+m.duty()+"/"+m.plan().duty());
     }
