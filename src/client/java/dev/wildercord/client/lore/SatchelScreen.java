@@ -27,7 +27,7 @@ public final class SatchelScreen extends Screen {
     private final Screen parent;
     private final ItemStack[] pictures=new ItemStack[48];
     private int left,top,bottom,fold,right,leaf,body,gridX,gridY,step;
-    private int selected=-1,over=-1;
+    private int selected=-1,over=-1,lastClick=-1;
     private long record;
     private Keepsake equipped;
     private Button action;
@@ -87,7 +87,7 @@ public final class SatchelScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(label),b->next.run()).bounds(x,y,w,19).build());
     }
 
-    private void move(int delta){select(Math.floorMod(selected+delta,48));}
+    private void move(int delta){lastClick=-1;select(Math.floorMod(selected+delta,48));}
     private void select(int pos){
         selected=pos;
         refresh();
@@ -112,8 +112,10 @@ public final class SatchelScreen extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
         int target=pocket(event.x(),event.y());
         if(target<0 || event.button()!=0)return super.mouseClicked(event,twice);
+        boolean again=twice && target==selected && target==lastClick;
         select(target);
-        if(twice)pack();
+        lastClick=target;
+        if(again && action.active && equipped!=null)pack();
         return true;
     }
 

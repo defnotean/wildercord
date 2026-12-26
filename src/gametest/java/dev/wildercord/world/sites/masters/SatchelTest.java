@@ -184,11 +184,16 @@ public final class SatchelTest extends BuildingGallery {
     private void pick(Keepsake k){
         int first=client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).page());
         for(int i=0;i<Math.floorMod(k.slot/8-first,6);i++)key(InputConstants.KEY_PAGEDOWN);
+        int reached=client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).page());
+        if(reached!=k.slot/8)picture("page_mismatch");
+        check(reached==k.slot/8,"page "+first+" to "+k+" got "+reached);
         click(client.computeOnClient(mc->{
             var book=(SatchelScreen)mc.gui.screen();
             return new double[]{book.pocketX(k.slot),book.pocketY(k.slot)};
         }));
-        check(client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).selected())==k.slot,"slot "+k);
+        int chosen=client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).selected());
+        if(chosen!=k.slot)picture("pocket_mismatch");
+        check(chosen==k.slot,"slot "+k+" got "+Keepsake.at(chosen));
     }
 
     private void page(Keepsake k,String label){pick(k);picture(label);}
