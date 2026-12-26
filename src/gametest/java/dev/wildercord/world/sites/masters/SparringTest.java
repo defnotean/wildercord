@@ -72,7 +72,7 @@ public final class SparringTest extends BuildingGallery {
         var upper=new SchoolCourtPiece(BlockPos.ZERO,Direction.WEST,"starlit",-12);
         mount("spar",SchoolCourtPiece.campus(upper,-6),-6);
         view("both",23.5,5.38,-3.8,23.5,3.2,5);
-        view("side",14.89,3.53,5.4,20,3.19,5.5);
+        view("side",14.27,3.78,3.75,20,3.57,5.45);
         boolean[] ready={false};
         for(int t=0;t<480 && !ready[0];t+=3){
             client.waitTicks(3);

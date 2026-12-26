@@ -131,11 +131,31 @@ public final class FencingPass {
     private void measure(int hesitation){
         step(0,s(SALUTE,0,24),s(SALUTE,0,24));
         step(7,s(SALUTE.body(-22,2,0,-1,1,0),0,24),s(SALUTE.body(-16,2,0,-1,1,0),0,24));
-        step(9,s(a,line*3,26),s(b,line*2,25));
-        step(8+hesitation*3,s(a,7*line,29),s(b,5*line,27));
-        // Read the opponent's first movement. A quick tap on the blade
-        // or a change of guard is enough to draw out the other hand.
-        step(6,s(school.prepare,6*line,28),s(b,4*line,26));
+        // Circle in step, one side trades space for the first attack.
+        // The corners of the square are a retreat away from the line.
+        step(10,s(a,line*10,26),s(b,line*10,27));
+        switch(hesitation){
+            case 0 -> {
+                step(8,s(a,13*line,34),s(b,14*line,34));
+                step(7,s(school.prepare,8*line,30),s(b,5*line,27));
+            }
+            case 1 -> {
+                step(7,s(a,1*line,34),s(COVER,14*line,34));
+                step(6,s(DRAW,-6*line,31),s(ROOF,9*line,28));
+                step(5,s(school.prepare,-2*line,31),s(OPEN,7*line,28));
+            }
+            case 2 -> {
+                step(10,s(a,0,34),s(b,1,34));
+                step(6,s(a,-8*line,32),s(WIDE,-7*line,30));
+                step(6,s(school.prepare,-7*line,29),s(LEFT,-5*line,28));
+            }
+            default -> {
+                step(7,s(COIL,12*line,34),s(b,12*line,34));
+                hold(6);
+                step(5,s(READY,4*line,26),s(COVER,8*line,31));
+                step(5,s(school.prepare,-1,28),s(b,0,29));
+            }
+        }
         cross(6,s(school.blow,3*line,23),s(PARRY,2*line,25),9,23,-1);
         hold(2);
         lock(5,s(SWING,1,22),s(BRACE,0,25),6,28,-2);
@@ -218,12 +238,12 @@ public final class FencingPass {
      * moving between both blades through the change in knee height. */
     private void kneeling(){
         lock(7,s(DROP,0,19),s(KNEEL,1,24),-7,15,-1);
-        step(8,s(HIGH,1,23),s(SEATED,2,27));
+        step(8,s(HIGH,6,21),s(SEATED,-5,32));
         cross(7,s(DROP,1,22),s(KNEEL,2,24),5,21,-5);
         hold(4);
         lock(8,s(SWING,0,24),s(COVER,0,21),9,24,1);
         lock(5,s(OPEN,0,25),s(RISE,1,20),7,30,3);
-        step(9,s(STAGGER,4,29),s(LEFT,-2,24));
+        step(9,s(STAGGER,6,35),s(LEFT,-3,17));
     }
 
     private void sand(){
@@ -268,7 +288,7 @@ public final class FencingPass {
     }
 
     private void decide(){
-        step(8,s(a,1,25),s(b,-2,27));
+        step(8,s(a,-6,26),s(b,-6,27));
         step(7,s(leadWins?school.prepare:COIL,1,25),s(leadWins?BRACE:school.prepare,0,27));
         GuardPose counter=school.riposte==CHECK?PARRY:school.riposte;
         cross(6,s(leadWins?counter:COVER,2,21),s(leadWins?COVER:counter,1,23),
@@ -278,9 +298,9 @@ public final class FencingPass {
         // Control the last cut. The pupil under pressure yields with an
         // open hand, the stronger pupil checks the sword and salutes.
         var stop=READY.body(-10,21,2,-2,4,0).lead(3,-3,-5,24,14,8);
-        attack(6,s(leadWins?stop:STAGGER,3,leadWins?20:29),
-            s(leadWins?STAGGER:stop,3,leadWins?29:20),Cue.YIELD);
-        step(9,s(leadWins?stop:KNEEL,2,leadWins?23:31),s(leadWins?KNEEL:stop,1,leadWins?31:23));
+        attack(6,s(leadWins?stop:STAGGER,6,leadWins?18:34),
+            s(leadWins?STAGGER:stop,6,leadWins?34:18),Cue.YIELD);
+        step(9,s(leadWins?stop:KNEEL,10,leadWins?22:35),s(leadWins?KNEEL:stop,-6,leadWins?35:22));
         hold(8);
         step(10,s(leadWins?a:BREATHE,1,25),s(leadWins?BREATHE:b,0,26));
         key(14,s(SALUTE,0,24),s(SALUTE,0,24),Cue.RETURN,null);

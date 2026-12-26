@@ -126,22 +126,25 @@ final class MasterFlourish {
         int color=SILK[SchoolCadence.of(dev.wildercord.aura.world.MastersRules.schoolId(school)).ordinal()];
         sink.order(4).submitCustomGeometry(poses,RenderTypes.eyes(WHITE),(eye,buffer)->{
             var fx=new MasterFlourish(eye,buffer,new Matrix4f(),1,quiet?.45F:.92F);
-            float first=Math.max(0,1-t*.56F);
+            float first=Math.max(0,1-t*.39F);
             float fade=1-t/6;
             if(first>0){
-                fx.jewel(p,1.32F*first,3.43F*first,0xffffd5,.97F*first);
+                fx.jewel(p,2.5F*first,6.2F*first,0xffffd5,first);
+                fx.streak(new Vector3f(p).add(-1,-.72F,-8),p,.01F,1.32F*first,0xffffff,first);
+                fx.streak(p,new Vector3f(p).add(1,.72F,8),1.32F*first,.01F,0xffffff,first);
                 fx.streak(new Vector3f(p).add(-5,-1,-3),p,.01F,.37F,color,first);
                 fx.streak(p,new Vector3f(p).add(5,1,3),.37F,.01F,color,first);
             }
             int count=quiet?4:8+Math.round(5*power);
             for(int i=0;i<count;i++){
                 float angle=i*2.399963F+turn*.618F;
-                float speed=.6F+((i*3)%7)*.24F+power*.56F;
-                var v=new Vector3f(Mth.sin(angle)*speed,(i%3-1)*1.42F+.4F,Mth.cos(angle)*speed);
-                var head=new Vector3f(p).fma(t+.46F,v).add(0,-.17F*t*t,0);
+                float speed=1.14F+((i*3)%7)*.43F+power*.76F;
+                var v=new Vector3f(Mth.sin(angle)*speed,(i%3-1)*2.37F+.88F,Mth.cos(angle)*speed);
+                var head=new Vector3f(p).fma(t+.81F,v).add(0,-.17F*t*t,0);
                 var tail=new Vector3f(head).fma(-fade*1.71F,v);
-                fx.streak(head,tail,(.13F+.12F*power)*fade,.01F,
+                fx.streak(head,tail,(.30F+.22F*power)*fade,.01F,
                     i%3==0?0xffc26c:i%3==1?color:0xfffbe7,fade);
+                if(!quiet && i%2==0)fx.jewel(head,.46F*fade,.61F*fade,0xfffedd,fade);
             }
         });
     }
