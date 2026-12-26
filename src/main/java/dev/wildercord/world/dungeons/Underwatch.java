@@ -180,6 +180,13 @@ final class Underwatch {
             }
             p.put(x,3,z,CRIMSON_HYPHAE);
         }
+        // A pale cross in the ground picks out the recoverable skein
+        // even from the far side of the lair.
+        for(int s:new int[]{-1,1}){
+            p.put(22+s,3,48,LIGHT);
+            p.put(22+s*2,3,48,AMETHYST_BLOCK);
+            p.put(22,3,48+s,AMETHYST_BLOCK);
+        }
         for(int z:new int[]{14,22,26}){
             p.put(22,7,z,LIGHT);
             p.put(22,6,z,VIOLET);

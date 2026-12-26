@@ -150,19 +150,33 @@ public final class UnderwatchViewsTest extends BuildingGallery {
             hero.teleportTo(level,foot.x,foot.y,foot.z,java.util.Set.<Relative>of(),yaw,0,false);
         });
         client.waitTicks(8);
+        var forward=pos(x,0,z-4).subtract(pos(x,0,z-3));
+        var landing=pos(x,top,z-3);
+        float yaw=(float)Math.toDegrees(Math.atan2(-forward.x,forward.z));
+        boolean up=client.computeOnClient(mc->mc.options.keyUp.isDown());
+        boolean jump=client.computeOnClient(mc->mc.options.keyJump.isDown());
         try{
-            client.getInput().holdKey(o->o.keyUp);
-            client.getInput().holdKey(o->o.keyJump);
-            for(int k=0;k<38;k++){
-                client.waitTicks(7);
-                if(world.getServer().computeOnServer(s->s.getPlayerList().getPlayers().getFirst().getY())>=pos(x,top,z).y)break;
+            // Keep walking into the ladder until the player's body is over
+            // the landing, then release jump and let them come to rest.
+            for(int k=0;k<100;k++){
+                client.runOnClient(mc->{
+                    mc.player.setYRot(yaw);
+                    mc.player.setXRot(-25);
+                    mc.options.keyUp.setDown(true);
+                    mc.options.keyJump.setDown(true);
+                });
+                client.waitTicks(3);
+                var loc=world.getServer().computeOnServer(s->s.getPlayerList().getPlayers().getFirst().position());
+                var diff=loc.subtract(landing);
+                if(k%15==0)System.out.println("FOOTHOLD "+loc+" target="+landing+" up="+diff.y+" forward="+diff.dot(forward));
+                if(diff.y>=-.1 && diff.dot(forward)>.75)break;
             }
-            client.getInput().releaseKey(o->o.keyJump);
-            client.waitTicks(5);
+            client.runOnClient(mc->mc.options.keyJump.setDown(false));
+            client.waitTicks(3);
         }finally{
-            client.getInput().releaseKey(o->o.keyJump);
-            client.getInput().releaseKey(o->o.keyUp);
+            client.runOnClient(mc->{mc.options.keyUp.setDown(up);mc.options.keyJump.setDown(jump);});
         }
+        client.waitTicks(14);
         server(()->{
             var hero=level.getServer().getPlayerList().getPlayers().getFirst();
             double y=hero.getY()-pos(0,0,0).y;
