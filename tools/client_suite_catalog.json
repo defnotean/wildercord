@@ -653,6 +653,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.GateWalkTest"]
   },
+  "boulevard-walk": {
+    "description": "Walk the four new main roads, shop courts, balconies, boarding rooms and parade gate.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BoulevardWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -236,18 +236,19 @@ public final class OathholdPopulation {
 		for (int c = -896; c <= 896; c += 64) {
 			int ac = Math.abs(c);
 			if (ac < 268 || (ac >= 530 && ac <= 684)) continue;
+			int feet = ac % 48 == 0 ? 1 : 2;
 			if (minX <= 12 && maxX >= -12 && c >= minZ && c <= maxZ) {
 				int h = OathholdOrigin.hash(0, 31, c);
-				out.accept(new PlannedSpawn(-8, 2, c, h % 3 == 0
+				out.accept(new PlannedSpawn(-8, feet, c, h % 3 == 0
 					? OathholdCitizenRules.Archetype.STREET_SWEEPER : OathholdCitizenRules.Archetype.TOWNSFOLK, 12, 90.0F));
-				out.accept(new PlannedSpawn(8, 2, c, h % 4 == 0
+				out.accept(new PlannedSpawn(8, feet, c, h % 4 == 0
 					? OathholdCitizenRules.Archetype.CITY_WATCHMAN : OathholdCitizenRules.Archetype.NOBLE_PATRON, 12, -90.0F));
 			}
 			if (minZ <= 12 && maxZ >= -12 && c >= minX && c <= maxX && c < 490) {
 				int h = OathholdOrigin.hash(c, 33, 0);
-				out.accept(new PlannedSpawn(c, 2, -8, h % 3 == 0
+				out.accept(new PlannedSpawn(c, feet, -8, h % 3 == 0
 					? OathholdCitizenRules.Archetype.CITY_WATCHMAN : OathholdCitizenRules.Archetype.TOWNSFOLK, 12, 0.0F));
-				out.accept(new PlannedSpawn(c, 2, 8, h % 4 == 0
+				out.accept(new PlannedSpawn(c, feet, 8, h % 4 == 0
 					? OathholdCitizenRules.Archetype.STREET_SWEEPER : OathholdCitizenRules.Archetype.TOWNSFOLK, 12, 180.0F));
 			}
 		}
@@ -399,6 +400,11 @@ public final class OathholdPopulation {
 		}
 		if ((minX <= 30 && maxX >= -30) || (minZ <= 30 && maxZ >= -30)) {
 			for (var p : GateRoad.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
+		if ((minX <= 49 && maxX >= -49) || (minZ <= 49 && maxZ >= -49)) {
+			for (var p : Frontage.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
