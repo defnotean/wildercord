@@ -121,8 +121,8 @@ final class SovereignSteps {
                     if(k%2==0)p.put(x+k,17,z+s*4,WHITE_TULIP);
                 }
             }
-            base(p,x,17,z,3,1,2,PALE);
-            base(p,x,17,z,2,1,1,WATER);
+            base(p,x,17,z,3,3,2,PALE);
+            base(p,x,17,z,2,2,2,WATER);
             p.post(x,17,z,19,CHISELED_QUARTZ_BLOCK);
             p.put(x,20,z,SEA_LANTERN);
             p.put(x,21,z,LIGHTNING_ROD.waxed().unaffected());

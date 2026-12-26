@@ -13,10 +13,12 @@ import static net.minecraft.world.level.block.Blocks.*;
 abstract class OathholdWalk extends BuildingGallery {
     @Override protected int fieldOfView(){return 67;}
     @Override protected int distance(){return 11;}
-    @Override protected int delay(boolean initial){return initial?99:31;}
+    @Override protected int delay(boolean initial){return initial?174:43;}
 
     protected final void place(String title,int x0,int z0,int x1,int z1,Consumer<OathholdCanvas> block){
         square(title,1);
+        client.runOnClient(mc->mc.options.broadcastOptions());
+        client.waitTicks(4);
         server(()->{
             level.getServer().getPlayerList().setViewDistance(distance());
             level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(
@@ -33,6 +35,18 @@ abstract class OathholdWalk extends BuildingGallery {
                 block.accept(c);
             }
         });
+    }
+
+    protected final void loaded(int x,int y,int z){
+        var target=net.minecraft.core.BlockPos.containing(pos(x,y,z));
+        for(int turn=0;turn<24;turn++){
+            if(client.computeOnClient(mc->mc.level.hasChunkAt(target) && !mc.level.getBlockState(target).isAir())){
+                client.waitTicks(22);
+                return;
+            }
+            client.waitTicks(6);
+        }
+        throw new AssertionError("Missing district geometry at "+target);
     }
 
     protected final void highCity(OathholdCanvas c){
@@ -55,16 +69,19 @@ public final class SovereignWalkTest extends OathholdWalk {
                 check(y<=16 && !at(2,y,z).isAir() && at(2,y+2,z).isAir(),"route at z "+z+" y "+y);
             }
         });
-        view("sun",0,34,22,0,55,-90);
-        view("first",0,3,-13,0,32,-93);
+        view("sun",0,35,2,0,55,-90);
+        loaded(0,116,-132);
+        view("radiance",0,48,-1,0,59,-85);
+        view("first",0,4,-8,0,40,-93);
         view("vigils",2,19,-46,0,40,-78);
         view("profile",54,60,-31,0,40,-96);
         view("banquet",0,20,-97,0,33,-166);
+        loaded(0,46,-203);
         view("nave",1,22,-133,0,35,-190);
-        view("gallery",16,33,-128,-12,29,-150);
+        view("gallery",14,34,-128,-12,29,-150);
         view("seat",0,25,-176,0,32,-193);
         time(18000);
         view("night",0,30,-138,0,32,-188);
-        view("crown",0,57,9,0,58,-106);
+        view("crown",0,61,-21,0,68,-106);
     }
 }

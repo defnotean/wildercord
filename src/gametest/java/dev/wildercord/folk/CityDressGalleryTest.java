@@ -26,6 +26,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
 
     @Override protected void record(){
         square("city",86);
+        client.runOnClient(mc->mc.options.broadcastOptions());
         server(()->{
             level.getServer().getPlayerList().setViewDistance(distance());
             for(var job:Archetype.values()){
@@ -56,7 +57,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
             }
         });
         view("line",0,1.89,11,0,.95,0);
-        inspect();
+        inspect(world);
         for(int i=0;i<row.size();i+=4){
             var person=row.get(i);
             var x=person.x();
@@ -85,14 +86,27 @@ public final class CityDressGalleryTest extends BuildingGallery {
         if(wait>0)client.waitTicks(wait);
     }
 
-    private void inspect(){
-        client.runOnClient(mc->{
-            for(var model:row){
-                var e=mc.level.getEntity(model.network());
-                check(e instanceof OathholdCitizen,"client missing "+model);
-                match(model,(OathholdCitizen)e);
+    private void inspect(net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext session){
+        // Entity tracking can be shorter than terrain view distance. Check
+        // both halves of this 160-block street from their own midpoints.
+        for(int sign:new int[]{1,-1}){
+            session.getServer().runOnServer(s->s.getPlayerList().getPlayers().getFirst().teleportTo(
+                s.overworld(),sign*40.0,172,8,java.util.Set.of(),180,0,false));
+            client.waitTicks(26);
+            for(int turn=0;turn<8;turn++){
+                if(client.computeOnClient(mc->row.stream().filter(m->sign*m.x()>0)
+                    .allMatch(m->mc.level.getEntity(m.network()) instanceof OathholdCitizen)))break;
+                client.waitTicks(10);
             }
-        });
+            client.runOnClient(mc->{
+                for(var model:row){
+                    if(sign*model.x()<0)continue;
+                    var e=mc.level.getEntity(model.network());
+                    check(e instanceof OathholdCitizen,"client missing "+model);
+                    match(model,(OathholdCitizen)e);
+                }
+            });
+        }
     }
 
     private void match(Model m,OathholdCitizen e){
@@ -112,7 +126,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
                 return new Model(m.job(),m.cut(),m.skin(),m.style(),m.name(),m.id(),e.getId(),m.x());
             }));
             client.waitTicks(21);
-            inspect();
+            inspect(next);
             System.out.println("CITY TAILORS "+row.size()+" names, looks, palettes and jobs survived reload");
         }
     }
