@@ -110,10 +110,10 @@ public final class PilgrimRoadTest extends BuildingGallery {
             block(3,-2,9,LADDER);
             block(11,-2,15,LADDER);
         });
-        view("face",-17,7,14,7,9,12);
-        view("shoulder",36,21,-1,7,5,12);
-        view("return",17,14,46,7,6,12);
-        view("jump",7,3,9,7,2,15);
+        view("face",-26,8,10,7,11,12);
+        view("shoulder",38,26,-3,7,9,12);
+        view("return",22,15,48,7,10,12);
+        view("jump",7,5,8,7,0,14);
         mount("standingstones",new StandingStonesPiece(0,0,0,WEST),0);
         server(()->{
             block(10,1,10,LECTERN);
@@ -206,7 +206,7 @@ public final class PilgrimRoadTest extends BuildingGallery {
         });
         client.waitForScreen(ConversationScreen.class);
         client.waitTicks(4);
-        key(InputConstants.KEY_1+2);
+        key(InputConstants.KEY_1+1);
         String text=client.computeOnClient(mc->mc.gui.screen().getNarrationMessage().getString());
         check(text.contains(reply),"watch reply "+text);
         key(InputConstants.KEY_ESCAPE);

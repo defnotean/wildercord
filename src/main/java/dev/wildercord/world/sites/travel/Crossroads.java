@@ -423,14 +423,15 @@ final class Crossroads {
             int x=7+s*3;
             for(int t=-1;t<=1;t+=2){
                 int z=t<0?6:18,h=t<0?(s<0?13:11):s<0?13:7;
-                p.rib(x,h,z,x,h-5,z-2*t,DEEPSLATE_TILE_WALL);
-                p.rib(x,h-5,z-2*t,x,4,z-5*t,DEEPSLATE_TILE_WALL);
-                for(int i=1;i<=4;i++){
+                int last=h;
+                for(int i=1;i<=5;i++){
                     int b=z-i*t;
-                    int hi=i<3?h-i*2:h-5-(i-2)*(h-9)/3;
-                    p.post(x,2,b,Math.max(4,hi),IRON_CHAIN);
+                    int hi=4+(int)Math.round((h-4)*Math.pow(1-i*.2,1.6));
+                    p.post(x,hi,b,last,i==1||i==5?CHISELED_DEEPSLATE:POLISHED_DEEPSLATE);
+                    if(i<5)p.post(x,2,b,hi-1,IRON_CHAIN);
+                    else p.lamp(x,hi-1,b,2,false);
+                    last=hi;
                 }
-                p.lamp(x,3,z-5*t,2,false);
             }
         }
         p.post(4,8,18,13,STONE_BRICKS);
