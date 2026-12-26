@@ -1,0 +1,103 @@
+package dev.wildercord.world.sites;
+
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import dev.wildercord.world.sites.oathhold.OathholdInnerCore;
+import dev.wildercord.world.sites.oathhold.OathholdPopulation;
+import dev.wildercord.world.sites.oathhold.ShopRow;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.phys.AABB;
+
+import static net.minecraft.world.level.block.Blocks.*;
+
+public final class ShopWalkTest extends OathholdWalk {
+    private void book(int x,int y,int z,int n){
+        var b=level.getBlockEntity(BlockPos.containing(pos(x,y,z)));
+        check(b instanceof LecternBlockEntity,"book in place "+x);
+        var pages=((LecternBlockEntity)b).getBook().get(DataComponents.WRITTEN_BOOK_CONTENT);
+        check(pages!=null && pages.pages().size()==n,"pages "+x);
+    }
+
+
+    private int visits;
+    private void room(CityFootpath map,int x,int y,int z){
+        check(at(x,y,z).getBlock() instanceof BedBlock && at(x+1,y,z).getBlock() instanceof BedBlock,
+            "missing bed "+x+","+y+","+z);
+        map.near(x,y-1,z);
+        visits++;
+    }
+
+    private void trades(){
+        var path=new CityFootpath(level,169,-96,-31,128,94).from(0,0,-3);
+        int chests=0;
+        for(int i=0;i<9;i++){
+            int x=(i-4)*20,w=new int[]{5,7,8}[i%3],d=w==8?8:7,floors=2+i/2%3;
+            path.steps(x,0,-16);
+            path.steps(x,0,-16-d-1);
+            path.near(x+Math.min(3,w-3),0,-15);
+            for(int k=1;k<floors;k++)room(path,x+Math.min(4,w-3),1+k*5,-19);
+            if(w==8||w==7 && i%4==0){
+                int u=x+w-2,v=-14-d;
+                check(at(u,1,v).is(CHEST)&&at(u,2,v).isAir(),"stock "+i);
+                path.near(u,0,v);
+                chests++;
+            }
+        }
+        check(visits==16 && chests==4,"show street "+visits+" / "+chests);
+        room(path,49,6,75);
+        path.near(46,0,83);
+        book(46,1,83,2);
+        var stands=level.getEntitiesOfClass(ArmorStand.class,new AABB(pos(51,0,81),pos(53,4,83)));
+        check(!stands.isEmpty(),"iron display");
+        int n=0;
+        for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
+            int x=who.lx(),z=who.lz();
+            if(x<32||x>126||z<0||z>91)continue;
+            path.steps(x,who.ly()-1,z);
+            n++;
+        }
+        check(n>=10,"neighbours "+n);
+        var people=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(33,0,65),pos(60,18,91)));
+        check(people.size()>=2,"armorer and visitor");
+        System.out.println("SHOP HOUSES nine trades, "+visits+" beds, "+chests+" tills, "+n+" town posts, curios and armour");
+    }
+
+    @Override protected void record(){
+        place("shops",-98,-34,131,94,c->{
+            ShopRow.row(c);
+            if(c.clipMinLx()>=32 && c.clipMinLz()>=0){
+                OathholdInnerCore.build(c);
+                OathholdPopulation.build(c);
+            }
+        });
+        server(this::trades);
+        view("street",-70,16,23,-48,11,-15);
+        loaded(-80,5,-16);
+        view("signs",-69,8,9,-12,9,-10);
+        String[] titles={"bread","cloth","roots","smith","timber","maps","fish","coins","curios"};
+        for(int i=0;i<9;i++){
+            int x=(i-4)*20;
+            view(titles[i],x-4,10,9,x+1,11,-12);
+            view(titles[i]+"_trade",x,3,-12,x+4,2,-16);
+        }
+        view("stair",-46,3,-12,-46,8,-19);
+        view("hearth",-39,3,-17,-36,2,-23);
+        view("upper",-40,8,-16,-36,7,-20);
+        view("rafters",-42,9,-13,-35,6,-19);
+        view("passage",113,4,32,36,7,32);
+        view("shops",59,13,97,45,10,77);
+        view("iron",44,3,84,52,3,82);
+        view("curator",50,4,86,43,3,80);
+        view("mezzanine",42,3,86,48,7,75);
+        view("house",43,8,76,51,7,75);
+        view("bridge",60,28,11,52,11,39);
+        view("blocks",99,48,8,60,3,35);
+        time(18000);
+        view("oils",-47,8,4,-59,10,-13);
+        view("tally",62,6,5,41,8,-14);
+        view("uncollected",45,3,87,51,4,79);
+    }
+}

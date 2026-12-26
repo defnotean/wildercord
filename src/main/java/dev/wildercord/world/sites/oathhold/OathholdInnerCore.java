@@ -156,6 +156,10 @@ public final class OathholdInnerCore {
 						false, OathholdBuildings.Theme.CITADEL, false, 777);
 					OathholdStreetscape.hedgePlanter(c, 57, 0, 68, 61, 88);
 					OathholdStreetscape.patioTable(c, 58, 1, 78, Blocks.CARPET.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
+					c.lecternBook(46, 1, 83, Direction.WEST, "Uncollected Arms", "Canal Curios", List.of(
+						"One breastplate, four greaves, a dented helm and a very fine pair of gloves, all taken from a boat called the Stone Loach.",
+						"The knight who came for them took away only the gloves. His new job is pulling a ferry rope. He says the rest may wait until the river freezes."
+					));
 					if (c.inClip(52, 1, 82)) {
 						ArmorStand stand = EntityTypes.ARMOR_STAND.create(c.level().getLevel(), EntitySpawnReason.STRUCTURE);
 						if (stand != null) {
@@ -171,30 +175,7 @@ public final class OathholdInnerCore {
 				}
 				if (overlapsInnerLandmark(x0, z0, x1, z1)) continue;
 
-				int h = OathholdCanvas.hash(gx, 11, gz);
-				OathholdStreetscape.ornateStreetLamp(c, gx + 16, 1, gz + 1, false);
-				OathholdStreetscape.parkBench(c, gx + 12, 1, gz + 1, Direction.SOUTH);
-				OathholdStreetscape.cargoCluster(c, gx + 20, 1, gz + 1, h);
-
-				if (h < 20) {
-					OathholdStreetscape.treePlanter(c, gx + 16, 0, gz + 16, h < 10);
-					c.fill(gx + 14, 1, gz + 8, gx + 18, 1, gz + 10, OathholdCanvas.STONE_BRICKS);
-					c.set(gx + 16, 1, gz + 9, OathholdCanvas.WATER);
-					OathholdStreetscape.patioTable(c, gx + 9, 1, gz + 16,
-						Blocks.CARPET.yellow().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-					OathholdStreetscape.parkBench(c, gx + 22, 1, gz + 16, Direction.WEST);
-				} else {
-					buildMedievalBuilding(c, x0, z0, gx + 14, gz + 14, 2 + (h % 2),
-						h < 50 ? Blocks.SPRUCE_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS,
-						h < 50 ? Blocks.SPRUCE_SLAB : Blocks.DEEPSLATE_TILE_SLAB,
-						h % 7 == 0, gx * 31 + gz);
-					buildMedievalBuilding(c, gx + 17, z0, x1, gz + 14, 2 + ((h + 1) % 2),
-						h < 65 ? Blocks.DEEPSLATE_TILE_STAIRS : Blocks.CUT_COPPER_STAIRS.waxed().weathered(),
-						h < 65 ? Blocks.DEEPSLATE_TILE_SLAB : Blocks.CUT_COPPER_SLAB.waxed().weathered(),
-						false, gx * 37 + gz);
-					buildMedievalBuilding(c, x0, gz + 17, x1, z1, 2 + ((h + 2) % 2),
-						Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, h % 5 == 0, gx * 41 + gz);
-				}
+				LowerHouses.block(c, gx, gz, OathholdCanvas.hash(gx, 11, gz));
 			}
 		}
 	}

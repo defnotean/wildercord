@@ -99,6 +99,7 @@
       "dev.wildercord.world.sites.MerchantWalkTest",
       "dev.wildercord.world.sites.FoundryWalkTest",
       "dev.wildercord.world.sites.CanalWalkTest",
+      "dev.wildercord.world.sites.ShopWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

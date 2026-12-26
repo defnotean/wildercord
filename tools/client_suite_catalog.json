@@ -539,6 +539,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CanalWalkTest"]
   },
+  "shop-walk": {
+    "description": "Visit nine working shopfronts, furnished upper floors, the armorer and the canal loft",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ShopWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
