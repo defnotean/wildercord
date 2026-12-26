@@ -30,6 +30,7 @@ final class SchoolPlan {
             case "stone","iron" -> QuarryPalace.raise(plan,school.equals("iron"));
             case "rime","tide" -> WaterPalace.raise(plan,school.equals("tide"));
             case "verdant","venom" -> GrovePalace.raise(plan,school.equals("venom"));
+            case "dune","hourglass" -> DesertPalace.raise(plan,school.equals("hourglass"));
             default -> throw new IllegalArgumentException(school);
         }
         return plan.freeze();

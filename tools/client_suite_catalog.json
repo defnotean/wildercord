@@ -365,6 +365,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.GroveCourtGalleryTest"]
   },
+  "sand-courts": {
+    "description": "Inspect the Dune sun and Hourglass clock along the approach. Check the notes and reward vault at both sundials.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SundialGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

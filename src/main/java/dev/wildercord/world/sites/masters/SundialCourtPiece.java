@@ -119,6 +119,28 @@ public final class SundialCourtPiece extends MasterSitePiece {
 		target(level, bb, 4, 1, 12, post); target(level, bb, 14, 1, 12, post);
 		lectern(level, bb, 6, 1, 6);
 		chest(level, bb, 12, 1, 5, MasterSites.supplies(site()), Direction.SOUTH, 1);
+		// The two gnomons cast the same line on the floor, but one
+		// wears a winged disc and the other carries a glass escapement.
+		var p = craft(level, bb);
+		for(int j=3;j<12;j+=3) p.put(9,j,9,alt ? Blocks.CUT_COPPER.waxed().oxidized() : Blocks.LAPIS_BLOCK);
+		p.put(9,13,9,Blocks.GOLD_BLOCK);
+		p.put(9,14,9,Blocks.OCHRE_FROGLIGHT);
+		p.panel(7,12,8,new Block[]{alt ? Blocks.DARK_PRISMARINE : Blocks.LAPIS_BLOCK,
+				Blocks.GOLD_BLOCK,Blocks.OCHRE_FROGLIGHT,Blocks.GLASS},
+			alt ? new String[]{"11111"," 323 ","  2  "," 323 ","11111"} :
+				new String[]{"  1  ","01110","11211"," 010 ","  1  "});
+		for(int side:new int[]{1,-1}){
+			int x=9+side*4;
+			p.box(x-1,11,14,x+1,11,16,alt ? Blocks.DARK_PRISMARINE : Blocks.LAPIS_BLOCK);
+			p.post(x,12,15,14,alt ? Blocks.CUT_COPPER.waxed().oxidized() : Blocks.SMOOTH_SANDSTONE);
+			p.put(x,14,15,Blocks.GOLD_BLOCK);
+			p.put(x,15,15,Blocks.OCHRE_FROGLIGHT);
+			for (int j=3;j<=9;j++)p.put(x+side*2,j,14,j%3==0 ? Blocks.GOLD_BLOCK :
+					alt ? Blocks.POLISHED_DEEPSLATE : Blocks.RED_SANDSTONE);
+		}
+		p.panel(7,10,13,new Block[]{Blocks.GOLD_BLOCK,Blocks.CUT_COPPER.waxed().exposed(),
+				Blocks.OCHRE_FROGLIGHT,alt ? Blocks.DARK_PRISMARINE : Blocks.LAPIS_BLOCK},
+			" 000 ","03330","03230","03330"," 000 ");
 	}
 
 	/** A course of stairs round a rectangle at {@code y}, each rising toward its middle, corners solid. */

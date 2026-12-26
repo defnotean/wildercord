@@ -44,7 +44,7 @@ public final class MasterSites {
 		Sites.register("master_quarry_hall", c -> SchoolLocation.locate(c, QuarryHallPiece::new));
 		Sites.register("master_waterfall_shrine", c -> SchoolLocation.locate(c, WaterfallShrinePiece::new));
 		Sites.register("master_root_temple", c -> SchoolLocation.locate(c, RootTemplePiece::new));
-		Sites.register("master_sundial_court", c -> MasterSitePiece.onGround(c, SundialCourtPiece::new, 3));
+		Sites.register("master_sundial_court", c -> SchoolLocation.locate(c, SundialCourtPiece::new));
 		Sites.register("master_star_terrace", c -> MasterSitePiece.onGround(c, StarTerracePiece::new, 3));
 		Sites.register("master_resonance_chamber", ResonanceChamberPiece::locate);
 	}
