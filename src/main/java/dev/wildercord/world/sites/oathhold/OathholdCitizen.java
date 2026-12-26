@@ -81,6 +81,7 @@ public class OathholdCitizen extends WanderingTrader {
 	private @Nullable BlockPos repairTargetPos;
 	private @Nullable UUID pursuitTargetId;
 	private int dialogueIndex;
+	private Frontage.@Nullable Shop stall;
 
 	public OathholdCitizen(EntityType<? extends WanderingTrader> type, Level level) {
 		super(type, level);
@@ -180,6 +181,7 @@ public class OathholdCitizen extends WanderingTrader {
 		this.entityData.set(DATA_ARCHETYPE, archetype.ordinal());
 		this.entityData.set(DATA_SKIN_TONE, id.skinTone());
 		this.givenName = id.givenName();
+		stall = Frontage.counter(lx, ly, lz, archetype);
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
 		this.homeX = worldHome.getX();
 		this.homeY = worldHome.getY();
@@ -293,7 +295,7 @@ public class OathholdCitizen extends WanderingTrader {
 
 		if (role.merchant && !isTrading()) {
 			OathholdQuestRules.Rank rank = OathholdQuests.rank(server);
-			this.offers = buildOffers(role, rank);
+			this.offers = localOffers(rank);
 			server.sendOverlayMessage(Component.literal(givenName + " — " + role.title + " (Guild Rank " + rank.name() + " Rates)")
 				.withStyle(ChatFormatting.GOLD));
 			return super.mobInteract(player, hand);
@@ -303,6 +305,29 @@ public class OathholdCitizen extends WanderingTrader {
 		server.sendSystemMessage(Component.literal("[" + givenName + " — " + role.title + "] " + line).withStyle(ChatFormatting.WHITE));
 		level().playSound(null, blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 0.7F, 1.05F);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** A visitor can buy the actual piece on display at either counter.
+	 * Retain the profession's inventory and rank discount. */
+	public MerchantOffers localOffers(OathholdQuestRules.Rank rank) {
+		MerchantOffers list = buildOffers(archetype(), rank);
+		if (stall == null || stall.office != archetype()) return list;
+		Item sample = CounterSample.item(stall);
+		for (int i = 0; i < list.size(); i++) {
+			if (list.get(i).getResult().is(sample)) {
+				if (i != 0) list.addFirst(list.remove(i));
+				return list;
+			}
+		}
+		switch (stall) {
+			case DYE -> sell(list, rank, 2, new ItemStack(Items.DYE.magenta(), 5));
+			case BOWS -> sell(list, rank, 4, new ItemStack(Items.BOW));
+			case QUILL -> sell(list, rank, 3, new ItemStack(Items.WRITABLE_BOOK));
+			case CHARTS -> sell(list, rank, 5, new ItemStack(Items.COMPASS));
+			default -> { return list; }
+		}
+		list.addFirst(list.removeLast());
+		return list;
 	}
 
 	/** Builds rank-discounted trades tailored to each merchant profession. */
@@ -421,6 +446,7 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putInt("SkinTone", skinTone());
 		output.putInt("CityDress", style());
 		output.putString("GivenName", givenName);
+		if (stall != null) output.putString("ShopCounter", stall.name());
 		output.putBoolean("HasHome", hasHome);
 		output.putInt("HomeX", homeX);
 		output.putInt("HomeY", homeY);
@@ -436,6 +462,11 @@ public class OathholdCitizen extends WanderingTrader {
 		entityData.set(DATA_ARCHETYPE, role.ordinal());
 		entityData.set(DATA_SKIN_TONE, input.getIntOr("SkinTone", 0));
 		givenName = input.getStringOr("GivenName", "Citizen");
+		stall = null;
+		String craft = input.getStringOr("ShopCounter", "");
+		for (var s : Frontage.Shop.values()) {
+			if (s.name().equals(craft) && s.office == role) stall = s;
+		}
 		hasHome = input.getBooleanOr("HasHome", false);
 		homeX = input.getIntOr("HomeX", 0);
 		homeY = input.getIntOr("HomeY", 64);

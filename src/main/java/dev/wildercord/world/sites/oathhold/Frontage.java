@@ -38,6 +38,15 @@ final class Frontage {
     static final List<Lot> LOTS=lots();
     static final List<PlannedSpawn> ALL=posts();
 
+    static Shop counter(int x,int y,int z,Archetype work){
+        if(y!=2 || Math.min(Math.abs(x),Math.abs(z))>24)return null;
+        for(var h:LOTS){
+            if(h.shop.office!=work)continue;
+            if((x==h.x(4,2) && z==h.z(4,2)) || (x==h.x(4,17) && z==h.z(4,17)))return h.shop;
+        }
+        return null;
+    }
+
     private static List<Lot> lots(){
         List<Lot> plots=new ArrayList<>();
         // Stagger the courts and tall houses across the street. The
@@ -66,10 +75,26 @@ final class Frontage {
             people.add(h.station(4,1,2,h.shop.office,3,0));
             people.add(h.station(-2,1,13,TOWNSFOLK,6,155));
             if(h.court()){
-                people.add(h.station(h.road==GateRoad.EAST?-1:-4,1,-6,h.road==GateRoad.WEST?ARENA_PROMOTER:TOWNSFOLK,4,36));
+                people.add(h.station(h.road==GateRoad.EAST?-1:-4,1,-6,h.road==GateRoad.WEST?CARPENTER_MASON:TOWNSFOLK,4,36));
             }else{
                 people.add(h.station(1,9,h.sill()+1,h.shop==Shop.SILK?NOBLE_PATRON:TOWNSFOLK,4,0));
                 if(h.floors()==3)people.add(h.station(-1,17,3,h.shop.office,4,75));
+            }
+        }
+        // Keep the old roll in its original order when adding the
+        // hawkers at the curb, the stage players and their audience.
+        for(var h:LOTS){
+            people.add(h.station(4,1,17,h.shop.office,4,-27));
+            if(h.cut%2==0)people.add(h.station(-3,1,18,h.cut==4?NOBLE_PATRON:TOWNSFOLK,6,92));
+        }
+        for(var r:GateRoad.values()){
+            people.add(new PlannedSpawn(r.x(-17,268),2,r.z(-17,268),TOWNSFOLK,4,r.yaw()-90));
+            people.add(new PlannedSpawn(r.x(16,270),2,r.z(16,270),TOWNSFOLK,5,r.yaw()+120));
+            if(r==GateRoad.EAST)continue;
+            for(int t:new int[]{-1,1}){
+                people.add(new PlannedSpawn(r.x(29*t,704),4,r.z(29*t,704),TOWNSFOLK,2,r.yaw()+90*t));
+                people.add(new PlannedSpawn(r.x(21*t,708),2,r.z(21*t,708),TOWNSFOLK,4,r.yaw()-90*t));
+                people.add(new PlannedSpawn(r.x(24*t,921),2,r.z(24*t,921),CARPENTER_MASON,4,r.yaw()));
             }
         }
         return List.copyOf(people);

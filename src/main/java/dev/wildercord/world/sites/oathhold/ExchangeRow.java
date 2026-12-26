@@ -45,6 +45,101 @@ final class ExchangeRow {
             for(int i=0;i<h.floors()-1;i++)staircase(p.facade(0,1+8*i,0,SOUTH),f);
         }
         ShopGoods.stock(p,h,f);
+        pavement(p,h,f);
+    }
+
+    private static void pavement(Stonework p,Lot h,Livery f){
+        // The sample sits on this desk at eye level from the street.
+        p.across(4,2,16,7,STRIPPED_SPRUCE_LOG);
+        p.put(4,2,16,f.drape());
+        p.put(7,2,16,f.post());
+        p.put(7,3,16,h.cut()%2==0?LANTERN:POTTED_RED_TULIP);
+        p.put(6,2,16,f.drape());
+        int x=-5;
+        switch(h.road()){
+            case SOUTH -> {
+                for(int i=-7;i<=-4;i++){
+                    p.put(i,2,17,MOSS_BLOCK);
+                    p.put(i,3,17,i%2==0?ALLIUM:WHITE_TULIP);
+                }
+                p.put(-6,3,17,FLOWERING_AZALEA);
+                p.put(-4,2,16,f.belt());
+                p.put(-4,3,16,LANTERN);
+            }
+            case WEST -> {
+                p.put(-6,2,17,ANVIL);
+                p.put(-5,2,17,SPRUCE_PLANKS);
+                if(h.cut()%2==0){
+                    p.put(-5,3,17,GRINDSTONE);
+                    p.put(-4,2,17,WATER_CAULDRON);
+                }else{
+                    p.put(-5,3,17,LANTERN);
+                    p.put(-4,2,17,SMITHING_TABLE);
+                }
+                p.put(-7,2,17,COAL_BLOCK);
+            }
+            case NORTH -> {
+                p.post(x-1,2,17,3,BOOKSHELF);
+                p.put(x-1,4,17,LANTERN);
+                p.put(x,2,17,LECTERN);
+                p.put(x+1,2,17,MOSS_BLOCK);
+                p.put(x+1,3,17,ALLIUM);
+                p.put(x-2,2,17,MOSS_BLOCK);
+                p.put(x-2,3,17,FLOWERING_AZALEA);
+            }
+            case EAST -> {
+                p.across(-7,2,17,-4,BARREL);
+                p.put(-6,3,17,PACKED_ICE);
+                p.put(-7,3,17,SPONGE);
+                p.put(-4,3,17,LANTERN);
+                p.put(-5,3,17,cargo(SEA_PICKLE));
+            }
+        }
+        // Dress the corners where the cross street looks along a
+        // side wall. Keep the central carriageway untouched.
+        if(h.court())return;
+        for(int t:SIDES){
+            int n=h.middle()%48-24;
+            if(n*t*h.hand()<0)continue;
+            var a=p.facade(t*8,0,0,t<0?WEST:EAST);
+            int high=8*h.floors()+1;
+            for(int side:SIDES){
+                int sx=side*7;
+                a.post(sx,2,1,high,f.post());
+                a.put(sx,2,1,LOW);
+                a.put(sx,3,1,f.belt());
+                for(int y=9;y<=high;y+=8){
+                    a.across(side*5-1,y,1,side*5+1,f.belt());
+                    a.across(side*5-1,y+1,1,side*5+1,MOSS_BLOCK);
+                    for(int x0=-1;x0<=1;x0++)a.put(side*5+x0,y+2,1,x0==0?CORNFLOWER:WHITE_TULIP);
+                    a.corbel(sx,y-2,2,f.stair(),NORTH);
+                    a.lamp(sx,y-3,2,1,false);
+                    a.put(sx,y-1,1,GOLD);
+                    a.put(sx,y,1,f.belt());
+                }
+                for(int y=4;y<high;y+=8){
+                    a.post(3*side,y-1,1,y+3,f.post());
+                    a.corbel(4*side,y+3,1,f.stair(),side<0?EAST:WEST);
+                    a.corbel(6*side,y+3,1,f.stair(),side<0?WEST:EAST);
+                }
+                a.put(side*6,2,1,MOSS_BLOCK);
+                a.put(side*6,3,1,FLOWERING_AZALEA);
+                a.put(side*5,2,1,BARREL);
+                a.put(side*5,3,1,side>0?LANTERN:POTTED_POPPY);
+            }
+            a.post(0,2,1,high,f.post());
+            a.across(-7,high,1,7,f.post());
+            banner(a,0,high-2,2,2,10,f.drape());
+            for(int j=0;j<3;j++){
+                a.across(-2,8-j,1+j,2,j%2==0?f.drape():WOOL.white());
+                a.put(-2,7-j,1+j,f.drape());
+                a.put(2,7-j,1+j,f.drape());
+            }
+            a.across(-2,2,1,2,SPRUCE_PLANKS);
+            a.put(0,3,1,LANTERN);
+            a.put(-2,3,1,POTTED_FERN);
+            a.put(2,3,1,POTTED_ORANGE_TULIP);
+        }
     }
 
     private static void wall(Stonework a,int r,int floor,Livery f,boolean face,boolean end,int d){

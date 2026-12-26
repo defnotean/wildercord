@@ -43,7 +43,18 @@ class BoulevardsTest {
             for(var h:Frontage.LOTS){
                 if(h.road()!=r)continue;
                 shops.add(h.shop());
-                clear(p,h.x(4,2),1,h.z(4,2));
+                var role=h.shop().office;
+                for(int v:new int[]{2,17}){
+                    assertEquals(h.shop(),Frontage.counter(h.x(4,v),2,h.z(4,v),role));
+                    assertNull(Frontage.counter(h.x(4,v),2,h.z(4,v),OathholdCitizenRules.Archetype.TOWNSFOLK));
+                    assertNull(Frontage.counter(h.x(4,v),10,h.z(4,v),role));
+                    clear(p,h.x(4,v),1,h.z(4,v));
+                }
+                assertTrue(p.at(h.x(5,16),2,h.z(5,16)).isSolidRender());
+                for(int y=3;y<=4;y++){
+                    var item=p.at(h.x(5,16),y,h.z(5,16));
+                    assertTrue(item==null || item.isAir());
+                }
                 clear(p,h.x(-2,13),1,h.z(-2,13));
                 if(h.court()){
                     int x=r==GateRoad.EAST?-1:-4;

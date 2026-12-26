@@ -72,7 +72,9 @@ final class Boulevards {
                 else if(d!=704)c.spawnMob(r.x(-4,d),1,r.z(-4,d),AuraWorld.OATHBOUND_BASTION,r.yaw(),true);
             }
             for(var h:Frontage.LOTS){
-                if(h.road()!=r || h.court())continue;
+                if(h.road()!=r)continue;
+                CounterSample.set(c,h);
+                if(h.court())continue;
                 var back=h.hand()>0?r.face.getCounterClockWise():r.face.getClockWise();
                 for(int j=1;j<h.floors();j++){
                     int x=h.x(4,-5),z=h.z(4,-5);

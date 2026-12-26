@@ -65,6 +65,27 @@ public final class BoulevardWalkTest extends FleetWalk {
             var crowd=level.getEntitiesOfClass(OathholdCitizen.class,
                 new AABB(pos(minX,0,minZ),pos(maxX,33,maxZ)));
             check(crowd.size()>=n-1 && upper>=5 && beds>=5,"residents "+crowd.size()+"/"+n+" upstairs "+upper+" beds "+beds);
+            var samples=level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+                new AABB(pos(minX,1,minZ),pos(maxX,6,maxZ)),e->e.entityTags().contains("wildercord.sample"));
+            int verified=0;
+            var wares=new java.util.HashSet<net.minecraft.world.item.Item>();
+            for(var sample:samples){
+                int v=sample.getBlockX()*out.getStepX()+sample.getBlockZ()*out.getStepZ();
+                if(v<start+3 || v>end-3)continue;
+                var item=sample.getSlot(0).get();
+                check(!item.isEmpty(),"sample on desk");
+                var merchant=crowd.stream().filter(npc->npc.archetype().merchant && npc.distanceToSqr(sample)<20)
+                    .filter(npc->npc.localOffers(OathholdQuestRules.Rank.F).getFirst().getResult().is(item.getItem()))
+                    .findFirst().orElseThrow(()->new AssertionError("no seller for "+item+" "+sample.blockPosition()));
+                var first=merchant.localOffers(OathholdQuestRules.Rank.F).getFirst();
+                var last=merchant.localOffers(OathholdQuestRules.Rank.S).getFirst();
+                check(last.getResult().is(item.getItem()),"same sample at final rank");
+                check(last.getCostA().getCount()==Math.max(1,first.getCostA().getCount()-3),"discount "+item);
+                wares.add(item.getItem());
+                verified++;
+            }
+            check(verified>=12 && wares.size()==4,"specialists "+verified+" goods "+wares);
+            System.out.println("COUNTERS "+name+" "+verified+" "+wares);
             System.out.println("SHOPFRONTS "+name+" "+n+" upstairs "+upper+" beds "+beds);
         });
     }
@@ -77,6 +98,8 @@ public final class BoulevardWalkTest extends FleetWalk {
         look("shop",-6,4,288,-14,6,302);
         look("awning",6,4,306,18,5,304);
         look("pass",2,5,333,-3,12,285);
+        look("desk",-6,4,301,-12,3,296);
+        look("facade",7,7,284,-23,9,296);
         look("across",3,13,319,-20,14,307);
         look("crest",0,13,287,0,22,224);
         look("rose",9,5,258,26,5,269);
@@ -104,7 +127,7 @@ public final class BoulevardWalkTest extends FleetWalk {
         passage("fairwind",Direction.EAST);
         streets("paradegate",Direction.SOUTH,660,865);
         look("arch",3,9,748,0,15,704);
-        look("stage",-3,5,695,-26,6,704);
+        look("stage",-19,5,699,-29,6,704);
         look("gate",2,4,677,0,17,704);
         look("back",0,6,754,3,18,801);
     }
