@@ -503,6 +503,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.dungeons.TollViewsTest"]
   },
+  "court-histories": {
+    "description": "Three circles of witnesses, a lasting decision, its fencing recital and the remaining accounts after a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.CourtVoicesTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

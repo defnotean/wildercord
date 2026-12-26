@@ -32,6 +32,14 @@ Schools appear in newly generated terrain. Old halls retain their original layou
 
 Look at the blade as well as the stance when you return to a practice session. Better students carry more elaborate steel, commit to the cut faster and leave a stronger trace in the air. Ask a platform fighter how a bout went to hear the score.
 
+## Three sides to a story
+
+Choose **This school** and look for a story title. Try *The cold kiln* at Ember or *The third voice* at Echo. Everyone on the roll remembers something different. Choose **Who else was there?** to get a name and see how many people you've heard.
+
+Listen to a student or outer disciple, an intermediate or inner disciple and one member of staff. Any order works. You can now answer the school's question. Preview either answer to see the name of the sword form that comes with it. **Let me think** takes you back. **Give my answer** makes your decision final for your character at this hall. Look in your journal for the result.
+
+Ask a free pupil about the story again and pick **Teach me the form**. They will show you the three cuts your answer inspired. Watch their shoulders and listen for the chime. This lesson shares the daily practice reward with ordinary sparring. There is one more piece of the story under **Who else was there?** after you've heard all 21 accounts.
+
 ## Making school tiles
 
 To make eight tiles, put a brick in each corner of the crafting grid and terracotta on each side. Put dye in the middle. Yellow makes Sunleaf, white makes Moonpearl, blue makes Star Map, red makes Cinnabar, lime makes Jade Curl and black makes Stormgilt. Use a pickaxe to take a tile home. The coloured bands are fired pottery and drop intact.

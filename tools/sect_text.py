@@ -1,4 +1,5 @@
 """Address, rank and unprompted topics in the residential courts."""
+import court_history
 import sect_letters
 import sect_visits
 import sect_dialogue
@@ -33,6 +34,7 @@ WORDS=(
      "My students can tell who’s coming by the sound of a scabbard on the steps.")
 )
 LANG={
+    **court_history.LANG,
     **sect_letters.LANG,
     **sect_visits.LANG,
     **sect_dialogue.LANG,

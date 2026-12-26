@@ -58,6 +58,7 @@ public record SectVoice(SectMember student) implements Speaker {
         if(route>=dev.wildercord.lore.RoadLetters.POST)
             return dev.wildercord.lore.RoadLetters.read(guest,student,route,
                 ()->Friendship.record(guest,student,Friendship.Part.LETTER,16,0));
+        if(student.resident() && CourtStory.accepts(route))return new CourtStory(guest,student).reply(route);
         if(route>=SectVisits.COMPANY)return new SectVisits(student,guest,book).choose(route);
         if(route==YES || route==NO)Friendship.record(guest,student,Friendship.Part.STORY,11,0);
         var page=page(route,book);
@@ -91,8 +92,10 @@ public record SectVoice(SectMember student) implements Speaker {
             case FRIEND -> new Page(mine("friend"),0,met>=YES?button("heard",RESPONSE):talk,today,back);
             case RESPONSE -> new Page(text(friend.rig()+(met==YES?".report_a":".report_b"),
                 friend.nameIn(student.campus())),0,talk,back);
-            case TODAY -> new Page(current(plan),0,talk,about,back);
-            case SCHOOL -> new Page(text("home."+house()),0,button("duel",TRIAL),today,back);
+            case TODAY -> student.resident()?new Page(current(plan),0,talk,about,CourtStory.topic(house()),back):
+                new Page(current(plan),0,talk,about,back);
+            case SCHOOL -> new Page(text("home."+house()),0,button("duel",TRIAL),
+                student.resident()?CourtStory.topic(house()):today,back);
             case TRIAL -> new Page(text("trial"),0,local,back);
             default -> {
                 var welcome=mine(step==0?"hello":step<YES?"again":step==YES?"later_a":"later_b");

@@ -132,7 +132,8 @@ public final class RoadForm {
             case RIPOSTE -> -2;
             default -> 0;
         };
-        int wind=cut==Cut.WAVE?Math.max(4,wave):Math.max(7,base+extra);
+        // Even a fifth-level partner leaves a readable wind-up on their riposte.
+        int wind=cut==Cut.WAVE?Math.max(4,wave):Math.max(actor.practice()?14:7,base+extra);
         int reach=heavy?4:3;
         launch=wind;
         contact=wind+reach;
@@ -154,7 +155,12 @@ public final class RoadForm {
             case BAIT -> {load=COIL;hit=DRIVE;end=FLICK;push=8;read=HIGH;bank=3;}
             case SNARE -> {load=AXE;hit=CHOP.lead(-3,-2,-6,0,7,26);end=LOW;push=7;slide=-4;bank=3;read=CHECK;}
             case BELL -> {load=LEFT;hit=FLICK;end=HIGH;push=7;bank=-2;read=KNEEL;}
-            case RUSH -> {load=hook?AXE:SINK;hit=hook?CHOP:FLICK;end=hook?DOWN:LIFT;push=11;read=CROUCH;slide=-1;bank=6;}
+            case RUSH -> {
+                load=hook?AXE:SINK;hit=hook?CHOP:FLICK;end=hook?DOWN:LIFT;push=11;
+                // A raised wrist clears the long quillons on the way into the low guard.
+                read=actor.practice()?CROUCH.lead(5,-2,-3,56,41,43):CROUCH;
+                slide=-1;bank=6;
+            }
             case RIPOSTE -> {load=CATCH;hit=DRIVE;end=PAST;push=8;read=actor.guard();bank=-4;}
             case WAVE -> {load=crown?HILT:family.prepare;hit=CROSSING;end=crown?DOWN:family.follow;}
             default -> throw new AssertionError(cut);

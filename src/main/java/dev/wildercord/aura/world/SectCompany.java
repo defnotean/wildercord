@@ -13,7 +13,7 @@ import net.minecraft.sounds.SoundSource;
  * Only settled memories persist. Nothing here can hit a bystander,
  * spend durability or draw a creature away from home after logout. */
 public final class SectCompany {
-    public enum Activity {WALK, PRACTICE}
+    public enum Activity {WALK, PRACTICE, RECITAL}
     private static final int LESSON=1<<29;
     private static final RoadForm.Cut[] MOVES=RoadForm.Cut.values();
     private Activity job;
@@ -23,6 +23,7 @@ public final class SectCompany {
     private boolean crouched,parried,struck;
     private float yaw;
     private RoadForm form;
+    private java.util.List<RoadForm.Cut> sequence;
     private double distance;
     private net.minecraft.world.phys.Vec3 prior;
     private int line,eating;
@@ -57,7 +58,12 @@ public final class SectCompany {
         };
     }
     boolean reserve(SectMember m,ServerPlayer p,Activity kind){
-        if(busy() || !free(m) || kind==Activity.PRACTICE && !m.rank().sword())return false;
+        if(busy() || !free(m) || kind!=Activity.WALK && !m.rank().sword())return false;
+        if(kind==Activity.RECITAL){
+            int ending=CourtHistories.read(p,m).ending();
+            if(ending<1)return false;
+            sequence=CourtLesson.of(m.school()).form(ending);
+        }else sequence=null;
         guest=p;
         job=kind;
         score=round=line=0;
@@ -88,6 +94,7 @@ public final class SectCompany {
         guest=null;
         job=null;
         form=null;
+        sequence=null;
         begin=turn=-1;
     }
 
@@ -173,7 +180,7 @@ public final class SectCompany {
         int level=Math.clamp(1+m.power()/17,1,5);
         int index=m.seat()+Friendship.of(guest,m).practices()*3+round;
         var kind=new RoadForm.Figure(RoadForm.Kind.TEACHER,m.school());
-        var cut=kind.decide(index,round==1 && m.distanceToSqr(guest)>6,round==2 && score>0,false);
+        var cut=sequence!=null?sequence.get(round):kind.decide(index,round==1 && m.distanceToSqr(guest)>6,round==2 && score>0,false);
         int code=LESSON|cut.ordinal()|grade<<4|level<<6;
         form=move(m,code);
         m.match(code,turn,m.blockPosition());

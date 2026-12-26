@@ -93,6 +93,7 @@
       "dev.wildercord.world.dungeons.FolioViewsTest",
       "dev.wildercord.world.dungeons.ParallaxViewsTest",
       "dev.wildercord.world.dungeons.TollViewsTest",
+      "dev.wildercord.world.sites.masters.CourtVoicesTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
