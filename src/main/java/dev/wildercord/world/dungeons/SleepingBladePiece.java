@@ -22,7 +22,7 @@ import java.util.Optional;
 
 /** A small, dry highland resting place: broken cairns, a lost threshold, or the final shelter. */
 public final class SleepingBladePiece extends DungeonPiece {
-	public SleepingBladePiece(int x, int y, int z, Direction facing) { super(DungeonWorldgen.SLEEPING_BLADE_PIECE, x, y, z, 19, 9, 19, facing); }
+	public SleepingBladePiece(int x, int y, int z, Direction facing) { super(DungeonWorldgen.SLEEPING_BLADE_PIECE, x, y, z, 19, 28, 19, facing); }
 	public SleepingBladePiece(CompoundTag tag) { super(DungeonWorldgen.SLEEPING_BLADE_PIECE, tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		if (!Config.get().auraWorld().sleepingBlades()) return Optional.empty();
@@ -33,6 +33,7 @@ public final class SleepingBladePiece extends DungeonPiece {
 		int[] neighbours = new int[4]; int i = 0;
 		for (int[] d : new int[][]{{-7,0}, {7,0}, {0,-7}, {0,7}}) neighbours[i++] = height(c, centre.offset(d[0], 0, d[1]), Heightmap.Types.WORLD_SURFACE_WG);
 		if (!SleepingBladeRules.footing(surface, floor, c.chunkGenerator().getSeaLevel(), neighbours)) return Optional.empty();
+		if (surface-1+piece.getBoundingBox().getYSpan()>c.heightAccessor().getMaxY())return Optional.empty();
 		piece.move(0, surface, 0);
 		return Optional.of(new Structure.GenerationStub(centre.atY(surface), b -> b.addPiece(piece)));
 	}
@@ -41,12 +42,14 @@ public final class SleepingBladePiece extends DungeonPiece {
 	}
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox bb, ChunkPos chunk, BlockPos reference) {
+		clearCanopy(level,bb);
 		for (int x=3; x<=15; x++) for (int z=3; z<=15; z++) {
 			int dx=x-9, dz=z-9, r=dx*dx+dz*dz;
 			if (r<=10 || (r<40 && noise(x,z)<18)) {
 				fill(level,bb,x,-4,z,x,-1,z,Blocks.STONE.defaultBlockState());
 				set(level,bb,noise(x,z)<30?Blocks.MOSSY_COBBLESTONE.defaultBlockState():Blocks.STONE.defaultBlockState(),x,0,z);
-				fill(level,bb,x,1,z,x,3,z,AIR);
+				// The socket carries a permanent owner. Never clear it on a later chunk pass.
+				fill(level,bb,x,r==0?2:1,z,x,3,z,AIR);
 			}
 		}
 		var weathered = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
@@ -69,9 +72,10 @@ public final class SleepingBladePiece extends DungeonPiece {
 			}
 		}
 		ring(level,bb);
+		if (getBoundingBox().getYSpan() >= 28) Vigil.monolith(craft(level, bb), variant());
 		// Facing is transformed like every authored block; the socket is the sole reward-bearing object.
 		BlockPos at = localPosition(9,1,9);
-		if (bb.isInside(at)) {
+		if (bb.isInside(at) && !(level.getBlockEntity(at) instanceof SleepingBladeEntity)) {
 			var state = SleepingBlades.STONE.defaultBlockState().setValue(SleepingBladeStone.FACING,Direction.NORTH).mirror(getMirror()).rotate(getRotation());
 			level.setBlock(at,state,2);
 			if (level.getBlockEntity(at) instanceof SleepingBladeEntity stone) stone.awaken();

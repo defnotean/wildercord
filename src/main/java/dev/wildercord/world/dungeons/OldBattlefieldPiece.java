@@ -26,7 +26,7 @@ import java.util.Optional;
  * the wreckage of the fight across the ground, and a tall obelisk with a fire kept burning at its top.
  */
 public final class OldBattlefieldPiece extends DungeonPiece {
-	public OldBattlefieldPiece(int x,int y,int z,Direction facing) { super(DungeonWorldgen.BATTLEFIELD_PIECE,x,y,z,31,24,31,facing); }
+	public OldBattlefieldPiece(int x,int y,int z,Direction facing) { super(DungeonWorldgen.BATTLEFIELD_PIECE,x,y,z,31,32,31,facing); }
 	public OldBattlefieldPiece(CompoundTag tag) { super(DungeonWorldgen.BATTLEFIELD_PIECE,tag); }
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
 		if (!Config.get().auraWorld().battlefields()) return Optional.empty();
@@ -37,6 +37,7 @@ public final class OldBattlefieldPiece extends DungeonPiece {
 		int[] neighbours=new int[4];int i=0;
 		for (int[] d:new int[][]{{-12,0},{12,0},{0,-12},{0,12}}) neighbours[i++]=height(c,centre.offset(d[0],0,d[1]),Heightmap.Types.WORLD_SURFACE_WG);
 		if (!BattlefieldRules.footing(surface,floor,neighbours,c.chunkGenerator().getSeaLevel())) return Optional.empty();
+		if (surface-1+piece.getBoundingBox().getYSpan()>c.heightAccessor().getMaxY())return Optional.empty();
 		piece.move(0,surface,0);
 		return Optional.of(new Structure.GenerationStub(centre.atY(surface),b->b.addPiece(piece)));
 	}
@@ -45,6 +46,7 @@ public final class OldBattlefieldPiece extends DungeonPiece {
 	}
 	@Override public void postProcess(WorldGenLevel level,StructureManager structures,ChunkGenerator generator,RandomSource random,
 		BoundingBox bb,ChunkPos chunk,BlockPos reference) {
+		clearCanopy(level,bb);
 		var stone=Blocks.MOSSY_COBBLESTONE.defaultBlockState();var earth=Blocks.COARSE_DIRT.defaultBlockState();
 		// Small central footing, with gravel tracks and scattered fragments instead of a square floor.
 		for (int x=4;x<=26;x++) for (int z=4;z<=26;z++) {
@@ -116,6 +118,7 @@ public final class OldBattlefieldPiece extends DungeonPiece {
 		}
 		remembrance(level,bb);
 		wreckage(level,bb);
+		if (getBoundingBox().getYSpan() >= 32) Vigil.standard(craft(level, bb), variant());
 		BlockPos marker=localPosition(15,1,15);
 		if (bb.isInside(marker)) {
 			level.setBlock(marker,Battlefields.MEMORIAL.defaultBlockState().setValue(BattlefieldMemorial.KIND,variant()),2);
@@ -153,24 +156,26 @@ public final class OldBattlefieldPiece extends DungeonPiece {
 		fill(level,bb,14,1,19,16,1,21,Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
 		fill(level,bb,14,2,19,16,2,21,Blocks.POLISHED_ANDESITE.defaultBlockState());
 		for (int x:new int[]{14,16}) for (int z:new int[]{19,21}) set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),x,2,z);
-		// A three-block die, then a fluted shaft (a cross of four ribs round the core) that narrows to a fire bowl at the top.
-		fill(level,bb,14,3,19,16,5,21,Blocks.STONE_BRICKS.defaultBlockState());
-		for (int x:new int[]{14,16}) for (int z:new int[]{19,21}) {
-			set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),x,5,z);
-			set(level,bb,Blocks.LANTERN.defaultBlockState(),x,6,z);
+		if (getBoundingBox().getYSpan() < 32) {
+			// A three-block die, then a fluted shaft (a cross of four ribs round the core) that narrows to a fire bowl at the top.
+			fill(level,bb,14,3,19,16,5,21,Blocks.STONE_BRICKS.defaultBlockState());
+			for (int x:new int[]{14,16}) for (int z:new int[]{19,21}) {
+				set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),x,5,z);
+				set(level,bb,Blocks.LANTERN.defaultBlockState(),x,6,z);
+			}
+			fill(level,bb,15,6,20,15,19,20,Blocks.POLISHED_ANDESITE.defaultBlockState());
+			for (int[] r:new int[][]{{14,20},{16,20},{15,19},{15,21}}) {
+				fill(level,bb,r[0],6,r[1],r[0],13,r[1],Blocks.STONE_BRICKS.defaultBlockState());
+				Direction in=r[0]<15?Direction.EAST:r[0]>15?Direction.WEST:r[1]<20?Direction.NORTH:Direction.SOUTH;
+				set(level,bb,stair(Blocks.STONE_BRICK_STAIRS,in,false),r[0],14,r[1]);
+			}
+			for (int y:new int[]{9,16}) set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),15,y,20);
+			set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),15,20,20);
+			set(level,bb,Blocks.CAMPFIRE.defaultBlockState(),15,21,20);
+			banner(level,bb,Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.RED),15,11,18,Direction.SOUTH);
+			banner(level,bb,Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.GRAY),13,11,20,Direction.WEST);
+			banner(level,bb,Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.GRAY),17,11,20,Direction.EAST);
 		}
-		fill(level,bb,15,6,20,15,19,20,Blocks.POLISHED_ANDESITE.defaultBlockState());
-		for (int[] r:new int[][]{{14,20},{16,20},{15,19},{15,21}}) {
-			fill(level,bb,r[0],6,r[1],r[0],13,r[1],Blocks.STONE_BRICKS.defaultBlockState());
-			Direction in=r[0]<15?Direction.EAST:r[0]>15?Direction.WEST:r[1]<20?Direction.NORTH:Direction.SOUTH;
-			set(level,bb,stair(Blocks.STONE_BRICK_STAIRS,in,false),r[0],14,r[1]);
-		}
-		for (int y:new int[]{9,16}) set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),15,y,20);
-		set(level,bb,Blocks.CHISELED_STONE_BRICKS.defaultBlockState(),15,20,20);
-		set(level,bb,Blocks.CAMPFIRE.defaultBlockState(),15,21,20);
-		banner(level,bb,Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.RED),15,11,18,Direction.SOUTH);
-		banner(level,bb,Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.GRAY),13,11,20,Direction.WEST);
-		banner(level,bb,Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.GRAY),17,11,20,Direction.EAST);
 		weather(level,bb,13,0,18,17,13,22,Blocks.STONE_BRICKS.defaultBlockState(),Blocks.CRACKED_STONE_BRICKS.defaultBlockState(),20);
 		weather(level,bb,13,0,18,17,8,22,Blocks.STONE_BRICKS.defaultBlockState(),Blocks.MOSSY_STONE_BRICKS.defaultBlockState(),18);
 		// The graves: a low mound and a marker each, some of the markers fallen.

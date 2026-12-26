@@ -35,6 +35,7 @@ public final class SwordTombPiece extends DungeonPiece {
 	}
 	@Override public void postProcess(WorldGenLevel level,StructureManager manager,ChunkGenerator generator,RandomSource random,BoundingBox bb,ChunkPos chunk,BlockPos ref){
 		DungeonWards.remember(level,this);var wall=Blocks.DEEPSLATE_TILES.defaultBlockState();var carved=Blocks.CHISELED_STONE_BRICKS.defaultBlockState();var trim=Blocks.POLISHED_ANDESITE.defaultBlockState();
+		clearCanopy(level,bb,13);
 		room(level,bb,10,0,0,30,12,16,wall);room(level,bb,6,0,15,34,7,25,wall);
 		room(level,bb,4,0,24,36,10,47,wall);room(level,bb,10,0,46,30,7,54,wall);
 		fill(level,bb,19,1,15,21,3,25,AIR);fill(level,bb,19,1,46,21,3,48,AIR);
@@ -78,6 +79,7 @@ public final class SwordTombPiece extends DungeonPiece {
 		if(variant()==2){fill(level,bb,28,1,48,32,3,50,AIR);fill(level,bb,28,0,48,32,0,50,trim);}
 		dress(level,bb);
 		blades(level,bb,generator);
+		if (getBoundingBox().getYSpan() >= 31) Vigil.crossed(craft(level, bb));
 		gate(level,bb,15,2);gate(level,bb,24,3);
 		chest(level,bb,7,1,23,DungeonWorldgen.TOMB_HALL,Direction.EAST,931);
 		chest(level,bb,29,1,51,DungeonWorldgen.TOMB_HALL,Direction.WEST,932);

@@ -14,15 +14,17 @@ import java.util.*;
 
 /** A buried clock gallery with two optional side tombs and a controllable stored-attack trap. */
 public final class ClockworkCryptPiece extends DungeonPiece {
- public ClockworkCryptPiece(int x,int y,int z,Direction facing){super(DungeonWorldgen.CLOCKWORK_PIECE,x,y,z,27,26,35,facing);}
+ public ClockworkCryptPiece(int x,int y,int z,Direction facing){super(DungeonWorldgen.CLOCKWORK_PIECE,x,y,z,27,37,35,facing);}
  public ClockworkCryptPiece(CompoundTag tag){super(DungeonWorldgen.CLOCKWORK_PIECE,tag);}
  static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
   var chunk=c.chunkPos();var piece=new ClockworkCryptPiece(chunk.getMinBlockX(),0,chunk.getMinBlockZ(),Direction.Plane.HORIZONTAL.getRandomDirection(c.random()));
   BlockPos entrance=piece.getWorldPos(13,0,0);int y=c.chunkGenerator().getFirstOccupiedHeight(entrance.getX(),entrance.getZ(),Heightmap.Types.WORLD_SURFACE_WG,c.heightAccessor(),c.randomState());
+  if(y-10+piece.getBoundingBox().getYSpan()>c.heightAccessor().getMaxY())return Optional.empty();
   piece.move(0,y-9,0);return Optional.of(new Structure.GenerationStub(new BlockPos(entrance.getX(),y,entrance.getZ()),b->b.addPiece(piece)));
  }
  @Override public void postProcess(WorldGenLevel level,StructureManager structures,ChunkGenerator generator,RandomSource random,BoundingBox bb,ChunkPos chunk,BlockPos reference) {
   DungeonWards.remember(level,this);var wall=Blocks.DEEPSLATE_BRICKS.defaultBlockState();var gold=Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+  clearCanopy(level,bb,10);
   room(level,bb,6,0,0,20,10,12,wall);room(level,bb,1,0,11,12,7,24,wall);room(level,bb,14,0,11,25,7,24,wall);room(level,bb,6,0,23,20,10,34,wall);
   fill(level,bb,10,1,10,16,4,24,AIR);
   // The vault floor is a clock face: a dark dial, twelve gold hour marks, a lamp at its hub (the trap's lane stays level).
@@ -42,6 +44,7 @@ public final class ClockworkCryptPiece extends DungeonPiece {
   var polished=Blocks.POLISHED_DEEPSLATE.defaultBlockState();var crown=Blocks.CHISELED_DEEPSLATE.defaultBlockState();var st=Blocks.DEEPSLATE_BRICK_STAIRS;
   for(int z:new int[]{12,22,29}) {for(int x:new int[]{7,19}){pillar(level,bb,x,z,1,6,polished,gold,crown);set(level,bb,Blocks.SEA_LANTERN.defaultBlockState(),x,7,z);}}
   dressing(level,bb,gold,polished,crown,st);
+  if (getBoundingBox().getYSpan() >= 37) Escapement.crypt(craft(level, bb));
   mechanism(level,bb,DungeonBlocks.CLOCK,13,1,23);
   chest(level,bb,3,1,17,DungeonWorldgen.CLOCK_HALL,Direction.EAST,301);chest(level,bb,23,1,17,DungeonWorldgen.CLOCK_HALL,Direction.WEST,302);
   chest(level,bb,13,1,32,DungeonWorldgen.CLOCK_VAULT,Direction.NORTH,303);

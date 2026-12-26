@@ -467,6 +467,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RidgeViewsTest"]
   },
+  "steel-views": {
+    "description": "Inspect three variants apiece for the sleeping blade, memorial and mimic, check replay, both tomb gates, clock puzzle, storm steps, ladder and vault.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.SteelViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

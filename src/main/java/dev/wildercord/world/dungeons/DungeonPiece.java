@@ -114,9 +114,15 @@ public abstract class DungeonPiece extends ScatteredFeaturePiece implements Ward
 
 	/** {@link #clearCanopy(WorldGenLevel, BoundingBox)} from local {@code y0} up, so roots under water stay put. */
 	protected void clearCanopy(WorldGenLevel level, BoundingBox bb, int y0) {
-		int m = margin(), w = boundingBox.getXSpan() - m, d = boundingBox.getZSpan() - m, top = boundingBox.getYSpan() + 30;
+		// Bounds are world axes. Authoring coordinates follow the building.
+		boolean quarterTurn = getOrientation() != null && getOrientation().getAxis() == Direction.Axis.X;
+		int m = margin(), top = boundingBox.getYSpan() + 30;
+		int w = (quarterTurn ? boundingBox.getZSpan() : boundingBox.getXSpan()) - m;
+		int d = (quarterTurn ? boundingBox.getXSpan() : boundingBox.getZSpan()) - m;
 		for (int x = -m; x < w; x++) {
 			for (int z = -m; z < d; z++) {
+				int wx = getWorldX(x, z), wz = getWorldZ(x, z);
+				if (wx < bb.minX() || wx > bb.maxX() || wz < bb.minZ() || wz > bb.maxZ()) continue;
 				for (int y = y0; y <= top; y++) {
 					BlockState state = getBlock(level, x, y, z, bb);
 					if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(Blocks.VINE) || state.is(Blocks.MANGROVE_ROOTS)

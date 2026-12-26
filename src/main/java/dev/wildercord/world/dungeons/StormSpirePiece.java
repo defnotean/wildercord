@@ -32,7 +32,7 @@ public class StormSpirePiece extends DungeonPiece {
 	private static final BlockState LIGHT = Blocks.SEA_LANTERN.defaultBlockState();
 
 	public StormSpirePiece(int x, int y, int z, Direction facing) {
-		super(DungeonWorldgen.STORM_SPIRE_PIECE, x, y, z, 23, 43, 23, facing);
+		super(DungeonWorldgen.STORM_SPIRE_PIECE, x, y, z, 23, 57, 23, facing);
 		modern=true;
 	}
 
@@ -48,7 +48,7 @@ public class StormSpirePiece extends DungeonPiece {
 		BlockPos entrance = piece.getWorldPos(11, 0, 0);
 		int ground = context.chunkGenerator().getFirstOccupiedHeight(entrance.getX(), entrance.getZ(), Heightmap.Types.WORLD_SURFACE_WG,
 			context.heightAccessor(), context.randomState());
-		if (ground - 1 + 43 > context.heightAccessor().getMaxY()) return Optional.empty();
+		if (ground - 2 + piece.getBoundingBox().getYSpan() > context.heightAccessor().getMaxY()) return Optional.empty();
 		piece.move(0, ground - 1, 0);
 		return Optional.of(new Structure.GenerationStub(new BlockPos(entrance.getX(), ground, entrance.getZ()), builder -> builder.addPiece(piece)));
 	}
@@ -58,6 +58,7 @@ public class StormSpirePiece extends DungeonPiece {
 			BoundingBox bb, ChunkPos chunkPos, BlockPos reference) {
 		DungeonWards.remember(level, this);
 		if (!modern) {legacy(level,bb);return;}
+		clearCanopy(level,bb);
 		// Clear only the authored tower volume. All decoration stays within the piece's bounds.
 		for (int x=0;x<=22;x++) for (int z=0;z<=22;z++) {
 			if (inside(x,z,11,19)) set(level,bb,noise(x,z)<20?Blocks.CRACKED_STONE_BRICKS.defaultBlockState():DARK,x,0,z);
@@ -124,6 +125,7 @@ public class StormSpirePiece extends DungeonPiece {
 		}
 		set(level,bb,Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState(),11,41,11);
 		dress(level,bb);
+		if (getBoundingBox().getYSpan() >= 57) Escapement.tower(craft(level, bb));
 		// Each floor has a guarded side cache. The upper chamber is warded and opened with magic.
 		chest(level, bb, 18, 8, 10, DungeonWorldgen.STORM_HALL, Direction.WEST, 201);
 		chest(level, bb, 4, 15, 17, DungeonWorldgen.STORM_HALL, Direction.EAST, 202);

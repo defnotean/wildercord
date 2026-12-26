@@ -37,7 +37,7 @@ import java.util.Optional;
  * </pre>
  */
 public final class WaysideShrinePiece extends DungeonPiece {
-	public static final int WIDTH=11,HEIGHT=10,DEPTH=11;
+	public static final int WIDTH=11,HEIGHT=19,DEPTH=11;
 	private static final BlockState PLANKS=Blocks.SPRUCE_PLANKS.defaultBlockState();
 	private static final BlockState CANDLE=Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT,false);
 
@@ -59,6 +59,7 @@ public final class WaysideShrinePiece extends DungeonPiece {
 		}
 		if(high-low>2)return Optional.empty();
 		int ground=(high+low+1)/2;
+		if (ground-2+piece.getBoundingBox().getYSpan()>c.heightAccessor().getMaxY())return Optional.empty();
 		piece.move(0,ground-1,0);
 		var centre=piece.localPosition(5,1,5);
 		return Optional.of(new Structure.GenerationStub(centre,b->b.addPiece(piece)));
@@ -66,8 +67,10 @@ public final class WaysideShrinePiece extends DungeonPiece {
 
 	@Override public void postProcess(WorldGenLevel level,StructureManager structures,ChunkGenerator generator,RandomSource random,
 			BoundingBox bb,ChunkPos chunk,BlockPos reference){
+		clearCanopy(level,bb);
 		footing(level,bb);
 		shrine(level,bb);
+		if (getBoundingBox().getYSpan() >= 19) Vigil.fox(craft(level, bb));
 		// Which coffer is the mimic: the left, the right, or (one shrine in three) neither, and it waits out by the path.
 		int v=variant();
 		if(v!=0)chest(level,bb,4,1,7,DungeonWorldgen.WAYSIDE_SHRINE,Direction.SOUTH,1);
@@ -88,7 +91,8 @@ public final class WaysideShrinePiece extends DungeonPiece {
 				:noise(x,z)<30?Blocks.MOSSY_COBBLESTONE.defaultBlockState()
 				:noise(x,z)<45?Blocks.COBBLESTONE.defaultBlockState():Blocks.STONE_BRICKS.defaultBlockState();
 			set(level,bb,top,x,0,z);
-			fill(level,bb,x,1,z,x,HEIGHT-1,z,AIR);
+			if(z==7 && (x==4 || x==6) && getBlock(level,x,1,z,bb).is(Blocks.CHEST))continue;
+			fill(level,bb,x,1,z,x,getBoundingBox().getYSpan()-1,z,AIR);
 		}
 		// A worn track up from the path to the shrine.
 		for(int z=1;z<=4;z++)set(level,bb,Blocks.GRAVEL.defaultBlockState(),5,0,z);

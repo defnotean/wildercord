@@ -87,6 +87,7 @@
       "dev.wildercord.content.ButtercupTest",
       "dev.wildercord.world.sites.ocean.OceanViewsTest",
       "dev.wildercord.world.sites.RidgeViewsTest",
+      "dev.wildercord.world.dungeons.SteelViewsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
