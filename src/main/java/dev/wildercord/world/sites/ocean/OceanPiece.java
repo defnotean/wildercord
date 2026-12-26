@@ -103,6 +103,17 @@ public abstract class OceanPiece extends StructurePiece {
 		placeBlock(level, state, x, y, z, clip);
 	}
 
+	/** Submerged trim inherits the water it displaces, even for an
+	 * upside-down stair. Airlocks and dry interiors use the dry pen. */
+	protected final dev.wildercord.world.dungeons.Stonework craft(WorldGenLevel level, BoundingBox clip, int wetThrough) {
+		return new dev.wildercord.world.dungeons.Stonework((x,y,z,s)->{
+			var at = getWorldPos(x, y, z);
+			if (!clip.isInside(at) || level.getBlockState(at).hasBlockEntity()) return;
+			if (y <= wetThrough) s=s.trySetValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true);
+			set(level,clip,s,x,y,z);
+		},(x,y,z,s)->fillColumnDown(level,s,x,y,z,clip));
+	}
+
 	protected final void fill(WorldGenLevel level, BoundingBox clip, int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
 		generateBox(level, clip, x0, y0, z0, x1, y1, z1, state, state, false);
 	}
@@ -116,7 +127,7 @@ public abstract class OceanPiece extends StructurePiece {
 		}
 	}
 
-	protected final BlockPos localToWorld(int x, int y, int z) {
+	public final BlockPos localToWorld(int x, int y, int z) {
 		return getWorldPos(x, y, z);
 	}
 

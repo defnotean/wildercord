@@ -59,6 +59,7 @@ public final class AbyssalCitadelPiece extends OceanPiece {
 		buildWesternTempleZiggurat(level, bb);
 		buildInnerSanctum(level, bb);
 		buildEasternColosseum(level, bb);
+		Leviathan.seat(craft(level, bb, HEIGHT - 1));
 		buildEightObelisks(level, bb);
 		placeSovereignAltarAndBoss(level, bb);
 	}

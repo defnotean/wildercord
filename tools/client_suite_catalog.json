@@ -455,6 +455,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.content.ButtercupTest"]
   },
+  "ocean-views": {
+    "description": "Check five ocean sites from four directions, rebuild under water, test all dry pressure chambers with water updates and ride the watchtower in survival.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ocean.OceanViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

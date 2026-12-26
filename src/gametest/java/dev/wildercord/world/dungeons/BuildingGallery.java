@@ -86,18 +86,27 @@ public abstract class BuildingGallery implements FabricClientGameTest {
     }
 
     protected final void mount(String label,DungeonPiece site,int datum,Block floor){
+        mount(label,site,datum,floor,site::localPosition);
+    }
+
+    protected final void mount(String label,dev.wildercord.world.sites.ocean.OceanPiece site,int datum){
+        mount(label,site,datum,Blocks.SAND,site::localToWorld);
+    }
+
+    @FunctionalInterface private interface Origin {BlockPos at(int x,int y,int z);}
+    private void mount(String label,StructurePiece site,int datum,Block floor,Origin anchor){
         name=label;
         first=true;
         server(()->{
             piece=site;
             int x=(index%5)*spacing(),z=(index/5)*spacing();
             index++;
-            var zero=site.localPosition(0,0,0);
+            var zero=anchor.at(0,0,0);
             int grade=grade();
             site.move(x-zero.getX(),grade-datum-zero.getY(),z-zero.getZ());
-            base=Vec3.atBottomCenterOf(site.localPosition(0,0,0));
-            east=Vec3.atBottomCenterOf(site.localPosition(1,0,0)).subtract(base);
-            north=Vec3.atBottomCenterOf(site.localPosition(0,0,1)).subtract(base);
+            base=Vec3.atBottomCenterOf(anchor.at(0,0,0));
+            east=Vec3.atBottomCenterOf(anchor.at(1,0,0)).subtract(base);
+            north=Vec3.atBottomCenterOf(anchor.at(0,0,1)).subtract(base);
             var bounds=site.getBoundingBox();
             var center=bounds.getCenter();
             eye.teleportTo(level,center.getX(),bounds.maxY()+10,center.getZ(),Set.<Relative>of(),0,60,false);

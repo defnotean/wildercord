@@ -67,11 +67,11 @@ public final class SunkenGalleonPiece extends OceanPiece {
 
 			// Lower bilge floor & Gun Deck floor
 			fill(level, bb, x, BASE, zMid - halfW + 1, x, BASE, zMid + halfW - 1, COBBLED_DEEPSLATE);
-			fill(level, bb, x, BASE + 4, zMid - halfW + 1, x, BASE + 4, zMid + halfW - 1, SPRUCE_PLANKS);
-			fill(level, bb, x, deckTop - 1, zMid - halfW + 1, x, deckTop - 1, zMid + halfW - 1, SPRUCE_PLANKS);
 
 			// Clear water interior decks before placing walls
 			fill(level, bb, x, BASE + 1, zMid - halfW + 1, x, deckTop - 2, zMid + halfW - 1, WATER);
+			fill(level, bb, x, BASE + 4, zMid - halfW + 1, x, BASE + 4, zMid + halfW - 1, SPRUCE_PLANKS);
+			fill(level, bb, x, deckTop - 1, zMid - halfW + 1, x, deckTop - 1, zMid + halfW - 1, SPRUCE_PLANKS);
 
 			// Side hull planking, copper ribs, prismarine keel barnacles & gunwale railing
 			for (int y = BASE + 1; y <= deckTop; y++) {
@@ -177,11 +177,7 @@ public final class SunkenGalleonPiece extends OceanPiece {
 		set(level, bb, Blocks.BOOKSHELF.defaultBlockState(), 42, BASE + 8, zMid + 3);
 		chest(level, bb, 41, BASE + 8, zMid + 2, Direction.WEST, OceanSites.GALLEON_LOOT, 14L);
 
-		// 3 Tall Masts, Crow's Nests, Diagonal Rigging & Billowing Tattered Sails
-		buildMast(level, bb, 12, BASE + 8, 23, 4, zMid);
-		buildMast(level, bb, 23, BASE + 8, 27, 5, zMid);
-		buildMast(level, bb, 35, BASE + 11, 25, 4, zMid);
-
+		Fleet.galleon(craft(level, bb, HEIGHT - 1));
 		// Galleon undead captain + patrolling shark
 		spawnMob(level, bb, OceanEntities.BARNACLE_HULK_DREDGER, 27, BASE + 8, zMid, m -> {});
 		spawnMob(level, bb, OceanEntities.CORAL_SPINE_MAKO, 19, BASE + 6, zMid - 5, m -> {});
@@ -192,33 +188,5 @@ public final class SunkenGalleonPiece extends OceanPiece {
 		if (x < 12) return 4 + (x - 6) / 3;
 		if (x > 39) return 5;
 		return 6;
-	}
-
-	private void buildMast(WorldGenLevel level, BoundingBox bb, int mx, int baseY, int topY, int halfYard, int zMid) {
-		int actualTop = Math.min(HEIGHT - 1, topY);
-		for (int y = baseY; y <= actualTop; y++) {
-			set(level, bb, STRIPPED_SPRUCE, mx, y, zMid);
-		}
-		// Dark oak crow's nest platform below top yard
-		int nestY = Math.max(baseY + 4, actualTop - 3);
-		fill(level, bb, mx - 1, nestY, zMid - 1, mx + 1, nestY, zMid + 1, DARK_OAK_PLANKS);
-		set(level, bb, Blocks.OCHRE_FROGLIGHT.defaultBlockState(), mx, actualTop, zMid);
-		int sailLow = baseY + 3;
-		int sailHigh = Math.min(HEIGHT - 2, actualTop - 2);
-		for (int z = zMid - halfYard; z <= zMid + halfYard; z++) {
-			set(level, bb, Blocks.SPRUCE_FENCE.defaultBlockState().trySetValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true), mx, sailHigh, z);
-			for (int y = sailLow; y < sailHigh; y++) {
-				if ((mx + y * 2 + z) % 6 == 0) continue; // Tattered battle holes
-				int bellyOffset = (Math.abs(z - zMid) <= halfYard - 1 && y > sailLow && y < sailHigh - 1) ? 2 : 1;
-				BlockState cloth = ((y + z) % 4 == 0) ? MOSS
-					: (((mx + y) % 3 == 0) ? GREEN_WOOL : Blocks.WOOL.white().defaultBlockState());
-				set(level, bb, cloth, mx + bellyOffset, y, z);
-			}
-		}
-		// Diagonal chain shrouds from crow's nest down to gunwales
-		for (int i = 0; i < 4; i++) {
-			set(level, bb, Blocks.IRON_CHAIN.defaultBlockState().trySetValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true), mx, nestY - i, zMid - 2 - i);
-			set(level, bb, Blocks.IRON_CHAIN.defaultBlockState().trySetValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true), mx, nestY - i, zMid + 2 + i);
-		}
 	}
 }

@@ -156,17 +156,13 @@ public final class HydrothermalForgePiece extends OceanPiece {
 			for (int z = 9; z <= 17; z++) {
 				for (int y = domeY + 1; y <= domeY + 5; y++) {
 					double r = Math.sqrt(Math.pow(x - CX, 2) + Math.pow((y - domeY) * 0.9, 2) + Math.pow(z - CZ, 2));
-					if (r < 4.35) {
+					if (r < 4.4) {
 						set(level, bb, AIR, x, y, z);
 					}
 				}
 			}
 		}
-		// Doorway stair inside central shaft up to forge dome
-		fill(level, bb, CX - 1, BASE + 1, CZ - 1, CX + 1, domeY, CZ + 1, AIR);
-		for (int y = BASE + 1; y <= domeY; y++) {
-			set(level, bb, Blocks.LADDER.defaultBlockState(), CX - 2, y, CZ);
-		}
+		// Keep a solid floor under the smith. Kiln cuts the ladder shaft beside it.
 		set(level, bb, OceanBlocks.TRENCH_ANVIL.defaultBlockState(), CX, domeY + 1, CZ + 2);
 		set(level, bb, OceanBlocks.SIREN_PEARL_LANTERN.defaultBlockState(), CX - 2, domeY + 1, CZ + 2);
 		set(level, bb, Blocks.BLAST_FURNACE.defaultBlockState(), CX + 2, domeY + 1, CZ + 2);
@@ -177,5 +173,6 @@ public final class HydrothermalForgePiece extends OceanPiece {
 		set(level, bb, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING, true), CX, domeY + 4, CZ);
 
 		spawnMob(level, bb, OceanEntities.BARNACLE_HULK_DREDGER, CX, BASE + 1, 22, m -> {});
+		Kiln.chimneys(craft(level, bb, HEIGHT - 1), craft(level, bb, 0));
 	}
 }
