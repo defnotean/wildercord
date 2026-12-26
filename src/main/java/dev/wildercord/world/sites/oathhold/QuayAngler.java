@@ -119,10 +119,15 @@ public final class QuayAngler {
             return true;
         }
         if(p.line()!=0)p.line(0);
-        if((waiting++%18)==0){
-            if(p.distanceToSqr(target.getX()+.5,target.getY(),target.getZ()+.5)<3.5)
-                p.getMoveControl().setWantedPosition(target.getX()+.5,target.getY(),target.getZ()+.5,.24);
-            else p.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.34);
+        // MoveControl consumes the request on its next tick. Renew it
+        // every step to close the small gap after pathfinding lets go.
+        waiting++;
+        if(Math.abs(p.getY()-target.getY())<.42 &&
+            p.distanceToSqr(target.getX()+.5,target.getY(),target.getZ()+.5)<3.5){
+            p.getNavigation().stop();
+            p.getMoveControl().setWantedPosition(target.getX()+.5,target.getY(),target.getZ()+.5,.43);
+        }else if(waiting%18==1){
+            p.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.65);
         }
         return false;
     }
@@ -155,7 +160,7 @@ public final class QuayAngler {
             };
             if(!approach(p,target,leg==2?.81:1.12)){
                 unload=0;
-                if(waiting>170){leg=trips<sequence/2?0:4;waiting=0;}
+                if(waiting>318){leg=trips<sequence/2?0:4;waiting=0;}
                 return;
             }
             if(leg!=2){
