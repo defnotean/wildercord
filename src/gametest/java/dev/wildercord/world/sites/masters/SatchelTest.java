@@ -127,9 +127,29 @@ public final class SatchelTest extends BuildingGallery {
         client.waitTicks(9);
         server(()->check(FolkTalk.greet(user(),cast.get(who)),"meet "+who));
         client.waitForScreen(ConversationScreen.class);
-        key(InputConstants.KEY_4);
-        key(InputConstants.KEY_4);
+        client.waitTicks(8);
+        button("This school");
+        waitReading(4,who);
+        button("About the lost mail");
+        waitReading(3,who);
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"post "+who);
+    }
+
+    private void waitReading(int max,SectCast who){
+        String details=client.computeOnClient(mc->{
+            if(!(mc.gui.screen() instanceof ConversationScreen screen))return "closed";
+            var labels=screen.children().stream().filter(b->b instanceof Button).map(b->((Button)b).getMessage().getString()).toList();
+            return labels.size()>max+1?"stalled "+labels+" "+screen.getNarrationMessage().getString():"ok";
+        });
+        if(!details.equals("ok")){
+            picture("stalled");
+            server(()->{
+                var actor=cast.get(who);
+                System.out.println("POST stall "+who+" d2="+user().distanceToSqr(actor)+" sight="+user().hasLineOfSight(actor)
+                    +" at "+actor.position()+" from "+user().position());
+            });
+            throw new AssertionError(who+" "+details);
+        }
     }
 
     @Override protected void afterClose(TestWorldSave save){
