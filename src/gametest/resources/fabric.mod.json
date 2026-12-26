@@ -103,6 +103,7 @@
       "dev.wildercord.world.sites.WardWalkTest",
       "dev.wildercord.world.sites.LocksideWalkTest",
       "dev.wildercord.world.sites.ParadeWalkTest",
+      "dev.wildercord.world.sites.TournamentWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

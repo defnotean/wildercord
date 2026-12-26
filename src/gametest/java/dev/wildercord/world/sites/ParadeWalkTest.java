@@ -54,13 +54,13 @@ public final class ParadeWalkTest extends OathholdWalk {
             OathholdPopulation.build(c);
         });
         server(this::streets);
-        view("hall",4,24,16,0,16,-53);
+        view("hall",31,18,16,-6,16,-43);
         view("way",-15,5,-9,-94,7,-9);
         view("plumes",-32,10,-4,-56,8,-27);
         view("mercer",-40,3,-14,-42,4,-22);
         view("baker",-55,6,-6,-60,6,-21);
         view("green",-72,15,6,-92,10,-26);
-        loaded(-92,22,-26);
+        loaded(-92,23,-26);
         view("front",-93,6,-5,-92,9,-27);
         view("fruit",-95,6,-20,-107,6,-27);
         view("copper",-98,4,-22,-91,15,-27);

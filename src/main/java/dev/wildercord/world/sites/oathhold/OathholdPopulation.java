@@ -157,7 +157,7 @@ public final class OathholdPopulation {
 			new PlannedSpawn(-142, ay + 1, -124, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 8, 90.0F),
 			new PlannedSpawn(-84, ay + 1, -60, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 8, 0.0F),
 
-			// West Colosseum & Concourse (note coords strictly outside wall radius rOut = 60 at [-545..-540] or inside sand [-595..-580]!)
+			// West Colosseum & Concourse
 			new PlannedSpawn(-545, 1, 0, OathholdCitizenRules.Archetype.ARENA_PROMOTER, 5, 90.0F),
 			new PlannedSpawn(-584, 1, 0, OathholdCitizenRules.Archetype.ARENA_PROMOTER, 6, -90.0F),
 			new PlannedSpawn(-550, 1, -24, OathholdCitizenRules.Archetype.BAKER_COOK, 5, 90.0F),
@@ -344,6 +344,11 @@ public final class OathholdPopulation {
 		}
 		for (var p : RingReach.HANDS) {
 			if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+		}
+		if (minX <= -538 && maxX >= -686 && minZ <= 76 && maxZ >= -76) {
+			for (var p : TournamentSeats.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
 		}
 	}
 

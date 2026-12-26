@@ -563,6 +563,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ParadeWalkTest"]
   },
+  "tournament-walk": {
+    "description": "Cross the fighting floor, climb sixteen flights and find all 86 people, both books, the board and the armory.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TournamentWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

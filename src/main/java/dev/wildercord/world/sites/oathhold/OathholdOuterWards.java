@@ -44,7 +44,7 @@ public final class OathholdOuterWards {
 		if (c.intersects(-outer, -15, outer, 15)) {
 			for (int x = Math.max(-outer, c.clipMinLx()); x <= Math.min(outer, c.clipMaxLx()); x++) {
 				if (Math.abs(x) < inner) continue;
-				if (x >= 500 || (x <= -542 && x >= -682)) continue;
+				if (x >= 500 || (x <= -536 && x >= -688)) continue;
 				paintRoadStripX(c, x);
 				if (Math.abs(x) > 280 && Math.floorMod(Math.abs(x), 144) == 108) {
 					buildTriumphalArchX(c, x);
