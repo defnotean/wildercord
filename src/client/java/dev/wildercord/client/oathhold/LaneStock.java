@@ -124,14 +124,22 @@ final class LaneStock {
         d.push(-.282,.039,.107).scale(1.26);
         pail(d,false);d.pop();
         d.push(.747,0,-.024).scale(1.6);
-        turn(d,12,OAK,0,.243,.295,.284,.649,.236,.653,0);
+        turn(d,12,OAK,0,.208,.284,.235,.649,.198,.653,0);
         for(int j=0;j<12;j++){
             d.push(0,0,0).yaw(j*PI/6);
-            d.box(0,.314,.252,.112,.581,.032,j%3==0?RUSSET:ASH);
+            int slat=j%3==0?RUSSET:j%3==1?ASH:0xbf7741;
+            for(int s:ENDS){
+                d.push(0,.327,.26).tip(-s*.13);
+                d.box(0,s*.149,0,.118,.298,.049,slat);
+                d.pop();
+            }
             d.pop();
         }
-        rim(d,.133,.287,.071,.014,STEEL,12);
-        rim(d,.493,.286,.071,.014,STEEL,12);
+        rim(d,.057,.267,.064,.014,STEEL,12);
+        rim(d,.153,.294,.057,.014,STEEL,12);
+        rim(d,.493,.294,.057,.014,STEEL,12);
+        rim(d,.594,.267,.064,.014,STEEL,12);
+        turn(d,12,ASH,.623,.236,.655,.224,.659,0);
         d.pop();
         d.push(-.944,0,-.161).yaw(-.28).lean(.161);hammer(d,2);d.pop();
     }
@@ -216,7 +224,8 @@ final class LaneStock {
         }
         d.push(0,.023,-.083).scale(1.38);
         book(d,DEEP);d.pop();
-        d.push(0,.469,0).tip(.318).scale(1.21);
+        d.box(0,.316,-.081,.416,.103,.447,OXIDE);
+        d.push(0,.406,0).tip(.318).scale(1.21);
         volume(d,RED,.106);d.pop();
     }
 
@@ -302,7 +311,7 @@ final class LaneStock {
             paper(d);d.pop();
         }
         d.pop();
-        d.push(-.76,.032,-.301).lean(.184);
+        d.push(-.887,.012,-.312).lean(.166);
         d.box(0,.121,0,.217,.221,.21,DEEP);
         d.box(0,.229,0,.163,.104,.164,GOLD);
         d.box(0,.513,0,.024,.685,.032,BLACK);

@@ -94,7 +94,7 @@ public final class LaneWalkTest extends FleetWalk {
             String a=l.trade().name().toLowerCase(java.util.Locale.ROOT);
             int s=l.side();
             view(a+"_wall",l.x(6),4.307,l.z()+s*4.81,l.x(1),5.274,l.z());
-            view(a+"_good",l.x(3)+s*.069,4.28,l.z()-s*.417,l.x(1),3.542,l.z());
+            view(a+"_good",l.x(3)+s*.213,3.983,l.z()-s*.341,l.x(1),3.542,l.z());
             view(a+"_face",l.x(5),3.488,l.z(),l.x(1),4.061,l.z());
         }
         time(17242);

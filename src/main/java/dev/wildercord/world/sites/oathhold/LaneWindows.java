@@ -125,7 +125,7 @@ final class LaneWindows {
             p.put(i,5,1,b);
             p.put(i,4,1,b);
             p.put(i,4,2,b);
-            if(edge || stripe && (cut&1)!=0)p.put(i,3,2,edge?BRASS:b);
+            if(edge)p.put(i,3,2,BRASS);
             if(edge)p.put(i,4,1,STRIPPED_SPRUCE_LOG);
         }
     }

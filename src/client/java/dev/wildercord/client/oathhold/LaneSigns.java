@@ -63,10 +63,13 @@ final class LaneSigns {
         for(int i=-3;i<=3;i++){
             boolean edge=abs(i)==3;
             boolean stripe=cut==0?edge:cut==1?i%2==0:cut==2?i%3==0:i<0;
-            double y=edge || stripe && (cut&1)!=0?1.034:2.034;
+            double y=edge?1.034:2.034;
             d.box(i,y,1.513,.998,.074,.061,GOLD);
-            d.box(i,y-.091,1.51,.626,.128,.062,stripe?WAX:base);
-            d.box(i,y-.167,1.512,.211,.05,.069,GOLD);
+            boolean tail=stripe && (cut&1)!=0 && !edge;
+            double depth=tail?.316:.123;
+            d.box(i,y-.03-.5*depth,1.51,.696,depth,.062,stripe?WAX:base);
+            d.box(i,y-.04-depth,1.512,.436,.071,.069,GOLD);
+            if(tail)d.box(i,y-.136-depth,1.509,.128,.119,.063,base);
         }
     }
 
