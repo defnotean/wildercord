@@ -31,6 +31,8 @@ final class SchoolPlan {
             case "rime","tide" -> WaterPalace.raise(plan,school.equals("tide"));
             case "verdant","venom" -> GrovePalace.raise(plan,school.equals("venom"));
             case "dune","hourglass" -> DesertPalace.raise(plan,school.equals("hourglass"));
+            case "starlit","dawn" -> SkyPalace.raise(plan,school.equals("dawn"));
+            case "hollow","echo" -> ResonancePalace.raise(plan,school.equals("echo"));
             default -> throw new IllegalArgumentException(school);
         }
         return plan.freeze();

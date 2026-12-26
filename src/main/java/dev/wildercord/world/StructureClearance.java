@@ -129,9 +129,9 @@ public final class StructureClearance {
 		register("living_greenhouse", "living_greenhouse", Domain.LAND, 32, 10, 20261004, 28, false);
 		register("master_forge_dojo", "master_forge_dojo", Domain.LAND, 44, 16, 2026101001, 127, false);
 		register("master_quarry_hall", "master_quarry_hall", Domain.LAND, 46, 16, 2026101003, 127, false);
-		register("master_resonance_chamber", "master_resonance_chamber", Domain.LAND, 50, 18, 2026101008, 30, true);
+		register("master_resonance_chamber", "master_resonance_chamber", Domain.LAND, 50, 18, 2026101008, 127, true);
 		register("master_root_temple", "master_root_temple", Domain.LAND, 44, 14, 2026101005, 127, false);
-		register("master_star_terrace", "master_star_terrace", Domain.LAND, 52, 18, 2026101007, 30, false);
+		register("master_star_terrace", "master_star_terrace", Domain.LAND, 52, 18, 2026101007, 127, false);
 		register("master_sundial_court", "master_sundial_court", Domain.LAND, 48, 16, 2026101006, 127, false);
 		register("master_waterfall_shrine", "master_waterfall_shrine", Domain.LAND, 48, 16, 2026101004, 127, false);
 		register("master_wind_gate", "master_wind_gate", Domain.LAND, 46, 16, 2026101002, 127, false);
@@ -226,8 +226,12 @@ public final class StructureClearance {
 		return a.halfExtent + b.halfExtent + margin;
 	}
 
-	private static boolean sharesVerticalBand(Entry a, Entry b) {
-		return a.underground == b.underground || "archive".equals(a.structureId) || "archive".equals(b.structureId);
+	private static boolean reachesSurface(Entry entry) {
+		return "archive".equals(entry.structureId) || "master_resonance_chamber".equals(entry.structureId);
+	}
+
+	static boolean sharesVerticalBand(Entry a, Entry b) {
+		return a.underground == b.underground || reachesSurface(a) || reachesSurface(b);
 	}
 
 	/**
@@ -274,7 +278,10 @@ public final class StructureClearance {
 					int ox = oc.x() * 16 + 8;
 					int oz = oc.z() * 16 + 8;
 					if (Math.abs(mx - ox) < req && Math.abs(mz - oz) < req) {
-						int sampleY = other.underground ? caveSampleY : surfaceSampleY;
+						int sampleY = switch (other.structureId) {
+							case "master_resonance_chamber" -> Math.max(context.heightAccessor().getMinY() + 17, -19);
+							default -> other.underground ? caveSampleY : surfaceSampleY;
+						};
 						Holder<Biome> biome = McWorldgen.getNoiseBiome(context, ox, sampleY, oz);
 						if (biome.is(other.biomeTag)) {
 							return true;

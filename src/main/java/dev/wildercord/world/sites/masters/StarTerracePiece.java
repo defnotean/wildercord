@@ -143,6 +143,27 @@ public final class StarTerracePiece extends MasterSitePiece {
 		target(level, bb, 3, 4, 10, post); target(level, bb, 13, 4, 10, post);
 		lectern(level, bb, 6, 4, 5);
 		chest(level, bb, 11, 4, 4, MasterSites.supplies(site()), Direction.SOUTH, 1);
+		var p=craft(level,bb);
+		var trimMetal=alt ? Blocks.GOLD_BLOCK : Blocks.POLISHED_DIORITE;
+		var enamel=alt ? Blocks.RED_NETHER_BRICKS : Blocks.LAPIS_BLOCK;
+		// Telescope rings, counterweights and a bracketed sighting lens.
+		p.rib(8,7,7,8,10,10,Blocks.COPPER_BLOCK.waxed().unaffected());
+		for(int j:new int[]{7,9}) {
+			p.put(8,j,j+1,trimMetal);
+			p.put(7,j,j+1,enamel);
+			p.put(9,j,j+1,enamel);
+		}
+		p.put(8,10,11,alt ? Blocks.OCHRE_FROGLIGHT : Blocks.SEA_LANTERN);
+		for(int x:new int[]{1,15}){
+			p.post(x,10,16,13,enamel);
+			p.put(x,14,16,trimMetal);
+			p.put(x,15,16,Blocks.END_ROD);
+			p.rib(x,9,16,x==1?4:12,11,14,trimMetal);
+			for(int z=4;z<14;z+=3)p.put(x,4,z,trimMetal);
+		}
+		p.panel(5,15,11,new Block[]{trimMetal,enamel,alt ? Blocks.OCHRE_FROGLIGHT : Blocks.SEA_LANTERN},
+			alt ? new String[]{"   0   "," 01010 ","0112110","0122210","1111111","  111  "} :
+				new String[]{"   2   ","  020  "," 01210 ","2222222"," 01210 ","  020  ","   2   "});
 	}
 
 	/** A course of stairs round a rectangle at {@code y}, each rising toward its middle, corners solid. */

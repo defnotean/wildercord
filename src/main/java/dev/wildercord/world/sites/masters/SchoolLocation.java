@@ -49,7 +49,11 @@ final class SchoolLocation {
             if(outside-landing< -11 || outside-landing>6)continue;
             var court=new SchoolCourtPiece(center.atY(grade),facing,hall.school(),landing-grade);
             var campus=SchoolCourtPiece.campus(court,outside-landing);
-            return Optional.of(new Structure.GenerationStub(center.atY(surface),pieces->{
+            // Caves and the overlying mountain have different biome tags.
+            // Sample the cave at chamber depth, even with a campus above.
+            BlockPos sample=hall instanceof ResonanceChamberPiece?
+                    hall.localPosition(8,1,8):center.atY(surface);
+            return Optional.of(new Structure.GenerationStub(sample,pieces->{
                 pieces.addPiece(court);
                 pieces.addPiece(campus);
                 pieces.addPiece(hall);

@@ -102,11 +102,7 @@ class StructureClearanceTest {
 			for (int j = i + 1; j < survivors.size(); j++) {
 				Placed b = survivors.get(j);
 				if (a.entry.domain() != b.entry.domain()) continue;
-				if (a.entry.underground() != b.entry.underground()
-						&& !"archive".equals(a.entry.structureId())
-						&& !"archive".equals(b.entry.structureId())) {
-					continue;
-				}
+				if (!StructureClearance.sharesVerticalBand(a.entry, b.entry)) continue;
 				int req = StructureClearance.clearanceBlocks(a.entry, b.entry);
 				int bx = b.chunkX * 16 + 8;
 				int bz = b.chunkZ * 16 + 8;
@@ -116,4 +112,17 @@ class StructureClearanceTest {
 			}
 		}
 	}
+
+    @Test
+    void schoolsReserveTheCampusAndTheChamberReservesBothLevels() {
+        var entries=StructureClearance.entries();
+        var hall=entries.get("master_resonance_chamber");
+        for(var entry:entries.values()){
+            if(entry.structureId().startsWith("master_")) {
+                assertEquals(127,entry.halfExtent(),entry.structureId());
+                assertTrue(StructureClearance.sharesVerticalBand(entry,hall));
+            }
+            if(entry.underground()) assertTrue(StructureClearance.sharesVerticalBand(hall,entry));
+        }
+    }
 }

@@ -12,7 +12,7 @@ import static dev.wildercord.world.sites.masters.SchoolPlan.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GreatCourtTest {
-    private static final List<String> SCHOOLS=List.of("ember","crimson","gale","thunder","stone","iron","rime","tide","verdant","venom","dune","hourglass");
+    private static final List<String> SCHOOLS=List.of("ember","crimson","gale","thunder","stone","iron","rime","tide","verdant","venom","dune","hourglass","starlit","dawn","hollow","echo");
 
     @BeforeAll static void start(){
         SharedConstants.tryDetectVersion();
@@ -73,6 +73,34 @@ class GreatCourtTest {
                 assertFalse(col.at(height).isAir());
             }
             assertEquals(0,height);
+        }
+    }
+
+    @Test void climbToTheWritingGalleryWithoutFlying(){
+        for(String key:List.of("starlit","dawn"))for(int side:new int[]{-1,1}){
+            var plan=of(key);
+            for(int x:new int[]{8,9,10}){
+                for(int i=1;i<=13;i++){
+                    headroom(plan,side*x,i,17+i);
+                    headroom(plan,side*(8+x),13+i,31-i);
+                }
+            }
+            for(int x=8;x<=18;x++)headroom(plan,side*x,13,33);
+            for(int z=14;z<=17;z++)headroom(plan,side*17,26,z);
+            for(int x=1;x<=16;x++)headroom(plan,side*x,x<=14?27:26,14);
+        }
+    }
+
+    private static void headroom(SchoolPlan plan,int x,int y,int z){
+        var cell=plan.column(x,z);
+        String pos=x+"/"+y+"/"+z;
+        assertNotNull(cell,pos);
+        var floor=cell.at(y);
+        assertNotNull(floor,pos);
+        assertFalse(floor.isAir(),pos);
+        for(int j=1;j<=3;j++){
+            var above=cell.at(y+j);
+            assertTrue(above==null || above.isAir(),pos+" +"+j+" "+above);
         }
     }
 }

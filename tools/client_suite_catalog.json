@@ -377,6 +377,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.CourtKilnGalleryTest"]
   },
+  "star-courts": {
+    "description": "Check the two observatories, routes to their libraries, nine swords and crescent.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.StarGalleryTest"]
+  },
+  "resonance-courts": {
+    "description": "Inspect the resonant spires, suspended instrument, and two deep chamber entrances.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.ResonanceGalleryTest"]
+  },
+  "school-journey": {
+    "description": "Locate unedited natural sky and cave schools and check the whole approach, all 21 residents and the underground shaft.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.NaturalSchoolWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

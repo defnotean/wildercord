@@ -23,7 +23,7 @@ final class SandJackal {
 
     static void sun(Stonework p){
         int y=80,z=19;
-        bezel(p,0,y,z,31,0,4,GLOW,BRASS);
+        solarDisc(p,y,z,31,4,BRASS);
         bezel(p,0,y,z-4,30,26,2,AMBER,GOLD);
         bezel(p,0,y,z-5,23,22,2,BRASS,GOLD);
         for(int i=0;i<36;i++){

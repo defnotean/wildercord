@@ -53,6 +53,26 @@ final class Carving {
     }
     static int mix(int a,int b,double f){return a+(int)Math.round((b-a)*f);}
 
+    /** Thin glazed faces on a ribbed rim. The interior of a great sun
+     * need not be packed with tens of thousands of light blocks. */
+    static void solarDisc(Stonework p,int y,int z,int r,int thickness,Block edge){
+        for(int x=-r;x<=r;x++)for(int v=-r;v<=r;v++){
+            double d=Math.hypot(x,v);
+            if(d>r+.3)continue;
+            if(d>=r-1.2){
+                p.along(x,y+v,z-thickness,z+thickness,edge);
+                continue;
+            }
+            double angle=Math.atan2(x,v);
+            boolean spoke=Math.abs(Math.sin(angle*12))<.18;
+            boolean band=Math.abs(d-r*.58)<1 || Math.abs(d-r*.80)<1;
+            Block face=band?BRASS:spoke?GOLD_BLOCK:(x+v)%3==0?GLOW:AMBER;
+            p.put(x,y+v,z-thickness,face);
+            p.put(x,y+v,z+thickness,face);
+            if(spoke && band)p.along(x,y+v,z-thickness,z+thickness,GLOW);
+        }
+    }
+
     /** A chamfered ring or disc viewed from the approach. */
     static void bezel(Stonework p,int x,int y,int z,int r,int hole,int depth,Block body,Block trim){
         for(int i=-r;i<=r;i++)for(int j=-r;j<=r;j++){

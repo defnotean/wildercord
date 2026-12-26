@@ -15,12 +15,9 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * A deep resonance chamber of the Hollow or Echo school, found by the bell tower over its shaft: a long ladder down to a hall
@@ -40,24 +37,6 @@ public final class ResonanceChamberPiece extends MasterSitePiece {
 
 	/** The ground's height above the chamber floor (where the shaft comes out). */
 	public int surface() { return getBoundingBox().getYSpan() - ABOVE; }
-
-	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
-		ChunkPos chunk = c.chunkPos();
-		Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(c.random());
-		var probe = new ResonanceChamberPiece(chunk.getMinBlockX(), 0, chunk.getMinBlockZ(), facing, altFor(chunk), 40);
-		var shaft = probe.localPosition(8, 0, 2);
-		int surface = height(c, shaft, Heightmap.Types.WORLD_SURFACE_WG);
-		if (surface <= c.chunkGenerator().getSeaLevel() || surface != height(c, shaft, Heightmap.Types.OCEAN_FLOOR_WG)) return Optional.empty();
-		for (int[] k : new int[][]{{5, 0}, {11, 0}, {5, 4}, {11, 4}}) {
-			if (Math.abs(height(c, probe.localPosition(k[0], 0, k[1]), Heightmap.Types.WORLD_SURFACE_WG) - surface) > 3) return Optional.empty();
-		}
-		int floor = Math.max(c.heightAccessor().getMinY() + 16, Math.min(surface - 50, -20));
-		if (surface + ABOVE > c.heightAccessor().getMaxY()) return Optional.empty();
-		var piece = new ResonanceChamberPiece(chunk.getMinBlockX(), 0, chunk.getMinBlockZ(), facing, altFor(chunk), surface - floor + ABOVE);
-		piece.move(0, floor, 0);
-		var centre = piece.localPosition(8, 1, 8);
-		return Optional.of(new Structure.GenerationStub(centre, b -> b.addPiece(piece)));
-	}
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox bb, ChunkPos chunk, BlockPos reference) {
@@ -179,12 +158,53 @@ public final class ResonanceChamberPiece extends MasterSitePiece {
 		sealDoorAcross(level, bb, 11, 7, 9, 1, 3, e, e);
 		set(level, bb, light, 8, 5, 13);
 		chest(level, bb, 8, 1, 14, rewardLoot(), Direction.SOUTH, 2);
+		toneChamber(level,bb,s);
 		// Practice and the lectern.
 		var post = alt ? s(Blocks.BIRCH_FENCE) : s(Blocks.DARK_OAK_FENCE);
 		dummy(level, bb, 6, 1, 7, post); dummy(level, bb, 10, 1, 7, post);
 		target(level, bb, 3, 1, 10, post); target(level, bb, 13, 1, 10, post);
 		lectern(level, bb, 6, 1, 4);
 		chest(level, bb, 13, 1, 4, MasterSites.supplies(site()), Direction.WEST, 1);
+	}
+
+	/** Count the bands of light on the descent. They draw closer near
+	 * the bottom, where the voices of the court fall silent. */
+	private void toneChamber(WorldGenLevel level, BoundingBox bb, int s) {
+		var p=craft(level,bb);
+		var light=alt?Blocks.PEARLESCENT_FROGLIGHT:Blocks.SEA_LANTERN;
+		var rim=alt?Blocks.GOLD_BLOCK:Blocks.POLISHED_BLACKSTONE;
+		var face=alt?Blocks.AMETHYST_BLOCK:Blocks.SCULK;
+		var jewel=alt?Blocks.STAINED_GLASS.purple():Blocks.STAINED_GLASS.magenta();
+		for(int y=5;y<s-2;y+=Math.min(12,4+y/7)){
+			p.frame(7,y,1,9,3,rim);
+			p.put(9,y,2,light);
+			p.put(7,y,2,face);
+			p.put(7,y+1,2,light);
+		}
+		for(int x:new int[]{1,15}){
+			for(int i=0;i<3;i++){
+				int z=6+3*i;
+				int h=4+(i==1?2:0);
+				p.post(x,1,z,h,light);
+				p.post(x,2,z,h-1,jewel);
+				p.put(x,h+1,z,rim);
+				p.put(x,0,z,face);
+			}
+		}
+		// Rosette seen at the foot of the shaft. The centre is over
+		// the vault lintel so all nine seal blocks remain in place.
+		p.panel(5,7,11,new Block[]{rim,face,jewel,light},
+			"  010  "," 01210 ","0123210"," 01 10 ");
+		for(int x=5;x<=11;x++)for(int z=4;z<=9;z++){
+			int d=(x-8)*(x-8)+(z-7)*(z-7);
+			if(d==9 || d==10)p.put(x,0,z,rim);
+			if(d==5)p.put(x,0,z,face);
+			if(d==1 || d==0)p.put(x,0,z,d==0?light:jewel);
+		}
+		for(int z:new int[]{5,9})for(int x:new int[]{6,10}){
+			p.put(x,7,z,rim);
+			p.put(x,6,z,light);
+		}
 	}
 
 	@Override public List<BoundingBox> wardedBoxes() { return List.of(worldBox(5, 0, 11, 11, 5, 16)); }
