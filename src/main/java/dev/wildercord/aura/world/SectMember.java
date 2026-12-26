@@ -34,6 +34,7 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ACTION=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CHANGED=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> FITNESS=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
+    private final SectHearth hearth=new SectHearth();
     private DiscipleLife life=new DiscipleLife(SectCast.NOVICE,0);
 
     public int food(){return entityData.get(FITNESS)&31;}
@@ -73,17 +74,24 @@ public final class SectMember extends PathfinderMob {
         };
     }
     public boolean resident(){return aisles.size()==8;}
-    public SectDay.Plan plan(){return SectDay.now(person(),level().getOverworldClockTime(),campus);}
+    public long address(){return center.asLong();}
+    public SectPantry.Dish lastDish(){return hearth.last();}
+    public SectDay.Plan plan(){
+        long time=level().getOverworldClockTime();
+        var calendar=SectDay.now(person(),time,campus);
+        return resident()?hearth.choose(this,calendar,time):calendar;
+    }
+    void reconsider(){schedule=null;}
     public BlockPos destination(){return destination==null?blockPosition():destination;}
 
-    private BlockPos local(int x,int z){return center.offset(east.multiply(x)).offset(north.multiply(z));}
+    BlockPos local(int x,int z){return center.offset(east.multiply(x)).offset(north.multiply(z));}
 
     public BlockPos positionFor(SectDay.Plan task){
         return switch(task.place()){
             case MARK -> post(SectRole.Period.DRILL);
             case DESK -> post(SectRole.Period.READING);
             case TABLE -> post(SectRole.Period.SUPPER);
-            case BED -> post(SectRole.Period.VIGIL);
+            case BED -> task.duty()==SectDuty.SLEEP?mat():post(SectRole.Period.VIGIL);
             case COURT -> local(task.x(),task.z());
         };
     }
@@ -243,18 +251,29 @@ public final class SectMember extends PathfinderMob {
         }
     }
 
+    /** The first twelve rooms are downstairs. Senior pupils sleep above
+     * the west residence, staff above the east. Derive upper berths
+     * from the existing aisles so old saves gain them as well. */
+    public BlockPos mat(){
+        if(seat()<12)return post(SectRole.Period.VIGIL);
+        int index=seat()-12;
+        return local(index<4?-55:index<8?55:60,-18+4*(index%4)).above(8);
+    }
+
     /** A student's bed is two blocks behind the standing mat and is
      * used only if the matching head still exists and is unoccupied. */
-    private BlockPos pillow(){
-        return post(SectRole.Period.VIGIL).offset(east.multiply(-2));
+    public BlockPos pillow(){
+        return mat().offset(east.multiply(seat()<16?-2:2));
     }
 
     @Override public void tick(){
         super.tick();
         if(!level().isClientSide() && isSleeping() && resident() &&
                 (plan().duty()!=SectDuty.SLEEP || !level().getBlockState(pillow()).is(net.minecraft.tags.BlockTags.BEDS))){
+            if(Math.floorMod(level().getOverworldClockTime(),24000)<6000)life.sleptThroughDawn();
             stopSleeping();
-            schedule=null;
+            updateFitness();
+            reconsider();
         }
     }
 
@@ -298,7 +317,7 @@ public final class SectMember extends PathfinderMob {
         boolean drill=schedule.duty()==SectDuty.DRILL;
         double dx=getX()-destination.getX()-.5,dz=getZ()-destination.getZ()-.5;
         if(Math.abs(getY()-destination.getY())>1 || dx*dx+dz*dz>(drill?.28:.65)){
-            act(SectDuty.TRAVEL.ordinal());
+            act((hearth.movingPot(schedule)?SectDuty.PROVISIONS:SectDuty.TRAVEL).ordinal());
             if(tickCount<nextPathTick || !nav.isDone())return;
             nextPathTick=tickCount+Math.min(100,17+attempts*9);
             var stop=nextStop(destination);
@@ -330,6 +349,7 @@ public final class SectMember extends PathfinderMob {
             duty=SectDuty.SNOOZE;
         }
         act(duty.ordinal());
+        hearth.work(level,this,schedule,level.getOverworldClockTime());
         if(duty==SectDuty.SOCIAL || duty==SectDuty.WATCH || duty==SectDuty.WAIT){
             if((tickCount+seat())%13==0){
                 Player guest=level.getNearestPlayer(this,4);
@@ -366,6 +386,7 @@ public final class SectMember extends PathfinderMob {
     @Override protected void addAdditionalSaveData(ValueOutput out){
         super.addAdditionalSaveData(out);
         life.write(out);
+        hearth.write(out);
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
@@ -383,6 +404,7 @@ public final class SectMember extends PathfinderMob {
         campus=in.getIntOr("Campus",0);
         life=new DiscipleLife(person(),campus);
         life.read(in);
+        hearth.read(in);
         updateFitness();
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();

@@ -67,21 +67,28 @@ public final class SectCommunityTest extends BuildingGallery {
         view("eating",52,3,-11,64,2,-12);
         time(21200);
         view("lanterns",0,6,-42,0,9,6);
-        gather(1170);
+        gather(1510);
         view("sleepers",-52,3,-14,-64,2,-13);
         view("pillow",-53,2.34,-17,-57,1.68,-18);
         view("pillow_side",-55.93,2.78,-16.34,-56.6,1.68,-18);
         view("top",-56.34,4.21,-17.75,-56.34,1.68,-18);
         view("study",-44.49,3,10,-44.49,3,-9);
+        view("senior",-51.8,11,-13,-58,10,-11);
+        view("staff",51.8,11,-13,58,10,-11);
         view("silence",-26,34,-7,0,16,14);
         server(()->{
             report("SLEEP");
             long sleepers=residents.stream().filter(SectMember::isSleeping).count();
             System.out.println("BEDS "+sleepers);
-            check(sleepers>=11,"empty beds "+sleepers);
+            check(sleepers==21,"empty beds "+sleepers);
+            check(residents.stream().map(SectMember::pillow).distinct().count()==21,"shared bed");
+            for(var m:residents){
+                check(m.getSleepingPos().orElseThrow().equals(m.pillow()),"wrong bed "+m.person());
+                check(m.life().nights()>0,"never slept "+m.person());
+            }
         });
         time(3000);
-        gather(720);
+        gather(1230);
         view("again",-34,6,-13,-25,2.52,5);
         server(()->{
             report("RETURN");
@@ -100,9 +107,9 @@ public final class SectCommunityTest extends BuildingGallery {
     private void report(String phase){
         long n=residents.stream().filter(m->m.duty()==m.plan().duty()).count();
         System.out.println("RESIDENCE "+phase+" "+n+"/"+residents.size());
-        check(n==residents.size(),"missing "+phase+" members "+n);
         for(var m:residents)if(m.duty()!=m.plan().duty())
             System.out.println("TRANSIT "+m.seat()+" "+m.blockPosition()+" -> "+m.destination()+" "+m.duty()+"/"+m.plan().duty());
+        check(n==residents.size(),"missing "+phase+" members "+n);
     }
 
     @Override protected void verify(){

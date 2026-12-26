@@ -21,10 +21,10 @@ public final class SectDay {
     private static final Plan MEAL=at(EAT,Place.TABLE,1,0);
     private static final Plan DORM=at(SLEEP,Place.BED,-1,0);
 
-    private static Plan at(SectDuty duty,Place place,int dx,int dz){
+    static Plan at(SectDuty duty,Place place,int dx,int dz){
         return new Plan(duty,place,0,0,dx,dz,Incident.NONE,Beat.NONE);
     }
-    private static Plan doAt(SectDuty duty,int x,int z,int dx,int dz){
+    static Plan doAt(SectDuty duty,int x,int z,int dx,int dz){
         return new Plan(duty,Place.COURT,x,z,dx,dz,Incident.NONE,Beat.NONE);
     }
 
@@ -169,10 +169,6 @@ public final class SectDay {
         return switch(c){
             case ORCHARD -> doAt(DELIVER,65,-13,1,0);
             case HERBALIST -> doAt(COOK,67,-12,1,0);
-            case INSTRUCTOR -> doAt(VIGIL,-25,24,0,-1);
-            case ELDER -> at(SOCIAL,Place.TABLE,1,0);
-            case SWEEPER -> MEAL;
-            case GARDENER -> at(GARDEN,Place.TABLE,0,-1);
             default -> MEAL;
         };
     }
@@ -206,21 +202,17 @@ public final class SectDay {
             case READER -> at(STUDY,Place.DESK,-1,0);
             case VOTARY -> at(VIGIL,Place.MARK,0,1);
             case SENTINEL -> doAt(WATCH,4,-15,0,-1);
+            case RINGER -> doAt(BELL,13,23,0,1);
+            case ARCHIVIST -> at(COPY,Place.DESK,1,0);
+            case ELDER -> doAt(VIGIL,-6,23,0,1);
+            case INSTRUCTOR -> at(VIGIL,Place.BED,1,0);
+            case INNER, INTERMEDIATE -> day%2==0?at(VIGIL,Place.BED,0,-1):DORM;
             case GARDENER -> doAt(SWEEP,38,-11,-1,0);
             default -> night(c,day);
         };
     }
 
     private static Plan night(SectCast c,int day){
-        return switch(c){
-            case WANDERER -> day%3==2?doAt(WATCH,4,-14,0,-1):DORM;
-            case INTERMEDIATE, INNER, RINGER, SENTINEL -> at(VIGIL,Place.BED,0,-1);
-            case INSTRUCTOR -> at(VIGIL,Place.BED,1,0);
-            case ELDER -> doAt(VIGIL,-6,23,0,1);
-            case ARCHIVIST -> day%2==0?at(COPY,Place.BED,1,0):at(SNOOZE,Place.BED,1,0);
-            case SWEEPER -> doAt(SNOOZE,-31,24,0,-1);
-            case GARDENER -> doAt(SNOOZE,31,24,0,-1);
-            default -> DORM;
-        };
+        return DORM;
     }
 }

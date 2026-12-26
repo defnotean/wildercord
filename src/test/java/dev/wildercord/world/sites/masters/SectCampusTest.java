@@ -74,6 +74,12 @@ class SectCampusTest {
         }
     }
 
+    @Test void theEntireHouseSleepsAtMidnight(){
+        for(var who:SectCast.ROLL){
+            for(int d=0;d<16;d++)assertEquals(SectDuty.SLEEP,SectDay.now(who,24000L*d+21000,551).duty());
+        }
+    }
+
     @Test void eachSceneIsPairedAndResolves(){
         var seen=new HashSet<SectDay.Incident>();
         for(int day=0;day<4;day++){

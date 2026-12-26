@@ -42,15 +42,15 @@ final class SectRoster {
                 new Place(48,1,-12+(x==20?6:-6)),new Place(x,1,25),0,-1));
         }
         members.add(new Seat(INSTRUCTOR,new Place(-25,1,16),new Place(-68,1,12),
-            new Place(-45,1,12),new Place(-42,1,11),0,-1));
+            new Place(52,1,-15),new Place(-42,1,11),0,-1));
         members.add(new Seat(ELDER,new Place(-6,1,23),new Place(-7,1,20),
-            new Place(5,1,20),new Place(-6,1,23),0,-1));
+            new Place(52,1,-9),new Place(-6,1,23),0,-1));
         members.add(new Seat(ARCHIVIST,new Place(51,1,12),new Place(59,1,12),
-            new Place(46,1,11),new Place(60,1,12),-1,0));
+            new Place(52,1,-6),new Place(60,1,12),-1,0));
         members.add(new Seat(SWEEPER,new Place(-10,1,-12),new Place(-36,1,-12),
-            new Place(-21,1,-12),new Place(-10,1,-12),1,0));
+            new Place(52,1,-18),new Place(-10,1,-12),1,0));
         members.add(new Seat(SWEEPER,new Place(10,1,-12),new Place(34,1,-12),
-            new Place(19,1,-12),new Place(10,1,-12),-1,0));
+            new Place(52,1,-12),new Place(10,1,-12),-1,0));
         return List.copyOf(members);
     }
 
