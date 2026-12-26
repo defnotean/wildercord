@@ -157,7 +157,7 @@ abstract class TravelPiece extends DungeonPiece {
 		if (mob == null) return;
 		setup.accept(mob);
 		mob.setPersistenceRequired();
-		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+		mob.snapTo(at.getX() + 0.5, dev.wildercord.folk.RoadHand.feet(level, at), at.getZ() + 0.5, 0, 0);
 		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
 		mob.setHomeTo(at, radius);
 		level.addFreshEntityWithPassengers(mob);

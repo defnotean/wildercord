@@ -109,6 +109,15 @@ public enum RoadHand {
         person.setCustomName(Component.translatable("road.wildercord.named",name(person.getUUID()),occupation(id)));
     }
 
+    /** Stand on the floor covering. Only raise by shallow trim so that
+     * a solid cabinet in the wrong place is still a placement error. */
+    public static double feet(WorldGenLevel level,BlockPos at){
+        var shape=level.getBlockState(at).getCollisionShape(level,at);
+        if(shape.isEmpty())return at.getY();
+        double high=shape.max(net.minecraft.core.Direction.Axis.Y);
+        return high<=.25?at.getY()+high:at.getY();
+    }
+
     /** One owning chunk. Never search for or load an adjacent chunk.
      * Existing fishermen and miners retain their earlier locations. */
     public void place(WorldGenLevel level,BoundingBox clip,BlockPos point){
@@ -116,7 +125,7 @@ public enum RoadHand {
         var at=point.immutable();
         Villager person=EntityTypes.VILLAGER.create(level.getLevel(),EntitySpawnReason.STRUCTURE);
         if(person==null)return;
-        person.snapTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
+        person.snapTo(at.getX()+.5,feet(level,at),at.getZ()+.5,0,0);
         person.finalizeSpawn(level,level.getCurrentDifficultyAt(at),EntitySpawnReason.STRUCTURE,null);
         person.setVillagerData(person.getVillagerData().withProfession(level.registryAccess(),trade).withLevel(2));
         person.setVillagerXp(10);

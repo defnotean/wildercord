@@ -67,7 +67,7 @@ public final class RoadPortraitsTest extends BuildingGallery {
         view("save",0,2,12,0,1.01,0);
         server(()->{
             var visitor=EntityTypes.VILLAGER.create(level,EntitySpawnReason.STRUCTURE);
-            visitor.snapTo(.5,169,3,0,0);
+            visitor.snapTo(-5.5,169,3,0,0);
             visitor.setNoAi(true);
             visitor.setCustomName(net.minecraft.network.chat.Component.literal("Miller"));
             check(level.addFreshEntity(visitor) && RoadHand.look(visitor)==null && RoadVoice.find(visitor)==null,"plain resident");
@@ -78,11 +78,23 @@ public final class RoadPortraitsTest extends BuildingGallery {
                 net.minecraft.world.level.block.state.properties.BedPart.FOOT),2);
             level.setBlock(bed,state.setValue(net.minecraft.world.level.block.BedBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.HEAD),2);
-            ((LivingEntity)subject).startSleeping(bed);
-            check(RoadVoice.find((LivingEntity)subject)==null,"do not wake sleepers");
+            subject.snapTo(bed.getX()+.5,169,bed.getZ()+1.65,0,0);
+        });
+        client.waitTicks(10);
+        server(()->{
+            var subject=(LivingEntity)level.getEntity(id.get(RoadHand.TUTOR));
+            var bed=BlockPos.containing(pos(1,0,4));
+            check(subject.startSleeping(bed),"sleep failed");
+            check(RoadVoice.find(subject)==null,"do not wake sleepers");
         });
         client.waitTicks(6);
         view("bed",4.8,2.28,6,1,.6,4.5);
+        view("pillow",1,6.1,6,1,.6,4.5);
+        client.runOnClient(mc->{
+            var t=(LivingEntity)mc.level.getEntity(live.get(RoadHand.TUTOR));
+            System.out.println("TUTOR client "+t.position()+" sleeping="+t.isSleeping()+" view="+t.getBedOrientation());
+            check(t.isSleeping() && t.position().distanceTo(pos(1,0,4))<1.1,"lost pillow "+t.position());
+        });
     }
 
     private static int column(RoadHand role){return role.ordinal()*4-30;}

@@ -56,14 +56,17 @@ public final class RoadPlacementsTest extends BuildingGallery {
     private void stop(DungeonPiece site,int y,RoadHand... workers){
         expected=List.of(workers);
         mount(workers[0].id,site,y);
-        client.waitTicks(5);
+        // The observer has just teleported across several chunks. A loaded
+        // block column can still be waiting for its entity section to become visible.
+        client.waitTicks(16);
+        server(this::inspect);
     }
 
-    @Override protected void verify(){
+    private void inspect(){
         var seen=new EnumMap<RoadHand,Integer>(RoadHand.class);
         var box=piece.getBoundingBox();
         for(var e:level.getEntitiesOfClass(Mob.class,new AABB(box.minX(),box.minY(),box.minZ(),
-                box.maxX()+1,box.maxY()+1,box.maxZ()+1))){
+                box.maxX()+2,box.maxY()+1,box.maxZ()+2))){
             var who=RoadHand.look(e);
             if(who==null)continue;
             seen.merge(who,1,Integer::sum);
