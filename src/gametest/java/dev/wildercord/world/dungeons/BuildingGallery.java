@@ -106,6 +106,27 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         });
     }
 
+    /** A neutral daylight studio for moving inhabitants, in real chunks. */
+    protected final void square(String label,int half){
+        name=label;
+        first=true;
+        server(()->{
+            base=new Vec3(.5,169,.5);
+            east=new Vec3(1,0,0);
+            north=new Vec3(0,0,1);
+            eye.teleportTo(level,0,172,9,Set.<Relative>of(),180,10,false);
+            for(int x=-half;x<=half;x++)for(int z=-14;z<=14;z++){
+                boolean beam=z== -7 && Math.floorMod(x,6)==3;
+                level.setBlock(new BlockPos(x,168,z),(z%5==0?Blocks.SMOOTH_STONE:Blocks.POLISHED_ANDESITE).defaultBlockState(),2);
+                if(z!= -7)continue;
+                for(int i=0;i<9;i++){
+                    Block b=beam || i==0 || i==6?Blocks.STRIPPED_DARK_OAK_LOG:Blocks.CALCITE;
+                    level.setBlock(new BlockPos(x,169+i,z),b.defaultBlockState(),2);
+                }
+            }
+        });
+    }
+
     protected void verify(){}
 
     protected final void place(StructurePiece site){

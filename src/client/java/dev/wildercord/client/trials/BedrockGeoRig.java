@@ -157,6 +157,7 @@ public final class BedrockGeoRig {
 	}
 
 	private final List<BoneNode> roots;
+	private final int headIndex;
 	private final int boneCount;
 	private final Map<String, Clip> clips;
 	private final Quaternionf[] quatBuffer;
@@ -172,7 +173,8 @@ public final class BedrockGeoRig {
 	private float lastActionSec = Float.NaN;
 	private float lastActionWeight = Float.NaN;
 
-	private BedrockGeoRig(List<BoneNode> roots, int boneCount, Map<String, Clip> clips) {
+	private BedrockGeoRig(List<BoneNode> roots, int boneCount, Map<String, Clip> clips, int headIndex) {
+		this.headIndex = headIndex;
 		this.roots = roots;
 		this.boneCount = boneCount;
 		this.clips = clips;
@@ -184,6 +186,12 @@ public final class BedrockGeoRig {
 	}
 
 	public static BedrockGeoRig load(Identifier geoId, Identifier animId) {
+		return load(geoId, animId, false);
+	}
+
+	/** Keep the skeleton and large cloth panels for distant crowds. Trim,
+	 * stitching and separate locks need no vertices beyond the near court. */
+	public static BedrockGeoRig load(Identifier geoId, Identifier animId, boolean distant) {
 		JsonObject geoRoot = readJson(geoId);
 		JsonObject geom = geoRoot.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 		JsonObject desc = geom.getAsJsonObject("description");
@@ -207,7 +215,14 @@ public final class BedrockGeoRig {
 			List<BakedQuad> quads = new ArrayList<>();
 			if (b.has("cubes")) {
 				for (JsonElement ce : b.getAsJsonArray("cubes")) {
-					bakeCube(ce.getAsJsonObject(), piv, texW, texH, quads);
+					JsonObject cube = ce.getAsJsonObject();
+					if (distant) {
+						if (name.startsWith("fine_") || name.equals("blink")) continue;
+						float[] s = vec3(cube.get("size"));
+						float area = s[0] * s[1] + s[1] * s[2] + s[0] * s[2];
+						if (area < 21 && !name.equals("head") && !name.equals("mouth")) continue;
+					}
+					bakeCube(cube, piv, texW, texH, quads);
 				}
 			}
 			boneQuads.put(name, quads.toArray(BakedQuad[]::new));
@@ -255,7 +270,7 @@ public final class BedrockGeoRig {
 			}
 			clips.put(entry.getKey(), new Clip(length, loop, rotTracks, posTracks));
 		}
-		return new BedrockGeoRig(roots, order.size(), clips);
+		return new BedrockGeoRig(roots, order.size(), clips, indices.getOrDefault("head", -1));
 	}
 
 	private static Track parseTrack(JsonObject obj) {
@@ -448,6 +463,26 @@ public final class BedrockGeoRig {
 	) {
 		poseClip(baseClip, baseTimeSec, actionClip, actionTimeSec, actionWeight);
 		submit(stack, consumer, light, overlay, color);
+	}
+
+	/** Apply a resident's attention after animation sampling. Restore the
+	 * cached head before another member of the same class shares the pose. */
+	public synchronized void resident(
+		String base, float time, String action, float seconds, float weight, float glance, float pitch,
+		PoseStack.Pose root, VertexConsumer consumer, int light, int overlay, int color
+	) {
+		poseClip(base, time, action, seconds, weight);
+		scratchStack.last().pose().set(root.pose());
+		scratchStack.last().normal().set(root.normal());
+		if (headIndex < 0) throw new IllegalStateException("Resident without a head");
+		Quaternionf head = quatBuffer[headIndex];
+		scratchSample.set(head);
+		try {
+			head.rotateY(-glance * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD);
+			submit(scratchStack, consumer, light, overlay, color);
+		} finally {
+			head.set(scratchSample);
+		}
 	}
 
 	/** One projected strike. Keep the attacking surface legible through

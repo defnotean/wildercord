@@ -60,6 +60,10 @@ public final class AuraWorld {
 	public static final EntityType<OathboundBannerMarshal> OATHBOUND_BANNER_MARSHAL = register("oathbound_banner_marshal",
 		EntityType.Builder.of(OathboundBannerMarshal::new, MobCategory.MONSTER).sized(0.92F, 2.48F).eyeHeight(2.12F).clientTrackingRange(10).notInPeaceful());
 
+	/** Members of a school's residential precinct. Never a wild spawn. */
+	public static final EntityType<SectMember> SECT_MEMBER = register("sect_member",
+		EntityType.Builder.of(SectMember::new, MobCategory.MISC).sized(0.6F, 1.92F).eyeHeight(1.62F).clientTrackingRange(8));
+
 	/** An opt-in endgame encounter; never part of natural spawning. */
 	public static final EntityType<SwordMaster> SWORD_MASTER = register("sword_master",
 		EntityType.Builder.of(SwordMaster::new, MobCategory.CREATURE).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(12));
@@ -157,6 +161,7 @@ public final class AuraWorld {
 		FabricDefaultAttributeRegistry.register(OATHBOUND_BLADE_CHAMPION, OathboundBladeChampion.createAttributes());
 		FabricDefaultAttributeRegistry.register(OATHBOUND_HALBERDIER, OathboundHalberdier.createAttributes());
 		FabricDefaultAttributeRegistry.register(OATHBOUND_BANNER_MARSHAL, OathboundBannerMarshal.createAttributes());
+		FabricDefaultAttributeRegistry.register(SECT_MEMBER, SectMember.createAttributes());
 		FabricDefaultAttributeRegistry.register(SWORD_MASTER, SwordMaster.createAttributes());
 		SwordMaster.init();
 		MastersCommand.init();

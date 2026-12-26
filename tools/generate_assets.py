@@ -1091,6 +1091,9 @@ def write_lang(runes):
     import oathhold_citizens_art
     lang.update(oathhold_citizens_art.LANG)
     oathhold_citizens_art.write(sys.modules[__name__])
+    import folk_art, sect_text
+    lang.update(sect_text.LANG)
+    folk_art.write(sys.modules[__name__])
     import white_rabbit_art
     lang.update(white_rabbit_art.LANG)
     white_rabbit_art.write(sys.modules[__name__])

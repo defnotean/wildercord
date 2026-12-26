@@ -1,0 +1,84 @@
+package dev.wildercord.world.sites.masters;
+
+import dev.wildercord.aura.world.AuraWorld;
+import dev.wildercord.aura.world.MastersRules;
+import dev.wildercord.aura.world.SectMember;
+import dev.wildercord.aura.world.SectRole;
+import dev.wildercord.world.dungeons.BuildingGallery;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.GameType;
+
+public final class SectPortraitTest extends BuildingGallery {
+    private final List<SectMember> classList=new ArrayList<>();
+
+    @Override protected int fieldOfView(){return 39;}
+    @Override protected int delay(boolean initial){return initial?54:10;}
+
+    @Override protected void record(){
+        square("disciples",55);
+        time(6400);
+        server(()->{
+            for(var role:SectRole.values()){
+                var apprentice=resident("ember",role,role.ordinal()*6-24,0,role.ordinal());
+                classList.add(apprentice);
+            }
+            for(int i=0;i<MastersRules.SCHOOLS;i++)
+                resident(MastersRules.schoolId(i),SectRole.INTERMEDIATE,i*6-48,9,i);
+        });
+        view("assembly",-4,3,20,-4,1,0);
+        for(var role:SectRole.values()){
+            double x=role.ordinal()*6-24;
+            face(role.id(),x,0);
+            view(role.id()+"_back",x-2,1.44,-3.36,x,1.07,0);
+        }
+        server(()->{
+            for(var m:classList){
+                check(m.action()==SectMember.STILL || m.rank()==SectRole.SWEEPER || m.rank()==SectRole.ARCHIVIST,
+                    "study period "+m.rank());
+            }
+            var user=level.getServer().getPlayerList().getPlayers().getFirst();
+            user.setGameMode(GameType.CREATIVE);
+            for(var m:classList){
+                user.snapTo(m.getX(),m.getY(),m.getZ()+2,180,0);
+                check(m.mobInteract(user,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction(),"conversation");
+                check(m.action()==SectMember.BOW,"first bow");
+            }
+            user.setGameMode(GameType.SPECTATOR);
+        });
+        for(int i=0;i<MastersRules.SCHOOLS;i+=4){
+            double x=i*6-39;
+            view("silks"+i,x,1.46,25,x,1.23,9);
+        }
+        time(2300);
+        client.waitTicks(36);
+        for(var role:SectRole.values())face(role.id()+"_work",role.ordinal()*6-24,0);
+        for(int i=0;i<8;i++)view("form"+i,-11.7,1.6,4.56,-12,1.12,0);
+        server(()->{
+            for(var m:classList)check(m.action()==SectMember.WORK,"drill period "+m.rank());
+        });
+        time(16500);
+        client.waitTicks(14);
+        server(()->{
+            for(var m:classList)check(m.action()==SectMember.REST,"vigil "+m.rank());
+        });
+        view("vigil",-6,1.13,4.26,-6,.85,0);
+        System.out.println("SECT PORTRAITS eight ranks, sixteen schools, three periods, bows");
+    }
+
+    private void face(String id,double x,double z){
+        view(id,x+.91,1.46,z+3.76,x,1.06,z);
+    }
+
+    private SectMember resident(String school,SectRole role,int x,int z,int seat){
+        BlockPos point=BlockPos.containing(pos(x,0,z));
+        var m=AuraWorld.SECT_MEMBER.create(level,EntitySpawnReason.STRUCTURE);
+        check(m!=null,"create member");
+        m.assign(school,role,seat,"Jing",0,point,point,point,point);
+        check(m.rank()==role && MastersRules.schoolId(m.school()).equals(school),"assignment");
+        check(level.addFreshEntity(m),"add member");
+        return m;
+    }
+}

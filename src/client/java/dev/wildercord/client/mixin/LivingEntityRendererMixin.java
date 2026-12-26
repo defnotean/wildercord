@@ -2,6 +2,7 @@ package dev.wildercord.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.client.render.EventMantle;
+import dev.wildercord.client.render.FolkPortrait;
 import dev.wildercord.client.render.RuneMarksLayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -32,6 +33,7 @@ public abstract class LivingEntityRendererMixin implements dev.wildercord.client
 	private void wildercord$runeMarks(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
 		RuneMarksLayer.extract(entity, state, partial);
 		EventMantle.extract(entity, state, partial);
+		FolkPortrait.extract(entity, state, partial);
 		boolean known = (!(state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState)
 			|| model.getClass() == net.minecraft.client.model.player.PlayerModel.class
 				&& model instanceof dev.wildercord.client.combat.ArticulatedModelAccess owner && owner.wildercord$bodyOwned()) && layers.stream().allMatch(dev.wildercord.client.combat.ArticulatedCombat::knownLayer);
@@ -45,12 +47,13 @@ public abstract class LivingEntityRendererMixin implements dev.wildercord.client
 		state.setData(dev.wildercord.client.combat.ArticulatedAuraShellRenderer.READY, shell != null && shell.owner() == model ? shell : null);
 	}
 
+	@Unique private FolkPortrait wildercord$people;
 	@Unique private EventMantle wildercord$leaders;
 
 	@Inject(method = "getRenderType(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;ZZZ)Lnet/minecraft/client/renderer/rendertype/RenderType;",
 		at = @At("HEAD"), cancellable = true)
 	private void wildercord$replaceSuit(LivingEntityRenderState v, boolean visible, boolean translucent, boolean outline, CallbackInfoReturnable<RenderType> ci) {
-		if (EventMantle.replace(v)) ci.setReturnValue(null);
+		if (EventMantle.replace(v) || FolkPortrait.present(v)) ci.setReturnValue(null);
 		else if (visible && EventMantle.rival(v)) {
 			ci.setReturnValue(net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(
 				dev.wildercord.Wildercord.id("textures/entity/overhaul/mirror_coat.png")));
@@ -60,12 +63,17 @@ public abstract class LivingEntityRendererMixin implements dev.wildercord.client
 	@Inject(method = "shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z",
 		at = @At("HEAD"), cancellable = true)
 	private void wildercord$skipOldClothes(LivingEntityRenderState v, CallbackInfoReturnable<Boolean> ci) {
-		if (EventMantle.replace(v)) ci.setReturnValue(false);
+		if (EventMantle.replace(v) || FolkPortrait.present(v)) ci.setReturnValue(false);
 	}
 
 	@Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 		at = @At("TAIL"))
 	private void wildercord$leader(LivingEntityRenderState v, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
+		if (FolkPortrait.present(v)) {
+			if (wildercord$people == null) wildercord$people = new FolkPortrait();
+			wildercord$people.submit(v, stack, collector);
+			return;
+		}
 		if (!EventMantle.present(v)) return;
 		if (wildercord$leaders == null) wildercord$leaders = new EventMantle();
 		wildercord$leaders.submit(v, stack, collector);
