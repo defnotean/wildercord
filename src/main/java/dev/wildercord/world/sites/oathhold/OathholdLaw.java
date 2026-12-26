@@ -165,6 +165,7 @@ public final class OathholdLaw {
 		ShipyardWheel.init();
 		MillWheel.init();
 		EarlyBell.init();
+		Playbill.init();
 		StarDial.init();
 		Armillary.init();
 		LongBreath.init();
@@ -191,6 +192,12 @@ public final class OathholdLaw {
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
 					(state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE))) {
 				var result = MillTrade.use(server, pos);
+				if (result != InteractionResult.PASS) return result;
+			}
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+					(state.is(Blocks.BELL) || state.is(Blocks.LANTERN) &&
+					(server.getMainHandItem().isEmpty() || server.getMainHandItem().is(Items.PAPER)))) {
+				var result = Playbill.visit(server, pos, state);
 				if (result != InteractionResult.PASS) return result;
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && server.getMainHandItem().isEmpty()) {

@@ -701,6 +701,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FairWalkTest"]
   },
+  "moon-show": {
+    "description": "Signal the two companies on cue. Change the ending, launch a lantern, reopen and check the gifts.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MoonShowTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

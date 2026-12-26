@@ -66,6 +66,6 @@ record Fairbook(String title,String note){
         c.lecternBook(s*206,1,198,Direction.NORTH,s>0?"The First Light":"Light for a Stranger","Lantern makers",
             List.of(s>0?"I used to write my own name on every light that went up. Then I lost my brother in the harbor. Now I write his. He says that is going too far. He was only missing for a day.":
                 "When we sent the first one up, there were two people standing here. By the time it passed the tower, there were forty. Next year we made enough for the whole street.",
-                "At dusk we hoist the paper lights above both south corners. Leave one hand free. A low light can catch a sleeve."));
+                "At dusk we hoist the paper lights above both south corners. Use plain paper on the low lamp. There is a surprise for anyone who has played both parts."));
     }
 }
