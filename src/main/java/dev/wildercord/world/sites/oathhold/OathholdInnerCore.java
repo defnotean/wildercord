@@ -40,6 +40,7 @@ public final class OathholdInnerCore {
 		buildCopperGuildhall(c);
 		buildGrandInn(c);
 		buildLowerCityTownhouses(c);
+		LanternFair.place(c);
 	}
 
 	private static void buildFountainPlaza(OathholdCanvas c) {
