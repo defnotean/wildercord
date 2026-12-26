@@ -19,12 +19,12 @@ record WorkSlips(String title,String voice,String front,String directions,String
                 "I kept my teeth tight on the key so it would not sink. It was still there when I woke up. The girl told me I had been biting the stem of a flower for an hour. Both of us were right.");
             case BREADHOUSE -> new WorkSlips("Eight White Sails","Hill, night baker",
                 "Before my daughter was tall enough to see over this counter she saw the mill turn backwards. She ran in shouting that we had eight sails. I told her to go to bed.",
-                "Bring three wheat to the bale on the black stone. We will bake for you while you climb. The way up is just inside the tower door, on your right.",
+                "Bring three wheat to the bale on the black stone. We will bake for you while you climb. Through the tower door, take the stair by the bookcase.",
                 "The Bread Book","A baker's daughter",
                 "I was looking into a puddle. The real mill had stopped. The other one went on turning when the moon came out. They hid a book in our flour sacks that night. I put it behind the chimney at the Leaping Marlin.");
             case WEIGHHOUSE -> new WorkSlips("Six Missing Hours","Collector Fen",
                 "The scales are honest. A full day on this side, half a day and a purse of six hours on that. I sat here till the close and the arm did not move once.",
-                "Try the rough gold block with a bare hand and see which pan rises. Each touch shifts one weight. When the beam is level, I will open the account.",
+                "Try the two rough blocks with a bare hand. Gold adds three on the left, iron five on the right. Each takes four weights. Touch again to clear that pan. I will open the account when they balance.",
                 "Where a Penny Goes","South porter",
                 "He walked away for dinner. I put the girl's purse on the scales and the arm went all the way down to the floor. Nobody owes that much. See if there is another leaf stuck to the back of the account.");
         };

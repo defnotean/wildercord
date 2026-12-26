@@ -85,6 +85,11 @@ final class HighStreet {
             case BREADHOUSE -> HAY_BLOCK;
             case WEIGHHOUSE -> RAW_GOLD_BLOCK;
         });
+        if(q==WEIGHHOUSE){
+            p.put(7,0,14,IRON_BLOCK);
+            p.put(7,1,14,GILDED_BLACKSTONE);
+            p.put(7,2,14,RAW_IRON_BLOCK);
+        }
         p.put(5,0,-18,GOLD);
     }
 

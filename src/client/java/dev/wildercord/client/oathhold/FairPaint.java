@@ -83,6 +83,10 @@ final class FairPaint {
         point(corners[a],color);point(corners[b],color);
         point(corners[c],color);point(corners[d],color);
     }
+    void panel(Vector3f a,Vector3f b,Vector3f c,Vector3f d,int color){
+        point(a,color);point(b,color);point(c,color);point(d,color);
+    }
+
     private void point(Vector3f p,int color){
         ink.addVertex(pose,p.x,p.y,p.z).setColor(color|0xff000000).setUv(.5F,.5F)
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);

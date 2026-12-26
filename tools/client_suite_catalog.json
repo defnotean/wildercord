@@ -719,6 +719,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HighStreetWalkTest"]
   },
+  "workshop-day": {
+    "description": "Ring, treat a second visitor, grind and bake, then balance the Exchange scales and recover the four seals on reopen.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WorkshopVisitTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

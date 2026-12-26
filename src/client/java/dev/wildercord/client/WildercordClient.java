@@ -206,6 +206,7 @@ public final class WildercordClient implements ClientModInitializer {
 		// Charging casters' incantations, drawn among the frame's other things as vanilla text.
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.fx.Incantations::submit);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.oathhold.FairView::submit);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.oathhold.WorkshopView::submit);
 		CastingOptions.load();
 		WildercordKeys.init();
 		MastersArtsClient.init();

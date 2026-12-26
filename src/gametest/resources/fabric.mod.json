@@ -129,6 +129,7 @@
       "dev.wildercord.world.sites.MoonShowTest",
       "dev.wildercord.world.sites.StreetPlayersTest",
       "dev.wildercord.world.sites.HighStreetWalkTest",
+      "dev.wildercord.world.sites.WorkshopVisitTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

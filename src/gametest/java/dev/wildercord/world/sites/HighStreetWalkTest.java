@@ -69,10 +69,11 @@ public final class HighStreetWalkTest extends FleetWalk {
         server(this::route);
         scene("perch",-21,43,34,2,9,0);
         loaded(x(4),2,z(14));
+        client.waitFor(mc->WorkshopDay.current(mc.player)!=null,45);
         scene("front",0,3.48,25,0,q==BREADHOUSE?16:12,1);
         scene("tile",0,5.84,29,0,14,3);
-        scene("side",-18,3.12,21,1,9,3);
-        scene("right",19,7.71,22,-5,10,0);
+        scene("side",-12,3.62,26,2,9,4);
+        scene("right",11,10.13,27,-3,12,-1);
         scene("street",1,3.08,18,-3,4,3);
         scene("book",-5,3,16,-4,2,14);
         scene("behind",16,4,-22,0,7,-10);
