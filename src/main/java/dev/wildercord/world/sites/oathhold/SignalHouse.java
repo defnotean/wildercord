@@ -28,7 +28,7 @@ final class SignalHouse {
         PLAN.place(c,X,0,0);
         c.lecternBook(756,2,-3,EAST,"Just Before Dawn","Kit of the East Light",List.of(
             "Stand west of the signal house facing the rising sun. The two striped arms mark a boat in danger. Watch them lift in turn, then rest together. One turn is long enough to count.",
-            "The three brass keys on this rail follow the same order as your eye. First the far key, away from the city, for the left arm. The middle key calls both. The near key calls the right.",
+            "Stand on the road looking at the three brass keys. Touch the left key for the left arm and the right key for the right. The middle key calls both.",
             "Tap each stone with your hand empty. Repeat the four signals, starting after the long rest. The last lift calls the seventh boat home. There is always time to watch another round."));
         c.lecternBook(764,11,1,WEST,"A Small Man Aloft","Second Signalman",List.of(
             "The ink in our register froze in the wind. Kit stood up on a box to reach the handles. I could see the lamp key rattling on its bit of string.",
@@ -104,7 +104,7 @@ final class SignalHouse {
         }
         crown(p);
         // The stone keys, from left to right when standing on the
-        // roadway facing the row of keys. First one nearest the hall.
+        // roadway facing the row of keys. First one nearest the city.
         for(int i=0;i<3;i++){
             int u=5+i;
             p.put(-4,1,u,BRASS);

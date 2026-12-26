@@ -141,6 +141,7 @@
       "dev.wildercord.world.sites.LaneReelTest",
       "dev.wildercord.world.sites.SupperWalkTest",
       "dev.wildercord.world.sites.SignalWalkTest",
+      "dev.wildercord.world.sites.SignalReelTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

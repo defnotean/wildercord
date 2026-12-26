@@ -114,7 +114,7 @@ public final class Daybreak {
         if(z==-4 && x>=759 && x<=761 && level.getBlockState(pos).is(CHISELED_QUARTZ_BLOCK)
                 && level.getBlockState(pos.below()).is(RoyalMasonry.BRASS)){
             if((book&CALL)!=0){trail(p);return InteractionResult.SUCCESS;}
-            int key=761-x,after=press(book,key);
+            int key=x-759,after=press(book,key);
             int n=after&7;
             write(p,after);
             level.playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,.53F,n==0?.53F:.827F+key*.155F);
@@ -127,7 +127,7 @@ public final class Daybreak {
             }else if(n>0){
                 p.sendOverlayMessage(Component.literal(LABEL[key]+"  ·  "+n+" of 4   ·   "+LABEL[SIGNS[n]]+" next")
                     .withStyle(ChatFormatting.AQUA));
-            }else say(p,"Both arms rest between calls. Start on the left. The far stone is left, the middle calls both and the near one is right.");
+            }else say(p,"Both arms rest between calls. Start on the left. Face the keys from the road. The left stone lifts the left arm, the middle calls both and the right lifts the right arm.");
             return InteractionResult.SUCCESS;
         }
         if(z!=-5 || x<914 || x>926 || x%2!=0 || !level.getBlockState(pos).is(GILDED_BLACKSTONE)

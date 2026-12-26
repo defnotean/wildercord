@@ -11,7 +11,7 @@ import static dev.wildercord.client.oathhold.TurnedMetal.*;
 final class WakeLights {
     private WakeLights(){}
     private static final int[] BOTH={-1,1};
-    private static final int[] WATER={0x154486,0x1768a1,0x4197bb,0xaddeb9};
+    private static final int[] WATER={0x214a84,0x2367ae,0x327fbb,0x1865a1};
     private static final int[] PAINT={0xe56229,0xd0974b,0xf3bb44,0xe59033,0xd67042,0xee8a29,0xdb9d3a};
     private static final int EVENING=0x142654,MILK=0xfff4c9;
     static void show(FairPaint d,double t,int pages,boolean near){
@@ -62,11 +62,11 @@ final class WakeLights {
             for(int i=-60;i<60;i++){
                 double x=i*.126;
                 double v=6.36-.331*j+.178*sin(x*1.971+j)+.162*cos(x*1.72+j*.73)
-                    +.563*pow(cos(x*.763+j*.61),10);
+                    +.455*pow(cos(x*.763+j*.61),10)-.934*exp(-x*x*.279);
                 if(i>-60){
                     double z=.192+j*.043;
                     d.panel(d.pos(x-.126,4.439,z),d.pos(x,4.439,z),d.pos(x,v,z),d.pos(x-.126,y,z),WATER[j]);
-                    d.line(x-.126,y,z+.012,x,v,z+.012,.027,j==3?MILK:j==0?0xd8b481:0x739fd6);
+                    d.line(x-.126,y,z+.012,x,v,z+.012,.027,j==3?MILK:j==0?0xd8b481:0xa5d2fa);
                 }
                 y=v;
             }
@@ -105,6 +105,10 @@ final class WakeLights {
             d.push(0,.557,0).lean(v*2.41);
             turn(d,7,0xf26621,0,.053,.112,.116,.298+v,.015,.338+v,0);
             turn(d,7,CANDLE,.028,.08,.117,.136,.229,.03);
+            if(close)for(int m=0;m<8;m++){
+                double a=m*PI/4;
+                d.line(.169*cos(a),.14+.17*sin(a),.091,.237*cos(a),.14+.221*sin(a),.109,.016,GOLD);
+            }
             d.pop();
         }else d.box(0,.584,0,.033,.143,.026,STEEL);
         d.push(0,.985,-.121);

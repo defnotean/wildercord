@@ -61,8 +61,10 @@ public final class OathholdPopulation {
 			c.spawnMob(4, 1, z + 8, AuraWorld.OATHBOUND_BASTION, z > 0 ? 180.0F : 0.0F, true);
 		}
 		for (int x : new int[]{-760, -360, 360, 760}) {
-			c.spawnMob(x, x > 710 ? 2 : 1, -4, AuraWorld.OATHBOUND_BLADE_CHAMPION, x > 0 ? -90.0F : 90.0F, true);
-			c.spawnMob(x + 8, x > 710 ? 2 : 1, 4, AuraWorld.OATHBOUND_HALBERDIER, x > 0 ? 90.0F : -90.0F, true);
+			// One on each approach. The former eastern posts are now
+            // the call keys and the door to the south gangway.
+            c.spawnMob(x == 760 ? 747 : x, x > 710 ? 2 : 1, -4, AuraWorld.OATHBOUND_BLADE_CHAMPION, x > 0 ? -90.0F : 90.0F, true);
+			c.spawnMob(x == 760 ? 781 : x + 8, x > 710 ? 2 : 1, 4, AuraWorld.OATHBOUND_HALBERDIER, x > 0 ? 90.0F : -90.0F, true);
 		}
 	}
 

@@ -35,6 +35,7 @@ public final class SignalWalkTest extends FleetWalk {
         for(int x=764;x<=768;x++)for(int z=-25;z<=25;z++)road.steps(x,1,z);
         for(int x=914;x<=926;x+=2)road.steps(x,1,-4);
         road.steps(923,1,3);
+        for(int s:new int[]{-1,1})for(int j=-1;j<=1;j++)road.steps(764+17*s+j,1,4*s);
         road.near(756,1,-3);
         road.near(909,1,-4);
         road.near(919,1,-10);
@@ -79,24 +80,24 @@ public final class SignalWalkTest extends FleetWalk {
         touch(920,-5,true);
         check(Daybreak.pages(p)==0,"before ring");
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.PAPER));
-        touch(761,-4,false);
+        touch(759,-4,false);
         p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-        touch(761,-4,true);
+        touch(759,-4,true);
         check(Daybreak.pages(p)==1,"first stroke");
         touch(760,-4,true);
         check(Daybreak.pages(p)==0,"wrong stroke");
-        touch(761,-4,true);
         touch(759,-4,true);
+        touch(761,-4,true);
         check(Daybreak.pages(p)==2,"halftime");
     }
 
     private void answer(){
         var p=sailor();
         check(Daybreak.pages(p)==2,"remember");
-        touch(761,-4,true);
+        touch(759,-4,true);
         touch(760,-4,true);
         check(Daybreak.pages(p)==4,"all aboard");
-        touch(761,-4,true);
+        touch(759,-4,true);
         check(p.getInventory().countItem(Items.SEA_LANTERN)==7,"paid once");
         for(int x=914;x<=926;x+=2)if(x!=920)touch(x,-5,true);
         check(Daybreak.pages(p)==4,"six boats");
@@ -136,7 +137,7 @@ public final class SignalWalkTest extends FleetWalk {
         view("right",766,4.65,33,766,7.6,0);
         view("north",773,6,-21,766,10,0);
         view("loft",766,12.726,-8,766,12.542,2);
-        view("keys",759.38,3.676,-1.345,760,3.16,-4);
+        view("keys",759.978,3.537,-1.948,760,3.291,-4);
         view("both",755,3.5,-2.63,762,3.5,-3.9);
         view("east",794.67,10,-1.76,766,12.9,0);
         view("crowd",821,53,-56,766,7,0);
@@ -159,14 +160,14 @@ public final class SignalWalkTest extends FleetWalk {
         server(this::answer);
         client.waitFor(mc->Daybreak.pages(mc.player)==12,69);
         view("late",924,4.544,5.532,920,5.811,-6);
-        view("seven",920,4.015,3.135,920,5.897,-6);
+        view("seven",920,4.625,3.029,920,5.585,-6);
         view("light",915,3.594,-1.13,917,5.036,-5);
         view("wale",912,4.178,-2.06,917,5.863,-5);
-        view("dog",922.1,3.882,2.513,923,3.741,4);
+        view("dog",921.96,3.895,2.32,923,3.874,4);
         server(()->touch(923,4,true));
         client.waitFor(mc->Daybreak.pages(mc.player)==28,69);
-        view("give",923.036,3.654,2.39,923,3.638,4);
-        view("paw",922.32,3.991,2.416,923,3.602,4);
+        view("give",923.036,3.89,2.122,923,3.82,4);
+        view("paw",922.108,3.946,2.197,923,3.801,4);
         view("room",913,3.97,-8.859,922,4.21,-9);
         time(15411);
         view("night",915.02,4.03,7.354,920,6.162,-7);

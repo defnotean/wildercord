@@ -104,43 +104,133 @@ final class SignalFlags {
         d.pop();d.pop();
     }
 
-    private static void badge(FairPaint d,boolean close){
-        // A gilded ship on the sea-blue gable. The hull sits in front
-        // of the centre strake. Everything above it is clear of the roof.
-        d.push(0,14.293,5.704);
-        d.box(0,.232,0,5.533,.31,.196,GOLD);
-        for(int i=0;i<3;i++){
-            d.box(0,.014-.177*i,0,5.075-.59*i,.189,.27, i==1?RUSSET:COPPER);
-        }
-        for(int s:BOTH){
-            d.line(1.97*s,-.18,.15,3.01*s,.774,.15,.092,CANDLE);
-            d.line(2.43*s,.883,0,.462*s,3.427,0,.039,GOLD);
-            d.box(1.536*s,1.763,0,.132,3.08,.157,GOLD);
-            for(int i=0;i<5;i++){
-                double h=.282+i*.458;
-                double wide=1.57-.042*i*i;
-                d.box(s*1.595,.682+h,0,wide,.493,.24,i==1?WAX:MILK);
-            }
-            double x=1.8*s,y=-.52;
-            for(int i=1;i<=22;i++){
-                double t=i*.226;
-                double r=i<7?1.0:.99-(i-7)*.048;
-                double a=s*(2.387+sin(t-1.13)*r+.517);
-                double b=.242-cos(t-1.13)*r;
-                d.line(x,y,.18,a,b,.18,.074,i%5==0?CANDLE:GOLD);
-                x=a;y=b;
-            }
-        }
-        d.box(0,2.62,.213,.137,4.96,.221,GOLD);
-        d.box(0,3.899,.176,1.779,.08,.12,OXIDE);
-        d.box(0,3.35,.287,1.16,.995,.107,CANDLE);
-        d.box(0,2.291,.383,1.758,.921,.118,MILK);
-        d.box(0,1.106,.327,1.887,1.063,.147,WAX);
-        d.line(-.867,1.892,.243,-.623,3.864,.192,.049,COPPER);
-        d.panel(d.pos(0,4.283,0),d.pos(1.271,4.621,0),d.pos(.938,4.814,0),d.pos(0,4.94,0),CRIMSON);
-        if(close)for(int j=-5;j<=5;j++)d.box(j*.394,.082,.156,.169,.143,.072,DEEP);
+    private static void seal(FairPaint d,double x,double y,double z,double r){
+        d.push(x,y,z).tip(PI/2);
+        turn(d,10,OXIDE,-.086,r,.052,r,.052,0);
+        turn(d,10,CANDLE,.054,.827*r,.082,.58*r,.092,0);
         d.pop();
     }
+
+    // A yard of gilded wood, three folds and the shadow under the foot
+    // of each sail. Dusk leaves a blue hem against the pale sky.
+    private static void yard(FairPaint d,double x,double y,double z,double w,double h){
+        d.push(x,y,z);
+        d.box(0,.009,.018,w+.108,.103,.075,OXIDE);
+        d.box(0,.021,.04,w+.214,.047,.092,GOLD);
+        for(int j=0;j<5;j++){
+            double l=(j-2.5)*.179*w,r=l+.18*w;
+            double a=1.-(j-2)*(j-2)*.047,b=.146-j*.073;
+            var u=d.pos(l,.014,.032);
+            var v=d.pos(r,.014,.032);
+            var p=d.pos(r-b*.245,-h*(a+.065),.107+a*.1);
+            var q=d.pos(l-b*.261,-h*(a+.065),.107+a*.1);
+            d.panel(u,v,p,q,switch(j){case 0->0xc47737;case 1->0xe6b459;case 2->WAX;case 3->0xf6d073;default->0xde933a;});
+            d.thread(p,q,.026,OXIDE);
+        }
+        d.pop();
+    }
+
+    private static void badge(FairPaint d,boolean close){
+        d.push(0,14.293,5.704);
+        // Give the hull, yards and scrolling wake one continuous field.
+        for(int j=-21;j<=21;j++){
+            double x=j*.242,h=7.41-abs(x);
+            d.box(x,(h-1.403)*.5,-.087,.246,h+1.403,.107,j%5==0?0x214278:0x203771);
+        }
+        for(int s:BOTH){
+            d.line(0,7.5,0,s*5.61,1.89,0,.22,OXIDE);
+            d.line(0,7.519,.131,s*5.67,1.85,.131,.147,GOLD);
+            d.line(0,7.533,.259,s*5.67,1.87,.259,.051,WAX);
+            d.line(0,7.03,.017,s*4.97,2.06,.017,.073,0x7db3cb);
+            d.box(s*5.32,.17,.113,.32,3.623,.359,COPPER);
+            d.box(s*5.32,.17,.336,.16,3.743,.098,WAX);
+            for(int i=1;i<9;i++){
+                double px=i*.534;
+                d.box(px*s,6.61-px,.017,.118,.117,.033,GOLD);
+            }
+            seal(d,5.32*s,-1.21,.33,.317);
+            seal(d,5.32*s,1.804,.33,.447);
+        }
+        seal(d,0,6.117,.122,.522);
+        d.box(0,-1.416,.183,10.984,.252,.381,OXIDE);
+        d.box(0,-1.377,.336,10.989,.139,.247,GOLD);
+        d.box(0,.232,.137,5.533,.211,.169,GOLD);
+        for(int i=0;i<3;i++)d.box(0,.014-.177*i,.146,5.075-.59*i,.189,.207,i==1?RUSSET:COPPER);
+        for(int s:BOTH){
+            d.line(1.97*s,-.18,.245,3.01*s,.774,.245,.081,CANDLE);
+            d.line(2.84*s,.79,.172,.014*s,4.225,.172,.033,GOLD);
+            d.line(2.94*s,.758,.167,1.749*s,3.316,.167,.031,COPPER);
+            d.box(1.652*s,1.886,.179,.079,3.148,.117,GOLD);
+            yard(d,s*1.652,3.093,.188,.982,.86);
+            yard(d,s*1.652,2.013,.194,1.178,.938);
+            double x=1.7*s,y=-.399;
+            for(int i=1;i<=33;i++){
+                double t=i*.222;
+                double r=i<9?1.219:1.22-(i-9)*.043;
+                double a=s*(3.698+sin(t-1.081)*r);
+                double b=.468-cos(t-1.081)*r;
+                d.line(x,y,.312,a,b,.312,.098,i%5==0?CANDLE:GOLD);
+                if(close)d.line(x,y-.073,.408,a,b-.073,.408,.038,OXIDE);
+                x=a;y=b;
+            }
+            if(close)for(int j=0;j<=6;j++){
+                double v=j*.246;
+                d.line(s*(3.-v),2.64+v,.057,s*(3.07-v),3.106+v,.057,.028,GOLD);
+            }
+        }
+        d.box(0,2.87,.224,.094,5.24,.129,GOLD);
+        yard(d,0,4.023,.273,1.337,.858);
+        yard(d,0,2.908,.32,1.796,.916);
+        yard(d,0,1.691,.344,1.941,1.023);
+        d.panel(d.pos(0,4.588,.206),d.pos(1.417,4.916,.206),d.pos(.938,5.091,.206),d.pos(0,5.337,.206),CRIMSON);
+        if(close)for(int j=-5;j<=5;j++)d.box(j*.394,.082,.272,.16,.146,.072,DEEP);
+        d.pop();
+        frieze(d,close);
+    }
+
+    private static void frieze(FairPaint d,boolean close){
+        for(int s:BOTH){
+            double x=s*9;
+            d.box(x,13.438,5.568,3.861,3.612,.123,OXIDE);
+            d.box(x,13.163,5.655,3.368,2.746,.127,ASH);
+            d.box(x,13.234,5.743,3.04,2.477,.067,0xfaad46);
+            d.box(x,13.334,5.791,2.929,1.904,.033,WAX);
+            d.box(x,13.185,5.846,2.984,.129,.1,OXIDE);
+            for(int j=-2;j<=2;j++){
+                d.box(x+j*.724,13.2,5.827,.106,2.591,.108,OXIDE);
+                d.box(x+j*.724-.024,13.2,5.91,.044,2.612,.067,GOLD);
+            }
+            d.box(x,11.981,5.842,3.31,.144,.291,COPPER);
+            d.box(x,14.64,5.789,3.815,.224,.378,COPPER);
+            d.box(x,14.746,5.818,4.21,.133,.472,GOLD);
+            for(int k:BOTH){
+                d.push(x+1.333*k,15.051,5.89).lean(k*-.381);
+                d.box(0,0,0,3.123,.252,.201,OXIDE);
+                d.box(0,.146,.137,3.123,.129,.183,GOLD);
+                d.pop();
+            }
+            seal(d,x,15.697,6.053,.365);
+            d.box(9.27*s,10.066,6.563,7.659,.118,.136,ASH);
+        }
+        d.box(0,10.011,6.548,26.72,.089,.146,OXIDE);
+        d.box(0,10.131,6.568,26.814,.116,.125,GOLD);
+        if(!close)return;
+        for(int j=-10;j<=10;j++){
+            d.box(j,10.61,6.531,.158,.929,.137,0xecd9b1);
+            d.box(j,10.873,6.599,.284,.157,.173,0xf9efce);
+            if(j%2==0)seal(d,j,10.379,6.647,.124);
+        }
+        // Corbels over the parade deck, clear of the wool pennants.
+        for(int i=-9;i<=9;i++){
+            double a=i*PI/25;
+            d.push(5.77*sin(a),3.88+5.19*cos(a),5.773).lean(-a);
+            d.box(0,0,0,.745,.872,.369,OXIDE);
+            d.box(0,.017,.109,.62,.752,.253,i==0?GOLD:i%2==0?0xebcca0:0xd0a471);
+            d.box(0,-.391,.212,.748,.117,.172,WAX);
+            d.pop();
+        }
+    }
+
     private static void banners(FairPaint d,double t){
         for(int s:BOTH){
             double x=7.49*s;
@@ -165,7 +255,7 @@ final class SignalFlags {
         d.box(0,.111,-.227,2.963,.219,.535,BLACK);
         for(int j=0;j<3;j++){
             int col=(pages&Daybreak.CALL)!=0?0x60e8ba:j==1?GOLD:CRIMSON;
-            d.push(1-j,.217,.068);
+            d.push(j-1,.217,.068);
             d.box(0,-.138,.177,.875,.291,.386,COPPER);
             d.box(0,.053,-.11,.683,.278,.296,ASH);
             d.box(0,.014,.206,.694,.132,.343,col);

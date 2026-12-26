@@ -17,7 +17,7 @@ final class PierWatch {
         new PlannedSpawn(766,11,4,SCHOLAR_SCRIBE,4,20),
         new PlannedSpawn(767,11,-4,FISHMONGER_SAILOR,4,83),
         new PlannedSpawn(767,11,-8,CITY_WATCHMAN,3,31),
-        new PlannedSpawn(920,2,3,FISHMONGER_SAILOR,3,181),
+        new PlannedSpawn(915,2,3,FISHMONGER_SAILOR,3,181),
         new PlannedSpawn(911,2,-9,PRIEST_CLERIC,3,280),
         new PlannedSpawn(923,2,-9,SCHOLAR_SCRIBE,3,96),
         new PlannedSpawn(913,2,-3,TOWNSFOLK,3,182),
