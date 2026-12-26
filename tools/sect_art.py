@@ -36,7 +36,8 @@ def robes(name,school,skin,hair,coat,shirt,trousers,**kwargs):
     a,b,c,d,mark=HOUSES[school]
     # These four slots have constant tile coordinates across all variants.
     dyes={k:SWATCH[v] for k,v in [(C,a),(F,b),(M,c),('fire',d)]}
-    p=Person(name,skin,hair,coat,shirt,trousers,dyes=dyes,**kwargs)
+    dyes['locks']=SWATCH[hair]
+    p=Person(name,skin,'locks',coat,shirt,trousers,dyes=dyes,**kwargs)
     rows=[int(row,16) for row in mark.split()]
     p.rig.texture('crest',11,11,lambda x,y:
         (M,2+((x+y)%3)) if 2<=x<=8 and 2<=y<=8 and rows[y-2]&(1<<(8-x)) else None)
@@ -102,7 +103,12 @@ def hair(p,kind,high=False):
         h.box(C,0,29.89,-.15,9.6,1.62,9.04)
         a.box(F,0,29.3,-4.67,9.67,.37,.25)
         for i in (-3,-2,-1,0,1,2,3):
-            a.box(color,i*1.46,32.33-(i%3)*.72,-2.71,2.24,3.65,4.53,rx=12+i*6,rz=-32+i*14)
+            a.box(color,i*1.17,32.76-abs(i)*.43,-1.94,1.91,3.11,5.04,rx=7+i*4,rz=-29+i*4)
+        for s in S:
+            a.box(color,4.38*s,29.64,-3.28,1.34,4.57,1.98,rz=17*s)
+            a.box(color,4.77*s,32.12,-.7,1.29,3.77,3.24,rz=-54*s)
+        a.box(color,.35,33.37,2.14,2.89,3.31,4.44,rx=-25,rz=19)
+        a.box(color,-2.6,30.54,-4.47,1.32,3.19,1.02,rz=-29)
         a.box(color,2.8,29.81,-4.69,1.39,4.55,.97,rz=-29)
         ribbon(h,'knot_tail',3.43,30.41,3.07,1)
         ribbon(h,'knot_tip',3.43,29.44,3.47,1,F).translate(-1,-.56,0)
@@ -111,8 +117,13 @@ def hair(p,kind,high=False):
     for s in S:
         for i in range(3):
             a.box(color,s*(1.46+i*1.41),31.56-i*.49,-3.84,1.79,3+i*.45,2.42,
-                  rx=-6,rz=-s*(32-i*4))
-        a.box(color,s*4.34,27.94,-3.29,1.14,5.92,1.97,rz=s*6)
+                  rx=-6,rz=-s*(28+i*2))
+        a.box(color,s*4.15,28.1,-3.97,1.13,5.83,1.48,rz=s*9)
+        a.box(color,s*3.39,29.83,-4.67,1.16,2.77,1.21,rz=-s*19)
+        if s==1:
+            a.box(color,2.26,31.21,-4.91,1.21,3.74,1.12,rz=24)
+        if kind=='elder':
+            a.box(color,s*4.47,29.73,1.83,2.83,4.34,7.53,rz=17*s)
         if kind in ('long','elder','flow'):
             a.box(color,s*4.7,23.34,-3.41,1.16,5.12,1.58,rz=-s*13)
             a.box(color,s*5.1,20.08,-3.19,.76,2.49,1.28,rz=s*19)
@@ -175,7 +186,8 @@ def shoulders(p,k):
         for i in range(3):
             a.box(body,x,16.07-i*1.33,.51+i*.52,4.24+i*.59,1.97,5.21+i*.92)
         a.box(frame,x,12.17,1.82,5.87,.81,7.32)
-        a.box(U,x,11.64,1.79,5.11,.76,7.06)
+        a.box(U,x,11.64,2.14,5.11,.76,6.13)
+        a.box('skin',x,11.46,-1.42,3.42,2.94,2.97)
         a.box(body,x,14.14,4.88,5.51,4.76,4.03,south='crest')
         a.box(frame,x,12,5.57,5.82,.66,3.51)
 
@@ -209,9 +221,13 @@ def sword(p,grade):
         p.motion.append(('pommel',(13,10,18),.36))
 
 
-def pupil(grade,school):
+def pupil(grade,school,variation=0):
     coat=[U,U,C,C][grade]
-    p=robes(ORDER[grade],school,[0,3,1,3][grade],[K,'chestnut',K,K][grade],
+    skin=[0,3,1,3][grade]
+    locks=[K,'chestnut',K,K][grade]
+    if variation:
+        skin,locks=((1,'coal'),(2,K),(3,'copper'))[variation-1]
+    p=robes(ORDER[grade],school,skin,locks,
             coat,U if grade<3 else C,'ink' if grade!=1 else 'paper',
             brow=[12,19,23,7][grade],smile=[1,0,-1,0][grade],eye=C if grade>=2 else 'chestnut')
     hair(p,['student','high','long','flow'][grade],grade>0)
@@ -322,6 +338,8 @@ def matriarch(school):
     shoulders(p,7)
     for s in S:
         a=p.skirt
+        ribbon(p.cape,'silk_'+str(s),4.68*s,19.36,3.68,s,C,1.69)
+        p.motion.append(('silk_'+str(s),(12,16,9),.56*s))
         for j in range(3):
             a.box('ink',s*(4.88+j*1.27),10.8-j*4.37,.42,3.25,5.03,7.44+j*.42,rz=s*18)
             a.box(M,s*(4.45+j*1.27),10.83-j*4.37,-3.41-j*.21,.51,5.03,.71,rz=s*18)
@@ -355,3 +373,9 @@ def write(g):
             else:
                 assert skeleton==[j.data for j in r.joints.values()],(name,school)
                 g.save(r.skin.textures['skin'],g.ASSETS/f'textures/entity/folk/{name}_{school}.png')
+            if k<2:
+                for variation in (1,2,3):
+                    other=pupil(k,school,variation).rig
+                    assert skeleton==[j.data for j in other.joints.values()]
+                    dye='' if school=='ember' else '_'+school
+                    g.save(other.skin.textures['skin'],g.ASSETS/f'textures/entity/folk/{name}{dye}_{variation}.png')

@@ -2,11 +2,32 @@
 All angles are degrees in local parent space. The hand's final pitch is
 absolute in the plane of its arm so long tools stay level during a stride.
 """
+from math import asin,atan2,cos,degrees,radians,sin
 from rig_art import SIDES,ZERO,add
 
 
-def hold(upper=4,elbow=16,tilt=0,*,reach=0,out=6,swing=0,roll=0):
-    return ((upper,reach,out),(elbow,swing,0),(tilt-upper-elbow,0,roll))
+def matrix(angles):
+    x,y,z=map(radians,angles)
+    a,b,c,d,e,f=cos(x),sin(x),cos(y),sin(y),cos(z),sin(z)
+    return ((e*c,e*d*b-f*a,e*d*a+f*b),
+            (f*c,f*d*b+e*a,f*d*a-e*b),(-d,c*b,c*a))
+
+
+def product(l,r):
+    return tuple(tuple(sum(x*y for x,y in zip(row,col)) for col in zip(*r)) for row in l)
+
+
+def hold(upper=4,elbow=16,tilt=0,*,reach=0,out=6,swing=0,roll=0,turn=0):
+    """Solve a wrist orientation in the body's frame after the upper arm
+    turns and the elbow folds. In particular a pole stays vertical while
+    a shoulder opens. Angles use the renderer's Z-Y-X composition order."""
+    a,b=(upper,reach,out),(elbow,swing,0)
+    fore=product(matrix(a),matrix(b))
+    m=product(list(zip(*fore)),matrix((tilt,turn,roll)))
+    pitch=atan2(m[2][1],m[2][2])
+    yaw=asin(min(1,max(-1,-m[2][0])))
+    twist=atan2(m[1][0],m[0][0])
+    return a,b,tuple(map(degrees,(pitch,yaw,twist)))
 
 
 def facing(s,arm):

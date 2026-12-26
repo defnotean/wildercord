@@ -107,12 +107,19 @@ class Person:
         self.width=width
         self.skin=skin
         # Coarse forms retain eyes, hairline and broad clothing at distance.
-        h.box('skin',0,27.68,-.12,8.55,8.28,8.15)
+        def features(x,y):
+            if y<3 or x in (0,11) or y==11:
+                return 'skin',1 if y in (0,11) else 2
+            if y==7 and x in (1,2,9,10):
+                return 'skin',2
+            return 'skin',3 if y<9 or x in (4,5,6,7) else 2
+        rig.texture('face',12,12,features)
+        h.box('skin',0,27.68,-.12,8.55,8.28,8.15,north='face')
         h.box(hair,0,29.25,2.69,8.95,7.3,3.2)
         h.box(hair,0,31.24,0,8.85,2.14,8.83)
         h.box('skin',0,23.22,0,4.2,1.6,3.95)
-        f.box('skin',0,26.6,-4.45,1.14,1.01,.92)
-        m.box('lip',0,25.43,-4.29,1.42,.36,.27)
+        f.box('skin',0,26.61,-4.36,.86,.61,.62)
+        m.box('lip',0,25.43,-4.29,1.55,.32,.22)
         for s in S:
             h.box('skin',4.35*s,26.85,.16,1.03,1.84,1.6)
             h.box(hair,s*4.09,29.48,-.85,1.0,3.55,5.28)
@@ -124,7 +131,8 @@ class Person:
             f.box('ink',x,28.24,-4.68,2.03,.29,.25)
             f.box(hair,x,29.13,-4.37,2.28,.48,.47,rz=brow*s)
             l.box('skin',x,28.9,-4.04,2.44,1.64,.25)
-            f.box('skin',s*2.91,26.36,-4.23,1.1,.34,.18)
+            l.box('ink',x,28.34,-4.07,2,.23,.23)
+            f.box('skin',s*2.91,26.36,-4.21,.69,.19,.12)
             if age:
                 f.box(hair,x+s*1.03,27.05,-4.27,.66,.19,.16,rz=-16*s)
             if smile:

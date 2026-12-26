@@ -133,7 +133,7 @@ public final class SectMember extends PathfinderMob {
         }else if(period==SectRole.Period.VIGIL){
             act(REST);
         }else{
-            act(rank()==SectRole.ARCHIVIST || rank()==SectRole.SWEEPER?WORK:STILL);
+            act(period==SectRole.Period.SUPPER && rank()==SectRole.SWEEPER?WORK:STILL);
             if((tickCount+seat())%35==0){
                 Player guest=level.getNearestPlayer(this,4);
                 if(guest!=null && !guest.isSpectator())getLookControl().setLookAt(guest,18,12);

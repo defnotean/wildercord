@@ -36,7 +36,7 @@ public final class SectPortraitTest extends BuildingGallery {
         }
         server(()->{
             for(var m:classList){
-                check(m.action()==SectMember.STILL || m.rank()==SectRole.SWEEPER || m.rank()==SectRole.ARCHIVIST,
+                check(m.action()==SectMember.STILL,
                     "study period "+m.rank());
             }
             var user=level.getServer().getPlayerList().getPlayers().getFirst();

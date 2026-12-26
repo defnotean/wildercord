@@ -34,9 +34,9 @@ def practice(m,k,name,form):
     high=start>0
     first=hold(91 if high else 11,55 if high else 39,start,reach=12,out=spread,roll=22 if high else -10)
     finish=hold(84+lean*.4,12,cut,reach=21,out=13,roll=8)
-    cross=hold(45,48,-41,reach=46,out=22,roll=26)
-    draw=hold(21,64,-18,reach=48,out=12,roll=18)
-    rest=hold(12,23,-28,out=8)
+    cross=hold(45,48,-41,reach=26,out=17,roll=73)
+    draw=hold(21,64,-18,reach=17,out=20,roll=-26)
+    rest=hold(12,23,-28,out=8,roll=-19)
     attack=hold(69,21,-84,reach=31,out=17,roll=-7)
     guard=hold(45,54,-15,reach=52,out=23,roll=62)
     # Outer class drills by count. Two more experienced sword hands
@@ -89,12 +89,12 @@ def practice(m,k,name,form):
 def study(p,k):
     from sect_art import HOUSES
     if k<4:
-        right=(hold(26,48,-26,reach=26,out=3,roll=-7),hold(15,32,-62,reach=8,out=19,roll=25),
-               hold(28,42,-48,reach=18,out=24,roll=26),hold(17,29,-33,reach=14,out=29,roll=38))[k]
-        left=(hold(15,41,74,reach=41),hold(33,46,83,reach=9,out=24),
-              hold(3,58,82,reach=48,out=7),hold(7,94,122,out=28,reach=31))[k]
-        m=Motion(p,right,left,torso=((-4,6,1),(-7,16,-4),(-4,23,-5),(3,-21,-2))[k],
-                 look=(4,(0,-11,-18,15)[k],1),phase=k*.22,step=28-k*3,pace=.78+k*.11,
+        right=(hold(24,42,-23,reach=31,out=3,roll=-39),hold(27,33,-37,reach=1,out=13,roll=-46),
+               hold(27,38,-58,reach=12,out=16,roll=117),hold(18,33,-41,reach=-4,out=18,roll=117))[k]
+        left=(hold(22,38,72,reach=39,out=3),hold(52,55,102,reach=8,out=28),
+              hold(38,41,83,reach=23,out=23),hold(24,91,128,out=11,reach=-13))[k]
+        m=Motion(p,right,left,torso=((-4,6,1),(-7,16,-4),(-4,23,-5),(3,8,-2))[k],
+                 look=(4,(0,-11,-18,-10)[k],1),phase=k*.22,step=28-k*3,pace=.78+k*.11,
                  greet='bow',breath=3.47+k*.57,free=0)
         for a in p.rig.clips.values():
             if 'leg_left' not in a.tracks:
@@ -105,7 +105,7 @@ def study(p,k):
             practice(m,k,'form_'+form,form)
         return
     if k==4:
-        m=Motion(p,hold(-7,93,86,reach=68,out=13),hold(11,104,111,reach=70,out=12),
+        m=Motion(p,hold(39,61,86,reach=19,out=4,swing=60),hold(47,91,111,reach=23,out=2,swing=52),
                  look=(-5,6,-3),torso=(3,-12,0),step=19,pace=1.18,greet='nod',free=0)
         a=m.work(4.8)
         # Call the cadence and correct a student's angle.
@@ -118,7 +118,7 @@ def study(p,k):
         m.turn(a,'mouth',{.3:(0,-.55,-.13),.36:(0,-.14,-.03),.43:(0,-.66,-.3),
             .48:(0,0,0),.64:(0,0,0),.7:(0,-.68,-.23),.75:(0,-.16,-.07)},True)
     elif k==5:
-        m=Motion(p,hold(17,59,-6,reach=26,out=16),hold(23,79,39,reach=12,out=24),
+        m=Motion(p,hold(19,44,-5,reach=12,out=14,roll=-10),hold(21,91,16,reach=-13,out=25,roll=-39),
                  torso=(0,-10,3),look=(-5,12,-5),step=16,free=0)
         a=m.work(5.3)
         m.turn(a,'body',{.22:(-11,12,-5),.64:(-15,9,-4),.87:(0,-5,3)})
@@ -128,7 +128,7 @@ def study(p,k):
             .37:hold(51,43,32,reach=54),.44:hold(44,54,45,reach=48),.52:hold(37,41,38,reach=52),
             .62:hold(49,42,51,reach=47),.77:hold(27,76,18,reach=19)})
     elif k==6:
-        m=Motion(p,hold(1,12,13),hold(15,49,-7,out=15),look=(-7,9,3),step=26,pace=.84,
+        m=Motion(p,hold(1,12,13),hold(22,59,-9,out=15,reach=-17,roll=16),look=(-7,9,3),step=26,pace=.84,
                  phase=.18,torso=(-6,-8,1),free=1,greet='wave')
         a=m.work(3.3)
         m.arms(a,-1,{.18:hold(21,43,5,reach=-27,out=36,roll=12),
@@ -140,11 +140,11 @@ def study(p,k):
         a.sway('body',(5,23,4),.43,(-14,0,4),2)
         a.sway('head',(-2,11,3),.22,(-12,-6,0),2)
     else:
-        m=Motion(p,hold(1,38,44,out=22),hold(3,88,0,reach=3,out=36),
+        m=Motion(p,hold(21,39,44,out=26),hold(30,81,-4,reach=-19,out=19,roll=-6),
                  look=(1,11,-4),torso=(1,-17,-3),step=14,pace=1.31,greet='nod',free=0,breath=5.7)
         a=m.work(6.4)
-        m.arms(a,-1,{.22:hold(36,76,0,out=27),.39:hold(51,73,-15,out=21),
-                      .62:hold(54,78,4,reach=17,out=15),.78:hold(36,84,1,out=23)})
+        m.arms(a,-1,{.22:hold(36,76,0,out=27,reach=-25),.39:hold(51,73,-15,out=21,reach=-27),
+                      .62:hold(54,78,4,reach=-12,out=22),.78:hold(36,84,1,out=23,reach=-21)})
         m.arms(a,1,{.27:hold(6,41,56,out=47),.43:hold(61,47,83,out=57),
                      .63:hold(32,76,101,reach=65),.85:hold(6,81,79,reach=57)})
         m.turn(a,'head',{.15:(-6,23,5),.33:(4,26,0),.49:(16,7,1),.69:(11,6,-7),.81:(1,21,-3)})
@@ -171,7 +171,7 @@ def stillness(m,k):
     a.sway('hem',(1.1,.46,1.1),.56,(-58,0,0))
     a.sway('cape',(2,.45,1),.49,(-41,0,0))
     if k<=3:
-        m.arms(a,1,{i:hold(14,63,-7,reach=24,out=8) for i in (0,1)})
+        m.arms(a,1,{i:hold(14,63,-7,reach=24,out=8,roll=-33) for i in (0,1)})
         m.arms(a,-1,{i:hold(5,84,99,reach=61,out=2) for i in (0,1)})
     elif k==6:
         m.arms(a,-1,{i:hold(20,81,28,out=26) for i in (0,1)})
