@@ -97,8 +97,16 @@ final class SignalFlags {
             double left=-.21*x+sin(t*.113-j*.32)*j*.041;
             double right=-.21*r+sin(t*.113-(j+1)*.32)*(j+1)*.041;
             double z0=sin(t*.13-.61*j+s)*min(1,j*.1),z1=sin(t*.13-.61*(j+1)+s)*min(1,(j+1)*.1);
-            d.panel(d.pos(s*x,left,z0),d.pos(s*r,right,z1),d.pos(s*r,right-h+.103,z1-.041),
-                d.pos(s*x,left-h,z0-.041),tone(j/2%2==0?MILK:CRIMSON,231+(int)(sin(j*.62-t*.13)*21)));
+            int dye=tone(j/2%2==0?MILK:CRIMSON,231+(int)(sin(j*.62-t*.13)*21));
+            for(int side:BOTH){
+                double offset=side*.012;
+                var out=d.pos(s*x,left,z0+offset);
+                var top=d.pos(s*r,right,z1+offset);
+                var low=d.pos(s*r,right-h+.103,z1-.041+offset);
+                var tail=d.pos(s*x,left-h,z0-.041+offset);
+                if(side==s)d.panel(tail,low,top,out,dye);
+                else d.panel(out,top,low,tail,dye);
+            }
             d.line(s*x,left,z0,s*r,right,z1,.043,ASH);
         }
         d.pop();d.pop();
@@ -124,7 +132,7 @@ final class SignalFlags {
             var v=d.pos(r,.014,.032);
             var p=d.pos(r-b*.245,-h*(a+.065),.107+a*.1);
             var q=d.pos(l-b*.261,-h*(a+.065),.107+a*.1);
-            d.panel(u,v,p,q,switch(j){case 0->0xc47737;case 1->0xe6b459;case 2->WAX;case 3->0xf6d073;default->0xde933a;});
+            d.panel(q,p,v,u,switch(j){case 0->0xc47737;case 1->0xe6b459;case 2->WAX;case 3->0xf6d073;default->0xde933a;});
             d.thread(p,q,.026,OXIDE);
         }
         d.pop();
@@ -240,8 +248,8 @@ final class SignalFlags {
                 double a=6.73+.164*cos(i*.658);
                 double b=a+.419+.288*sin(t*.067+i*.63+s);
                 int color=abs(i-3)==3?GOLD:i==3?MILK:i%2==0?0xc22e31:0x98102a;
-                d.panel(d.pos(x+u-.236,10.23,a),d.pos(x+u+.236,10.23,a),
-                    d.pos(x+u+.224,10.23-h,b),d.pos(x+u-.224,10.23-h,b),color);
+                d.panel(d.pos(x+u-.224,10.23-h,b),d.pos(x+u+.224,10.23-h,b),
+                    d.pos(x+u+.236,10.23,a),d.pos(x+u-.236,10.23,a),color);
                 d.box(x+u,10.23-h,b,.46,.216,.131,GOLD);
                 d.box(x+u,9.742,a+.053,.427,.118,.096,OXIDE);
             }
