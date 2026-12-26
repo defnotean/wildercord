@@ -179,6 +179,28 @@ public final class RootTemplePiece extends MasterSitePiece {
 		// Lanterns on the summit's corners, and the canopy creeping onto it.
 		for (int[] c : new int[][]{{7, 17}, {19, 17}, {7, 25}, {19, 25}}) set(level, bb, s(Blocks.LANTERN), c[0], 14, c[1]);
 		scatter(level, bb, 7, 14, 23, 8, 14, 25, leaves, 50); scatter(level, bb, 18, 14, 23, 19, 14, 25, leaves, 50);
+		var p=craft(level,bb);
+		var jewel=alt ? Blocks.VERDANT_FROGLIGHT : Blocks.OCHRE_FROGLIGHT;
+		var glaze=alt ? Blocks.PURPUR_BLOCK : Blocks.DARK_PRISMARINE;
+		for (int side : new int[]{1,-1}) {
+			int x=13+side*8;
+			p.post(x,8,18,14,Blocks.MOSSY_STONE_BRICKS);
+			p.box(x-1,14,17,x+1,16,19,glaze);
+			p.post(x,17,18,21,Blocks.POLISHED_BLACKSTONE);
+			p.put(x,18,17,jewel);
+			p.put(x,22,18,glaze);
+			p.rib(x,20,18,x+side,22,17,glaze);
+			p.put(x+side,23,17,jewel);
+			p.rib(x,13,17,x+side*2,11,16,Blocks.ROOTED_DIRT);
+			p.post(x+side*2,9,16,11,Blocks.STRIPPED_JUNGLE_LOG);
+			for(int j=0;j<=2;j++) {
+				p.put(13+side*(6+j*2),1,2,jewel);
+				p.put(13+side*(6+j*2),2,2,Blocks.MOSSY_STONE_BRICK_SLAB);
+			}
+		}
+		p.panel(10,28,20,new Block[]{Blocks.POLISHED_BLACKSTONE,glaze,jewel,Blocks.CUT_COPPER.waxed().exposed()},
+			alt ? new String[]{" 33333 ","3100013","3020203","3301033"," 31113 ","  303  "," 30103 "} :
+				new String[]{"   2   "," 10101 ","1101011","1022201","1102011"," 10001 "," 30103 "});
 		// A garden in the court's wings, round the obelisks.
 		scatter(level, bb, 0, 1, 0, 5, 1, 9, leaves, 18); scatter(level, bb, 21, 1, 0, 26, 1, 9, leaves, 18);
 		scatter(level, bb, 0, 1, 0, 5, 1, 9, plant, 34); scatter(level, bb, 21, 1, 0, 26, 1, 9, plant, 34);
