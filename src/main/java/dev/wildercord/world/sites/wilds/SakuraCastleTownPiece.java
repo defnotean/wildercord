@@ -34,7 +34,7 @@ import java.util.Optional;
  * two-story Kendo Dojo &amp; roaring Katana Swordsmith Forge, a Covered Lantern Market Arcade, and
  * a North Herbalist &amp; Apothecary Cottage with a bamboo herb garden.
  */
-public final class SakuraCastleTownPiece extends WildsPiece {
+public final class SakuraCastleTownPiece extends CherryTownPiece {
 	private static final int WIDTH = 64, HEIGHT = 34, DEPTH = 68;
 
 	public SakuraCastleTownPiece(int x, int z, Direction facing) {
@@ -46,7 +46,7 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 	}
 
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
-		return surface(c, new SakuraCastleTownPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 10);
+		return town(c, new SakuraCastleTownPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 32);
 	}
 
 	@Override
@@ -80,11 +80,13 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 			}
 		}
 
-		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(16, 2, 46), SakuraVillager.SWORDSMITH);
+		CherryKeep.build(banks(level, bb, CherryBanks.District.KEEP));
+
+		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(14, 2, 46), SakuraVillager.SWORDSMITH);
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(49, 1, 28), SakuraVillager.LANTERN_MAKER);
-		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(32, 3, 25), SakuraVillager.SHRINE_MAIDEN);
+		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(32, 3, 27), SakuraVillager.SHRINE_MAIDEN);
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(28, 1, 46), SakuraVillager.TEA_MASTER);
-		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(32, 3, 32), ShrineCatRules.Variant.FREYA);
+		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(32, 3, 33), ShrineCatRules.Variant.FREYA);
 		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(22, 2, 30), ShrineCatRules.Variant.KURO);
 	}
 
@@ -126,8 +128,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		castleYagura(level, bb, p, 56, 1);
 		castleYagura(level, bb, p, 56, 60);
 
-		// Ote-mon South Gatehouse + Courtyard Flagstones & Moat Channels.
-		JapaneseArchitecture.toriiGate(p, 32, 1, 2, 4, 7, true);
 		for (int x = 28; x <= 36; x++) {
 			for (int z = 0; z <= 47; z++) {
 				set(level, bb, (x + z) % 2 == 0 ? s(Blocks.SMOOTH_STONE) : s(Blocks.POLISHED_ANDESITE), x, 0, z);
@@ -175,15 +175,11 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 				}
 			}
 		}
-		JapaneseArchitecture.upturnedEaveSkirt(p, x0, z0, x1, z1, 9, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, s(Blocks.DARK_OAK_PLANKS), true);
-		hipRoof(level, bb, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 10, Blocks.DEEPSLATE_TILE_STAIRS, s(Blocks.CHERRY_PLANKS), s(Blocks.GOLD_BLOCK));
-		set(level, bb, s(Blocks.GOLD_BLOCK), (x0 + x1) / 2, 13, (z0 + z1) / 2);
 	}
 
 	private void bellPagodaCenterpiece(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
 		BlockState stone = s(Blocks.POLISHED_ANDESITE);
 		BlockState red = s(Blocks.DYED_TERRACOTTA.red());
-		BlockState plaster = s(Blocks.CALCITE);
 		BlockState cherry = s(Blocks.CHERRY_PLANKS);
 
 		// Raised plinth (y = 1..2).
@@ -203,22 +199,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		set(level, bb, s(Blocks.BELL).setValue(BellBlock.FACING, Direction.SOUTH), 32, 5, 32);
 		banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.RED), 28, 6, 27, Direction.SOUTH);
 		banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.RED), 36, 6, 27, Direction.SOUTH);
-		JapaneseArchitecture.upturnedEaveSkirt(p, 26, 26, 38, 38, 8, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, cherry, true);
-
-		// Tier 2 Shrine Story (y = 9..14).
-		fill(level, bb, 29, 9, 29, 35, 9, 35, s(Blocks.SPRUCE_PLANKS));
-		JapaneseArchitecture.shojiPerimeter(p, 29, 10, 29, 35, 13, 35, red, red, cherry, plaster, 3);
-		set(level, bb, s(Blocks.OCHRE_FROGLIGHT), 32, 11, 32);
-		JapaneseArchitecture.upturnedEaveSkirt(p, 27, 27, 37, 37, 14, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, cherry, true);
-
-		// Tier 3 Spire Belfry (y = 15..20) + Golden Sorin Finial reaching y = 31.
-		fill(level, bb, 30, 15, 30, 34, 15, 34, s(Blocks.SPRUCE_PLANKS));
-		JapaneseArchitecture.shojiPerimeter(p, 30, 16, 30, 34, 19, 34, red, red, cherry, plaster, 2);
-		JapaneseArchitecture.upturnedEaveSkirt(p, 28, 28, 36, 36, 20, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, cherry, true);
-		hipRoof(level, bb, 29, 29, 35, 35, 21, Blocks.DEEPSLATE_TILE_STAIRS, cherry, s(Blocks.GOLD_BLOCK));
-		fill(level, bb, 32, 24, 32, 32, 27, 32, s(Blocks.GOLD_BLOCK));
-		fill(level, bb, 32, 28, 32, 32, 30, 32, s(Blocks.IRON_BARS));
-		set(level, bb, s(Blocks.GOLD_BLOCK), 32, 31, 32);
 	}
 
 	private void kendoDojoAndForge(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -226,7 +206,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		BlockState spruce = s(Blocks.SPRUCE_PLANKS);
 		BlockState bamboo = s(Blocks.BAMBOO_PLANKS);
 		BlockState plaster = s(Blocks.CALCITE);
-		BlockState cherry = s(Blocks.CHERRY_PLANKS);
 
 		// Grand 2-Story Kendo Dojo (x = 5..22, z = 18..42, engawa floor y = 1).
 		fill(level, bb, 4, 1, 17, 23, 1, 43, spruce);
@@ -251,8 +230,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		JapaneseArchitecture.upturnedEaveSkirt(p, 4, 17, 22, 43, 7, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, red, true);
 		fill(level, bb, 7, 7, 20, 20, 7, 40, spruce);
 		JapaneseArchitecture.shojiPerimeter(p, 7, 8, 20, 20, 11, 40, red, red, spruce, plaster, 4);
-		JapaneseArchitecture.upturnedEaveSkirt(p, 5, 18, 22, 42, 12, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, red, true);
-		hipRoof(level, bb, 6, 19, 21, 41, 13, Blocks.DEEPSLATE_TILE_STAIRS, cherry, s(Blocks.GOLD_BLOCK));
 
 		// Roaring Katana Swordsmith Forge & Tapered Stone Chimney (x = 5..15, z = 44..54).
 		fill(level, bb, 5, 1, 44, 15, 1, 54, s(Blocks.POLISHED_ANDESITE));
@@ -272,9 +249,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 	}
 
 	private void coveredMarketArcade(WorldGenLevel level, BoundingBox bb) {
-		BlockState redWool = s(Blocks.WOOL.pick(DyeColor.RED));
-		BlockState yellowWool = s(Blocks.WOOL.pick(DyeColor.YELLOW));
-		BlockState pinkWool = s(Blocks.WOOL.pick(DyeColor.PINK));
 		BlockState darkLog = s(Blocks.STRIPPED_DARK_OAK_LOG);
 		BlockState spruce = s(Blocks.SPRUCE_PLANKS);
 
@@ -287,16 +261,8 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		for (int z = 16; z <= 40; z += 6) {
 			fill(level, bb, 42, 1, z, 42, 5, z, darkLog);
 			fill(level, bb, 57, 1, z, 57, 5, z, darkLog);
-			set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 49, 5, z);
 		}
 		// Striped Crimson / Saffron / Blossom arcade canopy + market booth counters.
-		for (int z = 16; z <= 40; z++) {
-			int stripe = Math.floorMod(z - 16, 6);
-			BlockState fabric = stripe < 2 ? redWool : (stripe < 4 ? yellowWool : pinkWool);
-			for (int x = 42; x <= 57; x++) {
-				set(level, bb, fabric, x, 6, z);
-			}
-		}
 		for (int z = 17; z <= 39; z++) {
 			if (z % 6 != 0) {
 				set(level, bb, spruce, 43, 1, z);
@@ -308,8 +274,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		set(level, bb, s(Blocks.LECTERN), 43, 2, 29);
 		set(level, bb, SakuraVillageHelper.dryTeaCups(3), 56, 2, 32);
 		set(level, bb, s(Blocks.POTTED_FLOWERING_AZALEA), 43, 2, 35);
-		banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.PINK), 49, 5, 16, Direction.SOUTH);
-		banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.YELLOW), 49, 5, 40, Direction.NORTH);
 		chest(level, bb, 56, 1, 20, WildsSites.SAKURA_CASTLE_HALL, Direction.WEST, 83L);
 	}
 
@@ -330,7 +294,6 @@ public final class SakuraCastleTownPiece extends WildsPiece {
 		set(level, bb, s(Blocks.BARREL), 36, 1, 58);
 		set(level, bb, s(Blocks.CHISELED_BOOKSHELF).setValue(ChiseledBookShelfBlock.FACING, Direction.NORTH), 34, 1, 58);
 		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 30, 5, 55);
-		gableRoof(level, bb, 20, 48, 40, 62, 6, true, Blocks.DEEPSLATE_TILE_STAIRS, s(Blocks.STRIPPED_CHERRY_LOG), Palette.of(plaster, 1));
 		// Cottage chimney.
 		fill(level, bb, 36, 1, 57, 37, 10, 58, s(Blocks.COBBLESTONE));
 		set(level, bb, s(Blocks.CAMPFIRE).setValue(CampfireBlock.LIT, true), 36, 11, 57);

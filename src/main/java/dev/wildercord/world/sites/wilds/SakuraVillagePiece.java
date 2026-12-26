@@ -36,7 +36,7 @@ import java.util.Optional;
  * overhead lantern festoons; Artisan Kura storehouse, smithy, Karesansui Zen rock garden, eight
  * weeping sakura trees, Tea Master, Shrine Maiden, Swordsmith, Lantern Artisan, and all four Shrine Cats.
  */
-public final class SakuraVillagePiece extends WildsPiece {
+public final class SakuraVillagePiece extends CherryTownPiece {
 	private static final int WIDTH = 64, HEIGHT = 26, DEPTH = 68;
 
 	public SakuraVillagePiece(int x, int z, Direction facing) {
@@ -48,7 +48,7 @@ public final class SakuraVillagePiece extends WildsPiece {
 	}
 
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
-		return surface(c, new SakuraVillagePiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 10);
+		return town(c, new SakuraVillagePiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 32);
 	}
 
 	@Override
@@ -67,7 +67,6 @@ public final class SakuraVillagePiece extends WildsPiece {
 
 		perimeterWall(level, bb, p);
 		gardenPathAndRiver(level, bb, p);
-		JapaneseArchitecture.toriiGate(p, 32, 1, 4, 3, 6, true);
 		for (int[] l : new int[][]{{26, 2}, {38, 2}, {26, 9}, {38, 9}, {16, 12}, {46, 12}, {25, 22}, {38, 22}, {25, 39}, {38, 39}, {10, 44}, {54, 44}}) {
 			JapaneseArchitecture.ishidoro(p, l[0], 1, l[1]);
 		}
@@ -80,6 +79,8 @@ public final class SakuraVillagePiece extends WildsPiece {
 		for (int[] t : new int[][]{{8, 9, 4}, {55, 9, 4}, {7, 45, 5}, {57, 45, 5}, {5, 62, 5}, {32, 62, 5}, {59, 61, 5}, {19, 19, 4}}) {
 			JapaneseArchitecture.weepingCherryTree(p, t[0], 1, t[1], t[2], true);
 		}
+
+		CherryFestival.build(banks(level, bb, CherryBanks.District.FESTIVAL));
 
 		// Peaceful Tea Master, Shrine Maiden, Swordsmith, Lantern Artisan & all four cats anchored in the village compound.
 		spawnVillager(level, bb, 12, 2, 32, SakuraVillager.TEA_MASTER);
@@ -145,7 +146,6 @@ public final class SakuraVillagePiece extends WildsPiece {
 			}
 		}
 		set(level, bb, s(Blocks.LANTERN), x0 + 2, 4, z0);
-		hipRoof(level, bb, x0, z0, x1, z1, 7, Blocks.DEEPSLATE_TILE_STAIRS, s(Blocks.DARK_OAK_PLANKS), s(Blocks.GOLD_BLOCK));
 	}
 
 	private void gardenPathAndRiver(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -277,7 +277,6 @@ public final class SakuraVillagePiece extends WildsPiece {
 		set(level, bb, SakuraVillageHelper.dryTeaCups(2), 14, 9, 30);
 		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 14, 11, 30);
 
-		hipRoof(level, bb, 6, 23, 22, 41, 12, Blocks.DARK_OAK_STAIRS, cherry, s(Blocks.STRIPPED_CHERRY_LOG));
 		chest(level, bb, 10, 2, 40, WildsSites.SAKURA_HALL, Direction.NORTH, 17L);
 	}
 
@@ -338,10 +337,6 @@ public final class SakuraVillagePiece extends WildsPiece {
 			set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), sl[0], 6, sl[1]);
 		}
 
-		JapaneseArchitecture.upturnedEaveSkirt(p, 38, 20, 60, 44, 7, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, cherry, true);
-		hipRoof(level, bb, 40, 22, 58, 42, 8, Blocks.CHERRY_STAIRS, cherry, s(Blocks.GOLD_BLOCK));
-		set(level, bb, s(Blocks.GOLD_BLOCK), 47, 17, 32);
-		set(level, bb, s(Blocks.GOLD_BLOCK), 51, 17, 32);
 		chest(level, bb, 56, 2, 40, WildsSites.SAKURA_VAULT, Direction.NORTH, 91L);
 	}
 
@@ -379,17 +374,6 @@ public final class SakuraVillagePiece extends WildsPiece {
 			}
 		}
 		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 36, 3, 27);
-
-		// Overhead Lantern Festoon Arches spanning the central boulevard (x = 26..38, z = 22, 32, 41).
-		BlockState beam = s(Blocks.STRIPPED_DARK_OAK_LOG);
-		for (int fz : new int[]{22, 32, 41}) {
-			fill(level, bb, 26, 1, fz, 26, 5, fz, beam);
-			fill(level, bb, 38, 1, fz, 38, 5, fz, beam);
-			fill(level, bb, 26, 5, fz, 38, 5, fz, beam);
-			for (int lx : new int[]{29, 32, 35}) {
-				set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), lx, 4, fz);
-			}
-		}
 	}
 
 	private void northQuarterAndZenGarden(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -406,7 +390,6 @@ public final class SakuraVillagePiece extends WildsPiece {
 		set(level, bb, s(Blocks.BARREL), 12, 2, 57);
 		set(level, bb, s(Blocks.CHEST), 13, 2, 57);
 		set(level, bb, s(Blocks.LANTERN), 21, 3, 52);
-		hipRoof(level, bb, 9, 48, 23, 60, 7, Blocks.DEEPSLATE_TILE_STAIRS, deepslate, s(Blocks.GOLD_BLOCK));
 
 		// North-Center Open-Air Artisan Smithy Veranda (x = 25..34, z = 50..57).
 		fill(level, bb, 25, 0, 50, 34, 0, 57, s(Blocks.POLISHED_ANDESITE));

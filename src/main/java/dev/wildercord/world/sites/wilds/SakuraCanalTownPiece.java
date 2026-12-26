@@ -31,7 +31,7 @@ import java.util.Optional;
  * Brewery with a timber paddle wheel, a Bamboo Dockhouse &amp; Pier with a moored skiff, a Chochin
  * Lantern-Maker's Workshop, and a hillside five-Torii staircase climbing to an Inari Shrine.
  */
-public final class SakuraCanalTownPiece extends WildsPiece {
+public final class SakuraCanalTownPiece extends CherryTownPiece {
 	private static final int WIDTH = 64, HEIGHT = 26, DEPTH = 68;
 
 	public SakuraCanalTownPiece(int x, int z, Direction facing) {
@@ -43,7 +43,7 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 	}
 
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
-		return surface(c, new SakuraCanalTownPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 10);
+		return town(c, new SakuraCanalTownPiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 18);
 	}
 
 	@Override
@@ -72,11 +72,13 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 		}
 		scatterGardenDetails(level, bb, p);
 
+		CherryQuay.build(banks(level, bb, CherryBanks.District.PORT));
+
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(39, 3, 30), SakuraVillager.FISHERMAN);
-		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(19, 3, 54), SakuraVillager.LANTERN_MAKER);
+		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(19, 4, 54), SakuraVillager.LANTERN_MAKER);
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(17, 4, 31), SakuraVillager.TEA_MASTER);
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(51, 8, 59), SakuraVillager.SHRINE_MAIDEN);
-		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(21, 3, 29), ShrineCatRules.Variant.YUKI);
+		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(22, 3, 29), ShrineCatRules.Variant.YUKI);
 		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(46, 3, 29), ShrineCatRules.Variant.ODIE);
 	}
 
@@ -148,17 +150,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 				set(level, bb, s(Blocks.LANTERN), lp[0], 5, lp[1]);
 			}
 		}
-
-		// Overhead Chochin lantern garland arches strung across the canal.
-		BlockState beam = s(Blocks.STRIPPED_DARK_OAK_LOG);
-		for (int fz : new int[]{10, 29, 36, 54}) {
-			fill(level, bb, 24, 3, fz, 24, 7, fz, beam);
-			fill(level, bb, 39, 3, fz, 39, 7, fz, beam);
-			fill(level, bb, 24, 7, fz, 39, 7, fz, beam);
-			for (int lx : new int[]{27, 30, 33, 36}) {
-				set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), lx, 6, fz);
-			}
-		}
 	}
 
 	private void watermillBrewery(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -166,7 +157,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 		BlockState bamboo = s(Blocks.BAMBOO_PLANKS);
 		BlockState darkLog = s(Blocks.STRIPPED_DARK_OAK_LOG);
 		BlockState paper = s(Blocks.CALCITE);
-		BlockState cherry = s(Blocks.CHERRY_PLANKS);
 
 		// Stone & timber base terrace + interior floor (y = 3).
 		fill(level, bb, 6, 3, 23, 21, 3, 40, spruce);
@@ -197,23 +187,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 		fill(level, bb, 8, 8, 25, 19, 8, 38, spruce);
 		JapaneseArchitecture.shojiPerimeter(p, 8, 9, 25, 19, 11, 38, darkLog, darkLog, spruce, paper, 4);
 		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 14, 11, 31);
-		hipRoof(level, bb, 7, 24, 20, 39, 12, Blocks.DEEPSLATE_TILE_STAIRS, cherry, s(Blocks.STRIPPED_CHERRY_LOG));
-
-		// Iconic canal-side Timber Paddle Wheel dipping into water (x = 26, y = 0..6, z = 28..34).
-		fill(level, bb, 26, -2, 31, 26, 0, 31, s(Blocks.STONE_BRICKS));
-		fill(level, bb, 21, 3, 31, 26, 3, 31, darkLog);
-		for (int dz = -3; dz <= 3; dz++) {
-			for (int dy = -3; dy <= 3; dy++) {
-				int r2 = dz * dz + dy * dy;
-				if (r2 >= 6 && r2 <= 11) {
-					set(level, bb, s(Blocks.DARK_OAK_PLANKS), 26, 3 + dy, 31 + dz);
-					set(level, bb, JapaneseArchitecture.slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM), 27, 3 + dy, 31 + dz);
-				} else if (dy == 0 || dz == 0 || Math.abs(dy) == Math.abs(dz)) {
-					set(level, bb, s(Blocks.SPRUCE_FENCE), 26, 3 + dy, 31 + dz);
-				}
-			}
-		}
-		set(level, bb, darkLog, 26, 3, 31);
 	}
 
 	private void lanternWorkshop(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -240,7 +213,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 		banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.YELLOW), 19, 6, 59, Direction.EAST);
 
 		JapaneseArchitecture.upturnedEaveSkirt(p, 5, 47, 21, 62, 9, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, darkLog, true);
-		hipRoof(level, bb, 6, 48, 20, 61, 10, Blocks.DEEPSLATE_TILE_STAIRS, spruce, s(Blocks.GOLD_BLOCK));
 	}
 
 	private void bambooDockhouseAndSkiff(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -265,15 +237,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 		set(level, bb, s(Blocks.BARREL), 42, 3, 28);
 		set(level, bb, s(Blocks.BARREL), 42, 3, 29);
 		set(level, bb, s(Blocks.SMOKER), 42, 3, 33);
-		gableRoof(level, bb, 39, 27, 43, 34, 7, false, Blocks.BAMBOO_STAIRS, bambooPlanks, Palette.of(bambooBlock, 1));
-
-		// Moored wooden skiff floating gently in canal beside the pier (x = 31..33, y = 0..1, z = 28..33).
-		fill(level, bb, 31, 0, 29, 33, 0, 32, s(Blocks.SPRUCE_PLANKS));
-		fill(level, bb, 32, 1, 29, 32, 1, 32, AIR);
-		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, false), 32, 1, 28);
-		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false), 32, 1, 33);
-		set(level, bb, s(Blocks.SPRUCE_FENCE), 32, 2, 28);
-		set(level, bb, s(Blocks.LANTERN), 32, 3, 28);
 	}
 
 	private void hillsideToriiAndShrine(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -294,7 +257,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 				set(level, bb, stone, x, yTop, z0 + 2);
 			}
 			// Row of 5 vermilion Torii gates climbing the hill!
-			JapaneseArchitecture.toriiGate(p, 51, yTop + 1, z0 + 1, 2, yTop + 4, i == 4);
 		}
 		// Summit plateau (z = 59..65, y = 7).
 		fill(level, bb, 43, 2, 59, 61, 6, 65, s(Blocks.DIRT));
@@ -310,7 +272,6 @@ public final class SakuraCanalTownPiece extends WildsPiece {
 		chest(level, bb, 53, 8, 63, WildsSites.SAKURA_CANAL_VAULT, Direction.SOUTH, 47L);
 		JapaneseArchitecture.ishidoro(p, 47, 8, 59);
 		JapaneseArchitecture.ishidoro(p, 55, 8, 59);
-		hipRoof(level, bb, 46, 59, 56, 65, 12, Blocks.DEEPSLATE_TILE_STAIRS, cherry, s(Blocks.GOLD_BLOCK));
 	}
 
 	private void scatterGardenDetails(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {

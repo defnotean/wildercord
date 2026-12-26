@@ -33,7 +33,7 @@ import java.util.Optional;
  * screens, a cozy Ramen/Dango &amp; Tea Pavilion with red parasol umbrellas, and an elevated
  * Calligraphy &amp; Scroll Gazebo on the upper cliff terrace.
  */
-public final class SakuraOnsenVillagePiece extends WildsPiece {
+public final class SakuraOnsenVillagePiece extends CherryTownPiece {
 	private static final int WIDTH = 64, HEIGHT = 28, DEPTH = 68;
 
 	public SakuraOnsenVillagePiece(int x, int z, Direction facing) {
@@ -45,7 +45,7 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 	}
 
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c) {
-		return surface(c, new SakuraOnsenVillagePiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 10);
+		return town(c, new SakuraOnsenVillagePiece(c.chunkPos().getMinBlockX(), c.chunkPos().getMinBlockZ(), facing(c)), 30);
 	}
 
 	@Override
@@ -70,12 +70,14 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 			JapaneseArchitecture.weepingCherryTree(p, t[0], baseY, t[1], t[2], true);
 		}
 
+		CherrySprings.build(banks(level, bb, CherryBanks.District.SPRINGS));
+
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(37, 3, 35), SakuraVillager.ONSEN_KEEPER);
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(46, 3, 18), SakuraVillager.TEA_MASTER);
 		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(27, 3, 30), SakuraVillager.LANTERN_MAKER);
-		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(12, 7, 56), SakuraVillager.SHRINE_MAIDEN);
+		SakuraVillageHelper.spawnVillager(level, bb, getWorldPos(13, 7, 55), SakuraVillager.SHRINE_MAIDEN);
 		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(32, 3, 38), ShrineCatRules.Variant.ODIE);
-		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(26, 3, 33), ShrineCatRules.Variant.FREYA);
+		SakuraVillageHelper.spawnCat(level, bb, getWorldPos(25, 4, 33), ShrineCatRules.Variant.FREYA);
 	}
 
 	private void terracedGround(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -89,7 +91,7 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 		fill(level, bb, 0, 0, 0, WIDTH - 1, 0, 19, grass);
 		fill(level, bb, 0, 1, 20, WIDTH - 1, 1, DEPTH - 1, dirt);
 		fill(level, bb, 0, 2, 20, WIDTH - 1, 2, 45, grass);
-		fill(level, bb, 0, 3, 46, WIDTH - 1, 4, DEPTH - 1, dirt);
+		fill(level, bb, 0, 2, 46, WIDTH - 1, 4, DEPTH - 1, dirt);
 		fill(level, bb, 0, 5, 46, WIDTH - 1, 5, DEPTH - 1, grass);
 		clear(level, bb, 0, 1, 0, WIDTH - 1, HEIGHT - 1, 19);
 		clear(level, bb, 0, 3, 20, WIDTH - 1, HEIGHT - 1, 45);
@@ -110,7 +112,6 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 				set(level, bb, (x + z) % 2 == 0 ? s(Blocks.SMOOTH_STONE) : s(Blocks.POLISHED_ANDESITE), x, py, z);
 			}
 		}
-		JapaneseArchitecture.toriiGate(p, 30, 1, 5, 3, 6, true);
 		for (int y = 1; y <= 2; y++) {
 			for (int x = 27; x <= 32; x++) {
 				set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false), x, y, 18 + y);
@@ -190,8 +191,6 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 26, 12, 43);
 
 		JapaneseArchitecture.upturnedEaveSkirt(p, 3, 21, 27, 46, 8, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, spruce, true);
-		JapaneseArchitecture.upturnedEaveSkirt(p, 5, 23, 24, 44, 13, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, darkLog, true);
-		hipRoof(level, bb, 6, 24, 23, 43, 14, Blocks.DEEPSLATE_TILE_STAIRS, spruce, s(Blocks.STRIPPED_DARK_OAK_LOG));
 	}
 
 	private void rotenburoBathGarden(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {
@@ -329,7 +328,6 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 				set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), x, 5, 20);
 			}
 		}
-		hipRoof(level, bb, 39, 21, 55, 29, 7, Blocks.DARK_OAK_STAIRS, cherry, s(Blocks.STRIPPED_DARK_OAK_LOG));
 
 		// Two crimson courtyard parasol umbrellas + outdoor tea tables.
 		for (int px : new int[]{41, 53}) {
@@ -371,6 +369,5 @@ public final class SakuraOnsenVillagePiece extends WildsPiece {
 		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 12, 10, 56);
 		chest(level, bb, 15, 7, 59, WildsSites.SAKURA_ONSEN_VAULT, Direction.NORTH, 67L);
 		JapaneseArchitecture.ishidoro(p, 7, 7, 51);
-		hipRoof(level, bb, 7, 51, 17, 61, 11, Blocks.DARK_OAK_STAIRS, cherry, s(Blocks.GOLD_BLOCK));
 	}
 }

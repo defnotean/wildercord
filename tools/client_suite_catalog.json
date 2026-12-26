@@ -239,6 +239,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.dungeons.LandmarkGalleryTest"]
   },
+  "cherry-forms": {
+    "description": "Build all four Sakura towns on varying slopes and verify gate access, residents, rewards, quays and daylight views.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.wilds.CherryGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -5,6 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 import static dev.wildercord.world.dungeons.JapaneseArchitecture.BlockPlacer;
@@ -21,6 +22,26 @@ public final class Stonework {
     public Stonework(BlockPlacer place,BlockPlacer pile){
         this.place=place;
         this.pile=pile;
+    }
+
+    /** Place a plan about an anchor, with +z pointing inward in the new
+     * frame. Turn both the coordinates and the actual stairs, posts and
+     * fittings before the outer piece applies its own world transform. */
+    public Stonework at(int x,int y,int z,Direction inward){
+        Rotation rotation=switch(inward){
+            case NORTH -> Rotation.NONE;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.CLOCKWISE_90;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> throw new IllegalArgumentException("vertical frontage");
+        };
+        return new Stonework(turn(place,x,y,z,rotation),turn(pile,x,y,z,rotation));
+    }
+
+    private static BlockPlacer turn(BlockPlacer sink,int x,int y,int z,Rotation rotation){
+        int dx=rotation.rotate(Direction.EAST).getStepX();
+        int dz=-rotation.rotate(Direction.EAST).getStepZ();
+        return (u,v,w,b)->sink.set(x+dx*u-dz*w,y+v,z+dz*u+dx*w,b.rotate(rotation));
     }
 
     public void put(int x,int y,int z,Block block){
