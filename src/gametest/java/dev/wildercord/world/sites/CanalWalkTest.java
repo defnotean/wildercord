@@ -101,14 +101,14 @@ public final class CanalWalkTest extends OathholdWalk {
         view("sun",1,9,141,3,9,116);
         view("dial",-20,6,119,1,8,115);
         view("walk",0,6,116,-13,4,116);
-        view("heading",0,3,121,0,2,110);
+        view("heading",0,1,124,0,1,110);
         view("button",8,7,108,-5,6,100);
         view("stone",-5,4,87,6,5,90);
         view("hand",11,3,90,4,2,92);
         view("twin",1,22,107,-1,7,86);
         view("still",8,5,69,-6,5,72);
         view("mooring",-10,3,70,-4,2,69);
-        view("cover",-1,9,81,0,10,56);
+        view("cover",3,15,77,0,7,56);
         view("rails",15,3,55,0,8,56);
         view("loft",-7,6,56,6,8,56);
         view("keel",0,1,64,0,1,54);

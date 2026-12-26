@@ -53,7 +53,7 @@ final class BellFleet {
                     a.put(1,1,-4,BARREL);
                     a.post(-1,1,-4,2,PACKED_ICE);
                     a.put(0,1,-4,WET_SPONGE);
-                    a.put(0,2,-4,DEAD_BRAIN_CORAL);
+                    a.put(0,2,-4,cargo(DEAD_BRAIN_CORAL));
                 }
                 case LOOSE_LEAF -> {
                     cabin(a,sail,3);

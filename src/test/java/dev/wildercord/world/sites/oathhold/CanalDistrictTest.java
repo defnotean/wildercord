@@ -78,4 +78,19 @@ class CanalDistrictTest {
         }
         assertEquals(21,n);
     }
+
+    @Test void dryGoodsStayDry(){
+        var fish=new OathholdBuildings.Shop(7,6,OathholdBuildings.Trade.FISH,net.minecraft.core.Direction.SOUTH);
+        int n=0;
+        for(var p:java.util.List.of(BellFleet.PLAN,GrandBazaar.PLAN,fish.plan())){
+            var bounds=p.bounds();
+            for(int x=bounds[0];x<=bounds[2];x++)for(int z=bounds[1];z<=bounds[3];z++)for(int y=1;y<=6;y++){
+                var b=p.at(x,y,z);
+                if(b==null)continue;
+                assertTrue(b.getFluidState().isEmpty(),"water source "+b);
+                if(b.is(SEA_PICKLE)||b.is(DEAD_HORN_CORAL)||b.is(DEAD_BRAIN_CORAL))n++;
+            }
+        }
+        assertTrue(n>=8);
+    }
 }

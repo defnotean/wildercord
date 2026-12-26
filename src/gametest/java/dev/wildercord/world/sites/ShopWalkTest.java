@@ -22,6 +22,12 @@ public final class ShopWalkTest extends OathholdWalk {
     }
 
 
+    private void dry(){
+        for(int x=34;x<=46;x++)for(int z=-23;z<=-9;z++)for(int y=1;y<=3;y++){
+            check(at(x,y,z).getFluidState().isEmpty(),"wet counter at "+x+","+y+","+z);
+        }
+    }
+
     private int visits;
     private void room(CityFootpath map,int x,int y,int z){
         check(at(x,y,z).getBlock() instanceof BedBlock && at(x+1,y,z).getBlock() instanceof BedBlock,
@@ -80,24 +86,25 @@ public final class ShopWalkTest extends OathholdWalk {
         String[] titles={"bread","cloth","roots","smith","timber","maps","fish","coins","curios"};
         for(int i=0;i<9;i++){
             int x=(i-4)*20;
-            view(titles[i],x-4,10,9,x+1,11,-12);
+            view(titles[i],x-4,10,i>=6?1:9,x+1,11,-12);
             view(titles[i]+"_trade",x,3,-12,x+4,2,-16);
         }
-        view("stair",-46,3,-12,-46,8,-19);
+        view("stair",-46,2,-11,-46,6,-17);
         view("hearth",-39,3,-17,-36,2,-23);
         view("upper",-40,8,-16,-36,7,-20);
         view("rafters",-42,9,-13,-35,6,-19);
         view("passage",113,4,32,36,7,32);
-        view("shops",59,13,97,45,10,77);
+        view("shops",48,11,91,45,11,78);
         view("iron",44,3,84,52,3,82);
         view("curator",50,4,86,43,3,80);
         view("mezzanine",42,3,86,48,7,75);
         view("house",43,8,76,51,7,75);
-        view("bridge",60,28,11,52,11,39);
+        view("bridge",60,40,11,52,11,39);
         view("blocks",99,48,8,60,3,35);
         time(18000);
         view("oils",-47,8,4,-59,10,-13);
-        view("tally",62,6,5,41,8,-14);
+        view("tally",62,6,1,41,8,-14);
         view("uncollected",45,3,87,51,4,79);
+        server(this::dry);
     }
 }

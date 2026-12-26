@@ -109,7 +109,7 @@ final class GrandBazaar {
         }
         p.put(-w+1,1,2,BARREL);
         p.put(1,1,2,TOOLS[kind]);
-        p.put(-1,2,2,GIFTS[kind]);
+        p.put(-1,2,2,cargo(GIFTS[kind]));
         p.put(w-1,2,-d,LANTERN);
         p.post(-w+1,2,-d,3,BARREL);
         p.put(0,2,-d,CRAFTING_TABLE);
@@ -149,9 +149,9 @@ final class GrandBazaar {
             }
             case 3 -> {
                 p.across(-3,2,-d,3,PACKED_ICE);
-                for(int u=-2;u<=2;u+=2)p.put(u,3,-d,SEA_PICKLE);
+                for(int u=-2;u<=2;u+=2)p.put(u,3,-d,cargo(SEA_PICKLE));
                 p.across(-3,1,2,0,PACKED_ICE);
-                p.put(-3,2,2,DEAD_HORN_CORAL);
+                p.put(-3,2,2,cargo(DEAD_HORN_CORAL));
                 p.put(-4,3,-d,WET_SPONGE);
             }
             case 4 -> {

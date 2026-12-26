@@ -138,10 +138,10 @@ final class StreetTrade {
                 p.put(w-1,2,2,BOOKSHELF);
             }
             case FISH -> {
-                p.put(x,2,-1,SEA_PICKLE);
+                p.put(x,2,-1,cargo(SEA_PICKLE));
                 p.put(w-1,2,0,PACKED_ICE);
                 p.put(w-1,2,1,WET_SPONGE);
-                p.put(w-1,2,2,DEAD_HORN_CORAL);
+                p.put(w-1,2,2,cargo(DEAD_HORN_CORAL));
             }
             case COINS -> {
                 p.put(x,2,-1,AMETHYST_CLUSTER);

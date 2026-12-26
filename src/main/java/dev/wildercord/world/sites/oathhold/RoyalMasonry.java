@@ -24,6 +24,14 @@ final class RoyalMasonry {
     static final Direction[] FACES={SOUTH,WEST,NORTH,EAST};
     private RoyalMasonry(){}
 
+    /** Sea pickles and even dead coral default to a full water source.
+     * Shop displays and boat cargo travel dry. */
+    static net.minecraft.world.level.block.state.BlockState cargo(Block block){
+        var b=block.defaultBlockState();
+        var water=net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+        return b.hasProperty(water)?b.setValue(water,false):b;
+    }
+
     static void slab(Stonework p,int x,int y,int z,Block mat){
         p.put(x,y,z,OathholdCanvas.slab(mat,false));
     }
