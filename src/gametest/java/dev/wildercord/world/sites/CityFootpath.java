@@ -39,8 +39,18 @@ final class CityFootpath {
         return b.getBlock() instanceof StairBlock && b.getValue(StairBlock.FACING)==way
             && b.getValue(StairBlock.HALF)==net.minecraft.world.level.block.state.properties.Half.BOTTOM;
     }
+    private boolean walkable(BlockPos floor){
+        if(!empty(floor.above(2)))return false;
+        var feet=floor.above();
+        if(empty(feet))return true;
+        // A wool rug raises the walker 1/16 block. Require a free
+        // third block above the floor when crossing a covered tile.
+        return level.getBlockState(feet).is(net.minecraft.tags.BlockTags.WOOL_CARPETS)
+            && empty(floor.above(3));
+    }
+
     private void visit(BlockPos foot,int steps){
-        if(distance.containsKey(foot) || !floor(foot) || !empty(foot.above()) || !empty(foot.above(2)))return;
+        if(distance.containsKey(foot) || !floor(foot) || !walkable(foot))return;
         distance.put(foot,steps);
         queue.add(foot);
     }
@@ -76,7 +86,11 @@ final class CityFootpath {
         var p=new BlockPos(x,y+base,z);
         int best=Integer.MAX_VALUE;
         for(var way:WAY)best=Math.min(best,distance.getOrDefault(p.relative(way),Integer.MAX_VALUE));
-        if(best==Integer.MAX_VALUE)throw new AssertionError("No way up to "+x+","+y+","+z+" of "+distance.size());
+        if(best==Integer.MAX_VALUE){
+            StringBuilder around=new StringBuilder();
+            for(var way:WAY)around.append(" ").append(way).append("=").append(level.getBlockState(p.relative(way).above()));
+            throw new AssertionError("No way up to "+x+","+y+","+z+" of "+distance.size()+around);
+        }
         return best;
     }
 }
