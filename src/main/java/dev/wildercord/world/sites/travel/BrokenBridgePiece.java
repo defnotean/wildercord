@@ -28,7 +28,7 @@ public final class BrokenBridgePiece extends TravelPiece {
 	/** Cleared ground kept on every side of the crossing. */
 	static final int MARGIN = 5;
 
-	public BrokenBridgePiece(int x, int y, int z, Direction facing) { super(TravelSites.BRIDGE_PIECE, x, y, z, 15, 14, 25, facing, MARGIN); }
+	public BrokenBridgePiece(int x, int y, int z, Direction facing) { super(TravelSites.BRIDGE_PIECE, x, y, z, 15, 25, 25, facing, MARGIN); }
 	public BrokenBridgePiece(CompoundTag tag) { super(TravelSites.BRIDGE_PIECE, tag); }
 
 	@Override protected int margin() { return MARGIN; }
@@ -163,6 +163,7 @@ public final class BrokenBridgePiece extends TravelPiece {
 		hangingLantern(level, bb, 11, 3, 20, 0, false);
 		chest(level, bb, 12, 1, 21, TravelSites.loot(TravelSites.BRIDGE), Direction.WEST, 3);
 		lectern(level, bb, 12, 1, 19, Direction.WEST, TravelSites.book("travel_toll", "Toll Notice", "The Bridge Keeper"));
+		Crossroads.bridge(craft(level, bb));
 	}
 
 	/** A 3x3 stone tower from the ground to {@code top}: arrow slits, a chiselled band, merlons and a brazier on the roof. */
@@ -177,6 +178,5 @@ public final class BrokenBridgePiece extends TravelPiece {
 			set(level, bb, b(Blocks.IRON_BARS), x0 + 1, y, z0 + 2);
 		}
 		crenellate(level, bb, x0, z0, x0 + 2, z0 + 2, top + 1, b(Blocks.MOSSY_STONE_BRICKS));
-		set(level, bb, b(Blocks.CAMPFIRE), x0 + 1, top + 1, z0 + 1);
 	}
 }

@@ -70,6 +70,7 @@ public enum RoadHand {
 
     public static void init(){
         Look.init();
+        WatchCall.init();
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
             if(entity instanceof Villager || entity instanceof WanderingTrader){
                 var who=tagged(entity.entityTags());
@@ -121,6 +122,10 @@ public enum RoadHand {
     /** One owning chunk. Never search for or load an adjacent chunk.
      * Existing fishermen and miners retain their earlier locations. */
     public void place(WorldGenLevel level,BoundingBox clip,BlockPos point){
+        place(level,clip,point,null);
+    }
+
+    public void place(WorldGenLevel level,BoundingBox clip,BlockPos point,BlockPos fire){
         if(!clip.isInside(point))return;
         var at=point.immutable();
         Villager person=EntityTypes.VILLAGER.create(level.getLevel(),EntitySpawnReason.STRUCTURE);
@@ -134,6 +139,7 @@ public enum RoadHand {
         if(this==MILLER || this==NETWEAVER || this==BOATWRIGHT || this==LIGHTKEEPER)
             person.addTag("wildercord.site_resident");
         sign(person);
+        if(this==LOOKOUT && fire!=null)WatchCall.station(person,fire);
         level.addFreshEntityWithPassengers(person);
     }
 }

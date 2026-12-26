@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * lectern, and the desk chest keeps a map that points to another roadside site.
  */
 public final class CartographerHutPiece extends TravelPiece {
-	public CartographerHutPiece(int x, int y, int z, Direction facing) { super(TravelSites.CARTOGRAPHER_PIECE, x, y, z, 11, 11, 11, facing); }
+	public CartographerHutPiece(int x, int y, int z, Direction facing) { super(TravelSites.CARTOGRAPHER_PIECE, x, y, z, 11, 25, 11, facing); }
 	public CartographerHutPiece(CompoundTag tag) { super(TravelSites.CARTOGRAPHER_PIECE, tag); }
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
@@ -44,9 +44,6 @@ public final class CartographerHutPiece extends TravelPiece {
 		for (int[] c : new int[][]{{1, 1}, {9, 1}, {1, 9}, {9, 9}, {1, 5}, {9, 5}}) fill(level, bb, c[0], 1, c[1], c[0], 3, c[1], log);
 		fill(level, bb, 1, 4, 1, 9, 4, 1, beamX); fill(level, bb, 1, 4, 9, 9, 4, 9, beamX);
 		fill(level, bb, 1, 4, 2, 1, 4, 8, beamZ); fill(level, bb, 9, 4, 2, 9, 4, 8, beamZ);
-		// A steep spruce roof with birch gables, a round of glass in each.
-		gableRoof(level, bb, 1, 1, 9, 9, 5, true, Blocks.SPRUCE_STAIRS, b(Blocks.SPRUCE_PLANKS), boards);
-		for (int x : new int[]{1, 9}) { set(level, bb, pane, x, 6, 5); set(level, bb, log, x, 5, 5); }
 		// The door between two sconces, the windows with oak sills and a pot of fern on each.
 		door(level, bb, Blocks.BIRCH_DOOR, 5, 1, 1, Direction.NORTH);
 		for (int x : new int[]{4, 6}) sconce(level, bb, x, 3, 0, Direction.SOUTH, false);
@@ -85,6 +82,7 @@ public final class CartographerHutPiece extends TravelPiece {
 		footing(level, bb, 0, 0, 0, 0, COBBLE, COBBLE, 0);
 		fill(level, bb, 0, 1, 0, 0, 10, 0, b(Blocks.OAK_FENCE));
 		fill(level, bb, 1, 8, 0, 2, 9, 0, b(Blocks.WOOL.pick(DyeColor.LIGHT_BLUE)));
+		Crossroads.survey(craft(level, bb));
 		dev.wildercord.folk.RoadHand.SURVEYOR.place(level, bb, getWorldPos(5, 1, 2));
 	}
 }

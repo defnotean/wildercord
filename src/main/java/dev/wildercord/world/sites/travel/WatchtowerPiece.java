@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class WatchtowerPiece extends TravelPiece {
 	public static final int TOP = 18;
 
-	public WatchtowerPiece(int x, int y, int z, Direction facing) { super(TravelSites.TOWER_PIECE, x, y, z, 11, 26, 11, facing); }
+	public WatchtowerPiece(int x, int y, int z, Direction facing) { super(TravelSites.TOWER_PIECE, x, y, z, 11, 32, 11, facing); }
 	public WatchtowerPiece(CompoundTag tag) { super(TravelSites.TOWER_PIECE, tag); }
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
@@ -73,15 +73,13 @@ public final class WatchtowerPiece extends TravelPiece {
 			set(level, bb, b(Blocks.CHISELED_STONE_BRICKS), c[0], TOP + 2, c[1]);
 			set(level, bb, b(Blocks.LANTERN), c[0], TOP + 3, c[1]);
 		}
-		// A watch shelter over the back of the roof, clear of the fire so its smoke still rises.
-		for (int[] c : new int[][]{{2, 5}, {8, 5}, {2, 8}, {8, 8}}) fill(level, bb, c[0], TOP + 1, c[1], c[0], TOP + 3, c[1], b(Blocks.STRIPPED_SPRUCE_LOG));
-		hipRoof(level, bb, 2, 5, 8, 8, TOP + 4, Blocks.SPRUCE_STAIRS, b(Blocks.SPRUCE_PLANKS), b(Blocks.SPRUCE_SLAB));
 		hangingLantern(level, bb, 5, TOP + 4, 6, 1, false);
 		set(level, bb, b(Blocks.HAY_BLOCK), 5, TOP, 4);
 		set(level, bb, b(Blocks.CAMPFIRE).setValue(CampfireBlock.LIT, false).setValue(CampfireBlock.SIGNAL_FIRE, true), 5, TOP + 1, 4);
 		chest(level, bb, 7, TOP + 1, 7, TravelSites.loot(TravelSites.TOWER), Direction.WEST, 2);
 		lectern(level, bb, 3, TOP + 1, 7, Direction.EAST, TravelSites.book("travel_watch", "Watch Orders", "The Road Wardens"));
-		dev.wildercord.folk.RoadHand.LOOKOUT.place(level, bb, getWorldPos(6, TOP + 1, 6));
+		Crossroads.watch(craft(level, bb));
+		dev.wildercord.folk.RoadHand.LOOKOUT.place(level, bb, getWorldPos(6, TOP + 1, 6), getWorldPos(5, TOP + 1, 4));
 	}
 
 	/**

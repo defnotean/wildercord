@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
  * trades. Only an answer offered in one nearby conversation is accepted.
  * A job is shared between workshops. A personal meeting is not. */
 public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Speaker {
-    private static final int HOME=0,VISIT=1,CHOICE=2,A=3,B=4,READ=5,SEND=6,PAY=7,NEWS=8;
+    private static final int HOME=0,VISIT=1,CHOICE=2,A=3,B=4,READ=5,SEND=6,PAY=7,NEWS=8,SIGNAL=9;
     public static RoadVoice find(LivingEntity entity){
         if(entity.isBaby() || entity.isSleeping())return null;
         var field=RoadHand.look(entity);
@@ -89,6 +89,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
 
         if(route==VISIT)return new Page(words(work,"hello"),0,ask("ask",CHOICE),BACK);
         if(route==READ && state.arrived(origin))return new Page(result(origin,state),0,BACK);
+        if(route==SIGNAL && work==RoadBook.job("lookout"))
+            return new Page(line("fire."+WatchCall.request(p,resident)),0,BACK);
         if(route==NEWS)return new Page(address(work),0,BACK);
         if(route==CHOICE){
             if(state.arrived(work))return new Page(words(work,"later"),0,BACK);
@@ -130,6 +132,7 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         if(state.pending(origin))menu.add(new Choice(line("bring",words(origin,"name")),SEND));
         menu.add(ask(state.started(work)?"recall":"ask",CHOICE));
         if(state.arrived(origin))menu.add(ask("heard",READ));
+        if(work==RoadBook.job("lookout"))menu.add(ask("fire.call",SIGNAL));
         if(state.complete(row))menu.add(ask(RoadBook.ready(p,row)?"daily":"rest",PAY));
         else menu.add(ask("ahead",NEWS));
         String response=state.arrived(work) && memory.find(key())>0?"later":"hello";

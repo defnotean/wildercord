@@ -26,7 +26,7 @@ public final class CaravanCampPiece extends TravelPiece {
 	/** Wagon corners (low x, low z); each wagon is 3 wide and 5 long, its open end toward low z. */
 	public static final int[][] WAGONS = {{3, 3}, {17, 3}, {10, 12}};
 
-	public CaravanCampPiece(int x, int y, int z, Direction facing) { super(TravelSites.CARAVAN_PIECE, x, y, z, 23, 8, 19, facing); }
+	public CaravanCampPiece(int x, int y, int z, Direction facing) { super(TravelSites.CARAVAN_PIECE, x, y, z, 23, 12, 19, facing); }
 	public CaravanCampPiece(CompoundTag tag) { super(TravelSites.CARAVAN_PIECE, tag); }
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
@@ -63,6 +63,7 @@ public final class CaravanCampPiece extends TravelPiece {
 		set(level, bb, b(Blocks.HAY_BLOCK), 15, 1, 14); set(level, bb, b(Blocks.HAY_BLOCK), 15, 1, 15); set(level, bb, b(Blocks.HAY_BLOCK), 15, 2, 14);
 		set(level, bb, b(Blocks.BARREL), 7, 1, 14); set(level, bb, b(Blocks.BARREL), 7, 1, 15);
 		fill(level, bb, 11, 1, 1, 11, 2, 1, b(Blocks.OAK_FENCE)); set(level, bb, b(Blocks.LANTERN), 11, 3, 1);
+		Crossroads.wagons(craft(level, bb), variant());
 		resident(level, bb, EntityTypes.WANDERING_TRADER, 11, 1, 5, 6, dev.wildercord.folk.RoadHand.FACTOR::sign);
 		resident(level, bb, EntityTypes.LLAMA, 6, 1, 11, 6);
 		resident(level, bb, EntityTypes.LLAMA, 17, 1, 11, 6);

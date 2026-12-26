@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class VowCirclePiece extends TravelPiece {
 	static final int C = 9, R = 7;
 
-	public VowCirclePiece(int x, int y, int z, Direction facing) { super(TravelSites.VOWS_PIECE, x, y, z, 19, 9, 19, facing); }
+	public VowCirclePiece(int x, int y, int z, Direction facing) { super(TravelSites.VOWS_PIECE, x, y, z, 19, 20, 19, facing); }
 	public VowCirclePiece(CompoundTag tag) { super(TravelSites.VOWS_PIECE, tag); }
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
@@ -68,5 +68,6 @@ public final class VowCirclePiece extends TravelPiece {
 		lectern(level, bb, C, 1, C, Direction.SOUTH, TravelSites.vowBook());
 		chest(level, bb, C, 1, C + 2, TravelSites.loot(TravelSites.VOWS), Direction.SOUTH, 9);
 		for (int[] d : new int[][]{{-2, 0}, {2, 0}}) set(level, bb, b(Blocks.AMETHYST_CLUSTER), C + d[0], 1, C + d[1]);
+		Crossroads.vows(craft(level, bb));
 	}
 }

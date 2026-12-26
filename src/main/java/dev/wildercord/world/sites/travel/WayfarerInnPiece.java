@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * over the bounty board; its keepers (a cook, a stablemaster and a Master's emissary) trade with travellers.
  */
 public final class WayfarerInnPiece extends TravelPiece {
-	public WayfarerInnPiece(int x, int y, int z, Direction facing) { super(TravelSites.INN_PIECE, x, y, z, 23, 17, 23, facing); }
+	public WayfarerInnPiece(int x, int y, int z, Direction facing) { super(TravelSites.INN_PIECE, x, y, z, 23, 27, 23, facing); }
 	public WayfarerInnPiece(CompoundTag tag) { super(TravelSites.INN_PIECE, tag); }
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
@@ -90,22 +90,14 @@ public final class WayfarerInnPiece extends TravelPiece {
 			}
 		}
 		for (int x : new int[]{5, 17}) sconce(level, bb, x, 3, 5, Direction.SOUTH, false);
-		// A cross gable over the porch on two posts, hung with the Road Wardens' colours and a lantern. It is built
-		// before the main roof so the main slope cuts it off where the two meet.
 		for (int x : new int[]{8, 14}) post(level, bb, upright, x, 4, 4);
-		gableRoof(level, bb, 9, 4, 13, 7, 6, false, Blocks.DARK_OAK_STAIRS, b(Blocks.DARK_OAK_PLANKS), plaster);
 		fill(level, bb, 9, 5, 4, 13, 5, 4, beamX);
 		for (int x : new int[]{9, 13}) set(level, bb, upright, x, 6, 4);
 		set(level, bb, pane, 11, 7, 4);
 		hangingLantern(level, bb, 11, 4, 4, 0, false);
 		for (int x : new int[]{8, 14}) banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.BLUE), x, 3, 3, Direction.SOUTH);
 		set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, false), 13, 1, 4);
-		// A steep dark roof with plaster gables, each with a king post and two small windows.
-		int ridge = gableRoof(level, bb, 4, 6, 18, 18, 6, true, Blocks.DARK_OAK_STAIRS, b(Blocks.DARK_OAK_PLANKS), plaster);
-		for (int x : new int[]{4, 18}) {
-			fill(level, bb, x, 6, 12, x, ridge - 1, 12, upright);
-			for (int z : new int[]{10, 14}) set(level, bb, pane, x, 8, z);
-		}
+		int ridge = 20;
 		// The wall plate all round and the ceiling under it, restored where the eaves overlapped them.
 		fill(level, bb, 4, 5, 6, 18, 5, 6, beamX); fill(level, bb, 4, 5, 18, 18, 5, 18, beamX);
 		fill(level, bb, 4, 5, 7, 4, 5, 17, beamZ); fill(level, bb, 18, 5, 7, 18, 5, 17, beamZ);
@@ -127,7 +119,7 @@ public final class WayfarerInnPiece extends TravelPiece {
 		for (int z : new int[]{9, 12, 15}) fill(level, bb, 5, 5, z, 17, 5, z, beamX);
 		fill(level, bb, 11, 1, 7, 11, 1, 10, b(Blocks.CARPET.pick(DyeColor.RED)));
 		fill(level, bb, 10, 1, 14, 12, 1, 14, b(Blocks.CARPET.pick(DyeColor.BROWN)));
-		for (int z : new int[]{9, 15}) hangingLantern(level, bb, 11, 4, z, 0, false);
+		hangingLantern(level, bb, 8, 4, 12, 0, false);
 		// Tables and benches, barrels along the west wall, beds along the east wall.
 		for (int[] t : new int[][]{{7, 10}, {7, 14}, {11, 12}}) {
 			set(level, bb, b(Blocks.SPRUCE_FENCE), t[0], 1, t[1]);
@@ -152,6 +144,15 @@ public final class WayfarerInnPiece extends TravelPiece {
 		resident(level, bb, Town.KEEPER, 13, 1, 15, 3, keeper -> keeper.setRole(WayfarerKeeper.Role.COOK));
 		resident(level, bb, Town.KEEPER, 13, 1, 9, 4, keeper -> keeper.setRole(WayfarerKeeper.Role.EMISSARY));
 		resident(level, bb, Town.KEEPER, 16, 1, 2, 5, keeper -> keeper.setRole(WayfarerKeeper.Role.STABLEMASTER));
+		Crossroads.inn(craft(level, bb));
+		// A bed in each bay, then the two smaller places under the eaves.
+		for (int z : new int[]{8, 10, 14}) {
+			bed(level, bb, beds[(z + variant()) % 3], 16, 6, z, Direction.EAST);
+			bed(level, bb, beds[(z + variant() + 1) % 3], 6, 6, z, Direction.WEST);
+		}
+		bed(level, bb, beds[1], 16, 11, 14, Direction.EAST);
+		bed(level, bb, beds[0], 6, 11, 14, Direction.WEST);
+		lectern(level, bb, 11, 11, 8, Direction.NORTH, TravelSites.book("travel_couriers", "The House Account", "The Cook"));
 		dev.wildercord.folk.RoadHand.COURIER.place(level, bb, getWorldPos(11, 1, 4));
 	}
 

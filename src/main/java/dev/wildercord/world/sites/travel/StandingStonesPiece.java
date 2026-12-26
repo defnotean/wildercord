@@ -27,7 +27,7 @@ public final class StandingStonesPiece extends TravelPiece {
 	/** The buried gift, in local coordinates: under the coarse dirt before the tallest stone. */
 	public static final int GIFT_X = C, GIFT_Y = -1, GIFT_Z = C + R - 2;
 
-	public StandingStonesPiece(int x, int y, int z, Direction facing) { super(TravelSites.STONES_PIECE, x, y, z, 21, 14, 21, facing); }
+	public StandingStonesPiece(int x, int y, int z, Direction facing) { super(TravelSites.STONES_PIECE, x, y, z, 21, 21, 21, facing); }
 	public StandingStonesPiece(CompoundTag tag) { super(TravelSites.STONES_PIECE, tag); }
 
 	@Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
@@ -122,5 +122,6 @@ public final class StandingStonesPiece extends TravelPiece {
 		set(level, bb, b(Blocks.COARSE_DIRT), GIFT_X, 0, GIFT_Z);
 		chest(level, bb, GIFT_X, GIFT_Y, GIFT_Z, TravelSites.loot(TravelSites.STONES), Direction.SOUTH, 5);
 		fill(level, bb, GIFT_X, GIFT_Y - 1, GIFT_Z, GIFT_X, GIFT_Y - 1, GIFT_Z, b(Blocks.STONE));
+		Crossroads.stones(craft(level, bb));
 	}
 }

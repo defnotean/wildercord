@@ -403,3 +403,23 @@ for job, row in LETTERS.items():
     fields = ("name", "place", "hello", "ask", "a", "b", "received_a", "received_b", "later")
     for field, value in zip(fields, row, strict=True):
         LANG[f"road.wildercord.{job}.{field}"] = value
+
+# Kept on the table under the moon sign upstairs at the Wayfarer Inn.
+LANG.update({
+    "book.wildercord.travel_couriers.1": "Lio,\n\nYou asked who paid to send you home. I promised not to say, so here's my reckoning of what everybody owes the house.",
+    "book.wildercord.travel_couriers.2": "The miller owes us six loaves. His sister owes him a sack. The bees have eaten the flowers round the cottage again, so we may have to sue the bees.",
+    "book.wildercord.travel_couriers.3": "The shepherd left a pair of mittens behind. Somebody took them to the watchtower. If you go, take a feather. Hold it up when you want to talk work.",
+    "book.wildercord.travel_couriers.4": "Ask a worker who else they know. The Roads pages in your journal will keep a record. Get word round a whole circle and they'll pack you a little something each day.",
+    "book.wildercord.travel_couriers.5": "As for you, your bed upstairs is yours whenever you come through here. You can settle with us by writing when you get there.\n\nYour old friend at the stove",
+})
+
+LANG.update({
+    "road.wildercord.fire.call": "Signal a caravan",
+    "road.wildercord.fire.away": "The call has to come from the watch fire. Meet me at my tower when you're travelling on foot.",
+    "road.wildercord.fire.closed": "These roads are closed to wandering traders.",
+    "road.wildercord.fire.already": "They saw this fire. Give the llamas a day to rest before you call again.",
+    "road.wildercord.fire.cold": "Light the campfire over the hay bale on the top deck. When I see the smoke, ask me again.",
+    "road.wildercord.fire.near": "No answer. Look for a caravan already camped nearby, or try again when there's space on the road.",
+    "road.wildercord.fire.sent": "Hear the bells? They're setting up camp just down the hill. Bring a feather if you've got mail for them.",
+    "book.wildercord.travel_watch.4": "To call a caravan, light the fire on the hay bale. Speak to the lookout with a feather. The smoke means you need them. The bells mean they heard.",
+})

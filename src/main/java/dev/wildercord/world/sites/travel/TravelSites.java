@@ -39,7 +39,8 @@ public final class TravelSites {
 	public static final Map<String, Integer> BOOKS = new LinkedHashMap<>();
 	static {
 		BOOKS.put("travel_ledger", 3);
-		BOOKS.put("travel_watch", 3);
+		BOOKS.put("travel_couriers", 5);
+		BOOKS.put("travel_watch", 4);
 		BOOKS.put("travel_toll", 2);
 		BOOKS.put("travel_catalog", 3);
 		BOOKS.put("travel_first_roads", 5);
@@ -83,7 +84,7 @@ public final class TravelSites {
 						for (var piece : start.getPieces()) {
 							if (piece instanceof WayfarerInnPiece inn) {
 								inn.retrofit(player.level());
-								dev.wildercord.town.InnRaid.chance(player, inn.getBoundingBox().getCenter());
+								dev.wildercord.town.InnRaid.chance(player, inn.localPosition(11, 8, 11));
 							}
 						}
 					}

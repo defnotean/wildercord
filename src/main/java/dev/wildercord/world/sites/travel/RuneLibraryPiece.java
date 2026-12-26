@@ -33,7 +33,7 @@ public final class RuneLibraryPiece extends TravelPiece {
 	/** Cleared lawn round the hall, so the forest stands back from its walls. */
 	static final int MARGIN = 4;
 
-	public RuneLibraryPiece(int x, int y, int z, Direction facing) { super(TravelSites.LIBRARY_PIECE, x, y, z, 15, 17, 17, facing, MARGIN); }
+	public RuneLibraryPiece(int x, int y, int z, Direction facing) { super(TravelSites.LIBRARY_PIECE, x, y, z, 15, 26, 17, facing, MARGIN); }
 	public RuneLibraryPiece(CompoundTag tag) { super(TravelSites.LIBRARY_PIECE, tag); }
 
 	@Override protected int margin() { return MARGIN; }
@@ -67,17 +67,7 @@ public final class RuneLibraryPiece extends TravelPiece {
 		fill(level, bb, 1, 7, 2, 13, 7, 14, AIR);
 		for (int z : new int[]{4, 8, 12}) fill(level, bb, 1, 7, z, 13, 7, z, beamX);
 		for (int[] c : new int[][]{{0, 1}, {14, 1}, {0, 15}, {14, 15}}) pillar(level, bb, c[0], c[1], 0, 7, chisel, deep, chisel);
-		// A steep slate roof with its gable over the door, so the front reads as a pediment.
-		int ridge = gableRoof(level, bb, 1, 1, 13, 15, 8, false, Blocks.DEEPSLATE_TILE_STAIRS, b(Blocks.DEEPSLATE_TILES), stone);
-		for (int z : new int[]{4, 8, 12}) fill(level, bb, 7, 8, z, 7, ridge - 1, z, b(Blocks.DARK_OAK_LOG));
-		for (int z : new int[]{6, 10}) hangingLantern(level, bb, 7, ridge - 1, z, 4, false);
-		// Rose windows in both gables.
-		for (int z : new int[]{1, 15}) {
-			fill(level, bb, 6, 10, z, 8, 12, z, pane);
-			for (int[] c : new int[][]{{7, 9}, {7, 13}, {5, 11}, {9, 11}}) set(level, bb, pane, c[0], c[1], z);
-			set(level, bb, chisel, 7, 11, z);
-			set(level, bb, chisel, 7, 14, z);
-		}
+		for (int z : new int[]{6, 10}) hangingLantern(level, bb, 7, 18, z, 7, false);
 		// A portal: dark columns, a lintel and a small pediment around the door, a lantern hung in it.
 		for (int x : new int[]{5, 9}) { set(level, bb, deep, x, 0, 0); pillar(level, bb, x, 0, 1, 4, chisel, deep, chisel); }
 		for (int x = 6; x <= 8; x++) set(level, bb, stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.NORTH, true), x, 4, 0);
@@ -134,6 +124,7 @@ public final class RuneLibraryPiece extends TravelPiece {
 		int[] n = nook();
 		set(level, bb, AIR, n[0], 1, n[2]);
 		chest(level, bb, n[0], 1, n[2], TravelSites.loot(TravelSites.LIBRARY), n[0] == 1 ? Direction.EAST : Direction.WEST, 4);
+		Crossroads.library(craft(level, bb));
 		dev.wildercord.folk.RoadHand.PAPERMAKER.place(level, bb, getWorldPos(4, 1, 6));
 	}
 }
