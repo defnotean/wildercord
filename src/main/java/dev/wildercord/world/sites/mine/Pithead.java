@@ -84,17 +84,33 @@ final class Pithead {
             "    3   3    ");
         for(int s:new int[]{-1,1}){
             int x=3*s;
-            q.put(x,15,2,s<0?SHROOMLIGHT:SEA_LANTERN);
-            q.put(x,15,1,s<0?STAINED_GLASS.orange():STAINED_GLASS.cyan());
-            q.rib(s,16,1,s*4,17,1,POLISHED_TUFF);
-            q.rib(0,13,1,s*3,11,1,IRON);
-            q.rib(s*3,11,1,s*4,9,1,IRON);
-            q.post(s*3,6,1,10,FACE);
-            q.post(s*2,7,1,8,IRON);
+            q.put(x,15,2,POLISHED_BLACKSTONE);
+            q.put(x,15,1,s<0?SHROOMLIGHT:SEA_LANTERN);
+            q.put(s*2,15,1,s<0?STAINED_GLASS.orange():STAINED_GLASS.lightBlue());
+            q.put(s*2,15,2,s<0?SHROOMLIGHT:SEA_LANTERN);
+            q.rib(s,16,1,s*4,17,1,POLISHED_ANDESITE);
+            q.rib(0,13,1,s*3,11,1,POLISHED_DIORITE);
+            q.rib(s*3,11,1,s*4,9,1,POLISHED_DIORITE);
+            q.post(s*3,6,1,10,IRON);
+            q.post(s*2,7,1,8,POLISHED_DIORITE);
+            q.post(s*3,6,0,8,POLISHED_TUFF);
+            q.put(s*3,5,0,RUSSET);
+            q.put(s*3,4,0,BRONZE);
+            q.post(5*s,5,0,8,s<0?MAGMA_BLOCK:MUD_BRICKS);
+            q.post(2*s,1,0,3,CHISELED_DEEPSLATE);
+            q.put(2*s,4,0,BRONZE);
+            q.rib(2*s,4,0,0,6,0,CUT_COPPER.waxed().unaffected());
+            q.post(s,1,2,3,RUSSET);
+            q.put(s,3,2,s<0?SHROOMLIGHT:SEA_LANTERN);
+            q.put(s*4,18,1,BRONZE);
+            q.rib(s*4,18,2,s,19,2,CUT_COPPER.waxed().unaffected());
             q.post(s*4,12,2,14,TOP);
             q.post(s,18,1,19,RUSSET);
         }
         q.post(0,14,1,16,IRON);
+        q.put(0,3,3,OCHRE_FROGLIGHT);
+        q.put(0,4,1,CHISELED_COPPER.waxed().unaffected());
+        q.put(0,5,1,SHROOMLIGHT);
         q.put(0,13,0,TOP);
         q.put(0,14,0,IRON);
         q.put(0,17,1,BRONZE);
@@ -462,21 +478,29 @@ final class Pithead {
         // The dark gap beneath the haft is the open road door.
         for(int x=4;x<=18;x++)for(int y=9;y<=19;y++){
             double d=Math.hypot(x-11,y-14);
-            if(d>=4.55 && d<5.75)p.put(x,y,1,RUSSET);
+            if(d<4.55)p.put(x,y,1,BLACKSTONE);
+            if(d>=4.55 && d<5.75)p.put(x,y,1,CUT_COPPER.waxed().unaffected());
             if(d>=4.55 && d<5.75 && (y==14||x==11||Math.abs(x-11)==Math.abs(y-14)))p.put(x,y,0,BRONZE);
         }
-        p.panel(5,20,0,new Block[]{IRON,MILK,RUSSET,BRONZE,SHROOMLIGHT,STRIPPED_SPRUCE_LOG,POLISHED_TUFF},
-            "      2      ",
-            "     201     ",
-            "    20111    ",
-            "    060011   ",
-            "     560012  ",
-            "    35 6021  ",
-            "   33   21   ",
-            "  35        4",
-            " 35       4  ",
-            "35       4  3",
-            "3       3  4 ");
+        p.panel(5,20,0,new Block[]{CONCRETE.lightGray(),MILK,RUSSET,BRONZE,SHROOMLIGHT,OCHRE,IRON},
+            "     11      ",
+            "    1001     ",
+            "   166001    ",
+            "    066001   ",
+            "     066001  ",
+            "    35 6601  ",
+            "   35   61   ",
+            "  35  4      ",
+            " 35      4   ",
+            "35     4    3",
+            "3        3 4 ");
+        for(int s:new int[]{-1,1}){
+            p.post(11+5*s,4,0,8,WOOL.red());
+            p.post(11+6*s,4,0,8,WOOL.red());
+            p.put(11+6*s,7,0,HONEYCOMB_BLOCK);
+            p.post(11+8*s,4,0,8,SHROOMLIGHT);
+            for(int h:new int[]{5,7})p.put(11+8*s,h,0,IRON_BARS);
+        }
         p.post(11,22,0,23,CHISELED_DEEPSLATE);
         p.put(11,24,0,LIGHTNING_ROD.waxed().exposed());
         for(int x:new int[]{7,15}){
@@ -539,10 +563,20 @@ final class Pithead {
         }
         p.box(8,14,1,10,16,2,SHROOMLIGHT);
         p.across(7,16,0,11,CRIMSON_PLANKS);
-        p.across(8,15,0,10,CHISELED_POLISHED_BLACKSTONE);
+        p.across(8,15,0,10,SHROOMLIGHT);
+        p.put(9,16,0,OCHRE_FROGLIGHT);
+        p.put(8,14,0,CHISELED_POLISHED_BLACKSTONE);
+        p.put(10,14,0,CHISELED_POLISHED_BLACKSTONE);
         p.put(9,14,0,RUSSET);
         p.put(9,13,0,SHROOMLIGHT);
         p.put(9,12,0,STAINED_GLASS.orange());
+        for(int s:new int[]{-1,1}){
+            p.post(9+s*5,2,0,8,MAGMA_BLOCK);
+            p.post(9+s*4,2,0,8,RED_NETHER_BRICKS);
+            p.post(9+s*4,4,0,6,SHROOMLIGHT);
+            p.rib(9+s*5,8,0,9,11,0,RED_NETHER_BRICKS);
+            p.rib(9+s*5,9,0,9,12,0,RUSSET);
+        }
         for(int x:new int[]{3,15}){
             p.post(x,1,0,10,POLISHED_BLACKSTONE_BRICKS);
             p.post(x,4,0,7,RED_NETHER_BRICKS);
