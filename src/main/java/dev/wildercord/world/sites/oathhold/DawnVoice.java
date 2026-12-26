@@ -1,0 +1,39 @@
+package dev.wildercord.world.sites.oathhold;
+
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.FolkTalk.Choice;
+import dev.wildercord.folk.FolkTalk.Page;
+import dev.wildercord.folk.VisitorBook;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/** The first answer changes how a returning visitor is greeted.
+ * A child or clerk may help even if you found their desk out of order. */
+public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
+    private DawnWitness who(){return resident.witness;}
+    private static Choice ask(String s,int k){return new Choice(Component.literal(s),k);}
+    private static final Choice MORE=ask("I have another question.",0);
+    @Override public String key(){return "dawn/"+who().name();}
+    @Override public Component place(){return Component.literal(who().house);}
+    @Override public void listen(ServerPlayer visitor,boolean first,boolean done){resident.listenAtWindow(visitor,first,done);}
+    @Override public Page page(int n,VisitorBook history){return speak(n,history,0);}
+    @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
+        if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
+            return new Page(Component.literal("Later. Someone's coming."),0);
+        return speak(n,history,Daybreak.pages(visitor));
+    }
+    private Page speak(int n,VisitorBook history,int bits){
+        var w=who();
+        int last=history.find(key());
+        if(n==1 || n==2)return new Page(Component.literal(n==1?w.tale1:w.tale2),last|n,MORE);
+        if(n==3)return new Page(Component.literal((bits&w.done)==0?w.help:Daybreak.next(bits)),0,MORE);
+        String first=(bits&w.done)!=0?w.later:w.greeting;
+        String greeting=last==0?first:switch(w){
+            case KIT->(last&2)!=0?"You kept quiet about that key. Thanks. "+first:"My sister asked after you. "+first;
+            case JO->(last&2)!=0?"Rusk knows that step. "+first:"You can check my thumb again if you like. "+first;
+            case SEN->(last&2)!=0?"She finished drawing the peach tree. "+first:"I moved the beds together. "+first;
+            case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
+        };
+        return new Page(Component.literal(greeting),0,ask(w.ask1,1),ask(w.ask2,2),ask("Can I help?",3));
+    }
+}

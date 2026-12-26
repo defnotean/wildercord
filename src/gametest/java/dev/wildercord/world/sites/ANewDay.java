@@ -1,0 +1,147 @@
+package dev.wildercord.world.sites;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.world.sites.oathhold.*;
+import java.util.*;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import static net.minecraft.world.level.block.Blocks.*;
+import static dev.wildercord.world.sites.oathhold.Daybreak.*;
+
+/** Use the public road and normal interaction callbacks of each
+ * district. Travel between districts is by camera transfer. */
+abstract class ANewDay extends FleetWalk {
+    @Override protected int delay(boolean first){return first?78:17;}
+    @Override protected int distance(){return 9;}
+    @Override protected int fieldOfView(){return 58;}
+    protected ServerPlayer user(){return level.getServer().getPlayerList().getPlayers().getFirst();}
+    protected int recordOfDay(){return Daybreak.pages(user());}
+    protected void touch(int x,int y,int z,Direction front){
+        var p=user();
+        p.setGameMode(GameType.SURVIVAL);
+        var at=new BlockPos(x,169+y,z);
+        double dx=front.getStepX(),dz=front.getStepZ();
+        float yaw=(float)Math.toDegrees(Math.atan2(dx,-dz));
+        p.teleportTo(level,x+.5+dx*1.978,at.getY(),z+.5+dz*1.978,Set.of(),yaw,21,false);
+        var hit=new BlockHitResult(Vec3.atCenterOf(at),front,at,false);
+        var result=UseBlockCallback.EVENT.invoker().interact(p,level,InteractionHand.MAIN_HAND,hit);
+        check(result==InteractionResult.SUCCESS,x+" "+y+" "+z+" "+result);
+        p.setGameMode(GameType.SPECTATOR);
+    }
+    protected void witness(String name,String tag,int answer){
+        server(()->{
+            var m=level.getEntitiesOfClass(OathholdCitizen.class,around()).stream()
+                .filter(a->a.eyewitness() && a.getName().getString().contains(name)).findFirst().orElseThrow(
+                    ()->new AssertionError("Witness missing "+name));
+            var p=user();
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().setSelectedSlot(8);
+            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            for(double radius:new double[]{1.836,1.259,2.628})for(var d:Direction.Plane.HORIZONTAL){
+                var there=m.position().add(d.getStepX()*radius,0,d.getStepZ()*radius);
+                if(!level.noCollision(p,p.getBoundingBox().move(there.subtract(p.position()))))continue;
+                if(level.getBlockState(BlockPos.containing(there.add(0,-.14,0))).isAir())continue;
+                float yaw=(float)Math.toDegrees(Math.atan2(d.getStepX(),-d.getStepZ()));
+                p.teleportTo(level,there.x,there.y,there.z,Set.<Relative>of(),yaw,12,false);
+                if(!p.hasLineOfSight(m))continue;
+                m.mobInteract(p,InteractionHand.MAIN_HAND);
+                check(FolkTalk.listening(p,m),"ready "+name);
+                return;
+            }
+            throw new AssertionError("space next to "+name+" at "+m.blockPosition());
+        });
+        client.waitForScreen(ConversationScreen.class);
+        client.waitTicks(8);
+        picture(tag);
+        if(answer>=0){
+            pick(answer);
+            picture(tag+"_story");
+        }
+        key(InputConstants.KEY_ESCAPE);
+        server(()->user().setGameMode(GameType.SPECTATOR));
+    }
+    private AABB around(){
+        return user().getBoundingBox().inflate(52,26,52);
+    }
+
+    private void pick(int index){
+        key(InputConstants.KEY_1+index);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"reply "+index);
+    }
+
+    private void key(int code){
+        try{client.getInput().pressKey(code);client.waitTicks(2);}
+        finally{client.getInput().releaseKey(code);}
+        client.waitTicks(4);
+    }
+
+    private void picture(String name){
+        client.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
+        client.waitTicks(3);
+        client.takeScreenshot(TestScreenshotOptions.of("firstlight_"+name).disableCounterPrefix());
+    }
+
+
+
+    protected void harbour(boolean visit){
+        place("dawn",740,-24,941,24,this::basin);
+        server(()->{
+            OathholdLaw.registerCityNow(level,0,169,0);
+            var p=user();
+            p.getInventory().clearContent();
+            p.getInventory().setSelectedSlot(8);
+        });
+        view("signal",755,5,0,766,10,0);
+        if(visit)witness("Kit Plover","kit",1);
+        server(()->{
+            touch(759,2,-4,Direction.SOUTH);
+            touch(761,2,-4,Direction.SOUTH);
+            touch(759,2,-4,Direction.SOUTH);
+            touch(760,2,-4,Direction.SOUTH);
+            touch(920,2,-5,Direction.SOUTH);
+            touch(923,2,4,Direction.NORTH);
+            check(recordOfDay()==(CALL|WAKE|PATCH),"harbour");
+        });
+        view("home",921,3,1,920,5,-6);
+        if(visit)witness("Blue Jo","jo",0);
+    }
+
+    protected void cloister(){
+        place("garth",-111,-628,111,-528,c->{
+            OathholdOuterLandmarks.build(c);
+            OathholdOuterWards.build(c);
+            OathholdPopulation.build(c);
+        });
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
+    }
+    protected void sew(){
+        var p=user();
+        touch(82,1,-605,Direction.WEST);
+        check((recordOfDay()&FLEECE)!=0,"reserved");
+        touch(82,1,-605,Direction.WEST);
+        var wool=WOOL.white().asItem();
+        check(p.getInventory().countItem(wool)==1,"one spare");
+        p.setItemInHand(InteractionHand.MAIN_HAND,p.getInventory().removeItem(p.getInventory().findSlotMatchingItem(new ItemStack(wool)),1));
+        touch(87,1,-576,Direction.WEST);
+        check((recordOfDay()&MEND)!=0 && p.getInventory().countItem(wool)==0,"mend");
+        check(p.getInventory().countItem(Items.GOLDEN_CARROT)==7,"sewing");
+    }
+    protected void type(int x){touch(-87,1,-583-x,Direction.EAST);}
+}

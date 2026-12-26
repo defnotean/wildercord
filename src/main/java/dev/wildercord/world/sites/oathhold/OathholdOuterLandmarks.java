@@ -47,5 +47,6 @@ public final class OathholdOuterLandmarks {
 
 	private static void buildSovereignAbbey(OathholdCanvas c) {
 		SovereignAbbey.place(c);
+        WinterGarden.place(c);
 	}
 }

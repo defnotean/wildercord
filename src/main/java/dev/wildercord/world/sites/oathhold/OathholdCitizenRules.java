@@ -72,6 +72,7 @@ public final class OathholdCitizenRules {
 	static boolean feminine(String name) {
 		int split = name.indexOf(' ');
 		String first = split > 0 ? name.substring(0, split) : name;
+		if(name.equals("Sen Bellis") || name.equals("Blue Jo"))return true;
 		int seat = GIVEN_NAMES.indexOf(first);
 		return seat >= 26 && seat <= 50;
 	}
@@ -132,6 +133,8 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+		var named = DawnWitness.at(lx, ly, lz, archetype);
+        if(named!=null)return new Identity(named.name+" — "+named.title,named.name,named.title,archetype,skinTone);
 		return new Identity(combined + " — " + archetype.title, combined, archetype.title, archetype, skinTone);
 	}
 

@@ -84,8 +84,10 @@ public final class FolkTalk {
     }
 
     private static @Nullable Speaker speaker(LivingEntity entity){
-        if(entity instanceof dev.wildercord.world.sites.oathhold.OathholdCitizen citizen && citizen.errand()!=null)
-            return new dev.wildercord.world.sites.oathhold.WindowVoice(citizen);
+        if(entity instanceof dev.wildercord.world.sites.oathhold.OathholdCitizen citizen){
+            if(citizen.eyewitness())return new dev.wildercord.world.sites.oathhold.DawnVoice(citizen);
+            if(citizen.errand()!=null)return new dev.wildercord.world.sites.oathhold.WindowVoice(citizen);
+        }
         if(entity instanceof SectMember pupil)return new SectVoice(pupil);
         if(entity instanceof net.minecraft.world.entity.npc.villager.Villager priest
                 && priest.entityTags().contains(dev.wildercord.content.SacredPigQuest.PRIEST_TAG))return new Pella(priest);

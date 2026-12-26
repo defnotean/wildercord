@@ -33,7 +33,7 @@ public final class Daybreak {
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    public static final int CALL=4,WAKE=8,PATCH=16;
+    public static final int CALL=4,WAKE=8,PATCH=16,FLEECE=32,MEND=64,PROOF=512;
     public static final int BEAT=54,PAUSE=87,TURN=BEAT*4+PAUSE;
     private static final int[] SIGNS={0,2,0,1};
     private static final String[] LABEL={"Left","Both","Right"};
@@ -46,7 +46,7 @@ public final class Daybreak {
         "Five. The east lamp in the windows of the peach house. It looked as if the sun had come up on the roof.",
         "Six. The tower answered once for each boat that came in. At the end they rang twice. One more boat, one more child."
     );
-    static void init(){Data.init();}
+    static void init(){Data.init();AbbeyLinen.init();}
     public static long wag(Player p){return p.getAttachedOrElse(Data.SCRATCH,-8192L);}
     public static int pages(Player p){return p.getAttachedOrElse(Data.BOOK,0);}
     static void write(ServerPlayer p,int bits){p.setAttached(Data.BOOK,bits);}
@@ -68,7 +68,9 @@ public final class Daybreak {
         if((book&CALL)==0)return "East pier. Watch the striped arms between the Pearl Hart and Green Bell. Repeat the four lifts on the three stone keys by Kit's book.";
         if((book&WAKE)==0)return "Walk east past the lighthouse. At the seven gold boats, touch the dark stone below the unlit one.";
         if((book&PATCH)==0)return "Across the pier from the lanterns, touch the stone paw beneath the black dog.";
-        return "Take the scrap to Sen's winter garden, just east of the abbey. Bring one white wool for the torn blanket.";
+        if((book&MEND)==0)return "Take one white wool to the gold sewing basket at Sen's winter garden, east of the abbey. There's a spare by the wash pool.";
+        if((book&PROOF)==0)return "Across the abbey to Brother Cal. Press wave, bell, blanket with an empty hand on the three brass stamps.";
+        return "The Exchange clock, south of the city. Nessa is at the dinner tables beneath the sun. Show her the proof.";
     }
     static int trail(ServerPlayer p){
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);
@@ -76,8 +78,8 @@ public final class Daybreak {
         String place="";
         if(city!=null){
             int bits=pages(p);
-            int x=(bits&CALL)==0?760:(bits&WAKE)==0?920:(bits&PATCH)==0?923:87;
-            int z=(bits&CALL)==0?-4:(bits&WAKE)==0?-5:(bits&PATCH)==0?4:-576;
+            int x=(bits&CALL)==0?760:(bits&WAKE)==0?920:(bits&PATCH)==0?923:(bits&MEND)==0?87:(bits&PROOF)==0?-87:0;
+            int z=(bits&CALL)==0?-4:(bits&WAKE)==0?-5:(bits&PATCH)==0?4:(bits&MEND)==0?-576:(bits&PROOF)==0?-584:669;
             place="  ("+(x+city.originX())+", "+(z+city.originZ())+")";
         }
         say(p,"Buy Back the Morning   ·   "+note+place);

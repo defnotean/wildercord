@@ -73,6 +73,8 @@ public class OathholdCitizen extends WanderingTrader {
 	private static final EntityDataAccessor<Long> WINDOW_ACTIVITY =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	@Nullable LaneTrip errand;
+    @Nullable DawnWitness witness;
+    public boolean eyewitness(){return witness!=null;}
 	@Nullable LaneShift windowShift;
 	@Nullable PennyRow ticket;
 	@Nullable OrderSeat bench;
@@ -156,7 +158,7 @@ public class OathholdCitizen extends WanderingTrader {
 
     String neighbourName(){return givenName;}
     boolean willing(ServerPlayer p){
-        return errand!=null && (neighbour==null || neighbour.equals(p.getUUID()))
+        return (errand!=null || witness!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
             && attention==null && pursuitTargetId==null && repairTargetPos==null
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
@@ -188,7 +190,7 @@ public class OathholdCitizen extends WanderingTrader {
             float to=(float)Math.toDegrees(Math.atan2(getX()-guest.getX(),guest.getZ()-getZ()));
             setYRot(net.minecraft.util.Mth.rotLerp(.29F,getYRot(),to));
             setYBodyRot(getYRot());
-        }else if(tickCount%31==0 && now>=greetedUntil && freeForWork() && waveTick()==0){
+        }else if(errand!=null && tickCount%31==0 && now>=greetedUntil && freeForWork() && waveTick()==0){
             var action=LaneTrip.act(walkAbout());
             if(action!=LaneTrip.Act.REST && action!=LaneTrip.Act.COUNTER && action!=LaneTrip.Act.BROWSE)return;
             for(var p:field.players()){
@@ -268,6 +270,7 @@ public class OathholdCitizen extends WanderingTrader {
 		ticket = PennyRow.at(lx, ly, lz);
 		bench = OrderSeat.at(lx, ly, lz);
 		errand = LaneTrip.at(lx, ly, lz, archetype);
+        witness = DawnWitness.at(lx,ly,lz,archetype);
 		window = FairPitch.counter(lx, ly, lz, archetype);
 		angler = archetype == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.at(lx, ly, lz) : null;
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
@@ -307,7 +310,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
-        if(errand!=null && level() instanceof ServerLevel street)takeNotice(street);
+        if((errand!=null || witness!=null) && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
 			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
@@ -373,7 +376,8 @@ public class OathholdCitizen extends WanderingTrader {
 			return InteractionResult.SUCCESS;
 		}
 
-        if(errand!=null && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
+        if(witness!=null && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
+                || (errand!=null || witness!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
             if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
                 server.sendOverlayMessage(Component.literal(givenName+" is busy. Try again in a moment."));
             return InteractionResult.SUCCESS;
@@ -580,6 +584,7 @@ public class OathholdCitizen extends WanderingTrader {
 		if (angler != null) angler.save(output);
 		if (window != null) output.putString("FairTrade", window.name());
 		if (bench != null) output.putInt("OrderBench", bench.save());
+		if (witness != null) output.putString("FloodWitness",witness.name());
 		if (errand != null) output.putInt("SideShop", (errand.x()+1024)*2048+errand.z()+1024);
 		if (ticket != null) output.putInt("Seat", (ticket.boat() ? 80 : -80) - ticket.u());
 	}
@@ -609,6 +614,7 @@ public class OathholdCitizen extends WanderingTrader {
 			if (!q.stage() && q.craft() == role && q.use().name().equals(booth)) window = q.use();
 		}
 		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
+		witness = DawnWitness.restore(input.getStringOr("FloodWitness",""),role);
 		int address = input.getIntOr("SideShop", 0);
 		errand = address <= 0 ? null : LaneTrip.at(address/2048-1024,2,address%2048-1024,role);
 		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);
