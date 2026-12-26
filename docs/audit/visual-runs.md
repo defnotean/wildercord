@@ -491,3 +491,15 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d8ad97e4725324d747eee6bea814a5e536324a8c` | lane-life | passed | 382 | `0d341b0d-65f0-46dd-a5a3-29dc8ac2ebcf` |
 | `58947e13755cee96b37605178b3feb60936f6214` | supper-walk | passed | 74 | `6684465f-6315-4b5b-a936-bdb01607ae30` |
 | `58947e13755cee96b37605178b3feb60936f6214` | lane-reel | passed | 279 | `5adaa35c-4b79-4d5a-8ca8-8068cb959070` |
+| `c0fedb97bd775c5c19f4012108affc6cfca4ebba` | lane-reel | passed | 278 | `e5ed826f-82d8-4ca5-92a8-38de39ded62d` |
+| `c0fedb97bd775c5c19f4012108affc6cfca4ebba` | supper-walk | passed | 74 | `ea8eb605-b9d6-4ce2-9f69-57888307b1fc` |
+| `c0fedb97bd775c5c19f4012108affc6cfca4ebba` | area-rituals-parties | passed | 279 | `af157a55-7dd7-4379-aca7-2a199b8ee8db` |
+| `ed35630f833bb8a61909e9a630c7f0e3e98e854a` | signal-walk | failed | 41 | `16c29eb7-a564-4e04-8661-45628a4a03f3` |
+| `de88c304328d1fe5b7b489ef7fc017200119bc5a` | signal-walk | failed | 39 | `3115931d-7c79-4e28-b7d5-5e5bfae56c25` |
+| `536e7f348a3be4a93954a8f4d4bf5daa3d0711f8` | signal-walk | passed | 94 | `7a3b94df-1e8a-4bbf-b54f-591a5a811ae3` |
+| `536e7f348a3be4a93954a8f4d4bf5daa3d0711f8` | area-towns-guards | passed | 134 | `1aea203b-f1ce-477d-a57c-b499f24a5883` |
+| `6b01e641eddb0ef7dd20fd9ba0558503398cd5a4` | signal-walk | passed | 96 | `bcdd620a-a27f-4692-ba65-8117ee321031` |
+| `6b01e641eddb0ef7dd20fd9ba0558503398cd5a4` | signal-reel | passed | 182 | `a0fd0a6f-f1d5-485c-bfd6-6c6091f3f18d` |
+| `6b01e641eddb0ef7dd20fd9ba0558503398cd5a4` | inner-fleet | passed | 180 | `c2a2968a-11db-48a1-81b9-1e73693be96b` |
+| `c431e6c321a79b5916447fb675c3e3d544092493` | signal-walk | passed | 101 | `0bbccd57-84c6-4bed-ac04-052fdf2e965c` |
+| `c431e6c321a79b5916447fb675c3e3d544092493` | signal-reel | passed | 182 | `ad9d0734-d57f-40e8-bb13-6aa48a36de2b` |
