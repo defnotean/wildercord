@@ -77,7 +77,7 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void lookAt(ClientGameTestContext ctx, TestSingleplayerContext world,
+	static void lookAt(ClientGameTestContext ctx, TestSingleplayerContext world,
 			double x, double y, double z, double tx, double ty, double tz, int renderDist, int fov) {
 		ctx.runOnClient(mc -> {
 			mc.options.renderDistance().set(renderDist);
@@ -115,13 +115,17 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 		ctx.waitTicks(40);
 	}
 
-	private static void shot(ClientGameTestContext ctx, String name) {
+	static void shot(ClientGameTestContext ctx, String name) {
 		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 		ctx.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
 	}
 
-	@Override
-	public void runTest(ClientGameTestContext context) {
+	@FunctionalInterface
+	interface CityView {
+		void capture(TestSingleplayerContext world,int ox,int by,int oz);
+	}
+
+	static void visit(ClientGameTestContext context,CityView views) {
 		try (var world = context.worldBuilder()
 				.setUseConsistentSettings(false)
 				.adjustSettings(settings -> settings.setSeed(TEST_SEED))
@@ -166,7 +170,13 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 			});
 			int ox = origin[0], by = origin[1], oz = origin[2];
 			Wildercord.LOGGER.info("OATHHOLD_MEGACITY located origin=({}, {}, {})", ox, by, oz);
+			views.capture(world,ox,by,oz);
+		}
+	}
 
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		visit(context,(world,ox,by,oz)->{
 			// 2. Assert continuous 1,920-block walled / 2,048-block full city span across cardinal extremes & landmarks
 			world.getServer().runOnServer(s -> {
 				ServerLevel l = s.overworld();
@@ -290,6 +300,6 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 
 			lookAt(context, world, ox + 150.5, by + OathholdOrigin.ACROPOLIS_Y + 3.0, oz - 94.0, ox + 150.5, by + OathholdOrigin.ACROPOLIS_Y + 12.0, oz - 180.0, 10, 78);
 			shot(context, "oathhold_11_cathedral_nave_interior");
-		}
+		});
 	}
 }
