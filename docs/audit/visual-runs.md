@@ -432,3 +432,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `4e8864babbd872a9a09dc3fa6a8df2d249bcda67` | rampart-walk | passed | 160 | `a8f3c37c-8a02-4a68-a53c-c9dfa92b218a` |
 | `b728123d8ed432b4dd5e071fb190f5d59d02c092` | gate-walk | passed | 266 | `680ba128-4799-4851-a494-1a954243d23c` |
 | `b728123d8ed432b4dd5e071fb190f5d59d02c092` | perimeter-walk | passed | 129 | `f87c85b5-a527-4502-afa5-2de1e1ee80ca` |
+| `f3e46e63a11a7e8024007037807974cb91964ef5` | willow-walk | failed | 81 | `ad229821-ffbd-4e1c-827a-ed2af5b9f2a2` |
+| `f3e46e63a11a7e8024007037807974cb91964ef5` | gate-walk | passed | 266 | `156aee6e-6d61-4ce2-a170-525ab01da760` |
+| `ba8b17d1475081c358e1a0c1d2fbccba6c26cc73` | willow-walk | passed | 176 | `9177fa0c-8618-43ea-9274-aad275650e13` |
