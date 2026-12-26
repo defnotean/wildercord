@@ -6,7 +6,7 @@ import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 
 /** Home addresses are local to the city. Travellers can find each
  * witness again even when a new city sits in another quadrant. */
-enum DawnWitness {
+public enum DawnWitness {
     KIT(772,2,3,TOWNSFOLK,"Kit Plover","East Light","The signal house",
         "Stand on a barrel and you can see both ships. Stick your chin out a bit. Can you see the stripes?",
         "You can send it now. One day I'm going to be across the water and see you call from here.",
@@ -41,6 +41,20 @@ enum DawnWitness {
         "Read the marks Sen found, then lay the three stamps down in that order. You can read them again at my desk.",Daybreak.PROOF);
 
     private static final DawnWitness[] ALL=values();
+    // The numeric value is only sent to a client on the same version.
+    // Saves use the stable enum names.
+    public static @Nullable DawnWitness named(int id){return id>0 && id<=ALL.length?ALL[id-1]:null;}
+    public String rig(){return "dawn_"+name().toLowerCase(java.util.Locale.ROOT);}
+    public float scale(){
+        return switch(this){
+            case KIT->.749F;case JO->.941F;case SEN->.887F;case CAL->.977F;
+        };
+    }
+    public float seconds(){
+        return switch(this){
+            case KIT->4.781F;case JO->6.217F;case SEN->5.562F;case CAL->6.843F;
+        };
+    }
     final int x,y,z;
     final Archetype role;
     final String name,title,house,greeting,later,ask1,tale1,ask2,tale2,help;

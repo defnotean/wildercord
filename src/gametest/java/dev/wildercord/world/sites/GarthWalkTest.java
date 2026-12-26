@@ -84,7 +84,7 @@ public final class GarthWalkTest extends ANewDay {
         view("white",80.712,3.11,-562,78,3.19,-567);
         view("billow",76,3.329,-564,81,3.674,-566);
         view("first",76.5,3.255,-557,89,5.861,-572);
-        view("back",77,4.112,-575,92,6.794,-581);
+        view("back",80.46,3.417,-575,91,4.59,-582);
         view("baskets",83.665,2.764,-574.729,87,2.205,-576);
         view("stitch",85.149,2.873,-576.136,87,2.227,-576);
         view("blankets",83.11,3.136,-564,94,3.21,-565);
@@ -108,7 +108,7 @@ public final class GarthWalkTest extends ANewDay {
         loaded(-89,6,-580);
         view("machine",-86,2.63,-550,-91,2.631,-548);
         view("paper",-81.763,3.774,-558,-79,3.2,-566);
-        view("gate",-77,4.251,-561,-88,5.57,-574);
+        view("gate",-80.74,3.857,-561,-88,5.151,-574);
         view("counters",-83.05,3.103,-582.739,-87,2.632,-584);
         view("marks",-85.17,2.197,-584,-87,1.856,-584);
         witness("Brother Cal","cal",0);

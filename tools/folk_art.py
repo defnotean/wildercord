@@ -258,3 +258,5 @@ def write(g):
     road_fighters.write(g)
     import folk_crossings
     folk_crossings.write(g)
+    import folk_dawn
+    folk_dawn.write(g)

@@ -14,9 +14,9 @@ final class DryingLine {
     private static final int[] BOTH={-1,1};
     private static double fall(double x){return 4.547-.486*sin(PI*x/9);}
     private static Vector3f fold(FairPaint d,double u,double v,double height,double t){
-        double ripple=sin(t*.057-u*2.304-v*1.14)+sin(t*.114+u*.738-v*2.811)*.58;
-        double flounce=.166*cos(5.852*u-.411*v)+v*.327*ripple;
-        return d.pos(u+.119*v*sin(.091*t-u),fall(u)-height*v+.196*v*abs(flounce),v*(.307+flounce));
+        double ripple=sin(t*.053-u*1.804-v*.982)+sin(t*.104+u*.642-v*1.277)*.47;
+        double flounce=.081*cos(5.852*u-.411*v)+v*.218*ripple;
+        return d.pos(u+.119*v*sin(.091*t-u),fall(u)-height*v+.196*v*abs(flounce),v*(.231+flounce));
     }
     static void show(FairPaint d,int at,boolean east,double t,boolean near){
         d.push(at,0,7);
@@ -44,7 +44,7 @@ final class DryingLine {
                 double v=0;
                 var a=fold(d,u,0,h,wind);
                 var b=fold(d,r,0,h,wind);
-                int shade=(int)(223+28*sin((u+r)*2.417+t*.043));
+                int shade=(int)(234+18*sin((u+r)*2.417+t*.043));
                 for(int row=0;row<6;row++){
                     v=switch(row){case 0->.233;case 1->.483;case 2->.76;case 3->.882;case 4->.927;default->1;};
                     var c=fold(d,r,v,h,wind);

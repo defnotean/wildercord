@@ -45,11 +45,13 @@ abstract class ANewDay extends FleetWalk {
         check(result==InteractionResult.SUCCESS,x+" "+y+" "+z+" "+result);
         p.setGameMode(GameType.SPECTATOR);
     }
-    protected void witness(String name,String tag,int answer){
+    protected void meet(String name,String tag){
+        int[] id={-1};
         server(()->{
             var m=level.getEntitiesOfClass(OathholdCitizen.class,around()).stream()
                 .filter(a->a.eyewitness() && a.getName().getString().contains(name)).findFirst().orElseThrow(
                     ()->new AssertionError("Witness missing "+name));
+            id[0]=m.getId();
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().setSelectedSlot(8);
@@ -69,11 +71,20 @@ abstract class ANewDay extends FleetWalk {
         });
         client.waitForScreen(ConversationScreen.class);
         client.waitTicks(8);
+        check(client.computeOnClient(mc->mc.level.getEntity(id[0]) instanceof OathholdCitizen citizen
+            && citizen.portrait()!=null && citizen.getName().getString().contains(name)),"portrait "+name);
         picture(tag);
+    }
+    protected void witness(String name,String tag,int answer){
+        meet(name,tag);
         if(answer>=0){
             pick(answer);
             picture(tag+"_story");
         }
+        leave();
+        picture(tag+"_close");
+    }
+    protected void leave(){
         key(InputConstants.KEY_ESCAPE);
         server(()->user().setGameMode(GameType.SPECTATOR));
     }
@@ -81,7 +92,7 @@ abstract class ANewDay extends FleetWalk {
         return user().getBoundingBox().inflate(52,26,52);
     }
 
-    private void pick(int index){
+    protected void pick(int index){
         key(InputConstants.KEY_1+index);
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"reply "+index);
     }
@@ -92,7 +103,7 @@ abstract class ANewDay extends FleetWalk {
         client.waitTicks(4);
     }
 
-    private void picture(String name){
+    protected void picture(String name){
         client.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
         client.waitTicks(3);
         client.takeScreenshot(TestScreenshotOptions.of("firstlight_"+name).disableCounterPrefix());

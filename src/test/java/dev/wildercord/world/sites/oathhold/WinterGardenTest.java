@@ -43,6 +43,14 @@ class WinterGardenTest {
             assertEquals(1,census.stream().filter(p->DawnWitness.at(p.lx(),p.ly(),p.lz(),p.archetype())==w).count(),w.name);
             assertEquals(w.name,OathholdCitizenRules.identityFor(w.x,w.y,w.z,w.role).givenName());
             assertEquals(w,DawnWitness.restore(w.name(),w.role));
+            assertEquals(w,DawnWitness.named(w.ordinal()+1));
+            assertEquals("dawn_"+w.name().toLowerCase(java.util.Locale.ROOT),w.rig());
+        }
+    }
+
+    @Test void unknownFacesUseTheOrdinaryWardOutfit(){
+        for(int code:new int[]{-1,0,DawnWitness.values().length+1,Integer.MAX_VALUE}){
+            assertNull(DawnWitness.named(code));
         }
     }
 

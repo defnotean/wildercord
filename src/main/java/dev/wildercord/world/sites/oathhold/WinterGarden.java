@@ -55,6 +55,17 @@ final class WinterGarden {
             Stillroom.build(p,east);
             for(int u:new int[]{-19,-12,-5,4,11,18})bed(p,u,3,3,3,east);
             for(int u:new int[]{-18,-4,10})line(p,u,7,east);
+            // Keep both ends of each line accessible from the abbey path.
+            for(int i:new int[]{-18,-4,10}){
+                for(int j=2;j<=7;j++){
+                    p.put(i+j,0,8,MOSS_BLOCK);
+                    if(j==2 || j==7){
+                        p.put(i+j,1,8,BRICKS);
+                        p.put(i+j,2,8,j==2?POTTED_AZALEA:POTTED_FLOWERING_AZALEA);
+                    }else if(j==4 || j==5)p.put(i+j,1,8,east?CORNFLOWER:ALLIUM);
+                    else p.leaf(i+j,1,8,j==3?AZALEA_LEAVES:FLOWERING_AZALEA_LEAVES);
+                }
+            }
             if(east){
                 pool(p);
                 apiary(p);

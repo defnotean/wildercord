@@ -90,6 +90,23 @@ final class Stillroom {
             }
         }
         roof(p,roof,wash);
+        for(int side:SIDES){
+            int u=19*side;
+            p.along(u,10,-7,-3,FIR);
+            for(int i=-2;i<=2;i++){
+                int v=i-5;
+                p.post(u,11,v,13-abs(i),wash?SKY:TEAL);
+                p.put(u,11,v,i==0 || abs(i)==2?BRASS:PALE);
+                p.put(u,12,v,abs(i)==2?OAK:i==0?LIT:AZURE);
+                p.put(u,13-abs(i),v,BRASS);
+                if(abs(i)==1){
+                    p.lamp(u,9,v,1,false);
+                    p.put(18*side,9,v,wash?POTTED_CORNFLOWER:POTTED_ALLIUM);
+                }
+            }
+            p.put(u,14,-5,CHISELED_QUARTZ_BLOCK);
+            p.put(u,15,-5,LANTERN);
+        }
         p.put(0,6,-4,SEA_LANTERN);
         p.box(10,1,-8,10,8,-8,AIR);
         p.post(10,1,-9,9,OAK);

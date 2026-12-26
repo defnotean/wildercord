@@ -83,7 +83,10 @@ public final class FolkPortrait {
             var job=citizen.archetype();
             int style=citizen.style();
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
-            snap=resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
+            var witness=citizen.portrait();
+            snap=witness!=null
+                ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
+                :resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
             var trip=LaneHands.pose(citizen,v,partial);
             if(trip!=null){

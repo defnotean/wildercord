@@ -56,6 +56,8 @@ import java.util.UUID;
  * and offers rank-discounted profession trades or Guild quest interactions.
  */
 public class OathholdCitizen extends WanderingTrader {
+	private static final EntityDataAccessor<Integer> DATA_WITNESS =
+		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_ARCHETYPE =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_SKIN_TONE =
@@ -74,7 +76,12 @@ public class OathholdCitizen extends WanderingTrader {
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	@Nullable LaneTrip errand;
     @Nullable DawnWitness witness;
-    public boolean eyewitness(){return witness!=null;}
+    public boolean eyewitness(){return portrait()!=null;}
+	public @Nullable DawnWitness portrait(){return DawnWitness.named(entityData.get(DATA_WITNESS));}
+	private void cast(@Nullable DawnWitness member){
+		witness=member;
+		entityData.set(DATA_WITNESS,member==null?0:member.ordinal()+1);
+	}
 	@Nullable LaneShift windowShift;
 	@Nullable PennyRow ticket;
 	@Nullable OrderSeat bench;
@@ -115,6 +122,7 @@ public class OathholdCitizen extends WanderingTrader {
 		super.defineSynchedData(builder);
 		builder.define(DATA_ARCHETYPE, OathholdCitizenRules.Archetype.TOWNSFOLK.ordinal());
 		builder.define(DATA_SKIN_TONE, 0);
+		builder.define(DATA_WITNESS, 0);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
@@ -270,7 +278,7 @@ public class OathholdCitizen extends WanderingTrader {
 		ticket = PennyRow.at(lx, ly, lz);
 		bench = OrderSeat.at(lx, ly, lz);
 		errand = LaneTrip.at(lx, ly, lz, archetype);
-        witness = DawnWitness.at(lx,ly,lz,archetype);
+		cast(DawnWitness.at(lx,ly,lz,archetype));
 		window = FairPitch.counter(lx, ly, lz, archetype);
 		angler = archetype == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.at(lx, ly, lz) : null;
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
@@ -614,7 +622,7 @@ public class OathholdCitizen extends WanderingTrader {
 			if (!q.stage() && q.craft() == role && q.use().name().equals(booth)) window = q.use();
 		}
 		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
-		witness = DawnWitness.restore(input.getStringOr("FloodWitness",""),role);
+		cast(DawnWitness.restore(input.getStringOr("FloodWitness",""),role));
 		int address = input.getIntOr("SideShop", 0);
 		errand = address <= 0 ? null : LaneTrip.at(address/2048-1024,2,address%2048-1024,role);
 		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);
