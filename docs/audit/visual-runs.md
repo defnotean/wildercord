@@ -404,3 +404,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `515e1553a1eeecb3730fd6e28f88862b44b746cc` | beacon-walk | passed | 115 | `c5a9692a-05d8-4fd7-86fa-7decbcd31726` |
 | `bd5a7bd7df17f6c51276fbac36d3d8d51358d80d` | quay-walk | passed | 178 | `aade4ae4-9d7f-4d27-8eae-b3299afd5c79` |
 | `453ee2d047268bd5d25322a29f1adb5d624c68aa` | city-streets | passed | 426 | `88106ad5-c49e-4232-9eeb-f064b600ce70` |
+| `cdb0439c981583bed663e0dc3c158a5249fc9e41` | shipyard-walk | failed | 145 | `97f2083d-3710-4c3b-ba46-7a59520580dc` |
+| `07b1a2fcbb50d08eebc3284182863a5e2cdac07b` | shipyard-walk | passed | 145 | `2d9a83b6-0faa-42d5-b64f-f775e9a948c4` |
+| `07b1a2fcbb50d08eebc3284182863a5e2cdac07b` | quay-walk | passed | 197 | `25aef10d-f5fb-4d0c-96ff-4e39414a38fb` |
