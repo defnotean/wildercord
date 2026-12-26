@@ -20,7 +20,7 @@ public class WindStreetTest extends FleetWalk {
 
     private void walk(int s){
         int z=257*s;
-        var path=new CityFootpath(level,169,865,z-48,947,z+48).from(902,1,215*s);
+        var path=new CityFootpath(level,169,865,z-48,947,z+48).from(942,1,215*s);
         for(int x=922;x<=946;x++)path.steps(x,0,z);
         for(int i=0;i<8;i++){
             for(int x=939;x<=940;x++){
