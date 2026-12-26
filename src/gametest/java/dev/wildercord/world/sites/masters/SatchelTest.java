@@ -106,7 +106,7 @@ public final class SatchelTest extends BuildingGallery {
         var who=READERS[i];
         speak(who);
         picture("letter"+i);
-        key(1+(i&1));
+        key(InputConstants.KEY_1+(i&1));
         server(()->{
             var player=user();
             check(returned(Postbag.record(player))==i+1,"delivery "+who);
@@ -127,8 +127,8 @@ public final class SatchelTest extends BuildingGallery {
         client.waitTicks(9);
         server(()->check(FolkTalk.greet(user(),cast.get(who)),"meet "+who));
         client.waitForScreen(ConversationScreen.class);
-        key(4);
-        key(4);
+        key(InputConstants.KEY_4);
+        key(InputConstants.KEY_4);
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"post "+who);
     }
 
