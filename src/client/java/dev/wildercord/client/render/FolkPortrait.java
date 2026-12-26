@@ -14,6 +14,7 @@ import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.DiscipleForm;
 import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.client.auraworld.PracticeSteel;
+import dev.wildercord.client.auraworld.TravellerView;
 import dev.wildercord.client.auraworld.SparringView;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
@@ -39,6 +40,7 @@ public final class FolkPortrait {
     private static final RenderStateDataKey<SparringView> MATCH=RenderStateDataKey.create(()->"wildercord:sparring");
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
+    private final TravellerView partner=new TravellerView();
     private final Map<String,Identifier> skins=new HashMap<>();
 
     public static void extract(LivingEntity entity,LivingEntityRenderState v,float partial){
@@ -92,6 +94,7 @@ public final class FolkPortrait {
     }
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
+        TravellerView.captureLesson(m,v,partial);
         var sparring=SparringView.sample(m,v,partial);
         if(sparring!=null)v.setData(MATCH,sparring);
         var role=m.rank();
@@ -189,6 +192,10 @@ public final class FolkPortrait {
         float pitch=Mth.clamp(v.xRot,-31,33)*s.gaze;
         int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(v.hasRedOverlay));
         int light=v.lightCoords;
+        if(TravellerView.present(v)){
+            partner.drawRig(v,stack,collector,mesh,skin);
+            return;
+        }
         var sparring=v.getData(MATCH);
         if(sparring!=null){
             sparring.submit(mesh,skin,stack,collector,v,light,overlay);

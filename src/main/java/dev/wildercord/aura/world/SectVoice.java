@@ -48,6 +48,23 @@ public record SectVoice(SectMember student) implements Speaker {
 
     private static String lower(Enum<?> value){return value.name().toLowerCase(Locale.ROOT);}
 
+    @Override public int meters(ServerPlayer guest){
+        return 1<<28 | student.food() | student.energy()<<7 | student.strength()<<14
+            | Friendship.of(guest,student).affinity()<<21;
+    }
+
+    @Override public Page page(ServerPlayer guest,int route,VisitorBook book){
+        if(route>=SectVisits.COMPANY)return new SectVisits(student,guest,book).choose(route);
+        if(route==YES || route==NO)Friendship.record(guest,student,Friendship.Part.STORY,11,0);
+        var page=page(route,book);
+        if(route!=HOME || !student.resident())return page;
+        Friendship.record(guest,student,Friendship.Part.CHAT,2,0);
+        var menu=new java.util.ArrayList<>(page.menu());
+        menu.add(SectVisits.ask("company",SectVisits.COMPANY));
+        menu.add(SectVisits.ask("help",SectVisits.HELP));
+        return new Page(page.words(),menu,page.remember());
+    }
+
     @Override public Page page(int route,VisitorBook book){
         int step=book.find(key());
         SectCast friend=pupil().friend();

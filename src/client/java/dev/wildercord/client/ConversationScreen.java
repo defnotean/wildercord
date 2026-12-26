@@ -20,6 +20,7 @@ public final class ConversationScreen extends Screen {
     private final LivingEntity speaker;
     private Say page;
     private int left,top,w,h,frame,age;
+    private float textSize;
     private boolean waiting;
 
     public static void register(){
@@ -53,11 +54,20 @@ public final class ConversationScreen extends Screen {
 
     @Override protected void init(){
         super.init();
-        w=Math.min(412,width-8);
-        frame=w>=382?105:w>=342?87:75;
+        w=Math.min(476,width-8);
+        frame=w>=408?110:w>=353?90:69;
         int rows=(page.answers().size()+1)/2;
-        int lines=font.split(page.words(),w-frame-24).size();
-        h=Math.min(height-6,Math.max(136,58+lines*10+rows*20));
+        int fixed=56+rows*20+bar();
+        int room=height-6-fixed;
+        textSize=1;
+        int needed;
+        do{
+            int span=(int)((w-frame-24)/textSize);
+            needed=(int)Math.ceil(font.split(page.words(),span).size()*10*textSize);
+            if(needed<=room || textSize<=.64F)break;
+            textSize-=.045F;
+        }while(true);
+        h=Math.min(height-6,Math.max(Math.min(height-6,154+bar()),fixed+needed));
         left=(width-w)/2;
         top=Math.max(3,height-h-Math.min(22,height/21));
         int column=(w-21)/2;
@@ -70,7 +80,9 @@ public final class ConversationScreen extends Screen {
         control(left+w-70,top+7,62,16,-1,leave(),this::onClose);
     }
 
-    private Component leave(){return Component.translatable("sect.wildercord.talk.ask.close");}
+    private int bar(){return page.meters()==0?0:19;}
+
+    private Component leave(){return Component.translatable(page.answers().isEmpty()?"sect.wildercord.company.ask.begin":"sect.wildercord.talk.ask.close");}
 
     private void control(int x,int y,int span,int high,int index,Component label,Runnable action){
         var b=new Button(x,y,span,high,label,button->action.run(),supplier->supplier.get()){
@@ -131,12 +143,37 @@ public final class ConversationScreen extends Screen {
         return title.copy().append(". ").append(page.place()).append(". ").append(page.words());
     }
 
+    private static final String[] LABELS={"food","energy","strength","bond"};
+    private static final int[] COLORS={0xFFE79664,0xFF6ED1BC,0xFF99BCF0,0xFFED96AE};
+    private void bars(GuiGraphicsExtractor g,int x,int y,int width){
+        for(int i=0;i<4;i++){
+            int a=x+i*width/4;
+            int b=x+(i+1)*width/4-(i==3?0:7);
+            int amount=(page.meters()>>(i*7))&127;
+            int max=i==0?20:100;
+            var label=Component.translatable("sect.wildercord.bar."+LABELS[i]);
+            String read=Integer.toString(amount);
+            g.text(font,label,a,y,JADE,false);
+            g.text(font,read,b-font.width(read),y,SILK,false);
+            g.fill(a,y+10,b,y+14,0xff091719);
+            int part=(int)((b-a)*amount/(float)max);
+            if(part>0){
+                g.fill(a,y+10,a+part,y+13,COLORS[i]);
+                g.fill(a+part-1,y+10,a+part,y+13,0xFFFFECC6);
+            }
+            for(int j=1;j<5;j++){
+                int join=a+(b-a)*j/5;
+                g.fill(join,y+10,join+1,y+14,0xAB101B21);
+            }
+        }
+    }
+
     @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){}
 
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
         int x=left,y=top,right=left+w,bottom=top+h;
         int start=x+frame+11;
-        int end=bottom-11-(page.answers().size()+1)/2*20;
+        int end=bottom-11-(page.answers().size()+1)/2*20-bar();
         g.fill(x-1,y+2,right+2,bottom+2,0x6A070C10);
         g.fill(x,y,right,bottom,0xF7121E26);
         g.outline(x,y,w,h,0xFF8E754F);
@@ -168,11 +205,16 @@ public final class ConversationScreen extends Screen {
         g.text(font,page.place(),start,y+26,JADE,false);
         g.fill(start,y+38,right-10,y+39,0xFF50635B);
         g.fill(start,y+38,start+16,y+39,BRASS);
-        int lineY=y+45;
-        for(var line:font.split(page.words(),w-frame-24)){
-            g.text(font,line,start,lineY,LETTER,false);
+        g.pose().pushMatrix();
+        g.pose().translate(start,y+44);
+        g.pose().scale(textSize,textSize);
+        int lineY=0;
+        for(var line:font.split(page.words(),(int)((w-frame-24)/textSize))){
+            g.text(font,line,0,lineY,LETTER,false);
             lineY+=10;
         }
+        g.pose().popMatrix();
+        if(bar()>0)bars(g,x+8,end+4,w-16);
         super.extractRenderState(g,mx,my,partial);
     }
 }

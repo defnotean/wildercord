@@ -1,0 +1,231 @@
+package dev.wildercord.aura.world;
+
+import dev.wildercord.aura.world.Friendship.Part;
+import dev.wildercord.folk.FolkTalk.Choice;
+import dev.wildercord.folk.FolkTalk.Page;
+import dev.wildercord.folk.VisitorBook;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+
+/** The two answers to each story lead to different acts of help.
+ * The chosen request stays the same even if the visitor rereads the
+ * story. Exchange one specified item, in the main hand, on confirmation. */
+final class SectVisits {
+    record Request(Item meal,Item a,Item b){
+        Item item(int choice){return choice==2?b:a;}
+    }
+    static Request request(SectCast who){
+        return switch(who){
+            case NOVICE -> new Request(Items.BREAD,Items.STRING,Items.WHEAT);
+            case COPYIST -> new Request(Items.MELON_SLICE,Items.OAK_SIGN,Items.FEATHER);
+            case ORCHARD -> new Request(Items.APPLE,Items.OAK_FENCE,Items.BONE_MEAL);
+            case SPRINTER -> new Request(Items.CARROT,Items.COPPER_INGOT,Items.WOOL.white());
+            case VOTARY -> new Request(Items.BAKED_POTATO,Items.MOSS_BLOCK,Items.STONE_SLAB);
+            case RUNNER -> new Request(Items.COOKIE,Items.WOOL.red(),Items.LANTERN);
+            case SLEEPER -> new Request(Items.PUMPKIN_PIE,Items.BRICK,Items.LADDER);
+            case DANCER -> new Request(Items.SWEET_BERRIES,Items.STICK,Items.PAPER);
+            case HERBALIST -> new Request(Items.DRIED_KELP,Items.BAMBOO,Items.CHARCOAL);
+            case WANDERER -> new Request(Items.COOKED_MUTTON,Items.CHEST,Items.LEATHER);
+            case ANGLER -> new Request(Items.COOKED_COD,Items.STRING,Items.GLASS);
+            case READER -> new Request(Items.COOKED_SALMON,Items.OAK_PLANKS,Items.WOOL.white());
+            case INTERMEDIATE -> new Request(Items.COOKED_BEEF,Items.SPRUCE_PLANKS,Items.GRAVEL);
+            case INNER -> new Request(Items.GOLDEN_CARROT,Items.DYE.red(),Items.PAPER);
+            case RINGER -> new Request(Items.BEETROOT,Items.STICK,Items.COPPER_INGOT);
+            case SENTINEL -> new Request(Items.COOKED_CHICKEN,Items.TORCH,Items.LANTERN);
+            case INSTRUCTOR -> new Request(Items.BREAD,Items.CLAY_BALL,Items.BOOK);
+            case ELDER -> new Request(Items.APPLE,Items.GOLD_NUGGET,Items.DYE.blue());
+            case ARCHIVIST -> new Request(Items.MELON_SLICE,Items.INK_SAC,Items.FEATHER);
+            case SWEEPER -> new Request(Items.BAKED_POTATO,Items.SAND,Items.OAK_LOG);
+            case GARDENER -> new Request(Items.SWEET_BERRIES,Items.BONE_MEAL,Items.DANDELION);
+        };
+    }
+    static final int COMPANY=20, HELP=21, PROMISE=22, DELIVER=23, FOOD=24, FEED=25,
+        WALK=26, PRACTICE=27, CONFIDE=28, CIRCLE=29, PACK=30, GIVE=31, TROUBLE=32, RELIEF=33, NEWS=34;
+    private final SectMember m;
+    private final ServerPlayer guest;
+    private final Friendship.Memory memory;
+    private final int chapter;
+    private final String rig;
+    private final Request request;
+    private final long day;
+
+    SectVisits(SectMember member,ServerPlayer player,VisitorBook history){
+        m=member;
+        guest=player;
+        memory=Friendship.of(player,m);
+        rig=m.person().rig();
+        day=Friendship.day(m);
+        chapter=history.find(m.visitorKey(m.person()));
+        request=request(m.person());
+    }
+
+    private static Component t(String word,Object... args){
+        return Component.translatable("sect.wildercord.company."+word,args);
+    }
+    static Choice ask(String key,int route){return new Choice(t("ask."+key),route);}
+    private static String lower(Enum<?> e){return e.name().toLowerCase(Locale.ROOT);}
+    private Component own(String topic){return t(topic+"."+rig,m.person().friend().nameIn(m.campus()));}
+    private static final Choice BACK=ask("back",0), HERE=ask("company",COMPANY);
+
+    private Page handbook(){
+        var menu=new ArrayList<Choice>();
+        if(m.rank().sword())menu.add(ask("practice",PRACTICE));
+        menu.add(ask("walk",WALK));
+        menu.add(ask("food",FOOD));
+        menu.add(ask("circle",CIRCLE));
+        menu.add(ask(memory.affinity()>=33?"confide":"news",memory.affinity()>=33?CONFIDE:NEWS));
+        menu.add(BACK);
+        var text=t("company",t("bond."+lower(memory.bond())),t("mood."+m.life().mood(m.level().getGameTime()).id()),
+            memory.walks(),memory.practices(),memory.defences());
+        return new Page(text,menu,0);
+    }
+
+    private Page news(){
+        var peer=m.friends();
+        var friend=peer.latest()==null?peer.dearest():peer.latest();
+        if(m.sparring().rounds()>0 && m.seat()>=12 && m.seat()<=15){
+            return new Page(t("bouts",SectCast.at(m.seat()^1).nameIn(m.campus()),m.sparring().rounds(),
+                m.sparring().wins(),m.sparring().contacts()),0,HERE,ask("circle",CIRCLE),BACK);
+        }
+        return new Page(t("friends",friend.nameIn(m.campus()),peer.meetings(friend),peer.affinity(friend),
+            peer.dearest().nameIn(m.campus())),0,HERE,BACK);
+    }
+
+    private static Page response(Component msg){return new Page(msg,0,HERE,BACK);}
+
+    private Page help(){
+        var choices=new ArrayList<Choice>();
+        if(m.plan().event()!=SectDay.Incident.NONE)choices.add(ask("trouble",TROUBLE));
+        Component words;
+        if(memory.shared(Part.HELP)){
+            words=own(memory.request()==2?"thanks_b":"thanks_a");
+        }else if(memory.request()>0){
+            var token=request.item(memory.request());
+            words=t("wanted",own(memory.request()==2?"b":"a"),token.getDefaultInstance().getHoverName());
+            choices.add(ask("deliver",DELIVER));
+        }else if(chapter!=4 && chapter!=5){
+            words=t("meet");
+            choices.add(ask("story",chapter==0?1:chapter));
+        }else{
+            var token=request.item(chapter==5?2:1);
+            words=t("offer",own(chapter==5?"b":"a"),token.getDefaultInstance().getHoverName());
+            choices.add(ask("accept",PROMISE));
+        }
+        if(memory.shared(Part.HELP) && !memory.shared(Part.PACK))choices.add(ask("pack",PACK));
+        choices.add(ask("food",FOOD));
+        choices.add(BACK);
+        return new Page(words,choices,0);
+    }
+
+    private boolean carries(Item item){
+        var held=guest.getMainHandItem();
+        return held.is(item) && !held.has(DataComponents.CUSTOM_NAME)
+            && !held.has(DataComponents.LORE) && !held.isEnchanted();
+    }
+    private Page deliver(){
+        if(memory.request()==0 || memory.shared(Part.HELP))return help();
+        var token=request.item(memory.request());
+        if(!carries(token))return response(t("empty",token.getDefaultInstance().getHoverName()));
+        if(!Friendship.record(guest,m,Part.HELP,21,0))return help();
+        guest.getMainHandItem().consume(1,guest);
+        m.friends().adjust(m.person().friend(),6);
+        m.life().improve(250,m.level().getGameTime());
+        m.updateFitness();
+        return new Page(own(memory.request()==2?"thanks_b":"thanks_a"),0,ask("pack",PACK),HERE,BACK);
+    }
+
+    private Page meal(boolean confirm){
+        Item food=request.meal();
+        if(!memory.available(Part.MEAL,day))return response(t("ate"));
+        if(m.life().full())return response(t("full",food.getDefaultInstance().getHoverName()));
+        if(!confirm)return new Page(t("hungry",food.getDefaultInstance().getHoverName()),0,ask("feed",FEED),BACK);
+        if(!carries(food))return response(t("empty",food.getDefaultInstance().getHoverName()));
+        var morsel=guest.getMainHandItem();
+        var nutrition=morsel.get(DataComponents.FOOD);
+        if(nutrition==null || !m.life().feed(nutrition.nutrition(),m.level().getGameTime()))return response(t("full",food.getDefaultInstance().getHoverName()));
+        morsel.consume(1,guest);
+        Friendship.record(guest,m,Part.MEAL,9,0);
+        m.company().snack();
+        return response(t("fed",food.getDefaultInstance().getHoverName(),m.food()));
+    }
+
+    private Page keepsake(boolean take){
+        if(!memory.shared(Part.HELP) || memory.shared(Part.PACK))return help();
+        if(memory.affinity()<62)return response(t("shy"));
+        if(!take)return new Page(t("keepsake"),0,ask("take",GIVE),BACK);
+        if(!Friendship.record(guest,m,Part.PACK,0,0))return help();
+        var stack=new ItemStack(AuraWorld.AURA_SHARD);
+        stack.set(DataComponents.CUSTOM_NAME,t("memento",m.person().nameIn(m.campus())));
+        stack.set(DataComponents.LORE,new ItemLore(List.of(own("inscription"),
+            Component.translatable("sect.wildercord.school."+MastersRules.schoolId(m.school())))));
+        if(!guest.getInventory().add(stack))dev.wildercord.compat.McEntities.drop(guest,stack,false);
+        return response(own("inscription"));
+    }
+
+    private Page incident(boolean offer,int id){
+        var plan=m.plan();
+        if(plan.event()==SectDay.Incident.NONE || id!=plan.event().ordinal())return response(t("moved"));
+        var pair=SectDay.pair(plan.event());
+        var partner=pair.pupil()==m.person()?pair.witness():pair.pupil();
+        if(!memory.available(Part.EVENT,day))return response(t("settled",partner.nameIn(m.campus())));
+        if(offer){
+            return new Page(t("problem."+lower(plan.event()),partner.nameIn(m.campus())),0,
+                ask("relief",100+id),BACK);
+        }
+        if(plan.beat()==SectDay.Beat.NONE)return response(t("moved"));
+        Friendship.record(guest,m,Part.EVENT,9,0);
+        m.friends().adjust(partner,5);
+        m.life().improve(110,m.level().getGameTime());
+        m.updateFitness();
+        return response(t("repair."+lower(plan.event()),partner.nameIn(m.campus())));
+    }
+
+    private Page arrange(boolean train){
+        if(m.company().busy())return response(t("together"));
+        if(!train && memory.affinity()<8)return response(t("stranger"));
+        if(!m.company().reserve(m,guest,train?SectCompany.Activity.PRACTICE:SectCompany.Activity.WALK))
+            return response(t("busy"));
+        return new Page(t(train?"rules":"stroll"),List.of(),0);
+    }
+
+    Page choose(int route){
+        if(route>100)return incident(false,route-100);
+        return switch(route){
+            case COMPANY -> handbook();
+            case FOOD,FEED -> meal(route==FEED);
+            case WALK,PRACTICE -> arrange(route==PRACTICE);
+            case CIRCLE -> {
+                var friend=m.friends().dearest();
+                var link=m.friends().tie(friend);
+                var words=t("circle",friend.nameIn(m.campus()),t("link."+lower(link)),m.friends().affinity(friend),
+                    m.friends().meetings(friend),m.person().friend().nameIn(m.campus()));
+                yield new Page(words,0,ask("news",NEWS),HERE,BACK);
+            }
+            case NEWS -> news();
+            case CONFIDE -> {
+                if(memory.affinity()<33)yield news();
+                Friendship.record(guest,m,Part.TRUST,7,0);
+                yield new Page(own("trust"),0,ask("help",HELP),HERE,BACK);
+            }
+            case HELP -> help();
+            case PROMISE -> {
+                if(chapter!=4 && chapter!=5 || memory.request()!=0 || memory.shared(Part.HELP))yield help();
+                int path=chapter==5?2:1;
+                Friendship.write(guest,memory.accept(path));
+                yield new Page(t("promise",request.item(path).getDefaultInstance().getHoverName()),0,ask("deliver",DELIVER),BACK);
+            }
+            case DELIVER -> deliver();
+            case PACK,GIVE -> keepsake(route==GIVE);
+            case TROUBLE -> incident(true,m.plan().event().ordinal());
+            default -> handbook();
+        };
+    }
+}

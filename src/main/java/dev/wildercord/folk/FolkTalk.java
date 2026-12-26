@@ -27,14 +27,14 @@ public final class FolkTalk {
     public static final int INTRO=0, CLOSE=-1, TIMEOUT=1800;
     private FolkTalk(){}
 
-    public record Say(int id,long offer,boolean first,Component place,Component words,List<Component> answers)
+    public record Say(int id,long offer,boolean first,Component place,Component words,List<Component> answers,int meters)
             implements CustomPacketPayload {
         public static final Type<Say> TYPE=new Type<>(Wildercord.id("conversation"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Say> CODEC=StreamCodec.composite(
             ByteBufCodecs.VAR_INT,Say::id,ByteBufCodecs.LONG,Say::offer,ByteBufCodecs.BOOL,Say::first,
             ComponentSerialization.TRUSTED_STREAM_CODEC,Say::place,
             ComponentSerialization.TRUSTED_STREAM_CODEC,Say::words,
-            ComponentSerialization.TRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(4)),Say::answers,Say::new);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(6)),Say::answers,ByteBufCodecs.VAR_INT,Say::meters,Say::new);
         @Override public Type<Say> type(){return TYPE;}
     }
 
@@ -56,6 +56,8 @@ public final class FolkTalk {
         String key();
         Component place();
         Page page(int number,VisitorBook history);
+        default Page page(ServerPlayer listener,int number,VisitorBook history){return page(number,history);}
+        default int meters(ServerPlayer player){return 0;}
         void listen(ServerPlayer player,boolean hello,boolean finished);
     }
 
@@ -66,6 +68,7 @@ public final class FolkTalk {
         Wildercord.id("acquaintances"),builder->builder.persistent(VisitorBook.CODEC).copyOnDeath());
 
     public static void init(){
+        dev.wildercord.aura.world.Friendship.init();
         PayloadTypeRegistry.clientboundPlay().register(Say.TYPE,Say.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Reply.TYPE,Reply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Reply.TYPE,(msg,context)->answer(context.player(),msg));
@@ -101,7 +104,7 @@ public final class FolkTalk {
 
     private static void show(ServerPlayer player,LivingEntity entity,Speaker narrator,int route,boolean first){
         VisitorBook book=book(player);
-        Page page=narrator.page(route,book);
+        Page page=narrator.page(player,route,book);
         if(page.remember()>0)player.setAttached(BOOK,book.with(narrator.key(),page.remember()));
         long offer=player.getRandom().nextLong();
         var menu=page.menu();
@@ -109,7 +112,7 @@ public final class FolkTalk {
             player.level().getGameTime()+TIMEOUT,menu.stream().map(Choice::next).toList()));
         narrator.listen(player,first,false);
         ServerPlayNetworking.send(player,new Say(entity.getId(),offer,first,narrator.place(),page.words(),
-            menu.stream().map(Choice::text).toList()));
+            menu.stream().map(Choice::text).toList(),narrator.meters(player)));
     }
 
     private static void answer(ServerPlayer player,Reply reply){

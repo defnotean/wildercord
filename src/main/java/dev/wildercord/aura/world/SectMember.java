@@ -56,7 +56,14 @@ public final class SectMember extends PathfinderMob {
     private SectFriends friends=new SectFriends(SectCast.NOVICE,0);
     public SectFriends friends(){return friends;}
     SectExchange exchange(){return exchange;}
-    boolean busy(){return visitor!=null;}
+    private final SectCompany company=new SectCompany();
+    public SectCompany company(){return company;}
+    boolean busy(){return visitor!=null || company.busy();}
+    void attend(SectDuty action){act(action.ordinal());}
+    void tell(Component words,long end){
+        entityData.set(VOICE,words);
+        entityData.set(FADE,end);
+    }
     public long speechEnd(){return entityData.get(FADE);}
     public Component words(){return entityData.get(VOICE);}
     void quiet(){
@@ -295,6 +302,7 @@ public final class SectMember extends PathfinderMob {
             return;
         }
         visitor=null;
+        if(company.tick(this,level,now))return;
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
             exchange.tick(level,this,level.getOverworldClockTime());
@@ -446,7 +454,7 @@ public final class SectMember extends PathfinderMob {
 
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
-        if(player instanceof ServerPlayer server && !FolkTalk.greet(server,this))return InteractionResult.PASS;
+        if(player instanceof ServerPlayer server && !company.use(this,server) && !FolkTalk.greet(server,this))return InteractionResult.PASS;
         return InteractionResult.SUCCESS;
     }
 

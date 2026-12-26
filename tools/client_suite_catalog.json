@@ -335,6 +335,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.RoadFighterTest"]
   },
+  "school-companions": {
+    "description": "A visitor keeps a promise, shares bread, fences three passes, takes a walk, earns a keepsake and reloads.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.CompanionTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

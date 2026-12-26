@@ -13,7 +13,9 @@ import static dev.wildercord.aura.world.FencingPass.*;
 public final class RoadForm {
     public enum Kind {TEACHER,CROWN,HUNTER}
     public enum Cut {SCYTHE, ANSWER, PIERCE, HEW, ASCEND, SWITCH, HEAD, BAIT, SNARE, BELL, RUSH, RIPOSTE, WAVE}
-    public record Figure(Kind kind,int school){
+    public record Figure(Kind kind,int school,int grade,int seat){
+        public Figure(Kind kind,int school){this(kind,school,-1,-1);}
+        public boolean practice(){return grade>=0;}
         public String rig(){
             return switch(kind){
                 case TEACHER -> "traveller_"+method();
@@ -22,8 +24,11 @@ public final class RoadForm {
             };
         }
         public String method(){return MastersRules.schoolId(school);}
-        public float scale(){return switch(kind){case TEACHER -> 1;case CROWN -> 1.085F;case HUNTER -> 1.015F;};}
+        public float scale(){
+            if(practice())return SectCast.at(seat).height;
+            return switch(kind){case TEACHER -> 1;case CROWN -> 1.085F;case HUNTER -> 1.015F;};}
         public SwordMesh weapon(){
+            if(practice())return SwordMesh.practice(school,grade);
             return SwordMesh.road(switch(kind){
                 case HUNTER -> "hunter";
                 case CROWN -> "fallen/"+method();
@@ -32,7 +37,7 @@ public final class RoadForm {
         }
         public GuardPose waiting(){
             return switch(kind){
-                case TEACHER -> FencingSchool.of(school).rest(0);
+                case TEACHER -> FencingSchool.of(school).rest(practice()?12+seat%4:0);
                 case CROWN -> READY.body(-13,21,-9,-1,4,0).lead(-4,-6,-1,35,-17,9).free(3,-5,-4);
                 case HUNTER -> DRAW.body(-15,-27,7,-2,-3,0).lead(3,-6,1,88,-23,14).free(3,-1,-7);
             };
@@ -98,7 +103,7 @@ public final class RoadForm {
     private final SwordMesh steel;
 
     private static final GuardPose TURN=READY.body(-18,28,12,-3,-4,0).lead(-5,-4,-3,-65,-9,91);
-    private static final GuardPose SINK=READY.body(-27,-16,-16,-4,-4,0).lead(3,-6,1,74,-32,-32);
+    private static final GuardPose SINK=READY.body(-27,-16,-16,-4,-4,0).lead(3,-5,1,74,-32,-32);
     private static final GuardPose CHOP=READY.body(-21,29,-2,-3,5,0).lead(-3,-4,-7,-1,-9,0);
     private static final GuardPose DRIVE=READY.body(-18,42,2,-3,6,0).lead(-4,-1,-8,-1,1,27);
     private static final GuardPose HILT=READY.body(-2,2,1,-2,-4,0).lead(-5,4,-5,-10,117,0).free(5,2,-5);
@@ -108,7 +113,7 @@ public final class RoadForm {
     private static final GuardPose LIFT=READY.body(3,37,19,-1,3,1).lead(-5,2,-5,-41,51,43);
     private static final GuardPose CATCH=READY.body(-12,38,9,-3,5,0).lead(-6,-2,-6,-40,53,-29);
     private static final GuardPose AXE=READY.body(-22,-45,-16,-3,5,0).lead(5,1,2,115,39,69);
-    private static final GuardPose BENT=READY.body(-34,-7,12,-5,-3,0).lead(3,-3,3,43,22,33).free(-4,-1,-7);
+    private static final GuardPose BENT=READY.body(-34,-7,12,-5,-3,0).lead(3,-2,3,43,22,33).free(-4,-1,-7);
 
     public RoadForm(Figure actor,Cut cut,int level,boolean close,int wave){
         this.actor=actor;
@@ -119,7 +124,7 @@ public final class RoadForm {
         var rest=actor.waiting();
         var family=FencingSchool.of(actor.school);
         boolean heavy=crown || cut==Cut.HEAD || cut==Cut.BELL;
-        int base=crown?14:hook?11:13-Math.clamp(level,1,5);
+        int base=crown?14:hook?11:(actor.practice()?20:13)-Math.clamp(level,1,5);
         int extra=switch(cut){
             case BAIT -> 8;
             case HEAD,BELL -> 4;
@@ -133,7 +138,7 @@ public final class RoadForm {
         contact=wind+reach;
         finish=contact+(heavy?4:3);
         length=finish+(heavy?12:cut==Cut.BAIT||cut==Cut.PIERCE?9:7);
-        room=cut==Cut.WAVE?0:close?(hook?-1.55F:-.42F):1;
+        room=cut==Cut.WAVE || actor.practice()?0:close?(hook?-1.55F:-.42F):1;
         brace=hook?0:crown||heavy?1:cut==Cut.HEW?.62F:0;
         GuardPose load,hit,end;
         GuardPose read=rest;

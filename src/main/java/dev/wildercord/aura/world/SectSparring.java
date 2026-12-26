@@ -33,7 +33,7 @@ public final class SectSparring {
     public static boolean onPlatform(int seat){return seat>=FIRST && seat<=LAST;}
 
     public FencingPass observed(SectMember m){
-        if(m.matchStart()==0 || !onPlatform(m.seat()))return null;
+        if(m.matchStart()==0 || SectCompany.lesson(m.matchCode()) || !onPlatform(m.seat()))return null;
         int code=m.matchCode();
         if(observed==null || code!=clientCode){
             clientCode=code;

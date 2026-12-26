@@ -49,6 +49,14 @@ public final class TravellerView {
         v.setData(FRAME,new Frame(ai.figure(),move,ai.yaw(),t,rebound,drawn));
     }
 
+    public static void captureLesson(SectMember m,LivingEntityRenderState v,float partial){
+        if(m.matchStart()==0 || !SectCompany.lesson(m.matchCode()))return;
+        var form=SectCompany.move(m,m.matchCode());
+        float t=m.level().getGameTime()-m.matchStart()-1+partial;
+        if(t>form.length+3)return;
+        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true));
+    }
+
     public static boolean present(LivingEntityRenderState v){return v.getData(FRAME)!=null;}
 
     private static float ease(float value){float u=Math.clamp(value,0,1);return u*u*(3-2*u);}
@@ -110,6 +118,13 @@ public final class TravellerView {
             Wildercord.id("models/entity/folk/"+name+".geo.json"),
             Wildercord.id("animations/entity/folk/"+name+".animation.json"),far));
         var texture=skins.computeIfAbsent(name,k->Wildercord.id("textures/entity/folk/"+name+".png"));
+        drawRig(v,stack,collector,rig,texture);
+    }
+
+    public void drawRig(LivingEntityRenderState v,PoseStack stack,SubmitNodeCollector collector,
+                        BedrockGeoRig rig,Identifier texture){
+        var f=v.getData(FRAME);
+        boolean far=v.distanceToCameraSq>31*31;
         var steel=arms.computeIfAbsent(f.who.weapon(),MasterBlade::bake);
         var pose=body(f,v);
         int light=v.lightCoords;
@@ -170,6 +185,7 @@ public final class TravellerView {
         float force=Math.max(0,1-Math.abs(t-form.contact)*.27F)*.53F;
         var trace=new MasterFlourish.Trace(load,t-form.contact,force,List.copyOf(history));
         MasterFlourish.practice(stack,collector,edge,f.who.school(),blade.reach(),trace,t,
+            f.who.practice()?.24F+.17F*f.who.grade():
             f.who.kind()==Kind.HUNTER?.44F:f.who.kind()==Kind.CROWN?.72F:.78F);
     }
 }

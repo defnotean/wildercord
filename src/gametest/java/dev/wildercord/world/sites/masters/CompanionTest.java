@@ -1,0 +1,264 @@
+package dev.wildercord.world.sites.masters;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.aura.world.SectCast;
+import dev.wildercord.aura.world.SectDuty;
+import dev.wildercord.aura.world.SectMember;
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.world.dungeons.BuildingGallery;
+import java.util.EnumMap;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+
+import dev.wildercord.aura.world.Friendship;
+import dev.wildercord.aura.world.Friendship.Part;
+import dev.wildercord.aura.world.SectCompany;
+import dev.wildercord.aura.world.AuraWorld;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+
+/** A real visitor answers a story, helps, shares food, fences, walks
+ * and returns after restarting to the same household. */
+public final class CompanionTest extends BuildingGallery {
+    private final EnumMap<SectCast,SectMember> roll=new EnumMap<>(SectCast.class);
+    private AABB bounds;
+    private SectMember friend;
+    private Friendship.Memory saved;
+    private int initial,levelled,food;
+
+    @Override protected int fieldOfView(){return 78;}
+    @Override protected int distance(){return 10;}
+    private ServerPlayer user(){return level.getServer().getPlayerList().getPlayers().getFirst();}
+    private Friendship.Memory memory(){return Friendship.of(user(),friend);}
+    private void hold(Item item,int n){user().setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(item,n));}
+
+    @Override protected void verify(){
+        bounds=new AABB(pos(-82,-1,-31),pos(82,13,33));
+        discover();
+        friend=roll.get(SectCast.NOVICE);
+        initial=friend.strength();
+    }
+
+    private void discover(){
+        roll.clear();
+        for(var m:level.getEntitiesOfClass(SectMember.class,bounds))roll.put(m.person(),m);
+        check(roll.size()==21,"class "+roll.size());
+    }
+
+    private void runStory(){
+        meet(SectCast.NOVICE);
+        read("hello","breakfast");
+        key(1);
+        key(1);
+        key(1);
+        key(2);
+        read("answer","kitchen");
+        key(3);
+        key(6);
+        read("favor","Wheat");
+        key(1);
+        server(()->{
+            check(memory().request()==2,"choice");
+            hold(Items.WHEAT,3);
+            user().getMainHandItem().set(DataComponents.CUSTOM_NAME,Component.literal("Reserved for seed"));
+        });
+        key(1);
+        read("protected","ordinary");
+        server(()->{
+            check(!memory().shared(Part.HELP) && user().getMainHandItem().getCount()==3,"named item consumed");
+            hold(Items.WHEAT,3);
+        });
+        key(2);
+        key(6);
+        key(1);
+        read("favor_done","Ma");
+        server(()->{
+            check(memory().shared(Part.HELP) && user().getMainHandItem().getCount()==2,"payment");
+            check(friend.strength()>initial && memory().affinity()==34,"learning "+memory());
+            food=friend.food();
+            check(!friend.life().full(),"full before gift");
+            hold(Items.BREAD,2);
+        });
+        key(2);
+        read("company","Friend");
+        key(3);
+        read("meal","Bread");
+        key(1);
+        read("thanks","Bread");
+        server(()->{
+            check(memory().gifts()==1 && user().getMainHandItem().getCount()==1,"meal");
+            check(friend.food()>food,"actual nutrition "+food+" to "+friend.food());
+        });
+        key(1);
+        key(3);
+        read("enough","already");
+        key(1);
+        key(5);
+        read("secret","swim");
+        key(2);
+        key(4);
+        read("ties","Trust");
+        leave();
+        server(()->check(friend.duty()==SectDuty.EAT,"did not eat "+friend.duty()));
+        client.waitTicks(48);
+    }
+
+    private void practice(){
+        scale(3);
+        meet(SectCast.NOVICE);
+        server(()->hold(Items.IRON_SWORD,1));
+        key(5);
+        key(1);
+        read("lesson","Three safe passes");
+        leave();
+        client.runOnClient(mc->{if(mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+        for(int i=0;i<3;i++){
+            int turn=i;
+            long start=0;
+            for(int j=0;j<96 && start==0;j++){
+                client.waitTicks(1);
+                start=world.getServer().computeOnServer(s->friend.company().round()==turn
+                    && SectCompany.lesson(friend.matchCode())?friend.matchStart():0L);
+            }
+            check(start>0,"no turn "+turn);
+            var form=world.getServer().computeOnServer(s->SectCompany.move(friend,friend.matchCode()));
+            long cue=start+form.launch-5;
+            world.getServer().waitFor(s->level.getGameTime()>=cue,60);
+            if(i!=1)client.getInput().holdKey(o->o.keyShift);
+            try{
+                client.waitTicks(3);
+                client.takeScreenshot(TestScreenshotOptions.of("company_pass_"+turn).disableCounterPrefix());
+            }finally{
+                if(i!=1)client.getInput().releaseKey(o->o.keyShift);
+            }
+            client.waitTicks(6);
+            client.takeScreenshot(TestScreenshotOptions.of("company_touch_"+turn).disableCounterPrefix());
+        }
+        client.waitTicks(62);
+        client.runOnClient(mc->{if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+        server(()->{
+            System.out.println("COMPANY TRAIN "+memory()+" "+friend.strength());
+            check(memory().practices()==1 && memory().defences()==2,"practice "+memory());
+            check(!friend.company().busy() && friend.matchStart()==0,"activity remained");
+            check(user().getHealth()==user().getMaxHealth() && friend.getHealth()==friend.getMaxHealth(),"training damage");
+            check(friend.strength()>=initial+5,"too little practice");
+        });
+    }
+
+    private void walk(){
+        meet(SectCast.NOVICE);
+        key(5);
+        key(2);
+        read("walk","short walk");
+        leave();
+        var base=world.getServer().computeOnServer(s->friend.position());
+        for(int i=1;i<=5;i++){
+            double x=base.x+4*i;
+            server(()->user().teleportTo(level,x,base.y,base.z+3,Set.<Relative>of(),90,4,false));
+            client.waitTicks(33);
+            if(i==3)client.takeScreenshot(TestScreenshotOptions.of("company_stroll").disableCounterPrefix());
+            server(()->check(friend.company().walking() && friend.distanceToSqr(user())<60,"lost guest "+friend.position()));
+        }
+        client.waitTicks(143);
+        server(()->{
+            check(memory().walks()==1 && !friend.company().busy(),"walk "+memory());
+            System.out.println("COMPANY WALK "+memory()+" "+friend.position());
+        });
+        client.waitTicks(124);
+    }
+
+    @Override protected void record(){
+        var upper=new SchoolCourtPiece(BlockPos.ZERO,Direction.SOUTH,"ember",-12);
+        mount("companion",SchoolCourtPiece.campus(upper,-6),-6);
+        scale(4);
+        client.waitTicks(70);
+        runStory();
+        practice();
+        walk();
+        meet(SectCast.NOVICE);
+        key(6);
+        key(1);
+        read("gift","shard");
+        key(1);
+        read("inscription","river");
+        leave();
+        server(()->{
+            saved=memory();
+            check(saved.shared(Part.PACK) && saved.affinity()>=62,"keepsake");
+            int count=0;
+            for(var stack:user().getInventory().getNonEquipmentItems()){
+                if(stack.is(AuraWorld.AURA_SHARD) && stack.has(DataComponents.LORE))count++;
+            }
+            check(count==1,"gift "+count);
+            check(Friendship.of(user(),roll.get(SectCast.RUNNER)).affinity()==0,"shared with another pupil");
+            levelled=friend.strength();
+        });
+    }
+    @Override protected void afterClose(TestWorldSave save){
+        try(var session=save.open()){
+            world=session;
+            client.waitTicks(45);
+            session.getServer().runOnServer(s->{
+                level=s.overworld();
+                discover();
+                friend=roll.get(SectCast.NOVICE);
+                check(saved.equals(memory()),"memory after reload "+memory());
+                check(friend.strength()>=levelled && !friend.company().busy(),"progress after reload");
+            });
+            meet(SectCast.NOVICE);
+            key(5);
+            read("reunion","Close friend");
+            leave();
+            System.out.println("COMPANY RETURN "+saved);
+        }
+    }
+
+    private void scale(int n){
+        client.runOnClient(mc->{mc.options.guiScale().set(n);mc.resizeGui();});
+        client.waitTicks(7);
+    }
+
+    private void meet(SectCast who){
+        server(()->{
+            var m=roll.get(who);
+            var p=user();
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(level,m.getX(),m.getY(),m.getZ()+2.21,Set.<Relative>of(),180,7,false);
+        });
+        client.waitTicks(20);
+        client.getInput().pressKey(o->o.keyUse);
+        client.waitTicks(12);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"speak to "+who);
+    }
+
+    private void read(String snap,String phrase){
+        String message=client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen book?
+            book.getNarrationMessage().getString():"closed");
+        check(message.contains(phrase),snap+" "+message);
+        client.runOnClient(mc->mc.gui.toastManager().clear());
+        client.takeScreenshot(TestScreenshotOptions.of("company_"+snap).disableCounterPrefix());
+    }
+
+    private void key(int choice){
+        client.getInput().pressKey(48+choice);
+        client.waitTicks(7);
+    }
+
+    private void leave(){
+        client.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        client.waitTicks(15);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"closed");
+    }
+
+}
