@@ -755,6 +755,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PigeonWalkTest"]
   },
+  "lane-walk": {
+    "description": "Walk the side streets of four districts and check all sixteen trades in Survival.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LaneWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

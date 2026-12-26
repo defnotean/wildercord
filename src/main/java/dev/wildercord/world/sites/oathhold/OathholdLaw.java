@@ -197,6 +197,9 @@ public final class OathholdLaw {
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
 					(state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE))) {
 				var result = MillTrade.use(server, pos);
+				if (result == InteractionResult.PASS && state.is(Blocks.CHISELED_TUFF_BRICKS)) {
+					result = LaneTrade.use(server, pos);
+				}
 				if (result != InteractionResult.PASS) return result;
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.FLETCHING_TABLE)) {

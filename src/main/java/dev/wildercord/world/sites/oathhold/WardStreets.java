@@ -83,6 +83,7 @@ final class WardStreets {
         }
         var homes=addresses(b);
         for(Address address:homes)address.place(c);
+        for(var a:homes)LaneWindows.place(c,Lane.address(b,a));
         var crossing=GalleryLink.forBlock(b,homes);
         if(crossing!=null)crossing.place(c);
         for(var a:homes)if(a.house().attic())LostMail.place(c,a);
