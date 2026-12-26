@@ -57,6 +57,15 @@ public record FairPitch(Direction face,int along,Use use,int dye) {
         };
     }
 
+    static Use counter(int x,int y,int z,Archetype job){
+        if(y==1)for(var q:ROWS){
+            if(q.stage() || q.use==Use.ARCH || q.craft()!=job)continue;
+            int edge=q.use==Use.ORANGE?6:7;
+            if(q.x(-6,6)==x && q.z(-6,6)==z || q.x(edge,6)==x && q.z(edge,6)==z)return q.use;
+        }
+        return null;
+    }
+
     private static List<PlannedSpawn> posts(){
         var ls=new ArrayList<PlannedSpawn>();
         for(var q:ROWS){

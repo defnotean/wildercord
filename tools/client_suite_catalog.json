@@ -707,6 +707,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MoonShowTest"]
   },
+  "street-players": {
+    "description": "Run both plays at one frame per game tick with the participant and the observer at different seats.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.StreetPlayersTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

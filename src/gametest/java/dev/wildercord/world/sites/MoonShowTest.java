@@ -43,6 +43,25 @@ public final class MoonShowTest extends FleetWalk {
         if(y==3)check(p.getInventory().countItem(Items.PAPER)==n-(consume?1:0),"wrong payment");
     }
 
+    private void gallery(boolean boat,boolean answered){
+        int x=boat?80:-80;
+        var box=new net.minecraft.world.phys.AABB(x-11,169,197,x+12,175,205);
+        int hush=0,surprise=0,cheer=0,n=0,heads=0;
+        for(var e:level.getEntitiesOfClass(OathholdCitizen.class,box)){
+            if(e.workplace().getZ()!=202 || e.spectator()==0)continue;
+            n++;
+            int what=(int)(e.spectator()&3);
+            if(what==1)hush++;
+            if(what==2)surprise++;
+            if(what==3)cheer++;
+            if(Math.cos(Math.toRadians(e.getYRot()))>.207)heads++;
+        }
+        System.out.println("TROUPE "+x+" phase "+Playbill.phase(boat,level.getGameTime())+
+            " audience "+n+" facing "+heads+" hush "+hush+" gasp "+surprise+" cheer "+cheer);
+        check(n==4 && (answered?surprise==2 && cheer==2:hush==4),"response "+n);
+        check(heads>=3,"gaze "+heads);
+    }
+
     private void ring(boolean boat){
         int x=boat?90:-70;
         int before=boat?0:1;
@@ -65,6 +84,7 @@ public final class MoonShowTest extends FleetWalk {
         view(name+"Now",x,2.83,200,x-6.7,5.5,207);
         server(()->{
             var p=reader();
+            gallery(boat,false);
             check(Playbill.cue(Playbill.phase(boat,level.getGameTime())),"outside cue");
             click(x,2,true,false);
             check(Playbill.parts(p)==bit && p.totalExperience==(boat?42:84),"reward");
@@ -74,7 +94,8 @@ public final class MoonShowTest extends FleetWalk {
             p.setGameMode(GameType.SPECTATOR);
         });
         client.waitFor(mc->Playbill.watching(mc.player).since(boat,mc.level.getGameTime())>=0,30);
-        view(name+"Lift",x-10,4.7,196.3,x-10,6.681,207);
+        view(name+"Lift",x-10,2.798,195.5,x-10,6.681,207);
+        server(()->gallery(boat,true));
         view(name+"All",x-10,4,193,x-10,8.4,207);
         view(name+"Home",x-10,5.4,198,x-10,5.86,207);
         server(()->System.out.println("TROUPE "+name+" player "+Playbill.parts(reader())+" xp "+reader().totalExperience));

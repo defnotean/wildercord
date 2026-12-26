@@ -103,7 +103,7 @@ public final class FolkPortrait {
             long event=citizen.spectator();
             if(event!=0){
                 float t=entity.level().getGameTime()-(event>>>2)+partial;
-                if(t>=0 && t<60){
+                if((event&3)!=0 && t>=0 && t<60){
                     String clip=switch((int)(event&3)){
                         case 1 -> "hush";
                         case 2 -> "gasp";
@@ -111,6 +111,8 @@ public final class FolkPortrait {
                     };
                     float w=Mth.clamp(Math.min(t,60-t)*.2F,0,1);
                     snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,clip,t/20,w,.34F,"unarmed",snap.palette,null);
+                }else if(t>60 || (event&3)==0){
+                    snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,null,0,0,1,"unarmed",snap.palette,null);
                 }
             }
         }else{

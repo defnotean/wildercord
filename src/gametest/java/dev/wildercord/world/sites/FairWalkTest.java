@@ -6,8 +6,34 @@ import static net.minecraft.world.level.block.Blocks.*;
 /** Traverse the stalls together with their real neighbors. No jumping
  * from one side of a block to another, even around the gate towers. */
 public final class FairWalkTest extends FleetWalk {
+    private void counters(){
+        int count=0;
+        var rank=OathholdQuestRules.Rank.F;
+        var expected=new java.util.HashSet<net.minecraft.world.item.Item>();
+        for(var q:FairPitch.ROWS){
+            if(q.stage() || q.use()==FairPitch.Use.ARCH)continue;
+            for(int u:new int[]{-6,q.use()==FairPitch.Use.ORANGE?6:7}){
+                int x=q.x(u,6),z=q.z(u,6);
+                var at=new net.minecraft.core.BlockPos(x,170,z);
+                var box=new net.minecraft.world.phys.AABB(at).inflate(5);
+                var resident=level.getEntitiesOfClass(OathholdCitizen.class,box).stream()
+                    .filter(e->at.equals(e.workplace())).findFirst().orElseThrow(()->new AssertionError("vendor "+at));
+                var list=resident.localOffers(rank);
+                int old=OathholdCitizen.buildOffers(resident.archetype(),rank).size();
+                check(list.size()==old+1,"missing "+q+" "+resident.archetype());
+                var item=list.getFirst().getResult();
+                if(q.use()==FairPitch.Use.KITES)
+                    check(item.is(net.minecraft.world.item.Items.PAPER) && item.getCount()==4,"no paper");
+                expected.add(item.getItem());count++;
+            }
+        }
+        check(expected.size()==8 && count==32,"goods "+count+" "+expected.size());
+        System.out.println("FAIR 32 vendors with 8 local offers");
+    }
+
     private void road(){
         OathholdLaw.registerCityNow(level,0,169,0);
+        counters();
         var route=new CityFootpath(level,169,-215,0,215,212).from(0,0,202);
         int seats=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
@@ -78,7 +104,8 @@ public final class FairWalkTest extends FleetWalk {
         loaded(-206,1,198);
         view("trail",-187,3,198,-71,6,198);
         view("kettle",-154,3,198,-142,5,207);
-        view("wings",-122,3,198,-105,5,205);
+        view("wings",-113,3.13,196,-119,5.6,205);
+        view("sail",-126,2.95,197,-91,5.1,198);
         view("bell",-80,4,193,-80,7,208);
         view("gold",-60,3,198,-25,8,198);
         view("flying",198,3.1,174,198,9,208);

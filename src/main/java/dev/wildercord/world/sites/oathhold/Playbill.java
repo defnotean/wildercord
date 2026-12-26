@@ -111,6 +111,11 @@ public record Playbill(BlockPos origin,long boat,long bell,long east,long west){
         return since(true,now)<0 && since(false,now)<0 && ascent(true,now)<0 && ascent(false,now)<0;
     }
 
+    static long answer(BlockPos origin,boolean voyage,long now){
+        Playbill play=SHOWS.get(origin);
+        return play==null?-1:play.since(voyage,now);
+    }
+
     private void broadcast(ServerPlayer player){
         SHOWS.put(origin,this);
         for(var p:player.level().players()){

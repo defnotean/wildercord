@@ -84,7 +84,7 @@ final class FireGlass {
         for(int i=-2;i<=2;i++){
             double x=1.386*i;
             int color=COLORS[floorMod(i+side,4)];
-            d.push(x,0,0).yaw(.152*i).scale((i+side)%2!=0?.82:.578);
+            d.push(x,0,0).yaw(.152*i).scale(abs(i)==2?.703:i==0?.337:.423);
             china(d,color,i*side<0?RUST:LINE,i%2==0,close);
             d.pop();
         }
@@ -94,7 +94,7 @@ final class FireGlass {
         d.box(0,2.013,.015,7.771,.179,.711,0x954b31);
         d.box(0,1.964,.374,7.717,.067,.073,HONEY);
         for(int i=-2;i<=2;i++){
-            d.push(1.067*i,2.104,0).scale(i==0?.693:.554);
+            d.push(1.131*i,2.104,0).scale(i==0?.548:.474);
             china(d,i==0?RUST:INK,i%2==0?RUST:LINE,true,close);
             d.pop();
         }
@@ -144,7 +144,7 @@ final class FireGlass {
     static void glass(FairPaint d,int side,double t){
         for(int i=-3;i<=3;i++){
             int shade=BULB[floorMod(i+side,6)];
-            d.push(i*.99,0,i%2==0?-.053:.075).yaw(i*.276).scale(.423+.199*floorMod(i*side+1,3));
+            d.push(i*.99,0,i%2==0?-.053:.075).yaw(i*.276).scale(.333+.143*floorMod(i*side+1,3));
             bauble(d,shade,true);
             d.pop();
         }
@@ -160,7 +160,7 @@ final class FireGlass {
             d.pop();d.pop();
         }
         // The blowpipe rests on a pair of forks beside the furnace.
-        d.push(1.381*side,.491,-2.421).lean(side*-.36);
+        d.push(1.381*side,.385,-2.421).lean(side*-.36);
         d.box(0,0,0,3.957,.079,.081,0x3a292e);
         d.box(.012,.058,0,3.994,.044,.084,0x9d8b72);
         d.box(-.411*side,-.17,0,.17,.344,.346,0x8c5931);

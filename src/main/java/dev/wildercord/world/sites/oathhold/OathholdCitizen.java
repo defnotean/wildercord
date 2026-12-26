@@ -70,6 +70,8 @@ public class OathholdCitizen extends WanderingTrader {
 	private static final EntityDataAccessor<Long> FISHING =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	private @Nullable QuayAngler angler;
+	@Nullable PennyRow ticket;
+	private FairPitch.@Nullable Use window;
 	private @Nullable Vec3 attention;
 
 	private String givenName = "Citizen";
@@ -119,6 +121,7 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(2, new WatchmanPursuitGoal(this, 0.72));
 		goalSelector.addGoal(2, new RepairWorkGoal(this, 0.62));
 		goalSelector.addGoal(3, new QuayAngler.Shift(this));
+		goalSelector.addGoal(3, new PennyRow.Attend(this));
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.30));
 		goalSelector.addGoal(9, new InteractGoal(this, Player.class, 3.0F, 0.5F));
@@ -198,6 +201,8 @@ public class OathholdCitizen extends WanderingTrader {
 		this.entityData.set(DATA_SKIN_TONE, id.skinTone());
 		this.givenName = id.givenName();
 		stall = Frontage.counter(lx, ly, lz, archetype);
+		ticket = PennyRow.at(lx, ly, lz);
+		window = FairPitch.counter(lx, ly, lz, archetype);
 		angler = archetype == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.at(lx, ly, lz) : null;
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
 		this.homeX = worldHome.getX();
@@ -213,6 +218,9 @@ public class OathholdCitizen extends WanderingTrader {
 	/** A single packet starts the reaction, including for a late viewer.
 	 * Hands do not clap on the same frame along an entire terrace. */
 	public long spectator(){return entityData.get(SPECTATOR);}
+	void theatreBeat(long beat){
+		if (attention == null && beat != spectator()) entityData.set(SPECTATOR, beat);
+	}
 
 	void watchBout(Vec3 point, int beat) {
 		if (temporaryCrew || pursuitTargetId != null || repairTargetPos != null || isTrading()) return;
@@ -330,6 +338,22 @@ public class OathholdCitizen extends WanderingTrader {
 	 * Retain the profession's inventory and rank discount. */
 	public MerchantOffers localOffers(OathholdQuestRules.Rank rank) {
 		MerchantOffers list = buildOffers(archetype(), rank);
+		if (window != null) {
+			int count = list.size();
+			switch (window) {
+				case KITES -> sell(list, rank, 1, new ItemStack(Items.PAPER, 4));
+				case GLASS -> sell(list, rank, 2, new ItemStack(Items.GLASS_BOTTLE, 6));
+				case POTTERY -> sell(list, rank, 2, new ItemStack(Items.DECORATED_POT));
+				case RIBBON -> sell(list, rank, 2, new ItemStack(Items.DYE.blue(), 4));
+				case ORANGE -> addMealOffer(list, rank, 3, "spiced_compote");
+				case TEAHOUSE -> addMealOffer(list, rank, 5, "scholars_tea");
+				case SUGAR -> addMealOffer(list, rank, 3, "sweetberry_tart");
+				case SAFFRON -> addMealOffer(list, rank, 6, "emberroot_curry");
+				default -> { }
+			}
+			if (list.size() > count) list.addFirst(list.removeLast());
+			return list;
+		}
 		if (stall == null || stall.office != archetype()) return list;
 		Item sample = CounterSample.item(stall);
 		for (int i = 0; i < list.size(); i++) {
@@ -473,6 +497,8 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putInt("TetherRadius", tetherRadius);
 		output.putBoolean("OathholdTempCrew", temporaryCrew);
 		if (angler != null) angler.save(output);
+		if (window != null) output.putString("FairTrade", window.name());
+		if (ticket != null) output.putInt("Seat", (ticket.boat() ? 80 : -80) - ticket.u());
 	}
 
 	@Override
@@ -494,6 +520,12 @@ public class OathholdCitizen extends WanderingTrader {
 		entityData.set(DATA_STYLE, input.getIntOr("CityDress", CityDress.appearance(givenName, homeX, homeY, homeZ)) & 8191);
 		tetherRadius = Math.max(2, input.getIntOr("TetherRadius", 12));
 		temporaryCrew = input.getBooleanOr("OathholdTempCrew", false);
+		window = null;
+		String booth = input.getStringOr("FairTrade", "");
+		for (var q : FairPitch.ROWS) {
+			if (!q.stage() && q.craft() == role && q.use().name().equals(booth)) window = q.use();
+		}
+		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);
 		angler = role == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.load(input) : null;
 		setPersistenceRequired();
 	}

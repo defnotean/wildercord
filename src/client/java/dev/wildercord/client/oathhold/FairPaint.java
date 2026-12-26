@@ -12,6 +12,7 @@ import org.joml.Vector3f;
 final class FairPaint {
     private final PoseStack.Pose pose;
     private final VertexConsumer ink;
+    private int light=LightCoordsUtil.FULL_BRIGHT;
     private final Matrix4fStack mat=new Matrix4fStack(20);
     private final Vector3f[] corners=new Vector3f[8];
     private final Vector3f across=new Vector3f(),up=new Vector3f(),along=new Vector3f();
@@ -19,6 +20,10 @@ final class FairPaint {
     FairPaint(PoseStack.Pose pose,VertexConsumer ink){
         this.pose=pose;this.ink=ink;
         for(int i=0;i<8;i++)corners[i]=new Vector3f();
+    }
+
+    void stallLight(boolean evening){
+        light=evening?LightCoordsUtil.pack(12,3):LightCoordsUtil.pack(11,15);
     }
 
     FairPaint push(double x,double y,double z){
@@ -80,7 +85,7 @@ final class FairPaint {
     }
     private void point(Vector3f p,int color){
         ink.addVertex(pose,p.x,p.y,p.z).setColor(color|0xff000000).setUv(.5F,.5F)
-            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose,0,1,0);
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);
     }
     static int tone(int c,int k){
         return (((c&0xff00ff)*k>>8)&0xff00ff) | (((c&0x00ff00)*k>>8)&0x00ff00);

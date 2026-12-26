@@ -56,7 +56,10 @@ public final class FairView {
                 if(stage){
                     long reply=play.since(q.east(),tick);
                     Theatre.show(paint,q.east(),Playbill.phase(q.east(),tick)+f,reply<0?-1:reply+f);
-                }else MarketWindow.draw(paint,q,wind,distance<1089);
+                }else{
+                    paint.stallLight(Playbill.night(clock));
+                    MarketWindow.draw(paint,q,wind,distance<1089);
+                }
             });
             stack.popPose();
         }
