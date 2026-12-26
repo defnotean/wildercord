@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -45,6 +46,26 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 	private static BlockState blockAt(ServerLevel level, int wx, int wy, int wz) {
 		level.getChunk(wx >> 4, wz >> 4);
 		return level.getBlockState(new BlockPos(wx, wy, wz));
+	}
+
+	/** Look after both shores have decorated. The water and sky must
+	 * have no wild canopy. Persistent handcrafted trees are allowed. */
+	private static void checkHarborAir(ServerLevel level, int ox, int by, int oz) {
+		int minX = ox + 552, maxX = ox + 768, minZ = oz - 104, maxZ = oz + 125;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+			for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+				var chunk = level.getChunk(cx, cz);
+				for (int x = Math.max(cx*16, minX); x <= Math.min(cx*16 + 15, maxX); x++)
+					for (int z = Math.max(cz*16, minZ); z <= Math.min(cz*16 + 15, maxZ); z++)
+						for (int y = by + 1; y <= by + 76; y++) {
+							var b = chunk.getBlockState(pos.set(x, y, z));
+							if (b.getBlock() instanceof LeavesBlock && !b.getValue(LeavesBlock.PERSISTENT))
+								throw new AssertionError("Wild canopy above harbor at " + pos + " " + b);
+						}
+			}
+		}
+		Wildercord.LOGGER.info("OATHHOLD_MEGACITY clear sky in 217 x 230 harbor columns");
 	}
 
 	private static void warmArea(ServerLevel level, int wx, int wz, int chunkRadius) {
@@ -253,6 +274,7 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 
 			lookAt(context, world, ox + 520.0, by + 12.0, oz + 82.0, ox + 760.0, by + 13.0, oz - 26.0, 18, 76);
 			shot(context, "oathhold_06_harbor_and_outer_gate");
+			world.getServer().runOnServer(s -> checkHarborAir(s.overworld(), ox, by, oz));
 
 			lookAt(context, world, ox + 3.5, by + 2.5, oz + 446, ox, by + 9.0, oz + 360, 16, 76);
 			shot(context, "oathhold_07_causeway_boulevard_sidewalk");

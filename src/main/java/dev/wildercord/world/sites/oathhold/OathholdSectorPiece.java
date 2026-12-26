@@ -48,6 +48,10 @@ public final class OathholdSectorPiece extends StructurePiece {
 		return originX;
 	}
 
+	public int baseY() {
+		return baseY;
+	}
+
 	public int originZ() {
 		return originZ;
 	}

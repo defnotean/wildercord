@@ -39,4 +39,20 @@ class ArenaTreesTest {
 		assertTrue(ArenaTrees.reaches(ARENA, new BlockPos(20, 64 - ArenaTrees.BELOW, 20)));
 		assertFalse(ArenaTrees.reaches(ARENA, new BlockPos(20, 63 - ArenaTrees.BELOW, 20)), "Deep in a cave under it");
 	}
+
+	@Test
+	void cityBiomesLeaveTheHarbourAndBothMoatsClear() {
+		int x = -2840, y = 68, z = 9000;
+		var centre = new BlockPos(x, y, z);
+		for (int side : new int[]{-1, 1}) {
+			for (int r : new int[]{1, 240, 625, 760, 980, 992}) {
+				assertTrue(ArenaTrees.aboveCity(centre.offset(side*r, 35, 45), x, y, z));
+				assertTrue(ArenaTrees.aboveCity(centre.offset(125, -10, side*r), x, y, z));
+			}
+			assertFalse(ArenaTrees.aboveCity(centre.offset(1008*side, 22, 4), x, y, z));
+			assertFalse(ArenaTrees.aboveCity(centre.offset(1, 22, 1008*side), x, y, z));
+		}
+		assertFalse(ArenaTrees.aboveCity(centre.below(32), x, y, z));
+		assertFalse(ArenaTrees.aboveCity(centre.above(133), x, y, z));
+	}
 }

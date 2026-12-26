@@ -1,5 +1,8 @@
 package dev.wildercord.world.dungeons;
 
+import dev.wildercord.world.sites.Sites;
+import dev.wildercord.world.sites.oathhold.OathholdOrigin;
+import dev.wildercord.world.sites.oathhold.OathholdSectorPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -133,7 +136,17 @@ public final class ArenaTrees {
 			&& origin.getY() >= box.minY() - BELOW && origin.getY() <= box.maxY();
 	}
 
-	/** Whether a tree about to be placed at {@code origin} would grow into a dungeon. */
+	/** A neighbouring chunk can add the crown of its tree after a sector
+	 * has been cleared and its harbour excavated. Exclude biome trees up
+	 * to the far shore of the moat. Live saplings and deep caves are
+	 * outside this rule, as are trees built by the district architects. */
+	static boolean aboveCity(BlockPos root, int x, int y, int z) {
+		int margin = OathholdOrigin.OUTER_MOAT_OUTER + OVERHANG;
+		return Math.abs(root.getX() - x) <= margin && Math.abs(root.getZ() - z) <= margin
+			&& root.getY() >= y - 24 && root.getY() <= y + 132;
+	}
+
+	/** Biome trees stay out of the city. Dungeons also exclude live saplings. */
 	public static boolean blocksTree(WorldGenLevel level, BlockPos origin) {
 		StructureManager structures;
 		if (level instanceof WorldGenRegion region) {
@@ -143,13 +156,17 @@ public final class ArenaTrees {
 		} else {
 			return false;
 		}
+		boolean decorating = level instanceof WorldGenRegion;
 		// A piece within OVERHANG of the roots has a reference in one of these chunks, all inside a feature's region.
 		int minX = (origin.getX() - OVERHANG) >> 4, maxX = (origin.getX() + OVERHANG) >> 4;
 		int minZ = (origin.getZ() - OVERHANG) >> 4, maxZ = (origin.getZ() + OVERHANG) >> 4;
 		for (int cx = minX; cx <= maxX; cx++) {
 			for (int cz = minZ; cz <= maxZ; cz++) {
-				for (StructureStart start : dev.wildercord.compat.McWorldgen.startsForStructure(structures, cx, cz, ArenaTrees::dungeon)) {
+				for (StructureStart start : dev.wildercord.compat.McWorldgen.startsForStructure(structures, cx, cz,
+						st -> dungeon(st) || decorating && st.type() == Sites.SITE)) {
 					for (StructurePiece piece : start.getPieces()) {
+						if (decorating && piece instanceof OathholdSectorPiece city
+								&& aboveCity(origin, city.originX(), city.baseY(), city.originZ())) return true;
 						if (piece instanceof DungeonPiece && reaches(piece.getBoundingBox(), origin)) {
 							return true;
 						}

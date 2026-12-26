@@ -190,7 +190,10 @@ public final class OathholdPrisonAndRebuildTest implements FabricClientGameTest 
 				.adjustSettings(settings -> settings.setSeed("20261122"))
 				.create()) {
 			context.waitTicks(25);
-			for (String rule : List.of("advance_time false", "advance_weather false", "spawn_mobs false")) {
+			// Hold the one-heart threshold while the watch closes in.
+			// Regeneration can otherwise raise health between approach and capture.
+			for (String rule : List.of("advance_time false", "advance_weather false", "spawn_mobs false",
+					"natural_health_regeneration false")) {
 				world.getServer().runCommand("gamerule " + rule);
 			}
 			world.getServer().runCommand("time set 3000");
@@ -370,7 +373,13 @@ public final class OathholdPrisonAndRebuildTest implements FabricClientGameTest 
 			world.getServer().runOnServer(server -> {
 				ServerLevel l = server.overworld();
 				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-				check(OathholdJustice.isImprisoned(p), "Bomber must be held in the Watch Stockade");
+				if (!OathholdJustice.isImprisoned(p)) {
+					var guards = l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+							new AABB(STAGE).inflate(64), OathholdJustice::isGuardEntity);
+					throw new AssertionError("Bomber must be held in the Watch Stockade. Player " + p.position()
+						+ ", health " + p.getHealth() + ", pursuit " + OathholdJustice.isPersecuted(p)
+						+ ", guard distances " + guards.stream().map(g -> g.getType() + " " + g.distanceTo(p)).toList());
+				}
 				OathholdJustice.PrisonRecord rec = OathholdJustice.ledger(server).prisonFor(p.getUUID());
 				check(rec != null, "Active PrisonRecord missing during rebuild");
 				List<OathholdCitizen> builders = l.getEntitiesOfClass(OathholdCitizen.class, new AABB(STAGE).inflate(30.0),
