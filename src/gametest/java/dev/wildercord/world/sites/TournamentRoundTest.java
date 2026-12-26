@@ -166,6 +166,15 @@ public final class TournamentRoundTest extends OathholdWalk {
         p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         int before=p.getInventory().countItem(Items.GOLDEN_CARROT);
         ask(Archetype.BAKER_COOK);
+        check(p.getInventory().countItem(Items.GOLDEN_CARROT)==before+3,"first lunch");
+        // The baker can put lunch straight into our open hand.
+        if(!p.getMainHandItem().isEmpty()){
+            var inv=p.getInventory();
+            int free=inv.getFreeSlot();
+            check(free>=0,"room for lunch");
+            inv.setItem(free,inv.setSelectedItem(ItemStack.EMPTY));
+        }
+        check(p.getMainHandItem().isEmpty(),"free hand");
         ask(Archetype.BAKER_COOK);
         check(p.getInventory().countItem(Items.GOLDEN_CARROT)==before+3,"one lunch");
         ask(Archetype.FISHMONGER_SAILOR);
