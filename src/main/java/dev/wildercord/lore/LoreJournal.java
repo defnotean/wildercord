@@ -74,6 +74,7 @@ public final class LoreJournal {
 			net.minecraft.core.registries.Registries.ITEM, Wildercord.id("lamplighters_lantern"))).stacksTo(1).rarity(Rarity.RARE)));
 
 	public static void init() {
+		Postbag.init();
 		ServerState.resetOnStop(LAST_TALK, TALKS);
 		ServerTickEvents.END_SERVER_TICK.register(LoreJournal::tick);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -169,6 +170,7 @@ public final class LoreJournal {
 		String method = schoolMethod(school);
 		say(player, "master", method, "victory");
 		record(player, "victory:" + method, true);
+		Postbag.grant(player,Keepsake.from("master_"+method));
 	}
 
 	public static String schoolMethod(int school) {
@@ -191,6 +193,7 @@ public final class LoreJournal {
 
 	/** Brings the journal up to date from what the player already has, then steps the quests. Safe to call any time. */
 	public static void poll(ServerPlayer player) {
+		Postbag.restore(player);
 		dev.wildercord.world.sites.water.WaterSites.observe(player);
 		dev.wildercord.world.sites.highland.HighlandSites.observe(player);
 		dev.wildercord.world.sites.belowkeeper.BelowkeeperSites.observe(player);

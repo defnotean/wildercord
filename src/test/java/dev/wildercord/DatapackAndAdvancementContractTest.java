@@ -26,7 +26,7 @@ class DatapackAndAdvancementContractTest {
 		try (Stream<Path> s = Files.walk(advDir)) {
 			files = s.filter(p -> p.toString().endsWith(".json")).sorted().toList();
 		}
-		assertEquals(859, files.size(), "Advancement count changed; update docs and contract test together");
+		assertEquals(860, files.size(), "Advancement count changed; update docs and contract test together");
 		for (Path file : files) {
 			String text = Files.readString(file, StandardCharsets.UTF_8);
 			JsonObject obj = JsonParser.parseString(text).getAsJsonObject();

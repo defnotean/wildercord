@@ -59,8 +59,11 @@ public final class LoreJournalScreen extends Screen {
 		}
 		bodyTop = top + 54;
 		bodyBottom = top + panelHeight - 34;
+		addRenderableWidget(Button.builder(dev.wildercord.lore.Postbag.text("journal"),
+				b -> minecraft.gui.setScreen(new SatchelScreen(this)))
+			.bounds(left + 10, top + panelHeight - 26, 88, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-			.bounds(width / 2 - 50, top + panelHeight - 26, 100, 20).build());
+			.bounds(width / 2 - 42, top + panelHeight - 26, 84, 20).build());
 	}
 
 	private LoreJournalData journal() {

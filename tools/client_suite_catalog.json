@@ -395,6 +395,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.NaturalSchoolWalkTest"]
   },
+  "satchel-gallery": {
+    "description": "Bring the lost mail from battle to school, use the satchel, choose eight replies and reopen a save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SatchelTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

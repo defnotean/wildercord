@@ -546,6 +546,12 @@ public class ShrineCat extends TamableAnimal {
 		ShrineCatRules.Variant v = variant();
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(this) <= 48.0 * 48.0) {
+				if(player.isAlive())dev.wildercord.lore.Postbag.grant(player, switch(v){
+					case YUKI -> dev.wildercord.lore.Keepsake.PORCELAIN;
+					case ODIE -> dev.wildercord.lore.Keepsake.MITT;
+					case FREYA -> dev.wildercord.lore.Keepsake.FAN;
+					case KURO -> dev.wildercord.lore.Keepsake.CRESCENT;
+				});
 				player.sendSystemMessage(Component.literal("[" + v.displayName + "] Purrs contentedly — Sanctuary Perk unlocked: " + v.dungeonPerk + "!"));
 			}
 		}

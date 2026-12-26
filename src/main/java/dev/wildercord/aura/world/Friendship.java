@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
  * not replace a different player's answer or grant duplicate rewards. */
 public record Friendship(List<Memory> entries){
     public static final int LIMIT=1024;
-    public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT}
+    public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT, LETTER}
     public enum Tie {STRANGER, FAMILIAR, FRIEND, CLOSE, KIN}
     public static final Friendship EMPTY=new Friendship(List.of());
     public Friendship{
@@ -43,7 +43,7 @@ public record Friendship(List<Memory> entries){
         public boolean shared(Part kind){return (milestones&(1<<kind.ordinal()))!=0;}
         public boolean available(Part kind,long day){
             return switch(kind){
-                case STORY,TRUST,HELP,PACK -> !shared(kind);
+                case STORY,TRUST,HELP,PACK,LETTER -> !shared(kind);
                 default -> day>lastDay || (day==lastDay && (today&(1<<kind.ordinal()))==0);
             };
         }
@@ -86,6 +86,10 @@ public record Friendship(List<Memory> entries){
     private static Friendship journal(ServerPlayer guest){
         return guest.getAttachedOrElse(Data.VISITS,EMPTY);
     }
+    public static boolean helpedThree(ServerPlayer guest){
+        return journal(guest).entries.stream().filter(m->m.shared(Part.HELP)).limit(3).count()==3;
+    }
+
     public static Memory of(ServerPlayer guest,SectMember pupil){
         return journal(guest).find(pupil.visitorKey(pupil.person()));
     }
@@ -98,6 +102,8 @@ public record Friendship(List<Memory> entries){
         Memory after=before.share(kind,points,day(pupil),score);
         if(after==before)return false;
         write(guest,after);
+        if(kind==Part.HELP && helpedThree(guest))
+            dev.wildercord.lore.Postbag.grant(guest,dev.wildercord.lore.Keepsake.FIREFLIES);
         pupil.life().brighten(pupil.level().getGameTime());
         pupil.updateFitness();
         return true;

@@ -75,6 +75,7 @@
       "dev.wildercord.world.sites.masters.StarGalleryTest",
       "dev.wildercord.world.sites.masters.ResonanceGalleryTest",
       "dev.wildercord.world.sites.masters.NaturalSchoolWalkTest",
+      "dev.wildercord.world.sites.masters.SatchelTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

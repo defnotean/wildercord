@@ -1,0 +1,201 @@
+package dev.wildercord.world.sites.masters;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.aura.world.Friendship;
+import dev.wildercord.aura.world.SectCast;
+import dev.wildercord.aura.world.SectMember;
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.lore.LoreJournalScreen;
+import dev.wildercord.client.lore.SatchelScreen;
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.lore.Keepsake;
+import dev.wildercord.lore.LoreJournal;
+import dev.wildercord.lore.Postbag;
+import dev.wildercord.lore.RecoveryChecks;
+import dev.wildercord.world.dungeons.BuildingGallery;
+import java.util.EnumMap;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+
+import static dev.wildercord.lore.Keepsake.*;
+
+public final class SatchelTest extends BuildingGallery {
+    private static final SectCast[] READERS={SectCast.GARDENER,SectCast.RINGER,SectCast.COPYIST,
+        SectCast.INSTRUCTOR,SectCast.ANGLER,SectCast.SENTINEL,SectCast.ARCHIVIST,SectCast.ELDER};
+    private final EnumMap<SectCast,SectMember> cast=new EnumMap<>(SectCast.class);
+    private long saved;
+    private ServerPlayer user(){return level.getServer().getPlayerList().getPlayers().getFirst();}
+    @Override protected int distance(){return 9;}
+
+    @Override protected void verify(){
+        var bounds=new AABB(pos(-82,-1,-31),pos(82,13,33));
+        for(var m:level.getEntitiesOfClass(SectMember.class,bounds))cast.put(m.person(),m);
+        check(cast.size()==21,"residents "+cast.size());
+    }
+
+    @Override protected void record(){
+        square("courier",15);
+        client.waitTicks(32);
+        server(()->RecoveryChecks.field(user()));
+        client.waitTicks(12);
+        server(()->RecoveryChecks.records(user()));
+        client.waitTicks(12);
+        server(()->RecoveryChecks.powers(user()));
+        scale(3);
+        open();
+        page(LANTERN,"missing");
+        key(InputConstants.KEY_ESCAPE);
+        client.waitForScreen(LoreJournalScreen.class);
+        key(InputConstants.KEY_ESCAPE);
+        server(()->user().setGameMode(GameType.SPECTATOR));
+        var court=new SchoolCourtPiece(BlockPos.ZERO,Direction.SOUTH,"ember",-12);
+        mount("post",SchoolCourtPiece.campus(court,-6),-6);
+        client.waitTicks(66);
+        speak(SectCast.NOVICE);
+        picture("directions");
+        key(InputConstants.KEY_ESCAPE);
+        for(int i=0;i<8;i++)deliver(i);
+        speak(SectCast.ELDER);
+        picture("after");
+        key(InputConstants.KEY_ESCAPE);
+        server(()->{
+            var p=user();
+            check(hasRoad(p),"milepost");
+            check(!Postbag.grant(p,MILEPOST),"duplicate");
+            for(var k:Keepsake.values())if(k!=SATCHEL)Postbag.grant(p,k);
+            saved=Postbag.record(p);
+            check(found(saved)==47 && returned(saved)==8 && (saved>>>56)==170,"full journal "+Long.toHexString(saved));
+            check(p.getInventory().countItem(Postbag.CASE)==1,"duplicate carrier");
+            p.removeAllEffects();
+        });
+        client.waitFor(mc->found(Postbag.record(mc.player))==47,120);
+        scale(2);
+        open();
+        int index=0;
+        for(var k:new Keepsake[]{SPOOL,SKIFF,MASK,MILEPOST,HOLLOW,VENOM})page(k,"folio"+(index++));
+        scale(3);
+        for(var k:Keepsake.values()){
+            pick(k);
+            int over=client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).overflow());
+            check(over==0,"clipped "+k+" by "+over);
+        }
+        page(STONE,"selected");
+        button("Pack");
+        client.waitFor(mc->Postbag.held(mc.player.getMainHandItem())==STONE,100);
+        picture("packed");
+        key(InputConstants.KEY_ESCAPE);
+        key(InputConstants.KEY_ESCAPE);
+        client.waitTicks(9);
+        server(()->RecoveryChecks.invoke(user()));
+        System.out.println("POST actual H, 48 selections, six pages and a server-verified choice");
+    }
+
+    private static boolean hasRoad(ServerPlayer p){
+        return MILEPOST.earned(Postbag.record(p)) && returned(Postbag.record(p))==8;
+    }
+
+    private void deliver(int i){
+        var who=READERS[i];
+        speak(who);
+        picture("letter"+i);
+        key(1+(i&1));
+        server(()->{
+            var player=user();
+            check(returned(Postbag.record(player))==i+1,"delivery "+who);
+            check(Friendship.of(player,cast.get(who)).shared(Friendship.Part.LETTER),"shared "+who);
+            check(LoreJournal.data(player).has("learned:dispatch_"+i+((i&1)==0?"_a":"_b")),"journal "+i);
+        });
+        picture("reply"+i);
+        key(InputConstants.KEY_ESCAPE);
+    }
+
+    private void speak(SectCast who){
+        server(()->{
+            var m=cast.get(who);
+            var p=user();
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(level,m.getX(),m.getY(),m.getZ()+1.5,Set.<Relative>of(),180,6,false);
+        });
+        client.waitTicks(9);
+        server(()->check(FolkTalk.greet(user(),cast.get(who)),"meet "+who));
+        client.waitForScreen(ConversationScreen.class);
+        key(4);
+        key(4);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"post "+who);
+    }
+
+    @Override protected void afterClose(TestWorldSave save){
+        try(var session=save.open()){
+            world=session;
+            client.waitTicks(43);
+            session.getServer().runOnServer(s->{
+                level=s.overworld();
+                var p=user();
+                check(Postbag.record(p)==saved,"record after save "+Long.toHexString(Postbag.record(p)));
+                RecoveryChecks.reload(p);
+            });
+            client.waitFor(mc->Postbag.record(mc.player)==saved,100);
+            System.out.println("POST complete "+Long.toHexString(saved)+" after restart");
+        }
+    }
+
+    private void scale(int n){
+        client.runOnClient(mc->{mc.options.guiScale().set(n);mc.resizeGui();});
+        client.waitTicks(6);
+    }
+
+    private void open(){
+        key(InputConstants.KEY_H);
+        client.waitForScreen(LoreJournalScreen.class);
+        button("Satchel");
+        client.waitForScreen(SatchelScreen.class);
+    }
+
+    private void key(int code){client.getInput().pressKey(code);client.waitTicks(6);}
+
+    private void button(String label){
+        double[] spot=client.computeOnClient(mc->{
+            for(var child:mc.gui.screen().children()){
+                if(child instanceof Button b && b.getMessage().getString().equals(label)){
+                    return new double[]{b.getX()+b.getWidth()/2.,b.getY()+b.getHeight()/2.};
+                }
+            }
+            throw new AssertionError("button "+label);
+        });
+        click(spot);
+    }
+
+    private void click(double[] spot){
+        double scale=client.computeOnClient(mc->mc.getWindow().getGuiScale());
+        client.getInput().setCursorPos(spot[0]*scale,spot[1]*scale);
+        client.waitTicks(2);
+        client.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        client.waitTicks(4);
+    }
+
+    private void pick(Keepsake k){
+        int first=client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).page());
+        for(int i=0;i<Math.floorMod(k.slot/8-first,6);i++)key(InputConstants.KEY_PAGEDOWN);
+        click(client.computeOnClient(mc->{
+            var book=(SatchelScreen)mc.gui.screen();
+            return new double[]{book.pocketX(k.slot),book.pocketY(k.slot)};
+        }));
+        check(client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).selected())==k.slot,"slot "+k);
+    }
+
+    private void page(Keepsake k,String label){pick(k);picture(label);}
+
+    private void picture(String name){
+        client.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
+        client.waitTicks(3);
+        client.takeScreenshot(TestScreenshotOptions.of("post_"+name).disableCounterPrefix());
+    }
+}

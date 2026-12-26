@@ -108,6 +108,12 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 		setChanged();
 
 		var rng = new Random(worldPosition.asLong() ^ player.getUUID().getLeastSignificantBits() ^ unlockSeed);
+		dev.wildercord.lore.Postbag.grant(player, switch(trialKind) {
+			case "crucible" -> dev.wildercord.lore.Keepsake.GAUNTLET;
+			case "eclipse" -> dev.wildercord.lore.Keepsake.MASK;
+			case "leyline" -> dev.wildercord.lore.Keepsake.SHIELD;
+			default -> null;
+		});
 		give(player, primaryRelic(trialKind, rng));
 		give(player, trialSeal(trialKind));
 		give(player, new ItemStack(WildercordItems.MANA_CRYSTAL, apex ? 4 : 2));
