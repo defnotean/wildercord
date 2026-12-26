@@ -390,3 +390,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `4ee2eca4e4a11b1de986082a5c7a729676a4057a` | tournament-walk | passed | 152 | `76411811-9733-410d-8de2-635592e0ad96` |
 | `4ee2eca4e4a11b1de986082a5c7a729676a4057a` | oathbound-knights | passed | 218 | `169adb0e-d1db-4b8f-bd91-363fceb3912e` |
 | `981e89ba36c0a55e872d3d57b7bb4dfc5a644fbd` | tournament-round | passed | 84 | `a554cd66-3210-40cb-9977-d5b1edc80ae0` |
+| `cde7be6f2558910a13162c0cf05c32dd5e419ae1` | abbey-walk | passed | 130 | `ba96d59f-3724-4592-8703-2f8e2b2a57f8` |
+| `2cf3ea535c786b697a8885c5add1fe2380a16b5a` | exchange-walk | failed | 55 | `f0e134f5-6e5a-4d00-840f-3f2dd99a1d2e` |
+| `b3072e31797834865bbc7e73adf4ff3ea0fccc40` | exchange-walk | passed | 161 | `3331e033-28ba-43b7-b0b7-939439e9acd6` |
