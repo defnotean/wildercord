@@ -12,7 +12,7 @@ import static dev.wildercord.world.sites.masters.SchoolPlan.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GreatCourtTest {
-    private static final List<String> SCHOOLS=List.of("ember","crimson");
+    private static final List<String> SCHOOLS=List.of("ember","crimson","gale","thunder");
 
     @BeforeAll static void start(){
         SharedConstants.tryDetectVersion();

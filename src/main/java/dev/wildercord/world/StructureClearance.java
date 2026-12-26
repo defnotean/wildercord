@@ -134,7 +134,7 @@ public final class StructureClearance {
 		register("master_star_terrace", "master_star_terrace", Domain.LAND, 52, 18, 2026101007, 30, false);
 		register("master_sundial_court", "master_sundial_court", Domain.LAND, 48, 16, 2026101006, 30, false);
 		register("master_waterfall_shrine", "master_waterfall_shrine", Domain.LAND, 48, 16, 2026101004, 30, false);
-		register("master_wind_gate", "master_wind_gate", Domain.LAND, 46, 16, 2026101002, 30, false);
+		register("master_wind_gate", "master_wind_gate", Domain.LAND, 46, 16, 2026101002, 127, false);
 		register("mine_basalt_foundry", "mine_basalt_foundry", Domain.NETHER, 30, 10, 2026101305, 24, false);
 		register("mine_collapsed_delve", "mine_collapsed_delve", Domain.LAND, 40, 14, 2026101304, 24, false);
 		register("mine_crystal_lab", "mine_crystal_lab", Domain.LAND, 40, 14, 2026101303, 24, true);

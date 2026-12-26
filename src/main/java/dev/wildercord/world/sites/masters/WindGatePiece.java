@@ -21,7 +21,7 @@ import java.util.List;
  * seven along the back row, seven back along the front, then a jump onto the beam.
  */
 public final class WindGatePiece extends MasterSitePiece {
-	public WindGatePiece(int x, int y, int z, Direction facing, boolean alt) { super(MasterSites.WIND_GATE, x, y, z, 15, 22, 14, facing, alt); }
+	public WindGatePiece(int x, int y, int z, Direction facing, boolean alt) { super(MasterSites.WIND_GATE, x, y, z, 15, 25, 14, facing, alt); }
 	public WindGatePiece(CompoundTag tag) { super(MasterSites.WIND_GATE, tag); }
 	@Override public String site() { return "master_wind_gate"; }
 	@Override public List<String> schools() { return List.of("gale", "thunder"); }
@@ -41,9 +41,7 @@ public final class WindGatePiece extends MasterSitePiece {
 		BlockState cloth = alt ? s(Blocks.WOOL.yellow()) : s(Blocks.WOOL.white());
 		BlockState chiseled = s(Blocks.CHISELED_STONE_BRICKS);
 		Block plinth = Blocks.STONE_BRICK_STAIRS, bracket = alt ? Blocks.POLISHED_DEEPSLATE_STAIRS : Blocks.SPRUCE_STAIRS;
-		Block roofStairs = alt ? Blocks.DEEPSLATE_TILE_STAIRS : Blocks.SPRUCE_STAIRS;
-		BlockState roofUnder = alt ? s(Blocks.DEEPSLATE_TILES) : s(Blocks.SPRUCE_PLANKS), roofCap = alt ? s(Blocks.DEEPSLATE_TILE_SLAB) : s(Blocks.SPRUCE_SLAB);
-		pad(level, bb, 0, 0, 14, 13, 21, s(Blocks.STONE_BRICKS), s(Blocks.STONE));
+		pad(level, bb, 0, 0, 14, 13, 24, s(Blocks.STONE_BRICKS), s(Blocks.STONE));
 		for (int x = 0; x <= 14; x++) for (int z = 0; z <= 13; z++) if (noise(x, z) < 25) set(level, bb, s(Blocks.MOSSY_STONE_BRICKS), x, 0, z);
 		// A flagged processional way up to the gate.
 		fill(level, bb, 6, 0, 0, 8, 0, 6, s(Blocks.POLISHED_ANDESITE));
@@ -64,15 +62,7 @@ public final class WindGatePiece extends MasterSitePiece {
 		fill(level, bb, 0, 15, 6, 14, 15, 8, beam);
 		fill(level, bb, 3, 13, 7, 11, 13, 7, beam);
 		for (int x = 3; x <= 11; x += 2) { set(level, bb, cloth, x, 14, 6); set(level, bb, cloth, x, 14, 8); }
-		var rod = s(Blocks.LIGHTNING_ROD.waxed().unaffected());
-		set(level, bb, rod, 0, 16, 7); set(level, bb, rod, 14, 16, 7);
-		if (alt) { set(level, bb, rod, 4, 16, 6); set(level, bb, rod, 10, 16, 8); }
-		// A hipped roof raised over the beam on short posts, lanterns hung beneath, rods on its ridge.
-		for (int x : new int[]{1, 13}) fill(level, bb, x, 16, 7, x, 18, 7, pillar);
-		hipRoof(level, bb, 1, 7, 13, 7, 19, roofStairs, roofUnder, roofCap);
-		fill(level, bb, 1, 19, 7, 13, 19, 7, roofUnder);
-		hangingLantern(level, bb, 4, 18, 7, 0, false); hangingLantern(level, bb, 10, 18, 7, 0, false);
-		set(level, bb, rod, 1, 21, 7); set(level, bb, rod, 13, 21, 7); set(level, bb, chiseled, 7, 21, 7);
+		SkyStandards.build(craft(level, bb), alt);
 		// The school's colours on the faces of the pillars.
 		Block banner = Blocks.WALL_BANNER.pick(alt ? DyeColor.YELLOW : DyeColor.WHITE);
 		for (int x : new int[]{1, 2, 12, 13}) banner(level, bb, banner, x, 11, 6, Direction.SOUTH);

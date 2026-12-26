@@ -26,6 +26,7 @@ final class SchoolPlan {
         var plan=new Drawing();
         switch(school){
             case "ember","crimson" -> FurnacePalace.raise(plan,school.equals("crimson"));
+            case "gale","thunder" -> StormPalace.raise(plan,school.equals("thunder"));
             default -> throw new IllegalArgumentException(school);
         }
         return plan.freeze();

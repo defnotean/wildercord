@@ -40,7 +40,7 @@ public final class MasterSites {
 
 	public static void init() {
 		Sites.register("master_forge_dojo", c -> SchoolLocation.locate(c, ForgeDojoPiece::new));
-		Sites.register("master_wind_gate", c -> MasterSitePiece.onGround(c, WindGatePiece::new, 4));
+		Sites.register("master_wind_gate", c -> SchoolLocation.locate(c, WindGatePiece::new));
 		Sites.register("master_quarry_hall", c -> MasterSitePiece.onGround(c, QuarryHallPiece::new, 4));
 		Sites.register("master_waterfall_shrine", c -> MasterSitePiece.onGround(c, WaterfallShrinePiece::new, 4));
 		Sites.register("master_root_temple", c -> MasterSitePiece.onGround(c, RootTemplePiece::new, 4));

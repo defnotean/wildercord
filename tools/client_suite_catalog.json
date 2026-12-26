@@ -341,6 +341,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.CompanionTest"]
   },
+  "sky-courts": {
+    "description": "Climb the Gale and Thunder wind gates. Check the door, road, ledges and reward on both bearings.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SkyCourtGalleryTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
