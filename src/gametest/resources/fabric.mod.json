@@ -124,6 +124,7 @@
       "dev.wildercord.world.sites.WillowWalkTest",
       "dev.wildercord.world.sites.AnglingTest",
       "dev.wildercord.world.sites.StarGardenWalkTest",
+      "dev.wildercord.world.sites.WaterStairWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

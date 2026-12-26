@@ -689,6 +689,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.StarGardenWalkTest"]
   },
+  "water-stairs": {
+    "description": "Walk four flights up to the high court. Run both falls, check for spillage and follow the bell records in Survival.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WaterStairWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

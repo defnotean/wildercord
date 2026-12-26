@@ -12,6 +12,7 @@ public final class OathholdFortifications {
             BeaconTower.place(c,outer);
         }
         SovereignSteps.place(c);
+        PalaceFalls.place(c);
         SeaGates.place(c);
     }
 }
