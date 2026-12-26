@@ -48,6 +48,7 @@ public final class UnderwatchViewsTest extends BuildingGallery {
         climb(22,7,36);
         mount("serpentgrove",new SerpentGrovePiece(0,0,0,WEST,41),40);
         server(()->grove(41));
+        daylight();
         view("face",23,51,-42,24,58,13);
         view("shoulder",69,74,-31,24,57,13);
         view("return",-18,90,56,24,54,19);
@@ -77,6 +78,7 @@ public final class UnderwatchViewsTest extends BuildingGallery {
         view("step",22,7,7,22,12,4);
         mount("shortgrove",new SerpentGrovePiece(0,0,0,NORTH,36),35);
         server(()->grove(36));
+        daylight();
         view("step",24,7,8,24,12,5);
     }
 
@@ -126,7 +128,25 @@ public final class UnderwatchViewsTest extends BuildingGallery {
         block(26,4,19,CHEST);
         for(int z=12;z<=22;z++)open(24+(int)Math.round(Math.sin(z*.45)*1.2),4,z);
         for(int u=9;u<=13;u++)for(int h=1;h<=3;h++)block(24,h,41+u,WATER);
-        check(level.canSeeSky(BlockPos.containing(pos(24,23,41))),"canopy sealed");
+        // Confirm all nine columns through the rock outright. Skylight
+        // updates in the light engine are asynchronous after placement.
+        for(int x=23;x<=25;x++)for(int z=40;z<=42;z++)
+            for(int y=22;y<=top;y++)block(x,y,z,AIR);
+    }
+
+    private void daylight(){
+        var point=BlockPos.containing(pos(24,23,41));
+        for(int i=0;i<30;i++){
+            client.waitTicks(3);
+            if(world.getServer().computeOnServer(s->level.canSeeSky(point))){
+                System.out.println("SHAFT open "+point+" after "+(i*3+3)+" ticks");
+                return;
+            }
+        }
+        server(()->{
+            int top=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,point.getX(),point.getZ());
+            check(level.canSeeSky(point),"canopy sealed above "+point+" highest surface "+top);
+        });
     }
 
     private void glacier(int top){
