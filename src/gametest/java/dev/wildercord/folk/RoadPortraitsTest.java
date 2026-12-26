@@ -93,7 +93,16 @@ public final class RoadPortraitsTest extends BuildingGallery {
         client.runOnClient(mc->{
             var t=(LivingEntity)mc.level.getEntity(live.get(RoadHand.TUTOR));
             System.out.println("TUTOR client "+t.position()+" sleeping="+t.isSleeping()+" view="+t.getBedOrientation());
-            check(t.isSleeping() && t.position().distanceTo(pos(1,0,4))<1.1,"lost pillow "+t.position());
+            var v=new net.minecraft.client.renderer.entity.state.LivingEntityRenderState();
+            v.x=t.getX();v.y=t.getY();v.z=t.getZ();
+            dev.wildercord.client.render.FolkPortrait.extract(t,v,0);
+            var image=new net.minecraft.world.phys.Vec3(v.x,v.y,v.z);
+            check(t.isSleeping() && t.getSleepingPos().orElseThrow().equals(BlockPos.containing(pos(1,0,4))),"lost pillow");
+            check(image.distanceTo(pos(1,.6875,4))<.01,"drawn away from bed "+image);
+        });
+        server(()->{
+            var t=(LivingEntity)level.getEntity(id.get(RoadHand.TUTOR));
+            check(t.isSleeping() && t.position().distanceTo(pos(1,.6875,4))<.01,"server left bed "+t.position());
         });
     }
 

@@ -81,6 +81,20 @@ public final class FolkPortrait {
                 resident(entity,v,local.id,local.height,local.seconds,since,speaking,0,0):
                 resident(entity,v,visitor.rig(entity.getUUID()),visitor.height,visitor.seconds,since,speaking,0,0);
         }
+        // The sleep metadata can reach the client before the last
+        // relative step. That step is measured from the old standing
+        // position. Draw at the occupied pillow even during this offset.
+        if("sleep".equals(snap.gesture) && entity.isSleeping()){
+            entity.getSleepingPos().ifPresent(pos->{
+                var state=entity.level().getBlockState(pos);
+                if(state.getBlock() instanceof net.minecraft.world.level.block.AbstractBedBlock bed)
+                    bed.getSleepHeight(state,entity.level(),pos).ifPresent(h->{
+                        v.x=pos.getX()+.5;
+                        v.y=pos.getY()+h+.125;
+                        v.z=pos.getZ()+.5;
+                    });
+            });
+        }
         if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
         v.setData(KEY,snap);
     }
