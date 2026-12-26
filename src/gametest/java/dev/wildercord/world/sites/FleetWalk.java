@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 import static net.minecraft.world.level.block.Blocks.*;
 
 abstract class FleetWalk extends OathholdWalk {
-    private void book(int x,int y,int z,int n){
+    protected void book(int x,int y,int z,int n){
         var b=level.getBlockEntity(BlockPos.containing(pos(x,y,z)));
         check(b instanceof LecternBlockEntity,"book in place "+x);
         var pages=((LecternBlockEntity)b).getBook().get(DataComponents.WRITTEN_BOOK_CONTENT);

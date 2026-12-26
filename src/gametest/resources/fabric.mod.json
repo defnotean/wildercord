@@ -109,6 +109,7 @@
       "dev.wildercord.world.sites.ExchangeWalkTest",
       "dev.wildercord.world.sites.OuterFleetTest",
       "dev.wildercord.world.sites.InnerFleetTest",
+      "dev.wildercord.world.sites.BeaconWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

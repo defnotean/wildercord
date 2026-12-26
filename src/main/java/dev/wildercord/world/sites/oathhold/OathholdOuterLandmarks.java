@@ -90,37 +90,7 @@ public final class OathholdOuterLandmarks {
 		c.spawnMob(551, 2, -12, AuraWorld.OATHBOUND_BASTION, 90.0F, true);
 		c.spawnMob(551, 2, 12, AuraWorld.OATHBOUND_HALBERDIER, 90.0F, true);
 
-		// Central Breakwater Imperial Lighthouse between the galleons & NE Headland Beacon
-		buildHarborLighthouse(c, 840, -16);
-		buildHarborLighthouse(c, 928, -158);
-
-	}
-
-	private static void buildHarborLighthouse(OathholdCanvas c, int lhx, int lhz) {
-		if (!c.intersects(lhx - 14, lhz - 14, lhx + 14, lhz + 14)) return;
-		c.fillWeatheredStone(lhx - 10, -4, lhz - 10, lhx + 10, 2, lhz + 10);
-		for (int x = lhx - 9; x <= lhx + 9; x += 3) {
-			for (int z = lhz - 9; z <= lhz + 9; z += 3) {
-				c.set(x, 2, z, OathholdCanvas.OCHRE_LIGHT);
-			}
-		}
-		for (int dy = 3; dy <= 44; dy++) {
-			int r = Math.max(4, 9 - dy / 10);
-			BlockState band = (dy / 5) % 2 == 0 ? OathholdCanvas.CALCITE : OathholdCanvas.STONE_BRICKS;
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					double d = Math.sqrt(dx * dx + dz * dz);
-					if (d <= r + 0.3 && d >= r - 1.5) {
-						c.set(lhx + dx, dy, lhz + dz, band);
-					}
-				}
-			}
-		}
-		c.fill(lhx - 3, 45, lhz - 3, lhx + 3, 50, lhz + 3, Blocks.STAINED_GLASS.yellow().defaultBlockState());
-		c.fill(lhx - 2, 45, lhz - 2, lhx + 2, 50, lhz + 2, OathholdCanvas.SEA_LANTERN);
-		c.fill(lhx - 1, 46, lhz - 1, lhx + 1, 49, lhz + 1, OathholdCanvas.OCHRE_LIGHT);
-		c.ribbedDome(lhx, 51, lhz, 5, 5, OathholdCanvas.GOLD, OathholdCanvas.RAW_GOLD, OathholdCanvas.GOLD);
-		c.flagPennant(lhx, 57, lhz);
+		HarborLights.place(c);
 	}
 
 	private static void buildKingsExchangeSquare(OathholdCanvas c) {
