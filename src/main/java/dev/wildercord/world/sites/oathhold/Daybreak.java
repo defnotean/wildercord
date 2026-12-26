@@ -33,7 +33,7 @@ public final class Daybreak {
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    public static final int CALL=4,WAKE=8,PATCH=16,FLEECE=32,MEND=64,PROOF=512;
+    public static final int CALL=4,WAKE=8,PATCH=16,FLEECE=32,MEND=64,PROOF=512,PAID=1024;
     public static final int BEAT=54,PAUSE=87,TURN=BEAT*4+PAUSE;
     private static final int[] SIGNS={0,2,0,1};
     private static final String[] LABEL={"Left","Both","Right"};
@@ -70,7 +70,7 @@ public final class Daybreak {
         if((book&PATCH)==0)return "Across the pier from the lanterns, touch the stone paw beneath the black dog.";
         if((book&MEND)==0)return "Take one white wool to the gold sewing basket at Sen's winter garden, east of the abbey. There's a spare by the wash pool.";
         if((book&PROOF)==0)return "Across the abbey to Brother Cal. Press wave, bell, blanket with an empty hand on the three brass stamps.";
-        return "The Exchange clock, south of the city. Nessa is at the dinner tables beneath the sun. Show her the proof.";
+        return "The Exchange clock, south of the city. Climb either stair beside the supper tables. Show Nessa the proof beneath the gold sun.";
     }
     static int trail(ServerPlayer p){
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);

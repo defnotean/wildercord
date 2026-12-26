@@ -24,13 +24,17 @@ class ExchangeTest {
         var p=KingsExchange.PLAN;
         var plan=OathholdPopulation.sampleAllPlannedCitizens();
         for(var s:ExchangeStaff.ALL)assertTrue(plan.contains(s));
-        int n=0;
+        int n=0,guests=0;
         for(var s:plan){
             if(Math.abs(s.lx())>73 || Math.abs(s.lz()-604)>70)continue;
             clear(p,s.lx(),s.ly()-1,s.lz());
-            n++;
+            if(SupperGuests.ALL.contains(s)){
+                clear(FirstLight.PLAN,s.lx(),s.ly()-1,s.lz());
+                guests++;
+            }else n++;
         }
         assertEquals(103,n);
+        assertEquals(13,guests);
     }
 
     @Test void aboveTheHall(){

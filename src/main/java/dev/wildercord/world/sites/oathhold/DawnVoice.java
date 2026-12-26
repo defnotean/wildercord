@@ -32,6 +32,9 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case KIT->(last&2)!=0?"You kept quiet about that key. Thanks. "+first:"My sister asked after you. "+first;
             case JO->(last&2)!=0?"Rusk knows that step. "+first:"You can check my thumb again if you like. "+first;
             case SEN->(last&2)!=0?"She finished drawing the peach tree. "+first:"I moved the beds together. "+first;
+            case NESSA->(last&1)!=0?"Kit says you saw the signal. "+first:"I got the key. "+first;
+            case PIP->"Did you get the hang of it? "+first;
+            case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
         return new Page(Component.literal(greeting),0,ask(w.ask1,1),ask(w.ask2,2),ask("Can I help?",3));

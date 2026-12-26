@@ -85,17 +85,17 @@ def kit():
     a.box(G,-X,Y+9.548,-1.622,.971,1.034,.941)
     silk=lively(p,a,'pennon',(-X,Y+7,-1.64),(5,14,-6),.8)
     for j in range(5):
-        silk.box(W if j==2 else C,-X-.75-j*1.374,Y+6.62-j*.454,-1.57-j*.441,
-                 1.65,4.38-j*.716,.288,ry=-18)
+        silk.box(W if j==2 else C,-X-.75-j*1.374,Y+6.7-j*.454,-1.57-j*.441,
+                 1.65,4.81-j*.716,.449,ry=-18)
     silk.box(C,-X-3.194,Y+3.534,-2.657,.761,2.39,.309,rz=-23)
-    m=Motion(p,hold(14,47,-9,out=26),hold(7,43,4,out=21,roll=16),
+    m=Motion(p,hold(14,47,-9,out=26),hold(13,49,-16,out=27,roll=-19),
              torso=(1,-7,2),look=(3,3,-7),step=32,pace=.74,phase=.11,greet='nod',free=0,breath=3.47)
     a=m.work(4.781)
     m.arms(a,1,{.14:hold(25,47,8,reach=6,out=11),.23:hold(72,58,-15,out=26,roll=-17),
                 .32:hold(86,49,-18,out=31,roll=-9),.45:hold(79,48,-11,out=29,roll=9),
                 .63:hold(81,57,-14,out=24),.77:hold(33,72,8,reach=15),.91:hold(18,47,7,out=25)})
-    m.arms(a,-1,{.21:hold(2,32,8,out=31,roll=23),.51:hold(-8,21,-9,out=28,roll=17),
-                 .89:hold(16,57,4,out=24)})
+    m.arms(a,-1,{.21:hold(10,39,-11,out=32,roll=-14),.51:hold(-5,26,-18,out=32,roll=-26),
+                 .89:hold(16,57,-9,out=24,roll=-16)})
     m.turn(a,'head',{.17:(-9,-23,5),.29:(13,-22,11),.56:(19,-26,-9),.81:(-12,-17,5)})
     m.turn(a,'body',{.13:(-5,-7,2),.34:(9,-12,-6),.61:(4,-16,3),.83:(-5,-11,7)})
     m.turn(a,'pennon',{.24:(7,-28,0),.49:(-5,21,-8),.71:(4,-31,4)})
@@ -442,6 +442,140 @@ def lou():
     return p
 
 
+
+def partners(lead):
+    # Two neighbours: one in the red of the bell tower, one in lamplight
+    # blue. White cuffs accent the joined hands through the exchange.
+    coat=C if lead else U
+    color='raven' if lead else 'blond'
+    p=Person('dawn_pip' if lead else 'dawn_fer',2 if lead else 0,color,coat,coat,B,
+             brow=-4 if lead else 9,eye='wood' if lead else 'glass',face=11 if lead else 2,
+             smile=1,width=.94 if lead else 1.05)
+    p.locks(1 if lead else -1)
+    b=p.trim
+    h=p.head
+    if lead:
+        bun(p,-2.083,31.819,2.827,2.841,True)
+        h.box(V,0,30.289,.577,9.872,1.147,8.979,rx=-6,rz=6)
+        for s in S:
+            earring(h,s,4.951,25.476,-1.245)
+            for j in range(3):
+                star(h,s*(3.724-1.473*j),30.077+j*.287,-4.42,C,.701)
+        ties(p,W)
+        # Separate, light-going flounces on a turning skirt. Leave the
+        # lower legs free so that each crossing step stays visible.
+        for j in range(3):
+            w=9.824+j*1.893
+            p.skirt.box(C,0,11.817-j*1.672,0,w,2.301,7.254+.92*j)
+            p.skirt.box(W,0,10.668-j*1.672,0,w+.657,.556,7.793+j*.931)
+            p.skirt.box(M,0,11.133-j*1.672,0,w+.391,.355,7.727+j*.931)
+            for s in S:p.skirt.box('berry',s*(w*.5-1.3),11.803-j*1.669,-3.241-j*.606,2.661,1.59,1.421,rz=s*14)
+    else:
+        for j in range(4):
+            p.hair.box(color,-3.18+j*1.72,31.98-.21*j,-3.19,2.436,3.414,2.74,rx=22,rz=41)
+        p.scarf(W)
+        for s in S:
+            p.skirt.box(U,s*3.24,10.944,1.966,3.213,6.951,6.092,rz=-s*17)
+            b.box('blue',s*2.744,18.405,-3.051,1.432,7.763,1.14,rz=-s*21)
+            b.box(G,s*3.167,19.636,-3.728,.726,1.904,.563,rz=-s*21)
+        tail=lively(p,p.body,'ribbon',(0,15.53,2.724),(-4,8,4))
+        tail.box(U,0,10.57,4.687,8.98,9.152,1.322,rx=-21)
+        tail.box(W,0,6.631,6.42,9.177,1.911,1.549,rx=-21)
+    p.cuffs(coat,W,W)
+    for s in S:
+        p.arms[s].box(W,s*X,20.824,.1,4.603,3.243,4.769,rz=9*s)
+        p.arms[s].box(M,s*X,19.237,.1,4.411,.642,4.592,rz=9*s)
+        b.box(W,s*1.475,20.597,-2.869,1.067,4.855,.613,rz=-s*46)
+        p.legs[s].box(L if lead else H,s*2.076,5.474,.02,4.02,3.381,4.173)
+        p.legs[s].box(G,s*2.104,3.843,.031,4.137,.728,4.211)
+    b.box(M,0,14.281,-2.857,8.946,1.785,1.05,rz=-9)
+    for j in range(3):b.box(G,0,16.2+j*1.264,-3.219,.725,.761,.371,rz=45)
+    star(b,2.373,14.034,-3.572,'glass',1.538)
+    p.bend_knees()
+    m=Motion(p,hold(8,16,11,out=12),hold(8,16,11,out=12),greet='bow',step=28,free=0)
+    w=m.work(4.03)
+    m.arms(w,1,{.21:hold(14,38,2,reach=21),.63:hold(4,78,32,reach=34)})
+    m.soften(w)
+    reel(p,m,lead)
+    return p
+
+
+def reel(p,m,lead):
+    # Exactly 240 server ticks. Keys are marked on the same beats as
+    # Maying.step so a client arriving mid-circle sees both partners.
+    a=m.work(12,'round')
+    def mark(keys):
+        return {x/240:v for x,v in keys.items()}
+    def angle(k,keys):
+        m.turn(a,k,mark(keys))
+    d=1 if lead else -1
+    angle('body',{0:(-1,0,0),9:(-16 if lead else -29,9*d,-2),15:(-14 if lead else -26,9*d,-3),
+        23:(3,-8*d,5),31:(-4,13*d,-6),39:(3,-14*d,4),52:(-3,6*d,1),61:(-5,-5,2),
+        81:(5,12,-4),97:(4,5,7),115:(-6,-5,-9),135:(4,11,5),146:(3,5,1),
+        155:(2,-23*d,11*d),171:(6,17*d,-8*d),185:(-8,22*d,4*d),
+        195:(2,12*d,7),205:(1,-10*d,2),216:(-24 if lead else -17,2,-5),228:(-21,0,-4),236:(2,-4,1)})
+    angle('head',{6:(-11,-4,1),14:(-17,7,4),25:(7,-6,4),42:(-3,4,-8),
+        51:(12,3,2),83:(-2,-21,1),98:(13,-16,-2),123:(7,21,8),141:(11,-31*d,0),
+        162:(-2,-26*d,-4),175:(-11,36*d,11),188:(5,-23*d,0),205:(7,0,4),220:(-18,-5,-6)})
+    angle('hem',{8:(-17,-3,0),16:(-16,3,-2),28:(-6,18,4),46:(-14,-17,-4),
+        60:(-8,3,2),77:(-14,11,-5),111:(-21,17,-3),148:(-7,-11,5),161:(-28,37*d,-4),
+        178:(-29,-21*d,-8),194:(-13,16*d,6),216:(-11,0,0)})
+    angle('ribbon',{15:(7,13,3),40:(-33,-11,4),78:(-48,11,-8),116:(-21,27,11),
+        140:(-29,1,4),167:(-52,-25*d,14*d),189:(-18,33*d,-12*d),211:(-9,21,-11)})
+    heights={0:(0,0,0),10:(0,-1.561 if lead else -.25,0),17:(0,-1.429 if lead else -.254,0),
+             21:(0,.182,0),214:(0,-1.102 if not lead else -.341,0),225:(0,-1.105 if not lead else -.181,0)}
+    # Stagger footfalls at the outside of the turn. Each ankle
+    # counters the knee bend before its sole plants again.
+    for s,side in ((1,'right'),(-1,'left')):
+        bow=hold(18,83,43,reach=42,out=-9) if s==d else hold(-15,8,12,out=41)
+        pair=hold(71,21,88,reach=25,out=3) if d*s==1 else hold(48,45,63,reach=23,out=5)
+        rise=hold(101,29,122,reach=19,out=16)
+        rest=hold(7,18,3,out=14)
+        m.arms(a,s,mark({0:rest,9:bow,16:bow,26:hold(11,27,33,out=64),36:hold(21,19,36,out=31),
+            44:hold(36,38,32,out=31),52:pair,59:pair,72:hold(66,36,87,reach=13,out=7),
+            83:hold(39,53,47,out=23) if d*s==1 else rise,
+            105:hold(32,23,51,out=79) if d*s==1 else rise,118:rise if d*s==1 else hold(36,32,51,out=72),
+            132:rise if d*s==1 else hold(52,34,61,out=42),144:pair,
+            153:hold(11,18,22,out=72),165:hold(38,42,72,out=92) if s==d else bow,
+            176:hold(15,41,63,out=82),189:hold(-9,13,23,out=69),199:hold(18,26,16,out=21),
+            210:hold(113,35,151,reach=7,out=41),217:bow,225:bow,236:rest,240:rest}))
+        flex=31 if lead else 9
+        leg={10:(flex*.67,s*13,s*8),16:(flex*.58,s*13,s*7)}
+        knee={10:(-flex,0,0),16:(-flex,0,0)}
+        foot={10:(flex*.33,0,0),16:(flex*.41,0,0)}
+        for j,(x,n) in enumerate(((23,14),(38,14),(52,12),(64,11),(75,10),(85,9),(94,9),(103,9),(112,10),
+                                  (122,11),(133,12),(145,10),(155,9),(164,10),(174,11),(186,12),(198,11))):
+            transit=56<=x<=145
+            forward=(j%2==0)==(s==d)
+            lunge=(19 if transit else 32) if forward else (-9 if transit else -16)
+            middle=x+n*.5
+            shin=50 if forward else 6
+            opening=s*(24 if transit and forward else 6)
+            leg[x]=(4,1,3*s)
+            leg[middle]=(lunge,s*8,opening)
+            knee[x]=(-7,0,0)
+            knee[middle]=(-shin,0,0)
+            foot[x]=(3,0,0)
+            foot[middle]=(11 if forward else 16,0,-opening*.5)
+            heights[x]=(0,-.353,0)
+            heights[middle]=(0,.129 if transit else .254,0)
+        leg[208]=(0,0,4*s)
+        leg[219]=(11 if lead else 21,7*s,s*9)
+        leg[227]=(8 if lead else 21,7*s,s*9)
+        knee[208]=(0,0,0)
+        knee[219]=(-14 if lead else -34,0,0)
+        knee[227]=(-13 if lead else -34,0,0)
+        foot[208]=(0,0,0)
+        foot[219]=(6 if lead else 13,0,0)
+        angle('leg_'+side,leg)
+        angle('shin_'+side,knee)
+        angle('foot_'+side,foot)
+    m.turn(a,'root',mark(heights),True)
+    m.soften(a)
+
+
 def write(g):
     for actor in (kit,jo,sen,cal,nessa,lou):
         actor().rig.write(g)
+    for lead in (False,True):
+        partners(lead).rig.write(g)

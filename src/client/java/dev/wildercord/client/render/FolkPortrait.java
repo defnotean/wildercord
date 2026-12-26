@@ -11,6 +11,7 @@ import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
+import dev.wildercord.world.sites.oathhold.Maying;
 import dev.wildercord.client.oathhold.LaneHands;
 import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
@@ -88,6 +89,12 @@ public final class FolkPortrait {
                 ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
                 :resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+            int side=citizen.dance();
+            if(side!=0){
+                float now=Maying.time(entity.level().getGameTime(),partial);
+                float facing=Maying.step(side,now*20).yaw();
+                snap=new Frame(snap.role,"",snap.scale,facing,snap.age,"round",now,1,0,"",0,null);
+            }
             var trip=LaneHands.pose(citizen,v,partial);
             if(trip!=null){
                 var task=trip.pose();
@@ -294,7 +301,7 @@ public final class FolkPortrait {
             // InventoryScreen sets bodyRot after extracting entity data.
             // The bed and the boat both set their passenger's bearing.
             float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)
-                || "cast".equals(s.gesture)?s.yaw:v.bodyRot;
+                || "cast".equals(s.gesture) || "round".equals(s.gesture)?s.yaw:v.bodyRot;
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);

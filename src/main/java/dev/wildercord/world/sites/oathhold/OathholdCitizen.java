@@ -83,6 +83,11 @@ public class OathholdCitizen extends WanderingTrader {
 		entityData.set(DATA_WITNESS,member==null?0:member.ordinal()+1);
 	}
 	@Nullable LaneShift windowShift;
+    private static final EntityDataAccessor<Integer> FALL_IN =
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.INT);
+    @Nullable Maying supper;
+    public int dance(){return entityData.get(FALL_IN);}
+    void playStep(int sign){entityData.set(FALL_IN,sign);}
 	@Nullable PennyRow ticket;
 	@Nullable OrderSeat bench;
 	private FairPitch.@Nullable Use window;
@@ -123,6 +128,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(DATA_ARCHETYPE, OathholdCitizenRules.Archetype.TOWNSFOLK.ordinal());
 		builder.define(DATA_SKIN_TONE, 0);
 		builder.define(DATA_WITNESS, 0);
+		builder.define(FALL_IN, 0);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
@@ -142,6 +148,7 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(3, new QuayAngler.Shift(this));
 		goalSelector.addGoal(3, new PennyRow.Attend(this));
 		goalSelector.addGoal(3, new OrderSeat.Watch(this));
+		goalSelector.addGoal(3, new Maying.Supper(this));
 		windowShift = new LaneShift(this);
 		goalSelector.addGoal(3, windowShift);
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));
@@ -276,6 +283,7 @@ public class OathholdCitizen extends WanderingTrader {
 		this.givenName = id.givenName();
 		stall = Frontage.counter(lx, ly, lz, archetype);
 		ticket = PennyRow.at(lx, ly, lz);
+		supper = Maying.at(lx,ly,lz);
 		bench = OrderSeat.at(lx, ly, lz);
 		errand = LaneTrip.at(lx, ly, lz, archetype);
 		cast(DawnWitness.at(lx,ly,lz,archetype));
@@ -594,6 +602,7 @@ public class OathholdCitizen extends WanderingTrader {
 		if (bench != null) output.putInt("OrderBench", bench.save());
 		if (witness != null) output.putString("FloodWitness",witness.name());
 		if (errand != null) output.putInt("SideShop", (errand.x()+1024)*2048+errand.z()+1024);
+		if (supper != null) output.putInt("Maying",supper.code());
 		if (ticket != null) output.putInt("Seat", (ticket.boat() ? 80 : -80) - ticket.u());
 	}
 
@@ -626,6 +635,7 @@ public class OathholdCitizen extends WanderingTrader {
 		int address = input.getIntOr("SideShop", 0);
 		errand = address <= 0 ? null : LaneTrip.at(address/2048-1024,2,address%2048-1024,role);
 		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);
+		supper = Maying.read(input.getIntOr("Maying",0));
 		angler = role == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.load(input) : null;
 		setPersistenceRequired();
 	}

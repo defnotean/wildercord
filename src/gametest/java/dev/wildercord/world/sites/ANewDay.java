@@ -134,6 +134,15 @@ abstract class ANewDay extends FleetWalk {
         if(visit)witness("Blue Jo","jo",0);
     }
 
+    protected void exchange(){
+        place("feast",-81,531,81,723,c->{
+            OathholdOuterLandmarks.build(c);
+            OathholdOuterWards.build(c);
+            OathholdPopulation.build(c);
+        });
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
+    }
+
     protected void cloister(){
         place("garth",-111,-628,111,-528,c->{
             OathholdOuterLandmarks.build(c);

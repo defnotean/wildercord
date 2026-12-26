@@ -38,7 +38,31 @@ public enum DawnWitness {
         "I counted the six hours between the bells and sunrise, then I put that against her name. I was so pleased with the neatness of it. A whole column with no crossings out.",
         "Did you ever say sorry?",
         "Oh yes. I wrote three times. When I asked why she didn't reply, she told me the envelopes carried the court seal. She'd been afraid to open them.",
-        "Read the marks Sen found, then lay the three stamps down in that order. You can read them again at my desk.",Daybreak.PROOF);
+        "Read the marks Sen found, then lay the three stamps down in that order. You can read them again at my desk.",Daybreak.PROOF),
+    NESSA(0,7,669,TOWNSFOLK,"Nessa Plover","Keeper of the bells","The Exchange balcony",
+        "I wish they'd stop putting me on this box. It's all right if I look over your shoulder. Tell me what's for dinner.",
+        "Do you know what the first sound was after they read my name? My brother sneezed. I knew exactly where he was.",
+        "Why did you ring so early?",
+        "I stood on the roof to show Kit the way home. When I saw the second sun I thought he could see it too. Then I saw a light where the street was supposed to be. I pulled the rope until they came.",
+        "Will you still ring tomorrow?",
+        "I've told them I'll do it if they give me the key to the door at the bottom. I'd like to come down when I've finished.",
+        "Please find out what happened to the seventh boat. Start at the east signal house and take anything you find to Sen at the abbey.",Daybreak.PAID),
+    PIP(-2,1,685,TOWNSFOLK,"Pip Venn","Dancer in red","The double step",
+        "We do the old ferry dance. Auntie was the first person in our house to do both parts. She's got the chair at the end there.",
+        "Nessa joined us for the turn, boots and all. You should have seen the look she gave me when she let go.",
+        "How do you remember the steps?",
+        "I count stitches round the hem of his coat. Three to each little gold button. One day he'll wear another one and then I'm sunk.",
+        "Who taught you the turn?",
+        "Fer did. He moved the table in the kitchen for me and scratched the floor. I came back the next day to find he'd made a line for the other foot too.",
+        "Go up the steps by the bread stall. The girl they're making such a fuss about is at the top.",Daybreak.PAID),
+    FER(2,1,685,TOWNSFOLK,"Fer Latch","Dancer in blue","The double step",
+        "I've had that heel mended three times. You can tell where she lands by the little dent.",
+        "It's funny what you remember. I'll remember how everyone held their plates still.",
+        "You're looking at the balcony.",
+        "They've been asking for witnesses. I was on the roof of the laundry, tying a flour sack to a stick. They got me down in my nightshirt. I didn't know what you wore to give evidence.",
+        "Where did the dance come from?",
+        "The rope ferry. Two men on the towpath would have to let go one at a time to pass a tree. If you hold on too long you get a mouthful of bark.",
+        "See the brass sun? The bell girl is waiting there. Go up either set of steps.",Daybreak.PAID);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -48,11 +72,13 @@ public enum DawnWitness {
     public float scale(){
         return switch(this){
             case KIT->.749F;case JO->.941F;case SEN->.887F;case CAL->.977F;
+            case NESSA->.852F;case PIP->.893F;case FER->.93F;
         };
     }
     public float seconds(){
         return switch(this){
             case KIT->4.781F;case JO->6.217F;case SEN->5.562F;case CAL->6.843F;
+            case NESSA->5.298F;case PIP,FER->4.03F;
         };
     }
     final int x,y,z;

@@ -90,7 +90,7 @@ public final class ExchangeWalkTest extends OathholdWalk {
             far=Math.max(far,route.steps(p.lx(),p.ly()-1,p.lz()));
             people++;
         }
-        check(people==103,"planned traders "+people);
+        check(people==103+13,"planned traders "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-77,0,530),pos(77,85,678))).size();
         check(n>=people,"residents "+n+" / "+people);
         readClocks();

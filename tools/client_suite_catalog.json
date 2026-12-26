@@ -803,6 +803,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.GarthWalkTest"]
   },
+  "first-light": {
+    "description": "Walk both streets to the balcony. Meet the bell keeper. Watch eight guests take supper and interrupt the two dancers.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FirstLightWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

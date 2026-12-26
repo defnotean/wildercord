@@ -214,6 +214,7 @@ public final class WildercordClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.oathhold.CornerView::submit);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.oathhold.SeaWatch::submit);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.oathhold.CloisterView::submit);
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.wildercord.client.oathhold.PublicTable::submit);
 		CastingOptions.load();
 		WildercordKeys.init();
 		MastersArtsClient.init();
