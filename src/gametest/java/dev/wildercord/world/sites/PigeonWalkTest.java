@@ -48,7 +48,6 @@ public final class PigeonWalkTest extends FleetWalk {
     }
 
     private void clearance(Loft h){
-        var p=reader();
         for(int j=0;j<=198;j++){
             var mid=body(h,j*.5);
             var box=new net.minecraft.world.phys.AABB(mid,mid).inflate(.186,.193,.186);
@@ -73,17 +72,17 @@ public final class PigeonWalkTest extends FleetWalk {
         Vec3 aim=body(h,t);
         double wide=Math.clamp((t+6)/14.,0,1)-Math.clamp((t-86)/14.,0,1);
         Vec3 eye;
-        if(t<=12||t>=83){
+        if(t<=10||t>=85){
             double u=ward==1?.74:ward==2?.97:1.19;
-            eye=pos(h.boxX()-s*(u-.84*wide),h.boxY()+1.18+.87*wide,h.boxZ()-s*(1.02+1.47*wide));
+            eye=pos(h.boxX()-s*(u+.45*wide),h.boxY()+1.18+.87*wide,h.boxZ()-s*(1.02-.98*wide));
             aim=aim.add(0,.025,0);
         }else{
-            double bank=sin(PI*(t-12)/71.);
+            double bank=sin(PI*(t-10)/75.);
             double cross=ward==0||ward==2?1:-1;
-            double distance=2.26+bank*1.84;
+            double distance=1.36+bank*1.91;
             double ahead=ward>1?.75:-.73;
             // Keep the lens in the lane, five blocks past the outer eave.
-            eye=pos(h.boxX()+s*(9.91+bank*1.24),aim.y()-169+ahead+2.46*bank,
+            eye=pos(h.boxX()+s*(9.46+bank*1.08),aim.y()-169+ahead+2.46*bank,
                 h.boxZ()-s*(PostFlight.at(t).along()+cross*distance));
         }
         Vec3 look=aim.subtract(eye);
