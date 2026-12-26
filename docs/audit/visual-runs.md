@@ -363,3 +363,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `ec8e6e5dd5f355aa6ea8a58aad08e469769f489a` | lantern-walk | passed | 105 | `3e229a5f-ae62-4a5e-ba22-594d7ad538ce` |
 | `4fc5217174017bbe100822b1a88a681e14c4e97f` | lantern-walk | passed | 104 | `d277adf9-1f2d-4627-acd1-ad08a40b10ff` |
 | `4fc5217174017bbe100822b1a88a681e14c4e97f` | citadel-walk | passed | 123 | `e7d0a259-ad17-4034-bea0-45041caa7de0` |
+| `2f7a615da46e2e80a5c84470faa6fe181c6efb24` | merchant-walk | passed | 145 | `8b357fd8-11df-4a80-b35c-85593576c941` |
+| `da9102afca248470bab0e6488a7efcd1b9c374db` | merchant-walk | passed | 132 | `a9ab7a77-dd55-40ed-95cb-36fddfa310d0` |
+| `908a2df14ed481a792ffa03f663612677d71779f` | foundry-walk | passed | 141 | `06b4b855-e150-422e-8000-d830e2884d63` |
+| `9ccf8d11caf9fac747cb7aa4c21bb89b35a672d1` | foundry-walk | failed | 66 | `5ea38908-24d7-4f6a-9490-5d777f62c6b0` |
+| `da4f4a94c8553704e787324ad55296f4bc1e2d2d` | foundry-walk | passed | 136 | `c276d3ab-014c-47e3-82aa-126e33946708` |
+| `5261f50b451af109ff828257c12fb508ced4f275` | canal-walk | passed | 140 | `8b0c2654-a04a-47ef-8475-1c14eab74269` |
