@@ -29,7 +29,9 @@ import java.util.*;
  * </pre>
  */
 public final class BellChapelPiece extends DungeonPiece {
-	public static final int WIDTH=31,HEIGHT=24,DEPTH=70;
+	public static final int WIDTH=31,HEIGHT=61,DEPTH=70;
+	/** Keep the nave submerged. The upper bell is visible from a boat. */
+	private static final int MIN_DEPTH=24;
 	private static final int SEABED=2;
 	/** The dry floor's local y. */
 	public static final int F=7;
@@ -52,7 +54,7 @@ public final class BellChapelPiece extends DungeonPiece {
 	public BellChapelPiece(int x,int y,int z,Direction facing){super(DungeonWorldgen.BELL_CHAPEL_PIECE,x,y,z,WIDTH,HEIGHT,DEPTH,facing);}
 	public BellChapelPiece(CompoundTag tag){super(DungeonWorldgen.BELL_CHAPEL_PIECE,tag);}
 
-	/** Finds its footing on the sea floor at the door, where the sea is deep enough to cover the belfry, and the apse's end too. */
+	/** Finds its footing at the depth of the old bell, independently of the height of the new spires. */
 	static Optional<Structure.GenerationStub> locate(Structure.GenerationContext c){
 		if(!Config.get().auraWorld().guardians())return Optional.empty();
 		var piece=new BellChapelPiece(c.chunkPos().getMinBlockX(),0,c.chunkPos().getMinBlockZ(),Direction.Plane.HORIZONTAL.getRandomDirection(c.random()));
@@ -60,7 +62,7 @@ public final class BellChapelPiece extends DungeonPiece {
 		var door=piece.getWorldPos(CX,0,2);var back=piece.getWorldPos(CX,0,60);
 		int ground=gen.getFirstOccupiedHeight(door.getX(),door.getZ(),Heightmap.Types.OCEAN_FLOOR_WG,c.heightAccessor(),c.randomState());
 		int far=gen.getFirstOccupiedHeight(back.getX(),back.getZ(),Heightmap.Types.OCEAN_FLOOR_WG,c.heightAccessor(),c.randomState());
-		if(sea-ground<HEIGHT || sea-far<HEIGHT-4)return Optional.empty();
+		if(sea-ground<MIN_DEPTH || sea-far<MIN_DEPTH-4)return Optional.empty();
 		piece.move(0,ground-1-SEABED,0);
 		return Optional.of(new Structure.GenerationStub(new BlockPos(door.getX(),ground,door.getZ()),b->b.addPiece(piece)));
 	}
@@ -74,11 +76,12 @@ public final class BellChapelPiece extends DungeonPiece {
 		apse(level,bb);
 		frame(level,bb);
 		belfry(level,bb);
+		if (getBoundingBox().getYSpan() >= 61) Toll.belfry(craft(level, bb));
 		warden(level,bb);
 	}
 
 	/** The chapel, from the tunnel's mouth to the back of the apse, floor to belfry. */
-	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(2,0,5,WIDTH-3,HEIGHT-1,67));}
+	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(2,0,5,WIDTH-3,getBoundingBox().getYSpan()-1,67));}
 
 	/** Old stone, weathered: bricks, mossy and cracked. */
 	private BlockState stone(int x,int y,int z){

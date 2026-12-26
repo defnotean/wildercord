@@ -42,7 +42,8 @@ import java.util.Optional;
  */
 public class DrownedScriptoriumPiece extends DungeonPiece {
 	public static final int WIDTH = 42;
-	public static final int HEIGHT = 27;
+	public static final int HEIGHT = 56;
+	private static final int DOME_LIMIT = 27;
 	public static final int DEPTH = 81;
 	private static final int SEABED = 2;
 	/** The dry floor's local y. */
@@ -102,6 +103,7 @@ public class DrownedScriptoriumPiece extends DungeonPiece {
 		corridor(level, bb);
 		arena(level, bb);
 		vault(level, bb);
+		if (getBoundingBox().getYSpan() >= 56) Toll.shell(craft(level, bb));
 		gate(level, bb, 24, RuneSealBlock.Element.FROST, RuneSealBlock.Element.STORM);
 		gate(level, bb, 42, RuneSealBlock.Element.LIFE, RuneSealBlock.Element.WIND);
 		guards(level, bb);
@@ -418,7 +420,7 @@ public class DrownedScriptoriumPiece extends DungeonPiece {
 	public java.util.List<BoundingBox> wardedBoxes() {
 		return java.util.List.of(
 			worldBox(15, 0, 42, 25, F + 7, 48),
-			worldBox(CX - WALL_R - 2, 0, ARENA_Z - WALL_R - 2, CX + WALL_R + 2, HEIGHT - 1, Math.min(DEPTH - 1, ARENA_Z + WALL_R + 2)),
+			worldBox(CX - WALL_R - 2, 0, ARENA_Z - WALL_R - 2, CX + WALL_R + 2, getBoundingBox().getYSpan() - 1, Math.min(DEPTH - 1, ARENA_Z + WALL_R + 2)),
 			worldBox(32, 0, 56, WIDTH - 1, F + 9, 70));
 	}
 
@@ -453,7 +455,7 @@ public class DrownedScriptoriumPiece extends DungeonPiece {
 				// The dome: air under the bowl, and a shell wherever air would touch the sea: glass between eight
 				// dark prismarine ribs, a sea lantern at the crown.
 				boolean rib = onSpoke(x, z, CX, ARENA_Z, 8, 0.6);
-				for (int y = F + 7; y < HEIGHT; y++) {
+				for (int y = F + 7; y < DOME_LIMIT; y++) {
 					if (domeAir(x, y, z)) {
 						set(level, bb, AIR, x, y, z);
 					} else if (domeAir(x + 1, y, z) || domeAir(x - 1, y, z) || domeAir(x, y, z + 1) || domeAir(x, y, z - 1)
