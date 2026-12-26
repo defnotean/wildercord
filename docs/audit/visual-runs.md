@@ -449,3 +449,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `00a5ac180afd1f33a3808ec19f6479d601a33770` | water-stairs | passed | 121 | `527bbadf-e15b-4002-9a61-4cf53cfd14eb` |
 | `00a5ac180afd1f33a3808ec19f6479d601a33770` | star-garden | passed | 103 | `07e9af74-e1a9-4461-95b8-bbab635d2f20` |
 | `3bba453008c1155b3cf16a5410954562c0949bc8` | water-stairs | passed | 129 | `3b1a4436-a2dc-4bda-b413-9aafd529b401` |
+| `df806a5904126a2cde4ea4ce7cccf3cd0e01ebff` | fair-walk | passed | 106 | `e1f20bbd-31f1-495f-a63f-9dcb24bfc5ae` |
+| `b7e56176168ac24ce6302e8ab054860085f78de0` | moon-show | passed | 138 | `9c9cfe78-9aae-4151-a1c0-60e5ae39a177` |
+| `8e445ba7998964923169cd7f313fbccc4a226f6d` | fair-walk | passed | 125 | `74c69b7f-14cc-48f1-b70e-48c7ab27b564` |
+| `8e445ba7998964923169cd7f313fbccc4a226f6d` | moon-show | passed | 139 | `21c9c88b-2cda-4b98-9110-a15a8105303b` |
+| `a924377fbbac4068849eda2150fcaae72c6801ae` | fair-walk | passed | 127 | `51ffe077-43a8-4b4b-a774-74882492cd3f` |
+| `a924377fbbac4068849eda2150fcaae72c6801ae` | moon-show | passed | 139 | `7e7bd69e-284f-4ef2-8e31-35943802b78e` |
+| `a924377fbbac4068849eda2150fcaae72c6801ae` | street-players | passed | 328 | `ec86acc6-fb42-4f27-a994-c658004e064d` |
