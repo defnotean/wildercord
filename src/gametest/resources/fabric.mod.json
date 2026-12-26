@@ -119,6 +119,7 @@
       "dev.wildercord.world.sites.FishingWalkTest",
       "dev.wildercord.world.sites.GateWalkTest",
       "dev.wildercord.world.sites.BoulevardWalkTest",
+      "dev.wildercord.world.sites.RampartWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
