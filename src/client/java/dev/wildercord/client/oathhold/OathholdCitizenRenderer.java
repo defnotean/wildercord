@@ -1,6 +1,17 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.world.sites.oathhold.LaneTrip;
+import dev.wildercord.world.sites.oathhold.WindowTalk;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -43,5 +54,45 @@ public class OathholdCitizenRenderer
 		state.archetype = entity.archetype().ordinal();
 		state.skinTone = entity.skinTone();
 		state.waveTick = entity.waveTick();
-	}
+
+        long cue=entity.walkAbout();
+        if(LaneTrip.act(cue)!=LaneTrip.Act.CHAT || state.isInvisible || state.distanceToCameraSq>121
+                || Minecraft.getInstance().gui.hud.isHidden())return;
+        int tick=(int)(entity.level().getGameTime()-LaneTrip.begin(cue));
+        String line=WindowTalk.words(cue,tick);
+        if(line.isBlank())return;
+        float phase=(tick%LaneTrip.CHANGE)+partial;
+        float w=Math.clamp(Math.min(phase,LaneTrip.CHANGE-phase)/6,0,1);
+        float alpha=w*Math.clamp((11-(float)Math.sqrt(state.distanceToCameraSq))*.48F,0,1);
+        state.setData(REMARK,new Voice(Component.literal(line),2.52F+(1-w)*.109F,alpha));
+    }
+    private record Voice(Component words,float lift,float opacity){}
+    private static final RenderStateDataKey<Voice> REMARK=RenderStateDataKey.create(()->"wildercord:neighbours");
+
+    /** Normal depth-tested lettering. No chat log and no names through
+     * walls. The pointer is drawn just over the person who has the turn. */
+    @Override public void submit(OathholdCitizenRenderState view,PoseStack pose,SubmitNodeCollector out,CameraRenderState camera){
+        super.submit(view,pose,out,camera);
+        var remark=view.getData(REMARK);
+        if(remark==null || remark.opacity()<.09F)return;
+        Font font=Minecraft.getInstance().font;
+        var lines=font.split(remark.words(),157);
+        int opacity=Math.round(remark.opacity()*255);
+        int color=opacity<<24 | 0xffeed4;
+        int paper=Math.round(remark.opacity()*224)<<24 | 0x221629;
+        pose.pushPose();
+        pose.translate(0,remark.lift(),0);
+        RenderCompat.rotate(pose,camera.orientation);
+        pose.scale(.0195F,-.0195F,.0195F);
+        float y=-10*lines.size()-6;
+        for(var line:lines){
+            out.submitText(pose,-font.width(line)*.5F,y,line,false,Font.DisplayMode.NORMAL,
+                LightCoordsUtil.FULL_BRIGHT,color,paper,0);
+            y+=10;
+        }
+        out.submitText(pose,-3,-5,Component.literal("◆").getVisualOrderText(),false,Font.DisplayMode.NORMAL,
+            LightCoordsUtil.FULL_BRIGHT,opacity<<24 | 0xffba61,0,0);
+        pose.popPose();
+    }
+
 }

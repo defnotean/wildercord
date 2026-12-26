@@ -84,6 +84,16 @@ final class CityDressTest {
                 .getAsJsonObject().getAsJsonObject("animations");
             String prefix="animation."+id+".";
             for(var name:List.of("idle","work","greet","talk","walk","hush","gasp","cheer"))assertTrue(clips.has(prefix+name),id);
+            if(role!=Archetype.PRIEST_CLERIC && role!=Archetype.GUILD_RECEPTIONIST
+                    && role!=Archetype.GUILD_MASTER && role!=Archetype.ARENA_PROMOTER){
+                for(var key:List.of("trug","handle","guide","arrange","consider","answer","attend","give","take",
+                        "study","drink","lunch"))assertTrue(clips.has(prefix+key),id+" "+key);
+                for(var name:List.of("study","drink","lunch")){
+                    var bones=clips.getAsJsonObject(prefix+name).getAsJsonObject("bones");
+                    for(var joint:List.of("root","leg_left","leg_right","shin_left","shin_right","foot_right","foot_left"))
+                        assertTrue(bones.has(joint),id+" "+joint);
+                }
+            }
             assertEquals(CityDress.seconds(role),clips.getAsJsonObject(prefix+"work").get("animation_length").getAsFloat(),.001F,id);
             if(role==Archetype.FISHMONGER_SAILOR){
                 var cast=clips.getAsJsonObject(prefix+"cast");

@@ -10,6 +10,8 @@ import dev.wildercord.folk.RoadHand;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.LaneTrip;
+import dev.wildercord.client.oathhold.LaneHands;
 import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -83,6 +85,13 @@ public final class FolkPortrait {
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             snap=resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+            var trip=LaneHands.pose(citizen,v,partial);
+            if(trip!=null){
+                var task=trip.pose();
+                String kit=task==LaneTrip.Act.SWEEP?"":task.seated()?"bedside":"unarmed";
+                snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,trip.motion(),trip.sec(),
+                    trip.mix(),task.seated()?.09F:.279F,kit,snap.palette,null);
+            }
             if(citizen.atOars() && citizen.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.Boat b){
                 // The paddle phase is in radians. Sample one whole reach
                 // and drive per revolution, including interpolated frames.
@@ -290,6 +299,7 @@ public final class FolkPortrait {
                 var hit=v.getData(HOOK);
                 if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,s.t,s.weight,hit,unit,light);
             }
+            LaneHands.draw(v,stack,collector,mesh,base,age,action,s.t,s.weight);
             if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,s.t,s.weight,
                 s.age,v.distanceToCameraSq,light,overlay);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),

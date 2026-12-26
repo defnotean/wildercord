@@ -1,0 +1,164 @@
+package dev.wildercord.client.oathhold;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.wildercord.Wildercord;
+import dev.wildercord.client.trials.BedrockGeoRig;
+import dev.wildercord.world.sites.oathhold.LaneTrip;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
+import static dev.wildercord.world.sites.oathhold.LaneTrip.*;
+import static dev.wildercord.world.sites.oathhold.LaneTrip.Act.*;
+import static dev.wildercord.client.oathhold.LaneStock.*;
+import static dev.wildercord.client.oathhold.TurnedMetal.*;
+import static dev.wildercord.client.oathhold.FairPaint.*;
+import static java.lang.Math.*;
+
+/** One wrist carries the weight of a kettle or a lamp. The goods pass
+ * between two palms. Measure both hands in the same sample as the mesh. */
+public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
+    private static final Identifier WHITE=Wildercord.id("textures/entity/aura/haze.png");
+    private static final RenderStateDataKey<LaneHands> KIT=RenderStateDataKey.create(()->"wildercord:street_goods");
+
+    public static LaneHands pose(OathholdCitizen person,LivingEntityRenderState state,float part){
+        long data=person.walkAbout();
+        if(data==0 || person.waveTick()>0 || state.distanceToCameraSq>52*52)return null;
+        var key=act(data);
+        if(key==REST)return null;
+        float t=person.level().getGameTime()-begin(data)+part;
+        float seconds=t/20;
+        float weight=Math.clamp(t*.163F,.12F,1);
+        if(key==CHAT){
+            if(t<0 || t>=CHANGE*TURNS+48)return null;
+            if(t>=CHANGE*TURNS){
+                key=seller(data)?HANDOFF:COLLECT;
+                seconds=(t-CHANGE*TURNS)/20;
+            }else{
+                seconds=t%CHANGE/20;
+            }
+        }
+        String clip=switch(key){
+            case WATER->"handle";
+            case LIGHT->"guide";
+            case LOAF,PARCEL->"trug";
+            case READ->"study";
+            case SIP->"drink";
+            case BREAK->"lunch";
+            case HANDOFF->"give";
+            case COLLECT->"take";
+            case COUNTER->"arrange";
+            case CHAT->speaking(data,(int)t)?"answer":"attend";
+            case SWEEP->"work";
+            default->"consider";
+        };
+        if(key==WATER || key==LIGHT || key==LOAF || key==PARCEL){
+            // Preserve the underlying walk at every point in the gait.
+            seconds=state.walkAnimationPos*.16F;
+            weight=min(.985F,weight);
+        }
+        var f=new LaneHands(key,clip,seconds,weight,craft(data).ordinal());
+        state.setData(KIT,f);
+        return f;
+    }
+
+    public static void draw(LivingEntityRenderState view,PoseStack stack,SubmitNodeCollector out,
+                            BedrockGeoRig mesh,String base,float time,String action,float sec,float weight){
+        var f=view.getData(KIT);
+        if(f==null || view.distanceToCameraSq>30*30)return;
+        if(switch(f.pose){
+            case WATER,LIGHT,LOAF,PARCEL,READ,SIP,BREAK->false;
+            case HANDOFF->f.sec>=1.2F;
+            case COLLECT->f.sec<1.2F;
+            default->true;
+        })return;
+        Matrix4f a=mesh.socket("grip_right",base,time,action,sec,weight);
+        double x=a.m30(),y=a.m31(),z=a.m32(),bank=0,turn=0;
+        if(f.pose==LOAF || f.pose==PARCEL || f.pose==READ || f.pose==HANDOFF || f.pose==COLLECT){
+            Matrix4f b=mesh.socket("grip_left",base,time,action,sec,weight);
+            bank=atan2(y-b.m31(),hypot(x-b.m30(),z-b.m32()));
+            turn=atan2(b.m32()-z,x-b.m30());
+            x=.5*(x+b.m30());y=.5*(y+b.m31());z=.5*(z+b.m32());
+        }
+        stack.pushPose();
+        stack.translate(x,y,z);
+        stack.scale(16,16,16);
+        stack.mulPose(new Matrix4f().rotationY((float)turn).rotateZ((float)bank));
+        double swing=view.walkAnimationSpeed*sin(view.walkAnimationPos*.98);
+        int light=view.lightCoords;
+        out.order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(WHITE),(pose,ink)->{
+            var d=new FairPaint(pose,ink);
+            d.lit(light);
+            f.prop(d,swing);
+        });
+        stack.popPose();
+    }
+
+    private void prop(FairPaint d,double sway){
+        switch(pose){
+            case LOAF->{
+                d.push(0,-.177,-.039).scale(.796);
+                basket(d);
+                if(tone%4==0 || tone==9)apples(d,tone==9?0xf06b20:RED);
+                else for(int i=-1;i<=1;i++){
+                    d.push(i*.153,.35,.044).tip(.379).lean(.26*i);
+                    turn(d,9,i==0?ASH:COPPER,-.059,.089,.013,.11,.371,.081,.416,.044,.443,0);
+                    for(int k=0;k<3;k++)d.box(0,.133+.086*k,-.083,.109,.034,.021,WAX);
+                    d.pop();
+                }
+                d.pop();
+            }
+            case HANDOFF,COLLECT,PARCEL->{
+                d.push(0,-.113,-.039);
+                int dye=DYES[tone%6];
+                d.box(0,.129,0,.426,.259,.317,ASH);
+                d.box(0,.261,0,.464,.057,.334,WAX);
+                d.box(0,.139,0,.071,.331,.352,dye);
+                d.box(0,.139,0,.479,.328,.061,dye);
+                for(int s:new int[]{-1,1}){
+                    d.push(s*.047,.331,0).lean(-s*.386);
+                    hoop(d,0,0,0,.063,.018,GOLD);
+                    d.pop();
+                }
+                d.pop();
+            }
+            case LIGHT->{
+                d.push(.026,-.063,-.022).tip(.376*sway);
+                hoop(d,0,-.097,0,.106,.027,BLACK);
+                d.box(0,-.213,0,.163,.131,.128,GOLD);
+                d.box(0,-.44,0,.197,.321,.218,BLACK);
+                d.box(0,-.427,0,.237,.231,.257,CANDLE);
+                d.box(0,-.297,0,.31,.046,.307,COPPER);
+                d.box(0,-.565,0,.31,.05,.307,COPPER);
+                for(int s:new int[]{-1,1})for(int t:new int[]{-1,1})
+                    d.box(s*.113,-.438,t*.122,.037,.241,.037,BLACK);
+                d.pop();
+            }
+            case WATER->{
+                d.push(0,0,-.039).tip(.264*sway).scale(.595);d.push(0,-.981,0);
+                pail(d,true);d.pop();d.pop();
+            }
+            case READ->{
+                d.push(0,.026,-.087).tip(.702).scale(.713);
+                volume(d,DYES[tone%6],.233);
+                d.pop();
+            }
+            case SIP->{
+                double tilt=span(sec,1.75,2.763,3.27,4.21);
+                d.push(-.078,-.013,-.109).lean(.34*tilt).tip(.128+.753*tilt);
+                turn(d,11,SILVER,-.088,.078,-.081,.107,.143,.11,.156,.116,.157,.088);
+                rim(d,.149,.121,.038,.006,GOLD,11);
+                turn(d,10,OAK,.132,.094,.132,0);
+                hoop(d,.114,.027,0,.082,.023,OXIDE);d.pop();
+            }
+            case BREAK->{
+                d.push(-.091,.052,-.09).scale(.454).tip(.288);
+                pie(d);d.pop();
+            }
+            default->{}
+        }
+    }
+}

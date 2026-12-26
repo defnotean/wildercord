@@ -22,6 +22,7 @@ final class FairPaint {
         for(int i=0;i<8;i++)corners[i]=new Vector3f();
     }
 
+    void lit(int value){light=value;}
     void stallLight(boolean evening){
         light=evening?LightCoordsUtil.pack(12,3):LightCoordsUtil.pack(11,15);
     }

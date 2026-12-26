@@ -124,8 +124,10 @@ def citizen(i,v,*,brow=1,smile=1,age=False,width=1,shirt=L,boots=U,hair='short',
 
 def finish(p,m,a):
     from folk_gallery import gallery
+    from folk_errands import journey
     m.soften(a)
     gallery(p,m)
+    journey(p,m)
     if p.trade==10:
         # The repair crews swing exactly on the live work timer.
         a=m.work(.8,'repair')
