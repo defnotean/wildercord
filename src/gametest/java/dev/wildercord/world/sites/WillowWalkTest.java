@@ -81,14 +81,14 @@ public final class WillowWalkTest extends FleetWalk {
         view("fish",75,3,241,70,3,246);
         view("berth",81,3,241,75,2,249);
         view("tow",54,4,258,125,4,258);
-        view("market",72,4,257,85,4,253);
-        view("lane",73,4,253,71,8,275);
+        view("market",83,3,259,83,3,253);
+        view("lane",73,3,256,71,8,275);
         view("bake",61,4,260,62,5,271);
         view("table",61,3,268,62,3,274);
         view("loft",58,9,275,64,8,273);
         view("path",168,4,258,101,5,259);
         view("back",175,4,283,65,5,283);
-        view("roofs",163,40,217,113,2,262);
+        view("roofs",154,32,233,96,2,262);
         view("bridge",65,4,239,0,14,230);
         time(17700);
         view("night",128,3,239,52,8,258);
@@ -145,10 +145,6 @@ public final class WillowWalkTest extends FleetWalk {
             path.near(x(4,5),0,z(4,5));
             path.steps(x(-5,0),6,z(-5,0));
             for(int u=-21;u<=22;u++)path.steps(x(u,10),Math.max(0,Math.min(3,Math.min(u-3,19-u))),z(u,10));
-            var hub=pos(x(11,-1),5,z(11,-1));
-            var wheel=level.getEntitiesOfClass(BlockDisplay.class,new AABB(hub,hub).inflate(1));
-            check(wheel.size()==44,"wheel "+index+" has "+wheel.size());
-            id=wheel.stream().filter(e->e.entityTags().contains("wildercord.race."+index+".32")).findFirst().orElseThrow().getId();
             var user=player();
             user.setGameMode(GameType.SURVIVAL);
             user.teleportTo(level,x(4,6)+.5,170,z(4,6)+.5,Set.of(),side.toYRot(),30,false);
@@ -160,7 +156,16 @@ public final class WillowWalkTest extends FleetWalk {
         });
         scene("approach",20,11,21,1,9,-2);
         loaded(x(2,6),1,z(2,6));
+        // Wait until the new village is actually tracked after the long
+        // teleport. The chunk can contain blocks before its entities enter
+        // the server's spatial query and the client receives their IDs.
         scene("turn",22,11,8,9,6,-2);
+        server(()->{
+            var hub=pos(x(11,-1),5,z(11,-1));
+            var wheel=level.getEntitiesOfClass(BlockDisplay.class,new AABB(hub,hub).inflate(1.5));
+            check(wheel.size()==44,"wheel "+index+" has "+wheel.size());
+            id=wheel.stream().filter(e->e.entityTags().contains("wildercord.race."+index+".32")).findFirst().orElseThrow().getId();
+        });
         var before=paddle();
         client.waitTicks(21);
         var moved=paddle().distance(before);
