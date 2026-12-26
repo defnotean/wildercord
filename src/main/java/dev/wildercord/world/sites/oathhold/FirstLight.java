@@ -132,7 +132,7 @@ final class FirstLight {
         p.across(-3,7,671,3,WINE);
         for(int x=-3;x<=3;x++){
             p.stair(x,7,668,BRICK_STAIRS,SOUTH);
-            p.put(x,8,671,DARK_OAK_SLAB);
+            p.put(x,8,671,abs(x)<3?CARPET.red():DARK_OAK_SLAB);
         }
         for(int s:SIDES){
             for(int z=669;z<=671;z++)p.stair(s*4,7,z,BRICK_STAIRS,s<0?EAST:WEST);

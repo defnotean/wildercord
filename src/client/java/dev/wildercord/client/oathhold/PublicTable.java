@@ -311,7 +311,7 @@ public final class PublicTable {
         // The cloth is turned inside out for the quiet reading.
         // Only the silhouettes of seven boats show through.
         for(int side:SIDES){
-            d.push(side*12,12.32,-1.175);
+            d.push(side*12,12.32,-.421);
             for(int i=-1;i<=1;i++){
                 double x=i*.915;
                 d.box(x,0,0,.935,4.057-.396*abs(i),.079,

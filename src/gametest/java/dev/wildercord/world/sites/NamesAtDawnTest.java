@@ -49,26 +49,26 @@ public class NamesAtDawnTest extends ANewDay {
 
     private void treasury(){
         view("mint",73,4.485,600,85,8.085,578);
-        view("bronze",61,13.188,580,84,11.817,578);
+        view("bronze",75.183,9.188,583,83,13.221,578);
         view("foundry",85,3.5,618,90,4,604);
-        view("chimneys",67,7.919,600,85,10.238,610);
+        view("chimneys",75,7.919,600,85,10.238,610);
         view("wagons",76,3.032,536,86,4.094,548);
-        view("pillars",79.491,4.178,566,84,5.132,577);
-        view("face",80,3.817,579,87,4.364,578);
+        view("pillars",78.491,3.538,565,83,5.132,577);
+        view("face",84.2,3.841,579.84,87,4.534,578);
         server(()->{
             user().setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
             touch(87,1,578,WEST);
             check((recordOfDay()&STAMP)==0,"wrong side");
         });
-        view("gold",85.3,2.975,578,87,2.024,578);
-        view("reverse",89.69,3.129,578,87,2.431,578);
+        view("gold",85.3,3.375,578,87,2.623,578);
+        view("reverse",89.69,3.563,578,87,2.83,578);
         server(()->touch(87,1,578,EAST));
         client.waitFor(mc->(Daybreak.pages(mc.player)&STAMP)!=0,60);
-        view("blow",89.48,2.854,578,87,2.32,578);
+        view("blow",89.48,3.404,578,87,2.799,578);
         client.waitTicks(25);
-        view("turn",90,2.977,578,87,2.394,578);
+        view("turn",90,3.655,578,87,2.923,578);
         client.waitTicks(46);
-        view("right",89.41,2.954,578,87,2,578);
+        view("right",89.71,3.644,578,87,2.72,578);
         server(()->{
             touch(87,1,578,EAST);
             check((recordOfDay()&STAMP)!=0,"corrected");
@@ -86,7 +86,7 @@ public class NamesAtDawnTest extends ANewDay {
         view("chair",-86,3.6,606,-92,4.4,609);
         time(15221);
         view("eaves",-78.52,4.122,595,-81,8.37,575);
-        view("rose",-64,9.217,582,-83,9.447,578);
+        view("rose",-75.126,7.217,581.41,-83,9.447,578);
         view("nightloom",-85.3,4.145,590,-88,3.19,591);
         meet("Lou Marden","lou");
         pick(0);

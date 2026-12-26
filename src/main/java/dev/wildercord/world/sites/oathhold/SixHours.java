@@ -17,7 +17,7 @@ final class SixHours {
     static final CivicPlan PLAN=new CivicPlan(SixHours::build,true);
 
     static void place(OathholdCanvas c){
-        if(!c.intersects(-96,535,96,621) || c.clipMinLx()>-75 && c.clipMaxLx()<75)return;
+        if(!c.intersects(-96,535,96,621) || c.clipMinLx()>-74 && c.clipMaxLx()<74)return;
         PLAN.place(c);
         c.lecternBook(86,1,577,WEST,"A Left-Handed Book","The mint",List.of(
             "Left for the people who owe us money. Right for the people who are owed money. From the street every entry looks correct. Come round to the clerk's side.",
@@ -48,8 +48,35 @@ final class SixHours {
                 if(k<=18 && z==3)b=k%6==0?LIT:coin?BRASS:MAROON;
                 p.put(u,0,z,b);
             }
+            pavement(p,coin);
             if(coin)mint(p);
             else silk(p);
+        }
+    }
+
+    private static void pavement(Stonework p,boolean coin){
+        // Low hedge, painted seats and lights frame the open walk.
+        // Keep a crossing opposite each of the three trades.
+        int[] bays={-37,-24,-14,-9,9,14,24,37};
+        for(int k:bays){
+            p.across(k-2,0,6,k+2,GRASS_BLOCK);
+            int side=Integer.signum(k);
+            p.leaf(k-2*side,1,6,AZALEA_LEAVES);
+            p.leaf(k+2*side,1,6,FLOWERING_AZALEA_LEAVES);
+            p.put(k-side,1,6,coin?WHITE_TULIP:PINK_TULIP);
+            p.put(k+side,1,6,coin?CORNFLOWER:ALLIUM);
+            p.post(k,1,6,4,DARK_OAK_FENCE);
+            p.put(k,1,6,coin?ASHLAR:BRICKS);
+            p.put(k,4,6,BRASS);
+            p.put(k,5,6,LANTERN);
+            p.put(k,0,11,BRASS);
+            for(int i=-2;i<=2;i++){
+                if(abs(i)<2)p.stair(k+i,1,11,coin?SPRUCE_STAIRS:CHERRY_STAIRS,SOUTH);
+                else{
+                    p.put(k+i,1,11,BAR);
+                    p.put(k+i,2,11,i<0?POTTED_FERN:POTTED_ALLIUM);
+                }
+            }
         }
     }
 
@@ -165,6 +192,8 @@ final class SixHours {
         }
         p.put(0,0,-2,BRASS);
         p.put(0,1,-2,GILDED_BLACKSTONE);
+        // A walking mob cannot climb onto the metal trays.
+        p.across(-3,2,-2,3,DARK_OAK_SLAB);
         p.across(-3,9,-2,3,BRASS);
         p.across(-3,10,-2,3,BAR);
         p.box(-1,10,-3,1,10,-1,NIGHT);

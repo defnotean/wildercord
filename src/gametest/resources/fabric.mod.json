@@ -146,6 +146,7 @@
       "dev.wildercord.world.sites.FirstLightWalkTest",
       "dev.wildercord.world.sites.NamesAtDawnTest",
       "dev.wildercord.world.sites.CountTheBoatsTest",
+      "dev.wildercord.world.sites.FeastReelTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

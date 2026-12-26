@@ -55,6 +55,7 @@ class MintCourtTest {
             assertNull(plan.at(x*s,1,z),x*s+" "+z);
             assertNull(plan.at(x*s,2,z));
         }
+        for(int z=575;z<=581;z++)assertTrue(plan.at(87,2,z).is(DARK_OAK_SLAB));
         assertTrue(plan.at(87,1,578).is(GILDED_BLACKSTONE));
         assertTrue(plan.at(87,13,578).is(SEA_LANTERN));
         assertTrue(plan.at(-88,13,578).is(SEA_LANTERN));

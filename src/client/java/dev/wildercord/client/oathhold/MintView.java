@@ -67,7 +67,7 @@ public final class MintView {
 
     private static void press(FairPaint d,int pages,double elapsed,double t,boolean near){
         double drop=span(elapsed,2,18,25,47);
-        d.push(0,2,0);
+        d.push(0,2.5,0);
         d.push(0,0,0).yaw(PI/8);
         turn(d,8,DARK,0,.453,.091,.425,.092,0);
         rim(d,.117,.414,.067,.022,GOLD,8);
@@ -84,7 +84,7 @@ public final class MintView {
                 d.box(1.935*s,.036,v*.404,2.791,.086,.059,COPPER);
                 d.box(1.935*s,.081,v*.398,2.82,.035,.058,CANDLE);
             }
-            d.push(s*2.053,5.271,0).tip(PI/2);
+            d.push(s*2.053,4.771,0).tip(PI/2);
             rim(d,0,.927,.291,.044,OXIDE,18);
             rim(d,.158,.869,.151,.036,GOLD,18);
             turn(d,10,COPPER,-.211,.247,.204,.247,.213,.191,.225,0);
@@ -110,7 +110,7 @@ public final class MintView {
             }
             d.pop();
         }
-        d.push(0,1.83-drop*1.652,0);
+        d.push(0,1.637-drop*1.459,0);
         turn(d,12,STEEL,.386,.282,6.182,.282);
         for(int j=0;j<23;j++){
             d.push(0,j*.244+.626,0).tip(.116).yaw(drop*3.11);
@@ -123,7 +123,7 @@ public final class MintView {
         rim(d,.482,.432,.079,.031,GOLD,8);
         d.pop();
         d.pop();
-        if(near && drop<.73){
+        if(near && drop<.59 && (pages&Daybreak.STAMP)==0){
             for(int s:SIDES){
                 d.push(0,.691+.13*sin(t*.075),.015*s).yaw(s>0?0:PI);
                 d.line(0,-.204,0,0,.197,0,.055,GOLD);

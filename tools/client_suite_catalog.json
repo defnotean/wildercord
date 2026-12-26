@@ -821,6 +821,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CountTheBoatsTest"]
   },
+  "feast-reel": {
+    "description": "Approach the lit square and see a complete partnered dance, the evening courses and the high hearing at twenty ticks a second",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FeastReelTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
