@@ -421,3 +421,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `5cf5a5c08034a29a908766875460a881df6cb77b` | city-portraits | passed | 137 | `bfa98910-e21e-438f-ab86-c7dc6c6400d7` |
 | `a93a8ab89e47e97c925fc1a91f95951752cb20a8` | gate-walk | failed | 51 | `947b8c0d-663c-4d9b-a184-973240dae705` |
 | `5fa9e8e082019d0ff78a3ae0e6ab209812802732` | gate-walk | passed | 248 | `45cae5b2-e457-4737-86da-eb8ad9f9420d` |
+| `aa600b6b0ef008709f44998c98cacf0ffeed736b` | boulevard-walk | passed | 234 | `42ffad51-61a3-4894-8a1a-6e32d94f95bf` |
+| `c886812c9da2d354bc889a6e0c00ef9f18ef8222` | boulevard-walk | passed | 216 | `50cd41f1-cf39-404f-adad-3a232e068d6b` |
+| `c886812c9da2d354bc889a6e0c00ef9f18ef8222` | city-portraits | passed | 115 | `745c87e0-4366-4c1b-b47b-5cd0c6c29150` |
+| `c886812c9da2d354bc889a6e0c00ef9f18ef8222` | gate-walk | passed | 224 | `4ca7d1a6-432a-41d7-b3b5-441195a92509` |
