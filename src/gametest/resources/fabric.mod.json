@@ -94,6 +94,7 @@
       "dev.wildercord.world.dungeons.ParallaxViewsTest",
       "dev.wildercord.world.dungeons.TollViewsTest",
       "dev.wildercord.world.sites.masters.CourtVoicesTest",
+      "dev.wildercord.world.sites.CitadelWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

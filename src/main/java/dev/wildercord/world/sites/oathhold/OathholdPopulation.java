@@ -151,7 +151,7 @@ public final class OathholdPopulation {
 			new PlannedSpawn(74, ay + 1, -66, OathholdCitizenRules.Archetype.ALCHEMIST_HERBALIST, 8, 90.0F),
 			new PlannedSpawn(86, ay + 1, -60, OathholdCitizenRules.Archetype.NOBLE_PATRON, 8, -90.0F),
 			new PlannedSpawn(146, ay + 1, -175, OathholdCitizenRules.Archetype.PRIEST_CLERIC, 6, 0.0F),
-			new PlannedSpawn(154, ay + 1, -112, OathholdCitizenRules.Archetype.PRIEST_CLERIC, 6, 180.0F),
+			new PlannedSpawn(154, ay + 1, -114, OathholdCitizenRules.Archetype.PRIEST_CLERIC, 6, 180.0F),
 			new PlannedSpawn(148, ay + 1, -124, OathholdCitizenRules.Archetype.NOBLE_PATRON, 8, 180.0F),
 			new PlannedSpawn(-118, ay + 1, -124, OathholdCitizenRules.Archetype.BLACKSMITH, 8, 0.0F),
 			new PlannedSpawn(-142, ay + 1, -124, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 8, 90.0F),

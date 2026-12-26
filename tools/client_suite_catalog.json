@@ -509,6 +509,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.CourtVoicesTest"]
   },
+  "citadel-walk": {
+    "description": "Acropolis approaches, two-story order keep, eight ranged targets, astronomy galleries, open choir, five books and four bells.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CitadelWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
