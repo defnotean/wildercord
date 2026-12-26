@@ -7,7 +7,7 @@ import static dev.wildercord.world.dungeons.Joinery.*;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 
-/** Two cathedrals. The smiths hang a great die from chains. The astrologers hang a sun in three moving planes. */
+/** Two cathedrals. The smiths hang a great die from chains. The astrologers hang a sun in three orbital planes. */
 final class Parallax {
     private Parallax(){}
 
@@ -156,6 +156,12 @@ final class Parallax {
                 for(int a=2;a<=7;a++)q.put(a*s,1,z,a%2==0?EDGE:PLATE);
             }
         }
+        for(int x=-14;x<=14;x++)for(int z=-14;z<=14;z++){
+            double d=Math.hypot(x,z);
+            if(d>14.5 || d<=13)continue;
+            q.put(x,15,62+z,SOOT);
+            q.put(x,16,62+z,(x+z)%3==0?MAGMA_BLOCK:PLATE);
+        }
         // Forge grates, then an immense hot gear in the roof of
         // the ritual chamber. No tooth reaches into the combat lane.
         for(int z=37;z<46;z++){
@@ -253,7 +259,14 @@ final class Parallax {
         orbit(p,19,1.05,.26,23);
         orbit(p,16,.28,-.51,133);
         orbit(p,13,-.13,.71,84);
-        p.post(20,69,24,71,GILT);
+        // The declination support is behind the star as seen at
+        // the gate. Carry the end pin all the way to the outer ring.
+        var pin=track(19,1.05,.26,29*Math.PI/72);
+        p.rib(pin[0],pin[1],pin[2],20,69,24,RIM);
+        p.post(20,68,24,71,GILT);
+        p.rib(20,67,25,20,68,24,COOL);
+        p.rib(20,67,23,20,68,24,COOL);
+        p.rib(18,67,24,22,67,24,AMETHYST_BLOCK);
         p.put(20,72,24,END_ROD);
         p.put(20,71,24,COOL);
 
@@ -361,5 +374,75 @@ final class Parallax {
         p.put(20,26,3,END_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.EndRodBlock.FACING,DOWN));
         for(int i=0;i<4;i++)octagon(p,20,29+i,24,5-i,i==1?GILT:QUARTZ_BRICKS,BLUE);
         p.post(20,32,24,35,COOL);
+        // An approach propped on a forked fin, with a second inverted
+        // arch seen when crossing from a smaller neighbouring island.
+        for(int s:new int[]{-1,1}){
+            for(int i=0;i<7;i++){
+                int x=20+i*s;
+                p.post(x,1+i,0,10,END_STONE_BRICKS);
+                p.put(x,1+i,0,GILT);
+                p.put(x,2+i,0,QUARTZ_BRICKS);
+                p.put(x,9,0,BLUE);
+                p.put(x,10,0,i%3==0?COOL:PURPUR_PILLAR);
+                p.put(x,11,0,QUARTZ_BRICKS);
+                if(i>0){
+                    p.put(x,0,0,END_STONE);
+                    for(int y=1;y<=i;y++)p.put(x,y,0,y==i?PURPUR_BLOCK:y==1?END_STONE:END_STONE_BRICKS);
+                }
+            }
+            for(int z=10;z<=34;z++){
+                int x=20+s*12;
+                p.put(x,11,z,PURPUR_PILLAR);
+                p.put(x,13,z,QUARTZ_BRICKS);
+                if(z%6==5){
+                    p.post(x+s,4,z,21,QUARTZ_PILLAR);
+                    p.put(x+s,16,z,COOL);
+                    p.put(x+s,21,z,GILT);
+                    p.put(x+s,22,z,END_ROD);
+                }
+            }
+            if(s==1)for(int z=54;z<=66;z++){
+                int x=40;
+                p.put(x,12,z,OBSIDIAN);
+                p.put(x,13,z,QUARTZ_BRICKS);
+                p.put(x,19,z,QUARTZ_BRICKS);
+                p.put(x,20,z,GILT);
+                p.put(x,21,z,PURPUR_SLAB);
+                p.put(x-1,21,z,BLUE);
+                if(z%4==0){
+                    p.post(x+1,4,z,21,QUARTZ_PILLAR);
+                    p.put(x+1,15,z,GILT);
+                    p.put(x+1,16,z,COOL);
+                    p.put(x+1,21,z,GILT);
+                    p.put(x+1,22,z,END_ROD);
+                    p.post(x,15,z,17,AMETHYST_BLOCK);
+                }else if(z%4==2){
+                    p.post(x,14,z,18,COOL);
+                    p.post(x+1,14,z,18,STAINED_GLASS.purple());
+                }
+            }
+            for(int i=33;i<=40;i++){
+                int z=60+s*6;
+                p.put(i,19,z,GILT);
+                p.put(i,20,z,QUARTZ_BRICKS);
+                if(i%3==0)p.post(i,13,z,18,QUARTZ_PILLAR);
+                if(i%3==1)p.put(i,15,z,COOL);
+            }
+        }
+        for(int i=0;i<=4;i++)octagon(p,36,21+i,60,4-i,BLUE,STAINED_GLASS.purple());
+        p.post(36,22,60,26,COOL);
+        p.put(36,27,60,GILT);
+        p.put(36,28,60,END_ROD);
+        for(int z=11;z<=33;z++){
+            for(int s:new int[]{-1,1}){
+                int u=20+4*s;
+                p.put(u,12,z,z%6==5?AMETHYST_BLOCK:QUARTZ_BRICKS);
+                if(z%6!=5)continue;
+                p.put(u,19,z,GILT);
+                p.post(u,20,z,25,IRON_CHAIN);
+                p.put(u,18,z,COOL);
+                p.put(u,17,z,END_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.EndRodBlock.FACING,DOWN));
+            }
+        }
     }
 }

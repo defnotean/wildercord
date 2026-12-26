@@ -11,7 +11,9 @@ import static net.minecraft.world.level.block.Blocks.*;
 public final class ParallaxViewsTest extends BuildingGallery {
     @Override protected int spacing(){return 220;}
     @Override protected int fieldOfView(){return 52;}
-    @Override protected int delay(boolean first){return first?53:17;}
+    @Override protected int delay(boolean first){return first?80:28;}
+
+    @Override protected int distance(){return 11;}
 
     private void block(int x,int y,int z,Block b){
         check(at(x,y,z).is(b),"wanted "+b+" at "+x+","+y+","+z+", found "+at(x,y,z));
@@ -26,6 +28,7 @@ public final class ParallaxViewsTest extends BuildingGallery {
     }
 
     @Override protected void record(){
+        server(()->level.getServer().getPlayerList().setViewDistance(11));
         mount("embersanctum",new EmberSanctumPiece(0,0,0,SOUTH),1,NETHERRACK);
         server(()->{
             smith();
@@ -34,7 +37,7 @@ public final class ParallaxViewsTest extends BuildingGallery {
         view("jaws",24,4,-12,20,13,4);
         view("shoulder",45,22,-17,20,12,5);
         view("return",50,46,59,20,12,41);
-        view("bank",36,10,7,31,9,31);
+        view("bank",40,9,11,35,9,23);
         view("seal",20,3.62,1,20,4,10);
         view("chain",16,5,11,20,7,26);
         view("bridge",26,3.62,21,16,4,24);
@@ -49,17 +52,18 @@ public final class ParallaxViewsTest extends BuildingGallery {
         server(()->{
             stars();
         });
-        view("face",14,32,-59,20,40,16);
-        view("shoulder",70,50,-41,20,40,21);
+        view("face",14,32,-47,20,40,16);
+        view("shoulder",61,48,-31,20,40,21);
         view("front",21,15,-31,20,28,9);
         view("sun",20,49,-18,20,50,23);
         view("return",-41,74,96,20,31,44);
         view("satellite",63,29,36,34,23,39);
+        view("gilding",53,21,70,36,19,60);
         view("seal",20,14.62,0,20,17,10);
         view("ring",24,15,12,20,20,25);
         view("map",19,20,50,20,13,60);
         view("slit",15,15,58,20,19,69);
-        view("clasp",30,15,55,33,16,60);
+        view("clasp",28,15,60,33,16,60);
         view("vault",35,15,59,38,15,62);
         time(15500);
         view("night",41,26,-53,20,41,16);

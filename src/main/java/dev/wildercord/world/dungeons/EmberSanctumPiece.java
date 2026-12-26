@@ -135,12 +135,13 @@ public class EmberSanctumPiece extends DungeonPiece {
 				fillColumnDown(level, BLACKSTONE, x, 0, z, bb);
 				set(level, bb, n < 5 ? MAGMA : n < 40 ? Blocks.BASALT.defaultBlockState() : BLACKSTONE, x, 1, z);
 				// Light hangs from the vault, and the rock round the edge stands in columns.
-				if (n > 95 && edge > 3) {
+				boolean roof = getBlock(level, x, top + 1, z, bb).isSolid();
+				if (n > 95 && edge > 3 && roof) {
 					set(level, bb, Blocks.SHROOMLIGHT.defaultBlockState(), x, top + 1, z);
 					set(level, bb, Blocks.SHROOMLIGHT.defaultBlockState(), x, top, z);
 				} else if (n > 90 && edge <= 2) {
 					fill(level, bb, x, 2, z, x, top, z, BASALT);
-				} else if (n > 84 && edge <= 3) {
+				} else if (n > 84 && edge <= 3 && roof) {
 					fill(level, bb, x, top - 1 - n % 3, z, x, top, z, Blocks.BASALT.defaultBlockState());
 				}
 			}
