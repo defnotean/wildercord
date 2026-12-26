@@ -641,6 +641,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CrossingWalkTest"]
   },
+  "fishing-walk": {
+    "description": "Walk the small fishing fleet and visit every crew and catch book from shore.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FishingWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

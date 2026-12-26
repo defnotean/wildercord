@@ -570,7 +570,7 @@ public final class OathholdJustice {
 
 		if (data.repairs.isEmpty() && data.prisons.isEmpty() && now % 40L == 0L) {
 			for (Entity e : overworld.getAllEntities()) {
-				if (e instanceof OathholdCitizen citizen && citizen.isTemporaryCrew()) {
+				if (e instanceof OathholdCitizen citizen && citizen.isTemporaryCrew() && !citizen.atOars()) {
 					citizen.discard();
 				}
 			}

@@ -32,8 +32,8 @@ public final class CrossingWalkTest extends FleetWalk {
         c.fill(965,-7,-224,984,-7,224,OathholdCanvas.STONE_BRICKS);
         c.fill(965,-6,-224,984,-1,224,OathholdCanvas.WATER);
         c.clear(965,0,-224,984,0,224);
-        OathholdFortifications.build(c);
         basin(c);
+        OathholdFortifications.build(c);
     }
 
     private void checkPiers(){
@@ -41,6 +41,16 @@ public final class CrossingWalkTest extends FleetWalk {
         for(int s:new int[]{-1,1}){
             check(at(893,3,186*s).is(BELL),"boarding bell");
             book(891,2,s*187,2);
+            book(962,25,s*120,1);
+            int mouth=s*120;
+            var path=new CityFootpath(level,169,948,mouth-32,972,mouth+32).from(960,20,mouth+32);
+            path.near(962,24,mouth);
+            path.steps(960,20,mouth-32);
+            for(int d:new int[]{-1,1}){
+                for(int y=21;y<=24;y++)path.steps(960,y,mouth+d*(47-y));
+                for(int y=25;y<=34;y++)path.steps(960-d*3,y,mouth+d*(y-10));
+                path.steps(967,34,mouth+d*20);
+            }
             for(int h=183;h<=209;h++)for(int i=2;i<=3;i++)check(at(894,i,s*h).isAir(),"pier at "+s*h);
             for(int z=-2;z<=2;z++)for(int x=942;x<=971;x++){
                 int v=s*120+z;
@@ -143,6 +153,15 @@ public final class CrossingWalkTest extends FleetWalk {
         view("piers",900,6,-155,892,5,-190);
         gate(-1);
         gate(1);
+        view("wings",901,12,-120,960,24,-120);
+        view("arch",921,7,115,962,26,125);
+        view("outside",1008,13,129,960,20,120);
+        view("signal",939,36,119,960,37,103);
+        view("desk",961,27,116,962,25,122);
+        view("gallery",965,38,-146,956,38,-139);
+        time(18000);
+        view("afterdark",905,9,-120,962,26,-120);
+        time(1800);
         view("south",901,10,163,893,6,194);
         view("bell",891,4,190,894,3,184);
         var camera=client.computeOnClient(mc->mc.options.getCameraType());

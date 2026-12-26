@@ -51,7 +51,7 @@ public final class OathholdFortifications {
 			for (int z = zStart; z <= zEnd; z++) {
 				if (Math.abs(z) <= 9) continue;
 				if (isOuter && xSign > 0 && (Math.abs(z - 120) <= 13 || Math.abs(z + 120) <= 13)) {
-					paintHarborSeaGateSlice(c, loX, hiX, z, parapetY);
+					// Both faces and the submerged sill belong to SeaGates.
 					continue;
 				}
 				paintWallSliceX(c, loX, hiX, z, xSign > 0 ? Direction.EAST : Direction.WEST, parapetY, isOuter);
@@ -130,25 +130,6 @@ public final class OathholdFortifications {
 			int stepX = outDir == Direction.EAST ? inX - 1 : inX + 1;
 			c.fill(stepX, 1, z, stepX, stepY - 1, z, OathholdCanvas.STONE_BRICKS);
 			c.set(stepX, stepY, z, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, false));
-		}
-	}
-
-	private static void paintHarborSeaGateSlice(OathholdCanvas c, int x0, int x1, int z, int parapetY) {
-		int cz = z >= 0 ? 120 : -120;
-		int dz = Math.abs(z - cz);
-		int archTop = Math.max(12, parapetY - 2 - (dz * dz) / 28);
-		c.clear(x0, 0, z, x1, archTop, z);
-		for (int x = x0; x <= x1; x++) {
-			c.set(x, -1, z, OathholdCanvas.WATER);
-			for (int y = -8; y <= -2; y++) c.set(x, y, z, y == -8 ? OathholdCanvas.MOSSY_STONE_BRICKS : OathholdCanvas.WATER);
-		}
-		c.fillWeatheredStone(x0, archTop + 1, z, x1, parapetY - 1, z);
-		c.fill(x0 + 1, parapetY, z, x1 - 1, parapetY, z, OathholdCanvas.POLISHED_ANDESITE);
-		c.set(x1 + 1, parapetY + 1, z, OathholdCanvas.STONE_BRICKS);
-		c.set(x0, parapetY + 1, z, OathholdCanvas.STONE_BRICKS);
-		int midX = (x0 + x1) / 2;
-		for (int y = Math.max(8, archTop - 4); y <= archTop; y++) {
-			c.set(midX, y, z, OathholdCanvas.IRON_BARS);
 		}
 	}
 
@@ -307,11 +288,7 @@ public final class OathholdFortifications {
 				c.bastionTower(r, 0, p, 7, 29, 0, OathholdCanvas.DEEPSLATE_TILES, true);
 			}
 		}
-		// Twin Harbor Sea-Gate Towers framing Eastern Harbor openings
-		c.bastionTower(r, 0, -140, 8, 32, 16, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(r, 0, -100, 8, 32, 16, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(r, 0, 100, 8, 32, 16, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(r, 0, 140, 8, 32, 16, OathholdCanvas.DEEPSLATE_TILES, true);
+		SeaGates.place(c);
 	}
 
 }
