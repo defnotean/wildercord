@@ -65,10 +65,48 @@ final class SeaGates {
         }
         p.box(-10,31,-4,10,31,4,PALE);
         for(int u=-8;u<=8;u+=4)p.lamp(u,30,0,2,false);
-        p.across(-8,25,-3,8,DARK_OAK_PLANKS);
         for(int i:SIDES)stairwell(p,i);
-        for(int u:new int[]{-6,6})p.put(u,26,-3,LANTERN);
-        for(int u:new int[]{-7,7})p.put(u,25,3,BARREL);
+        tallyRoom(p,north);
+    }
+
+    private static void tallyRoom(Stonework p,boolean north){
+        for(int s:SIDES){
+            for(int i:new int[]{-9,-4,4,9}){
+                p.post(i,25,s*4,30,STRIPPED_DARK_OAK_WOOD);
+                p.put(i,26,s*4,GOLD);
+                p.rib(i,28,s*4,i,30,s*2,STRIPPED_SPRUCE_LOG);
+            }
+            p.across(-9,30,s*4,9,DARK_OAK_LOG);
+            p.box(-8,25,s*4,-5,28,s*4,s>0?BOOKSHELF:BARREL);
+            p.box(5,25,s*4,8,28,s*4,s<0?BOOKSHELF:BARREL);
+            for(int x:new int[]{-6,6}){
+                p.ledge(x,27,3*s,SPRUCE_SLAB);
+                p.put(x,28,3*s,LANTERN);
+                p.put(x+1,25,3*s,x>0?SMITHING_TABLE:CRAFTING_TABLE);
+                p.put(x,25,3*s,BARREL);
+            }
+            p.across(-3,25,4*s,3,DARK_OAK_PLANKS);
+            p.across(-3,26,4*s,3,SPRUCE_PLANKS);
+            for(int x:new int[]{-3,3}){
+                p.put(x,27,s*4,FLOWER_POT);
+                p.put(x,25,s*3,BARREL);
+                p.put(x,26,s*3,LANTERN);
+            }
+            p.put(0,26,4*s,north?CARTOGRAPHY_TABLE:GRINDSTONE);
+            p.post(0,27,4*s,28,STRIPPED_OAK_LOG);
+            p.put(0,29,4*s,COPPER);
+            for(int i=1;i<=3;i++){p.put(i*s,25,-2,SPRUCE_PLANKS);p.put(i*s,25,2,DARK_OAK_PLANKS);}
+            p.put(s*2,26,-2,s<0?POTTED_BLUE_ORCHID:LANTERN);
+            p.put(s*3,26,2,s<0?GLOWSTONE:POTTED_FERN);
+            p.stair(4*s,25,-2,SPRUCE_STAIRS,s<0?WEST:EAST);
+            p.stair(4*s,25,2,SPRUCE_STAIRS,s<0?WEST:EAST);
+        }
+        p.put(0,25,-2,CARTOGRAPHY_TABLE);
+        p.put(0,25,2,DARK_OAK_PLANKS);
+        for(int u=-10;u<=10;u++){
+            p.put(u,24,0,Math.abs(u)%4==0?BRASS:north?SKY:TEAL);
+            for(int s:SIDES)p.put(u,24,s,Math.abs(u)%4==0?CHISELED_QUARTZ_BLOCK:STRIPPED_OAK_LOG);
+        }
     }
 
     private static void anchor(Stonework a,boolean north){
@@ -193,6 +231,10 @@ final class SeaGates {
         a.box(10,24,-5,23,24,5,POLISHED_DIORITE);
         a.box(24,21,-2,30,24,2,AIR);
         a.box(23,20,-2,30,20,2,PALE);
+        // Shift the load to the far shoulder around the stair opening.
+        a.post(24,35,5,43,STRIPPED_DARK_OAK_LOG);
+        a.put(24,43,5,GOLD);
+        a.corbel(24,39,4,DARK_OAK_STAIRS,SOUTH);
         for(int u=0;u<=3;u++)for(int v=-2;v<=2;v++){
             a.post(26-u,20,v,20+u,ASHLAR);
             a.stair(26-u,21+u,v,STONE_BRICK_STAIRS,WEST);

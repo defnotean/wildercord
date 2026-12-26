@@ -81,6 +81,13 @@ public final class FolkPortrait {
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             snap=resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+            if(citizen.atOars() && citizen.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.Boat b){
+                // The paddle phase is in radians. Sample one whole reach
+                // and drive per revolution, including interpolated frames.
+                float stroke=b.getRowingTime(0,partial)/(Mth.PI*2F);
+                snap=new Frame(snap.role,"",snap.scale*.91F,b.getYRot(partial),snap.age,"row",
+                    stroke,1,0,"bedside",snap.palette,null);
+            }
             long event=citizen.spectator();
             if(event!=0){
                 float t=entity.level().getGameTime()-(event>>>2)+partial;
@@ -259,8 +266,8 @@ public final class FolkPortrait {
         stack.pushPose();
         try{
             // InventoryScreen sets bodyRot after extracting entity data.
-            // Only sleepers have a separate yaw fixed by the pillow.
-            float bearing="sleep".equals(s.gesture)?s.yaw:v.bodyRot;
+            // The bed and the boat both set their passenger's bearing.
+            float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)?s.yaw:v.bodyRot;
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);

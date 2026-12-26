@@ -85,6 +85,14 @@ final class CityDressTest {
             String prefix="animation."+id+".";
             for(var name:List.of("idle","work","greet","talk","walk","hush","gasp","cheer"))assertTrue(clips.has(prefix+name),id);
             assertEquals(CityDress.seconds(role),clips.getAsJsonObject(prefix+"work").get("animation_length").getAsFloat(),.001F,id);
+            if(role==Archetype.FISHMONGER_SAILOR){
+                var clip=clips.getAsJsonObject(prefix+"row");
+                assertTrue(clip.get("loop").getAsBoolean());
+                assertEquals(1F,clip.get("animation_length").getAsFloat(),.001F,id);
+                var joints=clip.getAsJsonObject("bones");
+                for(String b:List.of("leg_right","shin_left","body","head","fore_right","fore_left","root"))
+                    assertTrue(joints.has(b),b);
+            }
             if(role==Archetype.CARPENTER_MASON)
                 assertEquals(.8F,clips.getAsJsonObject(prefix+"repair").get("animation_length").getAsFloat(),.001F,id);
         }

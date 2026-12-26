@@ -41,9 +41,9 @@ public final class FishingWalkTest extends FleetWalk {
     @Override protected void record(){
         place("fishers",541,-288,810,-109,this::basin);
         server(()->walk(-1));
-        view("north",668,32,-108,688,16,-204);
+        view("north",652,37,-141,688,14,-200);
         loaded(635,27,-164);
-        view("shore",705,21,-107,717,16,-220);
+        view("shore",699,18,-145,717,16,-220);
         view("jars",614,7,-134,638,13,-173);
         view("fish",737,6,-139,716,11,-187);
         view("crew",688,5,-165,680,5,-188);
@@ -54,14 +54,14 @@ public final class FishingWalkTest extends FleetWalk {
         view("lanes",705,8,-211,651,9,-192);
         view("home",593,8,-159,581,11,-189);
         time(18000);
-        view("lights",720,14,-115,698,11,-204);
+        view("lights",703,18,-142,698,11,-204);
         time(3400);
         place("tenders",541,109,810,288,this::basin);
         server(()->walk(1));
-        view("south",671,27,109,682,14,208);
+        view("south",650,34,140,676,14,208);
         loaded(685,25,161);
         view("works",697,36,118,663,20,242);
-        view("library",763,9,134,782,13,183);
+        view("ruby",763,9,134,782,13,183);
         view("home",629,8,143,612,13,201);
         view("yards",699,5,188,679,12,159);
         view("boat",731,7,169,719,10,183);

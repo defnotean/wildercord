@@ -534,7 +534,35 @@ def sailor(v=0):
     m.turn(a,'head',{.21:(1,39,2),.37:(-4,31,4),.61:(4,-6,7),.86:(-4,16,1)})
     m.turn(a,'body',{.23:(5,-6,-2),.49:(3,16,-7),.78:(-2,-3,-4)})
     say(a)
+    p.bend_knees()
+    rowing(p,m)
     return finish(p,m,a)
+
+
+def rowing(p,m):
+    """One full circuit, sampled at the boat's actual paddle angle.
+    Feet brace in the hull. Reach at the catch, drive at the shoulders,
+    then bring the hands in on the return. No pack or wares at the oars.
+    """
+    a=p.rig.clip('row',1,True)
+    sway=-1 if p.fold%2 else 1
+    a.move('root',{0:(0,-3.4,.32),.21:(0,-3.8,-.1),.56:(0,-3.46,.24),
+                   .77:(0,-3.64,.46),1:(0,-3.4,.32)})
+    m.turn(a,'body',{0:(-3,0,0),.19:(-13,2*sway,0),.32:(-12,0,2*sway),
+                     .55:(6,-3*sway,-sway),.72:(11,-sway,0),.88:(6,2*sway,0),1:(-3,0,0)})
+    m.turn(a,'head',{0:(-4,2*sway,0),.29:(8,-sway,0),.45:(2,4*sway,-1),
+                     .7:(-9,0,1),.91:(-7,sway,0),1:(-4,2*sway,0)})
+    m.turn(a,'hem',{0:(58,0,0),.3:(63,0,0),.71:(54,0,0),1:(58,0,0)})
+    for i,suffix in ((-1,'left'),(1,'right')):
+        lead=i*sway
+        m.turn(a,'leg_'+suffix,{0:(84+lead*3,-i*13,2*i),1:(84+lead*3,-i*13,2*i)})
+        m.turn(a,'shin_'+suffix,{0:(-81,0,0),1:(-81,0,0)})
+        m.turn(a,'foot_'+suffix,{0:(5,0,0),1:(5,0,0)})
+        ready=hold(7,57,out=27)
+        m.arms(a,i,{0:ready,.14:hold(26,35,out=28),.28:hold(32,17,out=26),
+                    .41:hold(19,27,out=27),.62:hold(-18,56,out=36),
+                    .74:hold(-27,81,out=34),.86:hold(-21,84,out=29),1:ready})
+    # Blink and look around on the slower base clock, not on every stroke.
 
 
 def scholar(v=1):

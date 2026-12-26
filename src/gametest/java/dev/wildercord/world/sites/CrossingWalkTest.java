@@ -137,7 +137,14 @@ public final class CrossingWalkTest extends FleetWalk {
             boolean riding=client.computeOnClient(mc->mc.player.getVehicle() instanceof Boat b &&
                 b.getControllingPassenger() instanceof OathholdCitizen c && c.atOars() && b.getPaddleState(0));
             if(riding)samples++;
-            if(riding && (t==0 || t==120 || t==210 || t==270 || t==360 || t==450 || t==540)){
+            if(t==0 || t==120 || t==210 || t==300 || t==420){
+                float angle=switch(t){case 0 -> -68;case 120,300 -> 44;case 420 -> -75;default -> 0;};
+                client.runOnClient(mc->{
+                    mc.player.setYRot((side==1?180:0)+angle);
+                    mc.player.setXRot(7);
+                });
+            }
+            if(riding && (t==60 || t==90 || t==150 || t==210 || t==270 || t==360 || t==450 || t==540)){
                 client.takeScreenshot(TestScreenshotOptions.of("build_ferry_"+(side>0?"hol":"senn")+t).disableCounterPrefix());
             }
         }
@@ -157,7 +164,8 @@ public final class CrossingWalkTest extends FleetWalk {
         view("arch",921,7,115,962,26,125);
         view("outside",1008,13,129,960,20,120);
         view("signal",939,36,119,960,37,103);
-        view("desk",961,27,116,962,25,122);
+        view("desk",960,27,113,961,26,121);
+        view("shelves",958,27,118,963,26,120);
         view("gallery",965,38,-146,956,38,-139);
         time(18000);
         view("afterdark",905,9,-120,962,26,-120);
