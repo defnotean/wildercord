@@ -15,6 +15,7 @@ import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Sends wandering caravans to travellers out in the overworld. See {@link CaravanRules}. */
 public final class Caravans {
@@ -38,6 +39,12 @@ public final class Caravans {
 
 	/** Makes camp near {@code player}; returns the caravaneer, or null with nowhere to stand or another caravan close by. */
 	public static WayfarerKeeper send(ServerLevel level, ServerPlayer player) {
+		return send(level, player, pos -> true);
+	}
+
+	/** Signals from a tower can impose a limit relative to the foot of
+	 * that particular tower. Ordinary wandering camps keep their range. */
+	public static WayfarerKeeper send(ServerLevel level, ServerPlayer player, Predicate<BlockPos> camp) {
 		double apart = CaravanRules.APART * CaravanRules.APART;
 		if (!level.getEntitiesOfClass(WayfarerKeeper.class, player.getBoundingBox().inflate(CaravanRules.APART),
 			k -> k.role() == WayfarerKeeper.Role.CARAVANEER && k.distanceToSqr(player) < apart).isEmpty()) return null;
@@ -48,13 +55,14 @@ public final class Caravans {
 			BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * distance, player.getY(), player.getZ() + Math.sin(angle) * distance);
 			if (!level.isPositionEntityTicking(column)) continue;
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+			if (!camp.test(ground)) continue;
 			if (!level.getFluidState(ground).isEmpty() || !level.getFluidState(ground.below()).isEmpty()) continue;
 			WayfarerKeeper keeper = Town.KEEPER.create(level, EntitySpawnReason.EVENT);
 			if (keeper == null) return null;
 			keeper.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360, 0);
 			if (!level.noCollision(keeper)) continue;
 			keeper.setRole(WayfarerKeeper.Role.CARAVANEER);
-			level.addFreshEntity(keeper);
+			if (!level.addFreshEntity(keeper)) continue;
 			for (int i = 0; i < CaravanRules.LLAMAS; i++) {
 				TraderLlama llama = EntityTypes.TRADER_LLAMA.create(level, EntitySpawnReason.EVENT);
 				if (llama == null) continue;

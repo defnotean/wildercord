@@ -35,6 +35,11 @@ public final class WatchCall {
         return traders && lit && now>=next;
     }
 
+    static boolean visibleBank(int fireY,int feetY){
+        int road=fireY-18;
+        return Math.abs(road-feetY)<=12;
+    }
+
     static String request(ServerPlayer p,LivingEntity actor){
         var level=p.level();
         var pos=actor.getAttached(Data.FIRE);
@@ -48,7 +53,8 @@ public final class WatchCall {
         boolean lit=fire.is(Blocks.CAMPFIRE) && fire.getValue(CampfireBlock.LIT) && level.getBlockState(pos.below()).is(Blocks.HAY_BLOCK);
         boolean traders=level.getGameRules().get(GameRules.SPAWN_WANDERING_TRADERS);
         if(!available(now,next,lit,traders))return !traders?"closed":now<next?"already":"cold";
-        var driver=Caravans.send(level,p);
+        var driver=Caravans.send(level,p,feet->visibleBank(pos.getY(),feet.getY()) &&
+            level.getBlockState(feet.below()).isFaceSturdy(level,feet.below(),net.minecraft.core.Direction.UP));
         if(driver==null)return "near";
         actor.setAttached(Data.NEXT,now+CaravanRules.STAY_TICKS);
         level.playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,2.2F,.84F);

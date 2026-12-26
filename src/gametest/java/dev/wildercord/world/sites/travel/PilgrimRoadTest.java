@@ -151,6 +151,7 @@ public final class PilgrimRoadTest extends BuildingGallery {
     }
 
     private Villager lookout;
+    private net.minecraft.world.phys.Vec3 campSite;
     private ServerPlayer user(){return level.getServer().getPlayerList().getPlayers().getFirst();}
 
     private List<WayfarerKeeper> drivers(){
@@ -161,6 +162,11 @@ public final class PilgrimRoadTest extends BuildingGallery {
     private void signal(){
         world.getServer().runCommand("gamerule spawn_wandering_traders true");
         server(()->{
+            // Complete the high test platform out to both edges of
+            // the possible camp. The gallery alone only pads 26 blocks.
+            for(int x=-41;x<=51;x++)for(int z=-41;z<=51;z++)
+                if(x< -26 || z< -26 || x>36 || z>36)
+                    level.setBlock(BlockPos.containing(pos(x,0,z)),GRASS_BLOCK.defaultBlockState(),2);
             var people=level.getEntitiesOfClass(Villager.class,new AABB(pos(0,16,0),pos(10,25,10)),
                 e->RoadHand.look(e)==RoadHand.LOOKOUT);
             check(people.size()==1,"lookout "+people.size());
@@ -192,11 +198,17 @@ public final class PilgrimRoadTest extends BuildingGallery {
             check(drivers().size()==1,"no second driver");
             var group=level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.TraderLlama.class,
                 drivers().getFirst().getBoundingBox().inflate(12));
+            campSite=drivers().getFirst().position();
+            check(Math.abs(campSite.y-pos(5,1,5).y)<1.1,"feet on the plain "+campSite);
             check(group.size()==2,"pack "+group.size());
             System.out.println("WATCH FIRE cold, called, shared lock, two pack llamas");
             user().setGameMode(GameType.SPECTATOR);
         });
         view("smoke",-6,28,-7,5,26,5);
+        // This piece faces NORTH.
+        double x=campSite.x-pos(0,0,0).x;
+        double z=pos(0,0,0).z-campSite.z;
+        view("campers",x+4,4,z-7,x,2,z);
     }
 
     private void call(String reply){
