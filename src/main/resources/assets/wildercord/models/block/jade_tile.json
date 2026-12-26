@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "wildercord:block/jade_tile",
+    "top": "wildercord:block/jade_tile_top",
+    "bottom": "wildercord:block/jade_tile_top"
+  }
+}

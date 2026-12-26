@@ -7,6 +7,12 @@
     "wildercord:arena_stone",
     "wildercord:everfrost",
     "wildercord:fulgurite",
-    "wildercord:riven_stone"
+    "wildercord:riven_stone",
+    "wildercord:cinnabar_tile",
+    "wildercord:cobalt_tile",
+    "wildercord:jade_tile",
+    "wildercord:moonpearl_tile",
+    "wildercord:stormgilt_tile",
+    "wildercord:sunleaf_tile"
   ]
 }

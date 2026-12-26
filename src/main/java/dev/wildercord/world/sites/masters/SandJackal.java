@@ -132,10 +132,12 @@ final class SandJackal {
                 p.box(x-w,y,-5-w,x+w,y,-4+w,BODY);
                 if(w>0)p.put(x,y,-6-w,y>77?BRASS:SKY);
             }
-            int x=a*4;
-            p.rib(x-a,65,-11,x+2*a,66,-10,GLOW);
-            p.rib(x-a,66,-11,x+2*a,67,-10,GOLD);
-            p.rib(x-2*a,67,-11,x+2*a,69,-8,BASALT);
+            int x=a*5;
+            p.rib(x-2*a,67,-12,x+2*a,68,-11,GLOW);
+            p.rib(x-2*a,68,-12,x+2*a,69,-11,GOLD);
+            p.rib(x-2*a,69,-12,x+2*a,70,-11,BASALT);
+            p.post(x,67,-13,68,GLOW);
+            p.rib(x-a,66,-12,x+a,66,-10,BRASS);
             p.post(a*8,57,-4,60,GOLD);
         }
         for(int j=0;j<=10;j++){
@@ -143,9 +145,11 @@ final class SandJackal {
             int z=-8-j;
             p.box(x-w,60,z,x+w,64,z,BODY);
             p.put(x,64,z,j==10?SHADE:BASALT);
-            if(j>3)p.across(x-w,61,z,x+w,SHADE);
+            if(j>3)p.across(x-w,61,z,x+w,DEEPSLATE_TILES);
+            if(j>6)for(int a:SIDES)p.put(x+a*w,62,z,BRASS);
         }
         p.box(-s*5-2,63,-19,-s*5+2,65,-17,SHADE);
-        p.put(0,70,-10,GOLD);
+        p.post(0,69,-11,71,GOLD);
+        p.put(0,70,-12,GLOW);
     }
 }

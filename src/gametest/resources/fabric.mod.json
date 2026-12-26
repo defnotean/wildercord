@@ -71,6 +71,7 @@
       "dev.wildercord.world.sites.masters.WaterGalleryTest",
       "dev.wildercord.world.sites.masters.GroveCourtGalleryTest",
       "dev.wildercord.world.sites.masters.SundialGalleryTest",
+      "dev.wildercord.world.sites.masters.CourtKilnGalleryTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

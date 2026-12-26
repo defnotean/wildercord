@@ -432,6 +432,8 @@ def main():
     technique_art.write(sys.modules[__name__])
     import blade_art  # The bonded blade: each tier's emblem, each trait's glyph, the ceremony's steps on the Blade tab.
     blade_art.write(sys.modules[__name__])
+    import court_glazes
+    court_glazes.write(sys.modules[__name__])
     import treasury_art
     treasury_art.write(sys.modules[__name__])
     import regalia_art
@@ -1091,6 +1093,8 @@ def write_lang(runes):
     import oathhold_citizens_art
     lang.update(oathhold_citizens_art.LANG)
     oathhold_citizens_art.write(sys.modules[__name__])
+    import court_glazes
+    lang.update(court_glazes.LANG)
     import folk_art, sect_text
     lang.update(sect_text.LANG)
     folk_art.write(sys.modules[__name__])
@@ -3638,9 +3642,9 @@ def write_new_content(runes):
     unlock_advancement("wildercord:training_dummy", "wildercord:twine_cord")
 
     # ---- mining
-    import residue_art
+    import residue_art, court_glazes
     write_json(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"replace": False, "values": ["wildercord:wellstone", "wildercord:fusion_altar", "wildercord:camp_pot", "wildercord:arena_stone"]
-        + residue_art.RESIDUE_PICKAXE})
+        + residue_art.RESIDUE_PICKAXE + court_glazes.PICKAXE})
     # The Wither's skulls and charge break anything not in this tag (unbreakable or not).
     write_json(RES / "data/minecraft/tags/block/wither_immune.json", {"replace": False, "values": [
         "wildercord:rune_seal", "wildercord:archive_lectern", "wildercord:dungeon_altar", "wildercord:fallen_star"]})

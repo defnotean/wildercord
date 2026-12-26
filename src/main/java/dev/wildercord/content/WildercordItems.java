@@ -84,6 +84,7 @@ public final class WildercordItems {
 				output.accept(WildercordBlocks.ARCHIVE_LECTERN);
 				output.accept(WildercordBlocks.FUSION_ALTAR);
 				output.accept(WildercordBlocks.RUNIC_HEARTH);
+				CourtGlazes.ALL.forEach(output::accept);
 				output.accept(dev.wildercord.cooking.Meals.CAMP_POT);
 				dev.wildercord.cooking.Meals.MEALS.values().forEach(output::accept);
 				output.accept(dev.wildercord.cooking.Meals.WAYFARER_SAFFRON);

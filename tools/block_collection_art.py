@@ -1,6 +1,7 @@
 """Miniature item art for placeable blocks. The original world model remains
 the fallback so the held form, placement state and hitbox stay independent."""
 import json
+import court_glazes
 from pixel_tools import (
     Tile, WHITE, INK, CLEAR, GOLD, BLUE, AZURE, ICE, VIOLET, WOOD, MOSS,
     BONE, STEEL, EBONY, FLAME, ROSE, JADE, COPPER, RED,
@@ -17,7 +18,7 @@ NAMES = set((
     'fusion_altar glowcap guild_request_board kiln_heartstone leybloom_cluster leyline_conduit listening_belfry '
     'rabbit_hole_portal reed_refuge rimescale rune_seal runic_hearth scribing_desk siren_pearl_lantern '
     'sovereign_altar survey_astrolabe trench_anvil trial_gate trial_treasury weavers_silk wellstone '
-).split())
+).split()) | court_glazes.NAMES
 
 
 def plinth(p,x,y,half,drop,mat,trim):
@@ -474,6 +475,8 @@ def monuments(p,name):
 
 def draw(name,phase=0):
     name=name.removeprefix('placed/')
+    if name in court_glazes.NAMES:
+        return court_glazes.draw(name)
     p=Tile()
     natural(p,name)
     furniture(p,name)

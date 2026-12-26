@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BTB",
+    "TDT",
+    "BTB"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "T": "minecraft:terracotta",
+    "D": "minecraft:white_dye"
+  },
+  "result": {
+    "id": "wildercord:moonpearl_tile",
+    "count": 8
+  }
+}

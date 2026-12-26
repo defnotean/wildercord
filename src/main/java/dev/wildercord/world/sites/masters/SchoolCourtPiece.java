@@ -2,7 +2,9 @@ package dev.wildercord.world.sites.masters;
 
 import dev.wildercord.world.dungeons.DungeonPiece;
 import dev.wildercord.world.dungeons.Stonework;
+import dev.wildercord.content.CourtGlazes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
@@ -23,6 +25,11 @@ import static dev.wildercord.world.sites.masters.SchoolPlan.*;
  * challenge, and independent serialized piece. All coordinates are
  * relative to the court in front of the master's seat. */
 public final class SchoolCourtPiece extends DungeonPiece {
+    @Override
+    protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox bb) {
+        super.placeBlock(level, CourtGlazes.masonry(state), x, y, z, bb);
+    }
+
     private final String school;
     private final int road;
     private final boolean lower;

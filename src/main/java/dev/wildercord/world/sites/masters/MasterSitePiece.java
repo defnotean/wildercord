@@ -2,6 +2,7 @@ package dev.wildercord.world.sites.masters;
 
 import dev.wildercord.content.RuneSealBlock;
 import dev.wildercord.world.dungeons.DungeonPiece;
+import dev.wildercord.content.CourtGlazes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -34,6 +35,11 @@ import java.util.Optional;
  * challenge its school's Master, and a reward chest of that school's pages, scrolls and runes behind a small trial.
  */
 public abstract class MasterSitePiece extends DungeonPiece {
+	@Override
+	protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox bb) {
+		super.placeBlock(level, CourtGlazes.masonry(state), x, y, z, bb);
+	}
+
 	/** Which of the two schools ({@link #schools()}) this hall keeps. */
 	protected final boolean alt;
 

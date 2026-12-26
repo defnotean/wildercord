@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BTB",
+    "TDT",
+    "BTB"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "T": "minecraft:terracotta",
+    "D": "minecraft:blue_dye"
+  },
+  "result": {
+    "id": "wildercord:cobalt_tile",
+    "count": 8
+  }
+}
