@@ -34,12 +34,23 @@ final class TournamentSeats {
             seats.add(new PlannedSpawn(-612+s*56+1,1,t*55,s==t?ALCHEMIST_HERBALIST:BLACKSMITH,4,t==1?180:0));
             seats.add(new PlannedSpawn(-612+s*53,1,t*41,s==t?TOWNSFOLK:CITY_WATCHMAN,4,s>0?90:-90));
         }
+        // Eight parties on each curved terrace. Leave a walking lane
+        // behind each group and a landing at each end of the row.
+        int[] across={13,16,21,23,28,30,35,38};
+        int[] depth={39,38,35,34,30,28,21,16};
+        Archetype[] guests={TOWNSFOLK,CLOTHIER_TAILOR,NOBLE_PATRON,SCHOLAR_SCRIBE,
+                            TOWNSFOLK,FISHMONGER_SAILOR,CARPENTER_MASON,BAKER_COOK};
+        for(int i=0;i<4;i++){
+            int dx=i==1?-1:i==3?1:0,dz=i==0?1:i==2?-1:0;
+            for(int j=0;j<across.length;j++)
+                post(seats,dx,dz,across[j],9,depth[j],guests[(j+3*i)%guests.length]);
+        }
         return List.copyOf(seats);
     }
 
     private static void post(List<PlannedSpawn> seats,int dx,int dz,int u,int y,int v,Archetype who){
         int x=dz*u+dx*v,z=dz*v-dx*u;
         float yaw=(float)Math.toDegrees(Math.atan2(x,-z));
-        seats.add(new PlannedSpawn(-612+x,y+1,z,who,y>0?3:4,yaw));
+        seats.add(new PlannedSpawn(-612+x,y+1,z,who,y==9?2:y>0?3:4,yaw));
     }
 }

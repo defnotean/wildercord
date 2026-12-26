@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.TournamentRound;
 import dev.wildercord.cast.Fx;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.Sigils;
@@ -311,6 +312,8 @@ public final class OathboundBannerMarshal extends PathfinderMob implements Enemy
 		AABB box = new AABB(position(), position()).inflate(OathboundBannerMarshalRules.DECREE_RADIUS);
 		return level.getEntitiesOfClass(LivingEntity.class, box, e ->
 			e.isAlive()
+				&& (e == this || (!entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG)
+					&& !e.entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG)))
 				&& (e == this
 					|| e instanceof FallenKnight
 					|| e instanceof OathboundBastion
@@ -385,6 +388,7 @@ public final class OathboundBannerMarshal extends PathfinderMob implements Enemy
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (TournamentRound.blocked(this, source)) return false;
 		if (amount <= 0.0F) {
 			return false;
 		}

@@ -43,6 +43,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 import java.util.Optional;
@@ -63,6 +64,10 @@ public class OathholdCitizen extends WanderingTrader {
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_WAVE_TICK =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.INT);
+
+	private static final EntityDataAccessor<Long> SPECTATOR =
+		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
+	private @Nullable Vec3 attention;
 
 	private String givenName = "Citizen";
 	private int homeX;
@@ -94,6 +99,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(DATA_SKIN_TONE, 0);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
+		builder.define(SPECTATOR, 0L);
 	}
 
 	@Override
@@ -174,9 +180,34 @@ public class OathholdCitizen extends WanderingTrader {
 		setPersistenceRequired();
 	}
 
+	/** A single packet starts the reaction, including for a late viewer.
+	 * Hands do not clap on the same frame along an entire terrace. */
+	public long spectator(){return entityData.get(SPECTATOR);}
+
+	void watchBout(Vec3 point, int beat) {
+		if (temporaryCrew || pursuitTargetId != null || repairTargetPos != null || isTrading()) return;
+		attention = point;
+		long start = level().getGameTime() + Math.floorMod(homeX * 13 + homeZ * 31 + style(), 11);
+		entityData.set(SPECTATOR, (start << 2) | beat);
+		getNavigation().stop();
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
+		if (!level().isClientSide() && attention != null) {
+			long since = level().getGameTime() - (spectator() >>> 2);
+			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
+				attention = null;
+				entityData.set(SPECTATOR, 0L);
+			} else {
+				getNavigation().stop();
+				getLookControl().setLookAt(attention.x, attention.y, attention.z, 40, 23);
+				float to = (float)Math.toDegrees(Math.atan2(getX() - attention.x, attention.z - getZ()));
+				setYRot(net.minecraft.util.Mth.rotLerp(.36F, getYRot(), to));
+				setYBodyRot(getYRot());
+			}
+		}
 		if (!level().isClientSide() && waveTick() > 0) {
 			entityData.set(DATA_WAVE_TICK, waveTick() - 1);
 		}
@@ -224,6 +255,8 @@ public class OathholdCitizen extends WanderingTrader {
 			level().playSound(null, blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}
+
+		if (TournamentPrizes.offer(server, this)) return InteractionResult.SUCCESS;
 
 		if (role == OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST || role == OathholdCitizenRules.Archetype.GUILD_MASTER) {
 			if (server.isSecondaryUseActive()) {

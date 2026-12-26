@@ -32,11 +32,14 @@ class TournamentTest {
             assertTrue(p.at(x,y,z)!=null && !p.at(x,y,z).isAir(),"ground missing "+who);
             n++;
         }
-        assertEquals(86,n);
+        assertEquals(118,n);
         clear(p,37,14,0);
         clear(p,37,14,-3);
         clear(p,-38,14,2);
         clear(p,68,0,-6);
+        clear(p,-46,0,3);
+        clear(p,46,0,-3);
+        clear(p,-3,0,-46);
     }
 
     @Test void floorAndFourFightersGates(){

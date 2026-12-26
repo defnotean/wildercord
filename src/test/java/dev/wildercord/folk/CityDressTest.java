@@ -83,7 +83,7 @@ final class CityDressTest {
             var clips=JsonParser.parseString(Files.readString(base.resolve("animations/entity/folk/"+id+".animation.json")))
                 .getAsJsonObject().getAsJsonObject("animations");
             String prefix="animation."+id+".";
-            for(var name:List.of("idle","work","greet","talk","walk"))assertTrue(clips.has(prefix+name),id);
+            for(var name:List.of("idle","work","greet","talk","walk","hush","gasp","cheer"))assertTrue(clips.has(prefix+name),id);
             assertEquals(CityDress.seconds(role),clips.getAsJsonObject(prefix+"work").get("animation_length").getAsFloat(),.001F,id);
             if(role==Archetype.CARPENTER_MASON)
                 assertEquals(.8F,clips.getAsJsonObject(prefix+"repair").get("animation_length").getAsFloat(),.001F,id);

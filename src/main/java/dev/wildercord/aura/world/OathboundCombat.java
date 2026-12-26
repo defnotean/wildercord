@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.TournamentRound;
 import dev.wildercord.compat.McEntities;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -24,6 +25,7 @@ public final class OathboundCombat {
 		LivingEntity current = self instanceof Mob mob ? mob.getTarget() : null;
 		return level.getEntitiesOfClass(LivingEntity.class, box, e ->
 				e.isAlive() && e != self && !isOathbound(e)
+						&& TournamentRound.opponent(self, e) && !TournamentRound.duelist(e)
                         && (!(e instanceof Player human) || !human.isCreative() && !human.isSpectator())
 						&& (e instanceof Player p && !p.isCreative() && !p.isSpectator()
 						|| e instanceof IronGolem

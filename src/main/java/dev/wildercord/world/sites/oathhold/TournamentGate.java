@@ -189,30 +189,38 @@ final class TournamentGate {
 
     private static void crown(Stonework p,Block field){
         for(int x=-8;x<=8;x++){
-            int top=22+profile(x,9,11);
+            int top=25+profile(x,9,12);
             p.box(x,18,59,x,top,61,field);
             p.post(x,21,62,top,field);
             p.put(x,top,63,GOLD);
         }
+        // A high half-sun clears the line of the red tents. The
+        // opaque blue face keeps the hilt legible against the sky.
         for(int j=0;j<=12;j++){
             double a=j*Math.PI/12;
-            double h=j==6?18:j%2==0?15:12;
-            ray(p,0,24,62,a,7,h-2,BRASS);
-            ray(p,0,24,63,a,7,h,GOLD);
-            p.put((int)Math.round(Math.cos(a)*h),24+(int)Math.round(Math.sin(a)*h),63,LIT);
+            double h=j==6?23:j%2==0?19:14;
+            ray(p,0,29,62,a,8,h-2,BRASS);
+            ray(p,0,29,63,a,7,h,GOLD);
+            p.put((int)Math.round(Math.cos(a)*h),29+(int)Math.round(Math.sin(a)*h),63,LIT);
         }
-        wheel(p,0,25,62,7,12,false);
+        for(int x=-9;x<=9;x++)for(int y=-9;y<=9;y++){
+            double d=Math.hypot(x,y);
+            if(d>9.5)continue;
+            p.put(x,29+y,63,d>8?BRASS:BLUE);
+            p.put(x,29+y,64,d>=8.25?GOLD:d>7.25?MID:SKY);
+        }
         for(int s:SIDES){
-            p.post(s,25,64,35,BOND);
-            p.rib(0,23,64,s*5,21,64,BRASS);
-            p.rib(0,24,65,s*5,22,65,GOLD);
-            p.put(s*4,22,66,LIT);
+            p.post(s,25,65,37,s<0?BOND:PALE);
+            p.rib(0,23,65,s*5,21,65,BRASS);
+            p.rib(0,24,66,s*5,22,66,GOLD);
+            p.post(s*5,22,66,24,GOLD);
+            p.put(s*5,24,66,LIT);
         }
-        p.post(0,23,64,38,WHITE);
-        p.post(0,22,65,35,PALE);
-        p.post(0,19,65,23,LOW);
-        p.put(0,24,66,LIT);
-        p.put(0,19,66,GOLD);
-        p.put(0,20,66,BRASS);
+        p.post(0,23,65,40,WHITE);
+        p.post(0,24,66,37,WHITE);
+        p.post(0,19,66,23,LOW);
+        p.put(0,24,67,LIT);
+        p.put(0,19,67,GOLD);
+        p.put(0,20,67,BRASS);
     }
 }

@@ -582,13 +582,14 @@ public final class OathholdLaw {
 
 		@Override
 		public void start() {
-			// Watch, don't attack.
-			mob.setTarget(null);
+			// Only a sanctioned opponent fights. Patrols still just watch.
+			mob.setTarget(TournamentRound.duelist(mob) ? candidate : null);
 			super.start();
 		}
 
 		@Override
 		public void tick() {
+			if (TournamentRound.duelist(mob)) return;
 			if (candidate != null && candidate.isAlive()) {
 				mob.getLookControl().setLookAt(candidate, 30.0F, 30.0F);
 				if (mob.distanceToSqr(candidate) > 16.0) {
@@ -641,7 +642,7 @@ public final class OathholdLaw {
 			LivingEntity best = null;
 			double bestDist = Double.MAX_VALUE;
 			for (Mob candidate : level.getEntitiesOfClass(Mob.class, box,
-					m -> m != mob && m.isAlive() && m instanceof Enemy && !isKnightEntity(m))) {
+					m -> m != mob && m.isAlive() && m instanceof Enemy && !isKnightEntity(m) && !TournamentRound.duelist(m))) {
 				if (cond.test(level, mob, candidate)) {
 					double d2 = candidate.distanceToSqr(mob);
 					if (d2 < bestDist) {

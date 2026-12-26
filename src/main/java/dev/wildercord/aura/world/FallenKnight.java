@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.TournamentRound;
 import dev.wildercord.aura.AuraRules;
 import dev.wildercord.aura.BreathingMethods;
 import dev.wildercord.cast.Targets;
@@ -184,6 +185,7 @@ public class FallenKnight extends AuraFighter implements Enemy {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (TournamentRound.blocked(this, source)) return false;
 		float through = guarded(level, source, damage);
 		if (through < 0) {
 			return false;
@@ -230,8 +232,13 @@ public class FallenKnight extends AuraFighter implements Enemy {
 
 	/** What a monster's spell may harm: players, their pets, golems and what it's hunting, never another monster. */
 	@Override
+	public boolean canAttack(LivingEntity target) {
+		return TournamentRound.opponent(this, target) && super.canAttack(target);
+	}
+
+	@Override
 	protected Predicate<Entity> mayCut() {
-		return e -> Targets.canHarm(this, e);
+		return e -> TournamentRound.opponent(this, e) && Targets.canHarm(this, e);
 	}
 
 	// ------------------------------------------------------------------ saved

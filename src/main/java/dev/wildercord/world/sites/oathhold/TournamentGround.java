@@ -27,9 +27,9 @@ final class TournamentGround {
         c.lecternBook(CENTER_X-38,15,2,EAST,"A Red Thread","Nessa, second to Blue",List.of(
             "Whoever sawed the top off my blue pole, thank you. It makes a better crutch than a standard. Meet me under the judges' box. I found the purse.",
             "Shall we split it? Half to the girl who rang early and half to the boy who lost his tooth. The two fools will probably try to give it to each other."));
-        c.spawnMob(CENTER_X-10,1,0,AuraWorld.OATHBOUND_BLADE_CHAMPION,-90.0F,true);
-        c.spawnMob(CENTER_X+10,1,0,AuraWorld.OATHBOUND_BASTION,90.0F,true);
-        c.spawnMob(CENTER_X,1,-10,AuraWorld.OATHBOUND_HALBERDIER,0.0F,true);
+        c.spawnMob(CENTER_X-46,1,3,AuraWorld.OATHBOUND_BLADE_CHAMPION,-90.0F,true);
+        c.spawnMob(CENTER_X+46,1,-3,AuraWorld.OATHBOUND_BASTION,90.0F,true);
+        c.spawnMob(CENTER_X-3,1,-46,AuraWorld.OATHBOUND_HALBERDIER,0.0F,true);
     }
 
     private static void build(Stonework p){
@@ -66,13 +66,18 @@ final class TournamentGround {
         boolean ray=r<6+spoke*13 && Math.abs(Math.sin(bearing*4))*r<3;
         Block btm=r<2?GOLD:r<4?MID:r<5?BRASS:
             r>=32?CUT_SANDSTONE:r>=31?SMOOTH_SANDSTONE:
-            r>25 && r<26?SANDSTONE:r>22 && r<25 && spoke>.98?CUT_SANDSTONE:
-            ray && r<13?spoke>.96?SMOOTH_SANDSTONE:SANDSTONE:SAND;
+            r>25 && r<26?DYED_TERRACOTTA.yellow():r>22 && r<25 && spoke>.98?BRASS:
+            ray && r<13?spoke>.96?TERRACOTTA:DYED_TERRACOTTA.yellow():SAND;
         if(a<=1 && b<=1)btm=GOLD;
         p.put(x,0,z,btm);
     }
 
     private static void stands(Stonework p,int x,int z,int n,double w,int bay){
+        if(n>=40 && n<=42 && Math.min(Math.abs(x),Math.abs(z))>10){
+            p.post(x,7,z,8,LOW);
+            p.put(x,9,z,n==40?(w>.73?BRASS:LIT):n==41?MID:PALE);
+            return;
+        }
         int y=n-31;
         if(n<36){
             p.post(x,1,z,3,n==34?LOW:MID);

@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.TournamentRound;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.Sigils;
 import dev.wildercord.cast.feel.Feels;
@@ -289,6 +290,7 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (TournamentRound.blocked(this, source)) return false;
 		if (amount <= 0.0F) {
 			return false;
 		}

@@ -80,6 +80,7 @@ def citizen(i,v,*,brow=1,smile=1,age=False,width=1,shirt=L,boots=U,hair='short',
              smile=smile,face=7*i+v,dyes={k:m[1][0] for k,m in swatches.items()})
     p.swatches=swatches
     p.trade=i
+    p.fold=v
     p.cut=v
     h=p.head
     p.locks(-1 if alt else 1)
@@ -122,7 +123,9 @@ def citizen(i,v,*,brow=1,smile=1,age=False,width=1,shirt=L,boots=U,hair='short',
 
 
 def finish(p,m,a):
+    from folk_gallery import gallery
     m.soften(a)
+    gallery(p,m)
     if p.trade==10:
         # The repair crews swing exactly on the live work timer.
         a=m.work(.8,'repair')
@@ -215,8 +218,7 @@ def desk(v=1):
                  .39:hold(52,58,21,reach=39,swing=7),.44:hold(54,61,27,reach=41,swing=11),
                  .62:hold(48,61,27,reach=34,swing=4),.76:hold(24,68,5,reach=13)})
     m.turn(a,'head',{.19:(-18,-23,4),.41:(-19,-9,1),.56:(-16,-16,5),.7:(-18,3,7),.86:(9,15,3)})
-    m.soften(a)
-    return p
+    return finish(p,m,a)
 
 
 def master(v=0):

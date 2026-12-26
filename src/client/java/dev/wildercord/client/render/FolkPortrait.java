@@ -81,6 +81,19 @@ public final class FolkPortrait {
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             snap=resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+            long event=citizen.spectator();
+            if(event!=0){
+                float t=entity.level().getGameTime()-(event>>>2)+partial;
+                if(t>=0 && t<60){
+                    String clip=switch((int)(event&3)){
+                        case 1 -> "hush";
+                        case 2 -> "gasp";
+                        default -> "cheer";
+                    };
+                    float w=Mth.clamp(Math.min(t,60-t)*.2F,0,1);
+                    snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,clip,t/20,w,.34F,"unarmed",snap.palette,null);
+                }
+            }
         }else{
             var local=LocalFolk.look(entity);
             var visitor=HarborPerson.look(entity);

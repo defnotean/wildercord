@@ -30,13 +30,17 @@ public final class TournamentWalkTest extends OathholdWalk {
             route.steps(cx+i,0,0);
             route.steps(cx,0,i);
         }
+        for(int q:new int[]{-1,1})for(int t:new int[]{-1,1}){
+            route.steps(cx+11*q,9,40*t);
+            route.steps(cx+40*q,9,11*t);
+        }
         int far=0,people=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(p.lx()-cx)>72 || Math.abs(p.lz())>72)continue;
             far=Math.max(far,route.steps(p.lx(),p.ly()-1,p.lz()));
             people++;
         }
-        check(people==86,"planned tournament "+people);
+        check(people==118,"planned tournament "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(cx-76,0,-80),pos(cx+76,35,80))).size();
         check(n>=people,"residents "+n+" / "+people);
         for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){
@@ -75,9 +79,9 @@ public final class TournamentWalkTest extends OathholdWalk {
         ring("old",66,50,64,0,10,0);
         ring("arena",91,86,81,0,13,0);
         ring("silk",54,68,72,0,9,0);
-        ring("street",106,7,41,52,14,15);
-        ring("east",102,11,2,60,19,0);
-        ring("sun",88,6,-6,60,22,0);
+        ring("street",83,9,54,52,16,15);
+        ring("east",107,13,2,60,23,0);
+        ring("sun",93,6,-6,60,23,0);
         ring("parade",71,3,1,45,5,0);
         ring("watch",78,5,22,64,9,12);
         ring("forge",77,4,24,66,3,24);
@@ -85,7 +89,7 @@ public final class TournamentWalkTest extends OathholdWalk {
         ring("tent",55,4,46,56,3,58);
         ring("practice",48,5,32,55,3,36);
         ring("gallery",47,5,7,43,5,23);
-        ring("work",41,3,23,46,3,23);
+        ring("work",49,4,26,42,3,23);
         ring("gold",56,3,0,30,3,0);
         ring("into",39,3,-1,-6,4,0);
         ring("fight",25,3,9,-22,7,-3);
@@ -95,6 +99,8 @@ public final class TournamentWalkTest extends OathholdWalk {
         ring("roof",-7,67,0,0,0,0);
         ring("flight",29,3,9,42,14,9);
         ring("fans",45,19,2,34,15,0);
+        ring("row",-26,13,-27,-16,11,-38);
+        ring("stepside",26,3,0,35,12,21);
         ring("box",41,17,1,36,15,-2);
         ring("crest",41,17,0,-36,14,0);
         ring("upper",48,19,1,52,24,10);

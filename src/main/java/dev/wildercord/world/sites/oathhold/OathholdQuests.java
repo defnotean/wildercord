@@ -7,10 +7,6 @@ import dev.wildercord.ServerState;
 import dev.wildercord.Wildercord;
 import dev.wildercord.aura.world.AuraWorld;
 import dev.wildercord.aura.world.FallenKnight;
-import dev.wildercord.aura.world.OathboundBannerMarshal;
-import dev.wildercord.aura.world.OathboundBastion;
-import dev.wildercord.aura.world.OathboundBladeChampion;
-import dev.wildercord.aura.world.OathboundHalberdier;
 import dev.wildercord.cast.DungeonBoss;
 import dev.wildercord.content.WildercordItems;
 import dev.wildercord.cooking.Meals;
@@ -129,6 +125,7 @@ public final class OathholdQuests {
 	private static final Map<UUID, Long> LAST_WORK_TICK = new HashMap<>();
 
 	public static void init() {
+		TournamentRound.init();
 		ServerState.forgetOnDisconnect(CHORE_SPOTS);
 		ServerState.resetOnStop(CHORE_SPOTS);
 		ServerState.forgetOnDisconnect(LAST_WORK_TICK);
@@ -241,6 +238,7 @@ public final class OathholdQuests {
 			return;
 		}
 		clearChoreSpots(player);
+		TournamentRound.dismiss(player);
 		player.setAttached(PROFILE, prof.withJob(Optional.empty()));
 		player.sendSystemMessage(Component.literal("[Guild] Request abandoned.").withStyle(ChatFormatting.GRAY));
 	}
@@ -415,17 +413,35 @@ public final class OathholdQuests {
 		if (!OathholdQuestRules.JobCategory.ARENA_BOUT.id.equals(job.category()) || job.progress() >= job.needed()) {
 			return false;
 		}
+		boolean ring = Laurel.sand(job);
+		if (ring && !TournamentRound.onSand(player, job)) {
+			player.sendSystemMessage(Component.literal(OathholdLaw.isWanted(player)
+				? "Settle with the Watch before entering the ring."
+				: "Step onto the sand inside the pale circle at (" + job.destX() + ", " + job.destZ() + "). Listen for three bells.")
+				.withStyle(ChatFormatting.YELLOW));
+			return true;
+		}
+		if (ring) anchorPos = new BlockPos(job.destX(), job.originY() + 1, job.destZ());
 		String cTag = challengerTag(player.getUUID());
 		var existing = level.getEntitiesOfClass(Mob.class, new AABB(anchorPos).inflate(96.0),
 			m -> m.isAlive() && m.entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG) && m.entityTags().contains(cTag));
-		if (!existing.isEmpty()) {
-			player.sendSystemMessage(Component.literal("[Colosseum] Defeat your active Arena opponent first!").withStyle(ChatFormatting.YELLOW));
+		if (ring) {
+			// Older promoters sent opponents into the street. Retire
+			// those unbound challengers when their owner returns.
+			for (var previous : existing) {
+				if (!TournamentRound.matches(previous, player, job)) previous.discard();
+			}
+		}
+		if (existing.stream().anyMatch(m -> !m.isRemoved())) {
+			// The automatic position check also comes through here once a second.
+			// Reserve chat for a change of state.
 			return true;
 		}
 
 		Mob duelist = createArenaDuelist(level, job.targetKey());
 		if (duelist == null) return false;
-		BlockPos spawnAt = anchorPos;
+		BlockPos spawnAt = ring ? TournamentRound.startPoint(player, job, duelist) : anchorPos;
+		if (spawnAt == null) return false;
 		duelist.snapTo(spawnAt.getX() + 0.5, spawnAt.getY(), spawnAt.getZ() + 0.5, 0.0F, 0.0F);
 		duelist.addTag(OathholdLaw.ARENA_DUELIST_TAG);
 		duelist.addTag(cTag);
@@ -433,8 +449,15 @@ public final class OathholdQuests {
 			.withStyle(ChatFormatting.GOLD));
 		duelist.setCustomNameVisible(true);
 		duelist.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnAt), EntitySpawnReason.EVENT, null);
+		Laurel prize = Laurel.forTarget(job.targetKey());
+		if (ring && prize != null) {
+			TournamentRound.call(duelist, job, player, prize);
+			if (!level.addFreshEntity(duelist)) return false;
+			TournamentRound.open(level, job, player, prize);
+			return true;
+		}
 		duelist.setTarget(player);
-		level.addFreshEntity(duelist);
+		if (!level.addFreshEntity(duelist)) return false;
 		level.playSound(null, spawnAt, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.75F, 1.15F);
 		player.sendSystemMessage(Component.literal("[Colosseum] Let the sanctioned bout begin! Defeat "
 			+ duelist.getType().getDescription().getString() + "!").withStyle(ChatFormatting.GOLD));
@@ -461,9 +484,9 @@ public final class OathholdQuests {
 		ActiveJob job = prof.activeJob().get();
 
 		if (OathholdQuestRules.JobCategory.ARENA_BOUT.id.equals(job.category())) {
-			if (victim.entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG)
-					&& victim.entityTags().contains(challengerTag(killer.getUUID()))) {
+			if (TournamentRound.matches(victim, killer, job)) {
 				completeJob(killer, prof, job.withProgress(job.needed()));
+				TournamentRound.celebrate(killer, job);
 			}
 			return;
 		}
@@ -522,7 +545,9 @@ public final class OathholdQuests {
 			ActiveJob job = prof.activeJob().get();
 			double dx = player.getX() - job.destX();
 			double dz = player.getZ() - job.destZ();
-			if (OathholdQuestRules.JobCategory.ARENA_BOUT.id.equals(job.category()) && dx * dx + dz * dz <= 22.0 * 22.0) {
+			if (OathholdQuestRules.JobCategory.ARENA_BOUT.id.equals(job.category()) && (Laurel.sand(job)
+					? TournamentRound.onSand(player, job)
+					: dx * dx + dz * dz <= 22.0 * 22.0)) {
 				tryStartArenaBout(player, (ServerLevel) player.level(), new BlockPos(job.destX(), (int) player.getY(), job.destZ()));
 			}
 		}
@@ -630,7 +655,8 @@ public final class OathholdQuests {
 						+ "Law Status: " + (OathholdJustice.isImprisoned(p)
 							? "IMPRISONED (" + Math.max(1L, (OathholdJustice.remainingSentenceTicks(p) + 19L) / 20L) + "s remaining)"
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
-						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None"))
+						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
+						+ TournamentPrizes.status(p))
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})

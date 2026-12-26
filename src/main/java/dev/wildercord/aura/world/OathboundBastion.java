@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.TournamentRound;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.compat.McEntities;
@@ -420,6 +421,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (TournamentRound.blocked(this, source)) return false;
 		if (damage <= 0 || source.is(DamageTypes.GENERIC_KILL)) {
 			return super.hurtServer(level, source, damage);
 		}
