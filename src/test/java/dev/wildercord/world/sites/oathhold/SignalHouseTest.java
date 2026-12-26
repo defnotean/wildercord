@@ -47,6 +47,16 @@ class SignalHouseTest {
             assertTrue(hall.at(-3,i,s*10).is(LADDER));
             assertTrue(hall.at(-3,i,s*11)!=null && !hall.at(-3,i,s*11).isAir());
         }
+        for(int s:new int[]{-1,1}){
+            for(int x=12;x<=13;x++)for(int z=-8;z<=-3;z++){
+                empty(gallery,s*x,2,z);
+                empty(gallery,s*x,3,z);
+            }
+            for(int x=-5;x<=5;x++){
+                empty(hall,x,11,5*s);
+                empty(hall,x,12,5*s);
+            }
+        }
         for(var m:PierWatch.ALL){
             boolean crew=m.lx()<840;
             int x=m.lx()-(crew?766:920);

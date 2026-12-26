@@ -84,8 +84,8 @@ final class SignalHouse {
         for(int s:SIDES){
             p.lamp(0,8,2*s,2,false);
             p.lamp(9*s,8,0,2,false);
-            p.box(s<0?-5:1,11,s*3,s<0?-1:5,11,s*3,SPRUCE_PLANKS);
-            for(int i=2;i<=5;i++)p.stair(s*i,11,s*2,SPRUCE_STAIRS,s>0?SOUTH:NORTH);
+            p.box(s<0?-4:1,11,s*3,s<0?-1:4,11,s*3,SPRUCE_PLANKS);
+            for(int i=2;i<=4;i++)p.stair(s*i,11,s*2,SPRUCE_STAIRS,s>0?SOUTH:NORTH);
             for(int i=6;i<=8;i++)p.post(s*i,11,3,13,BOOKSHELF);
             p.put(s*7,12,-3,LANTERN);
             p.put(s*7,11,-3,BARREL);

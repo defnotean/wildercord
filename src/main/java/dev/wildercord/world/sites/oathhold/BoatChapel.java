@@ -71,11 +71,18 @@ final class BoatChapel {
             p.post(s*9,3,-6,7,BLUE);
             p.along(s*10,7,-7,-4,PILE);
             p.lamp(s*10,6,-4,2,false);
-            p.put(s*13,2,-6,MOSS_BLOCK);
-            p.put(13*s,3,-6,MOSS_BLOCK);
-            p.put(s*13,4,-6,ALLIUM);
-            p.put(s*12,2,-6,MOSS_BLOCK);
-            p.put(s*12,3,-6,POPPY);
+            // Leave two clear turns into the reading room from the
+            // old quay. Cut through its continuous rail at both ends.
+            for(int k=12;k<=13;k++){
+                int x=k*s;
+                p.along(x,1,-6,-3,SPRUCE_PLANKS);
+                p.box(x,2,-6,x,4,-3,AIR);
+            }
+            p.put(s*11,2,-6,MOSS_BLOCK);
+            p.put(s*11,3,-6,MOSS_BLOCK);
+            p.put(s*11,4,-6,ALLIUM);
+            p.put(s*11,2,-5,MOSS_BLOCK);
+            p.put(s*11,3,-5,POPPY);
             p.put(s*4,2,-11,BARREL);
             p.put(s*4,3,-11,LANTERN);
             p.put(s*7,2,-10,BOOKSHELF);
