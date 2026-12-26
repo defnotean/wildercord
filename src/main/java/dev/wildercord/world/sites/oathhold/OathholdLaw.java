@@ -174,6 +174,7 @@ public final class OathholdLaw {
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> PENDING_CITIES.clear());
 
 		ServerTickEvents.END_SERVER_TICK.register(OathholdLaw::flushPendingCities);
+		ServerTickEvents.END_SERVER_TICK.register(Spray::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(OathholdJustice::allowDamage);
 
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {

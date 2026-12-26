@@ -114,4 +114,57 @@ final class FlowerStalls {
         }
         if(kind==2)p.put(2,1,0,AIR);
     }
+
+    static void shade(Stonework p,boolean east){
+        for(int i=-83;i<=83;i++){
+            boolean tower=Math.abs(i+(east?16:-16))<=13 || Math.abs(i)>79;
+            int end=tower?28:33;
+            p.along(i,0,28,end,PALE);
+            if(tower || Math.abs(i)<=8)continue;
+            for(int v=31;v<=end;v++){
+                p.put(i,0,v,GRASS_BLOCK);
+                int k=OathholdOrigin.hash(i,53,v);
+                if(v!=31 || k<17)p.leaf(i,1,v,k<45?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
+                else p.put(i,1,v,k<40?AZURE_BLUET:k<70?ALLIUM:WHITE_TULIP);
+            }
+            if(i%5==0)p.leaf(i,2,32,FLOWERING_AZALEA_LEAVES);
+        }
+        for(int s:SIDES){
+            for(int j:new int[]{39,57,73}){
+                int x=s*j;
+                for(int r:SIDES){
+                    for(int v:new int[]{29,33}){
+                        p.post(x+5*r,1,v,6,STRIPPED_DARK_OAK_LOG);
+                        p.put(x+5*r,1,v,LOW);
+                        p.put(x+5*r,5,v,GOLD);
+                    }
+                    p.along(x+5*r,6,29,33,DARK_OAK_PLANKS);
+                    p.put(x+5*r,2,28,CHISELED_QUARTZ_BLOCK);
+                    p.put(x+5*r,1,28,LOW);
+                    p.put(x+5*r,3,28,LANTERN);
+                    for(int i=2;i<=4;i++)p.stair(x+i*r,1,30,SPRUCE_STAIRS,SOUTH);
+                    p.lamp(x+r*3,5,29,2,false);
+                }
+                p.across(x-6,6,29,x+6,SPRUCE_PLANKS);
+                p.across(x-6,6,33,x+6,SPRUCE_PLANKS);
+                p.across(x-1,1,30,x+1,SPRUCE_PLANKS);
+                p.put(x,2,30,POTTED_ALLIUM);
+                for(int i=-6;i<=6;i++){
+                    int k=OathholdOrigin.hash(i,82,x);
+                    if(i%2==0)p.along(x+i,7,29,33,SPRUCE_PLANKS);
+                    for(int v=29;v<=33;v++)if((v+i)%2==0 || k<72 || v==29 || v==33)
+                        p.leaf(x+i,7,v,k<35?CHERRY_LEAVES:FLOWERING_AZALEA_LEAVES);
+                    for(int j1=0;j1<=k%3;j1++)p.leaf(x+i,7-j1,28,k<35?CHERRY_LEAVES:AZALEA_LEAVES);
+                    if(k<32)p.put(x+i,6-k%3,28,HANGING_ROOTS);
+                }
+            }
+        }
+        for(int s:SIDES){
+            for(int i=2;i<=6;i++)p.stair(i*s,1,31,CHERRY_STAIRS,SOUTH);
+            p.post(7*s,1,31,2,BOND);
+            p.put(7*s,3,31,LANTERN);
+        }
+        p.across(-1,1,31,1,CHERRY_PLANKS);
+        p.put(0,2,31,CAKE);
+    }
 }

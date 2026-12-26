@@ -55,6 +55,10 @@ class PalaceFallsTest {
         assertTrue(OathholdPopulation.sampleAllPlannedCitizens().containsAll(WaterStair.ALL));
         for(var q:WaterStair.values()){
             var p=PalaceFalls.plan(q);
+            for(int s:new int[]{-1,1})for(int a:new int[]{39,57,73}){
+                for(int u=a-4;u<=a+4;u++)clear(p,q.x(29)-q.x(0),0,q.z(u*s)+128);
+                assertTrue(p.at(q.x(30)-q.x(0),1,q.z((a+2)*s)+128).is(SPRUCE_STAIRS));
+            }
             for(int v=24;v<=27;v++)for(int u=-83;u<=83;u++)clear(p,q.x(v)-q.x(0),0,q.z(u)+128);
             for(int s:new int[]{-1,1}){
                 int y=0;
