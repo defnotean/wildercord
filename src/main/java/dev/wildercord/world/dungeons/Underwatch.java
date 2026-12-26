@@ -316,6 +316,45 @@ final class Underwatch {
                 head.put(x,3,z,SOUL_LANTERN);
             }
         }
+        // Set the back of the skull into the glacier. The throat is
+        // visible through the jaws with the open cut continuing below it.
+        for(int z=0;z<=24;z++)for(int a=-15;a<=15;a++){
+            int abs=Math.abs(a);
+            if(z>17 && abs<=10){
+                int h=12-(z-18)/2+(abs<6?1:0);
+                head.post(a,0,z,h,abs<6?BLUE_ICE:PACKED_ICE);
+                if(z==18){
+                    int d=abs*abs+(h-8)*(h-8);
+                    head.post(a,0,17,h-1,abs<5?BLUE_ICE:CLAW);
+                    if(abs<4)head.post(a,1,17,10-abs,abs==3?AQUA:RIME);
+                    if(d<50)head.put(a,6,18,HEART);
+                }
+                head.put(a,h,z,SNOWCAP);
+            }
+            if(abs<6 || z>18 || abs>13+z%3)continue;
+            head.pile(a,-2,z,BLUE_ICE);
+            head.put(a,-1,z,abs>10?SNOWCAP:(a+z)%4==1?BLUE_ICE:PACKED_ICE);
+            if(abs>=12 && (a*a+z*7)%9==1)head.put(a,0,z,SNOWCAP);
+        }
+        for(int s:new int[]{-1,1}){
+            head.rib(4*s,14,0,10*s,17,4,CLAW);
+            head.rib(5*s,15,0,10*s,18,4,PACKED_ICE);
+            head.rib(5*s,18,3,10*s,21,7,BLUE_ICE);
+            for(int i=0;i<4;i++){
+                int x=(6+i)*s,y=16+i/2,z=3+i/2;
+                head.post(x,y,z-1,y+1,i==1?JADE:HEART);
+                head.post(x,y,z-2,y+1,i==1?JADE:AQUA);
+                head.put(x,y+2,z-2,BLUE_ICE);
+                head.put(x,y+3,z-2,SNOWCAP);
+                head.put(x,y-1,z-1,PACKED_ICE);
+            }
+            for(int z=0;z<=13;z++){
+                int h=1+z/3+(z%3==1?1:0);
+                head.post(11*s,-1,z,h,BLUE_ICE);
+                head.post(12*s,-1,z,h-1,PACKED_ICE);
+                head.put(11*s,h,z,SNOWCAP);
+            }
+        }
         for(int i=0;i<6;i++){
             int z=10+i*2;
             int h=22-Math.max(0,z-15);
@@ -328,6 +367,20 @@ final class Underwatch {
         for(int z=25;z<=32;z++){
             p.put(20,9,z,z%3==0?HEART:RIME);
             p.put(20,10,z,BLUE_ICE);
+        }
+        for(int[] pos:GlacierDenPiece.PILLARS){
+            int x=pos[0],z=pos[1];
+            p.put(x,10,z,HEART);
+            p.put(x,7,z,VEIN);
+            p.put(x,6,z,RIME);
+            p.put(x,5,z,VEIN);
+        }
+        for(int x:new int[]{16,24}){
+            p.put(x,10,57,HEART);
+            p.post(x,11,57,14,BLUE_ICE);
+            p.put(x,9,57,RIME);
+            p.put(x,8,57,DIORITE_WALL);
+            p.put(x,9,58,PACKED_ICE);
         }
         for(int j=0;j<16;j++){
             double a=j*Math.PI/8;
@@ -452,14 +505,21 @@ final class Underwatch {
             q.put(x+4*s,39,4,LIGHTNING_ROD.waxed().exposed());
             q.put(-3+s,28,-7,INK);
             q.put(-3+s,29,-7,REED);
+            q.rib(x-s,31,-7,x+s,32,-6,JADE);
+            q.post(x,29,-7,30,OIL);
+            q.post(x+s,29,-7,30,STAINED_GLASS.yellow());
+            q.post(x-s,29,-7,30,INK);
+            q.put(x,28,-7,JADE);
+            q.rib(x+2*s,32,-3,x+5*s,31,4,REED);
             int fang=-3+s*3;
             q.post(fang,20,-5,25,GILT);
             q.post(fang,21,-4,25,OIL);
             q.post(fang,22,-6,25,OCHRE);
             q.post(fang,18,-4,21,MILK);
             q.post(fang,16,-3,18,BONE_BLOCK);
-            q.put(fang,15,-3,DIORITE_WALL);
-            q.put(fang,14,-3,END_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.EndRodBlock.FACING,DOWN));
+            q.put(fang,16,-2,BONE_BLOCK);
+            q.put(fang,15,-2,DIORITE_WALL);
+            q.put(fang,14,-2,END_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.EndRodBlock.FACING,DOWN));
             q.rib(2+4*s,25,1,2+3*s,22,-1,RUSSET);
             // Approach. Pairs of stone cobras along the lower parapet.
             int u=s*17;
@@ -483,7 +543,18 @@ final class Underwatch {
             q.leaf(u,19,-1,AZALEA_LEAVES);
         }
         // The glow through the pool is the same gold as the fangs.
-        // Nothing solid is added to the water ring or the island.
+        // Fireflies inside the roots stay flush with the ground.
+        for(int i=0;i<6;i++){
+            double t=i*Math.PI/3+.4;
+            int x=24+(int)Math.round(Math.cos(t)*4);
+            int z=41+(int)Math.round(Math.sin(t)*4);
+            p.put(x,4,z,i%2==0?SHROOMLIGHT:VERDANT_FROGLIGHT);
+            p.put(24+(int)Math.round(Math.cos(t)),7+(i%3),41+(int)Math.round(Math.sin(t)),SHROOMLIGHT);
+        }
+        p.put(25,3,35,VERDANT_FROGLIGHT);
+        p.put(23,3,35,VERDANT_FROGLIGHT);
+        p.put(24,7,14,SHROOMLIGHT);
+        p.put(25,7,18,SHROOMLIGHT);
         for(int i=0;i<12;i++){
             double t=i*Math.PI/6;
             int x=24+(int)Math.round(11*Math.sin(t)),z=41+(int)Math.round(11*Math.cos(t));
