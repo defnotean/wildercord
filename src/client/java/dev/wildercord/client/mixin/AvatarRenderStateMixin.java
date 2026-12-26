@@ -7,7 +7,10 @@ import org.spongepowered.asm.mixin.Unique;
 
 /** Carries a player's casting pose from the renderer to the model. */
 @Mixin(AvatarRenderState.class)
-public abstract class AvatarRenderStateMixin implements CastingPose {
+public abstract class AvatarRenderStateMixin implements CastingPose, dev.wildercord.client.oathhold.KitePose.Access {
+	@Unique private dev.wildercord.client.oathhold.KitePose wildercord$line;
+	@Override public dev.wildercord.client.oathhold.KitePose wildercord$kite() { return wildercord$line; }
+	@Override public void wildercord$kite(dev.wildercord.client.oathhold.KitePose pose) { wildercord$line = pose; }
 	@Unique
 	private String wildercord$shape = "";
 	@Unique

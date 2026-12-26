@@ -34,22 +34,34 @@ final class ChalkWings {
     }
     private static void face(FairPaint d,boolean joke,boolean slate,double pen){
         int color=slate?MILK:joke?GOLD:INK;
-        int ink=slate?MILK:INK;
+        int ink=slate || joke?MILK:INK;
         for(int s:SIDES){
             int wing=slate?SKY:joke?0x5ad6e7:MILK;
-            for(int i=0;i<4;i++){
+            if(joke){
+                // Four spread fingertips over the brow and a sideways thumb at
+                // the moustache turn the portrait into Tob's hand puppet.
+                for(int j=0;j<2;j++){
+                    double x=(.135+j*.269)*s,h=1.39-.242*j+(s>0?.06:0);
+                    path(d,ink,pen,x-.104,.58,x-.106,h-.098,x-.039,h,x+.044,h,x+.1,h-.098,x+.114,.578);
+                }
+                if(s<0)path(d,ink,pen,-.567,.218,-.916,.047,-1.16,.109,-1.24,.043,-1.141,-.131,
+                    -.926,-.279,-.534,-.35);
+                path(d,wing,pen,1.22*s,.389,1.548*s,.552);
+                path(d,wing,pen,1.39*s,.123,1.894*s,.192);
+                path(d,wing,pen,1.312*s,-.269,1.647*s,-.37);
+            }else for(int i=0;i<4;i++){
                 double y=.374-i*.141,x=1.826-.138*i;
                 path(d,wing,pen,.643*s,y-.18,x*s,y+.321,(x-.221)*s,y-.026,.641*s,y-.341);
             }
             path(d,color,pen,s*.085,.672,s*.418,.563,s*.619,.291,s*.655,.037,
                 s*.501,-.387,s*.295,-.604,0,-.657);
-            for(int i=0;i<=2;i++){
+            if(!joke)for(int i=0;i<=2;i++){
                 double x=s*(.047+.134*i);
                 path(d,color,pen,x,.601-.07*i,x+.137*s,.901-.064*i,x+.227*s,.703-.065*i);
             }
             path(d,ink,pen*1.14,.367*s,.105,.292*s,.205,.218*s,.207,.121*s,.135);
             path(d,ink,pen*1.68,.0,-.154,.229*s,-.182,.456*s,-.239,.718*s,-.229,.829*s,-.096);
-            if(s<0)path(d,BLUSH,pen*1.36,-.726,-.39,-.867,-.317,-.822,-.206);
+            if(s<0 && !joke)path(d,BLUSH,pen*1.36,-.726,-.39,-.867,-.317,-.822,-.206);
             path(d,slate?BLUSH:MILK,pen,s*.183,-.34,0,-.451);
         }
         path(d,ink,pen,.062,.123,.061,.031,-.043,-.048,.127,-.067);
@@ -61,9 +73,11 @@ final class ChalkWings {
         double z=8.487+progress*(5.157+.809*cos(t*.8));
         var anchor=d.pos(-12.624,17.981,8);
         d.push(x,y,z).yaw(PI+.33*cos(t*.613)).lean(.188*sin(t)).tip(.257+.145*sin(t*.587));
-        d.thread(anchor,d.pos(0,0,.1),.028,MILK);
         double amount=.32+.68*step(age,0,25);
         d.scale(amount);
+        var tie=d.pos(0,-1.244,.129);
+        d.thread(anchor,tie,.026,MILK);
+        for(int s:SIDES)d.thread(d.pos(.431*s,-.883,.081),tie,.035,GOLD);
         var top=d.pos(0,2.071,0);
         var bottom=d.pos(0,-2.271,0);
         var center=d.pos(0,0,.049);
@@ -74,7 +88,7 @@ final class ChalkWings {
             d.panel(center,edge,bottom,bottom,FairPaint.tone(tone,208));
             d.thread(edge,top,.067,GOLD);
             d.thread(edge,bottom,.064,GOLD);
-            d.thread(edge,center,.025,joke?SKY:MILK);
+            if(!joke)d.thread(edge,d.pos(s*1.601,0,.039),.025,MILK);
             var tail=bottom;
             for(int j=1;j<=13;j++){
                 double k=j/13.;

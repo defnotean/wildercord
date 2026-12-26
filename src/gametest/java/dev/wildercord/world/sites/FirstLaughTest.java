@@ -160,7 +160,7 @@ public class FirstLaughTest extends WindPeopleTest {
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().setSelectedSlot(8);
-            p.teleportTo(level,932.5,171,217.5,Set.of(),90,-24,false);
+            p.teleportTo(level,932.5,171,217.5,Set.of(),90,-9,false);
         });
         client.waitTicks(12);
         client.runOnClient(mc->mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -170,7 +170,7 @@ public class FirstLaughTest extends WindPeopleTest {
             for(int j=1;j<=22;j++){
                 client.waitTicks(3);
                 server(this::travel);
-                if(j==3 || j==6 || j==9)detail("glide"+j);
+                if(j==2 || j==4 || j==6 || j==9)detail("glide"+j);
             }
             server(()->{
                 System.out.println("CARP "+take()+" rise "+top+" range "+far+" ends "+user().position());
@@ -186,18 +186,88 @@ public class FirstLaughTest extends WindPeopleTest {
         }
     }
 
+    private void ask(String name,int index){
+        meet("Nim",take()+"_"+name+"_return");
+        pick(2);
+        if(name.equals("change"))detail("knots");
+        pick(index);
+        detail(name);
+        leave();
+    }
+
+    private CarpKite cut(){return river()?CarpKite.SUN:CarpKite.RIVER;}
+    private void recut(){
+        view("again",927.2,19,242,928,18.6,244);
+        loaded(929,22,242);
+        server(()->{
+            var p=user();
+            var bag=p.getInventory();
+            check(bag.getItem(0).isEmpty() && bag.getItem(8).is(chosen()),"in hand");
+            bag.setItem(0,bag.removeItem(8,1));
+            p.getCooldowns().addCooldown(bag.getItem(0),112);
+        });
+        ask("wait",0);
+        server(()->{
+            var p=user();
+            check(count()==1,"wait for the pull");
+            for(int i=0;i<485;i++)p.getCooldowns().tick();
+            p.getInventory().getItem(0).set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Tob"));
+        });
+        ask("name",0);
+        server(()->{
+            check(count()==1 && user().getInventory().getItem(0).getHoverName().getString().equals("Tob"),"preserve the name");
+            user().getInventory().getItem(0).remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        });
+        ask("change",0);
+        server(()->{
+            var bag=user().getInventory();
+            check(count()==0 && bag.countItem(cut())==1 && ((progress()&WAVE)!=0)!=river(),"one reel exchanged");
+            check(((progress()&JOKE)!=0)==river(),"painting unchanged");
+            bag.setItem(1,new ItemStack(Items.STRING));
+            bag.setItem(2,new ItemStack(Items.PAPER));
+        });
+        ask("have",1);
+        server(()->{
+            var bag=user().getInventory();
+            check(bag.countItem(cut())==1 && bag.countItem(Items.PAPER)==1 && bag.countItem(Items.STRING)==1,
+                "already in pack");
+            bag.removeItem(bag.findSlotMatchingItem(new ItemStack(cut())),1);
+            check(bag.countItem(cut())==0,"lost");
+            bag.getItem(2).set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("My deed"));
+        });
+        ask("deed",1);
+        server(()->{
+            var bag=user().getInventory();
+            check(bag.countItem(cut())==0 && bag.countItem(Items.STRING)==1 &&
+                bag.getItem(2).getHoverName().getString().equals("My deed"),"deed protected");
+            bag.setItem(3,new ItemStack(Items.PAPER));
+        });
+        ask("mend",1);
+        server(()->{
+            var bag=user().getInventory();
+            check(count()==0 && bag.countItem(cut())==1 && bag.countItem(Items.PAPER)==1 &&
+                bag.countItem(Items.STRING)==0 && bag.getItem(2).getHoverName().getString().equals("My deed"),
+                "one of each to mend");
+            System.out.println("CARP "+take()+" kept a name and deed, changed reels and replaced a lost kite");
+        });
+    }
+
     @Override protected void record(){
         sketch();
         silk();
         sailor();
         flightTest();
+        recut();
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var again=save.open()){
             client.waitTicks(35);
             again.getServer().runOnServer(h->{
                 level=h.overworld();
-                check(count()==1 && (progress()&GIFT)!=0 && ((progress()&JOKE)!=0)==river(),"saved picture");
+                check(count()==0 && user().getInventory().countItem(cut())==1 && ((progress()&WAVE)!=0)!=river() &&
+                    (progress()&GIFT)!=0 && ((progress()&JOKE)!=0)==river(),"saved picture and reel");
                 System.out.println("CARP "+take()+" saved the sailor's gift and decision");
             });
             client.waitFor(mc->(pages(mc.player)&GIFT)!=0,66);

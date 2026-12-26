@@ -24,6 +24,8 @@ public abstract class PlayerModelMixin {
 		if (dev.wildercord.client.MastersArtPose.apply((PlayerModel) (Object) this, state)) return;
 		CastingPose pose = (CastingPose) state;
 		PlayerModel model = (PlayerModel) (Object) this;
+		if (!pose.wildercord$charging() && pose.wildercord$progress() < 0 &&
+				dev.wildercord.client.oathhold.KitePose.apply(model, state)) return;
 		ModelPart right = model.rightArm;
 		ModelPart left = model.leftArm;
 		float pitch = model.head.xRot;

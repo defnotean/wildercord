@@ -28,16 +28,17 @@ public final class WindShow {
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         double time=level.getGameTime()%36000+partial;
         for(var player:level.players()){
+            var reel=KitePose.of(player,partial);
+            if(reel==null || player.isInvisibleTo(mc.player))continue;
             long flight=FirstLaugh.flight(player);
-            if(flight==0 || !player.isAlive() || player.isSpectator() || player.isInvisibleTo(mc.player))continue;
             double age=level.getGameTime()-abs(flight)+1+partial;
             if(age<0 || age>320)continue;
             var origin=player.getPosition(partial);
             var delta=origin.subtract(eye);
             if(delta.lengthSqr()>64*64 ||
                     !camera.cullFrustum.isVisible(player.getBoundingBox().inflate(5,6,5)))continue;
-            double height=1.57+2.86*span(age,0,12,299,320);
-            double angle=-toRadians(player.getViewYRot(partial));
+            double height=2.15+1.186*span(age,0,12,299,320);
+            double angle=-toRadians(net.minecraft.util.Mth.rotLerp(partial,player.yBodyRotO,player.yBodyRot));
             boolean close=delta.lengthSqr()<27*27;
             boolean dark=Playbill.night(level.getOverworldClockTime());
             var stack=context.poseStack();
@@ -47,7 +48,7 @@ public final class WindShow {
                 var d=new FairPaint(pose,ink);
                 d.stallLight(dark);
                 d.push(0,0,0).yaw(angle+PI);
-                CarpStreamers.carried(d,time,flight>0,height,close);
+                CarpStreamers.carried(d,time,reel,height,close);
                 d.pop();
             });
             stack.popPose();

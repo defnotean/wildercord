@@ -23,11 +23,13 @@ final class CarpStreamers {
 
     /** The silk and scales on a personal line bend just like the
      * big fish above the loft. The wind holds the head above the player. */
-    static void carried(FairPaint d,double time,boolean red,double height,boolean detailed){
-        var fish=new CarpStreamers(d,time*1.45,red,detailed,.257);
-        var grip=d.pos(.32,1.34,0);
-        double x=.407*sin(fish.phase),y=height+.218*cos(fish.phase),z=.302+.176*sin(fish.t);
-        d.push(x,y,z).yaw(-PI/2+.249*sin(fish.phase*.8)).lean(.114+.102*sin(fish.phase)).scale(fish.size);
+    static void carried(FairPaint d,double time,KitePose f,double height,boolean detailed){
+        var fish=new CarpStreamers(d,time*1.45,f.sun(),detailed,.209);
+        var grip=d.pos(f.x(),f.y(),f.z());
+        double x=.811+.281*sin(fish.phase),y=height+.125*cos(fish.phase),z=-.51+.176*sin(fish.t);
+        double arc=.361+.269*sin(fish.phase*.8);
+        d.push(x*f.side(),y,z).yaw(f.side()>0?arc-PI:-arc)
+            .lean(.083+.081*sin(fish.phase)).scale(fish.size);
         for(int s:SIDES)d.thread(grip,fish.skin(.09,s*.982,0),.017,IVORY);
         fish.paint();
         d.pop();

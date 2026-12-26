@@ -177,10 +177,10 @@ public final class FirstLaugh {
     }
     static Choice offer(DawnWitness w,int bits){
         String text=switch(w){
-            case MIRI->(bits&SEEN)!=0?"I saw the face under the boat.":"Is that your drawing?";
+            case MIRI->(bits&SEEN)!=0?"I saw the face below.":"Is that your drawing?";
             case REN->"May I try the wheel?";
-            case TOB->(bits&GIFT)!=0?"About your brother...":(bits&FLY)!=0?"See the kite? It's from Miri.":"Are you waiting for someone?";
-            case YUN->(bits&SLATE)!=0?"Miri asked me to show you.":"What's missing from your kite?";
+            case TOB->(bits&GIFT)!=0?"About your brother...":(bits&FLY)!=0?"That kite is from Miri.":"Waiting for someone?";
+            case YUN->(bits&SLATE)!=0?"Miri sent me.":"What's missing from your kite?";
             case NIM->(bits&GIFT)!=0?"Can we work on my kite?":(bits&SILK)!=0?"I have the silk.":"What's the blue spool for?";
             default->"Could you help me?";
         };
@@ -190,8 +190,8 @@ public final class FirstLaugh {
         int n=pages(p);
         if(w==NIM && (n&GIFT)!=0){
             if(route==4 || route==5)return note(CarpKite.stitch(p,route==4));
-            String want=(n&WAVE)!=0?"Trade my River Carp for a Sun Carp.":"Trade my Sun Carp for a River Carp.";
-            return two("I can cut your sail the other way, or make you another if you lost it. Give me one plain sheet of paper and one string for a new one.",want,"I lost mine. Make one.");
+            String want=(n&WAVE)!=0?"Swap for a Sun Carp.":"Swap for a River Carp.";
+            return two("I can cut your sail the other way, or make you another if you lost it. Give me one plain sheet of paper and one string for a new one.",want,"Replace a lost kite.");
         }
         if(w==REN)return note(raised(n)?"Stand under the keel and look straight up. The face right in the middle is the one the girl talks about.":w.help);
         if(w==MIRI && (n&SEEN)!=0){
@@ -209,7 +209,7 @@ public final class FirstLaugh {
                     "Here you are. Take it up both flights of stairs to Nim.");
             }
             return two("I wish I could keep a face as well as Miri can. Which part shall I paint? Orange for a climb, blue for a long crossing. Nim can change your line later.",
-                "Give him his wings. The Sun Carp.","Keep the hand trick. The River Carp.");
+                "His wings. Sun Carp.","His hand trick. River Carp.");
         }
         if(w==NIM && (n&SILK)!=0){
             if((n&FLY)!=0)return note("The ship with crossed oars. Take the quay west. He's in the blue coat, just past the guard on the gangway.");
