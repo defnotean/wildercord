@@ -38,6 +38,25 @@ class LoftPostTest {
         assertEquals(16,kinds.size());
     }
 
+    @Test void climbAndTurnOutsideTheWindow(){
+        assertEquals(new PostFlight(0,0,0),PostFlight.at(-1));
+        assertEquals(0,PostFlight.at(PostFlight.END).out(),1e-8);
+        var prev=PostFlight.at(0);
+        for(int j=1;j<396;j++){
+            double t=j*.25;
+            var at=PostFlight.at(t);
+            if(at.out()>=1.61 && at.out()<4.86){
+                assertEquals(0,at.along(),.001);
+                assertEquals(1.14,at.height(),.001);
+            }
+            assertTrue(at.out()<10 && Math.abs(at.along())<9 && at.height()<21);
+            assertTrue(Math.abs(at.out()-prev.out())<.26 && Math.abs(at.height()-prev.height())<.32
+                && Math.abs(at.along()-prev.along())<.34);
+            assertTrue(Double.isFinite(at.heading(t)) && Math.abs(at.climb(t))<=.81);
+            prev=at;
+        }
+    }
+
     @Test void fourIndependentRoundsAndFourDistinctJourneys(){
         int card=0;
         for(int ward:new int[]{3,0,2,1}){

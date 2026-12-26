@@ -44,9 +44,9 @@ public final class LoftView {
             double x=box.getX()+.5,y=box.getY(),z=box.getZ()+.5;
             double distance=eye.distanceToSqr(x,y+1,z);
             double elapsed=(spell&31)==i+1?ticks-(spell>>5)+partial:-1;
-            boolean sent=elapsed>=0 && elapsed<99;
+            boolean sent=elapsed>=0 && elapsed<dev.wildercord.world.sites.oathhold.PostFlight.END;
             if(distance>(sent?2601:729))continue;
-            var limits=sent?new AABB(x-8,y-.1,z-2,x+8,y+27,z+2):new AABB(x-1,y-.1,z-1,x+1,y+2.4,z+1);
+            var limits=sent?new AABB(x-12,y-.1,z-11,x+12,y+23,z+11):new AABB(x-1,y-.1,z-1,x+1,y+2.4,z+1);
             if(!camera.cullFrustum.isVisible(limits) || !level.hasChunkAt(box)
                 || !level.getBlockState(box).is(Blocks.DARK_OAK_SLAB)
                 || !level.getBlockState(box.below()).is(Blocks.GILDED_BLACKSTONE))continue;

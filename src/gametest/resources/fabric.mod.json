@@ -134,6 +134,7 @@
       "dev.wildercord.world.sites.OrderDrillTest",
       "dev.wildercord.world.sites.PaddockVisitTest",
       "dev.wildercord.world.sites.RoofPostTest",
+      "dev.wildercord.world.sites.PigeonWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

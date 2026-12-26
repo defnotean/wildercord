@@ -1,5 +1,6 @@
 package dev.wildercord.client.oathhold;
 
+import dev.wildercord.world.sites.oathhold.PostFlight;
 import static java.lang.Math.*;
 import static dev.wildercord.client.oathhold.FairPaint.*;
 import static dev.wildercord.client.oathhold.TurnedMetal.*;
@@ -40,21 +41,20 @@ final class Pigeon {
         double sweep=sin((t+3*i)*.063);
         double flap=cos((flight-5)*.919);
         double wish=span(flight,-.01,2,3,6);
-        double leave=step(flight,3,16),home=step(flight,76,94);
-        double side=-5.95*(leave-home);
-        double elevation=1.14*span(flight,2,7,89,96)+22*span(flight,15,41,53,77)+air*.061*flap;
-        double w=step(flight,26,64);
-        double face=-PI*.5+PI*w;
+        var arc=PostFlight.at(flight);
+        double face=arc.heading(flight);
         double lift=ward==3?(.61+.39*sweep):j==1?.62*preen:0;
         double body=.07*sin(.083*t+i)+.15*focus+.21*call;
         double takeoff=span(flight,3,7,12,21);
         double land=span(flight,80,87,91,97);
-        d.push(side,elevation,0).yaw((1-air)*(-.18+.13*sweep+.049*j)+air*face);
+        d.push(-arc.out(),arc.height()+air*.056*flap,arc.along())
+            .yaw((1-air)*(-.18+.13*sweep+.049*j)+air*face)
+            .lean(air*.48*sin((flight-21)*.111)*span(flight,13,25,63,76));
         d.scale((.98+.026*j)/18.4);
         for(int s:SIDES)foot(d,b,s,tuck,s==1?lift:0);
         double head=1.48*sin(t*.23)*call;
-        d.push(.36*preen,2.42-.86*wish+body,0)
-            .tip(.06+.12*peck+.12*wish-.21*call+.43*tuck-.27*takeoff-.39*land)
+        d.push(.36*preen,2.74-.86*wish+body,0)
+            .tip(.06+.12*peck+.12*wish-.21*call+.45*tuck-.26*takeoff-.43*land-air*arc.climb(flight))
             .lean(.081*preen-.044*lift);
         tail(d,b,ward,j,t,tuck,preen);
         chest(d,b,ward,j);
@@ -65,21 +65,21 @@ final class Pigeon {
         }
         // Keep a pale paper capsule under the near wing. A wax dot
         // appears on the brass ring after the reader has made a copy.
-        d.push(4.46,1.05,-2.15).tip(.12);
-        d.box(0,0,0,1.22,1.29,4.83,BONE);
-        d.box(0,.21,0,1.41,.66,4.72,CREAM);
-        d.box(0,0,0,1.58,1.49,.99,GOLD);
-        d.box(0,0,2.47,.74,.81,.12,OXIDE);
-        d.box(0,0,2.56,.43,.47,.14,CREAM);
-        d.box(.83,0,0,.18,.91,.8,solved?0x38ca91:seen?RED:CANDLE);
+        d.push(4.51,1.24,-1.38).tip(.127);
+        d.box(0,0,0,1.47,1.57,5.22,BONE);
+        d.box(0,.21,0,1.66,.91,5.14,CREAM);
+        d.box(0,0,0,1.82,1.72,1.08,GOLD);
+        d.box(0,0,2.63,.97,.91,.12,OXIDE);
+        d.box(0,0,2.72,.57,.55,.14,CREAM);
+        d.box(.95,0,0,.18,.91,.8,solved?0x38ca91:seen?RED:CANDLE);
         d.pop();
         double look=.29*sin(t*.061+i)+.86*preen*(j%2==0?1:-1);
         // Pigeons follow a visitor with the nearer eye, not the beak.
-        double sideEye=yaw-(yaw<0?-1:1)*.96;
+        double sideEye=yaw-.84*tanh(3.1*yaw);
         look+=focus*(sideEye-.77*look);
-        d.push(0,12.13+head*.28-2.28*peck,4.82+1.47*peck+head*(.26+.12*j))
+        d.push(0,11.68+head*.28-2.28*peck,4.82+1.47*peck+head*(.26+.12*j))
             .tip(.06+.77*peck+.13*preen-.14*call-.31*tuck)
-            .yaw(look*(1-tuck)).lean(.118*sin(t*.114)+.091*focus);
+            .yaw(look*(1-tuck)).lean(.118*sin(t*.114)+.055*focus);
         face(d,b,ward,j,blink,call*(.44+.56*abs(sin(cycle*.34))));
         d.pop();
         d.pop();
@@ -87,14 +87,14 @@ final class Pigeon {
     }
 
     private static void foot(FairPaint d,Coat b,int s,double tuck,double lift){
-        d.push(2.07*s,2.9,-.34*s).tip(.84*tuck-.67*lift);
+        d.push(2.32*s,2.9,-.41*s).tip(.84*tuck-.67*lift);
         d.box(0,-1.15,.08,.67,2.2,.65,b.feet);
         d.box(0,-1.22,0,.88,.45,.88,s<0?GOLD:b.sash);
-        d.box(0,-2.42,.3,1.11,.69,1.26,b.feet);
+        d.box(0,-2.42,.3,1.27,.81,1.37,b.feet);
         for(int n=-1;n<=1;n++){
             d.push(0,-2.61,.67).yaw(.51*n);
-            double size=n==0?1.97:1.41;
-            d.box(0,0,size/2,.51,.49,size,b.feet);
+            double size=n==0?2.29:1.74;
+            d.box(0,0,size/2,.58,.54,size,b.feet);
             d.box(0,-.05,size,.39,.35,.56,CREAM);
             d.pop();
         }
@@ -117,6 +117,16 @@ final class Pigeon {
             }
         }
         d.box(0,.15,.18,6.78,4.14,5.14,brighten(b.crown,10));
+        for(int s:SIDES){
+            d.push(2.86*s,1.84,-.34).tip(.29).lean(-s*.72);
+            d.box(0,0,0,1.31,1.47,4.67,b.crown);
+            d.box(.39*s,-.21,-1.68,.97,1.11,2.38,brighten(b.crown,24));
+            d.pop();
+            d.push(3.13*s,.27,-1.98).tip(.18);
+            d.box(0,0,0,1.29,2.81,2.71,tone(b.crown,234));
+            d.box(-s*.71,-.31,-1.14,1.67,2.92,1.89,tone(b.crown,223));
+            d.pop();
+        }
         d.box(0,2.39,-.23,5.54,1.44,5.68,b.crown);
         d.box(0,-1,-2.29,5.88,4.87,3.16,tone(b.crown,219));
         d.box(0,2.99,-.56,4.03,.74,3.77,brighten(b.crown,33));
@@ -131,11 +141,11 @@ final class Pigeon {
                 d.box(0,0,0,.81,1.31,3.13,r==0 && (ward==2||j==2)?b.stripe:tone(b.crown,215-r*12));
                 d.pop();
             }
-            d.push(2.99*s,.53,2.39).yaw(s*.69);
+            d.push(2.88*s,.53,2.34).yaw(-s*.658);
             d.box(.07*s,0,0,.71,2.73,2.72,b.crown);
             d.box(.25*s,0,0,.63,2.37,2.46,tone(b.crown,96));
             d.box(.52*s,0,.15,.45,2.09,1.92,b.eye);
-            d.box(.71*s,.14,.27,.31,1.49,1.48,INK);
+            d.box(.71*s,.14,.27,.31,1.41,1.44,INK);
             d.box(.92*s,.53,.61,.16,.56,.54,BRIGHT);
             d.box(.94*s,-.51,-.07,.13,.28,.24,CANDLE);
             if(blink>.001)d.box(1.06*s,1.23-1.13*blink,.09,.33,2.38*blink,2.44,b.crown);
@@ -174,9 +184,12 @@ final class Pigeon {
     }
 
     private static void chest(FairPaint d,Coat b,int ward,int j){
-        d.box(0,4.28,-.44,8.01,7.61,11.6,b.chest);
+        d.box(0,4.53,-.44,8.01,6.74,11.6,b.chest);
         d.box(0,4.78,-.55,9.22,5.91,9.29,b.back);
-        d.box(0,1.19,.46,6.71,2.21,9.71,tone(b.chest,224));
+        d.box(0,1.57,.23,6.11,2.21,8.41,tone(b.chest,224));
+        for(int i=0;i<4;i++){
+            d.box(0,.63+.55*i,2.94+i*.92,5.57+i*.41,1.41,2.12,brighten(b.chest,6*i));
+        }
         d.box(0,4.68,4.23,7.67,6.18,4.63,b.chest);
         d.box(0,5.44,5.56,6.26,4.91,3.28,b.chest);
         d.box(0,3.78,-5.27,6.44,5.54,5.39,b.back);
@@ -284,7 +297,7 @@ final class Pigeon {
         }
         d.push(.41*s,-.31,-4.6).tip(.14+power*(.31-.46*flap)).yaw(.21*s*power);
         for(int i=0;i<6;i++){
-            double h=8.42-.78*i+power*3.41;
+            double h=8.99-.78*i+power*3.41;
             d.push(.48*s-.13*s*i,1.44-.56*i,-.31).tip((2-i)*(.061+.116*reach));
             int color=i%2==0?b.wing:tone(b.wing,208);
             d.box(0,0,-h*.49,1.34,.95,h,color);
