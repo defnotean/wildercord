@@ -30,6 +30,9 @@ public final class OceanViewsTest extends BuildingGallery {
     }
 
     @Override protected void record(){
+        // Exterior cutaways. Hold fluid simulation still so individual
+        // waterlogged ropes and beams don't generate waterfalls in air.
+        server(()->level.getServer().tickRateManager().setFrozen(true));
         mount("sunkengalleon",new SunkenGalleonPiece(0,0,0,SOUTH),3);
         server(()->{
             block(28,4,7,CHEST);block(15,4,5,BARREL);block(16,4,9,BARREL);
@@ -41,6 +44,7 @@ public final class OceanViewsTest extends BuildingGallery {
             for(int i=0;i<3;i++)for(int z:new int[]{5,9})block(31+i,11+i,z,SPRUCE_STAIRS);
             for(int x=21;x<=22;x++)for(int y=4;y<=10;y++)block(x,y,7,WATER);
             block(12,23,7,OCHRE_FROGLIGHT);block(23,27,7,OCHRE_FROGLIGHT);block(35,25,7,OCHRE_FROGLIGHT);
+            cutaway();
         });
         view("face",10,18,-30,23,13,7);
         view("shoulder",-17,32,-20,22,13,7);
@@ -49,6 +53,7 @@ public final class OceanViewsTest extends BuildingGallery {
         mount("abyssalcitadel",new AbyssalCitadelPiece(0,0,0,WEST),3);
         server(()->{
             court();
+            cutaway();
         });
         view("face",60,14,32,28,13,32);
         view("shoulder",83,49,-23,31,9,32);
@@ -57,6 +62,7 @@ public final class OceanViewsTest extends BuildingGallery {
         mount("kelpspirewatchtower",new KelpSpireWatchtowerPiece(0,0,0,EAST,38),3);
         server(()->{
             tower();
+            cutaway();
         });
         view("face",4,20,-47,7,23,7);
         view("shoulder",40,53,-38,7,23,7);
@@ -65,6 +71,7 @@ public final class OceanViewsTest extends BuildingGallery {
         mount("hydrothermalforge",new HydrothermalForgePiece(0,0,0,NORTH),3);
         server(()->{
             forge();
+            cutaway();
         });
         view("face",17,7,45,13,10,13);
         view("shoulder",-11,32,36,13,9,13);
@@ -73,6 +80,7 @@ public final class OceanViewsTest extends BuildingGallery {
         mount("coraldomesanctuary",new CoralDomeSanctuaryPiece(0,0,0,SOUTH),3);
         server(()->{
             pearl();
+            cutaway();
         });
         view("face",21,6,-26,24,8,24);
         view("shoulder",55,36,-18,24,8,24);
@@ -83,8 +91,20 @@ public final class OceanViewsTest extends BuildingGallery {
         depth=27;
         mount("wetjaw",new AbyssalCitadelPiece(0,0,0,EAST),3);
         server(this::court);
-        view("teeth",47,9,35,29,12,32);
-        view("altar",39,10,37,49,6,32);
+        server(()->level.getServer().tickRateManager().setFrozen(false));
+        view("teeth",56,11,33,30,13,32);
+        view("gate",43,7,32,29,10,32);
+        view("altar",41,10,42,47,6,32);
+
+        depth=26;
+        mount("wetship",new SunkenGalleonPiece(0,0,0,WEST),3);
+        view("sail",2,15,-3,18,18,6);
+        view("cabin",34,12.2,7,41,11.4,7);
+        view("hold",21,6,7,28,4,7);
+        server(()->{
+            for(int y=4;y<=11;y++)block(22,y,7,WATER);
+            block(28,4,7,CHEST);block(41,11,9,CHEST);
+        });
 
         depth=18;
         mount("wetforge",new HydrothermalForgePiece(0,0,0,SOUTH),3);
@@ -113,10 +133,26 @@ public final class OceanViewsTest extends BuildingGallery {
         System.out.println("DRY AIR READINGS "+inspected);
     }
 
+    /** Isolated silhouette study after checking the original blocks.
+     * Every wet camera is a separate placement with the water intact. */
+    private void cutaway(){
+        check(depth==0,"attempted to drain a working test");
+        var area=piece.getBoundingBox();
+        for(var pos:BlockPos.betweenClosed(new BlockPos(area.minX(),area.minY(),area.minZ()),new BlockPos(area.maxX(),area.maxY(),area.maxZ()))){
+            var state=level.getBlockState(pos);
+            if(state.is(WATER))level.setBlock(pos,AIR.defaultBlockState(),18);
+        }
+    }
+
     private int depth;
     private int inspected;
     @Override protected void terrain(BoundingBox bounds,int grade,Block floor){
-        super.terrain(bounds,grade,floor);
+        for(int x=bounds.minX()-26;x<=bounds.maxX()+26;x++)for(int z=bounds.minZ()-26;z<=bounds.maxZ()+26;z++){
+            level.setBlock(new BlockPos(x,grade-1,z),SMOOTH_SANDSTONE.defaultBlockState(),18);
+            level.setBlock(new BlockPos(x,grade,z),floor.defaultBlockState(),18);
+        }
+        for(int x=bounds.minX();x<=bounds.maxX();x++)for(int z=bounds.minZ();z<=bounds.maxZ();z++)
+            for(int y=2;y<=4;y++)level.setBlock(new BlockPos(x,grade-y,z),STONE.defaultBlockState(),18);
         if(depth==0)return;
         int x0=bounds.minX()-5,x1=bounds.maxX()+5,z0=bounds.minZ()-5,z1=bounds.maxZ()+5;
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
@@ -219,12 +255,12 @@ public final class OceanViewsTest extends BuildingGallery {
             var b=up?pos(6,4.2,7):pos(8,29.4,7);
             p.teleportTo(level,b.x,b.y,b.z,java.util.Set.<Relative>of(),0,0,false);
         });
-        client.waitTicks(84);
+        client.waitTicks(up?94:110);
         server(()->{
             var p=level.getServer().getPlayerList().getPlayers().getFirst();
             double h=p.getY()-pos(0,0,0).y;
             System.out.println("BUBBLE LIFT up="+up+" height="+h);
-            check(p.isAlive() && (up?h>=28:h<=6),"bubble ride "+up+" ended at "+h);
+            check(p.isAlive() && (up?h>=28:h<=4.5),"bubble ride "+up+" ended at "+h);
             p.setGameMode(GameType.SPECTATOR);
         });
     }
