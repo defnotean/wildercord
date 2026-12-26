@@ -56,11 +56,11 @@ final class ScoutLegendChecks {
 			== LoreQuestRules.UNKNOWN, "The next chapter is hidden until the watchtower is found");
 
 		world.getServer().runOnServer(s -> visit(s.getPlayerList().getPlayers().getFirst(),
-			new WatchtowerPiece(64, 80, 64, Direction.NORTH), TravelSites.TOWER, 5, 5, 3));
+			new WatchtowerPiece(64, 80, 64, Direction.NORTH), TravelSites.TOWER, 5, 5, "travel_watch", 4));
 		await(c, world, "last_cairn", LoreQuestRules.DONE);
 		await(c, world, "road_before_roads", LoreQuestRules.ACTIVE);
 		world.getServer().runOnServer(s -> visit(s.getPlayerList().getPlayers().getFirst(),
-			new StandingStonesPiece(128, 80, 64, Direction.NORTH), TravelSites.STONES, 8, 8, 5));
+			new StandingStonesPiece(128, 80, 64, Direction.NORTH), TravelSites.STONES, 8, 8, "travel_first_roads", 5));
 		await(c, world, "road_before_roads", LoreQuestRules.DONE);
 		await(c, world, "oath_at_rest", LoreQuestRules.ACTIVE);
 
@@ -118,7 +118,7 @@ final class ScoutLegendChecks {
 	}
 
 	/** Build the real piece, retain its authored book, and register its structure start as generation does. */
-	private static void visit(ServerPlayer player, DungeonPiece piece, String id, int localX, int localZ, int pages) {
+	private static void visit(ServerPlayer player, DungeonPiece piece, String id, int localX, int localZ, String stem, int pages) {
 		ServerLevel level = player.level();
 		BoundingBox box = piece.getBoundingBox();
 		boolean book = false;
@@ -129,11 +129,17 @@ final class ScoutLegendChecks {
 			for (var entity : level.getChunk(x, z).getBlockEntities().values()) {
 				if (box.isInside(entity.getBlockPos()) && entity instanceof LecternBlockEntity lectern && lectern.hasBook()) {
 					var content = lectern.getBook().get(DataComponents.WRITTEN_BOOK_CONTENT);
-					if (content != null && content.pages().size() == pages) book = true;
+					if (content == null || content.pages().size() != pages) continue;
+					for (int i = 0; i < pages; i++) {
+						String key = "book.wildercord." + stem + "." + (i + 1);
+						check(content.pages().get(i).raw().equals(net.minecraft.network.chat.Component.translatable(key)),
+							id + " expected " + key + " at page " + (i + 1));
+					}
+					book = true;
 				}
 			}
 		}
-		check(book, id + " contains the new authored history page");
+		check(book, id + " has the complete book including its history");
 		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
 			.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE, Wildercord.id(id)));
 		ChunkPos origin = new ChunkPos(box.minX() >> 4, box.minZ() >> 4);

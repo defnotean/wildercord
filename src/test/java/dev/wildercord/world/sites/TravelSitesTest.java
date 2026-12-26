@@ -28,6 +28,17 @@ class TravelSitesTest {
 	}
 
 	@Test
+	void theWatchKeepsBothTheScoutHistoryAndCaravanDirections() throws Exception {
+		var lang = json(LANG);
+		assertEquals(4, TravelSites.BOOKS.get("travel_watch"));
+		assertEquals(5, TravelSites.BOOKS.get("travel_first_roads"));
+		assertTrue(lang.get("book.wildercord.travel_watch.3").getAsString().contains("Marchkeepers"));
+		var beacon = lang.get("book.wildercord.travel_watch.4").getAsString();
+		assertTrue(beacon.contains("caravan") && beacon.contains("feather"));
+		assertTrue(lang.get("book.wildercord.travel_first_roads.5").getAsString().contains("Last Oath"));
+	}
+
+	@Test
 	void everySiteHasItsData() throws Exception {
 		assertEquals(8, TravelSites.IDS.size());
 		JsonObject lang = json(LANG);
