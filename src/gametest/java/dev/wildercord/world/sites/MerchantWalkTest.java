@@ -55,11 +55,11 @@ public final class MerchantWalkTest extends OathholdWalk {
         view("outside",-40,29,132,-83,20,75);
         loaded(-84,39,114);
         view("swords",-85,23,155,-84,20,114);
-        view("banners",-93,7,148,-85,10,112);
+        view("banners",-106,6,134,-84,13,112);
         view("bank",-120,14,134,-75,9,96);
         view("rope",-102,3,114,-84,5,114);
         view("arch",-87,3,114,-83,2,110);
-        view("pavement",-38,3,114,-85,3,114);
+        view("pavement",-57,3,114,-85,3,114);
         view("ice",-52,3,108,-55,3,99);
         view("herbs",-71,3,106,-70,3,98);
         view("fruit",-104,3,106,-106,3,99);
@@ -67,7 +67,7 @@ public final class MerchantWalkTest extends OathholdWalk {
         view("jewels",-105,3,123,-106,3,130);
         view("cloth",-58,4,119,-54,3,128);
         view("gate",-26,16,70,-56,16,66);
-        view("hall",-82,24,125,-84,20,66);
+        view("hall",-116,23,125,-92,18,66);
         view("copper",-47,58,105,-85,18,64);
         view("bays",-53,4,91,-94,7,83);
         view("aisle",-57,4,74,-103,8,68);
@@ -79,7 +79,7 @@ public final class MerchantWalkTest extends OathholdWalk {
         time(18000);
         view("wreath",-84,21,84,-84,22,114);
         view("supper",-95,5,114,-109,5,101);
-        view("moon",-61,18,149,-84,19,104);
+        view("moon",-64,18,143,-84,19,112);
         view("lamps",-37,12,67,-84,17,64);
         view("last",-101,4,74,-80,5,68);
     }

@@ -50,8 +50,13 @@ final class GrandBazaar {
             for(int i=0;i<3;i++){
                 int a=shops[i],b=shops[i+1],m=(a+b)/2;
                 for(int x=a+1;x<b;x++){
-                    int h=12+Math.abs(x-m)*Math.abs(x-m)/20;
+                    int h=12+Math.min(2,(x-m)*(x-m)/22);
                     p.put(x,h,z,OathholdStreetscape.chainAxis(Direction.Axis.X));
+                    int far=Math.abs(x-m)+1;
+                    if(12+Math.min(2,far*far/22)>h){
+                        p.put(x,h+1,z,BRASS);
+                        p.put(x,h,z,GOLD);
+                    }
                     int k=(x-a)/3;
                     if(x==m)p.lamp(x,h-1,z,1,false);
                     else if(k%2==1 && x<b-2)p.post(x,h-1-(x%3==0?1:0),z,h-1,
@@ -178,9 +183,12 @@ final class GrandBazaar {
         for(int s:SIDES){
             var a=p.facade(5*s,0,0,s>0?EAST:WEST);
             mould(a,0,1,1,3,3,3,BOND);
+            a.put(0,7,1,LIT);
+            a.put(0,8,1,GOLD);
             for(int t:SIDES){
                 a.post(t*4,1,1,7,QUARTZ_PILLAR);
                 a.put(t*4,2,1,GOLD);
+                a.put(t*4,4,1,LIT);
                 a.put(t*4,7,1,GOLD);
                 a.put(t*4,10,1,CHISELED_QUARTZ_BLOCK);
                 a.put(t*4,11,1,LANTERN);
