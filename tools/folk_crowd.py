@@ -130,7 +130,7 @@ def artisan(v=1):
     for j in range(5):
         p.skirt.box(L,2.16+.91*(j%2),5.57+j*.76,-4.37,.82,.59,.47,rz=16)
     hammer(p.grip[1],X,Y,.91)
-    m=Motion(p,hold(7,24,-116,out=16,roll=-11),hold(19,54,16,reach=31,out=21),
+    m=Motion(p,hold(10,24,-108,out=17,roll=-14),hold(19,54,16,reach=31,out=21),
              look=(-2,-6,5),torso=(0,13,1),greet='nod',phase=.34)
     a=m.work(TIME[10])
     m.arms(a,1,{.18:hold(19,29,-73,out=24),.32:hold(34,69,-13,out=23),

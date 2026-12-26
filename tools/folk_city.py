@@ -405,25 +405,25 @@ def baker(v=1):
         a.box('straw',5.54+s*.96,13.54,-3.09,.37,6.44,.38,rz=-s*11)
         a.box('ochre',5.62+s*1.34,15.74,-3.14,.83,2.83,.76,rz=-s*11)
     # Basket has its own channel. Keep it between both wrists on a walk.
-    a=p.body.joint('loaves',0,16.66,-8)
-    basket(a,0,16.7,-8,10.31)
+    a=p.body.joint('loaves',0,15.48,-7.35)
+    basket(a,0,15.52,-7.35,10.31)
     for j in range(3):
         x=(j-1)*3.41
-        y=21.38+(j%2)*1.16
-        a.box('ochre',x,y,-7.06,2.79,8.53,3.31,rx=14,rz=-x*5)
-        a.box('straw',x*1.29,y+4.04,-6.34,2.43,1.71,2.76,rx=22,rz=-x*5)
+        y=19.44+(j%2)*.63
+        a.box('ochre',x,y,-6.41,2.79,6.82,3.31,rx=14,rz=-x*5)
+        a.box('straw',x*1.29,y+3.19,-5.86,2.43,1.71,2.76,rx=22,rz=-x*5)
         for k in [-1,0,1]:
-            a.box(L,x+k*x*.17,y+1.43*k,-8.63+k*.36,2.29,.57,.73,rz=23)
-    a.box('straw',0,20.81,-9.73,8.62,3.44,3.46)
-    for j in range(4):a.box(L,-3.09+j*2.01,21.21,-11.36,.69,2.32,.58,rz=-26)
+            a.box(L,x+k*x*.17,y+1.16*k,-7.98+k*.36,2.29,.57,.73,rz=23)
+    a.box('straw',0,19.22,-9.08,8.62,3.44,3.46)
+    for j in range(4):a.box(L,-3.09+j*2.01,19.62,-10.71,.69,2.32,.58,rz=-26)
     p.motion.append(('loaves',(1,1,1.1),.14))
-    m=Motion(p,hold(24,47,-8,reach=3),hold(24,47,-8,reach=3),free=0,
+    m=Motion(p,hold(17,42,-8,reach=3),hold(17,42,-8,reach=3),free=0,
              greet='nod',step=16,torso=(1,-9,-1),look=(7,11,4),phase=.32)
     a=m.work(TIME[4])
     for s in S:
-        m.arms(a,s,{.19:hold(31,44,-9,reach=6),.4:hold(33,52,-11,reach=4),
-                    .61:hold(37,42,-14,reach=4),.78:hold(26,52,-7,reach=7)})
-    m.turn(a,'loaves',{.17:(0,.44,-.72),.4:(0,1.8,-1.24),.61:(0,1.41,-1.67),.78:(0,.5,-.32)},True)
+        m.arms(a,s,{.19:hold(21,42,-9,reach=6),.4:hold(25,47,-11,reach=4),
+                    .61:hold(28,39,-14,reach=4),.78:hold(20,45,-7,reach=7)})
+    m.turn(a,'loaves',{.17:(0,.44,-.72),.4:(0,1.51,-1.24),.61:(0,1.16,-1.67),.78:(0,.5,-.32)},True)
     m.turn(a,'body',{.17:(-4,17,-2),.42:(2,14,-7),.65:(-1,-21,-4),.79:(-4,-28,2)})
     m.turn(a,'head',{.14:(-6,17,5),.36:(8,19,6),.66:(7,-15,9),.83:(-6,-4,6)})
     return finish(p,m,a)
