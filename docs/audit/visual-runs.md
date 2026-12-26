@@ -407,3 +407,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `cdb0439c981583bed663e0dc3c158a5249fc9e41` | shipyard-walk | failed | 145 | `97f2083d-3710-4c3b-ba46-7a59520580dc` |
 | `07b1a2fcbb50d08eebc3284182863a5e2cdac07b` | shipyard-walk | passed | 145 | `2d9a83b6-0faa-42d5-b64f-f775e9a948c4` |
 | `07b1a2fcbb50d08eebc3284182863a5e2cdac07b` | quay-walk | passed | 197 | `25aef10d-f5fb-4d0c-96ff-4e39414a38fb` |
+| `89c04e2eb75bbacea3815fd6f1e2fbbfcc32fcfa` | harbor-trades | passed | 146 | `f5a2c9ac-72e5-4e31-8926-bf8e29103f03` |
+| `89c04e2eb75bbacea3815fd6f1e2fbbfcc32fcfa` | quay-walk | passed | 192 | `f5976567-980a-4c9b-a5cf-785dbb6edc85` |
