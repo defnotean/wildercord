@@ -58,6 +58,7 @@ class LaneTradeTest {
                 assertTrue(p.at(s,1,0).is(CHISELED_TUFF_BRICKS));
                 assertTrue(p.at(0,1,0).is(RoyalMasonry.BRASS));
                 assertTrue(p.at(s,1,3*s).is(trade.ward()==1?QUARTZ_SLAB:SPRUCE_SLAB));
+                clear(p,s*2,3,3*s);
                 for(int y=2;y<=3;y++){
                     clear(p,s,y,3*s);
                     for(int x=-1;x<=1;x++)clear(p,s,y,x);

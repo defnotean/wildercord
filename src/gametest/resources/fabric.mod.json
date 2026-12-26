@@ -137,6 +137,7 @@
       "dev.wildercord.world.sites.PigeonWalkTest",
       "dev.wildercord.world.sites.LaneWalkTest",
       "dev.wildercord.world.sites.NeighbourWalkTest",
+      "dev.wildercord.world.sites.FourWaysWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

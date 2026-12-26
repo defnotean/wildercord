@@ -767,6 +767,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.NeighbourWalkTest"]
   },
+  "four-ways": {
+    "description": "Approach four landmark crossings, follow the pavements and read the sixteen direction plates.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourWaysWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

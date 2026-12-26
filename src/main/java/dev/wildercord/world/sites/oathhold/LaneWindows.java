@@ -125,7 +125,8 @@ final class LaneWindows {
             p.put(i,5,1,b);
             p.put(i,4,1,b);
             p.put(i,4,2,b);
-            if(edge)p.put(i,3,2,BRASS);
+            // The stool raises the head half a block during the step in.
+            if(i==3)p.put(i,3,2,BRASS);
             if(edge)p.put(i,4,1,STRIPPED_SPRUCE_LOG);
         }
     }

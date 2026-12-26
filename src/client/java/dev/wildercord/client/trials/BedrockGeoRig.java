@@ -611,6 +611,10 @@ public final class BedrockGeoRig {
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
         if("kit_line".equals(carried) && (node.name.equals("carried_net") || node.name.equals("cod")))return;
+        // A fruit basket and the bread tray are attached to both arms
+        // from the torso. Put those down with the single-hand tools.
+        if(("unarmed".equals(carried) || "bedside".equals(carried))
+                && (node.name.equals("apples") || node.name.equals("loaves")))return;
         if("unarmed".equals(carried) && node.name.startsWith("grip_"))return;
         if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("pack")
                 || node.name.equals("cape") || node.name.equals("queue")))return;

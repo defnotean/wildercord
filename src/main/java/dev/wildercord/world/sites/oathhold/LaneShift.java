@@ -82,7 +82,7 @@ final class LaneShift extends Goal {
         double x=at.getX()+.5+dx,y=at.getY()+(sitting?.5:0),z=at.getZ()+.5+dz;
         if(!at.equals(target)){target=at;pathAge=0;}
         double range=hypot(x-mob.getX(),z-mob.getZ());
-        if(abs(mob.getY()-y)<.22 && range<(sitting?.224:.308)){
+        if(abs(mob.getY()-y)<.22 && range<(sitting?.195:.186)){
             mob.getNavigation().stop();
             pathAge=0;
             return true;
@@ -178,7 +178,7 @@ final class LaneShift extends Goal {
             if(state.is(Blocks.QUARTZ_SLAB) || state.is(Blocks.SPRUCE_SLAB)){
                 if(approach(seat,.269*s,0,true,pace)){
                     face(mob.getX()+4*s,mob.getY()+1.21,mob.getZ()-.23);
-                    cueNow(now,switch(l.trade().ward()){
+                    cueNow(now,t>=BACK-18?RISE:switch(l.trade().ward()){
                         case 1->READ;
                         case 2->BREAK;
                         default->SIP;
@@ -201,7 +201,7 @@ final class LaneShift extends Goal {
         }
 
         var stop=trip.spot(home,l,2,seller?-1:1);
-        if(!approach(stop,-.052*s,(seller?-1:1)*.135*s,false,pace)){
+        if(!approach(stop,-.052*s,(seller?-1:1)*.041*s,false,pace)){
             cueNow(now,trip.delivery(now,hour,mob.archetype(),false));return;
         }
         var desk=trip.spot(home,l,1,0);

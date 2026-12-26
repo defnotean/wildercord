@@ -12,8 +12,8 @@ public record LaneTrip(int x,int z,int side,boolean keeper,List<Lane> shops,int 
     public static final int OUT=298,TEA=666,BACK=982,END=1236,CYCLE=1378;
     public static final int CHANGE=64,TURNS=4;
     public enum Act {
-        REST, LOAF, WATER, LIGHT, PARCEL, COUNTER, BROWSE, CHAT, READ, SIP, SWEEP, BREAK, HANDOFF, COLLECT;
-        public boolean seated(){return this==READ || this==SIP || this==BREAK;}
+        REST, LOAF, WATER, LIGHT, PARCEL, COUNTER, BROWSE, CHAT, READ, SIP, SWEEP, BREAK, HANDOFF, COLLECT, RISE;
+        public boolean seated(){return this==READ || this==SIP || this==BREAK || this==RISE;}
     }
     private static final Act[] ACTIONS=Act.values();
     private static final Lane.Use[] STOCK=Lane.Use.values();

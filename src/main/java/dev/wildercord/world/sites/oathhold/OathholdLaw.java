@@ -226,6 +226,10 @@ public final class OathholdLaw {
 				if (result != InteractionResult.PASS) return result;
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && server.getMainHandItem().isEmpty()) {
+				if (state.is(Blocks.CHISELED_STONE_BRICKS)) {
+					var here = Whereabouts.use(server, pos);
+					if (here != InteractionResult.PASS) return here;
+				}
 				var result = StarDial.touch(server, pos);
 				if (result == InteractionResult.PASS && (state.is(Blocks.LAPIS_BLOCK) || state.is(Blocks.REDSTONE_BLOCK))) {
 					result = EarlyBell.copy(server, pos);

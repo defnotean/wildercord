@@ -64,7 +64,7 @@ public final class NeighbourWalkTest extends FleetWalk {
                     }
                 }
             }
-            if(frame!=null || action==Act.REST || age<12 || abs(me.x-x)>4.48 || abs(me.z-z)>69)continue;
+            if(frame!=null || action==Act.REST || age<12 || action==Act.RISE || abs(me.x-x)>4.48 || abs(me.z-z)>69)continue;
             boolean talks=action==Act.CHAT && age<CHANGE*TURNS;
             String name=action.name().toLowerCase(Locale.ROOT);
             if(talks){
@@ -84,12 +84,13 @@ public final class NeighbourWalkTest extends FleetWalk {
     }
 
     private void shoot(Shot p){
-        double range=p.talking?4.34:3.154,aim=p.talking?1.46:.984;
+        boolean trade=p.title.equals("handoff");
+        double range=p.talking?4.34:trade?3.217:3.154,aim=p.talking?1.46:trade?1.113:.984;
         if(p.talking)client.runOnClient(mc->{
             mc.gui.hud.getChat().clearMessages(false);
             if(mc.gui.hud.isHidden())mc.gui.hud.toggle();
         });
-        view(p.title,p.x+p.sign*range,p.y+1.397,p.z-p.sign*(p.talking?.53:1.477),p.x,p.y+aim,p.z);
+        view(p.title,p.x+p.sign*range,p.y+1.397,p.z-p.sign*(p.talking?.53:trade?.127:1.477),p.x,p.y+aim,p.z);
         if(p.talking)client.runOnClient(mc->{if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();});
     }
 

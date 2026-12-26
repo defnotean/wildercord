@@ -32,6 +32,10 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
         float t=person.level().getGameTime()-begin(data)+part;
         float seconds=t/20;
         float weight=Math.clamp(t*.163F,.12F,1);
+        if(key==RISE){
+            weight=(float)(1-step(t,0,17));
+            seconds=4.714F+t/20;
+        }
         if(key==CHAT){
             if(t<0 || t>=CHANGE*TURNS+48)return null;
             if(t>=CHANGE*TURNS){
@@ -42,6 +46,9 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
             }
         }
         String clip=switch(key){
+            case RISE->switch(craft(data).ward()){
+                case 1->"study";case 2->"lunch";default->"drink";
+            };
             case WATER->"handle";
             case LIGHT->"guide";
             case LOAF,PARCEL->"trug";
@@ -112,11 +119,11 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
                 d.pop();
             }
             case HANDOFF,COLLECT,PARCEL->{
-                d.push(0,-.113,-.039);
-                int dye=DYES[tone%6];
-                d.box(0,.129,0,.426,.259,.317,ASH);
+                d.push(0,-.082,-.113);
+                int dye=tone%2==0?0xad1532:TEAL;
+                d.box(0,.129,0,.457,.279,.336,GOLD);
                 d.box(0,.261,0,.464,.057,.334,WAX);
-                d.box(0,.139,0,.071,.331,.352,dye);
+                d.box(0,.139,0,.079,.331,.371,dye);
                 d.box(0,.139,0,.479,.328,.061,dye);
                 for(int s:new int[]{-1,1}){
                     d.push(s*.047,.331,0).lean(-s*.386);

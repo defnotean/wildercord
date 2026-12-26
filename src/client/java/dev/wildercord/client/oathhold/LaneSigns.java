@@ -63,7 +63,7 @@ final class LaneSigns {
         for(int i=-3;i<=3;i++){
             boolean edge=abs(i)==3;
             boolean stripe=cut==0?edge:cut==1?i%2==0:cut==2?i%3==0:i<0;
-            double y=edge?1.034:2.034;
+            double y=i==3?1.034:2.034;
             d.box(i,y,1.513,.998,.074,.061,GOLD);
             boolean tail=stripe && (cut&1)!=0 && !edge;
             double depth=tail?.316:.123;
