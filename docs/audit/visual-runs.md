@@ -1,6 +1,7 @@
 # Visual overhaul verification on DEFNOTEAN
 
 Each result applies to the recorded checkout. Times are rounded to whole seconds.
+For earlier receipt IDs, the [candidate map](visual-candidates.tsv) pairs each recorded commit with the branch commit that has the same verified Git tree.
 Local logs and manifests are in `artifacts/review/vps/<receipt>/`. A gallery pass
 covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for the limits of each review.
 
@@ -330,3 +331,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `9770936173fa18bc13edc5203a0622d4911963d4` | ridge-views | failed | 63 | `1ba005f2-1ee7-4f8b-8031-7b28a0f686d7` |
 | `b804f94a7e44224bdbbc376498b06e4666d81d33` | ridge-views | failed | 65 | `04b24388-31a3-4821-884f-ecb33749e0d8` |
 | `c3f7b0d4539ec9db831a763a6ce1adcedc74ff16` | ridge-views | passed | 76 | `b1d2358a-df06-4c0b-a0a1-a92214cd0230` |
+| `c7c91f46663591a8f1119c62ea4796dff53ce48d` | steel-views | passed | 80 | `43bcfa96-85c4-4bff-b434-296b798d3660` |
+| `3c71eacf5256eb633edf42cba8710be21c5c168c` | steel-views | passed | 81 | `2a05ab7f-b0bd-4f37-b6b3-e22ca0defd18` |
