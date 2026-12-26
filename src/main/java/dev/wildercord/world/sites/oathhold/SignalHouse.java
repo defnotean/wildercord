@@ -20,6 +20,11 @@ final class SignalHouse {
     static final CivicPlan PLAN=new CivicPlan(SignalHouse::build,true);
     static void place(OathholdCanvas c){
         if(!c.intersects(X-16,-18,X+16,18))return;
+        // Columns are normally placed north to south. Put both
+        // backing posts in first, so a block update from the floor
+        // above cannot detach the south ladder as it is being built.
+        for(int side:SIDES)for(int y=2;y<=11;y++)
+            c.set(X-3,y,side*11,PLAN.at(-3,y,side*11));
         PLAN.place(c,X,0,0);
         c.lecternBook(756,2,-3,EAST,"Just Before Dawn","Kit of the East Light",List.of(
             "Stand west of the signal house facing the rising sun. The two striped arms mark a boat in danger. Watch them lift in turn, then rest together. One turn is long enough to count.",
