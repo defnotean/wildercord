@@ -15,7 +15,7 @@ public class FeastReelTest extends StreetFilm {
         server(()->OathholdLaw.registerCityNow(level,0,169,0));
         time(14530);
         view("warm",0,3,694,0,7,669);
-        loaded(0,9,671);
+        loaded(0,5,668);
         roll("arrival",113,(i,t)->{
             double q=i/112.;
             angle(t,.02,3.15-.71*q,698-7*q,0,7.4-4.5*q,669);
