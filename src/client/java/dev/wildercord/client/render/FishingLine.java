@@ -65,29 +65,65 @@ final class FishingLine {
         box(cork,.6F,0,0,0,1.94F,1.37F,1.94F,0xffe94721);
         box(cork,.6F,0,-1.26F,0,1.66F,1.35F,1.66F,0xfffff5cd);
         box(cork,.6F,0,.89F,0,.65F,1.5F,.65F,0xff2a2023);
-        if(type!=0 && t>=BITE+6 && t<CAST-6){
-            float flap=Mth.sin(1.34F*t),turn=.68F*Mth.sin(.65F*t)+.17F;
-            int back=type==1?0xff936338:0xff456b68;
-            int side=type==1?0xffd8ac74:0xffe56055;
-            var body=new Vector3f(cork).add(.3F*flap,-5,0);
-            box(body,turn,0,.7F,0,2.93F,5.4F,4.61F,side);
-            box(body,turn,0,1.2F,1.8F,2.61F,5.44F,1.8F,back);
-            box(body,turn,0,1.1F,-2,2.5F,5.29F,1.19F,0xffffe2ab);
-            box(body,turn,0,-2.46F,.24F,1.87F,2.72F,2.61F,back);
-            box(body,turn,flap*1.34F,-4.17F,.34F,1.07F,1.84F,4.37F,side);
-            for(int d=-1;d<=1;d+=2){
-                box(body,turn,d*1.56F,2.19F,-.63F,.36F,.96F,.91F,0xff172028);
-                box(body,turn,d*2,-.88F,-.31F,1.11F,1.44F,1.76F,back);
-            }
+        if(type!=0 && t>=BITE+6 && t<CAST-6)catchFish(cork,t,type==1);
+    }
+
+    /** A three-link spine. Rotate about each joint, including the fork,
+     * so the tail stays attached even on the fastest part of the lift. */
+    private void catchFish(Vector3f cork,float t,boolean cod){
+        float struggle=.2F+.8F*(1-ramp(t,LAND+3,LAND+18));
+        float angle=.45F+.78F*Mth.sin(t*.33F);
+        float tilt=.16F+.5F*struggle*Mth.sin(t*.79F);
+        float spine=tilt+.56F*struggle*Mth.sin(t*.79F-.97F);
+        float wave=spine+.6F*struggle*Mth.sin(t*.79F-1.6F);
+        var head=new Vector3f(cork).add(0,-1.72F,0);
+        var neck=joint(head,angle,tilt,3);
+        var tail=joint(neck,angle,spine,4);
+        int back=cod?0xff7a5130:0xff325458,skin=cod?0xffbf8751:0xffbd3935;
+        int scale=cod?0xffebbb7c:0xffff7361;
+        int fin=cod?0xff986537:0xff5a8a78;
+        int glint=0xffffebc6;
+        segment(head,angle,tilt,0,-1.8F,0,2.7F,3,3.8F,skin);
+        segment(head,angle,tilt,0,-.63F,-.51F,2.1F,1.4F,2.36F,scale);
+        segment(head,angle,tilt,0,-1.95F,1.52F,2.6F,2.75F,1.2F,back);
+        segment(head,angle,tilt,0,-1.56F,-1.67F,2.52F,2.53F,1.12F,glint);
+        segment(neck,angle,spine,0,-1.05F,0,2.78F,3.34F,3.98F,scale);
+        segment(neck,angle,spine,0,-1.5F,1.72F,2.55F,3.82F,1.08F,back);
+        segment(neck,angle,spine,0,-1.05F,-1.79F,2.52F,3,1.03F,glint);
+        segment(neck,angle,spine,0,-1.49F,2.33F,.64F,1.87F,1.52F,fin);
+        segment(neck,angle,spine,0,-3.34F,0,1.84F,2.32F,2.48F,skin);
+        segment(neck,angle,spine,0,-3.54F,1.17F,1.76F,1.93F,.64F,back);
+        segment(tail,angle,wave,0,-.87F,0,1.18F,2.42F,2.62F,fin);
+        for(int d=-1;d<=1;d+=2){
+            segment(head,angle,tilt,d*1.32F,-1.22F,-.51F,.36F,1.04F,1.09F,glint);
+            segment(head,angle,tilt,d*1.51F,-1.19F,-.49F,.21F,.76F,.68F,0xff111d23);
+            segment(head,angle,tilt,d*1.35F,-2.36F,.17F,.32F,.7F,2.98F,back);
+            segment(neck,angle,spine,d*1.39F,-.93F,.56F,.21F,2.59F,1.22F,skin);
+            segment(neck,angle,spine,d*1.53F,-1.34F,1,.2F,.62F,.58F,glint);
+            segment(neck,angle,spine,d*1.71F,-1.47F,-.98F,.9F,1.86F,1.37F,fin);
+            segment(tail,angle,wave,0,-1.92F,d*1.44F,.84F,1.61F,1.76F,skin);
+            segment(tail,angle,wave,0,-2.65F,d*1.88F,.68F,.82F,1.26F,back);
         }
     }
 
-    private void box(Vector3f root,float angle,float x,float y,float z,float w,float h,float d,int color){
+    private static Vector3f joint(Vector3f root,float yaw,float lean,float length){
+        return new Vector3f(0,-length,0).rotateZ(lean).rotateY(yaw).add(root);
+    }
+
+    private void segment(Vector3f root,float angle,float lean,float x,float y,float z,float w,float h,float d,int color){
         var a=new Vector3f[8];
         for(int k=0;k<8;k++){
             a[k]=new Vector3f(x+((k&1)-.5F)*w,y+((k>>1&1)-.5F)*h,z+((k>>2&1)-.5F)*d)
-                .rotateY(angle).add(root);
+                .rotateZ(lean).rotateY(angle).add(root);
         }
+        faces(a,color);
+    }
+
+    private void box(Vector3f root,float angle,float x,float y,float z,float w,float h,float d,int color){
+        segment(root,angle,0,x,y,z,w,h,d,color);
+    }
+
+    private void faces(Vector3f[] a,int color){
         quad(a[0],a[2],a[3],a[1],color);
         quad(a[4],a[5],a[7],a[6],color);
         quad(a[0],a[1],a[5],a[4],color);

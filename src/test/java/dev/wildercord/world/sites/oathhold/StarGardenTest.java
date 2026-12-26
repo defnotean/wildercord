@@ -42,6 +42,21 @@ class StarGardenTest {
         clear(StarGarden.MEMORIAL,6,0,-2);
     }
 
+    @Test void circles(){
+        for(int i=0;i<Armillary.COUNT;i++){
+            var pose=Armillary.pose(i,0).getMatrix();
+            assertTrue(pose.equals(Armillary.pose(i,1440).getMatrix(),.001f));
+            assertFalse(pose.equals(Armillary.pose(i,Armillary.STEP).getMatrix(),.001f));
+            for(int t=0;t<720;t+=Armillary.STEP){
+                var matrix=Armillary.pose(i,t).getMatrix();
+                for(int k=0;k<8;k++){
+                    var a=matrix.transformPosition(new org.joml.Vector3f(k&1,k>>1&1,k>>2&1));
+                    assertTrue(a.length()<5.35 && a.length()>2.61 && Math.abs(a.y)<3.42);
+                }
+            }
+        }
+    }
+
     @Test void dial(){
         var p=StarGarden.ROSE;
         var glass=new java.util.HashSet<net.minecraft.world.level.block.Block>();

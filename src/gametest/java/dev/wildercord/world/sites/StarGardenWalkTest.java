@@ -15,6 +15,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.Display.BlockDisplay;
 import static net.minecraft.world.level.block.Blocks.*;
 
 public final class StarGardenWalkTest extends FleetWalk {
@@ -24,8 +26,8 @@ public final class StarGardenWalkTest extends FleetWalk {
 
     private void checkPaths(){
         OathholdLaw.registerCityNow(level,0,169,0);
-        var east=new CityFootpath(level,169,42,-213,183,-99).from(77,16,-163);
-        var west=new CityFootpath(level,169,-184,-213,-40,-103).from(-101,16,-192);
+        var east=new CityFootpath(level,169,42,-213,183,-46).from(77,16,-163);
+        var west=new CityFootpath(level,169,-184,-213,-40,-46).from(-101,16,-192);
         int n=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(p.ly()!=17)continue;
@@ -35,6 +37,10 @@ public final class StarGardenWalkTest extends FleetWalk {
             if(p.lx()>=-175 && p.lx()<=-45 && p.lz()>=-210 && p.lz()<=-192){
                 west.steps(p.lx(),16,p.lz());n++;
             }
+        }
+        for(int z:new int[]{-198,-58}){
+            east.steps(181,16,z);
+            west.steps(-178,16,z);
         }
         check(n>=14,"posts "+n);
         book(-104,17,-203,2);
@@ -62,6 +68,31 @@ public final class StarGardenWalkTest extends FleetWalk {
             check(result==(empty?InteractionResult.SUCCESS:InteractionResult.PASS),"lamp "+i+" "+result);
         });
         client.waitTicks(8);
+    }
+
+    private int id;
+    private org.joml.Vector3f sample(){
+        return client.computeOnClient(mc->{
+            var e=mc.level.getEntity(id);
+            check(e instanceof BlockDisplay,"missing stone "+id);
+            var state=((BlockDisplay)e).renderState();
+            check(state!=null,"circle untracked");
+            return new org.joml.Vector3f(state.transformation().get(1).translation());
+        });
+    }
+
+    private void orbit(){
+        server(()->{
+            var c=pos(77,25,-184);
+            var list=level.getEntitiesOfClass(BlockDisplay.class,new AABB(c,c).inflate(1));
+            check(list.size()==52,"armillary "+list.size());
+            id=list.stream().filter(e->e.entityTags().contains("wildercord.rose.42")).findFirst().orElseThrow().getId();
+        });
+        var before=sample();
+        client.waitTicks(29);
+        var distance=before.distance(sample());
+        check(distance>.25,"stationary stone "+distance);
+        System.out.println("STARGARDEN 52 moving parts, east glass displaced "+distance);
     }
 
     private void puzzle(){
@@ -96,7 +127,7 @@ public final class StarGardenWalkTest extends FleetWalk {
     }
 
     @Override protected void record(){
-        place("rose",-204,-222,206,-70,c->{
+        place("rose",-210,-255,209,-46,c->{
             OathholdFortifications.build(c);
             OathholdInnerCore.build(c);
             OathholdGreatHall.build(c);
@@ -108,18 +139,22 @@ public final class StarGardenWalkTest extends FleetWalk {
         loaded(73,17,-164);
         view("dial",77,74,-179,77,16,-184);
         view("bell",58,23,-161,102,35,-185);
-        view("south",78,19,-162,77,23,-188);
+        view("path",115,19,-146,115,21,-171);
+        view("south",76,20,-167,77,24,-185);
+        view("clock",68,21,-175,77,25,-184);
+        orbit();
+        view("turn",68,21,-175,77,25,-184);
         view("water",83,18.8,-166,103,23,-199);
         view("porch",90,19,-188,103,24,-202);
-        view("arches",100,19,-206,65,21,-206);
-        view("tea",-109,33,-177,-110,22,-201);
+        view("arches",90,19,-206,65,21,-206);
+        view("tea",-94,38,-188,-110,23,-201);
         loaded(-104,17,-203);
         view("chair",-102,19,-201,-111,18,-201);
         view("trees",-125,19,-201,-164,20,-201);
         view("alley",-152,20,-204,-106,22,-198);
         time(17500);
         view("lights",77,48,-154,77,18,-187);
-        view("dusk",65,19,-166,85,22,-192);
+        view("dusk",65,19,-166,85,24,-192);
         puzzle();
     }
 

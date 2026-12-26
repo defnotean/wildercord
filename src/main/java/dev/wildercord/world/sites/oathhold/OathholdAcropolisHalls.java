@@ -28,6 +28,7 @@ public final class OathholdAcropolisHalls {
     }
 
     private static void terraces(Stonework p){
+        Portico.paths(p);
         // Marble paths line up with the landings of the three public stairs.
         for(int x:new int[]{-132,80,150})for(int u=-5;u<=5;u++){
             p.along(x+u,0,x<0?-106:-94,-53,Math.abs(u)==5?LOW:

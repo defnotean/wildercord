@@ -22,6 +22,7 @@ final class StarGarden {
 
     static void place(OathholdCanvas c){
         ROSE.place(c,X,Y,Z);
+        Armillary.place(c);
         MEMORIAL.place(c,RoseWalk.WEST,Y,RoseWalk.NORTH);
         c.lecternBook(X-4,Y+1,Z+20,SOUTH,"An Hour in Glass","Observatory porters",List.of(
             "Each face of the star holds a little glass. Follow the gold lines under your feet. Touch each of the eight lamps with an empty hand.",
@@ -152,20 +153,24 @@ final class StarGarden {
         base(p,0,1,0,3,3,2,BOND);
         base(p,0,2,0,2,2,1,TEAL);
         base(p,0,3,0,1,1,0,GOLD);
-        p.post(0,4,0,8,GOLD);
-        p.put(0,6,0,LIT);
+        p.put(0,4,0,CHISELED_QUARTZ_BLOCK);
+        p.post(0,5,0,12,IRON_BARS);
+        p.put(0,6,0,GOLD);
+        p.put(0,8,0,GOLD);
+        p.put(0,9,0,LIT);
+        p.put(0,10,0,GOLD);
+        p.put(0,12,0,GOLD);
+        p.put(0,13,0,END_ROD);
         for(var d:FACES){
             var a=p.facade(0,0,0,d);
             a.stair(0,1,4,QUARTZ_STAIRS,NORTH);
             a.stair(0,2,3,QUARTZ_STAIRS,NORTH);
             a.put(0,3,2,LANTERN);
-            a.rib(0,4,1,0,6,3,GOLD);
-            a.rib(0,6,3,0,8,1,GOLD);
-            a.put(0,6,1,LIT);
-            a.put(0,6,4,GOLD);
-            a.put(0,6,5,END_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.EndRodBlock.FACING,SOUTH));
+            a.put(0,4,1,CUT_COPPER.waxed().exposed());
+            a.put(0,9,1,LIT);
+            a.stair(0,10,1,CUT_COPPER_STAIRS.waxed().unaffected(),NORTH);
+            a.corbel(0,8,1,CUT_COPPER_STAIRS.waxed().unaffected(),NORTH);
         }
-        mast(p,0,9,0,3,false);
     }
 
     static Block lens(int i){

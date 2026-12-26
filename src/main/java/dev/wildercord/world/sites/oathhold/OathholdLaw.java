@@ -166,6 +166,7 @@ public final class OathholdLaw {
 		MillWheel.init();
 		EarlyBell.init();
 		StarDial.init();
+		Armillary.init();
 		LongBreath.init();
 		HarborFerry.init();
 		ServerState.forgetOnDisconnect(LAST_THEFT_WARN);
