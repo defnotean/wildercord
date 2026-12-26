@@ -373,7 +373,7 @@ public final class SakuraVillagePiece extends CherryTownPiece {
 				set(level, bb, (z % 2 == 0) ? whiteWool : pinkWool, x, 4, z);
 			}
 		}
-		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 36, 3, 27);
+		set(level, bb, s(Blocks.LANTERN).setValue(LanternBlock.HANGING, true), 37, 3, 26);
 	}
 
 	private void northQuarterAndZenGarden(WorldGenLevel level, BoundingBox bb, BlockPlacer p) {

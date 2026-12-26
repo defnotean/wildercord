@@ -10,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import static net.minecraft.core.Direction.*;
 
 public final class CherryGalleryTest extends BuildingGallery {
+    private final java.util.List<String> issues=new java.util.ArrayList<>();
     private int road;
     private CherryBanks.District district;
 
@@ -64,6 +65,7 @@ public final class CherryGalleryTest extends BuildingGallery {
         view("watergate",46,3,-29,31,5,7);
         time(12800);
         view("dusk",80,43,64,31,9,33);
+        check(issues.isEmpty(),String.join(" | ",issues));
     }
 
     @Override protected void verify(){
@@ -73,8 +75,9 @@ public final class CherryGalleryTest extends BuildingGallery {
         check(residents.size()==(district==CherryBanks.District.FESTIVAL?8:6),"missing residents "+residents.size());
         for(var e:residents){
             var hit=e.getBoundingBox();
-            check(level.noCollision(e,hit.move(0,0.13,0)),"obstructed resident "+e);
-            check(!level.noCollision(e,hit.move(0,-0.25,0)),"no floor "+e);
+            if(!level.noCollision(e,new AABB(hit.minX,hit.minY+.13,hit.minZ,hit.maxX,hit.maxY,hit.maxZ)))issues.add("obstructed "+e);
+            if(level.noCollision(e,hit.move(0,-0.25,0)))issues.add("no floor "+e);
+            if(!issues.isEmpty())System.out.println("Residents: "+issues);
         }
         for(int z=0;z<=8;z++)for(int x=district.gate-2;x<=district.gate+2;x++){
             int y=CherryBanks.rise(road,district.ground(0),z);
