@@ -19,6 +19,8 @@ public final class OathholdOuterLandmarks {
 
 	private static void buildColosseum(OathholdCanvas c) {
 		TournamentGround.place(c);
+		RedStables.place(c);
+		BluePavilions.place(c);
 	}
 
 	private static void buildImperialHarbor(OathholdCanvas c) {

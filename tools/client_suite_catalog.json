@@ -737,6 +737,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OrderDrillTest"]
   },
+  "paddock-walk": {
+    "description": "Reach the new stables and cup tents. Fit the pins, pack feed and verify the laurel restriction on the two bells.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PaddockVisitTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -39,13 +39,13 @@ final class TournamentPrizes {
 
     static String status(ServerPlayer p){
         Tally record=tally(p);
-        if(record.won()==0)return "";
+        if(record.won()==0)return Nosebag.status(p);
         StringBuilder b=new StringBuilder("\nLaurels · Crouch and use an empty hand, or show a damaged item to the smith.");
         for(var k:Laurel.values())if(record.holds(k)){
             b.append("\n").append(k.host.title).append(" · ").append(k.gift);
             if(!record.available(k,day(p)))b.append(" (at dawn)");
         }
-        return b.toString();
+        return b.append(Nosebag.status(p)).toString();
     }
 
     static boolean offer(ServerPlayer p,OathholdCitizen citizen){

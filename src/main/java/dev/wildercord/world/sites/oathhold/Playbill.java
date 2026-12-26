@@ -88,8 +88,9 @@ public record Playbill(BlockPos origin,long boat,long bell,long east,long west){
     private static Playbill forPlayer(ServerPlayer p){
         var here=p.blockPosition();
         var city=OathholdLaw.findContainingCity(p.level(),here).orElse(null);
-        if(city==null || Math.abs(here.getX()-city.originX())>360
-            || here.getZ()<city.originZ()-300 || here.getZ()>city.originZ()+362)return null;
+        if(city==null)return null;
+        int dx=here.getX()-city.originX(),dz=here.getZ()-city.originZ();
+        if((Math.abs(dx)>360 || dz< -300 || dz>362) && (Math.abs(dx+680)>146 || Math.abs(dz)>187))return null;
         var origin=new BlockPos(city.originX(),city.baseY(),city.originZ());
         return SHOWS.getOrDefault(origin,dark(origin));
     }

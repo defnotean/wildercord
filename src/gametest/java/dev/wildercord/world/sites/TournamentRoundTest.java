@@ -195,7 +195,7 @@ public final class TournamentRoundTest extends OathholdWalk {
     }
 
     @Override protected void record(){
-        place("round",-690,-79,-534,79,c->{
+        place("round",-721,-98,-534,98,c->{
             OathholdOuterLandmarks.build(c);
             OathholdPopulation.build(c);
         });
@@ -225,7 +225,17 @@ public final class TournamentRoundTest extends OathholdWalk {
             shot("cheer_again_"+i);
             client.runOnClient(mc->mc.setCameraEntity(mc.player));
         }
-        server(this::benefits);
+        server(()->{
+            benefits();
+            var tool=p.getMainHandItem();
+            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            PaddockVisitTest.bags(p);
+            PaddockVisitTest.wheels(p);
+            PaddockVisitTest.claim(p,true);
+            p.setItemInHand(InteractionHand.MAIN_HAND,tool);
+            send(63,1,1);
+            System.out.println("TOURNAMENT ROUND Five laurels earned Ink, a second choice was refused.");
+        });
         System.out.println("TOURNAMENT ROUND 5 sanctioned victories, visitor refused, five favors, same-day repeat refused");
     }
 
@@ -235,6 +245,7 @@ public final class TournamentRoundTest extends OathholdWalk {
             again.getServer().runOnServer(s->{
                 p=s.getPlayerList().getPlayers().getFirst();
                 level=s.overworld();
+                check(Nosebag.winner(Nosebag.book(p)).equals("Ink"),"lost mount right");
                 check(OathholdQuests.profile(p).completedCount()==5,"lost victories");
                 var axe=p.getMainHandItem();
                 check(axe.is(Items.IRON_AXE),"lost axe");
