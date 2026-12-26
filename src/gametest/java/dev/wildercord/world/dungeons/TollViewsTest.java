@@ -22,7 +22,9 @@ public final class TollViewsTest extends BuildingGallery {
     }
 
     private void open(int x,int y,int z){
-        for(int i=0;i<2;i++){
+        var shape=at(x,y,z).getCollisionShape(level,BlockPos.containing(pos(x,y,z)));
+        int start=!shape.isEmpty()&&shape.max(Axis.Y)<=1.0/16?1:0;
+        for(int i=start;i<start+2;i++){
             var state=at(x,y+i,z);
             check(state.getCollisionShape(level,net.minecraft.core.BlockPos.containing(pos(x,y+i,z))).isEmpty(),
                 "blocked entrance "+x+","+y+","+z+" by "+state);
