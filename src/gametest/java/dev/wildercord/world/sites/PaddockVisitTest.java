@@ -129,7 +129,7 @@ public final class PaddockVisitTest extends FleetWalk {
         });
         server(this::yard);
         view("high",-716,38,-35,-685,5,-77);
-        loaded(-694,1,-82);
+        loaded(-693,1,-82);
         view("eaves",-681,5,-70,-691,7,-85);
         view("down",-708,3,-77,-668,4,-84);
         view("boxes",-694,2.82,-78,-697,2,-88);

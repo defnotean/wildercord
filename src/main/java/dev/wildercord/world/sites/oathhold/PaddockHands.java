@@ -41,7 +41,7 @@ final class PaddockHands {
             list.add(new PlannedSpawn(-707,1,63+d,BLACKSMITH,3,62));
             list.add(new PlannedSpawn(-690,1,65+d,NOBLE_PATRON,2,79));
             list.add(new PlannedSpawn(-686,1,65+d,TOWNSFOLK,3,112));
-            list.add(new PlannedSpawn(-662+d,1,78,CITY_WATCHMAN,2,180));
+            list.add(new PlannedSpawn(-662+d,1,77,CITY_WATCHMAN,2,180));
         }
         return List.copyOf(list);
     }

@@ -67,6 +67,9 @@ final class CoachTest {
         assertEquals(56,PaddockHands.ALL.size());
         assertTrue(all.containsAll(PaddockHands.ALL));
         for(var who:PaddockHands.ALL){
+            for(int[] b:new int[][]{{-648,-82},{-714,-79},{-675,-85},{-703,-66},
+                    {-704,60},{-710,73},{-687,80},{-666,78}})
+                assertFalse(who.lx()==b[0] && who.lz()==b[1],who.toString());
             var p=who.lz()<0?plan:BluePavilions.PLAN;
             for(int y=0;y<=1;y++){
                 var state=p.at(who.lx(),who.ly()+y,who.lz());
