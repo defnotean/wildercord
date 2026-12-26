@@ -503,3 +503,11 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `6b01e641eddb0ef7dd20fd9ba0558503398cd5a4` | inner-fleet | passed | 180 | `c2a2968a-11db-48a1-81b9-1e73693be96b` |
 | `c431e6c321a79b5916447fb675c3e3d544092493` | signal-walk | passed | 101 | `0bbccd57-84c6-4bed-ac04-052fdf2e965c` |
 | `c431e6c321a79b5916447fb675c3e3d544092493` | signal-reel | passed | 182 | `ad9d0734-d57f-40e8-bb13-6aa48a36de2b` |
+| `1593e2be86d34cec1311aa5369859d15b7b63671` | garth-walk | passed | 87 | `c21a95ea-3fda-4c5d-b2d2-17a10ee7a78d` |
+| `1593e2be86d34cec1311aa5369859d15b7b63671` | abbey-walk | passed | 123 | `ae9b6acc-8549-4dac-9f42-912e13c033dc` |
+| `1593e2be86d34cec1311aa5369859d15b7b63671` | area-feature-tour | passed | 349 | `553ad99e-d629-4257-9205-6b8d33a62ee9` |
+| `1593e2be86d34cec1311aa5369859d15b7b63671` | area-combat-arts | failed | 423 | `b15eed11-3272-4862-9382-406fefc14299` |
+| `1daaf51a1db49047ae829389f5a526c0daf4f497` | garth-walk | passed | 94 | `ac8264b4-b529-470c-b197-0a47654c9e9c` |
+| `c40ff6d216448b3e58a5ebcecddc66ea62a34848` | area-combat-arts | passed | 655 | `ed51b4dc-168e-47f2-8431-32997b0ec951` |
+| `16876190b810287a0d42e89745d97ee52559a3d8` | first-light | passed | 85 | `a0d6f69f-cba9-4f88-98fd-2ab560e5b3b4` |
+| `16876190b810287a0d42e89745d97ee52559a3d8` | exchange-walk | passed | 160 | `86762b9e-0f04-4d65-ae1f-9c18624b7430` |
