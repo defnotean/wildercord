@@ -220,17 +220,31 @@ final class HighCovenant {
         p.box(-12,3,-53,12,7,-50,DARK_OAK_PLANKS);
         p.box(-12,8,-53,12,8,-49,GOLD);
         for(int x=-12;x<=12;x++){
+            int h=16+Math.abs(Math.abs(x)-5)*2;
+            p.post(x,9,-53,h,DARK_OAK_LOG);
+            p.put(x,9,-52,LIT);
+            p.put(x,h,-52,GOLD);
+        }
+        for(int x=-12;x<=12;x++){
             int d=Math.abs(Math.abs(x)-5);
-            int z=-51+d/3;
+            int z=-50+d/3;
             int h=14+d*2;
-            p.post(x,9,z,h,QUARTZ_PILLAR);
+            p.post(x,9,z,h,x%2==0?GOLD:COPPER);
+            if(x%2==0)p.post(x,10,z+1,h-2,QUARTZ_PILLAR);
             p.put(x,h,z,GOLD);
             p.put(x,h-1,z+1,DARK);
+            if(x%3==1 || x%3==-1)p.put(x,9,z+1,LIT);
             p.put(x,11,z+1,IRON_BARS);
             if(x%4==0){
                 p.post(x,3,z+3,9,DARK_OAK_LOG);
                 p.put(x,10,z+3,LANTERN);
             }
+        }
+        // Two keyboards, alternating white and dark keys above the footwork.
+        p.box(-6,3,-47,6,5,-46,DARK_OAK_PLANKS);
+        for(int x=-5;x<=5;x++){
+            p.put(x,6,-46,x%3==0?NIGHT:WHITE);
+            p.put(x,5,-45,x%2!=0?NIGHT:BOND);
         }
         p.box(-3,3,-45,3,4,-44,BOND);
         p.across(-3,5,-44,3,GOLD);

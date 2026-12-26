@@ -27,7 +27,10 @@ final class OrderKeep {
             a.across(-37,9,1,37,LOW);
             a.across(-37,10,1,37,BRASS);
             for(int k=-24;k<=24;k+=12){
-                for(int y:new int[]{2,11})lancet(a,k,y,0,3,4,3,HONEY,FIREGLASS);
+                for(int y:new int[]{2,11}){
+                    a.box(k-2,y,-1,k+2,y+6,-1,AIR);
+                    lancet(a,k,y,0,3,4,3,HONEY,FIREGLASS);
+                }
                 shaft(a,k+6,0,2,17,false);
                 needle(a,k+6,17,2,2,10,ROOF,DARK);
             }
@@ -119,7 +122,10 @@ final class OrderKeep {
             for(int i=0;i<4;i++){
                 var f=p.facade(0,0,-38,NORTH);
                 int x=(i*8+3)*s;
-                for(int y:new int[]{2,12})lancet(f,x,y,0,3,4,3,FIREGLASS,HONEY);
+                for(int y:new int[]{2,12}){
+                    f.box(x-2,y,-1,x+2,y+6,-1,AIR);
+                    lancet(f,x,y,0,3,4,3,FIREGLASS,HONEY);
+                }
             }
         }
         arch(p,0,1,37,6,4,4,2,LOW,DARK);
@@ -160,9 +166,36 @@ final class OrderKeep {
                 p.rib(s*16,18,z,s*22,21,z,SPRUCE_LOG);
                 p.across(s<0?-34:17,19,z,s<0?-17:34,DARK_OAK_LOG);
                 p.lamp(s*26,18,z,5,false);
+                p.lamp(s*29,8,z,4,false);
+                var flank=p.facade(0,0,z,s>0?WEST:EAST);
+                banner(flank,0,24,-14,2,13,Math.floorMod(z,24)==6?MAROON:NIGHT);
+                flank.post(0,10,-13,12,GOLD);
+                flank.put(0,9,-13,LIT);
+                flank.put(0,8,-13,MID);
+                p.put(s*16,29,z+1,LIT);
+                p.put(s*16,29,z-1,LIT);
             }
             p.across(-16,32,z,16,DARK_OAK_LOG);
-            panier(p,0,32,z,14);
+            panier(p,0,32,z,19);
+            for(int i:SIDES){
+                p.post(i*9,13,z,31,IRON_CHAIN);
+                p.put(i*9,16,z,GOLD);
+                panier(p,i*9,14,z,6);
+            }
+        }
+        for(int z=-35;z<=37;z++){
+            for(int x=-3;x<=3;x++){
+                boolean rim=Math.abs(x)==3;
+                Block stone=rim?(Math.floorMod(z,7)==2?LIT:BRASS):
+                    (x==0 && z%6==0?GOLD:MAROON);
+                p.put(x,0,z,stone);
+            }
+        }
+        for(int s:SIDES)for(int z=-25;z<=24;z+=7){
+            p.put(7*s,0,z,LIT);
+            p.put(25*s,0,z,LIT);
+            if(Math.abs(z)>11)p.put(s*20,9,z,LIT);
+            p.put(s*29,9,z,LIT);
         }
         for(int x=-28;x<=12;x+=8){
             for(int y:new int[]{0,9}){
@@ -177,6 +210,14 @@ final class OrderKeep {
                 p.put(x+2,y+1,-30,BARREL);
                 p.put(x-1,y+1,-20,ANVIL);
                 p.put(x-2,y+1,-30,CRAFTING_TABLE);
+            }
+        }
+        for(int s:SIDES){
+            for(int i=0;i<3;i++){
+                int x=(8+i*8)*s;
+                p.put(x,4,-33,LIT);
+                p.put(x,13,-33,LIT);
+                p.put(x,9,-25,LIT);
             }
         }
         for(int s:SIDES){

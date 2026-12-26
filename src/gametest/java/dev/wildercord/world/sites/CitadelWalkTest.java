@@ -63,8 +63,9 @@ public final class CitadelWalkTest extends OathholdWalk {
         loaded(-132,17,-124);
         view("standards",-132,34,-44,-132,46,-99);
         view("order",-122,21,-84,-135,36,-102);
-        view("training",-60,33,-72,-77,18,-117);
+        view("training",-56,37,-81,-77,18,-117);
         view("tilt",-79,19,-130,-73,20,-185);
+        view("pillars",-132,27,-159,-132,36,-101);
         view("keep",-132,21,-111,-132,29,-162);
         view("loft",-153,29,-130,-119,30,-162);
         view("quarters",-124,19,-162,-143,19,-172);
@@ -79,8 +80,9 @@ public final class CitadelWalkTest extends OathholdWalk {
         view("great_book",80,21,-107,80,26,-126);
         view("meridians",79,20,-117,80,45,-128);
         view("stacks",86,21,-121,105,27,-145);
-        view("study",96,39,-123,65,28,-125);
-        view("atlas",68,39,-127,85,42,-124);
+        view("ground",92,20,-127,82,24,-120);
+        view("study",91,40,-110,76,33,-127);
+        view("atlas",78,40,-144,81,41,-124);
         view("belfry",134,60,0,150,70,-106);
         loaded(150,115,-140);
         view("west_front",150,38,-31,150,55,-88);
@@ -88,8 +90,8 @@ public final class CitadelWalkTest extends OathholdWalk {
         view("rose",150,51,-57,150,48,-88);
         view("vaults",150,20,-96,150,36,-164);
         view("loose_leaf",154,20,-125,138,26,-144);
-        view("organ",150,21,-164,150,26,-187);
-        view("reliquary",146,23,-178,149,42,-97);
+        view("organ",150,21,-164,150,30,-187);
+        view("reliquary",146,23,-177,149,42,-97);
         view("bells",118,109,-108,150,96,-139);
         time(18000);
         view("psalm",150,22,-149,150,33,-88);
