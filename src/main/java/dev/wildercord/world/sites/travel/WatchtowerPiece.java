@@ -81,6 +81,7 @@ public final class WatchtowerPiece extends TravelPiece {
 		set(level, bb, b(Blocks.CAMPFIRE).setValue(CampfireBlock.LIT, false).setValue(CampfireBlock.SIGNAL_FIRE, true), 5, TOP + 1, 4);
 		chest(level, bb, 7, TOP + 1, 7, TravelSites.loot(TravelSites.TOWER), Direction.WEST, 2);
 		lectern(level, bb, 3, TOP + 1, 7, Direction.EAST, TravelSites.book("travel_watch", "Watch Orders", "The Road Wardens"));
+		dev.wildercord.folk.RoadHand.LOOKOUT.place(level, bb, getWorldPos(6, TOP + 1, 6));
 	}
 
 	/**

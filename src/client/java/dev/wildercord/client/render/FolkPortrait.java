@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.folk.LocalFolk;
+import dev.wildercord.folk.RoadHand;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
@@ -44,9 +45,25 @@ public final class FolkPortrait {
     private final Map<String,Identifier> skins=new HashMap<>();
 
     public static void extract(LivingEntity entity,LivingEntityRenderState v,float partial){
-        if(entity.isInvisible() || !entity.isAlive() || entity.isBaby() || entity.isSleeping() && !(entity instanceof SectMember))return;
+        if(entity.isInvisible() || !entity.isAlive() || entity.isBaby())return;
+        var worker=RoadHand.look(entity);
+        if(entity.isSleeping() && worker==null && !(entity instanceof SectMember))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
+        else if(worker!=null){
+            int swatch=RoadHand.dyes(entity.getUUID());
+            float size=worker.height*(.969F+.019F*((swatch>>>8)&3));
+            if(entity.isSleeping()){
+                var bed=entity.getBedOrientation();
+                snap=new Frame(worker.rig,"",size,bed==null?v.bodyRot:bed.toYRot(),v.ageInTicks,
+                    "sleep",v.ageInTicks/20,1,0,"bedside",swatch,null);
+            }else{
+                float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+                boolean talking=entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager merchant
+                    && merchant.isTrading();
+                snap=resident(entity,v,worker.rig,size,worker.duration,since,talking,swatch,0);
+            }
+        }
         else if(entity instanceof OathholdCitizen citizen){
             var job=citizen.archetype();
             int style=citizen.style();

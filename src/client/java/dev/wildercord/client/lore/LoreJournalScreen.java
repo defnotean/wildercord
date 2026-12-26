@@ -1,6 +1,8 @@
 package dev.wildercord.client.lore;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.folk.RoadBook;
+import dev.wildercord.folk.RoadVoice;
 import dev.wildercord.lore.LoreEntries;
 import dev.wildercord.lore.LoreJournal;
 import dev.wildercord.lore.LoreJournalData;
@@ -20,7 +22,7 @@ import java.util.List;
  * and the lines teachers spoke. It only reads the synced journal and never changes it.
  */
 public final class LoreJournalScreen extends Screen {
-	public static final List<String> TABS = List.of("quests", "places", "people", "learned", "talk");
+	public static final List<String> TABS = List.of("quests", "places", "people", "learned", "talk", "roads");
 	private static String lastTab = "quests";
 	private static final int GOLD = 0xFFD7B56D, BODY = 0xFFE8E5D9, MUTED = 0xFFA7B8B6, HINT = 0xFF9FD0C0;
 
@@ -79,7 +81,41 @@ public final class LoreJournalScreen extends Screen {
 
 	private record Line(Component text, int color) {}
 
+	/** Pending deliveries belong above the fold, even on a late route.
+	 * Suppress a correspondent's reply until somebody actually read it. */
+	private List<Line> itinerary() {
+		RoadBook state = minecraft == null || minecraft.player == null ? RoadBook.EMPTY : RoadBook.of(minecraft.player);
+		List<Line> out = new ArrayList<>();
+		out.add(new Line(RoadVoice.line("tip"), HINT));
+		for (int c = 0; c < RoadBook.LINES_COUNT; c++) {
+			for (int n = 0; n < RoadBook.length(c); n++) {
+				RoadBook.Stop job = RoadBook.at(c, n);
+				if (!state.pending(job)) continue;
+				out.add(new Line(RoadVoice.line("carrying", Component.translatable(job.label("name")),
+					RoadVoice.cargo(job, state)), GOLD));
+				out.add(new Line(RoadVoice.address(job), BODY));
+			}
+		}
+		for (int c = 0; c < RoadBook.LINES_COUNT; c++) {
+			out.add(new Line(Component.empty(), BODY));
+			out.add(new Line(RoadVoice.line("progress", RoadVoice.line("circle." + c), state.count(c), RoadBook.length(c)), GOLD));
+			if (state.complete(c)) out.add(new Line(RoadVoice.line("collect"), HINT));
+			for (int n = 0; n < RoadBook.length(c); n++) {
+				RoadBook.Stop job = RoadBook.at(c, n);
+				if (state.arrived(job)) {
+					out.add(new Line(RoadVoice.line("signed", Component.translatable(job.next().label("name")),
+						RoadVoice.result(job, state)), MUTED));
+				} else {
+					out.add(new Line(RoadVoice.line("named", Component.translatable(job.label("name")),
+						Component.translatable(job.label("place"))), state.pending(job) ? HINT : BODY));
+				}
+			}
+		}
+		return out;
+	}
+
 	private List<Line> content(String which) {
+		if (which.equals("roads")) return itinerary();
 		LoreJournalData data = journal();
 		List<Line> lines = new ArrayList<>();
 		if (which.equals("quests")) {

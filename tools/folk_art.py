@@ -256,3 +256,5 @@ def write(g):
     folk_crowd.write(g)
     import road_fighters
     road_fighters.write(g)
+    import folk_crossings
+    folk_crossings.write(g)

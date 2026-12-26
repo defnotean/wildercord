@@ -152,6 +152,7 @@ public final class WayfarerInnPiece extends TravelPiece {
 		resident(level, bb, Town.KEEPER, 13, 1, 15, 3, keeper -> keeper.setRole(WayfarerKeeper.Role.COOK));
 		resident(level, bb, Town.KEEPER, 13, 1, 9, 4, keeper -> keeper.setRole(WayfarerKeeper.Role.EMISSARY));
 		resident(level, bb, Town.KEEPER, 16, 1, 2, 5, keeper -> keeper.setRole(WayfarerKeeper.Role.STABLEMASTER));
+		dev.wildercord.folk.RoadHand.COURIER.place(level, bb, getWorldPos(11, 1, 4));
 	}
 
 	/**

@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -228,8 +227,8 @@ public class NetweaverVillagePiece extends WaterPiece {
 		set(level, bb, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3), 14, DECK + 1, 12);
 		set(level, bb, Blocks.DRIED_KELP_BLOCK.defaultBlockState(), 12, DECK + 1, 12);
 		set(level, bb, barrel, 15, DECK + 1, 13);
-		spawn(level, bb, EntityTypes.VILLAGER, 6, DECK + 1, 6, 0);
-		spawn(level, bb, EntityTypes.VILLAGER, 20, DECK + 1, 8, 0);
+		dev.wildercord.folk.RoadHand.NETWEAVER.place(level, bb, getWorldPos(6, DECK + 1, 6));
+		dev.wildercord.folk.RoadHand.BOATWRIGHT.place(level, bb, getWorldPos(20, DECK + 1, 8));
 	}
 
 	/** A bed with its foot at {@code (x, z)}, its head one block toward {@code facing} (in the piece's frame NORTH is +z). */

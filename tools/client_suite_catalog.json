@@ -401,6 +401,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.SatchelTest"]
   },
+  "road-placements": {
+    "description": "Fifteen residents checked inside their actual workshops after furnishing",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadPlacementsTest"]
+  },
+  "road-portraits": {
+    "description": "Sixteen working and resting rig identities through server placement and restart",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadPortraitsTest"]
+  },
+  "road-letters": {
+    "description": "Deliver four branching letters using real trades and conversation buttons then claim a shared basket through dawn and restart",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadLettersTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

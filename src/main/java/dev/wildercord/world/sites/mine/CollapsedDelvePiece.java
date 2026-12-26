@@ -174,7 +174,7 @@ public final class CollapsedDelvePiece extends MinePiece {
 		set(level, bb, Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 6, FLOOR + 1, 23);
 		barrel(level, bb, 11, FLOOR + 1, 22, null, 0);
 		set(level, bb, s(Blocks.COBWEB), 5, FLOOR + 3, 22);
-		sentry(level, bb, EntityTypes.VILLAGER, 8, FLOOR + 1, 23);
+		dev.wildercord.folk.RoadHand.DELVER.place(level, bb, getWorldPos(8, FLOOR + 1, 23));
 		// The fall: gravel from the floor through the roof, between the last beams. Dug from below, the rest drops in.
 		fill(level, bb, 6, FLOOR + 1, 20, 10, FLOOR + 3, 21, gravel);
 		fill(level, bb, 6, FLOOR + 4, 19, 10, FLOOR + 8, 21, gravel);

@@ -41,6 +41,8 @@ public enum LocalFolk {
         private static final AttachmentType<Long> GREETING=AttachmentRegistry.create(
             Wildercord.id("local_greeting"),b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
 
+        private static final AttachmentType<Boolean> POST_TIP=AttachmentRegistry.create(
+            Wildercord.id("shown_post"),b->b.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
         static void init(){}
     }
 
@@ -79,8 +81,14 @@ public enum LocalFolk {
         return entity.getAttachedOrElse(Tracking.GREETING,-1000L);
     }
 
+    static void greet(LivingEntity actor,boolean first){
+        actor.setAttached(Tracking.GREETING,actor.level().getGameTime()-(first?0:31));
+    }
+
     public static void init(){
         Tracking.init();
+        RoadHand.init();
+        RoadBook.init();
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
             if(entity instanceof Villager villager){
                 var role=forSite(villager.entityTags());
@@ -88,9 +96,21 @@ public enum LocalFolk {
             }
         });
         UseEntityCallback.EVENT.register((player,level,hand,target,hit)->{
+            if(hand==InteractionHand.MAIN_HAND && !player.isSpectator() && !player.isSecondaryUseActive()
+                    && target instanceof LivingEntity person && person.isAlive() && player.distanceToSqr(target)<=36
+                    && RoadVoice.writing(player.getMainHandItem()) && RoadVoice.find(person)!=null){
+                if(level.isClientSide())return InteractionResult.SUCCESS;
+                if(player instanceof net.minecraft.server.level.ServerPlayer visitor && FolkTalk.greet(visitor,person))
+                    return InteractionResult.SUCCESS;
+            }
             if(!level.isClientSide() && !player.isSpectator() && hand==InteractionHand.MAIN_HAND
                 && target instanceof LivingEntity resident && player.distanceToSqr(target)<=36
-                && (look(resident)!=NONE || resident instanceof OathholdCitizen || HarborPerson.look(resident)!=null)){
+                && (RoadHand.look(resident)!=null || look(resident)!=NONE || resident instanceof OathholdCitizen || HarborPerson.look(resident)!=null)){
+                if(!player.getAttachedOrElse(Tracking.POST_TIP,false) && RoadVoice.find(resident)!=null){
+                    player.setAttached(Tracking.POST_TIP,true);
+                    if(RoadBook.of(player).taken()==0)
+                        player.sendSystemMessage(RoadVoice.line("short").copy().withColor(0x9cd3bc));
+                }
                 resident.setAttached(Tracking.GREETING,level.getGameTime());
             }
             return InteractionResult.PASS;

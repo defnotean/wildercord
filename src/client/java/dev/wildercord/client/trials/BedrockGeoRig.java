@@ -610,6 +610,8 @@ public final class BedrockGeoRig {
 	}
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
+        if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("pack")
+                || node.name.equals("cape")))return;
 		if (carried != null && node.name.startsWith("kit_") && !node.name.equals(carried)
 				&& !(node.name.equals("kit_cleaver") && carried.equals("kit_board"))
                 && !(node.name.equals("kit_pen") && carried.equals("kit_brush"))

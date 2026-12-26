@@ -126,6 +126,7 @@ public final class HerbalistPiece extends FarmPiece {
 		pergola(level, bb);
 		stillroom(level, bb);
 		grounds(level, bb);
+		dev.wildercord.folk.RoadHand.HERBALIST.place(level, bb, getWorldPos(8, 1, 3));
 	}
 
 	/** The ring: an azalea hedge round the edge, a stone-piered gate and lantern-lit path in, flowering trees at the corners. */

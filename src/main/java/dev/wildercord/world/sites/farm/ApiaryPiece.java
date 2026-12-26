@@ -126,6 +126,7 @@ public final class ApiaryPiece extends FarmPiece {
 		retainingWalls(level, bb, lip);
 		honeyHouse(level, bb);
 		meadow(level, bb);
+		dev.wildercord.folk.RoadHand.BEEKEEPER.place(level, bb, getWorldPos(9, 2, 8));
 	}
 
 	/** A flowering arbour over the path between the gateway and the first flight of steps. */

@@ -85,5 +85,6 @@ public final class CartographerHutPiece extends TravelPiece {
 		footing(level, bb, 0, 0, 0, 0, COBBLE, COBBLE, 0);
 		fill(level, bb, 0, 1, 0, 0, 10, 0, b(Blocks.OAK_FENCE));
 		fill(level, bb, 1, 8, 0, 2, 9, 0, b(Blocks.WOOL.pick(DyeColor.LIGHT_BLUE)));
+		dev.wildercord.folk.RoadHand.SURVEYOR.place(level, bb, getWorldPos(5, 1, 2));
 	}
 }

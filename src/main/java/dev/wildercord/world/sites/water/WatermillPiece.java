@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -187,7 +186,7 @@ public class WatermillPiece extends WaterPiece {
 				set(level, bb, AXLE, 7, hub, z);
 			}
 		}
-		spawn(level, bb, EntityTypes.VILLAGER, 7, BASE + 1, 4, 0);
+		dev.wildercord.folk.RoadHand.MILLER.place(level, bb, getWorldPos(7, BASE + 1, 4));
 	}
 
 	/**

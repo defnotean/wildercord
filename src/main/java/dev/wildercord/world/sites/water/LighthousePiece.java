@@ -109,6 +109,7 @@ public class LighthousePiece extends WaterPiece {
 		yard(level, bb);
 		groundFloor(level, bb);
 		lamp(level, bb);
+		dev.wildercord.folk.RoadHand.LIGHTKEEPER.place(level, bb, getWorldPos(6, BASE + 1, 2));
 	}
 
 	/** One column of the tower: banded wall or open shaft, the cellar under it, the lamp room and the roof over it. */

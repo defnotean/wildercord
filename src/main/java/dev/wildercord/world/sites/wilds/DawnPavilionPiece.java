@@ -133,6 +133,7 @@ public final class DawnPavilionPiece extends WildsPiece {
 		set(level, bb, s(Blocks.PEARLESCENT_FROGLIGHT), glow[0], 0, glow[1]);
 		chest(level, bb, chest[0], 1, chest[1], WildsSites.DAWN_VAULT, Direction.NORTH, 2);
 		DungeonWards.remember(level, this);
+		dev.wildercord.folk.RoadHand.TUTOR.place(level, bb, getWorldPos(9, 1, 5));
 	}
 
 	/** The local spot of the shrine's chest (for the game test). */

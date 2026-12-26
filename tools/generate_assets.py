@@ -1202,6 +1202,8 @@ def write_lang(runes):
     import delve_art
     lang.update(delve_art.LANG)
     # ---- lore pack
+    import road_messages
+    lang.update(road_messages.LANG)
     import returned_letters
     lang.update(returned_letters.LANG)
     import lore_journal_text  # The lore journal, discovery chains and the teachers' lines.

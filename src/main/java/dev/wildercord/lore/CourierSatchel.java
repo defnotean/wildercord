@@ -22,6 +22,7 @@ public final class CourierSatchel extends Item {
                                            Consumer<Component> out, TooltipFlag flag){
         var gift=Postbag.held(stack);
         if(gift!=null)out.accept(Postbag.text(gift.id+".power").copy().withColor(gift.rgb));
+        out.accept(dev.wildercord.folk.RoadVoice.line("short").copy().withStyle(ChatFormatting.AQUA));
         out.accept(Postbag.text("controls").copy().withStyle(ChatFormatting.GRAY));
     }
 

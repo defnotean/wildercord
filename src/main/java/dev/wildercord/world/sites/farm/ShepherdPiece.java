@@ -41,6 +41,7 @@ public final class ShepherdPiece extends FarmPiece {
 			set(level, bb, s(Blocks.MOSSY_COBBLESTONE), b[0], 1, b[1]);
 			if (noise(b[0], b[1]) < 50) set(level, bb, s(Blocks.MOSSY_COBBLESTONE_SLAB), b[0] + 1, 1, b[1]);
 		}
+		dev.wildercord.folk.RoadHand.SHEPHERD.place(level, bb, getWorldPos(7, 1, 11));
 	}
 
 	/** The long hut: a stone course, spruce over it on log frames, a steep gable roof, a chimney on the east gable. */

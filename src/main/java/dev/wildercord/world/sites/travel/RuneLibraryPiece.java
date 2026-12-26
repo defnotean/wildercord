@@ -134,5 +134,6 @@ public final class RuneLibraryPiece extends TravelPiece {
 		int[] n = nook();
 		set(level, bb, AIR, n[0], 1, n[2]);
 		chest(level, bb, n[0], 1, n[2], TravelSites.loot(TravelSites.LIBRARY), n[0] == 1 ? Direction.EAST : Direction.WEST, 4);
+		dev.wildercord.folk.RoadHand.PAPERMAKER.place(level, bb, getWorldPos(4, 1, 6));
 	}
 }

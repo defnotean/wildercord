@@ -134,5 +134,6 @@ public final class ProspectorCampPiece extends MinePiece {
 		// The flag on its pole, standing through the roof where it can be seen across the badlands.
 		fill(level, bb, 21, 12, 18, 21, 17, 18, s(Blocks.SPRUCE_FENCE));
 		fill(level, bb, 22, 16, 18, 23, 17, 18, Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
+		dev.wildercord.folk.RoadHand.ASSAYER.place(level, bb, getWorldPos(12, 1, 5));
 	}
 }

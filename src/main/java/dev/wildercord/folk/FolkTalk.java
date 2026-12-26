@@ -80,7 +80,7 @@ public final class FolkTalk {
 
     private static @Nullable Speaker speaker(LivingEntity entity){
         if(entity instanceof SectMember pupil)return new SectVoice(pupil);
-        return null;
+        return RoadVoice.find(entity);
     }
 
     private static boolean near(ServerPlayer player,LivingEntity entity){
