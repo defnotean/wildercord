@@ -40,7 +40,24 @@ final class StormPalace extends GreatCourt {
             crag(s*24,33,19,24,21,STONE_BRICKS);
             plinth(s*17,-32,6,7,-4,2,POLISHED_ANDESITE);
             GaleWings.lion(p,s);
-            for(int i=0;i<3;i++)pine(s*(33+i*6),i==1?8:3,-28-i*3,6+i*3,s);
+            for(int i=0;i<3;i++){
+                int a=s*(33+i*6),v=-28-i*3;
+                crag(a,v,5,5,9-i*3,MOSS_BLOCK);
+                pine(a,9-i*3,v,6+i*3,s);
+            }
+            // Two exposed drops in each aqueduct, lit behind glass.
+            for(int u:new int[]{28,47}){
+                int v=u==28?-24:-28;
+                int h=u==28?28:21;
+                p.box(u*s-4,h-2,v+1,u*s+4,h,-19,STONE_BRICKS);
+                cascade(s*u,v,h,-7);
+                for(int a:SIDES){
+                    int c=s*(u+5*a);
+                    p.post(c,1,v,h+2,CHISELED_STONE_BRICKS);
+                    p.put(c,h+3,v,SEA_LANTERN);
+                    p.along(c,h+1,v,-19,JADE);
+                }
+            }
             int x=s*43;
             cascade(x,-5,19,-17);
             gallery(x,17,1);
@@ -192,9 +209,27 @@ final class StormPalace extends GreatCourt {
             spur(s*19,34,15,51,4);
             pennant(p,s*27,32,-36,21,NIGHT,BOLT);
             arch(p,s*46,11,13,9,30,43,4,STORM,SLATE,PLATE);
-            chain(p,s*31,96,-15,s*14,90,-10,6,NIGHT,BRASS);
-            chain(p,s*34,98,-10,s*38,67,23,7,BRASS,SLATE);
-            bell(s*22,88,-13,14);
+            // Two suspension lines meet the guard at different depths.
+            // Run a short downhaul through the low link to each bell.
+            chain(p,s*33,101,-3,s*9,97,-10,11,NIGHT,BRASS);
+            chain(p,s*26,100,-2,s*12,99,-10,6,PLATE,BRASS);
+            chain(p,s*34,98,-3,s*19,51,33,7,BRASS,SLATE);
+            p.rib(s*14,91,-9,s*14,85,-8,NIGHT);
+            bell(s*14,87,-8,9);
+            arch(p,s*45,2,-4,13,39,55,6,STORM,PLATE,BRASS);
+            arch(p,s*44,0,-15,11,16,29,5,DEEPSLATE_BRICKS,SLATE,PLATE);
+            // Extend the lightning beyond the black pennants and down
+            // the exposed faces of the outer buttresses.
+            bolt(s,-25,new int[][]{{47,48},{49,38},{46,34},{51,36},{48,29},
+                {57,22},{53,18},{58,16},{59,9},{55,6}});
+            bolt(s,-25,new int[][]{{50,28},{45,23},{41,25},{38,17}});
+            for(int j=0;j<4;j++){
+                int u=s*(38+6*j),z=-23+j*2,h=18-j*4;
+                pier(p,u,-4,z,2,h,STORM,PLATE,SLATE);
+                spike(p,u,h,z,0,6,0,2,SLATE,PLATE,AMBER);
+                p.post(u,h-6,z-3,h-1,GLOW);
+                p.box(u-2,h-2,z-2,u+2,h,2,STORM);
+            }
             stairs(s);
         }
         // The high arch is set back from the blade. The horizontal walk
@@ -217,6 +252,16 @@ final class StormPalace extends GreatCourt {
         for(int d=0;d<3;d++){
             arch(p,0,0,23+3*d,10+d*2,14+d*3,27+d*4,3,DEEPSLATE_BRICKS,STORM,d==0?GLOW:PLATE);
             for(int s:SIDES)spike(p,s*(10+2*d),14+3*d,23+3*d,0,11,0,2,STORM,SLATE,BOLT);
+        }
+        arch(p,0,0,-8,13,22,35,5,STORM,PLATE,BRASS);
+        arch(p,0,0,-12,11,18,30,4,SLATE,STORM,GLOW);
+        for(int a:SIDES){
+            p.rib(a*11,24,-9,a*17,50,10,PLATE);
+            p.rib(a*8,26,-6,a*9,51,12,DEEPSLATE_BRICKS);
+            for(int u=0;u<4;u++){
+                int x=a*(2+u*3);
+                spike(p,x,34-u*3,-7,0,11,0,1,STORM,NIGHT,AMBER);
+            }
         }
         spike(p,0,38,30,0,10,0,2,STORM,PLATE,BOLT);
         SuspendedBlade.sword(p,0,96,-10,47,true);

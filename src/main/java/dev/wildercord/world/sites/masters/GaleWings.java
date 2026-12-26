@@ -113,9 +113,9 @@ final class GaleWings {
             p.rib(4*a,5,1,4*a,10,-1,BRASS);
             p.box(a<0?-4:2,10,-5,a<0?-2:4,15,-2,WHITE);
             p.box(a<0?-4:3,15,-3,a<0?-3:4,17,-2,CALCITE);
-            p.put(2*a,13,-6,NIGHT);
-            p.put(2*a,14,-6,GLOW);
-            p.across(a<0?-3:1,15,-6,a<0?-1:3,VANE);
+            p.post(a*4,16,-3,18,VANE);
+            p.put(a*4,17,-4,BRASS);
+            p.rib(a*3,16,-2,a*5,19,-1,WHITE);
             for(int j=0;j<4;j++){
                 int y=9+j*2;
                 p.box(a<0?-5:4,y,-3,a<0?-4:5,y+1,1,CALCITE);
@@ -123,10 +123,28 @@ final class GaleWings {
             }
         }
         p.box(-2,11,-6,2,16,-3,MILK);
-        p.box(-1,12,-7,1,13,-6,NIGHT);
-        p.box(-2,10,-7,2,11,-6,s<0?RED:VANE);
-        for(int x:new int[]{-1,1})p.put(x,11,-7,WHITE);
+        p.panel(-4,17,-6,new Block[]{VANE,WHITE,DARK_PRISMARINE,GLOW,NIGHT},
+            " 0111110 ","110010011","144101441","043414340"," 1011101 ","  11111  ");
+        p.box(-2,12,-7,2,13,-6,CALCITE);
+        p.panel(-2,13,-8,new Block[]{NIGHT,VANE,CALCITE},"10001","02020");
+        p.box(-2,10,-7,2,11,-6,s<0?NIGHT:VANE);
         p.box(-2,9,-7,2,9,-5,MILK);
+        p.put(0,10,-7,s<0?RED:MILK);
+        for(int a:SIDES){
+            p.rib(1*a,15,-7,4*a,17,-7,WHITE);
+            p.put(3*a,14,-7,GLOW);
+            p.put(2*a,14,-7,NIGHT);
+            p.put(4*a,14,-7,NIGHT);
+            p.put(2*a,11,-8,WHITE);
+            if(s<0)p.put(2*a,10,-8,WHITE);
+            p.rib(3*a,13,-7,4*a,11,-6,VANE);
+            p.rib(5*a,14,-4,6*a,16,-2,VANE);
+            p.rib(5*a,11,-4,6*a,9,-1,WHITE);
+            for(int j=0;j<3;j++){
+                p.stair(a*(j+1),3,-6,QUARTZ_STAIRS,NORTH);
+                p.put(a*(j+1),2,-7,POLISHED_DIORITE);
+            }
+        }
         p.across(-3,8,-4,3,BRASS);
         p.put(0,7,-4,AMBER);
         p.rib(0,5,5,4*s,10,6,VANE);
