@@ -16,6 +16,18 @@ Every hall has:
 - **A supply chest** with bread, mutton, apples, torches, arrows, string, paper and a book.
 - **A reward chest** behind a small trial. It holds manual pages for that school, sometimes the full Breathing Manual, sometimes a Technique Scroll, some of the school's runes, and a few useful basics such as iron, gold, an emerald or a diamond.
 
+## Life in the lower court
+
+Come at sunrise to see who is already awake. The bell ringer crosses to the gallery, the kitchen needs its first basket, and one student may still be under a quilt. Later in the morning you can watch the outer class on the marked stones and paired work on the raised platform. Individual pupils sometimes miss a session.
+
+At midday the class moves between the desks and the library. Check back in the afternoon. A pupil skipping practice at the pond, a spilled inkpot, a missing bun or a nap during drills can bring someone over to investigate. Stay to see what the pupil does to put it right. At supper, follow the baskets. After dark you can still find people reading, keeping watch or talking with a friend.
+
+**Use** a resident to talk. Click a reply or press its number. Ask about their day, the school, a friend or their own life. You can leave with **Escape** and pick up a story later. If someone asks for advice, visit again after answering and talk to their friends too. Other players keep their own conversations.
+
+The 21 places on each roll include students, outer, intermediate and inner disciples, the drill instructor, a keeper of scriptures, two courtyard attendants and the elder. Training is safe to watch. To face a Master in a lethal trial, find a duelist teacher after reaching Aura Form or Heart Circle VIII. Sneak and speak to the teacher twice.
+
+Schools appear in newly generated terrain. Old halls retain their original layout. Residents walk between rooms when the school is active and consult the current time when you return.
+
 ## Challenging a Master
 
 The lectern says the same thing in every hall. First reach Aura Form or Heart Circle VIII. Then sneak and use a wandering duelist of that school, and do it again within 10 seconds. You can also type `/master challenge <school>`, for example `/master challenge ember`.
@@ -24,7 +36,7 @@ The lectern says the same thing in every hall. First reach Aura Form or Heart Ci
 
 | Site | Schools | Where to look | Trial |
 |---|---|---|---|
-| Forge Dojo | [Ember]({{ '/masters/ember/' | relative_url }}) or [Crimson]({{ '/masters/crimson/' | relative_url }}) | Badlands (all kinds), [Emberwood Reach]({{ '/world/emberwood-reach/' | relative_url }}) | A brick hall with a smoking chimney. The vault at the back is sealed. Strike the seal with the school's element. |
+| Forge Dojo | [Ember]({{ '/masters/ember/' | relative_url }}) or [Crimson]({{ '/masters/crimson/' | relative_url }}) | Badlands (all kinds), [Emberwood Reach]({{ '/world/emberwood-reach/' | relative_url }}) | Pass through the school gate and climb to the great forge beneath the firebird or the chained palace of the eclipse. The vault is sealed. Strike the seal with the school's element. |
 | Wind Gate | [Gale]({{ '/masters/gale/' | relative_url }}) or [Thunder]({{ '/masters/thunder/' | relative_url }}) | Windscar Highlands, windswept hills, forests and savannas, savanna plateaus | Two tall pillars joined by a beam. Climb the posts one by one to the chest on top. |
 | Quarry Hall | [Stone]({{ '/masters/stone/' | relative_url }}) or [Iron]({{ '/masters/iron/' | relative_url }}) | Windswept gravelly hills, stony peaks, meadows | A stone hall with a sparring pit. Beat the Runebound guard (a vindicator or a husk, depending on the school); the chest is in the pit. |
 | Waterfall Shrine | [Rime]({{ '/masters/rime/' | relative_url }}) or [Tide]({{ '/masters/tide/' | relative_url }}) | Snowy plains, snowy taiga, groves, snowy slopes, ice spikes | A frozen waterfall over a pool. Hop the ledges up to the alcove in the cliff. If you fall, you land in the water. |
