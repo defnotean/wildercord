@@ -332,120 +332,38 @@ public final class OathholdInnerCore {
 	}
 
 	private static void buildCopperGuildhall(OathholdCanvas c) {
-		int x0 = 116, x1 = 156, z0 = 44, z1 = 82;
-		if (!c.intersects(x0 - 4, z0 - 4, x1 + 4, z1 + 4)) return;
-
-		c.clear(x0 + 1, 1, z0 + 1, x1 - 1, 21, z1 - 1);
-		c.fillWeatheredStone(x0, 1, z0, x1, 9, z1);
-		c.clear(x0 + 2, 1, z0 + 2, x1 - 2, 8, z1 - 2);
-		c.fill(x0 + 1, 10, z0 + 1, x1 - 1, 18, z1 - 1, OathholdCanvas.CALCITE);
-		c.clear(x0 + 2, 10, z0 + 2, x1 - 2, 17, z1 - 2);
-		c.fill(x0 + 2, 10, z0 + 2, x1 - 2, 10, z1 - 2, OathholdCanvas.DARK_OAK);
-		c.gothicArchX(x0 - 1, x0 + 2, 1, 63, 3, 4, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-
-		// Checkered ground hall floor & crimson guild runner
-		for (int x = Math.max(x0 + 2, c.clipMinLx()); x <= Math.min(x1 - 2, c.clipMaxLx()); x++) {
-			for (int z = Math.max(z0 + 2, c.clipMinLz()); z <= Math.min(z1 - 2, c.clipMaxLz()); z++) {
-				if (z >= 61 && z <= 65) {
-					c.set(x, 0, z, OathholdCanvas.POLISHED_DEEPSLATE);
-					c.set(x, 1, z, Blocks.CARPET.red().defaultBlockState());
-				} else {
-					boolean even = ((x + z) & 1) == 0;
-					c.set(x, 0, z, even ? OathholdCanvas.CALCITE : OathholdCanvas.POLISHED_DEEPSLATE);
-				}
-			}
-		}
-
-		// Central open atrium looking up through 2nd floor gallery (x=128..146, z=56..70)
-		c.clear(128, 10, 56, 146, 17, 70);
-		c.fill(127, 11, 55, 147, 11, 55, OathholdCanvas.TUFF_BRICKS);
-		c.fill(127, 11, 71, 147, 11, 71, OathholdCanvas.TUFF_BRICKS);
-		c.fill(127, 11, 55, 127, 11, 71, OathholdCanvas.TUFF_BRICKS);
-		c.fill(147, 11, 55, 147, 11, 71, OathholdCanvas.TUFF_BRICKS);
-
-		// Internal Spruce Staircase climbing North to the 2nd floor gallery (x = 120, z = 48..57)
-		for (int step = 0; step <= 9; step++) {
-			int sz = 57 - step;
-			int sy = 1 + step;
-			c.fill(119, 1, sz, 121, sy - 1, sz, OathholdCanvas.STONE_BRICKS);
-			c.fill(119, sy, sz, 121, sy, sz, OathholdCanvas.stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, false));
-			c.clear(119, sy + 1, sz, 121, 15, sz);
-		}
-
-		// Ground guild counters, bookshelves, mezzanine study desks & 2nd floor windows
-		for (int gx = 126; gx <= 146; gx += 10) {
-			c.fill(gx - 2, 1, 51, gx + 2, 1, 51, OathholdCanvas.DARK_OAK);
-			c.fill(gx - 2, 1, 75, gx + 2, 1, 75, OathholdCanvas.DARK_OAK);
-			c.set(gx, 2, 51, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
-			c.set(gx, 2, 75, OathholdCanvas.LANTERN);
-		}
-		c.fill(152, 1, 48, 153, 5, 78, Blocks.BOOKSHELF.defaultBlockState());
+		if (!c.intersects(111, 38, 161, 89)) return;
+		CopperGuild.PLAN.place(c, 136, 0, 63);
 		c.lecternBook(150, 1, 63, Direction.WEST,
-			"Guild Ledger of Oathhold", "Grand Bursar",
-			List.of("Every merchant ship docking at East Harbor registers bullion and cloth with the Exchange."));
-		for (int sx = 124; sx <= 148; sx += 12) {
-			OathholdStreetscape.windowWithShuttersAndBox(c, sx, 13, z0, Direction.NORTH, sx);
-			OathholdStreetscape.windowWithShuttersAndBox(c, sx, 13, z1, Direction.SOUTH, sx + 1);
-			c.set(sx, 11, 49, Blocks.OAK_FENCE.defaultBlockState());
-			c.set(sx, 12, 49, Blocks.SPRUCE_PRESSURE_PLATE.defaultBlockState());
-			c.set(sx - 1, 11, 49, OathholdCanvas.stair(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
-		}
-
-		c.pitchedRoofZ(x0 + 1, 19, z0 + 1, x1 - 1, z1 - 1,
-			Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Blocks.CUT_COPPER_SLAB.waxed().weathered(),
-			OathholdCanvas.CALCITE, OathholdCanvas.COPPER_OXIDIZED);
-		c.bastionTower(x0 + 4, 0, z0 + 4, 4, 24, 12, OathholdCanvas.COPPER_WEATHERED, false);
-		c.bastionTower(x1 - 4, 0, z0 + 4, 4, 24, 12, OathholdCanvas.COPPER_WEATHERED, false);
+			"Guild Ledger of Oathhold", "Grand Bursar", List.of(
+				"Every merchant ship docking at East Harbor registers bullion and cloth with the Exchange.",
+				"One entry is written in a child's hand. Six boats, thirty blankets, a lantern and one bell rope. Paid in full.",
+				"The invoice is dated the night before the winter flood. The bearer wrote it by the light of the Gilded Lantern, across the canal from the market.",
+				"If you can read the name on the back, carry word to the harbor. There are six crews still arguing over who gets to pay for supper."
+			));
 		c.chest(148, 1, 76, Direction.NORTH, OathholdSites.LOOT_TREASURY, 321L);
-		c.chandelier(136, 17, 4, 63);
 	}
 
 	private static void buildGrandInn(OathholdCanvas c) {
-		int x0 = 36, x1 = 74, z0 = 96, z1 = 130;
-		if (!c.intersects(x0 - 4, z0 - 4, x1 + 4, 152)) return;
-
-		OathholdBuildings.build(c, 0, x0, z0, x1, z1, 3, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB,
-			false, OathholdBuildings.Theme.CITADEL, true, 401);
-
-		// Ground Tavern hearth, bar counter, timber pillars, chandeliers, common tables, Bounty Board & Wayfarer Keeper
-		c.fill(44, 1, 104, 48, 3, 104, OathholdCanvas.BRICKS);
-		c.set(46, 1, 104, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-		c.fill(40, 1, 121, 48, 1, 121, OathholdCanvas.DARK_OAK);
-		c.set(41, 2, 121, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
-		c.set(46, 2, 121, OathholdCanvas.LANTERN);
-		for (int px : new int[]{48, 62}) {
-			c.fill(px, 1, 108, px, 4, 108, OathholdCanvas.DARK_OAK_LOG);
-			c.fill(px, 1, 118, px, 4, 118, OathholdCanvas.DARK_OAK_LOG);
+		if (!c.intersects(24, 90, 79, 151)) return;
+		LanternHouse.PLAN.place(c, 55, 0, 113);
+		c.chest(43, 3, 97, Direction.SOUTH, OathholdSites.LOOT_MARKET, 401L * 17);
+		c.bed(68, 6, 110, DyeColor.GREEN, Direction.EAST);
+		for (int x : new int[]{42, 54, 66}) c.bed(x, 6, 120, DyeColor.RED, Direction.EAST);
+		c.bed(71, 11, 98, DyeColor.ORANGE, Direction.EAST);
+		for (int y : new int[]{11, 17}) {
+			for (int row : new int[]{-1, 1}) {
+				for (int x = 40; x <= 64; x += 8) {
+					if (row < 0 && x >= 64) continue;
+					c.bed(x, y, 113 + row * 10, y == 11 ? DyeColor.BLUE : DyeColor.CYAN, Direction.EAST);
+				}
+			}
 		}
-		c.chandelier(55, 5, 1, 114);
-		c.chandelier(64, 5, 1, 114);
-		c.fill(52, 1, 108, 60, 1, 112, OathholdCanvas.DARK_OAK);
-		c.set(54, 2, 110, OathholdCanvas.LANTERN);
-		c.set(58, 2, 110, OathholdCanvas.LANTERN);
-		c.fill(52, 1, 118, 62, 1, 121, OathholdCanvas.SPRUCE);
-		c.set(54, 2, 119, OathholdCanvas.LANTERN);
-		c.set(60, 2, 120, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true));
-
-		// Furnished 2nd-Story Inn Lounge & Guest Suites (Floor deck at y = 5, furnishings at y = 6)
-		for (int gx = 42; gx <= 66; gx += 12) {
-			c.fill(gx, 6, 104, gx + 4, 6, 107, OathholdCanvas.SPRUCE);
-			c.set(gx + 2, 7, 106, OathholdCanvas.LANTERN);
-			c.set(gx - 1, 6, 106, OathholdCanvas.stair(Blocks.SPRUCE_STAIRS, Direction.EAST, false));
-			c.set(gx + 5, 6, 106, OathholdCanvas.stair(Blocks.SPRUCE_STAIRS, Direction.WEST, false));
-			c.bed(gx, 6, 120, DyeColor.RED, Direction.EAST);
-		}
-		// Ensure exact Floor 2 Inn lounge furnishing at (ox+44, by+6, oz+106)
-		c.fill(43, 6, 105, 45, 6, 107, OathholdCanvas.DARK_OAK);
-		c.set(44, 7, 106, OathholdCanvas.LANTERN);
-
-		// Enclosed Tavern Beer-Garden Patio south of Grand Inn (z = 132..148)
-		OathholdStreetscape.hedgePlanter(c, 36, 0, 132, 42, 148);
-		OathholdStreetscape.hedgePlanter(c, 68, 0, 132, 74, 148);
-		for (int px : new int[]{48, 56, 63}) {
-			OathholdStreetscape.patioTable(c, px, 1, 138, Blocks.CARPET.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-			OathholdStreetscape.patioTable(c, px, 1, 145, Blocks.CARPET.green().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-			c.set(px, 5, 141, OathholdStreetscape.horizontalChain(false));
-		}
+		c.lecternBook(48, 1, 117, Direction.EAST, "A Table for Six Crews", "Keeper of the Lamp", List.of(
+			"One night in winter six boats came in through my front door. The last had a baby asleep in the flour sack.",
+			"I took the burner out of the big lantern. A girl wrapped it in yellow glass and hung it in the bow of the lead boat.",
+			"All six crews ate upstairs beside the wet sheets. They left a purse of coins for the person who rang the bell. It still hangs behind the counter."
+		));
 		c.set(54, 1, 132, Town.BOUNTY_BOARD.defaultBlockState().setValue(BountyBoardBlock.FACING, Direction.SOUTH));
 		WayfarerKeeper cook = c.spawnMob(50, 1, 118, Town.KEEPER, 0.0F, true);
 		if (cook != null) cook.setRole(WayfarerKeeper.Role.COOK);
