@@ -480,3 +480,14 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d5230cd7a2ed07e0410d34e1fed561030ebe43b7` | roof-post | passed | 232 | `b46b8556-a466-4754-b193-8407c61b4537` |
 | `10cc76bc986b539d9e6ee886b2e3a5b4e2172442` | post-flight | passed | 224 | `01e93e86-5cd7-464f-b77b-0113954ca6f2` |
 | `a64f9cf1436a591c15b487ac9574b2f9bc41543f` | post-flight | passed | 227 | `8a293435-ed76-4c6b-a559-afc611a3fe75` |
+| `be1cd372658555670c429407490fce01cac6bda9` | lane-walk | passed | 153 | `c754a4b6-3909-4cca-869e-daf825994ad1` |
+| `be1cd372658555670c429407490fce01cac6bda9` | ward-walk | passed | 138 | `a3385855-1b6a-4e24-af9a-7ad3e04f0d03` |
+| `6b14c8fb297fcb71cac526e03c9bcf77bb75e2ad` | lane-walk | passed | 150 | `7fe497a8-9e85-4fdf-922b-1086755607a1` |
+| `9477c14a48a8463ed425e0008a1dcbff79d27c33` | lane-life | failed | 375 | `3119d052-bf64-4de0-834c-1c232b6aa22f` |
+| `838407d719126ec335e282ac78f6c49ea5655c7f` | lane-life | failed | 377 | `9c33d7bb-4150-45d0-b900-53619605d9a5` |
+| `43f2076a99e8cc6b71dc1c52b0168616042c7b89` | four-ways | passed | 113 | `4acedef8-9e47-4f9a-bb59-6a0d6cd29f88` |
+| `43f2076a99e8cc6b71dc1c52b0168616042c7b89` | lane-life | passed | 376 | `fd17b521-63c3-45de-ad50-4ae9436afdad` |
+| `d8ad97e4725324d747eee6bea814a5e536324a8c` | lane-reel | passed | 259 | `cab3f544-1663-4e5f-a9f6-f521f7d2845a` |
+| `d8ad97e4725324d747eee6bea814a5e536324a8c` | lane-life | passed | 382 | `0d341b0d-65f0-46dd-a5a3-29dc8ac2ebcf` |
+| `58947e13755cee96b37605178b3feb60936f6214` | supper-walk | passed | 74 | `6684465f-6315-4b5b-a936-bdb01607ae30` |
+| `58947e13755cee96b37605178b3feb60936f6214` | lane-reel | passed | 279 | `5adaa35c-4b79-4d5a-8ca8-8068cb959070` |
