@@ -25,7 +25,7 @@ public final class CherryGalleryTest extends BuildingGallery {
         visit("festival",new SakuraVillagePiece(0,0,SOUTH),CherryBanks.District.FESTIVAL,-4);
         view("town",61,40,-25,32,8,32);
         view("street",32,3.4,13,32,6,36);
-        view("cats",25,16,38,47,12,32);
+        view("cats",22,20,33,47,14,32);
         view("inn",38,18,10,14,8,31);
         view("gate",34,-1,-14,32,4,4);
         time(13200);
@@ -37,7 +37,7 @@ public final class CherryGalleryTest extends BuildingGallery {
         view("town",-11,37,-31,32,10,32);
         view("gate",21,7,-21,32,9,6);
         view("bell",33,5.4,8,32,14,32);
-        view("hall",26,8,16,16,8,31);
+        view("hall",26,12,25,12,9,32);
         view("arcade",49,3.4,14,49,4,37);
         view("crest",45,32,6,32,22,32);
         time(13400);
@@ -46,7 +46,7 @@ public final class CherryGalleryTest extends BuildingGallery {
 
         visit("onsen",new SakuraOnsenVillagePiece(0,0,EAST),CherryBanks.District.SPRINGS,-1);
         view("town",75,47,-15,30,7,35);
-        view("falls",53,5.5,31,53,11.7,45);
+        view("falls",49,5.4,31,53,10,45);
         view("road",31,3,14,28,7,34);
         view("baths",29,14,48,40,7,54);
         view("jetty",20,3.5,5,14,6,32);
@@ -58,11 +58,11 @@ public final class CherryGalleryTest extends BuildingGallery {
         visit("port",new SakuraCanalTownPiece(0,0,NORTH),CherryBanks.District.PORT,-6);
         view("town",6,51,-15,33,7,31);
         view("dock",31,8,21,32,4,34);
-        view("wheel",38,6,32,27,6,31);
+        view("wheel",37,9,32,27,6,31);
         view("river",33,2.3,8,32,4,29);
         view("temple",50,6.5,39,51,8,55);
         view("bridge",32,5,31,31,8.6,44);
-        view("landing",8,6,19,11,9,9);
+        view("landing",5,6,24,11,8,9);
         view("watergate",46,3,-29,31,5,7);
         time(12800);
         view("dusk",80,43,64,31,9,33);

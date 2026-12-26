@@ -196,3 +196,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `33e1667516c799da2c7ea2fd43dc813c608539a0` | shrine-sanctuary | passed | 113 | `81775361-c8e2-4112-b8d7-2330293dcc7c` |
 | `82f9faf30ad560d4f31ed68297f3e2754454034f` | landmark-forms | passed | 80 | `e6c49a9e-bd9c-4d38-8456-3f1a6e07ae88` |
 | `82f9faf30ad560d4f31ed68297f3e2754454034f` | shrine-sanctuary | passed | 113 | `62fe6d3e-555b-4b51-ab6b-6399e9bdc13f` |
+| `7f608f17fe511e014d897ae7513be4d75c93643e` | landmark-forms | passed | 75 | `0ed0bcec-dc29-448d-bc61-896e8499fe97` |
+| `7f608f17fe511e014d897ae7513be4d75c93643e` | shrine-sanctuary | passed | 126 | `045ab58d-4f57-438f-a2e4-96c0925088ed` |
+| `f518a7992620fc40b1d12bcca9eda5fcb3260cde` | cherry-forms | failed | 39 | `e6d26535-9d89-4eb2-996d-d9a668ab16ec` |
+| `f518a7992620fc40b1d12bcca9eda5fcb3260cde` | shrine-sanctuary | passed | 101 | `cfd1818d-de6e-41fd-b93e-9f80f5b8ea19` |
+| `c233bff32d8657007d0ff3aaf5564335b50474dc` | cherry-forms | passed | 117 | `93ec6698-e325-4b7a-8963-8ef33d08e710` |
+| `e04572b7e7d85c7810e06fb67d7f60aa94962cae` | cherry-forms | passed | 89 | `20463634-680a-4764-b688-070e388d934f` |
+| `e04572b7e7d85c7810e06fb67d7f60aa94962cae` | shrine-sanctuary | passed | 106 | `21e5d9f9-d680-4cfb-93f8-ad05e6da58e5` |
