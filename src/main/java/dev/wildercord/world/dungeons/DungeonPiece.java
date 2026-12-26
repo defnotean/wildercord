@@ -72,13 +72,22 @@ public abstract class DungeonPiece extends ScatteredFeaturePiece implements Ward
 
 	@Override
 	protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox bb) {
+		placeStone(level, bb, state, x, y, z, true);
+	}
+
+	/** Keep elemental clues and matching pieces out of the masonry pattern. */
+	protected final void clue(WorldGenLevel level, BoundingBox bb, BlockState state, int x, int y, int z) {
+		placeStone(level, bb, state, x, y, z, false);
+	}
+
+	private void placeStone(WorldGenLevel level, BoundingBox bb, BlockState state, int x, int y, int z, boolean decorate) {
 		BlockPos at = getWorldPos(x, y, z);
 		if (!bb.isInside(at)) return;
 		if (!state.hasBlockEntity() && level.getBlockState(at).hasBlockEntity()) {
 			level.getBlockEntity(at);
 			level.getChunk(at).removeBlockEntity(at);
 		}
-		super.placeBlock(level, dev.wildercord.world.ArchitecturalDetail.inlay(this, state, x, y, z), x, y, z, bb);
+		super.placeBlock(level, decorate ? dev.wildercord.world.ArchitecturalDetail.inlay(this, state, x, y, z) : state, x, y, z, bb);
 		if (state.hasBlockEntity()) level.getBlockEntity(at);
 	}
 

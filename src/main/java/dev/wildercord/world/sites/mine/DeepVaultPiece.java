@@ -117,8 +117,8 @@ public final class DeepVaultPiece extends MinePiece {
 		}
 		fill(level, bb, 7, 1, 14, 9, 3, 14, AIR);
 		sealDoorAcross(level, bb, 13, 7, 9, 1, 3, RuneSealBlock.Element.EARTH, RuneSealBlock.Element.FIRE);
-		set(level, bb, s(Blocks.MAGMA_BLOCK), 6, 2, 13);
-		set(level, bb, s(Blocks.MUD_BRICKS), 10, 2, 13);
+		clue(level, bb, s(Blocks.MAGMA_BLOCK), 6, 2, 13);
+		clue(level, bb, s(Blocks.MUD_BRICKS), 10, 2, 13);
 		// The door's frame: polished piers, a hood of stairs and a chiseled lintel, a soul lamp before it.
 		for (int x : new int[] {5, 11}) {
 			fill(level, bb, x, 1, 12, x, 4, 12, floor);
