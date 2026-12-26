@@ -72,6 +72,23 @@ final class CanalTurn {
                 }
             }
         }
+        for(int x:new int[]{-10,13,36}){
+            landing(p.facade(x,0,49,NORTH),tile,k);
+            if(x<36)landing(p.facade(49,0,x,WEST),tile,k+1);
+        }
+        for(int t:SIDES){
+            for(int i=-5;i<=5;i++){
+                if(Math.abs(i)<3)continue;
+                p.stair(i,1,16*t,QUARTZ_STAIRS,t<0?NORTH:SOUTH);
+                p.stair(16*t,1,i,QUARTZ_STAIRS,t<0?WEST:EAST);
+                if(i%2==0){
+                    p.put(i,1,17*t,BOND);
+                    p.put(i,2,17*t,POTTED_POPPY);
+                    p.put(17*t,1,i,BOND);
+                    p.put(17*t,2,i,POTTED_BLUE_ORCHID);
+                }
+            }
+        }
         for(int i=-16;i<=64;i+=16){
             SmallGardens.tree(p,i,57,district,k%3);
             if(i<48)SmallGardens.tree(p,57,i,district,(k+1)%3);
@@ -147,6 +164,42 @@ final class CanalTurn {
             a.box(5,9,5,7,9,7,SPRUCE_PLANKS);
             a.box(5,10,5,7,13,7,AIR);
             a.put(4,9,4,LOW);
+        }
+    }
+
+    private static void landing(Stonework p,Block tile,int k){
+        p.box(-7,0,-4,7,0,4,SPRUCE_PLANKS);
+        p.frame(-8,0,-5,8,5,tile);
+        for(int s:SIDES){
+            p.along(6*s,1,-4,1,BARREL);
+            p.put(6*s,2,-4,LANTERN);
+            p.put(6*s,2,1,k%2==1?RAW_COPPER_BLOCK:HAY_BLOCK);
+            for(int t:SIDES){
+                p.post(5*s,1,3*t,6,OAK);
+                p.put(5*s,4,3*t,BRASS);
+                p.rib(5*s,4,3*t,3*s,6,3*t,OAK);
+            }
+            p.across(-6,6,s*3,6,OAK);
+            p.lamp(s*4,5,3,2,false);
+        }
+        p.across(-4,1,-3,4,OAK);
+        p.across(-3,1,2,3,STRIPPED_SPRUCE_LOG);
+        for(int x=-4;x<=4;x++){
+            Block goods=switch(Math.floorMod(k+x,5)){
+                case 0 -> HAY_BLOCK;
+                case 1 -> BARREL;
+                case 2 -> BOOKSHELF;
+                case 3 -> WOOL.white();
+                default -> WET_SPONGE;
+            };
+            p.put(x,2,-3,goods);
+            if(x%3==0)p.put(x,3,-3,goods);
+            if(x%2==0 && Math.abs(x)<=2)p.put(x,2,2,x==0?LANTERN:POTTED_FERN);
+        }
+        for(int z=-4;z<=4;z++){
+            int y=10-Math.abs(z);
+            for(int x=-6;x<=6;x++)p.put(x,y,z,x%4==0?WOOL.white():tile);
+            for(int s:SIDES)p.put(6*s,y,z,OAK);
         }
     }
 }

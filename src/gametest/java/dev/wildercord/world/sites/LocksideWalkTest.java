@@ -43,7 +43,7 @@ public final class LocksideWalkTest extends OathholdWalk {
             count++;
         }
         var found=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(430,-3,430),pos(673,60,673)));
-        check(count>=70 && found.size()==count,"census "+count+" found "+found.size());
+        check(count==76 && found.size()==count,"census "+count+" found "+found.size());
         for(int[] pt:new int[][]{{456,625},{552,625},{625,456},{635,552}})walk.steps(pt[0],0,pt[1]);
         for(int[] pt:new int[][]{{504,630},{630,504}})walk.steps(pt[0],5,pt[1]);
         int a=new CityFootpath(level,169,503,615,505,645).from(504,0,615).steps(504,0,645);
@@ -86,8 +86,12 @@ public final class LocksideWalkTest extends OathholdWalk {
         view("atrium",600,25,600,597,19,606);
         view("belfry",599,39,608,600,43,600);
         view("loose",603,39,600,600,38,600);
-        view("under",591,44,594,600,45,600);
-        view("horizon",602,39,609,553,11,640);
+        view("under",594,42,602,601,43,600);
+        view("horizon",602,42,609,553,11,640);
+        view("keeper",604,39,603,601,38,600);
+        view("market_turn",612,6,640,614,6,649);
+        view("hand",553,3,619,553,3,625);
+        view("winch",556,6,630,563,7,638);
         view("hulls",578,13,636,554,5,627);
         view("deck",551,3,624,544,3,625);
         view("docked",562,5,619,546,6,626);
@@ -100,7 +104,7 @@ public final class LocksideWalkTest extends OathholdWalk {
         view("sail",631,10,568,633,7,550);
         view("cross",630,10,535,630,9,504);
         view("gable",617,4,504,637,10,504);
-        view("doors",615,5,515,604,8,516);
+        view("doors",614,5,519,604,7,514);
         view("moored",632,9,476,625,6,456);
         time(18000);
         view("honey",630,10,480,631,8,505);

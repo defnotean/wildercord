@@ -337,6 +337,14 @@ public final class OathholdPopulation {
 				}
 			}
 		}
+		if (minX <= 191 && maxX >= -191 && maxZ >= -36 && minZ <= -1) {
+			for (var p : ParadeCast.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
+		for (var p : RingReach.HANDS) {
+			if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+		}
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

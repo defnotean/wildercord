@@ -12,6 +12,21 @@ import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype
 record RingReach(int side,int station){
     static final List<RingReach> ALL=list();
 
+    static final List<PlannedSpawn> HANDS=hands();
+    private static List<PlannedSpawn> hands(){
+        var result=new ArrayList<PlannedSpawn>();
+        for(RingReach b:ALL)if(!b.span()){
+            int v=b.deck()*5;
+            var role=b.trim()==1?SCHOLAR_SCRIBE:b.trim()==2?FISHMONGER_SAILOR:BAKER_COOK;
+            result.add(new PlannedSpawn(b.x(1,v),1,b.z(1,v),role,3,b.side*90.0F+(v<0?180:0)));
+        }
+        for(int a:new int[]{-600,600})for(int b:new int[]{-600,600}){
+            result.add(new PlannedSpawn(a-2,1,b,CITY_WATCHMAN,5,-90));
+            result.add(new PlannedSpawn(a+2,37,b,SCHOLAR_SCRIBE,5,90));
+        }
+        return List.copyOf(result);
+    }
+
     private static List<RingReach> list(){
         var all=new ArrayList<RingReach>();
         for(int side=0;side<4;side++)for(int k=-552;k<=552;k+=48){

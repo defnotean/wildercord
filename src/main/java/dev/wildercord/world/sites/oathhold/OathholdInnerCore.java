@@ -30,6 +30,7 @@ public final class OathholdInnerCore {
 		if (!c.intersects(-OathholdOrigin.INNER_WALL_R, -OathholdOrigin.INNER_WALL_R,
 			OathholdOrigin.INNER_WALL_R, OathholdOrigin.INNER_WALL_R)) return;
 
+		if (c.intersects(-200, -38, 200, -1)) GrandParade.place(c);
 		buildFountainPlaza(c);
 		buildCentralCanalAndBridges(c);
 		buildWestAqueduct(c);

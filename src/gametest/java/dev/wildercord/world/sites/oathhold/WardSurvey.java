@@ -34,8 +34,8 @@ public final class WardSurvey {
     public static void draw(OathholdCanvas c){
         for(var s:SAMPLES){
             var clip=c.clip();
-            if(!c.intersects(s.u-23,s.v-23,s.u+23,s.v+23))continue;
-            var bound=new BoundingBox(Math.max(clip.minX(),s.u-23),clip.minY(),Math.max(clip.minZ(),s.v-23),
+            if(!c.intersects(s.u-24,s.v-24,s.u+23,s.v+23))continue;
+            var bound=new BoundingBox(Math.max(clip.minX(),s.u-24),clip.minY(),Math.max(clip.minZ(),s.v-24),
                 Math.min(clip.maxX(),s.u+23),clip.maxY(),Math.min(clip.maxZ(),s.v+23));
             var b=new OathholdCanvas(c.level(),bound,s.dx(),c.baseY(),s.dz(),c.random());
             OathholdOuterWards.build(b);

@@ -204,6 +204,31 @@ final class Lockside {
                 if(Math.abs(z)==2 && x%2==0)p.put(7*s+x,h-1,z+5,cloth);
             }
         }
+        // The opposite walk has a small hand crane. The load hangs
+        // above the edge of the quay, clear of the two towpaths.
+        p.box(-13,1,-9,-11,2,-9,OAK);
+        p.post(-12,3,-9,11,WOOD);
+        p.put(-12,4,-9,COPPER);
+        p.put(-12,10,-9,GOLD);
+        p.along(-12,11,-13,-4,OAK);
+        p.rib(-12,6,-9,-12,10,-5,WOOD);
+        p.post(-12,5,-4,10,IRON_CHAIN);
+        p.box(-13,3,-5,-11,4,-3,trim==0?HAY_BLOCK:trim==1?SPRUCE_PLANKS:PACKED_ICE);
+        p.across(-14,4,-4,-10,WOOD);
+        p.along(-12,4,-6,-3,OAK);
+        p.put(-12,12,-9,LANTERN);
+        p.put(-12,10,-12,IRON_BLOCK);
+        p.put(-12,9,-12,IRON_BLOCK);
+        for(int x=7;x<=12;x++){
+            p.put(x,1,-9,x<9?BARREL:WOOD);
+            if(x%2==0)p.put(x,2,-9,trim==0?MELON:trim==1?BOOKSHELF:WET_SPONGE);
+            p.put(x,3,-7,x>=10?GOLD:MINT);
+            p.put(x,2,-7,SPRUCE_PLANKS);
+        }
+        p.post(7,-5,-7,4,OAK);
+        p.post(12,-5,-7,4,OAK);
+        p.put(7,5,-7,LANTERN);
+        p.put(12,5,-7,LANTERN);
         p.post(0,1,3,15,OAK);
         p.put(0,16,3,LANTERN);
         p.across(-5,12,3,5,WOOD);

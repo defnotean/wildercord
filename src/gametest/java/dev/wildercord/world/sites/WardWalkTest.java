@@ -57,7 +57,7 @@ public final class WardWalkTest extends OathholdWalk {
         view("cloth",-61,5,193,-65,10,172);
         view("loom",-63,4,177,-70,3,172);
         view("drapers",-45,8,174,-67,6,175);
-        view("sunny",-25,25,167,-15,12,185);
+        view("sunny",-26,34,169,-15,12,185);
         view("yard",-16,7,168,-24,5,187);
         view("street",4,9,104,-77,10,104);
         view("wash",-64,6,102,-64,11,88);
