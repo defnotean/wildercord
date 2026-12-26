@@ -158,6 +158,7 @@ public final class BedrockGeoRig {
 
 	private final List<BoneNode> roots;
 	private final int headIndex;
+	private String carried;
 	private final int boneCount;
 	private final Map<String, Clip> clips;
 	private final Quaternionf[] quatBuffer;
@@ -468,7 +469,7 @@ public final class BedrockGeoRig {
 	/** Apply a resident's attention after animation sampling. Restore the
 	 * cached head before another member of the same class shares the pose. */
 	public synchronized void resident(
-		String base, float time, String action, float seconds, float weight, float glance, float pitch,
+		String base, float time, String action, float seconds, float weight, float glance, float pitch, String kit,
 		PoseStack.Pose root, VertexConsumer consumer, int light, int overlay, int color
 	) {
 		poseClip(base, time, action, seconds, weight);
@@ -477,11 +478,13 @@ public final class BedrockGeoRig {
 		if (headIndex < 0) throw new IllegalStateException("Resident without a head");
 		Quaternionf head = quatBuffer[headIndex];
 		scratchSample.set(head);
+		carried = kit;
 		try {
 			head.rotateY(-glance * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD);
 			submit(scratchStack, consumer, light, overlay, color);
 		} finally {
 			head.set(scratchSample);
+			carried = null;
 		}
 	}
 
@@ -506,6 +509,9 @@ public final class BedrockGeoRig {
 	}
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
+		if (carried != null && node.name.startsWith("kit_") && !node.name.equals(carried)
+				&& !(node.name.equals("kit_pen") && carried.equals("kit_brush"))
+				&& !(node.name.equals("kit_spoon") && carried.equals("kit_pan"))) return;
 		int color = node.name.equals(strikingPart) ? steel : tint;
 		int off = node.index * 3;
 		stack.pushPose();

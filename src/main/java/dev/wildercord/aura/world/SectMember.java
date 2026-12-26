@@ -41,7 +41,38 @@ public final class SectMember extends PathfinderMob {
     private int line;
     private long until;
     private @Nullable Player visitor;
-    private SectRole.@Nullable Period last;
+    private SectDay.@Nullable Plan schedule;
+    private @Nullable BlockPos destination;
+    private float purposeYaw;
+    private int nextPathTick;
+    private int attempts;
+    private BlockPos east=BlockPos.ZERO, north=BlockPos.ZERO, center=BlockPos.ZERO;
+
+    public SectDuty duty(){return SectDuty.of(action());}
+    public double stride(){
+        return switch(person()){
+            case SPRINTER, RUNNER -> .96;
+            case SLEEPER, ELDER, ARCHIVIST -> .62;
+            case VOTARY, SENTINEL, READER -> .68;
+            case NOVICE, ANGLER, SWEEPER -> .84;
+            default -> .765;
+        };
+    }
+    public boolean resident(){return aisles.size()==8;}
+    public SectDay.Plan plan(){return SectDay.now(person(),level().getOverworldClockTime(),campus);}
+    public BlockPos destination(){return destination==null?blockPosition():destination;}
+
+    private BlockPos local(int x,int z){return center.offset(east.multiply(x)).offset(north.multiply(z));}
+
+    public BlockPos positionFor(SectDay.Plan task){
+        return switch(task.place()){
+            case MARK -> post(SectRole.Period.DRILL);
+            case DESK -> post(SectRole.Period.READING);
+            case TABLE -> post(SectRole.Period.SUPPER);
+            case BED -> post(SectRole.Period.VIGIL);
+            case COURT -> local(task.x(),task.z());
+        };
+    }
 
     public SectMember(EntityType<? extends SectMember> type,Level level){
         super(type,level);
@@ -94,6 +125,12 @@ public final class SectMember extends PathfinderMob {
      * a room would exceed mob navigation range. Never force-load it. */
     public void courtyard(List<BlockPos> route){
         aisles=List.copyOf(route);
+        if(!resident())return;
+        east=route.get(6).subtract(route.get(0));
+        north=route.get(0).subtract(route.get(1));
+        east=new BlockPos(Integer.signum(east.getX()),0,Integer.signum(east.getZ()));
+        north=new BlockPos(Integer.signum(north.getX()),0,Integer.signum(north.getZ()));
+        center=route.getFirst().offset(east.multiply(44)).offset(north.multiply(-12));
     }
 
     private BlockPos nextStop(BlockPos goal){
@@ -118,9 +155,13 @@ public final class SectMember extends PathfinderMob {
     }
 
     private void face(){
-        setYRot(yaw);
-        setYHeadRot(yaw);
-        setYBodyRot(yaw);
+        face(yaw);
+    }
+
+    private void face(float facing){
+        setYRot(facing);
+        setYHeadRot(facing);
+        setYBodyRot(facing);
         setXRot(0);
     }
 
@@ -141,11 +182,15 @@ public final class SectMember extends PathfinderMob {
             return;
         }
         visitor=null;
+        if(resident()){
+            day(level);
+            return;
+        }
         var period=SectRole.Period.at(level.getOverworldClockTime());
         BlockPos target=post(period);
         var nav=getNavigation();
-        boolean change=last!=period;
-        last=period;
+        boolean change=!target.equals(destination);
+        destination=target;
         if(!target.closerToCenterThan(position(),.8)){
             act(STILL);
             if(!change && (tickCount+seat()*7)%41!=0)return;
@@ -170,9 +215,81 @@ public final class SectMember extends PathfinderMob {
         }
     }
 
+    /** A student's bed is two blocks behind the standing mat and is
+     * used only if the matching head still exists and is unoccupied. */
+    private BlockPos pillow(){
+        return post(SectRole.Period.VIGIL).offset(east.multiply(-2));
+    }
+
+    @Override public void tick(){
+        super.tick();
+        if(!level().isClientSide() && isSleeping() && resident() &&
+                (plan().duty()!=SectDuty.SLEEP || !level().getBlockState(pillow()).is(net.minecraft.tags.BlockTags.BEDS))){
+            stopSleeping();
+            schedule=null;
+        }
+    }
+
+    private void day(ServerLevel level){
+        if(isSleeping()){
+            act(SectDuty.SLEEP.ordinal());
+            return;
+        }
+        var nav=getNavigation();
+        if(schedule==null || (tickCount+seat())%9==0){
+            var next=plan();
+            if(!next.equals(schedule)){
+                schedule=next;
+                destination=positionFor(next);
+                var dir=east.multiply(next.lookX()).offset(north.multiply(next.lookZ()));
+                purposeYaw=dir.equals(BlockPos.ZERO)?yaw:(float)Math.toDegrees(Math.atan2(-dir.getX(),dir.getZ()));
+                nextPathTick=0;
+                attempts=0;
+                nav.stop();
+            }
+        }
+        if(destination==null)return;
+        // Navigation targets feet, not eye positions. Half-height floor
+        // coverings and deceleration mustn't strand a pupil at a desk.
+        boolean drill=schedule.duty()==SectDuty.DRILL;
+        double dx=getX()-destination.getX()-.5,dz=getZ()-destination.getZ()-.5;
+        if(Math.abs(getY()-destination.getY())>1 || dx*dx+dz*dz>(drill?.28:.65)){
+            act(SectDuty.TRAVEL.ordinal());
+            if(tickCount<nextPathTick || !nav.isDone())return;
+            nextPathTick=tickCount+Math.min(100,17+attempts*9);
+            var stop=nextStop(destination);
+            if(!stop.closerToCenterThan(position(),58) || !level.hasChunkAt(stop))return;
+            if(nav.moveTo(stop.getX()+.5,stop.getY(),stop.getZ()+.5,stride()))attempts=0;
+            else attempts=Math.min(10,attempts+1);
+            return;
+        }
+        if(!nav.isDone())nav.stop();
+        face(purposeYaw);
+        var duty=schedule.duty();
+        if(duty==SectDuty.SLEEP){
+            BlockPos bed=pillow();
+            var state=level.getBlockState(bed);
+            if(state.is(net.minecraft.tags.BlockTags.BEDS)
+                    && !state.getValue(net.minecraft.world.level.block.BedBlock.OCCUPIED)
+                    && startSleeping(bed)){
+                act(duty.ordinal());
+                return;
+            }
+            duty=SectDuty.SNOOZE;
+        }
+        act(duty.ordinal());
+        if(duty==SectDuty.SOCIAL || duty==SectDuty.WATCH || duty==SectDuty.WAIT){
+            if((tickCount+seat())%13==0){
+                Player guest=level.getNearestPlayer(this,4);
+                if(guest!=null && !guest.isSpectator())getLookControl().setLookAt(guest,25,12);
+            }
+        }
+    }
+
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
         if(player instanceof ServerPlayer server && distanceToSqr(player)<=36){
+            if(isSleeping())stopSleeping();
             visitor=server;
             getNavigation().stop();
             until=level().getGameTime()+54;

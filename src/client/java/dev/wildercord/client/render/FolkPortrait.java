@@ -6,6 +6,7 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
+import dev.wildercord.aura.world.SectDuty;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import java.util.HashMap;
@@ -23,13 +24,13 @@ import net.minecraft.world.entity.LivingEntity;
  * submission. No deferred draw holds a reference to a mob or a level. */
 public final class FolkPortrait {
     private record Frame(String role,String dye,float scale,float yaw,float age,
-                         String gesture,float t,float weight,float gaze) {}
+                         String gesture,float t,float weight,float gaze,String kit) {}
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final Map<String,Identifier> skins=new HashMap<>();
 
     public static void extract(LivingEntity entity,LivingEntityRenderState v,float partial){
-        if(entity.isInvisible() || !entity.isAlive() || entity.isBaby() || entity.isSleeping())return;
+        if(entity.isInvisible() || !entity.isAlive() || entity.isBaby() || entity.isSleeping() && !(entity instanceof SectMember))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
         else return;
@@ -50,6 +51,9 @@ public final class FolkPortrait {
         float w=Mth.clamp(t/5F,0,1);
         String act=null;
         float seconds=t/20;
+        var duty=m.duty();
+        String kit=duty.kit;
+        float yaw=v.bodyRot;
         switch(m.action()){
             case SectMember.BOW -> {
                 act="greet";
@@ -63,10 +67,25 @@ public final class FolkPortrait {
                     (Math.floorMod(clock,96)+partial)/20:age/20;
             }
             case SectMember.REST -> {act="vigil";seconds=age/20;}
+            case SectMember.STILL -> kit="kit_steel";
+            default -> {
+                act=duty.clip;
+                seconds=age/20;
+                if(duty==SectDuty.SLEEP){
+                    var bed=m.getBedOrientation();
+                    if(bed!=null)yaw=bed.toYRot();
+                    w=1;
+                }
+            }
         }
-        if(v.walkAnimationSpeed>.12F || act==null)w=0;
-        return new Frame(rig,dye,scale,v.bodyRot,age,act,seconds,w,
-            m.action()==SectMember.WORK || m.action()==SectMember.REST?0:1);
+        if(v.walkAnimationSpeed>.12F && duty!=SectDuty.TRAVEL || act==null)w=0;
+        if(duty==SectDuty.IDLE || duty==SectDuty.DRILL){
+            if(role==SectRole.ARCHIVIST)kit="kit_brush";
+            if(role==SectRole.ELDER)kit="kit_ember";
+            if(role==SectRole.SWEEPER)kit="kit_broom";
+        }
+        return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
+            duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit);
     }
 
     public static boolean present(LivingEntityRenderState state){return state.getData(KEY)!=null;}
@@ -85,8 +104,9 @@ public final class FolkPortrait {
         var prefix="animation."+s.role+".";
         boolean moving=v.walkAnimationSpeed>.1F;
         float age=moving?v.walkAnimationPos*.16F:s.age/20F;
-        String base=prefix+(moving?"walk":"idle");
-        String action=s.gesture==null?null:prefix+s.gesture;
+        boolean away="amble".equals(s.gesture);
+        String base=prefix+(away?"amble":moving?"walk":"idle");
+        String action=s.gesture==null || away?null:prefix+s.gesture;
         float yaw=Mth.clamp(v.yRot,-46,46)*s.gaze;
         float pitch=Mth.clamp(v.xRot,-31,33)*s.gaze;
         int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(v.hasRedOverlay));
@@ -97,7 +117,7 @@ public final class FolkPortrait {
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,pose,buffer,light,overlay,-1));
+                (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,pose,buffer,light,overlay,-1));
         }finally{
             stack.popPose();
         }

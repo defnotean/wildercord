@@ -194,7 +194,7 @@ def shoulders(p,k):
 
 def sword(p,grade):
     wood=grade<2
-    a=p.grip[1].joint('jian',HAND,Y,-.24)
+    a=p.grip[1].joint('kit_steel',HAND,Y,-.24)
     x=HAND
     length=(17,18,21,24)[grade]
     metal='wood' if wood else 'silver'
@@ -295,13 +295,13 @@ def keeper(school):
         h.box(C,s*5.68,33.46,.4,3.68,.68,3.85,rz=s*15)
         tassel(h,'drop_'+str(s),7.19*s,33.81,.43)
         p.motion.append(('drop_'+str(s),(4,3,s*8),s*.18))
-    a=p.grip[1]
+    a=p.grip[1].joint('kit_brush',HAND,Y,0)
     a.box('belt',HAND,Y,-1.86,4.65,9.2,4.2,north='crest')
     for t in S:
         a.box(M,HAND,Y+4.19*t,-1.81,4.94,.61,4.44)
         a.box('paper',HAND+t,Y+5.46,-1.71,1.78,3.51+.41*t,2.32,rz=-t*9)
         a.box('wood',HAND+t*1.19,Y+7.12+.26*t,-1.73,1.08,.88,1.26)
-    a=p.grip[-1]
+    a=p.grip[-1].joint('kit_pen',-HAND,Y,0)
     a.box('wood',-HAND,Y-.22,-.54,.95,11.64,.92)
     a.box(M,-HAND,Y+5.44,-.58,1.01,1.04,1.06)
     a.box(M,-HAND,Y-5.77,-.56,.93,1.27,1)
@@ -325,7 +325,7 @@ def helper(school):
     p.body.box('paper',3,19.48,-3.32,2.66,7.34,1.59,rz=4)
     p.body.box(U,3.07,16.37,-3.6,2.82,.81,1.57)
     for s in S:p.arms[s].box('iron',s*HAND,17.96,0,4.37,1.76,4.77)
-    a=p.grip[-1]
+    a=p.grip[-1].joint('kit_broom',-HAND,Y,0)
     a.box('wood',-HAND,Y-.81,-.24,1.19,24.52,1.19)
     for j in range(4):
         a.box('hide',-HAND,Y-7.88+6.18*j,-.24,1.41,.62,1.41)
@@ -357,7 +357,7 @@ def matriarch(school):
         p.motion.append(('earring_'+str(s),(6,0,8*s),.4*s))
     star(p.face,0,29.88,-4.61,'fire',.6)
     # Gem spinning freely above the palm. The ritual is harmless.
-    palm=p.grip[-1]
+    palm=p.grip[-1].joint('kit_ember',-HAND,Y,0)
     palm.box('skin',-HAND-.61,Y+.27,-1.42,4.66,1.68,4.17)
     for j in range(3):
         palm.box('skin',-HAND-2.69,Y+1.01,-.62-j,1.41,.97,.92,rz=-34)

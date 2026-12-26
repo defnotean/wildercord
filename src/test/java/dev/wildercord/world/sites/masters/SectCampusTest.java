@@ -1,6 +1,12 @@
 package dev.wildercord.world.sites.masters;
 
+import com.google.gson.JsonParser;
 import dev.wildercord.aura.world.MastersRules;
+import dev.wildercord.aura.world.SectCast;
+import dev.wildercord.aura.world.SectDay;
+import dev.wildercord.aura.world.SectDuty;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import dev.wildercord.aura.world.SectRole;
 import java.util.HashSet;
 import java.util.Set;
@@ -17,6 +23,64 @@ class SectCampusTest {
     @BeforeAll static void start(){
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+    }
+
+    @Test void everyDutyHasItsAnimationToolAndRoom() throws Exception {
+        Path base=Path.of("src/main/resources/assets/wildercord");
+        var errors=new HashSet<String>();
+        var land=SchoolPlan.campus("ember");
+        for(var c:SectCast.ROLL){
+            var id=c.rig();
+            var anim=JsonParser.parseString(Files.readString(base.resolve("animations/entity/folk/"+id+".animation.json")))
+                .getAsJsonObject().getAsJsonObject("animations");
+            String shape=Files.readString(base.resolve("models/entity/folk/"+id+".geo.json"));
+            var seat=SectRoster.CLASS.get(c.ordinal());
+            assertEquals(c.rank,seat.role());
+            var plans=new HashSet<SectDay.Plan>();
+            for(int seed=0;seed<28;seed++)for(int t=0;t<24000;t+=97)
+                plans.add(SectDay.now(c,t,seed));
+            var tasks=new HashSet<SectDuty>();
+            for(var plan:plans){
+                var duty=plan.duty();
+                if(tasks.add(duty)){
+                    String clip=duty==SectDuty.DRILL && c.rank.sword()?"form_ember":duty.clip;
+                    if(!anim.has("animation."+id+"."+clip))errors.add(id+" has no "+clip);
+                    if(duty!=SectDuty.DRILL && !duty.kit.isEmpty() && !shape.contains("\""+duty.kit+"\""))
+                        errors.add(id+" needs "+duty.kit);
+                }
+                if(plan.place()==SectDay.Place.COURT){
+                    var column=land.column(plan.x(),plan.z());
+                    if(column==null || column.at(0)==null || column.at(0).isAir())
+                        errors.add(id+" missing ground "+plan);
+                    else for(int y=1;y<=2;y++){
+                        var state=column.at(y);
+                        if(state!=null && !state.isAir())errors.add(id+" "+duty+" "+plan.x()+"/"+plan.z()+" "+state);
+                    }
+                }
+            }
+            if(tasks.size()<4)errors.add(id+" only "+tasks);
+        }
+        assertTrue(errors.isEmpty(),errors.toString());
+    }
+
+    @Test void eachSceneIsPairedAndResolves(){
+        var seen=new HashSet<SectDay.Incident>();
+        for(int day=0;day<4;day++){
+            long now=24000L*day+9000;
+            var incident=SectDay.incident(now,43);
+            assertTrue(seen.add(incident));
+            var pair=SectDay.pair(incident);
+            for(int delta:new int[]{0,1100,2100}){
+                var a=SectDay.now(pair.pupil(),now+delta,43);
+                var b=SectDay.now(pair.witness(),now+delta,43);
+                assertEquals(incident,a.event());
+                assertEquals(a.event(),b.event());
+                assertEquals(a.beat(),b.beat());
+                assertNotEquals(a.duty(),b.duty());
+                int d=Math.abs(a.x()-b.x())+Math.abs(a.z()-b.z());
+                assertTrue(d>=2 && d<=4);
+            }
+        }
     }
 
     @Test void approachFitsTheLastTenColumns(){

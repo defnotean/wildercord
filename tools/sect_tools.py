@@ -1,0 +1,122 @@
+"""A resident changes tools as the day changes. Each kit is attached to
+one grip, so switching work never changes the rest of the model."""
+from folk_art import HAND as X,S,roll
+from sect_art import C,F,M,Y
+from sect_class import basket
+
+
+def kit(p,name,s=1):
+    return p.grip[s].joint('kit_'+name,s*X,Y,-.24)
+
+
+def book(p):
+    b=kit(p,'book')
+    for side in S:
+        b.box(C,X+side*1.91,Y,-1.83,4.27,6.79,.62,ry=side*19,north='crest')
+        b.box('paper',X+side*1.91,Y,-1.53,4.02,6.55,.63,ry=side*19)
+        b.box(M,X+side*2.03,Y+2.77,-2.16,4.1,.31,.39,ry=side*19)
+    b.box('belt',X,Y,-2.53,.82,7,.67)
+    b.box(F,X+1.36,Y-3.13,-1.43,.51,1.89,.33)
+
+
+def brush(p):
+    b=kit(p,'brush')
+    b.box('paper',X,Y,-1.72,5.2,7.05,.61,north='crest')
+    for s in S:roll(b,X,Y+s*3.36,-1.72,5.63,.62,C)
+    b=kit(p,'pen',-1)
+    b.box('wood',-X,Y-.38,-.41,.79,10.68,.8)
+    b.box('gold',-X,Y-4.63,-.39,1.13,1.13,1.12)
+    b.box('white',-X,Y-5.92,-.45,1.05,1.77,1.22)
+    b.box('ink',-X,Y-7.19,-.45,.61,1.12,.67)
+
+
+def bowl(p):
+    b=kit(p,'bowl')
+    b.box('blue',X,Y+.98,-.54,3.92,1.21,3.91)
+    b.box('white',X,Y+1.69,-.67,5.13,1.65,4.81)
+    b.box('blue',X,Y+2.34,-.63,5.26,.42,5.01)
+    b.box('paper',X,Y+2.83,-.63,4.34,1.32,4.17)
+    b.box('moss',X+.8,Y+3.44,-1.31,1.28,.94,1.01)
+    b.box('copper',X-.19,Y+3.33,-.71,1.41,.88,1.17,rz=-19)
+
+
+def broom(p):
+    a=kit(p,'broom',-1)
+    a.box('wood',-X,Y-1.05,-.24,1.09,23.53,1.11)
+    for i in (-10,-6,4,9):a.box('belt',-X,Y+i,-.24,1.41,.49,1.41)
+    for i in (-2,-1,0,1,2):
+        a.box('straw',-X+1.27*i,Y-12.29,-.21,1.63,6.33,3.94,rz=11*i)
+    a.box('belt',-X,Y-10,-.24,5.49,.77,4.21)
+
+
+def ladle(p):
+    b=kit(p,'pan')
+    for i in range(3):b.box('iron',X,Y+1.41+i,-.44,5.31+i,1.17,4.7+i)
+    b.box('ochre',X,Y+3.73,-.49,6.81,.22,6.1)
+    b.box('moss',X-.82,Y+3.82,-.47,1.87,.44,2.24)
+    b.box('carmine',X+.87,Y+3.91,-1.61,1.61,.74,1.52)
+    # Attached to the moving spoon in the opposite hand.
+    a=kit(p,'spoon',-1)
+    a.box('wood',-X,Y-1.51,-.47,1.16,11.77,1.17)
+    a.box('wood',-X,Y-7.41,-.47,2.62,2.43,1.2)
+    a.box('hide',-X,Y-7.41,-1.01,1.55,1.57,.44)
+
+
+def produce(p):
+    b=kit(p,'basket')
+    basket(b,X,Y+2,-1.36,6.91)
+    for i,hue in enumerate(('carmine','moss','ochre','carmine','ochre','carmine')):
+        x,z=X+(i%3-1)*2.12,-1.57+(i//3-.5)*2.41
+        b.box(hue,x,Y+4.64+(i%2)*.5,z,1.92,2.21,2.26,rz=11*i)
+        b.box('jade',x+.47,Y+5.8+(i%2)*.53,z,.67,.87,1.13,rz=-46)
+    b.box('paper',X+2.07,Y+2.02,-5,2.13,6.71,.55,rz=-9)
+
+
+def pole(p):
+    a=kit(p,'pole')
+    a.path('wood',[(X,Y-6,0),(X,Y+6,0),(X,Y+15,-1),(X,Y+23,-3),(X,Y+29,-6)],.82)
+    a.box('hide',X,Y+.42,0,1.16,8.77,1.24)
+    for h in (-4,4,6):a.box('brass',X,Y+h,0,1.39,.61,1.36)
+    a.box('brass',X+.87,Y+2.73,0,.61,2.33,2.41,rx=39)
+    # The line has its own suspension at the flexible tip.
+    a=a.joint('line',X,Y+29,-6)
+    a.box('silver',X,Y+8,-6,.19,42,.19)
+    a.box('carmine',X,Y-12,-6,1.43,2.14,1.42)
+    a.box('white',X,Y-12.17,-6,1.54,.61,1.53)
+
+
+def rake(p):
+    a=kit(p,'trowel')
+    a.box('wood',X,Y+.33,-.12,1.12,18.76,1.11)
+    a.box('belt',X,Y-8.38,-.12,1.29,2.32,1.34)
+    a.box('iron',X,Y-11,-.26,3.19,4.46,.92)
+    a.box('silver',X,Y-13,-.25,2.23,2.26,.83,rz=45)
+
+
+def fan(p):
+    a=kit(p,'fan',-1)
+    for j in range(-4,5):
+        a.box('paper',-X,Y+5.79,0,1.63,5.71,.51,rz=j*14,pivot=(-X,Y,0))
+        a.box(C,-X,Y+8.64,-.44,2.42,.71,.46,rz=j*14,pivot=(-X,Y,0))
+        a.box('wood',-X,Y+2.59,-.37,.43,6.22,.47,rz=j*14,pivot=(-X,Y,0))
+    a.box(M,-X,Y+1.18,0,1.46,1.24,1.32,rz=45)
+
+
+def mallet(p):
+    a=kit(p,'mallet')
+    a.box('wood',X,Y+3.41,0,1.11,16,1.13)
+    a.box('brass',X,Y+10,0,3.37,3.18,5.88)
+    a.box('carmine',X,Y+10,0,3.58,3.46,3.56)
+
+
+def tools(p,i):
+    if i<18:book(p)
+    if i in (1,11):brush(p)
+    if i in (0,2,5,10,19,20):produce(p)
+    if i<=15 or i in (18,19):bowl(p)
+    if i in (0,6,9,20):broom(p)
+    if i in (2,8):ladle(p)
+    if i==10:pole(p)
+    if i in (8,10,20):rake(p)
+    if i==7:fan(p)
+    if i==14:mallet(p)

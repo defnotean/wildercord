@@ -1,0 +1,39 @@
+package dev.wildercord.aura.world;
+
+/** What a bystander can see. A carried prop is mutually exclusive with
+ * drawn steel. No job lends the NPC an attack or drops equipment. */
+public enum SectDuty {
+    IDLE("idle",null),
+    DRILL("work","steel"),
+    BOW("greet",null),
+    SPEAK("talk",null),
+    VIGIL("vigil",null),
+    STUDY("study","book"),
+    COPY("write","brush"),
+    EAT("meal","bowl"),
+    SWEEP("sweep","broom"),
+    COOK("stir","pan"),
+    DELIVER("carry","basket"),
+    FISH("fish","pole"),
+    GARDEN("garden","trowel"),
+    LEISURE("fan","fan"),
+    SNOOZE("doze",null),
+    SLEEP("sleep",null),
+    HIDE("hide",null),
+    SCOLD("scold",null),
+    APOLOGIZE("sorry",null),
+    WAIT("wait",null),
+    BELL("bell","mallet"),
+    SOCIAL("talk",null),
+    WATCH("watch",null),
+    TRAVEL("amble",null);
+
+    public final String clip;
+    public final String kit;
+    SectDuty(String clip,String kit){
+        this.clip=clip;
+        this.kit=kit==null?"":"kit_"+kit;
+    }
+    private static final SectDuty[] ALL=values();
+    public static SectDuty of(int ordinal){return ordinal>=0 && ordinal<ALL.length?ALL[ordinal]:IDLE;}
+}

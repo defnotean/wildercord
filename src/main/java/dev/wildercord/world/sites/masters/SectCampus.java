@@ -27,6 +27,14 @@ final class SectCampus extends GreatCourt {
         c.platform();
         c.terrace();
         c.courtyard();
+        c.pond();
+        // Open the stone beds along the gardeners' path. Keep the curb
+        // on either side of each cut and clear two exits from the jetty.
+        for(int s:SIDES){
+            c.p.across(s*21-1,1,-23,s*21+1,AIR);
+            c.p.along(s*24,1,-27,-23,AIR);
+            c.p.along(s*33,1,-27,-23,AIR);
+        }
         MountainGate.draw(c.p,c.silk);
         StudyHalls.draw(c.p,c.silk,house);
     }
@@ -122,6 +130,28 @@ final class SectCampus extends GreatCourt {
         p.put(x,1,z,NIGHT);
         p.put(x,2,z,silk.light());
         p.put(x,3,z,house.equals("hollow") || house.equals("rime")?SOUL_CAMPFIRE:CAMPFIRE);
+    }
+
+    /** The angler slips behind the gate, to a short timber jetty on
+     * the east pond. Water is boxed in even when the approach is steep. */
+    private void pond(){
+        for(int x=24;x<=33;x++)for(int z=-30;z<=-23;z++){
+            int edge=Math.min(Math.min(x-24,33-x),Math.min(z+30,-23-z));
+            boolean corner=(x==25 || x==32) && (z== -29 || z== -24);
+            if(edge==0 || corner){
+                land.floor(x,0,z,STONE_BRICKS);
+                if(z==-30 && x%3==0){
+                    p.put(x,1,z,CHISELED_STONE_BRICKS);
+                    p.put(x,2,z,LANTERN);
+                }
+            }else{
+                land.floor(x,-1,z,(x+z)%4==0?SEA_LANTERN:PRISMARINE);
+                p.put(x,0,z,WATER);
+                if(z== -28 && (x==27 || x==31))p.put(x,1,z,LILY_PAD);
+            }
+        }
+        p.box(27,0,-24,30,0,-22,SPRUCE_PLANKS);
+        for(int x:new int[]{27,30})p.put(x,0,-24,STRIPPED_SPRUCE_LOG);
     }
 
     private void terrace(){

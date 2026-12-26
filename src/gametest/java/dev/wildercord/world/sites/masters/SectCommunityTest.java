@@ -1,7 +1,7 @@
 package dev.wildercord.world.sites.masters;
 
 import dev.wildercord.aura.world.SectMember;
-import dev.wildercord.aura.world.SectRole;
+import dev.wildercord.aura.world.SectDuty;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -22,8 +22,7 @@ public final class SectCommunityTest extends BuildingGallery {
     @Override protected void record(){
         var upper=new SchoolCourtPiece(BlockPos.ZERO,facing,"ember",-12);
         mount("campus",SchoolCourtPiece.campus(upper,-6),-6,Blocks.GRASS_BLOCK);
-        view("mountain",5,42,-77,0,37,59);
-        view("courtyard",0,46,-49,0,6,5);
+        view("courtyard",3,49,-33,0,28,16);
         view("gate",0,3,-51,0,9,-16);
         view("entry",-2,3,-29,0,13,16);
         view("avenue",0,2.62,-13,0,20,49);
@@ -38,13 +37,18 @@ public final class SectCommunityTest extends BuildingGallery {
         view("dorm",-51,3,-12,-63,2,-14);
         view("refectory",51,3,-12,62,2,-13);
         view("library",52,3,12,64,3,12);
+        view("mountain",5,42,-77,0,37,59);
+        view("summit",8,66,-42,0,46,60);
         view("stair",0,2.62,28,0,37,87);
         server(()->{
             int active=0;
             for(var member:residents)if(member.action()==SectMember.WORK)active++;
-            check(active>12,"inactive drills "+active);
+            check(active>=10,"inactive drills "+active);
+            check(residents.stream().map(SectMember::duty).distinct().count()>=3,"all on same errand");
+            report("DRILLS");
         });
         time(6450);
+        client.waitTicks(225);
         view("scripture",61,2.62,12,52,2,12);
         view("reading",-20,6,3,-43,3,6);
         view("window",-54,11,4,-43,10,0);
@@ -52,23 +56,38 @@ public final class SectCommunityTest extends BuildingGallery {
         view("bell",28,2.62,19,15,3,25);
         view("sky",111,82,-47,0,22,37);
         view("desks",-51,3,12,-65,3,12);
-        server(()->report(SectRole.Period.READING));
+        server(()->report("READING"));
         time(12650);
         view("sunset",-25,14,-51,0,27,32);
         view("night",-38,4,-11,0,7,1);
         view("hall",35,4,-13,60,4,-12);
-        time(16900);
+        client.waitTicks(370);
+        time(21200);
         view("lanterns",0,6,-42,0,9,6);
+        client.waitTicks(410);
+        view("sleepers",-52,3,-14,-64,2,-13);
+        view("pillow",-53,2.34,-17,-57,1.68,-18);
         view("study",-43,3,13,-43,3,-9);
         view("silence",-26,34,-7,0,16,14);
-        server(()->report(SectRole.Period.VIGIL));
+        server(()->{
+            report("SLEEP");
+            long sleepers=residents.stream().filter(SectMember::isSleeping).count();
+            System.out.println("BEDS "+sleepers);
+        });
+        time(3000);
+        client.waitTicks(390);
+        view("again",-34,6,-13,-25,2.52,5);
+        server(()->{
+            report("RETURN");
+            check(residents.stream().noneMatch(SectMember::isSleeping),"slept through morning");
+        });
     }
 
-    private void report(SectRole.Period phase){
-        long n=residents.stream().filter(m->m.post(phase).closerToCenterThan(m.position(),1.6)).count();
+    private void report(String phase){
+        long n=residents.stream().filter(m->m.duty()==m.plan().duty()).count();
         System.out.println("RESIDENCE "+phase+" "+n+"/"+residents.size());
-        for(var m:residents)if(!m.post(phase).closerToCenterThan(m.position(),1.6))
-            System.out.println("TRANSIT "+m.seat()+" "+m.blockPosition()+" -> "+m.post(phase));
+        for(var m:residents)if(m.duty()!=m.plan().duty())
+            System.out.println("TRANSIT "+m.seat()+" "+m.blockPosition()+" -> "+m.destination()+" "+m.duty()+"/"+m.plan().duty());
     }
 
     @Override protected void verify(){

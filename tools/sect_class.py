@@ -322,13 +322,17 @@ def make(i,school):
 
 def write(g):
     from sect_motion import study
+    from sect_tools import tools
+    from sect_idle import life
     for i,profile in enumerate(TAILOR):
         name,k=profile[:2]
         for school in HOUSES:
             p=make(i,school)
+            tools(p,i)
             r=p.rig
             if school=='ember':
                 study(p,k)
+                life(p,i,k)
                 r.write(g)
                 template=[j.data for j in r.joints.values()]
             else:
