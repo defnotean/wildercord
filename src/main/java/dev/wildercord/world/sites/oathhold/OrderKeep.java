@@ -152,6 +152,7 @@ final class OrderKeep {
         for(int k=0;k<12;k++)ray(p,0,30,42,k*Math.PI/6,1,k%3==0?5:3,GOLD);
         ring(p,0,30,42,2,LIT);
         p.put(0,30,42,GOLD);
+        for(int h:new int[]{24,29,34})p.along(0,h,39,40,BRASS);
     }
 
     private static void furnish(Stonework p){
@@ -215,8 +216,10 @@ final class OrderKeep {
         for(int s:SIDES){
             for(int i=0;i<3;i++){
                 int x=(8+i*8)*s;
-                p.put(x,4,-33,LIT);
-                p.put(x,13,-33,LIT);
+                for(int h:new int[]{4,13}){
+                    p.along(x,h,-37,-34,STRIPPED_DARK_OAK_LOG);
+                    p.put(x,h,-33,LIT);
+                }
                 p.put(x,9,-25,LIT);
             }
         }
@@ -347,6 +350,7 @@ final class OrderKeep {
             for(int j=-5;j<=5;j++){
                 int h=16-Math.abs(j);
                 p.across(x-7,h,70+j,x+7,j%3==0?GOLD:ROOF);
+                p.across(x-7,h-1,70+j,x+7,STRIPPED_DARK_OAK_LOG);
             }
             for(int u=-5;u<=5;u++){
                 p.put(x+u,9-Math.abs(u)%3,65,WOOL.red());

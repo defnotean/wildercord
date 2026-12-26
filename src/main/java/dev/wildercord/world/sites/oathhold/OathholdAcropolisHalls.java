@@ -22,7 +22,7 @@ public final class OathholdAcropolisHalls {
         if(!c.intersects(-184,-212,184,-46))return;
         Gardens.PLAN.place(c,0,AY,0);
         StarGarden.place(c);
-        if(c.intersects(-184,-212,-48,-52))orders(c);
+        if(c.intersects(-184,-212,-47,-52))orders(c);
         if(c.intersects(44,-176,117,-52))arcanum(c);
         if(c.intersects(115,-210,184,-54))cathedral(c);
     }
@@ -73,6 +73,7 @@ public final class OathholdAcropolisHalls {
 
     private static void orders(OathholdCanvas c){
         OrderKeep.PLAN.place(c,-132,AY,-142);
+        Lists.place(c);
         for(int x=-160;x<=-120;x+=8){
             c.bed(x,AY+1,-172,DyeColor.GREEN,NORTH);
             c.bed(x,AY+10,-172,DyeColor.GREEN,NORTH);

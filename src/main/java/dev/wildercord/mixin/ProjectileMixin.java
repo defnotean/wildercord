@@ -25,6 +25,7 @@ public abstract class ProjectileMixin {
 		// Shooting a glyph's block sets it off.
 		if (self.level() instanceof net.minecraft.server.level.ServerLevel level && result instanceof net.minecraft.world.phys.BlockHitResult block
 				&& block.getType() != HitResult.Type.MISS) {
+			dev.wildercord.world.sites.oathhold.EightEnds.land(level, self, block);
 			Imbuing.onBlockShot(level, block.getBlockPos());
 		}
 	}

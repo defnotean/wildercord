@@ -167,6 +167,7 @@ public final class OathholdLaw {
 		EarlyBell.init();
 		Playbill.init();
 		WorkshopDay.init();
+		EightEnds.init();
 		StarDial.init();
 		Armillary.init();
 		LongBreath.init();
@@ -193,6 +194,10 @@ public final class OathholdLaw {
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
 					(state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE))) {
 				var result = MillTrade.use(server, pos);
+				if (result != InteractionResult.PASS) return result;
+			}
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.FLETCHING_TABLE)) {
+				var result = EightEnds.table(server, pos);
 				if (result != InteractionResult.PASS) return result;
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && WorkshopDay.control(state)) {

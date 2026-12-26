@@ -725,6 +725,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WorkshopVisitTest"]
   },
+  "eight-ends": {
+    "description": "Take a bow, walk the stands and tilts, fire at eight ends, earn eighty points and a second prize for a perfect round. Check on reopen.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EightEndsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
