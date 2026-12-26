@@ -70,10 +70,14 @@ public final class LostMail {
             if(a.x()!=h.x || a.z()!=h.z)continue;
             int x=h.boxX(),y=h.boxY(),z=h.boxZ(),s=h.turn;
             c.set(x,y-1,z,GILDED_BLACKSTONE.defaultBlockState());
+            c.clear(x-1,y,z,x+1,y,z);
             c.set(x,y,z,OathholdCanvas.slab(DARK_OAK_SLAB,false));
             c.lecternBook(x-s,y-1,z,s>0?Direction.NORTH:Direction.SOUTH,h.sign,h.writer,
                 List.of(h.page,"Roof post     ·     "+h.bird+"\n\nTap the little brown box with an empty hand to take a copy. Follow /adventurer post to the other three lofts in this ward.",
                 PUZZLES.get(i/4).question+"\n\nWhen you have all four accounts, crouch and tap the box at the right address to send your reply."));
+            c.set(x+s,y-1,z,STRIPPED_DARK_OAK_LOG.defaultBlockState());
+            c.set(x-2*s,y-1,z,SPRUCE_PLANKS.defaultBlockState());
+            c.set(x-2*s,y,z,LANTERN.defaultBlockState());
             // A clear pigeon hole above the eaves, two blocks high.
             for(int j=5;j<=8;j++)c.clear(h.x+j*s,y+1,z,h.x+j*s,y+2,z);
             // A folded white letter and a red seal, on the side opposite

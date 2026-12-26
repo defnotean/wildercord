@@ -83,6 +83,7 @@ public final class RoofPostTest extends FleetWalk {
             check(at(h.boxX(),h.boxY(),h.boxZ()).is(DARK_OAK_SLAB),"perch "+h.bird());
             check(at(h.boxX(),h.boxY()-1,h.boxZ()).is(GILDED_BLACKSTONE),"base "+h.bird());
             book(h.boxX()-h.turn(),h.boxY()-1,h.boxZ(),3);
+            check(at(h.boxX()-h.turn(),h.boxY(),h.boxZ()).isAir(),"blocked book "+h.sign());
             for(int j=5;j<=8;j++)for(int y=1;y<=2;y++)
                 check(at(h.x()+h.turn()*j,h.boxY()+y,h.boxZ()).isAir(),"exit "+h.bird());
             check(at(h.x()-4*h.turn(),8,h.z()+h.turn()*(h.depth()+2)).is(WOOL.red()),"stamp");
@@ -105,13 +106,15 @@ public final class RoofPostTest extends FleetWalk {
         for(int i=0;i<4;i++){
             var h=OFFICES.get(4*ward+i);
             int x=h.x(),z=h.z(),s=h.turn(),y=h.top()+1;
-            view(i+"_top",x-10*s,y+14,z+s*17,x,y+6,z);
+            view(i+"_top",x-11*s,y+19,z+s*17,x,y+7,z);
             loaded(h.boxX(),h.boxY()-1,h.boxZ());
-            view(i+"_face",x+8*s,y+13,z+18*s,x,y+7,z);
-            view(i+"_lane",x-6*s,4,z+(h.depth()+4)*s,x,12,z);
+            view(i+"_face",x+8*s,y+18,z+16*s,x,y+9,z);
+            view(i+"_lane",x-2*s,6,z+(h.depth()+7)*s,x-2*s,9.1,z+s*(h.depth()+2));
             view(i+"_desk",x-.75*s,y+2.78,z-2.16*s,x+4*s,y+2.4,z+s);
-            view(i+"_bird",h.boxX()-1.16*s,h.boxY()+1.21,h.boxZ()-1.01*s,
-                h.boxX(),h.boxY()+.876,h.boxZ());
+            view(i+"_bird",h.boxX()-1.02*s,h.boxY()+1.182,h.boxZ()-1.02*s,
+                h.boxX(),h.boxY()+.907,h.boxZ());
+            view(i+"_low",h.boxX()-.33*s,h.boxY()+.927,h.boxZ()-1.33*s,
+                h.boxX(),h.boxY()+.912,h.boxZ());
             if(i==1 || i==3){
                 int u=Math.floorDiv(x,48)*48+24,k=z-2*s;
                 view(i+"_join",u,4,k+s*11,u,8,k);

@@ -108,8 +108,8 @@ final class FoundryRoof {
             p.across(-6,12,z,7,WOOD);
             p.across(-6,13,z,7,BEAM);
             for(int x=-6;x<=7;x+=3)p.put(x,13,z,COPPER);
-            p.rib(-1,16,z,6,13,z,IRON_CHAIN);
-            p.rib(-1,16,z,-5,13,z,IRON_CHAIN);
+            p.rib(-1,16,z,6,13,z,IRON_BARS);
+            p.rib(-1,16,z,-5,13,z,IRON_BARS);
             p.rib(-1,7,z,2,1,z,BEAM);
             p.post(7,12,z,13,BRASS);
         }

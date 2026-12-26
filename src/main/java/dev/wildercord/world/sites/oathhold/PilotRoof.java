@@ -75,7 +75,7 @@ final class PilotRoof {
         p.across(-r-1,top,2,r+1,WOOD);
         for(int s:SIDES){
             p.put((r+1)*s,top,2,GOLD);
-            p.rib((r+1)*s,top,2,0,top+4,2,IRON_CHAIN);
+            p.rib((r+1)*s,top,2,0,top+4,2,IRON_BARS);
             p.rib(r*s,top-1,2,r*s,top-fall,2,OAK_FENCE);
         }
         for(int u=-r;u<=r;u++){
@@ -85,7 +85,7 @@ final class PilotRoof {
                 double bend=Math.sin(k*Math.PI/end)*(1.-.7*Math.abs(u)/r);
                 int z=2+(int)Math.round(2*bend);
                 p.along(u,top-k,Math.min(z,prev),Math.max(z,prev),
-                    k==end?WOOL.lightGray():Math.abs(u)==r?BRASS:Math.abs(u)%3==1?WHITE:LINEN);
+                    k==end?WOOL.lightGray():Math.abs(u)==r?BRASS:Math.abs(u)%3==1?BONE_BLOCK:LINEN);
                 prev=z;
             }
         }
@@ -99,7 +99,7 @@ final class PilotRoof {
         cloth(p,4,19,6);
         mast(p,0,21,2,3,true);
         for(int s:SIDES){
-            p.rib(7*s,2,d,6*s,5,2,IRON_CHAIN);
+            p.rib(7*s,2,d,6*s,5,2,IRON_BARS);
             p.rib(7*s,2,-d,0,17,2,DARK_OAK_FENCE);
             p.put(7*s,3,d,GOLD);
             p.post(6*s,1,3,4,WOOD);
@@ -118,10 +118,10 @@ final class PilotRoof {
             p.rib(x,10,z,x,14,z+2*s,BEAM);
             p.rib(x+3*s,2,z,x,8,z,BEAM);
             p.post(x+3*s,1,z,2,GOLD);
-            p.rib(s*6,2,d,x,12,z,IRON_CHAIN);
+            p.rib(s*6,2,d,x,12,z,IRON_BARS);
             p.across(-6,9,z,5,BEAM);
             p.lamp(x+4*s,8,z,3,false);
-            p.rib(x+5*s,9,z,x,12,z,IRON_CHAIN);
+            p.rib(x+5*s,9,z,x,12,z,IRON_BARS);
         }
         base(p,x,14,z,3,2,1,BEAM);
         p.frame(x-3,15,z-2,x+3,z+2,DARK_OAK_FENCE);

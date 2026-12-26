@@ -90,16 +90,21 @@ final class StudyRoof {
             p.across(-w,5,z,w,AIR);
         }
         octagon(p,0,6,0,5,7,WATERGLASS);
-        for(int a=-5;a<=5;a++)for(int b=-5;b<=5;b++){
-            int k=Math.abs(a)+Math.abs(b);
-            if(Math.max(Math.abs(a),Math.abs(b))!=5 && k!=7 || k>7)continue;
-            if(a==0||b==0||k==7){
-                p.post(a,6,b,12,k==7?BOND:QUARTZ_PILLAR);
-                p.put(a,7,b,GOLD);
-                p.put(a,11,b,BRASS);
-            }
-        }
         for(int s:SIDES){
+            for(var side:FACES){
+                var q=p.facade(0,0,0,side);
+                q.post(s*2,6,5,12,BOND);
+                q.put(s*2,7,5,GOLD);
+                q.put(s*2,11,5,BRASS);
+                q.post(s*4,7,3,11,PEARL);
+                q.put(s*4,7,3,LIT);
+                q.put(s*4,11,3,BRASS);
+                q.put(s*3,7,4,HONEY);
+                q.put(s*3,11,4,HONEY);
+                q.post(s*3,8,4,10,WATERGLASS);
+                q.post(s*2,7,6,11,CUT_COPPER.waxed().weathered());
+                q.post(0,7,5,11,HONEY);
+            }
             p.put(s*6,7,d,LANTERN);
             p.put(s*6,6,d,WHITE);
             p.post(s*6,6,-d,10,BOND);
@@ -123,8 +128,24 @@ final class StudyRoof {
         }
         p.post(0,18,0,20,GOLD);
         p.panel(-1,24,0,new Block[]{BRASS,GOLD,LIT}," 11 ","11  ","10  ","11  "," 112");
-        // The objective is set beneath the dome, visible through the lantern.
-        tube(p,1,2,0,1);
+        // Two brass rails come down from the tumbler. The objective
+        // sits high enough to see through the glazed drum.
+        for(int s:SIDES){
+            p.post(0,10,s,18,IRON_BARS);
+            p.put(0,10,s,GOLD);
+        }
+        for(int u=-3;u<=3;u++){
+            int y=9+Math.floorDiv(u+1,2);
+            Block metal=Math.abs(u)==3?GOLD:u==-1?IRON:BRASS;
+            p.post(u,y-1,0,y,metal);
+            if(u>1)p.along(u,y, -1,1,metal);
+        }
+        p.post(4,10,0,11,AZURE);
+        p.put(3,12,0,GOLD);
+        p.put(0,10,0,LIT);
+        p.box(2,1,d-1,5,2,d-1,BOOKSHELF);
+        p.put(2,3,d-1,LANTERN);
+        p.put(5,3,d-1,POTTED_BLUE_ORCHID);
     }
 
     private static void orrery(Stonework p,int d){
