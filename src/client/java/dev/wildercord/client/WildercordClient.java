@@ -211,6 +211,7 @@ public final class WildercordClient implements ClientModInitializer {
 		SpellHud.init();
 		// Aura: what aura sense outlines (the bar is SpellHud's, the blade's glow AuraBlade's).
 		AuraClient.init();
+		ConversationScreen.register();
 		// Sword strings: the player's swings read into strings, their indicator and sounds.
 		SwordStringsClient.init();
 		// Aura's feel: blade trails, impacts and hit-stop, banners, bursts and the body's aura, as this client sees them.

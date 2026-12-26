@@ -235,7 +235,7 @@ class Day(Motion):
 def life(p,i,k):
     d=Day(p,i)
     if i<12 or i in (18,19,20):d.sitting()
-    if i in (1,3,6,8,9,10,12,15,16,17,18,20):d.observe()
+    if i in (0,1,3,6,8,9,10,12,15,16,17,18,20):d.observe()
     if i<=11 or i in (12,14,16,17,18):d.reading()
     if i in (0,1,3,6,8,10,16,18,20):d.mischief()
     for tool,action in [('pan',d.pot),('basket',d.haul),('pole',d.fishing),

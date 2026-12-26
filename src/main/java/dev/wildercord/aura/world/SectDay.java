@@ -113,13 +113,13 @@ public final class SectDay {
      * clock. A late visitor sees exactly the current beat. */
     public record Pair(SectCast pupil,SectCast witness,int x,int z,int dx,int dz,
                        SectDuty act,SectDuty repair,int taskX,int taskZ){}
-    private static final Pair BUN=new Pair(SectCast.NOVICE,SectCast.HERBALIST,48,-11,0,1,
-        HIDE,SWEEP,44,-9);
+    private static final Pair BUN=new Pair(SectCast.NOVICE,SectCast.HERBALIST,40,-11,0,1,
+        HIDE,SWEEP,40,-9);
     private static final Pair POND=new Pair(SectCast.ANGLER,SectCast.GARDENER,29,-23,1,0,
-        FISH,GARDEN,24,-26);
+        FISH,GARDEN,22,-23);
     private static final Pair BENCH=new Pair(SectCast.SLEEPER,SectCast.SPRINTER,-22,25,1,0,
         SNOOZE,SWEEP,-23,18);
-    private static final Pair SPILL=new Pair(SectCast.COPYIST,SectCast.ARCHIVIST,55,12,1,0,
+    private static final Pair SPILL=new Pair(SectCast.COPYIST,SectCast.ARCHIVIST,58,12,1,0,
         HIDE,COPY,59,12);
 
     public static Pair pair(Incident incident){
@@ -147,6 +147,9 @@ public final class SectDay {
                     .with(event,Beat.CAUGHT);
             }
             int x=pair.taskX,z=pair.taskZ;
+            if(event==Incident.FISHING){
+                return (pupil?doAt(GARDEN,x,z,0,-1):doAt(WATCH,x-2,z,1,0)).with(event,Beat.REPAIR);
+            }
             if(pupil)return doAt(pair.repair,x,z,-pair.dx,-pair.dz).with(event,Beat.REPAIR);
             return doAt(WATCH,x+pair.dx*2,z+pair.dz*2,-pair.dx,-pair.dz).with(event,Beat.REPAIR);
         }

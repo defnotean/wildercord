@@ -54,6 +54,7 @@
       "dev.wildercord.world.sites.masters.SectPortraitTest",
       "dev.wildercord.world.sites.masters.SectCommunityTest",
       "dev.wildercord.world.sites.masters.SectDailyLifeTest",
+      "dev.wildercord.world.sites.masters.SectStoriesTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

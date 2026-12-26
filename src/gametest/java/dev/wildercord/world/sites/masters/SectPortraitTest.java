@@ -49,6 +49,10 @@ public final class SectPortraitTest extends BuildingGallery {
             }
             user.setGameMode(GameType.SPECTATOR);
         });
+        client.waitTicks(5);
+        client.runOnClient(mc->{
+            if(mc.gui.screen() instanceof dev.wildercord.client.ConversationScreen s)s.onClose();
+        });
         for(int i=0;i<MastersRules.SCHOOLS;i+=4){
             double x=i*6-39;
             view("silks"+i,x,1.46,25,x,1.23,9);

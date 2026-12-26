@@ -1,7 +1,7 @@
 package dev.wildercord.aura.world;
 
 import java.util.List;
-import net.minecraft.ChatFormatting;
+import dev.wildercord.folk.FolkTalk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -36,15 +36,17 @@ public final class SectMember extends PathfinderMob {
     public static final int STILL=0,WORK=1,BOW=2,TALK=3,REST=4;
     private final BlockPos[] posts=new BlockPos[4];
     private List<BlockPos> aisles=List.of();
+    private List<BlockPos> paths=List.of();
     private float yaw;
     private int campus;
-    private int line;
     private long until;
+    private long speaking;
     private @Nullable Player visitor;
     private SectDay.@Nullable Plan schedule;
     private @Nullable BlockPos destination;
     private float purposeYaw;
     private int nextPathTick;
+    private boolean bothPresent;
     private int attempts;
     private BlockPos east=BlockPos.ZERO, north=BlockPos.ZERO, center=BlockPos.ZERO;
 
@@ -131,13 +133,19 @@ public final class SectMember extends PathfinderMob {
         east=new BlockPos(Integer.signum(east.getX()),0,Integer.signum(east.getZ()));
         north=new BlockPos(Integer.signum(north.getX()),0,Integer.signum(north.getZ()));
         center=route.getFirst().offset(east.multiply(44)).offset(north.multiply(-12));
+        var walk=new java.util.ArrayList<>(aisles);
+        // Follow the northern colonnade between library and classroom.
+        // Cutting repeatedly across the central paving wastes a full bell.
+        walk.add(local(-22,14));
+        walk.add(local(22,17));
+        paths=List.copyOf(walk);
     }
 
     private BlockPos nextStop(BlockPos goal){
         if(goal.closerToCenterThan(position(),38))return goal;
         BlockPos best=goal;
         double nearest=goal.distSqr(blockPosition());
-        for(BlockPos via:aisles){
+        for(BlockPos via:paths){
             if(!via.closerToCenterThan(position(),39) || via.closerToCenterThan(position(),2))continue;
             double remaining=goal.distSqr(via);
             if(remaining<nearest){
@@ -178,6 +186,7 @@ public final class SectMember extends PathfinderMob {
         long now=level.getGameTime();
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
                 && visitor.level()==level && distanceToSqr(visitor)<100){
+            if(now>=speaking && action()==BOW)act(TALK);
             getLookControl().setLookAt(visitor,22,18);
             return;
         }
@@ -230,6 +239,21 @@ public final class SectMember extends PathfinderMob {
         }
     }
 
+    private boolean witnessPresent(ServerLevel level,SectDay.Plan conversation){
+        var pair=SectDay.pair(conversation.event());
+        var other=pair.pupil()==person()?pair.witness():pair.pupil();
+        var participants=level.getEntitiesOfClass(SectMember.class,getBoundingBox().inflate(4.5),
+            candidate->candidate.person()==other && candidate.campus()==campus && candidate.center.equals(center));
+        for(var actor:participants){
+            if(actor.isAlive() && actor.schedule!=null && actor.schedule.event()==conversation.event()
+                    && actor.schedule.beat()==conversation.beat()
+                    && actor.destination().closerToCenterThan(actor.position(),1.35)){
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void day(ServerLevel level){
         if(isSleeping()){
             act(SectDuty.SLEEP.ordinal());
@@ -245,6 +269,7 @@ public final class SectMember extends PathfinderMob {
                 purposeYaw=dir.equals(BlockPos.ZERO)?yaw:(float)Math.toDegrees(Math.atan2(-dir.getX(),dir.getZ()));
                 nextPathTick=0;
                 attempts=0;
+                bothPresent=false;
                 nav.stop();
             }
         }
@@ -262,13 +287,18 @@ public final class SectMember extends PathfinderMob {
             // The default moveTo coordinates stop one node short. A
             // seat or a sparring mark must finish on the actual tile.
             var path=nav.createPath(stop,0);
-            if(path!=null && nav.moveTo(path,stride()))attempts=0;
+            double pace=destination.closerToCenterThan(position(),28)?stride():stride()*1.24;
+            if(path!=null && nav.moveTo(path,pace))attempts=0;
             else attempts=Math.min(10,attempts+1);
             return;
         }
         if(!nav.isDone())nav.stop();
         face(purposeYaw);
         var duty=schedule.duty();
+        if(schedule.beat()==SectDay.Beat.CAUGHT){
+            if((tickCount+seat())%9==0 || duty()==SectDuty.TRAVEL)bothPresent=witnessPresent(level,schedule);
+            if(!bothPresent)duty=SectDuty.WAIT;
+        }
         if(duty==SectDuty.SLEEP){
             BlockPos bed=pillow();
             var state=level.getBlockState(bed);
@@ -291,19 +321,27 @@ public final class SectMember extends PathfinderMob {
 
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
-        if(player instanceof ServerPlayer server && distanceToSqr(player)<=36){
-            if(isSleeping())stopSleeping();
-            visitor=server;
-            getNavigation().stop();
-            until=level().getGameTime()+54;
-            boolean greet=line++%3==0;
-            act(greet?BOW:TALK);
-            var key="sect.wildercord.say."+rank().id()+"."+Math.floorMod(line+seat(),3);
-            Component schoolName=Component.translatable("sect.wildercord.school."+MastersRules.schoolId(school()));
-            server.sendSystemMessage(getName().copy().withStyle(ChatFormatting.GOLD).append("  ")
-                .append(Component.translatable(key,schoolName).withStyle(ChatFormatting.WHITE)));
-        }
+        if(player instanceof ServerPlayer server && !FolkTalk.greet(server,this))return InteractionResult.PASS;
         return InteractionResult.SUCCESS;
+    }
+
+    public String visitorKey(SectCast seat){
+        String home=resident()?Long.toString(center.asLong()):getStringUUID();
+        return "sect/"+school()+"/"+home+"/"+seat.rig();
+    }
+
+    public void speak(ServerPlayer player,boolean hello,boolean finished){
+        if(finished && !hello){
+            if(visitor==player)until=0;
+            return;
+        }
+        if(isSleeping())stopSleeping();
+        visitor=player;
+        getNavigation().stop();
+        long now=level().getGameTime();
+        until=now+(finished?54:FolkTalk.TIMEOUT);
+        speaking=now+29;
+        act(hello?BOW:TALK);
     }
 
     @Override protected void addAdditionalSaveData(ValueOutput out){
@@ -311,7 +349,6 @@ public final class SectMember extends PathfinderMob {
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
-        out.putInt("Line",line);
         out.putInt("Campus",campus);
         out.putFloat("Facing",yaw);
         for(int i=0;i<aisles.size();i++)out.putLong("Aisle"+i,aisles.get(i).asLong());
@@ -323,7 +360,6 @@ public final class SectMember extends PathfinderMob {
         entityData.set(HOUSE,SectRole.school(in.getStringOr("House","ember")));
         entityData.set(RANK,SectRole.read(in.getStringOr("Rank","novice")).ordinal());
         entityData.set(SEAT,in.getIntOr("Seat",0));
-        line=in.getIntOr("Line",0);
         campus=in.getIntOr("Campus",0);
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();

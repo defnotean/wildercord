@@ -1,0 +1,129 @@
+package dev.wildercord.folk;
+
+import dev.wildercord.Wildercord;
+import dev.wildercord.aura.world.SectMember;
+import dev.wildercord.aura.world.SectVoice;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
+/** Two people can listen to the same story independently. Only the
+ * offered buttons are valid, and each offer belongs to one nearby
+ * speaker. The client sends no dialogue, chapter or relationship data. */
+public final class FolkTalk {
+    public static final int INTRO=0, CLOSE=-1, TIMEOUT=1800;
+    private FolkTalk(){}
+
+    public record Say(int id,long offer,boolean first,Component place,Component words,List<Component> answers)
+            implements CustomPacketPayload {
+        public static final Type<Say> TYPE=new Type<>(Wildercord.id("conversation"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Say> CODEC=StreamCodec.composite(
+            ByteBufCodecs.VAR_INT,Say::id,ByteBufCodecs.LONG,Say::offer,ByteBufCodecs.BOOL,Say::first,
+            ComponentSerialization.TRUSTED_STREAM_CODEC,Say::place,
+            ComponentSerialization.TRUSTED_STREAM_CODEC,Say::words,
+            ComponentSerialization.TRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(4)),Say::answers,Say::new);
+        @Override public Type<Say> type(){return TYPE;}
+    }
+
+    public record Reply(long offer,int choice) implements CustomPacketPayload {
+        public static final Type<Reply> TYPE=new Type<>(Wildercord.id("conversation_reply"));
+        public static final StreamCodec<RegistryFriendlyByteBuf,Reply> CODEC=StreamCodec.composite(
+            ByteBufCodecs.LONG,Reply::offer,ByteBufCodecs.VAR_INT,Reply::choice,Reply::new).cast();
+        @Override public Type<Reply> type(){return TYPE;}
+    }
+
+    public record Choice(Component text,int next){}
+    public record Page(Component words,List<Choice> menu,int remember){
+        public Page(Component words,int remember,Choice... menu){
+            this(words,List.copyOf(Arrays.asList(menu)),remember);
+        }
+    }
+
+    public interface Speaker {
+        String key();
+        Component place();
+        Page page(int number,VisitorBook history);
+        void listen(ServerPlayer player,boolean hello,boolean finished);
+    }
+
+    private record Audience(long offer,int id,UUID uuid,long expiry,List<Integer> routes){}
+    private static final AttachmentType<Audience> SESSION=AttachmentRegistry.create(
+        Wildercord.id("listening"),builder->{});
+    private static final AttachmentType<VisitorBook> BOOK=AttachmentRegistry.create(
+        Wildercord.id("acquaintances"),builder->builder.persistent(VisitorBook.CODEC).copyOnDeath());
+
+    public static void init(){
+        PayloadTypeRegistry.clientboundPlay().register(Say.TYPE,Say.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Reply.TYPE,Reply.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Reply.TYPE,(msg,context)->answer(context.player(),msg));
+    }
+
+    public static VisitorBook book(ServerPlayer player){
+        return player.getAttachedOrElse(BOOK,VisitorBook.EMPTY);
+    }
+
+    private static @Nullable Speaker speaker(LivingEntity entity){
+        if(entity instanceof SectMember pupil)return new SectVoice(pupil);
+        return null;
+    }
+
+    private static boolean near(ServerPlayer player,LivingEntity entity){
+        return player.level()==entity.level() && player.isAlive() && !player.isSpectator()
+            && !entity.isRemoved() && entity.isAlive() && entity.distanceToSqr(player)<=36
+            && player.hasLineOfSight(entity);
+    }
+
+    public static boolean greet(ServerPlayer player,LivingEntity entity){
+        var narrator=speaker(entity);
+        if(narrator==null || !near(player,entity))return false;
+        if(!ServerPlayNetworking.canSend(player,Say.TYPE)){
+            var text=narrator.page(INTRO,book(player)).words();
+            player.sendSystemMessage(entity.getName().copy().append("  ").append(text));
+            narrator.listen(player,true,true);
+            return true;
+        }
+        show(player,entity,narrator,INTRO,true);
+        return true;
+    }
+
+    private static void show(ServerPlayer player,LivingEntity entity,Speaker narrator,int route,boolean first){
+        VisitorBook book=book(player);
+        Page page=narrator.page(route,book);
+        if(page.remember()>0)player.setAttached(BOOK,book.with(narrator.key(),page.remember()));
+        long offer=player.getRandom().nextLong();
+        var menu=page.menu();
+        player.setAttached(SESSION,new Audience(offer,entity.getId(),entity.getUUID(),
+            player.level().getGameTime()+TIMEOUT,menu.stream().map(Choice::next).toList()));
+        narrator.listen(player,first,false);
+        ServerPlayNetworking.send(player,new Say(entity.getId(),offer,first,narrator.place(),page.words(),
+            menu.stream().map(Choice::text).toList()));
+    }
+
+    private static void answer(ServerPlayer player,Reply reply){
+        Audience visit=player.getAttached(SESSION);
+        if(visit==null || visit.offer()!=reply.offer() || reply.choice()<CLOSE || reply.choice()>=visit.routes().size())return;
+        player.removeAttached(SESSION);
+        if(!(player.level().getEntity(visit.id()) instanceof LivingEntity entity)
+                || !entity.getUUID().equals(visit.uuid()))return;
+        var narrator=speaker(entity);
+        if(narrator==null)return;
+        if(reply.choice()==CLOSE || player.level().getGameTime()>visit.expiry() || !near(player,entity)){
+            narrator.listen(player,false,true);
+            return;
+        }
+        show(player,entity,narrator,visit.routes().get(reply.choice()),false);
+    }
+}

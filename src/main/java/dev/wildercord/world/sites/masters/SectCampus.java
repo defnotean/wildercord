@@ -33,6 +33,10 @@ final class SectCampus extends GreatCourt {
         for(int s:SIDES){
             c.p.across(s*21-1,1,-23,s*21+1,AIR);
             c.p.along(s*24,1,-27,-23,AIR);
+            for(int xx=19;xx<=23;xx++)for(int zz=-25;zz<=-24;zz++){
+                if(xx==20 && zz==-25)continue;
+                c.p.put(xx*s,1,zz,xx%3==0?AZURE_BLUET:xx%2==0?FERN:ALLIUM);
+            }
             c.p.along(s*33,1,-27,-23,AIR);
         }
         MountainGate.draw(c.p,c.silk);

@@ -38,12 +38,12 @@ public final class SectDailyLifeTest extends BuildingGallery {
         mount("lives",SchoolCourtPiece.campus(upper,-6),-6);
         time(920);
         view("sunrise",0,4,-16,0,4,12);
-        client.waitTicks(591);
+        arrive(900);
         server(()->report("DAWN"));
         view("pond",32,2.24,-26,29,2,-23);
-        view("kitchen",69.4,2.84,-9,67,2.05,-12);
+        view("kitchen",67.6,2.59,-9.04,67,2.05,-12);
         view("sweeping",-8,2.48,-14,-12,2,-11);
-        view("bell",10,2.75,26,13,2,23);
+        view("bell",9.56,2.23,23.26,13,2,23.5);
         view("basket",41,2.7,-8,38,2,-10);
         view("fan",-32,2.45,14,-35,2,17);
         view("courier",-41,2.7,-9,-38,2,-11);
@@ -54,7 +54,7 @@ public final class SectDailyLifeTest extends BuildingGallery {
             var pair=SectDay.pair(event);
             String label=event.name().toLowerCase(Locale.ROOT);
             time(start+9300);
-            awaitPair(pair,570);
+            awaitPair(pair,960);
             server(()->verifyBeat(event,SectDay.Beat.MISCHIEF));
             scene(label,pair,0);
             time(start+10300);
@@ -67,12 +67,12 @@ public final class SectDailyLifeTest extends BuildingGallery {
             scene(label+"_repair",pair,2);
         }
         time(4*24000+12400);
-        client.waitTicks(585);
+        arrive(1070);
         server(()->report("SUPPER"));
         view("supper",52,3,-12,65,2,-11);
-        view("bowl",58,2.72,-4,55,2,-6);
+        view("bowl",57.45,2.85,-8.81,55,2,-6);
         time(4*24000+15300);
-        client.waitTicks(623);
+        arrive(1170);
         server(()->report("EVENING"));
         view("chat",-14,2.66,13,-15,2,18);
         view("later",26,2.63,-27,29,2,-23);
@@ -85,14 +85,30 @@ public final class SectDailyLifeTest extends BuildingGallery {
     private void scene(String label,SectDay.Pair p,int beat){
         double x=beat==2?p.taskX():p.x();
         double z=beat==2?p.taskZ():p.z();
+        if(p.pupil()==SectCast.ANGLER && beat==2){
+            view(label,20.57,2.52,-19.34,21,1.92,-23);
+            return;
+        }
+        if(p.pupil()==SectCast.COPYIST){
+            view(label,60,2.47,beat==0?6.55:8,beat==0?60:59.6,1.93,12);
+            return;
+        }
         double mid=beat==0?1.9:1;
         double d=beat==0?5.8:4.42;
-        view(label,x+p.dz()*d+p.dx()*.16,2.7,z-p.dx()*d+p.dz()*.16,x+p.dx()*mid,1.94,z+p.dz()*mid);
+        view(label,x-p.dz()*d+p.dx()*.16,2.7,z-p.dx()*d+p.dz()*.16,x+p.dx()*mid,1.94,z+p.dz()*mid);
     }
 
     private boolean ready(SectCast actor){
         var m=roll.get(actor);
         return m.duty()==m.plan().duty() && m.positionFor(m.plan()).closerToCenterThan(m.position(),1.4);
+    }
+
+    private void arrive(int limit){
+        boolean[] settled={false};
+        for(int i=0;i<limit && !settled[0];i+=35){
+            client.waitTicks(35);
+            server(()->settled[0]=roll.values().stream().allMatch(m->m.duty()==m.plan().duty()));
+        }
     }
 
     private void awaitPair(SectDay.Pair p,int limit){
@@ -123,6 +139,7 @@ public final class SectDailyLifeTest extends BuildingGallery {
             else System.out.println("TRANSIT "+m.seat()+" "+m.blockPosition()+" -> "+m.destination()+" "+m.duty()+"/"+m.plan().duty());
         }
         System.out.println("RESIDENCE "+phase+" "+done+"/"+roll.size()+" "+duties);
+        if(done!=roll.size())errors.add(phase+" arrivals "+done);
         if(duties.size()<4)errors.add("lockstep "+phase);
     }
 }

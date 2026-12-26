@@ -56,34 +56,45 @@ public final class SectCommunityTest extends BuildingGallery {
         view("bell",11,3.3,16,14,3,25);
         view("sky",111,82,-47,0,22,37);
         view("desks",-51,3,12,-65,3,12);
+        gather(440);
         server(()->report("READING"));
         time(12650);
         view("sunset",-25,14,-51,0,27,32);
         view("night",-38,4,-11,0,7,1);
         view("hall",35,4,-13,60,4,-12);
-        client.waitTicks(589);
+        gather(1030);
         server(()->report("SUPPER"));
         view("eating",52,3,-11,64,2,-12);
         time(21200);
         view("lanterns",0,6,-42,0,9,6);
-        client.waitTicks(631);
+        gather(1170);
         view("sleepers",-52,3,-14,-64,2,-13);
         view("pillow",-53,2.34,-17,-57,1.68,-18);
-        view("pillow_side",-56,2.56,-20,-56,1.68,-18);
+        view("pillow_side",-55.93,2.78,-16.34,-56.6,1.68,-18);
+        view("top",-56.34,4.21,-17.75,-56.34,1.68,-18);
         view("study",-43,3,13,-43,3,-9);
         view("silence",-26,34,-7,0,16,14);
         server(()->{
             report("SLEEP");
             long sleepers=residents.stream().filter(SectMember::isSleeping).count();
             System.out.println("BEDS "+sleepers);
+            check(sleepers>=11,"empty beds "+sleepers);
         });
         time(3000);
-        client.waitTicks(390);
+        gather(720);
         view("again",-34,6,-13,-25,2.52,5);
         server(()->{
             report("RETURN");
             check(residents.stream().noneMatch(SectMember::isSleeping),"slept through morning");
         });
+    }
+
+    private void gather(int limit){
+        boolean[] ready={false};
+        for(int i=0;i<limit && !ready[0];i+=36){
+            client.waitTicks(36);
+            server(()->ready[0]=residents.stream().allMatch(m->m.duty()==m.plan().duty()));
+        }
     }
 
     private void report(String phase){

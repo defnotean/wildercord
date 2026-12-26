@@ -48,6 +48,7 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         client=c;
         var saved=c.computeOnClient(MastersNpcCaptureProbe.Options::save);
         int render=c.computeOnClient(mc->mc.options.renderDistance().get());
+        net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
         try(var session=c.worldBuilder().create()){
             world=session;
             c.waitTicks(28);
@@ -67,10 +68,14 @@ public abstract class BuildingGallery implements FabricClientGameTest {
                 mc.resizeGui();
             });
             record();
+            save=session.getWorldSave();
         }finally{
             c.runOnClient(mc->{mc.options.renderDistance().set(render);saved.restore(mc);});
         }
+        afterClose(save);
     }
+
+    protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){}
 
     protected final void server(Runnable job){world.getServer().runOnServer(s->job.run());}
 

@@ -18,7 +18,7 @@ public enum SectCast {
     DANCER(SectRole.NOVICE,true,.891F,14),
     HERBALIST(SectRole.NOVICE,true,.912F,2),
     WANDERER(OUTER,false,.943F,4),
-    ANGLER(SectRole.NOVICE,false,.921F,20),
+    ANGLER(SectRole.NOVICE,false,.921F,19),
     READER(OUTER,true,.891F,1),
     INTERMEDIATE(SectRole.INTERMEDIATE,false,.989F,13),
     INNER(SectRole.INNER,true,1.0F,12),

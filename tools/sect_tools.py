@@ -131,7 +131,26 @@ def quilt(p,i):
     a.box(M,0,18.06,-6.12,14.69,.45,.52)
 
 
+def secret(p,i):
+    a=kit(p,'secret')
+    if i==0:
+        # A bun pinched shut in six folds, peeking out behind the robe.
+        a.box('paper',X,Y+1.61,-.32,4.91,2.37,4.67)
+        a.box('white',X,Y+2.84,-.32,4.15,1.68,4.11)
+        a.box('paper',X,Y+3.51,-.32,2.94,1.23,2.75,ry=45)
+        for s in S:
+            a.box('paper',X+1.41*s,Y+3,-.32,.72,1.71,4.44,rz=25*s)
+        a.box('sage',X,Y+.23,-.44,5.47,.63,5.68,ry=29)
+    else:
+        a.box('paper',X,Y+1.15,0,6.28,6.72,.63)
+        a.box(C,X,Y+4.42,-.28,6.81,.88,.96)
+        a.box('ink',X+.72,Y+1.46,0,2.93,2.28,.72,rz=29)
+        for i in range(3):
+            a.box('ink',X-1.9+i*.41,Y-.58+i,0,.72,.75,.78,rz=-13)
+
+
 def tools(p,i):
+    if i in (0,1):secret(p,i)
     if i<12:quilt(p,i)
     if i<18:book(p)
     if i in (1,11):brush(p)
