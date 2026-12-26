@@ -393,3 +393,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `cde7be6f2558910a13162c0cf05c32dd5e419ae1` | abbey-walk | passed | 130 | `ba96d59f-3724-4592-8703-2f8e2b2a57f8` |
 | `2cf3ea535c786b697a8885c5add1fe2380a16b5a` | exchange-walk | failed | 55 | `f0e134f5-6e5a-4d00-840f-3f2dd99a1d2e` |
 | `b3072e31797834865bbc7e73adf4ff3ea0fccc40` | exchange-walk | passed | 161 | `3331e033-28ba-43b7-b0b7-939439e9acd6` |
+| `8874824dda8b469cc89ba206f9f5420442212205` | inner-fleet | passed | 205 | `1d03f7be-3780-4e0b-a87d-33e2c38b1215` |
+| `8874824dda8b469cc89ba206f9f5420442212205` | outer-fleet | passed | 128 | `63e5d44a-075d-4115-bfcd-4366f305b872` |
+| `b48a82fc1a54cd6418ad94cb53be1a82427aef33` | inner-fleet | passed | 205 | `4be379e7-c5c5-4895-aaf2-7896c6a898ac` |
+| `b48a82fc1a54cd6418ad94cb53be1a82427aef33` | outer-fleet | passed | 117 | `e3c37f70-c51e-4de8-b19a-92c8d8c8abb0` |
+| `897104030aab4453118734b04adc9ec5604c297b` | beacon-walk | passed | 118 | `4141aaf7-6396-4cee-9805-bcb3e02e5b4b` |
+| `f4a32602d0d5bc67673b7b7ccd1ae7c9a83b0458` | beacon-walk | failed | 40 | `2f269119-7e52-4df4-ad85-574761eccd3e` |
+| `f4a32602d0d5bc67673b7b7ccd1ae7c9a83b0458` | inner-fleet | passed | 180 | `ce6961d7-fd4e-4c5c-bfdd-02c52a7ea7e5` |
+| `f4a32602d0d5bc67673b7b7ccd1ae7c9a83b0458` | outer-fleet | passed | 114 | `8f0980cd-a716-4faa-8349-f68d65058437` |
+| `515e1553a1eeecb3730fd6e28f88862b44b746cc` | beacon-walk | passed | 115 | `c5a9692a-05d8-4fd7-86fa-7decbcd31726` |
