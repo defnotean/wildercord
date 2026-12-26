@@ -446,3 +446,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `94bfc2018e4d56f13a41d7a8074ea11b832ab5a7` | angler-walk | passed | 115 | `d7554dbd-a83c-4314-8f76-f3948ac3554d` |
 | `ad4a7a8ef86fe6ce0aa4a8cc22b5f6553ebff4ec` | star-garden | passed | 103 | `deae6063-01bf-4768-a12d-bb8b63615ed8` |
 | `ad4a7a8ef86fe6ce0aa4a8cc22b5f6553ebff4ec` | citadel-walk | passed | 122 | `194de6a1-66df-4205-85a9-2b22bf249c1d` |
+| `00a5ac180afd1f33a3808ec19f6479d601a33770` | water-stairs | passed | 121 | `527bbadf-e15b-4002-9a61-4cf53cfd14eb` |
+| `00a5ac180afd1f33a3808ec19f6479d601a33770` | star-garden | passed | 103 | `07e9af74-e1a9-4461-95b8-bbab635d2f20` |
+| `3bba453008c1155b3cf16a5410954562c0949bc8` | water-stairs | passed | 129 | `3b1a4436-a2dc-4bda-b413-9aafd529b401` |
