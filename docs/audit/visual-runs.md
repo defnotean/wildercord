@@ -356,3 +356,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | school-companions | passed | 99 | `20f4ace4-8285-46bf-a645-6918a997fda8` |
 | `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | sect-stories | passed | 58 | `a3b87a08-1f0f-4492-b354-adeb41b59de5` |
 | `1fe88f5734a9b5ab14e20c8eb357b75da4d2f614` | satchel-gallery | passed | 110 | `123f3a4d-b9f9-457b-a161-74f632a2cf21` |
+| `2d64641f3c3153b175b966b51eb5e2025830bda7` | citadel-walk | failed | 34 | `8d9813fa-3891-46cc-8d26-4b55290a4902` |
+| `b6966fac09547f0c319814d225dd1b0e5136219b` | citadel-walk | passed | 116 | `b2cb2ff6-704e-4318-b115-aa85d7635499` |
+| `62e8c0d2e60c431db830a84fba384efe36aa74db` | citadel-walk | passed | 121 | `f74b90eb-82eb-41e9-975f-0af44fa55d82` |
+| `62e8c0d2e60c431db830a84fba384efe36aa74db` | solar-palace | passed | 66 | `8582dca1-6b61-4db7-9162-a6ad36177fd3` |
+| `ec8e6e5dd5f355aa6ea8a58aad08e469769f489a` | lantern-walk | passed | 105 | `3e229a5f-ae62-4a5e-ba22-594d7ad538ce` |
+| `4fc5217174017bbe100822b1a88a681e14c4e97f` | lantern-walk | passed | 104 | `d277adf9-1f2d-4627-acd1-ad08a40b10ff` |
+| `4fc5217174017bbe100822b1a88a681e14c4e97f` | citadel-walk | passed | 123 | `e7d0a259-ad17-4034-bea0-45041caa7de0` |
