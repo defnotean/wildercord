@@ -57,8 +57,12 @@ final class Resonance {
             p.post(10+5*s,4,17,7,STRIPPED_DARK_OAK_LOG);
             p.put(10+5*s,7,17,BRONZE);
         }
-        p.across(5,8,17,15,BEAM);
-        p.put(10,8,17,BRONZE);
+        for(int d:new int[]{-1,1}){
+            p.across(9,8,16,11,AIR);
+            p.rib(10+d*5,8,17,10+d*4,11,17,BEAM);
+            p.rib(10+d*4,11,17,10+d*2,14,17,BRONZE);
+            p.put(10+d*3,8,17,BEAM);
+        }
         for(int a:new int[]{7,13})p.lamp(a,7,17,1,false);
 
         // The small timber frame over the instrument desk sits above
@@ -90,7 +94,7 @@ final class Resonance {
         p.box(10,10,4,14,12,6,RUSSET);
         p.put(14,12,5,LIGHT);
         for(int step=0;step<=7;step++){
-            int z=5+step,cy=11;
+            int z=3+step,cy=11;
             double r=1.55+step*.1+step*step*.056;
             for(int u=-5;u<=5;u++)for(int v=-5;v<=5;v++){
                 double m=Math.hypot(u,v);
@@ -103,10 +107,10 @@ final class Resonance {
                 p.put(10+u,cy+v,z,b);
             }
         }
-        p.put(10,11,5,LIGHT);
-        p.put(10,11,6,STAINED_GLASS.orange());
+        p.put(10,11,3,LIGHT);
+        p.put(10,11,4,STAINED_GLASS.orange());
         for(int z:new int[]{7,13})p.put(10,8,z,AIR);
-        p.put(10,15,12,GILT);
+        p.put(10,15,10,GILT);
         // Replace lamp tails originally seated in an eight-block roof.
         for(int a:new int[]{6,14})for(int z:new int[]{4,16})p.put(a,8,z,BEAM);
         p.put(15,8,10,BEAM);

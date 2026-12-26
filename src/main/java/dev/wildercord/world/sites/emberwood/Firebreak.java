@@ -73,6 +73,14 @@ final class Firebreak {
             if(i>2)p.post(x,3,8,arch-1,SOOT);
             p.across(x,6,6,x,SOOT);
         }
+        for(int x=14;x<=20;x++){
+            p.post(x,3,1,7,SOOT);
+            p.put(x,6,1,VEIN);
+            if(x%2==1){
+                p.put(x,4,1,HEAT);
+                p.put(x,4,2,IRON_BARS);
+            }
+        }
         p.across(15,6,7,19,BRONZE);
         p.put(17,6,7,HEAT);
 
@@ -104,6 +112,13 @@ final class Firebreak {
                 int u=17+(4+i)*side;
                 p.rib(u,15+i,5,u+side,17+i,4,SCALE);
             }
+        }
+        for(int x=13;x<=21;x++)for(int y=10;y<=19;y++){
+            int h=19-Math.abs(x-17);
+            if(y>h)continue;
+            p.put(x,y,1,y==h?CRIMSON:x%2==0?SOOT:VEIN);
+            if(y>=h-2)p.put(x,y,0,CUT);
+            if(y==h-1)p.put(x,y,0,HEAT);
         }
         skull(p);
     }

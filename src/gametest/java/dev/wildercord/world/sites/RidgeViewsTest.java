@@ -38,9 +38,9 @@ public final class RidgeViewsTest extends BuildingGallery {
         server(()->{
             station();
         });
-        view("face",10,4.75,19.5,10,9.4,9);
-        view("shoulder",5,6,18,12,9,9);
-        view("return",8,6,2,13,8,11);
+        view("face",10,6,19,10,10,9);
+        view("shoulder",3,7,15,12,10,7);
+        view("return",7,6,2,13,7,11);
         view("crop",9,4.6,13,4,4,9);
         view("beds",12,5,11,17,4,9);
         mount("bellsanctum",new BellSanctumPiece(0,0,0,WEST),2);
@@ -48,20 +48,20 @@ public final class RidgeViewsTest extends BuildingGallery {
             plinth(HollowBellContent.BELFRY);
             block(17,7,7,CUT_COPPER.waxed().unaffected());
         });
-        view("face",17,5,22,17,10.4,7);
-        view("shoulder",8,7,21,18,9,7);
+        view("face",17,4.8,22,17,10,7);
+        view("shoulder",13,6,22,18,9,7);
         view("return",21,10,12,17,4,22);
-        view("statue",15,6,15,10,10,7);
+        view("statue",12,5,17,9,9,7);
         view("shelf",17,4.6,9,17,4,4);
         mount("charcoalyard",new CharcoalYardPiece(0,0,0,EAST),2);
         server(()->{
             cottage(false);
         });
-        view("face",6,7.5,38,10,10,10);
+        view("face",6,8,43,10,11.8,10);
         view("shoulder",31,24,33,10,10,10);
         view("return",-6,15,-11,10,10,10);
-        view("works",14,5,19,18,9,12);
-        view("saw",8,5,24,10,9,14);
+        view("works",11,6,25,18,9,13);
+        view("saw",8,6,27,10,9,15);
         mount("kilncourt",new KilnCourtPiece(0,0,0,NORTH),2);
         server(()->{
             plinth(KilnWidowContent.HEARTSTONE);
@@ -75,20 +75,21 @@ public final class RidgeViewsTest extends BuildingGallery {
         server(()->{
             cottage(true);
         });
-        view("face",6,7,40,10,11,10);
-        view("shoulder",30,21,35,10,11,10);
+        view("face",6,9,45,10,12,10);
+        view("shoulder",30,21,38,10,12,10);
         view("return",-5,19,-12,10,10,10);
         view("hearth",9,4.5,13,10,4,7);
-        view("horns",9,6,27,10,10,16);
+        view("horns",9,7,30,10,10,16);
         mount("surveyring",new SurveyRingPiece(0,0,0,WEST),2);
         server(()->{
             plinth(CartographerContent.ASTROLABE);
         });
-        view("face",18,8,64,17,17,14);
-        view("shoulder",54,40,45,17,14,16);
+        view("face",28,14,68,17,17,14);
+        view("shoulder",41,39,63,17,16,16);
         view("return",-18,35,-17,17,14,16);
+        view("eclipse",2,28,56,17,17,16);
         view("axis",12,21,22,16,3,15);
-        view("sight",17,4.62,25,17,15,3);
+        view("sight",17,5,29,17,17,6);
 
         for(int s:new int[]{14,42}){
             mount("shaft"+s,new BellSanctumPiece(0,0,0,s==14?NORTH:SOUTH,s+BellSanctumRules.ABOVE),2);

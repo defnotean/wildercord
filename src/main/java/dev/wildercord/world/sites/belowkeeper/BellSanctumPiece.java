@@ -179,7 +179,9 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 	 */
 	private void tower(WorldGenLevel level, BoundingBox clip, int s) {
 		// Broken vault: the roof opens over the south causeway, stair rubble on the lips of the hole.
-		for (int x = 16; x <= 18; x++) for (int z = 24; z <= 26; z++) set(level, clip, AIR, x, 11, z);
+		// Remove the crossing rib at y=10 as well as the roof. With it
+		// left in place the belfry shaft narrows to a slit above the last rung.
+		fill(level, clip, 16, 7, 24, 18, 11, 26, AIR);
 		for (int z = 24; z <= 26; z++) {
 			set(level, clip, st(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST, true), 15, 11, z);
 			set(level, clip, st(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST, true), 19, 11, z);

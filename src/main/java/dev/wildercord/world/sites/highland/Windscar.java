@@ -92,6 +92,25 @@ final class Windscar {
         p.post(16,8,14,9,STAINED_GLASS.yellow());
         p.put(16,8,13,LIGHT);
         streamer(p,16,10,14,13,4);
+        // Lit rear gable above the stone gateway. A cloth valance
+        // across the hearth softens the high gap under the eaves.
+        p.across(7,9,4,13,BEAM);
+        p.across(8,12,4,12,BEAM);
+        for(int x:new int[]{8,9,11,12}){
+            p.post(x,10,4,11,STAINED_GLASS.yellow());
+            p.post(x,10,5,11,LIGHT);
+        }
+        p.put(10,11,3,BRASS);
+        for(int x:new int[]{8,10})p.put(x,5,8,BEAM);
+        p.across(8,6,8,12,PINE);
+        p.put(9,5,8,BLUE);
+        p.put(11,5,8,BRASS);
+        p.put(12,5,8,BLUE);
+        p.lamp(9,5,12,0,false);
+        p.put(9,6,12,BEAM);
+        p.put(8,3,12,CARPET.cyan());
+        p.put(8,3,11,CARPET.cyan());
+        p.put(8,3,10,CARPET.cyan());
         // Stone markers, stepped towards the entrance.
         for(int i=0;i<=2;i++){
             int x=2+i*2,z=14+i*2;
