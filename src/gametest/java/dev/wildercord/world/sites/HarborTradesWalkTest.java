@@ -52,6 +52,12 @@ public final class HarborTradesWalkTest extends FleetWalk {
             book(533+b[0],1,-266+b[1],2);
         }
         for(int s:new int[]{-1,1})for(int z=-241;z<=-231;z++)path.steps(533+10*s,0,z);
+        for(int d=-7;d<=7;d++){
+            for(int s:new int[]{-1,1}){
+                check(at(533+d,1,-266+s*8).getFluidState().isEmpty(),"cold overflow along z");
+                check(at(533+s*8,1,-266+d).getFluidState().isEmpty(),"cold overflow along x");
+            }
+        }
         workers(path,true);
     }
 
@@ -99,8 +105,8 @@ public final class HarborTradesWalkTest extends FleetWalk {
         view("three",806,17,155,848,25,249);
         view("dock",884,9,191,852,21,243);
         view("sail",852,7,213,852,17,255);
-        view("cloth",837,4,222,813,9,245);
-        view("thread",866,5,235,846,9,242);
+        view("cloth",828,5,218,813,9,245);
+        view("thread",864,10,223,849,17,242);
         view("looms",815,4,251,802,5,258);
         view("high",825,16,239,800,16,265);
         view("cut",882,15,265,897,15,249);
@@ -116,7 +122,7 @@ public final class HarborTradesWalkTest extends FleetWalk {
         view("dome",564,20,-176,533,24,-257);
         view("court",535,6,-210,533,15,-256);
         view("pool",537,3,-226,534,10,-254);
-        view("long",549,4,-228,505,7,-246);
+        view("long",543,6,-224,511,7,-255);
         view("shell",531,13,-226,533,21,-248);
         view("cold",535,5,-254,529,8,-280);
         view("sky",534,7,-257,533,35,-266);
@@ -124,7 +130,7 @@ public final class HarborTradesWalkTest extends FleetWalk {
         view("arches",558,5,-232,559,5,-278);
         view("linen",510,4,-255,499,5,-244);
         time(18000);
-        view("light",527,6,-208,533,16,-249);
+        view("light",535,8,-212,533,16,-249);
         view("copper",565,40,-209,531,13,-262);
         view("embers",556,4,-238,566,6,-246);
         breathe();

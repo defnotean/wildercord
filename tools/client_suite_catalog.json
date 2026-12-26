@@ -629,6 +629,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HarborTradesWalkTest"]
   },
+  "berth-walk": {
+    "description": "Cross Herring Hall, test its galleries, walk through 31 homes and reach every bed and job on both shores from the two piers.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BerthWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

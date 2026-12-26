@@ -66,7 +66,8 @@ final class ShellBaths {
         for(int y=21;y<26;y++)p.frame(-16,y,-16,16,16,y%3==0?PALE:BRICKS);
         p.box(-17,25,-17,17,25,17,TEAL);
         p.frame(-18,25,-18,18,18,MINT);
-        p.box(-12,25,-12,12,25,12,AIR);
+        for(int x=-14;x<=14;x++)for(int z=-14;z<=14;z++)
+            if(Math.hypot(x,z)<=14.5)p.put(x,25,z,AIR);
         dome(p);
         pool(p,30,9,6,true);
         pool(p,0,7,7,false);
@@ -139,6 +140,10 @@ final class ShellBaths {
         q.box(-27,15,-12,27,15,9,MINT);
         q.box(-27,16,-12,27,16,9,TEAL);
         q.frame(-27,16,-12,27,9,WHITE);
+        for(int u=-22;u<=22;u++){
+            var glass=Math.floorMod(u,5)==0?GOLD:Math.floorMod(u,5)==2?LIT:PEARL;
+            for(int z=-3;z<=2;z++)q.post(u,15,z,16,(z==-3 || z==2)?MINT:glass);
+        }
         for(int i=-2;i<=2;i++){
             int x=i*10;
             q.box(x-5,11,7,x+5,15,8,BRICKS);
@@ -253,7 +258,21 @@ final class ShellBaths {
                 }
             }
             p.put(0,6,z,GOLD);
-            p.put(0,7,z,LIT);
+            p.put(0,7,z,SEA_LANTERN);
+            for(Direction direction:FACES){
+                var f=p.facade(0,0,z,direction);
+                f.box(0,0,3,0,4,3,WATER.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL,8));
+                f.put(0,5,2,WATER);
+                f.put(0,5,3,WATER.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL,1));
+                for(int cheek:SIDES){
+                    f.put(cheek,5,2,MINT);
+                    f.put(cheek,5,1,PALE);
+                }
+                f.put(0,4,2,BOND);
+                f.put(0,4,1,PALE);
+            }
         }
     }
 
@@ -268,6 +287,10 @@ final class ShellBaths {
                 if(d<r-1.2 || d>old+.45)continue;
                 int seam=(int)Math.abs(Math.sin(Math.atan2(z,x)*8)*d);
                 Block tile=y==0 || y==5?GOLD:y<5?(seam<2?BOND:y==2?LIT:HONEY):seam==0?MINT:TEAL;
+                if(y>5 && (y>16 || seam==0)){
+                    tile=(y%4==0 || y==18)?PEARLESCENT_FROGLIGHT:y>16?HONEY:GOLD;
+                }
+                if(y==12 && seam>=1)tile=SEA_LANTERN;
                 p.put(x,26+y,z,tile);
             }
         }

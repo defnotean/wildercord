@@ -48,6 +48,16 @@ final class SailLoft {
             var a=q.facade(x,0,0,SOUTH);
             int h=x==0?33:27;
             pitch(a,0,h,27,-27,21,16,TEAL,MINT);
+            // Long windows cut between the roof trusses. The inclined
+            // sail and the spools on the gallery below need direct light.
+            for(int u=-18;u<=18;u++){
+                int k=Math.abs(u);
+                if(k%8==0 || k<=2)continue;
+                int high=h+Math.round((21-k)*16/21f);
+                int low=h+Math.round((20-k)*16/21f)-1;
+                for(int v=-22;v<=22;v++)if(Math.abs(v)%12>=2 && Math.abs(v)%12<=10)
+                    a.post(u,low,v,high+1,k%4==0?PEARL:GLASS);
+            }
             for(int f:SIDES){
                 var b=a.facade(0,0,f*24,f==1?SOUTH:NORTH);
                 gable(b,h,x==0);
@@ -99,6 +109,20 @@ final class SailLoft {
         }
         for(int s:SIDES)outerWall(q.facade(62*s,0,0,s>0?EAST:WEST));
         stormSail(q);
+        for(int z:new int[]{-3,17}){
+            q.across(-21,32,z,21,BEAM);
+            for(int x:new int[]{-14,-7,0,7,14}){
+                int y=21-Math.abs(x/7)*4;
+                q.post(x,y+2,z,31,IRON_CHAIN);
+                q.put(x,y+2,z,BRASS);
+                q.put(x,y+1,z,LIT);
+                q.put(x,y,z,GOLD);
+                for(int d:SIDES){
+                    q.put(x+d,y+1,z,IRON_BARS);
+                    q.put(x,y+1,z+d,IRON_BARS);
+                }
+            }
+        }
         q.across(-20,12,-15,20,DARK_OAK_FENCE);
         for(int i=-12;i<=12;i+=6){
             q.put(i,12,-15,PINE);
@@ -275,6 +299,7 @@ final class SailLoft {
                 boolean edge=Math.abs(x)==17 || h==0 || h==21;
                 Block cloth=edge?(Math.abs(x)==17?BEAM:BRASS):
                     Math.abs(x)%12<=2?WOOL.white():Math.abs(x)%12<=8?WOOL.lightGray():WOOL.white();
+                if(!edge && Math.abs(x)%6==0 && (h==1 || h==10 || h==19))cloth=PEARLESCENT_FROGLIGHT;
                 p.along(x,y,z,last,cloth);
                 if(h==0 || h==21)p.put(x,y,z+1,edge && x%5==0?GOLD:BEAM);
                 if(h>0 && h<21 && Math.abs(x)%6==3)

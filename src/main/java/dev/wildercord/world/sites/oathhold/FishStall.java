@@ -20,14 +20,22 @@ final class FishStall {
             sample(c,543,4,z,i*s>0?Items.SALMON:Items.COD,false);
         }
     }
+    static void herring(OathholdCanvas c,int x,int z,int side){
+        sample(c,x,5,z,x%4<2?Items.SALMON:Items.COD,true,side>0?0:(float)Math.PI);
+    }
+
     private static void sample(OathholdCanvas c,int x,int y,int z,Item what,boolean hung){
+        sample(c,x,y,z,what,hung,(float)Math.PI/2);
+    }
+
+    private static void sample(OathholdCanvas c,int x,int y,int z,Item what,boolean hung,float angle){
         if(!c.inClip(x,y,z))return;
         var item=EntityTypes.ITEM_DISPLAY.create(c.level().getLevel(),EntitySpawnReason.STRUCTURE);
         if(item==null)return;
-        item.snapTo(c.wx(x)+.5,c.wy(y)+(hung?.12:.57),c.wz(z)+.5,0,0);
+        item.snapTo(c.wx(x)+.5,c.wy(y)+(hung?.12:.34),c.wz(z)+.5,0,0);
         item.addTag(hung?"wildercord.catch.line":"wildercord.catch.ice");
         item.getSlot(0).set(new ItemStack(what));
-        Quaternionf turn=new Quaternionf().rotationY((float)Math.PI/2);
+        Quaternionf turn=new Quaternionf().rotationY(angle);
         if(hung)turn.rotateZ((float)Math.PI*-.25f);
         else turn.rotateX(-.79f).rotateZ(.64f);
         item.setTransformation(new Transformation(new Vector3f(),turn,

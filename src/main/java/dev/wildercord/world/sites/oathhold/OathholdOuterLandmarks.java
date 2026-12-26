@@ -21,7 +21,7 @@ public final class OathholdOuterLandmarks {
 	}
 
 	private static void buildImperialHarbor(OathholdCanvas c) {
-		if (!c.intersects(488, -290, 954, 290)) return;
+		if (!c.intersects(483, -290, 954, 290)) return;
 
 		EastQuay.place(c);
 		HarborPiers.place(c);
@@ -30,6 +30,8 @@ public final class OathholdOuterLandmarks {
 		Drydock.place(c);
 		SailLoft.place(c);
 		ShellBaths.place(c);
+		HerringHall.place(c);
+		NetHouses.place(c);
 	}
 
 	private static void buildKingsExchangeSquare(OathholdCanvas c) {
