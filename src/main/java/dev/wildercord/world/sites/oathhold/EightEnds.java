@@ -117,6 +117,13 @@ public final class EightEnds {
         p.sendOverlayMessage(Component.literal(status+line).withStyle(mark==15?ChatFormatting.GOLD:ChatFormatting.AQUA));
         level.sendParticles(ParticleTypes.END_ROD,v.x,v.y,v.z+.1,3+mark,.11,.09,.1,mark*.004);
         level.playSound(null,face,SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.BLOCKS,2,.67F+mark*.085F);
+        if(mark==15 || earned(next) && !earned(card)){
+            var counter=net.minecraft.world.phys.AABB.encapsulatingFullBlocks(flight.center.offset(-5,-1,23),
+                flight.center.offset(6,3,32));
+            for(var witness:level.getEntitiesOfClass(OathholdCitizen.class,counter)){
+                witness.watchBout(p.position().add(0,1.4,0),3);
+            }
+        }
         if(earned(next) && !earned(card)){
             var bow=new ItemStack(Items.BOW);
             bow.set(DataComponents.CUSTOM_NAME,Component.literal("The Laundry Line").withStyle(ChatFormatting.GOLD));
@@ -157,7 +164,7 @@ public final class EightEnds {
             list.append(best(card,i)==0?"–":Integer.toString(best(card,i)));
         }
         p.sendSystemMessage(Component.literal("Eight Ends   ·   "+list+"    ·    "+total(card)+" / 120").withStyle(ChatFormatting.GOLD));
-        p.sendOverlayMessage(Component.literal(earned(card)?"A perfect card earns one last prize.":"Mark all eight and reach eighty for Kit's bow.").withStyle(ChatFormatting.GOLD));
+        p.sendOverlayMessage(Component.literal(card==-1?"Eight centers   ·   Lee has hung up your card.":earned(card)?"A perfect card earns one last prize.":"Mark all eight and reach eighty for Kit's bow.").withStyle(ChatFormatting.GOLD));
         return InteractionResult.SUCCESS;
     }
 }

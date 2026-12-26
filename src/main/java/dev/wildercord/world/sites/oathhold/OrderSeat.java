@@ -5,6 +5,10 @@ import dev.wildercord.world.sites.oathhold.OathholdPopulation.PlannedSpawn;
 import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.EnumSet;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 
 /** Spectators in four sections. The two rows leave openings
  * for a visitor to get up to the benches. */
@@ -44,5 +48,45 @@ record OrderSeat(int dx,int dz){
         if((Math.abs(u)==13 && y==18 || Math.abs(u)==15 && y==19)
                 && Math.abs(v)>=6 && Math.abs(v)<=14)return new OrderSeat(u,v);
         return null;
+    }
+
+    int save(){return (dx+32)*64+dz+32;}
+    static OrderSeat read(int n){
+        if(n==0)return null;
+        int x=n/64-32;
+        return at(x-74,Math.abs(x)==13?18:19,n%64-132);
+    }
+
+    static final class Watch extends Goal {
+        private final OathholdCitizen mob;
+        Watch(OathholdCitizen mob){
+            this.mob=mob;
+            setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
+        }
+        @Override public boolean canUse(){return mob.bench!=null && mob.freeForWork();}
+        @Override public boolean requiresUpdateEveryTick(){return true;}
+        @Override public void tick(){
+            var b=mob.bench;
+            if(b==null)return;
+            var home=mob.workplace();
+            if(mob.distanceToSqr(Vec3.atBottomCenterOf(home))>.25){
+                if(mob.getNavigation().isDone() || mob.tickCount%29==0)
+                    mob.getNavigation().moveTo(home.getX()+.5,home.getY(),home.getZ()+.5,.43);
+            }else mob.getNavigation().stop();
+            int who=mob.style();
+            double switchSide=(mob.level().getGameTime()+who*143)%443>351?-1:1;
+            double x=home.getX()-b.dx+.5+2.31*Math.sin((mob.level().getGameTime()%120+who)*.05236);
+            double z=home.getZ()-b.dz+.5+5*switchSide*Math.signum(b.dz);
+            double y=home.getY()+(Math.abs(b.dx)==13?.37:-.63);
+            mob.getLookControl().setLookAt(x,y,z,17,16);
+            float yaw=(float)Math.toDegrees(Math.atan2(mob.getX()-x,z-mob.getZ()));
+            if(mob.getNavigation().isDone()){
+                mob.setYRot(Mth.rotLerp(.146F,mob.getYRot(),yaw));
+                mob.setYBodyRot(mob.getYRot());
+            }
+        }
+        @Override public void stop(){
+            if(mob.bench!=null && mob.freeForWork())mob.getNavigation().stop();
+        }
     }
 }

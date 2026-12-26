@@ -71,6 +71,7 @@ public class OathholdCitizen extends WanderingTrader {
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	private @Nullable QuayAngler angler;
 	@Nullable PennyRow ticket;
+	@Nullable OrderSeat bench;
 	private FairPitch.@Nullable Use window;
 	private @Nullable Vec3 attention;
 
@@ -122,6 +123,7 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(2, new RepairWorkGoal(this, 0.62));
 		goalSelector.addGoal(3, new QuayAngler.Shift(this));
 		goalSelector.addGoal(3, new PennyRow.Attend(this));
+		goalSelector.addGoal(3, new OrderSeat.Watch(this));
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.30));
 		goalSelector.addGoal(9, new InteractGoal(this, Player.class, 3.0F, 0.5F));
@@ -202,6 +204,7 @@ public class OathholdCitizen extends WanderingTrader {
 		this.givenName = id.givenName();
 		stall = Frontage.counter(lx, ly, lz, archetype);
 		ticket = PennyRow.at(lx, ly, lz);
+		bench = OrderSeat.at(lx, ly, lz);
 		window = FairPitch.counter(lx, ly, lz, archetype);
 		angler = archetype == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.at(lx, ly, lz) : null;
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
@@ -498,6 +501,7 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putBoolean("OathholdTempCrew", temporaryCrew);
 		if (angler != null) angler.save(output);
 		if (window != null) output.putString("FairTrade", window.name());
+		if (bench != null) output.putInt("OrderBench", bench.save());
 		if (ticket != null) output.putInt("Seat", (ticket.boat() ? 80 : -80) - ticket.u());
 	}
 
@@ -525,6 +529,7 @@ public class OathholdCitizen extends WanderingTrader {
 		for (var q : FairPitch.ROWS) {
 			if (!q.stage() && q.craft() == role && q.use().name().equals(booth)) window = q.use();
 		}
+		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
 		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);
 		angler = role == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.load(input) : null;
 		setPersistenceRequired();

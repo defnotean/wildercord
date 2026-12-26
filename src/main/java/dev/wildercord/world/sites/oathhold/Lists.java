@@ -41,6 +41,7 @@ final class Lists {
         rail(p);
         reviews(p);
         laurels(p);
+        p.put(-83,1,-117,GILDED_BLACKSTONE);
         p.put(-75,0,-78,GOLD);
         p.put(-48,0,-93,GOLD);
         p.put(-58,0,-155,GOLD);

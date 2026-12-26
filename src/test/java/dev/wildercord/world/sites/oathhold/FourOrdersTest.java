@@ -74,7 +74,11 @@ class FourOrdersTest {
         int audience=0;
         for(var job:posts){
             clear(job.lx(),job.ly()-17,job.lz(),2);
-            if(OrderSeat.at(job.lx(),job.ly(),job.lz())!=null)audience++;
+            var seat=OrderSeat.at(job.lx(),job.ly(),job.lz());
+            if(seat!=null){
+                assertEquals(seat,OrderSeat.read(seat.save()));
+                audience++;
+            }
         }
         assertEquals(24,audience);
     }

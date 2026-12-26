@@ -128,15 +128,16 @@ public final class EightEndsTest extends FleetWalk {
         });
         server(this::trails);
         view("yard",-56,37,-81,-77,18,-117);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null,47);
         loaded(-74,16,-101);
         view("floor",-70,19.21,-83,-74,21,-108);
         view("benches",-76,20,-92,-87,21,-111);
         view("cross",-45,20,-123,-93,26,-129);
         view("path",-51,18.88,-107,-50,20,-82);
-        view("tilt",-79,19,-130,-73,20,-185);
+        view("tilt",-74,19.91,-130,-74,21,-162);
         view("work",-77,19,-142,-79,18,-147);
         view("bows",-73,20,-154,-73,20,-179);
-        view("butts",-73,20,-165,-73,21,-184);
+        view("butts",-73,21,-170,-73,21,-184);
         view("long",-94,44,-166,-74,18,-151);
         view("line",-84,18.65,-163,-85,18,-184);
         view("borrow",-84,19,-154,-84,18,-158);
@@ -153,6 +154,8 @@ public final class EightEndsTest extends FleetWalk {
         shoot(7,true,true);
         server(()->{receipts(reader());reader().setGameMode(GameType.SPECTATOR);});
         view("perfect",-85,19,-175,-85,19,-184);
+        view("range",-72,21,-168,-73,22,-184);
+        view("cloth",-79,24,-78,-74,23,-100);
         time(16100);
         view("gold",-73,21,-161,-73,21,-184);
         view("night",-74,21,-79,-74,22,-108);
