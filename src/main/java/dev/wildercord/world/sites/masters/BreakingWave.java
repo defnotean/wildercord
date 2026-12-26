@@ -23,7 +23,7 @@ final class BreakingWave {
     private static final Block RUST=CONCRETE.red();
 
     static void curl(Stonework p){
-        // Smooth cubic sweep, repeated in depth to form ridges running
+        // A curling wave, repeated in depth to form ridges running
         // down the face and a dark hollow behind the lip.
         for(int sheet=0;sheet<=42;sheet++){
             double t=sheet/42.0;
@@ -47,6 +47,21 @@ final class BreakingWave {
                     p.across(outer,h,z,outer+2,side);
                     p.across(u-2,h,z,u,hue);
                 }
+                if(sheet==0){
+                    // The rear is the open sea. Ripples run up from the
+                    // breakwater in the opposite direction to the curl.
+                    for(int x=outer;x<=u;x++){
+                        double q=Math.sin(x*.17+h*.25)+.61*Math.cos(h*.31-x*.44);
+                        int j=z+2+(int)(q*1.4);
+                        Block b=q>1.25?CALCITE:q>.84?AQUA:q>0?SEA:q>-.6?BLUE:DARK_PRISMARINE;
+                        p.along(x,h,z,j,b);
+                        if(h==12){
+                            p.post(x,0,j,11,BLUE);
+                            p.post(x,0,j+1,11,PRISMARINE);
+                            if(x%4==0)p.put(x,7,j+1,SHINE);
+                        }
+                    }
+                }
                 if(sheet%4==0)p.put(u+1,h,z,grain(h,u,z)<10?SHINE:sheet%8==0?SEA:AQUA);
                 if(h>top-5)p.across(outer,h,z,u,h==top?FOAM:CALCITE);
             }
@@ -66,6 +81,10 @@ final class BreakingWave {
             whitecap(p,9+i*9,117-i*3,4+i*5,1,18);
             whitecap(p,-34-i*5,95-i*9,-2-i*2,-1,12);
         }
+        sweep(p,SEA,BLUE,AQUA,new int[]{-30,101,-9,7},new int[]{-14,112,-10,7},
+            new int[]{4,115,-13,7},new int[]{20,112,-12,5},new int[]{32,104,-9,4});
+        for(int i=0;i<4;i++)whitecap(p,-12+i*12,117-i*i,-13-i,1,19-i*2);
+        whitecap(p,26,99,-8,1,11);
         for(int s:SIDES){
             for(int k=0;k<3;k++){
                 sweep(p,SEA,BLUE,AQUA,new int[]{49*s,12,8+k*6,10},
@@ -118,8 +137,12 @@ final class BreakingWave {
             p.put(25*s,41,v+2*a,GLOW);
             p.rib(31*s,41,v,27*s,35,v,PALE);
             p.rib(28*s,43,v,33*s,46,v,RUST);
-            for(int k=0;k<5;k++){
-                p.rib(34*s,36+k,v,(41+k)*s,28+k,v+7*a,k%2==0?CALCITE:PALE);
+            for(int k=0;k<9;k++){
+                int u=(33+k/2)*s,h=37+k/3;
+                int b=(38+k)*s,g=23+k;
+                p.rib(u,h,v+a,b,g,v+a*(13-k/3),k%2==0?CALCITE:PALE);
+                p.rib(u,h-1,v+a,b,g-1,v+a*(13-k/3),WHITE);
+                p.rib(u,h,v+2*a,b,g,v+a*(14-k/3),k%2==0?FOAM:PALE);
             }
         }
         for(int k=0;k<7;k++)for(int j=-2;j<=2;j++){
@@ -130,7 +153,7 @@ final class BreakingWave {
         p.rib(20*s,38,z-3,15*s,37,z-5,WHITE);
         p.rib(15*s,37,z-5,14*s,34,z-6,CALCITE);
         for(int i=0;i<9;i++){
-            p.rib((37+i)*s,40-i/2,z,(45+i)*s,48-i,z-1,i%2==0?FOAM:PALE);
+            p.rib((37+i)*s,40-i/2,z,(47+i)*s,52-i,z-2,i%2==0?FOAM:PALE);
             p.rib(39*s,13,z-3,(29+i)*s,14-i,z-4,i%2==0?FOAM:PALE);
             p.rib(39*s,13,z-3,(36+i)*s,5+i/3,z-4,i%2==0?FOAM:PALE);
         }

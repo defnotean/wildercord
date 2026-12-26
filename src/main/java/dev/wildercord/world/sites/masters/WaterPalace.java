@@ -128,6 +128,13 @@ final class WaterPalace extends GreatCourt {
             pagoda(s*30,11,2,2);
             pagoda(s*48,11,12,3);
         }
+        plinth(0,36,56,10,-2,4,TEAL);
+        for(int s:SIDES)for(int i=0;i<4;i++){
+            int x=(7+13*i)*s;
+            pier(p,x,-2,45,4,13,BLUE,TEAL,GOLD);
+            roof(p,x,14,45,6,6,5,INDIGO,RAIL,GOLD);
+            if(i<3)arch(p,s*(13+13*i),-2,45,6,6,11,4,TEAL,BLUE,BRASS);
+        }
         BreakingWave.curl(p);
         for(int s:SIDES){
             pagoda(s*35,11,-5,2);
