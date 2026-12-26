@@ -1,6 +1,8 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.aura.world.AuraWorld;
+import dev.wildercord.aura.world.OrderDrill;
+import net.minecraft.core.BlockPos;
 import dev.wildercord.world.dungeons.Stonework;
 import java.util.List;
 import net.minecraft.core.Direction;
@@ -88,10 +90,12 @@ public final class OathholdAcropolisHalls {
                 "One winter all four orders left their posts at the first sound of the bell. The tide had reached the sills of the lower houses.",
                 "By daybreak the tilting rails were rafts and the archery straw was in the nursery. The split rails in the loft are the ones we got back."
             ));
-        c.spawnMob(-78, AY + 1, -110, AuraWorld.OATHBOUND_BLADE_CHAMPION, 0.0F, true);
-        c.spawnMob(-70, AY + 1, -102, AuraWorld.OATHBOUND_BASTION, 180.0F, true);
-        c.spawnMob(-84, AY + 1, -92, AuraWorld.OATHBOUND_HALBERDIER, 45.0F, true);
-        c.spawnMob(-66, AY + 1, -86, AuraWorld.OATHBOUND_BANNER_MARSHAL, -45.0F, true);
+        var north=new BlockPos(c.wx(-74),c.wy(AY+1),c.wz(-105));
+        var south=new BlockPos(c.wx(-74),c.wy(AY+1),c.wz(-95));
+        OrderDrill.place(c.spawnMob(-78,AY+1,-105,AuraWorld.OATHBOUND_BLADE_CHAMPION,-90,true),north);
+        OrderDrill.place(c.spawnMob(-70,AY+1,-105,AuraWorld.OATHBOUND_BASTION,90,true),north);
+        OrderDrill.place(c.spawnMob(-78,AY+1,-95,AuraWorld.OATHBOUND_HALBERDIER,-90,true),south);
+        OrderDrill.place(c.spawnMob(-70,AY+1,-95,AuraWorld.OATHBOUND_BANNER_MARSHAL,90,true),south);
     }
 
     private static void arcanum(OathholdCanvas c){

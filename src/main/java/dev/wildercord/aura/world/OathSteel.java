@@ -169,7 +169,7 @@ public final class OathSteel {
         return joint(form.move(),form.bone(i),yaw,seconds);
     }
 
-    private Matrix4f joint(int clip,String group,float yaw,float seconds){
+    Matrix4f joint(int clip,String group,float yaw,float seconds){
         var basis=new Matrix4f().rotateY((180-yaw)*DEG).scale(1F/16);
         var tracks=clips.get(clip);
         for(String name:metal.get(group).lineage)tracks.get(name).apply(basis,seconds);

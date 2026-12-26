@@ -112,6 +112,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
+		goalSelector.addGoal(1, new OrderDrill(this));
 		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.72) {
 			@Override
 			public boolean canUse() {

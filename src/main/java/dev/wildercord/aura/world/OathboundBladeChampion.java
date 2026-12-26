@@ -115,6 +115,7 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
+		goalSelector.addGoal(1, new OrderDrill(this));
 		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.72));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));

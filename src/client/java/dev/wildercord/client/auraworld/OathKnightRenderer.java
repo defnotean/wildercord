@@ -2,6 +2,8 @@ package dev.wildercord.client.auraworld;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.aura.world.OathForm;
+import dev.wildercord.aura.world.KnightPass;
+import dev.wildercord.aura.world.OrderDrill;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -15,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends EncounterRenderer<T> {
     private static final class KnightView extends View {
         float preview,phase;
-        double along;
+        double along,dx,dz;
         int tint;
         String steel;
     }
@@ -29,9 +31,28 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
     @Override protected void animate(T knight,View v,float partial) {
         KnightView s=(KnightView)v;
         s.preview=-1;
+        s.dx=s.dz=0;
         s.glow=knight.empowered()?.82F:.46F;
         s.gaze=.99F;
-        if(knight.move()<=0)return;
+        if(knight.move()<=0){
+            var session=OrderDrill.current(knight);
+            if(session!=null && knight.isAlive()){
+                var pass=KnightPass.of(knight.house());
+                float age=knight.level().getGameTime()-session.start()-1+partial;
+                var mark=pass.mark(knight.house(),age);
+                var origin=mark.in(session.court());
+                double x=origin.x-s.x,z=origin.z-s.z;
+                if(x*x+z*z<4 && age<pass.duration()+4){
+                    s.dx=x;
+                    s.dz=z;
+                    s.yaw=mark.yaw();
+                    s.walking=false;
+                    s.action=new BeastRig.Action("yard",Mth.clamp(age,0,pass.duration())/20F,1);
+                    s.glow+=.49F*pass.flash(age);
+                }
+            }
+            return;
+        }
         OathForm form=knight.form();
         float age=Math.max(0,knight.elapsed(partial));
         int tell=knight.tell();
@@ -72,8 +93,11 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
     }
 
     @Override public void submit(View v,PoseStack stack,SubmitNodeCollector collector,CameraRenderState camera){
-        super.submit(v,stack,collector,camera);
         KnightView s=(KnightView)v;
+        stack.pushPose();
+        stack.translate(s.dx,0,s.dz);
+        super.submit(v,stack,collector,camera);
+        stack.popPose();
         if(s.isInvisible || s.deathTime>0 || s.preview<0)return;
         double yaw=s.yaw*Math.PI/180;
         stack.pushPose();

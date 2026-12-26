@@ -225,6 +225,14 @@ public class OathholdCitizen extends WanderingTrader {
 		if (attention == null && beat != spectator()) entityData.set(SPECTATOR, beat);
 	}
 
+	public static void watchDrill(ServerLevel level, BlockPos court, Vec3 point, int beat) {
+		var rows = new net.minecraft.world.phys.AABB(court).inflate(17, 5, 10);
+		for (var citizen : level.getEntitiesOfClass(OathholdCitizen.class, rows, m -> m.bench != null)) {
+			if (citizen.freeForWork() && (beat > 1 || Math.floorMod(citizen.style() + level.getGameTime(), 3) == 0))
+				citizen.watchBout(point, beat);
+		}
+	}
+
 	void watchBout(Vec3 point, int beat) {
 		if (temporaryCrew || pursuitTargetId != null || repairTargetPos != null || isTrading()) return;
 		attention = point;

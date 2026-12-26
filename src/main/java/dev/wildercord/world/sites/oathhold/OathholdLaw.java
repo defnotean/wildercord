@@ -168,6 +168,7 @@ public final class OathholdLaw {
 		Playbill.init();
 		WorkshopDay.init();
 		EightEnds.init();
+		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
 		LongBreath.init();

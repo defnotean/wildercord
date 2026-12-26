@@ -731,6 +731,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.EightEndsTest"]
   },
+  "order-drill": {
+    "description": "Defend the court and return to two full passes. Check each step, both audiences and resumption on reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OrderDrillTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

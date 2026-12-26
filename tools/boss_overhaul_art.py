@@ -22,7 +22,7 @@ from bisque_beast import kiln_widow
 from geode_beast import sandmaw_wyrm
 import trial_stations
 from event_leaders import mirror_coat,riftcaller,bandit_captain,tribulation_herald,tribulation_shadow
-from oath_forge import walking_keep,crimson_duelist,storm_falcon,dawn_regent
+import order_yard
 from shrine_beasts import guardian_yuki,guardian_odie,guardian_freya,guardian_kuro
 from oldgrowth_beast import giant_elder
 from caldera_beast import giant_colossus
@@ -39,9 +39,9 @@ def write(g):
                  rootcoil_serpent,rootcoil_leaf,rootcoil_bloom,sandmaw_wyrm,timbermaul_bear,
                  giant_elder,giant_colossus,giant_matriarch,
                  riftcaller,bandit_captain,tribulation_herald,tribulation_shadow,
-                 walking_keep,crimson_duelist,storm_falcon,dawn_regent,
                  guardian_yuki,guardian_odie,guardian_freya,guardian_kuro):
         make().write(g)
+    order_yard.write(g)
     forest_scales(g)
     mirror_coat(g)
     trial_stations.write(g)
