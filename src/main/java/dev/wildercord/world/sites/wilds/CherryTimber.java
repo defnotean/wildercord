@@ -90,10 +90,39 @@ final class CherryTimber {
             p.put(x,h,z,DARK_OAK_FENCE);
             if(edge==3 || edge==6)p.put(x,h+1,z,DARK_OAK_FENCE);
             if(d%4==2){
-                p.put(x,h-1,z,d%8==2?color:CALCITE);
+                p.put(x,h,z,d%8==2?color:CALCITE);
+                p.put(x,h-1,z,OCHRE_FROGLIGHT);
                 p.lamp(x,h-2,z,0,false);
             }
         }
+    }
+
+    /** A mature flowering tree, with a forked trunk, four crowns on long
+     * limbs and hanging flowers just above the pedestrian paths. */
+    static void blossom(Stonework p,int x,int y,int z){
+        p.rib(x,y+1,z,x+1,y+5,z,CHERRY_LOG);
+        p.rib(x+1,y+5,z,x-1,y+9,z+1,CHERRY_LOG);
+        int[][] limbs={{-3,6,-1},{4,7,-1},{-1,9,1},{2,6,3}};
+        for(int[] limb:limbs){
+            int u=x+limb[0],v=y+limb[1],w=z+limb[2];
+            p.rib(x,y+4,z,u,v,w,CHERRY_LOG);
+            for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){
+                int n=Math.floorMod(13*u+19*w+i*7+j*23,31);
+                int d=i*i+j*j;
+                if(d>7+n%4)continue;
+                int top=d<5?2:1,drop=d<5?0:1+n%3;
+                for(int h=-drop;h<=top;h++){
+                    if(h==0 && d==0)continue;
+                    p.leaf(u+i,v+h,w+j,CHERRY_LEAVES);
+                }
+            }
+        }
+        p.put(x+1,y+3,z,WOOD);
+        p.put(x+1,y+3,z-1,WOOD);
+        p.lamp(x+1,y+2,z-1,0,false);
+        for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++)
+            if(i*i+j*j>1 && i*i+j*j<=10 && Math.floorMod(i*13+j*19,7)<4)
+                p.put(x+i,y+1,z+j,PINK_PETALS);
     }
 
     private static Block trimPost(Block color){return color==INDIGO?SEA:RED;}

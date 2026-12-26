@@ -24,6 +24,30 @@ final class CherryQuay {
         skiff(p);
         netYard(p);
         hill(p);
+        blossom(p,9,2,9);
+        blossom(p,48,2,9);
+        for(int i=0;i<11;i++){
+            int x=5+i;
+            for(int z=12;z<=17;z++){
+                int r=(x-10)*(x-10)+3*(z-15)*(z-15);
+                if(r>28)continue;
+                if(r>=18){
+                    p.put(x,2,z,r%2==0?MOSS_BLOCK:MOSSY_COBBLESTONE);
+                    if(r==19)p.leaf(x,3,z,FLOWERING_AZALEA_LEAVES);
+                    continue;
+                }
+                p.put(x,1,z,r%9==0?SEA_LANTERN:GRAVEL);
+                p.put(x,2,z,WATER);
+                p.put(x,3,z,r==4?LILY_PAD:AIR);
+            }
+        }
+        for(int z=17;z<=23;z++){
+            p.across(12,2,z,15,SMOOTH_STONE);
+            if(z==18 || z==21){
+                p.put(11,3,z,TUFF_BRICKS);
+                p.put(11,4,z,LANTERN);
+            }
+        }
     }
 
     private static void waterGate(Stonework p){

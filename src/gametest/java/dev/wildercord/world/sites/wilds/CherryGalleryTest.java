@@ -23,10 +23,10 @@ public final class CherryGalleryTest extends BuildingGallery {
 
     @Override protected void record(){
         visit("festival",new SakuraVillagePiece(0,0,SOUTH),CherryBanks.District.FESTIVAL,-4);
-        view("town",68,47,-50,32,8,32);
+        view("town",61,40,-25,32,8,32);
         view("street",32,3.4,13,32,6,36);
-        view("cats",23,8,37,47,10,32);
-        view("inn",49,13,5,14,9,32);
+        view("cats",25,16,38,47,12,32);
+        view("inn",38,18,10,14,8,31);
         view("gate",34,-1,-14,32,4,4);
         time(13200);
         view("dusk",12,24,85,33,6,33);
@@ -34,10 +34,10 @@ public final class CherryGalleryTest extends BuildingGallery {
         time(2900);
 
         visit("keep",new SakuraCastleTownPiece(0,0,WEST),CherryBanks.District.KEEP,4);
-        view("town",-14,42,-60,32,12,32);
+        view("town",-11,37,-31,32,10,32);
         view("gate",21,7,-21,32,9,6);
-        view("bell",33,5.4,12,32,13,32);
-        view("hall",42,8,31,16,7,32);
+        view("bell",33,5.4,8,32,14,32);
+        view("hall",26,8,16,16,8,31);
         view("arcade",49,3.4,14,49,4,37);
         view("crest",45,32,6,32,22,32);
         time(13400);
@@ -45,23 +45,24 @@ public final class CherryGalleryTest extends BuildingGallery {
         time(2450);
 
         visit("onsen",new SakuraOnsenVillagePiece(0,0,EAST),CherryBanks.District.SPRINGS,-1);
-        view("town",91,49,-38,30,8,35);
-        view("falls",49,5.6,31,53,11,45);
+        view("town",75,47,-15,30,7,35);
+        view("falls",53,5.5,31,53,11.7,45);
         view("road",31,3,14,28,7,34);
-        view("baths",27,8,46,40,9,54);
+        view("baths",29,14,48,40,7,54);
         view("jetty",20,3.5,5,14,6,32);
-        view("tea",43,5,8,47,6,23);
+        view("tea",46,7,4,47,7,23);
         time(13100);
         view("dusk",40,22,-28,29,8,35);
         time(2300);
 
         visit("port",new SakuraCanalTownPiece(0,0,NORTH),CherryBanks.District.PORT,-6);
-        view("town",-7,53,-40,33,8,33);
-        view("dock",31,6,19,31,6,40);
-        view("wheel",40,7,22,27,5,31);
+        view("town",6,51,-15,33,7,31);
+        view("dock",31,8,21,32,4,34);
+        view("wheel",38,6,32,27,6,31);
         view("river",33,2.3,8,32,4,29);
-        view("temple",47,4,38,51,10,56);
-        view("bridge",15,6,44,31,8,44);
+        view("temple",50,6.5,39,51,8,55);
+        view("bridge",32,5,31,31,8.6,44);
+        view("landing",8,6,19,11,9,9);
         view("watergate",46,3,-29,31,5,7);
         time(12800);
         view("dusk",80,43,64,31,9,33);

@@ -20,6 +20,8 @@ final class CherrySprings {
         pools(p);
         tea(p);
         readingRoom(p);
+        blossom(p,7,0,8);
+        blossom(p,55,0,6);
     }
 
     private static void entrance(Stonework p){
