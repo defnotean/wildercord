@@ -473,6 +473,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.dungeons.SteelViewsTest"]
   },
+  "grove-views": {
+    "description": "Verify Mojito, the stag and the Bearer, their open approaches, camp supplies, candles and relics, and capture the structures in daylight and dusk.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.GroveViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

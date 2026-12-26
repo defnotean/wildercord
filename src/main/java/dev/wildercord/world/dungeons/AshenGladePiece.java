@@ -27,7 +27,7 @@ import java.util.*;
  * </pre>
  */
 public final class AshenGladePiece extends DungeonPiece {
-	public static final int WIDTH=49,HEIGHT=34,DEPTH=55;
+	public static final int WIDTH=49,HEIGHT=48,DEPTH=55;
 	/** The glade floor's local y: the ground block; you stand one above it. */
 	public static final int F=8;
 	public static final int CX=24,CZ=30;
@@ -79,6 +79,7 @@ public final class AshenGladePiece extends DungeonPiece {
 		stump(level,bb);
 		crown(level,bb);
 		remains(level,bb);
+		if (getBoundingBox().getYSpan() >= 48) LastVigil.antlers(craft(level, bb));
 		stag(level,bb);
 	}
 
@@ -94,8 +95,12 @@ public final class AshenGladePiece extends DungeonPiece {
 		level.addFreshEntityWithPassengers(stag);
 	}
 
-	/** How high the bank stands over a column {@code r} from the stump: nothing in the glade, rising four blocks to its outer edge. */
-	private static int bank(double r){return r<=R?0:(int)Math.round(Math.min(BANK,r-R)*0.7);}
+	/** The old banks rise straight to a dirt cliff. New banks descend on both sides. */
+	private int bank(double r){
+		if(r<=R)return 0;
+		if(getBoundingBox().getYSpan()<48)return (int)Math.round(Math.min(BANK,r-R)*0.7);
+		return (int)Math.round(3*Math.max(0,Math.sin(Math.PI*(r-R)/BANK)));
+	}
 	/** Whether a column is in the cut the path makes through the bank. */
 	private static boolean cut(int x,int z){return Math.abs(x-CX)<=3 && z<CZ;}
 
@@ -114,7 +119,7 @@ public final class AshenGladePiece extends DungeonPiece {
 			// The bank's outer slope keeps a little of the forest's own grass; the burn ends somewhere along it.
 			BlockState top=r>R+BANK-1.5 && n<60?Blocks.GRASS_BLOCK.defaultBlockState():r>R && n<45?Blocks.COARSE_DIRT.defaultBlockState():floor(x,z);
 			set(level,bb,top,x,F+h,z);
-			fill(level,bb,x,F+1+h,z,x,HEIGHT-1,z,AIR);
+			fill(level,bb,x,F+1+h,z,x,getBoundingBox().getYSpan()-1,z,AIR);
 			int at=F+1+h;
 			if(r<=R){
 				// Ash lies in drifts toward the bank and thins to bare ground where the fight will be.
@@ -310,5 +315,5 @@ public final class AshenGladePiece extends DungeonPiece {
 	}
 
 	/** The glade and its bank, from below its floor to over the tallest dead tree. */
-	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(0,0,0,WIDTH-1,HEIGHT-1,DEPTH-1));}
+	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(0,0,0,WIDTH-1,getBoundingBox().getYSpan()-1,DEPTH-1));}
 }

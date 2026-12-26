@@ -30,7 +30,7 @@ import java.util.*;
  * </pre>
  */
 public final class BarrowFieldPiece extends DungeonPiece {
-	public static final int WIDTH=45,HEIGHT=24,DEPTH=51;
+	public static final int WIDTH=45,HEIGHT=48,DEPTH=51;
 	/** The field floor's local y: the ground block; you stand one above it. */
 	public static final int F=6;
 	public static final int CX=22,CZ=28;
@@ -112,6 +112,7 @@ public final class BarrowFieldPiece extends DungeonPiece {
 		banners(level,bb);
 		gibbet(level,bb);
 		heart(level,bb);
+		if (getBoundingBox().getYSpan() >= 48) LastVigil.mourning(craft(level, bb));
 		bearer(level,bb);
 	}
 
@@ -159,7 +160,7 @@ public final class BarrowFieldPiece extends DungeonPiece {
 			if(r>R && r<R+1.6 && h>0 && n<45)for(int y=F;y<F+h;y++)set(level,bb,(noise(x,y,z)<55?Blocks.MOSSY_COBBLESTONE:Blocks.COBBLESTONE).defaultBlockState(),x,y,z);
 			BlockState top=r>R?(n<70?Blocks.GRASS_BLOCK:n<85?Blocks.COARSE_DIRT:Blocks.MOSSY_COBBLESTONE).defaultBlockState():floor(x,z);
 			set(level,bb,top,x,F+h,z);
-			fill(level,bb,x,F+1+h,z,x,HEIGHT-1,z,AIR);
+			fill(level,bb,x,F+1+h,z,x,getBoundingBox().getYSpan()-1,z,AIR);
 			int at=F+1+h;
 			if(r<=R){
 				if(n>=96)set(level,bb,Blocks.DEAD_BUSH.defaultBlockState(),x,at,z);
@@ -404,5 +405,5 @@ public final class BarrowFieldPiece extends DungeonPiece {
 	public static BlockState lantern(){return Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true);}
 
 	/** The field and its rampart, from below its floor to over the gibbet. */
-	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(0,0,0,WIDTH-1,HEIGHT-1,DEPTH-1));}
+	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(0,0,0,WIDTH-1,getBoundingBox().getYSpan()-1,DEPTH-1));}
 }

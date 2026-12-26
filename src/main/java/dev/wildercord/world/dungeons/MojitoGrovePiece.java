@@ -28,7 +28,7 @@ import java.util.*;
  * </pre>
  */
 public final class MojitoGrovePiece extends DungeonPiece {
-	public static final int WIDTH=51,HEIGHT=36,DEPTH=59;
+	public static final int WIDTH=51,HEIGHT=41,DEPTH=59;
 	/** The grove floor's local y: the ground block; you stand one above it. */
 	public static final int F=8;
 	public static final int CX=25,CZ=33;
@@ -75,6 +75,7 @@ public final class MojitoGrovePiece extends DungeonPiece {
 		for(int i=0;i<12;i++)oak(level,bb,i);
 		heart(level,bb);
 		henge(level,bb);
+		if (getBoundingBox().getYSpan() >= 41) LastVigil.wreath(craft(level, bb));
 		mojito(level,bb);
 	}
 
@@ -90,8 +91,12 @@ public final class MojitoGrovePiece extends DungeonPiece {
 		level.addFreshEntityWithPassengers(dog);
 	}
 
-	/** How high the bank stands over a column {@code r} from the stone: nothing in the grove, rising three blocks to its outer edge. */
-	private static int bank(double r){return r<=R?0:(int)Math.round(Math.min(BANK,r-R)*0.6);}
+	/** The old banks rise straight to a dirt cliff. New banks descend on both sides. */
+	private int bank(double r){
+		if(r<=R)return 0;
+		if(getBoundingBox().getYSpan()<41)return (int)Math.round(Math.min(BANK,r-R)*0.6);
+		return (int)Math.round(3*Math.max(0,Math.sin(Math.PI*(r-R)/BANK)));
+	}
 	/** Whether a column is in the cut the path makes through the bank. */
 	private static boolean cut(int x,int z){return Math.abs(x-CX)<=3 && z<CZ;}
 
@@ -104,7 +109,7 @@ public final class MojitoGrovePiece extends DungeonPiece {
 			fill(level,bb,x,F-3,z,x,F-1+h,z,Blocks.DIRT.defaultBlockState());
 			BlockState top=r>R && n<40?Blocks.MOSS_BLOCK.defaultBlockState():r>R-2 && n<10?Blocks.PODZOL.defaultBlockState():Blocks.GRASS_BLOCK.defaultBlockState();
 			set(level,bb,top,x,F+h,z);
-			fill(level,bb,x,F+1+h,z,x,HEIGHT-1,z,AIR);
+			fill(level,bb,x,F+1+h,z,x,getBoundingBox().getYSpan()-1,z,AIR);
 			int at=F+1+h;
 			if(r<=R){
 				// Mist lies thick under the oaks and thins out toward the middle, where the grass is short and the fight will be.
@@ -130,8 +135,9 @@ public final class MojitoGrovePiece extends DungeonPiece {
 			fill(level,bb,x,F+1,9,x,F+4,9,Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
 			set(level,bb,Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState(),x,F+5,9);
 		}
-		for(int x=CX-2;x<=CX+2;x++)set(level,bb,Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.X),x,Math.abs(x-CX)<=1?F+3:F+4,9);
-		set(level,bb,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),CX,F+2,9);
+		if(getBoundingBox().getYSpan()<41)for(int x=CX-2;x<=CX+2;x++)set(level,bb,Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.X),x,Math.abs(x-CX)<=1?F+3:F+4,9);
+		int drop=getBoundingBox().getYSpan()<41?2:5;
+		set(level,bb,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true),CX,F+drop,9);
 		// By the path: a cold fire, the last visitors' chest, and a tipped water bowl.
 		set(level,bb,Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT,false),CX-3,F+1,3);
 		chest(level,bb,CX+3,F+1,4,DungeonWorldgen.MOJITO_GROVE,Direction.WEST,1401);
@@ -237,5 +243,5 @@ public final class MojitoGrovePiece extends DungeonPiece {
 	}
 
 	/** The grove and its bank, from below its floor to over the tallest oak's crown. */
-	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(0,0,0,WIDTH-1,HEIGHT-1,DEPTH-1));}
+	@Override public List<BoundingBox> wardedBoxes(){return List.of(worldBox(0,0,0,WIDTH-1,getBoundingBox().getYSpan()-1,DEPTH-1));}
 }
