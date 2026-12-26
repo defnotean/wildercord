@@ -96,6 +96,7 @@
       "dev.wildercord.world.sites.masters.CourtVoicesTest",
       "dev.wildercord.world.sites.CitadelWalkTest",
       "dev.wildercord.world.sites.LanternWalkTest",
+      "dev.wildercord.world.sites.MerchantWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

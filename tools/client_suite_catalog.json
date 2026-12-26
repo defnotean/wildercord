@@ -521,6 +521,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LanternWalkTest"]
   },
+  "merchant-walk": {
+    "description": "Walk the five tills, two cart lanes, arch, market accounts and sixteen merchant posts",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MerchantWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

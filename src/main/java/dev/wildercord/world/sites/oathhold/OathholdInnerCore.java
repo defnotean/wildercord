@@ -15,7 +15,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -207,90 +206,30 @@ public final class OathholdInnerCore {
 	}
 
 	private static void buildGrandMarketHall(OathholdCanvas c) {
-		int x0 = -114, x1 = -56, z0 = 46, z1 = 86;
-		if (!c.intersects(x0 - 4, z0 - 4, x1 + 4, z1 + 4)) return;
-
-		c.clear(x0 + 1, 1, z0 + 1, x1 - 1, 18, z1 - 1);
-		c.fill(x0, 0, z0, x1, 0, z1, OathholdCanvas.POLISHED_ANDESITE);
-		c.fillWeatheredStone(x0, 1, z0, x1, 8, z0 + 1);
-		c.fillWeatheredStone(x0, 1, z1 - 1, x1, 8, z1);
-		c.fillWeatheredStone(x0, 1, z0, x0 + 1, 8, z1);
-		c.fillWeatheredStone(x1 - 1, 1, z0, x1, 8, z1);
-		for (int gx = x0 + 8; gx <= x1 - 8; gx += 10) {
-			c.gothicArchZ(gx, 1, z0, z0 + 1, 3, 4, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-			c.gothicArchZ(gx, 1, z1 - 1, z1, 3, 4, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		}
-		for (int gz = z0 + 8; gz <= z1 - 8; gz += 10) {
-			c.gothicArchX(x0, x0 + 1, 1, gz, 3, 4, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-			c.gothicArchX(x1 - 1, x1, 1, gz, 3, 4, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		}
-
-		c.fill(x0, 9, z0, x1, 14, z0, OathholdCanvas.CALCITE);
-		c.fill(x0, 9, z1, x1, 14, z1, OathholdCanvas.CALCITE);
-		c.fill(x0, 9, z0, x0, 14, z1, OathholdCanvas.CALCITE);
-		c.fill(x1, 9, z0, x1, 14, z1, OathholdCanvas.CALCITE);
-		for (int x = x0; x <= x1; x += 6) {
-			c.fill(x, 9, z0, x, 14, z0, OathholdCanvas.DARK_OAK_LOG);
-			c.fill(x, 9, z1, x, 14, z1, OathholdCanvas.DARK_OAK_LOG);
-			if (x > x0 && x < x1) {
-				c.set(x + 3, 11, z0, Blocks.GLASS_PANE.defaultBlockState());
-				c.set(x + 3, 11, z1, Blocks.GLASS_PANE.defaultBlockState());
-				c.set(x + 3, 7, z1 + 1, OathholdCanvas.HANGING_LANTERN);
-			}
-		}
-		c.pitchedRoofX(x0, 15, z0, x1, z1, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, OathholdCanvas.CALCITE, OathholdCanvas.DARK_OAK);
-
-		for (int mx = x0 + 6; mx <= x1 - 6; mx += 12) {
-			c.fill(mx - 2, 1, 64, mx + 2, 1, 68, OathholdCanvas.SPRUCE);
-			c.set(mx, 2, 65, OathholdCanvas.LANTERN);
-			c.set(mx - 1, 1, 69, Blocks.BARREL.defaultBlockState());
-			c.chest(mx + 1, 2, 66, Direction.SOUTH, OathholdSites.LOOT_MARKET, mx * 7L);
-			c.set(mx, 8, 66, OathholdCanvas.HANGING_LANTERN);
-		}
+		if (!c.intersects(-118, 43, -50, 89)) return;
+		HallOfWeights.PLAN.place(c, -84, 0, 66);
+		for (int x = -108; x <= -60; x += 12)
+			c.chest(x + 1, 2, 66, Direction.SOUTH, OathholdSites.LOOT_MARKET, x * 7L);
+		c.lecternBook(-96, 1, 70, Direction.SOUTH, "Missing at the Weigh", "The Fruit Clerk", List.of(
+			"First crate, eleven stone. Second crate, a wet baby in a red nightdress. Third crate, eleven stone.",
+			"If anyone asks about the second crate, tell them she is at the inn. The cook has her. I am going back for my brother.",
+			"Under the line, years later. I sent my first harvest to this very counter. They would only take payment for the fruit."
+		));
 	}
 
 	private static void buildBazaarSquare(OathholdCanvas c) {
 		if (!c.intersects(-124, 88, -36, 154)) return;
-		BlockState[] awnings = {
-			Blocks.WOOL.red().defaultBlockState(),
-			Blocks.WOOL.blue().defaultBlockState(),
-			Blocks.WOOL.lime().defaultBlockState(),
-			Blocks.WOOL.orange().defaultBlockState(),
-			Blocks.WOOL.yellow().defaultBlockState(),
-			Blocks.WOOL.white().defaultBlockState()
-		};
-		int idx = 0;
-		for (int sz = 96; sz <= 140; sz += 14) {
-			for (int sx = -110; sx <= -52; sx += 14) {
-				BlockState roofA = awnings[idx % awnings.length];
-				BlockState roofB = awnings[(idx + 1) % awnings.length];
-				idx++;
-				c.fill(sx - 3, 1, sz - 2, sx + 3, 1, sz + 2, OathholdCanvas.AIR);
-				c.fill(sx - 2, 1, sz - 1, sx + 2, 1, sz - 1, OathholdCanvas.SPRUCE);
-				for (int corner : new int[]{-2, 2}) {
-					c.fill(sx + corner, 1, sz - 2, sx + corner, 3, sz - 2, Blocks.OAK_FENCE.defaultBlockState());
-					c.fill(sx + corner, 1, sz + 2, sx + corner, 3, sz + 2, Blocks.OAK_FENCE.defaultBlockState());
-				}
-				for (int ax = sx - 2; ax <= sx + 2; ax++) {
-					BlockState stripe = ((ax + sz) & 1) == 0 ? roofA : roofB;
-					c.fill(ax, 4, sz - 2, ax, 4, sz + 2, stripe);
-				}
-				c.set(sx + 2, 2, sz - 1, Blocks.BARREL.defaultBlockState());
-				c.set(sx - 1, 2, sz - 1, (idx & 1) == 0 ? Blocks.LOOM.defaultBlockState() : Blocks.CRAFTING_TABLE.defaultBlockState());
-				c.set(sx - 2, 3, sz + 1, OathholdCanvas.HANGING_LANTERN);
-			}
-		}
-		// Bazaar wagons, crate clusters, outdoor cafe tables & perimeter streetlamps
-		OathholdStreetscape.merchantWagon(c, -80, 1, 132, false, 21);
-		OathholdStreetscape.merchantWagon(c, -96, 1, 104, false, 22);
-		OathholdStreetscape.cargoCluster(c, -44, 1, 96, 23);
-		OathholdStreetscape.cargoCluster(c, -118, 1, 118, 24);
-		OathholdStreetscape.patioTable(c, -44, 1, 108, Blocks.CARPET.orange().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-		OathholdStreetscape.patioTable(c, -44, 1, 134, Blocks.CARPET.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-		for (int lx : new int[]{-116, -80, -44}) {
-			OathholdStreetscape.ornateStreetLamp(c, lx, 1, 90, false);
-			OathholdStreetscape.ornateStreetLamp(c, lx, 1, 148, false);
-		}
+		GrandBazaar.PLAN.place(c);
+		OathholdStreetscape.merchantWagon(c, -108, 1, 108, false, 21);
+		OathholdStreetscape.merchantWagon(c, -60, 1, 120, false, 22);
+		OathholdStreetscape.cargoCluster(c, -119, 1, 140, 23);
+		OathholdStreetscape.cargoCluster(c, -47, 1, 145, 24);
+		OathholdStreetscape.patioTable(c, -41, 1, 135, Blocks.CARPET.orange().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
+		OathholdStreetscape.patioTable(c, -41, 1, 146, Blocks.CARPET.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
+		c.lecternBook(-84, 1, 111, Direction.SOUTH, "On the Other Side", "A Seller of Rope", List.of(
+			"The new swords are fine enough. I liked the old arch. The day the water came I ran my last coil through it, level with the roof.",
+			"You could swim from one booth to the next if you held on tight. The dyer who refused to leave his loom went first."
+		));
 	}
 
 	private static void buildGreatForgeHall(OathholdCanvas c) {
