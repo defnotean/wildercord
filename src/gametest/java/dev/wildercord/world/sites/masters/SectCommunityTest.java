@@ -95,13 +95,18 @@ public final class SectCommunityTest extends BuildingGallery {
                 check(m.life().nights()>0,"never slept "+m.person());
             }
         });
-        time(3000);
+        // Start with the first class. Recess invitations start at 2810.
+        time(2380);
         gather(1840);
         view("again",-34,6,-13,-25,2.52,5);
         server(()->{
             report("RETURN");
             check(residents.stream().noneMatch(SectMember::isSleeping),"slept through morning");
+            check(residents.stream().filter(m->m.duty()==SectDuty.DRILL).count()>=12,"missed morning drill");
         });
+        time(3240);
+        gather(1840);
+        server(()->report("RECESS"));
     }
 
     private void gather(int limit){

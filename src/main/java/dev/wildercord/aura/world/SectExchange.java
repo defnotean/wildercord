@@ -77,17 +77,49 @@ public final class SectExchange {
         int order=group(actor,shift,stamp);
         if(order<0){tried=stamp;return;}
         if(!available(actor,stamp,clock))return;
+        // A full evening visit has its own destination. During a recess
+        // choose a spot near both friends so most of it is spent talking.
+        if(shift!=3 && !freeToWalk(actor,shift,clock))return;
         var peers=level.getEntitiesOfClass(SectMember.class,actor.getBoundingBox().inflate(147,18,147),
             other->other!=actor && other.address()==actor.address() && other.campus()==actor.campus()
                 && available(other,stamp,clock)
+                && (shift==3 || freeToWalk(other,shift,clock) && actor.distanceToSqr(other)<57*57)
                 && (shift==3?other.person()==PARTNER[order]:group(other,shift,stamp)<0));
         var choice=peers.stream().max(Comparator.comparingInt(m->
             actor.friends().preference(m.person(),stamp,actor.campus()))).orElse(null);
         if(choice==null){nextSearch=now+63;return;}
         int n=SectFriends.mix(stamp*307+actor.campus());
-        Spot place=SPOTS[shift==3?order:4+Math.floorMod(n+order*3,SPOTS.length-4)];
+        Spot place=shift==3?SPOTS[order]:nearby(actor,choice,n,order);
         var scene=new Talk(actor,choice,place,stamp,now);
         scene.invite();
+    }
+
+    private static boolean freeToWalk(SectMember member,int shift,long clock){
+        int t=Math.floorMod(clock,24000);
+        if(t>=switch(shift){case 0 -> 3950;case 1 -> 7370;case 2 -> 10950;default -> 17100;})return false;
+        return member.duty()==member.plan().duty() && member.duty()!=DRILL;
+    }
+
+    static long cost(int x,int z,int ax,int az,int bx,int bz){
+        long a=(x-ax)*(x-ax)+(z-az)*(z-az);
+        long b=(x-bx)*(x-bx)+(z-bz)*(z-bz);
+        return a+b+2*Math.max(a,b);
+    }
+
+    // Every pair has a disjoint set of meeting points, rotated by day.
+    private static Spot nearby(SectMember a,SectMember b,int n,int order){
+        var root=a.local(0,0);
+        var first=a.blockPosition().subtract(root);
+        var other=b.blockPosition().subtract(root);
+        int ax=a.across(first),az=a.inward(first),bx=a.across(other),bz=a.inward(other);
+        Spot best=SPOTS[4+Math.floorMod(n+order,8)];
+        long min=Long.MAX_VALUE;
+        for(int i=0;i<8;i+=4){
+            var point=SPOTS[4+Math.floorMod(n+order+i,8)];
+            long d=cost(point.x(),point.z(),ax,az,bx-point.width(),bz);
+            if(d<min){best=point;min=d;}
+        }
+        return best;
     }
 
     Plan choose(SectMember actor,Plan original){

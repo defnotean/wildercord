@@ -10,6 +10,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SectFriendsTest {
+    @Test void preferAShortWalkForBothFriends(){
+        long near=SectExchange.cost(2,1,0,0,5,0);
+        long far=SectExchange.cost(16,20,0,0,5,0);
+        assertTrue(near<far);
+        assertTrue(near<SectExchange.cost(5,0,0,0,5,0));
+        assertEquals(near,SectExchange.cost(2,1,5,0,0,0));
+        assertEquals(-1,SectExchange.period(2380));
+        assertEquals(0,SectExchange.period(3000));
+    }
+
     @Test void aRealConversationCountsAtBothEndsOnlyOnce(){
         var a=new SectFriends(SectCast.ANGLER,302);
         var b=new SectFriends(SectCast.RINGER,302);
