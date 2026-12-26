@@ -39,7 +39,7 @@ public final class FoundryWalkTest extends OathholdWalk {
     }
 
     private void spills(){
-        int water=inspect(-207,-32,-125,42,19,WATER);
+        int water=inspect(-207,-32,-125,46,19,WATER);
         int lava=inspect(-190,54,-133,118,15,LAVA);
         check(water==484 && lava==90,"pours "+water+"/"+lava);
         System.out.println("FOUNDRY checks "+water+" water, "+lava+" lava after placement at "+level.getGameTime());

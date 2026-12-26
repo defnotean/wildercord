@@ -167,7 +167,7 @@ public final class OathholdInnerCore {
 	}
 
 	private static void buildWestAqueduct(OathholdCanvas c) {
-		if (!c.intersects(-207, -32, -125, 42)) return;
+		if (!c.intersects(-207, -32, -125, 46)) return;
 		WestWater.PLAN.place(c);
 		OathholdStreetscape.parkBench(c, -168, 1, 14, Direction.NORTH);
 		OathholdStreetscape.cargoCluster(c, -142, 1, 13, 13);
