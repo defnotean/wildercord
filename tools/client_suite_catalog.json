@@ -257,6 +257,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.SectPortraitTest"]
   },
+  "sect-community": {
+    "description": "A populated academy from the lion gate to the summit including drills, study, supper and vigil",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SectCommunityTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

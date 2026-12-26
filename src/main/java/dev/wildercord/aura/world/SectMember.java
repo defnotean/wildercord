@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -34,6 +35,7 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Long> CHANGED=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     public static final int STILL=0,WORK=1,BOW=2,TALK=3,REST=4;
     private final BlockPos[] posts=new BlockPos[4];
+    private List<BlockPos> aisles=List.of();
     private float yaw;
     private int line;
     private long until;
@@ -84,6 +86,27 @@ public final class SectMember extends PathfinderMob {
         act(WORK);
     }
 
+    /** Walk long trips in legs. Querying the opposite wing from inside
+     * a room would exceed mob navigation range. Never force-load it. */
+    public void courtyard(List<BlockPos> route){
+        aisles=List.copyOf(route);
+    }
+
+    private BlockPos nextStop(BlockPos goal){
+        if(goal.closerToCenterThan(position(),38))return goal;
+        BlockPos best=goal;
+        double nearest=goal.distSqr(blockPosition());
+        for(BlockPos via:aisles){
+            if(!via.closerToCenterThan(position(),39) || via.closerToCenterThan(position(),2))continue;
+            double remaining=goal.distSqr(via);
+            if(remaining<nearest){
+                nearest=remaining;
+                best=via;
+            }
+        }
+        return best;
+    }
+
     private void act(int next){
         if(action()==next)return;
         entityData.set(ACTION,next);
@@ -122,7 +145,9 @@ public final class SectMember extends PathfinderMob {
         if(!target.closerToCenterThan(position(),.8)){
             act(STILL);
             if(!change && (tickCount+seat()*7)%41!=0)return;
-            if(!level.hasChunkAt(target) || !target.closerToCenterThan(position(),104))return;
+            if(!change && !nav.isDone())return;
+            target=nextStop(target);
+            if(!target.closerToCenterThan(position(),56) || !level.hasChunkAt(target))return;
             nav.moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.69);
             return;
         }
@@ -164,6 +189,7 @@ public final class SectMember extends PathfinderMob {
         out.putInt("Seat",seat());
         out.putInt("Line",line);
         out.putFloat("Facing",yaw);
+        for(int i=0;i<aisles.size();i++)out.putLong("Aisle"+i,aisles.get(i).asLong());
         for(int i=0;i<posts.length;i++)if(posts[i]!=null)out.putLong("Post"+i,posts[i].asLong());
     }
 
@@ -174,6 +200,12 @@ public final class SectMember extends PathfinderMob {
         entityData.set(SEAT,in.getIntOr("Seat",0));
         line=in.getIntOr("Line",0);
         yaw=in.getFloatOr("Facing",0);
+        var path=new java.util.ArrayList<BlockPos>();
+        for(int i=0;i<8;i++){
+            long packed=in.getLongOr("Aisle"+i,Long.MAX_VALUE);
+            if(packed!=Long.MAX_VALUE)path.add(BlockPos.of(packed));
+        }
+        courtyard(path);
         for(int i=0;i<posts.length;i++){
             long packed=in.getLongOr("Post"+i,Long.MAX_VALUE);
             posts[i]=packed==Long.MAX_VALUE?null:BlockPos.of(packed);

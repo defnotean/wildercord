@@ -25,11 +25,25 @@ import static dev.wildercord.world.sites.masters.SchoolPlan.*;
 public final class SchoolCourtPiece extends DungeonPiece {
     private final String school;
     private final int road;
+    private final boolean lower;
 
     public SchoolCourtPiece(BlockPos center,Direction facing,String school,int approach){
-        super(MasterSites.COURT,0,0,0,SIZE,BELOW+ABOVE,SIZE,facing);
+        this(center,facing,school,approach,PLATEAU);
+    }
+
+    /** The foot of the grand stair sits one block behind the lower
+     * courtyard. Retain the exact frame even for west and south starts. */
+    public static SchoolCourtPiece campus(SchoolCourtPiece court,int outside){
+        if(court.lower)throw new IllegalArgumentException("Expected an upper court");
+        var center=court.localPosition(0,court.road,-96);
+        return new SchoolCourtPiece(center,court.getOrientation(),court.school,outside,CAMPUS);
+    }
+
+    private SchoolCourtPiece(BlockPos center,Direction facing,String school,int approach,Extent shape){
+        super(MasterSites.COURT,0,0,0,shape.width(),BELOW+ABOVE,shape.depth(),facing);
+        this.lower=shape==CAMPUS;
         this.school=school;
-        this.road=roadLimit(approach);
+        this.road=lower?Math.clamp(approach,-11,6):roadLimit(approach);
         BlockPos old=localPosition(0,0,0);
         move(center.getX()-old.getX(),center.getY()-old.getY(),center.getZ()-old.getZ());
     }
@@ -37,7 +51,9 @@ public final class SchoolCourtPiece extends DungeonPiece {
     public SchoolCourtPiece(CompoundTag tag){
         super(MasterSites.COURT,tag);
         school=tag.getStringOr("School","ember");
-        road=roadLimit(tag.getIntOr("Approach",-12));
+        lower=tag.getBooleanOr("Campus",false);
+        int approach=tag.getIntOr("Approach",-12);
+        road=lower?Math.clamp(approach,-11,6):roadLimit(approach);
     }
 
     private static int roadLimit(int y){return Math.clamp(y,-32,6);}
@@ -46,9 +62,16 @@ public final class SchoolCourtPiece extends DungeonPiece {
         super.addAdditionalSaveData(context,tag);
         tag.putString("School",school);
         tag.putInt("Approach",road);
+        tag.putBoolean("Campus",lower);
     }
 
-    @Override protected int margin(){return R;}
+    private Extent extent(){return lower?CAMPUS:PLATEAU;}
+    @Override protected int getWorldX(int x,int z){
+        return super.getWorldX(x+extent().across(),z+extent().inward());
+    }
+    @Override protected int getWorldZ(int x,int z){
+        return super.getWorldZ(x+extent().across(),z+extent().inward());
+    }
     @Override protected int getWorldY(int y){return super.getWorldY(y+BELOW);}
     @Override public List<BoundingBox> wardedBoxes(){return List.of();}
 
@@ -58,7 +81,8 @@ public final class SchoolCourtPiece extends DungeonPiece {
     @Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
             RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos reference){
         if(!getBoundingBox().intersects(clip))return;
-        var plan=SchoolPlan.of(school);
+        var plan=lower?SchoolPlan.campus(school):SchoolPlan.of(school);
+        int rx=extent().across(),rz=extent().inward();
         var p=craft(level,clip);
         // Convert the two opposing clip corners back to local coordinates.
         // A structure frame is always a signed permutation of horizontal axes.
@@ -69,10 +93,10 @@ public final class SchoolCourtPiece extends DungeonPiece {
         int x1=dot(clip.maxX()-o.getX(),clip.maxZ()-o.getZ(),xStep);
         int z0=dot(clip.minX()-o.getX(),clip.minZ()-o.getZ(),zStep);
         int z1=dot(clip.maxX()-o.getX(),clip.maxZ()-o.getZ(),zStep);
-        for(int z=Math.max(-R,Math.min(z0,z1));z<=Math.min(R,Math.max(z0,z1));z++)
-            for(int x=Math.max(-R,Math.min(x0,x1));x<=Math.min(R,Math.max(x0,x1));x++){
+        for(int z=Math.max(-rz,Math.min(z0,z1));z<=Math.min(rz,Math.max(z0,z1));z++)
+            for(int x=Math.max(-rx,Math.min(x0,x1));x<=Math.min(rx,Math.max(x0,x1));x++){
                 var col=plan.column(x,z);
-                if(z< -36 && Math.abs(x)<=7){
+                if((lower?z< -21:z< -36) && Math.abs(x)<=7){
                     approach(p,level,plan.stone,x,z);
                 }else if(col!=null && col.grade!=NONE){
                     foundation(p,level,plan.stone,x,col.grade,z);
@@ -80,6 +104,7 @@ public final class SchoolCourtPiece extends DungeonPiece {
                 if(col==null)continue;
                 for(int i=0;i<col.heights.length;i++)p.put(x,col.heights[i],z,col.states[i]);
             }
+        if(lower)SectRoster.place(this,level,clip);
     }
 
     private static int dot(int x,int z,BlockPos v){return v.getX()*x+v.getZ()*z;}
@@ -117,8 +142,14 @@ public final class SchoolCourtPiece extends DungeonPiece {
         return from+Integer.signum(-6-from)*rise;
     }
 
+    static int arrival(int from,int z){
+        return from+Integer.signum(-from)*((Math.clamp(z+32,0,11)*Math.abs(from)+5)/11);
+    }
+
+    private int step(int z){return lower?arrival(road,z):tread(road,z);}
+
     private void approach(Stonework p,WorldGenLevel level,Stone stone,int x,int z){
-        int here=tread(road,z),prev=tread(road,z-1),next=tread(road,z+1);
+        int here=step(z),prev=step(z-1),next=step(z+1);
         int i=Math.abs(x);
         foundation(p,level,stone,x,here,z);
         if(i>=6){

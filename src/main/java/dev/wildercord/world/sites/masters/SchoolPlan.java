@@ -33,11 +33,35 @@ final class SchoolPlan {
 
     record Stone(Block rock,Block wall,Block edge,Block road,Block stair,Block lamp,Block finish) {}
 
+    private static final ConcurrentHashMap<String,SchoolPlan> CAMPUSES=new ConcurrentHashMap<>();
+    static final Extent PLATEAU=new Extent(R,R);
+    static final Extent CAMPUS=new Extent(82,31);
+
+    static SchoolPlan campus(String school){
+        return CAMPUSES.computeIfAbsent(school,name->{
+            Drawing drawing=new Drawing(CAMPUS);
+            SectCampus.build(drawing,name);
+            return drawing.freeze();
+        });
+    }
+
+    record Extent(int across,int inward){
+        int width(){return across*2+1;}
+        int depth(){return inward*2+1;}
+        int index(int x,int z){
+            if(Math.abs(x)>across || Math.abs(z)>inward)
+                throw new IllegalArgumentException("School extent "+x+"/"+z+" outside "+this);
+            return (z+inward)*width()+x+across;
+        }
+    }
+
+    private final Extent shape;
     private final Column[] columns;
     final Stone stone;
     final int blocks;
 
-    private SchoolPlan(Column[] columns,Stone stone,int blocks){
+    private SchoolPlan(Column[] columns,Stone stone,int blocks,Extent shape){
+        this.shape=shape;
         this.columns=columns;
         this.stone=stone;
         this.blocks=blocks;
@@ -66,20 +90,25 @@ final class SchoolPlan {
         }
     }
 
-    Column column(int x,int z){return columns[index(x,z)];}
-
-    private static int index(int x,int z){
-        if(x< -R || x>R || z< -R || z>R)throw new IllegalArgumentException("School extent "+x+"/"+z);
-        return (z+R)*SIZE+x+R;
-    }
+    Column column(int x,int z){return columns[shape.index(x,z)];}
 
     static final class Drawing {
-        private final int[] land=new int[SIZE*SIZE];
-        private final BlockState[][] ink=new BlockState[SIZE*SIZE][];
+        private final Extent shape;
+        private final int[] land;
+        private final BlockState[][] ink;
         private Stone stone;
         final Stonework p=new Stonework(this::put,this::grade);
 
-        Drawing(){Arrays.fill(land,NONE);}
+        Drawing(){this(PLATEAU);}
+
+        Drawing(Extent shape){
+            this.shape=shape;
+            land=new int[shape.width()*shape.depth()];
+            Arrays.fill(land,NONE);
+            ink=new BlockState[land.length][];
+        }
+
+        private int index(int x,int z){return shape.index(x,z);}
 
         void setStone(Stone stone){this.stone=stone;}
         Stone stone(){return stone;}
@@ -116,7 +145,7 @@ final class SchoolPlan {
                 result[i]=new Column(land[i],ink[i],n);
                 count+=n;
             }
-            return new SchoolPlan(result,java.util.Objects.requireNonNull(stone),count);
+            return new SchoolPlan(result,java.util.Objects.requireNonNull(stone),count,shape);
         }
     }
 }

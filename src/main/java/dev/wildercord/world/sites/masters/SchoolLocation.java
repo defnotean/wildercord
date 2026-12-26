@@ -40,12 +40,18 @@ final class SchoolLocation {
                 factory.make(0,0,0,facing,alt);
             placeHall(hall,center.atY(grade));
             var road=hall.localPosition(0,0,-1).subtract(hall.localPosition(0,0,0));
-            var at=center.offset(road.getX()*65,0,road.getZ()*65);
+            var at=center.offset(road.getX()*128,0,road.getZ()*128);
             int outside=height(c,at,WORLD_SURFACE_WG);
-            if(outside-grade< -32 || outside-grade>6 || outside!=height(c,at,OCEAN_FLOOR_WG))continue;
-            var court=new SchoolCourtPiece(center.atY(grade),facing,hall.school(),outside-grade);
+            if(outside!=height(c,at,OCEAN_FLOOR_WG))continue;
+            // The two seams are at -65 and -128. The last inhabited
+            // column is -127, within eight chunks of the structure start.
+            int landing=Math.clamp(outside+6,grade-31,grade-7);
+            if(outside-landing< -11 || outside-landing>6)continue;
+            var court=new SchoolCourtPiece(center.atY(grade),facing,hall.school(),landing-grade);
+            var campus=SchoolCourtPiece.campus(court,outside-landing);
             return Optional.of(new Structure.GenerationStub(center.atY(surface),pieces->{
                 pieces.addPiece(court);
+                pieces.addPiece(campus);
                 pieces.addPiece(hall);
             }));
         }

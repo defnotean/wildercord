@@ -52,6 +52,7 @@
       "dev.wildercord.world.sites.wilds.CherryGalleryTest",
       "dev.wildercord.world.sites.masters.FurnaceGalleryTest",
       "dev.wildercord.world.sites.masters.SectPortraitTest",
+      "dev.wildercord.world.sites.masters.SectCommunityTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
