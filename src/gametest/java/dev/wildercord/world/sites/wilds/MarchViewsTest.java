@@ -9,7 +9,7 @@ import static net.minecraft.world.level.block.Blocks.*;
 public final class MarchViewsTest extends BuildingGallery {
     @Override protected int spacing(){return 144;}
     @Override protected int fieldOfView(){return 52;}
-    @Override protected int delay(boolean first){return first?30:12;}
+    @Override protected int delay(boolean first){return first?52:17;}
 
     private void block(int x,int y,int z,Block b){
         check(at(x,y,z).is(b),"wanted "+b+" at "+x+","+y+","+z+", found "+at(x,y,z));

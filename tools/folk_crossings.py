@@ -728,6 +728,8 @@ PEOPLE=(miller,netweaver,boatwright,tutor,delver,factor,runesmith,courier,
 
 
 def write(g):
+    from folk_vigil import write as vigil
+    vigil(g)
     for draw in PEOPLE:
         p=draw()
         # The tools and pack stay at the bedside. The road renderer

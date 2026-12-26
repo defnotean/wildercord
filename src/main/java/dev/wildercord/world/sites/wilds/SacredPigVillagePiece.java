@@ -4,7 +4,6 @@ import dev.wildercord.content.SacredPigQuest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -12,9 +11,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -81,11 +77,9 @@ public final class SacredPigVillagePiece extends WildsPiece {
 		chest(level, bb, 5, 1, 5, WildsSites.SACRED_PIG_HALL, Direction.SOUTH, 1);
 
 		Marches.village(craft(level, bb));
-		// Spawn sick sacred pig and priest (once, in the chunk containing the pen center)
-		BlockPos pigPos = getWorldPos(7, 1, 17);
-		if (bb.isInside(pigPos) && level.getLevel() instanceof ServerLevel sl) {
-			SacredPigQuest.spawnNpc(sl, pigPos.getX(), pigPos.getY(), pigPos.getZ());
-		}
+		// Both anchors turn with the gate and own their respective chunks.
+		SacredPigQuest.place(level, bb, getWorldPos(7, 1, 17), getWorldPos(11, 1, 17), getWorldPos(11, 1, 13),
+				getWorldPos(16, 1, 12), getWorldPos(12, 1, 18));
 	}
 
 	private void hut(WorldGenLevel level, BoundingBox bb, int x0, int y0, int z0, int x1, int y1, int z1) {

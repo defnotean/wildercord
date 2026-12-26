@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
 import dev.wildercord.folk.LocalFolk;
+import dev.wildercord.content.SacredPigQuest;
+import dev.wildercord.content.Buttercup;
 import dev.wildercord.folk.RoadHand;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
@@ -50,7 +52,16 @@ public final class FolkPortrait {
         if(entity.isSleeping() && worker==null && !(entity instanceof SectMember))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
-        else if(worker!=null){
+        else if(SacredPigQuest.look(entity)==SacredPigQuest.PRIEST){
+            float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+            snap=resident(entity,v,"sister_pella",.934F,5.78F,since,false,0,0);
+        }else if(entity instanceof net.minecraft.world.entity.animal.pig.Pig && SacredPigQuest.look(entity)>=0){
+            if(entity.hasItemInSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE))return;
+            int step=SacredPigQuest.look(entity);
+            String pose=switch(step){case 0->"cold";case 1->"awake";case 2->"standing";default->null;};
+            snap=new Frame("buttercup","",.915F,v.bodyRot,v.ageInTicks,pose,v.ageInTicks/20,pose==null?0:1,
+                step==Buttercup.WELL.ordinal()?.62F:0,null,0,null);
+        }else if(worker!=null){
             int swatch=RoadHand.dyes(entity.getUUID());
             float size=worker.height*(.969F+.019F*((swatch>>>8)&3));
             if(entity.isSleeping()){
