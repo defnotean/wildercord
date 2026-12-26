@@ -435,3 +435,14 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `f3e46e63a11a7e8024007037807974cb91964ef5` | willow-walk | failed | 81 | `ad229821-ffbd-4e1c-827a-ed2af5b9f2a2` |
 | `f3e46e63a11a7e8024007037807974cb91964ef5` | gate-walk | passed | 266 | `156aee6e-6d61-4ce2-a170-525ab01da760` |
 | `ba8b17d1475081c358e1a0c1d2fbccba6c26cc73` | willow-walk | passed | 176 | `9177fa0c-8618-43ea-9274-aad275650e13` |
+| `c38e14501593fc07445cb832ca8c04813f7910aa` | angler-walk | failed | 126 | `d960777b-d132-4e70-80a4-231147d4cdfd` |
+| `c38e14501593fc07445cb832ca8c04813f7910aa` | willow-walk | passed | 176 | `2a4cc8c8-4972-45c2-a43e-27a589e49045` |
+| `c38e14501593fc07445cb832ca8c04813f7910aa` | crossing-walk | passed | 160 | `fc68ba8e-4dd1-46d6-8f88-b8c0fd039fc8` |
+| `7c42e1056c709e4a837b6e0b622c088967b0f543` | angler-walk | failed | 142 | `a1bf75aa-2257-4ae1-9018-f383051fe0f1` |
+| `e05362026d03002bfed7d224540d4fa8a5ed21c5` | angler-walk | passed | 109 | `58988505-a4b4-455c-8aa9-6dbee8589344` |
+| `928aeb3d8247d331d5dbb905d674aa8ad26e690a` | star-garden | passed | 91 | `b1fe7be6-050d-42ed-82b4-6e8fedddb247` |
+| `928aeb3d8247d331d5dbb905d674aa8ad26e690a` | citadel-walk | passed | 121 | `1c5bd68c-36f6-43f9-8c2e-8c2da549ae9d` |
+| `94bfc2018e4d56f13a41d7a8074ea11b832ab5a7` | star-garden | failed | 57 | `4c93e070-df6b-4af7-8b27-70d858bd04e3` |
+| `94bfc2018e4d56f13a41d7a8074ea11b832ab5a7` | angler-walk | passed | 115 | `d7554dbd-a83c-4314-8f76-f3948ac3554d` |
+| `ad4a7a8ef86fe6ce0aa4a8cc22b5f6553ebff4ec` | star-garden | passed | 103 | `deae6063-01bf-4768-a12d-bb8b63615ed8` |
+| `ad4a7a8ef86fe6ce0aa4a8cc22b5f6553ebff4ec` | citadel-walk | passed | 122 | `194de6a1-66df-4205-85a9-2b22bf249c1d` |
