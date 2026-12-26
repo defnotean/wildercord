@@ -833,6 +833,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RuskWalkTest"]
   },
+  "rusk-reel": {
+    "description": "Follow the dock dog through the sit, first paw, breakfast, growth of his ribbon and a scent across the square",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RuskReelTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

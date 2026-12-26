@@ -83,6 +83,21 @@ public final class RuskHound extends PathfinderMob {
     @Override public boolean shouldDropExperience(){return false;}
     @Override protected boolean shouldDropLoot(ServerLevel level){return false;}
 
+    // Sit down over eight ticks and plant the forefeet before rising.
+    // Only the pose follows this curve. The server owns every action.
+    private float fold,previousFold,nose,previousNose;
+    public float seatedAmount(float part){return Mth.lerp(part,previousFold,fold);}
+    public float huntingAmount(float part){return Mth.lerp(part,previousNose,nose);}
+    @Override public void tick(){
+        super.tick();
+        if(!level().isClientSide())return;
+        previousFold=fold;
+        previousNose=nose;
+        boolean sitting=act()==WAIT || act()==PAW;
+        fold=Mth.approach(fold,sitting?1:0,sitting?.125F:.188F);
+        nose=Mth.approach(nose,act()==FOLLOW_NOSE?1:0,.132F);
+    }
+
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){
         super.defineSynchedData(b);
         b.define(ACT,WALK);
@@ -200,7 +215,7 @@ public final class RuskHound extends PathfinderMob {
         playSound(SoundEvents.GENERIC_EAT.value(),.421F,1.416F);
         String comment=switch(before.trust()){
             case 0->"He waits until you've let go. The whole fish goes down in two bites.";
-            case 1->"You know the spot now. Just under his left ear, where the fur turns white.";
+            case 1->"You know the spot now. Just under his left ear, where the fur grows backwards.";
             case 2->"He brings you his old blue ribbon. He'll hear you struggling in the water eight blocks away.";
             case 3->"He eats half and nudges the other half towards you. You nudge it back.";
             case 4->"Your sleeve smells like fish. He leans against you all the way through breakfast.";

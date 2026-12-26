@@ -60,6 +60,29 @@ public class RuskWalkTest extends NamesAtDawnTest {
         check(dog.mobInteract(p,MAIN_HAND)==SUCCESS,"touch "+stack+" "+dog.position()+" from "+p.position());
     }
 
+    private void pLook(){
+        var p=user();
+        var d=hound();
+        p.teleportTo(level,d.getX()+1.772,170,d.getZ()+1.606,Set.of(),132,31,false);
+    }
+
+    private void notYours(){
+        var other=net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+        other.setGameMode(GameType.SURVIVAL);
+        other.snapTo(user().position(),180,0);
+        other.setItemInHand(MAIN_HAND,new ItemStack(RuskBell.BELL));
+        check(RuskBell.BELL.use(level,other,MAIN_HAND)==SUCCESS && RuskBond.live(other)==null,"a borrowed bell");
+        check(!RuskBond.of(other).walking() && !RuskBond.onRoad(other),"no other owner");
+        other.setItemInHand(MAIN_HAND,new ItemStack(Items.SALMON));
+        var dog=hound();
+        check(dog.mobInteract(other,MAIN_HAND)!=SUCCESS && dog.trust()==0,"reject another person's fish");
+        check(other.getMainHandItem().getCount()==1,"do not take it");
+        other.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+        other.setShiftKeyDown(true);
+        check(dog.mobInteract(other,MAIN_HAND)!=SUCCESS && dog==hound(),"an interloper cannot dismiss him");
+        other.setShiftKeyDown(false);
+    }
+
     private void earn(){
         findProof();
         exchange();
@@ -89,13 +112,14 @@ public class RuskWalkTest extends NamesAtDawnTest {
     @Override protected void record(){
         earn();
         server(this::openRoad);
+        server(this::notYours);
         client.waitFor(mc->RuskBond.onRoad(mc.player),80);
         client.waitTicks(29);
         server(()->{
             var p=user();
             var dog=hound();
             check(dog.distanceToSqr(p)<10,"on the road");
-            p.teleportTo(level,.5,170,700.36,Set.of(),180,21,false);
+            p.teleportTo(level,.5,170,700.967,Set.of(),180,26,false);
             tap(ItemStack.EMPTY);
         });
         client.waitTicks(30);
@@ -104,6 +128,7 @@ public class RuskWalkTest extends NamesAtDawnTest {
         server(()->{
             var meal=new ItemStack(Items.COOKED_COD);
             meal.set(DataComponents.CUSTOM_NAME,Component.literal("Blue Jo's first catch"));
+            pLook();
             tap(meal);
             check(meal.getCount()==1 && hound().trust()==0,"special");
         });

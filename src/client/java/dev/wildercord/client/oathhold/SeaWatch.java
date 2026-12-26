@@ -35,7 +35,8 @@ public final class SeaWatch {
         int pages=Daybreak.pages(mc.player);
         double age=level.getGameTime()-Daybreak.wag(mc.player)+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var cushion=o.offset(923,2,4);
-        boolean dog=!dev.wildercord.pet.RuskBond.onRoad(mc.player) && level.hasChunkAt(cushion) && level.getBlockState(cushion).is(Blocks.CHISELED_QUARTZ_BLOCK);
+        boolean home=!dev.wildercord.pet.RuskBond.onRoad(mc.player);
+        boolean dog=level.hasChunkAt(cushion) && level.getBlockState(cushion).is(Blocks.CHISELED_QUARTZ_BLOCK);
         boolean night=Playbill.night(level.getOverworldClockTime());
         for(int i=0;i<2;i++){
             boolean hall=i==0;
@@ -59,7 +60,7 @@ public final class SeaWatch {
                     d.pop();
                 }else if(across>-8){
                     WakeLights.show(d,t,pages,r<32*32);
-                    if(dog && r<32*32)Rusk.sit(d,t,age,(pages&Daybreak.PATCH)!=0);
+                    if(dog && r<32*32)Rusk.sit(d,t,age,(pages&Daybreak.PATCH)!=0,home);
                 }
             });
             stack.popPose();
