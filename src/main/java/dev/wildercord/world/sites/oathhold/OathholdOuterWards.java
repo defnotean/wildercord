@@ -2,7 +2,6 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.aura.world.AuraWorld;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -338,119 +337,12 @@ public final class OathholdOuterWards {
 				if (!c.intersects(x0 - 3, z0 - 3, x1 + 3, z1 + 3)) continue;
 				if (overlapsMajorFeature(x0, z0, x1, z1)) continue;
 
-				buildUrbanBlock(c, x0, z0, x1, z1);
+				WardStreets.build(c, WardPlan.at(x0, z0));
 			}
 		}
 	}
 
 	public static boolean overlapsMajorFeature(int x0, int z0, int x1, int z1) {
 		return OathholdOrigin.overlapsMajorFeature(x0, z0, x1, z1);
-	}
-
-	private static void buildUrbanBlock(OathholdCanvas c, int x0, int z0, int x1, int z1) {
-		int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-		int h = OathholdCanvas.hash(x0, 77, z0);
-
-		// Raise the entire 44x44 urban island pad to y = 1 with stair-curbed perimeter sidewalks
-		c.fill(x0 - 2, 1, z0 - 2, x1 + 2, 1, z1 + 2, STONE);
-		c.fill(x0 - 1, 1, z0 - 1, x1 + 1, 1, z1 + 1, ANDESITE);
-		c.fill(x0, 1, z0, x1, 1, z1, STONE);
-		for (int x = Math.max(x0 - 1, c.clipMinLx()); x <= Math.min(x1 + 1, c.clipMaxLx()); x++) {
-			c.set(x, 1, z0 - 2, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, false));
-			c.set(x, 1, z1 + 2, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false));
-		}
-		for (int z = Math.max(z0 - 1, c.clipMinLz()); z <= Math.min(z1 + 1, c.clipMaxLz()); z++) {
-			c.set(x0 - 2, 1, z, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, false));
-			c.set(x1 + 2, 1, z, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, false));
-		}
-
-		// Sidewalk streetlamps & corner props
-		OathholdStreetscape.ornateStreetLamp(c, x0 - 1, 2, z0 - 1, false);
-		OathholdStreetscape.ornateStreetLamp(c, x1 + 1, 2, z1 + 1, false);
-
-		boolean east = cx >= 0;
-		boolean north = cz < 0;
-		OathholdBuildings.Theme theme = east
-			? (north ? OathholdBuildings.Theme.SCHOLARS_NE : OathholdBuildings.Theme.MARITIME_SE)
-			: (north ? OathholdBuildings.Theme.IRONWORKS_NW : OathholdBuildings.Theme.MERCHANTS_SW);
-
-		if (h < 18) {
-			buildQuadrantSignaturePlaza(c, x0, z0, x1, z1, cx, cz, theme, h);
-			return;
-		}
-
-		Block stair = switch (theme) {
-			case IRONWORKS_NW -> (h % 3 == 0) ? Blocks.BRICK_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS;
-			case SCHOLARS_NE -> (h % 3 == 0) ? Blocks.CUT_COPPER_STAIRS.waxed().weathered() : Blocks.DEEPSLATE_TILE_STAIRS;
-			case MARITIME_SE -> (h % 2 == 0) ? Blocks.CUT_COPPER_STAIRS.waxed().weathered() : Blocks.SPRUCE_STAIRS;
-			default -> (h % 4 == 0) ? Blocks.CUT_COPPER_STAIRS.waxed().weathered() : Blocks.SPRUCE_STAIRS;
-		};
-		Block slab = stair == Blocks.CUT_COPPER_STAIRS.waxed().weathered() ? Blocks.CUT_COPPER_SLAB.waxed().weathered()
-			: stair == Blocks.BRICK_STAIRS ? Blocks.BRICK_SLAB
-			: stair == Blocks.DEEPSLATE_TILE_STAIRS ? Blocks.DEEPSLATE_TILE_SLAB
-			: Blocks.SPRUCE_SLAB;
-
-		int[][] lots = {
-			{x0, z0, x0 + 16, z0 + 16},
-			{x1 - 16, z0, x1, z0 + 16},
-			{x0, z1 - 16, x0 + 16, z1},
-			{x1 - 16, z1 - 16, x1, z1}
-		};
-		for (int i = 0; i < lots.length; i++) {
-			int[] l = lots[i];
-			int sh = OathholdCanvas.hash(l[0], i + 3, l[1]);
-			int stories = 2 + (sh % 3);
-			boolean spawnVillager = (i == 0 && (h & 1) == 0);
-			OathholdBuildings.build(c, 1, l[0], l[1], l[2], l[3], stories, stair, slab,
-				theme == OathholdBuildings.Theme.MARITIME_SE && sh < 25, theme, spawnVillager, sh);
-		}
-
-		// Central block courtyard furnishing + sidewalk seating/crates
-		OathholdStreetscape.treePlanter(c, cx, 1, cz, north);
-		OathholdStreetscape.parkBench(c, cx, 2, z1 + 1, Direction.SOUTH);
-		OathholdStreetscape.cargoCluster(c, cx - 2, 2, z0 - 1, h);
-		if (theme == OathholdBuildings.Theme.MERCHANTS_SW || theme == OathholdBuildings.Theme.MARITIME_SE) {
-			OathholdStreetscape.patioTable(c, x1 + 1, 2, cz,
-				Blocks.CARPET.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-		}
-	}
-
-	private static void buildQuadrantSignaturePlaza(OathholdCanvas c, int x0, int z0, int x1, int z1,
-			int cx, int cz, OathholdBuildings.Theme theme, int h) {
-		switch (theme) {
-			case IRONWORKS_NW -> {
-				c.fill(cx - 4, 2, cz - 4, cx + 4, 6, cz + 4, OathholdCanvas.BRICKS);
-				c.set(cx, 2, cz, OathholdCanvas.OCHRE_LIGHT);
-				c.set(cx, 2, cz + 5, Blocks.ANVIL.defaultBlockState());
-				c.set(cx + 2, 2, cz + 5, Blocks.SMITHING_TABLE.defaultBlockState());
-				c.fill(x0 + 4, 2, z0 + 4, x0 + 6, 3, z0 + 5, Blocks.RAW_IRON_BLOCK.defaultBlockState());
-				OathholdStreetscape.merchantWagon(c, x1 - 5, 2, cz, true, h);
-			}
-			case SCHOLARS_NE -> {
-				OathholdStreetscape.hedgePlanter(c, x0 + 2, 1, z0 + 2, x1 - 2, z1 - 2);
-				OathholdStreetscape.treePlanter(c, x0 + 9, 1, z0 + 9, true);
-				OathholdStreetscape.treePlanter(c, x1 - 9, 1, z1 - 9, true);
-				OathholdStreetscape.treePlanter(c, x0 + 9, 1, z1 - 9, false);
-				OathholdStreetscape.treePlanter(c, x1 - 9, 1, z0 + 9, false);
-				c.fill(cx - 2, 2, cz - 2, cx + 2, 3, cz + 2, OathholdCanvas.TUFF_BRICKS);
-				c.fill(cx - 1, 2, cz - 1, cx + 1, 2, cz + 1, OathholdCanvas.WATER);
-				OathholdStreetscape.parkBench(c, cx, 2, cz + 5, Direction.NORTH);
-			}
-			case MERCHANTS_SW -> {
-				c.fill(cx - 2, 2, cz - 2, cx + 2, 3, cz + 2, OathholdCanvas.TUFF_BRICKS);
-				c.fill(cx - 1, 2, cz - 1, cx + 1, 2, cz + 1, OathholdCanvas.WATER);
-				OathholdStreetscape.marketStall(c, x0 + 8, 2, z0 + 8, Blocks.WOOL.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), h);
-				OathholdStreetscape.marketStall(c, x1 - 8, 2, z0 + 8, Blocks.WOOL.blue().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), h + 1);
-				OathholdStreetscape.marketStall(c, x0 + 8, 2, z1 - 8, Blocks.WOOL.orange().defaultBlockState(), Blocks.WOOL.yellow().defaultBlockState(), h + 2);
-				OathholdStreetscape.marketStall(c, x1 - 8, 2, z1 - 8, Blocks.WOOL.lime().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), h + 3);
-			}
-			case MARITIME_SE -> {
-				c.fill(x0 + 4, 2, z0 + 4, x0 + 9, 3, z0 + 6, OathholdCanvas.SPRUCE_LOG);
-				OathholdStreetscape.cargoCluster(c, x1 - 6, 2, z0 + 6, h);
-				OathholdStreetscape.patioTable(c, cx - 4, 2, cz + 5, Blocks.CARPET.cyan().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-				OathholdStreetscape.patioTable(c, cx + 4, 2, cz + 5, Blocks.CARPET.green().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
-			}
-			default -> {}
-		}
 	}
 }

@@ -89,12 +89,12 @@ public final class ShopWalkTest extends OathholdWalk {
             view(titles[i],x-4,10,i>=6?1:9,x+1,11,-12);
             view(titles[i]+"_trade",x,3,-12,x+4,2,-16);
         }
-        view("stair",-46,2,-11,-46,6,-17);
+        view("stair",-46,2,-11,-46,5,-17);
         view("hearth",-39,3,-17,-36,2,-23);
         view("upper",-40,8,-16,-36,7,-20);
         view("rafters",-42,9,-13,-35,6,-19);
         view("passage",113,4,32,36,7,32);
-        view("shops",48,11,91,45,11,78);
+        view("shops",45,2,91,46,3,82);
         view("iron",44,3,84,52,3,82);
         view("curator",50,4,86,43,3,80);
         view("mezzanine",42,3,86,48,7,75);

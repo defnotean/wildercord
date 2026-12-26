@@ -11,8 +11,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Loads and places bundled Sponge v3 WorldEdit schematics ({@code .schem}) into {@link OathholdCanvas}.
@@ -48,6 +46,7 @@ public final class OathholdSchematic {
 		Rotation rot = Rotation.values()[Math.floorMod(seed, 4)];
 		int rw = (rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90) ? s.length : s.width;
 		int rl = (rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90) ? s.width : s.length;
+		if (rw > x1 - x0 + 1 || rl > z1 - z0 + 1) return false;
 		int ox = x0 + ((x1 - x0 + 1) - rw) / 2;
 		int oz = z0 + ((z1 - z0 + 1) - rl) / 2;
 		if (!c.intersects(ox, oz, ox + rw - 1, oz + rl - 1)) return true;

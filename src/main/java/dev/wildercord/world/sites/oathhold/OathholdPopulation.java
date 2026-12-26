@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Populates the 2,048x2,048 Oathhold megacity with 750+ unique named {@link OathholdCitizen} inhabitants
+ * Populates the 2,048x2,048 Oathhold megacity with more than 4,000 unique named {@link OathholdCitizen} inhabitants
  * across all 16 archetypes, 7 Adventurer's Guild Request Boards, and outer-ward Knight patrol squads.
  * Runs last in {@link OathholdSectorPiece} after all structures exist so every spawn is checked for wall clearance.
  */
@@ -264,7 +264,7 @@ public final class OathholdPopulation {
 			}
 		}
 
-		// 5. Outer Metropolitan Urban Blocks (48x48 city islands -> ~550+ distinct district NPCs)
+		// 5. Outer Metropolitan Urban Blocks (48x48 city islands -> four or five posts each)
 		int startGx = Math.max(-912, Math.floorDiv(minX - 48, 48) * 48);
 		int endGx = Math.min(864, Math.floorDiv(maxX + 48, 48) * 48);
 		int startGz = Math.max(-912, Math.floorDiv(minZ - 48, 48) * 48);
@@ -273,7 +273,7 @@ public final class OathholdPopulation {
 		for (int gx = startGx; gx <= endGx; gx += 48) {
 			for (int gz = startGz; gz <= endGz; gz += 48) {
 				int x0 = gx + 4, x1 = gx + 44, z0 = gz + 4, z1 = gz + 44;
-				if (x1 < minX || x0 > maxX || z1 < minZ || z0 > maxZ) continue;
+				if (x1 < minX || x0 > maxX || z1 + 1 < minZ || z0 - 1 > maxZ) continue;
 				if (OathholdOrigin.overlapsMajorFeature(x0, z0, x1, z1)) continue;
 
 				int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -316,6 +316,18 @@ public final class OathholdPopulation {
 			out.accept(new PlannedSpawn(50, 1, 83, OathholdCitizenRules.Archetype.BLACKSMITH, 5, 90.0F));
 		if (minX <= 42 && maxX >= 42 && minZ <= 82 && maxZ >= 82)
 			out.accept(new PlannedSpawn(42, 1, 82, OathholdCitizenRules.Archetype.TOWNSFOLK, 6, -90.0F));
+
+		// Older first-lot inhabitants used to be spawned by the schematic
+		// itself. Register each once so names, appearance and posts are unique.
+		for (int gx = startGx; gx <= endGx; gx += 48) {
+			for (int gz = startGz; gz <= endGz; gz += 48) {
+				int x = gx + 24, z = gz + 28;
+				if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+				if (OathholdOrigin.overlapsMajorFeature(gx + 4, gz + 4, gx + 44, gz + 44)) continue;
+				if (WardPlan.at(gx + 4, gz + 4).householder())
+					out.accept(new PlannedSpawn(x, 2, z, OathholdCitizenRules.Archetype.TOWNSFOLK, 8, 180.0F));
+			}
+		}
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */
@@ -327,7 +339,7 @@ public final class OathholdPopulation {
 		return seen;
 	}
 
-	private static OathholdCitizenRules.Archetype quadrantMerchant(boolean east, boolean north, int h) {
+	static OathholdCitizenRules.Archetype quadrantMerchant(boolean east, boolean north, int h) {
 		if (!east && north) {
 			return (h & 1) == 0 ? OathholdCitizenRules.Archetype.BLACKSMITH : OathholdCitizenRules.Archetype.CARPENTER_MASON;
 		}
@@ -344,7 +356,7 @@ public final class OathholdPopulation {
 		return (h % 3 == 0) ? OathholdCitizenRules.Archetype.CARPENTER_MASON : OathholdCitizenRules.Archetype.FISHMONGER_SAILOR;
 	}
 
-	private static OathholdCitizenRules.Archetype quadrantSecondary(boolean east, boolean north, int h) {
+	static OathholdCitizenRules.Archetype quadrantSecondary(boolean east, boolean north, int h) {
 		if (!east && north) return OathholdCitizenRules.Archetype.BLACKSMITH;
 		if (east && north) return OathholdCitizenRules.Archetype.SCHOLAR_SCRIBE;
 		if (!east) return OathholdCitizenRules.Archetype.BAKER_COOK;

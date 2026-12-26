@@ -92,11 +92,6 @@ public final class OathholdBuildings {
     public static void build(OathholdCanvas c,int baseY,int x0,int z0,int x1,int z1,int stories,
             Block roofStair,Block roofSlab,boolean copperAccent,Theme theme,boolean spawnResident,int seed){
         if(!c.intersects(x0-3,z0-3,x1+3,z1+3))return;
-        if(theme!=Theme.CITADEL && x1-x0==16 && z1-z0==16){
-            int k=Math.floorMod(seed,3);
-            if(k==0 && OathholdSchematic.placeHouse1(c,baseY,x0,z0,x1,z1,spawnResident,seed))return;
-            if(k==1 && OathholdSchematic.placeHouse2(c,baseY,x0,z0,x1,z1,spawnResident,seed))return;
-        }
         Roof roof=copperAccent?Roof.BOW:roofStair==DEEPSLATE_TILE_STAIRS?Roof.STEPPED:
             (seed&1)==0?Roof.GABLE:Roof.CROSS;
         var home=new House((x1-x0)/2,(z1-z0)/2,stories,theme,roof,SOUTH);

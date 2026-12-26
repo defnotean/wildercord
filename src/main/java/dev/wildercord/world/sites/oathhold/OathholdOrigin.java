@@ -306,9 +306,9 @@ public final class OathholdOrigin {
 		if (maxC >= 916) return true;
 		if (minXAbs <= 254 && minZAbs <= 254) return true;
 		if (minXAbs <= 18 || minZAbs <= 18) return true;
-		if ((Math.abs(x0) <= 644 && Math.abs(x1) >= 616) || (Math.abs(z0) <= 644 && Math.abs(z1) >= 616)) {
-			if (Math.max(minXAbs, minZAbs) >= 566) return true;
-		}
+		// The ring is square. Take each rectangle's near and far
+		// Chebyshev radii so the reserve is identical on all four banks.
+		if (Math.max(minXAbs, minZAbs) <= 644 && maxC >= 616) return true;
 		if (x1 >= 496 && z1 >= -264 && z0 <= 264) return true;
 		if (x0 <= -540 && x1 >= -684 && z1 >= -72 && z0 <= 72) return true;
 		if (x1 >= -72 && x0 <= 72 && z1 >= 532 && z0 <= 676) return true;
