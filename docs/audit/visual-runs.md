@@ -425,3 +425,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c886812c9da2d354bc889a6e0c00ef9f18ef8222` | boulevard-walk | passed | 216 | `50cd41f1-cf39-404f-adad-3a232e068d6b` |
 | `c886812c9da2d354bc889a6e0c00ef9f18ef8222` | city-portraits | passed | 115 | `745c87e0-4366-4c1b-b47b-5cd0c6c29150` |
 | `c886812c9da2d354bc889a6e0c00ef9f18ef8222` | gate-walk | passed | 224 | `4ca7d1a6-432a-41d7-b3b5-441195a92509` |
+| `7ded375de7dc2291b403e2148ec45de97be54131` | rampart-walk | passed | 160 | `c6999918-9460-4635-9fe0-f54027bcb4cd` |
+| `7ded375de7dc2291b403e2148ec45de97be54131` | crossing-walk | passed | 168 | `10f8d312-2f6f-4135-a9ca-99a575838437` |
+| `7ded375de7dc2291b403e2148ec45de97be54131` | gate-walk | passed | 225 | `1c8517be-31ef-4f76-be63-367097779971` |
