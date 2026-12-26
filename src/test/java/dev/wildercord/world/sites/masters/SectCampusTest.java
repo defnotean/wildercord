@@ -82,7 +82,7 @@ class SectCampusTest {
 
     @Test void eachSceneIsPairedAndResolves(){
         var seen=new HashSet<SectDay.Incident>();
-        for(int day=0;day<4;day++){
+        for(int day=0;day<8;day++){
             long now=24000L*day+9000;
             var incident=SectDay.incident(now,43);
             assertTrue(seen.add(incident));
@@ -119,6 +119,10 @@ class SectCampusTest {
             var plan=SchoolPlan.campus(school);
             assertTrue(marks.add(SectSilk.of(school).crest()));
             assertTrue(plan.blocks>30000);
+            for(var spot:dev.wildercord.aura.world.SectExchange.spots()){
+                for(int i=0;i<=spot.width();i++)
+                    check(plan,new SectRoster.Place(spot.x()+i,1,spot.z()),school+" meeting");
+            }
             assertEquals(21,SectRoster.CLASS.size());
             for(var period:SectRole.Period.values()){
                 var busy=new HashSet<SectRoster.Place>();

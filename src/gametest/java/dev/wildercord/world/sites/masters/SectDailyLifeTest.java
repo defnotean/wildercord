@@ -48,7 +48,7 @@ public final class SectDailyLifeTest extends BuildingGallery {
         view("fan",-32,2.45,14,-35,2,17);
         view("courier",-41,2.7,-9,-38,2,-11);
         view("shrine",-21,2.1,21,-22,1.8,25);
-        for(int d=0;d<4;d++){
+        for(int d=0;d<8;d++){
             int start=24000*d;
             var event=SectDay.incident(start,campus);
             var pair=SectDay.pair(event);
@@ -62,16 +62,16 @@ public final class SectDailyLifeTest extends BuildingGallery {
             server(()->verifyBeat(event,SectDay.Beat.CAUGHT));
             scene(label+"_caught",pair,1);
             time(start+11500);
-            awaitPair(pair,190);
+            awaitPair(pair,260);
             server(()->verifyBeat(event,SectDay.Beat.REPAIR));
             scene(label+"_repair",pair,2);
         }
-        time(4*24000+12400);
+        time(8*24000+12400);
         arrive(1070);
         server(()->report("SUPPER"));
         view("supper",52,3,-12,65,2,-11);
         view("bowl",57.45,2.85,-8.81,55,2,-6);
-        time(4*24000+15300);
+        time(8*24000+15300);
         arrive(1170);
         server(()->report("EVENING"));
         view("chat",-14,2.66,13,-15,2,18);

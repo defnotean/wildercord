@@ -29,14 +29,16 @@ public enum SectDuty {
     TRAVEL("amble",null),
     PREPARE("chop","board"),
     SERVE("carry","basket"),
-    LISTEN("watch",null),
-    FETCH("amble","pail"),
+    LISTEN("listen",null),
+    FETCH("porter","pail"),
     DRAW_WATER("draw","pail"),
-    WATER("amble","water"),
-    PROVISIONS("amble","basket"),
-    HUNT("amble","steel"),
-    STALK("watch","steel"),
-    TAKE("work","steel");
+    WATER("porter","water"),
+    PROVISIONS("laden","basket"),
+    HUNT("pursue","steel"),
+    STALK("stalk","steel"),
+    TAKE("work","steel"),
+    CREEL("laden","creel"),
+    HAUL("laden","bundle");
 
     public final String clip;
     public final String kit;

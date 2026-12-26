@@ -1,5 +1,6 @@
 """Address, rank and unprompted topics in the residential courts."""
 import sect_letters
+import sect_dialogue
 from sect_art import HOUSES,ORDER
 
 TITLES=('Student','Outer Disciple','Intermediate Disciple','Inner Disciple',
@@ -32,6 +33,7 @@ WORDS=(
 )
 LANG={
     **sect_letters.LANG,
+    **sect_dialogue.LANG,
     'entity.wildercord.sect_member':'Sect Member',
     'sect.wildercord.name':'%1$s · %2$s',
     **{'sect.wildercord.school.'+key:key.title()+' School' for key in HOUSES},

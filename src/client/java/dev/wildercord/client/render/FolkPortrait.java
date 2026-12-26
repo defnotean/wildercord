@@ -146,7 +146,13 @@ public final class FolkPortrait {
                 w*=stroke.weight();
             }
         }
-        if(v.walkAnimationSpeed>.12F && duty!=SectDuty.TRAVEL || act==null)w=0;
+        if(v.walkAnimationSpeed>.12F && switch(duty){
+            case TRAVEL, FETCH, WATER, HUNT, PROVISIONS, CREEL, HAUL -> false;
+            default -> true;
+        } || act==null)w=0;
+        if(duty==SectDuty.SOCIAL || duty==SectDuty.LISTEN || duty==SectDuty.PREPARE
+                || duty==SectDuty.DRAW_WATER || duty==SectDuty.FISH || duty==SectDuty.COOK)
+            seconds=t/20;
         if(duty==SectDuty.IDLE || duty==SectDuty.DRILL){
             if(role==SectRole.ARCHIVIST)kit="kit_brush";
             if(role==SectRole.ELDER)kit="kit_ember";

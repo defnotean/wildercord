@@ -8,7 +8,8 @@ public final class SectDay {
     private SectDay(){}
 
     public enum Place { MARK, DESK, TABLE, BED, COURT }
-    public enum Incident { NONE, DUMPLING, FISHING, SLEEPER, INK }
+    public enum Incident { NONE, DUMPLING, FISHING, SLEEPER, INK, BELL_ROPE, KITE, PAGES, BOUT }
+    private static final Incident[] INCIDENTS=Incident.values();
     public enum Beat { NONE, MISCHIEF, CAUGHT, REPAIR }
     public record Plan(SectDuty duty,Place place,int x,int z,int lookX,int lookZ,Incident event,Beat beat){
         private Plan with(Incident event,Beat beat){
@@ -29,13 +30,14 @@ public final class SectDay {
     }
 
     public static Incident incident(long time,int campus){
-        int day=Math.floorMod(Math.floorDiv(time,24000L)+campus,4);
-        return switch(day){
-            case 0 -> Incident.DUMPLING;
-            case 1 -> Incident.FISHING;
-            case 2 -> Incident.SLEEPER;
-            default -> Incident.INK;
-        };
+        // Deal without replacement. The next eight draws are shuffled
+        // afresh, while both halves of a scene still agree after a relog.
+        long day=Math.floorDiv(time,24000L);
+        int seed=SectFriends.mix(Math.floorDiv(day,8)*59477+campus);
+        int index=(Math.floorMod(day,8)*(1+((seed>>>8)&6))+seed)&7;
+        index^=(index&1)<<2;
+        if((seed&32)!=0)index^=(index>>>1)&3;
+        return INCIDENTS[index+1];
     }
 
     public static Plan now(SectCast who,long time,int campus){
@@ -46,7 +48,11 @@ public final class SectDay {
         int t=tick-delay;
         if(t<0 || t>=18300)return night(who,day);
         if(t<1470)return dawn(who);
-        if(t<4940)return morning(who,day);
+        if(t<4940){
+            int breakAt=2670+Math.floorMod(SectFriends.mix(day*731+campus+seat*917),992);
+            if(t>=breakAt && t<breakAt+640+((seat+day)%5)*65)return breakTime(who,day);
+            return morning(who,day);
+        }
         if(t<8250)return study(who,day);
         if(tick<11800)return afternoon(who,tick,incident(time,campus));
         if(t<13900){
@@ -97,6 +103,34 @@ public final class SectDay {
         };
     }
 
+    /** Personal habits break up long drills. The bell is shared. Who
+     * stays to practice, slips off or catches up on work changes daily. */
+    private static Plan breakTime(SectCast c,int d){
+        return switch(c){
+            case NOVICE -> d%2==0?doAt(SWEEP,-29,15,1,0):doAt(DELIVER,-10,-12,1,0);
+            case COPYIST -> doAt(COPY,-38,11,1,0);
+            case ORCHARD -> doAt(GARDEN,-24,-25,1,0);
+            case SPRINTER -> d%3==1?DRILLS:doAt(WATCH,-6,20,0,1);
+            case VOTARY -> doAt(VIGIL,-22,25,1,0);
+            case RUNNER -> doAt(DELIVER,24,-10,1,0);
+            case SLEEPER -> d%3==0?doAt(SWEEP,-23,18,1,0):doAt(SNOOZE,-31,24,0,-1);
+            case DANCER -> doAt(LEISURE,-35,17,1,0);
+            case HERBALIST -> doAt(GARDEN,21,-23,0,-1);
+            case WANDERER -> doAt(WATCH,-11,14,-1,0);
+            case ANGLER -> doAt(FISH,29,-23,0,-1);
+            case READER -> doAt(STUDY,-32,17,0,-1);
+            case INTERMEDIATE -> doAt(WATCH,9,1,1,0);
+            case INNER -> doAt(VIGIL,6,25,0,1);
+            case RINGER -> doAt(BELL,13,23,0,1);
+            case SENTINEL -> doAt(WATCH,5,-16,0,-1);
+            case INSTRUCTOR -> doAt(WATCH,10,2,1,0);
+            case ELDER -> doAt(STUDY,-7,20,0,-1);
+            case ARCHIVIST -> doAt(COPY,58,12,-1,0);
+            case SWEEPER -> doAt(SWEEP,2,-19,-1,0);
+            case GARDENER -> doAt(DELIVER,-13,-10,1,0);
+        };
+    }
+
     private static Plan study(SectCast c,int day){
         return switch(c){
             case COPYIST, READER -> at(COPY,Place.DESK,-1,0);
@@ -127,12 +161,25 @@ public final class SectDay {
     private static final Pair SPILL=new Pair(SectCast.COPYIST,SectCast.ARCHIVIST,58,12,1,0,
         HIDE,COPY,59,12);
 
+    private static final Pair PEAL=new Pair(SectCast.RINGER,SectCast.SENTINEL,13,23,1,0,
+        BELL,VIGIL,15,20);
+    private static final Pair WIND=new Pair(SectCast.RUNNER,SectCast.DANCER,-27,-12,1,0,
+        DELIVER,DELIVER,-21,-12);
+    private static final Pair PARCHMENT=new Pair(SectCast.READER,SectCast.INSTRUCTOR,-40,11,1,0,
+        STUDY,COPY,-37,10);
+    private static final Pair DARE=new Pair(SectCast.WANDERER,SectCast.INNER,-19,3,1,0,
+        DRILL,SWEEP,-23,2);
+
     public static Pair pair(Incident incident){
         return switch(incident){
             case DUMPLING -> BUN;
             case FISHING -> POND;
             case SLEEPER -> BENCH;
             case INK -> SPILL;
+            case BELL_ROPE -> PEAL;
+            case KITE -> WIND;
+            case PAGES -> PARCHMENT;
+            case BOUT -> DARE;
             case NONE -> throw new IllegalArgumentException("No one on duty");
         };
     }

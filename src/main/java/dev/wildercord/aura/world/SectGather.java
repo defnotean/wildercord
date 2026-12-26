@@ -30,6 +30,8 @@ import static dev.wildercord.aura.world.SectHearth.noise;
  * targeting of livestock or ability to loot another player's drops. */
 public final class SectGather {
     private static final SectDay.Plan STORE=SectDay.doAt(DELIVER,66,-20,0,-1);
+    private static final SectDay.Plan BASKET=SectDay.doAt(DELIVER,67,-20,0,-1);
+    private static final SectDay.Plan CRATE=SectDay.doAt(DELIVER,68,-20,0,-1);
     private static final SectDay.Plan BASIN=SectDay.doAt(WATER,68,-10,1,0);
     private long day=Long.MIN_VALUE;
     private SectErrand task=NONE;
@@ -136,7 +138,12 @@ public final class SectGather {
         if(!active(time) || prior.duty()==SLEEP || prior.event()!=SectDay.Incident.NONE)return prior;
         if(task==HARVEST && row!=null && Math.floorDiv(time,24000L)==day && Math.floorMod(time,24000)<8250)
             return row;
-        if(returning)return task==WATERCOURSE?BASIN:STORE;
+        if(returning)return switch(task){
+            case WATERCOURSE->BASIN;
+            case FISHING->BASKET;
+            case HARVEST->CRATE;
+            default->STORE;
+        };
         if(task==GAME && quarry!=null && quarry.isAlive()){
             var prey=quarry.blockPosition();
             var other=prey.subtract(m.local(0,0));
@@ -151,7 +158,9 @@ public final class SectGather {
 
     SectDuty travel(SectDay.Plan plan){
         if(plan==BASIN)return WATER;
-        if(plan==STORE)return PROVISIONS;
+        if(plan==BASKET)return CREEL;
+        if(plan==STORE)return HAUL;
+        if(plan==CRATE)return PROVISIONS;
         if(plan==WATERCOURSE.stop)return FETCH;
         if(plan.duty()==STALK || plan.duty()==TAKE)return HUNT;
         return TRAVEL;
@@ -159,7 +168,7 @@ public final class SectGather {
 
     void work(SectMember m,ServerLevel level,SectDay.Plan plan,long time){
         if(!active(time))return;
-        if(plan==STORE || plan==BASIN){
+        if(plan==STORE || plan==BASIN || plan==BASKET || plan==CRATE){
             if(++work<31)return;
             var kitchen=SectPantry.of(level);
             // Delivery can never work remotely. If the larder is
@@ -167,7 +176,7 @@ public final class SectGather {
             boolean stored=kitchen.bring(m.address(),task.supply,task.amount);
             if(!stored)m.life().feed(3,level.getGameTime());
             if(task==HARVEST && greens)kitchen.bring(m.address(),SectPantry.Supply.GREENS,1);
-            noise(level,m.blockPosition(),plan==STORE?SoundEvents.BARREL_CLOSE:SoundEvents.BUCKET_EMPTY,.4F);
+            noise(level,m.blockPosition(),plan==BASIN?SoundEvents.BUCKET_EMPTY:SoundEvents.BARREL_CLOSE,.4F);
             m.life().brighten(level.getGameTime());
             m.life().improve(35,level.getGameTime());
             m.updateFitness();

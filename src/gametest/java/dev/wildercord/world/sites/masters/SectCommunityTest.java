@@ -21,6 +21,12 @@ public final class SectCommunityTest extends BuildingGallery {
 
     @Override protected void record(){
         var upper=new SchoolCourtPiece(BlockPos.ZERO,facing,"ember",-12);
+        client.runOnClient(mc->mc.options.broadcastOptions());
+        server(()->{
+            var list=level.getServer().getPlayerList();
+            list.setViewDistance(distance());
+            list.setSimulationDistance(distance());
+        });
         mount("campus",SchoolCourtPiece.campus(upper,-6),-6,Blocks.GRASS_BLOCK);
         view("courtyard",3,49,-33,0,28,16);
         view("gate",0,3,-51,0,9,-16);
@@ -56,13 +62,15 @@ public final class SectCommunityTest extends BuildingGallery {
         view("bell",7.5,3.3,20,13,4,26);
         view("sky",111,82,-47,0,22,37);
         view("desks",-51,3,12,-65,3,12);
-        gather(440);
+        // Four pupils now attend the seminar after a full trip outside
+        // the wall. Require delivery and the return to class.
+        gather(2390);
         server(()->report("READING"));
         time(12650);
         view("sunset",-25,14,-51,0,27,32);
         view("night",-38,4,-11,0,7,1);
         view("hall",35,4,-13,60,4,-12);
-        gather(1030);
+        gather(1350);
         server(()->report("SUPPER"));
         view("eating",52,3,-11,64,2,-12);
         time(21200);
@@ -88,7 +96,7 @@ public final class SectCommunityTest extends BuildingGallery {
             }
         });
         time(3000);
-        gather(1230);
+        gather(1840);
         view("again",-34,6,-13,-25,2.52,5);
         server(()->{
             report("RETURN");
@@ -100,7 +108,10 @@ public final class SectCommunityTest extends BuildingGallery {
         boolean[] ready={false};
         for(int i=0;i<limit && !ready[0];i+=36){
             client.waitTicks(36);
-            server(()->ready[0]=residents.stream().allMatch(m->m.duty()==m.plan().duty()));
+            server(()->{
+                long clock=level.getOverworldClockTime();
+                ready[0]=residents.stream().allMatch(m->m.duty()==m.plan().duty() && !m.gathering().active(clock));
+            });
         }
     }
 

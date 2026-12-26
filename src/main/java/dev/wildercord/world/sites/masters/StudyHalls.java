@@ -169,6 +169,11 @@ final class StudyHalls {
         q.post(9,1,6,3,BARREL);
         q.post(9,1,7,2,HAY_BLOCK);
         q.put(9,1,8,COMPOSTER);
+        // Service entrance off the path from the mill.
+        q.box(-10,1,7,-9,4,8,AIR);
+        q.along(-10,5,6,9,STRIPPED_SPRUCE_LOG);
+        q.along(-10,0,7,8,SPRUCE_PLANKS);
+        q.put(-10,5,8,s.light());
     }
 
     private void scrolls(Stonework q){

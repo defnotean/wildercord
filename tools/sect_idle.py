@@ -88,6 +88,58 @@ class Day(Motion):
             self.keep(a,-1,hold(56,69,111,reach=23,swing=41))
         self.soften(a)
 
+    def listen(self):
+        # Tip an ear, nod, straighten. Keep the eyes on the speaker.
+        lean=2+self.i%4
+        tilt=1 if self.i%3 else -1
+        a=self.work(3.24+self.phase,'listen')
+        self.turn(a,'body',{.12:(-lean,7*tilt,1),.67:(-lean-3,9*tilt,2),.9:(-3,3*tilt,-1)})
+        self.turn(a,'head',{.16:(2,-5*tilt,6*tilt),.41:(-8,-6*tilt,5*tilt),.5:(5,-4*tilt,1),
+                             .58:(-4,-6*tilt,2),.69:(6,-8*tilt,1),.84:(3,-3*tilt,-5*tilt)})
+        if self.i in (1,4,8,11,13,17):
+            self.arms(a,1,{.16:hold(32,99,52,reach=42),.54:hold(41,104,46,reach=37),
+                           .79:hold(32,112,48,reach=41)})
+            self.keep(a,-1,hold(14,86,22,swing=29,reach=54))
+        elif self.i in (3,5,7,9,14,19):
+            self.keep(a,1,hold(-17,56,43,out=31,reach=44))
+            self.arms(a,-1,{.18:hold(27,65,12,reach=53),.43:hold(31,79,37,reach=38),
+                            .77:hold(27,58,17,reach=51)})
+        else:
+            for s in (-1,1):self.keep(a,s,hold(14,41+3*lean,43,reach=47))
+        self.soften(a)
+
+    def goods(self):
+        # Counterbalance the pail with a free arm. Cup a catch in both
+        # hands. Keep the blade trailing low when crossing the woodland.
+        for kind in ('porter','laden','pursue'):
+            sprint=kind=='pursue'
+            a=self.work(self.pace*(.88 if sprint else 1.13),kind)
+            for s,side in SIDES:
+                a.sway('leg_'+side,(s*self.speed*(1.27 if sprint else .86),1,2),.08,(1,s*3,s*2))
+            if kind=='porter':
+                self.keep(a,1,hold(8,13,4,out=26,reach=1,roll=6))
+                a.sway('arm_left',(27,2,4),.03,(5,-2,-19))
+            elif kind=='laden':
+                for s in (-1,1):self.keep(a,s,hold(34,41,6,reach=34,out=0))
+            else:
+                self.keep(a,1,hold(-23,28,-133,reach=-6,out=34,roll=-28))
+                a.sway('arm_left',(34,6,3),.1,(21,-11,-24))
+                a.sway('fore_left',(18,3,0),.27,(46,-4,3))
+            a.sway('body',(2,5,2),.55,(-16 if sprint else -6,1,4 if kind=='porter' else 0))
+            a.sway('head',(2,-3,-2),.5,(-5,2,-2))
+            a.sway('root',(0,.32,0),.06,(0,.06,0),cycles=2,move=True)
+            a.sway('cape',(4,3,2),.71,(-29 if sprint else -11,0,0),cycles=2)
+            self.soften(a,False)
+        a=self.work(4.45,'stalk')
+        self.keep(a,1,hold(17,49,-95,reach=13,out=28,roll=-34))
+        self.keep(a,-1,hold(33,74,22,out=12,reach=39))
+        a.sway('body',(2,6,1),.24,(-22,-9,7))
+        a.sway('head',(5,21,2),.4,(-2,12,-2))
+        a.move('root',{0:(0,-2,0)})
+        a.rot('leg_right',{0:(23,15,9)})
+        a.rot('leg_left',{0:(-31,-21,-11)})
+        self.soften(a)
+
     def sitting(self):
         a=self.work(6.8,'doze')
         a.move('blink',{0:(0,-1.3,-1.13)})
@@ -247,6 +299,7 @@ class Day(Motion):
         a.sway('body',(2,6,4),.71,(-18,-7,0))
         self.soften(a)
         a=self.work(3.7,'sorry')
+        say(a)
         a.sway('body',(3,3,1.4),.17,(-21,0,0))
         a.sway('head',(5,6,4),.1,(-13,0,4),2)
         for s in (-1,1):self.keep(a,s,hold(21,48,68,reach=39,out=2))
@@ -265,11 +318,13 @@ class Day(Motion):
 def life(p,i,k):
     d=Day(p,i)
     d.sitting()
+    d.listen()
+    if i<16:d.goods()
     if i in (2,8):d.prepare()
     if i<16:d.water()
     d.observe()
     if i<=11 or i in (12,14,16,17,18):d.reading()
-    if i in (0,1,3,6,8,10,16,18,20):d.mischief()
+    d.mischief()
     for tool,action in [('pan',d.pot),('basket',d.haul),('pole',d.fishing),
                         ('trowel',d.ground),('fan',d.breeze),('mallet',d.gong),
                         ('broom',d.sweep),('bowl',d.food)]:

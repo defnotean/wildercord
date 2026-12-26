@@ -92,6 +92,30 @@ def produce(p):
     b.box('paper',X+2.07,Y+2.02,-5,2.13,6.71,.55,rz=-9)
 
 
+def homeward(p):
+    # Willow fishing creel, linen lining, two scarlet fins and forked tail.
+    b=kit(p,'creel')
+    basket(b,X,Y+1.67,-1.32,7.42)
+    b.box('paper',X,Y+3.57,-1.43,6.64,1.08,5.68)
+    b.box('carmine',X+.11,Y+4.76,-1.32,7.88,2.79,2.48,rz=11)
+    b.box('paper',X+.11,Y+4.03,-1.41,7.83,1,2.57,rz=11)
+    b.box('moss',X+3.72,Y+5.32,-1.29,3.2,2.3,2.31,rz=8)
+    b.box('ink',X+4.06,Y+5.63,-2.5,.56,.56,.44)
+    b.box('carmine',X-.18,Y+6.34,-1.21,2.44,1.79,.68,rz=-14)
+    for s in S:
+        b.box('ochre',X-4.65,Y+3.81+.82*s,-1.28,3.68,1.69,.71,rz=-s*33+7)
+    # A wrapped parcel bound in a double sling, carried against the chest.
+    b=kit(p,'bundle')
+    b.box('hide',X,Y+2.23,-1.5,9.09,4.51,5.11,rz=3)
+    b.box('paper',X,Y+4.2,-1.6,7.06,2.2,4.32,rz=3)
+    for s in S:
+        b.box('belt',X+s*2.76,Y+2.35,-1.5,.77,5.08,5.36,rz=7*s)
+        b.box(C,X+s*2.7,Y+4.16,-1.5,.92,2.53,4.59,rz=5*s)
+        b.box('wood',X+s*1.51,Y+6.38,-1.51,.42,4.84,.54,rz=37*s)
+        b.box('sage',X+s*2,Y+6.01,-1.29,1.17,2.18,.71,rz=-s*38)
+    b.box('brass',X,Y+8.16,-1.53,3.13,.81,1.12)
+
+
 def pail(p,full):
     b=kit(p,'water' if full else 'pail')
     b.box('wood',X,Y,-.24,6.59,.87,.84)
@@ -200,6 +224,7 @@ def tools(p,i):
         pole(p)
         pail(p,False)
         pail(p,True)
+        homeward(p)
     if i<16 or i==20:rake(p)
     if i==7:fan(p)
     if i==14:mallet(p)

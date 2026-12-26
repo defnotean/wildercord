@@ -344,6 +344,38 @@ STORIES={
 }
 
 SCENES={
+    "bell_rope":(
+        "Did you hear the little note inside the big one? I rang again to catch it. Now %s is looking this way.",
+        "Two peals. That means a fire. I saw the stable hands reaching for pails. I hope %s has a very good reason.",
+        "I owe the watch an apology. %s ran the whole length of the school in armor.",
+        "I asked %s to spend a minute with me and listen for the gate. All I can hear is my heart.",
+        "I can tell which hinge squeaks from here. %s can even tell who opened it.",
+        "The little note is there. I heard it too. I’ll get %s a smaller bell to try after class.",
+    ),
+    "kite":(
+        "I promised to deliver a paper hawk. Its owner tied a letter under each wing. %s knows who owns the other one.",
+        "My little sister sent a hawk to sail over the ridge. %s came back with a tail and a bundle of sticks.",
+        "It took a dive. %s says it needed a longer tail. I said I’d buy fresh paper and help.",
+        "The hawk got as far as the gate. %s saved both letters. We can make another kite.",
+        "See, I brought red cord for the tail. %s knows how to tie the knots so they don’t slide.",
+        "My sister drew a whole map on that tail. Thanks to %s it’s still in one piece.",
+    ),
+    "pages":(
+        "I found a drawing under this list of stances. Look at the feet before %s asks for the book back.",
+        "I left my old notebook on the lectern. I recognize it in the hands of %s. There’s a name I hid in the binding.",
+        "I should have asked. %s used to be afraid to show anyone those first drawings.",
+        "I was about to be very stern with %s. Then I saw the little arrows next to the drawings. They’re right.",
+        "I have permission to make a clean copy. %s holds each position until I have the feet right.",
+        "This time we’ll put both our names on the cover. %s deserves it.",
+    ),
+    "bout":(
+        "There’s a copper under my heel. If I can keep it covered for ten cuts, %s owes me a bean cake.",
+        "I agreed to count for %s. I said nothing about betting. The class is beginning to take sides.",
+        "I put a nick in the stone. %s won’t let me leave it like that. Fair enough.",
+        "A chipped flagstone can cost someone their footing. I asked %s to find every last piece.",
+        "I found the chip. And two old coins. I’ll take %s for a bean cake when the yard is clean.",
+        "Tomorrow I’ll show %s how to practice the same move with a leaf underfoot. It tells you the instant you turn.",
+    ),
     "dumpling":(
         "That bun was going to waste! At least, I thought it was. Do you think %s can see the steam?",
         "I know who took the watchman’s lunch. See the steam coming from the back of %s’s coat?",
@@ -428,6 +460,8 @@ DOING={
     "water":"I’ll have to start over if I spill this before I get back.",
     "provisions":"Smell that? Fresh from the hill. Let’s get it to the cooks.",
     "hunt":"Look for tracks under the ferns. They’re hard to see on the path.",
+    "creel":"Keep the basket level for me. I’ve got a salmon here. It’s going straight to the smokehouse.",
+    "haul":"I’ll bring this to the cooks now. There’s enough for a little meat in every bowl.",
     "stalk":"Step where I step. Even these leaves make too much noise.",
     "take":"Give me a little room. I only want one clean cut.",
     "travel":"I’m on my way across the court. Walk with me a little.",

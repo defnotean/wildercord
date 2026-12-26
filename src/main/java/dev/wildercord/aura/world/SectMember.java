@@ -37,6 +37,24 @@ public final class SectMember extends PathfinderMob {
     private final SectGather gathering=new SectGather();
     public SectGather gathering(){return gathering;}
     public void setGrounds(boolean enabled){gathering.grounds(enabled);}
+    private static final EntityDataAccessor<Component> VOICE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.COMPONENT);
+    private static final EntityDataAccessor<Long> FADE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private final SectExchange exchange=new SectExchange();
+    private SectFriends friends=new SectFriends(SectCast.NOVICE,0);
+    public SectFriends friends(){return friends;}
+    SectExchange exchange(){return exchange;}
+    boolean busy(){return visitor!=null;}
+    public long speechEnd(){return entityData.get(FADE);}
+    public Component words(){return entityData.get(VOICE);}
+    void quiet(){
+        if(speechEnd()>0)entityData.set(FADE,0L);
+    }
+    void say(String phrase,SectMember to,long end){
+        if(speechEnd()==end)return;
+        entityData.set(VOICE,Component.translatable("sect.wildercord.live."+phrase,to.person().nameIn(campus)));
+        entityData.set(FADE,end);
+    }
+
     private final SectHearth hearth=new SectHearth();
     private DiscipleLife life=new DiscipleLife(SectCast.NOVICE,0);
 
@@ -84,7 +102,9 @@ public final class SectMember extends PathfinderMob {
         var calendar=SectDay.now(person(),time,campus);
         if(!resident())return calendar;
         var trip=gathering.choose(this,calendar,time);
-        return trip!=calendar?trip:hearth.choose(this,calendar,time);
+        if(trip!=calendar)return trip;
+        var chores=hearth.choose(this,calendar,time);
+        return chores==calendar?exchange.choose(this,chores):chores;
     }
     void reconsider(){schedule=null;}
     public BlockPos destination(){return destination==null?blockPosition():destination;}
@@ -121,6 +141,8 @@ public final class SectMember extends PathfinderMob {
         builder.define(ACTION,STILL);
         builder.define(CHANGED,0L);
         builder.define(FITNESS,0);
+        builder.define(VOICE,Component.empty());
+        builder.define(FADE,0L);
     }
 
     public SectRole rank(){return SectRole.get(entityData.get(RANK));}
@@ -141,6 +163,7 @@ public final class SectMember extends PathfinderMob {
         entityData.set(RANK,role.ordinal());
         entityData.set(SEAT,seat);
         life=new DiscipleLife(person(),campus);
+        friends=new SectFriends(person(),campus);
         updateFitness();
         yaw=facing;
         posts[0]=training.immutable();
@@ -177,6 +200,18 @@ public final class SectMember extends PathfinderMob {
     }
 
     private BlockPos nextStop(BlockPos goal){
+        if(resident()){
+            var here=blockPosition().subtract(center);
+            int x=across(here),z=inward(here);
+            int tx=across(goal.subtract(center)),tz=inward(goal.subtract(center));
+            if(x>20 && x<39 && z<=-20 && tx>42 && tz>=-20)return local(34,-16);
+            // The seats behind the range have their own service door.
+            // Walking all the way round the kitchen takes most of a bell.
+            if(x>71 && tx>=66 && tx<=69 && tz<-3){
+                if(z<-3)return local(74,0);
+                return local(68,-4);
+            }
+        }
         if(resident() && seat()>=12){
             // A direct partial path ends below the pillow. Use the two
             // stair landings as separate targets, also on the way down.
@@ -246,6 +281,7 @@ public final class SectMember extends PathfinderMob {
         visitor=null;
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
+            exchange.tick(level,this,level.getOverworldClockTime());
             day(level);
             return;
         }
@@ -304,7 +340,7 @@ public final class SectMember extends PathfinderMob {
         }
     }
 
-    private boolean witnessPresent(ServerLevel level,SectDay.Plan conversation){
+    private @Nullable SectMember witness(ServerLevel level,SectDay.Plan conversation){
         var pair=SectDay.pair(conversation.event());
         var other=pair.pupil()==person()?pair.witness():pair.pupil();
         var participants=level.getEntitiesOfClass(SectMember.class,getBoundingBox().inflate(4.5),
@@ -313,10 +349,10 @@ public final class SectMember extends PathfinderMob {
             if(actor.isAlive() && actor.schedule!=null && actor.schedule.event()==conversation.event()
                     && actor.schedule.beat()==conversation.beat()
                     && actor.destination().closerToCenterThan(actor.position(),1.35)){
-                return true;
+                return actor;
             }
         }
-        return false;
+        return null;
     }
 
     private void day(ServerLevel level){
@@ -360,9 +396,14 @@ public final class SectMember extends PathfinderMob {
         if(!nav.isDone())nav.stop();
         face(purposeYaw);
         var duty=schedule.duty();
-        if(schedule.beat()==SectDay.Beat.CAUGHT){
-            if((tickCount+seat())%9==0 || duty()==SectDuty.TRAVEL)bothPresent=witnessPresent(level,schedule);
-            if(!bothPresent)duty=SectDuty.WAIT;
+        boolean caught=schedule.beat()==SectDay.Beat.CAUGHT;
+        if(caught || schedule.beat()==SectDay.Beat.REPAIR){
+            if((tickCount+seat())%9==0 || duty()==SectDuty.TRAVEL){
+                var other=witness(level,schedule);
+                bothPresent=other!=null;
+                if(bothPresent)exchange.episode(this,schedule,level.getOverworldClockTime(),other);
+            }
+            if(caught && !bothPresent)duty=SectDuty.WAIT;
         }
         if(duty==SectDuty.SLEEP){
             BlockPos bed=pillow();
@@ -404,6 +445,7 @@ public final class SectMember extends PathfinderMob {
             return;
         }
         if(isSleeping())stopSleeping();
+        exchange.leave(this);
         visitor=player;
         getNavigation().stop();
         long now=level().getGameTime();
@@ -417,6 +459,7 @@ public final class SectMember extends PathfinderMob {
         life.write(out);
         hearth.write(out);
         gathering.write(out);
+        friends.write(out);
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
@@ -436,6 +479,8 @@ public final class SectMember extends PathfinderMob {
         life.read(in);
         hearth.read(in);
         gathering.read(in);
+        friends=new SectFriends(person(),campus);
+        friends.read(in);
         updateFitness();
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();

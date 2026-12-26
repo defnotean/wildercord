@@ -94,12 +94,12 @@ public final class SchoolErrandsTest extends BuildingGallery {
         mount("errands",SchoolCourtPiece.campus(upper,-6),-6);
         view("woods",-78,14,-17,-99,4,4);
         view("mill",117,11,-13,96,4,11);
-        view("spring",93,3,1,96,1,-4);
+        view("spring",93,4,4,96,1,-4);
         view("fields",84,5,-3,98,1,-18);
         view("overview",0,36,-74,0,13,0);
         time(5410);
         var done=new boolean[1];
-        for(int t=0;t<1880 && !done[0];t+=8){
+        for(int t=0;t<2160 && !done[0];t+=8){
             client.waitTicks(8);
             var shots=EnumSet.noneOf(SectDuty.class);
             int tick=t;
@@ -109,13 +109,14 @@ public final class SchoolErrandsTest extends BuildingGallery {
                 if(tick%320==0)report();
             });
             if(shots.contains(FISH))view("fishing",31.48,2.39,-27.43,29,1.92,-24.4);
-            if(shots.contains(DRAW_WATER))view("draw",98.8,2.56,.14,96,1.69,-2.14);
+            if(shots.contains(DRAW_WATER))view("draw",98.55,3.71,-.78,96,1.64,-2.55);
             if(shots.contains(GARDEN))view("cut",89.86,2.67,-8.56,92.31,1.91,-5.15);
             if(shots.contains(TAKE) || shots.contains(STALK))follow(crew.get(GAME),"track");
-            if(shots.contains(PROVISIONS)){
+            if(shots.contains(CREEL)){
                 var m=client.computeOnClient(mc->(SectMember)mc.level.getEntity(crew.get(FISHING).getId()));
                 if(m!=null)follow(crew.get(FISHING),"basket");
             }
+            if(shots.contains(HAUL))follow(crew.get(GAME),"hare");
             if(shots.contains(WATER))follow(crew.get(WATERCOURSE),"carry");
         }
         server(()->{
@@ -128,7 +129,7 @@ public final class SchoolErrandsTest extends BuildingGallery {
             check(stock.recipe()==SectPantry.Dish.DUMPLINGS,"missing meal");
             check(crew.get(FISHING).gathering().catches()==1 && crew.get(GAME).gathering().catches()==1,"no catch");
             check(((CropBlock)Blocks.WHEAT).getAge(at(92,1,-6))<7,"no replant");
-            for(var d:List.of(FISH,GARDEN,DRAW_WATER,TAKE,WATER,PROVISIONS))check(seen.contains(d),"missed "+d);
+            for(var d:List.of(FISH,GARDEN,DRAW_WATER,TAKE,WATER,PROVISIONS,HAUL,CREEL))check(seen.contains(d),"missed "+d);
         });
         time(9320);
         view("home",57,2.72,-13,67,2.39,-12);
@@ -159,6 +160,7 @@ public final class SchoolErrandsTest extends BuildingGallery {
             xz[1]=delta.dot(pos(0,0,1).subtract(pos(0,0,0)));
         });
         double x=xz[0],z=xz[1];
-        view(label,x+3.5,3.03,z+3.24,x,1.95,z);
+        double lead=label.equals("carry")?-1.6:label.equals("track")?0:1.5;
+        view(label,x+lead+2,2.7,z+3.66,x+lead,1.94,z);
     }
 }
