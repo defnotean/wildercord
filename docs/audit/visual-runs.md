@@ -323,3 +323,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `7bcef1385ff16d3ab7f2bfcdc987fd51b2d206b6` | orchard-bell | passed | 59 | `4d8c9b26-4e17-495e-8a9f-4c3fcf68ff9c` |
 | `7bcef1385ff16d3ab7f2bfcdc987fd51b2d206b6` | march-views | passed | 79 | `5142ed2d-ca4e-4fce-b3ea-8146c4c1f65b` |
 | `7bcef1385ff16d3ab7f2bfcdc987fd51b2d206b6` | road-letters | passed | 54 | `9051c73f-15f7-4a84-ba5e-d94ee044e6e5` |
+| `2bd75c50c971714a6759b5733a40f4d5aa740a73` | ocean-views | failed | 403 | `2f113236-6d06-4f7e-893b-f2e55d6f6237` |
+| `2c642b72b34e52462f009bf74e8e9fb7306c3ef1` | ocean-views | passed | 93 | `4b3fbdfe-56e6-46c0-9ee6-2b653b07bf73` |
+| `424b4627cfea18d35dfc4c8b4695613b4d469471` | ocean-views | passed | 97 | `8f19c781-97e5-4cdc-bc23-dbde9415a8e0` |
+| `8a022c23d1afcef78fedbbbaded894fa014c3fae` | ridge-views | failed | 27 | `19dbf2fb-39b3-4187-b839-95082acf570a` |
+| `9770936173fa18bc13edc5203a0622d4911963d4` | ridge-views | failed | 63 | `1ba005f2-1ee7-4f8b-8031-7b28a0f686d7` |
+| `b804f94a7e44224bdbbc376498b06e4666d81d33` | ridge-views | failed | 65 | `04b24388-31a3-4821-884f-ecb33749e0d8` |
+| `c3f7b0d4539ec9db831a763a6ce1adcedc74ff16` | ridge-views | passed | 76 | `b1d2358a-df06-4c0b-a0a1-a92214cd0230` |
