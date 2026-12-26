@@ -29,12 +29,32 @@ final class WhiteSails {
         d.pop();
         if(!near)return;
         for(int s=-1;s<=1;s+=2){
+            // The sheaf over each oven is legible from the other
+            // side of the Exchange. A brass hoop, not a red crossbar.
+            d.push(12*s,10.166,5.921);
+            for(int k=-2;k<=2;k++){
+                d.push(0,-1.533,0).lean(k*.302).scale(1-abs(k)*.091);
+                d.box(0,1.45,0,.124,3.25,.106,0xbc7929);
+                for(int j=0;j<4;j++){
+                    int dir=j%2==1?1:-1;
+                    d.push(dir*.168,1.55+j*.325,.033).lean(-dir*.441);
+                    d.box(0,0,0,.312,.471,.219,GOLD);
+                    d.box(.044,0,.11,.143,.314,.138,CANDLE);
+                    d.pop();
+                }
+                d.box(0,3.057,0,.203,.555,.211,GOLD);
+                d.pop();
+            }
+            d.box(0,-.894,.243,1.294,.353,.294,0xa52625);
+            d.box(0,-.81,.376,1.419,.098,.167,GOLD);
+            d.line(0,-.944,0,0,-.944,-2.073,.214,OXIDE);
+            d.pop();
             d.push(11*s,2,8);
             for(int i=-2;i<2;i++){
                 d.push(s*i,0,0);
                 d.box(0,.041,0,.967,.085,.91,OAK);
                 for(int j=0;j<3;j++){
-                    d.push(j==2?0:j*.413-.217,j==2?.376:.091,0).yaw(-.082+.136*i+.145*j);
+                    d.push(j==2?0:j*.413-.217,j==2?.376:.091,0).yaw((i==0?.827:-.111)+.137*i+.117*j);
                     loaf(d,i==-2?0xcc6827:i==-1?0xb05625:i==0?0xe09b45:0xe67a2e);
                     d.pop();
                 }
@@ -45,8 +65,8 @@ final class WhiteSails {
                     double t=(age-j*1.65-4)/49;
                     if(t<0 || t>1)continue;
                     double x=(j%8-3.5)*.453;
-                    double r=.131*span(t,0,.12,.66,1);
-                    d.box(x+.26*sin(j*.79+t*6),.49+t*2.81,.395+t*.472,r,r*1.7,r,0xfff8db);
+                    double r=.068*span(t,0,.12,.66,1);
+                    d.box(x+.26*sin(j*.79+t*6),.49+t*2.81,.395+t*.472,r,r*1.2,r,0xfff8db);
                 }
             }
             d.pop();
@@ -54,12 +74,16 @@ final class WhiteSails {
     }
 
     private static void loaf(FairPaint d,int crust){
-        d.box(0,.119,0,.365,.223,.744,crust);
-        d.box(0,.254,0,.302,.117,.554,brighten(crust,46));
+        d.box(0,.119,0,.365,.187,.693,crust);
+        d.box(0,.042,0,.367,.084,.651,tone(crust,158));
+        d.box(0,.106,0,.247,.116,.778,tone(crust,211));
+        d.box(0,.186,0,.267,.098,.749,brighten(crust,19));
+        d.box(0,.254,0,.291,.117,.576,brighten(crust,46));
         d.box(0,.181,0,.351,.168,.656,brighten(crust,24));
         for(int i=-1;i<=1;i++){
             d.push(0,.318,i*.191).yaw(-.418);
-            d.box(0,0,0,.204,.026,.067,0xffdf95);
+            d.box(0,0,0,.236,.026,.063,0xffdf95);
+            d.box(.128,-.025,0,.058,.061,.048,0xffc073);
             d.pop();
         }
     }
@@ -81,12 +105,17 @@ final class WhiteSails {
             double a=i*.125,b=(i+1)*.125;
             for(int j=0;j<strips;j++){
                 double u=2.0*j/strips-1,v=2.0*(j+1)/strips-1;
-                int shade=j==0?0xedca90:j==1?0xffdda1:j==strips-1?0xd5b889:0xffedbe;
+                int shade=j==0?0xe0af73:j==1?0xffecb8:j==strips-1?0xe6b889:0xfff2d7;
                 if((i+j)%2==0)shade=brighten(shade,58);
                 var p=node(d,t,a,u);var q=node(d,t,a,v);
                 var r=node(d,t,b,v);var s=node(d,t,b,u);
                 d.panel(p,q,r,s,shade);
-                d.panel(s,r,q,p,tone(shade,201));
+                // The backs of these non-planar quads triangulate on the
+                // other diagonal. Give them thickness so reverse lighting
+                // can never be visible through the hem.
+                d.push(0,0,-.064);
+                d.panel(node(d,t,b,u),node(d,t,b,v),node(d,t,a,v),node(d,t,a,u),tone(shade,218));
+                d.pop();
                 if(near && j%2==0)d.thread(p,s,.032,0xba8851);
                 d.thread(p,q,i==0?.085:.04,0xad7948);
             }

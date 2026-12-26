@@ -137,16 +137,23 @@ final class PayScales {
         // The tally base and loose additions use the same orientation
         // at any displacement. The concealed hour is a small sealed purse.
         for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)ingot(d,i*1.34,-.331,j*.817,1,gold);
+        for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k+=2)ingot(d,.668*k,.219,j*.798,.971,gold);
+        for(int j=-1;j<=1;j++)ingot(d,0,.77,j*.789,.969,gold);
         if(!gold){
-            d.push(.334,.08,1.17);
+            d.push(1.082,.5,1.005);
             turn(d,8,RUSSET,-.15,.26,.15,.47,.49,.285,.56,.14,.826,.28,.839,0);
             rim(d,.552,.232,.113,.094,GOLD,8);
             Theatre.star(d,0,.197,.466,.202,CANDLE);
             d.pop();
         }
         for(int i=0;i<amount;i++){
-            d.push(0,.23+i*.559,-.2).yaw(i%2*PI/2);
-            for(int j=-1;j<=1;j++)ingot(d,j*(i>1?.781:1.123),0,0,i>1?.863:1,gold);
+            d.push(0,1.291+i*.532,-.054).yaw((i%2)*PI/2);
+            ingot(d,0,0,0,.953,gold);
+            d.pop();
+            // Four recesses on the lip show the live count from below.
+            d.push(0,0,0).yaw((i-1.5)*.217);
+            d.box(0,-.417,2.867,.47,.43,.173,DARK);
+            Theatre.star(d,0,-.408,2.998,.213,gold?CANDLE:0xd9f7ff);
             d.pop();
         }
         d.pop();

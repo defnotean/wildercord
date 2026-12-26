@@ -141,6 +141,8 @@ public final class WorkshopVisitTest extends FleetWalk {
             p.setGameMode(GameType.SPECTATOR);
         });
         peek("group",-7,2.793,16,3,3.6,12);
+        peek("blossom",0,5.33,29,0,12,-1);
+        peek("arch",1,3.147,17,0,8,6);
         System.out.println("HOROLOGY Flowers, custom supplies, shared treatment and private seals");
     }
     private void supper(){
@@ -151,6 +153,9 @@ public final class WorkshopVisitTest extends FleetWalk {
         peek("vanes",2,25,17,0,25,5);
         peek("wheat",-9,7,23,0,18,-2);
         peek("frame",-6,20,-1,0,25,5);
+        peek("street",0,5.366,31,0,15,3);
+        peek("counter",-12,3.014,15,-11,2.1,7);
+        peek("sheaf",-10,7,17,-12,8,6);
         System.out.println("HOROLOGY Wheat quantities, batch of four and mill");
     }
     private void add(int u,int expected){

@@ -37,6 +37,23 @@ final class RootGarden {
                 }
             }
             trailing(d,s,t);
+            // Climbing roses wrap the outer frame of the entrance.
+            for(int i=0;i<25;i++){
+                double y=3.31+i*.404;
+                double a=i*.573;
+                double x=(5.71-max(0,y-8.8)*.589)*s;
+                double u=x+.375*sin(a),z=10.618+.216*cos(a);
+                d.line(x,y-.29,9.719,u,y,z,.147,0x405c37);
+                d.push(u,y,z).lean(.144*sin(a+t*PI/100));
+                d.box(0,0,0,.746,.741,.53,i%2==0?0x2a704e:0x628b37);
+                d.box(.244,-.183,.152,.557,.488,.448,i%3==1?0x3b5f37:0x7caf54);
+                if(i%3!=1){
+                    d.push(.261*sin(a),-.142,.341).tip(PI/2).scale(.736+.122*sin(a));
+                    lotus(d,.668,i%3==0?0:2);
+                    d.pop();
+                }
+                d.pop();
+            }
         }
         // Petals are level-clocked, so the whole party sees the same shower.
         for(int i=0;i<104;i++){
