@@ -39,6 +39,13 @@ class BeaconTest {
         clear(HarborSignal.WEST,0,37,2);
     }
 
+    @Test void signalPaths(){
+        for(var l:HarborSignal.values())for(int s:new int[]{1,-1}){
+            for(int z=11;z<=14;z++)clear(l,s*7,1,z);
+            for(int x=7;x<=9;x++)clear(l,s*x,1,12);
+        }
+    }
+
     @Test void corners(){
         for(var l:HarborSignal.values()){
             for(int i=0;i<l.flights;i++){

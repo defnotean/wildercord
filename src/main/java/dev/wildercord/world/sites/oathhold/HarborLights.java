@@ -158,6 +158,9 @@ final class HarborLights {
                 q.rib(10*s,1,12,9*s,17,9,LOW);
                 q.rib(11*s,1,12,10*s,14,9,PALE);
                 q.put(11*s,5,12,SEA_LANTERN);
+                // A walk between the breakwater and each rescue station.
+                q.box(7*s,2,11,7*s,5,14,AIR);
+                q.box(s>0?7:-9,2,11,s>0?9:-7,5,13,AIR);
             }
         }
     }
