@@ -395,6 +395,11 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
+		if ((minX <= 30 && maxX >= -30) || (minZ <= 30 && maxZ >= -30)) {
+			for (var p : GateRoad.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

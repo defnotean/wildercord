@@ -1,6 +1,5 @@
 package dev.wildercord.world.sites.oathhold;
 
-import dev.wildercord.aura.world.AuraWorld;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 
@@ -13,12 +12,12 @@ public final class OathholdFortifications {
 
 	public static void build(OathholdCanvas c) {
 		buildCurtainRing(c, OathholdOrigin.INNER_WALL_R, 6, 17, false);
-		buildInnerGatehouses(c);
+		CityGates.place(c, false);
 		buildInnerBastions(c);
 		SovereignSteps.place(c);
 
 		buildCurtainRing(c, OathholdOrigin.OUTER_WALL_R, 8, 20, true);
-		buildOuterBarbicans(c);
+		CityGates.place(c, true);
 		buildOuterBastions(c);
 	}
 
@@ -130,138 +129,6 @@ public final class OathholdFortifications {
 			int stepX = outDir == Direction.EAST ? inX - 1 : inX + 1;
 			c.fill(stepX, 1, z, stepX, stepY - 1, z, OathholdCanvas.STONE_BRICKS);
 			c.set(stepX, stepY, z, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, false));
-		}
-	}
-
-	private static void buildInnerGatehouses(OathholdCanvas c) {
-		int r = OathholdOrigin.INNER_WALL_R;
-		// 1:1 South Grand Gatehouse + Moat Bridge
-		buildCardinalGatehouseZ(c, r, true, true);
-		buildCardinalGatehouseZ(c, -r, false, false);
-		buildCardinalGatehouseX(c, r, false);
-		buildCardinalGatehouseX(c, -r, false);
-	}
-
-	private static void buildOuterBarbicans(OathholdCanvas c) {
-		int r = OathholdOrigin.OUTER_WALL_R;
-		buildCardinalGatehouseZ(c, r, true, true);
-		buildCardinalGatehouseZ(c, -r, false, true);
-		buildCardinalGatehouseX(c, r, true);
-		buildCardinalGatehouseX(c, -r, true);
-	}
-
-	private static void buildCardinalGatehouseZ(OathholdCanvas c, int wallZ, boolean guardBridge, boolean outerScale) {
-		int sign = wallZ >= 0 ? 1 : -1;
-		int minZ = Math.min(wallZ - 14, wallZ + sign * 36);
-		int maxZ = Math.max(wallZ - 14, wallZ + sign * 36);
-		if (!c.intersects(-30, minZ, 30, maxZ)) return;
-
-		int towR = outerScale ? 7 : 6;
-		int shaftH = outerScale ? 32 : 27;
-		int spireH = outerScale ? 18 : 15;
-		int gateH = outerScale ? 19 : 17;
-
-		// Curtain lintel spanning above arch
-		c.fillDeepslateBase(-12, -5, wallZ - 4, 12, 4, wallZ + 4);
-		c.fillWeatheredStone(-12, 5, wallZ - 4, 12, gateH + 4, wallZ + 4);
-		c.fill(-12, gateH + 5, wallZ - 4, 12, gateH + 5, wallZ + 4, OathholdCanvas.POLISHED_ANDESITE);
-		for (int x = -12; x <= 12; x += 2) {
-			c.set(x, gateH + 6, wallZ + sign * 4, OathholdCanvas.STONE_BRICKS);
-			c.set(x, gateH + 7, wallZ + sign * 4, OathholdCanvas.TUFF_BRICKS);
-		}
-		// Carve tall vaulted Gothic gatehouse tunnel + raised Iron Portcullis
-		c.gothicArchZ(0, 1, wallZ - 4, wallZ + 4, 7, outerScale ? 10 : 8, 5, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		for (int x = -6; x <= 6; x++) {
-			for (int y = (outerScale ? 10 : 8); y <= (outerScale ? 14 : 12); y++) {
-				c.set(x, y, wallZ, OathholdCanvas.IRON_BARS);
-			}
-		}
-		c.set(-8, 8, wallZ + sign * 5, OathholdCanvas.HANGING_LANTERN);
-		c.set(8, 8, wallZ + sign * 5, OathholdCanvas.HANGING_LANTERN);
-		c.wallBannerStrip(-9, gateH + 2, wallZ + sign * 5, 6, sign > 0 ? Direction.SOUTH : Direction.NORTH);
-		c.wallBannerStrip(9, gateH + 2, wallZ + sign * 5, 6, sign > 0 ? Direction.SOUTH : Direction.NORTH);
-
-		// Twin Octagonal Gatehouse Towers + guardroom chests
-		c.bastionTower(-16, 0, wallZ, towR, shaftH, spireH, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(16, 0, wallZ, towR, shaftH, spireH, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.fill(-16, 1, wallZ, -16, 1, wallZ, OathholdCanvas.STONE_BRICKS);
-		c.chest(-15, 2, wallZ, Direction.EAST, OathholdSites.LOOT_ARMORY, wallZ * 13L);
-		c.chest(15, 2, wallZ, Direction.WEST, OathholdSites.LOOT_ARMORY, wallZ * 17L);
-
-		// Arched Stone Moat Bridge + lanterns + Oathbound Gate Sentries
-		int bridgeStart = Math.min(wallZ + sign * 5, wallZ + sign * 36);
-		int bridgeEnd = Math.max(wallZ + sign * 5, wallZ + sign * 36);
-		c.fillWeatheredStone(-9, 0, bridgeStart, 9, 0, bridgeEnd);
-		for (int z = bridgeStart; z <= bridgeEnd; z++) {
-			c.fillPaving(-7, 1, z, 7, z);
-			c.fill(-9, 2, z, -8, 2, z, OathholdCanvas.TUFF_BRICKS);
-			c.fill(8, 2, z, 9, 2, z, OathholdCanvas.TUFF_BRICKS);
-			c.clear(-7, 2, z, 7, 10, z);
-			if (Math.floorMod(z, 6) == 0) {
-				c.set(-8, 3, z, OathholdCanvas.STONE_BRICKS);
-				c.set(8, 3, z, OathholdCanvas.STONE_BRICKS);
-				c.set(-8, 4, z, OathholdCanvas.LANTERN);
-				c.set(8, 4, z, OathholdCanvas.LANTERN);
-			}
-			// Bridge masonry piers in moat
-			if (Math.floorMod(z, 8) == 0) {
-				c.fillDeepslateBase(-9, -6, z, -7, -1, z);
-				c.fillDeepslateBase(7, -6, z, 9, -1, z);
-			}
-		}
-
-		if (guardBridge) {
-			int gz = wallZ + sign * 18;
-			float yaw = sign > 0 ? 0.0F : 180.0F;
-			c.spawnMob(-5, 2, gz, AuraWorld.OATHBOUND_HALBERDIER, yaw, true);
-			c.spawnMob(5, 2, gz, AuraWorld.OATHBOUND_BASTION, yaw, true);
-		}
-	}
-
-	private static void buildCardinalGatehouseX(OathholdCanvas c, int wallX, boolean outerScale) {
-		int sign = wallX >= 0 ? 1 : -1;
-		int minX = Math.min(wallX - 14, wallX + sign * 36);
-		int maxX = Math.max(wallX - 14, wallX + sign * 36);
-		if (!c.intersects(minX, -30, maxX, 30)) return;
-
-		int towR = outerScale ? 7 : 6;
-		int shaftH = outerScale ? 32 : 27;
-		int spireH = outerScale ? 18 : 15;
-		int gateH = outerScale ? 19 : 17;
-
-		c.fillDeepslateBase(wallX - 4, -5, -12, wallX + 4, 4, 12);
-		c.fillWeatheredStone(wallX - 4, 5, -12, wallX + 4, gateH + 4, 12);
-		c.fill(wallX - 4, gateH + 5, -12, wallX + 4, gateH + 5, 12, OathholdCanvas.POLISHED_ANDESITE);
-		c.gothicArchX(wallX - 4, wallX + 4, 1, 0, 7, outerScale ? 10 : 8, 5, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		for (int z = -6; z <= 6; z++) {
-			for (int y = (outerScale ? 10 : 8); y <= (outerScale ? 14 : 12); y++) {
-				c.set(wallX, y, z, OathholdCanvas.IRON_BARS);
-			}
-		}
-		c.wallBannerStrip(wallX + sign * 5, gateH + 2, -9, 6, sign > 0 ? Direction.EAST : Direction.WEST);
-		c.wallBannerStrip(wallX + sign * 5, gateH + 2, 9, 6, sign > 0 ? Direction.EAST : Direction.WEST);
-
-		c.bastionTower(wallX, 0, -16, towR, shaftH, spireH, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(wallX, 0, 16, towR, shaftH, spireH, OathholdCanvas.DEEPSLATE_TILES, true);
-
-		int b0 = Math.min(wallX + sign * 5, wallX + sign * 36);
-		int b1 = Math.max(wallX + sign * 5, wallX + sign * 36);
-		c.fillWeatheredStone(b0, 0, -9, b1, 0, 9);
-		for (int x = b0; x <= b1; x++) {
-			c.fillPaving(x, 1, -7, x, 7);
-			c.fill(x, 2, -9, x, 2, -8, OathholdCanvas.TUFF_BRICKS);
-			c.fill(x, 2, 8, x, 2, 9, OathholdCanvas.TUFF_BRICKS);
-			c.clear(x, 2, -7, x, 10, 7);
-			if (Math.floorMod(x, 6) == 0) {
-				c.set(x, 3, -8, OathholdCanvas.STONE_BRICKS);
-				c.set(x, 3, 8, OathholdCanvas.STONE_BRICKS);
-				c.set(x, 4, -8, OathholdCanvas.LANTERN);
-				c.set(x, 4, 8, OathholdCanvas.LANTERN);
-			}
-			if (Math.floorMod(x, 8) == 0) {
-				c.fillDeepslateBase(x, -6, -9, x, -1, -7);
-				c.fillDeepslateBase(x, -6, 7, x, -1, 9);
-			}
 		}
 	}
 

@@ -647,6 +647,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FishingWalkTest"]
   },
+  "gate-walk": {
+    "description": "Cross the eight gatehouses, enter the towers and reach both battlements and the north palace.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GateWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

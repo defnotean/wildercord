@@ -1,0 +1,60 @@
+package dev.wildercord.world.sites.oathhold;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import static net.minecraft.world.level.block.Blocks.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CityGatesTest {
+    @BeforeAll static void init(){
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+
+    private static void clear(CivicPlan plan,int x,int y,int z){
+        var b=plan.at(x,y,z);
+        assertTrue(b!=null && !b.isAir(),"foot "+x+" "+y+" "+z);
+        for(int h=1;h<=3;h++){
+            var state=plan.at(x,y+h,z);
+            assertTrue(state==null || state.isAir(),"blocked "+x+" "+(y+h)+" "+z+" "+state);
+        }
+    }
+
+    @Test void linked(){
+        for(var r:GateRoad.values())for(boolean outer:new boolean[]{true,false}){
+            var plan=CityGates.plan(r,outer);
+            ShipyardTest.together(r.name(),plan);
+            for(int v=0;v<=(outer?30:24);v++){
+                for(int u=-5;u<=5;u++)clear(plan,r.x(u,v),1,r.z(u,v));
+            }
+            int floor=outer?20:17;
+            for(int s:new int[]{-1,1}){
+                clear(plan,r.x(30*s,0),floor,r.z(30*s,0));
+                for(int y:new int[]{1,9,17,25,33})clear(plan,r.x(19*s,1),y,r.z(19*s,1));
+                var post=plan.at(r.x(23*s,0),18,r.z(23*s,0));
+                assertTrue(post!=null && !post.isAir());
+            }
+            if(!outer && r==GateRoad.NORTH)for(int i=1;i<=15;i++){
+                for(int u=-7;u<=7;u++)clear(plan,r.x(u,-i),i+1,r.z(u,-i));
+            }else{
+                for(int u=-6;u<=6;u++)clear(plan,r.x(u,-7),1,r.z(u,-7));
+            }
+        }
+    }
+
+    @Test void duty(){
+        assertEquals(40,GateRoad.ALL.size());
+        for(var station:GateRoad.ALL){
+            boolean outer=Math.max(Math.abs(station.lx()),Math.abs(station.lz()))>500;
+            int r=outer?GateRoad.OUTER:GateRoad.INNER;
+            for(var w:GateRoad.values()){
+                int dx=station.lx()-w.x(0,r),dz=station.lz()-w.z(0,r);
+                if(Math.abs(dx)>32 || Math.abs(dz)>32)continue;
+                clear(CityGates.plan(w,outer),dx,station.ly()-1,dz);
+            }
+        }
+    }
+}

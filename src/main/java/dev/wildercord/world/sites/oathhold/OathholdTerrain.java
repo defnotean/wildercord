@@ -54,10 +54,12 @@ public final class OathholdTerrain {
 				int cheb = Math.max(ax, az);
 
 				if (zone == OathholdOrigin.Zone.APPROACH) {
-					float t = (cheb - OathholdOrigin.OUTER_MOAT_OUTER) / (float) (OathholdOrigin.HALF_SIZE - OathholdOrigin.OUTER_MOAT_OUTER);
-					t = Math.max(0.0F, Math.min(1.0F, t));
-					int targetY = Math.round((1.0F - t) * -1.0F + t * natLocal);
-					gradeSlopeColumn(c, lx, lz, targetY, surfLocal, minLocalY, maxLocalY, ax <= 11 || az <= 11);
+					boolean road = ax <= 11 || az <= 11;
+					// Leave a level landing at the foot of the four drawbridges.
+					int foot = OathholdOrigin.OUTER_MOAT_OUTER + (road ? 5 : 0);
+					float t = Math.clamp((cheb - foot) / (float) (OathholdOrigin.HALF_SIZE - foot), 0.0F, 1.0F);
+					int targetY = Math.round((road ? 0.0F : t - 1.0F) + t * natLocal);
+					gradeSlopeColumn(c, lx, lz, targetY, surfLocal, minLocalY, maxLocalY, road);
 					continue;
 				}
 
