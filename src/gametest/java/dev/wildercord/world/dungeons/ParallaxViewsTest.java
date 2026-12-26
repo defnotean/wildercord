@@ -89,7 +89,13 @@ public final class ParallaxViewsTest extends BuildingGallery {
 
     private void smith(){
         seals(2,36,34,62);
-        for(int x:new int[]{15,16,24,25})for(int z=1;z<=8;z++)block(x,1,z,LAVA);
+        // Each trench narrows to a single block beside the two
+        // original pylons. Their outside foundations carry the towers.
+        for(int s:new int[]{-1,1})for(int z=1;z<=8;z++){
+            block(20+s*4,1,z,LAVA);
+            if(z<7)block(20+s*5,1,z,LAVA);
+            else check(at(20+s*5,1,z).isSolid(),"missing pylon foot");
+        }
         for(int z:new int[]{17,23,29})for(int x=19;x<=21;x++){
             check(at(x,1,z).isSolid(),"bridge missing");
             open(x,2,z);
