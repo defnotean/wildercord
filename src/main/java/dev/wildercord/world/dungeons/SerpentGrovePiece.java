@@ -20,7 +20,7 @@ import java.util.*;
  * daylight falls through the dome onto the tree. The cavern is warded: the grove is entered only by the sinkhole.
  */
 public final class SerpentGrovePiece extends DungeonPiece {
-	public static final int WIDTH=49,HEIGHT=44,DEPTH=64;
+	public static final int WIDTH=49,HEIGHT=81,DEPTH=64;
 	/** The cavern floor, the island's centre (the tree) and the cavern's radius, in the piece's own frame. */
 	public static final int FLOOR=3,CX=24,CZ=41,RADIUS=21,DOME=20;
 	/** The island, the water ring and the shore: radii out from the tree. */
@@ -36,7 +36,7 @@ public final class SerpentGrovePiece extends DungeonPiece {
 	private int top;
 
 	public SerpentGrovePiece(int x,int y,int z,Direction facing,int top){super(DungeonWorldgen.SERPENT_GROVE_PIECE,x,y,z,WIDTH,HEIGHT,DEPTH,facing);this.top=top;}
-	public SerpentGrovePiece(CompoundTag tag){super(DungeonWorldgen.SERPENT_GROVE_PIECE,tag);top=tag.getIntOr(TOP,HEIGHT-6);}
+	public SerpentGrovePiece(CompoundTag tag){super(DungeonWorldgen.SERPENT_GROVE_PIECE,tag);top=tag.getIntOr(TOP,38);}
 	@Override protected void addAdditionalSaveData(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext context,CompoundTag tag){
 		super.addAdditionalSaveData(context,tag);tag.putInt(TOP,top);
 	}
@@ -84,6 +84,7 @@ public final class SerpentGrovePiece extends DungeonPiece {
 		tunnel(level,bb);
 		ceiling(level,bb);
 		ruins(level,bb);
+		if (getBoundingBox().getYSpan() >= 81) Underwatch.coil(craft(level, bb), top);
 		serpent(level,bb);
 	}
 
@@ -158,7 +159,7 @@ public final class SerpentGrovePiece extends DungeonPiece {
 		skin(level,bb,33,24,7,2.2,FLOOR+1);
 		// A shaft of daylight falls through the dome onto the tree.
 		for(int x=CX-1;x<=CX+1;x++)for(int z=CZ-1;z<=CZ+1;z++)if(dist(x,z,CX,CZ)<1.5 && column(bb,x,z))
-			fill(level,bb,x,dome(0)-1,z,x,Math.min(HEIGHT-1,surface(level,x,z)),z,AIR);
+			fill(level,bb,x,dome(0)-1,z,x,Math.min(getBoundingBox().getYSpan()-1,surface(level,x,z)),z,AIR);
 	}
 
 	/** A shed skin: a curl of pale moss along the floor, {@code length} blocks long, starting at a heading of {@code heading}. */
@@ -224,7 +225,7 @@ public final class SerpentGrovePiece extends DungeonPiece {
 				set(level,bb,lip.defaultBlockState(),x,Math.min(top,surface(level,x,z))-1,z);
 				continue;
 			}
-			fill(level,bb,x,FLOOR+1,z,x,HEIGHT-1,z,AIR);
+			fill(level,bb,x,FLOOR+1,z,x,getBoundingBox().getYSpan()-1,z,AIR);
 			if(r<1.7){
 				set(level,bb,Blocks.CLAY.defaultBlockState(),x,FLOOR-3,z);
 				fill(level,bb,x,FLOOR-2,z,x,FLOOR,z,Blocks.WATER.defaultBlockState());
@@ -344,7 +345,7 @@ public final class SerpentGrovePiece extends DungeonPiece {
 				set(level,bb,Blocks.MOSSY_COBBLESTONE.defaultBlockState(),x+(int)Math.signum(Math.cos(a)),ground,z+(int)Math.signum(Math.sin(a)));
 				continue;
 			}
-			int cap=Math.min(HEIGHT-2,ground+2+n%3);
+			int cap=Math.min(getBoundingBox().getYSpan()-2,ground+2+n%3);
 			fill(level,bb,x,ground-2,z,x,ground-1,z,Blocks.COBBLESTONE.defaultBlockState());
 			for(int y=ground;y<cap;y++){
 				int m=noise(x,y,z);

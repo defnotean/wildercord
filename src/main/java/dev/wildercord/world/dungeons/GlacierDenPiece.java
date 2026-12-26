@@ -29,7 +29,7 @@ import java.util.*;
  * </pre>
  */
 public final class GlacierDenPiece extends DungeonPiece {
-	public static final int WIDTH=41,HEIGHT=48,DEPTH=68;
+	public static final int WIDTH=41,HEIGHT=63,DEPTH=68;
 	/** The hall floor (you stand one above it), the hall's centre, its radius and the height of its dome. */
 	public static final int FLOOR=3,CX=20,CZ=48,RADIUS=17,DOME=15;
 	/** The snow mound at the back of the hall where the Wyrmling sleeps, and the height of its crown above the floor. */
@@ -137,6 +137,7 @@ public final class GlacierDenPiece extends DungeonPiece {
 		crevasse(level,bb);
 		camp(level,bb);
 		dress(level,bb);
+		if (getBoundingBox().getYSpan() >= 63) Underwatch.wyrm(craft(level, bb), top);
 		// Stuck upright in the snow behind the crown of its mound, where it lies: the Rimescale, a scale it shed.
 		set(level,bb,dev.wildercord.aura.world.Rimescale.BLOCK.defaultBlockState(),NEST_X+2,FLOOR+1+mound(dist(NEST_X+2,NEST_Z+3,NEST_X,NEST_Z)),NEST_Z+3);
 		wyrmling(level,bb);
@@ -312,7 +313,7 @@ public final class GlacierDenPiece extends DungeonPiece {
 	 * firewood and a barrel of stores.
 	 */
 	private void dress(WorldGenLevel level,BoundingBox bb){
-		gate(level,bb);
+		if(getBoundingBox().getYSpan()<63)gate(level,bb);
 		// Cairns either side of the gate, one with a skull on it, one with a lantern.
 		for(int x:new int[]{CX-9,CX+9}){
 			if(!column(bb,x,1))continue;
@@ -359,7 +360,7 @@ public final class GlacierDenPiece extends DungeonPiece {
 	 * Each column reads its own surface, so the spires stand on the ground whichever chunk builds them.
 	 */
 	private void gate(WorldGenLevel level,BoundingBox bb){
-		int t=top,roof=HEIGHT-1;
+		int t=top,roof=getBoundingBox().getYSpan()-1;
 		for(int side=-1;side<=1;side+=2){
 			int sx=CX+side*5,sz=2,h=Math.min(roof,t+(side<0?13:11));
 			for(int x=sx-1;x<=sx+1;x++)for(int z=sz-1;z<=sz+1;z++){

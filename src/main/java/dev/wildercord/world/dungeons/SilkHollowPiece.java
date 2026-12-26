@@ -28,7 +28,7 @@ import java.util.*;
  * </pre>
  */
 public final class SilkHollowPiece extends DungeonPiece {
-	public static final int WIDTH=45,HEIGHT=46,DEPTH=68;
+	public static final int WIDTH=45,HEIGHT=71,DEPTH=68;
 	/** The hall floor (you stand one above it), the hall's centre under the nest, its radius and the height of its dome. */
 	public static final int FLOOR=3,CX=22,CZ=45,RADIUS=19,DOME=18;
 	/** Where the Matron hangs, her feet this high, under the nest on her thread. */
@@ -52,7 +52,7 @@ public final class SilkHollowPiece extends DungeonPiece {
 	private static final BlockState LOG=Blocks.SPRUCE_LOG.defaultBlockState();
 
 	public SilkHollowPiece(int x,int y,int z,Direction facing,int top){super(DungeonWorldgen.SILK_HOLLOW_PIECE,x,y,z,WIDTH,HEIGHT,DEPTH,facing);this.top=top;}
-	public SilkHollowPiece(CompoundTag tag){super(DungeonWorldgen.SILK_HOLLOW_PIECE,tag);top=tag.getIntOr(TOP,HEIGHT-8);}
+	public SilkHollowPiece(CompoundTag tag){super(DungeonWorldgen.SILK_HOLLOW_PIECE,tag);top=tag.getIntOr(TOP,38);}
 	@Override protected void addAdditionalSaveData(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext context,CompoundTag tag){
 		super.addAdditionalSaveData(context,tag);tag.putInt(TOP,top);
 	}
@@ -115,6 +115,7 @@ public final class SilkHollowPiece extends DungeonPiece {
 		drift(level,bb);
 		remains(level,bb);
 		timbering(level,bb);
+		if (getBoundingBox().getYSpan() >= 71) Underwatch.spinner(craft(level, bb), top);
 		// Under the nest, a little behind where she comes down: the Weaver's Silk, a skein of her own silk wound round a bone.
 		set(level,bb,dev.wildercord.aura.world.WeaversSilk.BLOCK.defaultBlockState(),CX,FLOOR+1,CZ+3);
 		matron(level,bb);
@@ -238,7 +239,7 @@ public final class SilkHollowPiece extends DungeonPiece {
 				set(level,bb,(n<40?Blocks.GRAVEL:n<75?Blocks.COARSE_DIRT:Blocks.COBBLESTONE).defaultBlockState(),x,ground-1,z);
 				continue;
 			}
-			fill(level,bb,x,FLOOR+1,z,x,HEIGHT-1,z,AIR);
+			fill(level,bb,x,FLOOR+1,z,x,getBoundingBox().getYSpan()-1,z,AIR);
 			if(r<1.7){
 				set(level,bb,Blocks.GRAVEL.defaultBlockState(),x,FLOOR-3,z);
 				fill(level,bb,x,FLOOR-2,z,x,FLOOR,z,Blocks.WATER.defaultBlockState());

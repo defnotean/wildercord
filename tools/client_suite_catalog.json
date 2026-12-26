@@ -479,6 +479,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.dungeons.GroveViewsTest"]
   },
+  "underwatch-views": {
+    "description": "Test six depths, shafts and plunge pools, two survival climbs, glacier descent, guardian sightlines, relics, and actual hatching and climbing sites.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.dungeons.UnderwatchViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
