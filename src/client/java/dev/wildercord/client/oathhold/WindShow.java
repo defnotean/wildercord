@@ -23,36 +23,27 @@ public final class WindShow {
     private static final Identifier TEXTURE=Wildercord.id("textures/entity/aura/haze.png");
 
     private static void personal(LevelRenderContext context,Minecraft mc,net.minecraft.client.multiplayer.ClientLevel level){
-        var camera=context.levelState().cameraRenderState;
-        var eye=camera.pos;
+        if(!mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity()!=mc.player)return;
+        var player=mc.player;
+        var eye=context.levelState().cameraRenderState.pos;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        double time=level.getGameTime()%36000+partial;
-        for(var player:level.players()){
-            var reel=KitePose.of(player,partial);
-            if(reel==null || player.isInvisibleTo(mc.player))continue;
-            long flight=FirstLaugh.flight(player);
-            double age=level.getGameTime()-abs(flight)+1+partial;
-            if(age<0 || age>320)continue;
-            var origin=player.getPosition(partial);
-            var delta=origin.subtract(eye);
-            if(delta.lengthSqr()>64*64 ||
-                    !camera.cullFrustum.isVisible(player.getBoundingBox().inflate(5,6,5)))continue;
-            double height=2.15+1.186*span(age,0,12,299,320);
-            double angle=-toRadians(net.minecraft.util.Mth.rotLerp(partial,player.yBodyRotO,player.yBodyRot));
-            boolean close=delta.lengthSqr()<27*27;
-            boolean dark=Playbill.night(level.getOverworldClockTime());
-            var stack=context.poseStack();
-            stack.pushPose();
-            stack.translate(delta.x,delta.y,delta.z);
-            context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(TEXTURE),(pose,ink)->{
-                var d=new FairPaint(pose,ink);
-                d.stallLight(dark);
-                d.push(0,0,0).yaw(angle+PI);
-                CarpStreamers.carried(d,time,reel,height,close);
-                d.pop();
-            });
-            stack.popPose();
-        }
+        var reel=KitePose.of(player,partial);
+        if(reel==null || player.isInvisible())return;
+        double time=player.tickCount+partial;
+        var delta=player.getPosition(partial).subtract(eye);
+        double angle=-toRadians(net.minecraft.util.Mth.rotLerp(partial,player.yBodyRotO,player.yBodyRot));
+        boolean dark=Playbill.night(level.getOverworldClockTime());
+        var stack=context.poseStack();
+        stack.pushPose();
+        stack.translate(delta.x,delta.y,delta.z);
+        context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(TEXTURE),(pose,ink)->{
+            var d=new FairPaint(pose,ink);
+            d.stallLight(dark);
+            d.push(0,0,0).yaw(angle+PI);
+            CarpStreamers.carried(d,time,reel,reel.height(),true);
+            d.pop();
+        });
+        stack.popPose();
     }
 
     public static void submit(LevelRenderContext context){

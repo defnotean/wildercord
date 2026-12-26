@@ -63,6 +63,7 @@ public final class WildercordClient implements ClientModInitializer {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new dev.wildercord.client.render.CordLayer(avatar, context));
 				helper.register(new dev.wildercord.client.render.GearLayer(avatar, context));
+				helper.register(new dev.wildercord.client.oathhold.KiteLayer(avatar));
 				helper.register(new dev.wildercord.client.render.AuraShellLayer(avatar, context));
 				helper.register(new dev.wildercord.client.render.AuraBodyLayer(avatar));
 				helper.register(new dev.wildercord.client.ocean.AbyssalDivingSuitLayer(avatar, context));

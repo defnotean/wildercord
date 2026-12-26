@@ -12,7 +12,7 @@ import static java.lang.Math.*;
 /** The reel pulls up on one shoulder. The free hand and trailing leg
  * counterbalance it, with different weight on a crossing and a climb.
  * Compute the bridle and the player's arms from the same signed clock. */
-public record KitePose(boolean sun,int side,float pull,float roll,float bank,float leg,float balance) {
+public record KitePose(boolean sun,int side,float pull,float roll,float bank,float leg,float balance,double age) {
     public interface Access {
         void wildercord$kite(KitePose pose);
         KitePose wildercord$kite();
@@ -41,9 +41,10 @@ public record KitePose(boolean sun,int side,float pull,float roll,float bank,flo
         double lean=(.074+.049*wave+.064*lift)*tension;
         double split=(sun?.294:.512)+.093*ride+.336*lift;
         return new KitePose(sun,side,(float)pitch,(float)(side*twist),(float)(side*lean),
-            (float)(tension*split),(float)(tension*(1.024+.234*wave+.294*lift)));
+            (float)(tension*split),(float)(tension*(1.024+.234*wave+.294*lift)),age);
     }
 
+    double height(){return 2.45+1.015*FairPaint.span(age,0,10,299,320);}
     double x(){return side*.3125+.63*cos(pull)*sin(roll);}
     double y(){return 1.375-.63*cos(pull)*cos(roll);}
     double z(){return .63*sin(pull);}
