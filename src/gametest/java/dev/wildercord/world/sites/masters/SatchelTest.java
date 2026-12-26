@@ -159,7 +159,11 @@ public final class SatchelTest extends BuildingGallery {
         client.waitForScreen(SatchelScreen.class);
     }
 
-    private void key(int code){client.getInput().pressKey(code);client.waitTicks(6);}
+    private void key(int code){
+        try{client.getInput().pressKey(code);client.waitTicks(2);}
+        finally{client.getInput().releaseKey(code);}
+        client.waitTicks(4);
+    }
 
     private void button(String label){
         double[] spot=client.computeOnClient(mc->{
@@ -177,8 +181,13 @@ public final class SatchelTest extends BuildingGallery {
         double scale=client.computeOnClient(mc->mc.getWindow().getGuiScale());
         client.getInput().setCursorPos(spot[0]*scale,spot[1]*scale);
         client.waitTicks(2);
-        client.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        client.waitTicks(4);
+        try{
+            client.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            client.waitTicks(3);
+        }finally{
+            client.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        }
+        client.waitTicks(3);
     }
 
     private void pick(Keepsake k){

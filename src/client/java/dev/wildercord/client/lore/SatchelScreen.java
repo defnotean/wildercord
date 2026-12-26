@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.util.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +28,8 @@ public final class SatchelScreen extends Screen {
     private final ItemStack[] pictures=new ItemStack[48];
     private int left,top,bottom,fold,right,leaf,body,gridX,gridY,step;
     private int selected=-1,over=-1,lastClick=-1;
-    private long record;
+    private long record,lastAt;
+    private final Button[] slots=new Button[8];
     private Keepsake equipped;
     private Button action;
     private int overflow;
@@ -55,6 +56,7 @@ public final class SatchelScreen extends Screen {
         equipped=Postbag.held(Postbag.find(minecraft.player));
         if(selected<0)selected=equipped!=null?equipped.slot:Keepsake.SATCHEL.slot;
         var gift=Keepsake.at(selected);
+        for(int i=0;i<8;i++)if(slots[i]!=null)slots[i].setMessage(Postbag.name(Keepsake.at(8*page()+i)));
         if(action!=null){
             boolean found=gift.earned(record);
             action.active=found && gift!=equipped && equipped!=null;
@@ -76,18 +78,39 @@ public final class SatchelScreen extends Screen {
         refresh();
         button("<",gridX,top+27,20,()->move(-8));
         button(">",fold-28,top+27,20,()->move(8));
-        addRenderableWidget(Button.builder(text("back"),b->onClose())
-            .bounds(left+(fold-left)/2-44,bottom-30,88,20).build());
-        action=addRenderableWidget(Button.builder(text("use"),b->pack())
-            .bounds(right-94,bottom-30,82,20).build());
+        for(int i=0;i<8;i++){
+            final int cell=i;
+            slots[i]=addRenderableWidget(new Button(gridX+i%4*step,gridY+i/4*step,step,step,
+                Component.empty(),b->choose(cell),s->s.get()){
+                // The pocket and art are drawn together in the book.
+                @Override protected void extractContents(GuiGraphicsExtractor g,int x,int y,float t){}
+            });
+        }
+        binding(text("back"),left+(fold-left)/2-44,bottom-30,88,this::onClose);
+        action=binding(text("use"),right-94,bottom-30,82,this::pack);
         refresh();
     }
 
     private void button(String label,int x,int y,int w,Runnable next){
-        addRenderableWidget(Button.builder(Component.literal(label),b->next.run()).bounds(x,y,w,19).build());
+        binding(Component.literal(label),x,y,w,next);
     }
 
-    private void move(int delta){lastClick=-1;select(Math.floorMod(selected+delta,48));}
+    private Button binding(Component label,int x,int y,int w,Runnable next){
+        return addRenderableWidget(new Button(x,y,w,19,label,b->next.run(),s->s.get()){
+            @Override protected void extractContents(GuiGraphicsExtractor g,int mx,int my,float delta){
+                int a=getX(),b=getY(),r=a+getWidth();
+                boolean on=isHoveredOrFocused() && active;
+                if(active){
+                    g.fill(a,b,r,b+19,NAVY);
+                    g.fill(a+1,b+1,r-1,b+18,on?BRASS:RIM);
+                    g.fill(a+2,b+2,r-2,b+17,on?0xff305657:DEEP);
+                }
+                centered(g,getMessage(),(a+r)/2,b+6,getWidth()-6,active?(on?BRASS:MINT):RED);
+            }
+        });
+    }
+
+    private void move(int delta){lastClick=-1;select(Math.floorMod(selected+delta,48));setFocused(slots[selected%8]);}
     private void select(int pos){
         selected=pos;
         refresh();
@@ -109,14 +132,14 @@ public final class SatchelScreen extends Screen {
         if(x<gridX || y<gridY || x>=gridX+step*4 || y>=gridY+step*2)return -1;
         return page()*8+(int)(x-gridX)/step+4*((int)(y-gridY)/step);
     }
-    @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
-        int target=pocket(event.x(),event.y());
-        if(target<0 || event.button()!=0)return super.mouseClicked(event,twice);
-        boolean again=twice && target==selected && target==lastClick;
+    private void choose(int cell){
+        int target=page()*8+cell;
+        long now=Util.getMillis();
+        boolean again=now-lastAt<300 && target==selected && target==lastClick;
         select(target);
         lastClick=target;
+        lastAt=now;
         if(again && action.active && equipped!=null)pack();
-        return true;
     }
 
     @Override public boolean keyPressed(KeyEvent event){
@@ -129,7 +152,7 @@ public final class SatchelScreen extends Screen {
             case InputConstants.KEY_PAGEDOWN -> move(8);
             case InputConstants.KEY_PAGEUP -> move(-8);
             case InputConstants.KEY_RETURN -> {
-                if(getFocused()!=null && getFocused()!=action)return super.keyPressed(event);
+                if(getFocused()!=null && getFocused()!=action && getFocused()!=slots[selected%8])return super.keyPressed(event);
                 pack();
             }
             default -> {return super.keyPressed(event);}
@@ -181,7 +204,7 @@ public final class SatchelScreen extends Screen {
             Keepsake piece=Keepsake.at(slot);
             boolean bright=piece.earned(record) || piece==Keepsake.SATCHEL;
             int key=0xff000000|piece.rgb;
-            int c=slot==selected?BRASS:slot==over?MINT:bright?RIM:NAVY;
+            int c=slot==selected?BRASS:slot==over || slots[cell].isFocused()?MINT:bright?RIM:NAVY;
             g.fill(x-r,y-r,x+r,y+r,NAVY);
             g.fill(x-r,y-r,x+r,y+r-1,c);
             g.fill(x-r+1,y-r+1,x+r-1,y+r-2,slot==selected?0xff433838:bright?DEEP:NAVY);
