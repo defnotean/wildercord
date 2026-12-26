@@ -41,7 +41,7 @@ public final class FoundryWalkTest extends OathholdWalk {
     private void spills(){
         int water=inspect(-207,-32,-125,42,19,WATER);
         int lava=inspect(-190,54,-133,118,15,LAVA);
-        check(water==469 && lava==90,"pours "+water+"/"+lava);
+        check(water==484 && lava==90,"pours "+water+"/"+lava);
         System.out.println("FOUNDRY checks "+water+" water, "+lava+" lava after placement at "+level.getGameTime());
     }
 
@@ -56,6 +56,9 @@ public final class FoundryWalkTest extends OathholdWalk {
         }
         int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-191,0,31),pos(-128,13,125))).size();
         check(n==6 && live>=6,"posts "+n+" live "+live);
+        for(int y=2;y<=17;y++){
+            check(at(-173,y,40).is(GLASS) && at(-173,y,41).isAir(),"window "+y);
+        }
         check(at(-144,1,60).is(CHEST)&&at(-144,2,60).isAir(),"armory");
         route.near(-144,0,60);
         int gallery=route.near(-164,10,57);
@@ -104,8 +107,8 @@ public final class FoundryWalkTest extends OathholdWalk {
         view("stair",-147,3,75,-147,8,85);
         view("stacks",-123,48,31,-166,28,70);
         view("shops",-150,4,49,-155,3,41);
-        view("water",-154,11,49,-173,9,34);
-        view("shaft",-168,5,46,-173,6,38);
+        view("water",-167,12,50,-173,10,39);
+        view("shaft",-173,4,49,-173,6,41);
         view("wheel",-204,13,40,-181,10,30);
         view("feed",-185,31,50,-178,13,24);
         view("trough",-155,26,16,-198,18,19);

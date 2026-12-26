@@ -42,9 +42,13 @@ class FoundryTest {
     }
 
     @Test void sluiceAndShieldedFlumes(){
-        assertEquals(469,contained(WestWater.PLAN,WATER,19));
+        assertEquals(484,contained(WestWater.PLAN,WATER,19));
         assertEquals(90,contained(HammerFoundry.PLAN,LAVA,15));
         for(int y=1;y<=19;y++)assertTrue(WestWater.PLAN.at(-173,y,39).is(WATER));
+        for(int y=2;y<=17;y++){
+            assertTrue(WestWater.PLAN.at(-173,y,40).is(GLASS));
+            for(int z=41;z<=46;z++)assertTrue(WestWater.PLAN.at(-173,y,z).isAir());
+        }
         assertTrue(WestWater.PLAN.at(-180,9,30).is(POLISHED_BLACKSTONE_BRICKS));
         for(int x=-210;x<=-190;x++)for(int z=-4;z<=4;z++){
             clear(WestWater.PLAN,x,0,z);

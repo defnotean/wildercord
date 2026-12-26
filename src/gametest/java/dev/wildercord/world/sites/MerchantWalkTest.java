@@ -55,7 +55,7 @@ public final class MerchantWalkTest extends OathholdWalk {
         view("outside",-40,29,132,-83,20,75);
         loaded(-84,39,114);
         view("swords",-85,23,155,-84,20,114);
-        view("banners",-106,6,134,-84,13,112);
+        view("banners",-117,6,118,-99,12,124);
         view("bank",-120,14,134,-75,9,96);
         view("rope",-102,3,114,-84,5,114);
         view("arch",-87,3,114,-83,2,110);

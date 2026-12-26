@@ -46,8 +46,24 @@ final class WestWater {
                 h%5==2?COPPER_ROSE:WATERGLASS);
             for(int s:SIDES)p.put(-173+s*2,h,39,h%5==2?GOLD:WATERGLASS);
         }
-        p.put(-173,0,39,SEA_LANTERN);
-        for(int s:SIDES)for(int z:new int[]{37,42})p.put(-173+3*s,2,z,LANTERN);
+        // Cut through the south springer after laying the aqueduct.
+        // The glass and all four seals around the drop remain intact.
+        p.box(-175,2,41,-171,18,46,AIR);
+        p.box(-176,0,42,-170,1,45,LOW);
+        p.box(-175,1,42,-171,1,44,WATER);
+        for(int h=2;h<=18;h++){
+            p.put(-173,h,38,h%5==0?SEA_LANTERN:PALE);
+            p.put(-173,h,40,GLASS);
+            for(int s:SIDES){
+                p.put(-173+s,h,40,h%5==0?GOLD:TEAL);
+                p.put(-173+s*2,h,40,h%5==0?LIT:PALE);
+                p.put(-173+s*3,h,41,h%5==0?COPPER:LOW);
+            }
+        }
+        p.across(-175,18,41,-171,COPPER_ROSE);
+        p.put(-173,18,41,LIT);
+        for(int z=39;z<=44;z++)p.put(-173,0,z,SEA_LANTERN);
+        for(int s:SIDES)for(int z:new int[]{37,45})p.put(-173+3*s,2,z,LANTERN);
         drive(p.facade(-180,0,30,EAST));
         for(int x:new int[]{-194,-152,-138}){
             for(int s:SIDES){
