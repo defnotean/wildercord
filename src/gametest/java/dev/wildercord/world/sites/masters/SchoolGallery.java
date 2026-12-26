@@ -13,7 +13,21 @@ abstract class SchoolGallery extends BuildingGallery {
     @Override protected int spacing(){return 416;}
     @Override protected int fieldOfView(){return 69;}
     @Override protected int distance(){return 13;}
-    @Override protected int delay(boolean initial){return initial?144:46;}
+    @Override protected int delay(boolean initial){
+        // A far-side spire must be in the client's world before we
+        // capture the skyline, even if the server has already placed it.
+        if(initial){
+            client.waitTicks(25);
+            client.waitFor(mc->{
+                for(int x=-64;x<=64;x+=16)for(int z=-64;z<=64;z+=16){
+                    var at=BlockPos.containing(pos(x,0,z));
+                    if(!mc.level.getChunkSource().hasChunk(at.getX()>>4,at.getZ()>>4))return false;
+                }
+                return true;
+            },400);
+        }
+        return initial?68:36;
+    }
 
     protected void visit(MasterSitePiece hall,int x,int y,int z,int vx,int vy,int vz,int grade){
         this.hall=hall;
@@ -21,6 +35,7 @@ abstract class SchoolGallery extends BuildingGallery {
         vault=new BlockPos(vx,vy,vz);
         Direction facing=hall.getOrientation();
         var court=new SchoolCourtPiece(BlockPos.ZERO,facing,hall.school(),grade);
+        client.runOnClient(mc->mc.options.broadcastOptions());
         mount(hall.school(),court,grade,Blocks.GRASS_BLOCK);
     }
 

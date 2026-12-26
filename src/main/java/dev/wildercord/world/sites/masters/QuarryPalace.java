@@ -79,6 +79,7 @@ final class QuarryPalace extends GreatCourt {
         for(int i=0;i<=1;i++){
             int x=s*(40+i*13),z=-30+i*11;
             int h=10+i*22;
+            plinth(x,z+3,6,5,-5,1,STONE);
             for(int a=-2;a<=2;a++){
                 int v=z+Math.abs(a);
                 p.post(x+a,-8,v,h,a==0?STAINED_GLASS.lightBlue():STAINED_GLASS.cyan());
@@ -165,6 +166,7 @@ final class QuarryPalace extends GreatCourt {
 
     private void arcade(int x,int floor,int z,int h,int r){
         Block rock=stone.wall(),light=iron?SHROOMLIGHT:GLOW,edge=iron?BRASS:PALE;
+        plinth(x,z,r+2,r+2,floor,1,rock);
         pier(p,x,floor,z,r,h,rock,iron?POST:GREY,edge);
         for(int y=h;y>floor+6;y-=14){
             p.frame(x-r-1,y,z-r-1,x+r+1,z+r+1,edge);

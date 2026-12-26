@@ -14,7 +14,8 @@ public final class QuarryGalleryTest extends SchoolGallery {
             view("court",0,2.62,-17,0,10,0);
             view("pit",0,2.62,-5,0,-1,1);
             view("machine",16,66,-62,0,79,-5);
-            view("landing",-12,4,-22,-19,10,-34);
+            view("landing",-18,14,-26,-24,14,-36);
+            view("witness",0,31,-107,0,46,-5);
             time(12900);
             view("evening",-30,23,-101,0,41,0);
             time(14000);

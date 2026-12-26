@@ -23,7 +23,7 @@ final class StoneAncestor {
 
     static void statue(Stonework p){
         oval(p,0,51,34,40,32,22,STONE_BRICKS,HAIR,TUFF_BRICKS);
-        oval(p,0,83,26,12,16,11,GREY,BASALT,PALE);
+        oval(p,0,83,20,12,16,13,GREY,BASALT,PALE);
         for(int s:SIDES){
             oval(p,27*s,69,27,17,17,18,STONE_BRICKS,TUFF_BRICKS,GREY);
             for(int j=0;j<=2;j++){
@@ -32,7 +32,7 @@ final class StoneAncestor {
             }
             // An arm is the buttress. The far sleeve disappears behind the prayer beads.
             sweep(p,STONE_BRICKS,TUFF_BRICKS,GREY,new int[]{s*31,70,22,12},new int[]{s*42,53,5,10});
-            int y=s==1?74:65;
+            int y=s==1?68:59;
             sweep(p,GREY,BASALT,STONE,new int[]{s*42,53,5,10},new int[]{s*32,57,-2,8},
                 new int[]{s*17,y-4,-8,6},new int[]{s*6,y,-13,5});
             for(int j=0;j<3;j++){
@@ -53,7 +53,7 @@ final class StoneAncestor {
             globe(p,x,y,z,3,i%2==0?BASALT:HAIR,NIGHT,GREY);
             p.put(x,y,z-3,i%4==0?GLAZE:IRON);
         }
-        face(p);
+        face(p.at(0,1,-9,NORTH));
         blade(p);
     }
 
@@ -109,7 +109,7 @@ final class StoneAncestor {
     }
 
     private static void blade(Stonework p){
-        for(int y=24;y<=55;y++){
+        for(int y=24;y<=49;y++){
             int half=Math.min(5,(y-24)/2);
             for(int x=-half;x<=half;x++){
                 int u=Math.abs(x),d=half-u;
@@ -119,6 +119,7 @@ final class StoneAncestor {
                 if(u==2 && y>32 && y%7<=2)p.put(x,y,-16,BRONZE);
             }
         }
+        p=p.at(0,-6,0,NORTH);
         p.box(-2,54,-15,2,81,-11,BASALT);
         p.box(-13,52,-16,13,56,-10,GREY);
         for(int s:SIDES){
