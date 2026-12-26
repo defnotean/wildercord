@@ -299,7 +299,7 @@ public final class FolkPortrait {
                 var hit=v.getData(HOOK);
                 if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,s.t,s.weight,hit,unit,light);
             }
-            LaneHands.draw(v,stack,collector,mesh,base,age,action,s.t,s.weight);
+            LaneHands.draw(v,stack,collector,mesh,base,age,action,s.t,s.weight,v.scale*s.scale);
             if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,s.t,s.weight,
                 s.age,v.distanceToCameraSq,light,overlay);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),

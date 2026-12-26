@@ -20,7 +20,7 @@ import static java.lang.Math.*;
 
 /** One wrist carries the weight of a kettle or a lamp. The goods pass
  * between two palms. Measure both hands in the same sample as the mesh. */
-public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
+public record LaneHands(Act pose,String motion,float sec,float mix,int tone,ParcelPass pass) {
     private static final Identifier WHITE=Wildercord.id("textures/entity/aura/haze.png");
     private static final RenderStateDataKey<LaneHands> KIT=RenderStateDataKey.create(()->"wildercord:street_goods");
 
@@ -67,19 +67,29 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
             seconds=state.walkAnimationPos*.16F;
             weight=min(.985F,weight);
         }
-        var f=new LaneHands(key,clip,seconds,weight,craft(data).ordinal());
+        ParcelPass pass=null;
+        if((key==HANDOFF || key==COLLECT) && state.distanceToCameraSq<32*32){
+            var others=person.level().getEntitiesOfClass(OathholdCitizen.class,person.getBoundingBox().inflate(3));
+            for(var other:others){
+                long cue=other.walkAbout();
+                if(other==person || act(cue)!=CHAT || seller(data)==seller(cue) || begin(data)!=begin(cue)
+                      || craft(data)!=craft(cue) || other.distanceToSqr(person)>8.7)continue;
+                var offset=other.getPosition(part).subtract(person.getPosition(part));
+                pass=ParcelPass.meet(offset.x,offset.y,offset.z,state.bodyRot,seconds);
+                break;
+            }
+        }
+        var f=new LaneHands(key,clip,seconds,weight,craft(data).ordinal(),pass);
         state.setData(KIT,f);
         return f;
     }
 
     public static void draw(LivingEntityRenderState view,PoseStack stack,SubmitNodeCollector out,
-                            BedrockGeoRig mesh,String base,float time,String action,float sec,float weight){
+                            BedrockGeoRig mesh,String base,float time,String action,float sec,float weight,float bodyScale){
         var f=view.getData(KIT);
         if(f==null || view.distanceToCameraSq>30*30)return;
         if(switch(f.pose){
-            case WATER,LIGHT,LOAF,PARCEL,READ,SIP,BREAK->false;
-            case HANDOFF->f.sec>=1.2F;
-            case COLLECT->f.sec<1.2F;
+            case WATER,LIGHT,LOAF,PARCEL,READ,SIP,BREAK,HANDOFF,COLLECT->false;
             default->true;
         })return;
         Matrix4f a=mesh.socket("grip_right",base,time,action,sec,weight);
@@ -90,9 +100,25 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone) {
             turn=atan2(b.m32()-z,x-b.m30());
             x=.5*(x+b.m30());y=.5*(y+b.m31());z=.5*(z+b.m32());
         }
+        double unit=bodyScale/16.,size=16;
+        if(f.pass!=null){
+            var pass=f.pass;
+            double lean=pass.lean(y*unit,z*unit);
+            stack.mulPose(new Matrix4f().rotationX((float)-lean));
+            // Ease into both palms. Express the common endpoint in the
+            // leaning frame of each actor, cancelling differences in
+            // body scale, arm length and facing through the transfer.
+            x=pass.pull(x,pass.right()/unit);
+            y=pass.pull(y,(pass.height()*cos(lean)+pass.forward()*sin(lean)-.057)/unit);
+            z=pass.pull(z,(pass.height()*sin(lean)-pass.forward()*cos(lean)+.113)/unit);
+            turn*=1-pass.weight();
+            bank*=1-pass.weight();
+            size=pass.pull(16,1/unit);
+            if((f.pose==HANDOFF)==(f.sec>=1.2F))return;
+        }else if(f.pose==HANDOFF && f.sec>=1.2F || f.pose==COLLECT && f.sec<1.2F)return;
         stack.pushPose();
         stack.translate(x,y,z);
-        stack.scale(16,16,16);
+        stack.scale((float)size,(float)size,(float)size);
         stack.mulPose(new Matrix4f().rotationY((float)turn).rotateZ((float)bank));
         double swing=view.walkAnimationSpeed*sin(view.walkAnimationPos*.98);
         int light=view.lightCoords;
