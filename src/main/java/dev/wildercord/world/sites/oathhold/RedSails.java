@@ -38,6 +38,7 @@ final class RedSails {
         p.rib(30,14,0,50,24,0,LACQUER);
         lantern(p,50,22,0,3);
         for(int s:SIDES){
+            p.along(39,14,Math.min(0,s*5),Math.max(0,s*5),NIGHT);
             p.rib(39,14,5*s,47,20,s*3,NIGHT);
             p.rib(39,15,5*s,47,21,s*3,LACQUER);
             lantern(p,47,19,s*3,3);
@@ -53,7 +54,7 @@ final class RedSails {
                 int z=(1+width(f,x))*s;
                 if((x/3)%2==0)p.put(x,1,z,LACQUER);
                 p.put(x,2,z,RED);
-                if(Math.abs(x)<17)continue;
+                if(Math.abs(x)<18)continue;
                 int y=x<0?11:9;
                 p.put(x,y,z,LACQUER);
                 if(x%4==0)p.post(x,y,z,y+2,LACQUER);

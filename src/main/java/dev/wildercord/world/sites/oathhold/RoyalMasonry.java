@@ -159,8 +159,13 @@ final class RoyalMasonry {
     static void needle(Stonework p,int x,int y,int z,int r,int h,Block tile,Block edge){
         // A slight bell at the eaves, then a much steeper taper.
         base(p,x,y,z,r,r,r/2,DARK);
+        int last=r;
         for(int j=1;j<=h;j++){
             int w=Math.max(0,(int)Math.round((r-.42)*Math.pow(1-j/(double)h,1.31)));
+            // Bed the next course on the inside of the last. With
+            // a short, steep cap two diameters may be skipped at once.
+            for(int k=w;k<last;k++)octagon(p,x,y+j-1,z,k,1,tile);
+            last=w;
             if(w==0){p.put(x,y+j,z,edge);continue;}
             octagon(p,x,y+j,z,w,1,j==1?edge:tile);
             for(int s:SIDES){

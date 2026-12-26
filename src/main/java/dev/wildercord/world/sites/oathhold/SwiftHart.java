@@ -52,6 +52,7 @@ final class SwiftHart {
             p.post(-39,16,i,21,i%3==0?WHITE:WATERGLASS);
         p.post(-40,14,0,28,WHITE);
         flag(p,-40,28,13,3,TEAL,WHITE);
+        p.along(-41,27,0,1,WHITE);
         p.box(-38,15,-4,-37,15,4,BIRCH_PLANKS);
         for(int s:SIDES){
             p.put(-37,16,4*s,SEA_LANTERN);

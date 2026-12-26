@@ -89,9 +89,14 @@ final class StarCaravel {
             q.post(3,1,7,6,OAK);
             q.put(3,5,8,LIT);
         }
+        octagon(p,0,7,0,8,1,BOARD);
+        octagon(p,0,8,0,8,1,OAK);
+        int last=9;
         for(int i=0;i<10;i++){
             int r=round(9*Math.sqrt(1-i*i/100.0));
             octagon(p,0,8+i,0,r,1,i==0?GOLD:TEAL);
+            for(int j=r;j<last;j++)octagon(p,0,7+i,0,j,1,TEAL);
+            last=r;
             for(int s:SIDES){
                 p.put(r*s,8+i,0,MINT);
                 p.put(0,8+i,r*s,MINT);

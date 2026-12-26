@@ -39,15 +39,15 @@ enum TurningGlass {
 
     Transformation lens(long ticks){
         float angle=(float)((slot*.25+tower.turn*Math.floorMod(ticks,period())/(double)period())*Math.TAU);
-        float width=bright?4.65F:5.7F;
+        float width=bright?6.5F:6.9F;
         var turn=new Quaternionf().rotationY(angle);
         var base=turn.transform(new Vector3f(-width/2,-3.43F,5.1F));
         return new Transformation(base,turn,new Vector3f(width,7.86F,.52F),new Quaternionf());
     }
 
     private Block tile(){
-        if(bright)return tower==WEST?Blocks.SHROOMLIGHT:Blocks.SEA_LANTERN;
-        return tower==WEST?Blocks.CUT_COPPER.waxed().exposed():Blocks.DARK_PRISMARINE;
+        if(bright)return tower==WEST?Blocks.OCHRE_FROGLIGHT:Blocks.SEA_LANTERN;
+        return tower==WEST?Blocks.POLISHED_BLACKSTONE_BRICKS:Blocks.DARK_PRISMARINE;
     }
 
     static void place(OathholdCanvas c,HarborSignal l){

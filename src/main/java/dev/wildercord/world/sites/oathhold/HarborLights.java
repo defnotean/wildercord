@@ -100,15 +100,14 @@ final class HarborLights {
                 q.across(-5,y-1,r+1,5,WHITE);
                 q.across(-5,y+13,r+1,5,MID);
             }
-            if(face!=SOUTH){
-                q.along(0,h-4,9,16,DARK_OAK_LOG);
-                banner(q,0,h-5,16,4,amber?26:15,stripe);
-            }
+            q.along(0,h-4,9,16,DARK_OAK_LOG);
+            banner(q,0,h-5,16,4,amber?26:15,stripe);
         }
         for(int y=10;y<h;y+=9){
             int k=(y-1)/9;
             var q=p.facade(0,y,0,FACES[k%4]);
             q.post(0,-4,3,4,OAK);
+            q.put(0,0,1,OAK);
             q.put(0,0,2,GOLD);
             q.put(0,0,4,LIT);
         }
@@ -129,10 +128,38 @@ final class HarborLights {
             p.put(3*s,2,3*j,j==1?CRAFTING_TABLE:s>0?COPPER:BARREL);
             p.put(3*s,3,3*j,j==1?LANTERN:POTTED_FERN);
         }
-        p.post(0,8,0,h-1,IRON_CHAIN);
+        riprap(p);
+        p.post(0,8,0,h-1,OAK);
+        for(int y=10;y<h;y+=9)p.put(0,y,0,BRASS);
         p.put(0,7,0,LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
         gallery(p,h,trim,amber);
         stairs(p,l.flights);
+    }
+
+    private static void riprap(Stonework p){
+        for(Direction d:FACES){
+            var q=p.facade(0,0,0,d);
+            for(int s:SIDES){
+                for(int i=6;i<=13;i++){
+                    int edge=19-(i-6)/2+Math.floorMod(i+d.ordinal(),3)-1;
+                    for(int z=13;z<=edge;z++){
+                        int seed=i*117+31*z+5*s+9*d.ordinal();
+                        int h=Math.max(-1,17-z+Math.floorMod(seed,5)/2-i/5);
+                        q.post(s*i,-7,z,h-1,seed%3==0?MOSSY_COBBLESTONE:TUFF);
+                        q.put(s*i,h,z,switch(Math.floorMod(seed,7)){
+                            case 0->COBBLESTONE;
+                            case 1,2->ANDESITE;
+                            case 3->MOSSY_STONE_BRICKS;
+                            default->LOW;
+                        });
+                        if(h>0 && seed%11==0)q.leaf(s*i,h+1,z,AZALEA_LEAVES);
+                    }
+                }
+                q.rib(10*s,1,12,9*s,17,9,LOW);
+                q.rib(11*s,1,12,10*s,14,9,PALE);
+                q.put(11*s,5,12,SEA_LANTERN);
+            }
+        }
     }
 
     private static int radius(int y){return y<20?13:y<38?12:y<56?11:10;}
@@ -165,11 +192,11 @@ final class HarborLights {
         base(p,0,h+11,0,10,10,5,tile);
         octagon(p,0,h+12,0,10,1,DARK_OAK_FENCE);
         for(int y=12;y<=21;y++){
-            octagon(p,0,h+y,0,8,1,y==12 || y==21?BRASS:amber?HONEY:WATERGLASS);
+            octagon(p,0,h+y,0,8,1,y==12 || y==21?BRASS:GLASS);
             base(p,0,h+y,0,3,3,2,amber?LIT:SEA_LANTERN);
             for(Direction d:FACES){
                 var q=p.facade(0,h+y,0,d);
-                q.put(0,0,8,OAK);
+                if(y==12 || y==21)q.put(0,0,8,OAK);
                 for(int s:SIDES){
                     q.put(s*4,0,8,BRASS);
                     q.put(s*6,0,6,STRIPPED_SPRUCE_LOG);
@@ -183,6 +210,10 @@ final class HarborLights {
         for(int i=0;i<10;i++){
             int r=(int)Math.round(10*Math.sqrt(1-i*i/100.0));
             octagon(p,0,h+24+i,0,r,1,tile);
+            if(i>0){
+                int prev=(int)Math.round(10*Math.sqrt(1-(i-1)*(i-1)/100.0));
+                for(int j=r;j<prev;j++)octagon(p,0,h+23+i,0,j,1,tile);
+            }
             for(int s:SIDES){
                 p.put(s*r,h+24+i,0,MINT);
                 p.put(0,h+24+i,s*r,MINT);
@@ -193,6 +224,7 @@ final class HarborLights {
         p.box(-1,h+36,-1,1,h+38,1,amber?LIT:SEA_LANTERN);
         base(p,0,h+39,0,3,3,1,tile);
         needle(p,0,h+39,0,3,6,tile,GOLD);
+        p.post(0,h+39,0,h+45,GOLD);
         mast(p,0,h+46,0,5,true);
     }
 
