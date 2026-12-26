@@ -149,6 +149,7 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(3, new PennyRow.Attend(this));
 		goalSelector.addGoal(3, new OrderSeat.Watch(this));
 		goalSelector.addGoal(3, new Maying.Supper(this));
+		goalSelector.addGoal(3, new Maying.Call(this));
 		windowShift = new LaneShift(this);
 		goalSelector.addGoal(3, windowShift);
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));

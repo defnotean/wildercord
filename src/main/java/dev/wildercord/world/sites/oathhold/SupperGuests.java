@@ -7,7 +7,7 @@ import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype
 final class SupperGuests {
     private SupperGuests(){}
     static final List<PlannedSpawn> ALL=List.of(
-        new PlannedSpawn(0,7,669,TOWNSFOLK,2,0),
+        new PlannedSpawn(0,8,670,TOWNSFOLK,2,0),
         new PlannedSpawn(-7,7,668,JEWELER_BANKER,2,-18),
         new PlannedSpawn(7,7,668,PRIEST_CLERIC,3,26),
         new PlannedSpawn(-14,7,669,SCHOLAR_SCRIBE,3,-90),

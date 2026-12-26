@@ -20,6 +20,8 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
         if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
             return new Page(Component.literal("Later. Someone's coming."),0);
+        if(who()==DawnWitness.LOU && n==4)return SixWages.consent(visitor);
+        if(who()==DawnWitness.NESSA && n>=4 && n<=9)return SixWages.hearing(visitor,n);
         return speak(n,history,Daybreak.pages(visitor));
     }
     private Page speak(int n,VisitorBook history,int bits){
@@ -34,9 +36,28 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case SEN->(last&2)!=0?"She finished drawing the peach tree. "+first:"I moved the beds together. "+first;
             case NESSA->(last&1)!=0?"Kit says you saw the signal. "+first:"I got the key. "+first;
             case PIP->"Did you get the hang of it? "+first;
+            case LOU->(last&1)!=0?"I found the other button. "+first:"I told Len about you. "+first;
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
-        return new Page(Component.literal(greeting),0,ask(w.ask1,1),ask(w.ask2,2),ask("Can I help?",3));
+        boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
+        if(paid)greeting=switch(w){
+            case KIT->"She's got enough for the lessons! I didn't tell her I can swim. She's been saving up all winter to take me.";
+            case JO->"Would you believe it? I thought the seventh passenger was just somebody's coat. Then that little paw poked out. He wasn't even as big as the inkpot.";
+            case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";
+            case CAL->"She handed me my letters just after the hearing. I sat down beside her and opened them one by one. Imagine having to read your own apologies out loud.";
+            case PIP->aloud?"Can you spot the extra turn? That's for Len and Lou. Lou's tried it four times already.":"We've given each boat its own step. You can guess the one where you nearly fall in.";
+            case FER->aloud?"Fifty handkerchiefs on washing day. All green. I hope he can see them from the tower.":"We saved you a chair. "+first;
+            case LOU->aloud?"I heard my name from the end of the street. I've been finding green thread in the letter box ever since.":"Thank you for leaving us our own story. Len's been practising it on me over breakfast.";
+            case NESSA->aloud?first:"Did you see Kit? He sat by the foot of the stairs the whole time, counting on his fingers along with me.";
+        };
+        Choice help=ask("Can I help?",3);
+        if((bits&Daybreak.PROOF)!=0){
+            if(w==DawnWitness.NESSA)help=ask(paid?"What happened after that?":(bits&Daybreak.CLAIM)==0?
+                "I brought Cal's impression.":(bits&Daybreak.STAMP)==0?"Read the claim again.":"Six hours. They owe you.",4);
+            if(w==DawnWitness.LOU && !paid)help=ask((bits&Daybreak.CONSENT)==0?
+                "May we tell Len's story?":"Can I see his reply again?",4);
+        }
+        return new Page(Component.literal(greeting),0,ask(w.ask1,1),ask(w.ask2,2),help);
     }
 }

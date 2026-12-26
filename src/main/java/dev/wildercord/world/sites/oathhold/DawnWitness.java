@@ -39,7 +39,7 @@ public enum DawnWitness {
         "Did you ever say sorry?",
         "Oh yes. I wrote three times. When I asked why she didn't reply, she told me the envelopes carried the court seal. She'd been afraid to open them.",
         "Read the marks Sen found, then lay the three stamps down in that order. You can read them again at my desk.",Daybreak.PROOF),
-    NESSA(0,7,669,TOWNSFOLK,"Nessa Plover","Keeper of the bells","The Exchange balcony",
+    NESSA(0,8,670,TOWNSFOLK,"Nessa Plover","Keeper of the bells","The Exchange balcony",
         "I wish they'd stop putting me on this box. It's all right if I look over your shoulder. Tell me what's for dinner.",
         "Do you know what the first sound was after they read my name? My brother sneezed. I knew exactly where he was.",
         "Why did you ring so early?",
@@ -62,7 +62,15 @@ public enum DawnWitness {
         "They've been asking for witnesses. I was on the roof of the laundry, tying a flour sack to a stick. They got me down in my nightshirt. I didn't know what you wore to give evidence.",
         "Where did the dance come from?",
         "The rope ferry. Two men on the towpath would have to let go one at a time to pass a tree. If you hold on too long you get a mouthful of bark.",
-        "See the brass sun? The bell girl is waiting there. Go up either set of steps.",Daybreak.PAID);
+        "See the brass sun? The bell girl is waiting there. Go up either set of steps.",Daybreak.PAID),
+    LOU(-88,1,584,CLOTHIER_TAILOR,"Lou Marden","Ladies' maid","The silk house",
+        "People come here for wedding dresses. The room smells of violets. Someone always cries before ten. This morning it was me.",
+        "He tried on the coat again. The sleeves have shrunk up to here. I can't get rid of it now, can I?",
+        "Is that Len's coat?",
+        "His mother did the lining. I did the green letters to match her eyes. He asked if I'd put my name next to his, to save him having to tell me how he felt.",
+        "Why keep the list?",
+        "Len heard them read his own name before he got back to the lamp. For a moment he was quite certain he was dead. Then he was furious. He took the page away.",
+        "Read what he left by the samples. If you have the page from the abbey, I'll let you have his signed reply.",Daybreak.CONSENT);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -72,13 +80,13 @@ public enum DawnWitness {
     public float scale(){
         return switch(this){
             case KIT->.749F;case JO->.941F;case SEN->.887F;case CAL->.977F;
-            case NESSA->.852F;case PIP->.893F;case FER->.93F;
+            case NESSA->.852F;case LOU->.918F;case PIP->.893F;case FER->.93F;
         };
     }
     public float seconds(){
         return switch(this){
             case KIT->4.781F;case JO->6.217F;case SEN->5.562F;case CAL->6.843F;
-            case NESSA->5.298F;case PIP,FER->4.03F;
+            case NESSA->5.298F;case LOU->6.114F;case PIP,FER->4.03F;
         };
     }
     final int x,y,z;

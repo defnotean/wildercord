@@ -809,6 +809,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FirstLightWalkTest"]
   },
+  "names-at-dawn": {
+    "description": "Cross the docks and abbey to the mint, ask Lou for permission to read her lining and see the result after visiting again.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.NamesAtDawnTest"]
+  },
+  "count-the-boats": {
+    "description": "Visit the same hearing without the signed coat and leave the names private.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CountTheBoatsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

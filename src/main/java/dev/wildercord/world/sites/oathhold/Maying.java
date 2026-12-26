@@ -49,6 +49,32 @@ public record Maying(int side,int place) {
         return new Mark(x,z,(float)(in+turn+glance));
     }
 
+    static final class Call extends Goal {
+        private final OathholdCitizen mob;
+        Call(OathholdCitizen mob){
+            this.mob=mob;
+            setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
+        }
+        @Override public boolean canUse(){
+            return mob.witness==DawnWitness.NESSA && mob.freeForWork()
+                && mob.level().getBlockState(mob.workplace().below()).is(Blocks.GOLD_BLOCK);
+        }
+        @Override public void tick(){
+            var stage=Vec3.atBottomCenterOf(mob.workplace());
+            if(mob.position().distanceToSqr(stage)>.42){
+                if(mob.getNavigation().isDone() || mob.tickCount%23==0)
+                    mob.getNavigation().moveTo(stage.x,stage.y,stage.z,.47);
+            }else{
+                mob.getNavigation().stop();
+                double sway=sin((mob.level().getGameTime()%440)*PI/220);
+                mob.getLookControl().setLookAt(stage.x+sway*6,stage.y-3.6,stage.z+14,11,12);
+                mob.setYRot(Mth.rotLerp(.29F,mob.getYRot(),(float)(-14*sway)));
+                mob.setYBodyRot(mob.getYRot());
+            }
+        }
+        @Override public void stop(){mob.getNavigation().stop();}
+    }
+
     static final class Supper extends Goal {
         private final OathholdCitizen mob;
         private @Nullable OathholdCitizen partner;

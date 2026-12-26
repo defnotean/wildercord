@@ -208,6 +208,7 @@ public final class OathholdLaw {
                     (state.is(Blocks.CHISELED_QUARTZ_BLOCK) || state.is(Blocks.GILDED_BLACKSTONE))) {
                 var result = AbbeyLinen.use(server,pos);
                 if (result == InteractionResult.PASS) result = Daybreak.harbor(server,pos);
+                if (result == InteractionResult.PASS) result = SixWages.transfer(server,pos);
                 if (result != InteractionResult.PASS) return result;
             }
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.FLETCHING_TABLE)) {

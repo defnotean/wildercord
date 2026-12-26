@@ -37,6 +37,7 @@ final class FirstLight {
     private static void square(Stonework p){
         hall(p);
         sun(p);
+        dais(p);
         for(int s:SIDES){
             supper(p,s);
             outside(p,s);
@@ -122,8 +123,47 @@ final class FirstLight {
             p.put(7*s,7,666,CHISELED_BOOKSHELF);
         }
         p.put(0,5,668,SEA_LANTERN);
-        p.put(0,8,671,AIR);
-        p.put(0,7,671,DARK_OAK_FENCE);
+    }
+
+    private static void dais(Stonework p){
+        // A low red landing puts the speaker above the garland.
+        // Approach from the back or either side without jumping.
+        p.box(-3,7,669,3,7,671,RED);
+        p.across(-3,7,671,3,WINE);
+        for(int x=-3;x<=3;x++){
+            p.stair(x,7,668,BRICK_STAIRS,SOUTH);
+            p.put(x,8,671,DARK_OAK_SLAB);
+        }
+        for(int s:SIDES){
+            for(int z=669;z<=671;z++)p.stair(s*4,7,z,BRICK_STAIRS,s<0?EAST:WEST);
+            p.put(s*3,8,671,CHISELED_QUARTZ_BLOCK);
+            p.put(s*3,9,671,LANTERN);
+            p.put(s*4,8,671,DARK_OAK_FENCE);
+            for(int k:new int[]{7,12}){
+                int x=k*s;
+                p.post(x,1,671,3,WOOD);
+                p.put(x,2,671,CHISELED_QUARTZ_BLOCK);
+                p.put(x,1,672,BRICKS);
+                p.put(x,2,672,POTTED_AZALEA);
+                p.post(x,1,665,3,CHISELED_QUARTZ_BLOCK);
+            }
+            for(int j=6;j<15;j++){
+                p.put(s*j,1,671,MID);
+                p.put(s*j,4,671,j%5==0?BRASS:WOOD);
+            }
+            p.put(5*s,1,672,PALE);
+            p.put(5*s,2,672,POTTED_FLOWERING_AZALEA);
+            // Let the two long red standards fall in front of the rays.
+            for(int i=-1;i<=1;i++){
+                int u=12*s+i;
+                p.post(u,9,666,14,RED);
+                p.put(u,9,666,BRASS);
+            }
+            p.post(12*s,10,666,13,GOLD);
+            p.across(12*s-1,12,666,12*s+1,GOLD);
+            p.put(12*s,12,666,LIT);
+        }
+        p.put(0,7,670,GOLD);
     }
 
     private static void sun(Stonework p){

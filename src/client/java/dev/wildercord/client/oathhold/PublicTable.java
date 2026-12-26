@@ -307,6 +307,53 @@ public final class PublicTable {
         d.pop();
     }
 
+    private static void reckoning(FairPaint d,double t,boolean open){
+        // The cloth is turned inside out for the quiet reading.
+        // Only the silhouettes of seven boats show through.
+        for(int side:SIDES){
+            d.push(side*12,12.32,-1.175);
+            for(int i=-1;i<=1;i++){
+                double x=i*.915;
+                d.box(x,0,0,.935,4.057-.396*abs(i),.079,
+                    i==0?(open?0x087052:BLUE):open?0x074b42:DEEP);
+                d.box(x,-2.022+.173*abs(i),.054,.95,.175,.102,GOLD);
+            }
+            if(open){
+                d.push(0,.076,.108).lean(.631);
+                d.box(0,0,0,.317,3.316,.094,WAX);
+                d.pop();
+                d.push(0,.321,.144).lean(-.631);
+                d.box(0,0,0,.316,3.13,.085,WAX);
+                d.pop();
+                d.push(0,.284,.217);
+                sun(d,.864,8);
+                d.pop();
+            }else{
+                d.box(0,.462,.13,.093,2.874,.113,GOLD);
+                d.box(0,-.99,.135,1.927,.188,.089,GOLD);
+                d.box(0,-1.214,.123,1.492,.318,.097,COPPER);
+                for(int i=0;i<5;i++){
+                    double w=.873-.147*i;
+                    d.box(.063+.5*w,-.621+.435*i,.094,w,.442,.089,WAX);
+                    d.box(-.089-.439*w,-.661+.345*i,.12,w*.877,.352,.087,GOLD);
+                }
+            }
+            d.pop();
+        }
+        for(int k=-3;k<=3;k++){
+            d.push(k*1.153,6.342,4.817).lean(.037*sin(t*.082+k*.617));
+            d.box(0,0,0,.838,.114,.123,open?0x238263:0x3747ba);
+            d.box(0,-.096,0,.604,.111,.137,GOLD);
+            d.box(-.017,.286,0,.038,.491,.104,OXIDE);
+            for(int i=0;i<4;i++){
+                double w=.287-i*.061;
+                d.box(w*.55,.119+.113*i,0,w,.119,.102,WAX);
+                d.box(-w*.54-.044,.123+.094*i,.018,w*.831,.103,.103,GOLD);
+            }
+            d.pop();
+        }
+    }
+
     private static void rostrum(FairPaint d,double t,int pages){
         d.push(0,9.211,-.432);
         for(int i=0;i<=32;i++){
@@ -328,6 +375,14 @@ public final class PublicTable {
             }
         }
         d.box(0,-.164,0,16.35,.406,.151,OXIDE);
+        // Raised gold buttons and pleated velvet run behind the reader.
+        for(int k=-23;k<=23;k++){
+            d.push(k*.348,-.73,.018);
+            d.box(0,0,.018,.352,1.312,.104,k%2==0?PORT:RED);
+            d.box(0,.055,.069,.261,.054,.069,WAX);
+            d.box(0,.055,.074,.061,.224,.059,GOLD);
+            d.pop();
+        }
         d.box(0,-.016,.061,16.59,.142,.136,GOLD);
         d.pop();
         for(int i=-15;i<=15;i++){
@@ -357,9 +412,10 @@ public final class PublicTable {
             d.pop();
         }
         if((pages&Daybreak.PAID)!=0){
+            reckoning(d,t,(pages&Daybreak.OPEN)!=0);
             // Six little paid hours, one for each hour lost in the ledger.
             for(int k=0;k<6;k++){
-                d.push((k-2.5)*1.448,7.4,3.62).yaw(.221*sin(t*.046+k));
+                d.push((k-2.5)*1.448,7.442,3.619).yaw(.221*sin(t*.046+k));
                 sun(d,.379,10);
                 d.pop();
             }

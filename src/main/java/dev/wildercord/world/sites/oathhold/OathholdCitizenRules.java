@@ -72,7 +72,7 @@ public final class OathholdCitizenRules {
 	static boolean feminine(String name) {
 		int split = name.indexOf(' ');
 		String first = split > 0 ? name.substring(0, split) : name;
-		if(name.equals("Sen Bellis") || name.equals("Blue Jo") || name.equals("Nessa Plover") || name.equals("Pip Venn"))return true;
+		if(name.equals("Sen Bellis") || name.equals("Blue Jo") || name.equals("Nessa Plover") || name.equals("Pip Venn") || name.equals("Lou Marden"))return true;
 		int seat = GIVEN_NAMES.indexOf(first);
 		return seat >= 26 && seat <= 50;
 	}

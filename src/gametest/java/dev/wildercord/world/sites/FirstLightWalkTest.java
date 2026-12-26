@@ -29,7 +29,7 @@ public final class FirstLightWalkTest extends ANewDay {
         check(total==31,"table guests "+total);
         for(int s:new int[]{-1,1}){
             for(int j=1;j<=6;j++)roads.steps((22-j)*s,j,668);
-            roads.steps(0,6,669);
+            roads.steps(0,7,669);
             book(s*12,7,667,3);
             roads.near(s*12,6,667);
             book(s*31,1,670,2);
@@ -83,20 +83,20 @@ public final class FirstLightWalkTest extends ANewDay {
         view("arrival",0,3.116,698,0,10,667);
         server(this::paving);
         view("road",1,2.55,676,1,3.2,645);
-        view("hearing",-22.3,2.954,672,0,9.612,668);
+        view("hearing",-27.156,3.722,675.492,-4,8.661,669);
         view("oven",32,2.761,673,33,2.325,667);
         view("cloth",-35,2.691,672,-34,2.457,667);
         view("orchard",17,4.093,682,29,3.744,687);
-        view("setting",7.2,4.333,684.64,10,3.197,686);
+        view("setting",7.219,4.948,684.284,10,3.197,685.172);
         view("fruit",-7.643,4.538,685,-10,3.246,685.597);
         view("garland",4,6.141,677,2,9.649,667);
         view("sun",0,10.276,681,0,12.864,665);
         view("banner",10.25,8.291,670,12,9.488,666);
-        view("table",0,9.28,670,0,2,689);
+        view("table",0,10.28,670,0,2,689);
         view("pass",0,4,659,0,3.981,684);
         view("gather",48,28,696,2,5.214,677);
         view("sunset",-27,23,710,0,22,591);
-        view("near",0,8.8,670,0,9,668);
+        view("near",0,10.14,675,0,8.915,670);
         witness("Nessa Plover","nessa",0);
         time(12473);
         view("cornice",2.78,4.14,693,6.81,5,685);
@@ -113,7 +113,7 @@ public final class FirstLightWalkTest extends ANewDay {
         sample(159,true);
         view("double",1,2.351,689,0,1.981,685);
         witness("Fer Latch","fer",0);
-        view("supper",5.65,4.28,685,10,3.48,686);
+        view("supper",6.91,4.634,681.38,10,3.227,683.68);
         view("pudding",8.259,4.369,692.936,10,3.18,692);
         view("crowd",-4.179,3.591,695,0,4.3,680);
         view("lantern",0,3.434,698,0,9.792,667);

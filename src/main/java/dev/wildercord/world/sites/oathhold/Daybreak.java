@@ -31,9 +31,12 @@ public final class Daybreak {
             b->b.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.targetOnly()));
         static final AttachmentType<Long> SCRATCH=AttachmentRegistry.create(Wildercord.id("rusk"),
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
+        static final AttachmentType<Long> STRIKE=AttachmentRegistry.create(Wildercord.id("mint_blow"),
+            b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
     public static final int CALL=4,WAKE=8,PATCH=16,FLEECE=32,MEND=64,PROOF=512,PAID=1024;
+    public static final int CLAIM=2048,CONSENT=4096,STAMP=8192,OPEN=16384;
     public static final int BEAT=54,PAUSE=87,TURN=BEAT*4+PAUSE;
     private static final int[] SIGNS={0,2,0,1};
     private static final String[] LABEL={"Left","Both","Right"};
@@ -48,6 +51,8 @@ public final class Daybreak {
     );
     static void init(){Data.init();AbbeyLinen.init();}
     public static long wag(Player p){return p.getAttachedOrElse(Data.SCRATCH,-8192L);}
+    public static long struck(Player p){return p.getAttachedOrElse(Data.STRIKE,-8192L);}
+    static void setStrike(ServerPlayer p){p.setAttached(Data.STRIKE,p.level().getGameTime());}
     public static int pages(Player p){return p.getAttachedOrElse(Data.BOOK,0);}
     static void write(ServerPlayer p,int bits){p.setAttached(Data.BOOK,bits);}
     public static int shown(long time){
@@ -70,6 +75,15 @@ public final class Daybreak {
         if((book&PATCH)==0)return "Across the pier from the lanterns, touch the stone paw beneath the black dog.";
         if((book&MEND)==0)return "Take one white wool to the gold sewing basket at Sen's winter garden, east of the abbey. There's a spare by the wash pool.";
         if((book&PROOF)==0)return "Across the abbey to Brother Cal. Press wave, bell, blanket with an empty hand on the three brass stamps.";
+        if((book&PAID)!=0)return (book&OPEN)!=0
+            ?"The six hours have been paid. Pip put Len's name in the dance. Catch up with the people who brought the boats home."
+            :"The six hours have been paid. Ask Jo about the seventh passenger. Only the boats have names in the book.";
+        if((book&CLAIM)!=0 && (book&STAMP)==0)
+            return "East of the Exchange clock. Go behind the mint counter, face west and touch the black stone under the press with an empty hand.";
+        if((book&STAMP)!=0){
+            if((book&CONSENT)==0)return "The money is ready. Ask Lou at the silk house west of the clock if you can read Len's name, or take the quiet way with Nessa on the balcony.";
+            return "Len signed the green silk. Take the six hours to Nessa on the balcony above the supper.";
+        }
         return "The Exchange clock, south of the city. Climb either stair beside the supper tables. Show Nessa the proof beneath the gold sun.";
     }
     static int trail(ServerPlayer p){
@@ -79,8 +93,13 @@ public final class Daybreak {
         if(city!=null){
             int bits=pages(p);
             int x=(bits&CALL)==0?760:(bits&WAKE)==0?920:(bits&PATCH)==0?923:(bits&MEND)==0?87:(bits&PROOF)==0?-87:0;
-            int z=(bits&CALL)==0?-4:(bits&WAKE)==0?-5:(bits&PATCH)==0?4:(bits&MEND)==0?-576:(bits&PROOF)==0?-584:669;
-            place="  ("+(x+city.originX())+", "+(z+city.originZ())+")";
+            int z=(bits&CALL)==0?-4:(bits&WAKE)==0?-5:(bits&PATCH)==0?4:(bits&MEND)==0?-576:(bits&PROOF)==0?-584:670;
+            if((bits&CLAIM)!=0 && (bits&STAMP)==0){x=87;z=578;}
+            if((bits&STAMP)!=0 && (bits&(CONSENT|PAID))==0){
+                place="  Lou ("+(city.originX()-88)+", "+(city.originZ()+584)+")  Nessa";
+            }
+            if((bits&PAID)!=0){x=(bits&OPEN)!=0?-2:915;z=(bits&OPEN)!=0?685:3;}
+            place+="  ("+(x+city.originX())+", "+(z+city.originZ())+")";
         }
         say(p,"Buy Back the Morning   ·   "+note+place);
         return 1;

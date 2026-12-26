@@ -135,7 +135,7 @@ abstract class ANewDay extends FleetWalk {
     }
 
     protected void exchange(){
-        place("feast",-81,531,81,723,c->{
+        place("feast",-104,531,104,723,c->{
             OathholdOuterLandmarks.build(c);
             OathholdOuterWards.build(c);
             OathholdPopulation.build(c);
