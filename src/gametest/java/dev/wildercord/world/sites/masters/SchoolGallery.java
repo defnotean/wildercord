@@ -13,7 +13,7 @@ abstract class SchoolGallery extends BuildingGallery {
     @Override protected int spacing(){return 416;}
     @Override protected int fieldOfView(){return 69;}
     @Override protected int distance(){return 13;}
-    @Override protected int delay(boolean initial){return initial?96:38;}
+    @Override protected int delay(boolean initial){return initial?144:46;}
 
     protected void visit(MasterSitePiece hall,int x,int y,int z,int vx,int vy,int vz,int grade){
         this.hall=hall;
@@ -52,8 +52,9 @@ abstract class SchoolGallery extends BuildingGallery {
 
     protected void approach(){
         var court=(SchoolCourtPiece)piece;
-        view("front",10,18,-106,0,43,0);
-        view("road",0,court.approach()+2.62,-72,0,27,1);
+        view("near",2,5,-76,0,29,0);
+        view("front",7,21,-101,0,44,0);
+        view("road",0,court.approach()+2.62,-72,0,30,1);
         view("arrival",0,-3.38,-36,0,11,-9);
     }
 }

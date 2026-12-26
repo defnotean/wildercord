@@ -54,6 +54,7 @@ final class FurnacePalace extends GreatCourt {
             bannerTower(s*22,-27,4,26);
             flare(s*15,-38,-5,7);
             flare(s*23,-45,-6,5);
+            for(int k=0;k<3;k++)shroudedTree(s*(30+7*k),-47+k*3,-5+k,s);
             // A terraced pilgrimage walkway serves the elevated smithies.
             ascent(s);
         }
@@ -144,6 +145,7 @@ final class FurnacePalace extends GreatCourt {
         }
         for(int x=4;x<=6;x++)for(int z=0;z<=2;z++)
             p.post(x,23,z,46,x==5 && z==1?AIR:POLISHED_BASALT);
+        p.post(5,47,1,75,AIR);
     }
 
     private static void emberLamp(Stonework p,int x,int y,int z,int len){
@@ -294,7 +296,7 @@ final class FurnacePalace extends GreatCourt {
             p.post(25*side,1,23,48,IRON);
             p.along(25*side,48,-6,23,BRASS);
             tusk(side);
-            for(int i=0;i<3;i++)redGate(side,10+i,-56+i*9,14+i*3);
+            outerCourt(side);
             for(int i=0;i<4;i++){
                 int z=-36+i*12;
                 shroudedTree(side*(20+i%2*4),z,i==0?-4:1,side);
@@ -393,23 +395,37 @@ final class FurnacePalace extends GreatCourt {
         }
     }
 
-    private void redGate(int side,int radius,int z,int h){
-        int x=side*radius;
-        // Columns are on their own footings. Nothing touches the road.
-        plinth(x,z,2,2,-6,1,COAL);
-        p.box(x-1,-6,z,x+1,h,z+1,RED);
-        p.box(x-1,-6,z,x+1,-3,z+1,COAL);
-        p.post(x,-3,z-1,h-3,SCALE);
-        p.put(x,h-2,z-1,BRASS);
-        if(side>0)return;
-        p.across(-radius-2,h-3,z,radius+2,RED);
-        for(int u=-radius-4;u<=radius+4;u++){
-            int top=h+Math.max(0,Math.abs(u)-radius-2);
-            p.post(u,top-1,z,top,RED);
-            p.along(u,top+1,z-1,z+1,COAL);
+    private void outerCourt(int side){
+        // The torii line the road instead of screening the suspended sword.
+        int x=side*18;
+        plinth(x,-49,9,14,-7,3,COAL);
+        for(int k=0;k<3;k++){
+            int z=-57+8*k;
+            int h=5+k*2;
+            for(int s:SIDES){
+                int u=x+5*s;
+                p.box(u-1,-6,z,u+1,h,z+1,RED);
+                p.box(u-1,-6,z,u+1,-4,z+1,COAL);
+                p.post(u,-3,z-1,h-3,SCALE);
+                p.put(u,h-2,z-1,BRASS);
+                p.put(u,h-4,z-1,FIRE);
+                p.put(u,-3,z-1,CHISELED_POLISHED_BLACKSTONE);
+                p.put(u,-2,z-1,BRASS);
+                p.lamp(x+s*3,h-4,z,1,false);
+            }
+            for(int i=-8;i<=8;i++){
+                int top=h+Math.max(0,Math.abs(i)-6);
+                p.post(x+i,top-1,z,top,RED);
+                p.along(x+i,top+1,z-1,z+1,COAL);
+                p.stair(x+i,top+2,z-1,TILE,NORTH);
+                p.stair(x+i,top+2,z+1,TILE,SOUTH);
+                if(Math.abs(i)==8)p.put(x+i,top+2,z,BRASS);
+            }
+            p.across(x-6,h-3,z,x+6,RED);
+            p.post(x,h-2,z,h,BRASS);
+            p.put(x,h-1,z-1,GLOW);
         }
-        p.post(0,h-2,z,h,BRASS);
-        for(int s:SIDES)p.lamp(s*(radius-2),h-4,z,2,false);
+        for(int k=0;k<4;k++)shroudedTree(side*(31+k*5),-42+k*6,-5+k,side);
     }
 
     private void shroudedTree(int x,int z,int y,int s){

@@ -72,11 +72,11 @@ final class ForgePhoenix {
                 int v=(int)Math.round(y+j*dx/len);
                 int tilt=j/2;
                 Block b=j==width?NIGHT:j==-width?COAL:j>1?REDSTONE:SCALE;
-                if(j==0 && t<.82)b=t<.58?HOT:MAGMA_BLOCK;
+                if(j==0 && t<.89)b=t<.65?GLOW:HOT;
                 if(width<=1)b=COAL;
                 p.along(side*u,v,z+tilt-1,z+tilt+1,b);
                 if(j>0 && width>2)p.put(side*u,v,z+tilt-2,COAL);
-                if(j==-1 && t<.62)p.put(side*u,v,z+tilt-2,MAGMA_BLOCK);
+                if(j==-1 && t<.62)p.put(side*u,v,z+tilt-2,HOT);
             }
         }
     }
@@ -98,7 +98,7 @@ final class ForgePhoenix {
                 if(y<56 || y>85)b=COAL;
                 p.put(x,y,front,b);
                 if(a>2 && a<rx-1 && row==3)p.put(x,y,front-1,NIGHT);
-                if(a>0 && a==rx-1 && y<80)p.put(x,y,z+d,SCALE);
+                if(a>0 && y<80 && (a==rx-1 || row<2))p.put(x,y,z+d,row==0?HOT:SCALE);
             }
         }
         for(int s:SIDES)for(int i=0;i<6;i++){
@@ -144,7 +144,7 @@ final class ForgePhoenix {
             int z=-9+s*6;
             p.rib(0,104,z,10,101,z,SCALE);
             p.rib(5,101,z,9,100,z,AMBER);
-            p.put(7,100,z,HOT);
+            p.put(7,100,z,GLOW);
             p.put(8,100,z,HOT);
             p.put(8,101,z,OBSIDIAN);
             p.rib(2,103,z+s,9,102,z+s,COAL);

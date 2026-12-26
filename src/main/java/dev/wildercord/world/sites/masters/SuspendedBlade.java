@@ -68,24 +68,26 @@ final class SuspendedBlade {
         for(int x=-39;x<=35;x++)for(int y=55;y<=122;y++){
             int v=y-97;
             double sun=Math.hypot(x-2,v);
-            if(sun<=19.6){
+            if(sun<=20){
                 int depth=1+(int)Math.round(6*Math.sqrt(1-sun*sun/(20*20)));
-                Block b=sun>18.3?SHROOMLIGHT:sun>17?SCALE:sun>15?NETHER_BRICKS:CONCRETE.black();
+                Block b=sun>19?REDSTONE_BLOCK:sun>17.8?OCHRE_FROGLIGHT:sun>16.9?SHROOMLIGHT:sun>16?REDSTONE_BLOCK:sun>15?NETHER_BRICKS:CONCRETE.black();
                 p.along(x,y,15-depth,15+depth,b);
                 if(sun<15 && grain(x,y,0)<5)p.put(x,y,15-depth,WOOL.black());
             }
             double d=Math.hypot(x+4,y-92);
             double cut=Math.hypot(x-1,y-99);
-            if(d>32.0 || cut<27.8 || x>24 && y>101)continue;
+            if(d>32.0 || cut<26.8 || x>25 && y>107)continue;
             int thick=Math.min(6,Math.max(1,(int)(32.5-d)));
             int h=grain(x,y,0);
-            Block b=cut<28.9?REDSTONE_BLOCK:cut<30.5?SCALE:d>30.5?POLISHED_BLACKSTONE:
+            Block b=cut<27.6?SHROOMLIGHT:cut<29.3?REDSTONE_BLOCK:
+                cut<30.5 && h<74?SCALE:d>30.5?POLISHED_BLACKSTONE:
                 h<10?CRYING_OBSIDIAN:h<56?NETHER_BRICKS:RED_NETHER_BRICKS;
             p.along(x,y,2-thick,2+thick,b);
-            if(d<30 && cut>=30 && cut<31 && h<56)p.put(x,y,1-thick,MAGMA_BLOCK);
+            if(d<30 && cut>=30 && cut<31 && h<56)p.put(x,y,1-thick,h<23?SHROOMLIGHT:MAGMA_BLOCK);
+            if(cut<27.6)p.put(x,y,1-thick,STAINED_GLASS.red());
         }
         for(int i=0;i<10;i++){
-            double theta=Math.PI*(.77+i*.09);
+            double theta=Math.PI*(.81+i*.079);
             int x=-4+(int)Math.round(29*Math.cos(theta));
             int y=92+(int)Math.round(29*Math.sin(theta));
             int dx=(int)Math.round(8*Math.cos(theta));
@@ -93,6 +95,7 @@ final class SuspendedBlade {
             p.rib(x,y,1,x+dx,y+dy,1,NETHER_BRICKS);
             p.rib(x,y,0,x+dx,y+dy,0,SCALE);
             p.rib(x-1,y,1,x+dx,y+dy-2,1,BLACKSTONE);
+            p.put(x,y,-3,SHROOMLIGHT);
         }
     }
 }
