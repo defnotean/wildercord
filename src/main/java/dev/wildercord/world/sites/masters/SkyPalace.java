@@ -33,7 +33,9 @@ final class SkyPalace extends GreatCourt {
         court.court(32,52,10);
         if(dawn) court.day();
         else court.night();
+        court.undercroft();
         court.climb();
+        for(int s:SIDES)court.stairLights(s);
         court.readingRoom();
     }
 
@@ -236,6 +238,61 @@ final class SkyPalace extends GreatCourt {
             p.box(Math.min(s*6,s*20),14,31,Math.max(s*6,s*20),18,35,AIR);
             p.box(Math.min(s*14,s*20),26,13,Math.max(s*14,s*20),26,17,INLAY);
             p.box(Math.min(s*14,s*20),27,13,Math.max(s*14,s*20),31,17,AIR);
+        }
+    }
+
+
+    /** The telescope looks up through a convex star chart. Its glass is
+     * backed by lights beneath the library floor, visible at both ends. */
+    private void undercroft(){
+        Block sky=dawn?SCALE:MIDNIGHT, glow=dawn?GLOW:GLINT, trim=dawn?GOLD:WHITE;
+        for(int x=-16;x<=16;x++)for(int z=-16;z<=16;z++){
+            double r=Math.hypot(x,z);
+            if(r>16.4)continue;
+            int h=25-(int)Math.round(3*r*r/269);
+            double theta=Math.atan2(x,z);
+            double spoke=Math.abs(Math.sin(theta*(dawn?9:6)));
+            boolean ring=Math.abs(r-5)<.45||Math.abs(r-10)<.55||Math.abs(r-15)<.6;
+            boolean rib=spoke<.16;
+            Block face=r<2.7?glow:ring&&rib?glow:rib?trim:ring?GOLD:sky;
+            if(!ring && !rib && r>4 && grain(x,12,z)<5)face=glow;
+            p.post(x,h,3+z,25,face);
+            if(ring && rib || r<2.4)p.put(x,h-1,3+z,dawn?SUN:SKY);
+            else if(ring)p.put(x,h-1,3+z,trim);
+        }
+        for(int x:new int[]{-9,9})for(int z:new int[]{-6,12}){
+            p.post(x,19,z,24,IRON_CHAIN);
+            globe(p,x,18,z,1,glow,glow,glow);
+            p.put(x,16,z,trim);
+            for(int s:SIDES){
+                p.post(x+s,17,z,19,dawn?SUN:SKY);
+                p.post(x,17,z+s,19,dawn?SUN:SKY);
+            }
+        }
+    }
+
+    private void stairLights(int side){
+        Block cap=dawn?GOLD:COBALT, moulding=dawn?SCALE:POLISHED_DIORITE;
+        for(int i=1;i<=13;i++){
+            int z=17+i;
+            p.post(5*side,0,z,i,moulding);
+            p.put(5*side,i+1,z,cap);
+            p.put(13*side,i+1,z,cap);
+            if(i%4==1) {
+                p.post(5*side,i+2,z,i+3,moulding);
+                p.put(5*side,i+4,z,stone.lamp());
+                p.put(5*side,i+5,z,cap);
+                p.put(13*side,i+2,z,stone.lamp());
+                p.put(13*side,i+3,z,moulding);
+            }
+        }
+        for(int x=5;x<=21;x++){
+            p.put(x*side,14,36,cap);
+            if(x%4==1){
+                p.post(x*side,15,36,17,moulding);
+                p.put(x*side,18,36,stone.lamp());
+                p.put(x*side,19,36,cap);
+            }
         }
     }
 

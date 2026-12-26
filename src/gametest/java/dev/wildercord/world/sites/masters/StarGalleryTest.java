@@ -12,6 +12,7 @@ public final class StarGalleryTest extends SchoolGallery {
             view("street",-18,3,-86,0,37,0);
             view("spire",76,88,65,0,54,3);
             view("court",0,2.62,-17,0,10,0);
+            view("chart",-4,5.62,-4,0,24,3);
             view("atlas",4,13,-10,0,4,0);
             view("seal",-3,5.62,-2,0,6,4);
             view("library",-2,29.6,13,0,29,1);

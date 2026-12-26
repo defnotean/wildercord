@@ -150,9 +150,12 @@ public final class NaturalSchoolWalkTest implements FabricClientGameTest {
             for(String key:List.of("master_star_terrace","master_resonance_chamber")){
                 Campus t=host.computeOnServer(s->locate(s.overworld(),key));
                 int y=t.grade();
-                view(c,world,t,"skyline",-9,y+54,-143,0,24,-46,true);
-                view(c,world,t,"gate",0,y,-114,0,32,2,false);
-                view(c,world,t,"students",-25,y+1,-113,-25,y+1,-90,false);
+                view(c,world,t,"skyline",-12,y+58,-150,0,31,-46,true);
+                view(c,world,t,"gate",0,y+1,-114,0,32,2,false);
+                view(c,world,t,"students",-15,y+2,-105,-26,y+2,-96,false);
+                view(c,world,t,"forms",-28,y+1,-105,-29,y+2,-95,false);
+                view(c,world,t,"lesson",13,y+3,-88,24,y+3,-92,false);
+                view(c,world,t,"square",0,y+16,-107,-22,y+1,-93,false);
                 host.runOnServer(s->{
                     route(s.overworld(),t);
                     int count=residents(s.overworld(),t);
@@ -160,7 +163,7 @@ public final class NaturalSchoolWalkTest implements FabricClientGameTest {
                     check(count==SectRoster.CLASS.size(),"Found "+count+" residents");
                 });
                 view(c,world,t,"stair",0,y+2,-65,0,28,-5,false);
-                view(c,world,t,"valley",30,31,-16,-11,y,-94,false);
+                view(c,world,t,"valley",0,44,-40,-4,y,-99,false);
             }
         }
     }
