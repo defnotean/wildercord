@@ -118,7 +118,7 @@ public final class ConversationScreen extends Screen {
     }
 
     @Override public boolean keyPressed(KeyEvent event){
-        int index=event.key()-49;
+        int index=event.key()-com.mojang.blaze3d.platform.InputConstants.KEY_1;
         if(index>=0 && index<page.answers().size()){
             reply(index);
             return true;

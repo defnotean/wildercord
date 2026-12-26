@@ -254,7 +254,7 @@ public final class CompanionTest extends BuildingGallery {
     }
 
     private void key(int choice){
-        client.getInput().pressKey(48+choice);
+        client.getInput().pressKey(InputConstants.KEY_1+choice-1);
         client.waitTicks(7);
     }
 
