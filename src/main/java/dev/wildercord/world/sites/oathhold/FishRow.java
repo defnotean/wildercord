@@ -215,6 +215,7 @@ enum FishRow {
                 p.lamp(0,y+7,z,3,false);
             }
             if(j==0)continue;
+            household(p.facade(0,y,0,SOUTH),j);
             for(int u:SIDES){
                 p.put(u*3,y+1,-9,BARREL);
                 p.put(u*3,y+2,-9,LANTERN);
@@ -244,6 +245,81 @@ enum FishRow {
         if(this==SMOKEHOUSE || this==KETTLES)q.put(0,1,2,SMOKER);
         p.put(3*side,2,9,BARREL);
         p.put(3*side,3,9,LANTERN);
+    }
+
+
+    private void household(Stonework q,int floor){
+        // The front room is a workshop in most houses. A screen and
+        // tester over the twins keep the beds out of sight of a caller.
+        Block trim=switch(this){
+            case PRAYER,KETTLES -> WOOL.yellow();
+            case LINES,NAILS -> WOOL.red();
+            case WARDEN,CUSTOMS -> WOOL.blue();
+            case OUTFITTERS,SMOKEHOUSE -> WOOL.cyan();
+            case PIGMENTS -> WOOL.purple();
+            case PILOTS -> WOOL.green();
+        };
+        for(int x=-3;x<=3;x++)for(int z=-5;z<=6;z++){
+            int i=Math.abs(x),j=Math.min(z+5,6-z);
+            if(i+j==3 && j==0)continue;
+            boolean star=i+j==4 || i==0 && j>=2;
+            q.put(x,0,z,i==3 || j==0?WOOL.brown():star?WOOL.yellow():i+j==3?WOOL.white():trim);
+        }
+        for(int s:SIDES){
+            int u=s*4;
+            q.post(u,1,-10,6,DARK_OAK_LOG);
+            q.post(u,1,-6,6,STRIPPED_DARK_OAK_LOG);
+            q.along(u,6,-10,-6,SPRUCE_PLANKS);
+            q.box(s>0?1:-4,6,-10,s>0?4:-1,6,-6,trim);
+            q.along(u,5,-10,-6,GOLD);
+            q.post(u,2,-6,4,trim);
+            q.put(u,1,-6,BARREL);
+            q.put(u,5,-6,LIT);
+            q.put(s*3,1,-6,BOOKSHELF);
+            q.put(s*3,2,-6,s<0?POTTED_BLUE_ORCHID:CANDLE);
+            q.put(s*3,5,-6,trim);
+            q.put(s*2,5,-6,WOOL.white());
+            q.put(s*2,4,-6,trim);
+            q.put(s*2,3,-6,GOLD);
+            int x=s*(width-1);
+            for(int z:new int[]{-9,-5,0,5,9}){
+                q.post(x,1,z,8,STRIPPED_SPRUCE_LOG);
+                q.put(x,6,z,BRASS);
+            }
+            for(int z:new int[]{-11,-10,6,7,8,10,11}){
+                q.put(x,1,z,BOOKSHELF);
+                q.put(x,2,z,z==7?LANTERN:BOOKSHELF);
+                if(z<0 || z>9)q.post(x,3,z,5,z==10?trim:BOOKSHELF);
+            }
+            q.along(x,6,-11,11,DARK_OAK_PLANKS);
+            q.post(s*(width-2),1,10,2,BARREL);
+            q.put(s*(width-2),3,10,s>0?POTTED_BLUE_ORCHID:LANTERN);
+            q.put(s*3,2,8,s>0?POTTED_ALLIUM:FLOWER_POT);
+            q.put(s,2,8,s>0?tally(floor):FLOWER_POT);
+            q.across(-2,6,10,2,SPRUCE_PLANKS);
+            q.post(s*3,1,10,6,STRIPPED_DARK_OAK_LOG);
+        }
+        q.across(-4,6,-6,4,DARK_OAK_LOG);
+        for(int x:new int[]{-4,0,4})q.put(x,6,-6,BRASS);
+        q.put(0,5,-6,trim);
+        for(int x:new int[]{-2,-1,0,1,2})q.put(x,5,10,x==0?LIT:trim);
+        int s=side*(floor==2?1:-1);
+        q.along(s*3,1,-2,2,DARK_OAK_PLANKS);
+        q.put(s*3,1,0,switch(this){
+            case NAILS -> SMITHING_TABLE;
+            case PILOTS,CUSTOMS -> CARTOGRAPHY_TABLE;
+            case LINES,OUTFITTERS -> LOOM;
+            case SMOKEHOUSE,KETTLES -> SMOKER;
+            case PIGMENTS -> BREWING_STAND;
+            case WARDEN -> FLETCHING_TABLE;
+            case PRAYER -> BOOKSHELF;
+        });
+        q.put(s*3,2,-2,LANTERN);
+        q.put(s*3,2,1,tally(2));
+        q.put(s*3,2,2,side>0?POTTED_FERN:FLOWER_POT);
+        for(int z:new int[]{-1,1})q.stair(s*2,1,z,SPRUCE_STAIRS,s>0?WEST:EAST);
+        q.put(-s*3,1,-3,BARREL);
+        q.put(-s*3,2,-3,POTTED_BIRCH_SAPLING);
     }
 
     private Block tally(int x){

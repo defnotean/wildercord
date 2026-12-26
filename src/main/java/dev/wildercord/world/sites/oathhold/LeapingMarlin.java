@@ -193,7 +193,24 @@ final class LeapingMarlin {
             p.put(i,y+1,0,i%3==0?LIT:GOLD);
         }
         p.put(5,7,1,NIGHT);
-        p.rib(8,7,0,12,8,0,WHITE);
+        p.rib(6,7,1,13,9,1,WHITE);
+        p.put(13,9,1,LIT);
+        p.rib(-4,0,1,-7,3,1,WATERGLASS);
+        p.put(-7,4,1,WHITE);
+        p.put(-5,3,1,PEARL);
+        p.rib(0,1,1,3,3,1,MINT);
+        p.rib(2,3,1,4,3,1,WHITE);
+        p.put(4,2,1,LIT);
+        p.put(5,3,1,PEARL);
+        p.put(6,3,1,WHITE);
+        p.put(7,4,1,WATERGLASS);
+        for(int k:new int[]{-9,11}){
+            p.post(k,-2,0,0,POST);
+            p.leaf(k,0,1,AZALEA_LEAVES);
+            p.leaf(k,-1,1,FLOWERING_AZALEA_LEAVES);
+            p.leaf(k,-2,1,AZALEA_LEAVES);
+            p.leaf(k,-2,2,AZALEA_LEAVES);
+        }
     }
 
     private static void terrace(Stonework p){

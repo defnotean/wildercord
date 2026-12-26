@@ -55,6 +55,19 @@ class QuayTest {
         }
     }
 
+    @Test void fishAndStudy(){
+        var plan=EastQuay.PLAN;
+        for(int s:new int[]{-1,1})for(int k=-3;k<=3;k+=2){
+            assertTrue(plan.at(543,3,s*32+k).is(PACKED_ICE));
+            assertTrue(plan.at(544,5,s*32+k).is(IRON_CHAIN));
+        }
+        for(var h:FishRow.values())for(int j=1;j<h.levels;j++){
+            int floor=1+j*9;
+            assertTrue(plan.at(512,floor+6,h.z).is(RoyalMasonry.BRASS));
+            assertTrue(plan.at(518,floor,h.z).is(WOOL.yellow()));
+        }
+    }
+
     @Test void chambers(){
         assertEquals(10,FishRow.values().length);
         int n=0;

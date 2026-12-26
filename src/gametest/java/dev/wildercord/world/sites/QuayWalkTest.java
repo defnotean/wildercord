@@ -77,6 +77,11 @@ public final class QuayWalkTest extends FleetWalk {
         check(people==114 && beds==28,"planned jobs "+people+" and beds "+beds);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(498,0,-225),pos(558,31,225))).size();
         check(n>=people,"missing harbor staff "+n);
+        var fish=level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+            new AABB(pos(542,3,-38),pos(546,7,38)));
+        check(fish.size()==16,"fish displays "+fish.size());
+        check(fish.stream().filter(f->f.getSlot(0).get().is(net.minecraft.world.item.Items.COD)).count()==8,"cod");
+        check(fish.stream().filter(f->f.getSlot(0).get().is(net.minecraft.world.item.Items.SALMON)).count()==8,"salmon");
         System.out.println("QUAY "+people+" posts, far "+far+" steps, 34 bunks, 17 books, 6 ovens, board and cargo");
     }
 
@@ -115,8 +120,13 @@ public final class QuayWalkTest extends FleetWalk {
         view("north",575,12,-42,521,16,-71);
         view("silk",549,5,-25,534,8,-74);
         view("market",552,4,-51,540,7,-70);
+        view("ice",548,4,-34,543,4,-32);
+        view("catch",546,4,-30,543,5,-33);
         view("landing",534,4,-67,509,4,-70);
         view("top",524,22,-70,507,21,-68);
+        view("desk",516,21,-65,519,21,-74);
+        view("private",513,21,-68,509,22,-68);
+        view("dye",523,14,-152,515,14,-143);
         view("custom",563,17,-111,517,14,-65);
         view("lamps",542,4,-106,548,4,-75);
         view("edge",572,6,-195,516,17,-165);

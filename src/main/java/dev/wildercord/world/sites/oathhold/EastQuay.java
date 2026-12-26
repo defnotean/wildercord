@@ -27,6 +27,7 @@ final class EastQuay {
         Admiralty.books(c);
         LeapingMarlin.stay(c);
         FishRow.goods(c);
+        FishStall.place(c);
         c.spawnMob(551,2,-12,AuraWorld.OATHBOUND_BASTION,90.0F,true);
         c.spawnMob(551,2,12,AuraWorld.OATHBOUND_HALBERDIER,90.0F,true);
         c.lecternBook(552,2,6,NORTH,"Come Ashore","Pier Master",List.of(
@@ -172,5 +173,30 @@ final class EastQuay {
             q.leaf(k,2,3,FLOWERING_AZALEA_LEAVES);
         }
         q.put(0,1,-1,BARREL);
+        if(i==0){
+            q.across(-5,5,3,5,STRIPPED_SPRUCE_LOG);
+            for(int k=-3;k<=3;k+=2){
+                q.put(k,2,2,PACKED_ICE);
+                q.put(k,4,3,IRON_CHAIN);
+            }
+        }
+        for(int d:SIDES){
+            int x=d*6;
+            q.post(x,1,4,2,BARREL);
+            q.put(x,3,4,i%2==0?POTTED_BLUE_ORCHID:POTTED_ALLIUM);
+            q.put(x,1,5,COMPOSTER);
+            q.leaf(x,2,5,AZALEA_LEAVES);
+            q.put(x,3,5,d<0?CORNFLOWER:ALLIUM);
+            q.along(x,5,3,5,POST);
+            q.put(x,4,5,net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
+            for(int j=1;j<=3;j++){
+                q.put(x+d,1,j,j==2?BARREL:SPRUCE_PLANKS);
+                if(j!=3)q.put(x+d,2,j,i%2==0?SPONGE:CARVED_PUMPKIN);
+            }
+            q.leaf(x,5,4,FLOWERING_AZALEA_LEAVES);
+            q.leaf(x+d,5,4,AZALEA_LEAVES);
+            q.leaf(x+d,4,4,AZALEA_LEAVES);
+        }
     }
 }

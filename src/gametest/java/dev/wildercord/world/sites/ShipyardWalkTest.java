@@ -121,15 +121,32 @@ public final class ShipyardWalkTest extends FleetWalk {
         view("night",686,18,155,685,20,240);
     }
 
+    /** Reopening restores the player's own render distance. Approach
+     * each machine in turn, then wait for the actual display packets. */
+    private int[] revisit(int x,int dir,int expected){
+        server(()->level.getServer().getPlayerList().getPlayers().getFirst().teleportTo(
+            level,x+.5,194,215.5,java.util.Set.of(),0,0,false));
+        client.waitTicks(38);
+        loaded(x,25,232);
+        int[] ids=rig(x,dir);
+        for(int i=0;i<20;i++){
+            if(client.computeOnClient(mc->mc.level.getEntity(ids[6]) instanceof BlockDisplay d && d.renderState()!=null)){
+                client.waitTicks(8);
+                height(ids,expected);
+                return ids;
+            }
+            client.waitTicks(5);
+        }
+        throw new AssertionError("No client display for "+x);
+    }
+
     @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){
         try(var again=save.open()){
             world=again;
             again.getServer().runOnServer(s->level=s.overworld());
-            client.waitTicks(96);
-            int[] west=rig(624,1),east=rig(752,-1);
-            client.waitTicks(15);
-            height(west,12);
-            height(east,0);
+            client.waitTicks(40);
+            revisit(752,-1,0);
+            int[] west=revisit(624,1,12);
             turn(624);
             client.waitTicks(116);
             height(west,0);

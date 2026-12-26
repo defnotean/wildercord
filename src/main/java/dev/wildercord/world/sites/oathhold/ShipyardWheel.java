@@ -79,6 +79,8 @@ final class ShipyardWheel {
                 part.addTag(TAG+dir+"."+i);
                 part.setBlockState(material(i,dir).defaultBlockState());
                 part.setViewRange(3.0F);
+                // The anchor sits inside the axle, where sampled light is zero.
+                part.setBrightnessOverride(new net.minecraft.util.Brightness(i<4?10:9,15));
                 part.setTransformation(pose(i,dir,0));
                 c.level().addFreshEntity(part);
             }
