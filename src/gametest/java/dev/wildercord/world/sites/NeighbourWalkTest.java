@@ -26,7 +26,9 @@ public final class NeighbourWalkTest extends FleetWalk {
 
     private Shot sample(long tick,int x,int z,int ward){
         Shot frame=null;
+        crowd.replaceAll(m->level.getEntity(m.getUUID()) instanceof OathholdCitizen actual?actual:m);
         for(var m:crowd){
+            if(m.isRemoved())continue;
             var id=m.getUUID();
             var route=m.errand();
             var lane=route.lane(tick);
@@ -100,17 +102,22 @@ public final class NeighbourWalkTest extends FleetWalk {
         });
         server(()->{
             OathholdLaw.registerCityNow(level,0,169,0);
+        });
+        view("far",x,11,z-ahead*26,x,9,z+ahead*34);
+        // Moving the camera into the fixture can rehydrate its chunks.
+        // Keep only the houses that have both home posts in this sample.
+        server(()->{
             crowd.clear();
-            var q=new AABB(x-48,169,z0+1,x+49,182,z1);
+            var q=new AABB(x-50,165,z0-19,x+51,190,z1+19);
             for(var m:level.getEntitiesOfClass(OathholdCitizen.class,q)){
                 var job=m.errand();
-                if(job!=null && abs(job.shops().getFirst().x()-x)==5 && abs(job.z()-z)<=70)crowd.add(m);
+                if(job!=null && abs(job.shops().getFirst().x()-x)==5 &&
+                    (Lane.center(job.z())==z || Lane.center(job.z())==z+ahead*48))crowd.add(m);
             }
-            check(crowd.size()>=6,"residents "+crowd.size());
+            check((crowd.size()==6||crowd.size()==8),"residents "+crowd.size());
             System.out.println("NEIGHBOUR "+ward+" at "+x+","+z+" people "+crowd.size());
             saved=new Log(crowd.getFirst().getUUID(),crowd.getFirst().errand());
         });
-        view("far",x,11,z-ahead*26,x,9,z+ahead*34);
         var host=world.getServer();
         long start=host.computeOnServer(s->level.getGameTime());
         long t=0;
@@ -133,7 +140,7 @@ public final class NeighbourWalkTest extends FleetWalk {
                 var id=m.getUUID();
                 var trip=m.errand();
                 System.out.println("NEIGHBOUR route "+trip.x()+" "+trip.z()+" "+m.archetype()+" "+actions.get(id)+
-                    " returned "+back.contains(id)+" now "+m.blockPosition());
+                    " returned "+back.contains(id)+" now "+m.blockPosition()+" age "+m.tickCount+" active "+(!m.isRemoved()));
             }
             System.out.println("NEIGHBOUR cumulative "+seen.size()+" out "+met.size()+" speakers "+sat.size()+" sat "+back.size()+" returned "+coverage);
         });
@@ -155,7 +162,7 @@ public final class NeighbourWalkTest extends FleetWalk {
             reopened.getServer().runOnServer(server->{
                 var m=server.overworld().getEntity(saved.id);
                 check(m instanceof OathholdCitizen c && saved.trip.equals(c.errand()),"home on reopening "+saved);
-                System.out.println("NEIGHBOUR home and both roles survived");
+                System.out.println("NEIGHBOUR home and role survived");
             });
         }
     }
