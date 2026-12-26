@@ -617,6 +617,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CityStreetTest"]
   },
+  "shipyard-walk": {
+    "description": "Walk the shipyard, climb the seventh boat and reverse the two lifts independently before and after reopening the save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ShipyardWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

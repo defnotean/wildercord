@@ -27,6 +27,7 @@ public final class OathholdOuterLandmarks {
 		HarborPiers.place(c);
 		ImperialFleet.place(c);
 		HarborLights.place(c);
+		Drydock.place(c);
 	}
 
 	private static void buildKingsExchangeSquare(OathholdCanvas c) {
