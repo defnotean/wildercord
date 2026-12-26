@@ -57,7 +57,10 @@ class AcropolisTest {
 
     @Test void galleriesHaveHeadroomAtBothTurns(){
         var p=ArcanumCourt.PLAN;
-        assertArrayEquals(new int[]{-31,-36,31,70},p.bounds());
+        // Meet the last row of the star garden without paving over its paths.
+        assertArrayEquals(new int[]{-31,-33,31,70},p.bounds());
+        for(int dx=-1;dx<=1;dx++)for(int z=-33;z<=-4;z++)clear(p,dx,0,z);
+        for(int x=-31;x<=31;x++)assertNull(p.at(x,0,-34));
         for(int dx=-1;dx<=1;dx++)for(int z=4;z<=71;z++)clear(p,dx,0,z);
         for(int s:new int[]{-1,1}){
             for(int t=0;t<10;t++)for(int dx=0;dx<3;dx++){

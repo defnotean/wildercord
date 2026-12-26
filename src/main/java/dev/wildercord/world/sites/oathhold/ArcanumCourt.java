@@ -26,11 +26,17 @@ final class ArcanumCourt {
     }
 
     private static void paving(Stonework p){
-        for(int x=-31;x<=31;x++)for(int z=-36;z<=70;z++){
+        for(int x=-31;x<=31;x++)for(int z=-33;z<=70;z++){
             int dx=Math.abs(x);
             int r=(int)Math.round(Math.hypot(x,z));
             Block b=(x+z)%2==0?PALE:SMOOTH_STONE;
-            if(z>23){
+            if(z<=-27){
+                int center=Math.max(-3,Math.min(0,(z+27)/2));
+                int line=Math.abs(x-center);
+                b=z==-33 || z==-29?MINT:z==-30 || z==-32?WHITE:BOND;
+                if(z==-31 && x%5==0)b=LIT;
+                if(line<=4)b=line==4?TEAL:line==0?GOLD:WHITE;
+            }else if(z>23){
                 int d=(int)Math.round(Math.hypot(x-15,z-52));
                 if(d<14)b=d==12 || d==7?GOLD:d==13?LOW:d%2==0?MINT:TEAL;
                 if(dx<5)b=dx==4?BRASS:dx==0 && z%6==1?LIT:BOND;
@@ -76,7 +82,7 @@ final class ArcanumCourt {
                 }
                 a.box(-11,9,25,11,9,27,PALE);
                 a.across(-11,10,27,11,TEAL);
-                if(floor==0 && side==SOUTH)arch(a,0,1,26,5,5,5,2,PALE,WHITE);
+                if(floor==0 && (side==SOUTH || side==NORTH))arch(a,0,1,26,5,5,5,2,PALE,WHITE);
                 else lancet(a,0,2,26,5,4,4,WATERGLASS,HONEY);
                 for(int t:SIDES)if(floor==0 || floor==20){
                     int x=t*8;

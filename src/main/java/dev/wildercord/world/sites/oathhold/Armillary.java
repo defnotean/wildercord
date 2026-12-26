@@ -40,7 +40,9 @@ final class Armillary {
         float radius=outer?4.72F:3.14F;
         int period=outer?720:480;
         float turn=(float)(Math.TAU*Math.floorMod(tick,period)/period);
-        float phase=(float)(slot*Math.TAU/n)+turn;
+        // Positive yaw opposes a nearly horizontal circle's local spin.
+        // Compound the rotations so the stones pass above each ray.
+        float phase=(float)(slot*Math.TAU/n)-turn;
         var q=new Quaternionf().rotationY(outer?turn:-turn).rotateX(outer?1.28F:-.56F).rotateZ(phase);
         float w=stone?.77F:(float)(2*radius*Math.tan(Math.PI/n))+.052F;
         float h=stone?.87F:.23F;

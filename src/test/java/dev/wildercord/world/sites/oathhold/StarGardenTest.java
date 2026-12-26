@@ -49,6 +49,9 @@ class StarGardenTest {
             assertFalse(pose.equals(Armillary.pose(i,Armillary.STEP).getMatrix(),.001f));
             for(int t=0;t<720;t+=Armillary.STEP){
                 var matrix=Armillary.pose(i,t).getMatrix();
+                var next=Armillary.pose(i,t+24).getMatrix();
+                var start=matrix.transformPosition(new org.joml.Vector3f(.5f));
+                if(i>=40)assertTrue(start.distance(next.transformPosition(new org.joml.Vector3f(.5f)))>1.1f,"slow stone "+i+" tick "+t);
                 for(int k=0;k<8;k++){
                     var a=matrix.transformPosition(new org.joml.Vector3f(k&1,k>>1&1,k>>2&1));
                     assertTrue(a.length()<5.35 && a.length()>2.61 && Math.abs(a.y)<3.42);

@@ -42,6 +42,8 @@ public final class StarGardenWalkTest extends FleetWalk {
             east.steps(181,16,z);
             west.steps(-178,16,z);
         }
+        east.steps(80,16,-130);
+        for(int z=-151;z<-129;z++)east.steps(80,16,z);
         check(n>=14,"posts "+n);
         book(-104,17,-203,2);
         book(73,17,-164,3);
@@ -145,6 +147,7 @@ public final class StarGardenWalkTest extends FleetWalk {
         orbit();
         view("turn",68,21,-175,77,25,-184);
         view("water",83,18.8,-166,103,23,-199);
+        view("stacks",80,19,-139,77,21,-180);
         view("porch",90,19,-188,103,24,-202);
         view("arches",90,19,-206,65,21,-206);
         view("tea",-94,38,-188,-110,23,-201);
