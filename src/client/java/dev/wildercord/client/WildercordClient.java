@@ -75,6 +75,7 @@ public final class WildercordClient implements ClientModInitializer {
 		dev.wildercord.client.familiar.FamiliarClient.init();
 		ModelLayerRegistry.registerModelLayer(dev.wildercord.client.pet.CinnamonRenderer.LAYER, dev.wildercord.client.pet.CinnamonModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.pet.CinnamonContent.CINNAMON, dev.wildercord.client.pet.CinnamonRenderer::new);
+		EntityRendererRegistry.register(dev.wildercord.pet.RuskBell.HOUND, dev.wildercord.client.oathhold.RuskRenderer::new);
 		ModelLayerRegistry.registerModelLayer(dev.wildercord.client.wildlife.ShrineCatRenderer.LAYER, dev.wildercord.client.wildlife.ShrineCatModel::createLayer);
 		EntityRendererRegistry.register(dev.wildercord.wildlife.ShrineCatContent.SHRINE_CAT, dev.wildercord.client.wildlife.ShrineCatRenderer::new);
 		ModelLayerRegistry.registerModelLayer(dev.wildercord.client.wildlife.SakuraVillagerRenderer.LAYER, dev.wildercord.client.wildlife.SakuraVillagerModel::createLayer);

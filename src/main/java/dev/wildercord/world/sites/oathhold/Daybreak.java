@@ -77,7 +77,7 @@ public final class Daybreak {
         if((book&PROOF)==0)return "Across the abbey to Brother Cal. Press wave, bell, blanket with an empty hand on the three brass stamps.";
         if((book&PAID)!=0)return (book&OPEN)!=0
             ?"The six hours have been paid. Pip put Len's name in the dance. Catch up with the people who brought the boats home."
-            :"The six hours have been paid. Ask Jo about the seventh passenger. Only the boats have names in the book.";
+            :"The six hours have been paid. Ask Jo what Kit had under his coat. Only the boats have names in the book.";
         if((book&CLAIM)!=0 && (book&STAMP)==0)
             return "East of the Exchange clock. Go behind the mint counter, face west and touch the black stone under the press with an empty hand.";
         if((book&STAMP)!=0){
@@ -102,6 +102,7 @@ public final class Daybreak {
             place+="  ("+(x+city.originX())+", "+(z+city.originZ())+")";
         }
         say(p,"Buy Back the Morning   ·   "+note+place);
+        if((pages(p)&PAID)!=0)dev.wildercord.pet.RuskBell.story(p);
         return 1;
     }
     static void say(ServerPlayer p,String text){
@@ -117,6 +118,10 @@ public final class Daybreak {
         int x=pos.getX()-city.originX(),z=pos.getZ()-city.originZ(),book=pages(p);
         if(x==923 && z==4 && level.getBlockState(pos).is(CHISELED_QUARTZ_BLOCK)
                 && level.getBlockState(pos.below()).is(RoyalMasonry.BRASS)){
+            if((book&PATCH)!=0 && dev.wildercord.pet.RuskBond.onRoad(p)){
+                say(p,"There's still a little dent where Rusk was sitting. Crouch and ring his bell to send him home.");
+                return InteractionResult.SUCCESS;
+            }
             long now=level.getGameTime();
             if(now-wag(p)>=0 && now-wag(p)<28)return InteractionResult.SUCCESS;
             p.setAttached(Data.SCRATCH,now);

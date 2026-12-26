@@ -73,6 +73,7 @@ public final class WildercordItems {
 				output.accept(dev.wildercord.pet.CinnamonContent.GRAND_BOW);
 				output.accept(dev.wildercord.pet.CinnamonContent.HARNESS);
 				output.accept(dev.wildercord.pet.CinnamonContent.WHISTLE);
+				output.accept(dev.wildercord.pet.RuskBell.BELL);
 				output.accept(BACKPACK);
 				output.accept(REINFORCED_BACKPACK);
 				output.accept(RUNEWOVEN_BACKPACK);

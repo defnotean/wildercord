@@ -10,15 +10,11 @@ import static dev.wildercord.client.oathhold.TurnedMetal.*;
  * injured that winter. He puts the weight on the other one to offer it. */
 final class Rusk {
     private Rusk(){}
-    private static final int COAT=0x272337,HAIR=0x423549,NOSE=0x170e19,CREAM=0xf9dcc0,
+    static final int COAT=0x272337,HAIR=0x423549,NOSE=0x170e19,CREAM=0xf9dcc0,
         TAN=0xb96f45,EAR=0x743747;
     private static final int[] BOTH={-1,1};
 
     static void sit(FairPaint d,double t,double age,boolean helped){
-        double joy=span(age,0,8,67,103);
-        double settle=span(age,1,11,19,31);
-        double pat=span(age,17,31,41,54);
-        double breath=sin(t*.104)*.01;
         d.push(3,3.068,4).yaw(PI);
         d.box(0,.012,0,1.119,.126,.976,RED);
         d.box(0,.04,.49,1.087,.049,.018,GOLD);
@@ -26,6 +22,15 @@ final class Rusk {
         d.box(0,-.59,.597,.796,.695,.023,DEEP);
         d.box(0,-.662,.625,.299,.19,.023,GOLD);
         for(int i=0;i<4;i++)d.box((i-1.5)*.133,-.491+(i==1 || i==2?.087:0),.63,.107,.117,.037,WAX);
+        seated(d,t,age,helped,-1,0);
+        d.pop();
+    }
+
+    static void seated(FairPaint d,double t,double age,boolean helped,int trust,double head){
+        double joy=span(age,0,8,67,103);
+        double settle=span(age,1,11,19,31);
+        double pat=span(age,17,31,41,54);
+        double breath=sin(t*.104)*.01;
         // A crooked white tail tip describes a wave, led by the root.
         d.push(.092,.247,-.238).yaw(-.814);
         for(int i=0;i<7;i++){
@@ -62,12 +67,47 @@ final class Rusk {
             }
             d.pop();d.pop();
         }
-        d.box(0,.688,0,.531,.099,.479,RED);
-        d.box(0,.643,.274,.114,.137,.057,GOLD);
-        d.box(.016,.655,.31,.049,.053,.026,CANDLE);
+        d.push(0,.688,0);
+        collar(d,trust,breath);
+        d.pop();
         double tilt=sin(.069*t)*.186 + joy*.233;
         double nose=sin(.036*t)*.444+.068*sin(.13*t);
-        d.push(0,.803,.043).tip(-.32+.093*cos(.094*t)+.278*settle-.16*pat).yaw(nose*(1-joy)).lean(tilt);
+        d.push(0,.803,.043).tip(-.32+.093*cos(.094*t)+.278*settle-.16*pat).yaw(nose*(1-joy)+head).lean(tilt);
+        face(d,t,joy,trust<0 && (!helped || age<18));
+        d.pop();d.pop();
+    }
+
+    static void collar(FairPaint d,int trust,double swing){
+        d.box(0,0,0,.531,.099,.479,RED);
+        d.push(0,-.012,.274).lean(swing);
+        d.box(0,-.033,0,.114,.137,.057,GOLD);
+        d.box(.016,-.021,.036,.049,.053,.026,CANDLE);
+        if(trust>=7){
+            d.box(0,-.027,.035,.038,.103,.023,0xfff3d9);
+            d.box(0,-.027,.036,.097,.034,.024,0xfff3d9);
+        }
+        d.pop();
+        for(int n=0;n<trust;n++){
+            double x=.049+.064*(n/2);
+            d.box((n%2==0?1:-1)*x,.016,.245,.041,.044,.027,WAX);
+        }
+        if(trust>=3){
+            d.push(-.254,.021,.206).yaw(-.643);
+            for(int s:BOTH){
+                d.push(s*.071,0,0).lean(.385*s);
+                d.box(0,.017,0,.121,.107,.049,0x244c93);
+                d.box(0,.052,.026,.126,.033,.028,0x60c2e2);
+                d.pop();
+                d.push(s*.054,-.069,.024).lean(.28*s+swing);
+                d.box(0,-.033,0,.068,.189,.033,0x468ccc);
+                d.pop();
+            }
+            d.box(0,0,.033,.079,.077,.056,GOLD);
+            d.pop();
+        }
+    }
+
+    static void face(FairPaint d,double t,double joy,boolean blanket){
         d.box(0,.132,0,.574,.481,.484,COAT);
         d.box(0,.346,0,.435,.105,.39,HAIR);
         for(int s:BOTH){
@@ -90,7 +130,7 @@ final class Rusk {
         d.box(0,.104,.464,.185,.088,.09,NOSE);
         d.box(0,.157,.476,.109,.018,.069,HAIR);
         d.box(0,-.049,.31,.223,.097,.241,NOSE);
-        if(!helped || age<18){
+        if(blanket){
             d.box(0,-.078,.478,.385,.073,.16,WAX);
             d.push(-.108,-.09,.479).lean(-.695);
             d.box(0,-.115,0,.17,.281,.102,CREAM);
@@ -99,6 +139,5 @@ final class Rusk {
         }else{
             d.box(0,-.113+.021*sin(.381*t),.422,.126,.097,.158,0xf77c7e);
         }
-        d.pop();d.pop();d.pop();
     }
 }

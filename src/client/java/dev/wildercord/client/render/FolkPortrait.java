@@ -12,6 +12,7 @@ import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.Maying;
+import dev.wildercord.world.sites.oathhold.Daybreak;
 import dev.wildercord.client.oathhold.LaneHands;
 import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
@@ -93,6 +94,14 @@ public final class FolkPortrait {
             if(side!=0){
                 float now=Maying.time(entity.level().getGameTime(),partial);
                 float facing=Maying.step(side,now*20).yaw();
+                // The dedication is personal. The two dancers turn on
+                // their toes just before the final bow, without shifting
+                // either collision body relative to another visitor.
+                var reader=net.minecraft.client.Minecraft.getInstance().player;
+                if(reader!=null && (Daybreak.pages(reader)&Daybreak.OPEN)!=0 && now>9.67F){
+                    float t=Mth.clamp((now-9.67F)/1.808F,0,1);
+                    facing+=side*360*t*t*(3-2*t);
+                }
                 snap=new Frame(snap.role,"",snap.scale,facing,snap.age,"round",now,1,0,"",0,null);
             }
             var trip=LaneHands.pose(citizen,v,partial);

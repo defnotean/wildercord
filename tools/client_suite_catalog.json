@@ -827,6 +827,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FeastReelTest"]
   },
+  "rusk-walk": {
+    "description": "Earn the bell, feed the pier dog, follow his nose, go home and recover from a sinking, logout and death with one companion",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RuskWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -83,7 +83,7 @@ final class SixWages {
         if((card&PROOF)==0)return tell(next(card),MORE);
         if((card&PAID)!=0)return tell((card&OPEN)!=0
             ?"Pip's added a turn for Len and Lou. Look for the little green knot on the crossbar. They've got one on the door of their house, too."
-            :"They could hear the gulls outside while I counted the boats. When I got to seven someone down there took my brother's hand.",MORE);
+            :"They could hear the gulls outside while I counted the boats. When I got to seven someone down there took my brother's hand.",choose("About Rusk's bell.",10),MORE);
         if((card&CLAIM)==0){
             write(p,sign(card));
             return tell("I know that thumbprint! It's Jo's. All seven came back. Will you take my claim to the mint east of the clock? Stand on the clerk's side and touch the gilded stone. Count which side the six hours are on.",MORE);
@@ -103,11 +103,12 @@ final class SixWages {
         int result=finish(card,aloud);
         if(result==card)return tell(next(card),MORE);
         write(p,result);
+        dev.wildercord.pet.RuskBell.award(p);
         p.giveExperiencePoints(360);
         McEntities.placeItemBackInInventory(p,new ItemStack(Items.EMERALD,6));
         McEntities.placeItemBackInInventory(p,new ItemStack(Items.GOLDEN_APPLE,2));
         p.level().playSound(null,p.blockPosition(),SoundEvents.BELL_RESONATE,SoundSource.PLAYERS,.86F,.942F);
-        say(p,"Buy Back the Morning   ·   Six hours paid. Your share is six emeralds and two golden apples.");
+        say(p,"Buy Back the Morning   ·   Six emeralds, two golden apples and the little brass bell off Rusk's collar.");
         return tell(aloud?
             "Lou stands up. Somebody at the far end calls Len's name. Across the water a lamp answers. Nessa folds six coins into the toe of her stocking and takes your hand."
             :"One. Two. Three. At seven you hear a spoon fall. Then everyone calls the names of the boats. Nessa counts her coins twice and puts one away for cheese.",MORE);

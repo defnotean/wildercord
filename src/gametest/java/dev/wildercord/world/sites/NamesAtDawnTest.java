@@ -141,6 +141,7 @@ public class NamesAtDawnTest extends ANewDay {
             check((b&PAID)!=0 && ((b&OPEN)!=0)==publicReading(),"verdict "+b);
             check(((b&CONSENT)!=0)==publicReading(),"names "+b);
             var inventory=user().getInventory();
+            check(inventory.countItem(dev.wildercord.pet.RuskBell.BELL)==1,"one bell");
             check(inventory.countItem(Items.EMERALD)==6 && inventory.countItem(Items.GOLDEN_APPLE)==2,"pay once");
         });
     }

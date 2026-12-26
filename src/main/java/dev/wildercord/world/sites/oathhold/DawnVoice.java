@@ -22,6 +22,12 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             return new Page(Component.literal("Later. Someone's coming."),0);
         if(who()==DawnWitness.LOU && n==4)return SixWages.consent(visitor);
         if(who()==DawnWitness.NESSA && n>=4 && n<=9)return SixWages.hearing(visitor,n);
+        if(who()==DawnWitness.NESSA && (Daybreak.pages(visitor)&Daybreak.PAID)!=0){
+            if(n==10)return new Page(Component.literal(
+                "Ring it once for Rusk and again to see who he can find. Hold out a compass for the way home. He likes cod for breakfast. If you've lost your bell I could shape a new one here."),
+                0,ask("Use one plain copper ingot.",11),MORE);
+            if(n==11)return new Page(Component.literal(dev.wildercord.pet.RuskBell.replace(visitor)),0,MORE);
+        }
         return speak(n,history,Daybreak.pages(visitor));
     }
     private Page speak(int n,VisitorBook history,int bits){
@@ -42,8 +48,8 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         };
         boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
         if(paid)greeting=switch(w){
-            case KIT->"She's got enough for the lessons! I didn't tell her I can swim. She's been saving up all winter to take me.";
-            case JO->"Would you believe it? I thought the seventh passenger was just somebody's coat. Then that little paw poked out. He wasn't even as big as the inkpot.";
+            case KIT->"She paid for two places at the baths. We got in as far as the second step. We held hands the whole time.";
+            case JO->"When we got Kit off the seventh boat, I asked what he had inside his coat. Two little eyes blinked at me. Rusk used to fit in a glove.";
             case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";
             case CAL->"She handed me my letters just after the hearing. I sat down beside her and opened them one by one. Imagine having to read your own apologies out loud.";
             case PIP->aloud?"Can you spot the extra turn? That's for Len and Lou. Lou's tried it four times already.":"We've given each boat its own step. You can guess the one where you nearly fall in.";

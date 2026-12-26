@@ -94,6 +94,14 @@ public final class FolkTalk {
         return RoadVoice.find(entity);
     }
 
+    /** A scent search can locate a speaker. It cannot answer for the
+     * visitor, reveal a page or mark the speaker as already visited. */
+    public static boolean unheard(ServerPlayer visitor,LivingEntity who){
+        if(who==visitor || who.isRemoved() || !who.isAlive() || who.level()!=visitor.level() || who.isInvisibleTo(visitor))return false;
+        var voice=speaker(who);
+        return voice!=null && book(visitor).find(voice.key())==0;
+    }
+
     private static boolean near(ServerPlayer player,LivingEntity entity){
         return player.level()==entity.level() && player.isAlive() && !player.isSpectator()
             && !entity.isRemoved() && entity.isAlive() && entity.distanceToSqr(player)<=36

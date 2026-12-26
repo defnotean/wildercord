@@ -436,6 +436,8 @@ def main():
     court_glazes.write(sys.modules[__name__])
     import recovered_art
     recovered_art.write(sys.modules[__name__])
+    import rusks_bell
+    rusks_bell.write(sys.modules[__name__])
     import treasury_art
     treasury_art.write(sys.modules[__name__])
     import regalia_art
@@ -1206,6 +1208,8 @@ def write_lang(runes):
     lang.update(road_messages.LANG)
     import returned_letters
     lang.update(returned_letters.LANG)
+    import rusks_bell
+    lang.update(rusks_bell.LANG)
     import lore_journal_text  # The lore journal, discovery chains and the teachers' lines.
     lang.update(lore_journal_text.LANG)
     # ---- prog pack

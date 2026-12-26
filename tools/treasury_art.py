@@ -20,6 +20,9 @@ RELICS = set(armory_art.SPECIAL) | {
 
 
 def icon(name, phase):
+    if name == 'rusks_bell':
+        import rusks_bell
+        return rusks_bell.draw()
     if name == 'courier_satchel' or name.startswith('recovered/'):
         import recovered_art
         return recovered_art.draw('satchel' if name == 'courier_satchel' else name.split('/')[1])
