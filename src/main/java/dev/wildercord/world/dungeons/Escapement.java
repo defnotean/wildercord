@@ -130,9 +130,105 @@ final class Escapement {
                 }
             }
         }
+        rearDial(p);
+        for(int s:new int[]{-1,1}){
+            p.post(13+s*4,2,33,6,FLINT);
+            p.put(13+s*4,4,33,FACE);
+            p.put(13+s*3,4,33,BRONZE);
+            p.put(13+s*3,5,33,GILT);
+            p.put(13+s*2,6,33,FACE);
+            p.put(13+s,5,33,STAINED_GLASS.yellow());
+        }
         p.across(10,6,33,16,BRONZE);
         p.put(13,5,33,FACE);
         p.put(13,4,33,STAINED_GLASS.orange());
+    }
+
+    // The walking court is a dial in its own right. The tiled hands
+    // point back to the suspended counterweight and its winding key.
+    private static void rearDial(Stonework p){
+        for(int a=-9;a<=9;a++)for(int b=-4;b<=4;b++){
+            int x=13+a,z=18+b;
+            double r=Math.hypot(a,b);
+            Block tile=Math.abs(a)==9?FLINT:r<2?GILT:r<3.5?POLISHED_ANDESITE:
+                r<4.5?BRONZE:Math.abs(a)>7?DEEPSLATE_BRICKS:SLATE;
+            if((Math.abs(a)==4 && b==0) || (Math.abs(b)==4 && a==0))tile=FACE;
+            if((a==b && b>=0 || a==0 && b<=0) && r<4.5)tile=BLACK;
+            p.put(x,8,z,tile);
+        }
+        p.put(13,8,18,FACE);
+        for(int z=15;z<=20;z++){
+            int x=13+(z-15)/2;
+            p.put(x,8,z,BRONZE);
+        }
+        // The pendulum stands proud of the back wall.
+        p.across(7,25,14,17,BRONZE);
+        p.across(8,26,14,16,GILT);
+        p.put(12,26,15,FACE);
+        p.rib(12,25,15,15,16,15,FLINT);
+        p.rib(13,25,15,16,16,15,BRONZE);
+        for(int a=-2;a<=2;a++)for(int b=-2;b<=2;b++){
+            int d=a*a+b*b;
+            if(d>5)continue;
+            p.along(15+a,15+b,15,16,d<4?FACE:BRONZE);
+            p.put(15+a,15+b,17,d<4?GILT:BLACK);
+        }
+        p.put(15,15,17,FACE);
+        for(int s:new int[]{-1,1}){
+            int x=12+6*s;
+            p.post(x,9,14,24,BLACK);
+            p.put(x,25,14,FLINT);
+            p.post(x,15,15,21,STAINED_GLASS.orange());
+            p.put(x,14,15,FACE);
+            p.put(x,22,15,FACE);
+            p.put(x,23,15,BRONZE);
+            int axle=13+9*s;
+            for(int z:new int[]{15,20,25}){
+                p.post(axle,9,z,12,FLINT);
+                if(z==25)p.post(axle,10,z,15,BRONZE);
+                p.put(axle,13,z,GILT);
+                p.post(axle+s,12,z,14,BRONZE);
+                p.put(axle+s,14,z-1,FLINT);
+                p.put(axle+s,14,z+1,FLINT);
+                p.put(axle+s*2,13,z+1,CUT_COPPER_SLAB.waxed().exposed());
+                p.put(axle+s*2,12,z,BLACK);
+            }
+            int x1=13+6*s;
+            for(int z=21;z<=33;z++){
+                p.put(x1,12,z,BRONZE);
+                p.put(x1,13,z,z%3==0?FLINT:CUT_COPPER_SLAB.waxed().exposed());
+                if(z==25 || z==29 || z==33){
+                    p.post(x1,10,z,15,BLACK);
+                    p.put(x1+s,12,z,FACE);
+                    p.put(x1+s,13,z,BRONZE);
+                    p.put(x1+s,11,z,DEEPSLATE_TILE_SLAB);
+                }
+                if(z<23)p.post(x1,9,z,11,DEEPSLATE_BRICKS);
+            }
+            for(int a=1;a<=6;a++){
+                int y=20-a;
+                p.along(13+a*s,y,24,33,RUSSET);
+                p.post(13+a*s,12,33,y-1,SLATE);
+                p.stair(13+a*s,y,34,CUT_COPPER_STAIRS.waxed().unaffected(),s<0?EAST:WEST);
+                p.put(13+a*s,13,34,a%3==0?FACE:BLACK);
+            }
+        }
+        p.along(13,20,24,34,BRONZE);
+        p.post(13,12,33,19,BLACK);
+        for(int y=14;y<=18;y++){
+            int w=y==16?2:y==15 || y==17?1:0;
+            p.across(13-w,y,34,13+w,FACE);
+            p.put(13,y,34,y==16?GILT:FLINT);
+        }
+        p.box(11,12,23,15,16,23,BLACK);
+        for(int x=11;x<=15;x++)p.stair(x,9,21,DEEPSLATE_BRICK_STAIRS,NORTH);
+        for(int x=11;x<=15;x++)p.stair(x,10,22,DEEPSLATE_BRICK_STAIRS,NORTH);
+        p.box(11,11,23,15,11,24,POLISHED_DEEPSLATE);
+        p.box(12,12,23,14,14,24,AIR);
+        p.put(13,15,23,FACE);
+        p.along(13,12,25,27,BRONZE);
+        p.put(13,13,25,FLINT);
+        p.put(13,14,25,FACE);
     }
 
     private static void gear(Stonework p,int x,int y,int z,int r){
@@ -219,6 +315,15 @@ final class Escapement {
                 p.put(x+11,29,z+11,r>9.7?VERDANT.crown():BLACKSTONE_SLAB);
             }else if(r<=7.7 && r>=6.8)p.put(x+11,27,z+11,x==0 || z==0?WICK:BRONZE);
         }
+        for(int s:new int[]{-1,1}){
+            p.post(11+s*3,22,14,25,BLACK);
+            p.put(11+s*3,23,14,WICK);
+            p.put(11+s*3,24,14,BRONZE);
+            p.put(11+s*2,26,14,BRONZE);
+            p.put(11+s*2,25,14,WICK);
+        }
+        p.across(10,26,14,12,BRONZE);
+        p.put(11,26,14,FACE);
         // A side ladder from the unsealed gallery opens onto the roof.
         // It never intersects the protected top floor beyond z=14.
         p.post(18,22,11,27,POLISHED_DEEPSLATE);

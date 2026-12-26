@@ -49,7 +49,9 @@ final class Vigil {
             p.across(x-1,y,z-1,x+1,NIGHT);
             p.put(x,y,z-1,y%4==0?AMETHYST_BLOCK:HUE);
             p.put(x,y,z+1,y%4==0?AMETHYST_BLOCK:FULLER);
-            if(y%5==4)p.put(x-1,y,z-1,EDGE);
+            p.put(x-1,y,z-1,y%5==4?FROST:EDGE);
+            p.put(x+1,y,z-1,y%3==0?HILT:FULLER);
+            if(y%5==0)p.put(x,y,z-1,PEARLESCENT_FROGLIGHT);
             p.put(x+1,y,z,EDGE);
             if(y%3==0)p.put(x-1,y,z,ROCK);
         }
@@ -88,6 +90,12 @@ final class Vigil {
             int low=23-i+(i>4?1:0);
             p.post(x,low,z+1,Math.max(low,22-i/2),i%3!=0?fabric:HUE);
             if(i==3 || i==4)p.put(x,low+1,z,BRASS);
+            if(i<6){
+                p.post(x,low+1,w,h-1,fabric);
+                p.put(x,low+2,w,i==2 || i==3?BRASS:HUE);
+            }
+            p.put(x,low,z+2,WOOL_SLAB.purple());
+            if(i>1)p.put(x,h+1,w,fabric);
         }
         for(int s:new int[]{-1,1}){
             int x=9+6*s;
@@ -107,6 +115,27 @@ final class Vigil {
             p.put(9+s*2,2,2,GLOW);
             p.put(9+s*2,1,2,ROCK);
             for(int h=0;h<=4;h++)p.put(9+4*s,0,7+h,h%2==0?ROCK:EDGE);
+        }
+        for(int i=0;i<2;i++){
+            int x=i==0?4:14;
+            p.post(x,0,14,3,ROCK);
+            p.put(x,4,14,EDGE);
+            p.put(x,5,14,MOSS_BLOCK);
+            p.leaf(x,5,13,AZALEA_LEAVES);
+            p.put(x,6,14,ALLIUM);
+            p.put(x,1,6,MOSS_BLOCK);
+            p.put(x,2,6,FLOWERING_AZALEA);
+            flowers(p,x,5,1);
+            flowers(p,x,11,1);
+            flowers(p,x,15,1);
+            for(int k=1;k<6;k++){
+                int u=i==0?k:18-k;
+                int v=15-k%3;
+                p.pile(u,-1,v,MOSSY_COBBLESTONE);
+                p.put(u,0,v,MOSS_BLOCK);
+                if(k%2==0)p.put(u,1,v,LILY_OF_THE_VALLEY);
+                if(k==2)p.post(u,1,v-2,4,ROCK);
+            }
         }
         p.put(9,4,2,AMETHYST_BLOCK);
         p.across(8,5,3,10,EDGE);
@@ -402,6 +431,44 @@ final class Vigil {
                 p.put(20+s*7,0,z,FULLER);
             }
         }
+        // The viewer first sees the hilt on the skyline, then walks
+        // down the length of the blade toward the first intent gate.
+        for(int d=-4;d<=4;d++){
+            int x=20+d,high=19-(d*d)/4;
+            p.post(x,5,15,high,FULLER);
+            p.post(x,high,15,high+1,HELM);
+            if(Math.abs(d)>=3)p.post(x,5,14,high,HILT);
+        }
+        for(int y=5;y<=22;y++){
+            int w=y<7?0:1;
+            p.across(20-w,y,15,20+w,EDGE);
+            p.put(20,y,15,y%3==0?PEARLESCENT_FROGLIGHT:AMETHYST_BLOCK);
+        }
+        for(int s:new int[]{-1,1}){
+            p.post(20+2*s,10,15,16,HUE);
+            p.post(20+s*3,12,14,15,CLOTH);
+            for(int d=0;d<5;d++){
+                int x=20+d*s;
+                int y=22-Math.max(0,d-2);
+                p.post(x,y,15,y+1,BRASS);
+                p.put(x,y+1,16,HILT);
+                if(d==4)p.put(x,y-1,15,PEARLESCENT_FROGLIGHT);
+            }
+            for(int z=3;z<=13;z++){
+                int f=14-z;
+                p.put(20+2*s,f,z,FULLER);
+                p.put(20+s*3,f+1,z,HILT);
+                if(z%3==0){
+                    p.post(20+s*3,f+2,z,f+4,EDGE);
+                    p.put(20+s*3,f+3,z,PEARLESCENT_FROGLIGHT);
+                    p.put(20+s*3,f+5,z,AMETHYST_BLOCK);
+                    p.put(20+s*2,f,z,PEARLESCENT_FROGLIGHT);
+                }
+            }
+        }
+        p.post(20,22,16,25,NIGHT);
+        p.post(20,23,15,24,HILT);
+        p.put(20,22,15,PEARLESCENT_FROGLIGHT);
         p.post(20,18,1,21,HILT);
         p.put(20,19,0,PEARLESCENT_FROGLIGHT);
         p.put(20,21,0,BRASS);

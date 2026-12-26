@@ -53,7 +53,7 @@ public final class SteelViewsTest extends BuildingGallery {
         view("face",12,10,-26,15,13,17);
         view("shoulder",41,37,-19,15,13,17);
         view("return",-14,32,51,15,13,17);
-        view("memory",17,2.7,5,15,6,18);
+        view("memory",15,3,9,15,3,16);
         mount("oldbattlefield",new OldBattlefieldPiece(0,0,0,SOUTH),0);
         server(()->{
             memorial(1);
@@ -88,7 +88,7 @@ public final class SteelViewsTest extends BuildingGallery {
         });
         view("face",19,15,-22,20,19,8);
         view("shoulder",43,35,-22,20,18,10);
-        view("descend",20,14.6,0,20,9,9);
+        view("descend",20,13.5,3.6,20,10,14);
         view("return",20,2.6,30,20,4,44);
         view("knights",14,3.1,33,21,4,44);
         mount("clockworkcrypt",new ClockworkCryptPiece(0,0,0,EAST),8);
@@ -96,8 +96,10 @@ public final class SteelViewsTest extends BuildingGallery {
             crypt();
         });
         view("face",10,17,-36,13,20,9);
+        view("approach",15,13,-17,13,17,8);
         view("shoulder",40,45,-29,13,20,9);
         view("return",-17,40,44,13,20,9);
+        view("counterweight",8,12.2,21,13,17,14);
         view("vault",13,2.65,24,13,4,32);
         mount("stormspire",new StormSpirePiece(0,0,0,NORTH),0);
         server(()->{
@@ -106,7 +108,7 @@ public final class SteelViewsTest extends BuildingGallery {
         view("face",8,23,-53,11,26,11);
         view("shoulder",50,62,-43,11,26,11);
         view("return",-32,55,61,11,26,11);
-        view("seal",11,23.6,13,11,24,15);
+        view("seal",7,24,9,11,24,15);
         view("collector",30,41,-9,11,32,11);
         view("roof",16,29.6,8,11,33,11);
         view("ascent",14,23.6,8,17,25,11);
