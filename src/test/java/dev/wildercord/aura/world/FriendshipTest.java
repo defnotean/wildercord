@@ -68,6 +68,18 @@ class FriendshipTest {
         }
     }
 
+    @Test void eachResidentOffersTwoDifferentChoices(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        for(var who:SectCast.ROLL){
+            var request=SectVisits.request(who);
+            assertNotSame(request.item(1),request.item(2));
+            assertSame(request.a(),request.item(1));
+            assertSame(request.b(),request.item(2));
+            assertNotNull(request.meal());
+        }
+    }
+
     @Test void everyPupilCanSafelyFenceAVisitor(){
         for(int id=0;id<16;id++)for(int seat=0;seat<16;seat++){
             var who=SectCast.at(seat);

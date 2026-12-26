@@ -45,6 +45,7 @@ public final class CompanionTest extends BuildingGallery {
 
     @Override protected void verify(){
         bounds=new AABB(pos(-82,-1,-31),pos(82,13,33));
+        dev.wildercord.aura.world.VisitSupplies.check();
         discover();
         friend=roll.get(SectCast.NOVICE);
         initial=friend.strength();
@@ -81,6 +82,8 @@ public final class CompanionTest extends BuildingGallery {
         });
         key(2);
         key(6);
+        read("confirmed","Wheat");
+        server(()->System.out.println("COMPANY DELIVERY "+user().getMainHandItem()+" "+user().getMainHandItem().getComponentsPatch()));
         key(1);
         read("favor_done","Ma");
         server(()->{

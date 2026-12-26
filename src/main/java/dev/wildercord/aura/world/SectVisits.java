@@ -125,11 +125,10 @@ final class SectVisits {
         return new Page(words,choices,0);
     }
 
-    private boolean carries(Item item){
-        var held=guest.getMainHandItem();
-        return held.is(item) && !held.has(DataComponents.CUSTOM_NAME)
-            && !held.has(DataComponents.LORE) && !held.isEnchanted();
+    static boolean ordinary(ItemStack held,Item item){
+        return !held.isEmpty() && ItemStack.isSameItemSameComponents(held,item.getDefaultInstance());
     }
+    private boolean carries(Item item){return ordinary(guest.getMainHandItem(),item);}
     private Page deliver(){
         if(memory.request()==0 || memory.shared(Part.HELP))return help();
         var token=request.item(memory.request());
