@@ -409,3 +409,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `07b1a2fcbb50d08eebc3284182863a5e2cdac07b` | quay-walk | passed | 197 | `25aef10d-f5fb-4d0c-96ff-4e39414a38fb` |
 | `89c04e2eb75bbacea3815fd6f1e2fbbfcc32fcfa` | harbor-trades | passed | 146 | `f5a2c9ac-72e5-4e31-8926-bf8e29103f03` |
 | `89c04e2eb75bbacea3815fd6f1e2fbbfcc32fcfa` | quay-walk | passed | 192 | `f5976567-980a-4c9b-a5cf-785dbb6edc85` |
+| `9583de707df1f0f7613e0646bf87f750ee3c837e` | berth-walk | passed | 179 | `1e2a85cb-be56-4ca6-b7f6-7e3dcb0a1d9e` |
+| `9583de707df1f0f7613e0646bf87f750ee3c837e` | harbor-trades | passed | 153 | `217cb6f7-7be4-4563-8357-0dbeaaa19e8b` |
