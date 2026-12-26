@@ -277,3 +277,15 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `9f90119c7f3fbc923823be25e05678a0f4cc1d02` | resonance-courts | passed | 107 | `5592cf1d-6f55-4692-8370-eefc99489719` |
 | `9f90119c7f3fbc923823be25e05678a0f4cc1d02` | school-journey | passed | 77 | `28ad512d-91d3-4dff-a36a-2be14b06b045` |
 | `9f90119c7f3fbc923823be25e05678a0f4cc1d02` | sand-courts | passed | 99 | `093be6e5-aa6c-4b68-92b0-dc4065476642` |
+| `aae1554111799de0b82e85b3ed04ed6e6b739340` | star-courts | passed | 111 | `152c4578-2a3a-4b41-8ad8-301816df3b53` |
+| `aae1554111799de0b82e85b3ed04ed6e6b739340` | school-journey | passed | 90 | `d04961a1-82e9-4a6b-86e5-0a583fd10b56` |
+| `0af451fdd6e53400e7cf37ddca0522fcaa61d9e6` | satchel-gallery | failed | 33 | `d8089499-409f-412a-90b8-3fc6125f5840` |
+| `0af451fdd6e53400e7cf37ddca0522fcaa61d9e6` | canopy-forms | passed | 148 | `8cc00a4e-a95f-4434-b269-5131e76b13a5` |
+| `7125976795165c48a5fa17375e1e3a2c941aef8d` | satchel-gallery | failed | 47 | `e34f61d4-f7b1-4ada-a99d-3b072f2ef52d` |
+| `7125976795165c48a5fa17375e1e3a2c941aef8d` | silk-forms | passed | 119 | `cf872d3f-0db5-4e8f-ae98-4ac3a422a2c3` |
+| `a6007a9896b17bb1b209219469e4eaaef8d532b8` | satchel-gallery | failed | 42 | `e2eb1864-893c-4638-b439-551230210695` |
+| `4f898c0af5fc9f5b22618a5cc4b92d9a90618a25` | satchel-gallery | failed | 50 | `17295f9a-c3b5-4afe-b70c-03eeca568441` |
+| `81015fc678c6683425f8222c40139973a2142f1b` | satchel-gallery | failed | 51 | `39def317-990c-4f63-827e-232624b2205f` |
+| `1134e7cee882f8affcda580fb1c81d1555ce8634` | satchel-gallery | passed | 120 | `796d2d0d-b424-45ed-937d-1afebbd6fdaa` |
+| `1134e7cee882f8affcda580fb1c81d1555ce8634` | sect-stories | passed | 53 | `14e539d8-68c1-4756-9888-292fc8d35c02` |
+| `1134e7cee882f8affcda580fb1c81d1555ce8634` | school-companions | passed | 96 | `56f22af0-cdd3-4540-9f47-0c88ddf05b33` |
