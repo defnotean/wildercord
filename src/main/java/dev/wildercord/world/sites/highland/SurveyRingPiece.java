@@ -21,7 +21,7 @@ public final class SurveyRingPiece extends HighlandPiece {
 	public static final int DECK = 2;
 
 	public SurveyRingPiece(int x, int y, int z, Direction facing) {
-		super(HighlandSites.RING_PIECE, x, y, z, 35, 12, 35, facing);
+		super(HighlandSites.RING_PIECE, x, y, z, 35, 39, 35, facing);
 	}
 	public SurveyRingPiece(CompoundTag tag) { super(HighlandSites.RING_PIECE, tag); }
 
@@ -32,7 +32,7 @@ public final class SurveyRingPiece extends HighlandPiece {
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox clip, ChunkPos chunk, BlockPos pivot) {
 		// Replaying a clipped piece must not erase the saved astrolabe identity or refill an opened chest.
-		for (int x = 0; x <= 34; x++) for (int y = DECK + 1; y <= 11; y++) for (int z = 0; z <= 34; z++) {
+		for (int x = 0; x <= 34; x++) for (int y = DECK + 1; y < getBoundingBox().getYSpan(); y++) for (int z = 0; z <= 34; z++) {
 			if (!furniture(x, y, z)) set(level, clip, AIR, x, y, z);
 		}
 		// Circular stone survey terrace and four compass causeways, with recessed gravel sectors between them.
@@ -132,10 +132,12 @@ public final class SurveyRingPiece extends HighlandPiece {
 		set(level, clip, Blocks.BARREL.defaultBlockState(), 21, DECK + 1, 5);
 		set(level, clip, Blocks.BARREL.defaultBlockState(), 21, DECK + 1, 3);
 		set(level, clip, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 17, DECK, 4);
-		set(level, clip, CartographerContent.ASTROLABE.defaultBlockState(), 17, DECK + 1, 4);
+		if (clip.isInside(astrolabe()) && !(level.getBlockEntity(astrolabe()) instanceof dev.wildercord.world.cartographer.SurveyAstrolabeEntity))
+			set(level, clip, CartographerContent.ASTROLABE.defaultBlockState(), 17, DECK + 1, 4);
 		lectern(level, clip, 15, DECK + 1, 4, Direction.SOUTH,
 			HighlandSites.book("survey_ring", "The Glass Meridian", "Marchkeeper Survey"));
 		chest(level, clip, 19, DECK + 1, 4, Direction.SOUTH, HighlandSites.loot(HighlandSites.SURVEY_RING), 43L);
+		if (getBoundingBox().getYSpan() >= 39) Windscar.meridian(craft(level, clip));
 	}
 
 	private void hip(WorldGenLevel level, BoundingBox clip, int x0, int z0, int x1, int z1, int y, Block stairs, BlockState cap) {

@@ -10,8 +10,8 @@ public final class BellSanctumRules {
 
 	/** Blocks of the belfry above the ground: walls, broken cornice, bell beam and lantern posts. */
 	public static final int ABOVE = 8;
-	/** The piece's height without a tower: floor at DECK, vaulted roof at 11. */
-	public static final int ROOM = 12;
+	/** The piece's height without a tower: the raised choir ends at 20. Old spans of 12 keep the old roof. */
+	public static final int ROOM = 21;
 	/** The shaft is dug only when the ground's local height sits between these, measured with the piece's own frame. */
 	static final int MIN_SURFACE = 14, MAX_SURFACE = 52;
 

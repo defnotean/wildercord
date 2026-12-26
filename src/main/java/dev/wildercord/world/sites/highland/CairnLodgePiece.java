@@ -26,7 +26,7 @@ public final class CairnLodgePiece extends HighlandPiece {
 	private boolean residentPlaced;
 
 	public CairnLodgePiece(int x, int y, int z, Direction facing) {
-		super(HighlandSites.LODGE_PIECE, x, y, z, 21, 15, 21, facing);
+		super(HighlandSites.LODGE_PIECE, x, y, z, 21, 26, 21, facing);
 	}
 	public CairnLodgePiece(CompoundTag tag) {
 		super(HighlandSites.LODGE_PIECE, tag);
@@ -51,7 +51,7 @@ public final class CairnLodgePiece extends HighlandPiece {
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox clip, ChunkPos chunk, BlockPos pivot) {
-		for (int x = 0; x <= 20; x++) for (int y = DECK + 1; y <= 14; y++) for (int z = 0; z <= 20; z++) {
+		for (int x = 0; x <= 20; x++) for (int y = DECK + 1; y < getBoundingBox().getYSpan(); y++) for (int z = 0; z <= 20; z++) {
 			// A replayed chunk must not blank its barrels, campfires and beds: the cleared block entity is left behind.
 			if (!furniture(x, y, z) && !holdsBlockEntity(level, clip, x, y, z)) set(level, clip, AIR, x, y, z);
 		}
@@ -104,7 +104,7 @@ public final class CairnLodgePiece extends HighlandPiece {
 		// Cultivated leeward Windreed terrace on the west side (x = 3..5, z = 5..12), open to the sky for natural regrowth.
 		for (int x = 3; x <= 5; x++) for (int z = 5; z <= 12; z++) {
 			set(level, clip, (x + z & 1) == 0 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState(), x, DECK, z);
-			if (x == 3 || x == 5) set(level, clip, Blocks.COBBLESTONE_WALL.defaultBlockState(), x, DECK + 1, z == 5 || z == 12 ? z : -1);
+			if ((x == 3 || x == 5) && (z == 5 || z == 12)) set(level, clip, Blocks.COBBLESTONE_WALL.defaultBlockState(), x, DECK + 1, z);
 		}
 		for (int z : new int[]{6, 8, 10, 11}) {
 			set(level, clip, Blocks.GRASS_BLOCK.defaultBlockState(), 4, DECK, z);
@@ -211,9 +211,11 @@ public final class CairnLodgePiece extends HighlandPiece {
 			set(level, clip, COBBLE, 16, y - 1, 9);
 		}
 		set(level, clip, Blocks.STONE_BRICK_WALL.defaultBlockState(), 16, DECK + 3, 9);
-		set(level, clip, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, false), LAMP_X, LAMP_Y, LAMP_Z);
+		if (clip.isInside(lampPos()) && !level.getBlockState(lampPos()).is(Blocks.REDSTONE_LAMP))
+			set(level, clip, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, false), LAMP_X, LAMP_Y, LAMP_Z);
 		set(level, clip, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), LAMP_X, LAMP_Y + 1, LAMP_Z);
-		set(level, clip, Blocks.LEVER.defaultBlockState()
+		if (clip.isInside(leverPos()) && !level.getBlockState(leverPos()).is(Blocks.LEVER))
+			set(level, clip, Blocks.LEVER.defaultBlockState()
 			.setValue(LeverBlock.FACE, AttachFace.WALL)
 			.setValue(LeverBlock.FACING, Direction.SOUTH)
 			.setValue(LeverBlock.POWERED, false), LEVER_X, LEVER_Y, LEVER_Z);
@@ -268,6 +270,7 @@ public final class CairnLodgePiece extends HighlandPiece {
 
 		var home = localPosition(9, DECK + 1, 11);
 		if (!residentPlaced && clip.isInside(home)) residentPlaced = CairnKeeperResident.spawn(level, home);
+		if (getBoundingBox().getYSpan() >= 26) Windscar.aerie(craft(level, clip));
 	}
 
 	private boolean holdsBlockEntity(WorldGenLevel level, BoundingBox clip, int x, int y, int z) {

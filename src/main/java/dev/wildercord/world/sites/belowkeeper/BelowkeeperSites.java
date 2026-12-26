@@ -74,7 +74,7 @@ public final class BelowkeeperSites {
 	public static Optional<Structure.GenerationStub> locateListeningStation(Structure.GenerationContext ctx) {
 		int x = ctx.chunkPos().getMinBlockX() + 4, z = ctx.chunkPos().getMinBlockZ() + 4;
 		int cx = x + 10, cz = z + 10;
-		OptionalInt yOpt = findVaultY(ctx, x, z, 20, 10, cx, cz);
+		OptionalInt yOpt = findVaultY(ctx, x, z, 20, ListeningStationPiece.HEIGHT, cx, cz);
 		if (yOpt.isEmpty()) return Optional.empty();
 		int y = yOpt.getAsInt();
 		return Optional.of(new Structure.GenerationStub(new BlockPos(cx, y, cz),
@@ -84,7 +84,7 @@ public final class BelowkeeperSites {
 	public static Optional<Structure.GenerationStub> locateBellSanctum(Structure.GenerationContext ctx) {
 		int x = ctx.chunkPos().getMinBlockX() + 2, z = ctx.chunkPos().getMinBlockZ() + 2;
 		int cx = x + 17, cz = z + 17;
-		OptionalInt yOpt = findVaultY(ctx, x, z, 34, 12, cx, cz);
+		OptionalInt yOpt = findVaultY(ctx, x, z, 34, BellSanctumRules.ROOM, cx, cz);
 		if (yOpt.isEmpty()) return Optional.empty();
 		int y = yOpt.getAsInt();
 		var probe = new BellSanctumPiece(x, y - BellSanctumPiece.DECK, z, Direction.SOUTH);

@@ -461,6 +461,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ocean.OceanViewsTest"]
   },
+  "ridge-views": {
+    "description": "Walk the Belowkeeper, Emberwood and Windscar routes, verify replay, growing light, ring access, high and low shafts, and past vault dimensions.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RidgeViewsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

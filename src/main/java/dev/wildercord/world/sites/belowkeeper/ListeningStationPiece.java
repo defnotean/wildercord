@@ -23,12 +23,13 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  */
 public final class ListeningStationPiece extends BelowkeeperPiece {
 	public static final int DECK = 2;
+	public static final int HEIGHT = 17;
 	public static final int LAMP_X = 16, LAMP_Y = DECK + 3, LAMP_Z = 5;
 	public static final int LEVER_X = 16, LEVER_Y = DECK + 3, LEVER_Z = 6;
 	private boolean residentPlaced;
 
 	public ListeningStationPiece(int x, int y, int z, Direction facing) {
-		super(BelowkeeperSites.STATION_PIECE, x, y, z, 21, 10, 21, facing);
+		super(BelowkeeperSites.STATION_PIECE, x, y, z, 21, HEIGHT, 21, facing);
 	}
 	public ListeningStationPiece(CompoundTag tag) {
 		super(BelowkeeperSites.STATION_PIECE, tag);
@@ -175,11 +176,11 @@ public final class ListeningStationPiece extends BelowkeeperPiece {
 		for (int y = DECK + 1; y <= LAMP_Y - 1; y++) {
 			set(level, clip, y == DECK + 1 ? COPPER : CHISELED, LAMP_X, y, LAMP_Z);
 		}
-		if (!level.getBlockState(lampPos()).is(Blocks.REDSTONE_LAMP)) {
+		if (clip.isInside(lampPos()) && !level.getBlockState(lampPos()).is(Blocks.REDSTONE_LAMP)) {
 			set(level, clip, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, false), LAMP_X, LAMP_Y, LAMP_Z);
 		}
 		set(level, clip, OXIDIZED_COPPER, LAMP_X, LAMP_Y + 1, LAMP_Z);
-		if (!level.getBlockState(leverPos()).is(Blocks.LEVER)) {
+		if (clip.isInside(leverPos()) && !level.getBlockState(leverPos()).is(Blocks.LEVER)) {
 			set(level, clip, Blocks.LEVER.defaultBlockState()
 				.setValue(LeverBlock.FACE, AttachFace.WALL)
 				.setValue(LeverBlock.FACING, Direction.SOUTH)
@@ -192,6 +193,7 @@ public final class ListeningStationPiece extends BelowkeeperPiece {
 		set(level, clip, POLISHED, LEVER_X, LEVER_Y, LEVER_Z + 1);
 		set(level, clip, Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState(), LEVER_X, LEVER_Y + 1, LEVER_Z + 1);
 
+		if (getBoundingBox().getYSpan() >= HEIGHT) Resonance.receiver(craft(level, clip));
 		var home = localPosition(10, DECK + 1, 10);
 		if (!residentPlaced && clip.isInside(home)) residentPlaced = BelowkeeperResident.spawn(level, home);
 	}

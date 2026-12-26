@@ -27,7 +27,7 @@ public final class CharcoalYardPiece extends EmberwoodPiece {
 	private boolean residentPlaced;
 
 	public CharcoalYardPiece(int x, int y, int z, Direction facing) {
-		super(EmberwoodSites.YARD_PIECE, x, y, z, 21, 15, 21, facing);
+		super(EmberwoodSites.YARD_PIECE, x, y, z, 21, 26, 21, facing);
 	}
 	public CharcoalYardPiece(CompoundTag tag) {
 		super(EmberwoodSites.YARD_PIECE, tag);
@@ -52,7 +52,7 @@ public final class CharcoalYardPiece extends EmberwoodPiece {
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox clip, ChunkPos chunk, BlockPos pivot) {
-		for (int x = 0; x <= 20; x++) for (int y = DECK + 1; y <= 14; y++) for (int z = 0; z <= 20; z++) {
+		for (int x = 0; x <= 20; x++) for (int y = DECK + 1; y < getBoundingBox().getYSpan(); y++) for (int z = 0; z <= 20; z++) {
 			if (!furniture(x, y, z)) set(level, clip, AIR, x, y, z);
 		}
 		// Broad mud-brick and coarse-dirt firebreak yard footing.
@@ -251,11 +251,11 @@ public final class CharcoalYardPiece extends EmberwoodPiece {
 			set(level, clip, Blocks.COAL_BLOCK.defaultBlockState(), 16, y - 1, 9);
 		}
 		set(level, clip, Blocks.MUD_BRICK_WALL.defaultBlockState(), 16, DECK + 3, 9);
-		if (!level.getBlockState(lampPos()).is(Blocks.REDSTONE_LAMP)) {
+		if (clip.isInside(lampPos()) && !level.getBlockState(lampPos()).is(Blocks.REDSTONE_LAMP)) {
 			set(level, clip, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, false), LAMP_X, LAMP_Y, LAMP_Z);
 		}
 		set(level, clip, Blocks.BRICK_SLAB.defaultBlockState(), LAMP_X, LAMP_Y + 1, LAMP_Z);
-		if (!level.getBlockState(leverPos()).is(Blocks.LEVER)) {
+		if (clip.isInside(leverPos()) && !level.getBlockState(leverPos()).is(Blocks.LEVER)) {
 			set(level, clip, Blocks.LEVER.defaultBlockState()
 				.setValue(LeverBlock.FACE, AttachFace.WALL)
 				.setValue(LeverBlock.FACING, Direction.SOUTH)
@@ -268,6 +268,7 @@ public final class CharcoalYardPiece extends EmberwoodPiece {
 
 		var home = localPosition(9, DECK + 1, 11);
 		if (!residentPlaced && clip.isInside(home)) residentPlaced = KilnKeeperResident.spawn(level, home);
+		if (getBoundingBox().getYSpan() >= 26) Firebreak.sawmill(craft(level, clip));
 	}
 
 	private static BlockState st(Block stairs, Direction facing, boolean top) {

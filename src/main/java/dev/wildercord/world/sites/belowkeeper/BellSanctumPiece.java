@@ -159,7 +159,7 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 		set(level, clip, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true), 15, DECK + 3, 1);
 		set(level, clip, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true), 19, DECK + 3, 1);
 		set(level, clip, CHISELED, 17, DECK, 4);
-		if (!(level.getBlockEntity(belfry()) instanceof dev.wildercord.world.hollowbell.ListeningBelfryEntity)) {
+		if (clip.isInside(belfry()) && !(level.getBlockEntity(belfry()) instanceof dev.wildercord.world.hollowbell.ListeningBelfryEntity)) {
 			set(level, clip, HollowBellContent.BELFRY.defaultBlockState(), 17, DECK + 1, 4);
 		}
 		lectern(level, clip, 15, DECK + 1, 4, Direction.SOUTH,
@@ -168,6 +168,7 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 
 		// Where the locate found the ground within reach, the piece was built tall: dig the shaft and raise the belfry.
 		int span = getBoundingBox().getYSpan();
+		if (span >= BellSanctumRules.ROOM) Resonance.choir(craft(level, clip), span);
 		if (span > BellSanctumRules.ROOM) tower(level, clip, span - BellSanctumRules.ABOVE);
 	}
 
@@ -187,8 +188,8 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 			set(level, clip, st(Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH, true), x, 11, 23);
 			set(level, clip, st(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, true), x, 11, 27);
 		}
-		// The shaft's masonry continues down the causeway as a stub wall, so the ladder always has stone behind it.
-		fill(level, clip, 17, DECK + 1, 23, 17, 10, 23, BRICK);
+		// Solid masonry behind the ladder even where it pierces the vault.
+		fill(level, clip, 17, DECK + 1, 23, 17, 11, 23, BRICK);
 		set(level, clip, CHISELED, 17, DECK + 1, 23);
 		// The shaft: a lined 3x3 rise from the vault to the surface.
 		for (int y = 12; y <= s; y++) for (int x = 15; x <= 19; x++) for (int z = 23; z <= 27; z++) {
@@ -199,7 +200,7 @@ public final class BellSanctumPiece extends BelowkeeperPiece {
 				set(level, clip, n < 18 ? CRACKED_BRICK : n < 40 ? MOSSY_BRICK : TILE, x, y, z);
 			}
 		}
-		for (int y = DECK + 1; y <= s; y++) set(level, clip, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH), 17, y, 24);
+		for (int y = DECK + 1; y <= s; y++) set(level, clip, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH), 17, y, 24);
 		// The tower floor: a flagged court at the ground, open over the shaft, packed under its outer ring.
 		for (int x = 14; x <= 20; x++) for (int z = 22; z <= 28; z++) {
 			boolean inner = x >= 16 && x <= 18 && z >= 24 && z <= 26;

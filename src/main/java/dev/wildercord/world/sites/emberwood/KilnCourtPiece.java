@@ -21,7 +21,7 @@ public final class KilnCourtPiece extends EmberwoodPiece {
 	public static final int DECK = 2;
 
 	public KilnCourtPiece(int x, int y, int z, Direction facing) {
-		super(EmberwoodSites.COURT_PIECE, x, y, z, 35, 12, 35, facing);
+		super(EmberwoodSites.COURT_PIECE, x, y, z, 35, 33, 35, facing);
 	}
 	public KilnCourtPiece(CompoundTag tag) { super(EmberwoodSites.COURT_PIECE, tag); }
 
@@ -32,7 +32,7 @@ public final class KilnCourtPiece extends EmberwoodPiece {
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
 			BoundingBox clip, ChunkPos chunk, BlockPos pivot) {
 		// Replaying a clipped piece must not erase the saved heartstone identity or refill an opened chest.
-		for (int x = 0; x <= 34; x++) for (int y = DECK + 1; y <= 11; y++) for (int z = 0; z <= 34; z++) {
+		for (int x = 0; x <= 34; x++) for (int y = DECK + 1; y < getBoundingBox().getYSpan(); y++) for (int z = 0; z <= 34; z++) {
 			if (!furniture(x, y, z)) set(level, clip, AIR, x, y, z);
 		}
 		// Circular ceramic kiln terrace and four firebreak causeways, with scorched ash sectors between them.
@@ -135,12 +135,13 @@ public final class KilnCourtPiece extends EmberwoodPiece {
 		set(level, clip, Blocks.BARREL.defaultBlockState(), 21, DECK + 1, 5);
 		set(level, clip, Blocks.HAY_BLOCK.defaultBlockState(), 21, DECK + 1, 3);
 		set(level, clip, CHISELED_BRICK, 17, DECK, 4);
-		if (!(level.getBlockEntity(heartstone()) instanceof dev.wildercord.world.kilnwidow.KilnHeartstoneEntity)) {
+		if (clip.isInside(heartstone()) && !(level.getBlockEntity(heartstone()) instanceof dev.wildercord.world.kilnwidow.KilnHeartstoneEntity)) {
 			set(level, clip, KilnWidowContent.HEARTSTONE.defaultBlockState(), 17, DECK + 1, 4);
 		}
 		lectern(level, clip, 15, DECK + 1, 4, Direction.SOUTH,
 			EmberwoodSites.book("kiln_court", "The Cooled Kiln", "Ashwin, Kiln Keeper"));
 		chest(level, clip, 19, DECK + 1, 4, Direction.SOUTH, EmberwoodSites.loot(EmberwoodSites.KILN_COURT), 59L);
+		if (getBoundingBox().getYSpan() >= 33) Firebreak.dragon(craft(level, clip));
 	}
 
 	private void hip(WorldGenLevel level, BoundingBox clip, int x0, int z0, int x1, int z1, int y, Block stairs, BlockState cap) {
