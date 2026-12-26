@@ -31,7 +31,7 @@ import java.util.Optional;
  * In its own frame the floor is at y {@link #BASE}, the vault centred on x 13, z 13, the way in at z 0.
  */
 public class TidepoolGrottoPiece extends WaterPiece {
-	public static final int WIDTH = 27, HEIGHT = 20, DEPTH = 27;
+	public static final int WIDTH = 27, HEIGHT = 31, DEPTH = 27;
 	public static final int BASE = 5;
 	static final int CX = 13, CZ = 13;
 	/** The deep pool's centre. */
@@ -149,6 +149,7 @@ public class TidepoolGrottoPiece extends WaterPiece {
 		cairns(level, bb, tops);
 		guard(level, bb, EntityTypes.DROWNED, POOL_X, BASE - 2, POOL_Z, List.of(Runes.BOLT, Runes.TIDEHOOK), false);
 		sentry(level, bb, EntityTypes.DROWNED, 10, BASE + 1, 14);
+		Tidewater.shell(dock(level, bb));
 	}
 
 	/** Sea stacks standing off the headland, tapering to points, weed and pickles round their feet. */

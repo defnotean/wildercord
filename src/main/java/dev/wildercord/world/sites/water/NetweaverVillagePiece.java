@@ -26,7 +26,7 @@ import java.util.Optional;
  * at {@link #DECK}; the way in comes up steps from z 0.
  */
 public class NetweaverVillagePiece extends WaterPiece {
-	public static final int WIDTH = 27, HEIGHT = 18, DEPTH = 27;
+	public static final int WIDTH = 27, HEIGHT = 30, DEPTH = 27;
 	public static final int BASE = 6;
 	/** The walks and hut floors: you stand at {@code DECK + 1}. */
 	public static final int DECK = BASE + 3;
@@ -81,6 +81,7 @@ public class NetweaverVillagePiece extends WaterPiece {
 		hut(level, bb, HUTS[1][0], HUTS[1][1], -1, 0);
 		hut(level, bb, HUTS[2][0], HUTS[2][1], 0, -1);
 		furnish(level, bb);
+		Tidewater.nets(dock(level, bb));
 	}
 
 	/** One stretch of boardwalk on stilts, cleared over. */
@@ -189,7 +190,6 @@ public class NetweaverVillagePiece extends WaterPiece {
 		fill(level, bb, cx + dx, DECK + 1, cz + dz, cx + dx, DECK + 2, cz + dz, AIR);
 		// A boarded ceiling under a hipped dark oak roof that overhangs the verandah.
 		fill(level, bb, cx - 2, DECK + 4, cz - 2, cx + 2, DECK + 4, cz + 2, PLANKS);
-		hipRoof(level, bb, cx - 2, cz - 2, cx + 2, cz + 2, DECK + 4, Blocks.DARK_OAK_STAIRS, PLANKS, Blocks.DARK_OAK_SLAB.defaultBlockState());
 		hangingLantern(level, bb, cx, DECK + 3, cz, 0, false);
 		// Lanterns under the eaves either side of the door and the weavers' colours beside it.
 		int px = Math.abs(sz) * 2, pz = Math.abs(sx) * 2;
@@ -222,7 +222,7 @@ public class NetweaverVillagePiece extends WaterPiece {
 		set(level, bb, Blocks.CANDLE.defaultBlockState(), 13, DECK + 2, 21);
 		// The middle: nets spread to dry, kelp drying, a cauldron of water.
 		for (int x = 12; x <= 14; x++) {
-			set(level, bb, Blocks.COBWEB.defaultBlockState(), x, DECK + 1, 15);
+			if (x != 13) set(level, bb, Blocks.COBWEB.defaultBlockState(), x, DECK + 1, 15);
 		}
 		set(level, bb, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3), 14, DECK + 1, 12);
 		set(level, bb, Blocks.DRIED_KELP_BLOCK.defaultBlockState(), 12, DECK + 1, 12);

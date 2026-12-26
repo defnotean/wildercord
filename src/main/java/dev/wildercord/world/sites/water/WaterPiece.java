@@ -1,6 +1,7 @@
 package dev.wildercord.world.sites.water;
 
 import dev.wildercord.world.dungeons.DungeonPiece;
+import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -110,6 +111,16 @@ abstract class WaterPiece extends DungeonPiece {
 			state = state.setValue(BlockStateProperties.WATERLOGGED, wetAt(level, bb, x, y, z));
 		}
 		set(level, bb, state, x, y, z);
+	}
+
+	/** Same protection for inventories as craft(), but submerged stairs,
+	 * pillars and hanging chains keep the water they displace. */
+	protected final Stonework dock(WorldGenLevel level, BoundingBox clip) {
+		return new Stonework((x, y, z, state) -> {
+			var at = getWorldPos(x, y, z);
+			if (clip.isInside(at) && !level.getBlockState(at).hasBlockEntity())
+				wet(level, clip, state, x, y, z);
+		}, (x, y, z, state) -> post(level, clip, state, x, z, y));
 	}
 
 	/** Sets a waterloggable block that always stands in water (a coral fan in a pool, a conduit). */

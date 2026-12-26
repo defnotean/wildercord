@@ -25,7 +25,7 @@ import java.util.Optional;
 
 /** A Tideward survey house and open bank garden, raised above shallow Reedlands water. */
 public final class ReedkeeperLandingPiece extends WaterPiece {
-	public static final int WIDTH = 19, DEPTH = 18, HEIGHT = 18, BASE = 6, DECK = BASE + 1;
+	public static final int WIDTH = 19, DEPTH = 18, HEIGHT = 28, BASE = 6, DECK = BASE + 1;
 	private boolean residentPlaced;
 
 	public ReedkeeperLandingPiece(int x, int y, int z, Direction facing) {
@@ -113,14 +113,6 @@ public final class ReedkeeperLandingPiece extends WaterPiece {
 		fill(level, clip, 12, DECK + 1, 9, 12, DECK + 1, 9, Blocks.SPRUCE_SLAB.defaultBlockState());
 		fill(level, clip, 12, DECK + 1, 14, 12, DECK + 1, 14, Blocks.SPRUCE_SLAB.defaultBlockState());
 		// A steep prismarine gable over corbelled eaves; a tie beam carries the lantern inside.
-		gable(level, clip, 2, 12, 7, 16, DECK + 5, Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE.defaultBlockState(), planks, 8, 15);
-		for (int z = 7; z <= 16; z++) {
-			set(level, clip, stair(Blocks.DARK_PRISMARINE_STAIRS, Direction.EAST, true), 2, DECK + 4, z);
-			set(level, clip, stair(Blocks.DARK_PRISMARINE_STAIRS, Direction.WEST, true), 12, DECK + 4, z);
-		}
-		for (int x = 4; x <= 10; x++) for (int z : new int[] {8, 15}) if (x != 7) set(level, clip, beamX, x, DECK + 5, z);
-		fill(level, clip, 4, DECK + 5, 11, 10, DECK + 5, 11, beamX);
-		set(level, clip, Blocks.GLASS.defaultBlockState(), 7, DECK + 6, 8);
 		set(level, clip, Blocks.GLASS.defaultBlockState(), 7, DECK + 6, 15);
 		// A verandah on log posts shelters the workbench and the door, leaving the central path clear.
 		fill(level, clip, 4, DECK + 1, 5, 5, DECK + 1, 5, Blocks.SPRUCE_SLAB.defaultBlockState());
@@ -163,5 +155,6 @@ public final class ReedkeeperLandingPiece extends WaterPiece {
 		set(level, clip, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), 15, DECK + 1, 15);
 		var home = localPosition(7, DECK + 1, 11);
 		if (!residentPlaced && clip.isInside(home)) residentPlaced = ReedkeeperResident.spawn(level, home);
+		Tidewater.kingfisher(dock(level, clip));
 	}
 }

@@ -26,7 +26,7 @@ import java.util.Optional;
  * two over it; the boathouse covers z 20-27.
  */
 public class PierBoathousePiece extends WaterPiece {
-	public static final int WIDTH = 11, HEIGHT = 23, DEPTH = 28;
+	public static final int WIDTH = 11, HEIGHT = 34, DEPTH = 28;
 	public static final int BASE = 10;
 	/** The deck: you stand at {@code DECK + 1}. */
 	public static final int DECK = BASE + 2;
@@ -72,6 +72,7 @@ public class PierBoathousePiece extends WaterPiece {
 		clear(level, bb, 0, DECK + 1, 0, 10, HEIGHT - 1, 27);
 		pier(level, bb);
 		boathouse(level, bb);
+		Tidewater.launch(dock(level, bb));
 	}
 
 	private void pier(WorldGenLevel level, BoundingBox bb) {
@@ -173,12 +174,6 @@ public class PierBoathousePiece extends WaterPiece {
 			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, true), x, DECK + 1, 19);
 		}
 		// A dark oak roof whose front end overhangs the landing, a round window high in the gable.
-		gable(level, bb, 0, 10, 19, 27, DECK + 5, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState(), PLANKS, 20, 27);
-		set(level, bb, Blocks.GLASS.defaultBlockState(), 5, DECK + 7, 20);
-		for (int x : new int[] {3, 7}) {
-			banner(level, bb, Blocks.WALL_BANNER.pick(DyeColor.BLUE), x, DECK + 6, 19, Direction.SOUTH);
-		}
-		hangingLantern(level, bb, 5, DECK + 9, 19, 3, false);
 		// Tie beams across the loft, lanterns hung over each walkway.
 		for (int z : new int[] {21, 26}) {
 			fill(level, bb, 1, DECK + 5, z, 9, DECK + 5, z, BEAM_X);

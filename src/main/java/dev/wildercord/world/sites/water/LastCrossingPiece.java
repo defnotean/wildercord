@@ -18,7 +18,7 @@ import java.util.Optional;
  * standards at every path mouth. Ringing its bell is optional; every edge remains open.
  */
 public final class LastCrossingPiece extends WaterPiece {
-	public static final int SIZE = 35, HEIGHT = 21, BASE = 12, DECK = BASE + 1;
+	public static final int SIZE = 35, HEIGHT = 42, BASE = 12, DECK = BASE + 1;
 	public LastCrossingPiece(int x, int y, int z, Direction facing) { super(WaterSites.LAST_CROSSING, x, y, z, SIZE, HEIGHT, SIZE, facing); }
 	public LastCrossingPiece(CompoundTag tag) { super(WaterSites.LAST_CROSSING, tag); }
 	public BlockPos bellPosition() { return localPosition(17, DECK + 1, 4); }
@@ -112,7 +112,6 @@ public final class LastCrossingPiece extends WaterPiece {
 		for (int x : new int[] {14,21}) for (int z : new int[] {3,5}) fill(level, clip, x, DECK + 1, z, x, DECK + 5, z, log);
 		fill(level, clip, 14, DECK + 5, 2, 21, DECK + 5, 5, Blocks.DARK_OAK_PLANKS.defaultBlockState());
 		for (int z : new int[] {3,5}) fill(level, clip, 15, DECK + 5, z, 20, DECK + 5, z, alongX);
-		hipRoof(level, clip, 14, 2, 21, 5, DECK + 5, Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE.defaultBlockState(), Blocks.PRISMARINE_BRICK_SLAB.defaultBlockState());
 		for (int x : new int[] {14,21}) set(level, clip, stair(Blocks.SPRUCE_STAIRS, x == 14 ? Direction.WEST : Direction.EAST, true), x, DECK + 4, 4);
 		for (int x : new int[] {15,19}) hangingLantern(level, clip, x, DECK + 4, 4, 0, false);
 		for (int x : new int[] {14,21}) banner(level, clip, Blocks.WALL_BANNER.pick(DyeColor.BLUE), x, DECK + 3, 2, Direction.SOUTH);
@@ -125,6 +124,7 @@ public final class LastCrossingPiece extends WaterPiece {
 		set(level, clip, FerrymanContent.BELL.defaultBlockState(), 17, DECK + 1, 4);
 		lectern(level, clip, 20, DECK + 1, 4, Direction.SOUTH, "The Last Crossing", "book.wildercord.last_crossing", 2, "Tideward boatkeepers");
 		chest(level, clip, 20, DECK + 1, 6, WaterSites.CROSSING_LOOT, Direction.WEST, 317);
+		Tidewater.ribs(dock(level, clip));
 	}
 	private static boolean furniture(int x,int y,int z) {return y==DECK+1 && ((z==4 && (x==17 || x==20)) || (x==20 && z==6));}
 }

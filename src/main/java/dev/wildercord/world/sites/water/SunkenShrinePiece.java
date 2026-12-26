@@ -25,7 +25,8 @@ import java.util.Optional;
  * {@link #FLOOR}; the court is at z 1-7, the hall at z 8-15.
  */
 public class SunkenShrinePiece extends WaterPiece {
-	public static final int WIDTH = 17, HEIGHT = 14, DEPTH = 17;
+	public static final int WIDTH = 17, HEIGHT = 23, DEPTH = 17;
+	static final int MIN_WATER = 14;
 	/** The platform's top, laid on the sea floor. */
 	public static final int FLOOR = 2;
 	/** The hall's dry floor: you stand at {@code HALL + 1}. */
@@ -51,13 +52,13 @@ public class SunkenShrinePiece extends WaterPiece {
 		ChunkPos chunk = c.chunkPos();
 		SunkenShrinePiece piece = new SunkenShrinePiece(chunk.getMinBlockX(), 0, chunk.getMinBlockZ(), Direction.Plane.HORIZONTAL.getRandomDirection(c.random()));
 		BlockPos mid = piece.getWorldPos(8, 0, 8);
-		if (!water(c, mid, HEIGHT, 255)) {
+		if (!water(c, mid, MIN_WATER, 255)) {
 			return Optional.empty();
 		}
 		int bed = floor(c, mid) - 1;
 		for (int[] at : new int[][] {{1, 1}, {15, 1}, {1, 15}, {15, 15}}) {
 			BlockPos q = piece.getWorldPos(at[0], 0, at[1]);
-			if (!water(c, q, HEIGHT - 3, 255) || Math.abs(floor(c, q) - 1 - bed) > 3) {
+			if (!water(c, q, MIN_WATER - 3, 255) || Math.abs(floor(c, q) - 1 - bed) > 3) {
 				return Optional.empty();
 			}
 		}
@@ -68,10 +69,12 @@ public class SunkenShrinePiece extends WaterPiece {
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox bb,
 			ChunkPos chunkPos, BlockPos reference) {
-		// Sea over the platform where the floor rose: water stays water, rock becomes sea.
+		// On the shallows the shrine wears a low crown. At depth a
+		// complete trident fits below the surface over the same nave.
+		int top = Math.clamp(generator.getSeaLevel() - boundingBox.minY() - 2, 15, HEIGHT - 1);
 		for (int x = 0; x < WIDTH; x++) {
 			for (int z = 0; z < DEPTH; z++) {
-				for (int y = FLOOR + 1; y < HEIGHT; y++) {
+				for (int y = FLOOR + 1; y <= top; y++) {
 					BlockState there = getBlock(level, x, y, z, bb);
 					if (!there.isAir() && there.getFluidState().isEmpty()) {
 						set(level, bb, WATER, x, y, z);
@@ -89,6 +92,7 @@ public class SunkenShrinePiece extends WaterPiece {
 		}
 		court(level, bb);
 		hall(level, bb);
+		Tidewater.chapel(dock(level, bb), top);
 		sentry(level, bb, EntityTypes.DROWNED, 4, FLOOR + 1, 3);
 		sentry(level, bb, EntityTypes.DROWNED, 12, FLOOR + 1, 5);
 	}

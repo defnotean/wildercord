@@ -28,7 +28,7 @@ import java.util.Optional;
  * In its own frame the tower stands round x 6, z 6; the ground floor is at y {@link #BASE}, the door at z 3.
  */
 public class LighthousePiece extends WaterPiece {
-	public static final int WIDTH = 13, HEIGHT = 39, DEPTH = 13;
+	public static final int WIDTH = 13, HEIGHT = 43, DEPTH = 13;
 	public static final int BASE = 6;
 	/** The lamp room's floor (the gallery): the lamp stands one over it. */
 	public static final int GALLERY = BASE + 22;
@@ -37,7 +37,6 @@ public class LighthousePiece extends WaterPiece {
 	private static final BlockState BRICKS = Blocks.STONE_BRICKS.defaultBlockState();
 	private static final BlockState WHITE = Blocks.CONCRETE.white().defaultBlockState();
 	private static final BlockState RED = Blocks.CONCRETE.red().defaultBlockState();
-	private static final BlockState ROOF = Blocks.DEEPSLATE_TILES.defaultBlockState();
 	private static final Palette PLINTH = Palette.of(Blocks.STONE_BRICKS, 6, Blocks.MOSSY_STONE_BRICKS, 3, Blocks.CRACKED_STONE_BRICKS, 1);
 
 	public LighthousePiece(int x, int y, int z, Direction facing) {
@@ -110,9 +109,10 @@ public class LighthousePiece extends WaterPiece {
 		groundFloor(level, bb);
 		lamp(level, bb);
 		dev.wildercord.folk.RoadHand.LIGHTKEEPER.place(level, bb, getWorldPos(6, BASE + 1, 2));
+		Tidewater.light(dock(level, bb));
 	}
 
-	/** One column of the tower: banded wall or open shaft, the cellar under it, the lamp room and the roof over it. */
+	/** One column of the tower: banded wall or open shaft, and the cellar under it. */
 	private void tower(WorldGenLevel level, BoundingBox bb, int x, int z, double d) {
 		boolean wall = d > 2.4;
 		for (int y = BASE - 4; y < BASE; y++) {
@@ -120,19 +120,12 @@ public class LighthousePiece extends WaterPiece {
 		}
 		// A weathered stone plinth two courses high, then the painted bands.
 		for (int y = BASE + 1; y < GALLERY; y++) {
-			BlockState band = y <= BASE + 2 ? PLINTH.at(x, y, z) : (y - BASE - 3) / 4 % 2 == 0 ? WHITE : RED;
+			// The daymark winds around the tower, so pilots can tell which
+			// side of the point they're approaching from the water.
+			double bearing = Math.atan2(z - CZ, x - CX) / (2 * Math.PI);
+			int stripe = Math.floorMod(y - (int) Math.floor(bearing * 12), 12);
+			BlockState band = y <= BASE + 2 ? PLINTH.at(x, y, z) : stripe < 4 ? RED : WHITE;
 			set(level, bb, wall ? band : AIR, x, y, z);
-		}
-		// The cap: a slate cone in four rings, each edge laid in stairs that climb toward the lightning rod.
-		set(level, bb, ROOF, x, GALLERY + 5, z);
-		double[] rings = {2.4, 1.5, 0.5};
-		for (int i = 0; i < rings.length; i++) {
-			double outer = i == 0 ? 3.4 : rings[i - 1];
-			if (d <= rings[i]) {
-				set(level, bb, ROOF, x, GALLERY + 6 + i, z);
-			} else if (d <= outer) {
-				set(level, bb, stair(Blocks.DEEPSLATE_TILE_STAIRS, towardShaft(x, z), false), x, GALLERY + 6 + i, z);
-			}
 		}
 	}
 
@@ -274,7 +267,5 @@ public class LighthousePiece extends WaterPiece {
 		set(level, bb, Blocks.REDSTONE_LAMP.defaultBlockState(), CX, GALLERY + 1, CZ);
 		set(level, bb, Blocks.GLOWSTONE.defaultBlockState(), CX, GALLERY + 4, CZ);
 		set(level, bb, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR).setValue(LeverBlock.FACING, Direction.SOUTH), CX, GALLERY + 1, 7);
-		set(level, bb, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), CX, GALLERY + 9, CZ);
-		set(level, bb, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState(), CX, GALLERY + 10, CZ);
 	}
 }

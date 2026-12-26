@@ -24,7 +24,7 @@ import java.util.Optional;
  * melting the ice. In its own frame the camp is centred on x 8, z 8; the water's surface is at y {@link #BASE}.
  */
 public class IceCampPiece extends WaterPiece {
-	public static final int WIDTH = 17, HEIGHT = 14, DEPTH = 17;
+	public static final int WIDTH = 17, HEIGHT = 27, DEPTH = 17;
 	public static final int BASE = 6;
 	static final int CX = 8, CZ = 8;
 	/** The two shanties' holes: open water under a roof. */
@@ -100,7 +100,8 @@ public class IceCampPiece extends WaterPiece {
 		}
 		shanty(level, bb, 2, false);
 		shanty(level, bb, 11, true);
-		tent(level, bb);
+		stores(level, bb);
+		Tidewater.ice(dock(level, bb));
 	}
 
 	/** A shanty 4 wide from {@code x0}, its door toward the fire, its hole under its pitched roof. */
@@ -135,30 +136,10 @@ public class IceCampPiece extends WaterPiece {
 		set(level, bb, Blocks.SOUL_LANTERN.defaultBlockState(), outside, BASE + 2, 6);
 	}
 
-	/** A hide tent, an A-frame of wool open toward the fire, with the sled chest at its back. */
-	private void tent(WorldGenLevel level, BoundingBox bb) {
-		var wool = Blocks.WOOL.brown().defaultBlockState();
-		var stairs = dev.wildercord.compat.McBlocksAndItems.brownWoolStairs();
-		for (int z = 12; z <= 15; z++) {
-			set(level, bb, stair(stairs, Direction.EAST), 6, BASE + 1, z);
-			set(level, bb, stair(stairs, Direction.WEST), 10, BASE + 1, z);
-			set(level, bb, stair(stairs, Direction.EAST), 7, BASE + 2, z);
-			set(level, bb, stair(stairs, Direction.WEST), 9, BASE + 2, z);
-			set(level, bb, wool, 8, BASE + 3, z);
-		}
-		clear(level, bb, 7, BASE + 1, 12, 9, BASE + 1, 14);
-		clear(level, bb, 8, BASE + 2, 12, 8, BASE + 2, 14);
-		fill(level, bb, 7, BASE + 1, 15, 9, BASE + 1, 15, wool);
-		set(level, bb, wool, 8, BASE + 2, 15);
-		set(level, bb, Blocks.CARPET.red().defaultBlockState(), 7, BASE + 1, 13);
-		set(level, bb, Blocks.CARPET.red().defaultBlockState(), 9, BASE + 1, 13);
-		// A ridge pole that runs out past both ends, crossed poles at the mouth, a lantern inside and a woodpile at its side.
-		BlockState pole = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
-		set(level, bb, pole, 8, BASE + 3, 11);
-		set(level, bb, pole, 8, BASE + 3, 16);
-		for (int x : new int[] {6, 10}) set(level, bb, Blocks.SPRUCE_FENCE.defaultBlockState(), x, BASE + 1, 11);
-		set(level, bb, Blocks.CARPET.brown().defaultBlockState(), 8, BASE + 1, 12);
-		set(level, bb, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 8, BASE + 2, 13);
+	private void stores(WorldGenLevel level, BoundingBox bb) {
+		var pole = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+		clear(level, bb, 6, BASE + 1, 10, 10, HEIGHT - 1, 15);
+		fill(level, bb, 7, BASE + 1, 13, 9, BASE + 1, 13, Blocks.CARPET.red().defaultBlockState());
 		set(level, bb, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), 5, BASE + 1, 13);
 		set(level, bb, pole, 5, BASE + 1, 14);
 		set(level, bb, pole, 4, BASE + 1, 12);

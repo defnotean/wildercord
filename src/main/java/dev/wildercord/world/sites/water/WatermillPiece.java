@@ -26,7 +26,7 @@ import java.util.Optional;
  * upright in the river at z 11, its axle running back into the house.
  */
 public class WatermillPiece extends WaterPiece {
-	public static final int WIDTH = 15, HEIGHT = 22, DEPTH = 15;
+	public static final int WIDTH = 15, HEIGHT = 29, DEPTH = 15;
 	public static final int BASE = 8;
 	static final int WHEEL_Z = 11;
 
@@ -77,12 +77,18 @@ public class WatermillPiece extends WaterPiece {
 		return Optional.empty();
 	}
 
+	// The locator accepts a bank up to six above the water. A hand-placed
+	// mill outside that range keeps its wheel beside its own foundation.
+	static int river(int relativeSea){
+		return relativeSea < BASE - 6 || relativeSea > BASE ? BASE : relativeSea;
+	}
+
 	@Override
 	public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox bb,
 			ChunkPos chunkPos, BlockPos reference) {
-		// The river's surface in the piece's frame; the wheel's hub stands two over it.
-		int water = generator.getSeaLevel() - 1 - boundingBox.minY();
-		int hub = water + 2;
+		// The river's surface in the piece's frame; the paddle rim drops one block into it.
+		int water = river(generator.getSeaLevel() - 1 - boundingBox.minY());
+		int hub = water + 4;
 		clear(level, bb, 1, BASE + 1, 0, 13, HEIGHT - 1, 9);
 		footing(level, bb, COBBLE, 2, 1, 12, 8, BASE);
 		fill(level, bb, 3, BASE, 2, 11, BASE, 7, PLANKS);
@@ -93,6 +99,7 @@ public class WatermillPiece extends WaterPiece {
 		}
 		house(level, bb, hub);
 		wheel(level, bb, water, hub);
+		Tidewater.watermill(dock(level, bb), hub);
 	}
 
 	private void house(WorldGenLevel level, BoundingBox bb, int hub) {
@@ -130,13 +137,6 @@ public class WatermillPiece extends WaterPiece {
 		fill(level, bb, 2, BASE + 5, 2, 2, BASE + 5, 7, STRIPPED.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
 		fill(level, bb, 12, BASE + 5, 2, 12, BASE + 5, 7, STRIPPED.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
 		// A dark oak roof over the spruce, glazed in each gable, a lantern under the front of the ridge.
-		gable(level, bb, 1, 13, 0, 9, BASE + 5, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState(), PLANKS, 1, 8);
-		for (int z : new int[] {1, 8}) {
-			set(level, bb, LOG, 7, BASE + 6, z);
-			set(level, bb, Blocks.GLASS.defaultBlockState(), 7, BASE + 7, z);
-			set(level, bb, LOG, 7, BASE + 8, z);
-		}
-		hangingLantern(level, bb, 7, BASE + 10, 0, 1, false);
 		// A stone chimney up the east side.
 		fill(level, bb, 13, BASE + 1, 6, 13, BASE + 10, 6, Palette.of(Blocks.COBBLESTONE, 3, Blocks.STONE_BRICKS, 2, Blocks.MOSSY_COBBLESTONE, 1));
 		set(level, bb, Blocks.STONE_BRICK_SLAB.defaultBlockState(), 13, BASE + 11, 6);

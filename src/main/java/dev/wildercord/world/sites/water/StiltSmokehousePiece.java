@@ -9,7 +9,6 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -23,12 +22,12 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import java.util.Optional;
 
 /**
- * A fisher's hut on stilts over a swamp or a river, with a smokehouse behind it whose chimney sends up a signal
+ * A fisher's hut on stilts over a swamp or a river, with a smokehouse behind it whose two chimneys send up a signal
  * fire's tall smoke, seen from far off. In its own frame: the water's surface is at y {@link #BASE}, the deck one
  * over it, the landing steps at z 0, the hut at z 4-10, the smokehouse at z 11-14.
  */
 public class StiltSmokehousePiece extends WaterPiece {
-	public static final int WIDTH = 15, HEIGHT = 21, DEPTH = 17;
+	public static final int WIDTH = 15, HEIGHT = 27, DEPTH = 17;
 	public static final int BASE = 8;
 	/** The deck: you stand at {@code DECK + 1}. */
 	public static final int DECK = BASE + 1;
@@ -117,6 +116,7 @@ public class StiltSmokehousePiece extends WaterPiece {
 		}
 		hut(level, bb);
 		smokehouse(level, bb);
+		Tidewater.kippers(dock(level, bb));
 	}
 
 	private void hut(WorldGenLevel level, BoundingBox bb) {
@@ -132,17 +132,6 @@ public class StiltSmokehousePiece extends WaterPiece {
 			fill(level, bb, c[0], DECK + 1, c[1], c[0], DECK + 4, c[1], LOG);
 		}
 		fill(level, bb, 3, DECK + 5, 4, 11, DECK + 5, 10, PLANKS);
-		// A dark oak roof with its eaves carried on brackets over the side walks.
-		gable(level, bb, 2, 12, 3, 11, DECK + 5, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState(), PLANKS, 4, 10);
-		for (int z = 3; z <= 11; z += 2) {
-			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, true), 2, DECK + 4, z);
-			set(level, bb, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, true), 12, DECK + 4, z);
-		}
-		// A king post and two small windows in the front gable.
-		fill(level, bb, 7, DECK + 6, 4, 7, DECK + 9, 4, LOG);
-		for (int x : new int[] {6, 8}) {
-			set(level, bb, Blocks.GLASS.defaultBlockState(), x, DECK + 7, 4);
-		}
 		fill(level, bb, 7, DECK + 1, 4, 7, DECK + 2, 4, AIR);
 		for (int[] w : new int[][] {{3, 7}, {11, 7}, {5, 4}, {9, 4}}) {
 			set(level, bb, Blocks.GLASS.defaultBlockState(), w[0], DECK + 2, w[1]);
@@ -213,15 +202,6 @@ public class StiltSmokehousePiece extends WaterPiece {
 			set(level, bb, Blocks.DRIED_KELP_BLOCK.defaultBlockState(), x, DECK + 3, 12);
 		}
 		set(level, bb, Blocks.SMOKER.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, Direction.SOUTH), 7, DECK + 1, 13);
-		// The chimney: a signal fire on hay, its smoke a column seen from far off, the stack capped by a corbelled collar.
-		fill(level, bb, 7, DECK + 4, 13, 7, DECK + 7, 13, Blocks.STONE_BRICKS.defaultBlockState());
-		set(level, bb, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 7, DECK + 6, 13);
-		set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, true), 6, DECK + 7, 13);
-		set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, true), 8, DECK + 7, 13);
-		set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, true), 7, DECK + 7, 12);
-		set(level, bb, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, true), 7, DECK + 7, 14);
-		set(level, bb, Blocks.HAY_BLOCK.defaultBlockState(), 7, DECK + 8, 13);
-		set(level, bb, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true), 7, DECK + 9, 13);
 		// Firewood and salt barrels stacked along the back walks.
 		set(level, bb, LOG.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 3, DECK + 1, 13);
 		set(level, bb, LOG.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 3, DECK + 1, 14);
