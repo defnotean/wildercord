@@ -461,3 +461,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c742ff8f4f1f50043810bb43decfe0ed2a666101` | high-street | passed | 188 | `53a1d604-2d4e-4a0f-a7a2-8f7028cfcd38` |
 | `0215e3379fed6246dbe0579c405325cb55315e9e` | workshop-day | passed | 86 | `d5d3e885-18f4-4e6d-8d59-fb3ca6543e34` |
 | `0215e3379fed6246dbe0579c405325cb55315e9e` | high-street | passed | 187 | `b584d359-75cd-4103-844d-ac3d995d9637` |
+| `f2252d56015cd35d788e8ddc9ab10c980b4a928b` | eight-ends | passed | 74 | `f2e3c8b5-37eb-461c-83e8-24d3d75ef15a` |
+| `f2252d56015cd35d788e8ddc9ab10c980b4a928b` | citadel-walk | passed | 121 | `532e286d-53ff-448d-a189-d24337d888dd` |
+| `9bb5e00338da0dd0dc456e5f8a9fbe7600a02847` | eight-ends | passed | 78 | `5580eaf5-c4fd-42df-818e-71da884bbcbe` |
+| `9bb5e00338da0dd0dc456e5f8a9fbe7600a02847` | fair-walk | passed | 126 | `393b2078-cb1b-4a77-becc-07482443b1d0` |
+| `04e9b6a01c356fb3b466362735a50ebf3d998791` | order-drill | failed | 146 | `993bbb53-27c7-4525-b23d-5548862b2973` |
+| `04e9b6a01c356fb3b466362735a50ebf3d998791` | eight-ends | passed | 78 | `9646a54c-c7f8-45fc-89c2-8254db398b52` |
+| `5532dd51c6245a8d023063518d24d611be364b2f` | order-drill | passed | 211 | `104312aa-5040-4271-a7d4-2e168019b570` |
+| `c1863a3b0122ec3b3889d8beadd58a624d34cbb0` | order-drill | passed | 211 | `787649ae-6e59-41d7-a9d6-7b17c92baa1d` |
+| `c1863a3b0122ec3b3889d8beadd58a624d34cbb0` | citadel-walk | passed | 122 | `24d3b964-c40d-4f39-b0ee-c2226dcc6645` |
