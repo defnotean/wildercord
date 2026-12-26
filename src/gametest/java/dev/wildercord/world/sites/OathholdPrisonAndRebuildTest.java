@@ -308,6 +308,13 @@ public final class OathholdPrisonAndRebuildTest implements FabricClientGameTest 
 			world.getServer().runOnServer(server -> {
 				ServerLevel l = server.overworld();
 				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				// Both witnesses can follow the first arrest all the way to the shop.
+				// Return both to their marks before testing normal player placement.
+				for (OathboundHalberdier knight : l.getEntitiesOfClass(OathboundHalberdier.class,
+						new AABB(STAGE).inflate(40.0))) {
+					knight.snapTo(-8.5, 120.0, 2.5, -20.0F, 0.0F);
+					knight.getNavigation().stop();
+				}
 				for (OathholdCitizen watchman : l.getEntitiesOfClass(OathholdCitizen.class, new AABB(STAGE).inflate(40.0),
 						c -> c.isAlive() && c.archetype() == OathholdCitizenRules.Archetype.CITY_WATCHMAN)) {
 					watchman.snapTo(8.5, 120.0, 2.5, 20.0F, 0.0F);
@@ -317,10 +324,11 @@ public final class OathholdPrisonAndRebuildTest implements FabricClientGameTest 
 				p.teleportTo(l, -1.5, 120.0, -4.8, Set.<Relative>of(), 170.0F, 15.0F, false);
 				BlockPos tntPlaceFloor = new BlockPos(-1, 119, -6);
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TNT, 2));
-				p.gameMode.useItemOn(p, l, p.getMainHandItem(), InteractionHand.MAIN_HAND,
-					new BlockHitResult(Vec3.atCenterOf(tntPlaceFloor), Direction.UP, tntPlaceFloor, false));
+				var placement = p.gameMode.useItemOn(p, l, p.getMainHandItem(), InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(tntPlaceFloor).add(0, 0.5, 0), Direction.UP, tntPlaceFloor, false));
 				BlockPos tntPos = tntPlaceFloor.above();
-				check(l.getBlockState(tntPos).is(Blocks.TNT), "Player places TNT beside the townhouse front wall");
+				check(l.getBlockState(tntPos).is(Blocks.TNT), "Player places TNT beside the townhouse front wall: "
+					+ placement + ", block " + l.getBlockState(tntPos) + ", occupants " + l.getEntities(p, new AABB(tntPos)));
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT_AND_STEEL));
 				p.gameMode.useItemOn(p, l, p.getMainHandItem(), InteractionHand.MAIN_HAND,
 					new BlockHitResult(Vec3.atCenterOf(tntPos), Direction.SOUTH, tntPos, false));

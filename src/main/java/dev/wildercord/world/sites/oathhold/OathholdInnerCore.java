@@ -103,7 +103,7 @@ public final class OathholdInnerCore {
 	private static void buildCentralCanalAndBridges(OathholdCanvas c) {
 		if (!c.intersects(-24, -44, 24, 150)) return;
 
-		for (int z = Math.max(-42, c.clipMinLz()); z <= Math.min(148, c.clipMaxLz()); z++) {
+		for (int z = Math.max(-9, c.clipMinLz()); z <= Math.min(148, c.clipMaxLz()); z++) {
 			c.fill(-11, -3, z, -10, 1, z, OathholdCanvas.STONE_BRICKS);
 			c.fill(10, -3, z, 11, 1, z, OathholdCanvas.STONE_BRICKS);
 			boolean bridgeGap = Math.abs(z - 116) <= 4 || Math.abs(z - 56) <= 4 || Math.abs(z + 4) <= 4;
@@ -119,12 +119,17 @@ public final class OathholdInnerCore {
 		}
 
 		// Three Arched Stone Footbridges across the Central Canal
-		for (int bz : new int[]{116, 56, -4}) {
+		for (int bz : new int[]{116, 56}) {
 			buildCanalBridge(c, bz);
 		}
 
 		// Five Masted Wooden Canal Cargo Barges moored in water (leaving z = 80 clear open water)
-		for (int[] boat : new int[][]{{0, 134}, {-3, 98}, {3, 72}, {0, 34}, {0, -22}}) {
+		// The flat bridge is a three-way junction with the first flight of stairs.
+		c.fill(-13, -1, -8, 13, 0, -1, OathholdCanvas.STONE_BRICKS);
+		c.fill(-12, 0, -7, 12, 0, -2, OathholdCanvas.POLISHED_ANDESITE);
+		c.fill(-10, 1, -1, 10, 1, -1, OathholdCanvas.TUFF_BRICKS);
+		c.clear(-11, 1, -9, 11, 2, -2);
+		for (int[] boat : new int[][]{{0, 134}, {-3, 98}, {3, 72}, {0, 34}}) {
 			OathholdStreetscape.canalBarge(c, boat[0], -1, boat[1], true);
 		}
 

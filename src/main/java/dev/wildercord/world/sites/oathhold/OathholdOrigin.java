@@ -247,7 +247,7 @@ public final class OathholdOrigin {
 				return Zone.ACROPOLIS_PLAZA;
 			}
 			if (ax <= 24 && lz >= 150 && lz <= 212) return Zone.FOUNTAIN_PLAZA;
-			if (ax <= 11 && lz >= -40 && lz <= 149) return Zone.INNER_CANAL;
+			if (ax <= 11 && lz >= -9 && lz <= 149) return Zone.INNER_CANAL;
 			if (lx >= -120 && lx <= -40 && lz >= 46 && lz <= 148) return Zone.MARKET_HALL;
 			if (lx >= -186 && lx <= -138 && lz >= 54 && lz <= 92) return Zone.FORGE_HALL;
 			if (lx >= 116 && lx <= 156 && lz >= 44 && lz <= 82) return Zone.GUILD_HALL;
@@ -288,7 +288,7 @@ public final class OathholdOrigin {
 	/** Pure bounding check for Lower Inner City landmarks (kept registry-free for dry-run tests). */
 	public static boolean overlapsInnerLandmark(int x0, int z0, int x1, int z1) {
 		if (x0 <= 26 && x1 >= -26 && z1 >= -44) return true;
-		if (z1 <= -36) return true;
+		if (z1 <= -36 || z0 <= -29 && x0 <= 190 && x1 >= -190) return true;
 		if (x1 >= -124 && x0 <= -36 && z1 >= 42 && z0 <= 152) return true;
 		if (x1 >= -190 && x0 <= -134 && z1 >= 50 && z0 <= 96) return true;
 		if (x1 >= -216 && x0 <= -120 && z1 >= 10 && z0 <= 32) return true;

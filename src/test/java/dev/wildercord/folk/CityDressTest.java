@@ -32,6 +32,16 @@ final class CityDressTest {
         assertEquals(names.size(),faces.size());
     }
 
+    @Test void skinToneIsIndependentOfEveryFirstName(){
+        var choices=new java.util.HashMap<String,Set<Integer>>();
+        for(int i=0;i<6000;i++){
+            var who=OathholdCitizenRules.identityFor(2048+i,14,0,Archetype.GUILD_RECEPTIONIST);
+            choices.computeIfAbsent(who.givenName().split(" ")[0],k->new HashSet<>()).add(who.skinTone());
+        }
+        assertEquals(64,choices.size());
+        choices.forEach((name,tones)->assertEquals(Set.of(0,1,2,3),tones,name));
+    }
+
     @Test void stableCutsAcrossOldNamesAndSkinChoices(){
         int a=CityDress.appearance("Wren Holm",127,6,37);
         int b=CityDress.appearance("Julian Stonehelm",127,6,37);

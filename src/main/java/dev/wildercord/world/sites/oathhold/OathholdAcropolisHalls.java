@@ -35,40 +35,6 @@ public final class OathholdAcropolisHalls {
 	private static void buildAcropolisEsplanade(OathholdCanvas c) {
 		if (!c.intersects(-180, -98, 180, -46)) return;
 
-		// Gold-bordered ceremonial avenue straight up to the Sovereign Great Hall Portico
-		for (int z = Math.max(-79, c.clipMinLz()); z <= Math.min(-53, c.clipMaxLz()); z++) {
-			c.fill(-6, AY, z, 6, AY, z, OathholdCanvas.POLISHED_ANDESITE);
-			c.set(-7, AY, z, OathholdCanvas.GOLD);
-			c.set(7, AY, z, OathholdCanvas.GOLD);
-		}
-		for (int z : new int[]{-76, -62}) {
-			for (int sx : new int[]{-10, 10}) {
-				c.set(sx, AY + 1, z, OathholdCanvas.CHISELED_TUFF_BRICKS);
-				c.set(sx, AY + 2, z, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-			}
-		}
-		for (int z : new int[]{-72, -56}) {
-			OathholdStreetscape.ornateStreetLamp(c, -11, AY + 1, z, false);
-			OathholdStreetscape.ornateStreetLamp(c, 11, AY + 1, z, false);
-		}
-		OathholdStreetscape.knightMonument(c, -15, AY + 1, -68);
-		OathholdStreetscape.knightMonument(c, 15, AY + 1, -68);
-		OathholdStreetscape.knightMonument(c, -15, AY + 1, -58);
-		OathholdStreetscape.knightMonument(c, 15, AY + 1, -58);
-
-		// Symmetric West & East Royal Parterre Gardens (manicured boxwood hedges, cherry trees & benches)
-		OathholdStreetscape.hedgePlanter(c, -50, AY, -84, -20, -52);
-		OathholdStreetscape.hedgePlanter(c, -36, AY, -72, -28, -64);
-		OathholdStreetscape.treePlanter(c, -43, AY, -76, true);
-		OathholdStreetscape.treePlanter(c, -26, AY, -60, true);
-		OathholdStreetscape.parkBench(c, -35, AY + 1, -54, Direction.NORTH);
-
-		OathholdStreetscape.hedgePlanter(c, 20, AY, -84, 50, -52);
-		OathholdStreetscape.hedgePlanter(c, 28, AY, -72, 36, -64);
-		OathholdStreetscape.treePlanter(c, 43, AY, -76, true);
-		OathholdStreetscape.treePlanter(c, 26, AY, -60, false);
-		OathholdStreetscape.parkBench(c, 35, AY + 1, -54, Direction.NORTH);
-
 		// South-West Barracks Parkland & Cathedral Forecourt Parterres
 		OathholdStreetscape.hedgePlanter(c, -162, AY, -92, -104, -54);
 		OathholdStreetscape.treePlanter(c, -150, AY, -80, true);

@@ -293,6 +293,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.CityDressGalleryTest"]
   },
+  "solar-palace": {
+    "description": "Oathhold processional staircase, great hall, treasury, oath ring, gallery and royal dais, day and night.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SovereignWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
@@ -508,6 +514,12 @@
       "dev.wildercord.aura.world.OathboundHalberdierTest",
       "dev.wildercord.aura.world.OathboundBannerMarshalTest"
     ]
+  },
+  "watch-rebuild": {
+    "description": "Oathhold Watch arrest, sentence, demolition and repair against a recorded townhouse and street.",
+    "purpose": "diagnostic",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OathholdPrisonAndRebuildTest"]
   },
   "oathhold-city": {
     "description": "Oathhold 2,048x2,048 Sovereign Megacity: real Overworld /locate placement, continuous 1,920-block walled span verification, outer/inner landmarks, 750+ named citizens, neutral-until-crime Knights, Guild Request Board, guard-witnessed vandalism/TNT persecution, temporary Watch Stockade imprisonment, live NPC house rebuilding, and 1:1 visual showcase screenshots.",

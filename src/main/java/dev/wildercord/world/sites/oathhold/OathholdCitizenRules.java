@@ -129,7 +129,9 @@ public final class OathholdCitizenRules {
 		String given = GIVEN_NAMES.get(Math.floorMod(h1, GIVEN_NAMES.size()));
 		String surname = SURNAMES.get(Math.floorMod(h2, SURNAMES.size()));
 		String combined = given + " " + surname;
-		int skinTone = Math.floorMod(h1 >>> 4, 4);
+		// The 64 first names consume the low six bits. Skin tone
+		// must be independent of both the given name and its group.
+		int skinTone = (h1 >>> 12) & 3;
 		return new Identity(combined + " — " + archetype.title, combined, archetype.title, archetype, skinTone);
 	}
 

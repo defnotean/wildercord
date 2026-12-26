@@ -33,7 +33,7 @@ import java.util.Set;
  *
  * <p>Generates a real Overworld save, locates {@code wildercord:oathhold}, loads landmarks across the entire
  * 2,048-block span (-960..+960 North-South and East-West), asserts structural &amp; architectural integrity,
- * and captures six reference screenshots for 1:1 visual review.</p>
+ * and captures eleven reference screenshots for 1:1 visual review.</p>
  */
 public final class OathholdMegacityTest implements FabricClientGameTest {
 	private static final String TEST_SEED = "20261121";
@@ -76,10 +76,19 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 			p.teleportTo(level, x, y, z, Set.<Relative>of(), yaw, pitch, false);
 		});
 		ctx.waitTicks(40);
+		// Distant corners of the render square can remain pending for the
+		// full default timeout. Always require the camera and the landmark.
+		for (int step = 0; step < 26; step++) {
+			if (ctx.computeOnClient(mc -> mc.level.hasChunkAt(BlockPos.containing(x, y, z))
+					&& mc.level.hasChunkAt(BlockPos.containing(tx, ty, tz)))) break;
+			ctx.waitTicks(5);
+		}
+		check(ctx.computeOnClient(mc -> mc.level.hasChunkAt(BlockPos.containing(x, y, z))
+			&& mc.level.hasChunkAt(BlockPos.containing(tx, ty, tz))), "Camera or landmark did not load at " + x + "," + z);
 		try {
-			world.getConnection().waitForChunksDownload();
+			world.getConnection().waitForChunksDownload(135);
 			world.getConnection().waitForClientboundPackets();
-			world.getConnection().waitForChunksRender();
+			world.getConnection().waitForChunksRender(90);
 		} catch (AssertionError | RuntimeException ignored) {
 		}
 		ctx.waitTicks(40);

@@ -38,6 +38,23 @@ public final class Stonework {
         return new Stonework(turn(place,x,y,z,rotation),turn(pile,x,y,z,rotation));
     }
 
+    /** Unreflected coordinates for absolute world plans such as Oathhold.
+     * A positive z offset is south when the facade faces south. */
+    public Stonework facade(int x,int y,int z,Direction front){
+        Rotation rotation=switch(front){
+            case SOUTH -> Rotation.NONE;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.CLOCKWISE_90;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> throw new IllegalArgumentException("vertical frontage");
+        };
+        int dx=rotation.rotate(Direction.EAST).getStepX();
+        int dz=rotation.rotate(Direction.EAST).getStepZ();
+        BlockPlacer floor=(u,v,w,b)->place.set(x+dx*u-dz*w,y+v,z+dz*u+dx*w,b.rotate(rotation));
+        BlockPlacer base=(u,v,w,b)->pile.set(x+dx*u-dz*w,y+v,z+dz*u+dx*w,b.rotate(rotation));
+        return new Stonework(floor,base);
+    }
+
     private static BlockPlacer turn(BlockPlacer sink,int x,int y,int z,Rotation rotation){
         int dx=rotation.rotate(Direction.EAST).getStepX();
         int dz=-rotation.rotate(Direction.EAST).getStepZ();

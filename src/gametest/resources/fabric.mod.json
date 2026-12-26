@@ -58,6 +58,7 @@
       "dev.wildercord.folk.KeeperPortraitsTest",
       "dev.wildercord.folk.HarborPortraitsTest",
       "dev.wildercord.folk.CityDressGalleryTest",
+      "dev.wildercord.world.sites.SovereignWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

@@ -15,7 +15,7 @@ public final class OathholdFortifications {
 		buildCurtainRing(c, OathholdOrigin.INNER_WALL_R, 6, 17, false);
 		buildInnerGatehouses(c);
 		buildInnerBastions(c);
-		buildAcropolisRetainingWall(c);
+		SovereignSteps.place(c);
 
 		buildCurtainRing(c, OathholdOrigin.OUTER_WALL_R, 8, 20, true);
 		buildOuterBarbicans(c);
@@ -314,75 +314,4 @@ public final class OathholdFortifications {
 		c.bastionTower(r, 0, 140, 8, 32, 16, OathholdCanvas.DEEPSLATE_TILES, true);
 	}
 
-	private static void buildAcropolisRetainingWall(OathholdCanvas c) {
-		int wz = OathholdOrigin.ACROPOLIS_MAX_Z;
-		int minX = -OathholdOrigin.ACROPOLIS_HALF_X;
-		int maxX = OathholdOrigin.ACROPOLIS_HALF_X;
-		if (!c.intersects(minX - 8, wz - 22, maxX + 8, wz + 14)) return;
-
-		// Solid masonry retaining wall + arched arcade niches + battlements along lz = -44
-		c.fillDeepslateBase(minX, -2, wz - 3, maxX, 4, wz + 3);
-		c.fillWeatheredStone(minX, 5, wz - 3, maxX, 20, wz + 3);
-		c.fill(minX, 17, wz - 3, maxX, 17, wz + 3, OathholdCanvas.POLISHED_ANDESITE);
-		for (int x = Math.max(minX, c.clipMinLx()); x <= Math.min(maxX, c.clipMaxLx()); x++) {
-			if (Math.abs(x) <= 8 || Math.abs(x - 80) <= 7) continue;
-			// Arched wall ribs every 8 blocks
-			if (Math.floorMod(x, 8) == 0) {
-				c.fill(x, 1, wz + 4, x, 17, wz + 4, OathholdCanvas.TUFF_BRICKS);
-				c.set(x, 18, wz + 4, OathholdCanvas.HANGING_LANTERN);
-			}
-			boolean merlon = Math.floorMod(x, 4) < 2;
-			if (merlon) {
-				c.set(x, 21, wz + 3, OathholdCanvas.STONE_BRICKS);
-				c.set(x, 22, wz + 3, OathholdCanvas.slab(Blocks.STONE_BRICK_SLAB, false));
-			}
-		}
-
-		// Central Twin Acropolis Gatehouse Towers & Grand Ascending Staircase to Upper Acropolis (+16)
-		c.bastionTower(-13, 0, wz, 5, 29, 0, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(13, 0, wz, 5, 29, 0, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(-184, 0, wz, 6, 30, 0, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(184, 0, wz, 6, 30, 0, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(-104, 0, wz, 5, 28, 0, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(104, 0, wz, 5, 28, 0, OathholdCanvas.DEEPSLATE_TILES, true);
-
-		// Clear tall arch through Acropolis Gatehouse
-		c.gothicArchZ(0, 1, wz - 4, wz + 4, 8, 12, 6, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-
-		// Grand 16-block-wide stone staircase climbing from (ly=1, lz=-36) to (ly=16, lz=-52)
-		for (int step = 0; step <= 15; step++) {
-			int sz = -37 - step;
-			int sy = step + 1;
-			c.fill(-8, 1, sz, 8, sy - 1, sz, OathholdCanvas.STONE_BRICKS);
-			c.fill(-7, sy, sz, 7, sy, sz, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false));
-			c.clear(-7, sy + 1, sz, 7, 26, sz);
-			c.set(-8, sy, sz, OathholdCanvas.TUFF_BRICKS);
-			c.set(8, sy, sz, OathholdCanvas.TUFF_BRICKS);
-			if (step % 4 == 0) {
-				c.set(-8, sy + 1, sz, OathholdCanvas.LANTERN);
-				c.set(8, sy + 1, sz, OathholdCanvas.LANTERN);
-			}
-		}
-
-		// East Arcanum Arch & Grand Staircase connecting Lower City up to Cherry Blossom Terrace
-		c.gothicArchZ(80, 1, wz - 4, wz + 4, 7, 12, 5, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		for (int step = 0; step <= 15; step++) {
-			int sz = -37 - step;
-			int sy = step + 1;
-			c.fill(73, 1, sz, 87, sy - 1, sz, OathholdCanvas.STONE_BRICKS);
-			c.fill(74, sy, sz, 86, sy, sz, OathholdCanvas.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false));
-			c.clear(74, sy + 1, sz, 86, 26, sz);
-			c.set(73, sy, sz, OathholdCanvas.TUFF_BRICKS);
-			c.set(87, sy, sz, OathholdCanvas.TUFF_BRICKS);
-			if (step % 4 == 0) {
-				c.set(73, sy + 1, sz, OathholdCanvas.LANTERN);
-				c.set(87, sy + 1, sz, OathholdCanvas.LANTERN);
-			}
-		}
-		// Side East & West Acropolis retainer walls rising to y=20 around perimeter
-		c.fillWeatheredStone(-OathholdOrigin.ACROPOLIS_HALF_X - 3, 0, OathholdOrigin.ACROPOLIS_MIN_Z,
-			-OathholdOrigin.ACROPOLIS_HALF_X, 20, wz);
-		c.fillWeatheredStone(OathholdOrigin.ACROPOLIS_HALF_X, 0, OathholdOrigin.ACROPOLIS_MIN_Z,
-			OathholdOrigin.ACROPOLIS_HALF_X + 3, 20, wz);
-	}
 }

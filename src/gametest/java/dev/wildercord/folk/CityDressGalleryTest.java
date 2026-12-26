@@ -25,8 +25,9 @@ public final class CityDressGalleryTest extends BuildingGallery {
     @Override protected int distance(){return 10;}
 
     @Override protected void record(){
-        square("city",84);
+        square("city",86);
         server(()->{
+            level.getServer().getPlayerList().setViewDistance(distance());
             for(var job:Archetype.values()){
                 int i=job.ordinal();
                 for(int j=0;j<4;j++){
@@ -34,8 +35,8 @@ public final class CityDressGalleryTest extends BuildingGallery {
                     int tone=(j+TONE[i])%4;
                     int sample=0;
                     while(sample<90000){
-                        var who=OathholdCitizenRules.identityFor(sample,14,i,job);
-                        int style=CityDress.outfit(who,sample,14,i);
+                        var who=OathholdCitizenRules.identityFor(2000+sample,14,i,job);
+                        int style=CityDress.outfit(who,2000+sample,14,i);
                         if((style&3)==cut && who.skinTone()==tone && (j!=0 || (style&252)==0))break;
                         sample++;
                     }
@@ -43,7 +44,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
                     var citizen=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
                     double x=(i-7.5)*10.1+(j-1.5)*2.5;
                     var point=pos(x,0,0);
-                    citizen.configure(job,sample,14,i,BlockPos.containing(point),6);
+                    citizen.configure(job,2000+sample,14,i,BlockPos.containing(point),6);
                     citizen.snapTo(point.x,point.y,point.z,0,0);
                     citizen.setYBodyRot(0);
                     citizen.setYHeadRot(0);
@@ -101,6 +102,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
 
     @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){
         try(var next=save.open()){
+            next.getServer().runOnServer(s->s.getPlayerList().setViewDistance(distance()));
             client.waitTicks(57);
             next.getServer().runOnServer(s->row.replaceAll(m->{
                 var entity=s.overworld().getEntity(m.id());
