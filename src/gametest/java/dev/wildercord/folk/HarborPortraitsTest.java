@@ -53,7 +53,8 @@ public final class HarborPortraitsTest extends BuildingGallery {
         inspect();
         for(var who:HarborPerson.values()){
             int x=column(who);
-            view(who.id,x+1.32,1.47,4.04,x,1.1,0);
+            duringPause(who);
+            view(who.id,x+(who==HarborPerson.MAIDEN?1.16:-.96),1.47,4.04,x,1.1,0);
             view(who.id+"_back",x-1.78,1.54,-3.87,x,1.1,0);
             view(who.id+"_family",x+2.85,1.41,7.52,x+2.85,1.08,0);
         }
@@ -62,6 +63,18 @@ public final class HarborPortraitsTest extends BuildingGallery {
             int x=column(who);
             view(who.id+"_night",x-.82,1.42,4.12,x,1.11,0);
         }
+    }
+
+    // Wait for the actual break between jobs to see an unobscured face.
+    private void duringPause(HarborPerson person){
+        int n=live.get(person.id);
+        int wait=client.computeOnClient(mc->{
+            int elapsed=mc.level.getEntity(n).tickCount+Math.floorMod(n*71,239)+delay(false);
+            float period=(person.seconds+2.9F)*20;
+            float remaining=person.seconds*20+15-elapsed%period;
+            return (int)Math.ceil(remaining<0?remaining+period:remaining);
+        });
+        if(wait>0)client.waitTicks(wait);
     }
 
     private static int column(HarborPerson role){return (role.ordinal()-4)*9-3;}

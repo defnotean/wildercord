@@ -121,12 +121,13 @@ def pearl_jeweler(v=0):
     a=p.grip[-1].joint('lit_orb',-X,Y,-.71)
     barrel(a,-X,Y+4.06,-.83,R,3.49,2.33)
     a.box(W,-X,Y+4.06,-.83,2.44,3.48,2.48,ry=29)
+    a.hoop('lantern',-X,Y+4.06,-.83,2.14,.35,.31,n=10)
     for j in range(3):
         a.box('lantern',-X+1.61*(-1)**j,Y+3.08+j*1.51,-2,.47,.51,.47,rz=42)
-    m=Motion(p,hold(17,32,-21,out=32),hold(39,78,-2,out=32,roll=-3),
+    m=Motion(p,hold(17,32,-21,out=32),hold(39,78,-2,reach=-7,out=39,roll=-5),
              look=(4,6,-5),torso=(1,-11,-2),step=13,pace=1.21,phase=.21,free=1)
     a=m.work(5.68)
-    m.arms(a,-1,{.24:hold(56,73,0,out=37),.51:hold(37,64,3,reach=28),
+    m.arms(a,-1,{.24:hold(56,73,0,out=37),.51:hold(28,57,3,reach=17,out=12),
                  .74:hold(44,67,0,out=16),.87:hold(38,83,0,out=19)})
     m.arms(a,1,{.26:hold(11,58,9,out=21),.52:hold(36,61,2,reach=46),
                 .66:hold(41,58,1,reach=49),.84:hold(29,76,1,out=36)})
@@ -200,14 +201,14 @@ def cartographer(v=0):
         a.box(L,-X+.71,Y+2.96+4.43*s,-2.24,7.91,1.01,1.43,rx=23)
         a.box(H,-X+4.64,Y+2.96+4.43*s,-2.24,.16,.61,.64)
     m=Motion(p,hold(8,23,23,out=22,turn=59),
-             hold(28,51,15,reach=13,out=16,roll=-6),look=(-3,12,4),torso=(-4,7,-2),
+             hold(19,43,17,reach=-8,out=24,roll=-9),look=(-3,12,4),torso=(-4,7,-2),
              phase=.42,greet='nod',free=0,step=23)
     a=m.work(6.11)
     m.arms(a,1,{.14:hold(16,61,1,out=21,turn=31),
         .31:hold(74,69,4,reach=27,out=4,turn=12),.57:hold(73,68,4,reach=26,out=4,turn=-7),
         .73:hold(51,48,-14,out=17,turn=14),.89:hold(7,44,16,turn=61)})
-    m.arms(a,-1,{.16:hold(36,64,11,reach=24),.34:hold(11,33,24,out=23),
-                 .59:hold(9,33,25,out=16),.8:hold(41,59,9,reach=23)})
+    m.arms(a,-1,{.16:hold(28,61,17,reach=6,out=21),.34:hold(11,33,24,out=23),
+                 .59:hold(9,33,25,out=16),.8:hold(36,48,13,reach=8,out=26)})
     m.turn(a,'head',{.1:(-11,16,7),.31:(4,7,-4),.57:(4,-5,-6),.82:(-9,16,-5)})
     m.turn(a,'body',{.21:(-1,-6,-4),.34:(3,16,1),.55:(4,-31,5),.8:(-4,2,-4)})
     m.soften(a)
@@ -269,7 +270,7 @@ def alchemist(v=0):
         u=x-2.08+j*.87
         a.path(Q,[(u,Y+4.38,-3.08+j*.21),(u-1.06,Y+1,-3.23),(u,Y-.34+j*.71,-3.26),
                   (u-1.42,Y-2.11+j*.27,-3.23)],.39)
-    m=Motion(p,hold(5,24,1,out=21),hold(25,82,-3,out=21),phase=.09,step=15,
+    m=Motion(p,hold(5,24,1,out=21),hold(25,82,-3,out=29,reach=-5),phase=.09,step=15,
              look=(1,11,6),torso=(-8,-4,-2),pace=1.24,free=1)
     a=m.work(5.27)
     m.arms(a,-1,{.17:hold(47,77,-2,out=27),.3:hold(33,61,-8,out=24,roll=-29),

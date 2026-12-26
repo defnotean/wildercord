@@ -25,8 +25,10 @@ def family(index,v,**kw):
     name,tone,hair,coat,inside,trim=STYLES[index]
     if v:
         tone=((3,7),(6,2),(1,4),(4,6),(7,1),(5,3))[index][v-1]
-        hair=('silver','copper','chestnut','raven','blond','grey')[(index+v*2)%6]
-        if index!=1:
+        hair=('silver','copper','chestnut','coal','blond','grey')[(index+v*2)%6]
+        if index==1:
+            inside,trim=(('berry','mulberry'),('carmine','ochre'))[v-1]
+        else:
             coat=(U,'berry','jade','blue','moss','sea')[(index+v+1)%6]
     colors={A:SWATCH[coat],J:SWATCH[trim]}
     if inside=='skin':
@@ -120,7 +122,7 @@ def tea_master(v=0):
     barrel(cu,-X,Y+2.07,-1.37,'blue',3.54,1.73)
     barrel(cu,-X,Y+2.96,-1.37,L,3.91,.46)
     barrel(cu,-X,Y+3.18,-1.37,'moss',2.88,.18)
-    m=Motion(p,hold(21,62,0,out=21,reach=-3),hold(7,66,0,reach=17,out=17),free=0,
+    m=Motion(p,hold(23,60,1,out=23,reach=-3),hold(7,66,0,reach=17,out=17),free=0,
              look=(-2,0,3),torso=(-4,5,-2),pace=1.14,step=16,phase=.4)
     a=m.work(5.14)
     m.arms(a,1,{.21:hold(18,55,0,out=17),.42:hold(41,71,6,out=19,reach=4),
@@ -156,8 +158,8 @@ def maiden(v=0):
                        4.83-j*.37,5.16,3.47-j*.33,rx=-11,rz=s*(15-6*j))
         p.motion.append((ribbon.name,(4,8,4*s),.23*s))
     kimono(p,1.96)
-    sleeves(p,A,C,10.88)
-    knot(p.body,1.91,14.32,-4.8,C,1.19)
+    sleeves(p,A,J,10.88)
+    knot(p.body,1.91,14.32,-4.8,F,1.19)
     flower(p.body,1.99,14.22,-6.31,.73)
     for s in S:
         a=p.arms[s]
@@ -166,8 +168,8 @@ def maiden(v=0):
             flower(a,s*(7.42-.78*j),9.63+j*1.59,-.51-j*.31,.65)
         for j in range(3):
             x=s*(1.81+1.47*j)
-            p.skirt.box(C,x,7.44,-4.09+.17*j,1.69,10.47,.78,rz=s*(4+4.31*j),ry=9*s)
-            p.skirt.box('berry',x+s*.71,7.19,-4.44+.17*j,.26,10.11,.44,rz=s*(4+4.31*j))
+            p.skirt.box(F,x,7.44,-4.09+.17*j,1.69,10.47,.78,rz=s*(4+4.31*j),ry=9*s)
+            p.skirt.box(J,x+s*.71,7.19,-4.44+.17*j,.26,10.11,.44,rz=s*(4+4.31*j))
         leg=p.legs[s]
         leg.box(W,s*2.09,2.71,-.21,3.86,3.26,4.54)
         leg.box(W,s*2.09,1.89,-1.36,4.05,1.76,4.77)
@@ -181,12 +183,12 @@ def maiden(v=0):
             flap.box(W,X+s*(.73+j*.85+(-1)**j*.51),Y+11.11-j*1.26,
                      -1.18-j*.09,2.07,1.76,.33,rz=s*(41 if j%2 else 16))
         p.motion.append((flap.name,(7,13,4),.1*s))
-    m=Motion(p,hold(12,68,-9,out=21,roll=-9),hold(10,21,5,out=37),
+    m=Motion(p,hold(14,71,-9,out=31,roll=-18,reach=-7),hold(10,21,5,out=37),
              torso=(2,14,-2),look=(3,-10,7),step=16,phase=.31)
     a=m.work(4.75)
     m.arms(a,1,{.14:hold(36,79,2,out=14),
-        .27:hold(43,51,-26,reach=47,roll=32),.44:hold(58,54,-37,reach=-23,roll=-47),
-        .6:hold(43,52,-21,reach=45,roll=34),.71:hold(37,83,-4,out=21)})
+        .27:hold(38,42,-32,reach=41,roll=39),.44:hold(58,54,-37,reach=-23,roll=-47),
+        .6:hold(36,43,-31,reach=39,roll=38),.71:hold(37,83,-4,out=21)})
     m.arms(a,-1,{.28:hold(31,7,-3,out=19),.47:hold(6,13,-2,out=67),.69:hold(14,58,0,out=8)})
     m.turn(a,'head',{.2:(4,25,6),.46:(-3,-42,-3),.59:(3,18,-3),.82:(-17,-3,0)})
     m.turn(a,'body',{.27:(-2,21,-6),.44:(-4,-15,-3),.58:(-3,18,7),.81:(-11,4,0)})
@@ -233,7 +235,7 @@ def swordsmith(v=0):
     a.box('iron',-X,Y+7.92,-1.11,4.14,3.94,6.48)
     for s in S:a.box('mist',-X,Y+7.92,-1.11+s*3.19,3.63,3.53,.91)
     a.box(M,-X,Y+10,-1.11,.97,.52,1.43)
-    m=Motion(p,hold(14,65,27,out=31,reach=42),hold(34,61,-23,out=22,roll=-14),
+    m=Motion(p,hold(14,65,27,out=31,reach=42),hold(30,57,-24,out=31,roll=-19,reach=-4),
              torso=(3,-12,6),look=(-4,16,-6),phase=.09,free=1,greet='nod',pace=.87)
     a=m.work(3.87)
     m.arms(a,-1,{.15:hold(50,78,27,out=26),.22:hold(73,85,39,out=21),
@@ -369,7 +371,7 @@ def koi_fisher(v=0):
     p.locks()
     beard(p,short=True)
     conical(p,slope=-1)
-    for j in range(4):p.head.box(L,.66*(j-1.5),24.03,-4.78,.52,.87,.43)
+    for j in range(4):p.mouth.box(W,.58*(j-1.5),25.22,-4.46,.54,.53,.43)
     kimono(p,5.82,False)
     b=p.skirt
     for s in S:
