@@ -39,7 +39,9 @@ public final class FolioViewsTest extends BuildingGallery {
         view("binding",26,45,-12,19,49,8);
         view("stair",20,27.65,4,20,22,11);
         view("shelves",20,4.75,31,20,7,46);
-        view("table",15,5,39,20,5,44);
+        view("table",23,6,41,20,4,44);
+        view("reading",24,38.62,12,16,39,14);
+        view("door",20,27.65,-4,20,30,13);
         view("ember",20,5,49,20,6,60);
         view("arena",20,5,67,20,8,79);
         view("lantern",24,7,74,20,15,77);
@@ -57,6 +59,7 @@ public final class FolioViewsTest extends BuildingGallery {
         view("roots",5,2.62,12,9,3,14);
         view("quarry",21,2.62,17,24,3,19);
         view("seal",14,2.62,26,15,3,32);
+        view("echo",16,7,61,15,9,38);
         view("vault",15,2.62,33,15,4,40);
     }
 
@@ -71,10 +74,12 @@ public final class FolioViewsTest extends BuildingGallery {
             block(x,31-z,z,DEEPSLATE_BRICK_STAIRS);
             open(x,32-z,z);
         }
-        for(int s:new int[]{-1,1})for(int z=0;z<=11;z++)for(int j=5;j<=7;j++){
+        for(int s:new int[]{-1,1})for(int z=0;z<=10;z++)for(int j=5;j<=7;j++){
             int x=20+j*s;
             check(at(x,z+26,z).getBlock() instanceof StairBlock,"missing stair at "+x+","+z);
             open(x,z+27,z);
+            block(x,36,11,POLISHED_DEEPSLATE);
+            open(x,37,11);
             open(x,37,12);
         }
         block(29,3,46,CHEST);

@@ -37,18 +37,18 @@ public final class Frontispiece {
                     if(z>15 && d<7)continue;
                     p.pile(x,24,z,DEEPSLATE_BRICKS);
                     p.put(x,25,z,d==14?SIGN:z%5==0?POLISHED_DEEPSLATE:DARK);
-                    if(d<=7 && z<=11){
+                    if(d<=7 && z<=10){
                         int y=26+z;
                         p.post(x,26,z,y-1,DEEPSLATE_BRICKS);
                         p.stair(x,y,z,POLISHED_DEEPSLATE_STAIRS,NORTH);
                         p.post(x,y+1,z,y+4,AIR);
                     }
-                    if(d==8 && z<=11){
+                    if(d==8 && z<=10){
                         p.post(x,26,z,26+z,POLISHED_DEEPSLATE);
                         p.put(x,27+z,z,z%3==0?WARM:POLISHED_ANDESITE_SLAB);
                     }
-                    if(z>=12 && z<=16 && d<=12){
-                        if(d>=8)p.post(x,26,z,35,BLACK);
+                    if(z>=11 && z<=16 && d<=12){
+                       p.post(x,26,z,35,BLACK);
                         p.put(x,36,z,POLISHED_DEEPSLATE);
                     }
                 }
@@ -108,6 +108,30 @@ public final class Frontispiece {
                 p.put(x1,34,9,d==1?COLD:INK);
                 p.post(x1,35,9,36,d==3?BRASS:EDGE);
             }
+        }
+        // A relief in the back wall draws the eye down the well.
+        // The roof of the descending stair is already below this wall.
+        for(int a=-4;a<=4;a++){
+            int x=20+a;
+            p.post(x,26,14,35,DARK);
+            p.post(x,26,13,35,Math.abs(a)>=3?POLISHED_DEEPSLATE:SIGN);
+            for(int y=27;y<=34;y++){
+                int k=Math.abs(a)+Math.abs(31-y);
+                if(k==3)p.put(x,y,12,BRASS);
+                if(k<3){
+                    p.put(x,y,13,COLD);
+                    p.put(x,y,12,Math.abs(a)==0?STAINED_GLASS.lightBlue():SHADE);
+                }
+            }
+            if(Math.abs(a)==4){
+                p.post(x,26,12,35,DEEPSLATE_BRICKS);
+                p.post(x,28,11,33,INK);
+                for(int y:new int[]{27,34})p.put(x,y,11,WARM);
+            }
+        }
+        for(int i=0;i<=3;i++){
+            p.across(20-i,26+i,11,20+i,WARM);
+            if(i>0)p.across(21-i,26+i,11,19+i,INK);
         }
         // No solid block projects into a stair or its headroom.
         for(int x=13;x<=27;x++){
@@ -391,6 +415,35 @@ public final class Frontispiece {
         p.put(15,25,1,GREEN);
         p.put(15,25,0,VEIL);
         p.put(15,24,0,BRASS);
+        // The alleys reunite as a tree inlaid in the back wall.
+        // Keep the whole face solid right up to the closed ward.
+        for(int a=-8;a<=8;a++){
+            int x=15+a;
+            int d=Math.abs(a);
+            for(int y=1;y<=11;y++){
+                Block base=y==11?EDGE:y<3?CHISELED_STONE_BRICKS:d%4==0?MOSS:STONE_BRICKS;
+                if(d%4==0 && y>=2 && y<=9)base=ROOT;
+                if(d%4==2 && y>=3 && y<=7)base=a<0?GREEN:WARM;
+                if(y==8 && d%4==2 || y==2 && d%4==2)base=OCHRE;
+                p.put(x,y,42,base);
+            }
+            p.put(x,12,42,MOSS_BLOCK);
+            if(d%3!=2)p.leaf(x,13,42,a>0?ORANGE_POPLAR_LEAVES:AZALEA_LEAVES);
+        }
+        for(int s:new int[]{-1,1}){
+            p.rib(15,4,42,15+4*s,8,42,STRIPPED_OAK_WOOD);
+            p.rib(15+4*s,8,42,15+7*s,10,42,SPRIG);
+            p.rib(15+3*s,7,42,15+s,11,42,ROOT);
+            p.rib(15+7*s,2,42,15+4*s,4,42,SPRIG);
+            p.rib(15+8*s,7,41,15+10*s,13,38,ROOT);
+            p.post(15+10*s,1,40,15,ROOT);
+            p.post(15+10*s,1,41,10,SPRIG);
+            p.pile(15+10*s,-1,40,STONE_BRICKS);
+            p.put(15+10*s,0,40,MOSS);
+            p.leaf(15+10*s,11,41,AZALEA_LEAVES);
+            copse(p,15+10*s,15,39,3,s>0?1:0);
+        }
+        p.post(15,9,42,10,SHROOMLIGHT);
         paths(p);
     }
 
