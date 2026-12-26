@@ -380,6 +380,11 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
+		if ((minX<=578 && maxX>=488 && maxZ>=-287 && minZ<=-222) || (minX<=917 && maxX>=787 && maxZ>=223 && minZ<=287)) {
+			for (var p : ShoreTrades.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

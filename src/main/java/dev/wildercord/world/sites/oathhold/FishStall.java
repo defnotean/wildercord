@@ -24,14 +24,14 @@ final class FishStall {
         if(!c.inClip(x,y,z))return;
         var item=EntityTypes.ITEM_DISPLAY.create(c.level().getLevel(),EntitySpawnReason.STRUCTURE);
         if(item==null)return;
-        item.snapTo(c.wx(x)+.5,c.wy(y)+(hung?.23:.11),c.wz(z)+.5,0,0);
+        item.snapTo(c.wx(x)+.5,c.wy(y)+(hung?.12:.57),c.wz(z)+.5,0,0);
         item.addTag(hung?"wildercord.catch.line":"wildercord.catch.ice");
         item.getSlot(0).set(new ItemStack(what));
         Quaternionf turn=new Quaternionf().rotationY((float)Math.PI/2);
-        if(hung)turn.rotateZ((float)Math.PI*.25f);
-        else turn.rotateX((float)-Math.PI/2).rotateZ(-.48f);
+        if(hung)turn.rotateZ((float)Math.PI*-.25f);
+        else turn.rotateX(-.79f).rotateZ(.64f);
         item.setTransformation(new Transformation(new Vector3f(),turn,
-            new Vector3f(hung?1.97f:1.44f),new Quaternionf()));
+            new Vector3f(hung?1.58f:1.32f),new Quaternionf()));
         c.level().addFreshEntity(item);
     }
 }

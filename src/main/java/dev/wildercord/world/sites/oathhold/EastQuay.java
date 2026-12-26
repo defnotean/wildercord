@@ -138,7 +138,7 @@ final class EastQuay {
             int color=Math.floorMod(k,4);
             Block stripe=color<2?cloth:WOOL.white();
             for(int j=-3;j<=4;j++){
-                int y=8-(j+3)/2;
+                int y=(i==0?10:8)-(j+3)/2;
                 q.put(k,y,j,stripe);
                 if((j+3)%2==1)q.put(k,y-1,j,stripe);
             }
@@ -174,7 +174,16 @@ final class EastQuay {
         }
         q.put(0,1,-1,BARREL);
         if(i==0){
-            q.across(-5,5,3,5,STRIPPED_SPRUCE_LOG);
+            q.across(-6,5,3,6,STRIPPED_SPRUCE_LOG);
+            for(int x:SIDES){
+                q.post(x*6,5,3,7,POST);
+                q.post(x*6,9,-2,11,POST);
+                q.put(x*6,12,-2,BRASS);
+                q.put(x*6,13,-2,LANTERN);
+                q.rib(x*6,5,3,x*6,8,-2,POST);
+            }
+            q.across(-6,9,-2,6,POST);
+            for(int x=-3;x<=3;x+=3)q.post(x,6,1,7,IRON_CHAIN);
             for(int k=-3;k<=3;k+=2){
                 q.put(k,2,2,PACKED_ICE);
                 q.put(k,4,3,IRON_CHAIN);

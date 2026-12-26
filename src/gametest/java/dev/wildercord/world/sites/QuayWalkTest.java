@@ -121,7 +121,8 @@ public final class QuayWalkTest extends FleetWalk {
         view("silk",549,5,-25,534,8,-74);
         view("market",552,4,-51,540,7,-70);
         view("ice",548,4,-34,543,4,-32);
-        view("catch",546,4,-30,543,5,-33);
+        view("red",549,5,31,543,5,33);
+        view("catch",547,5,-30,543,5,-33);
         view("landing",534,4,-67,509,4,-70);
         view("top",524,22,-70,507,21,-68);
         view("desk",516,21,-65,519,21,-74);

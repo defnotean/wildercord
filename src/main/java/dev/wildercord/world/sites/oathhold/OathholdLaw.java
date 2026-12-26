@@ -163,6 +163,7 @@ public final class OathholdLaw {
 		ExchangeTime.init();
 		TurningGlass.init();
 		ShipyardWheel.init();
+		LongBreath.init();
 		ServerState.forgetOnDisconnect(LAST_THEFT_WARN);
 		ServerState.resetOnStop(LAST_THEFT_WARN);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> PENDING_CITIES.clear());

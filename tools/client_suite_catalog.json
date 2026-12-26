@@ -623,6 +623,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ShipyardWalkTest"]
   },
+  "harbor-trades": {
+    "description": "Walk the sail loft, inspect the open and covered baths and test an interrupted and completed visit and cooldown across reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HarborTradesWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
