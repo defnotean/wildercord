@@ -575,6 +575,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.TournamentRoundTest"]
   },
+  "abbey-walk": {
+    "description": "Check all routes to the bells, books, beds, altar and chapter in the High Sovereign Abbey.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.AbbeyWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

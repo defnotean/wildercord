@@ -6,8 +6,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.List;
-
 /**
  * Four colossal Outer Metropolitan Landmarks at 600-950 blocks from the center:
  * Great Oathbound Tournament Colosseum & Tent Concourse (West), Bustling Imperial Harbor Quay,
@@ -286,66 +284,6 @@ public final class OathholdOuterLandmarks {
 	}
 
 	private static void buildSovereignAbbey(OathholdCanvas c) {
-		int x0 = -68, x1 = 68, z0 = -672, z1 = -536;
-		if (!c.intersects(x0 - 4, z0 - 4, x1 + 4, z1 + 4)) return;
-
-		// High Sovereign Abbey Church (lz -666..-622) with Furnished Pews, Windows & High Altar
-		c.fillWeatheredStone(-48, 1, -666, 48, 16, -622);
-		c.clear(-46, 1, -664, 46, 15, -624);
-		for (int x = Math.max(-46, c.clipMinLx()); x <= Math.min(46, c.clipMaxLx()); x++) {
-			for (int z = Math.max(-664, c.clipMinLz()); z <= Math.min(-624, c.clipMaxLz()); z++) {
-				if (Math.abs(x) <= 2) {
-					c.set(x, 0, z, OathholdCanvas.POLISHED_DEEPSLATE);
-					c.set(x, 1, z, Blocks.CARPET.cyan().defaultBlockState());
-				} else {
-					c.set(x, 0, z, ((x + z) & 1) == 0 ? OathholdCanvas.CALCITE : OathholdCanvas.STONE_BRICKS);
-				}
-			}
-		}
-		BlockState pewNorth = OathholdCanvas.stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false);
-		for (int pz = -656; pz <= -628; pz += 4) {
-			c.fill(-16, 1, pz, -5, 1, pz, pewNorth);
-			c.fill(5, 1, pz, 16, 1, pz, pewNorth);
-		}
-		for (int wx : new int[]{-32, -16, 16, 32}) {
-			c.gothicArchZ(wx, 3, -666, -665, 3, 7, 4, OathholdCanvas.TUFF_BRICKS, Blocks.STAINED_GLASS.blue().defaultBlockState());
-		}
-		c.fill(-4, 1, -662, 4, 2, -659, OathholdCanvas.GOLD);
-		c.lecternBook(0, 2, -658, Direction.SOUTH,
-			"Abbey Codex of Oathhold", "Abbess of the Cloister",
-			List.of("Silent stone cloisters, cherry blossoms, and endless vigilance preserve the Sovereign City."));
-		c.gothicArchZ(0, 1, -623, -621, 5, 8, 4, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		c.pitchedRoofX(-48, 17, -666, 48, -622, Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB,
-			OathholdCanvas.CALCITE, OathholdCanvas.TUFF_BRICKS);
-		c.bastionTower(0, 16, -644, 6, 22, 16, OathholdCanvas.COPPER_WEATHERED, true);
-		c.chest(0, 1, -658, Direction.SOUTH, OathholdSites.LOOT_ARCANUM, 801L);
-		c.chandelier(-22, 16, 4, -644);
-		c.chandelier(0, 16, 4, -644);
-		c.chandelier(22, 16, 4, -644);
-
-		// Open Arched Cloister Colonnade wrapping Cherry Blossom & Herb Garden Garth (lz -616..-548)
-		c.fillWeatheredStone(-28, 1, -616, 28, 6, -614);
-		c.fillWeatheredStone(-28, 1, -550, 28, 6, -548);
-		c.fillWeatheredStone(-28, 1, -616, -26, 6, -548);
-		c.fillWeatheredStone(26, 1, -616, 28, 6, -548);
-		for (int gx = -20; gx <= 20; gx += 8) {
-			c.gothicArchZ(gx, 1, -616, -614, 2, 3, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-			c.gothicArchZ(gx, 1, -550, -548, 2, 3, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		}
-		for (int gz = -608; gz <= -556; gz += 8) {
-			c.gothicArchX(-28, -26, 1, gz, 2, 3, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-			c.gothicArchX(26, 28, 1, gz, 2, 3, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		}
-		OathholdStreetscape.hedgePlanter(c, -22, 0, -610, 22, -554);
-		c.tree(-14, 0, -582, true);
-		c.tree(14, 0, -582, true);
-		c.tree(-14, 0, -564, true);
-		c.tree(14, 0, -564, true);
-		c.fill(-3, 1, -585, 3, 2, -579, OathholdCanvas.TUFF_BRICKS);
-		c.fill(-2, 1, -584, 2, 1, -580, OathholdCanvas.WATER);
-		OathholdStreetscape.parkBench(c, -8, 1, -582, Direction.EAST);
-		OathholdStreetscape.parkBench(c, 8, 1, -582, Direction.WEST);
-		OathholdStreetscape.ornateStreetLamp(c, -18, 1, -604, false);
-		OathholdStreetscape.ornateStreetLamp(c, 18, 1, -560, false);
+		SovereignAbbey.place(c);
 	}
 }
