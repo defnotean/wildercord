@@ -355,6 +355,11 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
+		if (minX <= 73 && maxX >= -73 && minZ <= 674 && maxZ >= 534) {
+			for (var p : ExchangeStaff.ALL) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

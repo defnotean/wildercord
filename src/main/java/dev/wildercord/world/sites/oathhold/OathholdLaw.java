@@ -160,6 +160,7 @@ public final class OathholdLaw {
 
 	public static void init() {
 		OathholdJustice.init();
+		ExchangeTime.init();
 		ServerState.forgetOnDisconnect(LAST_THEFT_WARN);
 		ServerState.resetOnStop(LAST_THEFT_WARN);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> PENDING_CITIES.clear());

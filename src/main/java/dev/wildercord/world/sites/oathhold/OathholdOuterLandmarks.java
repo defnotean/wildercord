@@ -3,7 +3,6 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.aura.world.AuraWorld;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -205,82 +204,7 @@ public final class OathholdOuterLandmarks {
 	}
 
 	private static void buildKingsExchangeSquare(OathholdCanvas c) {
-		int x0 = -68, x1 = 68, z0 = 536, z1 = 672;
-		if (!c.intersects(x0 - 4, z0 - 4, x1 + 4, z1 + 4)) return;
-
-		// Two-story Imperial Exchange Guildhall (lx -56..+56, lz 542..584)
-		c.fillWeatheredStone(-56, 1, 542, 56, 12, 584);
-		c.clear(-54, 1, 544, 54, 11, 582);
-		for (int x = Math.max(-54, c.clipMinLx()); x <= Math.min(54, c.clipMaxLx()); x++) {
-			for (int z = Math.max(544, c.clipMinLz()); z <= Math.min(582, c.clipMaxLz()); z++) {
-				if (z >= 560 && z <= 566) {
-					c.set(x, 0, z, OathholdCanvas.POLISHED_DEEPSLATE);
-					c.set(x, 1, z, Blocks.CARPET.red().defaultBlockState());
-				} else {
-					boolean even = ((x + z) & 1) == 0;
-					c.set(x, 0, z, even ? OathholdCanvas.CALCITE : OathholdCanvas.POLISHED_DEEPSLATE);
-				}
-			}
-		}
-		// Mezzanine gallery & internal stair + stained-glass windows + 6 merchant exchange counters
-		c.fill(-54, 7, 544, 54, 7, 582, OathholdCanvas.DARK_OAK);
-		c.clear(-36, 7, 554, 36, 11, 572);
-		for (int step = 0; step <= 6; step++) {
-			c.fill(-50, 1 + step, 548 + step, -48, 1 + step, 548 + step, OathholdCanvas.stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, false));
-			c.clear(-50, 2 + step, 548 + step, -48, 11, 548 + step);
-		}
-		for (int ex = -36; ex <= 36; ex += 24) {
-			c.fill(ex - 4, 1, 552, ex + 4, 1, 552, OathholdCanvas.DARK_OAK);
-			c.fill(ex - 4, 1, 574, ex + 4, 1, 574, OathholdCanvas.DARK_OAK);
-			c.set(ex, 2, 552, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
-			c.set(ex, 2, 574, OathholdCanvas.LANTERN);
-			c.gothicArchZ(ex, 3, 542, 543, 3, 6, 4, OathholdCanvas.TUFF_BRICKS, Blocks.STAINED_GLASS.yellow().defaultBlockState());
-		}
-		c.fill(-52, 1, 544, -52, 5, 580, Blocks.BOOKSHELF.defaultBlockState());
-		c.fill(52, 1, 544, 52, 5, 580, Blocks.BOOKSHELF.defaultBlockState());
-		c.gothicArchZ(0, 1, 583, 585, 6, 6, 4, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		c.pitchedRoofX(-56, 13, 542, 56, 584, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Blocks.CUT_COPPER_SLAB.waxed().weathered(),
-			OathholdCanvas.CALCITE, OathholdCanvas.DARK_OAK);
-		c.bastionTower(-54, 0, 584, 5, 22, 12, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.bastionTower(54, 0, 584, 5, 22, 12, OathholdCanvas.DEEPSLATE_TILES, true);
-		c.chest(-40, 1, 562, Direction.EAST, OathholdSites.LOOT_MARKET, 701L);
-		c.chest(40, 1, 562, Direction.WEST, OathholdSites.LOOT_MARKET, 702L);
-		c.chandelier(-24, 12, 4, 562);
-		c.chandelier(0, 12, 4, 562);
-		c.chandelier(24, 12, 4, 562);
-
-		// King's Plaza Triumphal Obelisk Fountain & Bustling Civic Square (z = 590..668)
-		for (int x = Math.max(-14, c.clipMinLx()); x <= Math.min(14, c.clipMaxLx()); x++) {
-			for (int z = Math.max(614, c.clipMinLz()); z <= Math.min(642, c.clipMaxLz()); z++) {
-				double d = Math.sqrt(x * x + (z - 628) * (z - 628));
-				if (d <= 12.0 && d >= 10.5) c.set(x, 1, z, OathholdCanvas.TUFF_BRICKS);
-				else if (d <= 3.0) c.fill(x, 1, z, x, 4, z, OathholdCanvas.STONE_BRICKS);
-				else if (d < 10.5) c.set(x, 1, z, OathholdCanvas.WATER);
-			}
-		}
-		c.fill(-1, 5, 627, 1, 24, 629, OathholdCanvas.CALCITE);
-		c.fill(0, 25, 628, 0, 28, 628, OathholdCanvas.GOLD);
-
-		BlockState wRed = Blocks.WOOL.red().defaultBlockState();
-		BlockState wBlue = Blocks.WOOL.blue().defaultBlockState();
-		BlockState wGreen = Blocks.WOOL.green().defaultBlockState();
-		BlockState wOrange = Blocks.WOOL.orange().defaultBlockState();
-		BlockState wWhite = Blocks.WOOL.white().defaultBlockState();
-		OathholdStreetscape.knightMonument(c, -10, 1, 592);
-		OathholdStreetscape.knightMonument(c, 10, 1, 592);
-		for (int sx : new int[]{-46, -26, 26, 46}) {
-			OathholdStreetscape.marketStall(c, sx, 1, 610, sx < 0 ? wRed : wBlue, wWhite, 710 + sx);
-			OathholdStreetscape.marketStall(c, sx, 1, 646, sx < 0 ? wOrange : wGreen, wWhite, 720 + sx);
-			OathholdStreetscape.ornateStreetLamp(c, sx, 1, 596, false);
-			OathholdStreetscape.ornateStreetLamp(c, sx, 1, 660, false);
-		}
-		for (int[] tree : new int[][]{{-18, 602}, {18, 602}, {-18, 654}, {18, 654}}) {
-			OathholdStreetscape.treePlanter(c, tree[0], 0, tree[1], tree[0] > 0);
-		}
-		OathholdStreetscape.parkBench(c, -16, 1, 628, Direction.EAST);
-		OathholdStreetscape.parkBench(c, 16, 1, 628, Direction.WEST);
-		OathholdStreetscape.merchantWagon(c, -6, 1, 660, true, 731);
-		OathholdStreetscape.merchantWagon(c, 6, 1, 598, true, 732);
+		KingsExchange.place(c);
 	}
 
 	private static void buildSovereignAbbey(OathholdCanvas c) {

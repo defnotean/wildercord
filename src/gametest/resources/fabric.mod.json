@@ -106,6 +106,7 @@
       "dev.wildercord.world.sites.TournamentWalkTest",
       "dev.wildercord.world.sites.TournamentRoundTest",
       "dev.wildercord.world.sites.AbbeyWalkTest",
+      "dev.wildercord.world.sites.ExchangeWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

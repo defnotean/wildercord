@@ -581,6 +581,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.AbbeyWalkTest"]
   },
+  "exchange-walk": {
+    "description": "Walk the two streets, counters, market and belfry, check both clock faces before and after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ExchangeWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
