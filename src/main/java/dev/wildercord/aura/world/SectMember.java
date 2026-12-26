@@ -37,6 +37,7 @@ public final class SectMember extends PathfinderMob {
     private final BlockPos[] posts=new BlockPos[4];
     private List<BlockPos> aisles=List.of();
     private float yaw;
+    private int campus;
     private int line;
     private long until;
     private @Nullable Player visitor;
@@ -63,6 +64,9 @@ public final class SectMember extends PathfinderMob {
 
     public SectRole rank(){return SectRole.get(entityData.get(RANK));}
     public int school(){return entityData.get(HOUSE);}
+    public void recordSchool(int seed){campus=seed;}
+    public int campus(){return campus;}
+    public SectCast person(){return SectCast.at(seat());}
     public int seat(){return entityData.get(SEAT);}
     public int action(){return entityData.get(ACTION);}
     public long changed(){return entityData.get(CHANGED);}
@@ -188,6 +192,7 @@ public final class SectMember extends PathfinderMob {
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
         out.putInt("Line",line);
+        out.putInt("Campus",campus);
         out.putFloat("Facing",yaw);
         for(int i=0;i<aisles.size();i++)out.putLong("Aisle"+i,aisles.get(i).asLong());
         for(int i=0;i<posts.length;i++)if(posts[i]!=null)out.putLong("Post"+i,posts[i].asLong());
@@ -199,6 +204,7 @@ public final class SectMember extends PathfinderMob {
         entityData.set(RANK,SectRole.read(in.getStringOr("Rank","novice")).ordinal());
         entityData.set(SEAT,in.getIntOr("Seat",0));
         line=in.getIntOr("Line",0);
+        campus=in.getIntOr("Campus",0);
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();
         for(int i=0;i<8;i++){

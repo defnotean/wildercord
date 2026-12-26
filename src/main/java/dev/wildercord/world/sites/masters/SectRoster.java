@@ -2,6 +2,7 @@ package dev.wildercord.world.sites.masters;
 
 import dev.wildercord.aura.world.AuraWorld;
 import dev.wildercord.aura.world.SectMember;
+import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.aura.world.SectRole;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,11 +21,6 @@ final class SectRoster {
         BlockPos at(SchoolCourtPiece piece){return piece.localPosition(x,y,z);}
     }
     record Seat(SectRole role,Place drill,Place study,Place dinner,Place night,int dx,int dz) {}
-    private static final String[] NAMES={
-        "Lian","Ren","Bo","Mei","Shuo","Lan","Jun","Tao","Fei","Yue","An","Rui",
-        "Qiao","Xia","Lin","Yan","Shen","Yu","Jing","Ming","Ling","Xun","Yun","Wen",
-        "Zhen","Ning","Hui","Shan","Yao","Lei","Xin","Kang","Chun","Song","Jia","Luo"
-    };
     static final List<Seat> CLASS=roster();
 
     private SectRoster(){}
@@ -60,7 +56,7 @@ final class SectRoster {
 
     static void place(SchoolCourtPiece piece,WorldGenLevel level,BoundingBox chunk){
         BlockPos origin=piece.localPosition(0,1,0);
-        int seed=Math.floorMod(origin.getX()*79+origin.getZ()*23+piece.school().hashCode(),NAMES.length);
+        int seed=origin.getX()*138451+origin.getZ()*88289+piece.school().hashCode();
         for(int i=0;i<CLASS.size();i++){
             Seat s=CLASS.get(i);
             BlockPos at=s.drill.at(piece);
@@ -69,7 +65,8 @@ final class SectRoster {
             if(member==null)continue;
             var direction=piece.localPosition(s.dx,1,s.dz).subtract(origin);
             float yaw=(float)Math.toDegrees(Math.atan2(-direction.getX(),direction.getZ()));
-            String name=NAMES[(i+seed)%NAMES.length];
+            String name=SectCast.at(i).nameIn(seed);
+            member.recordSchool(seed);
             member.assign(piece.school(),s.role,i,name,yaw,at,s.study.at(piece),s.dinner.at(piece),s.night.at(piece));
             member.courtyard(List.of(
                 piece.localPosition(-44,1,12),piece.localPosition(-44,1,-12),

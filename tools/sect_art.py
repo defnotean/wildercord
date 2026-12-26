@@ -374,7 +374,7 @@ def matriarch(school):
 
 def write(g):
     from sect_motion import study
-    for k,name in enumerate(ORDER):
+    for k,name in [(1,'outer')]:
         for school in HOUSES:
             p=pupil(k,school) if k<4 else (command,keeper,helper,matriarch)[k-4](school)
             r=p.rig
@@ -385,9 +385,3 @@ def write(g):
             else:
                 assert skeleton==[j.data for j in r.joints.values()],(name,school)
                 g.save(r.skin.textures['skin'],g.ASSETS/f'textures/entity/folk/{name}_{school}.png')
-            if k<2:
-                for variation in (1,2,3):
-                    other=pupil(k,school,variation).rig
-                    assert skeleton==[j.data for j in other.joints.values()]
-                    dye='' if school=='ember' else '_'+school
-                    g.save(other.skin.textures['skin'],g.ASSETS/f'textures/entity/folk/{name}{dye}_{variation}.png')

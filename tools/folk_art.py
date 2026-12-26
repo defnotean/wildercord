@@ -51,6 +51,9 @@ SKINS=(
     '351726 56262c 7a392e 9a5339 bd7654',
     '873b3d bd6656 e69779 f7c29c ffd6b5',
     '55304a a7727e d6a4aa f4d0c9 ffe3d8',
+    '39212a 753524 955039 b67144 da9161',
+    '613032 a54f34 c87a4e d99564 f5b97e',
+    '231322 432027 633326 854531 a96241',
 )
 S=(-1,1)
 HAND=6.25
@@ -84,7 +87,7 @@ def brim(h,mat,y,r,ht=1,rx=0,rz=0):
 
 class Person:
     """Proportions, tailoring blocks and articulation shared by townspeople."""
-    def __init__(self,role,skin,hair,coat,shirt,boots,*,width=1,eye='chestnut',brow=0,smile=0,age=False,dyes=None):
+    def __init__(self,role,skin,hair,coat,shirt,boots,*,width=1,eye='chestnut',brow=0,smile=0,age=False,dyes=None,face=0,bald=False):
         colors={**SWATCH,'skin':SKINS[skin],**(dyes or {})}
         self.role=role
         self.motion=[]
@@ -115,21 +118,22 @@ class Person:
             return 'skin',3 if y<9 or x in (4,5,6,7) else 2
         rig.texture('face',12,12,features)
         h.box('skin',0,27.68,-.12,8.55,8.28,8.15,north='face')
-        h.box(hair,0,29.25,2.69,8.95,7.3,3.2)
-        h.box(hair,0,31.24,0,8.85,2.14,8.83)
+        if not bald:
+            h.box(hair,0,29.25,2.69,8.95,7.3,3.2)
+            h.box(hair,0,31.24,0,8.85,2.14,8.83)
         h.box('skin',0,23.22,0,4.2,1.6,3.95)
-        f.box('skin',0,26.61,-4.36,.86,.61,.62)
+        f.box('skin',0,26.61,-4.36,.75+face%3*.13,.51+(face*3%4)*.08,.54+(face*7%5)*.07)
         m.box('lip',0,25.43,-4.29,1.55,.32,.22)
         for s in S:
             h.box('skin',4.35*s,26.85,.16,1.03,1.84,1.6)
-            h.box(hair,s*4.09,29.48,-.85,1.0,3.55,5.28)
-            x=s*2
-            h.box('white',x,27.58,-4.29,2.05,1.27,.27)
-            h.box(eye,x-s*.12,27.56,-4.51,1.2,1.46,.25)
+            if not bald:h.box(hair,s*4.09,29.48,-.85,1.0,3.55,5.28)
+            x=s*(1.84+(face*3%5)*.082)
+            h.box('white',x,27.58,-4.29,1.94+.09*(face%3),1.24+.08*(face%4),.27)
+            h.box(eye,x-s*.12,27.56,-4.51,1.14+.09*(face%3),1.26+.08*(face%4),.25)
             f.box('pupil',x-s*.14,27.81,-4.69,1.1,1.03,.23)
             f.box('white',x-.43,27.97,-4.85,.4,.43,.17)
             f.box('ink',x,28.24,-4.68,2.03,.29,.25)
-            f.box(hair,x,29.13,-4.37,2.28,.48,.47,rz=brow*s)
+            f.box(hair,x,29.13,-4.37,2.22,.36+(face%3)*.1,.47,rz=brow*s+(face%5-2)*2)
             l.box('skin',x,28.9,-4.04,2.44,1.64,.25)
             l.box('ink',x,28.34,-4.07,2,.23,.23)
             f.box('skin',s*2.91,26.36,-4.21,.69,.19,.12)
@@ -227,3 +231,5 @@ class Person:
 def write(g):
     import sect_art
     sect_art.write(g)
+    import sect_class
+    sect_class.write(g)

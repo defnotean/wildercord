@@ -41,8 +41,9 @@ public final class FolkPortrait {
         var role=m.rank();
         String school=MastersRules.schoolId(m.school());
         String dye=m.school()==MastersRules.EMBER?"":"_"+school;
-        int variant=role.student()?Math.floorMod(m.seat()/2,4):0;
-        if(variant>0)dye+="_"+variant;
+        var pupil=m.person();
+        String rig=pupil.rank==role?pupil.rig():role.id();
+        float scale=pupil.rank==role?pupil.height:role.scale;
         long clock=m.level().getGameTime();
         float age=v.ageInTicks+m.seat()*15.3F;
         float t=Math.max(0,clock-m.changed()+partial);
@@ -64,7 +65,7 @@ public final class FolkPortrait {
             case SectMember.REST -> {act="vigil";seconds=age/20;}
         }
         if(v.walkAnimationSpeed>.12F || act==null)w=0;
-        return new Frame(role.id(),dye,role.scale+(role.student()?(variant-1)*.016F:0),v.bodyRot,age,act,seconds,w,
+        return new Frame(rig,dye,scale,v.bodyRot,age,act,seconds,w,
             m.action()==SectMember.WORK || m.action()==SectMember.REST?0:1);
     }
 

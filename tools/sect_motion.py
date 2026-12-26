@@ -81,7 +81,7 @@ def practice(m,k,name,form):
     m.turn(a,'hem',{t-.12:(-6,-5,3),t:(-14,twist*.29,-4),t+.1:(-8,-twist*.24,3)})
     if k>=2:
         m.turn(a,'cape',{t-.08:(-5,-7,3),t+.05:(-46,twist*.34,11),t+.19:(-21,-twist*.38,-7)})
-    if k==3:
+    if 'fall' in m.p.rig.joints:
         m.turn(a,'fall',{t-.12:(-8,-17,9),t+.03:(-28,33,17),t+.2:(-15,-23,-14)})
     m.soften(a)
 

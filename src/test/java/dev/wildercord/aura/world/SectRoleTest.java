@@ -12,6 +12,27 @@ import static org.junit.jupiter.api.Assertions.*;
 final class SectRoleTest {
     private static final Path ASSETS=Path.of("src/main/resources/assets/wildercord");
 
+    @Test void noTwoStudentsShareANameOrACostumeInOneSchool() throws Exception {
+        for(int campus:new int[]{0,71,-176,Integer.MAX_VALUE,Integer.MIN_VALUE}){
+            var names=new HashSet<String>();
+            var shapes=new HashSet<String>();
+            var art=new HashSet<String>();
+            for(var person:SectCast.ROLL){
+                assertTrue(names.add(person.nameIn(campus)));
+                assertNotEquals(person,person.friend());
+                assertTrue(shapes.add(person.rig()));
+                var file=ASSETS.resolve("models/entity/folk/"+person.rig()+".geo.json");
+                var bones=JsonParser.parseString(Files.readString(file)).getAsJsonObject()
+                    .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
+                assertTrue(art.add(bones.toString()));
+                for(int i=0;i<MastersRules.SCHOOLS;i++){
+                    var skin=person.rig()+(i==0?"":"_"+MastersRules.schoolId(i));
+                    assertTrue(Files.isRegularFile(ASSETS.resolve("textures/entity/folk/"+skin+".png")));
+                }
+            }
+        }
+    }
+
     @Test void occupationsAndSchoolsHaveStableSavedNames(){
         for(int i=0;i<MastersRules.SCHOOLS;i++)assertEquals(i,SectRole.school(MastersRules.schoolId(i)));
         for(SectRole role:SectRole.values()){
