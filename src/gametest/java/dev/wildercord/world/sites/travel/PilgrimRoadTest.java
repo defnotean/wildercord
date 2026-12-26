@@ -95,7 +95,8 @@ public final class PilgrimRoadTest extends BuildingGallery {
             block(4,3,4,CHEST);
             block(18,3,4,CHEST);
             block(11,1,9,CAMPFIRE);
-            open(11,1,5);
+            block(11,1,5,CARPET.orange());
+            open(11,2,5);
         });
         view("face",8,3,-12,11,5,8);
         view("shoulder",23,16,-9,11,5,8);
