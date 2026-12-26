@@ -22,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -49,7 +48,7 @@ import java.util.function.Predicate;
  * <p>It fights as a swordsman of Edge would, every move with a tell and an answer:</p>
  * <ul>
  *   <li><b>the slash</b>: it raises its blade high and holds it (its visor flares, a rising hum), and a moment before it
- *       swings a line of light marks the ground where the crescent will fly. Step off the line, meet it with your own slash
+ *       swings dust kicks up along its committed heading. Step aside, meet it with your own slash
  *       (they clash), or turn it with a perfect guard. After the swing it's open for a second;</li>
  *   <li><b>the guard</b>: when its blow is resting and you're close it braces, blade across its body. A rushed swing meets
  *       its perfect moment and staggers you; the held guard halves the rest. Wait it out, strike from the side or behind, or
@@ -87,17 +86,7 @@ public class FallenKnight extends AuraFighter implements Enemy {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false) {
-			@Override
-			public boolean canUse() {
-				return free() && super.canUse();
-			}
-
-			@Override
-			public boolean canContinueToUse() {
-				return free() && super.canContinueToUse();
-			}
-		});
+		goalSelector.addGoal(2, new RoadCombat.Approach(this, 1.0, false, this::free, this::crossing));
 		goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7));
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -154,6 +143,7 @@ public class FallenKnight extends AuraFighter implements Enemy {
 		tickStagger(now);
 		tickSlash(level, now);
 		setState(DRAWN, true);
+		if (crossing().tick(level)) return;
 		LivingEntity target = getTarget();
 		if (target == null || !target.isAlive() || slashAt > 0 || staggered()) {
 			return;

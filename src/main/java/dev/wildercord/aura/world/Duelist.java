@@ -29,7 +29,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
@@ -97,22 +96,7 @@ public class Duelist extends AuraFighter {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true) {
-			@Override
-			public boolean canUse() {
-				return fighting() && super.canUse();
-			}
-
-			@Override
-			public boolean canContinueToUse() {
-				return fighting() && super.canContinueToUse();
-			}
-
-			@Override
-			protected int getAttackInterval() {
-				return adjustedTickDelay(AuraWorldRules.duelistAttackTicks(stage()));
-			}
-		});
+		goalSelector.addGoal(2, new RoadCombat.Approach(this, 1.15, true, this::fighting, this::crossing));
 		goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5) {
 			@Override
 			public boolean canUse() {
@@ -192,6 +176,7 @@ public class Duelist extends AuraFighter {
 
 	/** The duel begins: it draws, takes the stage it will fight at, and turns to its challenger. */
 	void begin(ServerPlayer player, int stage) {
+		crossing().reset();
 		opponent = player.getUUID();
 		setStage(stage);
 		AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
@@ -219,6 +204,7 @@ public class Duelist extends AuraFighter {
 
 	/** The duel is over: it sheathes, mends, and bows. */
 	void end(boolean beaten) {
+		crossing().cancel();
 		opponent = null;
 		setTarget(null);
 		dropGuard();
@@ -250,6 +236,7 @@ public class Duelist extends AuraFighter {
 
 	/** It yields: down on one knee, its blade lowered. */
 	void kneel() {
+		crossing().cancel();
 		setState(YIELD, true);
 		dropGuard();
 		slashAt = 0;
@@ -377,12 +364,14 @@ public class Duelist extends AuraFighter {
 		tickSlash(level, now);
 		LivingEntity target = getTarget();
 		if (target == null || !DuelistDuels.fighting(this) || state(YIELD)) {
+			crossing().cancel();
 			getNavigation().stop();
 			if (target != null) {
 				faceTarget(target);
 			}
 			return;
 		}
+		if (crossing().tick(level)) return;
 		if (tickDash(level, now, target) || slashAt > 0 || staggered()) {
 			return;
 		}

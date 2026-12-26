@@ -6,6 +6,9 @@ import dev.wildercord.aura.world.AuraFighter;
 import dev.wildercord.client.fx.AuraBlade;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -29,6 +32,23 @@ public class AuraFighterRenderer<T extends AuraFighter, M extends HumanoidModel<
 	private final Function<AuraFighterRenderState, Identifier> texture;
 	/** How strongly its blade's aura shows (a fallen knight's is dim and smoky). */
 	private final float bladeStrength;
+    private final TravellerView travellers=new TravellerView();
+
+    @Override
+    protected @Nullable RenderType getRenderType(AuraFighterRenderState state,boolean visible,boolean translucent,boolean glowing){
+        return TravellerView.present(state)?null:super.getRenderType(state,visible,translucent,glowing);
+    }
+
+    @Override
+    protected boolean shouldRenderLayers(AuraFighterRenderState state){
+        return !TravellerView.present(state) && super.shouldRenderLayers(state);
+    }
+
+    @Override
+    public void submit(AuraFighterRenderState state,PoseStack stack,SubmitNodeCollector collector,CameraRenderState camera){
+        super.submit(state,stack,collector,camera);
+        travellers.draw(state,stack,collector);
+    }
 
 	public AuraFighterRenderer(EntityRendererProvider.Context context, M model, Function<AuraFighterRenderState, Identifier> texture, Identifier glow,
 			ToIntFunction<AuraFighterRenderState> glowAlpha, float bladeStrength) {
@@ -51,6 +71,8 @@ public class AuraFighterRenderer<T extends AuraFighter, M extends HumanoidModel<
 	@Override
 	public void extractRenderState(T fighter, AuraFighterRenderState state, float partial) {
 		super.extractRenderState(fighter, state, partial);
+        if(fighter instanceof dev.wildercord.aura.world.Duelist || fighter instanceof dev.wildercord.aura.world.FallenKnight)
+            TravellerView.capture(fighter.crossing(),state,partial,fighter.level().getGameTime(),fighter.state(AuraFighter.DRAWN));
 		state.color = fighter.auraColor();
 		state.stage = fighter.stage();
 		state.method = fighter.method().id();

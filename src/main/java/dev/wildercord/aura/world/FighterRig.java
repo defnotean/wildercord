@@ -22,6 +22,9 @@ public final class FighterRig {
     private record Limb(Quaternionf upper,Quaternionf lower){}
 
     public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body){
+        return pose(move,lead,scale,steel,body,0);
+    }
+    public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body,float clasp){
         GuardPose a=move.start(lead).pose(),b=move.end(lead).pose();
         float t=move.amount();
         float turn=mix(a.turn(),b.turn(),t),lean=mix(a.lean(),b.lean(),t);
@@ -61,11 +64,28 @@ public final class FighterRig {
         joints.put("hem",r(-lean*.68F-6-air*3,-turn*.61F,roll*-.42F));
         joints.put("tie",r(-lean*.39F-3,-speed*.3F,-roll*.55F));
         joints.put("fall",r(-7-Math.abs(speed)*.18F,-speed*.21F,roll*.31F));
+        var hair=r(-lean*.22F-Math.abs(speed)*.26F-air*2,speed*-.28F,-roll*.38F);
+        joints.put("braid_east",hair);
+        joints.put("braid_west",hair);
+        joints.put("knot_tail",hair);
+        joints.put("knot_tip",hair);
+        var pendant=r(-lean*.13F,-turn*.13F,-roll*.27F-speed*.23F);
+        joints.put("rain_left",pendant);
+        joints.put("rain_right",pendant);
+        joints.put("lantern",pendant);
         var inverse=new Quaternionf(spine).conjugate();
         var sword=arm(arm,1);
         joints.put("arm_right",new Quaternionf(inverse).mul(sword.upper));
         joints.put("fore_right",new Quaternionf(sword.upper).conjugate().mul(sword.lower));
         var free=new Vector3f(mix(a.offX(),b.offX(),t),mix(a.offY(),b.offY(),t),mix(a.offZ(),b.offZ(),t));
+        if(clasp>0){
+            // An open palm can come alongside the guard. Move it onto
+            // the lower wrapping only as the shoulders close together.
+            var leftPalm=blade.transformPosition(new Vector3f(0,0,3.53F));
+            var anchor=spine.transform(new Vector3f(-6.25F,9.85F,.12F)).add(0,11.4F+lift,0);
+            float near=Math.clamp(1.72F-(leftPalm.distance(anchor)-8)*.71F,0,1);
+            free.lerp(leftPalm.sub(anchor),clasp*near);
+        }
         keep(free,1.45F,8.76F);
         var balance=arm(free,-1);
         joints.put("arm_left",inverse.mul(balance.upper));
@@ -143,8 +163,9 @@ public final class FighterRig {
         // planted in world coordinates until the new support takes over.
         float dx=(to.x()-from.x())/height,dz=(to.z()-from.z())/height;
         float priority=Math.abs(dx)>Math.abs(dz)?dx:-dz*(b.step()>=0?1:-1);
-        float delay=Math.abs(priority)<1?.04F:side*priority>0?0:.30F;
-        float stride=Math.clamp((raw-delay)/(1-delay-(delay==0?.30F:0)),0,1);
+        if(Math.abs(priority)<1)priority=b.step()>=0?1:-1;
+        float delay=side*priority>0?0:.5F;
+        float stride=Math.clamp((raw-delay)*2,0,1);
         float f=stride*stride*(3-2*stride);
         float t=m.amount();
         float x=dx*(f-t)+side*(3.47F+Math.max(0,-mix(a.lift(),b.lift(),f))*.20F);

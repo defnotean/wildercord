@@ -88,6 +88,15 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	private static final EntityDataAccessor<Byte> DATA_POSE = SynchedEntityData.defineId(AuraFighter.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DATA_METHOD = SynchedEntityData.defineId(AuraFighter.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(AuraFighter.class, EntityDataSerializers.BYTE);
+
+    private static final RoadCombat.Channel ROAD=new RoadCombat.Channel(
+        SynchedEntityData.defineId(AuraFighter.class,EntityDataSerializers.LONG),
+        SynchedEntityData.defineId(AuraFighter.class,EntityDataSerializers.INT),
+        SynchedEntityData.defineId(AuraFighter.class,EntityDataSerializers.FLOAT),
+        SynchedEntityData.defineId(AuraFighter.class,EntityDataSerializers.LONG));
+    private final RoadCombat crossing=new RoadCombat(this,ROAD);
+    public final RoadCombat crossing(){return crossing;}
+
 	private static final Identifier COAT = Wildercord.id("aura_coat");
 
 	private final float[] pose = new float[FLAGS];
@@ -112,6 +121,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
+		ROAD.init(builder);
 		builder.define(DATA_POSE, (byte) 0);
 		builder.define(DATA_METHOD, (byte) 0);
 		builder.define(DATA_STAGE, (byte) AuraRules.GLOW);
@@ -247,7 +257,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	/** Raises its guard. Each Master has a distinct effect anchored to its own blade. */
 	public boolean raiseGuard() {
 		long now = level().getGameTime();
-		if (guarding() || now < guardReadyAt || slashAt > 0 || now < staggerUntil) {
+		if (crossing.busy() || guarding() || now < guardReadyAt || slashAt > 0 || now < staggerUntil) {
 			return false;
 		}
 		guardRaised = now;
@@ -342,6 +352,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	/** A perfect guard: a blow turned whole and its striker staggered, a projectile bounced off, a slash sent back. */
 	protected void perfect(ServerLevel level, DamageSource source) {
 		long now = level.getGameTime();
+		if (!(this instanceof SwordMaster)) crossing.turn(now);
 		// The perfect moment answers once.
 		guardRaised = now - AuraWorldRules.MOB_PERFECT_TICKS - 1;
 		if (source.is(Aura.DAMAGE)) {
@@ -409,6 +420,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	/** Raises its blade for a slash at {@code target}, landing in {@code windup} ticks (the tell). */
 	public void windUp(LivingEntity target, int windup, int cooldown) {
 		long now = level().getGameTime();
+		if (!(this instanceof SwordMaster)) crossing.wave(target, windup);
 		slashAt = now + windup;
 		nextSlashAt = now + windup + cooldown;
 		slashTarget = target;
@@ -427,7 +439,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 		Feels.sound(level, position().add(0, 1.5, 0), "aura_breath", 0.9F, Feels.step(3));
 	}
 
-	/** The slash under way: face the target, fix the aim a moment before (and show the line it will fly), then loose it. */
+	/** The slash under way: face the target, fix the aim a moment before (and disturb the ground along its path), then loose it. */
 	protected void tickSlash(ServerLevel level, long now) {
 		if (slashAt <= 0) {
 			return;
@@ -440,11 +452,16 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 				slashAim = target.getBoundingBox().getCenter().subtract(slashOrigin());
 				Vec3 flat = new Vec3(slashAim.x, 0, slashAim.z);
 				if (flat.lengthSqr() > 1.0E-4) {
-					// The line it will fly, along the ground: step off it.
+					// Feet and dust mark the once-only heading lock.
 					Vec3 dir = flat.normalize();
-					Vec3 feet = position().add(0, 0.08, 0);
-					Light.ray(level, feet.add(dir.scale(1.2)), feet.add(dir.scale(Math.min(slashRange(), 9))), AuraVfx.hot(auraColor(), 0.2), 0.05,
-						AuraWorldRules.SLASH_LOCK + 2);
+					for (int i=1;i<=6;i+=2) {
+						var foot = position().add(dir.scale(i));
+						var pos = net.minecraft.core.BlockPos.containing(foot).below();
+						if (!level.hasChunkAt(pos)) continue;
+						var state = level.getBlockState(pos);
+						if (!state.isAir()) level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
+							ParticleTypes.BLOCK,state),foot.x,foot.y+.16,foot.z,7,.17,.18,.17,.121);
+					}
 				}
 			}
 		}
@@ -521,6 +538,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	/** Keeps its stagger pose current. */
 	protected void tickStagger(long now) {
 		boolean caught = staggered();
+		if (caught) crossing.cancel();
 		if (caught && slashAt > 0) {
 			// Caught out mid-tell: the slash is lost.
 			slashAt = 0;

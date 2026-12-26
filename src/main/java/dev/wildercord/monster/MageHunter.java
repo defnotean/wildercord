@@ -1,5 +1,9 @@
 package dev.wildercord.monster;
 
+import dev.wildercord.aura.world.RoadCombat;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import dev.wildercord.cast.Cast;
 import dev.wildercord.cast.Dungeons;
 import dev.wildercord.cast.Effects;
@@ -28,6 +32,34 @@ import java.util.List;
  * it, spells hurt it half as much, and its axe takes mana with every blow. It is never Runebound.
  */
 public class MageHunter extends Vindicator implements RuneboundKin {
+
+    private static final RoadCombat.Channel ROAD=new RoadCombat.Channel(
+        SynchedEntityData.defineId(MageHunter.class,EntityDataSerializers.LONG),
+        SynchedEntityData.defineId(MageHunter.class,EntityDataSerializers.INT),
+        SynchedEntityData.defineId(MageHunter.class,EntityDataSerializers.FLOAT),
+        SynchedEntityData.defineId(MageHunter.class,EntityDataSerializers.LONG));
+    private final RoadCombat crossing=new RoadCombat(this,ROAD);
+    public final RoadCombat crossing(){return crossing;}
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder){
+        super.defineSynchedData(builder);
+        ROAD.init(builder);
+    }
+
+    @Override
+    protected void registerGoals(){
+        super.registerGoals();
+        goalSelector.removeAllGoals(goal->goal instanceof MeleeAttackGoal);
+        goalSelector.addGoal(4,new RoadCombat.Approach(this,1.05,false,()->true,this::crossing));
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level){
+        super.customServerAiStep(level);
+        crossing.tick(level);
+    }
+
 	/** When it last showed a spell coming apart, so a barrage doesn't drown everything in smoke. */
 	private long unravelledFxAt;
 

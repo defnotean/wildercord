@@ -24,6 +24,11 @@ public final class SwordMesh {
         return Exercise.ARMS.get(MastersRules.schoolId(school)+"/"+Math.clamp(grade,0,3));
     }
 
+    private static final class Road {
+        private static final Map<String,SwordMesh> ARMS=read("road_arms");
+    }
+    static SwordMesh road(String id){return Road.ARMS.get(id);}
+
     private final int row;
     private final float[] points;
     private final int[] faces;
