@@ -48,7 +48,7 @@ public final class ListeningStationPiece extends BelowkeeperPiece {
 	private static boolean furniture(int x, int y, int z) {
 		return (y == DECK + 1 && ((x == 15 && z == 9) || (x == 16 && z == 13)))
 			|| (x == LAMP_X && y == LAMP_Y && z == LAMP_Z)
-			|| (x == LEVER_X && y == LEVER_Y && z == LEVER_Z);
+			|| (x == LEVER_X && y == LEVER_Y && (z == LEVER_Z || z == LEVER_Z + 1));
 	}
 
 	@Override

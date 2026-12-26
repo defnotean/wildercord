@@ -46,7 +46,7 @@ public final class CharcoalYardPiece extends EmberwoodPiece {
 	private static boolean furniture(int x, int y, int z) {
 		return (y == DECK + 1 && ((x == 12 && (z == 9 || z == 12)) || (x == 11 && (z == 6 || z == 7))))
 			|| (x == LAMP_X && y == LAMP_Y && z == LAMP_Z)
-			|| (x == LEVER_X && y == LEVER_Y && z == LEVER_Z);
+			|| (x == LEVER_X && y == LEVER_Y && (z == LEVER_Z || z == LEVER_Z + 1));
 	}
 
 	@Override
