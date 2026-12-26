@@ -47,8 +47,7 @@ final class SilkWindow {
                         a.put(-3,1,3,CARTOGRAPHY_TABLE);
                         a.put(0,1,3,FLETCHING_TABLE);
                         a.put(3,1,3,LOOM);
-                        a.put(0,2,3,POTTED_BAMBOO);
-                        a.put(2,2,3,CARPET.white());
+                        a.put(3,2,3,POTTED_BAMBOO);
                     }
                     case POTTERY, GLASS -> kiln(a,q.use()==FairPitch.Use.GLASS,s,cloth);
                     case SAFFRON, SUGAR -> {
@@ -57,9 +56,7 @@ final class SilkWindow {
                         a.put(0,1,-2,SMOKER);
                         a.put(1,1,-2,CRAFTING_TABLE);
                         for(int x=-3;x<=3;x++){
-                            var b=q.use()==SUGAR?x%3==0?CAKE:x%2==0?MELON:HONEYCOMB_BLOCK:
-                                x%3==0?POTTED_ORANGE_TULIP:x%3==1?POTTED_POPPY:POTTED_AZURE_BLUET;
-                            a.put(x,2,3,b);
+                            if(Math.abs(x)==3)a.put(x,2,3,q.use()==SUGAR?CAKE:x>0?POTTED_POPPY:POTTED_AZURE_BLUET);
                             if(x!=0)a.put(x,1,-3,x%2==0?PUMPKIN:HAY_BLOCK);
                         }
                         a.put(3,2,-3,LANTERN);
@@ -104,7 +101,7 @@ final class SilkWindow {
             p.put(s*5,6,v,GOLD);
         }
         for(int v=-4;v<=4;v++){
-            int y=reverse?9-Math.abs(v)/2:9-(v+4)/2;
+            int y=reverse?9-Math.abs(v)/2:10-(v+4)/2;
             for(int x=-6;x<=6;x++){
                 Block b=Math.floorMod(x,4)<2?shade:SILK;
                 p.put(x,y,v,b);
@@ -116,7 +113,7 @@ final class SilkWindow {
         for(int x:new int[]{-3,3})p.lamp(x,5,3,1,false);
         if(!reverse){
             p.across(-5,7,-3,5,WOOD);
-            for(int i:SIDES)p.put(i*5,8,-3,WOOD);
+            for(int i:SIDES)p.post(i*5,8,-3,9,WOOD);
         }
     }
 
@@ -153,10 +150,14 @@ final class SilkWindow {
         p.put(2,1,0,glass?BLAST_FURNACE:STONECUTTER);
         p.put(3,1,1,STRIPPED_OAK_LOG);
         p.put(3,2,1,glass?GRINDSTONE:FLOWER_POT);
-        for(int x:new int[]{-3,-1,1,3}){
-            Block a=x<0?WATERGLASS:x==1?RUBY:HONEY;
-            p.put(x,2,3,glass?a:DECORATED_POT);
-            if(!glass && sign<0)p.put(x,3,3,FLOWER_POT);
+        for(int side:SIDES){
+            p.post(4*side,1,0,6,WOOD);
+            p.post(3*side,1,-3,4,BRICKS);
+            p.put(3*side,5,-3,glass?side==sign?WATERGLASS:RUBY:DECORATED_POT);
+            p.along(4*side,4,0,2,SPRUCE_SLAB);
+            p.along(4*side,5,-3,0,SPRUCE_SLAB);
+            p.put(4*side,5,1,glass?HONEY:DECORATED_POT);
+            p.put(4*side,5,2,LANTERN);
         }
     }
 
@@ -179,6 +180,13 @@ final class SilkWindow {
             p.across(i-5,9+i,i-4,5-i,BOND);
             p.across(i-5,9+i,4-i,5-i,BOND);
         }
+        p.box(-3,3,-3,3,6,-3,cloth);
+        p.across(-3,4,-2,3,SPRUCE_SLAB);
+        p.across(-3,6,-2,3,CHERRY_FENCE);
+        for(int i=-3;i<=3;i++){
+            if(i%2==0)p.put(i,5,-2,DECORATED_POT);
+            else p.put(i,5,-2,i<0?POTTED_BAMBOO:POTTED_FERN);
+        }
         p.across(-3,13,0,3,TEAL);
         for(int j:SIDES)p.put(3*j,14,0,GOLD);
         p.across(-3,1,-2,3,BARREL);
@@ -187,7 +195,6 @@ final class SilkWindow {
         p.across(-2,1,3,2,CHERRY_PLANKS);
         p.put(-2,2,3,LANTERN);
         p.put(2,2,3,CAKE);
-        p.put(1,2,3,FLOWER_POT);
         for(int i=-2;i<=2;i++)p.stair(i,1,5,BIRCH_STAIRS,SOUTH);
         for(int j:SIDES)p.put(j*2,1,4,CARPET.yellow());
     }
@@ -197,11 +204,11 @@ final class SilkWindow {
         p.across(-4,1,-2,4,LOOM);
         for(int x=-4;x<=4;x++){
             p.post(x,2,-2,3+Math.floorMod(x+s,3),color(x+s));
-            p.put(x,2,3,x%2==0?color(x-s):CARPET.white());
         }
-        p.post(0,2,3,3,cloth);
-        p.across(-1,3,3,1,cloth);
-        p.put(0,4,3,CARVED_PUMPKIN);
+        for(int i:SIDES){
+            p.put(i*3,2,3,color(i-s));
+            p.put(i*3,3,3,FLOWER_POT);
+        }
     }
 
     private static void citrus(Stonework p,FairPitch q){
@@ -209,7 +216,6 @@ final class SilkWindow {
             grove(p,s*10,5,9,q.dye()+s);
             var a=p.facade(6*s,0,5,SOUTH);
             a.across(-2,1,3,2,WOOD);
-            a.across(-1,2,3,1,s>0?MELON:PUMPKIN);
             a.put(s*2,2,3,LANTERN);
             a.put(-s*2,1,1,COMPOSTER);
             a.put(-s*2,1,0,BARREL);

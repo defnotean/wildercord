@@ -31,8 +31,6 @@ final class FairLanterns {
             if(i%3!=0)continue;
             p.put(u,y-1,v,IRON_CHAIN);
             p.put(u,y-2,v,(i==0)==crimson?SHROOMLIGHT:LIT);
-            p.put(u,y-3,v,(i==0)==crimson?RED:BRASS);
-            p.put(u,y-4,v,CRIMSON_FENCE);
         }
     }
 

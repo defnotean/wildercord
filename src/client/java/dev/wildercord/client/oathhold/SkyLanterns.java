@@ -23,7 +23,8 @@ final class SkyLanterns {
 
         if(age>=0){
             double up=step(age,0,50)*(2.841+age*.112);
-            d.push(-side*(2.561+up*.412)+.519*sin(age*.046),4.251+up,-1.954-age*.052)
+            double above=step(up,30,58);
+            d.push(-side*(3.414+up*.277)+.437*sin(age*.046),4.251+up,-2.693-21.6*above)
                 .scale((.1+step(age,0,22)*1.229)*(1-step(age,463,520)))
                 .yaw(.286*sin(age*.013)).lean(.114*sin(age*.067));
             lantern(d,east,t,true,true);
@@ -31,16 +32,21 @@ final class SkyLanterns {
         }
         if(glow<=0)return;
         for(int i=0;i<39;i++){
-            double f=(((t+i*1741+side*201+1200)%1200)/1200.);
-            double x=(i%2==0?1:-1)*(4+i%7*2.461+4.05*sin(26*i+f*6));
-            double z=8.985+(i*71)%41;
-            double drift=i%4==1?x:3*cos(i+f*7);
-            double scale=(i<5?1.021:.427+(i%7)*.031)*glow*span(f,0,.087,.842,1);
+            boolean large=i<5;
+            double f=((t+(large?i*240:i*1741)+side*201+1200)%1200)/1200.;
+            double scale=(large?1.07:.377+(i%7)*.044)*glow*span(f,0,.061,.9,1);
             if(scale<.013)continue;
-            double height=8.652+f*(i<5?37:58);
-            double u=i<5?-side*(4.361+i*5.811+f*8.391):x-21.537*side-f*7;
-            double v=i<5?-.94-i*.856-f*6.956:-z-f*16;
-            d.push(u+drift*.441,height,v).scale(scale).yaw(.53*i+f*2.282).lean(.074*sin(i+f*21));
+            // Both launch sites have clear air over their landing.
+            // Hold the low lights there until above the 16-block
+            // stalls, then over the fair until above the 31-block roofs.
+            double height=large?6.946+f*53:21.51+f*54;
+            double stalls=step(height,20,45);
+            double houses=step(height,35,63);
+            double u=large?4.2+stalls*41:3.814+(i*17)%62;
+            double v=large?5.1+cos(f*12)*1.15:5.831-(i*5)%11;
+            u+=stalls*1.133*sin(f*15+i);
+            v+=houses*(3.752*sin(f*6.3+i)-(large?5.52:(i*37)%54));
+            d.push(-side*u,height,v).scale(scale).yaw(.53*i+f*2.282).lean(.074*sin(i+f*21));
             lantern(d,(i&1)==0,t+i*31,i<5,false);
             d.pop();
         }
@@ -55,10 +61,19 @@ final class SkyLanterns {
     static void lantern(FairPaint d,boolean east,double t,boolean close,boolean wish){
         int border=wish?0xbb2933:east?0x964323:0x3b5981;
         if(!close){
-            d.box(0,1.68,0,2.697,2.801,2.697,east?PAPER:0xffb344);
-            d.box(0,.441,0,2.438,.694,2.438,FIRE);
+            paper(d,.324,1.963,.488,FIRE);
+            paper(d,.834,2.378,.534,LIGHT);
+            paper(d,1.27,2.582,.367,border);
+            paper(d,2.198,2.841,1.57,east?PAPER:0xffb344);
+            paper(d,3.189,2.62,.59,FIRE);
+            d.box(0,3.536,0,2.093,.129,2.093,WAX);
             d.box(0,-.114,0,1.23,.622,1.23,WAX);
-            d.box(0,3.107,0,2.43,.296,2.43,HONEY);
+            for(int s:BOTH){
+                d.box(0,2.273,s*1.429,.316,1.082,.074,SEAM);
+                d.box(s*1.429,2.273,0,.074,1.082,.316,SEAM);
+                d.box(0,2.273,s*1.45,.945,.264,.082,SEAM);
+                d.box(s*1.45,2.273,0,.082,.264,.945,SEAM);
+            }
             return;
         }
         paper(d,.176,1.977,.312,SEAM);
@@ -73,7 +88,9 @@ final class SkyLanterns {
         paper(d,3.718,2.046,.15,PAPER);
         d.box(0,-.08,0,.587,.714,.592,WAX);
         d.box(0,-.145,0,.766,.39,.747,LIGHT);
-        d.box(0,-.411,0,1.17,.167,1.17,SEAM);
+        d.box(0,-.411,0,1.17,.167,1.17,FIRE);
+        d.box(0,-.516,0,.941,.117,.941,WAX);
+        d.box(0,-.621,0,.53,.149,.53,0xffffad);
         for(int i=0;i<4;i++){
             d.push(0,0,0).yaw(i*PI/2);
             for(int j=-3;j<=3;j++){

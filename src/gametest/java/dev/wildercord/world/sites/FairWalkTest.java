@@ -61,6 +61,8 @@ public final class FairWalkTest extends FleetWalk {
         view("kite",195,3,71,206,6,81);
         view("cloth",197,3,56,206,4,50);
         view("east",197,3,3,198,6,78);
+        view("inside",198,3.1,39,198,7,103);
+        view("fromBench",197,2.67,114,199,7,33);
         time(11950);
         view("west",-198,5,41,-198,4,131);
         loaded(-203,1,48);
@@ -69,6 +71,9 @@ public final class FairWalkTest extends FleetWalk {
         view("spice",-198,3,105,-205,5,118);
         view("curve",-198,5,158,-198,6,191);
         time(17100);
+        view("glaze",-175,3.1,196,-170,4.6,207);
+        view("along",-154,2.62,198,-60,6,198);
+        view("saucer",-168.4,2.86,198,-169,3.2,204);
         view("garden",-198,3.4,196,-203,4,205);
         loaded(-206,1,198);
         view("trail",-187,3,198,-71,6,198);
@@ -76,6 +81,9 @@ public final class FairWalkTest extends FleetWalk {
         view("wings",-122,3,198,-105,5,205);
         view("bell",-80,4,193,-80,7,208);
         view("gold",-60,3,198,-25,8,198);
+        view("flying",198,3.1,174,198,9,208);
+        view("peel",149,3.16,198,151,4,205);
+        view("vessels",186,2.6,198,183,4.2,205);
         view("night",114,32,166,169,5,204);
     }
 }

@@ -107,11 +107,11 @@ public final class MoonShowTest extends FleetWalk {
             p.setGameMode(GameType.SPECTATOR);
         });
         client.waitFor(mc->Playbill.watching(mc.player).ascent(true,mc.level.getGameTime())>=0,35);
-        view("lift",190,3.5,196,203,9,202);
-        view("rising",189,4,189,196,17,200);
+        view("lift",195,3.14,189,202,10,204);
+        view("rising",198,3.1,192,197,10.44,202);
         time(17300);
         view("rise",182,14,198,195,26,199);
-        view("fly",195,2.82,180,199,19,208);
+        view("fly",179,9.81,198,202,17,206);
         view("avenue",198,3.2,141,198,8,199);
         view("sky",187,44,149,199,16,202);
     }
