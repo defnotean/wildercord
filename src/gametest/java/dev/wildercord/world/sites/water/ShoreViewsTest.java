@@ -204,7 +204,9 @@ public final class ShoreViewsTest extends BuildingGallery {
             block(12,6,14,CHEST);
             block(8,5,10,WATER);
             block(8,3,7,WATER);
-            check(at(8,6,11).isAir(),"dry floor");
+            block(8,6,11,CARPET.cyan());
+            for(int x=4;x<=12;x++)for(int z=9;z<=14;z++)for(int y=6;y<=9;y++)
+                check(at(x,y,z).getFluidState().isEmpty(),"flooded "+x+","+y+","+z);
             check(at(8,7,11).isAir(),"dry room");
             if(grade()+22<level.getChunkSource().getGenerator().getSeaLevel())block(8,22,9,LIGHTNING_ROD.waxed().unaffected());
         });
