@@ -128,6 +128,7 @@ public class OathholdCitizen extends WanderingTrader {
 	public long line() { return entityData.get(FISHING); }
 	void line(long value) { entityData.set(FISHING, value); }
 	@Nullable QuayAngler angler() { return angler; }
+	public int marketTrips() { return angler == null ? 0 : angler.batches(); }
 	public int basket() { return angler == null ? -1 : angler.stock(); }
 	public BlockPos workplace() { return new BlockPos(homeX, homeY, homeZ); }
 	boolean freeForWork() {

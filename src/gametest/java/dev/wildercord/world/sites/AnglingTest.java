@@ -76,6 +76,11 @@ public final class AnglingTest extends FleetWalk {
         return stamp;
     }
 
+    private void trace(){
+        server(()->System.out.println("OSIER walk "+angler.position()+" target "+angler.getNavigation().getTargetPos()+
+            " trips "+angler.marketTrips()+" basket "+angler.basket()+" casting "+(angler.line()!=0)));
+    }
+
     private void trade(){
         var p=visitor();
         p.setGameMode(GameType.SURVIVAL);
@@ -105,22 +110,26 @@ public final class AnglingTest extends FleetWalk {
             person=angler.getUUID();
             System.out.println("OSIER following "+angler.getName().getString()+" "+angler.position());
         });
-        view("rod",64.9,2.7,241.1,70,2.17,242.6);
+        view("rod",75.3,2.88,241.3,70,2.36,242.5);
         reel();
         view("wharf",74,4,239,71,3,246);
         boolean delivered=false;
-        for(int i=0;i<810;i+=5){
+        int prior=world.getServer().computeOnServer(s->angler.marketTrips());
+        for(int i=0;i<1000;i+=5){
             client.waitTicks(5);
-            delivered=world.getServer().computeOnServer(s->angler.distanceToSqr(82.5,170,256.5)<2.1);
+            if(i%80==0)trace();
+            delivered=world.getServer().computeOnServer(s->angler.distanceToSqr(82.5,170,256.5)<.85);
             if(delivered)break;
         }
         server(()->System.out.println("OSIER delivery "+angler.position()+" "+angler.basket()));
         check(delivered,"missed market");
-        view("stall",77,3,258,83,3,254);
+        view("stall",80,3.1,259,83,2,255);
         boolean returned=false;
         for(int i=0;i<435;i+=5){
             client.waitTicks(5);
-            returned=world.getServer().computeOnServer(s->angler.line()!=0 && angler.distanceToSqr(70.5,170,245.5)<1);
+            if(i%40==0)trace();
+            returned=world.getServer().computeOnServer(s->angler.marketTrips()>prior &&
+                angler.line()!=0 && angler.distanceToSqr(70.5,170,245.5)<1);
             if(returned)break;
         }
         check(returned,"did not return");

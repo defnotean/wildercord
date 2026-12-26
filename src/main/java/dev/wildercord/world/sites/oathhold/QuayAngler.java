@@ -27,7 +27,8 @@ public final class QuayAngler {
     private int sequence,cod,salmon,smoked;
     private long ready,unload;
     private int trips;
-    private int waiting;
+    private int waiting,leg;
+    int batches(){return trips;}
 
     private QuayAngler(WillowBank bank){this.bank=bank;}
     static @Nullable QuayAngler at(int x,int y,int z){
@@ -105,18 +106,24 @@ public final class QuayAngler {
     private void stop(OathholdCitizen p){
         p.line(0);
         unload=0;
+        leg=0;
         waiting=0;
         p.getNavigation().stop();
     }
 
     private boolean approach(OathholdCitizen p,BlockPos target,double distance){
-        if(p.distanceToSqr(target.getX()+.5,target.getY(),target.getZ()+.5)<distance*distance){
+        if(Math.abs(p.getY()-target.getY())<.42 &&
+            p.distanceToSqr(target.getX()+.5,target.getY(),target.getZ()+.5)<distance*distance){
             p.getNavigation().stop();
             waiting=0;
             return true;
         }
         if(p.line()!=0)p.line(0);
-        if((waiting++%24)==0)p.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.39);
+        if((waiting++%18)==0){
+            if(p.distanceToSqr(target.getX()+.5,target.getY(),target.getZ()+.5)<3.5)
+                p.getMoveControl().setWantedPosition(target.getX()+.5,target.getY(),target.getZ()+.5,.24);
+            else p.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,.34);
+        }
         return false;
     }
 
@@ -127,16 +134,32 @@ public final class QuayAngler {
         p.setYBodyRot(p.getYRot());
     }
 
+    private BlockPos stopAt(BlockPos home,int u,int v){
+        return home.offset(bank.x(u,v)-bank.x(2,23),0,bank.z(u,v)-bank.z(2,23));
+    }
+
     private void update(OathholdCitizen p,ServerLevel level){
         var home=p.workplace();
         long now=level.getGameTime();
         var toward=bank.side().face.getOpposite();
-        if(sequence>0 && trips<sequence/2){
-            int dx=bank.x(-bank.hand()*10,12)-bank.x(2,23);
-            int dz=bank.z(-bank.hand()*10,12)-bank.z(2,23);
-            if(!approach(p,home.offset(dx,0,dz),1.25)){
+        // Walk the length of the pier before turning onto the towpath.
+        // The shortest diagonal path can lead over the counter and into
+        // the sales stall, where the clerk blocks the way back out.
+        if(trips<sequence/2 || leg>0){
+            int booth=-bank.hand()*10;
+            var target=switch(leg){
+                case 0,4 -> stopAt(home,0,10);
+                case 1,3 -> stopAt(home,booth,10);
+                case 2 -> stopAt(home,booth,12);
+                default -> home;
+            };
+            if(!approach(p,target,leg==2?.81:1.12)){
                 unload=0;
-                if(waiting>260){trips=sequence/2;waiting=0;}
+                if(waiting>170){leg=trips<sequence/2?0:4;waiting=0;}
+                return;
+            }
+            if(leg!=2){
+                leg=leg>=5?0:leg+1;
                 return;
             }
             turn(p,toward);
@@ -145,14 +168,16 @@ public final class QuayAngler {
                 if(cod>0 && smoked<3){
                     cod--;smoked++;
                     level.playSound(null,p.blockPosition(),SoundEvents.FIRE_EXTINGUISH,SoundSource.NEUTRAL,.25F,1.6F);
-                    level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,p.getX(),p.getY()+1,p.getZ(),4,.25,.08,.25,.02);
+                    var oven=stopAt(home,-bank.hand()*11+2,13);
+                    level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,oven.getX()+.5,oven.getY()+1.2,oven.getZ()+.5,4,.25,.08,.25,.02);
                 }
                 trips=sequence/2;
                 unload=0;
+                leg=3;
             }
             return;
         }
-        if(!approach(p,home,.71))return;
+        if(!approach(p,home,.89))return;
         turn(p,toward);
         if(p.line()==0){
             if(ready==0)ready=now+10+(p.style()%44);
