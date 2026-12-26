@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -168,41 +167,11 @@ public final class OathholdInnerCore {
 	}
 
 	private static void buildWestAqueduct(OathholdCanvas c) {
-		if (!c.intersects(-216, -34, -120, 34)) return;
-		for (int x = Math.max(-212, c.clipMinLx()); x <= Math.min(-126, c.clipMaxLx()); x++) {
-			int mod = Math.floorMod(x, 10);
-			boolean pier = mod <= 2;
-			if (pier) {
-				c.fillWeatheredStone(x, 1, 16, x, 13, 24);
-			} else {
-				int archBase = 10 - Math.max(0, 4 - Math.abs(mod - 6));
-				c.fillWeatheredStone(x, archBase, 16, x, 13, 24);
-			}
-			c.fill(x, 14, 16, x, 15, 17, OathholdCanvas.STONE_BRICKS);
-			c.fill(x, 14, 23, x, 15, 24, OathholdCanvas.STONE_BRICKS);
-			c.fill(x, 14, 18, x, 14, 22, OathholdCanvas.MOSSY_STONE_BRICKS);
-			c.fill(x, 15, 18, x, 15, 22, OathholdCanvas.WATER);
-		}
-		for (int z = Math.max(-28, c.clipMinLz()); z <= Math.min(22, c.clipMaxLz()); z++) {
-			int mod = Math.floorMod(z, 10);
-			boolean pier = mod <= 2;
-			if (pier) {
-				c.fillWeatheredStone(-202, 1, z, -194, 13, z);
-			} else {
-				int archBase = 10 - Math.max(0, 4 - Math.abs(mod - 6));
-				c.fillWeatheredStone(-202, archBase, z, -194, 13, z);
-			}
-			c.fill(-202, 14, z, -201, 15, z, OathholdCanvas.STONE_BRICKS);
-			c.fill(-195, 14, z, -194, 15, z, OathholdCanvas.STONE_BRICKS);
-			c.fill(-200, 14, z, -196, 14, z, OathholdCanvas.MOSSY_STONE_BRICKS);
-			c.fill(-200, 15, z, -196, 15, z, OathholdCanvas.WATER);
-		}
-		// Shaded arcade stalls, benches & greenery under and alongside the Aqueduct arches
-		OathholdStreetscape.marketStall(c, -184, 1, 20, Blocks.WOOL.cyan().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), 11);
-		OathholdStreetscape.marketStall(c, -154, 1, 20, Blocks.WOOL.orange().defaultBlockState(), Blocks.WOOL.white().defaultBlockState(), 12);
+		if (!c.intersects(-207, -32, -125, 42)) return;
+		WestWater.PLAN.place(c);
 		OathholdStreetscape.parkBench(c, -168, 1, 14, Direction.NORTH);
 		OathholdStreetscape.cargoCluster(c, -142, 1, 13, 13);
-		OathholdStreetscape.hedgePlanter(c, -190, 0, 27, -172, 31);
+		OathholdStreetscape.hedgePlanter(c, -196, 0, 28, -189, 32);
 	}
 
 	private static void buildGrandMarketHall(OathholdCanvas c) {
@@ -233,38 +202,14 @@ public final class OathholdInnerCore {
 	}
 
 	private static void buildGreatForgeHall(OathholdCanvas c) {
-		int x0 = -186, x1 = -138, z0 = 54, z1 = 92;
-		if (!c.intersects(x0 - 6, 32, x1 + 16, z1 + 6)) return;
-
-		c.fillWeatheredStone(x0, 1, z0, x1, 10, z1);
-		c.clear(x0 + 2, 1, z0 + 2, x1 - 2, 9, z1 - 2);
-		c.gothicArchX(x1 - 2, x1 + 1, 1, 73, 4, 4, 2, OathholdCanvas.TUFF_BRICKS, OathholdCanvas.AIR);
-		c.pitchedRoofX(x0, 11, z0, x1, z1, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, OathholdCanvas.BRICKS, OathholdCanvas.DARK_OAK);
-
-		for (int cx : new int[]{-174, -154}) {
-			c.fill(cx - 2, 1, 60, cx + 2, 30, 64, OathholdCanvas.BRICKS);
-			c.fill(cx - 1, 2, 61, cx + 1, 31, 63, OathholdCanvas.BRICKS);
-			c.set(cx, 32, 62, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-			c.clear(cx - 1, 1, 63, cx + 1, 4, 65);
-			c.set(cx, 1, 63, Blocks.MAGMA_BLOCK.defaultBlockState());
-			c.set(cx, 2, 63, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-			c.set(cx - 3, 1, 68, Blocks.BLAST_FURNACE.defaultBlockState());
-			c.set(cx + 3, 1, 68, Blocks.ANVIL.defaultBlockState());
-		}
-		c.fill(-168, 1, 78, -160, 1, 82, OathholdCanvas.TUFF_BRICKS);
-		c.fill(-167, 1, 79, -161, 1, 81, Blocks.LAVA.defaultBlockState());
-		c.set(-152, 1, 84, Blocks.GRINDSTONE.defaultBlockState());
+		if (!c.intersects(-191, 32, -128, 125)) return;
+		HammerFoundry.PLAN.place(c, -164, 0, 73);
 		c.chest(-144, 1, 60, Direction.WEST, OathholdSites.LOOT_ARMORY, 311L);
-
-		// Open-Air Blacksmiths' Yard (z = 36..52): quenching basin, anvils, ore piles, wagon & armorer
-		c.fill(-176, 1, 38, -170, 1, 42, OathholdCanvas.TUFF_BRICKS);
-		c.fill(-175, 1, 39, -171, 1, 41, OathholdCanvas.WATER);
-		for (int ax : new int[]{-164, -156, -148}) {
-			c.set(ax, 1, 44, Blocks.ANVIL.defaultBlockState());
-			c.set(ax + 2, 1, 44, Blocks.SMITHING_TABLE.defaultBlockState());
-		}
-		c.fill(-182, 1, 38, -179, 2, 41, Blocks.RAW_IRON_BLOCK.defaultBlockState());
-		c.fill(-164, 1, 36, -160, 2, 38, Blocks.COAL_BLOCK.defaultBlockState());
+		c.lecternBook(-164, 11, 57, Direction.NORTH, "A Job for Six Panes", "Lampwright of the Forge", List.of(
+			"One circular pane of yellow glass for the bow of a boat. Five more to be carried by hand. The girl wanted them all by morning.",
+			"The water rose through the grate while I was working. We put out the coals and carried all six panes up here to cool.",
+			"By the time they reached the boats, the market was a lake. I saw a line of little suns moving up the street, and one lamp in an upstairs window answering them."
+		));
 		OathholdStreetscape.merchantWagon(c, -132, 1, 46, true, 31);
 		OathholdStreetscape.ornateStreetLamp(c, -132, 1, 56, false);
 		OathholdStreetscape.ornateStreetLamp(c, -132, 1, 88, false);

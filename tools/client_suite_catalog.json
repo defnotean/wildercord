@@ -527,6 +527,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MerchantWalkTest"]
   },
+  "foundry-walk": {
+    "description": "Check the west aqueduct, enclosed pours, workstations, lampwright and both foundry galleries",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FoundryWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
