@@ -52,6 +52,28 @@ class FleetTest {
             clear(f,(person.lx()-f.x)*f.turn,person.ly()-1,(person.lz()-f.z)*f.turn);
         }
     }
+    @Test void shipColours(){
+        var shapes=new java.util.HashSet<String>();
+        for(var f:ShipRegister.values()){
+            var p=ImperialFleet.plan(f);
+            int center=ShipColours.pile(f);
+            for(int i=center-3;i<=center+3;i++)for(int x=4;x<=8;x++){
+                clear(f,x,1,i*f.berth());
+                var b=p.at(x*f.turn,5,i*f.berth()*f.turn);
+                assertTrue(b==null || b.isAir(),"gangway "+f+" "+i+" "+x+" "+b);
+            }
+            var profile=new StringBuilder();
+            int at=center*f.turn*f.berth();
+            for(int x=-7;x<=7;x++)for(int h=7;h<=17;h++){
+                var block=p.at(f.turn*(6+x),h,at);
+                profile.append(block==null || block.isAir()?' ':'#');
+            }
+            assertTrue(shapes.add(profile.toString()),"same silhouette "+f);
+            assertTrue(p.at(f.turn*6,1,at).is(OCHRE_FROGLIGHT));
+        }
+        assertEquals(6,shapes.size());
+    }
+
     @Test void flightDecks(){
         for(var f:ShipRegister.values()){
             for(int s:new int[]{-1,1}){

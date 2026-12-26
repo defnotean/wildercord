@@ -54,6 +54,12 @@ abstract class FleetWalk extends OathholdWalk {
             int h=Math.min(deck,Math.max(1,deck+6+depth-i));
             route.steps(x+6*dir,h,z+side*i);
         }
+        int center=end==60?49:x==760?31:40;
+        check(at(x+6*dir,1,z+side*center).is(OCHRE_FROGLIGHT),"colours "+x+" "+z);
+        for(int k=center-3;k<=center+3;k++)for(int u=4;u<=8;u++){
+            route.steps(x+u*dir,1,z+k*side);
+            for(int h=2;h<=5;h++)check(at(x+u*dir,h,z+k*side).isAir(),"under the colours "+u+" "+k+" "+h);
+        }
         for(int y=1;y<=deck;y++)route.steps(x+y*dir,y,z);
         for(int s:new int[]{-1,1}){
             for(int y=deck;y<=aft;y++)route.steps(x+dir*(-17+aft-y),y,z+6*s);

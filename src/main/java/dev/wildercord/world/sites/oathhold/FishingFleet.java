@@ -53,6 +53,7 @@ final class FishingFleet {
             };
             Block hull=d.cut()==2?MANGROVE_PLANKS:d.cut()==3?OAK_PLANKS:SPRUCE_PLANKS;
             berth(p,d,paint);
+            ShipColours.fishLine(p,209-Math.abs(d.z()),paint);
             hull(p,d,hull,paint);
             sail(p,d,paint);
         }

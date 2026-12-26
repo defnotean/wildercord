@@ -25,6 +25,10 @@ public final class FishingWalkTest extends FleetWalk {
             path.near(x+4*s,1,z+10*s);
             path.steps(x+s,1,z-5*s);
             path.steps(x+5*s,1,209*s);
+            if(Math.abs(z)<=180){
+                check(at(x+5*s,6,201*s).is(DARK_OAK_WOOD),"catch line");
+                for(int u:new int[]{5,6})path.steps(x+u*s,1,201*s);
+            }
             check(!level.getEntitiesOfClass(OathholdCitizen.class,
                 new AABB(pos(x-10,0,z-15),pos(x+10,12,z+15))).isEmpty(),"workers "+x);
             books++;
@@ -52,6 +56,7 @@ public final class FishingWalkTest extends FleetWalk {
         view("awning",727,4,-197,721,5,-184);
         view("sale",725,4,-189,728,3,-181);
         view("lanes",705,8,-211,651,9,-192);
+        view("landing",630,4,-211,630,5,-201);
         view("home",593,8,-159,581,11,-189);
         time(18000);
         view("lights",703,18,-142,698,11,-204);
@@ -67,6 +72,7 @@ public final class FishingWalkTest extends FleetWalk {
         view("boat",731,7,169,719,10,183);
         view("ledger",723,4,203,726,3,197);
         view("kelp",689,6,175,682,2,164);
+        view("landing",690,4,211,690,5,201);
         time(18000);
         view("ink",735,22,121,701,10,202);
     }

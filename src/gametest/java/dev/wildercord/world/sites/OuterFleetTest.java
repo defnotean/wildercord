@@ -29,6 +29,8 @@ public final class OuterFleetTest extends FleetWalk {
         fire("oars",42,5,-30,9,5,-9);
         fire("stern",-66,13,23,-30,12,0);
         fire("sun",72,14,31,0,23,0);
+        view("salt_sign",850,3.817,218,850,9.03,199);
+        view("salt_line",863,5.2,212,850,6.663,199);
         fire("onboard",-18,10,-4,16,10,0);
         fire("cook",13,8,-2,31,10,-1);
         fire("boat",5,57,36,0,13,0);
@@ -47,7 +49,10 @@ public final class OuterFleetTest extends FleetWalk {
         chart("stern",-19,18,5,-30,20,0);
         chart("route",7,7,32,6,12,3);
         chart("above",-37,65,-56,0,21,0);
+        view("twilight_sign",838,3.729,-218,838,9.34,-199);
+        view("from_lens",840,3.531,-176,838,8.45,-199);
         time(18000);
+        view("ring",838,6.147,-215,838,11.65,-199);
         chart("night",77,20,17,0,28,0);
         chart("lanterns",-26,10,-35,-14,11,0);
         fire("night",53,22,-62,2,16,0);

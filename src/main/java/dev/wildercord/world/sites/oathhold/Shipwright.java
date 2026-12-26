@@ -283,5 +283,6 @@ final class Shipwright {
         }
         p.box(4,f.deck+1,(f.beam-2)*d,8,f.deck+4,(f.beam-2)*d,AIR);
         p.box(4,f.deck+1,(f.beam-3)*d,8,f.deck+4,(f.beam-3)*d,AIR);
+        ShipColours.place(p,f);
     }
 }

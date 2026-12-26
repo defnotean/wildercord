@@ -28,6 +28,9 @@ public final class InnerFleetTest extends FleetWalk {
         view("pan",556,49,2,631,29,0);
         view("mast",617,12,5,627,24,60);
         view("boarding",620,3,12,620,11,51);
+        view("crown_sign",620,4.13,1,620,8.3,18);
+        view("kite_sign",620,3.884,1,620,7.389,-18);
+        view("kites",606,5.133,-7,619,7.42,-18);
         view("up",619,5,29,621,12,51);
         view("water",739,2,-22,724,1,20);
         view("bridge",708,5,-1,738,7,1);
@@ -38,6 +41,9 @@ public final class InnerFleetTest extends FleetWalk {
         kite();
         hart();
         cog();
+        view("hart_sign",766,3.784,-11,766,8.771,-27);
+        view("bell_sign",766,4.175,12,766,8.507,27);
+        view("bell_under",766,3.14,20,766,6.642,27);
         time(18000);
         view("moon",637,13,1,556,12,-1);
         sun("lights",-64,17,36,-30,17,0);
@@ -45,6 +51,7 @@ public final class InnerFleetTest extends FleetWalk {
         junk("tiles",-49,24,-30,-30,26,-4);
         hart("prow",68,13,-23,39,19,0);
         green("ore",-61,14,19,-22,12,3);
+        view("lantern_line",620,4.109,3,620,7.383,-18);
         view("night",552,18,4,636,15,2);
     }
 
