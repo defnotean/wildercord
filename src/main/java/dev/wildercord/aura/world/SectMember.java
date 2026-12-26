@@ -259,7 +259,10 @@ public final class SectMember extends PathfinderMob {
             nextPathTick=tickCount+Math.min(100,17+attempts*9);
             var stop=nextStop(destination);
             if(!stop.closerToCenterThan(position(),58) || !level.hasChunkAt(stop))return;
-            if(nav.moveTo(stop.getX()+.5,stop.getY(),stop.getZ()+.5,stride()))attempts=0;
+            // The default moveTo coordinates stop one node short. A
+            // seat or a sparring mark must finish on the actual tile.
+            var path=nav.createPath(stop,0);
+            if(path!=null && nav.moveTo(path,stride()))attempts=0;
             else attempts=Math.min(10,attempts+1);
             return;
         }

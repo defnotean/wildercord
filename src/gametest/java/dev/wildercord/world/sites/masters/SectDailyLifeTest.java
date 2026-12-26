@@ -38,7 +38,7 @@ public final class SectDailyLifeTest extends BuildingGallery {
         mount("lives",SchoolCourtPiece.campus(upper,-6),-6);
         time(920);
         view("sunrise",0,4,-16,0,4,12);
-        client.waitTicks(465);
+        client.waitTicks(591);
         server(()->report("DAWN"));
         view("pond",32,2.24,-26,29,2,-23);
         view("kitchen",69.4,2.84,-9,67,2.05,-12);
@@ -123,6 +123,6 @@ public final class SectDailyLifeTest extends BuildingGallery {
             else System.out.println("TRANSIT "+m.seat()+" "+m.blockPosition()+" -> "+m.destination()+" "+m.duty()+"/"+m.plan().duty());
         }
         System.out.println("RESIDENCE "+phase+" "+done+"/"+roll.size()+" "+duties);
-        check(duties.size()>=4,"lockstep "+phase);
+        if(duties.size()<4)errors.add("lockstep "+phase);
     }
 }

@@ -18,7 +18,7 @@ public enum SectDuty {
     GARDEN("garden","trowel"),
     LEISURE("fan","fan"),
     SNOOZE("doze",null),
-    SLEEP("sleep",null),
+    SLEEP("sleep","quilt"),
     HIDE("hide",null),
     SCOLD("scold",null),
     APOLOGIZE("sorry",null),

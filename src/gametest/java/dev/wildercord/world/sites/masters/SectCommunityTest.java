@@ -37,8 +37,8 @@ public final class SectCommunityTest extends BuildingGallery {
         view("dorm",-51,3,-12,-63,2,-14);
         view("refectory",51,3,-12,62,2,-13);
         view("library",52,3,12,64,3,12);
-        view("mountain",5,42,-77,0,37,59);
-        view("summit",8,66,-42,0,46,60);
+        view("mountain",2,39,-43,0,39,59);
+        view("summit",10,60,-22,0,36,60);
         view("stair",0,2.62,28,0,37,87);
         server(()->{
             int active=0;
@@ -51,9 +51,9 @@ public final class SectCommunityTest extends BuildingGallery {
         client.waitTicks(225);
         view("scripture",61,2.62,12,52,2,12);
         view("reading",-20,6,3,-43,3,6);
-        view("window",-54,11,4,-43,10,0);
-        view("balcony",-44,11,13,-23,3,0);
-        view("bell",28,2.62,19,15,3,25);
+        view("window",-55,11,12,-43,10,10);
+        view("balcony",-44,11,9,-23,3,0);
+        view("bell",11,3.3,16,14,3,25);
         view("sky",111,82,-47,0,22,37);
         view("desks",-51,3,12,-65,3,12);
         server(()->report("READING"));
@@ -61,12 +61,15 @@ public final class SectCommunityTest extends BuildingGallery {
         view("sunset",-25,14,-51,0,27,32);
         view("night",-38,4,-11,0,7,1);
         view("hall",35,4,-13,60,4,-12);
-        client.waitTicks(370);
+        client.waitTicks(589);
+        server(()->report("SUPPER"));
+        view("eating",52,3,-11,64,2,-12);
         time(21200);
         view("lanterns",0,6,-42,0,9,6);
-        client.waitTicks(410);
+        client.waitTicks(631);
         view("sleepers",-52,3,-14,-64,2,-13);
         view("pillow",-53,2.34,-17,-57,1.68,-18);
+        view("pillow_side",-56,2.56,-20,-56,1.68,-18);
         view("study",-43,3,13,-43,3,-9);
         view("silence",-26,34,-7,0,16,14);
         server(()->{

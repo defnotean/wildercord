@@ -76,7 +76,8 @@ final class MountainGate {
                 row.across(i+1,2,-1,i+4,SPRUCE_TRAPDOOR);
             }
         }
-        for(int x:new int[]{-7,6})row.box(x-1,1,0,x+1,4,0,AIR);
+        // Open all the way through the sill and the outer shutter.
+        for(int x:new int[]{-7,7})row.box(x-1,1,-1,x+1,4,0,AIR);
         roof(row,0,8,1,12,5,3,s.tile(),WOOD,s.thread());
     }
 

@@ -63,6 +63,17 @@ class SectCampusTest {
         assertTrue(errors.isEmpty(),errors.toString());
     }
 
+    @Test void gatesAndJettyHaveOpenWalkways(){
+        for(int id=0;id<MastersRules.SCHOOLS;id++){
+            String school=MastersRules.schoolId(id);
+            var plan=SchoolPlan.campus(school);
+            for(int side:new int[]{1,-1})for(int x:new int[]{20,34}){
+                for(int z=-22;z<=-18;z++)check(plan,new SectRoster.Place(side*x,1,z),school+" shutters");
+            }
+            for(int x=24;x<=33;x++)check(plan,new SectRoster.Place(x,1,-23),school+" jetty");
+        }
+    }
+
     @Test void eachSceneIsPairedAndResolves(){
         var seen=new HashSet<SectDay.Incident>();
         for(int day=0;day<4;day++){

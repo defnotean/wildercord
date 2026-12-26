@@ -109,7 +109,30 @@ def mallet(p):
     a.box('carmine',X,Y+10,0,3.58,3.46,3.56)
 
 
+def quilt(p,i):
+    # Y runs from toes to head, -Z toward the ceiling. The folded hem
+    # and hanging skirts are all under the same sleeping-only joint.
+    a=p.rig.root.joint('kit_quilt',0,9,-3)
+    cloth=C if i%3 else F
+    trim=F if i%3 else C
+    a.box(cloth,0,10,-3.8,13.1,20.52,3.72)
+    a.box(trim,0,2.44,-5.72,13.33,1.31,.48)
+    a.box(M,0,4.05,-5.87,13.45,.61,.43)
+    for s in S:
+        a.box(cloth,s*7.11,10,-.59,2.28,20.52,7.11)
+        a.box(trim,s*7.64,10,1.71,1.57,20.6,1.41)
+        a.box(M,s*6.92,10,-4.4,.63,20.6,.41)
+        a.box(trim,s*5.26,10,-5.7,.52,16.8,.54)
+    a.box(M,0,10,-5.93,5.77,5.77,.4,rz=45)
+    a.box(trim,0,10,-6.14,4.52,4.52,.42,rz=45)
+    a.box(cloth,0,10,-6.41,4.54,4.54,.29,north='crest')
+    a.box(trim,0,19.15,-4.16,14.16,2.51,3.48)
+    a.box('paper',0,20.51,-4.12,14.48,1.04,3.51)
+    a.box(M,0,18.06,-6.12,14.69,.45,.52)
+
+
 def tools(p,i):
+    if i<12:quilt(p,i)
     if i<18:book(p)
     if i in (1,11):brush(p)
     if i in (0,2,5,10,19,20):produce(p)

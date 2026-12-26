@@ -103,9 +103,9 @@ class Day(Motion):
         self.soften(a)
         a=self.work(5.4+self.phase,'sleep')
         a.rot('root',{0:(90,180,0)})
-        a.move('root',{0:(0,4.44,23.4)})
+        a.move('root',{0:(0,1.69,23.9)})
         a.move('blink',{0:(0,-1.3,-1.13)})
-        a.sway('body',(1,3,0),0,(0,tip*12,0))
+        a.sway('body',(.81,1.5,0),0,(0,tip*7,0))
         a.sway('head',(2,3,2),.14,(3,tip*25,-3))
         for s,k in SIDES:
             a.rot('leg_'+k,{0:(s*tip*3,s*2,2*s)})
