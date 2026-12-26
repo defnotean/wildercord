@@ -93,13 +93,24 @@ final class Parallax {
             int top=21-a/3,z=2+a/3;
             q.box(x,13,z,x,top,8,a<6?SOOT:IRON);
             q.post(x,11,8,14,(a%3==1)?MAGMA_BLOCK:SHROOMLIGHT);
+            if(a<=5){
+                // Backlight silhouettes the anvil against the dark gate.
+                // A chase behind the jaws leaves the full five-wide
+                // approach intact. There is no flowing lava over it.
+                int throat=a>=4?5:6;
+                q.post(x,throat,7,12,SHROOMLIGHT);
+                q.post(x,throat,6,12,a%2==0?STAINED_GLASS.orange():STAINED_GLASS.yellow());
+                q.put(x,12,6,MAGMA_BLOCK);
+                q.put(x,throat,6,a%2==0?MAGMA_BLOCK:RIM);
+                q.put(x,throat+1,7,HOT);
+            }
             q.post(x,12,z,14,a%2==1?CARMINE:IRON);
             q.put(x,13,z-1,PLATE);
             q.put(x,top,z-1,EDGE);
             q.put(x,top+1,z,a%2==0?POLISHED_BLACKSTONE_BRICK_WALL:POLISHED_BLACKSTONE_SLAB);
             if(a%2==0 && a<=4)q.put(x,top+2,z,IRON_BARS);
             if(a==0 || a>4)continue;
-            q.post(x,a==4?9:a==1?11:10,z,12,a%2==0?FANG:OCHRE);
+            q.post(x,a==4?10:a==1?12:11,z,12,a%2==0?FANG:OCHRE);
             q.put(x,12,z-1,RUSSET);
             int y=15+(a-1)/2;
             q.put(x,y,z-1,HOT);
@@ -130,7 +141,7 @@ final class Parallax {
         q.post(0,10,2,12,IRON_CHAIN);
         q.post(0,10,3,12,IRON_CHAIN);
         for(int z=1;z<=3;z++){
-            q.across(-4,9,z,4,z==1?SMOOTH_STONE:POLISHED_ANDESITE);
+            q.across(-4,9,z,4,z==1?POLISHED_ANDESITE:POLISHED_DEEPSLATE);
             q.across(-3,8,z,4,POLISHED_DEEPSLATE);
             q.across(-1,7,z,2,DEEPSLATE_TILES);
             q.across(-2,6,z,3,POLISHED_DEEPSLATE);
