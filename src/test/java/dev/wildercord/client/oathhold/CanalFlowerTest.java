@@ -122,4 +122,26 @@ class CanalFlowerTest {
             pose=count.point;
         }
     }
+
+    @Test void theWorkingWaterfront(){
+        var poses=new java.util.HashSet<Long>();
+        var gestures=java.util.EnumSet.noneOf(RiverHand.Job.class);
+        for(var f:RiverHand.ALL){
+            var count=new Count();
+            var d=new FairPaint(new PoseStack().last(),count,true);
+            var root=d.pos(1,1,1);
+            gestures.add(f.job());
+            for(int i=0;i<7;i++){
+                count.vertices=0;
+                var hands=LampHands.at(f,f.period()*i/7.,-41,1,true,i+4.21,i*.16);
+                for(var q:hands.joints().values())assertTrue(q.isFinite());
+                hands.draw(d,i%3,112);
+                assertEquals(root,d.pos(1,1,1));
+                assertTrue(count.vertices>40 && count.vertices<12500,f.job()+" "+count.vertices);
+            }
+            poses.add(count.point);
+        }
+        assertEquals(RiverHand.Job.values().length,gestures.size());
+        assertTrue(poses.size()>=108,"poses "+poses.size());
+    }
 }

@@ -1169,6 +1169,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SoundingsOnFootTest"]
   },
+  "four-bells": {
+    "description": "Inspect both banks of every signal tower. Meet all 128 people, watch them move and hear a line tender at every corner.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourBellsTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

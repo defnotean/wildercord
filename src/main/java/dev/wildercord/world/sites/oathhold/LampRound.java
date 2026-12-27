@@ -7,12 +7,12 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 
-/** Stay between the pews and respect the procession's clear aisle.
+/** Keep the procession on the assigned stretch of pavement.
  * A visitor may interrupt any step. Use pathfinding for recovery. */
 final class LampRound extends Goal {
     final OathholdCitizen actor;
-    final LoftFolk role;
-    LampRound(OathholdCitizen actor,LoftFolk role){
+    final Procession role;
+    LampRound(OathholdCitizen actor,Procession role){
         this.actor=actor;
         this.role=role;
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
@@ -38,7 +38,7 @@ final class LampRound extends Goal {
         actor.setXxa(0);actor.setZza(0);
         double x=q.dx()-offset.x,z=q.dz()-offset.z,r=hypot(x,z);
         if(r>.003){
-            double scale=min(1,(role.trade().pew()?.079:.148)/r);
+            double scale=min(1,(role.slow()?.079:.148)/r);
             double step=scale+.341/r;
             if(StreetStep.paved(actor.level(),actor.getX()+x*step,home.y,actor.getZ()+z*step))
                 actor.move(MoverType.SELF,new Vec3(x*scale,0,z*scale));

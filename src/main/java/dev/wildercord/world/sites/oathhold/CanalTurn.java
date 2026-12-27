@@ -165,6 +165,7 @@ final class CanalTurn {
             a.box(5,10,5,7,13,7,AIR);
             a.put(4,9,4,LOW);
         }
+        ClothQuay.dress(p,k);
     }
 
     private static void landing(Stonework p,Block tile,int k){

@@ -10,7 +10,9 @@ import static java.lang.Math.*;
 /** One neighbourhood per row of pews. Each household sends people
  * to the four walks and to the nave. Pace, work and clothes are
  * independent of the part of the pilgrimage a player has reached. */
-public record LoftFolk(int id,GardenStreet street,Trade trade,PlannedSpawn post) {
+public record LoftFolk(int id,GardenStreet street,Trade trade,PlannedSpawn post) implements Procession {
+    @Override public Trade gesture(){return trade;}
+    @Override public boolean slow(){return trade.pew();}
     public enum Trade {
         FOLDER(true,4,SCHOLAR_SCRIBE,
             new int[]{18,36,54,74,95,115,135,163},new int[]{-52}),

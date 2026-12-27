@@ -14,6 +14,8 @@ import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.LoftFolk;
+import dev.wildercord.world.sites.oathhold.Procession;
+import dev.wildercord.world.sites.oathhold.RiverHand;
 import static dev.wildercord.world.sites.oathhold.LoftFolk.Trade.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -31,24 +33,24 @@ import org.joml.Vector3f;
 
 /** The outside artisans use two hands independently. Inside the
  * choir, the book, lamp and flowers turn with the wrists. */
-public record LampHands(LoftFolk f,double t,double stride,double speed,float lift,float yaw,float size,
+public record LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
                         double work,double breath,double bow){
     private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static LampHands read(LivingEntityRenderState v){return v.getData(KEY);}
     public static void capture(OathholdCitizen actor,LivingEntityRenderState v,float p){
-        var f=actor.lamplighter();
+        var f=actor.procession();
         if(f==null || actor.isPassenger() || actor.isSleeping())return;
         float scale=CityDress.height(actor.archetype(),actor.style())*v.scale;
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+p;
         v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed));
     }
-    static LampHands at(LoftFolk f,double t,float yaw,float size,boolean near,double stride,double speed){
+    static LampHands at(Procession f,double t,float yaw,float size,boolean near,double stride,double speed){
         double phase=f.local(t);
         double duty=near?f.step(t).work():0;
-        double bow=!near?0:f.trade()==READER?span(phase,.12,.239,.32,.436):
-            f.trade()==CHOIR?span(phase,.61,.744,.83,.926):f.trade()==TAPER?.28*duty:0;
+        double bow=!near?0:f.gesture()==READER?span(phase,.12,.239,.32,.436):
+            f.gesture()==CHOIR?span(phase,.61,.744,.83,.926):f.gesture()==TAPER?.28*duty:0;
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
@@ -61,7 +63,7 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        switch(f.trade()){
+        switch(f.gesture()){
             case CHOIR -> {x=5.1;y+=2.627+1.147*breath;z+=.63;}
             case READER -> {x=4.683;y+=1.54+work*1.36;z+=.41*work;}
             case BEARER -> {x=2.763;y+=5.26*work+.531*breath;z-=.766;}
@@ -74,21 +76,31 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
             case TAPER -> {x=3.51;y+=lead?4.1+2.678*v:-2.634;}
             case FOLDER -> {x=4.324+v*.906;y+=lead?1.864*work:0;z+=lead?v*.876:0;}
         }
+        if(f instanceof RiverHand watch)switch(watch.job()){
+            case CATCH->{x=lead?2.61:3.768;y+=lead?1.049+1.874*work+1.065*v:-.88;z+=lead?-.37:1.166;}
+            case GLASS->{x=lead?2.29:1.375;y+=work*(lead?9.05:8.138)+1.427;z+=lead?2.209:-1.971*work;}
+            case SALT->{x=4.603;y+=-2.441+2.767*work;z-=1.463;}
+            case BAIT->{x=lead?5.388:2.136;y+=lead?1.74*v:1.071;z-=lead?-.39:.27;}
+            case LAUNCH->{x=4.046;y+=1.665*work+.407*breath;z-=1.271;}
+            case RIBBON->{x=lead?5.093:3.765;y+=lead?3.1+4.377*work:-2.565;z+=lead?-.836:2.981;}
+            case MALLET->{x=lead?4.567:2.281;y+=lead?2.52+work*(1.937+3.866*beat):-.897;}
+            default->{}
+        }
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
     Map<String,Quaternionf> joints(){
         var m=new HashMap<String,Quaternionf>(17);
-        boolean choir=f.trade()==CHOIR;
+        boolean choir=f.gesture()==CHOIR;
         var spine=new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
             (float)(-.065-.327*bow+(choir?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
         m.put("body",spine);
-        double raised=choir || f.trade()==BEARER || f.trade()==HOST?.231:-.275;
+        double raised=choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
             (float)(.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
             (float)(.09*cos(t*.083+f.id())))));
         m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
-        double mouth=choir?(.123+.069*cos(t*.617))*(1-bow):f.trade()==HOST?.102*work*(1+breath):0;
+        double mouth=choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));
@@ -125,9 +137,11 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
-        int petal=f.street().petal,ink=tone(petal,116),trim=f.street().heart;
+        var street=f instanceof LoftFolk lamp?lamp.street():RiverTools.thread((RiverHand)f);
+        int petal=street.petal,ink=tone(petal,116),trim=street.heart;
         double v=work*sin(.266*t+f.id());
-        switch(f.trade()){
+        boolean wearing=f instanceof RiverHand watch && RiverTools.show(d,watch,hi,lo,middle,t,s,detail,petal,ink,work,v);
+        if(!wearing)switch(f.gesture()){
             case READER,CHOIR -> {
                 d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x)).tip(.728+.044*breath);
                 open(d,ink,detail);
@@ -141,7 +155,7 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
                     d.box(0,0,0,1.581,3.39,1.491,petal);
                     d.pop();
                 }
-                if(f.trade()==FOLDER){
+                if(f.gesture()==FOLDER){
                     d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x));
                     for(int k:SIDE){
                         d.push(0,0,0).yaw(k*(.184+.371*v));
@@ -152,7 +166,7 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
                     }
                     d.pop();
                 }else{
-                    int n=f.trade()==LACER?5:2;
+                    int n=f.gesture()==LACER?5:2;
                     for(int k=0;k<n;k++){
                         double m=(k-(n-1)*.5)*.884;
                         rod(d,k%2==0?petal:GOLD,.262,left.x,left.y+m,left.z,
@@ -199,7 +213,7 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
                     d.push(pos.x,pos.y,pos.z).lean(-k*.27+v*.233).tip(-.244).scale(5.215);
                     CanalFlower.stalk(d,t,.76,0);
                     d.push(0,.76,0).tip(-.887);
-                    CanalFlower.head(d,f.street(),k==s,t,0);
+                    CanalFlower.head(d,street,k==s,t,0);
                     d.pop();d.pop();
                 }
             }
@@ -214,11 +228,11 @@ public record LampHands(LoftFolk f,double t,double stride,double speed,float lif
             case CUTTER,PATCH -> {
                 d.push(lo.x,lo.y,lo.z).lean(.15);
                 d.box(0,0,0,4.21,5.07,.686,ink);
-                d.box(0,0,-.28,3.99,4.44,.67,f.trade()==CUTTER?petal:GOLD);
+                d.box(0,0,-.28,3.99,4.44,.67,f.gesture()==CUTTER?petal:GOLD);
                 d.pop();
                 d.push(hi.x,hi.y,hi.z).lean(-s*.479+v*.367);
                 d.box(0,.12,0,.642,6.93,.699,0x773a2f);
-                if(f.trade()==PATCH){
+                if(f.gesture()==PATCH){
                     d.box(0,3,0,4.391,1.942,2.17,ink);
                     d.box(0,3,0,1.216,2.039,2.29,GOLD);
                 }else{
