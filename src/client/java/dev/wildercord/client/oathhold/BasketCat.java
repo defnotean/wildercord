@@ -117,6 +117,10 @@ final class BasketCat {
         d.pop();d.pop();
     }
 
+    static Vec3 foot(net.minecraft.core.BlockPos head,net.minecraft.core.Direction toward){
+        double x=toward.getStepX(),z=toward.getStepZ();
+        return Vec3.atBottomCenterOf(head).add(-1.121*x+.218*z,.565,-1.121*z-.218*x);
+    }
     static void pack(LevelRenderContext c,Minecraft mc,Identifier mat){
         var eye=c.levelState().cameraRenderState;
         float f=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -133,14 +137,25 @@ final class BasketCat {
             double speed=clamp(p.getDeltaMovement().horizontalDistance()*4,0,1);
             double yaw=toRadians(-Mth.rotLerp(f,p.yBodyRotO,p.yBodyRot));
             double h=p.getEyeHeight()-.244+.047*speed*sin(.841*t);
-            Vec3 at=nap?p.getSleepingPos().map(q->Vec3.atBottomCenterOf(q).add(0,.561,0))
-                    .orElse(origin):origin.add(new Vec3(.206,h,p.isCrouching()?-.365:-.277).yRot((float)yaw));
+            Vec3 at;
+            double direction;
+            if(nap){
+                var head=p.getSleepingPos().orElse(null);
+                var facing=p.getBedOrientation();
+                if(head==null || facing==null)return;
+                at=foot(head,facing);
+                if(eye.pos.distanceToSqr(at)<.48)continue;
+                direction=atan2(facing.getStepX(),facing.getStepZ())+.145;
+            }else{
+                at=origin.add(new Vec3(.206,h,p.isCrouching()?-.365:-.277).yRot((float)yaw));
+                direction=yaw+PI;
+            }
             var s=c.poseStack();
             s.pushPose();
             s.translate(at.x-eye.pos.x,at.y-eye.pos.y,at.z-eye.pos.z);
             c.submitNodeCollector().order(1).submitCustomGeometry(s,RenderTypes.entityCutoutCull(mat),(pose,ink)->{
                 var d=new FairPaint(pose,ink,true);
-                d.push(0,0,0).yaw(yaw+PI).scale(nap?.849:.611);
+                d.push(0,0,0).yaw(direction).scale(nap?.692:.611);
                 if(!nap){
                     int color=a.lane().district().petal;
                     for(int i:SIDE){

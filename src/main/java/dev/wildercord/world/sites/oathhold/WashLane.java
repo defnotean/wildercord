@@ -28,7 +28,16 @@ public record WashLane(int id,GardenStreet district,int index,int bank,Craft cra
         var work=Craft.values();
         for(var a:GardenStreet.ALL)for(int j=0;j<2*a.length()-1;j++)for(int b:SIDES){
             int h=OathholdOrigin.hash(a.ordinal()*27+b,671,j*24);
-            int k=floorMod(5*j+a.ordinal()*3+(b<0?3:0),8);
+            int k=floorMod(5*(j-house(a))+(b<0?3:0)+(switch(a){
+                case LILAC->Craft.RUG;
+                case APRICOT->Craft.CITRUS;
+                case CINDER->Craft.LAMP;
+                case STONE->Craft.SOAP;
+                case ASTER->Craft.SCREEN;
+                case KESTREL->Craft.RYE;
+                case POOL->Craft.SAIL;
+                case MINT->Craft.ROSE;
+            }).ordinal(),8);
             list.add(new WashLane(list.size(),a,j,b,work[k],(h%2)*2-1,h/2));
         }
         return List.copyOf(list);
@@ -50,8 +59,9 @@ public record WashLane(int id,GardenStreet district,int index,int bank,Craft cra
         var f=facing();
         return new BlockPos(x()+u*f.getStepZ()+v*f.getStepX(),y,z()+v*f.getStepZ()-u*f.getStepX());
     }
-    public boolean cat(){
-        return bank==1 && index==switch(district){
+    public boolean cat(){return bank==1 && index==house(district);}
+    private static int house(GardenStreet district){
+        return switch(district){
             case LILAC->5;case APRICOT->12;case STONE->9;case CINDER->3;
             case ASTER->14;case KESTREL->7;case POOL->5;case MINT->8;
         };
@@ -166,6 +176,115 @@ public record WashLane(int id,GardenStreet district,int index,int bank,Craft cra
                     if(abs(v)==1 || k==1)p.leaf(b,4,v,d.shade());
                 }
                 p.lamp(b,4,0,1,false);
+            }
+        }
+        lintel(p,d);
+    }
+
+    /** Facing out, the upper storey marks the trade with a different
+     * construction. Keep the sill of the drying line visible below. */
+    private void lintel(Stonework p,Dye d){
+        int h=hand;
+        for(int s:SIDES){
+            var a=p.facade(4*s,0,7,SOUTH);
+            a.put(0,6,0,STRIPPED_DARK_OAK_WOOD);
+            a.put(-s,6,0,d.trim());
+            a.put(-s,7,0,GOLD);
+            if(s==h)a.corbel(0,5,0,SPRUCE_STAIRS,NORTH);
+            else{
+                a.put(-s,5,0,d.glass());
+                a.put(-s,4,0,LIT);
+                a.put(-s,3,0,d.trim());
+            }
+        }
+        switch(craft){
+            case ROSE, CITRUS -> {
+                // Branches above the market baskets. Apricots bear
+                // oranges all the way to the end of the arch.
+                boolean fruit=craft==Craft.CITRUS;
+                for(int u=-4;u<=4;u++){
+                    int peak=abs(u)<2?9:abs(u)<3?8:7;
+                    p.put(u,peak,7,d.wood());
+                    p.leaf(u,peak+1,7,fruit?AZALEA_LEAVES:d.shade());
+                    p.leaf(u,peak,8,fruit?OAK_LEAVES:d.leaf());
+                    if((u+motif)%2==0){
+                        p.leaf(u,peak+1,8,d.shade());
+                        if(fruit)p.put(u,peak-1,8,SHROOMLIGHT);
+                        else p.leaf(u,peak-1,8,FLOWERING_AZALEA_LEAVES);
+                    }
+                    if(abs(u)==2)p.lamp(u,peak-1,7,1,false);
+                }
+            }
+            case SCREEN -> {
+                // A folded line of white paper, one red seal.
+                for(int u=-4;u<=4;u++){
+                    int y=7+(u+4)%2;
+                    p.put(u,y,7,DARK_OAK_LOG);
+                    p.post(u,y-1,8,y,SMOOTH_QUARTZ);
+                    p.put(u,y,8,u==0?LIT:d.tile());
+                    if(u==0)p.put(u,y-1,8,RED_NETHER_BRICKS);
+                }
+                p.put(0,9,7,GOLD);
+            }
+            case SAIL -> {
+                for(int s:SIDES){
+                    p.rib(4*s,6,7,0,10,7,STRIPPED_SPRUCE_LOG);
+                    p.rib(4*s,7,7,0,11,7,d.wood());
+                    p.rib(4*s,8,7,s,11,7,STRIPPED_BIRCH_WOOD);
+                    p.put(3*s,9,7,d.trim());
+                    p.lamp(2*s,7,7,2,false);
+                    p.post(s,8,7,9,s==h?WOOL.white():d.silk());
+                }
+                p.put(0,11,7,GOLD);
+                p.put(0,12,7,END_ROD);
+            }
+            case RUG -> {
+                for(int s:SIDES){
+                    int z=7;
+                    p.across(-4,9,z,4,d.wood());
+                    for(int x=2;x<=4;x++){
+                        p.post(x*s,7,z,8,d.silk());
+                        p.put(x*s,6,z,COPPER_ROSE);
+                        p.put(x*s,7,z,x==3?GOLD:d.trim());
+                    }
+                    p.put(3*s,8,z,d.trim());
+                    p.put(3*s,10,z,LANTERN);
+                }
+            }
+            case LAMP -> {
+                for(int j=0;j<3;j++)for(int s:SIDES){
+                    int x=s*(3-j),y=9+j;
+                    p.post(x,7+j,7,y,d.wood());
+                    p.put(x,y,8,MINT);
+                    p.post(x,y-3,8,y-1,IRON_CHAIN);
+                    p.put(x,y-3,8,s==h?d.fruit():LIT);
+                }
+                p.put(0,11,7,GOLD);
+                p.put(0,10,7,PEARL);
+            }
+            case SOAP -> {
+                for(int s:SIDES){
+                    int x=s*4;
+                    p.post(x,7,7,11,d.glass());
+                    p.put(x,8,7,SEA_LANTERN);
+                    p.put(x,12,7,d.trim());
+                    p.put(x,13,7,END_ROD);
+                    p.post(x-s,7,7,8,PEARL);
+                    p.put(x-s,9,7,GOLD);
+                    p.put(x-2*s,7,7,d.glass());
+                }
+            }
+            case RYE -> {
+                // Oast hood with a little pair of chimneys.
+                for(int s:SIDES){
+                    p.post(4*s,6,7,11,BRICKS);
+                    p.put(4*s,12,7,BRICK_WALL);
+                    p.put(4*s,13,7,BRICKS);
+                    p.rib(s*3,7,7,0,9,7,STRIPPED_DARK_OAK_LOG);
+                    p.rib(s*3,8,7,0,10,7,COPPER_ROSE);
+                    p.rib(s*3,8,8,0,10,8,COPPER);
+                }
+                p.lamp(0,8,7,2,false);
             }
         }
     }

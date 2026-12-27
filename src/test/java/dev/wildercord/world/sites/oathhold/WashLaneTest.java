@@ -88,6 +88,11 @@ class WashLaneTest {
     }
     @Test void eightSuppersAreIndependentAndOnePresentPerMorning(){
         assertEquals(8,WashLane.HOMES.size());
+        assertEquals(8,WashLane.HOMES.stream().map(WashLane::craft).distinct().count());
+        for(int part=0;part<2;part++){
+            int j=part;
+            assertEquals(8,WashDay.ALL.stream().filter(f->f.lane().cat()).map(f->f.name().split(" ")[j]).distinct().count());
+        }
         int m=0;
         var homes=new HashSet<BlockPos>();
         for(var a:CatInTheBasket.ALL){

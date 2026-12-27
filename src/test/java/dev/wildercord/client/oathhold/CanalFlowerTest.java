@@ -305,4 +305,13 @@ class CanalFlowerTest {
             assertTrue(count.vertices>294 && count.vertices<7812,f.name()+" "+count.vertices);
         }
     }
+
+    @Test void sleepingCatLeavesThePillowClear(){
+        var head=new net.minecraft.core.BlockPos(116,77,233);
+        for(var f:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            var foot=BasketCat.foot(head,f);
+            assertEquals(head.relative(f.getOpposite()),net.minecraft.core.BlockPos.containing(foot));
+            assertTrue(foot.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(head))>1.15);
+        }
+    }
 }

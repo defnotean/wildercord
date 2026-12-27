@@ -15,6 +15,21 @@ final class MarketPacks {
     static void shop(FairPaint d,WashLane a,double t,int detail){
         int h=a.hand(),color=a.primary(),r=a.contrast();
         double p=t*.093+a.id()*2.3;
+        // At the alley mouth the actual goods are carved in the round
+        // so the sign still reads coming from the water.
+        int hook=a.hand();
+        d.push(hook*3,5.951,7.087).lean(.033*sin(p*.571)).yaw(.091*cos(p*.428));
+        for(int side:SIDE)rod(d,OXIDE,.046,side*.31,0,0,side*.754,-.847,0);
+        d.box(0,-.839,0,1.639,.116,.153,GOLD);
+        d.box(0,-.956,0,1.762,.135,.159,tone(color,93));
+        d.box(0,-2.216,0,1.627,.103,.203,BRASS);
+        for(int side:SIDE){
+            rod(d,GOLD,.059,side*.797,-.843,0,side*.764,-2.229,0);
+            d.box(side*.757,-2.273,0,.161,.171,.178,a.contrast());
+        }
+        d.push(0,-2.143,0).scale(1.487);
+        stock(d,a,p*.104,detail,0);
+        d.pop();d.pop();
         for(int s:SIDE){
             for(int i=0;i<2;i++){
                 d.push(3*h,2.012,s*(2+i)).yaw((.166*sin(a.id()+s)-PI*.5)*h);

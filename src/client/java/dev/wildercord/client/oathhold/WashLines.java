@@ -146,7 +146,7 @@ final class WashLines {
         }
         d.box(0,.318,0,.917,.061,.719,a.primary());
         if(live){
-            d.push(0,.269,0).scale(.91);
+            d.push(0,.269,0).yaw(-.329*a.hand()).scale(.91);
             BasketCat.draw(d,cat,t,0,pos.rest(),detail);
             d.pop();
         }else{
@@ -168,6 +168,15 @@ final class WashLines {
                 d.box(0,0,.524,1.013,.439,.089,GOLD);
                 d.box(0,0,.563,.943,.363,.068,STEEL);
                 d.pop();
+            }
+            // A paw faces the street. The inscription faces the visitor.
+            int pad=hot?CANDLE:known?GOLD:tint;
+            d.box(0,-.063,.612,.238,.124,.036,pad);
+            d.box(0,.006,.612,.104,.074,.036,pad);
+            for(int s:SIDE){
+                d.box(.379*s,.012,.612,.074,.046,.041,GOLD);
+                d.box(.178*s,.029,.612,.063,.074,.041,pad);
+                d.box(.072*s,.097,.612,.066,.074,.041,pad);
             }
             d.push(0,.462,0);
             turn(d,10,BRASS,0,.181,.033,.242,.175,.334,.198,.334,.198,.278);

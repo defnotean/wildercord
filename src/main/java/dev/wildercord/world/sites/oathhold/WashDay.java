@@ -24,7 +24,18 @@ public record WashDay(int id,WashLane lane,String name,PlannedSpawn post) implem
     public static final List<WashDay> ALL=WashLane.ALL.stream().map(WashDay::keeper).toList();
     private static WashDay keeper(WashLane a){
         int i=a.id(),n=floorMod(317*i+99,GIVEN.length*FAMILY.length);
-        String name=GIVEN[n%GIVEN.length]+" "+FAMILY[n/GIVEN.length];
+        // Each of the eight doors the visitor is sent to has its own
+        // family. At the other workshops neighbours may be related.
+        String name=a.cat()?switch(a.district()){
+            case LILAC->"Ira Tiller";
+            case APRICOT->"Della Overbeck";
+            case CINDER->"Abel Stave";
+            case STONE->"Pavi Rill";
+            case ASTER->"Ada Saye";
+            case KESTREL->"Odil Pike";
+            case POOL->"Samir Tomlin";
+            case MINT->"Mila Heartseed";
+        }:GIVEN[n%GIVEN.length]+" "+FAMILY[n/GIVEN.length];
         var job=switch(a.craft()){
             case RUG->CLOTHIER_TAILOR;case ROSE,SOAP->ALCHEMIST_HERBALIST;
             case RYE,CITRUS->BAKER_COOK;case SCREEN->SCHOLAR_SCRIBE;

@@ -40,19 +40,16 @@ final class LaundryMorning {
                 var d=new FairPaint(m,ink,true);
                 d.stallLight(evening);
                 d.push(0,0,0).yaw(-a.turn()*PI/2);
-                WashLines.show(d,a,t,detail,guest,trust);
                 if(detail>0)MarketPacks.shop(d,a,t,detail);
+                WashLines.show(d,a,t,detail,guest,trust);
                 d.pop();
             });
             if(a.cat() && detail==2){
                 var cat=CatInTheBasket.at(a.district().ordinal());
                 int s=a.hand();
-                double front=(eye.pos.x-x)*a.facing().getStepX()+(eye.pos.z-z)*a.facing().getStepZ();
                 boolean ready=NineLives.meal(trust,cat) && cat.low((long)t);
                 String word=NineLives.knows(trust,cat)?cat.name:
                     ready?"Supper for "+cat.name:NineLives.meal(trust,cat)?"Wait for "+cat.name:cat.name;
-                if(front>4.611)BirdsongWalk.label(context,mc,s*3,1.518,4.602,-a.turn()*90,
-                    word,.933F,.017F,ready?0xfffe51:0xfff1c8);
                 double side=(eye.pos.x-x)*a.facing().getStepZ()-(eye.pos.z-z)*a.facing().getStepX();
                 if(side*s<2.424)BirdsongWalk.label(context,mc,s*4,1.532, -2.396, -90*a.turn()-90*s,
                     word,.897F,.0164F,ready?0xfffe51:0xfff1c8);

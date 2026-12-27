@@ -1241,6 +1241,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OneMoreNightTest"]
   },
+  "pier-foot": {
+    "description": "Walk all three waterfront loading piers in survival. Count residents in sight, check the central cart route and look out to sea.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PierOnFootTest"]
+  },
+  "basket-film": {
+    "description": "Follow eight overhead baskets down from the lines to their own trades and streets, at one exposure per game tick.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BasketFilmTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",
