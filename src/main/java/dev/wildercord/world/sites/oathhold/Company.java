@@ -111,7 +111,23 @@ public enum Company {
     ASTER(DAY,"nectar sweets",
         "Everything in the glasshouse leans the same way by noon.",
         "Stand with your arms out. If we stay still long enough one of us is going to grow a leaf. Oh. You've got a tiny green thing on your shoulder already.",
-        "That little green thing? It came in with me and ate my lunch.");
+        "That little green thing? It came in with me and ate my lunch."),
+    MIN(TREES,"sesame figs",
+        "My father's island is so small that two trees make a forest.",
+        "Stand here with your eyes closed. Every time the wind changes the leaves sound like the sea on a different beach. That one was home.",
+        "I added a forest to your little harbour. Three trees. A vast wilderness."),
+    OSA(WATER,"salt baked bream",
+        "I came out to see whether the water looks any different the right way up.",
+        "If I tilt my head like this the trees grow down into it. We'll have to try a garden up there. Button could sleep in the branches.",
+        "Got the first tree in. He dug it up and went to sleep in the hole."),
+    BRAM(FLOWERS,"honeycomb toffee",
+        "It's my sister's birthday. I said I'd bring her as many flowers as I could carry.",
+        "It seems a shame to cut them. Could you give me a hand getting this helmet off? I'll make a little sketch on the inside. She can put it on and see the lot.",
+        "She hasn't taken it off since. I have to go down in a bucket."),
+    REI(HIGH,"cherry dumplings",
+        "Can we have supper somewhere high for a change? Somewhere that doesn't move.",
+        "We went over a field at dusk once. A thousand people looked straight up. I hadn't seen a field of sunflowers before. For a second I thought they'd all come out to see me.",
+        "I stuck a sunflower over the wheel. It always faces me.");
 
     public enum Outing {
         DAY("out in daylight","haste",MobEffects.HASTE),

@@ -172,6 +172,8 @@
       "dev.wildercord.world.sites.PrivateVowsTest",
       "dev.wildercord.world.sites.WeddingFilmTest",
       "dev.wildercord.world.sites.PilotsWalkTest",
+      "dev.wildercord.world.sites.PilotFilmTest",
+      "dev.wildercord.world.sites.PilotPortraitsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

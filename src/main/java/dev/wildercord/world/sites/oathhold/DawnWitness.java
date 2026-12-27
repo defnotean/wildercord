@@ -206,7 +206,39 @@ public enum DawnWitness {
         "Right at the top. When the wind comes up I have to keep a hand on my cup all through breakfast. Down here I've got to put it on a saucer to hear it ring.",
         "Who planted this tree?",
         "Seven families took turns to water it in the year of the fires. They used to sit their children up on a branch out of the smoke. We still lay seven places when there's a wedding.",
-        "Come up the red stairs. You'll find the old vows on the first landing, where both sides meet.",-3);
+        "Come up the red stairs. You'll find the old vows on the first landing, where both sides meet.",-3),
+    MIN(356,2,222,GUILD_RECEPTIONIST,"Min Hollis","Chartmaker","The Windward Shell",
+        "You've put a thumbprint in the middle of the sea. Leave it. It makes a nice little harbour.",
+        "Here. I've drawn you into the margin. Just your boots and the bit of sea you brought back on them.",
+        "Whose map is that?",
+        "My father took a picture of our leaky roof on a voyage by mistake. I went after him with the real chart. I could see his red coat a mile out, waving at me across the water.",
+        "Why the red pin?",
+        "It held my father's collar shut. When he got old I had to work the catch for him. I made him a list of the things he could still do for me. The last one was sit here.",
+        "Follow the white stairs. Up under the shell, just by the brass star. There should be a wind there today.",-4),
+    OSA(740,2,462,GUILD_RECEPTIONIST,"Osa Lake","Keeper of rays","The Sea Overhead",
+        "If you see a little gold belly go by, tell me quick. I owe her the other half of my breakfast.",
+        "Look up. She's teaching the little ones to catch a drop before it hits the water.",
+        "Do they all have names?",
+        "The old boy is Button. We got him at the size of a shirt button, in a bucket full of eels. The first year he went round and round in a knot in case we tried to take him back.",
+        "And the little gold one?",
+        "I call out the names I like, every morning. No sign. Yesterday I caught my wife tapping her wedding ring on the glass and the little pest came straight over.",
+        "Take the stairs on either side. At the first landing keep going towards the arch. There's a viewing stone on the glass bridge.",-4),
+    BRAM(212,2,702,GUILD_RECEPTIONIST,"Bram Folly","Keeper of the bell","Coppersmith's Deep",
+        "Easy with the wheel, now. I got my moustache in there once. The little one, mind. You should have seen me before.",
+        "Patches of green everywhere. A man could come up here with a scythe and make a living.",
+        "Does it get lonely in the bell?",
+        "Only till the first shrimp turns up. They like to fight their own reflections in the glass. There's a little red fellow on the west side who's won about a thousand bouts.",
+        "Is that your grandfather's suit?",
+        "It was my sister's. I folded the sleeves up twice when I took it over. Never could work out how a woman her size got down through that hole.",
+        "Walk up over the pool and in through either side. Three wheels at the back. Take your time with them.",-4),
+    REI(788,2,750,GUILD_RECEPTIONIST,"Rei Sun","Orchard pilot","The Flying Orchard",
+        "Welcome aboard. I'm a bit early with that, aren't I? Well, you'll be hearing it again.",
+        "You should have seen the look on his face. I thought we'd have to leave the hat behind.",
+        "Why call a ship an orchard?",
+        "We were once so late with a delivery of cherries that one took root in the hold. First fruit I ever ate off the branch was six hundred feet above the city.",
+        "Who taught you to fly?",
+        "A man who'd never been off his island. A little to the left, a little to the right. I could see his white hat out in the sun. My eyes filled up when I got her down.",
+        "The gangway starts to the left of the reading stand. Go up both flights, then on board. You'll find the wheel at the head of the ship.",-4);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -221,6 +253,7 @@ public enum DawnWitness {
             case HEDDA->.89F;case ERI->.929F;case OMMI->.86F;case ARI->.974F;
             case SOREL->.889F;case TAL->.971F;case ASTER->.851F;case PERRIN->1.023F;
             case VERA->.921F;case BALA->.986F;case JUNE->.869F;case IVO->.937F;
+            case MIN->.912F;case OSA->.951F;case BRAM->.938F;case REI->1.013F;
         };
     }
     public float seconds(){
@@ -231,6 +264,7 @@ public enum DawnWitness {
             case HEDDA->5.947F;case ERI->6.341F;case OMMI->5.287F;case ARI->7.188F;
             case SOREL->7.332F;case TAL->5.671F;case ASTER->6.837F;case PERRIN->5.214F;
             case VERA->6.732F;case BALA->7.167F;case JUNE->5.437F;case IVO->6.912F;
+            case MIN->7.171F;case OSA->5.864F;case BRAM->6.383F;case REI->5.587F;
         };
     }
     final int x,y,z;

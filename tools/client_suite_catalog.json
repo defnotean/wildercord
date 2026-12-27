@@ -977,6 +977,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PilotsWalkTest"]
   },
+  "pilot-film": {
+    "description": "Follow four work cycles including the contact between the pilot and his glass.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PilotFilmTest"]
+  },
+  "pilot-portraits": {
+    "description": "Visit all four pilots and ask each one about their lives and work.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PilotPortraitsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

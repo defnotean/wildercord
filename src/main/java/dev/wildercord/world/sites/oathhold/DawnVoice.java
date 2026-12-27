@@ -27,6 +27,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         return new Page(Component.literal(thanks),page.menu(),page.remember());
     }
     private Page talk(ServerPlayer visitor,int n,VisitorBook history){
+        if(who().done==-4)return speak(n,history,0);
         if(who().done==-3){
             if(n>=3)return BlueThread.answer(who(),visitor,n);
             return speak(n,history,BlueThread.pages(visitor));
@@ -63,6 +64,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         if(n==3)return new Page(Component.literal((bits&w.done)==0?w.help:Daybreak.next(bits)),0,MORE);
         String first=(bits&w.done)!=0?w.later:w.greeting;
         String greeting=last==0?first:switch(w){
+            case MIN->(last&2)!=0?"He could sit for hours. I take after my mother.":"Thank you for leaving that little harbour. I put in a jetty.";
+            case OSA->(last&1)!=0?"Button's got a new trick. Stand back a bit from the glass.":"Guess who came up to be fed. She's got me wearing a ring on each hand.";
+            case BRAM->(last&2)!=0?"She sent me a pair of mittens. Room in here for both of us.":"The little red fellow has a challenger. Very long claws. Come and put a penny on it.";
+            case REI->(last&2)!=0?"Clear enough to see the old fellow today. Here, take a look.":"I saved you a stone from the first cherries. Somewhere nice and wet.";
             case VERA->(last&1)!=0?"How's the finger? No trouble with the colour, I hope.":"He's been in for a matching waistcoat. Should keep us busy well into spring.";
             case BALA->(last&1)!=0?"We hung a new little bell on her this morning.":"Here. This is a very good year for sand.";
             case JUNE->(last&1)!=0?"Lovely, the swans. Mind your ankles.":"My husband wants to know who told you about the beetle.";
@@ -97,7 +102,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             ask(w.ask1,1),ask(w.ask2,2),FirstLaugh.offer(w,bits));
         boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
         if(paid && w.done!=0)greeting=switch(w){
-            case REN,MIRI,YUN,NIM,TOB,HEDDA,ERI,OMMI,ARI,SOREL,TAL,ASTER,PERRIN,VERA,BALA,JUNE,IVO->greeting;
+            case REN,MIRI,YUN,NIM,TOB,HEDDA,ERI,OMMI,ARI,SOREL,TAL,ASTER,PERRIN,VERA,BALA,JUNE,IVO,MIN,OSA,BRAM,REI->greeting;
             case KIT->"She paid for two places at the baths. We got in as far as the second step. We held hands the whole time.";
             case JO->"When we got Kit off the seventh boat, I asked what he had inside his coat. Two little eyes blinked at me. Rusk used to fit in a glove.";
             case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";

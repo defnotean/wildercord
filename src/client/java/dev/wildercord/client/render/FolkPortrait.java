@@ -194,7 +194,13 @@ public final class FolkPortrait {
             weight=Mth.clamp(Math.min(seconds,.8F-seconds)*11,0,1);
         }
         if(v.walkAnimationSpeed>.1F)weight=0;
-        return new Frame(rig,"",scale,v.bodyRot,age,action,seconds,weight,1-.67F*weight,"",palette,null);
+        float gaze=1-.67F*weight;
+        // Rei has to keep his eye to the glass throughout the sweep.
+        if(rig.equals("dawn_rei") && action.equals("work") && duration>0){
+            float turn=seconds/duration;
+            gaze*=1-Mth.clamp(Math.min((turn-.266F)/.072F,(.791F-turn)/.067F),0,1);
+        }
+        return new Frame(rig,"",scale,v.bodyRot,age,action,seconds,weight,gaze,"",palette,null);
     }
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){

@@ -65,7 +65,7 @@ final class HighWater {
             int curb=max(h,floor(max(a-1,0))-1);
             for(int z=-6;z<=6;z++){
                 int b=abs(z);
-                p.post(x,h,z,22,a>=12?WATERGLASS:GLASS);
+                p.post(x,h,z,22,a>=12?WATERGLASS:STAINED_GLASS.white());
                 if(a<=12 && b<6){
                     int high=max(h,curb);
                     p.post(x,high+1,z,21,WATER);
@@ -84,7 +84,7 @@ final class HighWater {
                 }
 
                 int cap=dome(b);
-                p.post(x,28,z,cap,a>=12?WATERGLASS:GLASS);
+                p.post(x,28,z,cap,a>=12?WATERGLASS:STAINED_GLASS.white());
                 if(a<13 && b<6){
                     int end=min(cap-1,dome(b+1));
                     if(end>=29)p.post(x,29,z,end,WATER);

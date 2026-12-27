@@ -62,6 +62,12 @@ class SevenStreetsRulesTest {
         }
     }
 
+    @Test void aPilotGetsOneSeat(){
+        var seats=guests(letters(dev.wildercord.folk.VisitorBook.EMPTY.with("dawn/OSA",3)));
+        assertTrue(seats.contains(DawnWitness.OSA));
+        assertFalse(seats.contains(DawnWitness.PIP));
+        assertEquals(7,seats.size());
+    }
     @Test void everyInvitationHasItsOwnMealAndHomecoming(){
         var meals=new HashSet<String>();
         var thanks=new HashSet<String>();
@@ -78,6 +84,7 @@ class SevenStreetsRulesTest {
             places.add(c.outing);
         }
         assertEquals(7,places.size());
-        assertEquals(25,Integer.bitCount(mask));
+        assertEquals(29,Integer.bitCount(mask));
+        assertEquals(DawnWitness.values().length,Company.count());
     }
 }

@@ -31,9 +31,9 @@ final class Nautilus {
     private static Vector3f whorl(double u,double v,double scale){
         double r=16.26*exp(-u*.224);
         double a=cos(u),b=sin(u);
-        double depth=6.29-10.861*(1-exp(-1.23*u))+15.17*step(u,.89,7.93);
+        double depth=6.29-9.379*(1-exp(-1.18*u))+12.179*step(u,.59,6.247);
         double lift=1.184*exp(-1.172*u);
-        double w=r*(.615+.072*step(u,.8,3.641))*scale;
+        double w=r*(.615+.097*step(u,1.019,3.157))*scale;
         double x=w*cos(v);
         double y=w*sin(v)*sin(lift);
         double z=w*sin(v)*cos(lift)*(1+.115*step(u,0,3));
@@ -71,13 +71,17 @@ final class Nautilus {
     static void draw(FairPaint d,double t,boolean close,boolean dark){
         // A chamber wall runs between the coils. The tighter turn at
         // the crown closes against this wall even from the side aisle.
-        oval(d,CRUST,-7.12,29.08,1.31,9.656,8.521,7.842,26);
-        oval(d,0xba381e,-6.811,29.049,6.988,6.285,4.49,3.523,18);
+        d.push(-6.941,29.171,4.084).tip(PI*.5);
+        turn(d,36,CRUST,-6.54,0,-5.424,5.528,-2.354,6.239,.267,5.479,.734,3.623,1.22,0);
+        for(int i=0;i<3;i++)rim(d,.489+i*.459,4.896-i*.966,.364,.06,i==1?CARMINE:GOLD,36);
+        d.pop();
         (close?FINE:FAR).paint(d,false);
-        d.push(-6.849,29.063,11.381);
+        d.push(-6.661,29.205,10.162);
         LaneStock.hoop(d,0,0,0,1.041,.396,GOLD);
         oval(d,OXIDE,0,0,-.026,.884,.894,.415,12);
-        star(d,.716,CANDLE);
+        d.push(0,0,.461);
+        star(d,.761,CANDLE);
+        d.pop();
         d.pop();
         MOUTH.paint(d,true);
         var inner=MOUTH.rows[0];
@@ -104,9 +108,10 @@ final class Nautilus {
                 }
             }
             for(int i=0;i<6;i++){
-                double u=1.357+.278*i;
-                var a=whorl(u,1.625,.918);
-                d.push(a.x,a.y,a.z).yaw(-.25).scale(.946-i*.037);
+                double u=1.347+.287*i;
+                var a=whorl(u,1.672,1.062);
+                d.push(a.x,a.y,a.z).yaw(-.14).scale(.944-i*.017);
+                d.box(0,0,-.563,1.747,2.639,2.003,OXIDE);
                 skylight(d,dark);
                 d.pop();
             }

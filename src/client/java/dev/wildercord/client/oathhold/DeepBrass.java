@@ -36,6 +36,21 @@ final class DeepBrass {
             d.pop();
         }
         for(int s:BOTH){
+            d.push(0,8.656,s*11.891).yaw(s<0?PI:0);
+            d.push(0,.348,0);
+            dial(d,1.425,t,close);
+            d.pop();
+            for(int dir:BOTH){
+                var p=d.pos(dir*1.274,.378,0);
+                for(int i=1;i<=18;i++){
+                    double u=i/18.;
+                    double x=dir*(1.274+5.342*u),y=.378+sin(2*PI*u)*.588-.532*u;
+                    var q=d.pos(x,y,-x*x*.044);
+                    d.thread(p,q,.137,GOLD);
+                    p=q;
+                }
+            }
+            d.pop();
             d.push(0,16.932,s*11.449).yaw(s<0?PI:0);
             glass(d,5.933,false,close);
             d.pop();
@@ -88,9 +103,9 @@ final class DeepBrass {
             for(int j=0;j<8;j++){
                 double y=7.035+j*1.945;
                 if(entry && j<3)continue;
-                if(front && hypot(11.141*sin(a),y-16)<5.752)continue;
+                if(front && hypot(11.141*sin(a),y-16.159)<5.325)continue;
                 if(hypot(11.141*cos(a),y-17)<2.65)continue;
-                double r=11.314+.071*sin(j*5+i*.3191);
+                double r=11.581+.071*sin(j*5+i*.3191);
                 int ink=COPPERS[floorMod(i+(i/3)*7+j*j+1,5)];
                 double light=.64*pow(max(0,cos(a-.532)),16)+.31*pow(max(0,cos(a+1.51)),88);
                 bandPanel(d,r,y,y+1.952,a,step,brighten(ink,(int)(light*98)));
