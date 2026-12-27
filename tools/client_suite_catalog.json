@@ -1043,6 +1043,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CrewWalkTest"]
   },
+  "supper-journey": {
+    "description": "Cook six individual orders and fetch extra bread. Visit the people at both ends of the oar and verify their memories and daily meals.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SupperJourneyTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

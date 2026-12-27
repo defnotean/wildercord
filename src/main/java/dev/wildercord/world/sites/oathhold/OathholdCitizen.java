@@ -84,11 +84,26 @@ public class OathholdCitizen extends WanderingTrader {
     private static final EntityDataAccessor<Long> TABLE=
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
     private @Nullable ServingShift serving;
+    private @Nullable UUID supperGuest;
     // Only the post is saved. A returning diner never repeats an old toast.
     public @Nullable CrewSeat crewSeat(){return CrewSeat.get((int)(entityData.get(TABLE)&31));}
     public boolean onDuty(){return (entityData.get(TABLE)&32)!=0;}
     public long toastTime(){return (entityData.get(TABLE)>>>6)-1;}
-    void toast(){entityData.set(TABLE,((level().getGameTime()+1)<<6)|(entityData.get(TABLE)&63));}
+    private void toast(long when){entityData.set(TABLE,((when+1)<<6)|(entityData.get(TABLE)&63));}
+    void promiseToast(ServerPlayer p){supperGuest=p.getUUID();}
+    void finishMeal(ServerPlayer p){
+        if(!p.getUUID().equals(supperGuest))return;
+        supperGuest=null;
+        var at=crewSeat();
+        if(at==null || at.job()!=CrewSeat.Job.GUEST || !(level() instanceof ServerLevel city))return;
+        long now=city.getGameTime();
+        toast(now);
+        for(var other:city.getEntitiesOfClass(OathholdCitizen.class,getBoundingBox().inflate(8,3,4))){
+            var r=other.crewSeat();
+            if(r!=null && r.job()==CrewSeat.Job.MATE && at.boat()==r.boat() && other.freeForWork())
+                other.toast(now+9);
+        }
+    }
     void tableDuty(boolean active){
         long before=entityData.get(TABLE);
         long next=active?before|32:before&~32L;
@@ -314,6 +329,7 @@ public class OathholdCitizen extends WanderingTrader {
                     || !dev.wildercord.folk.FolkTalk.listening(guest,this)){
                 neighbour=null;
                 courier=null;
+                supperGuest=null;
                 return;
             }
             getNavigation().stop();

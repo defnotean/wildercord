@@ -1,0 +1,90 @@
+package dev.wildercord.world.sites.oathhold;
+
+/** Each log in the tidal basin only tells half of its incident.
+ * The person holding the other end of the oar gets the last word. */
+record GalleyStory(String pot,String cook,String history,String greeting,String dilemma,String left,String right,
+                   String stay,String share,String home,String sea,String mate,String echo,String after) {
+    static GalleyStory of(int boat){
+        return switch(boat){
+            case 0->new GalleyStory("Roof soup",
+                "Try that edge. I still sharpen my knife on the step where the admiral sharpened his.",
+                "Two hungry men once bet me I couldn't cut a hole through the roof of a house. They were on the inside. I was in a boat.",
+                "I'm letting the first bowl go cold. There was always a pair of muddy boots under this table.",
+                "Ansa cut us out of the attic. The admiral came after her barefoot. Who gets the first spoon?",
+                "Ansa. She made the hole.","The man who left his boots.",
+                "She'll laugh at that. The first thing through was her elbow, then a very surprised chicken.",
+                "Then I'd better find him his boots. He's been coming to supper in my slippers for years.",
+                "Ansa sent a chicken pie shaped like a roof. It leaks at the corner on purpose.",
+                "He's had my slippers so long they've learned to walk like an admiral.",
+                "He's still trying to get a chicken back into the story. I was there. There were three.",
+                "I followed your advice. We put three little hens on the pie.",
+                "His lordship just knocked mud off the soles of two very expensive slippers.");
+            case 1->new GalleyStory("Lantern broth",
+                "Some flour goes grey when it's wet. Mine goes gold if you catch it at the right moment.",
+                "My aunt wrung her apron out into the pan. The first dozen buns fed the men who turned the capstan. I kept the white paper cups.",
+                "Have you seen the empty hook? Our borrowed lamp used to hang here. I can still see its shadow.",
+                "The inn misses its lamp. The crew say their children can see that yellow glass from the islands.",
+                "Hang it back at the inn.","Send it home with the ship.",
+                "Then we'll light it in the highest window. From the islands you can just see that room above the roofs.",
+                "I can take a rubbing of the glass. My sister can cut a star just like it out of butter paper.",
+                "Half the inn tried to climb the ladder with me. Nobody wanted to miss the light coming on.",
+                "We folded a hundred yellow stars. Now every room in the inn has an island.",
+                "When Nella was small she could pick out that light from the deck. Even in fog. We checked.",
+                "I just saw the highest window blink. Nella knows I'm looking.",
+                "I keep finding little yellow stars in my pockets.");
+            case 2->new GalleyStory("Red waterline",
+                "The red goes in last. You should still see a little map of the coast when you lift the lid.",
+                "A messenger dried his chart under our oven. Every morning I make him the same river, down to the last bend. He knows when I cheat.",
+                "I draw the tide in my spare time. It keeps getting higher the more I remember.",
+                "I have room for one last mark on the chart. The real high water, or the window where they took me in?",
+                "Mark the waterline.","Draw the open window.",
+                "Red, then. A sailor needs the truth about a bad night. I'll draw the window on the back.",
+                "I'll leave the shutters wide enough to see the red line outside. How else would you know to climb?",
+                "There are now two charts, front and back. Suri keeps turning the frame around.",
+                "A little girl came to ask why our map has curtains. I got to tell her.",
+                "Dov drew that line with a burnt match. When he ran out of wall we found him a board.",
+                "I left a hinge on the frame. Both sides matter.",
+                "Someone has embroidered two little yellow curtains for Dov's chart.");
+            case 3->new GalleyStory("Tin thunder",
+                "Will you tap this pan for me? A note like that carried over half the city once.",
+                "We took our bell down for a load of barley. When the fog came I beat this pot till there wasn't a flat side left on it.",
+                "You can tell whose soup it is by the dents. Pass me a spoon. A good loud one.",
+                "The girl who answered us on the steps wants a lesson. Do I teach her the ship's bell or the tune she saved us with?",
+                "Teach her the ship's bell.","Keep the old pan tune.",
+                "One stroke to wake the watch. Two to count the hands. She gets to call the third herself.",
+                "We can practise after supper. If you hear two knocks and a rattle, you know we made it through.",
+                "The new hand has the best ear on the ship. She rings us in for cake.",
+                "I never knew a saucepan could wake a whole street. The neighbours brought their own.",
+                "That girl was my sister. She knocked a hole in our door and put one eye to it to see us coming.",
+                "She rang three times for me. I nearly went overboard.",
+                "Our door is a drum now. The postman plays it on his rounds.");
+            case 4->new GalleyStory("Two suns",
+                "Can you see a second little flame in there? The broth has to be very still.",
+                "My teacher sent us out to count lights on the water. I counted my own reflection and went round in circles until Pip covered the lens.",
+                "Pull the cloth over this end. I've got a class coming, and I need it very dark.",
+                "Every pupil gets one turn with my glass. What would you look for first in an empty sky?",
+                "Look down at the water.","Find the east keeper's light.",
+                "I'd do the same. Two lamps are often one lamp with very wet feet. Watch when I cover the lower half.",
+                "Then you know the star in the yellow glass. It was the only one we had that night.",
+                "They've drawn two moons at the top of the page. One has wet socks.",
+                "The keeper came all the way up here to see the stars the class cut for him.",
+                "I passed the glass to Pip. We sat up all night after the water fell, just watching lights come back on.",
+                "We've put a basin under the lamp for the smaller pupils. They can make a moon wobble.",
+                "Pip is taking the class up the signal house on the next clear day.");
+            case 5->new GalleyStory("Brass key stew",
+                "We served the first batch in shields. You smell the pepper before you see the spoon.",
+                "A boy with no shoes swam up to us with a key in his teeth. His sister was at the abbey and he had promised to lock up.",
+                "See this string around my neck? I've been carrying a spare key for a boy I barely knew.",
+                "His sister came back for the key. He wants me to keep it to let the next swimmer in. Where should it go?",
+                "Give it to his sister.","Leave it by the door.",
+                "I'll go to the abbey after supper. She'll have her own door to open for the first time in years.",
+                "Right under the loose brick. If you ever come ashore with nothing, you've got a dry room.",
+                "She opened the old house this morning. The first thing she did was lean out and call her brother for tea.",
+                "Two fishermen slept there last night. This morning there were two fresh loaves on the step.",
+                "I was the one who pulled him in. He spat that key straight into my bowl.",
+                "His sister's left the door open all week. Even the old cat's come home.",
+                "I put a pair of boots by the door. Just in case.");
+            default->throw new IllegalArgumentException("Missing ship "+boat);
+        };
+    }
+}

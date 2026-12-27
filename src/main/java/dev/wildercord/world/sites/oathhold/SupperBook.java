@@ -134,6 +134,7 @@ public record SupperBook(List<Seat> guests,Optional<Seat> promise,List<Long> day
             msg.append(Component.literal("\n"+who.sign()+"   ·   "+who.delivery()).withStyle(ChatFormatting.AQUA));
         }
         if(!b.guests.isEmpty())msg.append(Component.literal("\nReturn to these trades for a meal once a day in each ward.").withStyle(ChatFormatting.YELLOW));
+        msg.append(Component.literal("\nThe Long Table at the Gilded Lantern   ·   /adventurer supper boats").withStyle(ChatFormatting.GOLD));
         p.sendSystemMessage(msg);
         return 1;
     }

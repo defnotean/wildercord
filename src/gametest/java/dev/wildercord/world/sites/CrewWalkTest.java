@@ -52,8 +52,13 @@ public class CrewWalkTest extends ANewDay {
             System.out.println("KEELS "+u+" "+v+" active "+moving+" of "+wanted);
         }
         if(u==490){
-            for(int s:new int[]{-1,1})for(int z=11;z<=32;z++)path.steps(490+s*5,1,z*s);
-            for(int z=-35;z<=35;z++)path.steps(490,0,z);
+            // Trees and the ice barrels occupy the middle of the crossing.
+            // The through routes step up onto either side at the kerbs.
+            for(int s:new int[]{-1,1})for(int z=-35;z<=35;z++){
+                int height=Math.abs(z)>=6?1:0;
+                path.steps(490+3*s,height,z);
+                if(Math.abs(z)>=10 && Math.abs(z)<=32)path.steps(490+5*s,1,z);
+            }
         }else if(u==OVEN_X){
             book(-32,1,25,2);
             path.near(-32,0,25);
@@ -87,9 +92,12 @@ public class CrewWalkTest extends ANewDay {
         loaded(86,9,124);
         checkPosts(KITCHEN_X,0,KITCHEN_Z,10);
         view("before",80.2,2.94,122,86,10,83);
+        view("cross",79.3,2.87,111,90,3.46,110);
         view("lunch",86,2.7,123,86,4.1,110);
         view("counter",86,2.64,109,80,2.54,105);
-        view("soup",83.6,2.67,100,80.91,2.31,102);
+        view("soup",80.74,2.82,103.26,81.19,2.21,101);
+        view("chop",80.68,2.81,104,81.2,2.37,106.07);
+        view("face",92.6,2.9,109.1,90.459,2.315,106);
         view("stew",90.7,2.8,113,92,2.56,117);
         view("under",88,2.7,111.7,85,3.3,99);
         view("porters",86.8,2.66,103.2,84.16,2.29,106.7);
@@ -103,7 +111,7 @@ public class CrewWalkTest extends ANewDay {
         view("bakery",-27,3,24,-84,6,-19);
         loaded(-32,6,21);
         checkPosts(OVEN_X,0,OVEN_Z,2);
-        view("oven",-24,2.83,21,-32,3,21);
+        view("oven",-26.73,2.83,21,-32,3,21);
         view("dough",-29,2.71,21,-32,2.46,19);
         coast();
         view("street",490,2.85,-7,490,3.71,-41);

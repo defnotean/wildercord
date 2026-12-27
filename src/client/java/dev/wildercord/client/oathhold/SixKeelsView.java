@@ -9,6 +9,7 @@ import static java.lang.Math.*;
 import static dev.wildercord.client.oathhold.SupperWare.*;
 import static dev.wildercord.world.sites.oathhold.CrewSeat.*;
 import dev.wildercord.world.sites.oathhold.Playbill;
+import dev.wildercord.world.sites.oathhold.FamilySupper;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -29,7 +30,8 @@ final class SixKeelsView {
         var level=mc.level;
         boolean night=Playbill.night(level.getOverworldClockTime());
         double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        int call=0;
+        int record=FamilySupper.page(mc.player);
+        int call=(FamilySupper.next(record)+1)|(FamilySupper.served(record)<<6);
         for(int k=0;k<3;k++){
             boolean hall=k==1,oven=k==2;
             var origin=oven?home.offset(OVEN_X,0,OVEN_Z):hall?home.offset(HALL_X,16,HALL_Z):home.offset(KITCHEN_X,0,KITCHEN_Z);
@@ -83,7 +85,7 @@ final class SixKeelsView {
                 d.push(6*s,2,v).yaw(-s*PI/2);
                 badge(d,0,hall?2.91:2.13,.122,n,t,fine);
                 if(hall)table(d,t+13*n,n,fine,call);
-                else station(d,t+13*n,i,fine,night,call==i+1);
+                else station(d,t+13*n,i,fine,night,(call&7)==i+1);
                 d.pop();
             }
             for(int v:SIDE){
@@ -92,7 +94,7 @@ final class SixKeelsView {
             }
             if(!hall){
                 d.push(6*s,2,9).yaw(-s*PI/2);
-                kettle(d,t+5*s,fine,night,call==4);
+                kettle(d,t+5*s,fine,night,(call&7)==4);
                 d.pop();
             }else{
                 d.push(6*s,2,9).yaw(-s*PI/2);

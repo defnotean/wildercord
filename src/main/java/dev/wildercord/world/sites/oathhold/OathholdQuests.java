@@ -663,7 +663,7 @@ public final class OathholdQuests {
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
 						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
-                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nPennyweight Post   ·   /adventurer city")
+                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nThe Long Table   ·   /adventurer supper boats\nPennyweight Post   ·   /adventurer city")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})
@@ -687,7 +687,8 @@ public final class OathholdQuests {
                 .then(literal("tickets").executes(ctx -> PennyPost.trail(ctx.getSource().getPlayerOrException())))
                 .then(literal("kite").executes(ctx -> FirstLaugh.trail(ctx.getSource().getPlayerOrException())))
 			.then(literal("morning").executes(ctx -> Daybreak.trail(ctx.getSource().getPlayerOrException())))
-			.then(literal("supper").executes(ctx -> SupperBook.directions(ctx.getSource().getPlayerOrException())))
+			.then(literal("supper").executes(ctx -> SupperBook.directions(ctx.getSource().getPlayerOrException()))
+                .then(literal("boats").executes(ctx -> FamilySupper.guide(ctx.getSource().getPlayerOrException()))))
 			.then(literal("post").executes(ctx -> HighLetters.directions(ctx.getSource().getPlayerOrException())))
 			.then(literal("abandon").executes(ctx -> {
 				abandonJob(ctx.getSource().getPlayerOrException());
