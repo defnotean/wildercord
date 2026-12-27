@@ -26,6 +26,7 @@ import dev.wildercord.client.auraworld.TravellerView;
 import dev.wildercord.client.auraworld.SparringView;
 import dev.wildercord.world.sites.oathhold.GamesRoad;
 import dev.wildercord.world.sites.oathhold.TrialPair;
+import dev.wildercord.world.sites.oathhold.GamesGuest;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
 import dev.wildercord.aura.world.SectDuty;
@@ -106,6 +107,21 @@ public final class FolkPortrait {
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             snap=new Frame(pupil.rig(),dye,pupil.height,v.bodyRot,v.ageInTicks,
                 since<39?"talk":null,Math.max(0,since/20F),since<39?1:0,.72F,"kit_steel",0,null);
+        }
+        else if(entity instanceof OathholdCitizen guest && guest.atGames() &&
+                GamesGuest.find(TrialPair.officer(guest.game()))!=null){
+            var visitor=GamesGuest.find(TrialPair.officer(guest.game()));
+            var pupil=visitor.role();
+            int school=visitor.school();
+            String dye=school==MastersRules.EMBER?"":"_"+MastersRules.schoolId(school);
+            float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+            long clap=guest.spectator();
+            float reaction=entity.level().getGameTime()-(clap>>>2)+partial;
+            boolean cheering=clap!=0 && reaction>=0 && reaction<32 && (clap&3)>=2;
+            boolean greet=since<38;
+            snap=new Frame(pupil.rig(),dye,pupil.height,v.bodyRot,v.ageInTicks,
+                greet?"talk":cheering?"greet":null,(greet?since:reaction)/20F,
+                greet?1:cheering?Mth.clamp(Math.min(reaction,32-reaction)*.25F,0,1):0,.73F,"unarmed",0,null);
         }
         else if(entity instanceof OathholdCitizen citizen){
             var job=citizen.archetype();

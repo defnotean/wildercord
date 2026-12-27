@@ -118,6 +118,56 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             "You're a long way from the water.",
             "My first day on shore I walked until my legs stopped rocking. Ended up right here. Still do it every time we come in.",
             "If you see me rocking now it's only because we're winning."),
+        // Sun 21 · guest of the school
+        new Voice("You'll have to walk with me. I have a letter for Red and I'm working up the nerve.",
+            "What's in it?",
+            "It took three sittings to get the first stroke of her name right. The rest came in a rush. Our Ember master likes to start a cut like that.",
+            "She wrote back. A whole page in that enormous hand."),
+        // Sun 22 · guest of the school
+        new Voice("Race you to the pie stall. Ready?",
+            "How do you get there so fast?",
+            "Our Gale boys used to catch leaves on a blade. You have to set off before the wind turns. See which way my toes point before you say go.",
+            "I missed a step looking for you. Take the win."),
+        // Sun 23 · guest of the school
+        new Voice("Walk heavy enough and you can feel a hollow under the street.",
+            "What's down there?",
+            "Drains, I expect. At Stone I used to feel for loose tiles before a fight. Couldn't hold my ground for a month after I came down here.",
+            "I found a loose one. You can hear the little river under us."),
+        // Sun 24 · guest of the school
+        new Voice("I came down to taste a pear before it was put in a jar.",
+            "Are there no fresh pears at home?",
+            "At Rime the skin would split before it was ripe. We used to warm them inside our coats. Sometimes that worked.",
+            "Terribly messy things. I'd like another."),
+        // Sun 25 · guest of the school
+        new Voice("Keep the cup steady. The leaves have something to say.",
+            "About the bout?",
+            "About my hands. I can't hold the cup level the day after Thunder practice. I like to see how long it takes the water to settle.",
+            "Perfectly calm today. Tomorrow it starts again."),
+        // Sun 26 · guest of the school
+        new Voice("You look like someone who knows how to get a horse up a flight of stairs.",
+            "Why would you want to?",
+            "The old mare at Verdant likes to watch a fight. She used to come right up to the practice rail and nudge the loser.",
+            "A lad at the gate says she'll have to buy a ticket."),
+        // Sun 27 · guest of the school
+        new Voice("Have you seen a hook about the length of my thumb?",
+            "What did you catch?",
+            "A cloak. Whoever passed between me and the lock was quicker than the best of us at Hollow. Look for a man with a fish on his shoulder.",
+            "Found the fish. The man gave me quite a talking to."),
+        // Sun 28 · guest of the school
+        new Voice("I can only stay until the lamps go up. There's a wager at home.",
+            "What wager?",
+            "At Starlit, whoever counts the first seven stars picks the next lesson. I'm going to ask for the one that ends on a knee.",
+            "I got six. By the time I found the last one the kitchen boy had won."),
+        // Sun 29 · quay
+        new Voice("A little to your left. I'm checking the knots on the silk.",
+            "You're from the harbour?",
+            "I tied those knots with wet hands the night the water came over the steps. Now I go round twice a day and make sure every one can be undone.",
+            "All good. Go and enjoy the show."),
+        // Sun 30 · quay
+        new Voice("Hold the end of this ribbon, will you?",
+            "Another banner?",
+            "A measure for a new mast. We sawed the old one in half for a stretcher. The man it carried wants to make me a new one.",
+            "He's carved a little pair of feet where the mast goes in."),
         // Moon 0 · Miro West
         new Voice("Listen to the steps. She can run backwards faster than I can chase her.",
             "Why face west?",
@@ -222,7 +272,57 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         new Voice("Do you remember where we put the little boat?",
             "Did you come up the canal?",
             "Walked. My son made the boat from a score sheet and let it go in the lock. Wants to see if it can beat us to the sea.",
-            "It won. He says we can go home now.")
+            "It won. He says we can go home now."),
+        // Moon 21 · guest of the school
+        new Voice("I'm due back at the library when the sand runs out.",
+            "Can you tell how long?",
+            "I've spent ten years at Hourglass. I can tell you how long a page takes to turn in a draught. A good bout, though, can swallow an afternoon.",
+            "It's dark at my desk. Nobody will have noticed."),
+        // Moon 22 · guest of the school
+        new Voice("Mind my foot, please. I've got a blister the size of a coin.",
+            "From the dance?",
+            "We practise a turn at Crimson until the floor remembers it. Then the musicians put the beat in the wrong place just to spite us.",
+            "Will you keep time for me? I think I can do it now."),
+        // Moon 23 · guest of the school
+        new Voice("Hear the little double knock? That's my boat.",
+            "You've come a long way.",
+            "I followed the coast down from Tide. In the last mile I heard every single name I knew called out from the quay.",
+            "Hard to leave when you've been welcomed like that."),
+        // Moon 24 · guest of the school
+        new Voice("I ought to have my eyes on the gate. Don't tell anyone.",
+            "Have you seen a way through?",
+            "Past the tall one? I would invite the thrust and take a step inside the guard. At Iron we call that borrowing an arm.",
+            "Borrowed an arm, gave back a bruise. He was very gracious about it."),
+        // Moon 25 · guest of the school
+        new Voice("All this shade and nothing planted in it. Terrible waste.",
+            "What would you grow?",
+            "A little thyme by the steps. We plant it between the stones at Dune. Smells wonderful when the whole school comes running down.",
+            "I found a crack in the paving. Come back in the spring."),
+        // Moon 26 · guest of the school
+        new Voice("I have a message for whoever loses the next bout.",
+            "Bad news?",
+            "My teacher at Echo says to listen for the crowd the first time you go down. Half the people you hear are asking you to get back up.",
+            "I had to give it to both of them."),
+        // Moon 27 · guest of the school
+        new Voice("Do they let you in before breakfast here?",
+            "When do you train?",
+            "At Dawn I have to catch the sun on the edge of my sword. By the time the light gets down this street I'll have eaten twice.",
+            "There it is. Just over that blue flag."),
+        // Moon 28 · guest of the school
+        new Voice("I must have tried every tea in the city.",
+            "Which one's safe?",
+            "They all are. At Venom we learn to tell the leaves apart by smell. I came here to forget the lesson and have one with a little cream.",
+            "I think I'll take a jar back with me."),
+        // Moon 29 · quay
+        new Voice("Give that bell a good pull for me. My arm's still in a sling under here.",
+            "What happened to it?",
+            "I went over the side for a little dog. The dog swam home. I had to be fished out with a net.",
+            "Little brute comes to the window every day now."),
+        // Moon 30 · quay
+        new Voice("I need someone to stand here and clap once.",
+            "How did that sound?",
+            "Fine and clear. There's a board under the stage that used to rattle like an old pan. Now I can hear the swords again.",
+            "My little wedge is still holding.")
     };
     static int voices(){return WORDS.length;}
     static String story(int i){return WORDS[i].answer;}
@@ -236,6 +336,8 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     private static Page line(String s,int memory){return new Page(Component.literal(s),memory,MORE);}
     @Override public String key(){return address(role().index);}
     @Override public Component place(){
+        var school=GamesGuest.find(role().index);
+        if(school!=null)return Component.literal(school.banner()+"   ·   Visiting the Games");
         return Component.literal(role().road.day()?"Sun Gate   ·   Red":"Moon Gate   ·   Blue");
     }
     @Override public void listen(ServerPlayer p,boolean first,boolean done){resident.listenAtWindow(p,first,done);}
@@ -265,7 +367,7 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
                 "Make for the north gate, through the sand. Look for the red ribbons over the road.",0);
             return line("By the low stage, use an empty hand on the gold bell post when the blades spark. A whistle in the air won't do. Call a touch for each team and eat with us for life.",0);
         }
-        boolean joined=role().road==MOON && role().slot==11 && book.find(address(19))>0 && book.find(address(29))>0;
+        boolean joined=role().road==MOON && role().slot==11 && book.find(address(19))>0 && book.find(address(PEOPLE.size()/2+8))>0;
         if(joined && n==3)return new Page(Component.literal("You found my other cuff. I thought Father had drowned. Then I heard the swearing from under all that red cloth and knew it had to be him."),last|1,
             ask("He'd be proud of you.",5),ask("I'll keep your secret.",6));
         if(joined && n==5)return line("I'll tell the judges myself. You could come with me, if you've a minute. I'm ready to be the girl who rang early.",3);

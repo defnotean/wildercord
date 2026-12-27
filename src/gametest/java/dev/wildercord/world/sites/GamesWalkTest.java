@@ -57,7 +57,7 @@ public class GamesWalkTest extends ANewDay {
         var seats=new HashSet<Integer>();
         for(var c:people)seats.add(position(TrialPair.officer(c.game())));
         System.out.println("GAMES "+r+" visitors "+people.size()+" places "+seats);
-        check(people.size()==21 && seats.size()==21,"population "+r);
+        check(people.size()==31 && seats.size()==31,"population "+r);
         check(at(r.x(16),1,r.z(-7)).is(SEA_LANTERN),"stage");
         check(at(r.x(16),3,r.z(-3)).is(BELL),"bell");
         check(at(r.x(0),18,r.z(0)).is(SEA_LANTERN),"arch");
@@ -168,6 +168,8 @@ public class GamesWalkTest extends ANewDay {
             TrialPair.start(find(SUN,1).game())==0,"swords lowered for visitor"));
         pick(0);picture("redcap");leave();
         world.getServer().waitFor(s->TrialPair.start(find(SUN,0).game())>0,280);
+        stopAt(SUN,28,"guest");
+        pick(0);picture("stars");leave();
         stopAt(SUN,14,"fan");pick(0);leave();
         for(int i=0;i<8;i++)counter(SUN,i);
         story();
@@ -186,7 +188,7 @@ public class GamesWalkTest extends ANewDay {
                 check(RingCall.calls(user())==3 && RingCall.ate(user()),"two colours saved");
                 check(FolkTalk.book(user()).find(cuff)==3,"thread saved");
             });
-            again.getServer().waitFor(s->people(SUN).size()==21 &&
+            again.getServer().waitFor(s->people(SUN).size()==31 &&
                 TrialPair.start(find(SUN,0).game())!=0,320);
             System.out.println("GAMES post and team lunch saved, pair rejoined");
         }

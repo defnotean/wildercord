@@ -89,7 +89,9 @@ final class GamesShift extends Goal {
     private void around(long now){
         int q=floorMod(now+29L*index,616);
         var post=member.workplace();
-        if(slot<=9){
+        if(slot>=21){
+            stroll(now);
+        }else if(slot<=9){
             var counter=road.row().get(slot-2);
             int side=counter.bank()*road.side;
             int end=road.side*(index%2==1?1:-1);
@@ -109,6 +111,34 @@ final class GamesShift extends Goal {
             at(post.offset(k*2*road.side,0,0),k==0?0:-road.side,slot==17?-road.side:road.side);
         }
     }
+    private void stroll(long now){
+        int who=slot-21;
+        int s=GamesRoad.bank(who);
+        int home=GamesRoad.meet(road,who);
+        // One pair comes along from the harbour. The others go between
+        // the stalls and the mat. Each travels on their side of the carpet.
+        int other=switch(who){
+            case 0->20;
+            case 1->12;
+            case 2->17;
+            case 3->25;
+            case 4->31;
+            case 5->32;
+            case 6->10;
+            case 7->-7;
+            default->home-Integer.signum(home)*13;
+        };
+        int elapsed=floorMod(now+((who*223+29*index)%791),764+13*who);
+        int v=elapsed<121?home:elapsed<189?(2*home+other)/3:elapsed<431?other:
+            elapsed<592?(home+other)/2:home;
+        boolean nearShop=(v==home || v==other) && Math.abs(v)>=9 && elapsed%127<72;
+        int u=s*(nearShop?4:elapsed<431?3:2);
+        int look=nearShop?(who%2==0?1:-1):who%2==1?1:-1;
+        at(member.workplace().offset(road.side*(home-v),0,road.side*(u-3*s)),
+            nearShop?0:road.side*(elapsed<431?1:-1),look*road.side*3);
+        if(elapsed==112 || elapsed==364)member.triggerWorkSwing();
+    }
+
     private boolean ready(){
         return partner==null && active() && member.onGround() &&
             member.distanceToSqr(Vec3.atBottomCenterOf(member.workplace()))<.15;

@@ -49,11 +49,28 @@ class GamesRoadTest {
             }
         }
         assertEquals(0,wrong);
-        assertEquals(42,cells.size());
+        assertEquals(62,cells.size());
+        assertTrue(cells.size()<64);
+    }
+
+    @Test void allSchoolsSendOneVisitor(){
+        var school=new HashSet<Integer>();
+        var names=new HashSet<String>();
+        for(int i=0;i<GamesRoad.PEOPLE.size();i++){
+            var pupil=GamesGuest.find(i);
+            if(pupil==null)continue;
+            assertTrue(school.add(pupil.school()));
+            assertTrue(names.add(pupil.name()));
+            var signal=TrialPair.pack(i,0,0);
+            assertEquals(i,TrialPair.officer(signal));
+            assertEquals(0,TrialPair.start(signal));
+        }
+        assertEquals(16,names.size());
+        assertEquals(16,school.size());
     }
 
     @Test void turnsAndBladesAreShared(){
-        assertEquals(42,GamesVoice.voices());
+        assertEquals(62,GamesVoice.voices());
         var tales=new HashSet<String>();
         int i=0;
         for(var address:GamesRoad.PEOPLE){

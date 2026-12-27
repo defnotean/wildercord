@@ -184,6 +184,7 @@
       "dev.wildercord.world.sites.OpenRoadTest",
       "dev.wildercord.world.sites.RainflightTest",
       "dev.wildercord.world.sites.GamesWalkTest",
+      "dev.wildercord.world.sites.GamesFilmTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

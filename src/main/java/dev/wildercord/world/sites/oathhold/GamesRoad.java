@@ -68,8 +68,19 @@ public enum GamesRoad {
             list.add(r.post(4,-12,TOWNSFOLK,true,6));
             list.add(r.post(4,35*r.side,CLOTHIER_TAILOR,false,5));
             list.add(r.post(4,-43*r.side,TOWNSFOLK,true,7));
+            // A travelling delegation. The hall roster is unchanged.
+            // The quieter pair at the far end have jobs at the quay.
+            for(int visitor=0;visitor<10;visitor++)
+                list.add(r.post(bank(visitor)*3,meet(r,visitor),visitor==8?FISHMONGER_SAILOR:
+                    visitor==9?CARPENTER_MASON:TOWNSFOLK,bank(visitor)>0,19));
         }
         return List.copyOf(list);
+    }
+    static int bank(int visitor){return visitor%2==0?1:-1;}
+    private static final int[] MARKS={9,28,32,33,20,19,11,24,43,46};
+    static int meet(GamesRoad r,int visitor){
+        int spot=MARKS[visitor];
+        return visitor<6?spot:visitor==6?-spot:visitor==7?-spot:-spot*r.side;
     }
     static final List<PlannedSpawn> PEOPLE=cast();
     // Index stored on the visitor's record is resolved by the original

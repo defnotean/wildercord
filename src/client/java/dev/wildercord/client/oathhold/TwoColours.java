@@ -93,6 +93,7 @@ final class TwoColours {
                         d.box(1.959*s,1.625-.77*i,0,2.302-.434*i,.764,.118,cloth);
                         d.box((.73+.339*i)*s,1.66-.77*i,0,.17,.793,.151,GOLD);
                     }
+                    d.box(.483*s,2.378,0,1.153,.079,.106,GOLD);
                     d.box(0,1.112,0,.146,2.976,.146,COPPER);
                     d.box(0,2.558,0,.295,.352,.295,CANDLE);
                     d.pop();
@@ -100,7 +101,10 @@ final class TwoColours {
             }
             if(tall){
                 fringe(d,loc,14.673,0,t,dark);
-                if(x==-559 || x==-607)fringe(d,loc,16.696,4.521,t+71,dark);
+                if(x==-559 || x==-607){
+                    double mid=(loc+town.v(x== -559?-546:-620))*.5;
+                    fringe(d,mid,14.694,mid-loc,t+71,dark);
+                }
             }
         }
         for(int s:BOTH){
@@ -148,10 +152,10 @@ final class TwoColours {
     }
     private static void fringe(FairPaint d,double v,double h,double pitch,double t,boolean dark){
         for(int i=-8;i<=8;i++){
-            double s=i/8.,x=4.772*s,y=h-1.479*(1-s*s),z=v-pitch*s;
+            double s=i/8.,x=5*s,y=h-1.479*(1-s*s),z=v-pitch*s;
             double a=(i+1)/8.;
-            if(i<8)d.line(x,y,z,a*4.772,h-1.479*(1-a*a),v-pitch*a,.041,GOLD);
-            d.push(x,y-.041,z).yaw(atan2(pitch,4.772)).lean(atan(.62*s)).tip(.141*sin(t*.14+i*.794));
+            if(i<8)d.line(x,y,z,a*5,h-1.479*(1-a*a),v-pitch*a,.041,GOLD);
+            d.push(x,y-.041,z).yaw(atan2(pitch,5)).lean(atan(.62*s)).tip(.141*sin(t*.14+i*.794));
             int fill=switch(floorMod(i,4)){case 0->SILK;case 1->RED;case 2->GOLD;default->BLUE;};
             double len=(i%2==0?.843:.681);
             d.box(0,-len*.366,0,.432,.712*len,.051,fill);

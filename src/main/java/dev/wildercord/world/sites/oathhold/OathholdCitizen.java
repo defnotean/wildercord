@@ -327,8 +327,9 @@ public class OathholdCitizen extends WanderingTrader {
 		this.tetherRadius = Math.max(2, tetherRadius);
 		this.hasHome = true;
 		enter(GamesRoad.position(lx,ly,lz,archetype));
-		if(games!=null && games.slot<2){
-			givenName=TrialPair.name(games.road,games.slot);
+		var title=games==null?null:GamesGuest.title(games.index);
+		if(title!=null){
+			givenName=title;
 			setCustomName(Component.literal(givenName));
 		}else setCustomName(Component.literal(id.fullName()));
 		setCustomNameVisible(false);
