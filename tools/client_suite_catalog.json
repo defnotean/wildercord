@@ -935,6 +935,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LastLightFilmTest"]
   },
+  "drapers-walk": {
+    "description": "Walk the twelve stairs and working floors of four southwest squares by day and night",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.DrapersWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

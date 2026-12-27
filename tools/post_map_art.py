@@ -421,12 +421,12 @@ def plaque(x,y):
 
 
 def pins():
-    for j in range(3):
+    for row in range(3):
         for i in range(16):
-            x,y=10+i*22,268+j*24
-            edge=[RUBY,TEAL,LOW][j]
-            fill=[RED,POOL,PAPER][j]
-            g=[WHITE,WHITE,INK][j]
+            x,y=10+i*22,268+row*24
+            edge=[RUBY,TEAL,LOW][row]
+            fill=[RED,POOL,PAPER][row]
+            g=[WHITE,WHITE,INK][row]
             shape([(x-8,y-6),(x-4,y-9),(x+4,y-9),(x+8,y-6),(x+8,y+5),(x,y+10),(x-8,y+5)],WARM,INE)
             shape([(x-6,y-5),(x-3,y-7),(x+3,y-7),(x+6,y-5),(x+6,y+4),(x,y+8),(x-6,y+4)],fill,edge)
             if i==0:
@@ -464,6 +464,28 @@ def pins():
             elif i==7:
                 for j in range(-2,3):rect(x+2*j,y-abs(j)*2,x+2*j,y+3,g)
                 stroke([(x-5,y+3),(x+5,y+3)],g)
+            elif i==8:
+                # The eye of the tail feather.
+                shape([(x,y-6),(x+4,y-3),(x+3,y),(x,y+5),(x-3,y),(x-4,y-3)],g)
+                disc(x,y-2,2,fill)
+                dot(x,y-2,g)
+            elif i==9:
+                rect(x-2,y-5,x+4,y,g)
+                rect(x-2,y,x-1,y+3,g)
+                rect(x+3,y,x+4,y+3,g)
+                rect(x-4,y-4,x-3,y+2,g)
+                dot(x-5,y+2,g)
+                dot(x-3,y-3,fill)
+            elif i==10:
+                for k in range(3):
+                    u=k+2
+                    rect(x-u,y-3+3*k,x+u,y-2+3*k,g)
+                dot(x,y-5,g)
+            elif i==11:
+                rect(x-3,y-3,x+3,y+1,None,g)
+                rect(x-1,y-4,x+1,y+2,None,g)
+                rect(x-2,y-5,x+2,y-5,g)
+                rect(x,y+2,x,y+4,g)
             else:spark(x,y-1,3,g)
     for j,(c,t) in enumerate(((PAPER,LOW),(WARM,RED),(DARK,BRASS),(POOL,WARM))):
         x=47+j*98;y=355

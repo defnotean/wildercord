@@ -46,7 +46,7 @@ public class ScholarsWalkTest extends FairWalk {
         shot("study",7,21.61,-6,3,22,0);
         shot("desk",3,30,5,0,30,9);
         shot("tables",10,35.2,-5,-1,27,2);
-        shot("rose",0,43,4,0,27,0);
+        shot("rose",-9,31.6,-7,3,28,3);
         shot("below",-4,30.61,7,3,40,1);
         time(17380);
         shot("midnight",-24,32,40,0,22,0);

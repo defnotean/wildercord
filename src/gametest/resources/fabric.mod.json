@@ -165,6 +165,7 @@
       "dev.wildercord.world.sites.LastPassengerTest",
       "dev.wildercord.world.sites.WhaleCourseTest",
       "dev.wildercord.world.sites.LastLightFilmTest",
+      "dev.wildercord.world.sites.DrapersWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

@@ -32,6 +32,10 @@ final class FairPaint {
         return this;
     }
     FairPaint scale(double s){mat.scale((float)s);return this;}
+    FairPaint scale(double x,double y,double z){
+        mat.scale((float)x,(float)y,(float)z);
+        return this;
+    }
     FairPaint yaw(double a){mat.rotateY((float)a);return this;}
     FairPaint lean(double a){mat.rotateZ((float)a);return this;}
     FairPaint tip(double a){mat.rotateX((float)a);return this;}

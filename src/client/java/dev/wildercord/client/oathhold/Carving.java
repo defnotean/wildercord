@@ -25,4 +25,27 @@ final class Carving {
             rod(d,ink,r,xyz[i-3],xyz[i-2],xyz[i-1],xyz[i],xyz[i+1],xyz[i+2]);
         }
     }
+
+    /** A chased oval. Use a coarser setting for a bead or a petal. */
+    static void oval(FairPaint d,int ink,double x,double y,double z,double w,double h,double r,int sides){
+        d.push(x,y,z).scale(w,h,r);
+        if(sides>9){
+            turn(d,sides,tone(ink,183),-1,0,-.86,.53,-.51,.872);
+            turn(d,sides,ink,-.51,.872,-.19,.988,.16,1,.59,.849);
+            turn(d,sides,brighten(ink,35),.59,.849,.871,.531,1,0);
+        }else{
+            turn(d,sides,tone(ink,201),-1,0,-.66,.81);
+            turn(d,sides,ink,-.66,.81,.1,1,.78,.69);
+            turn(d,sides,brighten(ink,49),.78,.69,1,0);
+        }
+        d.pop();
+    }
+
+    static void tassel(FairPaint d,int ink,double x,double y,double z,double len,double sway){
+        d.push(x,y,z).lean(sway).scale(len);
+        turn(d,7,GOLD,-.51,.043,-.33,.129,-.25,.109,-.16,.041,-.15,.019,0,.019);
+        turn(d,8,ink,-1,0,-.951,.123,-.534,.079,-.403,.055);
+        rim(d,-.5,.093,.073,.028,CANDLE,8);
+        d.pop();
+    }
 }

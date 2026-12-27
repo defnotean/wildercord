@@ -52,6 +52,10 @@ public final class FairEvening {
                 else if(fair==FairDay.STACKS)ShoreBones.archive(d,t,dist<94*94,dark);
                 else if(fair==FairDay.LILY)LilyBloom.house(d,t,dist<90*90,dark);
                 else if(fair==FairDay.ORGAN)PipeGallery.play(d,t,dist<100*100,dark);
+                else if(fair==FairDay.LOOM)GoldenShuttle.draw(d,t,dist<88*88,dark);
+                else if(fair==FairDay.SPICE)Empress.draw(d,t,dist<98*98,dark);
+                else if(fair==FairDay.CAKE)WeddingSwans.draw(d,t,dist<95*95,dark);
+                else if(fair==FairDay.ORCHARD)HangingFruit.draw(d,t,dist<89*89,dark);
                 tide.draw(fair,d,t,dist<89*89);
             });
             stack.popPose();

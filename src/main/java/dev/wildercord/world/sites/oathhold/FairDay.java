@@ -40,7 +40,23 @@ public enum FairDay {
     ORGAN(744,-744,"The Tide Organ","A note in the floor","Perrin Finch",
         "Don't worry if your boots are wet. You play this instrument with your feet. Step on one of the white keys and see which pipe opens.",
         "I thought there was a fault under the stage. Every time I played I could hear a great animal drawing breath under my feet.",
-        "A little girl sat down beside me once. Let her finish, she said. The next breath took up the whole sky.");
+        "A little girl sat down beside me once. Let her finish, she said. The next breath took up the whole sky."),
+    LOOM(-360,264,"The Peacock's Tail","A length of blue","Vera Field",
+        "Perrin has invited thirty-seven people. I've invited one. He asked if I wanted to borrow a few of his.",
+        "My mother sold ribbons in seven streets. We lived upstairs in the cart. I can tell you exactly how many pennies it cost to keep the rain off in each one.",
+        "We tied all our parcels in dark blue. There's a roll of it here somewhere. Nobody uses that colour any more."),
+    SPICE(-744,312,"The Red Elephant","How to weigh a guest","Bala Gold",
+        "At the end of the season a woman used to turn up here with her little girl. While we unloaded the cart we'd put the girl in the pan with the oranges.",
+        "Every year a few more oranges on the other side. The last year it took all the oranges I had, plus a tin of tea and the biggest dog in the yard.",
+        "We set the scale for her every spring. There's a young man coming with the new fruit who says he's going to bring her back."),
+    CAKE(-360,744,"Orange Blossom","Swans for two","June Peel",
+        "Start with a pear. Peel away the face and the curve of the neck in one long cut. You want the two beaks just touching.",
+        "It's what my aunt made on our wedding day, out of the good side of a very bad pear. There wasn't a spoonful of sugar left in the whole street.",
+        "You can do it with a potato if you haven't a pear. But do it in the morning and keep it in cold water right up until the kiss."),
+    ORCHARD(-840,792,"The Night Orchard","A guest at every light","Ivo Hay",
+        "The fruit keeps its colour long after the last leaves go. On a still night you can see each one twice in the water below the city.",
+        "We used to write our wishes on paper and tie them to the stalks. Children's names mostly. A good crop. Somebody home safe.",
+        "Tie the knot loosely. If the wind can't take it, how will your wish get where it's going?");
 
     public final int x,z;
     public final String name;
@@ -72,6 +88,10 @@ public enum FairDay {
         case STACKS->28;
         case LILY->17;
         case ORGAN->3;
+        case LOOM->11;
+        case SPICE->14;
+        case CAKE->9;
+        case ORCHARD->6;
     };}
     public int markerSouth(){return this==KILNS?5:0;}
     public net.minecraft.world.level.block.Block markerBlock(){return switch(this){
@@ -93,6 +113,10 @@ public enum FairDay {
             case STACKS -> DeepShelf.build(p);
             case LILY -> StarLily.build(p);
             case ORGAN -> TideOrgan.build(p);
+            case LOOM -> PeacockMill.build(p);
+            case SPICE -> RedElephant.build(p);
+            case CAKE -> BlossomCake.build(p);
+            case ORCHARD -> NightOrchard.build(p);
         }
         FairGround.reader(p);
     }
