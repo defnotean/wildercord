@@ -49,12 +49,35 @@ public record MooringVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             || p.distanceToSqr(actor)>36 || !p.hasLineOfSight(actor))return next("Here on the bank, please.",1);
         var scene=Playbill.watching(p);
         boolean visited=scene!=null && (CrossingBook.bells(p,scene.origin())&(1<<f.bend()))!=0;
+        int flags=SailBook.hear(p,f,n);
+        int reply=GamesVoice.cuff(b);
+        if(f.id()==SailBook.LOTA && SailBook.all(flags) && n!=6){
+            if(n==7 && (flags&SailBook.FINISH)==0)
+                return new Page(Component.literal("A fish came to tap on the side of the boat. Then another. Father lowered the sail when he saw the black bow. What shall we do with it?"),3,
+                    ask("Keep it high. Help a deep diver.",8),ask("Cut it loose. Help a whole crew.",9),ask("Give me a moment.",0));
+            if(n==8 || n==9 || n==7)
+                return next((flags&SailBook.HIGH)!=0?
+                    "I'll sew the bow to the halyard. When your last breath runs out, look for them. You'll have time for deep work.":
+                    "A sail makes an excellent net if you let it go. When you're out of breath the fish will bring air for everyone close to you.",3);
+            if(n<1){
+                String words=(flags&SailBook.FINISH)==0?
+                    "Two fish with the same tin scales. He was looking for the little one because she hadn't stayed with her brother. What's that in your hand?":
+                    "I've put a picture of the little fish on the gate. Father's gone to find a big bit of glass for the other one.";
+                if((reply&2)!=0)words="The clerk at Moon Gate put her own name to the bell. I'll put the little fish beside it.";
+                if((reply&4)!=0)words="I won't ask about the blue cuff. Somebody came by and asked me to keep one more name out of the tide book.";
+                return new Page(Component.literal(words),3,ask("The black ribbon.",7),
+                    ask("Tell me your story.",5),ask("Where can I see them?",6));
+            }
+        }
+        if(n==6)return next("Look for the low pearl at the outside corner. Touch it bare-handed. Follow the fish and touch each lit flag. You can take your time.",3);
+        if(n==4)return new Page(tell(f,n,b.find(key()),visited).words(),3,
+            ask("Let me help.",6),ask("Back",0));
         return tell(f,n,b.find(key()),visited);
     }
     static Page tell(RiverHand f,int n,int previous,boolean visited){
         int k=f.bend();
         if(n==1)return new Page(Component.literal(FIRST[k]),1,
-            ask("Whose sail stayed up?",4),ask("The fish?",2),ask("Back",0));
+            ask("Whose sail stayed up?",4),ask("The bell tower?",3),ask("Your own story?",5));
         if(n==2)return next(FAMILIAR[k],1);
         if(n==3)return next(visited?
             "Touch a lamp at the bell tower with a compass. You can go straight to the next bell you've visited. Crouch for the other direction.":
@@ -66,6 +89,6 @@ public record MooringVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var first=previous==0?f.story():AFTER[k];
         return new Page(Component.literal(first),previous|1,
             ask("What happened here?",1),ask("Who is "+FISH[k]+"?",2),
-            previous==0?ask("The bell tower?",3):ask("Your own story?",5));
+            ask("I'll follow the fish.",6));
     }
 }

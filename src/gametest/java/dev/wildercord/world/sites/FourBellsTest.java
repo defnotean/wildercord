@@ -87,7 +87,13 @@ public class FourBellsTest extends ANewDay {
             stand("net",-10.981,2.682,41.617,-15,2.41,43.95);
             meet(who.name(),"salute"+k,a->a.boatwatch()==who);
             pick(0);pick(0);picture("sail"+k);
+            Vec3[] still={null};
+            server(()->still[0]=find(who).position());
+            client.waitTicks(32);
+            server(()->check(find(who).position().distanceTo(still[0])<.275,"walking away from talk "+who));
             leave();
+            world.getServer().waitFor(s->find(who).position().distanceTo(still[0])>.61,245);
+            stand("water",41.242,2.81,32.544,23.742,3.671,26.119);
         }
         check(seen.size()==128,"roll "+seen.size());
     }

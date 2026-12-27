@@ -22,6 +22,7 @@ public final class FairEvening {
         ShoulderDragon.submit(context,mc,MAT);
         LittleHull.submit(context,mc,MAT);
         GardenView.shade(context,mc,MAT);
+        RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;
         Firelight.submit(context,mc);
         var play=Playbill.watching(mc.player);
@@ -43,6 +44,7 @@ public final class FairEvening {
         ShopSigns.submit(context,mc,home,MAT);
         GardenView.submit(context,mc,home,MAT);
         LoftLights.submit(context,mc,home,MAT);
+        RiverWatch.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

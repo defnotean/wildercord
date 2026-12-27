@@ -144,4 +144,43 @@ class CanalFlowerTest {
         assertEquals(RiverHand.Job.values().length,gestures.size());
         assertTrue(poses.size()>=108,"poses "+poses.size());
     }
+
+    @Test void sixHundredTicksOfTheRiver(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var root=d.pos(1,1,1);
+        var shapes=new java.util.HashSet<Long>();
+        for(int k=0;k<4;k++){
+            int high=0;
+            var last=RiverWatch.position(k,0,null);
+            for(int t=0;t<600;t++){
+                var q=RiverWatch.position(k,t,null);
+                if(q.height()>5)high++;
+                assertTrue(Math.max(q.x(),q.z())>23.12 && Math.max(q.x(),q.z())<36);
+                assertTrue(Math.abs(last.height()-q.height())<1.13);
+                assertTrue(Math.hypot(last.x()-q.x(),last.z()-q.z())<.901);
+                last=q;
+            }
+            assertTrue(high>16);
+            for(int i=0;i<=Towline.length(k);i++){
+                var r=new SailBook.Cast(net.minecraft.core.BlockPos.ZERO,k,i,401);
+                for(int age:new int[]{0,6,17,41,62,105,167,200}){
+                    var q=RiverWatch.position(k,401+age,r);
+                    var next=Towline.point(Towline.lengthwise(r.mark()),1.781);
+                    if(age==62){
+                        assertEquals(next.x(),q.x(),1e-6);
+                        assertEquals(next.z(),q.z(),1e-6);
+                    }
+                    count.point=0;count.vertices=0;
+                    RiverWatch.swim(d,k,q,401+age,age%3,r.over());
+                    assertEquals(root,d.pos(1,1,1));
+                    assertTrue(count.vertices>1200 && count.vertices<43000,"vertices "+count.vertices);
+                    assertEquals(0,count.vertices%4);
+                }
+            }
+            count.point=0;
+            RiverFish.draw(d,k,44,2);
+            assertTrue(shapes.add(count.point));
+        }
+    }
 }

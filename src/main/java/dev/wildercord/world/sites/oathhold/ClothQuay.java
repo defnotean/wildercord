@@ -70,7 +70,7 @@ final class ClothQuay {
             for(int a=-21;a<=24;a+=9){
                 int z=38*r;
                 q.post(a,1,z,4,c.trim);
-                q.put(a,2,z,c.stripe);
+                q.put(a,2,z,(a+12)%18==0?SEA_LANTERN:c.stripe);
                 q.put(a,5,z,GOLD);
                 q.put(a,6,z,LIT);
                 if((a+21)%18!=0)continue;

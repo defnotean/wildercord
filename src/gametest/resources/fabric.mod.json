@@ -182,6 +182,8 @@
       "dev.wildercord.world.sites.CuttingTest",
       "dev.wildercord.world.sites.LostBerthTest",
       "dev.wildercord.world.sites.OpenRoadTest",
+      "dev.wildercord.world.sites.HighSailTest",
+      "dev.wildercord.world.sites.OneSailTest",
       "dev.wildercord.world.sites.FourBellsTest",
       "dev.wildercord.world.sites.SoundingsOnFootTest",
       "dev.wildercord.world.sites.EightGardensTest",

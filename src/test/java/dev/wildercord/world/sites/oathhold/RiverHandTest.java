@@ -69,4 +69,60 @@ class RiverHandTest {
             assertTrue(plan.at(x(k,39,39),1,z(k,39,39)).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN));
         }
     }
+
+    @Test void onBothBanksOfEachTower(){
+        var h=new BlockPos(7551,-20,-2927);
+        var spots=new HashSet<BlockPos>();
+        for(int k=0;k<4;k++){
+            var plan=CanalTurn.tower(k);
+            var base=offset(h,k,0,0,0);
+            for(int m=-3;m<=3;m++){
+                var p=Towline.place(h,k,m);
+                assertTrue(spots.add(p));
+                assertEquals(k,Towline.bend(p.getX()-h.getX(),p.getZ()-h.getZ()));
+                var q=p.subtract(base);
+                var a=plan.at(q.getX(),q.getY(),q.getZ());
+                assertTrue(a!=null && a.is(net.minecraft.world.level.block.Blocks.SEA_LANTERN),k+" / "+m+" "+q);
+                assertEquals(m,Towline.station(h,k,p));
+                assertEquals(9,Towline.station(h,k,p.below()));
+            }
+            for(int n=0;n<Towline.length(k);n++){
+                var r=new SailBook.Cast(h,k,n,100);
+                assertNotEquals(0,r.mark());
+                assertNotEquals(r.last(),r.mark());
+                int time=100+SailBook.ARRIVE;
+                for(int m=-3;m<=3;m++)
+                    assertEquals(r.mark()==m,SailBook.accepts(r,h,k,m,time));
+                assertFalse(SailBook.accepts(r,h,k,r.mark(),time-1));
+                assertFalse(SailBook.accepts(r,h.above(),k,r.mark(),time+1));
+                assertFalse(SailBook.accepts(r,h,(k+1)%4,r.mark(),time));
+            }
+            var end=new SailBook.Cast(h,k,Towline.length(k),100);
+            assertFalse(SailBook.accepts(end,h,k,0,200));
+        }
+    }
+    @Test void lotaHearsItOnce(){
+        var daughter=get(SailBook.LOTA);
+        assertEquals("Lota Coil",daughter.name());
+        int flags=0;
+        assertFalse(SailBook.help(flags,-1,true));
+        for(int k=0;k<4;k++){
+            assertEquals(k,SailBook.raised(flags));
+            assertEquals(flags,SailBook.accept(flags,daughter,8));
+            flags=SailBook.accept(flags,get(k*32+14),6);
+            assertEquals(1<<k,flags&(1<<k));
+            flags|=16<<k;
+        }
+        assertTrue(SailBook.all(flags));
+        assertEquals(flags,SailBook.accept(flags,get(42),8));
+        for(int n=8;n<=9;n++){
+            int finished=SailBook.accept(flags,daughter,n);
+            assertEquals(flags|(n==8?SailBook.HIGH:SailBook.LOOSE),finished);
+            assertEquals(finished,SailBook.accept(finished,daughter,17-n));
+            assertFalse(SailBook.help(finished,43,true));
+            assertFalse(SailBook.help(finished,0,false));
+            assertFalse(SailBook.help(finished|SailBook.SLEEP,0,true));
+            assertTrue(SailBook.help(finished,42,true));
+        }
+    }
 }

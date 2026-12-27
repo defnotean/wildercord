@@ -1175,6 +1175,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FourBellsTest"]
   },
+  "one-sail": {
+    "description": "Get all four invitations. Follow the four fish, return the bow and share air with a pet.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OneSailTest"]
+  },
+  "high-sail": {
+    "description": "Keep the sail high for the long dive. Check the private shoal, a quiet day and the return.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HighSailTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

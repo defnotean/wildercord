@@ -330,6 +330,7 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         var a=PEOPLE.get(index);
         return "games/"+a.lx()+"/"+a.lz();
     }
+    static int cuff(VisitorBook book){return book.find(address(PEOPLE.size()/2+11));}
     private GamesShift role(){return resident.games;}
     private static Choice ask(String text,int to){return new Choice(Component.literal(text),to);}
     private static final Choice MORE=ask("One more thing.",0);
