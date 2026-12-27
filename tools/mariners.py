@@ -1,4 +1,4 @@
-"""The twelve enamel stops of the mariner's chart.
+"""The thirteen enamel stops of the mariner's chart.
 
 The big roundels and their hand-tuned small print share a punch.
 All paths use integer pixels at 56 x 56. No source bitmaps.
@@ -453,6 +453,121 @@ def broth(a):
     a.dot(37,27,HONEY)
     a.line(IVORY,[(11,33),(21,35),(36,35),(44,33)])
 
+def hearing(a):
+    # A folded charter in front of the gold arch over the six offices.
+    # Dark blue enamel surrounds a stepped crown, parchment and wax.
+    a.box(0,0,55,55,NIGHT)
+    a.oval(26,24,24,24,ULTRAMARINE)
+    for x in range(5,52,3):
+        for y in range(6,51,3):
+            v=(x+y-24)**2
+            c=('#3f60d8','#1736a8','#1e37b4','#25288b','#0f1a73')[min(4,v//316)]
+            a.box(x,y,x+2,y+2,c if a.r.random()<.78 else ULTRAMARINE)
+    for s in (-1,1):
+        x=28+s*18
+        a.line(HONEY,[(x-3*s,21),(x-s,19),(x+s,20),(x+2*s,23)])
+        a.dot(x-2*s,20,WHITE)
+        a.glitter(x-5*s,41,1,GOLD)
+    a.line(HONEY,[(24,9),(26,8),(28,10),(30,8),(32,9)])
+    a.dot(28,7,WHITE)
+    # The palmettes sit clear of each other at both print sizes.
+    a.panel(CHIP,[(15,17),(25,21),(28,12),(31,21),(41,17),(39,26),(17,26)])
+    a.panel(BRASS,[(15,16),(25,20),(28,11),(31,20),(41,16),(38,24),(18,24)],HONEY)
+    a.box(18,22,38,25,EMBER)
+    a.box(18,22,38,23,GOLD)
+    a.box(19,22,37,22,IVORY)
+    for x,h,k in ((16,16,3),(28,13,4),(40,16,3)):
+        a.panel(CHIP,[(x-k,h+1),(x,h-k),(x+k,h+1),(x,h+k+2)])
+        a.panel(BRASS,[(x-k,h),(x,h-k-1),(x+k,h),(x,h+k)],IVORY)
+        a.box(x-1,h,x+1,21,HONEY)
+        a.box(x,h-k,x,21,IVORY)
+        a.dot(x,h,WHITE)
+        a.dot(x+1,h+1,GOLD)
+    a.box(27,18,29,24,GOLD)
+    a.box(27,17,27,23,IVORY)
+    a.dot(28,22,WHITE)
+    # Two pointed tongues under a seal, with the inner corners cut back.
+    for s in (-1,1):
+        x=28+s*4
+        a.panel(ROSE,[(x-3,33),(x+3,33),(x+4+2*s,47),(x+s*2,44),(x-4+2*s,47)],GOLD)
+        a.line(VERMILION,[(x,36),(x+s*2,43)],4)
+        a.line('#ff6455',[(x-2*s,40),(x-s,43)])
+    # Curl the parchment out, then back under the mouth of the roll.
+    a.box(11,30,45,38,CHIP)
+    a.panel('#cc8441',[(9,26),(21,28),(35,28),(46,26),(46,37),(35,38),(21,38),(9,37)])
+    a.panel('#ffd392',[(9,25),(21,27),(35,27),(46,25),(46,35),(35,37),(21,37),(9,35)])
+    a.line(IVORY,[(10,26),(21,28),(35,28),(45,26)],3)
+    a.box(13,30,42,33,'#ffeabb')
+    for x,s in ((11,1),(45,-1)):
+        a.oval(x,35,4,4,CHIP)
+        a.box(x-3,26,x+3,34,'#ffce8c')
+        a.oval(x,26,3,2,IVORY)
+        a.oval(x,35,3,3,'#efac6d')
+        a.oval(x,35,2,2,EMBER)
+        a.dot(x,36,RUSSET)
+        a.box(x-1,26,x,32,IVORY)
+        a.line(WHITE,[(x-s*2,31),(x-s*2,26),(x,25)])
+        a.line('#bc6d2e',[(x+s*3,27),(x+s*3,33)])
+        a.line('#d69752',[(x+s*4,34),(x+s*9,35)])
+        a.line(WHITE,[(x+s*4,27),(x+s*8,28)])
+    a.oval(28,34,8,8,PEN)
+    a.oval(28,33,7,7,VERMILION,COAL)
+    a.oval(28,33,5,5,COAL,'#fc4543')
+    a.line('#ff7257',[(22,32),(23,30),(26,27),(30,27)])
+    a.glitter(28,33,3,VERMILION)
+    a.box(26,32,30,32,'#ff775d')
+    a.box(27,30,27,35,'#ff7053')
+    a.dot(27,32,IVORY)
+    a.dot(25,28,PETAL)
+    a.dot(31,39,CORAL)
+
+
+def small_hearing(a):
+    # Redraw both scroll ends and leave one full dark pixel between
+    # the crown and the wax even on a 28-pixel tray.
+    a.oval(14,14,12,12,ULTRAMARINE)
+    a.oval(11,12,9,8,'#1633bc')
+    a.box(9,9,18,11,EMBER)
+    a.box(10,9,17,10,BRASS)
+    a.box(9,10,18,10,IVORY)
+    a.box(10,11,17,11,GOLD)
+    for x,y in ((9,8),(14,6),(18,8)):
+        a.box(x,y,x+1,10,EMBER)
+        a.dot(x,y+2,IVORY)
+        a.glitter(x,y,1,HONEY)
+        a.box(x,y,x,10,BRASS)
+        a.dot(x,y,WHITE)
+        a.dot(x,y+1,IVORY)
+    a.box(6,14,21,18,'#efb564')
+    a.box(7,18,20,18,EMBER)
+    a.box(6,14,21,16,'#ffe2ae')
+    for x in (6,21):
+        a.box(x-1,13,x+1,17,IVORY)
+        a.oval(x,17,1,1,RUSSET)
+        a.dot(x,16,WHITE)
+        a.dot(x,17,CHIP)
+    for x in (11,17):
+        a.box(x-1,18,x+1,22,BRASS)
+        a.box(x-1,18,x+1,21,VERMILION)
+        a.dot(x,22,ULTRAMARINE)
+        a.dot(x,21,ROSE)
+    a.oval(14,16,4,4,COAL)
+    a.oval(14,16,3,3,VERMILION)
+    a.oval(14,16,2,2,COAL)
+    a.box(13,16,15,16,'#ff6149')
+    a.box(14,15,14,17,'#ff6149')
+    a.dot(13,14,PETAL)
+    a.dot(13,13,IVORY)
+    a.dot(8,20,HONEY)
+    a.dot(19,20,HONEY)
+    a.dot(10,17,IVORY)
+    a.dot(8,13,WHITE)
+    a.dot(19,13,WHITE)
+    a.dot(13,10,IVORY)
+    a.dot(9,9,IVORY)
+    a.dot(18,9,IVORY)
+
+
 def die(art,i):
     a=Print(56,56,940+i)
     art(a)
@@ -530,15 +645,17 @@ def badge(source,i):
         a.line(IVORY,[(7,17),(12,18),(19,17)])
         a.box(18,14,19,14,BRASS)
         a.dot(19,13,IVORY)
+    if i==12:
+        small_hearing(a)
     rim(a,28)
     return a.im
 
 
 def tray():
-    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth]
-    sheet=Image.new('RGBA',(224,252))
+    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing]
+    sheet=Image.new('RGBA',(224,336))
     for i,art in enumerate(arts):
         b=die(art,i)
         sheet.paste(b,((i%4)*56,(i//4)*56))
-        sheet.paste(badge(b,i),((i%4)*28,168+(i//4)*28))
+        sheet.paste(badge(b,i),((i%4)*28,224+(i//4)*28))
     return sheet

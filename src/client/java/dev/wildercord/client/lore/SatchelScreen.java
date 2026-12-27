@@ -1,7 +1,9 @@
 package dev.wildercord.client.lore;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.wildercord.Wildercord;
+import dev.wildercord.client.oathhold.ChartMedals;
+import dev.wildercord.world.sites.oathhold.CourtRoll;
+import dev.wildercord.world.sites.oathhold.Petition;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
 import dev.wildercord.lore.RoadLetters;
@@ -19,9 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -43,9 +43,8 @@ public final class SatchelScreen extends Screen {
     private Keepsake equipped;
     private Button action;
     private int overflow;
-    private static final Identifier MEDALS=Wildercord.id("textures/gui/city_medals.png");
     private Button flip;
-    private final Button[] slips=new Button[3];
+    private final Button[] slips=new Button[4];
     private List<Pin> roads=List.of();
     private List<Card> tickets=List.of();
     private boolean showingRoads;
@@ -53,7 +52,7 @@ public final class SatchelScreen extends Screen {
     private ItemStack payment=ItemStack.EMPTY;
     private Component share=Component.empty();
     private int displayed=-1;
-    private long roadRecord;
+    private long roadRecord,ink;
     private Pin request;
     private long deadline;
 
@@ -181,12 +180,14 @@ public final class SatchelScreen extends Screen {
 
     private void roads(){
         if(flip==null)return;
-        if(displayed==selected && record==roadRecord){
+        long grants=CourtRoll.of(minecraft.player).ink();
+        if(displayed==selected && record==roadRecord && grants==ink){
             if(disabled!=waiting())lockTickets();
             return;
         }
         displayed=selected;
         roadRecord=record;
+        ink=grants;
         request=null;
         flip.setMessage(text(showingRoads?"roads_back":"roads"));
         if(!showingRoads){
@@ -202,7 +203,7 @@ public final class SatchelScreen extends Screen {
             share=text("roads_share",fee.count(),payment.getHoverName());
         }else payment=ItemStack.EMPTY;
         int last=bottom-40,floor=top+51;
-        int stride=Math.clamp((last-floor)/roads.size(),24,61);
+        int stride=Math.clamp((last-floor)/roads.size(),18,61);
         for(int i=0;i<slips.length;i++){
             var slip=slips[i];
             slip.visible=i<roads.size();
@@ -244,6 +245,13 @@ public final class SatchelScreen extends Screen {
                 yield new Card(Component.literal(f.name),text("roads_duel",f.colour().toLowerCase(java.util.Locale.ROOT)),
                     text("roads_coach"));
             }
+            case COURT -> {
+                var q=Petition.ALL.get(pin.stop());
+                var roll=CourtRoll.of(minecraft.player);
+                String prompt=roll.filed(q)?"roads_sealed":roll.delivered(q)?"roads_replied":
+                    roll.offered(q)?"roads_sign":"roads_hear";
+                yield new Card(Component.literal(q.title),text("roads_court",q.road.sign),text(prompt));
+            }
             case BRASS -> new Card(text("roads_wings"),text("roads_maker"),
                 text(found?"roads_fly":"roads_answer"));
             default -> throw new IllegalStateException("No satchel route "+pin);
@@ -269,13 +277,19 @@ public final class SatchelScreen extends Screen {
         pose.translate(x+5,y+(h-size)/2);
         if(size>28){
             pose.scale(size/56F,size/56F);
-            g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,0,0,k%4*56,k/4*56,56,56,224,252);
+            ChartMedals.print(g,k,0,0,true);
         }else{
             pose.scale(size/28F,size/28F);
-            g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,0,0,k%4*28,168+k/4*28,28,28,224,252);
+            ChartMedals.print(g,k,0,0,false);
         }
         pose.popMatrix();
         int start=x+size+10,room=w-size-17;
+        if(h<31){
+            line(g,card.name(),start,y+3,lit?0xfffff6cf:BRASS,room-11);
+            if(h>=22)line(g,card.prompt(),start,y+h-11,MINT,room);
+            g.text(font,Integer.toString(1+i),x+w-11,y+3,BRASS,false);
+            return;
+        }
         int line=h>=46?13:10;
         int at=y+(h-8)/2;
         line(g,card.name(),start,at-line,lit?0xfffff6cf:BRASS,room-11);
@@ -318,7 +332,7 @@ public final class SatchelScreen extends Screen {
 
     @Override public boolean keyPressed(KeyEvent event){
         if(LoreJournalClient.mapping().matches(event)){onClose();return true;}
-        if(showingRoads && event.key()>=InputConstants.KEY_1 && event.key()<=InputConstants.KEY_3){
+        if(showingRoads && event.key()>=InputConstants.KEY_1 && event.key()<=InputConstants.KEY_4){
             lookUp(event.key()-InputConstants.KEY_1);
             return true;
         }

@@ -58,7 +58,6 @@ final class LetterLights {
     static void submit(LevelRenderContext c,Minecraft mc,BlockPos h,Identifier atlas){
         float f=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         double t=mc.level.getGameTime()+f;
-        Swallow.submit(c,mc,atlas,t);
         var cam=c.levelState().cameraRenderState;
         var base=h.offset(LampBook.DESK);
         double x=base.getX()+.5,y=base.getY()-1,z=base.getZ()+.5;

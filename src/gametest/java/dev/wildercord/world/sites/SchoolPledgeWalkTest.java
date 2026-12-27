@@ -5,6 +5,7 @@ import dev.wildercord.api.AuraApi;
 import dev.wildercord.aura.TechniqueRules;
 import dev.wildercord.aura.world.*;
 import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.oathhold.MarinerScreen;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.world.sites.masters.SchoolCourtPiece;
 import dev.wildercord.world.sites.oathhold.*;
@@ -134,6 +135,55 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
         picture(p+"_sealed_choice");
         server(()->check(trust()==bond+12 && (p!=FALLS || pantry().fish()==stock.fish()+4),"no duplicates"));
         closePage();picture(p+"_cloth");
+        if(p==KILN)homeward();
+    }
+
+    private void tap(int key){
+        client.getInput().pressKey(key);
+        try{client.waitTicks(2);}finally{client.getInput().releaseKey(key);}
+        client.waitTicks(6);
+    }
+
+    private void chart(){
+        client.runOnClient(mc->mc.player.connection.sendCommand("adventurer register map"));
+        client.waitForScreen(MarinerScreen.class);
+        client.waitTicks(6);
+    }
+
+    private void homeward(){
+        client.waitFor(mc->CourtMap.read(mc.player).palace().isPresent(),96);
+        chart();tap(InputConstants.KEY_UP);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof MarinerScreen m && m.route()==MarinerRoute.COURT &&
+            m.moving() && m.stopIndex()==CourtMap.DESK),"signed reply points to clerk");
+        picture("return_to_town");tap(InputConstants.KEY_M);
+        var home=new BlockPos(0,169,0);
+        var desk=home.offset(MarinerRoute.COURT.stop(CourtMap.DESK,0).local());
+        client.waitFor(mc->LanternRegister.guide(mc.player)!=null && LanternRegister.guide(mc.player).at().equals(desk),97);
+        // An unknown campus cannot disturb the current destination.
+        client.runOnClient(mc->mc.player.connection.sendCommand("adventurer register map court 7 school"));
+        client.waitTicks(18);
+        server(()->check(LanternRegister.guide(user()).at().equals(desk),"lost the return address"));
+    }
+
+    private void goBack(){
+        // Shift to the first arch in the court, turn its ticket over
+        // and deliberately put the previous city mark away.
+        server(()->{
+            user().setGameMode(GameType.SURVIVAL);
+            user().teleportTo(level,.5,186,-74,Set.of(),180,0,false);
+            user().resetFallDistance();
+            user().setDeltaMovement(Vec3.ZERO);
+        });
+        client.waitTicks(12);
+        chart();
+        int n=client.computeOnClient(mc->((MarinerScreen)mc.gui.screen()).stopIndex());
+        for(int i=0;i<n;i++)tap(InputConstants.KEY_LEFT);
+        picture("left_grip");tap(InputConstants.KEY_K);picture("back_to_a_friend");
+        tap(InputConstants.KEY_M);
+        var chosen=new MarinerChart.Pin(MarinerRoute.COURT,0,true);
+        var gate=gates.get(KILN);
+        client.waitFor(mc->chosen.equals(MarinerChart.pin(LanternRegister.letters(mc.player))) &&
+            LanternRegister.guide(mc.player)!=null && LanternRegister.guide(mc.player).at().equals(gate),124);
     }
 
     private void file(){
@@ -162,6 +212,8 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
     private void gather(Petition p){
         travel(p,false);
         greet();show();picture(p+"_again");
+        if(p==KILN)world.getServer().waitFor(s->LanternRegister.guide(user())!=null &&
+            LanternRegister.guide(user()).at().equals(leader().blockPosition()),69);
         server(()->{
             bond=trust();
             day=Friendship.day(leader());
@@ -257,7 +309,7 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
         view("stairs",0,19.23,-57,0,21.5,-79);
         listen(KILN,true);listen(FALLS,false);
         sign(KILN);sign(FALLS);file();
-        gather(KILN);gather(FALLS);
+        goBack();gather(KILN);gather(FALLS);
         prizes();
     }
     @Override protected void afterClose(TestWorldSave save){
@@ -267,6 +319,10 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
                 level=s.overworld();
                 var b=CourtRoll.of(user());
                 check(b.available()==0 && b.scrolls()==2,"spending");
+                check(new MarinerChart.Pin(MarinerRoute.COURT,0,true).equals(
+                    MarinerChart.pin(LanternRegister.letters(user()))),"campus pin after reopening");
+                var route=CourtMap.read(user());
+                check(route.palace().orElseThrow().equals(new BlockPos(0,169,0)) && route.friends().size()==2,"two return addresses");
                 for(var p:new Petition[]{KILN,FALLS}){
                     var host=b.host(p);
                     check(host.who().equals(friends.get(p)) && host.gate().equals(gates.get(p)) && host.day()==day,"signatory "+p);

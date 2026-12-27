@@ -144,12 +144,19 @@ public final class LanternRegister {
     static int point(ServerPlayer p,MarinerChart.Pin pin){
         var h=home(p);
         var e=pin.place(pin.route().ink(p,h));
+        var at=pin.route()==MarinerRoute.COURT?CourtMap.destination(p,pin,h):h==null?null:h.offset(e.local());
+        if(pin.school() && at==null){
+            say(p,"Get to know someone at that school first. At 8 bond the swallow can remember the way.");
+            return 0;
+        }
         p.setAttached(Data.LETTERS,pin.push(letters(p)));
-        say(p,pin.route().title+"   ·   "+e.name()+"   ·   "+e.hint());
-        var at=h==null?null:h.offset(e.local());
+        if(pin.school()){
+            var friend=CourtMap.read(p).address(CourtRoll.of(p),pin.stop());
+            say(p,e.name()+"   ·   Find "+friend.name()+" at "+Petition.ALL.get(pin.stop()).road.title+".");
+        }else say(p,pin.route().title+"   ·   "+e.name()+"   ·   "+e.hint());
         say(p,(at==null?"The swallow will meet you in Oathhold.":at.toShortString())+
             "   ·   /adventurer register map   ·   /adventurer register clear");
-        set(p,at==null?null:new Bird(pin.bird(),at));
+        set(p,at==null || p.level().dimension()!=Level.OVERWORLD?null:new Bird(pin.bird(),at));
         return 1;
     }
 
@@ -197,7 +204,13 @@ public final class LanternRegister {
             set(p,null);return;
         }
         var v=Playbill.watching(p);
-        if(v==null){set(p,null);return;}
+        if(v==null){
+            // A personal address can be followed across the Overworld.
+            // The city's fair wind stays within its usual bounds.
+            var gate=chart!=null && chart.route()==MarinerRoute.COURT?CourtMap.destination(p,chart,null):null;
+            set(p,gate==null?null:new Bird(chart.bird(),gate));
+            return;
+        }
         var h=v.origin();
         if((b&SEEN)==0 && p.tickCount>=35 && p.getY()>=h.getY()-8){
             b|=SEEN;
@@ -205,7 +218,10 @@ public final class LanternRegister {
             p.sendSystemMessage(Component.literal("Welcome to Oathhold. Ten windows, ten people waiting for an answer. ")
                 .withStyle(ChatFormatting.YELLOW).append(invite()).append("   /adventurer register"));
         }
-        if(chart!=null){
+        if(chart!=null && chart.route()==MarinerRoute.COURT){
+            var dest=CourtMap.destination(p,chart,h);
+            set(p,dest==null?null:new Bird(chart.bird(),dest));
+        }else if(chart!=null){
             var next=chart.place(chart.route().ink(p,h));
             set(p,new Bird(chart.bird(),h.offset(next.local())));
         }else{

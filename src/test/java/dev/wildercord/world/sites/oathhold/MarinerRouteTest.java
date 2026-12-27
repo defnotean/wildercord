@@ -16,11 +16,11 @@ class MarinerRouteTest {
         Bootstrap.bootStrap();
     }
 
-    @Test void twelveCoinsLeadTo129DifferentAddresses(){
+    @Test void thirteenCoinsLeadTo139DifferentAddresses(){
         var codes=new HashSet<Integer>();
         var keys=new HashSet<String>();
         var addresses=new HashSet<BlockPos>();
-        assertEquals(12,ALL.size());
+        assertEquals(13,ALL.size());
         for(var r:ALL){
             assertTrue(keys.add(r.key));
             assertTrue(codes.add(r.code));
@@ -40,7 +40,7 @@ class MarinerRouteTest {
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(-1,0));
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(r.size,0));
         }
-        assertEquals(129,addresses.size());
+        assertEquals(139,addresses.size());
     }
     @Test void chartAndRegisterShareOneBirdAndKeepTheLettersAndWind(){
         for(int sent=0;sent<=SENT;sent++){
@@ -66,6 +66,25 @@ class MarinerRouteTest {
         assertThrows(IllegalArgumentException.class,()->new MarinerChart.Pin(SAND,-2));
         assertThrows(IllegalArgumentException.class,()->new MarinerChart.Pin(SAND,16));
     }
+    @Test void pinsOnTheReverseAreReservedForTheEightSchools(){
+        for(int i=0;i<8;i++){
+            var pin=new MarinerChart.Pin(COURT,i,true);
+            assertEquals("map court "+(i+1)+" school",pin.command());
+            int flags=turn(732);
+            assertEquals(flags,mark(pin.push(flags),-1));
+            assertEquals(pin,MarinerChart.pin(pin.push(flags)));
+            var prior=new MarinerChart.Pin(SAND,i);
+            assertEquals(prior,MarinerChart.pin(prior.push(pin.push(flags))));
+            assertNull(MarinerChart.pin(prior.push(0)|(1<<25)));
+            assertNull(MarinerChart.pin(mark(pin.push(flags),1)));
+        }
+        assertThrows(IllegalArgumentException.class,()->new MarinerChart.Pin(COURT,-1,true));
+        assertThrows(IllegalArgumentException.class,()->new MarinerChart.Pin(COURT,8,true));
+        assertThrows(IllegalArgumentException.class,()->new MarinerChart.Pin(BRASS,0,true));
+        assertNull(MarinerChart.pin((1<<25)|(COURT.code<<16)));
+        assertNull(MarinerChart.pin((1<<25)|(COURT.code<<16)|(10<<20)));
+    }
+
     @Test void diveEitherBankFirstWithoutSkippingAnUncollectedPiece(){
         assertEquals(1,CHAIN.suggest(0));
         for(int s:new int[]{-1,1}){

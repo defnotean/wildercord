@@ -177,6 +177,10 @@ public final class SatchelTest extends BuildingGallery {
         key(InputConstants.KEY_3);
         checkChart(MarinerRoute.BRASS,0,true);
         backTo(IRON);
+        key(InputConstants.KEY_4);
+        checkChart(MarinerRoute.COURT,2,false);
+        picture("routes_hearing");
+        backTo(IRON);
         pick(COLLAR);
         picture("routes_mojito");
         // Repeated clicks in the left page browse without packing.
@@ -188,7 +192,7 @@ public final class SatchelTest extends BuildingGallery {
             check(mark.equals(MarinerChart.pin(LanternRegister.letters(user()))),"preview overwrote a mark");
             check(Postbag.record(user())==saved && Postbag.held(Postbag.find(user()))==packed,"ticket consumed a gift");
         });
-        System.out.println("POST marked Pearl Hart, inspected Kestrel Row, Three Circles and Two in Brass without disturbing the bird");
+        System.out.println("POST marked Pearl Hart, inspected Kestrel Row, Three Circles, Two in Brass and the court without disturbing the bird");
     }
 
     private static boolean hasRoad(ServerPlayer p){

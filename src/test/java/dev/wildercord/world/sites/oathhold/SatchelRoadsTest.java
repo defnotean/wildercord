@@ -19,13 +19,13 @@ class SatchelRoadsTest {
     }
 
     @Test void everyPocketHasAPrintedAddress(){
-        int count=0,walks=0,ships=0,blades=0,wings=0;
+        int count=0,walks=0,ships=0,blades=0,wings=0,arches=0;
         var streets=new HashSet<GardenStreet>();
         assertEquals(List.of(new Pin(VOYAGES,-1)),SatchelRoads.forGift(Keepsake.SATCHEL));
         for(var gift:Keepsake.values()){
             if(gift==Keepsake.SATCHEL)continue;
             var row=SatchelRoads.forGift(gift);
-            assertTrue(!row.isEmpty() && row.size()<=3,gift.id);
+            assertTrue(!row.isEmpty() && row.size()<=4,gift.id);
             assertEquals(1,row.stream().filter(p->p.route()==GARDENS).count());
             assertEquals(row.size(),new HashSet<>(row).size());
             for(var pin:row){
@@ -53,6 +53,13 @@ class SatchelRoadsTest {
                         assertTrue(pin.place(0).name().startsWith(f.name));
                         assertTrue(row.contains(new Pin(BRASS,-1)));
                     }
+                    case COURT -> {
+                        arches++;
+                        var hearing=Petition.ALL.get(pin.stop());
+                        assertTrue(hearing.road.tokens.subList(0,2).contains(gift));
+                        assertTrue(gift.source.startsWith("master_"));
+                        assertTrue(hearing.title.equals(pin.place(0).name()));
+                    }
                     case BRASS -> {
                         wings++;
                         assertTrue(gift.source.startsWith("master_"));
@@ -64,7 +71,8 @@ class SatchelRoadsTest {
                 }
             }
         }
-        assertEquals(86,count);
+        assertEquals(102,count);
+        assertEquals(16,arches);
         assertEquals(47,walks);
         assertEquals(8,streets.size());
         assertEquals(7,ships);
@@ -91,7 +99,7 @@ class SatchelRoadsTest {
         assertEquals("map gardens 6",seed.command());
         assertEquals("The little boat",SatchelRoads.forGift(Keepsake.BELL).getFirst().place(0).name());
         assertEquals("map voyages 5",SatchelRoads.forGift(Keepsake.COLLAR).getFirst().command());
-        assertEquals(List.of(new Pin(GARDENS,3),new Pin(SAND,11),new Pin(BRASS,-1)),
+        assertEquals(List.of(new Pin(GARDENS,3),new Pin(SAND,11),new Pin(BRASS,-1),new Pin(COURT,2)),
             SatchelRoads.forGift(Keepsake.IRON));
     }
 }

@@ -34,6 +34,7 @@ public record SectVoice(SectMember student) implements Speaker {
 
     @Override public void listen(ServerPlayer player,boolean first,boolean finished){
         student.speak(player,first,finished);
+        if(student.resident())dev.wildercord.world.sites.oathhold.CourtMap.visit(player,student);
         if(first && student.resident())dev.wildercord.lore.KeepsakePowers.remember(player,student.blockPosition());
     }
 

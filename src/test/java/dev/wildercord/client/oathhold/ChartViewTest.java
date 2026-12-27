@@ -49,4 +49,14 @@ class ChartViewTest {
             assertEquals(ChartView.CITY,v.zoom(-10,x,z));
         }
     }
+
+    @Test void thereIsAClearClickForEveryCoin(){
+        for(var r:MarinerRoute.ALL){
+            int i=r.ordinal();
+            int x=ChartMedals.x(i),y=ChartMedals.y(i),w=ChartMedals.radius(i);
+            assertTrue(x-w>=291 && x+w<=516 && y-w>=196 && y+w<268);
+            for(int j=0;j<i;j++)assertTrue(abs(x-ChartMedals.x(j))>w+ChartMedals.radius(j)
+                || abs(y-ChartMedals.y(j))>w+ChartMedals.radius(j));
+        }
+    }
 }

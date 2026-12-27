@@ -13,7 +13,7 @@ public final class SatchelRoads {
 
     public static List<Pin> forGift(Keepsake gift){
         if(gift==Keepsake.SATCHEL)return List.of(new Pin(VOYAGES,-1));
-        var choices=new ArrayList<Pin>(3);
+        var choices=new ArrayList<Pin>(4);
         for(var boat:Manifest.ALL)if(boat.proof==gift)choices.add(new Pin(VOYAGES,boat.ordinal()));
         for(var street:GardenStreet.ALL)if(street.road.tokens.contains(gift))
             // The chart follows walking order. A seed record uses road.slot instead.
@@ -21,6 +21,7 @@ public final class SatchelRoads {
         for(var fighter:SandFighter.ALL)if(gift.source.equals("master_"+fighter.school())){
             choices.add(new Pin(SAND,fighter.ordinal()));
             choices.add(new Pin(BRASS,-1));
+            choices.add(new Pin(COURT,Petition.forSchool(fighter.school()).road.slot));
         }
         return List.copyOf(choices);
     }

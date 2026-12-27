@@ -27,6 +27,7 @@ public final class FairEvening {
         if(level.dimension()!=Level.OVERWORLD)return;
         TravellingWings.submit(context,mc,MAT);
         Firelight.submit(context,mc);
+        Swallow.submit(context,mc,MAT,level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         var play=Playbill.watching(mc.player);
         if(play==null)return;
         var camera=context.levelState().cameraRenderState;

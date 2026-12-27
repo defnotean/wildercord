@@ -133,4 +133,39 @@ final class CourtRollTest {
             }
         }
     }
+
+    @Test void theMapRemembersAFriendButNeverMovesASignature(){
+        var old=new CourtMap(java.util.Optional.of(new BlockPos(-2043,110,305)),java.util.List.of());
+        var notes=CourtRoll.EMPTY;
+        var map=old;
+        int n=0;
+        for(var p:Petition.ALL){
+            var a=school(p,true);
+            var b=school(p,false);
+            map=map.meet(a);
+            assertSame(map,map.meet(a));
+            assertEquals(a,map.address(notes,n));
+            assertEquals(n,CourtMap.suggest(notes.ink()));
+            notes=notes.hear(p,false);
+            assertTrue(CourtMap.stop(n,notes.ink()).hint().contains(p.lesson.name()));
+            notes=notes.hear(p,true).pledge(p,false);
+            assertTrue(CourtMap.stop(n,notes.ink()).hint().contains(p.kitchen.request()));
+            assertTrue(CourtMap.stop(n,notes.ink()).hint().length()<=165);
+            notes=notes.give(p,b);
+            assertEquals(CourtMap.DESK,CourtMap.suggest(notes.ink()));
+            assertEquals(b,map.address(notes,n));
+            notes=notes.file(p);
+            assertTrue(CourtMap.stop(n,notes.ink()).done());
+            assertEquals(p.title,CourtMap.stop(n,notes.ink()).name());
+            assertEquals(b,map.meet(a).address(notes,n));
+            n++;
+        }
+        assertTrue(old.friends().isEmpty());
+        assertEquals(8,map.friends().size());
+        assertEquals(8,map.meet(school(Petition.SKY,false)).friends().size());
+        assertTrue(CourtMap.stop(CourtMap.DESK,notes.ink()).done());
+        assertNull(map.address(notes,CourtMap.DESK));
+        var raw=CourtMap.CODEC.encodeStart(JsonOps.INSTANCE,map).getOrThrow();
+        assertEquals(map,CourtMap.CODEC.parse(JsonOps.INSTANCE,raw).getOrThrow());
+    }
 }

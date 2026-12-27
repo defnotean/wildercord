@@ -133,6 +133,10 @@ public final class MarinerChartTest extends ANewDay {
             verify(r,r.suggest(0),1,true);
             picture("plate_"+r.key);
         }
+        tap(KEY_K);
+        verify(COURT,0,1,true); // No known address yet.
+        tap(KEY_DOWN);verify(VOYAGES,0,1,true);
+        tap(KEY_UP);verify(COURT,0,1,true);
         click(SAND.title);
         click("Zoom in");
         tap(KEY_EQUALS);
@@ -176,7 +180,7 @@ public final class MarinerChartTest extends ANewDay {
         picture("page_at_sea");
         tap(KEY_M);
         bird(CHAIN,2,new BlockPos(900,-6,-91));
-        System.out.println("MARINER all twelve subjects, 16x fighter detail, loan moved the swallow, pinned the inkwell");
+        System.out.println("MARINER all thirteen subjects, 16x fighter detail, loan moved the swallow, pinned the inkwell");
     }
 
     @Override protected void afterClose(TestWorldSave save){

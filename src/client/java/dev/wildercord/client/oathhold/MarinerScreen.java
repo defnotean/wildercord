@@ -3,6 +3,9 @@ package dev.wildercord.client.oathhold;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.Wildercord;
 import dev.wildercord.client.lore.SatchelScreen;
+import dev.wildercord.world.sites.oathhold.CourtMap;
+import dev.wildercord.world.sites.oathhold.CourtRoll;
+import dev.wildercord.world.sites.oathhold.Petition;
 import dev.wildercord.world.sites.oathhold.MarinerChart;
 import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
 import dev.wildercord.world.sites.oathhold.MarinerRoute;
@@ -27,13 +30,15 @@ public final class MarinerScreen extends Screen {
     private static final int WIDTH=528,HEIGHT=304,MAP_X=14,MAP_Y=16;
     private static final int GOLD=0xffffdb6c,MILK=0xfffff6cf,WHITE=0xffffffff,AQUA=0xff8cf6ed,
         INK=0xff27122a,RED=0xff921934,NAVY=0xff0e4073,PINE=0xff006050;
-    private static final Identifier FRAME=texture("case"),PINS=texture("pins"),MEDALS=texture("medals"),
+    private static final Identifier FRAME=texture("case"),PINS=texture("pins"),
         CITY=texture("plan"),STREET=texture("detail");
     private final MarinerChart page;
     private final Pin marked;
     private final SatchelScreen source;
     private final Button[] medals=new Button[MarinerRoute.ALL.size()];
-    private Button previous,next,track,letters,out,in,centre,close;
+    private Button previous,next,track,letters,out,in,centre,close,reverse;
+    private boolean school;
+    private CourtRoll.Host friend;
     private MarinerRoute route;
     private Stop[] stops;
     private int index,age,left,top;
@@ -84,13 +89,20 @@ public final class MarinerScreen extends Screen {
     public int zoom(){return view.scale();}
     public Stop stop(){return stops[index];}
     public boolean moving(){return moving;}
-    private Pin selected(){return new Pin(route,moving?-1:index);}
+    private Pin selected(){return new Pin(route,moving?-1:index,school);}
+    private void turn(){
+        if(friend==null)return;
+        school=!school;
+        moving=false;
+        names();
+    }
     private void setRoute(Pin pick){
         route=pick.route();
         long ink=page.ink(route);
         stops=IntStream.range(0,route.size).mapToObj(i->route.stop(i,ink)).toArray(Stop[]::new);
         index=pick.index(ink);
         moving=pick.stop()<0;
+        school=pick.school();
     }
     private void send(String action){
         if(minecraft.player!=null)minecraft.player.connection.sendCommand("adventurer register"+action);
@@ -115,11 +127,13 @@ public final class MarinerScreen extends Screen {
         drag=null;
         for(var r:MarinerRoute.ALL){
             int i=r.ordinal();
-            medals[i]=key(294+i%6*37,197+i/6*36,33,33,r.title,()->choose(i));
+            int dim=ChartMedals.radius(i);
+            medals[i]=key(ChartMedals.x(i)-dim,ChartMedals.y(i)-dim,dim*2+1,dim*2+1,r.title,()->choose(i));
         }
         previous=key(298,169,64,19,"Previous stop",()->step(index-1));
         next=key(444,169,64,19,"Next stop",()->step(index+1));
         track=key(371,169,64,19,"Mark",this::pin);
+        reverse=key(296,272,81,19,"School",this::turn);
         letters=key(430,272,81,19,"Letters",()->send(""));
         out=key(122,276,22,19,"Zoom out",()->adjust(-1));
         in=key(241,276,22,19,"Zoom in",()->adjust(1));
@@ -127,9 +141,21 @@ public final class MarinerScreen extends Screen {
         close=key(494,13,22,19,"Close",this::onClose);
         names();
     }
+    private String printedName(){return school?friend.name():stop().name();}
+    private String instructions(){
+        if(!school)return stop().hint();
+        var q=Petition.ALL.get(index);
+        String tail=CourtRoll.of(minecraft.player).filed(q)?"Ask them to gather the class.":
+            CourtRoll.of(minecraft.player).offered(q)?"Show the cloth when you ask about the school.":"Visit the hearing for a grant.";
+        return "The swallow can take you to "+q.road.title+". "+tail+" The map shows the arch in town.";
+    }
     private void names(){
+        friend=route==MarinerRoute.COURT?CourtMap.read(minecraft.player).address(CourtRoll.of(minecraft.player),index):null;
+        if(friend==null)school=false;
+        reverse.active=reverse.visible=friend!=null;
+        if(friend!=null)reverse.setMessage(Component.literal(school?"Hearing · K":"School · K. "+friend.name()));
         String tip=selected().equals(marked)?"Unmark":moving?"Follow":"Mark";
-        track.setMessage(Component.literal(tip+". "+stop().name()+". "+stop().hint()));
+        track.setMessage(Component.literal(tip+". "+printedName()+". "+instructions()));
         centre.setMessage(Component.literal(page.here()?"Find me":"Centre stop"));
     }
     private void focus(){
@@ -145,6 +171,7 @@ public final class MarinerScreen extends Screen {
     }
     private void step(int n){
         moving=false;
+        school=false;
         index=floorMod(n,stops.length);
         focus();
     }
@@ -228,6 +255,7 @@ public final class MarinerScreen extends Screen {
             case InputConstants.KEY_UP -> choose(route.ordinal()-1);
             case InputConstants.KEY_DOWN -> choose(route.ordinal()+1);
             case InputConstants.KEY_M -> pin();
+            case InputConstants.KEY_K -> turn();
             case InputConstants.KEY_F -> choose(route.ordinal());
             case InputConstants.KEY_R -> send("");
             case InputConstants.KEY_C -> locate();
@@ -312,16 +340,16 @@ public final class MarinerScreen extends Screen {
     }
     private void page(GuiGraphicsExtractor g,double mx,double my){
         int k=route.ordinal();
-        g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,297,17,(k%4)*56,(k/4)*56,56,56,224,252);
+        ChartMedals.print(g,k,297,17,true);
         label(g,"Oathhold",422,16,115,GOLD,1);
         label(g,route.title,429,36,145,MILK,1.21F);
-        String tag=stop().done()?"Done":moving?"Next":"Stop";
+        String tag=school?"Friend":stop().done()?"Done":moving?"Next":"Stop";
         label(g,tag+"  "+(index+1)+" / "+stops.length,429,61,144,AQUA,1);
-        label(g,stop().name(),402,86,178,stop().done()?PINE:RED,1.09F);
-        var lines=font.split(Component.literal(stop().hint()),196);
+        label(g,printedName(),402,86,178,stop().done()?PINE:RED,1.09F);
+        var lines=font.split(Component.literal(instructions()),196);
         float factor=1;
         if(lines.size()>4){
-            lines=font.split(Component.literal(stop().hint()),219);
+            lines=font.split(Component.literal(instructions()),219);
             factor=.89F;
         }
         factor=min(factor,45F/max(1,lines.size()*10));
@@ -332,25 +360,35 @@ public final class MarinerScreen extends Screen {
         for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),0,10*i,INK,false);
         pose.popMatrix();
         String text="The swallow will meet you in town";
-        if(page.here() && minecraft.player!=null){
-            var target=page.home().offset(stop().local());
+        var city=page.here()?page.home():route==MarinerRoute.COURT?CourtMap.read(minecraft.player).palace().orElse(null):null;
+        boolean toSchool=school || moving && friend!=null && CourtRoll.of(minecraft.player).offered(Petition.ALL.get(index))
+            && !CourtRoll.of(minecraft.player).delivered(Petition.ALL.get(index));
+        if((toSchool || city!=null) && minecraft.player!=null){
+            var target=toSchool?friend.gate():city.offset(stop().local());
             var d=target.subtract(minecraft.player.blockPosition());
             long dist=round(hypot(d.getX(),d.getZ()));
             String dir=dist<3?"Here":Whereabouts.heading(d.getX(),d.getZ())+" "+dist;
-            text=dir+"   ·   "+target.toShortString();
+            text=(toSchool?"School   ·   ":"")+dir+"   ·   "+target.toShortString();
         }
         label(g,text,403,155,195,NAVY,1);
         plateKey(g,previous,"< Prev",298,169,0,64);
         plateKey(g,track,selected().equals(marked)?"Unmark":moving?"Follow":"Mark",371,169,0,64);
         plateKey(g,next,"Next >",444,169,0,64);
         for(int i=0;i<medals.length;i++){
-            int x=310+i%6*37,y=213+i/6*36;
+            int x=ChartMedals.x(i),y=ChartMedals.y(i);
             boolean lit=medals[i].isHoveredOrFocused();
-            if(i==k || lit)plate(g,x-18,y-18,0,i==k?42:80,37,37);
-            g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,x-14,y-14,(i%4)*28,168+(i/4)*28,28,28,224,252);
-            if(marked!=null && marked.route().ordinal()==i)plate(g,x+4,y-16,48,48,15,20);
+            if(i==k || lit){
+                int radius=i<6?18:16;
+                g.blit(RenderPipelines.GUI_TEXTURED,PINS,x-radius,y-radius,0,i==k?42:80,
+                    2*radius+1,2*radius+1,37,37,256,128);
+            }
+            ChartMedals.print(g,i,x-14,y-14,false);
+            if(marked!=null && marked.route().ordinal()==i)plate(g,x+2,y-16,48,48,15,20);
         }
-        label(g,caption(mx,my),360,278,130,GOLD,1);
+        if(reverse.visible){
+            plateKey(g,reverse,school?"Hearing · K":"School · K",296,272,65,81);
+            label(g,school?"To town":"Go back",404,278,45,GOLD,1);
+        }else label(g,caption(mx,my),360,278,130,GOLD,1);
         plateKey(g,letters,"Letters",430,272,65,81);
         plateKey(g,close,"x",494,13,147,22);
     }

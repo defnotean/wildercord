@@ -280,12 +280,12 @@ def frame():
         gem(a,x,90,4)
     for x in range(309,496,4):
         a.box(x,101,x+1,101,'#deae71')
-    # The twelve shallow nests for the route coins.
-    for j in range(12):
-        x=310+37*(j%6)
-        y=213+36*(j//6)
+    # Leave the first six coins in the old sockets. The seventh
+    # socket in the lower row holds the seal of the High Court.
+    for j in range(13):
+        x,y,r=(310+37*j,213,17) if j<6 else (307+32*(j-6),249,15)
         for k,c in enumerate((VIRID,PEN,CHIP,BLACK)):
-            a.oval(x,y,17-k,17-k,c)
+            a.oval(x,y,r-k,r-k,c)
     a.box(304,268,501,268,VIRID)
     for x in (301,504):
         gem(a,x,268,4)
