@@ -567,3 +567,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `8ea75230bd4186aa17a441f966bd10264b45aa39` | great-wheel | passed | 95 | `c561e872-81ae-4578-9bb9-702a0cb071ed` |
 | `37b2d828bc6c3bc01cf620d924eb7fb24c3f7d63` | two-tickets | passed | 151 | `6d1ea3f4-7cd4-4e28-a217-e6bb727840f0` |
 | `37b2d828bc6c3bc01cf620d924eb7fb24c3f7d63` | quiet-ride | passed | 144 | `0e83cfb0-4ad3-4fc0-bf2c-475713b9c506` |
+| `ef316ccaa4e98f11d8e16c1e86ba72b74e354ccf` | postal-route | passed | 64 | `cd992b87-e8f3-438b-859b-d1aeb35e04ef` |
+| `ef316ccaa4e98f11d8e16c1e86ba72b74e354ccf` | two-tickets | passed | 148 | `a94bbace-a835-4376-b089-7ad461d7530a` |
+| `ef316ccaa4e98f11d8e16c1e86ba72b74e354ccf` | quiet-ride | passed | 147 | `00160d6a-2649-4a82-8f52-6e14fd35681a` |
