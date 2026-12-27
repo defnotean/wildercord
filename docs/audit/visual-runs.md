@@ -797,3 +797,11 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d30e338b74cc5048a193da65ab366eb4bae1bccd` | wing-film | passed | 354 | `84eb6ddd-1f74-44b5-af69-89711e4f60d0` |
 | `410e99335acc2b279ae40296274499e96c89d7b2` | flight-home | passed | 175 | `0f700753-a285-4597-81b4-40b9645022cf` |
 | `410e99335acc2b279ae40296274499e96c89d7b2` | owl-road | passed | 165 | `a14be481-0a7c-4da1-aadc-33f9b0050d6f` |
+| `da4bbad57395ff041c28365ca44b7ba0da75663f` | cat-at-dawn | passed | 78 | `1418afe7-6551-4256-85fc-30ee1cc4d9d8` |
+| `da4bbad57395ff041c28365ca44b7ba0da75663f` | canal-cats | passed | 299 | `b65783f3-502e-4253-9e46-cb19cc75f834` |
+| `da4bbad57395ff041c28365ca44b7ba0da75663f` | apron-foot | passed | 304 | `9be2cec6-ea0e-48da-b272-69bf27f9054e` |
+| `37047a92b212580e935789a5689ef6d9681ced7d` | cat-at-dawn | passed | 69 | `a52b10a9-e880-4929-a308-d8be1d7c0421` |
+| `37047a92b212580e935789a5689ef6d9681ced7d` | pier-foot | passed | 219 | `4f4b764d-13b8-4e81-963b-0c5984735705` |
+| `37047a92b212580e935789a5689ef6d9681ced7d` | apron-foot | passed | 259 | `cbe3764b-91c8-44a7-bbbe-787ff585365e` |
+| `37047a92b212580e935789a5689ef6d9681ced7d` | canal-cats | passed | 295 | `d155077a-3e5e-4e0c-bcbe-4da294ef084e` |
+| `37047a92b212580e935789a5689ef6d9681ced7d` | basket-film | passed | 565 | `60664ca6-4a2e-48cf-a2e6-362f311a8238` |
