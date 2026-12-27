@@ -110,7 +110,39 @@ public enum DawnWitness {
         "Face paint. A passenger the size of my boot kept crying, and all I could think to do was draw on a moustache. Laughed her head off. I was so scared I laughed too.",
         "Is this as far as you go?",
         "Yesterday I had my back to that post. Today I can see it behind me. Come and stand on this side for me. I want to look at something the other way for a bit.",
-        "Nim up on the roof wants to know what happened. Ask Ren at the rescue station on the north wall if she still has the drawings.",0);
+        "Nim up on the roof wants to know what happened. Ask Ren at the rescue station on the north wall if she still has the drawings.",0),
+    HEDDA(-412,2,-354,GUILD_RECEPTIONIST,"Hedda Vale","Wheel keeper","The Wheel of Hours",
+        "No fee. If you go round again you have to swap sides with somebody. My rule.",
+        "I've been to the top six times this week. The roofs have all changed colour.",
+        "Why two tickets?",
+        "My brother stood on his to reach the window. I've never seen anyone look down so hard. He thought he'd see straight through the roof into his bed.",
+        "Do you still ride?",
+        "Somebody has to stay down here to mind the crank. When I was little I used to think the operator went home on the last car.",
+        "See the dark block at the gate? Put down what you're holding and touch it. Look out over the top. Look for two little dots.",-1),
+    ERI(-748,2,-210,GUILD_RECEPTIONIST,"Eri Slate","Glazer","Five Sisters Pottery",
+        "Here, close your eyes. Which one has the crack? I can't pick it out either.",
+        "Do you know the last thing he said before he left? Don't let the sisters charge for that one. It's my favourite.",
+        "Which sister are you?",
+        "Sixth. I came along after they put the sign up. My father suggested adding a little chimney to the back, but I quite like it like this. Nobody knows who to blame.",
+        "Who taught you that glaze?",
+        "A man with a big white beard showed me a bit of blue sky through a keyhole. Said that was the colour he wanted inside his cup. Took me three years.",
+        "They wash the blue cups over at the Copper Moth. If one comes back with a cracked handle, see whose name's on it.",-1),
+    OMMI(-220,2,-786,GUILD_RECEPTIONIST,"Ommi","Tea boy","The Copper Moth",
+        "Quiet, please. There's a man asleep in the corner. Worked three nights in a row.",
+        "I got my cup back. Went to give him tea and he made me sit down. Poured me a cup of my own.",
+        "What do you put in it?",
+        "Hot water. The good stuff goes in first. It's different for everybody. See that great big fellow? Cold milk, two cherries, none of the tea.",
+        "Why the moth?",
+        "One came to the lamp on my first night. I opened the door to show her out. Coldest night of the year and in walked sixteen people. We stayed open.",
+        "Go upstairs if you're after a cup nobody's using. See any with writing on the handle, leave them for me.",-1),
+    ARI(-748,2,-738,GUILD_RECEPTIONIST,"Ari Pike","Letter carrier","Pennyweight Post",
+        "Watch your ear. She thinks everything shiny comes with a message tied to it.",
+        "Do you hear that? That's the bell for the last delivery. It's been years since I got down to zero.",
+        "Is she yours?",
+        "She's my landlady. She was here first. I pay my rent in sunflower seeds and I get the whole floor below her. It's a lovely arrangement.",
+        "Ever lost a letter?",
+        "One. I made a little boat out of it before I could read. My mother made me walk along the canal all night knocking on doors to ask who'd written to her.",
+        "There was a ring on one of the birds. All I've got to go on is a name and a bit of paper. Know anyone down by the wheel?",-1);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -122,6 +154,7 @@ public enum DawnWitness {
             case KIT->.749F;case JO->.941F;case SEN->.887F;case CAL->.977F;
             case NESSA->.852F;case LOU->.918F;case PIP->.893F;case FER->.93F;
             case REN->.977F;case MIRI->.733F;case YUN->.895F;case NIM->.934F;case TOB->.963F;
+            case HEDDA->.89F;case ERI->.929F;case OMMI->.86F;case ARI->.974F;
         };
     }
     public float seconds(){
@@ -129,6 +162,7 @@ public enum DawnWitness {
             case KIT->4.781F;case JO->6.217F;case SEN->5.562F;case CAL->6.843F;
             case NESSA->5.298F;case LOU->6.114F;case PIP,FER->4.03F;
             case REN->6.342F;case MIRI->4.525F;case YUN->7.145F;case NIM->5.836F;case TOB->6.173F;
+            case HEDDA->5.947F;case ERI->6.341F;case OMMI->5.287F;case ARI->7.188F;
         };
     }
     final int x,y,z;

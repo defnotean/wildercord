@@ -875,6 +875,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.GreatWheelTest"]
   },
+  "iron-people": {
+    "description": "Four working portraits. Ask about the tickets, blue glaze, lamp and pigeon. Return and hear the other story.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.IronPeopleTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

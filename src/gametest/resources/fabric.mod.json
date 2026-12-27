@@ -155,6 +155,7 @@
       "dev.wildercord.world.sites.FirstLaughTest",
       "dev.wildercord.world.sites.IronFairTest",
       "dev.wildercord.world.sites.GreatWheelTest",
+      "dev.wildercord.world.sites.IronPeopleTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
