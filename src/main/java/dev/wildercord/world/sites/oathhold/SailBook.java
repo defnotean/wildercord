@@ -177,6 +177,9 @@ public final class SailBook {
             if(r!=null && r.bend==k && !r.over() && r.home.equals(h)){
                 if(r.mark()==post)say(p,"Wait for "+FISH[k]+" to reach the pole.");
                 else clue(p,r);
+            }else if(r!=null && r.bend==k && r.home.equals(h) && r.over()){
+                say(p,FISH[k]+" has gone back for the little one.");
+                status(p);
             }else explain(p,k);
             return InteractionResult.SUCCESS_SERVER;
         }

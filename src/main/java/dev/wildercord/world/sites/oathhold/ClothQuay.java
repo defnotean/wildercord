@@ -73,6 +73,14 @@ final class ClothQuay {
                 q.put(u,1,22*r,b%6==0?c.trim:b%6==1 || b%6==5?PALE:c.deep);
                 q.put(u,0,38*r,b%6==0?c.trim:b%6==3?c.glass:c.deep);
             }
+            // Leave one block of parapet where people stop to watch
+            // the water. Keep the tall flags and the inner iron rail.
+            for(int u=-21;u<=26;u++){
+                if((u+21)%9==0)continue;
+                q.put(u,1,38*r,(u+21)%3==0?c.trim:c.deep);
+                q.put(u,2,38*r,AIR);
+                q.put(u,3,38*r,AIR);
+            }
             // Lanterns on the embankment. Keep the sightline open at
             // the corner where a little jetty looks over the water.
             for(int a=-21;a<=24;a+=9){

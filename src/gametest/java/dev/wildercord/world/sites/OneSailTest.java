@@ -94,6 +94,32 @@ public class OneSailTest extends FourBellsTest {
                 var r=cast(user());
                 return r!=null && level.getGameTime()>=r.start()+ARRIVE;
             },107);
+            if(j==0 || j==Towline.length(bend)-1){
+                int u=42-abs(m)*18;
+                // Stand halfway between two lanterns then look along
+                // the same embankment from one span away.
+                int a=m>0?41:u+5,b=m>0?u+5:41;
+                server(()->{
+                    var p=user();
+                    var at=here(a,1,b);
+                    var look=here(m>0?31:u,2,m>0?u:31).subtract(at);
+                    float yaw=(float)toDegrees(atan2(-look.getX(),look.getZ()));
+                    p.teleportTo(level,at.getX()+.5,170,at.getZ()+.5,Set.of(),yaw,-2,false);
+                });
+                client.waitTicks(9);
+                picture("profile"+bend+"_"+j);
+                if(j==0){
+                    server(()->{
+                        var at=here(m>0?41:u+12,1,m>0?u+12:41);
+                        var look=here(m>0?35:u,4,m>0?u:35).subtract(at);
+                        float yaw=(float)toDegrees(atan2(-look.getX(),look.getZ()));
+                        user().teleportTo(level,at.getX()+.5,170,at.getZ()+.5,Set.of(),yaw,-15,false);
+                    });
+                    client.waitTicks(9);
+                    picture("flagship"+bend);
+                }
+                approach(m);
+            }
             picture("flag"+bend+"_"+j);
             server(()->{
                 var before=cast(user());
@@ -111,9 +137,12 @@ public class OneSailTest extends FourBellsTest {
             System.out.println("SAIL "+RiverHand.FISH[bend]+" flags "+flags(user())+" experience "+user().totalExperience);
             user().setGameMode(GameType.SPECTATOR);
         });
-        stand("pair",41.965,3.521,40.101,26,5.685,26);
+        client.waitTicks(16);
+        int last=Towline.post(bend,Towline.length(bend)-1);
+        stand("pair",last>0?39:13.117,3.673,last>0?13.117:39,last>0?28:10,6.36,last>0?10:28);
     }
     private void ending(){
+        stand("warehouse",-9.741,2.653,40.937,-15,2.116,43.17);
         var f=RiverHand.get(LOTA);
         meet(f.name(),"daughter",a->a.boatwatch()==f);
         pick(0);

@@ -155,7 +155,8 @@ final class RiverWatch {
             double y=.17+up*up*1.424+.067*i+(end?.517*q.height:0);
             double z=(end?3.637:-.712-1.413*i)+.873*sin(.68*a);
             d.push(x,y,z).tip(-.891*sin(a*2)*up).yaw(.296*cos(a)).scale(end?1.683:.788+.222*cos(i));
-            fry(d,k,t+6*i,end && i==1);
+            if(end)young(d,k,t+6*i,i==1);
+            else fry(d,k,t+6*i,false);
             d.pop();
         }
         d.pop();
@@ -203,15 +204,63 @@ final class RiverWatch {
         if(bow)d.box(0,0,0,.217,.245,.091,INK);
         d.pop();
     }
+    private static void young(FairPaint d,int k,double t,boolean bow){
+        double breath=sin(t*.29),tail=.537*sin(t*.279);
+        int coat=bow?0xffdeb7:colour(k),ink=bow?0x8b432c:tone(coat,121);
+        oval(d,coat,0,0,0,.137,.176,.318,10);
+        oval(d,IVORY,0,-.078,.017,.116,.111,.219,9);
+        oval(d,ink,0,-.028,.304,.048,.038+.008*breath,.025,6);
+        for(int s:SIDE){
+            d.push(.097*s,.044,.169).yaw(s*1.141);
+            oval(d,ink,0,0,0,.077,.081,.032,8);
+            oval(d,FLASH,0,0,.011,.068,.074,.032,8);
+            oval(d,INK,0,0,.028,.052,.062,.027,8);
+            oval(d,IVORY,-s*.014,.023,.047,.022,.024,.011,5);
+            d.pop();
+            for(int i=0;i<3;i++){
+                d.push(s*(.124-.022*i),.014+.017*i,-.004-i*.078).yaw(s*1.57);
+                d.box(0,0,0,.032,.207-.032*i,.012,ink);
+                d.box(.002*s,.029,0,.043,.129-.019*i,.019,i==1?FLASH:accent(k));
+                d.pop();
+            }
+            d.push(s*.079,-.029,.037).yaw(-s*(1.042+.321*breath)).tip(-.284);
+            oval(d,ink,0,.02,-.085,.037,.072,.148,6);
+            oval(d,FLASH,0,.027,-.116,.038,.063,.14,6);
+            d.pop();
+        }
+        d.push(0,.137,0).tip(.295);
+        oval(d,ink,0,0,-.051,.033,.096,.156,8);
+        oval(d,accent(k),0,.026,-.041,.035,.088,.137,8);
+        d.pop();
+        d.push(0,0,-.219).yaw(tail);
+        oval(d,coat,0,0,-.045,.079,.091,.132,6);
+        for(int s:SIDE){
+            d.push(0,0,-.112).tip(s*(.793+.14*breath));
+            oval(d,ink,0,0,-.122,.053,.067,.148,7);
+            oval(d,bow?INK:accent(k),0,0,-.134,.054,.054,.142,7);
+            d.pop();
+        }
+        if(bow){
+            d.push(0,0,-.087).lean(.474);
+            for(int s:SIDE){
+                oval(d,INK,.061*s,.082*s,0,.093,.081,.074,6);
+                d.box(.063*s,-.063*s,-.054,.079,.119,.051,INK);
+            }
+            oval(d,FLASH,0,0,.047,.055,.056,.062,6);
+            d.pop();
+        }
+        d.pop();
+    }
+
     private static void pearl(FairPaint d,int k,double t,boolean hailed,boolean end){
-        double w=hailed?1.18:.752;
+        double w=hailed?.847:.714;
         d.push(39,2.497+.107*sin(t*.101),39).scale(w);
         double a=t*.062;
         d.yaw(a);
-        fry(d,k,t,false);
+        young(d,k,t,false);
         if(end){
             d.push(0,.366,-.579).yaw(PI);
-            fry(d,k,t+5,true);
+            young(d,k,t+5,true);
             d.pop();
         }
         for(int i=0;i<8;i++){
