@@ -142,7 +142,39 @@ public enum DawnWitness {
         "She's my landlady. She was here first. I pay my rent in sunflower seeds and I get the whole floor below her. It's a lovely arrangement.",
         "Ever lost a letter?",
         "One. I made a little boat out of it before I could read. My mother made me walk along the canal all night knocking on doors to ask who'd written to her.",
-        "There was a ring on one of the birds. All I've got to go on is a name and a bit of paper. Know anyone down by the wheel?",-1);
+        "There was a ring on one of the birds. All I've got to go on is a name and a bit of paper. Know anyone down by the wheel?",-1),
+    SOREL(308,2,-354,GUILD_RECEPTIONIST,"Sorel Noon","Keeper of the calendar","The House of Days",
+        "I keep meaning to go down to the sea. Then I see a ship going over the hill and I think, that's funny, where have the hills gone?",
+        "We had a whole afternoon off. Everyone went outside and lay down in the street.",
+        "Are those your slippers?",
+        "My master's. I've had them mended so many times all that's left of him is the squeak. When I can't work out a sum I take a little walk and there he is.",
+        "When did you start here?",
+        "I used to come up with my father's mop. I was the only person on staff small enough to go inside the sun. I wrote my name in there in red chalk.",
+        "Go up the broad white stairs. Put your hand on the dark stone under the telescope.",-2),
+    TAL(740,2,-402,GUILD_RECEPTIONIST,"Tal Cove","Keeper of the shore","The Deep Shelf",
+        "Did you bring a card? That's all right. Spell your name out on my hand. There, you can borrow anything for a fortnight.",
+        "I've had to move her. The children keep going to the corner with the adventure books to look for her.",
+        "Is that your bookmark?",
+        "My brother made it for me. He gave it to me on the morning he left for the army. For two years I took it out every night so he'd have to come back to find my page.",
+        "How did you get her up there?",
+        "In pieces, on our shoulders. Three thousand people came. Someone ahead started saying the names of the streets as we crossed them. Nobody could speak by the end.",
+        "The east and west stairs take turns. At the top there's a little cabinet by the south railing. That's where I keep the drawings.",-2),
+    ASTER(260,2,-786,GUILD_RECEPTIONIST,"Aster Rye","Pollinator","Star Lily Glasshouse",
+        "Oh! Don't brush it off. There's a little one on your shoulder and she's just got comfortable.",
+        "I know what it was she wanted now. Imagine growing up in here and finding out on your very last day there's more sky outside.",
+        "How old is she?",
+        "Eleven days. Long enough to see her children come out of their shells. I wish I could think of something nice to do for her birthday.",
+        "What's in the can?",
+        "Seawater, would you believe it? The lily was doing terribly. One day I brought her home in a pail of shrimp. Next morning she'd put a root right through the bottom.",
+        "Take the side stairs. Ring the little bell at the north window. The one with a nick in her wing goes first.",-2),
+    PERRIN(740,2,-738,GUILD_RECEPTIONIST,"Perrin Finch","Organist","The Tide Organ",
+        "Go ahead. Try something. There's no such thing as a wrong note until the audience gets here.",
+        "I had to take my watch off and put it down on the floor. I could hear it ticking.",
+        "What are you rehearsing?",
+        "A dance for a wedding. Come and see us next week. I'll be the chap at the front in the good suit trying to remember the name of the lady he's marrying.",
+        "Why take your shoes off?",
+        "I went deaf on the left when I was working in the foundry. If I stand right here, I can feel every pipe in the soles of my feet. Even the little one with the dent.",
+        "Go down to the white keys. Look towards the gold harp. See the little marks in the floor?",-2);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -155,6 +187,7 @@ public enum DawnWitness {
             case NESSA->.852F;case LOU->.918F;case PIP->.893F;case FER->.93F;
             case REN->.977F;case MIRI->.733F;case YUN->.895F;case NIM->.934F;case TOB->.963F;
             case HEDDA->.89F;case ERI->.929F;case OMMI->.86F;case ARI->.974F;
+            case SOREL->.889F;case TAL->.971F;case ASTER->.851F;case PERRIN->1.023F;
         };
     }
     public float seconds(){
@@ -163,6 +196,7 @@ public enum DawnWitness {
             case NESSA->5.298F;case LOU->6.114F;case PIP,FER->4.03F;
             case REN->6.342F;case MIRI->4.525F;case YUN->7.145F;case NIM->5.836F;case TOB->6.173F;
             case HEDDA->5.947F;case ERI->6.341F;case OMMI->5.287F;case ARI->7.188F;
+            case SOREL->7.332F;case TAL->5.671F;case ASTER->6.837F;case PERRIN->5.214F;
         };
     }
     final int x,y,z;

@@ -160,6 +160,7 @@
       "dev.wildercord.world.sites.TwoTicketsQuietTest",
       "dev.wildercord.world.sites.PostalRouteTest",
       "dev.wildercord.world.sites.ScholarsWalkTest",
+      "dev.wildercord.world.sites.ScholarPortraitsTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

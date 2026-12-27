@@ -264,3 +264,5 @@ def write(g):
     folk_wind.write(g)
     import folk_ironwork
     folk_ironwork.write(g)
+    import folk_scholars
+    folk_scholars.write(g)

@@ -905,6 +905,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ScholarsWalkTest"]
   },
+  "scholar-portraits": {
+    "description": "Four working portraits. Ask about the slippers, atlas, watering can and wedding. Return and hear the other story.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ScholarPortraitsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

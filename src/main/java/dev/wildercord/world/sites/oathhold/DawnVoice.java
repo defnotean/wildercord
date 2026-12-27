@@ -20,7 +20,8 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
         if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
             return new Page(Component.literal("Later. Someone's coming."),0);
-        if(who().done<0){
+        if(who().done==-2)return speak(n,history,0);
+        if(who().done==-1){
             if(n>=3)return PennyPost.answer(who(),visitor,n);
             return speak(n,history,PennyPost.pages(visitor));
         }
@@ -45,6 +46,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         if(n==3)return new Page(Component.literal((bits&w.done)==0?w.help:Daybreak.next(bits)),0,MORE);
         String first=(bits&w.done)!=0?w.later:w.greeting;
         String greeting=last==0?first:switch(w){
+            case SOREL->(last&2)!=0?"There was room under my name for one more. You'd have to lean in a fair way.":"I did another sum for you on my way home.";
+            case TAL->(last&1)!=0?"He brought me a second one. This time it's got a tail you can move.":"Try saying the names as you go up the stairs.";
+            case ASTER->(last&1)!=0?"I got her a little plate of pears. She ate through one.":"I managed to get her into a very big pot.";
+            case PERRIN->(last&1)!=0?"She's going to wear a name tag. I do love that woman.":"Have a go with your eyes closed. You can feel it, can't you?";
             case HEDDA->(last&1)!=0?"I think you could see his bedroom from number five.":"I'm starting to think I ought to take my own advice.";
             case ERI->(last&1)!=0?"They let me have my name on the bill this year.":"A little more blue next time, I think.";
             case OMMI->(last&1)!=0?"Guess who's asked for a third cherry.":"No sign of her. I left the light on just in case.";
@@ -63,13 +68,15 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
-        if(w.done<0)return new Page(Component.literal(PennyPost.greeting(w,bits,last==0?w.greeting:greeting)),0,
+        if(w.done==-2)return new Page(Component.literal(greeting),0,
+            ask(w.ask1,1),ask(w.ask2,2),ask("Show me around.",3));
+        if(w.done==-1)return new Page(Component.literal(PennyPost.greeting(w,bits,last==0?w.greeting:greeting)),0,
             ask(w.ask1,1),ask(w.ask2,2),PennyPost.offer(w,bits));
         if(w.done==0)return new Page(Component.literal(FirstLaugh.greeting(w,bits,greeting)),0,
             ask(w.ask1,1),ask(w.ask2,2),FirstLaugh.offer(w,bits));
         boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
         if(paid && w.done!=0)greeting=switch(w){
-            case REN,MIRI,YUN,NIM,TOB,HEDDA,ERI,OMMI,ARI->greeting;
+            case REN,MIRI,YUN,NIM,TOB,HEDDA,ERI,OMMI,ARI,SOREL,TAL,ASTER,PERRIN->greeting;
             case KIT->"She paid for two places at the baths. We got in as far as the second step. We held hands the whole time.";
             case JO->"When we got Kit off the seventh boat, I asked what he had inside his coat. Two little eyes blinked at me. Rusk used to fit in a glove.";
             case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";
