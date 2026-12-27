@@ -23,6 +23,8 @@ The brass roller or **F** opens the fountain instructions. Use `/adventurer regi
 
 Press **R** in the Register, click **Map** or use `/adventurer register map`. The twelve coins show you where people are working today and what they need from you. Try **By a Sleeve** if you’re new to the harbour. The crew can lend you a rod.
 
+![The twelve roads of Oathhold with Scarlet Kite marked on the north pier](https://raw.githubusercontent.com/defnotean/wildercord/main/wiki/assets/images/oathhold-mariner-chart.png)
+
 * Pick a coin or use **↑** and **↓** to change roads. **Follow** sends the swallow ahead. Borrow the rod and the bird flies down to the first casting pier. Get the belt back and it flies to the next pier.
 * Tap a pin or use **←** and **→** to pick a stop. **Mark** keeps the bird on that stop. For instance, you can choose which of the sixteen fighters to visit before backing one of them. Pick the coin again or press **F** to follow the story from your last clue.
 * Scroll on the chart to zoom under your pointer. Drag to move. **+** and **−** zoom around your stop. **C** finds you in town. **Home** or a right click shows the whole city, with north at the top.
