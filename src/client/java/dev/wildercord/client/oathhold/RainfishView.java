@@ -35,8 +35,10 @@ public final class RainfishView extends EntityRenderer<Rainfish,RainfishView.Vie
         float yaw=state.heading,t=state.time,bank=state.bank,tilt=state.tilt;
         boolean storm=state.storm,guest=state.guest,cutting=state.cutting;
         boolean close=state.distanceToCameraSq<72*72;
-        collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(SKIN),(pose,buffer)->{
-            var d=new FairPaint(pose,buffer);
+        // The silk has separate faces. Cull the inward one before it
+        // can write a second depth or shade a fold from behind.
+        collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(SKIN),(pose,buffer)->{
+            var d=new FairPaint(pose,buffer,true);
             d.push(0,1.149,0).yaw(Math.toRadians(-yaw)).tip(Math.toRadians(.72*tilt))
                 .lean(-bank*.26);
             d.push(0,-1.149,0);

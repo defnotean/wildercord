@@ -1025,6 +1025,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CuttingTest"]
   },
+  "lost-berth": {
+    "description": "Start on the real deck and turn back in midair when the island is missing.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LostBerthTest"]
+  },
+  "open-roads": {
+    "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OpenRoadTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

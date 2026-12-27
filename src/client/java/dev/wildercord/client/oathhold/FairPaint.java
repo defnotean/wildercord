@@ -12,13 +12,17 @@ import org.joml.Vector3f;
 final class FairPaint {
     private final PoseStack.Pose pose;
     private final VertexConsumer ink;
+    private final boolean cull;
     private int light=LightCoordsUtil.FULL_BRIGHT;
     private final Matrix4fStack mat=new Matrix4fStack(20);
     private final Vector3f[] corners=new Vector3f[8];
     private final Vector3f across=new Vector3f(),up=new Vector3f(),along=new Vector3f();
 
     FairPaint(PoseStack.Pose pose,VertexConsumer ink){
-        this.pose=pose;this.ink=ink;
+        this(pose,ink,false);
+    }
+    FairPaint(PoseStack.Pose pose,VertexConsumer ink,boolean cull){
+        this.pose=pose;this.ink=ink;this.cull=cull;
         for(int i=0;i<8;i++)corners[i]=new Vector3f();
     }
 
@@ -82,6 +86,7 @@ final class FairPaint {
         corners[2].set(b).sub(span);
         corners[3].set(a).sub(span);
         quad(0,1,2,3,color);
+        if(cull)quad(0,3,2,1,color);
     }
 
     private void quad(int a,int b,int c,int d,int color){

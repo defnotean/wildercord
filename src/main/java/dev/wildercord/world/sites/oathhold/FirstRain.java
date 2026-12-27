@@ -47,6 +47,12 @@ public final class FirstRain {
         PocketMonsoon.init();
     }
 
+    static boolean control(net.minecraft.world.level.block.state.BlockState s){
+        return s.is(Blocks.LODESTONE) || s.is(Blocks.CHISELED_TUFF_BRICKS) ||
+            s.is(Blocks.DARK_PRISMARINE) || s.is(Blocks.PRISMARINE_BRICKS) ||
+            s.is(RoyalMasonry.BRASS) || s.is(FairGround.RED) || s.is(RoyalMasonry.TEAL);
+    }
+
     static InteractionResult touch(ServerPlayer p,BlockPos pos){
         if(!p.getMainHandItem().isEmpty() || p.isSpectator() || !p.isAlive() ||
                 !pos.closerToCenterThan(p.position(),5.4) || p.level().dimension()!=Level.OVERWORLD)return InteractionResult.PASS;

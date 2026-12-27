@@ -153,7 +153,7 @@ final class Raindrop {
             int n=13-i;
             double[] section=R[n];
             double z=section[0];
-            d.push(.942*section[1]*s+flick(z,t),section[3]-.196,z).yaw(PI*.5*s)
+            d.push((section[1]+.014)*s+flick(z,t),section[3]-.192,z).yaw(PI*.5*s)
                 .lean(-.097*s).scale(1.07*section[1]+.241);
             int bands=close?4:2;
             double r=.231;
@@ -164,7 +164,7 @@ final class Raindrop {
                 for(int k=1;k<=7;k++){
                     double angle=PI*k/7;
                     var b=d.pos(-h*cos(angle),h*sin(angle),.073*sin(angle));
-                    d.thread(a,b,j==0?.012:.026,ink);
+                    d.thread(a,b,j==0?.019:.03,ink);
                     a=b;
                 }
             }
@@ -187,10 +187,17 @@ final class Raindrop {
     private static void tack(FairPaint d,double t,boolean close,boolean guest,boolean tree){
         d.box(0,1.098,0,1.045,.204,.946,DUSK);
         d.box(0,1.186,0,.944,.118,.766,RED);
+        if(close){
+            for(int i=-2;i<=2;i++){
+                d.box(.163*i,1.244,0,.154,.023,.702,i==0?WINE:RED);
+                for(int k:BOTH)d.box(.163*i,1.261,.297*k,.048,.017,.048,HONEY);
+            }
+        }
         for(int s:BOTH){
             d.push(0,1.258,s*.468).tip(.261*s);
             d.box(0,0,0,.854,.227,.144,WINE);
             d.box(0,.104,0,.907,.044,.177,GOLD);
+            for(int k:BOTH)d.box(.409*k,.068,0,.113,.129,.196,HONEY);
             d.pop();
             d.push(s*.593,.931,0).lean(-s*.307);
             d.box(0,0,0,.157,.549,.917,WINE);

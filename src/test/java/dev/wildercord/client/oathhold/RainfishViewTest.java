@@ -26,7 +26,7 @@ class RainfishViewTest {
 
     @Test void everyGuestFinAndDialClosesItsOwnMatrices(){
         var n=new Count();
-        var d=new FairPaint(new PoseStack().last(),n);
+        var d=new FairPaint(new PoseStack().last(),n,true);
         for(int i=0;i<18;i++){
             var before=d.pos(1,2,3);
             double tick=i*27.361;

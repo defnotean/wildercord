@@ -124,11 +124,17 @@ public class RainfishTest extends ANewDay {
         try{
             client.waitTicks(5);
             picture("ride");
-            camera(new Vec3(4.025,2.758,-3.861),new Vec3(0,.791,.463),"koi_near");
-            camera(new Vec3(-4.186,2.419,-1.508),new Vec3(0,.751,.558),"koi_side");
+            camera(new Vec3(4.252,3.113,-4.769),new Vec3(0,.799,.218),"koi_near");
+            camera(new Vec3(-5.468,3.889,-4.44),new Vec3(0,.846,.366),"koi_lift");
+            camera(new Vec3(-5.984,1.748,-1.509),new Vec3(0,.692,.872),"koi_side");
+            camera(new Vec3(5.531,1.149,2.401),new Vec3(0,.62,.656),"koi_fin");
             camera(new Vec3(1.424,1.556,-3.949),new Vec3(0,.781,-1.049),"koi_face");
             camera(new Vec3(.002,6.027,.926),new Vec3(0,.639,.917),"koi_back");
-            camera(new Vec3(2.165,2.429,5.321),new Vec3(0,.743,.261),"koi_trail");
+            camera(new Vec3(1.027,6.923,1.749),new Vec3(0,.743,.793),"koi_above");
+            camera(new Vec3(2.165,2.429,6.944),new Vec3(0,.743,.261),"koi_trail");
+            client.runOnClient(mc->mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            camera(new Vec3(2.786,1.978,-2.195),new Vec3(0,1.093,.216),"koi_aloft");
+            camera(new Vec3(-2.487,1.02,.84),new Vec3(0,1.127,.534),"koi_over");
         }finally{server(()->level.getServer().tickRateManager().setFrozen(false));}
     }
     private void steer(){

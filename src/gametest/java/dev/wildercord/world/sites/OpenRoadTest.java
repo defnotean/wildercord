@@ -1,0 +1,38 @@
+package dev.wildercord.world.sites;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+
+/** Ground-level approaches, along the biggest remaining open stretches
+ * of dry land. Use the same seed and lenses on subsequent visits. */
+public final class OpenRoadTest implements FabricClientGameTest {
+    @Override public void runTest(ClientGameTestContext client){
+        OathholdMegacityTest.visit(client,(world,ox,by,oz)->{
+            class Camera{
+                void at(String name,double x,double y,double z,double tx,double ty,double tz){
+                    OathholdMegacityTest.lookAt(client,world,ox+x,by+y,oz+z,ox+tx,by+ty,oz+tz,9,77);
+                    OathholdMegacityTest.shot(client,"curb_"+name);
+                }
+            }
+            var road=new Camera();
+            road.at("01_sand",-625.5,1.14,7.5,-610,3,-22);
+            road.at("02_upper",-548.5,31.25,121.5,-596,0,67);
+            road.at("03_south",-620.5,1.14,87.5,-563,5,80);
+            road.at("04_trades",-532.5,1.14,81.5,-612,6,85);
+            road.at("05_north",-558,1.14,-84,-609,5,-76);
+            road.at("06_paving",-606.5,1.14,-81.5,-595,8,-55);
+            road.at("07_courtyard",-112,1.14,13.5,-103,6,47);
+            road.at("08_canal",82,1.21,80.5,113,4,86);
+            road.at("09_hall",494,1.14,-208.5,497,7,-126);
+            road.at("10_straight",487,1.14,-71,492,5,-131);
+            road.at("11_ferry",489.5,1.14,-123.5,546,7,-120);
+            road.at("12_roof",498,45,-65,490,5,-158);
+            road.at("13_cross",492,1.14,136,482,4,78);
+            road.at("14_other",501,2.11,69.5,486,6,137);
+            road.at("15_banner",87.5,1.14,656,78,5,617);
+            road.at("16_arcade",-79,1.36,633,5,6,627);
+            road.at("17_square",19.5,2.1,-683,-8,6,-687);
+            road.at("18_water",-85.5,1.14,-653,-65,4,-624);
+        });
+    }
+}

@@ -233,9 +233,7 @@ public final class OathholdLaw {
                 var result = PennyPost.touch(server,pos);
                 if (result != InteractionResult.PASS) return result;
             }
-            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
-                    (state.is(Blocks.LODESTONE) || state.is(Blocks.CHISELED_TUFF_BRICKS)
-                        || state.is(Blocks.DARK_PRISMARINE) || state.is(Blocks.PRISMARINE_BRICKS))) {
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && FirstRain.control(state)) {
                 var result = FirstRain.touch(server,pos);
                 if (result != InteractionResult.PASS) return result;
             }

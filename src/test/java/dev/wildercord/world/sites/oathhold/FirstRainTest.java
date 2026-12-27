@@ -20,6 +20,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class FirstRainTest {
     @BeforeAll static void init(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
 
+    @Test void stoneAndHubReachTheSameControls(){
+        for(int x:new int[]{-4,0,4})for(int y:new int[]{8,9})assertTrue(FirstRain.control(BELL.plan().at(x,y,-8)));
+        assertTrue(FirstRain.control(KOI.plan().at(10,19,-3)));
+        assertTrue(FirstRain.control(KOI.plan().at(11,20,-3)));
+        assertFalse(FirstRain.control(net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState()));
+    }
+
     @Test void readWindFromTheSameClockWithOnlyAShortGrace(){
         int idle=0,normal=0,wide=0;
         for(int t=0;t<PERIOD;t++){

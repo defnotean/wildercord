@@ -180,6 +180,8 @@
       "dev.wildercord.world.sites.RainfishTest",
       "dev.wildercord.world.sites.FirstRainJourneyTest",
       "dev.wildercord.world.sites.CuttingTest",
+      "dev.wildercord.world.sites.LostBerthTest",
+      "dev.wildercord.world.sites.OpenRoadTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
