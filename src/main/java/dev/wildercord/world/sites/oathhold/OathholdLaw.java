@@ -188,6 +188,7 @@ public final class OathholdLaw {
         FamilySupper.init();
         BarrowBook.init();
         SeedBook.init();
+        LoftWatch.init();
         LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
@@ -214,6 +215,10 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.PEARLESCENT_FROGLIGHT)){
+                var reply=LoftWatch.touch(server,pos);
+                if(reply!=InteractionResult.PASS)return reply;
+            }
             if(hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (state.is(Blocks.WATER_CAULDRON) || state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.FLOWER_POT))){
                 var result=SeedBook.use(server,pos);

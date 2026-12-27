@@ -24,7 +24,6 @@ final class MothLoft {
         new Enamel(TEAL,PRISMARINE,STAINED_GLASS.lightBlue(),POTTED_LILY_OF_THE_VALLEY),
         new Enamel(CONCRETE.green(),CONCRETE.lime(),STAINED_GLASS.lime(),POTTED_FERN)
     };
-    static final int[] WINDOWS={-104,-129,-159};
     static final CivicPlan PLAN=new CivicPlan(MothLoft::build,true);
     private static void build(Stonework p){
         paperWalk(p);
@@ -328,8 +327,8 @@ final class MothLoft {
                 }
             }
         }
-        for(int j=0;j<WINDOWS.length;j++){
-            int z=WINDOWS[j];
+        for(int j=0;j<3;j++){
+            int z=LoftWatch.altar(j);
             var e=WORK[j==0?1:j==1?6:0];
             for(int x=-2;x<=2;x++)for(int v=-3;v<=3;v++){
                 int d=abs(x)+abs(v);

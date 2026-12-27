@@ -49,7 +49,7 @@ public record LoftVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     static Page tell(LoftFolk f,int n,int k,boolean again,String contact){
         var a=f.street();
         String gift=a.strain(wet(k));
-        if(n==1)return new Page(Component.literal(memory(f.trade())),1,ask("Your own story?",5),ask("Back",0));
+        if(n==1)return new Page(Component.literal(memory(f.trade())),1,ask("How do I see one?",6),ask("Your own story?",5),ask("Back",0));
         if(n==2)return next("Watch the butterfly. My neighbours are "+a.place+". Find the tap, then the flowerpot on gold. Leave a hand free.",1);
         if(n==3){
             var guide=contact.isEmpty()?"Ask a pupil at "+a.road.title+" for a story or find a keepsake from that road.":
@@ -58,6 +58,7 @@ public record LoftVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         }
         if(n==4 && bloom(k))return next("There you are. Even here I can smell the "+gift+". Take good care of it.",2);
         if(n==5)return next(f.story(),2);
+        if(n==6)return next("Wear a bloom you raised. Go in by the south doors. Kneel quite still on the three pearls in order, facing the organ. Or touch them with a bare hand. Try /adventurer loft.",2);
         String hello=again?bloom(k)?"I could pick out your "+gift+" in a dark room. How is everybody in "+a.name+"?":
             "Back again? We've still got a place for you in the procession.":f.story();
         return new Page(Component.literal(hello),1,ask("Why the moths?",1),

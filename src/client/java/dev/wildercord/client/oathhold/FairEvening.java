@@ -42,6 +42,7 @@ public final class FairEvening {
         SongSilk.submit(context,mc,home,MAT);
         ShopSigns.submit(context,mc,home,MAT);
         GardenView.submit(context,mc,home,MAT);
+        LoftLights.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

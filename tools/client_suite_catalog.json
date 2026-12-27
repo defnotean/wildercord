@@ -1151,6 +1151,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LampWalkTest"]
   },
+  "house-wings": {
+    "description": "Raise a lantern moth at three live windows, take it out to a real Moonreed bed and check its visit across a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HouseOfWingsTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

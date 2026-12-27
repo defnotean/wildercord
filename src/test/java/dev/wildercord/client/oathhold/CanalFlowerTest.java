@@ -105,4 +105,21 @@ class CanalFlowerTest {
         }
         assertTrue(tools.size()>63,"poses "+tools.size());
     }
+    @Test void eightFlocksAndTheDescendingWindowStayFinite(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var rest=d.pos(1,1,1);
+        long seed=0xddddddddL;
+        long pose=0;
+        for(int j=0;j<4;j++)for(int age:new int[]{0,18,40,69,97,165}){
+            count.point=0;count.vertices=0;
+            long flight=201L<<9|j+1;
+            LoftLights.vigil(d,7,seed,1,j+(age>=40?1:0),flight,200+age,LoftWatch.altar(Math.min(j,2)));
+            assertEquals(rest,d.pos(1,1,1));
+            assertTrue(count.vertices>800 && count.vertices<82000,"vertices "+count.vertices);
+            assertEquals(0,count.vertices%4);
+            assertNotEquals(pose,count.point);
+            pose=count.point;
+        }
+    }
 }

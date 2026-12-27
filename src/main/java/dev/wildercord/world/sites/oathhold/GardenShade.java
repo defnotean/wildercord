@@ -99,7 +99,7 @@ public final class GardenShade {
     static boolean ready(ServerPlayer p){
         return active(p)==0 && p.getAttachedOrElse(Data.DAY,Long.MIN_VALUE)<TournamentPrizes.day(p);
     }
-    private static boolean eligible(ServerPlayer p){
+    static boolean eligible(ServerPlayer p){
         return p.isAlive() && !p.isSpectator() && !p.isSleeping() &&
             !OathholdJustice.isImprisoned(p) && !OathholdJustice.isPersecuted(p) && !OathholdLaw.isWanted(p)
             && !dev.wildercord.duel.Duels.inDuel(p) && !dev.wildercord.aura.world.DuelistDuels.inDuel(p);

@@ -57,6 +57,22 @@ public class Glimmerwing extends AmbientCreature {
 	private int lureLeft;
 	private @Nullable BlockPos flower;
 	private int retarget;
+	private @Nullable LanternVisit visitor;
+
+	public void accompany(ServerPlayer gardener, int ticks) {
+		visitor = LanternVisit.start(gardener, ticks);
+		setPersistenceRequired();
+	}
+
+	public boolean withGardener(ServerPlayer gardener) {
+		return visitor != null && visitor.owner().equals(gardener.getUUID());
+	}
+
+	@Override public boolean canBeLeashed() { return visitor == null && super.canBeLeashed(); }
+	@Override public boolean canUsePortal(boolean rides) { return visitor == null && super.canUsePortal(rides); }
+	@Override protected boolean canRide(Entity e) { return visitor == null && super.canRide(e); }
+	@Override protected boolean shouldDropLoot(ServerLevel l) { return visitor == null && super.shouldDropLoot(l); }
+	@Override public boolean shouldDropExperience() { return visitor == null && super.shouldDropExperience(); }
 	/** Client: the wings' phase and how hard they beat (this tick's and last tick's phase), and a glide's ticks left. */
 	public float flapPhase, flapPhaseO, flapStrength = 1;
 	private int glide;
@@ -119,6 +135,10 @@ public class Glimmerwing extends AmbientCreature {
 
 	@Override
 	public void tick() {
+		if (visitor != null && level() instanceof ServerLevel level && visitor.gardener(level, this) == null) {
+			fade(level);
+			return;
+		}
 		super.tick();
 		// Each beat of its wings checks a climb or a drop: it bobs, never soars.
 		setDeltaMovement(getDeltaMovement().multiply(1.0, 0.8, 1.0));
@@ -143,6 +163,10 @@ public class Glimmerwing extends AmbientCreature {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (visitor != null) {
+			flower = visitor.follow(level, this, flower);
+			return;
+		}
 		if (home == null) {
 			home = position();
 		}
@@ -167,16 +191,20 @@ public class Glimmerwing extends AmbientCreature {
 			Math.signum(to.z) * Math.min(0.22, Math.abs(to.z) * 0.2));
 		Vec3 next = v.add((wanted.x - v.x) * 0.14 + (random.nextDouble() - 0.5) * jitter, (wanted.y - v.y) * 0.14 + (random.nextDouble() - 0.5) * jitter,
 			(wanted.z - v.z) * 0.14 + (random.nextDouble() - 0.5) * jitter);
-		setDeltaMovement(next);
-		float yaw = (float) (Mth.atan2(next.z, next.x) * Mth.RAD_TO_DEG) - 90.0F;
-		setYRot(getYRot() + Mth.wrapDegrees(yaw - getYRot()) * 0.35F);
-		yBodyRot = getYRot();
-		zza = 0.5F;
+		steer(next);
 
 		// They belong to the night: by day, one by one, they fade.
 		if (!level.isDarkOutside() && !isPersistenceRequired() && level.getBrightness(LightLayer.SKY, blockPosition()) > 8 && random.nextInt(240) == 0) {
 			fade(level);
 		}
+	}
+
+	void steer(Vec3 next) {
+		setDeltaMovement(next);
+		float yaw = (float) (Mth.atan2(next.z, next.x) * Mth.RAD_TO_DEG) - 90.0F;
+		setYRot(getYRot() + Mth.wrapDegrees(yaw - getYRot()) * 0.35F);
+		yBodyRot = getYRot();
+		zza = 0.5F;
 	}
 
 	/** Finds something to circle: a caster fresh from a spell, or else the brightest lamp near. */
@@ -311,6 +339,7 @@ public class Glimmerwing extends AmbientCreature {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putByte("variant", (byte) variant());
+		if (visitor != null) visitor.write(output);
 		if (home != null) {
 			output.putDouble("home_x", home.x);
 			output.putDouble("home_y", home.y);
@@ -322,6 +351,7 @@ public class Glimmerwing extends AmbientCreature {
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		setVariant(input.getByteOr("variant", (byte) MOONLIT));
+		visitor = LanternVisit.read(input);
 		double y = input.getDoubleOr("home_y", Double.NaN);
 		if (!Double.isNaN(y)) {
 			home = new Vec3(input.getDoubleOr("home_x", getX()), y, input.getDoubleOr("home_z", getZ()));

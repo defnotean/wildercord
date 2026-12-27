@@ -62,4 +62,36 @@ class LoftFolkTest {
             assertTrue(far>.8 && hours>30);
         }
     }
+    @Test void onlyARealBloomMatchesItsOwnCutting(){
+        for(var f:GardenStreet.ALL)for(int variety=1;variety<=2;variety++){
+            int stem=GardenShade.code(f,variety==2);
+            long packet=seed(0,f,variety);
+            long bud=plant(draw(packet,f),f,0);
+            assertFalse(LoftWatch.fragrant(packet,stem));
+            assertFalse(LoftWatch.fragrant(bud,stem));
+            long grown=plant(bud,f,f.road.bit);
+            for(int k=0;k<=17;k++)assertEquals(k==stem,LoftWatch.fragrant(grown,k));
+        }
+    }
+    @Test void threeLightsAndOneReturn(){
+        for(int n=1;n<=8;n++){
+            for(int j=0;j<3;j++){
+                assertEquals(j,LoftWatch.next(j,n));
+                int z=LoftWatch.altar(j);
+                assertSame(net.minecraft.world.level.block.Blocks.PEARLESCENT_FROGLIGHT,
+                    MothLoft.PLAN.at(150,0,z).getBlock());
+                for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL)assertTrue(
+                    MothLoft.PLAN.at(150+dir.getStepX(),0,z+dir.getStepZ()).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK));
+                var at=new net.minecraft.core.BlockPos(150,185,z);
+                var step=net.minecraft.world.phys.Vec3.atBottomCenterOf(at.above());
+                assertTrue(LoftWatch.onLight(step,at));
+                assertTrue(LoftWatch.onLight(step.add(1,0,0),at));
+                assertFalse(LoftWatch.onLight(step.add(1,0,1),at));
+                assertFalse(LoftWatch.onLight(step.add(0,.2,0),at));
+            }
+            assertEquals(n==8?2:-1,LoftWatch.next(3,n));
+            assertEquals(-1,LoftWatch.next(4,n));
+            assertEquals(n==8?240:n>=4?120:60,LoftWatch.seconds(n));
+        }
+    }
 }
