@@ -32,6 +32,16 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         float t=person.level().getGameTime()-begin(data)+part;
         float seconds=t/20;
         float weight=Math.clamp(t*.163F,.12F,1);
+        if(key==CHAT && storyId(data)==3){
+            if(t<0 || t>=CHANGE*TURNS)return null;
+            float u=t%CHANGE;
+            float w=(float)Math.clamp(Math.min(u,CHANGE-u)/6,0,1);
+            boolean speaks=speaking(data,(int)t);
+            // Keep the pair empty handed while the square is on break.
+            // A neighbour nods once as the speaker finishes the thought.
+            if(!speaks)w*=.34F;
+            return new LaneHands(key,"talk",u/20,w,0,null);
+        }
         if(key==RISE){
             weight=(float)(1-step(t,0,17));
             seconds=4.714F+t/20;

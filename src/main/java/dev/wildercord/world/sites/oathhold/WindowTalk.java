@@ -84,6 +84,7 @@ public final class WindowTalk {
     public static String words(long data,int elapsed){
         if(!speaking(data,elapsed))return "";
         int trade=craft(data).ordinal();
+        if(storyId(data)==3)return MarketWords.at(trade,(data&REAR)!=0,elapsed/CHANGE);
         return LETTERS[trade][storyId(data)%3].line(elapsed/CHANGE);
     }
 }

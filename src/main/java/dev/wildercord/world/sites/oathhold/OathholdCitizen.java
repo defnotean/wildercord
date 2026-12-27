@@ -83,6 +83,13 @@ public class OathholdCitizen extends WanderingTrader {
 		entityData.set(DATA_WITNESS,member==null?0:member.ordinal()+1);
 	}
 	@Nullable LaneShift windowShift;
+	@Nullable MarketRounds market;
+
+	private void workIn(MarketDay day){
+		if(market!=null)goalSelector.removeGoal(market);
+		market=day==null?null:new MarketRounds(this,day);
+		if(market!=null)goalSelector.addGoal(3,market);
+	}
     private static final EntityDataAccessor<Integer> FALL_IN =
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.INT);
     @Nullable Maying supper;
@@ -288,6 +295,7 @@ public class OathholdCitizen extends WanderingTrader {
 		bench = OrderSeat.at(lx, ly, lz);
 		errand = LaneTrip.at(lx, ly, lz, archetype);
 		cast(DawnWitness.at(lx,ly,lz,archetype));
+		workIn(MarketDay.at(lx,ly,lz,archetype));
 		window = FairPitch.counter(lx, ly, lz, archetype);
 		angler = archetype == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.at(lx, ly, lz) : null;
 		entityData.set(DATA_STYLE, CityDress.outfit(id, lx, ly, lz));
@@ -602,6 +610,7 @@ public class OathholdCitizen extends WanderingTrader {
 		if (window != null) output.putString("FairTrade", window.name());
 		if (bench != null) output.putInt("OrderBench", bench.save());
 		if (witness != null) output.putString("FloodWitness",witness.name());
+		if (market != null) output.putInt("SquareStall",market.day.key());
 		if (errand != null) output.putInt("SideShop", (errand.x()+1024)*2048+errand.z()+1024);
 		if (supper != null) output.putInt("Maying",supper.code());
 		if (ticket != null) output.putInt("Seat", (ticket.boat() ? 80 : -80) - ticket.u());
@@ -633,6 +642,9 @@ public class OathholdCitizen extends WanderingTrader {
 		}
 		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
 		cast(DawnWitness.restore(input.getStringOr("FloodWitness",""),role));
+		var roster=MarketDay.read(input.getIntOr("SquareStall",0), role);
+		if(roster==null && witness!=null)roster=MarketDay.at(witness.x,witness.y,witness.z,role);
+		workIn(roster);
 		int address = input.getIntOr("SideShop", 0);
 		errand = address <= 0 ? null : LaneTrip.at(address/2048-1024,2,address%2048-1024,role);
 		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);

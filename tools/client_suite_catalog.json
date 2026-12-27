@@ -989,6 +989,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PilotPortraitsTest"]
   },
+  "market-break": {
+    "description": "Find both pairs at work, follow real pathfinding onto the square and interrupt a conversation.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MarketBreakTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

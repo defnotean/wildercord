@@ -80,7 +80,10 @@ public record LaneTrip(int x,int z,int side,boolean keeper,List<Lane> shops,int 
         if(act==Act.REST)return 0;
         return tick<<11 | (keeper?1024:0) | (story&3)<<8 | use.ordinal()<<4 | act.ordinal();
     }
-    public static long begin(long data){return data>>>11;}
+    // Bit 62 distinguishes the sweepers and night watch from the two
+    // shopkeepers at the same square. It is never part of the clock.
+    static final long REAR=1L<<62;
+    public static long begin(long data){return (data&~REAR)>>>11;}
     public static Act act(long data){
         int i=(int)data&15;
         return i<ACTIONS.length?ACTIONS[i]:Act.REST;
