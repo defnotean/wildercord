@@ -50,6 +50,16 @@ class SixKeelsTest {
         assertTrue(SixKeels.BREAD.at(-2,2,0).is(SHROOMLIGHT));
     }
 
+    @Test void theOldHedgeDoesNotSealTheNewGate(){
+        var p=new CivicPlan(Portico::paths);
+        for(int x=-178;x<=-174;x++)for(int z=-76;z<=-72;z++)for(int y=1;y<=3;y++){
+            var b=p.at(x,y,z);
+            assertTrue(b==null || b.isAir(),"arcade "+x+" "+y+" "+z);
+        }
+        assertTrue(p.at(-174,4,-77).is(LANTERN));
+        assertTrue(p.at(-174,4,-71).is(LANTERN));
+    }
+
     @Test void distinctPostsAndRecoverableIdentity(){
         var seats=OathholdPopulation.sampleAllPlannedCitizens();
         var names=new HashSet<String>();

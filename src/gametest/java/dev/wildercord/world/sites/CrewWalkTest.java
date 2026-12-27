@@ -75,6 +75,10 @@ public class CrewWalkTest extends ANewDay {
             }
             for(int x=-2;x<=2;x++)for(int z=-15;z<=15;z++)path.steps(x+u,y,z+v);
             for(int x=-9;x<=9;x++)for(int z=-2;z<=2;z++)path.steps(x+u,y,z+v);
+            if(y==16){
+                for(int z=-76;z<=-72;z++)for(int x=-178;x<=-173;x++)path.steps(x,16,z);
+                check(at(-174,20,-77).is(LANTERN) && at(-174,20,-71).is(LANTERN),"arcade entrance");
+            }
             int sx=u+(y==0?-6:6);
             book(sx,y+1,v+11,y==0?4:3);
             path.near(sx,y,v+11);
@@ -116,7 +120,8 @@ public class CrewWalkTest extends ANewDay {
         coast();
         view("street",490,2.85,-7,490,3.71,-41);
         checkPosts(490,0,0,4);
-        view("carry",488,3.58,22,495,3.6,25);
+        view("carry",494,3.58,9,495,3.6,25);
+        view("fruit",485,3.69,-7,485,3.21,-21);
         hall();
         view("steps",-165,19.5,-49,-165,22.2,-72);
         loaded(-165,25,-61);

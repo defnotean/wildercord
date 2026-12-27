@@ -59,8 +59,13 @@ final class Portico {
                 }
             }
             if(z>-195 && Math.abs(z+95)>6){
-                lamp(p,-174,z);
-                for(int i=1;i<8;i++){
+                // The dining yard opens into the west arcade. Frame
+                // the crossing instead of putting a hedge through it.
+                if(z==-75){
+                    lamp(p,-174,-77);
+                    lamp(p,-174,-71);
+                }else lamp(p,-174,z);
+                for(int i=z==-75?5:1;i<8;i++){
                     p.put(-174,0,z+i,GRASS_BLOCK);
                     if(i==4)p.put(-174,1,z+i,POPPY);
                     else p.leaf(-174,1,z+i,FLOWERING_AZALEA_LEAVES);

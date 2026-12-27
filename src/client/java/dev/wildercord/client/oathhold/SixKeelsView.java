@@ -85,7 +85,7 @@ final class SixKeelsView {
                 d.push(6*s,2,v).yaw(-s*PI/2);
                 badge(d,0,hall?2.91:2.13,.122,n,t,fine);
                 if(hall)table(d,t+13*n,n,fine,call);
-                else station(d,t+13*n,i,fine,night,(call&7)==i+1);
+                else station(d,t+13*n,i,fine,night,(call&7)==i+1,s);
                 d.pop();
             }
             for(int v:SIDE){
@@ -301,7 +301,7 @@ final class SixKeelsView {
         d.pop();
     }
 
-    private static void station(FairPaint d,double t,int i,boolean fine,boolean night,boolean next){
+    private static void station(FairPaint d,double t,int i,boolean fine,boolean night,boolean next,int hand){
         // Leave the face and most of the top of each coloured tile visible.
         int color=crop(i);
         d.box(0,-.453,.509,.76,.657,.048,color);
@@ -314,14 +314,31 @@ final class SixKeelsView {
         turn(d,10,CAST,0,.311,.118,.464,.148,.474,.181,.432,.126,.39,.097,0);
         rim(d,.154,.475,.043,.017,BRASS,10);
         for(int j=-1;j<=1;j++)vegetable(d,i,.202*j,.217+(j==0?.121:0),.082*j,1.189,fine);
-        for(int s:SIDE){
-            int kind=(i+(s<0?2:1))%3;
-            d.push(s*1.027,.031,.017);
-            wicker(d,t,fine,false,kind);
-            d.pop();
+        // Positive local z at either stove is toward the cook. The
+        // counter on the south side is a board for their pan.
+        d.push(-hand*1.027,.031,.017);
+        wicker(d,t,fine,false,(i+2)%3);
+        d.pop();
+        d.push(hand*1.135,.016,.05);
+        d.box(0,0,0,1.121,.049,.783,RYE);
+        d.box(0,.026,.041,1.057,.029,.578,CRUMB);
+        if(fine){
+            for(int k=0;k<4;k++){
+                d.push(k*.168-.29,.068,-.16+.091*sin(k)).yaw(.744*k);
+                d.box(0,0,0,.132,.063,.093,crop((k+i)%3));
+                d.pop();
+            }
         }
         d.pop();
-        if(next)guide(d,t,color,night,.596);
+        d.pop();
+        if(next){
+            guide(d,t,color,night,.596);
+            glow(d);
+            d.push(0,1.304+.069*cos(.164*t),.443);
+            for(int k:SIDE)rod(d,LIGHT,.069,.156*k,.21,0,0,.031,0);
+            d.pop();
+            d.stallLight(night);
+        }
     }
 
     private static void guide(FairPaint d,double t,int color,boolean night,double y){

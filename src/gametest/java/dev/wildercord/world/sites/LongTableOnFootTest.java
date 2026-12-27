@@ -39,11 +39,11 @@ public final class LongTableOnFootTest implements FabricClientGameTest {
             var host=world.getServer();
             host.runOnServer(s->{
                 var p=s.getPlayerList().getPlayers().getFirst();
-                p.teleportTo(s.overworld(),x+83.368,y+1.02,z+99.35,Set.of(),0,7,false);
+                p.teleportTo(s.overworld(),x+83.368,y+1.02,z+101.071,Set.of(),0,7,false);
                 p.setDeltaMovement(Vec3.ZERO);
             });
             c.waitFor(mc->mc.level.getChunkSource().hasChunk((x+86)>>4,(z+111)>>4) &&
-                mc.player.distanceToSqr(x+83.368,y+1,z+99.35)<2,600);
+                mc.player.distanceToSqr(x+83.368,y+1,z+101.071)<2,600);
             host.runOnServer(s->{
                 var p=s.getPlayerList().getPlayers().getFirst();
                 p.setGameMode(GameType.SURVIVAL);

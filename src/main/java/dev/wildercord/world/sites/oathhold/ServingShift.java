@@ -42,7 +42,7 @@ public final class ServingShift extends Goal {
                 double x=pier?-.26*s*(1-w):s*(.21+.38*w);
                 yield new Step(x,z,(float)toDegrees(atan2(s*.15,-sign*w)));
             }
-            case COOK->new Step(s*(.59+.39*c),.66*w,(float)(-s*90+27*w));
+            case COOK->new Step(s*(.512+.308*c),1.298+.334*w,(float)(-s*90-17*s+14*w));
             case GUEST->new Step(s*(.43+.37*c),.59*w,(float)(-s*90-38*w));
             case MATE->new Step(s*(-.08+.10*c),.82*w,(float)(s*90+23*w));
             case BAKER->new Step(.03+.17*w,.73*c,(float)(90+29*w));
