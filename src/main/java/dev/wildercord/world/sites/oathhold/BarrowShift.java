@@ -1,7 +1,6 @@
 package dev.wildercord.world.sites.oathhold;
 
 import java.util.EnumSet;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -25,20 +24,6 @@ final class BarrowShift extends Goal {
     @Override public void stop(){
         actor.getNavigation().stop();
         actor.stepOut(false);
-    }
-    private boolean paved(double x,double y,double z){
-        int a=Mth.floor(x),b=Mth.floor(z);
-        var level=actor.level();
-        if(!level.getChunkSource().hasChunk(a>>4,b>>4))return false;
-        var tile=new BlockPos(a,Mth.floor(y-1),b);
-        var road=level.getBlockState(tile);
-        if(!road.getFluidState().isEmpty() || !road.isCollisionShapeFullBlock(level,tile))return false;
-        for(int i=1;i<=2;i++){
-            var above=tile.above(i);
-            var state=level.getBlockState(above);
-            if(!state.getFluidState().isEmpty() || !state.getCollisionShape(level,above).isEmpty())return false;
-        }
-        return true;
     }
     private void greet(long now,BarrowFolk.Step mark){
         var friend=role.person(mark.guest());
@@ -74,7 +59,7 @@ final class BarrowShift extends Goal {
         boolean moving=true;
         if(length>.002){
             double scale=min(1,.193/length),toe=scale+.344/length;
-            moving=paved(actor.getX()+x*toe,home.y,actor.getZ()+z*toe);
+            moving=StreetStep.paved(actor.level(),actor.getX()+x*toe,home.y,actor.getZ()+z*toe);
             if(moving)actor.move(MoverType.SELF,new Vec3(x*scale,0,z*scale));
         }
         actor.stepOut(moving);

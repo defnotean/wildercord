@@ -1103,6 +1103,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HarborCallsTest"]
   },
+  "song-crossing": {
+    "description": "Walk all ten approaches, follow each performer to the correct page, trigger a real procession and return after saving.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SingerWalkTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

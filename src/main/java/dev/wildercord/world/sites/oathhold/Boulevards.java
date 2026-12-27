@@ -51,9 +51,12 @@ final class Boulevards {
                 dress(a,f,block);
             }
             Promenade.square(p.facade(0,0,268,SOUTH),r,f,true);
+            SongCrossing.pave(p.facade(0,0,268,SOUTH),f,268);
             if(r!=GateRoad.EAST){
                 Promenade.square(p.facade(0,0,704,SOUTH),r,f,false);
                 Promenade.landing(p.facade(0,0,930,SOUTH),r,f);
+                SongCrossing.pave(p.facade(0,0,704,SOUTH),f,704);
+                SongCrossing.pave(p.facade(0,0,930,SOUTH),f,930);
             }else Promenade.sea(p.facade(0,0,490,SOUTH));
         },true));
         return m;
@@ -86,7 +89,7 @@ final class Boulevards {
         }
     }
 
-    private static String verse(GateRoad r){
+    static String verse(GateRoad r){
         return switch(r){
             case SOUTH -> "Clock on a chain, clock on a string,\n\nWho bought the hour the sun went missing?\n\nA lady with a ribbon and a dress all blue,\nPaid for a day and was given two.";
             case WEST -> "Lion on a buckle, lion at the games,\n\nTell me what the smith did with the seven names.\n\nBeat them in a shield where the fist goes through.\nNobody can see them but they carry you.";
@@ -94,7 +97,7 @@ final class Boulevards {
             case EAST -> "Silver tail darting from a copper cup,\n\nWho had the nerve to wake the abbey up?\n\nThe finch had a lamp and the peach had a leaf.\nWhich was the mirror and which was the thief?";
         };
     }
-    private static String call(GateRoad r){
+    static String call(GateRoad r){
         return switch(r){
             case SOUTH -> "The chorus used to be about cake. I know because the baker still holds up two every time we sing it.";
             case WEST -> "We each made up one line about the seven families. The smith heard us at the anvil. Now somebody really has to make that shield.";

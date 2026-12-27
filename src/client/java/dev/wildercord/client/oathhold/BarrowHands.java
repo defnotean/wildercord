@@ -36,7 +36,27 @@ import org.joml.Vector3f;
  * grip targets coincide even for a short merchant. A returning visitor
  * sees the parcel they gave in the hands of the chosen neighbour. */
 public record BarrowHands(BarrowFolk role,BarrowFolk.Step here,double t,float size,float yaw,
-                          float lift,double stride,double speed,double greeting,boolean keeps,boolean active){
+                          float lift,double stride,double speed,double greeting,boolean keeps,boolean active,
+                          double wheel,float gaze){
+    // Integrate motion of the actual axle in the world. A stalled cart
+    // stays still even as the timetable continues behind the conversation.
+    static final class Wheel {
+        private double x,z;
+        private double turn;
+        private boolean settled;
+        double on(double u,double v,float yaw){
+            double angle=toRadians(yaw),a=-sin(angle),b=cos(angle);
+            u+=BarrowFolk.REACH*a;
+            v+=BarrowFolk.REACH*b;
+            double dx=u-x,dz=v-z;
+            if(settled && dx*dx+dz*dz<1)turn+=(a*dx+b*dz)/.441;
+            settled=true;
+            x=u;
+            z=v;
+            return turn;
+        }
+    }
+    private static final Map<OathholdCitizen,Wheel> AXLES=new java.util.WeakHashMap<>();
     private static final RenderStateDataKey<BarrowHands> KEY=RenderStateDataKey.create(()->"wildercord:handcart");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static BarrowHands read(LivingEntityRenderState v){return v.getData(KEY);}
@@ -48,9 +68,15 @@ public record BarrowHands(BarrowFolk role,BarrowFolk.Step here,double t,float si
         var length=CityDress.height(actor.archetype(),actor.style())*v.scale;
         var yaw=Mth.rotLerp(f,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+f;
-        v.setData(KEY,at(r,t,yaw,length,actor.lastCall(),actor.onRound(),selected));
+        double wheel=r.seller()?AXLES.computeIfAbsent(actor,k->new Wheel()).on(v.x,v.z,yaw):0;
+        float gaze=actor.onRound()?0:Mth.clamp(v.yRot,-59,59);
+        v.setData(KEY,at(r,t,yaw,length,actor.lastCall(),actor.onRound(),selected,wheel,gaze));
     }
     static BarrowHands at(BarrowFolk r,double t,float yaw,float size,long call,boolean active,boolean gift){
+        return at(r,t,yaw,size,call,active,gift,r.step(t).miles()/.441,0);
+    }
+    private static BarrowHands at(BarrowFolk r,double t,float yaw,float size,long call,boolean active,boolean gift,
+                                  double wheel,float gaze){
         var here=r.step(t);
         var before=r.step(t-1);
         var after=r.step(t+1);
@@ -59,7 +85,7 @@ public record BarrowHands(BarrowFolk role,BarrowFolk.Step here,double t,float si
             .317*t+.823*r.id();
         double wave=call<0?0:span(t-call,0,9,17,29);
         double lift=-1.149+.627*speed*abs(sin(stride))+.102*sin(t*.131+r.id())+.197*wave;
-        return new BarrowHands(r,here,t,size,yaw,(float)lift,stride,speed,wave,gift,active);
+        return new BarrowHands(r,here,t,size,yaw,(float)lift,stride,speed,wave,gift,active,wheel,gaze);
     }
     private double direction(){return role.hand()*(here.guest()==1?1:-1);}
     Vector3f hand(int s){
@@ -87,6 +113,7 @@ public record BarrowHands(BarrowFolk role,BarrowFolk.Step here,double t,float si
         map.put("body",spine);
         float look=(float)(.178*cos(t*.067+role.id())-direction()*greeting*.718);
         if(!role.seller())look*=.45F;
+        if(!active)look=(float)(look*.23-toRadians(gaze));
         map.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(look,
             (float)((keeps?-.279:-.076)+.166*greeting*sin(t*.357)),(float)(-.054*cos(t*.154)))));
         map.put("hem",new Quaternionf().rotationY((float)(.097*speed*sin(stride))));
@@ -126,7 +153,7 @@ public record BarrowHands(BarrowFolk role,BarrowFolk.Step here,double t,float si
     void draw(FairPaint d,int quality,int light){
         int cloth=Handcart.cloth(role);
         if(role.seller()){
-            Handcart.draw(d,role,t,here.miles()/.441,greeting,quality,light);
+            Handcart.draw(d,role,t,wheel,greeting,quality,light);
             for(int s:SIDE){
                 var grip=hand(s).mul(size/16);
                 // The keeper tips one hand up to ring the bell.

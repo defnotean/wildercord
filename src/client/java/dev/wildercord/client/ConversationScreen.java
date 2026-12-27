@@ -196,8 +196,9 @@ public final class ConversationScreen extends Screen {
             g.fill(px+i,ridge+5,Math.min(px+i+2,px+fw),end,0xFF23464D);
         }
         g.outline(px,py,fw,fh,0xFF5B817A);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(g,px+1,py+1,px+fw-1,end-1,
-            Math.min(fw*3/5,(int)(fh*.515)),.32F,cx+15,cy-7,speaker);
+        dev.wildercord.client.render.FolkPortrait.portraitOf(speaker,()->
+            InventoryScreen.extractEntityInInventoryFollowsMouse(g,px+1,py+1,px+fw-1,end-1,
+                Math.min(fw*3/5,(int)(fh*.515)),.32F,cx+15,cy-7,speaker));
         String name=title.getString();
         int labelWidth=right-start-77;
         if(font.width(name)>labelWidth)name=font.plainSubstrByWidth(name,labelWidth-7)+"…";

@@ -40,6 +40,10 @@ public final class HighStreetOnFootTest extends WalkingVisitor {
                 walk("arch"+i,.5,v-33.5,-5);
                 shot("road_"+(v-34));
             }
+            for(int v:new int[]{289,281,270,260}){
+                walk("gate"+v,.5,v+.5,-5);
+                shot("road_"+v);
+            }
             walk("gate",.5,250.5,-5);
             shot("road_250");
             check(total>276 && total<288 && checks>105,"incomplete walk");

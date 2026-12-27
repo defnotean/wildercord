@@ -18,6 +18,7 @@ import dev.wildercord.client.oathhold.MasquePose;
 import dev.wildercord.client.oathhold.SixHands;
 import dev.wildercord.client.oathhold.RelayHands;
 import dev.wildercord.client.oathhold.BarrowHands;
+import dev.wildercord.client.oathhold.ChorusHands;
 import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -58,6 +59,20 @@ public final class FolkPortrait {
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final TravellerView partner=new TravellerView();
     private final Map<String,Identifier> skins=new HashMap<>();
+
+    // Only the small window inside a conversation. World extraction
+    // and the inventory preview can share a speaker in the same frame.
+    private static final ThreadLocal<LivingEntity> WINDOW=new ThreadLocal<>();
+    public static void portraitOf(LivingEntity actor,Runnable extract){
+        var previous=WINDOW.get();
+        try{
+            WINDOW.set(actor);
+            extract.run();
+        }finally{
+            if(previous==null)WINDOW.remove();
+            else WINDOW.set(previous);
+        }
+    }
 
     public static void extract(LivingEntity entity,LivingEntityRenderState v,float partial){
         if(entity.isInvisible() || !entity.isAlive() || entity.isBaby())return;
@@ -128,10 +143,6 @@ public final class FolkPortrait {
                 greet?1:cheering?Mth.clamp(Math.min(reaction,32-reaction)*.25F,0,1):0,.73F,"unarmed",0,null);
         }
         else if(entity instanceof OathholdCitizen citizen){
-            BarrowHands.capture(citizen,v,partial);
-            RelayHands.capture(citizen,v,partial);
-            SixHands.capture(citizen,v,partial);
-            MasquePose.capture(citizen,v,partial);
             var job=citizen.archetype();
             int style=citizen.style();
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
@@ -140,6 +151,19 @@ public final class FolkPortrait {
                 ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
                 :resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+            if(WINDOW.get()==citizen){
+                // Look at the listener. No mast, stall or outstretched
+                // paddle in front of the face. Keep the actual outfit.
+                v.walkAnimationSpeed=0;
+                v.setData(KEY,new Frame(snap.role,snap.dye,snap.scale,v.bodyRot,snap.age,
+                    "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
+                return;
+            }
+            ChorusHands.capture(citizen,v,partial);
+            BarrowHands.capture(citizen,v,partial);
+            RelayHands.capture(citizen,v,partial);
+            SixHands.capture(citizen,v,partial);
+            MasquePose.capture(citizen,v,partial);
             int side=citizen.dance();
             if(side!=0){
                 float now=Maying.time(entity.level().getGameTime(),partial);
@@ -354,6 +378,11 @@ public final class FolkPortrait {
         int light=v.lightCoords;
         if(TravellerView.present(v)){
             partner.drawRig(v,stack,collector,mesh,skin);
+            return;
+        }
+        var singer=ChorusHands.read(v);
+        if(singer!=null){
+            singer.submit(stack,collector,mesh,skin,s.palette,light,overlay,v.distanceToCameraSq);
             return;
         }
         var cart=BarrowHands.read(v);

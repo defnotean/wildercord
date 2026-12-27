@@ -28,6 +28,17 @@ class HandcartTest {
     }
 
 
+    @Test void aStandstillAndAPivotDoNotRollTheWheels(){
+        var w=new BarrowHands.Wheel();
+        assertEquals(0,w.on(0,0,0));
+        assertEquals(1,w.on(0,.441,0),1e-6);
+        for(int n=0;n<108;n++)assertEquals(1,w.on(0,.441,0),1e-6);
+        double r=BarrowFolk.REACH;
+        for(int a=0;a<=180;a+=3)assertEquals(1,w.on(r*Math.sin(Math.toRadians(a)),
+            .441+r*(1-Math.cos(Math.toRadians(a))),a),1e-6);
+        assertEquals(2,w.on(0,2*r,180),1e-6);
+        assertEquals(2,w.on(30,8,180),1e-6);
+    }
     @Test void wheelsLoadsGripsAndParcels(){
         var n=new Count();
         var d=new FairPaint(new PoseStack().last(),n,true);
