@@ -106,9 +106,60 @@ final class ApricotHouse {
                 net.minecraft.world.level.block.state.properties.BedPart.HEAD:
                 net.minecraft.world.level.block.state.properties.BedPart.FOOT));
 
+        loft(p);
         roof(p);
         porch(p);
         pump(p);
+    }
+    // The baskets of letters go by the windows where the ink can
+    // dry. The other chair stays by Talla's side of the room.
+    private static void loft(Stonework p){
+        for(int x=-5;x<=5;x++){
+            if(x!=0 && abs(x)<5)p.corbel(x,11,-5,SPRUCE_STAIRS,NORTH);
+            if(abs(x)<=2)p.ledge(x,10,-5,DARK_OAK_SLAB);
+        }
+        for(int z=-5;z<=-1;z++){
+            p.ledge(5,10,z,DARK_OAK_SLAB);
+            if(z==-1 || z==-5){
+                p.post(5,7,z,9,STRIPPED_SPRUCE_LOG);
+                p.post(3,7,z,10,SPRUCE_FENCE);
+                p.ledge(4,10,z,SPRUCE_SLAB);
+                p.ledge(5,10,z,SPRUCE_SLAB);
+            }
+        }
+        for(int k=-4;k<=-2;k++){
+            p.ledge(3,10,k,DARK_OAK_SLAB);
+            p.put(4,10,k,k==-3?LIT:WOOL.orange());
+        }
+        p.put(5,8,-3,POTTED_AZURE_BLUET);
+        p.put(4,7,-2,BARREL);
+        p.put(5,7,-2,LOOM);
+        p.put(5,8,-2,CARVED_PUMPKIN);
+        p.put(5,9,-2,LANTERN);
+        p.across(-2,7,-5,-1,BOOKSHELF);
+        p.put(-2,8,-5,FLOWER_POT);
+        p.put(-1,8,-5,LANTERN);
+        p.put(0,7,-5,FLETCHING_TABLE);
+        p.post(-5,7,-5,9,BOOKSHELF);
+        p.post(-4,7,-5,9,CHISELED_BOOKSHELF);
+        p.post(-3,7,-5,8,CHISELED_BOOKSHELF);
+        p.put(-3,9,-5,POTTED_RED_TULIP);
+        p.post(-5,7,2,9,BARREL);
+        p.post(-5,7,3,8,BOOKSHELF);
+        p.put(-5,9,3,POTTED_OXEYE_DAISY);
+        p.put(5,7,1,CARTOGRAPHY_TABLE);
+        p.put(5,7,2,BARREL);
+        p.put(5,8,2,LANTERN);
+        p.stair(4,7,3,OAK_STAIRS,EAST);
+        p.stair(2,7,3,OAK_STAIRS,WEST);
+        p.put(3,8,4,FLOWER_POT);
+        p.put(1,8,4,LANTERN);
+        p.lamp(-1,15,1,4,false);
+        p.lamp(2,13,-1,2,false);
+        p.ledge(3,9,4,SPRUCE_SLAB);
+        p.ledge(4,9,4,SPRUCE_SLAB);
+        p.put(4,10,4,POTTED_RED_TULIP);
+        p.put(3,10,4,LANTERN);
     }
     private static int slope(int a){return switch(a){
         case 0->17;
@@ -205,12 +256,9 @@ final class ApricotHouse {
         for(int x=1;x<=7;x++){
             p.leaf(x,6,10,x%2==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
             p.leaf(x,5,11,FLOWERING_AZALEA_LEAVES);
-            if(x%2==1){
-                p.put(x,4,11,AMETHYST_BLOCK);
-                if(x==3 || x==5)p.put(x,3,11,CloudBank.BLOSSOM);
-            }
+            if(x%2==1)p.leaf(x,4,11,FLOWERING_AZALEA_LEAVES);
             p.put(x,1,9,x==1?BARREL:x==7?COMPOSTER:SPRUCE_PLANKS);
-            p.put(x,2,9,x==1?LANTERN:x==5?POTTED_FLOWERING_AZALEA:x==2?FLOWER_POT:CONCRETE.orange());
+            p.put(x,2,9,x==1?LANTERN:x==5?POTTED_FLOWERING_AZALEA:x==2?FLOWER_POT:PACKED_MUD);
         }
         for(int x:new int[]{-5,-4})p.stair(x,1,7,SPRUCE_STAIRS,NORTH);
         p.put(-5,1,6,BARREL);

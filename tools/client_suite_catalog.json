@@ -1001,6 +1001,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FigWalkTest"]
   },
+  "nets": {
+    "description": "Photograph the four harbour outfits and their working packs from both sides",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.NetsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

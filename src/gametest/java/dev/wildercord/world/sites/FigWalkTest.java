@@ -34,7 +34,7 @@ public class FigWalkTest extends FairWalk {
         frame("arches",-3,4,19,-15,7,0);
         client.waitTicks(13);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,30);
-        frame("giants",-14,2.61,8,-13,11,-1);
+        frame("giants",-12,3.13,5,-13,11,-1);
         frame("seeds",-24,14,20,-21,16,10);
         frame("roots",-20,2.61,-5,-12,4,0);
         frame("heart",-12,2.61,6,-12,3,1);
@@ -45,18 +45,25 @@ public class FigWalkTest extends FairWalk {
         world.getServer().waitFor(s->level.getEntitiesOfClass(OathholdCitizen.class,
             new net.minecraft.world.phys.AABB(pos(X-10,DECK,Z-9),pos(X-8,DECK+4,Z-7)),
             member->member.portrait()==DawnWitness.TAM).size()==1,236);
-        frame("field",10,3,13,9,2.437,8);
+        frame("field",6.21,3.06,5.83,9,2.253,8);
+        frame("tend",8.47,2.74,5.507,9,2.26,8);
         frame("wall",27,20,24,15,10,-6);
         frame("mill",19,20,12,25,20,-7);
         frame("flowers",12,3,15,15,5,-5);
         frame("porch",12,2.61,4,13,3,-5);
         frame("meal",13,2.61,-4,16,3,-8);
-        frame("bed",11,8.61,-8,19,9,-10);
+        frame("bed",12,8.61,-7,18,9,-10);
+        frame("canopy",15,8.61,-9.481,19,9,-11);
+        frame("messages",16,8.61,-8,11,9,-13);
         frame("light",17,8.61,-11,15,10,-3);
         frame("pond",-5,3.61,8,3,3,0);
         frame("bank",4,3.61,10,-9,5,-4);
         frame("book",-4,2.61,8,-4,2,6);
         frame("boughs",-12,-8,39,-14,2,0);
+        frame("sprays",-13,1,39,-11,-3,18);
+        frame("gate",10,6,46,3,6,3);
+        frame("main",18,19,54,1,8,4);
+        frame("garden",-17,15,51,-4,7,0);
         time(12987);
         frame("honey",-13,22,54,-3,9,1);
         time(15444);

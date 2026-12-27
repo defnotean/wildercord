@@ -17,6 +17,30 @@ public final class FigIsland {
     public static final int KEEPER_X=X-4, KEEPER_Z=Z-9;
     public static final int MOOR_X=X-5, MOOR_Z=Z-34;
     public static final int TREE_X=X+12, TREE_Z=Z-3;
+    /** The same stems carry the voxel leaves and the fine flower
+     * clusters. No shape walk or block probes in a render frame. */
+    public record Bough(int x,int z,int dx,int dz,int section,boolean root){
+        public int along(int j){return x+2*dx-dz*j;}
+        public int out(int j){return z+2*dz+dx*j;}
+        public boolean open(int j){return !root && !CloudBank.in(along(j),out(j));}
+        public int length(int j){return 3+hash(along(j),8,out(j))%3+(2-abs(j))*2;}
+    }
+    public static final java.util.List<Bough> BOUGHS=boughs();
+    private static java.util.List<Bough> boughs(){
+        var lip=new java.util.ArrayList<Bough>();
+        for(int i=0;i<28;i++){
+            double a=2*i*PI/28;
+            int dx=(int)round(cos(a)),dz=(int)round(sin(a));
+            int u=0,v=0;
+            for(int j=35;j>=14;j--){
+                u=(int)round(j*cos(a));v=(int)round(j*.771*sin(a));
+                if(CloudBank.in(u,v))break;
+            }
+            if(v>=14 && abs(u-5)<8)continue;
+            lip.add(new Bough(u,v,dx,dz,i,i%3==1));
+        }
+        return java.util.List.copyOf(lip);
+    }
     private static final class Map {
         static final CivicPlan PLAN=new CivicPlan(w->{
             var p=w.facade(X,DECK,Z,NORTH);

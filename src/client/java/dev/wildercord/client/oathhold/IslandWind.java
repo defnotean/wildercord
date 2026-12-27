@@ -95,6 +95,7 @@ final class IslandWind {
             d.pop();
         }
         if(!tree)return;
+        AfterRain.branches(d,t,close,night);
         for(int i=0;i<HANG.length;i++){
             var a=HANG[i];
             double size=.684+(i*17%7)*.126;
@@ -125,9 +126,9 @@ final class IslandWind {
             }
             d.pop();
         }else if(close){
-            for(int j=0;j<6;j++){
-                d.push(0,0,0).yaw(j*PI/3);
-                bend(d,j%2==0?0xe451ad:0x681050,.051,0,-.893,.628,0,-.656,.935,0,-.146,1.104,0,.439,.952,0,1.228,.323);
+            for(int j=0;j<8;j++){
+                d.push(0,0,0).yaw(j*PI/4);
+                bend(d,j%2==0?0xdf5cae:0x661361,.072,0,-.893,.628,0,-.656,.935,0,-.146,1.104,0,.439,.952,0,1.228,.323);
                 d.pop();
             }
         }
