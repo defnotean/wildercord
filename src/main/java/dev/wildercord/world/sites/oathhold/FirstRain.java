@@ -54,6 +54,15 @@ public final class FirstRain {
         var address=OathholdLaw.chart(level,pos).orElse(null);
         if(address==null)return InteractionResult.PASS;
         int x=pos.getX()-address.originX(),z=pos.getZ()-address.originZ(),y=pos.getY()-address.baseY();
+        // The coloured wheel hub is on the block above its stone
+        // mounting. The ship's axle projects forward one block. Aiming
+        // at either the hub or the foot operates the same mechanism.
+        if(y==10 && z==BELL.z-8 && (x==BELL.x || Math.abs(x-BELL.x)==4)
+                && level.getBlockState(pos).is(x<BELL.x?RoyalMasonry.TEAL:x>BELL.x?FairGround.RED:RoyalMasonry.BRASS)){
+            pos=pos.below();y--;
+        }else if(y==21 && x==KOI.x+11 && z==KOI.z-3 && level.getBlockState(pos).is(RoyalMasonry.BRASS)){
+            pos=pos.west().below();y--;x--;
+        }
         var block=level.getBlockState(pos);
         FairDay f;
         if(y==14 && x==SHELL.x+9 && z==SHELL.z+2 && block.is(Blocks.LODESTONE))f=SHELL;
@@ -155,7 +164,7 @@ public final class FirstRain {
         if(!inbound && (bits&MASTER)!=0){
             int bonus=((bits&SILVER)==0 && (next&SILVER)!=0?80:0)+((bits&GOLD)==0 && (next&GOLD)!=0?120:0);
             if(bonus>0)p.giveExperiencePoints(bonus);
-            say(p,"Rei   ·   "+score+" of five gusts."+(score==5?" I could see the dew standing still on her whiskers.":score>=3?
+            say(p,"Rei   ·   "+score+" of 5 gusts."+(score==5?" I could see the dew standing still on her whiskers.":score>=3?
                 " Good for a first crossing. You should see my hat collection on the other bank.":" Let the fish fly. Look towards the next arch as soon as you're through.")+
                 (bonus>0?"   +"+bonus+" XP":""));
         }
@@ -270,7 +279,7 @@ public final class FirstRain {
             }
             if((bits&BLOOM)==0)return note(w.help);
             if(n!=4 && n!=5)return new Page(Component.literal("Every year there's a letter. Would I like to go down for a day? Every year I think of the things I'd have to leave. Have you room for a passenger?"),0,
-                ask("Ride down with me.",4),ask("Stay. We'll bring the garden to them.",5),MORE);
+                ask("Ride down with me.",4),ask("Stay. Send them a cutting.",5),MORE);
             write(p,choose(bits,n==4));
             trail(p);
             return note(n==4?"All right. If I get frightened, just keep talking. I've written to some of those children all their lives. You'd think I'd have thought of something to say.":

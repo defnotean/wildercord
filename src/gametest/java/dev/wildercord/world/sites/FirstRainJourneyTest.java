@@ -66,7 +66,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         square(REEF);
         follow("Osa","ring",0);
         has(FEED);
-        shot("glass",.536,26.361,5.708,0,24.627,0);
+        shot("glass",.107,26.931,5.112,0,24.815,0);
         shot("belly",0,25.731,3.63,0,29.618,.1);
         server(()->{
             touch(x,24,z,Direction.SOUTH);
@@ -93,19 +93,20 @@ public class FirstRainJourneyTest extends FigWalkTest {
         server(()->{
             valve(1,false,2,0);valve(-1,true,0,2);
             valve(-1,false,5,2);valve(-1,true,4,3);
-            touch(x,9,z-8,Direction.SOUTH);
+            touch(x,home()?9:10,z-8,Direction.SOUTH);
         });
         has(CLOUD);
         shot("cloud",-.019,11.616,-1.921,0,10.812,-8.1);
     }
     private void valve(int side,boolean pour,int a,int b){
         user().setShiftKeyDown(pour);
-        try{touch(x+4*side,9,z-8,Direction.SOUTH);}
+        try{touch(x+4*side,home()?9:10,z-8,Direction.SOUTH);}
         finally{user().setShiftKeyDown(false);}
         check(blue(pages(user()))==a && red(pages(user()))==b,"needed "+a+","+b+" in "+pages(user()));
     }
+    protected void landing(){garden();}
     protected void prep(){
-        garden();
+        landing();
         square(KOI);
         follow("Rei","pilot",0);
         has(MASTER);
@@ -125,7 +126,8 @@ public class FirstRainJourneyTest extends FigWalkTest {
             p.setGameMode(GameType.SURVIVAL);
             p.setItemInHand(HAND,ItemStack.EMPTY);
             p.teleportTo(level,at.getX()+.5+face.getStepX()*1.962,at.getY(),at.getZ()+.5,Set.of(),back?90:-90,12,false);
-            var hit=new BlockHitResult(Vec3.atCenterOf(at),face,at,false);
+            var hub=back || home()?at:at.above().east();
+            var hit=new BlockHitResult(Vec3.atCenterOf(hub),face,hub,false);
             check(UseBlockCallback.EVENT.invoker().interact(p,level,HAND,hit)==InteractionResult.SUCCESS,"wheel");
             var fish=mount();
             check(fish.passage() && fish.inbound()==back && fish.keeper()==(back && home())
@@ -198,6 +200,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         x=KOI.x;z=KOI.z;
         shot("home",.596,3.463,11.126,-4,3.127,6);
         loaded(x-7,2,z+15);
+        if(!home())shot("sapling",6.353,22.069,1.716,4,21.845,0);
         server(()->xp=user().totalExperience);
         follow("Rei","monsoon",0);
         has(CAN);
@@ -226,6 +229,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         prep();
         board(false);pass(false);
         has(LANDED);
+        server(()->check(user().totalExperience==200,"missed gusts "+pages(user())));
         visitKeeper();
         board(true);pass(true);
         has(RETURN);

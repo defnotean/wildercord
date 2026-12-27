@@ -73,17 +73,32 @@ final class RainSigns {
         d.pop();
         // Min's kitchen window is the fixed bearing, not a floating label.
         d.push(1.889,.124,1.889).yaw(-PI/4);
-        d.box(0,.351,0,.623,.724,.884,SILK);
+        d.box(0,.352,0,.724,.718,.917,SILK);
         for(int s:new int[]{-1,1}){
-            d.push(0,.805,.291*s).tip(s*.6);
-            d.box(0,0,0,.847,.111,.831,BRICK);
+            d.box(.347*s,.315,.435,.069,.743,.113,OXIDE);
+            d.box(.347*s,.315,-.435,.069,.743,.113,OXIDE);
+            d.push(0,.794,.281*s).tip(s*.632);
+            d.box(0,0,0,.991,.127,.764,BRICK);
+            d.box(0,.066,0,.963,.037,.743,VANE);
             d.pop();
-            d.box(-.34,.403,.193*s,.051,.314,.217,lit?CANDLE:DEEP);
+            for(int j=0;j<5;j++){
+                d.box(.352*s,.718+j*.055,0,.066,.067,.774-j*.136,SILK);
+            }
+            for(int k:new int[]{-1,1}){
+                d.box(.37*s,.408,.18*k,.046,.347,.286,OXIDE);
+                d.box(.39*s,.408,.18*k,.029,.262,.209,lit?CANDLE:TEAL);
+                d.box(.412*s,.401,.18*k,.021,.039,.222,OXIDE);
+            }
+            d.box(.391*s,.207,0,.132,.071,.705,GOLD);
+            d.box(0,.301,.469*s,.312,.596,.047,TEAL);
+            d.box(-.07,.263,.508*s,.061,.06,.06,GOLD);
         }
-        d.box(0,.919,.303,.181,.534,.207,OXIDE);
+        d.box(0,1.052,0,1.022,.095,.119,BRICK);
+        d.box(0,.973,.303,.186,.546,.209,OXIDE);
+        d.box(0,1.234,.303,.263,.126,.252,COPPER);
         if(lit)for(int j=0;j<5;j++){
             double u=(time*.019+.2*j)%1;
-            d.box(0,1.21+.74*u,.303+u*.42,.091,.121,.133,FILM);
+            d.box(-.026+u*u*.38,1.306+.749*u,.303+u*.331,.11+.118*u,.131,.136,FILM);
         }
         d.pop();
         d.pop();
@@ -158,7 +173,7 @@ final class RainSigns {
         rim(d,.017,.388,.068,.041,GOLD,16);
         d.pop();
         if((book&RETURN)!=0 && (book&HOME)==0){
-            d.push(3,21.071,0);
+            d.push(4,21.009,0);
             cutting(d,t);
             d.pop();
         }
