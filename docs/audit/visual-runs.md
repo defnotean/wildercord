@@ -646,3 +646,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `9d357e7242267e35b4b8790351fc24e5ed7f2b88` | rain-cutting | passed | 174 | `2cfc9647-2d0d-4c38-b5c6-9344b51f224f` |
 | `9d357e7242267e35b4b8790351fc24e5ed7f2b88` | lost-berth | passed | 161 | `85b8914b-2101-4665-ba71-9508e62010dd` |
 | `9cd7c15d91ccf50d844d52f053d762773f1eada2` | rainflight-film | passed | 193 | `afb50f98-eacc-4096-8c00-448e42618b4d` |
+| `e67f66fca5c342cf418df7c565a73608e05a6897` | rainflight-film | passed | 217 | `a3b9348b-e070-4b66-96c4-0bd5389411c2` |
+| `e67f66fca5c342cf418df7c565a73608e05a6897` | rain-cutting | passed | 172 | `840e956d-4572-4ee2-8865-0732ebc2b9d3` |
+| `aa31621b9b3a6cd6d498025c1303d5c87b406df3` | rainflight-film | passed | 219 | `58d27da8-ea5e-49f7-97e0-b9a40b48b139` |
