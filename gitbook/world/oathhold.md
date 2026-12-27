@@ -82,6 +82,27 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### The washing lines
+
+When you see a basket dipping down from the clotheslines, look for a paw above the door. **`/adventurer cats`** lists your friends and points to the nearest cat you haven't met. Try **`/adventurer cats skip`** if you want to find a particular one.
+
+Ask a worker under the laundry in that district about supper. You can get the parcel from either bank and carry it with a full pack. Wait beside the yellow bowl until the basket comes to rest and the paw lights up. Touch the yellow tile with an empty hand. If you miss, you keep the food for the next descent.
+
+| Canal walk | Find this neighbour | Cat | Morning find |
+| --- | --- | --- | --- |
+| Singing Lilacs | Ira Tiller, carpet beater | Bobbin | String |
+| Apricot Steps | Della Overbeck, preserve maker | Pith | Honeycomb |
+| Ash and Honey | Abel Stave, shade maker | Spark | Copper nugget |
+| Delvers’ Garden | Pavi Rill, soap maker | Plum | Allium |
+| Starwell | Ada Saye, block printer | Margin | Paper |
+| Kestrel Row | Odil Pike, bread seller | Knot | Feather |
+| The Rain Steps | Samir Tomlin, net mender | Skip | String |
+| Mint Lane | Mila Heartseed, flower stringer | Sorrel | Glow berries |
+
+Visit the neighbours again to hear the rest of each story. The first seven new friends earn 25 XP each. The eighth earns 125.
+
+One cat at a time rides on your pack. Use **`/adventurer cats home`** to send your friend back. Call them by name to come along again. Sleep through to dawn in the Overworld with the same cat for a little gift, once a day.
+
 ### Two in Brass
 
 Look for a blue music box under a mechanical bird on **Birdsong Walk**, at the eastern edge of the Grand Market. Sela Wren made it for a girl who'd forgotten the sound of her father's key turning in the door. Use an empty hand to borrow the tune.
@@ -186,7 +207,7 @@ The inner canal links the Copper Guildhall, Great Market, forge and Gilded Lante
 
 ## Keeping the peace
 
-Oathhold has **over seven thousand resident posts** across the full city. Only nearby districts are active at once. An empty hand opens a conversation with storytellers. At a shop, your Adventurer’s Guild rank affects the trades on offer.
+Oathhold has **over eight thousand resident posts** across the full city. Only nearby districts are active at once. An empty hand opens a conversation with storytellers. At a shop, your Adventurer’s Guild rank affects the trades on offer.
 
 The High Knights protect peaceful visitors. Assault, murder, theft from district storage, vandalism and demolition can put a bounty on your head. Carry emeralds, crouch and speak to a Sanctuary Prelate or Watchman, or use `/adventurer payfine`.
 
