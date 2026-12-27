@@ -762,3 +762,16 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `eecdf39d0efc0de564db71d1c31bea5d22847498` | travelling-shade | passed | 205 | `411346ad-f50e-412e-8bc4-5ebfb86dab71` |
 | `eecdf39d0efc0de564db71d1c31bea5d22847498` | owl-road | passed | 187 | `76e033d7-2007-4ac3-a7d6-040b7baf6ab8` |
 | `eecdf39d0efc0de564db71d1c31bea5d22847498` | market-reel | passed | 698 | `eca7744f-3e92-48f4-b2ce-a521f85584b0` |
+| `81c353cfcc21286f31247f238a36e1d8c4dcaafe` | garden-book | passed | 67 | `3d7e95ec-db53-4797-a516-8f06684dedae` |
+| `81c353cfcc21286f31247f238a36e1d8c4dcaafe` | terrace-foot | passed | 271 | `5a00236b-81f5-471a-8fa1-489488c33afc` |
+| `81c353cfcc21286f31247f238a36e1d8c4dcaafe` | travelling-shade | passed | 187 | `f9012583-99ef-4ae4-b46c-609b3a1cd523` |
+| `81c353cfcc21286f31247f238a36e1d8c4dcaafe` | returning-gardens | passed | 299 | `66f05ca2-ca26-4d1f-af39-4d6887a444a0` |
+| `81c353cfcc21286f31247f238a36e1d8c4dcaafe` | owl-road | passed | 136 | `d4bb7040-741a-480c-af2a-011d237a3da0` |
+| `9827b2ff73c9b38a2adca8a53b28e97d84ca9e55` | terrace-foot | passed | 276 | `b5870341-b8fd-4080-9259-23cf4a704c1c` |
+| `9827b2ff73c9b38a2adca8a53b28e97d84ca9e55` | lamp-walk | passed | 59 | `a894c56b-ac60-43af-b5cb-a201a9e8dbf4` |
+| `2d606e0636446d7ce95297a91bd2283419cc5afe` | house-wings | passed | 78 | `3b07e074-df7f-4745-8892-09e95ef1b25e` |
+| `2d606e0636446d7ce95297a91bd2283419cc5afe` | lamp-walk | passed | 58 | `cc455873-ba2d-4efd-8b7d-7205311a4cb5` |
+| `df5b28f23926f521780add7755cb0ca926297c90` | bell-foot | passed | 168 | `25ca1dce-50ff-47b7-9637-59e0d6f07660` |
+| `df5b28f23926f521780add7755cb0ca926297c90` | eight-gardens | passed | 147 | `78710c11-ff73-48aa-9663-a443dd39aaf5` |
+| `88ecde14b0b18110aa5d567aadb049de2ab5cb44` | eight-gardens | passed | 151 | `c0368d01-8008-40b2-83ac-4cf1df8a58c4` |
+| `88ecde14b0b18110aa5d567aadb049de2ab5cb44` | area-regions-worldgen | passed | 429 | `93ee81c6-b534-4e31-b207-37c6240e803d` |
