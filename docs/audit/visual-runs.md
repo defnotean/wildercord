@@ -813,3 +813,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `e656e7f1fa9d05f5cbe18435de02dc8ad0339e91` | pier-foot | passed | 272 | `77865b4e-5302-4744-b4f6-35682795a4d3` |
 | `e656e7f1fa9d05f5cbe18435de02dc8ad0339e91` | salt-foot | passed | 356 | `7429de40-a0a2-45f9-8a30-e7fd5b951079` |
 | `e656e7f1fa9d05f5cbe18435de02dc8ad0339e91` | cargo-shares | passed | 211 | `ea1dcb63-48e1-425d-9646-58cfaa72f020` |
+| `4f234e10bc36adee68695a5deedf595c7e253158` | red-and-blue | failed | 97 | `dfea3607-79a0-457f-bf56-5ccfbf40b07c` |
+| `4f234e10bc36adee68695a5deedf595c7e253158` | tournament-round | passed | 135 | `1cad2b64-10c1-46ab-8579-068e252da4f1` |
+| `4f234e10bc36adee68695a5deedf595c7e253158` | games-walk | passed | 145 | `77e54fd2-2f42-4540-a785-c0cba73e36b6` |
+| `2588a96bd9d8f7eea1e21723020629bb0c53ca3a` | red-and-blue | passed | 180 | `b8c459ad-cc82-4e7b-832c-765972df11f1` |
+| `376410d401e68f77a3d787abd94f34526925fa7a` | circles-film | passed | 317 | `ae0f820c-439a-40dc-a1c4-8ccd20782fac` |
+| `bd439d7c1126e44b4279904808c2f1e586dfd438` | circles-film | passed | 335 | `d94e3208-05c4-4f79-b265-b0c7ce5824d4` |
