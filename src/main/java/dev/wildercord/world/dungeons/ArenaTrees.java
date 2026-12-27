@@ -1,20 +1,21 @@
 package dev.wildercord.world.dungeons;
 
-import dev.wildercord.world.sites.Sites;
+import dev.wildercord.world.sites.SiteStructure;
 import dev.wildercord.world.sites.oathhold.OathholdOrigin;
 import dev.wildercord.world.sites.oathhold.OathholdSectorPiece;
+import dev.wildercord.world.sites.oathhold.OathholdSites;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -148,31 +149,50 @@ public final class ArenaTrees {
 
 	/** Biome trees stay out of the city. Dungeons also exclude live saplings. */
 	public static boolean blocksTree(WorldGenLevel level, BlockPos origin) {
-		StructureManager structures;
-		if (level instanceof WorldGenRegion region) {
-			structures = region.getLevel().structureManager().forWorldGenRegion(region);
-		} else if (level instanceof ServerLevel server) {
-			structures = server.structureManager();
-		} else {
-			return false;
-		}
-		boolean decorating = level instanceof WorldGenRegion;
-		// A piece within OVERHANG of the roots has a reference in one of these chunks, all inside a feature's region.
+		if (!(level instanceof WorldGenRegion || level instanceof ServerLevel)) return false;
 		int minX = (origin.getX() - OVERHANG) >> 4, maxX = (origin.getX() + OVERHANG) >> 4;
 		int minZ = (origin.getZ() - OVERHANG) >> 4, maxZ = (origin.getZ() + OVERHANG) >> 4;
 		for (int cx = minX; cx <= maxX; cx++) {
 			for (int cz = minZ; cz <= maxZ; cz++) {
-				for (StructureStart start : dev.wildercord.compat.McWorldgen.startsForStructure(structures, cx, cz,
-						st -> dungeon(st) || decorating && st.type() == Sites.SITE)) {
-					for (StructurePiece piece : start.getPieces()) {
-						if (decorating && piece instanceof OathholdSectorPiece city
-								&& aboveCity(origin, city.originX(), city.baseY(), city.originZ())) return true;
-						if (piece instanceof DungeonPiece && reaches(piece.getBoundingBox(), origin)) {
-							return true;
-						}
+				if (level instanceof WorldGenRegion region) {
+					if (blockedDuringDecoration(region, origin, cx, cz)) return true;
+				} else {
+					var manager = ((ServerLevel) level).structureManager();
+					for (var start : dev.wildercord.compat.McWorldgen.startsForStructure(manager, cx, cz, ArenaTrees::dungeon)) {
+						if (blocks(start, origin)) return true;
 					}
 				}
 			}
+		}
+		return false;
+	}
+
+	// At FEATURES, only the central 3x3 is guaranteed to have references. A neighbour
+	// can refer to a start eight chunks farther on, beyond this region's outer ring.
+	static boolean referenceAvailable(ChunkPos center, int cx, int cz) {
+		return center.getChessboardDistance(cx, cz) <= 1;
+	}
+
+	private static boolean blockedDuringDecoration(WorldGenRegion region, BlockPos origin, int cx, int cz) {
+		if (!referenceAvailable(region.getCenter(), cx, cz)) return false;
+		var refs = region.getChunk(cx, cz, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
+		for (var entry : refs.entrySet()) {
+			var structure = entry.getKey();
+			if (!dungeon(structure) && !(structure instanceof SiteStructure site && OathholdSites.SECTOR_ID.equals(site.site()))) continue;
+			for (long packed : entry.getValue()) {
+				ChunkPos at = ChunkPos.unpack(packed);
+				if (!region.hasChunk(at.x(), at.z())) continue;
+				var start = region.getChunk(at.x(), at.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+				if (start != null && start.isValid() && blocks(start, origin)) return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean blocks(StructureStart start, BlockPos origin) {
+		for (StructurePiece piece : start.getPieces()) {
+			if (piece instanceof OathholdSectorPiece city && aboveCity(origin, city.originX(), city.baseY(), city.originZ())) return true;
+			if (piece instanceof DungeonPiece && reaches(piece.getBoundingBox(), origin)) return true;
 		}
 		return false;
 	}

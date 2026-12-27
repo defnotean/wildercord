@@ -1,6 +1,7 @@
 package dev.wildercord.world.dungeons;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,17 @@ class ArenaTreesTest {
 	void aTreeRootedJustUnderTheFloorStillGrowsIntoIt() {
 		assertTrue(ArenaTrees.reaches(ARENA, new BlockPos(20, 64 - ArenaTrees.BELOW, 20)));
 		assertFalse(ArenaTrees.reaches(ARENA, new BlockPos(20, 63 - ArenaTrees.BELOW, 20)), "Deep in a cave under it");
+	}
+
+	@Test
+	void treeOverhangOnlyReadsReferencesInsideTheInnerFeatureRing() {
+		var center = new ChunkPos(-283, 607);
+		for (int side : new int[]{-1, 1}) {
+			assertTrue(ArenaTrees.referenceAvailable(center, -283, 607));
+			assertTrue(ArenaTrees.referenceAvailable(center, -283 + side, 607 - side));
+			assertFalse(ArenaTrees.referenceAvailable(center, -283 + 2 * side, 607));
+			assertFalse(ArenaTrees.referenceAvailable(center, -283, 607 + 2 * side));
+		}
 	}
 
 	@Test
