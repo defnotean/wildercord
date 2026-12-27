@@ -27,6 +27,7 @@ public final class FairEvening {
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var home=play.origin();
+        LetterLights.submit(context,mc,home,MAT);
         IslandWind.submit(context,mc,home,MAT);
         var tide=TideShow.of(mc.player);
         int weather=dev.wildercord.world.sites.oathhold.FirstRain.pages(mc.player);

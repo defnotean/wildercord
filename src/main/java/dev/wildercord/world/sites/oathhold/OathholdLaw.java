@@ -185,6 +185,7 @@ public final class OathholdLaw {
         SeventhPane.init();
         PaperFleet.init();
         RunningSilk.init();
+        LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
@@ -212,6 +213,10 @@ public final class OathholdLaw {
 			BlockState state = level.getBlockState(pos);
             if(hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (state.is(Blocks.REDSTONE_BLOCK) || state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.LAPIS_BLOCK))){
+                if(state.is(Blocks.GOLD_BLOCK)){
+                    var desk=LanternRegister.desk(server,pos);
+                    if(desk!=InteractionResult.PASS)return desk;
+                }
                 var reply=RunningSilk.key(server,pos);
                 if(reply!=InteractionResult.PASS)return reply;
             }

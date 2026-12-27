@@ -197,6 +197,10 @@ public final class FirstRain {
             (bits&GOLD)==0?"Fly all five arches for a bonus. Rei can replace a lost watering can.":"Ride again whenever you like. Rei can replace a missing watering can.";
         return new Stop(KOI,10,20,-3,"Take both flights up to the ship. Touch the stone beside the wheel. "+goal);
     }
+    static StreetNote noteFor(int n,boolean away){
+        var e=next(n,away);
+        return new StreetNote(e.x,e.y,e.z,e.line);
+    }
     static int trail(ServerPlayer p){
         var city=OathholdLaw.chart(p.level(),p.blockPosition()).orElse(null);
         boolean away=city!=null && Math.abs(p.getX()-city.originX()-X)<61 &&

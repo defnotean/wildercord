@@ -219,6 +219,8 @@ def write(g):
     post_map_art.write(g)
     import owl_atlas
     owl_atlas.write(g)
+    import lantern_register
+    lantern_register.write(g)
     for idx, (aid, p, s, a, hair, eye, hat, skin_idx) in enumerate(PROFILES):
         img = citizen_texture(aid, p, s, a, hair, eye, hat, skin_idx, idx)
         g.save(img, g.ASSETS / f'textures/entity/oathhold_citizen_{aid}.png')

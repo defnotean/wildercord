@@ -1163,6 +1163,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MasqueFilmTest"]
   },
+  "lantern-register": {
+    "description": "Read ten stories and mark a harbour task. Send two lanterns and reopen a late save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LanternRegisterTest"]
+  },
+  "east-ward": {
+    "description": "Check for a vanilla village over the east-side houses on seed 20261121.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EastWardTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

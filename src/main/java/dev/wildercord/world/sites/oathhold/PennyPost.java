@@ -135,8 +135,8 @@ public final class PennyPost {
         return InteractionResult.SUCCESS;
     }
 
-    static int trail(ServerPlayer p){
-        int n=pages(p),x=WHEEL.x-4,y=2,z=WHEEL.z+6;
+    static StreetNote noteFor(int n){
+        int x=WHEEL.x-4,y=2,z=WHEEL.z+6;
         String line="Find Hedda in the red coat under the Wheel of Hours, west of the inner wall.";
         if((n&PAID)!=0){
             x=ROOKERY.x-4;z=ROOKERY.z+6;
@@ -165,9 +165,13 @@ public final class PennyPost {
             x=KILNS.x-4;z=KILNS.z+6;
             line="Find Eri by the tallest chimney of Five Sisters Pottery. Ask about the old wheel keeper.";
         }else if((n&VIEW)!=0)line="Ask Hedda about the two figures she saw from the wheel.";
+        return new StreetNote(x,y,z,line);
+    }
+    static int trail(ServerPlayer p){
+        var note=noteFor(pages(p));
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);
-        if(city!=null)line+="  ("+(x+city.originX())+", "+(y+city.baseY())+", "+(z+city.originZ())+")";
-        say(p,"Two Tickets   ·   "+line);
+        String where=city==null?"":"  ("+(note.x()+city.originX())+", "+(note.y()+city.baseY())+", "+(note.z()+city.originZ())+")";
+        say(p,"Two Tickets   ·   "+note.line()+where);
         return 1;
     }
 

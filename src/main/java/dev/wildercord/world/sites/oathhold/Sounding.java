@@ -221,6 +221,10 @@ public final class Sounding {
         if((bits&GIFT)==0)return new Errand(ORGAN,"Tell Perrin about the last passenger. He's by the keyboard.");
         return new Errand(ORGAN,0,4,0,"Touch the dark stone under the little harp to call her back. Visit Perrin to change shells.");
     }
+    static StreetNote noteFor(int n,int night){
+        var e=job(n,night);
+        return new StreetNote(e.site.x+e.x,e.y,e.site.z+e.z,e.tip);
+    }
     static int trail(ServerPlayer p){
         var e=job(pages(p),TideKeys.night(p.getUUID()));
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);

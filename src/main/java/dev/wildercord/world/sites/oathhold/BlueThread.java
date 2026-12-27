@@ -161,6 +161,10 @@ public final class BlueThread {
         if((bits&MARRIED)!=0 && (bits&KEEPSAKE)==0)return new Errand(ORCHARD,"Find Ivo at the foot of the tree for your parcel.");
         return new Errand(ORCHARD,0,13,1,"Up either red stair. Touch the dark stone on the first landing, then step back and watch from the south edge. Ivo can replace a missing lantern.");
     }
+    static StreetNote noteFor(int n){
+        var e=next(n);
+        return new StreetNote(e.f.x+e.x,e.y,e.f.z+e.z,e.line);
+    }
     static int trail(ServerPlayer p){
         var job=next(pages(p));
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);

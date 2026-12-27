@@ -86,6 +86,10 @@ public final class Whereabouts {
         var at=pos.subtract(origin);
         var w=Waypost.column(at.getX(),at.getZ());
         if(w==null || !p.level().getBlockState(pos.below()).is(GILDED_BLACKSTONE))return InteractionResult.PASS;
+        if(p.isShiftKeyDown()){
+            LanternRegister.open(p,-1);
+            return InteractionResult.SUCCESS;
+        }
         var ward=LostMail.PUZZLES.get(w.ward());
         var msg=Component.literal(ward.ward()+"    ·    "+face(w)).withStyle(ChatFormatting.GOLD);
         for(var l:nearby(w)){
@@ -100,6 +104,7 @@ public final class Whereabouts {
             "    ·    "+office.sign()+"   "+route(w,origin,office.x(),office.z())+
             "   ·   /adventurer post").withStyle(ChatFormatting.AQUA));
         msg.append(Component.literal("\nBring a feather to a neighbour.    ·    /adventurer supper").withStyle(ChatFormatting.YELLOW));
+        msg.append(Component.literal("\n")).append(LanternRegister.invite()).append("   ·   Crouch and touch this sign");
         p.sendSystemMessage(msg);
         return InteractionResult.SUCCESS;
     }

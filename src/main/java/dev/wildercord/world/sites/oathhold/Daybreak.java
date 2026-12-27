@@ -86,22 +86,29 @@ public final class Daybreak {
         }
         return "The Exchange clock, south of the city. Climb either stair beside the supper tables. Show Nessa the proof beneath the gold sun.";
     }
+    static StreetNote noteFor(int bits){
+        String line=next(bits);
+        if((bits&CALL)==0)return new StreetNote(760,2,-4,line);
+        if((bits&WAKE)==0)return new StreetNote(920,2,-5,line);
+        if((bits&PATCH)==0)return new StreetNote(923,2,4,line);
+        if((bits&MEND)==0)return new StreetNote(87,1,-576,line);
+        if((bits&PROOF)==0)return new StreetNote(-87,1,-584,line);
+        if((bits&PAID)!=0)return (bits&OPEN)!=0?new StreetNote(-2,1,685,line):new StreetNote(915,1,3,line);
+        if((bits&CLAIM)!=0 && (bits&STAMP)==0)return new StreetNote(87,1,578,line);
+        return new StreetNote(0,8,670,line);
+    }
     static int trail(ServerPlayer p){
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);
-        String note=next(pages(p));
+        int bits=pages(p);
+        var note=noteFor(bits);
         String place="";
         if(city!=null){
-            int bits=pages(p);
-            int x=(bits&CALL)==0?760:(bits&WAKE)==0?920:(bits&PATCH)==0?923:(bits&MEND)==0?87:(bits&PROOF)==0?-87:0;
-            int z=(bits&CALL)==0?-4:(bits&WAKE)==0?-5:(bits&PATCH)==0?4:(bits&MEND)==0?-576:(bits&PROOF)==0?-584:670;
-            if((bits&CLAIM)!=0 && (bits&STAMP)==0){x=87;z=578;}
             if((bits&STAMP)!=0 && (bits&(CONSENT|PAID))==0){
                 place="  Lou ("+(city.originX()-88)+", "+(city.originZ()+584)+")  Nessa";
             }
-            if((bits&PAID)!=0){x=(bits&OPEN)!=0?-2:915;z=(bits&OPEN)!=0?685:3;}
-            place+="  ("+(x+city.originX())+", "+(z+city.originZ())+")";
+            place+="  ("+(note.x()+city.originX())+", "+(note.z()+city.originZ())+")";
         }
-        say(p,"Buy Back the Morning   ·   "+note+place);
+        say(p,"Buy Back the Morning   ·   "+note.line()+place);
         if((pages(p)&PAID)!=0)dev.wildercord.pet.RuskBell.story(p);
         return 1;
     }

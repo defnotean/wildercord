@@ -123,8 +123,7 @@ public final class FirstLaugh {
         return InteractionResult.SUCCESS;
     }
 
-    static int trail(ServerPlayer p){
-        int n=pages(p);
+    static StreetNote noteFor(int n){
         int x=928,y=2,z=-265;
         String line="Turn the wheel by the boat arch in the north rescue station. Use a free hand.";
         if((n&GIFT)!=0){
@@ -149,9 +148,13 @@ public final class FirstLaugh {
             x=932;y=1;z=-273;
             line="Walk under the red boat and look up at the drawing on her keel.";
         }
+        return new StreetNote(x,y,z,line);
+    }
+    static int trail(ServerPlayer p){
+        var note=noteFor(pages(p));
         var city=OathholdLaw.findContainingCity(p.level(),p.blockPosition()).orElse(null);
-        if(city!=null)line+="  ("+(x+city.originX())+", "+(y+city.baseY())+", "+(z+city.originZ())+")";
-        say(p,"The First Laugh   ·   "+line);
+        String where=city==null?"":"  ("+(note.x()+city.originX())+", "+(note.y()+city.baseY())+", "+(note.z()+city.originZ())+")";
+        say(p,"The First Laugh   ·   "+note.line()+where);
         return 1;
     }
 

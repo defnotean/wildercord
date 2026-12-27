@@ -30,6 +30,15 @@ final class LanternSquare {
             if(r==9 && (x*7+z*3)%5==0)p.put(x,1,z,SEA_LANTERN);
         }
         landings(p);
+        // The south lip was a solid course. Keep the walk level on
+        // both sides and use its front stone to collect the letters.
+        p.put(0,0,10,SEA_LANTERN);
+        p.put(0,1,10,GOLD_BLOCK);
+        for(int s:SIDES){
+            p.put(2*s,1,10,TEAL);
+            p.put(2*s,2,10,LANTERN);
+            p.put(s,1,10,CHISELED_QUARTZ_BLOCK);
+        }
         for(int y=1;y<=7;y++){
             int r=y==7?4:y>=3 && y<=5?2:3;
             base(p,0,y,0,r,r,y==7?2:1,y==1?LOW:y==7?BOND:y==6?GOLD:MID);

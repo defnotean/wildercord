@@ -38,7 +38,7 @@ public final class OpenRoadTest implements FabricClientGameTest {
             road.at("20_silk",-67.51,1.14,631.627,-51,5.997,628);
             road.at("21_pearl",68.771,1.24,624.424,59,5.824,628);
             road.at("22_garden",-105.42,1.14,7.73,-112,6.115,20);
-            road.at("23_reader",85.5,1.14,63.47,85.5,9.811,80);
+            road.at("23_reader",85.5,1.14,66.71,85.5,8.811,80);
             road.at("24_corner",484.5,1.14,-86.5,490,6,-70);
         });
     }

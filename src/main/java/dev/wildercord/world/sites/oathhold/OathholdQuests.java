@@ -643,7 +643,13 @@ public final class OathholdQuests {
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        var register=literal("register").executes(c->LanternRegister.open(c.getSource().getPlayerOrException(),-1))
+            .then(literal("clear").executes(c->LanternRegister.follow(c.getSource().getPlayerOrException(),-1)))
+            .then(literal("wind").executes(c->LanternRegister.breeze(c.getSource().getPlayerOrException())));
+        for(var s:LanternStory.ALL)
+            register.then(literal(s.key).executes(c->LanternRegister.follow(c.getSource().getPlayerOrException(),s.ordinal())));
 		dispatcher.register(literal("adventurer")
+            .then(register)
 			.executes(ctx -> {
 				ServerPlayer p = ctx.getSource().getPlayerOrException();
 				AdventurerProfile prof = profile(p);
@@ -657,7 +663,7 @@ public final class OathholdQuests {
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
 						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
-                        + "\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nPennyweight Post   ·   /adventurer city")
+                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nPennyweight Post   ·   /adventurer city")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})
