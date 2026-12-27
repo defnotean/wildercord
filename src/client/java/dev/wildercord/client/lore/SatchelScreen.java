@@ -1,9 +1,16 @@
 package dev.wildercord.client.lore;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.Wildercord;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
 import dev.wildercord.lore.RoadLetters;
+import dev.wildercord.world.sites.oathhold.GardenStreet;
+import dev.wildercord.world.sites.oathhold.Manifest;
+import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
+import dev.wildercord.world.sites.oathhold.MarinerRoute;
+import dev.wildercord.world.sites.oathhold.SandFighter;
+import dev.wildercord.world.sites.oathhold.SatchelRoads;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -11,9 +18,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.util.Util;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
 import static dev.wildercord.lore.Postbag.text;
@@ -33,6 +42,17 @@ public final class SatchelScreen extends Screen {
     private Keepsake equipped;
     private Button action;
     private int overflow;
+    private static final Identifier MEDALS=Wildercord.id("textures/gui/city_medals.png");
+    private Button flip;
+    private final Button[] slips=new Button[3];
+    private List<Pin> roads=List.of();
+    private List<Card> tickets=List.of();
+    private boolean showingRoads;
+    private boolean disabled;
+    private int displayed=-1;
+    private long roadRecord;
+    private Pin request;
+    private long deadline;
 
     public SatchelScreen(Screen parent){
         super(text("title"));
@@ -41,6 +61,7 @@ public final class SatchelScreen extends Screen {
     }
 
     public int selected(){return selected;}
+    public boolean showingRoads(){return showingRoads;}
     public int overflow(){return overflow;}
     public int page(){return selected/8;}
     public int pocketX(int slot){return gridX+(slot%4)*step+step/2;}
@@ -64,6 +85,7 @@ public final class SatchelScreen extends Screen {
                 gift==equipped?"chosen":"use"));
             action.active|=gift!=Keepsake.SATCHEL && equipped==null;
         }
+        roads();
     }
 
     @Override protected void init(){
@@ -75,6 +97,9 @@ public final class SatchelScreen extends Screen {
         gridY=top+53+Math.max(0,(h-2*step-164)/2);
         leaf=fold+12;
         body=right-leaf-12;
+        flip=null;
+        displayed=-1;
+        lastClick=-1;
         refresh();
         button("<",gridX,top+27,20,()->move(-8));
         button(">",fold-28,top+27,20,()->move(8));
@@ -87,7 +112,18 @@ public final class SatchelScreen extends Screen {
             });
         }
         binding(text("back"),left+(fold-left)/2-44,bottom-30,88,this::onClose);
-        action=binding(text("use"),right-94,bottom-30,82,this::pack);
+        int buttonWidth=(body-6)/2;
+        flip=binding(text("roads"),leaf,bottom-30,buttonWidth,this::turnPage);
+        action=binding(text("use"),right-12-buttonWidth,bottom-30,buttonWidth,this::pack);
+        for(int i=0;i<slips.length;i++){
+            final int row=i;
+            slips[i]=addRenderableWidget(new Button(leaf,top+50,body,36,
+                Component.empty(),b->lookUp(row),s->s.get()){
+                @Override protected void extractContents(GuiGraphicsExtractor g,int x,int y,float t){
+                    ticket(g,row,this);
+                }
+            });
+        }
         refresh();
     }
 
@@ -108,6 +144,130 @@ public final class SatchelScreen extends Screen {
                 centered(g,getMessage(),(a+r)/2,b+6,getWidth()-6,active?(on?BRASS:MINT):RED);
             }
         });
+    }
+
+    private void turnPage(){
+        if(waiting())return;
+        showingRoads=!showingRoads;
+        displayed=-1;
+        lastClick=-1;
+        refresh();
+        setFocused(slots[selected%8]);
+    }
+
+    private boolean waiting(){return request!=null && Util.getMillis()<deadline;}
+
+    private void lookUp(int n){
+        if(!showingRoads || n<0 || n>=roads.size() || waiting() || minecraft.player==null)return;
+        request=roads.get(n);
+        deadline=Util.getMillis()+6000;
+        // A plain chart request is read-only. Only Mark inside the chart
+        // can move a bird that was already guiding the player.
+        minecraft.player.connection.sendCommand("adventurer register map");
+    }
+
+    public Pin takePreview(){
+        Pin pending=showingRoads && waiting()?request:null;
+        request=null;
+        return pending;
+    }
+
+    @Override public void removed(){request=null;}
+
+    private void roads(){
+        if(flip==null)return;
+        if(displayed==selected && record==roadRecord){
+            if(disabled!=waiting())lockTickets();
+            return;
+        }
+        displayed=selected;
+        roadRecord=record;
+        request=null;
+        flip.setMessage(text(showingRoads?"roads_back":"roads"));
+        if(!showingRoads){
+            for(var slip:slips)slip.visible=slip.active=false;
+            return;
+        }
+        roads=SatchelRoads.forGift(Keepsake.at(selected));
+        tickets=roads.stream().map(this::caption).toList();
+        int last=bottom-40,floor=top+51;
+        int stride=Math.clamp((last-floor)/roads.size(),24,61);
+        for(int i=0;i<slips.length;i++){
+            var slip=slips[i];
+            slip.visible=i<roads.size();
+            if(!slip.visible)continue;
+            int h=stride-4;
+            slip.setHeight(h);
+            slip.setPosition(leaf,last-stride*(roads.size()-i));
+            var card=tickets.get(i);
+            slip.setMessage(Component.literal((i+1)+". ").append(card.name()).append(". ").append(card.tag()).append(". ").append(card.prompt()));
+        }
+        lockTickets();
+    }
+
+    private void lockTickets(){
+        disabled=waiting();
+        for(var slip:slips)slip.active=slip.visible && !disabled;
+    }
+
+    private record Card(Component name,Component tag,Component prompt){}
+    private Card caption(Pin pin){
+        boolean found=Keepsake.at(selected).earned(record);
+        return switch(pin.route()){
+            case VOYAGES -> {
+                if(pin.stop()<0)yield new Card(text("roads_first_name"),Component.literal(pin.route().title),text("roads_first"));
+                var m=Manifest.ALL.get(pin.stop());
+                yield new Card(Component.literal(m.ship),text("roads_cargo",m.water(),m.cargo),
+                    found?text("roads_home"):text("roads_out",m.boss));
+            }
+            case GARDENS -> {
+                var s=GardenStreet.ALL.get(pin.stop());
+                yield new Card(Component.literal(s.name),text("roads_place",s.sun,s.rain),
+                    text(found?"roads_grown":"roads_visit"));
+            }
+            case SAND -> {
+                var f=SandFighter.ALL.get(pin.stop());
+                yield new Card(Component.literal(f.name),text("roads_duel",f.colour().toLowerCase(java.util.Locale.ROOT)),
+                    text("roads_coach"));
+            }
+            case BRASS -> new Card(text("roads_wings"),text("roads_maker"),
+                text(found?"roads_fly":"roads_answer"));
+            default -> throw new IllegalStateException("No satchel route "+pin);
+        };
+    }
+
+    private void ticket(GuiGraphicsExtractor g,int i,Button button){
+        var pin=roads.get(i);
+        var card=tickets.get(i);
+        int x=button.getX(),y=button.getY(),w=button.getWidth(),h=button.getHeight();
+        boolean lit=button.active && button.isHoveredOrFocused();
+        int base=lit?0xff214752:DEEP,edge=lit?0xffcf8838:BRONZE;
+        // The handbill shares its seal with the chart tray. A gold edge
+        // and a small printed number keep the choices readable at 3x.
+        g.fill(x+2,y,x+w-2,y+h,edge);
+        g.fill(x,y+2,x+w,y+h-2,edge);
+        g.fill(x+1,y+2,x+w-1,y+h-2,base);
+        g.fill(x+2,y+1,x+w-2,y+h-1,base);
+        int size=h>=56 && w>=200?48:Math.min(28,h-6);
+        int k=pin.route().ordinal();
+        var pose=g.pose();
+        pose.pushMatrix();
+        pose.translate(x+5,y+(h-size)/2);
+        if(size>28){
+            pose.scale(size/56F,size/56F);
+            g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,0,0,k%4*56,k/4*56,56,56,224,252);
+        }else{
+            pose.scale(size/28F,size/28F);
+            g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,0,0,k%4*28,168+k/4*28,28,28,224,252);
+        }
+        pose.popMatrix();
+        int start=x+size+10,room=w-size-17;
+        int line=h>=46?13:10;
+        int at=y+(h-8)/2;
+        line(g,card.name(),start,at-line,lit?0xfffff6cf:BRASS,room-11);
+        line(g,card.tag(),start,at,MINT,room);
+        line(g,card.prompt(),start,at+line,0xfff2e4bd,room);
+        g.text(font,Integer.toString(1+i),x+w-11,at-line,BRASS,false);
     }
 
     private void move(int delta){lastClick=-1;select(Math.floorMod(selected+delta,48));setFocused(slots[selected%8]);}
@@ -139,12 +299,17 @@ public final class SatchelScreen extends Screen {
         select(target);
         lastClick=target;
         lastAt=now;
-        if(again && action.active && equipped!=null)pack();
+        if(again && !showingRoads && action.active && equipped!=null)pack();
     }
 
     @Override public boolean keyPressed(KeyEvent event){
         if(LoreJournalClient.mapping().matches(event)){onClose();return true;}
+        if(showingRoads && event.key()>=InputConstants.KEY_1 && event.key()<=InputConstants.KEY_3){
+            lookUp(event.key()-InputConstants.KEY_1);
+            return true;
+        }
         switch(event.key()){
+            case InputConstants.KEY_R -> turnPage();
             case InputConstants.KEY_LEFT -> move(-1);
             case InputConstants.KEY_RIGHT -> move(1);
             case InputConstants.KEY_UP -> move(-4);
@@ -152,6 +317,7 @@ public final class SatchelScreen extends Screen {
             case InputConstants.KEY_PAGEDOWN -> move(8);
             case InputConstants.KEY_PAGEUP -> move(-8);
             case InputConstants.KEY_RETURN -> {
+                if(showingRoads && getFocused()!=action)return super.keyPressed(event);
                 if(getFocused()!=null && getFocused()!=action && getFocused()!=slots[selected%8])return super.keyPressed(event);
                 pack();
             }
@@ -165,7 +331,7 @@ public final class SatchelScreen extends Screen {
         if(scale==1)g.text(font,note,x,y,color,false);
         else {
             g.pose().pushMatrix();
-            g.pose().translate(x,y+1);
+            g.pose().translate(x,y+(8-8*scale)/2);
             g.pose().scale(scale,scale);
             g.text(font,note,0,0,color,false);
             g.pose().popMatrix();
@@ -197,7 +363,7 @@ public final class SatchelScreen extends Screen {
 
     private void pockets(GuiGraphicsExtractor g){
         int mid=(left+fold)/2;
-        centered(g,title,mid,top+11,fold-left-18,BRASS);
+        centered(g,title.copy().append("   "+(page()+1)+" / 6"),mid,top+11,fold-left-18,BRASS);
         centered(g,text("group"+page()),mid,top+33,fold-left-60,MINT);
         for(int cell=0;cell<8;cell++){
             int slot=page()*8+cell,x=pocketX(slot),y=pocketY(slot),r=step/2-1;
@@ -248,7 +414,40 @@ public final class SatchelScreen extends Screen {
             if(done)g.fill(x-1,y-1,x+1,y+3,BRASS);
         }
         if(bottom-30-at>47)
-            centered(g,text("directions"),mid,at+30,fold-left-20,MINT);
+            centered(g,text(showingRoads?"roads_guide":"directions"),mid,at+30,fold-left-20,MINT);
+    }
+
+    private void invitation(GuiGraphicsExtractor g,Keepsake item){
+        overflow=0;
+        var clue=request!=null?text(waiting()?"roads_wait":"roads_reselect"):
+            roads.size()==1?text("roads_pick"):text("roads_peek",roads.size());
+        line(g,clue,leaf,top+39,RED,body);
+        int y=top+54,space=slips[0].getY()-y-3;
+        if(space<18)return;
+        var pin=roads.getFirst();
+        List<Component> lines=new ArrayList<>(2);
+        if(pin.route()==MarinerRoute.VOYAGES){
+            if(pin.stop()<0){
+                lines.add(text("roads_spare"));
+                lines.add(text("roads_again"));
+            }else lines.add(Component.literal(Manifest.ALL.get(pin.stop()).before));
+        }else if(pin.route()==MarinerRoute.GARDENS){
+            var street=GardenStreet.ALL.get(pin.stop());
+            lines.add(item.earned(record)?text("roads_seed",street.road.title):text("roads_find",street.name));
+            lines.add(Component.literal(street.road.intro));
+        }
+        // Print whole notes only. Compact pages always retain the
+        // destination, both clues and the input hint on the ticket.
+        int limit=y+space;
+        for(int i=0;i<lines.size();i++){
+            var rows=font.split(lines.get(i),body);
+            if(y+rows.size()*10>limit)break;
+            for(var row:rows){
+                g.text(font,row,leaf,y,i==0?INK:SEA,false);
+                y+=10;
+            }
+            y+=6;
+        }
     }
 
     private record Note(Component copy,int color){}
@@ -259,6 +458,11 @@ public final class SatchelScreen extends Screen {
         g.fill(leaf+1,top+7,leaf+21,top+27,NAVY);
         g.item(pictures[selected],leaf+3,top+9);
         line(g,Postbag.name(item),leaf+27,top+8,INK,body-27);
+        if(showingRoads){
+            line(g,text("roads_title"),leaf+27,top+20,SEA,body-27);
+            invitation(g,item);
+            return;
+        }
         String time=String.format(java.util.Locale.ROOT,"%.1f",item.ticks(record)/20.).replace(".0","");
         Component state=loose?text("story"):earned?text("ready",time):text("locked");
         line(g,state,leaf+27,top+20,earned?SEA:RED,body-27);
@@ -301,7 +505,6 @@ public final class SatchelScreen extends Screen {
             }
         }
         overflow=Math.max(0,y-(bottom-38));
-        line(g,Component.literal((page()+1)+" / 6"),leaf,bottom-24,INK,body-88);
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float partial){

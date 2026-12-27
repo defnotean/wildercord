@@ -7,12 +7,16 @@ import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.client.lore.LoreJournalScreen;
 import dev.wildercord.client.lore.SatchelScreen;
+import dev.wildercord.client.oathhold.MarinerScreen;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.LoreJournal;
 import dev.wildercord.lore.Postbag;
 import dev.wildercord.lore.RecoveryChecks;
 import dev.wildercord.world.dungeons.BuildingGallery;
+import dev.wildercord.world.sites.oathhold.LanternRegister;
+import dev.wildercord.world.sites.oathhold.MarinerChart;
+import dev.wildercord.world.sites.oathhold.MarinerRoute;
 import java.util.EnumMap;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -52,6 +56,7 @@ public final class SatchelTest extends BuildingGallery {
         scale(3);
         open();
         page(LANTERN,"missing");
+        firstTrip();
         key(InputConstants.KEY_ESCAPE);
         client.waitForScreen(LoreJournalScreen.class);
         key(InputConstants.KEY_ESCAPE);
@@ -81,7 +86,7 @@ public final class SatchelTest extends BuildingGallery {
         open();
         int index=0;
         for(var k:new Keepsake[]{SPOOL,SKIFF,MASK,MILEPOST,HOLLOW,VENOM})page(k,"folio"+(index++));
-        scale(3);
+        roads();
         for(var k:Keepsake.values()){
             pick(k);
             int over=client.computeOnClient(mc->((SatchelScreen)mc.gui.screen()).overflow());
@@ -96,6 +101,83 @@ public final class SatchelTest extends BuildingGallery {
         client.waitTicks(9);
         server(()->RecoveryChecks.invoke(user()));
         System.out.println("POST actual H, 48 selections, six pages and a server-verified choice");
+    }
+
+    private void checkChart(MarinerRoute route,int stop,boolean moving){
+        client.waitFor(mc->mc.gui.screen() instanceof MarinerScreen,120);
+        client.waitTicks(3);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof MarinerScreen s &&
+            s.route()==route && s.stopIndex()==stop && s.zoom()==4 && s.moving()==moving),
+            "route "+route+" stop "+stop+" moving "+moving);
+    }
+
+    private void backTo(Keepsake k){
+        key(InputConstants.KEY_ESCAPE);
+        client.waitFor(mc->mc.gui.screen() instanceof SatchelScreen s &&
+            s.showingRoads() && s.selected()==k.slot,48);
+    }
+
+    private void firstTrip(){
+        pick(SATCHEL);
+        key(InputConstants.KEY_R);
+        picture("routes_first");
+        key(InputConstants.KEY_1);
+        checkChart(MarinerRoute.VOYAGES,0,true);
+        backTo(SATCHEL);
+        pick(LANTERN);
+        picture("routes_missing");
+        key(InputConstants.KEY_2);
+        checkChart(MarinerRoute.GARDENS,4,false);
+        backTo(LANTERN);
+        key(InputConstants.KEY_R);
+        server(()->check(MarinerChart.pin(LanternRegister.letters(user()))==null,"preview marked a route"));
+    }
+
+    private void roads(){
+        var packed=client.computeOnClient(mc->Postbag.held(Postbag.find(mc.player)));
+        pick(FLUTE);
+        button("Routes");
+        picture("routes_flute");
+        click(client.computeOnClient(mc->{
+            for(var child:mc.gui.screen().children())if(child instanceof Button b && b.visible &&
+                b.getMessage().getString().startsWith("2. Kestrel Row"))
+                return new double[]{b.getX()+b.getWidth()/2.,b.getY()+b.getHeight()/2.};
+            throw new AssertionError("no address for Kestrel Row");
+        }));
+        checkChart(MarinerRoute.GARDENS,5,false);
+        picture("routes_kestrel");
+        backTo(FLUTE);
+        key(InputConstants.KEY_1);
+        checkChart(MarinerRoute.VOYAGES,1,false);
+        picture("routes_pearl");
+        key(InputConstants.KEY_M);
+        var mark=new MarinerChart.Pin(MarinerRoute.VOYAGES,1);
+        client.waitFor(mc->mc.gui.screen()==null && mark.equals(MarinerChart.pin(LanternRegister.letters(mc.player))),104);
+        open();
+        pick(PAW);
+        key(InputConstants.KEY_R);
+        picture("routes_paw");
+        pick(IRON);
+        picture("routes_iron");
+        scale(3);
+        picture("routes_small");
+        key(InputConstants.KEY_2);
+        checkChart(MarinerRoute.SAND,11,false);
+        picture("routes_fighter");
+        backTo(IRON);
+        key(InputConstants.KEY_3);
+        checkChart(MarinerRoute.BRASS,0,true);
+        backTo(IRON);
+        // Repeated clicks in the left page browse without packing.
+        pick(IRON);
+        pick(IRON);
+        button("Keepsake");
+        client.waitTicks(4);
+        server(()->{
+            check(mark.equals(MarinerChart.pin(LanternRegister.letters(user()))),"preview overwrote a mark");
+            check(Postbag.record(user())==saved && Postbag.held(Postbag.find(user()))==packed,"ticket consumed a gift");
+        });
+        System.out.println("POST marked Pearl Hart, inspected Kestrel Row, Three Circles and Two in Brass without disturbing the bird");
     }
 
     private static boolean hasRoad(ServerPlayer p){
@@ -160,6 +242,8 @@ public final class SatchelTest extends BuildingGallery {
                 level=s.overworld();
                 var p=user();
                 check(Postbag.record(p)==saved,"record after save "+Long.toHexString(Postbag.record(p)));
+                check(new MarinerChart.Pin(MarinerRoute.VOYAGES,1).equals(MarinerChart.pin(LanternRegister.letters(p))),
+                    "lost a mark after reload");
                 RecoveryChecks.reload(p);
             });
             client.waitFor(mc->Postbag.record(mc.player)==saved,100);

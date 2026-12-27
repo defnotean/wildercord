@@ -2,6 +2,7 @@ package dev.wildercord.client.oathhold;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.lore.SatchelScreen;
 import dev.wildercord.world.sites.oathhold.MarinerChart;
 import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
 import dev.wildercord.world.sites.oathhold.MarinerRoute;
@@ -30,6 +31,7 @@ public final class MarinerScreen extends Screen {
         CITY=texture("plan"),STREET=texture("detail");
     private final MarinerChart page;
     private final Pin marked;
+    private final SatchelScreen source;
     private final Button[] medals=new Button[MarinerRoute.ALL.size()];
     private Button previous,next,track,letters,out,in,centre,close;
     private MarinerRoute route;
@@ -49,20 +51,31 @@ public final class MarinerScreen extends Screen {
     static void initNetwork(){
         ClientPlayNetworking.registerGlobalReceiver(MarinerChart.TYPE,(p,ctx)->{
             var mc=ctx.client();
-            if(mc.player!=null && p.pages().size()==MarinerRoute.ALL.size() &&
-                (mc.gui.screen()==null || mc.gui.screen() instanceof MarinerScreen || mc.gui.screen() instanceof RegisterScreen))
-                mc.gui.setScreen(new MarinerScreen(p));
+            if(mc.player==null || p.pages().size()!=MarinerRoute.ALL.size())return;
+            var from=mc.gui.screen();
+            if(from instanceof SatchelScreen bag){
+                Pin pick=bag.takePreview();
+                if(pick!=null)mc.gui.setScreen(new MarinerScreen(p,bag,pick));
+            }else if(from==null || from instanceof MarinerScreen || from instanceof RegisterScreen)
+                mc.gui.setScreen(new MarinerScreen(p,null,null));
         });
     }
-    private MarinerScreen(MarinerChart page){
+    private MarinerScreen(MarinerChart page,SatchelScreen source,Pin preview){
         super(Component.literal("Mariner's chart of Oathhold"));
         this.page=page;
+        this.source=source;
         marked=MarinerChart.pin(page.book());
-        setRoute(marked!=null?marked:new Pin(MarinerRoute.VOYAGES,-1));
+        setRoute(preview!=null?preview:marked!=null?marked:new Pin(MarinerRoute.VOYAGES,-1));
+        if(preview!=null){
+            var at=stop().local();
+            view=new ChartView(2,0,0).centre(at.getX()+.5,at.getZ()+.5);
+        }
     }
 
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){minecraft.gui.setScreen(null);}
+    @Override public void onClose(){
+        minecraft.gui.setScreen(minecraft.player!=null && minecraft.player.isAlive()?source:null);
+    }
     @Override public void tick(){
         if(++age>2390 || minecraft.player==null || !minecraft.player.isAlive())onClose();
     }
@@ -81,7 +94,7 @@ public final class MarinerScreen extends Screen {
     }
     private void send(String action){
         if(minecraft.player!=null)minecraft.player.connection.sendCommand("adventurer register"+action);
-        onClose();
+        minecraft.gui.setScreen(null);
     }
     private void pin(){
         var pick=selected();
