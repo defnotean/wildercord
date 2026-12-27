@@ -121,6 +121,65 @@ public final class OwlRoadTest implements FabricClientGameTest {
         }
         throw new AssertionError("No one to talk to among "+students.size());
     }
+    /** Returning with a pupil's name should also grow a flower.
+     * This one uses the real school on the map and a naturally
+     * generated street. Never grant an item or manufacture a visit. */
+    private static void garden(ClientGameTestContext c,TestSingleplayerContext world,BlockPos home,String name){
+        var bank=GardenStreet.ASTER;
+        var f=bank.bed(0);
+        var role=Gardener.get(f.id()*2+1);
+        var spot=f.at(home,0,1,0);
+        var host=world.getServer();
+        int x=spot.getX(),y=spot.getY(),z=spot.getZ();
+        OathholdMegacityTest.lookAt(c,world,x-19,y+1,z,x+17,y+3,z,9,64);
+        host.waitFor(s->!s.overworld().getEntitiesOfClass(OathholdCitizen.class,new AABB(spot).inflate(30),
+            a->a.gardener()==role).isEmpty(),290);
+        host.runOnServer(s->{
+            var p=guest(s);
+            var l=p.level();
+            var m=l.getEntitiesOfClass(OathholdCitizen.class,new AABB(spot).inflate(30),
+                a->a.gardener()==role).getFirst();
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().setSelectedSlot(8);
+            p.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
+            near(p,new BlockPos(m.getBlockX(),spot.getY(),z),0,0);
+            m.mobInteract(p,InteractionHand.MAIN_HAND);
+            check(FolkTalk.listening(p,m),"at the potting table "+m.getName().getString());
+            check(SeedBook.page(p)==0,"unexpected seed "+SeedBook.page(p));
+        });
+        c.waitForScreen(ConversationScreen.class);
+        c.waitTicks(8);
+        for(int i:new int[]{InputConstants.KEY_2,InputConstants.KEY_1,InputConstants.KEY_1,InputConstants.KEY_2}){
+            c.getInput().pressKey(i);
+            c.waitTicks(6);
+            if(i==InputConstants.KEY_2 && c.computeOnClient(mc->SeedBook.page(mc.player)==0))
+                OathholdMegacityTest.shot(c,"owl_news");
+        }
+        c.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        c.waitTicks(5);
+        host.runOnServer(s->{
+            var p=guest(s);
+            check(SeedBook.state(SeedBook.page(p),bank)==2,"morning star seeds");
+            int xp=p.totalExperience;
+            for(var key:new BlockPos[]{f.well(home),f.pot(home)}){
+                var front=key.equals(f.well(home))?Direction.NORTH:Direction.SOUTH;
+                near(p,key.relative(front,2),front==Direction.NORTH?0:180,18);
+                var use=new BlockHitResult(Vec3.atCenterOf(key),front,key,false);
+                check(UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,use)==InteractionResult.SUCCESS,
+                    "planting "+key);
+            }
+            check(SeedBook.count(SeedBook.page(p))==1 && p.totalExperience==xp+70 && Postbag.record(p)==0,
+                "first-hand bloom");
+            check(GardenShade.street(GardenShade.stem(p))==bank && GardenShade.rain(GardenShade.stem(p)),"flower on coat");
+            p.setGameMode(GameType.SPECTATOR);
+            System.out.println("ATLAS "+name+" came home to Starwell. Morning Star, 70 XP, no keepsake");
+        });
+        c.waitTicks(57);
+        var at=f.pot(home);
+        OathholdMegacityTest.lookAt(c,world,at.getX()+1,at.getY()+2,at.getZ()-3,
+            at.getX(),at.getY()+2,at.getZ(),9,56);
+        OathholdMegacityTest.shot(c,"owl_starwell");
+    }
     @Override public void runTest(ClientGameTestContext c){
         OathholdMegacityTest.visit(c,(world,ox,by,oz)->{
             var home=new BlockPos(ox,by,oz);
@@ -159,6 +218,7 @@ public final class OwlRoadTest implements FabricClientGameTest {
             OathholdMegacityTest.lookAt(c,world,ox+70,by+1,oz+80,ox+85,by+7,oz+80,8,68);
             read(c,world,home,true);
             host.runOnServer(s->check(lamps(ink(guest(s)))==ROAD.bit,"one lamp"));
+            garden(c,world,home,name);
             System.out.println("ATLAS heard "+name+" at a natural school, lit one lamp at a natural city, no keepsakes");
         });
     }

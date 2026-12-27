@@ -1127,6 +1127,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ReturningGardensTest"]
   },
+  "travelling-shade": {
+    "description": "Exchange stories for sixteen flowers. Test a shade on a companion and tamed wolves at the edge, in a duel and at dawn.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TravellingShadeTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

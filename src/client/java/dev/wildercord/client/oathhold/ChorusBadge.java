@@ -93,6 +93,29 @@ final class ChorusBadge {
         double jaw=sin(2.38*a);
         d.push(0,.026*sin(a),0).lean(.101*cos(a));
         oval(d,CLARET,0,.085,-.114,.756,.721,.46,9);
+        // A roundel of curled locks and a chased mirror. The back
+        // faces the spectators opposite the drummer on this turn.
+        d.push(0,.082,-.495).yaw(PI);
+        for(int i=0;i<12;i++){
+            d.push(0,0,0).lean(i*PI/6+.06*sin(a));
+            plume(d,i%2==0?FIRE:CORAL,HONEY,0,.22,.083,.098,.67,-.182,.246,.273,false);
+            if(quality>0)oval(d,i%2==0?SILK:GOLD,.086,.534,-.021,.056,.084,.09,5);
+            d.pop();
+        }
+        oval(d,LEAD,0,0,.096,.427,.429,.148,8);
+        oval(d,GOLD,0,0,.185,.389,.391,.169,8);
+        oval(d,JADE,0,0,.235,.297,.298,.156,8);
+        d.push(0,0,.359).lean(.037*a);
+        sun(d,.215,8);
+        d.pop();
+        if(quality>0){
+            for(int s:SIDE){
+                stem(d,GOLD,.74,5,s*.267,-.176,.151,.051,s*.44,-.141,.041,.063,s*.589,-.243,-.094,.043,
+                    s*.551,-.456,-.194,.032,s*.436,-.476,-.264,.018);
+                tassel(d,CANDLE,s*.541,-.426,-.171,.454,.19*sin(a+1.113*s));
+            }
+        }
+        d.pop();
         for(int s:SIDE){
             for(int k=0;k<5;k++){
                 d.push(0,.087,-.02).lean(s*(.414+k*.554));

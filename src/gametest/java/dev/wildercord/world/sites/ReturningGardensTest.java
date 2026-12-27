@@ -46,14 +46,28 @@ public class ReturningGardensTest extends MarketCartsTest {
                 check(at(f.x(9,4),1,f.z(9,4)).is(Blocks.GOLD_BLOCK),"gold "+f);
                 check(at(f.x(9,4),2,f.z(9,4)).is(Blocks.FLOWER_POT),"pot "+f);
                 check(at(f.x(-9,-4),1,f.z(-9,-4)).is(Blocks.WATER_CAULDRON),"tap "+f);
-                var role=keeper(f);
-                for(var r:new Gardener[]{role,role.other()}){
-                    var w=worker(r);
-                    check(people.add(r.id()) && w.getName().getString().contains(r.name()),"wrong gardener "+r.name());
-                }
             }
-            System.out.println("GARDENS "+g.name+" "+g.length()+" beds "+people.size()+" neighbours");
         });
+        // A full street is longer than two view distances. Approach
+        // the far end as well. Return via the occupied sections so
+        // the last stop is next to the pair we're about to talk to.
+        for(int end=g.length();end>0;end-=3){
+            int from=max(0,end-3);
+            int middle=g.middle((end-1+from)/2);
+            eye("visit"+from,middle-10.6*g.sign,2.813,584.372,middle+12*g.sign,4.321,584);
+            loaded((int)x(middle,584),0,(int)z(middle,584));
+            int last=end;
+            server(()->{
+                for(int j=from;j<last;j++){
+                    var role=keeper(g.bed(j));
+                    for(var r:new Gardener[]{role,role.other()}){
+                        var w=worker(r);
+                        check(people.add(r.id()) && w.getName().getString().contains(r.name()),"wrong gardener "+r.name());
+                    }
+                }
+            });
+        }
+        System.out.println("GARDENS "+g.name+" "+g.length()+" beds "+people.size()+" neighbours");
     }
     private void visit(GardenStreet g){
         bed(g,true);
@@ -78,9 +92,9 @@ public class ReturningGardensTest extends MarketCartsTest {
             });
             eye("meeting",u+4.79,2.281,584.23,u,2.122,584.12);
         }
-        meet(f.name(),"seed",c->c.gardener()==f);
+        meet(f.name(),"seed"+g.key(),c->c.gardener()==f);
         pick(0);
-        picture("packet");
+        picture("packet"+g.key());
         pick(g.ordinal()%2);
         leave();
         server(()->{
