@@ -21,7 +21,7 @@ public enum MarinerRoute {
     MAIL(9,"mail","The Unposted",8),
     SAIL(10,"sail","One Sail Up",4),
     CARTS(11,"carts","Last on the Cart",31),
-    TABLE(12,"table","The Long Table",13);
+    TABLE(12,"table","The Long Table",20);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     public final int code,size;
@@ -62,7 +62,7 @@ public enum MarinerRoute {
                 yield n;
             }
             case CARTS -> BarrowBook.book(p);
-            case TABLE -> FamilySupper.page(p);
+            case TABLE -> (FamilySupper.page(p)&0xffffffffL)|((long)HotRolls.tray(p)<<32);
         };
     }
 
@@ -134,6 +134,12 @@ public enum MarinerRoute {
                 if(FamilySupper.open(n)>=0)yield FamilySupper.open(n);
                 int basket=FamilySupper.basket(n);
                 if(basket!=0)yield (basket&~FamilySupper.bread(n))!=0?12:6+Integer.numberOfTrailingZeros(basket);
+                int ram=(int)(ink>>>32);
+                if(!HotRolls.taught(ram) && (HotRolls.stage(ram)>0 || FamilySupper.served(n)==FamilySupper.ALL)){
+                    if(HotRolls.stage(ram)<4)yield (ram&4096)==0?13:14;
+                    if(HotRolls.paid(ram))yield 19;
+                    yield 15+firstClear(ram>>>3,4);
+                }
                 yield firstClear(n,6);
             }
         };
@@ -160,7 +166,7 @@ public enum MarinerRoute {
             case MAIL -> letter(index,n);
             case SAIL -> sail(index,n);
             case CARTS -> cart(index,ink);
-            case TABLE -> supper(index,n);
+            case TABLE -> index<13?supper(index,n):bakery(index,(int)(ink>>>32));
         };
     }
 
@@ -295,6 +301,24 @@ public enum MarinerRoute {
             n==3?"The "+f.tale().item()+" can go to "+choice+". Return to the cart to give it back instead.":
             "You chose "+f.person(n).name()+". Ask how things turned out, then visit a cart on this road for "+BarrowBook.reward(f.ward())+".",
             BarrowBook.delivered(n));
+    }
+    private static Stop bakery(int i,int tray){
+        if(i<=14){
+            int step=HotRolls.stage(tray);
+            return new Stop(HotRolls.pad(i==13?-1:1,Math.min(3,step)),i==13?"The Red Ram   ·   West oven":"The Red Ram   ·   East oven",
+                HotRolls.hint(tray),step>=4);
+        }
+        if(i==19)return new Stop(at(RamHand.get(5).post()),"Perrin Dal   ·   The page",
+            HotRolls.paid(tray)?HotRolls.hint(tray):"A page turned a master's shield. Bake his winnings at the Red Ram. Four rolls for each order.",HotRolls.taught(tray));
+        int k=i-15;
+        var keeper=RamHand.get(9+2*k);
+        var runner=RamHand.get(10+2*k);
+        int sent=HotRolls.chosen(tray,k);
+        String pair=keeper.name()+" or "+runner.name();
+        return new Stop(at(keeper.post()),keeper.job(),sent!=0?
+            "You gave four to "+RamHand.get(sent).name()+". Ask the other person at their stall how the rolls went down.":
+            HotRolls.stage(tray)==4?"Both workers have a table to feed. Give four rolls to "+pair+".":
+            "Bake the rolls first, then come back to "+pair+". Find either oven under the red ram.",sent!=0);
     }
     private static Stop supper(int i,int n){
         if(i==12){

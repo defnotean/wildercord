@@ -227,7 +227,7 @@ public final class RegisterScreen extends Screen {
         m.translate(left,top);
         m.scale(scale,scale);
         part(g,0,0,0,0,W,H);
-        label(g,"The Lantern Register",103,26,147,HONEY,1.16F);
+        label(g,"The Lantern Register",114,26,125,HONEY,1.09F);
         MarinerScreen.plate(g,189,20,170,chart.isHoveredOrFocused()?20:0,48,19);
         label(g,"Map",213,26,38,IVORY,1);
         for(int j=0;j<COUNT;j++)window(g,j);

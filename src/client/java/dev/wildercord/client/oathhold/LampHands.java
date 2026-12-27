@@ -18,6 +18,7 @@ import dev.wildercord.world.sites.oathhold.Procession;
 import dev.wildercord.world.sites.oathhold.RiverHand;
 import dev.wildercord.world.sites.oathhold.PostFolk;
 import dev.wildercord.world.sites.oathhold.WingMaker;
+import dev.wildercord.world.sites.oathhold.RamHand;
 import dev.wildercord.world.sites.oathhold.WashDay;
 import dev.wildercord.world.sites.oathhold.BellCrew;
 import dev.wildercord.world.sites.oathhold.DockHand;
@@ -101,6 +102,26 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             case REEF->{x=lead?4.561+1.82*v:2.163;y+=lead?-.85+work*(2.21+2.689*beat):.06;z-=lead?1.63*work:.717;}
             case COOK->{x=lead?4.88:2.217;y+=lead?2.433*work:1.029;z-=lead?.831:.957;}
             default->{}
+        }
+        if(f instanceof RamHand ram){
+            if(ram.id()<=2){
+                x=3.785;
+                y=15.24+lift+.584*work+.429*breath;
+                z=-7.21+work*2.59*sin(.162*t);
+            }else if(ram.id()<=4 || ram.id()%2==0 && ram.id()>8){
+                x=4.64;y=14.39+lift+.311*breath+1.17*work;z=-7.006;
+            }else if(ram.id()==6){
+                x=4.18+s*work*1.53*beat;
+                y=15.58+lift+s*(.911+1.66*v);z=-7.187+s*.991*work;
+            }else if(ram.id()==5 || ram.id()==7){
+                x=lead?3.847+v:4.883;
+                y=16.662+lift+(lead?4.59*work+2.744*v:-1.632);
+                z=lead?-8.61-.712*work:-5.67;
+            }else if(ram.order()>=0){
+                x=lead?4.164+v:3.062;
+                y=15.67+lift+(lead?1.814+3.271*v:-.462);
+                z=lead?-6.141-.376*v:-7.19;
+            }
         }
         if(f instanceof DockHand a)switch(a.job()){
             case HAUL->{x=5.098;y=14.49+lift+2.313*work+.32*breath;z=-7.923;}
@@ -200,17 +221,20 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
         var street=f instanceof LoftFolk lamp?lamp.street():
+            f instanceof RamHand?GardenStreet.MINT:
             f instanceof BellCrew keeper?(keeper.side()<0?GardenStreet.MINT:GardenStreet.POOL):
             f instanceof DockHand sailor?(sailor.post().lz()<0?GardenStreet.MINT:GardenStreet.POOL):
             f instanceof WashDay dyer?dyer.lane().district():
             f instanceof WingMaker maker?maker.job().colour:
             f instanceof PostFolk post?post.road().colour():RiverTools.thread((RiverHand)f);
-        int petal=f instanceof BellCrew keeper?BellTools.color(keeper):f instanceof DockHand sailor?sailor.vessel().paint:street.petal;
+        int petal=f instanceof RamHand ram?RamBread.colour(ram):f instanceof BellCrew keeper?BellTools.color(keeper):f instanceof DockHand sailor?sailor.vessel().paint:street.petal;
         int trim=f instanceof DockHand sailor?sailor.vessel().edge:street.heart,ink=tone(petal,116);
         double v=work*sin(.266*t+f.id());
         boolean wearing=f instanceof RiverHand watch && RiverTools.show(d,watch,hi,lo,middle,t,s,detail,petal,ink,work,v);
         if(f instanceof PostFolk post)
             wearing=PostTools.wear(d,post,hi,lo,middle,t,s,detail,work,breath,lift);
+        if(f instanceof RamHand ram)
+            wearing=RamBread.dress(d,ram,hi,lo,middle,t,s,detail,work,lift);
         if(f instanceof BellCrew keeper)
             wearing=BellTools.wear(d,keeper,hi,lo,middle,t,s,detail,work,lift);
         if(f instanceof DockHand hand)

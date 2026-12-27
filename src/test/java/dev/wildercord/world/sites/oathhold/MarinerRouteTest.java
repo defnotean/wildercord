@@ -16,7 +16,7 @@ class MarinerRouteTest {
         Bootstrap.bootStrap();
     }
 
-    @Test void twelveCoinsLeadTo122DifferentAddresses(){
+    @Test void twelveCoinsLeadTo129DifferentAddresses(){
         var codes=new HashSet<Integer>();
         var keys=new HashSet<String>();
         var addresses=new HashSet<BlockPos>();
@@ -40,7 +40,7 @@ class MarinerRouteTest {
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(-1,0));
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(r.size,0));
         }
-        assertEquals(122,addresses.size());
+        assertEquals(129,addresses.size());
     }
     @Test void chartAndRegisterShareOneBirdAndKeepTheLettersAndWind(){
         for(int sent=0;sent<=SENT;sent++){

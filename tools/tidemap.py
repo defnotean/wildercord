@@ -175,6 +175,17 @@ def gild_map(a):
     crown(a,256,418,ROSE,True)
     crown(a,256,229,SEA)
     belfry(a,293,224,GREEN)
+    # The Red Ram above the oven doors on the upper court.
+    x,z=237,241
+    for s in (-1,1):
+        a.oval(x+3*s,z-1,2,2,HONEY,BARK)
+        a.dot(x+3*s,z-1,PEN)
+        a.dot(x+3*s,z-3,IVORY)
+    a.oval(x,z,2,3,VERMILION,BARK)
+    a.dot(x,z,WHITE)
+    a.dot(x,z+1,IVORY)
+    a.dot(x-1,z-1,CHIP)
+    a.dot(x+1,z-1,CHIP)
     # The fountain stands at the head of the long inner pool.
     a.oval(256,302,6,6,POOL,CHIP)
     a.oval(256,302,4,4,TIDE,SHORE)

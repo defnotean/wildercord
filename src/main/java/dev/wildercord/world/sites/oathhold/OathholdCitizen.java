@@ -87,17 +87,18 @@ public class OathholdCitizen extends WanderingTrader {
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.INT);
     private @Nullable LampRound light;
     // Use the same tracked word for the mutually exclusive walks.
-    private static final int POST=2048, BANK=4096, MAKER=6144, WASH=7168, DOCK=7680, SOUND=8128, IN_STEP=8192;
+    private static final int POST=2048, BANK=4096, MAKER=6144, WASH=7168, DOCK=7680, RAM=8064, SOUND=8128, IN_STEP=8192;
     public @Nullable LoftFolk lamplighter(){return LoftFolk.get(entityData.get(LAMP)&(IN_STEP-1));}
     public @Nullable RiverHand boatwatch(){return RiverHand.get((entityData.get(LAMP)&(IN_STEP-1))-BANK);}
     public @Nullable PostFolk courierPost(){return PostFolk.get((entityData.get(LAMP)&(IN_STEP-1))-POST);}
+    public @Nullable RamHand baker(){return RamHand.get((entityData.get(LAMP)&(IN_STEP-1))-RAM);}
     public @Nullable BellCrew bellCrew(){return BellCrew.get((entityData.get(LAMP)&(IN_STEP-1))-SOUND);}
     public @Nullable DockHand stevedore(){return DockHand.get((entityData.get(LAMP)&(IN_STEP-1))-DOCK);}
     public @Nullable WashDay washer(){return WashDay.get((entityData.get(LAMP)&(IN_STEP-1))-WASH);}
     public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-MAKER);}
     public @Nullable Procession procession(){
         int n=entityData.get(LAMP)&(IN_STEP-1);
-        return n>=SOUND?BellCrew.get(n-SOUND):n>=DOCK?DockHand.get(n-DOCK):n>=WASH?WashDay.get(n-WASH):n>=MAKER?WingMaker.get(n-MAKER):n>=BANK?RiverHand.get(n-BANK):n>=POST?PostFolk.get(n-POST):LoftFolk.get(n);
+        return n>=SOUND?BellCrew.get(n-SOUND):n>=RAM?RamHand.get(n-RAM):n>=DOCK?DockHand.get(n-DOCK):n>=WASH?WashDay.get(n-WASH):n>=MAKER?WingMaker.get(n-MAKER):n>=BANK?RiverHand.get(n-BANK):n>=POST?PostFolk.get(n-POST):LoftFolk.get(n);
     }
     public boolean lighting(){return (entityData.get(LAMP)&IN_STEP)!=0;}
     void atLamp(boolean on){
@@ -107,7 +108,7 @@ public class OathholdCitizen extends WanderingTrader {
     }
     private void takeLamp(@Nullable Procession f){
         if(light!=null)goalSelector.removeGoal(light);
-        entityData.set(LAMP,f==null?0:f.id()+(f instanceof BellCrew?SOUND:f instanceof DockHand?DOCK:f instanceof WashDay?WASH:f instanceof WingMaker?MAKER:f instanceof RiverHand?BANK:f instanceof PostFolk?POST:0));
+        entityData.set(LAMP,f==null?0:f.id()+(f instanceof BellCrew?SOUND:f instanceof RamHand?RAM:f instanceof DockHand?DOCK:f instanceof WashDay?WASH:f instanceof WingMaker?MAKER:f instanceof RiverHand?BANK:f instanceof PostFolk?POST:0));
         light=f==null?null:new LampRound(this,f);
         if(light!=null)goalSelector.addGoal(3,light);
     }
@@ -609,6 +610,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=WashDay.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=DockHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=BellCrew.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=RamHand.at(lx,ly,lz,archetype);
         takeLamp(lamp);
         var title=sand!=null?sand.who.name:lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
@@ -927,7 +929,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(run!=null)output.putInt("BowlRoad",run.leg.number());
         if(round!=null)output.putInt("StreetCart",round.role.id());
         if(singer!=null)output.putInt("SongCrossing",singer.part.id());
-        if(light!=null)output.putInt(light.role instanceof BellCrew?"DivingBell":light.role instanceof DockHand?"Wharf":light.role instanceof WashDay?"WashDay":light.role instanceof WingMaker?"WingMaker":light.role instanceof RiverHand?"RiverHand":light.role instanceof PostFolk?"PostOffice":"LoftLamp",light.role.id());
+        if(light!=null)output.putInt(light.role instanceof BellCrew?"DivingBell":light.role instanceof RamHand?"RamCourt":light.role instanceof DockHand?"Wharf":light.role instanceof WashDay?"WashDay":light.role instanceof WingMaker?"WingMaker":light.role instanceof RiverHand?"RiverHand":light.role instanceof PostFolk?"PostOffice":"LoftLamp",light.role.id());
         if(garden!=null)output.putInt("WaterGarden",garden.role.id());
         if (company != null) output.putInt("FestivalRole",company.code());
         if (club != null) output.putInt("CanalClub",club.id());
@@ -985,7 +987,8 @@ public class OathholdCitizen extends WanderingTrader {
         if(wharf!=null && wharf.post().archetype()!=role){
             entityData.set(DATA_ARCHETYPE,wharf.post().archetype().ordinal());
         }
-        takeLamp(bells!=null?bells:wharf!=null?wharf:laundry!=null?laundry:maker!=null?maker:quay!=null?quay:letters!=null?letters:LoftFolk.read(input.getIntOr("LoftLamp",0),role));
+        var baker=RamHand.read(input.getIntOr("RamCourt",0),role);
+        takeLamp(bells!=null?bells:baker!=null?baker:wharf!=null?wharf:laundry!=null?laundry:maker!=null?maker:quay!=null?quay:letters!=null?letters:LoftFolk.read(input.getIntOr("LoftLamp",0),role));
         tend(Gardener.read(input.getIntOr("WaterGarden",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));
         post(GlassFolk.read(input.getIntOr("GlassOffice",0),role),BoatClub.read(input.getIntOr("CanalClub",0),role));

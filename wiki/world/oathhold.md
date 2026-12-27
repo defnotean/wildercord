@@ -100,6 +100,16 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### The Red Ram
+
+Look west from the great hall steps. A pair of curled gold horns marks the bakers’ terrace below the barracks. In the mariner’s chart, choose **The Long Table** and skip to stops 14–20 for the ovens, the four orders and Perrin. Use `/adventurer register map table 14` for the west oven.
+
+Haran bet a page one hot roll that the boy couldn’t turn his shield. The boy had fifteen friends.
+
+1. Stand on the customer side of either striped counter with your hand empty. Touch the **blue** tile. The dough moves along the counter to **white**, **red** and **gold**. Touch each tile as the ring closes around the dough. A missed press costs nothing. Wait for it to rise again.
+2. Walk west past the oven and turn north along the four coloured roofs. Each order gets four rolls. Talk to both people at a stall before choosing who takes the tray. You can serve the four tables in any order. Look at the clock on the back of the ram to see who’s eaten.
+3. Find **Perrin Dal** in red by the rail. He has four loaves for you and a trick for the road. Crouch and use plain bread on a lit campfire to feed up to four hungry people within five blocks. You get a place if you’re hungry. Awake disciples with eight bond and other crouching players can join you. Wait a minute between meals. You keep the bread if nobody eats.
+
 ### Three circles
 
 At the western arena, look for the painted carp. Follow the red one to the west rail or the blue one to the east. Each school sends one fighter. Six people in the stands have come for that particular person. Ask one of them to point out their favourite and watch for the little sparks.

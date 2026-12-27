@@ -1319,6 +1319,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MarinerChartTest"]
   },
+  "red-ram": {
+    "description": "Bake the sixteen rolls, choose all four recipients and share one loaf at a Rime school.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RedRamWalkTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

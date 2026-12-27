@@ -30,6 +30,7 @@ final class SixKeelsView {
         var level=mc.level;
         boolean night=Playbill.night(level.getOverworldClockTime());
         double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        RamBread.submit(c,mc,home,mat,t,night);
         int record=FamilySupper.page(mc.player);
         int call=(FamilySupper.next(record)+1)|(FamilySupper.served(record)<<6);
         for(int k=0;k<3;k++){

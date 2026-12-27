@@ -83,6 +83,19 @@ public final class SectMember extends PathfinderMob {
     public int strength(){return (entityData.get(FITNESS)>>>12)&127;}
     public int power(){return (entityData.get(FITNESS)>>>19)&127;}
     public DiscipleLife life(){return life;}
+    /** A small shared snack. Leave the favourite meal and its personal
+     * conversation open. A stranger cannot spend another visitor's turn. */
+    public boolean takeRoll(ServerPlayer host){
+        long now=level().getGameTime();
+        if(!resident() || !isAlive() || level()!=host.level() || !company.with(host) &&
+                (busy() || Friendship.of(host,this).affinity()<8))return false;
+        if(duty()==SectDuty.SLEEP || duty()==SectDuty.SNOOZE || life.ateRecently(now))return false;
+        if(!life.feed(5,now))return false;
+        life.brighten(now);
+        company.snack();
+        updateFitness();
+        return true;
+    }
     public void updateFitness(){
         entityData.set(FITNESS,life.food()|(life.rest()<<5)|(life.strength()<<12)|(life.effective()<<19));
     }

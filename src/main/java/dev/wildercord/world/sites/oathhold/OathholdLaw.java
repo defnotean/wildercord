@@ -168,6 +168,7 @@ public final class OathholdLaw {
 		Playbill.init();
 		WorkshopDay.init();
 		EightEnds.init();
+        HotRolls.init();
 		Nosebag.init();
 		HighLetters.init();
 		SupperBook.init();
@@ -222,6 +223,10 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                var meal=HotRolls.use(server,pos,state);
+                if(meal!=InteractionResult.PASS)return meal;
+            }
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND &&
                     state.is(Blocks.GLAZED_TERRACOTTA.orange())){
                 var result=Lifeline.box(server,pos);
