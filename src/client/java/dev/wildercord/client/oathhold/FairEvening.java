@@ -50,6 +50,7 @@ public final class FairEvening {
         PostVista.submit(context,mc,home,MAT);
         BirdsongWalk.submit(context,mc,home,MAT);
         LaundryMorning.submit(context,mc,home,MAT);
+        LoadingDay.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

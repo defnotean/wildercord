@@ -20,6 +20,7 @@ final class HarborPiers {
 
     static void place(OathholdCanvas c){
         PLAN.place(c);
+        SevenWharves.place(c);
     }
 
     private static void build(Stonework p){

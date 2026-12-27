@@ -1253,6 +1253,30 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BasketFilmTest"]
   },
+  "cargo-shares": {
+    "description": "Load all seven pilot boats, settle against earlier and new boss wins, test the shared contents of an Ender Chest and reopen the save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CargoSharesTest"]
+  },
+  "pilot-grove": {
+    "description": "Use an actual winch in the generated harbour, follow the pilot chart to Mojito, earn his keepsake with accelerated combat and collect pay.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PilotGroveTest"]
+  },
+  "salt-foot": {
+    "description": "Follow the longer salt quays around all six cranes in survival. Visit both net-house arches.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SaltQuayTest"]
+  },
+  "lighter-film": {
+    "description": "Record the seven working boats taking on their own cargo, with one camera exposure per simulation tick.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LighterFilmTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

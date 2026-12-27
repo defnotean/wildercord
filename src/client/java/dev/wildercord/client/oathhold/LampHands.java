@@ -19,6 +19,8 @@ import dev.wildercord.world.sites.oathhold.RiverHand;
 import dev.wildercord.world.sites.oathhold.PostFolk;
 import dev.wildercord.world.sites.oathhold.WingMaker;
 import dev.wildercord.world.sites.oathhold.WashDay;
+import dev.wildercord.world.sites.oathhold.DockHand;
+import dev.wildercord.world.sites.oathhold.GardenStreet;
 import static dev.wildercord.world.sites.oathhold.LoftFolk.Trade.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -88,6 +90,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             case RIBBON->{x=lead?5.093:3.765;y+=lead?3.1+4.377*work:-2.565;z+=lead?-.836:2.981;}
             case MALLET->{x=lead?4.567:2.281;y+=lead?2.52+work*(1.937+3.866*beat):-.897;}
             default->{}
+        }
+        if(f instanceof DockHand a)switch(a.job()){
+            case HAUL->{x=5.098;y=14.49+lift+2.313*work+.32*breath;z=-7.923;}
+            case WINCH->{x=4.316;y+=lead?2.314*work+4.273*v:-1.107;z-=lead?1.19*work:0;}
+            case DIVER->{x=3.494;y+=lead?1.72*work:1.976*work;z-=.679;}
+            case FRUIT->{x=lead?2.782:3.86;y+=lead?4.417*v+1.194*work:-2.035;z-=1.1;}
+            case SOUND->{x=3.1;y+=lead?2.987*work+2.184*v:-1.846;z-=lead?1.463+.515*beat:-.893;}
+            case LOAN->{x=lead?1.442+1.466*v:3.749;y+=lead?1.37*work:.437*work;z-=.481;}
+            case LENS->{x=lead?4.476:4.116;y+=lead?4.742*work+v:-1.011;z+=lead?.224:-1.723;}
+            case SHRIMP->{x=lead?1.42:2.764;y+=lead?2.641*work+1.983*v:-2.917;z-=lead?2.291:1.316;}
         }
         if(f instanceof WashDay a)switch(a.lane().craft()){
             case SAIL -> {x=lead?3.843:2.041;y+=lead?2.101*v:.719;z-=lead?.913:1.232;}
@@ -177,14 +189,18 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
         var street=f instanceof LoftFolk lamp?lamp.street():
+            f instanceof DockHand sailor?(sailor.post().lz()<0?GardenStreet.MINT:GardenStreet.POOL):
             f instanceof WashDay dyer?dyer.lane().district():
             f instanceof WingMaker maker?maker.job().colour:
             f instanceof PostFolk post?post.road().colour():RiverTools.thread((RiverHand)f);
-        int petal=street.petal,ink=tone(petal,116),trim=street.heart;
+        int petal=f instanceof DockHand sailor?sailor.vessel().paint:street.petal;
+        int trim=f instanceof DockHand sailor?sailor.vessel().edge:street.heart,ink=tone(petal,116);
         double v=work*sin(.266*t+f.id());
         boolean wearing=f instanceof RiverHand watch && RiverTools.show(d,watch,hi,lo,middle,t,s,detail,petal,ink,work,v);
         if(f instanceof PostFolk post)
             wearing=PostTools.wear(d,post,hi,lo,middle,t,s,detail,work,breath,lift);
+        if(f instanceof DockHand hand)
+            wearing=PierWork.show(d,hand,hi,lo,middle,t,s,detail,work,lift);
         if(f instanceof WashDay dyer)
             wearing=WorkSmocks.show(d,dyer,hi,lo,middle,t,s,detail,work,breath,lift);
         if(f instanceof WingMaker maker)
