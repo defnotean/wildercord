@@ -599,3 +599,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `96d05a239933a27a74d0b263435c9bce361b9cbd` | balcony-row | passed | 193 | `6ad5435b-76d6-493e-b73c-97ba22a3be6a` |
 | `96d05a239933a27a74d0b263435c9bce361b9cbd` | roof-post | passed | 232 | `4d291752-fc4f-4229-a249-d7d3206354f6` |
 | `96d05a239933a27a74d0b263435c9bce361b9cbd` | lane-walk | passed | 150 | `2fd51088-afd2-44c9-9ae7-3bdef5b9d663` |
+| `d5e8b9da762368c510fd81a02f099c1d11403b96` | seven-streets | failed | 129 | `5ef0ac3a-f516-46d1-b7c7-485a138a4406` |
+| `d5e8b9da762368c510fd81a02f099c1d11403b96` | private-vows | failed | 128 | `232b19e7-9ce1-4674-a1d8-575d9232151f` |
+| `d5e8b9da762368c510fd81a02f099c1d11403b96` | draper-portraits | passed | 89 | `59115303-7915-4e53-89f4-c92c13b11739` |
+| `8a49b8b739d159546f6b206bef52aa70a1aba203` | seven-streets | passed | 127 | `3837391e-fe9c-41f5-9221-cc06710fc642` |
+| `8a49b8b739d159546f6b206bef52aa70a1aba203` | private-vows | passed | 127 | `70bbffdb-0ae2-4811-ad7b-fa01403b791b` |
+| `8a49b8b739d159546f6b206bef52aa70a1aba203` | wedding-film | passed | 235 | `219d47ad-926d-47ea-8af0-c6c80e74cc95` |
+| `8a49b8b739d159546f6b206bef52aa70a1aba203` | drapers-walk | passed | 116 | `9c900006-bdda-44bb-b48c-cae7501905e1` |
