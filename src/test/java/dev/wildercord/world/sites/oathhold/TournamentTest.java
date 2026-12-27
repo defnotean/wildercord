@@ -20,6 +20,26 @@ class TournamentTest {
         }
     }
 
+    @Test void onlyTheEightGateTorchesStandOnTheFightingFloor(){
+        var p=TournamentGround.PLAN;
+        int posts=0,open=0;
+        for(int x=-30;x<=30;x++)for(int z=-30;z<=30;z++){
+            if(x*x+z*z>=31*31)continue;
+            int u=Math.abs(x),v=Math.abs(z);
+            if(Math.max(u,v)==30 && Math.min(u,v)==4){
+                assertTrue(p.at(x,1,z).is(CHISELED_STONE_BRICKS));
+                assertTrue(p.at(x,2,z).is(POLISHED_BLACKSTONE_WALL));
+                assertTrue(p.at(x,5,z).is(GLOWSTONE));
+                posts++;
+            }else{
+                clear(p,x,0,z);
+                open++;
+            }
+        }
+        assertEquals(8,posts);
+        assertEquals(2989,open);
+    }
+
     @Test void civicPostsAndEquipment(){
         var p=TournamentGround.PLAN;
         var all=OathholdPopulation.sampleAllPlannedCitizens();

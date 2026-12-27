@@ -202,7 +202,17 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 				for (int x=-30;x<=30;x++) for (int z=-30;z<=30;z++) {
 					if (x*x+z*z>=31*31) continue;
 					var surface=blockAt(l, ox-612+x, by+1, oz+z);
-					check(surface.isAir(),"Obstruction on tournament floor at "+x+","+z+" "+surface);
+					// The gate's two flambeaux stand four blocks either side
+					// of the walk. Verify these too, including their lamps.
+					int a=Math.abs(x),b=Math.abs(z);
+					if (Math.max(a,b)==30 && Math.min(a,b)==4) {
+						check(surface.is(Blocks.CHISELED_STONE_BRICKS)
+								&& blockAt(l,ox-612+x,by+2,oz+z).is(Blocks.POLISHED_BLACKSTONE_WALL)
+								&& blockAt(l,ox-612+x,by+5,oz+z).is(Blocks.GLOWSTONE),
+							"Missing torch at "+x+","+z+" "+surface);
+					} else {
+						check(surface.isAir(),"Obstruction on tournament floor at "+x+","+z+" "+surface);
+					}
 				}
 				var harborWater = blockAt(l, ox + 760, by - 2, oz);
 				check(harborWater.getFluidState().is(Fluids.WATER), "East Imperial Harbor basin water missing at x=+760 (by-2): " + harborWater);
