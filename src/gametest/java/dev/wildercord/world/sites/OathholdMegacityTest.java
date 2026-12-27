@@ -115,6 +115,30 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 		ctx.waitTicks(40);
 	}
 
+	// The camera and aim point fit inside the warm area long before the
+	// gold sword does. Wait for the visible skyline sections to compile
+	// as well as the blocks to arrive. The far corners can stay queued.
+	private static void skyline(ClientGameTestContext ctx, int ox, int by, int oz) {
+		BlockPos base = new BlockPos(ox, by, oz);
+		var sword = base.offset(0, 130, -133);
+		var eye = base.offset(-77, 36, -52);
+		var tops = List.of(sword, eye, base.offset(-33, 115, -132), base.offset(33, 115, -132),
+				base.offset(-165, 80, -108), base.offset(130, 104, -93), base.offset(-61, 35, -52));
+		ctx.waitFor(mc -> {
+			for (var p : tops) {
+				if (!mc.level.hasChunkAt(p) || mc.level.getBlockState(p).isAir()
+						|| !mc.levelRenderer.isSectionCompiledAndVisible(p, 500L)) return false;
+			}
+			return true;
+		}, 790);
+		check(ctx.computeOnClient(mc -> mc.level.getBlockState(sword).is(Blocks.GOLD_BLOCK)
+				&& mc.level.getBlockState(eye).is(Blocks.DIAMOND_BLOCK)
+				&& mc.level.getBlockState(base.offset(-61, 35, -52)).is(Blocks.GOLD_BLOCK)),
+				"Expected a gold blade, the west eye and a curling horn above the Red Ram");
+		ctx.waitTicks(52);
+		Wildercord.LOGGER.info("OATHHOLD_MEGACITY the blade, towers and Red Ram are visible");
+	}
+
 	static void shot(ClientGameTestContext ctx, String name) {
 		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 		ctx.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
@@ -292,8 +316,9 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 				check(innerCitizens.size() >= 50, "Expected >= 50 live OathholdCitizens in Inner Citadel worldgen, found " + innerCitizens.size());
 			});
 
-			// 3. Capture 11 showcase screenshots for 1:1 visual inspection against Master Map & Stage 2 concepts
+			// 3. Capture 14 showcase screenshots for 1:1 visual inspection against Master Map & Stage 2 concepts
 			lookAt(context, world, ox, by + 92, oz + 96, ox, by + 26, oz - 115, 18, 86);
+			skyline(context, ox, by, oz);
 			shot(context, "oathhold_01_aerial_overview");
 
 			lookAt(context, world, ox + 0.5, by + 4.0, oz + 266, ox + 0.5, by + 18, oz + 224, 10, 72);
@@ -320,6 +345,26 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 
 			lookAt(context, world, ox + 0.5, by + OathholdOrigin.ACROPOLIS_Y + 4.5, oz - 45.0, ox + 0.5, by + OathholdOrigin.ACROPOLIS_Y + 19.0, oz - 118.0, 14, 80);
 			shot(context, "oathhold_09_acropolis_esplanade");
+
+			// Continue into the upper court. These views use the same located
+			// Overworld structure, including the roofs outside the bakery clip.
+			lookAt(context, world, ox - 74, by + 23.38, oz - 26, ox - 74, by + 29.95, oz - 56, 10, 65);
+			context.waitTicks(25);
+			shot(context, "oathhold_12_ram_gate");
+			lookAt(context, world, ox - 74, by + 17.03, oz - 48, ox - 74, by + 20, oz - 80, 10, 76);
+			shot(context, "oathhold_13_red_arch");
+			lookAt(context, world, ox - 98, by + 17.04, oz - 61, ox - 101, by + 20.29, oz - 88, 10, 76);
+			shot(context, "oathhold_14_cooks_lane");
+			world.getServer().runOnServer(s -> {
+				var l = s.overworld();
+				var team = l.getEntitiesOfClass(OathholdCitizen.class,
+						new AABB(ox - 112, by + 14, oz - 99, ox - 42, by + 22, oz - 43),
+						worker -> worker.isAlive() && worker.baker() != null);
+				check(team.size() == 16 && team.stream().map(worker -> worker.baker().id()).distinct().count() == 16,
+						"Expected all sixteen workers after world generation, got " + team.size());
+				Wildercord.LOGGER.info("OATHHOLD_MEGACITY all sixteen Red Ram workers present");
+			});
+
 
 			lookAt(context, world, ox + 45.5, by + 1.5, oz + 86.2, ox + 44.0, by + 4.2, oz + 69.0, 8, 82);
 			shot(context, "oathhold_10_townhouse_shop_interior");

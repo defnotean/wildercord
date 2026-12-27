@@ -73,8 +73,8 @@ public final class RedRamWalkTest extends CrewWalkTest {
         view("oven",-91,18.84,-49,-94,19.48,-57);
         view("east",-57,18.85,-49,-54,19.98,-57);
         view("under",-94.42,19.48,-51.42,-94.1,18.45,-56);
-        view("cross",-90.43,19.1,-51.56,-76,19,-51);
-        view("laneway",-100.11,21.36,-50,-100,20.34,-87);
+        view("cross",-87.3,18.88,-47.62,-73,19.64,-51.8);
+        view("laneway",-100.5,18.72,-55,-100.5,20.13,-87);
         server(this::people);
         view("quarters",-98,19.16,-61,-101,20.29,-88);
         view("hall",-97,19.86,-79,-104,20,-74);
