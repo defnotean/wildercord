@@ -1037,6 +1037,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OpenRoadTest"]
   },
+  "rainflight-film": {
+    "description": "Fly the course over populated sectors and record the garden in bloom.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RainflightTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

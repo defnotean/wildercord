@@ -32,11 +32,11 @@ public class FirstRainJourneyTest extends FigWalkTest {
     @Override protected int distance(){return 8;}
     @Override protected int delay(boolean initial){return initial?65:9;}
     @Override protected int fieldOfView(){return 73;}
-    private void has(int flag){
+    protected void has(int flag){
         server(()->check((pages(user())&flag)==flag,"need "+flag+" in "+pages(user())));
         client.waitFor(mc->(pages(mc.player)&flag)==flag,42);
     }
-    private void follow(String who,String name,int option){
+    protected void follow(String who,String name,int option){
         if(!who.equals("Tam Vale"))shot(name+"_steps",-2.496,3.642,10.31,-4,3.378,6);
         meet(who,name);
         pick(2);picture(name+"_ask");
@@ -185,6 +185,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         server(()->touch(TREE_X,DECK+1,TREE_Z,Direction.NORTH));
         has(BLOOM);
         client.waitFor(mc->shower(mc.player)>0,30);
+        showerFilm();
         frame("drop",-11.74,3.29,4.61,-12,2.42,3);
         frame("weather",-6.276,11.21,30.39,-12,10,0);
         frame("winter",-5.42,17.618,45.93,-10,9,0);
@@ -196,6 +197,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         server(()->check(((pages(user())&HOME)!=0)==home(),"guest choice"));
         frame("tide",5,2.61,32,8,2.21,34);
     }
+    protected void showerFilm(){}
     protected void returnGift(){
         x=KOI.x;z=KOI.z;
         shot("home",.596,3.463,11.126,-4,3.127,6);
