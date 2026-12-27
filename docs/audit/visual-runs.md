@@ -790,3 +790,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | apron-foot | passed | 250 | `f908b906-35cf-4e66-93e1-8011aaae1083` |
 | `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | one-sail | passed | 179 | `6b3c9669-16d6-4623-a735-a79bbaa3961d` |
 | `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | high-sail | passed | 179 | `a692d12c-36ea-4508-8807-b74a3f98ef82` |
+| `862240979d0d113d037a7bfa2292dc35e5fc9d6d` | wing-makers | passed | 83 | `29daafde-2fee-4c8b-a010-35bab2d055a9` |
+| `862240979d0d113d037a7bfa2292dc35e5fc9d6d` | apron-foot | passed | 262 | `6c191e4b-29f3-4686-982c-21ccfaa47b43` |
+| `d30e338b74cc5048a193da65ab366eb4bae1bccd` | two-in-brass | passed | 134 | `8f59397e-6204-4a84-afb8-7712d3e57574` |
+| `d30e338b74cc5048a193da65ab366eb4bae1bccd` | wing-makers | passed | 99 | `ad4d94c7-4357-492b-a621-1aacdd95c6ab` |
+| `d30e338b74cc5048a193da65ab366eb4bae1bccd` | wing-film | passed | 354 | `84eb6ddd-1f74-44b5-af69-89711e4f60d0` |
