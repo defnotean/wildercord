@@ -1115,6 +1115,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RainGateTest"]
   },
+  "six-lights": {
+    "description": "Steer through six lights at each seasonal gate, choose All Aboard and check its passenger blessing on the water.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SixLightsTest"]
+  },
+  "folded-fleet": {
+    "description": "Steer the four heats with normal movement, talk to Ada, launch a crowned boat and check personal records and crew on reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ClubRunTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

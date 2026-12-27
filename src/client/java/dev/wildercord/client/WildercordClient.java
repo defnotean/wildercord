@@ -44,6 +44,7 @@ public final class WildercordClient implements ClientModInitializer {
 		EntityRendererRegistry.register(WildercordEntities.RUNE_BOLT, NoopRenderer::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.SwanRide.TYPE, net.minecraft.client.renderer.entity.NoopRenderer::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.Rainfish.TYPE, dev.wildercord.client.oathhold.RainfishView::new);
+        EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.PaperLaunch.TYPE, dev.wildercord.client.oathhold.FoldedView::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.EchoWhale.TYPE, dev.wildercord.client.oathhold.WakeView::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.HourCoach.TYPE, dev.wildercord.client.oathhold.LastCar::new);
 		ModelLayerRegistry.registerModelLayer(ArchivistRenderer.LAYER, ArchivistModel::createLayer);

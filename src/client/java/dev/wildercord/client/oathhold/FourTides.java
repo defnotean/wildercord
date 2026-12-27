@@ -39,15 +39,19 @@ final class FourTides {
         var marker=centre.above(CROWN);
         if(!level.hasChunkAt(marker) || !level.getBlockState(marker).is(Blocks.SEA_LANTERN))return;
         boolean night=Playbill.night(level.getOverworldClockTime());
-        double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float f=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double t=level.getGameTime()+f;
         boolean fine=dist<53*53;
+        var race=fine?PaddleLights.watch(mc,home,gate,f):null;
+        int card=dev.wildercord.world.sites.oathhold.RiverNames.card(mc.player);
         var stack=c.poseStack();
         stack.pushPose();
         stack.translate(x-eye.x,y-eye.y,z-eye.z);
         c.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(paint),(pose,buffer)->{
             var d=new FairPaint(pose,buffer,true);
             if(gate.face<0)d.yaw(PI);
-            draw(d,gate,t,fine,night,0);
+            draw(d,gate,t,fine,night,fine?race.cheer(t):0);
+            if(fine)race.draw(d,gate,t,night,card);
         });
         stack.popPose();
     }

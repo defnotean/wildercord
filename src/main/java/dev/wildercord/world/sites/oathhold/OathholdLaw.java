@@ -183,6 +183,8 @@ public final class OathholdLaw {
         SwanRide.init();
         CrossingBook.init();
         SeventhPane.init();
+        PaperFleet.init();
+        PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -215,6 +217,10 @@ public final class OathholdLaw {
             }
             if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.LAPIS_BLOCK) || state.is(Blocks.BELL))) {
+                if(state.is(Blocks.GOLD_BLOCK)){
+                    var heat=PaperFleet.tile(server,pos);
+                    if(heat!=InteractionResult.PASS)return heat;
+                }
                 var result = SwanRide.ask(server,pos);
                 if (result != InteractionResult.PASS) return result;
             }
