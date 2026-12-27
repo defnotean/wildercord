@@ -69,8 +69,6 @@ final class TravellingWings {
             boolean asleep=person.isSleeping();
             double move=clamp(person.getDeltaMovement().horizontalDistance()*7,0,1);
             double face=toRadians(-Mth.rotLerp(f,person.yBodyRotO,person.yBodyRot));
-            int color=WingYard.gift(a.school()).rgb;
-            boolean mail=bird && a.due(day);
             double up=person.getBbHeight();
             var off=spot.subtract(p);
             stack.pushPose();stack.translate(off.x,off.y,off.z);
@@ -84,7 +82,7 @@ final class TravellingWings {
                 }
                 if(bird){
                     d.push(0,up,0).yaw(face);
-                    sit(d,color,t+31*a.seat(),move,asleep,mail,detail);
+                    sit(d,WingYard.gift(a.school()).rgb,t+31*a.seat(),move,asleep,a.due(day),detail);
                     d.pop();
                 }
             });
