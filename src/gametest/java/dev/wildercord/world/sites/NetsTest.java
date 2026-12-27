@@ -52,7 +52,8 @@ public class NetsTest extends FairWalk {
             int a=4*i-6;
             shot("coat"+i,a-.731,2.536,3.498,a,2.193,0);
             shot("shoulder"+i,a+1.527,2.886,-3.094,a,2.238,0);
-            shot("eye"+i,a+.439,3.149,2.158,a,2.861,0);
+            shot("eye"+i,a+.296,2.953,2.273,a,2.753,0);
+            shot("stand"+i,a-.219,2.297,3.732,a,2.128,0);
         }
     }
 }
