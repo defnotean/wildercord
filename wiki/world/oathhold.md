@@ -56,7 +56,7 @@ You can start in any window. To mark one directly, use the word in the last colu
 | The Twenty-Eighth Name | Four lock races and a list of passengers | A two-seat paper swan | `boats` |
 | The Thirteenth Place | Two silk dragons and the abbey’s empty place | A small guardian that rides on your shoulder | `masque` |
 
-## Six walks to try
+## Walks to try
 
 ### The Returning Gardens
 
@@ -78,6 +78,16 @@ A seedling needs a story to flower. **Meet a pupil of either school on its road,
 Open **`/adventurer garden`**. Pick a flower on the left or press 1–8. In Oathhold, **Find** (M) sends a butterfly towards the nearest pair on that street. Follow it to the tap and the pot as you go. **Voices** (V) opens the entries for neighbours you’ve met. Use the arrows to turn the page. The book can open the owl’s school atlas after you discover it. Use `/adventurer garden list` for the text version.
 
 Wear a flower and call **`/adventurer garden shade`** once between dawns to help nearby allies, their tamed animals and disciples walking with you. Each garden in bloom adds a healing pulse. Sun cuttings reach seven blocks and their gift lasts 25 seconds. Rain cuttings reach four and last 45 seconds. Ask either neighbour for the other cutting any time. Changing flowers doesn’t bring dawn closer.
+
+### A House of Wings
+
+Look for the paper makers on the high stairs. Follow the silk frames to the cathedral, where a new lantern is coming down from the loft. A glass cutter, a chorister and a mender who remembers the flood each have a different part of the story. Ask **Why the moths?** and ask how to see one. Any of the 96 people on the lamp walk can also show you their old garden.
+
+Wear a flower you grew. Enter through the south doors and face the organ. Look for a white pearl set into a cross of gold on the carpet. **Crouch and stay still for two seconds** on the light. You can also stand there, touch the pearl with an empty hand and keep still. Follow the moth to the next light. If you lose your place, `/adventurer loft` gives directions. Each light stays lit for you across visits. The third earns 120 XP.
+
+Outside under open sky at night, wear a flower and use **`/adventurer loft call`**. A little Glimmerwing leaves the loft to find you. Walk within three blocks of a damp Moonreed bud under open sky. Give the moth room to fly down. Once the flower opens, harvest its floss by hand. The visit and night sight last up to a minute. Four gardens in flower give you two minutes and eight give you four. Stay together. Dawn ends a visit and only one moth can come each night.
+
+When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
 ### Last on the Cart
 
