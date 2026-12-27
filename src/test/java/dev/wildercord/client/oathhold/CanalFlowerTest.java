@@ -72,4 +72,18 @@ class CanalFlowerTest {
             assertTrue(count.vertices>300 && count.vertices<5500);
         }
     }
+
+    @Test void theGuideBeatsItsWingsAndRestoresTheMatrix(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var home=d.pos(1,2,3);
+        var frames=new java.util.HashSet<Long>();
+        for(int i=0;i<12;i++){
+            count.point=count.vertices=0;
+            GardenView.butterfly(d,9+i*.25,0x66aaff);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices>200 && count.vertices<5200,"wings "+count.vertices);
+            assertTrue(frames.add(count.point));
+        }
+    }
 }

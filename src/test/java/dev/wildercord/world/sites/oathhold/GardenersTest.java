@@ -121,4 +121,39 @@ class GardenersTest {
         assertNull(GardenShade.street(0));
         assertNull(GardenShade.street(17));
     }
+
+    @Test void allMarkedBedsLeadFromTheKeeperToTheTapToTheFlower(){
+        var h=new net.minecraft.core.BlockPos(2871,169,-3955);
+        assertNull(Herbarium.bed(-1));
+        assertNull(Herbarium.bed(0));
+        assertNull(Herbarium.bed(73));
+        for(var f:SeedBed.ALL){
+            var a=f.street();
+            var at=net.minecraft.world.phys.Vec3.atCenterOf(f.at(h,-17,1,-7));
+            assertSame(f,Herbarium.bed(f.id()+1));
+            assertSame(f,Herbarium.near(a,h,at));
+            assertSame(a,Herbarium.first(h,at,null,0,0,0));
+            assertSame(a,Herbarium.first(null,at,f,0,0,0));
+            assertEquals(f.at(h,9,1,3),Herbarium.target(f,h,0));
+            long packet=seed(0,a,2);
+            assertEquals(f.well(h),Herbarium.target(f,h,packet));
+            long filling=draw(packet,a);
+            assertSame(a,Herbarium.first(null,at,null,filling,0,0));
+            assertEquals(f.pot(h).above(),Herbarium.target(f,h,filling));
+            long bud=plant(filling,a,0);
+            assertEquals(f.pot(h).above(),Herbarium.target(f,h,bud));
+            assertSame(a,Herbarium.first(null,at,null,bud,a.road.bit,0));
+        }
+    }
+    @Test void onlyVoicesActuallyEncounteredAreInTheBook(){
+        var b=new dev.wildercord.folk.VisitorBook(java.util.List.of("other/1=1","canal/-1=2","canal/3=0",
+            "canal/0=1","canal/=3","canal/145=2","canal/999999999999999=1","canal/a=1"));
+        assertTrue(Herbarium.met(b).isEmpty());
+        for(var f:Gardener.ALL)b=b.with("canal/"+f.id(),1);
+        var all=Herbarium.met(b.with("canal/24",2));
+        assertEquals(144,all.size());
+        assertEquals(24,all.getFirst());
+        assertEquals(144,all.get(1));
+        assertEquals(1,all.getLast());
+    }
 }

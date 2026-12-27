@@ -5,6 +5,9 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.aura.world.MasterVictories;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.compat.McEntities;
+import dev.wildercord.world.sites.oathhold.GlassRoad;
+import dev.wildercord.world.sites.oathhold.SeedBook;
+import dev.wildercord.world.sites.oathhold.SeventhPane;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -123,6 +126,11 @@ public final class Postbag {
         long before=record(player);
         if(gift.earned(before))return false;
         write(player,before|gift.bit);
+        int newRoad=GlassRoad.proof(gift.bit);
+        if(newRoad!=0){
+            int known=GlassRoad.proof(before)|SeventhPane.ink(player);
+            SeedBook.news(player,newRoad&~known);
+        }
         if(Keepsake.found(before)==0){
             var stack=find(player);
             if(stack.isEmpty()){

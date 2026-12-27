@@ -179,6 +179,14 @@ public final class OwlRoadTest implements FabricClientGameTest {
         OathholdMegacityTest.lookAt(c,world,at.getX()+1,at.getY()+2,at.getZ()-3,
             at.getX(),at.getY()+2,at.getZ(),9,56);
         OathholdMegacityTest.shot(c,"owl_starwell");
+        c.runOnClient(mc->mc.player.connection.sendCommand("adventurer garden"));
+        c.waitForScreen(dev.wildercord.client.oathhold.GardenBook.class);
+        c.waitTicks(8);
+        check(c.computeOnClient(mc->mc.gui.screen() instanceof dev.wildercord.client.oathhold.GardenBook book &&
+            book.street()==bank && book.stage()==4 && book.witness().equals(name)),"signed garden book");
+        OathholdMegacityTest.shot(c,"owl_garden_book");
+        c.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        c.waitTicks(7);
     }
     @Override public void runTest(ClientGameTestContext c){
         OathholdMegacityTest.visit(c,(world,ox,by,oz)->{

@@ -643,13 +643,7 @@ public final class OathholdQuests {
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var wear=literal("wear").executes(ctx->SeedBook.guide(ctx.getSource().getPlayerOrException()));
-        for(var a:GardenStreet.ALL)
-            wear.then(literal(a.key()).executes(ctx->GardenShade.wear(ctx.getSource().getPlayerOrException(),a)));
-        var garden=literal("garden").executes(ctx->SeedBook.guide(ctx.getSource().getPlayerOrException()))
-            .then(wear)
-            .then(literal("shade").executes(ctx->GardenShade.shade(ctx.getSource().getPlayerOrException())))
-            .then(literal("hide").executes(ctx->GardenShade.hide(ctx.getSource().getPlayerOrException())));
+        var garden=Herbarium.command();
         var register=literal("register").executes(c->LanternRegister.open(c.getSource().getPlayerOrException(),-1))
             .then(literal("clear").executes(c->LanternRegister.follow(c.getSource().getPlayerOrException(),-1)))
             .then(literal("wind").executes(c->LanternRegister.breeze(c.getSource().getPlayerOrException())));

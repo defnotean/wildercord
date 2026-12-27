@@ -8,6 +8,7 @@ import static dev.wildercord.client.oathhold.Enamel.*;
 import static dev.wildercord.client.oathhold.SupperWare.*;
 import static java.lang.Math.*;
 
+import dev.wildercord.world.sites.oathhold.Herbarium;
 import dev.wildercord.world.sites.oathhold.GardenShade;
 import dev.wildercord.world.sites.oathhold.GardenStreet;
 import dev.wildercord.world.sites.oathhold.SeedBed;
@@ -30,6 +31,8 @@ final class GardenView {
         var eye=c.levelState().cameraRenderState;
         double x=eye.pos.x-home.getX(),z=eye.pos.z-home.getZ();
         double ring=max(abs(x),abs(z));
+        var pinned=Herbarium.pin(mc.player);
+        if(pinned!=null)guide(c,mc,home,mat,pinned);
         if(ring<506 || ring>662)return;
         var world=mc.level;
         var chunks=world.getChunkSource();
@@ -117,7 +120,18 @@ final class GardenView {
         d.push(9,2.319,4).lean(wind).scale(.062+.938*born);
         double h=.511+bloom*.887;
         CanalFlower.stalk(d,t,h,detail);
-        d.push(0,h,0).tip(-.457+wind);
+        // Open the broad flowers towards a visitor on the path, but
+        // keep the sprays upright so the bells actually hang down.
+        double nod=switch(a){
+            case APRICOT -> wet?1.057:1.219;
+            case STONE -> wet?1.128:.646;
+            case CINDER,ASTER -> 1.147;
+            case MINT -> wet?.816:.558;
+            case KESTREL -> wet?1.118:.292;
+            case POOL -> wet?.989:.214;
+            case LILAC -> wet?.181:.716;
+        };
+        d.push(0,h,0).tip(-.16+(.16-nod)*bloom+wind);
         if(!open || bloom<.265)oval(d,tint,0,.034,0,.121,.202,.123,6);
         if(open && bloom>.05){
             d.scale(.066+1.216*bloom).yaw(.182*sin(t*.061));
@@ -145,6 +159,63 @@ final class GardenView {
                 d.pop();
             }
         }
+    }
+
+
+    // Keep the bright guide near its owner until the actual tap or pot
+    // enters view. All the positions are local. No chunk requests,
+    // billboard or translucent marker passing through a wall.
+    private static void guide(LevelRenderContext c,Minecraft mc,BlockPos h,Identifier mat,SeedBed bed){
+        var eye=c.levelState().cameraRenderState;
+        float f=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double t=mc.level.getGameTime()+f;
+        var base=mc.player.getPosition(f);
+        var pos=Herbarium.target(bed,h,SeedBook.page(mc.player));
+        double dx=pos.getX()+.5-base.x,dz=pos.getZ()+.5-base.z;
+        double a=atan2(dx,dz),dist=hypot(dx,dz);
+        double reach=min(dist,3.287+.421*sin(t*.071)),veer=.374*sin(t*.124);
+        double x=base.x+reach*sin(a)+veer*cos(a);
+        double y=base.y+1.606+max(-.325,min(.531,(pos.getY()-base.y)*.61))+.18*cos(t*.113);
+        double z=base.z+reach*cos(a)-veer*sin(a);
+        if(eye.pos.distanceToSqr(x,y,z)>56*56)return;
+        var stack=c.poseStack();
+        stack.pushPose();
+        stack.translate(x-eye.pos.x,y-eye.pos.y,z-eye.pos.z);
+        c.submitNodeCollector().order(3).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(mat),(pose,ink)->{
+            var d=new FairPaint(pose,ink,true);
+            d.push(0,0,0).yaw(a);
+            butterfly(d,t,bed.street().petal);
+            d.pop();
+        });
+        stack.popPose();
+    }
+    static void butterfly(FairPaint d,double t,int tint){
+        glow(d);
+        for(int i=0;i<7;i++){
+            double k=(i*.377+t*.051)%1;
+            d.box(.097*sin(7*k+i),-.272*k,-1.092*k,.05-.044*k,.05-.044*k,.045,i%2==0?tint:CANDLE);
+        }
+        d.push(0,0,0).tip(.171*cos(t*.27)).lean(.16*sin(t*.127));
+        oval(d,0x3e1a27,0,0,0,.038,.034,.161,5);
+        oval(d,CANDLE,0,.023,.087,.041,.043,.047,5);
+        for(int s:SIDE){
+            rod(d,GOLD,.014,0,0,.105,.107*s,.086,.184);
+            d.push(.014*s,0,0).lean(s*(.489+.804*sin(.921*t)));
+            for(int k=0;k<2;k++){
+                d.push(0,0,0).yaw(s*(k==0?.943:2.279));
+                double l=k==0?.382:.293;
+                double r=k==0?.117:.113;
+                int pigment=k==0?0xffaf1c:tint;
+                oval(d,0x291932,0,0,.55*l,r,.013,.517*l,6);
+                oval(d,pigment,0,0,.508*l,r*.807,.019,.428*l,6);
+                oval(d,brighten(pigment,132),0,0,l*.396,r*.48,.021,l*.234,6);
+                for(int j=-1;j<=1;j++)
+                    d.box(j*r*.472,0,l*(j==0?.864:.784),.021,.044,.023,CANDLE);
+                d.pop();
+            }
+            d.pop();
+        }
+        d.pop();
     }
 
     static void shade(LevelRenderContext c,Minecraft mc,Identifier mat){
@@ -211,6 +282,7 @@ final class GardenView {
             double phase=(i*.391+t*.021)%1;
             double r=i%3==0?wet?4:7:1.181+2.331*phase;
             double h=i%3==0?.004+.211*beat:(3.614-3.812*phase);
+            if(first && r<1.66 && h>.74 && h<2.498)continue;
             d.push(0,0,0).yaw(2.39996*i+t*.037);
             d.push(0,h,r).scale(lift).tip(i+t*.131).lean(i*13+t*.169);
             d.box(0,0,0,.129,.039,.201,i%4==0?0xffe967:tint);

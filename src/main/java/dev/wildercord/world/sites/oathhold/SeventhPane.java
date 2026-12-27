@@ -92,6 +92,7 @@ public final class SeventhPane {
         p.setAttached(Data.NAMES,Map.copyOf(book));
         p.setAttached(Data.INK,bits|road.bit);
         OwlCompass.heard(p,road);
+        if((GlassRoad.proof(Postbag.record(p))&road.bit)==0)SeedBook.news(p,road.bit);
         if((lamps(bits)&road.bit)==0)say(p,who+"   ·   "+road.title+
             " remembered. "+(stage(bits)==4?"Light its lamp under the owl.":"Show this story to Nell Brass in Oathhold.")+" /adventurer glass");
     }

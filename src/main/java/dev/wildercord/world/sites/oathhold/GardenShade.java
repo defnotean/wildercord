@@ -60,7 +60,7 @@ public final class GardenShade {
             case MINT->MobEffects.RESISTANCE;
         };
     }
-    static String gift(GardenStreet a,boolean rain){
+    public static String gift(GardenStreet a,boolean rain){
         String favour=switch(a){
             case LILAC->"Slow Falling";
             case APRICOT->"Speed";
@@ -96,7 +96,7 @@ public final class GardenShade {
         status(p);
         return 1;
     }
-    private static boolean ready(ServerPlayer p){
+    static boolean ready(ServerPlayer p){
         return active(p)==0 && p.getAttachedOrElse(Data.DAY,Long.MIN_VALUE)<TournamentPrizes.day(p);
     }
     private static boolean eligible(ServerPlayer p){

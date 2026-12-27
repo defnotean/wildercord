@@ -76,7 +76,7 @@ public class ReturningGardensTest extends MarketCartsTest {
         eye("table",u+11.766,2.822,584.212,u+8.254,3.517,588.72);
         eye("walk",u+26*g.sign,2.796,583.253,u+52*g.sign,4.51,584.844);
         eye("plants",u+31*g.sign,3.74,584.357,u+37*g.sign,4.337,590.381);
-        eye("roof",u+8*g.sign,18.387,601,u+36*g.sign,1.112,583.75);
+        eye("roof",u+7*g.sign,27.184,591.117,u+34*g.sign,1.642,583.75);
         var f=keeper(g.bed(0));
         if(g.ordinal()%2==0){
             world.getServer().waitFor(s->{

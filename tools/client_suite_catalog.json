@@ -1133,6 +1133,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.TravellingShadeTest"]
   },
+  "terrace-foot": {
+    "description": "Walk through the cathedral and upper cloisters in survival. Check the palace arcades and the way to the observatory.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TerraceOnFootTest"]
+  },
+  "garden-book": {
+    "description": "Read about a pair of real neighbours, follow a garden butterfly and keep the book after a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GardenBookTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

@@ -29,7 +29,7 @@ public final class SeedBook {
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    static void init(){Data.init();GardenShade.init();}
+    static void init(){Data.init();GardenShade.init();Herbarium.init();}
     // Four bits per road. Two for the variety, one each for sowing
     // and flowering. One shared dipper, numbered 1..8 by source.
     static final int ROOT=4,FLOWER=8;
@@ -97,6 +97,16 @@ public final class SeedBook {
         return "Meet a pupil of "+a.road.title+" or earn a keepsake from that road.";
     }
 
+    public static void news(ServerPlayer p,int fresh){
+        if(fresh==0)return;
+        long page=page(p);
+        for(var a:GardenStreet.ALL)if(knows(fresh,a)){
+            int v=state(page,a);
+            if(roots(v) && !bloom(v))say(p,"Take the story home. Your "+a.strain(wet(v))+
+                " at "+a.name+" can bloom now.   ·   /adventurer garden");
+        }
+    }
+
     static InteractionResult use(ServerPlayer p,BlockPos at){
         if(!at.closerToCenterThan(p.position(),5.5))return InteractionResult.PASS;
         var l=p.level();
@@ -124,14 +134,17 @@ public final class SeedBook {
         long before=page(p),after=tap?draw(before,a):plant(before,a,journeys);
         int v=state(after,a);
         String note=hint(after,a,journeys);
-        if(v==0)note="Ask "+GardenPair.lives(f).keeper()+" or "+GardenPair.lives(f).carrier()+" for seeds.";
+        if(v==0)note="Ask "+GardenPair.lives(f).keeper()+" or "+GardenPair.lives(f).carrier()+" for seeds.   ·   /adventurer garden";
         if(before==after && bloom(v) && !tap){
             GardenShade.wear(p,a);
             return InteractionResult.SUCCESS;
         }
         if(after!=before){
             p.setAttached(Data.SEEDS,after);
-            if(!tap)p.setAttached(Data.TIME,(l.getGameTime()<<4)|a.index()+1);
+            if(!tap){
+                p.setAttached(Data.TIME,(l.getGameTime()<<4)|a.index()+1);
+                Herbarium.finish(p,a);
+            }
             double x=key.getX()+.5,y=key.getY()+(tap?.98:1.48),z=key.getZ()+.5;
             l.sendParticles(ParticleTypes.SPLASH,x,y,z,13,.171,.122,.171,.108);
             l.playSound(null,at,SoundEvents.BUCKET_FILL,SoundSource.BLOCKS,.65F,tap?.95F:1.27F);
@@ -154,17 +167,10 @@ public final class SeedBook {
         int routes=roads(p);
         say(p,"Returning Gardens   ·   "+count(page)+"/8   ·   Talk empty-handed. Use a tap and then the gold pot.");
         for(var a:GardenStreet.ALL){
-            var next=a.bed(0);
             String place=a.place;
             int k=state(page,a);
             if(h!=null){
-                double best=Double.MAX_VALUE;
-                for(int i=0;i<a.length();i++){
-                    var bed=a.bed(i);
-                    double d=bed.at(h,0,1,0).distToCenterSqr(p.position());
-                    if(d<best){next=bed;best=d;}
-                }
-                var point=!water(page,a) && k!=0 && !roots(k)?next.well(h):next.pot(h);
+                var point=Herbarium.target(Herbarium.near(a,h,p.position()),h,page);
                 place=point.toShortString();
             }
             String trip=knows(routes,a)?"   ·   ✓ "+a.road.title:"   ·   "+a.road.schools;

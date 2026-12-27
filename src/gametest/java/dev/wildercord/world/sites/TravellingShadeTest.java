@@ -75,7 +75,7 @@ public final class TravellingShadeTest extends ReturningGardensTest {
             GardenShade.street(GardenShade.stem(mc.player))==a,112);
         client.waitTicks(41);
         int u=a.middle(0);
-        eye("main",u+10.52,3.028,585.387,u+9,3.624,588.1);
+        eye("main",u+10.083,3.684,584.143,u+9,3.363,588.1);
         eye("street",u-14.846,2.969,583.712,u+9,5.1,586.76);
         meet(who.name(),"returned"+step,c->c.gardener()==who);
         pick(1);
@@ -83,7 +83,7 @@ public final class TravellingShadeTest extends ReturningGardensTest {
         pick(0);pick(0);pick(1-step%2);
         leave();
         client.waitFor(mc->GardenShade.rain(GardenShade.stem(mc.player))==early,93);
-        eye("cross",u+8.427,3.144,585.337,u+9,3.664,588.15);
+        eye("cross",u+7.779,3.815,584.491,u+9,3.412,588.15);
         System.out.println("SHADE "+a.name+" both cuttings, 70 XP, kept "+a.road.title);
     }
 

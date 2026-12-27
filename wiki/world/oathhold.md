@@ -56,7 +56,28 @@ You can start in any window. To mark one directly, use the word in the last colu
 | The Twenty-Eighth Name | Four lock races and a list of passengers | A two-seat paper swan | `boats` |
 | The Thirteenth Place | Two silk dragons and the abbey’s empty place | A small guardian that rides on your shoulder | `masque` |
 
-## Five walks to try
+## Six walks to try
+
+### The Returning Gardens
+
+Walk behind the canal houses, one street in from the water. Where two neighbours stop to pour water between their cans, ask either for a seed. Use the tap with an empty hand, then water the pot on gold. The first shoot is yours. There’s room for a different plant in the same pot for every traveller.
+
+A seedling needs a story to flower. **Meet a pupil of either school on its road, or earn a keepsake from that road.** Bring the news to a gold pot on the same street. You can meet the pupil first. You keep the gift and the first bloom on each street earns 70 XP.
+
+| Walk | Road to visit | Sun cutting | Rain cutting | Gift |
+| --- | --- | --- | --- | --- |
+| Singing Lilacs | Resonance Chamber | Moon Harp | Violet Ear | Slow Falling |
+| Apricot Steps | Sundial Court | Little Summer | Honeyglass | Speed |
+| Ash and Honey | Forge Dojo | Coal Rose | Wine Plum | Fire Resistance |
+| Delvers’ Garden | Quarry Hall | Knucklebone | Iron Star | Haste |
+| Starwell | Star Terrace | Night Star | Morning Star | Night Vision |
+| Kestrel Row | Wind Gate | Wind Fan | Thunder Lily | Jump Boost |
+| The Rain Steps | Waterfall Shrine | Frost Bell | Reef Cup | Water Breathing |
+| Mint Lane | Root Temple | Summer Vine | Adder’s Hood | Resistance |
+
+Open **`/adventurer garden`**. Pick a flower on the left or press 1–8. In Oathhold, **Find** (M) sends a butterfly towards the nearest pair on that street. Follow it to the tap and the pot as you go. **Voices** (V) opens the entries for neighbours you’ve met. Use the arrows to turn the page. The book can open the owl’s school atlas after you discover it. Use `/adventurer garden list` for the text version.
+
+Wear a flower and call **`/adventurer garden shade`** once between dawns to help nearby allies, their tamed animals and disciples walking with you. Each garden in bloom adds a healing pulse. Sun cuttings reach seven blocks and their gift lasts 25 seconds. Rain cuttings reach four and last 45 seconds. Ask either neighbour for the other cutting any time. Changing flowers doesn’t bring dawn closer.
 
 ### Last on the Cart
 
