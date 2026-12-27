@@ -20,7 +20,9 @@ public final class LifelineFilmTest extends ANewDay {
         leave();
     }
     @Override protected void record(){
-        place("lifeline",800,0,975,239,c->{
+        // Include the whole southern gate tower. Its finial extends
+        // just beyond the sector that contains the approach bridge.
+        place("lifeline",800,0,991,271,c->{
             OathholdTerrain.prepareChunk(c);
             OathholdFortifications.build(c);
             OathholdOuterLandmarks.build(c);
@@ -31,10 +33,11 @@ public final class LifelineFilmTest extends ANewDay {
         time(3600);
         view("quay",878,13.371,159,926.9,12,170);
         loaded(928,20,171);
+        loaded(960,65,240);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,230);
         roll("rescue00",88,(j,t)->{
             double f=j/87.;
-            angle(t,872.39+11.22*f,21.221-12.299*f,127.772+18.128*f,934.3,16.73-3.48*f,171.391);
+            angle(t,889.54+8.66*f,21.689-11.924*f,119.42+24.137*f,932.815,16.913-2.478*f,169.362);
         });
         view("automaton",893,24,163,925,28,171);
         roll("rescue01",111,(j,t)->{
@@ -57,15 +60,23 @@ public final class LifelineFilmTest extends ANewDay {
             angle(t,916.96-3.744*f,3.318-2.183*f,166.622-2.016*f,belt.x,.493,belt.z);
         });
         view("walk",923,3.84,196,930,3.517,185);
+        roll("rescue04",89,(j,t)->{
+            var at=BellCrew.get(51);
+            var m=at.step(t);
+            double f=j/88.;
+            double z=at.post().lz()+.5+m.dz();
+            angle(t,924.016+.927*f,3.847-.554*f,z+4.726-7.873*f,
+                928.5+m.dx(),3.179,z);
+        });
         call(51);
         view("kit",925,3.275,170,933,3.319,168);
         call(44);
         view("kitchen",929,3.919,157,938,3.843,153);
         time(13453);
-        view("dusk",888,7.381,207,932,11,170);
-        roll("rescue04",99,(j,t)->{
+        view("dusk",881,7.381,173,932,11,170);
+        roll("rescue05",99,(j,t)->{
             double f=j/98.;
-            angle(t,888-11.369*f,6.841+16.844*f,207-6.718*f,927.951,12.321+3.814*f,171.662-10.798*f);
+            angle(t,891.842-15.871*f,8.117+15.63*f,180.268-15.59*f,927.951,13.763+3.558*f,171.662-6.568*f);
         });
     }
 }

@@ -320,6 +320,25 @@ final class RescueHouse {
         p.across(-5,20,9,5,WALL);
         p.across(-4,21,9,4,GOLD);
         p.put(0,20,9,SEA_LANTERN);
+        // Close the through view under the ridge with a warm enamel
+        // eye above the bird and a timber grille facing the wall.
+        for(int u=-6;u<=6;u++){
+            int cap=32+(int)round(8*pow((8-abs(u))/8.,1.43));
+            for(int h=32;h<=cap;h++){
+                int r=abs(u)+abs(h-34);
+                p.put(u,h,-7,u%3==0?WALL:h%2==0?STRUT:WOOD);
+                p.put(u,h,3,r==0?LIT:r==1?HONEY:r==2?GOLD:r==3?COPPER:PALE);
+                if(r<=1)p.put(u,h,2,GLOWSTONE);
+            }
+        }
+        p.across(-4,31,4,4,BRASS);
+        for(int i:SIDES){
+            p.put(2*i,34,4,GOLD);
+            p.put(i,35,4,EMBER);
+            p.put(i,33,4,EMBER);
+        }
+        p.put(0,36,4,GOLD);
+        p.put(0,32,4,GOLD);
         roof(p,0,32,-9,5,8,8);
         for(int i:SIDES){
             p.post(i*7,33,3,37,BRASS);

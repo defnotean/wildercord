@@ -65,6 +65,20 @@ class RescueHouseTest {
         assertEquals(45,seconds(true));
     }
 
+    @Test void bothGablesAreClosedAroundALitEye(){
+        var p=RescueHouse.PLAN;
+        assertTrue(p.at(934,34,171).is(OCHRE_FROGLIGHT));
+        for(int h=32;h<=38;h++){
+            for(int j=-5;j<=5;j++){
+                if(h-32>6-Math.abs(j))continue;
+                for(int x:new int[]{934,944}){
+                    var b=p.at(x,h,171+j);
+                    assertTrue(b!=null && !b.isAir(),"gable "+x+" "+h+" "+j);
+                }
+            }
+        }
+    }
+
     @Test void gearPostWatchAndOpenLaunches(){
         var p=RescueHouse.PLAN;
         assertEquals(new BlockPos(924,2,165),BOX);

@@ -81,7 +81,7 @@ public record DiverVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         "Old Pen keeps the kitchen. Don't bring up the hat until he's put the soup down.",
         "Issa taught me the call. Easy enough if you hold your nose.",
         "Ask Tam about the red wool. She can thread a needle on a moving boat.",
-        "Try the end pier with Wren. She knows all the little places the tide runs backwards."
+        "Ask Wren at the end pier to show you all the little places the tide runs backwards."
     };
 
     private static Page rescue(BellCrew f,int n,int route){

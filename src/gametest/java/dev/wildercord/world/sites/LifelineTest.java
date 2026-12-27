@@ -74,7 +74,8 @@ public final class LifelineTest implements FabricClientGameTest {
     }
 
     private void people(){
-        var box=new AABB(x(916),y(0),z(137),x(948),y(14),z(201));
+        // Nim reaches the head of the bridge at z=205.
+        var box=new AABB(x(916),y(0),z(137),x(949),y(14),z(210));
         var crew=player.level().getEntitiesOfClass(OathholdCitizen.class,box,m->m.bellCrew()!=null);
         var seen=new HashSet<Integer>();
         for(var actor:crew){
@@ -83,6 +84,8 @@ public final class LifelineTest implements FabricClientGameTest {
             check(actor.isAlive() && actor.getName().getString().equals(f.name()),"wrong worker "+f);
             var old=last.putIfAbsent(f.id(),actor.position());
             if(old!=null && old.distanceToSqr(actor.position())>.25)walking.add(f.id());
+            if(old==null && f.id()==54)
+                System.out.println("LIFELINE found Nim on watch "+actor.position().subtract(Vec3.atLowerCornerOf(city)));
             if(f.name().equals("Wren Stock"))keeper=actor.getUUID();
         }
         check(seen.size()==18,"hands "+seen);
@@ -90,6 +93,11 @@ public final class LifelineTest implements FabricClientGameTest {
     private void view(String name,int u,int h,int v,int tx,int ty,int tz,int distance,int fov){
         run(()->player.setGameMode(GameType.SPECTATOR));
         lookAt(c,world,x(u),y(h),z(v),x(tx),y(ty),z(tz),distance,fov);
+        if(name.equals("avenue_17_gate")){
+            c.waitFor(mc->mc.level.hasChunkAt(city.offset(955,3,198)) &&
+                mc.level.hasChunkAt(city.offset(932,2,227)),340);
+            c.waitTicks(73);
+        }
         shot(c,name);
     }
     private void click(BlockPos b){
@@ -241,8 +249,8 @@ public final class LifelineTest implements FabricClientGameTest {
             city=new BlockPos(x,y,z);
             w.getServer().runCommand("gamerule spawn_mobs false");
             w.getServer().runOnServer(s->player=s.getPlayerList().getPlayers().getFirst());
+            view("slips",892,12,131,936,15,170,12,67);
             view("avenue_17_gate",860,15,76,962,12,122,12,74);
-            view("slips",865,13,142,936,15,170,10,67);
             c.waitFor(mc->Playbill.watching(mc.player)!=null,209);
             view("watch",892,26,187,928,27,171,10,62);
             view("bridge",928,3,218,930,6,191,10,71);
@@ -267,7 +275,7 @@ public final class LifelineTest implements FabricClientGameTest {
             lifeline(before);
             w.getServer().runCommand("time set 13662");
             view("hung",916,3,163,923,3,174,10,64);
-            view("red_sleeve",877,10,213,931,16,166,11,68);
+            view("red_sleeve",898,9,182,927,15,164,11,70);
             view("lanterns",914,3,179,939,6,183,10,68);
             check(keeper!=null,"Wren");
             save=world.getWorldSave();
