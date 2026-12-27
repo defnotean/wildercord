@@ -731,3 +731,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `0fb75749e485c562775b8d9d38bfdd3e292d99cf` | bowls-road | passed | 132 | `027eb2d0-c4a7-4163-98c7-8be549f544fc` |
 | `0fb75749e485c562775b8d9d38bfdd3e292d99cf` | canal-walk | passed | 152 | `74ef4104-0c27-4adb-8693-50ed6e06c333` |
 | `0fb75749e485c562775b8d9d38bfdd3e292d99cf` | parade-walk | passed | 123 | `2672aab2-baec-408e-a363-ad7de518429c` |
+| `712849e546bb49de4f13aec347e3ce0280749b77` | lantern-stages | passed | 162 | `525946ef-8022-4e8f-bba9-72eeae7d5293` |
+| `712849e546bb49de4f13aec347e3ce0280749b77` | supper-foot | passed | 175 | `c8ed97ac-c55d-4fb4-848d-fc9afa785e37` |
+| `712849e546bb49de4f13aec347e3ce0280749b77` | parade-walk | passed | 122 | `14e875a9-6d74-4016-970d-c41d74606275` |
+| `712849e546bb49de4f13aec347e3ce0280749b77` | other-ending | passed | 161 | `42df77e3-63d5-4859-ab5c-4b1dccbb8679` |
+| `4f688aca59ccdc06d2bc93f6b11f553676058fde` | clock-foot | passed | 120 | `f1d67e08-b192-411a-81d6-f2cc9e98e35a` |
+| `4f688aca59ccdc06d2bc93f6b11f553676058fde` | lantern-stages | passed | 162 | `4a3c3785-987b-44fa-b134-03a8b08714a0` |
+| `4f688aca59ccdc06d2bc93f6b11f553676058fde` | other-ending | passed | 163 | `201b1a1e-00a1-4617-b9de-8dfb12dc5648` |
+| `4f688aca59ccdc06d2bc93f6b11f553676058fde` | bowl-film | passed | 449 | `dba71bb2-1655-4b9b-ac9c-95fdc7f41087` |
+| `3f0ee9f911628118c011e2f311eae9dec0a093bf` | bowl-film | passed | 499 | `c44b2492-74b2-4bb7-bf4a-a9d6abe46a4b` |
