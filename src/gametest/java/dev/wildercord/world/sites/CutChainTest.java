@@ -104,7 +104,14 @@ public final class CutChainTest implements FabricClientGameTest {
     }
     private void click(BlockPos b){
         c.waitFor(mc->mc.level.hasChunkAt(b) && mc.player.blockPosition().distManhattan(b)<5,193);
-        c.waitFor(mc->mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(b),65);
+        c.runOnClient(mc->WalkingVisitor.turn(mc,Vec3.atCenterOf(b)));
+        try{
+            c.waitFor(mc->mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(b),65);
+        }catch(AssertionError err){
+            shot(c,"aim");
+            throw new AssertionError("aimed at "+b+" from "+c.computeOnClient(mc->mc.player.position())+
+                ", found "+c.computeOnClient(mc->String.valueOf(mc.hitResult)),err);
+        }
         try{c.getInput().pressKey(o->o.keyUse);c.waitTicks(1);}
         finally{c.getInput().releaseKey(o->o.keyUse);}
     }
@@ -141,13 +148,22 @@ public final class CutChainTest implements FabricClientGameTest {
         c.waitTicks(9);
         run(()->check(player.isInWater(),"before swim "+player.position()));
         try{
-            c.getInput().pressKey(o->o.keyUp);c.getInput().pressKey(o->o.keyJump);
-            world.getServer().waitFor(server->player.getX()>=x(921) && player.getY()>=y(2)-.01,103);
+            // pressKey releases before the next movement sample.
+            c.runOnClient(mc->{mc.player.setYRot(-90);mc.player.setXRot(0);});
+            c.getInput().holdKey(o->o.keyUp);
+            c.getInput().holdKey(o->o.keyJump);
+            c.waitFor(mc->mc.player.getX()>=x(921) && mc.player.getY()>=y(2)-.01,108);
+        }catch(AssertionError err){
+            shot(c,"haul_out");
+            throw new AssertionError("climbing at "+c.computeOnClient(mc->mc.player.position())+" near "+mark,err);
         }finally{
             c.getInput().releaseKey(o->o.keyJump);c.getInput().releaseKey(o->o.keyUp);
         }
-        c.waitTicks(7);
-        run(()->check(player.isAlive() && !player.isInWater() && player.getY()>=y(2)-.01,"out "+player.position()));
+        c.waitTicks(20);
+        run(()->{
+            check(player.isAlive() && !player.isInWater() && player.onGround() && player.getY()>=y(2)-.01,"out "+player.position());
+            System.out.println("CUT CHAIN landed at "+player.position().subtract(city.getX(),city.getY(),city.getZ()));
+        });
     }
     private void pearl(Find f){
         var b=f.at().offset(city);
