@@ -1109,6 +1109,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SingerWalkTest"]
   },
+  "gardens-foot": {
+    "description": "Walk the northern garden road on foot from the abbey to the Bell of Rain.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GardensOnFootTest"]
+  },
+  "market-reel": {
+    "description": "Capture the four markets, actual meetings and dances in the streets.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MarketMorningTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

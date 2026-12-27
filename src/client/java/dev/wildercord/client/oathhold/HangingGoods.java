@@ -49,15 +49,43 @@ final class HangingGoods {
                     d.pop();
                 }
             }
-            case 2,13->{  // a moving clock or a ship's compass
-                d.push(0,-1.275,0).scale(4.335);
-                Goods.sample(d,trade,ink,t,2,fine);
-                d.pop();
+            case 2,13->{
+                // The street runs under both faces. Tilt the dials
+                // outward at their crowns, in opposite directions.
+                int edge=trade==2?GOLD:COPPER;
+                halo(d,1.236,.224,18);
+                oval(d,STEEL,0,0,0,1.262,1.192,.393,10);
+                for(int s:SIDE){
+                    d.push(0,0,.359*s).yaw(s==1?0:PI).tip(.262);
+                    d.push(0,0,0).tip(PI/2);
+                    turn(d,16,edge,-.33,0,-.26,1.009,.06,1.154,.162,1.077,.162,0);
+                    turn(d,16,trade==2?INDIGO:PEACOCK,.159,1.029,.181,.943,.185,0);
+                    d.pop();
+                    for(int i=0;i<12;i++){
+                        d.push(0,0,.204).lean(i*PI/6);
+                        d.box(0,.849,0,.067,i%3==0?.273:.143,.087,i%3==0?HONEY:SILK);
+                        d.pop();
+                    }
+                    d.push(0,0,.251);
+                    if(trade==2){
+                        d.lean(-t*.018);
+                        d.box(0,.329,0,.079,.807,.066,LIGHT);
+                        d.lean(.531+t*.016);
+                        d.box(0,.21,.093,.102,.547,.092,GOLD);
+                    }else{
+                        d.lean(1.141+sin(t*.093)*.446);
+                        shard(d,CORAL,HONEY,0,-.109,0,0,.812,.039,.39,.138,false);
+                        shard(d,SNOWCAP,HONEY,0,.149,0,0,-.796,.041,.39,.138,false);
+                    }
+                    oval(d,HONEY,0,0,.187,.134,.134,.102,5);
+                    d.pop();
+                    d.pop();
+                }
                 if(trade==2){
                     double b=.386*sin(a*.794);
-                    d.push(0,-.747,0).lean(b);
+                    d.push(0,-1.095,0).lean(b);
                     d.box(0,-.397,0,.092,.942,.098,BRASS);
-                    oval(d,HONEY,0,-.948,0,.239,.286,.174,6);
+                    oval(d,HONEY,0,-.773,0,.239,.286,.174,6);
                     d.pop();
                 }else for(int s:SIDE)plume(d,SILK,HONEY,0,0,0,1.643*s,0,0,.33,.13,false);
             }
@@ -124,12 +152,30 @@ final class HangingGoods {
                 Goods.sample(d,trade,ink,t,2,fine);
                 d.pop();
             }
-            case 8->{
-                d.push(0,-1.144,0).scale(3.571);
-                Goods.sample(d,trade,ink,t,2,fine);
-                d.pop();
-                for(int i=0;i<3;i++)plume(d,i==0?JADE:SNOWCAP,BRASS,
-                    .726+i*.103,.129+.239*i,.34,1.47+.101*i,.424+.317*i,.442,.287,.43,false);
+            case 8->{ // tall open pages, readable on both approaches
+                for(int s:SIDE){
+                    d.push(0,-.241,0).yaw(s>0?0:PI).tip(.227);
+                    for(int h:SIDE){
+                        d.push(0,0,.093).yaw(-h*.254).lean(h*.139);
+                        d.box(.651*h,0,0,1.362,1.841,.169,INDIGO);
+                        d.box(.632*h,0,.128,1.209,1.629,.204,HONEY);
+                        d.box(.632*h,0,.227,1.191,1.595,.091,SILK);
+                        for(int k=-2;k<=2;k++){
+                            double width=k==-2?.512:.768+.041*sin(k);
+                            d.box(.592*h,.236*k,.283,width,.049,.019,k==1?CLARET:RIM);
+                        }
+                        if(h==1)d.box(.918,-.611,.297,.114,.891,.051,CORAL);
+                        d.pop();
+                    }
+                    d.box(0,.007,.26,.126,1.852,.117,GOLD);
+                    d.push(-.353,-.749,.452).lean(-.514-.103*sin(a));
+                    rod(d,HONEY,.072,0,0,0,0,2.471,0);
+                    plume(d,PEACOCK,LIGHT,0,.784,0,0,2.794,0,.669,-.241,false);
+                    for(int k=0;k<4;k++)plume(d,k%2==0?JADE:SNOWCAP,HONEY,0,.937+.324*k,.066,
+                        .423,1.487+.318*k,.07,.234,.21,false);
+                    d.pop();
+                    d.pop();
+                }
             }
             case 11->{
                 d.push(0,-.97,0).yaw(a*.46).scale(3.278);

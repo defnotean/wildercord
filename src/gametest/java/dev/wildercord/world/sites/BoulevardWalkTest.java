@@ -102,6 +102,8 @@ public final class BoulevardWalkTest extends FleetWalk {
                 check(at(x,13,z).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"upper hook "+f.shop());
             });
             view("emblem"+f.shop(),f.x(4,23),4.365,f.z(4,23),x,9.174,z);
+            if(f.shop()==2 || f.shop()==8 || f.shop()==13)
+                view("reverse"+f.shop(),f.x(-18,23),3.083,f.z(-18,23),x,9.174,z);
             view("counter"+f.shop(),f.x(7,20),4.061,f.z(7,20),f.x(5,16),3.516,f.z(5,16));
         }
         check(count==4,"fronts "+out);
