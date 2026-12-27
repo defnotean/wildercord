@@ -11894,5 +11894,12 @@
   "message.wildercord.sacred_pig.bed.awake": "The brown ear twitches at the sound of your boots.",
   "message.wildercord.sacred_pig.bed.standing": "She’s testing one hoof at a time. The bell almost rings.",
   "message.wildercord.sacred_pig.quiet": "Nobody nearby needs the second bell.",
-  "message.wildercord.sacred_pig.ring": "The second bell rings. Mended %s."
+  "message.wildercord.sacred_pig.ring": "The second bell rings. Mended %s.",
+  "item.wildercord.deepwater_conch": "Deepwater Conch",
+  "item.wildercord.skywake_conch": "Skywake Conch",
+  "item.wildercord.deepwater_conch.desc": "Call a diving whale for 90 seconds in open water.",
+  "item.wildercord.skywake_conch.desc": "Call a sky whale for 26 seconds in clear air.",
+  "item.wildercord.tide.seats": "Two seats. Look to steer. Hold back to stop.",
+  "item.wildercord.tide.rest": "Ask Perrin at the Tide Organ to trade shells.",
+  "entity.wildercord.whale_wake": "Last Light"
 }

@@ -176,6 +176,7 @@ public final class OathholdLaw {
         GreatWheel.init();
         PennyPost.init();
         LetterRun.init();
+        Sounding.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -228,6 +229,11 @@ public final class OathholdLaw {
                     (state.is(Blocks.TERRACOTTA) || state.is(Blocks.CLAY) || state.is(Blocks.STRIPPED_SPRUCE_LOG)
                         || state.is(Blocks.CUT_COPPER.waxed().unaffected()))) {
                 var result = PennyPost.touch(server,pos);
+                if (result != InteractionResult.PASS) return result;
+            }
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.LODESTONE) || state.is(Blocks.CHISELED_BOOKSHELF))) {
+                var result = Sounding.touch(server,pos);
                 if (result != InteractionResult.PASS) return result;
             }
             if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.LODESTONE)) {

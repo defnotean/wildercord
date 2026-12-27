@@ -20,7 +20,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
         if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
             return new Page(Component.literal("Later. Someone's coming."),0);
-        if(who().done==-2)return speak(n,history,0);
+        if(who().done==-2){
+            if(n>=3)return Sounding.answer(who(),visitor,n);
+            return speak(n,history,Sounding.pages(visitor));
+        }
         if(who().done==-1){
             if(n>=3)return PennyPost.answer(who(),visitor,n);
             return speak(n,history,PennyPost.pages(visitor));
@@ -68,8 +71,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
-        if(w.done==-2)return new Page(Component.literal(greeting),0,
-            ask(w.ask1,1),ask(w.ask2,2),ask("Show me around.",3));
+        if(w.done==-2)return Sounding.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-1)return new Page(Component.literal(PennyPost.greeting(w,bits,last==0?w.greeting:greeting)),0,
             ask(w.ask1,1),ask(w.ask2,2),PennyPost.offer(w,bits));
         if(w.done==0)return new Page(Component.literal(FirstLaugh.greeting(w,bits,greeting)),0,

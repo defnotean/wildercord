@@ -24,10 +24,11 @@ public final class FairEvening {
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var home=play.origin();
+        var tide=TideShow.of(mc.player);
         for(var fair:SHOWS){
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;
             double dist=eye.distanceToSqr(x,y+20,z);
-            if(dist>195*195 || !camera.cullFrustum.isVisible(new AABB(x-22,y,z-22,x+22,y+69,z+22)))continue;
+            if(dist>195*195 || !camera.cullFrustum.isVisible(new AABB(x-26,y,z-25,x+(fair==FairDay.ORGAN?57:26),y+88,z+25)))continue;
             var marker=home.offset(fair.x,fair.markerHeight(),fair.z+fair.markerSouth());
             if(!level.hasChunkAt(marker) || !level.getBlockState(marker).is(fair.markerBlock()))continue;
             boolean dark=Playbill.night(level.getOverworldClockTime());
@@ -51,6 +52,7 @@ public final class FairEvening {
                 else if(fair==FairDay.STACKS)ShoreBones.archive(d,t,dist<94*94,dark);
                 else if(fair==FairDay.LILY)LilyBloom.house(d,t,dist<90*90,dark);
                 else if(fair==FairDay.ORGAN)PipeGallery.play(d,t,dist<100*100,dark);
+                tide.draw(fair,d,t,dist<89*89);
             });
             stack.popPose();
         }

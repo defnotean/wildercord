@@ -161,6 +161,8 @@
       "dev.wildercord.world.sites.PostalRouteTest",
       "dev.wildercord.world.sites.ScholarsWalkTest",
       "dev.wildercord.world.sites.ScholarPortraitsTest",
+      "dev.wildercord.world.sites.WhaleAtSeaTest",
+      "dev.wildercord.world.sites.LastPassengerTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

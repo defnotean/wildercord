@@ -911,6 +911,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ScholarPortraitsTest"]
   },
+  "whale-at-sea": {
+    "description": "Carry the last passenger to the sea. Check the conch, switch routes and return after a save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WhaleAtSeaTest"]
+  },
+  "last-passenger": {
+    "description": "Take the last passenger into the sky. Match a constellation, read a flight, play four inlays and test the sky reward.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LastPassengerTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
