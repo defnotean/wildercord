@@ -941,6 +941,9 @@ public class OathholdCitizen extends WanderingTrader {
         var maker=WingMaker.read(input.getIntOr("WingMaker",0),role);
         var laundry=WashDay.read(input.getIntOr("WashDay",0),role);
         var wharf=DockHand.read(input.getIntOr("Wharf",0),role);
+        if(wharf!=null && wharf.post().archetype()!=role){
+            entityData.set(DATA_ARCHETYPE,wharf.post().archetype().ordinal());
+        }
         takeLamp(wharf!=null?wharf:laundry!=null?laundry:maker!=null?maker:quay!=null?quay:letters!=null?letters:LoftFolk.read(input.getIntOr("LoftLamp",0),role));
         tend(Gardener.read(input.getIntOr("WaterGarden",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));

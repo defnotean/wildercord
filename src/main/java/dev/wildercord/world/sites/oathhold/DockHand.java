@@ -35,6 +35,7 @@ public record DockHand(int id,Job job,String name,PlannedSpawn post,int span,int
     private static final String[] FAMILY=("Kittiwake Lloyd Bass Shore Minnow Douse Grail Hull Nutt Lowen Loy Mead Cramm Pilot "+
         "Light Tupper Cole Lampwick Ruan Reed Cress Linn Bassett Xue Pearl Vail Stowe Chou Shell Alden").split(" ");
     private static final Map<Long,DockHand> HOMES=new HashMap<>();
+    private static final Map<Integer,Archetype> PREVIOUS=new HashMap<>();
     public static final List<DockHand> ALL=list();
     private static List<DockHand> list(){
         var rows=new ArrayList<DockHand>();
@@ -69,17 +70,64 @@ public record DockHand(int id,Job job,String name,PlannedSpawn post,int span,int
                 add(rows,u==674?671:u+1,s*289,5,s,u%2==0?Job.FRUIT:Job.DIVER);
             }
         }
+        // Behind each crane the shopfronts briefly hide the inland
+        // porters. A shorter round runs between the cargo and the rail.
+        // Append these IDs after the net menders to preserve saved jobs.
+        for(int s:new int[]{-1,1}){
+            int turn=s<0?0:3;
+            for(int x:new int[]{569,588,621,644,665,688,711,733,759,772,789,802,821,849,866,885,912,925}){
+                var duty=switch(turn++%7){
+                    case 0->Job.SOUND;
+                    case 1->Job.FRUIT;
+                    case 2->Job.WINCH;
+                    case 3->Job.HAUL;
+                    case 4->Job.SHRIMP;
+                    case 5->Job.LENS;
+                    default->Job.LOAN;
+                };
+                add(rows,x,214*s,x%3==0?7:5,s,duty);
+            }
+        }
         return List.copyOf(rows);
     }
     private static void add(List<DockHand> rows,int x,int z,int span,int s,Job job){
         int i=rows.size(),y=abs(z)>280?1:2;
         int n=floorMod(53+173*i,GIVEN.length*FAMILY.length);
         String name=GIVEN[n%GIVEN.length]+" "+FAMILY[n/GIVEN.length];
-        var p=new PlannedSpawn(x,y,z,job.role,span+3,s>0?0:180);
+        var task=otherBank(x,z,s,job);
+        if(task.role!=job.role)PREVIOUS.put(i+1,job.role);
+        var p=new PlannedSpawn(x,y,z,task.role,span+3,s>0?0:180);
         var ship=Manifest.nearby(x+span/2,z);
-        var f=new DockHand(i+1,job,name,p,span,s,ship);
+        var f=new DockHand(i+1,task,name,p,span,s,ship);
         if(HOMES.put(BlockPos.asLong(x,y,z),f)!=null)throw new IllegalStateException(name);
         rows.add(f);
+    }
+    /** Pair different trades across the cart lane. Leave the seven
+     * actual winch keepers in place, including the reversed south pier. */
+    private static Job otherBank(int x,int z,int side,Job f){
+        if(abs(z)>123)return f;
+        if(x>=700){
+            if(side<0)return f;
+            return switch(x){
+                case 700,823->Job.LOAN;
+                case 745,859,936->Job.LENS;
+                default->Job.FRUIT;
+            };
+        }
+        int r=z-side*3;
+        if(x==591 && side!=(r>0?1:-1))return r>0?Job.LOAN:Job.FRUIT;
+        if(x==626 && side!=(r>0?-1:1))return r==0?Job.SOUND:Job.HAUL;
+        if(side<0)return f;
+        return switch(x){
+            case 560->r==0?Job.LENS:f;
+            case 570->r>0?Job.DIVER:Job.FRUIT;
+            case 586->r<0?Job.SHRIMP:Job.LOAN;
+            case 599->r<0?Job.DIVER:r==0?Job.LOAN:Job.LENS;
+            case 608->r==0?Job.WINCH:r>0?Job.SOUND:Job.HAUL;
+            case 635->r<0?Job.FRUIT:Job.SHRIMP;
+            case 646->r>0?Job.HAUL:Job.LOAN;
+            default->f;
+        };
     }
     public static DockHand get(int id){return id>0 && id<=ALL.size()?ALL.get(id-1):null;}
     static DockHand at(int x,int y,int z,Archetype role){
@@ -89,7 +137,7 @@ public record DockHand(int id,Job job,String name,PlannedSpawn post,int span,int
     }
     static DockHand read(int id,Archetype role){
         var f=get(id);
-        return f!=null && f.post.archetype()==role?f:null;
+        return f!=null && (f.post.archetype()==role || role!=null && PREVIOUS.get(id)==role)?f:null;
     }
     public Trade gesture(){return job.gesture;}
     public int period(){return 240+id*27%104+span*13;}
@@ -101,7 +149,7 @@ public record DockHand(int id,Job job,String name,PlannedSpawn post,int span,int
         double h=local(t),p=h*2%1;
         double q=ease(p,.166,.825);
         double x=span*(h<.5?q:1-q);
-        double z=(post.ly()==1?-.185:-.63)*side*sin(PI*q);
+        double z=(post.ly()==1?-.185:abs(post.lz())==214?-.224:-.63)*side*sin(PI*q);
         double work=1-ease(p,.107,.241)+ease(p,.762,.882);
         float yaw=net.minecraft.util.Mth.rotLerp((float)work,h<.5?-90:90,post.yaw());
         return new Step(x,z,yaw,work);

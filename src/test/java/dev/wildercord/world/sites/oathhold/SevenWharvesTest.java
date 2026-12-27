@@ -55,7 +55,7 @@ class SevenWharvesTest {
         for(var r:WashDay.ALL)labels.add(r.name());
         var census=OathholdPopulation.sampleAllPlannedCitizens();
         var ships=EnumSet.noneOf(Manifest.class);
-        assertEquals(138,DockHand.ALL.size());
+        assertEquals(174,DockHand.ALL.size());
         for(var f:DockHand.ALL){
             var p=f.post();
             assertSame(f,DockHand.at(p.lx(),p.ly(),p.lz(),p.archetype()));
@@ -89,6 +89,28 @@ class SevenWharvesTest {
         }
         assertEquals(7,ships.size());
         assertTrue(voices.size()>51,"heard "+voices.size());
+    }
+    @Test void workersFaceAColleagueFromAnotherTrade(){
+        int pairs=0;
+        for(var a:DockHand.ALL){
+            if(a.side()!=1 || Math.abs(a.post().lz())>123)continue;
+            for(var b:DockHand.ALL){
+                if(a.post().lx()==b.post().lx() && a.post().lz()==b.post().lz()+6){
+                    assertNotEquals(a.job(),b.job());
+                    assertNotEquals(a.post().archetype(),b.post().archetype(),a.toString());
+                    pairs++;
+                }
+            }
+        }
+        assertTrue(pairs>35);
+        var old=DockHand.at(608,2,3,OathholdCitizenRules.Archetype.CARPENTER_MASON);
+        assertNotNull(old);
+        assertSame(old,DockHand.read(old.id(),OathholdCitizenRules.Archetype.SCHOLAR_SCRIBE));
+        for(var a:Manifest.ALL){
+            var role=DockHand.at(a==Manifest.TENDER?669:a.x-6,2,a.pier+3*a.side,OathholdCitizenRules.Archetype.CARPENTER_MASON);
+            assertNotNull(role,a.name());
+            assertEquals(DockHand.Job.WINCH,role.job());
+        }
     }
     @Test void oneLoadOneShareEvenForReturningVisitors(){
         int n=0;
