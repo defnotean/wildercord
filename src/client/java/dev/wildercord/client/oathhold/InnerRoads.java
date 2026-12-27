@@ -48,6 +48,7 @@ final class InnerRoads {
         var a=c.levelState().cameraRenderState.pos;
         double x=town.getX()+.5,y=town.getY(),z=town.getZ()+.5;
         if(a.x<x+746 || a.x>x+1096 || abs(a.z-z)>240)return;
+        rescue(c,mc,town,ink,t,night);
         int n=SoundingBook.log(mc.player);
         long bell=SoundingBook.bell(mc.player);
         for(int s:BOTH){
@@ -83,6 +84,58 @@ final class InnerRoads {
                 model(c,ink,X,Y,Z,night,d->TideFlight.pearl(d,t+f.z(),f.side(),(n&f.mask())!=0,night));
             }
         }
+    }
+
+    private static void rescue(LevelRenderContext c,Minecraft mc,BlockPos town,Identifier ink,double t,boolean night){
+        var a=c.levelState().cameraRenderState.pos;
+        var base=Vec3.atLowerCornerOf(town);
+        double x=base.x+.5,y=base.y,z=base.z+.5;
+        if(a.z<z-10 || a.x<x+748)return;
+        if(installed(mc,town.offset(928,20,171),Blocks.SEA_LANTERN)){
+            if(seen(c,x+928,y+31,z+171,23,16,187)){
+                boolean near=a.distanceToSqr(x+928,y+29,z+171)<79*79;
+                model(c,ink,x+928,y+21,z+171,night,d->{
+                    d.yaw(-PI/2);
+                    Kingfisher.flight(d,t,near,night);
+                });
+            }
+            var boat=RescueLaunch.course(t);
+            double bx=x+boat.x(),bz=z+boat.z();
+            if(seen(c,bx,y+1,bz,8,4,151) && wet(mc,BlockPos.containing(bx,y-1,bz))){
+                boolean near=a.distanceToSqr(bx,y+1,bz)<57*57;
+                model(c,ink,bx,y,bz,night,d->{
+                    d.yaw(boat.heading());
+                    RescueLaunch.boat(d,t,near,night);
+                });
+            }
+        }
+
+        var box=town.offset(Lifeline.BOX);
+        if(!installed(mc,box,Blocks.GLAZED_TERRACOTTA.orange()) ||
+            !installed(mc,box.offset(1,-1,0),Blocks.SEA_LANTERN))return;
+        var p=mc.player;
+        var hook=p.fishing;
+        int score=Lifeline.record(p);
+        long mark=Lifeline.haul(p);
+        int good=hook==null || hook.getHookedIn()!=null ||
+            !(wet(mc,hook.blockPosition()) || wet(mc,hook.blockPosition().below()))?-1:
+            Lifeline.inside(p.position().subtract(base),hook.position().subtract(base),t);
+        for(int i=0;i<3;i++){
+            if(!installed(mc,town.offset(920,0,Lifeline.station(i)),Blocks.SEA_LANTERN))continue;
+            double f=(score&1<<i)==0?0:CorkBelt.phase(mark,i,t);
+            var at=CorkBelt.position(i,t,f).add(base);
+            if(!seen(c,at.x,at.y,at.z,4,4,100))continue;
+            boolean near=a.distanceToSqr(at)<36*36;
+            int id=i;
+            model(c,ink,at.x,at.y,at.z,night,d->CorkBelt.show(d,id,t,f,good==id,near,night));
+        }
+        if(a.distanceToSqr(x+924,y+2.5,z+165)>10*10 || abs(a.x-x-924)<.38)return;
+        var pose=c.poseStack();
+        pose.pushPose();
+        pose.translate(x+924-a.x,y+2.5-a.y,z+165-a.z);
+        String title=Lifeline.qualified(score)?"Lifeline":(score&8)!=0?"By a Sleeve":"Borrow rod";
+        BirdsongWalk.label(c,mc,0,0,.532,a.x>x+924?90:-90,title,.89F,.021F,0xfffacb);
+        pose.popPose();
     }
 
     private static void channel(LevelRenderContext c,Minecraft mc,BlockPos town,Identifier ink,double t,int s,boolean night){

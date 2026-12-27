@@ -51,6 +51,7 @@ public final class CutChainTest implements FabricClientGameTest {
         var l=player.level();
         var way=new CityFootpath(l,y(0),x(917),z(-104),x(949),z(104)).from(x(939),1,z(0));
         for(var f:BellCrew.ALL){
+            if(f.rescue())continue;
             var p=f.post();
             for(int i=0;i<=Math.abs(f.dx())+Math.abs(f.dz());i++){
                 way.steps(x(p.lx()+Integer.signum(f.dx())*i),p.ly()-1,z(p.lz()+Integer.signum(f.dz())*i));

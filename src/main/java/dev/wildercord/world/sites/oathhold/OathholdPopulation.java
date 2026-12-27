@@ -593,7 +593,7 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
-        if(minX<=946 && maxX>=922 && ((minZ<=100 && maxZ>=23) || (minZ<=-23 && maxZ>=-100))){
+        if(minX<=946 && maxX>=922 && ((minZ<=100 && maxZ>=23) || (minZ<=-23 && maxZ>=-100) || (minZ<=209 && maxZ>=137))){
             for(var hand:BellCrew.ALL){
                 var p=hand.post();
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);

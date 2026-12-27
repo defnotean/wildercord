@@ -195,6 +195,7 @@ public final class OathholdLaw {
         NineLives.init();
         PilotBook.init();
         SoundingBook.init();
+        Lifeline.init();
         LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
@@ -221,6 +222,11 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand==net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    state.is(Blocks.GLAZED_TERRACOTTA.orange())){
+                var result=Lifeline.box(server,pos);
+                if(result!=InteractionResult.PASS)return result;
+            }
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (LostSoundings.isKey(state.getBlock()) || state.is(Blocks.PEARLESCENT_FROGLIGHT))){
                 var result=SoundingBook.touch(server,pos,state);

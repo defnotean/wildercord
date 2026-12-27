@@ -13,6 +13,7 @@ import org.joml.Vector3f;
 final class BellTools {
     private BellTools(){}
     static int color(BellCrew f){
+        if(f.rescue())return switch(f.id()%5){case 0->0xe68631;case 1->0x216f7f;case 2->0x3f958b;case 3->0x2f4f71;default->0xb14c25;};
         int a=f.side()<0?TEAL:RUBY,b=f.side()<0?SEA:CARMINE;
         return switch(f.id()%4){case 0->a;case 1->b;case 2->brighten(a,27);default->tone(b,182);};
     }
@@ -46,6 +47,20 @@ final class BellTools {
         d.pop();
         int n=detail==0?7:12;
         switch(f.task()){
+            case LIFE->{
+                d.push(mid.x,mid.y-.35,mid.z-.731).tip(.81+.42*work);
+                ring(d,4.696,0xed6721,n);
+                for(int i:BOTH){
+                    d.box(i*4.223,0,0,1.014,1.099,1.481,PEARL);
+                    d.box(0,0,i*4.223,1.515,1.094,1.015,PEARL);
+                }
+                d.pop();
+                for(int i:BOTH){
+                    d.box(2.41*i,17.212+lift,-2.337,2.859,6.36,1.349,0xe56c1e);
+                    d.box(2.41*i,18.439+lift,-3.024,2.868,.94,.111,PEARL);
+                }
+                bend(d,0xf5b65e,.327,lo.x,lo.y,lo.z,lo.x,lo.y-6.832,lo.z+1.174,4.435*s,14.89+lift,-2.24);
+            }
             case DIVER->{
                 // Turned brass helmet with a glazed front and a wire grille.
                 d.push(mid.x,mid.y-.81,mid.z-.796).tip(.197+.232*work);

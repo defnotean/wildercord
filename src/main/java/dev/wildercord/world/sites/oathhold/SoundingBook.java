@@ -107,6 +107,9 @@ public final class SoundingBook {
                 if(last){
                     say(p,"Linn rolls up her sleeve. The red wool fits. A ray comes up between you. ‘She can take you farther than I ever went.’");
                     say(p,"/adventurer dive wreck, ruins or monument. For a Heart of the Sea try the little boat on the middle pier.");
+                    say(p,Lifeline.qualified(Lifeline.record(p))?
+                        "Linn ties the sleeve to your line. Swimmers now get 45 seconds of air.":
+                        "Follow the south quay east to Kingfisher House. Ask Wren to teach you the Lifeline.");
                 }else say(p,side<0?"Find the diving bell by the red crane south of the pier.":"Find the glass tower north of the pier.");
                 p.level().playSound(null,pos,SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,.54F,1.21F);
             }else{

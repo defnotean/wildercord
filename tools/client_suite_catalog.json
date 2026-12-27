@@ -1301,6 +1301,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.CutterFilmTest"]
   },
+  "lifeline": {
+    "description": "Kingfisher House in natural terrain. Walk from the quay, borrow a rod and earn the Lifeline with vanilla casts. Test two swimmers, repeat throws and a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LifelineTest"]
+  },
+  "lifeline-film": {
+    "description": "Film the rescue watch, mechanical kingfisher, moving cork and six oars. Talk to Wren and Issa about Linn.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LifelineFilmTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

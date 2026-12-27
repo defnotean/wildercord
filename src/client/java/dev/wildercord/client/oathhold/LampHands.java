@@ -93,6 +93,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             default->{}
         }
         if(f instanceof BellCrew a)switch(a.task()){
+            case LIFE->{x=3.945+.38*work;y+=work*(1.311+1.168*beat);z=-7.73-2.02*work;}
             case DIVER->{x=2.71;y+=lead?.83*work:1.216*work;z=-7.337;}
             case TOOLS->{x=lead?4.85:2.317;y+=lead?.72+work*(1.718+3.266*beat):-.073;z-=lead?-.38:1.281;}
             case LENS->{x=lead?2.661+1.372*v:2.241;y+=lead?.831+1.65*work:0;z-=lead?work*1.182:.451;}

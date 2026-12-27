@@ -15,11 +15,15 @@ public record DiverVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public String key(){return "divers/"+actor.bellCrew().id();}
     @Override public Component place(){
         var f=actor.bellCrew();
-        return Component.literal((f.side()<0?"Glass House":"Chain House")+"   ·   "+f.task().title);
+        return Component.literal((f.rescue()?"Kingfisher House":f.side()<0?"Glass House":"Chain House")+"   ·   "+f.task().title);
     }
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
     @Override public Page page(int route,VisitorBook book){return words(actor.bellCrew(),0,route);}
     @Override public Page page(ServerPlayer p,int route,VisitorBook book){
+        if(actor.bellCrew().rescue()){
+            if(route==2)Lifeline.guide(p);
+            return words(actor.bellCrew(),Lifeline.record(p),route);
+        }
         if(route==2)guide(p);
         return words(actor.bellCrew(),log(p),route);
     }
@@ -59,9 +63,44 @@ public record DiverVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         "Toll kept the brake open. They took a week of his pay. I leave a little on his step when I have it.",
         "Tali caught one of the fish in a cup once. It jumped straight out and into her pocket.",
         "Nadja knows where to find the ray. Follow the fish in her wake. They think she's one of them.",
-        "Lin puts a boat on every link. Look closely at that mark. There's a tiny little person on the deck."
+        "Lin puts a boat on every link. Look closely at that mark. There's a tiny little person on the deck.",
+        "Otti came in wrapped up in a flour sack once. Left a perfect print on the wood.",
+        "Ask Wren about the hat. It was yellow at the start of the day.",
+        "Pen still asks me for one every winter. He has a very large dog.",
+        "Moss took me out to show me what a hand looks like at a hundred yards. It's very small.",
+        "Bram used to mend chimneys. Look at his boots. The soot never came out.",
+        "Find Rue upstairs. She wrote the new rules that morning.",
+        "Dell found me under a jetty. I came out still holding the end of the rope.",
+        "Pax looks after the big blue feathers. Wait until you hear him do the little ones.",
+        "Nell at the glass house kept the page. Ask her about the name at the end.",
+        "Jes made me a pair of lead shoes. I was back on the bottom before I finished putting them on.",
+        "I take a shift with Rue. Her hand is very neat until the building starts to move.",
+        "Benji brought me his own cup. On it he's drawn a tiny picture of the kettle.",
+        "Ask Kes at the diving steps. Her daughter kept her whole coat in the end.",
+        "Look for his brother Tomas by the red crane. He'll show you the saw.",
+        "Old Pen keeps the kitchen. Don't bring up the hat until he's put the soup down.",
+        "Issa taught me the call. Easy enough if you hold your nose.",
+        "Ask Tam about the red wool. She can thread a needle on a moving boat.",
+        "Try the end pier with Wren. She knows all the little places the tide runs backwards."
     };
+
+    private static Page rescue(BellCrew f,int n,int route){
+        boolean ready=Lifeline.qualified(n);
+        if(route==3)return next(FRIENDS[f.id()-1],1);
+        if(route==2)return next(ready?
+            "Cast into open water. Crouch and reel. Everybody swimming close to your float can breathe for a while. Try it on yourself. Give the cord ninety seconds to dry.":
+            "Borrow a rod at the orange tile near the middle pier. Stand on a gold stripe and cast into the floating belt out west. When it shines, reel it in. One at each pier.",1);
+        if(route==1){
+            String then=ready?"Linn gave the line away. We thought she was trying to be brave. She says she just wanted him to take the other end.":
+                "One crew member always stands on the roof. A child made it through the gate once under the guard's nose. We want to see the next one in time.";
+            return new Page(Component.literal(then),1,ask(ready?"Can I do that?":"How do I try?",2),
+                ask("Who was there?",3),ask("Something else.",0));
+        }
+        return new Page(Component.literal(f.story()),1,ask("Who else works here?",3),
+            ask("The red sleeve?",1),ask(ready?"Share air?":"Teach me the line.",2));
+    }
     static Page words(BellCrew f,int n,int route){
+        if(f.rescue())return rescue(f,n,route);
         int s=f.side();
         boolean north=s<0,paid=settled(n,s),both=free(n);
         if(route==1){

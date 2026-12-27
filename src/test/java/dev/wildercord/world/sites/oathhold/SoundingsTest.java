@@ -120,13 +120,14 @@ class SoundingsTest {
         var all=OathholdPopulation.sampleAllPlannedCitizens();
         var plan=TideLanding.PLAN;
         Set<String> names=new HashSet<>(),memories=new HashSet<>(),friends=new HashSet<>();
-        assertEquals(36,BellCrew.ALL.size());
+        assertEquals(54,BellCrew.ALL.size());
         assertTrue(DockHand.ALL.size()<448);
         assertNull(BellCrew.get(0));
         assertNull(BellCrew.get(64));
         int up=0;
         for(var f:BellCrew.ALL){
             var p=f.post();
+            if(f.rescue())plan=RescueHouse.PLAN;
             assertTrue(names.add(f.name()));
             assertTrue(all.contains(p));
             assertSame(f,BellCrew.get(f.id()));
@@ -152,10 +153,10 @@ class SoundingsTest {
                 double offset=hypot(at.dx(),at.dz());
                 lo=min(lo,offset);hi=max(hi,offset);
             }
-            if(p.ly()==9)up++;
+            if(p.ly()>2)up++;
             assertEquals(0,lo,.001);
             assertTrue(hi>=4 && hi<p.tether());
         }
-        assertEquals(4,up);
+        assertEquals(7,up);
     }
 }

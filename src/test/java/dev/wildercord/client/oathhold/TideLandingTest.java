@@ -16,7 +16,8 @@ class TideLandingTest {
     private static class Count implements VertexConsumer {
         int vertices;
         long point;
-        double left=100,right=-100,low=100,high=-100,aft=100,bow=-100;
+        double left=Double.POSITIVE_INFINITY,right=Double.NEGATIVE_INFINITY;
+        double low=left,high=right,aft=left,bow=right;
         @Override public VertexConsumer addVertex(float x,float y,float z){
             if(!Float.isFinite(x+y+z))fail("non-finite detail");
             vertices++;
@@ -95,6 +96,57 @@ class TideLandingTest {
             assertTrue(count.vertices>16000 && count.vertices<(near?54000:35000),"vertices "+count.vertices);
         }
     }
+    @Test void launchTurnsContinuouslyStayingBetweenFerryAndCork(){
+        var path=RescueLaunch.course(0);
+        assertEquals(path,RescueLaunch.course(RescueLaunch.PERIOD));
+        for(int j=0;j<RescueLaunch.PERIOD*4;j++){
+            double t=j*.25;
+            var a=RescueLaunch.course(t);
+            var b=RescueLaunch.course(t+.001);
+            double x=b.x()-a.x(),z=b.z()-a.z();
+            assertEquals(x/hypot(x,z),sin(a.heading()),.00004);
+            assertEquals(z/hypot(x,z),cos(a.heading()),.00004);
+            assertEquals(a.turn(),b.turn(),.0001);
+            if((j&15)!=0)continue;
+            var count=new Count();
+            var d=new FairPaint(new PoseStack().last(),count);
+            d.push(a.x()+.5,0,a.z()+.5).yaw(a.heading());
+            RescueLaunch.boat(d,t,true,false);
+            d.pop();
+            assertTrue(count.left>894 && count.right<910.9,"x "+count.left+" to "+count.right);
+            assertTrue(count.aft>140 && count.bow<189,"z "+count.aft+" to "+count.bow);
+            assertTrue(count.low>-1.3 && count.high<4.1);
+        }
+    }
+
+    @Test void fullRescueWatchMovesAndReturnsEachBeltToTheRightPost(){
+        var frames=new java.util.HashSet<Long>();
+        for(int j=0;j<96;j++){
+            boolean near=j%4!=0,night=j%3==0;
+            var count=new Count();
+            var d=new FairPaint(new PoseStack().last(),count);
+            var p=d.pos(1,2,3);
+            double t=13773192.548+j*13.69;
+            Kingfisher.flight(d,t,near,night);
+            assertTrue(count.right>7 && count.left< -7 && count.right<23 && count.left> -23);
+            assertTrue(count.high<27 && count.low> -6);
+            assertTrue(frames.add(count.point));
+            RescueLaunch.boat(d,t,near,night);
+            for(int k=0;k<3;k++){
+                var q=CorkBelt.position(k,t,1);
+                assertEquals(920.116,q.x,.001);
+                assertEquals(Lifeline.station(k)+4.501,q.z,.001);
+                assertEquals(Lifeline.cork(k,t),CorkBelt.position(k,t,0));
+                double f=CorkBelt.phase(400+k,k,100+j);
+                assertEquals(min(1,j/28.),f,.001);
+                assertEquals(1,CorkBelt.phase(400+k,(k+1)%3,100+j));
+                CorkBelt.show(d,k,t,f,k==1,near,night);
+            }
+            assertEquals(p,d.pos(1,2,3));
+            assertTrue(count.vertices>11000 && count.vertices<(near?43000:31000),"vertices "+count.vertices);
+        }
+    }
+
     @Test void peopleHoldTheirToolsWhileWalkingAndAtWork(){
         var count=new Count();
         var d=new FairPaint(new PoseStack().last(),count,true);

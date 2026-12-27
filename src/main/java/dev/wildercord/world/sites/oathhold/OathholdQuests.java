@@ -659,6 +659,7 @@ public final class OathholdQuests {
             .then(NineLives.command())
             .then(PilotBook.command())
             .then(SoundingBook.command())
+            .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {
 				ServerPlayer p = ctx.getSource().getPlayerOrException();
 				AdventurerProfile prof = profile(p);

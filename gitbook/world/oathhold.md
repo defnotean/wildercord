@@ -128,6 +128,18 @@ Each shore pays **four nautilus shells** once. The first pays 90 XP and the seco
 
 Once you’ve settled both accounts, call the spotted ray in the Overworld. Try **`/adventurer dive wreck`**, **`/adventurer dive ruins`** or **`/adventurer dive monument`**. She searches nearby, then swims ahead of you in open water. If she finds nothing, try again closer to the ocean. Allow twelve seconds between calls. Use `/adventurer dive clear` to let her go. Call her again after logging in.
 
+### By a Sleeve
+
+Take the south quay all the way east. You’ll see an orange arch, then three little piers below a copper kingfisher. That’s **Kingfisher House**. Ask Wren what happened to Pen’s hat. Ask Dell why she keeps a spare place in the boat.
+
+1. Bring a fishing rod or touch the orange tile beside the middle pier with your main hand empty. Wren has one rod for each visitor.
+2. Stand on a gold stripe and face west. Aim a little below the horizon and cast into the floating belt. If you overshoot, aim lower. When the rim turns gold and you hear the chime, reel in. Your catch hangs on the post beside you.
+3. Make a catch at the kitchen, watch and carpentry piers, in any order. **`/adventurer lifeline`** points to the next throw and later tells you when the line is ready again.
+
+You earn **160 XP** and learn the **Lifeline**. Anywhere in the Overworld, cast into water and **crouch as you reel in**. Swimmers within eight blocks of your hook get their breath back and 25 seconds of water breathing. It works on you, other players, disciples, Rusk hounds and tamed animals. Allow 90 seconds between rescues. Reeling in with nobody in reach costs you nothing. The Watch must be clear of your trail.
+
+Finish **The Cut Chain** as well and everyone gets **45 seconds** on each rescue. If you’ve read the passenger list, you can guess who taught the crew that trick.
+
 ### The washing lines
 
 When you see a basket dipping down from the clotheslines, look for a paw above the door. **`/adventurer cats`** lists your friends and points to the nearest cat you haven't met. Try **`/adventurer cats skip`** if you want to find a particular one.

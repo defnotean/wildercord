@@ -18,6 +18,7 @@ import static java.lang.Math.*;
 public record BellCrew(int id,Task task,String name,PlannedSpawn post,int dx,int dz,String story)
         implements Procession {
     public enum Task {
+        LIFE("Lifeboat hand",FISHMONGER_SAILOR,Trade.LACER),
         DIVER("Bell diver",FISHMONGER_SAILOR,Trade.LACER),
         WATCH("Lamp runner",CITY_WATCHMAN,Trade.BEARER),
         LENS("Lens grinder",JEWELER_BANKER,Trade.PATCH),
@@ -112,6 +113,44 @@ public record BellCrew(int id,Task task,String name,PlannedSpawn post,int dx,int
             "I'm trying to work out how far the rays go. Last night one came back with a shell I'd only ever seen in a book.");
         add(a,Task.TOOLS,"Tomas Pike",939,96,-8,0,0,
             "I keep a good saw at the gate now. The one that night had six teeth on it. The last two were mine.");
+
+        // South rescue station. These hands board from the salt quay.
+        put(a,Task.COOK,"Pen Stock",937,2,146,0,7,90,
+            "If anybody's still cold, put them in the chair by the stove. I can always move the bread.");
+        put(a,Task.REEF,"Otti Vane",929,2,143,0,7,90,
+            "I keep my gloves on a long string. I got back to shore once with two very different hands.");
+        put(a,Task.MENDER,"Oona Marr",942,2,157,0,-8,90,
+            "I used to sew the blankets edge to edge so you could take a whole family to bed. The drying line came down.");
+        put(a,Task.TENDER,"Gert Kett",931,2,155,0,-7,-90,
+            "When I watched from the bridge I thought someone was waving at me. I waved back. I'll go with the first boat next time.");
+        put(a,Task.WATCH,"Bell Reed",926,2,149,0,7,90,
+            "My sister can hear the bell from the back of the forge. Even when the smiths are at it.");
+        put(a,Task.LIFE,"Moss Penn",928,2,159,0,6,90,
+            "A man in a coat floated past my bow backwards with his eyes closed. He was practising. On his own. At midnight.");
+        put(a,Task.RECORD,"Bram Chin",937,2,160,0,4,-90,
+            "There’s enough room for eight. We never enter more than seven on the board. I was the eighth once.");
+        put(a,Task.WATCH,"Issa Kett",934,2,168,0,7,-90,
+            "We tested the first brass bird before breakfast. Two entire flocks of pigeons moved over to the north tower.");
+        put(a,Task.LIFE,"Dell Crow",927,2,174,0,-7,90,
+            "I saw her sleeve, I threw her a line. The child tied it to somebody else. We pulled the pair of them out.");
+        put(a,Task.DIVER,"Roe Gray",940,2,174,0,-6,90,
+            "In the water you can tell which way a boat is going by the way the grass lies down.");
+        put(a,Task.WATCH,"Fenn Peck",940,11,162,0,7,90,
+            "The roof rattles when the wind comes round. If we all stamp together it stops for a minute.");
+        put(a,Task.RECORD,"Rue Ash",934,11,179,0,-7,-90,
+            "I charge two pennies every time anyone says ‘just one more cast’. I bought the new kettle that way.");
+        put(a,Task.MENDER,"Tam Hall",939,11,179,0,-7,90,
+            "I took out the whistle to mend the hem. They heard it all the way down in the kitchen.");
+        put(a,Task.TENDER,"Jes Pike",925,2,183,0,-7,90,
+            "My father broke a tooth trying to open a ring with it. The new ones have a latch big enough for a mitten.");
+        put(a,Task.LIFE,"Wren Stock",928,2,188,0,8,90,
+            "I hooked Pen's good hat on my first throw. They made me put it back on his head. That took two more casts.");
+        put(a,Task.TOOLS,"Pax Quill",941,2,184,0,7,90,
+            "Each little copper feather has to come up just behind the one ahead of it. My shoulder knows the order by heart.");
+        put(a,Task.MENDER,"Benji Ho",936,2,195,0,-7,-90,
+            "I stitch a number into each patch. The oldest boat in the house is wearing most of my childhood.");
+        put(a,Task.WATCH,"Nim Shaw",932,2,198,0,7,90,
+            "I say good morning to everybody who comes under the arch. Sometimes I get one back before I get the words out.");
         return List.copyOf(a);
     }
 
@@ -128,6 +167,7 @@ public record BellCrew(int id,Task task,String name,PlannedSpawn post,int dx,int
         if(n>=64 || AT.put(BlockPos.asLong(x,y,z),f)!=null)throw new IllegalStateException(name);
         a.add(f);
     }
+    public boolean rescue(){return post.lz()>=137;}
     public int side(){return Integer.signum(post.lz());}
     @Override public Trade gesture(){return task.action;}
     public static BellCrew get(int id){return id>0 && id<=ALL.size()?ALL.get(id-1):null;}
@@ -136,7 +176,7 @@ public record BellCrew(int id,Task task,String name,PlannedSpawn post,int dx,int
         return f!=null && role==f.task.role?f:null;
     }
     static BellCrew at(int x,int y,int z,Archetype role){
-        if(x<922 || x>946 || abs(z)>100 || abs(z)<23)return null;
+        if(x<922 || x>946 || abs(z)<23 || abs(z)>100 && (z<137 || z>209))return null;
         var f=AT.get(BlockPos.asLong(x,y,z));
         return f!=null && role==f.task.role?f:null;
     }
