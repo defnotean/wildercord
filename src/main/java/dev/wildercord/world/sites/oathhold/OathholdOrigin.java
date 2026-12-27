@@ -156,6 +156,13 @@ public final class OathholdOrigin {
 		int minZ = (sectorAnchorCz - 4) * 16;
 		int maxZ = (sectorAnchorCz + 4) * 16 - 1;
 
+		return overlapping(ctx, sectorAnchorCx, sectorAnchorCz, minX, minZ, maxX, maxZ);
+	}
+
+	/** Both an urban tile and an incoming village use the same dry land
+	 * test. No chunk loads or recursive structure searches during placement. */
+	static Optional<Origin> overlapping(Structure.GenerationContext ctx, int sectorAnchorCx, int sectorAnchorCz,
+			int minX, int minZ, int maxX, int maxZ) {
 		int baseRx = Math.floorDiv(sectorAnchorCx, MACRO_SPACING);
 		int baseRz = Math.floorDiv(sectorAnchorCz, MACRO_SPACING);
 		Set<ChunkPos> checked = new HashSet<>();
