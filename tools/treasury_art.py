@@ -23,6 +23,9 @@ def icon(name, phase):
     if name in ('sun_carp','river_carp'):
         import flying_carp
         return flying_carp.sun() if name == 'sun_carp' else flying_carp.river()
+    if name == 'feast_lantern':
+        import feast_art
+        return feast_art.lantern()
     if name in ('deepwater_conch','skywake_conch'):
         import sounding_art
         return sounding_art.deep() if name == 'deepwater_conch' else sounding_art.sky()

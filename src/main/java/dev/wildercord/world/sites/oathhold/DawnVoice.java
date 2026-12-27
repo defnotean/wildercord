@@ -20,7 +20,20 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
         if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
             return new Page(Component.literal("Later. Someone's coming."),0);
-        if(who().done==-3)return speak(n,history,0);
+        Page page=talk(visitor,n,history);
+        if(n!=0)return page;
+        String thanks=FeastLantern.home(visitor,who());
+        if(thanks==null)return page;
+        return new Page(Component.literal(thanks),page.menu(),page.remember());
+    }
+    private Page talk(ServerPlayer visitor,int n,VisitorBook history){
+        if(who().done==-3){
+            if(n>=3)return BlueThread.answer(who(),visitor,n);
+            return speak(n,history,BlueThread.pages(visitor));
+        }
+        if(who()==DawnWitness.PERRIN && n==1 && (BlueThread.pages(visitor)&SevenStreets.MARRIED)!=0)
+            return new Page(Component.literal("A second dance. There's a step in the first one where Vera moves the pin. I want to give her one where I move it back."),
+                history.find(key())|1,MORE);
         if(who().done==-2){
             if(n>=3)return Sounding.answer(who(),visitor,n);
             return speak(n,history,Sounding.pages(visitor));
@@ -76,8 +89,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
-        if(w.done==-3)return new Page(Component.literal(greeting),0,
-            ask(w.ask1,1),ask(w.ask2,2),ask("May I look around?",3));
+        if(w.done==-3)return BlueThread.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-2)return Sounding.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-1)return new Page(Component.literal(PennyPost.greeting(w,bits,last==0?w.greeting:greeting)),0,
             ask(w.ask1,1),ask(w.ask2,2),PennyPost.offer(w,bits));

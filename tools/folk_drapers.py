@@ -54,8 +54,8 @@ def needlework(p):
     tip.path(J,[(x+.519,y,z-.318) for x,y,z in pts],.243,.241)
 
 
-def vera():
-    p=Person('dawn_vera',2,R,D,D,U,width=.872,eye=K,brow=-7,smile=1,age=True,dyes=SAPPHIRE,face=17)
+def vera(formal=False):
+    p=Person('wedding_vera' if formal else 'dawn_vera',2,R,D,D,U,width=.872,eye=K,brow=-7,smile=1,age=True,dyes=({**SAPPHIRE,'blue':'651332 8d1332 db2543 ff5960 ffc39b','sea':'7e4524 b15319 e78a35 ffdf8a fff5d3'} if formal else SAPPHIRE),face=17)
     h,b=p.head,p.body
     curls(p,False,3)
     p.cuffs(D,G)
@@ -106,6 +106,7 @@ def vera():
     for s in S:
         k.box(G,s*4.103,2.714,-5.384,7.731,.544,.786)
         for j in range(2):sparks(k,s*(3.472+j*1.78),9.217-j*3.578,-4.983-j*.613,.746)
+    if formal:return p
     shears=lively(p,b,'shears',(-3.05,14.327,-3.723),(7,5,-12))
     for s in S:
         shears.hoop(G,-3.193+s*.843,12.962,-4.737,.791,.271,.481,9)

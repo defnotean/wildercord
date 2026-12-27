@@ -442,6 +442,8 @@ def main():
     flying_carp.write(sys.modules[__name__])
     import sounding_art
     sounding_art.write(sys.modules[__name__])
+    import feast_art
+    feast_art.write(sys.modules[__name__])
     import treasury_art
     treasury_art.write(sys.modules[__name__])
     import regalia_art
@@ -1218,6 +1220,8 @@ def write_lang(runes):
     lang.update(flying_carp.LANG)
     import sounding_art
     lang.update(sounding_art.LANG)
+    import feast_art
+    lang.update(feast_art.LANG)
     import lore_journal_text  # The lore journal, discovery chains and the teachers' lines.
     lang.update(lore_journal_text.LANG)
     # ---- prog pack

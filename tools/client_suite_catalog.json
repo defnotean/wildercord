@@ -953,6 +953,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BalconyRowWalkTest"]
   },
+  "seven-streets": {
+    "description": "Invite seven neighbors, weave a border and bake a cake, witness a dance, share a meal on the road and check travel after restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SevenStreetsTest"]
+  },
+  "private-vows": {
+    "description": "Private vows with letters, gold trim and a four-scoop cinnamon cake. Share a meal and revisit the shop and save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PrivateVowsTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

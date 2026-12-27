@@ -19,6 +19,7 @@ public final class FairEvening {
         var mc=Minecraft.getInstance();
         var level=mc.level;
         if(level==null || level.dimension()!=Level.OVERWORLD || mc.player==null)return;
+        Firelight.submit(context,mc);
         var play=Playbill.watching(mc.player);
         if(play==null)return;
         var camera=context.levelState().cameraRenderState;
@@ -40,6 +41,8 @@ public final class FairEvening {
             var stack=context.poseStack();
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
+            int wedding=dev.wildercord.world.sites.oathhold.BlueThread.pages(mc.player);
+            var vows=fair==FairDay.ORCHARD && dist<60*60?Procession.begin(context,mc.player,t,wedding):null;
             context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(MAT),(pose,buffer)->{
                 var d=new FairPaint(pose,buffer);
                 d.stallLight(dark);
@@ -53,10 +56,12 @@ public final class FairEvening {
                 else if(fair==FairDay.LILY)LilyBloom.house(d,t,dist<90*90,dark);
                 else if(fair==FairDay.ORGAN)PipeGallery.play(d,t,dist<100*100,dark);
                 else if(fair==FairDay.LOOM)GoldenShuttle.draw(d,t,dist<88*88,dark);
-                else if(fair==FairDay.SPICE)Empress.draw(d,t,dist<98*98,dark);
+                else if(fair==FairDay.SPICE)Empress.draw(d,t,dist<98*98,dark,wedding);
                 else if(fair==FairDay.CAKE)WeddingSwans.draw(d,t,dist<95*95,dark);
                 else if(fair==FairDay.ORCHARD)HangingFruit.draw(d,t,dist<89*89,dark);
                 tide.draw(fair,d,t,dist<89*89);
+                if(dist<45*45)Procession.story(fair,d,t,wedding);
+                if(vows!=null)vows.ribbons(d);
             });
             stack.popPose();
         }

@@ -315,8 +315,9 @@ def aster():
     return p
 
 
-def perrin():
-    p=Person('dawn_perrin',1,R,'violet',J,'coal',width=.943,eye=H,age=True,smile=1,brow=23,face=11)
+def perrin(formal=False):
+    p=Person('wedding_perrin' if formal else 'dawn_perrin',1,R,'violet',J,'coal',width=.943,eye=H,age=True,smile=1,brow=23,face=11,
+             dyes={'violet':'10102b 0c1844 13226d 32378b 4e6ebe','sea':'150523 23214e 2f3779 3e65b7 86a9e1'} if formal else None)
     h,b=p.head,p.body
     p.cuffs(J,G,W)
     for j in range(5):
@@ -372,6 +373,7 @@ def perrin():
     fob.box(L,-1.33,11.784,-3.484,2.119,2.153,.718)
     fob.box(I,-1.33,12.024,-3.911,.286,1.261,.258,rz=19)
     fob.box(I,-1.033,11.944,-3.936,.962,.23,.216,rz=31)
+    if formal:return p
     stick=p.grip[1]
     stick.box(B,X,Y+.641,-.943,.788,4.141,.814)
     stick.box(G,X,Y+5.983,-.943,.417,7.318,.447)

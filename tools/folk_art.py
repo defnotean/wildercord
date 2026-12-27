@@ -268,3 +268,5 @@ def write(g):
     folk_scholars.write(g)
     import folk_drapers
     folk_drapers.write(g)
+    import folk_wedding
+    folk_wedding.write(g)

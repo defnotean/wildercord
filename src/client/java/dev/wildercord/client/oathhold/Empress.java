@@ -1,6 +1,6 @@
 package dev.wildercord.client.oathhold;
 
-import dev.wildercord.world.sites.oathhold.FairDay;
+import dev.wildercord.world.sites.oathhold.SevenStreets;
 import static java.lang.Math.*;
 import static dev.wildercord.client.oathhold.TurnedMetal.*;
 import static dev.wildercord.client.oathhold.FairPaint.*;
@@ -18,7 +18,7 @@ final class Empress {
         ASH=0x917f85,TOOTH=0xfff5de,EYE=0x251331,RUBY=0xba0b36,SCARLET=0xfc2143,
         HEM=0x69102f,TEAL=0x158691,BEAD=0x46ffed;
 
-    static void draw(FairPaint d,double t,boolean near,boolean dark){
+    static void draw(FairPaint d,double t,boolean near,boolean dark,int portions){
         double breath=.204*sin(.039*t);
         for(int s:BOTH)for(int j:BOTH){
             d.push(s*7,17,4*j);
@@ -52,7 +52,7 @@ final class Empress {
             if(j==8)tassel(d,RUBY,14.536,-7.812,z,3.86,.124*cos(.057*t));
         }
         d.pop();
-        if(near)balance(d,t);
+        if(near)balance(d,t,portions);
     }
 
     private static void mantle(FairPaint d,double t,int s,boolean near){
@@ -242,18 +242,29 @@ final class Empress {
         }
     }
 
-    private static void balance(FairPaint d,double t){
-        d.push(0,6.174,-.083).lean(.106*sin(.032*t));
+    private static void balance(FairPaint d,double t,int bits){
+        double tilt=(bits&SevenStreets.SCALE)==0?.106*sin(.032*t):.034*(7-SevenStreets.weight(bits));
+        d.push(0,6.174,-.083).lean(tilt);
         d.box(0,0,0,8.17,.181,.231,GOLD);
         for(int s:BOTH){
-            d.push(3.734*s,0,0).lean(-.106*sin(.032*t));
+            d.push(3.734*s,0,0).lean(-tilt);
             for(int i=0;i<3;i++){
                 double a=PI*2*i/3;
                 d.line(0,0,0,cos(a)*1.137,-2.821,sin(a)*1.137,.041,GOLD);
             }
             turn(d,12,GOLD,-3.641,0,-3.323,.828,-2.82,1.172,-2.784,.781);
-            if(s>0)turn(d,12,SCARLET,-2.818,1,-2.197,.039);
-            else for(int i=0;i<6;i++){
+            if(s>0){
+                turn(d,12,SCARLET,-2.818,1,-2.197,.039);
+                int placed=0;
+                for(int i=0;i<3;i++)for(int j=0;j<SevenStreets.portions(bits,i);j++){
+                    double a=(placed++)*1.571+.611;
+                    d.push(cos(a)*.568,-2.309,sin(a)*.568).yaw(a);
+                    if(i==0)oval(d,0xff9912,0,0,0,.393,.397,.381,9);
+                    if(i==1)for(int k=-1;k<=1;k++)rod(d,0x8f3123,.137,k*.163,-.17,0,k*.18,.778,.222);
+                    if(i==2)turn(d,8,GOLD,-.245,0,-.239,.362,.155,.398,.319,.222,.431,.276,.433,0);
+                    d.pop();
+                }
+            }else for(int i=0;i<6;i++){
                 double a=PI*2*i/6;
                 oval(d,0xff7618,cos(a)*.638,-2.816,sin(a)*.638,.411,.413,.382,8);
             }
