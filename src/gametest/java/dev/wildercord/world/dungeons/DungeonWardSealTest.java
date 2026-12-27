@@ -162,7 +162,13 @@ public final class DungeonWardSealTest implements FabricClientGameTest {
 			}
 		}
 		if (own == 0) holes.add(name + " leaves nothing of its own inside the warded room to guard");
-		BoundingBox core = box.inflatedBy(-CORE);
+		// A narrow room has no two-block interior on its short axis.
+		// Inspect its full width there, including both outer faces.
+		int dx = box.getXSpan() <= CORE*2 ? 0 : CORE;
+		int dy = box.getYSpan() <= CORE*2 ? 0 : CORE;
+		int dz = box.getZSpan() <= CORE*2 ? 0 : CORE;
+		BoundingBox core = new BoundingBox(box.minX()+dx, box.minY()+dy, box.minZ()+dz,
+			box.maxX()-dx, box.maxY()-dy, box.maxZ()-dz);
 		for (BlockPos at : span(box)) {
 			if (!core.isInside(at) || !standable(l.getBlockState(at))) continue;
 			long here = at.asLong();
