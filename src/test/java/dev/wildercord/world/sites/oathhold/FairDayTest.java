@@ -39,6 +39,17 @@ class FairDayTest {
         }
     }
 
+    @Test void aClearWayAroundTheLetterDesks(){
+        var p=FairDay.ROOKERY.plan();
+        for(int z=-5;z<=5;z++){
+            assertTrue(p.at(1,10,z)!=null && p.at(1,10,z).isSolid());
+            for(int y=11;y<=13;y++){
+                var state=p.at(1,y,z);
+                assertTrue(state==null || state.isAir(),y+" at "+z);
+            }
+        }
+    }
+
     @Test void clearCarriagesAndStableCrank(){
         var plan=FairDay.WHEEL.plan();
         assertTrue(plan.at(0,22,0).is(SEA_LANTERN));

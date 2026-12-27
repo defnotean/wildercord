@@ -29,7 +29,7 @@ public final class HourCoach extends Entity {
     private static final ResourceKey<EntityType<?>> KEY=ResourceKey.create(Registries.ENTITY_TYPE,Wildercord.id("hour_coach"));
     public static final EntityType<HourCoach> TYPE=Registry.register(BuiltInRegistries.ENTITY_TYPE,KEY,
         EntityType.Builder.<HourCoach>of(HourCoach::new,MobCategory.MISC)
-            .sized(.25F,.1F).noLootTable().noSave().noSummon().fireImmune()
+            .sized(.25F,.1F).noLootTable().noSummon().fireImmune()
             .updateInterval(2).clientTrackingRange(7).build(KEY));
     private static final EntityDataAccessor<BlockPos> HUB=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.LONG);
@@ -68,7 +68,16 @@ public final class HourCoach extends Entity {
 
     @Override public void tick(){
         super.tick();
-        if(departure()<0)return;
+        if(departure()<0){
+            // A player save can include the vehicle. A restored seat
+            // returns its rider to the platform without resuming mid-air.
+            if(level() instanceof ServerLevel){
+                for(var rider:getPassengers())if(rider instanceof ServerPlayer p)
+                    GreatWheel.leave(p,this,false);
+                discard();
+            }
+            return;
+        }
         long now=level().getGameTime();
         follow(now);
         if(!(level() instanceof ServerLevel level))return;
@@ -99,10 +108,17 @@ public final class HourCoach extends Entity {
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger){
         var here=yard();
+        if(here.equals(BlockPos.ZERO) || !here.closerToCenterThan(position(),52))return position();
         return GreatWheel.landing(level(),here);
     }
 
     @Override public boolean hurtServer(ServerLevel l,DamageSource d,float damage){return false;}
-    @Override protected void readAdditionalSaveData(ValueInput in){}
-    @Override protected void addAdditionalSaveData(ValueOutput out){}
+    // Vehicles must be serializable to accept riders. Only retain
+    // the boarding address. The clock of this outing ends on logout.
+    @Override protected void readAdditionalSaveData(ValueInput in){
+        getEntityData().set(HUB,in.read("WheelYard",BlockPos.CODEC).orElse(BlockPos.ZERO));
+    }
+    @Override protected void addAdditionalSaveData(ValueOutput out){
+        out.store("WheelYard",BlockPos.CODEC,yard());
+    }
 }

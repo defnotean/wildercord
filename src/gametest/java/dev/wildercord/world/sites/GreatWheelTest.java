@@ -70,6 +70,7 @@ public final class GreatWheelTest extends FairWalk {
 
     @Override protected void record(){
         square(FairDay.WHEEL);
+        server(()->check(HourCoach.TYPE.canSerialize(),"rideable vehicle type"));
         shot("station",1,4,15,0,9,0);
         queue();
         try{

@@ -100,6 +100,11 @@ final class PigeonHouse {
             a.put(0,2,3,FLOWER_POT);
             a.lamp(0,8,3,3,false);
         }
+        // Leave the east ends of the two sorting desks open. From
+        // the north landing the other side of the room is a stairwell.
+        p.box(1,11,-4,2,13,-3,AIR);
+        p.box(1,11,3,2,13,4,AIR);
+        p.along(3,11,-2,2,DARK_OAK_FENCE);
         p.post(0,16,0,18,IRON_CHAIN);
         p.put(0,15,0,LIT);
         p.put(0,14,0,COPPER);
