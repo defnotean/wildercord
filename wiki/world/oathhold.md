@@ -56,6 +56,10 @@ Go to the striped kitchen just outside the **Gilded Lantern**. Ask one of the si
 * Talk to the guest who asked for your dish. Pick which side of the story they should tell. Come back later and ask the person across the table what happened next. You can still read the original log out in the east harbour.
 * Six meals earn another 120 XP and a place of your own at the table. Once a day ask a guest or cook for a hot meal with extra hearts or six golden carrots for the road. The kitchens and tables share that daily serving.
 
+**Wind the little ships.** There’s a pair of puppet theatres at the foot of the west stair and two more pairs on the way to the Hall. Touch the gold key under a stage with an empty hand. Watch who the boat rescues, then stay for the second scene. The ending changes when you serve that boat’s guest and choose which story to tell.
+
+Ask the puppeteer for a model of that ship. It sails beside you. Pack it with `/adventurer supper boats stow` and bring it back with `/adventurer supper boats launch`. Visit another puppeteer to change ships. After you serve all six guests, a ship you have out can rescue you when you’re nearly out of air underwater. You get a full breath and twenty seconds of water breathing. The whole fleet shares one rescue per day, ready again at dawn.
+
 ### A letter across the road
 
 Walk behind the north abbey to the great clock. The singers count the hours from west to east. The two galleries count from the centre aisle outwards, six places in the front row and six behind. Offer to carry a listener’s message, find the same seat on the opposite side and look up when they answer. Go back to the first listener to hear what happened.

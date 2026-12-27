@@ -121,19 +121,19 @@ public final class CoveredBowlFilmTest extends SupperJourneyTest {
         });
         roll("warda_friends",58,(i,t)->{
             double m=i/57.;
-            angle(t,-170.286-.927*m,18.995-.544*m,-80.176-.537*m,-171,18.43,-84.037);
+            angle(t,-171.977+1.997*m,19.777-.442*m,-80.43-.373*m,-171.024,18.267,-84.131);
         });
         time(14400);
         view("stage",-132,3.22,-22,-138,4.03,-24);
         server(()->touch(-137,1,-24,Direction.EAST));
         roll("wardb_hens",234,(i,t)->{
             double m=ease(i,0,48)-ease(i,193,258);
-            angle(t,-129.539-3.681*m,4.247-.746*m,-22.14-1.86*m,-138,3.569,-24);
+            angle(t,-130.163-3.362*m,4.869-.626*m,-22.414-1.811*m,-138,3.121,-24);
         });
     }
 
     @Override protected void record(){
-        street("covered",-192,-155,116,143);
+        street("covered",-211,-161,116,143);
         fromKitchen();
         river();
         hill();
