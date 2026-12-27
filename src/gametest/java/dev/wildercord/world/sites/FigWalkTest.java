@@ -32,11 +32,20 @@ public class FigWalkTest extends FairWalk {
         frame("deck",5,2.61,34,0,11,0);
         frame("ashore",5,2.61,18,0,5,2);
         frame("arches",-3,4,19,-15,7,0);
+        client.waitTicks(13);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null,30);
         frame("giants",-14,2.61,8,-13,11,-1);
         frame("seeds",-24,14,20,-21,16,10);
         frame("roots",-20,2.61,-5,-12,4,0);
         frame("heart",-12,2.61,6,-12,3,1);
         frame("keeper",4,3.183,11.46,4,3.166,9);
+        frame("seeds_close",4.686,3.321,10.942,4,3.291,9);
+        frame("hat",2.843,3.417,10.837,4,3.135,9);
+        time(6280);
+        world.getServer().waitFor(s->level.getEntitiesOfClass(OathholdCitizen.class,
+            new net.minecraft.world.phys.AABB(pos(X-10,DECK,Z-9),pos(X-8,DECK+4,Z-7)),
+            member->member.portrait()==DawnWitness.TAM).size()==1,236);
+        frame("field",10,3,13,9,2.437,8);
         frame("wall",27,20,24,15,10,-6);
         frame("mill",19,20,12,25,20,-7);
         frame("flowers",12,3,15,15,5,-5);

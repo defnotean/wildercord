@@ -407,6 +407,22 @@ public final class OathholdLaw {
 		return ledger(level.getServer()).find(pos.getX(), pos.getZ());
 	}
 
+	/** Give the orchard a home for its scenery and pilot service without
+	 * changing the walls, the watch or ownership of the surrounding land. */
+	static Optional<OathholdOrigin.Origin> chart(ServerLevel level, BlockPos pos) {
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return Optional.empty();
+		var book = ledger(level.getServer());
+		for (var o : book.cities) {
+			int x = pos.getX() - o.originX(), z = pos.getZ() - o.originZ();
+			if (OathholdLawRules.isInsideCityWalls(0, 0, x, z) || (
+					Math.abs(x - FigIsland.X) <= 178 && Math.abs(z - FigIsland.Z) <= 178
+					&& pos.getY() >= o.baseY() + 31 && pos.getY() <= o.baseY() + 224)) {
+				return Optional.of(o);
+			}
+		}
+		return Optional.empty();
+	}
+
 	public static boolean isInsideCityFootprint(ServerLevel level, BlockPos pos) {
 		return level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
 			&& ledger(level.getServer()).isInsideFootprint(pos.getX(), pos.getZ());

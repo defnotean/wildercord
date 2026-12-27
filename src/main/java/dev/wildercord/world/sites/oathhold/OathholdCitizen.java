@@ -79,6 +79,8 @@ public class OathholdCitizen extends WanderingTrader {
     public boolean eyewitness(){return portrait()!=null;}
 	public @Nullable DawnWitness portrait(){return DawnWitness.named(entityData.get(DATA_WITNESS));}
 	private void cast(@Nullable DawnWitness member){
+		if(witness!=DawnWitness.TAM && member==DawnWitness.TAM)
+			goalSelector.addGoal(3,new GardenRound(this));
 		witness=member;
 		entityData.set(DATA_WITNESS,member==null?0:member.ordinal()+1);
 	}

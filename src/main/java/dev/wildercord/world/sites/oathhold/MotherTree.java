@@ -87,11 +87,11 @@ final class MotherTree {
             if(r>.923+h*.0014)continue;
             int top=y+(int)round(2.812-3.451*r*r+.433*sin(a*.764+w*.451));
             for(int j=0;j<=1+h%3;j++){
-                boolean sun=j==0 && gold && (r<.75 && h<56 || h<16);
+                boolean sun=j==0 && gold && (r<.75 && h<73 || h<26);
                 if(sun)p.put(a,top-j,b,h%4==0?HONEYCOMB_BLOCK:WOOL.yellow());
                 else p.leaf(a,top-j,b,j>=2?OAK_LEAVES:h<7?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
             }
-            if(h<5 && r>.53){
+            if(h<3 && r>.621){
                 int drop=3+hash(a,y+1,b)%5;
                 p.post(a,top-3-drop,b,top-2,DARK_OAK_FENCE);
                 p.leaf(a,top-3-drop,b,FLOWERING_AZALEA_LEAVES);

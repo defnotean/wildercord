@@ -87,7 +87,7 @@ public record Playbill(BlockPos origin,long boat,long bell,long east,long west){
     }
     private static Playbill forPlayer(ServerPlayer p){
         var here=p.blockPosition();
-        var city=OathholdLaw.findContainingCity(p.level(),here).orElse(null);
+        var city=OathholdLaw.chart(p.level(),here).orElse(null);
         if(city==null)return null;
         int dx=here.getX()-city.originX(),dz=here.getZ()-city.originZ();
         var origin=new BlockPos(city.originX(),city.baseY(),city.originZ());

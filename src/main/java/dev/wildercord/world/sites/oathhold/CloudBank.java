@@ -76,6 +76,7 @@ final class CloudBank {
             p.post(x,1,z,4,AIR);
         }
         bridge(p);
+        apron(p);
         scatter(p);
         gardens(p);
     }
@@ -106,6 +107,56 @@ final class CloudBank {
             else p.put(x,-j,z,b);
         }
     }
+    private static void apron(Stonework p){
+        // Faceted runs of rock and groups of pendulous flowers under
+        // the edge, with enough bare stone between the bunches.
+        for(int i=0;i<28;i++){
+            double a=2*i*PI/28;
+            int dx=(int)round(cos(a)),dz=(int)round(sin(a));
+            int u=0,v=0;
+            for(int j=35;j>=14;j--){
+                u=(int)round(j*cos(a));v=(int)round(j*.771*sin(a));
+                if(in(u,v))break;
+            }
+            if(v>=14 && abs(u-5)<8)continue;
+            int h=hash(u,178,v);
+            int left=-dz,forward=dx;
+            int l=5+h%11;
+            int x=u+dx,z=v+dz;
+            for(int j=-1;j<=1;j++){
+                int b=left*j+x,c=forward*j+z;
+                for(int n=0;n<=l;n++){
+                    double t=n/(double)l;
+                    if(j!=0 && (n>l-3 || hash(b,n/3,c)<9))continue;
+                    int k=(int)(-4*t*t-.76*sin(t*PI));
+                    p.put(b+dx*k,-2-n,c+dz*k,n<5?
+                        BED[hash(b,n,c)%BED.length]:DEEP[hash(c,j,b)%DEEP.length]);
+                }
+            }
+            if(i%3==1){
+                p.rib(u-2*dx,-2,v-2*dz,x,-6,z,SPRUCE_WOOD);
+                p.rib(x,-6,z,x+2*left,-9-l/2,z+2*forward,SPRUCE_WOOD);
+                p.rib(x+2*left,-9-l/2,z+2*forward,x+5*left,-7-l,z+5*forward,DARK_OAK_WOOD);
+                p.rib(x+5*left,-7-l,z+5*forward,u-5*dx+6*left,-8,v-5*dz+6*forward,SPRUCE_WOOD);
+                p.post(x+5*left,-11-l,z+5*forward,-8-l,DARK_OAK_FENCE);
+                continue;
+            }
+            for(int j=-2;j<=2;j++){
+                int b=left*j+x+dx,c=forward*j+z+dz;
+                if(in(b,c))continue;
+                int n=3+hash(b,8,c)%3+(2-abs(j))*2;
+                p.put(b,0,c,MOSS_BLOCK);
+                p.leaf(b,1,c,AZALEA_LEAVES);
+                p.leaf(b-dx,1,c-dz,FLOWERING_AZALEA_LEAVES);
+                if(j==0)p.put(b,0,c,PEARLESCENT_FROGLIGHT);
+                for(int k=1;k<=n;k++){
+                    Block shade=k==n?SHADE:k>n-2?AMETHYST_BLOCK:k%3==0?CONCRETE.pink():BLOSSOM;
+                    if(k<=2 && abs(j)==2)p.leaf(b,-k,c,FLOWERING_AZALEA_LEAVES);
+                    else p.put(b,-k,c,shade);
+                }
+            }
+        }
+    }
     private static void scatter(Stonework p){
         for(int i=0;i<34;i++){
             double angle=2.39996*i;
@@ -126,7 +177,7 @@ final class CloudBank {
     private static void gardens(Stonework p){
         // Each tree has an age and a different growth habit. The lower
         // branches droop beneath the fruit still left for the birds.
-        int[][] trees={{-5,-14,5},{3,-16,6},{-21,9,5},{-14,14,4},{19,9,6},{-1,16,5},{-23,-7,4}};
+        int[][] trees={{-5,-14,5},{3,-16,6},{-21,9,5},{-14,14,4},{21,9,5},{-2,-18,4},{-23,-7,4}};
         for(var a:trees){
             int x=a[0],z=a[1],y=a[2];
             if(!in(x,z))continue;

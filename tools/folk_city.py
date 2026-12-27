@@ -481,32 +481,48 @@ def tailor(v=0):
     return finish(p,m,a)
 
 
-def sailor(v=0):
-    p=citizen(6,v,brow=7,hair='plait',width=1.11,bearded=True,age=True)
-    p.scarf(C,B)
-    apron(p,A,'straw',10.36,4.67)
-    p.cuffs('skin',B,B)
+def creel(p,side):
+    a=p.pack
+    x=2.8*side
+    a.box('straw',x,18.13,6.28,10.27,11.03,6.24)
+    for j in range(6):
+        a.box(H if j%4 else B,x,13.28+j*1.94,6.36,10.88,.68,6.82)
+    for j in range(6):
+        a.box('ochre',x+1.79*j-4.52,17.9,9.51,.62,10.29,.47)
+    a.box(B,x,23.64,6.17,9.46,.7,5.42)
+    for j in range(3):fish(a,x+(j-1)*2.97,24.68-1.36*(j%2),6.94,j==2)
+    lid=a.joint('creel',x,23.69,9.74)
+    lid.box('straw',x,23.69,6.21,11.06,1.61,7.13,rx=33,pivot=(x,23.69,9.74))
+    lid.box(H,x,23.69,6.21,11.23,.59,7.35,rx=33,pivot=(x,23.69,9.74))
+    p.motion.append(('creel',(9,0,0),.34))
+
+
+def dockhand(p,tool):
+    p.scarf('sea',L)
+    p.cuffs('skin',L,B)
+    apron(p,B,'straw',11.16,5)
     h=p.head
-    h.box(F,0,31.39,.22,9.93,2.18,9.88,rz=11)
-    h.box(F,.47,32.86,.51,9.27,2.43,8.26,rz=9)
-    h.box(U,1.07,34.11,.67,6.41,1.15,6.71,rz=-2)
-    h.box(U,0,31.01,.22,10.07,.47,10.11,rz=11)
+    brim(h,'sea',31.19,7.18,1.11,rx=2,rz=6)
+    brim(h,'sea',32.65,5.97,2.37,rz=6)
+    brim(h,F,34.26,5.63,1.2,rz=6)
+    for j in range(4):
+        p.body.box('sea' if j%2 else L,0,16.05+j*1.52,-4.17,8.26,1.54,.54)
     for s in S:
-        for j in range(5):p.arms[s].box(F if j%2 else L,X*s,17.06+j*1.21,.06,4.63,1.26,4.94)
-        p.arms[s].box('skin',X*s,16.11,0,3.54,1.67,3.49)
+        for j in range(5):p.arms[s].box('sea' if j%2 else L,X*s,17.06+j*1.21,.06,4.74,1.26,5.11)
         p.legs[s].box('coal',2.1*s,4.51,-.07,4.13,4.39,4.17)
+    creel(p,-1)
     a=p.cape
-    for j in range(8):
-        a.box(L,-3.79+j*1.56,14.61,6.01,.54,18.06,.52,rx=-13,rz=7)
+    for j in range(7):
+        a.box(L,1.08+j*1.56,14.61,8.64,.54,18.06,.52,rx=-13,rz=7)
     for j in range(10):
-        side=1 if j%2==0 else -1
-        a.box('straw',3.04-j*.22,6.58+j*1.68,7.82-j*.37,12.55,.53,.57,rz=7)
-        a.box(L,5.29+j*.41,22.21-j*1.77,5.11+j*.24,4.66,.54,.56,rz=-17*side)
+        a.box('straw',6.97-j*.22,6.58+j*1.68,10.29-j*.37,10.97,.53,.57,rz=7)
     for j in range(3):
         x=X+1.31-j*1.61
         p.arms[1].box('straw',x,21.67,-.96,1.14,3.17,8.21,rx=-12,rz=14)
         p.arms[1].box(L,x,18.06,-3.6,.67,7.63,.66,rz=-7)
-    a=p.grip[1].joint('carried_net',X,Y,-.24)
+        p.arms[1].box(C if j!=1 else W,x,16.08+j*1.98,-3.58,1.75,2,1.77)
+        a.box(C if j!=1 else W,2+j*4,8.77+j*4.84,9.73-j*1.09,2.61,2.9,2.77)
+    a=tool
     for j in range(4):
         a.box('straw',X+1.46*j,Y-.01,-.92,.53,12.51,.56,rz=-6)
     for j in range(8):a.box(L,X+2.21,Y-5.46+j*1.54,-.97,5.06,.48,.62,rz=4)
@@ -515,6 +531,119 @@ def sailor(v=0):
         a.box('straw',x,Y-1.01+j,-1.16,.46,6.24,.46)
         a.box(C,x,Y-4.19+j,-1.14,1.36,1.83,1.42)
         a.box(W,x,Y-5.41+j,-1.12,1.16,.83,1.31)
+
+
+def shoremist(p,tool):
+    conical(p)
+    h=p.head
+    for s in S:
+        length=4.36+s*1.25
+        charm=h.joint('shell'+str(1+s),6.56*s,31,-4.84)
+        x=6.56*s
+        charm.box(C,x,31-length*.5,-4.84,.55,length,.51)
+        knot(charm,x,30.57,-4.84,C,.42)
+        for j in range(3):
+            charm.box(L if j%2 else W,x+(j-1)*.56,31-length,-4.84,.74,2.04,.78,rz=(j-1)*21)
+        p.motion.append((charm.name,(15,7,7),.26*s))
+    creel(p,-1)
+    apron(p,'blue',U,10.6,6)
+    p.scarf(C,W)
+    p.cuffs(C,'berry')
+    for s in S:
+        a=p.arms[s]
+        a.box(C,X*s,19.24,.23,5.29,7.17,6.46,rz=-s*6)
+        a.box('berry',X*s,16.37,.21,5.39,.7,6.54)
+        a.path(L,[(X*s,16.73,-3.21),(X*s,19,-3.21),((X+1)*s,19.67,-3.21),
+                 ((X+1)*s,21.56,-3.21)],.57)
+        for j in range(2):a.box(W,(X-.64+j*.84)*s,18.48+j*1.84,-3.17,.67,2.1,.57,rz=34*s)
+        p.skirt.hoop('mist',s*3,8.44,-4.95,1.76,.67,.39,9,start=25,stop=217)
+    knot(p.trim,2.18,14.01,-4.63,U,.87)
+    for j in range(-4,5):
+        tool.box(H,X,Y+3,-1.28,.55,6.29,.64,rz=j*14,pivot=(X,Y,-1.28))
+        tool.box('mist' if j%2 else L,X,Y+5.77,-1.34,1.75,3.84,.54,rz=j*14,pivot=(X,Y,-1.34))
+        tool.box(F,X,Y+7.42,-1.28,1.96,1.14,.74,rz=j*14,pivot=(X,Y,-1.28))
+
+
+def coastguard(p,tool):
+    h=p.head
+    brim(h,U,32.28,6.67,2.87,rz=3)
+    brim(h,F,33.77,7.09,1.11,rz=3)
+    h.box('coal',0,30.6,-4.97,10.27,.86,4.37,rx=-9,rz=3)
+    h.box(M,0,31.23,-5.24,10.09,.48,2.36,rz=3)
+    h.box(G,0,33.34,-6.06,1.44,2.47,1.2,rz=3)
+    h.box(G,0,33.73,-6.18,2.14,.7,1.26,rz=3)
+    p.scarf(U,L)
+    p.cuffs(U,M,I)
+    apron(p,U,M,10.14,5.7)
+    for s in S:
+        p.arms[s].box(U,X*s,19.14,0,4.71,7.11,5.47)
+        p.arms[s].box('gold',X*s,22.77,0,4.97,.94,5.73)
+        p.trim.box(U,s*1.68,20.11,-4.48,2.41,6.21,.67,rz=-33*s)
+        p.trim.box(M,s*2.13,20.18,-4.83,.58,6.27,.52,rz=-33*s)
+        for j in range(2):p.trim.box(G,1.96*s,15.39+j*1.93,-4.49,1.17,1.15,.64)
+        for j in range(2):p.pack.hoop('straw' if j else H,4.36*s,18.19,6.48+j,
+                                     5.87+j*.86,1.13,2.67,13)
+        for j in range(3):
+            p.pack.box(C if j==1 else L,9.66*s,17.79+j*1.79,4.77,3.36,1.87,3.24)
+        p.skirt.box(M,s*2.53,9.67,-4.28,.55,6.28,.54,rz=-6*s)
+    tool.box(M,X,Y-.99,-.95,.59,3.18,.66)
+    tool.box(G,X,Y-2.56,-.91,7.94,.62,.65)
+    for s in S:
+        tool.box(G,X+3.34*s,Y-4.61,-.94,.36,4.23,.41)
+        tool.box(M,X+3.34*s,Y-6.64,-.95,3.44,.86,3.36)
+        tool.box(G,X+3.34*s,Y-7.16,-.95,2.31,.46,2.26)
+
+
+def nightdiver(p,tool):
+    from folk_inns import lantern
+    h=p.head
+    for j in range(3):brim(h,C,31.76+j*1.14,6.31-j*.41,1.81,rz=9-7*j)
+    knot(h,-2.09,34.76,-2.94,C,1.44)
+    for s in S:
+        h.hoop(M,s*2.05,31.97,-6.54,1.72,.61,.91,n=8)
+        h.box('blue',s*2.05,31.97,-6.29,2.98,2.98,.83)
+        h.box('mist',s*2.05-.57,32.49,-6.91,.64,1.14,.33,rz=-42)
+    p.scarf('berry',L)
+    p.cuffs('ochre',L)
+    apron(p,U,'mulberry',11.34,6.24)
+    knot(p.trim,.83,14.1,-5.01,'mulberry',1)
+    for s in S:
+        a=p.arms[s]
+        a.box('ochre',X*s,19.01,.03,5.51,7.73,6.31)
+        a.box(L,X*s,15.48,.03,5.61,1.17,6.44)
+        a.box(B,X*s,18.53,-3.31,.59,5.51,.37,rz=18*s)
+        for j in range(2):
+            flower(a,(X+1.09-j*1.61)*s,17.62+j*2.64,-3.36,.73,L)
+            p.skirt.box('straw',s*(2.06+1.33*j),9.56+j*1.21,-4.71,.61,2.7,.45,rz=40*s)
+    p.skirt.box('straw',0,9.48,-4.75,4.56,2.01,.5)
+    for j in range(2):
+        a=p.arms[1]
+        x=X+1.07*j
+        y=22.74+j*1.32
+        z=-3.03+3.46*j
+        a.box('wisp',x,y,z,3.49,3.42,3.54,rz=14)
+        a.box('straw',x,y,z,.47,3.56,3.84,rz=14)
+        a.box('straw',x,y,z,3.55,.42,3.76,rz=14)
+        a.box(W,x-1.1,y+1.05,z-1.79,.69,.81,.43)
+    a=p.pack
+    for j in range(6):
+        a.box(U,-3,12.67+j*2.45,7.68,12.32,.82,7.21)
+        a.box('blue',-8.69+j*2.26,19.12,11.14,.72,14.36,.7)
+    for s in S:
+        for j in range(3):a.box('blue',-3+5.81*s,19.12,5.18+2.38*j,.68,14.05,.72)
+        a.box('straw',-3,19.08+6.28*s,7.66,12.71,.94,7.58)
+        a.box(C,-3,18.79+4.11*s,7.73,.88,6.38,1.17)
+        a.box('ochre',-3+s*3.61,20.43,7.73,3.21,2.77,3.16,rz=-s*26)
+    a.box(C,-3,18.63,7.68,7.47,3.34,4.04)
+    lantern(tool,X,Y,-.57,'bait',wood='gold')
+    p.motion.append(('bait',(14,6,5),.12))
+
+
+def sailor(v=0):
+    p=citizen(6,v,brow=(7,2,5,1)[v],hair='plait',width=(1.16,1,1.03,.99)[v],
+              bearded=True,age=v==0)
+    tool=p.grip[1].joint('carried_net',X,Y,-.24)
+    (dockhand,shoremist,coastguard,nightdiver)[v](p,tool)
     a=p.grip[-1].joint('cod',-X,Y-.3,-1.06)
     a.box('mist',-X,Y-2.88,-1.22,2.26,6.06,2.61)
     a.box('silver',-X,Y-6.71,-1.22,4.13,6.56,3.42)

@@ -167,6 +167,8 @@ final class ApricotHouse {
             p.post(u,16,-1,18,HONEY);
         }
         p.box(-4,16,2,-2,18,2,HONEY);
+        p.post(-4,16,3,18,BEAM);
+        p.post(-2,16,3,18,BEAM);
         p.put(-3,17,2,LIT);
         p.post(-3,16,3,18,DARK_OAK_FENCE);
         for(int u=-4;u<=4;u++){
