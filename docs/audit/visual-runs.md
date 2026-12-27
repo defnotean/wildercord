@@ -610,3 +610,4 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d54330ab34d3861d2179a823e3553ae65e917f23` | seven-streets | passed | 127 | `e6d82d4a-26bf-4bbf-888e-935d1244c3cf` |
 | `d54330ab34d3861d2179a823e3553ae65e917f23` | lane-walk | passed | 150 | `d59cbe3a-333e-49e5-95af-55c0e1933613` |
 | `d54330ab34d3861d2179a823e3553ae65e917f23` | roof-post | passed | 233 | `27e5121b-c88a-475a-9b95-9a2181d928e3` |
+| `e068edc53676a83ef9ca21e9af880a392742ca93` | balcony-row | passed | 249 | `1c4e900c-e921-4317-8568-5fbabb3ace75` |
