@@ -96,7 +96,8 @@ public final class SupperJourneyTest extends CrewWalkTest {
             check(page()==0,"no order");
         });
         for(int i:new int[]{0,3,5,2,1,4})order(i);
-        world.getServer().runCommand("adventurer supper boats");
+        client.runOnClient(mc->mc.player.connection.sendCommand("adventurer supper boats"));
+        client.waitTicks(8);
         server(()->check(bread(page())==0 && basket(page())==ALL && served(page())==0,"fresh six"));
         view("packed",86,2.93,119,82,3.64,110);
         oven();

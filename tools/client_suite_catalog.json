@@ -1049,6 +1049,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SupperJourneyTest"]
   },
+  "supper-foot": {
+    "description": "Walk straight from Ansa to the inn bridge, the oven and the high rose garden with one bowl of soup, using ordinary clicks and movement in a generated city.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LongTableOnFootTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

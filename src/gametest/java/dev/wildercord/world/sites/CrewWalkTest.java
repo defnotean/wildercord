@@ -56,7 +56,7 @@ public class CrewWalkTest extends ANewDay {
             // The through routes step up onto either side at the kerbs.
             for(int s:new int[]{-1,1})for(int z=-35;z<=35;z++){
                 int height=Math.abs(z)>=6?1:0;
-                path.steps(490+3*s,height,z);
+                path.steps(s<0?486:493,height,z);
                 if(Math.abs(z)>=10 && Math.abs(z)<=32)path.steps(490+5*s,1,z);
             }
         }else if(u==OVEN_X){
