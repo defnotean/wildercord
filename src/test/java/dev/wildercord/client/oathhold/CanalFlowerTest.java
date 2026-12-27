@@ -8,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.wildercord.world.sites.oathhold.*;
 
 class CanalFlowerTest {
+    @org.junit.jupiter.api.BeforeAll static void init(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
     private static class Count implements VertexConsumer {
         int vertices;
         long point;
@@ -219,6 +223,56 @@ class CanalFlowerTest {
             assertEquals(root,d.pos(1,1,1));
             assertNotEquals(last,count.point);
             assertTrue(count.vertices>1000 && count.vertices<11300,"swift "+count.vertices);
+        }
+    }
+
+    @Test void wingMakersUseTheirOwnHands(){
+        var c=new Count();
+        var d=new FairPaint(new PoseStack().last(),c,true);
+        var home=d.pos(1,2,3);
+        var silhouettes=new java.util.HashSet<Long>();
+        for(var f:WingMaker.ALL){
+            for(int i=0;i<4;i++){
+                c.vertices=0;c.point=0;
+                var h=LampHands.at(f,314+i*78.7,-31,1,true,3.47,.31);
+                for(var q:h.joints().values())assertTrue(q.isFinite());
+                h.draw(d,i%3,182);
+                assertEquals(home,d.pos(1,2,3));
+                assertTrue(c.vertices>260 && c.vertices<9200,"apron "+f.name()+" "+c.vertices);
+                silhouettes.add(c.point);
+            }
+        }
+        assertTrue(silhouettes.size()>215);
+    }
+
+    @Test void workingHammerAndEverySchoolPair(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var home=d.pos(1,2,3);
+        var shapes=new java.util.HashSet<Long>();
+        var twin=new TwinBook(5,245,net.minecraft.core.BlockPos.ZERO,java.util.List.of(),-1);
+        for(int i=0;i<16;i++){
+            count.point=0;
+            count.vertices=0;
+            WingShop.badge(d,741,i,true,2);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices>1800 && count.vertices<18200,"perch "+count.vertices);
+            assertTrue(shapes.add(count.point));
+        }
+        for(int k=0;k<3;k++)for(int j=0;j<83;j+=4){
+            double t=245+j;
+            count.vertices=0;
+            TravellingWings.ride(d,j,t,0x3fffa6,true,j%8==0);
+            TravellingWings.sit(d,0x39a539,t,j*.01,false,true,k);
+            BirdsongWalk.goods(d,j/4%4,t,k!=0);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices<52000,"flight "+count.vertices);
+            for(var key:WingYard.Bench.ALL){
+                count.vertices=0;
+                WingShop.bench(d,key,t,k,twin);
+                assertEquals(home,d.pos(1,2,3));
+                assertTrue(count.vertices>520 && count.vertices<53700,key.name()+" "+count.vertices);
+            }
         }
     }
 }

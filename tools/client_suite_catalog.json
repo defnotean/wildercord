@@ -1205,6 +1205,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.UnpostedTest"]
   },
+  "wing-makers": {
+    "description": "Meet the workers on Birdsong Walk and take a tune through the market to the working press, the bath and the school stands.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MakingWingsTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

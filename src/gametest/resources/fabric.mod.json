@@ -182,6 +182,7 @@
       "dev.wildercord.world.sites.CuttingTest",
       "dev.wildercord.world.sites.LostBerthTest",
       "dev.wildercord.world.sites.OpenRoadTest",
+      "dev.wildercord.world.sites.MakingWingsTest",
       "dev.wildercord.world.sites.UnpostedTest",
       "dev.wildercord.world.sites.LeapingRiverTest",
       "dev.wildercord.world.sites.ApronOnFootTest",

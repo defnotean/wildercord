@@ -58,13 +58,16 @@ public record SectVoice(SectMember student) implements Speaker {
         if(route>=dev.wildercord.lore.RoadLetters.POST)
             return dev.wildercord.lore.RoadLetters.read(guest,student,route,
                 ()->Friendship.record(guest,student,Friendship.Part.LETTER,16,0));
+        if(student.resident() && dev.wildercord.world.sites.oathhold.FeatherPost.accepts(route))
+            return new dev.wildercord.world.sites.oathhold.FeatherPost(guest,student).answer(route);
         if(student.resident() && CourtStory.accepts(route))return new CourtStory(guest,student).reply(route);
         if(route>=SectVisits.COMPANY)return new SectVisits(student,guest,book).choose(route);
         if(route==YES || route==NO)Friendship.record(guest,student,Friendship.Part.STORY,11,0);
         var page=page(route,book);
         if(route==SCHOOL && student.resident()){
             dev.wildercord.world.sites.oathhold.SeventhPane.learn(guest,student,house());
-            return dev.wildercord.lore.RoadLetters.offer(page);
+            var letter=dev.wildercord.lore.RoadLetters.offer(page);
+            return dev.wildercord.world.sites.oathhold.FeatherPost.offer(guest,student,letter);
         }
         if(route!=HOME || !student.resident())return page;
         Friendship.record(guest,student,Friendship.Part.CHAT,2,0);

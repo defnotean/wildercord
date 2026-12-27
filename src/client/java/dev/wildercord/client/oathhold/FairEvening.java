@@ -24,6 +24,7 @@ public final class FairEvening {
         GardenView.shade(context,mc,MAT);
         RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;
+        TravellingWings.submit(context,mc,MAT);
         Firelight.submit(context,mc);
         var play=Playbill.watching(mc.player);
         if(play==null)return;
@@ -46,6 +47,7 @@ public final class FairEvening {
         LoftLights.submit(context,mc,home,MAT);
         RiverWatch.submit(context,mc,home,MAT);
         PostVista.submit(context,mc,home,MAT);
+        BirdsongWalk.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

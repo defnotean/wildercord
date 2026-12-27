@@ -17,6 +17,7 @@ import dev.wildercord.world.sites.oathhold.LoftFolk;
 import dev.wildercord.world.sites.oathhold.Procession;
 import dev.wildercord.world.sites.oathhold.RiverHand;
 import dev.wildercord.world.sites.oathhold.PostFolk;
+import dev.wildercord.world.sites.oathhold.WingMaker;
 import static dev.wildercord.world.sites.oathhold.LoftFolk.Trade.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -87,6 +88,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             case MALLET->{x=lead?4.567:2.281;y+=lead?2.52+work*(1.937+3.866*beat):-.897;}
             default->{}
         }
+        if(f instanceof WingMaker a)switch(a.job()){
+            case TENDER->{x=lead?5.974:2.448;y+=lead?2.944*work+.066:-2.3;z-=lead?1.675:.793;}
+            case NOTE->{x=3.149;y+=4.177*work+1.303;z+=1.736*work;}
+            case GLASS->{x=lead?2.607:1.349;y+=work*3.592+(lead?1.022+.883*v:.561);z-=lead?.431:1.062;}
+            case TOOL,BLADE->{x=lead?4.47:2.276;y+=lead?1.047+work*(3.462+4.245*beat):-1.588;z-=lead?.97:1.083;}
+            case FILE->{x=lead?3.661:1.837;y+=lead?.572:-.517;z+=lead?3.015*v:-1.303;}
+            case GRAIN->{x=4.715;y+=.489*work-1.837;z-=.533;}
+            case COIL->{x=3.988+1.284*work;y+=s*flip*2.576*v;z+=1.853*s*flip*work*cos(.266*t+f.id());}
+            default->{}
+        }
         if(f instanceof PostFolk clerk){
             double meet=clerk.sorting(t)*work;
             if(lead){
@@ -155,12 +166,15 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
         var street=f instanceof LoftFolk lamp?lamp.street():
+            f instanceof WingMaker maker?maker.job().colour:
             f instanceof PostFolk post?post.road().colour():RiverTools.thread((RiverHand)f);
         int petal=street.petal,ink=tone(petal,116),trim=street.heart;
         double v=work*sin(.266*t+f.id());
         boolean wearing=f instanceof RiverHand watch && RiverTools.show(d,watch,hi,lo,middle,t,s,detail,petal,ink,work,v);
         if(f instanceof PostFolk post)
             wearing=PostTools.wear(d,post,hi,lo,middle,t,s,detail,work,breath,lift);
+        if(f instanceof WingMaker maker)
+            wearing=WingTools.wear(d,maker,hi,lo,middle,t,s,detail,work,breath,lift);
         if(!wearing)switch(f.gesture()){
             case READER,CHOIR -> {
                 d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x)).tip(.728+.044*breath);

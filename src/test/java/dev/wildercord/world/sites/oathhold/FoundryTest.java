@@ -79,14 +79,17 @@ class FoundryTest {
     }
 
     @Test void crew(){
-        int seen=0;
+        int seen=0,smiths=0;
         for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=who.lx(),z=who.lz();
             if(x< -190||x> -130||z<34||z>126)continue;
             clear(HammerFoundry.PLAN,x+164,0,z-73);
             clear(WestWater.PLAN,x,0,z);
-            seen++;
+            clear(WingYard.PLAN,x,0,z);
+            if(WingMaker.at(x,who.ly(),z,who.archetype())==null)seen++;
+            else smiths++;
         }
         assertEquals(6,seen);
+        assertEquals(29,smiths);
     }
 }

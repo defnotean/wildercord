@@ -43,6 +43,7 @@ public final class OathholdInnerCore {
 		LanternFair.place(c);
         GlassCourts.place(c);
         SixKeels.low(c);
+        WingYard.place(c);
 	}
 
 	private static void buildFountainPlaza(OathholdCanvas c) {

@@ -191,6 +191,7 @@ public final class OathholdLaw {
         LoftWatch.init();
         SailBook.init();
         CourierVoice.init();
+        WingForge.init();
         LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
@@ -217,6 +218,10 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand==net.minecraft.world.InteractionHand.MAIN_HAND && WingForge.key(state)){
+                var result=WingForge.touch(server,pos,state);
+                if(result!=InteractionResult.PASS)return result;
+            }
             if(hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.SEA_LANTERN)){
                 var result=SailBook.touch(server,pos);
                 if(result!=InteractionResult.PASS)return result;

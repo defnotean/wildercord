@@ -49,6 +49,24 @@ public final class SectFriends {
         if(owner!=person)trust[person.ordinal()]=Math.clamp(affinity(person)+change,0,100);
     }
 
+    /** A letter can bring together two people on the same roll, even
+     * if they last met another classmate. The normal schedule still
+     * decides when each is free to talk. */
+    public static void shareLetter(SectMember a){
+        var peer=a.person().friend();
+        a.friends().adjust(peer,4);
+        if(!(a.level() instanceof net.minecraft.server.level.ServerLevel l))return;
+        var nearby=l.getEntitiesOfClass(SectMember.class,a.getBoundingBox().inflate(189,26,189),
+            b->b.person()==peer && b.isAlive() && b.resident() && b.address()==a.address() &&
+                b.campus()==a.campus() && b.school()==a.school());
+        if(nearby.size()==1){
+            var b=nearby.getFirst();
+            b.friends().adjust(a.person(),4);
+            b.life().brighten(l.getGameTime());
+            b.updateFitness();
+        }
+    }
+
     static int mix(long input){
         int n=(int)(input^(input>>>32));
         n=(n^(n>>>15))*0x2c1b3c6d;

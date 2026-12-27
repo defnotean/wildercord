@@ -87,13 +87,14 @@ public class OathholdCitizen extends WanderingTrader {
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.INT);
     private @Nullable LampRound light;
     // Use the same tracked word for the mutually exclusive walks.
-    private static final int POST=2048, BANK=4096, IN_STEP=8192;
+    private static final int POST=2048, BANK=4096, MAKER=6144, IN_STEP=8192;
     public @Nullable LoftFolk lamplighter(){return LoftFolk.get(entityData.get(LAMP)&(IN_STEP-1));}
     public @Nullable RiverHand boatwatch(){return RiverHand.get((entityData.get(LAMP)&(IN_STEP-1))-BANK);}
     public @Nullable PostFolk courierPost(){return PostFolk.get((entityData.get(LAMP)&(IN_STEP-1))-POST);}
+    public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-MAKER);}
     public @Nullable Procession procession(){
         int n=entityData.get(LAMP)&(IN_STEP-1);
-        return n>=BANK?RiverHand.get(n-BANK):n>=POST?PostFolk.get(n-POST):LoftFolk.get(n);
+        return n>=MAKER?WingMaker.get(n-MAKER):n>=BANK?RiverHand.get(n-BANK):n>=POST?PostFolk.get(n-POST):LoftFolk.get(n);
     }
     public boolean lighting(){return (entityData.get(LAMP)&IN_STEP)!=0;}
     void atLamp(boolean on){
@@ -103,7 +104,7 @@ public class OathholdCitizen extends WanderingTrader {
     }
     private void takeLamp(@Nullable Procession f){
         if(light!=null)goalSelector.removeGoal(light);
-        entityData.set(LAMP,f==null?0:f.id()+(f instanceof RiverHand?BANK:f instanceof PostFolk?POST:0));
+        entityData.set(LAMP,f==null?0:f.id()+(f instanceof WingMaker?MAKER:f instanceof RiverHand?BANK:f instanceof PostFolk?POST:0));
         light=f==null?null:new LampRound(this,f);
         if(light!=null)goalSelector.addGoal(3,light);
     }
@@ -566,6 +567,7 @@ public class OathholdCitizen extends WanderingTrader {
         Procession lamp=LoftFolk.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=RiverHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=PostFolk.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=WingMaker.at(lx,ly,lz,archetype);
         takeLamp(lamp);
         var title=lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
@@ -883,7 +885,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(run!=null)output.putInt("BowlRoad",run.leg.number());
         if(round!=null)output.putInt("StreetCart",round.role.id());
         if(singer!=null)output.putInt("SongCrossing",singer.part.id());
-        if(light!=null)output.putInt(light.role instanceof RiverHand?"RiverHand":light.role instanceof PostFolk?"PostOffice":"LoftLamp",light.role.id());
+        if(light!=null)output.putInt(light.role instanceof WingMaker?"WingMaker":light.role instanceof RiverHand?"RiverHand":light.role instanceof PostFolk?"PostOffice":"LoftLamp",light.role.id());
         if(garden!=null)output.putInt("WaterGarden",garden.role.id());
         if (company != null) output.putInt("FestivalRole",company.code());
         if (club != null) output.putInt("CanalClub",club.id());
@@ -932,7 +934,8 @@ public class OathholdCitizen extends WanderingTrader {
         play(StreetChorus.read(input.getIntOr("SongCrossing",0),role));
         var quay=RiverHand.read(input.getIntOr("RiverHand",0),role);
         var letters=PostFolk.read(input.getIntOr("PostOffice",0),role);
-        takeLamp(quay!=null?quay:letters!=null?letters:LoftFolk.read(input.getIntOr("LoftLamp",0),role));
+        var maker=WingMaker.read(input.getIntOr("WingMaker",0),role);
+        takeLamp(maker!=null?maker:quay!=null?quay:letters!=null?letters:LoftFolk.read(input.getIntOr("LoftLamp",0),role));
         tend(Gardener.read(input.getIntOr("WaterGarden",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));
         post(GlassFolk.read(input.getIntOr("GlassOffice",0),role),BoatClub.read(input.getIntOr("CanalClub",0),role));

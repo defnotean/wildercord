@@ -9,9 +9,9 @@ import static net.minecraft.world.level.block.Blocks.*;
 
 /** The crest is a seven-row embroidery repeated on the uniform, over
  * the gate, on the banners and in the paving of the court. */
-record SectSilk(DyeColor color,Block flagstone,Block lacquer,Block tile,Block light,
+public record SectSilk(DyeColor color,Block flagstone,Block lacquer,Block tile,Block light,
                 Block thread,Block tree,String crest) {
-    static SectSilk of(String house){
+    public static SectSilk of(String house){
         return switch(house){
             case "ember" -> new SectSilk(DyeColor.RED,SMOOTH_STONE,STRIPPED_MANGROVE_LOG,DEEPSLATE_TILES,
                 OCHRE_FROGLIGHT,GOLD_BLOCK,CHERRY_LEAVES,"08 49 6b 3e 1c 2a 49");
@@ -50,11 +50,11 @@ record SectSilk(DyeColor color,Block flagstone,Block lacquer,Block tile,Block li
     }
 
     Block silk(){return WOOL.pick(color);}
-    Block paint(){return CONCRETE.pick(color);}
+    public Block paint(){return CONCRETE.pick(color);}
     Block rug(){return CARPET.pick(color);}
     Block glass(){return STAINED_GLASS.pick(color);}
 
-    boolean stitch(int x,int y){
+    public boolean stitch(int x,int y){
         int line=Integer.parseInt(crest,3*y,3*y+2,16);
         return (line & (1<<(6-x)))!=0;
     }
