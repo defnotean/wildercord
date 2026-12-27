@@ -179,6 +179,7 @@ public final class OathholdLaw {
         Sounding.init();
         BlueThread.init();
         FirstRain.init();
+        RingCall.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -203,6 +204,11 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.GILDED_BLACKSTONE) || state.is(Blocks.BELL))) {
+                var result = RingCall.touch(server, pos);
+                if (result != InteractionResult.PASS) return result;
+            }
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
 					(state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE))) {
 				var result = MillTrade.use(server, pos);

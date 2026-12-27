@@ -353,6 +353,11 @@ public final class OathholdPopulation {
 		for (var p : RingReach.HANDS) {
 			if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 		}
+		if (minX <= -529 && maxX >= -622 && minZ <= 95 && maxZ >= -95 && (minZ <= -74 || maxZ >= 74)) {
+			for (var p : GamesRoad.PEOPLE) {
+				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+			}
+		}
 		if (minX <= -538 && maxX >= -686 && minZ <= 76 && maxZ >= -76) {
 			for (var p : TournamentSeats.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);

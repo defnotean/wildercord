@@ -46,10 +46,13 @@ abstract class ANewDay extends StreetFilm {
         p.setGameMode(GameType.SPECTATOR);
     }
     protected void meet(String name,String tag){
+        meet(name,tag,a->a.eyewitness() && a.getName().getString().contains(name));
+    }
+    protected void meet(String name,String tag,java.util.function.Predicate<OathholdCitizen> who){
         int[] id={-1};
         server(()->{
             var m=level.getEntitiesOfClass(OathholdCitizen.class,around()).stream()
-                .filter(a->a.eyewitness() && a.getName().getString().contains(name)).findFirst().orElseThrow(
+                .filter(who).findFirst().orElseThrow(
                     ()->new AssertionError("Witness missing "+name));
             id[0]=m.getId();
             var p=user();
@@ -82,7 +85,7 @@ abstract class ANewDay extends StreetFilm {
         client.waitForScreen(ConversationScreen.class);
         client.waitTicks(8);
         check(client.computeOnClient(mc->mc.level.getEntity(id[0]) instanceof OathholdCitizen citizen
-            && citizen.portrait()!=null && citizen.getName().getString().contains(name)),"portrait "+name);
+            && who.test(citizen)),"portrait "+name);
         picture(tag);
     }
     protected void witness(String name,String tag,int answer){

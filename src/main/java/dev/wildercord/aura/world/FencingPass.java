@@ -37,7 +37,7 @@ public final class FencingPass {
 
     /** Encode once when the bell admits the two partners. Keep time
      * and outcome stable even if a pupil improves part way through. */
-    static int deal(int school,int round,int home,int first,int pa,int pb){
+    public static int deal(int school,int round,int home,int first,int pa,int pb){
         var method=FencingSchool.of(school);
         int salt=SectFriends.mix((long)home*31+first*167L+round*73L);
         int form=method.lessons[Math.floorMod(round+first/2+home,3)];

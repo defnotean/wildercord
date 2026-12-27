@@ -183,6 +183,7 @@
       "dev.wildercord.world.sites.LostBerthTest",
       "dev.wildercord.world.sites.OpenRoadTest",
       "dev.wildercord.world.sites.RainflightTest",
+      "dev.wildercord.world.sites.GamesWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

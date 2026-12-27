@@ -29,6 +29,7 @@ public final class FairEvening {
         var tide=TideShow.of(mc.player);
         int weather=dev.wildercord.world.sites.oathhold.FirstRain.pages(mc.player);
         RainArches.submit(context,mc,home,MAT);
+        ChampionsShow.submit(context,mc,home,MAT);
         for(var fair:SHOWS){
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;
             double dist=eye.distanceToSqr(x,y+20,z);

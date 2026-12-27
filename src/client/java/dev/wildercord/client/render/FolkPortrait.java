@@ -24,6 +24,8 @@ import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.client.auraworld.PracticeSteel;
 import dev.wildercord.client.auraworld.TravellerView;
 import dev.wildercord.client.auraworld.SparringView;
+import dev.wildercord.world.sites.oathhold.GamesRoad;
+import dev.wildercord.world.sites.oathhold.TrialPair;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
 import dev.wildercord.aura.world.SectDuty;
@@ -80,6 +82,30 @@ public final class FolkPortrait {
                     && merchant.isTrading();
                 snap=resident(entity,v,worker.rig,size,worker.duration,since,talking,swatch,0);
             }
+        }
+        else if(entity instanceof OathholdCitizen actor && actor.atGames() && GamesRoad.onStage(TrialPair.officer(actor.game()))){
+            var signal=actor.game();
+            int id=TrialPair.officer(signal),seat=GamesRoad.position(id);
+            var road=GamesRoad.road(id);
+            var pupil=TrialPair.pupil(road,seat);
+            int school=TrialPair.house(road,seat);
+            String dye=school==MastersRules.EMBER?"":"_"+MastersRules.schoolId(school);
+            long start=TrialPair.start(signal);
+            var viewer=net.minecraft.client.Minecraft.getInstance().player;
+            var city=viewer==null?null:dev.wildercord.world.sites.oathhold.Playbill.watching(viewer);
+            if(start>0 && city!=null){
+                var pair=TrialPair.of(road,TrialPair.round(signal));
+                float age=entity.level().getGameTime()-start-1+partial;
+                var state=pair.pass().sample(age);
+                var foot=TrialPair.mark(TrialPair.floor(city.origin(),road),seat);
+                var fix=pair.place(foot,seat,state).subtract(v.x,v.y,v.z);
+                if(fix.lengthSqr()<5 && age<=pair.pass().duration()+8)
+                    v.setData(MATCH,new SparringView(pair.pass(),state,pair.pass().leader()==seat,fix,
+                        pair.bearing(seat),pupil.height,school,2,.86F));
+            }
+            float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+            snap=new Frame(pupil.rig(),dye,pupil.height,v.bodyRot,v.ageInTicks,
+                since<39?"talk":null,Math.max(0,since/20F),since<39?1:0,.72F,"kit_steel",0,null);
         }
         else if(entity instanceof OathholdCitizen citizen){
             var job=citizen.archetype();

@@ -72,6 +72,20 @@ public class OathholdCitizen extends WanderingTrader {
 	private static final EntityDataAccessor<Long> FISHING =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	private @Nullable QuayAngler angler;
+	private static final EntityDataAccessor<Long> CONTEST =
+		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
+	@Nullable GamesShift games;
+	public long game() { return entityData.get(CONTEST); }
+	public boolean atGames() { return game() != 0; }
+	void pair(long value) { entityData.set(CONTEST,value); }
+	private void enter(int post) {
+		if(games!=null) goalSelector.removeGoal(games);
+		games=post<0?null:new GamesShift(this,post);
+		if(games!=null){
+			goalSelector.addGoal(3,games);
+			pair(TrialPair.pack(post,0,0));
+		}else pair(0);
+	}
 	private static final EntityDataAccessor<Long> WINDOW_ACTIVITY =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	@Nullable LaneTrip errand;
@@ -143,6 +157,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);
 		builder.define(FISHING, 0L);
+		builder.define(CONTEST, 0L);
 		builder.define(WINDOW_ACTIVITY, 0L);
 	}
 
@@ -183,8 +198,8 @@ public class OathholdCitizen extends WanderingTrader {
 
     String neighbourName(){return givenName;}
     boolean willing(ServerPlayer p){
-        return (errand!=null || witness!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
-            && attention==null && pursuitTargetId==null && repairTargetPos==null
+        return (errand!=null || witness!=null || games!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
+            && (attention==null || games!=null) && pursuitTargetId==null && repairTargetPos==null
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
 
@@ -192,6 +207,11 @@ public class OathholdCitizen extends WanderingTrader {
         if(done){
             if(p.getUUID().equals(neighbour))neighbour=null;
         }else if(willing(p)){
+            if(first && games!=null){
+                attention=null;
+                entityData.set(SPECTATOR,0L);
+                games.interrupt();
+            }
             neighbour=p.getUUID();
             listeningUntil=level().getGameTime()+dev.wildercord.folk.FolkTalk.TIMEOUT;
             if(first)triggerWorkSwing();
@@ -306,7 +326,11 @@ public class OathholdCitizen extends WanderingTrader {
 		this.homeZ = worldHome.getZ();
 		this.tetherRadius = Math.max(2, tetherRadius);
 		this.hasHome = true;
-		setCustomName(Component.literal(id.fullName()));
+		enter(GamesRoad.position(lx,ly,lz,archetype));
+		if(games!=null && games.slot<2){
+			givenName=TrialPair.name(games.road,games.slot);
+			setCustomName(Component.literal(givenName));
+		}else setCustomName(Component.literal(id.fullName()));
 		setCustomNameVisible(false);
 		setPersistenceRequired();
 	}
@@ -327,7 +351,7 @@ public class OathholdCitizen extends WanderingTrader {
 	}
 
 	void watchBout(Vec3 point, int beat) {
-		if (temporaryCrew || pursuitTargetId != null || repairTargetPos != null || isTrading()) return;
+		if (temporaryCrew || neighbour!=null || pursuitTargetId != null || repairTargetPos != null || isTrading()) return;
 		attention = point;
 		long start = level().getGameTime() + Math.floorMod(homeX * 13 + homeZ * 31 + style(), 11);
 		entityData.set(SPECTATOR, (start << 2) | beat);
@@ -337,7 +361,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
-        if((errand!=null || witness!=null) && level() instanceof ServerLevel street)takeNotice(street);
+        if((errand!=null || witness!=null || games!=null) && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
 			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
@@ -403,8 +427,8 @@ public class OathholdCitizen extends WanderingTrader {
 			return InteractionResult.SUCCESS;
 		}
 
-        if(witness!=null && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
-                || (errand!=null || witness!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
+        if((witness!=null || games!=null) && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
+                || (errand!=null || witness!=null || games!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
             if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
                 server.sendOverlayMessage(Component.literal(givenName+" is busy. Try again in a moment."));
             return InteractionResult.SUCCESS;
@@ -609,6 +633,10 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putInt("TetherRadius", tetherRadius);
 		output.putBoolean("OathholdTempCrew", temporaryCrew);
 		if (angler != null) angler.save(output);
+		if (games != null) {
+			var address=GamesRoad.PEOPLE.get(games.index);
+			output.putInt("GamesStreet", ((address.lx()+1024)<<12)|((address.lz()+1024)<<1)|(address.ly()-1));
+		}
 		if (window != null) output.putString("FairTrade", window.name());
 		if (bench != null) output.putInt("OrderBench", bench.save());
 		if (witness != null) output.putString("FloodWitness",witness.name());
@@ -642,6 +670,8 @@ public class OathholdCitizen extends WanderingTrader {
 		for (var q : FairPitch.ROWS) {
 			if (!q.stage() && q.craft() == role && q.use().name().equals(booth)) window = q.use();
 		}
+		int gamesPost=input.getIntOr("GamesStreet",0);
+		enter(gamesPost==0?-1:GamesRoad.position((gamesPost>>>12)-1024,(gamesPost&1)+1,((gamesPost>>>1)&2047)-1024,role));
 		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
 		cast(DawnWitness.restore(input.getStringOr("FloodWitness",""),role));
 		var roster=MarketDay.read(input.getIntOr("SquareStall",0), role);

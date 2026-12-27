@@ -152,6 +152,7 @@ public final class TournamentRound {
             }
         }
         TournamentPrizes.win(p,prize);
+        RingCall.seconds(p);
     }
 
     static void dismiss(ServerPlayer p){

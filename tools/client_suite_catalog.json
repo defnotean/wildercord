@@ -1043,6 +1043,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RainflightTest"]
   },
+  "games-walk": {
+    "description": "Champions Way. Interrupt both fencers, call real crossings for both teams, follow the blue cuff, share lunch and revisit.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GamesWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
