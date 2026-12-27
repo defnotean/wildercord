@@ -22,10 +22,28 @@ class BedrockExportTest(unittest.TestCase):
         self.assertEqual(str(uuid.UUID(u1)), u1)
         self.assertNotEqual(u1, be.det_uuid("wildercord.bedrock.bp.header"))
 
+    def test_new_content_keeps_old_model_numbers_and_solid_states(self):
+        old = {"items": {"z": {"customModelData": 10000}},
+               "runes": {"a": {"customModelData": 10001}},
+               "blocks": {"q": {"solid": True, "javaCarrierState": be.note_block_state_for_index(0)},
+                          "fern": {"solid": False, "javaCarrierState": "minecraft:fern"}}}
+        slots = be.BridgeSlots(old)
+        self.assertEqual(slots.model("items", "a"), 10002)
+        self.assertEqual(slots.model("items", "z"), 10000)
+        self.assertEqual(slots.model("runes", "a"), 10001)
+        self.assertEqual(slots.note("a"), be.note_block_state_for_index(1))
+        self.assertEqual(slots.note("q"), be.note_block_state_for_index(0))
+        self.assertEqual(slots.note("a"), be.note_block_state_for_index(1))
+        old["runes"]["a"]["customModelData"] = 10000
+        with self.assertRaises(ValueError):
+            be.BridgeSlots(old)
+
     def test_export_builds_valid_console_ready_pack(self):
         root = be.repo_root()
         with tempfile.TemporaryDirectory() as tmp:
-            summary = be.build_pack(root, pathlib.Path(tmp), include_sounds=False)
+            summary = be.build_pack(root, pathlib.Path(tmp), include_sounds=False, update_bundle=False)
+            self.assertTrue(summary["mappings"].read_bytes() == summary["bundled_mappings"].read_bytes(),
+                            "Run tools/bedrock_export.py to update the bundled bridge")
             errors = be.validate_outputs(summary["rp_mcpack"], summary["mcaddon"], summary["mappings"])
             self.assertEqual(errors, [], f"Validation errors: {errors}")
 
@@ -36,6 +54,13 @@ class BedrockExportTest(unittest.TestCase):
             self.assertLess(summary["rp_mb"], 80.0)
 
             mappings = json.loads(summary["mappings"].read_text(encoding="utf-8"))
+            assets = root / "src/main/resources/assets/wildercord"
+            for path in (assets / "items").rglob("*.json"):
+                name = path.relative_to(assets / "items").with_suffix("").as_posix()
+                self.assertNotEqual(mappings["items"]["wildercord:" + name]["icon"],
+                                    "wildercord._fallback", name)
+            self.assertEqual(be.resolve_item_texture_relpath(assets, "rune_seal"), "item/placed/rune_seal")
+            self.assertEqual(be.resolve_item_texture_relpath(assets, "rune"), "item/rune/silent")
             self.assertIn("wildercord:twine_cord", mappings["items"])
             self.assertIn("wildercord:master_blade/ember", mappings["items"])
             self.assertEqual("minecraft:netherite_sword", mappings["items"]["wildercord:master_blade/ember"]["javaCarrier"])

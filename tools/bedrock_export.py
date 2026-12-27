@@ -210,6 +210,17 @@ def resolve_item_texture_relpath(assets: pathlib.Path, item_id: str) -> str | No
     if item_file.exists():
         data = read_json(item_file)
         m = data.get("model", {})
+        # Use the inventory sprite, including placed blocks with a different
+        # hand model. An item without component data gets Java's default.
+        while m.get("type") == "minecraft:select":
+            selected = m.get("fallback", {})
+            if m.get("property") == "minecraft:display_context":
+                for case in m.get("cases", []):
+                    contexts = case.get("when", [])
+                    if contexts == "gui" or isinstance(contexts, list) and "gui" in contexts:
+                        selected = case["model"]
+                        break
+            m = selected
         if m.get("type") == "minecraft:model":
             ref = m.get("model", "")
             if ref.startswith(f"{MOD_ID}:"):
@@ -312,7 +323,46 @@ def convert_lang_to_bedrock(lang: dict[str, str]) -> bytes:
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool = True) -> dict[str, Any]:
+class BridgeSlots:
+    """Keep the checked-in bridge assignments stable when a new name sorts first.
+
+    Items and runes share the custom model data namespace. Only solid
+    blocks consume note states. Reserve all previous slots before handing
+    any to new entries, even if the earlier entry is visited later.
+    """
+
+    def __init__(self, bundled: dict[str, Any]):
+        self.models = {(kind, key): value["customModelData"]
+                       for kind in ("items", "runes")
+                       for key, value in bundled.get(kind, {}).items()}
+        if len(self.models) != len(set(self.models.values())):
+            raise ValueError("Duplicate model assignment in bundled bridge")
+        self.next_model = max(self.models.values(), default=9999) + 1
+        self.notes = {key: value["javaCarrierState"]
+                      for key, value in bundled.get("blocks", {}).items() if value["solid"]}
+        taken = set(self.notes.values())
+        if len(taken) != len(self.notes):
+            raise ValueError("Duplicate solid block carrier in bundled bridge")
+        possible = (note_block_state_for_index(i) for i in range(len(NOTE_INSTRUMENTS) * 50))
+        self.available = (state for state in possible if state not in taken)
+
+    def model(self, kind: str, key: str) -> int:
+        if (kind, key) not in self.models:
+            self.models[kind, key] = self.next_model
+            self.next_model += 1
+        return self.models[kind, key]
+
+    def note(self, key: str) -> str:
+        if key not in self.notes:
+            state = next(self.available, None)
+            if state is None:
+                raise ValueError("No unused solid block carriers left")
+            self.notes[key] = state
+        return self.notes[key]
+
+
+def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool = True,
+               *, update_bundle: bool = True) -> dict[str, Any]:
     assets = root / "src" / "main" / "resources" / "assets" / MOD_ID
     version = parse_version(root)
     version_str = ".".join(str(x) for x in version)
@@ -323,7 +373,7 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
     mcaddon = out_dir / "wildercord-bedrock.mcaddon"
     mappings_out = out_dir / "wildercord-geyser-mappings.json"
     bundled_mappings = root / "src" / "main" / "resources" / "wildercord-bedrock-mappings.json"
-    bundled_mappings.parent.mkdir(parents=True, exist_ok=True)
+    slots = BridgeSlots(read_json(bundled_mappings) if bundled_mappings.is_file() else {})
 
     rp_header_uuid = det_uuid("wildercord.bedrock.rp.header")
     rp_module_uuid = det_uuid("wildercord.bedrock.rp.module")
@@ -410,7 +460,6 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
     )
 
     items_map: dict[str, dict[str, Any]] = {}
-    next_cmd = 10000
 
     for item_id in item_ids:
         safe_name = sanitize_id(item_id)
@@ -444,13 +493,12 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
             "bedrockId": bedrock_id,
             "itemModel": item_model,
             "icon": icon_key,
-            "customModelData": next_cmd,
+            "customModelData": slots.model("items", full_java),
             "displayName": display_name,
             "handheld": handheld,
             "creativeCategory": category,
             "allowOffhand": True,
         }
-        next_cmd += 1
 
         bp_item_doc = {
             "format_version": "1.21.0",
@@ -494,10 +542,9 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
                 "bedrockId": f"{MOD_ID}:{safe_rune}",
                 "itemModel": f"{MOD_ID}:{safe_rune}",
                 "icon": icon_key,
-                "customModelData": next_cmd,
+                "customModelData": slots.model("runes", rune_id),
                 "displayName": display_name,
             }
-            next_cmd += 1
 
     # 6. Blocks mappings + Bedrock blocks.json
     block_ids = sorted({p.stem for p in (assets / "blockstates").glob("*.json")} | {
@@ -506,15 +553,13 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
     blocks_map: dict[str, dict[str, Any]] = {}
     rp_blocks_json: dict[str, Any] = {"format_version": [1, 1, 0]}
 
-    solid_block_idx = 0
     for block_id in block_ids:
         safe_b = sanitize_id(block_id)
         full_b = f"{MOD_ID}:{block_id}"
         fallback_b, solid, light = guess_block_fallback(block_id)
         is_non_solid = not solid or any(k in block_id for k in NON_SOLID_BLOCK_KEYWORDS)
         if not is_non_solid:
-            carrier_state = note_block_state_for_index(solid_block_idx)
-            solid_block_idx += 1
+            carrier_state = slots.note(full_b)
         else:
             carrier_state = fallback_b
 
@@ -664,7 +709,9 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
     }
     mappings_bytes = write_json_bytes(mappings_doc)
     mappings_out.write_bytes(mappings_bytes)
-    bundled_mappings.write_bytes(mappings_bytes)
+    if update_bundle:
+        bundled_mappings.parent.mkdir(parents=True, exist_ok=True)
+        bundled_mappings.write_bytes(mappings_bytes)
 
     return {
         "rp_mcpack": rp_mcpack,

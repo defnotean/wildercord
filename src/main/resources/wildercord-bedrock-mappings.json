@@ -73,7 +73,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:archive_lectern",
       "itemModel": "wildercord:archive_lectern",
-      "icon": "wildercord.block_archive_lectern_side",
+      "icon": "wildercord.placed_archive_lectern",
       "customModelData": 10006,
       "displayName": "Archive Lectern",
       "handheld": false,
@@ -95,7 +95,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:arena_stone",
       "itemModel": "wildercord:arena_stone",
-      "icon": "wildercord.block_arena_stone_side",
+      "icon": "wildercord.placed_arena_stone",
       "customModelData": 10008,
       "displayName": "Arena Stone",
       "handheld": false,
@@ -128,7 +128,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:astral_prism",
       "itemModel": "wildercord:astral_prism",
-      "icon": "wildercord.block_astral_prism",
+      "icon": "wildercord.placed_astral_prism",
       "customModelData": 10011,
       "displayName": "Astral Alignment Prism",
       "handheld": false,
@@ -249,7 +249,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:bearers_lantern",
       "itemModel": "wildercord:bearers_lantern",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.placed_bearers_lantern",
       "customModelData": 10022,
       "displayName": "Bearer's Lantern",
       "handheld": false,
@@ -260,7 +260,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:bell_shard",
       "itemModel": "wildercord:bell_shard",
-      "icon": "wildercord.block_bell_shard",
+      "icon": "wildercord.placed_bell_shard",
       "customModelData": 10023,
       "displayName": "Bell Shard",
       "handheld": false,
@@ -359,7 +359,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:bounty_board",
       "itemModel": "wildercord:bounty_board",
-      "icon": "wildercord.block_bounty_board_side",
+      "icon": "wildercord.placed_bounty_board",
       "customModelData": 10032,
       "displayName": "Bounty Board",
       "handheld": false,
@@ -392,7 +392,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:breathing_manual",
       "itemModel": "wildercord:breathing_manual",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.breathing_manual_unknown",
       "customModelData": 10035,
       "displayName": "Breathing Manual",
       "handheld": false,
@@ -502,7 +502,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:caldera_slag_vent",
       "itemModel": "wildercord:caldera_slag_vent",
-      "icon": "wildercord.block_caldera_slag_vent",
+      "icon": "wildercord.placed_caldera_slag_vent",
       "customModelData": 10045,
       "displayName": "Caldera Slag Vent",
       "handheld": false,
@@ -513,7 +513,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:camp_pot",
       "itemModel": "wildercord:camp_pot",
-      "icon": "wildercord.block_camp_pot_side",
+      "icon": "wildercord.placed_camp_pot",
       "customModelData": 10046,
       "displayName": "Camp Pot",
       "handheld": false,
@@ -557,7 +557,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:cinder_antler",
       "itemModel": "wildercord:cinder_antler",
-      "icon": "wildercord.block_cinder_antler",
+      "icon": "wildercord.placed_cinder_antler",
       "customModelData": 10050,
       "displayName": "Cinder Antler",
       "handheld": false,
@@ -590,7 +590,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:cinder_fern",
       "itemModel": "wildercord:cinder_fern",
-      "icon": "wildercord.block_cinder_fern_2_cool",
+      "icon": "wildercord.placed_cinder_fern",
       "customModelData": 10053,
       "displayName": "Cinder Fern",
       "handheld": false,
@@ -639,6 +639,17 @@
       "displayName": "Cinnabar Panda Spawn Egg",
       "handheld": false,
       "creativeCategory": "NATURE",
+      "allowOffhand": true
+    },
+    "wildercord:cinnabar_tile": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:cinnabar_tile",
+      "itemModel": "wildercord:cinnabar_tile",
+      "icon": "wildercord.placed_cinnabar_tile",
+      "customModelData": 11115,
+      "displayName": "Cinnabar Tile",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
       "allowOffhand": true
     },
     "wildercord:cinnamon_bow": {
@@ -696,6 +707,17 @@
       "creativeCategory": "ITEMS",
       "allowOffhand": true
     },
+    "wildercord:cobalt_tile": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:cobalt_tile",
+      "itemModel": "wildercord:cobalt_tile",
+      "icon": "wildercord.placed_cobalt_tile",
+      "customModelData": 11116,
+      "displayName": "Star Map Tile",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:coffer_mimic_spawn_egg": {
       "javaCarrier": "minecraft:pig_spawn_egg",
       "bedrockId": "wildercord:coffer_mimic_spawn_egg",
@@ -711,7 +733,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:coilroot",
       "itemModel": "wildercord:coilroot",
-      "icon": "wildercord.block_coilroot",
+      "icon": "wildercord.placed_coilroot",
       "customModelData": 10064,
       "displayName": "Coilroot",
       "handheld": false,
@@ -760,6 +782,17 @@
       "displayName": "Coral-Spine Mako Spawn Egg",
       "handheld": false,
       "creativeCategory": "NATURE",
+      "allowOffhand": true
+    },
+    "wildercord:courier_satchel": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:courier_satchel",
+      "itemModel": "wildercord:courier_satchel",
+      "icon": "wildercord.courier_satchel",
+      "customModelData": 11117,
+      "displayName": "Courier's Satchel",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
       "allowOffhand": true
     },
     "wildercord:cragcleaver_ram_spawn_egg": {
@@ -821,9 +854,20 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:crucible_vent",
       "itemModel": "wildercord:crucible_vent",
-      "icon": "wildercord.block_crucible_vent",
+      "icon": "wildercord.placed_crucible_vent",
       "customModelData": 10074,
       "displayName": "Crucible Quench Vent",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:deepwater_conch": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:deepwater_conch",
+      "itemModel": "wildercord:deepwater_conch",
+      "icon": "wildercord.deepwater_conch",
+      "customModelData": 11118,
+      "displayName": "Deepwater Conch",
       "handheld": false,
       "creativeCategory": "ITEMS",
       "allowOffhand": true
@@ -997,7 +1041,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:dungeon_altar",
       "itemModel": "wildercord:dungeon_altar",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.placed_dungeon_altar",
       "customModelData": 10090,
       "displayName": "Dungeon Altar",
       "handheld": false,
@@ -1178,6 +1222,17 @@
       "displayName": "Fallen Knight Spawn Egg",
       "handheld": false,
       "creativeCategory": "NATURE",
+      "allowOffhand": true
+    },
+    "wildercord:feast_lantern": {
+      "javaCarrier": "minecraft:cooked_beef",
+      "bedrockId": "wildercord:feast_lantern",
+      "itemModel": "wildercord:feast_lantern",
+      "icon": "wildercord.feast_lantern",
+      "customModelData": 11119,
+      "displayName": "Seven Streets",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
       "allowOffhand": true
     },
     "wildercord:fetchblade": {
@@ -1382,7 +1437,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:fungal_nursery",
       "itemModel": "wildercord:fungal_nursery",
-      "icon": "wildercord.block_fungal_frame",
+      "icon": "wildercord.placed_fungal_nursery",
       "customModelData": 10125,
       "displayName": "Fungal Nursery",
       "handheld": false,
@@ -1404,7 +1459,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:fusion_altar",
       "itemModel": "wildercord:fusion_altar",
-      "icon": "wildercord.block_fusion_altar_side",
+      "icon": "wildercord.placed_fusion_altar",
       "customModelData": 10127,
       "displayName": "Fusion Altar",
       "handheld": false,
@@ -1547,7 +1602,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:glowcap",
       "itemModel": "wildercord:glowcap",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.placed_glowcap",
       "customModelData": 10140,
       "displayName": "Glowcap",
       "handheld": false,
@@ -1679,7 +1734,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:guild_request_board",
       "itemModel": "wildercord:guild_request_board",
-      "icon": "wildercord.block_guild_request_board_side",
+      "icon": "wildercord.placed_guild_request_board",
       "customModelData": 10152,
       "displayName": "Adventurer's Guild Request Board",
       "handheld": false,
@@ -1774,6 +1829,17 @@
       "creativeCategory": "NATURE",
       "allowOffhand": true
     },
+    "wildercord:jade_tile": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:jade_tile",
+      "itemModel": "wildercord:jade_tile",
+      "icon": "wildercord.placed_jade_tile",
+      "customModelData": 11120,
+      "displayName": "Jade Curl Tile",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:karakuri_sentinel_spawn_egg": {
       "javaCarrier": "minecraft:pig_spawn_egg",
       "bedrockId": "wildercord:karakuri_sentinel_spawn_egg",
@@ -1833,7 +1899,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:kiln_heartstone",
       "itemModel": "wildercord:kiln_heartstone",
-      "icon": "wildercord.block_kiln_heartstone",
+      "icon": "wildercord.placed_kiln_heartstone",
       "customModelData": 10166,
       "displayName": "Kiln Heartstone",
       "handheld": false,
@@ -1910,7 +1976,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:leybloom_cluster",
       "itemModel": "wildercord:leybloom_cluster",
-      "icon": "wildercord.block_leybloom_cluster",
+      "icon": "wildercord.placed_leybloom_cluster",
       "customModelData": 10173,
       "displayName": "Leybloom Cluster",
       "handheld": false,
@@ -1932,7 +1998,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:leyline_conduit",
       "itemModel": "wildercord:leyline_conduit",
-      "icon": "wildercord.block_leyline_conduit",
+      "icon": "wildercord.placed_leyline_conduit",
       "customModelData": 10175,
       "displayName": "Leyline Conduit",
       "handheld": false,
@@ -1987,7 +2053,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:listening_belfry",
       "itemModel": "wildercord:listening_belfry",
-      "icon": "wildercord.block_listening_belfry",
+      "icon": "wildercord.placed_listening_belfry",
       "customModelData": 10180,
       "displayName": "Listening Belfry",
       "handheld": false,
@@ -2119,7 +2185,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:manual_page",
       "itemModel": "wildercord:manual_page",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.manual_page_unknown",
       "customModelData": 10192,
       "displayName": "Manual Page",
       "handheld": false,
@@ -2379,6 +2445,17 @@
       "creativeCategory": "EQUIPMENT",
       "allowOffhand": true
     },
+    "wildercord:moonpearl_tile": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:moonpearl_tile",
+      "itemModel": "wildercord:moonpearl_tile",
+      "icon": "wildercord.placed_moonpearl_tile",
+      "customModelData": 11121,
+      "displayName": "Moonpearl Tile",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:moonreed": {
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:moonreed",
@@ -2588,6 +2665,17 @@
       "creativeCategory": "ITEMS",
       "allowOffhand": true
     },
+    "wildercord:pocket_monsoon": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:pocket_monsoon",
+      "itemModel": "wildercord:pocket_monsoon",
+      "icon": "wildercord.pocket_monsoon",
+      "customModelData": 11122,
+      "displayName": "Pocket Monsoon",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:pumpkin_porridge": {
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:pumpkin_porridge",
@@ -2614,9 +2702,526 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:rabbit_hole_portal",
       "itemModel": "wildercord:rabbit_hole_portal",
-      "icon": "wildercord.block_rabbit_hole_portal",
+      "icon": "wildercord.placed_rabbit_hole_portal",
       "customModelData": 10237,
       "displayName": "Rabbit-Hole Portal",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/antlers": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_antlers",
+      "itemModel": "wildercord:recovered/antlers",
+      "icon": "wildercord.recovered_antlers",
+      "customModelData": 11123,
+      "displayName": "Recovered Antlers",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/bell": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_bell",
+      "itemModel": "wildercord:recovered/bell",
+      "icon": "wildercord.recovered_bell",
+      "customModelData": 11124,
+      "displayName": "Recovered Bell",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/bellows": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_bellows",
+      "itemModel": "wildercord:recovered/bellows",
+      "icon": "wildercord.recovered_bellows",
+      "customModelData": 11125,
+      "displayName": "Recovered Bellows",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/boot": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_boot",
+      "itemModel": "wildercord:recovered/boot",
+      "icon": "wildercord.recovered_boot",
+      "customModelData": 11126,
+      "displayName": "Recovered Boot",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/canteen": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_canteen",
+      "itemModel": "wildercord:recovered/canteen",
+      "icon": "wildercord.recovered_canteen",
+      "customModelData": 11127,
+      "displayName": "Recovered Canteen",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/collar": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_collar",
+      "itemModel": "wildercord:recovered/collar",
+      "icon": "wildercord.recovered_collar",
+      "customModelData": 11128,
+      "displayName": "Recovered Collar",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/crescent": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_crescent",
+      "itemModel": "wildercord:recovered/crescent",
+      "icon": "wildercord.recovered_crescent",
+      "customModelData": 11129,
+      "displayName": "Recovered Crescent",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/crimson": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_crimson",
+      "itemModel": "wildercord:recovered/crimson",
+      "icon": "wildercord.recovered_crimson",
+      "customModelData": 11130,
+      "displayName": "Recovered Crimson",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/cup": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_cup",
+      "itemModel": "wildercord:recovered/cup",
+      "icon": "wildercord.recovered_cup",
+      "customModelData": 11131,
+      "displayName": "Recovered Cup",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/dawn": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_dawn",
+      "itemModel": "wildercord:recovered/dawn",
+      "icon": "wildercord.recovered_dawn",
+      "customModelData": 11132,
+      "displayName": "Recovered Dawn",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/divider": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_divider",
+      "itemModel": "wildercord:recovered/divider",
+      "icon": "wildercord.recovered_divider",
+      "customModelData": 11133,
+      "displayName": "Recovered Divider",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/dune": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_dune",
+      "itemModel": "wildercord:recovered/dune",
+      "icon": "wildercord.recovered_dune",
+      "customModelData": 11134,
+      "displayName": "Recovered Dune",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/echo": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_echo",
+      "itemModel": "wildercord:recovered/echo",
+      "icon": "wildercord.recovered_echo",
+      "customModelData": 11135,
+      "displayName": "Recovered Echo",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/eclipse": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_eclipse",
+      "itemModel": "wildercord:recovered/eclipse",
+      "icon": "wildercord.recovered_eclipse",
+      "customModelData": 11136,
+      "displayName": "Recovered Eclipse",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/ember": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_ember",
+      "itemModel": "wildercord:recovered/ember",
+      "icon": "wildercord.recovered_ember",
+      "customModelData": 11137,
+      "displayName": "Recovered Ember",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/fan": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_fan",
+      "itemModel": "wildercord:recovered/fan",
+      "icon": "wildercord.recovered_fan",
+      "customModelData": 11138,
+      "displayName": "Recovered Fan",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/fireflies": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_fireflies",
+      "itemModel": "wildercord:recovered/fireflies",
+      "icon": "wildercord.recovered_fireflies",
+      "customModelData": 11139,
+      "displayName": "Recovered Fireflies",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/flute": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_flute",
+      "itemModel": "wildercord:recovered/flute",
+      "icon": "wildercord.recovered_flute",
+      "customModelData": 11140,
+      "displayName": "Recovered Flute",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/forks": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_forks",
+      "itemModel": "wildercord:recovered/forks",
+      "icon": "wildercord.recovered_forks",
+      "customModelData": 11141,
+      "displayName": "Recovered Forks",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/gale": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_gale",
+      "itemModel": "wildercord:recovered/gale",
+      "icon": "wildercord.recovered_gale",
+      "customModelData": 11142,
+      "displayName": "Recovered Gale",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/gauntlet": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_gauntlet",
+      "itemModel": "wildercord:recovered/gauntlet",
+      "icon": "wildercord.recovered_gauntlet",
+      "customModelData": 11143,
+      "displayName": "Recovered Gauntlet",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/hollow": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_hollow",
+      "itemModel": "wildercord:recovered/hollow",
+      "icon": "wildercord.recovered_hollow",
+      "customModelData": 11144,
+      "displayName": "Recovered Hollow",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/horn": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_horn",
+      "itemModel": "wildercord:recovered/horn",
+      "icon": "wildercord.recovered_horn",
+      "customModelData": 11145,
+      "displayName": "Recovered Horn",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/hourglass": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_hourglass",
+      "itemModel": "wildercord:recovered/hourglass",
+      "icon": "wildercord.recovered_hourglass",
+      "customModelData": 11146,
+      "displayName": "Recovered Hourglass",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/iron": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_iron",
+      "itemModel": "wildercord:recovered/iron",
+      "icon": "wildercord.recovered_iron",
+      "customModelData": 11147,
+      "displayName": "Recovered Iron",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/key": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_key",
+      "itemModel": "wildercord:recovered/key",
+      "icon": "wildercord.recovered_key",
+      "customModelData": 11148,
+      "displayName": "Recovered Key",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/lantern": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_lantern",
+      "itemModel": "wildercord:recovered/lantern",
+      "icon": "wildercord.recovered_lantern",
+      "customModelData": 11149,
+      "displayName": "Recovered Lantern",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/ledger": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_ledger",
+      "itemModel": "wildercord:recovered/ledger",
+      "icon": "wildercord.recovered_ledger",
+      "customModelData": 11150,
+      "displayName": "Recovered Ledger",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/mask": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_mask",
+      "itemModel": "wildercord:recovered/mask",
+      "icon": "wildercord.recovered_mask",
+      "customModelData": 11151,
+      "displayName": "Recovered Mask",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/milepost": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_milepost",
+      "itemModel": "wildercord:recovered/milepost",
+      "icon": "wildercord.recovered_milepost",
+      "customModelData": 11152,
+      "displayName": "Recovered Milepost",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/mitt": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_mitt",
+      "itemModel": "wildercord:recovered/mitt",
+      "icon": "wildercord.recovered_mitt",
+      "customModelData": 11153,
+      "displayName": "Recovered Mitt",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/paw": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_paw",
+      "itemModel": "wildercord:recovered/paw",
+      "icon": "wildercord.recovered_paw",
+      "customModelData": 11154,
+      "displayName": "Recovered Paw",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/porcelain": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_porcelain",
+      "itemModel": "wildercord:recovered/porcelain",
+      "icon": "wildercord.recovered_porcelain",
+      "customModelData": 11155,
+      "displayName": "Recovered Porcelain",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/quill": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_quill",
+      "itemModel": "wildercord:recovered/quill",
+      "icon": "wildercord.recovered_quill",
+      "customModelData": 11156,
+      "displayName": "Recovered Quill",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/rime": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_rime",
+      "itemModel": "wildercord:recovered/rime",
+      "icon": "wildercord.recovered_rime",
+      "customModelData": 11157,
+      "displayName": "Recovered Rime",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/rods": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_rods",
+      "itemModel": "wildercord:recovered/rods",
+      "icon": "wildercord.recovered_rods",
+      "customModelData": 11158,
+      "displayName": "Recovered Rods",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/shield": {
+      "javaCarrier": "minecraft:shield",
+      "bedrockId": "wildercord:recovered_shield",
+      "itemModel": "wildercord:recovered/shield",
+      "icon": "wildercord.recovered_shield",
+      "customModelData": 11159,
+      "displayName": "Recovered Shield",
+      "handheld": true,
+      "creativeCategory": "EQUIPMENT",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/skiff": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_skiff",
+      "itemModel": "wildercord:recovered/skiff",
+      "icon": "wildercord.recovered_skiff",
+      "customModelData": 11160,
+      "displayName": "Recovered Skiff",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/spool": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_spool",
+      "itemModel": "wildercord:recovered/spool",
+      "icon": "wildercord.recovered_spool",
+      "customModelData": 11161,
+      "displayName": "Recovered Spool",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/starlit": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_starlit",
+      "itemModel": "wildercord:recovered/starlit",
+      "icon": "wildercord.recovered_starlit",
+      "customModelData": 11162,
+      "displayName": "Recovered Starlit",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/stone": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_stone",
+      "itemModel": "wildercord:recovered/stone",
+      "icon": "wildercord.recovered_stone",
+      "customModelData": 11163,
+      "displayName": "Recovered Stone",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/thunder": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_thunder",
+      "itemModel": "wildercord:recovered/thunder",
+      "icon": "wildercord.recovered_thunder",
+      "customModelData": 11164,
+      "displayName": "Recovered Thunder",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/tide": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_tide",
+      "itemModel": "wildercord:recovered/tide",
+      "icon": "wildercord.recovered_tide",
+      "customModelData": 11165,
+      "displayName": "Recovered Tide",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/torc": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_torc",
+      "itemModel": "wildercord:recovered/torc",
+      "icon": "wildercord.recovered_torc",
+      "customModelData": 11166,
+      "displayName": "Recovered Torc",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/venom": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_venom",
+      "itemModel": "wildercord:recovered/venom",
+      "icon": "wildercord.recovered_venom",
+      "customModelData": 11167,
+      "displayName": "Recovered Venom",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/verdant": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_verdant",
+      "itemModel": "wildercord:recovered/verdant",
+      "icon": "wildercord.recovered_verdant",
+      "customModelData": 11168,
+      "displayName": "Recovered Verdant",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:recovered/whorl": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:recovered_whorl",
+      "itemModel": "wildercord:recovered/whorl",
+      "icon": "wildercord.recovered_whorl",
+      "customModelData": 11169,
+      "displayName": "Recovered Whorl",
       "handheld": false,
       "creativeCategory": "ITEMS",
       "allowOffhand": true
@@ -2636,7 +3241,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:reed_refuge",
       "itemModel": "wildercord:reed_refuge",
-      "icon": "wildercord.block_refuge_roof",
+      "icon": "wildercord.placed_reed_refuge",
       "customModelData": 10239,
       "displayName": "Reed Refuge",
       "handheld": false,
@@ -2856,7 +3461,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:rimescale",
       "itemModel": "wildercord:rimescale",
-      "icon": "wildercord.block_rimescale",
+      "icon": "wildercord.placed_rimescale",
       "customModelData": 10259,
       "displayName": "Rimescale",
       "handheld": false,
@@ -2870,6 +3475,17 @@
       "icon": "wildercord.ritual_tablet",
       "customModelData": 10260,
       "displayName": "Ritual Tablet",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:river_carp": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:river_carp",
+      "itemModel": "wildercord:river_carp",
+      "icon": "wildercord.river_carp",
+      "customModelData": 11170,
+      "displayName": "River Carp",
       "handheld": false,
       "creativeCategory": "ITEMS",
       "allowOffhand": true
@@ -2944,7 +3560,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:rune",
       "itemModel": "wildercord:rune",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.rune_silent",
       "customModelData": 10267,
       "displayName": "Rune",
       "handheld": false,
@@ -2955,7 +3571,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:rune_seal",
       "itemModel": "wildercord:rune_seal",
-      "icon": "wildercord.block_rune_seal_arcane_lit",
+      "icon": "wildercord.placed_rune_seal",
       "customModelData": 10268,
       "displayName": "Rune Seal",
       "handheld": false,
@@ -2977,9 +3593,42 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:runic_hearth",
       "itemModel": "wildercord:runic_hearth",
-      "icon": "wildercord.block_runic_hearth_side",
+      "icon": "wildercord.placed_runic_hearth",
       "customModelData": 10270,
       "displayName": "Runic Hearth",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:rusks_bell": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:rusks_bell",
+      "itemModel": "wildercord:rusks_bell",
+      "icon": "wildercord.rusks_bell",
+      "customModelData": 11171,
+      "displayName": "Rusk's Bell",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:sacred_pig_left_nipple": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:sacred_pig_left_nipple",
+      "itemModel": "wildercord:sacred_pig_left_nipple",
+      "icon": "wildercord.sacred_pig_left_nipple",
+      "customModelData": 11172,
+      "displayName": "Sacred Pig’s Left Nipple",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:sacred_pig_map": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:sacred_pig_map",
+      "itemModel": "wildercord:sacred_pig_map",
+      "icon": "wildercord.sacred_pig_map",
+      "customModelData": 11173,
+      "displayName": "Map to the Sacred Pig",
       "handheld": false,
       "creativeCategory": "ITEMS",
       "allowOffhand": true
@@ -3054,7 +3703,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:scribing_desk",
       "itemModel": "wildercord:scribing_desk",
-      "icon": "wildercord.block_scribing_desk_front",
+      "icon": "wildercord.placed_scribing_desk",
       "customModelData": 10277,
       "displayName": "Scribing Desk",
       "handheld": false,
@@ -3120,7 +3769,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:siren_pearl_lantern",
       "itemModel": "wildercord:siren_pearl_lantern",
-      "icon": "wildercord.block_siren_pearl_cage",
+      "icon": "wildercord.placed_siren_pearl_lantern",
       "customModelData": 10283,
       "displayName": "Siren-Pearl Lantern",
       "handheld": false,
@@ -3193,6 +3842,17 @@
       "creativeCategory": "EQUIPMENT",
       "allowOffhand": true
     },
+    "wildercord:skywake_conch": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:skywake_conch",
+      "itemModel": "wildercord:skywake_conch",
+      "icon": "wildercord.skywake_conch",
+      "customModelData": 11174,
+      "displayName": "Skywake Conch",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:snapjaw_turtle_spawn_egg": {
       "javaCarrier": "minecraft:pig_spawn_egg",
       "bedrockId": "wildercord:snapjaw_turtle_spawn_egg",
@@ -3219,7 +3879,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:sovereign_altar",
       "itemModel": "wildercord:sovereign_altar",
-      "icon": "wildercord.block_sovereign_altar",
+      "icon": "wildercord.placed_sovereign_altar",
       "customModelData": 10292,
       "displayName": "Sovereign Awakening Altar",
       "handheld": false,
@@ -3479,6 +4139,17 @@
       "creativeCategory": "EQUIPMENT",
       "allowOffhand": true
     },
+    "wildercord:stormgilt_tile": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:stormgilt_tile",
+      "itemModel": "wildercord:stormgilt_tile",
+      "icon": "wildercord.placed_stormgilt_tile",
+      "customModelData": 11175,
+      "displayName": "Stormgilt Tile",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:stormglass_relic": {
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:stormglass_relic",
@@ -3501,6 +4172,28 @@
       "creativeCategory": "NATURE",
       "allowOffhand": true
     },
+    "wildercord:sun_carp": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:sun_carp",
+      "itemModel": "wildercord:sun_carp",
+      "icon": "wildercord.sun_carp",
+      "customModelData": 11176,
+      "displayName": "Sun Carp",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:sunleaf_tile": {
+      "javaCarrier": "minecraft:paper",
+      "bedrockId": "wildercord:sunleaf_tile",
+      "itemModel": "wildercord:sunleaf_tile",
+      "icon": "wildercord.placed_sunleaf_tile",
+      "customModelData": 11177,
+      "displayName": "Sunleaf Tile",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:sunwatch_meerkat_spawn_egg": {
       "javaCarrier": "minecraft:pig_spawn_egg",
       "bedrockId": "wildercord:sunwatch_meerkat_spawn_egg",
@@ -3516,7 +4209,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:survey_astrolabe",
       "itemModel": "wildercord:survey_astrolabe",
-      "icon": "wildercord.block_survey_astrolabe",
+      "icon": "wildercord.placed_survey_astrolabe",
       "customModelData": 10319,
       "displayName": "Survey Astrolabe",
       "handheld": false,
@@ -3549,7 +4242,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:technique_scroll",
       "itemModel": "wildercord:technique_scroll",
-      "icon": "wildercord._fallback",
+      "icon": "wildercord.technique_scroll_unknown",
       "customModelData": 10322,
       "displayName": "Technique Scroll",
       "handheld": false,
@@ -3703,7 +4396,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:trench_anvil",
       "itemModel": "wildercord:trench_anvil",
-      "icon": "wildercord.block_trench_anvil",
+      "icon": "wildercord.placed_trench_anvil",
       "customModelData": 10336,
       "displayName": "Trench Anvil",
       "handheld": false,
@@ -3725,7 +4418,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:trial_gate",
       "itemModel": "wildercord:trial_gate",
-      "icon": "wildercord.block_trial_gate",
+      "icon": "wildercord.placed_trial_gate",
       "customModelData": 10338,
       "displayName": "Leyline Trial Gate",
       "handheld": false,
@@ -3736,7 +4429,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:trial_treasury",
       "itemModel": "wildercord:trial_treasury",
-      "icon": "wildercord.block_trial_treasury",
+      "icon": "wildercord.placed_trial_treasury",
       "customModelData": 10339,
       "displayName": "Leyline Trial Treasury",
       "handheld": false,
@@ -3824,7 +4517,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:weavers_silk",
       "itemModel": "wildercord:weavers_silk",
-      "icon": "wildercord.block_weavers_silk",
+      "icon": "wildercord.placed_weavers_silk",
       "customModelData": 10347,
       "displayName": "Weaver's Silk",
       "handheld": false,
@@ -3835,7 +4528,7 @@
       "javaCarrier": "minecraft:paper",
       "bedrockId": "wildercord:wellstone",
       "itemModel": "wildercord:wellstone",
-      "icon": "wildercord.block_wellstone_side_active",
+      "icon": "wildercord.placed_wellstone",
       "customModelData": 10348,
       "displayName": "Wellstone",
       "handheld": false,
@@ -10175,6 +10868,20 @@
         "cross": "wildercord.block_cinder_fern_0_hot"
       }
     },
+    "wildercord:cinnabar_tile": {
+      "javaCarrierState": "minecraft:note_block[instrument=harp,note=22,powered=false]",
+      "javaFallbackBlock": "minecraft:polished_deepslate",
+      "bedrockId": "wildercord:cinnabar_tile",
+      "displayName": "Cinnabar Tile",
+      "solid": true,
+      "lightEmission": 0,
+      "defaultTexture": "wildercord.block_cinnabar_tile",
+      "textures": {
+        "side": "wildercord.block_cinnabar_tile",
+        "top": "wildercord.block_cinnabar_tile_top",
+        "bottom": "wildercord.block_cinnabar_tile_top"
+      }
+    },
     "wildercord:clockwork_control": {
       "javaCarrierState": "minecraft:note_block[instrument=harp,note=5,powered=false]",
       "javaFallbackBlock": "minecraft:polished_deepslate",
@@ -10190,6 +10897,20 @@
         "south": "wildercord.block_clockwork_control_side",
         "west": "wildercord.block_clockwork_control_side",
         "east": "wildercord.block_clockwork_control_side"
+      }
+    },
+    "wildercord:cobalt_tile": {
+      "javaCarrierState": "minecraft:note_block[instrument=harp,note=22,powered=true]",
+      "javaFallbackBlock": "minecraft:polished_deepslate",
+      "bedrockId": "wildercord:cobalt_tile",
+      "displayName": "Star Map Tile",
+      "solid": true,
+      "lightEmission": 0,
+      "defaultTexture": "wildercord.block_cobalt_tile",
+      "textures": {
+        "side": "wildercord.block_cobalt_tile",
+        "top": "wildercord.block_cobalt_tile_top",
+        "bottom": "wildercord.block_cobalt_tile_top"
       }
     },
     "wildercord:coilroot": {
@@ -10380,6 +11101,20 @@
         "all": "wildercord.block_intent_gate_2"
       }
     },
+    "wildercord:jade_tile": {
+      "javaCarrierState": "minecraft:note_block[instrument=harp,note=23,powered=false]",
+      "javaFallbackBlock": "minecraft:polished_deepslate",
+      "bedrockId": "wildercord:jade_tile",
+      "displayName": "Jade Curl Tile",
+      "solid": true,
+      "lightEmission": 0,
+      "defaultTexture": "wildercord.block_jade_tile",
+      "textures": {
+        "side": "wildercord.block_jade_tile",
+        "top": "wildercord.block_jade_tile_top",
+        "bottom": "wildercord.block_jade_tile_top"
+      }
+    },
     "wildercord:kiln_heartstone": {
       "javaCarrierState": "minecraft:note_block[instrument=harp,note=10,powered=false]",
       "javaFallbackBlock": "minecraft:magma_block",
@@ -10463,6 +11198,20 @@
       "textures": {
         "reed": "wildercord.block_marshlight_reed",
         "pearl": "wildercord.block_marshlight_pearl"
+      }
+    },
+    "wildercord:moonpearl_tile": {
+      "javaCarrierState": "minecraft:note_block[instrument=harp,note=23,powered=true]",
+      "javaFallbackBlock": "minecraft:polished_deepslate",
+      "bedrockId": "wildercord:moonpearl_tile",
+      "displayName": "Moonpearl Tile",
+      "solid": true,
+      "lightEmission": 0,
+      "defaultTexture": "wildercord.block_moonpearl_tile",
+      "textures": {
+        "side": "wildercord.block_moonpearl_tile",
+        "top": "wildercord.block_moonpearl_tile_top",
+        "bottom": "wildercord.block_moonpearl_tile_top"
       }
     },
     "wildercord:moonreed": {
@@ -10708,6 +11457,34 @@
       "textures": {
         "sand": "wildercord.block_residue_stilled_sand",
         "glow": "wildercord.block_residue_stilled_sand_glow"
+      }
+    },
+    "wildercord:stormgilt_tile": {
+      "javaCarrierState": "minecraft:note_block[instrument=harp,note=24,powered=false]",
+      "javaFallbackBlock": "minecraft:polished_deepslate",
+      "bedrockId": "wildercord:stormgilt_tile",
+      "displayName": "Stormgilt Tile",
+      "solid": true,
+      "lightEmission": 0,
+      "defaultTexture": "wildercord.block_stormgilt_tile",
+      "textures": {
+        "side": "wildercord.block_stormgilt_tile",
+        "top": "wildercord.block_stormgilt_tile_top",
+        "bottom": "wildercord.block_stormgilt_tile_top"
+      }
+    },
+    "wildercord:sunleaf_tile": {
+      "javaCarrierState": "minecraft:note_block[instrument=harp,note=24,powered=true]",
+      "javaFallbackBlock": "minecraft:polished_deepslate",
+      "bedrockId": "wildercord:sunleaf_tile",
+      "displayName": "Sunleaf Tile",
+      "solid": true,
+      "lightEmission": 0,
+      "defaultTexture": "wildercord.block_sunleaf_tile",
+      "textures": {
+        "side": "wildercord.block_sunleaf_tile",
+        "top": "wildercord.block_sunleaf_tile_top",
+        "bottom": "wildercord.block_sunleaf_tile_top"
       }
     },
     "wildercord:survey_astrolabe": {
@@ -11135,6 +11912,10 @@
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Hollow Matron"
     },
+    "wildercord:hour_coach": {
+      "javaCarrierEntity": "minecraft:zombie",
+      "displayName": "Wheel of Hours"
+    },
     "wildercord:hushwing_owlet": {
       "javaCarrierEntity": "minecraft:parrot",
       "displayName": "Hushwing Owlet"
@@ -11235,6 +12016,10 @@
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Paper Lantern Spirit"
     },
+    "wildercord:paper_launch": {
+      "javaCarrierEntity": "minecraft:zombie",
+      "displayName": "The Twenty-Eighth Name"
+    },
     "wildercord:pearl_pup": {
       "javaCarrierEntity": "minecraft:wolf",
       "displayName": "Pearl-Pup"
@@ -11242,6 +12027,10 @@
     "wildercord:pitchback_beetle": {
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Pitchback Beetle"
+    },
+    "wildercord:rainfish": {
+      "javaCarrierEntity": "minecraft:zombie",
+      "displayName": "Rainfish"
     },
     "wildercord:reed_crowned_ferryman": {
       "javaCarrierEntity": "minecraft:villager",
@@ -11299,6 +12088,10 @@
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Runic Hearth"
     },
+    "wildercord:rusk": {
+      "javaCarrierEntity": "minecraft:zombie",
+      "displayName": "Rusk"
+    },
     "wildercord:sakura_villager": {
       "javaCarrierEntity": "minecraft:villager",
       "displayName": "Sakura Villager"
@@ -11306,6 +12099,10 @@
     "wildercord:sandmaw_wyrm": {
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Sandmaw Wyrm"
+    },
+    "wildercord:sect_member": {
+      "javaCarrierEntity": "minecraft:zombie",
+      "displayName": "Sect Member"
     },
     "wildercord:shadow_hound": {
       "javaCarrierEntity": "minecraft:wolf",
@@ -11374,6 +12171,10 @@
     "wildercord:survey_astrolabe": {
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Survey Astrolabe"
+    },
+    "wildercord:swan_seat": {
+      "javaCarrierEntity": "minecraft:zombie",
+      "displayName": "Swan Seat"
     },
     "wildercord:sword_master": {
       "javaCarrierEntity": "minecraft:vindicator",
@@ -11450,6 +12251,10 @@
     "wildercord:wayfarer_keeper": {
       "javaCarrierEntity": "minecraft:villager",
       "displayName": "Wayfarer Keeper"
+    },
+    "wildercord:whale_wake": {
+      "javaCarrierEntity": "minecraft:dolphin",
+      "displayName": "Last Light"
     },
     "wildercord:white_rabbit": {
       "javaCarrierEntity": "minecraft:rabbit",
