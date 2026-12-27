@@ -1145,6 +1145,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MasqueWalkTest"]
   },
+  "raincoat": {
+    "description": "Earn Raincoat from the blue organ stop after both dances. Test speed and healing through reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RaincoatTest"]
+  },
+  "marigold": {
+    "description": "Walk all ten lights, name Marigold at the organ and check its fire protection after a hostile hit.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MarigoldTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

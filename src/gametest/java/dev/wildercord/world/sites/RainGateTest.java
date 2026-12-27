@@ -17,10 +17,15 @@ public class RainGateTest extends ANewDay {
         int z=face*639;
         place(face==1?"south":"north",-156,z-78,156,z+78,c->{
             int low=face>0?623:-637,high=low+14;
-            c.fill(-156,-5,low,156,-5,high,OathholdCanvas.STONE_BRICKS);
-            c.fill(-156,-4,low,156,-1,high,OathholdCanvas.WATER);
-            c.fill(-156,0,low,156,0,high,OathholdCanvas.AIR);
-            for(int lip:new int[]{low-1,high+1})c.fill(-156,0,lip,156,1,lip,OathholdCanvas.STONE_BRICKS);
+            // The Exchange and abbey interrupt the ring canal. Leave their
+            // squares as dry streets, including both of the coping courses.
+            for(int x=-156;x<=156;x++){
+                if(OathholdOrigin.classify(x,low)!=OathholdOrigin.Zone.OUTER_CANAL)continue;
+                c.fill(x,-5,low,x,-5,high,OathholdCanvas.STONE_BRICKS);
+                c.fill(x,-4,low,x,-1,high,OathholdCanvas.WATER);
+                c.fill(x,0,low,x,0,high,OathholdCanvas.AIR);
+                for(int lip:new int[]{low-1,high+1})c.fill(x,0,lip,x,1,lip,OathholdCanvas.STONE_BRICKS);
+            }
             OathholdOuterLandmarks.build(c);
             OathholdOuterWards.build(c);
             OathholdPopulation.build(c);

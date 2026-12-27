@@ -46,12 +46,19 @@ final class ClockChoir {
             int ink=s==0?GOLD:s<0?VERMILION:SKY;
             boolean bright=pick!=0 || (s==0?knot(bits):s==seam);
             boolean aim=stage(bits) && pick==0 && (seam==0?s!=0:knot(bits)?s==-seam:s==0);
-            d.push(-s*3,1.544,1.597);
+            // Bring all three stops forward of the lower brass rail.
+            d.push(-s*3,1.544,1.833);
+            d.push(0,0,0).tip(PI/2);
+            turn(d,16,RIM,-.356,.432,-.098,.499,-.048,.505);
+            turn(d,16,ink,-.048,.505,.018,.449,.019,0);
+            d.pop();
             if(aim || bright)glow(d);
-            halo(d,.421,.063,10);
-            d.push(0,0,.064).lean(t*(bright?.055:.014));
-            sun(d,.378,8);
-            stone(d,ink,0,0,.117,.424,.485);
+            halo(d,.476,.082,16);
+            d.push(0,0,.042).lean(t*(bright?.055:.014));
+            sun(d,.413,8);
+            d.pop();
+            d.push(0,0,.055);
+            stone(d,ink,0,0,.083,.649,.681);
             d.pop();
             if(aim){
                 d.push(0,.913+.122*sin(t*.129),0).lean(PI);

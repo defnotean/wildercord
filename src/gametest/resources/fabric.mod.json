@@ -200,6 +200,8 @@
       "dev.wildercord.world.sites.ScullFilmTest",
       "dev.wildercord.world.sites.LostOarTest",
       "dev.wildercord.world.sites.MasqueWalkTest",
+      "dev.wildercord.world.sites.RaincoatTest",
+      "dev.wildercord.world.sites.MarigoldTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
