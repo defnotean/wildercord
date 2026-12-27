@@ -129,6 +129,7 @@ final class MasqueStreet {
     }
     static CivicPlan face(){return Frame.WALL;}
     static void place(OathholdCanvas c){
+        if(c.intersects(-47,-695,47,-679))ListeningGallery.place(c);
         if(!c.intersects(-32,-675,32,-670))return;
         face().place(c,0,0,ORGAN);
         books(c);

@@ -125,7 +125,7 @@ final class ClockChoir {
         d.pop();
         d.stallLight(night);
     }
-    private static void moon(FairPaint d,double size,int s,boolean fine){
+    static void moon(FairPaint d,double size,int s,boolean fine){
         d.push(0,0,0).scale(size);
         stem(d,LIGHT,1.414,fine?9:5,.419*s,.842,0,.008,-.206*s,.796,0,.179,-.619*s,.348,0,.291,
             -.639*s,-.198,0,.322,-.384*s,-.618,0,.262,.154*s,-.856,0,.176,.683*s,-.662,0,.012);

@@ -81,4 +81,41 @@ class MasqueTest {
         }
         assertEquals(180,calls.size());
     }
+
+    @Test void aMessageInEitherDirectionAtEveryHour(){
+        var names=new java.util.HashSet<String>();
+        var keys=new java.util.HashSet<String>();
+        var plan=new java.util.HashSet<>(OathholdPopulation.sampleAllPlannedCitizens());
+        for(var r:Listener.ALL){
+            var p=r.post();
+            assertTrue(names.add(r.name()));
+            assertTrue(keys.add(EchoVoice.key(r)));
+            assertSame(r,r.other().other());
+            assertSame(r,Listener.read(r.id(),p.archetype()));
+            assertSame(r,Listener.seat(p.lx(),p.ly(),p.lz(),p.archetype()));
+            assertNull(Listener.seat(p.lx(),1,p.lz(),p.archetype()));
+            assertTrue(plan.contains(p));
+            for(int i=-1;i<=1;i++)for(int z=0;z<=2;z++){
+                assertNotNull(ListeningGallery.PLAN.at(p.lx()+i,1,p.lz()+z));
+                for(int y=2;y<=3;y++)assertNull(ListeningGallery.PLAN.at(p.lx()+i,y,p.lz()+z));
+            }
+            var book=dev.wildercord.folk.VisitorBook.EMPTY;
+            var intro=EchoVoice.menu(r,0,book);
+            assertEquals(1,intro.menu().getFirst().next());
+            int stamp=EchoVoice.menu(r,1,book).remember();
+            assertEquals(1,stamp);
+            var sent=book.with(EchoVoice.key(r),stamp);
+            assertEquals(2,EchoVoice.menu(r.other(),0,sent).menu().getFirst().next());
+            assertEquals(0,EchoVoice.menu(r.other(),2,book).remember());
+            int reply=EchoVoice.menu(r.other(),2,sent).remember();
+            assertEquals(2,reply);
+            var answered=sent.with(EchoVoice.key(r.other()),reply);
+            for(var a:java.util.List.of(r,r.other()))assertEquals(Echoes.of(a).again(),
+                EchoVoice.menu(a,0,answered).words().getString());
+        }
+        assertEquals(24,names.size());
+        assertNull(Listener.read(-1,OathholdCitizenRules.Archetype.TOWNSFOLK));
+        for(int x=-5;x<=5;x++)for(int z=-698;z<=-679;z++)for(int y=0;y<5;y++)
+            assertNull(ListeningGallery.PLAN.at(x,y,z),"main approach");
+    }
 }

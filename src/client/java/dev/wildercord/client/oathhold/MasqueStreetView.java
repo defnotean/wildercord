@@ -41,10 +41,13 @@ final class MasqueStreetView {
         for(int s:north?CENTRE:SIDE){
             var mark=north?center.above(4):SilkRoad.mark(h,s,2);
             if(!level.hasChunkAt(mark) || !level.getBlockState(mark).is(Blocks.SEA_LANTERN))continue;
-            double a=x+42*s,w=north?34:31;
+            double a=x+42*s,w=north?36:31;
             double length=eye.distanceToSqr(a,y+6,z);
-            if(length>152*152 || !cam.cullFrustum.isVisible(new AABB(a-w,y,z-12,a+w,y+22,z+12)))continue;
+            if(length>152*152 || !cam.cullFrustum.isVisible(new AABB(a-w,y,z-(north?27:12),a+w,y+22,z+12)))continue;
             boolean fine=length<49*49;
+            var notes=north?MessengerLoft.gather(mc,h,t):null;
+            boolean loft=north && level.hasChunkAt(h.offset(7,11,-694)) &&
+                level.getBlockState(h.offset(7,11,-694)).is(Blocks.OCHRE_FROGLIGHT);
             var group=north?null:MasqueTrain.take(mc,h,s,f);
             var stack=c.poseStack();
             stack.pushPose();
@@ -56,6 +59,7 @@ final class MasqueStreetView {
                     d.push(0,0,0).yaw(PI);
                     ClockChoir.play(d,t,day,bits,fine,night);
                     d.pop();
+                    if(loft)MessengerLoft.draw(d,t,notes,fine,night);
                 }else{
                     street(d,s,t,bits,fine,night);
                     group.march(d,t,fine);

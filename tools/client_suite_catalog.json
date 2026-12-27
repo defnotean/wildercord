@@ -1175,6 +1175,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.EastWardTest"]
   },
+  "echo-walk": {
+    "description": "Walk the listeners' terraces, carry a message, watch the bird and reopen the save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EchoWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

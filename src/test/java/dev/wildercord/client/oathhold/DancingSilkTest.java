@@ -55,4 +55,17 @@ class DancingSilkTest {
             }
         }
     }
+
+    @Test void paperWingAndGarlands(){
+        var n=new Count();
+        var d=new FairPaint(new PoseStack().last(),n,true);
+        var origin=d.pos(1,2,3);
+        for(boolean fine:new boolean[]{false,true})for(int t:new int[]{0,72,149,187,205}){
+            n.vertices=0;
+            MessengerLoft.draw(d,t,java.util.List.of(2L,24L),fine,t%2==1);
+            assertEquals(origin,d.pos(1,2,3));
+            assertEquals(0,n.vertices%4);
+            assertTrue(n.vertices>3200 && n.vertices<95000,"loft "+n.vertices);
+        }
+    }
 }
