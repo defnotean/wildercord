@@ -104,6 +104,10 @@ public class LastPassengerTest extends FairWalk {
         }
         expect(CALLED);
         server(()->user().setGameMode(GameType.SPECTATOR));
+        show();
+    }
+
+    protected void show(){
         shot("rise",0,5,18,0,20,-7);
         shot("breathe",-6,11,25,0,28,-4);
         client.waitTicks(43);

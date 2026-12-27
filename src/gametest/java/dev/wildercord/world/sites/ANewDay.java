@@ -27,7 +27,7 @@ import static dev.wildercord.world.sites.oathhold.Daybreak.*;
 
 /** Use the public road and normal interaction callbacks of each
  * district. Travel between districts is by camera transfer. */
-abstract class ANewDay extends FleetWalk {
+abstract class ANewDay extends StreetFilm {
     @Override protected int delay(boolean first){return first?78:17;}
     @Override protected int distance(){return 9;}
     @Override protected int fieldOfView(){return 58;}
