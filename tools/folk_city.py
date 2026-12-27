@@ -564,7 +564,6 @@ def shoremist(p,tool):
         a.path(L,[(X*s,16.73,-3.21),(X*s,19,-3.21),((X+1)*s,19.67,-3.21),
                  ((X+1)*s,21.56,-3.21)],.57)
         for j in range(2):a.box(W,(X-.64+j*.84)*s,18.48+j*1.84,-3.17,.67,2.1,.57,rz=34*s)
-        p.skirt.hoop('mist',s*3,8.44,-4.95,1.76,.67,.39,9,start=25,stop=217)
     knot(p.trim,2.18,14.01,-4.63,U,.87)
     for j in range(-4,5):
         tool.box(H,X,Y+3,-1.28,.55,6.29,.64,rz=j*14,pivot=(X,Y,-1.28))
@@ -594,7 +593,6 @@ def coastguard(p,tool):
                                      5.87+j*.86,1.13,2.67,13)
         for j in range(3):
             p.pack.box(C if j==1 else L,9.66*s,17.79+j*1.79,4.77,3.36,1.87,3.24)
-        p.skirt.box(M,s*2.53,9.67,-4.28,.55,6.28,.54,rz=-6*s)
     tool.box(M,X,Y-.99,-.95,.59,3.18,.66)
     tool.box(G,X,Y-2.56,-.91,7.94,.62,.65)
     for s in S:
@@ -624,8 +622,6 @@ def nightdiver(p,tool):
         a.box(B,X*s,18.53,-3.31,.59,5.51,.37,rz=18*s)
         for j in range(2):
             flower(a,(X+1.09-j*1.61)*s,17.62+j*2.64,-3.36,.73,L)
-            p.skirt.box('straw',s*(2.06+1.33*j),9.56+j*1.21,-4.71,.61,2.7,.45,rz=40*s)
-    p.skirt.box('straw',0,9.48,-4.75,4.56,2.01,.5)
     for j in range(2):
         a=p.arms[1]
         x=X+1.07*j
@@ -647,6 +643,85 @@ def nightdiver(p,tool):
     a.box(C,-3,18.63,7.68,7.47,3.34,4.04)
     lantern(tool,X,Y,-.57,'bait',wood='gold')
     p.motion.append(('bait',(14,6,5),.12))
+
+
+def embroidery(p,v):
+    """The four original hems are painted on a 26 by 18 loom. Use
+    the same palette indices as the threads in the sleeve and sash."""
+    mat=(B,'blue',U,U)[v]
+    sea=[['.']*26 for _ in range(18)]
+    def stitch(x,y,rows):
+        for j,row in enumerate(rows):
+            for i,k in enumerate(row):
+                if k!='.' and 0<=y+j<18 and 0<=x+i<26:sea[y+j][x+i]=k
+    if v==0:
+        stitch(2,2,(
+            '.........ff...........',
+            '........fwf...........',
+            '.......wwww.......ff..',
+            '....fffffffffff..ff...',
+            '..fffffhhhhhfffffff...',
+            '.fffXffffffffffwwf....',
+            'ffffffhffffffffffff...',
+            '..wwwwhhwwwww....fff..',
+            '....hhhhhhh........ff.',
+            '........hh............'))
+    elif v==1:
+        stitch(2,1,(
+            '.........ffffffff....',
+            '......ffffwwwwwfff...',
+            '....fffwwww...fff.f..',
+            '...ffww...ww..ff..ff.',
+            '..ffw...bb.ww.....f..',
+            '..fw...bb...w........',
+            '.ff...bb....w...ff...',
+            '.fw..b....f......ff..',
+            'ff..b..fffff......ff.',
+            'f..bb.ff...fff.....f.',
+            'f..b.ff..b...ff..ff..',
+            '...b.f..bb....fff....',
+            '..bb....b............'))
+        for i in (1,4,22):stitch(i,2+i%4,('f',))
+    elif v==2:
+        for k in (2,21):
+            for i in range(18):stitch(k,i,('h',))
+        stitch(9,2,(
+            '...hh...',
+            '..h..h..',
+            '..h..h..',
+            'hhffffhh',
+            '...hh...',
+            '...hh...',
+            'f..hh..f',
+            'hh.hh.hh',
+            '.hffffh.',
+            '...hh...'))
+    else:
+        stitch(2,2,(
+            '....ff..........ff....',
+            '..fff............fff..',
+            '.ff....f......f....ff.',
+            '.ff...ff......ff...ff.',
+            '..ffff..f....f..ffff..',
+            '....f..ffffffff..f....',
+            '....ffffffffffffff....',
+            '.fff..fffffffffff.fff.',
+            'f...ff.wwwwwwww.ff...f',
+            '...f....ff..ff....f...',
+            '..f....f......f....f..'))
+    for k in (-6,7,20):
+        stitch(k,12 if v==0 or v==3 else 13,(
+            '...ffff........',
+            '..ff..ff.....ff',
+            '.ff.ww.ff..wff.',
+            'ff.wwww.fffff..',
+            'f.wbbbbwwwww..b',
+            'wwwbbbbbbbbbwww'))
+    inks={'h':('straw',2),'X':(I,0),'f':(L,3),'w':('mist',2),'b':('sea',2)}
+    p.rig.texture('apron',26,18,lambda x,y:inks.get(sea[y][x]))
+    low=(5,5.39,5.66,5.94)[v]
+    p.skirt.box(mat,0,(low+13.03)/2,-4.22,(11.13,10.54,10.09,11.29)[v],13.03-low,.38,
+                rx=-4,north='apron')
 
 
 def cargo(a,v):
@@ -711,6 +786,7 @@ def sailor(v=0):
     (dockhand,shoremist,coastguard,nightdiver)[v](p,tool)
     a=p.grip[-1].joint('cod',-X,Y-.3,-1.06)
     cargo(a,v)
+    embroidery(p,v)
     p.motion.append(('cod',((9,13,5),(6,18,9),(3,4,4),(8,14,12))[v],.23+v*.13))
     m=Motion(p,(hold(11,39,1,out=18),hold(26,54,-4,out=19),hold(7,42,3,out=11),hold(16,33,1,out=25))[v],
              (hold(14,62,-3,out=27),hold(7,28,3,out=19),hold(18,35,2,out=18),hold(19,71,3,out=27))[v],
