@@ -23,7 +23,7 @@ public final class RainflightTest extends FirstRainJourneyTest {
     private final AtomicReference<Exception> failure=new AtomicReference<>();
     @Override protected int distance(){return 10;}
     @Override protected boolean testing(){return false;}
-    @Override protected int fieldOfView(){return 78;}
+    @Override protected int fieldOfView(){return 70;}
     @Override protected void prep(){
         x=KOI.x;z=KOI.z;
         place("high_water",x-98,z-93,X+42,Z+42,c->{
@@ -73,8 +73,8 @@ public final class RainflightTest extends FirstRainJourneyTest {
                 // over the traveller's shoulder on the return leg.
                 float orbit=(float)Math.clamp((age-3)/222.,0.,1.);
                 orbit=orbit*orbit*(3-2*orbit);
-                yaw=bearing(q)+180+151*(1-orbit);
-                tilt=14+6*(float)sin(orbit*PI);
+                yaw=bearing(q)+180+125*(1-orbit);
+                tilt=-7+21*orbit;
             }
             if(!back && q>=321)tilt+=7;
             if(look.horizontalDistance()>.2){

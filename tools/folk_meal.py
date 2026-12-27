@@ -17,6 +17,34 @@ def company(p):
         for j,name in enumerate(('arm','fore','grip')):
             line(a,name+'_'+hands[s],{t:facing(s,h)[j] for t,h in keys.items()})
 
+    if p.role=='dawn_tam':
+        # A straddled perch in the aft basket. Look out over the wing,
+        # brace the brim in the slipstream, then wave with both hands.
+        a=p.rig.clip('homeward',436/20,False)
+        line(a,'head',{0:(8,26,2),18:(17,33,-5),43:(12,28,6),65:(17,34,-2),94:(14,35,3),
+             128:(5,18,7),146:(-9,6,5),188:(9,-9,-6),226:(-7,-19,6),261:(12,17,-2),
+             282:(19,8,4),298:(11,-13,5),308:(8,15,-3),340:(6,26,1),
+             358:(17,-9,-6),392:(11,17,4),412:(8,-8,4),436:(3,10,1)})
+        line(a,'body',{0:(-5,11,1),20:(7,19,-7),50:(3,23,-4),82:(8,19,-9),119:(-3,12,-3),
+             159:(-8,6,4),190:(-5,-2,2),237:(-4,4,-1),272:(2,-3,5),296:(6,0,3),
+             313:(10,7,-4),356:(-1,-5,6),398:(8,7,-4),436:(-2,3,1)})
+        for s in (-1,1):
+            line(a,'leg_'+hands[s],{0:(38,-12*s,34*s),78:(43,-11*s,38*s),176:(37,-12*s,34*s),
+                  284:(46,-14*s,35*s),396:(39,-18*s,31*s),436:(36,-11*s,32*s)})
+            clutch=hold(131,45,14,out=17,reach=6)
+            brace=hold(18,26,16,out=32)
+            motion={0:brace,35:hold(26,42,18,out=29),80:brace,112:hold(45,28,31,out=24),
+                    144:clutch if s==1 else brace,199:clutch if s==1 else hold(27,35,17,out=28),
+                    245:clutch if s==1 else brace,276:hold(56,42,21,out=34),294:brace}
+            for i in range(10):
+                motion[307+i*11+(4 if s==1 else 0)]=hold(3,12,0,out=109 if i%2==0 else 141)
+            motion[428]=brace
+            arm(a,s,motion)
+        line(a,'blink',{t+q:(0,-1.31,-1.12) if q==2 else (0,0,0)
+                        for t in (32,102,170,245,331,387) for q in (0,2,4)},True)
+        line(a,'mouth',{t+q:(0,-v,-v*.76) for t in (7,26,45,66,138,161,209,258,302,328,352,398)
+                        for q,v in ((0,0),(4,.49),(8,.18),(11,0))},True)
+
     a=p.rig.clip('supper',366/20,False)
     line(a,'head',{0:(2,8,0),36:(-3,-14,5),69:(4,17*amt,-6),91:(-11,8,1),119:(-13,7,3),
                    132:(-5,5,-2),142:(-2,3,-4),151:(3,6,-4),164:(-7,0,1),179:(1,5,-1),
