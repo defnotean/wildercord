@@ -82,6 +82,16 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### Three circles
+
+At the western arena, look for the painted carp. Follow the red one to the west rail or the blue one to the east. Each school sends one fighter. Six people in the stands have come for that particular person. Ask one of them to point out their favourite and watch for the little sparks.
+
+Talk to the fighter with an empty hand. Hear their story, then ask to be their second. Tell them to lead or wait for the reply. They'll tell you where to watch and when they're due. Your advice carries more weight if you know someone at their school. All six supporters also have a piece of the fighter's story. Look for two on each tier under the same emblem. Once you've heard all six, ask the fighter for their side. Knowing everyone in the gallery gives your advice another small boost. You can change your advice or leave their corner.
+
+Two touches win a bout. Watch for the first time steel meets steel. Face **your fighter** and tap crouch to bow just as you hear the clash. They'll hear you once per bout and take the touch. Holding crouch in advance won't work. If both corners call, they cancel out. Look for the circle's name above a gate. Each pearl that lights up is one touch.
+
+Stay by the sand for the decision and go back to the winner for their colours. Each of the sixteen banners is yours to hang or copy onto a shield. The last comes with 512 experience points. You can leave a banner with the fighter and return for it later. If the herald calls a player into the ring, all three circles clear for the challenge.
+
 ### Seven voyages
 
 Walk east from the Admiralty. Three loading piers reach out between the ships. The north entrance has a blue glass roof, the middle one carries a brass star, and the south one hangs orange and cream sails over the road. Ask a porter about the load or use **`/adventurer cargo`** to check your book.
