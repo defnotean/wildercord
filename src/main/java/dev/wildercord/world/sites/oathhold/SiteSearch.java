@@ -27,7 +27,12 @@ final class SiteSearch {
         this.structure=structure;this.order=order;
     }
     static SiteSearch begin(ServerLevel level,BlockPos from,String id){
-        var key=ResourceKey.create(Registries.STRUCTURE,Wildercord.id(id));
+        return begin(level,from,ResourceKey.create(Registries.STRUCTURE,Wildercord.id(id)));
+    }
+
+    long nextDistance(){return finished()?Long.MAX_VALUE:order.get(index).distance;}
+
+    static SiteSearch begin(ServerLevel level,BlockPos from,ResourceKey<Structure> key){
         var entry=level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(key).orElse(null);
         if(entry==null || !level.structureManager().shouldGenerateStructures())return null;
         var state=level.getChunkSource().getGeneratorState();

@@ -35,8 +35,15 @@ public final class CanalWalkTest extends OathholdWalk {
         }
         check(at(0,1,182).is(WATER),"fountain");
         for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
-            for(int y=1;y<=5;y++){
-                check(at(dir.getStepX()*5,y,176+dir.getStepZ()*5).is(WATER),"dry spout "+dir+" y"+y);
+            int x=dir.getStepX()*5,z=176+dir.getStepZ()*5;
+            for(int y=1;y<=5;y++)check(at(x,y,z).is(WATER),"dry spout "+dir+" y"+y);
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL){
+                for(int y:new int[]{2,3,5}){
+                    var tile=BlockPos.containing(pos(x+d.getStepX(),y,z+d.getStepZ()));
+                    var guard=level.getBlockState(tile);
+                    check(guard.isCollisionShapeFullBlock(level,tile) && guard.getFluidState().isEmpty(),
+                        "open guard at "+tile);
+                }
             }
         }
     }
@@ -92,6 +99,7 @@ public final class CanalWalkTest extends OathholdWalk {
         view("streams",2,3,188,-1,4,176);
         view("board",-9,4,161,-13,4,166);
         view("landing",-15,3,175,-6,3,176);
+        view("collar",-12,4.376,180,-5,3.936,176);
         view("baker",-15,3,181,-21,3,177);
         view("plaza",31,28,209,0,9,174);
         view("north",3,18,135,0,23,176);

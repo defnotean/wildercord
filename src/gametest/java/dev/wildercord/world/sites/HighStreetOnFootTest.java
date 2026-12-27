@@ -10,6 +10,25 @@ import net.minecraft.world.phys.Vec3;
  * A single arrival in a fresh city. No town fixtures, speed potion,
  * forced chunks, flying, detours or further teleports. */
 public final class HighStreetOnFootTest extends WalkingVisitor {
+    private final Set<java.util.UUID> atWork=new java.util.HashSet<>();
+
+    private void gallery(net.minecraft.server.level.ServerLevel level){
+        var box=new net.minecraft.world.phys.AABB(x-19,y+65,z+536,x+20,y+78,z+568);
+        var scholars=level.getEntitiesOfClass(dev.wildercord.world.sites.oathhold.OathholdCitizen.class,
+            box,c->{
+                var p=c.workplace();
+                return Math.abs(p.getX()-x)==2 && p.getY()==y+70 && p.getZ()==z+548;
+            });
+        check(scholars.size()==2,"exchange scholars "+scholars.size());
+        for(var person:scholars){
+            atWork.add(person.getUUID());
+            check(person.isAlive() && person.getHealth()==person.getMaxHealth() && person.getTicksFrozen()==0,
+                "scholar "+person+" health "+person.getHealth()+" frozen "+person.getTicksFrozen()+
+                " last damage "+person.getLastDamageSource());
+        }
+        check(atWork.size()==2,"scholar replaced");
+    }
+
     @Override String route(){return "CLOCK WALK";}
     @Override public void runTest(ClientGameTestContext c){
         client=c;
@@ -31,12 +50,14 @@ public final class HighStreetOnFootTest extends WalkingVisitor {
             c.waitTicks(123);
             previous=c.computeOnClient(mc->mc.player.position());
             shot("road_531");
+            host.runOnServer(s->gallery(s.overworld()));
             for(int i=0;i<5;i++){
                 int v=528-i*48;
                 walk("crossing"+i,.5,v+.5,-6);
                 shot("road_"+v);
                 walk("shops"+i,.5,v-16.5,-3);
                 shot("road_"+(v-17));
+                if(i<2)host.runOnServer(s->gallery(s.overworld()));
                 walk("arch"+i,.5,v-33.5,-5);
                 shot("road_"+(v-34));
             }

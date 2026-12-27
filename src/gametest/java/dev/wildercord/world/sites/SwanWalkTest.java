@@ -84,6 +84,13 @@ public class SwanWalkTest extends ANewDay {
         view("ropewalk",490,2.855,-76,486,4,-64);
         view("glass",490,5.772,-58,490,9,-12);
         view("garden",490,14.886,-41,490,17,32);
+        view("maker",489,3.393,42,484,2,44);
+        server(()->{
+            check(at(484,1,44).isAir() && at(484,2,44).isAir(),"occupied cart post");
+            var cart=new BlockPos(484,170,44);
+            check(level.getEntitiesOfClass(OathholdCitizen.class,new AABB(cart).inflate(32),
+                c->c.isAlive() && c.workplace().equals(cart)).size()==1,"missing Swan cart maker");
+        });
         view("marlin",490,3.262,52,488,11,95);
         view("south",490,2.641,93,490,13,131);
         view("opposite",492,2.973,124,488,11,86);

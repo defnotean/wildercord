@@ -318,6 +318,10 @@ final class Promenade {
     }
 
     static void sea(Stonework p){
+        // The maker at the southern Swan cart stands at street level.
+        // The edge of the boulevard runs through the back of this stall.
+        p.put(-44,1,-6,AIR);
+        p.put(-44,0,-6,PALE);
         for(int s:SIDES){
             for(int u:new int[]{15,38})tree(p,s*u,-1,false,false);
             for(int i=22;i<=29;i++){

@@ -76,6 +76,15 @@ class SwanLineTest {
             for(int n=0;n<=2;n++)assertNull(p.at(x,y+n,z),a+" + "+n);
         }
         assertEquals(80,seen.size());
+        // The boulevard is drawn over the street after the Swan Line.
+        var curb=Boulevards.plan(GateRoad.EAST);
+        for(var a:SwanFolk.POSTS){
+            if(Math.abs(a.lz())>46)continue;
+            for(int y=a.ly();y<a.ly()+2;y++){
+                var b=curb.at(a.lx(),y,a.lz());
+                assertTrue(b==null || b.isAir(),"hidden behind curb "+a);
+            }
+        }
     }
 
     @Test void theMissingLengthNeedsTwoWitnessesAndAPairOfAdjacentStamps(){

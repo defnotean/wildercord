@@ -30,7 +30,7 @@ public final class ShipyardWalkTest extends FleetWalk {
             far=Math.max(far,path.steps(a.lx(),a.ly()-1,a.lz()));
             people++;
         }
-        check(people==37,"crew plan "+people);
+        check(people==46,"crew plan "+people);
         var box=new AABB(pos(588,0,210),pos(788,23,262));
         int count=level.getEntitiesOfClass(OathholdCitizen.class,box).size();
         check(count>=people,"crew count "+count);

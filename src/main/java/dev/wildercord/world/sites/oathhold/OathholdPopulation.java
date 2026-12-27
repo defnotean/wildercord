@@ -95,7 +95,7 @@ public final class OathholdPopulation {
 			new PlannedSpawn(148, 1, 86, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 10, -90.0F),
 
 			// Fountain Plaza
-			new PlannedSpawn(-6, 2, 176, OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST, 6, 90.0F),
+			new PlannedSpawn(-7, 2, 176, OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST, 6, 90.0F),
 			new PlannedSpawn(-4, 1, 196, OathholdCitizenRules.Archetype.TOWNSFOLK, 10, 0.0F),
 			new PlannedSpawn(4, 1, 164, OathholdCitizenRules.Archetype.TOWNSFOLK, 10, 180.0F),
 			new PlannedSpawn(-10, 1, 172, OathholdCitizenRules.Archetype.STREET_SWEEPER, 10, 90.0F),
@@ -151,8 +151,8 @@ public final class OathholdPopulation {
 			new PlannedSpawn(0, ay + 1, -68, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 8, 0.0F),
 			new PlannedSpawn(-8, ay + 1, -58, OathholdCitizenRules.Archetype.STREET_SWEEPER, 8, 90.0F),
 			new PlannedSpawn(8, ay + 1, -58, OathholdCitizenRules.Archetype.NOBLE_PATRON, 8, -90.0F),
-			new PlannedSpawn(-34, ay + 1, -56, OathholdCitizenRules.Archetype.ALCHEMIST_HERBALIST, 8, 0.0F),
-			new PlannedSpawn(34, ay + 1, -56, OathholdCitizenRules.Archetype.NOBLE_PATRON, 8, 0.0F),
+			new PlannedSpawn(-35, ay + 1, -57, OathholdCitizenRules.Archetype.ALCHEMIST_HERBALIST, 8, 0.0F),
+			new PlannedSpawn(35, ay + 1, -57, OathholdCitizenRules.Archetype.NOBLE_PATRON, 8, 0.0F),
 			new PlannedSpawn(76, ay + 1, -118, OathholdCitizenRules.Archetype.SCHOLAR_SCRIBE, 8, 0.0F),
 			new PlannedSpawn(84, ay + 1, -130, OathholdCitizenRules.Archetype.SCHOLAR_SCRIBE, 8, 180.0F),
 			new PlannedSpawn(74, ay + 1, -66, OathholdCitizenRules.Archetype.ALCHEMIST_HERBALIST, 8, 90.0F),
@@ -160,7 +160,7 @@ public final class OathholdPopulation {
 			new PlannedSpawn(146, ay + 1, -175, OathholdCitizenRules.Archetype.PRIEST_CLERIC, 6, 0.0F),
 			new PlannedSpawn(154, ay + 1, -114, OathholdCitizenRules.Archetype.PRIEST_CLERIC, 6, 180.0F),
 			new PlannedSpawn(148, ay + 1, -124, OathholdCitizenRules.Archetype.NOBLE_PATRON, 8, 180.0F),
-			new PlannedSpawn(-118, ay + 1, -124, OathholdCitizenRules.Archetype.BLACKSMITH, 8, 0.0F),
+			new PlannedSpawn(-119, ay + 1, -125, OathholdCitizenRules.Archetype.BLACKSMITH, 8, 0.0F),
 			new PlannedSpawn(-142, ay + 1, -124, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 8, 90.0F),
 			new PlannedSpawn(-84, ay + 1, -60, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 8, 0.0F),
 
@@ -593,6 +593,12 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
+        if(minX<=946 && maxX>=922 && ((minZ<=100 && maxZ>=23) || (minZ<=-23 && maxZ>=-100))){
+            for(var hand:BellCrew.ALL){
+                var p=hand.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

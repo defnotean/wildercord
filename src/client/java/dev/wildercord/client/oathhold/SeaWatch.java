@@ -26,7 +26,11 @@ public final class SeaWatch {
         var level=mc.level;
         if(mc.player==null || level==null || level.dimension()!=Level.OVERWORLD)return;
         var bill=Playbill.watching(mc.player);
+        boolean night=Playbill.night(level.getOverworldClockTime());
+        double now=(double)level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        InnerRoads.follow(context,mc,bill==null?null:bill.origin(),BLANK,now,night);
         if(bill==null)return;
+        InnerRoads.street(context,mc,bill.origin(),BLANK,now,night);
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var o=bill.origin();
@@ -37,7 +41,6 @@ public final class SeaWatch {
         var cushion=o.offset(923,2,4);
         boolean home=!dev.wildercord.pet.RuskBond.onRoad(mc.player);
         boolean dog=level.hasChunkAt(cushion) && level.getBlockState(cushion).is(Blocks.CHISELED_QUARTZ_BLOCK);
-        boolean night=Playbill.night(level.getOverworldClockTime());
         for(int i=0;i<2;i++){
             boolean hall=i==0;
             var mark=hall?o.offset(766,23,0):o.offset(920,7,-7);

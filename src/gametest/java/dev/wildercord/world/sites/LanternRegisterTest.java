@@ -54,15 +54,73 @@ public class LanternRegisterTest extends ANewDay {
         check(client.computeOnClient(mc->mc.gui.screen() instanceof RegisterScreen w &&
             w.selection()==i && w.face()==f),"page "+i+" "+f);
     }
-    private void stage(){
-        server(()->user().setGameMode(GameType.SPECTATOR));
-        place("lights",-60,109,60,241,c->{
-            OathholdInnerCore.build(c);
-            OathholdFortifications.build(c);
-            OathholdPopulation.build(c);
-        });
+    private static final String[] MAKERS={"Osric River","Nesi Kelp"};
+    private final java.util.Map<String,java.util.UUID> introduced=new java.util.HashMap<>();
+
+    private OathholdCitizen only(String key,BlockPos home){
+        var residents=level.getEntitiesOfClass(OathholdCitizen.class,
+            new net.minecraft.world.phys.AABB(home).inflate(24,6,24),
+            p->p.workplace().equals(home) && p.isAlive());
+        check(residents.size()==1,key+" at "+home+" found "+residents.size());
+        var c=residents.getFirst();
+        var prior=introduced.putIfAbsent(key,c.getUUID());
+        check(prior==null || prior.equals(c.getUUID()),"second "+key);
+        check(c.getAirSupply()==c.getMaxAirSupply() && c.getHealth()==c.getMaxHealth(),key+" in danger");
+        return c;
+    }
+    private void squareCrew(){
+        only("sweeper",BASE.offset(-10,1,172));
+        only("receptionist",BASE.offset(-7,2,176));
+    }
+
+    // The two eleven-block deliveries used to lose the far end of their
+    // paving at the edge of the fixture. Watch both round trips and verify
+    // identity again on the far side of the harbour visit.
+    private void makers(boolean first){
+        view(first?"market":"homecoming",-69,4.12,122,-68,2,116);
+        loaded(-74,0,117);
+        OathholdCitizen[] a=new OathholdCitizen[2];
         server(()->{
-            OathholdLaw.registerCityNow(level,0,169,0);
+            for(int i=0;i<2;i++){
+                a[i]=only(MAKERS[i],BASE.offset(-63-i,1,117-5*i));
+                check(a[i].wingMaker()!=null && MAKERS[i].equals(a[i].wingMaker().name()),"trade "+i);
+            }
+        });
+        if(!first)return;
+        int[] trip={0,0};
+        world.getServer().waitFor(s->{
+            for(int i=0;i<2;i++){
+                var c=a[i];
+                check(c.isAlive() && Math.abs(c.getY()-170)<.2,"lost "+MAKERS[i]+" "+c.position());
+                double fromHome=(-62.5-i)-c.getX();
+                if(trip[i]==0 && fromHome>10.7)trip[i]=1;
+                if(trip[i]==1 && fromHome<.3)trip[i]=2;
+            }
+            return trip[0]==2 && trip[1]==2;
+        },1075);
+        System.out.println("WINDOWS Osric and Nesi reached the far benches and returned on foot");
+    }
+
+    private void stage(boolean first){
+        server(()->user().setGameMode(GameType.SPECTATOR));
+        if(first){
+            place("lights",-80,96,63,255,c->{
+                OathholdInnerCore.build(c);
+                OathholdFortifications.build(c);
+                // Include the next chunk of Market Road as a destination.
+                if(c.clipMinLx()>=-64)OathholdPopulation.build(c);
+            });
+            server(()->OathholdLaw.registerCityNow(level,0,169,0));
+        }else{
+            // Revisit the same square. Rebuilding it here doubles the crew.
+            square("lights",1);
+        }
+        time(2320);
+        makers(first);
+        view(first?"bearing":"evening",.5,3.013,202,0,9,176);
+        loaded(0,1,186);
+        server(()->{
+            squareCrew();
             check(at(0,1,186).is(GOLD_BLOCK) && at(0,0,186).is(SEA_LANTERN),"desk");
             var road=new CityFootpath(level,169,-20,149,20,211).from(0,0,210);
             road.steps(0,0,187);
@@ -73,9 +131,6 @@ public class LanternRegisterTest extends ANewDay {
             user().getInventory().clearContent();
             user().getInventory().setSelectedSlot(8);
         });
-        time(2320);
-        view("bearing",.5,3.013,202,0,9,176);
-        loaded(0,1,186);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,100);
         stand();
     }
@@ -230,10 +285,12 @@ public class LanternRegisterTest extends ANewDay {
     }
 
     @Override protected void record(){
-        stage();
+        stage(true);
         welcome();
-        stage();
+        stage(false);
         release();
+        server(this::squareCrew);
+        System.out.println("WINDOWS four original workers, one per post after the harbour visit");
     }
 
     @Override protected void afterClose(TestWorldSave save){

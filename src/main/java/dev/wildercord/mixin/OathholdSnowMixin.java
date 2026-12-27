@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Cold-biome worldgen snow and surface ice stay out of Oathhold's 2,048x2,048 metropolis footprint. */
+/** Finish the sand, then keep city rooftops and waterways clear of snow and ice. */
 @Mixin(SnowAndFreezeFeature.class)
 abstract class OathholdSnowMixin {
 	@Inject(method = "place", at = @At("HEAD"), cancellable = true)
 	private void wildercord$keepSnowOutOfOathhold(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin, CallbackInfoReturnable<Boolean> cir) {
-		if (OathholdTerrain.blocksSnowAndFreeze(level, origin)) {
+		if (OathholdTerrain.finishTopLayer(level, origin)) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -114,6 +114,20 @@ Earn that boss's keepsake, then return to the green winch for your share. Earlie
 
 The **pilot’s locker** opens your own Ender Chest. Touch any settled winch for free access. In the Overworld, while you're out of combat, use **`/adventurer cargo locker`** once per day for each voyage paid. After the seventh, call as often as you like.
 
+### The Cut Chain
+
+Cail says he can tell you what happened to the chain across the sea gate. Nell swears she saw it all from her window. Ask their neighbours what colour the light was that night.
+
+Follow the middle pier east until you reach the two short wooden bridges by the wall. Look for Nell at the **glass tower** to the north. The **red crane** to the south marks Cail’s forge. Begin on either side. No rank or diving gear required.
+
+1. At the steps down to the water, touch the blue or red tile beneath a handbell with your main hand empty. That buys you three minutes of water breathing and night vision. You can go back for air as often as you like.
+2. Follow the lamps along the seabed. Touch the **three pearls on gold** with your empty hand, in any order. The submerged boat holds one of them. Use `/adventurer dive` if you lose the trail.
+3. Come up the wooden steps to either bell on the same shore and touch its tile again. Ask the crew what they remember. Cross the middle pier for the other half of the story.
+
+Each shore pays **four nautilus shells** once. The first pays 90 XP and the second 220. Take the little boat’s voyage for the Heart of the Sea that turns all eight shells into a conduit. Friends can swim with you. Each of you keeps your own finds through death and logout.
+
+Once you’ve settled both accounts, call the spotted ray in the Overworld. Try **`/adventurer dive wreck`**, **`/adventurer dive ruins`** or **`/adventurer dive monument`**. She searches nearby, then swims ahead of you in open water. If she finds nothing, try again closer to the ocean. Allow twelve seconds between calls. Use `/adventurer dive clear` to let her go. Call her again after logging in.
+
 ### The washing lines
 
 When you see a basket dipping down from the clotheslines, look for a paw above the door. **`/adventurer cats`** lists your friends and points to the nearest cat you haven't met. Try **`/adventurer cats skip`** if you want to find a particular one.

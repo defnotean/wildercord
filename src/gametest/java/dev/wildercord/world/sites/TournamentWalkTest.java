@@ -40,7 +40,7 @@ public final class TournamentWalkTest extends OathholdWalk {
             far=Math.max(far,route.steps(p.lx(),p.ly()-1,p.lz()));
             people++;
         }
-        check(people==118,"planned tournament "+people);
+        check(people==118+16+96,"hosts, fighters and supporters "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(cx-76,0,-80),pos(cx+76,35,80))).size();
         check(n>=people,"residents "+n+" / "+people);
         for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){
@@ -99,6 +99,7 @@ public final class TournamentWalkTest extends OathholdWalk {
         ring("roof",-7,67,0,0,0,0);
         ring("flight",29,3,9,42,14,9);
         ring("fans",45,19,2,34,15,0);
+        ring("aisle",39,12,15,33,6,15);
         ring("row",-26,13,-27,-16,11,-38);
         ring("stepside",26,3,0,35,12,21);
         ring("box",41,17,1,36,15,-2);

@@ -54,7 +54,7 @@ class CanalDistrictTest {
 
     @Test void seatingAndSpouts(){
         var p=LanternSquare.PLAN;
-        clear(p,-6,1,0);
+        clear(p,-7,1,0);
         clear(p,-12,1,-10);
         assertTrue(p.at(-10,46,3).is(OCHRE_FROGLIGHT));
         assertTrue(p.at(6,22,9).is(OCHRE_FROGLIGHT));
@@ -62,6 +62,31 @@ class CanalDistrictTest {
         assertTrue(p.at(-12,1,0).is(QUARTZ_STAIRS));
         for(var face:net.minecraft.core.Direction.Plane.HORIZONTAL){
             for(int h=1;h<=5;h++)assertTrue(p.at(face.getStepX()*5,h,face.getStepZ()*5).is(WATER));
+        }
+    }
+
+    @Test void guardEverySideOfTheFourJetsButKeepTheCascade(){
+        var p=LanternSquare.PLAN;
+        var air=net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
+        var origin=net.minecraft.core.BlockPos.ZERO;
+        for(var face:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            int x=face.getStepX()*5,z=face.getStepZ()*5;
+            assertTrue(p.at(x,5,z).getFluidState().isSource());
+            for(int h=2;h<=4;h++)assertFalse(p.at(x,h,z).getFluidState().isSource());
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL){
+                int a=x+d.getStepX(),b=z+d.getStepZ();
+                for(int h=2;h<=5;h++){
+                    var state=p.at(a,h,b);
+                    if(h==4){
+                        assertTrue(state==null || state.isAir(),"jet hidden at "+a+","+b);
+                        continue;
+                    }
+                    assertTrue(state.isCollisionShapeFullBlock(air,origin));
+                    assertTrue(state.getFluidState().isEmpty());
+                    if(h==2)assertTrue(state.is(COPPER_GRATE.waxed().weathered()));
+                    if(h==3)assertTrue(state.is(STAINED_GLASS.lightBlue()));
+                }
+            }
         }
     }
 

@@ -1289,6 +1289,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ThreeCirclesTest"]
   },
+  "cut-chain": {
+    "description": "Recover the page and the three missing links in a generated Oathhold, swim the landings and ask a ray for a wreck.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CutChainTest"]
+  },
+  "cutter-film": {
+    "description": "Sailing crews, glass house beacon, bell and spotted ray in motion on the inner roadstead.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CutterFilmTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

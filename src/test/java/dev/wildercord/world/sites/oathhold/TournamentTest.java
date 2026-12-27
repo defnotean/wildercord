@@ -83,6 +83,43 @@ class TournamentTest {
         }
     }
 
+    @Test void keepDryPlantsOffTheFightingSurfaceOnly(){
+        for(var plant:new net.minecraft.world.level.block.Block[]{DEAD_BUSH,SHORT_DRY_GRASS,TALL_DRY_GRASS,CACTUS,CACTUS_FLOWER}){
+            var state=plant.defaultBlockState();
+            assertTrue(OathholdTerrain.onCourt(0,-14,state));
+            assertTrue(OathholdTerrain.onCourt(-30,1,state));
+            assertFalse(OathholdTerrain.onCourt(0,31,state));
+            assertFalse(OathholdTerrain.onCourt(25,25,state));
+        }
+        assertFalse(OathholdTerrain.onCourt(2,9,OCHRE_FROGLIGHT.defaultBlockState()));
+        assertFalse(OathholdTerrain.onCourt(0,0,AZALEA_LEAVES.defaultBlockState()));
+    }
+
+    @Test void everyLowerStandHasStepsFromTheMiddleLanding(){
+        var p=TournamentGround.PLAN;
+        for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){
+            for(int axis=0;axis<2;axis++){
+                int stairs=0;
+                for(int j=11;j<29;j++)for(int i=j;i<=40;i++){
+                    int x=s*(axis==0?i:j),z=t*(axis==0?j:i);
+                    if((int)Math.hypot(x,z)!=40)continue;
+                    var step=p.at(x,9,z);
+                    if(step==null || !step.is(QUARTZ_STAIRS))continue;
+                    var way=step.getValue(net.minecraft.world.level.block.StairBlock.FACING);
+                    assertEquals(axis==0?s:0,way.getStepX());
+                    assertEquals(axis==1?t:0,way.getStepZ());
+                    clear(p,x,9,z);
+                    if((int)Math.hypot(i-1,j)==39 && (int)Math.hypot(i+1,j)==41){
+                        assertNotNull(p.at(x-way.getStepX(),8,z-way.getStepZ()));
+                        assertNotNull(p.at(x+way.getStepX(),9,z+way.getStepZ()));
+                        stairs++;
+                    }
+                }
+                assertTrue(stairs>=4,"few entries on aisle "+s+","+t+","+axis+" = "+stairs);
+            }
+        }
+    }
+
     @Test void pairedFlights(){
         var p=TournamentGround.PLAN;
         for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){

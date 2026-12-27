@@ -33,6 +33,17 @@ class AcropolisTest {
         return n;
     }
 
+    @Test void neighboursStandBesideThePlantsAndTheSmithsBench(){
+        var posts=OathholdPopulation.sampleAllPlannedCitizens();
+        for(int s:new int[]{-1,1}){
+            int x=35*s;
+            assertEquals(1,posts.stream().filter(p->p.lx()==x && p.ly()==17 && p.lz()==-57).count());
+            clear(SovereignSteps.plan(),x,16,-57);
+        }
+        assertEquals(1,posts.stream().filter(p->p.lx()==-119 && p.ly()==17 && p.lz()==-125).count());
+        clear(OrderKeep.PLAN,13,0,17);
+    }
+
     @Test void ordersHaveBunksAnOpenTiltAndTwoWaysOut(){
         var p=OrderKeep.PLAN;
         assertArrayEquals(new int[]{-41,-47,78,77},p.bounds());

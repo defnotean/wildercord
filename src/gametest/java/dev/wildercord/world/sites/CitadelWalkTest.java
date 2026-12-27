@@ -29,6 +29,11 @@ public final class CitadelWalkTest extends OathholdWalk {
     }
 
     private void verifyUpper(){
+        for(int[] post:new int[][]{{-35,-57},{35,-57},{-119,-125}}){
+            int x=post[0],z=post[1];
+            check(!at(x,16,z).isAir() && at(x,17,z).isAir() && at(x,18,z).isAir(),
+                "blocked esplanade post at "+x+","+z);
+        }
         route(-132,-123);
         route(80,-111);
         route(150,-176);

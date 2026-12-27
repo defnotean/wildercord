@@ -195,6 +195,11 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 				check(!westOuterTower.isAir(), "West Outer Gatehouse Tower missing at -960: " + westOuterTower);
 				var colosseumSand = blockAt(l, ox - 612, by, oz - 14);
 				check(colosseumSand.is(Blocks.SAND), "Tournament Colosseum arena sand missing at x=-612: " + colosseumSand);
+				for (int x=-28;x<=28;x++) for (int z=-28;z<=28;z++) {
+					if (x*x+z*z>=29*29) continue;
+					var surface=blockAt(l, ox-612+x, by+1, oz+z);
+					check(surface.isAir(),"Obstruction on tournament floor at "+x+","+z+" "+surface);
+				}
 				var harborWater = blockAt(l, ox + 760, by - 2, oz);
 				check(harborWater.getFluidState().is(Fluids.WATER), "East Imperial Harbor basin water missing at x=+760 (by-2): " + harborWater);
 				var galleonMast = blockAt(l, ox + 758, by + 18, oz - 58);

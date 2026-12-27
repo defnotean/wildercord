@@ -80,9 +80,13 @@ final class TournamentGround {
     }
 
     private static void stands(Stonework p,int x,int z,int n,double w,int bay){
+        Direction back=Math.abs(x)>Math.abs(z)?(x<0?WEST:EAST):(z<0?NORTH:SOUTH);
         if(n>=40 && n<=42 && Math.min(Math.abs(x),Math.abs(z))>10){
             p.post(x,7,z,8,LOW);
-            p.put(x,9,z,n==40?(w>.73?BRASS:LIT):n==41?MID:PALE);
+            // Carry the chalk aisles over the last riser into the
+            // middle gallery, where the eight public flights meet.
+            if(n==40 && (w>4.13 || w<1.08))p.stair(x,9,z,QUARTZ_STAIRS,back);
+            else p.put(x,9,z,n==40?(w<1.85?LIT:BRASS):n==41?MID:PALE);
             return;
         }
         int y=n-31;
@@ -92,7 +96,6 @@ final class TournamentGround {
             p.put(x,3,z,w>4.6?GOLD:BOND);
             return;
         }
-        Direction back=Math.abs(x)>Math.abs(z)?(x<0?WEST:EAST):(z<0?NORTH:SOUTH);
         // Split tiers of dark wood between chalk steps. Leave the
         // passage under the benches open from one gate to the next.
         if(y<8 || w>=4.6 && n<=40)p.post(x,1,z,y-2,ASHLAR);

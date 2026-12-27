@@ -19,7 +19,7 @@ public final class MerchantWalkTest extends OathholdWalk {
     }
 
     private void verifyMarket(){
-        var path=new CityFootpath(level,169,-122,43,-38,152).from(-84,0,114);
+        var path=new CityFootpath(level,169,-122,43,-35,152).from(-84,0,114);
         int n=0,far=0;
         for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=who.lx(),z=who.lz();
@@ -27,9 +27,9 @@ public final class MerchantWalkTest extends OathholdWalk {
             far=Math.max(far,path.steps(x,0,z));
             n++;
         }
-        check(n==16,"posts");
-        int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-123,0,42),pos(-36,7,154))).size();
-        check(live>=16,"resident count "+live);
+        check(n==16+24,"market households and wing makers "+n);
+        int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-123,0,42),pos(-35,7,154))).size();
+        check(live>=n,"resident count "+live);
         for(int x=-116;x<=-52;x++)for(int z:new int[]{58,74}){
             for(int y=1;y<=3;y++)check(at(x,y,z).isAir(),"cart lane "+x+","+y+","+z);
             path.steps(x,0,z);

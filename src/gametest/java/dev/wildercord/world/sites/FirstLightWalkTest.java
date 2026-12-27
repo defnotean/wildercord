@@ -26,7 +26,7 @@ public final class FirstLightWalkTest extends ANewDay {
             roads.steps(p.lx(),p.ly()-1,p.lz());
             total++;
         }
-        check(total==31,"table guests "+total);
+        check(total==33,"table and the two passing neighbours "+total);
         for(int s:new int[]{-1,1}){
             for(int j=1;j<=6;j++)roads.steps((22-j)*s,j,668);
             roads.steps(0,7,669);
@@ -39,7 +39,7 @@ public final class FirstLightWalkTest extends ANewDay {
                 check(at(s*10,2,682+4*j).is(WOOL.red()),"cloth");
             }
         }
-        System.out.println("MAYING square open, 31 posts, 2 streets, 4 books, clock "+roads.steps(0,0,563));
+        System.out.println("MAYING square open, 33 posts, 2 streets, 4 books, clock "+roads.steps(0,0,563));
     }
 
     private java.util.List<OathholdCitizen> company(){

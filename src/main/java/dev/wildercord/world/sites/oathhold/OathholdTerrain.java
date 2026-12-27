@@ -119,12 +119,30 @@ public final class OathholdTerrain {
 		for (int y = startY; y < bedY; y++) c.set(lx, y, lz, STONE);
 		int h = OathholdCanvas.hash(lx, bedY, lz);
 		c.set(lx, bedY, lz, h < 45 ? OathholdCanvas.MOSSY_STONE_BRICKS : h < 75 ? GRAVEL : STONE);
-		boolean thermal = bedY < -3 && Math.floorMod(lx, 16) == 8 && Math.floorMod(lz, 16) == 8;
+		// A suspended grid used to show through the whole harbour.
+		// Maritime lights are now set into the bed along navigable leads.
+		if (bedY == -8 && fairwayLamp(lx, lz)) c.set(lx, bedY, lz, OathholdCanvas.SEA_LANTERN);
+		boolean thermal = bedY < -3 && bedY != -8 && Math.floorMod(lx, 16) == 8 && Math.floorMod(lz, 16) == 8;
 		for (int y = bedY + 1; y <= waterTopY; y++) {
 			c.set(lx, y, lz, (thermal && y == -3) ? OathholdCanvas.SEA_LANTERN : OathholdCanvas.WATER);
 		}
 		int clearTop = Math.min(maxLocalY, Math.max(waterTopY + 56, surfLocal + 24));
 		c.clearNonAirColumn(lx, waterTopY + 1, clearTop, lz);
+	}
+
+	static boolean fairwayLamp(int x, int z) {
+		int shore = Math.abs(z);
+		if (shore < 12 || x <= 710) return false;
+		// Pairs mark the two sea gates. They open into four widely
+		// spaced chevrons towards the mouth of each shipping channel.
+		if (shore >= 109 && shore <= 131 && x >= 756 && x <= 948) {
+			int cross = Math.abs(shore - 120);
+			int phase = (x - 756) % 38;
+			return cross == 7 && phase == 0 ||
+					cross <= 3 && phase == 22 - cross && (cross & 1) == 1;
+		}
+		// One lamp on each side of the ferry, clear of its keel.
+		return shore < 183 && shore % 24 == 14 && Math.abs(x - (int)HarborFerry.channel(z)) == 4;
 	}
 
 	private static void gradeSlopeColumn(OathholdCanvas c, int lx, int lz, int targetY, int surfLocal,
@@ -168,8 +186,38 @@ public final class OathholdTerrain {
 		return h < 45 ? OathholdCanvas.STONE_BRICKS : h < 72 ? OathholdCanvas.COBBLESTONE : h < 90 ? OathholdCanvas.TUFF_BRICKS : OathholdCanvas.ANDESITE;
 	}
 
-	/** Whether worldgen snow/ice placement for the chunk at {@code origin} falls inside Oathhold's 2,048x2,048 footprint. */
-	public static boolean blocksSnowAndFreeze(WorldGenLevel level, BlockPos origin) {
+	/** Sweep only freshly generated sand, in the current decoration chunk.
+	 * The surface pass runs after biome vegetation. Do not change a loaded
+	 * player's street, or the planting around the galleries. */
+	private static void sweepSand(WorldGenRegion region, OathholdSectorPiece sector, int minX, int minZ) {
+		int centre=sector.originX()+TournamentGround.CENTER_X;
+		int z0=sector.originZ(), y=sector.baseY()+1;
+		if(minX>centre+31 || minX+15<centre-31 || minZ>z0+31 || minZ+15<z0-31)return;
+		BlockPos.MutableBlockPos tile=new BlockPos.MutableBlockPos();
+		for(int x=minX;x<minX+16;x++)for(int z=minZ;z<minZ+16;z++){
+			tile.set(x,y,z);
+			if(!onCourt(x-centre,z-z0,region.getBlockState(tile)))continue;
+			// The only growth above one block here can be a cactus.
+			for(int h=0;h<5;h++){
+				tile.set(x,y+h,z);
+				if(!dryPlant(region.getBlockState(tile)))break;
+				region.setBlock(tile,Blocks.AIR.defaultBlockState(),net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			}
+		}
+	}
+
+	private static boolean dryPlant(BlockState b) {
+		return b.is(Blocks.DEAD_BUSH) || b.is(Blocks.SHORT_DRY_GRASS) || b.is(Blocks.TALL_DRY_GRASS)
+				|| b.is(Blocks.CACTUS) || b.is(Blocks.CACTUS_FLOWER);
+	}
+
+	static boolean onCourt(int x,int z,BlockState state) {
+		return x*x+z*z<31*31 && dryPlant(state);
+	}
+
+	/** Finish biome decoration on the graded deck. True when this chunk
+	 * is inside the city and should keep its water open and roofs clear. */
+	public static boolean finishTopLayer(WorldGenLevel level, BlockPos origin) {
 		StructureManager structures;
 		if (level instanceof WorldGenRegion region) {
 			structures = region.getLevel().structureManager().forWorldGenRegion(region);
@@ -199,6 +247,9 @@ public final class OathholdTerrain {
 				}
 				if (chunkMaxX >= ox - OathholdOrigin.HALF_SIZE && chunkMinX <= ox + OathholdOrigin.HALF_SIZE
 						&& chunkMaxZ >= oz - OathholdOrigin.HALF_SIZE && chunkMinZ <= oz + OathholdOrigin.HALF_SIZE) {
+					if (level instanceof WorldGenRegion region && piece instanceof OathholdSectorPiece sector) {
+						sweepSand(region, sector, chunkMinX, chunkMinZ);
+					}
 					return true;
 				}
 			}

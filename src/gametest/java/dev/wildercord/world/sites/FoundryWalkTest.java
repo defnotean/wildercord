@@ -46,7 +46,7 @@ public final class FoundryWalkTest extends OathholdWalk {
     }
 
     private void crew(){
-        var route=new CityFootpath(level,169,-210,-29,-129,124).from(-164,0,114);
+        var route=new CityFootpath(level,169,-210,-29,-129,128).from(-164,0,114);
         int n=0;
         for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=who.lx(),z=who.lz();
@@ -54,8 +54,8 @@ public final class FoundryWalkTest extends OathholdWalk {
             route.steps(x,who.ly()-1,z);
             n++;
         }
-        int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-191,0,31),pos(-128,13,125))).size();
-        check(n==6 && live>=6,"posts "+n+" live "+live);
+        int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-191,0,31),pos(-128,13,129))).size();
+        check(n==6+29 && live>=n,"posts "+n+" live "+live);
         for(int y=2;y<=17;y++){
             check(at(-173,y,40).is(GLASS) && at(-173,y,41).isAir(),"window "+y);
         }
@@ -83,7 +83,7 @@ public final class FoundryWalkTest extends OathholdWalk {
     }
 
     @Override protected void record(){
-        place("foundry",-215,-37,-117,129,c->{
+        place("foundry",-224,-48,-113,143,c->{
             OathholdInnerCore.build(c);
             OathholdPopulation.build(c);
         });

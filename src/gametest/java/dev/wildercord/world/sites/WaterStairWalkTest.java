@@ -80,7 +80,7 @@ public final class WaterStairWalkTest extends FleetWalk {
 
     private void district(int d){
         side=d;
-        place(d>0?"glass":"lion",d>0?40:-249,-239,d>0?249:-92,-24,WillowWalkTest::build);
+        place(d>0?"glass":"lion",d>0?32:-256,-240,d>0?255:-81,-17,WillowWalkTest::build);
         server(this::inspect);
         scene("along",-52,5,25,6,14,14);
         loaded(x(5),1,z(-4));

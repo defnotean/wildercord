@@ -57,6 +57,15 @@ final class LanternSquare {
             q.put(0,5,6,WHITE);
             q.across(-1,6,5,1,GOLD);
             q.put(0,6,6,LIT);
+            // A swimmer can ride this jet up into the enclosed source.
+            // The copper skirt and glass collar leave the falling water
+            // visible above the rail, with no two-block opening into it.
+            for(int side:SIDES){
+                q.put(side,2,5,COPPER_GRATE.waxed().weathered());
+                q.put(side,3,5,WATERGLASS);
+                q.put(0,2,5+side,COPPER_GRATE.waxed().weathered());
+                q.put(0,3,5+side,WATERGLASS);
+            }
             for(int h=2;h<=4;h++)q.put(0,h,5,WATER.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL,8));
         }
