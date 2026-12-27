@@ -62,7 +62,7 @@ public class SwanJourneyTest extends SwanWalkTest {
         picture("count");
         leave();
         server(()->check((ink(user())&LESSON)!=0,"copy"));
-        world.getServer().runCommand("adventurer line");
+        world.getServer().runCommand("execute as @p run adventurer line");
     }
     protected void boardAt(int i,boolean far){
         move(landing(home,i));

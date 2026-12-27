@@ -1073,6 +1073,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SwanJourneyTest"]
   },
+  "swan-film": {
+    "description": "Walk beneath both routes then track two of the cars at the street clock rate.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SwanFilmTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

@@ -123,12 +123,16 @@ class SwanLineTest {
 
     @Test void checkPopulationInActualChunkClips(){
         var expected=new java.util.HashSet<>(OathholdPopulation.sampleAllPlannedCitizens());
-        var clips=new java.util.HashSet<OathholdPopulation.PlannedSpawn>();
-        for(int x=448;x<=557;x+=16)for(int z=-240;z<=224;z+=16)
-            OathholdPopulation.emitCityCitizens(x,x+15,z,z+15,clips::add);
-        expected.removeIf(p->p.lx()<448 || p.lx()>=560 || p.lz()<-240 || p.lz()>239);
-        assertTrue(clips.containsAll(SwanFolk.POSTS));
-        expected.removeAll(clips);
-        assertTrue(expected.isEmpty(),"Posts dropped by clipped emission "+expected);
+        assertEquals(OathholdPopulation.countPlannedCitizens(),expected.size());
+        assertTrue(expected.containsAll(SwanFolk.POSTS));
+        for(int offset:new int[]{0,1,8,15}){
+            var clips=new java.util.HashSet<OathholdPopulation.PlannedSpawn>();
+            for(int x=-1040+offset;x<1024;x+=16)for(int z=-1040+offset;z<1024;z+=16)
+                OathholdPopulation.emitCityCitizens(x,x+15,z,z+15,clips::add);
+            var missed=new java.util.HashSet<>(expected);
+            missed.removeAll(clips);
+            assertTrue(missed.isEmpty(),"Unplaced posts at offset "+offset+" "+missed);
+            assertEquals(expected.size(),clips.size());
+        }
     }
 }

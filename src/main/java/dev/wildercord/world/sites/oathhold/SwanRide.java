@@ -44,7 +44,7 @@ public final class SwanRide extends Entity {
     private static final ResourceKey<EntityType<?>> KEY=ResourceKey.create(Registries.ENTITY_TYPE,Wildercord.id("swan_seat"));
     public static final EntityType<SwanRide> TYPE=Registry.register(BuiltInRegistries.ENTITY_TYPE,KEY,
         EntityType.Builder.<SwanRide>of(SwanRide::new,MobCategory.MISC)
-            .sized(.64F,.495F).noLootTable().noSummon().noSave().fireImmune()
+            .sized(.64F,.495F).noLootTable().noSummon().fireImmune()
             .updateInterval(1).clientTrackingRange(9).build(KEY));
     private static final EntityDataAccessor<Integer> RIDER=SynchedEntityData.defineId(SwanRide.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PLACE=SynchedEntityData.defineId(SwanRide.class,EntityDataSerializers.INT);
@@ -130,6 +130,12 @@ public final class SwanRide extends Entity {
                 "   ·   "+((in(now,at)+19)/20)+" s to arrival"));
             return;
         }
+        // Crouching and the brief cooldown after alighting both veto
+        // boarding. Retry inside this stop instead of reporting a full car.
+        if(p.isShiftKeyDown()){
+            p.sendOverlayMessage(Component.literal("Stand to board the Swan Line"));
+            return;
+        }
         p.removeAttached(QUEUE);
         var ride=sample(now,0,craft);
         var centre=ride.point(ticket.home,0,0,0);
@@ -152,10 +158,15 @@ public final class SwanRide extends Entity {
             seat.setPos(spot);
             seat.setYRot(side(at)>0?180:0);
             seat.setOldPosAndRot();
-            if(!l.addFreshEntity(seat))break;
+            if(!l.addFreshEntity(seat)){
+                say(p,"A seat couldn't be fastened. Please try the next car.");
+                return;
+            }
             if(!p.startRiding(seat,false,true)){
                 seat.discard();
-                break;
+                if(phase(now)<HOLD-2 && ticket.expires>now+1)p.setAttached(QUEUE,ticket);
+                else say(p,"The gate is closing. Please try the next car.");
+                return;
             }
             seat.protect(p);
             say(p,"For "+stop((at+seat.count)%12).name+". Hold the brass rail on the bends.");
@@ -167,9 +178,11 @@ public final class SwanRide extends Entity {
 
     private static boolean safe(ServerLevel l,Entity p,Vec3 v){
         var hull=new AABB(v.x-.411,v.y-.178,v.z-.411,v.x+.411,v.y+2.106,v.z+.411);
-        return l.getWorldBorder().isWithinBounds(hull) &&
-            l.hasChunksAt(BlockPos.containing(hull.minX,hull.minY,hull.minZ),BlockPos.containing(hull.maxX,hull.maxY,hull.maxZ)) &&
-            l.noCollision(p,hull) && l.getFluidState(BlockPos.containing(v)).isEmpty();
+        var low=BlockPos.containing(hull.minX,hull.minY,hull.minZ);
+        var high=BlockPos.containing(hull.maxX,hull.maxY,hull.maxZ);
+        if(!l.getWorldBorder().isWithinBounds(hull) || !l.hasChunksAt(low,high) || !l.noCollision(p,hull))return false;
+        for(var q:BlockPos.betweenClosed(low,high))if(!l.getFluidState(q).isEmpty())return false;
+        return true;
     }
     private void protect(ServerPlayer p){
         p.resetFallDistance();
@@ -250,6 +263,9 @@ public final class SwanRide extends Entity {
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity rider){return position();}
     @Override public boolean canUsePortal(boolean passenger){return false;}
     @Override public boolean hurtServer(ServerLevel level,DamageSource damage,float amount){return false;}
+    // A vehicle must be serializable for Minecraft to accept its rider.
+    // An old seat never resumes on a different car after a reload. On
+    // its first tick leave() lowers any returning passenger safely.
     @Override protected void readAdditionalSaveData(ValueInput in){}
     @Override protected void addAdditionalSaveData(ValueOutput out){}
 }
