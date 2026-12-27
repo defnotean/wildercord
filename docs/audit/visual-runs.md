@@ -666,3 +666,11 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-wind | passed | 82 | `985264d9-b275-4eb5-a3fb-a534ff4affd0` |
 | `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-walk | passed | 91 | `c4e5310c-f3de-4826-95b0-2f33a41c1849` |
 | `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-film | passed | 239 | `f1d71346-d9a9-419f-9721-c2a0070c50ce` |
+| `d122bb6b6eaf19eb76fcba5fe4b31e492365b935` | glass-walk | passed | 63 | `07dfd178-b1da-41e8-9451-70b53ad7db78` |
+| `3a5849e762f890121408f544bc62b81490621b35` | glass-walk | passed | 66 | `d41a5566-7a1d-4d4a-bbcc-f3c02ec592ac` |
+| `92cd847539827ced25dcf045dfb6f91b47c399d4` | glass-journey | passed | 83 | `f7a2e4a5-1fa0-41ba-8580-83799aab9d99` |
+| `92cd847539827ced25dcf045dfb6f91b47c399d4` | glass-away | passed | 78 | `fd4f14ad-75cf-4fb4-89cf-71af3977a19d` |
+| `92cd847539827ced25dcf045dfb6f91b47c399d4` | owl-road | failed | 265 | `84e823c4-3bff-449b-868e-d30c31ec6875` |
+| `28e139543bc60e607757785b316be8f069f93e76` | owl-road | failed | 121 | `15030ff9-ddc0-4a10-bfb1-5ee12a9b3e5f` |
+| `28e139543bc60e607757785b316be8f069f93e76` | school-journey | passed | 89 | `ea86f4fb-3c62-405a-9f3d-c457e9d6387d` |
+| `3d7a1e266211aa4f75780eaffbb64bec62604430` | owl-road | passed | 120 | `45b19c18-0968-4ca2-bdf4-549dc26cc8ae` |
