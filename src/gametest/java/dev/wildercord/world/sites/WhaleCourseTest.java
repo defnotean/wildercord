@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +49,10 @@ public class WhaleCourseTest extends ANewDay {
         p.teleportTo(level,.5,water?175:183,HOME+.5,Set.of(),180,0,false);
         var shell=water?SeaConch.DEEP:SeaConch.HIGH;
         p.setItemInHand(HAND,new ItemStack(shell));
-        check(shell.use(level,p,HAND)==InteractionResult.SUCCESS,"launch "+water+" "+p.blockPosition());
+        if(water)check(level.getFluidState(p.blockPosition()).is(FluidTags.WATER),"pool loaded");
+        check(!p.getCooldowns().isOnCooldown(p.getItemInHand(HAND)) && !p.isPassenger(),"clear for the next call");
+        var result=shell.use(level,p,HAND);
+        check(result==InteractionResult.SUCCESS,"launch "+water+" "+p.blockPosition()+" "+result);
         check(whale().deep()==water,"variant");
         for(var s:new SeaConch[]{SeaConch.HIGH,SeaConch.DEEP})
             check(p.getCooldowns().isOnCooldown(new ItemStack(s)),"shared wait");
@@ -72,7 +76,7 @@ public class WhaleCourseTest extends ANewDay {
         picture(name+"_wall");
         server(()->{
             var w=whale();
-            check(w.getZ()>=HOME-27 && w.getZ()<=HOME-23,"wall ahead "+w.position());
+            check(w.getZ()>=HOME-25 && w.getZ()<=HOME-21,"wall ahead "+w.position());
             check(level.noCollision(user(),user().getBoundingBox()),"passenger clear");
             check(user().hasEffect(water?MobEffects.WATER_BREATHING:MobEffects.SLOW_FALLING),"travel protection");
         });
@@ -136,6 +140,14 @@ public class WhaleCourseTest extends ANewDay {
                 for(var s:new SeaConch[]{SeaConch.HIGH,SeaConch.DEEP})
                     user().getCooldowns().removeCooldown(user().getCooldowns().getCooldownGroup(new ItemStack(s)));
             });
+            // A full flight can be 200 blocks away by the time it ends.
+            // Return to the pier, allow the boarding delay to expire and
+            // wait for the water on both sides of the chunk boundary.
+            server(()->user().setGameMode(GameType.SPECTATOR));
+            view("moor",0,17,HOME,0,14,HOME-7);
+            client.waitFor(mc->mc.level.getFluidState(new BlockPos(0,175,HOME)).is(FluidTags.WATER) &&
+                mc.level.getFluidState(new BlockPos(-1,175,HOME)).is(FluidTags.WATER),112);
+            client.waitTicks(74);
             moor(true);
             server(()->{
                 var p=user();

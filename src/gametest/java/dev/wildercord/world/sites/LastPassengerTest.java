@@ -59,7 +59,7 @@ public class LastPassengerTest extends FairWalk {
         client.waitTicks(65);
         shot("first",1,20,-6.3,0,21,-10.5);
         client.waitTicks(114);
-        shot("wings",0,20.12,-4.159,0,21.5,-10);
+        shot("wings",0,19.69,-4.663,0,22.8,-10);
     }
 
     private void foot(int at,int south){

@@ -71,7 +71,7 @@ final class LastLight {
                     paint=q>.34?back:midnight;
                     paint=tone(paint,(int)(199+49*q+facet+10*gleam));
                     if(q<lip+.21 && x<8 && x> -23)paint=brighten(sea?0x086789:0x199dc2,(int)(gleam*57));
-                    if(x>8 && q<=lip+.119)paint=EYE;
+                    if(x>8 && q<=lip+.096)paint=0x242349;
                     if(q>.97 && x< -4)paint=0x2697bf;
                 }
                 d.panel(first[i],next[i],next[j],first[j],paint);
@@ -86,8 +86,9 @@ final class LastLight {
         double y=wave(-10,t,stroke);
         d.push(-10,at(H,-10)+at(Y,-10)+y-.179,0).lean(.12*sin(t*.082));
         for(int i=0;i<6;i++){
-            d.box(-i*.592,i*.477,0,5.3-i*.745,.818,1.049-i*.14,i%2==0?back:midnight);
-            d.box(-i*.213+2.604,i*.477+.281,0,.339,.478,.86-i*.111,BLUE);
+            d.box(-i*.576,i*.475-.104,0,5.51-i*.75,1.091,1.301-i*.149,midnight);
+            d.box(-i*.576,i*.475+.157,0,5.373-i*.721,.391,1.339-i*.15,back);
+            d.box(-i*.946+2.596,i*.472+.137,0,.531,.709,1.339-i*.121,BLUE);
         }
         d.pop();
         double rise=at(Y,-22)+wave(-22,t,stroke);
@@ -97,6 +98,7 @@ final class LastLight {
         d.pop();
         crown(d,t,stroke,seat);
         if(seat)saddle(d);
+        else frost(d,t,stroke);
     }
 
     private static void jaw(FairPaint d,double t,int s,double stroke){
@@ -121,8 +123,8 @@ final class LastLight {
         // Smile follows the side of the rostrum as it narrows.
         for(int k=0;k<10;k++){
             double x=8.012+k;
-            double v=.157+.173*k-.223*sin(.68*k);
-            double u=.33+.173*k-.223*sin(.68*(k+1));
+            double v=.157+.146*k-.223*sin(.68*k);
+            double u=.303+.146*k-.223*sin(.68*(k+1));
             double q=wave(x,t,stroke);
             double a=at(W,x)*sqrt(max(0,1-pow((v-at(Y,x))/at(H,x),2)));
             double b=at(W,x+1)*sqrt(max(0,1-pow((u-at(Y,x+1))/at(H,x+1),2)));
@@ -223,9 +225,16 @@ final class LastLight {
     private static void crown(FairPaint d,double t,double stroke,boolean seat){
         // A sun glass. Turn the face down the nose, with the points
         // low when carrying passengers to keep the horizon clear.
-        d.push(11.078,4.583+wave(11,t,stroke),0).yaw(PI/2).scale(seat?.829:1);
+        d.push(10.756,4.36+wave(10.756,t,stroke),0).yaw(PI/2).scale(seat?.772:1);
+        d.box(0,-.238,1.163,3.916,.673,1.698,ROPE);
+        d.box(0,.032,1.268,3.583,.416,1.891,GOLD);
         for(int s:BOTH){
-            bend(d,GOLD,.308,0,0,2.092,2.627*s,.1,1.11,3.7*s,-.611,-1.636,3.252*s,-.412,-3.835);
+            bend(d,GOLD,.425,0,0,2.092,2.627*s,.1,1.11,3.7*s,-.611,-1.636,3.252*s,-.412,-3.835);
+            rod(d,ROPE,.47,2.57*s,-.044,1.06,1.772*s,-1.166,1.176);
+            d.push(s*2.87,-.174,.414).lean(PI/4);
+            d.box(0,0,0,.966,.98,.77,GOLD);
+            d.box(.103,0,.339,.573,.61,.619,JEWEL);
+            d.pop();
             rod(d,GOLD,.183,2.604*s,0,1.101,3.482*s,1.391,-.386);
             d.box(3.443*s,1.423,-.393,.469,.463,.472,CANDLE);
         }
@@ -245,6 +254,23 @@ final class LastLight {
         d.box(.288,.154,1.102,.857,.712,.217,FROST);
         d.pop();
         d.pop();
+    }
+
+    private static void frost(FairPaint d,double t,double stroke){
+        // The blue tongues travel back along the spine with each kick.
+        for(int s:BOTH)for(int k=0;k<9;k++){
+            double moment=(t*.0191+k*.626+s*.137)%1;
+            double x=(k<5?8.131-k*.731:-12.317-(k-5)*1.786)-moment*1.222;
+            double y=wave(x,t,stroke)+at(Y,x);
+            double r=sin(moment*PI);
+            double arc=cos(t*.157+s+k*3.637);
+            d.push(x,y+.867*at(H,x),s*at(W,x)*.465).scale((.086+.718*r)*(k<5?1.131:.713));
+            bend(d,0x168eae,.557,.222,-.217,0,-.339,.732,0,-1.217,1.226,.181,-1.614+.236*arc,1.938,0);
+            bend(d,JEWEL,.313,.431,-.191,.225*s,-.381,.726,.364*s,-1.298,1.241,.478*s,
+                 -1.614+.284*arc,1.966,.15*s,-2.163,2.341,.11);
+            rod(d,FROST,.159,-.121,.498,.53*s,-.911,.928,.591*s);
+            d.pop();
+        }
     }
 
     private static void saddle(FairPaint d){

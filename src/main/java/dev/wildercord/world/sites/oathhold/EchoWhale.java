@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -67,6 +68,18 @@ public final class EchoWhale extends Entity {
                     BlockPos.containing(hull.maxX,hull.maxY,hull.maxZ)))return false;
         if(!level.noCollision(self,hull))return false;
         var end=at.add(delta);
+        if(delta.horizontalDistanceSqr()>.0001){
+            // Stop before the nose meets a wall. Test the actual forward
+            // axis in short sections so a diagonal turn can still clear a pier.
+            var front=Vec3.directionFromRotation(0,self.getYRot());
+            for(int i=1;i<=3;i++){
+                var face=end.add(front.scale(i*.916)).add(0,.564,0);
+                var nose=AABB.ofSize(face,1.218,.991,1.218);
+                if(!level.getWorldBorder().isWithinBounds(nose) ||
+                   !level.hasChunksAt(BlockPos.containing(nose.minX,nose.minY,nose.minZ),
+                       BlockPos.containing(nose.maxX,nose.maxY,nose.maxZ)) || !level.noCollision(self,nose))return false;
+            }
+        }
         if(deep && !level.getFluidState(BlockPos.containing(end.add(0,.296,0))).is(FluidTags.WATER))return false;
         for(var block:BlockPos.betweenClosed(BlockPos.containing(hull.minX,hull.minY,hull.minZ),
                 BlockPos.containing(hull.maxX,hull.maxY,hull.maxZ))){
@@ -91,6 +104,7 @@ public final class EchoWhale extends Entity {
         if(!level.addFreshEntity(seat))return false;
         if(!p.startRiding(seat,false,true)){
             seat.discard();
+            Daybreak.say(p,"Steady. Give yourself a moment after getting off before you ride again.");
             return false;
         }
         seat.breath(p);

@@ -125,7 +125,7 @@ record TideShow(int night,int flags,long lens,long bell,long strike,long crossin
             if(a<0)break;
             double u=ease(a/46),drop=ease((a-47)/13);
             double x=2.067*(j-1.5);
-            double y=21.268+sin(t*.084+j)*.082;
+            double y=22.679+sin(t*.084+j)*.082;
             d.push(x*u+sin(a*.13)*2.311*sin(u*PI),19.798+(y+.96-19.798)*u+
                 2.276*sin(u*PI)+.571*(1-drop),-6.494-4.12*u+.541*sin(a*.077)*(1-u)).yaw(.214*sin(a*.158)).tip(-.569).scale(.438);
             LilyBloom.wing(d,t+j*21,7+j,true);
