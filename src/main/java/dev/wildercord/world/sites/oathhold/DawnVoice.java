@@ -27,7 +27,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         return new Page(Component.literal(thanks),page.menu(),page.remember());
     }
     private Page talk(ServerPlayer visitor,int n,VisitorBook history){
-        if(who().done==-4)return speak(n,history,0);
+        if(who().done==-4){
+            if(n>=3)return FirstRain.answer(who(),visitor,n);
+            return speak(n,history,FirstRain.pages(visitor));
+        }
         if(who().done==-3){
             if(n>=3)return BlueThread.answer(who(),visitor,n);
             return speak(n,history,BlueThread.pages(visitor));
@@ -95,6 +98,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
+        if(w.done==-4)return FirstRain.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-3)return BlueThread.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-2)return Sounding.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-1)return new Page(Component.literal(PennyPost.greeting(w,bits,last==0?w.greeting:greeting)),0,

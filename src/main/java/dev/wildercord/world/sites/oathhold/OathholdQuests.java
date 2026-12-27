@@ -657,12 +657,13 @@ public final class OathholdQuests {
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
 						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
-                        + "\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nPennyweight Post   ·   /adventurer city")
+                        + "\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nPennyweight Post   ·   /adventurer city")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})
 			.then(literal("city").executes(ctx -> LetterRun.guide(ctx.getSource().getPlayerOrException())))
             .then(literal("tide").executes(ctx -> Sounding.trail(ctx.getSource().getPlayerOrException())))
+                .then(literal("rain").executes(ctx -> FirstRain.trail(ctx.getSource().getPlayerOrException())))
                 .then(literal("wedding").executes(ctx -> BlueThread.trail(ctx.getSource().getPlayerOrException())))
                 .then(literal("picnic").executes(ctx -> FeastLantern.trips(ctx.getSource().getPlayerOrException())))
                 .then(literal("tickets").executes(ctx -> PennyPost.trail(ctx.getSource().getPlayerOrException())))

@@ -27,6 +27,8 @@ public final class FairEvening {
         var home=play.origin();
         IslandWind.submit(context,mc,home,MAT);
         var tide=TideShow.of(mc.player);
+        int weather=dev.wildercord.world.sites.oathhold.FirstRain.pages(mc.player);
+        RainArches.submit(context,mc,home,MAT);
         for(var fair:SHOWS){
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;
             double dist=eye.distanceToSqr(x,y+20,z);
@@ -64,6 +66,7 @@ public final class FairEvening {
                 else if(fair==FairDay.REEF)SunReef.draw(d,t,dist<92*92,dark);
                 else if(fair==FairDay.BELL)DeepBrass.draw(d,t,dist<86*86,dark);
                 else if(fair==FairDay.KOI)SilkComet.draw(d,t,dist<105*105,dark);
+                if(dist<58*58)RainSigns.draw(fair,d,t,weather);
                 tide.draw(fair,d,t,dist<89*89);
                 if(dist<45*45)Procession.story(fair,d,t,wedding);
                 if(vows!=null)vows.ribbons(d);

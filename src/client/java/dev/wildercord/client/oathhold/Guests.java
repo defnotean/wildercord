@@ -43,6 +43,25 @@ final class Guests {
         stack.popPose();
     }
 
+    // One guest of the expedition. Reuse his clothes and seated
+    // supper pose without transporting the real keeper for other players.
+    static void passenger(com.mojang.blaze3d.vertex.PoseStack stack,
+            net.minecraft.client.renderer.SubmitNodeCollector collector,float yaw,float t,float tilt){
+        var who=actor(DawnWitness.TAM.rig());
+        float scale=DawnWitness.TAM.scale()/16;
+        stack.pushPose();
+        RenderCompat.rotateDegrees(stack,Axis.YP,-yaw);
+        stack.translate(0,1.118,0);
+        RenderCompat.rotateDegrees(stack,Axis.XP,tilt*.72F);
+        stack.translate(0,-.721,-1.065);
+        RenderCompat.rotateDegrees(stack,Axis.YP,180);
+        stack.scale(scale,scale,scale);
+        collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(who.coat),(p,ink)->
+            who.body.resident(who.base+"supper",t/20,null,0,0,(float)(17*cos(t*.057)),(float)(3*sin(t*.073)),
+                "unarmed",0,p,ink,LightCoordsUtil.pack(15,14),OverlayTexture.NO_OVERLAY,-1));
+        stack.popPose();
+    }
+
     static Vector3f dance(LevelRenderContext c,boolean bride,double t){
         var performer=actor(bride?"wedding_vera":"wedding_perrin");
         float scale=(bride?DawnWitness.VERA:DawnWitness.PERRIN).scale()/16;

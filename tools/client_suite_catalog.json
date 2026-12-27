@@ -1007,6 +1007,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.NetsTest"]
   },
+  "rainfish": {
+    "description": "Water a planted field, bank and climb on a rainfish, check the saddle and the landing",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RainfishTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

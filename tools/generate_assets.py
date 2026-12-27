@@ -444,6 +444,8 @@ def main():
     sounding_art.write(sys.modules[__name__])
     import feast_art
     feast_art.write(sys.modules[__name__])
+    import rain_art
+    rain_art.write(sys.modules[__name__])
     import treasury_art
     treasury_art.write(sys.modules[__name__])
     import regalia_art
@@ -1222,6 +1224,8 @@ def write_lang(runes):
     lang.update(sounding_art.LANG)
     import feast_art
     lang.update(feast_art.LANG)
+    import rain_art
+    lang.update(rain_art.LANG)
     import lore_journal_text  # The lore journal, discovery chains and the teachers' lines.
     lang.update(lore_journal_text.LANG)
     # ---- prog pack

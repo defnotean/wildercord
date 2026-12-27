@@ -44,6 +44,8 @@ final class IslandWind {
         if(!figs && !berth && !wheel)return;
         double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean night=dev.wildercord.world.sites.oathhold.Playbill.night(level.getOverworldClockTime());
+        int story=dev.wildercord.world.sites.oathhold.FirstRain.pages(mc.player);
+        double ago=t-dev.wildercord.world.sites.oathhold.FirstRain.shower(mc.player);
         var stack=context.poseStack();
         stack.pushPose();
         stack.translate(x-eye.x,y-eye.y,z-eye.z);
@@ -52,6 +54,7 @@ final class IslandWind {
             d.stallLight(night);
             d.push(0,.5,0).yaw(PI);
             draw(d,t,night,dist<103*103,figs,berth,wheel);
+            if(figs)RainGarden.draw(d,t,story,ago,dist<76*76);
             d.pop();
         });
         stack.popPose();
