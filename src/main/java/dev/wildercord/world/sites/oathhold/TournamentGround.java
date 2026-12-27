@@ -68,6 +68,13 @@ final class TournamentGround {
             r>=32?CUT_SANDSTONE:r>=31?SMOOTH_SANDSTONE:
             r>25 && r<26?DYED_TERRACOTTA.yellow():r>22 && r<25 && spoke>.98?BRASS:
             ray && r<13?spoke>.96?TERRACOTTA:DYED_TERRACOTTA.yellow():SAND;
+        // Eight lamps flush with each court. The circles must also
+        // light a player's challenge once the painted fish withdraw.
+        int row=Math.min(b,Math.abs(b-15));
+        if((a==2 && row==2) || (a+row==5 && Math.min(a,row)==0))btm=LIT;
+        else if((a==2 && (row==1 || row==3)) || (row==2 && (a==1 || a==3)))btm=BRASS;
+        else if((a+row==5 && Math.min(a,row)==1) || (a+row==6 && Math.min(a,row)==0))
+            btm=SMOOTH_SANDSTONE;
         if(a<=1 && b<=1)btm=GOLD;
         p.put(x,0,z,btm);
     }

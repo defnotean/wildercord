@@ -42,11 +42,11 @@ public final class ThreeCirclesTest extends RedAndBlueTest {
                 default->2.597-.41*a;
             };
             double range=switch(i){
-                case 2->4.884-.584*a;
-                case 3->4.827-.591*a;
-                default->4.725-.708*a;
+                case 2->5.161-.374*a;
+                case 3->5.815-.537*a;
+                default->5.117-.521*a;
             };
-            angle(t,-611.5+dx*side,h,row+range*side,-611.5,2.021+.059*a,row);
+            angle(t,-611.5+dx*side,h,row+range*side,-611.5,2.432+.033*a,row);
         });
     }
     @Override protected void record(){
@@ -60,6 +60,7 @@ public final class ThreeCirclesTest extends RedAndBlueTest {
         time(9530);
         exhibition(2);
         time(12730);
+        server(this::checkLight);
         exhibition(3);
         roll("circles4",82,(j,t)->{
             double u=j/81.;

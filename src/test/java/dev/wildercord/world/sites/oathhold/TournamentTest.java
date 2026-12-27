@@ -69,6 +69,20 @@ class TournamentTest {
         }
     }
 
+    @Test void theSparringMarksStayLitBetweenMatches(){
+        var p=TournamentGround.PLAN;
+        for(int i=0;i<3;i++){
+            int row=SandCard.row(i),lamps=0;
+            for(int x=-6;x<=6;x++)for(int z=-6;z<=6;z++){
+                if(p.at(x,0,z+row).is(OCHRE_FROGLIGHT)){
+                    clear(p,x,0,z+row);
+                    lamps++;
+                }
+            }
+            assertEquals(8,lamps);
+        }
+    }
+
     @Test void pairedFlights(){
         var p=TournamentGround.PLAN;
         for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){

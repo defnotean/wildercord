@@ -45,6 +45,7 @@ public class RedAndBlueTest extends ANewDay {
             }
             System.out.println("SAND "+athletes.size()+" schools and "+fans.size()+" guests at "+level.getGameTime());
             check(athletes.size()==16 && fans.size()==96,"missing party");
+            checkLight();
             for(var f:SandFighter.ALL){
                 var banner=CornerFlag.gift(level,f);
                 var layers=banner.get(DataComponents.BANNER_PATTERNS);
@@ -53,6 +54,16 @@ public class RedAndBlueTest extends ANewDay {
                 check(athletes.get(f).getName().getString().equals(f.name),"name "+f);
             }
         });
+    }
+    protected void checkLight(){
+        int dim=15;
+        for(int k=0;k<3;k++)for(int n=0;n<2;n++){
+            var eye=mark(FLOOR,k,n).above();
+            int d=level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,eye);
+            dim=Math.min(dim,d);
+            check(d>=10,"no light over "+eye+" at "+d);
+        }
+        System.out.println("SAND block light at eye height on all six marks at least "+dim);
     }
     protected SandCard first(int youngest,int oldest,int skip){
         long now=level.getGameTime();
