@@ -1157,6 +1157,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HouseOfWingsTest"]
   },
+  "eight-gardens": {
+    "description": "The full garden procession, all eight companies return to the organ.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EightGardensTest"]
+  },
+  "bell-foot": {
+    "description": "Walk both banks around the Bell of Lead in ordinary survival.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SoundingsOnFootTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",
