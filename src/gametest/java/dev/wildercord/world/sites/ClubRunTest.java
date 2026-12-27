@@ -130,6 +130,19 @@ public class ClubRunTest extends RainGateTest {
         client.waitTicks(9);
         picture(label);
     }
+    private net.minecraft.server.level.ServerPlayer guest;
+
+    /** Fabric's FakePlayer unconditionally declines every vehicle.
+     * Use a detached ordinary player and a local packet sink in this
+     * disposable server. No connection to the outside or second client. */
+    private void visitor(){
+        var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"BoatGuest");
+        guest=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,profile,user().clientInformation());
+        var sink=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        guest.connection=new net.minecraft.server.network.ServerGamePacketListenerImpl(level.getServer(),sink,guest,
+            net.minecraft.server.network.CommonListenerCookie.createInitial(profile,false));
+    }
+
     private void embark(){
         server(()->stand(LEAF,0,27,89));
         client.waitTicks(15);
@@ -162,10 +175,8 @@ public class ClubRunTest extends RainGateTest {
         }finally{
             client.runOnClient(mc->mc.options.setCameraType(CameraType.FIRST_PERSON));
         }
-        // The guest uses the normal interaction. The second seat in
-        // this check is an in-process Fabric player, not another client.
         server(()->{
-            var guest=net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+            visitor();
             var boat=(PaperLaunch)user().getVehicle();
             guest.setPos(boat.position().add(1,0,0));
             boat.interact(guest,InteractionHand.MAIN_HAND,Vec3.ZERO);
@@ -173,13 +184,12 @@ public class ClubRunTest extends RainGateTest {
         });
         client.waitTicks(46);
         server(()->{
-            var guest=net.fabricmc.fabric.api.entity.FakePlayer.get(level);
             check(guest.hasEffect(lights()?MobEffects.NIGHT_VISION:MobEffects.WATER_BREATHING),"passenger blessing");
         });
         client.getInput().holdKeyFor(o->o.keyShift,4);
         client.waitTicks(14);
         server(()->{
-            check(!net.fabricmc.fabric.api.entity.FakePlayer.get(level).isPassenger(),"visitor released");
+            check(!guest.isPassenger(),"visitor released");
             check(!user().isPassenger() && level.getEntitiesOfClass(PaperLaunch.class,
                 user().getBoundingBox().inflate(41)).isEmpty(),"fold");
             stand(LEAF,6,16,0);
@@ -204,6 +214,7 @@ public class ClubRunTest extends RainGateTest {
         sail(LEAF);
         finish();
         embark();
+        System.out.println("FOLDED passenger boarded, shared blessing and was released when pilot left");
         System.out.println("FOLDED crew "+(lights()?"Watchlight":"All Aboard")+" claimed, denied early and dry launch, rowed and folded");
     }
     @Override protected void afterClose(TestWorldSave save){
