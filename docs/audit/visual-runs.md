@@ -810,3 +810,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | pier-foot | passed | 251 | `7d51ea8f-1a11-43c3-8e2f-7a1985074538` |
 | `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | salt-foot | passed | 363 | `89fd1f42-c9ab-4a92-90a3-0e0da537e979` |
 | `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | lighter-film | passed | 440 | `8876e122-5fdb-4e5b-8b4d-13cbdfe448dd` |
+| `e656e7f1fa9d05f5cbe18435de02dc8ad0339e91` | pier-foot | passed | 272 | `77865b4e-5302-4744-b4f6-35682795a4d3` |
+| `e656e7f1fa9d05f5cbe18435de02dc8ad0339e91` | salt-foot | passed | 356 | `7429de40-a0a2-45f9-8a30-e7fd5b951079` |
+| `e656e7f1fa9d05f5cbe18435de02dc8ad0339e91` | cargo-shares | passed | 211 | `ea1dcb63-48e1-425d-9646-58cfaa72f020` |
