@@ -164,7 +164,11 @@ final class SandShift extends Goal {
         return actor.isAlive() && !actor.isRemoved() && actor.freeForWork() && actor.hurtTime==0;
     }
     private boolean ready(BlockPos foot){
-        return partner==null && active() && actor.onGround() && actor.distanceToSqr(Vec3.atBottomCenterOf(foot))<.018;
+        // A horizontal move with zero vertical velocity can leave the
+        // collision flag unset. Check support under the actual feet.
+        return partner==null && active() && abs(actor.getY()-foot.getY())<.024
+            && actor.distanceToSqr(Vec3.atBottomCenterOf(foot))<.018
+            && StreetStep.paved(actor.level(),actor.getX(),foot.getY(),actor.getZ());
     }
 
     private void start(ServerLevel level,long now,int lane){

@@ -80,6 +80,7 @@ public record SandCorner(long value){
                 votes+=book.wish();
                 int help=book.favours(who)?14:7;
                 if(TwinBook.read(p).friend(who.ordinal())!=null)help+=6;
+                if(TerraceVoice.count(dev.wildercord.folk.FolkTalk.book(p),who)==6)help+=4;
                 best=Math.max(best,help);
                 people.add(p.getUUID());
             }

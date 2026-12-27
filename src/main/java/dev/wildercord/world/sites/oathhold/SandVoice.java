@@ -62,11 +62,14 @@ public record SandVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         }
         if(n==6 && b.award(p,f))return say(f.thanks,2,ask("How did you get here?",1));
         if(n==7)return say("Bow when the blades first lock and I'll take that point. If both corners call, they cancel out. A friend at my school helps your advice carry further.",0);
+        boolean circle=TerraceVoice.count(history,f)==6;
+        if(n==8 && circle)return say(TerraceVoice.answer(f),3,ask("Back to the sand.",0));
         var answers=new ArrayList<Choice>();
         if(b.earned(f) && !b.taken(f))answers.add(ask("May I take your colours?",6));
         answers.add(ask(f.question,1));
         answers.add(ask(ours?"Let's change the plan.":"Can I be your second?",2));
         if(ours)answers.add(ask("I'll step out of your corner.",5));
+        if(circle)answers.add(ask("I've met all six. Your side?",8));
         String intro=b.taken(f)?f.thanks:b.earned(f)?"We took two touches together. I saved you my colours.":
             ours?(b.seen(f)?"Next time we'll have them. ":"You're with me. ")+timing:
             history.find(key())==0?f.hello:timing;

@@ -72,7 +72,20 @@ public class RedAndBlueTest extends ANewDay {
     }
     private void audience(){
         var contact=world.getServer();
-        contact.waitFor(s->first(10,60,-1)!=null,653);
+        contact.waitFor(s->{
+            long t=level.getGameTime();
+            if(t%60==0){
+                for(var f:SandFighter.ALL){
+                    long draw=when(t,f);
+                    if(draw==Long.MIN_VALUE)continue;
+                    var a=athletes.get(f);
+                    var p=mark(FLOOR,lane(draw),f.side());
+                    System.out.println("SAND STEP "+t+" "+f+" at "+a.position()+" target "+p+" ground "+a.onGround()+
+                        " signal "+a.game()+" centre "+level.getBlockState(FLOOR));
+                }
+            }
+            return first(10,60,-1)!=null;
+        },653);
         var card=contact.computeOnServer(s->first(0,88,-1));
         server(()->same(card));
         meet(card.red().name,"interruption",a->a.fighter()==card.red());
@@ -200,6 +213,24 @@ public class RedAndBlueTest extends ANewDay {
         pick(0);leave();
         server(()->check(count()==num+1 && user().totalExperience==xp+80,"paid twice"));
     }
+    private void sixVoices(){
+        int heard=0;
+        view("letters",-612,6,1,-619,4,13);
+        for(var seat:SandStand.ALL){
+            if(seat.favourite()!=chosen)continue;
+            meet(chosen.name,"witness"+heard,a->a.stand()==seat);
+            if(heard==5){pick(2);picture("whole");}
+            leave();
+            heard++;
+        }
+        check(heard==6,"six seats");
+        view("return",-612,4,0,-609,3,3);
+        meet(chosen.name,"side",a->a.fighter()==chosen);
+        pick(3);
+        picture("last_word");
+        server(()->check(dev.wildercord.folk.FolkTalk.book(user()).find("sand."+chosen.school())==3,"missing last word"));
+        leave();
+    }
     private void challenge(){
         view("gold",-613,6,15,-615,5,-17);
         var host=world.getServer();
@@ -231,7 +262,7 @@ public class RedAndBlueTest extends ANewDay {
         view("moon",-611,22,-11,-613,1,1);
     }
     @Override protected void record(){
-        arena();audience();watch();challenge();
+        arena();audience();watch();sixVoices();challenge();
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var again=save.open()){
@@ -242,6 +273,7 @@ public class RedAndBlueTest extends ANewDay {
                 check(b.coach()==chosen && b.total()==1 && b.taken(chosen) && b.seen(chosen),"lost corner");
                 check(s.overworld().getEntity(fighter) instanceof OathholdCitizen a && a.fighter()==chosen,"lost pupil");
                 check(s.overworld().getEntity(fan) instanceof OathholdCitizen g && g.stand()==family,"lost family");
+                check(dev.wildercord.folk.FolkTalk.book(p).find("sand."+chosen.school())==3,"forgot the stories");
                 System.out.println("SAND restored "+chosen+" and gallery "+family.id()+" with flag, advice and tally");
             });
         }

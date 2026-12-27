@@ -179,6 +179,24 @@ class SandCardTest {
         }
         assertTrue(samples>200000);
     }
+    @Test void everyVisitorHasOneFragmentOfAFightersStory(){
+        var stories=new HashSet<String>();
+        var endings=new HashSet<String>();
+        var book=dev.wildercord.folk.VisitorBook.EMPTY;
+        for(var f:SandFighter.ALL){
+            assertTrue(endings.add(TerraceVoice.answer(f)));
+            int heard=0;
+            assertEquals(0,TerraceVoice.count(book,f));
+            for(var h:SandStand.ALL)if(h.favourite()==f){
+                String line=TerraceVoice.remark(h);
+                assertTrue(line.length()>35 && line.length()<=154 && stories.add(line),line);
+                book=book.with("gallery."+h.id(),1);
+                assertEquals(++heard,TerraceVoice.count(book,f));
+            }
+            assertEquals(6,heard);
+        }
+        assertEquals(96,stories.size());
+    }
     @Test void onlyOneSecondAndEveryPennantOnce(){
         var book=new SandCorner(0L);
         assertNull(book.coach());
