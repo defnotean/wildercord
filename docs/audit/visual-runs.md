@@ -775,3 +775,14 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `df5b28f23926f521780add7755cb0ca926297c90` | eight-gardens | passed | 147 | `78710c11-ff73-48aa-9663-a443dd39aaf5` |
 | `88ecde14b0b18110aa5d567aadb049de2ab5cb44` | eight-gardens | passed | 151 | `c0368d01-8008-40b2-83ac-4cf1df8a58c4` |
 | `88ecde14b0b18110aa5d567aadb049de2ab5cb44` | area-regions-worldgen | passed | 429 | `93ee81c6-b534-4e31-b207-37c6240e803d` |
+| `a271f9c17a9d40d2a63d2ea1b63495f7945f4496` | bell-foot | passed | 168 | `e193217a-ed88-4e5c-b376-e33af5e57535` |
+| `a271f9c17a9d40d2a63d2ea1b63495f7945f4496` | four-bells | passed | 111 | `9d48a926-69e7-47fc-b58f-8bc0b2d5de20` |
+| `13256d8dd67aaf1b6f1a47ae47f896abf801b4b3` | one-sail | failed | 39 | `0e91e58d-f847-4ec5-8e46-96c610b8100b` |
+| `13256d8dd67aaf1b6f1a47ae47f896abf801b4b3` | high-sail | failed | 39 | `185a9dfb-a5dd-4754-9705-629338b7fca9` |
+| `13256d8dd67aaf1b6f1a47ae47f896abf801b4b3` | four-bells | failed | 136 | `834bfd40-043d-4fd3-bbff-e3359be8e746` |
+| `097d3b5b89f2e08d64e03e11567717fc96c5c0fb` | one-sail | failed | 144 | `9eab58ec-34ad-4b23-abef-a1251918b915` |
+| `097d3b5b89f2e08d64e03e11567717fc96c5c0fb` | apron-foot | passed | 250 | `912e7803-5d39-4073-9b0a-9a38f0c40c48` |
+| `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | one-sail | passed | 170 | `f5b9d762-ced4-48ff-8091-d8795ccb00ce` |
+| `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | four-bells | passed | 137 | `956f2b8b-95c3-4bb6-812c-69ac4ee424b0` |
+| `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | high-sail | passed | 169 | `df186fd1-8436-4473-b8f0-c9885eaeb576` |
+| `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | river-film | passed | 318 | `d14db29a-5ce4-4710-8f6a-7ce6a228c197` |
