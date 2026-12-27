@@ -54,4 +54,24 @@ class GlassCourtsTest {
         assertEquals(30,GlassRoad.repair(6,100));
         assertEquals(50,GlassRoad.repair(8,100));
     }
+
+    @Test void everyWorkerHasAPlaceAndAVoice(){
+        var voices=new java.util.HashSet<String>();
+        var posts=new java.util.HashSet<>(OathholdPopulation.sampleAllPlannedCitizens());
+        for(var g:GlassFolk.ALL){
+            var p=g.post;
+            assertTrue(posts.contains(p),g.name);
+            assertSame(g,GlassFolk.at(p.lx(),p.ly(),p.lz(),p.archetype()));
+            assertTrue(voices.add(GlassVoice.words(g).answer()));
+            var plan=g.hot()?FIREHOUSE:ATLAS;
+            int x=g.hot()?KILN_X:ATLAS_X,z=g.hot()?KILN_Z:ATLAS_Z;
+            for(int i=0;i<2;i++){
+                int dx=(i==0?p.lx():g.x)-x,dz=(i==0?p.lz():g.z)-z;
+                assertNotNull(plan.at(dx,p.ly()-1,dz),g.name);
+                assertNull(plan.at(dx,p.ly(),dz),g.name);
+                assertNull(plan.at(dx,p.ly()+1,dz),g.name);
+            }
+        }
+        assertEquals(36,voices.size());
+    }
 }

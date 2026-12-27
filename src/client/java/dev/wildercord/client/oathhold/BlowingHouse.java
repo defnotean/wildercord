@@ -26,8 +26,8 @@ final class BlowingHouse {
         for(int y:new int[]{13,16,19,21,22})rim(d,y,y<=16?3.657:2.931,.319,.197,BRASS,16);
         turn(d,16,RIM,22.24,2.896,22.251,2.494,22,2.134,21.961,0);
         if(fine)for(int j=0;j<31;j++){
-            double h=(t*.0112+j*.341)%1,r=1.034-h*.676;
-            d.push(sin(17*j)*1.465+h*2.15,22+h*6.43,cos(17*j)*1.4+h).lean(h*4.24);
+            double h=(t*.0112+j*.341)%1,r=.99-h*.798;
+            d.push(sin(17*j)*1.446-h*3.947,22+h*6.77,cos(17*j)*1.4+h).lean(h*4.24);
             d.box(0,0,0,r,r,r,j%4==1?0xffa041:j%2==1?0xc29988:0x966875);
             d.pop();
         }
@@ -40,6 +40,14 @@ final class BlowingHouse {
                 int x=k*3;
                 if(abs(k)<2){
                     d.push(x,0,7.732);
+                    for(int s:SIDE){
+                        d.box(s*1.361,3.762,.573,.336,4.042,.213,STEEL);
+                        d.box(s*1.372,3.762,.714,.083,3.721,.166,BRASS);
+                        for(int h=2;h<=5;h+=3)d.box(s*1.372,h,.711,.413,.30,.236,HONEY);
+                    }
+                    d.box(0,5.793,.474,2.771,.492,.662,STEEL);
+                    d.box(0,5.603,.828,2.771,.083,.146,BRASS);
+                    stone(d,FIRE,0,5.696,.917,.589,.747);
                     bend(d,RIM,.34,-1.168,1,0,-1.168,4.593,0,-.758,5.191,0,0,5.374,0,.758,5.191,0,1.168,4.593,0,1.168,1,0);
                     for(int j=0;j<(fine?9:4);j++){
                         double u=j*.753,h=(sin(u+t*.307)*.317+.73)*2.208;
@@ -92,7 +100,8 @@ final class BlowingHouse {
             d.pop();
         }
         if(fine){
-            pavement(d,t,stage,night);
+            pavement(d);
+            CraftTable.goods(d,true);
             for(int j=0;j<3;j++){
                 d.push(4*(j-1),1.562,9.516);
                 boolean on=switch(stage){case 0->j==0;case 1->j==2;case 2->j==1;case 3->j==2;default->false;};
@@ -143,7 +152,7 @@ final class BlowingHouse {
         }
     }
 
-    private static void pavement(FairPaint d,double t,int stage,boolean night){
+    private static void pavement(FairPaint d){
         d.push(0,1.024,16);
         for(int i=0;i<32;i++){
             d.push(0,0,0).yaw(i*PI/16);

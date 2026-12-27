@@ -22,21 +22,21 @@ final class LamplightAtlas {
     static void draw(FairPaint d,double t,boolean fine,boolean night,int lights){
         OwlGlazier.bird(d,t,fine,lights);
         d.push(0,11.152,0);
-        int steps=fine?48:24;
+        int steps=fine?76:32;
         turn(d,steps,OCEAN,-.861,8.715,-.24,8.753,.068,8.27);
         rim(d,-.881,8.856,.186,.114,HONEY,steps);
         rim(d,-.119,8.904,.329,.11,BRASS,steps);
         rim(d,.066,8.566,.112,.087,LIGHT,steps);
-        int strips=fine?12:6;
+        int strips=fine?18:8;
         double dr=PI*.5/strips;
         for(int j=0;j<strips;j++){
             double a=dr*j,b=dr*(j+1);
             for(int k=0;k<steps;k++){
                 double u=k*PI*2/steps,v=(k+1)*PI*2/steps;
-                int i=(k+steps/8)*ISLE[0].length()*3/steps;
+                int i=(k+steps/9)*ISLE[0].length()*3/steps;
                 String row=ISLE[11-11*j/strips];
                 char ch=row.charAt(i%row.length());
-                int ink=ch==' '?j%3==1?SEA:0x106e90:ch=='.' || ch==':'?0x43b4bb:ch>'6'?0xffcf65:0xe19a42;
+                int ink=ch==' '?j%3==1?SEA:0x106e90:ch=='.' || ch==':'?0x43b4bb:ch>'6'?0xeeb865:0xdeb073;
                 d.panel(point(d,a,u,0),point(d,a,v,0),point(d,b,v,0),point(d,b,u,0),
                     tone(ink,(int)(201+43*cos(u+2*b))));
             }
@@ -57,7 +57,7 @@ final class LamplightAtlas {
             d.push(0,0,0).yaw(i*PI/4);
             if(i%2==0){
                 d.push(0,2.119,7.902).tip(-.563);
-                sun(d,2.096,8);
+                sun(d,2.183,8);
                 d.pop();
             }else{
                 for(int s:SIDE)for(int k=0;k<4;k++)shard(d,BRASS,HONEY,.288*k*s,.338,8.401,
@@ -92,6 +92,7 @@ final class LamplightAtlas {
             d.pop();
             d.pop();
         }
+        if(fine)CraftTable.goods(d,false);
         table(d,t,lights,fine,night);
     }
 
@@ -125,6 +126,15 @@ final class LamplightAtlas {
         d.box(0,0,.026,4.091,2.743,.127,BRASS);
         d.box(0,0,.094,3.858,2.562,.077,0xe5b974);
         d.box(0,0,.127,3.733,2.416,.045,VELLUM);
+        if(fine){
+            for(int i=-11;i<=11;i++)d.box(i*.154,0,.15,.007,2.388,.004,0xe2aa63);
+            for(int i=-7;i<=7;i++)d.box(0,i*.16,.15,3.653,.007,.004,0xe8aa6a);
+            for(int side:SIDE){
+                d.box(side*1.93,0,.061,.101,2.949,.122,WOOD);
+                for(int k=-6;k<=6;k++)d.box(side*1.811,k*.166,.168,k%3==0?.084:.039,.012,.022,WOOD);
+                for(int j:SIDE)stone(d,BRASS,1.694*side,1.06*j,.126,.171,.174);
+            }
+        }
         for(int s:SIDE){
             d.box(s*2.104,0,0,.163,3.117,.279,HONEY);
             for(int j:SIDE)stone(d,SKY,s*2.091,1.416*j,.093,.429,.43);
@@ -135,7 +145,13 @@ final class LamplightAtlas {
             for(int i=0;i<=row.length();i++){
                 if(i==row.length() || row.charAt(i)==' '){
                     if(first>=0){
-                        d.box((i+first-21)*.0784,(6-j)*.173,.154,.157*(i-first),.174,.02,j%3==1?0x419577:0x5ab195);
+                        d.box((i+first-21)*.0784,(6-j)*.173,.155,.157*(i-first),.175,.02,0x318674);
+                        if(fine)for(int col=first;col<i;col++){
+                            int c=row.charAt(col);
+                            d.box((col-10)*.156,(6-j)*.173,.163,.156,.165,.016,c=='.'?0x45ab96:c<'4'?0x3a9483:c<'8'?0x74b394:0x277276);
+                            if(c=='7' || c=='8')shard(d,WOOD,RIM,(col-10)*.156,(6-j)*.173-.06,.179,
+                                (col-10)*.156,(6-j)*.173+.06,.179,.138,.029,false);
+                        }
                         first=-1;
                     }
                 }else if(first<0)first=i;
@@ -144,9 +160,9 @@ final class LamplightAtlas {
         for(var path:GlassRoad.ROUTES){
             double a=path.slot*PI/4,x=1.46*sin(a),y=.924*cos(a);
             boolean lit=(lights&path.bit)!=0;
-            rod(d,WOOD,.027,0,0,.176,x,y,.176);
+            rod(d,WOOD,.027,0,0,.198,x,y,.198);
             if(lit)d.lit(LightCoordsUtil.FULL_BRIGHT);
-            stone(d,lit?path.colour:tone(path.colour,111),x,y,.165,lit?.379:.258,lit?.379:.258);
+            stone(d,lit?path.colour:tone(path.colour,111),x,y,.178,lit?.379:.279,lit?.379:.279);
             if(lit)shard(d,path.colour,LIGHT,x,y+.117,.26,x,y+.231+.066*sin(t*.114+a),.38,.17,.186,true);
             d.stallLight(night);
         }

@@ -26,7 +26,7 @@ final class RiverWyrm {
     };
 
     static void draw(FairPaint d,double t,boolean fine,boolean night,int stage){
-        int n=fine?11:7;
+        int n=fine?16:10;
         for(int i=1;i<COIL.length;i++){
             var a=COIL[i-1];
             var b=COIL[i];
@@ -37,39 +37,60 @@ final class RiverWyrm {
             for(int j=0;j<(fine?9:6);j++){
                 double rot=j*2*PI/(fine?9:6);
                 d.push(0,0,0).yaw(rot);
-                int c=cos(rot)>.471?i%2==1?BRASS:0xeb9134:j%2==1?CLAY:RUBY;
-                shard(d,c,cos(rot)>.471?RIM:WINE,0,len+.312*v,.922*v,0,-w*.56,1.207*w,
-                    max(v,w)*(fine?1.144:1.461),v*.412,false);
-                if(fine && j%2==0)shard(d,cos(rot)>.471?GOLD:RED,RIM,0,len,.996*v,0,-.255*w,1.311*w,v*.712,.187*v,false);
+                boolean chest=cos(rot)>.559;
+                int c=chest?0xb7652d:j%2==1?0x71112a:RUBY;
+                double half=fine?.367:.548,top=len+.265*v,bottom=-w*.311;
+                double shoulder=.325*len,outer=w*.753+v*.484;
+                for(int side:SIDE){
+                    double start=side<0?-half:0,finish=side<0?0:half;
+                    int ink=side<0?c:tone(c,184);
+                    double r=1.185*v;
+                    var a0=d.pos(sin(start)*w*1.22,bottom,cos(start)*w*1.22);
+                    var b0=d.pos(sin(finish)*w*1.22,bottom,cos(finish)*w*1.22);
+                    var a1=d.pos(sin(start)*outer,shoulder,cos(start)*outer);
+                    var b1=d.pos(sin(finish)*outer,shoulder,cos(finish)*outer);
+                    var a2=d.pos(sin(start)*r,top,cos(start)*r);
+                    var b2=d.pos(sin(finish)*r,top,cos(finish)*r);
+                    d.panel(a0,b0,b1,a1,tone(ink,182));
+                    d.panel(a1,b1,b2,a2,ink);
+                    d.thread(a0,b0,chest?.071:.056,chest?GOLD:0xc13b28);
+                    if(fine)d.thread(a1,a2,chest?side<0?.051:.012:.038,chest?RIM:WINE);
+                }
+                if(fine && j%2==0){
+                    d.push(0,.56*len,outer+.05).scale(.654);
+                    stone(d,chest?RIM:0xfb4a17,0,0,0,.374*v,.423*v);
+                    d.pop();
+                }
                 d.pop();
             }
             if(i%4==1 || i==16){
-                rim(d,len*.671,(w+v)*.671,.368,.187,BRASS,n);
-                if(fine)rim(d,len*.671,(w+v)*.687,.11,.093,HONEY,n);
+                rim(d,len*.671,(w+v)*.686,.487,.214,BRASS,n);
+                if(fine)rim(d,len*.671,(w+v)*.702,.11,.093,HONEY,n);
             }
             shard(d,RED,BRASS,0,len*.52,-.993*v,0,-w*1.12,-v*1.76,.619*v,.473*v,fine);
             if(fine)shard(d,FIRE,HONEY,0,len*.346,-1.241*v,0,-w*.81,-v*1.66,.357*v,.397*v,true);
             d.pop();
         }
         double breath=.5+.5*sin(t*.088);
-        d.push(3.894,18.488+.136*breath,4.779).yaw(-1.066+.029*sin(t*.07)).tip(.169+.048*sin(t*.088));
+        double yaw=-.737+.07*sin(t*.07),pitch=.221+.05*sin(t*.088);
+        double x0=4.44,y0=18.722+.136*breath,z0=4.833;
+        d.push(x0,y0,z0).yaw(yaw).tip(pitch).scale(1.188,1.123,1.164);
         head(d,breath,t,fine,night);
         d.pop();
         // Store the spout in local coordinates. The entire courtyard
         // can be drawn at either yaw and at any world position.
-        double yaw=-1.066+.029*sin(t*.07),pitch=.169+.048*sin(t*.088);
-        double reach=3.212*cos(pitch)-.576*sin(pitch);
-        double ax=3.894+sin(yaw)*reach,ay=18.488+.136*breath-.576*cos(pitch)-3.212*sin(pitch),az=4.779+cos(yaw)*reach;
+        double reach=3.938*cos(pitch)-.706*sin(pitch);
+        double ax=x0+sin(yaw)*reach,ay=y0-.706*cos(pitch)-3.938*sin(pitch),az=z0+cos(yaw)*reach;
         d.lit(LightCoordsUtil.FULL_BRIGHT);
         int jets=fine?8:4;
         for(int j=0;j<jets;j++){
             double a=j*2*PI/jets,ox=ax,oy=ay,oz=az;
             for(int i=1;i<=9;i++){
                 double u=i/9.,k=u*u;
-                double r=(.174+.114*breath+u*.18)*sin(PI*u*.981+.03)+k*.249;
+                double r=(.126+.107*breath+u*.134)*sin(PI*u*.981+.03)+k*.249;
                 double x=ax*(1-u)*(1-u)-.464*u*(1-u)+r*sin(a+u*4.26);
                 double y=ay+(11.081-ay)*k;
-                double z=az+(5.523-az)*k+r*cos(a+u*4.26);
+                double z=az+(5.522-az)*k+.434*sin(u*PI)+r*cos(a+u*4.26);
                 int heat=(int)floor(6*u-t*.153+j*1.67);
                 rod(d,switch(floorMod(heat,5)){case 0->0xfff485;case 1->0xffca29;case 2->0xfc4a06;default->0xff8c04;},
                     .272+r*.402,ox,oy,oz,x,y,z);
@@ -93,9 +114,9 @@ final class RiverWyrm {
             for(int i=0;i<6;i++){
                 double u=i*.089;
                 shard(d,i%2==1?RED:RUBY,RIM,s*.17,.577-i*.292,.673,s*(2.14-u),
-                    3.848-i*1.148,-3.253+u,1.639,1.404,fine);
+                    3.983-i*1.148,-4.891+u,1.639,1.404,fine);
                 shard(d,i%2==1?HONEY:FIRE,BRASS,s*.661,.692-i*.281,.59,s*(2.08-u),
-                    3.659-i*1.126,-2.607+u,.597,.788,fine);
+                    3.788-i*1.126,-4.244+u,.597,.788,fine);
             }
             d.pop();
             // Branched horns, socket rings and line of brow.
@@ -108,16 +129,16 @@ final class RiverWyrm {
             shard(d,LIGHT,BRASS,0,2.571,-1.483,.815*s,3.79,-.871,.64,.568,fine);
             if(fine)for(int k=0;k<5;k++)rim(d,.709+.187*k,.497,.079,.026,LIGHT,7);
             d.pop();
-            d.push(1.775*s,.487,1.342).yaw(s*.852).lean(s*.29);
+            d.push(1.848*s,.518,1.677).yaw(s*.669).lean(s*.354).scale(1.185);
             oval(d,LEAD,0,0,.136,1.22,.753,.573,8);
             d.lit(LightCoordsUtil.FULL_BRIGHT);
             oval(d,FIRE,0,.048,.524,.828,.475,.298,9);
-            oval(d,0xffef56,-.134*s,.036,.638,.483,.463,.267,9);
-            d.box(-.17*s,.039,.918,.107,.741,.105,LEAD);
-            d.box(-.313*s,.223,.96,.173,.138,.084,0xffffff);
+            oval(d,0xffef56,-.114*s,.024,.805,.629,.476,.347,9);
+            d.box(-.17*s,.039,1.159,.147,.752,.109,LEAD);
+            d.box(-.313*s,.223,1.17,.191,.161,.12,0xffffff);
             d.stallLight(night);
-            shard(d,RUBY,HONEY,-1.143*s,.318,.871,1.628*s,.673,.427,1.113,.925,true);
-            shard(d,RED,BRASS,-.994*s,-.266,.749,1.446*s,-.855,.49,.57,.588,fine);
+            shard(d,RUBY,HONEY,-1.411*s,.372,1.112,1.781*s,.833,.912,.78,.747,true);
+            shard(d,RED,BRASS,-1.115*s,-.433,.911,1.217*s,-.835,.677,.444,.576,fine);
             d.pop();
         }
         shard(d,RUBY,BRASS,0,.858,2.487,0,2.929,-.386,1.638,1.966,true);
@@ -125,7 +146,7 @@ final class RiverWyrm {
         for(int j=0;j<2;j++){
             boolean up=j==0;
             int sign=up?1:-1;
-            d.push(0,up?-.08:-.974,1.166).tip(up?-.033:.393+.222*breath);
+            d.push(0,up?-.08:-.974,1.166).tip(up?-.033:.46+.169*breath);
             double len=up?3.625:3.286;
             oval(d,up?RUBY:WINE,0,sign*.218,1.54,1.384,up?.762:.518,len*.644,10);
             d.box(0,sign*.08,1.98,2.121,.382,len,up?WINE:CLAY);

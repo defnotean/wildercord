@@ -179,8 +179,8 @@ public final class GlassCourts {
             p.put(2*k,4,-1,POTTED_CORNFLOWER);
         }
         p.put(0,3,1,LODESTONE);
-        p.put(0,4,0,LAPIS_BLOCK);
-        p.put(0,5,0,CUT_COPPER.waxed().unaffected());
+        p.across(-1,4,0,1,LAPIS_BLOCK);
+        p.across(-1,5,0,1,CUT_COPPER.waxed().unaffected());
         p.put(0,9,0,LIT);
         p.post(0,10,0,14,IRON_CHAIN);
         for(int s:SIDES)for(int j:SIDES){

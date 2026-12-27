@@ -60,11 +60,13 @@ public class GlassWalkTest extends ANewDay {
         view("coil",-124,14.093,42,-109,14,25);
         view("bellows",-107,2.81,12,-113,3,19);
         view("press",-109,3.135,13,-109,2.5,18);
+        view("bazaar",-113,2.987,4,-119,2.512,6);
+        view("bottles",-102,2.932,9,-98,2.3,6);
         view("roof",-113,27.819,3,-110,11.98,23);
         time(13417);
         view("red",-109,3.991,2,-109,11.471,24);
         time(8164);
-        view("avenue",50,3.152,80,85,9,80);
+        view("avenue",62,2.733,86,85,10.334,80);
         loaded(ATLAS_X,DOME,ATLAS_Z);
         view("owl",59,5.411,80,85,12.847,80);
         view("north",63,3.378,68,85,11.445,80);
@@ -75,7 +77,8 @@ public class GlassWalkTest extends ANewDay {
         view("inside",79,4.632,78,85,5.774,80);
         view("map",81,4.83,80,84,5,80);
         view("stand",83,4.763,75,85,5.026,81);
-        view("bookshop",69,3,77,68,2.89,71);
+        view("bookshop",70.955,2.901,78.366,68,2.594,72);
+        view("vendors",66,2.634,83,70,2.976,89);
         view("side",83,2.826,94,85,7.79,80);
         view("rear",105,6.69,92,85,12.941,80);
         time(13941);

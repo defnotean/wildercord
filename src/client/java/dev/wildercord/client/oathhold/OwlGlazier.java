@@ -56,7 +56,7 @@ final class OwlGlazier {
             }
             d.pop();
         }
-        d.push(0,4.56,.215).yaw(.42*sin(t*.023)+.18*sin(t*.013)).lean(.082*lift).tip(.166+.074*sin(t*.076));
+        d.push(0,4.56,.215).yaw(.314*sin(t*.023)+.16*sin(t*.013)).lean(.082*lift).tip(.285+.096*sin(t*.076));
         oval(d,INDIGO,0,0,0,2.96,2.606,2.579,fine?16:9);
         for(int s:SIDE){
             d.push(1.20*s,.045,1.593).yaw(s*.192);
@@ -96,13 +96,13 @@ final class OwlGlazier {
             double u=a[0]*s,v=a[1],x=a[2]*s,y=a[3]+.175*sin(t*.088+i*.617);
             double z=.24-i*.06;
             int c=i<8 && (lamps&(1<<i))!=0?GlassRoad.ROUTES.get(i).colour:GLASS[i];
-            shard(d,c,BRASS,u,v,z,x,y,z-.569,2.571,.836,fine);
-            if(fine)shard(d,i%2==1?PLUM:BLUE,HONEY,u,v,z+.155,.25*u+.71*x,.26*v+.74*y,z-.019,1.81,.661,true);
+            shard(d,c,BRASS,u,v,z,x,y,z-.569,2.808,.828,fine);
+            if(fine)shard(d,i%2==1?PLUM:BLUE,HONEY,u,v,z+.155,.25*u+.71*x,.26*v+.74*y,z-.019,1.884,.661,true);
         }
         for(int i=0;i<9;i++){
             var a=FAN[i+3];
             double x=a[0]*s,y=a[1],u=a[2]*s,v=a[3];
-            shard(d,i%2==1?0x108ddd:JADE,LEAD,x,y+.2,.61,.264*x+.721*u,.27*y+.699*v,.177,2.13,.828,fine);
+            shard(d,i%2==1?0x108ddd:JADE,LEAD,x,y+.2,.61,.264*x+.721*u,.27*y+.699*v,.177,1.987,.829,fine);
         }
         shard(d,JADE,LEAD,8*s,4,.564,s*13.14,6.345,.4,1.995,.781,fine);
         shard(d,SKY,HONEY,8*s,4,.566,12.932*s,4.611,.554,1.778,.65,fine);
