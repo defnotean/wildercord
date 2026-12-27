@@ -36,7 +36,18 @@ You can start in any window. To mark one directly, use the word in the last colu
 | The Twenty-Eighth Name | Four lock races and a list of passengers | A two-seat paper swan | `boats` |
 | The Thirteenth Place | Two silk dragons and the abbey’s empty place | A small guardian that rides on your shoulder | `masque` |
 
-## Three walks to try
+## Four walks to try
+
+### The Long Table
+
+Go to the striped kitchen just outside the **Gilded Lantern**. Ask one of the six cooks for an order. With an empty hand, touch the three coloured pans in the order they tell you, then the gold block under a kettle. Either side of the aisle works. The wrong pan costs you nothing. Finish one order before starting the next. Your basket holds all six.
+
+**Look for the steaming lids.** Follow the people with trays west past the owl, north to the covered bridge, then west across the water. Head north past Timber’s oven and turn left on the Grand Parade. Take the west stair. At the top turn left through the roses to reach the boats at the Hall of the Oathbound. Use `/adventurer supper boats` for your next pan, directions to the tables and the name of anyone waiting on you.
+
+* Timber packs bread for every unserved meal in your basket. Finding him is optional. Each guest gives you 36 XP plus 12 with bread.
+* You can also carry a spare covered bowl between two neighbours. Hear both halves of their story, then take the next bowl or go back to your own errands. To cancel a delivery, give the bowl back to the person who handed it to you. Each new delivery pays 18 XP. Help four different people and any runner can pack the bread.
+* Talk to the guest who asked for your dish. Pick which side of the story they should tell. Come back later and ask the person across the table what happened next. You can still read the original log out in the east harbour.
+* Six meals earn another 120 XP and a place of your own at the table. Once a day ask a guest or cook for a hot meal with extra hearts or six golden carrots for the road. The kitchens and tables share that daily serving.
 
 ### A letter across the road
 
