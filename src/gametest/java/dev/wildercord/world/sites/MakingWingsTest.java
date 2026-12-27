@@ -74,11 +74,11 @@ public class MakingWingsTest extends ANewDay {
             }
         });
         view("palace",-26,12.47,35,-43,9,58);
-        view("roost",-34,3.524,56,-43,5.728,58);
-        view("glass",-34,2.719,42,-29,3.032,44);
+        view("roost",-32.527,2.877,58.396,-43,4.941,58);
+        view("glass",-35.631,2.72,41.31,-29,3.55,44);
         view("spring",-35,2.717,69,-30,3.843,76);
-        view("song",-38,2.469,58,-42,3.417,58);
-        view("ring",-39,5.916,57,-43,8.373,58);
+        view("song",-37.927,2.713,58.175,-42,2.972,58);
+        view("ring",-38.426,7.774,57.676,-43,8.374,58);
         view("braid",-37,2.347,91,-34,3.11,70);
         census();
         var f=WingMaker.get(9);
@@ -174,15 +174,15 @@ public class MakingWingsTest extends ANewDay {
             check(user().totalExperience==before+100,"one award");
             user().setGameMode(GameType.SPECTATOR);
         });
-        view("breath",-147.23,3.177,114,-148,2.717,109);
+        view("breath",-146.846,4.004,113.27,-147.844,2.819,109);
         view("fly",-152.7,4.303,116,-148,5.761,109.3);
         client.waitFor(mc->TwinBook.read(mc.player).made(),48);
         census();
-        view("plate",-148.672,2.772,114.641,-149.112,3.04,118);
+        view("plate",-148.982,2.766,113.317,-149.112,3.27,118);
         view("crests",-162,3.35,112.121,-146,3.913,118);
         time(13711);
         view("lamps",-134,4.715,115,-169,4.031,115);
-        view("dusk",-164,8.632,127,-162,10.762,73);
+        view("dusk",-164,13.4,132,-164,5.932,105);
         view("furnace",-170,3.62,115.842,-176,4.11,109);
         view("lane2",-126,3.017,108,-127,5.237,65);
         view("tools",-126,2.712,99,-132,3.768,97);

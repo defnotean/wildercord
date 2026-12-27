@@ -54,8 +54,8 @@ final class BirdsongWalk {
                 d.stallLight(night);
                 WingShop.bench(d,a,t,detail,book);
                 d.push(0,0,0).yaw(song?PI*.5:0);
-                d.push(0,1.064,.662);
-                WingShop.plate(d,1.744,.426,BRASS,STEEL);
+                d.push(0,1.211,.61);
+                WingShop.plate(d,1.779,.364,BRASS,STEEL);
                 d.pop();
                 d.pop();
             });
@@ -66,7 +66,7 @@ final class BirdsongWalk {
                     case HAMMER->book.next()==a && WingForge.low((long)t)?"III   ·   Strike now":"III   ·   Two blows";
                     case BATH->"IV   ·   Cool both wings";
                 };
-                label(c,mc,0,1.071,.798,song?90:0,word,1.494F,.0186F,book.next()==a?0xfffc3b:0xffe3bb);
+                label(c,mc,0,1.222,.745,song?90:0,word,1.494F,.0186F,book.next()==a?0xfffc3b:0xffe3bb);
             }
             stack.popPose();
         }

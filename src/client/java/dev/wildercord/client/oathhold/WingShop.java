@@ -44,6 +44,7 @@ final class WingShop {
         var cloth=SectSilk.of(MastersRules.schoolId(i));
         int color=WingYard.gift(i).rgb;
         int edge=tone(color,139);
+        standard(d,i,t,color,edge,taken,detail,cloth);
         d.push(0,3.966,.409).yaw(PI);
         // A copper catch on both ends of the enameled badge.
         d.push(0,0,.163).lean(PI*.25);
@@ -97,6 +98,66 @@ final class WingShop {
             d.pop();
         }
     }
+    private static void standard(FairPaint d,int i,double t,int color,int edge,boolean taken,int detail,SectSilk cloth){
+        boolean end=i==0 || i==7 || i==8 || i==15;
+        int y=end?11:7;
+        d.push(0,y,1);
+        turn(d,8,OXIDE,-.083,.741,.058,.829,.163,.684);
+        turn(d,8,BRASS,.154,.71,.626,.353,.692,.292,.827,.329);
+        turn(d,7,tone(color,117),.766,.281,1.23,.081,1.444,0);
+        if(detail>0){
+            rim(d,.136,.733,.088,.039,GOLD,8);
+            oval(d,CANDLE,0,.799,0,.296,.162,.296,6);
+            for(int s:SIDE){
+                rod(d,BRASS,.088,.412*s,-.568,0,.831*s,.516,0);
+                plume(d,color,GOLD,.768*s,.429,0,1.227*s,1.011,0,.268,.421*s,true);
+                rod(d,OXIDE,.043,.74*s,.229,0,1.094*s,-.316,0);
+                d.push(1.094*s,-.306,0).lean(.13*sin(.07*t+i));
+                d.box(0,-.413,0,.057,.826,.063,GOLD);
+                oval(d,taken?CANDLE:color,0,-.927,0,.099,.189,.116,5);
+                d.pop();
+            }
+        }
+        d.pop();
+        // The rear faces the old work tables. The seven rows of the
+        // school embroidery are stitched through a moving silk fringe.
+        d.push(0,5.792,1.674);
+        rod(d,BRASS,.156,-1.169,0,0,1.169,0,0);
+        for(int s:SIDE)oval(d,CANDLE,1.12*s,0,0,.127,.136,.137,5);
+        for(int s:SIDE){
+            double x=s*.932;
+            bend(d,OXIDE,.057,.426*s,.376,-.768,x,0,-.225,x,-.347,.009);
+        }
+        double dz=.021;
+        for(int row=0;row<10;row++){
+            double q=row/9.;
+            dz+=q*.039*(.86+sin(t*.087-row*.51+i));
+            d.push(0,-.13-.233*row,dz).tip(-.112*q*sin(t*.087-row*.51+i));
+            d.box(0,0,0,1.759,.242,.073,row==0 || row==8?GOLD:row==9?edge:INDIGO);
+            for(int s:SIDE)d.box(.853*s,0,0,.085,.245,.087,row%2==0?color:edge);
+            if(row>0 && row<8)for(int col=0;col<7;col++)if(cloth.stitch(col,row-1))
+                d.box(.21*(col-3),0,.04,.214,.235,.04,color);
+            if(row==9 && detail>0)for(int col=-3;col<=3;col++){
+                double length=1.211-abs(col)*.212;
+                d.push(.246*col,0,0).tip(-.174+.074*sin(t*.092+col*.21));
+                d.box(0,-length*.53,0,.217,length,.065,col%2==0?edge:INDIGO);
+                d.box(0,-length,0,.219,.122,.067,HONEY);
+                d.pop();
+            }
+            d.pop();
+        }
+        d.pop();
+        if(end && detail>0){
+            d.push(0,8.66,1);
+            for(int s:SIDE){
+                d.push(0,0,.512*s).yaw(s>0?0:PI);
+                gear(d,.68,.012*t*(i%2==0?1:-1),9,INDIGO,GOLD,0);
+                d.pop();
+                rod(d,BRASS,.097,.581*s,-1.591,.529,.581*s,1.49,.529);
+            }
+            d.pop();
+        }
+    }
     static void plate(FairPaint d,double w,double h,int edge,int c){
         d.box(0,0,0,w,h,.134,OXIDE);
         d.box(0,0,.023,w-.049,h-.069,.151,edge);
@@ -108,7 +169,7 @@ final class WingShop {
         boolean ready=a!=Bench.HAMMER || WingForge.low((long)t);
         int c=a==Bench.SONG?SKY:a==Bench.HEAT?FIRE:a==Bench.BATH?JADE:0xc3def7;
         int light=ready && active?CANDLE:active?FIRE:tone(c,177);
-        d.push(0,1.517,.516);
+        d.push(0,1.694,.516).scale(.815);
         if(active)glow(d);
         halo(d,.362,.079,13);
         d.push(0,0,.076).lean(PI*.25);
@@ -141,7 +202,10 @@ final class WingShop {
             rod(d,BRASS,.168,x,y,.799,s*1.161,h+.784,.802);
             oval(d,CANDLE,x,y,.887,.13,.13,.068,7);
         }
-        d.box(0,4.817+h*.476,-.21,.69,7.115-h,.866,STEEL);
+        d.box(0,4.31+h*.5,-.21,.694,7.18-h,.866,STEEL);
+        d.box(0,h+1.173,-.23,1.136,.589,1.038,OXIDE);
+        d.box(0,h+1.398,-.23,1.224,.154,1.171,GOLD);
+        d.box(0,h+.991,-.23,1.142,.134,1.145,BRASS);
         d.box(0,h+.783,-.157,2.622,.318,1.486,OXIDE);
         d.box(0,h+.381,-.111,2.131,.648,1.651,STEEL);
         d.box(0,h+.113,-.136,1.811,.174,1.502,BRASS);

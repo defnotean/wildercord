@@ -1211,6 +1211,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MakingWingsTest"]
   },
+  "two-in-brass": {
+    "description": "Bring the brass pair to a Rime novice and test a blocked landing, both flights, daily letters, keepsake travel and reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TwoInBrassTest"]
+  },
+  "wing-film": {
+    "description": "Watch the wing makers on Birdsong Walk and take the two birds from hot brass to flight in six moving views.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WingFilmTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",
