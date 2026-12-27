@@ -35,6 +35,7 @@ public final class FairEvening {
         ChampionsShow.submit(context,mc,home,MAT);
         GlassCourtyard.submit(context,mc,home,MAT);
         FourTides.submit(context,mc,home,MAT);
+        SixKeelsView.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

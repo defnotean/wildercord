@@ -47,7 +47,8 @@ public final class RopewalkOnFootTest implements FabricClientGameTest {
         private int observed, withPeople;
         private double lastBusy = -199.5, widestGap, gapEnd;
         private final long[] budget = new long[4096];
-        private long start, first, last;
+        private long start, first, last, slowInterval;
+        private int intervalZ, late;
         private int samples, over50, over250, maxPause, busiestZ;
         private Vec3 previous;
         private String fault;
@@ -64,6 +65,14 @@ public final class RopewalkOnFootTest implements FabricClientGameTest {
         void observe() {
             long now = System.nanoTime();
             if (first == 0) first = start;
+            if (last != 0) {
+                long interval = now - last;
+                if (interval > 250_000_000L) late++;
+                if (interval > slowInterval) {
+                    slowInterval = interval;
+                    intervalZ = player.getBlockZ() - z;
+                }
+            }
             last = now;
             long nanos = now - start;
             start = 0;
@@ -121,11 +130,12 @@ public final class RopewalkOnFootTest implements FabricClientGameTest {
             Arrays.sort(budget, 0, samples);
             System.out.printf(Locale.ROOT,
                     "ROPEWALK end=(%.2f,%.2f,%.2f) inSight=%d moved=%d present=%d/%d widestGap=%.1f toZ=%.1f ticks=%d seconds=%.2f "
-                    + "serverMs p50=%.2f p95=%.2f p99=%.2f max=%.2f atZ=%d above50=%d above250=%d%n",
+                    + "serverMs p50=%.2f p95=%.2f p99=%.2f max=%.2f atZ=%d above50=%d above250=%d "
+                    + "endToEndMaxMs=%.2f atZ=%d endToEndAbove250=%d%n",
                     player.getX() - x, player.getY() - y, player.getZ() - z, seen.size(),
                     moving.size(), withPeople, observed, widestGap, gapEnd, samples,
                     (last - first) / 1_000_000_000.0, quantile(.50), quantile(.95), quantile(.99), quantile(1),
-                    busiestZ, over50, over250);
+                    busiestZ, over50, over250, slowInterval / 1_000_000.0, intervalZ, late);
             require(fault == null, fault);
             require(samples >= 1400, "The player took a shortcut");
             require(player.getZ() - z >= 196, "Did not reach Candle End");

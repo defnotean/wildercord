@@ -81,6 +81,25 @@ public class OathholdCitizen extends WanderingTrader {
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> FLIGHT=
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> TABLE=
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private @Nullable ServingShift serving;
+    // Only the post is saved. A returning diner never repeats an old toast.
+    public @Nullable CrewSeat crewSeat(){return CrewSeat.get((int)(entityData.get(TABLE)&31));}
+    public boolean onDuty(){return (entityData.get(TABLE)&32)!=0;}
+    public long toastTime(){return (entityData.get(TABLE)>>>6)-1;}
+    void toast(){entityData.set(TABLE,((level().getGameTime()+1)<<6)|(entityData.get(TABLE)&63));}
+    void tableDuty(boolean active){
+        long before=entityData.get(TABLE);
+        long next=active?before|32:before&~32L;
+        if(before!=next)entityData.set(TABLE,next);
+    }
+    private void assignTable(@Nullable CrewSeat r){
+        if(serving!=null)goalSelector.removeGoal(serving);
+        entityData.set(TABLE,r==null?0L:(long)r.id());
+        serving=r==null?null:new ServingShift(this,r);
+        if(serving!=null)goalSelector.addGoal(3,serving);
+    }
     private @Nullable Listener gallery;
     private Listener.@Nullable Watch watch;
     public @Nullable Listener listener(){return gallery;}
@@ -217,6 +236,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(FALL_IN, 0);
         builder.define(MASK,0);
         builder.define(FLIGHT,0L);
+        builder.define(TABLE,0L);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
@@ -263,7 +283,7 @@ public class OathholdCitizen extends WanderingTrader {
 
     String neighbourName(){return givenName;}
     boolean willing(ServerPlayer p){
-        return (errand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
+        return (errand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null || serving!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
             && (attention==null || games!=null || club!=null) && pursuitTargetId==null && repairTargetPos==null
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
@@ -397,7 +417,9 @@ public class OathholdCitizen extends WanderingTrader {
         post(GlassFolk.at(lx,ly,lz,archetype),BoatClub.find(lx,ly,lz,archetype));
         join(Mummer.seat(lx,ly,lz,archetype));
         seat(Listener.seat(lx,ly,lz,archetype));
-        var title=gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
+        var crew=CrewSeat.find(lx,ly,lz,archetype);
+        assignTable(crew);
+        var title=crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
 		if(title!=null){
 			givenName=title;
@@ -433,7 +455,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
-        if((errand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null) && level() instanceof ServerLevel street)takeNotice(street);
+        if((errand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null || serving!=null) && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
 			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
@@ -499,8 +521,8 @@ public class OathholdCitizen extends WanderingTrader {
 			return InteractionResult.SUCCESS;
 		}
 
-        if((witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null) && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
-                || (errand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
+        if((witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null || serving!=null) && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
+                || (errand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null || company!=null || gallery!=null || serving!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
             if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
                 server.sendOverlayMessage(Component.literal(givenName+" is busy. Try again in a moment."));
             return InteractionResult.SUCCESS;
@@ -708,6 +730,8 @@ public class OathholdCitizen extends WanderingTrader {
 		if (passenger != null) output.putInt("SwanStreet",passenger.key());
         if (craft != null) output.putInt("GlassOffice",craft.code());
         if (gallery != null) output.putInt("ClockListener",gallery.id());
+        var crew=crewSeat();
+        if(crew!=null)output.putInt("LongTable",crew.id());
         if (company != null) output.putInt("FestivalRole",company.code());
         if (club != null) output.putInt("CanalClub",club.id());
 		if (games != null) {
@@ -749,6 +773,7 @@ public class OathholdCitizen extends WanderingTrader {
 		}
 		duty(SwanFolk.read(input.getIntOr("SwanStreet",0),role));
         seat(Listener.read(input.getIntOr("ClockListener",0),role));
+        assignTable(CrewSeat.read(input.getIntOr("LongTable",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));
         post(GlassFolk.read(input.getIntOr("GlassOffice",0),role),BoatClub.read(input.getIntOr("CanalClub",0),role));
 		int gamesPost=input.getIntOr("GamesStreet",0);

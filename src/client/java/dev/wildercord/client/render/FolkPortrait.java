@@ -15,6 +15,7 @@ import dev.wildercord.world.sites.oathhold.Maying;
 import dev.wildercord.world.sites.oathhold.Daybreak;
 import dev.wildercord.client.oathhold.LaneHands;
 import dev.wildercord.client.oathhold.MasquePose;
+import dev.wildercord.client.oathhold.SixHands;
 import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -125,6 +126,7 @@ public final class FolkPortrait {
                 greet?1:cheering?Mth.clamp(Math.min(reaction,32-reaction)*.25F,0,1):0,.73F,"unarmed",0,null);
         }
         else if(entity instanceof OathholdCitizen citizen){
+            SixHands.capture(citizen,v,partial);
             MasquePose.capture(citizen,v,partial);
             var job=citizen.archetype();
             int style=citizen.style();
@@ -348,6 +350,11 @@ public final class FolkPortrait {
         int light=v.lightCoords;
         if(TravellerView.present(v)){
             partner.drawRig(v,stack,collector,mesh,skin);
+            return;
+        }
+        var plate=SixHands.read(v);
+        if(plate!=null){
+            plate.submit(stack,collector,mesh,skin,s.palette,light,overlay,v.distanceToCameraSq);
             return;
         }
         var dancer=MasquePose.read(v);

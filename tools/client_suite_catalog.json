@@ -1037,6 +1037,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RopewalkOnFootTest"]
   },
+  "crew-walk": {
+    "description": "Visit the six boat kitchens, bakehouse, harbour crossing and rose garden to check the walks, working crews and books, then return after a save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CrewWalkTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",
