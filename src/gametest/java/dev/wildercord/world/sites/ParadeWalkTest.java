@@ -93,5 +93,12 @@ public final class ParadeWalkTest extends OathholdWalk {
         view("lights",-38,5,-10,-153,7,-9);
         view("roof",-88,17,5,-92,13,-30);
         view("candle",-103,4,-21,-97,5,-25);
+        server(()->{
+            var cliff=new AABB(pos(-137,15,-68),pos(-124,21,-52));
+            var fox=level.getEntitiesOfClass(OathholdCitizen.class,cliff,
+                c->c.runner()!=null && c.runner().number()==23);
+            check(fox.size()==1 && fox.getFirst().isAlive() && fox.getFirst().getZ()>-64
+                && fox.getFirst().getY()>=185.9,"runner beyond upper terrace");
+        });
     }
 }

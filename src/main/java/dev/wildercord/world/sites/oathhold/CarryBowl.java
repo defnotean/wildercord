@@ -1,6 +1,10 @@
 package dev.wildercord.world.sites.oathhold;
 
 import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -42,6 +46,28 @@ final class CarryBowl extends Goal {
             break;
         }
     }
+    // Check the leading foot in the next block before committing the
+    // stride. An old city may end in the middle of this leg. Do not
+    // load the next chunk or assume there is a street under a marker.
+    private static boolean paved(Level level,double x,double y,double z){
+        int a=Mth.floor(x),b=Mth.floor(z);
+        return level.getChunkSource().hasChunk(a>>4,b>>4) && footing(level,a,y,b);
+    }
+
+    static boolean footing(BlockGetter level,int a,double y,int b){
+        var tile=new BlockPos.MutableBlockPos();
+        // A runner may be at the very top of a descending stair while
+        // the leading foot is already over the next half-step.
+        for(int i=Mth.floor(y-.001),end=Mth.floor(y-1.875);i>=end;i--){
+            tile.set(a,i,b);
+            var state=level.getBlockState(tile);
+            if(!state.getFluidState().isEmpty())return false;
+            var shape=state.getCollisionShape(level,tile);
+            if(!shape.isEmpty() && shape.max(Direction.Axis.Y)+i>=y-1.875)return true;
+        }
+        return false;
+    }
+
     @Override public void tick(){
         var home=Vec3.atBottomCenterOf(actor.workplace());
         long now=actor.level().getGameTime();
@@ -65,12 +91,21 @@ final class CarryBowl extends Goal {
         double dx=mark.x()-post.lx()-x,dz=mark.z()-post.lz()-z;
         double length=hypot(dx,dz);
         double scale=min(1,.181/max(.0001,length));
-        actor.move(MoverType.SELF,new Vec3(dx*scale,0,dz*scale));
+        if(length>.002){
+            double toe=scale+.366/length;
+            if(paved(actor.level(),actor.getX()+dx*toe,actor.getY(),actor.getZ()+dz*toe)){
+                actor.move(MoverType.SELF,new Vec3(dx*scale,0,dz*scale));
+            }else{
+                // Keep looking down the closed road. Wait without
+                // walking in place or signalling an exchange.
+                actor.carrying(false);
+            }
+        }
         var bearing=length>.57?toDegrees(atan2(-dx,dz)):mark.angle();
         float yaw=Mth.rotLerp(.37F,actor.getYRot(),(float)bearing);
         actor.setYRot(yaw);
         actor.setYHeadRot(yaw);
         actor.setYBodyRot(yaw);
-        if(!mark.up() && mark.local()==BowlRoad.MEET && length<.14)pass(now);
+        if(!mark.up() && mark.local()==BowlRoad.MEET && length<.14 && actor.onBowlRoad())pass(now);
     }
 }

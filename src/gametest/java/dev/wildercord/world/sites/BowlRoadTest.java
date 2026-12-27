@@ -41,7 +41,12 @@ public final class BowlRoadTest extends CrewWalkTest {
                     max.merge(i,along,Math::max);
                     if(max.get(i)-min.get(i)>r.length()-2.1)moved.add(i);
                     var b=runners.get(i+1);
-                    if(b!=null && a.lastExchange()>=start && a.lastExchange()==b.lastExchange()){
+                    // Pairs on either side also pass at the same tick.
+                    // At this stop a must be giving to b, not receiving
+                    // from a-1 while b passes to b+1.
+                    long at=a.lastExchange();
+                    if(b!=null && at>=start && level.getGameTime()-at<24
+                            && !r.beat(at).up() && at==b.lastExchange()){
                         if(passed.add(i))System.out.println("BOWL handoff "+i+" "+r.name()+" to "+
                             b.runner().name()+" at "+a.lastExchange()+" distance "+a.distanceTo(b));
                         check(a.distanceTo(b)<1.812,"not a handoff "+i);

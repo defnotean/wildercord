@@ -118,6 +118,28 @@ public final class CanalWalkTest extends OathholdWalk {
         view("first",2,4,1,-5,6,8);
         view("bridge",0,12,5,0,9,40);
         view("rise",4,2,-4,0,14,-39);
+        // Here the parade is clipped after x=-48. Bay's route carries
+        // on to x=-61 in the real city. The edge is open sky in this test.
+        view("bay",-45,3.16,-7,-48,2,-11);
+        client.waitTicks(216);
+        server(()->{
+            var edge=new AABB(pos(-67,-3,-16),pos(-40,5,-6));
+            var bay=level.getEntitiesOfClass(OathholdCitizen.class,edge,
+                c->c.runner()!=null && c.runner().number()==15);
+            check(bay.size()==1 && bay.getFirst().isAlive() && bay.getFirst().getX()>-48
+                    && bay.getFirst().getY()>=169.9,"runner beyond the last street");
+            System.out.println("SIX LIGHTS Bay stayed on the cut street, now at "+bay.getFirst().position());
+            for(int x=-62;x<-48;x++)level.setBlockAndUpdate(new BlockPos(x,169,-11),STONE_BRICKS.defaultBlockState());
+        });
+        boolean crossed=false;
+        for(int i=0;i<38 && !crossed;i++){
+            client.waitTicks(12);
+            crossed=world.getServer().computeOnServer(s->
+                !level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-64,-1,-14),pos(-55,5,-8)),
+                    c->c.runner()!=null && c.runner().number()==15 && c.isAlive() && c.onBowlRoad()).isEmpty());
+        }
+        check(crossed,"did not use the repair");
+        System.out.println("SIX LIGHTS Bay crossed the repair on foot");
         time(18000);
         view("star",-2,9,5,-4,5,15);
         view("night",1,9,77,0,10,56);

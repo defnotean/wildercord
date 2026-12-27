@@ -2,11 +2,45 @@ package dev.wildercord.world.sites.oathhold;
 
 import org.junit.jupiter.api.Test;
 import java.util.HashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import static org.junit.jupiter.api.Assertions.*;
 import static dev.wildercord.world.sites.oathhold.BreadRun.*;
 import static dev.wildercord.world.sites.oathhold.BowlRoad.*;
 
 class BowlRoadTest {
+    @Test void noStepOverACutStreet(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        class Road implements BlockGetter {
+            private final java.util.Map<BlockPos,BlockState> blocks=new java.util.HashMap<>();
+            public int getHeight(){return 256;}
+            public int getMinY(){return -64;}
+            public BlockEntity getBlockEntity(BlockPos p){return null;}
+            public BlockState getBlockState(BlockPos p){return blocks.getOrDefault(p,Blocks.AIR.defaultBlockState());}
+            public FluidState getFluidState(BlockPos p){return getBlockState(p).getFluidState();}
+        }
+        var road=new Road();
+        var pos=new BlockPos(-49,169,-11);
+        assertFalse(CarryBowl.footing(road,-49,170,-11));
+        road.blocks.put(pos.below(2),Blocks.STONE.defaultBlockState());
+        assertFalse(CarryBowl.footing(road,-49,170,-11));
+        road.blocks.put(pos.below(),Blocks.STONE.defaultBlockState());
+        assertTrue(CarryBowl.footing(road,-49,170,-11));
+        for(var hazard:new net.minecraft.world.level.block.Block[]{Blocks.LAVA,Blocks.WATER}){
+            road.blocks.put(pos,hazard.defaultBlockState());
+            assertFalse(CarryBowl.footing(road,-49,170,-11));
+        }
+        road.blocks.put(pos,Blocks.QUARTZ_STAIRS.defaultBlockState());
+        assertTrue(CarryBowl.footing(road,-49,170.5,-11));
+        road.blocks.put(pos,Blocks.STONE_BRICKS.defaultBlockState());
+        assertTrue(CarryBowl.footing(road,-49,170,-11));
+    }
+
     @Test void theRoadIsContinuousAndAllPairsHaveSixMatchingLids(){
         var names=new HashSet<String>();
         var posts=new HashSet<String>();
