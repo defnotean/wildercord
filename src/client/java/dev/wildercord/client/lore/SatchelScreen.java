@@ -9,6 +9,7 @@ import dev.wildercord.world.sites.oathhold.GardenStreet;
 import dev.wildercord.world.sites.oathhold.Manifest;
 import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
 import dev.wildercord.world.sites.oathhold.MarinerRoute;
+import dev.wildercord.world.sites.oathhold.PilotBook;
 import dev.wildercord.world.sites.oathhold.SandFighter;
 import dev.wildercord.world.sites.oathhold.SatchelRoads;
 import java.util.ArrayList;
@@ -49,6 +50,8 @@ public final class SatchelScreen extends Screen {
     private List<Card> tickets=List.of();
     private boolean showingRoads;
     private boolean disabled;
+    private ItemStack payment=ItemStack.EMPTY;
+    private Component share=Component.empty();
     private int displayed=-1;
     private long roadRecord;
     private Pin request;
@@ -141,7 +144,9 @@ public final class SatchelScreen extends Screen {
                     g.fill(a+1,b+1,r-1,b+18,on?BRASS:RIM);
                     g.fill(a+2,b+2,r-2,b+17,on?0xff305657:DEEP);
                 }
-                centered(g,getMessage(),(a+r)/2,b+6,getWidth()-6,active?(on?BRASS:MINT):RED);
+                boolean hint=this==flip && font.width(getMessage())<=getWidth()-25;
+                centered(g,getMessage(),(a+r)/2-(hint?3:0),b+6,getWidth()-6,active?(on?BRASS:MINT):RED);
+                if(hint)g.text(font,"R",r-11,b+6,BRASS,false);
             }
         });
     }
@@ -190,6 +195,12 @@ public final class SatchelScreen extends Screen {
         }
         roads=SatchelRoads.forGift(Keepsake.at(selected));
         tickets=roads.stream().map(this::caption).toList();
+        var first=roads.getFirst();
+        if(first.route()==MarinerRoute.VOYAGES && first.stop()>=0){
+            var fee=PilotBook.fee(Manifest.ALL.get(first.stop()));
+            payment=new ItemStack(fee.item(),fee.count());
+            share=text("roads_share",fee.count(),payment.getHoverName());
+        }else payment=ItemStack.EMPTY;
         int last=bottom-40,floor=top+51;
         int stride=Math.clamp((last-floor)/roads.size(),24,61);
         for(int i=0;i<slips.length;i++){
@@ -200,7 +211,10 @@ public final class SatchelScreen extends Screen {
             slip.setHeight(h);
             slip.setPosition(leaf,last-stride*(roads.size()-i));
             var card=tickets.get(i);
-            slip.setMessage(Component.literal((i+1)+". ").append(card.name()).append(". ").append(card.tag()).append(". ").append(card.prompt()));
+            var title=Component.literal((i+1)+". ").append(card.name()).append(". ")
+                .append(card.tag()).append(". ").append(card.prompt());
+            if(i==0 && !payment.isEmpty())title.append(" ").append(share);
+            slip.setMessage(title);
         }
         lockTickets();
     }
@@ -422,15 +436,24 @@ public final class SatchelScreen extends Screen {
         var clue=request!=null?text(waiting()?"roads_wait":"roads_reselect"):
             roads.size()==1?text("roads_pick"):text("roads_peek",roads.size());
         line(g,clue,leaf,top+39,RED,body);
-        int y=top+54,space=slips[0].getY()-y-3;
-        if(space<18)return;
+        int y=top+49,limit=slips[0].getY()-1;
+        if(!payment.isEmpty() && y+16<=limit){
+            if(y+26<=limit)y+=5;
+            g.item(payment,leaf,y);
+            line(g,share,leaf+20,y+4,SEA,body-20);
+            y+=21;
+        }else y+=5;
+        if(y+10>limit)return;
         var pin=roads.getFirst();
         List<Component> lines=new ArrayList<>(2);
         if(pin.route()==MarinerRoute.VOYAGES){
             if(pin.stop()<0){
                 lines.add(text("roads_spare"));
                 lines.add(text("roads_again"));
-            }else lines.add(Component.literal(Manifest.ALL.get(pin.stop()).before));
+            }else{
+                lines.add(Component.literal(Manifest.ALL.get(pin.stop()).before));
+                lines.add(text("roads_win"));
+            }
         }else if(pin.route()==MarinerRoute.GARDENS){
             var street=GardenStreet.ALL.get(pin.stop());
             lines.add(item.earned(record)?text("roads_seed",street.road.title):text("roads_find",street.name));
@@ -438,7 +461,6 @@ public final class SatchelScreen extends Screen {
         }
         // Print whole notes only. Compact pages always retain the
         // destination, both clues and the input hint on the ticket.
-        int limit=y+space;
         for(int i=0;i<lines.size();i++){
             var rows=font.split(lines.get(i),body);
             if(y+rows.size()*10>limit)break;

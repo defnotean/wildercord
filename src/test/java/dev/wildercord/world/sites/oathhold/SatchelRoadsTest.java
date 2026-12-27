@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static dev.wildercord.world.sites.oathhold.MarinerRoute.*;
@@ -69,6 +70,17 @@ class SatchelRoadsTest {
         assertEquals(7,ships);
         assertEquals(16,blades);
         assertEquals(16,wings);
+    }
+
+    @Test void theFirstPaymentIsThePilotsActualCargo(){
+        var flier=SatchelRoads.forGift(Keepsake.FLUTE).getFirst();
+        var bell=SatchelRoads.forGift(Keepsake.COLLAR).getFirst();
+        assertEquals(new PilotBook.Fee(Items.DIAMOND,6),PilotBook.fee(Manifest.ALL.get(flier.stop())));
+        assertEquals(new PilotBook.Fee(Items.ENCHANTED_GOLDEN_APPLE,1),PilotBook.fee(Manifest.ALL.get(bell.stop())));
+        for(var m:Manifest.ALL){
+            assertTrue(PilotBook.fee(m).count()>0);
+            assertNotSame(Items.AIR,PilotBook.fee(m).item());
+        }
     }
 
     @Test void aChartStopAndTheGardenRecordHaveDifferentNumbering(){

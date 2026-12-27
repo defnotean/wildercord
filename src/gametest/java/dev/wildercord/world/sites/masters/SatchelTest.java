@@ -137,6 +137,9 @@ public final class SatchelTest extends BuildingGallery {
         var packed=client.computeOnClient(mc->Postbag.held(Postbag.find(mc.player)));
         pick(FLUTE);
         button("Routes");
+        check(client.computeOnClient(mc->mc.gui.screen().children().stream().anyMatch(w->
+            w instanceof Button b && b.visible && b.getMessage().getString().contains("6 × Diamond"))),
+            "wrong share on the Pearl Hart");
         picture("routes_flute");
         click(client.computeOnClient(mc->{
             for(var child:mc.gui.screen().children())if(child instanceof Button b && b.visible &&
@@ -157,6 +160,12 @@ public final class SatchelTest extends BuildingGallery {
         pick(PAW);
         key(InputConstants.KEY_R);
         picture("routes_paw");
+        for(var voyage:dev.wildercord.world.sites.oathhold.Manifest.ALL){
+            pick(voyage.proof);
+            check(client.computeOnClient(mc->mc.gui.screen().children().stream().anyMatch(w->
+                w instanceof Button b && b.visible && b.getMessage().getString().startsWith("1. "+voyage.ship)
+                    && b.getMessage().getString().contains("First payment"))),"ticket for "+voyage);
+        }
         pick(IRON);
         picture("routes_iron");
         scale(3);
@@ -168,6 +177,8 @@ public final class SatchelTest extends BuildingGallery {
         key(InputConstants.KEY_3);
         checkChart(MarinerRoute.BRASS,0,true);
         backTo(IRON);
+        pick(COLLAR);
+        picture("routes_mojito");
         // Repeated clicks in the left page browse without packing.
         pick(IRON);
         pick(IRON);
