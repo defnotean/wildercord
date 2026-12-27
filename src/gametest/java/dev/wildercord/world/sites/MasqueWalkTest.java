@@ -86,16 +86,16 @@ public class MasqueWalkTest extends RainGateTest {
                 }
             });
             view(name+"_ahead",s*72,2.692,631,s*53,5.424,628);
-            view(name+"_row",s*67,4.848,639,s*44,5.115,628);
-            view(name+"_onfoot",s*65,2.66,636,s*56,4.473,628);
+            view(name+"_row",s*67.545,5.848,634.912,s*44,5.115,628);
+            view(name+"_onfoot",s*67.824,2.66,633.412,s*56,4.473,628);
             view(name+"_hands",s*57,2.1,633,s*59,2.281,628);
-            view(name+"_side",s*47,6.315,641,s*54,5.767,628);
-            view(name+"_head",s*64.212,6.729,635,s*60,6.549,628);
+            view(name+"_side",s*48,7.765,634.674,s*54,5.767,628);
+            view(name+"_head",s*66.226,6.429,634.946,s*60,6.549,628);
             view(name+"_front",s*68.311,5.766,625,s*60,6.116,628);
             view(name+"_after",s*42,2.637,624,s*61,5.079,628);
-            view(name+"_back",s*36.636,4.54,617,s*53,4.011,628);
+            view(name+"_back",s*38.436,4.54,622.12,s*53,4.011,628);
             view(name+"_tail",s*16,2.637,624,s*31,5.79,628);
-            view(name+"_full",s*46.371,14.110,652,s*46,3.399,628);
+            view(name+"_full",s*46.371,24.456,649,s*46,3.399,628);
         }
     }
     @Override protected void record(){

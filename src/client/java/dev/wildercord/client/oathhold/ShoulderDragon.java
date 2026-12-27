@@ -30,11 +30,14 @@ final class ShoulderDragon {
         for(var who:mc.level.players()){
             int side=RunningSilk.pet(who);
             if(side==0 || who.isSpectator() || who.isInvisible() || !who.isAlive() || who.isSleeping())continue;
-            boolean pilot=who==mc.getCameraEntity() && eye.isFirstPerson;
+            boolean own=who==mc.getCameraEntity(),pilot=own && eye.isFirstPerson;
             var pos=who.getPosition(f);
             double dist=pos.distanceToSqr(eye.pos);
             if(dist>49*49 || !pilot && !eye.cullFrustum.isVisible(who.getBoundingBox().inflate(2)))continue;
-            double yaw=toRadians(-Mth.rotLerp(f,who.yBodyRotO,who.yBodyRot));
+            // A stationary player can turn the head without turning the body.
+            // In that view the nearer shoulder would hide the little dragon.
+            double yaw=toRadians(own?-Mth.rotLerp(f,who.yRotO,who.getYRot()):
+                -Mth.rotLerp(f,who.yBodyRotO,who.yBodyRot));
             double age=t-RunningSilk.last(who);
             double jump=span(age,0,9,39,58);
             double speed=clamp(who.getDeltaMovement().horizontalDistance()*3,0,1);
@@ -47,7 +50,7 @@ final class ShoulderDragon {
                 double r=x*cos(angle)+z*sin(angle);
                 z=z*cos(angle)-x*sin(angle);
                 x=r;
-            }else x+=.312;
+            }else x+=side*.312;
             double h=who.getEyeHeight()-.183+.141*sin(.129*t)+.478*jump;
             var off=new Vec3(x,h,z).yRot((float)yaw).add(pos).subtract(eye.pos);
             var stack=c.poseStack();

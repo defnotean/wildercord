@@ -131,6 +131,11 @@ public class MarigoldTest extends MasqueWalkTest {
         client.runOnClient(mc->mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
         client.waitTicks(14);
         picture("companion");
+        var input=client.getInput();
+        input.holdKey(o->o.keyUp);
+        try{client.waitTicks(14);}finally{input.releaseKey(o->o.keyUp);}
+        client.waitTicks(6);
+        picture("walking");
         server(()->{
             var p=user();
             var z=EntityTypes.HUSK.create(level,EntitySpawnReason.COMMAND);

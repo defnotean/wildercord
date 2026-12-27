@@ -202,6 +202,7 @@
       "dev.wildercord.world.sites.MasqueWalkTest",
       "dev.wildercord.world.sites.RaincoatTest",
       "dev.wildercord.world.sites.MarigoldTest",
+      "dev.wildercord.world.sites.MasqueFilmTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
