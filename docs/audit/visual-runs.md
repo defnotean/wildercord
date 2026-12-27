@@ -674,3 +674,16 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `28e139543bc60e607757785b316be8f069f93e76` | owl-road | failed | 121 | `15030ff9-ddc0-4a10-bfb1-5ee12a9b3e5f` |
 | `28e139543bc60e607757785b316be8f069f93e76` | school-journey | passed | 89 | `ea86f4fb-3c62-405a-9f3d-c457e9d6387d` |
 | `3d7a1e266211aa4f75780eaffbb64bec62604430` | owl-road | passed | 120 | `45b19c18-0968-4ca2-bdf4-549dc26cc8ae` |
+| `97a4aad7b10ec3d283bc7eb0ffcffbb61efdf4b8` | four-tides | passed | 96 | `eb13e8b0-3527-400b-b8dc-c7c7828b066c` |
+| `df4dd4d063e34c62503930d535e2113542b8c678` | four-tides | passed | 96 | `1f085efa-6729-4c2e-9765-769c6cb3c96e` |
+| `5b83b4a62d7d9e2ce5589252450401c86ab9a783` | four-tides | passed | 109 | `32258066-d3a0-4979-bd30-fb92de3d6ec6` |
+| `5b83b4a62d7d9e2ce5589252450401c86ab9a783` | abbey-walk | passed | 127 | `d9026086-2310-441a-ae1a-46db5656c58f` |
+| `5b83b4a62d7d9e2ce5589252450401c86ab9a783` | exchange-walk | passed | 159 | `9e10cbc7-49c1-4c16-aa10-25890bb4bf3a` |
+| `3ff433f9d4e734d87eb8aa2cb91989e7e8600906` | folded-fleet | passed | 195 | `766ba5bc-271f-4c79-a4ab-815b2835cca4` |
+| `3ff433f9d4e734d87eb8aa2cb91989e7e8600906` | six-lights | passed | 195 | `ba24a2b6-8c0e-4fc1-a993-f7f620c4d307` |
+| `73c009117947426d9758f6f226bb5fb0e2225747` | lost-oar | passed | 104 | `5b9260ee-9adf-4bf0-97fa-a7eae58a752c` |
+| `73c009117947426d9758f6f226bb5fb0e2225747` | folded-fleet | failed | 192 | `ee20672b-c634-40b0-8ab4-d4970b9fc966` |
+| `73c009117947426d9758f6f226bb5fb0e2225747` | six-lights | failed | 192 | `ff8f479b-12a4-4901-b202-0b5cff6dc366` |
+| `73c009117947426d9758f6f226bb5fb0e2225747` | scull-film | passed | 290 | `374850d9-7956-4e29-8b8b-0cf35a0fcbbf` |
+| `5e40589962a2b27981d60e6e7f002a87820c2b09` | folded-fleet | passed | 197 | `d5e84af2-13a4-48f4-a503-cc433738844a` |
+| `5e40589962a2b27981d60e6e7f002a87820c2b09` | six-lights | passed | 197 | `5da388a8-266a-4a18-83f4-f631da512de9` |
