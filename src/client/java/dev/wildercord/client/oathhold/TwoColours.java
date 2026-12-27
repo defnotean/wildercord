@@ -40,6 +40,26 @@ final class TwoColours {
     private static int dye(int side,boolean red){return (side<0)==red?RED:BLUE;}
 
     static void street(FairPaint d,GamesRoad town,double t,double u,double v,boolean dark){
+        // The long carpet is stitched with two interlocking lines.
+        // Work just above the stone, with a little extra depth in
+        // the near field so the seam is legible at riding height.
+        if(abs(u)<36)for(int j=town.first()+2;j<town.last();j+=4){
+            if(abs(v-j)>52)continue;
+            for(int s:BOTH){
+                d.box(s*2.354,1.014,j,.091,.017,4.019,GOLD);
+                d.box(s*2.206,1.012,j,.052,.014,4.019,COPPER);
+                for(int a:BOTH){
+                    d.push(.486*s,1.016,j+a*1.001).yaw(-.45*s*a);
+                    d.box(0,0,0,.116,.024,2.33,GOLD);
+                    d.box(.176*s,.004,0,.054,.015,2.281,0xdd8a2c);
+                    d.pop();
+                }
+            }
+            d.push(0,1.024,j).yaw(PI/4);
+            d.box(0,0,0,.562,.025,.562,COPPER);
+            d.box(0,.015,0,.31,.029,.31,CANDLE);
+            d.pop();
+        }
         for(int x:STANDARDS){
             int loc=town.v(x);
             double dist=abs(v-loc);

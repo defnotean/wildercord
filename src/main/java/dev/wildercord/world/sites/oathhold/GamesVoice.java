@@ -14,8 +14,8 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     private record Voice(String first,String question,String answer,String again){}
     private static final Voice[] WORDS={
         // Sun 0 · Yun Redcap
-        new Voice("Can you see the white stitch up here? Ash says it makes my head a splendid target.",
-            "Who made your cap?",
+        new Voice("Can you see that stitch in my hair ribbon? Ash says it makes my head a splendid target.",
+            "Who gave you the ribbon?",
             "My father crossed the last stretch of water on Red's awning. This is one corner. When I bow, there's a little of him still bowing.",
             "Watch Ash's back heel. If it comes up, I have about a breath to get out."),
         // Sun 1 · Ash the Reader
@@ -64,9 +64,9 @@ public record GamesVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             "He comes past after the first round with a cold cloth under his helm. If I go home, who will tell him to take it off and eat?",
             "He's eaten two already. A remarkable recovery."),
         // Sun 10 · noble
-        new Voice("I've put down a crown on the young man in red. What are my chances?",
+        new Voice("I've put down a crown on the one in red. What are my chances?",
             "Do you know him?",
-            "His father carried me up a flight of steps with a broken wrist. I promised I'd always cheer loud enough for two.",
+            "Yun's father carried me up a flight of steps with a broken wrist. I promised I'd always cheer loud enough for two.",
             "My voice has gone. Could you take the next round for me?"),
         // Sun 11 · clerk
         new Voice("Write your name on the dry side. That one's wet through.",

@@ -128,23 +128,23 @@ final class GoldenBirds {
         double x=sun?4.93:5.904,y=sun?21.941:21.534;
         // The heron has a white throat and a black mask. The hawk has
         // a brow crest and a hook at the end of the bill.
-        bend(d,plum,sun?2.46:1.781,7.027*s,17.34,0,6.903*s,19.846,0,x*s,y,0);
+        bend(d,plum,sun?1.828:1.534,7.027*s,17.34,0,6.903*s,19.846,0,(x+.259)*s,y-.307,0);
         for(int f:BOTH){
             for(int i=0;i<4;i++){
-                double q=i/3.;
+                double q=i/4.;
                 double w=7.861-q*(7.394-x);
                 double ht=18.863+(y-18.89)*q;
                 d.push(w*s,ht,f*(sun?1.099:.797)).lean(.693*s);
-                d.box(0,0,0,sun?2.419:1.762,1.389,.611,light);
+                d.box(0,0,0,sun?2.31:1.762,1.183,.541,i%2==0?light:plum);
                 d.box(.213*s,-.563,f*.079,1.987,.473,.437,plum);
                 d.pop();
             }
         }
         bend(d,light,.751,5.875*s,17.826,0,5.581*s,19.447,0,(x-.75)*s,y-.109,0);
         d.push(s*x,y,0);
-        oval(d,light,0,0,0,1.622,1.357,1.184,14);
+        oval(d,light,0,0,0,1.684,1.418,1.519,14);
         for(int f:BOTH){
-            d.push(-.538*s,.18,1.049*f).lean(s*.228);
+            d.push(-.406*s,.186,1.392*f).lean(s*.228);
             d.box(0,0,0,sun?1.267:2.412,.537,.283,sun?shade:MIDNIGHT);
             d.box(-.196*s,.034,.185*f,.514,.492,.182,GOLD);
             d.box(-.182*s,.031,.304*f,.31,.341,.115,STEEL);
@@ -166,7 +166,7 @@ final class GoldenBirds {
             d.box(.01,1.21,0,1.441,.499,1.746,0xd73431);
         }
         for(int k=0;k<4;k++){
-            double tip=3.185+.552*k,top=3.712-k*.733;
+            double tip=3.185+.552*k,top=3.131-k*.539;
             bend(d,k%2==0?light:plum,.347,.31*s,1,0,1.433*s,top*.59+.53,.157*k,
                 2.437*s,top*.916,.171*k,tip*s,top,.183*k);
             rod(d,sun?GOLD:BLUE,.204,tip*s,top,k*.183,(tip+.584)*s,top-.062*k+.215,k*.183);
@@ -211,6 +211,7 @@ final class GoldenBirds {
                 d.pop();
             }
             d.stallLight(night);
+            d.pop();
             d.pop();
         }
         for(int s:BOTH)for(int j=0;j<2;j++){

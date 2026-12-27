@@ -71,6 +71,13 @@ public class GamesWalkTest extends ANewDay {
         for(int i=0;i<2;i++)check(find(r,i).getName().getString().contains(TrialPair.name(r,i)),"name "+r+" "+i);
     }
     private void stopAt(GamesRoad r,int seat,String tag){
+        server(()->{
+            var who=find(r,seat);
+            var p=user();
+            if(p.distanceToSqr(who)<34*34)return;
+            p.teleportTo(level,who.getX(),173,r.z(0)+.5,java.util.Set.of(),0,0,false);
+        });
+        client.waitTicks(6);
         meet(r+" "+seat,tag,c->c.atGames() && GamesRoad.road(TrialPair.officer(c.game()))==r &&
             position(TrialPair.officer(c.game()))==seat);
     }

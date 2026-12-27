@@ -26,7 +26,7 @@ final class ChampionsWay {
             plan(r).place(c);
             c.lecternBook(r.x(4),1,r.z(-7),r.day()?EAST:WEST,r.day()?"The Sun Gate":"The Moon Gate",
                 r.day()?"Nessa, second to Blue":"Halden, keeper of sand",List.of(
-                r.day()?"A bell can end a bout. That night it saved the lives of sixteen sailors. Red took a cut at her own colours. The boy on the stage is wearing part of what was left.":
+                r.day()?"A bell can end a bout. That night it saved the lives of sixteen sailors. Red took a cut at her own colours. Yun took a ribbon from what was left.":
                     "They told me to find the girl who rang early. I sat at the bell all day and by the third shift I was telling everyone it was me. That was my first lie.",
                 "Watch the blades on the low stage. Touch the gold bell post with a bare hand when steel actually meets steel. Look for sparks. A feint can be very convincing.",
                 r.day()?"Call a touch under both arches. Look for the other stage past the south gate. Make for the blue banners.":
@@ -43,8 +43,8 @@ final class ChampionsWay {
             for(int u=-10;u<=11;u++){
                 int j=abs(u);
                 Block b=switch(j){
-                    case 0,1,2->joint+j==2?BRASS:joint==0 && j==0?GOLD:day?(joint+j)%2==0?STRIPE:RED_NETHER_BRICKS:
-                            (joint+j)%2==0?INDIGO:BLUE;
+                    case 0,1->day?RED_NETHER_BRICKS:INDIGO;
+                    case 2->day?STRIPE:BLUE;
                     case 3->joint==0?GOLD:joint==1?BRASS:SMOOTH_SANDSTONE;
                     case 4->joint==0?POLISHED_GRANITE:BOND;
                     case 5->joint==0?BRASS:day?STRIPE:INDIGO;
