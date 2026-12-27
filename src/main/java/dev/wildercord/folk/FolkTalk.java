@@ -85,6 +85,7 @@ public final class FolkTalk {
 
     private static @Nullable Speaker speaker(LivingEntity entity){
         if(entity instanceof dev.wildercord.world.sites.oathhold.OathholdCitizen citizen){
+            if(citizen.atBoats())return new dev.wildercord.world.sites.oathhold.CanalVoice(citizen);
             if(citizen.glassworker())return new dev.wildercord.world.sites.oathhold.GlassVoice(citizen);
             if(citizen.byTram())return new dev.wildercord.world.sites.oathhold.SwanVoice(citizen);
             if(citizen.atGames())return new dev.wildercord.world.sites.oathhold.GamesVoice(citizen);

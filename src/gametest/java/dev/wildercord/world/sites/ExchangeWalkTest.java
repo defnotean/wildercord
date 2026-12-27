@@ -58,7 +58,7 @@ public final class ExchangeWalkTest extends OathholdWalk {
     }
 
     private void street(){
-        var route=new CityFootpath(level,169,-73,534,73,674).from(2,0,671);
+        var route=new CityFootpath(level,169,-80,534,80,674).from(2,0,671);
         check(at(0,1,540).is(OathholdContent.GUILD_REQUEST_BOARD),"board");
         route.near(0,0,540);
         route.steps(0,0,535);
@@ -88,9 +88,14 @@ public final class ExchangeWalkTest extends OathholdWalk {
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(p.lx())>73 || Math.abs(p.lz()-604)>70)continue;
             far=Math.max(far,route.steps(p.lx(),p.ly()-1,p.lz()));
+            if(Math.abs(p.lx())==72 && (Math.abs(p.lz())==649 || Math.abs(p.lz())==660)){
+                int side=Integer.signum(p.lx());
+                check(at(side*73,1,p.lz()).is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS),"lock window");
+                route.steps(side*74,0,p.lz());
+            }
             people++;
         }
-        check(people==103+13,"planned traders "+people);
+        check(people==103+13+4,"planned traders "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-77,0,530),pos(77,85,678))).size();
         check(n>=people,"residents "+n+" / "+people);
         readClocks();
@@ -109,7 +114,7 @@ public final class ExchangeWalkTest extends OathholdWalk {
     }
 
     @Override protected void record(){
-        place("exchange",-80,526,80,680,c->{
+        place("exchange",-109,526,109,680,c->{
             OathholdOuterLandmarks.build(c);
             OathholdOuterWards.build(c);
             OathholdPopulation.build(c);

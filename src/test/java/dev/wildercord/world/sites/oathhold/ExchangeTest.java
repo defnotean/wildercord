@@ -24,16 +24,19 @@ class ExchangeTest {
         var p=KingsExchange.PLAN;
         var plan=OathholdPopulation.sampleAllPlannedCitizens();
         for(var s:ExchangeStaff.ALL)assertTrue(plan.contains(s));
-        int n=0,guests=0;
+        int n=0,guests=0,sellers=0;
         for(var s:plan){
             if(Math.abs(s.lx())>73 || Math.abs(s.lz()-604)>70)continue;
             clear(p,s.lx(),s.ly()-1,s.lz());
-            if(SupperGuests.ALL.contains(s)){
+            var booth=BoatClub.find(s.lx(),s.ly(),s.lz(),s.archetype());
+            if(booth!=null && booth.vendor())sellers++;
+            else if(SupperGuests.ALL.contains(s)){
                 clear(FirstLight.PLAN,s.lx(),s.ly()-1,s.lz());
                 guests++;
             }else n++;
         }
         assertEquals(103,n);
+        assertEquals(4,sellers);
         assertEquals(13,guests);
     }
 

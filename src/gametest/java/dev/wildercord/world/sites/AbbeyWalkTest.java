@@ -33,7 +33,7 @@ public final class AbbeyWalkTest extends OathholdWalk {
     }
 
     private void streets(){
-        CityFootpath route=new CityFootpath(level,169,-76,-674,76,-534).from(2,0,-536);
+        CityFootpath route=new CityFootpath(level,169,-80,-674,80,-534).from(2,0,-536);
         check(at(0,1,-538).is(OathholdContent.GUILD_REQUEST_BOARD),"board");
         route.near(0,0,-538);
         route.steps(0,0,-672);
@@ -65,9 +65,14 @@ public final class AbbeyWalkTest extends OathholdWalk {
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(p.lx())>73 || Math.abs(p.lz()+604)>70)continue;
             far=Math.max(far,route.steps(p.lx(),p.ly()-1,p.lz()));
+            if(Math.abs(p.lx())==72 && (Math.abs(p.lz())==649 || Math.abs(p.lz())==660)){
+                int side=Integer.signum(p.lx());
+                check(at(side*73,1,p.lz()).is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS),"lock window");
+                route.steps(side*74,0,p.lz());
+            }
             people++;
         }
-        check(people==75,"planned abbey "+people);
+        check(people==75+4,"planned abbey "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-77,0,-678),pos(77,55,-530))).size();
         check(n>=people,"residents "+n+" / "+people);
         System.out.println("ABBEY 4 stair flights, 10 bells, 6 books, altar and 42 beds. "+
@@ -79,7 +84,7 @@ public final class AbbeyWalkTest extends OathholdWalk {
     }
 
     @Override protected void record(){
-        place("abbey",-78,-678,78,-530,c->{
+        place("abbey",-109,-678,109,-530,c->{
             OathholdOuterLandmarks.build(c);
             OathholdOuterWards.build(c);
             OathholdPopulation.build(c);

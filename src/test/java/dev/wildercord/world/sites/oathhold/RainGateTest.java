@@ -43,4 +43,28 @@ class RainGateTest {
             }
         }
     }
+
+    @Test void allFourClubsAreStaffedAndRecognisableOnReload(){
+        var posts=new java.util.HashSet<>(OathholdPopulation.sampleAllPlannedCitizens());
+        var seen=new java.util.HashSet<String>();
+        for(var f:BoatClub.ALL){
+            var p=f.post();
+            var a=f.gate();
+            assertTrue(posts.contains(p),f.name());
+            assertSame(f,BoatClub.find(p.lx(),p.ly(),p.lz(),p.archetype()));
+            assertSame(f,BoatClub.read(f.id(),p.archetype()));
+            assertSame(f,BoatClub.at(a,f.seat()));
+            for(var word:java.util.List.of(f.name(),f.hello(),f.story(),f.again()))
+                assertTrue(seen.add(word),word);
+            var plan=RainGate.of(a);
+            for(int i=0;i<2;i++){
+                int x=(i==0?p.lx():f.toX())-a.x,z=(i==0?p.lz():f.toZ())-a.z;
+                assertTrue(Math.abs(x)>3);
+                assertNotNull(plan.at(x,0,z),f.name());
+                assertNull(plan.at(x,1,z),f.name());
+                assertNull(plan.at(x,2,z),f.name());
+            }
+        }
+        assertEquals(256,seen.size());
+    }
 }
