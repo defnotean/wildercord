@@ -570,3 +570,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `ef316ccaa4e98f11d8e16c1e86ba72b74e354ccf` | postal-route | passed | 64 | `cd992b87-e8f3-438b-859b-d1aeb35e04ef` |
 | `ef316ccaa4e98f11d8e16c1e86ba72b74e354ccf` | two-tickets | passed | 148 | `a94bbace-a835-4376-b089-7ad461d7530a` |
 | `ef316ccaa4e98f11d8e16c1e86ba72b74e354ccf` | quiet-ride | passed | 147 | `00160d6a-2649-4a82-8f52-6e14fd35681a` |
+| `5ac300ac7fe1926d3131e34d325913ddb6471aa8` | scholars-walk | failed | 91 | `f306b8f5-fbba-4c5a-9c3c-9e3a037fc6f7` |
+| `5ac300ac7fe1926d3131e34d325913ddb6471aa8` | postal-route | passed | 72 | `43d707e7-8ca8-4415-92f1-efd0f42bc138` |
+| `72ca402ede91fff86b39b69c6ef62f29dd210a16` | scholars-walk | passed | 119 | `7bae8d2e-e449-4397-92b0-a9485a704a38` |
+| `fa073e45511ce65502fe7c80bf6103387d7637cc` | scholar-portraits | failed | 55 | `69568f61-328b-459d-a9b8-b72f4a0baae2` |
+| `a07dd13173c292df2fab510f31b9faa67465d764` | scholar-portraits | passed | 91 | `adecf57d-3b6c-4d97-b48d-e5b1594e6e26` |
+| `a07dd13173c292df2fab510f31b9faa67465d764` | scholars-walk | passed | 121 | `81a90b69-cd60-44fc-86a3-d530372920b7` |
