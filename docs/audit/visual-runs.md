@@ -623,3 +623,16 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `b69ac838c8b0819e90ba099581855816f54a5120` | market-break | passed | 128 | `1ffec928-7a8a-4395-a25e-b24c4faafbe7` |
 | `b69ac838c8b0819e90ba099581855816f54a5120` | pilot-film | passed | 227 | `56544882-5c07-4199-bf54-1743e5da7faf` |
 | `b69ac838c8b0819e90ba099581855816f54a5120` | lane-walk | passed | 151 | `95908085-1d53-40e6-bdb1-4211cc10357c` |
+| `a727aef57528ca3cf4e3fff6aa840302af0be940` | fig-walk | failed | 39 | `592091c5-e36a-4a49-b2a2-987964bb6d54` |
+| `a727aef57528ca3cf4e3fff6aa840302af0be940` | market-break | passed | 129 | `8cb9291d-4580-40f0-a62d-a4fea7128d24` |
+| `a727aef57528ca3cf4e3fff6aa840302af0be940` | pilot-film | passed | 226 | `3ce47115-104d-4768-b852-c568b62a5585` |
+| `d416c037b6619e111213a80238502fb2ea6171e3` | fig-walk | passed | 71 | `0905d8a9-4496-4799-a415-1d365496e1b1` |
+| `d416c037b6619e111213a80238502fb2ea6171e3` | market-break | passed | 129 | `6ac0a31e-91ed-4aec-b8c6-f454a1d939fe` |
+| `d416c037b6619e111213a80238502fb2ea6171e3` | angler-walk | passed | 113 | `fb10b9eb-042e-4f7c-ba16-3fc6928b6bad` |
+| `4f2acab5861a67d2eaceb9bf9f416e48cc42cf21` | nets | failed | 39 | `ba310a42-da5a-464c-b680-7d32227ace87` |
+| `4f2acab5861a67d2eaceb9bf9f416e48cc42cf21` | fig-walk | passed | 78 | `c127c6d8-bb06-4a3d-b008-969bdd40357a` |
+| `936d17ec900f9e48ae4b2ba279fedeee782d3ba7` | nets | passed | 39 | `9aae0fae-c9ba-45c2-9489-baa5480cb446` |
+| `6d72d14394c51aa0d9ec216a5d84675defc34244` | nets | passed | 41 | `7fdd7bac-6dea-4baf-8ad2-22df34fca8de` |
+| `6d72d14394c51aa0d9ec216a5d84675defc34244` | angler-walk | passed | 109 | `7b67dca6-13b0-4b00-b1e1-4356014d10f0` |
+| `6d72d14394c51aa0d9ec216a5d84675defc34244` | market-break | passed | 127 | `2280a1d2-d2ea-4b27-b1bc-300dee0595ed` |
+| `96015db701d2507ac4812741b5edd533790001b5` | nets | passed | 41 | `2e23e85d-a076-4848-b8f3-1f5b859d0c80` |
