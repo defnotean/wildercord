@@ -43,6 +43,12 @@ public final class EchoWalkTest extends MasqueWalkTest {
         var r=Listener.ALL.get(index);
         meet(r.name(),"note"+index,c->c.getName().getString().contains(r.name()));
         pick(0);
+        if(reply==2){
+            client.waitTicks(43);
+            server(()->check(level.getEntitiesOfClass(OathholdCitizen.class,
+                new AABB(pos(-34,0,-693),pos(34,6,-681)),n->n.flight()!=0).isEmpty(),
+                "flight before closing the message"));
+        }
         picture("answer"+index);
         server(()->check(FolkTalk.book(user()).find("echo/"+r.id())==reply,"stamp "+index));
         leave();
@@ -53,9 +59,9 @@ public final class EchoWalkTest extends MasqueWalkTest {
         server(()->{crossing();look(true);});
         client.waitTicks(81);
         server(()->look(false));
-        view("stalls",19.5,2.1,-683,-8,2.805,-687);
+        view("stalls",19.5,3.72,-683,-8,6,-687);
         view("people",18,4.524,-681,8,3.642,-689);
-        view("front",-2.49,2.697,-687,-14,3.849,-686);
+        view("front",-3.16,2.697,-685,-14,3.849,-685);
         view("hour",6.221,2.793,-678,22,4.395,-691);
         view("canopy",39.889,3.654,-683,26,6.651,-692);
         view("cross",-28.5,4.271,-689,-5,7.331,-670);

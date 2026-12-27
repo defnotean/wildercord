@@ -91,8 +91,20 @@ public class OathholdCitizen extends WanderingTrader {
         if(watch!=null)goalSelector.addGoal(3,watch);
     }
     public long flight(){return entityData.get(FLIGHT);}
-    void carry(long tick){
-        if(gallery!=null)entityData.set(FLIGHT,tick<<5|gallery.id());
+    // Hold the bird at the desk until the visitor puts the dialogue
+    // away. Reading a long reply must never cost them the flight.
+    private @Nullable UUID courier;
+    void carry(ServerPlayer p){courier=p.getUUID();}
+    void releaseMessage(ServerPlayer p,boolean finished){
+        if(finished && gallery!=null && p.getUUID().equals(courier) && p.getUUID().equals(neighbour)
+                && p.distanceToSqr(this)<=36 && willing(p)){
+            long t=level().getGameTime();
+            if(flight()==0 || t-(flight()>>>5)>=198){
+                entityData.set(FLIGHT,(t+9)<<5|gallery.id());
+                level().playSound(null,blockPosition(),SoundEvents.BOOK_PAGE_TURN,SoundSource.NEUTRAL,.82F,1.29F);
+            }
+        }
+        if(!finished || p.getUUID().equals(courier))courier=null;
     }
     @Nullable Mummer company;
     private @Nullable MasqueStep dancing;
@@ -281,6 +293,7 @@ public class OathholdCitizen extends WanderingTrader {
                     || guest.isSpectator() || distanceToSqr(guest)>36 || !willing(guest)
                     || !dev.wildercord.folk.FolkTalk.listening(guest,this)){
                 neighbour=null;
+                courier=null;
                 return;
             }
             getNavigation().stop();

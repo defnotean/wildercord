@@ -5,8 +5,6 @@ import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import static dev.wildercord.world.sites.oathhold.GlassVoice.ask;
 import static dev.wildercord.world.sites.oathhold.GlassVoice.next;
 
@@ -20,19 +18,15 @@ public record EchoVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var r=actor.listener();
         return Component.literal((r.side()<0?"West":"East")+" gallery   ·   Hour "+(r.hour()+1));
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        if(first || done)actor.releaseMessage(p,done);
+        actor.listenAtWindow(p,first,done);
+    }
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
         if(!actor.willing(p) || !SeventhPane.valid(p))
             return new Page(Component.literal("I can't hear you from here."),0);
         var r=actor.listener();
-        if(n==2 && b.find(key(r.other()))>0){
-            long t=actor.level().getGameTime();
-            if(actor.flight()==0 || t-(actor.flight()>>>5)>=198){
-                actor.carry(t+13);
-                actor.level().playSound(null,actor.blockPosition(),SoundEvents.BOOK_PAGE_TURN,
-                    SoundSource.NEUTRAL,.82F,1.29F);
-            }
-        }
+        if(n==2 && b.find(key(r.other()))>0)actor.carry(p);
         return menu(r,n,b);
     }
     @Override public Page page(int n,VisitorBook b){return menu(actor.listener(),n,b);}
@@ -42,7 +36,7 @@ public record EchoVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var words=Echoes.of(r);
         int local=b.find(key(r)),far=b.find(key(q));
         boolean told=far==2 || local==2;
-        if(n==2 && far>0)return next(words.reply()+"  Look up. My answer's on its way.",2);
+        if(n==2 && far>0)return next(words.reply()+"  Look up when we finish. I'll send the bird.",2);
         if(n==1){
             String there=(r.side()<0?"East":"West")+" side, "+(r.hour()<6?"front":"back")+
                 " row. Seat "+(r.hour()%6+1)+" from the aisle.";
