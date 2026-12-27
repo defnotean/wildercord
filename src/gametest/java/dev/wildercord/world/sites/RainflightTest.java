@@ -68,13 +68,24 @@ public final class RainflightTest extends FirstRainJourneyTest {
             var player=mc.player;
             float yaw=(float)toDegrees(atan2(-look.x,look.z));
             float tilt=(float)toDegrees(atan2((back?5.45:1.71)-look.y,look.horizontalDistance()));
+            if(back && age<242){
+                // Trace an arc around the real saddle. The tilt looks
+                // over the traveller's shoulder on the return leg.
+                float orbit=(float)Math.clamp((age-3)/222.,0.,1.);
+                orbit=orbit*orbit*(3-2*orbit);
+                yaw=bearing(q)+180+151*(1-orbit);
+                tilt=14+6*(float)sin(orbit*PI);
+            }
+            if(!back && q>=321)tilt+=7;
             if(look.horizontalDistance()>.2){
                 float dy=Mth.wrapDegrees(yaw-player.getYRot());
+                if(back && age<4)player.setYRot(yaw);
+                if(back && age<4)dy=0;
                 player.setYRot(player.getYRot()+Math.clamp(dy,-6F,6F));
                 float dx=Math.clamp(tilt,-52F,39F)-player.getXRot();
                 player.setXRot(player.getXRot()+Math.clamp(dx,-4F,4F));
             }
-            CameraType type=back?(age>94 && age<189?CameraType.THIRD_PERSON_FRONT:CameraType.THIRD_PERSON_BACK):
+            CameraType type=back?CameraType.THIRD_PERSON_BACK:
                 age<335?CameraType.FIRST_PERSON:CameraType.THIRD_PERSON_BACK;
             if(mc.options.getCameraType()!=type)mc.options.setCameraType(type);
             return age;
@@ -108,9 +119,10 @@ public final class RainflightTest extends FirstRainJourneyTest {
     @Override protected void showerFilm(){
         roll("island_water",152,(frame,time)->{
             double u=frame/151.;
-            double a=.267-.642*u,r=5.163+33.149*u*u*(3-2*u);
-            angle(time,X+12+r*sin(a),DECK+3.28+11.26*u,Z-3-r*cos(a),
-                X+12+2*u,DECK+2+11.711*u,Z-3+4*u);
+            double t=clamp((u-.17)/.81,0.,1.);t=t*t*(3-2*t);
+            double a=clamp(t*3.,0.,1.);a=a*a*(3-2*a);
+            angle(time,X+11.74-5.53*a-1.233*t,DECK+3.29+6.113*a+6.93*t,Z-4.61-2.331*a-31.541*t,
+                X+12+1.972*t,DECK+2.428+.362*u+5.721*a+5.913*t,Z-3+4*t);
         });
     }
     @Override protected void adventure(){

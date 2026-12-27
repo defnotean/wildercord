@@ -168,6 +168,12 @@ final class RainSigns {
         }
     }
     private static void cargo(FairPaint d,double t,int book){
+        if((book&RETURN)==0 || (book&HOME)!=0){
+            d.push(4,21,.05);
+            LaneStock.basket(d);
+            LaneStock.apples(d,BRICK);
+            d.pop();
+        }
         if((book&MASTER)==0)return;
         d.push(10,21.047,-3);
         rim(d,.017,.388,.068,.041,GOLD,16);

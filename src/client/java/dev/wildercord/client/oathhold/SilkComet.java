@@ -131,12 +131,10 @@ final class SilkComet {
         d.box(.809,.143,0,.774,.284,.846,PEARL);
         d.box(.026,.15,0,.109,.21,.874,GOLD);
         d.pop();
-        for(int x=2;x<=4;x+=2){
-            d.push(x,21,.05);
-            LaneStock.basket(d);
-            LaneStock.apples(d,CARMINE);
-            d.pop();
-        }
+        d.push(2,21,.05);
+        LaneStock.basket(d);
+        LaneStock.apples(d,CARMINE);
+        d.pop();
         for(int i=0;i<35;i++){
             double up=(t*.421+i*23)%78/78;
             double x=sin(1.794*i)*2.616+up*1.064;
