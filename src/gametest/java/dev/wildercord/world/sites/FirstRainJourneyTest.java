@@ -37,6 +37,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         client.waitFor(mc->(pages(mc.player)&flag)==flag,42);
     }
     private void follow(String who,String name,int option){
+        if(!who.equals("Tam Vale"))shot(name+"_steps",-2.496,3.642,10.31,-4,3.378,6);
         meet(who,name);
         pick(2);picture(name+"_ask");
         pick(option);picture(name+"_path");leave();
@@ -52,7 +53,7 @@ public class FirstRainJourneyTest extends FigWalkTest {
         follow("Min","north",0);
         has(MAP);
         shot("wind",10.29,17.73,5.718,9,14.607,2);
-        shot("chart",9,21.57,2.004,9,14,2);
+        shot("chart",9.327,18.231,2.921,9,14.721,2);
         world.getServer().waitFor(s->!fairWind(0,level.getGameTime()-9)&&!fairWind(0,level.getGameTime()+8),191);
         server(()->{
             touch(x+9,14,z+2,Direction.SOUTH);

@@ -68,8 +68,10 @@ final class RainSails {
                         k==0||k==m-1||slide?((j+k)%4==1?FIRE:slide?JAM:RUBY):DYES[(j/2+k*2)%7];
                     if(k==1 && j%3!=0 && fork)ink=CORAL;
                     int lit=storm?brighten(ink,55):ink;
-                    d.panel(a[k],a[k+1],b[k+1],b[k],lit);
-                    d.panel(a[k+1],a[k],b[k],b[k+1],tone(lit,193));
+                    boolean dorsal=fork?side>0:side<0;
+                    int underside=tone(lit,224);
+                    d.panel(a[k],a[k+1],b[k+1],b[k],dorsal?lit:underside);
+                    d.panel(a[k+1],a[k],b[k],b[k+1],dorsal?underside:lit);
                 }
                 if(j!=0){
                     d.thread(a[0],b[0],.034,fork?HONEY:JAM);

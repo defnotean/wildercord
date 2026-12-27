@@ -45,7 +45,22 @@ public class RainfishTest extends ANewDay {
         client.waitFor(mc->mc.level.getEntity(witness)!=null,60);
         client.runOnClient(mc->mc.setCameraEntity(mc.level.getEntity(witness)));
         client.waitTicks(4);
-        picture(label);
+        // Mounted players may keep ticking with the world frozen. Match
+        // the camera to the client's current, interpolated saddle.
+        client.runOnClient(mc->{
+            var camera=mc.level.getEntity(witness);
+            var rider=(Rainfish)mc.player.getVehicle();
+            var at=rider.position();
+            var eye=at.add(offset);
+            var q=focus.subtract(offset);
+            camera.snapTo(eye.x,eye.y,eye.z,(float)Math.toDegrees(Math.atan2(-q.x,q.z)),
+                (float)-Math.toDegrees(Math.atan2(q.y,q.horizontalDistance())));
+            camera.setOldPosAndRot();
+            mc.gui.toastManager().clear();
+            mc.gui.hud.getChat().clearMessages(false);
+        });
+        client.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
+            .of("firstlight_"+label).disableCounterPrefix());
         client.runOnClient(mc->mc.setCameraEntity(mc.player));
         server(()->level.getEntity(witness).discard());
     }
@@ -109,11 +124,11 @@ public class RainfishTest extends ANewDay {
         try{
             client.waitTicks(5);
             picture("ride");
-            camera(new Vec3(5.74,2.341,-3.93),new Vec3(0,.81,.266),"koi_near");
-            camera(new Vec3(-6.317,2.24,-1.051),new Vec3(0,.78,.822),"koi_side");
-            camera(new Vec3(1.784,1.243,-3.654),new Vec3(0,.784,-1.502),"koi_face");
-            camera(new Vec3(0,7.488,.61),new Vec3(0,.609,.647),"koi_back");
-            camera(new Vec3(2.175,2.522,6.218),new Vec3(0,.743,.224),"koi_trail");
+            camera(new Vec3(4.025,2.758,-3.861),new Vec3(0,.791,.463),"koi_near");
+            camera(new Vec3(-4.186,2.419,-1.508),new Vec3(0,.751,.558),"koi_side");
+            camera(new Vec3(1.424,1.556,-3.949),new Vec3(0,.781,-1.049),"koi_face");
+            camera(new Vec3(.002,6.027,.926),new Vec3(0,.639,.917),"koi_back");
+            camera(new Vec3(2.165,2.429,5.321),new Vec3(0,.743,.261),"koi_trail");
         }finally{server(()->level.getServer().tickRateManager().setFrozen(false));}
     }
     private void steer(){
