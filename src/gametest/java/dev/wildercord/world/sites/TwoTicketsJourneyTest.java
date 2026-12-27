@@ -50,6 +50,7 @@ public class TwoTicketsJourneyTest extends GreatWheelTest {
         expect(CRACK);
         shot("test",3.37,4.789,15.38,5,4.28,13);
         square(KETTLE);
+        shot("tea_counter",0,3.82,6,-3,3.4,5);
         witness("Ommi","wake",2);
         expect(TEA);
         server(()->{
@@ -61,6 +62,7 @@ public class TwoTicketsJourneyTest extends GreatWheelTest {
             }
         });
         square(ROOKERY);
+        shot("postman",1,4.12,6,-4,3.53,6);
         witness("Ari","before_bath",2);
         server(()->{
             check((pages(user())&RING)==0,"bath required");
