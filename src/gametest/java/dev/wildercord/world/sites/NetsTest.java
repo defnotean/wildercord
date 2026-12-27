@@ -16,11 +16,11 @@ public class NetsTest extends FairWalk {
             if(site.archetype()!=FISHMONGER_SAILOR)continue;
             var who=OathholdCitizenRules.identityFor(site.lx(),site.ly(),site.lz(),site.archetype());
             int cut=CityDress.outfit(who,site.lx(),site.ly(),site.lz())&3;
-            if(models[cut]==null || site.ly()==2 && site.lz()==FairDay.SHELL.z+6 ||
-                site.ly()==2 && site.lz()==FairDay.BELL.z+6)models[cut]=site;
+            if(models[cut]==null || site.ly()==2 && site.lz()==FairDay.SHELL.z+6 && site.lx()==FairDay.SHELL.x+4 ||
+                site.ly()==2 && site.lz()==FairDay.BELL.z+6 && site.lx()==FairDay.BELL.x+4)models[cut]=site;
         }
         x=335;z=290;
-        int[] ids=new int[4];
+        int[] styles=new int[4];
         place("nets",x-12,z-8,x+12,z+16,c->{
             c.fill(x-12,0,z-8,x+12,0,z+14,SPRUCE_PLANKS.defaultBlockState());
             c.fill(x-12,1,z-6,x+12,11,z-6,DYED_TERRACOTTA.cyan().defaultBlockState());
@@ -33,7 +33,7 @@ public class NetsTest extends FairWalk {
                 p.configure(m.archetype(),m.lx(),m.ly(),m.lz(),p.blockPosition(),2);
                 p.setNoAi(true);
                 p.setYRot(0);p.setYHeadRot(0);p.setYBodyRot(0);
-                ids[i]=p.getId();
+                styles[i]=p.style();
                 check((p.style()&3)==i,"lost cut "+i);
                 System.out.println("SEINE "+i+" "+p.getName().getString()+" "+p.style());
             }
@@ -41,9 +41,12 @@ public class NetsTest extends FairWalk {
         shot("all",0,2.687,9.966,0,2.2,0);
         loaded(x,0,z);
         time(4760);
-        for(int id:ids){
-            check(id!=0,"missing worker");
-            client.waitFor(mc->mc.level.getEntity(id) instanceof OathholdCitizen,120);
+        // A camera transfer may unload and replace a spectator chunk.
+        // Match the saved outfit on the client, not a session entity ID.
+        var block=new net.minecraft.world.phys.AABB(pos(x-8,0,z-2),pos(x+8,4,z+2));
+        for(int expected:styles){
+            client.waitFor(mc->!mc.level.getEntitiesOfClass(OathholdCitizen.class,block,
+                p->p.style()==expected).isEmpty(),80);
         }
         for(int i=0;i<4;i++){
             int a=4*i-6;
