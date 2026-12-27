@@ -56,11 +56,9 @@ final class TeaSmoke {
         }
         d.stallLight(dark);
         // Dry cups outside the south mouth before painting them.
-        for(int i=0;i<7;i++){
-            if(i==3)continue;
-            d.push(4.74+(i%2)*.423,4.005,11+i*.647)
-                .yaw(.127*i+.074*sin(t*.034+i)).scale(.751);
-            CopperMoth.bowl(d,t+i,i%3==0,false);
+        for(int i=0;i<5;i++){
+            d.push(4.934,4.005,11+i).yaw(.512*i-.813).scale(1.121);
+            CopperMoth.bowl(d,t+i,true,false);
             d.pop();
         }
     }

@@ -35,7 +35,14 @@ public final class HourCoach extends Entity {
     private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> SECOND=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Integer> PASS=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.INT);
+
     static void init(){}
+    public int guest(){return getEntityData().get(PASS);}
+    public long firstTick(){return departure();}
+    void reserve(ServerPlayer p){
+        if(PennyPost.inCompany(p))getEntityData().set(PASS,(PennyPost.pages(p)&PennyPost.LOUD)!=0?2:1);
+    }
     private HourCoach(EntityType<? extends HourCoach> type,Level level){
         super(type,level);
         setNoGravity(true);
@@ -46,6 +53,7 @@ public final class HourCoach extends Entity {
         data.define(HUB,BlockPos.ZERO);
         data.define(START,-1L);
         data.define(SECOND,-1);
+        data.define(PASS,0);
     }
 
     BlockPos yard(){return getEntityData().get(HUB);}
@@ -89,14 +97,14 @@ public final class HourCoach extends Entity {
                     && !OathholdJustice.isImprisoned(passenger)
                     && GreatWheel.headroom(passenger,this)){
                 passenger.resetFallDistance();
-                if(age==ROUND/2)GreatWheel.top(passenger);
+                if(age==ROUND/2)PennyPost.above(passenger,guest()!=0);
             }else GreatWheel.leave(passenger,this,age==ROUND);
         }
         if(!isVehicle())discard();
     }
 
     @Override protected boolean canAddPassenger(Entity e){
-        return e instanceof Player && getPassengers().size()<2;
+        return e instanceof Player && getPassengers().size()<(guest()==0?2:1);
     }
     @Override protected void addPassenger(Entity e){
         super.addPassenger(e);

@@ -14,7 +14,7 @@ final class BlackBirds {
     private static final int[][] ROOSTS={{-12,16,10},{13,25,9},{-12,32,-3},{9,16,-13},{-7,23,-12},
         {-14,10,-12},{14,12,-8},{3,12,13},{-8,28,12},{10,36,-7}};
 
-    static void post(FairPaint d,double t,boolean close){
+    static void post(FairPaint d,double t,boolean close,double bath){
         double h=t%444;
         double weight=span(h,0,17,92,155),phase=PI*h/27;
         d.push(0,35.28,0).lean(weight*.367*sin(phase));
@@ -81,10 +81,22 @@ final class BlackBirds {
             for(int s:BOTH){
                 // Small brass foot rings and waist-height cups beside
                 // the public landing, visible without climbing a roof.
+                double dip=span(bath,4,16,58,77);
+                double hop=span(bath,0,7,10,17)+span(bath,58,65,72,78);
                 d.push(4*s,3.003,10).yaw(.876*s);
                 CopperMoth.bowl(d,t,true,false);
+                if(dip>0){
+                    double a=.245+.014*sin(bath*.76);
+                    d.box(0,a,0,.392,.054,.396,0x4bced9);
+                    for(int i=0;i<7;i++){
+                        double f=((bath*2.33+i*5)%17)/17;
+                        double r=.127+f*.58;
+                        d.box(sin(i*2.33)*r,a+1.14*f*(1-f),cos(i*2.33)*r,.05,.081,.055,0x92f6ff);
+                    }
+                }
                 d.pop();
-                d.push(3*s,3.003,10.037).yaw(-.46*s);
+                d.push((3+dip*.989)*s,3.003+dip*(.193+.047*sin(bath*.42))+.581*hop,10.037)
+                    .yaw(-.46*s+dip*sin(bath*.076)).lean(.106*sin(bath*.483)*dip);
                 Pigeon.perch(d,s<0?2:4,t,.29,-s*.541,-1,false,false);
                 d.pop();
             }

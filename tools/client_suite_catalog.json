@@ -881,6 +881,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.IronPeopleTest"]
   },
+  "two-tickets": {
+    "description": "Hedda rings the bell. Compare cups, find the handle, visit the birds, ride with Ari and keep the ending.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TwoTicketsJourneyTest"]
+  },
+  "quiet-ride": {
+    "description": "Take the other seat in private. Check the other order of notes and the second ending.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TwoTicketsQuietTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

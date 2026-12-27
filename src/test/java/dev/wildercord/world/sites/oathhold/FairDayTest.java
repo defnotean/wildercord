@@ -15,6 +15,18 @@ class FairDayTest {
         Bootstrap.bootStrap();
     }
 
+    @Test void counterSurfacesAndCupsAgree(){
+        for(int i=0;i<5;i++){
+            var block=FairDay.KILNS.plan().at(5,2,11+i);
+            assertTrue(block.is(TERRACOTTA) || block.is(CLAY));
+            assertNull(FairDay.KILNS.plan().at(5,3,11+i));
+        }
+        for(int x:new int[]{-4,4})for(int z:new int[]{-4,4}){
+            assertTrue(FairDay.KETTLE.plan().at(x,9,z).is(STRIPPED_SPRUCE_LOG));
+            assertNull(FairDay.KETTLE.plan().at(x,10,z));
+        }
+    }
+
     @Test void onlyCommonsAndNoDuplicatedSigns(){
         var books=new HashSet<String>();
         var corners=new HashSet<String>();
@@ -43,7 +55,8 @@ class FairDayTest {
     @Test void aClearWayAroundTheLetterDesks(){
         var p=FairDay.ROOKERY.plan();
         for(int x:new int[]{-4,-3,3,4}){
-            assertTrue(p.at(x,2,10).isSolid());
+            assertTrue(p.at(x,1,10).isSolid());
+            assertNull(p.at(x,2,10));
             assertNull(p.at(x,3,10));
         }
         for(int z=-5;z<=5;z++){

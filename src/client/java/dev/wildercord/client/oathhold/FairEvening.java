@@ -32,6 +32,7 @@ public final class FairEvening {
             if(!level.hasChunkAt(marker) || !level.getBlockState(marker).is(fair.markerBlock()))continue;
             boolean dark=Playbill.night(level.getOverworldClockTime());
             double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            double wash=t-dev.wildercord.world.sites.oathhold.PennyPost.washed(mc.player);
             var stack=context.poseStack();
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
@@ -39,7 +40,7 @@ public final class FairEvening {
                 var d=new FairPaint(pose,buffer);
                 d.stallLight(dark);
                 if(fair==FairDay.WHEEL)ShowWheel.draw(d,t,dist<80*80,dark);
-                else if(fair==FairDay.ROOKERY)BlackBirds.post(d,t,dist<80*80);
+                else if(fair==FairDay.ROOKERY)BlackBirds.post(d,t,dist<80*80,wash);
                 else if(fair==FairDay.KETTLE)CopperMoth.boil(d,t,dist<80*80,dark);
                 else TeaSmoke.pots(d,t,dist<80*80,dark);
             });

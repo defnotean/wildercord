@@ -40,7 +40,7 @@ public final class WildercordClient implements ClientModInitializer {
 		dev.wildercord.client.fx.CampConcordClient.init();
 		// Bolts are drawn entirely with particles sent from the server.
 		EntityRendererRegistry.register(WildercordEntities.RUNE_BOLT, NoopRenderer::new);
-        EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.HourCoach.TYPE, NoopRenderer::new);
+        EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.HourCoach.TYPE, dev.wildercord.client.oathhold.LastCar::new);
 		ModelLayerRegistry.registerModelLayer(ArchivistRenderer.LAYER, ArchivistModel::createLayer);
 		EntityRendererRegistry.register(WildercordEntities.ARCHIVIST, ArchivistRenderer::new);
 		ModelLayerRegistry.registerModelLayer(TrainingDummyRenderer.LAYER, DummyModel::createLayer);

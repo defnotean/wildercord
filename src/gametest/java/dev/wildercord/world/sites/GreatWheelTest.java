@@ -17,10 +17,10 @@ import net.minecraft.world.phys.Vec3;
 import static dev.wildercord.world.sites.oathhold.WheelClock.*;
 import static net.minecraft.world.InteractionHand.*;
 
-public final class GreatWheelTest extends FairWalk {
+public class GreatWheelTest extends FairWalk {
     @Override protected int fieldOfView(){return 75;}
 
-    private void queue(){
+    protected void queue(){
         server(()->{
             var p=user();
             var at=BlockPos.containing(pos(x+2,2,z+7));
@@ -44,7 +44,7 @@ public final class GreatWheelTest extends FairWalk {
     private int count(){
         return level.getEntitiesOfClass(HourCoach.class,new AABB(pos(x-25,-2,z-8),pos(x+25,55,z+8))).size();
     }
-    private void safelyOff(){
+    protected void safelyOff(){
         client.waitFor(mc->!mc.player.isPassenger() && mc.player.getY()<172 && mc.player.getZ()<z-2,115);
         client.waitTicks(12);
         server(()->{
@@ -88,6 +88,7 @@ public final class GreatWheelTest extends FairWalk {
         }finally{client.runOnClient(mc->mc.options.setCameraType(CameraType.FIRST_PERSON));}
         safelyOff();
         check(peak>38 && left< -17 && right>17,"journey "+peak+" "+left+" "+right);
+        server(()->check((PennyPost.pages(user())&PennyPost.VIEW)!=0,"remember a ride before the story"));
         System.out.println("TURN left "+left+" right "+right+" high "+peak);
         queue();
         client.waitTicks(148);

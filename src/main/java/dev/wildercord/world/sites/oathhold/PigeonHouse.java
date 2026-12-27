@@ -132,10 +132,8 @@ final class PigeonHouse {
                 p.put(x,2,3*s,x==-4?FLOWER_POT:x==-3?LANTERN:BOOKSHELF);
             }
             p.lamp(-3,9,3*s,3,false);
-            p.put(3*s,1,10,OAK);
-            p.put(4*s,1,10,POST);
-            p.put(3*s,2,10,BRASS);
-            p.put(4*s,2,10,COPPER);
+            p.put(3*s,1,10,BRASS);
+            p.put(4*s,1,10,COPPER);
             table(p,15*s,14,false);
             basket(p,15*s,18,s>0);
             basket(p,17*s,11,s<0);

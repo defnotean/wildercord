@@ -55,7 +55,7 @@ final class FiveKilns {
             a.put(-1,7,0,GOLD);
             for(int k=0;k<=4;k++){
                 a.put(5,1,k-2,k==2?CRAFTING_TABLE:k%2==0?BARREL:BRICKS);
-                a.put(5,2,k-2,k==2?FLOWER_POT:k%2==0?TERRACOTTA:CLAY);
+                a.put(5,2,k-2,k%2==0?TERRACOTTA:CLAY);
             }
         }
     }

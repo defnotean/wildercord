@@ -1,0 +1,141 @@
+package dev.wildercord.world.sites;
+
+import dev.wildercord.world.sites.oathhold.*;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.GameType;
+import static dev.wildercord.world.sites.oathhold.PennyPost.*;
+import static dev.wildercord.world.sites.oathhold.FairDay.*;
+
+public class TwoTicketsJourneyTest extends GreatWheelTest {
+    protected boolean bell(){return true;}
+    private int finalBits;
+
+    private void expect(int bit){
+        server(()->check((pages(user())&bit)==bit,"missing "+bit+" got "+pages(user())));
+    }
+    private void stop(){
+        server(()->user().stopRiding());
+        safelyOff();
+        server(()->user().setGameMode(GameType.SPECTATOR));
+    }
+
+    private void fare(){
+        square(WHEEL);
+        server(()->user().getInventory().clearContent());
+        queue();
+        client.waitTicks(390);
+        stop();
+        expect(VIEW);
+        witness("Hedda","ticket",2);
+        expect(TICKET);
+    }
+
+    private void lessons(){
+        square(KILNS);
+        server(()->{
+            touch(x+5,3,z+12,Direction.WEST);
+            check(tapped(pages(user()))==0,"too soon");
+        });
+        witness("Eri","listen",2);
+        expect(LESSON);
+        server(()->{
+            var k=cracked(user().getUUID());
+            int a=bell()?k:(k+2)%5,b=bell()?(k+3)%5:k;
+            for(int i=0;i<2;i++)touch(x+5,3,z+11+a,Direction.WEST);
+            check(tapped(pages(user()))==1 && (pages(user())&CRACK)==0,"only one note");
+            touch(x+5,3,z+11+b,Direction.WEST);
+            check(tapped(pages(user()))==2,"heard both");
+        });
+        expect(CRACK);
+        shot("test",3.37,4.789,15.38,5,4.28,13);
+        square(KETTLE);
+        witness("Ommi","wake",2);
+        expect(TEA);
+        server(()->{
+            int k=table(user().getUUID());
+            for(int i=1;i<=4;i++){
+                int a=(k+i)%4;
+                touch(x+((a&1)==0?-4:4),10,z+(a<2?-4:4),a<2?Direction.SOUTH:Direction.NORTH);
+                check(((pages(user())&NAME)!=0)==(i==4),"table "+a);
+            }
+        });
+        square(ROOKERY);
+        witness("Ari","before_bath",2);
+        server(()->{
+            check((pages(user())&RING)==0,"bath required");
+            touch(x+4,2,z+10,Direction.SOUTH);
+        });
+        expect(BATH);
+        shot("bathe",3.447,3.747,11.51,3.627,3.32,10);
+        shot("drink",3.221,3.774,11.768,3.621,3.484,10);
+        witness("Ari","ring",2);
+        expect(RING);
+    }
+
+    private void lastCar(){
+        // Revisit the generated wheel without duplicating its residents.
+        x=WHEEL.x;z=WHEEL.z;
+        shot("keeper",2,9,13,1,4,2);
+        loaded(x+2,2,z+7);
+        client.waitTicks(43);
+        meet("Hedda","hour");
+        pick(2);
+        picture("choice");
+        pick(bell()?0:1);
+        picture("promise");
+        leave();
+        expect(INVITED);
+        server(()->check(((pages(user())&LOUD)!=0)==bell(),"choice"));
+        queue();
+        client.waitTicks(69);
+        client.waitFor(mc->mc.player.getVehicle() instanceof HourCoach seat && seat.guest()==(bell()?2:1),60);
+        stop();
+        server(()->check((pages(user())&HOUR)==0,"did not reach the top"));
+        queue();
+        client.waitTicks(21);
+        client.runOnClient(mc->{mc.player.setYRot(-90);mc.player.setXRot(-5);});
+        picture("ari_sits");
+        client.waitTicks(127);
+        picture("ari_beard");
+        client.waitTicks(162);
+        picture("ari_looks");
+        client.waitTicks(39);
+        picture("ari_above");
+        client.waitTicks(64);
+        picture("ari_reply");
+        expect(HOUR);
+        client.waitTicks(151);
+        picture("ari_writes");
+        client.waitTicks(77);
+        picture("ari_ticket");
+        safelyOff();
+        int[] exp={0};
+        server(()->{
+            exp[0]=user().totalExperience;
+            user().setGameMode(GameType.SPECTATOR);
+        });
+        witness("Hedda","together",2);
+        expect(PAID);
+        witness("Hedda","together_again",2);
+        server(()->{
+            finalBits=pages(user());
+            check(user().totalExperience==exp[0]+325,"reward once "+user().totalExperience);
+            System.out.println("TICKETS "+(bell()?"bell":"quiet")+" XP 325, taps "+tapped(finalBits)+", ending "+finalBits);
+        });
+    }
+    @Override protected void record(){
+        fare();
+        lessons();
+        lastCar();
+    }
+    @Override protected void afterClose(TestWorldSave save){
+        try(var again=save.open()){
+            client.waitFor(mc->mc.player!=null && pages(mc.player)==finalBits,123);
+            again.getServer().runOnServer(h->{
+                level=h.overworld();
+                check(pages(user())==finalBits && (finalBits&PAID)!=0 && !user().isPassenger(),"saved visitor");
+            });
+        }
+    }
+}

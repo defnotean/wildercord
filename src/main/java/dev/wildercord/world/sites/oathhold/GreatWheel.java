@@ -85,12 +85,13 @@ final class GreatWheel {
         if(cars.isEmpty())seat=HourCoach.arrive(level,yard,now);
         else{
             seat=cars.getFirst();
-            if(seat.getPassengers().size()>=2){
+            if(seat.getPassengers().size()>=2 || seat.guest()!=0 || PennyPost.inCompany(p)){
                 p.sendOverlayMessage(Component.literal("Hedda   ·   Two in that one. Next one's yours."));
                 return;
             }
         }
         p.removeAttached(LINE);
+        if(seat!=null)seat.reserve(p);
         if(seat==null || !headroom(p,seat) || !p.startRiding(seat,false,true)){
             if(seat!=null && !seat.isVehicle())seat.discard();
             p.sendOverlayMessage(Component.literal("Hedda   ·   The gate's caught. Give it another turn."));
@@ -100,16 +101,13 @@ final class GreatWheel {
         p.setAttached(RETURN,yard);
         p.resetFallDistance();
         level.playSound(null,yard,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,.434F,1.227F);
-        Daybreak.say(p,"Hedda   ·   You get one full turn. Mind your hat. Dismount whenever you want to get off.");
+        Daybreak.say(p,seat.guest()!=0?"Ari   ·   I've saved the window for you. Look over here a second.":"Hedda   ·   You get one full turn. Mind your hat. Dismount whenever you want to get off.");
     }
 
     static boolean headroom(ServerPlayer p,HourCoach seat){
         var pos=seat.getPassengerRidingPosition(p);
         var volume=new AABB(pos.x-.32,seat.getY(),pos.z-.33,pos.x+.32,seat.getY()+2.12,pos.z+.33);
         return p.level().noCollision(p,volume);
-    }
-    static void top(ServerPlayer p){
-        Daybreak.say(p,"Hedda   ·   You can see right over the wall from here. Two little dots all the way out there. That's how I remember her.");
     }
 
     /** Leave in the protected yard. A broken floor or a changed city
