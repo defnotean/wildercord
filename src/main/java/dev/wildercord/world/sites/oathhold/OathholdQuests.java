@@ -645,6 +645,7 @@ public final class OathholdQuests {
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         var garden=Herbarium.command();
         var register=literal("register").executes(c->LanternRegister.open(c.getSource().getPlayerOrException(),-1))
+            .then(MarinerChart.command())
             .then(literal("clear").executes(c->LanternRegister.follow(c.getSource().getPlayerOrException(),-1)))
             .then(literal("wind").executes(c->LanternRegister.breeze(c.getSource().getPlayerOrException())));
         for(var s:LanternStory.ALL)

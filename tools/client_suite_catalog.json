@@ -1313,6 +1313,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LifelineFilmTest"]
   },
+  "mariner-chart": {
+    "description": "Trace twelve city routes through the Register and follow a Survival rod loan across reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MarinerChartTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

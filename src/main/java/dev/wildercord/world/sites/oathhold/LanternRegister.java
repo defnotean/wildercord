@@ -71,6 +71,7 @@ public final class LanternRegister {
     static void init(){
         Data.init();
         PayloadTypeRegistry.clientboundPlay().register(Page.TYPE,Page.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(MarinerChart.TYPE,MarinerChart.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var p:server.getPlayerList().getPlayers())if((server.getTickCount()+p.getId())%10==0)tick(p);
         });
@@ -128,6 +129,30 @@ public final class LanternRegister {
         return 1;
     }
 
+    static int chart(ServerPlayer p){
+        var h=home(p);
+        if(!ServerPlayNetworking.canSend(p,MarinerChart.TYPE)){
+            say(p,"Oathhold map   ·   /adventurer register map followed by a route name.");
+            say(p,String.join(", ",MarinerRoute.ALL.stream().map(r->r.key).toList()));
+            return 1;
+        }
+        var list=MarinerRoute.ALL.stream().map(r->r.ink(p,h)).toList();
+        ServerPlayNetworking.send(p,new MarinerChart(h==null?BlockPos.ZERO:h,h!=null,letters(p),list));
+        return 1;
+    }
+
+    static int point(ServerPlayer p,MarinerChart.Pin pin){
+        var h=home(p);
+        var e=pin.place(pin.route().ink(p,h));
+        p.setAttached(Data.LETTERS,pin.push(letters(p)));
+        say(p,pin.route().title+"   ·   "+e.name()+"   ·   "+e.hint());
+        var at=h==null?null:h.offset(e.local());
+        say(p,(at==null?"The swallow will meet you in Oathhold.":at.toShortString())+
+            "   ·   /adventurer register map   ·   /adventurer register clear");
+        set(p,at==null?null:new Bird(pin.bird(),at));
+        return 1;
+    }
+
     static int follow(ServerPlayer p,int i){
         if(!valid(i) && i!=-1)return 0;
         int bits=letters(p);
@@ -166,7 +191,8 @@ public final class LanternRegister {
             p.removeAttached(Data.AIR);
         int b=letters(p);
         int i=focus(b);
-        if(i<0 && (b&SEEN)!=0)return;
+        var chart=MarinerChart.pin(b);
+        if(i<0 && chart==null && (b&SEEN)!=0)return;
         if(p.level().dimension()!=Level.OVERWORLD || p.isSpectator() || !p.isAlive()){
             set(p,null);return;
         }
@@ -179,9 +205,14 @@ public final class LanternRegister {
             p.sendSystemMessage(Component.literal("Welcome to Oathhold. Ten windows, ten people waiting for an answer. ")
                 .withStyle(ChatFormatting.YELLOW).append(invite()).append("   /adventurer register"));
         }
-        if(i<0)return;
-        var next=entry(p,h,b,LanternStory.ALL.get(i));
-        set(p,new Bird(i,next.at));
+        if(chart!=null){
+            var next=chart.place(chart.route().ink(p,h));
+            set(p,new Bird(chart.bird(),h.offset(next.local())));
+        }else{
+            if(i<0)return;
+            var next=entry(p,h,b,LanternStory.ALL.get(i));
+            set(p,new Bird(i,next.at));
+        }
         int rank=wind(b);
         if(rank>0 && !quiet(b) && !p.isPassenger() && !p.getAbilities().flying && SeventhPane.valid(p)){
             var current=p.getEffect(MobEffects.SPEED);
@@ -212,7 +243,7 @@ public final class LanternRegister {
         var story=LanternStory.ALL.get(i);
         int after=seal(bits,i,done)|SEEN;
         p.setAttached(Data.LETTERS,after);
-        if(focus(after)<0)set(p,null);
+        if(focus(after)<0 && MarinerChart.pin(after)==null)set(p,null);
         p.setAttached(Data.AIR,new Flight(i,t,h));
         p.level().playSound(null,pos,SoundEvents.AMETHYST_CLUSTER_BREAK,SoundSource.PLAYERS,.74F,1.16F);
         p.level().playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.PLAYERS,.61F,.76F+.04F*i);

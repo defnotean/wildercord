@@ -26,7 +26,7 @@ public final class RegisterScreen extends Screen {
         IVORY=0xfffff5ca,HONEY=0xffffd54e,WHITE=0xffffffff;
     private final LanternRegister.Page page;
     private final Button[] windows=new Button[COUNT];
-    private Button info,step,track,close,roll,prev,next;
+    private Button info,step,track,close,roll,prev,next,chart;
     private int left,top,age,index,leaf;
     private float scale;
     private boolean rules;
@@ -39,6 +39,7 @@ public final class RegisterScreen extends Screen {
             if(mc.player!=null && (mc.gui.screen()==null || mc.gui.screen() instanceof RegisterScreen)
                     && p.entries().size()==COUNT && valid(p.selected()))mc.gui.setScreen(new RegisterScreen(p));
         });
+        MarinerScreen.initNetwork();
         Swallow.init();
     }
     private RegisterScreen(LanternRegister.Page page){
@@ -75,6 +76,7 @@ public final class RegisterScreen extends Screen {
             var s=LanternStory.ALL.get(i);
             windows[i]=box(x(i)-21,y(i)-2,42,78,s.title+". "+page.entries().get(i).clue(),()->choose(i));
         }
+        chart=box(189,20,48,19,"Map of Oathhold",()->action("map"));
         info=box(268,189,59,18,"Letter",()->show(leaf==NOTE?CLUE:NOTE));
         step=box(333,189,59,18,"Gift",()->show(leaf==GIFT?CLUE:GIFT));
         track=box(398,189,59,18,"Mark",this::send);
@@ -125,6 +127,7 @@ public final class RegisterScreen extends Screen {
             case InputConstants.KEY_G -> show(leaf==GIFT?CLUE:GIFT);
             case InputConstants.KEY_L -> show(leaf==NOTE?CLUE:NOTE);
             case InputConstants.KEY_F -> turnKey();
+            case InputConstants.KEY_R -> action("map");
             case InputConstants.KEY_M -> send();
             case InputConstants.KEY_BACKSPACE -> action("clear");
             case InputConstants.KEY_RETURN -> {
@@ -224,7 +227,9 @@ public final class RegisterScreen extends Screen {
         m.translate(left,top);
         m.scale(scale,scale);
         part(g,0,0,0,0,W,H);
-        label(g,"The Lantern Register",116,27,147,HONEY,1.16F);
+        label(g,"The Lantern Register",103,26,147,HONEY,1.16F);
+        MarinerScreen.plate(g,189,20,170,chart.isHoveredOrFocused()?20:0,48,19);
+        label(g,"Map",213,26,38,IVORY,1);
         for(int j=0;j<COUNT;j++)window(g,j);
         int w=(age+73)%268;
         if(w<138){

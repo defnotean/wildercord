@@ -221,6 +221,8 @@ def write(g):
     owl_atlas.write(g)
     import lantern_register
     lantern_register.write(g)
+    import tidemap
+    tidemap.write(g)
     import garden_art
     garden_art.write(g)
     for idx, (aid, p, s, a, hair, eye, hat, skin_idx) in enumerate(PROFILES):

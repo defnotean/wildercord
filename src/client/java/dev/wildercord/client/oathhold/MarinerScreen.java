@@ -1,0 +1,356 @@
+package dev.wildercord.client.oathhold;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.Wildercord;
+import dev.wildercord.world.sites.oathhold.MarinerChart;
+import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
+import dev.wildercord.world.sites.oathhold.MarinerRoute;
+import dev.wildercord.world.sites.oathhold.MarinerRoute.Stop;
+import dev.wildercord.world.sites.oathhold.Whereabouts;
+import java.util.stream.IntStream;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import static java.lang.Math.*;
+
+/** A moving bookmark stays with one story. Tap a particular stop to
+ * leave the bookmark there. Drag the printed plate under the case. */
+public final class MarinerScreen extends Screen {
+    private static final int WIDTH=528,HEIGHT=304,MAP_X=14,MAP_Y=16;
+    private static final int GOLD=0xffffdb6c,MILK=0xfffff6cf,WHITE=0xffffffff,AQUA=0xff8cf6ed,
+        INK=0xff27122a,RED=0xff921934,NAVY=0xff0e4073,PINE=0xff006050;
+    private static final Identifier FRAME=texture("case"),PINS=texture("pins"),MEDALS=texture("medals"),
+        CITY=texture("plan"),STREET=texture("detail");
+    private final MarinerChart page;
+    private final Pin marked;
+    private final Button[] medals=new Button[MarinerRoute.ALL.size()];
+    private Button previous,next,track,letters,out,in,centre,close;
+    private MarinerRoute route;
+    private Stop[] stops;
+    private int index,age,left,top;
+    private boolean moving;
+    private float scale;
+    private ChartView view=ChartView.CITY;
+    private ChartView drag;
+    private double startX,startY;
+    private boolean dragged;
+
+    private static Identifier texture(String name){
+        return Wildercord.id("textures/gui/city_"+name+".png");
+    }
+
+    static void initNetwork(){
+        ClientPlayNetworking.registerGlobalReceiver(MarinerChart.TYPE,(p,ctx)->{
+            var mc=ctx.client();
+            if(mc.player!=null && p.pages().size()==MarinerRoute.ALL.size() &&
+                (mc.gui.screen()==null || mc.gui.screen() instanceof MarinerScreen || mc.gui.screen() instanceof RegisterScreen))
+                mc.gui.setScreen(new MarinerScreen(p));
+        });
+    }
+    private MarinerScreen(MarinerChart page){
+        super(Component.literal("Mariner's chart of Oathhold"));
+        this.page=page;
+        marked=MarinerChart.pin(page.book());
+        setRoute(marked!=null?marked:new Pin(MarinerRoute.VOYAGES,-1));
+    }
+
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public void onClose(){minecraft.gui.setScreen(null);}
+    @Override public void tick(){
+        if(++age>2390 || minecraft.player==null || !minecraft.player.isAlive())onClose();
+    }
+    public MarinerRoute route(){return route;}
+    public int stopIndex(){return index;}
+    public int zoom(){return view.scale();}
+    public Stop stop(){return stops[index];}
+    public boolean moving(){return moving;}
+    private Pin selected(){return new Pin(route,moving?-1:index);}
+    private void setRoute(Pin pick){
+        route=pick.route();
+        long ink=page.ink(route);
+        stops=IntStream.range(0,route.size).mapToObj(i->route.stop(i,ink)).toArray(Stop[]::new);
+        index=pick.index(ink);
+        moving=pick.stop()<0;
+    }
+    private void send(String action){
+        if(minecraft.player!=null)minecraft.player.connection.sendCommand("adventurer register"+action);
+        onClose();
+    }
+    private void pin(){
+        var pick=selected();
+        send(pick.equals(marked)?" clear":" "+pick.command());
+    }
+    private Button key(int x,int y,int w,int h,String name,Runnable act){
+        return addRenderableWidget(new Button(left+round(x*scale),top+round(y*scale),
+            max(1,round(w*scale)),max(1,round(h*scale)),Component.literal(name),b->act.run(),s->s.get()){
+            @Override protected void extractContents(GuiGraphicsExtractor g,int x,int y,float t){}
+        });
+    }
+
+    @Override protected void init(){
+        float fit=min((width-2F)/WIDTH,(height-2F)/HEIGHT);
+        scale=fit<1?fit:fit>=2?2:fit>=1.5?1.5F:1;
+        left=(width-round(WIDTH*scale))/2;
+        top=(height-round(HEIGHT*scale))/2;
+        drag=null;
+        for(var r:MarinerRoute.ALL){
+            int i=r.ordinal();
+            medals[i]=key(294+i%6*37,197+i/6*36,33,33,r.title,()->choose(i));
+        }
+        previous=key(298,169,64,19,"Previous stop",()->step(index-1));
+        next=key(444,169,64,19,"Next stop",()->step(index+1));
+        track=key(371,169,64,19,"Mark",this::pin);
+        letters=key(430,272,81,19,"Letters",()->send(""));
+        out=key(122,276,22,19,"Zoom out",()->adjust(-1));
+        in=key(241,276,22,19,"Zoom in",()->adjust(1));
+        centre=key(148,276,89,19,"Find me",this::locate);
+        close=key(494,13,22,19,"Close",this::onClose);
+        names();
+    }
+    private void names(){
+        String tip=selected().equals(marked)?"Unmark":moving?"Follow":"Mark";
+        track.setMessage(Component.literal(tip+". "+stop().name()+". "+stop().hint()));
+        centre.setMessage(Component.literal(page.here()?"Find me":"Centre stop"));
+    }
+    private void focus(){
+        var q=stop().local();
+        view=view.centre(q.getX()+.5,q.getZ()+.5);
+        names();
+    }
+    private void choose(int i){
+        var r=MarinerRoute.ALL.get(floorMod(i,medals.length));
+        setRoute(new Pin(r,-1));
+        focus();
+        setFocused(medals[route.ordinal()]);
+    }
+    private void step(int n){
+        moving=false;
+        index=floorMod(n,stops.length);
+        focus();
+    }
+    private void adjust(int direction){
+        int power=clamp(view.power()+direction,0,ChartView.MAX);
+        if(view.power()!=power){
+            view=new ChartView(power,0,0);
+            focus();
+        }
+    }
+    private void locate(){
+        var q=stop().local();
+        if(page.here() && minecraft.player!=null)q=minecraft.player.blockPosition().subtract(page.home());
+        if(view.power()==0)view=new ChartView(1,0,0);
+        view=view.centre(q.getX()+.5,q.getZ()+.5);
+    }
+
+    private double mapX(double gui){return (gui-left)/scale-MAP_X;}
+    private double mapY(double gui){return (gui-top)/scale-MAP_Y;}
+    private int near(double x,double y){
+        int best=-1;
+        double d=9.01;
+        // Clicking a stack of marks repeatedly cycles the stops, so a
+        // fighter a few blocks down the same rail remains reachable.
+        for(int j=1;j<=stops.length;j++){
+            int i=(index+j)%stops.length;
+            var p=stops[i].local();
+            double px=view.x(p.getX()+.5),pz=view.z(p.getZ()+.5);
+            if(!ChartView.within(px,pz))continue;
+            double distance=hypot(x-round(px),y-round(pz));
+            if(distance<d){d=distance;best=i;}
+        }
+        return best;
+    }
+
+    @Override public boolean mouseScrolled(double x,double y,double dx,double dy){
+        if(dy==0)return false;
+        double u=mapX(x),v=mapY(y);
+        if(ChartView.within(u,v))view=view.zoom(dy>0?1:-1,u,v);
+        else step(index+(dy<0?1:-1));
+        return true;
+    }
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
+        double x=mapX(event.x()),y=mapY(event.y());
+        if(ChartView.within(x,y)){
+            if(event.button()==InputConstants.MOUSE_BUTTON_LEFT){
+                startX=x;startY=y;
+                dragged=false;
+                drag=view;
+                return true;
+            }
+            if(event.button()==InputConstants.MOUSE_BUTTON_RIGHT){
+                view=ChartView.CITY;
+                return true;
+            }
+        }
+        return super.mouseClicked(event,twice);
+    }
+    @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
+        if(drag==null)return super.mouseDragged(event,dx,dy);
+        double x=mapX(event.x())-startX,y=mapY(event.y())-startY;
+        if(hypot(x,y)>2)dragged=true;
+        if(dragged)view=drag.drag(x,y);
+        return true;
+    }
+    @Override public boolean mouseReleased(MouseButtonEvent event){
+        if(drag==null || event.button()!=InputConstants.MOUSE_BUTTON_LEFT)return super.mouseReleased(event);
+        drag=null;
+        double x=mapX(event.x()),y=mapY(event.y());
+        if(!dragged && ChartView.within(x,y)){
+            int i=near(x,y);
+            if(i>=0)step(i);
+            else view=view.zoom(1,x,y);
+        }
+        return true;
+    }
+    @Override public boolean keyPressed(KeyEvent event){
+        switch(event.key()){
+            case InputConstants.KEY_LEFT -> step(index-1);
+            case InputConstants.KEY_RIGHT -> step(index+1);
+            case InputConstants.KEY_UP -> choose(route.ordinal()-1);
+            case InputConstants.KEY_DOWN -> choose(route.ordinal()+1);
+            case InputConstants.KEY_M -> pin();
+            case InputConstants.KEY_F -> choose(route.ordinal());
+            case InputConstants.KEY_R -> send("");
+            case InputConstants.KEY_C -> locate();
+            case InputConstants.KEY_MINUS -> adjust(-1);
+            case InputConstants.KEY_EQUALS -> adjust(1);
+            case InputConstants.KEY_HOME -> view=ChartView.CITY;
+            case InputConstants.KEY_BACKSPACE -> send(" clear");
+            default -> {return super.keyPressed(event);}
+        }
+        return true;
+    }
+
+    static void plate(GuiGraphicsExtractor g,int x,int y,int u,int v,int w,int h){
+        g.blit(RenderPipelines.GUI_TEXTURED,PINS,x,y,u,v,w,h,256,128);
+    }
+    private void label(GuiGraphicsExtractor g,String s,int x,int y,int room,int colour,float size){
+        int w=font.width(s);
+        float f=min(size,room/(float)max(1,w));
+        var pose=g.pose();
+        pose.pushMatrix();
+        pose.translate(x-round(f*w*.5F),y);
+        pose.scale(f,f);
+        g.text(font,Component.literal(s),0,0,colour,false);
+        pose.popMatrix();
+    }
+    private void plateKey(GuiGraphicsExtractor g,Button key,String label,int x,int y,int u,int w){
+        boolean lit=key.isHoveredOrFocused();
+        plate(g,x,y,u,lit?20:0,w,19);
+        label(g,label,x+w/2,y+6,w-8,lit?WHITE:MILK,1);
+    }
+    private void map(GuiGraphicsExtractor g,double mx,double my){
+        int detail=view.power();
+        if(detail==0)g.blit(RenderPipelines.GUI_TEXTURED,CITY,MAP_X,MAP_Y,0,0,256,256,256,256);
+        else g.blit(RenderPipelines.GUI_TEXTURED,STREET,MAP_X,MAP_Y,view.u(),view.v(),256,256,view.size(),view.size(),512,512);
+        int lit=ChartView.within(mx,my)?near(mx,my):-1;
+        for(int i=0;i<stops.length;i++){
+            if(index==i)continue;
+            var p=stops[i].local();
+            double x=view.x(p.getX()+.5),z=view.z(p.getZ()+.5);
+            if(!ChartView.within(x,z))continue;
+            int x1=MAP_X+(int)round(x),y1=MAP_Y+(int)round(z);
+            plate(g,x1-4,y1-4,88,stops[i].done()?94:56,9,9);
+            if(i==lit)plate(g,x1-7,y1-12,48,86,15,20);
+        }
+        var q=stop().local();
+        int u=(int)round(view.x(q.getX()+.5)),v=(int)round(view.z(q.getZ()+.5));
+        if(ChartView.within(u,v))plate(g,MAP_X+clamp(u,5,250)-7,MAP_Y+clamp(v,11,249)-12,48,
+            age%34<17?48:86,15,20);
+        if(page.here() && minecraft.player!=null){
+            var p=minecraft.player;
+            double x=view.x(p.getX()-page.home().getX()),z=view.z(p.getZ()-page.home().getZ());
+            if(ChartView.within(x,z)){
+                var pose=g.pose();
+                pose.pushMatrix();
+                pose.translate(MAP_X+clamp((int)round(x),6,249),MAP_Y+clamp((int)round(z),6,249));
+                pose.rotate((float)toRadians(p.getYRot()+180));
+                plate(g,-7,-8,122,52,15,17);
+                pose.popMatrix();
+            }
+        }
+        label(g,"N",45,282,12,GOLD,1);
+        String magnify=detail==0?"City":view.scale()+"x";
+        label(g,magnify,84,282,53,GOLD,1);
+        plateKey(g,out,"-",122,276,147,22);
+        plateKey(g,in,"+",241,276,147,22);
+        label(g,centre.getMessage().getString(),192,282,82,centre.isHoveredOrFocused()?WHITE:AQUA,1);
+    }
+    private String caption(double mx,double my){
+        for(var r:MarinerRoute.ALL){
+            var b=medals[r.ordinal()];
+            if(b.isHovered())return r.title;
+        }
+        if(ChartView.within(mx,my)){
+            int n=near(mx,my);
+            if(n>=0)return stops[n].name();
+            return view.power()>0?"Drag   ·   Right click resets":"Scroll or tap to zoom";
+        }
+        if(track.isHoveredOrFocused())return selected().equals(marked)?"Recall the swallow":
+            moving?"Follow each new clue":"Stick to this stop";
+        if(centre.isHoveredOrFocused())return page.here()?"Show my location":"Find the selected stop";
+        return moving?"Choose a coin or a stop":"Pick the coin to follow";
+    }
+    private void page(GuiGraphicsExtractor g,double mx,double my){
+        int k=route.ordinal();
+        g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,297,17,(k%4)*56,(k/4)*56,56,56,224,252);
+        label(g,"Oathhold",422,16,115,GOLD,1);
+        label(g,route.title,429,36,145,MILK,1.21F);
+        String tag=stop().done()?"Done":moving?"Next":"Stop";
+        label(g,tag+"  "+(index+1)+" / "+stops.length,429,61,144,AQUA,1);
+        label(g,stop().name(),402,86,178,stop().done()?PINE:RED,1.09F);
+        var lines=font.split(Component.literal(stop().hint()),196);
+        float factor=1;
+        if(lines.size()>4){
+            lines=font.split(Component.literal(stop().hint()),219);
+            factor=.89F;
+        }
+        factor=min(factor,45F/max(1,lines.size()*10));
+        var pose=g.pose();
+        pose.pushMatrix();
+        pose.translate(305,106+max(0,round((43-lines.size()*10*factor)*.5F)));
+        pose.scale(factor,factor);
+        for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),0,10*i,INK,false);
+        pose.popMatrix();
+        String text="The swallow will meet you in town";
+        if(page.here() && minecraft.player!=null){
+            var target=page.home().offset(stop().local());
+            var d=target.subtract(minecraft.player.blockPosition());
+            long dist=round(hypot(d.getX(),d.getZ()));
+            String dir=dist<3?"Here":Whereabouts.heading(d.getX(),d.getZ())+" "+dist;
+            text=dir+"   ·   "+target.toShortString();
+        }
+        label(g,text,403,155,195,NAVY,1);
+        plateKey(g,previous,"< Prev",298,169,0,64);
+        plateKey(g,track,selected().equals(marked)?"Unmark":moving?"Follow":"Mark",371,169,0,64);
+        plateKey(g,next,"Next >",444,169,0,64);
+        for(int i=0;i<medals.length;i++){
+            int x=310+i%6*37,y=213+i/6*36;
+            boolean lit=medals[i].isHoveredOrFocused();
+            if(i==k || lit)plate(g,x-18,y-18,0,i==k?42:80,37,37);
+            g.blit(RenderPipelines.GUI_TEXTURED,MEDALS,x-14,y-14,(i%4)*28,168+(i/4)*28,28,28,224,252);
+            if(marked!=null && marked.route().ordinal()==i)plate(g,x+4,y-16,48,48,15,20);
+        }
+        label(g,caption(mx,my),360,278,130,GOLD,1);
+        plateKey(g,letters,"Letters",430,272,65,81);
+        plateKey(g,close,"x",494,13,147,22);
+    }
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
+        var pose=g.pose();
+        pose.pushMatrix();
+        pose.translate(left,top);
+        pose.scale(scale,scale);
+        g.blit(RenderPipelines.GUI_TEXTURED,FRAME,0,0,0,0,WIDTH,HEIGHT,WIDTH,HEIGHT);
+        double x=mapX(mx),y=mapY(my);
+        map(g,x,y);
+        page(g,x,y);
+        pose.popMatrix();
+        super.extractRenderState(g,mx,my,partial);
+    }
+}

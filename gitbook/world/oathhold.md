@@ -19,6 +19,17 @@ Open **The Lantern Register** from the welcome message, use `/adventurer registe
 
 The brass roller or **F** opens the fountain instructions. Use `/adventurer register wind` to switch the speed bonus on or off. Backspace or `/adventurer register clear` puts the bird away. You keep the letters and your place in every story.
 
+## The mariner’s chart
+
+Press **R** in the Register, click **Map** or use `/adventurer register map`. The twelve coins show you where people are working today and what they need from you. Try **By a Sleeve** if you’re new to the harbour. The crew can lend you a rod.
+
+* Pick a coin or use **↑** and **↓** to change roads. **Follow** sends the swallow ahead. Borrow the rod and the bird flies down to the first casting pier. Get the belt back and it flies to the next pier.
+* Tap a pin or use **←** and **→** to pick a stop. **Mark** keeps the bird on that stop. For instance, you can choose which of the sixteen fighters to visit before backing one of them. Pick the coin again or press **F** to follow the story from your last clue.
+* Scroll on the chart to zoom under your pointer. Drag to move. **+** and **−** zoom around your stop. **C** finds you in town. **Home** or a right click shows the whole city, with north at the top.
+* **M** sends or recalls the bird. **R** takes you back to your letters. There’s one swallow for both pages. Changing your mark keeps your progress on every road.
+
+You can also type `/adventurer register map sleeve` to follow the crew or `/adventurer register map chain 3` for the lost inkwell. The bird will find you when you reach town.
+
 ## The singers at the gates
 
 Follow the paper lamps to a moving company of four. Ask the drummer, the dancer with the twin ribbons, the lantern bearer or the person carrying the great standard. **Answer the chorus** and close the conversation. Step back to watch them meet on the gold. A friend can still talk to one of the performers while the others dance.
