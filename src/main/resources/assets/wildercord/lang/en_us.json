@@ -10823,6 +10823,13 @@
   "item.wildercord.sun_carp.wind": "Pull to climb. The line eases your descent.",
   "item.wildercord.river_carp.wind": "Pull to sail forward. The line eases your descent.",
   "item.wildercord.carp.reel": "24 seconds between gusts. Visit Nim to swap sails.",
+  "item.wildercord.deepwater_conch": "Deepwater Conch",
+  "item.wildercord.skywake_conch": "Skywake Conch",
+  "item.wildercord.deepwater_conch.desc": "Call a diving whale for 90 seconds in open water.",
+  "item.wildercord.skywake_conch.desc": "Call a sky whale for 26 seconds in clear air.",
+  "item.wildercord.tide.seats": "Two seats. Look to steer. Hold back to stop.",
+  "item.wildercord.tide.rest": "Ask Perrin at the Tide Organ to trade shells.",
+  "entity.wildercord.whale_wake": "Last Light",
   "key.category.wildercord.lore": "Wildercord: Lore",
   "key.wildercord.lore_journal": "Open lore journal",
   "screen.wildercord.lore_journal.title": "Lore Journal",
@@ -11894,12 +11901,5 @@
   "message.wildercord.sacred_pig.bed.awake": "The brown ear twitches at the sound of your boots.",
   "message.wildercord.sacred_pig.bed.standing": "She’s testing one hoof at a time. The bell almost rings.",
   "message.wildercord.sacred_pig.quiet": "Nobody nearby needs the second bell.",
-  "message.wildercord.sacred_pig.ring": "The second bell rings. Mended %s.",
-  "item.wildercord.deepwater_conch": "Deepwater Conch",
-  "item.wildercord.skywake_conch": "Skywake Conch",
-  "item.wildercord.deepwater_conch.desc": "Call a diving whale for 90 seconds in open water.",
-  "item.wildercord.skywake_conch.desc": "Call a sky whale for 26 seconds in clear air.",
-  "item.wildercord.tide.seats": "Two seats. Look to steer. Hold back to stop.",
-  "item.wildercord.tide.rest": "Ask Perrin at the Tide Organ to trade shells.",
-  "entity.wildercord.whale_wake": "Last Light"
+  "message.wildercord.sacred_pig.ring": "The second bell rings. Mended %s."
 }

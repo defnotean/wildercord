@@ -923,6 +923,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LastPassengerTest"]
   },
+  "whale-course": {
+    "description": "Reject a low launch, cross a flooded channel, meet a wall, steer, ride a full sky turn and dismount underwater.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WhaleCourseTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

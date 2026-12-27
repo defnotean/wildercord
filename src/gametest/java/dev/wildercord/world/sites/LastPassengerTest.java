@@ -35,8 +35,10 @@ public class LastPassengerTest extends FairWalk {
         expect(SKY);
         client.waitTicks(42);
         shot("constellation",0,12.7,7,0,20,0);
-        shot("carried",0,16,9,0,20,0);
+        shot("carried",0,17.55,11,0,20,0);
+        shot("sign",-3,15,6,-1,19,0);
         square(STACKS);
+        shot("aisle",-3,3.61,9,-4,3,6);
         witness("Tal","key",2);
         expect(READER);
         shot("cabinets",5,30,0,0,32,9);
@@ -48,6 +50,7 @@ public class LastPassengerTest extends FairWalk {
         });
         expect(DRAWING);
         square(LILY);
+        shot("watering",0,3.61,8,-4,3,6);
         witness("Aster","water",2);
         expect(GARDEN);
         server(()->touch(x,18,z-7,Direction.SOUTH));
@@ -56,7 +59,7 @@ public class LastPassengerTest extends FairWalk {
         client.waitTicks(65);
         shot("first",1,20,-6.3,0,21,-10.5);
         client.waitTicks(114);
-        shot("wings",0,20.22,-5,0,21.5,-10);
+        shot("wings",0,20.12,-4.159,0,21.5,-10);
     }
 
     private void foot(int at,int south){
@@ -120,6 +123,7 @@ public class LastPassengerTest extends FairWalk {
     }
 
     private void reward(){
+        shot("barefoot",0,3.61,11,-4,3,6);
         int[] exp={0};
         server(()->exp[0]=user().totalExperience);
         var chosen=sea()?SeaConch.DEEP:SeaConch.HIGH;

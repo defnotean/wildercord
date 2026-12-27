@@ -87,11 +87,11 @@ record TideShow(int night,int flags,long lens,long bell,long strike,long crossin
             double x=cos(k*3.412)*9;
             d.box(x,1.781+.396*cos(age*.074+k),z,.11,.121,.156,k%3==0?CANDLE:ICE);
         }
-        d.push(0,.221,0).yaw(.21*sin(age*.027)).lean(.123).scale(.364);
+        d.push(.551,.386,-1.584).yaw(-.137+.133*sin(age*.027)).lean(.091).scale(.316);
         LastLight.swim(d,age,.16,true,false,false);
         d.pop();
-        d.push(0,-.841,2.189).tip(-.924);
-        enamel(d,TideKeys.south(night)?0:3,1.293);
+        d.push(-2.706,-2.431,1.896).tip(.476);
+        enamel(d,TideKeys.south(night)?0:3,1.079);
         d.pop();
         d.pop();
     }
