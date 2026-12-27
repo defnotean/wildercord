@@ -52,7 +52,10 @@ public class BalconyRowWalkTest extends FairWalk {
                 int s=r.turn();
                 String tag="roof_"+r.lane().trade().name().toLowerCase(java.util.Locale.ROOT)+"_"+i;
                 shot(tag,r.u()-x-3.713*s,13.893,r.v()-z+1.343*s,r.u()-x,13.291,r.v()-z);
-                if(i==1)server(()->order(r));
+                if(i==1){
+                    shot("market",b.x()-x-1.747*s,13.824,b.z()-z-2.648*s*r.side(),r.u()-x,14.021,r.v()-z);
+                    server(()->order(r));
+                }
                 n++;
             }
         }

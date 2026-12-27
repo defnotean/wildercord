@@ -88,13 +88,13 @@ public record RoofGarden(int x,int z,int turn,int side,int depth,Lane lane){
         if(kind==0 || kind==3){
             for(int j=-1;j<=1;j++){
                 Block stripe=j==0?WOOL.white():light;
-                a.along(j,4,-2,2,stripe);
+                a.along(j,4,-2,1,stripe);
                 if(kind==3)a.along(j,5,-2,1,j==0?wood:stripe);
-                if(kind==0 && abs(j)==1)a.put(j,3,2,stripe);
             }
-            a.lamp(0,4,2,1,false);
+            a.across(-1,5,1,1,wood);
         }else if(kind==1){
             a.across(-1,4,-2,1,wood);
+            for(int j:SIDES)a.post(j,3,-2,4,wood);
             for(int j=-1;j<=1;j++)a.put(j,5,-2,j==0?light:leg);
         }else{
             a.across(-1,4,-2,1,wood);
@@ -237,16 +237,24 @@ public record RoofGarden(int x,int z,int turn,int side,int depth,Lane lane){
         }
         // A different treatment for the edge overlooking the square.
         // Low enough for the eye of a standing player.
+        p.put(-3,1,0,wood);
+        p.put(-3,2,0,style==1?POTTED_BLUE_ORCHID:style==3?LANTERN:style==0?POTTED_ORANGE_TULIP:CAKE);
         for(int s:SIDES){
-            if((cut+s+1)%3==0){
-                for(int j=2;j<=4;j++){
-                    p.put(-j,1,s*depth,MOSS_BLOCK);
-                    p.put(-j,2,s*depth,j==3?WHITE_TULIP:color);
+            p.stair(-3,1,s,seat,s>0?SOUTH:NORTH);
+            p.put(-7,1,s,MOSS_BLOCK);
+            p.put(-7,2,s,s>0?WHITE_TULIP:color);
+            for(int j=2;j<=5;j++)for(int t:SIDES){
+                int u=j*t;
+                p.put(u,1,s*depth,MOSS_BLOCK);
+                p.put(u,2,s*depth,(j+cut)%4==0?WHITE_TULIP:j==4?POPPY:color);
+                if((j+kind+t)%3==0){
+                    p.put(u,0,s*(depth+1),persistentLeaves(ward==1 || ward==2?FLOWERING_AZALEA_LEAVES:OAK_LEAVES));
+                    p.put(u,-1,s*(depth+1),persistentLeaves(AZALEA_LEAVES));
                 }
-            }else{
+            }
+            if((cut+s+1)%3!=0){
                 p.put(-3,1,s*depth,leg);
                 p.put(-3,2,s*depth,cut==1?POTTED_BLUE_ORCHID:LANTERN);
-                p.put(-2,1,s*depth,wood);
             }
             int u=depth-1;
             if(justRight(s,kind)){

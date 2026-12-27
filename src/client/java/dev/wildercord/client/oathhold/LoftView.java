@@ -39,9 +39,9 @@ public final class LoftView {
         var center=play.origin();
         for(var garden:dev.wildercord.world.sites.oathhold.RoofGarden.all()){
             double x=center.getX()+garden.u()+.5,y=center.getY()+garden.base()+1,z=center.getZ()+garden.v()+.5;
-            if(eye.distanceToSqr(x,y,z)>36*36)continue;
+            if(eye.distanceToSqr(x,y,z)>59*59)continue;
             var box=center.offset(garden.u(),garden.base(),garden.v());
-            if(!camera.cullFrustum.isVisible(new AABB(x-1,y-1,z-1,x+1,y+2,z+1))
+            if(!camera.cullFrustum.isVisible(new AABB(x-3,y-1,z-2,x+3,y+6,z+2))
                     || !level.hasChunkAt(box) || !level.getBlockState(box).is(Blocks.CHISELED_TUFF_BRICKS)
                     || !level.getBlockState(box.offset(garden.turn(),0,0)).is(Blocks.DYED_TERRACOTTA.yellow()))continue;
             var stack=context.poseStack();
@@ -52,6 +52,7 @@ public final class LoftView {
                 d.stallLight(night);
                 d.push(0,0,0).yaw(-garden.turn()*PI*.5);
                 LaneStock.goods(d,garden.lane(),age);
+                RoofPennant.tent(d,garden.lane(),age);
                 d.pop();
             });
             stack.popPose();
