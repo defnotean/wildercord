@@ -187,6 +187,7 @@ public final class OathholdLaw {
         RunningSilk.init();
         FamilySupper.init();
         BarrowBook.init();
+        SeedBook.init();
         LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
@@ -213,6 +214,11 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.WATER_CAULDRON) || state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.FLOWER_POT))){
+                var result=SeedBook.use(server,pos);
+                if(result!=InteractionResult.PASS)return result;
+            }
             if(hand == net.minecraft.world.InteractionHand.MAIN_HAND && FamilySupper.control(state)){
                 var result=FamilySupper.use(server,pos);
                 if(result!=InteractionResult.PASS)return result;

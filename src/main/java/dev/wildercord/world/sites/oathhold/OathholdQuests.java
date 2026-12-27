@@ -643,6 +643,13 @@ public final class OathholdQuests {
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        var wear=literal("wear").executes(ctx->SeedBook.guide(ctx.getSource().getPlayerOrException()));
+        for(var a:GardenStreet.ALL)
+            wear.then(literal(a.key()).executes(ctx->GardenShade.wear(ctx.getSource().getPlayerOrException(),a)));
+        var garden=literal("garden").executes(ctx->SeedBook.guide(ctx.getSource().getPlayerOrException()))
+            .then(wear)
+            .then(literal("shade").executes(ctx->GardenShade.shade(ctx.getSource().getPlayerOrException())))
+            .then(literal("hide").executes(ctx->GardenShade.hide(ctx.getSource().getPlayerOrException())));
         var register=literal("register").executes(c->LanternRegister.open(c.getSource().getPlayerOrException(),-1))
             .then(literal("clear").executes(c->LanternRegister.follow(c.getSource().getPlayerOrException(),-1)))
             .then(literal("wind").executes(c->LanternRegister.breeze(c.getSource().getPlayerOrException())));
@@ -650,6 +657,7 @@ public final class OathholdQuests {
             register.then(literal(s.key).executes(c->LanternRegister.follow(c.getSource().getPlayerOrException(),s.ordinal())));
 		dispatcher.register(literal("adventurer")
             .then(register)
+            .then(garden)
 			.executes(ctx -> {
 				ServerPlayer p = ctx.getSource().getPlayerOrException();
 				AdventurerProfile prof = profile(p);
@@ -663,7 +671,7 @@ public final class OathholdQuests {
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
 						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
-                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nThe Long Table   ·   /adventurer supper boats\nLast on the Cart   ·   /adventurer carts\nPennyweight Post   ·   /adventurer city")
+                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nThe Long Table   ·   /adventurer supper boats\nLast on the Cart   ·   /adventurer carts\nReturning Gardens   ·   /adventurer garden\nPennyweight Post   ·   /adventurer city")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})

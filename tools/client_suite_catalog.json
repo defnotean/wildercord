@@ -1121,6 +1121,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MarketMorningTest"]
   },
+  "returning-gardens": {
+    "description": "Walk every garden, watch the partners share water, raise a sprout and come back after saving.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ReturningGardensTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

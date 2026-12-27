@@ -83,6 +83,25 @@ public class OathholdCitizen extends WanderingTrader {
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> TABLE=
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    // An eight-bit garden post, at work, then the last real handoff.
+    private static final EntityDataAccessor<Long> GARDEN=
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private @Nullable WaterCarriers garden;
+    public @Nullable Gardener gardener(){return Gardener.get((int)(entityData.get(GARDEN)&255));}
+    public boolean tending(){return (entityData.get(GARDEN)&256)!=0;}
+    public long lastPour(){return (entityData.get(GARDEN)>>>9)-1;}
+    void gardening(boolean ready){
+        long old=entityData.get(GARDEN);
+        long now=ready?old|256:old&~256L;
+        if(old!=now)entityData.set(GARDEN,now);
+    }
+    void watered(long t){entityData.set(GARDEN,((t+1)<<9)|(entityData.get(GARDEN)&511));}
+    private void tend(@Nullable Gardener f){
+        if(garden!=null)goalSelector.removeGoal(garden);
+        entityData.set(GARDEN,f==null?0L:(long)f.id());
+        garden=f==null?null:new WaterCarriers(this,f);
+        if(garden!=null)goalSelector.addGoal(3,garden);
+    }
     private static final EntityDataAccessor<Long> CHORUS=
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
     private @Nullable CallStep singer;
@@ -321,6 +340,7 @@ public class OathholdCitizen extends WanderingTrader {
         builder.define(RELAY,0L);
         builder.define(BARROW,0L);
         builder.define(CHORUS,0L);
+        builder.define(GARDEN,0L);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
@@ -368,7 +388,7 @@ public class OathholdCitizen extends WanderingTrader {
     String neighbourName(){return givenName;}
     private boolean streetSpeaker(){
         return witness!=null || games!=null || passenger!=null || craft!=null || club!=null
-            || company!=null || gallery!=null || serving!=null || run!=null || round!=null || singer!=null;
+            || company!=null || gallery!=null || serving!=null || run!=null || round!=null || singer!=null || garden!=null;
     }
     boolean willing(ServerPlayer p){
         return (errand!=null || streetSpeaker()) && (neighbour==null || neighbour.equals(p.getUUID()))
@@ -516,7 +536,9 @@ public class OathholdCitizen extends WanderingTrader {
         setRound(parcel);
         var player=StreetChorus.at(lx,ly,lz,archetype);
         play(player);
-        var title=player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
+        var worker=Gardener.at(lx,ly,lz,archetype);
+        tend(worker);
+        var title=worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
 		if(title!=null){
 			givenName=title;
@@ -832,6 +854,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(run!=null)output.putInt("BowlRoad",run.leg.number());
         if(round!=null)output.putInt("StreetCart",round.role.id());
         if(singer!=null)output.putInt("SongCrossing",singer.part.id());
+        if(garden!=null)output.putInt("WaterGarden",garden.role.id());
         if (company != null) output.putInt("FestivalRole",company.code());
         if (club != null) output.putInt("CanalClub",club.id());
 		if (games != null) {
@@ -877,6 +900,7 @@ public class OathholdCitizen extends WanderingTrader {
         runBetween(BowlRoad.read(input.getIntOr("BowlRoad",0),role));
         setRound(BarrowFolk.read(input.getIntOr("StreetCart",0),role));
         play(StreetChorus.read(input.getIntOr("SongCrossing",0),role));
+        tend(Gardener.read(input.getIntOr("WaterGarden",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));
         post(GlassFolk.read(input.getIntOr("GlassOffice",0),role),BoatClub.read(input.getIntOr("CanalClub",0),role));
 		int gamesPost=input.getIntOr("GamesStreet",0);

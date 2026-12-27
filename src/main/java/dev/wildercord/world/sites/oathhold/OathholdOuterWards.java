@@ -11,6 +11,7 @@ public final class OathholdOuterWards {
 	public static void build(OathholdCanvas c) {
 		Boulevards.place(c);
 		Lockside.place(c);
+		ReturningGardens.place(c);
 		Garrison.place(c);
 		OsierQuay.place(c);
 		buildUrbanGrid(c);

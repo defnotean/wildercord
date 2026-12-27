@@ -1,0 +1,75 @@
+package dev.wildercord.client.oathhold;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import dev.wildercord.world.sites.oathhold.*;
+
+class CanalFlowerTest {
+    private static class Count implements VertexConsumer {
+        int vertices;
+        long point;
+        @Override public VertexConsumer addVertex(float x,float y,float z){
+            if(!Float.isFinite(x+y+z))fail("non-finite detail");
+            vertices++;
+            point=31*point+Float.floatToIntBits(x)+43*Float.floatToIntBits(y)+97*Float.floatToIntBits(z);
+            return this;
+        }
+        @Override public VertexConsumer setColor(int n){return this;}
+        @Override public VertexConsumer setColor(int a,int b,int c,int d){return this;}
+        @Override public VertexConsumer setUv(float u,float v){return this;}
+        @Override public VertexConsumer setUv1(int u,int v){return this;}
+        @Override public VertexConsumer setUv2(int u,int v){return this;}
+        @Override public VertexConsumer setUv3(float u,float v){return this;}
+        @Override public VertexConsumer setNormal(float x,float y,float z){return this;}
+        @Override public VertexConsumer setLineWidth(float n){return this;}
+    }
+
+
+    @Test void allSixteenOpenAndLiveOnTheRoad(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var home=d.pos(1,2,3);
+        var faces=new java.util.HashSet<Long>();
+        for(var a:GardenStreet.ALL)for(int k=1;k<=2;k++){
+            count.point=0;
+            CanalFlower.head(d,a,k==2,35,2);
+            assertTrue(faces.add(count.point),a.name);
+            long first=count.point;
+            count.point=0;
+            CanalFlower.head(d,a,k==2,79,2);
+            assertNotEquals(first,count.point);
+            for(int n=0;n<3;n++){
+                count.vertices=0;
+                GardenView.garden(d,a.bed(0),true,true,k|12,false,54,175,n,true);
+                assertTrue(count.vertices>100 && count.vertices<18000,a.name+" "+n+" "+count.vertices);
+                assertEquals(home,d.pos(1,2,3));
+                count.vertices=0;
+                GardenView.canopy(d,((101L<<9)|(11<<5))|(a.index()*2L+k),172,false,true);
+                assertTrue(count.vertices>900 && count.vertices<21000,a.name+" "+count.vertices);
+                assertEquals(home,d.pos(1,2,3));
+            }
+        }
+        assertEquals(16,faces.size());
+    }
+    @Test void bothBailsFollowTheWristAndOnlyFillAtAMeeting(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var home=d.pos(1,2,3);
+        for(var f:Gardener.ALL){
+            long shared=2*f.period()+Gardener.MEET-f.local(0);
+            assertEquals(Gardener.MEET,f.local(shared));
+            var h=WateringHands.at(f,shared+14,90,.95F,shared,true,0,0);
+            assertEquals(1,h.pour());
+            assertEquals(f.keeper(),h.full());
+            assertEquals(0,WateringHands.at(f,shared+14,90,.95F,-1,true,0,0).pour());
+            for(var q:h.joints().values())assertTrue(q.isFinite());
+            count.vertices=0;
+            h.draw(d,2,127);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices>300 && count.vertices<5500);
+        }
+    }
+}

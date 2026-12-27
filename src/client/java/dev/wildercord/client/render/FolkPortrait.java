@@ -19,6 +19,7 @@ import dev.wildercord.client.oathhold.SixHands;
 import dev.wildercord.client.oathhold.RelayHands;
 import dev.wildercord.client.oathhold.BarrowHands;
 import dev.wildercord.client.oathhold.ChorusHands;
+import dev.wildercord.client.oathhold.WateringHands;
 import dev.wildercord.world.sites.oathhold.QuayAngler;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -160,6 +161,7 @@ public final class FolkPortrait {
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
                 return;
             }
+            WateringHands.capture(citizen,v,partial);
             ChorusHands.capture(citizen,v,partial);
             BarrowHands.capture(citizen,v,partial);
             RelayHands.capture(citizen,v,partial);
@@ -379,6 +381,11 @@ public final class FolkPortrait {
         int light=v.lightCoords;
         if(TravellerView.present(v)){
             partner.drawRig(v,stack,collector,mesh,skin);
+            return;
+        }
+        var gardener=WateringHands.read(v);
+        if(gardener!=null){
+            gardener.submit(stack,collector,mesh,skin,s.palette,light,overlay,v.distanceToCameraSq);
             return;
         }
         var singer=ChorusHands.read(v);
