@@ -14,36 +14,36 @@ final class ApronCarp {
     private ApronCarp(){}
     static final int CREAM=0xffedcd, TANGERINE=0xff6e15, FIN=0xffc287, SEA=0x129b9e;
     static void draw(FairPaint d,double t,boolean fine,boolean night,double cheer){
-        d.push(.013,16.671,-.51).lean(.09*sin(t*.015));
-        halo(d,7.514,1.056,fine?54:28);
+        d.push(.474,17.316,-.795).lean(.09*sin(t*.015));
+        halo(d,8.13,1.056,fine?54:28);
         for(int i=0;i<16;i++){
             d.lean(PI/8);
-            stone(d,i%2==0?VERMILION:MOSS,0,7.481,.577,.591,.91);
+            stone(d,i%2==0?VERMILION:MOSS,0,8.104,.577,.591,.91);
             if(fine)for(int s:SIDE){
                 d.push(0,0,.568).lean(s*.175);
-                d.box(0,7.475,0,.933,.044,.086,RIM);
-                d.box(.35*s,7.461,0,.088,.377,.113,LIGHT);
+                d.box(0,8.097,0,.933,.044,.086,RIM);
+                d.box(.35*s,8.075,0,.088,.377,.113,LIGHT);
                 d.pop();
             }
         }
         d.pop();
         double a=t*.067;
         for(int s:SIDE){
-            tassel(d,CLARET,8.142*s,16.751,.461,4.112,.175*sin(t*.062+s));
-            glint(d,8.141*s,16.729,.479,.804,LIGHT);
+            tassel(d,CLARET,8.672*s,17.438,.461,4.112,.175*sin(t*.062+s));
+            glint(d,8.671*s,17.41,.479,.804,LIGHT);
         }
         for(int j=0;j<3;j++){
-            d.push(-6.91+3.15*j,9.823,.542+j*.213).scale(1.16-.177*j);
+            d.push(-7.54+3.54*j,9.385,-.034+j*.136).scale(.974-.104*j);
             wave(d,a+.916*j,fine);
             d.pop();
         }
-        d.push(.573,16.832+.385*sin(a)+cheer*.866,1.167).lean(.646+.046*cos(a)).scale(1.18);
+        d.push(1.154,17.995+.511*sin(a)+cheer*.766,3.399).lean(.524+.081*cos(a)).tip(.183).scale(1.357);
         double swish=sin(a-1.76);
-        d.push(-4.017,-.257,1.646*swish).yaw(-.436*swish).lean(-.229+.182*cos(a));
+        d.push(-4.017,-.212,.211+1.579*swish).yaw(-.253*swish).lean(-.391+.151*cos(a));
         for(int s:SIDE)for(int j=0;j<6;j++){
             double q=j*.202;
-            plume(d,j%2==0?CREAM:FIN,BRASS,0,.12*s,0,-4.726+1.421*q,
-                s*(3.023-2.441*q),.537*s+.14*swish,.91,s*.866,fine);
+            plume(d,j%2==0?CREAM:FIN,BRASS,0,.12*s,0,-4.89+1.873*q,
+                s*(3.19-2.771*q),.334*s+.14*swish,1.254,s*.79,fine);
         }
         d.pop();
         scales(d,a,fine);
@@ -57,8 +57,8 @@ final class ApronCarp {
             d.push(.828,-.338,1.624*s).lean(.244+.131*cos(a+s)).yaw(.097*sin(a+.573)*s);
             for(int i=0;i<5;i++){
                 double q=i*.25;
-                plume(d,i%2==0?FIN:CREAM,HONEY,.284,-.187,0,-1.115-2.656*q,
-                    -3.87+2.62*q,s*(.076+q*.887),1.17,.277,true);
+                plume(d,i%2==0?FIN:CREAM,HONEY,.284,-.187,0,-1.386-2.021*q,
+                    -3.83+2.32*q,s*(.376+q*.78),1.378,.277,true);
             }
             d.pop();
         }
@@ -74,18 +74,20 @@ final class ApronCarp {
             d.push(.919,.659,1.397*s).yaw(s==1?.14:PI-.14);
             oval(d,HONEY,0,0,0,.683,.688,.317,11);
             oval(d,INDIGO,0,0,.118,.509,.521,.29,10);
-            d.box(.144*s,.211,.386,.211,.186,.08,LIGHT);
+            oval(d,MOSS,.016*s,-.042,.261,.369,.374,.211,9);
+            oval(d,LEAD,.069*s,.014,.428,.242,.256,.124,8);
+            d.box(.144*s,.211,.497,.211,.186,.08,LIGHT);
             d.pop();
             stem(d,HONEY,.79,7,-.953,1.691,.76*s,.048,-.382,.788,1.616*s,.123,
                 -.537,-.203,1.763*s,.071,-1.088,-1.416,1.16*s,.033);
             stem(d,HONEY,1,6,2.477,.013,.93*s,.106,2.755,-1.011,1.74*s,.11,
                 2.394,-2.237,1.847*s,.082,1.532,-2.982,1.872*s,.077,
-                1.277+.481*cos(a+s),-4.177,1.756*s,0);
+                1.277+.481*cos(a+s),-4.795,2.013*s,0);
         }
         d.pop();
         d.pop();
         for(int i=0;i<3;i++){
-            d.push(6.453-3.592*i,9.316,2.127+.308*i).yaw(PI*(i%2)).scale(.712+.083*i);
+            d.push(6.632-3.435*i,9.381,1.677+.364*i).yaw(PI*(i%2)).scale(.712+.083*i);
             wave(d,a+i,fine);
             d.pop();
         }

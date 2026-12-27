@@ -47,10 +47,10 @@ final class SilverHart {
         d.pop();
         d.pop();
         // Skull and antlers share a joint, with a small extra yaw at the nose.
-        d.push(-.38,15.486+.148*breath,2.15).lean(.071*breath+.032).tip(-.104*lift-.088*cheer);
+        d.push(-.38,15.396+.148*breath,2.381).lean(.05*breath-.04).tip(.087-.08*lift-.08*cheer);
         for(int s:SIDE)rack(d,s,fine);
-        d.yaw(.732+.211*lift+.071*sin(t*.035));
-        oval(d,WHITE,0,.052,.088,1.735,1.898,1.932,14);
+        d.yaw(.744+.147*lift+.075*sin(t*.035));
+        oval(d,WHITE,0,.052,.088,1.823,2.031,1.94,14);
         for(int s:SIDE){
             plume(d,ICE,BRASS,1.13*s,.615,.438,4.244*s,1.16+.16*breath,-.018,1.533,.15*s,true);
             plume(d,INDIGO,CAPE,1.47*s,.615,.874,3.74*s,.993+.16*breath,.275,.83,.113*s,false);
@@ -58,21 +58,26 @@ final class SilverHart {
                 plume(d,i==0?WHITE:ICE,GLASS,1.26*s,-.08,.621*i-.41,(2.28-.19*i)*s,-2.63+.155*i,
                     1.121*i-.321,1.14,-.39*s,fine);
             }
-            d.push(1.447*s,.11,1.038).yaw(s*.96).lean(s*.19);
-            oval(d,INDIGO,0,0,0,.581,.295,.177,9);
+            d.push(1.544*s,.13,1.175).yaw(s*.96).lean(s*.19);
+            oval(d,INDIGO,0,0,0,.672,.371,.211,9);
             double blink=1-.959*span(t%106,0,1,2,4);
-            oval(d,SKY,0,.012,.107,.343,blink*.24,.164,8);
-            if(blink>.41)d.box(.063,.095,.268,.121,.121,.052,WHITE);
+            oval(d,SKY,0,.012,.107,.417,blink*.304,.195,8);
+            if(blink>.41)d.box(.106,.105,.311,.121,.121,.052,WHITE);
             plume(d,ICE,HONEY,-.692*s,.223,0,1.033*s,.466,.062,.48,.09*s,true);
             d.pop();
         }
-        d.push(0,0,.626).tip(-.061-.134*lift);
+        d.push(0,0,.626).tip(.102-.14*lift).scale(1,1,.892);
+        stem(d,INDIGO,1,7,-.252,-.21,.582,.43,.048,-.151,2.036,.61,.131,-.206,3.392,.19);
+        oval(d,ICE,0,-.331,2.139,.973,.651,1.778,11);
+        oval(d,WHITE,0,-.437,2.843,.832,.467,1.312,10);
         d.push(0,0,0).tip(PI*.5).scale(1,1,.794);
         turn(d,11,ICE,0,1.425,1.82,1.087,3.734,.832,4.05,.02);
         d.pop();
         for(int s:SIDE){
             plume(d,WHITE,BRASS,0,1.075,.351,.541*s,.51,3.88,.947,s*.162,true);
-            rod(d,INDIGO,.083,.774*s,-.373,2.511,.611*s,-.23,3.981);
+            stem(d,INDIGO,1,6,1.143*s,-.314,1.732,.011,.946*s,-.292,2.41,.082,
+                .821*s,-.238,3.265,.075,.561*s,-.296,4.118,.014);
+            plume(d,WHITE,HONEY,1.222*s,-.287,1.412,.794*s,-.074,3.416,.623,.281*s,true);
         }
         oval(d,INDIGO,0,.153,3.824,.813,.461,.53,10);
         for(int s:SIDE)oval(d,LEAD,.392*s,.22,4.177,.194,.147,.096,6);
