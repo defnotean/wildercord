@@ -173,6 +173,7 @@ public final class OathholdLaw {
 		SupperBook.init();
 		Daybreak.init();
         FirstLaugh.init();
+        GreatWheel.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -223,6 +224,7 @@ public final class OathholdLaw {
 			}
             if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && state.is(Blocks.LODESTONE)) {
                 var result = FirstLaugh.touch(server,pos);
+                if (result == InteractionResult.PASS) result = GreatWheel.board(server,pos);
                 if (result != InteractionResult.PASS) return result;
             }
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && Nosebag.control(state)) {

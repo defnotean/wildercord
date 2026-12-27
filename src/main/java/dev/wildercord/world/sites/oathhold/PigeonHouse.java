@@ -100,9 +100,9 @@ final class PigeonHouse {
             a.put(0,2,3,FLOWER_POT);
             a.lamp(0,8,3,3,false);
         }
-        p.post(0,13,0,18,IRON_CHAIN);
-        p.put(0,12,0,LIT);
-        p.put(0,11,0,COPPER);
+        p.post(0,16,0,18,IRON_CHAIN);
+        p.put(0,15,0,LIT);
+        p.put(0,14,0,COPPER);
     }
 
     private static void spires(Stonework p){

@@ -1,0 +1,108 @@
+package dev.wildercord.world.sites.oathhold;
+
+import dev.wildercord.Wildercord;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import static dev.wildercord.world.sites.oathhold.WheelClock.*;
+
+/** A transient two-place seat. Empty coaches cost no entity ticks.
+ * Both sides follow the same city clock as the ironwork in the scene. */
+public final class HourCoach extends Entity {
+    private static final ResourceKey<EntityType<?>> KEY=ResourceKey.create(Registries.ENTITY_TYPE,Wildercord.id("hour_coach"));
+    public static final EntityType<HourCoach> TYPE=Registry.register(BuiltInRegistries.ENTITY_TYPE,KEY,
+        EntityType.Builder.<HourCoach>of(HourCoach::new,MobCategory.MISC)
+            .sized(.25F,.1F).noLootTable().noSave().noSummon().fireImmune()
+            .updateInterval(2).clientTrackingRange(7).build(KEY));
+    private static final EntityDataAccessor<BlockPos> HUB=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> SECOND=SynchedEntityData.defineId(HourCoach.class,EntityDataSerializers.INT);
+
+    static void init(){}
+    private HourCoach(EntityType<? extends HourCoach> type,Level level){
+        super(type,level);
+        setNoGravity(true);
+        noPhysics=true;
+    }
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data){
+        data.define(HUB,BlockPos.ZERO);
+        data.define(START,-1L);
+        data.define(SECOND,-1);
+    }
+
+    BlockPos yard(){return getEntityData().get(HUB);}
+    long departure(){return getEntityData().get(START);}
+
+    static HourCoach arrive(ServerLevel level,BlockPos at,long start){
+        var seat=new HourCoach(TYPE,level);
+        seat.getEntityData().set(HUB,at);
+        seat.getEntityData().set(START,start);
+        seat.follow(level.getGameTime());
+        seat.setOldPosAndRot();
+        return level.addFreshEntity(seat)?seat:null;
+    }
+
+    private void follow(long now){
+        var yard=yard();
+        double a=phase(now,next(departure()));
+        setPos(yard.getX()+.5+x(a),yard.getY()+floorY(a),yard.getZ()+.5);
+    }
+
+    @Override public void tick(){
+        super.tick();
+        if(departure()<0)return;
+        long now=level().getGameTime();
+        follow(now);
+        if(!(level() instanceof ServerLevel level))return;
+        long age=now-departure();
+        boolean clear=age>=0 && age<ROUND && isVehicle() && GreatWheel.working(level,yard());
+        for(var rider:getPassengers()){
+            if(!(rider instanceof ServerPlayer passenger))continue;
+            if(clear && passenger.isAlive() && !passenger.isSpectator()
+                    && !OathholdJustice.isImprisoned(passenger)
+                    && GreatWheel.headroom(passenger,this)){
+                passenger.resetFallDistance();
+                if(age==ROUND/2)GreatWheel.top(passenger);
+            }else GreatWheel.leave(passenger,this,age==ROUND);
+        }
+        if(!isVehicle())discard();
+    }
+
+    @Override protected boolean canAddPassenger(Entity e){
+        return e instanceof Player && getPassengers().size()<2;
+    }
+    @Override protected void addPassenger(Entity e){
+        super.addPassenger(e);
+        if(level() instanceof ServerLevel && getPassengers().size()==2)getEntityData().set(SECOND,e.getId());
+    }
+    @Override public Vec3 getPassengerRidingPosition(Entity rider){
+        double offset=rider.getId()==getEntityData().get(SECOND)?.88:-.88;
+        return position().add(offset,.67,0);
+    }
+    @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger){
+        var here=yard();
+        return GreatWheel.landing(level(),here);
+    }
+
+    @Override public boolean hurtServer(ServerLevel l,DamageSource d,float damage){return false;}
+    @Override protected void readAdditionalSaveData(ValueInput in){}
+    @Override protected void addAdditionalSaveData(ValueOutput out){}
+}

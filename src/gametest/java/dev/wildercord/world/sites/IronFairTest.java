@@ -7,7 +7,7 @@ public class IronFairTest extends FairWalk {
     @Override protected int fieldOfView(){return 66;}
     private void wheel(){
         square(WHEEL);
-        shot("frame",.6,26,42,0,21,0);
+        shot("frame",.6,26,45,0,21,0);
         shot("ride",-24,18,29,0,19,0);
         shot("time",0,3.9,23,0,16,0);
         shot("counter",7,3.58,10,13,4,13);
@@ -27,8 +27,8 @@ public class IronFairTest extends FairWalk {
     }
     private void kiln(){
         square(KILNS);
-        shot("stacks",4,38,41,0,19,0);
-        shot("sisters",30,25,28,0,16,0);
+        shot("stacks",2,40,51,0,21,0);
+        shot("sisters",32,37,36,0,22,0);
         shot("low",3,4,22,1,13,0);
         shot("fire",1,4.581,10,0,4,4);
         shot("up",0,10.88,9,8,11,9);
@@ -48,8 +48,8 @@ public class IronFairTest extends FairWalk {
     }
     private void tea(){
         square(KETTLE);
-        shot("pour",-9,27,41,0,19,0);
-        shot("pot",-21,31,28,0,19,0);
+        shot("pour",0,30,41,0,19,0);
+        shot("pot",-21,34,31,0,20,0);
         shot("moth",1,8,23,0,16,9);
         shot("gather",13,4.197,21,11,5,13);
         shot("steps",-15,4.487,10,-15,8,2);
@@ -57,7 +57,7 @@ public class IronFairTest extends FairWalk {
         shot("cups",-8,12.37,1,2,12,-3);
         shot("roof",4,14,2,-2,24,0);
         time(17500);
-        shot("late",-8,22,43,0,17,0);
+        shot("late",-21,30,29,0,17,0);
         server(()->{
             var path=walk();
             path.steps(x,1,z+4);
@@ -69,7 +69,7 @@ public class IronFairTest extends FairWalk {
     }
     private void pigeons(){
         square(ROOKERY);
-        shot("spire",7,40,51,0,30,0);
+        shot("spire",1,44,54,0,32,0);
         shot("carrier",-24,27,31,-2,21,0);
         shot("lane",3,6,22,0,17,0);
         shot("bell",1,28,18,0,29,0);

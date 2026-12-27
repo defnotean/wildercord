@@ -36,7 +36,7 @@ abstract class FairWalk extends ANewDay {
         int n=level.getEntitiesOfClass(OathholdCitizen.class,
             new AABB(pos(x-21,1,z-21),pos(x+21,11,z+21))).size();
         check(n>=4,"staff at "+lot+" "+n);
-        System.out.println("OUTING "+lot+" reached four desks, "+n+" working, a ledger and four exits within "+far+" steps of the last worker");
+        System.out.println("OUTING "+lot+" reached four desks, "+n+" working, a ledger and four exits. Longest walk to work "+far);
         return path;
     }
 }

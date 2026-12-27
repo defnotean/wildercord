@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
 public final class FairEvening {
     private FairEvening(){}
     private static final Identifier MAT=Wildercord.id("textures/entity/aura/haze.png");
-    private static final FairDay[] SHOWS={FairDay.WHEEL};
+    private static final FairDay[] SHOWS={FairDay.WHEEL,FairDay.ROOKERY};
 
     public static void submit(LevelRenderContext context){
         var mc=Minecraft.getInstance();
@@ -29,7 +29,7 @@ public final class FairEvening {
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;
             double dist=eye.distanceToSqr(x,y+20,z);
             if(dist>195*195 || !camera.cullFrustum.isVisible(new AABB(x-22,y,z-22,x+22,y+69,z+22)))continue;
-            var marker=home.offset(fair.x,23,fair.z);
+            var marker=home.offset(fair.x,fair==FairDay.ROOKERY?37:23,fair.z);
             if(!level.hasChunkAt(marker) || !level.getBlockState(marker).is(Blocks.SEA_LANTERN))continue;
             boolean dark=Playbill.night(level.getOverworldClockTime());
             double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -40,6 +40,7 @@ public final class FairEvening {
                 var d=new FairPaint(pose,buffer);
                 d.stallLight(dark);
                 if(fair==FairDay.WHEEL)ShowWheel.draw(d,t,dist<80*80,dark);
+                else BlackBirds.post(d,t,dist<80*80);
             });
             stack.popPose();
         }

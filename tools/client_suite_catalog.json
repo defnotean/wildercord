@@ -869,6 +869,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.IronFairTest"]
   },
+  "great-wheel": {
+    "description": "Ride a full turn with a north exit, step off early and close the world at height before rejoining.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GreatWheelTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
