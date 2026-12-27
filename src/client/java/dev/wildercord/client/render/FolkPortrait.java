@@ -33,6 +33,7 @@ import dev.wildercord.client.auraworld.TravellerView;
 import dev.wildercord.client.auraworld.SparringView;
 import dev.wildercord.world.sites.oathhold.GamesRoad;
 import dev.wildercord.world.sites.oathhold.TrialPair;
+import dev.wildercord.world.sites.oathhold.SandFighter;
 import dev.wildercord.world.sites.oathhold.GamesGuest;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectRole;
@@ -105,6 +106,9 @@ public final class FolkPortrait {
                 snap=resident(entity,v,worker.rig,size,worker.duration,since,talking,swatch,0);
             }
         }
+        else if(entity instanceof OathholdCitizen actor && actor.fighter()!=null){
+            snap=exhibition(actor,v,partial);
+        }
         else if(entity instanceof OathholdCitizen actor && actor.atGames() && GamesRoad.onStage(TrialPair.officer(actor.game()))){
             var signal=actor.game();
             int id=TrialPair.officer(signal),seat=GamesRoad.position(id);
@@ -127,7 +131,8 @@ public final class FolkPortrait {
             }
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             snap=new Frame(pupil.rig(),dye,pupil.height,v.bodyRot,v.ageInTicks,
-                since<39?"talk":null,Math.max(0,since/20F),since<39?1:0,.72F,"kit_steel",0,null);
+                since<39?"talk":null,Math.max(0,since/20F),since<39?1:0,.72F,"kit_steel",0,
+                new PracticeSteel.Hand(school,DiscipleForm.of(pupil).sample(entity.level().getGameTime(),partial,86,82),false));
         }
         else if(entity instanceof OathholdCitizen guest && guest.atGames() &&
                 GamesGuest.find(TrialPair.officer(guest.game()))!=null){
@@ -206,6 +211,11 @@ public final class FolkPortrait {
                         "cast",t/20,w,0,"kit_line",snap.palette,null);
                     v.setData(HOOK,QuayAngler.fish(line));
                 }
+            }
+            if(citizen.stand()!=null){
+                boolean talking=citizen.waveTick()>0 || since<67;
+                snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,talking?"talk":null,
+                    snap.age/20,talking?.884F:0,.9F,"unarmed",snap.palette,null);
             }
             long event=citizen.spectator();
             if(event!=0){
@@ -356,6 +366,46 @@ public final class FolkPortrait {
         }
         return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
             duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0,hand);
+    }
+
+    private static Frame exhibition(OathholdCitizen actor,LivingEntityRenderState v,float partial){
+        var f=actor.fighter();
+        var role=f.rig;
+        int school=f.ordinal();
+        String dye=school==MastersRules.EMBER?"":"_"+f.school();
+        long clock=actor.level().getGameTime();
+        float since=clock-LocalFolk.greeting(actor)+partial;
+        if(WINDOW.get()==actor){
+            v.walkAnimationSpeed=0;
+            return new Frame(role.rig(),dye,role.height,v.bodyRot,v.ageInTicks,
+                "talk",v.ageInTicks/20,1,.56F,"unarmed",0,null);
+        }
+        var viewer=net.minecraft.client.Minecraft.getInstance().player;
+        var city=viewer==null?null:dev.wildercord.world.sites.oathhold.Playbill.watching(viewer);
+        var card=actor.exhibition();
+        if(card!=null && city!=null){
+            var ground=city.origin().offset(SandFighter.X,0,0);
+            float t=clock-card.start()-1+partial;
+            var m=card.pass().sample(t);
+            var offset=card.place(ground,f.side(),m).subtract(v.x,v.y,v.z);
+            if(offset.lengthSqr()<6.25 && t<=card.pass().duration()+7){
+                v.setData(MATCH,new SparringView(card.pass(),m,card.pass().leader()==f.side(),offset,
+                    card.bearing(f.side()),role.height,school,f.grade(),f.skill*.01F));
+            }
+        }
+        var initial=DiscipleForm.of(role).sample(clock,partial,f.skill,f.skill);
+        var stroke=new DiscipleForm.Stroke(initial.form(),f.grade(),f.skill*.01F,initial.duration(),initial.phase(),initial.beat());
+        // On the rail each athlete rehearses a private cut at their
+        // own pace. A drawn sword stays with the hand on the walk in.
+        int beat=Math.floorMod(clock+school*97L,357+school*6);
+        boolean talk=since<39;
+        boolean drill=card==null && !talk && v.walkAnimationSpeed<.06F && beat<125 && city!=null
+            && Math.abs(v.x-(city.origin().getX()+f.post.lx()+.5))<.82;
+        float w=drill?Mth.clamp(Math.min(beat,125-beat)*.1F,0,1):0;
+        var hand=new PracticeSteel.Hand(school,stroke,drill);
+        return new Frame(role.rig(),dye,role.height,v.bodyRot,v.ageInTicks,
+            talk?"talk":drill?"form_"+f.school():null,drill?stroke.seconds(0):Math.max(0,since/20),
+            talk?1:w,drill?0:.61F,"kit_steel",0,hand);
     }
 
     public static boolean present(LivingEntityRenderState state){return state.getData(KEY)!=null;}

@@ -359,7 +359,15 @@ public final class OathholdPopulation {
 			}
 		}
 		if (minX <= -538 && maxX >= -686 && minZ <= 76 && maxZ >= -76) {
-			for (var p : TournamentSeats.ALL) {
+			for (var f : SandFighter.ALL) {
+                var p=f.post;
+                if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+            }
+            for (var f : SandStand.ALL) {
+                var p=f.post();
+                if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
+            }
+            for (var p : TournamentSeats.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}

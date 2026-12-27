@@ -27,6 +27,7 @@ public final class FencingPass {
     }
 
     final FencingSchool school;
+    private final FencingSchool defence;
     private final int style,leadSeat,replySeat;
     private final boolean leadWins;
     private final float pace;
@@ -48,7 +49,14 @@ public final class FencingPass {
     }
 
     public FencingPass(int house,int first,int code){
+        this(house,house,first,code);
+    }
+
+    /** A guest brings their guard and counter even when they do not
+     * open. The timing and contact points still belong to both blades. */
+    public FencingPass(int house,int visitor,int first,int code){
         school=FencingSchool.of(house);
+        defence=FencingSchool.of(visitor);
         style=(code&15)%12;
         leadSeat=first+((code&16)!=0?0:1);
         replySeat=leadSeat^1;
@@ -58,7 +66,7 @@ public final class FencingPass {
         var tempo=SchoolCadence.of(MastersRules.schoolId(house));
         pace=Math.clamp(1.23F-mean*.0044F+(tempo.sweep-11)*.04F,.73F,1.25F);
         a=school.rest(leadSeat);
-        b=school.rest(replySeat);
+        b=defence.rest(replySeat);
         beats=new ArrayList<>();
         measure(code>>21&3);
         switch(style){
@@ -128,6 +136,17 @@ public final class FencingPass {
         key(dt,k.lead,k.reply,k.meet==null?Cue.STEP:Cue.LOCK,k.meet);
     }
 
+    private GuardPose firstGuard(){
+        if(defence==school)return PARRY;
+        // A slip is a clean evasion. For a bind the sword must stay
+        // in front as the head leaves the line, or it cannot reach.
+        if(defence.answer==SLIP)return switch(defence){
+            case DUNE->SLIP.body(9,19,-24,-4,-3,0).lead(-6,1,-6,41,29,58);
+            case THUNDER->SLIP.body(-14,25,-17,-2,4,2).lead(-4,3,-7,34,21,19);
+            default->SLIP.body(6,39,-13,-3,5,0).lead(-7,2,-5,9,35,-51);
+        };
+        return defence.answer;
+    }
     private void measure(int hesitation){
         step(0,s(SALUTE,0,24),s(SALUTE,0,24));
         step(7,s(SALUTE.body(-22,2,0,-1,1,0),0,24),s(SALUTE.body(-16,2,0,-1,1,0),0,24));
@@ -156,7 +175,7 @@ public final class FencingPass {
                 step(5,s(school.prepare,-1,28),s(b,0,29));
             }
         }
-        cross(6,s(school.blow,3*line,23),s(PARRY,2*line,25),9,23,-1);
+        cross(6,s(school.blow,3*line,23),s(firstGuard(),2*line,25),9,23,-1);
         hold(2);
         lock(5,s(SWING,1,22),s(BRACE,0,25),6,28,-2);
     }
@@ -289,8 +308,9 @@ public final class FencingPass {
 
     private void decide(){
         step(8,s(a,-6,26),s(b,-6,27));
-        step(7,s(leadWins?school.prepare:COIL,1,25),s(leadWins?BRACE:school.prepare,0,27));
-        GuardPose counter=school.riposte==CHECK?PARRY:school.riposte;
+        step(7,s(leadWins?school.prepare:COIL,1,25),s(leadWins?BRACE:defence.prepare,0,27));
+        var reply=leadWins?school.riposte:defence.riposte;
+        GuardPose counter=reply==CHECK?PARRY:reply;
         cross(6,s(leadWins?counter:COVER,2,21),s(leadWins?COVER:counter,1,23),
             line*9,21,leadWins?-3:3);
         hold(3);

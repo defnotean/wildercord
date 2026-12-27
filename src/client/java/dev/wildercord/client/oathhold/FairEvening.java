@@ -37,6 +37,7 @@ public final class FairEvening {
         var tide=TideShow.of(mc.player);
         int weather=dev.wildercord.world.sites.oathhold.FirstRain.pages(mc.player);
         RainArches.submit(context,mc,home,MAT);
+        SandWatch.submit(context,mc,home,MAT);
         ChampionsShow.submit(context,mc,home,MAT);
         GlassCourtyard.submit(context,mc,home,MAT);
         FourTides.submit(context,mc,home,MAT);

@@ -60,6 +60,7 @@ public final class TournamentRound {
 
     static void init(){
         TournamentPrizes.init();
+        SandCorner.init();
         ServerState.resetOnStop(LIVE);
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
             if(!(entity instanceof Mob mob) || !duelist(entity))return;
@@ -124,7 +125,14 @@ public final class TournamentRound {
         mob.setCustomName(Component.literal(prize.title).withStyle(ChatFormatting.GOLD));
     }
 
+    static boolean inUse(ServerLevel level,BlockPos centre){
+        if(LIVE.isEmpty())return false;
+        for(var mob:LIVE.keySet())if(mob.isAlive() && mob.level()==level && centre.closerToCenterThan(mob.position(),84))return true;
+        return false;
+    }
+
     static void open(ServerLevel level,ActiveJob job,ServerPlayer p,Laurel prize){
+        SandShift.clear(level,new BlockPos(job.destX(),job.originY(),job.destZ()));
         level.playSound(null,p.blockPosition(),SoundEvents.BELL_BLOCK,SoundSource.HOSTILE,.67F,.83F);
         p.sendOverlayMessage(Component.literal("3").withStyle(ChatFormatting.GOLD));
         p.sendSystemMessage(Component.literal(prize.title+" · "+prize.entry).withStyle(ChatFormatting.GOLD));
@@ -134,7 +142,7 @@ public final class TournamentRound {
     private static void audience(ServerLevel level,ActiveJob job,int beat,Vec3 focus){
         var centre=new BlockPos(job.destX(),job.originY(),job.destZ());
         for(var person:level.getEntitiesOfClass(OathholdCitizen.class,new AABB(centre).inflate(55,32,55))){
-            if(person.getY()<job.originY()+9 || person.isTemporaryCrew() || person.isTrading())continue;
+            if(person.stand()==null && person.getY()<job.originY()+9 || person.isTemporaryCrew() || person.isTrading())continue;
             person.watchBout(focus,beat);
         }
     }

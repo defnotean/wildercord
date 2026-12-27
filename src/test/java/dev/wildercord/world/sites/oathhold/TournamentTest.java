@@ -25,14 +25,28 @@ class TournamentTest {
         var all=OathholdPopulation.sampleAllPlannedCitizens();
         for(var guest:TournamentSeats.ALL)assertTrue(all.contains(guest));
         int n=0;
+        int fighters=0,supporters=0;
         for(var who:all){
             int x=who.lx()+612,z=who.lz(),y=who.ly()-1;
             if(Math.abs(x)>72 || Math.abs(z)>72)continue;
             clear(p,x,y,z);
             assertTrue(p.at(x,y,z)!=null && !p.at(x,y,z).isAir(),"ground missing "+who);
-            n++;
+            if(SandFighter.at(who.lx(),who.ly(),who.lz(),who.archetype())!=null)fighters++;
+            else if(SandStand.at(who.lx(),who.ly(),who.lz(),who.archetype())!=null)supporters++;
+            else n++;
         }
         assertEquals(118,n);
+        assertEquals(16,fighters);
+        assertEquals(96,supporters);
+        for(var guest:SandStand.ALL){
+            assertTrue(all.contains(guest.post()));
+            assertSame(guest,SandStand.decode(guest.ticket()));
+            assertNull(SandCard.fighter(guest.ticket()));
+            assertNull(SandCard.read(guest.ticket()));
+            var post=guest.post();
+            assertEquals(1,all.stream().filter(a->a.lx()==post.lx() && a.ly()==post.ly() && a.lz()==post.lz()).count());
+        }
+        for(var fighter:SandFighter.ALL)assertTrue(all.contains(fighter.post));
         clear(p,37,14,0);
         clear(p,37,14,-3);
         clear(p,-38,14,2);

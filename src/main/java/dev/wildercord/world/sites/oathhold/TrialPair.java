@@ -18,9 +18,11 @@ public record TrialPair(int school,int code,FencingPass pass){
     private static final TrialPair[][] EVENTS=new TrialPair[2][PRACTICE];
     static{
         for(var r:GamesRoad.values())for(int i=0;i<PRACTICE;i++){
-            int school=HOUSES[2*r.ordinal()+i%2];
+            int first=i&1;
+            int school=house(r,first);
             int code=FencingPass.deal(school,i/2,19+r.ordinal(),0,86,82);
-            EVENTS[r.ordinal()][i]=new TrialPair(school,code,new FencingPass(school,0,code));
+            code=first==0?(code|16):(code&~16);
+            EVENTS[r.ordinal()][i]=new TrialPair(school,code,new FencingPass(school,house(r,first^1),0,code));
         }
     }
     public static TrialPair of(GamesRoad r,int round){return EVENTS[r.ordinal()][Math.floorMod(round,PRACTICE)];}

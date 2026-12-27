@@ -1277,6 +1277,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LighterFilmTest"]
   },
+  "red-and-blue": {
+    "description": "Follow the sixteen fighters and ninety-six supporters in the western arena. Interrupt an exchange, coach a victory, claim a placeable pennant, start a personal duel and reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RedAndBlueTest"]
+  },
+  "circles-film": {
+    "description": "Record three complete mixed-school exhibitions between different pairs on the sand, with one spectator camera exposure per simulation tick.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ThreeCirclesTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

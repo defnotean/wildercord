@@ -285,7 +285,39 @@ public class OathholdCitizen extends WanderingTrader {
 		}
 	}
 	public long game() { return entityData.get(CONTEST); }
-	public boolean atGames() { return game() != 0; }
+	public boolean atGames() { return game()>0; }
+    @Nullable SandShift sand;
+    private SandStand.@Nullable Watch party;
+    public @Nullable SandStand stand(){return SandStand.decode(game());}
+    private void onTerrace(@Nullable SandStand seat){
+        if(party!=null)goalSelector.removeGoal(party);
+        party=null;
+        if(seat!=null && games==null && sand==null && hasHome && archetype()==seat.post().archetype()){
+            party=new SandStand.Watch(this,seat);
+            goalSelector.addGoal(3,party);
+            pair(seat.ticket());
+        }
+    }
+    private @Nullable SandCard cached;
+    private long lastCard;
+    public @Nullable SandFighter fighter(){return SandCard.fighter(game());}
+    public @Nullable SandCard exhibition(){
+        long value=game();
+        if(value!=lastCard){
+            lastCard=value;
+            cached=SandCard.read(value);
+        }
+        return cached;
+    }
+    private void drawLots(@Nullable SandFighter who){
+        if(sand!=null)goalSelector.removeGoal(sand);
+        sand=null;
+        if(who!=null && games==null && hasHome && archetype()==OathholdCitizenRules.Archetype.TOWNSFOLK){
+            sand=new SandShift(this,who);
+            goalSelector.addGoal(3,sand);
+            pair(SandCard.rail(who));
+        }
+    }
 	void pair(long value) { entityData.set(CONTEST,value); }
 	private void enter(int post) {
 		if(games!=null) goalSelector.removeGoal(games);
@@ -415,12 +447,12 @@ public class OathholdCitizen extends WanderingTrader {
 
     String neighbourName(){return givenName;}
     private boolean streetSpeaker(){
-        return witness!=null || games!=null || passenger!=null || craft!=null || club!=null
+        return party!=null || sand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null
             || company!=null || gallery!=null || serving!=null || run!=null || round!=null || singer!=null || garden!=null || light!=null;
     }
     boolean willing(ServerPlayer p){
         return (errand!=null || streetSpeaker()) && (neighbour==null || neighbour.equals(p.getUUID()))
-            && (attention==null || games!=null || club!=null) && pursuitTargetId==null && repairTargetPos==null
+            && (attention==null || party!=null || sand!=null || games!=null || club!=null) && pursuitTargetId==null && repairTargetPos==null
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
 
@@ -428,10 +460,11 @@ public class OathholdCitizen extends WanderingTrader {
         if(done){
             if(p.getUUID().equals(neighbour))neighbour=null;
         }else if(willing(p)){
-            if(first && (games!=null || club!=null)){
+            if(first && (games!=null || club!=null || sand!=null || party!=null)){
                 attention=null;
                 entityData.set(SPECTATOR,0L);
                 if(games!=null)games.interrupt();
+                if(sand!=null)sand.interrupt();
             }
             neighbour=p.getUUID();
             listeningUntil=level().getGameTime()+dev.wildercord.folk.FolkTalk.TIMEOUT;
@@ -552,6 +585,8 @@ public class OathholdCitizen extends WanderingTrader {
 		this.tetherRadius = Math.max(2, tetherRadius);
 		this.hasHome = true;
 		enter(GamesRoad.position(lx,ly,lz,archetype));
+        drawLots(SandFighter.at(lx,ly,lz,archetype));
+        onTerrace(SandStand.at(lx,ly,lz,archetype));
 		duty(SwanFolk.at(lx,ly,lz,archetype));
         post(GlassFolk.at(lx,ly,lz,archetype),BoatClub.find(lx,ly,lz,archetype));
         join(Mummer.seat(lx,ly,lz,archetype));
@@ -573,7 +608,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=WashDay.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=DockHand.at(lx,ly,lz,archetype);
         takeLamp(lamp);
-        var title=lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
+        var title=sand!=null?sand.who.name:lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
 		if(title!=null){
 			givenName=title;
@@ -636,7 +671,8 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		OathholdCitizenRules.Archetype role = archetype();
-		if (role.essential && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+		if(sand!=null)sand.interrupt();
+        if ((role.essential || sand!=null) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			float allowed = Math.max(0.0F, getHealth() - 4.0F);
 			boolean damaged = allowed > 0.0F && super.hurtServer(level, source, Math.min(amount, allowed));
 			if (!damaged) {
@@ -893,7 +929,9 @@ public class OathholdCitizen extends WanderingTrader {
         if(garden!=null)output.putInt("WaterGarden",garden.role.id());
         if (company != null) output.putInt("FestivalRole",company.code());
         if (club != null) output.putInt("CanalClub",club.id());
-		if (games != null) {
+		if(party!=null)output.putInt("SandSeats",party.seat.id());
+        if(sand!=null)output.putInt("SandSchool",sand.who.ordinal());
+        if (games != null) {
 			var address=GamesRoad.PEOPLE.get(games.index);
 			output.putInt("GamesStreet", ((address.lx()+1024)<<12)|((address.lz()+1024)<<1)|(address.ly()-1));
 		}
@@ -950,7 +988,9 @@ public class OathholdCitizen extends WanderingTrader {
         post(GlassFolk.read(input.getIntOr("GlassOffice",0),role),BoatClub.read(input.getIntOr("CanalClub",0),role));
 		int gamesPost=input.getIntOr("GamesStreet",0);
 		enter(gamesPost==0?-1:GamesRoad.position((gamesPost>>>12)-1024,(gamesPost&1)+1,((gamesPost>>>1)&2047)-1024,role));
-		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
+		drawLots(SandFighter.named(input.getIntOr("SandSchool",-1)));
+        onTerrace(SandStand.get(input.getIntOr("SandSeats",-1)));
+        bench = OrderSeat.read(input.getIntOr("OrderBench", 0));
 		cast(DawnWitness.restore(input.getStringOr("FloodWitness",""),role));
 		var roster=MarketDay.read(input.getIntOr("SquareStall",0), role);
 		if(roster==null && witness!=null)roster=MarketDay.at(witness.x,witness.y,witness.z,role);
