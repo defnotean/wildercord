@@ -15,7 +15,8 @@ import java.util.HashSet;
 /** The road, the car, the greeting at Ropewalk and the south
  * crossing. The world takes a real tick before every exposure. */
 public final class SwanFilmTest extends SwanWalkTest {
-    @Override protected int fieldOfView(){return 66;}
+    @Override protected int fieldOfView(){return 72;}
+    @Override protected boolean longView(){return true;}
     private final HashMap<BlockPos,Vec3> starts=new HashMap<>();
     private final HashSet<BlockPos> posts=new HashSet<>();
     private double farthest;
@@ -46,9 +47,9 @@ public final class SwanFilmTest extends SwanWalkTest {
             if(j%4==0)watch();
             double k=sweep(j,0,84),lift=sweep(j,9,122),turn=sweep(j,100,179),ease=sweep(j,188,279);
             double y=2.688+14.466*lift+.813*turn-4.931*ease;
-            double x=490.409+1.1*sin(k*PI)-.23*turn+.531*ease;
-            double z=m.z()+31.58-20.533*k-9.776*turn-13.458*ease;
-            double look=12.331+5.096*lift-.832*ease;
+            double x=490.509+1.1*sin(k*PI)+.71*turn+.081*ease;
+            double z=m.z()+31.58-18.011*k-11.84*turn-15.134*ease;
+            double look=12.331+5.389*lift-.814*ease;
             angle(t,x,y,z,488.312-2.113*k,look,m.z()+1.057+1.712*turn-3.473*ease);
         });
         System.out.println("SWANS north "+posts.size()+" staff, visible together "+visible+" movement "+farthest);

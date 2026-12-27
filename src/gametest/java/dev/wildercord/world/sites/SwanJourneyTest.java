@@ -101,7 +101,17 @@ public class SwanJourneyTest extends SwanWalkTest {
             client.runOnClient(mc->{if(mc.gui.hud.isHidden())mc.gui.hud.toggle();});
             client.waitTicks(6);
             picture("slate");
-            client.runOnClient(mc->{if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+            client.runOnClient(mc->{
+                if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();
+                var seat=(SwanRide)mc.player.getVehicle();
+                long t=mc.level.getGameTime();
+                var frame=sample(t,0,seat.number());
+                System.out.println("SWANS camera "+mc.player.position()+" seat "+seat.position()+
+                    " berth "+seat.bench()+" cabin "+seat.number()+" scheduled "+frame.seat(home,seat.bench())+" clock "+t);
+                check(mc.player.distanceToSqr(seat)<1,"camera left seat");
+            });
+            client.waitTicks(21);
+            picture("window");
         }
         double[] meters={0};
         world.getServer().waitFor(s->{
@@ -154,8 +164,14 @@ public class SwanJourneyTest extends SwanWalkTest {
             check((ink(user())&ANSWER)==(publicNames()?NAMED:PRIVATE),"end");
             check(user().totalExperience==450,"reward "+user().totalExperience);
         });
-        waitAt(2,0,43);
-        view(end,482,18.358,-67,486,18.71,-67);
+        waitAt(2,0,26);
+        view(end,482.261,18.358,-66.956,486,18.659,-66.925);
+        client.runOnClient(mc->{
+            long t=mc.level.getGameTime();
+            System.out.println("SWANS door clock "+t+" direction "+car(t,2)+" phase "+phase(t)+" return "+mc.player.position()+
+                " track "+mc.level.getBlockState(home.offset(487,22,-66)).getBlock());
+        });
+        view(end+"_oar",481.987,18.014,-68.491,486,18.843,-65.453);
     }
     private void lifts(){
         var a=stair(home,0,false);
@@ -192,11 +208,15 @@ public class SwanJourneyTest extends SwanWalkTest {
     private void share(){
         view("counter",488,3,-136,497,4,-136);
         var here=home.offset(496,1,-136);
+        loaded(499,1,-136);
+        int seller=world.getServer().computeOnServer(s->level.getEntitiesOfClass(OathholdCitizen.class,
+            new AABB(here).inflate(8,4,8),c->c.byTram() && c.workplace().equals(here)).getFirst().getId());
+        client.waitFor(mc->mc.level.getEntity(seller) instanceof OathholdCitizen,205);
+        client.waitTicks(11);
         server(()->user().getFoodData().setFoodLevel(7));
         for(int j=0;j<2;j++){
             int turn=j;
-            meet("lemon cart","lemons"+j,c->c.position().closerThan(Vec3.atCenterOf(here),3.03)
-                && c.archetype()==OathholdCitizenRules.Archetype.BAKER_COOK);
+            meet("lemon cart","lemons"+j,c->c.getId()==seller && c.archetype()==OathholdCitizenRules.Archetype.BAKER_COOK);
             pick(2);picture("zest"+j);leave();
             server(()->{
                 var p=user();

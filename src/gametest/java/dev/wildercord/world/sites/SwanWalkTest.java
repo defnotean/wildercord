@@ -17,8 +17,10 @@ public class SwanWalkTest extends ANewDay {
     @Override protected int distance(){return 10;}
     @Override protected int delay(boolean first){return first?116:17;}
     protected final BlockPos home=new BlockPos(0,169,0);
+    protected boolean longView(){return false;}
     protected void prepare(){
-        place("swans",451,-236,563,236,this::basin);
+        int reach=longView()?289:236;
+        place("swans",longView()?394:451,-reach,563,reach,this::basin);
         server(()->{
             OathholdLaw.registerCityNow(level,0,169,0);
             user().getInventory().clearContent();
@@ -45,6 +47,14 @@ public class SwanWalkTest extends ANewDay {
             }
             for(int j=47;j<=224;j++)for(int k=-3;k<=3;k++)road.steps(X+k,0,s*j);
         }
+        int variants=0;
+        for(int v=-END;v<=END;v++)for(int u:new int[]{485,487,493,495}){
+            var track=at(u,GUIDEWAY,v);
+            check(rail(track),"guideway "+u+" "+v+" "+track);
+            if(!track.is(POLISHED_DEEPSLATE))variants++;
+        }
+        for(int v:CARTS)check(truck(at(X+9*cartSide(v),1,v)),"cart "+v);
+        System.out.println("SWANS "+variants+" inlaid rails");
         System.out.println("SWANS 12 stairs 12 reading stands both counters 2492 lane tiles, farthest "+far);
     }
     protected void waitAt(int i,int since,int until){

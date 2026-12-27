@@ -48,31 +48,38 @@ final class SwanPage {
         var stack=c.poseStack();
         stack.pushPose();
         stack.translate(x-eye.x,y-eye.y,z-eye.z);
+        SwanRide own=mc.player.getVehicle() instanceof SwanRide chair?chair:null;
         for(int i=0;i<CARS;i++){
             var frame=sample(now-1,part,i);
             double u=frame.x()-X,v=frame.z();
             double dist=eye.distanceToSqr(x+u,y+17,z+v);
-            if(dist>154*154 || !fr.isVisible(new AABB(x+u-9,y+12,z+v-9,x+u+9,y+23,z+v+9)))continue;
-            var mark=home.offset(track(frame.from())+1,GUIDEWAY,clamp((int)round(v),-END,END));
-            if(!level.hasChunkAt(mark) || !level.getBlockState(mark).is(Blocks.POLISHED_DEEPSLATE))continue;
+            boolean riding=own!=null && own.number()==i;
+            if(!riding){
+                if(dist>154*154 || !fr.isVisible(new AABB(x+u-9,y+12,z+v-9,x+u+9,y+23,z+v+9)))continue;
+                var mark=home.offset(track(frame.from())+1,GUIDEWAY,clamp((int)round(v),-END,END));
+                if(!level.hasChunkAt(mark))continue;
+                if(!rail(level.getBlockState(mark)))continue;
+            }
             Vec3 start=frame.point(home,0,0,0);
             // Network smoothing can put the camera a fraction of a
             // carriage behind the public clock. Keep the floor under
             // the player, including through the interpolated turns.
-            if(mc.player.getVehicle() instanceof SwanRide ride && ride.number()==i){
-                var diff=ride.getPosition(part).subtract(frame.seat(home,ride.bench()));
-                if(diff.lengthSqr()<100)start=start.add(diff);
+            double rotation=frame.angle();
+            if(riding){
+                rotation=-toRadians(own.getYRot(part));
+                var pivot=new Car(frame.from(),frame.x(),frame.z(),rotation,frame.run());
+                start=own.getPosition(part).add(start.subtract(pivot.seat(home,own.bench())));
             }
             stack.pushPose();
             stack.translate(start.x-x,start.y-y,start.z-z);
-            dev.wildercord.client.compat.RenderCompat.rotateDegrees(stack,com.mojang.math.Axis.YP,(float)toDegrees(frame.angle()));
+            dev.wildercord.client.compat.RenderCompat.rotateDegrees(stack,com.mojang.math.Axis.YP,(float)toDegrees(rotation));
             int number=i;
             double phase=phase(now-1)+part;
-            if(dist<85*85)Guests.tram(c,i,time,phase);
+            if(riding || dist<85*85)Guests.tram(c,i,time,phase);
             c.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(paint),(pose,buffer)->{
                 var d=new FairPaint(pose,buffer,true);
                 d.stallLight(dark);
-                SwanCoach.draw(d,number,frame,phase,dist<67*67,ending);
+                SwanCoach.draw(d,number,frame,phase,riding || dist<67*67,ending);
             });
             stack.popPose();
         }
@@ -149,7 +156,7 @@ final class SwanPage {
                 double dist=eye.distanceToSqr(x+u,y+3,z+v);
                 if(dist>48*48 || !fr.isVisible(new AABB(x+u-4,y,z+v-3,x+u+4,y+7,z+v+3)))continue;
                 var mark=home.offset(X+u,1,v);
-                if(!level.hasChunkAt(mark) || !level.getBlockState(mark).is(Blocks.SPRUCE_PLANKS))continue;
+                if(!level.hasChunkAt(mark) || !truck(level.getBlockState(mark)))continue;
                 scene.add(d->{
                     d.push(u,0,v).yaw(-s*PI*.5);
                     cart(d,v,dist<23*23);
@@ -160,7 +167,7 @@ final class SwanPage {
                 double dist=eye.distanceToSqr(x,y+1,z+v);
                 if(dist>44*44 || !fr.isVisible(new AABB(x-5,y,z+v-5,x+5,y+2,z+v+5)))continue;
                 var mark=home.offset(X-3,GUIDEWAY,clamp(v,-END,END));
-                if(!level.hasChunkAt(mark) || !level.getBlockState(mark).is(Blocks.POLISHED_DEEPSLATE))continue;
+                if(!level.hasChunkAt(mark) || !rail(level.getBlockState(mark)))continue;
                 scene.add(d->{
                     d.push(0,1,v);
                     pavement(d,abs(v)==120?3.722:2.31,dist<25*25);

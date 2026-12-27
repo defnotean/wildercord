@@ -151,7 +151,7 @@ final class SwanCoach {
     private static void chamber(FairPaint d,int car,double open,boolean fine,int decision){
         int cloth=SADDLE[car];
         for(int i=0;i<3;i++){
-            double z=i==0?1.895:i==1?-.508:-2.817;
+            double z=i==0?.973:i==1?-1.091:-2.951;
             for(int s:SIDE){
                 d.box(s*.942,.238,z,1.352,.462,.944,OAK);
                 d.box(s*.942,.486,z,1.419,.14,.977,cloth);

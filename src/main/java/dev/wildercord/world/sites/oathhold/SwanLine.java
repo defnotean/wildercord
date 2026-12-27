@@ -58,6 +58,18 @@ public final class SwanLine {
             return x<X?place.ordinal():11-place.ordinal();
         return -1;
     }
+    // Oathhold finishes masonry and wood with VAULT reliefs at
+    // placement. Both the original stock and its inlays are rails.
+    public static boolean rail(net.minecraft.world.level.block.state.BlockState state){
+        var b=state.getBlock();
+        return b==net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE ||
+            b==net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES ||
+            b==net.minecraft.world.level.block.Blocks.CHISELED_DEEPSLATE;
+    }
+    public static boolean truck(net.minecraft.world.level.block.state.BlockState state){
+        return state.is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS) ||
+            state.is(net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS);
+    }
     public static int phase(long time){return floorMod(time,PACE);}
     public static int clock(long time,int cabin){return floorMod(time+GAP*cabin,DAY);}
     public static int car(long time,int at){
@@ -83,7 +95,7 @@ public final class SwanLine {
                 home.getZ()+z+.5-cross*s+forward*c);
         }
         public Vec3 seat(BlockPos home,int k){
-            return point(home,k%2==0?-.942:.942,.507,k<2?1.895:-.508);
+            return point(home,k%2==0?.942:-.942,.507,k<2?.973:-1.091);
         }
     }
     public static Car carAt(int at,double tick){

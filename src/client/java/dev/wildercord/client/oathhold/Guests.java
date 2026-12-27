@@ -58,8 +58,8 @@ final class Guests {
             var stack=c.poseStack();
             stack.pushPose();
             double time=t+53.24*j;
-            if(i==0)stack.translate(-.76,0,3.554);
-            else stack.translate(i==1?-.942:.942,.392,-2.817);
+            if(i==0)stack.translate(-.729,0,3.417);
+            else stack.translate(i==1?-.942:.942,.414,-2.951);
             double call=span(phase,0,19,64,87);
             double facing=i==0?180-82*call:i==1?9:-8;
             RenderCompat.rotateDegrees(stack,Axis.YP,(float)(180+facing));

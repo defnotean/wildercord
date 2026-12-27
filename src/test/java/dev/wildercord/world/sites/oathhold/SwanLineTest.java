@@ -135,4 +135,25 @@ class SwanLineTest {
             assertEquals(expected.size(),clips.size());
         }
     }
+
+    @Test void aCarNeverLosesItsGuidewayOverCarvedMetal(){
+        var p=SwanArcade.PLAN;
+        var motif=dev.wildercord.world.ArchitecturalDetail.Motif.VAULT;
+        int relieved=0;
+        for(int k=0;k<DAY;k++){
+            var frame=sample(k,.522F,2);
+            int x=track(frame.from())+1,z=Math.clamp((int)Math.round(frame.z()),-END,END);
+            var raw=p.at(x,GUIDEWAY,z);
+            var block=dev.wildercord.world.ArchitecturalDetail.inlay(motif,raw,x,GUIDEWAY,z);
+            if(raw!=block)relieved++;
+            assertTrue(rail(block),frame.toString());
+        }
+        assertTrue(relieved>0);
+        for(int v:CARTS){
+            int u=X+9*cartSide(v);
+            assertTrue(truck(dev.wildercord.world.ArchitecturalDetail.inlay(motif,p.at(u,1,v),u,1,v)));
+        }
+        assertFalse(rail(AIR.defaultBlockState()));
+        assertFalse(truck(STONE.defaultBlockState()));
+    }
 }
