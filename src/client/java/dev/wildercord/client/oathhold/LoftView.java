@@ -36,6 +36,26 @@ public final class LoftView {
         long ticks=level.getGameTime();
         double age=ticks%95200+partial;
         boolean night=Playbill.night(level.getOverworldClockTime());
+        var center=play.origin();
+        for(var garden:dev.wildercord.world.sites.oathhold.RoofGarden.all()){
+            double x=center.getX()+garden.u()+.5,y=center.getY()+garden.base()+1,z=center.getZ()+garden.v()+.5;
+            if(eye.distanceToSqr(x,y,z)>36*36)continue;
+            var box=center.offset(garden.u(),garden.base(),garden.v());
+            if(!camera.cullFrustum.isVisible(new AABB(x-1,y-1,z-1,x+1,y+2,z+1))
+                    || !level.hasChunkAt(box) || !level.getBlockState(box).is(Blocks.CHISELED_TUFF_BRICKS)
+                    || !level.getBlockState(box.offset(garden.turn(),0,0)).is(Blocks.DYED_TERRACOTTA.yellow()))continue;
+            var stack=context.poseStack();
+            stack.pushPose();
+            stack.translate(x-eye.x,y-eye.y,z-eye.z);
+            context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(BLANK),(pose,out)->{
+                var d=new FairPaint(pose,out);
+                d.stallLight(night);
+                d.push(0,0,0).yaw(-garden.turn()*PI*.5);
+                LaneStock.goods(d,garden.lane(),age);
+                d.pop();
+            });
+            stack.popPose();
+        }
         for(int k=0;k<LostMail.OFFICES.size();k++){
             final int i=k;
             var q=LostMail.OFFICES.get(i);

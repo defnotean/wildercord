@@ -125,7 +125,7 @@ public final class BlueThread {
                 else if((next&BALANCED)!=0){
                     say(p,"The two pans meet. Bala slips a little note in with the "+filling(next)+". ‘For the girl I could never get to stand still.’");
                     trail(p);
-                }else say(p,"Balance   ·   "+weight(next)+" of 7 marks. "+(4-scoops(next))+" scoops left. Peel 1, cinnamon 2, honey 4.");
+                }else say(p,"Balance   ·   "+weight(next)+" of 7 marks. "+(4-scoops(next))+(scoops(next)==3?" scoop":" scoops")+" left. Peel 1, cinnamon 2, honey 4.");
             }
         }else if(f==CAKE){
             if((bits&BAKER)==0)say(p,"‘Please wait for June.’ There are hundreds of little tooth marks in the sign.");

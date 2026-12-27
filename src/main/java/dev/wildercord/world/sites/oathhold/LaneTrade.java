@@ -61,10 +61,19 @@ public record LaneTrade(String sign,Item goods,int amount,int price,String note)
     static InteractionResult use(ServerPlayer p,BlockPos at){
         if(!p.isAlive() || p.isSpectator() || !at.closerToCenterThan(p.position(),5.5))return InteractionResult.PASS;
         var city=OathholdLaw.findContainingCity(p.level(),at).orElse(null);
-        if(city==null || at.getY()!=city.baseY()+2)return InteractionResult.PASS;
-        var l=Lane.counter(at.getX()-city.originX(),at.getZ()-city.originZ());
-        if(l==null || !p.level().getBlockState(at.offset(-l.side(),0,0)).is(RoyalMasonry.BRASS))
-            return InteractionResult.PASS;
+        if(city==null)return InteractionResult.PASS;
+        int height=at.getY()-city.baseY(),x=at.getX()-city.originX(),z=at.getZ()-city.originZ();
+        Lane l;
+        if(height==2){
+            l=Lane.counter(x,z);
+            if(l==null || !p.level().getBlockState(at.offset(-l.side(),0,0)).is(RoyalMasonry.BRASS))
+                return InteractionResult.PASS;
+        }else if(height==12){
+            var table=RoofGarden.counter(x,z);
+            if(table==null || !p.level().getBlockState(at.offset(table.turn(),0,0)).is(RoyalMasonry.BRASS))
+                return InteractionResult.PASS;
+            l=table.lane();
+        }else return InteractionResult.PASS;
         var trade=at(l.trade());
         if(OathholdLaw.isWanted(p) || OathholdJustice.isPersecuted(p)){
             trade.tell(p,"The Watch has been round. Get it settled first.",ChatFormatting.GRAY);
@@ -75,7 +84,11 @@ public record LaneTrade(String sign,Item goods,int amount,int price,String note)
         String label=trade.amount+" × "+pack.getHoverName().getString();
         if(!p.isShiftKeyDown() || coins.getCount()<trade.price ||
                 !ItemStack.isSameItemSameComponents(coins,new ItemStack(Items.EMERALD))){
-            if(!p.isShiftKeyDown())trade.tell(p,trade.note,ChatFormatting.WHITE);
+            if(!p.isShiftKeyDown()){
+                var friend=height==12?SupperBook.of(p).host(l.trade()):null;
+                if(friend!=null)trade.tell(p,friend.name()+" saved you a place by the rail.",ChatFormatting.AQUA);
+                else trade.tell(p,trade.note,ChatFormatting.WHITE);
+            }
             p.sendSystemMessage(Component.literal(label+"   ·   Crouch and tap the carved stone with "+
                 trade.price+(trade.price>1?" emeralds":" emerald")+" to buy.").withStyle(ChatFormatting.YELLOW));
             return InteractionResult.SUCCESS;

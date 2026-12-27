@@ -125,20 +125,6 @@ public final class BalconyRow {
                 p.put(r*s,1,d*t,trim);
                 p.put(r*s,2,d*t,GOLD);
                 p.put(r*s,3,d*t,LANTERN);
-                for(int j=2;j<=4;j++){
-                    p.put(j*s,1,d*t,MOSS_BLOCK);
-                    p.put(j*s,2,d*t,j==3?POPPY:WHITE_TULIP);
-                }
-            }
-            if(h.roof()==OathholdBuildings.Roof.BOW || h.roof()==OathholdBuildings.Roof.GABLE){
-                p.put(3*s,1,0,STRIPPED_SPRUCE_LOG);
-                p.put(3*s,2,0,s>0?FLOWER_POT:LANTERN);
-                for(int i:new int[]{-1,1})
-                    p.stair(s*3,1,i,SPRUCE_STAIRS,s<0?WEST:EAST);
-            }else{
-                p.put(3*s,1,2,CHISELED_QUARTZ_BLOCK);
-                p.put(3*s,2,2,s>0?LANTERN:FLOWER_POT);
-                p.stair(2*s,1,2,SPRUCE_STAIRS,SOUTH);
             }
         }
         for(int v:new int[]{d,-d})for(int x:new int[]{-5,5})p.put(x,0,v,GOLD);

@@ -65,6 +65,8 @@ final class TownFrame {
         }
         if(h.lookout())BalconyRow.terrace(p.facade(0,peak,0,SOUTH),h);
         else if(h.attic())Roofwork.draw(p.facade(0,peak,0,SOUTH),h);
+        else if(w==7 && d<=6 && h.theme()!=OathholdBuildings.Theme.CITADEL)
+            GableEnds.draw(p.facade(0,peak,0,SOUTH),h);
         else roof(p,h,f);
         rooms(p,h,f);
         staircase(p,h);
