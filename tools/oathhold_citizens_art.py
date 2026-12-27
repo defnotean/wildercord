@@ -217,6 +217,8 @@ def citizen_egg_icon() -> Image.Image:
 def write(g):
     import post_map_art
     post_map_art.write(g)
+    import owl_atlas
+    owl_atlas.write(g)
     for idx, (aid, p, s, a, hair, eye, hat, skin_idx) in enumerate(PROFILES):
         img = citizen_texture(aid, p, s, a, hair, eye, hat, skin_idx, idx)
         g.save(img, g.ASSETS / f'textures/entity/oathhold_citizen_{aid}.png')

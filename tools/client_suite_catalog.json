@@ -1091,6 +1091,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.GlassWalkTest"]
   },
+  "glass-away": {
+    "description": "Hester and Nell take the road, faster passage and all eight master keepsakes",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GlassAwayTest"]
+  },
+  "glass-journey": {
+    "description": "Press the seventh pane, atlas controls, lamp rewards, blocked return, reunion and saved choices",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GlassJourneyTest"]
+  },
+  "owl-road": {
+    "description": "Natural Oathhold to natural Star Terrace, ask a disciple and return a first-hand account to the reading room",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OwlRoadTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

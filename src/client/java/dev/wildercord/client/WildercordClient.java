@@ -33,6 +33,7 @@ public final class WildercordClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		dev.wildercord.client.oathhold.PostMap.initNetwork();
+        dev.wildercord.client.oathhold.OwlBook.initNetwork();
         dev.wildercord.client.fx.SpellFormations.init();
 		dev.wildercord.client.fx.LifeOutcomeClient.init();
 		dev.wildercord.client.fx.TidewardClient.init();

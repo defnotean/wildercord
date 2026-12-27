@@ -62,7 +62,10 @@ public record SectVoice(SectMember student) implements Speaker {
         if(route>=SectVisits.COMPANY)return new SectVisits(student,guest,book).choose(route);
         if(route==YES || route==NO)Friendship.record(guest,student,Friendship.Part.STORY,11,0);
         var page=page(route,book);
-        if(route==SCHOOL && student.resident())return dev.wildercord.lore.RoadLetters.offer(page);
+        if(route==SCHOOL && student.resident()){
+            dev.wildercord.world.sites.oathhold.SeventhPane.learn(guest,student,house());
+            return dev.wildercord.lore.RoadLetters.offer(page);
+        }
         if(route!=HOME || !student.resident())return page;
         Friendship.record(guest,student,Friendship.Part.CHAT,2,0);
         var menu=new java.util.ArrayList<>(page.menu());

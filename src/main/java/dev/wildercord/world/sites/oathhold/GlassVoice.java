@@ -169,9 +169,39 @@ public record GlassVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
         if(!resident.willing(p) || OathholdLaw.isWanted(p) || OathholdJustice.isPersecuted(p))
             return new Page(Component.literal("A little later. I can hear the watch on the stairs."),0);
-        return menu(n,b,0);
+        int bits=SeventhPane.reply(p,who(),n);
+        if(n>=3)return letter(who(),bits);
+        return menu(n,b,bits);
     }
     @Override public Page page(int n,VisitorBook b){return menu(n,b,0);}
+    static Page letter(GlassFolk seat,int bits){
+        int lights=SeventhPane.count(bits);
+        boolean signed=(bits&SeventhPane.HESTER)!=0,roaming=(bits&SeventhPane.TRAVELLER)!=0;
+        if((bits&SeventhPane.END)!=0){
+            if(seat==NELL)return next(roaming?
+                "Look. Two bedrolls and a little lamp on a pole. Mother can take the high notes on the way up this time. You can borrow our light to come home to the map.":
+                "I put the spare pane in the little door. She can see me working from the alley. She came to breakfast. When you light yours, you'll come back here too.",1);
+            if(seat==HESTER)return next(roaming?
+                "She came over the bridge with a lamp and two pairs of boots. Both left feet, bless her.":
+                "I hadn't seen the inside of that shop in years. Everything was different but she still puts my cup on the left.",1);
+            return next(roaming?"The two of them are going up the pass. I can hear them practising the high notes.":
+                "There's a new light over the furnace. I saw two women sitting up by it when the sun went down.",1);
+        }
+        if(seat==HESTER && lights==8){
+            if(signed)return next("Take the folded bird across the canal to Nell Brass. Ask her to leave the little door open, or to meet me here in walking boots. Either way, I'll be there.",1);
+            return new Page(Component.literal("All eight pages. That was my handwriting before I learned to mend maps. I thought my daughter would be happier without me leaning over the furnace. How was I to know she'd waited?"),1,
+                ask("Let me take her a letter.",4),ask("I'll give you a moment.",0));
+        }
+        if(seat==NELL && signed)return new Page(Component.literal(
+            "Mother! Here all this time, just the other side of the bridge. The last pane's yours. Where shall we put the light?"),1,
+            ask("In the door. Bring us to the kiln.",5),ask("Take it on the road. A faster return.",6),ask("I need to think.",0));
+        if(seat==HESTER)return next("The girl in the song is called Nell. Let me see all eight pages together. I could tell you the rest then.",1);
+        if(lights==8)return next(signed?"It's for Nell. Look by the left hammer.":"Talk to Hester Grey behind the chart. Hum the song from the pass and listen for the missing notes.",1);
+        if(SeventhPane.stage(bits)<4)return next("Nell Brass is at the left hammer. The owl east of the canal has eight pieces of her mother's handwriting. Bring your own glass to see them.",1);
+        if(lights==0)return next("Touch the map below the owl. Follow a road to a real school and ask a disciple about it. A keepsake from one of those roads will do just as well.",1);
+        return next(lights+" lights in the dome so far. "+SeventhPane.hint(bits)+" See Hester Grey when you've read all eight pages.",1);
+    }
+
     private Page menu(int n,VisitorBook b,int bits){
         var seat=who();
         var v=words(seat);
@@ -180,10 +210,8 @@ public record GlassVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         if(n==2)return next(seat.hot()?
             "Touch the little gold diamond with an empty hand. Left, right, middle, right. When the glass sets, take it under the owl east of the canal. /adventurer glass will show you.":
             "Touch the star chart below the owl. A keepsake or a disciple's account at either school on the same road will light a lamp. Come back here and touch the chart to hang it.",0);
-        if(n==3)return next(seat==HESTER?
-            "The girl in the song is called Nell. Let me see the eight pages together. I could tell you the rest then.":
-            "Nell Brass is at the left hammer. The great owl east of the canal has eight pieces of her mother's handwriting. Tallow Finch keeps the book.",0);
+        if(n>=3)return letter(seat,bits);
         return new Page(Component.literal(met?v.again:v.first),0,ask(met?"Tell me again.":v.question,1),
-            ask(seat.hot()?"How do I blow a pane?":"How do I light a lamp?",2),ask("The seventh pane.",3));
+            ask(seat.hot()?"How do I blow a pane?":"How do I light a lamp?",2),ask(seat==HESTER && SeventhPane.count(bits)==8?"I know the missing notes.":seat==NELL && (bits&SeventhPane.HESTER)!=0?"A letter from Hester.":"The seventh pane.",3));
     }
 }

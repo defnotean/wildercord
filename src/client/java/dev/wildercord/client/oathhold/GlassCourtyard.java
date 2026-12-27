@@ -36,7 +36,9 @@ final class GlassCourtyard {
         boolean night=Playbill.night(level.getOverworldClockTime());
         double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean fine=dist<51*51;
-        int stage=0,lights=0;
+        int bits=dev.wildercord.world.sites.oathhold.SeventhPane.ink(mc.player);
+        int stage=dev.wildercord.world.sites.oathhold.SeventhPane.stage(bits);
+        int lights=dev.wildercord.world.sites.oathhold.SeventhPane.lamps(bits);
         var stack=c.poseStack();
         stack.pushPose();
         stack.translate(x-eye.x,y-eye.y,z-eye.z);

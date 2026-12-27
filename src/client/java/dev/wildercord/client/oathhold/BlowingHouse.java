@@ -104,7 +104,7 @@ final class BlowingHouse {
             CraftTable.goods(d,true);
             for(int j=0;j<3;j++){
                 d.push(4*(j-1),1.562,9.516);
-                boolean on=switch(stage){case 0->j==0;case 1->j==2;case 2->j==1;case 3->j==2;default->false;};
+                boolean on=dev.wildercord.world.sites.oathhold.SeventhPane.due(stage)==j;
                 if(on)d.lit(LightCoordsUtil.FULL_BRIGHT);
                 stone(d,on?0xffcd13:0xcb4413,0,0,0,.818,.821);
                 if(on){

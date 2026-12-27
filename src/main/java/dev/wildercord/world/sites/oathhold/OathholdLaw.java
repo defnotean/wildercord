@@ -182,6 +182,7 @@ public final class OathholdLaw {
         RingCall.init();
         SwanRide.init();
         CrossingBook.init();
+        SeventhPane.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -206,6 +207,12 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.LODESTONE) || state.is(Blocks.ANVIL) ||
+                    state.is(Blocks.CARTOGRAPHY_TABLE) || state.is(Blocks.LAPIS_BLOCK) || state.is(Blocks.CUT_COPPER.waxed().unaffected()))){
+                var result=SeventhPane.touch(server,pos);
+                if(result!=InteractionResult.PASS)return result;
+            }
             if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.LAPIS_BLOCK) || state.is(Blocks.BELL))) {
                 var result = SwanRide.ask(server,pos);
