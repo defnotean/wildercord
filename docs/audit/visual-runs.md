@@ -740,3 +740,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `4f688aca59ccdc06d2bc93f6b11f553676058fde` | other-ending | passed | 163 | `201b1a1e-00a1-4617-b9de-8dfb12dc5648` |
 | `4f688aca59ccdc06d2bc93f6b11f553676058fde` | bowl-film | passed | 449 | `dba71bb2-1655-4b9b-ac9c-95fdc7f41087` |
 | `3f0ee9f911628118c011e2f311eae9dec0a093bf` | bowl-film | passed | 499 | `c44b2492-74b2-4bb7-bf4a-a9d6abe46a4b` |
+| `81275b2739ab3923729bf1fd391b572d3c8ab92e` | clock-foot | passed | 133 | `f23f1a9c-5662-4b8c-ae33-150c3227bc4e` |
+| `81275b2739ab3923729bf1fd391b572d3c8ab92e` | market-carts | passed | 162 | `85500404-a88d-4b83-9e59-c0c570e6e96d` |
+| `81275b2739ab3923729bf1fd391b572d3c8ab92e` | cart-calls | passed | 232 | `9de5c479-76b8-4dd9-8619-9f0158aaf013` |
+| `81275b2739ab3923729bf1fd391b572d3c8ab92e` | harbor-calls | passed | 186 | `92371a8b-a188-4c13-a358-124e5a836e76` |
+| `81275b2739ab3923729bf1fd391b572d3c8ab92e` | boulevard-walk | passed | 234 | `5846b88b-de16-41a4-9dc7-a6e9a78a6f47` |
+| `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | song-crossing | passed | 249 | `1555f397-7570-4e39-aa66-7139c4a9dde5` |
+| `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | clock-foot | passed | 124 | `f7dd22db-dde4-4055-808f-e264e3a88571` |
+| `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | market-carts | passed | 159 | `0e3cd7e3-2953-42d9-9b61-43c40c388f7e` |
+| `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | lantern-register | passed | 102 | `0f8c4f74-01bd-4b35-b7c2-32d5b0b62ab4` |

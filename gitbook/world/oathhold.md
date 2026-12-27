@@ -19,6 +19,19 @@ Open **The Lantern Register** from the welcome message, use `/adventurer registe
 
 The brass roller or **F** opens the fountain instructions. Use `/adventurer register wind` to switch the speed bonus on or off. Backspace or `/adventurer register clear` puts the bird away. You keep the letters and your place in every story.
 
+## The singers at the gates
+
+Follow the paper lamps to a moving company of four. Ask the drummer, the dancer with the twin ribbons, the lantern bearer or the person carrying the great standard. **Answer the chorus** and close the conversation. Step back to watch them meet on the gold. A friend can still talk to one of the performers while the others dance.
+
+They each know a different part of the local story. Ask about the writer, then choose **Send the brass swallow**. It leads you to your next clue. If you’ve finished that story, the bird takes you to the gold desk for your letter. Come back to the performers with the letter and they’ll show you a copy of the reply.
+
+| Road | Near the inner gate | Beyond the bridge | Near the outer gate |
+| --- | --- | --- | --- |
+| Clock, south | Sovereign Sun · Vera | Fire Carp · Nim | Marigold · Iona |
+| Lists, west | Lion of the Lists · Nell | Wheel of Hours · Hedda | Oar of Glass · Ada |
+| Abbey, north | High Bell · Kit | Cloud Garden · Rei | Bell Rope · Hett |
+| Harbor, east | Flying Fish · Perrin | The road ends at the water | — |
+
 ## Ten ways through the city
 
 You can start in any window. To mark one directly, use the word in the last column after `/adventurer register`. For example, `/adventurer register glass` follows the forge story. `/adventurer glass` gives the current clue in chat.
@@ -36,7 +49,15 @@ You can start in any window. To mark one directly, use the word in the last colu
 | The Twenty-Eighth Name | Four lock races and a list of passengers | A two-seat paper swan | `boats` |
 | The Thirteenth Place | Two silk dragons and the abbey’s empty place | A small guardian that rides on your shoulder | `masque` |
 
-## Four walks to try
+## Five walks to try
+
+### Last on the Cart
+
+**Try Pip Crust on Clock Road.** His last pie whistles. Lemon Frost wants to coax her brother down from the bell tower. Arlen Piper wants an instrument for a concert at the Gilded Lantern. You can ask them both before you decide.
+
+Look for the little brass bell on any of the 31 handcarts. Talk with an empty hand to offer help. Crouch to shop. The spare travels with you, even if you leave the city or log out. You can give it back to the seller until you confirm a handover. That choice stays with your character. Visit both neighbours again to hear how things turned out.
+
+Each handover pays **24 XP**. Help one person on a road and any cart on that same road can give you a three-minute benefit once a day. Clock Road offers Speed II, Lists Road offers Haste II, Abbey Road offers Night Vision and Harbor Road offers Dolphin’s Grace. Use `/adventurer carts` to find the nearest unfinished errand on each road and see which benefits are ready. Spares you’re already carrying come first.
 
 ### The Long Table
 
