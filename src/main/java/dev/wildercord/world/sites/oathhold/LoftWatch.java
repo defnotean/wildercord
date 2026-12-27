@@ -161,7 +161,7 @@ public final class LoftWatch {
             status(p);
         }
         if(v==3){
-            say(p,"The organ gives a small cough. Eight white moths spill out of the pipes. Each one knows which street to take.");
+            say(p,"The organ gives a small cough. Eight moths open their wings, one colour for each garden. Each one knows which street to take.");
             p.giveExperiencePoints(160);
             status(p);
         }

@@ -55,21 +55,23 @@ final class LoftLights {
         double age=show==0?512:t-(show>>>9)+1;
         var flower=GardenShade.street(stem);
         int color=flower==null?0xa65cfe:CanalFlower.petal(flower,GardenShade.rain(stem));
-        boolean motion=which>=0 && age>=0 && age<(back>0?25:147);
+        boolean ending=which==3 && back==0 && k==4;
+        boolean motion=which>=0 && age>=0 && age<(back>0?25:ending?265:147);
         int seat=motion?min(which,2):min(k,2);
         double reach=back==0?step(age,0,HOLD):step(back,0,HOLD)*(1-step(age,0,25));
-        double leave=step(age,HOLD+15,HOLD+89);
+        double leave=ending?step(age,183,260):step(age,HOLD+15,HOLD+89);
+        double choir=ending?span(age,HOLD,81,173,234):0;
         double descend=motion?reach*(back>0?1:1-leave):0;
         double trip=motion && back==0 && which<2?leave:0;
         double aim=altar(seat)-9.25+(seat<2?trip*(altar(seat+1)-altar(seat)):0);
         // The leading moth is nearly overhead between movements. Its
         // silhouette falls across the rose window when a pilgrim stops.
         double arc=sin(PI*trip);
-        double h=11.08-descend*6.78+arc*3.47;
+        double h=11.08-descend*6.78+arc*3.47+.741*choir;
         double x=.519*sin(.028*t)+arc*3.08;
-        double z=aim-.741*cos(.021*t)+descend*1.571;
+        double z=aim-.741*cos(.021*t)+descend*1.571-3.152*choir;
         double y=h+.253*cos(.081*t);
-        double size=3.73-.844*descend+.349*sin(t*.018);
+        double size=3.73-.844*descend+.349*sin(t*.018)-.314*choir;
         if((mask&(1<<seat))!=0 && abs(depth-z)<80){
             boolean fine=abs(depth-z)<39;
             glow(d);
@@ -114,13 +116,13 @@ final class LoftLights {
             int id=a.ordinal(),q=SeedBook.state(seeds,a);
             if(!SeedBook.bloom(q))continue;
             double spin=id*PI*.25+t*.024;
-            double flight=k>=4 && which==3 && back==0?span(age,24+id*3,65+id*3,125+id*3,187+id*3):0;
+            double flight=ending?span(age,40+id*3,75+id*3,154+id*3,220+id*3):0;
             double home=-99-id*10;
-            double dest=home+(z+1.61*cos(spin)-home)*flight;
+            double dest=home+(z+.731*cos(spin)-home)*flight;
             if(abs(depth-dest)>37)continue;
             double aX=6.92*(id%2==0?-1:1)+.674*cos(.071*t+id);
             double aY=5.39+.68*sin(.083*t-id);
-            d.push(aX+(x+3.613*cos(spin)-aX)*flight,aY+(y+2.698*sin(spin)-aY)*flight,dest)
+            d.push(aX+(x+4.795*cos(spin)-aX)*flight,aY+(y+3.542*sin(spin)-aY)*flight,dest)
                 .lean(.281*sin(spin)).yaw(.659*cos(.078*t)).scale(.866+.082*cos(spin));
             winged(d,1.968*t+id,CanalFlower.petal(a,SeedBook.wet(q)),.293,false);
             d.pop();

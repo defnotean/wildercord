@@ -23,7 +23,7 @@ public final class EightGardensTest extends HouseOfWingsTest {
         light(2);
         kneel(3,"pipes");
         for(int j=0;j<5;j++){
-            client.waitTicks(7);
+            client.waitTicks(13);
             picture("eight_moths"+j);
         }
         client.waitTicks(157);
