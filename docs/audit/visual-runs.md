@@ -576,3 +576,15 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `fa073e45511ce65502fe7c80bf6103387d7637cc` | scholar-portraits | failed | 55 | `69568f61-328b-459d-a9b8-b72f4a0baae2` |
 | `a07dd13173c292df2fab510f31b9faa67465d764` | scholar-portraits | passed | 91 | `adecf57d-3b6c-4d97-b48d-e5b1594e6e26` |
 | `a07dd13173c292df2fab510f31b9faa67465d764` | scholars-walk | passed | 121 | `81a90b69-cd60-44fc-86a3-d530372920b7` |
+| `a4a5b846c9739254bd1515563abe042e68c20366` | last-passenger | failed | 52 | `e94d39d9-2240-44f6-ad26-0af4cb55751f` |
+| `a4a5b846c9739254bd1515563abe042e68c20366` | whale-at-sea | failed | 53 | `0e478852-1b3d-4f5b-9155-a67cc56c8ed4` |
+| `22540e8536957b51f2f5ad278d5912d2f1e3005a` | last-passenger | passed | 130 | `67017f71-fe4e-4aef-a891-9d273dd01e0c` |
+| `22540e8536957b51f2f5ad278d5912d2f1e3005a` | whale-course | failed | 60 | `a7a19a99-e3d6-40d6-8c08-6c9550d1ed4c` |
+| `22540e8536957b51f2f5ad278d5912d2f1e3005a` | whale-at-sea | passed | 128 | `ef16684f-6f12-4dcf-b4b1-442fd5669ccd` |
+| `95a5efe278302f3c2e708b2e48ca796644b6e04b` | whale-course | passed | 73 | `7741f263-8be3-40dd-9b20-1fee2eb9960e` |
+| `95a5efe278302f3c2e708b2e48ca796644b6e04b` | last-passenger | passed | 130 | `35d9ddf6-7ab6-474e-8d55-29079c0bcb55` |
+| `95a5efe278302f3c2e708b2e48ca796644b6e04b` | whale-at-sea | failed | 53 | `bc4b9aad-04aa-4bf8-8322-559542520e36` |
+| `d810a57937d38932332aa5da5cdec60a4719ca11` | last-light-film | passed | 243 | `4d217ff2-20b1-4598-b34f-512f2edbd38f` |
+| `bfc9ffcc2d11a0b7974a483289e8b6891d82df76` | whale-at-sea | passed | 131 | `48e91b1f-63b6-46d8-8bc8-4f4dc81a5f86` |
+| `bfc9ffcc2d11a0b7974a483289e8b6891d82df76` | scholars-walk | passed | 121 | `d4fd4876-7739-4a2d-a9da-beca5b5b68f3` |
+| `bfc9ffcc2d11a0b7974a483289e8b6891d82df76` | last-passenger | passed | 129 | `70586d28-97a5-4a77-bf0e-bd2c88e6ac38` |
