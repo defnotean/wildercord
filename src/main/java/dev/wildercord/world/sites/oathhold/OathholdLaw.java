@@ -175,6 +175,7 @@ public final class OathholdLaw {
         FirstLaugh.init();
         GreatWheel.init();
         PennyPost.init();
+        LetterRun.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -245,7 +246,11 @@ public final class OathholdLaw {
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
 					(state.is(Blocks.BELL) || state.is(Blocks.LANTERN) &&
 					(server.getMainHandItem().isEmpty() || server.getMainHandItem().is(Items.PAPER)))) {
-				var result = Playbill.visit(server, pos, state);
+                if (state.is(Blocks.LANTERN) && server.getMainHandItem().isEmpty()) {
+                    var flight = LetterRun.ask(server,pos);
+                    if (flight != InteractionResult.PASS) return flight;
+                }
+                var result = Playbill.visit(server, pos, state);
 				if (result != InteractionResult.PASS) return result;
 			}
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && server.getMainHandItem().isEmpty()) {

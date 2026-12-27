@@ -91,6 +91,13 @@ public final class HourCoach extends Entity {
         if(!(level() instanceof ServerLevel level))return;
         long age=now-departure();
         boolean clear=age>=0 && age<ROUND && isVehicle() && GreatWheel.working(level,yard());
+        if(clear && guest()==2 && (age==12 || age==ROUND/2-12 || age==ROUND-92)){
+            var point=position().add(0,1,0);
+            var onlookers=new net.minecraft.world.phys.AABB(yard()).inflate(21,7,21);
+            for(var resident:level.getEntitiesOfClass(OathholdCitizen.class,onlookers)){
+                if(resident.freeForWork())resident.watchBout(point,3);
+            }
+        }
         for(var rider:getPassengers()){
             if(!(rider instanceof ServerPlayer passenger))continue;
             if(clear && passenger.isAlive() && !passenger.isSpectator()

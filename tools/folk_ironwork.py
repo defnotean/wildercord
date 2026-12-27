@@ -91,6 +91,18 @@ def hedda():
     m.arms(a,-1,{.163:hold(-14,44,3,out=9),.354:hold(8,52,3,out=21),.472:hold(52,14,8,out=76),
                  .51:hold(61,18,4,out=82),.676:hold(16,88,9,reach=16,swing=43),.82:hold(14,83,3,reach=19,swing=39)})
     m.soften(a)
+    # When the letter carrier finally goes up, wave both halves of
+    # his ticket. The other hand shades her eyes against the sun.
+    a=m.work(3,'cheer')
+    m.turn(a,'body',{.146:(11,4,-4),.266:(6,16,4),.611:(12,2,-5),.843:(-2,-11,2)})
+    m.turn(a,'head',{.16:(21,-21,5),.389:(23,-8,-7),.69:(19,19,-2),.865:(12,14,7)})
+    m.arms(a,1,{.115:hold(93,44,8,out=32),.216:hold(132,26,7,out=51,roll=18),
+                .307:hold(113,43,-8,out=67,roll=-19),.412:hold(133,28,11,out=39,roll=24),
+                .494:hold(116,49,-4,out=65,roll=-18),.61:hold(136,21,7,out=37,roll=14),
+                .741:hold(104,41,7,out=63,roll=-21),.83:hold(122,45,6,out=37,roll=11)})
+    m.arms(a,-1,{.141:hold(73,93,0,out=28),.342:hold(119,34,1,reach=17,out=25),
+                 .72:hold(117,47,5,reach=17,out=21),.896:hold(42,47,2,out=22)})
+    m.soften(a)
     return p
 
 

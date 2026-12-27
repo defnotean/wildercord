@@ -103,7 +103,7 @@ final class BlackBirds {
         }
     }
 
-    private static void bird(FairPaint d,int i,double lift,double beat){
+    static void bird(FairPaint d,int i,double lift,double beat){
         int coat=i%4==1?SILVER:i%3==0?0xb88356:WHITE;
         d.push(0,.333,0);
         d.box(0,0,0,.369,.353,.573,coat);

@@ -158,6 +158,7 @@
       "dev.wildercord.world.sites.IronPeopleTest",
       "dev.wildercord.world.sites.TwoTicketsJourneyTest",
       "dev.wildercord.world.sites.TwoTicketsQuietTest",
+      "dev.wildercord.world.sites.PostalRouteTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

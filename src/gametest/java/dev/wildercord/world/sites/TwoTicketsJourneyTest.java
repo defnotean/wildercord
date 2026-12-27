@@ -1,6 +1,8 @@
 package dev.wildercord.world.sites;
 
 import dev.wildercord.world.sites.oathhold.*;
+import dev.wildercord.client.oathhold.PostMap;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.GameType;
@@ -98,6 +100,12 @@ public class TwoTicketsJourneyTest extends GreatWheelTest {
         client.waitTicks(21);
         client.runOnClient(mc->{mc.player.setYRot(-90);mc.player.setXRot(-5);});
         picture("ari_sits");
+        server(()->{
+            var near=new net.minecraft.world.phys.AABB(pos(x-21,0,z-21),pos(x+21,8,z+21));
+            var waving=level.getEntitiesOfClass(OathholdCitizen.class,near,m->(m.spectator()&3)==3);
+            check(bell()==!waving.isEmpty(),"waving from the platform "+waving.size());
+            System.out.println("TICKETS "+waving.size()+" waving at Ari");
+        });
         client.waitTicks(127);
         picture("ari_beard");
         client.waitTicks(162);
@@ -126,10 +134,42 @@ public class TwoTicketsJourneyTest extends GreatWheelTest {
             System.out.println("TICKETS "+(bell()?"bell":"quiet")+" XP 325, taps "+tapped(finalBits)+", ending "+finalBits);
         });
     }
+    private void courtesy(){
+        var city=new net.minecraft.core.BlockPos(0,169,0);
+        server(()->{
+            check((LetterRun.stamps(user(),city)&3)==3,"stamp at the kiln and at the wheel");
+            user().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
+            user().setGameMode(GameType.SURVIVAL);
+            var v=net.minecraft.world.phys.Vec3.atBottomCenterOf(LetterRun.door(city,WHEEL));
+            user().teleportTo(level,v.x,v.y,v.z,java.util.Set.of(),180,5,false);
+            var lamp=LetterRun.lamp(city,WHEEL);
+            var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(lamp),Direction.SOUTH,lamp,false);
+            var result=net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(user(),level,
+                net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+            check(result==net.minecraft.world.InteractionResult.SUCCESS,"lamp");
+        });
+        client.waitForScreen(PostMap.class);
+        for(int key:new int[]{InputConstants.KEY_RIGHT,InputConstants.KEY_RETURN}){
+            try{client.getInput().pressKey(key);client.waitTicks(2);}
+            finally{client.getInput().releaseKey(key);}
+            client.waitTicks(4);
+            if(key==InputConstants.KEY_RIGHT){
+                check(client.computeOnClient(mc->mc.gui.screen() instanceof PostMap m && m.selection()==1 && m.payable()),"free ride");
+                picture("ari_pass");
+            }
+        }
+        client.waitTicks(67);
+        server(()->{
+            var goal=net.minecraft.world.phys.Vec3.atBottomCenterOf(LetterRun.door(city,KILNS));
+            check(user().position().distanceTo(goal)<.36,"Ari's fare "+user().position());
+        });
+    }
+
     @Override protected void record(){
         fare();
         lessons();
         lastCar();
+        courtesy();
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var again=save.open()){
