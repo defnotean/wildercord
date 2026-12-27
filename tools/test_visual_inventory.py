@@ -185,7 +185,21 @@ class VisualInventoryTests(unittest.TestCase):
         root = g.ROOT / 'src/main/java/dev/wildercord/world'
         pieces = {p.stem for p in root.rglob('*Piece.java') if 'void postProcess(' in p.read_text(encoding='utf8')}
         designs = re.findall(r'"(\w+Piece)"', (root/'ArchitecturalDetail.java').read_text(encoding='utf8'))
-        self.assertCountEqual(pieces, designs + ['OathholdAnchorPiece','OathholdSectorPiece'])
+        # The school court paints a complete palace and lower campus from
+        # two plans. Verify the renderer, dispatch and each palace builder.
+        from regalia_art import SCHOOLS
+        masters = root / 'sites/masters'
+        court = (masters/'SchoolCourtPiece.java').read_text(encoding='utf8')
+        plan = (masters/'SchoolPlan.java').read_text(encoding='utf8')
+        self.assertIn('SchoolPlan.campus(school)', court)
+        self.assertIn('SchoolPlan.of(school)', court)
+        self.assertIn('SectCampus.build(drawing,name)', plan)
+        schools = []
+        for names, palace in re.findall(r'case (.+?) -> (\w+Palace)\.raise\(', plan):
+            schools.extend(re.findall(r'"(\w+)"', names))
+            self.assertIn('void raise(', (masters/(palace+'.java')).read_text(encoding='utf8'))
+        self.assertCountEqual(schools, SCHOOLS)
+        self.assertCountEqual(pieces, designs + ['OathholdAnchorPiece','OathholdSectorPiece','SchoolCourtPiece'])
         self.assertIn('ArchitecturalDetail.inlay', (root/'sites/oathhold/OathholdCanvas.java').read_text(encoding='utf8'))
 
     def test_inventory_sprites_and_dye_masks(self):
@@ -213,9 +227,25 @@ class VisualInventoryTests(unittest.TestCase):
         defs = {p.stem for p in (g.ASSETS/'items').glob('*.json')}
         self.assertFalse(models - defs, models - defs)
         lang = json.loads((g.ASSETS/'lang/en_us.json').read_text(encoding='utf8'))
-        for source in (g.ROOT/'src/main/java/dev/wildercord/content').glob('SacredPig*.java'):
-            for key in re.findall(r'Component\.translatable\("([^"]+)"',source.read_text(encoding='utf8')):
-                self.assertIn(key,lang)
+        root = g.ROOT / 'src/main/java/dev/wildercord'
+        files = [*(root/'content').glob('SacredPig*.java'), root/'folk/Pella.java']
+        script = '\n'.join(source.read_text(encoding='utf8') for source in files)
+        # Direct translations, plus the actual keys expanded by the
+        # quest's text() and Pella's ask() helpers.
+        keys = set(re.findall(r'Component\.translatable\("([^"]+)"\s*[,)]', script))
+        prefix = 'message.wildercord.sacred_pig.'
+        self.assertIn('Component.translatable("'+prefix+'"+key,args)', script)
+        suffixes = set(re.findall(r'\btext\("([^"]+)"\s*[,)]', script))
+        suffixes.update('ask.' + k for k in re.findall(r'\bask\("([^"]+)"', script))
+        suffixes.update(['twice','work','done','absent'])
+        stages = (root/'content/Buttercup.java').read_text(encoding='utf8')
+        remedies = re.findall(r'[A-Z_]+\("(\w+)",[1-9]\d*\)', stages)
+        self.assertEqual(remedies, ['cold', 'awake', 'standing'])
+        suffixes.update(section+key for key in remedies for section in ('','ask.','bed.'))
+        suffixes.update('progress.'+key for key in remedies[:-1])
+        keys.update(prefix+s for s in suffixes)
+        self.assertFalse(keys-lang.keys(), sorted(keys-lang.keys()))
+        self.assertTrue(all(lang[key].strip() for key in keys))
         for body in ('inventory','armor','offhand','cursor'):
             self.assertIn(body,lang['message.wildercord.sacred_pig.line3'])
         self.assertIn('30 seconds',lang['message.wildercord.sacred_pig.confirm'])
