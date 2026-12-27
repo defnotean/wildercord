@@ -127,10 +127,27 @@ final class Mooring {
         p.along(-10,21,-5,-1,WATERGLASS);
         p.box(-5,19,-4,-5,21,-2,AIR);
         p.put(-9,19,-3,CARTOGRAPHY_TABLE);
-        p.put(-9,20,-3,LANTERN);
+        // Min's chart desk. The cherries took root in the cargo
+        // hatch outside. Rei's kept the first stone in a pot here.
+        p.put(-9,20,-4,LANTERN);
+        p.put(-9,19,-4,BOOKSHELF);
+        p.put(-9,19,-2,CHISELED_BOOKSHELF);
+        p.put(-9,20,-2,POTTED_CHERRY_SAPLING);
+        p.put(-8,19,-5,BOOKSHELF);
+        p.put(-7,19,-5,BARREL);
+        p.put(-6,19,-5,BOOKSHELF);
+        p.put(-8,19,-1,RED);
+        p.put(-7,19,-1,WOOL.orange());
+        p.put(-6,19,-1,WHITE);
+        for(int i=-8;i<=-6;i++){
+            p.put(i,18,-3,WOOL.red());
+            p.put(i,22,-1,BARK);
+            p.put(i,22,-5,BARK);
+            p.put(i,21,-1,i==-7?LINEN:TARTAN);
+        }
         for(int i=0;i<4;i++)p.box(-11,23+i,-7+i,-4,23+i,1-i,i==0?BRASS:PINE);
-        p.lamp(-7,22,-3,1,false);
-        p.put(-7,23,-3,BARK);
+        p.lamp(-7,23,-3,1,false);
+        p.put(-7,24,-3,BARK);
         p.put(0,18,0,SEA_LANTERN);
         p.put(10,19,-3,LODESTONE);
         p.put(11,19,-3,POST);
@@ -140,5 +157,25 @@ final class Mooring {
             p.put(1,19,-4+j,TEAL);
         }
         p.box(0,19,-3,1,19,-2,AIR);
+        p.put(0,19,-7,COMPOSTER);
+        p.post(0,20,-7,24,CHERRY_LOG);
+        p.rib(0,22,-7,-2,24,-8,CHERRY_LOG);
+        p.rib(0,22,-7,2,25,-7,CHERRY_LOG);
+        for(int dx=-3;dx<=3;dx++)for(int dz=-2;dz<=2;dz++){
+            int k=abs(dx)+abs(dz);
+            if(k>4)continue;
+            int h=25+(abs(dx)%3==2?1:0)-abs(dz)/2;
+            p.leaf(dx,h,-7+dz,CHERRY_LEAVES);
+            if((dx+dz)%3==0)p.leaf(dx,h-1,-7+dz,CHERRY_LEAVES);
+            if(k<3)p.leaf(dx,h+1,-7+dz,CHERRY_LEAVES);
+        }
+        for(int j:new int[]{-2,2})p.lamp(j,23,-6,1,false);
+        p.put(-2,24,-6,CHERRY_LOG);
+        p.put(2,24,-6,CHERRY_LOG);
+        p.across(2,19,0,4,BARREL);
+        p.put(3,20,0,LANTERN);
+        p.put(-4,19,-1,CARTOGRAPHY_TABLE);
+        p.put(-4,20,-1,LANTERN);
+        p.put(-4,19,-5,BARREL);
     }
 }

@@ -17,13 +17,14 @@ final class SunReef {
     private SunReef(){}
 
     static void draw(FairPaint d,double t,boolean close,boolean dark){
+        d.lit(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT);
         for(int i=0;i<3;i++){
             double h=t*(i==0?.016:i==1?-.032:.023)+2.313*i;
-            double w=i==0?6.83:8.4,r=i==0?1.95:1.68;
+            double w=i==0?7.782:8.4,r=i==0?2.289:1.68;
             double x=w*sin(h),z=r*cos(h);
             double y=(i==0?20.532:i==1?31.397:18.664)+.259*sin(t*.079+i*7);
             d.push(x,y,z).yaw(atan2(w*cos(h),-r*sin(h))+(i==1?PI:0))
-                .lean(.117*cos(h)).scale(i==0?.868:i==1?.532:.398);
+                .lean(.117*cos(h)).scale(i==0?.977:i==1?.656:.501);
             ray(d,t*1.3+i*25,i==1,close);
             d.pop();
         }
@@ -46,15 +47,24 @@ final class SunReef {
             }
         }
         for(int s:BOTH){
-            d.push(0,16.986,s*7.586).yaw(s<0?PI:0).tip(.138);
-            dial(d,1.454,t,close);
+            d.push(0,17.236,s*7.786).yaw(s<0?PI:0).tip(.138);
+            dial(d,1.764,t,close);
             d.pop();
             for(int u:BOTH){
-                d.push(s*13,6.87,u*7.63).yaw(u<0?PI:0).scale(s*u,1,1);
+                // The arch carries a matched pair of carved gold
+                // rays. Their tails continue the cable of the crown.
+                d.push(u*6.518,19.186,s*8.26).yaw(s<0?PI:0)
+                    .lean(.382*u*s).tip(PI*.418).yaw(-.23).scale(1.097);
+                ray(d,47,true,close);
+                d.pop();
+                d.push(s*12.627,11.856,u*8.765).yaw(u<0?PI:0).scale(.932,1.36,.884);
                 reef(d,0,0,0,1,close);
                 d.push(-1,.15,.72).yaw(.227).scale(-.769,.649,.799);
                 reef(d,0,0,0,2,false);
                 d.pop();
+                d.pop();
+                d.push(s*9.535,8.318,u*7.672).yaw(u<0?PI:0).scale(.536,.853,.618);
+                reef(d,0,0,0,2,false);
                 d.pop();
                 d.push(s*16.932,u<0?46.861:41.85,u*11.03).yaw(s<0?0:PI);
                 burgee(d,t+34*s+11*u,4.231,CARMINE,CANDLE);
@@ -101,7 +111,7 @@ final class SunReef {
     }
 
     static void ray(FairPaint d,double t,boolean gold,boolean close){
-        int back=gold?0xe97413:0x102962,belly=gold?0xffec95:0x8ce4f4;
+        int back=gold?0xfca716:0x1f75ae,belly=gold?0xffe981:0xcffffd;
         double ph=t*(gold?.128:.088);
         int cuts=close?15:9;
         for(int s:BOTH){

@@ -52,6 +52,7 @@ final class HighWater {
             booth(p,s*13,-17,NORTH,COVE,PRISMARINE,SEA_LANTERN,MOSS_BLOCK);
             booth(p,s*18,17,SOUTH,WOOL.pink(),BARREL,PRISMARINE,CRAFTING_TABLE);
             basket(p,s*5,14,true);
+            basket(p,s*4,-14,false);
         }
         tank(p);
         gallery(p);
@@ -64,7 +65,7 @@ final class HighWater {
             int curb=max(h,floor(max(a-1,0))-1);
             for(int z=-6;z<=6;z++){
                 int b=abs(z);
-                p.post(x,h,z,22,WATERGLASS);
+                p.post(x,h,z,22,a>=12?WATERGLASS:GLASS);
                 if(a<=12 && b<6){
                     int high=max(h,curb);
                     p.post(x,high+1,z,21,WATER);
@@ -83,7 +84,7 @@ final class HighWater {
                 }
 
                 int cap=dome(b);
-                p.post(x,28,z,cap,WATERGLASS);
+                p.post(x,28,z,cap,a>=12?WATERGLASS:GLASS);
                 if(a<13 && b<6){
                     int end=min(cap-1,dome(b+1));
                     if(end>=29)p.post(x,29,z,end,WATER);
@@ -132,6 +133,8 @@ final class HighWater {
             p.put(x,22,0,SEA_LANTERN);
             if(x!=0)p.put(x,23,0,x<0?DARK_PRISMARINE:PRISMARINE_BRICKS);
             p.put(x,22,1,CUT_SANDSTONE);
+            p.put(x,22,4,SEA_LANTERN);
+            p.put(x,28,-4,SEA_LANTERN);
             p.put(x,22,-1,MINT);
         }
         p.put(0,23,0,LODESTONE);

@@ -42,7 +42,8 @@ final class Coppersmith {
             boolean rail=edge==0 || c==0 || abs(z)==2;
             if(rail){
                 p.post(x,1,z,3,IRON);
-                p.put(x,2,z,COPPER_ROSE);
+                p.put(x,2,z,edge==0 && z>8?GLASS:COPPER_ROSE);
+                if(z>8 && edge==0)p.put(x,1,z,REEF_GLASS);
                 p.put(x,3,z,BRASS);
                 if(edge==0 && (a+b)%4==0)stanchion(p,x,4,z,POST);
                 else if(c>0 && (a+b)%2==0)p.put(x,4,z,DARK_OAK_FENCE);
@@ -51,6 +52,13 @@ final class Coppersmith {
                 p.post(x,1,z,3,WATER);
             }
         }
+        p.box(-5,1,16,5,1,17,COPPER);
+        p.box(-4,2,16,4,2,16,WHITE);
+        for(int x=-4;x<=4;x++){
+            for(int i=0;i<3;i++)p.stair(x,i+1,18-i,PRISMARINE_BRICK_STAIRS,NORTH);
+            p.post(x,4,15,6,AIR);
+        }
+        for(int x:new int[]{-5,5})stanchion(p,x,2,16,POST);
         // Southern and northern service entries under iron shutters.
         for(int s:SIDES){
             int z=11*s-2;
@@ -141,7 +149,7 @@ final class Coppersmith {
             double top=sqrt(max(0,109-r*r))*.826;
             int h=21+(int)round(top);
             if(r<=10.74){
-                p.post(x,h-1,v,h,abs(x)==abs(z)?BRASS:COPPER);
+                p.post(x,h-2,v,h-1,abs(x)==abs(z)?BRASS:COPPER);
                 if(abs(x)+abs(z)==4)p.put(x,h-1,v,LIT);
             }
         }
@@ -154,7 +162,7 @@ final class Coppersmith {
             mould(a,0,1,1,4,3,4,IRON);
             for(int k:SIDES){
                 stanchion(a,k*3,1,1,IRON);
-                p.lamp(s*3,19,k*6-3,5,false);
+                p.lamp(s*3,24,k*6-3,10,false);
                 p.post(6*s,7,4*k-3,17,IRON);
                 for(int y=8;y<=17;y+=4)p.put(6*s,y,4*k-3,GOLD);
                 p.rib(s*6,17,k*4-3,s*3,21,k*2-3,COPPER_ROSE);

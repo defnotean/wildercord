@@ -65,6 +65,7 @@ final class SilkComet {
     static void draw(FairPaint d,double t,boolean close,boolean dark){
         // The hull stays fixed at the gangway. The rig turns with the wind.
         fish(d,t,close);
+        if(close)hold(d,t);
         for(int s:BOTH){
             for(int j:BOTH){
                 int x=s*9;
@@ -94,6 +95,68 @@ final class SilkComet {
         d.push(10.177,21.534,-3).yaw(-PI*.5);
         DeepBrass.wheel(d,OXIDE,.169*sin(.04*t));
         d.pop();
+    }
+
+
+    private static void hold(FairPaint d,double t){
+        // Out of the wind, an open chart with the route picked out
+        // in chain stitch. The last bend is the island's hook.
+        d.push(-9,21.019,-3).yaw(PI*.5);
+        d.box(0,0,0,1.363,.021,.816,PEARL);
+        for(int s:BOTH){
+            d.push(s*.663,.043,0).tip(PI*.5);
+            turn(d,9,PEARL,-.414,0,-.414,.061,.413,.061,.413,0);
+            d.pop();
+        }
+        for(int k=0;k<9;k++)d.box(-.428+k*.104,.019,.136*sin(1.01*k),.062,.021,.054,RUBY);
+        d.box(-.467,.019,.221,.194,.028,.163,TEAL);
+        d.box(.473,.019,.079,.097,.033,.261,TEAL);
+        d.pop();
+        d.push(-8,21.006,-5).yaw(.173);
+        LaneStock.volume(d,CARMINE,.771);
+        d.pop();
+        for(int s=0;s<3;s++){
+            d.push(-6.207+.188*s,21,-5.024+.126*s).lean(.208-s*.131);
+            LaneStock.paper(d);
+            d.pop();
+        }
+        d.push(-7,21,-5);
+        d.box(0,.134,0,.945,.274,.517,OXIDE);
+        d.box(0,.317,0,.961,.092,.553,RUSSET);
+        d.box(0,.247,.278,.128,.131,.054,GOLD);
+        for(int s:BOTH)d.box(s*.319,.181,0,.062,.382,.577,GOLD);
+        d.pop();
+        d.push(-7,21,-1);
+        d.box(-.386,.108,0,2.154,.212,.856,CARMINE);
+        d.box(.809,.143,0,.774,.284,.846,PEARL);
+        d.box(.026,.15,0,.109,.21,.874,GOLD);
+        d.pop();
+        for(int x=2;x<=4;x+=2){
+            d.push(x,21,.05);
+            LaneStock.basket(d);
+            LaneStock.apples(d,CARMINE);
+            d.pop();
+        }
+        for(int i=0;i<35;i++){
+            double up=(t*.421+i*23)%78/78;
+            double x=sin(1.794*i)*2.616+up*1.064;
+            double z=cos(4.388*i)*2.134-6.865-up*1.872;
+            d.push(x,25.871-5.764*up,z).yaw(.144*t+i).lean(1.235*i+.073*t);
+            d.box(0,0,0,.086,.139,.048,i%2==0?0xffb1c5:0xff758e);
+            d.pop();
+        }
+        for(int j=0;j<11;j++){
+            double x=sin(1.791*j)*2.731,z=-6.965+cos(3.758*j)*1.665;
+            double h=24.746+(j%3)*.231;
+            d.push(x,h,z).lean(.174*sin(t*.094+j));
+            d.line(0,-.32,0,0,1.61,0,.025,OXIDE);
+            for(int s:BOTH){
+                d.line(0,.136,0,s*.148,-.198,0,.014,OXIDE);
+                oval(d,CARMINE,s*.146,-.208,0,.141,.149,.146,7);
+                d.box(s*.129,-.156,.118,.059,.057,.038,PEARL);
+            }
+            d.pop();
+        }
     }
 
     private static void fish(FairPaint d,double t,boolean close){

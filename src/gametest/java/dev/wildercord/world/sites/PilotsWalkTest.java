@@ -42,7 +42,8 @@ public class PilotsWalkTest extends FairWalk {
         shot("fish",1,21,12,0,18,0);
         shot("slopes",-10,13.61,7,-15,18,2);
         shot("mid",1,24.61,4,1,23,0);
-        shot("floorlight",-4,24.61,-1,1,21,2);
+        shot("floorlight",-4,25.61,3,1,21,2);
+        shot("underarch",-1,5,23,1,17,3);
         shot("gold",-1,24.61,3,0,31,0);
         shot("dome",23,39,-31,0,25,0);
         time(16012);
@@ -66,6 +67,8 @@ public class PilotsWalkTest extends FairWalk {
         shot("lock",-21,19,42,0,19,0);
         shot("front",-1,16,36,0,18,1);
         shot("street",1,3.61,23,0,13,2);
+        shot("pool",1,5.61,16,0,6,6);
+        shot("wharf",5,9,22,0,7,3);
         shot("bram",-4,3.61,8,-4,3.15,6);
         shot("east",11,8.61,9,11,10,-3);
         shot("gates",13,8.61,-3,0,12,-3);
@@ -83,6 +86,7 @@ public class PilotsWalkTest extends FairWalk {
                 path.steps(x+4*s,7,z-7);
             }
             path.steps(x,7,z-5);
+            path.steps(x,4,z+15);
             check(at(x,9,z-8).is(LODESTONE),"valve");
         });
     }
@@ -105,6 +109,10 @@ public class PilotsWalkTest extends FairWalk {
         shot("hold",8,20.61,-3,-9,20,-3);
         shot("rudder",6,20.61,-3,10,21,-3);
         shot("cabin",-4,20.61,-3,-9,20,-3);
+        shot("cherries",.814,20.61,-2,.534,23,-6);
+        shot("trunk",-6.061,21.461,-3.146,-7,20.846,-5);
+        shot("maps",-7,21.658,-3,-9,21,-3);
+        shot("light",-6,22.1,1,-6,21,-4);
         shot("screw",17,20,12,14,20,3);
         time(13620);
         shot("dusk",12,33,49,0,28,-2);

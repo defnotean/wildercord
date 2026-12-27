@@ -31,9 +31,9 @@ final class Nautilus {
     private static Vector3f whorl(double u,double v,double scale){
         double r=16.26*exp(-u*.224);
         double a=cos(u),b=sin(u);
-        double depth=6.29-12.31*(1-exp(-1.26*u))+18.16*step(u,.582,9.1);
+        double depth=6.29-10.861*(1-exp(-1.23*u))+15.17*step(u,.89,7.93);
         double lift=1.184*exp(-1.172*u);
-        double w=r*.615*scale;
+        double w=r*(.615+.072*step(u,.8,3.641))*scale;
         double x=w*cos(v);
         double y=w*sin(v)*sin(lift);
         double z=w*sin(v)*cos(lift)*(1+.115*step(u,0,3));
@@ -69,7 +69,16 @@ final class Nautilus {
     }
     private static final Skin FINE=clay(true,false),FAR=clay(false,false),MOUTH=clay(true,true);
     static void draw(FairPaint d,double t,boolean close,boolean dark){
+        // A chamber wall runs between the coils. The tighter turn at
+        // the crown closes against this wall even from the side aisle.
+        oval(d,CRUST,-7.12,29.08,1.31,9.656,8.521,7.842,26);
+        oval(d,0xba381e,-6.811,29.049,6.988,6.285,4.49,3.523,18);
         (close?FINE:FAR).paint(d,false);
+        d.push(-6.849,29.063,11.381);
+        LaneStock.hoop(d,0,0,0,1.041,.396,GOLD);
+        oval(d,OXIDE,0,0,-.026,.884,.894,.415,12);
+        star(d,.716,CANDLE);
+        d.pop();
         MOUTH.paint(d,true);
         var inner=MOUTH.rows[0];
         var lip=FINE.rows[0];
@@ -94,10 +103,10 @@ final class Nautilus {
                     prev=a;
                 }
             }
-            for(int i=0;i<9;i++){
-                double u=1.37+.207*i;
-                var a=whorl(u,1.178,1.037);
-                d.push(a.x,a.y,a.z).yaw(-.64).lean(.109*sin(.044*t+i));
+            for(int i=0;i<6;i++){
+                double u=1.357+.278*i;
+                var a=whorl(u,1.625,.918);
+                d.push(a.x,a.y,a.z).yaw(-.25).scale(.946-i*.037);
                 skylight(d,dark);
                 d.pop();
             }
@@ -129,6 +138,22 @@ final class Nautilus {
             lamp(d,.541,.392,dark);
             d.pop();
         }
+        for(int s:BOTH){
+            d.push(-10+s*4.792,18.487,12.781);
+            d.box(0,-2.426,0,1.391,4.6,.126,TEAL);
+            d.box(0,-4.633,0,1.431,.174,.154,GOLD);
+            for(int j:BOTH){
+                d.box(j*.738,-2.42,0,.104,4.7,.142,GOLD);
+                tassel(d,GOLD,j*.61,-4.774,0,.495,.192*sin(t*.082+j));
+            }
+            d.push(0,-2.472,.114);
+            star(d,.628,CANDLE);
+            d.pop();
+            d.pop();
+        }
+        d.push(-10,19.171,12.812);
+        dial(d,1.354,t,close);
+        d.pop();
         d.push(-15,44.841,-13);
         burgee(d,t+32,7,TEAL,GOLD);
         d.pop();
