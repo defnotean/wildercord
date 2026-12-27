@@ -94,14 +94,14 @@ final class RiverWatch {
                 pitch+=(before.pitch-pitch)*(1-depart);
                 bank+=(before.bank-bank)*(1-depart);
             }else if(leg.step()>0){
-                h+=(.87+.313*sin(t*.115))*(1-depart);
+                h+=(1.322+.313*sin(t*.115))*(1-depart);
                 pitch+=.196*(1-depart);
             }
             s=from+(to-from)*f;
             lane=(leg.step()==0?lane*(1-depart)+1.781*depart:1.781)-.827*lift;
             double up=leg.over()?7.491:min(5.56,1.172+.163*abs(from-to));
             // A short bow by each pole leaves the head clear of the water.
-            h+=up*lift+.87*f+.313*sin(t*.115)*f;
+            h+=up*lift+1.322*f+.313*sin(t*.115)*f;
             pitch+=.894*lift*cos(f*PI)+f*.196;
             bank+=sin(2*PI*f)*.359;
             spray+=.822*abs(sin(2*PI*f));
@@ -396,10 +396,11 @@ final class RiverWatch {
                 for(int i=0;i<4;i++){
                     double a=now*.054+PI*i*.5;
                     double r=pilot?2.174:1.573;
-                    double h=.632+.378*sin(a*1.417+1.71*i)+(wet?-.361:0);
+                    double h=(pilot?-v.y-.457:wet?.319:.866)+.283*sin(a*1.417+1.71*i);
                     d.push(r*sin(a),h,r*cos(a)).yaw(a+PI*.5).tip(-.274*cos(a*1.417+1.71*i))
                         .scale(.851*step(end-now,0,45));
-                    fry(d,i,now-i*5,i==3);
+                    if(pilot)young(d,i,now-i*5,i==3);
+                    else fry(d,i,now-i*5,i==3);
                     for(int j=0;j<4;j++){
                         double z=-.433-j*.212;
                         double w=.061+.035*sin(now*.183-j);

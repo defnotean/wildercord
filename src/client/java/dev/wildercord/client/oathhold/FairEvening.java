@@ -45,6 +45,7 @@ public final class FairEvening {
         GardenView.submit(context,mc,home,MAT);
         LoftLights.submit(context,mc,home,MAT);
         RiverWatch.submit(context,mc,home,MAT);
+        PostVista.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

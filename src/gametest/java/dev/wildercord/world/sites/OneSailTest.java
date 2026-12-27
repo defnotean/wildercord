@@ -139,7 +139,10 @@ public class OneSailTest extends FourBellsTest {
         });
         client.waitTicks(16);
         int last=Towline.post(bend,Towline.length(bend)-1);
-        stand("pair",last>0?39:13.117,3.673,last>0?13.117:39,last>0?28:10,6.36,last>0?10:28);
+        double along=abs(last)==1?25.31:abs(last)==2?19.787:13.117;
+        double reach=abs(last)==3?39:42.223;
+        double target=abs(last)==3?10:along+.659;
+        stand("pair",last>0?reach:along,3.673,last>0?along:reach,last>0?28:target,6.36,last>0?target:28);
     }
     private void ending(){
         stand("warehouse",-9.741,2.653,40.937,-15,2.116,43.17);
@@ -194,7 +197,10 @@ public class OneSailTest extends FourBellsTest {
             check(pet.hasEffect(MobEffects.WATER_BREATHING)==crew(),"loose");
             pet.discard();
         });
-        picture("below");
+        for(int i=0;i<4;i++){
+            picture("below"+i);
+            client.waitTicks(4);
+        }
         server(()->{
             var p=user();
             p.removeAllEffects();

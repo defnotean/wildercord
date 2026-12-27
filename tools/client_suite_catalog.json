@@ -1199,6 +1199,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LeapingRiverTest"]
   },
+  "unposted": {
+    "description": "Carry a letter on each postal street. Meet real clerks, hear both answers, then reopen the world.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.UnpostedTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

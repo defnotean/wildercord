@@ -190,6 +190,7 @@ public final class OathholdLaw {
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();
+        CourierVoice.init();
         LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();

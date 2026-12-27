@@ -654,6 +654,7 @@ public final class OathholdQuests {
             .then(garden)
             .then(LoftWatch.command())
             .then(SailBook.command())
+            .then(CourierVoice.command())
 			.executes(ctx -> {
 				ServerPlayer p = ctx.getSource().getPlayerOrException();
 				AdventurerProfile prof = profile(p);
@@ -667,7 +668,7 @@ public final class OathholdQuests {
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
 						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
-                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nThe Long Table   ·   /adventurer supper boats\nLast on the Cart   ·   /adventurer carts\nReturning Gardens   ·   /adventurer garden\nA House of Wings   ·   /adventurer loft\nOne Sail Up   ·   /adventurer sail\nPennyweight Post   ·   /adventurer city")
+                        + "\nThe Lantern Register   ·   /adventurer register\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nThe Long Table   ·   /adventurer supper boats\nLast on the Cart   ·   /adventurer carts\nReturning Gardens   ·   /adventurer garden\nA House of Wings   ·   /adventurer loft\nOne Sail Up   ·   /adventurer sail\nThe Unposted   ·   /adventurer rounds\nPennyweight Post   ·   /adventurer city")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})

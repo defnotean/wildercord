@@ -190,4 +190,35 @@ class CanalFlowerTest {
             assertTrue(shapes.add(count.point));
         }
     }
+
+    @Test void theMailAndTheTwoWings(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var root=d.pos(1,1,1);
+        var seen=new java.util.HashSet<Long>();
+        for(var f:PostFolk.ALL){
+            count.point=0;count.vertices=0;
+            var h=LampHands.at(f,733.37,-43,1,true,2.78,.29);
+            for(var q:h.joints().values())assertTrue(q.isFinite());
+            h.draw(d,2,223);
+            assertTrue(count.vertices>240 && count.vertices<7200,"mail "+f.job()+" "+count.vertices);
+            assertEquals(root,d.pos(1,1,1));
+            seen.add(count.point);
+        }
+        assertTrue(seen.size()>221);
+        for(var a:PostRoad.ALL)for(int detail=0;detail<3;detail++){
+            count.vertices=0;
+            PostVista.lane(d,a,982+detail,detail,true,true);
+            assertTrue(count.vertices>96 && count.vertices<9800,"lane "+a.kind()+" "+count.vertices);
+            assertEquals(root,d.pos(1,1,1));
+        }
+        for(int i=0;i<=40;i++){
+            long last=count.point;
+            count.vertices=0;
+            BrassWing.bird(d,0x2b6fe2,481+i,i/40.,true,2);
+            assertEquals(root,d.pos(1,1,1));
+            assertNotEquals(last,count.point);
+            assertTrue(count.vertices>1000 && count.vertices<11300,"swift "+count.vertices);
+        }
+    }
 }

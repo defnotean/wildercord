@@ -16,6 +16,7 @@ import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.LoftFolk;
 import dev.wildercord.world.sites.oathhold.Procession;
 import dev.wildercord.world.sites.oathhold.RiverHand;
+import dev.wildercord.world.sites.oathhold.PostFolk;
 import static dev.wildercord.world.sites.oathhold.LoftFolk.Trade.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -86,6 +87,22 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             case MALLET->{x=lead?4.567:2.281;y+=lead?2.52+work*(1.937+3.866*beat):-.897;}
             default->{}
         }
+        if(f instanceof PostFolk clerk){
+            double meet=clerk.sorting(t)*work;
+            if(lead){
+                x+=meet*(2.19-x);
+                z+=meet*(-9.176-z);
+                y+=meet*(19.374+lift+.437*v-y);
+            }
+            if(clerk.job()==PostFolk.Job.BIRD){
+                x=lead?4.426:2.922;
+                y+=lead?1.821+1.476*work:-1.982;
+            }
+            if(clerk.job()==PostFolk.Job.FLAG){
+                x=5.753+2.854*work;
+                y+=s*work*(2.842+3.387*sin(t*.142))+.523;
+            }
+        }
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
     Map<String,Quaternionf> joints(){
@@ -137,10 +154,13 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
-        var street=f instanceof LoftFolk lamp?lamp.street():RiverTools.thread((RiverHand)f);
+        var street=f instanceof LoftFolk lamp?lamp.street():
+            f instanceof PostFolk post?post.road().colour():RiverTools.thread((RiverHand)f);
         int petal=street.petal,ink=tone(petal,116),trim=street.heart;
         double v=work*sin(.266*t+f.id());
         boolean wearing=f instanceof RiverHand watch && RiverTools.show(d,watch,hi,lo,middle,t,s,detail,petal,ink,work,v);
+        if(f instanceof PostFolk post)
+            wearing=PostTools.wear(d,post,hi,lo,middle,t,s,detail,work,breath,lift);
         if(!wearing)switch(f.gesture()){
             case READER,CHOIR -> {
                 d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x)).tip(.728+.044*breath);
