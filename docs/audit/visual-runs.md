@@ -749,3 +749,16 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | clock-foot | passed | 124 | `f7dd22db-dde4-4055-808f-e264e3a88571` |
 | `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | market-carts | passed | 159 | `0e3cd7e3-2953-42d9-9b61-43c40c388f7e` |
 | `ea0cd0dc6eca57ef2ce2b409d97befba442b39f8` | lantern-register | passed | 102 | `0f8c4f74-01bd-4b35-b7c2-32d5b0b62ab4` |
+| `e6e162837adf2dc79da40740097c4b212cc7c257` | clock-foot | passed | 122 | `4d10ce12-7dcf-45fc-9e1c-0a9dcb297b66` |
+| `e6e162837adf2dc79da40740097c4b212cc7c257` | boulevard-walk | passed | 304 | `503f8d17-1760-4c9b-9daa-a355e128e81c` |
+| `e6e162837adf2dc79da40740097c4b212cc7c257` | song-crossing | passed | 247 | `a95dc4f4-ad76-42e3-b762-eaa6e19b71c7` |
+| `e6e162837adf2dc79da40740097c4b212cc7c257` | market-carts | passed | 159 | `cee5097e-54b9-4eb0-94ec-d16e6e350602` |
+| `c10b1f19db4750ac2e6b0798a4782a8c7b74f4e3` | gardens-foot | passed | 169 | `91eda67d-4362-47d9-8038-632a0bf23ff0` |
+| `c10b1f19db4750ac2e6b0798a4782a8c7b74f4e3` | market-reel | passed | 616 | `be4f0000-f00a-4ce7-8cf0-74973cae3c66` |
+| `c10b1f19db4750ac2e6b0798a4782a8c7b74f4e3` | boulevard-walk | passed | 310 | `33973837-5c4e-40b5-9a05-6df3ad53a7f8` |
+| `d42e5651838a580641b0a25c75bf56010a408892` | gardens-foot | passed | 172 | `be7b1932-9a27-439a-b563-71b9f0c34a00` |
+| `d42e5651838a580641b0a25c75bf56010a408892` | returning-gardens | failed | 54 | `fa6614c7-59ac-4f5f-a2e2-e920c573c4f5` |
+| `eecdf39d0efc0de564db71d1c31bea5d22847498` | returning-gardens | passed | 324 | `b8d9e22d-4921-4211-9ecc-3a08f494eece` |
+| `eecdf39d0efc0de564db71d1c31bea5d22847498` | travelling-shade | passed | 205 | `411346ad-f50e-412e-8bc4-5ebfb86dab71` |
+| `eecdf39d0efc0de564db71d1c31bea5d22847498` | owl-road | passed | 187 | `76e033d7-2007-4ac3-a7d6-040b7baf6ab8` |
+| `eecdf39d0efc0de564db71d1c31bea5d22847498` | market-reel | passed | 698 | `eca7744f-3e92-48f4-b2ce-a521f85584b0` |
