@@ -786,3 +786,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | four-bells | passed | 137 | `956f2b8b-95c3-4bb6-812c-69ac4ee424b0` |
 | `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | high-sail | passed | 169 | `df186fd1-8436-4473-b8f0-c9885eaeb576` |
 | `6aee9babf8f0045d67bdc9f3414b7fa0b7850ef6` | river-film | passed | 318 | `d14db29a-5ce4-4710-8f6a-7ce6a228c197` |
+| `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | unposted | passed | 153 | `8677b9a5-0db9-4dbc-a503-456456121a66` |
+| `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | apron-foot | passed | 250 | `f908b906-35cf-4e66-93e1-8011aaae1083` |
+| `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | one-sail | passed | 179 | `6b3c9669-16d6-4623-a735-a79bbaa3961d` |
+| `112928cd1ddfa1f1b4886e22c610e4bd1ddb8c17` | high-sail | passed | 179 | `a692d12c-36ea-4508-8807-b74a3f98ef82` |
