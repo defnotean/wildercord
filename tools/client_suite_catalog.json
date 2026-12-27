@@ -1055,6 +1055,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.GamesFilmTest"]
   },
+  "swan-walk": {
+    "description": "Follow the clock, the two painted crossings, the six swan cars and the twelve platform stairs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SwanWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

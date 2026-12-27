@@ -2,6 +2,9 @@ package dev.wildercord.client.oathhold;
 
 import com.mojang.math.Axis;
 import dev.wildercord.Wildercord;
+import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
+import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.*;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.DawnWitness;
@@ -41,6 +44,37 @@ final class Guests {
                 clip.equals("promise")?"":"unarmed",0,p,ink,
                 LightCoordsUtil.pack(15,12),OverlayTexture.NO_OVERLAY,-1));
         stack.popPose();
+    }
+
+    private static final Archetype[] CAR={FISHMONGER_SAILOR,CLOTHIER_TAILOR,SCHOLAR_SCRIBE,
+        GUILD_RECEPTIONIST,CARPENTER_MASON,NOBLE_PATRON,TOWNSFOLK,BAKER_COOK,ALCHEMIST_HERBALIST};
+    // One worker looks after the front step and two travellers use
+    // the rear bench. Four real seats in the middle are always clear.
+    static void tram(LevelRenderContext c,int car,double t,double phase){
+        for(int i=0;i<3;i++){
+            int j=car*3+i,seed=j*2779+633;
+            var job=i==0?CAR[car%2==0?0:3]:CAR[(j*7+2)%CAR.length];
+            var actor=actor(CityDress.rig(job,seed));
+            var stack=c.poseStack();
+            stack.pushPose();
+            double time=t+53.24*j;
+            if(i==0)stack.translate(-.76,0,3.554);
+            else stack.translate(i==1?-.942:.942,.392,-2.817);
+            double call=span(phase,0,19,64,87);
+            double facing=i==0?180-82*call:i==1?9:-8;
+            RenderCompat.rotateDegrees(stack,Axis.YP,(float)(180+facing));
+            float size=CityDress.height(job,seed)/16;
+            stack.scale(size,size,size);
+            var base=actor.base+(i==0?"idle":i==1?"study":"drink");
+            String motion=i==0?actor.base+"greet":null;
+            int shades=CityDress.palette(seed>>6,seed);
+            String kit=i==0?"unarmed":"bedside";
+            c.submitNodeCollector().order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(actor.coat),(p,ink)->
+                actor.body.resident(base,(float)time/20,motion,(float)phase/61,motion==null?0:(float)call,
+                    (float)sin(time*.046)*14,(float)cos(.06*time)*5,
+                    kit,shades,p,ink,LightCoordsUtil.pack(14,14),OverlayTexture.NO_OVERLAY,-1));
+            stack.popPose();
+        }
     }
 
     // One guest of the expedition. Reuse his clothes and his

@@ -180,6 +180,8 @@ public final class OathholdLaw {
         BlueThread.init();
         FirstRain.init();
         RingCall.init();
+        SwanRide.init();
+        CrossingBook.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
 		Armillary.init();
@@ -204,6 +206,16 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.LAPIS_BLOCK) || state.is(Blocks.BELL))) {
+                var result = SwanRide.ask(server,pos);
+                if (result != InteractionResult.PASS) return result;
+            }
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.LECTERN) || state.is(Blocks.IRON_CHAIN) || state.is(Blocks.LANTERN))) {
+                var result = CrossingBook.touch(server,pos);
+                if (result != InteractionResult.PASS) return result;
+            }
             if (hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.GILDED_BLACKSTONE) || state.is(Blocks.BELL))) {
                 var result = RingCall.touch(server, pos);

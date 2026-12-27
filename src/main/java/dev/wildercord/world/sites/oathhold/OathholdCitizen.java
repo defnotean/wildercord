@@ -75,6 +75,17 @@ public class OathholdCitizen extends WanderingTrader {
 	private static final EntityDataAccessor<Long> CONTEST =
 		SynchedEntityData.defineId(OathholdCitizen.class, EntityDataSerializers.LONG);
 	@Nullable GamesShift games;
+	@Nullable SwanFolk passenger;
+	private @Nullable SwanShift platform;
+	public boolean byTram(){return passenger!=null;}
+	private void duty(@Nullable SwanFolk position){
+		if(platform!=null)goalSelector.removeGoal(platform);
+		passenger=position;platform=null;
+		if(position!=null && position.work()!=SwanFolk.Work.NETS && position.work()!=SwanFolk.Work.TEACHER){
+			platform=new SwanShift(this,position);
+			goalSelector.addGoal(3,platform);
+		}
+	}
 	public long game() { return entityData.get(CONTEST); }
 	public boolean atGames() { return game() != 0; }
 	void pair(long value) { entityData.set(CONTEST,value); }
@@ -198,7 +209,7 @@ public class OathholdCitizen extends WanderingTrader {
 
     String neighbourName(){return givenName;}
     boolean willing(ServerPlayer p){
-        return (errand!=null || witness!=null || games!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
+        return (errand!=null || witness!=null || games!=null || passenger!=null) && (neighbour==null || neighbour.equals(p.getUUID()))
             && (attention==null || games!=null) && pursuitTargetId==null && repairTargetPos==null
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
@@ -327,7 +338,8 @@ public class OathholdCitizen extends WanderingTrader {
 		this.tetherRadius = Math.max(2, tetherRadius);
 		this.hasHome = true;
 		enter(GamesRoad.position(lx,ly,lz,archetype));
-		var title=games==null?null:GamesGuest.title(games.index);
+		duty(SwanFolk.at(lx,ly,lz,archetype));
+		var title=games!=null?GamesGuest.title(games.index):passenger==null?null:passenger.title();
 		if(title!=null){
 			givenName=title;
 			setCustomName(Component.literal(givenName));
@@ -362,7 +374,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
-        if((errand!=null || witness!=null || games!=null) && level() instanceof ServerLevel street)takeNotice(street);
+        if((errand!=null || witness!=null || games!=null || passenger!=null) && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
 			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
@@ -428,8 +440,8 @@ public class OathholdCitizen extends WanderingTrader {
 			return InteractionResult.SUCCESS;
 		}
 
-        if((witness!=null || games!=null) && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
-                || (errand!=null || witness!=null || games!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
+        if((witness!=null || games!=null || passenger!=null) && server.getMainHandItem().isEmpty() && !server.isSecondaryUseActive()
+                || (errand!=null || witness!=null || games!=null || passenger!=null) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
             if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
                 server.sendOverlayMessage(Component.literal(givenName+" is busy. Try again in a moment."));
             return InteractionResult.SUCCESS;
@@ -634,6 +646,7 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putInt("TetherRadius", tetherRadius);
 		output.putBoolean("OathholdTempCrew", temporaryCrew);
 		if (angler != null) angler.save(output);
+		if (passenger != null) output.putInt("SwanStreet",passenger.key());
 		if (games != null) {
 			var address=GamesRoad.PEOPLE.get(games.index);
 			output.putInt("GamesStreet", ((address.lx()+1024)<<12)|((address.lz()+1024)<<1)|(address.ly()-1));
@@ -671,6 +684,7 @@ public class OathholdCitizen extends WanderingTrader {
 		for (var q : FairPitch.ROWS) {
 			if (!q.stage() && q.craft() == role && q.use().name().equals(booth)) window = q.use();
 		}
+		duty(SwanFolk.read(input.getIntOr("SwanStreet",0),role));
 		int gamesPost=input.getIntOr("GamesStreet",0);
 		enter(gamesPost==0?-1:GamesRoad.position((gamesPost>>>12)-1024,(gamesPost&1)+1,((gamesPost>>>1)&2047)-1024,role));
 		bench = OrderSeat.read(input.getIntOr("OrderBench", 0));

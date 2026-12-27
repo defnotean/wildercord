@@ -25,9 +25,10 @@ public final class OathholdOuterLandmarks {
 	}
 
 	private static void buildImperialHarbor(OathholdCanvas c) {
-		if (!c.intersects(483, -290, 954, 290)) return;
+		if (!c.intersects(479, -290, 954, 290)) return;
 
 		EastQuay.place(c);
+		SwanArcade.place(c);
 		HarborPiers.place(c);
 		ImperialFleet.place(c);
 		HarborLights.place(c);

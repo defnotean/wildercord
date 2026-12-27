@@ -384,7 +384,11 @@ public final class OathholdPopulation {
 			}
 		}
 		if (minX<=555 && maxX>=500 && maxZ>=-221 && minZ<=221) {
-			for (var p : QuayFolk.ALL) {
+			if(minX<=500 && maxX>=479 && minZ<=224 && maxZ>=-224){
+			for(var p:SwanFolk.POSTS)
+				if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+		}
+		for (var p : QuayFolk.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
