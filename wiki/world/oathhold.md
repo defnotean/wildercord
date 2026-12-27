@@ -89,6 +89,25 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### One Sail Up
+
+Five families took their washing in when the boats came home. One pilot kept his sail up. Ask a line tender why, or follow the turning of the water with **`/adventurer sail`**.
+
+Talk to a river hand at each of the four bells and offer to follow the fish. On the outside bank, find the low white pearl at the corner of the canal. Stand on the towpath with your main hand empty and touch it. A fish heads towards a flag. Wait for the gold light, then touch the lit glass halfway up the pole. Watch the next flag. Some of the fish double back.
+
+| Bell | Fish | Where to watch |
+|---|---|---|
+| Lead | Tinsnip, with a roof of copper scales | Southeast |
+| Salt | Lacemaker, under five white sails | Southwest |
+| Fire | Ember, with a black edge to each tail | Northwest |
+| Rain | Bluecap, with a backwards star | Northeast |
+
+There's no time limit on a leg. If you leave, use the pearl to start that bend again. The four things you find stay with you. Each bend pays 50 XP once. Bring the black ribbon to **Lota Coil** at the western warehouses near the Bell of Salt.
+
+Your answer earns 200 XP and decides who the fish will help. **Keep the sail high** for 90 seconds of underwater breathing, night vision, swift swimming and Haste II on your own. **Cut it loose** for 55 seconds of breathing, night vision and swift swimming shared with nearby underwater friends, including tame animals. Stay in sight and within ten blocks.
+
+The fish intervene once per day when you have about two seconds of air left. Use `/adventurer sail rest` to let them sleep and `/adventurer sail watch` to call them back to duty.
+
 ### Last on the Cart
 
 **Try Pip Crust on Clock Road.** His last pie whistles. Lemon Frost wants to coax her brother down from the bell tower. Arlen Piper wants an instrument for a concert at the Gilded Lantern. You can ask them both before you decide.
