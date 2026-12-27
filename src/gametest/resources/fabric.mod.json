@@ -178,6 +178,7 @@
       "dev.wildercord.world.sites.FigWalkTest",
       "dev.wildercord.world.sites.NetsTest",
       "dev.wildercord.world.sites.RainfishTest",
+      "dev.wildercord.world.sites.FirstRainJourneyTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

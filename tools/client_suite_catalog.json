@@ -1013,6 +1013,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RainfishTest"]
   },
+  "first-rain": {
+    "description": "Read the chart and ray, pump the bell, fly to Tam and bring a guest home",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FirstRainJourneyTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
