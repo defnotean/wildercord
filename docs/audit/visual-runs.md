@@ -606,3 +606,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `8a49b8b739d159546f6b206bef52aa70a1aba203` | private-vows | passed | 127 | `70bbffdb-0ae2-4811-ad7b-fa01403b791b` |
 | `8a49b8b739d159546f6b206bef52aa70a1aba203` | wedding-film | passed | 235 | `219d47ad-926d-47ea-8af0-c6c80e74cc95` |
 | `8a49b8b739d159546f6b206bef52aa70a1aba203` | drapers-walk | passed | 116 | `9c900006-bdda-44bb-b48c-cae7501905e1` |
+| `d54330ab34d3861d2179a823e3553ae65e917f23` | balcony-row | passed | 241 | `b2e4dcf4-f88b-492e-bd36-d2e56e5c38fa` |
+| `d54330ab34d3861d2179a823e3553ae65e917f23` | seven-streets | passed | 127 | `e6d82d4a-26bf-4bbf-888e-935d1244c3cf` |
+| `d54330ab34d3861d2179a823e3553ae65e917f23` | lane-walk | passed | 150 | `d59cbe3a-333e-49e5-95af-55c0e1933613` |
+| `d54330ab34d3861d2179a823e3553ae65e917f23` | roof-post | passed | 233 | `27e5121b-c88a-475a-9b95-9a2181d928e3` |
