@@ -56,12 +56,18 @@ abstract class ANewDay extends FleetWalk {
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().setSelectedSlot(8);
             p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            for(double radius:new double[]{1.836,1.259,2.628})for(var d:Direction.Plane.HORIZONTAL){
-                var there=m.position().add(d.getStepX()*radius,0,d.getStepZ()*radius);
-                if(!level.noCollision(p,p.getBoundingBox().move(there.subtract(p.position()))))continue;
+            // Clerks can stand on the step behind a reading desk. Look
+            // for a supported, unobstructed approach on either level.
+            for(double dy:new double[]{0,-1,-.5,.5,1})for(double radius:new double[]{1.836,1.259,2.42})
+            for(int dir:new int[]{0,4,8,12,2,6,10,14,1,3,5,7,9,11,13,15}){
+                double angle=dir*Math.PI/8;
+                var there=m.position().add(Math.sin(angle)*radius,dy,-Math.cos(angle)*radius);
+                var box=p.getBoundingBox().move(there.subtract(p.position()));
+                if(!level.noCollision(p,box) || level.noCollision(p,box.move(0,-.15,0)))continue;
                 if(level.getBlockState(BlockPos.containing(there.add(0,-.14,0))).isAir())continue;
-                float yaw=(float)Math.toDegrees(Math.atan2(d.getStepX(),-d.getStepZ()));
-                p.teleportTo(level,there.x,there.y,there.z,Set.<Relative>of(),yaw,12,false);
+                float yaw=(float)Math.toDegrees(angle);
+                float pitch=(float)Math.toDegrees(Math.atan2(dy+.369,radius));
+                p.teleportTo(level,there.x,there.y,there.z,Set.<Relative>of(),yaw,pitch,false);
                 if(!p.hasLineOfSight(m))continue;
                 m.mobInteract(p,InteractionHand.MAIN_HAND);
                 check(FolkTalk.listening(p,m),"ready "+name);

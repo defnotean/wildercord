@@ -94,7 +94,7 @@ public class ScholarsWalkTest extends FairWalk {
         shot("approach",0,3.61,22,0,13,-4);
         shot("ground",2,3.61,10,0,6,0);
         shot("bridge",-3,10.61,-8,-11,12,0);
-        shot("keys",-8,6,16,-3,1,9);
+        shot("keys",6,6,16,1,2,9);
         shot("hall",0,10.61,-6,0,9,12);
         time(17990);
         shot("vespers",6,24,42,0,19,-4);

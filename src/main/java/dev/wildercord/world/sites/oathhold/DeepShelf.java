@@ -119,6 +119,7 @@ final class DeepShelf {
                 p.put(x,5,s*3,GOLD);
                 p.put(x,4,s*3,LIT);
                 p.put(x,1,s*8,BARREL);
+                p.put(x,2,s*8,LANTERN);
             }
             p.box(-2,1,s*5-1,0,1,s*5+1,STRIPPED_OAK_LOG);
             p.put(-1,2,s*5,LECTERN);
