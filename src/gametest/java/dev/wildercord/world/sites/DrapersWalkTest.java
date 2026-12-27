@@ -62,7 +62,7 @@ public class DrapersWalkTest extends FairWalk {
         shot("slice",1,3.61,10,0,3,5);
         shot("table",4,11.61,4,0,11,1);
         shot("icing",0,19.61,3,-4,19,0);
-        shot("pear",-1,27.61,5,-3,28,0);
+        shot("pear",.33,27.61,5,0,28,2);
         time(17200);
         shot("candles",-14,24,35,0,20,0);
         server(()->{
@@ -70,8 +70,8 @@ public class DrapersWalkTest extends FairWalk {
             path.steps(x+9,9,z-3);
             path.steps(x-6,17,z+3);
             path.steps(x+3,25,z-4);
-            path.steps(x-3,25,z+1);
-            check(at(x-3,27,z).is(LODESTONE),"swan");
+            path.steps(x,25,z+3);
+            check(at(x,27,z+2).is(LODESTONE),"swan");
         });
     }
     private void orchard(){

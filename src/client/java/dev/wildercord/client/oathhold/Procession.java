@@ -44,7 +44,7 @@ record Procession(double t,int bits,Vector3f a,Vector3f b){
             }
         }
         if(fair==FairDay.CAKE && (bits&BAKER)!=0){
-            d.push(-3,27.528,0).yaw(t*.026);
+            d.push(0,28.031,2).yaw(t*.026);
             turn(d,18,GOLD,-.024,0,.016,.516,.046,.527,.046,0);
             turn(d,16,CREAM,.049,0,.05,.396,.273,.389,.288,0);
             rim(d,.129,.391,.052,.008,portions(bits,1)>1?OXIDE:portions(bits,0)>1?0xff7c25:GOLD,16);
@@ -98,20 +98,18 @@ record Procession(double t,int bits,Vector3f a,Vector3f b){
         // carries one of the seven letters in place of its writer.
         double up=step(t,365,484);
         if((bits&PRIVATE)!=0 || up>0)for(int j=0;j<7;j++){
-            double angle=j*2*PI/7+up*3.151;
+            double angle=PI*(.943+(j+.5)*1.114/7)+up*(3.151+PI*j/7);
             double r=3.761+1.177*up;
             double x=cos(angle)*r,z=5+sin(angle)*r;
-            double y=14.862+.103*sin(t*.133+j)+up*(4.379+.49*(j%3));
-            d.push(x,y,z).yaw(-angle).lean(.168*sin(t*.19+j));
+            double y=15.619+.196*cos(t*.077+j)+up*(3.673+.52*(j%3));
+            d.push(x,y,z).yaw(-PI*.5-angle).lean(.168*sin(t*.19+j));
             d.box(0,0,0,.398,.218,.043,CREAM);
             d.box(0,.004,.031,.071,.227,.013,BLUE_SILK);
             d.box(0,0,.051,.074,.074,.019,edge);
-            if(up>0){
-                d.line(0,.132,0,0,.361,0,.009,edge);
-                d.push(0,.591,0).scale(.488);
-                Firelight.lantern(d,t+57*j,false);
-                d.pop();
-            }
+            d.line(0,.132,0,0,.361,0,.009,edge);
+            d.push(0,.591,0).scale(.488);
+            Firelight.lantern(d,t+57*j,false);
+            d.pop();
             d.pop();
         }
         for(int j=0;j<56;j++){

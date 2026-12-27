@@ -47,8 +47,8 @@ final class BlossomCake {
         steps(p,9,5);
         steps(p.facade(0,8,0,NORTH),6,5);
         steps(p.facade(0,16,0,SOUTH),3,4);
-        p.put(-3,25,0,CHISELED_QUARTZ_BLOCK);
-        p.put(-3,26,0,LODESTONE);
+        p.put(0,25,2,CHISELED_QUARTZ_BLOCK);
+        p.put(0,26,2,LODESTONE);
     }
 
     private static void steps(Stonework a,int x,int start){

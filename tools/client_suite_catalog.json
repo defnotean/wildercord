@@ -965,6 +965,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PrivateVowsTest"]
   },
+  "wedding-film": {
+    "description": "Record an uninterrupted first dance from the candied peel route and keep the invitations after restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WeddingFilmTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

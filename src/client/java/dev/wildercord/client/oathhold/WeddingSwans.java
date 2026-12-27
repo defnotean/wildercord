@@ -166,8 +166,10 @@ final class WeddingSwans {
             }
             d.pop();
         }
-        d.push(-3,28.58,0);
-        flower(d,.431+.03*sin(t*.074),CORAL,true);
-        d.pop();
+        for(int s:BOTH){
+            d.push(s*.99,27.481,2.031);
+            flower(d,.314+.03*sin(t*.074),CORAL,true);
+            d.pop();
+        }
     }
 }

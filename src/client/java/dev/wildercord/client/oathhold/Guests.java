@@ -37,7 +37,8 @@ final class Guests {
         String base=actor.base+clip;
         String next=action==null?null:actor.base+action;
         c.submitNodeCollector().order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(actor.coat),(p,ink)->
-            actor.body.resident(base,(float)clock,next,(float)gesture,(float)strength,(float)gaze,(float)nod,"",0,p,ink,
+            actor.body.resident(base,(float)clock,next,(float)gesture,(float)strength,(float)gaze,(float)nod,
+                clip.equals("promise")?"":"unarmed",0,p,ink,
                 LightCoordsUtil.pack(15,12),OverlayTexture.NO_OVERLAY,-1));
         stack.popPose();
     }
@@ -50,20 +51,16 @@ final class Guests {
         var hand=performer.body.socket(bride?"grip_right":"grip_left",performer.base+"promise",time,null,0,0);
         return hand.transformPosition(new Vector3f(0,-.287F,-.824F)).mul(-scale,scale,-scale).add(0,13,5);
     }
-    static void invite(LevelRenderContext c,DawnWitness face,double x,double y,double z,double a,double t,boolean fire){
+    static Vector3f invite(LevelRenderContext c,DawnWitness face,double x,double y,double z,double a,double t,boolean fire){
         var who=actor(face.rig());
         double phase=t+face.ordinal()*24.767;
-        double talk=fire?span(t,32,39,108,116)+span(t,144,152,253,263)+span(t,273,285,322,332):0;
-        double greet=fire?t-6:t-37-face.ordinal()%5*4;
-        if(!fire && t>375)greet=t-398-face.ordinal()%7*6;
-        if(fire && t>320)greet=t-325;
-        double wave=span(greet,0,6,25,31);
-        boolean hello=wave>.001;
-        String clip=hello?"greet":talk>0?"talk":"idle";
-        double time=hello?greet/20:phase/20;
-        double weight=hello?wave:talk;
-        double look=fire?sin(phase*.048)*8:cos(phase*.037)*11;
-        submit(c,who,face.scale()/16,x,y,z,a,"idle",phase/20,clip,time,weight,look,
-            3.71*sin(phase*.099)+(fire?3:1));
+        String clip=fire?"supper":"wedding_guest";
+        double look=fire?sin(phase*.048)*4:cos(phase*.037)*11;
+        float scale=face.scale()/16;
+        submit(c,who,scale,x,y,z,a,clip,t/20,null,0,0,look,1.91*sin(phase*.099));
+        if(!fire || t<105 || t>154)return null;
+        var hand=who.body.socket("grip_right",who.base+clip,(float)(t/20),null,0,0);
+        return hand.transformPosition(new Vector3f(-1.044F,1.493F,-2.132F)).mul(scale)
+            .rotateY((float)toRadians(180+a)).add((float)x,(float)y,(float)z);
     }
 }

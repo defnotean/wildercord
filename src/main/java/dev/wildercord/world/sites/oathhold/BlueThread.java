@@ -93,7 +93,7 @@ public final class BlueThread {
         if(y==13 && z==LOOM.z-2 && Math.abs(x-LOOM.x)<=3 && (x-LOOM.x)%3==0 && block.is(net.minecraft.world.level.block.Blocks.LOOM))f=LOOM;
         else if(y==3 && z==SPICE.z+3 && (x==SPICE.x-2 && block.is(PUMPKIN) || x==SPICE.x && block.is(STRIPPED_JUNGLE_LOG)
                 || x==SPICE.x+2 && block.is(HONEYCOMB_BLOCK)))f=SPICE;
-        else if(y==27 && x==CAKE.x-3 && z==CAKE.z && block.is(LODESTONE))f=CAKE;
+        else if(y==27 && x==CAKE.x && z==CAKE.z+2 && block.is(LODESTONE))f=CAKE;
         else if(y==13 && x==ORCHARD.x && z==ORCHARD.z+1 && block.is(LODESTONE))f=ORCHARD;
         else return InteractionResult.PASS;
         var sign=new BlockPos(address.originX()+f.x,address.baseY()+f.markerHeight(),address.originZ()+f.z+f.markerSouth());
@@ -156,7 +156,7 @@ public final class BlueThread {
         if((bits&SCALE)==0)return new Errand(SPICE,"Show Bala the ticket under the Red Elephant.");
         if((bits&BALANCED)==0)return new Errand(SPICE,0,3,3,"Touch the three samples at the scale. Peel 1, cinnamon 2, honey 4. Make seven in at most four scoops. You have "+weight(bits)+".");
         if((bits&BAKER)==0)return new Errand(CAKE,"Take your parcel to June Peel under the two swans.");
-        if((bits&SWANS)==0)return new Errand(CAKE,-3,27,0,"East stairs, then west, then east. Touch the dark stone under the swans with a free hand.");
+        if((bits&SWANS)==0)return new Errand(CAKE,0,27,2,"East stairs, then west, then east. Touch the dark stone under the swans with a free hand.");
         if((bits&TREE)==0)return new Errand(ORCHARD,"Give the names to Ivo at the foot of the tree.");
         if((bits&MARRIED)!=0 && (bits&KEEPSAKE)==0)return new Errand(ORCHARD,"Find Ivo at the foot of the tree for your parcel.");
         return new Errand(ORCHARD,0,13,1,"Up either red stair. Touch the dark stone on the first landing, then step back and watch from the south edge. Ivo can replace a missing lantern.");

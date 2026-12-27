@@ -23,6 +23,7 @@ import static dev.wildercord.world.sites.oathhold.FairDay.*;
 public class SevenStreetsTest extends FairWalk {
     private int state,invited,xp;
     protected boolean quiet(){return false;}
+    protected boolean peel(){return false;}
     @Override protected int fieldOfView(){return 67;}
     @Override protected int delay(boolean first){return first?73:13;}
 
@@ -61,25 +62,28 @@ public class SevenStreetsTest extends FairWalk {
             touch(x-2,3,z+3,Direction.SOUTH);
             check(weight(pages(user()))==1,"peel");
         });
-        shot("one",-.861,4.117,7.228,0,4.611,0);
+        shot("one",-.39,6.337,7.681,0,4.611,0);
         server(()->{
             if(quiet()){
                 for(int j=0;j<3;j++)touch(x,3,z+3,Direction.SOUTH);
             }else{
                 touch(x+2,3,z+3,Direction.SOUTH);
-                touch(x,3,z+3,Direction.SOUTH);
+                if(peel()){
+                    touch(x-2,3,z+3,Direction.SOUTH);
+                    touch(x-2,3,z+3,Direction.SOUTH);
+                }else touch(x,3,z+3,Direction.SOUTH);
             }
-            check(weight(pages(user()))==7 && filling(pages(user())).equals(quiet()?"cinnamon pear":"orange blossom honey"),"balanced");
+            check(weight(pages(user()))==7 && filling(pages(user())).equals(quiet()?"cinnamon pear":peel()?"candied peel":"orange blossom honey"),"balanced");
         });
         has(BALANCED);
-        shot("equal",.614,4.117,7.228,0,4.611,0);
+        shot("equal",.294,6.337,7.681,0,4.611,0);
         square(CAKE);
         shot("shop",1,3.61,11,-4,4,6);
         witness("June","slice",2);
         has(BAKER);
-        server(()->touch(x-3,27,z,Direction.SOUTH));
+        server(()->touch(x,27,z+2,Direction.SOUTH));
         has(SWANS);
-        shot("hidden",-2.377,28.223,1.493,-3,27.924,0);
+        shot("hidden",.721,28.763,3.469,0,28.418,2);
     }
     private void party(){
         square(ORCHARD);
@@ -105,7 +109,7 @@ public class SevenStreetsTest extends FairWalk {
             var p=user();
             check(p.getInventory().countItem(FeastLantern.LAMP)==1 && p.totalExperience==xp+365,"one reward");
             state=pages(p);
-            System.out.println("SEVEN STREETS "+start(p)+" "+filling(state)+" "+edge(state)+" private "+quiet()+" guests "+invited);
+            System.out.println("SEVEN STREETS "+filling(state)+" "+edge(state)+" private "+quiet()+" guests "+invited);
         });
     }
     protected void show(){
@@ -164,7 +168,9 @@ public class SevenStreetsTest extends FairWalk {
         shot("blanket",.24,2.62,27.77,0,2.011,24);
         shot("cup",1.671,2.62,26.013,.271,2.061,23.971);
         shot("guest",.416,2.62,26.241,-.071,2.262,23.561);
-        client.waitTicks(99);
+        client.waitTicks(74);
+        shot("sip",-.421,2.62,26.337,-.169,2.259,23.345);
+        client.waitTicks(18);
         server(()->{
             var p=user();
             check(FeastLantern.album(p)==1,"journey");
@@ -182,7 +188,7 @@ public class SevenStreetsTest extends FairWalk {
         // woman again without rebuilding her shop.
         x=LOOM.x;z=LOOM.z;
         shot("home",0,3.624,13,-4,3,6);
-        loaded(x-4,2,z+6);
+        loaded(x-7,2,z+15);
         client.waitTicks(24);
         witness("Vera","home",2);
     }

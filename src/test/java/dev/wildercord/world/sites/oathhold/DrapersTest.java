@@ -54,7 +54,7 @@ class DrapersTest {
             }
         }
         for(int i=-1;i<=1;i++)assertTrue(FairDay.LOOM.plan().at(i*3,12,-2).is(net.minecraft.world.level.block.Blocks.LOOM));
-        assertTrue(FairDay.CAKE.plan().at(-3,26,0).is(LODESTONE));
+        assertTrue(FairDay.CAKE.plan().at(0,26,2).is(LODESTONE));
         assertTrue(ORCHARD.plan().at(0,12,1).is(LODESTONE));
         assertTrue(SPICE.plan().at(0,2,3).is(STRIPPED_JUNGLE_LOG));
     }

@@ -42,15 +42,19 @@ final class Firelight {
             float size=(float)max(.001,f);
             stack.scale(size,size,size);
             var friend=table.guest();
-            Guests.invite(context,friend.friend,-.16,.029,-.813,9,t,true);
+            var bite=Guests.invite(context,friend.friend,-.16,.029,-.813,9,t,true);
             int food=FOOD[friend.outing.ordinal()%FOOD.length];
             context.submitNodeCollector().order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(MAT),(p,b)->
-                supper(new FairPaint(p,b),t,food));
+                supper(new FairPaint(p,b),t,food,bite));
             stack.popPose();
         }
     }
 
-    private static void supper(FairPaint d,double t,int food){
+    private static void supper(FairPaint d,double t,int food,org.joml.Vector3f bite){
+        if(bite!=null){
+            double r=.107*span(t,105,111,142,153);
+            oval(d,food,bite.x,bite.y,bite.z,r,r*.674,r*.863,9);
+        }
         d.box(0,.013,0,2.811,.026,2.783,WINE);
         d.box(-.004,.031,.019,2.743,.017,2.611,DARK);
         d.box(-.004,.044,.019,2.529,.011,2.447,BLUE);
@@ -137,12 +141,12 @@ final class Firelight {
         // The swan profile is cut out of the gold leaf, including the
         // empty space between the beaks that forms the heart.
         for(int s:SIDES){
-            d.push(0,0,0).scale(s,1,1);
-            oval(d,PEARL,.105,-.114,.367,.093,.066,.032,7);
-            d.push(.157,-.052,.373).lean(.476);
+            d.push(0,0,0);
+            oval(d,PEARL,s*.105,-.114,.367,.093,.066,.032,7);
+            d.push(s*.157,-.052,.373).lean(s*.476);
             oval(d,CANDLE,0,0,0,.042,.128,.026,7);
             d.pop();
-            bend(d,PEARL,.039,.076,-.078,.381,.043,-.031,.397,.091,.034,.403,.117,.091,.401,.098,.146,.391,.056,.161,.383,.019,.127,.392);
+            bend(d,PEARL,.039,s*.076,-.078,.381,s*.043,-.031,.397,s*.091,.034,.403,s*.117,.091,.401,s*.098,.146,.391,s*.056,.161,.383,s*.019,.127,.392);
             d.pop();
             tassel(d,RUBY,s*.092,-.381,0,.392+.036*s,s*.143+sin(.12*t+s)*.124);
         }

@@ -168,6 +168,10 @@ class Person:
             fore.box('skin',x,12.42,-.28,3.45,2.84,3.81)
             fore.box('skin',x-s*1.28,12.84,-1.77,1.29,1.75,1.6)
 
+        if role.startswith('dawn_'):
+            from folk_meal import company
+            company(self)
+
     def bend_knees(self):
         """Keep the original UVs and the resting pose. The boot and shin
         now have separate hinges for a planted lunge or a kneeling guard."""
