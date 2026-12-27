@@ -1139,6 +1139,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LostOarTest"]
   },
+  "masque-walk": {
+    "description": "Measure 36 moving performers, both dragon dances, all ten footlights and the clockwork steps.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MasqueWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

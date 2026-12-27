@@ -127,6 +127,25 @@ public final class FighterRig {
         else if(d<min || d>max)v.mul(Math.clamp(d,min,max)/d);
     }
 
+    /** Direct a hand in model coordinates. Position the root at lift
+     * and rotate the body at its pelvis before placing both palms. */
+    public static void reach(Map<String,Quaternionf> joints,Quaternionf spine,float lift,
+            int side,Vector3f point){
+        var socket=spine.transform(new Vector3f(6.25F*side,9.85F,.12F)).add(0,11.4F+lift,0);
+        var relative=new Vector3f(point).sub(socket);
+        keep(relative,1.45F,8.76F);
+        var elbow=arm(relative,side);
+        String name=side>0?"right":"left";
+        joints.put("arm_"+name,new Quaternionf(spine).conjugate().mul(elbow.upper));
+        joints.put("fore_"+name,new Quaternionf(elbow.upper).conjugate().mul(elbow.lower));
+    }
+
+    /** A stage mark in model coordinates, including the ankle offset. */
+    public static void plant(Map<String,Quaternionf> joints,float lift,int side,
+            float x,float y,float z,float pitch){
+        leg(joints,new Foot(x,y,z,pitch),lift,side,side>0?"right":"left");
+    }
+
     private static Limb arm(Vector3f target,int side){
         return solve(target,new Vector3f(.72F*side,-1,.67F),
             new Vector3f(0,-4.73F,-.12F),new Vector3f(0,-4.05F,-.24F));

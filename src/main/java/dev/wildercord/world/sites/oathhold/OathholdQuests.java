@@ -657,12 +657,15 @@ public final class OathholdQuests {
 							: OathholdLaw.isWanted(p) ? "WANTED (" + OathholdLaw.bountyOf(p) + " Emeralds)" : "Good Standing") + "\n"
 						+ "Active Request: " + prof.activeJob().map(j -> j.jobId() + " (" + j.progress() + "/" + j.needed() + ")").orElse("None")
 						+ TournamentPrizes.status(p) + EarlyBell.status(p) + HighLetters.status(p) + SupperBook.status(p)
-                        + "\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nPennyweight Post   ·   /adventurer city")
+                        + "\nBuy Back the Morning   ·   /adventurer morning\nThe First Laugh   ·   /adventurer kite\nTwo Tickets   ·   /adventurer tickets\nThe Whale That Carried a Street   ·   /adventurer tide\nA Wedding for Seven Streets   ·   /adventurer wedding\nFirst Rain   ·   /adventurer rain\nThirty Knots Short   ·   /adventurer line\nThe Seventh Pane   ·   /adventurer glass\nThe Twenty-Eighth Name   ·   /adventurer boats\nThe Thirteenth Place   ·   /adventurer masque\nPennyweight Post   ·   /adventurer city")
 					.withStyle(ChatFormatting.GOLD));
 				return 1;
 			})
 			.then(literal("city").executes(ctx -> LetterRun.guide(ctx.getSource().getPlayerOrException())))
             .then(literal("tide").executes(ctx -> Sounding.trail(ctx.getSource().getPlayerOrException())))
+            .then(literal("masque")
+                .executes(ctx -> RunningSilk.guide(ctx.getSource().getPlayerOrException()))
+                .then(literal("call").executes(ctx -> RunningSilk.call(ctx.getSource().getPlayerOrException()))))
             .then(literal("boats")
                 .executes(ctx -> PaperFleet.trail(ctx.getSource().getPlayerOrException()))
                 .then(literal("sail").executes(ctx -> PaperLaunch.launch(ctx.getSource().getPlayerOrException()))))

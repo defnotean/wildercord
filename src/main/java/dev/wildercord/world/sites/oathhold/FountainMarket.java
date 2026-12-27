@@ -71,10 +71,7 @@ final class FountainMarket {
                 flambeau(q,19*s,1,t*9);
                 flambeau(q,10*s,1,t*19);
             }
-            for(int x=24;x<=62;x+=19){
-                q.put(x*s,1,0,CHISELED_QUARTZ_BLOCK);
-                q.put(x*s,2,0,LANTERN);
-            }
+            MasqueStreet.flags(q,s);
         }
     }
 

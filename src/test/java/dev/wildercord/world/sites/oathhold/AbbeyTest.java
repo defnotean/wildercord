@@ -24,16 +24,18 @@ class AbbeyTest {
         var p=SovereignAbbey.PLAN;
         var by=OathholdPopulation.sampleAllPlannedCitizens();
         for(var who:AbbeyChapter.ALL)assertTrue(by.contains(who));
-        int n=0,sellers=0;
+        int n=0,sellers=0,singers=0;
         for(var who:by){
             int x=who.lx(),z=who.lz()+604,y=who.ly()-1;
             if(Math.abs(x)>73 || Math.abs(z)>70)continue;
             clear(p,x,y,z);
             var booth=BoatClub.find(who.lx(),who.ly(),who.lz(),who.archetype());
             if(booth!=null && booth.vendor())sellers++;
+            else if(Mummer.seat(x,who.ly(),who.lz(),who.archetype())!=null)singers++;
             else n++;
         }
         assertEquals(75,n);
+        assertEquals(12,singers);
         assertEquals(4,sellers);
         clear(p,0,0,66);
         clear(p,0,0,-54);

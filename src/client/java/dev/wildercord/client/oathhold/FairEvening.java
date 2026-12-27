@@ -18,7 +18,9 @@ public final class FairEvening {
     public static void submit(LevelRenderContext context){
         var mc=Minecraft.getInstance();
         var level=mc.level;
-        if(level==null || level.dimension()!=Level.OVERWORLD || mc.player==null)return;
+        if(level==null || mc.player==null)return;
+        ShoulderDragon.submit(context,mc,MAT);
+        if(level.dimension()!=Level.OVERWORLD)return;
         Firelight.submit(context,mc);
         var play=Playbill.watching(mc.player);
         if(play==null)return;
@@ -32,6 +34,7 @@ public final class FairEvening {
         ChampionsShow.submit(context,mc,home,MAT);
         GlassCourtyard.submit(context,mc,home,MAT);
         FourTides.submit(context,mc,home,MAT);
+        MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;

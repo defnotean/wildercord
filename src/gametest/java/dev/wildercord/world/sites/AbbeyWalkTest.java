@@ -72,7 +72,7 @@ public final class AbbeyWalkTest extends OathholdWalk {
             }
             people++;
         }
-        check(people==75+4,"planned abbey "+people);
+        check(people==75+4+12,"planned abbey "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-77,0,-678),pos(77,55,-530))).size();
         check(n>=people,"residents "+n+" / "+people);
         System.out.println("ABBEY 4 stair flights, 10 bells, 6 books, altar and 42 beds. "+

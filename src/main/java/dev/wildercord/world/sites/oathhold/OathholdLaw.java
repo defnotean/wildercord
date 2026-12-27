@@ -184,6 +184,7 @@ public final class OathholdLaw {
         CrossingBook.init();
         SeventhPane.init();
         PaperFleet.init();
+        RunningSilk.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
 		StarDial.init();
@@ -209,6 +210,11 @@ public final class OathholdLaw {
 			}
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
+            if(hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+                    (state.is(Blocks.REDSTONE_BLOCK) || state.is(Blocks.GOLD_BLOCK) || state.is(Blocks.LAPIS_BLOCK))){
+                var reply=RunningSilk.key(server,pos);
+                if(reply!=InteractionResult.PASS)return reply;
+            }
             if(hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
                     (state.is(Blocks.CHISELED_TUFF_BRICKS) || state.is(Blocks.LODESTONE) || state.is(Blocks.ANVIL) ||
                     state.is(Blocks.CARTOGRAPHY_TABLE) || state.is(Blocks.LAPIS_BLOCK) || state.is(Blocks.CUT_COPPER.waxed().unaffected()))){
