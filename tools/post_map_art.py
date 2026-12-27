@@ -238,7 +238,7 @@ def map_block(x,y):
             a=print_rng.randint(-74,74)
             if abs(a)>6:
                 tree(x+93*j,y+a)
-                tree(x+a,y+93*j)
+                if j<0 or abs(a)>68:tree(x+a,y+93*j)
         for i in (1,-1):
             blossom(x+96*j,y+94*i)
             blossom(x+88*j,y+97*i)
@@ -448,6 +448,22 @@ def pins():
             elif i==3:
                 rect(x-4,y-4,x+4,y+2,None,g)
                 stroke([(x-4,y-4),(x,y-1),(x+4,y-4)],g)
+            elif i==4:
+                disc(x,y-1,3,None,g)
+                stroke([(x-5,y),(x+5,y-2)],g)
+                dot(x+3,y-5,g)
+            elif i==5:
+                for j in (-4,-1,2):
+                    rect(x-4,y+j,x+4,y+j+1,g)
+                    dot(x+(2 if j==-1 else -2),y+j,fill)
+            elif i==6:
+                for s in (-1,1):
+                    disc(x+3*s,y-3,2,g)
+                    disc(x+2*s,y+1,1,g)
+                rect(x,y-3,x,y+4,g)
+            elif i==7:
+                for j in range(-2,3):rect(x+2*j,y-abs(j)*2,x+2*j,y+3,g)
+                stroke([(x-5,y+3),(x+5,y+3)],g)
             else:spark(x,y-1,3,g)
     for j,(c,t) in enumerate(((PAPER,LOW),(WARM,RED),(DARK,BRASS),(POOL,WARM))):
         x=47+j*98;y=355

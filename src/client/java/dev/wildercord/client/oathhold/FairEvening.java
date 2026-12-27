@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 public final class FairEvening {
     private FairEvening(){}
     private static final Identifier MAT=Wildercord.id("textures/entity/aura/haze.png");
-    private static final FairDay[] SHOWS={FairDay.WHEEL,FairDay.ROOKERY,FairDay.KETTLE,FairDay.KILNS};
+    private static final FairDay[] SHOWS=FairDay.values();
 
     public static void submit(LevelRenderContext context){
         var mc=Minecraft.getInstance();
@@ -46,7 +46,11 @@ public final class FairEvening {
                 if(fair==FairDay.WHEEL)ShowWheel.draw(d,t,dist<80*80,dark);
                 else if(fair==FairDay.ROOKERY)BlackBirds.post(d,t,dist<80*80,wash);
                 else if(fair==FairDay.KETTLE)CopperMoth.boil(d,t,dist<80*80,dark);
-                else TeaSmoke.pots(d,t,dist<80*80,dark);
+                else if(fair==FairDay.KILNS)TeaSmoke.pots(d,t,dist<80*80,dark);
+                else if(fair==FairDay.ORRERY)SunWorks.day(d,t,dist<93*93,dark);
+                else if(fair==FairDay.STACKS)ShoreBones.archive(d,t,dist<94*94,dark);
+                else if(fair==FairDay.LILY)LilyBloom.house(d,t,dist<90*90,dark);
+                else if(fair==FairDay.ORGAN)PipeGallery.play(d,t,dist<100*100,dark);
             });
             stack.popPose();
         }

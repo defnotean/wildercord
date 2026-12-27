@@ -20,7 +20,10 @@ class LetterRunTest {
             var lot=f.plan();
             assertTrue(lot.at(-8,lamp.getY()-1,15).is(LANTERN));
             assertTrue(lot.at(-7,door.getY()-2,16).is(SPRUCE_PLANKS));
-            for(int y=1;y<=3;y++)assertNull(lot.at(-7,y,16),f.name);
+            for(int y=1;y<=3;y++){
+                var head=lot.at(-7,y,16);
+                assertTrue(head==null || head.isAir(),f.name);
+            }
             assertEquals(f.ordinal(),inside(lamp.getX(),lamp.getZ()));
             assertEquals(f.ordinal(),nearest(door.getX(),door.getZ()));
             for(var other:FairDay.values()){

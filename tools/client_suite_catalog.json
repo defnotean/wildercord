@@ -899,6 +899,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PostalRouteTest"]
   },
+  "scholars-walk": {
+    "description": "Four public halls with a moving sky, a whale, glass galleries and pipes. Patron routes and roofs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ScholarsWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

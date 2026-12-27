@@ -24,6 +24,10 @@ final class FairGround {
                     r>=9 && r<=15 && abs(sin(6*atan2(z,x)))<.175?POLISHED_GRANITE:MID;
                 case KILNS->min(a,b)<3?POLISHED_DEEPSLATE:(a+b)%9==0?CHISELED_TUFF_BRICKS:TUFF_BRICKS;
                 case KETTLE->a+b==21 || max(a,b)==14?BRICKS:(a+b)%3==0?GRANITE:POLISHED_GRANITE;
+                case ORRERY->(r==8 || r==19)?GOLD:abs(sin(8*atan2(z,x)))<.213?WHITE:r<8?BLUE:PALE;
+                case STACKS->max(a,b)==19 || min(a,b)==11?MINT:a%5==0 || b%4==0?WHITE:PALE;
+                case LILY->r==7 || r==17?MINT:min(a,b)==0?COPPER_ROSE:(x-z)%4==0?CALCITE:PALE;
+                case ORGAN->r==16 || r==8?BRASS:a==b?TEAL:min(a,b)<4?WHITE:PALE;
                 case ROOKERY->min(a,b)==4 || (r==13 || r==18)?PALE:a==b?POLISHED_ANDESITE:ASHLAR;
             };
             if(max(a,b)==20)floor=CHISELED_STONE_BRICKS;
