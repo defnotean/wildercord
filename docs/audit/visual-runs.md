@@ -588,3 +588,14 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `bfc9ffcc2d11a0b7974a483289e8b6891d82df76` | whale-at-sea | passed | 131 | `48e91b1f-63b6-46d8-8bc8-4f4dc81a5f86` |
 | `bfc9ffcc2d11a0b7974a483289e8b6891d82df76` | scholars-walk | passed | 121 | `d4fd4876-7739-4a2d-a9da-beca5b5b68f3` |
 | `bfc9ffcc2d11a0b7974a483289e8b6891d82df76` | last-passenger | passed | 129 | `70586d28-97a5-4a77-bf0e-bd2c88e6ac38` |
+| `01399efd537e82dbb76a8bf3573fa7624d5cfaa5` | drapers-walk | passed | 115 | `05afa395-5213-4633-acbc-89e4d7f68497` |
+| `01399efd537e82dbb76a8bf3573fa7624d5cfaa5` | postal-route | passed | 72 | `62f0834a-62bc-47db-ac33-65851c5bd6da` |
+| `01399efd537e82dbb76a8bf3573fa7624d5cfaa5` | scholars-walk | passed | 120 | `f66adeb9-f200-4930-ae52-341f3f605a3a` |
+| `01399efd537e82dbb76a8bf3573fa7624d5cfaa5` | merchant-walk | passed | 100 | `e88ce86e-1792-48c3-8372-48a52dd9bb85` |
+| `5cf9d5830d423f22821c27267e5281bd61c78870` | draper-portraits | passed | 89 | `18a0f0a8-ed58-40b1-88c4-613f8c35373a` |
+| `5cf9d5830d423f22821c27267e5281bd61c78870` | drapers-walk | passed | 115 | `bc4c0bf0-5910-4c20-8bf5-322b938fac47` |
+| `96d05a239933a27a74d0b263435c9bce361b9cbd` | draper-portraits | passed | 89 | `5e20d0ad-6174-42ba-8d6d-1d880ffdb5c3` |
+| `96d05a239933a27a74d0b263435c9bce361b9cbd` | drapers-walk | passed | 115 | `6899a7da-b40e-42f7-9cbe-6d9527abaa9c` |
+| `96d05a239933a27a74d0b263435c9bce361b9cbd` | balcony-row | passed | 193 | `6ad5435b-76d6-493e-b73c-97ba22a3be6a` |
+| `96d05a239933a27a74d0b263435c9bce361b9cbd` | roof-post | passed | 232 | `4d291752-fc4f-4229-a249-d7d3206354f6` |
+| `96d05a239933a27a74d0b263435c9bce361b9cbd` | lane-walk | passed | 150 | `2fd51088-afd2-44c9-9ae7-3bdef5b9d663` |
