@@ -17,6 +17,7 @@ public final class OathholdOuterWards {
 		FourWays.place(c);
 		FirstLight.place(c);
 		SixHours.place(c);
+		RainGate.place(c);
 	}
 
 	private static void buildUrbanGrid(OathholdCanvas c) {

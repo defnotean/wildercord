@@ -31,6 +31,7 @@ public final class FairEvening {
         RainArches.submit(context,mc,home,MAT);
         ChampionsShow.submit(context,mc,home,MAT);
         GlassCourtyard.submit(context,mc,home,MAT);
+        FourTides.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;

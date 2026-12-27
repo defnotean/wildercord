@@ -1109,6 +1109,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OwlRoadTest"]
   },
+  "four-tides": {
+    "description": "Check four seasonal figureheads, sixteen booths, walking routes, continuous water, headroom and ways out of the canal.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RainGateTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
