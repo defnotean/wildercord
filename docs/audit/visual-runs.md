@@ -636,3 +636,13 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `6d72d14394c51aa0d9ec216a5d84675defc34244` | angler-walk | passed | 109 | `7b67dca6-13b0-4b00-b1e1-4356014d10f0` |
 | `6d72d14394c51aa0d9ec216a5d84675defc34244` | market-break | passed | 127 | `2280a1d2-d2ea-4b27-b1bc-300dee0595ed` |
 | `96015db701d2507ac4812741b5edd533790001b5` | nets | passed | 41 | `2e23e85d-a076-4848-b8f3-1f5b859d0c80` |
+| `15a94121f62acf9b53cd746942ebe85a3753267d` | rainfish | passed | 43 | `fba4f291-2979-41a1-bf51-cff542d93312` |
+| `7ee1598277bbedb85303bb76467d9378f1dc3235` | first-rain | failed | 56 | `1579e949-6207-409a-83cd-3b781c0721dc` |
+| `c4776779444cc78ea0d6131e21eef2e950e201b1` | first-rain | passed | 167 | `23e7d8ba-80a5-4eba-aefd-73886564f5e4` |
+| `c4776779444cc78ea0d6131e21eef2e950e201b1` | rainfish | passed | 42 | `1ef35ce4-b5d2-42ef-8c4b-c630d28c3a27` |
+| `5f403a469d847ab17d60291dc09ff27116583cac` | rain-cutting | failed | 82 | `3b28f5ca-53a0-4627-aa6e-aec422b7f429` |
+| `9d357e7242267e35b4b8790351fc24e5ed7f2b88` | rainfish | passed | 44 | `87716ab7-03e2-4125-a65a-90e077f31c5a` |
+| `9d357e7242267e35b4b8790351fc24e5ed7f2b88` | open-roads | passed | 325 | `9fd18949-8e2b-4301-ae31-c978ac390bec` |
+| `9d357e7242267e35b4b8790351fc24e5ed7f2b88` | rain-cutting | passed | 174 | `2cfc9647-2d0d-4c38-b5c6-9344b51f224f` |
+| `9d357e7242267e35b4b8790351fc24e5ed7f2b88` | lost-berth | passed | 161 | `85b8914b-2101-4665-ba71-9508e62010dd` |
+| `9cd7c15d91ccf50d844d52f053d762773f1eada2` | rainflight-film | passed | 193 | `afb50f98-eacc-4096-8c00-448e42618b4d` |
