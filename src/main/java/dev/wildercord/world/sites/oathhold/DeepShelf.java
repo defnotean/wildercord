@@ -30,9 +30,11 @@ final class DeepShelf {
                 p.box(x-2,2,16*s,x+2,2,16*s,MOSS_BLOCK);
                 for(int j=-2;j<=2;j++)p.leaf(x+j,3,16*s,(j&1)==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
             }
-            p.post(0,1,17*s,3,QUARTZ_PILLAR);
-            p.put(0,3,17*s,BRASS);
-            p.put(0,4,17*s,LIT);
+            for(int x:new int[]{-4,4}){
+                p.post(x,1,17*s,3,QUARTZ_PILLAR);
+                p.put(x,3,17*s,BRASS);
+                p.put(x,4,17*s,LIT);
+            }
         }
     }
 
@@ -45,8 +47,8 @@ final class DeepShelf {
         p.frame(-11,0,-9,11,9,POST);
         p.box(-16,8,-12,16,8,12,edge);
         p.box(-16,9,-12,16,9,12,cloth);
-        p.frame(-16,8,-12,16,12,BRASS);
-        p.frame(-16,0,-12,16,12,BRASS);
+        p.frame(-16,8,-12,16,12,edge);
+        p.frame(-16,0,-12,16,12,cloth);
         for(int j=1;j<=7;j++){
             Block page=j==1 || j==7?END_STONE_BRICKS:j%2==0?BOND:WHITE;
             for(int s:SIDES)p.across(-14,j,11*s,15,page);

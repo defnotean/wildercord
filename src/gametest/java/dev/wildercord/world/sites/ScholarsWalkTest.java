@@ -8,6 +8,8 @@ public class ScholarsWalkTest extends FairWalk {
 
     private void sky(){
         square(ORRERY);
+        shot("face",0,32,36,0,32,0);
+        shot("portal",-4,23,29,0,16,0);
         shot("gallery",-22,43,50,0,30,0);
         shot("tower",29,44,49,0,31,0);
         shot("rise",0,37,54,0,30,0);
@@ -33,7 +35,9 @@ public class ScholarsWalkTest extends FairWalk {
         square(STACKS);
         shot("books",-34,34,41,0,20,0);
         shot("bones",25,35,39,0,23,0);
-        shot("spine",-48,31,19,0,21,0);
+        shot("title",-31,24,21,-4,17,0);
+        shot("volumes",-26,32,35,0,23,0);
+        shot("spine",-35,20,4,-18,15,0);
         shot("head",25,43,12,9,39,0);
         shot("ribs",3,38,17,1,39,0);
         shot("street",-1,3.61,22,0,11,3);
@@ -55,7 +59,9 @@ public class ScholarsWalkTest extends FairWalk {
 
     private void garden(){
         square(LILY);
-        shot("lily",3,31,41,0,21,0);
+        shot("lily",0,24,34,0,22,0);
+        shot("front",-2,30,37,0,23,0);
+        shot("curve",-15,36,29,1,22,0);
         shot("bloom",-24,32,37,0,21,0);
         shot("wings",29,36,32,0,21,0);
         shot("flower",-17,40,21,0,35,0);
@@ -79,6 +85,7 @@ public class ScholarsWalkTest extends FairWalk {
 
     private void music(){
         square(ORGAN);
+        shot("pit",-2,21,33,0,21,-4);
         shot("stage",0,26,44,0,18,-3);
         shot("pipes",-24,28,38,0,19,-4);
         shot("tower",27,33,42,0,22,-3);

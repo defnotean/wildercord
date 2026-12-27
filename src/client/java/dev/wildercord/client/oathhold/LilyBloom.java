@@ -18,7 +18,56 @@ final class LilyBloom {
     private static final int[] TIPS={0x73fff3,0x7adfff,0xf197fe,0x20e1e0,0x65caff};
     private static final int INK=0x191641,SAP=0x348844,THORN=0x265638,NERVE=0xa7c945;
 
+    private static void filigree(FairPaint d,boolean near){
+        int gold=0xffba43,teal=0x0c6466;
+        rim(d,18.147,13.989,.46,.103,gold,64);
+        rim(d,18.491,13.911,.207,.061,CANDLE,64);
+        for(int i=0;i<16;i++){
+            d.push(0,18.296,0).yaw(i*PI/8);
+            for(int j=0;j<8;j++){
+                double a=j*.17,b=a+.17;
+                rod(d,teal,.51,0,13.511*sin(a),13.989*cos(a),0,13.511*sin(b),13.989*cos(b));
+                if(near)rod(d,gold,.168,0,13.775*sin(a),14.194*cos(a),0,13.775*sin(b),14.194*cos(b));
+            }
+            d.push(0,0,14.203).lean(PI/4);
+            d.box(0,0,0,1.597,1.597,.558,gold);
+            d.box(0,0,.293,1.186,1.186,.317,teal);
+            d.box(0,0,.52,.664,.664,.188,CANDLE);
+            d.pop();
+            for(int s:BOTH){
+                bend(d,gold,.167,0,-.441,14.131,1.094*s,-1.991,14.036,2.683*s,-2.728,13.878);
+                if(near){
+                    d.push(1.965*s,-1.686,13.97).tip(PI*.5);
+                    rim(d,0,.622,.157,.064,gold,10);
+                    d.pop();
+                }
+            }
+            d.pop();
+        }
+        for(int s:BOTH){
+            d.push(0,10,14*s);
+            rim(d,0,5.833,.285,.101,gold,28);
+            rim(d,1.045,5.892,.238,.097,CANDLE,28);
+            d.pop();
+            for(int a:BOTH){
+                d.push(14*a,14.078,10*s);
+                rim(d,0,5.901,.342,.093,gold,24);
+                rim(d,1.063,5.938,.245,.088,CANDLE,24);
+                for(int j=0;j<8;j++){
+                    d.push(0,0,0).yaw(j*PI/4);
+                    for(int k=0;k<6;k++){
+                        double u=k*PI/12,v=u+PI/12;
+                        rod(d,gold,.182,0,7.955*sin(u),5.994*cos(u),0,7.955*sin(v),5.994*cos(v));
+                    }
+                    d.pop();
+                }
+                d.pop();
+            }
+        }
+    }
+
     static void house(FairPaint d,double t,boolean near,boolean dark){
+        filigree(d,near);
         d.push(0,32.161,0).lean(.033*sin(t*.027)).tip(.026*sin(t*.019));
         // An outer row of green sepals turns down over the glass.
         for(int j=0;j<6;j++){

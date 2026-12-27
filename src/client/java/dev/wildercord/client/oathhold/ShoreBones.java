@@ -22,7 +22,55 @@ final class ShoreBones {
     private static double out(double x){return .61*sin(.19*x);}
     private static double body(double x){return .349+.78*exp(-pow((x-1.5)/11.2,2));}
 
+    // Gold tooling on three leather spines. Put the page edges just
+    // under the projecting covers and bind each volume individually.
+    private static void gild(FairPaint d,int n,boolean near){
+        int ink=n==1?0x095451:0x171842;
+        d.push(n==1?1:n==0?-1:0,n*9+5,0);
+        for(int s:BOTH){
+            for(int h:BOTH){
+                d.box(0,h*4.115,12.523*s,32,.168,.196,GOLD);
+                if(s>0)d.box(16.523,h*4.115,0,.196,.168,24,GOLD);
+                if(near){
+                    d.box(0,h*3.773,12.541*s,32,.083,.124,CANDLE);
+                    if(s>0)d.box(16.541,h*3.773,0,.124,.083,24,CANDLE);
+                }
+            }
+        }
+        // The curved end of the binding wraps around the stone back.
+        for(int s:BOTH)for(int j=0;j<12;j++){
+            double a=j*PI/12,b=a+PI/12;
+            double x=-15.398-3.548*sin(a),u=-15.398-3.548*sin(b);
+            double y=4.337*cos(a)-.078,v=4.337*cos(b)-.078;
+            beam(d,ink,1.58,.66,x,y,11.881*s,u,v,11.881*s);
+            rod(d,GOLD,.192,x,y,12.549*s,u,v,12.549*s);
+            if(near)rod(d,CANDLE,.149,x+.423,y*.889,12.54*s,u+.423,v*.889,12.54*s);
+        }
+        for(int s:BOTH){
+            for(int i=0;i<15;i++){
+                double y=i*.419-2.94;
+                d.box(15.523,y,s*9.513,.116,.106,3.83,i%4==1?IVORY:TAN);
+            }
+            if(near)for(int j=0;j<5;j++){
+                double y=-2.933+1.457*j;
+                d.push(-15.041,y,12.683*s).lean(.785);
+                d.box(0,0,0,.793,.793,.238,GOLD);
+                d.box(0,0,.136*s,.388,.388,.125,j==n?CANDLE:ink);
+                d.pop();
+            }
+            for(int x:new int[]{-12,13}){
+                d.push(x,4.488,12.691*s).lean(.785);
+                d.box(0,0,0,1.531,1.531,.292,GOLD);
+                d.box(0,0,.136*s,.874,.874,.241,ink);
+                d.box(0,0,.316*s,.479,.479,.171,CANDLE);
+                d.pop();
+            }
+        }
+        d.pop();
+    }
+
     static void archive(FairPaint d,double t,boolean near,boolean dark){
+        for(int j=0;j<3;j++)gild(d,j,near);
         double angle=.17+.046*sin(t*.011),roll=.039*sin(t*.027);
         for(int s:BOTH)for(int side:BOTH){
             var start=d.pos(14*s,46.536,8*side);

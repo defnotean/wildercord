@@ -102,7 +102,8 @@ final class StarLily {
         }
         p.put(0,16,0,SEA_LANTERN);
         for(int i=0;i<4;i++){
-            var a=p.facade(0,5+i*5,0,FACES[i]);
+            // Give the north frond a full arch above the bell walk.
+            var a=p.facade(0,FACES[i]==NORTH?20:5+i*5,0,FACES[i]);
             for(int j=0;j<5;j++){
                 int w=min(j,4-j);
                 a.across(-w,j,j+2,w,MOSS_BLOCK);
@@ -152,6 +153,7 @@ final class StarLily {
                 for(int y:new int[]{1,2,foot-1,foot})p.put(x+a,y,z+b,y==2 || y==foot?TEAL:WHITE);
                 if(foot>10)p.put(x+a,8,z+b,BRASS);
                 if(rib){
+                    if(d>4)p.put(x+a,max(4,foot-2),z+b,SEA_LANTERN);
                     p.put(x+a,foot-1,z+b,GOLD);
                     p.put(x+a,3,z+b,LIT);
                 }

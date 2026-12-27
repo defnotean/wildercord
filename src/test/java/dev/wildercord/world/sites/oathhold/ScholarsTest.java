@@ -34,6 +34,10 @@ class ScholarsTest {
         }
         climb(ORRERY,0,1,20,9,-1,QUARTZ_STAIRS);
         assertTrue(ORRERY.plan().at(0,11,0).is(LODESTONE));
+        for(int x=-8;x<=8;x++)for(int z=-6;z<=-5;z++)for(int y=17;y<=19;y++){
+            var space=LILY.plan().at(x,y,z);
+            assertTrue(space==null || space.isAir(),"lily bridge "+x+" "+y+" "+z+" "+space);
+        }
         assertTrue(LILY.plan().at(0,17,-7).is(LODESTONE));
         assertTrue(ORGAN.plan().at(0,3,0).is(LODESTONE));
     }
