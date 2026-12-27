@@ -49,6 +49,19 @@ class ScholarsTest {
         assertTrue(STACKS.plan().at(0,27,0).is(SEA_LANTERN));
     }
 
+    @Test void leaveAnAisleAtTalsDeskAndReachBothCabinets(){
+        var lot=STACKS.plan();
+        for(int s:new int[]{-1,1}){
+            for(int x=-4;x<=-3;x++)for(int z=5;z<=7;z++)for(int y=1;y<=2;y++)
+                assertNull(lot.at(x,y,s*z),"reader at "+x+" "+z);
+            for(int z=0;z<9;z++)for(int y=28;y<=30;y++){
+                assertNull(lot.at(0,y,s*z));
+                assertTrue(lot.at(0,27,s*z).isSolid());
+            }
+            assertTrue(lot.at(0,29,9*s).is(CHISELED_BOOKSHELF));
+        }
+    }
+
     @Test void raisedKeyPatternLeavesTheWholeFrontRowFree(){
         var lot=ORGAN.plan();
         int accidentals=0;

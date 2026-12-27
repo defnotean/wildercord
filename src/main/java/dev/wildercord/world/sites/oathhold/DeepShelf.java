@@ -126,7 +126,7 @@ final class DeepShelf {
             p.put(0,2,s*5,LANTERN);
             p.put(-2,2,s*5,FLOWER_POT);
             p.stair(1,1,s*5,SPRUCE_STAIRS,EAST);
-            p.stair(-3,1,s*5,SPRUCE_STAIRS,WEST);
+            if(n!=0)p.stair(-3,1,s*5,SPRUCE_STAIRS,WEST);
             p.lamp(0,7,s*5,2,false);
             for(int x:new int[]{-10,10}){
                 p.post(x,1,s*9,7,QUARTZ_PILLAR);
@@ -158,10 +158,42 @@ final class DeepShelf {
         p.box(-15,27,-11,15,27,11,BIRCH_PLANKS);
         p.frame(-15,28,-11,15,11,DIORITE_WALL);
         p.frame(-14,27,-10,14,10,BRASS);
+        // The north and south catalogues stand at the two long points of
+        // an eight-point rose. Keep the aisles between the desks open.
+        for(int x=-10;x<=10;x++)for(int z=-9;z<=9;z++){
+            int a=abs(x),b=abs(z);
+            if(a>=9 || b>=9)continue;
+            int m=max(a,b),n=min(a,b);
+            int r=(int)round(hypot(a,b));
+            boolean tip=m+3*n<=8,spur=m+3*(m-n)<=5;
+            Block bkg=m==8 && n>0?BRASS:r==7 || a==b?TEAL:BLUE;
+            if(m==8 && n==8)bkg=LIT;
+            if(tip || spur)bkg=a>b || a==b?GOLD:WHITE;
+            if(r<=2)bkg=r==2?MINT:BRASS;
+            p.put(x,27,z,bkg);
+        }
         p.put(0,27,0,SEA_LANTERN);
         for(int s:SIDES){
             p.post(0,28,s*9,29,CHISELED_BOOKSHELF);
             p.put(0,30,s*9,LANTERN);
+            for(int t:SIDES){
+                int x=t*7,z=s*4;
+                p.box(x-1,28,z,x+1,28,z,POST);
+                p.put(x+t,29,z,LANTERN);
+                p.put(x,29,z,LECTERN);
+                p.put(x-t,29,z,DECORATED_POT);
+                for(int j:SIDES)p.stair(x,28,z+2*j,DARK_OAK_STAIRS,j>0?SOUTH:NORTH);
+                // Low reference cases behind the working cabinets leave
+                // the raised clue visible from both ends of the rose.
+                for(int i=1;i<=4;i++){
+                    int u=i*t;
+                    p.post(u,28,10*s,i==3?30:29,i==3?OAK:BOOKSHELF);
+                    if(i==3)p.put(u,31,10*s,LANTERN);
+                    else p.put(u,30,10*s,SPRUCE_SLAB);
+                }
+                p.put(4*t,28,9*s,MOSS_BLOCK);
+                p.put(4*t,29,9*s,WHITE_TULIP);
+            }
             for(int x:new int[]{-11,-6,6,11}){
                 p.put(x,28,9*s,MOSS_BLOCK);
                 p.leaf(x,29,9*s,FLOWERING_AZALEA_LEAVES);

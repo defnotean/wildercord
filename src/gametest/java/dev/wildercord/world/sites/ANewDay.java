@@ -56,11 +56,15 @@ abstract class ANewDay extends StreetFilm {
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().setSelectedSlot(8);
             p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            // Clerks can stand on the step behind a reading desk. Look
-            // for a supported, unobstructed approach on either level.
-            for(double dy:new double[]{0,-1,-.5,.5,1})for(double radius:new double[]{1.836,1.259,2.42})
+            // A clerk may be stepping off a chair or halfway through
+            // a jump. Find a floor for the visitor independently of the
+            // clerk's fractional height. Check the actual support as well.
+            double grid=Math.rint(2*m.getY())*.5;
+            for(double floor:new double[]{grid,grid-1,grid-.5,grid+.5,grid+1,grid-1.5,grid-2,m.getY()})
+            for(double radius:new double[]{1.836,1.259,2.42,1.001,2.774})
             for(int dir:new int[]{0,4,8,12,2,6,10,14,1,3,5,7,9,11,13,15}){
                 double angle=dir*Math.PI/8;
+                double dy=floor-m.getY();
                 var there=m.position().add(Math.sin(angle)*radius,dy,-Math.cos(angle)*radius);
                 var box=p.getBoundingBox().move(there.subtract(p.position()));
                 if(!level.noCollision(p,box) || level.noCollision(p,box.move(0,-.15,0)))continue;
