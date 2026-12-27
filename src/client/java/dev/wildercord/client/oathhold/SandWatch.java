@@ -17,6 +17,26 @@ import static java.lang.Math.*;
 final class SandWatch {
     private SandWatch(){}
     private static int lane(int gate){return (gate&1)==1?0:gate==0?1:2;}
+    /** In the stands each gate carries its own circle, borrowing a
+     * live score while that circle is empty. Low on the floor, read
+     * the exchange immediately in front of the spectator. */
+    static Mark board(int gate,Mark[] cards,double x,double y,double z){
+        int field=lane(gate);
+        if(y<8 && abs(x)<11 && abs(z)<26){
+            if((gate&1)!=0)field=z<-7.5?1:z>7.5?2:0;
+            else{
+                int toward=gate==0?-1:1;
+                double along=z*toward;
+                // Allow one block beside a circle for the fighters.
+                field=along>1?lane(gate):along < -16?lane(gate^2):0;
+            }
+        }
+        if(cards[field]!=null)return cards[field];
+        int home=lane(gate);
+        if(cards[home]!=null)return cards[home];
+        if(cards[0]!=null)return cards[0];
+        return cards[1]!=null?cards[1]:cards[2];
+    }
     static void submit(LevelRenderContext c,Minecraft mc,BlockPos origin,Identifier mat){
         var camera=c.levelState().cameraRenderState;
         var mid=origin.offset(SandFighter.X,0,0);
@@ -50,6 +70,7 @@ final class SandWatch {
         var stack=c.poseStack();
         stack.pushPose();
         stack.translate(x-eye.x,y-eye.y,z-eye.z);
+        var scores=new Mark[4];
         for(int i=0;i<4;i++){
             int sx=i==1?-1:i==3?1:0,sz=i==0?-1:i==2?1:0;
             var gate=mid.offset(31*sx,12,31*sz);
@@ -57,8 +78,12 @@ final class SandWatch {
             if(!mc.level.hasChunkAt(marker) || !mc.level.getBlockState(marker).is(Blocks.GOLD_BLOCK)
                     || !camera.cullFrustum.isVisible(new AABB(gate).inflate(11,6,11)))continue;
             gates|=1<<i;
+            var mark=scores[i]=board(i,marks,eye.x-x,eye.y-y,eye.z-z);
             if(!gate.closerToCenterThan(eye,77) || sx*(eye.x-x)+sz*(eye.z-z)>29)continue;
-            var mark=marks[lane(i)];
+            if(mark!=null){
+                String place=switch(mark.bout().lane()){case 1->"North circle";case 2->"South circle";default->"Gold circle";};
+                label(c,mc,0,14.085,-29.936,i*90,place,5.282F,.099F,0xffe8aa);
+            }
             for(int side=0;side<2;side++){
                 int s=side==0?-1:1;
                 String name=mark==null?(side==0?"Red corner":"Blue corner"):mark.bout().side(side).name;
@@ -76,7 +101,7 @@ final class SandWatch {
             for(int i=0;i<3;i++)if((fields&1<<i)!=0)SandPaint.draw(d,marks[i],t,close);
             for(int i=0;i<4;i++)if((arches&1<<i)!=0){
                 d.push(0,0,0).yaw(i*PI*.5);
-                GallerySilk.score(d,marks[lane(i)],t,close);
+                GallerySilk.score(d,scores[i],t,close);
                 d.pop();
             }
             for(int k=0;k<16;k++)if((curtains&1<<k)!=0){

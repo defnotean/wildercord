@@ -79,6 +79,17 @@ final class GallerySilk {
 
     static void score(FairPaint d,Mark mark,double time,boolean fine){
         d.push(0,11.95,-30.75);
+        if(mark!=null){
+            d.box(0,2.121,.226,6.168,1.416,.681,GOLD);
+            d.box(0,2.121,.469,5.968,1.215,.453,MIDNIGHT);
+            for(int s:SIDE){
+                d.box(s*2.376,1.411,0,.273,.688,.34,COPPER);
+                d.push(3.072*s,2.12,.284).lean(PI/4);
+                d.box(0,0,.142,.812,.812,.252,GOLD);
+                d.box(0,0,.271,.524,.524,.266,JADE);
+                d.pop();
+            }
+        }
         d.box(0,0,0,13.38,2.754,.74,OXIDE);
         d.box(0,.044,.116,13.48,2.526,.831,GOLD);
         d.box(0,.069,.283,13.262,2.34,.602,MIDNIGHT);
