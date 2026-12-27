@@ -611,3 +611,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d54330ab34d3861d2179a823e3553ae65e917f23` | lane-walk | passed | 150 | `d59cbe3a-333e-49e5-95af-55c0e1933613` |
 | `d54330ab34d3861d2179a823e3553ae65e917f23` | roof-post | passed | 233 | `27e5121b-c88a-475a-9b95-9a2181d928e3` |
 | `e068edc53676a83ef9ca21e9af880a392742ca93` | balcony-row | passed | 249 | `1c4e900c-e921-4317-8568-5fbabb3ace75` |
+| `9d109050d42c0e205d670541ff01d38d5ce4c185` | pilots-walk | passed | 125 | `c59ffe16-8ada-4555-9cb2-3ce333a3c6b7` |
+| `ba272ca99d340e8ff7d7c99bc317600c47216be3` | pilots-walk | passed | 132 | `7f78768d-de37-4d72-ab29-313e66ce1cf9` |
+| `ba272ca99d340e8ff7d7c99bc317600c47216be3` | balcony-row | passed | 329 | `449b7636-f20d-49e5-a06b-43f623ffade1` |
+| `ba272ca99d340e8ff7d7c99bc317600c47216be3` | postal-route | passed | 73 | `46cf0e0a-d3ef-40c2-b5ca-0607c7b219c3` |
