@@ -40,6 +40,10 @@ final class WardStreets {
             :(b.north()?Theme.IRONWORKS_NW:Theme.MERCHANTS_SW);
     }
     static CivicPlan yard(WardPlan b){
+        if(b.layout()==WardPlan.Layout.COMMON){
+            var fair=FairDay.at(b.cx(),b.cz());
+            if(fair!=null)return fair.plan();
+        }
         return new Terrace(b.layout(),theme(b),b.layout()==WardPlan.Layout.HOUSE?b.front():1,
             (b.roll()/3)%3).plan();
     }
@@ -69,6 +73,11 @@ final class WardStreets {
     static void build(OathholdCanvas c,WardPlan b){
         PAVING.place(c,b.cx(),1,b.cz());
         yard(b).place(c,b.cx(),1,b.cz());
+        if(b.layout()==WardPlan.Layout.COMMON){
+            var fair=FairDay.at(b.cx(),b.cz());
+            if(fair!=null)fair.book(c);
+            return;
+        }
         if(b.layout()==WardPlan.Layout.HOUSE){
             int x=b.left(),z=b.back(),r=b.mainWidth()-1;
             // Both of MissToasted's full-size houses keep their original

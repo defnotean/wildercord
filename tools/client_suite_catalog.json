@@ -863,6 +863,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FirstLaughTest"]
   },
+  "iron-fair": {
+    "description": "Walk from the streets of the Ironworks to all four landmarks, their residents, books, galleries and stairs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.IronFairTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
