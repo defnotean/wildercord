@@ -81,7 +81,10 @@ final class BlackBirds {
             for(int s:BOTH){
                 // Small brass foot rings and waist-height cups beside
                 // the public landing, visible without climbing a roof.
-                d.push(3*s,2.003,9.054).yaw(.89*s);
+                d.push(4*s,3.003,10).yaw(.876*s);
+                CopperMoth.bowl(d,t,true,false);
+                d.pop();
+                d.push(3*s,3.003,10.037).yaw(-.46*s);
                 Pigeon.perch(d,s<0?2:4,t,.29,-s*.541,-1,false,false);
                 d.pop();
             }

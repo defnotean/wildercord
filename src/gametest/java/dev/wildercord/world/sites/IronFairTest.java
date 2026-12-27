@@ -7,7 +7,7 @@ public class IronFairTest extends FairWalk {
     @Override protected int fieldOfView(){return 66;}
     private void wheel(){
         square(WHEEL);
-        shot("frame",.6,26,45,0,21,0);
+        shot("frame",-6,31,42,0,20,0);
         shot("ride",-24,18,29,0,19,0);
         shot("time",0,3.9,23,0,16,0);
         shot("counter",7,3.58,10,13,4,13);
@@ -31,7 +31,7 @@ public class IronFairTest extends FairWalk {
         shot("sisters",32,37,36,0,22,0);
         shot("low",3,4,22,1,13,0);
         shot("wares",3.246,4.988,15.839,4.928,4.173,13.924);
-        shot("chimneys",-22,40,44,0,26,0);
+        shot("chimneys",-25,42,49,0,28,0);
         shot("fire",1,4.581,10,0,4,4);
         shot("up",0,10.88,9,8,11,9);
         shot("lift",6,5,17,0,6,12);
@@ -51,7 +51,7 @@ public class IronFairTest extends FairWalk {
     private void tea(){
         square(KETTLE);
         shot("pour",0,30,41,0,19,0);
-        shot("pot",-21,34,31,0,20,0);
+        shot("pot",-23,34,35,0,21,0);
         shot("moth",1,8,23,0,16,9);
         shot("gather",13,4.197,21,11,5,13);
         shot("steps",-15,4.487,10,-15,8,2);
@@ -62,7 +62,7 @@ public class IronFairTest extends FairWalk {
         shot("cups",-8,12.37,1,2,12,-3);
         shot("roof",4,14,2,-2,24,0);
         time(17500);
-        shot("late",-21,30,29,0,17,0);
+        shot("late",-26,34,32,0,20,0);
         server(()->{
             var path=walk();
             path.steps(x,1,z+4);
@@ -74,12 +74,14 @@ public class IronFairTest extends FairWalk {
     }
     private void pigeons(){
         square(ROOKERY);
-        shot("spire",1,44,54,0,32,0);
-        shot("carrier",-24,27,31,-2,21,0);
+        shot("spire",-8,43,55,0,33,0);
+        shot("carrier",-27,39,46,0,30,0);
+        shot("tower",-39,42,38,0,32,0);
+        shot("roof",25,52,47,0,32,0);
         shot("lane",3,6,22,0,17,0);
         shot("bell",1,28,18,0,29,0);
         shot("flutter",-13,26,23,-8,28,12);
-        shot("birds",2.043,2.77,11.081,3,2.42,9);
+        shot("birds",2.643,3.83,11.714,3.43,3.35,10);
         shot("boxes",-10.27,20.76,16.27,-11,19.438,12);
         shot("houses",-7,21,19,-11,19,11);
         shot("post",-1,3.618,1,-6,3,-2);

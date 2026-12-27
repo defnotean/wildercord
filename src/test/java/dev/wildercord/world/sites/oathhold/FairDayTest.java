@@ -30,6 +30,7 @@ class FairDayTest {
             assertTrue(books.add(fair.title) && fair.title.length()<=32);
             assertTrue(corners.add(fair.name) && styles.add(fair.plan()));
             for(var page:fair.pages)assertTrue(page.length()<=214,page);
+            assertTrue(fair.plan().at(0,fair.markerHeight()-1,fair.markerSouth()).is(fair.markerBlock()),fair.name);
             int[] b=fair.plan().bounds();
             assertTrue(b[0]>=-21 && b[1]>=-21 && b[2]<=21 && b[3]<=21);
             for(int x:new int[]{-4,4})for(int z:new int[]{-6,6})for(int h=1;h<=3;h++){
@@ -41,6 +42,10 @@ class FairDayTest {
 
     @Test void aClearWayAroundTheLetterDesks(){
         var p=FairDay.ROOKERY.plan();
+        for(int x:new int[]{-4,-3,3,4}){
+            assertTrue(p.at(x,2,10).isSolid());
+            assertNull(p.at(x,3,10));
+        }
         for(int z=-5;z<=5;z++){
             assertTrue(p.at(1,10,z)!=null && p.at(1,10,z).isSolid());
             for(int y=11;y<=13;y++){

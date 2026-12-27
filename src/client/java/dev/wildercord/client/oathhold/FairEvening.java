@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 public final class FairEvening {
@@ -29,10 +28,8 @@ public final class FairEvening {
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;
             double dist=eye.distanceToSqr(x,y+20,z);
             if(dist>195*195 || !camera.cullFrustum.isVisible(new AABB(x-22,y,z-22,x+22,y+69,z+22)))continue;
-            int height=switch(fair){case ROOKERY->37;case KETTLE->14;case KILNS->19;default->23;};
-            var marker=home.offset(fair.x,height,fair.z);
-            var expected=switch(fair){case KILNS->Blocks.BRICKS;case KETTLE->Blocks.OCHRE_FROGLIGHT;default->Blocks.SEA_LANTERN;};
-            if(!level.hasChunkAt(marker) || !level.getBlockState(marker).is(expected))continue;
+            var marker=home.offset(fair.x,fair.markerHeight(),fair.z+fair.markerSouth());
+            if(!level.hasChunkAt(marker) || !level.getBlockState(marker).is(fair.markerBlock()))continue;
             boolean dark=Playbill.night(level.getOverworldClockTime());
             double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             var stack=context.poseStack();

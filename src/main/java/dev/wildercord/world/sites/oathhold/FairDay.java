@@ -45,6 +45,20 @@ public enum FairDay {
         for(var f:ALL)if(x==f.x && z==f.z)return f;
         return null;
     }
+    /** A physical check on both sides of the connection. A distant
+     * chunk or an older version of a square gets no floating scenery. */
+    public int markerHeight(){return switch(this){
+        case WHEEL->23;
+        case KILNS->4;
+        case KETTLE->14;
+        case ROOKERY->37;
+    };}
+    public int markerSouth(){return this==KILNS?5:0;}
+    public net.minecraft.world.level.block.Block markerBlock(){return switch(this){
+        case KILNS,KETTLE->net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT;
+        default->net.minecraft.world.level.block.Blocks.SEA_LANTERN;
+    };}
+
     CivicPlan plan(){return PLANS.computeIfAbsent(this,q->new CivicPlan(q::build,true));}
     void book(OathholdCanvas c){c.lecternBook(x-7,2,z+15,SOUTH,title,author,pages);}
 

@@ -19,6 +19,9 @@ abstract class FairWalk extends ANewDay {
         shot("arrive",0,32,43,0,16,0);
         loaded(x-7,2,z+15);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,60);
+        var sign=new net.minecraft.core.BlockPos(x,169+f.markerHeight(),z+f.markerSouth());
+        server(()->check(level.getBlockState(sign).is(f.markerBlock()),"Missing "+f+" sign at "+sign+" "+level.getBlockState(sign)));
+        client.waitFor(mc->mc.level.getBlockState(sign).is(f.markerBlock()),60);
         time(2350);
     }
     protected void shot(String name,double a,double h,double b,double u,double v,double w){
