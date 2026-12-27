@@ -175,6 +175,7 @@
       "dev.wildercord.world.sites.PilotFilmTest",
       "dev.wildercord.world.sites.PilotPortraitsTest",
       "dev.wildercord.world.sites.MarketBreakTest",
+      "dev.wildercord.world.sites.FigWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

@@ -238,7 +238,16 @@ public enum DawnWitness {
         "We were once so late with a delivery of cherries that one took root in the hold. First fruit I ever ate off the branch was six hundred feet above the city.",
         "Who taught you to fly?",
         "A man who'd never been off his island. A little to the left, a little to the right. I could see his white hat out in the sun. My eyes filled up when I got her down.",
-        "The gangway starts to the left of the reading stand. Go up both flights, then on board. You'll find the wheel at the head of the ship.",-4);
+        "The gangway starts to the left of the reading stand. Go up both flights, then on board. You'll find the wheel at the head of the ship.",-4),
+    TAM(FigIsland.KEEPER_X,FigIsland.DECK+1,FigIsland.KEEPER_Z,PRIEST_CLERIC,
+        "Tam Vale","Fig keeper","The Rain Garden",
+        "Here, lean over the water. See those little silver clouds? Half of them are fish.",
+        "Still got my hat. Still got the tree. And I've got somebody to come and sit by the pond with me.",
+        "Is the whole island yours?",
+        "Talla liked to say we belonged to it, like the wind and the bees. When she died, I looked after the bees. For some time they were the only ones who knew.",
+        "What do you do when winter comes?",
+        "I write to the children down in the city. They send up questions. This year a little fellow sent me a feather and asked what sort of bird I'd be.",
+        "Down the hill from the big tree you'll see a flat stone. Talla used to sit there to take her shoes off. Rest your hand on it.",-4);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -253,7 +262,7 @@ public enum DawnWitness {
             case HEDDA->.89F;case ERI->.929F;case OMMI->.86F;case ARI->.974F;
             case SOREL->.889F;case TAL->.971F;case ASTER->.851F;case PERRIN->1.023F;
             case VERA->.921F;case BALA->.986F;case JUNE->.869F;case IVO->.937F;
-            case MIN->.912F;case OSA->.951F;case BRAM->.938F;case REI->1.013F;
+            case MIN->.912F;case OSA->.951F;case BRAM->.938F;case REI->1.013F;case TAM->.895F;
         };
     }
     public float seconds(){
@@ -264,7 +273,7 @@ public enum DawnWitness {
             case HEDDA->5.947F;case ERI->6.341F;case OMMI->5.287F;case ARI->7.188F;
             case SOREL->7.332F;case TAL->5.671F;case ASTER->6.837F;case PERRIN->5.214F;
             case VERA->6.732F;case BALA->7.167F;case JUNE->5.437F;case IVO->6.912F;
-            case MIN->7.171F;case OSA->5.864F;case BRAM->6.383F;case REI->5.587F;
+            case MIN->7.171F;case OSA->5.864F;case BRAM->6.383F;case REI->5.587F;case TAM->7.416F;
         };
     }
     final int x,y,z;

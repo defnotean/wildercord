@@ -18,8 +18,8 @@ final class DeepBrass {
 
     static void draw(FairPaint d,double t,boolean close,boolean dark){
         d.push(0,0,-3);
-        turn(d,48,EDGE,3.862,10.589,4.618,11.824,6.072,11.729,6.772,11.412,7.013,10.834);
-        for(double y:new double[]{4.318,6.134,22.938})
+        turn(d,48,EDGE,5.118,10.589,5.599,11.824,6.328,11.729,6.856,11.412,7.013,10.834);
+        for(double y:new double[]{5.419,6.393,22.938})
             rim(d,y,y>21?11.523:11.941,.632,.153,GOLD,48);
         plates(d,close);
         turn(d,48,HOT_COPPER,22.256,11.617,24.847,10.86,27.764,8.616,29.72,6.058,30.553,3.399,31.023,0);

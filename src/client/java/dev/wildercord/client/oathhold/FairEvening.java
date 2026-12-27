@@ -25,6 +25,7 @@ public final class FairEvening {
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var home=play.origin();
+        IslandWind.submit(context,mc,home,MAT);
         var tide=TideShow.of(mc.player);
         for(var fair:SHOWS){
             double x=home.getX()+fair.x+.5,y=home.getY(),z=home.getZ()+fair.z+.5;

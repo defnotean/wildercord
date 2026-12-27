@@ -84,7 +84,7 @@ class SevenStreetsRulesTest {
             places.add(c.outing);
         }
         assertEquals(7,places.size());
-        assertEquals(29,Integer.bitCount(mask));
+        assertEquals(30,Integer.bitCount(mask));
         assertEquals(DawnWitness.values().length,Company.count());
     }
 }

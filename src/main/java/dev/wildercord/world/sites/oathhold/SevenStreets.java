@@ -17,7 +17,7 @@ public final class SevenStreets {
     // Stable guest numbers for save data. The two dancers can come as a
     // pair. The baker and the fruit merchant always save their places.
     private static final List<DawnWitness> STREET=List.of(BALA,JUNE,ARI,ASTER,OMMI,HEDDA,TAL,
-        KIT,JO,SEN,CAL,NESSA,LOU,REN,MIRI,YUN,NIM,TOB,ERI,SOREL,PIP,FER,MIN,OSA,BRAM,REI);
+        KIT,JO,SEN,CAL,NESSA,LOU,REN,MIRI,YUN,NIM,TOB,ERI,SOREL,PIP,FER,MIN,OSA,BRAM,REI,TAM);
 
     public static int portions(int bits,int i){
         return (bits>>>switch(i){case 0->PEEL;case 1->BARK;case 2->HONEY;default->throw new IllegalArgumentException();})&7;

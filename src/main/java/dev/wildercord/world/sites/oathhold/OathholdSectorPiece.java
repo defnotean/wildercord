@@ -68,6 +68,7 @@ public final class OathholdSectorPiece extends StructurePiece {
 		OathholdAcropolisHalls.build(canvas);
 		OathholdOuterLandmarks.build(canvas);
 		OathholdOuterWards.build(canvas);
+		FigIsland.build(canvas);
 		OathholdPopulation.build(canvas);
 	}
 }

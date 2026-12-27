@@ -51,7 +51,8 @@ public class MarketBreakTest extends FairWalk {
             mc.gui.hud.getChat().clearMessages(false);
         });
         double step=fair==ORCHARD && side<0?11:fair==STACKS?9:fair==KETTLE?7:8;
-        shot(side>0?"south":"north",.22,3.73,(step+4.22)*side,0,3.412,step*side);
+        boolean inside=(fair==SHELL || fair==BELL) && side>0;
+        shot(side>0?"south":"north",.22,3.73,(step+(inside?-3.46:4.22))*side,0,3.412,step*side);
         client.waitTicks(49);
         picture(fair.name().toLowerCase(java.util.Locale.ROOT)+(side>0?"_reply":"_watch"));
         client.runOnClient(mc->{if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();});

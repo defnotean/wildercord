@@ -558,6 +558,173 @@ def rei():
     return p
 
 
+def rain_hat(p):
+    # The back of the brim kicks up over the basket. A little sun
+    # hangs below the line of patches on the right.
+    h=p.head
+    hat=lively(p,h,'listening',(0,31.4,0),(2,1,2),.336)
+    for i in range(8):
+        r=10.678-i*1.241
+        y=30.819+.882*i
+        mat=D if i==2 else 'linen'
+        for j in range(4):
+            hat.box(mat,0,y,.196,r*1.85,1.017,r*.79,ry=45*j)
+    for j in range(4):
+        hat.box(D,0,32.763,.122,14.492,.671,6.294,ry=45*j)
+    for j in range(3):
+        x=3.331+1.831*j
+        y=34.557-.761*j
+        z=-6.15+.395*j
+        hat.box('moss',x-.754,y-.363,z,.799,1.994,.697,rz=-52)
+        hat.box('berry',x,y,z-.364,2.216,2.217,.828,rz=45)
+        for s in range(5):
+            t=s*pi*.4
+            hat.box(C,x+.86*sin(t),y+.86*cos(t),z-.904,1.078,1.165,.581,rz=-72*s)
+        hat.box(G,x,y,z-1.269,.931,.81,.429,rz=28)
+        hat.box('lantern',x-.184,y+.092,z-1.48,.33,.312,.131,rz=21)
+    sun=lively(p,hat,'hat_charm',(7.02,31.389,-6.381),(5,5,16),.338)
+    sun.box(G,7.02,30.675,-6.381,.276,2.378,.341)
+    sun.box('lantern',7.02,29.379,-6.381,1.717,1.744,.715)
+    sun.box(G,7.02,29.379,-6.381,1.814,1.824,.694,rz=45)
+    for j in range(8):
+        t=j*pi/4
+        sun.box(G,7.02+1.377*cos(t),29.379+1.377*sin(t),-6.381,.817,.32,.341,rz=45*j)
+    for s in S:
+        sun.box(I,7.02+.392*s,29.479,-6.746,.187,.23,.164)
+    sun.box(M,7.02,29.036,-6.752,.414,.197,.163)
+
+
+def sweet_fig(h,x,y,z,r=1,cut=False):
+    h.box('mulberry',x,y-.392*r,z,2.826*r,2.632*r,2.597*r,ry=15)
+    h.box('violet',x,y-.243*r,z,3.184*r,2.462*r,1.851*r,ry=4)
+    h.box('mulberry',x,y+1.113*r,z,1.876*r,1.447*r,1.815*r,rz=21)
+    h.box('moss',x-.391*r,y+1.914*r,z,.658*r,.913*r,.773*r,rz=24)
+    h.box('jade',x+.826*r,y+1.818*r,z,1.722*r,.766*r,.681*r,rz=31)
+    if cut:
+        h.box(L,x,y,z-1.253*r,2.52*r,2.789*r,.539*r,rx=-9)
+        h.box(C,x,y-.065*r,z-1.497*r,2.182*r,2.435*r,.346*r,rx=-9)
+        h.box('lip',x,y-.011*r,z-1.662*r,1.296*r,1.444*r,.238*r,rx=-9)
+        for j in range(9):
+            t=j*pi/4.5
+            h.box(G if j%3 else W,x+.732*r*sin(t),y+.81*r*cos(t),z-(1.787+.134*cos(t))*r,
+                  .222*r,.382*r,.313*r,rz=-40*j)
+
+
+def fig_basket(p):
+    a=p.pack
+    for j in range(7):
+        y=12.16+1.41*j
+        w=10.481+.571*j
+        a.box('straw' if j%2 else H,0,y,7.172,w,1.528,7.119+.177*j)
+        for s in S:
+            a.box('straw' if j%2==0 else M,w*.504*s,y,7.262,.372,.942,7.364)
+            a.box(B,s*(5.327+j*.271),y,7.624,.435,1.679,.731)
+            a.box(L,s*(5.431+j*.271),y,7.624,.392,1.479,.392)
+    for i in range(7):
+        a.box(M,(i-3)*1.972,16.68,11.36,.436,9.074,.524)
+    for i in range(5):
+        sweet_fig(a,(i-2)*2.501,22.218+1.044*sin(i*2.32),8.83-1.036*cos(i*2.86),.926)
+    for s in S:
+        sweet_fig(a,5.042*s,22.163,5.649,.899)
+    a.box('straw',0,24.121,10.942,14.291,.981,7.781,rx=17)
+    a.box(M,0,24.529,10.772,12.836,1.033,6.385,rx=17)
+    a.box('straw',0,25.432,10.692,9.164,1.269,4.416,rx=17)
+    a.box(B,0,26.118,10.522,3.62,.761,1.372,rx=17)
+
+def tam():
+    dyes={**TIDAL,'linen':'805840 c9a689 f2d7ba fff6ef ffffff',
+          'orange':'5c1528 9b2e1e d44c19 ff7923 ffb94e',
+          'violet':'2a1035 511553 7c2073 bf4193 fa8db7',
+          'mulberry':'351641 602054 a73283 ca4999 ff92c3',
+          'cloud':'927968 b19786 dac8bc f6ede3 fffff7'}
+    p=Person('dawn_tam',5,'cloud','orange','orange','sage',
+             width=1.081,face=4,brow=9,smile=2,age=True,dyes=dyes)
+    b,h=p.body,p.head
+    rain_hat(p)
+    fig_basket(p)
+    for s in S:
+        # Moustache in two locks with an independent laughing chin.
+        for i in range(3):
+            h.box('grey',4.336*s,28.891-1.273*i,.75+1.34*i,2.362,3.678,2.147,rz=19*s)
+            h.box('cloud',4.55*s,28.665-1.095*i,-.425+i*1.326,1.384,2.798,1.662,rz=22*s)
+            p.face.box('linen',s*(.47+.92*i),26.015-.211*i*i,-4.648+.172*i,
+                       1.413,1.229,1.053,rz=-s*(11+i*21))
+            p.face.box('cloud',s*(1.104+i),29.524-.204*i,-4.373,
+                       1.194,.983,.894,rz=-s*(3+11*i))
+        h.box('cloud',3.695*s,26.724,4.261,2.457,3.033,2.703,rz=29*s)
+        p.mouth.box('cloud',.58*s,23.859,-4.406,1.358,1.942,1.418,rz=-22*s)
+        p.mouth.box('linen',.381*s,23.672,-5.01,.954,1.381,.615,rz=-15*s)
+        # Crossed bands of the robe, padded shoulder straps.
+        b.box(L,s*1.378,19.945,-2.679,1.673,7.419,.837,rz=-s*30)
+        b.box(W,s*1.035,20.113,-2.998,1.083,7.223,.493,rz=-s*30)
+        b.box('orange',s*3.189,16.119,-2.729,2.536,10.583,1.139,rz=-s*8)
+        b.box(C,s*2.978,17.771,-3.322,.661,7.337,.328,rz=-s*18)
+        b.box(B,s*3.948,18.111,-3.398,1.126,8.747,1.129,rz=-s*7)
+        b.box('straw',s*3.864,19.481,-3.711,.714,6.096,.639,rz=-s*7)
+        b.box(M,s*3.661,18.364,-4.067,1.461,.929,.382,rz=-s*7)
+        b.box('straw',s*4.118,22.943,1.231,1.169,1.171,8.133,rx=-3)
+        # Orange hems with two tiny embroidered persimmons.
+        a=p.skirt
+        a.box('orange',s*4.072,10.761,-1.554,3.327,8.036,2.961,rz=s*11)
+        a.box(C,s*3.269,10.741,-3.079,.691,7.711,.737,rz=s*11)
+        for j in range(2):
+            x=s*(4.797-j*.596)
+            y=8.637+3.678*j
+            a.box(O,x,y,-3.445,1.643,1.574,.38,rz=19)
+            a.box('lantern',x,y,-3.727,1.147,1.253,.32,rz=45)
+            a.box('jade',x+.346,y+.953,-3.586,1.023,.531,.378,rz=25)
+        a=p.fore[s]
+        a.box('orange',s*X,15.271,0,4.767,4.561,5.264)
+        a.box(C,s*X,13.861,0,4.877,.537,5.367)
+        a.box(W,s*X,13.21,0,4.451,.961,4.917)
+        a.box(L,s*X,12.717,0,4.143,.443,4.49)
+        a=p.legs[s]
+        x=s*2.074
+        a.box('mulberry',x,8.828,.04,4.447,6.172,5.022)
+        a.box('violet',x,6.964,-.341,4.222,2.511,4.757)
+        a.box('skin',x,3.67,-.138,3.893,3.931,4.097)
+        a.box('skin',x,1.411,-2.245,3.964,1.317,3.263)
+        a.box('moss',x,2.271,-1.027,4.061,.882,5.178)
+        a.box('moss',x,3.436,0,4.134,.716,4.235)
+        a.box('straw',x,.544,-1.013,4.092,1.017,5.881)
+        for j in range(3):
+            a.box('skin',x+j-1,1.459,-3.591,1.118,.947,1.027)
+    p.face.box('skin',0,26.556,-4.956,1.628,1.016,1.138,rz=4)
+    b.box(D,0,13.442,-2.27,8.341,2.472,2.708)
+    b.box(G,0,13.733,-3.993,2.643,1.863,.391)
+    b.box(D,0,13.747,-4.241,1.658,1.073,.341)
+    a=p.skirt
+    a.box(D,0,8.752,-3.293,6.967,6.931,1.456,rx=4)
+    # A long cloud spirals over the apron fringe.
+    for j in range(9):
+        a.box(W if j%2 else D,j*.771-3.093,5.04,-3.612,.656,1.039,.689)
+    for j in range(15):
+        t=j*.758
+        r=.219+j*.076
+        a.box(L,1.217+r*sin(t),8.244+r*cos(t),-4.119,.678,.679,.382)
+    for j in range(8):
+        a.box(W,-3.217+j*.509,7.722+.494*sin(j*.872),-4.254,.819,.617,.379)
+    sweet_fig(p.grip[1],X,Y+2.116,-1.731,1.041,True)
+    # Is it raining? Hold a palm out, test with the other hand.
+    # Turn the open fig up to the sky to catch the first drop.
+    m=Motion(p,hold(17,56,-6,out=31),hold(23,28,16,out=27),
+             look=(-3,-14,2),torso=(6,-5,-2),step=21,pace=.672,free=-1,greet='nod',phase=.213)
+    a=m.work(7.416)
+    m.turn(a,'head',{.154:(-15,-28,-4),.257:(16,6,4),.361:(21,13,0),.458:(26,20,4),
+                     .579:(-7,29,-9),.641:(-17,17,4),.762:(-3,-17,2),.847:(14,7,2),.921:(5,3,-5)})
+    m.turn(a,'body',{.176:(11,-10,-8),.288:(-7,11,-4),.418:(-9,14,-1),.564:(6,16,-8),
+                     .662:(14,8,-2),.775:(8,-13,4),.86:(-7,-6,3)})
+    m.arms(a,-1,{.136:hold(8,24,6,out=31),.265:hold(47,57,63,out=49,turn=21),
+                 .332:hold(68,41,88,out=52,turn=30),.466:hold(92,24,81,out=56,turn=21),
+                 .557:hold(49,58,72,out=33),.653:hold(28,58,74,out=11,swing=22),
+                 .72:hold(12,53,43,out=24),.869:hold(34,27,42,out=43)})
+    m.arms(a,1,{.161:hold(27,52,9,out=21),.391:hold(13,38,6,out=38),
+                .532:hold(11,49,9,out=44),.714:hold(37,35,16,out=31),
+                .799:hold(61,37,31,out=23),.869:hold(78,36,59,out=21),.914:hold(58,34,39,out=22)})
+    m.soften(a)
+    return p
+
+
 def write(g):
-    for actor in (min_hollis,osa,bram,rei):
+    for actor in (min_hollis,osa,bram,rei,tam):
         actor().rig.write(g)

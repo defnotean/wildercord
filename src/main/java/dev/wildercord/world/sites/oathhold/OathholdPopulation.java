@@ -73,6 +73,9 @@ public final class OathholdPopulation {
 
 		// 1. Fixed Inner Citadel, Guild HQ, Acropolis & Four Outer Landmark rosters (~150 named inhabitants)
 		List<PlannedSpawn> landmarks = List.of(
+			// The old keeper meets the mail boat at the gardens above the outer moat.
+			new PlannedSpawn(FigIsland.KEEPER_X, FigIsland.DECK + 1, FigIsland.KEEPER_Z,
+				OathholdCitizenRules.Archetype.PRIEST_CLERIC, 5, 180.0F),
 			// Adventurers' Guild HQ (Copper Guildhall [118..154, 46..80])
 			new PlannedSpawn(136, 1, 53, OathholdCitizenRules.Archetype.GUILD_MASTER, 8, 0.0F),
 			new PlannedSpawn(126, 1, 52, OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST, 4, 0.0F),

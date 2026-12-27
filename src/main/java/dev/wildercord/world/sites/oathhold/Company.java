@@ -127,7 +127,11 @@ public enum Company {
     REI(HIGH,"cherry dumplings",
         "Can we have supper somewhere high for a change? Somewhere that doesn't move.",
         "We went over a field at dusk once. A thousand people looked straight up. I hadn't seen a field of sunflowers before. For a second I thought they'd all come out to see me.",
-        "I stuck a sunflower over the wheel. It always faces me.");
+        "I stuck a sunflower over the wheel. It always faces me."),
+    TAM(FLOWERS,"figs in clover honey",
+        "Mind if I dry a few of those flowers between the pages of your book?",
+        "When we came out to the island we marked a page for each new thing we saw. She put a bluebell in for the sound the little wind pump made in the dark.",
+        "I found a good spot for the flowers. Next to the sound of your boots on my bridge.");
 
     public enum Outing {
         DAY("out in daylight","haste",MobEffects.HASTE),
