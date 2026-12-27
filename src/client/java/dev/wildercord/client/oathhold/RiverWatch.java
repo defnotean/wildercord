@@ -54,6 +54,7 @@ final class RiverWatch {
             var d=new FairPaint(pose,ink,true);
             d.push(0,0,0).yaw(-k*PI*.5);
             d.stallLight(night);
+            if(wet && range<81*81)bank(d,k,t,range<64*64?1:0);
             if(wet)swim(d,k,move,t,detail,leg!=null && leg.over());
             d.lit(LightCoordsUtil.FULL_BRIGHT);
             if(leg!=null && !leg.over())signal(d,k,t,leg.mark(),t-leg.start());
@@ -254,6 +255,76 @@ final class RiverWatch {
             d.box(.987*cos(a),2.478+f*4.853,.929*sin(a),r,r,r,i%2==0?c:IVORY);
         }
         d.pop();
+    }
+
+    // The little schools never leave both reaches of the river empty.
+    // Nets, floats and flowering weeds cling to the foot of the wall.
+    static void bank(FairPaint d,int k,double t,int detail){
+        for(int a=0;a<2;a++){
+            // Parallel to the long bank, +z towards the outside.
+            d.push(0,0,0);
+            if(a==1)d.yaw(PI/2);
+            for(int i=0;i<3;i++){
+                double beat=t*.0181+i*2.126+a*1.774;
+                double u=(a==1?4.25:-4.25)+25.69*sin(beat);
+                double z=31+3.673*cos(beat);
+                double face=atan2(25.69*cos(beat),-3.673*sin(beat));
+                d.push(u,0,z).yaw(face);
+                for(int j=0;j<(detail==0?2:5);j++){
+                    double w=t*.126+i*2.33-j*.766;
+                    double v=.543+.456*sin(j*1.097);
+                    double dx=sin(j*2.68)*1.345+.216*sin(w*.51);
+                    double dz=-j*.861-.461*sin(j*3.177);
+                    double lift=pow(max(0,cos(w)),3)*v;
+                    d.push(dx,.037+lift,dz).tip(1.54*sin(w)*sqrt(lift)).scale(.754+.251*cos(j*2.03));
+                    fry(d,(k+(j==4?1:0))%4,t+j*9,false);
+                    d.pop();
+                    if(detail>0)for(int side:SIDE)
+                        d.line(dx,.049,dz,dx+.249*side,.056,dz-.589,.026,0x8ce3ee);
+                }
+                d.pop();
+            }
+            for(int i=-21;i<=18;i+=6){
+                boolean rack=(i+21)%12==0;
+                double w=t*.067+i;
+                d.push(i,.103,22.618);
+                d.box(0,.745,0,.366,1.387,.171,rack?0xb65f27:0x315a5f);
+                d.box(0,1.362,.031,.437,.217,.283,0xffbf39);
+                d.box(0,.136,.024,.411,.271,.244,0x522825);
+                if(i+6<=21){
+                    var p=d.pos(0,.946,.138);
+                    for(int j=1;j<=12;j++){
+                        double s=j/12.,f=sin(s*PI);
+                        var q=d.pos(6*s,.946-f*.783,.138+.213*f);
+                        d.thread(p,q,.038,0x9c572f);
+                        if(j%3==0 && j<=9){
+                            d.box(6*s,.946-f*.783,.138+.213*f,.193,.217,.169,j==6?FLASH:IVORY);
+                        }
+                        p=q;
+                    }
+                }
+                if(detail>0 && rack){
+                    for(int j=0;j<6;j++){
+                        double x=1.47+.495*j,z=.719+.417*cos(j*2.79);
+                        double y=.023*sin(w+j*2.17)-.019;
+                        d.push(x,y,z).yaw(.176*sin(w)+j*2.42).lean(.037*cos(w+j));
+                        oval(d,j%2==0?0x358f64:0x307568,0,0,0,.331,.047,.462,6);
+                        if(j==3 || j==5){
+                            for(int h=0;h<6;h++){
+                                d.yaw(PI/3);
+                                d.push(.102,.089,0).lean(.415);
+                                d.box(.023,0,0,.278,.071,.131,h%2==0?IVORY:accent(k));
+                                d.pop();
+                            }
+                            d.box(0,.124,0,.173,.184,.157,FLASH);
+                        }
+                        d.pop();
+                    }
+                }
+                d.pop();
+            }
+            d.pop();
+        }
     }
 
     static void school(LevelRenderContext c,Minecraft mc,Identifier mat){

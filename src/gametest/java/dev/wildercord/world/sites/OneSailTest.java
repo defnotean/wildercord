@@ -55,6 +55,7 @@ public class OneSailTest extends FourBellsTest {
             " g "+user().onGround()+" f "+user().getAbilities().flying+" "+Playbill.watching(user()));
     }
     private void pass(){
+        stand("tender",-9.422,2.724,40.157,-15,2.399,43.11);
         var who=RiverHand.get(bend*32+11);
         meet(who.name(),"guide"+bend,a->a.boatwatch()==who);
         pick(2);

@@ -1187,6 +1187,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HighSailTest"]
   },
+  "apron-foot": {
+    "description": "Walk from a bell to the harbour blocks and from the central canal to the Great Forge.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ApronOnFootTest"]
+  },
+  "river-film": {
+    "description": "Follow the four great river fish from one watch bell to the next.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LeapingRiverTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

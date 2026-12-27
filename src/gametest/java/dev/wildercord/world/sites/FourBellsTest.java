@@ -15,6 +15,7 @@ import static java.lang.Math.*;
  * builders and population. Cross the same rails in each orientation. */
 public class FourBellsTest extends ANewDay {
     protected int bend;
+    private java.util.UUID tender;
     @Override protected int distance(){return 10;}
     protected final BlockPos home=new BlockPos(0,169,0);
     protected BlockPos here(int a,int y,int b){return RiverHand.offset(home,bend,a,y,b);}
@@ -88,7 +89,10 @@ public class FourBellsTest extends ANewDay {
             meet(who.name(),"salute"+k,a->a.boatwatch()==who);
             pick(0);pick(0);picture("sail"+k);
             Vec3[] still={null};
-            server(()->still[0]=find(who).position());
+            server(()->{
+                still[0]=find(who).position();
+                tender=find(who).getUUID();
+            });
             client.waitTicks(32);
             server(()->check(find(who).position().distanceTo(still[0])<.275,"walking away from talk "+who));
             leave();
@@ -104,9 +108,10 @@ public class FourBellsTest extends ANewDay {
             again.getServer().runOnServer(s->{
                 var p=s.getPlayerList().getPlayers().getFirst();
                 var f=get(107);
-                var q=p.level().getEntitiesOfClass(OathholdCitizen.class,p.getBoundingBox().inflate(30),
+                var dock=Vec3.atBottomCenterOf(home.offset(f.post().lx(),1,f.post().lz()));
+                var q=p.level().getEntitiesOfClass(OathholdCitizen.class,AABB.ofSize(dock,23,9,23),
                     a->a.boatwatch()==f && a.getName().getString().contains(f.name()));
-                check(q.size()==1,"lost line tender");
+                check(q.size()==1 && q.getFirst().getUUID().equals(tender),"lost line tender");
             });
         }
     }

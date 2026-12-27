@@ -65,6 +65,14 @@ final class ClothQuay {
                 var a=q.facade(x,0,62*r,east?NORTH:SOUTH);
                 crossing(a,c,k,x);
             }
+            // The tide marks below the rail. Paired bars of ivory
+            // repeat up the tower. A lamp burns behind every other float.
+            for(int u=-21;u<=21;u++){
+                int b=floorMod(u+21,12);
+                q.put(u,0,22*r,b==0?SEA_LANTERN:b==6?GOLD:b<2 || b>10?c.stripe:c.deep);
+                q.put(u,1,22*r,b%6==0?c.trim:b%6==1 || b%6==5?PALE:c.deep);
+                q.put(u,0,38*r,b%6==0?c.trim:b%6==3?c.glass:c.deep);
+            }
             // Lanterns on the embankment. Keep the sightline open at
             // the corner where a little jetty looks over the water.
             for(int a=-21;a<=24;a+=9){

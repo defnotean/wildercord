@@ -151,6 +151,13 @@ class CanalFlowerTest {
         var root=d.pos(1,1,1);
         var shapes=new java.util.HashSet<Long>();
         for(int k=0;k<4;k++){
+            count.vertices=0;
+            for(int wave=0;wave<7;wave++){
+                count.vertices=0;
+                RiverWatch.bank(d,k,987+9*wave,1);
+            }
+            assertEquals(root,d.pos(1,1,1));
+            assertTrue(count.vertices>1000 && count.vertices<25000,"shoal "+count.vertices);
             int high=0;
             var last=RiverWatch.position(k,0,null);
             for(int t=0;t<600;t++){
