@@ -64,7 +64,7 @@ class SixKeelsTest {
         var seats=OathholdPopulation.sampleAllPlannedCitizens();
         var names=new HashSet<String>();
         var styles=new HashSet<Integer>();
-        assertEquals(28,CrewSeat.ALL.size());
+        assertEquals(34,CrewSeat.ALL.size());
         for(var r:CrewSeat.ALL){
             var p=r.post();
             assertSame(r,CrewSeat.get(r.id()));
@@ -76,8 +76,8 @@ class SixKeelsTest {
             styles.add(CityDress.outfit(identity,p.lx(),p.ly(),p.lz()));
             assertEquals(1,seats.stream().filter(a->p.lx()==a.lx() && p.ly()==a.ly() && p.lz()==a.lz()).count(),r.name());
         }
-        assertEquals(28,styles.size());
-        assertNull(CrewSeat.get(29));
+        assertEquals(34,styles.size());
+        assertNull(CrewSeat.get(35));
         assertNull(CrewSeat.get(-4));
         for(int i=1;i<=6;i++){
             assertEquals(CrewSeat.get(i).ship(),CrewSeat.get(i+6).ship());
@@ -100,10 +100,17 @@ class SixKeelsTest {
                     case PORTER,COOK->SixKeels.KITCHEN;
                     case MATE,GUEST->SixKeels.TABLES;
                     case BAKER->SixKeels.BREAD;
+                    case PUPPETEER->LanternStages.plan(r.boat());
                     default->null;
                 };
                 if(plan==null){
                     assertTrue(Math.abs(a.dx())<=.53 && Math.abs(a.dz())<=10.6);
+                    continue;
+                }
+                if(r.job()==CrewSeat.Job.PUPPETEER){
+                    double x=a.dx()+p.lx()-ClockworkHouse.x(r.boat());
+                    double z=a.dz()+p.lz()-ClockworkHouse.z(r.boat());
+                    assertTrue(Math.abs(x)<2.04 && z>=3.17 && z<=4.83);
                     continue;
                 }
                 double x=a.dx()+p.lx()-(plan==SixKeels.KITCHEN?86:plan==SixKeels.TABLES?-165:-30);

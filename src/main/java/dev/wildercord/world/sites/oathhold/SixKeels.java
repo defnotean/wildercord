@@ -21,6 +21,7 @@ final class SixKeels {
     static final CivicPlan BREAD=new CivicPlan(SixKeels::bread,true);
 
     static void low(OathholdCanvas c){
+        LanternStages.place(c,false);
         if(c.intersects(77,96,95,126)){
             KITCHEN.place(c,KITCHEN_X,0,KITCHEN_Z);
             c.lecternBook(80,1,122,SOUTH,"Supper for Six","Ansa Apron",List.of(
@@ -38,6 +39,7 @@ final class SixKeels {
     }
 
     static void high(OathholdCanvas c){
+        LanternStages.place(c,true);
         if(!c.intersects(-174,-89,-156,-59))return;
         TABLES.place(c,HALL_X,16,HALL_Z);
         c.lecternBook(-159,17,-63,SOUTH,"The other end of the oar","Old Mallow",List.of(

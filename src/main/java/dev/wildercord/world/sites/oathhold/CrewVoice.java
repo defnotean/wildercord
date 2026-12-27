@@ -13,6 +13,7 @@ public record CrewVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public Component place(){
         var r=actor.crewSeat();
         return Component.literal(switch(r.job()){
+            case PUPPETEER->r.ship()+"   ·   Clockwork theatre";
             case BAKER->"Timber's oven   ·   Canal west";
             case PORTER->"The Gilded Lantern   ·   Kitchen";
             case QUAY->"Sea crossing   ·   Ice house";
@@ -54,6 +55,7 @@ public record CrewVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     }
 
     static Page menu(CrewSeat r,int ink,int n,boolean met,boolean used){
+        if(r.job()==CrewSeat.Job.PUPPETEER)return StageStory.page(r,ink,n,met);
         int i=r.boat(),bit=1<<i;
         var q=GalleyStory.of(i);
         boolean second=second(ink,i),done=(served(ink)&bit)!=0,ready=(basket(ink)&bit)!=0;

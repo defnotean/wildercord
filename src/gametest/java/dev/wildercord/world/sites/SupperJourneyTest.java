@@ -15,12 +15,12 @@ import static dev.wildercord.world.sites.oathhold.FamilySupper.*;
 
 /** Use the normal close, answer, dish and hunger paths. The pans use
  * the block callback. Transfer between districts by camera. */
-public final class SupperJourneyTest extends CrewWalkTest {
+public class SupperJourneyTest extends CrewWalkTest {
     private int before;
     private int done;
     private int startXp;
     private int page(){return FamilySupper.page(user());}
-    private void speak(int id,String shot){
+    protected void speak(int id,String shot){
         var r=CrewSeat.get(id);
         meet(r.name(),shot,c->c.crewSeat()!=null && c.crewSeat().id()==id);
     }
@@ -28,7 +28,7 @@ public final class SupperJourneyTest extends CrewWalkTest {
         int sign=CrewSeat.get(i+1).side();
         touch(KITCHEN_X+6*sign,1,KITCHEN_Z+(key==3?9:row(key)),sign>0?Direction.WEST:Direction.EAST);
     }
-    private void order(int i){
+    protected void order(int i){
         speak(i+1,"cook"+i);
         pick(0);
         if(i==0)picture("recipe");

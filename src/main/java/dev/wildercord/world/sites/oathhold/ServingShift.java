@@ -26,6 +26,7 @@ public final class ServingShift extends Goal {
             case PORTER->312;
             case BAKER->160;
             case QUAY->528;
+            case PUPPETEER->276+7*r.boat();
         };
         // The other end of the oar gets the reply half a beat later.
         return (t+r.boat()*71+(r.job()==CrewSeat.Job.MATE?43:0))*(2*PI/length);
@@ -45,6 +46,11 @@ public final class ServingShift extends Goal {
             case COOK->new Step(s*(.512+.308*c),1.298+.334*w,(float)(-s*90-17*s+14*w));
             case GUEST->new Step(s*(.43+.37*c),.59*w,(float)(-s*90-38*w));
             case MATE->new Step(s*(-.08+.10*c),.82*w,(float)(s*90+23*w));
+            case PUPPETEER->{
+                // Turn from the stage to show the visitor the puppet.
+                double turn=min(1,max(0,1.327*w));
+                yield new Step(-s*(.32+.67*c),.816*w,(float)(-s*(168-121*turn)+12*c));
+            }
             case BAKER->new Step(.03+.17*w,.73*c,(float)(90+29*w));
         };
     }

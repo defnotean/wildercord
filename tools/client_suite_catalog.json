@@ -1061,6 +1061,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BowlRoadTest"]
   },
+  "lantern-stages": {
+    "description": "Wind six moving plays at the west stair. Put a ship out to sea and test the shared breath before and after dawn and reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LanternStageTest"]
+  },
+  "other-ending": {
+    "description": "Choose the other ending at each table. Compare all six plays with the first visitor, then test the ship in water.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OtherEndingTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

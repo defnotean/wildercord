@@ -61,6 +61,7 @@ public record SixHands(CrewSeat seat,double t,float yaw,float size,float lift,do
         double amount=duty?(running?.087+.913*abs(sin(p)):.258):0;
         double wave=served<0?0:span(t-served,0,12,36,57);
         double beat=switch(seat.job()){
+            case PUPPETEER->.5+.5*sin((3+seat.boat()%3)*p);
             case COOK->pow(.5+.5*cos(3*p),6);
             case BAKER->.5+.5*sin(p*6);
             case GUEST,MATE->pow(.5+.5*cos(2*p),4);
@@ -69,6 +70,7 @@ public record SixHands(CrewSeat seat,double t,float yaw,float size,float lift,do
         float lift=(float)(-.756+.584*amount*abs(sin(feet))+.229*wave
             -(seat.job()==CrewSeat.Job.BAKER?.923*beat:0));
         double tip=switch(seat.job()){
+            case PUPPETEER->.49*sin(p*5)+.127*cos(3*p);
             case COOK->.146*sin(p*6)-.523*beat;
             case GUEST,MATE->.35*beat*(1-wave);
             default->.023*sin(p*2);
@@ -78,6 +80,7 @@ public record SixHands(CrewSeat seat,double t,float yaw,float size,float lift,do
 
     private double centre(){
         return switch(seat.job()){
+            case PUPPETEER->18.93+1.762*beat;
             case COOK->18.56+beat*1.394;
             case BAKER->17.83-1.79*beat;
             case GUEST,MATE->18.7+3.4*beat;
@@ -88,6 +91,17 @@ public record SixHands(CrewSeat seat,double t,float yaw,float size,float lift,do
     Vector3f palm(int s){
         double y=centre(),x,z;
         switch(seat.job()){
+            case PUPPETEER->{
+                if(s<0){
+                    x=-4.688-.731*cos(cycle*3);
+                    y=19.62+lift+2.126*beat;
+                    z=-5.613+.831*sin(cycle*3);
+                }else{
+                    x=4.363+1.08*cos(cycle*7);
+                    y=18.74+lift+1.611*sin(cycle*7);
+                    z=-4.689-.83*beat;
+                }
+            }
             case COOK->{
                 if(s<0){
                     x=-3.53+.324*cos(3*cycle);
@@ -138,6 +152,7 @@ public record SixHands(CrewSeat seat,double t,float yaw,float size,float lift,do
         double glance=.138+.036*sin(2*cycle);
         double nod=switch(seat.job()){
             case BAKER->-.356-.058*beat;
+            case PUPPETEER->-.049+.301*beat;
             case COOK->-.228+.317*beat;
             case GUEST,MATE->-.094+.278*beat-.106*sin(2*cycle);
             default->.037*cos(walk)-.062;
@@ -187,6 +202,26 @@ public record SixHands(CrewSeat seat,double t,float yaw,float size,float lift,do
         var r=palm(1);
         int color=livery(seat.boat());
         switch(seat.job()){
+            case PUPPETEER->{
+                anchor(d,l);
+                d.tip(.047*sin(cycle*5)).lean(tip*.368);
+                d.box(0,.118,0,.043,.493,.043,BRASS);
+                d.box(0,.337,0,.262,.043,.064,DARK);
+                d.push(0,.351,0).yaw(PI+.527*sin(cycle*4)).scale(.39);
+                ToyTheatre.doll(d,t,seat.boat(),color,.49+tip*.5,fine);
+                d.pop();
+                d.pop();
+                anchor(d,r);
+                d.tip(PI*.5).yaw(-.191).lean(cycle*7);
+                d.box(0,0,0,.042,.41,.042,GOLD);
+                for(int j:SIDE){
+                    d.push(.077*j,.171,0);
+                    d.tip(PI*.5);
+                    rim(d,-.021,.081,.042,.008,BRASS,8);
+                    d.pop();
+                }
+                d.pop();
+            }
             case COOK->{
                 anchor(d,l);
                 d.tip(tip);

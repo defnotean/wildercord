@@ -35,7 +35,7 @@ public final class ParadeWalkTest extends OathholdWalk {
             route.steps(p.lx(),p.ly()-1,p.lz());
             people++;
         }
-        check(people==44,"parade cast and eight runners "+people);
+        check(people==46,"parade cast, eight runners and two puppeteers "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-201,0,-39),pos(201,8,0))).size();
         check(n>=people,"residents "+n+" / "+people);
         book(-92,1,-32,2);

@@ -37,7 +37,7 @@ public final class FamilySupper {
             b->b.persistent(Codec.LONG).copyOnDeath());
         static void init(){}
     }
-    static void init(){Data.init();BreadRun.init();}
+    static void init(){Data.init();BreadRun.init();LittleFleet.init();}
     public static int page(Player p){return p.getAttachedOrElse(Data.MEALS,0);}
 
     // Six bits each for a finished meal, guest served, second answer
@@ -106,6 +106,10 @@ public final class FamilySupper {
             return InteractionResult.PASS;
         var h=city(p,pos);
         if(h==null)return InteractionResult.PASS;
+        if(pos.getX()-h.getX()<=-125 && p.level().getBlockState(pos).is(GOLD_BLOCK)){
+            var winding=LittleFleet.wind(p,pos,h);
+            if(winding!=InteractionResult.PASS)return winding;
+        }
         int s=Integer.signum(pos.getX()-h.getX()-KITCHEN_X),key=-1;
         if(s==0)return InteractionResult.PASS;
         var level=p.level();
@@ -148,6 +152,7 @@ public final class FamilySupper {
             case PORTER,COOK -> tile(p.level(),h.offset(KITCHEN_X,9,KITCHEN_Z+(a.lz()<KITCHEN_Z?-13:13)),SEA_LANTERN);
             case GUEST,MATE -> tile(p.level(),h.offset(HALL_X,25,HALL_Z+(a.lz()<HALL_Z?-13:13)),SEA_LANTERN);
             case BAKER -> tile(p.level(),h.offset(OVEN_X-2,6,OVEN_Z),SEA_LANTERN);
+            case PUPPETEER -> LittleFleet.intact(p,h,r.boat());
             case QUAY -> true;
         };
     }
@@ -166,6 +171,10 @@ public final class FamilySupper {
      * distance and both ends of the physical post. */
     static void reply(ServerPlayer p,OathholdCitizen actor,int n){
         var r=actor.crewSeat();
+        if(r.job()==Job.PUPPETEER){
+            if(n==12 && ClockworkHouse.ending(page(p),r.boat())!=0)LittleFleet.choose(p,r.boat());
+            return;
+        }
         int before=page(p),after=answer(before,r,n);
         if(before!=after){
             p.setAttached(Data.MEALS,after);
@@ -217,6 +226,7 @@ public final class FamilySupper {
         if(count==6)say(p,(ate(p)?"At dawn, come back":"A seat at either table")+"   ·   Ask any guest or cook for a hot meal or six golden carrots."+
             address(h,KITCHEN_X,1,KITCHEN_Z));
         BreadRun.trail(p);
+        LittleFleet.trail(p);
         return 1;
     }
 }

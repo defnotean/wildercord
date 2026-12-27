@@ -11,7 +11,7 @@ import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype
 public record CrewSeat(int id, Job job, int boat, String name, PlannedSpawn post) {
     public static final int KITCHEN_X=86, KITCHEN_Z=111, HALL_X=-165, HALL_Z=-74;
     public static final int OVEN_X=-30, OVEN_Z=21;
-    public enum Job { COOK, GUEST, PORTER, MATE, BAKER, QUAY }
+    public enum Job { COOK, GUEST, PORTER, MATE, BAKER, QUAY, PUPPETEER }
     public static final List<CrewSeat> ALL;
     static {
         var seats=new ArrayList<CrewSeat>();
@@ -21,7 +21,8 @@ public record CrewSeat(int id, Job job, int boat, String name, PlannedSpawn post
             "Tom Elm","Saffron West","Scallop","Bramble’s Aunt",
             "Iris Silvers","Red Sal","Knot","Ader Gale","Wren Day","Tobias Wake",
             "Timber Linn","Snow Ale",
-            "Red Basket","Kez Marrow","Celia Pell","Old Staff"
+            "Red Basket","Kez Marrow","Celia Pell","Old Staff",
+            "Connie Pins","Hal Bright","Lucia Dye","Cherry Knock","Yon Near","Matthias Bolt"
         };
         Archetype[] jobs={
             BAKER_COOK,CLOTHIER_TAILOR,ALCHEMIST_HERBALIST,FISHMONGER_SAILOR,BLACKSMITH,SCHOLAR_SCRIBE,
@@ -29,11 +30,12 @@ public record CrewSeat(int id, Job job, int boat, String name, PlannedSpawn post
             STREET_SWEEPER,BAKER_COOK,JEWELER_BANKER,TOWNSFOLK,
             NOBLE_PATRON,FISHMONGER_SAILOR,BLACKSMITH,BAKER_COOK,PRIEST_CLERIC,ALCHEMIST_HERBALIST,
             BAKER_COOK,STREET_SWEEPER,
-            FISHMONGER_SAILOR,TOWNSFOLK,CLOTHIER_TAILOR,CARPENTER_MASON
+            FISHMONGER_SAILOR,TOWNSFOLK,CLOTHIER_TAILOR,CARPENTER_MASON,
+            CLOTHIER_TAILOR,FISHMONGER_SAILOR,ALCHEMIST_HERBALIST,BAKER_COOK,SCHOLAR_SCRIBE,BLACKSMITH
         };
         for(int i=0;i<names.length;i++){
-            Job job=i<6?Job.COOK:i<12?Job.GUEST:i<16?Job.PORTER:i<22?Job.MATE:i<24?Job.BAKER:Job.QUAY;
-            int boat=i<12?i%6:i<16?i-12:i<22?i-16:i<24?i-22:i-24;
+            Job job=i<6?Job.COOK:i<12?Job.GUEST:i<16?Job.PORTER:i<22?Job.MATE:i<24?Job.BAKER:i<28?Job.QUAY:Job.PUPPETEER;
+            int boat=i<12?i%6:i<16?i-12:i<22?i-16:i<24?i-22:i<28?i-24:i-28;
             int side=boat<3?-1:1;
             int x,z,y=1,yaw;
             switch(job){
@@ -45,6 +47,12 @@ public record CrewSeat(int id, Job job, int boat, String name, PlannedSpawn post
                     x=KITCHEN_X+2*side;z=KITCHEN_Z+(boat<2?-11:11);yaw=boat<2?0:180;
                 }
                 case QUAY->{x=(boat&1)==0?485:495;z=boat<2?-21:21;y=2;yaw=boat<2?0:180;}
+                case PUPPETEER->{
+                    x=ClockworkHouse.x(boat)-side;
+                    y=ClockworkHouse.y(boat)+1;
+                    z=ClockworkHouse.z(boat)+4;
+                    yaw=180;
+                }
                 case BAKER->{x=OVEN_X-1;z=OVEN_Z+(boat==0?-2:2);yaw=90;}
                 default->throw new AssertionError(job);
             }

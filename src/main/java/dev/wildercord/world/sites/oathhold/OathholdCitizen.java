@@ -105,11 +105,11 @@ public class OathholdCitizen extends WanderingTrader {
     }
     private @Nullable ServingShift serving;
     private @Nullable UUID supperGuest;
-    // Only the post is saved. A returning diner never repeats an old toast.
-    public @Nullable CrewSeat crewSeat(){return CrewSeat.get((int)(entityData.get(TABLE)&31));}
-    public boolean onDuty(){return (entityData.get(TABLE)&32)!=0;}
-    public long toastTime(){return (entityData.get(TABLE)>>>6)-1;}
-    private void toast(long when){entityData.set(TABLE,((when+1)<<6)|(entityData.get(TABLE)&63));}
+    // Six bits for a post, one for work, then the cue. Save only the post.
+    public @Nullable CrewSeat crewSeat(){return CrewSeat.get((int)(entityData.get(TABLE)&63));}
+    public boolean onDuty(){return (entityData.get(TABLE)&64)!=0;}
+    public long toastTime(){return (entityData.get(TABLE) >>> 7)-1;}
+    private void toast(long when){entityData.set(TABLE,((when+1) << 7)|(entityData.get(TABLE)&127));}
     void promiseToast(ServerPlayer p){supperGuest=p.getUUID();}
     void finishMeal(ServerPlayer p){
         if(!p.getUUID().equals(supperGuest))return;
@@ -126,7 +126,7 @@ public class OathholdCitizen extends WanderingTrader {
     }
     void tableDuty(boolean active){
         long before=entityData.get(TABLE);
-        long next=active?before|32:before&~32L;
+        long next=active?before|64:before&~64L;
         if(before!=next)entityData.set(TABLE,next);
     }
     private void assignTable(@Nullable CrewSeat r){

@@ -688,7 +688,9 @@ public final class OathholdQuests {
                 .then(literal("kite").executes(ctx -> FirstLaugh.trail(ctx.getSource().getPlayerOrException())))
 			.then(literal("morning").executes(ctx -> Daybreak.trail(ctx.getSource().getPlayerOrException())))
 			.then(literal("supper").executes(ctx -> SupperBook.directions(ctx.getSource().getPlayerOrException()))
-                .then(literal("boats").executes(ctx -> FamilySupper.guide(ctx.getSource().getPlayerOrException()))))
+                .then(literal("boats").executes(ctx -> FamilySupper.guide(ctx.getSource().getPlayerOrException()))
+                    .then(literal("stow").executes(ctx -> LittleFleet.travel(ctx.getSource().getPlayerOrException(),false)))
+                    .then(literal("launch").executes(ctx -> LittleFleet.travel(ctx.getSource().getPlayerOrException(),true)))))
 			.then(literal("post").executes(ctx -> HighLetters.directions(ctx.getSource().getPlayerOrException())))
 			.then(literal("abandon").executes(ctx -> {
 				abandonJob(ctx.getSource().getPlayerOrException());
