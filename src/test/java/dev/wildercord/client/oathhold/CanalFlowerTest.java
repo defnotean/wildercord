@@ -275,4 +275,34 @@ class CanalFlowerTest {
             }
         }
     }
+
+    @Test void eightKittensAndEveryOverheadRope(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var home=d.pos(1,2,3);
+        var shapes=new java.util.HashSet<Long>();
+        for(var a:WashLane.ALL)for(int k=0;k<3;k++){
+            count.point=0;count.vertices=0;
+            WashLines.show(d,a,182.317,k,null,255<<8);
+            if(k>0)MarketPacks.shop(d,a,312,k);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices>187 && count.vertices<(k==0?5600:23400),a+" "+count.vertices);
+            if(k==2)shapes.add(count.point);
+        }
+        assertTrue(shapes.size()>255);
+        for(var a:CatInTheBasket.ALL)for(int j=0;j<65;j++){
+            count.point=0;count.vertices=0;
+            BasketCat.draw(d,a,231.071+j,j/65.,1-j/65.,j%3);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices>735 && count.vertices<3177,"coat "+count.vertices);
+        }
+        for(var f:WashDay.ALL)for(int j=0;j<4;j++){
+            count.point=0;count.vertices=0;
+            var h=LampHands.at(f,j*75.64,-28,1,true,2.54,.23);
+            for(var joint:h.joints().values())assertTrue(joint.isFinite());
+            h.draw(d,j%3,178);
+            assertEquals(home,d.pos(1,2,3));
+            assertTrue(count.vertices>294 && count.vertices<7812,f.name()+" "+count.vertices);
+        }
+    }
 }

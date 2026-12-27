@@ -1229,6 +1229,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FlightHomeTest"]
   },
+  "canal-cats": {
+    "description": "Take supper through the back lanes, catch all eight baskets and return to the same animal and neighbour after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BasketWalkTest"]
+  },
+  "cat-at-dawn": {
+    "description": "Meet Skip at the rope, check an interrupted nap, sleep in a bed and return after the morning present.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OneMoreNightTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

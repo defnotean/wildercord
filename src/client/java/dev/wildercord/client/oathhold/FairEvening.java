@@ -19,6 +19,7 @@ public final class FairEvening {
         var mc=Minecraft.getInstance();
         var level=mc.level;
         if(level==null || mc.player==null)return;
+        BasketCat.pack(context,mc,MAT);
         ShoulderDragon.submit(context,mc,MAT);
         LittleHull.submit(context,mc,MAT);
         GardenView.shade(context,mc,MAT);
@@ -48,6 +49,7 @@ public final class FairEvening {
         RiverWatch.submit(context,mc,home,MAT);
         PostVista.submit(context,mc,home,MAT);
         BirdsongWalk.submit(context,mc,home,MAT);
+        LaundryMorning.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

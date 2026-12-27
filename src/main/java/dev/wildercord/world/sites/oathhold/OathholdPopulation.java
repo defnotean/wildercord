@@ -454,6 +454,13 @@ public final class OathholdPopulation {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
+        if(minX<=665 && maxX>=-665 && minZ<=665 && maxZ>=-665 &&
+            (minX<=-597 || maxX>=597 || minZ<=-597 || maxZ>=597)){
+            for(var local:WashDay.ALL){
+                var p=local.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
         if(minX<=-26 && maxX>=-194 && minZ<=130 && maxZ>=30){
             for(var maker:WingMaker.ALL){
                 var p=maker.post();

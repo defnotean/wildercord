@@ -656,6 +656,7 @@ public final class OathholdQuests {
             .then(SailBook.command())
             .then(CourierVoice.command())
             .then(WingForge.command())
+            .then(NineLives.command())
 			.executes(ctx -> {
 				ServerPlayer p = ctx.getSource().getPlayerOrException();
 				AdventurerProfile prof = profile(p);

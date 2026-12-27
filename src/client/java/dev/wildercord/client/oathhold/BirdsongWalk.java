@@ -120,7 +120,7 @@ final class BirdsongWalk {
         }
     }
 
-    private static void label(LevelRenderContext c,Minecraft mc,double x,double y,double z,
+    static void label(LevelRenderContext c,Minecraft mc,double x,double y,double z,
                               float yaw,String text,float width,float size,int color){
         var p=c.poseStack();
         var line=Component.literal(text).getVisualOrderText();
