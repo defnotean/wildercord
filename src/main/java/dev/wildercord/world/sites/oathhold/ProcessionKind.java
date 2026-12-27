@@ -1,0 +1,63 @@
+package dev.wildercord.world.sites.oathhold;
+
+import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
+import java.util.function.IntFunction;
+import net.minecraft.world.level.storage.ValueInput;
+import org.jspecify.annotations.Nullable;
+
+/** A role has one saved key and one range of the existing 13-bit wire
+ * number. Gaps are deliberate. The original quay and lamp assignments
+ * keep their IDs when a new procession comes through town. */
+enum ProcessionKind {
+    BELL("DivingBell",8128,BellCrew.class,BellCrew::get,BellCrew::read),
+    COURT("Audience",8096,CourtGuest.class,CourtGuest::get,CourtGuest::read),
+    BAKER("RamCourt",8064,RamHand.class,RamHand::get,RamHand::read),
+    DOCK("Wharf",7680,DockHand.class,DockHand::get,DockHand::read),
+    WASH("WashDay",7168,WashDay.class,WashDay::get,WashDay::read),
+    WINGS("WingMaker",6144,WingMaker.class,WingMaker::get,WingMaker::read),
+    RIVER("RiverHand",4096,RiverHand.class,RiverHand::get,RiverHand::read),
+    POST("PostOffice",2048,PostFolk.class,PostFolk::get,PostFolk::read),
+    LOFT("LoftLamp",0,LoftFolk.class,LoftFolk::get,LoftFolk::read);
+
+    static final int IN_STEP=8192;
+    private static final ProcessionKind[] DESCENDING=values();
+    private interface Saved { @Nullable Procession read(int id,Archetype role); }
+    final String key;
+    final int base;
+    private final Class<? extends Procession> type;
+    private final IntFunction<? extends Procession> lookup;
+    private final Saved saved;
+    ProcessionKind(String key,int base,Class<? extends Procession> type,IntFunction<? extends Procession> lookup,Saved saved){
+        this.key=key;
+        this.base=base;
+        this.type=type;
+        this.lookup=lookup;
+        this.saved=saved;
+    }
+    static ProcessionKind of(Procession actor){
+        for(var k:DESCENDING)if(k.type.isInstance(actor))return k;
+        throw new IllegalArgumentException("Unregistered procession "+actor.getClass().getName());
+    }
+    static int encode(Procession actor){
+        var k=of(actor);
+        int number=k.base+actor.id();
+        int limit=k.ordinal()==0?IN_STEP:DESCENDING[k.ordinal()-1].base;
+        if(number<=k.base || number>=limit)throw new IllegalArgumentException("Invalid "+k.key+" "+actor.id());
+        return number;
+    }
+    static @Nullable Procession decode(int bits){
+        int n=bits&(IN_STEP-1);
+        if(n==0)return null;
+        for(var k:DESCENDING)if(n>=k.base)return k.lookup.apply(n-k.base);
+        return null;
+    }
+    static @Nullable Procession read(ValueInput input,Archetype job){
+        for(var k:DESCENDING){
+            int id=input.getIntOr(k.key,0);
+            if(id<=0)continue;
+            var actor=k.saved.read(id,job);
+            if(actor!=null)return actor;
+        }
+        return null;
+    }
+}

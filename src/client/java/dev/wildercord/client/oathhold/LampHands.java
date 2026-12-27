@@ -19,6 +19,7 @@ import dev.wildercord.world.sites.oathhold.RiverHand;
 import dev.wildercord.world.sites.oathhold.PostFolk;
 import dev.wildercord.world.sites.oathhold.WingMaker;
 import dev.wildercord.world.sites.oathhold.RamHand;
+import dev.wildercord.world.sites.oathhold.CourtGuest;
 import dev.wildercord.world.sites.oathhold.WashDay;
 import dev.wildercord.world.sites.oathhold.BellCrew;
 import dev.wildercord.world.sites.oathhold.DockHand;
@@ -58,6 +59,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double duty=near?f.step(t).work():0;
         double bow=!near?0:f.gesture()==READER?span(phase,.12,.239,.32,.436):
             f.gesture()==CHOIR?span(phase,.61,.744,.83,.926):f.gesture()==TAPER?.28*duty:0;
+        if(f instanceof CourtGuest guest){
+            if(guest.hearing()!=null)bow=near?.41*span(phase,.559,.619,.642,.71):0;
+            else bow=duty*(guest.usher()?.22:.58)*(.5+.5*cos(t*.123+guest.id()));
+        }
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
@@ -102,6 +107,24 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             case REEF->{x=lead?4.561+1.82*v:2.163;y+=lead?-.85+work*(2.21+2.689*beat):.06;z-=lead?1.63*work:.717;}
             case COOK->{x=lead?4.88:2.217;y+=lead?2.433*work:1.029;z-=lead?.831:.957;}
             default->{}
+        }
+        if(f instanceof CourtGuest a)switch(a.task()){
+            case CLOTH -> {
+                x=3.422+2.06*work;
+                y=17.835+lift+3.192*work+.396*breath+s*.451*v;
+                z=-7.098-1.699*work;
+            }
+            case TOKEN -> {x=4.185;y=15.111+lift+.23*breath+2.738*work;z=-7.119-1.54*work;}
+            case STAFF -> {
+                x=lead?5.735:1.928;
+                y=15.923+lift+(lead?3.41+2.341*work:-3.27)+.341*breath;
+                z=lead?-5.641:-6.48;
+            }
+            case SCROLL -> {x=4.61+.667*work;y+=2.451*work+.427*v;z-=.93;}
+            case SPOOL -> {x=4.1+work*(1.239+1.11*beat);y+=s*flip*(.535+work*(1.552+.49*beat));}
+            case INK -> {x=lead?2.29+.86*v:2.67;y+=lead?2.074+.697*v:-.231;z-=lead?.81:.51;}
+            case WAX -> {x=lead?3.6:4.65;y+=lead?1.771*work:1.244+1.16*v;z-=.951;}
+            case SEAL -> {x=lead?1.522:2.572;y+=lead?3.521*work*(1+beat):-.977;z-=lead?1.021:.711;}
         }
         if(f instanceof RamHand ram){
             if(ram.id()<=2){
@@ -183,7 +206,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             (float)(.09*cos(t*.083+f.id())))));
         m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
-        double mouth=choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
+        double mouth=f instanceof CourtGuest court && court.hearing()!=null?
+            work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));
@@ -220,6 +244,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
+        if(f instanceof CourtGuest visitor){
+            CourtTools.draw(d,visitor,hi,lo,middle,t,s,detail,work,lift);
+            d.pop();
+            return;
+        }
         var street=f instanceof LoftFolk lamp?lamp.street():
             f instanceof RamHand?GardenStreet.MINT:
             f instanceof BellCrew keeper?(keeper.side()<0?GardenStreet.MINT:GardenStreet.POOL):

@@ -169,6 +169,7 @@ public final class OathholdLaw {
 		WorkshopDay.init();
 		EightEnds.init();
         HotRolls.init();
+        CourtRoll.init();
 		Nosebag.init();
 		HighLetters.init();
 		SupperBook.init();

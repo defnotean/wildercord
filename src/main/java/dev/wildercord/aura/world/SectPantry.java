@@ -91,6 +91,17 @@ public final class SectPantry extends SavedData {
             s.portions,s.dish,s.pots,s.eaten,s.deliveries+1));
         return true;
     }
+    /** A single delivery. Keep the finished meal and any portion
+     * already promised to a pupil. Each ingredient stops at the usual capacity. */
+    public void grant(long house,Supply filling){
+        var s=at(house);
+        store(new Stock(house,Math.min(96,s.wheat+8),Math.min(96,s.water+4),
+            Math.min(96,s.fish+(filling==Supply.FISH?4:0)),
+            Math.min(96,s.game+(filling==Supply.GAME?4:0)),
+            Math.min(96,s.greens+(filling==Supply.GREENS?4:0)),
+            s.portions,s.dish,s.pots,s.eaten,s.deliveries+1));
+    }
+
     public Dish reserve(long house){
         var s=at(house);
         var dish=s.recipe();

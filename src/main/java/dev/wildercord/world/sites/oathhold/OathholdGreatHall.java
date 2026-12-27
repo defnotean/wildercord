@@ -53,6 +53,7 @@ public final class OathholdGreatHall {
         RoyalFront.raise(p);
         galleries(p);
         highTable(p);
+        AudienceHall.court(p);
     }
 
     private static void paving(Stonework p){

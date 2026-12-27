@@ -58,7 +58,12 @@ public final class SectMember extends PathfinderMob {
     SectExchange exchange(){return exchange;}
     private final SectCompany company=new SectCompany();
     public SectCompany company(){return company;}
-    boolean busy(){return visitor!=null || company.busy();}
+    @Nullable SchoolCircle circle;
+    public boolean inCircle(){return circle!=null;}
+    public int classBeat(){return circle==null?-1:circle.elapsed(level().getGameTime());}
+    boolean busy(){return visitor!=null || company.busy() || inCircle();}
+    boolean holdingClass(ServerPlayer guest){return visitor==guest && !company.busy() && !inCircle();}
+    boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0;}
     void attend(SectDuty action){act(action.ordinal());}
     void tell(Component words,long end){
         entityData.set(VOICE,words);
@@ -315,6 +320,7 @@ public final class SectMember extends PathfinderMob {
             return;
         }
         visitor=null;
+        if(circle!=null && circle.tick(this,level,now))return;
         if(company.tick(this,level,now))return;
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
@@ -481,6 +487,7 @@ public final class SectMember extends PathfinderMob {
             if(visitor==player)until=0;
             return;
         }
+        if(hello && circle!=null)circle.interrupt(this);
         if(isSleeping())stopSleeping();
         exchange.leave(this);
         sparring.leave(this,level().getGameTime());

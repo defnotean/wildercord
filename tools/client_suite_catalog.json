@@ -1319,6 +1319,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MarinerChartTest"]
   },
+  "high-court": {
+    "description": "Walk the Great Hall among thirty people, hear both sides of two grants and change your mind before signing.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HighCourtTest"]
+  },
+  "school-pledge": {
+    "description": "Deliver the court's decisions, file two answers, bow at a class and share a meal with a returning school friend.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SchoolPledgeWalkTest"]
+  },
   "red-ram": {
     "description": "Bake the sixteen rolls, choose all four recipients and share one loaf at a Rime school.",
     "purpose": "area",

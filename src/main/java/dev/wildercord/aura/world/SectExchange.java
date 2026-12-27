@@ -23,6 +23,7 @@ public final class SectExchange {
     private static final SectCast[] PARTNER={RUNNER,ELDER,READER,GARDENER};
     private static final int FIRST=16, VERSE=84, LINES=4;
     private Talk meeting;
+    boolean inConversation(){return meeting!=null;}
     private long tried=Long.MIN_VALUE, incident=Long.MIN_VALUE;
     private long sceneStart;
     private long nextSearch;

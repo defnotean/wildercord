@@ -182,6 +182,8 @@
       "dev.wildercord.world.sites.CuttingTest",
       "dev.wildercord.world.sites.LostBerthTest",
       "dev.wildercord.world.sites.OpenRoadTest",
+      "dev.wildercord.world.sites.HighCourtTest",
+      "dev.wildercord.world.sites.SchoolPledgeWalkTest",
       "dev.wildercord.world.sites.RedRamWalkTest",
       "dev.wildercord.world.sites.MarinerChartTest",
       "dev.wildercord.world.sites.LifelineFilmTest",

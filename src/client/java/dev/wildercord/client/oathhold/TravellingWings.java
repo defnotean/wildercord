@@ -53,31 +53,49 @@ final class TravellingWings {
             stack.popPose();
         }
         var b=TwinBook.read(mc.player);
-        if(b.friends().isEmpty())return;
+        var court=CourtRoll.of(mc.player);
+        if(b.friends().isEmpty() && court.hosts().isEmpty())return;
         var p=eye.pos;
-        if(b.friends().stream().noneMatch(a->a.gate().closerToCenterThan(p,209)))return;
+        if(b.friends().stream().noneMatch(a->a.gate().closerToCenterThan(p,209))
+            && court.hosts().stream().noneMatch(a->a.gate().closerToCenterThan(p,209)))return;
         long day=Math.floorDiv(level.getOverworldClockTime(),24000L);
         for(var person:level.getEntitiesOfClass(SectMember.class,AABB.ofSize(p,86,52,86))){
             var a=b.friend(person.school());
-            if(a==null || !a.is(person) || person.isInvisible() || !person.isAlive()
+            boolean bird=a!=null && a.is(person);
+            var grant=holder(court,person);
+            if((!bird && grant==null) || person.isInvisible() || !person.isAlive()
                 || !eye.cullFrustum.isVisible(person.getBoundingBox().inflate(2.3)))continue;
             var spot=person.getPosition(f);
             boolean asleep=person.isSleeping();
             double move=clamp(person.getDeltaMovement().horizontalDistance()*7,0,1);
             double face=toRadians(-Mth.rotLerp(f,person.yBodyRotO,person.yBodyRot));
             int color=WingYard.gift(a.school()).rgb;
-            boolean mail=a.due(day);
+            boolean mail=bird && a.due(day);
             double up=person.getBbHeight();
             var off=spot.subtract(p);
             stack.pushPose();stack.translate(off.x,off.y,off.z);
             c.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(mat),(pose,ink)->{
                 var d=new FairPaint(pose,ink,true);
-                d.push(0,up,0).yaw(face);
-                sit(d,color,t+31*a.seat(),move,asleep,mail,off.lengthSqr()<21*21?2:0);
-                d.pop();
+                int detail=off.lengthSqr()<21*21?2:0;
+                if(grant!=null){
+                    d.push(0,0,0).yaw(face);
+                    CourtSilk.badge(d,court,grant,t,up,move,detail);
+                    d.pop();
+                }
+                if(bird){
+                    d.push(0,up,0).yaw(face);
+                    sit(d,color,t+31*a.seat(),move,asleep,mail,detail);
+                    d.pop();
+                }
             });
             stack.popPose();
         }
+    }
+
+    private static CourtRoll.Host holder(CourtRoll book,SectMember actor){
+        if(actor.isSleeping() || actor.matchStart()!=0 || actor.duty()==dev.wildercord.aura.world.SectDuty.DRILL)return null;
+        for(var host:book.hosts())if(host.is(actor))return host;
+        return null;
     }
 
     static void sit(FairPaint d,int c,double t,double move,boolean sleep,boolean mail,int detail){
