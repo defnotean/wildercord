@@ -64,7 +64,20 @@ final class HangingFruit {
                 last=next;
             }
         }
-        if(near)wishes(d,t,dark);
+        if(near){
+            wishes(d,t,dark);
+            for(int s:BOTH){
+                for(int i=0;i<4;i++){
+                    double x=s*(.927+i*1.99);
+                    d.push(x,10.184,13.076).lean(.082*sin(t*.072+x));
+                    lamp(d,t+i,0,.728+.124*cos(i*2),true,dark,i%3);
+                    d.pop();
+                }
+            }
+            d.push(0,6.51,2.153);
+            sun(d,1.187,12);
+            d.pop();
+        }
     }
 
     static void lamp(FairPaint d,double t,double drop,double size,boolean near,boolean dark,int kind){

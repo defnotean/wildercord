@@ -44,6 +44,35 @@ public final class NightOrchard {
             goldPost(p,x,1,z,10,CINNAMON);
             p.put(x,9,z,RED);
         }
+        // A market under the stairs. Keep the whole centre aisle open
+        // from the book stand to the votive niche in the trunk.
+        for(int s:SIDES){
+            for(int k:new int[]{2,6}){
+                p.lamp(k*s,9,12,k==2?4:3,false);
+                p.lamp(k*s,9,7,2,false);
+            }
+            p.post(2*s,1,1,7,CINNAMON);
+            p.put(2*s,2,1,GOLD);
+            p.put(2*s,6,1,LIT);
+            p.put(s,4,1,BRASS);
+            p.put(s,5,1,RED);
+            p.put(s,6,1,BRASS);
+            p.box(s*6-1,1,3,s*6+1,1,4,BARREL);
+            p.put(6*s,2,4,HONEYCOMB_BLOCK);
+            p.put(7*s,2,4,PUMPKIN);
+            p.put(6*s,2,3,SHROOMLIGHT);
+            p.put(6*s,3,3,MOSS_BLOCK);
+            p.put(6*s,4,3,PINK_TULIP);
+            for(int i=0;i<8;i++){
+                int x=s*(1+i);
+                p.put(x,10,12,i%2==0?BRASS:RED);
+                p.put(x,9,12,i%4==0?GOLD:SCARLET);
+                p.put(x,9,6,LIT);
+            }
+        }
+        p.across(-3,7,1,3,RED);
+        p.put(0,4,1,LIT);
+        p.put(0,6,1,GOLD);
         // Floor, orchestra and witness seats.
         landing(p,-13,11,-2,13,12);
         for(int x=-8;x<=8;x++)for(int z=0;z<=11;z++){

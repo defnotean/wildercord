@@ -174,7 +174,39 @@ public enum DawnWitness {
         "A dance for a wedding. Come and see us next week. I'll be the chap at the front in the good suit trying to remember the name of the lady he's marrying.",
         "Why take your shoes off?",
         "I went deaf on the left when I was working in the foundry. If I stand right here, I can feel every pipe in the soles of my feet. Even the little one with the dent.",
-        "Go down to the white keys. Look towards the gold harp. See the little marks in the floor?",-2);
+        "Go down to the white keys. Look towards the gold harp. See the little marks in the floor?",-2),
+    VERA(-364,2,270,GUILD_RECEPTIONIST,"Vera Field","Pattern cutter","The Peacock's Tail",
+        "Have you come about the wedding? Good. Put your finger here while I make a knot. No, this is how we do it in my family.",
+        "I've sewn my name inside both our collars. One of us is going to have a terrible time at the laundry.",
+        "Why tie my finger?",
+        "To measure for a ring. My mother used to tie blue thread round our fingers to remember the size. Then the two of you pulled and it came off on one hand. That was the one who'd keep the purse.",
+        "How did you meet Perrin?",
+        "He put his name down for a coat. He came in every afternoon for a fitting. It took five weeks before I spotted the pin he'd been moving so he'd have to come back.",
+        "Have a look at the little loom under the peacock. I'm trying to remember the border my mother used to put on a parcel.",-3),
+    BALA(-748,2,318,GUILD_RECEPTIONIST,"Bala Gold","Master of weights","The Red Elephant",
+        "Come in out of the sun. You're standing in a very expensive bit of shade. We built the whole of that elephant to get it.",
+        "A customer with blue thread on their finger. Look at that. Just like old times.",
+        "Has she got a name?",
+        "Empress. She carried the medicine chests over the pass for thirty years. On her last trip I asked for her weight in silver. We built the market with what they gave us.",
+        "What's that in the little tin?",
+        "Sand. From my own doorstep back east. If I see somebody start to worry about the distance they've come I tip a little in their boot.",
+        "My old scale stands right under her belly. It hasn't weighed a ribbon parcel since Vera was a girl.",-3),
+    JUNE(-364,2,750,GUILD_RECEPTIONIST,"June Peel","Wedding baker","Orange Blossom",
+        "I like a marriage with a good long engagement. It takes three months to get the peel just the way I like it.",
+        "You can tell me if you took that bit of icing. I've been blaming my husband all day.",
+        "Why do the swans face in?",
+        "So there's a little heart between their necks. When we were first married we had a pair of our own. Every spring we had to go the long way round the pond to get out of the house.",
+        "Is your husband a baker too?",
+        "He keeps the books. He's been writing off half the loaves I give away as a flour beetle. Singular. One beetle. For twenty years.",
+        "We've got a little tasting table right up under the swans. You can see half the city from there.",-3),
+    IVO(-844,2,798,GUILD_RECEPTIONIST,"Ivo Hay","Orchard keeper","The Night Orchard",
+        "People go for the orange ones. I wait till there's hardly any skin left and you can see your hand through the fruit.",
+        "See the little piece of paper with the yellow mark? That's yours. Tied it on myself.",
+        "Do you live up there?",
+        "Right at the top. When the wind comes up I have to keep a hand on my cup all through breakfast. Down here I've got to put it on a saucer to hear it ring.",
+        "Who planted this tree?",
+        "Seven families took turns to water it in the year of the fires. They used to sit their children up on a branch out of the smoke. We still lay seven places when there's a wedding.",
+        "Come up the red stairs. You'll find the old vows on the first landing, where both sides meet.",-3);
 
     private static final DawnWitness[] ALL=values();
     // The numeric value is only sent to a client on the same version.
@@ -188,6 +220,7 @@ public enum DawnWitness {
             case REN->.977F;case MIRI->.733F;case YUN->.895F;case NIM->.934F;case TOB->.963F;
             case HEDDA->.89F;case ERI->.929F;case OMMI->.86F;case ARI->.974F;
             case SOREL->.889F;case TAL->.971F;case ASTER->.851F;case PERRIN->1.023F;
+            case VERA->.921F;case BALA->.986F;case JUNE->.869F;case IVO->.937F;
         };
     }
     public float seconds(){
@@ -197,6 +230,7 @@ public enum DawnWitness {
             case REN->6.342F;case MIRI->4.525F;case YUN->7.145F;case NIM->5.836F;case TOB->6.173F;
             case HEDDA->5.947F;case ERI->6.341F;case OMMI->5.287F;case ARI->7.188F;
             case SOREL->7.332F;case TAL->5.671F;case ASTER->6.837F;case PERRIN->5.214F;
+            case VERA->6.732F;case BALA->7.167F;case JUNE->5.437F;case IVO->6.912F;
         };
     }
     final int x,y,z;

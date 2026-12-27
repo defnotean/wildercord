@@ -20,6 +20,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer visitor,int n,VisitorBook history){
         if(!resident.willing(visitor) || OathholdLaw.isWanted(visitor) || OathholdJustice.isPersecuted(visitor))
             return new Page(Component.literal("Later. Someone's coming."),0);
+        if(who().done==-3)return speak(n,history,0);
         if(who().done==-2){
             if(n>=3)return Sounding.answer(who(),visitor,n);
             return speak(n,history,Sounding.pages(visitor));
@@ -49,6 +50,10 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
         if(n==3)return new Page(Component.literal((bits&w.done)==0?w.help:Daybreak.next(bits)),0,MORE);
         String first=(bits&w.done)!=0?w.later:w.greeting;
         String greeting=last==0?first:switch(w){
+            case VERA->(last&1)!=0?"How's the finger? No trouble with the colour, I hope.":"He's been in for a matching waistcoat. Should keep us busy well into spring.";
+            case BALA->(last&1)!=0?"We hung a new little bell on her this morning.":"Here. This is a very good year for sand.";
+            case JUNE->(last&1)!=0?"Lovely, the swans. Mind your ankles.":"My husband wants to know who told you about the beetle.";
+            case IVO->(last&1)!=0?"You could have breakfast with me. Bring a lid for your tea.":"There are still seven names on the watering can.";
             case SOREL->(last&2)!=0?"There was room under my name for one more. You'd have to lean in a fair way.":"I did another sum for you on my way home.";
             case TAL->(last&1)!=0?"He brought me a second one. This time it's got a tail you can move.":"Try saying the names as you go up the stairs.";
             case ASTER->(last&1)!=0?"I got her a little plate of pears. She ate through one.":"I managed to get her into a very big pot.";
@@ -71,6 +76,8 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             case FER->"We saved you a chair. "+first;
             case CAL->(last&2)!=0?"I went to see Nessa in person. "+first:"I'm glad you came back. "+first;
         };
+        if(w.done==-3)return new Page(Component.literal(greeting),0,
+            ask(w.ask1,1),ask(w.ask2,2),ask("May I look around?",3));
         if(w.done==-2)return Sounding.greet(w,bits,last==0?w.greeting:greeting);
         if(w.done==-1)return new Page(Component.literal(PennyPost.greeting(w,bits,last==0?w.greeting:greeting)),0,
             ask(w.ask1,1),ask(w.ask2,2),PennyPost.offer(w,bits));
@@ -78,7 +85,7 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             ask(w.ask1,1),ask(w.ask2,2),FirstLaugh.offer(w,bits));
         boolean paid=(bits&Daybreak.PAID)!=0,aloud=(bits&Daybreak.OPEN)!=0;
         if(paid && w.done!=0)greeting=switch(w){
-            case REN,MIRI,YUN,NIM,TOB,HEDDA,ERI,OMMI,ARI,SOREL,TAL,ASTER,PERRIN->greeting;
+            case REN,MIRI,YUN,NIM,TOB,HEDDA,ERI,OMMI,ARI,SOREL,TAL,ASTER,PERRIN,VERA,BALA,JUNE,IVO->greeting;
             case KIT->"She paid for two places at the baths. We got in as far as the second step. We held hands the whole time.";
             case JO->"When we got Kit off the seventh boat, I asked what he had inside his coat. Two little eyes blinked at me. Rusk used to fit in a glove.";
             case SEN->"The little girl came running in here asking for a scrap. She wants to let the dog keep the blanket.";
