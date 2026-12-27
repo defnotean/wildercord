@@ -795,3 +795,5 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `d30e338b74cc5048a193da65ab366eb4bae1bccd` | two-in-brass | passed | 134 | `8f59397e-6204-4a84-afb8-7712d3e57574` |
 | `d30e338b74cc5048a193da65ab366eb4bae1bccd` | wing-makers | passed | 99 | `ad4d94c7-4357-492b-a621-1aacdd95c6ab` |
 | `d30e338b74cc5048a193da65ab366eb4bae1bccd` | wing-film | passed | 354 | `84eb6ddd-1f74-44b5-af69-89711e4f60d0` |
+| `410e99335acc2b279ae40296274499e96c89d7b2` | flight-home | passed | 175 | `0f700753-a285-4597-81b4-40b9645022cf` |
+| `410e99335acc2b279ae40296274499e96c89d7b2` | owl-road | passed | 165 | `a14be481-0a7c-4da1-aadc-33f9b0050d6f` |
