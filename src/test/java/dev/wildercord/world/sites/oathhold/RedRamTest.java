@@ -120,7 +120,12 @@ final class RedRamTest {
                 for(int y=1;y<=3;y++)clear(q.getX(),y,q.getZ()+2);
             }
             tile(X+s*3,20,Z+5,DIAMOND_BLOCK);
-            tile(X+s*11,19,Z+6,GOLD_BLOCK);
+            tile(X+s*13,19,Z+5,GOLD_BLOCK);
+            tile(X+s*4,20,Z+5,SEA_LANTERN);
+            for(int u=10;u<=12;u++)for(int z=-3;z<=7;z++){
+                clear(X+s*u,19,Z+z);
+                clear(X+s*u,18,Z+z);
+            }
         }
         for(int i=0;i<4;i++)tile(-106,3,RamHand.bay(i),OCHRE_FROGLIGHT);
         tile(X,20,Z-5,GOLD_BLOCK);

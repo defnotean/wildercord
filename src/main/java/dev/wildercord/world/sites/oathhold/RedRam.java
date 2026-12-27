@@ -160,12 +160,12 @@ final class RedRam {
             p.put(s*3,16,5,RED);
             for(int a=2;a<=4;a++){
                 p.post(s*a,19,4,22,NIGHT);
-                p.put(s*a,20,5,a==2?SKY:a==3?DIAMOND_BLOCK:WHITE);
+                p.put(s*a,20,5,a==2?SKY:a==3?DIAMOND_BLOCK:SEA_LANTERN);
                 p.put(s*a,19,5,a==2?NIGHT:RED);
                 p.put(s*a,21,5,a==2?RED:a==3?LAPIS:NIGHT);
             }
             for(int a=2;a<=6;a++){
-                int y=21+(a-2)/2;
+                int y=21+(a-1)/2;
                 p.put(s*a,y,a<5?6:4,VELVET);
                 if(a<5)p.put(s*a,y+1,5,RED);
             }
@@ -175,7 +175,13 @@ final class RedRam {
             p.put(s*2,16,7,PALE);
             p.put(s,16,7,BOND);
             p.put(s,17,8,SOUL_SOIL);
-            p.put(s,23,5,GOLD);
+            p.put(s*3,21,5,WHITE);
+            p.put(s*2,22,6,VELVET);
+            p.put(s*2,23,6,WHITE);
+            p.put(s*3,24,5,BOND);
+            p.put(s,24,6,GOLD);
+            p.put(s,23,6,WHITE);
+            p.put(s*2,15,5,RED);
             curl(p,s);
         }
         p.box(-2,16,5,2,17,6,WHITE);
@@ -183,32 +189,44 @@ final class RedRam {
         p.across(-1,17,7,1,SOUL_SOIL);
         p.put(0,17,8,CONCRETE.brown());
         p.put(0,16,7,NIGHT);
+        p.put(0,15,6,RED);
         p.post(0,13,4,15,VELVET);
-        p.put(0,24,5,GOLD);
-        p.put(0,23,6,LIT);
-        p.put(0,22,5,GOLD);
+        p.put(0,25,5,RED);
+        p.put(0,25,6,GOLD);
+        p.put(0,24,6,GOLD);
+        p.put(0,24,7,LIT);
+        p.put(0,23,6,GOLD);
+        p.put(0,22,6,BOND);
     }
 
     private static void curl(Stonework p,int s){
         // A pair of heavy, ribbed spirals. The lower half swings
         // forward into the light, then narrows to a single square tip.
         int[][] rings={
-            {4,24,1},{5,25,1},{6,26,1},{7,26,2},{8,27,2},{9,27,2},
-            {10,27,2},{11,26,2},{12,26,2},{13,25,2},{14,24,2},{14,23,2},
-            {15,22,3},{15,21,3},{15,20,3},{14,19,4},{14,18,4},{13,17,4},
-            {12,17,4},{11,16,4},{10,16,4},{9,16,5},{8,17,5},{8,18,5},
-            {8,19,5},{8,20,5},{9,21,5},{10,21,5},{11,21,5},{11,20,6},{11,19,6}
+            {4,24,1},{5,25,1},{6,26,2},{7,27,2},{8,27,2},{9,28,2},
+            {10,28,2},{11,28,2},{12,28,2},{13,27,2},{14,27,2},{15,26,2},
+            {16,25,2},{16,24,2},{17,23,3},{17,22,3},{17,21,3},{17,20,3},
+            {17,19,3},{16,18,3},{16,17,3},{15,16,3},{14,16,3},{13,15,3},
+            {12,15,3},{11,15,4},{10,15,4},{9,16,4},{8,17,4},{8,18,4},
+            {8,19,4},{8,20,4},{9,21,4},{10,22,4},{11,22,4},{12,22,4},
+            {12,21,5},{13,21,5},{13,20,5},{13,19,5}
         };
         for(int i=0;i<rings.length;i++){
             int[] q=rings[i];
-            int wide=i<5?2:i<26?1:0;
-            for(int dx=-wide;dx<=wide;dx++)for(int dy=-wide;dy<=wide;dy++){
-                if(dx*dx+dy*dy>wide*wide+1)continue;
+            int r=i<4?2:i<35?1:0;
+            for(int dx=-r;dx<=r;dx++)for(int dy=-r;dy<=r;dy++){
+                if(dx*dx+dy*dy>r*r)continue;
+                if(i>29 && dx==1 && q[0]<=9)continue;
                 int x=(q[0]+dx)*s,y=q[1]+dy;
-                int reach=q[2]+(i%3==1?1:0)+(i<12?1:0);
-                p.along(x,y,q[2]-wide-2,reach-1,dy<0?BRASS:AMBER);
-                p.put(x,y,reach,dy<0 && i%3!=0?AMBER:GOLD);
-                if(i%4==0 && dx==0 && dy==1)p.put(x,y,reach,LIT);
+                int reach=q[2]+(i%4==1 && r>0?1:0)+(i<13?1:0);
+                // Hollow sky between each tip and its outer turn. Dedicate
+                // the bright edge to the top plane of each winding rib.
+                int back=q[2]-(i<10?4:i<28?3:i<35?2:1);
+                p.along(x,y,back,reach-1,dy<0?BRASS:AMBER);
+                p.put(x,y,back,dy==0 && i%4==0?GOLD:dy<0?BRASS:AMBER);
+                p.put(x,y,reach,dy<0 && i%3!=0?BRASS:i%4==2?AMBER:GOLD);
+                if(i==6 && dy==0 || i==16 && dx==0 && dy==0 || i==33 && dx==0 && dy==0)
+                    p.put(x,y,reach,LIT);
             }
         }
     }

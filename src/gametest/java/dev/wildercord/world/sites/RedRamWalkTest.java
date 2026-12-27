@@ -66,11 +66,15 @@ public final class RedRamWalkTest extends CrewWalkTest {
                 check(level.getBlockState(a.below()).is(Blocks.GILDED_BLACKSTONE),"missing board "+a);
             }
         });
-        view("court",-55,31.46,-32,-78,27,-58);
+        view("court",-52,31.46,-26,-78,30,-56);
+        view("horns",-74,30.32,-26,-74,30.31,-56);
         view("spiral",-54,40,-40,-74,36,-55);
         view("overview",-80,75,-27,-82,18,-71);
         view("oven",-91,18.84,-49,-94,19.48,-57);
         view("east",-57,18.85,-49,-54,19.98,-57);
+        view("under",-94.42,19.48,-51.42,-94.1,18.45,-56);
+        view("cross",-90.43,19.1,-51.56,-76,19,-51);
+        view("laneway",-100.11,21.36,-50,-100,20.34,-87);
         server(this::people);
         view("quarters",-98,19.16,-61,-101,20.29,-88);
         view("hall",-97,19.86,-79,-104,20,-74);
@@ -81,6 +85,7 @@ public final class RedRamWalkTest extends CrewWalkTest {
         time(14264);
         view("light",-88,23.76,-27,-73,29.94,-57);
         view("dusk",-74,20.14,-30,-74,29.47,-56);
+        view("night",-74,31.71,-28,-74,30.02,-56);
         view("lanterns",-98,19.64,-60,-102,20.76,-92);
         server(()->{
             people();
@@ -113,6 +118,11 @@ public final class RedRamWalkTest extends CrewWalkTest {
         for(int j=0;j<4;j++){
             int i=j;
             arrange(i);
+            if(i==0)client.runOnClient(mc->mc.player.connection.sendCommand("adventurer register map table 14"));
+            client.waitFor(mc->{
+                var bird=LanternRegister.guide(mc.player);
+                return bird!=null && BASE.offset(pad(-1,i)).equals(bird.at());
+            },111);
             if(i==1){
                 world.getServer().waitFor(s->Math.floorMod(level.getGameTime()+31,72)==38,91);
                 press();
@@ -124,6 +134,9 @@ public final class RedRamWalkTest extends CrewWalkTest {
             client.waitFor(mc->stage(tray(mc.player))==i+1,73);
         }
         picture("all_hot");
+        client.runOnClient(mc->mc.player.connection.sendCommand("adventurer register clear"));
+        client.waitFor(mc->LanternRegister.guide(mc.player)==null,92);
+        System.out.println("RAM the chart followed all four steps in the west oven");
     }
     private void talk(int id,String tag){
         var who=RamHand.get(id);

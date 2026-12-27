@@ -87,8 +87,8 @@ public final class SectMember extends PathfinderMob {
      * conversation open. A stranger cannot spend another visitor's turn. */
     public boolean takeRoll(ServerPlayer host){
         long now=level().getGameTime();
-        if(!resident() || !isAlive() || level()!=host.level() || !company.with(host) &&
-                (busy() || Friendship.of(host,this).affinity()<8))return false;
+        if(!resident() || !isAlive() || level()!=host.level() || Friendship.of(host,this).affinity()<8)return false;
+        if(busy() && !(company.with(host) && company.walking()))return false;
         if(duty()==SectDuty.SLEEP || duty()==SectDuty.SNOOZE || life.ateRecently(now))return false;
         if(!life.feed(5,now))return false;
         life.brighten(now);
