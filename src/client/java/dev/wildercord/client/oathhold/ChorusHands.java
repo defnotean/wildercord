@@ -17,7 +17,6 @@ import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.StreetChorus;
 import dev.wildercord.world.sites.oathhold.LanternRegister;
 import net.minecraft.client.Minecraft;
-import static dev.wildercord.client.oathhold.SupperWare.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -45,7 +44,7 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
         if(role==null || actor.isPassenger() || actor.isSleeping())return;
         var reader=Minecraft.getInstance().player;
         boolean sealed=reader!=null && role.story().in(LanternRegister.letters(reader));
-        float scale=CityDress.height(actor.archetype(),actor.style())*v.scale;
+        float scale=CityDress.height(role.costume().coat(),role.costume().wear(actor.style()))*v.scale;
         var turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+p;
         v.setData(KEY,at(role,t,turn,scale,actor.chorusTime(),actor.singing(),v.walkAnimationPos,

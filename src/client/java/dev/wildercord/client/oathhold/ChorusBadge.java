@@ -148,7 +148,7 @@ final class ChorusBadge {
         halo(d,.227,.089,10);
         d.pop();
     }
-    private static void leap(FairPaint d,boolean carp,double a,double cheer,boolean rich){
+    static void leap(FairPaint d,boolean carp,double a,double cheer,boolean rich){
         int back=carp?VERMILION:PEACOCK,scale=carp?FIRE:JADE;
         d.push(0,0,0).lean(.23+.114*cos(a)).tip((.143+.27*cheer)*sin(a));
         oval(d,back,.044,0,0,.84,.411,.381,9);

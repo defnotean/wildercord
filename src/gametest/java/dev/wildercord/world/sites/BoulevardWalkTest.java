@@ -32,6 +32,7 @@ public final class BoulevardWalkTest extends FleetWalk {
         int end=high-1;
         place(name,minX,minZ,maxX,maxZ,this::draw);
         server(()->{
+            OathholdLaw.registerCityNow(level,0,169,0);
             var walk=new CityFootpath(level,169,minX,minZ,maxX,maxZ).from(x(0,start),0,z(0,start));
             int n=0,upper=0,beds=0;
             for(int v=start;v<=end;v++){
@@ -90,11 +91,30 @@ public final class BoulevardWalkTest extends FleetWalk {
         });
     }
 
+    private void signs(){
+        int count=0;
+        for(var f:ShopWindow.ALL){
+            if(f.middle()/48!=6 || Direction.fromYRot(f.yaw()-90*f.side())!=out)continue;
+            count++;
+            int x=f.x(-8,18),z=f.z(-8,18);
+            server(()->{
+                check(at(x,12,z).is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT),"sign hanger "+f.shop());
+                check(at(x,13,z).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"upper hook "+f.shop());
+            });
+            view("emblem"+f.shop(),f.x(4,23),4.365,f.z(4,23),x,9.174,z);
+            view("counter"+f.shop(),f.x(7,20),4.061,f.z(7,20),f.x(5,16),3.516,f.z(5,16));
+        }
+        check(count==4,"fronts "+out);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null,80);
+        System.out.println("EMBLEMS "+out+" verified four sign supports, shopfronts and a live street");
+    }
+
     private void passage(String name,Direction face){
         streets(name,face,202,433);
         look("arrival",-3,5,252,0,12,302);
         loaded(x(0,295),0,z(0,295));
         look("road",3,3,288,0,9,321);
+        signs();
         look("shop",-6,4,288,-14,6,302);
         look("awning",6,4,306,18,5,304);
         look("pass",2,5,333,-3,12,285);

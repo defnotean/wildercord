@@ -36,7 +36,7 @@ final class Goods {
         d.pop();
     }
 
-    private static void sample(FairPaint d,int cargo,int ink,double t,int k,boolean fine){
+    static void sample(FairPaint d,int cargo,int ink,double t,int k,boolean fine){
         int n=fine?10:7;
         switch(cargo){
             case 0->{

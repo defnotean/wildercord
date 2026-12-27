@@ -80,6 +80,27 @@ public record StreetChorus(int id,int crossing,Part part,String name,PlannedSpaw
     public int side(){return part==Part.CROWN || part==Part.SILK?1:-1;}
     public int lane(){return part==Part.CROWN || part==Part.DRUM?-1:1;}
 
+    /** Festival dress is personal. Keep each civic role (and its save
+     * number, trades, legal status and AI) separate from its costume.
+     * One cut per performer, with their own complexion, dyes and stature. */
+    public record Costume(Archetype coat,int cut){
+        public int wear(int style){return style&~3|cut;}
+    }
+    private static Costume cut(Archetype cloth,int k){return new Costume(cloth,k);}
+    private static final Costume[] PARADE={
+        cut(NOBLE_PATRON,1),       cut(TOWNSFOLK,2),           cut(CLOTHIER_TAILOR,3),     cut(JEWELER_BANKER,0),
+        cut(ARENA_PROMOTER,3),     cut(BLACKSMITH,0),          cut(TOWNSFOLK,1),           cut(SCHOLAR_SCRIBE,1),
+        cut(PRIEST_CLERIC,2),      cut(GUILD_RECEPTIONIST,3),  cut(NOBLE_PATRON,3),        cut(STREET_SWEEPER,0),
+        cut(FISHMONGER_SAILOR,0),  cut(CARPENTER_MASON,1),     cut(FISHMONGER_SAILOR,1),   cut(TOWNSFOLK,0),
+        cut(CLOTHIER_TAILOR,1),    cut(BAKER_COOK,2),          cut(ARENA_PROMOTER,1),      cut(GUILD_RECEPTIONIST,0),
+        cut(JEWELER_BANKER,3),     cut(CARPENTER_MASON,2),     cut(ALCHEMIST_HERBALIST,3), cut(GUILD_MASTER,0),
+        cut(ALCHEMIST_HERBALIST,1),cut(STREET_SWEEPER,3),      cut(SCHOLAR_SCRIBE,2),      cut(PRIEST_CLERIC,1),
+        cut(CLOTHIER_TAILOR,2),    cut(TOWNSFOLK,3),           cut(JEWELER_BANKER,1),      cut(GUILD_RECEPTIONIST,1),
+        cut(SCHOLAR_SCRIBE,3),     cut(FISHMONGER_SAILOR,2),   cut(CARPENTER_MASON,3),     cut(FISHMONGER_SAILOR,3),
+        cut(GUILD_MASTER,3),       cut(BLACKSMITH,2),          cut(STREET_SWEEPER,1),      cut(SCHOLAR_SCRIBE,0)
+    };
+    public Costume costume(){return PARADE[id-1];}
+
     public record Mark(double x,double z,double yaw,double sweep,double high){}
     /** Gather at the four corners of a moving diamond. The opposite
      * partners exchange leads on the return. Don't take the centre. */

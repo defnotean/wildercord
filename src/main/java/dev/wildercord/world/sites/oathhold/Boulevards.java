@@ -106,6 +106,54 @@ final class Boulevards {
         };
     }
 
+    private static Block paving(GateRoad r,int u,int v,int d,int fleck){
+        int k=Math.abs(u);
+        if(k>5 || d<6)return fleck<=1?GRANITE:fleck<=8?POLISHED_GRANITE:BRICKS;
+        int n=Math.floorMod(v,48);
+        int row=Math.abs(n-24);
+        boolean studs=(row==9 || row==17) && k==3;
+        if(studs)return BRASS;
+        if(k==4)return switch(r){
+            case SOUTH->BOND;
+            case WEST->SMOOTH_SANDSTONE;
+            case NORTH->PALE;
+            case EAST->PRISMARINE_BRICKS;
+        };
+        switch(r){
+            case SOUTH->{ // twin wheel ruts and a gilded clock every block
+                if(k==2 && row>4)return fleck<9?POLISHED_GRANITE:GRANITE;
+                if(row+k==4)return PALE;
+                if(row+k==3)return SKY;
+                if(row+k<3 && (u==0 && n<=24 || row==0 && u>=0))return GOLD;
+                if(row+k<3)return BOND;
+                if(k==0 && row%8==0)return BRASS;
+                return fleck<5?POLISHED_GRANITE:BRICKS;
+            }
+            case WEST->{ // coal tracks and diagonal fired-clay ties
+                if(row+k==4 || k==0 && row==0)return COPPER;
+                if(k==3)return fleck<6?CHISELED_TUFF_BRICKS:LOW;
+                if(row+k<4)return k==0 || row==0?BRICKS:LOW;
+                if((row-k)%8==0)return POLISHED_GRANITE;
+                return fleck<4?POLISHED_TUFF:fleck<11?STONE_BRICKS:TUFF_BRICKS;
+            }
+            case NORTH->{ // stone and oxidised copper around the bell
+                if(k==3)return fleck<8?TEAL:MINT;
+                if(row+k==3)return TEAL;
+                if(row==0 && k==0 || row==1 && k==1)return GOLD;
+                if(k>0 && row%6==0)return CALCITE;
+                return fleck<3?DIORITE:fleck<8?POLISHED_ANDESITE:PALE;
+            }
+            default->{ // curling lines of sea glass and pale foam
+                int l=Math.floorMod(n,12);
+                int curl=l<6?Math.min(2,l-2):Math.max(-2,8-l);
+                if(k==3)return fleck<7?PRISMARINE_BRICKS:TEAL;
+                if(u==curl && l%3==0)return MINT;
+                if(Math.abs(u-curl)==1 && l%3==1)return WHITE;
+                return fleck<6?BOND:fleck<12?SANDSTONE:SMOOTH_SANDSTONE;
+            }
+        }
+    }
+
     private static void strip(Stonework p,GateRoad r,int first,int last){
         var trim=colors(r);
         for(int v=first;v<=last;v++){
@@ -114,9 +162,9 @@ final class Boulevards {
                 int k=Math.abs(u);
                 int stones=OathholdOrigin.hash(u,66,v)&31;
                 if(k<=5 || d<=3){
-                    Block b=stones<=1?GRANITE:stones<=8?POLISHED_GRANITE:BRICKS;
+                    Block b=paving(r,u,v,d,stones);
                     if(k==5 && d>3 || d==3 && k>5)b=LOW;
-                    if(k==4 && d>=3 || d==2 && k>=5)b=stones%5==0?BRASS:PALE;
+                    if(k==4 && d>=3 && d<6 || d==2 && k>=5)b=stones%5==0?BRASS:PALE;
                     if(k==5 && d>3 && v%5==0)b=CHISELED_STONE_BRICKS;
                     if(d==2 && k%6==0)b=BOND;
                     p.put(u,0,v,b);

@@ -35,6 +35,28 @@ class BoulevardsTest {
         }
     }
 
+    @Test void aLightAndHookOnEveryShopWithADifferentRoofOnEitherSide(){
+        var boxes=new java.util.HashSet<String>();
+        var shapes=new java.util.HashSet<Integer>();
+        var previous=new java.util.HashMap<String,Integer>();
+        assertEquals(124,ShopWindow.ALL.size());
+        for(int i=0;i<ShopWindow.ALL.size();i++){
+            var f=ShopWindow.ALL.get(i);
+            var h=Frontage.LOTS.get(i);
+            var p=Boulevards.plan(h.road());
+            int x=f.x(-8,18),z=f.z(-8,18);
+            assertTrue(boxes.add(x+" "+z));
+            assertTrue(p.at(x,12,z).is(OCHRE_FROGLIGHT),"hanger "+h);
+            assertTrue(p.at(x,13,z).is(GOLD_BLOCK));
+            assertTrue(p.at(f.x(5,16),2,f.z(5,16)).is(STRIPPED_SPRUCE_LOG));
+            assertEquals(h.shop().ordinal(),f.shop());
+            shapes.add(f.pattern());
+            String at=h.road()+" "+f.middle();
+            assertNotEquals(previous.put(at,f.pattern()),f.pattern());
+        }
+        assertEquals(6,shapes.size());
+    }
+
     @Test void everyTrade(){
         assertEquals(124,Frontage.LOTS.size());
         for(var r:GateRoad.values()){

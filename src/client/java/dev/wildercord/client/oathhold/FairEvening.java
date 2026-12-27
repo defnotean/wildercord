@@ -39,6 +39,7 @@ public final class FairEvening {
         SixKeelsView.submit(context,mc,home,MAT);
         ToyTheatre.submit(context,mc,home,MAT);
         SongSilk.submit(context,mc,home,MAT);
+        ShopSigns.submit(context,mc,home,MAT);
         MasqueStreetView.submit(context,mc,home,MAT);
         SwanPage.submit(context,mc,home,MAT);
         for(var fair:SHOWS){

@@ -44,7 +44,7 @@ final class CounterSample {
         piece.addTag("wildercord.sample");
         piece.getSlot(0).set(new ItemStack(item(h.shop())));
         var turn=new Quaternionf().rotationY((float)Math.toRadians(-h.yaw())).rotateX(-.61f);
-        piece.setTransformation(new Transformation(new Vector3f(),turn,new Vector3f(1.65f),new Quaternionf()));
+        piece.setTransformation(new Transformation(new Vector3f(),turn,new Vector3f(1.09f),new Quaternionf()));
         c.level().addFreshEntity(piece);
     }
 }

@@ -22,7 +22,8 @@ final class Handcart {
         0x227750,0x158376,0x6846c1,0x279edb,
         0x055a8b,0x0b8f97,0x2a67db,0xdb4e0a
     };
-    static int cloth(BarrowFolk actor){return COLORS[actor.cargo()];}
+    static int cloth(BarrowFolk actor){return cloth(actor.cargo());}
+    static int cloth(int cargo){return COLORS[cargo];}
     static void draw(FairPaint d,BarrowFolk role,double t,double angle,double greeting,
                      int level,int light){
         int cloth=cloth(role);

@@ -96,37 +96,111 @@ final class ShopGoods {
 
     private static void cover(Stonework p,Lot h,Goods g,Livery f){
         int d=h.sill();
+        int n=ShopWindow.pattern(h);
+        Block band=switch(h.shop()){
+            case SILK,BALM,GLASS->MINT;
+            case BREAD,SAILS,INCENSE->PALE;
+            case QUILL,CATCH,SHIELDS->TEAL;
+            case DYE,PASTRY->DYED_TERRACOTTA.red();
+            case STEEL,BOWS->NIGHT;
+            case SILVER,CHARTS->GOLD;
+            case LEATHER->COPPER_ROSE;
+        };
         for(int t:SIDES){
             int x=t*5;
+            // The cut of the roof varies independently of the goods.
             for(int i=-2;i<=2;i++){
-                Block b=i%2==0?g.cloth:WOOL.white();
-                p.along(x+i,8,d+2,d+4,b);
-                p.along(x+i,7,d+4,d+5,b);
-                p.post(x+i,i%2==0?5:6,d+6,7,b);
+                int u=x+i,m=Math.abs(i);
+                Block stripe=m%2==0?g.cloth:WOOL.white();
+                switch(n){
+                    case 0->{ // scalloped canvas, with a contrasting welt
+                        p.along(u,8,d+2,d+4,stripe);
+                        p.along(u,7,d+4,d+5,stripe);
+                        p.post(u,m==1?6:5,d+6,7,stripe);
+                        p.put(u,m==1?6:5,d+6,m==1?band:g.cloth);
+                    }
+                    case 1->{ // gabled entrance, glazed ridge
+                        p.along(u,8-m,d+2,d+6,m==0?band:g.cloth);
+                        p.along(u,7-m,d+3,d+5,m==2?f.post():f.glass());
+                        p.put(u,7-m,d+6,m==2?BRASS:PALE);
+                        if(m==0)p.put(u,6,d+6,LIT);
+                    }
+                    case 2->{ // copper hood with a hanging braid
+                        p.along(u,8,d+2,d+3,TEAL);
+                        p.put(u,7,d+4,MINT);
+                        p.put(u,7,d+5,band);
+                        p.put(u,6,d+6,g.cloth);
+                        p.stair(u,7,d+6,STONE_BRICK_STAIRS,NORTH);
+                        if(m==1)p.put(u,5,d+6,GOLD);
+                        if(m==0)p.lamp(u,6,d+4,1,false);
+                    }
+                    case 3->{ // dark timber, flowers spilling over the front
+                        p.along(u,7,d+2,d+5,m==2?DARK_OAK_LOG:SPRUCE_PLANKS);
+                        p.put(u,7,d+6,band);
+                        p.put(u,8,d+5,MOSS_BLOCK);
+                        p.put(u,9,d+5,m==1?ALLIUM:WHITE_TULIP);
+                        p.leaf(u,8,d+6,m==2?CHERRY_LEAVES:FLOWERING_AZALEA_LEAVES);
+                        if(m!=0)p.leaf(u,7,d+7,m==1?AZALEA_LEAVES:CHERRY_LEAVES);
+                        if(m==1)p.leaf(u,6,d+7,FLOWERING_AZALEA_LEAVES);
+                        p.put(u,6,d+6,m==2?BRASS:g.cloth);
+                    }
+                    case 4->{ // fan of light beneath a raised lintel
+                        p.along(u,8,d+2,d+5,m==2?f.post():f.glass());
+                        p.along(u,7,d+5,d+6,m==0?LIT:band);
+                        p.put(u,8,d+6,m==1?GOLD:f.belt());
+                        if(m==2)p.post(u,5,d+6,6,g.cloth);
+                        if(m==1)p.corbel(u,6,d+6,f.stair(),i<0?EAST:WEST);
+                    }
+                    default->{ // steep double valance with pale end caps
+                        p.along(u,8,d+2,d+3,m==2?WOOL.white():g.cloth);
+                        p.along(u,7,d+3,d+4,m==2?WOOL.white():g.cloth);
+                        p.along(u,6,d+4,d+5,m==2?band:g.cloth);
+                        p.put(u,6,d+6,m==2?band:WOOL.white());
+                        p.put(u,5,d+6,m==0?BRASS:g.cloth);
+                    }
+                }
             }
             p.along(x+t*2,5,d+4,d+5,f.post());
             p.lamp(x+t*2,4,d+5,1,false);
             p.post(x+t*2,2,d+4,5,f.post());
+            p.put(x+t*2,3,d+4,n==3?MINT:BRASS);
+        }
+        // A skylight or projecting guild seal over the entrance.
+        if(n==1 || n==2 || n==4){
+            p.across(-2,7,d+4,2,f.belt());
+            p.across(-1,7,d+5,1,g.cloth);
+            p.put(0,6,d+5,GOLD);
+            for(int s:SIDES){
+                p.put(2*s,7,d+5,band);
+                p.lamp(2*s,6,d+5,1,false);
+            }
         }
     }
 
+    /** A trade badge on the threshold and a real cantilever above it.
+     * Hang the clock or the quiver from the frog light in the beam. */
     private static void sign(Stonework p,Lot h,Goods g){
-        int d=h.sill();
-        var a=p.facade(-8,0,d+6,EAST);
-        a.post(3,7,0,13,DARK_OAK_LOG);
-        a.across(-3,13,0,4,DARK_OAK_LOG);
-        a.put(-3,13,0,GOLD);
-        a.put(2,12,0,GOLD);
-        for(int u=-2;u<=2;u++){
-            for(int n=0;n<5;n++){
-                char mark=g.sign[n].charAt(2+u);
-                a.put(u,11-n,0,mark=='x'?LIT:mark=='+'?GOLD:NIGHT);
-            }
-            a.put(u,12,0,u%2==0?BRASS:g.cloth);
-            a.put(u,6,0,u%2==0?BRASS:g.cloth);
+        int d=h.sill()+3;
+        for(int k=0;k<5;k++)for(int i=-2;i<=2;i++){
+            char mark=g.sign[k].charAt(i+2);
+            p.put(i,1,10+k,mark=='x'?BOND:mark=='+'?GOLD:DYED_TERRACOTTA.gray());
         }
-        for(int s:SIDES)a.post(3*s,7,0,11,g.cloth);
-        a.put(0,5,0,GOLD);
+        p.post(-8,8,d,13,DARK_OAK_LOG);
+        p.put(-8,9,d,BRASS);
+        p.along(-8,13,d,20,DARK_OAK_LOG);
+        int n=ShopWindow.pattern(h);
+        for(int i=0;i<3;i++){
+            p.corbel(-8,10+i,d+i+1,SPRUCE_STAIRS,NORTH);
+            p.put(-8,11+i,d+i+1,STRIPPED_SPRUCE_LOG);
+        }
+        p.put(-8,12,18,LIT);
+        p.put(-8,13,18,GOLD);
+        p.put(-8,13,20,g.cloth);
+        p.put(-8,14,20,n%2==0?LANTERN:END_ROD);
+        if(n==3 || n==4){
+            p.along(-8,14,15,18,g.cloth);
+            p.put(-8,15,16,BRASS);
+        }
     }
 
     private static void display(Stonework a,Shop shop,Goods g){

@@ -143,8 +143,9 @@ public final class FolkPortrait {
                 greet?1:cheering?Mth.clamp(Math.min(reaction,32-reaction)*.25F,0,1):0,.73F,"unarmed",0,null);
         }
         else if(entity instanceof OathholdCitizen citizen){
-            var job=citizen.archetype();
-            int style=citizen.style();
+            var singer=citizen.chorus();
+            var job=singer==null?citizen.archetype():singer.costume().coat();
+            int style=singer==null?citizen.style():singer.costume().wear(citizen.style());
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             var witness=citizen.portrait();
             snap=witness!=null

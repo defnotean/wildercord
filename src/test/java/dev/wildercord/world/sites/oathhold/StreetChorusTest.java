@@ -19,6 +19,7 @@ class StreetChorusTest {
         var names=new HashSet<String>();
         var voices=new HashSet<String>();
         var looks=new HashSet<String>();
+        var cuts=new HashSet<String>();
         var stories=new HashSet<LanternStory>();
         assertEquals(40,ALL.size());
         for(var f:ALL){
@@ -33,6 +34,9 @@ class StreetChorusTest {
             var who=OathholdCitizenRules.identityFor(a.lx(),1,a.lz(),a.archetype());
             int dress=CityDress.outfit(who,a.lx(),1,a.lz());
             assertTrue(looks.add(CityDress.rig(a.archetype(),dress)+"/"+CityDress.palette(who.skinTone(),dress)),f.name());
+            int costume=f.costume().wear(dress);
+            assertEquals(CityDress.palette(who.skinTone(),dress),CityDress.palette(who.skinTone(),costume));
+            assertTrue(cuts.add(CityDress.rig(f.costume().coat(),costume)),f.name());
             if(f.part()==Part.CROWN)assertTrue(stories.add(f.story()));
             assertTrue(voices.add(ChorusVoice.aside(f)));
             var invite=ChorusVoice.menu(f,0,false,false,false);
