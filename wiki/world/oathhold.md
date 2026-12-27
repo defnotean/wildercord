@@ -7,41 +7,83 @@ permalink: /world/oathhold/
 
 # Oathhold, Sovereign Citadel City
 
-**Oathhold** is a colossal walled medieval-fantasy capital city spanning **2,048 × 2,048 blocks** across temperate Overworld lowlands (`/locate structure wildercord:oathhold`), protected by a `96`-block outer `StructureClearance` buffer so surrounding structures never overlap its walls.
+Seven boats came home. Six crews got paid. Someone cut thirty knots out of the harbour line and stitched a spare pocket into every dancer’s coat.
 
-## Layout & Major Districts
+**Start at the water.** Go east from the centre until you see the ships. With an empty hand, ask about the missing boat. Or take the high road north and listen to the choir. The people who lived through the flood disagree about what happened.
 
-- **Outer Imperial Walls & Moat**: An 8-block-thick crenellated curtain wall (`1,920 × 1,920` blocks inside) ringed by a 28-block water moat, four cardinal twin-tower barbican gatehouses, thirty-two outer bastion fortresses, and eastern harbor sea-gates.
-- **Outer Metropolitan Wards**: Four 22-block Imperial Causeways with triumphal arches link cardinal outer districts:
-  - **The Great Oathbound Tournament Colosseum** (West Ward)
-  - **Grand Imperial Harbor, Lighthouse & Six Sailing Galleons** (East Ward)
-  - **Grand King's Square & Imperial Exchange Hall** (South Ward)
-  - **High Sovereign Abbey & Cloister Gardens** (North Ward)
-  - Dense 48 × 48 urban blocks of half-timbered townhouses, outer canals with arched stone bridges, and courtyard gardens.
-- **Lower Sovereign City**: Twin-tower inner curtain walls, arched stone moat bridges, the **Circular Statue Fountain Plaza**, **Central Grand Canal** with three footbridges, open-air **Grand Market Hall** and colorful bazaar stalls, **Great Forge Hall** with twin smoking chimneys, arched **Stone Aqueduct**, **Copper-Roofed Guildhall**, and **The Gilded Lantern Grand Inn**.
-- **The Upper Acropolis**: Ascend the grand central staircase to the elevated fortress terrace housing:
-  - **The Sovereign Great Hall**: Vaulted gothic stone nave with second-story viewing galleries, amber-gold solar rose window, roaring hearth fireplaces, war-council tables, hanging chandeliers, and gilded Throne Dais guarded by **Oathbound High Knights**.
-  - **Hall of the Oathbound**: Fortified knight barracks keep and open sparring courtyard.
-  - **Arcanum Grand Library & Observatory**: White calcite hall crowned by a ribbed weathered-copper dome, multi-colored stained glass, and terraced cherry-blossom gardens.
-  - **Sovereign Cathedral & Grand Bell-Spire**: Cruciform gothic cathedral rising 98 blocks above the Acropolis.
+Oathhold spans **2,048 × 2,048 blocks** in the temperate Overworld. If you have command permission, use `/locate structure wildercord:oathhold`. Explore new terrain to see the new districts. The builders leave chunks you have already visited as they were. A city across an old generation boundary can be missing streets, people or parts of a route.
 
-## Citizens, City Law & Neutral Oathbound Knights
+## The Lantern Register
 
-- **Over 750 Named Citizens & Merchants**: Oathhold is populated across all districts, guildhalls, boulevards, canal promenades, plazas, and outer residential blocks by articulated humanoid inhabitants spanning 16 professions (Guild Receptionists, Guild Master, Blacksmiths, Herbalists, Bakers, Clothiers, Fishmongers, Scholars, Bullionists, Colosseum Promoters, Builders, Prelates, Watchmen, Street Sweepers, Townsfolk, and Court Patricians). Merchant trades scale with your **Adventurer Guild Rank** (`F–S`).
-- **Neutral High Knights & City Law**: Patrolling **Oathbound High Knights** do **not** attack peaceful players — they protect the capital from monsters and maintain order. Committing crimes inside Oathhold walls (**Assault**, **Murder**, **Theft** from district chests/barrels, **Vandalism**, or **TNT Demolition**) marks you **Wanted** with an Emerald bounty and alerts nearby Knights. Sneak-speak with a Sanctuary Prelate or Watchman carrying Emeralds — or run `/adventurer payfine` — to pay restitution and restore peaceful standing.
-- **Guard-Witnessed House Breaking, Imprisonment & Live Rebuilding**: When a patrolling Knight or City Watchman sees or hears you break house blocks or detonate TNT against city buildings, you are immediately persecuted and arrested into a temporary iron-barred **Oathhold Watch Stockade** overlooking the damaged house (15–45 seconds depending on severity). From your cell you can watch **Master Builder** NPCs walk up, swing their hammers, and reconstruct every damaged block in order before you are released with a clean slate and the stockade is dismantled.
+Open **The Lantern Register** from the welcome message, use `/adventurer register`, or crouch and touch a street sign with an empty hand. Tap a sign standing up for directions to shops and the roof post.
 
-<img src="{{ '/assets/images/oathhold-stockade-rebuild.jpg' | relative_url }}" alt="View from inside the iron-barred Oathhold Watch Stockade watching Master Builders repair a TNT-damaged townhouse block by block" class="shot">
-<span class="caption">From inside the Watch Stockade as Master Builders rebuild a damaged city house.</span>
+<img src="{{ '/assets/images/oathhold-lantern-register.png' | relative_url }}" alt="The open register with ten illuminated windows, the first boat and Kit’s invitation" class="shot">
 
-## Adventurer's Guild Requests (Ranks F–S)
+1. Pick a picture with the mouse, arrow keys or number keys. The last pane uses **0**. **L** switches between the letter and the next clue. **G** shows the gift.
+2. Choose **Mark** or press **M** on the story. A brass swallow shows the bearing and waits above your next stop in Oathhold. Look for a bridge, stair or doorway if it points through a wall. The mark moves as you make progress.
+3. When a letter is ready, return to the **gold desk** on the south rim of the Lamp Bearer’s fountain in the inner city. Touch it with an empty hand and look up. If several letters are ready, mark the one you want first. Give each light time to rise.
+4. Reopen that window to read the reply. Your choice at the end of the story changes what the writer says. Three, six and ten lights earn successively stronger bursts of speed while following a marked road on foot.
 
-Click any **Adventurer's Guild Request Board** (in the Copper Guildhall HQ, Fountain Plaza, Colosseum, Harbor Quay, King's Square, or Abbey) or speak with a **Guild Receptionist** to open the 6-row Request Board Menu (`30` rotating requests across **Copper Rank F** up to **Orichalcum Rank S**):
+The brass roller or **F** opens the fountain instructions. Use `/adventurer register wind` to switch the speed bonus on or off. Backspace or `/adventurer register clear` puts the bird away. You keep the letters and your place in every story.
 
-- **Street & Hall Cleaning**: Brush away spawned cobwebs and overgrown moss patches on city squares and walkways (cleaning quests never trigger vandalism).
-- **Herb & Reagent Foraging**: Gather dandelions, poppies, pink petals, sweet berries, glow berries, or wetland moonreed floss and turn them in at the board.
-- **Artisan Work Shifts**: Tend anvils, tavern hearths, smithing tables, or Arcanum lecterns to earn honest wages and guild points.
-- **District Courier Deliveries**: Carry Guild ledgers and manifests across cardinal wards to any citizen stationed at the destination district.
-- **Monster Subjugation**: Cull cellar silverfish, canal drowned, outpost zombies/skeletons, or slumbering dungeon guardians.
-- **Sanctioned Colosseum Arena Bouts**: Accept an Arena request (`F/E` up through `S`), step onto the West Colosseum sand or speak to the **Colosseum Promoter**, and defeat summoned Knight challengers without triggering criminal Wanted status.
-- Run `/adventurer` anytime to check your Adventurer License Rank, Guild Points, active request, or Law standing (`/adventurer abandon` forfeits a current request).
+## Ten ways through the city
+
+You can start in any window. To mark one directly, use the word in the last column after `/adventurer register`. For example, `/adventurer register glass` follows the forge story. `/adventurer glass` gives the current clue in chat.
+
+| Window | What to look for | What comes home with you | Word |
+| --- | --- | --- | --- |
+| Buy Back the Morning | Kit, a distress signal and Sen’s winter garden | A chance to befriend Rusk the hound | `morning` |
+| The First Laugh | A drawing on a rescue boat | A carp kite and a choice of sails | `kite` |
+| Two Tickets | A red coat on the Wheel of Hours | Travel between post lamps you have visited | `tickets` |
+| The Whale That Carried a Street | A wet book and footprints by the star dial | A conch that calls a whale with room for two | `tide` |
+| A Wedding for Seven Streets | Vera’s unfinished cloth and seven guests | A lantern for picnics with a friend | `wedding` |
+| First Rain | Min’s drawing of a house above the lighthouse | The Pocket Monsoon and a flying rainfish | `rain` |
+| Thirty Knots Short | Hett and the missing length of rope | A network of lifts, bells and a daily breakfast | `line` |
+| The Seventh Pane | A dragon at the forge and a map at the owl’s feet | Daily repairs and an atlas for journeys beyond the city | `glass` |
+| The Twenty-Eighth Name | Four lock races and a list of passengers | A two-seat paper swan | `boats` |
+| The Thirteenth Place | Two silk dragons and the abbey’s empty place | A small guardian that rides on your shoulder | `masque` |
+
+## Three walks to try
+
+### A letter across the road
+
+Walk behind the north abbey to the great clock. The singers count the hours from west to east. The two galleries count from the centre aisle outwards, six places in the front row and six behind. Offer to carry a listener’s message, find the same seat on the opposite side and look up when they answer. Go back to the first listener to hear what happened.
+
+For the dancers’ story, go south to the Exchange fountain. Ask to join each company. Walk through five lights under each dragon and bring both ends of the silk to a singer. The first organ stop you touch decides which dragon goes home with you. Use `/adventurer masque call` to call it back or tuck it away.
+
+### A day on the water
+
+Follow the eastern avenue to the harbour. Watch for the Swan Line overhead. Bring a compass when you return to a bell you have visited. Around the ring canal, look for the four seasonal race gates. Stand on the stripes, touch gold with an empty hand and steer sideways as the lights approach. Six out of eight wins. A perfect score at all four locks earns a crown. Once Ada signs the sail, face open water and use `/adventurer boats sail`.
+
+### A journey out of town
+
+Start at the forge. Play the diamonds facing the dragon and take the missing note to the owl. The map opens eight roads. Ask students about their schools or earn trophies on those roads, then bring the stories back. Use `/adventurer glass atlas` to consult the map, `/adventurer glass clear` to clear its directions and `/adventurer glass home` for the return journey. Once you’ve lit six roads, you can come home once a day. Rest on dry ground, away from danger, and stand still until the light carries you.
+
+## A spare afternoon
+
+The sixteen neighbourhood squares have their own trades and people. Bring a feather to a neighbour, follow `/adventurer supper` for a meal or ask `/adventurer picnic` who can come with you. Try `/adventurer post` for the rooftop letters or `/adventurer city` for the Pennyweight Post. Down by the water, try a fishing pier or look for a ferry. West of the market, watch a bout before putting your name down for one.
+
+The inner canal links the Copper Guildhall, Great Market, forge and Gilded Lantern inn. The stairs above the lower city climb to the Sovereign Great Hall, the Hall of the Oathbound, the library and observatory, and the cathedral. Its bell spire rises 98 blocks above the terrace.
+
+## Keeping the peace
+
+Oathhold has **over seven thousand resident posts** across the full city. Only nearby districts are active at once. An empty hand opens a conversation with storytellers. At a shop, your Adventurer’s Guild rank affects the trades on offer.
+
+The High Knights protect peaceful visitors. Assault, murder, theft from district storage, vandalism and demolition can put a bounty on your head. Carry emeralds, crouch and speak to a Sanctuary Prelate or Watchman, or use `/adventurer payfine`.
+
+If a guard witnesses the damage, the Watch keeps you under observation. Falling to one heart while wanted can land you in a stockade for 15 to 45 seconds. From there you can watch the builders repair the damage. The guards take the stockade down when you are released.
+
+<img src="{{ '/assets/images/oathhold-stockade-rebuild.jpg' | relative_url }}" alt="Master Builders repairing a townhouse as seen from the stockade" class="shot">
+
+## Work for the Adventurer’s Guild
+
+Visit a receptionist or look for a request board at the Copper Guildhall, Fountain Plaza, Colosseum, harbour quay, King’s Square or abbey. The board rotates thirty requests from Copper F to Orichalcum S.
+
+- Clear marked cobwebs and overgrowth on streets and in halls.
+- Gather flowers, berries or moonreed floss for an herbalist.
+- Take a shift at an anvil, hearth, smithing table or lectern.
+- Carry a ledger or manifest to someone in another district.
+- Hunt the creatures named in a subjugation request.
+- Accept a sanctioned bout and step onto the sand at the western Colosseum or speak to its promoter. Fighting your assigned challenger there is legal.
+
+Use `/adventurer` to see your rank, points, current request and standing with the Watch. `/adventurer abandon` gives up the current guild request.
