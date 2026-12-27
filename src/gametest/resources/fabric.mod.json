@@ -190,6 +190,7 @@
       "dev.wildercord.world.sites.SwanJourneyTest",
       "dev.wildercord.world.sites.SwanFilmTest",
       "dev.wildercord.world.sites.SwanWindTest",
+      "dev.wildercord.world.sites.GlassWalkTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

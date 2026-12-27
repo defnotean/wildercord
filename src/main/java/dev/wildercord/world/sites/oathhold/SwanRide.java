@@ -172,7 +172,7 @@ public final class SwanRide extends Entity {
             // Seat the visitor at a window with the road in view. Set
             // the initial glance only. A passenger can turn freely.
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-                ride.point(ticket.home,k%2==0?9:-9,1.164,(k<2?.973:-1.091)+4.997));
+                ride.point(ticket.home,k%2==0?9:-9,1.164,(k<2?.973:-1.091)+1.141));
             seat.protect(p);
             say(p,"For "+stop((at+seat.count)%12).name+". Hold the brass rail on the bends.");
             l.playSound(null,landing(ticket.home,at),SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,.521F,1.418F);
