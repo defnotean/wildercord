@@ -82,6 +82,27 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### Two in Brass
+
+Look for a blue music box under a mechanical bird on **Birdsong Walk**, at the eastern edge of the Grand Market. Sela Wren made it for a girl who'd forgotten the sound of her father's key turning in the door. Use an empty hand to borrow the tune.
+
+Follow the brass feathers south, then west through the market to the Great Forge.
+
+1. Work the copper bellows beside the chutes.
+2. Touch the iron under the little hammer when the plate glows gold. Let it rise and touch the iron again on the next blow. There's no cost for missing.
+3. Cool your birds on the shining stone of the bath. The first pair earns 100 XP and serves all sixteen schools.
+
+Use **`/adventurer wings`** to find the next bench or see your friends' stands and who's written to you.
+
+At a school, get to know a disciple by listening to their story. Ask about the school, then show them a swallow. At 8 bond they can take it. If you already know someone at this school, you can keep the old address or move the bird. You can have one address per school.
+
+- Touch your friend's named stand opposite the hammer to fly to their school. Ask your friend about their bird for the trip home. Both journeys are free.
+- Starting the next dawn, visit the disciple to read their letters. You can work on their own technique or send someone else from the school to help. Ask how it went when you come back.
+- Finish **The Unposted** and any of the postal presses in the same city can send you out. Use **`/adventurer wings visit rime`** by a press, substituting the school you want.
+- Earn a master's keepsake to visit your friend at that school from open ground. You get one such flight each day, shared across the schools.
+
+Stand still for four seconds, on dry ground and out of combat. Move or use **`/adventurer wings cancel`** to stop. If the landing is obstructed, the birds turn back with your fare intact.
+
 ### The Unposted
 
 Look for the two people working opposite one another under a winged arch outside the ring canal. A runner will tell you about a letter that never got sent. Offer to carry it. At the far desk, look for the **brass swallow** above the person who needs it. Talk to them and decide what they should do.
