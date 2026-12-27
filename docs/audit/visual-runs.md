@@ -805,3 +805,8 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `37047a92b212580e935789a5689ef6d9681ced7d` | apron-foot | passed | 259 | `cbe3764b-91c8-44a7-bbbe-787ff585365e` |
 | `37047a92b212580e935789a5689ef6d9681ced7d` | canal-cats | passed | 295 | `d155077a-3e5e-4e0c-bcbe-4da294ef084e` |
 | `37047a92b212580e935789a5689ef6d9681ced7d` | basket-film | passed | 565 | `60664ca6-4a2e-48cf-a2e6-362f311a8238` |
+| `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | pilot-grove | passed | 122 | `5fb0ae05-5e67-4b07-a051-9cf2de0b4ed9` |
+| `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | cargo-shares | passed | 177 | `09490529-891c-4f19-b384-3436c69868c2` |
+| `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | pier-foot | passed | 251 | `7d51ea8f-1a11-43c3-8e2f-7a1985074538` |
+| `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | salt-foot | passed | 363 | `89fd1f42-c9ab-4a92-90a3-0e0da537e979` |
+| `b495e0775e7e70464e0f58e030bfde7ad5d53c51` | lighter-film | passed | 440 | `8876e122-5fdb-4e5b-8b4d-13cbdfe448dd` |
