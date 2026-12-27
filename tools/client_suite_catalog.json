@@ -1085,6 +1085,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HighStreetOnFootTest"]
   },
+  "market-carts": {
+    "description": "Use the two kinds of reserve, change your mind, trade, spend four benefits once, then reload and return at dawn.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MarketCartsTest"]
+  },
+  "cart-calls": {
+    "description": "Follow the two real customers at each handcart on Clock and Lists roads. Confirm both journeys and all thirty-six meetings.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CartCallsTest"]
+  },
+  "harbor-calls": {
+    "description": "Follow the two real customers at each handcart on Abbey and Harbor roads. Confirm both journeys and all twenty-six meetings.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HarborCallsTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

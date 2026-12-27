@@ -460,6 +460,12 @@ public final class OathholdPopulation {
 			}
 		}
 		if ((minX <= 49 && maxX >= -49) || (minZ <= 49 && maxZ >= -49)) {
+            if((minX<=3 && maxX>=-3) || (minZ<=3 && maxZ>=-3)){
+                for(var role:BarrowFolk.ALL){
+                    var p=role.post();
+                    if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+                }
+            }
 			for (var p : Frontage.ALL) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}

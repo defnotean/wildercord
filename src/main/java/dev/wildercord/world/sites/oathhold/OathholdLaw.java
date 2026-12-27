@@ -186,6 +186,7 @@ public final class OathholdLaw {
         PaperFleet.init();
         RunningSilk.init();
         FamilySupper.init();
+        BarrowBook.init();
         LanternRegister.init();
         PaperLaunch.init();
 		dev.wildercord.aura.world.OrderDrill.init();
