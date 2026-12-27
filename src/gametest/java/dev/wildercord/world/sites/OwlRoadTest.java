@@ -44,12 +44,14 @@ public final class OwlRoadTest implements FabricClientGameTest {
     }
     private static void press(ServerPlayer p,BlockPos home){
         p.setGameMode(GameType.SURVIVAL);
+        int xp=p.totalExperience;
         for(int j=0;j<4;j++){
             var key=hammer(home,due(j));
             near(p,key.north(2),0,25);
             var hit=new BlockHitResult(Vec3.atCenterOf(key),Direction.NORTH,key,false);
             check(UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,hit)==InteractionResult.SUCCESS,"press "+j);
             check(stage(ink(p))==j+1,"order");
+            check(p.totalExperience==xp+(j==3?50:0),"payment at strike "+j);
         }
         p.setGameMode(GameType.SPECTATOR);
     }
@@ -62,6 +64,8 @@ public final class OwlRoadTest implements FabricClientGameTest {
             near(p,table.west(2),-90,-6);
         });
         c.waitTicks(21);
+        // Discovery advancements (including the school) have their own rewards.
+        int xp=host.computeOnServer(s->guest(s).totalExperience);
         c.getInput().pressKey(o->o.keyUse);
         c.waitForScreen(OwlBook.class);
         c.waitTicks(7);
@@ -72,6 +76,7 @@ public final class OwlRoadTest implements FabricClientGameTest {
         OathholdMegacityTest.shot(c,returning?"owl_signed":"owl_destination");
         c.getInput().pressKey(returning?InputConstants.KEY_ESCAPE:InputConstants.KEY_M);
         c.waitTicks(9);
+        host.runOnServer(s->check(guest(s).totalExperience==xp+(returning?50:0),"payment at chart"));
     }
 
     private static SchoolCourtPiece campus(ServerPlayer p){
@@ -153,7 +158,7 @@ public final class OwlRoadTest implements FabricClientGameTest {
             c.getInput().pressKey(InputConstants.KEY_ESCAPE);
             OathholdMegacityTest.lookAt(c,world,ox+70,by+1,oz+80,ox+85,by+7,oz+80,8,68);
             read(c,world,home,true);
-            host.runOnServer(s->check(lamps(ink(guest(s)))==ROAD.bit && guest(s).totalExperience==100,"one lamp"));
+            host.runOnServer(s->check(lamps(ink(guest(s)))==ROAD.bit,"one lamp"));
             System.out.println("ATLAS heard "+name+" at a natural school, lit one lamp at a natural city, no keepsakes");
         });
     }
