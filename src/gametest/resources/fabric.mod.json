@@ -197,6 +197,8 @@
       "dev.wildercord.world.sites.RainGateTest",
       "dev.wildercord.world.sites.SixLightsTest",
       "dev.wildercord.world.sites.ClubRunTest",
+      "dev.wildercord.world.sites.ScullFilmTest",
+      "dev.wildercord.world.sites.LostOarTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",

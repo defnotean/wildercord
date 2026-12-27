@@ -111,8 +111,9 @@ final class RescuePaper {
         d.box(0,0,.07,.011,.135,.016,BRASS);
     }
 
-    private static void neck(FairPaint d,double tick,boolean crown,boolean fine){
-        d.push(-1.196,.39,0).lean(.017*sin(tick*.116));
+    private static void neck(FairPaint d,double tick,boolean crown,boolean fine,boolean bow){
+        d.push(-1.196,.39,0).lean(.017*sin(tick*.116)+(bow?1.014:0));
+        if(bow)d.scale(.766);
         stem(d,IVORY,.944,6,.417,-.264,0,.138,.064,-.19,0,.423,
             -.194,.127,0,.364,-.256,.34,0,.248,-.114,.694,0,.153,
             -.102,.882,0,.134,-.265,1.001,0,.126,-.59,1.036,0,.076);
@@ -156,15 +157,29 @@ final class RescuePaper {
     }
 
     static void boat(FairPaint d,double t,int dress,boolean fine,int oars,double left,double right,boolean sailing){
+        boat(d,t,dress,fine,oars,left,right,sailing,false);
+    }
+
+    static void boat(FairPaint d,double t,int dress,boolean fine,int oars,double left,double right,boolean sailing,boolean pilot){
         shell(d,dress,fine);
-        neck(d,t,oars>=4,fine);
+        neck(d,t,oars>=4,fine,pilot);
         for(int s:SIDE){
             wing(d,s,dress,t,fine);
-            paddle(d,s,s<0?left:right,oars>= (s<0?1:2),fine);
+            paddle(d,s,s<0?left:right,oars>=(s<0?1:2),fine);
+            if(oars>=(s<0?3:4)){
+                // Two spare gold oars are lashed to the outer sails.
+                d.push(.752,.371,.642*s).lean(.047*cos(t*.103)).tip(s*(.269+.082*sin(t*.069)));
+                rod(d,BROWN,.052,-.202,-.049,s*.271,.809,.579,s*.285);
+                rod(d,HONEY,.031,-.218,-.036,s*.311,.818,.59,s*.321);
+                plume(d,HONEY,COPPER,.695,.492,s*.319,1.244,.907,s*.355,.192,.036,fine);
+                plume(d,LIGHT,GOLD,.731,.531,s*.369,1.141,.827,s*.396,.067,.012,false);
+                for(double q:new double[]{.12,.62})d.box(q,.077+.62*q,s*.301,.056,.113,.105,GOLD);
+                d.pop();
+            }
         }
         if(sailing)sail(d,dress,t,fine);
         if(fine){
-            d.push(1.588,.458,0).yaw(PI*.5);
+            d.push(1.613,.467,0).yaw(PI*.5);
             d.push(0,0,0).tip(PI*.5);
             turn(d,12,FOREST,-.04,.23,.016,.229,.038,0);
             d.pop();
@@ -221,21 +236,30 @@ final class RescuePaper {
     private static void sail(FairPaint d,int cloth,double t,boolean fine){
         // Aft of both seats. The tack is fixed, the clew twists sideways,
         // and strips of pennant follow the masthead in sequence.
-        d.push(1.03,.416,-.121).yaw(.363*sin(t*.047)+.202);
+        d.push(1.026,.416,-.398).yaw(.202*sin(t*.047)+.193);
         int accent=cloth==BLUE?JADE:HONEY;
         rod(d,BROWN,.086,0,-.117,0,.727,1.971,0);
         rod(d,HONEY,.032,0,0,.038,.727,1.971,.039);
         for(int i=0;i<6;i++)d.box(.135*i,.374*i,0,.122,.088,.114,HONEY);
-        d.push(.145,.513,0).yaw(.334+.126*sin(t*.072));
-        var a=d.pos(-.819,.014,0);
-        var b=d.pos(.51,1.278,0);
-        var c=d.pos(.877,.096,0);
+        d.push(.317,.513,0).yaw(.493+.107*sin(t*.072));
+        var a=d.pos(-.644,.014,0);
+        var b=d.pos(.429,1.226,0);
+        var c=d.pos(.991,.096,0);
         var g=d.pos(.272,.48,.137);
         sheet(d,cloth,a,g,b,b);
         sheet(d,brighten(cloth,32),b,g,c,c);
         sheet(d,tone(cloth,206),a,c,g,g);
+        if(fine){
+            var center=d.pos(.272,.48,.16);
+            for(int i=1;i<6;i++){
+                double q=i/6.;
+                d.thread(center,d.pos(-.644+1.073*q,.014+1.212*q,.017),.008,accent);
+                d.thread(center,d.pos(.991-.562*q,.096+1.13*q,.017),.008,accent);
+                d.thread(center,d.pos(-.644+1.635*q,.014+.082*q,.017),.008,accent);
+            }
+        }
         for(int s:SIDE){
-            d.push(.249,.484,s>0?.167:-.017).yaw(s<0?PI:0).scale(.464,.472,.292);
+            d.push(.269,.484,s>0?.167:-.017).yaw(s<0?PI:0).scale(.394,.407,.24);
             if(fine){
                 for(int i=0;i<10;i++){
                     d.lean(PI*.2);
@@ -254,11 +278,11 @@ final class RescuePaper {
 
         double x=.711,y=1.913,z=0;
         for(int i=0;i<(fine?14:8);i++){
-            double q=t*.16-i*.686;
+            double q=t*.146-i*.499;
             double u=x+.101,v=y+.044*cos(q)-.014,w=z+.059*sin(q+.824);
             var top=d.pos(x,y,z);
             var tip=d.pos(u,v,w);
-            double h=.167-.007*i;
+            double h=.193-.007*i;
             sheet(d,i%4==0?brighten(cloth,39):cloth,top,d.pos(x,y-h,z),d.pos(u,v-h+.007,w),tip);
             d.thread(top,tip,.012,HONEY);
             x=u;y=v;z=w;

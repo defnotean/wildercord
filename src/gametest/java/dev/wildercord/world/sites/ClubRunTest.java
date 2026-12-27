@@ -30,7 +30,7 @@ public class ClubRunTest extends RainGateTest {
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
     }
-    private void switchBank(Season g){
+    protected void switchBank(Season g){
         server(()->user().setGameMode(GameType.SPECTATOR));
         lens(g,"arrival",2,4.82,28,0,10,0);
         loaded(g.x,CROWN,g.z);
@@ -44,7 +44,7 @@ public class ClubRunTest extends RainGateTest {
         client.runOnClient(mc->mc.player.setXRot(6.3F));
         return client.computeOnClient(mc->current(mc.player));
     }
-    private void steer(FoldRace race,double target){
+    protected void steer(FoldRace race,double target){
         double at=client.computeOnClient(mc->race.helm(mc.player.getX()));
         if(abs(at-target)<.39)return;
         int s=target>at?1:-1;
@@ -90,12 +90,13 @@ public class ClubRunTest extends RainGateTest {
             check(best(card(user()),gate)==n,"mark");
             check(user().totalExperience-xp==(perfect()?150:100),"new score "+user().totalExperience);
         });
+        client.waitTicks(13);
         picture(title+"_finish");
         host.waitFor(s->current(user())==null,81);
         System.out.println("FOLDED "+gate+" "+n+" lights at the gold bell, normal inputs, applause from the bank");
     }
 
-    private void talk(Season gate,String name,String label){
+    protected void talk(Season gate,String name,String label){
         lens(gate,"queue",0,3.62,24,7,2,18);
         loaded(gate.x,CROWN,gate.z);
         meet(name,label,c->c.getName().getString().contains(name));
@@ -120,11 +121,11 @@ public class ClubRunTest extends RainGateTest {
         leave();
     }
 
-    private void order(){
+    protected void order(){
         client.runOnClient(mc->mc.player.connection.sendCommand("adventurer boats sail"));
         client.waitTicks(8);
     }
-    private void camera(CameraType type,String label){
+    protected void camera(CameraType type,String label){
         client.runOnClient(mc->mc.options.setCameraType(type));
         client.waitTicks(9);
         picture(label);
@@ -161,9 +162,24 @@ public class ClubRunTest extends RainGateTest {
         }finally{
             client.runOnClient(mc->mc.options.setCameraType(CameraType.FIRST_PERSON));
         }
+        // The guest uses the normal interaction. The second seat in
+        // this check is an in-process Fabric player, not another client.
+        server(()->{
+            var guest=net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+            var boat=(PaperLaunch)user().getVehicle();
+            guest.setPos(boat.position().add(1,0,0));
+            boat.interact(guest,InteractionHand.MAIN_HAND,Vec3.ZERO);
+            check(guest.getVehicle()==boat && boat.getFirstPassenger()==user(),"second seat");
+        });
+        client.waitTicks(46);
+        server(()->{
+            var guest=net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+            check(guest.hasEffect(lights()?MobEffects.NIGHT_VISION:MobEffects.WATER_BREATHING),"passenger blessing");
+        });
         client.getInput().holdKeyFor(o->o.keyShift,4);
         client.waitTicks(14);
         server(()->{
+            check(!net.fabricmc.fabric.api.entity.FakePlayer.get(level).isPassenger(),"visitor released");
             check(!user().isPassenger() && level.getEntitiesOfClass(PaperLaunch.class,
                 user().getBoundingBox().inflate(41)).isEmpty(),"fold");
             stand(LEAF,6,16,0);

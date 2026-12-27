@@ -1127,6 +1127,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ClubRunTest"]
   },
+  "scull-film": {
+    "description": "Four seasonal locks and one race at twenty ticks per second with a scripted camera.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ScullFilmTest"]
+  },
+  "lost-oar": {
+    "description": "Walk away from the mat, take a hit, lose a round, read the signals and win the rematch.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LostOarTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",
