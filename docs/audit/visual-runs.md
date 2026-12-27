@@ -649,3 +649,10 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `e67f66fca5c342cf418df7c565a73608e05a6897` | rainflight-film | passed | 217 | `a3b9348b-e070-4b66-96c4-0bd5389411c2` |
 | `e67f66fca5c342cf418df7c565a73608e05a6897` | rain-cutting | passed | 172 | `840e956d-4572-4ee2-8865-0732ebc2b9d3` |
 | `aa31621b9b3a6cd6d498025c1303d5c87b406df3` | rainflight-film | passed | 219 | `58d27da8-ea5e-49f7-97e0-b9a40b48b139` |
+| `c88b6e623660ffe1445e0261a48cf55a080ff0cb` | games-walk | failed | 74 | `865d4b38-eabe-4570-b85b-0e8b5c6920be` |
+| `a02aa4cdbfa22b931fcf9e3337a01feef2cebbf0` | games-walk | passed | 119 | `bb458469-e461-42ee-896e-57c00ae1cfc2` |
+| `a42b96c77c4217d444ab807637a164d278d38e35` | games-walk | passed | 108 | `6bbc8bcf-bb88-4a8e-b379-c4930ed284e3` |
+| `a42b96c77c4217d444ab807637a164d278d38e35` | games-film | passed | 288 | `3e894468-23f7-4caa-9126-9265668c3d7e` |
+| `a42b96c77c4217d444ab807637a164d278d38e35` | tournament-walk | passed | 131 | `cf9237ad-664d-4b99-9524-f06183563eca` |
+| `a42b96c77c4217d444ab807637a164d278d38e35` | tournament-round | passed | 78 | `ef6ba85a-d733-4dd0-bbc1-2a4f9a83c0ee` |
+| `d0a9947acf21b1e22aec70760104024df3ba3dd7` | games-film | passed | 313 | `628722b8-b1ec-4dc2-94ed-6d2d6adbe9c2` |
