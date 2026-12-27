@@ -1061,6 +1061,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SwanWalkTest"]
   },
+  "six-knots": {
+    "description": "Protect the six names at Ropewalk, take the compass and ride a car around the bend.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SixKnotsTest"]
+  },
+  "swan-journey": {
+    "description": "Meet Willow and Pell, measure the line, ride to six stops, try both lifts and eat with the sellers.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SwanJourneyTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

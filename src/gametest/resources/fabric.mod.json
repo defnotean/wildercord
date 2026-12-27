@@ -186,6 +186,8 @@
       "dev.wildercord.world.sites.GamesWalkTest",
       "dev.wildercord.world.sites.GamesFilmTest",
       "dev.wildercord.world.sites.SwanWalkTest",
+      "dev.wildercord.world.sites.SixKnotsTest",
+      "dev.wildercord.world.sites.SwanJourneyTest",
       "dev.wildercord.client.TreasuryGalleryTest",
       "dev.wildercord.trials.RegaliaGalleryTest",
       "dev.wildercord.client.fx.InscriptionGalleryTest",
