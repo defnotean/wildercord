@@ -1,0 +1,264 @@
+package dev.wildercord.client.oathhold;
+
+import static dev.wildercord.client.oathhold.Carving.*;
+import static dev.wildercord.client.oathhold.TurnedMetal.*;
+import static dev.wildercord.client.oathhold.FairPaint.*;
+import static java.lang.Math.*;
+
+import static dev.wildercord.client.oathhold.Cloisonne.*;
+import static dev.wildercord.client.oathhold.Enamel.*;
+
+import dev.wildercord.Wildercord;
+import dev.wildercord.aura.world.FighterRig;
+import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.client.trials.BedrockGeoRig;
+import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.LoftFolk;
+import static dev.wildercord.world.sites.oathhold.LoftFolk.Trade.*;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import java.util.Map;
+import java.util.HashMap;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** The outside artisans use two hands independently. Inside the
+ * choir, the book, lamp and flowers turn with the wrists. */
+public record LampHands(LoftFolk f,double t,double stride,double speed,float lift,float yaw,float size,
+                        double work,double breath,double bow){
+    private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
+    private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
+    public static LampHands read(LivingEntityRenderState v){return v.getData(KEY);}
+    public static void capture(OathholdCitizen actor,LivingEntityRenderState v,float p){
+        var f=actor.lamplighter();
+        if(f==null || actor.isPassenger() || actor.isSleeping())return;
+        float scale=CityDress.height(actor.archetype(),actor.style())*v.scale;
+        float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
+        double t=actor.level().getGameTime()+p;
+        v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed));
+    }
+    static LampHands at(LoftFolk f,double t,float yaw,float size,boolean near,double stride,double speed){
+        double phase=f.local(t);
+        double duty=near?f.step(t).work():0;
+        double bow=!near?0:f.trade()==READER?span(phase,.12,.239,.32,.436):
+            f.trade()==CHOIR?span(phase,.61,.744,.83,.926):f.trade()==TAPER?.28*duty:0;
+        double pace=min(1,speed*1.994);
+        double breath=cos(.144*t+f.id());
+        double step=stride*.971+f.id();
+        float lift=(float)(-1.03+.633*pace*abs(sin(step))+.157*breath-4.109*bow);
+        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow);
+    }
+    private Vector3f hand(int s){
+        double flip=f.id()%3==1?-1:1;
+        double beat=sin(t*.266+f.id());
+        double v=work*beat;
+        double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
+        boolean lead=s==flip;
+        switch(f.trade()){
+            case CHOIR -> {x=5.1;y+=2.627+1.147*breath;z+=.63;}
+            case READER -> {x=4.683;y+=1.54+work*1.36;z+=.41*work;}
+            case BEARER -> {x=2.763;y+=5.26*work+.531*breath;z-=.766;}
+            case NECTAR -> {x=lead?2.4:4.228;y+=lead?-.39:1.873+.727*v;z+=lead?.28:-.807;}
+            case HOST -> {x=lead?6.44+1.018*v:1.67;y+=lead?4.512*work:-2.97;z+=lead?-.94:1.58;}
+            case LEDGER -> {x=lead?1.391+.938*v:3.06;y+=lead?1.831-.436*v:-.37;z-=lead?.571:1.143;}
+            case SPOOL,LACER -> {x+=work*(.95+1.484*beat);y+=s*flip*(.698+work*(.89+beat));}
+            case CUTTER -> {x=lead?3.416:2.812;y+=lead?work*(2.429+3.316*beat):-.74;}
+            case PATCH -> {x=lead?4.011:3.668;y+=lead?work*(.925+1.74*v):.931;z+=lead?2.411*v:0;}
+            case TAPER -> {x=3.51;y+=lead?4.1+2.678*v:-2.634;}
+            case FOLDER -> {x=4.324+v*.906;y+=lead?1.864*work:0;z+=lead?v*.876:0;}
+        }
+        return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
+    }
+    Map<String,Quaternionf> joints(){
+        var m=new HashMap<String,Quaternionf>(17);
+        boolean choir=f.trade()==CHOIR;
+        var spine=new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
+            (float)(-.065-.327*bow+(choir?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
+        m.put("body",spine);
+        double raised=choir || f.trade()==BEARER || f.trade()==HOST?.231:-.275;
+        m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
+            (float)(.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
+            (float)(.09*cos(t*.083+f.id())))));
+        m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
+        m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
+        double mouth=choir?(.123+.069*cos(t*.617))*(1-bow):f.trade()==HOST?.102*work*(1+breath):0;
+        m.put("mouth",new Quaternionf().rotationX((float)mouth));
+        for(int s:SIDE){
+            FighterRig.reach(m,spine,lift,s,hand(s));
+            double b=stride+(s>0?0:PI);
+            double up=max(0,sin(b))*speed;
+            FighterRig.plant(m,lift,s,(float)(s*(2.194+.739*bow)),
+                (float)(1.64+up*3.64),(float)(s*(.384+3.118*bow)+4.509*speed*cos(b)),(float)(up*21));
+        }
+        return m;
+    }
+    public void submit(PoseStack stack,SubmitNodeCollector collector,BedrockGeoRig mesh,Identifier skin,
+            int palette,int light,int overlay,double distance){
+        var links=joints();
+        stack.pushPose();
+        RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
+        stack.pushPose();
+        stack.scale(size/16,size/16,size/16);
+        stack.translate(0,lift,0);
+        collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
+            (pose,ink)->mesh.articulated(links,"unarmed",palette,pose,ink,light,overlay,-1));
+        stack.popPose();
+        collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
+            var d=new FairPaint(pose,ink,true);
+            d.lit(light);
+            draw(d,distance<21*21?2:distance<43*43?1:0,light);
+        });
+        stack.popPose();
+    }
+
+
+    void draw(FairPaint d,int detail,int light){
+        d.push(0,0,0).scale(size/16);
+        var left=hand(-1);var right=hand(1);
+        var middle=left.lerp(right,.5F,new Vector3f());
+        int s=f.id()%3==1?-1:1;
+        var hi=hand(s);var lo=hand(-s);
+        int petal=f.street().petal,ink=tone(petal,116),trim=f.street().heart;
+        double v=work*sin(.266*t+f.id());
+        switch(f.trade()){
+            case READER,CHOIR -> {
+                d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x)).tip(.728+.044*breath);
+                open(d,ink,detail);
+                d.pop();
+            }
+            case FOLDER,SPOOL,LACER -> {
+                for(int k:SIDE){
+                    var at=hand(k);
+                    d.push(at.x,at.y,at.z);
+                    d.box(0,0,0,1.34,4.61,1.37,GOLD);
+                    d.box(0,0,0,1.581,3.39,1.491,petal);
+                    d.pop();
+                }
+                if(f.trade()==FOLDER){
+                    d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x));
+                    for(int k:SIDE){
+                        d.push(0,0,0).yaw(k*(.184+.371*v));
+                        d.box(k*2.32,0,0,4.721,6.35,.31,CANDLE);
+                        d.box(k*3.9,0,-.2,.427,6.18,.21,petal);
+                        d.box(k,0,-.196,1.6,2.1,.286,trim);
+                        d.pop();
+                    }
+                    d.pop();
+                }else{
+                    int n=f.trade()==LACER?5:2;
+                    for(int k=0;k<n;k++){
+                        double m=(k-(n-1)*.5)*.884;
+                        rod(d,k%2==0?petal:GOLD,.262,left.x,left.y+m,left.z,
+                            middle.x,middle.y-.621+m,middle.z-.27);
+                        rod(d,k%2==0?petal:GOLD,.262,middle.x,middle.y-.621+m,middle.z-.27,
+                            right.x,right.y+(n>2?-m:m),right.z);
+                    }
+                }
+            }
+            case BEARER -> {
+                // A hinged, glowing processional lamp and its two grips.
+                rod(d,GOLD,.876,left.x,left.y,left.z,right.x,right.y,right.z);
+                d.push(middle.x,middle.y,middle.z).tip(.157*cos(stride)*speed);
+                for(int k:SIDE)rod(d,GOLD,.437,2.677*k,0,0,2.561*k,-3,0);
+                turn(d,8,ink,-3,3.53,-2.304,3.5,-1.88,1.69);
+                glow(d);
+                turn(d,8,CANDLE,-8,1.61,-5.9,3.142,-3,2.393);
+                d.lit(light);
+                for(int i=0;i<(detail>0?8:4);i++){
+                    d.push(0,0,0).yaw(i*PI/(detail>0?4:2));
+                    rod(d,i%2==0?petal:GOLD,.459,0,-8,1.924,0,-5.875,3.18);
+                    rod(d,i%2==0?petal:GOLD,.46,0,-5.875,3.18,0,-3,2.986);
+                    if(detail>0)d.box(0,-5.8,3.113,1.227,1.238,.42,trim);
+                    d.pop();
+                }
+                turn(d,7,GOLD,-9,.37,-8,2.338,-7.43,2.399);
+                d.box(0,-10,0,.521,3.028,.521,petal);
+                d.pop();
+            }
+            case TAPER -> {
+                d.push(lo.x,lo.y,lo.z);
+                turn(d,8,ink,-1.631,1.73,-.421,3.007,2,3.031);
+                turn(d,8,GOLD,1.3,3.12,2.1,3.123,2.29,2.57);
+                turn(d,8,petal,2.14,.2,2.117,2.671);
+                d.pop();
+                d.push(hi.x,hi.y,hi.z);
+                rod(d,petal,1.209,0,-4.311,0,0,1.85,0);
+                d.box(0,-4.441,0,.322,1.782,.323,CANDLE);
+                d.pop();
+            }
+            case NECTAR -> {
+                for(int k:SIDE){
+                    var pos=hand(k);
+                    d.push(pos.x,pos.y,pos.z).lean(-k*.27+v*.233).tip(-.244).scale(5.215);
+                    CanalFlower.stalk(d,t,.76,0);
+                    d.push(0,.76,0).tip(-.887);
+                    CanalFlower.head(d,f.street(),k==s,t,0);
+                    d.pop();d.pop();
+                }
+            }
+            case LEDGER -> {
+                d.push(lo.x,lo.y,lo.z).tip(1.111);
+                open(d,ink,detail);d.pop();
+                rod(d,GOLD,.549,hi.x,hi.y,hi.z,lo.x,lo.y+.816,lo.z);
+                d.push(hi.x,hi.y,hi.z).lean(-s*.37);
+                oval(d,trim,0,2.62,0,.861,3.8,.412,5);
+                d.pop();
+            }
+            case CUTTER,PATCH -> {
+                d.push(lo.x,lo.y,lo.z).lean(.15);
+                d.box(0,0,0,4.21,5.07,.686,ink);
+                d.box(0,0,-.28,3.99,4.44,.67,f.trade()==CUTTER?petal:GOLD);
+                d.pop();
+                d.push(hi.x,hi.y,hi.z).lean(-s*.479+v*.367);
+                d.box(0,.12,0,.642,6.93,.699,0x773a2f);
+                if(f.trade()==PATCH){
+                    d.box(0,3,0,4.391,1.942,2.17,ink);
+                    d.box(0,3,0,1.216,2.039,2.29,GOLD);
+                }else{
+                    d.box(0,3,0,1.233,3.234,1.247,GOLD);
+                    d.box(0,-4,0,.958,1.734,1.087,0xb2e4ed);
+                }
+                d.pop();
+            }
+            case HOST -> {
+                d.push(lo.x,lo.y,lo.z).lean(.215*s);
+                d.box(0,0,0,4.17,6.015,.93,ink);
+                d.box(0,0,-.514,3.724,5.54,.219,petal);
+                d.box(0,0,-.742,4.1,.682,.313,GOLD);
+                d.pop();
+            }
+        }
+        // A matching collar fastens the liveries of one street.
+        d.push(0,21.18+lift,-2.386).tip(-.087*bow);
+        d.box(0,0,0,6.832,1.17,1.144,ink);
+        d.box(0,-.151,-.636,2.465,1.657,.822,GOLD);
+        d.box(0,-.146,-1.117,1.607,1.23,.618,petal);
+        d.pop();
+        d.pop();
+    }
+    private static void open(FairPaint d,int c,int detail){
+        d.box(0,0,0,.91,6.824,1.144,GOLD);
+        for(int s:SIDE){
+            d.push(0,0,0).yaw(-s*.41);
+            d.box(s*2.732,0,0,5.54,6.876,.684,c);
+            d.box(s*2.651,0,.548,4.892,6.294,.815,0xffebbd);
+            d.box(s*2.647,0,-.498,3.74,4.895,.267,GOLD);
+            d.box(s*2.626,0,-.681,3.226,4.088,.286,c);
+            if(detail>0){
+                for(int i=-2;i<=2;i++)
+                    d.box(s*2.53,i,.994,i<1?3.931:2.877,.198,.237,i==2?0xc93e52:DARK);
+                d.push(s*2.63,0,-.862).lean(.751);
+                d.box(0,0,0,1.584,1.584,.343,GOLD);
+                d.pop();
+            }
+            d.pop();
+        }
+    }
+}

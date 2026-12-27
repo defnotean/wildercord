@@ -83,6 +83,22 @@ public class OathholdCitizen extends WanderingTrader {
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> TABLE=
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> LAMP=
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.INT);
+    private @Nullable LampRound light;
+    public @Nullable LoftFolk lamplighter(){return LoftFolk.get(entityData.get(LAMP)&127);}
+    public boolean lighting(){return (entityData.get(LAMP)&128)!=0;}
+    void atLamp(boolean on){
+        int n=entityData.get(LAMP);
+        int k=on?n|128:n&~128;
+        if(n!=k)entityData.set(LAMP,k);
+    }
+    private void takeLamp(@Nullable LoftFolk f){
+        if(light!=null)goalSelector.removeGoal(light);
+        entityData.set(LAMP,f==null?0:f.id());
+        light=f==null?null:new LampRound(this,f);
+        if(light!=null)goalSelector.addGoal(3,light);
+    }
     // An eight-bit garden post, at work, then the last real handoff.
     private static final EntityDataAccessor<Long> GARDEN=
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
@@ -340,6 +356,7 @@ public class OathholdCitizen extends WanderingTrader {
         builder.define(RELAY,0L);
         builder.define(BARROW,0L);
         builder.define(CHORUS,0L);
+        builder.define(LAMP,0);
         builder.define(GARDEN,0L);
 		builder.define(DATA_STYLE, 0);
 		builder.define(DATA_WAVE_TICK, 0);
@@ -388,7 +405,7 @@ public class OathholdCitizen extends WanderingTrader {
     String neighbourName(){return givenName;}
     private boolean streetSpeaker(){
         return witness!=null || games!=null || passenger!=null || craft!=null || club!=null
-            || company!=null || gallery!=null || serving!=null || run!=null || round!=null || singer!=null || garden!=null;
+            || company!=null || gallery!=null || serving!=null || run!=null || round!=null || singer!=null || garden!=null || light!=null;
     }
     boolean willing(ServerPlayer p){
         return (errand!=null || streetSpeaker()) && (neighbour==null || neighbour.equals(p.getUUID()))
@@ -538,7 +555,9 @@ public class OathholdCitizen extends WanderingTrader {
         play(player);
         var worker=Gardener.at(lx,ly,lz,archetype);
         tend(worker);
-        var title=worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
+        var lamp=LoftFolk.at(lx,ly,lz,archetype);
+        takeLamp(lamp);
+        var title=lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
 		if(title!=null){
 			givenName=title;
@@ -854,6 +873,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(run!=null)output.putInt("BowlRoad",run.leg.number());
         if(round!=null)output.putInt("StreetCart",round.role.id());
         if(singer!=null)output.putInt("SongCrossing",singer.part.id());
+        if(light!=null)output.putInt("LoftLamp",light.role.id());
         if(garden!=null)output.putInt("WaterGarden",garden.role.id());
         if (company != null) output.putInt("FestivalRole",company.code());
         if (club != null) output.putInt("CanalClub",club.id());
@@ -900,6 +920,7 @@ public class OathholdCitizen extends WanderingTrader {
         runBetween(BowlRoad.read(input.getIntOr("BowlRoad",0),role));
         setRound(BarrowFolk.read(input.getIntOr("StreetCart",0),role));
         play(StreetChorus.read(input.getIntOr("SongCrossing",0),role));
+        takeLamp(LoftFolk.read(input.getIntOr("LoftLamp",0),role));
         tend(Gardener.read(input.getIntOr("WaterGarden",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));
         post(GlassFolk.read(input.getIntOr("GlassOffice",0),role),BoatClub.read(input.getIntOr("CanalClub",0),role));

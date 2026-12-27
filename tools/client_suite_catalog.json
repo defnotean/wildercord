@@ -1145,6 +1145,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.GardenBookTest"]
   },
+  "lamp-walk": {
+    "description": "Walk the lantern workshops, check the 96 procession posts and meet a lamp bearer before a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LampWalkTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

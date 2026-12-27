@@ -86,4 +86,23 @@ class CanalFlowerTest {
             assertTrue(frames.add(count.point));
         }
     }
+
+    @Test void bookAndLampsFollowTheHands(){
+        var count=new Count();
+        var d=new FairPaint(new PoseStack().last(),count,true);
+        var origin=d.pos(1,2,3);
+        var tools=new java.util.HashSet<Long>();
+        for(var f:LoftFolk.ALL){
+            for(int i=0;i<6;i++){
+                count.vertices=0;count.point=0;
+                var hands=LampHands.at(f,i*72.61f,90,1,true,i*.436,i*.153);
+                for(var q:hands.joints().values())assertTrue(q.isFinite());
+                hands.draw(d,2,112);
+                assertEquals(origin,d.pos(1,2,3));
+                assertTrue(count.vertices>50 && count.vertices<11700,f.work()+" "+count.vertices);
+            }
+            tools.add(count.point);
+        }
+        assertTrue(tools.size()>63,"poses "+tools.size());
+    }
 }
