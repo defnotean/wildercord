@@ -82,6 +82,28 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### Seven voyages
+
+Walk east from the Admiralty. Three loading piers reach out between the ships. The north entrance has a blue glass roof, the middle one carries a brass star, and the south one hangs orange and cream sails over the road. Ask a porter about the load or use **`/adventurer cargo`** to check your book.
+
+Look for a **green winch** looking out over a little boat. The pointer above it follows the boat. When it reaches the middle and shines gold, touch the green tile with an empty hand. You can try again for free. Look up to see the cargo come down.
+
+| Pier | Ship | Chart | Boss | Your share |
+| --- | --- | --- | --- | --- |
+| North | Scarlet Kite | `kite` | Lantern-Bearer | 8 echo shards |
+| North | Pearl Hart | `hart` | Frost Wyrmling | 6 diamonds |
+| Middle | Twilight School | `school` | Hollow Matron | 2 shulker shells |
+| Middle | Sun Crown | `crown` | Rootcoil Serpent | 5 golden apples |
+| Middle | The little boat | `tender` | Drowned Bell-Warden | A Heart of the Sea |
+| South | Green Bell | `bell` | Mojito | An enchanted golden apple |
+| South | Fire Salt | `salt` | Ashen Stag | A Totem of Undying |
+
+Once the boat is loaded, use **`/adventurer cargo bell`** for the route to Mojito or substitute another chart. The pilot looks for a real lair near you. If none are found, try again farther afield. Use **`/adventurer cargo clear`** to fold the chart. The crew will still be there.
+
+Earn that boss's keepsake, then return to the green winch for your share. Earlier victories count and you keep the trophy. There's 35 XP for loading, 140 for each of the first six settlements and 420 for the seventh. Check back with the crew to hear who got your shipment.
+
+The **pilot’s locker** opens your own Ender Chest. Touch any settled winch for free access. In the Overworld, while you're out of combat, use **`/adventurer cargo locker`** once per day for each voyage paid. After the seventh, call as often as you like.
+
 ### The washing lines
 
 When you see a basket dipping down from the clotheslines, look for a paw above the door. **`/adventurer cats`** lists your friends and points to the nearest cat you haven't met. Try **`/adventurer cats skip`** if you want to find a particular one.
