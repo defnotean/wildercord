@@ -82,6 +82,25 @@ Outside under open sky at night, wear a flower and use **`/adventurer loft call`
 
 When all eight gardens bloom, take one flower back to the last light. Kneel again for the ending and 160 XP.
 
+### The Unposted
+
+Look for the two people working opposite one another under a winged arch outside the ring canal. A runner will tell you about a letter that never got sent. Offer to carry it. At the far desk, look for the **brass swallow** above the person who needs it. Talk to them and decide what they should do.
+
+| Street | Look for | What went missing |
+| --- | --- | --- |
+| Flying Fish | Turquoise sails in the southeast | A pilot's chart |
+| Red Lead | Green arches in the northeast | A garden in a seed packet |
+| Saffron Steps | Orange fruit west of the southern gate | The last page of a debt book |
+| Bellflower Walk | Purple ribbons east of the southern gate | A wedding song |
+| Ironhook | Copper and green in the northwest | The guild's reply to an apprentice |
+| The Singing Saws | Red in the southwest | The carpenter's name |
+| Evening Star | Indigo kites east of the northern gate | A late apology |
+| Drum Kite | Blue and gold west of the northern gate | Scraps of the signal kite |
+
+Use **`/adventurer rounds`** to find the next person by name and address, or to find the nearest street you haven't visited. **`/adventurer rounds return`** puts an unfinished letter back in its box. You can carry one at a time.
+
+The first seven letters earn 40 XP apiece. The eighth earns 160. Come back to hear how your decision turned out. If two people are working together, wait for them to meet under the arch and watch what's passed between them.
+
 ### One Sail Up
 
 Five families took their washing in when the boats came home. One pilot kept his sail up. Ask a line tender why, or follow the turning of the water with **`/adventurer sail`**.
