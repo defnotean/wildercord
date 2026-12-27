@@ -83,6 +83,22 @@ class TournamentTest {
         }
     }
 
+    @Test void adjacentPatchesCheckLandingHeightAndRelativeCourtPosition(){
+        for (int ox : new int[]{9536,-179248}) {
+            int oz=-ox/2;
+            var p=new net.minecraft.core.BlockPos(ox-612,69,oz);
+            var target=p.offset(-8,0,-9);
+            assertTrue(OathholdTerrain.courtSurface(target,ox,68,oz));
+            assertTrue(OathholdTerrain.courtSurface(p.offset(30,0,7),ox,68,oz));
+            assertFalse(OathholdTerrain.courtSurface(p.offset(-30,0,-8),ox,68,oz));
+            assertFalse(OathholdTerrain.courtSurface(p.offset(31,0,0),ox,68,oz));
+            assertFalse(OathholdTerrain.courtSurface(target.below(),ox,68,oz));
+            assertFalse(OathholdTerrain.courtSurface(target.above(),ox,68,oz));
+            assertFalse(OathholdTerrain.courtSurface(target,ox+65536,68,oz));
+            assertFalse(OathholdTerrain.courtDecoration(null,target));
+        }
+    }
+
     @Test void keepDryPlantsOffTheFightingSurfaceOnly(){
         for(var plant:new net.minecraft.world.level.block.Block[]{DEAD_BUSH,SHORT_DRY_GRASS,TALL_DRY_GRASS,CACTUS,CACTUS_FLOWER}){
             var state=plant.defaultBlockState();

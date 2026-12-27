@@ -195,8 +195,12 @@ public final class OathholdMegacityTest implements FabricClientGameTest {
 				check(!westOuterTower.isAir(), "West Outer Gatehouse Tower missing at -960: " + westOuterTower);
 				var colosseumSand = blockAt(l, ox - 612, by, oz - 14);
 				check(colosseumSand.is(Blocks.SAND), "Tournament Colosseum arena sand missing at x=-612: " + colosseumSand);
-				for (int x=-28;x<=28;x++) for (int z=-28;z<=28;z++) {
-					if (x*x+z*z>=29*29) continue;
+				// Finish the neighbouring chunks first. A patch of scrub can
+				// be seeded outside the court but land across a chunk seam.
+				for (int x=48;x>=-48;x-=16) for (int z=48;z>=-48;z-=16)
+					l.getChunk((ox-612+x)>>4,(oz+z)>>4);
+				for (int x=-30;x<=30;x++) for (int z=-30;z<=30;z++) {
+					if (x*x+z*z>=31*31) continue;
 					var surface=blockAt(l, ox-612+x, by+1, oz+z);
 					check(surface.isAir(),"Obstruction on tournament floor at "+x+","+z+" "+surface);
 				}

@@ -2,6 +2,9 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.compat.McWorldgen;
 import dev.wildercord.world.sites.Sites;
+import dev.wildercord.world.sites.SiteStructure;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -184,6 +187,37 @@ public final class OathholdTerrain {
 		}
 		if (Math.floorMod(lx, 6) == 0 || Math.floorMod(lz, 6) == 0) return OathholdCanvas.POLISHED_ANDESITE;
 		return h < 45 ? OathholdCanvas.STONE_BRICKS : h < 72 ? OathholdCanvas.COBBLESTONE : h < 90 ? OathholdCanvas.TUFF_BRICKS : OathholdCanvas.ANDESITE;
+	}
+
+	/** Check references of the destination chunk. Only the inner 3x3
+	 * has them at decoration time. Do not query or load new chunks. */
+	public static boolean courtDecoration(WorldGenLevel level, BlockPos pos) {
+		if (!(level instanceof WorldGenRegion region)) return false;
+		int cx=pos.getX()>>4, cz=pos.getZ()>>4;
+		if (region.getCenter().getChessboardDistance(cx,cz)>1) return false;
+		var refs=region.getChunk(cx,cz,ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
+		if (refs.isEmpty()) return false;
+		for (var entry : refs.entrySet()) {
+			if (!(entry.getKey() instanceof SiteStructure site) || !OathholdSites.SECTOR_ID.equals(site.site())) continue;
+			for (long packed : entry.getValue()) {
+				ChunkPos at=ChunkPos.unpack(packed);
+				if (!region.hasChunk(at.x(),at.z())) continue;
+				var chunk=region.getChunk(at.x(),at.z(),ChunkStatus.STRUCTURE_STARTS);
+				var start=chunk.getStartForStructure(site);
+				if (start==null || !start.isValid()) continue;
+				for (var piece : start.getPieces()) {
+					if (piece instanceof OathholdSectorPiece city &&
+							courtSurface(pos,city.originX(),city.baseY(),city.originZ())) return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	static boolean courtSurface(BlockPos pos,int ox,int floor,int oz) {
+		if (pos.getY()!=floor+1) return false;
+		long x=(long)pos.getX()-ox-TournamentGround.CENTER_X, z=(long)pos.getZ()-oz;
+		return x*x+z*z<31*31;
 	}
 
 	/** Sweep only freshly generated sand, in the current decoration chunk.
