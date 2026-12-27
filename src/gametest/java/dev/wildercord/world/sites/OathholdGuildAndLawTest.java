@@ -148,8 +148,8 @@ public final class OathholdGuildAndLawTest implements FabricClientGameTest {
 			});
 
 			// 0. Pure population & rank-discount checks
-			check(OathholdPopulation.countPlannedCitizens() >= 500,
-				"Expected >= 500 planned city NPCs, got " + OathholdPopulation.countPlannedCitizens());
+			check(OathholdPopulation.countPlannedCitizens() >= 7000,
+				"Expected >= 7000 planned city NPCs, got " + OathholdPopulation.countPlannedCitizens());
 			var blacksmithF = OathholdCitizen.buildOffers(OathholdCitizenRules.Archetype.BLACKSMITH, OathholdQuestRules.Rank.F);
 			var blacksmithS = OathholdCitizen.buildOffers(OathholdCitizenRules.Archetype.BLACKSMITH, OathholdQuestRules.Rank.S);
 			check(blacksmithF.size() >= 5 && !OathholdCitizen.buildOffers(OathholdCitizenRules.Archetype.BAKER_COOK, OathholdQuestRules.Rank.S).isEmpty(),
@@ -160,8 +160,8 @@ public final class OathholdGuildAndLawTest implements FabricClientGameTest {
 			// 1. Construct Guildhall Plaza + Sand Colosseum Ring at y = 120 and register temporary Oathhold city zone
 			UUID[] ids = world.getServer().computeOnServer(server -> {
 				ServerLevel l = server.overworld();
-				for (int x = -28; x <= 18; x++) {
-					for (int z = -12; z <= 26; z++) {
+				for (int x = -34; x <= 18; x++) {
+					for (int z = -12; z <= 30; z++) {
 						l.setBlock(new BlockPos(x, 119, z), Blocks.STONE_BRICKS.defaultBlockState(), 3);
 						for (int y = 120; y <= 136; y++) {
 							l.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
@@ -211,27 +211,29 @@ public final class OathholdGuildAndLawTest implements FabricClientGameTest {
 				l.setBlock(new BlockPos(6, 120, -5), Blocks.SMITHING_TABLE.defaultBlockState(), 3);
 
 				// Sand Colosseum Ring centered at (-18, 120, 14) with sandstone base at y = 118 so sand never falls
-				for (int dx = -8; dx <= 8; dx++) {
-					for (int dz = -8; dz <= 8; dz++) {
+				for (int dx = -15; dx <= 15; dx++) {
+					for (int dz = -15; dz <= 15; dz++) {
 						double d = Math.hypot(dx, dz);
 						int wx = ARENA_CENTER.getX() + dx;
 						int wz = ARENA_CENTER.getZ() + dz;
 						l.setBlock(new BlockPos(wx, 118, wz), Blocks.SANDSTONE.defaultBlockState(), 3);
-						if (d <= 6.4) {
+						if (d <= 13.4) {
 							l.setBlock(new BlockPos(wx, 119, wz), Blocks.SAND.defaultBlockState(), 3);
-						} else if (d <= 7.8 && !(Math.abs(dz) <= 1 && dx > 0)) {
+						} else if (d <= 14.8 && !(Math.abs(dz) <= 1 && dx > 0)) {
 							l.setBlock(new BlockPos(wx, 120, wz), Blocks.SANDSTONE_WALL.defaultBlockState(), 3);
 						}
 					}
 				}
-				for (int[] col : new int[][]{{-25, 7}, {-25, 21}, {-11, 7}, {-11, 21}}) {
+				for (int[] col : new int[][]{{-29, 3}, {-29, 25}, {-7, 3}, {-7, 25}}) {
 					l.setBlock(new BlockPos(col[0], 120, col[1]), Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 3);
 					l.setBlock(new BlockPos(col[0], 121, col[1]), Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 3);
 					l.setBlock(new BlockPos(col[0], 122, col[1]), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
 					l.setBlock(new BlockPos(col[0], 123, col[1]), Blocks.LANTERN.defaultBlockState(), 3);
 				}
 
-				OathholdLaw.registerCityNow(l, 0, 120, 0);
+				// Align the fixture's actual sand with the request. The city
+				// origin records the deck, one block below the player's feet.
+				OathholdLaw.registerCityNow(l, ARENA_CENTER.getX() + 612, ARENA_CENTER.getY() - 1, ARENA_CENTER.getZ());
 
 				spawnCitizen(l, OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST, -2, 120, -5, 0.0F);
 				spawnCitizen(l, OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST, 2, 120, -5, 0.0F);
@@ -242,7 +244,7 @@ public final class OathholdGuildAndLawTest implements FabricClientGameTest {
 				spawnCitizen(l, OathholdCitizenRules.Archetype.SCHOLAR_SCRIBE, 4, 120, -1, -20.0F);
 				spawnCitizen(l, OathholdCitizenRules.Archetype.STREET_SWEEPER, -3, 120, 2, 180.0F);
 				spawnCitizen(l, OathholdCitizenRules.Archetype.CITY_WATCHMAN, 7, 120, 0, -90.0F);
-				spawnCitizen(l, OathholdCitizenRules.Archetype.ARENA_PROMOTER, -10, 120, 14, -90.0F);
+				spawnCitizen(l, OathholdCitizenRules.Archetype.ARENA_PROMOTER, -4, 120, 14, -90.0F);
 				UUID clericId = spawnCitizen(l, OathholdCitizenRules.Archetype.PRIEST_CLERIC, 9, 120, 3, -90.0F);
 				UUID targetCitizenId = spawnCitizen(l, OathholdCitizenRules.Archetype.TOWNSFOLK, -6, 120, 2, 0.0F);
 
@@ -438,13 +440,16 @@ public final class OathholdGuildAndLawTest implements FabricClientGameTest {
 
 				var arenaSpec = OathholdQuestRules.byId("arena_fallen_squire");
 				check(OathholdQuests.acceptJob(p, BOARD_POS, arenaSpec), "Failed to accept Rank E Arena Bout");
+				var job = OathholdQuests.profile(p).activeJob().orElseThrow();
+				check(new BlockPos(job.destX(), job.originY() + 1, job.destZ()).equals(ARENA_CENTER),
+					"Guild and sand disagree on the arena's location");
 				check(OathholdQuests.tryStartArenaBout(p, l, ARENA_CENTER.offset(-2, 0, 0)),
 					"Failed to summon sanctioned Arena Challenger");
 				return watcher.getUUID();
 			});
 
 			context.waitTicks(8);
-			director(context, world, new Vec3(-12.2, 123.6, 19.8), new Vec3(-18.2, 121.0, 14.0));
+			director(context, world, new Vec3(-21.3, 124.8, 26.4), new Vec3(-22.3, 121.0, 14.4));
 			shot(context, "oathhold_guild_04_arena_bout_duel");
 			cut(context, world);
 
@@ -456,6 +461,20 @@ public final class OathholdGuildAndLawTest implements FabricClientGameTest {
 					m -> m.entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG) && m.entityTags().contains(cTag));
 				check(duelists.size() == 1, "Expected 1 active Arena Duelist, found " + duelists.size());
 				Mob duelist = duelists.getFirst();
+				check(duelist.isNoAi() && !duelist.hurtServer(l, l.damageSources().playerAttack(p), 5.0F),
+					"Challenger must be protected during the three bells");
+			});
+			context.waitTicks(42);
+			world.getServer().runOnServer(server -> {
+				ServerLevel l = server.overworld();
+				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				var duelists = l.getEntitiesOfClass(Mob.class, new AABB(ARENA_CENTER).inflate(32.0),
+					m -> m.isAlive() && m.entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG)
+						&& m.entityTags().contains(OathholdQuests.challengerTag(p.getUUID())));
+				check(duelists.size() == 1, "One challenger must remain after the count");
+				var duelist = duelists.getFirst();
+				check(!duelist.isNoAi() && duelist.getTarget() == p, "Challenger missed the third bell");
+				duelist.setYRot((float) Math.toDegrees(Math.atan2(p.getX() - duelist.getX(), duelist.getZ() - p.getZ())));
 				duelist.hurtServer(l, l.damageSources().playerAttack(p), 500.0F);
 			});
 			context.waitTicks(4);
