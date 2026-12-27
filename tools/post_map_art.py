@@ -486,7 +486,23 @@ def pins():
                 rect(x-1,y-4,x+1,y+2,None,g)
                 rect(x-2,y-5,x+2,y-5,g)
                 rect(x,y+2,x,y+4,g)
-            else:spark(x,y-1,3,g)
+            elif i==12:
+                stroke([(x+4,y+1),(x+4,y-3),(x+2,y-5),(x-1,y-5),(x-4,y-2),
+                        (x-4,y+1),(x-2,y+3),(x+1,y+3),(x+2,y+2),(x+2,y-1),
+                        (x+1,y-2),(x-1,y-2),(x-2,y-1),(x-2,y),(x,y)],g)
+            elif i==13:
+                shape([(x,y-5),(x+2,y-2),(x+5,y-3),(x+2,y+1),(x,y+2),
+                       (x-2,y+1),(x-5,y-3),(x-2,y-2)],g)
+                rect(x,y+1,x,y+4,g);dot(x,y-1,fill)
+            elif i==14:
+                disc(x,y-1,4,g)
+                disc(x,y-1,2,fill)
+                rect(x-5,y+3,x+5,y+4,g);dot(x,y-6,g)
+            else:
+                shape([(x-5,y-4),(x-2,y-2),(x+1,y-4),(x+4,y-3),(x+5,y),
+                       (x+2,y+2),(x,y+2),(x-2,y),(x-5,y+2)],g)
+                dot(x+3,y-2,fill)
+                rect(x-1,y+3,x+2,y+4,g)
     for j,(c,t) in enumerate(((PAPER,LOW),(WARM,RED),(DARK,BRASS),(POOL,WARM))):
         x=47+j*98;y=355
         tag(x,y,88,26,c,t)

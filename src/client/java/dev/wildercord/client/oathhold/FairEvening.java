@@ -59,6 +59,10 @@ public final class FairEvening {
                 else if(fair==FairDay.SPICE)Empress.draw(d,t,dist<98*98,dark,wedding);
                 else if(fair==FairDay.CAKE)WeddingSwans.draw(d,t,dist<95*95,dark);
                 else if(fair==FairDay.ORCHARD)HangingFruit.draw(d,t,dist<89*89,dark);
+                else if(fair==FairDay.SHELL)Nautilus.draw(d,t,dist<98*98,dark);
+                else if(fair==FairDay.REEF)SunReef.draw(d,t,dist<92*92,dark);
+                else if(fair==FairDay.BELL)DeepBrass.draw(d,t,dist<86*86,dark);
+                else if(fair==FairDay.KOI)SilkComet.draw(d,t,dist<105*105,dark);
                 tide.draw(fair,d,t,dist<89*89);
                 if(dist<45*45)Procession.story(fair,d,t,wedding);
                 if(vows!=null)vows.ribbons(d);

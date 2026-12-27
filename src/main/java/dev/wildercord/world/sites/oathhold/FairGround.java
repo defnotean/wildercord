@@ -32,6 +32,10 @@ final class FairGround {
                 case SPICE->(a+b)%7==0?COPPER:a%7==0 || b%7==0?PALE:SMOOTH_SANDSTONE;
                 case CAKE->r==17 || (a+b)%11==0?CHERRY_PLANKS:r==18 || (x+z)%6==0?WHITE:CALCITE;
                 case ORCHARD->min(a,b)==7 || r==12 || r==15?BRASS:a==b?COPPER:max(a,b)<13?POLISHED_ANDESITE:ASHLAR;
+                case SHELL->r==16 || r==8?BRASS:abs(sin(4*atan2(z,x)))<.162?MINT:(x+z)%7==0?WHITE:SMOOTH_SANDSTONE;
+                case REEF->r==15 || b==13?WHITE:min(a,b)<3?BOND:(b+a)%8<2?MINT:PALE;
+                case BELL->(a+b)%8==0?COPPER:r==17?BRASS:r>17?POLISHED_ANDESITE:TUFF_BRICKS;
+                case KOI->r==15 || a==11 || b==11?RED:(x+2*z)%7==0?CHERRY_PLANKS:a<8?WHITE:PALE;
                 case ROOKERY->min(a,b)==4 || (r==13 || r==18)?PALE:a==b?POLISHED_ANDESITE:ASHLAR;
             };
             if(max(a,b)==20)floor=CHISELED_STONE_BRICKS;

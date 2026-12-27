@@ -56,7 +56,23 @@ public enum FairDay {
     ORCHARD(-840,792,"The Night Orchard","A guest at every light","Ivo Hay",
         "The fruit keeps its colour long after the last leaves go. On a still night you can see each one twice in the water below the city.",
         "We used to write our wishes on paper and tie them to the stalks. Children's names mostly. A good crop. Somebody home safe.",
-        "Tie the knot loosely. If the wind can't take it, how will your wish get where it's going?");
+        "Tie the knot loosely. If the wind can't take it, how will your wish get where it's going?"),
+    SHELL(360,216,"The Windward Shell","North is a little wet","Min Hollis",
+        "I made a map of every leak in our house. My father thought it was a chart of the stars. He took it to sea.",
+        "When he came home he had marked a new island, just where the kitchen ought to be. I gave him a very hard time over it.",
+        "In the spring we went out together. There it was. A hill covered in figs, a patch of sand and a single tree growing out sideways."),
+    REEF(744,456,"The Sea Overhead","When the rays turn","Osa Lake",
+        "You can put the whole of the morning catch in the water and they'll let it go by. I thought I was going to lose the little gold one.",
+        "There was a leak in the roof. I had to come in early one morning to mop it up. She was floating under the drip, mouth open.",
+        "Now we open the roof when the rain comes. Even the old bull gets a turn."),
+    BELL(216,696,"Coppersmith's Deep","A pocket of air","Bram Folly",
+        "My grandfather dived in this bell when there was still a sea outside the door. He kept his sandwiches up under the little hatch.",
+        "One day he opened his lunch and a very small cloud came out. We had rain in the bell for nearly three weeks.",
+        "He said never mind, he'd got his lunch back. The wheat was already coming up between the boards."),
+    KOI(792,744,"The Flying Orchard","The fig keeper","Rei Sun",
+        "At the far end of Min's island a man waits with his hat in his hand. The first drop is his. He's been looking after our trees for thirty years.",
+        "I've seen him stand there at the end of a dry winter and offer it to the tree his wife planted the day they moved there.",
+        "I'm getting a little tired of flying home empty. This year, if we can get a good wind, I'd like to bring him back with us.");
 
     public final int x,z;
     public final String name;
@@ -92,6 +108,10 @@ public enum FairDay {
         case SPICE->14;
         case CAKE->9;
         case ORCHARD->6;
+        case SHELL->13;
+        case REEF->23;
+        case BELL->7;
+        case KOI->19;
     };}
     public int markerSouth(){return this==KILNS?5:0;}
     public net.minecraft.world.level.block.Block markerBlock(){return switch(this){
@@ -117,8 +137,13 @@ public enum FairDay {
             case SPICE -> RedElephant.build(p);
             case CAKE -> BlossomCake.build(p);
             case ORCHARD -> NightOrchard.build(p);
+            case SHELL -> Windward.build(p);
+            case REEF -> HighWater.build(p);
+            case BELL -> Coppersmith.build(p);
+            case KOI -> Mooring.build(p);
         }
-        if(this==LOOM || this==SPICE || this==CAKE || this==ORCHARD)FairGround.lights(p);
+        if(this==LOOM || this==SPICE || this==CAKE || this==ORCHARD ||
+                this==SHELL || this==REEF || this==BELL || this==KOI)FairGround.lights(p);
         FairGround.reader(p);
     }
 }
