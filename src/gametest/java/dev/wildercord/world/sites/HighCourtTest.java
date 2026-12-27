@@ -48,6 +48,21 @@ public class HighCourtTest extends CrewWalkTest {
                 check(at(x,y,z).isAir(),"aisle "+x+" "+y+" "+z);
         });
         view("tables",0,18.68,-113,1,20.71,-161);
+        for(int n=0;n<AudienceHall.TABLES;n++){
+            int i=n;
+            int x=AudienceHall.tableX(n),z=AudienceHall.tableZ(n),s=Integer.signum(x);
+            server(()->{
+                check(at(x,17,z).is(Blocks.GILDED_BLACKSTONE),"desk "+i);
+                for(int k:new int[]{-2,2})for(int y=18;y<=21;y++)
+                    check(at(x,y,z+k).is(Blocks.DARK_OAK_FENCE),"frame "+i);
+            });
+            view("desk_"+n,s*1.5,21.15,z+4.3,x,20.02,z);
+            if(n==0){
+                view("counter",s*3.81,19.45,z,x,19.91,z);
+                view("book",s*6.23,19.28,z+2.81*s,x,18.43,z+1.43*s);
+                view("letters",s*6.53,19.04,z+2.36*s,x,18.5,z+2.94*s);
+            }
+        }
         view("couriers",1,19,-127,-9,18.55,-120);
         view("wax",5,18.67,-115,10,18.57,-112);
         view("scribe",-7,18.58,-126.6,-10,18.19,-124);
@@ -115,6 +130,7 @@ public class HighCourtTest extends CrewWalkTest {
         view("after_dark",0,19.7,-57,0,20.45,-85);
         view("light",-4.6,18.82,-63,-10,19.08,-63);
         view("midnight",0,19.2,-94,0,22,-127);
+        view("waxlight",2.21,20.08,-137.74,9,19.94,-142);
         view("night",0,20,-114,0,26,-173);
         server(this::census);
     }

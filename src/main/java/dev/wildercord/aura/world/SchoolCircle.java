@@ -29,7 +29,9 @@ final class SchoolCircle {
         boolean ready(){return at.closerToCenterThan(member.position(),1.16);}
     }
     private static final int[][] STONES={{3,0},{2,2},{0,3},{-2,2},{-3,0},{-2,-2},{0,-3},{2,-2}};
-    static final int BELL=78,END=142;
+    // The least experienced sleeper needs 164 ticks for a full form.
+    // Leave everyone time to finish before the shared bow.
+    static final int BELL=194,END=BELL+43;
     private final SectMember lead;
     private final ServerPlayer guest;
     private final Petition road;
@@ -139,7 +141,7 @@ final class SchoolCircle {
         return lead.circle==this && lead.level()==level && !lead.isRemoved() && lead.isAlive()
             && guest.isAlive() && !guest.isRemoved() && guest.level()==level && !guest.isSpectator()
             && guest.distanceToSqr(lead)<=144 && day==Friendship.day(lead)
-            && now-invitation<FolkTalk.TIMEOUT+420 && (called<0 || now-called<380);
+            && now-invitation<FolkTalk.TIMEOUT+480 && (called<0 || now-called<450);
     }
 
     /** Only the leader changes group state. Participants may be ticked
@@ -192,26 +194,39 @@ final class SchoolCircle {
             return;
         }
         m.getNavigation().stop();
+        int time=elapsed(now);
+        int beat=time-s.order*2;
         Vec3 goal=m==lead?guest.position():lead.position();
+        // Turn outwards into free space for the cut, then face the
+        // instructor once more before bowing together.
+        if(m!=lead && drills && beat>=18 && time<BELL)
+            goal=m.position().scale(2).subtract(lead.position());
         double dx=goal.x-m.getX(),dz=goal.z-m.getZ();
         float yaw=(float)toDegrees(atan2(-dx,dz));
         m.face(Mth.rotLerp(.25F,m.getYRot(),yaw));
-        int beat=elapsed(now)-s.order*2;
         if(start<0 || beat<0)m.attend(WAIT);
-        else if(beat<15 || beat>=117)m.attend(BOW);
+        else if(beat<18 || time>=BELL && time<BELL+31)m.attend(BOW);
+        else if(time>=BELL)m.attend(LISTEN);
         else if(drills){
             if(!m.rank().sword())m.attend(beat%34<15?SPEAK:WATCH);
-            else m.attend((beat-15)%34<28?DRILL:VIGIL);
+            else m.attend(DRILL);
         }else{
-            m.attend(beat<36?SERVE:beat<89?EAT:beat<110?SOCIAL:WAIT);
-            if(beat==47 || beat==72)m.playSound(SoundEvents.GENERIC_EAT.value(),.16F,1.16F);
+            m.attend(beat<37?SERVE:beat<104?EAT:beat<134?(s.order%2==0?SOCIAL:LISTEN):
+                beat<168?(s.order%2==0?LISTEN:SOCIAL):WAIT);
+            if(beat==47 || beat==87)m.playSound(SoundEvents.GENERIC_EAT.value(),.16F,1.16F);
         }
     }
 
     static boolean salute(int beat,boolean down,boolean prior){return beat>=BELL && beat<BELL+31 && down && !prior;}
     private boolean conduct(ServerLevel level,long now){
         int beat=elapsed(now);
-        if(beat==41)report("Tap Sneak at the bell to bow with the class.");
+        if(beat==BELL-48)report("Tap Sneak at the bell to bow with the class.");
+        if(beat==96 || beat==132){
+            var speaker=seats.get(beat==96?1:0).member;
+            var line=beat==96?(drills?"Slowly, the turn again?":"Who left me the last one?"):
+                (drills?"With me this time.":"I did. I remember your first day.");
+            speaker.tell(Component.literal(line),now+36);
+        }
         if(beat==BELL){
             lead.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(),.85F,1.42F);
             report("Bow together!");

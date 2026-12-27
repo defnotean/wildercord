@@ -34,6 +34,13 @@ class SchoolPledgeTest {
         assertEquals(other,pantry.at(4));
     }
 
+    @Test void evenOnTheLastMarkTheSlowestPupilCompletesAWholeForm(){
+        for(var person:SectCast.ROLL)if(person.rank.sword()){
+            int duration=DiscipleForm.of(person).period(DiscipleLife.initial(person));
+            assertTrue(SchoolCircle.BELL-18-5*2>=duration,person.toString());
+        }
+    }
+
     @Test void onlyAFreshBowOnTheBellCounts(){
         int width=0;
         for(int tick=0;tick<=SchoolCircle.END;tick++){

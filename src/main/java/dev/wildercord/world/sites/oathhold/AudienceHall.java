@@ -10,8 +10,18 @@ import static net.minecraft.world.level.block.Blocks.*;
 public final class AudienceHall {
     private AudienceHall(){}
     public static int desk(Petition q){return q.side*(q.outside()?10:12);}
+    public static final int TABLES=6;
+    public static int tableX(int n){return (n&1)==0?-9:9;}
+    public static int tableZ(int n){return -118-24*(n/2);}
+
     static void court(Stonework p){
         for(var q:Petition.ALL)booth(p,q);
+        for(int n=0;n<TABLES;n++){
+            int x=tableX(n),z=tableZ(n);
+            p.put(x,1,z,GILDED_BLACKSTONE);
+            p.put(x,2,z,CARPET.blue());
+            for(int side:SIDES)p.post(x,2,z+side*2,5,DARK_OAK_FENCE);
+        }
     }
     private static Block dye(Petition q){
         return switch(q){

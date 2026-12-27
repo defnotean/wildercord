@@ -80,6 +80,23 @@ final class AudienceTest {
         }
     }
 
+    @Test void theSixLacqueredDesksSitInsideTheOldTableFootprint(){
+        var hall=OathholdGreatHall.plan();
+        var stations=new HashSet<String>();
+        assertEquals(6,AudienceHall.TABLES);
+        for(int n=0;n<AudienceHall.TABLES;n++){
+            int x=AudienceHall.tableX(n),z=AudienceHall.tableZ(n);
+            assertTrue(stations.add(x+","+z));
+            assertTrue(hall.at(x,1,z).is(Blocks.GILDED_BLACKSTONE));
+            for(int d:new int[]{-1,1}){
+                assertTrue(hall.at(x,2,z+5*d).is(Blocks.GOLD_BLOCK));
+                assertTrue(hall.at(x,3,z+5*d).is(Blocks.LANTERN));
+                for(int y=2;y<=5;y++)assertTrue(hall.at(x,y,z+2*d).is(Blocks.DARK_OAK_FENCE));
+                for(int a=-4;a<=4;a+=2)assertTrue(hall.at(x+d,2,z+a).is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE));
+            }
+        }
+    }
+
     @Test void travellersHaveRoomForEachOtherAndTheProcessionalAisle(){
         for(var r:Petition.ALL){
             assertTrue(OathholdGreatHall.plan().at(AudienceHall.desk(r),1,r.z).is(Blocks.GILDED_BLACKSTONE));

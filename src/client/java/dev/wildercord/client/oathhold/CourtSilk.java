@@ -28,6 +28,7 @@ final class CourtSilk {
         if(abs(eye.x-home.getX())>99 || abs(eye.z-home.getZ()+89)>117)return;
         var roll=CourtRoll.of(mc.player);
         var level=mc.level;
+        SealOffice.submit(c,mc,home,texture,t,night,roll);
         for(var q:Petition.ALL){
             var block=home.offset(AudienceHall.desk(q),17,q.z);
             double x=block.getX()+.5,y=block.getY()+1,z=block.getZ()+.5;

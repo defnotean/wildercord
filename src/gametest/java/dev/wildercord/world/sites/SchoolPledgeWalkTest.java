@@ -189,10 +189,16 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
         client.waitTicks(18);
         picture(p+"_middle");
         server(()->check(leader().duty()==(p==KILN?SectDuty.DRILL:SectDuty.EAT),"activity "+leader().duty()));
-        world.getServer().waitFor(s->leader().inCircle() && leader().classBeat()>=80,86);
+        world.getServer().waitFor(s->leader().classBeat()>=92,100);
+        picture(p+"_second");
+        server(()->check(leader().duty()==(p==KILN?SectDuty.DRILL:SectDuty.EAT),"through the turn"));
+        world.getServer().waitFor(s->leader().classBeat()>=150,80);
+        picture(p+"_reply");
+        world.getServer().waitFor(s->leader().classBeat()>=196,84);
+        server(()->check(leader().duty()==SectDuty.BOW,"bow at the bell"));
         client.getInput().holdKey(o->o.keyShift);
         try{client.waitTicks(7);picture(p+"_bow");}finally{client.getInput().releaseKey(o->o.keyShift);}
-        client.waitTicks(23);
+        client.waitTicks(15);
         picture(p+"_end");
         world.getServer().waitFor(s->!leader().inCircle(),116);
         server(()->{
