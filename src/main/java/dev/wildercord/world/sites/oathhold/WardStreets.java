@@ -49,6 +49,12 @@ final class WardStreets {
     }
 
     static Address[] addresses(WardPlan b){
+        var homes=original(b);
+        for(int i=0;i<homes.length;i++)homes[i]=BalconyRow.fit(homes[i]);
+        return homes;
+    }
+
+    static Address[] original(WardPlan b){
         if(b.layout()==WardPlan.Layout.COMMON)return new Address[0];
         Theme type=theme(b);
         int roll=b.roll();

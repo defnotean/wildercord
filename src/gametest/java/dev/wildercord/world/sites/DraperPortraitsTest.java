@@ -5,6 +5,7 @@ import dev.wildercord.world.sites.oathhold.*;
 import static dev.wildercord.world.sites.oathhold.FairDay.*;
 
 public class DraperPortraitsTest extends FairWalk {
+    @Override protected int fieldOfView(){return 75;}
     private void visit(FairDay fair,String name,int n){
         square(fair);
         String tag=name.toLowerCase(java.util.Locale.ROOT);

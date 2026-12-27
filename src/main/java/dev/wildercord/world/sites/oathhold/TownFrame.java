@@ -63,7 +63,8 @@ final class TownFrame {
             p.put(s*w,1,t*d,f.foot);
             for(int y=5;y<peak;y+=5)p.put(s*w,y,t*d,f.belt);
         }
-        if(h.attic())Roofwork.draw(p.facade(0,peak,0,SOUTH),h);
+        if(h.lookout())BalconyRow.terrace(p.facade(0,peak,0,SOUTH),h);
+        else if(h.attic())Roofwork.draw(p.facade(0,peak,0,SOUTH),h);
         else roof(p,h,f);
         rooms(p,h,f);
         staircase(p,h);
@@ -310,7 +311,7 @@ final class TownFrame {
     private static void staircase(Stonework p,House h){
         // One flight per floor. Start at +3, land at -2. A flight
         // overhead leaves three blocks of headroom on the flight below it.
-        for(int k=0;k<h.floors()-(h.attic()?0:1);k++){
+        for(int k=0;k<h.floors()-(h.climb()?0:1);k++){
             int y=k*5;
             for(int i=0;i<h.width();i++){
                 int x=h.step()+i;

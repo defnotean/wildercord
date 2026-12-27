@@ -118,6 +118,7 @@ public enum FairDay {
             case CAKE -> BlossomCake.build(p);
             case ORCHARD -> NightOrchard.build(p);
         }
+        if(this==LOOM || this==SPICE || this==CAKE || this==ORCHARD)FairGround.lights(p);
         FairGround.reader(p);
     }
 }

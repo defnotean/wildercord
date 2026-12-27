@@ -947,6 +947,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.DraperPortraitsTest"]
   },
+  "balcony-row": {
+    "description": "Walk from every public square to the new lookout terraces and photograph the actual eye-level views.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BalconyRowWalkTest"]
+  },
   "treasury-gallery": {
     "description": "Resolve every WilderCord item, all schools' blades and built-in rune stacks. Photograph the baked inventory models and a selection of gear.",
     "purpose": "area",

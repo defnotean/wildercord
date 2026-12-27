@@ -40,6 +40,15 @@ final class FairGround {
         }
     }
 
+    /** Reading lights under two strips of white glass in the deep shops. */
+    static void lights(Stonework p){
+        for(int s:SIDES){
+            p.put(s*4,0,6,LIT);
+            p.put(s*4,0,7,SEA_LANTERN);
+            p.put(s*4,0,-6,LIT);
+        }
+    }
+
     /** All town books use this little desk, a roof, a reading light
      * and a spot to read even when the awnings are crowded. */
     static void reader(Stonework p){
