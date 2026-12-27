@@ -1223,6 +1223,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WingFilmTest"]
   },
+  "flight-home": {
+    "description": "Use the real controls on Birdsong Walk, follow the owl chart to a natural school and fly both ways with a disciple.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FlightHomeTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

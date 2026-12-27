@@ -99,7 +99,7 @@ public final class OwlRoadTest implements FabricClientGameTest {
         throw new AssertionError("No campus at "+pos);
     }
 
-    private static String introduce(ServerPlayer p,BlockPos campus){
+    static String introduce(ServerPlayer p,BlockPos campus){
         var level=p.level();
         var students=level.getEntitiesOfClass(SectMember.class,new AABB(campus).inflate(123,31,123),
             m->m.resident() && m.isAlive() && !m.isSleeping());
@@ -188,28 +188,34 @@ public final class OwlRoadTest implements FabricClientGameTest {
         c.getInput().pressKey(InputConstants.KEY_ESCAPE);
         c.waitTicks(7);
     }
+    static BlockPos visitStarTerrace(ClientGameTestContext c,TestSingleplayerContext world,BlockPos home){
+        int ox=home.getX(),by=home.getY(),oz=home.getZ();
+        var host=world.getServer();
+        OathholdMegacityTest.lookAt(c,world,ox-109,by+2,oz+1,ox-109,by+12,oz+23,8,67);
+        OathholdMegacityTest.shot(c,"owl_furnace");
+        host.runOnServer(s->press(guest(s),home));
+        OathholdMegacityTest.lookAt(c,world,ox+61,by+2,oz+80,ox+85,by+13,oz+80,8,67);
+        OathholdMegacityTest.shot(c,"owl_hall");
+        read(c,world,home,false);
+        host.waitFor(s->OwlCompass.target(guest(s))!=null || !OwlCompass.searching(guest(s)),780);
+        var field=host.computeOnServer(s->{
+            var p=guest(s);
+            p.setGameMode(GameType.SPECTATOR);
+            return campus(p);
+        });
+        var at=field.localPosition(0,2,0);
+        var view=field.localPosition(-13,8,-17);
+        OathholdMegacityTest.lookAt(c,world,view.getX(),view.getY(),view.getZ(),at.getX(),at.getY(),at.getZ(),10,74);
+        OathholdMegacityTest.shot(c,"owl_school");
+        host.waitFor(s->!s.overworld().getEntitiesOfClass(SectMember.class,new AABB(at).inflate(83,31,83),
+            SectMember::resident).isEmpty(),364);
+        return at;
+    }
     @Override public void runTest(ClientGameTestContext c){
         OathholdMegacityTest.visit(c,(world,ox,by,oz)->{
             var home=new BlockPos(ox,by,oz);
             var host=world.getServer();
-            OathholdMegacityTest.lookAt(c,world,ox-109,by+2,oz+1,ox-109,by+12,oz+23,8,67);
-            OathholdMegacityTest.shot(c,"owl_furnace");
-            host.runOnServer(s->press(guest(s),home));
-            OathholdMegacityTest.lookAt(c,world,ox+61,by+2,oz+80,ox+85,by+13,oz+80,8,67);
-            OathholdMegacityTest.shot(c,"owl_hall");
-            read(c,world,home,false);
-            host.waitFor(s->OwlCompass.target(guest(s))!=null || !OwlCompass.searching(guest(s)),780);
-            var field=host.computeOnServer(s->{
-                var p=guest(s);
-                p.setGameMode(GameType.SPECTATOR);
-                return campus(p);
-            });
-            var at=field.localPosition(0,2,0);
-            var view=field.localPosition(-13,8,-17);
-            OathholdMegacityTest.lookAt(c,world,view.getX(),view.getY(),view.getZ(),at.getX(),at.getY(),at.getZ(),10,74);
-            OathholdMegacityTest.shot(c,"owl_school");
-            host.waitFor(s->!s.overworld().getEntitiesOfClass(SectMember.class,new AABB(at).inflate(83,31,83),
-                SectMember::resident).isEmpty(),364);
+            var at=visitStarTerrace(c,world,home);
             String name=host.computeOnServer(s->introduce(guest(s),at));
             c.waitForScreen(ConversationScreen.class);
             c.waitTicks(11);
