@@ -656,3 +656,13 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `a42b96c77c4217d444ab807637a164d278d38e35` | tournament-walk | passed | 131 | `cf9237ad-664d-4b99-9524-f06183563eca` |
 | `a42b96c77c4217d444ab807637a164d278d38e35` | tournament-round | passed | 78 | `ef6ba85a-d733-4dd0-bbc1-2a4f9a83c0ee` |
 | `d0a9947acf21b1e22aec70760104024df3ba3dd7` | games-film | passed | 313 | `628722b8-b1ec-4dc2-94ed-6d2d6adbe9c2` |
+| `26488ea3d4628bdc5a67c9e3601dacef25cef682` | swan-walk | passed | 90 | `f206ced2-ab58-4bf8-97d6-5eaf520ec8bd` |
+| `5219e581daeca1733de16e54a45612f0c3cf0a09` | swan-journey | failed | 88 | `16fe3402-f2e5-4589-8e60-04fb7af96d64` |
+| `5219e581daeca1733de16e54a45612f0c3cf0a09` | six-knots | failed | 88 | `928df81a-2fe8-41c2-b05d-faffed43e644` |
+| `e1788e17a655b3a02989c942c8f1965bac0faa71` | swan-journey | failed | 232 | `6912429e-4456-4041-9c34-8864a0de0659` |
+| `e1788e17a655b3a02989c942c8f1965bac0faa71` | swan-film | passed | 232 | `4e242119-4c91-4ed9-9add-c1443a812d85` |
+| `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | six-knots | passed | 138 | `474c158e-7cb3-483c-b610-13774cf2033f` |
+| `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-journey | passed | 229 | `99ad4ee3-87df-4af8-b81a-057d667e7cee` |
+| `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-wind | passed | 82 | `985264d9-b275-4eb5-a3fb-a534ff4affd0` |
+| `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-walk | passed | 91 | `c4e5310c-f3de-4826-95b0-2f33a41c1849` |
+| `41ab69effca6dcd9be22ff0f55a082882cea3ca4` | swan-film | passed | 239 | `f1d71346-d9a9-419f-9721-c2a0070c50ce` |
