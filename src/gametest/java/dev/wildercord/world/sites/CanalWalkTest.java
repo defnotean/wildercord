@@ -64,7 +64,7 @@ public final class CanalWalkTest extends OathholdWalk {
             n++;
         }
         int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-27,0,0),pos(27,11,213))).size();
-        check(n==21 && live>=21,"all crew "+n+" planned, "+live+" live");
+        check(n==28 && live>=28,"canal crew and seven runners "+n+" planned, "+live+" live");
         System.out.println("SIX LIGHTS "+steps+" steps from the south road to the palace landing, "+
             live+" people, six books, two 26-step crossings, 149 clear canal rows");
     }

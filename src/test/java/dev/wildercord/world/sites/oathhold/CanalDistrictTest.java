@@ -70,13 +70,14 @@ class CanalDistrictTest {
         for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=who.lx(),z=who.lz(),y=who.ly()-1;
             if(Math.abs(x)>26||z<0||z>212)continue;
-            if(z>=150)clear(LanternSquare.PLAN,x,y,z-176);
+            if(z==54 && Math.abs(x)<=12)clear(SixLightCanal.span(56),x,y,-2);
+            else if(z>=150)clear(LanternSquare.PLAN,x,y,z-176);
             else if(z==56||z==116)clear(SixLightCanal.span(z),x,y,0);
             else if(Math.abs(x)<10)clear(BellFleet.PLAN,x,y,z);
             else clear(SixLightCanal.bank(),x,y,z);
             n++;
         }
-        assertEquals(21,n);
+        assertEquals(28,n);
     }
 
     @Test void dryGoodsStayDry(){

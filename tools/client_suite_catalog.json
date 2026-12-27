@@ -1055,6 +1055,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LongTableOnFootTest"]
   },
+  "bowls-road": {
+    "description": "Trace all 24 tray exchanges across the canal and up to the Hall. Carry a spare bowl, return it and earn the oven bread.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BowlRoadTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

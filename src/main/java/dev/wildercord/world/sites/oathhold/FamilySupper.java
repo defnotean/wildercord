@@ -37,7 +37,7 @@ public final class FamilySupper {
             b->b.persistent(Codec.LONG).copyOnDeath());
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();BreadRun.init();}
     public static int page(Player p){return p.getAttachedOrElse(Data.MEALS,0);}
 
     // Six bits each for a finished meal, guest served, second answer
@@ -74,6 +74,10 @@ public final class FamilySupper {
         return ink+(1<<27);
     }
     static int pack(int ink){return ink|(basket(ink)<<18);}
+    static void addLoaves(ServerPlayer p){
+        int now=page(p),after=pack(now);
+        if(now!=after)p.setAttached(Data.MEALS,after);
+    }
     static int give(int ink,int i,boolean second){
         if(i<0 || i>=6 || (basket(ink)&(1<<i))==0)return ink;
         return ink|(1<<(i+6))|(second?1<<(i+12):0);
@@ -212,6 +216,7 @@ public final class FamilySupper {
         }
         if(count==6)say(p,(ate(p)?"At dawn, come back":"A seat at either table")+"   ·   Ask any guest or cook for a hot meal or six golden carrots."+
             address(h,KITCHEN_X,1,KITCHEN_Z));
+        BreadRun.trail(p);
         return 1;
     }
 }
