@@ -1031,6 +1031,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LostBerthTest"]
   },
+  "ropewalk-foot": {
+    "description": "Walk from North Light to Candle End in Survival and sample the unforced server ticks and resident sightlines.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RopewalkOnFootTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",
