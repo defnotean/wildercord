@@ -49,7 +49,7 @@ public class LanternStageTest extends SupperJourneyTest {
         view("arch",-131,19,-54,-132,22,-98);
         view("west",-131,19,-73,-167,21,-73);
         view("see",-132,19,-75,-126,21,-67);
-        view("player",-133.67,18.99,-62,-137.44,18.344,-62.81);
+        view("player",-134.85,18.92,-64.8,-137,18.3,-63);
         speak(29+1,"player");
         pick(0);
         picture("empty");
@@ -98,7 +98,7 @@ public class LanternStageTest extends SupperJourneyTest {
         server(()->{
             for(int x=-117;x<=-109;x++)for(int z=-95;z<=-87;z++)for(int y=210;y<=215;y++){
                 boolean wall=x==-117 || x==-109 || z==-95 || z==-87 || y==210;
-                level.setBlockAndUpdate(new BlockPos(x,y,z),(wall?GLASS:WATER).defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(x,y,z),(y==210 && ((x+z)&1)==0?SEA_LANTERN:wall?GLASS:WATER).defaultBlockState());
             }
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
@@ -155,7 +155,7 @@ public class LanternStageTest extends SupperJourneyTest {
         loaded(86,9,98);
         server(()->user().getInventory().clearContent());
         for(int i=0;i<6;i++)order(i);
-        street("steps",-196,-142,-82,15);
+        street("steps",-196,-187,-82,15);
         arrive();
         view("tables",-166,19,-68,-171,18.4,-79);
         loaded(-165,25,-61);
@@ -181,6 +181,7 @@ public class LanternStageTest extends SupperJourneyTest {
         view("twilight",-131.5,19,-59,-132,20,-88);
         view("night",-131.5,2.71,-13,-132,7,-38);
         System.out.println("STAGE "+(other()?"second":"first")+" answers, all six lamps, keys, players and vessels");
+        time(5900);
         dive();
     }
 

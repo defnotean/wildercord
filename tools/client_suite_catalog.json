@@ -1073,6 +1073,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OtherEndingTest"]
   },
+  "bowl-film": {
+    "description": "Follow three real handoffs from the street kitchen to the rose garden and play the first sailor’s story on the west stair.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CoveredBowlFilmTest"]
+  },
+  "clock-foot": {
+    "description": "Walk Clock Road from the outer square to the inner gate at survival speed and check sight lines in a new city.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HighStreetOnFootTest"]
+  },
   "open-roads": {
     "description": "Walk the open strips beside the arena, canals and eastern warehouses on a fixed Overworld seed.",
     "purpose": "area",

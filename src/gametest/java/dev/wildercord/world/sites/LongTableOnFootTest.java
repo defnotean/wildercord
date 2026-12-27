@@ -5,32 +5,19 @@ import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.world.sites.oathhold.FamilySupper;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import java.util.*;
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import static java.lang.Math.*;
 
 /** Buy an order in the lower town, carry it across the covered bridge,
  * stop for bread and find Old Mallow on the upper terrace. After entering
  * the district all movement, clicks and speech use normal client input.
  * No speed change, jump, second teleport, forced loads or town fixtures. */
-public final class LongTableOnFootTest implements FabricClientGameTest {
-    private ClientGameTestContext client;
-    private int x,y,z,checks,withPeople;
-    private final Set<Integer> known=new HashSet<>();
-    private Vec3 previous;
-    private double total,last,widest;
-    private String end;
-    private int samples;
-
-    private void check(boolean ok,String error){
-        if(!ok)throw new AssertionError(error+" after "+Math.round(total)+" blocks");
-    }
+public final class LongTableOnFootTest extends WalkingVisitor {
+    @Override String route(){return "SUPPER WALK";}
 
     @Override public void runTest(ClientGameTestContext c){
         client=c;
@@ -123,31 +110,6 @@ public final class LongTableOnFootTest implements FabricClientGameTest {
     }
     private int ink(){return client.computeOnClient(mc->FamilySupper.page(mc.player));}
 
-    private void shot(String title){
-        client.waitTicks(3);
-        OathholdMegacityTest.shot(client,"onfoot_"+title);
-    }
-    private static void turn(Minecraft mc,Vec3 target){
-        var eye=mc.player.getEyePosition();
-        var d=target.subtract(eye);
-        mc.player.setYRot((float)toDegrees(atan2(-d.x,d.z)));
-        mc.player.setXRot((float)-toDegrees(atan2(d.y,d.horizontalDistance())));
-    }
-    private void face(double a,double h,double b){
-        client.runOnClient(mc->turn(mc,new Vec3(a+x,h+y,b+z)));
-        client.waitTicks(5);
-    }
-    private void key(int n){
-        try{
-            client.getInput().pressKey(n);
-            client.waitTicks(2);
-        }finally{client.getInput().releaseKey(n);}
-        client.waitTicks(7);
-    }
-    private void close(){
-        key(InputConstants.KEY_ESCAPE);
-        check(client.computeOnClient(mc->mc.gui.screen()==null),"still talking");
-    }
     private void talk(int id){
         boolean facing=false;
         for(int i=0;i<23;i++){
@@ -186,59 +148,4 @@ public final class LongTableOnFootTest implements FabricClientGameTest {
         check(FamilySupper.next(ink())!=pan,"pan "+pan+" unchanged");
     }
 
-    private String local(){
-        return client.computeOnClient(mc->mc.player.position().subtract(x,y,z).toString());
-    }
-
-    private void walk(String dest,double a,double b,float pitch){
-        var input=client.getInput();
-        client.runOnClient(mc->{
-            double dx=x+a-mc.player.getX(),dz=z+b-mc.player.getZ();
-            mc.player.setYRot((float)toDegrees(atan2(-dx,dz)));
-            mc.player.setXRot(pitch);
-        });
-        client.waitTicks(2);
-        double max=client.computeOnClient(mc->hypot(x+a-mc.player.getX(),z+b-mc.player.getZ()));
-        try{
-            input.holdKey(o->o.keyUp);
-            client.waitFor(mc->{
-                var p=mc.player;
-                var pos=p.position();
-                double delta=pos.distanceTo(previous);
-                check(p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.getAbilities().flying && delta<2,
-                    "lost walker near "+dest);
-                total+=delta;
-                previous=pos;
-                double dx=x+a-pos.x,dz=z+b-pos.z,d=hypot(dx,dz);
-                if(d<.431)return true;
-                p.setYRot((float)toDegrees(atan2(-dx,dz)));
-                p.setXRot(pitch);
-                if(samples++%10==0){
-                    checks++;
-                    boolean seen=false;
-                    for(var resident:mc.level.getEntitiesOfClass(OathholdCitizen.class,p.getBoundingBox().inflate(24,6,24))){
-                        var toward=resident.position().subtract(pos);
-                        double ahead=(toward.x*dx+toward.z*dz)/d;
-                        double across=(toward.x*dz-toward.z*dx)/d;
-                        if(ahead<0 || abs(across)>1.2*ahead || toward.lengthSqr()>24*24 || !p.hasLineOfSight(resident))continue;
-                        known.add(resident.getId());
-                        seen=true;
-                    }
-                    if(seen){
-                        last=total;
-                        withPeople++;
-                    }else if(total-last>widest){
-                        widest=total-last;
-                        end=dest+" "+(int)(pos.x-x)+","+(int)(pos.z-z);
-                    }
-                }
-                return false;
-            },(int)(max*7+92));
-        }catch(AssertionError error){
-            throw new AssertionError("stuck going to "+dest+" at "+local(),error);
-        }finally{input.releaseKey(o->o.keyUp);}
-        client.waitTicks(7);
-        System.out.printf(Locale.ROOT,"SUPPER WALK reached %s at %s, visible %d samples %d/%d, gap %.2f%n",
-            dest,local(),known.size(),withPeople,checks,widest);
-    }
 }

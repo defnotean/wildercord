@@ -98,8 +98,8 @@ final class ToyTheatre {
                 tassel(d,cloth,s*2.476,3.821,2.614,1.233,.136*sin(t*.082+i));
             }
             // Festoons can be seen end-on from the procession.
-            d.push(0,5.526,s*2.553).yaw(s>0?0:PI).scale(.725);
-            standard(d,cloth,t+i*9,false,fine);
+            d.push(s*2.768,3.876,0).yaw(s*PI/2).scale(.691);
+            standard(d,cloth,t+i*9,i==5 || i==1,fine);
             d.pop();
         }
         d.push(0,5.899,1.613);
@@ -108,9 +108,14 @@ final class ToyTheatre {
         for(int j=0;j<i%3+1;j++)d.box((j-(i%3)*.5)*.323,0,.058,.154,.733,.106,LIGHT);
         d.pop();
 
-        // The vessel rides out above the proscenium. Give the silhouettes
-        // a dark backing even when the visitor is looking towards the sun.
-        d.push(0,3.363,2.986).lean(.073*sin(t*.079+i)).yaw(.18*cos(t*.047));
+        // Two outriggers and a pivot under the keel carry the boat.
+        for(int s:SIDE){
+            rod(d,BRASS,.067,.455*s,3.044,1.47,.455*s,3.303,2.863);
+            rod(d,DARK,.053,.455*s,2.793,1.491,.455*s,3.198,2.521);
+        }
+        d.box(0,3.289,2.803,1.118,.103,.227,BRASS);
+        d.box(0,3.334,2.838,.366,.081,.249,HONEY);
+        d.push(0,3.336,2.861).lean(.073*sin(t*.079+i)).yaw(.18*cos(t*.047));
         d.scale(.873);
         LittleHull.ship(d,i,t,fine,false);
         d.pop();

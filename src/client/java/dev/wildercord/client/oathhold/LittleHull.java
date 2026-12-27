@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
 
 /** A ship about the length of a boot and a half. It rides the wake
- * just off the right quarter. At rest, it circles the wearer's feet.
+ * just off the right quarter. At rest, it sails to the wearer's side.
  * There is no collision or additional entity to simulate. */
 final class LittleHull {
     private LittleHull(){}
@@ -97,7 +97,7 @@ final class LittleHull {
         switch(i){
             case 0->{
                 sail(d,-.116,.31,1.569,.887,BLUE,t,fine);
-                d.push(-.116,1.91,0).tip(PI/2);
+                d.push(-.116,1.91,0).lean(.081*sin(t*.064));
                 sun(d,.201,8);
                 d.pop();
                 for(int k=-1;k<=1;k++){
