@@ -34,6 +34,10 @@ public final class OtherHalfTest extends CrewWalkTest {
     private static final AABB ROOM=new AABB(-168,184,-179,-95,200,-114);
     private final Map<Integer,UUID> ids=new HashMap<>();
     private final Map<Integer,Vec3> start=new HashMap<>();
+    private final Set<Integer> seenMoving=new HashSet<>();
+    private void motion(){
+        for(var a:ids.keySet())if(start.get(a).distanceToSqr(resident(a).position())>.64)seenMoving.add(a);
+    }
     private int initial;
     @Override protected int distance(){return 8;}
     @Override protected int fieldOfView(){return 64;}
@@ -59,6 +63,7 @@ public final class OtherHalfTest extends CrewWalkTest {
         time(tick);
         client.waitTicks(114);
         server(()->{
+            motion();
             int sleep=0;
             for(var f:RailWatch.ALL){
                 var a=resident(f.id());
@@ -124,7 +129,8 @@ public final class OtherHalfTest extends CrewWalkTest {
         view("notches",-113,18.61,-166.61,-112,18.74,-170);
         view("above",-138,28.52,-164,-156,27.46,-169.86);
         view("shift",-153,18.94,-163,-144,18.74,-168);
-        view("sightline",-158,18.62,-168,-136,19.32,-168);
+        view("sightline",-165.4,19.74,-168.1,-136,19.32,-168);
+        server(this::motion);
         borrow();
         sleep(17381);
         view("night",-133,19.01,-163.56,-149,19.44,-170);
@@ -136,10 +142,13 @@ public final class OtherHalfTest extends CrewWalkTest {
         view("day_pillow",-153.21,18.41,-170.53,-152,17.58,-172.71);
         time(11890);
         client.waitTicks(67);
+        server(this::motion);
         // Two people at the same bunk number remember the rescue differently.
         talk(4);talk(10);talk(1);talk(8);talk(3);talk(11);talk(6);
         server(()->{
+            motion();
             for(int id=1;id<=18;id++){
+                check(seenMoving.contains(id),"never moved "+id);
                 var mob=resident(id);
                 check(!mob.isSleeping() && mob.getHealth()==mob.getMaxHealth(),"changeover "+id);
             }

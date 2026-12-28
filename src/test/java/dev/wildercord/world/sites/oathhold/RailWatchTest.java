@@ -55,6 +55,15 @@ final class RailWatchTest {
             assertSame(w,RailWatch.read(w.id(),a.archetype()));
             assertNull(RailWatch.read(w.id(),a.archetype()==OathholdCitizenRules.Archetype.TOWNSFOLK?
                 OathholdCitizenRules.Archetype.BLACKSMITH:OathholdCitizenRules.Archetype.TOWNSFOLK));
+            if(w.berth())for(int z=-29;z<=-26;z++){
+                int x=a.lx()-X;
+                int floor=a.ly()-17;
+                assertNotNull(plan.at(x,floor,z));
+                for(int h=1;h<=2;h++){
+                    var above=plan.at(x,floor+h,z);
+                    assertTrue(above==null || above.isAir(),"blocked approach "+w.name());
+                }
+            }
             boolean moved=false,working=false,reply=false;
             var before=w.step(-1);
             for(int tick=0;tick<525;tick++){

@@ -30,12 +30,27 @@ final class RailShift {
         var step=head.south(2);
         a.atLamp(false);
         var path=a.getNavigation();
-        if(!step.closerToCenterThan(a.position(),1.22)){
+        // Vanilla navigation can stop just over a block short of
+        // a bed. Finish on foot after reaching the mouth of the bay.
+        double dx=step.getX()+.5-a.getX(),dz=step.getZ()+.5-a.getZ();
+        double range=Math.hypot(dx,dz);
+        if(range>2.25 || Math.abs(step.getY()-a.getY())>.14){
             if(a.tickCount%23==0 || path.isDone() && a.tickCount%5==0)
                 path.moveTo(step.getX()+.5,step.getY(),step.getZ()+.5,.58);
-        }else{
-            path.stop();
-            a.setXxa(0);a.setZza(0);
+            return true;
+        }
+        path.stop();
+        a.setXxa(0);a.setZza(0);
+        if(range>.27){
+            double stride=Math.min(.138,range)/range;
+            double toe=stride+.30/range;
+            if(StreetStep.paved(a.level(),a.getX()+dx*toe,step.getY(),a.getZ()+dz*toe)){
+                a.move(net.minecraft.world.entity.MoverType.SELF,
+                    new net.minecraft.world.phys.Vec3(dx*stride,0,dz*stride));
+                float face=(float)Math.toDegrees(Math.atan2(-dx,dz));
+                a.setYRot(face);a.setYHeadRot(face);a.setYBodyRot(face);
+            }
+        }else if(a.level().noCollision(a,a.getBoundingBox().move(dx,0,dz))){
             a.startSleeping(head);
         }
         return true;
