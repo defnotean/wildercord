@@ -41,6 +41,18 @@ class LoftFolkTest {
             assertTrue(LoftVoice.tell(f,3,0,false,"Alex").words().getString().contains("Alex"));
         }
     }
+    @Test void theLastGreenWindowSitsAboveAllElevenWaterStairTreads(){
+        for(int z=-203;z<=-193;z++){
+            for(int y=1;y<=4;y++){
+                var tile=MothLoft.PLAN.at(184,y,z);
+                assertTrue(tile!=null && tile.isAir(),"blocked at "+y+", "+z);
+            }
+            var glass=MothLoft.PLAN.at(184,6,z);
+            assertNotNull(glass);
+            assertFalse(glass.isAir());
+        }
+        for(int z:new int[]{-204,-192})assertFalse(MothLoft.PLAN.at(184,1,z).isAir());
+    }
     @Test void everyFootstepStaysClearOfTheNewWalls(){
         for(var f:LoftFolk.ALL){
             var p=f.post();

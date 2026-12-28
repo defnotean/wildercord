@@ -70,13 +70,21 @@ public final class GateWalkTest extends FleetWalk {
                 path.near(x(15*s,0),1,z(15*s,0));
             }
         }
-        int count=0;
+        int count=0,towers=0;
         for(var post:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(post.lx()-x0)>23 || Math.abs(post.lz()-z0)>23)continue;
             path.steps(post.lx(),post.ly()-1,post.lz());
+            // The same walk now reaches neighbours on the approach.
+            // Count the two watch levels and the winch independently.
+            if(post.ly()==2 || post.ly()==18 || post.ly()==26)towers++;
             count++;
         }
-        check(count==5,"stations "+count);
+        int neighbours=outer?(face==Direction.EAST?0:2):switch(face){
+            case EAST -> 7;
+            case WEST -> 2;
+            default -> 0;
+        };
+        check(towers==5 && count==5+neighbours,"watch "+towers+" stations "+count+" at "+face+" outer="+outer);
         var crowd=level.getEntitiesOfClass(OathholdCitizen.class,
             new AABB(pos(x0-24,1,z0-24),pos(x0+24,36,z0+24)));
         check(crowd.size()>=count,"watch on duty "+crowd.size());

@@ -32,6 +32,10 @@ public final class WaterStairWalkTest extends FleetWalk {
         for(int v=24;v<=27;v++)for(int u=-83;u<=83;u++)route.steps(x(v),0,z(u));
         for(int s:new int[]{-1,1}){
             route.steps(x(-3),16,z(s*70));
+            for(int i=-5;i<=5;i++){
+                route.steps(x(0),16,z(s*70+i));
+                route.steps(x(1),16,z(s*70+i));
+            }
             for(int i=-3;i<=3;i++){
                 int y=0;
                 for(int v=23;v>=0;v--){

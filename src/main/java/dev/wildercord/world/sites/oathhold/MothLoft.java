@@ -143,27 +143,35 @@ final class MothLoft {
     }
 
     // The cloister sits above the city wall. Replace blank panels with
-    // little jewel windows. The sill remains a continuous barrier.
+    // little jewel windows. The last bay frames the stair landing.
     private static void candleWalk(Stonework p){
         var path=p.facade(181,0,0,WEST);
         silkRoad(path,-201,-68,2,WORK[3]);
-        int[] places={-74,-93,-110,-128,-146,-164,-182,-195};
+        int[] places={-74,-93,-110,-128,-146,-164,-182,-198};
         for(int j=0;j<8;j++){
             var e=WORK[j];
             int z=places[j];
             var bay=p.facade(181,0,z,WEST);
+            boolean stair=z==-198;
             for(int i=-5;i<=5;i++){
                 int w=abs(i);
                 // Original wall at local -3. A leaded leaf at eye level,
                 // with the roofs of the lower wards visible behind it.
-                if(w<4){
+                if(stair){
+                    // Face the full eleven treads. The leaded leaf rises
+                    // above the landing and the arch rests on the rails.
+                    bay.post(i,1,-3,4,AIR);
+                    bay.put(i,5,-3,w%2==0?GOLD:TEAL);
+                    bay.put(i,6,-3,w==0?LIT:w==5?e.dark:e.silk);
+                    bay.put(i,7,-3,w==0?e.thread:w%2==1?GOLD:TEAL);
+                }else if(w<4){
                     bay.put(i,1,-3,w==0?e.thread:e.dark);
                     bay.put(i,2,-3,w%2==0?e.silk:PEARL);
                     bay.put(i,3,-3,w==0?LIT:w==1?GOLD:e.silk);
                     bay.put(i,4,-3,w==0?e.dark:w==1?e.thread:GOLD);
                 }
-                bay.put(i,5,-3,w%2==0?TEAL:GOLD);
-                if(w>=4){
+                if(!stair)bay.put(i,5,-3,w%2==0?TEAL:GOLD);
+                if(!stair && w>=4){
                     bay.post(i,1,-3,5,w==5?MINT:WHITE);
                     bay.put(i,2,-3,e.dark);
                 }
@@ -174,6 +182,11 @@ final class MothLoft {
                 }
             }
             for(int s:SIDES){
+                if(stair){
+                    bay.post(s*6,1,-3,7,TEAL);
+                    bay.put(s*6,4,-3,GOLD);
+                    bay.put(s*6,7,-3,LIT);
+                }
                 bay.post(s*4,5,-3,8,e.dark);
                 bay.post(s*4,1,3,7,BOND);
                 bay.put(s*4,2,3,GOLD);
