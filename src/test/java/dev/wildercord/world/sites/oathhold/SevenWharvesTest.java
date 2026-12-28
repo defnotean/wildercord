@@ -13,6 +13,14 @@ import static java.lang.Math.*;
 
 class SevenWharvesTest {
     @BeforeAll static void init(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
+    @Test void sunAndRiverHaveAnOpenRunFromTheKiteLoft(){
+        var plan=SevenWharves.PLAN;
+        for(int x=915;x<=933;x++)for(int y=2;y<=22;y++){
+            var b=plan.at(x,y,217);
+            assertTrue(b==null || b.isAir(),x+" "+y+" "+b);
+        }
+        assertTrue(plan.at(932,10,219).is(Blocks.SMOOTH_QUARTZ));
+    }
     @Test void clearDecksAndWorkingCranes(){
         var key=new HashSet<BlockPos>();
         var sites=new HashSet<String>();

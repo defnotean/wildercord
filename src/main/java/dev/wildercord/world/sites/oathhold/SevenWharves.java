@@ -247,9 +247,12 @@ final class SevenWharves {
         q.post(0,2,8,13,MAST);
         q.put(0,14,8,LIT);
         q.across(-4,12,8,4,BRASS);
+        // At the kite loft the sail bellies out over the water. Leave
+        // the full air column above the launch strip clear on the quay.
+        int belly=d>0 && COAST[t]==934?9:7;
         for(int j=-3;j<=3;j++){
             int i=4-abs(j);
-            for(int n=1;n<=i+1;n++)q.put(j,12-n,n==2 || n==3?7:8,n==i+1?colour(d):j%2==0?WHITE:bright(d));
+            for(int n=1;n<=i+1;n++)q.put(j,12-n,n==2 || n==3?belly:8,n==i+1?colour(d):j%2==0?WHITE:bright(d));
         }
         q.across(-3,2,8,3,BOARD);
         q.across(-2,3,8,2,t%2==0?DRIED_KELP_BLOCK:HAY_BLOCK);
