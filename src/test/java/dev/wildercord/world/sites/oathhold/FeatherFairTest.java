@@ -15,7 +15,7 @@ class FeatherFairTest {
         int stones=0;
         for(int z=FIRST;z<=LAST;z++){
             for(int x=ROAD-3;x<=ROAD+3;x++){
-                assertTrue(ROW.at(x,0,z).is(INK) || x==ROAD && ROW.at(x,0,z).is(GREEN));
+                assertTrue(ROW.at(x,0,z).is(INK) || x==ROAD && ROW.at(x,0,z).is(OCHRE_FROGLIGHT));
                 for(int y=1;y<12;y++)assertNull(ROW.at(x,y,z));
                 stones++;
             }

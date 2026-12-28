@@ -41,7 +41,7 @@ public final class FeatherFair {
                 p.put(x,0,z,width<4?INK:width==4?((z+1)%5==0?HINGE:BRASS):
                     width==5?SMOOTH_QUARTZ:WASH);
             }
-            if((z+1)%5==0)p.put(ROAD,0,z,GREEN);
+            if((z+1)%5==0)p.put(ROAD,0,z,LIT);
         }
         // Structural body of the travelling bookshop. Each hinged
         // leaf and axle has a block behind it, even from the rear.
@@ -69,8 +69,9 @@ public final class FeatherFair {
                 if(a==2)p.post(492,2,z+s,3,DARK_OAK_FENCE);
             }
             for(int s:new int[]{-3,3}){
-                p.put(493,1,z+s,SMOOTH_QUARTZ);
-                p.leaf(493,2,z+s,FLOWERING_AZALEA_LEAVES);
+                // Keep both ends of the aisle open behind the seller.
+                p.put(494,1,z+s,SMOOTH_QUARTZ);
+                p.leaf(494,2,z+s,FLOWERING_AZALEA_LEAVES);
             }
         }
         // Reading benches under the chains. Walk around either end.

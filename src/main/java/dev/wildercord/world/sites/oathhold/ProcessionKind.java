@@ -14,6 +14,7 @@ enum ProcessionKind {
     BAKER("RamCourt",8064,RamHand.class,RamHand::get,RamHand::read),
     RAIL("SplitRail",8032,RailWatch.class,RailWatch::get,RailWatch::read),
     WILLOW("SilkRiver",8000,WillowFolk.class,WillowFolk::get,WillowFolk::read),
+    FAIR("FeatherFair",7968,FeatherFolk.class,FeatherFolk::get,FeatherFolk::read),
     DOCK("Wharf",7680,DockHand.class,DockHand::get,DockHand::read),
     WASH("WashDay",7168,WashDay.class,WashDay::get,WashDay::read),
     MUSTER("Muster",7136,Outrider.class,Outrider::get,Outrider::read),

@@ -63,8 +63,10 @@ final class MeridianRoad {
         // Each diamond needs its own pin and both edges of the road.
         for(int j=FIRST+2;j<=LAST-2;j+=5){
             var at=h.offset(ROAD,0,j);
-            if(!l.hasChunkAt(at) || !l.getBlockState(at).is(green) || !l.hasChunkAt(at.offset(-3,0,-2))
-                || !l.hasChunkAt(at.offset(3,0,2)))continue;
+            if(!l.hasChunkAt(at) || !l.hasChunkAt(at.offset(-4,0,-2)) || !l.hasChunkAt(at.offset(4,0,2)))continue;
+            var pin=l.getBlockState(at);
+            if(!pin.is(green) && !pin.is(Blocks.OCHRE_FROGLIGHT)
+                || !l.getBlockState(at.east(4)).is(hinge) || !l.getBlockState(at.west(4)).is(hinge))continue;
             double x=at.getX()+.5,y=at.getY()+1.011,z=at.getZ()+.5;
             if(eye.distanceToSqr(x,y,z)>50*50 || !camera.cullFrustum.isVisible(new AABB(x-3.5,y-.12,z-2.51,x+3.5,y+.21,z+2.51)))continue;
             var stack=ctx.poseStack();

@@ -1469,6 +1469,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FeatherFairTest"]
   },
+  "book-club": {
+    "description": "Meet sixteen people at the fair, carry a story to every partner and return to the benches after a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BookClubTest"]
+  },
+  "book-flight": {
+    "description": "Watch a complete turn of the peacock and follow Jasper across the street to the keeper of the reading room.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BlueFeathersTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

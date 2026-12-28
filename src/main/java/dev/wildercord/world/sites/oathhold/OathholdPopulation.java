@@ -737,6 +737,10 @@ public final class OathholdPopulation {
             var p=f.post();
             if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
         }
+        for(var f:FeatherFolk.ALL){
+            var p=f.post();
+            if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+        }
         for(var f:Visitors.ALL){
             var p=f.post();
             if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);

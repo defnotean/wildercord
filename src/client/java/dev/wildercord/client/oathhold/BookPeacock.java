@@ -93,7 +93,7 @@ final class BookPeacock {
         turn(d,12,COPPER,-1.121,.131,-1.121,.411,-.97,.529,.216,.561,.294,.377);
         rim(d,-1.081,.465,.119,.043,GOLD,12);
         d.pop();d.pop();
-        d.push(0,0,0).yaw(-.348);
+        d.push(0,0,0).yaw(.266+.083*cos(.039*t));
         // Feet brace against the brass box right before the fan lifts.
         for(int s:new int[]{-1,1}){
             double w=s*.358;
@@ -163,7 +163,7 @@ final class BookPeacock {
             rim(d,0,r,.052,.02,i==0?SKY:LAPIS,11);
             d.pop();
         }
-        d.push(.333,2.691,0).yaw(.459*sin(.038*t)-.117).lean(-.116-.23*nod-.083*cos(.133*t));
+        d.push(.333,2.691,0).yaw(.259*sin(.038*t)+.091).lean(-.116-.23*nod-.083*cos(.133*t));
         head(d,t,k,nod);
         d.pop();d.pop();d.pop();d.pop();
     }

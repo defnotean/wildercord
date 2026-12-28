@@ -74,6 +74,19 @@ public class OathholdCitizenRenderer
                 2.57F+(1-w)*.112F,alpha));
             return;
         }
+        var bookseller=entity.atFairDesk();
+        if(bookseller!=null){
+            double t=entity.level().getGameTime()+(double)partial;
+            float w=(float)bookseller.call(t);
+            if(w<=.06 || !entity.lighting() || !inEarshot(entity))return;
+            if(entity.level().getEntitiesOfClass(OathholdCitizen.class,entity.getBoundingBox().inflate(8),
+                e->e.atFairDesk()!=null && e.atFairDesk().id()==bookseller.mate() && e.lighting() && e.isAlive() &&
+                !e.isInvisible() && e.hasLineOfSight(entity)).isEmpty())return;
+            float alpha=w*Math.clamp((10-(float)Math.sqrt(state.distanceToCameraSq))*.526F,0,1);
+            state.setData(REMARK,new Voice(Component.literal(dev.wildercord.world.sites.oathhold.LeafVoices.call(bookseller,t)),
+                2.57F+(1-w)*.112F,alpha));
+            return;
+        }
         var guest=entity.atExhibit();
         if(guest!=null){
             double t=entity.level().getGameTime()+(double)partial;

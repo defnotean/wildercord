@@ -75,6 +75,24 @@ class BookPeacockTest {
             assertTrue(cart<new int[]{29300,53800,64900}[k] && canopy<7700 && chain<12800);
         }
     }
+    @Test void readingPosesAreDistinctAndKeepTheirHands(){
+        var shapes=new HashSet<Long>();
+        for(var f:FeatherFolk.ALL){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var at=d.pos(2,3,4);
+            for(int t=0;t<332;t+=4){
+                ink.point=0;ink.vertices=0;
+                var actor=LampHands.at(f,t,0,.976F,true,0,0);
+                assertTrue(actor.joints().values().stream().allMatch(q->q.isFinite()));
+                actor.draw(d,2,15728880);
+                assertEquals(at,d.pos(2,3,4));
+                assertTrue(shapes.add(ink.point),f.name()+" at "+t);
+                assertTrue(ink.vertices>203 && ink.vertices<7100);
+            }
+        }
+    }
     @Test void noHingeOvertakesAnother(){
         assertEquals(17,BookPeacock.COUNT);
         for(int f=0;f<662;f++){

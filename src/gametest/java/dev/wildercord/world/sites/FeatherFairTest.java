@@ -57,6 +57,7 @@ public class FeatherFairTest extends CrewWalkTest {
             for(int x:new int[]{479,483,491})floor(x,z,2.599);
         }
         for(int z=-256;z<=-254;z++)for(int x=492;x<=495;x++)floor(x,z,2.71);
+        check(dark>=7,"missing lamp along the compass walk "+dark);
         System.out.println("BOOKFAIR 294 central, 126 side, 12 arcade stones. Lowest road light "+dark);
     }
     protected void unfold(int a,int b){
@@ -101,12 +102,14 @@ public class FeatherFairTest extends CrewWalkTest {
         view("feather",484.465,9.871,-259.437,480.214,9.626,-259.404);
         view("wheel",485.12,1.842,-250.471,481.63,2.154,-253.581);
         view("books",484.719,2.764,-255.1,481.637,3.31,-254.316);
-        view("cover",482.522,2.636,-247.611,481.573,2.842,-252.739);
+        view("cover",484.872,2.636,-248.042,481.489,2.383,-251.121);
         view("morning",479.53,2.62,-264.58,479.5,3.92,-254.5);
         view("return",479.37,2.62,-244.46,479.5,3.41,-254.5);
+        view("sidewalk",478.827,2.624,-244.46,478.916,3.313,-256.5);
         view("arcade",487.266,3.117,-256.313,495.133,3.071,-255.874);
         view("plum",487.47,2.737,-244.197,493.38,3.37,-246.531);
         view("ink",490.284,2.673,-264.161,493.127,2.26,-265.134);
+        view("two",487.182,2.79,-266.103,493.147,2.793,-264.632);
         view("red",486.732,2.967,-279.031,493.351,3.147,-275.52);
         view("sunwheel",487.071,5.849,-254.41,486.952,6.937,-249.739);
         unfold(1,10);
