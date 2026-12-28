@@ -96,6 +96,7 @@ public class OathholdCitizen extends WanderingTrader {
     public @Nullable DockHand stevedore(){return DockHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.DOCK.base);}
     public @Nullable WashDay washer(){return WashDay.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WASH.base);}
     public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WINGS.base);}
+    public @Nullable FogHand rig(){return FogHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.RIG.base);}
     public @Nullable YardHand yard(){return YardHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.YARD.base);}
     public @Nullable PennyPlayer puppets(){return PennyPlayer.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.PLAY.base);}
     public @Nullable LanternFamily artisan(){return LanternFamily.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.CRANES.base);}
@@ -678,6 +679,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=LanternFamily.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=PennyPlayer.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=YardHand.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=FogHand.at(lx,ly,lz,archetype);
         takeLamp(lamp);
         var title=sand!=null?sand.who.name:lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();

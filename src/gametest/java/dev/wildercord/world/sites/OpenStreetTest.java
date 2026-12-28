@@ -37,7 +37,7 @@ public class OpenStreetTest extends FleetWalk {
             check(!level.getBlockState(floor).isAir(),"no ground "+floor);
             check(level.noCollision(AABB.ofSize(at.add(0,.93,0),.59,1.78,.59)),"camera blocked "+floor);
             check(!nearby.isEmpty(),"no homes within 39 blocks of "+district);
-            int seen=0,players=0;
+            int seen=0,players=0,riggers=0;
             var eye=at.add(0,1.62,0);
             for(var a:nearby){
                 var hit=level.clip(new net.minecraft.world.level.ClipContext(eye,a.getEyePosition(),
@@ -45,12 +45,14 @@ public class OpenStreetTest extends FleetWalk {
                     net.minecraft.world.level.ClipContext.Fluid.NONE,a));
                 if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS){
                     seen++;
+                    if(a.rig()!=null && a.distanceToSqr(at)<14*14)riggers++;
                     if(a.puppets()!=null && a.distanceToSqr(at)<25*25)players++;
                 }
             }
             if(district.equals("northwest") || district.equals("northeast") ||
                     district.equals("terrace") || district.equals("westyard"))
                 check(seen>0,"vacant at street level "+district);
+            if(district.equals("outwall"))check(riggers>=2,"deserted wheel ("+riggers+")");
             if(district.equals("eastbank") || district.equals("southroad") || district.equals("quay"))
                 check(players>=2,"no performance at "+district+" ("+players+")");
             System.out.println("CORNER "+district+" "+x+" "+y+" "+z+" neighbours "+nearby.size()+" visible "+seen);

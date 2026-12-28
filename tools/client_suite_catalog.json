@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "fog-line": {
+    "description": "Both harbour winches, six private knot stations, hauling crews, a return swim under the harbour and a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RopewalkTest"]
+  },
   "pocket-market": {
     "description": "Four working lanes, a real sample exchange, Pip's last pie, an order on a crafting table and a restart.",
     "purpose": "area",

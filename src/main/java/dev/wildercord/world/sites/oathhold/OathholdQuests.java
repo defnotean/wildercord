@@ -663,9 +663,10 @@ public final class OathholdQuests {
             .then(FindTheBell.command())
             .then(MusterBook.command())
             .then(FeatherGame.command())
-                .then(TwinWindows.command())
-                .then(LastVerse.command())
-                    .then(PocketMarket.command())
+            .then(TwinWindows.command())
+            .then(LastVerse.command())
+            .then(PocketMarket.command())
+            .then(KnotBook.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

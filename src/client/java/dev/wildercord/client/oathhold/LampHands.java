@@ -21,6 +21,7 @@ import dev.wildercord.world.sites.oathhold.SunTroupe;
 import dev.wildercord.world.sites.oathhold.LanternFamily;
 import dev.wildercord.world.sites.oathhold.PennyPlayer;
 import dev.wildercord.world.sites.oathhold.YardHand;
+import dev.wildercord.world.sites.oathhold.FogHand;
 import dev.wildercord.world.sites.oathhold.BarrowBook;
 import dev.wildercord.lore.Postbag;
 import dev.wildercord.world.sites.oathhold.SunBearer;
@@ -174,6 +175,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             bow=ShoulderLoads.bow(carrier,t,duty,rest);
         }
         if(f instanceof SunBearer g)bow=Standards.bow(g,t,duty);
+        if(f instanceof FogHand g)bow=Knotwork.bow(g,t,duty);
         if(f instanceof YardHand g)bow=YardTools.bow(g,t,duty);
         if(f instanceof PennyPlayer g)bow=PennyHands.bow(g,t);
         if(f instanceof LanternFamily g)bow=LanternMakers.bow(g,t)*duty;
@@ -212,13 +214,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof YardHand || f instanceof PennyPlayer || f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
+        if(f instanceof FogHand || f instanceof YardHand || f instanceof PennyPlayer || f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
             f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
             f instanceof SunTroupe || f instanceof Outrider || f instanceof BellFoundry || f instanceof GateHours || f instanceof RelayHand || f instanceof StreetCook || f instanceof CookHands.Diner || f instanceof PageHands.Reader){
             var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
                     (float)(lift+(lead?17.266+.831*breath:14.539+.339*breath)),lead?-6.352F:-3.385F):
                 f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
+                f instanceof FogHand g?Knotwork.hand(this,g,s):
                 f instanceof YardHand g?YardTools.hand(this,g,s):
                 f instanceof PennyPlayer g?PennyHands.hand(this,g,s):
                 f instanceof LanternFamily g?LanternMakers.hand(this,g,s,lead):
@@ -416,6 +419,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
     Quaternionf spine(){
+        if(f instanceof FogHand g && !portrait())return Knotwork.spine(this,g);
         if(f instanceof YardHand g && !portrait())return YardTools.spine(this,g);
         if(f instanceof PennyPlayer g && !portrait())return PennyHands.spine(this,g);
         if(f instanceof LanternFamily g && !portrait())return LanternMakers.spine(this,g);
@@ -431,6 +435,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         boolean player=f instanceof ButtonFolk a && a.musician();
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         if(f instanceof SunBearer g)raised=-.093+.388*g.toss(t)-.084*g.dip(t);
+        if(f instanceof FogHand g)raised=Knotwork.gaze(this,g);
         if(f instanceof YardHand g)raised=YardTools.gaze(this,g);
         if(f instanceof PennyPlayer g)raised=PennyHands.gaze(this,g);
         if(f instanceof LanternFamily g)raised=(-.184+.532*g.send(t)+.136*g.call(t))*work;
@@ -462,6 +467,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof Roundsman r && !resting && work>.64 && r.call(t))mouth=.153+.094*cos(t*.838);
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
         if(f instanceof LanternMakers.Friend)mouth=FairPaint.span(t,34,37,98,104)*(.15+.077*cos(t*.68)+.061*sin(t*.218));
+        if(f instanceof FogHand g)mouth=g.call(t)*work*(.178+.136*sin(t*.89+f.id()));
         if(f instanceof YardHand g)mouth=g.call(t)*work*(.162+.125*sin(t*.91+f.id()));
         if(f instanceof PennyPlayer g)mouth=g.call(t)*work*(.143+.125*sin(t*.94+f.id()));
         if(f instanceof LanternFamily g)mouth=g.call(t)*work*(.161+.147*sin(t*.84+f.id()));
@@ -525,6 +531,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var hi=s>0?right:left;var lo=s>0?left:right;
         if(f instanceof SunBearer g){
             Standards.draw(d,this,g,hi,lo,s,detail,light);
+            d.pop();
+            return;
+        }
+        if(f instanceof FogHand g){
+            Knotwork.draw(d,this,g,left,right,detail,light);
             d.pop();
             return;
         }

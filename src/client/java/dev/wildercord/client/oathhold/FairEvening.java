@@ -30,6 +30,7 @@ public final class FairEvening {
         RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;
         PocketStalls.submit(context,mc,MAT);
+        SlackWater.submit(context,mc,MAT);
         MusterStalls.sail(context,mc,MAT);
         FeatherShow.bells(context,mc,MAT);
         CraneFlight.takeoff(context,mc,MAT);
@@ -74,6 +75,7 @@ public final class FairEvening {
         SongSilk.submit(context,mc,home,MAT);
         ShopSigns.submit(context,mc,home,MAT);
         DryingLines.submit(context,mc,home,MAT);
+        FogFlight.submit(context,mc,home,MAT);
         GardenView.submit(context,mc,home,MAT);
         LoftLights.submit(context,mc,home,MAT);
         RiverWatch.submit(context,mc,home,MAT);

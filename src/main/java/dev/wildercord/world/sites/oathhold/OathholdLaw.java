@@ -204,6 +204,7 @@ public final class OathholdLaw {
         FamilySupper.init();
         BarrowBook.init();
         PocketMarket.init();
+        KnotBook.init();
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();
@@ -248,6 +249,10 @@ public final class OathholdLaw {
                 if(state.is(Blocks.CRAFTING_TABLE)){
                     var result=PocketMarket.touch(server,pos);
                     if(result!=InteractionResult.PASS)return result;
+                }
+                if(state.is(FogLoom.DRUM)){
+                    var signal=KnotBook.touch(server,pos);
+                    if(signal!=InteractionResult.PASS)return signal;
                 }
                 if(state.is(PaperPavilions.STAR)){
                     var lamp=TwinWindows.touch(server,pos);
