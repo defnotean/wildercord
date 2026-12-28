@@ -96,6 +96,7 @@ public class OathholdCitizen extends WanderingTrader {
     public @Nullable DockHand stevedore(){return DockHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.DOCK.base);}
     public @Nullable WashDay washer(){return WashDay.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WASH.base);}
     public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WINGS.base);}
+    public @Nullable RailWatch rail(){return RailWatch.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.RAIL.base);}
     public @Nullable CourtGuest atCourt(){return CourtGuest.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.COURT.base);}
     public @Nullable Procession procession(){return ProcessionKind.decode(entityData.get(LAMP));}
     public boolean lighting(){return (entityData.get(LAMP)&IN_STEP)!=0;}
@@ -610,6 +611,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=BellCrew.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=RamHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=CourtGuest.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=RailWatch.at(lx,ly,lz,archetype);
         takeLamp(lamp);
         var title=sand!=null?sand.who.name:lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
@@ -647,6 +649,8 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
+        if(isSleeping() && light!=null && light.role instanceof RailWatch watch && level() instanceof ServerLevel)
+            RailShift.wake(this,watch);
         if((errand!=null || streetSpeaker()) && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
@@ -691,6 +695,13 @@ public class OathholdCitizen extends WanderingTrader {
 		if (!(player instanceof ServerPlayer server) || hand != InteractionHand.MAIN_HAND) {
 			return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
+        if(isSleeping() && rail()!=null){
+            var who=rail();
+            var other=RailWatch.get(who.id()+(who.loft()?-6:6));
+            if(other!=null)server.sendOverlayMessage(Component.literal(who.name()+" is asleep. Try "+other.name()+
+                (who.loft()?" downstairs.":" upstairs.")));
+            return InteractionResult.SUCCESS;
+        }
 		if (HarborFerry.isPilot(this)) {
 			server.sendOverlayMessage(Component.literal("Stay aboard for the opposite pier. Sneak to step off into the water."));
 			return InteractionResult.SUCCESS;

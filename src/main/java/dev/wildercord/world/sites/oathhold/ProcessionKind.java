@@ -12,6 +12,7 @@ enum ProcessionKind {
     BELL("DivingBell",8128,BellCrew.class,BellCrew::get,BellCrew::read),
     COURT("Audience",8096,CourtGuest.class,CourtGuest::get,CourtGuest::read),
     BAKER("RamCourt",8064,RamHand.class,RamHand::get,RamHand::read),
+    RAIL("SplitRail",8032,RailWatch.class,RailWatch::get,RailWatch::read),
     DOCK("Wharf",7680,DockHand.class,DockHand::get,DockHand::read),
     WASH("WashDay",7168,WashDay.class,WashDay::get,WashDay::read),
     WINGS("WingMaker",6144,WingMaker.class,WingMaker::get,WingMaker::read),

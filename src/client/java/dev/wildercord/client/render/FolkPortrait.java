@@ -80,7 +80,8 @@ public final class FolkPortrait {
     public static void extract(LivingEntity entity,LivingEntityRenderState v,float partial){
         if(entity.isInvisible() || !entity.isAlive() || entity.isBaby())return;
         var worker=RoadHand.look(entity);
-        if(entity.isSleeping() && worker==null && !(entity instanceof SectMember))return;
+        if(entity.isSleeping() && worker==null && !(entity instanceof SectMember)
+                && !(entity instanceof OathholdCitizen resident && resident.rail()!=null))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
         else if(SacredPigQuest.look(entity)==SacredPigQuest.PRIEST){
@@ -105,6 +106,13 @@ public final class FolkPortrait {
                     && merchant.isTrading();
                 snap=resident(entity,v,worker.rig,size,worker.duration,since,talking,swatch,0);
             }
+        }
+        else if(entity instanceof OathholdCitizen actor && actor.isSleeping()){
+            var bed=actor.getBedOrientation();
+            var job=actor.archetype();
+            int style=actor.style();
+            snap=new Frame(CityDress.rig(job,style),"",CityDress.height(job,style),bed==null?v.bodyRot:bed.toYRot(),
+                v.ageInTicks,"sleep",v.ageInTicks/20,1,0,"bedside",CityDress.palette(actor.skinTone(),style),null);
         }
         else if(entity instanceof OathholdCitizen actor && actor.fighter()!=null){
             snap=exhibition(actor,v,partial);

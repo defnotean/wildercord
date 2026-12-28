@@ -20,6 +20,7 @@ import dev.wildercord.world.sites.oathhold.PostFolk;
 import dev.wildercord.world.sites.oathhold.WingMaker;
 import dev.wildercord.world.sites.oathhold.RamHand;
 import dev.wildercord.world.sites.oathhold.CourtGuest;
+import dev.wildercord.world.sites.oathhold.RailWatch;
 import dev.wildercord.world.sites.oathhold.WashDay;
 import dev.wildercord.world.sites.oathhold.BellCrew;
 import dev.wildercord.world.sites.oathhold.DockHand;
@@ -63,6 +64,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             if(guest.hearing()!=null)bow=near?.41*span(phase,.559,.619,.642,.71):0;
             else bow=duty*(guest.usher()?.22:.58)*(.5+.5*cos(t*.123+guest.id()));
         }
+        if(f instanceof RailWatch watch)bow=watch.speaking(t)?-.131:
+            duty*(watch.id()==4 || watch.id()==10 || watch.id()==17?.41:.144)*(.54+.46*cos(t*.267+watch.id()));
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
@@ -107,6 +110,18 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             case REEF->{x=lead?4.561+1.82*v:2.163;y+=lead?-.85+work*(2.21+2.689*beat):.06;z-=lead?1.63*work:.717;}
             case COOK->{x=lead?4.88:2.217;y+=lead?2.433*work:1.029;z-=lead?.831:.957;}
             default->{}
+        }
+        if(f instanceof RailWatch w){
+            double beat2=sin(t*.381+w.boat());
+            switch(w.gesture()){
+                case CUTTER->{x=lead?4.46:2.07;y+=lead?2.14+2.61*v+.81*work:-1.86;z=lead?-7.09:-7.47;}
+                case TAPER->{x=lead?4.12:2.58;y+=lead?3.73+4.61*work:-1.48;z-=lead?.84:0;}
+                case HOST,BEARER->{x=4.26;y=15.19+lift+3.85*work+.49*breath;z=-7.52;}
+                case PATCH,SPOOL,LACER->{x=(lead?2.36:3.25)+work*(.72+1.524*beat2);
+                    y=15.61+lift+(lead?1.39+work*(1.624+1.87*v):-.53);z=-7.497+v*.814;}
+                case FOLDER->{x=4.432+1.86*work;y+=lead?.74*v:-.74*v;z=-7.37;}
+                default->{}
+            }
         }
         if(f instanceof CourtGuest a)switch(a.task()){
             case CLOTH -> {
@@ -208,6 +223,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
         double mouth=f instanceof CourtGuest court && court.hearing()!=null?
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
+        if(f instanceof RailWatch w && w.speaking(t))mouth=.14+.115*cos(t*.74);
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));
@@ -244,6 +260,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=hand(s);var lo=hand(-s);
+        if(f instanceof RailWatch resident){
+            WatchHands.draw(d,resident,hi,lo,middle,t,s,detail,work,lift);
+            d.pop();
+            return;
+        }
         if(f instanceof CourtGuest visitor){
             CourtTools.draw(d,visitor,hi,lo,middle,t,s,detail,work,lift);
             d.pop();

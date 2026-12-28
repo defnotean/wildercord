@@ -423,9 +423,32 @@ def noble(v=0):
 PEOPLE=GUILD+(banker,herald,artisan,cleric,watch,sweeper,market,noble)
 
 
+def off_watch(p,i,v):
+    # The pillow is the origin. Each of the four cuts rests its weight
+    # differently, on a shoulder, curled round a knee or facing the ceiling.
+    if 'shin_left' not in p.rig.joints:
+        p.bend_knees()
+    breath=4.32+.148*((i*5+3*v)%11)
+    a=p.rig.clip('sleep',breath,True)
+    tip=(-1,1,-1,1)[v]
+    yaw=(7,23,36,1)[v]*tip
+    a.rot('root',{0:(90,180,0)})
+    a.move('root',{0:(0,2.47,23.94)})
+    a.move('blink',{0:(0,-1.3,-1.13)})
+    a.sway('body',(1.19,.94,.24),.1,(1,yaw,tip*1.19))
+    a.sway('head',(1.61,1.97,1.06),.22,(4,tip*(21-v*3),tip*4))
+    for s,k in ((-1,'left'),(1,'right')):
+        arm=s==tip
+        a.rot('arm_'+k,{0:((24 if arm else 12),s*(37 if arm else 8),s*5)})
+        a.sway('fore_'+k,(1.22,1.46,1),.09,(51 if arm else 23,s*(28 if arm else 9),0))
+        a.rot('leg_'+k,{0:((19 if arm and v in (1,2) else 3),yaw*.51,s*3)})
+        a.rot('shin_'+k,{0:(-29 if arm and v in (1,2) else -6,0,0)})
+
+
 def write(g):
     for i,actor in enumerate(PEOPLE):
         for v in range(4):
             p=actor(v)
             assert p.trade==i
+            off_watch(p,i,v)
             weave(p.rig,p.swatches).write(g)

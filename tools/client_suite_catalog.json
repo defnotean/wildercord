@@ -1331,6 +1331,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SchoolPledgeWalkTest"]
   },
+  "other-half": {
+    "description": "Watch the west barracks change shifts, share a bunk, match six canal logs to their tellers and row a lighted boat.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OtherHalfTest"]
+  },
   "red-ram": {
     "description": "Bake the sixteen rolls, choose all four recipients and share one loaf at a Rime school.",
     "purpose": "area",

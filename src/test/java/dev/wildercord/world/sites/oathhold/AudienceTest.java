@@ -17,10 +17,10 @@ final class AudienceTest {
     @Test void everySavedRoleKeepsItsOriginalWireNumber(){
         Set<Integer> used=new HashSet<>();
         var actors=List.of(LoftFolk.ALL,PostFolk.ALL,RiverHand.ALL,WingMaker.ALL,WashDay.ALL,
-            DockHand.ALL,RamHand.ALL,BellCrew.ALL,CourtGuest.ALL);
+            DockHand.ALL,RamHand.ALL,BellCrew.ALL,CourtGuest.ALL,RailWatch.ALL);
         var keys=List.of("LoftLamp","PostOffice","RiverHand","WingMaker","WashDay","Wharf",
-            "RamCourt","DivingBell","Audience");
-        int[] base={0,2048,4096,6144,7168,7680,8064,8128,8096};
+            "RamCourt","DivingBell","Audience","SplitRail");
+        int[] base={0,2048,4096,6144,7168,7680,8064,8128,8096,8032};
         assertEquals(base.length,ProcessionKind.values().length);
         for(int k=0;k<base.length;k++){
             assertNull(ProcessionKind.decode(base[k]));

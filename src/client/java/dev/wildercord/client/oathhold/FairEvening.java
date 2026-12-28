@@ -22,6 +22,7 @@ public final class FairEvening {
         BasketCat.pack(context,mc,MAT);
         ShoulderDragon.submit(context,mc,MAT);
         LittleHull.submit(context,mc,MAT);
+        WatchFleet.submit(context,mc,MAT);
         GardenView.shade(context,mc,MAT);
         RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;
@@ -43,6 +44,7 @@ public final class FairEvening {
         GlassCourtyard.submit(context,mc,home,MAT);
         FourTides.submit(context,mc,home,MAT);
         SixKeelsView.submit(context,mc,home,MAT);
+        WatchLoft.submit(context,mc,home,MAT);
         ToyTheatre.submit(context,mc,home,MAT);
         SongSilk.submit(context,mc,home,MAT);
         ShopSigns.submit(context,mc,home,MAT);

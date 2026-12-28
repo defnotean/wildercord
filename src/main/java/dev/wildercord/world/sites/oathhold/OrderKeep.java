@@ -58,6 +58,7 @@ final class OrderKeep {
         }
         wall(p);
         furnish(p);
+        SplitRail.furnish(p);
         yard(p);
     }
 

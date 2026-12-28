@@ -170,6 +170,7 @@ public final class OathholdLaw {
 		EightEnds.init();
         HotRolls.init();
         CourtRoll.init();
+        WatchLights.init();
 		Nosebag.init();
 		HighLetters.init();
 		SupperBook.init();
@@ -225,6 +226,7 @@ public final class OathholdLaw {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                if(state.is(Blocks.LECTERN))WatchLights.log(server,pos);
                 var meal=HotRolls.use(server,pos,state);
                 if(meal!=InteractionResult.PASS)return meal;
             }
