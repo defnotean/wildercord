@@ -79,11 +79,14 @@ public final class MusterStreetTest extends CrewWalkTest {
         assembled(BESS,165);
         roll("muster",411,(i,t)->{
             double u=i/410.;
-            double v=Math.min(1,u*1.972);
+            double v=Math.min(1,u*2.36);
             v=v*v*(3-2*v);
-            double h=Math.cos(Math.PI*u);
-            angle(t,129.46+v*5.1+1.823*(1-h),3.7-.886*v,30.295+v*1.311,
-                132.2+4.424*v,2.31+.813*(1-v),36.91+1.042*v);
+            double h=Math.min(1,Math.max(0,(u-.331)*2.452));
+            h=h*h*(3-2*h);
+            // The shop beams reach the edge of block 31. Follow
+            // the rear rank from the road side of that eave.
+            angle(t,129.81+v*6.69,4.394-.691*v-1.089*h,32.144+v*.318+h*3.917,
+                133.16+3.34*v,2.177+.02*v,34.727+3.961*v);
         });
     }
 
@@ -183,7 +186,7 @@ public final class MusterStreetTest extends CrewWalkTest {
         client.waitFor(mc->Playbill.watching(mc.player)!=null,180);
         server(this::census);
         parade();
-        view("east",110,2.572,34.5,155,3.41,34.291);
+        view("east",98,2.932,34.658,144,3.36,34.923);
         view("signs",132.69,6.84,32.45,144,5.266,38.573);
         film();
         view("boats",117.581,2.751,35.924,120.52,2.544,40.428);

@@ -74,10 +74,11 @@ public final class MusterBook {
         }
     }
     static String benefit(Outfit g,int n){
+        int left=charges(n,g);
         return switch(g){
             case WAKE -> "Take the Lily impression. Use /adventurer bells lily and touch the copper under the little boat behind the guild.";
-            case DANDELION -> "Guard against a blow and run faster for twelve seconds. "+charges(n,g)+" calls.   /adventurer crews rally";
-            case ROSE -> "Clear poison and recover together. "+charges(n,g)+" dressings.   /adventurer crews aid";
+            case DANDELION -> "Guard against a blow and run faster for twelve seconds. "+left+(left==1?" call":" calls")+".   /adventurer crews rally";
+            case ROSE -> "Clear poison and recover together. "+left+(left==1?" dressing":" dressings")+".   /adventurer crews aid";
         };
     }
     static String status(int n,Outfit g){

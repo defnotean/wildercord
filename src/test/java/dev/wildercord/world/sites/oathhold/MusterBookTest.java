@@ -84,6 +84,13 @@ final class MusterBookTest {
         }
         assertEquals(108,lines.size());
     }
+    @Test void printTheRemainingSupplies(){
+        for(var g:new Outfit[]{DANDELION,ROSE}){
+            int n=earn(name(0,g.member(2)),g,g.first.id);
+            assertTrue(benefit(g,n).contains(g==ROSE?"1 dressing.":"1 call."));
+            assertTrue(benefit(g,earn(n,g,g.second.id)).contains(g==ROSE?"2 dressings.":"2 calls."));
+        }
+    }
     @Test void returnIsTheSamePierAndTheSameCityAfterSerialization(){
         var a=new ReedPassage.Ticket(new BlockPos(-2840,68,9000),new BlockPos(-960,64,-15729),
             new BlockPos(-960,64,-15734));
