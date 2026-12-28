@@ -70,8 +70,11 @@ public final class CanalWalkTest extends OathholdWalk {
             pass.steps(x,who.ly()-1,z);
             n++;
         }
-        int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-27,0,0),pos(27,11,213))).size();
-        check(n==28 && live>=28,"canal crew and seven runners "+n+" planned, "+live+" live");
+        var people=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-27,0,0),pos(27,11,213)));
+        int live=people.size();
+        long stitchers=people.stream().filter(a->a.buttonMaker()!=null).count();
+        check(stitchers==4 && live-stitchers>=28 && n==32,
+            "canal crew, runners and ribbon traders "+n+" planned, "+live+" live including "+stitchers+" traders");
         System.out.println("SIX LIGHTS "+steps+" steps from the south road to the palace landing, "+
             live+" people, six books, two 26-step crossings, 149 clear canal rows");
     }

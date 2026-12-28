@@ -31,6 +31,11 @@ final class OrchardWalk {
                 p.put(x,0,z,b);
             }
         }
+        p.put(-180,0,8,CHISELED_COPPER.waxed().weathered());
+        for(int s:SIDES){
+            p.put(-180+s*3,0,8,CHISELED_COPPER.waxed().exposed());
+            p.put(-180+s*3,0,7,COPPER_ROSE);
+        }
         for(int x:new int[]{-191,-165,-139})trough(p.facade(x,0,2,SOUTH));
         fruitBarrow(p.facade(-179,0,2,SOUTH),true);
         fruitBarrow(p.facade(-152,0,2,SOUTH),false);
@@ -123,7 +128,6 @@ final class OrchardWalk {
         p.post(0,3,0,5,CHISELED_COPPER.waxed().unaffected());
         p.across(-1,1,0,1,OAK);
         p.across(-1,2,0,1,STRIPPED_OAK_LOG);
-        p.put(0,2,1,COPPER);
         p.put(0,1,1,CAULDRON);
         for(int x=-6;x<=6;x++)for(int z=-2;z<=2;z++){
             int y=9-abs(z);

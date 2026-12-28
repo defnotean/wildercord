@@ -24,6 +24,7 @@ public final class FairEvening {
         LittleHull.submit(context,mc,MAT);
         WatchFleet.submit(context,mc,MAT);
         RaceSilk.submit(context,mc,MAT);
+        ApplePress.throwsInFlight(context,mc,MAT);
         GardenView.shade(context,mc,MAT);
         RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;
@@ -36,6 +37,7 @@ public final class FairEvening {
         var eye=camera.pos;
         var home=play.origin();
         CopperLine.submit(context,mc,home,MAT);
+        ApplePress.submit(context,mc,home,MAT);
         LetterLights.submit(context,mc,home,MAT);
         IslandWind.submit(context,mc,home,MAT);
         var tide=TideShow.of(mc.player);

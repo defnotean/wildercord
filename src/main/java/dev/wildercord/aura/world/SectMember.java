@@ -90,12 +90,22 @@ public final class SectMember extends PathfinderMob {
     public DiscipleLife life(){return life;}
     /** A small shared snack. Leave the favourite meal and its personal
      * conversation open. A stranger cannot spend another visitor's turn. */
-    public boolean takeRoll(ServerPlayer host){
-        long now=level().getGameTime();
+    public boolean readyForSnack(ServerPlayer host){
         if(!resident() || !isAlive() || level()!=host.level() || Friendship.of(host,this).affinity()<8)return false;
         if(busy() && !(company.with(host) && company.walking()))return false;
-        if(duty()==SectDuty.SLEEP || duty()==SectDuty.SNOOZE || life.ateRecently(now))return false;
-        if(!life.feed(5,now))return false;
+        return duty()!=SectDuty.SLEEP && duty()!=SectDuty.SNOOZE && !life.ateRecently(level().getGameTime()) && !life.full();
+    }
+    public boolean catchApple(ServerPlayer host){
+        if(!takeRoll(host))return false;
+        boolean first=Friendship.record(host,this,Friendship.Part.CATCH,2,0);
+        var line=Component.literal(dev.wildercord.world.sites.oathhold.FruitFly.answer(person(),first));
+        tell(line,level().getGameTime()+76);
+        host.sendSystemMessage(getName().copy().append("   ").append(line));
+        return true;
+    }
+    public boolean takeRoll(ServerPlayer host){
+        long now=level().getGameTime();
+        if(!readyForSnack(host) || !life.feed(5,now))return false;
         life.brighten(now);
         company.snack();
         updateFitness();

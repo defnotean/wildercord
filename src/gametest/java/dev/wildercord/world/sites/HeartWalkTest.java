@@ -35,7 +35,7 @@ public final class HeartWalkTest extends CrewWalkTest {
         view("parade",3,3.14,-10,-41,5,-11);
         walk("quay",26,150,55,149);
         walk("courts",87,141,72,120);
-        walk("inn",87,141,50,151);
+        walk("inn",88,146,50,151);
         walk("sun",0,151,36,150);
         walk("gallery",0,151,-35,150);
         walk("cloth",-29,150,-64,150);

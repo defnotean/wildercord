@@ -23,6 +23,14 @@ public record RailVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             if(route==1 && person.berth())update(p,write(n,person.id()),person.boat());
             if(route==6)update(p,toggle(n),-1);
         }
+        if(route==7 && person.boat()==4){
+            var b=LentButton.book(p);
+            if(b.gift()!=0)return new Page(Component.literal(person.loft()?
+                "Good, you brought the copy. Take it up to the schools. We used to pass a bruised apple round the sick room, each of us pretending to be the one who'd picked it.":
+                "I kept the old buttonhole open. Alis says she has room to put a flower through it now."),2,
+                ask("Who has the other watch?",4),ask("Back.",0));
+            return new Page(Component.literal(ButtonVoice.lead(b)),2,ask("Back.",0));
+        }
         return words(person,record(p),route,p.level().getOverworldClockTime());
     }
     private static String log(int i){
@@ -48,7 +56,8 @@ public record RailVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         int count=Integer.bitCount(lit(n));
         if(route==1)return new Page(Component.literal(f.answer()),2,
             f.berth()?ask("Show me the boat.",3):ask("Who needs me?",2),
-            f.berth()?ask("Who has the other watch?",4):ask("How do the lights work?",5),ask("Stay a little.",0));
+            f.berth()?ask("Who has the other watch?",4):ask("How do the lights work?",5),
+            f.boat()==4?ask("The sixth button.",7):ask("Stay a little.",0));
         if(route==2)return new Page(Component.literal(count+" of 6 lights. "+next(n,clock)),1,
             ask("How do the lights work?",5),ask("Back.",0));
         if(route==3 && f.berth())return new Page(Component.literal((read(n,f.boat())?

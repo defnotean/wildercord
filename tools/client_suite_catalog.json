@@ -1331,6 +1331,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SchoolPledgeWalkTest"]
   },
+  "sixth-button": {
+    "description": "Carry messages, work the orchard press, meet both families and send an apple to a friend.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LentButtonTest"]
+  },
   "heart-walk": {
     "description": "Return on foot to the west aqueduct and the south canal between the palace, shops, inn and sun gate.",
     "purpose": "area",

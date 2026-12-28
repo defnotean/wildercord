@@ -172,6 +172,7 @@ public final class OathholdLaw {
         CourtRoll.init();
         WatchLights.init();
         LongRound.init();
+        LentButton.init();
 		Nosebag.init();
 		HighLetters.init();
 		SupperBook.init();
@@ -229,6 +230,10 @@ public final class OathholdLaw {
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
                 if(state.is(Blocks.LECTERN))WatchLights.log(server,pos);
+                if(state.is(Blocks.CHISELED_COPPER.waxed().weathered())){
+                    var game=LentButton.touch(server,pos);
+                    if(game!=InteractionResult.PASS)return game;
+                }
                 if(state.is(Blocks.LODESTONE)){
                     var boarding=RoadCoach.touch(server,pos);
                     if(boarding!=InteractionResult.PASS)return boarding;
