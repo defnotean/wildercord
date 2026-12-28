@@ -1355,6 +1355,12 @@
     "expectedCount": 2,
     "entries": ["dev.wildercord.world.sites.RoadQuiltTest","dev.wildercord.world.sites.CampFriendsTest"]
   },
+  "craft-market": {
+    "description": "Walk all four curbs and workstations in a square of each of the 32 trades, with ground and roof photographs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CraftMarketTest"]
+  },
   "post-road": {
     "description": "Visit both gates, the north quay, the common wards and Hazel in the natural Overworld. Verify residents and the night round.",
     "purpose": "area",

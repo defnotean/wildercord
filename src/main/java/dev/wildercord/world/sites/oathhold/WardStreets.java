@@ -26,7 +26,7 @@ final class WardStreets {
         CivicPlan plan(){
             return YARDS.computeIfAbsent(this,a->new CivicPlan(p->{
                 switch(a.street){
-                    case COMMON -> DistrictSquare.build(p,a.theme,a.trim);
+                    case COMMON -> throw new IllegalStateException("Missing workshop");
                     case HOUSE -> SmallGardens.gardens(p.facade(0,0,0,a.face>0?SOUTH:NORTH),a.theme,a.trim);
                     case COURT -> SmallGardens.lodge(p,a.theme,a.trim);
                     case STREET -> SmallGardens.street(p,a.theme,a.trim);
@@ -43,6 +43,8 @@ final class WardStreets {
         if(b.layout()==WardPlan.Layout.COMMON){
             var fair=FairDay.at(b.cx(),b.cz());
             if(fair!=null)return fair.plan();
+            var square=GuildSquare.at(b.cx(),b.cz());
+            if(square!=null)return CraftMarket.plan(square);
         }
         return new Terrace(b.layout(),theme(b),b.layout()==WardPlan.Layout.HOUSE?b.front():1,
             (b.roll()/3)%3).plan();

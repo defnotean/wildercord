@@ -9,55 +9,13 @@ import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
 
 
-/** A heavy stamping yard, orrery in a book garden, covered silk
- * market and boatwright's school. Four public posts at (+/-4,+/-6)
- * always have a clear walk back to the pavement. */
+/** The four original workshops, and a stocked stall in each district. */
 final class DistrictSquare {
     private DistrictSquare(){}
     private static final Block OAK=STRIPPED_DARK_OAK_LOG;
     private static final Block BEAM=STRIPPED_SPRUCE_LOG;
 
-    static void build(Stonework p,Theme area,int trim){
-        var edge=SmallGardens.color(area);
-        for(int u=-20;u<=20;u++)for(int v=-20;v<=20;v++){
-            int x=Math.abs(u),z=Math.abs(v);
-            int r=x+z;
-            Block color=r==14 || r==17?edge:r==15 || r==16?PALE:
-                Math.min(x,z)==3?MID:Math.min(x,z)<3?MUD_BRICKS:ASHLAR;
-            if(r==15 && x%3==0)color=LIT;
-            if(Math.min(x,z)>=10)color=area==Theme.SCHOLARS_NE?GRASS_BLOCK:LOW;
-            if(Math.max(x,z)==20)color=edge;
-            p.put(u,0,v,color);
-        }
-        for(int s:SIDES)for(int t:SIDES){
-            int x=13*s,z=13*t;
-            var a=p.facade(x,0,z,t<0?SOUTH:NORTH);
-            if(trim==1 && s==t || trim==2 && s!=t){
-                SmallGardens.tree(p,x,z,area,trim);
-                a.across(-4,1,4,4,edge);
-                for(int j=-3;j<=3;j++){
-                    a.leaf(j,2,4,j%2==0?AZALEA_LEAVES:FLOWERING_AZALEA_LEAVES);
-                    a.stair(j,1,5,SPRUCE_STAIRS,NORTH);
-                }
-                a.put(-4,2,4,LANTERN);
-                a.put(4,2,4,LANTERN);
-            }else kiosk(a,area,s==t);
-            int lamp=19;
-            p.post(s*lamp,1,t*6,4,OAK);
-            p.put(s*lamp,5,t*6,edge);
-            p.put(s*lamp,6,t*6,LIT);
-            p.put(s*lamp,7,t*6,COPPER_ROSE);
-        }
-        switch(area){
-            case IRONWORKS_NW -> stamp(p,trim);
-            case SCHOLARS_NE -> sky(p,trim);
-            case MERCHANTS_SW -> silks(p,trim);
-            case MARITIME_SE -> model(p,trim);
-            default -> throw new IllegalArgumentException("Unknown outer ward");
-        }
-    }
-
-    private static void kiosk(Stonework a,Theme area,boolean odd){
+    static void kiosk(Stonework a,Theme area,boolean odd){
         Block edge=SmallGardens.color(area);
         a.box(-4,0,-3,4,0,3,SPRUCE_PLANKS);
         for(int s:SIDES)for(int t:SIDES){
@@ -119,7 +77,7 @@ final class DistrictSquare {
         }
     }
 
-    private static void stamp(Stonework p,int trim){
+    static void stamp(Stonework p,int trim){
         // A walking beam: iron hammer at one end and the counterweight at the other.
         for(int t:SIDES){
             var a=p.facade(0,0,2*t,t>0?SOUTH:NORTH);
@@ -163,7 +121,7 @@ final class DistrictSquare {
         }
     }
 
-    private static void sky(Stonework p,int trim){
+    static void sky(Stonework p,int trim){
         // Armillary, with two perpendicular gilded bands and a tilted orbit.
         base(p,0,1,0,4,4,2,PALE);
         base(p,0,2,0,3,3,2,LOW);
@@ -191,7 +149,7 @@ final class DistrictSquare {
         mast(p,0,22,0,6,false);
     }
 
-    private static void silks(Stonework p,int trim){
+    static void silks(Stonework p,int trim){
         Block[] dyed={WOOL.purple(),WOOL.red(),WOOL.magenta(),WOOL.yellow()};
         for(int s:SIDES)for(int t:SIDES){
             int x=s*7,z=t*7;
@@ -226,7 +184,7 @@ final class DistrictSquare {
         mast(p,0,20,0,8,true);
     }
 
-    private static void model(Stonework p,int trim){
+    static void model(Stonework p,int trim){
         // Bow to the west. The last rib has no planking yet.
         Block sail=trim==0?WOOL.lightBlue():trim==1?WOOL.green():WOOL.orange();
         p.across(-11,1,0,10,OAK);
