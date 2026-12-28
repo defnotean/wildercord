@@ -1493,6 +1493,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HerTurnTest"]
   },
+  "eight-ladles": {
+    "description": "Walk beneath eight moving arms at the harbour. Enter both kitchens, reach the warehouse and check the steps in the hall.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EightLadlesTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
