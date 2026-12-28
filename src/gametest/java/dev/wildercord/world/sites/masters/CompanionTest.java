@@ -111,7 +111,12 @@ public final class CompanionTest extends BuildingGallery {
         read("secret","swim");
         key(2);
         key(4);
-        read("ties","Trust");
+        read("ties","other half");
+        key(1);
+        read("table","bun");
+        key(2);
+        key(5);
+        read("record","Trust");
         leave();
         server(()->check(friend.duty()==SectDuty.EAT,"did not eat "+friend.duty()));
         client.waitTicks(48);

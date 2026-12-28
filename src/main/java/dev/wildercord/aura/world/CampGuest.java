@@ -39,6 +39,7 @@ final class CampGuest {
         m.updateFitness();
         settle(p,now,eat);
         study=event.at();
+        m.guestAtFire((now+1)<<2|(eat?1:0)|(wish?2:0));
         until=now+169;
         answered=false;
         notice=LittlePromise.moment(c);
@@ -68,6 +69,7 @@ final class CampGuest {
             m.company().walking() && m.company().with(host) && !host.isSpectator();
         if(now>=until || host.isRemoved() || host.level()!=m.level() || !here || m.isSleeping() || m.inCircle()
                 || m.company().busy() && (!m.company().walking() || !m.company().with(host))){
+            if(study!=null)m.guestAtFire(0);
             host=null;
             return false;
         }
@@ -85,10 +87,10 @@ final class CampGuest {
                 answered=true;
             }
         }
-        if(supper && until-now<51){
+        if(supper && (study==null?until-now<51:until-now<=99 && until-now>=65)){
             m.attend(SectDuty.EAT);
             if((until-now)%14==0)m.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(),.31F,1.14F);
-        }else m.attend(until-now>=36?SectDuty.SOCIAL:SectDuty.LISTEN);
+        }else m.attend(until-now>=36 || study!=null && lastLine!=null?SectDuty.SOCIAL:SectDuty.LISTEN);
         return true;
     }
 

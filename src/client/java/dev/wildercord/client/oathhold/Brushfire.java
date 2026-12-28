@@ -36,7 +36,7 @@ final class Brushfire {
             var old=fires.get(f.at());
             boolean host=old==null || player==mc.player;
             if(old!=null)f=new SixPrints.Fire(f.at(),f.company()|old.company(),host?f.choice():old.choice(),
-                max(old.began(),f.began()));
+                max(old.began(),f.began()),host?f.seats():old.seats());
             fires.put(f.at(),f);
         }
         if(fires==null)return;
@@ -74,14 +74,24 @@ final class Brushfire {
             stack.popPose();
         }
     }
+    /** The favourite comes first. Leave a gap on the near side for
+     * the two visitors and seat the others on the far side in an arc. */
+    static double seat(SixPrints.Fire f,int i,int count){
+        double viewer=f.viewer(),to=f.friend()-viewer;
+        double turn=atan2(sin(to),cos(to));
+        if(i==0)return viewer+(abs(turn)<.36?copySign(.571,turn):turn*.784);
+        double spread=2*PI-2.841-abs(turn)*.603;
+        return viewer+turn*.5+PI+spread*(i-count*.5)/max(1,count-2);
+    }
     static void circle(FairPaint d,SixPrints.Fire f,double t,double scale,int k){
         int n=Integer.bitCount(f.company()&63),i=0;
         for(var c:WildCamp.ALL){
             if((c.mark()&f.company())==0)continue;
             boolean lead=c.slot()==f.choice();
-            double age=t-i*7;
+            boolean shared=f.seats()!=0;
             int seat=Math.floorMod(i-(Integer.bitCount(f.company()&((1<<f.choice())-1))),max(n,1));
-            double arrive=step(age,0,49);
+            double age=t-(shared?seat:i)*7;
+            double arrive=step(age,0,shared?37:49);
             double leave=step(t,548+i*4,604);
             double present=arrive*(1-leave);
             i++;
@@ -98,6 +108,29 @@ final class Brushfire {
             double r=spin+PI+look;
             double walk=age/(c==WildCamp.MOSS?56:32);
             double lift=c==WildCamp.MOTH?1.637+.312*sin(t*.181):c==WildCamp.HARE?.476*max(0,sin(walk*PI*2))*trot:0;
+            if(shared){
+                double q=seat(f,seat,n);
+                spin=q+.158*sin(age*.063)*trot-.559*(1-arrive)+.863*leave;
+                if(lead){
+                    radius=scale*present*(1.095+.072*sin(age*.083));
+                    double ledge=switch(c){case STAG->.211;case MOTH->.014;case FOX->.363;default->.498;};
+                    dy+=scale*ledge*present;
+                    lift*=.63;
+                    size*=.833;
+                    // Turn to the disciple, then look back at the player.
+                    double first=f.friend()-q;
+                    double last=f.viewer()-q;
+                    first=atan2(sin(first),cos(first));
+                    last=atan2(sin(last),cos(last));
+                    double face=step(t,89,136);
+                    r=spin+first*(1-face)*1.73+last*face*1.39+.148*sin(age*.098);
+                    if(c==WildCamp.HEDGE)call=max(call,span(t,29,42,46,71));
+                }else{
+                    radius*=.953;
+                    size*=.811;
+                    r=spin+PI+look;
+                }
+            }
             var a=new Act(0,lift,0,0,walk,trot,settle*(1-call),call,false);
             d.push(radius*sin(spin),dy,radius*cos(spin)).yaw(r).scale(size);
             int glow=HearthAnimal.color(c);

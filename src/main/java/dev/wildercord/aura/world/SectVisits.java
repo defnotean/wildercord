@@ -51,7 +51,7 @@ final class SectVisits {
     }
     static final int COMPANY=20, HELP=21, PROMISE=22, DELIVER=23, FOOD=24, FEED=25,
         WALK=26, PRACTICE=27, CONFIDE=28, CIRCLE=29, PACK=30, GIVE=31, TROUBLE=32, RELIEF=33, NEWS=34,
-        STARS=35, REASON=36, INVITE=37;
+        STARS=35, REASON=36, INVITE=37, PEER=38, TABLE=39;
     private final SectMember m;
     private final ServerPlayer guest;
     private final Friendship.Memory memory;
@@ -92,14 +92,23 @@ final class SectVisits {
     }
 
     private Page news(){
-        var peer=m.friends();
-        var friend=peer.latest()==null?peer.dearest():peer.latest();
         if(m.sparring().rounds()>0 && m.seat()>=12 && m.seat()<=15){
             return new Page(t("bouts",SectCast.at(m.seat()^1).nameIn(m.campus()),m.sparring().rounds(),
                 m.sparring().wins(),m.sparring().contacts()),0,HERE,ask("circle",CIRCLE),BACK);
         }
-        return new Page(t("friends",friend.nameIn(m.campus()),peer.meetings(friend),peer.affinity(friend),
-            peer.dearest().nameIn(m.campus())),0,HERE,BACK);
+        return table();
+    }
+    private Page table(){
+        var peer=m.friends();
+        var other=peer.latest();
+        String said=peer.recall();
+        Component note;
+        if(!said.isEmpty())note=t("friends",other.nameIn(m.campus()),t(said));
+        else if(peer.meetings(other)>0)note=t("meeting",other.nameIn(m.campus()));
+        else note=own("wait");
+        if(m.sparring().rounds()>0 && m.seat()>=12 && m.seat()<=15)
+            return new Page(note,0,HERE,ask("circle",CIRCLE),BACK,ask("bouts",NEWS));
+        return new Page(note,0,HERE,ask("circle",CIRCLE),BACK);
     }
 
     private static Page response(Component msg){return new Page(msg,0,HERE,BACK);}
@@ -255,14 +264,21 @@ final class SectVisits {
             case CIRCLE -> {
                 var friend=m.friends().dearest();
                 var link=m.friends().tie(friend);
-                var words=t("circle",friend.nameIn(m.campus()),t("link."+lower(link)),m.friends().affinity(friend),
-                    m.friends().meetings(friend),m.person().friend().nameIn(m.campus()));
+                var words=t("circle",friend.nameIn(m.campus()),t("link."+lower(link)),m.person().friend().nameIn(m.campus()));
                 int style=EighthTurn.selected(EighthTurn.card(guest));
-                var options=new ArrayList<>(List.of(ask("news",NEWS),HERE,BACK));
+                var options=new ArrayList<>(List.of(ask(m.friends().recall().isEmpty()?"news":"memory",TABLE),HERE,BACK));
                 if(style>=0)options.add(new Choice(Component.literal("A turn from the inn."),SHOW+style));
                 if(memory.affinity()>=8)options.add(new Choice(Component.literal(memory.shared(Part.WISH)?
                     "Remember our little guest?":"Who would you invite to a fire?"),STARS));
+                options.add(new Choice(t("ask.relation",friend.nameIn(m.campus()),m.friends().affinity(friend)),PEER));
                 yield new Page(words,options,0);
+            }
+            case TABLE -> table();
+            case PEER -> {
+                var peer=m.friends();
+                var friend=peer.dearest();
+                yield new Page(t("tie",friend.nameIn(m.campus()),t("link."+lower(peer.tie(friend))),
+                    peer.affinity(friend),peer.meetings(friend)),0,ask("circle",CIRCLE),HERE,BACK);
             }
             case NEWS -> news();
             case CONFIDE -> {

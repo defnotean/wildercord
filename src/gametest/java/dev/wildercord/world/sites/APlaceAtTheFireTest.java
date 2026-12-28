@@ -139,6 +139,7 @@ public final class APlaceAtTheFireTest extends UnderTheStarsTest {
             server(()->{
                 var p=user();
                 began=SixPrints.fire(p).began();
+                check(SixPrints.fire(p).seats()==SixPrints.Fire.pair(camp,p.position(),pupil.position()),"seated together");
                 var memory=Friendship.of(p,pupil);
                 check(memory.shared(Friendship.Part.WISH) && memory.shared(Friendship.Part.STARS) &&
                     memory.affinity()==bond+9,"personal wish "+memory);
@@ -147,10 +148,11 @@ public final class APlaceAtTheFireTest extends UnderTheStarsTest {
                 check(pupil.words().getString().contains("You remembered!"),"response "+pupil.words());
             });
         }finally{keys.releaseKey(o->o.keyShift);}
+        client.waitFor(mc->SixPrints.fire(mc.player)!=null && SixPrints.fire(mc.player).seats()!=0,61);
         var seat=world.getServer().computeOnServer(s->pupil.position());
         client.runOnClient(mc->{
             mc.gui.hud.getChat().clearMessages(false);
-            WalkingVisitor.turn(mc,seat.lerp(Vec3.atBottomCenterOf(camp),.493).add(0,1.067,0));
+            WalkingVisitor.turn(mc,seat.lerp(Vec3.atBottomCenterOf(camp),.464).add(0,1.194,0));
         });
         client.waitTicks(6);
         roll("guest",181,(j,t)->{
@@ -158,8 +160,9 @@ public final class APlaceAtTheFireTest extends UnderTheStarsTest {
             if(age>=24 && age<=47)check(pupil.duty()==SectDuty.SOCIAL,"watching");
             if(age>=69 && age<=83)
                 check(!pupil.words().getString().contains("You remembered!") && pupil.speechEnd()>t,"saw the animal");
+            if(age>=79 && age<=96)check(pupil.duty()==SectDuty.EAT,"meal");
             if(age>=130 && age<=146){
-                check(pupil.duty()==SectDuty.EAT,"meal");
+                check(pupil.duty()==SectDuty.SOCIAL && (pupil.guestAtFire()&3)==3,"show the hand");
                 reply=pupil.words().getString();
                 check(!reply.isBlank() && !reply.contains("You remembered!"),"another thought");
             }
@@ -167,7 +170,7 @@ public final class APlaceAtTheFireTest extends UnderTheStarsTest {
         client.waitTicks(24);
         server(()->{
             check(reply!=null && pupil.company().walking() && pupil.company().with(user()),"resume our walk");
-            check(pupil.duty()!=SectDuty.EAT && pupil.life().meals()==meals+1,"finished supper");
+            check(pupil.guestAtFire()==0 && pupil.duty()!=SectDuty.EAT && pupil.life().meals()==meals+1,"finished supper");
             System.out.println("INVITATION "+want+" trust "+bond+" to "+Friendship.of(user(),pupil).affinity()+
                 " strength "+power+" to "+pupil.strength()+" food "+food+" to "+pupil.food()+" reply "+reply);
             pupil.mobInteract(user(),InteractionHand.MAIN_HAND);
@@ -180,6 +183,22 @@ public final class APlaceAtTheFireTest extends UnderTheStarsTest {
         pick(3);
         picture("remember");
         leave();
+    }
+    @Override protected void exposure(String title,int frame,long tick){
+        if(!"guest".equals(title) || (frame!=15 && frame!=51 && frame!=124))return;
+        boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
+        try{
+            client.runOnClient(mc->{
+                mc.gui.hud.getChat().clearMessages(false);
+                if(hidden)mc.gui.hud.toggle();
+            });
+            client.waitTicks(2);
+            client.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
+                .of("thought_"+frame).disableCounterPrefix());
+        }finally{
+            if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
+            client.waitTicks(2);
+        }
     }
     @Override protected void record(){album();atTheSchool();ask();supper();}
     @Override protected void afterClose(TestWorldSave save){

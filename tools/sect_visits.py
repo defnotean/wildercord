@@ -190,6 +190,64 @@ FAVORS={
         "Leave the next blossom for a stranger.",
     ),
 }
+# The pair are recalling a conversation that actually reached its
+# fourth line. Each speaker remembers something the other missed.
+AFTER={
+    "novice":("I paid half a bun for a knot. The other half went on getting the flour out of my sash.","I showed how to tie it. By the time I got the knot out, the bun was cold."),
+    "copyist":("I left a single red flower in the snow. It changed the whole painting.","I went back for a look. A dot of red and I could smell winter plums."),
+    "orchard":("I had to shake the tree twice to get that much blossom on my sleeve.","I guessed smoke. The pear flowers were right there under my nose."),
+    "sprinter":("It’s right at the gate that my stride goes short. The bell gave me away.","I thought the bell went quiet halfway round. I was listening in the wrong place."),
+    "votary":("I gave the little stone back. You can tell it’s been in a pocket all winter.","I had my reasons for keeping that stone. It was good to tell someone."),
+    "runner":("The mirror worked! Three flashes, two, one. All the way across the steps.","I sent the signal back with the lid of my tea tin."),
+    "sleeper":("We found the leak. It’s one tile down from where we thought it was.","I’m holding the ladder tonight. I’ll sleep dry if I can keep it steady."),
+    "dancer":("We can do the first turn now. Next time we’ll put both swords down.","I nearly offered the hand with the sword again."),
+    "herbalist":("I can make the sound of rain with one dried root and a cup.","It sounded so much like rain I went to bring the washing in."),
+    "wanderer":("It’s easier to come back when someone’s put the kettle on.","Those boots made it up the hill and back before the water boiled."),
+    "angler":("The gold under the jetty was a scale. Imagine the size of that fish.","We went back to the jetty. A whole hour without a ripple."),
+    "reader":("One more line from the sea. A light under the water. We have to wait till next year for the rest.","I want to know what’s under that water. A year’s a long time between pages."),
+    "intermediate":("I didn’t know the floor gave away my right step.","I could hear which board moved with my eyes shut."),
+    "inner":("The old linen still holds. I can bend my arm again.","I offered a clean strip. That worn one means something."),
+    "ringer":("We felt the bell through one finger. I felt it again at supper.","The vibration went all the way up my arm. I didn’t think a bell could do that."),
+    "sentinel":("We waited up for the salt wagon. Two stools at the gate made the watch go quickly.","That squeaky axle kept us company till the wagon turned the bend."),
+    "instructor":("My collar’s still wet from the cup trick. The class heard me laugh.","I’ve never seen anyone so pleased about spilling tea down a collar."),
+    "elder":("The carver was twelve when she signed that little bird.","You can just make out the signature under the wing."),
+    "archivist":("The woman who mended the nets has her name on the roll at last.","We made room for the net mender. Her name takes up the whole line."),
+    "sweeper":("I started explaining the stool. Turns out I was two stools too late.","Three legs. My second one’s even steadier than the first."),
+    "gardener":("Someone went back through the gate just to get a second flower.","I walked through the gate twice. There’s a yellow flower in each of my boots."),
+    "quiet":("I fell asleep against a buckle. I can still feel the little square on my cheek.","I was afraid to move my shoulder until the bell rang."),
+    "quarrel":("I lost my turn on the platform. I thought nobody called me. Apparently I missed it twice.","I called twice. Next time I’ll go and find my partner myself."),
+    "confide":("I nearly left last spring. It turns out someone saw the bag and sat down beside me.","I knew what the bag by the gate meant. All I could think to do was stay."),
+    "news2":("The lantern climbed one step. I was so sure of it until we went to look.","One stair at a time, all by itself. I saw it from the library."),
+    "news3":("I told the traveller to watch the Master’s shoulders. I forgot to mention the point.","We sent that traveller up the hill. I hope there’s still room to duck."),
+    "news4":("I found the pickle cart. Two green jars under a blue cloth.","I had someone save my place at the cart. I could taste the pickles from here."),
+    "news5":("My signature looks like a running duck. I think I’ll keep it.","I’d know that signature anywhere. I’m trying to draw the duck from memory."),
+    "news6":("They saw the light on my last cut from the far steps. I need to set my heel sooner.","I felt that cut in my teeth. Next time I’ll watch the back heel.")
+}
+
+WAITING={
+    "novice":"I’m saving half a sesame bun for %s. Could you remind me if you see me reach for it?",
+    "copyist":"I want to show %s my plum tree before I put the snow in.",
+    "orchard":"I’ve kept a sprig of blossom for %s. Smell my sleeve.",
+    "sprinter":"I need %s to listen for the bell when I come round the gate.",
+    "votary":"I’ve got a question for %s. I keep carrying this stone around instead of asking.",
+    "runner":"If %s goes to the far steps we can try sending signals.",
+    "sleeper":"I ought to ask %s if the rain got through again.",
+    "dancer":"I’ve been trying to catch %s without a sword in hand. I need a dance partner.",
+    "herbalist":"I’m going to see if %s can guess what’s in this cup.",
+    "wanderer":"If I go up the hill today I’ll ask %s to mind the kettle.",
+    "angler":"I want to take %s to the jetty before the light goes.",
+    "reader":"There’s room for two by the window. I hope %s comes by to read.",
+    "intermediate":"I need someone with sharp ears for an exercise. I was thinking of %s.",
+    "inner":"I should get %s to check this bandage.",
+    "ringer":"I want %s to feel the bell before the sound fades.",
+    "sentinel":"I keep an extra stool by the gate for %s.",
+    "instructor":"I think %s might enjoy this trick with a cup. Stand back a bit.",
+    "elder":"I wonder if %s will recognise the bird on this pin.",
+    "archivist":"I’m keeping the roll open until %s has seen it.",
+    "sweeper":"I promised %s a lesson in making stools.",
+    "gardener":"I’d like %s to see the flowers before the gate opens."
+}
+
 WORDS={
     "ask.back":"Something else",
     "ask.company":"Spend time together",
@@ -199,7 +257,10 @@ WORDS={
     "ask.food":"Share a meal",
     "ask.circle":"Who’s close to you?",
     "ask.confide":"Just between us",
-    "ask.news":"How’s practice?",
+    "ask.news":"What’s new?",
+    "ask.bouts":"How are your bouts going?",
+    "ask.memory":"Last time you sat together?",
+    "ask.relation":"%1$s · Trust %2$s",
     "ask.trouble":"Can I help with this?",
     "ask.relief":"I’ll stand with you",
     "ask.pack":"A parting gift",
@@ -225,10 +286,12 @@ WORDS={
     "link.friends":"good friends",
     "link.close":"close enough to share a secret",
     "link.kin":"like family now",
-    "company":"%1$s · %2$s. We’ve walked together %3$s times and finished %4$s practice bouts. You’ve defended %5$s cuts.",
+    "company":"%1$s · %2$s\nWalks  %3$s      Bouts  %4$s      Defences  %5$s",
     "bouts":"I’ve fenced %1$s for %2$s rounds. I won %3$s. We’re up to %4$s crossings of the blade. I wonder how many I could hear with my eyes shut.",
-    "friends":"Lately I keep running into %1$s. We’ve sat together %2$s times. We’re at %3$s out of 100 for trust. I’d still go to %4$s if I was in trouble.",
-    "circle":"%1$s and I are %2$s. We’ve had %4$s conversations. Trust %3$s / 100. If you’re looking for the other half of my story, ask %5$s.",
+    "friends":"%1$s and I sat together. %2$s",
+    "meeting":"%1$s and I will have to sit down again soon.",
+    "tie":"%1$s · %2$s\nTrust  %3$s / 100      Conversations  %4$s",
+    "circle":"%1$s and I are %2$s. For the other half of my story, ask %3$s.",
     "meet":"There is something. Can I tell you how it started before you promise me anything?",
     "offer":"%1$s I’d only need one. Can you bring me this? %2$s.",
     "wanted":"%1$s Put one %2$s in your main hand when you’re ready.",
@@ -287,6 +350,8 @@ LANG={
     **{"sect.wildercord.bar."+bar:label for bar,label in zip(
         ("food","energy","strength","bond"),("Food","Energy","Strength","Bond"),strict=True)},
     **{"sect.wildercord.company."+word:value for word,value in WORDS.items()},
+    **{"sect.wildercord.company.wait."+key:line for key,line in WAITING.items()},
+    **{f"sect.wildercord.company.heard.{key}.{i}":line for key,pair in AFTER.items() for i,line in enumerate(pair)},
     **{f"sect.wildercord.company.{group}.{name}":line
        for name,lines in FAVORS.items() for group,line in zip(
            ("a","b","thanks_a","thanks_b","walk","trust","inscription"),lines,strict=True)}

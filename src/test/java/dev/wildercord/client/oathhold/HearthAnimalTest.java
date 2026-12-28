@@ -100,6 +100,52 @@ class HearthAnimalTest {
             }
         }
     }
+    @Test void favouriteTakesThePlaceBesideTheStudent(){
+        var centre=net.minecraft.core.BlockPos.ZERO;
+        var p=net.minecraft.world.phys.Vec3.atCenterOf(centre);
+        for(int j=0;j<48;j++){
+            double a=j*Math.PI/24;
+            var one=p.add(Math.sin(a),0,Math.cos(a));
+            var two=p.add(Math.sin(a-1.13),0,Math.cos(a-1.13));
+            var f=new SixPrints.Fire(centre,63,2,0,SixPrints.Fire.pair(centre,one,two));
+            double seat=Brushfire.seat(f,0,6);
+            assertEquals(1,Math.cos(seat-(a-.886)),.0002);
+            for(int i=1;i<6;i++){
+                double q=Brushfire.seat(f,i,6);
+                assertTrue(Math.cos(q-seat)<.4);
+            }
+            var d=new FairPaint(new PoseStack().last(),new Count(),true);
+            Brushfire.circle(d,f,j*5,.83,1);
+        }
+    }
+    @Test void firelight(){
+        var ink=new Count();
+        var d=new FairPaint(new PoseStack().last(),ink,true);
+        var start=d.pos(.23,.16,.782);
+        var tell=new HashSet<Long>();
+        for(int i=0;i<21;i++){
+            long profile=0;
+            var guest=new FirelightHands(i,true,true,FieldHand.get(i+1).post());
+            for(int j=0;j<=168;j+=3){
+                var set=LampHands.at(guest,j,0,1,true,0,0);
+                var l=set.hand(-1);var r=set.hand(1);
+                assertTrue(l.distance(r)>1.87);
+                assertTrue(l.isFinite() && r.isFinite() && Float.isFinite(set.lift()));
+                if(j>=124 && j<=154)profile=profile*31+l.hashCode()+17L*r.hashCode();
+                ink.vertices=0;
+                set.draw(d,2,15728880);
+                assertTrue(ink.vertices<=2400);
+                assertEquals(start,d.pos(.23,.16,.782));
+                if(j==87)assertTrue(ink.vertices>=60);
+                if(j==123 || j==75)assertFalse(set.joints().isEmpty());
+            }
+            assertTrue(tell.add(profile),"duplicate closing gesture "+i);
+        }
+        var full=new FirelightHands(2,false,false,FieldHand.get(3).post());
+        ink.vertices=0;
+        LampHands.at(full,84,0,1,true,0,0).draw(d,1,15728880);
+        assertEquals(0,ink.vertices);
+    }
     @Test void sixTradesWithTheirOwnTools(){
         var ink=new Count();
         var d=new FairPaint(new PoseStack().last(),ink,true);

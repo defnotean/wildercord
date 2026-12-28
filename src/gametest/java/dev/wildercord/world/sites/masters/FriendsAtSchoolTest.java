@@ -1,6 +1,14 @@
 package dev.wildercord.world.sites.masters;
 
 import dev.wildercord.aura.world.SectCast;
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.folk.FolkTalk;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import dev.wildercord.aura.world.SectDay;
 import dev.wildercord.aura.world.SectDuty;
 import dev.wildercord.aura.world.SectMember;
@@ -18,6 +26,19 @@ import static dev.wildercord.aura.world.SectCast.*;
 public final class FriendsAtSchoolTest extends BuildingGallery {
     private final EnumMap<SectCast,SectMember> people=new EnumMap<>(SectCast.class);
     private int closeness,trust;
+    private String question,answer;
+    private void recall(){
+        var p=people.get(NOVICE).friends();
+        var q=people.get(RUNNER).friends();
+        check(p.latest()==RUNNER && q.latest()==NOVICE,"names");
+        check(!p.recall().isEmpty() && !q.recall().isEmpty(),"no memory");
+        var first=net.minecraft.network.chat.Component.translatable("sect.wildercord.company."+p.recall()).getString();
+        var last=net.minecraft.network.chat.Component.translatable("sect.wildercord.company."+q.recall()).getString();
+        check(!first.equals(last) && !first.contains("sect.wildercord") && !last.contains("sect.wildercord"),"two voices");
+        if(question==null){question=first;answer=last;}
+        else check(first.equals(question) && last.equals(answer),"different topic after relog");
+        System.out.println("OVERHEARD AFTER "+first+" / "+last);
+    }
     private SectDay.Pair pair;
     private AABB campus;
 
@@ -102,6 +123,7 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
             closeness=score(NOVICE,RUNNER);
             check(score(RUNNER,NOVICE)==closeness,"unequal result");
             check(people.get(RUNNER).friends().meetings(NOVICE)==1,"repeated meeting");
+            recall();
             System.out.println("FRIENDS "+closeness+" other meetings "+
                 people.values().stream().mapToInt(m->m.friends().talks()).sum());
         });
@@ -111,6 +133,41 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
         view(label,x-dz*5.2,3.03,z-dx*5.2,x+dx,2.38,z+dz);
     }
 
+    private void listen(SectCast role,String expected){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            var m=people.get(role);
+            p.setGameMode(GameType.SURVIVAL);
+            double radius=2.31;
+            for(int i=0;i<12;i++){
+                double angle=i*Math.PI/6;
+                var seat=m.position().add(radius*Math.sin(angle),0,radius*Math.cos(angle));
+                var bounds=p.getBoundingBox().move(seat.subtract(p.position()));
+                if(!level.noCollision(p,bounds) || level.noCollision(p,bounds.move(0,-.193,0)))continue;
+                p.teleportTo(level,seat.x,seat.y,seat.z,Set.of(),180-i*30,8,false);
+                p.setDeltaMovement(Vec3.ZERO);
+                p.resetFallDistance();
+                if(!p.hasLineOfSight(m))continue;
+                m.mobInteract(p,InteractionHand.MAIN_HAND);
+                check(FolkTalk.listening(p,m),"another visit "+role);
+                return;
+            }
+            throw new AssertionError("No room near "+role);
+        });
+        client.waitForScreen(ConversationScreen.class);
+        client.waitTicks(9);
+        for(int i:new int[]{5,4,1}){
+            client.getInput().pressKey(InputConstants.KEY_1+i-1);
+            client.waitTicks(7);
+        }
+        var words=client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen book?
+            book.getNarrationMessage().getString():"closed");
+        check(words.contains(expected),"retelling "+role+" "+words);
+        client.takeScreenshot(TestScreenshotOptions.of("after_"+role.rig()).disableCounterPrefix());
+        client.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        client.waitTicks(8);
+        server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
+    }
     @Override protected void afterClose(TestWorldSave save){
         try(var session=save.open()){
             world=session;
@@ -121,8 +178,11 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
                 check(score(NOVICE,RUNNER)==closeness && score(RUNNER,NOVICE)==closeness,"reset after reload");
                 check(people.get(NOVICE).friends().meetings(RUNNER)==1,"forgot meeting");
                 check(score(pair.pupil(),pair.witness())==trust+2,"forgot apology");
+                recall();
                 System.out.println("FRIENDS RESTORED "+closeness);
             });
+            listen(NOVICE,question);
+            listen(RUNNER,answer);
         }
     }
 }

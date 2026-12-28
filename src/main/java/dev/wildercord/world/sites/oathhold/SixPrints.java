@@ -44,14 +44,26 @@ import static java.lang.Math.*;
 public final class SixPrints {
     private SixPrints(){}
     public static final int VISIT=608;
-    public record Fire(BlockPos at,int company,int choice,long began){}
+    /** In a shared portrait, remember where the friend and visitor
+     * were standing. Moving the camera cannot move their little guest. */
+    public record Fire(BlockPos at,int company,int choice,long began,int seats){
+        public Fire(BlockPos at,int company,int choice,long began){this(at,company,choice,began,0);}
+        static int turn(BlockPos fire,Vec3 p){
+            return (int)round(atan2(p.x-fire.getX()-.5,p.z-fire.getZ()-.5)*512/PI)&1023;
+        }
+        public static int pair(BlockPos fire,Vec3 viewer,Vec3 friend){
+            return 1<<20|turn(fire,viewer)<<10|turn(fire,friend);
+        }
+        public double friend(){return (seats&1023)*PI/512;}
+        public double viewer(){return (seats>>10&1023)*PI/512;}
+    }
     private static final class Data{
         static final AttachmentType<CampBook> PAGES=AttachmentRegistry.create(Wildercord.id("field_sketches"),
             b->b.persistent(CampBook.SAVE).copyOnDeath().syncWith(CampBook.WIRE,AttachmentSyncPredicate.targetOnly()));
         static final AttachmentType<Sitting> LAP=AttachmentRegistry.create(Wildercord.id("study_wildlife"),b->{});
         static final AttachmentType<Fire> FIRESIDE=AttachmentRegistry.create(Wildercord.id("hearth_animals"),
             b->b.syncWith(StreamCodec.composite(BlockPos.STREAM_CODEC,Fire::at,ByteBufCodecs.VAR_INT,Fire::company,
-                ByteBufCodecs.VAR_INT,Fire::choice,ByteBufCodecs.VAR_LONG,Fire::began,Fire::new),AttachmentSyncPredicate.all()));
+                ByteBufCodecs.VAR_INT,Fire::choice,ByteBufCodecs.VAR_LONG,Fire::began,ByteBufCodecs.VAR_INT,Fire::seats,Fire::new),AttachmentSyncPredicate.all()));
         static void init(){}
     }
     static void init(){
@@ -245,11 +257,19 @@ public final class SixPrints {
         }
         p.setAttached(Data.PAGES,after);
         var c=b.choice();
-        p.setAttached(Data.FIRESIDE,new Fire(at.immutable(),b.flags()&63,c.slot(),t));
+        var guests=p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(8),e->company(p,e));
+        int pair=0;
+        for(var other:guests){
+            if(other instanceof SectMember pupil && at.closerToCenterThan(other.position(),8)){
+                pair=Fire.pair(at,p.position(),pupil.position());
+                if(pupil.favouriteAnimal()==c)break;
+            }
+        }
+        p.setAttached(Data.FIRESIDE,new Fire(at.immutable(),b.flags()&63,c.slot(),t,pair));
         int n=b.finished();
         p.addEffect(new MobEffectInstance(gift(c),duration(n),0,false,false,true));
         supper(p,n);
-        for(var other:p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(8),e->company(p,e))){
+        for(var other:guests){
             supper(other,n);
             if(other instanceof SectMember pupil)pupil.watchFire(p);
         }

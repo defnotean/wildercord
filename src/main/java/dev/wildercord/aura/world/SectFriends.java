@@ -15,6 +15,10 @@ public final class SectFriends {
     private final int[] trust=new int[SectCast.ROLL.size()];
     private final int[] meetings=new int[trust.length];
     private SectCast recent;
+    // Old saves have counters but no transcript. Never invent a topic
+    // for them, or for a conversation interrupted before its last line.
+    private String discussed="";
+    private boolean listener;
     private long lastSlot=Long.MIN_VALUE;
     private long lastScene=Long.MIN_VALUE;
     private int reunions;
@@ -85,10 +89,26 @@ public final class SectFriends {
 
     boolean free(long slot){return slot!=lastSlot;}
     static boolean exchange(SectFriends a,SectFriends b,long slot,int change){
+        return exchange(a,b,slot,change,"");
+    }
+    static boolean exchange(SectFriends a,SectFriends b,long slot,int change,String subject){
         if(a.owner==b.owner || !a.free(slot) || !b.free(slot))return false;
         a.spoke(b.owner,slot,change);
         b.spoke(a.owner,slot,change);
+        a.discussed=b.discussed=subject;
+        a.listener=false;
+        b.listener=true;
         return true;
+    }
+    /** Key in the visitor's language. This is the same exchange from
+     * opposite sides of the table, even if one speaker later leaves. */
+    public String recall(){
+        if(recent==null || recent==owner || meetings(recent)==0 || discussed.isBlank())return "";
+        if(!discussed.equals((listener?recent:owner).rig()) && !switch(discussed){
+            case "quiet","quarrel","confide","news2","news3","news4","news5","news6" -> true;
+            default -> false;
+        })return "";
+        return "heard."+discussed+"."+(listener?1:0);
     }
     private void spoke(SectCast other,long slot,int change){
         lastSlot=slot;
@@ -112,6 +132,8 @@ public final class SectFriends {
             out.putInt("Hours_"+next.rig(),meetings(next));
         }
         out.putInt("Companion",recent.ordinal());
+        out.putString("LastSubject",discussed);
+        out.putBoolean("Answered",listener);
         out.putLong("Conversation",lastSlot);
         out.putLong("Dispute",lastScene);
         out.putLong("Apology",lastFix);
@@ -124,6 +146,8 @@ public final class SectFriends {
             meetings[next.ordinal()]=Math.max(0,in.getIntOr("Hours_"+next.rig(),0));
         }
         recent=SectCast.at(in.getIntOr("Companion",owner.friend().ordinal()));
+        discussed=in.getStringOr("LastSubject","");
+        listener=in.getBooleanOr("Answered",false);
         lastSlot=in.getLongOr("Conversation",Long.MIN_VALUE);
         lastScene=in.getLongOr("Dispute",Long.MIN_VALUE);
         lastFix=in.getLongOr("Apology",Long.MIN_VALUE);

@@ -221,7 +221,7 @@ public final class SectExchange {
             if(began<0)began=now;
             int line=line(now);
             if(line>=LINES){
-                if(SectFriends.exchange(first.friends(),second.friends(),slot,trust) && trust>0){
+                if(SectFriends.exchange(first.friends(),second.friends(),slot,trust,topic) && trust>0){
                     first.life().brighten(now);
                     second.life().brighten(now);
                 }

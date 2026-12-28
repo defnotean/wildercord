@@ -35,6 +35,23 @@ class LittlePromiseTest {
             assertEquals(6,want.size());
         }
     }
+    @Test void perspectives(){
+        for(var who:SectCast.ROLL){
+            var a=new SectFriends(who,23);
+            var b=new SectFriends(who.friend(),23);
+            assertEquals("",a.recall());
+            assertTrue(SectFriends.exchange(a,b,15,5,who.rig()));
+            assertEquals("heard."+who.rig()+".0",a.recall());
+            assertEquals("heard."+who.rig()+".1",b.recall());
+            assertFalse(SectFriends.exchange(b,a,15,4,"quiet"));
+            assertEquals("heard."+who.rig()+".0",a.recall());
+            assertTrue(SectFriends.exchange(b,a,16,-4,"quarrel"));
+            assertEquals("heard.quarrel.1",a.recall());
+            assertEquals("heard.quarrel.0",b.recall());
+            assertTrue(SectFriends.exchange(a,b,17,4));
+            assertEquals("",b.recall());
+        }
+    }
     @Test void supperCanReturnButALessonStaysLearned(){
         assertEquals(21,LANTERN.ordinal());
         var a=new Friendship.Memory("home").share(STARS,2,143,0);

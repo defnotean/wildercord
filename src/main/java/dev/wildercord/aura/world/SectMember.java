@@ -67,6 +67,9 @@ public final class SectMember extends PathfinderMob {
     public long pages(){return entityData.get(PAGES);}
     void pages(long pose){entityData.set(PAGES,pose);}
     final SchoolNews news=new SchoolNews();
+    private static final EntityDataAccessor<Long> GUEST=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    public long guestAtFire(){return entityData.get(GUEST);}
+    void guestAtFire(long mark){entityData.set(GUEST,mark);}
     private static final EntityDataAccessor<Long> LANTERN=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     final SchoolLantern lamp=new SchoolLantern();
     public long lantern(){return entityData.get(LANTERN);}
@@ -237,6 +240,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(PLATE,0L);
         builder.define(PAGES,0L);
         builder.define(LANTERN,0L);
+        builder.define(GUEST,0L);
         builder.define(MATCH,0);
         builder.define(INLAY,BlockPos.ZERO);
     }
@@ -560,6 +564,7 @@ public final class SectMember extends PathfinderMob {
         exchange.leave(this);
         sparring.leave(this,level().getGameTime());
         visitor=player;
+        guestAtFire(0);
         getNavigation().stop();
         long now=level().getGameTime();
         until=now+(finished?54:FolkTalk.TIMEOUT);
