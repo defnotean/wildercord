@@ -20,7 +20,16 @@ public final class HeartWalkTest extends CrewWalkTest {
     }
     @Override protected void record(){
         time(5390);
-        street("heart",-224,-80,143,223);
+        street("heart",-236,-94,236,223);
+        for(int s:new int[]{-1,1}){
+            String end=s<0?"west":"east";
+            walk(end+"_stairs",185*s,-38,212*s,-41);
+            walk(end+"_wall",217*s,-39,189*s,-38);
+            walk(end+"_cross",208*s,-49,208*s,-12);
+            view(end+"_apothecary",208*s,2.62,-33,196*s,6.74,-43);
+            view(end+"_table",198*s,2.62,-37.51,194*s,3.218,-44.2);
+            view(end+"_above",212*s,29,-23,200*s,1,-40);
+        }
         walk("west",-171,9,-138,6);
         walk("arcade",-146,7,-176,7);
         walk("beyond",-188,-9,-157,-10);
@@ -50,6 +59,8 @@ public final class HeartWalkTest extends CrewWalkTest {
         walk("south",0,208,0,172);
         view("approach",6,31,206,4,0,144);
         time(13981);
+        view("west_dusk",-214,2.67,-37.2,-194,8,-41);
+        view("east_dusk",188,2.67,-37.25,212,7,-42);
         walk("late",26,150,-3,167);
         walk("lamps",-171,9,-138,6);
         view("evening",80,3.26,147,88,6,135);

@@ -99,6 +99,10 @@ public record ButtonFolk(int id,PlannedSpawn post,Job job,int reach,int dancer) 
     public int colour(){return dancer<0?job.thread:DYED[dancer];}
     @Override public Trade gesture(){return job.hand;}
     public boolean west(){return post.lz()<30;}
+    public boolean musician(){return job==Job.FIDDLE || job==Job.DRUM;}
+    // Leave the fish basket in the market when Edda takes up the bow.
+    // Keep her work address and her saved trade.
+    public Archetype coat(){return job==Job.FIDDLE?NOBLE_PATRON:post.archetype();}
     public boolean tree(){return post.lx()>72;}
     public boolean speaking(double t){
         if(dancer>=0)return false;
@@ -141,6 +145,10 @@ public record ButtonFolk(int id,PlannedSpawn post,Job job,int reach,int dancer) 
         }
         double away=ease((u-.217)/.264)-ease((u-.642)/.284);
         float face=away<.021?(reach<0?-90:90):post.yaw();
+        if(musician()){
+            double answer=ease((u-.068)/.052)-ease((u-.131)/.064);
+            face=(float)(180-signum(reach)*(11+37*answer)*(1-away));
+        }
         double work=1-ease((u-.184)/.053)+ease((u-.865)/.098)
             +ease((u-.424)/.056)-ease((u-.635)/.067);
         return new Step(away*reach,0,face,work);

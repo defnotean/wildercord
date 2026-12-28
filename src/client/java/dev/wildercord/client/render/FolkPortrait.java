@@ -160,6 +160,7 @@ public final class FolkPortrait {
         else if(entity instanceof OathholdCitizen citizen){
             var singer=citizen.chorus();
             var job=singer==null?citizen.archetype():singer.costume().coat();
+            if(citizen.buttonMaker()!=null)job=citizen.buttonMaker().coat();
             int style=singer==null?citizen.style():singer.costume().wear(citizen.style());
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             var witness=citizen.portrait();

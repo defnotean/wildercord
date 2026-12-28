@@ -93,7 +93,7 @@ public final class BorrowedFeetTest extends CrewWalkTest {
             var p=user();
             p.setGameMode(GameType.SPECTATOR);
             xp=p.totalExperience;
-            angle(level.getGameTime(),86.22,2.76,143.98,86,3,134);
+            angle(level.getGameTime(),89.29,3.1,141.88,87,3.14,136);
         });
         loaded(86,0,134);
         client.waitTicks(23);

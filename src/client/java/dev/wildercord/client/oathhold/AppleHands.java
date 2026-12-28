@@ -166,31 +166,86 @@ final class AppleHands {
                 rim(d,-.37,.766,.333,.314,CANDLE,7);
                 d.pop();
             }
-            case FIDDLE->{
-                d.push(off.x,off.y,off.z).lean(-.199*lead);
-                beam(d,DARK,.638,.738,0,0,0,-lead*5.17,.127,0);
-                oval(d,OXIDE,-lead*4.416,.103,0,2.491,1.596,.683,8);
-                oval(d,RUSSET,-lead*7.117,.103,0,1.904,2.067,.732,8);
-                d.box(-lead*6.113,.107,-.659,1.817,.683,.363,STEEL);
-                if(detail>0)for(int i=-1;i<=1;i++)rod(d,CANDLE,.077,-lead*8.341,.21*i,-.787,1.091,.173*i,-.576);
-                d.pop();
-                var top=hand.x-14.66*lead;
-                beam(d,OXIDE,.167,.134,hand.x,hand.y,hand.z,top,hand.y-6.71,hand.z);
-                rod(d,SILK,.102,hand.x,hand.y+.366,hand.z,top,hand.y-6.349,hand.z);
-            }
-            case DRUM->{
-                d.push(0,13.491+lift,-7.159).tip(.25);
-                turn(d,11,dark,-1.821,.01,-1.821,4.513,1.734,4.526,1.738,.021);
-                turn(d,11,SILK,1.832,4.639,1.835,.033);
-                for(int s:SIDES)rim(d,1.68*s,4.544,.39,.217,GOLD,11);
-                d.pop();
-                for(var arm:new Vector3f[]{hand,off}){
-                    double x=arm.x*.552,y=arm.y-1.182,z=arm.z-1.882;
-                    rod(d,RUSSET,.232,arm.x,arm.y,arm.z,x,y,z);
-                    d.box(x,y,z,.625,.651,.669,CANDLE);
-                }
-            }
+            case FIDDLE->fiddle(d,hand,lift,detail);
+            case DRUM->drum(d,hand,off,lift,t,detail,work,ink);
             case DANCE->throw new IllegalStateException("Missing ribbon pose");
+        }
+    }
+
+    private static void fiddle(FairPaint d,Vector3f bow,double lift,int detail){
+        int honey=0xe58a2c,maple=0x873020;
+        d.push(0,21.56+lift,-4.985);
+        beam(d,OXIDE,.79,1.114,-9.28,0,0,-1.16,0,0);
+        oval(d,honey,-9.372,0,0,.78,.744,.586,8);
+        d.box(-9.52,.01,-.542,.426,.387,.263,DARK);
+        for(int s:SIDES){
+            d.box(-8.48+.173*s,.783*s,0,.273,.86,.32,OXIDE);
+            d.box(-8.48+.173*s,1.21*s,0,.612,.516,.513,GOLD);
+        }
+        for(int i=0;i<2;i++){
+            double x=i==0?-1.266:2.483;
+            double w=i==0?1.77:2.084,h=i==0?1.895:2.398;
+            oval(d,maple,x,0,0,w,h,.982,10);
+            oval(d,honey,x,0,-.434,w*.94,h*.935,.653,10);
+        }
+        d.box(.54,0,-.061,2.448,2.843,1.635,maple);
+        d.box(.54,0,-.844,2.284,2.788,.331,honey);
+        d.box(-4.721,0,-.674,7.54,.812,.41,DARK);
+        d.box(3.61,0,-1.062,1.71,.979,.337,DARK);
+        d.box(.79,.019,-1.154,.214,1.438,.375,CANDLE);
+        if(detail>0){
+            for(int s:SIDES){
+                bend(d,DARK,.173,-.166,1.21*s,-1.036,.073,.926*s,-1.042,
+                    1.384,.912*s,-1.046,1.564,1.232*s,-1.044);
+                d.box(3.92,.284*s,-1.22,.262,.212,.224,GOLD);
+            }
+            for(int i=-3;i<=3;i+=2)bend(d,i==3?GOLD:SILK,.068,
+                -8.631,i*.073,-.876,.792,i*.119,-1.344,3.386,i*.108,-1.227);
+        }
+        d.pop();
+        // The bow changes direction at the elbow. Its hair crosses
+        // the bridge on both the long and the short stroke.
+        double x=bow.x,y=bow.y,z=bow.z;
+        double u=x-8.83,v=y+9.288;
+        rod(d,SILK,.141,x,y,z,u,v,z);
+        bend(d,OXIDE,.214,x+.723,y-.773,z-.43,x,y,z-.463,(x+u)*.5,(y+v)*.5,z-.273,
+            u,v,z-.43,u,v,z);
+        d.box(x+.826,y-.832,z-.177,.533,.453,.778,GOLD);
+        d.box(u,v,z-.272,.377,.347,.561,CANDLE);
+    }
+
+    // A sharp reversal on contact, then a slowing lift. The hands
+    // alternate every nine ticks and settle above the drum in transit.
+    static double rebound(int s,double t,double work){
+        return .29*(1-work)+work*abs(sin(PI/18*(t+(s<0?9:0))));
+    }
+    static double stickPitch(double up){return -.42377+1.263*up;}
+    static final double STICK=4.317;
+    private static void drum(FairPaint d,Vector3f a,Vector3f b,double lift,double t,int detail,double work,int ink){
+        for(int s:SIDES){
+            beam(d,OXIDE,.686,.444,3.338*s,21.373+lift,-2.749,3.916*s,14.992+lift,-6.892);
+            d.box(3.934*s,14.986+lift,-6.933,.986,1.112,.811,GOLD);
+        }
+        d.push(0,13.529+lift,-7.611);
+        turn(d,12,tone(ink,97),-2.219,.017,-2.219,3.71,-1.946,3.938,2.029,3.941);
+        turn(d,12,ink,-1.892,3.953,.01,4.084,1.896,3.953);
+        turn(d,12,SILK,2.102,4.139,2.318,.026);
+        for(int s:SIDES){
+            rim(d,s*2.045,4.014,.47,.31,GOLD,12);
+            rim(d,s*1.741,4.081,.154,.16,OXIDE,12);
+        }
+        if(detail>0)for(int i=0;i<16;i++){
+            double f=PI*i/8,u=f+PI/8,y=i%2==0?1.973:-1.973;
+            rod(d,CANDLE,.143,4.192*sin(f),y,4.192*cos(f),4.192*sin(u),-y,4.192*cos(u));
+            d.box(4.202*sin(f),y,4.202*cos(f),.342,.441,.314,OXIDE);
+        }
+        d.pop();
+        for(var hand:new Vector3f[]{a,b}){
+            int s=hand.x>0?1:-1;
+            double pitch=stickPitch(rebound(s,t,work)),r=STICK*cos(pitch);
+            double x=hand.x-.777*r*s,y=hand.y+STICK*sin(pitch),z=hand.z-.6295*r;
+            rod(d,RUSSET,.281,hand.x,hand.y,hand.z,x,y,z);
+            oval(d,CANDLE,x,y,z,.44,.438,.427,6);
         }
     }
 }

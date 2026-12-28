@@ -54,7 +54,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     public static void capture(OathholdCitizen actor,LivingEntityRenderState v,float p){
         var f=actor.procession();
         if(f==null || actor.isPassenger() || actor.isSleeping())return;
-        float scale=CityDress.height(actor.archetype(),actor.style())*v.scale;
+        var coat=f instanceof ButtonFolk musician?musician.coat():actor.archetype();
+        float scale=CityDress.height(coat,actor.style())*v.scale;
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+p;
         v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed));
@@ -81,7 +82,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             duty*(watch.id()==4 || watch.id()==10 || watch.id()==17?.41:.144)*(.54+.46*cos(t*.267+watch.id()));
         if(f instanceof RingRunner runner)bow=runner.call(t)?-.086:
             duty*(runner.gesture()==CUTTER?.43:.161)*(.69+.31*cos(t*.331+runner.id()));
-        if(f instanceof ButtonFolk f2)bow=f2.speaking(t)?-.094:duty*(.109+.061*sin(t*.297+f.id()));
+        if(f instanceof ButtonFolk f2)bow=f2.musician()?.036*sin(t*PI/9):f2.speaking(t)?-.094:duty*(.109+.061*sin(t*.297+f.id()));
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
@@ -92,7 +93,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow,null);
     }
-    private Vector3f hand(int s){
+    Vector3f hand(int s){
         double flip=f.id()%3==1?-1:1;
         double beat=sin(t*.266+f.id());
         double v=work*beat;
@@ -144,8 +145,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 case SASH,COAT->{x=3.501+(1.35+1.39*beat)*work;y=16.07+lift+flip*s*(1.263+.957*play);z=-7.02;}
                 case FEATHER,HAT->{x=lead?3.651:3.06;y+=lead?3.214+1.271*play:.946;z=-7.63;}
                 case CUSTOMER->{x=lead?5.79+1.621*play:2.542;y+=lead?4.911*work:.743;z=lead?-5.721:-7.595;}
-                case FIDDLE->{x=lead?3.61+2.29*play:6.433;y=lift+(lead?20.65+2.972*play:21.32);z=lead?-7.584:-6.93;}
-                case DRUM->{x=3.831;y=lift+19.67+s*(2.343+work)*sin(PI/9*t);z=-6.368;}
+                case FIDDLE->{
+                    double draw=4.89+2.326*play;
+                    x=lead?.77+.689*draw:6.643+.29*work*cos(t*.77);
+                    y=lift+(lead?21.77-.72475*draw:21.56);
+                    z=lead?-6.416:-4.989;
+                }
+                case DRUM->{
+                    double up=AppleHands.rebound(s,t,work);
+                    x=4.543+.271*up;y=lift+18.056+2.914*up;z=-5.647-.646*up;
+                }
                 case DANCE->throw new IllegalStateException("Missing ribbon pose");
             }
         }
@@ -265,12 +274,13 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(ribbons!=null)return ribbons.joints();
         var m=new HashMap<String,Quaternionf>(17);
         boolean choir=f.gesture()==CHOIR;
+        boolean player=f instanceof ButtonFolk a && a.musician();
         var spine=new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
-            (float)(-.065-.327*bow+(choir?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
+            (float)(-.065-.327*bow+(player?.049:choir?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
         m.put("body",spine);
-        double raised=choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
+        double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
-            (float)(.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
+            (float)(player?.214*sin(t*.054+f.id()):.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
             (float)(.09*cos(t*.083+f.id())))));
         m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));

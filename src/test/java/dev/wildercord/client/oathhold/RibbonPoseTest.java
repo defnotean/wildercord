@@ -8,6 +8,33 @@ import static java.lang.Math.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RibbonPoseTest {
+    @Test void theBowStaysOnTheStringsAndBothSticksReturnToTheHead(){
+        for(int id=35;id<=36;id++){
+            var f=ButtonFolk.get(id);
+            int hits=0;
+            for(double t=0;t<289;t+=.25){
+                var p=LampHands.at(f,t,f.step(t).yaw(),1,true,0,0);
+                var spine=p.joints().get("body");
+                for(int s:new int[]{-1,1}){
+                    var hand=p.hand(s);
+                    var socket=spine.transform(new org.joml.Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+p.lift(),0);
+                    assertTrue(socket.distance(hand)<8.75,"reach "+socket.distance(hand)+" for "+id+" at "+t);
+                    if(id==35 && s>0){
+                        double atBridge=hand.y-p.lift()+(hand.x-.77)*9.288/8.83;
+                        assertEquals(21.77,atBridge,.01);
+                        assertTrue(hand.x>.77 && hand.x-8.83<.77);
+                    }else if(id==36){
+                        double pitch=AppleHands.stickPitch(AppleHands.rebound(s,t,p.work()));
+                        double y=hand.y-p.lift()+AppleHands.STICK*sin(pitch)-.438;
+                        assertTrue(y>15.81);
+                        if(y<15.89)hits++;
+                    }
+                }
+            }
+            if(id==36)assertTrue(hits>8);
+        }
+    }
+
     @Test void stepsGiveBothWristsReachableTargetsAndPlantTheBoots(){
         var patterns=new HashSet<String>();
         for(int i=0;i<8;i++){
