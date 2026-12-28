@@ -176,6 +176,7 @@ public final class OathholdLaw {
         Quilt.init();
         GuildLetters.init();
         FisherVoice.init();
+        WalkersBook.init();
         QuiltFire.init();
 		Nosebag.init();
 		HighLetters.init();

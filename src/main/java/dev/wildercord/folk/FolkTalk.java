@@ -88,6 +88,7 @@ public final class FolkTalk {
             if(citizen.stand()!=null)return new dev.wildercord.world.sites.oathhold.TerraceVoice(citizen);
             if(citizen.fighter()!=null)return new dev.wildercord.world.sites.oathhold.SandVoice(citizen);
             if(citizen.gateCrew()!=null)return new dev.wildercord.world.sites.oathhold.FisherVoice(citizen);
+            if(citizen.delivery()!=null)return new dev.wildercord.world.sites.oathhold.RunnersCall(citizen);
             if(citizen.guildHand()!=null)return new dev.wildercord.world.sites.oathhold.SquareVoice(citizen);
             if(citizen.ward()!=null)return new dev.wildercord.world.sites.oathhold.WardVoice(citizen);
             if(citizen.buttonMaker()!=null)return new dev.wildercord.world.sites.oathhold.ButtonVoice(citizen);

@@ -1355,6 +1355,12 @@
     "expectedCount": 2,
     "entries": ["dev.wildercord.world.sites.RoadQuiltTest","dev.wildercord.world.sites.CampFriendsTest"]
   },
+  "bread-run": {
+    "description": "Walk sixteen real carrier routes, cover their shifts, deliver to the apprentices and return to see how the hour went.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BreadRunTest"]
+  },
   "kingfisher-gate": {
     "description": "Walk to Herring Hall, the four counters, both loft stairs and the quay. Hear twelve accounts, collect the soup, reopen the world.",
     "purpose": "area",

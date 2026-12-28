@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.world.sites.oathhold.BenchWork;
 import dev.wildercord.world.sites.oathhold.BenchVoices;
+import dev.wildercord.world.sites.oathhold.RunnersCall;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.WindowTalk;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -58,6 +59,17 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var carrier=entity.delivery();
+        if(carrier!=null && !entity.offDuty() && entity.lighting() && Minecraft.getInstance().gui.screen()==null){
+            double t=entity.level().getGameTime()+(double)partial;
+            if(carrier.call(t)){
+                double at=carrier.local(t)*carrier.period()%(carrier.period()/2)-carrier.pace();
+                float w=(float)Math.clamp(Math.min(at-9,carrier.stop()-8-at)/7,0,1);
+                float alpha=w*Math.clamp((10-(float)Math.sqrt(state.distanceToCameraSq))*.48F,0,1);
+                state.setData(REMARK,new Voice(Component.literal(RunnersCall.shout(carrier,t)),2.96F+(1-w)*.096F,alpha));
+            }
+            return;
+        }
         if(entity.lighting() && entity.procession() instanceof BenchWork f){
             if(Minecraft.getInstance().gui.screen()!=null)return;
             var words=BenchVoices.line(f,entity.level().getGameTime()+(double)partial);

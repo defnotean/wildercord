@@ -23,7 +23,8 @@ public record SquareVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     }
     @Override public Page page(ServerPlayer p,int route,VisitorBook book){
         if(!GuildLetters.working(p,actor))return new Page(Component.literal("Let's speak again when we can both get back to work."),0);
-        return words(actor.guildHand(),GuildLetters.hear(p,actor,route),route,book.find(key())!=0);
+        var card=words(actor.guildHand(),GuildLetters.hear(p,actor,route),route,book.find(key())!=0);
+        return RunnersCall.receive(p,actor,card,route);
     }
     private static String way(GuildHand f){
         return switch(f.duty()){

@@ -24,6 +24,7 @@ import dev.wildercord.world.sites.oathhold.RamHand;
 import dev.wildercord.world.sites.oathhold.CourtGuest;
 import dev.wildercord.world.sites.oathhold.RailWatch;
 import dev.wildercord.world.sites.oathhold.RingRunner;
+import dev.wildercord.world.sites.oathhold.Roundsman;
 import dev.wildercord.world.sites.oathhold.ButtonFolk;
 import dev.wildercord.world.sites.oathhold.WardFolk;
 import dev.wildercord.world.sites.oathhold.BenchWork;
@@ -49,7 +50,7 @@ import org.joml.Vector3f;
 /** The outside artisans use two hands independently. Inside the
  * choir, the book, lamp and flowers turn with the wrists. */
 public record LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
-                        double work,double breath,double bow,RibbonPose ribbons){
+                        double work,double breath,double bow,RibbonPose ribbons,boolean resting){
     private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static LampHands read(LivingEntityRenderState v){return v.getData(KEY);}
@@ -60,7 +61,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         float scale=CityDress.height(coat,actor.style())*v.scale;
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+p;
-        v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed));
+        v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty()));
     }
     public static void lesson(SectMember student,LivingEntityRenderState v,float partial,float size){
         var start=RibbonLesson.pose(student);
@@ -69,9 +70,12 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var f=ButtonFolk.get(49+start.style());
         if(f==null || t<start.first()-RibbonLesson.LEAD-3 || t>start.beat(4)+3)return;
         var dance=new RibbonPose(f,t,true,start,student.seat());
-        v.setData(KEY,new LampHands(f,t,dance.beat,0,dance.lift,v.bodyRot,size,0,dance.swing,dance.bow,dance));
+        v.setData(KEY,new LampHands(f,t,dance.beat,0,dance.lift,v.bodyRot,size,0,dance.swing,dance.bow,dance,false));
     }
     static LampHands at(Procession f,double t,float yaw,float size,boolean near,double stride,double speed){
+        return at(f,t,yaw,size,near,stride,speed,false);
+    }
+    static LampHands at(Procession f,double t,float yaw,float size,boolean near,double stride,double speed,boolean rest){
         double phase=f.local(t);
         double duty=near?f.step(t).work():0;
         double bow=!near?0:f.gesture()==READER?span(phase,.12,.239,.32,.436):
@@ -88,15 +92,19 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof BenchWork maker)bow=GuildTools.bow(maker,t,duty);
         if(f instanceof WardFolk neighbour)bow=neighbour.talking(t)?-.081:
             duty*(neighbour.job()==WardFolk.Job.TEA?-.11:neighbour.job()==WardFolk.Job.MOP?.234:.071);
+        if(f instanceof Roundsman carrier){
+            if(rest)duty=0;
+            bow=ShoulderLoads.bow(carrier,t,duty,rest);
+        }
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
         float lift=(float)(-1.03+.633*pace*abs(sin(step))+.157*breath-4.109*bow);
         if(f instanceof ButtonFolk g && g.dancer()>=0){
             var dance=new RibbonPose(g,t,near,null,-1);
-            return new LampHands(f,t,dance.beat,pace,dance.lift,yaw,size,duty,dance.swing,dance.bow,dance);
+            return new LampHands(f,t,dance.beat,pace,dance.lift,yaw,size,duty,dance.swing,dance.bow,dance,false);
         }
-        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow,null);
+        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow,null,rest);
     }
     Vector3f hand(int s){
         double flip=f.id()%3==1?-1:1;
@@ -104,8 +112,9 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof BenchWork maker){
-            var target=GuildTools.hand(maker,t,s,lead,work,lift,breath);
+        if(f instanceof Roundsman || f instanceof BenchWork){
+            var target=f instanceof Roundsman r?ShoulderLoads.hand(this,r,s,lead):
+                GuildTools.hand((BenchWork)f,t,s,lead,work,lift,breath);
             var joint=spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
             // Apply the two-bone reach limit before both the tool and
             // the arm use it. Both must follow exactly the same wrist.
@@ -308,6 +317,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
         double mouth=f instanceof CourtGuest court && court.hearing()!=null?
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
+        if(f instanceof Roundsman r && !resting && work>.64 && r.call(t))mouth=.153+.094*cos(t*.838);
         if(f instanceof RingRunner r && r.call(t))mouth=.21+.114*sin(t*.56);
         if(f instanceof RailWatch w && w.speaking(t))mouth=.14+.115*cos(t*.74);
         if(f instanceof BenchWork g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
@@ -355,6 +365,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=s>0?right:left;var lo=s>0?left:right;
+        if(f instanceof Roundsman carrier){
+            ShoulderLoads.draw(d,this,carrier,hi,lo,middle,s,detail,light);
+            d.pop();
+            return;
+        }
         if(f instanceof ButtonFolk g){
             AppleHands.draw(d,g,hi,lo,middle,t,s,detail,work,lift,speed);
             d.pop();

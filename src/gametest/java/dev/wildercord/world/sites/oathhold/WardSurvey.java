@@ -43,7 +43,7 @@ public final class WardSurvey {
         }
     }
 
-    public enum Kind { BED, PERSON, SHOP, DOOR, ATTIC, LINK }
+    public enum Kind { BED, PERSON, KERB, SHOP, DOOR, ATTIC, LINK }
     public record Stop(int x,int y,int z,Kind kind){}
 
     public static List<Stop> route(){
@@ -51,6 +51,12 @@ public final class WardSurvey {
         var citizens=OathholdPopulation.sampleAllPlannedCitizens();
         for(var s:SAMPLES){
             var b=WardPlan.at(s.x-20,s.z-20);
+            for(var f:Roundsman.ALL){
+                var p=f.post();
+                int dx=p.lx()-s.x,dz=p.lz()-s.z;
+                if(dx>=-24 && dx<=23 && dz>=-24 && dz<=23)
+                    list.add(new Stop(p.lx()+s.dx(),1,p.lz()+s.dz(),Kind.KERB));
+            }
             for(var p:citizens)if(Math.abs(p.lx()-s.x)<=22 && Math.abs(p.lz()-s.z)<=22){
                 list.add(new Stop(p.lx()+s.dx(),p.ly(),p.lz()+s.dz(),Kind.PERSON));
             }

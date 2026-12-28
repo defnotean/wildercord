@@ -652,6 +652,16 @@ public final class OathholdPopulation {
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
         }
+        // Index each stretch once, from the block north or west of it.
+        // A clip can fall wholly on a kerb without touching either house.
+        for(int gx=startGx;gx<=endGx;gx+=48)for(int gz=startGz;gz<=endGz;gz+=48){
+            for(int axis=0;axis<=1;axis++){
+                var carrier=Roundsman.street(gx+24+axis*24,gz+48-axis*24);
+                if(carrier==null)continue;
+                var p=carrier.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */
