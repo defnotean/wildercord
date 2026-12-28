@@ -23,6 +23,7 @@ enum GiltWindows {
         this.x2=x2;this.y2=y2;this.z2=z2;
     }
     static void submit(LevelRenderContext ctx,Minecraft mc,BlockPos home,Identifier mat){
+        LanternStreet.submit(ctx,mc,home,mat);
         var camera=ctx.levelState().cameraRenderState;
         var eye=camera.pos;
         double dx=eye.x-home.getX(),dz=eye.z-home.getZ();

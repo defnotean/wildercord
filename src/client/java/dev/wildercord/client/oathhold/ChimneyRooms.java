@@ -96,12 +96,12 @@ final class ChimneyRooms {
                 // the pillow. Pull the folds against the back post at
                 // eye level and let them fan back out near the rail.
                 for(int j=0;j<5;j++){
-                    double x=s*(.54-.019*j);
+                    double x=s*(.553-.033*j);
                     int a=j%2==0?c.face:c.fold;
-                    d.box(x,1.473,.094+j*.043,.154-.018*j,1.859,.074,a);
+                    d.box(x,1.473,.026+j*.018,.142-.021*j,1.859,.048,a);
                     for(int l=0;l<5;l++){
                         double u=l/4.;
-                        d.box(x,1.982+l*.1,.094+j*(.043+.066*u*u),
+                        d.box(x,2.03+l*.1,.026+j*(.018+.073*u*u),
                             .16-.02*j,.135,.145,a);
                     }
                 }

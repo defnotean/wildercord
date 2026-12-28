@@ -162,7 +162,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var b=student.blockPosition();
             var mark=new PlannedSpawn(b.getX(),b.getY(),b.getZ(),OathholdCitizenRules.Archetype.TOWNSFOLK,0,v.bodyRot);
             var friend=new CrustHands(student.seat(),mark);
-            v.setData(KEY,at(friend,t0,v.bodyRot,size,true,0,0));
+            float look=Mth.rotLerp((float)span(t0,-8,-3,38,55),v.bodyRot,student.breadYaw());
+            v.setData(KEY,at(friend,t0,look,size,true,0,0));
             return;
         }
         var start=RibbonLesson.pose(student);

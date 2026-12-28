@@ -1,0 +1,70 @@
+package dev.wildercord.client.oathhold;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import dev.wildercord.world.sites.oathhold.*;
+import java.util.HashSet;
+
+class LanternStreetTest {
+    @org.junit.jupiter.api.BeforeAll static void start(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+    private static class Count implements VertexConsumer {
+        int vertices;
+        long point,pigment,uv;
+        double maxY,minY,maxZ,minZ,maxX,minVeil=20;
+        @Override public VertexConsumer addVertex(float x,float y,float z){
+            if(!Float.isFinite(x+y+z))fail("non-finite detail");
+            assertTrue(Math.abs(x)+Math.abs(y)+Math.abs(z)<118);
+            maxY=Math.max(maxY,y);minY=Math.min(minY,y);
+            maxZ=Math.max(maxZ,z);minZ=Math.min(minZ,z);maxX=Math.max(maxX,Math.abs(x));
+            if(z>-.82 && y>1.06)minVeil=Math.min(minVeil,y);
+            vertices++;
+            point=31*point+Float.floatToIntBits(x)+43*Float.floatToIntBits(y)+97*Float.floatToIntBits(z);
+            return this;
+        }
+        @Override public VertexConsumer setColor(int n){pigment=31*pigment+n;return this;}
+        @Override public VertexConsumer setColor(int a,int b,int c,int d){pigment=31*pigment+a+17*b+41*c+73*d;return this;}
+        @Override public VertexConsumer setUv(float u,float v){
+            if(!(u>=0 && u<=1 && v>=0 && v<=1))fail("texture outside sheet");
+            uv=31*uv+Float.floatToIntBits(u)-27*Float.floatToIntBits(v);return this;
+        }
+        @Override public VertexConsumer setUv1(int u,int v){return this;}
+        @Override public VertexConsumer setUv2(int u,int v){return this;}
+        @Override public VertexConsumer setUv3(float u,float v){return this;}
+        @Override public VertexConsumer setNormal(float x,float y,float z){return this;}
+        @Override public VertexConsumer setLineWidth(float n){return this;}
+    }
+
+    @Test void fourShowsWithAnOpenStreetBelow(){
+        for(int k=0;k<=2;k++){
+            var colors=new HashSet<Long>();
+            for(int i=0;i<SilkRiver.COUNT;i++){
+                var ink=new Count();
+                var d=new FairPaint(new PoseStack().last(),ink,true);
+                d.preserveFaces();
+                var at=d.pos(1,2,3);
+                int peak=0;
+                ink.minY=28;
+                var frames=new HashSet<Long>();
+                for(int tick=0;tick<720;tick+=13){
+                    ink.vertices=0;ink.point=0;ink.pigment=0;
+                    LanternStreet.show(d,i,tick+.785,k);
+                    assertEquals(at,d.pos(1,2,3));
+                    peak=Math.max(peak,ink.vertices);
+                    assertTrue(frames.add(ink.point));
+                    if(tick==0)assertTrue(colors.add(ink.pigment));
+                }
+                System.out.printf("SILK %d %d vertices %d z %.3f..%.3f y %.3f..%.3f clearance %.3f%n",
+                    i,k,peak,ink.minZ,ink.maxZ,ink.minY,ink.maxY,ink.minVeil);
+                assertTrue(peak<new int[]{10400,24500,32900}[k]);
+                assertTrue(ink.minY>=1.0 && ink.maxY<8.28 && ink.minVeil>3.37);
+                assertTrue(ink.minZ> -1.821 && ink.maxZ<2.483 && ink.maxX<=6.501);
+            }
+        }
+    }
+}

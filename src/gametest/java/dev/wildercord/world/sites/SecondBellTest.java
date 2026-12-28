@@ -176,7 +176,12 @@ public final class SecondBellTest extends RopeDogsTest {
                 }
                 if(pet.act()==RuskHound.PRESENT){
                     leaving++;
-                    if(atSchool().crust()<0 && !RopeDogs.book(user()).shared())reaching++;
+                    var student=atSchool();
+                    if(student.crust()<0 && !RopeDogs.book(user()).shared()){
+                        double angle=Math.toDegrees(Math.atan2(student.getX()-pet.getX(),pet.getZ()-student.getZ()));
+                        check(Math.abs(net.minecraft.util.Mth.wrapDegrees(angle-student.breadYaw()))<6,"the hands face Rusk");
+                        reaching++;
+                    }
                 }
                 if(!passed && RopeDogs.book(user()).shared()){
                     passed=true;

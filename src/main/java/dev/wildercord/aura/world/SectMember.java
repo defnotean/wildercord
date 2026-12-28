@@ -114,6 +114,8 @@ public final class SectMember extends PathfinderMob {
     // It is only a pose. The delivery still checks the owner, held stack,
     // contact, hunger and relationship at the instant the dog lets go.
     private static final EntityDataAccessor<Long> CRUST=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> BREAD_YAW=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.FLOAT);
+    public float breadYaw(){return entityData.get(BREAD_YAW);}
     private long lastOffer;
     public long crust(){return entityData.get(CRUST);}
     public void reachForBread(dev.wildercord.pet.RuskHound dog){
@@ -123,6 +125,10 @@ public final class SectMember extends PathfinderMob {
         getNavigation().stop();
         double x=dog.getX()-getX(),z=dog.getZ()-getZ();
         float target=(float)Math.toDegrees(Math.atan2(-x,z));
+        // The mobile body's turn interpolator can lag a short contact.
+        // Send the actual bearing, keeping it through the goodbye.
+        if(Math.abs(net.minecraft.util.Mth.wrapDegrees(target-breadYaw()))>.75F)
+            entityData.set(BREAD_YAW,target);
         face(net.minecraft.util.Mth.rotLerp(.41F,getYRot(),target));
         getLookControl().setLookAt(dog,57,39);
     }
@@ -283,6 +289,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(START,0L);
         builder.define(PLATE,0L);
         builder.define(CRUST,0L);
+        builder.define(BREAD_YAW,0F);
         builder.define(PAGES,0L);
         builder.define(LANTERN,0L);
         builder.define(GUEST,0L);

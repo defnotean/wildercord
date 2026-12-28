@@ -1,0 +1,29 @@
+package dev.wildercord.world.sites.oathhold;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static dev.wildercord.world.sites.oathhold.SilkRiver.*;
+import static net.minecraft.world.level.block.Blocks.*;
+
+class SilkRiverTest {
+    @BeforeAll static void init(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
+    @Test void betweenTheRetainingWallAndTheShopDoors(){
+        assertArrayEquals(new int[]{-71,-39,-27,-34},STREET.bounds());
+        for(int x=-71;x<=-27;x++){
+            for(int z=-37;z<=-35;z++){
+                assertNotNull(STREET.at(x,0,z));
+                for(int y=1;y<7;y++)assertNull(STREET.at(x,y,z));
+            }
+        }
+        for(int i=0;i<COUNT;i++){
+            int x=WEST+i*PITCH;
+            assertTrue(STREET.at(x,8,Z).is(LOCK));
+            assertTrue(STREET.at(x-3,1,Z-2).is(LOCK));
+            assertTrue(STREET.at(x,3,Z-2).is(OCHRE_FROGLIGHT));
+            assertTrue(STREET.at(x,7,Z+2).getLightEmission()>=14);
+        }
+    }
+}

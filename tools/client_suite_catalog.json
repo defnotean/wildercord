@@ -1439,6 +1439,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.QuietStreetsTest"]
   },
+  "silk-river": {
+    "description": "Check the continuous paving, light, moving carp and four backlit shadow stages along the palace retaining wall.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SilkRiverWalkTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

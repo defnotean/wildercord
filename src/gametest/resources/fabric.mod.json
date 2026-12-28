@@ -207,6 +207,7 @@
       "dev.wildercord.world.sites.SecondBellTest",
       "dev.wildercord.world.sites.ChimneyRoomsTest",
       "dev.wildercord.world.sites.QuietStreetsTest",
+      "dev.wildercord.world.sites.SilkRiverWalkTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

@@ -50,6 +50,7 @@ public final class OathholdInnerCore {
         MusterYard.PLAN.place(c);
         RopeYards.WINDOWS.place(c);
         FirstBellHouse.place(c);
+        SilkRiver.place(c);
 	}
 
 	private static void buildFountainPlaza(OathholdCanvas c) {
