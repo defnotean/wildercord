@@ -26,6 +26,12 @@ class BellArcadeTest {
             assertTrue(block==null || block.isAir(),()->"path "+p+" "+block);
         }
     }
+    @Test void bothSidesOfTheTuningBenchOpenToTheStreet(){
+        for(var b:java.util.List.of(BellHouse.WREN,BellHouse.HERON)){
+            for(int i=-6;i<=6;i++)for(int z=-216;z<=-215;z++)free(b,9+i,0,b.side*(z-b.z));
+            assertTrue(at(b,9,1,b.side*(-214-b.z)).is(CHISELED_QUARTZ_BLOCK));
+        }
+    }
     @Test void fourContinuousBarrelVaultsUnderFourIntactStairs(){
         var tiles=new HashSet<BlockPos>();
         var colours=new HashSet<Integer>();

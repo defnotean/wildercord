@@ -42,7 +42,7 @@ public final class UnderTheStairsTest extends CrewWalkTest {
             check(level.getBlockState(BlockPos.containing(pos(b.x(-4),1,b.z))).is(LODESTONE),"anvil "+b);
             check(level.getBlockState(BlockPos.containing(pos(b.x(-6),5,b.z))).is(GOLD_BLOCK),"beam "+b);
         }
-        route.steps(206*s,0,-215);
+        for(int i=199;i<=213;i++)for(int t=-216;t<=-215;t++)route.steps(i*s,0,t);
         route.steps(206*s,0,-212);
         if(s<0)for(int row:BellHouse.WALK)route.steps(-180,16,row);
     }

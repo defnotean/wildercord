@@ -49,7 +49,10 @@ final class BellCourt {
                 p.put(s*5,5,z,GOLD);
                 p.corbel(s*4,5,z,DARK_OAK_STAIRS,s<0?WEST:EAST);
             }
-            p.along(s*5,1,-1,0,LOW);
+            // Two doorways between the corner piers. The full row
+            // of joinery in front is a counter, not a way in.
+            p.box(s*5,1,-1,s*5,3,0,AIR);
+            p.along(s*5,4,-1,0,BRASS);
             p.along(s*5,5,-1,0,DARK_OAK_WOOD);
             p.lamp(s*5,4,0,1,false);
             p.put(s*4,1,-2,BARREL);
