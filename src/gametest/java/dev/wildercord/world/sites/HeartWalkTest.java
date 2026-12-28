@@ -34,7 +34,7 @@ public final class HeartWalkTest extends CrewWalkTest {
         for(int s:new int[]{-1,1}){
             String end=s<0?"west":"east";
             walk(end+"_stairs",185*s,-38,212*s,-41);
-            loaded(208*s,1,-39);
+            loaded(208*s,0,-39);
             server(()->doors(s));
             walk(end+"_wall",217*s,-39,189*s,-38);
             walk(end+"_cross",208*s,-49,208*s,-12);

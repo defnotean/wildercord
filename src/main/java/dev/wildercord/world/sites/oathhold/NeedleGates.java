@@ -74,7 +74,7 @@ final class NeedleGates {
                 p.put(v,6,z,GOLD);
                 p.corbel(a*4,6,z,SPRUCE_STAIRS,a>0?EAST:WEST);
                 p.corbel(v,6,z+(z<0?1:-1),SPRUCE_STAIRS,z<0?NORTH:SOUTH);
-                p.lamp(a*6,6,z,2,!sewing);
+                if(z==3)p.lamp(a*6,6,z,2,!sewing);
             }
             p.along(a*5,7,-4,3,WOOD);
             p.along(a*5,1,-3,0,PINE);
@@ -106,14 +106,15 @@ final class NeedleGates {
                 i%2==0?CARPET.pink():CARPET.lightBlue():
                 i==-3?BREWING_STAND:i==2?POTTED_FERN:i%2==0?CARPET.lime():FLOWER_POT);
         }
-        // The skirt is scalloped right round the shop. The short
-        // side is kept flat so the tradespeople can pass underneath.
+        // Hang cloth along the leading edge. The back corners
+        // leave the stone fliers of the high walk clear.
         p.box(-6,7,-4,6,7,3,WOOD);
         p.box(-4,7,-3,4,7,1,sewing?LAVENDER:HONEY);
         p.box(-5,8,-4,5,8,3,edge);
         for(int x=-6;x<=6;x++){
             int f=abs(x);
             for(int z=-4;z<=4;z++){
+                if(f==6 && z< -1)continue;
                 int v=max(2*f,3*abs(z));
                 int y=v>=12?7:v>8?8:9;
                 Block b=x%4==0?flash:x%2==0?MILK:cloth;
@@ -164,7 +165,7 @@ final class NeedleGates {
         p.put(0,21,1,GOLD);
         p.rib(0,22,0,3,22,0,COPPER);
         p.rib(3,22,0,4,21,0,COPPER);
-        p.post(4,20,0,20,LIT);
+        p.put(4,20,0,LIT);
         p.rib(0,21,0,-1,22,0,COPPER);
         p.rib(-1,22,0,-3,22,0,COPPER);
         p.post(-3,20,0,21,COPPER);
@@ -252,7 +253,7 @@ final class NeedleGates {
             if(x%2==0)p.put(x,4,3,trim);
         }
         p.put(0,2,2,east?POTTED_BLUE_ORCHID:CAULDRON);
-        p.put(-1,2,2,east?CARPET.purple():BROWN_MUSHROOM_BLOCK);
+        p.put(-1,2,2,east?CARPET.purple():POTTED_BROWN_MUSHROOM);
         p.put(1,2,2,east?CARPET.red():FLOWER_POT);
         p.put(-2,2,0,LANTERN);
         p.put(2,2,0,dye);
