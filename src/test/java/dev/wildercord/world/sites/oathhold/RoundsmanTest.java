@@ -18,6 +18,7 @@ class RoundsmanTest {
         var known=new HashSet<>(census);
         var faces=new HashSet<String>();
         var names=new HashSet<String>();
+        var supplied=new HashSet<GuildSquare>();
         assertEquals(1622,ALL.size());
         assertEquals(816,ALL.stream().filter(Roundsman::vertical).count());
         for(var f:ALL){
@@ -37,10 +38,15 @@ class RoundsmanTest {
             assertEquals(1,n[0],p::toString);
             var a=f.nearest();
             assertNotNull(a);
+            supplied.add(a);
             assertEquals(f.x()>0,a.x()>0);
             assertEquals(f.z()>0,a.z()>0);
             assertEquals(max(abs(f.x()),abs(f.z()))>644,max(abs(a.x()),abs(a.z()))>644);
         }
+        assertEquals(new HashSet<>(GuildSquare.ALL),supplied);
+        var lanterns=street(144,-552);
+        assertEquals(Load.LAMPS,lanterns.load());
+        assertSame(GuildSquare.at(120,-552),lanterns.nearest());
         assertNull(street(-24,-48));
         assertNull(get(-1));
         assertNull(read(1,null));

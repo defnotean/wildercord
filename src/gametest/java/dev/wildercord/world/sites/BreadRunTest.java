@@ -159,7 +159,12 @@ public final class BreadRunTest extends CrewWalkTest {
     @Override protected void record(){
         time(3100);
         district(-864,-432,0);
-        district(768,-384,1);
+        district(144,-528,1);
+        server(()->{
+            var f=Roundsman.street(144,-552);
+            check(f.nearest()==GuildSquare.at(120,-552) && WalkersBook.read(user()).knows(f),
+                "The Far Shore received the porter's lamps");
+        });
         district(-240,384,2);
         time(13200);
         district(432,432,3);

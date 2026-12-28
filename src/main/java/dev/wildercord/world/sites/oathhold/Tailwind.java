@@ -19,6 +19,7 @@ import static dev.wildercord.world.sites.oathhold.KingfisherGate.*;
  * addresses while fitting new parts. The old boat still flies until
  * the player takes the replacement sail upstairs to the loft. */
 public record Tailwind(int parts,int fitted){
+    private static final long REFIT=1L<<57;
     public static final Tailwind EMPTY=new Tailwind(0,0);
     public static final BlockPos TABLE=new BlockPos(X,10,Z-2);
     static final Codec<Tailwind> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -60,7 +61,7 @@ public record Tailwind(int parts,int fitted){
         return parts==fitted || made(parts)!=15 || Integer.bitCount(voices&4095)<3?this:new Tailwind(parts,parts);
     }
     /** Four dyes are personal. The letter the player wrote decides
-     * the finish in the shop. The last two bits fly the extra flags. */
+     * the finish in the shop. The high bit flies both school flags. */
     int livery(GuildLetters letters,int witnesses){
         int marks=(witnesses&4095)==4095?1<<16:0;
         for(int q=0;q<4;q++){
@@ -101,7 +102,11 @@ public record Tailwind(int parts,int fitted){
             return false;
         }
         tell(p,"Use a plain feather while falling. Look to steer, dip for speed, look up to brake. A friend can board empty-handed.");
-        tell(p,"Hear all twelve voices to fly the school colours. Relieve four more street trades for a longer flight.");
+        int trades=WalkersBook.read(p).trades();
+        int more=4-trades%4;
+        tell(p,((voices&4095)==4095?"Both school flags are flying. ":"Hear all twelve voices to fly the school colours. ")+
+            (trades>=16?"The whole city helped. 30 seconds of flight.":
+            "Help "+more+" more street "+(more==1?"trade":"trades")+" for three extra seconds."));
         return true;
     }
     private static void tell(ServerPlayer p,String s){
@@ -143,7 +148,7 @@ public record Tailwind(int parts,int fitted){
         return read(p).ink(GuildLetters.read(p),FisherVoice.heard(p));
     }
     /** Twelve witnesses, four parts, the launch, four shop numbers,
-     * four open letters and four seals fit in one private chart page. */
+     * four open letters, four seals and a pending refit fit on one chart page. */
     long ink(GuildLetters letters,int voices){
         long bits=(voices&4095)|made(parts)<<12|(built()?1<<16:0);
         for(int q=0;q<4;q++){
@@ -153,9 +158,10 @@ public record Tailwind(int parts,int fitted){
             if(letters.answered(a))bits|=1L<<(49+q);
             if(letters.sealed(a))bits|=1L<<(53+q);
         }
-        return bits;
+        return built() && parts!=fitted?bits|REFIT:bits;
     }
     static int suggest(long ink){
+        if((ink&REFIT)!=0)return 16;
         int missing=(~(int)ink)&4095;
         if(Integer.bitCount(missing)>9)return Integer.numberOfTrailingZeros(missing);
         for(int i=0;i<4;i++)if((ink&1L<<(12+WALK[i]))==0)return 12+i;
@@ -171,6 +177,8 @@ public record Tailwind(int parts,int fitted){
                 (ink&1L<<i)!=0);
         }
         if(i==16){
+            if((ink&REFIT)!=0)return new MarinerRoute.Stop(TABLE,"The sail loft",
+                "Your new fitting is ready. Touch the compass stone at the sail table with an empty hand to swap it in.",false);
             boolean done=(ink&65536)!=0;
             return new MarinerRoute.Stop(TABLE,"The sail loft",done?
                 "Use a feather as you fall. Dip to dive, lift to brake. A friend boards empty-handed. Bring new parts here to refit.":
@@ -184,7 +192,7 @@ public record Tailwind(int parts,int fitted){
         boolean sent=(ink&1L<<(49+q))!=0;
         var post=GuildHand.assigned(a,sent?0:1).post();
         return new MarinerRoute.Stop(ready?new BlockPos(a.x(),2,a.z()+17):new BlockPos(post.lx(),post.ly(),post.lz()),
-            a.name()+" · "+piece(a),done?"Fitted by this trade. Learn from another workshop in this quarter and return to the loft to change the finish.":
+            a.name()+" · "+piece(a),done?"Made here. Learn from another workshop in this quarter and return to the loft to change the finish.":
             ready?"Use the middle white tile empty-handed. "+WingLesson.lesson(q):
             sent?"Read the reply from the owner at the south counter. Touch the middle white tile with an empty hand.":
             "Answer the apprentice at the north counter, then take the reply from the owner opposite. Any workshop in this quarter can teach you.",done);

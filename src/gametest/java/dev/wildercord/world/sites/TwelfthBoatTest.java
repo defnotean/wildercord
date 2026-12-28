@@ -6,7 +6,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.entity.FakePlayer;
+import io.netty.channel.ChannelFutureListener;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -31,7 +37,7 @@ public final class TwelfthBoatTest extends CrewWalkTest {
     @Override protected int fieldOfView(){return 61;}
     @Override protected int distance(){return 7;}
     @Override protected int delay(boolean first){return first?45:12;}
-    private FakePlayer pilot,guest;
+    private ServerPlayer pilot,guest;
     private RescueWing gull;
     private Wolf dog;
 
@@ -45,8 +51,15 @@ public final class TwelfthBoatTest extends CrewWalkTest {
             person.setAttached((AttachmentType<Tailwind>)key.get(null),new Tailwind(parts.parts(),parts.parts()));
         }catch(ReflectiveOperationException e){throw new AssertionError(e);}
     }
-    private FakePlayer friend(String name,double x,double y,double z,float yaw){
-        var a=new FakePlayer(level,new GameProfile(UUID.randomUUID(),name)){};
+    private ServerPlayer friend(String name,double x,double y,double z,float yaw){
+        // Fabric's FakePlayer always rejects startRiding. Exercise vanilla's
+        // complete mount and dismount paths with a silent second client.
+        var profile=new GameProfile(UUID.randomUUID(),name);
+        var a=new ServerPlayer(level.getServer(),level,profile,ClientInformation.createDefault());
+        a.connection=new ServerGamePacketListenerImpl(level.getServer(),new Connection(PacketFlow.SERVERBOUND),
+            a,CommonListenerCookie.createInitial(profile,false)){
+            @Override public void send(Packet<?> packet,ChannelFutureListener callback){}
+        };
         a.snapTo(x,y,z,yaw,0);
         a.setNoGravity(true);
         user().connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(a)));
@@ -67,7 +80,7 @@ public final class TwelfthBoatTest extends CrewWalkTest {
     private InteractionResult feather(ServerPlayer p){
         return UseItemCallback.EVENT.invoker().interact(p,level,HAND);
     }
-    private void open(FakePlayer p){
+    private void open(ServerPlayer p){
         pilot=p;
         p.setItemInHand(HAND,new ItemStack(Items.FEATHER));
         p.fallDistance=1;
@@ -81,8 +94,9 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         level.setBlock(above,STONE.defaultBlockState(),2);
         check(feather(p)==InteractionResult.FAIL && RescueWing.rest(p)==0,"no headroom");
         level.setBlock(above,AIR.defaultBlockState(),2);
-        check(feather(p)==InteractionResult.SUCCESS && p.getVehicle() instanceof RescueWing,
-            "boat at "+p.position()+" passenger "+p.getVehicle());
+        var launch=feather(p);
+        check(launch==InteractionResult.SUCCESS && p.getVehicle() instanceof RescueWing,
+            launch+" boat at "+p.position()+" passenger "+p.getVehicle());
         gull=(RescueWing)p.getVehicle();
         check(gull.driver()==p.getId() && p.fallDistance==0 && RescueWing.rest(p)>0,"pilot and wait");
         check(feather(p)==InteractionResult.PASS,"no duplicate while riding");

@@ -43,6 +43,18 @@ class WingLessonTest {
         assertTrue(KingfisherGate.PLAN.at(-1,10,-1).is(TEAL));
         assertTrue(KingfisherGate.PLAN.at(1,10,-1).is(BRASS));
     }
+    @Test void theOtherTilesNeverBlockTheTopFromACrouch(){
+        for(int side:new int[]{-1,1})for(double eyes:new double[]{1.27,1.62}){
+            for(int key:new int[]{-3,0,3}){
+                var at=new BlockPos(key,0,0);
+                var ray=WingLesson.face(at);
+                var eye=new net.minecraft.world.phys.Vec3(.5,eyes,.5+side*2.216);
+                var touch=eye.lerp(ray,(eyes-1)/(eyes-ray.y));
+                assertEquals(at,BlockPos.containing(touch.x,.99,touch.z));
+                assertTrue(ray.distanceTo(eye)<4.5);
+            }
+        }
+    }
     @Test void everyPatternIsPlayableFromEitherSideAndAPlayerCannotSkipTheLesson(){
         var seen=new HashSet<String>();
         for(var a:GuildSquare.ALL)for(int s:SIDES){
@@ -133,6 +145,10 @@ class WingLessonTest {
         assertEquals(style|1<<16,first.livery(b,4095));
         var pending=first.add(GuildSquare.get(157));
         assertEquals(style,pending.livery(b,7));
+        assertEquals(16,Tailwind.suggest(pending.ink(b,7)));
+        assertFalse(Tailwind.stop(16,pending.ink(b,4095)).done());
+        assertTrue(Tailwind.stop(16,pending.rig(7).ink(b,7)).done());
+        assertEquals(3,Tailwind.suggest(pending.rig(7).ink(b,7)));
         assertNotEquals(style,pending.rig(7).livery(b,7));
         var encoded=Tailwind.CODEC.encodeStart(JsonOps.INSTANCE,pending).getOrThrow();
         assertEquals(pending,Tailwind.CODEC.parse(JsonOps.INSTANCE,encoded).getOrThrow());

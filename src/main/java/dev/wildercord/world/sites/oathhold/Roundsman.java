@@ -102,6 +102,10 @@ public record Roundsman(int id,int x,int z,boolean vertical,int side,Load load,
             if((max(abs(x),abs(z))>644)!=(max(abs(q.x()),abs(q.z()))>644))continue;
             if((q.x()<0)!=(x<0) || (q.z()<0)!=(z<0))continue;
             int d=abs(q.x()-5-x)+abs(q.z()-15-z);
+            // A porter on either kerb of the glassworks leaves the
+            // lamps for re-lensing. The opposite kerb costs ten steps.
+            if(load==Load.LAMPS && q.trade()==GuildSquare.Trade.LENS &&
+                abs(q.x()-x)+abs(q.z()-z)==24)d-=10;
             if(d<found){found=d;best=q;}
         }
         return best;

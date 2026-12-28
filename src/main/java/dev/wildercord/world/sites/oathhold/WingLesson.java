@@ -160,9 +160,14 @@ public final class WingLesson {
             SoundEvents.NOTE_BLOCK_CHIME,SoundSource.BLOCKS,at.getX()+.5,at.getY()+1.1,at.getZ()+.5,
             .72F,i<0?.64F:i==0?.904F:1.28F,p.getRandom().nextLong()));
     }
+    // Trace to just inside the upper face. From a crouch a line a
+    // tenth of a block deeper can hit the neighbouring inlay first.
+    static Vec3 face(BlockPos at){
+        return Vec3.atBottomCenterOf(at).add(0,.997,0);
+    }
     private static boolean near(ServerPlayer p,BlockPos at){
         if(!at.closerToCenterThan(p.getEyePosition(),5.5) || !SeventhPane.valid(p))return false;
-        var ray=p.level().clip(new ClipContext(p.getEyePosition(),Vec3.atBottomCenterOf(at).add(0,.91,0),
+        var ray=p.level().clip(new ClipContext(p.getEyePosition(),face(at),
             ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         return ray.getType()==HitResult.Type.MISS || ray.getBlockPos().equals(at);
     }

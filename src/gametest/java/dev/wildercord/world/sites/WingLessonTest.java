@@ -94,12 +94,12 @@ public final class WingLessonTest extends CrewWalkTest {
             // The bird stays out of camera transfers. Meet returns
             // to Survival with a real footing beside the speaker.
             meet(f.name(),"work_"+a.number()+"_"+seat,c->c.guildHand()==f);
-            guide(new BlockPos(f.post().lx(),169+f.post().ly(),f.post().lz()));
+            if(built==null)guide(new BlockPos(f.post().lx(),169+f.post().ly(),f.post().lz()));
             pick(0);
             if(seat==1)pick(a.quarter()&1);
             else{
                 pick(0);
-                picture("lesson_"+a.quarter());
+                picture(built==null?"lesson_"+a.quarter():"second_letter");
                 paid+=28;
             }
             leave();
@@ -110,12 +110,12 @@ public final class WingLessonTest extends CrewWalkTest {
         int q=a.quarter();
         var heart=new BlockPos(a.x(),171,a.z()+17*s);
         stand(heart,s*2.216);
-        guide(new BlockPos(a.x(),171,a.z()+17));
+        if(built==null)guide(new BlockPos(a.x(),171,a.z()+17));
         use();
         ready(0);
         check(state().shop()==a && state().side()==s,"right bench "+a);
         if(q==1)client.waitTicks(7);
-        picture("demonstration_"+q);
+        picture(built==null?"demonstration_"+q:"second_workshop");
         if(q==1){
             client.getInput().holdKey(o->o.keyShift);
             try{client.waitTicks(5);aim(heart);use();}
@@ -132,7 +132,12 @@ public final class WingLessonTest extends CrewWalkTest {
             try{
                 client.waitTicks(6);
                 aim(key);
-                if(j==1 || j+1==size)picture("hand_"+q+"_"+j);
+                final int stroke=j;
+                if(q==2){
+                    world.getServer().waitFor(srv->user().isShiftKeyDown()==turn.under(),20);
+                    check(client.computeOnClient(mc->mc.player.isShiftKeyDown())==turn.under(),"crouch on "+stroke);
+                }
+                if(j==1 || j+1==size)picture((built==null?"hand_":"second_hand_")+q+"_"+j);
                 client.waitFor(mc->{
                     int t=turn.age(mc.level.getGameTime());
                     return turn.open(t) && turn.open(t+4);
@@ -148,7 +153,7 @@ public final class WingLessonTest extends CrewWalkTest {
             });
         }
         client.waitFor(mc->WingLesson.current(mc.player)==null,43);
-        paid+=45;
+        if(built==null)paid+=45;
         server(()->{
             check(Tailwind.read(user()).source(q)==a && user().totalExperience==paid,"finish "+a);
             user().setGameMode(GameType.SPECTATOR);
@@ -162,8 +167,8 @@ public final class WingLessonTest extends CrewWalkTest {
             counters(a);
             learn(a,a.quarter()%2==0?-1:1);
         }
-        loaded(634,10,-243);
         view("home",634.5,12.56,-237,634.5,10.673,-244);
+        loaded(634,10,-243);
         stand(LOFT,3.072);
         guide(LOFT);
         use();
@@ -182,6 +187,26 @@ public final class WingLessonTest extends CrewWalkTest {
             check(user().getMainHandItem().isEmpty(),"empty hand still selected");
             System.out.println("TWELFTH BOAT   rigged "+built+"   3 stories, 4 shops, one feather and "+paid+" XP");
         });
+        var glass=GuildSquare.get(29);
+        server(()->user().setGameMode(GameType.SPECTATOR));
+        counters(glass);
+        learn(glass,1);
+        server(()->{
+            var pending=Tailwind.read(user());
+            check(pending.fitted()==built.fitted() && pending.parts()!=built.parts(),"old boat until refit");
+        });
+        view("return",634.5,13.12,-237,634.5,10.673,-244);
+        loaded(634,10,-243);
+        stand(LOFT,3.072);
+        guide(LOFT);
+        use();
+        picture("refitted");
+        server(()->{
+            var fresh=Tailwind.read(user());
+            check(fresh.fitted()==fresh.parts() && fresh.fitted()!=built.fitted(),"glass hinge fitted");
+            check(user().getInventory().countItem(Items.FEATHER)==1 && user().totalExperience==paid,"no repeat launch reward");
+            built=fresh;
+        });
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var again=save.open()){
@@ -190,7 +215,7 @@ public final class WingLessonTest extends CrewWalkTest {
             again.getServer().runOnServer(s->{
                 level=s.overworld();
                 check(Tailwind.read(user()).equals(built) && user().totalExperience==paid,"saved fittings");
-                check(user().getInventory().countItem(Items.FEATHER)==1 && GuildLetters.read(user()).seals()==4,"saved work");
+                check(user().getInventory().countItem(Items.FEATHER)==1 && GuildLetters.read(user()).seals()==5,"saved work");
                 check(WingLesson.current(user())==null,"no lingering lesson");
             });
             int slot=client.computeOnClient(mc->{
