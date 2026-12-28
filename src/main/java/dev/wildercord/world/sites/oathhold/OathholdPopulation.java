@@ -704,6 +704,15 @@ public final class OathholdPopulation {
             var p=f.post();
             if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
         }
+        if(maxX>=-289 && minX<=552 && maxZ>=-722 && minZ<=722){
+            for(var s:ShowStreet.ALL){
+                if(s.x(0,0)+21<minX || s.x(0,0)-21>maxX || s.z(0,0)+21<minZ || s.z(0,0)-21>maxZ)continue;
+                for(int i=0;i<4;i++){
+                    var p=PennyPlayer.ALL.get(4*s.index()+i).post();
+                    if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+                }
+            }
+        }
         if(minX<=45 && maxX>=-45 && minZ<=-263 && maxZ>=-273){
             for(var f:LanternFamily.ALL){
                 var p=f.post();

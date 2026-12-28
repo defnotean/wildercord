@@ -25,9 +25,22 @@ class WardLotsTest {
 
     @Test void allWholeHousesAndAllPostsFitTheirLots(){
         var byPlace=new java.util.HashMap<Long,java.util.List<OathholdPopulation.PlannedSpawn>>();
-        int kerbs=0,road=0;
+        int kerbs=0,road=0,actors=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Roundsman.at(p.lx(),p.ly(),p.lz(),p.archetype())!=null){kerbs++;continue;}
+            var actor=PennyPlayer.at(p.lx(),p.ly(),p.lz(),p.archetype());
+            if(actor!=null){
+                var street=actor.street();
+                int u=p.lx()*street.road().x(1,0)+p.lz()*street.road().z(1,0);
+                int v=p.lx()*street.road().x(0,1)+p.lz()*street.road().z(0,1);
+                assertEquals(street.floor(),p.ly());
+                assertTrue(Math.abs(u-street.block())<=18);
+                assertTrue(Math.abs(v-street.depth())<=3);
+                assertTrue(street.ring() || street.quay() || Math.abs(p.lx())<94 &&
+                    (Math.abs(p.lz())>=528 && Math.abs(p.lz())<=533 || Math.abs(p.lz())>=715 && Math.abs(p.lz())<=720));
+                actors++;
+                continue;
+            }
             var visitor=BellFoundry.at(p.lx(),p.ly(),p.lz(),p.archetype());
             if(visitor!=null && visitor.job().road()){
                 // These public roads run on grade along a lot edge.
@@ -95,6 +108,7 @@ class WardLotsTest {
         assertEquals(8,original.size());
         assertEquals(922,count);
         assertEquals(4247+4*157,residents);
+        assertEquals(176,actors);
         assertEquals(1622,kerbs);
         assertEquals(16,road);
         assertEquals(2418,houses);

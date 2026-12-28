@@ -23,6 +23,7 @@ public final class OathholdOuterWards {
         PostRoad.place(c);
         WashLane.place(c);
         GateStreet.place(c);
+        SilkFair.place(c);
 	}
 
 	private static void buildUrbanGrid(OathholdCanvas c) {

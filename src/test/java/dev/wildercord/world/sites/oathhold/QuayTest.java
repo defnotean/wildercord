@@ -28,15 +28,20 @@ class QuayTest {
         var p=EastQuay.PLAN;
         ShipyardTest.together("Quay",p);
         var homes=new java.util.HashSet<net.minecraft.core.BlockPos>();
-        int count=0;
+        int count=0,players=0;
         for(var a:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=a.lx(),y=a.ly(),z=a.lz();
             if(x<501 || x>555 || Math.abs(z)>221)continue;
             assertTrue(homes.add(new net.minecraft.core.BlockPos(x,y,z)));
             clear(x,y-1,z);
-            count++;
+            var actor=PennyPlayer.at(x,y,z,a.archetype());
+            if(actor!=null){
+                assertTrue(actor.street().quay());
+                players++;
+            }else count++;
         }
         assertEquals(114,count);
+        assertEquals(16,players);
         clear(551,1,12);
         clear(551,1,-12);
         clear(537,1,-2);

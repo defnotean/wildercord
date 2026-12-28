@@ -27,6 +27,10 @@ public final class RoadLetters {
     private static final Choice BACK=new Choice(Component.translatable("sect.wildercord.company.ask.back"),0);
     private static final Choice SHOW=new Choice(text("post"),POST);
 
+    public static boolean reader(int letter,SectMember actor){
+        return letter>=0 && letter<DESK.size() && actor.person()==DESK.get(letter) && actor.resident();
+    }
+
     public static Page offer(Page intro){
         var menu=new ArrayList<>(intro.menu());
         menu.add(SHOW);
@@ -63,7 +67,7 @@ public final class RoadLetters {
             return new Page(text("rumour"),0,BACK);
         int next=next(record,n);
         var more=next==-1 || next==n?BACK:new Choice(text("another"),READ+next);
-        if(local!=n){
+        if(!reader(n,actor)){
             var here=DESK.get(n).nameIn(actor.campus());
             var message=text("where",line(n,"title"),here,line(n,"role"));
             return more==BACK?new Page(message,0,BACK):new Page(message,0,more,BACK);

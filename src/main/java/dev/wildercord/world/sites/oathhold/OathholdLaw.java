@@ -214,6 +214,7 @@ public final class OathholdLaw {
         MusterBook.init();
         FeatherGame.init();
         TwinWindows.init();
+        LastVerse.init();
         SoundingBook.init();
         Lifeline.init();
         LanternRegister.init();
