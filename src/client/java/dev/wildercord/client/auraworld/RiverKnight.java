@@ -78,18 +78,25 @@ public final class RiverKnight {
         if(weight>0 && !simple && !MagicQuality.reducedFlash){
             int color=north?0xffa32a:0x43deff;
             var where=new Matrix4f(stack.last().pose()).invert().transformPosition(new Vector3f());
-            blade.intent(stack,out,at(f,f.hit-1,m),color,0xfffcdb,.18F*weight,where);
-            blade.intent(stack,out,at(f,f.hit,m),color,0xfffcdb,.56F*weight,where);
-            var future=f.sample(f.hit);
-            var pose=f.pose(future,true);
-            stack.pushPose();
-            try{
-                stack.translate((future.x(true)-m.x(true))/f.height,pose.lift(),
-                    (future.z(true)-m.z(true))/f.height);
-                out.order(2).submitCustomGeometry(stack,RenderTypes.entityTranslucent(rig.skin),
-                    (root,ink)->rig.body.articulated(pose.joints(),"",0,root,ink,
-                        LightCoordsUtil.FULL_BRIGHT,CLEAR,round(39*weight)<<24|color));
-            }finally{stack.popPose();}
+            // The advance impression travels through the same keys.
+            // At the flower, two full suits would hide the real hands.
+            // Keep the crossing edge and leave the figure to the gallery.
+            float preview=f.hit-2.4F+3.9F*clamp((delta+15)/10,0,1);
+            blade.intent(stack,out,at(f,preview-.84F,m),color,0xfffcdb,.126F*weight,where);
+            blade.intent(stack,out,at(f,preview,m),color,0xfffcdb,.674F*weight,where);
+            float x=where.x*f.height+m.x(true),z=where.z*f.height+m.z(true);
+            if(abs(x)>37 || z< -24 || z>56){
+                var future=f.sample(preview);
+                var pose=f.pose(future,true);
+                stack.pushPose();
+                try{
+                    stack.translate((future.x(true)-m.x(true))/f.height,pose.lift(),
+                        (future.z(true)-m.z(true))/f.height);
+                    out.order(2).submitCustomGeometry(stack,RenderTypes.entityTranslucentEmissive(rig.skin),
+                        (root,ink)->rig.body.articulated(pose.joints(),"",0,root,ink,
+                            LightCoordsUtil.FULL_BRIGHT,CLEAR,round(19*weight)<<24|color));
+                }finally{stack.popPose();}
+            }
         }
         int count=simple?4:11;
         var past=new ArrayList<Matrix4f>(count);

@@ -45,8 +45,19 @@ public final class FerrymanReelTest extends CrewWalkTest {
             double v=i/209.;
             double a=v*2*PI;
             double offset=-cos(v*PI);
-            angle(t,28.628+1.362*cos(a),2.491+.638*sin(a)*sin(a)+.166*sin(a),78+offset*6.581,
+            angle(t,29.907+1.058*cos(a),2.542+.649*sin(a)*sin(a)+.166*sin(a),78+offset*6.581,
                 34,2.584+.233*sin(a*2),78+offset*6.018);
         });
+    }
+    @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){
+        try(var again=save.open()){
+            client.waitFor(mc->mc.level!=null && mc.player!=null && Playbill.watching(mc.player)!=null,434);
+            again.getServer().waitFor(s->{
+                var town=s.overworld();
+                var box=new net.minecraft.world.phys.AABB(26,168,70,39,176,92);
+                return town.getEntitiesOfClass(dev.wildercord.world.sites.oathhold.OathholdCitizen.class,box,
+                    a->a.curio()!=null && a.curio().side()==0).size()==2;
+            },333);
+        }
     }
 }

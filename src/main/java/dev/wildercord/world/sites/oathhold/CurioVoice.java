@@ -88,7 +88,7 @@ public record CurioVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             buttons.add(ask("Red hitch for me.",RED));
             buttons.add(ask("Brass loop for the crew.",GOLD));
             buttons.add(ask("How do I use it?",FIGHT));
-            return new Page(Component.literal("Red gives you two hearts and twelve aura. Brass gives you half that and the full share to friends within eight blocks. I'll retie it any time."),buttons,2);
+            return new Page(Component.literal("Red gives you two hearts and, if you know a breathing method, twelve aura. Brass gives you half and the full share to friends within eight blocks."),buttons,2);
         }
         var choices=new ArrayList<FolkTalk.Choice>();
         choices.add(ask(met?"Go on.":"What happened here?",ONCE));

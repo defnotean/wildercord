@@ -152,7 +152,7 @@ public final class FerrymanTest extends CrewWalkTest {
         lesson(-1,true);lesson(-1,false);
         view("north",-537,3.99,-47,-537,2.636,-54);
         time(13568);
-        view("crane",-523.993,6.447,45.682,-537,7.513,54);
+        view("crane",-530.354,4.177,45.682,-537,6.022,54);
         loaded(-537,0,53);
         server(()->people(1));
         view("ribs",-537,3.67,44.28,-537,3.77,54);
@@ -205,11 +205,11 @@ public final class FerrymanTest extends CrewWalkTest {
         slips();
         street("curios",-24,39,75,121,true);
         time(5620);
-        view("sign",22.068,5.398,65.128,34,4.314,78);
+        view("sign",27.228,3.312,70.228,34,4.314,78);
         loaded(34,1,78);
         server(()->people(0));
         view("armour",29.944,2.973,71.09,34,2.633,72);
-        view("needle",29.797,2.778,77.139,34,2.497,78);
+        view("needle",31.277,2.841,77.621,34,2.45,77.943);
         learn(1,"pina",0);
         tie(0,"red");
         view("red",29.244,2.64,77.456,34.551,2.53,78.098);

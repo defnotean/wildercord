@@ -51,4 +51,15 @@ public final class ThroughStreetsTest extends CrewWalkTest {
         time(13552);
         view("night",-25.014,3.62,-446.197,-35.854,4.1,-442);
     }
+    @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){
+        try(var again=save.open()){
+            client.waitFor(mc->mc.level!=null && mc.player!=null && Playbill.watching(mc.player)!=null,434);
+            again.getServer().waitFor(s->{
+                var desk=new net.minecraft.core.BlockPos(-32,171,-442);
+                return s.overworld().hasChunkAt(desk) && !s.overworld().getEntitiesOfClass(
+                    dev.wildercord.world.sites.oathhold.OathholdCitizen.class,
+                    new net.minecraft.world.phys.AABB(desk).inflate(10,4,10),a->a.workplace().equals(desk)).isEmpty();
+            },333);
+        }
+    }
 }

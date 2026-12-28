@@ -1,6 +1,8 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.Aura;
+import dev.wildercord.aura.AuraAttachments;
+import dev.wildercord.aura.AuraRules;
 import dev.wildercord.aura.BreathingMethods;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import dev.wildercord.world.sites.oathhold.*;
@@ -54,7 +56,10 @@ public final class SlipstreamTest extends BuildingGallery {
         p.resetFallDistance();
         p.getFoodData().setFoodLevel(13);
         p.setHealth(knot==0?20:8);
-        Aura.spend(p,24,"lesson");
+        // A new visitor has no breathing method and no aura pool.
+        // Keep the first untrained for the contact control. Learn
+        // Stone before testing the two returns, with space to heal.
+        if(knot!=0)p.setAttached(AuraAttachments.AURA,new AuraAttachments.Data("stone",AuraRules.GLOW,0,3,0));
         xp=p.totalExperience;
         knight=AuraWorld.FALLEN_KNIGHT.create(level,EntitySpawnReason.EVENT);
         knight.setRank(3);
@@ -118,12 +123,16 @@ public final class SlipstreamTest extends BuildingGallery {
             var p=player();
             if(color==SecondHand.BRASS)pets();
             double air=Aura.aura(p);
+            double coat=Aura.coated(p)?AuraRules.COAT_COST:0;
+            check(Aura.capacity(p)-air>=12,"room for breath");
             float before=knight.getHealth();
             p.attack(knight);
             System.out.println("KNOT return "+color+" enemy "+before+" / "+knight.getHealth()+" player "+p.getHealth()+
                 " aura "+air+" / "+Aura.aura(p));
             check(before>knight.getHealth() && p.getHealth()==(color==SecondHand.BRASS?10:12),"wrong recovery");
-            check(Aura.aura(p)>=air+(color==SecondHand.BRASS?6:12)-.001,"breath");
+            double returned=Aura.aura(p)-air+coat;
+            int amount=color==SecondHand.BRASS?6:12;
+            check(returned>=amount-.001 && returned<amount+2,"breath "+returned);
             check(SlippingSteel.open(p)==null && FerryKnot.book(p).answered() && p.totalExperience==xp,"one counter");
             rest=SlippingSteel.ready(p);
             check(rest==level.getGameTime()+240,"cooldown");

@@ -48,6 +48,7 @@ final class Counterweights {
             sinker(d,dye,glass,n,fine);
             d.pop();
 
+            if(detail>0)bird(d,f,time,t,s,dye,glass,fine);
             double a=z+.39;
             double anchor=1.29+.19*kick;
             double q=x+s*.367;
@@ -79,6 +80,50 @@ final class Counterweights {
         if(time>=-3 && time<13 && !quiet)
             shavings(d,f,time,glass,fine);
     }
+    /** The two little pilots show the footwork before the blade
+     * leaves the shoulder. Each brass bird rides a folding arm. */
+    private static void bird(FairPaint d,RailLesson form,double time,double t,int s,int dye,int jewel,boolean fine){
+        boolean duck=form.action==RailLesson.Cut.DUCK,jump=form.action==RailLesson.Cut.JUMP;
+        double wake=span(time,-16,-12,2,12);
+        double n=span(time,-14,-7,3,14);
+        double spring=span(time,-18,-15,-14,-9);
+        double x=s*(1.929+(form.side>0?1.141*n:0));
+        double y=1.585+sin(t*.079)*.027+(duck?-.81*n:jump?1.38*n-.215*spring:.228*sin(n*PI));
+        double z=4.798;
+        double wing=sin(time*1.14)*.526*wake+(jump?.42:-.18);
+        double a=s*3.401;
+        rod(d,LEAD,.103,a,1.534,6.012,x,1.534,5.395);
+        rod(d,BRASS,.054,x,1.534,5.395,x,y,5.395);
+        rod(d,BRASS,.054,x,y,5.395,x,y,z);
+        d.push(x,y,z).lean(s*(.073+n*(form.side>0?.468:0))).yaw(-s*(.356-.986*n));
+        d.tip(duck?-.8*n:jump?.531*n:.08*spring);
+        d.box(0,.015,.18,.394,.461,.61,INDIGO);
+        d.box(0,-.06,.024,.379,.333,.51,dye);
+        d.box(0,-.02,-.161,.312,.331,.238,wake>.3?LIGHT:GOLD);
+        d.box(0,.248,-.106,.441,.373,.393,jewel);
+        d.box(0,.195,-.184,.467,.185,.284,LEAD);
+        d.box(0,.108,-.32,.153,.084,.441,GOLD);
+        d.box(0,.066,-.414,.091,.044,.278,RIM);
+        for(int h:SIDE){
+            d.box(h*.161,.214,-.332,.083,.089,.036,LIGHT);
+            d.box(h*.172,.371,-.04,.169,.171,.267,INDIGO);
+            d.push(h*.196,.093,.17).lean(h*(-.723+wake*.67+wing));
+            for(int k=0;k<3;k++){
+                double length=.224+.083*k+.071*wake;
+                d.box(h*length*.5,-.029*k,.131*k,length,.105,.147,k==1?jewel:SKY);
+                d.box(h*length,-.029*k,.131*k,.143,.102,.128,k==2?dye:LIGHT);
+            }
+            d.pop();
+            if(fine){
+                d.push(h*.091,.036,.435).lean(h*.135);
+                d.box(0,.03,0,.135,.122,.444,SKY);
+                d.box(0,.03,.214,.113,.129,.111,WHITE_CREST);
+                d.pop();
+            }
+        }
+        d.pop();
+    }
+    private static final int WHITE_CREST=0xfffaea;
     private static void carriage(FairPaint d,double x,double z,double kick,int dye,boolean fine){
         for(int s:SIDE){
             d.box(.526*s,.023,4.417,.065,.047,4.026,BRASS);
