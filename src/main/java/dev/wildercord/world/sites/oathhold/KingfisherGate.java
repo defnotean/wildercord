@@ -30,7 +30,10 @@ final class KingfisherGate {
             "We were twelve hungry children on that school ship. Nobody believed her when she said the boat had wings. So I came here to build her a pair."));
         c.lecternBook(X+4,10,Z+1,WEST,"The High Table","Quay register",List.of(
             "Start below the bird. A straight line east takes you into Herring Hall. West by the brick houses for the baths. Follow the silver fish south to the quay.",
-            "We lay out the sail up here to dry. Don't stand on the threads. A single broken one makes a line of daylight right down the middle."));
+            "We lay out the sail up here to dry. Don't stand on the threads. A single broken one makes a line of daylight right down the middle.",
+            "Hear three of us tell the story. Find our bird on the map in your lantern register. Choose a workshop in each quarter. The big displays have white keys at both counters.",
+            "Answer the apprentice to the north. Get the reply to the south. Touch the middle white key with your bare hand to start a lesson. Come back here with a hinge, a lamp, a wing and a keel.",
+            "Put your hand on the grey stone in our table. Then take a feather, wait until you're falling and use it in the air. There's a spare seat. There always will be."));
     }
     private static void build(Stonework p){
         pavement(p);

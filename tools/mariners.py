@@ -1,4 +1,4 @@
-"""The fourteen enamel stops of the mariner's chart.
+"""The fifteen enamel stops of the mariner's chart.
 
 The big roundels and their hand-tuned small print share a punch.
 All paths use integer pixels at 56 x 56. No source bitmaps.
@@ -628,6 +628,108 @@ def small_quilt(a):
     a.dot(14,20,WHITE)
 
 
+def kingfisher(a):
+    # The witness who swore she saw a wing, before anybody made one.
+    # Dawn seen from the water, behind the long straight bill.
+    a.box(0,0,55,55,NIGHT)
+    a.box(0,23,55,55,'#182264')
+    a.box(0,38,55,55,'#151855')
+    for i in range(9):
+        t=pi+i*pi/8
+        r=19 if i%2 else 22
+        a.line(GOLD,[(26+cos(t)*10,27+sin(t)*10),(26+cos(t)*r,27+sin(t)*r)],2)
+    a.oval(26,26,13,13,GOLD,RUSSET)
+    a.oval(26,25,12,12,HONEY)
+    a.oval(26,25,10,10,IVORY)
+    a.box(0,26,55,41,'#14215a')
+    a.line(HONEY,[(9,26),(23,26)])
+    a.line(GOLD,[(13,28),(20,28)])
+    a.line(IVORY,[(15,24),(24,24)])
+    a.line(BLUE,[(11,38),(20,38)])
+    a.line(POOL,[(16,40),(19,40)])
+    # Breast, bib and shoulder.
+    a.panel(BLACK,[(19,29),(45,22),(53,35),(49,53),(18,55),(20,42),(23,37),(18,34)])
+    a.panel('#ab3517',[(19,32),(39,30),(36,50),(24,53),(20,49),(21,42),(24,37)])
+    a.panel('#fa5b14',[(19,32),(36,33),(27,45),(26,52),(20,49),(22,41),(25,37)])
+    a.panel('#ff9b20',[(20,33),(25,33),(30,37),(25,43),(23,50),(21,48),(23,41),(26,37)])
+    a.line(HONEY,[(20,33),(26,34),(28,36),(24,42),(23,46)],2)
+    a.line(IVORY,[(21,33),(24,34),(26,35)])
+    a.panel(SEA,[(28,52),(30,42),(35,37),(43,35),(51,39),(48,51),(37,54)])
+    a.panel('#006d99',[(30,53),(31,44),(35,39),(40,37),(50,41),(42,53)])
+    for dx,dy in ((31,44),(35,40),(40,40),(35,46),(42,44)):
+        a.panel(POOL,[(dx,dy),(dx+3,dy-2),(dx+7,dy+3),(dx+4,dy+4),(dx,dy+3)])
+        a.line('#13dede',[(dx,dy+2),(dx,dy),(dx+3,dy-2),(dx+5,dy)])
+        a.dot(dx+2,dy-1,GLOW)
+    # Crest has a cut edge, white cheeks dip down at the nape.
+    a.panel(BLACK,[(17,29),(19,24),(24,19),(30,17),(41,17),(46,20),(51,26),(48,26),
+                   (52,33),(49,33),(51,40),(44,37),(34,37),(26,33)])
+    a.panel(SEA,[(19,29),(27,22),(40,20),(49,25),(46,25),(51,32),(48,32),(50,39),
+                 (43,36),(34,36),(25,32)])
+    a.panel('#1468b1',[(19,28),(23,21),(30,18),(40,18),(48,23),(43,23),(49,28),(40,25),(30,25)])
+    a.panel('#05bdcf',[(18,28),(23,22),(30,18),(40,18),(45,21),(36,20),(41,22),(32,22),(26,25)])
+    a.line('#54fff5',[(21,25),(26,21),(31,19),(36,19)],2)
+    a.line('#d8fffa',[(26,21),(29,20)])
+    a.line(GLOW,[(31,22),(35,21)])
+    a.line(SKY,[(40,21),(44,22)])
+    a.line(POOL,[(43,23),(46,25)])
+    a.panel(BLACK,[(17,31),(21,27),(30,24),(41,24),(31,29),(27,32)])
+    a.panel(CLOUD,[(30,31),(35,27),(40,27),(46,32),(49,37),(39,33)])
+    a.panel(WHITE,[(30,31),(35,27),(40,27),(45,32),(47,35),(40,32)])
+    a.line(IVORY,[(37,28),(40,28),(43,31)])
+    a.oval(29,28,4,4,BLACK)
+    a.oval(29,28,3,3,EMBER)
+    a.oval(29,28,2,2,GOLD)
+    a.oval(29,28,1,1,PEN)
+    a.box(27,26,28,27,WHITE)
+    a.dot(30,30,IVORY)
+    # Needle beak. The point stops one pixel inside the inner rim.
+    a.panel(BLACK,[(4,35),(18,28),(22,28),(26,32)])
+    a.panel('#414271',[(5,34),(19,29),(23,31)])
+    a.line(CLOUD,[(7,33),(18,29),(21,29)])
+    a.line(MIST,[(12,31),(17,29)])
+    a.line(CORAL,[(18,28),(22,27)])
+    a.line(GOLD,[(19,27),(21,27)])
+
+
+def small_kingfisher(a):
+    # A second cut of the same design. Preserve a single catchlight.
+    a.box(0,0,27,27,NIGHT)
+    for x,y in [(4,11),(6,7),(10,5),(14,3),(18,5),(22,8)]:
+        a.line(GOLD,[(x,y),(13,13)])
+    a.oval(13,13,6,6,HONEY)
+    a.oval(13,13,4,4,IVORY)
+    a.box(0,13,27,27,'#162066')
+    a.line(GOLD,[(5,13),(11,13)])
+    a.panel(BLACK,[(9,15),(12,10),(17,8),(21,9),(24,12),(23,12),(27,20),(15,27),(9,25),(11,19)])
+    a.panel('#ff7119',[(9,16),(17,17),(13,23),(13,26),(10,24),(12,19)])
+    a.line(HONEY,[(10,16),(14,18),(11,22),(11,24)])
+    a.panel(BAY,[(14,25),(16,20),(21,18),(25,21),(23,25)])
+    a.line(POOL,[(15,24),(17,21),(19,20),(23,22)],3)
+    a.line(GLOW,[(16,22),(17,20),(20,20),(21,21)])
+    a.panel('#1468b1',[(9,14),(12,11),(17,9),(20,9),(24,12),(19,11),(15,12)])
+    a.line('#18eeee',[(10,13),(13,10),(17,9),(20,10)])
+    a.line(MINT,[(13,10),(16,9)])
+    a.line('#0970ae',[(11,13),(16,11),(20,11),(23,13)])
+    a.line(POOL,[(12,12),(17,10),(21,11)])
+    a.line(SEA,[(16,13),(19,12),(23,13),(24,15)])
+    a.line('#89adcf',[(16,15),(20,16),(24,18)])
+    a.panel(WHITE,[(16,15),(19,13),(21,14),(24,18),(21,16)])
+    a.line(SEA,[(12,16),(17,17),(23,19)])
+    a.oval(14,14,2,2,BLACK)
+    a.oval(14,14,1,1,GOLD)
+    a.dot(14,14,BLACK)
+    a.dot(13,13,WHITE)
+    a.dot(13,15,BRASS)
+    a.dot(15,13,RUSSET)
+    a.dot(14,15,HONEY)
+    a.dot(15,15,EMBER)
+    a.panel(BLACK,[(2,17),(9,14),(12,15)])
+    a.line('#464874',[(4,16),(9,15),(11,15)])
+    a.line(CLOUD,[(4,16),(9,14)])
+    a.dot(9,14,WHITE)
+    a.dot(10,14,BRASS)
+
+
 def die(art,i):
     a=Print(56,56,940+i)
     art(a)
@@ -709,12 +811,14 @@ def badge(source,i):
         small_hearing(a)
     if i==13:
         small_quilt(a)
+    if i==14:
+        small_kingfisher(a)
     rim(a,28)
     return a.im
 
 
 def tray():
-    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing,quilt]
+    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing,quilt,kingfisher]
     sheet=Image.new('RGBA',(224,336))
     for i,art in enumerate(arts):
         b=die(art,i)

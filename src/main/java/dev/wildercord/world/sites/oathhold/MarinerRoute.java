@@ -23,7 +23,8 @@ public enum MarinerRoute {
     CARTS(11,"carts","Last on the Cart",31),
     TABLE(12,"table","The Long Table",20),
     COURT(13,"court","Two Names on the Cloth",10),
-    WARDS(14,"wards","A Quilt for the Road",13);
+    WARDS(14,"wards","A Quilt for the Road",13),
+    BOAT(15,"boat","The Twelfth Boat",17);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     public final int code,size;
@@ -49,6 +50,7 @@ public enum MarinerRoute {
                 yield bits;
             }
             case COURT -> CourtRoll.of(p).ink();
+            case BOAT -> Tailwind.chart(p);
             case WARDS -> Ward.chart(Quilt.read(p),Postbag.record(p));
             case CHAIN -> SoundingBook.log(p);
             case SLEEVE -> Lifeline.record(p)|(SoundingBook.free(SoundingBook.log(p))?16:0);
@@ -76,6 +78,7 @@ public enum MarinerRoute {
         int n=(int)ink;
         return switch(this){
             case COURT -> CourtMap.suggest(ink);
+            case BOAT -> Tailwind.suggest(ink);
             case WARDS -> Ward.suggest(ink);
             case VOYAGES -> {
                 for(var m:Manifest.ALL)
@@ -163,6 +166,7 @@ public enum MarinerRoute {
         return switch(this){
             case VOYAGES -> voyage(index,n);
             case COURT -> CourtMap.stop(index,ink);
+            case BOAT -> Tailwind.stop(index,ink);
             case WARDS -> Ward.stop(index,ink);
             case CHAIN -> chain(index,n);
             case SLEEVE -> sleeve(index,n);

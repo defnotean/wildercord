@@ -249,6 +249,7 @@ LANG={
     'item.wildercord.tide.seats':'Two seats. Look to steer. Hold back to stop.',
     'item.wildercord.tide.rest':'Ask Perrin at the Tide Organ to trade shells.',
     'entity.wildercord.whale_wake':'Last Light',
+    'entity.wildercord.twelfth_boat':'The Twelfth Boat',
     'entity.wildercord.paper_launch':'The Twenty-Eighth Name',
 }
 

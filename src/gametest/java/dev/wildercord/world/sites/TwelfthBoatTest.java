@@ -1,0 +1,211 @@
+package dev.wildercord.world.sites;
+
+import com.mojang.authlib.GameProfile;
+import dev.wildercord.world.sites.oathhold.*;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import static net.minecraft.world.level.block.Blocks.*;
+
+/** Flight course isolated from the full Survival playthrough in
+ * WingLessonTest. Each flight gets a fresh driver, never an edited
+ * cooldown. The last one follows the actual quay for the flight reel. */
+public final class TwelfthBoatTest extends CrewWalkTest {
+    private static final InteractionHand HAND=InteractionHand.MAIN_HAND;
+    @Override protected int fieldOfView(){return 61;}
+    @Override protected int distance(){return 7;}
+    @Override protected int delay(boolean first){return first?45:12;}
+    private FakePlayer pilot,guest;
+    private RescueWing gull;
+    private Wolf dog;
+
+    @SuppressWarnings("unchecked")
+    private void equip(ServerPlayer person){
+        try{
+            var key=Class.forName(Tailwind.class.getName()+"$Data").getDeclaredField("BOAT");
+            key.setAccessible(true);
+            var parts=Tailwind.EMPTY;
+            for(int site:new int[]{43,30,106,126})parts=parts.add(GuildSquare.get(site));
+            person.setAttached((AttachmentType<Tailwind>)key.get(null),new Tailwind(parts.parts(),parts.parts()));
+        }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+    }
+    private FakePlayer friend(String name,double x,double y,double z,float yaw){
+        var a=new FakePlayer(level,new GameProfile(UUID.randomUUID(),name)){};
+        a.snapTo(x,y,z,yaw,0);
+        a.setNoGravity(true);
+        user().connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(a)));
+        level.addNewPlayer(a);
+        return a;
+    }
+    private Wolf pup(ServerPlayer owner,boolean stay){
+        var wolf=EntityTypes.WOLF.create(level,EntitySpawnReason.COMMAND);
+        wolf.tame(owner);
+        wolf.setOrderedToSit(stay);
+        wolf.setNoAi(true);
+        wolf.snapTo(owner.getX()+1,owner.getY()+.85,owner.getZ()-.643,0,0);
+        wolf.setDeltaMovement(0,-.234,0);
+        wolf.fallDistance=1.75;
+        check(level.addFreshEntity(wolf),"pet");
+        return wolf;
+    }
+    private InteractionResult feather(ServerPlayer p){
+        return UseItemCallback.EVENT.invoker().interact(p,level,HAND);
+    }
+    private void open(FakePlayer p){
+        pilot=p;
+        p.setItemInHand(HAND,new ItemStack(Items.FEATHER));
+        p.fallDistance=1;
+        check(feather(p)==InteractionResult.PASS,"before the stories");
+        equip(p);
+        p.fallDistance=0;
+        check(feather(p)==InteractionResult.PASS,"no endless flight");
+        p.fallDistance=1;
+        var above=p.blockPosition().above(2);
+        check(level.getBlockState(above).isAir(),"sky above");
+        level.setBlock(above,STONE.defaultBlockState(),2);
+        check(feather(p)==InteractionResult.FAIL && RescueWing.rest(p)==0,"no headroom");
+        level.setBlock(above,AIR.defaultBlockState(),2);
+        check(feather(p)==InteractionResult.SUCCESS && p.getVehicle() instanceof RescueWing,
+            "boat at "+p.position()+" passenger "+p.getVehicle());
+        gull=(RescueWing)p.getVehicle();
+        check(gull.driver()==p.getId() && p.fallDistance==0 && RescueWing.rest(p)>0,"pilot and wait");
+        check(feather(p)==InteractionResult.PASS,"no duplicate while riding");
+    }
+    private void pool(){
+        place("lake",-44,71,44,176,c->{
+            c.fill(-42,0,74,42,0,174,PRISMARINE_BRICKS.defaultBlockState());
+            c.fill(-41,1,75,41,3,173,OathholdCanvas.WATER);
+            for(int side:new int[]{-1,1}){
+                c.fill(side*2,2,112,side*2,23,128,OathholdCanvas.STONE_BRICKS);
+                c.fill(side*2,23,112,side*2,23,128,SEA_LANTERN.defaultBlockState());
+            }
+            c.fill(-41,1,77,41,23,77,PRISMARINE_BRICKS.defaultBlockState());
+            c.fill(13,4,82,32,4,160,SPRUCE_PLANKS.defaultBlockState());
+        });
+        time(3130);
+        view("lake",6,24,146,0,15,118);
+        loaded(0,12,148);
+    }
+    private void passengers(){
+        server(()->{
+            guest=friend("Harriet",3.127,189,147.93,97);
+            var captain=friend("Keel",.5,189,148.5,180);
+            var off=pup(captain,true);
+            var other=pup(guest,false);
+            open(captain);
+            check(!off.isPassenger() && !other.isPassenger() && gull.getPassengers().size()==1,"leave other pets alone");
+            off.discard();
+            other.discard();
+            guest.setItemInHand(HAND,new ItemStack(Items.PAPER));
+            check(gull.interact(guest,HAND,Vec3.ZERO)==InteractionResult.PASS,"empty hand required");
+            guest.setItemInHand(HAND,ItemStack.EMPTY);
+            check(gull.interact(guest,HAND,Vec3.ZERO)==InteractionResult.SUCCESS && guest.getVehicle()==gull,"second seat");
+        });
+        client.waitFor(mc->mc.level.getEntity(gull.getId()) instanceof RescueWing boat && boat.spread()>.96,64);
+        view("two",7.0,24.17,129.5,.5,19,137);
+        world.getServer().waitFor(s->gull.getZ()<123,74);
+        server(()->{
+            check(gull.spread()<.1F && !gull.ashore(),"tucked in the arch "+gull.position()+" "+gull.spread());
+            check(guest.position().distanceTo(pilot.position())>.79,"separate seats");
+        });
+        world.getServer().waitFor(s->gull.getZ()<95,132);
+        server(()->{
+            check(gull.spread()>.94 && !gull.ashore(),"wings out after passage "+gull.position());
+            guest.stopRiding();
+            check(guest.hasEffect(MobEffects.SLOW_FALLING),"second seat protection");
+            guest.discard();
+        });
+        client.waitTicks(46);
+        server(()->{
+            check(gull.getZ()>=79.8 && gull.getZ()<82,"solid wall "+gull.position());
+            check(level.noCollision(pilot,pilot.getBoundingBox()),"pilot clear");
+            pilot.stopRiding();
+            check(pilot.hasEffect(MobEffects.SLOW_FALLING),"pilot safe");
+            pilot.fallDistance=1;
+            check(feather(pilot)==InteractionResult.FAIL,"wings need to dry");
+            pilot.discard();
+        });
+        client.waitTicks(4);
+        server(()->check(gull.isRemoved(),"no abandoned vehicle"));
+    }
+    private void landing(boolean wet){
+        var x=wet?-17.5:20.5;
+        server(()->{
+            var p=friend(wet?"Harbour":"Haven",x,184,147.5,180);
+            p.setXRot(49);
+            open(p);
+        });
+        world.getServer().waitFor(s->gull.ashore() || gull.isRemoved(),119);
+        server(()->{
+            double y=wet?173:174;
+            check(gull.ashore() && Math.abs(gull.getY()-y)<.571 && pilot.getVehicle()==gull,
+                "beach "+wet+" "+gull.position());
+            System.out.println("TWELFTH BOAT "+(wet?"water":"pier")+" at "+gull.position());
+        });
+        client.waitTicks(24);
+        view(wet?"harbour":"pier",x+4.66,7.72,104,x,5,110);
+        world.getServer().waitFor(s->gull.isRemoved(),57);
+        server(()->{
+            check(!pilot.isPassenger() && pilot.getHealth()==pilot.getMaxHealth(),"arrival");
+            pilot.discard();
+        });
+    }
+    private void crossing(){
+        street("crew",566,-288,701,-193);
+        time(8641);
+        view("gate",609,39,-265,635,11,-238);
+        loaded(634,10,-241);
+        server(()->{
+            var p=friend("Cress",612.5,207,-235.5,-90);
+            dog=pup(p,false);
+            open(p);
+            check(dog.getVehicle()==gull,"falling pet caught");
+            p.setXRot(8);
+        });
+        client.waitFor(mc->mc.level.getEntity(gull.getId()) instanceof RescueWing,48);
+        roll("skiff",92,(i,t)->{
+            check(pilot.getVehicle()==gull && dog.getVehicle()==gull && !gull.isRemoved(),"flying together "+i);
+            if(i==38)pilot.setYRot(-51);
+            if(i==62)pilot.setXRot(-14);
+            double a=.25+i*.027;
+            double x=gull.getX(),y=gull.getY()-169,z=gull.getZ();
+            angle(t,x+Math.cos(a)*6.336,y+3.194+1.434*Math.sin(i*.057),z+Math.sin(a)*6.336,
+                x+.011,y+.94,z);
+        });
+        server(()->{
+            check(!gull.ashore() && gull.getX()>638 && gull.getZ()>-227,"banked turn "+gull.position());
+            pilot.stopRiding();
+            pilot.discard();
+        });
+        client.waitTicks(5);
+        server(()->{
+            check(gull.isRemoved() && dog.isAlive() && !dog.isPassenger() && dog.hasEffect(MobEffects.SLOW_FALLING),
+                "pet released safely");
+            dog.discard();
+            System.out.println("TWELFTH BOAT travelling pair, bridge, wall, landing, pet pickup and dismount");
+        });
+    }
+    @Override protected void record(){
+        pool();
+        passengers();
+        landing(false);
+        landing(true);
+        crossing();
+    }
+}

@@ -15,6 +15,16 @@ import bedrock_export as be  # noqa: E402
 
 
 class BedrockExportTest(unittest.TestCase):
+    def test_school_town_and_passenger_entities(self):
+        for key, carrier in {
+            "road_coach": "minecart", "hour_coach": "minecart",
+            "swan_seat": "birch_boat", "paper_launch": "birch_boat",
+            "twelfth_boat": "oak_boat", "rainfish": "tropical_fish",
+            "oathhold_citizen": "villager", "sect_member": "wandering_trader",
+        }.items():
+            with self.subTest(key=key):
+                self.assertEqual("minecraft:" + carrier, be.guess_entity_carrier(key))
+
     def test_deterministic_uuids(self):
         u1 = be.det_uuid("wildercord.bedrock.rp.header")
         u2 = be.det_uuid("wildercord.bedrock.rp.header")

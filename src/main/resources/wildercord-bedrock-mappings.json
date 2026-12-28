@@ -11913,7 +11913,7 @@
       "displayName": "Hollow Matron"
     },
     "wildercord:hour_coach": {
-      "javaCarrierEntity": "minecraft:zombie",
+      "javaCarrierEntity": "minecraft:minecart",
       "displayName": "Wheel of Hours"
     },
     "wildercord:hushwing_owlet": {
@@ -12009,7 +12009,7 @@
       "displayName": "Oathbound Halberdier"
     },
     "wildercord:oathhold_citizen": {
-      "javaCarrierEntity": "minecraft:zombie",
+      "javaCarrierEntity": "minecraft:villager",
       "displayName": "Oathhold Citizen"
     },
     "wildercord:paper_lantern_spirit": {
@@ -12017,7 +12017,7 @@
       "displayName": "Paper Lantern Spirit"
     },
     "wildercord:paper_launch": {
-      "javaCarrierEntity": "minecraft:zombie",
+      "javaCarrierEntity": "minecraft:birch_boat",
       "displayName": "The Twenty-Eighth Name"
     },
     "wildercord:pearl_pup": {
@@ -12029,7 +12029,7 @@
       "displayName": "Pitchback Beetle"
     },
     "wildercord:rainfish": {
-      "javaCarrierEntity": "minecraft:zombie",
+      "javaCarrierEntity": "minecraft:tropical_fish",
       "displayName": "Rainfish"
     },
     "wildercord:reed_crowned_ferryman": {
@@ -12068,6 +12068,10 @@
       "javaCarrierEntity": "minecraft:rabbit",
       "displayName": "Rimehare"
     },
+    "wildercord:road_coach": {
+      "javaCarrierEntity": "minecraft:minecart",
+      "displayName": "Road Coach"
+    },
     "wildercord:root_guardian": {
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "The Root Guardian"
@@ -12101,7 +12105,7 @@
       "displayName": "Sandmaw Wyrm"
     },
     "wildercord:sect_member": {
-      "javaCarrierEntity": "minecraft:zombie",
+      "javaCarrierEntity": "minecraft:wandering_trader",
       "displayName": "Sect Member"
     },
     "wildercord:shadow_hound": {
@@ -12173,7 +12177,7 @@
       "displayName": "Survey Astrolabe"
     },
     "wildercord:swan_seat": {
-      "javaCarrierEntity": "minecraft:zombie",
+      "javaCarrierEntity": "minecraft:birch_boat",
       "displayName": "Swan Seat"
     },
     "wildercord:sword_master": {
@@ -12243,6 +12247,10 @@
     "wildercord:tussock_pika": {
       "javaCarrierEntity": "minecraft:fox",
       "displayName": "Tussock Pika"
+    },
+    "wildercord:twelfth_boat": {
+      "javaCarrierEntity": "minecraft:oak_boat",
+      "displayName": "The Twelfth Boat"
     },
     "wildercord:vaelkhor": {
       "javaCarrierEntity": "minecraft:horse",

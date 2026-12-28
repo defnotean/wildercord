@@ -48,6 +48,7 @@ public record SquareVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var line=TradeStory.at(a);
         boolean answered=b.answered(a);
         int memory=b.sealed(a)?3:answered?2:1;
+        if(route==9 && f.duty()==0 && b.sealed(a))return next("I can teach you to make the "+Tailwind.piece(a)+". Touch the white tile in the middle of either counter with an empty hand. "+WingLesson.lesson(a.quarter()),memory);
         if(route==5)return next(way(f),memory);
         if(route==6)return next("One question travels round each trade. Give an apprentice your answer at the north bench. Ask an owner for news at the south one. You've heard back from "+b.seals()+" of 32 trades.",memory);
         if(route==7)return next(line.problem(),memory);
@@ -61,7 +62,11 @@ public record SquareVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if((route==2 || route==3) && answered)
             return new Page(Component.literal("I'll write that down. “"+line.label(b.second(a))+"” "+way(f)),memory,
                 ask("The other letters?",6),ask("One more thing.",0));
-        if(route==4 && answered)return next(report(f,b,line),memory);
+        if(route==4 && answered){
+            if(f.duty()==0 && b.sealed(a))return new Page(Component.literal(report(f,b,line)),memory,
+                ask("Teach me a craft.",9),ask("One more thing.",0));
+            return next(report(f,b,line),memory);
+        }
         String greeting=line.greeting(f);
         if(f.duty()==1 && answered)
             greeting=b.origin(a)==a?
@@ -72,6 +77,6 @@ public record SquareVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         String topic=!answered?f.duty()==1?"My advice?":"Who needs a hand?":
             b.sealed(a)?"What happened?":f.duty()==0?"Read the reply.":"My answer?";
         return new Page(Component.literal(greeting),memory,ask(topic,answered?4:1),
-            ask("Your shift?",5),ask("Other trades?",6),ask(!answered && f.duty()==1?"Who runs this place?":"Read the letter.",!answered && f.duty()==1?8:7));
+            ask("Your shift?",5),ask(f.duty()==0 && b.sealed(a)?"Teach me a craft.":"Other trades?",f.duty()==0 && b.sealed(a)?9:6),ask(!answered && f.duty()==1?"Who runs this place?":"Read the letter.",!answered && f.duty()==1?8:7));
     }
 }

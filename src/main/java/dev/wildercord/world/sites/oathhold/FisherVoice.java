@@ -108,6 +108,10 @@ public record FisherVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             p.sendSystemMessage(Component.literal("A pot of soup   ·   "+n+" of 12 voices   ·   "+reward+" XP"+
                 (n==3 || n==12?"   ·   A bowl to take with you":"")).withStyle(ChatFormatting.GOLD));
         }
+        if(route==7){
+            LanternRegister.point(p,new MarinerChart.Pin(MarinerRoute.BOAT,-1));
+            return next("The bird on your chart will follow your progress. You can change your mind about the workshop. Any of the big displays in the same quarter will do.",(mark&bit(f))==0?1:2);
+        }
         return words(f,mark,route);
     }
     static String where(int id){
@@ -139,10 +143,12 @@ public record FisherVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(route==1)return new Page(Component.literal(c.memory),2,ask("And afterwards?",2),ask("Who else was there?",3),ask("Back.",0));
         if(route==2)return next(c.after,2);
         if(route==3)return next(missing(f,heard),page);
+        if(route==6)return new Page(Component.literal("Three of us must vouch for the boat. Hear us out. Answer a letter and learn a craft in each of the four quarters. Bring it all upstairs. I've kept the last seat for you."),page,
+            ask("Mark my chart.",7),ask("Who was on the ship?",3),ask("Back.",0));
         if(route==4)return next("The bread knife on the rack in Herring Hall came from a baker's boat. Her pot of soup fed twelve children on a school ship. We all grew up and took this corner of the quay.",page);
         if(route==5)return next("I work with "+f.mate().name()+". You'll find us "+where(f.id())+". Speak to us with an empty hand. If I sell something, crouch to trade.",page);
         return new Page(Component.literal(c.now),page,
             ask(page==2?"Tell me again.":"You were on the ship?",1),ask("Who else was there?",3),
-            ask("Why a bread knife?",4),ask("Your shift?",5));
+            ask("Why a bread knife?",4),ask("Your shift?",5),ask("Could we build one?",6));
     }
 }

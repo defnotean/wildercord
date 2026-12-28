@@ -378,7 +378,7 @@ public final class MarinerScreen extends Screen {
             int x=ChartMedals.x(i),y=ChartMedals.y(i);
             boolean lit=medals[i].isHoveredOrFocused();
             if(i==k || lit){
-                int radius=16;
+                int radius=ChartMedals.radius(i)+1;
                 g.blit(RenderPipelines.GUI_TEXTURED,PINS,x-radius,y-radius,0,i==k?42:80,
                     2*radius+1,2*radius+1,37,37,256,128);
             }

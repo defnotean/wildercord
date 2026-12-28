@@ -177,6 +177,8 @@ public final class OathholdLaw {
         GuildLetters.init();
         FisherVoice.init();
         WalkersBook.init();
+        WingLesson.init();
+        RescueWing.init();
         QuiltFire.init();
 		Nosebag.init();
 		HighLetters.init();
@@ -235,6 +237,8 @@ public final class OathholdLaw {
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
                 if(state.is(Blocks.LECTERN))WatchLights.log(server,pos);
+                var lesson=WingLesson.touch(server,pos,state);
+                if(lesson!=InteractionResult.PASS)return lesson;
                 if(state.is(Blocks.CHISELED_COPPER.waxed().weathered())){
                     var game=LentButton.touch(server,pos);
                     if(game!=InteractionResult.PASS)return game;

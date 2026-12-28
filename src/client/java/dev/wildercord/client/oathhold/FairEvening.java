@@ -29,6 +29,7 @@ public final class FairEvening {
         RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;
         TravellingWings.submit(context,mc,MAT);
+        SailBench.submit(context,mc,MAT);
         Firelight.submit(context,mc);
         Swallow.submit(context,mc,MAT,level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         var play=Playbill.watching(mc.player);

@@ -163,6 +163,16 @@ def guess_block_fallback(block_id: str) -> tuple[str, bool, int]:
 
 def guess_entity_carrier(entity_id: str) -> str:
     k = entity_id.lower()
+    # Invisible Java seats travel with the riders. Give the bridge a
+    # passenger vehicle, not a hostile mob. Keep these names exact.
+    transport = {
+        "road_coach": "minecart", "hour_coach": "minecart",
+        "swan_seat": "birch_boat", "paper_launch": "birch_boat",
+        "twelfth_boat": "oak_boat", "rainfish": "tropical_fish",
+        "oathhold_citizen": "villager", "sect_member": "wandering_trader",
+    }
+    if k in transport:
+        return "minecraft:" + transport[k]
     mapping = [
         (("cat", "cinnamon"), "minecraft:cat"),
         (("fox",), "minecraft:fox"),

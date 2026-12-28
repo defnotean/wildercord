@@ -280,9 +280,9 @@ def frame():
         gem(a,x,90,4)
     for x in range(309,496,4):
         a.box(x,101,x+1,101,'#deae71')
-    # Seven sockets per row. Keep the click centres in ChartMedals.
-    for j in range(14):
-        x,y,r=307+32*(j%7),213+36*(j//7),15
+    # Seven over eight. Keep the click centres in ChartMedals.
+    for j in range(15):
+        x,y,r=(307+32*j,213,15) if j<7 else (305+28*(j-7),249,13)
         for k,c in enumerate((VIRID,PEN,CHIP,BLACK)):
             a.oval(x,y,r-k,r-k,c)
     a.box(304,268,501,268,VIRID)

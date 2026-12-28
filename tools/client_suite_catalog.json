@@ -1361,6 +1361,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BreadRunTest"]
   },
+  "twelfth-boat": {
+    "description": "Fly the rescue skiff with a second rider. Check a wall, a narrow bridge, land and water, and a falling pet over the quay.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TwelfthBoatTest"]
+  },
+  "wing-lesson": {
+    "description": "Ask the kingfisher crew for the boat, learn all four trades on both sides of real counters and rig a sail that survives a relog.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WingLessonTest"]
+  },
   "kingfisher-gate": {
     "description": "Walk to Herring Hall, the four counters, both loft stairs and the quay. Hear twelve accounts, collect the soup, reopen the world.",
     "purpose": "area",
