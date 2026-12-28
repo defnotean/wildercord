@@ -34,7 +34,7 @@ public final class SecondBellTest extends RopeDogsTest {
     private int food,xp;
     private Vec3 first;
     private Entity stand;
-    private int cameraSide,leaving,metAt;
+    private int cameraSide,leaving,metAt,reaching;
     private Vec3 rail,offset,lens;
     private boolean carried,passed;
 
@@ -167,14 +167,17 @@ public final class SecondBellTest extends RopeDogsTest {
                 mc.setCameraEntity(eye);
                 if(shown)mc.gui.hud.toggle();
             });
-            roll("delivery",97,(j,t)->{
+            roll("delivery",125,(j,t)->{
                 var pet=dog();
                 if(j==9)offer(user().getMainHandItem(),true);
                 if(pet.delivering() && pet.distanceToSqr(first)>2 && pet.act()==RuskHound.CARRY){
                     check(user().getMainHandItem().getCount()==3,"loaf left the hand too early");
                     carried=true;
                 }
-                if(pet.act()==RuskHound.PRESENT)leaving++;
+                if(pet.act()==RuskHound.PRESENT){
+                    leaving++;
+                    if(atSchool().crust()<0 && !RopeDogs.book(user()).shared())reaching++;
+                }
                 if(!passed && RopeDogs.book(user()).shared()){
                     passed=true;
                     metAt=j;
@@ -194,9 +197,9 @@ public final class SecondBellTest extends RopeDogsTest {
             });
             server(()->stand.discard());
         }
-        check(carried && passed && leaving>=6 && metAt<90,"missing carry or handoff "+leaving+" ticks at "+metAt);
+        check(carried && passed && reaching>=6 && leaving>=6 && metAt<90,"missing carry or handoff "+leaving+" ticks at "+metAt);
         client.waitTicks(63);
-        server(()->check(atSchool().duty()!=SectDuty.EAT,"free to return to class"));
+        server(()->check(atSchool().crust()==0 && atSchool().duty()!=SectDuty.EAT,"free to return to class"));
     }
 
     @Override protected void exposure(String title,int j,long t){
@@ -221,7 +224,7 @@ public final class SecondBellTest extends RopeDogsTest {
         check(p.getMainHandItem().getCount()==2 && m.food()>food && !m.wantsBread(p),"one loaf "+m.food());
         check(Friendship.of(p,m).affinity()==10 && Friendship.of(p,m).shared(Friendship.Part.RUSK),"receipt");
         check(dog().distanceToSqr(first)>15 && dog().distanceToSqr(m)<5,"genuine distance");
-        check(m.duty()==SectDuty.EAT && m.speechEnd()>level.getGameTime(),"lunch and speech");
+        check(m.crust()>0 && m.duty()==SectDuty.EAT && m.speechEnd()>level.getGameTime(),"lunch and speech");
         System.out.println("ROPE carried "+dog().distanceToSqr(first)+" squared blocks. Food "+food+" to "+m.food()+
             " bond 8 to 10. "+m.words().getString());
     }

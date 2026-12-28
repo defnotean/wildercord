@@ -110,6 +110,34 @@ public final class SectMember extends PathfinderMob {
         return duty()!=SectDuty.SLEEP && duty()!=SectDuty.SNOOZE && !life.ateRecently(level().getGameTime()) && !life.full();
     }
     private static final EntityDataAccessor<Long> PLATE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    // A negative clock reaches for a loaf, a positive one is eating.
+    // It is only a pose. The delivery still checks the owner, held stack,
+    // contact, hunger and relationship at the instant the dog lets go.
+    private static final EntityDataAccessor<Long> CRUST=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private long lastOffer;
+    public long crust(){return entityData.get(CRUST);}
+    public void reachForBread(dev.wildercord.pet.RuskHound dog){
+        long now=level().getGameTime();
+        if(crust()>=0 || lastOffer+1<now)entityData.set(CRUST,-now-1);
+        lastOffer=now;
+        getNavigation().stop();
+        double x=dog.getX()-getX(),z=dog.getZ()-getZ();
+        float target=(float)Math.toDegrees(Math.atan2(-x,z));
+        face(net.minecraft.util.Mth.rotLerp(.41F,getYRot(),target));
+        getLookControl().setLookAt(dog,57,39);
+    }
+    private boolean awaitingBread(long now){
+        long stamp=crust();
+        if(stamp==0)return false;
+        if(stamp<0 && now>=lastOffer && now<=lastOffer+1 && !isSleeping() && !isPassenger()
+                && visitor==null && !inCircle() && !onDuty(level().getOverworldClockTime())
+                && (!company.busy() || company.walking())){
+            getNavigation().stop();
+            return true;
+        }
+        if(stamp<0 || now+1<stamp || now+1-stamp>=56 || duty()!=SectDuty.EAT)entityData.set(CRUST,0L);
+        return false;
+    }
     final SharedPlate lunch=new SharedPlate();
     public long plate(){return entityData.get(PLATE);}
     void plate(long pose){entityData.set(PLATE,pose);}
@@ -155,6 +183,8 @@ public final class SectMember extends PathfinderMob {
     public boolean fromRusk(ServerPlayer host,dev.wildercord.pet.RuskHound dog){
         if(!wantsBread(host) || !dog.belongsTo(host) || !takeRoll(host))return false;
         boolean first=Friendship.record(host,this,Friendship.Part.RUSK,2,0);
+        attend(SectDuty.EAT);
+        entityData.set(CRUST,level().getGameTime()+1);
         getNavigation().stop();
         getLookControl().setLookAt(dog,57,39);
         var words=Component.literal(dev.wildercord.pet.RuskDelivery.answer(person(),first));
@@ -252,6 +282,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(FADE,0L);
         builder.define(START,0L);
         builder.define(PLATE,0L);
+        builder.define(CRUST,0L);
         builder.define(PAGES,0L);
         builder.define(LANTERN,0L);
         builder.define(GUEST,0L);
@@ -386,7 +417,11 @@ public final class SectMember extends PathfinderMob {
             life.live(duty(),now,Math.floorDiv(level.getOverworldClockTime(),24000L));
             updateFitness();
         }
-        if(lamp.tick(this,now) || news.tick(this,now) || lunch.tick(this,now))return;
+        if(lamp.tick(this,now) || news.tick(this,now) || lunch.tick(this,now)){
+            if(crust()!=0)entityData.set(CRUST,0L);
+            return;
+        }
+        if(awaitingBread(now))return;
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
                 && visitor.level()==level && distanceToSqr(visitor)<100){
             if(now>=speaking && action()==BOW)act(TALK);

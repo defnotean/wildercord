@@ -90,6 +90,35 @@ class HouseLightsTest {
         }
     }
 
+    @Test void thePupilReachesWithEmptyHandsAndEatsTheSameRoll(){
+        assertTrue(Double.isNaN(CrustHands.clock(0,1,0)));
+        assertTrue(Double.isNaN(CrustHands.clock(903,901,0)));
+        assertTrue(Double.isNaN(CrustHands.clock(-903,913,0)));
+        assertTrue(Double.isNaN(CrustHands.clock(903,958,0)));
+        assertEquals(-8,CrustHands.clock(-903,902,0));
+        assertEquals(.5,CrustHands.clock(903,902,.5F));
+        var site=new OathholdPopulation.PlannedSpawn(0,0,0,OathholdCitizenRules.Archetype.TOWNSFOLK,0,0);
+        for(int seat=0;seat<21;seat++){
+            var pupil=new CrustHands(seat,site);
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var initial=d.pos(.28,.462,.284);
+            for(int t=-8;t<56;t++){
+                var pose=LampHands.at(pupil,t,22,.931F,true,0,0);
+                for(int s:new int[]{-1,1}){
+                    var wrist=pose.hand(s);
+                    var joint=pose.spine().transform(new org.joml.Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+pose.lift(),0);
+                    assertTrue(wrist.distance(joint)<=8.691F && wrist.y>6 && wrist.z<0);
+                }
+                ink.vertices=0;
+                pose.draw(d,2,15728880);
+                assertEquals(initial,d.pos(.28,.462,.284));
+                if(t<0 || t>=42)assertEquals(0,ink.vertices);
+                if(t>=0 && t<=33)assertTrue(ink.vertices>500);
+            }
+        }
+    }
     @Test void theGuestCanSleepAndTheStoryArrives(){
         for(int k:new int[]{0,2}){
             var shapes=new HashSet<Long>();

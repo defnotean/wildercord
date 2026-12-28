@@ -395,6 +395,7 @@ public final class RuskHound extends PathfinderMob {
             return true;
         }
         if(near){
+            pupil.reachForBread(this);
             getNavigation().stop();
             signal(PRESENT);
         }else{

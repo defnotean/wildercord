@@ -92,9 +92,19 @@ final class ChimneyRooms {
                     d.box(0,0,.027,.048,.048,.022,c.fold);
                     d.pop();
                 }
-                // Dark pleats behind the headboard.
-                for(int j=0;j<5;j++)d.box(s*.521,1.505,.17+j*.091,.167-.022*j,1.851,.127,
-                    j%2==0?c.face:c.fold);
+                // The bed puts the guest on the side, facing across
+                // the pillow. Pull the folds against the back post at
+                // eye level and let them fan back out near the rail.
+                for(int j=0;j<5;j++){
+                    double x=s*(.54-.019*j);
+                    int a=j%2==0?c.face:c.fold;
+                    d.box(x,1.473,.094+j*.043,.154-.018*j,1.859,.074,a);
+                    for(int l=0;l<5;l++){
+                        double u=l/4.;
+                        d.box(x,1.982+l*.1,.094+j*(.043+.066*u*u),
+                            .16-.02*j,.135,.145,a);
+                    }
+                }
             }
         }
         d.box(0,2.59,2.064,1.132,.341,.113,c.fold);
