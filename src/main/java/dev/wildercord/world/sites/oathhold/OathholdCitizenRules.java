@@ -159,6 +159,8 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+        var yard=YardHand.at(lx,ly,lz,archetype);
+        if(yard!=null)return new Identity(combined+" — "+yard.title(),combined,yard.title(),archetype,skinTone);
         var penny=PennyPlayer.at(lx,ly,lz,archetype);
         if(penny!=null)return new Identity(penny.name()+" — "+penny.role().office,penny.name(),
             penny.role().office,archetype,skinTone);

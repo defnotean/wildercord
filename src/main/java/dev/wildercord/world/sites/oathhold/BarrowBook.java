@@ -80,6 +80,7 @@ public final class BarrowBook {
             p.setAttached(Data.GIFTS,after);
             if(delivered(state(after,r.block()))){
                 p.giveExperiencePoints(24);
+                PocketMarket.lead(p,r);
                 p.level().playSound(null,actor.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.NEUTRAL,.61F,1.08F);
                 say(p,r.name()+"   ·   24 XP   ·   "+helped(after,-1)+" gifts. Ask any cart on "+r.street()+" for "+reward(ward)+".");
             }else say(p,r.tale().keeper()+"   ·   "+(route==1?"Find "+r.person(1).name()+" or "+r.person(2).name()+". /adventurer carts":"Safe on the cart again."));

@@ -96,6 +96,7 @@ public class OathholdCitizen extends WanderingTrader {
     public @Nullable DockHand stevedore(){return DockHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.DOCK.base);}
     public @Nullable WashDay washer(){return WashDay.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WASH.base);}
     public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WINGS.base);}
+    public @Nullable YardHand yard(){return YardHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.YARD.base);}
     public @Nullable PennyPlayer puppets(){return PennyPlayer.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.PLAY.base);}
     public @Nullable LanternFamily artisan(){return LanternFamily.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.CRANES.base);}
     public @Nullable SunTroupe performer(){return SunTroupe.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.TROUPE.base);}
@@ -124,6 +125,12 @@ public class OathholdCitizen extends WanderingTrader {
     // The porter puts the load down for a short break when someone
     // takes the order. Save the end of the break as city clock time.
     private static final int BREAK=IN_STEP<<1;
+    private static final int PARCEL=IN_STEP<<2;
+    public boolean parcel(){return (entityData.get(LAMP)&PARCEL)!=0;}
+    void parcel(boolean full){
+        int n=entityData.get(LAMP);
+        entityData.set(LAMP,full?n|PARCEL:n&~PARCEL);
+    }
     private long restUntil;
     public boolean offDuty(){return (entityData.get(LAMP)&BREAK)!=0;}
     void restUntil(long end){
@@ -670,6 +677,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=SunTroupe.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=LanternFamily.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=PennyPlayer.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=YardHand.at(lx,ly,lz,archetype);
         takeLamp(lamp);
         var title=sand!=null?sand.who.name:lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
@@ -1006,6 +1014,7 @@ public class OathholdCitizen extends WanderingTrader {
 		if (passenger != null) output.putInt("SwanStreet",passenger.key());
         if (craft != null) output.putInt("GlassOffice",craft.code());
         if (gallery != null) output.putInt("ClockListener",gallery.id());
+        if(parcel())output.putBoolean("TradedSample",true);
         if(restUntil>0)output.putLong("RoundsRest",restUntil);
         var crew=crewSeat();
         if(crew!=null)output.putInt("LongTable",crew.id());
@@ -1066,6 +1075,7 @@ public class OathholdCitizen extends WanderingTrader {
             entityData.set(DATA_ARCHETYPE,wharf.post().archetype().ordinal());
         }
         takeLamp(walk);
+        if(walk instanceof YardHand)parcel(input.getBooleanOr("TradedSample",false));
         if(walk instanceof Roundsman)restUntil(input.getLongOr("RoundsRest",0L));
         tend(Gardener.read(input.getIntOr("WaterGarden",0),role));
         join(Mummer.read(input.getIntOr("FestivalRole",0),role));

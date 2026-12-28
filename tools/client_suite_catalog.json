@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "pocket-market": {
+    "description": "Four working lanes, a real sample exchange, Pip's last pie, an order on a crafting table and a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PocketMarketWalkTest"]
+  },
   "last-verse": {
     "description": "Watch all eight puppet plays. Take the Kestrels' puppet to a school reader, change the end of the play and collect one fee across a restart.",
     "purpose": "area",

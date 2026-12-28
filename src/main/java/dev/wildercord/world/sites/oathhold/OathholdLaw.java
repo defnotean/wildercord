@@ -203,6 +203,7 @@ public final class OathholdLaw {
         RunningSilk.init();
         FamilySupper.init();
         BarrowBook.init();
+        PocketMarket.init();
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();
@@ -244,6 +245,10 @@ public final class OathholdLaw {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                if(state.is(Blocks.CRAFTING_TABLE)){
+                    var result=PocketMarket.touch(server,pos);
+                    if(result!=InteractionResult.PASS)return result;
+                }
                 if(state.is(PaperPavilions.STAR)){
                     var lamp=TwinWindows.touch(server,pos);
                     if(lamp!=InteractionResult.PASS)return lamp;

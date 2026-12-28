@@ -367,6 +367,10 @@ final class ExchangeRow {
 
     private static void yard(Stonework p,Lot h,Livery f){
         p.box(-8,1,-16,8,1,-10,STONE_BRICKS);
+        // Turn of the foot from one covered bench to the next.
+        p.along(0,1,-16,-11,POLISHED_ANDESITE);
+        p.across(0,1,-14,5,POLISHED_ANDESITE);
+        p.put(0,1,-14,f.belt());
         p.across(-8,2,-16,-2,SPRUCE_FENCE);
         p.across(2,2,-16,8,SPRUCE_FENCE);
         for(int s:SIDES){
@@ -392,10 +396,23 @@ final class ExchangeRow {
                 }
                 p.box(x-2,6,-15,x+2,6,-12,f.roof());
                 p.across(x-1,2,-15,x+1,BARREL);
-                p.put(x,3,-15,CRAFTING_TABLE);
+                // The maker stands at grade. The work must come to
+                // their hands, clear of the shelf under the roof.
+                if(s>0)p.put(x,2,-15,CRAFTING_TABLE);
+                else p.put(x,3,-15,CRAFTING_TABLE);
                 p.put(x+1,3,-15,LANTERN);
                 p.put(x-2,2,-13,h.road()==GateRoad.WEST?CAULDRON:COMPOSTER);
             }
         }
+        for(int side:SIDES){
+            int x=2*side;
+            p.post(x,2,-16,6,BEAM);
+            p.put(x,3,-16,f.post());
+            p.put(x,5,-16,f.belt());
+            p.put(x,7,-16,f.roof());
+        }
+        p.across(-2,6,-16,2,TIMBER);
+        p.put(0,6,-16,f.post());
+        p.put(0,5,-16,LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
     }
 }

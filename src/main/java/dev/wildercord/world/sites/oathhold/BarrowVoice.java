@@ -47,8 +47,9 @@ public record BarrowVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var bid=story.visitor(r.part());
         if(delivered(old)){
             if(n==6)return next(bid.wish(),2);
+            if(n==9)return next("Look for "+PocketMarket.source(r).name()+" under the eaves behind the shops. Ask for a seal. /adventurer market",2);
             return new Page(Component.literal(old==r.part()?bid.kept():bid.shared()),2,
-                ask("What were you hoping to do?",6));
+                ask("What were you hoping to do?",6),ask("Who made it?",9));
         }
         if(old==3){
             if(n==3)return next(bid.kept(),2);

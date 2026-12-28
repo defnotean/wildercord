@@ -719,6 +719,13 @@ public final class OathholdPopulation {
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
         }
+        if((minX<=45 && maxX>=-45 || minZ<=45 && maxZ>=-45) &&
+                (maxX>=297 || minX<=-297 || maxZ>=297 || minZ<=-297)){
+            for(var f:YardHand.ALL){
+                var p=f.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
         if(minX<=44 && maxX>=-44 && minZ<=274 && maxZ>=262){
             for(var f:SunTroupe.ALL){
                 var p=f.post();

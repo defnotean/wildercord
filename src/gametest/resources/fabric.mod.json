@@ -198,6 +198,7 @@
       "dev.wildercord.world.sites.OpenStreetTest",
       "dev.wildercord.world.sites.OuterCornersTest",
       "dev.wildercord.world.sites.GateHoursTest",
+      "dev.wildercord.world.sites.PocketMarketWalkTest",
       "dev.wildercord.world.sites.TheLastVerseTest",
       "dev.wildercord.world.sites.TwoWindowsTest",
       "dev.wildercord.world.sites.BorrowedLegsTest",

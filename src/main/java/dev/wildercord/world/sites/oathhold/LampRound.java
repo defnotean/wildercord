@@ -42,6 +42,7 @@ final class LampRound extends Goal {
         if(role instanceof SunBearer f && RoadSalute.play(actor,f,toward))return;
         if(role instanceof GuildHand clerk)q=clerk.catchUp(q,offset.x,offset.z);
         if(role instanceof ButtonFolk f)q=f.catchUp(q,offset.x,offset.z);
+        if(role instanceof YardHand f)q=f.catchUp(q,offset.x,offset.z);
         if(role instanceof RingRunner runner)q=runner.catchUp(q,offset.x,offset.z);
         actor.getNavigation().stop();
         actor.setXxa(0);actor.setZza(0);
@@ -58,6 +59,7 @@ final class LampRound extends Goal {
             }
         }
         actor.atLamp(r<.37);
+        if(r<.173 && role instanceof YardHand f)ParcelWork.visit(actor,f);
         if(r<.183 && role instanceof RelayHand f)StableDrink.visit(actor,f);
         float face=r>.37?(float)toDegrees(atan2(-x,z)):q.yaw();
         float yaw=Mth.rotLerp(.323F,actor.getYRot(),face);
