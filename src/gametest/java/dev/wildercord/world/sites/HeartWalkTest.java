@@ -1,0 +1,46 @@
+package dev.wildercord.world.sites;
+
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+
+/** Return to the long walks at ordinary traveller height. Include
+ * the spaces between landmarks and the view from either direction. */
+public final class HeartWalkTest extends CrewWalkTest {
+    @Override protected int fieldOfView(){return 69;}
+    @Override protected int distance(){return 11;}
+    @Override protected int delay(boolean first){return first?82:22;}
+    private void walk(String name,int x,int z,int tx,int tz){
+        server(()->{
+            for(int y=1;y<=2;y++){
+                var b=at(x,y,z);
+                check(b.getCollisionShape(level,net.minecraft.core.BlockPos.containing(pos(x,y,z))).isEmpty(),
+                    "obstructed walk "+name+" at "+x+","+z+" by "+b);
+            }
+        });
+        view(name,x,2.62,z,tx,4.97,tz);
+    }
+    @Override protected void record(){
+        time(5390);
+        street("heart",-224,-80,143,223);
+        walk("west",-171,9,-138,6);
+        walk("arcade",-146,7,-176,7);
+        walk("beyond",-188,-9,-157,-10);
+        walk("return",-157,-11,-186,-9);
+        walk("aqueduct",-203,-42,-203,-9);
+        view("crossroads",-161,25,30,-165,0,-4);
+        view("palace",4,2.84,-15,0,10,-44);
+        view("parade",4,3.14,-15,-41,5,-11);
+        walk("quay",26,150,55,149);
+        walk("courts",87,141,72,120);
+        walk("inn",87,141,50,151);
+        walk("sun",0,151,36,150);
+        walk("gallery",0,151,-35,150);
+        walk("cloth",-29,150,-64,150);
+        walk("water",-29,150,-3,128);
+        walk("south",0,208,0,172);
+        view("approach",6,31,206,4,0,144);
+        time(13981);
+        walk("late",26,150,-3,167);
+        walk("lamps",-171,9,-138,6);
+    }
+    @Override protected void afterClose(TestWorldSave save){}
+}

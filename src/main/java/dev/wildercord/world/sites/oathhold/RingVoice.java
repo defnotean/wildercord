@@ -47,7 +47,7 @@ public record RingVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(route==2){
             String best=page.best()==0?"":("   ·   Best "+time(page.best()));
             return new Page(Component.literal(page.count()+" of 7"+best+". "+pending(page)),1,
-                ask("Teach me your step.",7),ask("About the route.",1),ask("Back.",0));
+                ask("Teach me your step.",7),ask("About the coaches.",9),ask("Back.",0));
         }
         if((route==3 || route==4) && run!=null && run.next()!=null)
             return new Page(Component.literal(run.news()),2,ask("Say that again.",1),ask("Back.",0));
@@ -56,6 +56,10 @@ public record RingVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(route==6)return new Page(Component.literal("I'll see that it gets there. Come by whenever you want another go."),1,
             ask("Another parcel.",1),ask("Back.",0));
         if(route==7)return new Page(Component.literal(Wayfarer.note(page.count())),1,ask("My book.",2),ask("Back.",0));
+        if(route==9)return new Page(Component.literal("Five steps from my sign, touch a lodestone on the road with an empty hand. The little horse shows the direction. Stay there. Two seats. Crouch to get off."),1,
+            ask("The fare?",10),ask("Back.",0));
+        if(route==10)return new Page(Component.literal("Free. A ride won't count towards your time. To sign for a parcel, get out and cross the bright stripe on foot."),1,
+            ask("My parcel.",1),ask("Back.",0));
         if(route==8)return new Page(Component.literal(f.story().opening()),2,ask("What happened next?",0));
         return new Page(Component.literal(page.delivered(f)?f.story().reply():f.story().opening()),1,
             ask(run==null?"Carry a parcel.":"My parcel.",1),ask("My seven signs.",2),

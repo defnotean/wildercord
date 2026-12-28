@@ -49,6 +49,13 @@ final class VergeStalls {
                 p.put(u-1,0,25,PALE);p.put(u+1,0,25,PALE);
             }else if((u+24)%6==0)p.put(u,0,25,PALE);
         }
+        // Twin fares. At a terminus the outside stone points back
+        // across the road. Keep the whole track flush for walkers.
+        for(int i:new int[]{22,28}){
+            p.put(-16,0,i,LODESTONE);
+            p.put(-17,0,i,BRASS);
+            p.put(-15,0,i,BRASS);
+        }
         int x=index%2==0?17:-15;
         for(int i=-2;i<=2;i++){
             p.put(x+i,0,20,LOW);

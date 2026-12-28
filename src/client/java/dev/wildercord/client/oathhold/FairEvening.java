@@ -35,6 +35,7 @@ public final class FairEvening {
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var home=play.origin();
+        CopperLine.submit(context,mc,home,MAT);
         LetterLights.submit(context,mc,home,MAT);
         IslandWind.submit(context,mc,home,MAT);
         var tide=TideShow.of(mc.player);

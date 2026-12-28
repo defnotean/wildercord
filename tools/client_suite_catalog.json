@@ -1331,6 +1331,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SchoolPledgeWalkTest"]
   },
+  "heart-walk": {
+    "description": "Return on foot to the west aqueduct and the south canal between the palace, shops, inn and sun gate.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HeartWalkTest"]
+  },
+  "copper-line": {
+    "description": "Catch the southern coach, ride through two stops, dismount on request, interrupt a journey with a roadblock and reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CopperLineTest"]
+  },
   "long-round": {
     "description": "Carry a four-arch parcel on foot, hear the reply, deliver to each sign and keep the seven lessons after reloading.",
     "purpose": "area",

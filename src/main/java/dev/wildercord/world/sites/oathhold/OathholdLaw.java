@@ -178,6 +178,7 @@ public final class OathholdLaw {
 		Daybreak.init();
         FirstLaugh.init();
         GreatWheel.init();
+        RoadCoach.init();
         PennyPost.init();
         LetterRun.init();
         Sounding.init();
@@ -228,6 +229,10 @@ public final class OathholdLaw {
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
                 if(state.is(Blocks.LECTERN))WatchLights.log(server,pos);
+                if(state.is(Blocks.LODESTONE)){
+                    var boarding=RoadCoach.touch(server,pos);
+                    if(boarding!=InteractionResult.PASS)return boarding;
+                }
                 var meal=HotRolls.use(server,pos,state);
                 if(meal!=InteractionResult.PASS)return meal;
             }

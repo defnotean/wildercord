@@ -121,7 +121,7 @@ class RingRunnerTest {
         for(var f:RingRunner.ALL){
             var way=f.ahead(3)==null?-1:1;
             var route=new Course(BlockPos.ZERO,f.id(),way,0,0);
-            for(int i=0;i<=8;i++){
+            for(int i=0;i<=10;i++){
                 for(var state:new Course[]{route,null,route.cross(0)}){
                     var page=RingVoice.words(f,Ledger.EMPTY,state,i);
                     assertTrue(page.menu().size()>=1 && page.menu().size()<=3);
