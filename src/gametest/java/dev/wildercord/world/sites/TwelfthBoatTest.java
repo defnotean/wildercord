@@ -70,6 +70,7 @@ public final class TwelfthBoatTest extends CrewWalkTest {
     private Wolf pup(ServerPlayer owner,boolean stay){
         var wolf=EntityTypes.WOLF.create(level,EntitySpawnReason.COMMAND);
         wolf.tame(owner);
+        wolf.setHealth(wolf.getMaxHealth());
         wolf.setOrderedToSit(stay);
         wolf.setNoAi(true);
         wolf.snapTo(owner.getX()+1,owner.getY()+.85,owner.getZ()-.643,0,0);
@@ -201,7 +202,11 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         client.waitTicks(4);
     }
     private void crossing(){
-        street("crew",522,-354,763,-155);
+        street("crew",509,-380,762,-148,true);
+        server(()->{
+            check(level.getBlockState(new BlockPos(630,168,-325)).is(WATER),"canal under the flight");
+            check(level.getBlockState(new BlockPos(707,168,-178)).is(WATER),"harbour under the flight");
+        });
         time(8641);
         view("gate",609,39,-265,635,11,-238);
         loaded(634,10,-244);
@@ -279,6 +284,16 @@ public final class TwelfthBoatTest extends CrewWalkTest {
                 check(((Wolf)pet).hasEffect(MobEffects.SLOW_FALLING) || pet.onGround(),"pet after re-opening "+pet.position());
                 check(level.getEntitiesOfClass(RescueWing.class,user().getBoundingBox().inflate(100)).isEmpty(),"abandoned hull");
                 System.out.println("TWELFTH BOAT safely reopened in mid-air with "+pet.getUUID());
+            });
+            again.getServer().waitFor(server->{
+                var pet=level.getEntity(rescued);
+                return pet!=null && (pet.onGround() || pet.isInWater()) && (user().onGround() || user().isInWater());
+            },364);
+            again.getServer().runOnServer(server->{
+                var pet=(Wolf)level.getEntity(rescued);
+                check(pet!=null && pet.isAlive() && pet.getHealth()==pet.getMaxHealth(),"pet landed safely");
+                check(user().isAlive() && user().getHealth()==user().getMaxHealth(),"visitor landed safely");
+                System.out.println("TWELFTH BOAT both down at "+user().position()+" and "+pet.position());
             });
         }
     }

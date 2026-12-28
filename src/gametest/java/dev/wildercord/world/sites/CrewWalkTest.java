@@ -13,7 +13,13 @@ import static dev.wildercord.world.sites.oathhold.CrewSeat.*;
  * the actual pavement, with its signposts, stairs and other fixtures. */
 public class CrewWalkTest extends ANewDay {
     protected void street(String name,int x0,int z0,int x1,int z1){
+        street(name,x0,z0,x1,z1,false);
+    }
+    // Waterways and the roofs above them need the excavation pass
+    // from OathholdSectorPiece, before bridges and piers go down.
+    protected void street(String name,int x0,int z0,int x1,int z1,boolean terrain){
         place(name,x0,z0,x1,z1,c->{
+            if(terrain)OathholdTerrain.prepareChunk(c);
             OathholdFortifications.build(c);
             OathholdInnerCore.build(c);
             OathholdGreatHall.build(c);
