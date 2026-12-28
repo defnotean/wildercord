@@ -1,0 +1,101 @@
+package dev.wildercord.world.sites.oathhold;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import static dev.wildercord.world.sites.oathhold.FestivalStage.*;
+import static dev.wildercord.world.sites.oathhold.MarinerRoute.*;
+import static dev.wildercord.world.sites.oathhold.MusterBook.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class StreetGuideTest {
+    @BeforeAll static void start(){
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test void aVoiceFollowsTheNearestDrumAndAStaticPinNeverMoves(){
+        for(var b:BellMould.ALL)for(var g:GateLivery.ALL){
+            long proof=b.proof.bit;
+            var drum=BellMould.face(g);
+            long seen=StreetGuide.bells(0,proof,drum);
+            assertEquals(b.slot,BELLS.suggest(seen));
+            var pinned=new MarinerChart.Pin(BELLS,b.slot);
+            var moving=new MarinerChart.Pin(BELLS,-1);
+            assertEquals(b.die(),moving.place(seen).local());
+            long first=StreetGuide.bells(b.cut(),0,drum);
+            assertTrue(moving.place(first).hint().contains(b.boss));
+            long ready=StreetGuide.bells(b.cut(),proof,drum.offset(11,-26,-4));
+            assertEquals(drum,moving.place(ready).local());
+            assertEquals(b.die(),pinned.place(ready).local());
+            assertFalse(pinned.place(ready).done());
+            assertTrue(moving.place(ready).hint().contains(b.house.title));
+            assertEquals("0 / 5",BELLS.tally(ready));
+            long voice=StreetGuide.bells(b.cast(b.cut(),proof,4),proof,drum);
+            assertEquals("1 / 5",BELLS.tally(voice));
+            assertTrue(pinned.place(voice).done());
+            assertNotEquals(b.slot,moving.index(voice));
+        }
+        for(int n:new int[]{0xff,0xff|FifthBell.KEY,0xff|FifthBell.LATCH}){
+            assertEquals(12,BELLS.suggest(n));
+            var q=BELLS.stop(12,n);
+            assertEquals(FifthBell.open(n),q.done());
+            assertEquals(n==255?"4 / 5":"5 / 5",BELLS.tally(n));
+            assertTrue(q.name().contains("Nessa"));
+        }
+    }
+
+    @Test void helpersGiveActualAddressesForWorkAndRememberWhoSigned(){
+        int n=0;
+        for(var g:Outfit.ALL){
+            assertEquals(g.ordinal(),CREWS.suggest(n));
+            for(int j=0;j<6;j++){
+                var f=g.member(j);
+                n=MusterBook.name(n,f);
+                var stop=CREWS.stop(g.ordinal(),n);
+                assertEquals(g.desk(),stop.local());
+                assertTrue(stop.hint().contains(f.name()));
+                assertFalse(stop.done());
+                int job=n|(g.ordinal()+1)<<21;
+                var at=CREWS.stop(CREWS.suggest(job),job);
+                assertEquals(g==Outfit.WAKE?StreetGuide.ANVIL:StreetGuide.BOARD,at.local());
+                assertTrue(at.hint().toLowerCase(java.util.Locale.ROOT).contains(switch(g){
+                    case WAKE -> "six blows";case ROSE -> "poppies";case DANDELION -> "cobwebs";
+                }));
+            }
+            for(int k=0;k<3;k++)n=earn(n,g,g.first.id);
+            assertTrue(CREWS.stop(g.ordinal(),n).done());
+        }
+        assertEquals("9 / 9",CREWS.tally(n));
+        assertEquals("9 / 9",CREWS.tally(spend(n,Outfit.DANDELION)));
+    }
+
+    @Test void winnersWhoHaveNotMetIvyAlwaysSeeTheDancersBeforeAPerfectRematch(){
+        var moving=new MarinerChart.Pin(FEATHER,-1);
+        assertEquals(copper(false,0),moving.place(0).local());
+        assertEquals(copper(true,0),moving.place(GAME).local());
+        assertEquals(0,moving.index(LION));
+        int won=GAME|LION;
+        assertEquals(2,moving.index(won));
+        assertFalse(moving.place(won).done());
+        assertEquals(0,moving.index(won|TOLD));
+        assertEquals(1,moving.index(won|TOLD|STAR));
+        int n=won|TOLD|STAR|MOON;
+        assertEquals(2,moving.index(n));
+        assertTrue(moving.place(n).hint().contains("minute"));
+        assertEquals("3 / 3",FEATHER.tally(n));
+    }
+
+    @Test void evenTheLongestHintsStayWithinThePrintedCard(){
+        for(var r:STREET)for(int i=0;i<r.size;i++){
+            for(int n=0;n<=255;n++)for(int high=0;high<4;high++){
+                long ink=n|(long)high<<21;
+                var stop=r.stop(i,ink);
+                assertTrue(stop.hint().length()<=165,stop.hint());
+                assertEquals(stop.local(),r.stop(i,0).local());
+            }
+        }
+    }
+}

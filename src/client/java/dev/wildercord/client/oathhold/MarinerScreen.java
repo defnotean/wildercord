@@ -44,6 +44,9 @@ public final class MarinerScreen extends Screen {
     private final Button[] medals=new Button[MarinerRoute.COINS.size()];
     private final Button[] seals=new Button[MarinerRoute.POST.size];
     private static final Identifier WAX=texture("postmarks");
+    private final Button[] signs=new Button[MarinerRoute.STREET.size()];
+    private Button city;
+    private final String[] tallies=new String[signs.length];
     private Button previous,next,track,letters,out,in,centre,close,reverse,flip,mail;
     private Pin original;
     private static final Identifier[] FOOD=SchoolDish.ALL.stream()
@@ -80,6 +83,10 @@ public final class MarinerScreen extends Screen {
         super(Component.literal("Mariner's chart of Oathhold"));
         this.page=page;
         this.source=source;
+        for(int i=0;i<signs.length;i++){
+            var r=MarinerRoute.STREET.get(i);
+            tallies[i]=r.tally(page.ink(r));
+        }
         marked=MarinerChart.pin(page.book());
         setRoute(preview!=null?preview:marked!=null?marked:new Pin(MarinerRoute.VOYAGES,-1));
         if(preview!=null){
@@ -103,17 +110,29 @@ public final class MarinerScreen extends Screen {
     private Pin selected(){return new Pin(route,moving?-1:index,school);}
     private boolean menu(){return route==MarinerRoute.SUPPER;}
     private boolean post(){return route==MarinerRoute.POST;}
+    private boolean street(){return MarinerRoute.STREET.contains(route);}
+    private static String signName(MarinerRoute r){
+        return switch(r){
+            case BELLS -> "Bells";
+            case CREWS -> "Crews";
+            case FEATHER -> "Lion";
+            default -> throw new IllegalArgumentException(r.key);
+        };
+    }
+    private int spacing(){return 222/signs.length;}
+    private int signX(int n){return 402+(2*n+1-signs.length)*spacing()/2;}
     private void tray(MarinerRoute next,Button key){
         if(next==route){
             setRoute(original==null?new Pin(MarinerRoute.VOYAGES,-1):original);
         }else{
-            if(!post() && !menu())original=selected();
+            if(!post() && !menu() && !street())original=selected();
             setRoute(new Pin(next,-1));
         }
         focus();setFocused(key);
     }
     private void flip(){tray(MarinerRoute.SUPPER,flip);}
     private void postmark(){tray(MarinerRoute.POST,mail);}
+    private void streets(){tray(street()?route:MarinerRoute.STREET.getFirst(),city);}
     private void turn(){
         if(friend==null)return;
         school=!school;
@@ -163,8 +182,13 @@ public final class MarinerScreen extends Screen {
             int i=f.id()-1;
             seals[i]=key(291+56*(i/2),199+36*(i%2),54,28,f.name(),()->step(i));
         }
-        flip=key(357,11,64,19,"Meals",this::flip);
-        mail=key(425,11,64,19,"Post",this::postmark);
+        for(int i=0;i<signs.length;i++){
+            var r=MarinerRoute.STREET.get(i);
+            signs[i]=key(signX(i)-spacing()/2+1,198,spacing()-2,65,r.title,()->openSign(r));
+        }
+        flip=key(355,11,46,19,"Meals",this::flip);
+        mail=key(403,11,42,19,"Post",this::postmark);
+        city=key(447,11,43,19,"City",this::streets);
         previous=key(298,169,64,19,"Previous stop",()->step(index-1));
         next=key(444,169,64,19,"Next stop",()->step(index+1));
         track=key(371,169,64,19,"Mark",this::pin);
@@ -185,8 +209,17 @@ public final class MarinerScreen extends Screen {
         return "The swallow can take you to "+q.road.title+". "+tail+" The map shows the arch in town.";
     }
     private void names(){
-        flip.setMessage(Component.literal(menu()?"Routes · G":"Meals · G"));
-        mail.setMessage(Component.literal(post()?"Routes · P":"Post · P"));
+        flip.setMessage(Component.literal(menu()?"Back · G":"Meals · G"));
+        mail.setMessage(Component.literal(post()?"Back · P":"Post · P"));
+        city.setMessage(Component.literal(street()?"Back · V":"City · V"));
+        for(int i=0;i<signs.length;i++){
+            signs[i].active=signs[i].visible=street();
+            if(street()){
+                var r=MarinerRoute.STREET.get(i);
+                long ink=page.ink(r);
+                signs[i].setMessage(Component.literal(r.title+" · "+tallies[i]+" · "+r.stop(r.suggest(ink),ink).name()));
+            }
+        }
         for(var f:RelayHand.ALL){
             int i=f.id()-1;
             var key=seals[i];
@@ -195,7 +228,7 @@ public final class MarinerScreen extends Screen {
                 (stops[i].done()?" · Printed":"")));
         }
         for(int i=0;i<medals.length;i++){
-            medals[i].active=medals[i].visible=!post();
+            medals[i].active=medals[i].visible=!post() && !street();
             String title=menu()?SchoolDish.ALL.get(i).title+" · "+SchoolDish.ALL.get(i).hall()+
                 (stops[i].done()?" · Returned":""):MarinerRoute.COINS.get(i).title;
             medals[i].setMessage(Component.literal(title));
@@ -213,7 +246,17 @@ public final class MarinerScreen extends Screen {
         view=view.centre(q.getX()+.5,q.getZ()+.5);
         names();
     }
+    private void openSign(MarinerRoute r){
+        setRoute(new Pin(r,-1));
+        focus();
+        setFocused(signs[MarinerRoute.STREET.indexOf(r)]);
+    }
     private void choose(int i){
+        if(street()){
+            int at=floorMod(MarinerRoute.STREET.indexOf(route)+i-route.ordinal(),signs.length);
+            openSign(MarinerRoute.STREET.get(at));
+            return;
+        }
         if(menu() || post()){
             if(i==route.ordinal()){setRoute(new Pin(route,-1));focus();}
             else step(index+Integer.signum(i-route.ordinal()));
@@ -313,6 +356,7 @@ public final class MarinerScreen extends Screen {
             case InputConstants.KEY_M -> pin();
             case InputConstants.KEY_G -> flip();
             case InputConstants.KEY_P -> postmark();
+            case InputConstants.KEY_V -> streets();
             case InputConstants.KEY_K -> turn();
             case InputConstants.KEY_F -> choose(route.ordinal());
             case InputConstants.KEY_R -> send("");
@@ -341,7 +385,10 @@ public final class MarinerScreen extends Screen {
     }
     private void plateKey(GuiGraphicsExtractor g,Button key,String label,int x,int y,int u,int w){
         boolean lit=key.isHoveredOrFocused();
-        plate(g,x,y,u,lit?20:0,w,19);
+        if(u==0 && w<64){
+            plate(g,x,y,0,lit?20:0,w-6,19);
+            plate(g,x+w-6,y,58,lit?20:0,6,19);
+        }else plate(g,x,y,u,lit?20:0,w,19);
         label(g,label,x+w/2,y+6,w-8,lit?WHITE:MILK,1);
     }
     private void map(GuiGraphicsExtractor g,double mx,double my){
@@ -382,7 +429,7 @@ public final class MarinerScreen extends Screen {
         label(g,centre.getMessage().getString(),192,282,82,centre.isHoveredOrFocused()?WHITE:AQUA,1);
     }
     private String caption(double mx,double my){
-        for(var b:post()?seals:medals)if(b.isHovered())return b.getMessage().getString();
+        for(var b:street()?signs:post()?seals:medals)if(b.isHovered())return b.getMessage().getString();
         if(ChartView.within(mx,my)){
             int n=near(mx,my);
             if(n>=0)return stops[n].name();
@@ -391,6 +438,7 @@ public final class MarinerScreen extends Screen {
         if(track.isHoveredOrFocused())return selected().equals(marked)?"Recall the swallow":
             moving?"Follow each new clue":"Stick to this stop";
         if(centre.isHoveredOrFocused())return page.here()?"Show my location":"Find the selected stop";
+        if(street())return moving?"Choose a hanging sign":"F · Follow the story";
         if(post())return moving?"Red · Clerk    Blue · Groom":"F · Follow the story";
         if(menu())return moving?"Choose a dish":"F · Follow next order";
         return moving?"Choose a coin or a stop":"Pick the coin to follow";
@@ -420,13 +468,29 @@ public final class MarinerScreen extends Screen {
             label(g,mark,x+26,y+3,23,picked?WHITE:AQUA,.87F);
         }
     }
+    private void guildSigns(GuiGraphicsExtractor g){
+        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,336,160);
+        for(int i=0;i<signs.length;i++){
+            var r=MarinerRoute.STREET.get(i);
+            int x=signX(i);
+            boolean raised=signs[i].isHoveredOrFocused() || route==r;
+            int y=raised?198:201;
+            ChartMedals.sign(g,i,x-18,y,36);
+            if(marked!=null && marked.route()==r)plate(g,x+4,y-3,48,48,15,20);
+            label(g,signName(r),x,239,spacing()-3,raised?WHITE:GOLD,1);
+            label(g,tallies[i],x,251,spacing()-4,route==r?MILK:AQUA,1);
+            if(route==r)plate(g,x-3,257,89,57,7,7);
+        }
+    }
     private void page(GuiGraphicsExtractor g,double mx,double my){
         int k=menu() || post()?index:route.ordinal();
         if(menu())serving(g,k,297,17,56);
         else if(post())stamp(g,k,297,17,56);
+        else if(street())ChartMedals.sign(g,MarinerRoute.STREET.indexOf(route),297,17,56);
         else ChartMedals.print(g,k,297,17,true);
-        plateKey(g,flip,flip.getMessage().getString(),357,11,0,64);
-        plateKey(g,mail,mail.getMessage().getString(),425,11,0,64);
+        plateKey(g,flip,flip.getMessage().getString(),355,11,0,46);
+        plateKey(g,mail,mail.getMessage().getString(),403,11,0,42);
+        plateKey(g,city,city.getMessage().getString(),447,11,0,43);
         label(g,route.title,429,36,145,MILK,1.21F);
         String tag=school?"Friend":stop().done()?"Done":menu()?SchoolDish.ALL.get(index).hall():moving?"Next":"Stop";
         label(g,tag+"  "+(index+1)+" / "+stops.length,429,61,144,AQUA,1);
@@ -460,7 +524,8 @@ public final class MarinerScreen extends Screen {
         plateKey(g,previous,"< Prev",298,169,0,64);
         plateKey(g,track,selected().equals(marked)?"Unmark":moving?"Follow":"Mark",371,169,0,64);
         plateKey(g,next,"Next >",444,169,0,64);
-        if(post())witnesses(g);
+        if(street())guildSigns(g);
+        else if(post())witnesses(g);
         else for(int i=0;i<medals.length;i++){
             int x=ChartMedals.x(i),y=ChartMedals.y(i);
             boolean lit=medals[i].isHoveredOrFocused();

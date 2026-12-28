@@ -16,12 +16,13 @@ class MarinerRouteTest {
         Bootstrap.bootStrap();
     }
 
-    @Test void chartsMealsAndTheGatePressesLeadTo205Addresses(){
+    @Test void allPrintedStopsLeadToDifferentAddresses(){
         var codes=new HashSet<Integer>();
         var keys=new HashSet<String>();
         var addresses=new HashSet<BlockPos>();
         assertEquals(16,COINS.size());
-        assertEquals(18,ALL.size());
+        assertEquals(21,ALL.size());
+        assertEquals(java.util.List.of(BELLS,CREWS,FEATHER),STREET);
         for(var r:ALL){
             assertTrue(keys.add(r.key));
             assertTrue(codes.add(r.code));
@@ -32,8 +33,10 @@ class MarinerRouteTest {
                 var stop=r.stop(j,0);
                 var p=stop.local();
                 assertTrue(addresses.add(p),r+" duplicate address "+p);
-                assertTrue(Math.abs(p.getX())<=952 && Math.abs(p.getZ())<=952);
-                assertTrue(p.getY()>=-6 && p.getY()<=17);
+                boolean drum=r==BELLS && j>=4 && j<12;
+                int limit=drum?OathholdOrigin.OUTER_WALL_R+2:952;
+                assertTrue(Math.abs(p.getX())<=limit && Math.abs(p.getZ())<=limit);
+                assertTrue(drum?p.getY()==29:p.getY()>=-6 && p.getY()<=17);
                 assertFalse(stop.name().isBlank() || stop.hint().isBlank());
                 assertTrue(stop.hint().length()<=165,stop.hint());
                 assertFalse(stop.done(),stop.name());
@@ -41,7 +44,7 @@ class MarinerRouteTest {
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(-1,0));
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(r.size,0));
         }
-        assertEquals(205,addresses.size());
+        assertEquals(226,addresses.size());
     }
     @Test void chartAndRegisterShareOneBirdAndKeepTheLettersAndWind(){
         for(int sent=0;sent<=SENT;sent++){
@@ -71,7 +74,10 @@ class MarinerRouteTest {
         assertEquals(new MarinerChart.Pin(POST,-1),MarinerChart.pin(1<<26|2<<16));
         assertEquals(new MarinerChart.Pin(POST,7),MarinerChart.pin(1<<26|2<<16|8<<20));
         assertNull(MarinerChart.pin(1<<26|2<<16|9<<20));
-        assertNull(MarinerChart.pin(1<<26|3<<16));
+        assertEquals(new MarinerChart.Pin(BELLS,-1),MarinerChart.pin(1<<26|3<<16));
+        assertEquals(new MarinerChart.Pin(CREWS,4),MarinerChart.pin(1<<26|4<<16|5<<20));
+        assertEquals(new MarinerChart.Pin(FEATHER,2),MarinerChart.pin(1<<26|5<<16|3<<20));
+        assertNull(MarinerChart.pin(1<<26|6<<16));
         assertNull(MarinerChart.pin(1<<26|13<<20));
         assertNull(MarinerChart.pin(1<<26|1<<25|3<<20));
         assertEquals(new MarinerChart.Pin(BASKET,11),MarinerChart.pin(1<<26|12<<20));

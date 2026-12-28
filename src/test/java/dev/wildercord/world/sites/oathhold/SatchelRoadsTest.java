@@ -19,7 +19,7 @@ class SatchelRoadsTest {
     }
 
     @Test void everyPocketHasAPrintedAddress(){
-        int count=0,walks=0,ships=0,blades=0,wings=0,arches=0,cloth=0;
+        int count=0,walks=0,ships=0,blades=0,wings=0,arches=0,cloth=0,bells=0;
         var streets=new HashSet<GardenStreet>();
         assertEquals(List.of(new Pin(VOYAGES,-1)),SatchelRoads.forGift(Keepsake.SATCHEL));
         for(var gift:Keepsake.values()){
@@ -60,6 +60,12 @@ class SatchelRoadsTest {
                         assertTrue(gift.source.startsWith("master_"));
                         assertTrue(hearing.title.equals(pin.place(0).name()));
                     }
+                    case BELLS -> {
+                        bells++;
+                        var mould=BellMould.ALL.get(pin.stop());
+                        assertSame(gift,mould.proof);
+                        assertEquals(mould.die(),pin.place(0).local());
+                    }
                     case WARDS -> {
                         cloth++;
                         assertEquals(Ward.printed(gift),pin.stop());
@@ -77,7 +83,8 @@ class SatchelRoadsTest {
                 }
             }
         }
-        assertEquals(147,count);
+        assertEquals(151,count);
+        assertEquals(4,bells);
         assertEquals(45,cloth);
         assertEquals(16,arches);
         assertEquals(47,walks);

@@ -1,6 +1,7 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.world.sites.oathhold.MarinerRoute;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -9,9 +10,21 @@ import net.minecraft.resources.Identifier;
 public final class ChartMedals {
     private ChartMedals(){}
     private static final Identifier SHEET=Wildercord.id("textures/gui/city_medals.png");
+    static final Identifier LACQUER=Wildercord.id("textures/gui/city_pennants.png");
     static int x(int i){return 305+28*(i%8);}
     static int y(int i){return i<8?213:249;}
     static int radius(int i){return 13;}
+
+    public static void sign(GuiGraphicsExtractor g,int i,int x,int y,int size){
+        g.blit(RenderPipelines.GUI_TEXTURED,LACQUER,x,y,i*size,size==56?0:56,size,size,336,160);
+    }
+    public static void ticket(GuiGraphicsExtractor g,MarinerRoute route,int size){
+        int sign=MarinerRoute.STREET.indexOf(route);
+        int n=size>28?56:sign>=0?36:28;
+        g.pose().scale(size/(float)n,size/(float)n);
+        if(sign>=0)sign(g,sign,0,0,n);
+        else print(g,route.ordinal(),0,0,n==56);
+    }
 
     public static void print(GuiGraphicsExtractor g,int id,int x,int y,boolean large){
         int n=large?56:28;

@@ -30,7 +30,7 @@ public final class MarinerChartTest extends ANewDay {
     }
     private void click(String text){
         var xy=client.computeOnClient(mc->{
-            for(var w:mc.gui.screen().children())if(w instanceof Button button &&
+            for(var w:mc.gui.screen().children())if(w instanceof Button button && button.visible && button.active &&
                     button.getMessage().getString().startsWith(text)){
                 double scale=mc.getWindow().getGuiScale();
                 return new double[]{(button.getX()+button.getWidth()/2.)*scale,(button.getY()+button.getHeight()/2.)*scale};
@@ -120,6 +120,50 @@ public final class MarinerChartTest extends ANewDay {
         client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(8));
         client.waitTicks(6);
     }
+    private void streetSigns(){
+        click("City · V");
+        verify(BELLS,0,1,true);
+        picture("golden_wren");
+        tap(KEY_LEFT);verify(BELLS,12,1,false);
+        tap(KEY_RIGHT);
+        for(int i=1;i<=4;i++)tap(KEY_RIGHT);
+        verify(BELLS,4,1,false);
+        check(client.computeOnClient(mc->((MarinerScreen)mc.gui.screen()).stop().local().equals(
+            BellMould.face(GateLivery.ALL.getFirst()))),"inner gate drum");
+        tap(KEY_F);verify(BELLS,0,1,true);
+        for(var r:MarinerRoute.STREET){
+            click(r.title);
+            verify(r,r.suggest(0),1,true);
+            picture("hanging_"+r.key);
+        }
+        tap(KEY_DOWN);verify(BELLS,0,1,true);
+        tap(KEY_UP);verify(MarinerRoute.STREET.getLast(),0,1,true);
+        click(CREWS.title);
+        tap(KEY_LEFT);verify(CREWS,4,1,false);
+        tap(KEY_P);verify(POST,0,1,true);
+        tap(KEY_V);verify(BELLS,0,1,true);
+        tap(KEY_V);verify(BASKET,0,1,true);
+        tap(KEY_V);
+        click(FEATHER.title);
+        tap(KEY_RIGHT);
+        click("Mark.");
+        bird(FEATHER,1,FestivalStage.copper(true,0));
+        open();
+        tap(KEY_R);chart();
+        verify(FEATHER,1,1,false);
+        picture("lion_dance");
+        tap(KEY_F);
+        click("Follow.");
+        bird(FEATHER,-1,FestivalStage.copper(false,0));
+        open();
+        tap(KEY_R);chart();
+        verify(FEATHER,0,1,true);
+        tap(KEY_BACKSPACE);
+        client.waitFor(mc->guide(mc.player)==null,68);
+        open();
+        tap(KEY_R);chart();
+        click(BASKET.title);
+    }
     @Override protected void record(){
         atSign();
         tap(KEY_1);
@@ -133,6 +177,7 @@ public final class MarinerChartTest extends ANewDay {
             verify(r,r.suggest(0),1,true);
             picture("plate_"+r.key);
         }
+        streetSigns();
         click("Post · P");
         verify(POST,0,1,true);
         picture("post");

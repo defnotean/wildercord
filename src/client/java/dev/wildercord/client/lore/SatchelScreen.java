@@ -12,6 +12,7 @@ import dev.wildercord.lore.Postbag;
 import dev.wildercord.lore.RoadLetters;
 import dev.wildercord.world.sites.oathhold.GardenStreet;
 import dev.wildercord.world.sites.oathhold.Manifest;
+import dev.wildercord.world.sites.oathhold.BellMould;
 import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
 import dev.wildercord.world.sites.oathhold.MarinerRoute;
 import dev.wildercord.world.sites.oathhold.PilotBook;
@@ -262,6 +263,11 @@ public final class SatchelScreen extends Screen {
                     roll.offered(q)?"roads_sign":"roads_hear";
                 yield new Card(Component.literal(q.title),text("roads_court",q.road.sign),text(prompt));
             }
+            case BELLS -> {
+                var b=BellMould.ALL.get(pin.stop());
+                yield new Card(Component.literal(b.house.title),Component.literal(b.corner()+" palace stair"),
+                    Component.literal(found?"Bring the sound. Keep your proof.":"Take a wax impression."));
+            }
             case BRASS -> new Card(text("roads_wings"),text("roads_maker"),
                 text(found?"roads_fly":"roads_answer"));
             default -> throw new IllegalStateException("No satchel route "+pin);
@@ -281,17 +287,10 @@ public final class SatchelScreen extends Screen {
         g.fill(x+1,y+2,x+w-1,y+h-2,base);
         g.fill(x+2,y+1,x+w-2,y+h-1,base);
         int size=h>=56 && w>=200?48:Math.min(28,h-6);
-        int k=pin.route().ordinal();
         var pose=g.pose();
         pose.pushMatrix();
         pose.translate(x+5,y+(h-size)/2);
-        if(size>28){
-            pose.scale(size/56F,size/56F);
-            ChartMedals.print(g,k,0,0,true);
-        }else{
-            pose.scale(size/28F,size/28F);
-            ChartMedals.print(g,k,0,0,false);
-        }
+        ChartMedals.ticket(g,pin.route(),size);
         pose.popMatrix();
         int start=x+size+10,room=w-size-17;
         if(h<31){

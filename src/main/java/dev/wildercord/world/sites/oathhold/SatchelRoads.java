@@ -23,6 +23,7 @@ public final class SatchelRoads {
             choices.add(new Pin(BRASS,-1));
             choices.add(new Pin(COURT,Petition.forSchool(fighter.school()).road.slot));
         }
+        for(var bell:BellMould.ALL)if(bell.proof==gift)choices.add(new Pin(BELLS,bell.slot));
         int bed=Ward.printed(gift);
         if(bed>=0)choices.add(new Pin(WARDS,bed));
         return List.copyOf(choices);

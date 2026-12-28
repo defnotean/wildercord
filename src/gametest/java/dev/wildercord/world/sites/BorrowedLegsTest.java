@@ -210,7 +210,7 @@ public final class BorrowedLegsTest extends CrewWalkTest {
         perform(true);
         prize();
         time(15590);
-        view("plum",-47,3.366,260,-40.6,3.685,268.81);
+        view("plum",-45.67,3.566,264.83,-40.6,3.235,268.81);
         view("orange",46.482,3.835,262.518,42.2,3.167,266.338);
         view("sun",.54,3.417,270.61,0,11,228);
         server(this::roster);

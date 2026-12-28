@@ -27,11 +27,15 @@ public enum MarinerRoute {
     BOAT(15,"boat","The Twelfth Boat",17),
     BASKET(16,"basket","The Last Basket",12),
     SUPPER(17,"supper","Second Helpings",16),
-    POST(18,"post","First Post",8);
+    POST(18,"post","First Post",8),
+    BELLS(19,"bells","The Fifth Bell",13),
+    CREWS(20,"crews","Muster Yard",5),
+    FEATHER(21,"feather","Borrowed Legs",3);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     /** The same sixteen spaces have little plates on the reverse. */
-    public static final List<MarinerRoute> COINS=ALL.stream().filter(r->r!=SUPPER && r!=POST).toList();
+    public static final List<MarinerRoute> COINS=ALL.stream().filter(r->r.code<=16).toList();
+    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER);
     public final int code,size;
     public final String key,title;
     MarinerRoute(int code,String key,String title,int size){
@@ -46,6 +50,22 @@ public enum MarinerRoute {
     }
     public record Stop(BlockPos local,String name,String hint,boolean done){}
 
+    /** Count the accomplishments, not the number of places where the
+     * same task can be turned in. All eight drums take the same bell. */
+    public String tally(long ink){
+        int n=(int)ink;
+        return switch(this){
+            case BELLS -> (FifthBell.voices(n)+(FifthBell.open(n)?1:0))+" / 5";
+            case CREWS -> {
+                int knots=0;
+                for(var g:Outfit.ALL)knots+=MusterBook.knots(n,g);
+                yield knots+" / 9";
+            }
+            case FEATHER -> Integer.bitCount(n&(FestivalStage.GAME|FestivalStage.LION|FestivalStage.TOLD))+" / 3";
+            default -> throw new IllegalArgumentException(key);
+        };
+    }
+
     long ink(ServerPlayer p,BlockPos home){
         return switch(this){
             case VOYAGES -> {
@@ -59,6 +79,9 @@ public enum MarinerRoute {
             case BASKET -> LastBasket.read(p).ink();
             case SUPPER -> KitchenMap.ink(p);
             case POST -> FirstPost.read(p).ink();
+            case BELLS -> StreetGuide.bells(p,home);
+            case CREWS -> StreetGuide.crews(p,home);
+            case FEATHER -> FeatherGame.flags(p);
             case WARDS -> Ward.chart(Quilt.read(p),Postbag.record(p));
             case CHAIN -> SoundingBook.log(p);
             case SLEEVE -> Lifeline.record(p)|(SoundingBook.free(SoundingBook.log(p))?16:0);
@@ -90,6 +113,9 @@ public enum MarinerRoute {
             case BASKET -> LastBasket.suggest(ink);
             case SUPPER -> KitchenMap.suggest(ink);
             case POST -> FirstPost.suggest(ink);
+            case BELLS -> StreetGuide.nextBell(ink);
+            case CREWS -> StreetGuide.nextCrew(ink);
+            case FEATHER -> StreetGuide.nextGame(n);
             case WARDS -> Ward.suggest(ink);
             case VOYAGES -> {
                 for(var m:Manifest.ALL)
@@ -181,6 +207,9 @@ public enum MarinerRoute {
             case BASKET -> LastBasket.stop(index,ink);
             case SUPPER -> KitchenMap.stop(index,ink,null);
             case POST -> FirstPost.stop(index,ink);
+            case BELLS -> StreetGuide.bell(index,ink);
+            case CREWS -> StreetGuide.crew(index,ink);
+            case FEATHER -> StreetGuide.game(index,n);
             case WARDS -> Ward.stop(index,ink);
             case CHAIN -> chain(index,n);
             case SLEEVE -> sleeve(index,n);

@@ -57,6 +57,8 @@ class MusterYardTest {
                 assertTrue(hypot(q.dx(),q.dz())+.39<p.tether());
                 double x=p.lx()+q.dx(),z=p.lz()+q.dz();
                 assertTrue(x>=99 && x<=161 && z>32 && z<42);
+                if(f.team()==Outfit.WAKE && z>=36.36 && z<40)
+                    assertTrue(abs(x)>1.34,"launch sightline "+f.name()+" "+x+", "+z+" tick "+t);
                 if(f.call(t)>.04){
                     talk++;
                     assertEquals(1,f.stop(t));

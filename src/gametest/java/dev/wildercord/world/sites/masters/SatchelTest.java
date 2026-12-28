@@ -15,6 +15,8 @@ import dev.wildercord.lore.Postbag;
 import dev.wildercord.lore.RecoveryChecks;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import dev.wildercord.world.sites.oathhold.LanternRegister;
+import dev.wildercord.world.sites.oathhold.BellMould;
+import dev.wildercord.world.sites.oathhold.SatchelRoads;
 import dev.wildercord.world.sites.oathhold.MarinerChart;
 import dev.wildercord.world.sites.oathhold.MarinerRoute;
 import java.util.EnumMap;
@@ -165,6 +167,17 @@ public final class SatchelTest extends BuildingGallery {
             check(client.computeOnClient(mc->mc.gui.screen().children().stream().anyMatch(w->
                 w instanceof Button b && b.visible && b.getMessage().getString().startsWith("1. "+voyage.ship)
                     && b.getMessage().getString().contains("First payment"))),"ticket for "+voyage);
+        }
+        for(var bell:BellMould.ALL){
+            pick(bell.proof);
+            var route=new MarinerChart.Pin(MarinerRoute.BELLS,bell.slot);
+            int i=SatchelRoads.forGift(bell.proof).indexOf(route);
+            check(i>=0 && i<5,"no ticket for "+bell);
+            if(bell==BellMould.WREN)picture("routes_bell");
+            key(InputConstants.KEY_1+i);
+            checkChart(MarinerRoute.BELLS,bell.slot,false);
+            if(bell==BellMould.LILY)picture("routes_lily");
+            backTo(bell.proof);
         }
         pick(IRON);
         picture("routes_iron");

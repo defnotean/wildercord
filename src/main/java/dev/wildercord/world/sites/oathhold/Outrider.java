@@ -107,9 +107,17 @@ public record Outrider(int id,Outfit team,Kit kit,PlannedSpawn post,String name)
                 -span(t,661,680,719,734)-span(t,759,774,829,847);
         }else if(slot==1){
             double a=span(t,89,256,629,809);
-            x=-3.488+6.787*a;
-            z=38.83-.47*a;
-            yaw=-90+186*a;
+            if(team==Outfit.WAKE){
+                // Kitto sounds the east edge of the wharf. Leave the
+                // channel from a traveller to the model boat open.
+                x=3.546-.54*a;
+                z=33.364+5.543*a;
+                yaw=180-112*span(t,57,103,606,668)-53*span(t,95,126,215,272);
+            }else{
+                x=-3.488+6.787*a;
+                z=38.83-.47*a;
+                yaw=-90+186*a;
+            }
             w=1-span(t,82,103,239,262)-span(t,623,641,784,811);
         }else{
             int s=slot%2==0?-1:1;
@@ -118,7 +126,8 @@ public record Outrider(int id,Outfit team,Kit kit,PlannedSpawn post,String name)
             int lane=(back?1:0)+(east?s:-s);
             double m=march(t,lane);
             double line=span(t,213+lane*8,303+lane*7,609+lane*5,700+lane*4);
-            x=start()*(1-m)+s*(1.094+.172*line+.386*(back?u:0));
+            double spread=team==Outfit.WAKE?.606:.172;
+            x=start()*(1-m)+s*(1.094+spread*line+.386*(back?u:0));
             z=(back?33.092:35.074)+line*(back?2.782:3.029);
             double road=(east?90:-90)*(1-2*span(t,598,682,811,859));
             double glance=span(t,394,421,551,579);

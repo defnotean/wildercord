@@ -131,10 +131,18 @@ public final class ReedlandPassageTest implements FabricClientGameTest {
         });
     }
     private boolean second;
+    private void gangway(){
+        // Use the real world positions, including the return to a
+        // formation after a conversation. There must be a clear reach.
+        var box=new net.minecraft.world.phys.AABB(home.offset(WAKE.desk())).inflate(.21,.91,0).expandTowards(0,0,-3.397);
+        var crossed=p.level().getEntitiesOfClass(OathholdCitizen.class,box);
+        check(crossed.isEmpty(),"boarding lane blocked by "+crossed);
+    }
     private void cross(){
         var host=world.getServer();
         host.waitFor(s->p.onGround(),168);
         host.runOnServer(s->{
+            gangway();
             var at=home.offset(WAKE.desk());
             check(MakingWingsTest.use(p,at,Direction.NORTH).consumesAction(),"counter");
             check(!ReedPassage.sailing(p),"premature launch");
@@ -147,6 +155,7 @@ public final class ReedlandPassageTest implements FabricClientGameTest {
         c.waitFor(mc->ReedPassage.launched(mc.player)>=0,60);
         c.waitTicks(14);
         if(c.computeOnClient(mc->ReedPassage.launched(mc.player)>=0)){
+            host.runOnServer(s->gangway());
             shot(c,second?"blue_sail":"brass_cradle");
         }
         c.waitTicks(27);
@@ -182,6 +191,7 @@ public final class ReedlandPassageTest implements FabricClientGameTest {
             cancel();
             second=true;
             cross();
+            host.runOnServer(s->gangway());
             shot(c,"departing");
             host.waitFor(s->!ReedPassage.sailing(p),845);
             host.runOnServer(s->{
