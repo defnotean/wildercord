@@ -116,6 +116,17 @@ final class FairPaint {
         point(a,color);point(b,color);point(c,color);point(d,color);
     }
 
+    /** A printed face in a separate texture pass. Share the exact
+     * movement of the metal it is attached to. */
+    void print(double width,double z,float u0,float v0,float u1,float v1){
+        double r=width*.5;
+        printed(pos(-r,-r,z),u0,v1);printed(pos(r,-r,z),u1,v1);
+        printed(pos(r,r,z),u1,v0);printed(pos(-r,r,z),u0,v0);
+    }
+    private void printed(Vector3f p,float u,float v){
+        ink.addVertex(pose,p.x,p.y,p.z).setColor(0xffffffff).setUv(u,v)
+            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);
+    }
     private void point(Vector3f p,int color){
         ink.addVertex(pose,p.x,p.y,p.z).setColor(color|0xff000000).setUv(.5F,.5F)
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);

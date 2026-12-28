@@ -133,6 +133,17 @@ public final class MarinerChartTest extends ANewDay {
             verify(r,r.suggest(0),1,true);
             picture("plate_"+r.key);
         }
+        click("Post · P");
+        verify(POST,0,1,true);
+        picture("post");
+        for(var f:RelayHand.ALL){
+            click(f.name());
+            verify(POST,f.id()-1,1,false);
+        }
+        tap(KEY_DOWN);verify(POST,0,1,false);
+        tap(KEY_UP);verify(POST,7,1,false);
+        tap(KEY_F);verify(POST,0,1,true);
+        tap(KEY_P);verify(BASKET,0,1,true);
         click("Meals");
         verify(SUPPER,0,1,true);
         picture("menu");
@@ -146,6 +157,8 @@ public final class MarinerChartTest extends ANewDay {
         tap(KEY_UP);verify(SUPPER,15,1,false);
         picture("last_dish");
         tap(KEY_F);verify(SUPPER,0,1,true);
+        tap(KEY_P);verify(POST,0,1,true);
+        tap(KEY_G);verify(SUPPER,0,1,true);
         tap(KEY_G);verify(BASKET,0,1,true);
         tap(KEY_G);
         click("Plum Peak");

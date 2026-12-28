@@ -179,6 +179,7 @@ public final class OathholdLaw {
         WalkersBook.init();
         LastBasket.init();
         SecondHelping.init();
+        FirstPost.init();
         WingLesson.init();
         RescueWing.init();
         QuiltFire.init();
@@ -238,6 +239,10 @@ public final class OathholdLaw {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                if(state.is(Blocks.CARTOGRAPHY_TABLE) || state.is(Blocks.STRIPPED_DARK_OAK_WOOD)){
+                    var press=FirstPost.touch(server,pos);
+                    if(press!=InteractionResult.PASS)return press;
+                }
                 if(state.is(Blocks.LECTERN))WatchLights.log(server,pos);
                 var lesson=WingLesson.touch(server,pos,state);
                 if(lesson!=InteractionResult.PASS)return lesson;

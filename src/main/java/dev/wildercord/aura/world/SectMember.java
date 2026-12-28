@@ -61,7 +61,9 @@ public final class SectMember extends PathfinderMob {
     @Nullable SchoolCircle circle;
     public boolean inCircle(){return circle!=null;}
     public int classBeat(){return circle==null?-1:circle.elapsed(level().getGameTime());}
-    boolean busy(){return plate()!=0 || visitor!=null || company.busy() || inCircle();}
+    final SchoolNews news=new SchoolNews();
+    public boolean readingNews(){return news.active();}
+    boolean busy(){return news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
     boolean holdingClass(ServerPlayer guest){return visitor==guest && !company.busy() && !inCircle();}
     boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0;}
     void attend(SectDuty action){act(action.ordinal());}
@@ -349,7 +351,7 @@ public final class SectMember extends PathfinderMob {
             life.live(duty(),now,Math.floorDiv(level.getOverworldClockTime(),24000L));
             updateFitness();
         }
-        if(lunch.tick(this,now))return;
+        if(news.tick(this,now) || lunch.tick(this,now))return;
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
                 && visitor.level()==level && distanceToSqr(visitor)<100){
             if(now>=speaking && action()==BOW)act(TALK);
@@ -511,6 +513,11 @@ public final class SectMember extends PathfinderMob {
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
         var item=player.getItemInHand(hand);
+        if(dev.wildercord.world.sites.oathhold.MorningEdition.issue(item)){
+            if(player instanceof ServerPlayer server)SchoolNews.read(this,server,item);
+            return InteractionResult.SUCCESS;
+        }
+        if(news.active())return InteractionResult.SUCCESS;
         if(item.getItem() instanceof dev.wildercord.cooking.Meals.StreetMeal meal){
             if(player instanceof ServerPlayer server)SharedPlate.serve(this,server,item,meal);
             return InteractionResult.SUCCESS;

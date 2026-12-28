@@ -11,7 +11,7 @@ import java.util.HashSet;
 class PostalCounterTest {
     private static class Count implements VertexConsumer {
         int vertices;
-        long point,pigment;
+        long point,pigment,uv;
         @Override public VertexConsumer addVertex(float x,float y,float z){
             if(!Float.isFinite(x+y+z))fail("non-finite detail");
             assertTrue(Math.abs(x)+Math.abs(y)+Math.abs(z)<21);
@@ -21,7 +21,10 @@ class PostalCounterTest {
         }
         @Override public VertexConsumer setColor(int n){pigment=31*pigment+n;return this;}
         @Override public VertexConsumer setColor(int a,int b,int c,int d){pigment=31*pigment+a+17*b+41*c+73*d;return this;}
-        @Override public VertexConsumer setUv(float u,float v){return this;}
+        @Override public VertexConsumer setUv(float u,float v){
+            if(!(u>=0 && u<=1 && v>=0 && v<=1))fail("stamp outside the sheet");
+            uv=31*uv+Float.floatToIntBits(u)-27*Float.floatToIntBits(v);return this;
+        }
         @Override public VertexConsumer setUv1(int u,int v){return this;}
         @Override public VertexConsumer setUv2(int u,int v){return this;}
         @Override public VertexConsumer setUv3(float u,float v){return this;}
@@ -61,6 +64,26 @@ class PostalCounterTest {
         assertEquals(8,costumes.size());
         System.out.println("POST COUNTERS "+java.util.Arrays.toString(maximum));
         assertTrue(maximum[0]<11000 && maximum[1]<18000 && maximum[2]<22000);
+    }
+
+    @Test void theTwoButtonsAndThePrintedStoryUseTheSameStrikesOnBothFaces(){
+        var c=new Count();
+        var paint=new FairPaint(new PoseStack().last(),c);
+        var local=paint.pos(4,-2,3);
+        var seals=new HashSet<Long>();
+        for(var h:PostHouse.ALL)for(int ink:new int[]{0,1,2})for(int lod=0;lod<3;lod++){
+            var b=new FirstPost((3|(ink<<2)|16)<<(h.ordinal()*5),java.util.List.of());
+            c.vertices=0;
+            MorningPress.show(paint,h,b,101.3,lod,false);
+            assertEquals(local,paint.pos(4,-2,3));
+            assertTrue(c.vertices<2600);
+            c.vertices=0;c.uv=0;
+            MorningPress.show(paint,h,b,101.3,lod,true);
+            assertEquals(local,paint.pos(4,-2,3));
+            assertEquals((lod==0?0:8)+(ink==0?0:4),c.vertices);
+            if(ink!=0 && lod==0)assertTrue(seals.add(c.uv));
+        }
+        assertEquals(8,seals.size());
     }
 
     @Test void bothStrokesMeetTheWaxOnEitherHand(){

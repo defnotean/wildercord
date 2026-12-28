@@ -70,8 +70,8 @@ final class EnvelopeRack {
         int wax=h==PostHouse.SUN?VERMILION:h==PostHouse.LION?BLUE:h==PostHouse.BELL?PLUM:PEACOCK;
         d.box(0,1.02,2,5.22,.094,1.157,0x904427);
         d.box(0,.953,2.552,5.322,.096,.116,HONEY);
-        d.box(0,.497,2.531,1.702,.917,.05,ink);
-        for(int s:SIDE)d.box(.847*s,.496,2.549,.052,.952,.052,GOLD);
+        d.box(0,.497,2.531,1.024,.917,.05,ink);
+        for(int s:SIDE)d.box(.507*s,.496,2.549,.052,.952,.052,GOLD);
         d.push(0,.489,2.58);
         envelope(d,.949,wax,lod>0);
         d.pop();

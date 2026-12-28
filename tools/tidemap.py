@@ -327,9 +327,10 @@ def hardware():
 
 def write(g):
     from mariners import tray
+    from first_post import stamps
     root=g.ASSETS/'textures/gui'
     root.mkdir(parents=True,exist_ok=True)
     full,small=print_chart()
     for name,img in [('city_detail',full),('city_plan',small),('city_medals',tray()),
-                     ('city_case',frame()),('city_pins',hardware())]:
+                     ('city_postmarks',stamps()),('city_case',frame()),('city_pins',hardware())]:
         img.save(root/(name+'.png'))

@@ -1373,6 +1373,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SecondHelpingTest"]
   },
+  "post-yards": {
+    "description": "Check the walks and identities at all four working post houses. Follow a seal, two turns of the pump and a bucket to the horse.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EightAddressesTest"]
+  },
+  "first-post": {
+    "description": "Hear eight witnesses, choose four headlines, read a bound copy at Ember and print the reply. Check both editions after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FirstPostTest"]
+  },
   "sun-road": {
     "description": "Follow Ember by the south gate and Dawn below the relief. Carry both sides of a story, request a salute and reload.",
     "purpose": "area",

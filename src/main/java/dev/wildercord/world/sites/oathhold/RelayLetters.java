@@ -1,0 +1,68 @@
+package dev.wildercord.world.sites.oathhold;
+
+/** The river rose in the night. Each pair saw a different part of
+ * the same rescue. Both names survive whichever headline goes up. */
+public record RelayLetters(String headline,String question,String account,String before,
+                           String won,String margin,String call,String later,String aside){
+    public static RelayLetters of(RelayHand f){return STORIES[f.id()-1];}
+    static RelayHand hand(PostHouse h,boolean clerk){return RelayHand.get(2*h.ordinal()+(clerk?1:2));}
+    static RelayLetters lead(PostHouse h,int side){return of(hand(h,side==1));}
+    private static final RelayLetters[] STORIES={
+        new RelayLetters("An Orange for a Fare","Why is there an orange on the ledger?",
+            "A girl brought me an orange to pay for a letter. Inside she'd drawn her house. Four windows. Three mouths at each one, right up against the roof. I rang the flood bell.",
+            "Keep your sleeve off the red ink. Here, have a wedge. I buy two oranges every morning in case my youngest customer comes back.",
+            "Someone posted an orange after you left. The skin has twelve little faces scratched in it.",
+            "Ilia's right about the hoof marks. One's in my ledger. Nutmeg stood on it while I tried to catch her.",
+            "Anything in the bag?","Twelve little faces!",
+            "Four windows on a scrap of paper. Three mouths at each."),
+        new RelayLetters("The Mare That Knelt","What did Nutmeg do?",
+            "Nutmeg knelt in the road. I thought she'd gone lame. A girl climbed on her back, soaked through, with one orange in both hands. That's how the warning got here.",
+            "My mother taught me how to lift a horse's foot and feel where the heat is. She forgot to tell me they sometimes sit down for reasons of their own.",
+            "Nutmeg lies down whenever the school lets out now. There's a queue of children round the corner.",
+            "The next child brought a lemon. Ada put the whole thing in her pocket and thanked him like a prince.",
+            "One bruised orange!","Mind the queue!",
+            "A wet child. A kneeling mare. An orange that never left her hands."),
+        new RelayLetters("Silk on the Water","Who cut up the wedding silk?",
+            "I had nine lengths of scarlet wedding silk. Cut them into one long line. Thimble swam it across the road. Twelve people came down hand over hand. The wedding was mine.",
+            "Try to address a parcel with a pen in your teeth. That's what I do when I'm hemming. The needle needs both hands.",
+            "They tied the scraps from the rescue to our chairs. We kept every knot for the baby's quilt.",
+            "Arlo lent us the ferry for the wedding. Our guests had to take turns to dance. I preferred it.",
+            "Have you got the hem?","Save every knot!",
+            "The bride cut her own wedding silk into a lifeline."),
+        new RelayLetters("A Door Goes to Sea","Why is a door missing?",
+            "The small ones couldn't grip wet silk. I took this door off its hinges and had Thimble tow it along Nessa's line. Four children on a door. They made me knock to be let aboard.",
+            "Baking was my trade. I can prove it. Which hoof is Thimble holding up? That's the side my pocketful of sugar is on.",
+            "The four of them painted a brass knocker on the new door. They still expect me to use it.",
+            "I asked if I could keep the old hinge. Nessa sent me silk enough to hang a whole new door.",
+            "Mind the hinge!","Knock first!",
+            "The smallest passengers rode a door and insisted the ferryman knock."),
+        new RelayLetters("Ink That Glows","What good was the red book?",
+            "I copied the twelve names on the stable lantern in lampblack. The families in the square held up candles when they recognised one. We counted eleven lights.",
+            "I can read backwards. Comes from holding lists up to the light to see who's rubbed out their debts. It's usually me.",
+            "The old glass is up at the window. In the evening all twelve names walk across the ceiling.",
+            "Quinn brought the smallest pair of boots back. They're under my chair in case that boy outgrows his new pair before breakfast.",
+            "Eleven lights?","Twelve on the ceiling!",
+            "Eleven candles answered the list of twelve names."),
+        new RelayLetters("A Trail of Nails","Whose boots were you following?",
+            "A little boy in wet boots said his gran was still in the loft. I knew her tread. I shod her boots with star nails. Cinder and I followed a trail of stars in the mud.",
+            "I make horseshoes small enough for a child's pocket. The trick is to give them the warm one and let them find the cold one with their eyes shut.",
+            "The boy wants a pair of stars just like hers. He's here every day measuring his feet against the anvil.",
+            "I still polish Vera's glass on my way in. If you look up, my thumb smudge goes right between the brothers.",
+            "Give me a minute!","Two stars coming up!",
+            "A smith followed the stars in a grandmother's boot tracks."),
+        new RelayLetters("An Hour Held Back","Why did the clock stop?",
+            "I caught the bell rope before the last stroke. At the hour they draw the bridge. There was still a horse coming through the rain. My feet were six feet off the floor.",
+            "I used to set this clock five minutes fast. A friend of mine was always late leaving home. Now we have breakfast together and it's never a problem.",
+            "The bell keeper put a foot loop on the rope. It's exactly my height. He says it's for sweeping.",
+            "Linn's candle was enough to read by all the way from here. I could see the mud on Gran's skirt.",
+            "Is it time yet?","Feet off the floor!",
+            "A clerk hung from the last rope until the rider was across."),
+        new RelayLetters("The Twelfth Light","Who lit the last candle?",
+            "Gran had climbed up to find her grandson's spare socks. Treacle carried her home. She insisted on lighting her own candle. Then she dried all twelve pairs by it.",
+            "I keep the drips from the candles. If you melt enough of them together you get a green nobody has a name for.",
+            "Gran's given us a crate of socks. All one colour. That's one less job when the rain comes.",
+            "Sion's hands were raw when he came down. Gran made him mittens. He wears them in summer to make her laugh.",
+            "One more pair!","Dry to the toes!",
+            "Gran lit the last candle herself. She'd gone back for dry socks.")
+    };
+}

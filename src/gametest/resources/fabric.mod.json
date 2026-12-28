@@ -194,6 +194,8 @@
       "dev.wildercord.world.sites.BreadRunTest",
       "dev.wildercord.world.sites.KitchenWalkTest",
       "dev.wildercord.world.sites.SecondHelpingTest",
+      "dev.wildercord.world.sites.EightAddressesTest",
+      "dev.wildercord.world.sites.FirstPostTest",
       "dev.wildercord.world.sites.SunRoadTest",
       "dev.wildercord.world.sites.SunCircuitTest",
       "dev.wildercord.world.sites.MorningMarketTest",

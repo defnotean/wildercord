@@ -46,12 +46,21 @@ final class PostalCounter {
                 stack.pushPose();
                 stack.translate(x-eye.x,y-eye.y,z-eye.z);
                 int detail=dist<27*27?2:dist<54*54?1:0;
+                var book=dev.wildercord.world.sites.oathhold.FirstPost.read(mc.player);
                 ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(mat),(pose,out)->{
                     var d=new FairPaint(pose,out);
                     d.push(0,0,0).yaw(h.gate.angle()+PI);
                     draw(d,h,desk,t,detail,night);
+                    if(desk)MorningPress.show(d,h,book,t,detail,false);
                     d.pop();
                 });
+                if(desk && (detail>0 || book.proof(h)!=0))
+                    ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(MorningPress.WAX),(pose,out)->{
+                        var d=new FairPaint(pose,out);
+                        d.push(0,0,0).yaw(h.gate.angle()+PI);
+                        MorningPress.show(d,h,book,t,detail,true);
+                        d.pop();
+                    });
                 stack.popPose();
             }
             if(h==PostHouse.SUN){
