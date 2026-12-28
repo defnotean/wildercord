@@ -145,6 +145,17 @@ class WingLessonTest {
         assertEquals(style|1<<16,first.livery(b,4095));
         var pending=first.add(GuildSquare.get(157));
         assertEquals(style,pending.livery(b,7));
+        assertFalse(WingLesson.model(Tailwind.EMPTY,b,7,-1).ready());
+        assertFalse(WingLesson.model(pending,b,2,-1).ready());
+        var preview=WingLesson.model(pending,b,7,-1);
+        assertEquals(15,preview.fittings());
+        assertFalse(preview.fitted());
+        assertTrue(preview.ready());
+        assertEquals(pending.rig(7).livery(b,7),preview.ink());
+        var ready=WingLesson.model(pending.rig(7),b,7,54);
+        assertTrue(ready.fitted());
+        assertEquals(11,ready.age(65));
+        assertEquals(ready.ink(),preview.ink());
         assertEquals(16,Tailwind.suggest(pending.ink(b,7)));
         assertFalse(Tailwind.stop(16,pending.ink(b,4095)).done());
         assertTrue(Tailwind.stop(16,pending.rig(7).ink(b,7)).done());

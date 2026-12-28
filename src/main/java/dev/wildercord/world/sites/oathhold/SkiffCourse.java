@@ -15,6 +15,7 @@ record SkiffCourse(float heading,float pitch,float roll,float spread,double spee
     static int canopy(double y,int floor){
         return clamp((int)ceil(2.1*(y-floor)+64),490,1000);
     }
+    static int duration(long launched,long now){return (int)clamp(now-launched,0,REST);}
     static long remaining(long until,long now){return clamp(until-now,0,REST);}
     static SkiffCourse begin(float heading,double running){
         return new SkiffCourse(heading,-6,0,0,clamp(running,.13,.62));

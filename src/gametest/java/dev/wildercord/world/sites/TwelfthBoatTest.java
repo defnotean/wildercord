@@ -200,29 +200,39 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         client.waitTicks(4);
     }
     private void crossing(){
-        street("crew",566,-288,701,-193);
+        street("crew",522,-354,763,-155);
         time(8641);
         view("gate",609,39,-265,635,11,-238);
         loaded(634,10,-244);
         server(()->{
-            var p=friend("Cress",612.5,207,-235.5,-90);
+            var p=friend("Cress",610.5,223,-266.5,-90);
             dog=pup(p,false);
             open(p);
             check(dog.getVehicle()==gull,"falling pet caught");
             p.setXRot(8);
         });
         client.waitFor(mc->mc.level.getEntity(gull.getId()) instanceof RescueWing,48);
-        roll("skiff",92,(i,t)->{
-            check(pilot.getVehicle()==gull && dog.getVehicle()==gull && !gull.isRemoved(),"flying together "+i);
-            if(i==38)pilot.setYRot(-51);
-            if(i==62)pilot.setXRot(-14);
-            double a=.25+i*.027;
+        var last=new Vec3[1];
+        roll("skiff",146,(i,t)->{
+            if(last[0]!=null){
+                double step=last[0].distanceTo(gull.position());
+                check(step<1 && step>.05,"exactly one step "+step+" at frame "+i);
+            }
+            last[0]=gull.position();
+            check(pilot.getVehicle()==gull && dog.getVehicle()==gull && !gull.isRemoved(),"flying together "+i+" "+gull.position()+" "+gull.ashore());
+            if(i==44)pilot.setYRot(-23);
+            if(i==70)pilot.setXRot(-16);
+            if(i==91)pilot.setXRot(27);
+            if(i==109)pilot.setYRot(-87);
+            if(i==126)pilot.setXRot(-18);
+            double a=.461+i*.018;
+            double orbit=6.32+1.08*Math.cos(i*.047);
             double x=gull.getX(),y=gull.getY()-169,z=gull.getZ();
-            angle(t,x+Math.cos(a)*6.336,y+3.194+1.434*Math.sin(i*.057),z+Math.sin(a)*6.336,
+            angle(t,x+Math.cos(a)*orbit,y+5.78+1.019*Math.sin(i*.057),z+Math.sin(a)*orbit,
                 x+.011,y+.94,z);
         });
         server(()->{
-            check(!gull.ashore() && gull.getX()>638 && gull.getZ()>-227,"banked turn "+gull.position());
+            check(!gull.ashore() && gull.getX()>648 && gull.getZ()>-245,"banked turn "+gull.position());
             pilot.stopRiding();
             pilot.discard();
         });

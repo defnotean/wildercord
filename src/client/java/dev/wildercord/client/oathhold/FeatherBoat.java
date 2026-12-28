@@ -289,6 +289,51 @@ final class FeatherBoat {
         }
         d.pop();
     }
+    /** The sail loft shows the actual fittings on the ribs of the
+     * boat. Empty sockets take up the same space as their final part. */
+    static void frame(FairPaint d,double t,double spread,int style,int parts){
+        if(parts==15){
+            draw(d,t,spread,0,style,false);
+            return;
+        }
+        int brass=dye(JOINTS,style,0),ink=dye(PLUMES,style,2);
+        if((parts&8)!=0)hull(d,style,false);
+        else{
+            d.box(0,.12,.026,.105,.122,3.714,OXIDE);
+            for(int s:SIDE){
+                for(int i=1;i<STATIONS.length;i++){
+                    double a=STATIONS[i-1],b=STATIONS[i];
+                    rod(d,0xb47137,.082,s*BEAM[i-1],SHEER[i-1]+.76,a,s*BEAM[i],SHEER[i]+.76,b);
+                    if(i%2==0)continue;
+                    double h=SHEER[i],w=s*BEAM[i];
+                    bend(d,0xeab668,.069,0,.12,b,w*.45,.19+h,b,w*.86,.356+h,b,w,.77+h,b);
+                }
+            }
+            seat(d,.555,OXIDE,false);
+            seat(d,-.583,OXIDE,false);
+        }
+        head(d,ink,false);
+        for(int s:SIDE){
+            if((parts&1)!=0){
+                d.push(s*.648,.87,-.19).lean(PI/2);
+                turn(d,10,brass,-.21,.115,-.146,.219,.168,.219,.182,.108,.187,0);
+                d.pop();
+            }
+            if((parts&2)!=0){
+                d.push(s*.347,.821,-1.493);
+                lamp(d,t,dye(LAMPS,style,1),false);
+                d.pop();
+            }else d.box(s*.347,.813,-1.493,.321,.082,.286,OXIDE);
+            if((parts&4)!=0)wing(d,s,t,spread,0,brass,ink,false);
+            else{
+                bend(d,0xd19953,.087,.393*s,.789,-.184,1.081*s,.974,.287,2.218*s,1.217,.19,3.614*s,1.418,-.542);
+                for(int i=0;i<6;i++){
+                    double u=i/5.,x=s*(1.116+u*2.19),y=.985+u*.411,z=.243-.64*u*u;
+                    rod(d,i%2==0?OXIDE:0xb17439,.057,x,y,z,x+s*.161,y-.171,z-1.2+.37*u);
+                }
+            }
+        }
+    }
     static void draw(FairPaint d,double t,double spread,double bank,int style,boolean fine){
         int metal=dye(JOINTS,style,0),glass=dye(LAMPS,style,1),ink=dye(PLUMES,style,2);
         hull(d,style,fine);

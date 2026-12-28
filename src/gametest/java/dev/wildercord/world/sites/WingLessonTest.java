@@ -55,6 +55,13 @@ public final class WingLessonTest extends CrewWalkTest {
             return bird!=null && bird.at().equals(destination);
         },72);
     }
+    private WingLesson.Model model(int pieces,boolean rigged){
+        client.waitFor(mc->{
+            var m=WingLesson.exhibit(mc.player);
+            return m!=null && m.voices()==19 && m.fittings()==pieces && m.fitted()==rigged;
+        },48);
+        return client.computeOnClient(mc->WingLesson.exhibit(mc.player));
+    }
     private void stories(){
         street("kingfisher",580,-288,699,-201);
         loaded(634,0,-255);
@@ -77,6 +84,8 @@ public final class WingLessonTest extends CrewWalkTest {
             paid+=18;
         }
         stand(LOFT,3.072);
+        model(0,false);
+        picture("empty_frame");
         use();
         server(()->{
             check(FisherVoice.heard(user())==19 && !Tailwind.read(user()).built(),"three children alone");
@@ -171,8 +180,12 @@ public final class WingLessonTest extends CrewWalkTest {
         loaded(634,10,-243);
         stand(LOFT,3.072);
         guide(LOFT);
+        model(15,false);
+        picture("ready_frame");
         use();
         paid+=225;
+        var design=model(15,true);
+        client.waitTicks(25);
         picture("the_launch");
         server(()->{
             built=Tailwind.read(user());
@@ -199,7 +212,12 @@ public final class WingLessonTest extends CrewWalkTest {
         loaded(634,10,-243);
         stand(LOFT,3.072);
         guide(LOFT);
+        var pending=model(15,false);
+        check(design.ink()!=pending.ink(),"preview different fittings");
         use();
+        var changed=model(15,true);
+        check(changed.ink()==pending.ink() && changed.flight()>design.flight(),"lift with the new hinge");
+        client.waitTicks(30);
         picture("refitted");
         server(()->{
             var fresh=Tailwind.read(user());

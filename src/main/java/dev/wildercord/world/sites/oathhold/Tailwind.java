@@ -63,9 +63,16 @@ public record Tailwind(int parts,int fitted){
     /** Four dyes are personal. The letter the player wrote decides
      * the finish in the shop. The high bit flies both school flags. */
     int livery(GuildLetters letters,int witnesses){
+        return finish(fitted,letters,witnesses);
+    }
+    int pattern(GuildLetters letters,int witnesses){
+        return finish(parts,letters,witnesses);
+    }
+    int fittings(){return made(parts);}
+    private static int finish(int pieces,GuildLetters letters,int witnesses){
         int marks=(witnesses&4095)==4095?1<<16:0;
         for(int q=0;q<4;q++){
-            var a=maker(fitted,q);
+            var a=maker(pieces,q);
             if(a!=null)marks|=((a.trade().ordinal()&7)|(letters.second(a)?8:0))<<(q*4);
         }
         return marks;

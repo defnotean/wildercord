@@ -59,6 +59,7 @@ public final class RescueWing extends Entity {
 
     private SkiffCourse course;
     private int landing=-1,limit;
+    private long launchTime;
     private float lastRoll,lastSpread;
 
     private RescueWing(EntityType<? extends RescueWing> type,Level level){
@@ -115,6 +116,7 @@ public final class RescueWing extends Entity {
         hull.setCourse(start);
         hull.setOldPosAndRot();
         hull.limit=span(WalkersBook.read(p).trades());
+        hull.launchTime=level.getGameTime();
         hull.getEntityData().set(PILOT,p.getId());
         hull.getEntityData().set(DYES,Tailwind.read(p).livery(GuildLetters.read(p),FisherVoice.heard(p)));
         if(!level.addFreshEntity(hull))return false;
@@ -239,9 +241,13 @@ public final class RescueWing extends Entity {
         lastSpread=spread();
         super.tick();
         if(!(level() instanceof ServerLevel level))return;
+        // Vehicles with a player aboard keep ticking when the world
+        // is paused. Their flight and cooldown share the world clock.
+        if(!level.tickRateManager().runsNormally())return;
+        int active=duration(launchTime,level.getGameTime());
         if(course==null || !(getFirstPassenger() instanceof ServerPlayer p) || p.getId()!=driver() ||
             !p.isAlive() || p.isSpectator() || p.isSleeping() || OathholdJustice.isImprisoned(p) ||
-            tickCount>=limit || landing>=BEACH || !clear(level,this,position(),Vec3.ZERO,getYRot())){
+            active>=limit || landing>=BEACH || !clear(level,this,position(),Vec3.ZERO,getYRot())){
             fold();
             return;
         }
@@ -261,21 +267,21 @@ public final class RescueWing extends Entity {
         setPos(position().add(step));
         if(landing<0 && water(level))settle(level,true);
         setCourse(next);
-        if(tickCount==9)call(level,SoundEvents.PARROT_FLY,.861F);
-        if(tickCount%2==0)rescue(level,p);
+        if(active==9)call(level,SoundEvents.PARROT_FLY,.861F);
+        if(active%2==0)rescue(level,p);
         for(var rider:getPassengers()){
             if(rider instanceof ServerPlayer guest && (!guest.isAlive() || guest.isSpectator() || OathholdJustice.isImprisoned(guest))){
                 guest.stopRiding();
                 continue;
             }
             rider.resetFallDistance();
-            if(tickCount%10==0 && rider instanceof ServerPlayer player){
-                String text=landing>=0?"Coming alongside":(limit-tickCount+19)/20+"s   ·   "+
+            if(active%10==0 && rider instanceof ServerPlayer player){
+                String text=landing>=0?"Coming alongside":(limit-active+19)/20+"s   ·   "+
                     (brake?"Braking":next.spread()<.7?"Folding in":next.pitch()>9?"Diving":next.pitch()<-5?"Flaring":"Gliding");
                 player.sendOverlayMessage(Component.literal("The Twelfth Boat   ·   "+text));
             }
         }
-        if(landing<0 && spread()>.71 && tickCount%3==1){
+        if(landing<0 && spread()>.71 && active%3==1){
             var tip=forward(next.heading()+90).scale(2.931*spread());
             var tail=position().subtract(forward(next.heading()).scale(1.04));
             for(int s=-1;s<=1;s+=2){

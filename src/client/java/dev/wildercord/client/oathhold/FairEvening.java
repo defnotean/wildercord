@@ -50,6 +50,7 @@ public final class FairEvening {
         FourTides.submit(context,mc,home,MAT);
         SixKeelsView.submit(context,mc,home,MAT);
         WatchLoft.submit(context,mc,home,MAT);
+        SailLoft.submit(context,mc,home,MAT);
         ToyTheatre.submit(context,mc,home,MAT);
         SongSilk.submit(context,mc,home,MAT);
         ShopSigns.submit(context,mc,home,MAT);

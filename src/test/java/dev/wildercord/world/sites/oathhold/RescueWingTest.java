@@ -64,6 +64,16 @@ class RescueWingTest {
         assertEquals(490,canopy(112,-64));
         assertEquals(1000,canopy(90000,-64));
     }
+    @Test void stoppingTheClockPausesBothFlightAndDrying(){
+        long start=566451L;
+        for(int elapsed=0;elapsed<1140;elapsed++){
+            long now=start+elapsed;
+            for(int tick=0;tick<8;tick++)
+                assertEquals(REST,duration(start,now)+remaining(start+REST,now));
+        }
+        assertEquals(0,duration(start,start-7));
+        assertTrue(duration(start,start+600)>=span(16));
+    }
     @Test void helpingWorkersGivesThreeMoreSecondsForEveryFourDifferentTrades(){
         for(int j=0;j<=16;j++)assertEquals(360+(j/4)*60,span(j));
         assertEquals(600,span(123));

@@ -64,6 +64,21 @@ class FeatherBoatTest {
         assertTrue(pose(13,1,65536,true).vertices>pose(13,1,0,true).vertices);
         assertNotEquals(pose(22,1,0,true).point,pose(23,1,0,true).point);
     }
+    @Test void eachCombinationOfPartsChangesTheSlipwayAndLeavesTheStackBalanced(){
+        var changes=new HashSet<Long>();
+        for(int i=0;i<32;i++){
+            var count=new Count();
+            var d=new FairPaint(new PoseStack().last(),count);
+            var origin=d.pos(.72,.67,3.41);
+            var plan=new WingLesson.Model(i,i<16?19:4095,i<16?42:65578,i<16?-1:3);
+            SailLoft.draw(d,plan,40);
+            assertTrue(changes.add(count.point),"missing a fitting "+i);
+            assertEquals(origin,d.pos(.72,.67,3.41));
+            assertEquals(0,count.vertices%4);
+            assertTrue(count.vertices<34400,"table "+count.vertices);
+            assertTrue(count.left> -2.49 && count.right<2.49 && count.high<2.5 && count.low>=-.02,"table bounds");
+        }
+    }
     @Test void everyWorkshopDemonstrationCoversThreeReachableTiles(){
         var shapes=new HashSet<Long>();
         for(int n:new int[]{43,30,106,126})for(int s:new int[]{1,-1}){

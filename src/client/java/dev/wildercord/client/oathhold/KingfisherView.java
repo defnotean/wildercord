@@ -14,7 +14,8 @@ import static java.lang.Math.*;
 
 public final class KingfisherView extends EntityRenderer<RescueWing,KingfisherView.View> {
     public static final class View extends EntityRenderState {
-        float time,heading,pitch,roll,open;
+        double time;
+        float heading,pitch,roll,open;
         int finish;
     }
     private static final Identifier SKIN=Wildercord.id("textures/entity/aura/haze.png");
@@ -22,7 +23,7 @@ public final class KingfisherView extends EntityRenderer<RescueWing,KingfisherVi
     @Override public View createRenderState(){return new View();}
     @Override public void extractRenderState(RescueWing boat,View v,float part){
         super.extractRenderState(boat,v,part);
-        v.time=boat.tickCount+part;
+        v.time=(double)boat.level().getGameTime()+(boat.level().tickRateManager().runsNormally()?part:0);
         v.heading=boat.getYRot(part);
         v.pitch=boat.getXRot(part);
         v.roll=boat.bank(part);

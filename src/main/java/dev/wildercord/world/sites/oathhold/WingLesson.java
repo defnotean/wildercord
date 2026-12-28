@@ -115,7 +115,36 @@ public final class WingLesson {
         }
     }
 
+    /** A personal model on the table. No journal or letter text goes
+     * over the wire. One bit for each witness, four for the parts. */
+    public record Model(int flags,int voices,int ink,long flight){
+        public int fittings(){return flags&15;}
+        public boolean fitted(){return (flags&16)!=0;}
+        public boolean ready(){return fittings()==15 && Integer.bitCount(voices)>=3;}
+        public double age(double now){return flight<0?1000:now-flight;}
+    }
+    static Model model(Tailwind a,GuildLetters b,int voices,long t){
+        boolean ready=a.built() && a.parts()==a.fitted();
+        return new Model(a.fittings()+(ready?16:0),voices&4095,a.pattern(b,voices),t);
+    }
+    public static Model exhibit(Player p){return p.getAttached(Data.MODEL);}
+    private static void loft(ServerPlayer p,boolean launch){
+        var previous=exhibit(p);
+        var bill=Playbill.watching(p);
+        if(bill==null || p.level().dimension()!=net.minecraft.world.level.Level.OVERWORLD ||
+            !Tailwind.TABLE.offset(bill.origin()).closerToCenterThan(p.position(),34)){
+            if(previous!=null)p.removeAttached(Data.MODEL);
+            return;
+        }
+        long time=launch?p.level().getGameTime():previous==null?-1:previous.flight;
+        var next=model(Tailwind.read(p),GuildLetters.read(p),FisherVoice.heard(p),time);
+        if(!next.equals(previous))p.setAttached(Data.MODEL,next);
+    }
     private static final class Data {
+        static final AttachmentType<Model> MODEL=AttachmentRegistry.create(Wildercord.id("loft_model"),
+            b->b.syncWith(StreamCodec.composite(ByteBufCodecs.VAR_INT,Model::flags,ByteBufCodecs.VAR_INT,Model::voices,
+                ByteBufCodecs.VAR_INT,Model::ink,ByteBufCodecs.VAR_LONG,Model::flight,Model::new),
+                AttachmentSyncPredicate.targetOnly()));
         static final AttachmentType<Turn> CURRENT=AttachmentRegistry.create(Wildercord.id("sail_bench"),
             b->b.syncWith(StreamCodec.composite(BlockPos.STREAM_CODEC,Turn::centre,
                 ByteBufCodecs.VAR_INT,Turn::branch,ByteBufCodecs.VAR_INT,Turn::step,
@@ -129,6 +158,7 @@ public final class WingLesson {
         Tailwind.init();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var p:server.getPlayerList().getPlayers()){
+                if((p.tickCount+p.getId())%12==0)loft(p,false);
                 var a=current(p);
                 if(a!=null)tick(p,a);
             }
@@ -193,7 +223,9 @@ public final class WingLesson {
         var here=at.offset(-city.originX(),-city.baseY(),-city.originZ());
         if(here.equals(Tailwind.TABLE) && b.is(LODESTONE)){
             if(!near(p,at) || !loft(p,at))return FAIL;
+            var old=Tailwind.read(p);
             if(Tailwind.assemble(p)){
+                loft(p,old!=Tailwind.read(p));
                 p.level().sendParticles(ParticleTypes.END_ROD,at.getX()+.5,at.getY()+1.45,at.getZ()+.5,27,.68,.14,.72,.035);
                 note(p,1);
             }
