@@ -23,7 +23,10 @@ public final class HeartWalkTest extends CrewWalkTest {
         for(int x=185;x<=218;x++)for(int z=-39;z<=-35;z++)path.steps(x*side,0,z);
         for(int z=-49;z<=-32;z++)for(int x=206;x<=210;x++)path.steps(x*side,0,z);
         for(int x=-4;x<=4;x++)path.steps(194*side+x,0,-42);
-        path.steps(214*side,0,-43);
+        for(int u=-2;u<=2;u++){
+            path.steps(214*side+u,0,-43);
+            path.steps(214*side+u,0,-45);
+        }
         path.near(201*side,0,-40);
         book(201*side,1,-40,3);
         check(at(203*side,6,-38).is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT),"beacon on the wall road");

@@ -235,7 +235,8 @@ final class NeedleGates {
             p.lamp(2*s,4,3,1,!east);
             p.post(2*s,1,2,2,WOOD);
             p.put(2*s,1,3,CHISELED_COPPER.waxed().unaffected());
-            p.along(2*s,1,-1,2,SPRUCE_PLANKS);
+            // Leave a step on both sides of the axle for the cook.
+            p.put(2*s,1,0,SPRUCE_PLANKS);
             p.put(s,2,-2,BOOKSHELF);
             p.put(s,1,-2,BARREL);
         }

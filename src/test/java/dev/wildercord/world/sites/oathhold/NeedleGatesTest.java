@@ -26,6 +26,10 @@ class NeedleGatesTest {
             for(int x=206;x<=210;x++)for(int z=-51;z<=-27;z++)clear(x*s,z,5);
             for(int i=-4;i<=4;i++)for(int z=-45;z<=-42;z++)clear(194*s+i,z,3);
             for(int x=213;x<=215;x++)for(int z=-45;z<=-43;z++)clear(x*s,z,3);
+            for(int wheel:new int[]{-2,2}){
+                clear(s*214+wheel,-43,3);
+                clear(s*214+wheel,-45,3);
+            }
             clear(201*s,-40,4);
             assertTrue(plan.at(201*s,0,-40).is(GOLD_BLOCK));
             assertTrue(plan.at(203*s,6,-38).is(OCHRE_FROGLIGHT));
