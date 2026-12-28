@@ -2,7 +2,6 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.world.sites.oathhold.BenchWork;
 import dev.wildercord.world.sites.oathhold.BenchVoices;
 import dev.wildercord.world.sites.oathhold.AuctionVoice;
@@ -15,11 +14,9 @@ import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.WindowTalk;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.LightCoordsUtil;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -346,30 +343,8 @@ public class OathholdCitizenRenderer
         super.submit(view,pose,out,camera);
         var remark=view.getData(REMARK);
         if(remark==null || remark.opacity()<.09F)return;
-        Font font=Minecraft.getInstance().font;
-        var lines=font.split(remark.words(),157);
-        int opacity=Math.round(remark.opacity()*255);
-        int color=opacity<<24 | 0xffeed4;
-        int paper=Math.round(remark.opacity()*224)<<24 | 0x221629;
-        pose.pushPose();
-        // In the low arcade the mouth of a swinging bell reaches
-        // the head of the speaker. Keep the caption on the same sight
-        // line, a little closer to the listener, with normal depth.
-        float inset=remark.vault()?.294F:0;
-        pose.translate((camera.pos.x-view.x)*inset,remark.lift()*(1-inset)+(camera.pos.y-view.y)*inset,
-            (camera.pos.z-view.z)*inset);
-        RenderCompat.rotate(pose,camera.orientation);
-        float size=(remark.vault()?.0179F:.0195F)*(1-inset);
-        pose.scale(size,-size,size);
-        float y=-10*lines.size()-6;
-        for(var line:lines){
-            out.submitText(pose,-font.width(line)*.5F,y,line,false,Font.DisplayMode.NORMAL,
-                LightCoordsUtil.FULL_BRIGHT,color,paper,0);
-            y+=10;
-        }
-        out.submitText(pose,-3,-5,Component.literal("◆").getVisualOrderText(),false,Font.DisplayMode.NORMAL,
-            LightCoordsUtil.FULL_BRIGHT,opacity<<24 | 0xffba61,0,0);
-        pose.popPose();
+        dev.wildercord.client.render.SpokenLine.submit(view,pose,out,camera,remark.words(),remark.lift(),
+            remark.opacity(),157,0x221629,remark.vault());
     }
 
 }
