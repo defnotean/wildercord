@@ -1,0 +1,91 @@
+package dev.wildercord.world.sites.oathhold;
+
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.FolkTalk.Page;
+import dev.wildercord.folk.VisitorBook;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import static dev.wildercord.world.sites.oathhold.GlassVoice.ask;
+import static dev.wildercord.world.sites.oathhold.GlassVoice.next;
+
+/** Follow a detail in a gate book from one witness to another.
+ * A return visit recognises the other voice. Opening directions alone
+ * never signs a player up for the story or finishes an interview. */
+public record WatchVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
+    private static final int TELL=1,WHERE=2,HAND=3,LETTERS=4,REPEAT=5;
+    static String key(GateHours f){return "tower/"+f.id();}
+    @Override public String key(){return key(actor.watch());}
+    @Override public Component place(){
+        var f=actor.watch();
+        return Component.literal(f.district()+"   ·   "+f.job().office);
+    }
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public Page page(int n,VisitorBook record){return words(actor.watch(),n,record,FirstPost.EMPTY);}
+    @Override public Page page(ServerPlayer p,int n,VisitorBook record){
+        return words(actor.watch(),n,record,FirstPost.read(p));
+    }
+    public static String call(GateHours f){return WatchVoices.of(f).call();}
+
+    private static String after(GateHours f){
+        return switch(f.arch()){
+            case 0 -> "The relief came through at six this morning. The cook put out a spoon for the clerk and a chair for the star reader.";
+            case 1 -> "We paid the drivers a full day. They spent half of it on a little cart for their boy and the other half on a coat for the dog.";
+            case 2 -> "We found the girl from the forge. All she asked for was a seat at the lists, beside the boy. He got to tie her shoes for her.";
+            case 3 -> "The wreath came up green this morning. A child has been planting melon seeds in the pot. We're going to have to tell the champion.";
+            case 4 -> "Somebody hung two yellow stockings in the bell tower. You can tell which way the wind's blowing from the bottom of the steps.";
+            case 5 -> "There's a new name stitched on the tablecloth. Whoever sat by the window on Thursday has very good handwriting and a very long name.";
+            case 6 -> "The man in grey left one line blank beside his name. We found him at the inn and filled it in together.";
+            case 7 -> "The wooden fish has its two fins back. The child who lost it can see her ferry coming in from both sides of the wall.";
+            default -> throw new IllegalArgumentException("gate");
+        };
+    }
+
+    private static String street(GateHours f){
+        return switch(f.arch()){
+            case 0 -> "Look for Ada's feather on Clock Road, just inside the arch. The other side has a horse called Nutmeg. Ask both of them how the flood began.";
+            case 1 -> "Come downstairs. Nessa has a press on one side of the road and Arlo tends Thimble on the other. You might find room for both in the paper.";
+            case 2 -> "Head out towards the lists. Ask about a bout in the three circles. There's an old argument about whose colours to wear in the last one.";
+            case 3 -> "Vera has a red sorting counter inside this gate. Quinn is filling the trough for Cinder across the road. A very good place to start a newspaper.";
+            case 4 -> "From the top of the stairs go east to the library. You can take messages between the two galleries in the abbey on the other bank.";
+            case 5 -> "Sion and Linn work the two sides of the first yard inside the gate. Try them for a story. Mind Treacle's nose when the bucket comes out.";
+            case 6 -> "Walk east on the raised pier. Look at the sterns of the seven boats for cargo orders. A good pilot will put you on the road to a real lair.";
+            case 7 -> "Follow the road into town to find the ferry. The two bells on the shore have seats down under the water. Take a light before you go below.";
+            default -> throw new IllegalArgumentException("gate");
+        };
+    }
+
+    static Page words(GateHours f,int n,VisitorBook history,FirstPost b){
+        var a=WatchVoices.of(f);
+        var other=f.partner(a.friend());
+        int heard=history.find(key(f)),second=history.find(key(other));
+        boolean both=heard>0 && second>0;
+        if(n==TELL)return next(a.answer(),Math.max(1,heard));
+        if(n==REPEAT)return next(a.here(),0);
+        if(n==WHERE){
+            String when=switch(other.job()){
+                case COOK -> " Try after sunset. The cook sleeps through lunch.";
+                case LINEN -> " Try at breakfast. The night watch lets them sleep.";
+                case ROPE,BRASS -> " They meet in the middle of the arch.";
+                default -> "";
+            };
+            return next(other.name()+" works "+other.where()+"."+when,0);
+        }
+        if(n==LETTERS){
+            if(b.count()==4 && b.notes()>0)
+                return next("We passed your paper all the way along the watch. The schools sent "+b.notes()+
+                    (b.notes()==1?" reply.":" replies.")+" Bring a plain book to any press. I want to see their names in the next edition.",0);
+            return next(street(f),0);
+        }
+        if(n==HAND && both)return next(after(f),2);
+        String opening=heard==0?a.here():both?
+            (heard>=2?"I told "+other.first()+" you'd be back. "+a.call():other.first()+" said you'd been asking about that night. There's a bit you haven't heard yet."):
+            "Wait, you've been up these stairs before. "+a.call()+" Have you met "+other.first()+" yet?";
+        var story=ask(heard==0?a.question():"Tell me that part again.",TELL);
+        var name=ask("Where can I find "+other.first()+"?",WHERE);
+        var road=ask(b.count()==4 && b.notes()>0?"Have you seen the paper?":"What's down the road?",LETTERS);
+        if(both)return new Page(Component.literal(opening),0,story,name,road,
+            ask(heard>=2?"How did it end again?":"What happened afterwards?",HAND),ask("How did it start?",REPEAT));
+        if(heard>0)return new Page(Component.literal(opening),0,story,name,road,ask("How did it start?",REPEAT));
+        return new Page(Component.literal(opening),0,story,name,road);
+    }
+}

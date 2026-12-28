@@ -146,8 +146,14 @@ class PostalCounterTest {
             for(int beat=218;beat<246;beat++){
                 double t=beat-f.offset();
                 var p=LampHands.at(f,t,0,size,true,0,0);
-                var b=p.hand(-1);
-                double tip=-1.375*FairPaint.span(beat,211,223,240,254);
+                var b=RelayClerk.lip(p.hand(-1),RelayClerk.grip(beat));
+                double tip=RelayClerk.tip(beat);
+                for(int side:new int[]{-1,1}){
+                    var bolt=new org.joml.Vector3f(b).add(2.734F*side,0,0);
+                    assertTrue(p.hand(side).distance(bolt)<.016,"missed handle "+beat+" "+p.hand(side)+" "+bolt);
+                }
+                var base=new org.joml.Vector3f(0,-3.84F,0).rotateX((float)tip).add(b);
+                assertTrue(base.z< -5.78,"pail through apron "+base);
                 var start=RelayClerk.water(b,tip,size,0);
                 assertTrue(start.y*scale>1.03,"below spout "+start);
                 double end=0;

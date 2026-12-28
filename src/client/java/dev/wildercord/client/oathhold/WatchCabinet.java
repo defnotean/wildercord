@@ -7,15 +7,17 @@ import static dev.wildercord.client.oathhold.FairPaint.*;
 import static dev.wildercord.client.oathhold.TurnedMetal.*;
 import static java.lang.Math.*;
 
-import dev.wildercord.world.sites.oathhold.GateQuarters;
-import dev.wildercord.client.oathhold.HighBadges.Silk;
+import net.minecraft.util.LightCoordsUtil;
 
 /** Carved fronts and shelf contents. Faces lie on z=0 and look
  * toward positive z. The cabinet itself is always solid masonry. */
 final class WatchCabinet {
     private WatchCabinet(){}
-    static final int WALNUT=0x542626,BEAD=0xa85729,BURL=0x743119,INK=0x211824;
-    static final int[] COVERS={0x225075,0x9f1731,0x257464,0x883921,0x662453,0x355960,0x402d59};
+    static final int WALNUT=0x351e19,BEAD=0x7c471e,BURL=0x512714,INK=0x1e1319;
+    static final int[] COVERS={0x1b3c51,0x861929,0x195048,0x683923,0x492133,0x294541,0x242341};
+    static void lamplight(FairPaint d,boolean dark){
+        d.lit(LightCoordsUtil.pack(dark?11:10,3));
+    }
     static void frame(FairPaint d,double width,double height,int wood){
         d.box(0,0,.014,width,height,.055,wood);
         for(int s:SIDE){
@@ -25,11 +27,21 @@ final class WatchCabinet {
     }
     static void drawer(FairPaint d,double w,double h,int detail){
         frame(d,w,h,WALNUT);
-        if(detail>0)d.box(0,0,.08,w-.236,h-.218,.062,BURL);
-        d.box(0,.02,.112,.108,.147,.083,GOLD);
+        if(detail>0){
+            d.box(0,0,.071,w-.146,h-.169,.083,INK);
+            d.box(0,-.008,.099,w-.213,h-.231,.061,BURL);
+            for(int s:SIDE)d.box(0,s*(h-.266)*.5,.135,w-.247,.022,.026,s>0?WALNUT:BEAD);
+        }
+        d.box(0,.022,.131,.142,.152,.079,BRASS);
         if(detail==2){
-            d.box(0,.032,.165,.134,.087,.084,LIGHT);
-            d.box(0,-.045,.164,.035,.053,.032,INK);
+            d.box(0,.027,.197,.127,.086,.074,HONEY);
+            d.box(0,-.045,.181,.037,.059,.032,INK);
+            for(int s:SIDE){
+                double x=s*(w-.276)*.5;
+                d.box(x,-.008,.142,.021,h-.267,.024,s>0?BEAD:WALNUT);
+                d.box(x*.91,(h-.341)*.5,.146,.041,.039,.026,COPPER);
+                d.box(x*.91,-(h-.341)*.5,.146,.041,.039,.026,COPPER);
+            }
         }
     }
     /** A row of leather-bound volumes, aligned at their feet. */
@@ -40,9 +52,14 @@ final class WatchCabinet {
             double h=top*(.784+.064*floorMod(key*key+3*j,4));
             double x=-length*.5+w*(j+.5),z=.016+.021*floorMod(seed+j*2,3);
             int cover=COVERS[floorMod(key+j/3,COVERS.length)];
-            d.box(x,h*.5,z,w-.011,h,.309,cover);
+            d.box(x,h*.5,z,w-.014,h,.309,cover);
+            if(detail>0)d.box(x+w*.384,h*.492,z+.168,.031,h*.959,.031,tone(cover,153));
+            if(detail>1){
+                d.box(x-w*.267,h*.494,z+.16,.022,h*.893,.022,brighten(cover,21));
+                d.box(x,h*.959,z+.16,w-.056,.025,.025,BEAD);
+            }
             if(detail>0){
-                for(int s:SIDE)d.box(x,h*(.48+s*.353),z+.168,w-.018,.038,.029,s<0?GOLD:HONEY);
+                for(int s:SIDE)d.box(x,h*(.48+s*.353),z+.168,w-.032,.031,.034,s<0?BRASS:GOLD);
                 if(j%4==1 && detail==2){
                     d.box(x,h*.57,z+.167,w*.669,h*.339,.025,CANDLE);
                     d.box(x,h*.57,z+.182,w*.408,h*.223,.026,cover);
@@ -116,7 +133,9 @@ final class WatchCabinet {
     static void stack(FairPaint d,double x,double y,double z,int colour){
         for(int j=0;j<3;j++){
             d.push(x,y+.1+j*.157,z).yaw(.125*sin(j*3.743+x));
-            d.box(0,0,0,.661,.118,.39,SILK);
+            d.box(0,0,0,.661,.118,.39,0xd7af70);
+            d.box(0,-.012,.192,.636,.016,.026,0xa07643);
+            d.box(-.284,0,.201,.071,.121,.041,colour);
             for(int s:SIDE)d.box(0,s*.065,0,.716,.026,.443,j==1?INDIGO:colour);
             d.box(.331,0,0,.058,.142,.443,GOLD);
             d.pop();
@@ -137,6 +156,6 @@ final class WatchCabinet {
         turn(d,n,0xff9b26,1.618,.271,1.688,.29,2.211,.289,2.294,.251);
         d.box(0,1.96,0,.449,.472+.05*sin(t*.17),.441,LIGHT);
         for(int s:SIDE)d.box(.102*s,1.947,.28,.067,.436,.04,LIGHT);
-        d.pop();d.stallLight(dark);
+        d.pop();WatchCabinet.lamplight(d,dark);
     }
 }

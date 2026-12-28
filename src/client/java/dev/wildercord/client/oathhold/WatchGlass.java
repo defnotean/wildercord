@@ -63,7 +63,7 @@ final class WatchGlass {
             }
             d.box(-1.081,.042,.116,.062,.064,.047,SNOWCAP);
         }
-        d.stallLight(dark);
+        WatchCabinet.lamplight(d,dark);
         d.pop();d.pop();
     }
     static void scope(FairPaint d,double a,Silk m,int lod){
@@ -121,7 +121,7 @@ final class WatchGlass {
             double w=.035+.019*cos(i*1.49+.077*t);
             d.box(u,v,.091,w,w,.049,i%5==0?GOLD:0x7587ce);
         }
-        d.stallLight(dark);
+        WatchCabinet.lamplight(d,dark);
     }
     static void draw(FairPaint d,GateQuarters q,Silk m,int rug,double t,double sky,boolean dark,int lod){
         GuardRooms.rug(d,0,-2,4.543,4.531,rug,lod);

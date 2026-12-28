@@ -73,6 +73,12 @@ public final class OathholdCitizenRules {
 		int split = name.indexOf(' ');
 		String first = split > 0 ? name.substring(0, split) : name;
 		if(name.equals("Sen Bellis") || name.equals("Blue Jo") || name.equals("Nessa Plover") || name.equals("Pip Venn") || name.equals("Lou Marden"))return true;
+        if(switch(name){
+            case "Nell Joy","Elspeth Wicks","Liza Rill","May Blythe","Alice Brooks","Joy Tern",
+                "Rose Dew","Edith Kettle","Ivy Rain","Nora Press","Hilda Cask","Bea Morton",
+                "Lina Canton","Vera Starr","Iris Clark","Enid Clay","Frida Rowe" -> true;
+            default -> false;
+        })return true;
 		int seat = GIVEN_NAMES.indexOf(first);
 		return seat >= 26 && seat <= 50;
 	}
@@ -133,6 +139,9 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+        var keeper=GateHours.at(lx,ly,lz,archetype);
+        if(keeper!=null)return new Identity(keeper.name()+" — "+keeper.job().office,keeper.name(),
+            keeper.job().office,archetype,skinTone);
 		var named = DawnWitness.at(lx, ly, lz, archetype);
         if(named!=null)return new Identity(named.name+" — "+named.title,named.name,named.title,archetype,skinTone);
 		return new Identity(combined + " — " + archetype.title, combined, archetype.title, archetype, skinTone);

@@ -71,6 +71,10 @@ public record GateQuarters(GateLivery gate,int side,int floor) {
         for(int s:SIDES){
             w.along(3*s,5,-6,6,DARK_OAK_WOOD);
             w.across(-5,5,6*s,5,DARK_OAK_WOOD);
+            if(s<0 && floor!=4){
+                w.across(-2,5,-6,2,AIR);
+                w.across(-3,6,-6,3,DARK_OAK_WOOD);
+            }
             w.lamp(3*s,4,0,1,false);
             for(int d:SIDES){
                 w.post(s*3,0,d*6,4,STRIPPED_DARK_OAK_WOOD);
@@ -79,7 +83,7 @@ public record GateQuarters(GateLivery gate,int side,int floor) {
             w.post(3*s,0,-7,5,DARK_OAK_WOOD);
             w.put(3*s,1,-7,LIT);
             w.put(3*s,4,-7,BRASS);
-            w.corbel(2*s,5,-7,SPRUCE_STAIRS,s>0?EAST:WEST);
+            w.corbel(2*s,floor==4?5:6,-7,SPRUCE_STAIRS,s>0?EAST:WEST);
         }
         for(int i=-2;i<=2;i++){
             w.put(i,0,-8,i==0?backing():DARK_OAK_PLANKS);
@@ -126,6 +130,10 @@ public record GateQuarters(GateLivery gate,int side,int floor) {
             if(abs(z)==3)continue;
             w.post(x,1,z,4,archive()?BOOKSHELF:STRIPPED_DARK_OAK_WOOD);
             w.ledge(x,5,z,DARK_OAK_SLAB);
+            if(abs(z)==4){
+                w.put(x,4,z,BOOKSHELF);
+                w.put(x,1,z,STRIPPED_SPRUCE_WOOD);
+            }
         }
         for(int i=-2;i<=2;i++){
             w.put(i,0,-7,i==1?BARREL:STRIPPED_DARK_OAK_WOOD);
@@ -204,7 +212,7 @@ public record GateQuarters(GateLivery gate,int side,int floor) {
         for(int i:SIDES){
             w.along(6*i,0,-3,3,DARK_OAK_PLANKS);
             w.put(i*6,0,0,archive()?BOOKSHELF:BARREL);
-            w.post(5*i,0,-4,3,BOOKSHELF);
+            w.post(5*i,0,-4,3,STRIPPED_SPRUCE_WOOD);
             w.ledge(i*5,4,-4,SPRUCE_SLAB);
             w.put(i*6,1,2,LANTERN);
             w.put(i*3,0,5,CARTOGRAPHY_TABLE);

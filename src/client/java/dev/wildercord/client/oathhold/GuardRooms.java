@@ -68,7 +68,7 @@ final class GuardRooms {
     static void draw(FairPaint d,GateQuarters q,double t,double sky,boolean dark,int lod){
         var m=HighBadges.livery(q.gate().face());
         d.preserveFaces();
-        d.stallLight(dark);
+        WatchCabinet.lamplight(d,dark);
         int rug=q.archive()?m.dye():q.gate().outer()?0x572840:0x113663;
         switch(q.floor()){
             case 0 -> WatchOffice.draw(d,q,m,rug,t,sky,dark,lod);
@@ -86,9 +86,9 @@ final class GuardRooms {
         d.push(x,.012,z);
         d.patch(0,0,0,w,length,tone(cloth,168));
         d.patch(0,.003,0,w-.109,length-.109,HONEY);
-        d.patch(0,.006,0,w-.179,length-.179,cloth);
+        d.patch(0,.006,0,w-.179,length-.179,tone(cloth,193));
         d.patch(0,.008,0,w-.401,length-.402,BRASS);
-        d.patch(0,.011,0,w-.455,length-.456,tone(cloth,206));
+        d.patch(0,.011,0,w-.455,length-.456,tone(cloth,172));
         if(lod>0)for(int s:SIDE){
             for(int i=0;i<(int)floor((length-.4)/.38);i++){
                 double u=(w*.5-.144)*s,v=.353-length*.5+.38*i;

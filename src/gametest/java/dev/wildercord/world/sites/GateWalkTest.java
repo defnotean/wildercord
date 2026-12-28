@@ -87,9 +87,9 @@ public final class GateWalkTest extends FleetWalk {
             if(Math.abs(post.lx()-x0)>23 || Math.abs(post.lz()-z0)>23)continue;
             path.steps(post.lx(),post.ly()-1,post.lz());
             // The same walk now reaches neighbours on the approach.
-            // Count the two watch levels and the winch independently.
+            // Count both towers and the guard in the middle independently.
             if(RelayHand.at(post.lx(),post.ly(),post.lz(),post.archetype())!=null)clerks++;
-            else if(post.ly()==2 || post.ly()==18 || post.ly()==26)towers++;
+            else if(GateHours.ALL.stream().anyMatch(f->f.post().equals(post)))towers++;
             count++;
         }
         int neighbours=outer?(face==Direction.EAST?0:2):switch(face){
@@ -108,10 +108,19 @@ public final class GateWalkTest extends FleetWalk {
             for(int s:new int[]{-1,1})for(int u=6;u<=8;u++)for(int v=-18;v<=-14;v++)
                 step(u*s,yard.deck(),v);
         }
-        check(towers==5 && count==5+neighbours+clerks,"watch "+towers+" stations "+count+" at "+face+" outer="+outer);
+        check(towers==11 && count==11+neighbours+clerks,"watch "+towers+" stations "+count+" at "+face+" outer="+outer);
         var crowd=level.getEntitiesOfClass(OathholdCitizen.class,
-            new AABB(pos(x0-24,1,z0-24),pos(x0+24,36,z0+24)));
+            new AABB(pos(x0-29,1,z0-29),pos(x0+29,36,z0+29)));
         check(crowd.size()>=count,"watch on duty "+crowd.size());
+        var arch=new GateLivery(face,outer);
+        for(var f:GateHours.ALL)if(f.gate().equals(arch)){
+            var pair=crowd.stream().filter(actor->actor.watch()==f).toList();
+            check(pair.size()==1,"missing or duplicate "+f.name()+" at "+arch);
+            var a=pair.getFirst();
+            var p=f.post();
+            check(a.workplace().equals(new net.minecraft.core.BlockPos(p.lx(),169+p.ly(),p.lz()))
+                && a.getName().getString().contains(f.name()),"wrong watch "+f.name()+" at "+arch);
+        }
         System.out.println("PASSAGE "+face+" "+(outer?"outer":"inner")+" posts "+count+" longest climb "+far);
     }
 

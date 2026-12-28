@@ -35,10 +35,10 @@ enum GateRoad {
         for(var r:values())for(int base:new int[]{INNER,OUTER}){
             for(int s:new int[]{-1,1}){
                 jobs.add(new PlannedSpawn(r.x(s*19,base+2),2,r.z(s*19,base+2),
-                    s>0?CITY_WATCHMAN:SCHOLAR_SCRIBE,2,r.yaw()+180));
-                jobs.add(new PlannedSpawn(r.x(s*19,base+1),18,r.z(s*19,base+1),CITY_WATCHMAN,2,r.yaw()));
+                    s>0?CITY_WATCHMAN:SCHOLAR_SCRIBE,9,r.yaw()+180));
+                jobs.add(new PlannedSpawn(r.x(s*19,base+1),18,r.z(s*19,base+1),CITY_WATCHMAN,7,r.yaw()));
             }
-            jobs.add(new PlannedSpawn(r.x(4,base-2),26,r.z(4,base-2),CITY_WATCHMAN,3,r.yaw()));
+            jobs.add(new PlannedSpawn(r.x(4,base-2),26,r.z(4,base-2),CITY_WATCHMAN,6,r.yaw()));
         }
         return List.copyOf(jobs);
     }

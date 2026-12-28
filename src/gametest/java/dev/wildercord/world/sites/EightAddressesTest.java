@@ -122,12 +122,19 @@ public final class EightAddressesTest extends CrewWalkTest {
             });
             turn(f,319);
             roll("watering",281,(i,t)->{
-                double a=clamp((i-79)/81.,0.,1.),s=a*a*(3-2*a);
-                double b=clamp((i-138)/64.,0.,1.),v=b*b*(3-2*b);
-                double c=clamp((i-224)/71.,0.,1.),w=c*c*(3-2*c);
-                angle(t,-11.273-4.686*s+.614*v-.329*w,3.363+1.002*s+.622*v+.349*w,
-                    202.479+.741*s+2.866*v+.361*w,-12.094-2.49*s-.469*v-.364*w,
-                    2.418-.23*s-.024*v-.131*w,206.366+.439*s+1.389*v);
+                // A cut through the open side of the shed follows
+                // Ilia past the post, then looks down into the trough.
+                double a=clamp((i-115)/88.,0.,1.),s=a*a*(3-2*a);
+                double c=clamp((i-228)/52.,0.,1.),w=c*c*(3-2*c);
+                if(i<121){
+                    double b=i/121.;
+                    angle(t,-11.274-.934*b,3.354+.461*b,202.47+1.083*b,
+                        -12.094-.054*b,2.418+.041*b,206.366+.155*b);
+                }else{
+                    angle(t,-14.937-.375*s-.091*w,3.567+.976*s+.362*w,
+                        206.968-.138*s-.092*w,-12.437-2.616*s-.364*w,
+                        2.446-.258*s-.162*w,206.964+1.214*s);
+                }
                 if(i==224)check(citizen(f.other()).lighting(),"lost groom");
                 if(i==264)checkDrink(h);
             });

@@ -55,7 +55,7 @@ final class WatchOffice {
         glint(d,0,0,.631,.142,CANDLE);
     }
     static void pennant(FairPaint d,GateQuarters q,Silk m,int lod,double t){
-        int cloth=q.archive()?m.dye():m.shade();
+        int cloth=tone(q.archive()?m.dye():m.shade(),226);
         d.box(0,.057,0,1.034,.085,.104,GOLD);
         for(int i=-4;i<=4;i++){
             double off=.292*abs(i)/4.;
@@ -84,7 +84,7 @@ final class WatchOffice {
         d.push(-.224,.657,0);
         glow(d);
         oval(d,LIGHT,0,-.024,0,.139,.138,.139,8);
-        d.stallLight(dark);
+        WatchCabinet.lamplight(d,dark);
         turn(d,n,0x097543,-.038,.31,.073,.273,.22,.162,.226,0);
         rim(d,.223,.146,.027,.011,GOLD,n);
         rim(d,-.047,.308,.041,.012,HONEY,n);
@@ -93,12 +93,20 @@ final class WatchOffice {
 
     static void desk(FairPaint d,int wood,boolean dark,int lod){
         d.box(0,1.016,0,7.124,.087,1.125,BEAD);
-        d.box(0,.953,.548,7.011,.071,.082,GOLD);
+        d.box(0,.953,.548,7.011,.071,.082,WALNUT);
+        d.box(0,.983,.593,7.011,.033,.021,COPPER);
+        d.box(0,.097,.53,7.044,.049,.047,BEAD);
         if(lod==0)return;
         for(int j=-3;j<=3;j++){
             d.push(j,.451,.518);
             drawer(d,.944,.826,lod);
-            if(j%2==0)stone(d,wood,0,0,.118,.233,.277);
+            if(j%2==0)for(int s:SIDE){
+                d.push(.226*s,0,.155).lean(PI/4);
+                d.box(0,0,0,.183,.183,.047,BEAD);
+                d.box(0,0,.023,.124,.124,.043,WALNUT);
+                d.box(0,0,.058,.077,.077,.027,j==0?GOLD:COPPER);
+                d.pop();
+            }
             d.pop();
         }
         lamp(d,-1.471,1.05,-.097,dark,lod);
@@ -126,12 +134,12 @@ final class WatchOffice {
         int seed=q.gate().face().ordinal()+(q.gate().outer()?5:0);
         GuardRooms.rug(d,0,-.947,1.574,10.915,rug,lod);
         GuardRooms.rug(d,-4,-.297,1.253,8.107,rug,lod);
-        d.push(0,4.283,-7.23);
+        d.push(0,4.154,-6.944).scale(.938);
         if(q.archive())dial(d,m,sky,lod);
         else WatchArms.crest(d,q,m,t,lod);
         d.pop();
         for(int s:SIDE){
-            d.push(2.227*s,5.849,-7.217).scale(.869);
+            d.push(2.102*s,5.842,-7.019).scale(.944);
             pennant(d,q,m,lod,t+s*17);
             d.pop();
             tallLight(d,2.958*s,-5.181,t+s*13,dark,lod);
@@ -157,12 +165,22 @@ final class WatchOffice {
             d.pop();
         }
         if(lod>0){
-            d.push(0,1.022,.007);
+            for(int s:SIDE){
+                d.push(4*s,0,1.016).scale(.551,.944,1);
+                bookcase(d,4,seed-s,lod>1?1:0);
+                d.pop();
+            }
+            d.box(0,2.447,.011,1.078,4.879,.114,WALNUT);
+            for(double h:new double[]{.797,1.643,3.927,4.785})d.box(0,h,.104,1.112,.077,.416,BURL);
+            d.push(0,3.991,.141);
+            rolls(d,4,lod);
+            d.pop();
+            d.push(0,.866,.119);
             EnvelopeRack.packet(d,0,0,0,.634,.343,.13,rug,lod>1);
             d.pop();
             // A survey on linen, pegged between the bookcases.
-            d.push(0,2.789,.009);
-            d.box(0,0,0,1.111,1.852,.074,SILK);
+            d.push(0,2.789,.127);
+            d.box(0,0,0,1.111,1.852,.074,0xdab276);
             for(int s:SIDE)d.box(0,.902*s,.055,1.269,.13,.174,COPPER);
             for(int i=0;i<11;i++){
                 d.box(.331*sin(1.16*i),.123*(i-5),.053,.201,.161,.042,0xc29b60);

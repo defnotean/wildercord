@@ -30,7 +30,8 @@ final class LampRound extends Goal {
         var home=Vec3.atBottomCenterOf(actor.workplace());
         var q=role instanceof Roundsman f && actor.offDuty()?f.offDuty():role.step(actor.level().getGameTime());
         var offset=actor.position().subtract(home);
-        if(abs(offset.y)>.21 || offset.horizontalDistance()>=role.post().tether()){
+        if(abs(offset.y)>.21 || offset.horizontalDistance()>=role.post().tether()
+                || role instanceof GateHours f && f.behindTable(offset.x,offset.z)){
             actor.atLamp(false);
             if(actor.tickCount%22==0 || actor.getNavigation().isDone())
                 actor.getNavigation().moveTo(home.x,home.y,home.z,.452);

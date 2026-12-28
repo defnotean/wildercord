@@ -190,7 +190,7 @@ final class WatchArms {
                 double p=(t*.043+i*.652)%1;
                 d.box(.152*i+.06*cos(t*.08+i),1.363+.983*p,-5.856,.059,.177*(1-p),.053,i%2==0?FIRE:LIGHT);
             }
-            d.stallLight(dark);
+            WatchCabinet.lamplight(d,dark);
         }
     }
 }

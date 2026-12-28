@@ -75,7 +75,7 @@ final class WatchKitchen {
                 double x=-.738+.094*sin(7*u+.03*t),y=.619+u*.975;
                 d.line(x,y,0,x+.03*cos(5*u+.036*t),y+.071,0,.028*(1-u*u),SILK);
             }
-            d.stallLight(dark);
+            WatchCabinet.lamplight(d,dark);
         }
     }
     static void draw(FairPaint d,GateQuarters q,Silk m,int rug,double t,boolean dark,int lod){

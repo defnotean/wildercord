@@ -1379,6 +1379,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.EightAddressesTest"]
   },
+  "open-street": {
+    "description": "Measure eye-level views at the palace, guild and four inner approaches in four directions, then visit them by night.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OpenStreetTest"]
+  },
+  "outer-corners": {
+    "description": "Walk seven outer neighbourhoods at eye level. Compare the tournament floor and quay to the approaches and outwall.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
+  },
+  "gate-hours": {
+    "description": "Meet the watch above Sovereign Sun. Follow a crossing, two sisters and two changes of shift, then reload the watch book.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.GateHoursTest"]
+  },
   "first-post": {
     "description": "Hear eight witnesses, choose four headlines, read a bound copy at Ember and print the reply. Check both editions after a reload.",
     "purpose": "area",
