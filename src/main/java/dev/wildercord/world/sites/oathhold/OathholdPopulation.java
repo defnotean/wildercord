@@ -733,6 +733,10 @@ public final class OathholdPopulation {
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
         }
+        for(var f:RescueCrew.ALL){
+            var p=f.post();
+            if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+        }
         for(var f:CurioHands.ALL){
             var p=f.post();
             if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);

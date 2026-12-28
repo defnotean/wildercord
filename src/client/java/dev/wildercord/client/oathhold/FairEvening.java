@@ -56,6 +56,7 @@ public final class FairEvening {
         var eye=camera.pos;
         var home=play.origin();
         GildedGloves.submit(context,mc,home,MAT);
+        HouseLights.submit(context,mc,home,MAT);
         FoundryView.submit(context,mc,home,MAT);
         MusterStalls.submit(context,mc,home,MAT);
         FeatherShow.submit(context,mc,home,MAT);

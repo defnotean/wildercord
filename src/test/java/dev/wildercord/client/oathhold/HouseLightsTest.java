@@ -1,0 +1,90 @@
+package dev.wildercord.client.oathhold;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import dev.wildercord.world.sites.oathhold.*;
+import java.util.HashSet;
+
+class HouseLightsTest {
+    @org.junit.jupiter.api.BeforeAll static void start(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+    private static class Count implements VertexConsumer {
+        int vertices;
+        long point,pigment,uv;
+        double maxY,minY;
+        @Override public VertexConsumer addVertex(float x,float y,float z){
+            if(!Float.isFinite(x+y+z))fail("non-finite detail");
+            assertTrue(Math.abs(x)+Math.abs(y)+Math.abs(z)<118);
+            maxY=Math.max(maxY,y);minY=Math.min(minY,y);
+            vertices++;
+            point=31*point+Float.floatToIntBits(x)+43*Float.floatToIntBits(y)+97*Float.floatToIntBits(z);
+            return this;
+        }
+        @Override public VertexConsumer setColor(int n){pigment=31*pigment+n;return this;}
+        @Override public VertexConsumer setColor(int a,int b,int c,int d){pigment=31*pigment+a+17*b+41*c+73*d;return this;}
+        @Override public VertexConsumer setUv(float u,float v){
+            if(!(u>=0 && u<=1 && v>=0 && v<=1))fail("texture outside sheet");
+            uv=31*uv+Float.floatToIntBits(u)-27*Float.floatToIntBits(v);return this;
+        }
+        @Override public VertexConsumer setUv1(int u,int v){return this;}
+        @Override public VertexConsumer setUv2(int u,int v){return this;}
+        @Override public VertexConsumer setUv3(float u,float v){return this;}
+        @Override public VertexConsumer setNormal(float x,float y,float z){return this;}
+        @Override public VertexConsumer setLineWidth(float n){return this;}
+    }
+
+    @Test void feetStayOnTheFloorAndTheRunnerReturnsHerBrush(){
+        var ink=new Count();
+        var d=new FairPaint(new PoseStack().last(),ink,true);
+        d.preserveFaces();
+        var first=d.pos(.352,.417,.981);
+        for(var dog:PupTrot.values()){
+            var seen=new HashSet<Long>();
+            double low=10;
+            for(int t=0;t<dog.period;t++){
+                ink.vertices=0;ink.point=0;ink.maxY=-100;ink.minY=100;
+                HarbourPups.at(d,dog,t,2);
+                assertEquals(first,d.pos(.352,.417,.981));
+                int y=dog==PupTrot.PECAN?2:1;
+                assertTrue(ink.vertices>990 && ink.vertices<5400);
+                low=Math.min(low,ink.minY-y);
+                assertTrue(ink.minY>y-.019 && ink.maxY<y+1.43,dog+" at "+t+"  "+ink.minY+" "+ink.maxY);
+                seen.add(ink.point);
+            }
+            assertTrue(low<.015);
+            assertTrue(seen.size()>dog.period*.98);
+        }
+    }
+
+    @Test void theHoundAndHoistKeepTheirPivots(){
+        for(int i=0;i<2;i++){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var first=d.pos(.352,.417,.981);
+            int last=0;
+            for(int detail=0;detail<=2;detail++){
+                var seen=new HashSet<Long>();
+                int peak=0;
+                for(int t=0;t<320;t+=4){
+                    ink.vertices=0;ink.point=0;ink.maxY=-100;ink.minY=100;
+                    if(i==0)FirstBellSign.show(d,t,t,detail);
+                    else BasketRope.show(d,t,detail);
+                    assertEquals(first,d.pos(.352,.417,.981));
+                    assertTrue(ink.minY>0 && ink.maxY<(i==0?16:10.5),i+" bounds "+ink.minY+" "+ink.maxY);
+                    peak=Math.max(peak,ink.vertices);
+                    seen.add(ink.point);
+                }
+                System.out.println("FIRST BELL geometry "+i+" style "+detail+" peak "+peak);
+                assertTrue(peak>=last && peak<54000);
+                assertTrue(seen.size()>=76);
+                last=peak;
+            }
+        }
+    }
+}

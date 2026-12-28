@@ -1397,6 +1397,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ThroughStreetsTest"]
   },
+  "first-bell": {
+    "description": "First Bell House and Knot Bakery. Follow three dogs over the actual floor, hear all six people, reload the house.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FirstBellTourTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
