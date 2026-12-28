@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.SlippingSteel;
 import dev.wildercord.aura.world.RoadForm.Cut;
 import dev.wildercord.aura.world.RoadForm.Figure;
 import dev.wildercord.aura.world.RoadForm.Kind;
@@ -205,7 +206,7 @@ public final class RoadCombat {
         }
         if(!spent && form.dangerous(t) && mob.hasLineOfSight(opponent) && mob.distanceToSqr(opponent)<26){
             Vec3 d=mob.position().subtract(from);
-            if(form.sweep(t,yaw(),d.x,d.z).hits(mob.position(),opponent.getBoundingBox())){
+            if(SlippingSteel.contact(mob,form.sweep(t,yaw(),d.x,d.z),mob.position(),opponent,form.finish-t)){
                 spent=true;
                 var caught=opponent;
                 boolean braced=caught.isBlocking() || caught instanceof AuraFighter f && f.guarding();

@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.world.sites.oathhold.SlippingSteel;
 import dev.wildercord.aura.world.OathForm;
 import dev.wildercord.combat.Omen;
 import dev.wildercord.combat.StrikeCue;
@@ -102,7 +103,7 @@ final class TrialBlow {
             if(age==form.tell+3)level.playSound(null,boss.blockPosition(),
                 SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.HOSTILE,1.8F,.54F);
             for(var player:participants){
-                if(struck.contains(player.getUUID()) || !edge.hits(was,player.getBoundingBox())
+                if(struck.contains(player.getUUID()) || !SlippingSteel.contact(boss,edge,was,player,form.through-age)
                         || !boss.hasLineOfSight(player))continue;
                 struck.add(player.getUUID());
                 if(!player.hurtServer(level,boss.damageSources().mobAttack(boss),power))continue;

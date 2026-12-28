@@ -208,6 +208,7 @@ public final class OathholdLaw {
         MoonThief.init();
         LionShield.init();
         SixPrints.init();
+        FerryKnot.init();
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();
@@ -251,6 +252,10 @@ public final class OathholdLaw {
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
                 if(state.is(Blocks.CRAFTING_TABLE)){
                     var result=PocketMarket.touch(server,pos);
+                    if(result!=InteractionResult.PASS)return result;
+                }
+                if(state.is(RopeYards.PRINT)){
+                    var result=FerryKnot.touch(server,pos);
                     if(result!=InteractionResult.PASS)return result;
                 }
                 if(SixPrints.lit(state)){

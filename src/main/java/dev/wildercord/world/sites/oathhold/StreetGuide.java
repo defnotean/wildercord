@@ -240,6 +240,47 @@ final class StreetGuide {
         return new Stop(b,f.name(),hint,yet);
     }
 
+    private static final int BOAT_LOG=1<<11,MEASURE=1<<12;
+    static int gloves(SecondHand b,int watch){
+        return b.ink()|(WatchLights.read(watch,CanalCrew.STONE_LOACH.ordinal())?BOAT_LOG:0)|
+            (WatchLights.met(watch,4) || WatchLights.met(watch,10)?MEASURE:0);
+    }
+    static int thread(int n){
+        var b=SecondHand.read(n);
+        return (b.north()>=3?1:0)+(b.south()>=3?1:0)+(b.tie()!=0?1:0)+
+            Integer.bitCount(n&(BOAT_LOG|MEASURE))+(b.letter()?1:0);
+    }
+    static int nextKnot(int n){
+        var b=SecondHand.read(n);
+        if(b.north()<3)return 0;
+        if(b.south()<3)return 1;
+        if(b.tie()==0 || b.letter())return 2;
+        if((n&BOAT_LOG)==0)return 3;
+        if((n&MEASURE)==0)return 4;
+        return 2;
+    }
+    static Stop slip(int i,int n){
+        var b=SecondHand.read(n);
+        if(i<2){
+            int s=i==0?-1:1;
+            String hint="Touch the flower empty-handed. Face "+(i==0?"north under the boat. Duck high cuts and jump low ones.":
+                "south under the crane. Step sideways as the brass weight drops.")+" Return for every pass. Keep three ribbons.";
+            return new Stop(RailLesson.print(BlockPos.ZERO,s),i==0?"North slip":"South slip",hint,b.best(s)>=3);
+        }
+        if(i==2){
+            var f=CurioHands.get(2);var p=f.post();
+            var hint=b.letter()?b.path():b.tie()==0?"Find the orange awning. Bring Ollie three ribbons from each slip. Choose a knot for yourself or your friends.":
+                nextKnot(n)==2?"Tell Ollie about the boy and the notch in the broken rail.":
+                    "Read the log on the Stone Loach. Ask Gerrit or Pavel in the west barracks. Bring the boy’s news to Ollie.";
+            return new Stop(new BlockPos(p.lx(),p.ly(),p.lz()),f.name(),hint,b.letter());
+        }
+        if(i==3)return new Stop(WatchLights.logAt(BlockPos.ZERO,CanalCrew.STONE_LOACH.ordinal()),"Stone Loach",
+            "Read the ship’s log on deck. One half of the broken rail went into this boat.",(n&BOAT_LOG)!=0);
+        var f=RailWatch.get(4);var p=f.post();
+        return new Stop(new BlockPos(p.lx(),p.ly(),p.lz()),f.name(),
+            "Find Gerrit at the west barracks. Ask what became of the other half. Pavel on the upper floor can tell you too.",(n&MEASURE)!=0);
+    }
+
     static int nextPrint(int n){
         int drawn=n>>8&63;
         int waiting=drawn&~n;

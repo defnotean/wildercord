@@ -123,9 +123,11 @@ public final class MarinerScreen extends Screen {
             case WINDOWS -> "Crane";
             case KOI -> "Koi";
             case TILT -> "Tilt";
+            case GLOVES -> "Knot";
             default -> throw new IllegalArgumentException(r.key);
         };
     }
+    private int printX(int n){return 402+(2*n+1-prints.length)*(222/prints.length)/2;}
     private int spacing(){return 222/signs.length;}
     private int signX(int n){return 402+(2*n+1-signs.length)*spacing()/2;}
     private void tray(MarinerRoute next,Button key){
@@ -202,7 +204,7 @@ public final class MarinerScreen extends Screen {
         }
         for(var c:WildCamp.ALL){
             int i=c.slot();
-            prints[i]=key(signX(i)-17,198,35,65,c.kind,()->step(i));
+            prints[i]=key(printX(i)-17,198,35,65,c.kind,()->step(i));
         }
         flip=key(354,11,35,19,"Meals",this::flip);
         mail=key(390,11,32,19,"Post",this::postmark);
@@ -510,13 +512,13 @@ public final class MarinerScreen extends Screen {
         }
     }
     private void guildSigns(GuiGraphicsExtractor g){
-        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,336,160);
+        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,392,160);
         for(int i=0;i<signs.length;i++){
             var r=MarinerRoute.STREET.get(i);
             int x=signX(i);
             boolean raised=signs[i].isHoveredOrFocused() || route==r;
             int y=raised?198:201;
-            ChartMedals.sign(g,i,x-18,y,36);
+            ChartMedals.small(g,i,x,y);
             if(marked!=null && marked.route()==r)plate(g,x+4,y-3,48,48,15,20);
             label(g,signName(r),x,239,spacing()-3,raised?WHITE:GOLD,1);
             label(g,tallies[i],x,251,spacing()-4,route==r?MILK:AQUA,1);
@@ -529,9 +531,9 @@ public final class MarinerScreen extends Screen {
         return (n>>8&c.mark())!=0?"Bring":(n&64)!=0?"Find":"Ask";
     }
     private void studies(GuiGraphicsExtractor g){
-        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,336,160);
+        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,392,160);
         for(var c:WildCamp.ALL){
-            int i=c.slot(),x=signX(i);
+            int i=c.slot(),x=printX(i);
             boolean raised=prints[i].isHoveredOrFocused() || index==i;
             int y=raised?198:201;
             ChartMedals.portrait(g,i,x-18,y,36);

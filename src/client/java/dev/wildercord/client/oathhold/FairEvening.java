@@ -34,6 +34,7 @@ public final class FairEvening {
         KoiPool.line(context,mc,MAT);
         GuardLight.submit(context,mc,MAT);
         Brushfire.submit(context,mc,MAT);
+        GildedGloves.thread(context,mc,MAT);
         MusterStalls.sail(context,mc,MAT);
         FeatherShow.bells(context,mc,MAT);
         CraneFlight.takeoff(context,mc,MAT);
@@ -54,6 +55,7 @@ public final class FairEvening {
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var home=play.origin();
+        GildedGloves.submit(context,mc,home,MAT);
         FoundryView.submit(context,mc,home,MAT);
         MusterStalls.submit(context,mc,home,MAT);
         FeatherShow.submit(context,mc,home,MAT);

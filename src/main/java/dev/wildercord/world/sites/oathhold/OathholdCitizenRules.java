@@ -159,6 +159,8 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+        var glove=CurioHands.at(lx,ly,lz,archetype);
+        if(glove!=null)return new Identity(glove.name()+" — "+glove.job().title,glove.name(),glove.job().title,archetype,skinTone);
         var field=FieldHand.at(lx,ly,lz,archetype);
         if(field!=null)return new Identity(field.name()+" — "+field.job().title,field.name(),field.job().title,archetype,skinTone);
         var tilt=TiltFolk.at(lx,ly,lz,archetype);

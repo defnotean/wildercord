@@ -22,6 +22,7 @@ public final class OathholdOuterLandmarks {
 		RedStables.place(c);
 		BluePavilions.place(c);
 		ChampionsWay.place(c);
+        RopeYards.place(c);
 	}
 
 	private static void buildImperialHarbor(OathholdCanvas c) {

@@ -1391,6 +1391,30 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "through-streets": {
+    "description": "Compare the bakery lane, west lodge, canal steps, port and northern terrace from the walking surface by day and after dark.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ThroughStreetsTest"]
+  },
+  "ferryman": {
+    "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FerrymanTest"]
+  },
+  "slipstream": {
+    "description": "Cross a Fallen Knight's actual blade, take a hit, evade the next two and answer with both knots in company.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SlipstreamTest"]
+  },
+  "ferryman-reel": {
+    "description": "Both suits in motion over a full cycle, then pass all three cabinets along Canal Curios.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FerrymanReelTest"]
+  },
   "place-at-fire": {
     "description": "Take six prints home. Ask an Ember friend why they want to see one animal, watch it together, eat and remember after a restart.",
     "purpose": "area",

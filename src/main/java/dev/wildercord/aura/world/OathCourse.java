@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.SlippingSteel;
 import dev.wildercord.combat.StrikeCue;
 import dev.wildercord.combat.StrikeField;
 import java.util.HashSet;
@@ -77,7 +78,7 @@ final class OathCourse {
         if(!nearby.isEmpty()){
             var edge=rig.sweep(form,tell,i,age,yaw,step);
             for(var foe:nearby) {
-                if(struck.contains(foe.getUUID()) || !edge.hits(origin,foe.getBoundingBox())
+                if(struck.contains(foe.getUUID()) || !SlippingSteel.contact(knight,edge,origin,foe,start+form.span()-age)
                         || !knight.hasLineOfSight(foe))continue;
                 struck.add(foe.getUUID());
                 OathboundCombat.impact(level,knight,foe,form,origin);

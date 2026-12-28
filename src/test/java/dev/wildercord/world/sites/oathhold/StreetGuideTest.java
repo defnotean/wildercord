@@ -175,4 +175,28 @@ class StreetGuideTest {
             for(int i=0;i<256;i++)assertTrue(WILD.stop(c.slot(),i+(i<<8)).hint().length()<=165);
         }
     }
+    @Test void theOtherHalfCanComeFirst(){
+        var pin=new MarinerChart.Pin(GLOVES,-1);
+        var b=SecondHand.NEW;
+        int boat=1<<CanalCrew.STONE_LOACH.ordinal();
+        int boy=1<<(10+5);
+        int keeper=1<<(4+5);
+        assertEquals(0,pin.index(0));
+        assertEquals(1,pin.index(StreetGuide.gloves(b.record(-1,3),0)));
+        assertEquals(0,pin.index(StreetGuide.gloves(b.record(1,4),boy)));
+        b=b.record(-1,4).record(1,3);
+        assertEquals(2,pin.index(StreetGuide.gloves(b,0)));
+        b=b.knot(SecondHand.RED);
+        assertEquals(3,pin.index(StreetGuide.gloves(b,0)));
+        assertEquals(3,pin.index(StreetGuide.gloves(b,boy)));
+        assertEquals(4,pin.index(StreetGuide.gloves(b,boat)));
+        int both=StreetGuide.gloves(b,boy|boat);
+        assertEquals(both,StreetGuide.gloves(b,keeper|boat));
+        assertEquals(2,pin.index(both));
+        assertEquals("5 / 6",GLOVES.tally(both));
+        assertFalse(GLOVES.stop(2,both).done());
+        int news=StreetGuide.gloves(b.deliver(keeper|boat),boy|boat);
+        assertEquals("6 / 6",GLOVES.tally(news));
+        for(int i=0;i<GLOVES.size;i++)assertTrue(GLOVES.stop(i,news).done());
+    }
 }

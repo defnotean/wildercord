@@ -1,4 +1,4 @@
-"""Six hanging street signs for Oathhold. Designs drawn in 56-pixel cells.
+"""Seven hanging street signs for Oathhold. Designs drawn in 56-pixel cells.
 
 The lacquer, tassels and enamel mounts are shared. The vignettes are
 individual prints. Rendering never opens a reference or a source image.
@@ -491,8 +491,56 @@ def horse(a):
         a.dot(x+1,y-1,PETAL)
 
 
+def hitch(a):
+    # A sailor's leather glove with the double loop across the cuff.
+    # The ends dip into the waves at the bottom of the sign.
+    skin='#b74922'
+    seam='#742037'
+    for x,y in ((13,17),(43,15),(42,30),(14,34)):
+        a.glitter(x,y,1,GLOW)
+    a.line(BAY,[(9,38),(15,36),(19,38),(26,37),(34,36),(42,38),(46,36)],2)
+    a.line(SKY,[(11,39),(15,38),(20,40),(26,39),(35,38),(43,40)],2)
+    a.line(WHITE,[(13,38),(16,37),(19,38)])
+    a.line(AURORA,[(35,37),(41,38),(45,36)])
+    # Rope passes behind the thumb before it wraps the wrist.
+    path=[(14,45),(13,41),(14,38),(19,35),(20,31),(18,26),(18,21),(22,16),
+          (27,14),(35,14),(40,17),(43,21),(42,25),(38,30),(34,31)]
+    a.line(PEN,path,5)
+    a.line(BRASS,path,3)
+    a.line(IVORY,path)
+    for x,y in ((16,37),(18,22),(39,17),(43,22),(41,26)):
+        a.line(RUSSET,[(x-1,y-1),(x+1,y+1)])
+    a.panel(seam,[(22,38),(23,31),(18,27),(15,23),(15,20),(18,19),(23,23),
+                  (23,15),(25,13),(27,14),(29,11),(31,12),(32,14),(34,13),
+                  (36,15),(36,18),(39,17),(40,22),(37,27),(33,32),(36,38)],PEN)
+    a.panel(skin,[(23,34),(24,29),(20,27),(16,22),(17,21),(24,25),(26,21),(35,21),(36,26),(32,31),(33,34)])
+    for x,y,b in ((24,15,23),(28,12,21),(32,14,22),(36,18,23)):
+        a.box(x,y,x+2,b,skin)
+        a.line(ORANGE,[(x,y+1),(x,b-1)],2)
+        a.line(HONEY,[(x,y+3),(x,y),(x+1,y-1)])
+        a.line(GLOW,[(x,y),(x+1,y)])
+        a.line(RUSSET,[(x+1,b-3),(x+2,b-4)])
+    a.line(HONEY,[(17,20),(21,23),(24,27),(24,29)],2)
+    a.line(GOLD,[(24,24),(27,22),(32,22)])
+    a.line(ORANGE,[(26,25),(30,24),(33,25),(30,27),(26,29)],2)
+    a.panel(seam,[(22,32),(34,31),(37,41),(21,42)],PEN)
+    a.panel(VERMILION,[(23,33),(33,33),(35,39),(23,40)])
+    a.line(ROSE,[(23,33),(22,40)],2)
+    a.line(GOLD,[(22,40),(29,41),(36,39)],2)
+    a.line(IVORY,[(22,40),(28,40)])
+    for path in ([(21,30),(25,32),(35,34),(40,32),(42,33),(43,36),(40,37),(35,34)],
+                 [(21,35),(25,34),(34,31),(37,27),(40,27),(40,30),(35,32),(39,41),(42,43)]):
+        a.line(PEN,path,5)
+        a.line(GOLD,path,3)
+        a.line(WHITE,path)
+    stud(a,34,33,2,True)
+    a.line(HONEY,[(39,42),(39,44),(42,42)])
+    a.glitter(19,12,1,IVORY)
+    a.line(SKY,[(18,45),(24,44),(28,45),(33,44),(36,45)])
+
+
 SCENES = [(brass,MULBERRY,DUSK),(guild,NIGHT,SEA),(lion,PINE,GREEN),(crane,'#023f35',PINE),
-          (little_moon,'#022c30','#10425c'),(horse,'#40091e','#610d2b')]
+          (little_moon,'#022c30','#10425c'),(horse,'#40091e','#610d2b'),(hitch,'#10133b','#163c67')]
 
 
 def miniature(a,i):
@@ -562,12 +610,21 @@ def miniature(a,i):
         p.line(WHITE,[(26,20),(28,19),(29,21)])
         p.dot(28,20,PEN)
         stud(p,18,14,2)
+    if i==6:
+        for x,y in ((15,10),(18,8),(21,9),(23,12)):
+            p.line(HONEY,[(x,y),(x,y+4)])
+            p.dot(x,y,WHITE)
+        p.line(RIND,[(14,19),(19,21),(23,21)],3)
+        p.line(WHITE,[(14,19),(17,20),(22,21),(26,23),(27,22),(26,21),(22,21)])
+        p.line(HONEY,[(14,23),(21,20),(24,18),(25,18),(26,19),(22,21),(25,26)])
+        p.line(SKY,[(13,29),(16,28),(19,29),(23,28)])
+        stud(p,22,21,1,True)
     stud(p,18,32,1,True)
     return p.im
 
 
 def signs():
-    sheet=Image.new('RGBA',(336,160))
+    sheet=Image.new('RGBA',(392,160))
     for i,(paint,bg,edge) in enumerate(SCENES):
         sign=mount(bg,edge)
         paint(sign)

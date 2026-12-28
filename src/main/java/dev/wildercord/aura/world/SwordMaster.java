@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.world.sites.oathhold.SlippingSteel;
 import dev.wildercord.aura.AuraFx;
 import dev.wildercord.aura.AuraFxRules;
 import dev.wildercord.aura.AuraRules;
@@ -1359,7 +1360,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 					return;
 				}
 				if (!participant(player)) continue;
-				if (contact!=null && contact.hits(position(),player.getBoundingBox())
+				if (contact!=null && SlippingSteel.contact(this,contact,position(),player,0)
 					&& (released == MastersRules.Move.CINDER_WAKE ? EmberAfterburn.clear(level, this, origin.add(0, .9, 0), player.getBoundingBox().getCenter()) : hasLineOfSight(player))) {
 					if (released == MastersRules.Move.BREAK_CAST) {
 						var charge = player.getAttached(WildercordAttachments.CHARGE);
@@ -1487,7 +1488,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		double damage=MastersRules.damage(partySize,discipline,MastersRules.Move.TECHNIQUE)*strike.damage();
 		if(contact!=null) for(var player:new ArrayList<>(level.players())) {
 			if(attack!=MastersRules.Move.TECHNIQUE || technique!=combo) return;
-			if(!canHarmParticipant(player) || !contact.hits(position(),player.getBoundingBox()) || !hasLineOfSight(player)) continue;
+			if(!canHarmParticipant(player) || !SlippingSteel.contact(this,contact,position(),player,0) || !hasLineOfSight(player)) continue;
 			// Averting the eyes and finding the coil's opening can still
 			// defeat the enchantment. Neither can add uncut victims.
 			if(signature!=null && !MethodsBMasters.permits(signature,this,player)) continue;
