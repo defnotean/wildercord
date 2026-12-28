@@ -13,6 +13,15 @@ import static org.junit.jupiter.api.Assertions.*;
 final class FifthBellTest {
     @BeforeAll static void start(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
 
+    @Test void ferrymanUsesTheMooringInTheNextChunkEvenAtNegativeCoordinates(){
+        for(int x:new int[]{-17,-1,0,41})for(int z:new int[]{-4,0,3}){
+            var c=new net.minecraft.world.level.ChunkPos(x,z);
+            var q=SiteSearch.mooring(c,63);
+            assertEquals(new BlockPos(x*16+17,64,z*16+17),q);
+            assertEquals(x+1,q.getX()>>4);
+            assertEquals(z+1,q.getZ()>>4);
+        }
+    }
     @Test void arrivalNamesTheActualMeansOfWakingEachEncounter(){
         assertTrue(BellMould.WREN.entrance().contains("Kiln Heartstone"));
         assertTrue(BellMould.MOTH.entrance().contains("Listening Belfry"));

@@ -35,7 +35,7 @@ final class BellStriker {
             double dx=at.getX()+.5-eye.x,dz=at.getZ()+.5-eye.z;
             double dist=dx*dx+dz*dz+dy*dy;
             if(dist>48*48 || dx*g.face().getStepX()+dz*g.face().getStepZ()<.26)continue;
-            if(!camera.cullFrustum.isVisible(new AABB(at).inflate(6,4,6)))continue;
+            if(!camera.cullFrustum.isVisible(new AABB(at).inflate(6,6,6)))continue;
             var world=mc.level;
             var axle=origin.offset(BellMould.axle(g));
             if(!world.hasChunkAt(at) || !world.hasChunkAt(axle) ||
@@ -61,8 +61,43 @@ final class BellStriker {
         var b=turn<0?BellMould.WREN:BellMould.ALL.get((int)(turn&3));
         double age=FifthBell.age(turn,t,b.slot);
         double show=age>=0 && age<FifthBell.ACT?age:-1;
+        double rise=lift(show);
+        if(rise>.002)trestle(d,lod,rise);
+        // The hoist first comes out past the old stone axle. The whole
+        // mechanism returns to the gold block before accepting another turn.
+        d.push(0,rise,advance(show));
         BellClockwork.dial(d,lod,t,n,b,show);
         BellTableau.play(d,lod,t,n,b,show);
+        d.pop();
+    }
+    static double lift(double age){
+        return 2.328*(step(age,6,31)-step(age,117,142));
+    }
+    static double advance(double age){
+        return .724*(step(age,0,8)-step(age,140,148));
+    }
+    private static void trestle(FairPaint d,int lod,double rise){
+        // The four struts have fixed length. Their brass ends slide
+        // towards one another on two horizontal tracks.
+        double floor=-3.373,reach=sqrt(2.69*2.69-rise*rise)*.5;
+        for(int s:SIDE){
+            double x=s*1.762;
+            d.box(x,floor,.331,3.116,.157,.503,OXIDE);
+            d.box(x,floor,.612,3.044,.056,.063,HONEY);
+            for(int k:SIDE){
+                double start=x+k*reach,finish=x-k*reach,z=.543+k*.117;
+                rod(d,k==s?BRASS:RIM,.153,start,floor,z,finish,floor+rise,z);
+                if(lod>0){
+                    rod(d,GOLD,.036,start,floor,z+.085,finish,floor+rise,z+.085);
+                    d.box(start,floor,.729,.23,.168,.177,COPPER);
+                    d.box(finish,floor+rise,.74,.247,.168,.249,HONEY);
+                }
+            }
+            d.push(x,floor+.5*rise,.812);
+            BellClockwork.plate(d,OXIDE,0,.19,.391,8);
+            BellClockwork.plate(d,BRASS,.027,.134,.026,8);
+            d.pop();
+        }
     }
     static void wax(FairPaint d,BellHouse h,double t,int score,long blow){
         var b=BellMould.ALL.get(h.ordinal());

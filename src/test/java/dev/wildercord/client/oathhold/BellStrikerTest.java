@@ -34,6 +34,23 @@ class BellStrikerTest {
 
 
 
+    @Test void liftClearsTheCrewAndParksOverTheOriginalKeyhole(){
+        assertEquals(0,BellStriker.lift(-1));
+        assertEquals(0,BellStriker.advance(148));
+        double last=0;
+        for(int i=0;i<=148;i++){
+            double rise=BellStriker.lift(i);
+            assertEquals(rise,BellStriker.lift(148-i),.0001);
+            assertTrue(Math.abs(rise-last)<.15);
+            last=rise;
+            if(i>=31 && i<=117){
+                assertTrue(29.5-3.467+rise>28.3);
+                assertTrue(29.5+rise+3.27<38);
+                assertTrue(BellStriker.advance(i)>.69);
+            }
+        }
+        assertEquals(0,last);
+    }
     @Test void rollingBoatsSeparateCrewsAndNoLeakedTransforms(){
         var sink=new Count();
         var d=new FairPaint(new PoseStack().last(),sink,false);

@@ -76,8 +76,8 @@ public final class GateHoursTest extends CrewWalkTest {
         try{
             roll("winding",213,(i,t)->{
                 double p=i/212.;
-                angle(t,-.213+.451*p,27.48+.366*p,226.443-.141*sin(PI*p),
-                    -.163*sin(PI*2*p),27.853-.141*p,223.792);
+                angle(t,.374+.663*p,27.48+.366*p,226.443-.141*sin(PI*p),
+                    .328+.396*p,27.853-.141*p,223.792);
                 if(i==61 || i==119 || i==182){
                     check(arrived(BRASS) && arrived(ROPE) && arrived(DRUM),"watch absent "+i);
                     double gap=worker(BRASS).distanceTo(worker(ROPE));

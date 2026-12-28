@@ -174,6 +174,14 @@ final class TowerWatchTest {
                 assertTrue(lines>=0 && lines<=1);
                 if(lines>0)calls++;
                 var a=f.step(t);var b=right.step(t);
+                var c=captain.step(t);
+                var heading=f.gate().face();
+                double across=4+c.dx()*heading.getStepZ()-c.dz()*heading.getStepX();
+                assertTrue(across>2.15 && across<6);
+                if(lines>0){
+                    assertTrue(across<2.3);
+                    assertTrue(hypot(across+1.14,2)<4);
+                }
                 double gap=hypot(f.post().lx()+a.dx()-right.post().lx()-b.dx(),
                     f.post().lz()+a.dz()-right.post().lz()-b.dz());
                 if(gap<2.4)close++;

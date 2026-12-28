@@ -198,11 +198,17 @@ public final class TheFifthBellTest extends CrewWalkTest {
             double u=i/151.;
             double p=clamp(min((u-.04)/.337,(.99-u)/.266),0.,1.);
             double push=p*p*(3-2*p);
-            double pan=.377*cos(PI*u);
-            angle(t,pan,29.294-1.855*push,219.619+2.844*push,
-                -.148+.652*push*sin(u*PI*2),29.244-2.103*push,225.734);
+            double pan=.337*cos(PI*u);
+            double age=FifthBell.age(FifthBell.turn(user()),t,b.slot);
+            double v=clamp(min(age-6,142-age)/25,0.,1.);
+            double hoist=2.328*v*v*(3-2*v);
+            double y=29.294-1.725*push+hoist,z=219.619+2.091*push;
+            angle(t,pan,y,z,-.148+.652*push*sin(u*PI*2),29.244-2.103*push+hoist,225.141);
+            var camera=new net.minecraft.world.phys.AABB(
+                CITY.getX()+pan-.1,CITY.getY()+y-.31,CITY.getZ()+z-.1,
+                CITY.getX()+pan+1.1,CITY.getY()+y+.31,CITY.getZ()+z+1.1);
+            check(level.getEntitiesOfClass(OathholdCitizen.class,camera).isEmpty(),"blocked lens "+i);
             if(i==38){
-                double age=FifthBell.age(FifthBell.turn(user()),t,b.slot);
                 check(age>30 && age<83,"shutter "+age);
                 System.out.println("THE FIFTH BELL "+b+" at "+age+" book "+score);
             }

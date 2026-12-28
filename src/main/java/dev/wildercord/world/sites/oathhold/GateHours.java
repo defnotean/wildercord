@@ -165,9 +165,11 @@ public record GateHours(int id,GateLivery gate,Job job,PlannedSpawn post) implem
         double b=beat(time),v=visit(time);
         var j=job;
         if(j==Job.DRUM){
-            double u=-4*v;
+            // Walk from the chart table to the right shoulder of the
+            // bridge. Keep the central path to the keyhole open.
+            double u=1.764-3.587*v;
             return new LoftFolk.Step(u*gate.face().getStepZ(),-u*gate.face().getStepX(),
-                gate.face().toYRot()+(float)(56*span(b,356,376,420,437)-53*span(b,418,437,477,492)),
+                gate.face().toYRot()+(float)(35*v+24*span(b,356,376,420,437)-12*span(b,418,437,477,492)),
                 clamp(1-span(b,190,209,276,300)-span(b,589,610,689,704),0.,1.));
         }
         double work=j.crossing()?clamp(1-span(b,91,115,352,370)-span(b,540,554,792,809),0.,1.):

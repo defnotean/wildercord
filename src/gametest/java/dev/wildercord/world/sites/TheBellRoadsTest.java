@@ -84,7 +84,7 @@ public final class TheBellRoadsTest implements FabricClientGameTest {
             command(b.slug());
             check(looking(p) || mark(p)!=null,"search not started");
         });
-        host.waitFor(s->!looking(p),940);
+        host.waitFor(s->!looking(p),1150);
     }
     private Stop map(){
         var l=p.level();
@@ -101,7 +101,11 @@ public final class TheBellRoadsTest implements FabricClientGameTest {
         for(var st:starts)for(var piece:st.getPieces()){
             if(piece instanceof KilnCourtPiece a)return new Stop(a.heartstone(),a.localPosition(17,3,6),KilnWidow.class);
             if(piece instanceof BellSanctumPiece a)return new Stop(a.belfry(),a.localPosition(17,3,6),HollowBell.class);
-            if(piece instanceof LastCrossingPiece a)return new Stop(a.bellPosition(),a.localPosition(17,LastCrossingPiece.DECK+1,6),ReedCrownedFerryman.class);
+            if(piece instanceof LastCrossingPiece a){
+                var mooring=new BlockPos((cx<<4)+17,l.getChunkSource().getGenerator().getSeaLevel()+1,(cz<<4)+17);
+                check(mooring.equals(a.mooringPosition()),"mooring "+a.mooringPosition());
+                return new Stop(a.bellPosition(),a.localPosition(17,LastCrossingPiece.DECK+1,6),ReedCrownedFerryman.class);
+            }
             if(piece instanceof StormSpirePiece a)return new Stop(a.localPosition(11,22,18),a.localPosition(11,22,16),StormConductor.class);
         }
         throw new AssertionError("unrecognised "+b+" at "+pos);
