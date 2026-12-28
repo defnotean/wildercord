@@ -96,6 +96,7 @@ public class OathholdCitizen extends WanderingTrader {
     public @Nullable DockHand stevedore(){return DockHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.DOCK.base);}
     public @Nullable WashDay washer(){return WashDay.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WASH.base);}
     public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WINGS.base);}
+    public @Nullable Visitors atExhibit(){return Visitors.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.VISITORS.base);}
     public @Nullable RescueCrew firstBell(){return RescueCrew.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.KENNEL.base);}
     public @Nullable CurioHands curio(){return CurioHands.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.CURIO.base);}
     public @Nullable FieldHand fieldHand(){return FieldHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WILD.base);}
@@ -686,6 +687,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=PennyPlayer.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=YardHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=FogHand.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=Visitors.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=RescueCrew.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=CurioHands.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=FieldHand.at(lx,ly,lz,archetype);

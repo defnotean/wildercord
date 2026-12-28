@@ -162,7 +162,7 @@ final class HarbourPups {
         d.box(-.018,.004,.371,.063,.017,.037,c.light);
         if(q.carry()>.01){
             d.push(0,-.191,.452).lean(.067*sin(t*.32)).scale(q.carry());
-            if(roll)BasketRope.bun(d,0,-.019,.041,.172,k);
+            if(roll)BasketRope.bun(d,0,-.018,.031,.204,k);
             else{
                 d.box(0,.018,0,.531,.072,.066,RED);
                 for(int s:SIDE){

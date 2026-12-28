@@ -6,7 +6,7 @@ import static java.lang.Math.*;
 /** Hold a continuous shot from one exchange to the next. The dogs
  * run on their own clocks. Only the viewer changes position. */
 public final class MorningRunTest extends CrewWalkTest {
-    @Override protected int fieldOfView(){return 63;}
+    @Override protected int fieldOfView(){return 69;}
     @Override protected int distance(){return 8;}
     @Override protected int delay(boolean first){return first?70:21;}
 
@@ -44,9 +44,9 @@ public final class MorningRunTest extends CrewWalkTest {
             double a=i/320.*2*PI;
             double lift=span(i,41,87,107,161);
             double low=span(i,186,219,253,295);
-            double x=28.404+.429*sin(a)+1.334*lift+.316*low;
-            double z=p.z()+1.538*cos(a)+1.677*lift;
-            angle(t,x,2.041+2.667*lift-.431*low,z,p.x()-.718-3.861*lift,1.917+4.084*lift-.214*low,
+            double x=28.468+.362*sin(a)+2.123*lift+.652*low;
+            double z=p.z()+1.558*cos(a)+lift*(-26.515-p.z())-2.453*low;
+            angle(t,x,2.077+2.516*lift-.331*low,z,p.x()-.718-4.954*lift,1.917+4.67*lift-.214*low,
                 p.z()-.237*cos(a)+lift*(-27-p.z()));
         });
         time(13468);
@@ -56,7 +56,7 @@ public final class MorningRunTest extends CrewWalkTest {
         roll("pecan",162,(i,t)->{
             double h=sin(PI*i/161.);
             double a=h*h;
-            angle(t,20.436-.62*a,2.446+.331*a,-31.129-.21*a,17.64,2.355+.175*a,-31.882);
+            angle(t,19.839-.642*a,2.518+.189*a,-31.092+.116*a,17.54,2.313+.188*a,-31.881);
         });
     }
     @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){

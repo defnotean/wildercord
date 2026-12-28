@@ -61,6 +61,35 @@ class HouseLightsTest {
         }
     }
 
+    @Test void theKeyTheDolphinAndTheCastleStayInTheirFrames(){
+        for(var window:GiltWindows.values()){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var first=d.pos(.352,.417,.981);
+            int last=0;
+            for(int detail=0;detail<=2;detail++){
+                var seen=new HashSet<Long>();
+                int peak=0;
+                double low=32,high=0;
+                for(int t=0;t<400;t+=3){
+                    ink.vertices=0;ink.point=0;ink.maxY=-100;ink.minY=100;
+                    window.show(d,t,detail);
+                    assertEquals(first,d.pos(.352,.417,.981));
+                    low=Math.min(low,ink.minY);
+                    high=Math.max(high,ink.maxY);
+                    peak=Math.max(peak,ink.vertices);
+                    seen.add(ink.point);
+                }
+                System.out.println("TURNKEY "+window+" style "+detail+" peak "+peak+" vertical "+low+" "+high);
+                assertTrue(low>(window==GiltWindows.KEY?.97:1.95) && high<(window==GiltWindows.DOLPHIN?16:13),window+" "+low+" "+high);
+                assertTrue(peak>=last && peak<51000,window+" "+peak);
+                assertTrue(seen.size()>=30,window+" motion "+seen.size());
+                last=peak;
+            }
+        }
+    }
+
     @Test void theHoundAndHoistKeepTheirPivots(){
         for(int i=0;i<2;i++){
             var ink=new Count();

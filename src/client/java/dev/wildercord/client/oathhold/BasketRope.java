@@ -178,10 +178,27 @@ final class BasketRope {
     }
     static void bun(FairPaint d,double x,double y,double z,double r,int k){
         d.push(x,y,z).scale(r);
+        if(k>0){
+            int m=k==1?7:10;
+            turn(d,m,HUSK,-.646,0,-.64,.621,-.315,.913);
+            turn(d,m,HONEYCRUST,-.315,.913,.149,.944,.49,.711);
+            turn(d,m,DOUGH,.49,.711,.664,.432,.715,0);
+            for(int j=-1;j<=1;j++){
+                d.push(j*.428,.632-.081*abs(j),0).lean(-.285*j).yaw(-.365);
+                d.box(0,0,0,.136,.161,.944,WHEAT);
+                d.box(-.071,.048,0,.081,.124,.76,HUSK);
+                d.pop();
+            }
+            if(k>1)for(int i=0;i<7;i++){
+                d.push(0,0,0).yaw(.16+2*PI*i/7);
+                d.box(0,.285+.056*sin(i),.867,.097,.075,.067,SALT);
+                d.pop();
+            }
+            d.pop();return;
+        }
         d.box(0,-.283,0,1.581,.704,1.762,HUSK);
         d.box(0,0,0,1.738,.799,1.457,HONEYCRUST);
         d.box(0,.37,0,1.27,.59,1.39,DOUGH);
-        if(k>0)for(int i=-1;i<=1;i++)d.box(i*.451,.667,0,.171,.088,1.237,WHEAT);
         d.pop();
     }
 

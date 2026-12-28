@@ -202,6 +202,7 @@
       "dev.wildercord.world.sites.ThroughStreetsTest",
       "dev.wildercord.world.sites.FirstBellTourTest",
       "dev.wildercord.world.sites.MorningRunTest",
+      "dev.wildercord.world.sites.TurnkeyTourTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",
