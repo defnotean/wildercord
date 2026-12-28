@@ -20,6 +20,28 @@ public record FounderVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     }
     @Override public void listen(ServerPlayer p,boolean start,boolean done){actor.listenAtWindow(p,start,done);}
     @Override public Page page(int n,VisitorBook record){return words(actor.founder(),n,record);}
+    @Override public Page page(ServerPlayer p,int n,VisitorBook history){
+        var f=actor.founder();
+        if(!f.job().under() && !f.job().court())return words(f,n,history);
+        var m=BellMould.ALL.get(f.house().ordinal());
+        if(n==6){
+            int score=FifthBell.score(p);
+            FindTheBell.guide(p,m,false);
+            if(m.active(score)){
+                String line=m.detail(score);
+                String reply=line.isEmpty()?"The wheel shows the bit we couldn't see from down here.":line;
+                return next(reply+" If you're ever in a tight place, ring for us. You can "+m.promise+" with that voice.",0);
+            }
+            if(m.ready(score,dev.wildercord.lore.Postbag.record(p)))
+                return next("It's in your pocket already. Take it upstairs to the watch. At the drum you can see who was still waiting on the other bank.",0);
+            return next(m.started(score)?"Take that impression to the "+m.site+". We need the sound the "+m.boss+" makes.":m.story,0);
+        }
+        var page=words(f,n,history);
+        if(n!=0)return page;
+        var options=new java.util.ArrayList<>(page.menu());
+        options.add(ask(m.active(FifthBell.score(p))?"Did you hear the bell?":"Whose bell is this?",6));
+        return new Page(page.words(),java.util.List.copyOf(options),page.remember());
+    }
     public static String call(BellFoundry f,double time){
         var a=FoundryStories.of(f);
         return !f.first()?a.reply():f.beat(time)<316?a.call():a.last();

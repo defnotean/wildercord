@@ -210,6 +210,7 @@ public final class OathholdLaw {
         WingForge.init();
         NineLives.init();
         PilotBook.init();
+        FifthBell.init();
         SoundingBook.init();
         Lifeline.init();
         LanternRegister.init();
@@ -239,6 +240,10 @@ public final class OathholdLaw {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                if(state.is(Blocks.LODESTONE) || state.is(Blocks.GOLD_BLOCK)){
+                    var bell=FifthBell.touch(server,pos,state);
+                    if(bell!=InteractionResult.PASS)return bell;
+                }
                 if(state.is(Blocks.CARTOGRAPHY_TABLE) || state.is(Blocks.STRIPPED_DARK_OAK_WOOD)){
                     var press=FirstPost.touch(server,pos);
                     if(press!=InteractionResult.PASS)return press;

@@ -50,6 +50,20 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             if(n>=3)return FirstLaugh.answer(who(),visitor,n);
             return speak(n,history,FirstLaugh.pages(visitor));
         }
+        if(who()==DawnWitness.NESSA && n>=12 && n<=14){
+            int score=FifthBell.score(visitor);
+            if(FifthBell.open(score))return new Page(Component.literal(FifthBell.after(score)),0,MORE);
+            if(FifthBell.voices(score)<4){
+                FindTheBell.read(visitor);
+                return new Page(Component.literal("The watch has a little play about the night of the flood. Four people come down, one stays up. I'm the one. Will you help the bell makers under the palace steps finish it?"),0,MORE);
+            }
+            if(n==12)return new Page(Component.literal(
+                "Kit can hear all four voices from the river now. I have a fifth one ready. It's the sound I wanted to hear after everyone was safe. A door opening."),0,
+                ask("Cut a key you can keep.",13),ask("Fit a latch you can reach from inside.",14),MORE);
+            if(!SeventhPane.valid(visitor))return new Page(Component.literal("Come back when it's quiet."),0,MORE);
+            String answer=FifthBell.finish(visitor,n==13?FifthBell.KEY:FifthBell.LATCH);
+            return new Page(Component.literal(answer),0,MORE);
+        }
         if(who()==DawnWitness.LOU && n==4)return SixWages.consent(visitor);
         if(who()==DawnWitness.NESSA && n>=4 && n<=9)return SixWages.hearing(visitor,n);
         if(who()==DawnWitness.NESSA && (Daybreak.pages(visitor)&Daybreak.PAID)!=0){
@@ -124,6 +138,8 @@ public record DawnVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
             if(w==DawnWitness.LOU && !paid)help=ask((bits&Daybreak.CONSENT)==0?
                 "May we tell Len's story?":"Can I see his reply again?",4);
         }
+        if(w==DawnWitness.NESSA)return new Page(Component.literal(greeting),0,
+            ask(w.ask1,1),ask(w.ask2,2),help,ask("What about the tower door?",12));
         return new Page(Component.literal(greeting),0,ask(w.ask1,1),ask(w.ask2,2),help);
     }
 }

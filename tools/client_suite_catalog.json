@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "fifth-bell": {
+    "description": "Catch a hammer blow under the palace, play four rescues on a gate drum, let Nessa open the door and carry the call into the field.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TheFifthBellTest"]
+  },
   "under-stairs": {
     "description": "Walk four foundries. Follow 23 pairs across the roads, through the palace and on the high terrace. Record the casting and check a shared choice after reload.",
     "purpose": "area",

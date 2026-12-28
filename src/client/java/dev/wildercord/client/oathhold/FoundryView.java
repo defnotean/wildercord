@@ -11,6 +11,7 @@ import static java.lang.Math.*;
 import dev.wildercord.world.sites.oathhold.BellFoundry;
 import dev.wildercord.world.sites.oathhold.BellHouse;
 import dev.wildercord.world.sites.oathhold.Playbill;
+import dev.wildercord.world.sites.oathhold.FifthBell;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -73,6 +74,8 @@ final class FoundryView {
         double t=world.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean night=Playbill.night(world.getOverworldClockTime());
         int lod=dist<19*19?2:dist<39*39?1:0;
+        int score=site==Site.FORGE?FifthBell.score(mc.player):0;
+        long blow=site==Site.FORGE?FifthBell.hammer(mc.player):-1L;
         var stack=ctx.poseStack();
         stack.pushPose();
         stack.translate(x-eye.x,y-eye.y,z-eye.z);
@@ -83,7 +86,10 @@ final class FoundryView {
             d.push(0,0,0).yaw(angle);
             switch(site){
                 case ARCH->entry(d,b,s,lod,t);
-                case FORGE->bench(d,b,lod,t);
+                case FORGE->{
+                    bench(d,b,lod,t);
+                    if(lod>0)BellStriker.wax(d,b,t,score,blow);
+                }
                 case YARD->court(d,b,lod,t);
                 case SEAT->walk(d,b,lod,t);
             }

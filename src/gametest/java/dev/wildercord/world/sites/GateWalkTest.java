@@ -65,6 +65,13 @@ public final class GateWalkTest extends FleetWalk {
             for(int y=-2;y<0;y++)check(at(i,y,j).is(WATER),"dry "+i+","+j);
             for(int y=0;y<4;y++)check(at(i,y,j).isAir(),"blocked "+i+","+y+","+j);
         }
+        var wheel=new GateLivery(face,outer);
+        var hub=BellMould.face(wheel);
+        var axle=BellMould.axle(wheel);
+        check(at(hub.getX(),hub.getY(),hub.getZ()).is(GOLD_BLOCK),"winding button "+wheel);
+        check(at(axle.getX(),axle.getY(),axle.getZ()).is(POLISHED_ANDESITE),"axle "+wheel);
+        step(0,25,0);
+        step(0,25,-1);
         book(x(-17,2),2,z(-17,2),2);
         path.near(x(-17,2),1,z(-17,2));
         int far=0;

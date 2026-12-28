@@ -37,6 +37,7 @@ public final class FairEvening {
             HighDrapes.submit(context,mc,gate,MAT);
             PostalCounter.submit(context,mc,gate,MAT);
             GuardRooms.submit(context,mc,gate,MAT);
+            BellStriker.submit(context,mc,gate,MAT);
         }
         var play=Playbill.watching(mc.player);
         if(play==null)return;

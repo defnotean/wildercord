@@ -46,7 +46,9 @@ final class BellArcade {
                 p.post(x,1,z,top,AIR);
                 p.post(x,top+1,z,7,u<2?DARK:LOW);
                 p.put(x,top+1,z,rib?u==0?GOLD:PALE:u==3?cast:trim);
-                if(rib && u>0)p.corbel(x,top,z,QUARTZ_STAIRS,x>0?EAST:WEST);
+                // Keep the corbel over the counter one course higher.
+                // The pattern maker stands directly under this rib.
+                if(rib && u>0)p.corbel(x,x==-3 && z==0?4:top,z,QUARTZ_STAIRS,x>0?EAST:WEST);
                 if(!rib && u==1)p.put(x,top+1,z,k==4?LIT:WHITE);
             }
             if(k>6)continue;

@@ -659,6 +659,7 @@ public final class OathholdQuests {
             .then(WingForge.command())
             .then(NineLives.command())
             .then(PilotBook.command())
+            .then(FindTheBell.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

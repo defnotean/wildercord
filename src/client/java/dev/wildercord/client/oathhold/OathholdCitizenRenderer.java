@@ -76,7 +76,9 @@ public class OathholdCitizenRenderer
                     entity.distanceToSqr(c)<=3.42*3.42 && Math.abs(c.getY()-entity.getY())<.6).isEmpty())return;
             float alpha=w*Math.clamp((10-(float)Math.sqrt(state.distanceToCameraSq))*.528F,0,1);
             String line=dev.wildercord.world.sites.oathhold.FounderVoice.call(foundry,t);
-            state.setData(REMARK,new Voice(Component.literal(line),2.536F+(1-w)*.151F,alpha));
+            boolean vault=foundry.job().under();
+            state.setData(REMARK,new Voice(Component.literal(line),
+                (vault?2.142F:2.536F)+(1-w)*(vault?.038F:.151F),alpha,vault));
             return;
         }
         var tower=entity.watch();
@@ -190,7 +192,9 @@ public class OathholdCitizenRenderer
         return listener.hasLineOfSight(speaker,net.minecraft.world.level.ClipContext.Block.VISUAL,
             net.minecraft.world.level.ClipContext.Fluid.NONE,speaker.getEyeY());
     }
-    private record Voice(Component words,float lift,float opacity){}
+    private record Voice(Component words,float lift,float opacity,boolean vault){
+        Voice(Component words,float lift,float opacity){this(words,lift,opacity,false);}
+    }
     private static final RenderStateDataKey<Voice> REMARK=RenderStateDataKey.create(()->"wildercord:neighbours");
 
     /** Normal depth-tested lettering. No chat log and no names through
@@ -205,9 +209,15 @@ public class OathholdCitizenRenderer
         int color=opacity<<24 | 0xffeed4;
         int paper=Math.round(remark.opacity()*224)<<24 | 0x221629;
         pose.pushPose();
-        pose.translate(0,remark.lift(),0);
+        // In the low arcade the mouth of a swinging bell reaches
+        // the head of the speaker. Keep the caption on the same sight
+        // line, a little closer to the listener, with normal depth.
+        float inset=remark.vault()?.294F:0;
+        pose.translate((camera.pos.x-view.x)*inset,remark.lift()*(1-inset)+(camera.pos.y-view.y)*inset,
+            (camera.pos.z-view.z)*inset);
         RenderCompat.rotate(pose,camera.orientation);
-        pose.scale(.0195F,-.0195F,.0195F);
+        float size=(remark.vault()?.0179F:.0195F)*(1-inset);
+        pose.scale(size,-size,size);
         float y=-10*lines.size()-6;
         for(var line:lines){
             out.submitText(pose,-font.width(line)*.5F,y,line,false,Font.DisplayMode.NORMAL,

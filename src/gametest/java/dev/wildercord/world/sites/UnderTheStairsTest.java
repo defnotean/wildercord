@@ -38,6 +38,7 @@ public final class UnderTheStairsTest extends CrewWalkTest {
         for(var b:BellHouse.ALL)if(b.side==s){
             for(int z=-8;z<=8;z++)for(int u=-2;u<=2;u++)route.steps(b.x(u),0,b.z(z));
             route.steps(b.x(-5),0,b.z);
+            check(level.getBlockState(BlockPos.containing(pos(b.x(-3),3,b.z))).isAir(),"talk beneath "+b);
             route.steps(b.x(-16),16,b.z);
             check(level.getBlockState(BlockPos.containing(pos(b.x(-4),1,b.z))).is(LODESTONE),"anvil "+b);
             check(level.getBlockState(BlockPos.containing(pos(b.x(-6),5,b.z))).is(GOLD_BLOCK),"beam "+b);
@@ -154,8 +155,8 @@ public final class UnderTheStairsTest extends CrewWalkTest {
         try{
             roll("brass",233,(i,t)->{
                 double u=i/232.;
-                angle(t,-193.549+1.028*u,2.733+.325*u,-200.371+.132*sin(PI*u),
-                    -192.879-.404*u,2.638+.145*u,-197.938);
+                angle(t,-193.424+.744*u,2.694+.212*u,-200.733+.123*sin(PI*u),
+                    -192.894-.221*u,2.564+.066*u,-197.991);
                 if(i==68 || i==124 || i==178){
                     var a=worker(f);var b=worker(f.other());
                     check(a.lighting() && b.lighting() && a.distanceToSqr(b)<5.37,"late meeting "+i);

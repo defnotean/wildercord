@@ -22,7 +22,24 @@ public record WatchVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
     @Override public Page page(int n,VisitorBook record){return words(actor.watch(),n,record,FirstPost.EMPTY);}
     @Override public Page page(ServerPlayer p,int n,VisitorBook record){
-        return words(actor.watch(),n,record,FirstPost.read(p));
+        var f=actor.watch();
+        if(f.job()!=GateHours.Job.DRUM && !f.job().crossing())return words(f,n,record,FirstPost.read(p));
+        if(n==6){
+            int score=FifthBell.score(p);
+            FindTheBell.read(p);
+            if(FifthBell.open(score))return next((score&FifthBell.KEY)!=0?
+                "You can hear her coming now. There's a little knock every other step where the key hits a button. We've put a spare chair at the table.":
+                "The oiled latch is quiet as a mouse. Couldn't work out who kept stealing my breakfast till I left a little pile of flour inside the door.",0);
+            if(FifthBell.voices(score)==4)return next("Hear the pause after the fourth stroke? Everyone gets back safely, except for the girl upstairs. Nessa can tell you the rest. Go up on the Exchange balcony.",0);
+            if(FifthBell.next(score,dev.wildercord.lore.Postbag.record(p))!=null)
+                return next("Give the gold button a push with an empty hand. Then step back so you can see the boats. I like the little fellow with his lunch.",0);
+            return next("Each of the four stairs below the palace has a workshop inside it. Bring us a voice from any one of them. The first will let you call us from the field.",0);
+        }
+        var page=words(f,n,record,FirstPost.read(p));
+        if(n!=0)return page;
+        var options=new java.util.ArrayList<>(page.menu());
+        options.add(ask("What turns the drum?",6));
+        return new Page(page.words(),java.util.List.copyOf(options),page.remember());
     }
     public static String call(GateHours f){return WatchVoices.of(f).call();}
 

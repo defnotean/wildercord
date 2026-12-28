@@ -59,6 +59,8 @@ class BellArcadeTest {
             }
             for(int z=-4;z<=4;z++)free(b,-5,0,z);
             for(int s:new int[]{-1,1})for(int x=-5;x<=0;x++)free(b,x,0,s*2);
+            assertTrue(at(b,-3,3,0).isAir());
+            assertTrue(at(b,-3,4,0).is(QUARTZ_STAIRS));
             assertTrue(at(b,-4,1,0).is(LODESTONE));
             assertTrue(at(b,-6,5,0).is(GOLD_BLOCK));
             assertTrue(at(b,4,2,0).is(OCHRE_FROGLIGHT));
