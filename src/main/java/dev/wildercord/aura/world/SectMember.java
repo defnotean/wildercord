@@ -67,8 +67,12 @@ public final class SectMember extends PathfinderMob {
     public long pages(){return entityData.get(PAGES);}
     void pages(long pose){entityData.set(PAGES,pose);}
     final SchoolNews news=new SchoolNews();
+    private static final EntityDataAccessor<Long> LANTERN=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    final SchoolLantern lamp=new SchoolLantern();
+    public long lantern(){return entityData.get(LANTERN);}
+    void lantern(long value){entityData.set(LANTERN,value);}
     public boolean readingNews(){return news.active();}
-    boolean busy(){return news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
+    boolean busy(){return lantern()!=0 || news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
     boolean holdingClass(ServerPlayer guest){return visitor==guest && !company.busy() && !inCircle();}
     boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0;}
     void attend(SectDuty action){act(action.ordinal());}
@@ -226,6 +230,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(START,0L);
         builder.define(PLATE,0L);
         builder.define(PAGES,0L);
+        builder.define(LANTERN,0L);
         builder.define(MATCH,0);
         builder.define(INLAY,BlockPos.ZERO);
     }
@@ -357,7 +362,7 @@ public final class SectMember extends PathfinderMob {
             life.live(duty(),now,Math.floorDiv(level.getOverworldClockTime(),24000L));
             updateFitness();
         }
-        if(news.tick(this,now) || lunch.tick(this,now))return;
+        if(lamp.tick(this,now) || news.tick(this,now) || lunch.tick(this,now))return;
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
                 && visitor.level()==level && distanceToSqr(visitor)<100){
             if(now>=speaking && action()==BOW)act(TALK);
@@ -523,7 +528,8 @@ public final class SectMember extends PathfinderMob {
             if(player instanceof ServerPlayer server)SchoolNews.read(this,server,item);
             return InteractionResult.SUCCESS;
         }
-        if(news.active())return InteractionResult.SUCCESS;
+        if(news.active() || lantern()!=0)return InteractionResult.SUCCESS;
+        if(player instanceof ServerPlayer server && SchoolLantern.invite(this,server))return InteractionResult.SUCCESS;
         if(item.getItem() instanceof dev.wildercord.cooking.Meals.StreetMeal meal){
             if(player instanceof ServerPlayer server)SharedPlate.serve(this,server,item,meal);
             return InteractionResult.SUCCESS;

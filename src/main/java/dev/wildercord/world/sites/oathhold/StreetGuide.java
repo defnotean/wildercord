@@ -138,4 +138,43 @@ final class StreetGuide {
             "lion. Tap crouch on the bright tile on the low drum. Four of six wins.":
             "fountain. Tap crouch on the bright tile when the feathers land. Five of eight wins."),won);
     }
+
+    static long windows(ServerPlayer p){
+        int n=TwinWindows.score(p);
+        if(!TwinWindows.lit(n))return n;
+        var h=CranePassage.guest(p);
+        var f=h!=null?h:TwinWindows.selected(p);
+        return windows(n,f,h!=null);
+    }
+    static long windows(int n,CourtRoll.Host f,boolean guest){
+        return f==null?n:(n&0xffffffffL)|((long)(f.school()+1)<<32)|(guest?1L<<37:0);
+    }
+    static int nextWindow(long ink){
+        int n=(int)ink;
+        if((n&1)==0)return 0;
+        if((n&2)==0)return 1;
+        return (n&4)==0?2:3;
+    }
+    static Stop window(int i,long ink){
+        int n=(int)ink,id=(int)(ink>>>32&31)-1;
+        boolean trip=(ink&1L<<37)!=0;
+        boolean lit=TwinWindows.lit(n);
+        String paper=TwinWindows.blue(n)?"Blue memory":"Red wish";
+        if(i<2){
+            var f=LanternFamily.get(i==0?1:9);
+            var p=f.post();
+            return new Stop(new BlockPos(p.lx(),p.ly(),p.lz()),f.name(),i==0?
+                "Find Willa at the west fountain outside High Bell. Ask her why the bird on her window has one wing.":
+                "Meet Bryn at the east fountain. She makes lanterns. Ask what she can see in her sister's window.",(n&1<<i)!=0);
+        }
+        if(i==2)return new Stop(TwinWindows.FOLD,lit?"Choose a name":"Fold the wings",lit?
+            paper+". Touch the west inlay to change friends. Crouch to change paper. Talk to a disciple at 8 affinity to learn their address.":
+            "After meeting the sisters, touch the gold flecked stone with an empty hand. Stand for red paper or crouch for blue.",(n&4)!=0);
+        String name=id<0 || id>=16?"":dev.wildercord.cooking.SchoolDish.of(id).hall();
+        return new Stop(TwinWindows.LIGHT,lit?"Fly to school":"Light the windows",!lit?
+            "Fold some paper at the west fountain, then touch the east inlay with an empty hand. Look up past the eaves.":
+            trip?"Find your friend at "+name+". Crouch and greet them with an empty hand. /adventurer cranes home brings you back.":
+            name.isEmpty()?"Make a friend at school. Speak at 8 affinity to leave an address. Crouch and touch this stone with an empty hand to fly.":
+            paper+" for "+name+". Crouch and touch the east inlay with an empty hand to fly. Stand still for takeoff.",lit);
+    }
 }

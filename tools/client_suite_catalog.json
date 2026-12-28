@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "two-windows": {
+    "description": "Meet the Asters and their neighbours at High Bell. Fold and light a crane, visit an Ember disciple, share a memory, save at school and return to Oathhold.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TwoWindowsTest"]
+  },
   "borrowed-legs": {
     "description": "Follow the two fountain troupes at Sovereign Sun. Step onto the three copper plates for the shuttle game and dance, then earn a pair of ankle bells.",
     "purpose": "area",

@@ -147,6 +147,7 @@ public final class LanternRegister {
         var e=pin.route()==MarinerRoute.SUPPER?KitchenMap.place(p,h,pin.index(ink),ink):pin.place(ink);
         var at=switch(pin.route()){
             case COURT -> CourtMap.destination(p,pin,h);
+            case WINDOWS -> CranePassage.destination(p,pin,h);
             case SUPPER -> KitchenMap.destination(p,pin,h,ink);
             default -> h==null?null:h.offset(e.local());
         };
@@ -214,6 +215,7 @@ public final class LanternRegister {
             // The city's fair wind stays within its usual bounds.
             var gate=chart==null?null:switch(chart.route()){
                 case COURT -> CourtMap.destination(p,chart,null);
+                case WINDOWS -> CranePassage.destination(p,chart,null);
                 case SUPPER -> KitchenMap.destination(p,chart,null,KitchenMap.ink(p));
                 default -> null;
             };
@@ -229,6 +231,9 @@ public final class LanternRegister {
         }
         if(chart!=null && chart.route()==MarinerRoute.COURT){
             var dest=CourtMap.destination(p,chart,h);
+            set(p,dest==null?null:new Bird(chart.bird(),dest));
+        }else if(chart!=null && chart.route()==MarinerRoute.WINDOWS){
+            var dest=CranePassage.destination(p,chart,h);
             set(p,dest==null?null:new Bird(chart.bird(),dest));
         }else if(chart!=null && chart.route()==MarinerRoute.SUPPER){
             var dest=KitchenMap.destination(p,chart,h,KitchenMap.ink(p));

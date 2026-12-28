@@ -18,7 +18,7 @@ final class SchoolNews {
     private long began;
     private boolean reader,spoke,finished,receipt;
     boolean active(){return host!=null;}
-    private static boolean free(SectMember m){
+    static boolean free(SectMember m){
         return m.isAlive() && m.resident() && !m.busy() && !m.onDuty(m.level().getOverworldClockTime())
             && !m.isPassenger() && !m.isSleeping() && !m.isInWater()
             && m.speechEnd()<=m.level().getGameTime() && m.duty()!=SectDuty.EAT &&

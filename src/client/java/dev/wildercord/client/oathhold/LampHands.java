@@ -18,6 +18,7 @@ import dev.wildercord.world.sites.oathhold.GateHours;
 import dev.wildercord.world.sites.oathhold.BellFoundry;
 import dev.wildercord.world.sites.oathhold.Outrider;
 import dev.wildercord.world.sites.oathhold.SunTroupe;
+import dev.wildercord.world.sites.oathhold.LanternFamily;
 import dev.wildercord.world.sites.oathhold.SunBearer;
 import dev.wildercord.world.sites.oathhold.RoadSalute;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
@@ -90,6 +91,17 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty(),verdict));
     }
     public static void lesson(SectMember student,LivingEntityRenderState v,float partial,float size){
+        long paper=student.lantern();
+        if(paper!=0 && !student.isSleeping() && !student.isPassenger()){
+            long elapsed=student.level().getGameTime()-(abs(paper)-1);
+            if(elapsed>=0 && elapsed<153){
+                var at=student.blockPosition();
+                var mark=new PlannedSpawn(at.getX(),at.getY(),at.getZ(),OathholdCitizenRules.Archetype.TOWNSFOLK,0,v.bodyRot);
+                var friend=new LanternMakers.Friend(student.seat(),paper<0,mark);
+                v.setData(KEY,at(friend,elapsed+partial,v.bodyRot,size,true,0,0));
+                return;
+            }
+        }
         long issue=student.pages();
         if(issue!=0 && !student.isSleeping() && !student.isPassenger()){
             long elapsed=student.level().getGameTime()-(abs(issue)-1);
@@ -149,6 +161,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             bow=ShoulderLoads.bow(carrier,t,duty,rest);
         }
         if(f instanceof SunBearer g)bow=Standards.bow(g,t,duty);
+        if(f instanceof LanternFamily g)bow=LanternMakers.bow(g,t)*duty;
+        if(f instanceof LanternMakers.Friend g)bow=g.bow(t);
         if(f instanceof SunTroupe g)bow=FeatherPlayers.bow(g,t,duty);
         if(f instanceof Outrider g)bow=TravellingKit.bow(g,t,duty);
         if(f instanceof BellFoundry g)bow=FoundryHands.bow(g,t,duty);
@@ -183,12 +197,15 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
+        if(f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
+            f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
             f instanceof SunTroupe || f instanceof Outrider || f instanceof BellFoundry || f instanceof GateHours || f instanceof RelayHand || f instanceof StreetCook || f instanceof CookHands.Diner || f instanceof PageHands.Reader){
             var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
                     (float)(lift+(lead?17.266+.831*breath:14.539+.339*breath)),lead?-6.352F:-3.385F):
                 f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
+                f instanceof LanternFamily g?LanternMakers.hand(this,g,s,lead):
+                f instanceof LanternMakers.Friend g?LanternMakers.hand(this,g,s):
                 f instanceof SunTroupe g?FeatherPlayers.hand(this,g,s,lead):
                 f instanceof Outrider g?TravellingKit.hand(this,g,s,lead):
                 f instanceof BellFoundry g?FoundryHands.hand(this,g,s,lead):
@@ -382,6 +399,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
     Quaternionf spine(){
+        if(f instanceof LanternFamily g && !portrait())return LanternMakers.spine(this,g);
         if(f instanceof SunTroupe g && !portrait())return FeatherPlayers.spine(this,g);
         boolean player=f instanceof ButtonFolk a && a.musician();
         return new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
@@ -394,6 +412,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         boolean player=f instanceof ButtonFolk a && a.musician();
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         if(f instanceof SunBearer g)raised=-.093+.388*g.toss(t)-.084*g.dip(t);
+        if(f instanceof LanternFamily g)raised=(-.184+.532*g.send(t)+.136*g.call(t))*work;
+        if(f instanceof LanternMakers.Friend g)raised=g.look(t);
         if(f instanceof SunTroupe g)raised=FeatherPlayers.gaze(g,t);
         if(f instanceof Outrider g)raised=(g.road()?.094:-.22)+.282*g.call(t)-.077*g.gesture(t);
         if(f instanceof BellFoundry g)raised=-.191+.379*g.call(t)+.171*g.meet(t)-.251*g.tap(t);
@@ -420,6 +440,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         if(f instanceof Roundsman r && !resting && work>.64 && r.call(t))mouth=.153+.094*cos(t*.838);
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
+        if(f instanceof LanternMakers.Friend)mouth=FairPaint.span(t,34,37,98,104)*(.15+.077*cos(t*.68)+.061*sin(t*.218));
+        if(f instanceof LanternFamily g)mouth=g.call(t)*work*(.161+.147*sin(t*.84+f.id()));
         if(f instanceof SunTroupe g)mouth=g.call(t)*work*(.161+.147*sin(t*.84+f.id()));
         if(f instanceof Outrider g)mouth=g.call(t)*work*(.174+.145*sin(t*.691+f.id()));
         if(f instanceof BellFoundry g)mouth=g.call(t)*work*(.177+.137*sin(t*.733));
@@ -480,6 +502,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var hi=s>0?right:left;var lo=s>0?left:right;
         if(f instanceof SunBearer g){
             Standards.draw(d,this,g,hi,lo,s,detail,light);
+            d.pop();
+            return;
+        }
+        if(f instanceof LanternFamily g){
+            LanternMakers.draw(d,this,g,hi,lo,s,detail);
+            d.pop();
+            return;
+        }
+        if(f instanceof LanternMakers.Friend g){
+            LanternMakers.release(d,this,g,hi,lo,detail);
             d.pop();
             return;
         }

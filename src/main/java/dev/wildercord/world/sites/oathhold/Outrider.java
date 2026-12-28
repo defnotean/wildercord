@@ -126,7 +126,7 @@ public record Outrider(int id,Outfit team,Kit kit,PlannedSpawn post,String name)
             int lane=(back?1:0)+(east?s:-s);
             double m=march(t,lane);
             double line=span(t,213+lane*8,303+lane*7,609+lane*5,700+lane*4);
-            double spread=team==Outfit.WAKE?.606:.172;
+            double spread=team==Outfit.WAKE?.982:.172;
             x=start()*(1-m)+s*(1.094+spread*line+.386*(back?u:0));
             z=(back?33.092:35.074)+line*(back?2.782:3.029);
             double road=(east?90:-90)*(1-2*span(t,598,682,811,859));

@@ -116,6 +116,7 @@ public final class MarinerScreen extends Screen {
             case BELLS -> "Bells";
             case CREWS -> "Crews";
             case FEATHER -> "Lion";
+            case WINDOWS -> "Crane";
             default -> throw new IllegalArgumentException(r.key);
         };
     }

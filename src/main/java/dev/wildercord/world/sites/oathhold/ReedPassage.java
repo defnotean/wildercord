@@ -75,7 +75,7 @@ public final class ReedPassage {
         var ticket=p.getAttached(Data.BACK);
         return ticket==null?null:ticket.quay;
     }
-    private static boolean ready(ServerPlayer p){
+    static boolean ready(ServerPlayer p){
         int hurt=max(p.getLastHurtMobTimestamp(),p.getLastHurtByMobTimestamp());
         return SeventhPane.valid(p) && WatchCall.eligible(p) && !p.isPassenger() && !p.isVehicle() &&
             p.onGround() && !p.isInWater() && !p.isOnFire() && !p.isFallFlying() &&

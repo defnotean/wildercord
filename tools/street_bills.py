@@ -231,7 +231,94 @@ def lion(a):
     a.line(WHITE,[(28,9),(27,12)],2)
 
 
-SCENES = [(brass,MULBERRY,DUSK),(guild,NIGHT,SEA),(lion,PINE,GREEN)]
+def crane(a):
+    # Dawn over High Bell. Each of the two fans has a separate wrist.
+    ivory='#fff3df'
+    down='#e7c6c2'
+    edge='#b08695'
+    ink='#1a102b'
+    smoke='#534069'
+    for x,y in ((17,45),(45,30)):
+        a.line(GREEN,[(x-7,y),(x-3,y),(x-2,y-2),(x+1,y-2),(x+6,y)])
+        a.oval(x,y-1,3,1,SEA)
+        a.oval(x,y-1,1,0,JADE)
+        a.dot(x+4,y-1,POOL)
+    a.glitter(29,13,1,SUN)
+    a.glitter(45,38,1,GLOW)
+    a.glitter(45,15,1,IVORY)
+    # A lamp with a silk hem, brass hoops and a low wick.
+    a.panel(RUSSET,[(28,38),(30,34),(34,33),(39,34),(41,37),(38,44),(31,44)],PEN)
+    a.panel(RUBY,[(29,38),(31,35),(34,34),(38,35),(40,38),(38,43),(31,43)])
+    a.panel(VERMILION,[(30,39),(31,36),(36,35),(39,37),(37,43),(31,43)])
+    a.panel(ORANGE,[(30,39),(31,37),(38,37),(39,40),(37,43),(31,43)])
+    a.line(GOLD,[(29,38),(31,35),(34,34),(37,34),(40,37),(39,40)])
+    a.line(CORAL,[(32,36),(33,42),(36,42),(37,36)])
+    a.line(IVORY,[(31,40),(32,39),(34,40),(36,38),(38,39)])
+    a.oval(34,42,3,2,HONEY)
+    a.oval(34,44,3,1,EMBER)
+    a.oval(34,44,2,1,GOLD)
+    a.line(WHITE,[(34,42),(34,44)],2)
+    # The trailing feet separate as they turn against the water.
+    for j in (0,2):
+        pts=[(10,41+j),(14,38+j),(16,37+j),(22,32+j)]
+        a.line(PEN,pts,2)
+        a.line(edge,pts)
+        a.dot(12,39+j,ivory)
+        a.dot(17,36+j,BRASS)
+    a.line(ink,[(31,30),(36,29),(39,24),(42,22)],3)
+    a.line(WHITE,[(31,29),(36,28),(39,23),(42,22)])
+    a.oval(41,22,2,1,ink)
+    a.line(WHITE,[(39,22),(42,21)])
+    a.line(RUBY,[(40,21),(41,20),(43,20)])
+    a.line(CORAL,[(41,20),(42,20)])
+    a.dot(42,22,HONEY)
+    a.line(BRASS,[(43,22),(47,21)])
+    a.line(IVORY,[(43,21),(45,21)])
+    # Far wing opens past the crown.
+    a.panel(edge,[(26,29),(26,21),(37,13),(43,11),(36,20),(31,29)])
+    for i,(x,y) in enumerate(((43,11),(40,11),(37,12),(35,12),(33,14),(31,15),(29,17),(27,18))):
+        u=33-i
+        a.line(down,[(u,24),(x-2,y+3),(x,y)],2)
+        a.line(ivory,[(u,23),(x-2,y+2),(x,y)])
+    for i in range(5):
+        a.line(ink,[(28,27),(28-i,22),(32-i,19+i)],2)
+        a.line(smoke,[(29,26),(31-i,20+i)])
+    for i in range(5):
+        x=36-i
+        a.line(down,[(29,29),(x-3,23+i),(x,19+i)],3)
+        a.line(ivory,[(28,29),(x-4,23+i),(x,19+i)])
+    a.panel(edge,[(11,32),(20,32),(26,26),(32,28),(36,30),(22,35),(13,36),(16,34)])
+    a.panel(down,[(12,33),(21,31),(27,26),(32,28),(36,30),(23,34),(14,35),(17,33)])
+    a.line(IVORY,[(15,35),(22,33),(29,29),(35,30)],2)
+    for y in (31,33,35):
+        a.line(ivory,[(12,y),(15,y),(23,y-3)])
+    a.line(GOLD,[(21,35),(25,34),(29,32)])
+    a.panel(edge,[(25,31),(15,27),(10,20),(12,16),(17,16),(20,11),(24,12),(28,22),(29,27),(31,29)])
+    for i,(x,y) in enumerate(((10,24),(10,21),(9,18),(10,15),(11,12),(14,11),(17,11),(20,11),(23,11))):
+        u=17+i
+        a.line(down,[(u+2,26),(u,21),(x+1,y+3),(x,y)],2)
+        a.line(ivory,[(u+2,25),(u,20),(x+1,y+3),(x,y)])
+        a.line(WHITE,[(x,y),(x+(i<6),y+2)])
+        a.dot(x,y,WHITE)
+    for i in range(6):
+        x=14+i//2
+        a.line(ink,[(x,24+i),(23,23+i),(26,26+i)],3)
+        if i%2==1:a.line(smoke,[(x,24+i),(22,23+i)])
+        a.dot(x,24+i,edge)
+    for j in range(6):
+        x=20+j//2
+        y=18+j*2
+        a.line(edge,[(x,y),(26,23+j),(29,28)],3)
+        a.line(down,[(x,y),(26,23+j),(29,28)],2)
+        a.line(ivory,[(x,y),(25,22+j),(29,28)])
+    a.line(ivory,[(22,30),(26,29),(30,29)])
+    a.line(WHITE,[(23,14),(27,22),(29,27),(32,29)])
+    for x,y in ((11,30),(23,39),(43,45),(29,16)):
+        a.line(ROSE,[(x-1,y+1),(x+1,y)])
+        a.dot(x,y,PETAL)
+
+
+SCENES = [(brass,MULBERRY,DUSK),(guild,NIGHT,SEA),(lion,PINE,GREEN),(crane,'#023f35',PINE)]
 
 
 def miniature(a,i):
@@ -267,6 +354,16 @@ def miniature(a,i):
             p.line(GOLD,[(x-1,17),(x,18),(x+2,17)])
         p.line(RIND,[(13,22),(15,25),(19,26),(22,24),(23,22)])
         p.line(WHITE,[(15,23),(17,24),(20,24),(21,23)])
+    if i==3:
+        p.line(WHITE,[(9,8),(14,12),(18,18),(22,19),(25,17),(26,15)])
+        p.line(IVORY,[(18,16),(23,10),(26,8)])
+        p.line(IVORY,[(9,23),(17,20),(20,19)])
+        p.line(VERMILION,[(25,14),(27,13)])
+        p.line(HONEY,[(28,14),(30,13)])
+        p.dot(27,14,BLACK)
+        p.oval(22,25,3,2,ORANGE)
+        p.line(IVORY,[(20,25),(21,24),(22,25),(23,24),(24,25)])
+        p.line(WHITE,[(22,25),(22,27)])
     stud(p,18,32,1,True)
     return p.im
 

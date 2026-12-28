@@ -2,6 +2,9 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.world.sites.oathhold.LanternRegister;
+import dev.wildercord.world.sites.oathhold.MarinerChart;
+import dev.wildercord.world.sites.oathhold.MarinerRoute;
+import dev.wildercord.world.sites.oathhold.TwinWindows;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -69,13 +72,20 @@ final class Swallow {
         var ray=target.subtract(cam.pos);
         double distance=ray.length();
         if(distance>72 || distance<.78 || !mc.level.hasChunkAt(pin.at()))return;
+        var mark=MarinerChart.pin(LanternRegister.letters(mc.player));
+        boolean crane=mark!=null && mark.route()==MarinerRoute.WINDOWS && mark.bird()==pin.story();
+        boolean blue=crane && TwinWindows.blue(TwinWindows.score(mc.player));
         var stack=c.poseStack();
         stack.pushPose();
         stack.translate(ray.x+.276*sin(.09*t),ray.y+.193*cos(t*.117),ray.z+.276*cos(.09*t));
         c.submitNodeCollector().order(2).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(tex),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
             d.push(0,0,0).yaw(t*.042).scale(.47+min(.89,.016*distance));
-            fly(d,t);
+            if(crane){
+                glow(d);
+                d.scale(.42);
+                RedCrown.fly(d,t*1.22,.083,0,blue);
+            }else fly(d,t);
             d.pop();
         });
         stack.popPose();

@@ -139,6 +139,9 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+        var paper=LanternFamily.at(lx,ly,lz,archetype);
+        if(paper!=null)return new Identity(paper.name()+" — "+paper.role().office,paper.name(),
+            paper.role().office,archetype,skinTone);
         var troupe=SunTroupe.at(lx,ly,lz,archetype);
         if(troupe!=null)return new Identity(troupe.name()+" — "+troupe.role().office,troupe.name(),
             troupe.role().office,archetype,skinTone);

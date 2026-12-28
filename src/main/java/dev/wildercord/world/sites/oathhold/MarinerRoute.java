@@ -30,12 +30,13 @@ public enum MarinerRoute {
     POST(18,"post","First Post",8),
     BELLS(19,"bells","The Fifth Bell",13),
     CREWS(20,"crews","Muster Yard",5),
-    FEATHER(21,"feather","Borrowed Legs",3);
+    FEATHER(21,"feather","Borrowed Legs",3),
+    WINDOWS(22,"cranes","Two Windows",4);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     /** The same sixteen spaces have little plates on the reverse. */
     public static final List<MarinerRoute> COINS=ALL.stream().filter(r->r.code<=16).toList();
-    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER);
+    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER,WINDOWS);
     public final int code,size;
     public final String key,title;
     MarinerRoute(int code,String key,String title,int size){
@@ -61,6 +62,7 @@ public enum MarinerRoute {
                 for(var g:Outfit.ALL)knots+=MusterBook.knots(n,g);
                 yield knots+" / 9";
             }
+            case WINDOWS -> TwinWindows.lit(n)?TwinWindows.answers(n)+" / 16":Integer.bitCount(n&7)+" / 4";
             case FEATHER -> Integer.bitCount(n&(FestivalStage.GAME|FestivalStage.LION|FestivalStage.TOLD))+" / 3";
             default -> throw new IllegalArgumentException(key);
         };
@@ -81,6 +83,7 @@ public enum MarinerRoute {
             case POST -> FirstPost.read(p).ink();
             case BELLS -> StreetGuide.bells(p,home);
             case CREWS -> StreetGuide.crews(p,home);
+            case WINDOWS -> StreetGuide.windows(p);
             case FEATHER -> FeatherGame.flags(p);
             case WARDS -> Ward.chart(Quilt.read(p),Postbag.record(p));
             case CHAIN -> SoundingBook.log(p);
@@ -116,6 +119,7 @@ public enum MarinerRoute {
             case BELLS -> StreetGuide.nextBell(ink);
             case CREWS -> StreetGuide.nextCrew(ink);
             case FEATHER -> StreetGuide.nextGame(n);
+            case WINDOWS -> StreetGuide.nextWindow(ink);
             case WARDS -> Ward.suggest(ink);
             case VOYAGES -> {
                 for(var m:Manifest.ALL)
@@ -210,6 +214,7 @@ public enum MarinerRoute {
             case BELLS -> StreetGuide.bell(index,ink);
             case CREWS -> StreetGuide.crew(index,ink);
             case FEATHER -> StreetGuide.game(index,n);
+            case WINDOWS -> StreetGuide.window(index,ink);
             case WARDS -> Ward.stop(index,ink);
             case CHAIN -> chain(index,n);
             case SLEEVE -> sleeve(index,n);
