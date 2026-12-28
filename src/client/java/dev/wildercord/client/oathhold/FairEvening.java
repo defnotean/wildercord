@@ -23,6 +23,7 @@ public final class FairEvening {
         ShoulderDragon.submit(context,mc,MAT);
         LittleHull.submit(context,mc,MAT);
         WatchFleet.submit(context,mc,MAT);
+        RaceSilk.submit(context,mc,MAT);
         GardenView.shade(context,mc,MAT);
         RiverWatch.school(context,mc,MAT);
         if(level.dimension()!=Level.OVERWORLD)return;

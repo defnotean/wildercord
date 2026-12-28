@@ -35,6 +35,7 @@ final class LampRound extends Goal {
                 actor.getNavigation().moveTo(home.x,home.y,home.z,.452);
             return;
         }
+        if(role instanceof RingRunner runner)q=runner.catchUp(q,offset.x,offset.z);
         actor.getNavigation().stop();
         actor.setXxa(0);actor.setZza(0);
         double x=q.dx()-offset.x,z=q.dz()-offset.z,r=hypot(x,z);

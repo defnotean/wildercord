@@ -18,6 +18,7 @@ enum ProcessionKind {
     WINGS("WingMaker",6144,WingMaker.class,WingMaker::get,WingMaker::read),
     RIVER("RiverHand",4096,RiverHand.class,RiverHand::get,RiverHand::read),
     POST("PostOffice",2048,PostFolk.class,PostFolk::get,PostFolk::read),
+    RUNNER("RingStreet",1536,RingRunner.class,RingRunner::get,RingRunner::read),
     LOFT("LoftLamp",0,LoftFolk.class,LoftFolk::get,LoftFolk::read);
 
     static final int IN_STEP=8192;

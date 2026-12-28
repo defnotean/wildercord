@@ -24,14 +24,92 @@ final class VergeStalls {
             case BOWYER -> WOOL.green();
             case ARMORER -> WOOL.black();
         };
+        wayside(p,q,silk);
         sign(p.facade(-21,0,25,WEST),q,shade,silk);
         shop(p,q,shade,silk);
+    }
+
+    private static void wayside(Stonework p,WallCourt q,Block silk){
+        // Raised planters sit back from the wheel ruts. A course is
+        // still five blocks clear even beside the largest tree.
+        int index=q.use().ordinal()+q.turn();
+        Block tile=index%3==0?COPPER_ROSE:index%3==1?COPPER:MINT;
+        for(int u=-24;u<=23;u++){
+            int n=Math.floorMod(u+21,12);
+            if(n==0 || n==1){
+                p.put(u,0,22,tile);p.put(u,0,28,tile);
+            }
+            if(n==3 || n==10){
+                p.put(u,0,21,LOW);p.put(u,0,29,LOW);
+            }
+            if(u==-21 || u==3){
+                for(int i:new int[]{-2,-1,1,2})for(int s:SIDES)
+                    p.put(u+i,0,25+s*(3-Math.abs(i)),Math.abs(i)==1?tile:BRASS);
+                p.put(u,0,25,CHISELED_STONE_BRICKS);
+                p.put(u-1,0,25,PALE);p.put(u+1,0,25,PALE);
+            }else if((u+24)%6==0)p.put(u,0,25,PALE);
+        }
+        int x=index%2==0?17:-15;
+        for(int i=-2;i<=2;i++){
+            p.put(x+i,0,20,LOW);
+            p.put(x+i,1,20,Math.abs(i)==2?CHISELED_STONE_BRICKS:BOND);
+        }
+        for(int s:SIDES){
+            if(s<0)p.put(x+2*s,2,20,LANTERN);
+            else p.put(x+2*s,2,20,POTTED_AZURE_BLUET);
+            p.leaf(x+s,2,20,s<0?OAK_LEAVES:FLOWERING_AZALEA_LEAVES);
+        }
+        Block leaf=index%3==0?CHERRY_LEAVES:index%3==1?OAK_LEAVES:FLOWERING_AZALEA_LEAVES;
+        int h=7+index%3;
+        p.post(x,1,20,h,OAK_LOG);
+        p.put(x,3,20,BEAM);
+        for(int s:SIDES){
+            p.rib(x,h-3,20,x+s*2,h-1,20,OAK_LOG);
+            p.put(x+s*2,h-1,20,SHROOMLIGHT);
+        }
+        for(int z=-1;z<=2;z++)for(int i=-3;i<=3;i++){
+            int edge=Math.abs(i)+Math.abs(z);
+            if(edge>4 || edge==4 && (i+index)%3==0)continue;
+            p.leaf(x+i,h,20+z,leaf);
+            if(edge<=3)p.leaf(x+i,h+1,20+z,leaf);
+            if(edge<=1)p.leaf(x+i,h+2,20+z,leaf);
+            if(i*z!=0 && edge<4)p.leaf(x+i,h-1,20+z,leaf);
+        }
+
+        int b=x<0?16:-15;
+        switch(index%3){
+            case 0 -> {
+                p.across(b-1,1,20,b+1,SPRUCE_PLANKS);
+                p.put(b-2,1,20,BARREL);p.put(b+2,1,20,BARREL);
+                p.put(b-2,2,20,LANTERN);
+                p.put(b+2,2,20,q.use()==WallCourt.Use.ARMORER?ANVIL:COMPOSTER);
+                p.put(b,2,20,silk);
+            }
+            case 1 -> {
+                for(int i=-2;i<=2;i++)p.stair(b+i,1,20,SPRUCE_STAIRS,NORTH);
+                p.put(b-2,1,20,CHISELED_STONE_BRICKS);
+                p.put(b-2,2,20,LANTERN);
+                p.put(b+2,1,20,BARREL);
+                p.put(b+2,2,20,POTTED_FERN);
+            }
+            default -> {
+                p.post(b-2,1,20,6,TIMBER);p.put(b-2,2,20,GOLD);
+                p.across(b-2,6,20,b+1,TIMBER);
+                p.across(b-1,5,20,b,silk);
+                p.across(b-1,4,20,b,silk);
+                p.lamp(b+1,5,20,2,false);
+                p.put(b,1,20,BARREL);
+                p.put(b+1,1,20,BARREL);
+                p.put(b,2,20,silk);
+            }
+        }
     }
 
     private static void sign(Stonework a,WallCourt q,Block shade,Block silk){
         int rise=switch(q.use()){
             case ORCHARD,STABLE -> 14;
             case STAIRS,INFIRMARY -> 17;
+            case BOWYER,ARMORER -> 18;
             default -> 15;
         };
         boolean fair=q.use()==WallCourt.Use.ORCHARD || q.use()==WallCourt.Use.MESS;
@@ -93,6 +171,10 @@ final class VergeStalls {
         // Amber, brass and enamel on both faces. The open centres
         // frame the next station from the saddle.
         Block[] ink={GOLD,BRASS,LIT,WHITE,TEAL,COPPER,CONCRETE.red(),NIGHT,CONCRETE.lime(),MINT};
+        if(q.use()==WallCourt.Use.STABLE){
+            a.across(-3,y+1,0,3,BEAM);
+            for(int s:SIDES)a.put(3*s,y,0,IRON_CHAIN);
+        }
         switch(q.use()){
             case STAIRS -> a.panel(-4,y,0,ink,
                 "   101   ",
@@ -104,16 +186,18 @@ final class VergeStalls {
                 "   050   ",
                 "    1    ");
             case STABLE -> a.panel(-4,y,0,ink,
-                " 0277720 ",
-                " 73   37 ",
+                " 00   00 ",
                 " 72   27 ",
                 " 73   37 ",
+                " 70   07 ",
                 " 7733377 ",
                 "  77277  ");
             case ARMORER -> a.panel(-4,y,0,ink,
                 "    0    ",
                 "    5    ",
-                "  00100  ",
+                "    7    ",
+                " 0011100 ",
+                " 1 323 1 ",
                 "   323   ",
                 "   323   ",
                 "   323   ",
@@ -127,13 +211,15 @@ final class VergeStalls {
                 "  65556  ",
                 "   666   ");
             case BOWYER -> a.panel(-4,y,0,ink,
-                "   000   ",
-                "  01 10  ",
-                " 01   10 ",
-                "10     01",
-                "022222220",
-                "  44 44  ",
-                "   444   ");
+                "   00    ",
+                "   710   ",
+                "   7110  ",
+                "44 7  13 ",
+                " 42222223",
+                "44 7  13 ",
+                "   7110  ",
+                "   710   ",
+                "   00    ");
             case ORCHARD -> a.panel(-4,y,0,ink,
                 "  884    ",
                 "   4408  ",

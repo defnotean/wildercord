@@ -171,6 +171,7 @@ public final class OathholdLaw {
         HotRolls.init();
         CourtRoll.init();
         WatchLights.init();
+        LongRound.init();
 		Nosebag.init();
 		HighLetters.init();
 		SupperBook.init();

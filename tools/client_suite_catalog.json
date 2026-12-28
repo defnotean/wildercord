@@ -1331,6 +1331,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SchoolPledgeWalkTest"]
   },
+  "long-round": {
+    "description": "Carry a four-arch parcel on foot, hear the reply, deliver to each sign and keep the seven lessons after reloading.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LongRoundTest"]
+  },
   "other-half": {
     "description": "Watch the west barracks change shifts, share a bunk, match six canal logs to their tellers and row a lighted boat.",
     "purpose": "area",
