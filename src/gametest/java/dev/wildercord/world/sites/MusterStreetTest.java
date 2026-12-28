@@ -179,7 +179,7 @@ public final class MusterStreetTest extends CrewWalkTest {
         street("muster",84,-12,190,102,true);
         time(3102);
         view("west",146,2.62,34,113,3,34);
-        loaded(136,1,34);
+        loaded(136,0,34);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,180);
         server(this::census);
         parade();

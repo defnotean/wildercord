@@ -30,18 +30,25 @@ final class MusterStalls {
         if(age<0 || age>700 || mc.getCameraEntity()!=p)return;
         var eye=ctx.levelState().cameraRenderState.pos;
         var stack=ctx.poseStack();
+        var play=Playbill.watching(p);
+        var desk=play==null?null:play.origin().offset(Outfit.WAKE.desk());
+        boolean atDesk=desk!=null && desk.closerToCenterThan(p.position(),6);
+        // Lift the model out of its cradle on the outbound journey.
+        double x=atDesk?desk.getX()+.5-2.139/16-p.getX():0;
+        double y=atDesk?desk.getY()+1.013+4.314/16-p.getY():0;
+        double z=atDesk?desk.getZ()+.5-p.getZ():0;
         stack.pushPose();
         stack.translate(p.getX()-eye.x,p.getY()-eye.y,p.getZ()-eye.z);
         double bearing=-toRadians(p.getYRot());
         ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(mat),(pose,out)->{
             var d=new FairPaint(pose,out);
             d.stallLight(true);
-            passage(d,age,bearing);
+            passage(d,age,bearing,atDesk,x,y,z);
         });
         stack.popPose();
     }
-    static void passage(FairPaint d,double age,double bearing){
-        double f=clamp(age/84.,0.,1.),u=f*f*(3-2*f);
+    static void passage(FairPaint d,double age,double bearing,boolean out,double x0,double y0,double z0){
+        double f=out?clamp((age-21)/63.,0.,1.):clamp(age/84.,0.,1.),u=f*f*(3-2*f);
         double bow=PI*u;
         // A small brass tender runs the length of its own wake. The
         // water crests light up one after another as the launch draws near.
@@ -54,11 +61,18 @@ final class MusterStalls {
             d.box(0,0,0,.154,.021,.031,c);
             d.pop();
         }
-        d.push(1.59-3.18*u,.163+.054*sin(age*.183),1.74-.498*sin(bow))
-            .yaw(PI-.464*cos(bow)).lean(.079*sin(.17*age)).tip(.054*cos(.164*age))
-            .scale(.031*clamp(.08+age/10,0.,1.));
-        tender(d,2,age);
         d.pop();
+        double across=1.59-3.18*u,forward=1.74-.498*sin(bow);
+        double tx=cos(bearing)*across+sin(bearing)*forward;
+        double tz=cos(bearing)*forward-sin(bearing)*across;
+        double ty=1.2+.054*sin(age*.183);
+        double v=out?min(1,age/21.):1;
+        v=v*v*(3-2*v);
+        double turn=IEEEremainder(bearing+PI-.464*cos(bow)-.11,2*PI);
+        d.push(x0+(tx-x0)*v,y0+(ty-y0)*v+.421*sin(PI*v),z0+(tz-z0)*v)
+            .yaw(.11+turn*v).lean(.079*sin(.17*age)).tip(.054*cos(.164*age))
+            .scale(out?.0625-.0315*v:.031*clamp(.08+age/10,0.,1.));
+        tender(d,2,age);
         d.pop();
     }
     static void submit(LevelRenderContext ctx,Minecraft mc,BlockPos city,Identifier mat){
@@ -79,17 +93,19 @@ final class MusterStalls {
             double t=l.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             boolean night=Playbill.night(l.getOverworldClockTime());
             int lod=dist<18*18?2:dist<38*38?1:0;
+            boolean away=g==Outfit.WAKE && ReedPassage.launched(mc.player)>=0 &&
+                pos.closerToCenterThan(mc.player.position(),6);
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
             ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(mat),(pose,out)->{
                 var d=new FairPaint(pose,out);
                 d.stallLight(night);
-                pitch(d,g,t,lod);
+                pitch(d,g,t,lod,away);
             });
             stack.popPose();
         }
     }
-    static void pitch(FairPaint d,Outfit g,double t,int lod){
+    static void pitch(FairPaint d,Outfit g,double t,int lod,boolean away){
         double height=g==Outfit.WAKE?5.631:g==Outfit.ROSE?5.483:6.212;
         for(int s:SIDE){
             // A hanging twist of striped bunting bridges the two corner posts.
@@ -144,6 +160,7 @@ final class MusterStalls {
         for(int s:SIDE)d.box(0,.369,s*5.797,42.381,.179,.621,g.light);
         switch(g){
             case WAKE -> {
+                if(away)break;
                 d.push(-2.139,4.314,0).yaw(.11).lean(.039*sin(.117*t));
                 tender(d,lod,t);
                 d.pop();

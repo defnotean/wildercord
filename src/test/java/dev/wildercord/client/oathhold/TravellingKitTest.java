@@ -38,11 +38,11 @@ class TravellingKitTest {
         var d=new FairPaint(new PoseStack().last(),v,false);
         var start=d.pos(.7,2,3);
         var positions=new HashSet<Long>();
-        for(double t:new double[]{.1,18,39,84,102,526}){
+        for(boolean out:new boolean[]{true,false})for(double t:new double[]{.1,18,39,84,102,526}){
             v.vertices=0;v.point=0;
-            MusterStalls.passage(d,t,.873);
+            MusterStalls.passage(d,t,.873,out,.472,1.39,3.587);
             assertEquals(start,d.pos(.7,2,3));
-            assertTrue(positions.add(v.point));
+            if(t<84 || out)assertTrue(positions.add(v.point));
             assertTrue(v.vertices>480 && v.vertices<5800 && v.vertices%4==0);
         }
     }
@@ -56,7 +56,7 @@ class TravellingKitTest {
             var poses=new HashSet<Long>();
             for(double t:new double[]{7.707,27.86,73.6,115.131}){
                 v.point=0;v.pigment=0;v.vertices=0;
-                MusterStalls.pitch(d,g,t,lod);
+                MusterStalls.pitch(d,g,t,lod,false);
                 assertEquals(start,d.pos(.7,2,3));
                 assertEquals(0,v.vertices%4);
                 assertTrue(poses.add(v.point));
