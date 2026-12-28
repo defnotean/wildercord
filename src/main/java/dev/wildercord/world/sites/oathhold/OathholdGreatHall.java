@@ -54,6 +54,7 @@ public final class OathholdGreatHall {
         galleries(p);
         highTable(p);
         AudienceHall.court(p);
+        SwallowWall.build(p);
     }
 
     private static void paving(Stonework p){

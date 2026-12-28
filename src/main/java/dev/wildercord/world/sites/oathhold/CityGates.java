@@ -429,8 +429,14 @@ final class CityGates {
         for(int s:SIDES){
             if(high)for(int i=1;i<=15;i++){
                 p.post(8*s,0,-i,i+1,ASHLAR);
-                p.put(8*s,i+2,-i,BOND);
-                if(i%4==2)p.put(8*s,i+3,-i,LANTERN);
+                int x=8*s;
+                p.put(x,i+1,-i,i%4==2?CHISELED_QUARTZ_BLOCK:WHITE);
+                p.put(x,i+2,-i,i%4==2?GOLD:i%2==0?TEAL:MINT);
+                if(i%4==2){
+                    p.put(x,i+3,-i,LIT);
+                    p.put(x,i+4,-i,CUT_COPPER.waxed().oxidized());
+                    p.put(x,i+5,-i,LANTERN);
+                }
             }
             int x=s*12;
             p.box(x-5,1,0,x+5,1,2,POLISHED_ANDESITE);

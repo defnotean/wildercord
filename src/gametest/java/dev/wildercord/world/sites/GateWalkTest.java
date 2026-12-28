@@ -137,6 +137,7 @@ public final class GateWalkTest extends FleetWalk {
         int xx=outer && face.getAxis()==Direction.Axis.X?60:72;
         int zz=outer && face.getAxis()==Direction.Axis.Z?60:72;
         place(name,x0-xx,z0-zz,x0+xx,z0+zz,this::draw);
+        if(!outer && face==Direction.NORTH)server(()->OathholdLaw.registerCityNow(level,0,169,0));
         server(this::walk);
         look("wide",8,21,69,0,25,0);
         loaded(x(-17,2),2,z(-17,2));
@@ -165,7 +166,25 @@ public final class GateWalkTest extends FleetWalk {
         }else{
             look("seal",1,34,36,0,32,0);
             if(!outer && face==Direction.NORTH){
+                client.waitFor(mc->Playbill.watching(mc.player)!=null,150);
+                server(()->{
+                    check(at(0,SwallowWall.SUN,SwallowWall.WALL).is(OCHRE_FROGLIGHT),"missing sun");
+                    for(int x=-13;x<=13;x++)for(int h=1;h<=3;h++)
+                        check(at(x,16+h,-206).isAir(),"north promenade "+x);
+                    for(int x=-34;x<=34;x++){
+                        path.steps(x,16,-207);
+                        path.steps(x,16,-208);
+                        if(Math.abs(x)<24)path.steps(x,16,-206);
+                    }
+                });
                 look("steps",0,4,4,0,16,-17);
+                look("mosaic",0,8,-4,0,22,-20);
+                look("sun",1,18,-9,0,22,-20);
+                look("feather",10,18,-15,6,22,-20);
+                look("lantern",-8,11,-9,2,23,-20);
+                time(18010);
+                look("silver",0,13,-8,0,22,-20);
+                time(2370);
                 look("rise",3,20,-17,1,11,16);
             }
         }
