@@ -20,6 +20,9 @@ RELICS = set(armory_art.SPECIAL) | {
 
 
 def icon(name, phase):
+    if name.endswith('_dumpling'):
+        import pleated
+        return pleated.BUNS[name][1]()
     if name.startswith('street_meal_'):
         import school_meals
         return school_meals.COOKS[name][1]()

@@ -1511,6 +1511,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FirstTasteTest"]
   },
+  "kitchen-lesson": {
+    "description": "Learn three folds under the octopus and sign with a double seam.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.KitchenLessonTest"]
+  },
+  "kitchen-reply": {
+    "description": "Start with the fish sellers and sign the second batch with three dimples.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.KitchenReplyTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

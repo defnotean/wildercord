@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.wildercord.world.sites.oathhold.Teahouse;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import java.util.HashSet;
+import dev.wildercord.cooking.Fold;
+import dev.wildercord.world.sites.oathhold.FoldBook;
 import dev.wildercord.world.sites.oathhold.BootCat;
 
 class RedOctopusTest {
@@ -44,6 +46,42 @@ class RedOctopusTest {
 
 
 
+    @Test void eachPressChangesTheMealAndTheCounterStaysInsideTheStall(){
+        var finished=new HashSet<Long>();
+        int max=0;
+        for(var f:Fold.ALL){
+            var b=FoldBook.BLANK.learn(f).lay(f);
+            var dough=new HashSet<Long>();
+            for(int i=0;i<=f.length();i++){
+                var ink=new Count();
+                var d=new FairPaint(new PoseStack().last(),ink,true);
+                d.preserveFaces();
+                var initial=d.pos(.812,1.013,.111);
+                JuneBoard.shape(d,f,i,0);
+                assertEquals(initial,d.pos(.812,1.013,.111));
+                assertTrue(dough.add(ink.point),"unchanged "+f+" at "+i);
+                for(int mark=0;mark<=2;mark++){
+                    ink.vertices=0;ink.point=0;
+                    JuneBoard.shape(d,f,i,mark);
+                    if(i==f.length())assertTrue(finished.add(ink.point));
+                    assertEquals(initial,d.pos(.812,1.013,.111));
+                }
+                assertTrue(ink.maxX<.334 && ink.maxY<.462 && ink.minY>-.053);
+                b=b.press(b.next(),1000,true);
+            }
+            assertTrue(b.basket() && b.readyAt()>0);
+            for(double t=999;t<1077;t+=.75){
+                var sink=new Count();
+                var p=new FairPaint(new PoseStack().last(),sink,true);
+                p.preserveFaces();
+                JuneBoard.place(p,b,t);
+                assertTrue(sink.maxX<2.87 && sink.minY>2.6 && sink.maxY<4.727 && sink.maxZ<.83 && sink.minZ>-.79);
+                max=Math.max(max,sink.vertices);
+            }
+        }
+        assertEquals(9,finished.size());
+        assertTrue(max<6600,"serving "+max);
+    }
     @Test void aCatCanReachBothEndsOfTheLane(){
         var old=BootCat.at(-.5);
         double gap=4,travel=0;
@@ -90,6 +128,27 @@ class RedOctopusTest {
             assertTrue(ink.maxX<5.5 && ink.minY>=2 && ink.maxY<7 && ink.minZ>=0 && ink.maxZ<.49);
         }
     }
+    @Test void visibleFacesAboveTheBenchAndClearanceAtTheHandoff(){
+        for(int id:new int[]{1,2,5,6,11,12}){
+            var f=Teahouse.get(id);
+            double minEye=4,maxLean=-10;
+            for(int n=0;n<8;n+=7)for(int tick=0;tick<368;tick++){
+                float size=CityDress.height(f.post().archetype(),n<<10);
+                var pose=LampHands.at(f,tick,0,size,true,0,0,false,1);
+                var neck=pose.spine().transform(new org.joml.Vector3f(0,11.85F,0));
+                neck.add(0,11.4F+pose.lift(),0);
+                var eye=pose.gaze().transform(new org.joml.Vector3f(0,4,-4.3F)).add(neck);
+                minEye=Math.min(minEye,eye.y*size/16);
+                for(int s:new int[]{-1,1}){
+                    var front=pose.gaze().transform(new org.joml.Vector3f(s*4.8F,8.3F,-5)).add(neck);
+                    maxLean=Math.max(maxLean,-front.z*size/16);
+                }
+            }
+            System.out.println("LADLES "+id+" lowest eye "+minEye+" forward "+maxLean);
+            if(id<11)assertTrue(minEye>1.303);
+            else assertTrue(maxLean<.669);
+        }
+    }
     @Test void bothPairsOfHandsMeetTheSameCup(){
         var runner=Teahouse.get(11);var guest=Teahouse.get(12);
         for(int t=1;t<=368;t++){
@@ -103,7 +162,11 @@ class RedOctopusTest {
                 var take=b.hand(-s).mul(sb/16);
                 assertEquals(-give.x,take.x,.012);
                 assertEquals(give.y,take.y,.012);
-                assertEquals(-1.406,give.z+take.z,.012);
+                assertEquals(-1.406,give.z+take.z-2*2.757/16,.012);
+                // Knuckles stay a full third of a block apart. The
+                // cup and both sets of handles coincide at the hand-off.
+                assertEquals(-8.491/16,give.z,.005);
+                assertEquals(-8.491/16,take.z,.005);
             }
         }
     }

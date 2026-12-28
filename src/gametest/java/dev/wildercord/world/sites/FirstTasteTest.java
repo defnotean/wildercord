@@ -12,6 +12,7 @@ public final class FirstTasteTest extends EightLadlesTest {
     @Override protected void record(){
         ready();
         time(12962);
+        client.waitFor(mc->BootCat.age(mc.level.getGameTime())<9,BootCat.PERIOD+97);
         roll("shell",241,(j,t)->{
             double u=.5-.5*cos(PI*j/240);
             double v=.5-.5*cos(PI*u*u);
@@ -27,8 +28,8 @@ public final class FirstTasteTest extends EightLadlesTest {
         roll("spoon",177,(j,t)->{
             double u=.5-.5*cos(PI*j/176);
             double n=sin(PI*j/176);
-            angle(t,510.74+1.879*n,3.563-.196*n,-29.953-1.723*u,
-                514.173,3.252+.052*n,-30.939);
+            angle(t,510.74+1.098*n,3.761-.212*n,-30.164-1.461*u,
+                514.127,3.268+.052*n,-30.939);
             if(poe.bowl(t,true)==poe.bowl(t-1,true))return;
             var people=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(512,170,-33,516,175,-28));
             var a=people.stream().filter(m->m.atSteamer()==poe).findFirst().orElseThrow();
@@ -38,5 +39,15 @@ public final class FirstTasteTest extends EightLadlesTest {
             System.out.println("LADLES cup "+j+" mender "+fen.bowl(t,true)+" gap "+a.distanceTo(b));
         });
         check(given==1 && returned==1,"one taste and one return");
+        client.waitFor(mc->{
+            long now=mc.level.getGameTime()%354;
+            return now>44 && now<52;
+        },401);
+        roll("wool",245,(j,t)->{
+            double u=.5-.5*cos(PI*j/244);
+            double n=sin(PI*j/244);
+            angle(t,531.292+3.113*n,4.118+.164*n,-31.951-.926*(1-2*u),
+                539,4.48-.208*n,-32.011);
+        });
     }
 }

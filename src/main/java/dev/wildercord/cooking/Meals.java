@@ -103,6 +103,7 @@ public final class Meals {
 
 	public static void init() {
 		CampPotBlock.init();
+		Pleats.init();
 	}
 
 	public static Holder<MobEffect> effect(String id) {

@@ -71,6 +71,7 @@ final class SteamerLane {
             });
             stack.popPose();
         }
+        var order=dev.wildercord.world.sites.oathhold.TouchKitchen.order(mc.player);
         for(int i=0;i<19;i++){
             boolean seat=i>=12,pot=i>=8 && i<12,over=i<5;
             int x=i==0?COOK:i<5?line(i-1):i==5?509:i==6?520:i==7?527:pot?FLOWERS[i-8]:SEATS[i-12];
@@ -99,6 +100,7 @@ final class SteamerLane {
             ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(mat),(pose,out)->{
                 var d=new FairPaint(pose,out,true);
                 d.preserveFaces();show(d,index,t,k);
+                if(index==5 && k>0)JuneBoard.place(d,order,t);
             });
             stack.popPose();
         }

@@ -129,6 +129,7 @@ public record LunchVoices(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public Component place(){return Component.literal("Eight Ladles   ·   "+actor.atSteamer().part().title);}
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
     @Override public Page page(int n,VisitorBook b){return scene(actor.atSteamer(),n,b);}
+    @Override public Page page(ServerPlayer p,int n,VisitorBook b){return Fingers.talk(p,actor,n,b);}
     public static String call(Teahouse f,double t){
         var l=PEOPLE[f.id()-1];
         return ((long)Math.floor(f.beats(t)/368)&1)==0?l.a:l.b;

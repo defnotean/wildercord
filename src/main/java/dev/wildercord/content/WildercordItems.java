@@ -90,7 +90,8 @@ public final class WildercordItems {
 				CourtGlazes.ALL.forEach(output::accept);
 				output.accept(dev.wildercord.cooking.Meals.CAMP_POT);
 				dev.wildercord.cooking.Meals.MEALS.values().forEach(output::accept);
-			dev.wildercord.cooking.Meals.STREET.values().forEach(output::accept);
+				dev.wildercord.cooking.Meals.STREET.values().forEach(output::accept);
+				dev.wildercord.cooking.Pleats.ALL.values().forEach(output::accept);
 				output.accept(dev.wildercord.cooking.Meals.WAYFARER_SAFFRON);
 				output.accept(KEEPERS_HOURGLASS);output.accept(LIVING_SEEDPOD);output.accept(SKY_FEATHER);
 				Reagents.all().forEach(output::accept);

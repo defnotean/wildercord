@@ -24,18 +24,18 @@ final class KitchenHands {
         if(f.id()>=11 && ready==0)return work*(f.id()==11?.106:.171+.097*cos(t*.125));
         double a=f.action(t);
         return work*switch(f.part()){
-            case ROLL->.429+.176*a;
-            case FOLD->.292+.168*a;
+            case ROLL->.096+.112*a;
+            case FOLD->.086+.108*a;
             case SKIPPER->.177-.266*a;
             case GUEST->.127+.192*a;
-            case TEA->.211+.224*a;
-            case SPICE->.224+.182*a;
+            case TEA->.061+.136*a;
+            case SPICE->.066+.116*a;
             case LUTE->.152+.048*a;
             case BEAT->.116+.131*a;
-            case COD->.421-.332*a;
-            case SELL->.342-.21*a;
-            case TASTE->.103+.574*f.pass(t);
-            case LIGHT->.141+.537*f.pass(t)-.238*a;
+            case COD->.186-.152*a;
+            case SELL->.175-.18*a;
+            case TASTE->.049+.192*f.pass(t)-.151*span(f.local(t),.481,.532,.561,.622);
+            case LIGHT->.093+.166*f.pass(t)-.134*a;
         }-.091*work*f.hear(t)*(1-f.pass(t));
     }
     static Quaternionf spine(LampHands h,Teahouse f){
@@ -55,9 +55,11 @@ final class KitchenHands {
     static double gaze(LampHands h,Teahouse f){
         if(f.id()==12 && h.settlement()==0)return -.121;
         return f.hear(h.t())*.152+switch(f.part()){
-            case ROLL,FOLD->-.463+.149*f.action(h.t());
+            case ROLL,FOLD->-.167+.071*f.action(h.t());
             case LUTE->.18*h.breath();
-            case GUEST,SKIPPER,LIGHT->-.281+.463*f.action(h.t());
+            case GUEST,SKIPPER->-.281+.463*f.action(h.t());
+            case LIGHT->.017+.128*f.action(h.t());
+            case TASTE->-.013+.076*h.breath();
             case BEAT->.114+.094*f.action(h.t());
             case COD,SPICE->-.263+.257*f.action(h.t());
             default->-.156+.084*h.breath();
@@ -68,9 +70,9 @@ final class KitchenHands {
         double x=4.19*s,y=16.281+h.lift()+.21*w,z=-6.61;
         switch(f.part()){
             case ROLL->{
-                x=s*5.337+.344*sin(4*PI*u);y=18.71/h.size();z=(-9.753-2.058*v)/h.size();
+                x=s*5.337+.344*sin(4*PI*u);y=19.51/h.size();z=(-7.84-1.687*v)/h.size();
             }
-            case FOLD->{x=s*(1.211+1.253*v);y+=2.219-.411*v;z-=2.821+.381*w;}
+            case FOLD->{x=s*(1.612+1.057*v);y=19.611/h.size()+.921*v;z-=1.573+.319*w;}
             case SKIPPER->{
                 if(s<0){x=-3.251+1.821*v;y+=2.632+4.172*v;z-=1.339-.536*v;}
                 else{x=4.756;y-=1.286;z-=.744;}
@@ -94,11 +96,15 @@ final class KitchenHands {
             case TASTE,LIGHT->{
                 double pass=h.settlement()==1?f.pass(t):0;
                 double sip=f.id()==12 && h.settlement()==1?v:0;
-                x=s*(3.427-.265*sip);y+=1.684+5.279*sip;z-=1.655-1.646*sip;
-                // Hands travel to the same height and depth at both transfers.
-                x+=pass*(s*3.377/h.size()-x);
-                y+=pass*(17.38/h.size()-y);
-                z+=pass*(-11.248/h.size()-z);
+                double rest=f.id()==11 && h.settlement()==1?span(u,.481,.526,.573,.622):0;
+                x=s*(3.517-.241*sip+1.471*rest);
+                y+=2.358+4.783*sip-4.018*rest;
+                z-=.644-1.219*sip-2.629*rest;
+                // The rim extends past the knuckles. Each person grips
+                // a separate pair of handles on their own side.
+                x+=pass*(s*3.373/h.size()-x);
+                y+=pass*(18.631/h.size()-y);
+                z+=pass*(-8.491/h.size()-z);
             }
         }
         return new Vector3f((float)x,(float)y,(float)z);
@@ -165,7 +171,15 @@ final class KitchenHands {
             }
             case TASTE,LIGHT->{
                 if(f.bowl(t,h.settlement()==1)){
-                    d.push(mid.x,mid.y-1.126/h.size(),mid.z).tip(f.id()==12?.371*v:0).scale(12.585/h.size());
+                    double reach=h.settlement()==1?f.pass(t):0;
+                    d.push(mid.x,mid.y-1.169/h.size(),mid.z-2.757*reach/h.size())
+                        .tip(f.id()==12?.31*v:0).scale(1/h.size());
+                    for(int i:new int[]{-1,1}){
+                        rod(d,GOLD,.584,i*3.374,1.247,-3.072,i*3.374,1.247,3.072);
+                        for(int j:new int[]{-1,1})
+                            rod(d,GOLD,.553,i*3.374,1.247,j*2.573,i*1.762,1.406,j*1.342);
+                    }
+                    d.scale(11.831);
                     BambooWork.bowl(d,INDIGO,t,k,true);d.pop();
                 }else if(f.id()==12 && h.settlement()==0){
                     d.push(a.x,a.y+2.416,a.z).scale(5.031);
