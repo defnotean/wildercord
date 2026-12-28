@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  * different waters, then go back to the cook for the missing verse. */
 public final class MoonThief {
     private MoonThief(){}
-    private static final int FINCH=1,PEACH=2,FAVOUR=4,SUNG=8,HOME=16;
+    private static final int FINCH=1,PEACH=2,FAVOUR=4,IVY=8,HOME=16,HETTIE=32;
     private static final int TOUR=4;
     static final int LOCK=22;
     private static final Chart NEW=new Chart(0,List.of());
@@ -45,7 +45,9 @@ public final class MoonThief {
         public boolean heard(int s){return (flags&(s<0?FINCH:PEACH))!=0;}
         public boolean both(){return (flags&3)==3;}
         public boolean ready(){return both() && waters.size()==TOUR;}
-        public boolean sung(){return (flags&SUNG)!=0;}
+        public boolean sung(){return (flags&(IVY|HETTIE))!=0;}
+        public boolean part(int side){return (flags&(side<0?IVY:HETTIE))!=0;}
+        public boolean duet(){return part(1) && part(-1);}
         public boolean active(){return both() && (flags&HOME)==0;}
         public int side(){return (flags&FAVOUR)==0?-1:1;}
         public int bonus(){return active()?3+waters.size()+(sung()?1:0):0;}
@@ -67,11 +69,11 @@ public final class MoonThief {
             sea.add(water);
             return new Chart(flags,sea);
         }
-        Chart finish(){return ready() && !sung()?new Chart(flags|SUNG,waters):this;}
+        Chart sing(int s){return ready() && !part(s)?new Chart(flags|(s<0?IVY:HETTIE),waters):this;}
     }
     private static final class Data{
         static final Codec<Chart> SAVE=RecordCodecBuilder.create(i->i.group(
-            Codec.intRange(0,31).fieldOf("song").forGetter(Chart::flags),
+            Codec.intRange(0,63).fieldOf("song").forGetter(Chart::flags),
             Identifier.CODEC.listOf(0,TOUR).fieldOf("waters").forGetter(Chart::waters)
         ).apply(i,Chart::new));
         static final AttachmentType<Chart> LOG=AttachmentRegistry.create(Wildercord.id("moon_carp"),
@@ -199,7 +201,8 @@ public final class MoonThief {
         if(!a.both())return "Find the two cups at the east fountain. "+help(a.heard(-1)?1:-1);
         if(!a.active())return "The little moon is home. Call it back with /adventurer koi show.";
         String boost="   ·   +"+a.bonus()+" points toward a tangled rune in open Overworld water, before the cap and loot settings.";
-        if(a.sung())return name(a.side())+" stole the moon"+boost;
+        if(a.sung() && !a.duet())return "Take the tune across the fountain to "+(a.part(-1)?"Hettie.":"Ivy.")+boost;
+        if(a.duet())return name(a.side())+" stole the moon"+boost;
         return (a.ready()?"Sing to either cook at the east fountain.":"Get a bite in four Overworld biomes. "+a.waters.size()+"/4")+boost;
     }
     static boolean sing(ServerPlayer p,OathholdCitizen actor){
@@ -211,8 +214,13 @@ public final class MoonThief {
         var post=f.post();
         if(h==null || !actor.workplace().equals(h.offset(post.lx(),post.ly(),post.lz())) ||
             !actor.workplace().closerToCenterThan(actor.position(),6))return false;
+        Chart b=a.sing(f.side());
+        if(a!=b)p.setAttached(Data.LOG,b);
+        if(a!=b && b.duet()){
+            bell(p,1.37F);
+            say(p,"Two cooks in a cup   ·   There’s a little sister by the float. See if you can spot her next time you cast.");
+        }
         if(!a.sung()){
-            p.setAttached(Data.LOG,a.finish());
             bell(p,1.76F);
             p.giveExperiencePoints(180);
             say(p,"The last verse   ·   180 XP   ·   Your carp wears a gold crown. Eight points toward a tangled rune.");
@@ -229,7 +237,7 @@ public final class MoonThief {
         say(p,"The Moon Thief   ·   "+advice(a));
         if(a.both()){
             if(!a.waters.isEmpty())say(p,"Waters   ·   "+String.join(", ",a.waters.stream().map(id->id.getPath().replace('_',' ')).toList()));
-            say(p,"/adventurer koi hide lets your companion rest. The rune bonus sleeps too.");
+            if(a.active())say(p,"/adventurer koi hide lets your companion rest. The rune bonus sleeps too.");
         }
         BlockPos h=WingForge.city(p);
         if(h!=null)for(int s:new int[]{-1,1})say(p,name(s)+"   ·   "+MoonScale.cup(s).offset(h).toShortString());

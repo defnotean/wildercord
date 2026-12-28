@@ -177,4 +177,39 @@ final class StreetGuide {
             name.isEmpty()?"Make a friend at school. Speak at 8 affinity to leave an address. Crouch and touch this stone with an empty hand to fly.":
             paper+" for "+name+". Crouch and touch the east inlay with an empty hand to fly. Stand still for takeoff.",lit);
     }
+
+    // Two cups, four distinct bites, one song. Either cook can finish it.
+    static int carp(MoonThief.Chart book){
+        return (book.heard(-1)?1:0)|(book.heard(1)?2:0)|(book.part(-1)?4:0)|(book.part(1)?256:0)|
+            (book.side()>0?8:0)|(book.active()?16:0)|(book.waters().size()<<5);
+    }
+    private static int waters(int n){return Math.min(4,n>>>5&7);}
+    static int scales(int n){return Integer.bitCount(n&263)+waters(n);}
+    static int nextCup(int n){
+        if((n&1)==0)return 0;
+        if((n&2)==0)return 1;
+        if(waters(n)<4)return 2;
+        if((n&260)==0)return (n&8)==0?3:4;
+        if((n&260)!=260)return (n&4)==0?3:4;
+        return (n&8)==0?1:0;
+    }
+    static Stop pool(int i,int n){
+        boolean both=(n&3)==3,done=(n&(i==3?4:256))!=0;
+        if(i<=1){
+            int s=i==0?-1:1;
+            return new Stop(MoonScale.cup(s),MoonThief.name(s),both?
+                "Touch the copper cup with an empty hand to pick this ending. The little moon follows your rod. Choose again at either pond.":
+                "Empty hand on the copper cup by the gold tile. Crouch on the gold and follow the white fish with your eyes until she sings.",(n&1<<i)!=0);
+        }
+        var person=Fishmonger.get(i==2?3:i==3?1:9);
+        var post=person.post();
+        var place=new BlockPos(post.lx(),post.ly(),post.lz());
+        if(i==2)return new Stop(place,"Four waters",both && (n&16)==0?
+            "Your companion is resting. Use /adventurer koi show to wake it. The fish remembers every water.":
+            "Bo Wren keeps the pond. Take your carp out of town for a bite in four different Overworld biomes. Any open water. "+waters(n)+"/4. Use /adventurer koi.",waters(n)==4);
+        return new Stop(place,person.name(),done?
+            (n&260)==260?"The sisters saved you a seat. Cast your rod in open water to see both fish.":"Take the song to the other sister across the fountain. Your carp wears a crown.":
+            (n&260)!=0?"Finish the song here. The sisters have been waiting for a reason to talk since the night the ship went down.":
+            "After the four waters, hum the tune to either cook. Both sisters worked aboard the same ship the night the moon went missing.",done);
+    }
 }

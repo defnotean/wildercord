@@ -78,6 +78,12 @@ final class KoiPool {
             d.push(0,0,r).yaw(a.side()*PI*.5).tip(-a.side()*.179*cos(2*phase)).scale(.943+.089*a.waters().size());
             MoonCarp.model(d,a.side(),0,t,2,a.waters().size(),a.sung());
             d.pop();
+            if(a.duet()){
+                d.push(0,0,0).yaw(-a.side()*(2.783+.37*cos(phase)));
+                d.push(0,.01+.044*cos(4*phase),r*.806).yaw(a.side()*PI*.5).tip(.23*sin(3*phase)).scale(.831);
+                MoonCarp.model(d,-a.side(),0,t+19.811,2,0,false);
+                d.pop();d.pop();
+            }
             for(int i=0;i<a.waters().size();i++){
                 d.push(0,0,0).yaw(-a.side()*(1.327+.278*i));
                 glint(d,0,.142+.044*sin(i+phase*2),r,.115-i*.014,i%2==0?LIGHT:JADE);

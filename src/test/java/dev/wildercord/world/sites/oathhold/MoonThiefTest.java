@@ -105,7 +105,7 @@ class MoonThiefTest {
             assertEquals(3,b.bonus());
             assertTrue(b.both());
             assertEquals(-s,b.side());
-            assertSame(b,b.finish());
+            assertSame(b,b.sing(s));
             for(String biome:new String[]{"ocean","river","swamp","forest"}){
                 var id=Identifier.parse(biome);
                 var saved=b.rest(true);
@@ -116,8 +116,14 @@ class MoonThiefTest {
                 assertEquals(3+b.waters().size(),b.bonus());
             }
             assertSame(b,b.visit(Identifier.parse("beach")));
-            var c=b.finish();
-            assertSame(c,c.finish());
+            var c=b.sing(s);
+            assertSame(c,c.sing(s));
+            assertTrue(c.part(s));
+            assertFalse(c.part(-s));
+            assertFalse(c.duet());
+            assertTrue(c.sing(-s).duet());
+            assertEquals(8,c.sing(-s).bonus());
+            assertEquals(c.sing(-s),b.sing(-s).sing(s));
             assertTrue(c.ready() && c.sung());
             assertEquals(c,c.rest(true).rest(false));
             assertEquals(8,c.choose(s).bonus());

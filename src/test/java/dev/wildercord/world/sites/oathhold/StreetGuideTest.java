@@ -88,6 +88,31 @@ class StreetGuideTest {
         assertEquals("3 / 3",FEATHER.tally(n));
     }
 
+    @Test void theChartFollowsBothHalvesOfTheSong(){
+        for(int s:new int[]{-1,1}){
+            var m=MoonThief.read(null);
+            var pin=new MarinerChart.Pin(KOI,-1);
+            assertEquals(MoonScale.cup(-1),pin.place(0).local());
+            assertEquals(MoonScale.cup(-s),pin.place(StreetGuide.carp(m.learn(s))).local());
+            m=m.learn(-s).learn(s);
+            for(int i=0;i<4;i++){
+                assertEquals(2,pin.index(StreetGuide.carp(m)));
+                assertEquals((i+2)+" / 8",KOI.tally(StreetGuide.carp(m)));
+                m=m.visit(net.minecraft.resources.Identifier.parse("water"+i));
+            }
+            int ink=StreetGuide.carp(m);
+            assertEquals(s>0?4:3,pin.index(ink));
+            assertEquals("6 / 8",KOI.tally(ink));
+            int once=StreetGuide.carp(m.sing(s));
+            assertEquals(s<0?4:3,pin.index(once));
+            assertEquals("7 / 8",KOI.tally(once));
+            int done=StreetGuide.carp(m.sing(s).sing(-s));
+            for(int i=0;i<KOI.size;i++)assertTrue(KOI.stop(i,done).done());
+            assertEquals("8 / 8",KOI.tally(done));
+            assertEquals(MoonScale.cup(-s),pin.place(done).local());
+        }
+    }
+
     @Test void evenTheLongestHintsStayWithinThePrintedCard(){
         for(var r:STREET)for(int i=0;i<r.size;i++){
             for(int n=0;n<=255;n++)for(int high=0;high<4;high++){

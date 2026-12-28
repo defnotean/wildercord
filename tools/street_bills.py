@@ -318,7 +318,181 @@ def crane(a):
         a.dot(x,y,PETAL)
 
 
-SCENES = [(brass,MULBERRY,DUSK),(guild,NIGHT,SEA),(lion,PINE,GREEN),(crane,'#023f35',PINE)]
+def little_moon(a):
+    # The current curls twice. Four different white caps break over it.
+    marine='#0b49a0'
+    mist='#81cbff'
+    ink='#035589'
+    milk='#ffe1b9'
+    tide=[(28,15),(21,14),(15,18),(11,24),(10,30),(12,36),
+          (16,40),(24,44),(35,45),(42,43),(46,39)]
+    a.line(SEA,tide,5)
+    a.line(marine,tide,3)
+    a.line(SKY,tide)
+    a.line(mist,[(12,28),(13,34),(16,37),(23,42),(28,43)])
+    a.line(WHITE,[(10,31),(11,35),(14,39),(16,40)])
+    for x,y,g in ((9,22,1),(9,30,1),(15,17,1),(20,13,1),(46,29,-1),(16,42,1),(46,40,-1)):
+        path=[(x,y+2),(x+g,y),(x+3*g,y-2),(x+5*g,y-2),(x+6*g,y-1),(x+6*g,y+1),(x+5*g,y+1)]
+        if y==13:
+            path=path[1:]
+        a.line(ink,[(u,v+2) for u,v in path],3)
+        a.line(mist,[(u,v+1) for u,v in path],2)
+        a.line(WHITE,path)
+        a.dot(x+2*g,y-2,WHITE)
+        a.dot(x+4*g,y-3,WHITE)
+    a.glitter(42,14,1,HONEY)
+    for x,y in ((11,15),(40,24),(46,34),(36,28),(28,40),(25,16),(17,25)):
+        a.dot(x,y,WHITE)
+    # Ivory rays start on the two lobes of the forked tail.
+    a.panel(milk,[(26,21),(32,17),(33,14),(31,9),(35,10),(38,14),
+        (38,18),(41,19),(45,17),(42,22),(38,24),(34,24),(29,22)],WHITE)
+    for path in [
+        [(27,21),(33,17),(34,14),(33,10)],
+        [(28,21),(35,17),(36,14),(35,12)],
+        [(29,21),(36,19),(40,20),(43,19)],
+        [(29,21),(36,21),(41,21)],
+        [(29,22),(33,23),(38,23)]
+    ]:
+        a.line(BRASS,path)
+    a.line(WHITE,[(27,20),(32,16),(33,13),(31,9)])
+    a.line(WHITE,[(36,18),(39,19),(43,18)])
+    a.line(WHITE,[(32,21),(38,22),(40,22)])
+    # Side fins behind the curve of the back.
+    for x,y in ((23,33),(18,26),(30,27),(25,36)):
+        a.panel(IVORY,[(x,y),(x-4,y-1),(x-7,y-4),(x-6,y),(x-3,y+2),(x+1,y+2)],WHITE)
+        a.line(BRASS,[(x,y+1),(x-4,y),(x-5,y-1)])
+    a.panel(milk,[(30,31),(30,26),(29,24),(34,27),(35,32)],WHITE)
+    a.line(GOLD,[(31,27),(33,30),(33,32)])
+    a.panel(milk,[(31,37),(26,40),(22,39),(19,37),(24,37),(25,35)],WHITE)
+    a.line(BRASS,[(22,38),(26,39),(30,37)])
+    # One continuous white belly and a broken run of red scales.
+    a.panel(WHITE,[(30,21),(23,20),(19,23),(18,27),(19,31),(23,35),(30,38),
+                   (35,39),(38,37),(38,34),(33,31),(29,28),(25,27),(24,24),(29,23)])
+    a.panel(milk,[(19,25),(20,30),(24,34),(31,37),(28,37),(22,34),(19,30)])
+    a.panel(VERMILION,[(29,21),(24,20),(20,23),(20,28),(23,32),(30,36),
+                       (33,33),(31,30),(27,29),(24,26),(24,24),(29,22)])
+    for x,y in ((27,21),(24,22),(22,24),(22,27),(25,29),(24,31),(27,33),(29,31)):
+        a.line(EMBER,[(x+1,y-1),(x,y-1),(x-1,y),(x,y+1)])
+        a.line(HONEY,[(x+1,y-1),(x,y-1),(x-1,y),(x,y+1),(x+1,y+1)])
+        a.dot(x+1,y,CORAL)
+    a.line(IVORY,[(27,21),(28,22)])
+    # A split lip, chin and two hairlines.
+    a.oval(35,35,5,4,milk,WHITE)
+    a.panel(CORAL,[(30,33),(32,30),(36,31),(39,33),(39,36),(36,35),(33,34),(31,36)])
+    a.line(VERMILION,[(32,33),(35,32),(37,33)],2)
+    a.line(HONEY,[(31,33),(32,31),(35,31)])
+    a.line(WHITE,[(33,38),(36,38),(38,37),(40,37),(41,38),(40,38)])
+    a.line(IVORY,[(40,36),(42,37),(43,39),(42,40)])
+    a.line(milk,[(37,37),(36,40),(34,41)])
+    a.oval(34,35,2,2,IVORY)
+    a.oval(34,35,1,1,BLACK)
+    a.dot(34,34,WHITE)
+    a.dot(35,36,BRASS)
+    a.line(WHITE,[(23,43),(30,44),(36,44),(39,43)])
+    a.dot(28,41,WHITE)
+
+
+def horse(a):
+    gold='#ffc642'
+    bone='#fff1dc'
+    ochre='#be5736'
+    purple='#462288'
+    cape='#10266c'
+    leather='#5b1431'
+    a.glitter(12,14,1,HONEY)
+    a.glitter(44,18,1,PETAL)
+    a.glitter(43,36,1,IVORY)
+    for x,y in ((14,21),(39,12),(14,27),(44,41),(23,17)):
+        a.line(PETAL,[(x,y),(x+2,y-1)])
+    # The split plume curls in opposite directions at the ends.
+    a.panel(BLUE,[(31,15),(27,12),(20,12),(15,15),(14,19),(16,22),(19,23),
+                  (17,20),(19,18),(19,21),(22,17),(27,16)],PEN)
+    a.line(IRIS,[(16,21),(16,17),(21,14),(29,14)],2)
+    a.line(SKY,[(15,18),(18,15),(24,13)])
+    a.line(cape,[(18,20),(20,16),(26,15)])
+    a.panel(VERMILION,[(31,15),(30,11),(27,8),(21,8),(16,12),(24,11),(28,13)],
+            COAL)
+    a.line(CORAL,[(18,11),(22,9),(27,9),(30,12)])
+    a.line(ROSE,[(25,10),(28,11),(30,14)])
+    a.line(CORAL,[(17,11),(21,9),(26,9),(29,11)])
+    a.line(VERMILION,[(20,11),(24,10),(28,12)])
+    # A cream mane. Locks have staggered crests and ends.
+    a.panel(ochre,[(30,17),(20,21),(13,26),(10,40),(20,36),(32,29)])
+    for x,y,h in ((24,21,6),(19,26,7),(16,31,8),(15,36,5)):
+        a.line(SHADOW,[(x+5,y-2),(x,y),(x-4,y),(x-6,y+2),(x-7,y+h)],3)
+        a.line(bone,[(x+6,y-3),(x+1,y-1),(x-4,y),(x-6,y+2),(x-7,y+h-1)],2)
+        a.line(SILVER,[(x+3,y),(x,y+2),(x-4,y+3),(x-5,y+h)])
+        a.line(IVORY,[(x+1,y),(x-3,y+2),(x-6,y+h)])
+    # Checked cloth follows the neck. The rider's colours repeat below.
+    a.panel(cape,[(29,20),(33,24),(38,46),(27,48),(11,46),(9,42),(19,35)],RIND)
+    for x,y in ((25,27),(18,35),(29,36),(12,41),(22,42),(33,42)):
+        a.panel(VERMILION,[(x,y),(x+5,y+1),(x+4,min(46,y+6)),(x-2,min(46,y+5))],COAL)
+        a.line(CORAL,[(x,y+1),(x+3,y+2)])
+    a.line(BLUE,[(13,41),(17,41),(17,43),(15,45)])
+    a.line(purple,[(23,31),(19,36),(16,41)])
+    a.line(BLUE,[(30,30),(32,34),(34,40)])
+    # Two partial reins, still visible underneath the nose.
+    for path in ([(24,30),(37,35),(41,34)],[(11,39),(21,34),(35,39),(41,34)]):
+        a.line(leather,path,3)
+        a.line(BRASS,path,2)
+        a.line(IVORY,path)
+    for x,y in ((23,34),(28,36),(34,38),(39,37)):
+        a.line(BRASS,[(x,y),(x-1,y+5),(x+1,y+5),(x,y)],2)
+        a.line(IVORY,[(x,y+2),(x,y+5)])
+        a.dot(x,y,WHITE)
+    # Jaw, ears and pale nose under a blue chamfron.
+    a.panel(bone,[(27,22),(29,17),(34,13),(34,17),(38,14),(38,19),(42,23),
+        (46,30),(45,34),(42,35),(39,33),(37,29),(32,28),(29,25)],PEN)
+    a.line(SHADOW,[(31,24),(34,28),(38,29),(41,33)])
+    a.line(BRASS,[(30,19),(33,15),(33,18)])
+    a.line(SILVER,[(36,18),(38,16),(37,19)])
+    a.panel(IRIS,[(25,26),(29,18),(37,17),(40,21),(43,25),(45,28),
+        (40,31),(39,28),(34,26),(31,23),(29,28)],PEN)
+    a.line(NIGHT,[(27,25),(30,20),(34,19),(38,19),(42,24),(44,28)],2)
+    a.line(IVORY,[(26,24),(30,18),(37,17),(40,21),(45,28)])
+    a.line(gold,[(41,29),(38,26),(34,25),(31,22),(28,28)])
+    a.line(WHITE,[(34,20),(38,20),(41,24)])
+    a.oval(36,22,2,2,bone)
+    a.oval(36,22,1,1,BLACK)
+    a.dot(36,21,WHITE)
+    a.line(IVORY,[(34,21),(36,20),(39,23)])
+    a.dot(40,25,GOLD)
+    a.line(PEN,[(39,30),(41,28),(46,28)],3)
+    a.line(gold,[(39,30),(42,28),(45,28)])
+    a.oval(43,32,2,2,bone)
+    a.line(EMBER,[(43,31),(44,32)])
+    a.dot(43,32,PEN)
+    a.oval(38,31,2,2,gold)
+    a.oval(38,31,1,1,leather)
+    a.line(gold,[(27,22),(37,30)])
+    a.oval(29,22,4,4,PEN)
+    a.oval(29,22,3,3,gold)
+    a.oval(29,22,2,2,CHIP)
+    for j in range(6):
+        a.dot(29+2*cos(j*pi/3),22+2*sin(j*pi/3),IVORY)
+    a.dot(29,22,HONEY)
+    a.line(GOLD,[(29,18),(29,14),(32,14)])
+    a.dot(30,15,WHITE)
+    # Two ears above the brow and the line of the lower eyelid.
+    a.panel(bone,[(31,17),(34,13),(34,16)],IVORY)
+    a.line(ochre,[(32,17),(33,15)])
+    a.line(bone,[(36,16),(38,14),(38,17)])
+    a.dot(37,16,BRASS)
+    a.line(SHADOW,[(35,23),(37,23)])
+    a.dot(36,23,PEN)
+    a.dot(37,22,PEN)
+    a.line(SILVER,[(18,28),(14,31),(11,37)])
+    a.line(WHITE,[(18,26),(13,30),(10,36)])
+    a.line(BRASS,[(34,39),(35,44)])
+    a.line(gold,[(33,23),(34,25),(38,27)])
+    a.line(IVORY,[(10,44),(13,47),(23,47)])
+    for x,y in ((13,25),(43,20),(41,44)):
+        a.line(ROSE,[(x-1,y+1),(x+1,y-1)])
+        a.dot(x+1,y-1,PETAL)
+
+
+SCENES = [(brass,MULBERRY,DUSK),(guild,NIGHT,SEA),(lion,PINE,GREEN),(crane,'#023f35',PINE),
+          (little_moon,'#022c30','#10425c'),(horse,'#40091e','#610d2b')]
 
 
 def miniature(a,i):
@@ -364,6 +538,30 @@ def miniature(a,i):
         p.oval(22,25,3,2,ORANGE)
         p.line(IVORY,[(20,25),(21,24),(22,25),(23,24),(24,25)])
         p.line(WHITE,[(22,25),(22,27)])
+    if i==4:
+        p.line(WHITE,[(12,16),(13,20),(16,22),(20,24)])
+        p.line(IVORY,[(17,13),(20,12),(21,9),(20,6)])
+        p.line(WHITE,[(19,13),(24,14),(27,13)])
+        p.line(BRASS,[(22,15),(25,15)])
+        p.line(WHITE,[(20,24),(23,24),(25,23),(26,24)])
+        p.oval(22,22,1,1,IVORY)
+        p.dot(22,22,BLACK)
+        p.dot(22,21,CORAL)
+        p.line(HONEY,[(18,19),(16,19),(16,20),(17,21)])
+        p.line(WHITE,[(7,17),(8,15),(10,15),(11,16)])
+    if i==5:
+        p.line(SKY,[(10,12),(12,10),(18,9)])
+        p.line(CORAL,[(13,7),(17,6),(19,8)])
+        p.line(IVORY,[(9,18),(12,16),(16,15)])
+        p.line(IVORY,[(6,25),(11,22),(17,15)])
+        p.line(HONEY,[(19,12),(24,11),(28,17)])
+        p.line(HONEY,[(9,26),(14,22),(23,25),(26,21)])
+        p.line(HONEY,[(15,19),(24,22)])
+        p.oval(23,14,1,1,WHITE)
+        p.dot(23,14,BLACK)
+        p.line(WHITE,[(26,20),(28,19),(29,21)])
+        p.dot(28,20,PEN)
+        stud(p,18,14,2)
     stud(p,18,32,1,True)
     return p.im
 

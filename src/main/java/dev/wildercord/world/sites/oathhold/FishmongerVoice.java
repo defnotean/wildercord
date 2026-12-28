@@ -76,8 +76,17 @@ public record FishmongerVoice(OathholdCitizen actor) implements FolkTalk.Speaker
     @Override public Page page(int n,VisitorBook b){return scene(actor.pond(),n,MoonThief.read(null),false);}
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
         var f=actor.pond();
+        var before=MoonThief.read(p);
         if(n==VERSE && MoonThief.sing(p,actor)){
             boolean ivy=f.side()<0;
+            if(before.duet())return next(ivy?
+                "Hettie took the last chair. Come along. We can get three on a bench if we all breathe in.":
+                "I used to save the cherry off the top of a bun for Ivy. Turns out she hates cherries. All those years!",3);
+            if(before.part(f.side()))return next(ivy?
+                "‘The tide took the lamp and my sister took me.’ Try Hettie at the other pool. She'll remember the rest.":
+                "‘Two cooks in a cup on a great dark sea.’ I'd know Ivy's part anywhere. Will you ask her to sing it?",2);
+            if(ivy && before.sung())return next("‘The tide took the lamp and my sister took me.’ Ivy drops her spoon. ‘She's coming? Quick. Bring another chair.’",3);
+            if(!ivy && !before.sung())return next("‘Two cooks in a cup on a great dark sea.’ Hettie wipes her hands. ‘Will you take that to Ivy? Tell her I'm coming over.’",3);
             return next(ivy?
                 "‘The tide took the lamp and my sister took me.’ Ivy stops. ‘Try the second part with Hettie. Tell her I've still got room at my table.’":
                 "‘Two cooks in a cup on a great dark sea.’ Hettie looks across the pool. ‘I know who taught you the first part. Save me a seat.’",3);
@@ -88,7 +97,7 @@ public record FishmongerVoice(OathholdCitizen actor) implements FolkTalk.Speaker
         boolean cook=f.job()==Fishmonger.Job.COOK;
         if(n==STORY)return next(TALE[f.id()-1],1);
         if(n==HOW)return next(MoonThief.advice(chart),1);
-        if(n==TRIP && chart.both())return next(chart.sung()?
+        if(n==TRIP && chart.both())return next(chart.duet()?
             "I could hear the sisters all the way up here. I haven't heard them take a harmony together since the boat went down.":
             "The fish keeps a scale from each water. When you have four, hum the tune to Ivy or Hettie. Their stalls are on the west side.",2);
         if(n==WHO)return next(f.side()<0?
@@ -99,10 +108,10 @@ public record FishmongerVoice(OathholdCitizen actor) implements FolkTalk.Speaker
         choices.add(ask("Who stole the moon?",WHO));
         choices.add(ask(chart.both()?"What's my fish learned?":"Show me the trick.",HOW));
         if(chart.both()){
-            if(cook && chart.ready())choices.add(ask(chart.sung()?"Sing the other part.":"Hum the four waters.",VERSE));
+            if(cook && chart.ready())choices.add(ask(chart.duet()?"Stay for supper.":chart.part(f.side())?"Sing it again.":chart.sung()?"Sing the other part.":"Hum the four waters.",VERSE));
             else choices.add(ask("What about the sisters?",TRIP));
         }
-        String title=met && chart.both()?(chart.sung()?"Take a chair. The sisters are singing tonight.":
+        String title=met && chart.both()?(chart.duet()?"Take a chair. The sisters are singing tonight.":
             chart.side()==f.side()?"You know our side of the song!":"You went for their ending, did you? I can win you back.") : GREET[f.id()-1];
         return new Page(Component.literal(title),choices,chart.both()?2:0);
     }

@@ -180,7 +180,7 @@ public final class MirrorPoolTest extends CrewWalkTest {
             int x=pier.getX(),y=pier.getY(),z=pier.getZ();
             String cmd="fillbiome "+(x-21)+" "+(y-8)+" "+(z-9)+" "+(x+3)+" "+(y+6)+" "+(z+9)+" "+water;
             s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(),cmd);
-            check(user().onGround() && user().getMainHandItem().is(Items.FISHING_ROD),"pier");
+            check(user().onGround() && user().getMainHandItem().is(Items.FISHING_ROD),"pier "+user().position()+" ground="+user().onGround()+" held="+user().getMainHandItem());
         });
         client.runOnClient(mc->{mc.player.setYRot(90);mc.player.setXRot(22);});
         client.waitTicks(4);
@@ -248,16 +248,23 @@ public final class MirrorPoolTest extends CrewWalkTest {
         loaded(268,1,-44);
         world.getServer().waitFor(s->body(1)!=null,339);
         talk(1,"chair",3);
-        server(()->check(user().totalExperience==xp+180 && MoonThief.read(user()).bonus()==8,"only one last verse"));
+        server(()->check(user().totalExperience==xp+180 && MoonThief.read(user()).duet() && MoonThief.read(user()).bonus()==8,"only one last verse"));
         view("last",911,4,-198,906,0,-198);
         loaded(pier.getX(),0,pier.getZ());
         server(()->{
-            var p=user();p.setGameMode(GameType.SURVIVAL);
+            var p=user();
+            // The conversation selected slot eight on the server.
+            // The client may already show zero and send no change.
+            check(p.getInventory().getItem(0).is(Items.FISHING_ROD),"rod missing from pack");
+            p.getInventory().setSelectedSlot(0);
+            p.setGameMode(GameType.SURVIVAL);
             p.teleportTo(level,pier.getX()+.5,pier.getY()+1.003,pier.getZ()+.5,Set.of(),90,22,false);
             p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
         });
         client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(0));
-        client.waitTicks(22);
+        client.waitTicks(14);
+        world.getServer().waitFor(s->user().onGround() && user().getMainHandItem().is(Items.FISHING_ROD),70);
+        client.waitFor(mc->MoonThief.read(mc.player).duet(),100);
         bite("ocean",4,true);
         server(()->user().setGameMode(GameType.SPECTATOR));
         view("again",268,4.693,-49,268,3.787,-39);
@@ -270,7 +277,7 @@ public final class MirrorPoolTest extends CrewWalkTest {
             host.runOnServer(s->level=s.overworld());
             host.waitFor(s->body(1)!=null,415);
             host.runOnServer(s->{
-                check(MoonThief.read(user()).bonus()==8 && MoonThief.read(user()).side()==1,"song reset");
+                check(MoonThief.read(user()).duet() && MoonThief.read(user()).bonus()==8 && MoonThief.read(user()).side()==1,"song reset");
                 check(body(1).pond()==Fishmonger.get(1),"no more cook");
                 System.out.println("KOI two pools, two answers, four different bites, both cooks and a crown across restart");
             });
