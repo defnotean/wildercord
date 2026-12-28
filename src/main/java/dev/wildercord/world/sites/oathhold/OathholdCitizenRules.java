@@ -159,6 +159,8 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+        var pond=Fishmonger.at(lx,ly,lz,archetype);
+        if(pond!=null)return new Identity(pond.name()+" — "+pond.job().title,pond.name(),pond.job().title,archetype,skinTone);
         var glass=ShoreFolk.at(lx,ly,lz,archetype);
         if(glass!=null)return new Identity(glass.name()+" — "+glass.office().title,glass.name(),glass.office().title,archetype,skinTone);
         var rig=FogHand.at(lx,ly,lz,archetype);

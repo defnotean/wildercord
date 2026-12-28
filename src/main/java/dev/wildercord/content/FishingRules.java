@@ -54,7 +54,7 @@ public final class FishingRules {
 	public static final int LEY_CHANCE = 5;
 	/** In a thunderstorm, with its rain (or snow) falling on the bobber. */
 	public static final int THUNDER_CHANCE = 5;
-	/** The most all three add up to, out of 100, before the rune loot multiplier. */
+	/** The most all four effects add up to, out of 100, before the rune loot multiplier. */
 	public static final int MAGIC_MOST = 20;
 
 	/**
@@ -62,7 +62,14 @@ public final class FishingRules {
 	 * bobber added up (never past {@link #MAGIC_MOST} in 100), times the server's rune loot multiplier.
 	 */
 	public static double magicWatersChance(boolean storm, boolean ley, boolean thunder, double multiplier) {
-		int sum = (storm ? STORM_CHANCE : 0) + (ley ? LEY_CHANCE : 0) + (thunder ? THUNDER_CHANCE : 0);
+		return magicWatersChance(storm, ley, thunder, 0, multiplier);
+	}
+
+	/** A singing carp adds three points, one per distinct water and one for its last verse.
+	 * The same environmental cap and the server's rune settings apply. */
+	public static double magicWatersChance(boolean storm, boolean ley, boolean thunder, int carp, double multiplier) {
+		int sum = (storm ? STORM_CHANCE : 0) + (ley ? LEY_CHANCE : 0) + (thunder ? THUNDER_CHANCE : 0)
+			+ Math.clamp(carp, 0, 8);
 		double chance = Math.min(sum, MAGIC_MOST) * Math.max(0, multiplier) / 100.0;
 		return Math.max(0, Math.min(1, chance));
 	}

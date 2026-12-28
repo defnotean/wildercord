@@ -64,6 +64,23 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var pond=entity.pond();
+        if(pond!=null){
+            double t=entity.level().getGameTime()+(double)partial;
+            float w=(float)pond.call(t);
+            if(w<=.06 || !entity.lighting() || !inEarshot(entity))return;
+            int reply=pond.id()+switch(pond.job()){
+                case COOK,SONG,ANGLER,BIRD->4;
+                default->-4;
+            };
+            if(entity.level().getEntitiesOfClass(OathholdCitizen.class,entity.getBoundingBox().inflate(5),
+                e->e.pond()!=null && e.pond().id()==reply && e.lighting() && e.isAlive() &&
+                !e.isInvisible() && e.hasLineOfSight(entity)).isEmpty())return;
+            float alpha=w*Math.clamp((10-(float)Math.sqrt(state.distanceToCameraSq))*.526F,0,1);
+            state.setData(REMARK,new Voice(Component.literal(dev.wildercord.world.sites.oathhold.FishmongerVoice.call(pond)),
+                2.478F+(1-w)*.123F,alpha));
+            return;
+        }
         var glass=entity.glass();
         if(glass!=null){
             double t=entity.level().getGameTime()+(double)partial;

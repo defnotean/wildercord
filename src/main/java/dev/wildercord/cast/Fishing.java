@@ -55,7 +55,8 @@ public final class Fishing {
 		if (!(bobber instanceof FishingHook hook) || !hook.isOpenWaterFishing()) {
 			return 0;
 		}
-		return FishingRules.magicWatersChance(underStorm(level, origin), nearLey(level, origin), inThunder(level, origin), multiplier);
+		return FishingRules.magicWatersChance(underStorm(level, origin), nearLey(level, origin), inThunder(level, origin),
+			dev.wildercord.world.sites.oathhold.MoonThief.bonus(hook), multiplier);
 	}
 
 	/**

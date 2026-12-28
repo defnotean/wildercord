@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "moon-thief": {
+    "description": "Two copper ponds, a moving silver tail, open-water casts in four biomes, two cooks and a saved companion.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MirrorPoolTest"]
+  },
   "fog-line": {
     "description": "Both harbour winches, six private knot stations, hauling crews, a return swim under the harbour and a restart.",
     "purpose": "area",

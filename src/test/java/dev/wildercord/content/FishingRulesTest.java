@@ -60,6 +60,16 @@ class FishingRulesTest {
 	}
 
 	@Test
+	void aLittleMoonUsesTheSameCapAndRuneSetting() {
+		assertEquals(.03, FishingRules.magicWatersChance(false, false, false, 3, 1), 1e-9);
+		assertEquals(.13, FishingRules.magicWatersChance(false, true, false, 8, 1), 1e-9);
+		assertEquals(.1, FishingRules.magicWatersChance(true, true, false, 8, .5), 1e-9);
+		assertEquals(0, FishingRules.magicWatersChance(true, true, true, 8, 0), 1e-9);
+		assertEquals(.08, FishingRules.magicWatersChance(false, false, false, Integer.MAX_VALUE, 1), 1e-9);
+		assertEquals(0, FishingRules.magicWatersChance(false, false, false, -1, 1), 1e-9);
+	}
+
+	@Test
 	void magicWatersFollowTheRuneLootMultiplier() {
 		assertEquals(0, FishingRules.magicWatersChance(true, true, true, 0), 1e-9, "a multiplier of 0 turns it off");
 		assertEquals(0.06, FishingRules.magicWatersChance(true, false, false, 0.5), 1e-9);
