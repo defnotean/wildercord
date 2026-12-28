@@ -62,6 +62,39 @@ final class GuildLettersTest {
         assertEquals(GuildLetters.EMPTY,new GuildLetters(List.of(-1,1024,GuildSquare.ALL.getFirst().number())));
     }
 
+    @Test void neighboursTradeTurnsAndChangeTheSubject(){
+        var news=new HashSet<String>();
+        for(var f:GuildHand.ALL){
+            int s=f.side()<0?1:0;
+            var replies=new HashSet<String>();
+            for(int r=12;r<46;r++){
+                double t=(r+(f.bench()?.39:f.duty()%2==0?.333:.45))*f.period()-f.square().number()*97-s*143;
+                var line=BenchVoices.line(f,t);
+                assertNotNull(line);
+                assertTrue(line.alpha()>.998 && line.words().length()<=30);
+                assertNull(BenchVoices.line(f,t+.42*f.period()));
+                for(int a=0;a<6;a++){
+                    var k=f.peer(a);
+                    if(k!=f && k.side()==f.side())assertNull(BenchVoices.line(k,t));
+                    assertEquals(f.bench()!=k.bench() && f.side()==k.side(),BenchVoices.partners(f,k));
+                }
+                replies.add(line.words());
+                news.add(line.words());
+            }
+            assertTrue(replies.size()>=16);
+        }
+        assertTrue(news.size()>=134);
+        for(var f:GateCrew.ALL){
+            double t=(12+(f.id()%2==1?.517:.589))*f.period()-139*((f.id()-1)/2);
+            var line=BenchVoices.line(f,t);
+            assertNotNull(line);
+            assertNull(BenchVoices.line(f.mate(),t));
+            assertTrue(BenchVoices.partners(f,f.mate()));
+            assertNotEquals(line.words(),BenchVoices.line(f,t+f.period()).words());
+            for(var a:GuildHand.ALL)assertFalse(BenchVoices.partners(f,a));
+        }
+    }
+
     @Test void everyOptionFitsOnTheCard(){
         for(var f:GuildHand.ALL){
             var a=GuildLetters.EMPTY.visit(f.peer(1),3);

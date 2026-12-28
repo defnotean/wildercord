@@ -1,5 +1,6 @@
 package dev.wildercord.world.sites;
 
+import dev.wildercord.world.sites.oathhold.ButtonFolk;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.OathholdInnerCore;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation;
@@ -27,8 +28,16 @@ public final class MerchantWalkTest extends OathholdWalk {
             far=Math.max(far,path.steps(x,0,z));
             n++;
         }
-        check(n==16+24,"market households and wing makers "+n);
-        int live=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-123,0,42),pos(-35,7,154))).size();
+        check(n==16+24+2,"market households, wing makers and Ribbon Square pair "+n);
+        var near=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-123,0,42),pos(-35,7,154)));
+        for(var job:new ButtonFolk.Job[]{ButtonFolk.Job.SASH,ButtonFolk.Job.HARVEST}){
+            int x=job==ButtonFolk.Job.SASH?-69:-67;
+            var worker=ButtonFolk.ALL.stream().filter(f->f.job()==job && f.post().lx()==x && f.post().lz()==148)
+                .findFirst().orElseThrow();
+            check(near.stream().filter(p->p.buttonMaker()==worker && p.getName().getString().equals(worker.name()))
+                .count()==1,"missing or duplicate "+worker.name());
+        }
+        int live=near.size();
         check(live>=n,"resident count "+live);
         for(int x=-116;x<=-52;x++)for(int z:new int[]{58,74}){
             for(int y=1;y<=3;y++)check(at(x,y,z).isAir(),"cart lane "+x+","+y+","+z);

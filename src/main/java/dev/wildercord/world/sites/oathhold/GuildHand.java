@@ -12,7 +12,7 @@ import static java.lang.Math.*;
 /** Six people share a workshop. The two outside benches have new
  * hands. The two shopkeepers, watch and sweep keep their workplaces,
  * appearance and services. Saved older streets keep their old rounds. */
-public record GuildHand(int id,GuildSquare square,int duty,PlannedSpawn post) implements Procession {
+public record GuildHand(int id,GuildSquare square,int duty,PlannedSpawn post) implements BenchWork {
     public static final int PAIR=2,CREW=6;
     public static final List<GuildHand> ALL=roll();
     private static List<GuildHand> roll(){
@@ -63,7 +63,9 @@ public record GuildHand(int id,GuildSquare square,int duty,PlannedSpawn post) im
         }
         return null;
     }
-    public boolean bench(){return duty<PAIR;}
+    @Override public GuildSquare.Trade craft(){return square.trade();}
+    @Override public int trim(){return square.trim();}
+    @Override public int rhythm(){return square.number();}
     public boolean clerk(){return duty==2||duty==3;}
     public int side(){return duty==0||clerk()?1:-1;}
     public GuildHand peer(int k){return assigned(square,k);}
@@ -135,8 +137,8 @@ public record GuildHand(int id,GuildSquare square,int duty,PlannedSpawn post) im
             double home=span(t,.0,.087,.13,.26);
             double x=2*home+4.937*left+7.75*copper;
             double listen=span(t,.281,.307,.485,.536);
-            double turn=span(t,.678,.704,.763,.812);
-            double yaw=post.yaw()+178*listen+34*home+59*turn;
+            double turn=span(t,.756,.789,.828,.883);
+            double yaw=post.yaw()+178*listen+14*home+37*turn;
             double work=span(t,.0,.031,.136,.157)+span(t,.625,.651,.781,.792);
             return new Step(-s*x,s*(.686*work-.346*listen),(float)yaw,work);
         }

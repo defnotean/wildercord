@@ -47,7 +47,7 @@ public final class CraftMarketTest extends OathholdWalk {
                     }
                 }
             });
-            view("face",x+7,20.25,z+22,x,13,z);
+            view("face",x+9,22.18,z+28,x,14.46,z);
             view("ground",x-5,3.62,z+13,x,9,z+1);
             view("back",x-15,25,z-22,x,12,z);
             System.out.println("GUILD SQUARE "+a+" open");

@@ -3,6 +3,8 @@ package dev.wildercord.client.oathhold;
 import dev.wildercord.Wildercord;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.world.sites.oathhold.BenchWork;
+import dev.wildercord.world.sites.oathhold.BenchVoices;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.WindowTalk;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -55,9 +57,23 @@ public class OathholdCitizenRenderer
 		state.skinTone = entity.skinTone();
 		state.waveTick = entity.waveTick();
 
+        if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        if(entity.lighting() && entity.procession() instanceof BenchWork f){
+            if(Minecraft.getInstance().gui.screen()!=null)return;
+            var words=BenchVoices.line(f,entity.level().getGameTime()+(double)partial);
+            if(words==null)return;
+            int r=words.radius();
+            var near=entity.getBoundingBox().inflate(r,1,r);
+            if(entity.level().getEntitiesOfClass(OathholdCitizen.class,near,p->p!=entity && p.lighting()
+                    && p.isAlive() && !p.isInvisible() && entity.distanceToSqr(p)<=r*r
+                    && BenchVoices.partners(f,p.procession())).isEmpty())return;
+            float w=words.alpha();
+            float alpha=w*Math.clamp((11-(float)Math.sqrt(state.distanceToCameraSq))*.48F,0,1);
+            state.setData(REMARK,new Voice(Component.literal(words.words()),2.52F+(1-w)*.109F,alpha));
+            return;
+        }
         long cue=entity.walkAbout();
-        if(LaneTrip.act(cue)!=LaneTrip.Act.CHAT || state.isInvisible || state.distanceToCameraSq>121
-                || Minecraft.getInstance().gui.hud.isHidden())return;
+        if(LaneTrip.act(cue)!=LaneTrip.Act.CHAT)return;
         int tick=(int)(entity.level().getGameTime()-LaneTrip.begin(cue));
         String line=WindowTalk.words(cue,tick);
         if(line.isBlank())return;

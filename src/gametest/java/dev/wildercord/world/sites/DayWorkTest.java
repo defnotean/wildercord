@@ -34,7 +34,7 @@ public final class DayWorkTest extends CrewWalkTest {
         int x=a.x(),z=a.z();
         street("work"+a.number(),x-24,z-24,x+23,z+23);
         loaded(x,1,z+20);
-        view("road",x+9,5.17,z+18.3,x,4,z+10);
+        view("road",x+1,5.363,z+20.67,x,4,z+10);
         server(()->{
             var set=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(x-21,168,z-21,x+22,179,z+22),
                 c->c.guildHand()!=null && c.guildHand().square()==a);
@@ -71,12 +71,18 @@ public final class DayWorkTest extends CrewWalkTest {
             });
             if(!together && (flags&1)!=0){
                 together=true;
-                view("news",x-5.69,3.69,z+13.04,x+.23,3.048,z+13.5);
+                boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
+                if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
+                try{
+                    view("news",x-4.13,4.027,z+9.15,x+.12,3.393,z+13.58);
+                }finally{
+                    if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
+                }
             }
             if(!tools && (flags&2)!=0){
                 tools=true;
-                view("hands",x-4.183,3.439,z+18.34,x-2.761,3.048,z+15.69);
-                view("counter",x-1.37,3.849,z+18.393,x-2.77,3.117,z+15.71);
+                view("hands",x-4.153,3.921,z+18.478,x-2.749,3.039,z+15.758);
+                view("counter",x-1.261,4.132,z+18.034,x-2.77,3.249,z+15.88);
             }
             if(together && tools && movers.size()==residents.size())break;
             client.waitTicks(5);

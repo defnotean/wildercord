@@ -646,6 +646,12 @@ public final class OathholdPopulation {
                 }
             }
         }
+        if(minX<=644 && maxX>=624 && minZ<=-223 && maxZ>=-260){
+            for(var craft:GateCrew.ALL){
+                var p=craft.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

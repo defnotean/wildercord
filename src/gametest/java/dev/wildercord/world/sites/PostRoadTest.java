@@ -39,6 +39,10 @@ public final class PostRoadTest implements FabricClientGameTest {
             trip.frame("14_docks",621,60,-285,638,4,-250,12,73);
             trip.walk("15_tide",636,-255,684,4.21,-251);
             trip.walk("16_rope",636,-255,594,4,-243);
+            trip.frame("36_kingfisher",632,20,-277,634,13,-244,11,66);
+            trip.frame("37_mezzanine",634,11.37,-236,634,10.7,-245,10,74);
+            trip.frame("38_scales",634,2.62,-254,634,3.45,-236,10,74);
+            trip.kingfisher();
             trip.frame("17_locks",697,45,-301,624,3,-265,13,78);
             trip.frame("18_green",770,44,-374,824,4,-421,12,74);
             trip.frame("19_ward",-595,49,-357,-541,2,-391,13,75);
@@ -93,6 +97,29 @@ public final class PostRoadTest implements FabricClientGameTest {
                 if(address>1 && !(level.getBlockEntity(base.offset(Ward.numbered(address).at(2,15))) instanceof LecternBlockEntity))
                     throw new AssertionError("no visitor book");
                 System.out.println("POST ROAD found "+found.size()+" at "+Ward.printedName(address));
+            });
+        }
+        void kingfisher(){
+            world.getServer().runOnServer(s->{
+                var level=s.overworld();
+                int x=base.getX(),z=base.getZ();
+                var walk=new CityFootpath(level,base.getY(),x+614,z-260,x+663,z-211)
+                    .from(x+616,0,z-255);
+                int hall=walk.steps(x+658,0,z-254);
+                int loft=walk.steps(x+634,9,z-239);
+                int quay=walk.steps(x+644,1,z-214);
+                var seats=new HashSet<Integer>();
+                for(var c:level.getEntitiesOfClass(OathholdCitizen.class,
+                        new AABB(base.offset(634,4,-242)).inflate(18,12,22))){
+                    var f=c.gateCrew();
+                    if(f==null)continue;
+                    var p=f.post();
+                    walk.steps(x+p.lx(),p.ly()-1,z+p.lz());
+                    if(!seats.add(f.id()) || !c.workplace().equals(base.offset(p.lx(),p.ly(),p.lz())))
+                        throw new AssertionError("gate "+f);
+                }
+                if(seats.size()!=12)throw new AssertionError("crew "+seats);
+                System.out.println("POST ROAD Kingfisher "+seats.size()+" hall "+hall+" loft "+loft+" quay "+quay);
             });
         }
         void sleep(){

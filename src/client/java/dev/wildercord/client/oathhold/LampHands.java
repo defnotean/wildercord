@@ -26,7 +26,7 @@ import dev.wildercord.world.sites.oathhold.RailWatch;
 import dev.wildercord.world.sites.oathhold.RingRunner;
 import dev.wildercord.world.sites.oathhold.ButtonFolk;
 import dev.wildercord.world.sites.oathhold.WardFolk;
-import dev.wildercord.world.sites.oathhold.GuildHand;
+import dev.wildercord.world.sites.oathhold.BenchWork;
 import dev.wildercord.world.sites.oathhold.WashDay;
 import dev.wildercord.world.sites.oathhold.BellCrew;
 import dev.wildercord.world.sites.oathhold.DockHand;
@@ -85,7 +85,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof RingRunner runner)bow=runner.call(t)?-.086:
             duty*(runner.gesture()==CUTTER?.43:.161)*(.69+.31*cos(t*.331+runner.id()));
         if(f instanceof ButtonFolk f2)bow=f2.musician()?.036*sin(t*PI/9):f2.speaking(t)?-.094:duty*(.109+.061*sin(t*.297+f.id()));
-        if(f instanceof GuildHand maker)bow=GuildTools.bow(maker,t,duty);
+        if(f instanceof BenchWork maker)bow=GuildTools.bow(maker,t,duty);
         if(f instanceof WardFolk neighbour)bow=neighbour.talking(t)?-.081:
             duty*(neighbour.job()==WardFolk.Job.TEA?-.11:neighbour.job()==WardFolk.Job.MOP?.234:.071);
         double pace=min(1,speed*1.994);
@@ -104,7 +104,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof GuildHand maker){
+        if(f instanceof BenchWork maker){
             var target=GuildTools.hand(maker,t,s,lead,work,lift,breath);
             var joint=spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
             // Apply the two-bone reach limit before both the tool and
@@ -310,7 +310,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         if(f instanceof RingRunner r && r.call(t))mouth=.21+.114*sin(t*.56);
         if(f instanceof RailWatch w && w.speaking(t))mouth=.14+.115*cos(t*.74);
-        if(f instanceof GuildHand g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
+        if(f instanceof BenchWork g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
         if(f instanceof WardFolk w && w.talking(t))mouth=.096+.091*cos(t*.47+w.id());
         if(f instanceof ButtonFolk g && g.speaking(t))mouth=.148+.102*cos(t*.61);
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
@@ -360,7 +360,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             d.pop();
             return;
         }
-        if(f instanceof GuildHand maker){
+        if(f instanceof BenchWork maker){
             GuildTools.draw(d,maker,hi,lo,middle,t,s,detail,work,lift);
             d.pop();
             return;

@@ -1355,6 +1355,12 @@
     "expectedCount": 2,
     "entries": ["dev.wildercord.world.sites.RoadQuiltTest","dev.wildercord.world.sites.CampFriendsTest"]
   },
+  "kingfisher-gate": {
+    "description": "Walk to Herring Hall, the four counters, both loft stairs and the quay. Hear twelve accounts, collect the soup, reopen the world.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.KingfisherGateTest"]
+  },
   "day-work": {
     "description": "Follow six workshop neighbours through five streets. Give an apprentice advice, hear the news on another street and come back after a reload.",
     "purpose": "area",
