@@ -80,6 +80,18 @@ class QuintainTest {
                 if(dt==0)paints.add(ink.pigment);
                 assertTrue(ink.vertices>1200);
             }
+            long arrival=0;
+            for(int j=-22;j<1;j++){
+                ink.vertices=0;ink.point=0;
+                Quintain.intent(d,n,t+j,j);
+                assertEquals(at,d.pos(.3,.2,.1));
+                if(j>=-19 && j< -5){
+                    if(arrival==0)arrival=ink.point;
+                    assertEquals(arrival,ink.point);
+                    assertTrue(ink.vertices>1024);
+                }
+                if(j>=-3 || j<=-22)assertEquals(0,ink.vertices);
+            }
             for(int i=0;i<29;i++){
                 ink.vertices=0;
                 GuardLight.flash(d,s,i);

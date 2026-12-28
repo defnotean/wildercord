@@ -55,8 +55,28 @@ final class Quintain {
                 show(d,n,t,dt,state,book,dist<21*21?2:dist<37*37?1:0);
                 d.pop();
             });
+            if(playing && state<=LionShield.SET && dt> -22 && dt< -3){
+                c.submitNodeCollector().order(2).submitCustomGeometry(stack,RenderTypes.entityTranslucent(mat),(pose,ink)->{
+                    var d=new FairPaint(pose,ink,true);
+                    d.push(0,0,0).yaw(s<0?PI:0);
+                    intent(d,n,t,dt);
+                    d.pop();
+                });
+            }
             stack.popPose();
         }
+    }
+    // One impression of the actual arrival. The rider comes into it,
+    // even if the visitor keeps looking straight at the lion.
+    static void intent(FairPaint d,int n,double t,double dt){
+        double wake=span(dt,-22,-18,-9,-3);
+        if(wake<=0)return;
+        int opacity=(int)round(43*wake);
+        if(opacity<1)return;
+        glow(d);d.preserveFaces();
+        d.silhouette((opacity<<24)|(n<3?0xffca68:0x55f4fa));
+        cavalcade(d,n,t-dt,0,false,0);
+        d.silhouette(0);
     }
     static void show(FairPaint d,int n,double t,double dt,int status,int book,int k){
         glow(d);d.preserveFaces();
@@ -157,7 +177,8 @@ final class Quintain {
         d.pop();d.pop();
         Vec3 grip=a.wrist(),tip=a.tip();
         // A successful guard knocks the point back after contact.
-        if(wake>0)tip=tip.add(-.551*wake,1.87*wake,-.417*wake);
+        if(wake>0)tip=grip.add(tip.add(-.551*wake,.811*wake,-.417*wake)
+            .subtract(grip).normalize().scale(grip.distanceTo(tip)));
         Vec3 heel=grip.lerp(tip,-.271);
         beam(d,INK,.109,.102,heel.x,heel.y,heel.z,tip.x,tip.y,tip.z);
         Vec3 shaft=tip.subtract(grip);

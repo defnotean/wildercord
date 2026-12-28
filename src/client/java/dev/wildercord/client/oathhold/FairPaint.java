@@ -31,6 +31,16 @@ final class FairPaint {
         for(int i=0;i<8;i++)corners[i]=new Vector3f();
     }
 
+    private int wash;
+    /** Alpha and two end colours for a print in the translucent pass. */
+    void silhouette(int ink){wash=ink;}
+    private int shade(int rgb){
+        if(wash==0)return rgb|0xff000000;
+        int tint=wash&0xffffff;
+        int l=((rgb&255)+((rgb>>8)&255)*2+((rgb>>16)&255))/4;
+        int color=l>122?brighten(tint,Math.min(218,(l-122)*2)):tone(tint,112+l);
+        return (wash&0xff000000)|color;
+    }
     void lit(int value){light=value;}
     void stallLight(boolean evening){
         light=evening?LightCoordsUtil.pack(12,3):LightCoordsUtil.pack(11,15);
@@ -128,7 +138,7 @@ final class FairPaint {
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);
     }
     private void point(Vector3f p,int color){
-        ink.addVertex(pose,p.x,p.y,p.z).setColor(color|0xff000000).setUv(.5F,.5F)
+        ink.addVertex(pose,p.x,p.y,p.z).setColor(shade(color)).setUv(.5F,.5F)
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);
     }
     static int tone(int c,int k){

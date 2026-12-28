@@ -95,8 +95,9 @@ public final class LanceClock {
         var h=ride(s,tick);
         double dip=drop(n,dt),strike=span(dt,-8,0,1,10);
         var wrist=h.local(-.589-.126*dip,1.071-.132*dip,.134+.356*strike-.074*dip);
-        // The head points at the mark on the ground, even when the
-        // visitor has already moved. It travels through and past it.
+        // The lance is rigid. A rider lining up on the move has to
+        // keep turning the wrist into the mark, then lift the point
+        // clear before it sweeps across the escape step.
         var impact=ride(s,tick-dt);
         double advance=station(n)-impact.x-.416;
         double reach=4.07-RADIUS-.715;
@@ -104,7 +105,11 @@ public final class LanceClock {
         double lower=3.163-impact.height-.939;
         var low=new Vec3(run*advance-across*reach,lower,across*advance+run*reach);
         var high=new Vec3(.513*run-.089*across,1,.513*across+.089*run);
-        var vec=high.lerp(low.normalize(),dip).normalize().scale(sqrt(advance*advance+reach*reach+lower*lower));
+        double out=1-span(dt,-6,-.06,0,3.29);
+        var target=new Vec3(station(n),3.163+(dt>0?3.271:1.967)*out,4.07-(dt>0?.553:1.375)*out);
+        double track=span(dt,-18,-8,5,14);
+        var aim=low.normalize().lerp(target.subtract(wrist).normalize(),track).normalize();
+        var vec=high.lerp(aim,dip).normalize().scale(sqrt(advance*advance+reach*reach+lower*lower));
         return new Lance(wrist,wrist.add(vec),dip);
     }
     /** First and last positions of the leather tip and the last palm

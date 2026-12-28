@@ -78,9 +78,10 @@ class SevenListsTest {
                 var actual=LanceClock.place(s,LanceClock.thrust(n,h,0).tip());
                 assertTrue(actual.distanceTo(centre.add(0,1.163,s*.07))<.00001,n+" "+actual);
                 assertTrue(LanceClock.contact(n,h,h,body));
-                for(int dt=-1;dt<=1;dt++){
-                    for(int sign:new int[]{-1,1})assertFalse(LanceClock.contact(n,h+dt,h,body.move(1.48*sign,0,0)));
-                    assertFalse(LanceClock.contact(n,h+dt,h,body.move(0,0,-s*2.8)));
+                for(int dt=-23;dt<=24;dt++){
+                    for(int sign:new int[]{-1,1})if(LanceClock.contact(n,h+dt,h,body.move(1.09*sign,0,0)))
+                        fail(n+" side "+sign+" at "+dt+" "+LanceClock.thrust(n,h+dt,dt).tip());
+                    if(abs(dt)<2)assertFalse(LanceClock.contact(n,h+dt,h,body.move(0,0,-s*2.8)));
                 }
                 var lance=LanceClock.thrust(n,h,0);
                 double length=lance.wrist().distanceTo(lance.tip());

@@ -69,7 +69,7 @@ public final class SevenListsWalkTest extends CrewWalkTest {
         p.getInventory().setSelectedSlot(8);
         var mark=LanceClock.start(n).offset(CITY);
         check(p.getMainHandItem().isEmpty() && p.getOffhandItem().is(Items.SHIELD),"hands");
-        p.teleportTo(level,mark.getX()+.5,mark.getY()+1.003,mark.getZ()+.5,Set.of(),s<0?-31:180,-6,false);
+        p.teleportTo(level,mark.getX()+.5,mark.getY()+1.003,mark.getZ()+.5,Set.of(),s<0?-31:161,-5,false);
         p.resetFallDistance();
         p.setDeltaMovement(Vec3.ZERO);
         check(use(p,mark,Direction.UP).consumesAction(),"lion "+n);
@@ -101,9 +101,13 @@ public final class SevenListsWalkTest extends CrewWalkTest {
         boolean move=n>=3 && good;
         boolean left=n==4;
         if(n<3 && good)lift();
+        if(n==3 && !good)picture("intent_3");
         if(move)client.getInput().holdKey(o->left?o.keyLeft:o.keyRight);
         try{
-            client.waitTicks(8);
+            if(good && !move){
+                picture("intent_"+n);
+                client.waitTicks(4);
+            }else client.waitTicks(8);
             if(n<3)server(()->check(user().isBlocking(),"shield down "+n));
         }finally{
             if(move)client.getInput().releaseKey(o->left?o.keyLeft:o.keyRight);
@@ -124,13 +128,13 @@ public final class SevenListsWalkTest extends CrewWalkTest {
     }
     private void movie(int s){
         int p=LanceClock.period(s);
-        int[] key={s<0?6:14};
+        int key=s<0?6:14;
         Vec3[] last={null};
         double[] walk={0};
         world.getServer().waitFor(a->Math.floorMod(level.getGameTime(),p)>p*.687 &&
             Math.floorMod(level.getGameTime(),p)<p*.733,p+15);
         roll(s<0?"charger":"courser",p,(i,t)->{
-            var body=body(key[0]);
+            var body=body(key);
             if(last[0]!=null)walk[0]+=body.position().distanceTo(last[0]);
             last[0]=body.position();
             double u=i/(p-1.),v=sin(PI*u),corner=cos(2*PI*u);
@@ -216,13 +220,13 @@ public final class SevenListsWalkTest extends CrewWalkTest {
     @Override protected void record(){
         street("lists",-333,-99,-198,99,true);
         time(3348);
-        view("street",-277,7.804,-54.144,-268,4.44,-41);
+        view("street",-274.239,5.616,-50.156,-268,4.44,-41);
         loaded(-268,1,-45);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,236);
         server(()->{people(-1);xp=user().totalExperience;});
         view("red",-268,4.732,-50.846,-268,4.107,-40);
         view("shield",-270.78,3.65,-45.76,-268,4.606,-40.314);
-        view("forge",-280.5,4.137,-46.645,-281,3.432,-40.58);
+        view("forge",-280.916,3.893,-44.204,-281,3.509,-40.58);
         buy();
         pass(0,true);pass(1,true);pass(2,false);pass(2,true);
         server(()->check(user().totalExperience==xp+120,"red"));
@@ -245,6 +249,7 @@ public final class SevenListsWalkTest extends CrewWalkTest {
         client.waitFor(mc->LionShield.forged(LionShield.book(mc.player)),94);
         talk(16,"show",2);
         server(()->check(user().totalExperience==xp+450,"first stamp"));
+        time(3172);
         field(true);
         view("return",-277,3.905,-46,-281,3.171,-41);
         loaded(-268,1,-45);
