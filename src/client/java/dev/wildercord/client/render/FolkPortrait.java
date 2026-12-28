@@ -495,7 +495,11 @@ public final class FolkPortrait {
             float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)
                 || "cast".equals(s.gesture) || "round".equals(s.gesture)?s.yaw:v.bodyRot;
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
-            if("covered".equals(s.kit))dev.wildercord.client.oathhold.Sickroom.submit(v,stack,collector);
+            if("covered".equals(s.kit)){
+                dev.wildercord.client.oathhold.Sickroom.submit(v,stack,collector);
+                // The head rests on a stuffed pillow above the level of the mattress.
+                stack.translate(0,v.scale*1.81F/16,0);
+            }
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
             if("cast".equals(s.gesture) && v.distanceToCameraSq<36*36){

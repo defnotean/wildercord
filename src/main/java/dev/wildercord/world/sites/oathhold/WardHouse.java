@@ -171,12 +171,12 @@ record WardHouse(Ward ward,DyeColor cloth,DyeColor binding,Block wood,Block flow
         p.across(-3,14,17,3,wood);
         p.across(-2,6,14,2,wood);
         p.lamp(0,5,14,1,false);
-        // The corners of the cloth hang at the end of each rail.
+        // Keep the view across the beds clear at standing height.
         for(int u:new int[]{-9,-3,3,9}){
             p.along(u,6,8,12,wood);
             p.put(u,5,11,main);
-            p.put(u,4,11,edge);
-            p.put(u,3,11,GOLD);
+            p.put(u,4,11,(i%3==1?SOUL_LANTERN:LANTERN).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
         }
     }
 }

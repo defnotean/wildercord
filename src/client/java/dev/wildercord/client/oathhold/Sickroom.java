@@ -45,9 +45,10 @@ public final class Sickroom {
         double breath=sin(age*.064)*.155;
         int dark=tone(colour,141),hem=brighten(colour,72);
         int base=fold?0x1e3258:0x33305a;
-        d.box(0,.15,-1.84,14,2.46,9.1,0xc9b89e);
-        d.box(0,1.31,-1.95,13.61,.62,8.36,CREAM);
-        for(int s:BOTH)d.box(6.081*s,1.693,-2,.389,.19,7.85,hem);
+        d.box(0,.82,-1.84,14,3.43,9.1,0xc9b89e);
+        d.box(0,2.51,-1.95,13.61,.95,8.36,CREAM);
+        d.box(0,2.94,-1.98,11.96,.58,7.85,CREAM);
+        for(int s:BOTH)d.box(6.081*s,3.002,-2,.389,.19,7.85,hem);
         // Blanket sides wrap below the bed edge. At the shoulder
         // the top rises with the hand tucked underneath it.
         for(int s:BOTH){
@@ -56,10 +57,10 @@ public final class Sickroom {
             d.box(8.13*s,-1.23,13.12,.44,.163,22.48,GOLD);
             d.box(7.36*s,2.116,13.04,1.897,2.94,22.63,hem);
             d.box(6.185*s,3.186,13.19,1.733,2.22,22.46,colour);
-            d.box(5.22*s,4.15,10.38,1.681,2.01,16.854,hem);
+            d.box(5.22*s,4.15,11.58,1.681,2.01,14.454,hem);
         }
-        d.box(0,1.83,13.24,13.79,5.58,22.16,colour);
-        d.box(0,3.18,11.14,11.16,4.49,18.325,base);
+        d.box(0,1.53,13.61,13.79,5.08,21.42,colour);
+        d.box(0,3.18,12.44,11.16,4.49,15.725,base);
         d.box(0,.622,24.251,16.22,4.82,.46,dark);
         d.box(0,-1.312,24.316,16.235,.423,.47,GOLD);
         d.box(0,3.26,22.465,13.271,1.806,3.344,hem);
@@ -71,10 +72,11 @@ public final class Sickroom {
         }
         // Top fold, contrasting piping and a different stitched picture per patient.
         d.push(0,breath,0);
-        d.box(0,4.029,4.81,13.718,3.76,5.557,colour);
-        d.box(0,5.341,2.95,13.891,1.848,2.21,CREAM);
-        d.box(0,5.871,5.33,13.618,.67,.51,hem);
-        d.box(0,5.708,6.51,13.624,.793,.43,GOLD);
+        d.box(0,3.921,5.86,13.718,3.36,3.458,colour);
+        d.box(0,3.84,3.91,13.891,1.718,1.924,CREAM);
+        d.box(0,4.765,4.793,13.892,1.363,.793,CREAM);
+        d.box(0,5.491,5.56,13.618,.786,.73,hem);
+        d.box(0,5.541,6.51,13.624,.764,.43,GOLD);
         d.pop();
         if(close){
             d.push(0,0,13.43);
