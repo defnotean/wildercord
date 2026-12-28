@@ -115,7 +115,7 @@ public final class FourPillowsTest extends CrewWalkTest {
         view("counter",-192.74,2.55,-37.65,-194,2.43,-42);
         view("bo",-197.8,2.54,-39.7,-196,2.14,-42);
         movement(STILL);
-        view("herbs",-194.83,2.74,-21.08,-190,2.14,-22);
+        view("herbs",-192.68,2.74,-23.81,-190,2.14,-22);
         view("mortar",-190,2.43,-18.1,-190,2.21,-22);
         view("lane",-205.4,2.81,-34.04,-211,3.14,-41);
         server(()->paid=user().totalExperience);
@@ -194,11 +194,15 @@ public final class FourPillowsTest extends CrewWalkTest {
         int x=c.getX(),z=c.getZ();
         street("pillows_"+w.first,x-26,z-26,x+26,z+26);
         time(5800);
-        roomView(w,"door",0,22,2.68,0,9,3.65);
+        roomView(w,"door",0,29,2.68,0,12,7.15);
+        roomView(w,"aisle",0,15,2.64,0,9,3.29);
         loaded(x,0,z);
         roster(w.stop());
         server(()->{
             var walk=new CityFootpath(level,169,x-24,z-24,x+24,z+24).from(x,0,z);
+            var card=w.at(2,15);
+            book(card.getX(),1,card.getZ(),3);
+            walk.near(card.getX(),0,card.getZ());
             for(int i=0;i<4;i++){
                 var at=w.at(Ward.bed(i),11);
                 walk.steps(at.getX(),0,at.getZ());
@@ -226,7 +230,8 @@ public final class FourPillowsTest extends CrewWalkTest {
         time(20500);
         client.waitTicks(115);
         beds(w,true);
-        roomView(w,"pillow",-1,12,3.21,-6,8,1.4);
+        roomView(w,"pillow",-2,11,3.24,-6,8,1.77);
+        roomView(w,"embroidered",-6,12,3.86,-5,8,1.47);
         roomView(w,"sleep",7,13,3.38,3,8,1.34);
         time(6100);
         client.waitTicks(42);
@@ -238,7 +243,7 @@ public final class FourPillowsTest extends CrewWalkTest {
         loom();
         for(var w:Ward.ALL)round(w);
         arrival(82,"morning_star");
-        pick(2);
+        pick(3);
         picture("stitch_last");
         leave();
         server(()->{

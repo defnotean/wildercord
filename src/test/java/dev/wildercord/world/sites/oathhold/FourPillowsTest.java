@@ -127,6 +127,30 @@ class FourPillowsTest {
             assertEquals(in,Ward.printed(k)>=0);
         }
     }
+    @Test void elevenWardBooksAndElevenPatternsAreFixedToTheirOwnStreets(){
+        var drawings=new HashSet<String>();
+        var books=new HashSet<String>();
+        var pages=new HashSet<String>();
+        var structures=new HashSet<CivicPlan>();
+        for(var w:Ward.ALL){
+            var h=WardHouse.at(w.house);
+            assertSame(w,h.ward());
+            assertTrue(books.add(h.title()) && h.title().length()<26);
+            assertEquals(3,h.pages().size());
+            for(var p:h.pages())assertTrue(pages.add(p) && p.length()<168,p);
+            assertTrue(drawings.add(h.glass()));
+            for(var row:h.glass().split("/"))assertEquals(7,row.length());
+            var building=Garrison.plan(w.house);
+            assertTrue(structures.add(building));
+            var entrance=w.at(WardHouse.READER,WardHouse.DOOR).subtract(w.at(0,0));
+            for(int y=1;y<=2;y++){
+                var b=building.at(entrance.getX(),y,entrance.getZ());
+                assertTrue(b==null||b.isAir(),w.title);
+            }
+            var sign=w.at(0,17).subtract(w.at(0,0));
+            assertTrue(building.at(sign.getX(),14,sign.getZ()).is(h.wood()));
+        }
+    }
     @Test void elevenRotatedHousesUseFourDifferentPillowsEach(){
         var beds=new HashSet<BlockPos>();
         var roofs=new HashSet<WallCourt>();
@@ -174,6 +198,10 @@ class FourPillowsTest {
                 for(double tx:new double[]{x-.328,x+.328})for(double tz:new double[]{z-.328,z+.328}){
                     int u=(int)round(tx)-bx,v=(int)round(tz)-bz;
                     if(f.gate() && abs(u)==201 && v==-40)fail("Walked through the gate lectern "+f.name());
+                    if(!f.gate()){
+                        var door=f.house().at(WardHouse.READER,WardHouse.DOOR);
+                        if(bx+u==door.getX() && bz+v==door.getZ())fail("Visitor book "+f.name());
+                    }
                     if(f.resident())for(int bed=0;bed<4;bed++)for(int slot=8;slot<=9;slot++){
                         var p0=f.house().at(Ward.bed(bed),slot);
                         if(bx+u==p0.getX() && bz+v==p0.getZ())fail("Walked through the bed "+f.name());

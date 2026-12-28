@@ -109,10 +109,13 @@ public final class FolkPortrait {
         }
         else if(entity instanceof OathholdCitizen actor && actor.isSleeping()){
             var bed=actor.getBedOrientation();
+            var sleeper=actor.ward();
+            dev.wildercord.client.oathhold.Sickroom.pillow(v,sleeper);
             var job=actor.archetype();
             int style=actor.style();
             snap=new Frame(CityDress.rig(job,style),"",CityDress.height(job,style),bed==null?v.bodyRot:bed.toYRot(),
-                v.ageInTicks,"sleep",v.ageInTicks/20,1,0,"bedside",CityDress.palette(actor.skinTone(),style),null);
+                v.ageInTicks,"sleep",v.ageInTicks/20,1,0,sleeper!=null && sleeper.resident()?"covered":"bedside",
+                CityDress.palette(actor.skinTone(),style),null);
         }
         else if(entity instanceof OathholdCitizen actor && actor.fighter()!=null){
             snap=exhibition(actor,v,partial);
@@ -492,6 +495,7 @@ public final class FolkPortrait {
             float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)
                 || "cast".equals(s.gesture) || "round".equals(s.gesture)?s.yaw:v.bodyRot;
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
+            if("covered".equals(s.kit))dev.wildercord.client.oathhold.Sickroom.submit(v,stack,collector);
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
             if("cast".equals(s.gesture) && v.distanceToCameraSq<36*36){

@@ -13,15 +13,14 @@ import java.util.HashMap;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.DyeColor;
 
 /** An almost continuous service street. Each yard spans a 48-block
  * town frontage, with a clear cart track and a passage between plots. */
 final class Garrison {
     private Garrison(){}
     static final Block TIMBER=DARK_OAK_LOG, BEAM=STRIPPED_SPRUCE_LOG;
-    private record Shape(Direction side,WallCourt.Use use,int variety,boolean corner){}
-    private static Shape key(WallCourt q){return new Shape(q.side().face,q.use(),q.turn(),q.corner());}
+    private record Shape(Direction side,WallCourt.Use use,int variety,boolean corner,int clinic){}
+    private static Shape key(WallCourt q){return new Shape(q.side().face,q.use(),q.turn(),q.corner(),q.use()==WallCourt.Use.INFIRMARY?q.along():0);}
     private static class Designs {
         static final Map<Shape,CivicPlan> YARDS=compile();
         private static Map<Shape,CivicPlan> compile(){
@@ -50,8 +49,7 @@ final class Garrison {
                     horse.setCustomName(Component.literal(mare(q,s)));
                 }
             }else if(q.use()==WallCourt.Use.INFIRMARY){
-                for(int x0:new int[]{-7,-4,4,7})
-                    c.bed(q.x(x0,9),1,q.z(x0,9),x0<0?DyeColor.WHITE:DyeColor.LIGHT_BLUE,q.side().face);
+                WardHouse.at(q).prepare(c);
             }
         }
     }
@@ -117,7 +115,10 @@ final class Garrison {
             case ARMORER -> Remounts.armorer(p,flag);
             case MESS -> Remounts.hall(p,flag,false);
             case BOWYER -> Remounts.range(p,flag);
-            case INFIRMARY -> Remounts.hall(p,flag,true);
+            case INFIRMARY -> {
+                Remounts.hall(p,flag,true);
+                WardHouse.at(q).dress(p);
+            }
             case ORCHARD -> WallGardens.orchard(p,flag);
         }
         WallGardens.verge(p,q);

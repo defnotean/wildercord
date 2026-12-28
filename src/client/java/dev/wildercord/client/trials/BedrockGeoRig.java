@@ -611,6 +611,12 @@ public final class BedrockGeoRig {
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
         if("kit_line".equals(carried) && (node.name.equals("carried_net") || node.name.equals("cod")))return;
+        // The occupied pillow carries its own folded quilt. Do not let
+        // bent feet, sleeves or everyday equipment cut through the cloth.
+        if("covered".equals(carried) && (node.name.startsWith("leg_") || node.name.startsWith("arm_")
+                || node.name.equals("pack") || node.name.equals("cape") || node.name.equals("queue")
+                || node.name.equals("apples") || node.name.equals("loaves") || node.name.equals("hem")
+                || node.name.equals("fine_trim")))return;
         // A fruit basket and the bread tray are attached to both arms
         // from the torso. Put those down with the single-hand tools.
         if(("unarmed".equals(carried) || "bedside".equals(carried))
@@ -634,14 +640,16 @@ public final class BedrockGeoRig {
 				RenderCompat.rotate(stack, q);
 			}
 			PoseStack.Pose pose = stack.last();
-			for (BakedQuad quad : node.quads) {
-				// Four equal bands of texels. A per-face channel selects
-				// two bits without making a material or a draw per swatch.
-				float dy = quad.channel < 0 ? 0 : ((palette >>> quad.channel) & 3) * .25F;
-				consumer.addVertex(pose, quad.x0, quad.y0, quad.z0).setColor(color).setUv(quad.u0, quad.v0 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
-				consumer.addVertex(pose, quad.x1, quad.y1, quad.z1).setColor(color).setUv(quad.u0, quad.v1 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
-				consumer.addVertex(pose, quad.x2, quad.y2, quad.z2).setColor(color).setUv(quad.u1, quad.v1 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
-				consumer.addVertex(pose, quad.x3, quad.y3, quad.z3).setColor(color).setUv(quad.u1, quad.v0 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+			if (!("covered".equals(carried) && node.name.equals("body"))) {
+				for (BakedQuad quad : node.quads) {
+					// Four equal bands of texels. A per-face channel selects
+					// two bits without making a material or a draw per swatch.
+					float dy = quad.channel < 0 ? 0 : ((palette >>> quad.channel) & 3) * .25F;
+					consumer.addVertex(pose, quad.x0, quad.y0, quad.z0).setColor(color).setUv(quad.u0, quad.v0 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+					consumer.addVertex(pose, quad.x1, quad.y1, quad.z1).setColor(color).setUv(quad.u0, quad.v1 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+					consumer.addVertex(pose, quad.x2, quad.y2, quad.z2).setColor(color).setUv(quad.u1, quad.v1 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+					consumer.addVertex(pose, quad.x3, quad.y3, quad.z3).setColor(color).setUv(quad.u1, quad.v0 + dy).setOverlay(overlay).setLight(light).setNormal(pose, quad.nx, quad.ny, quad.nz);
+				}
 			}
 			for (BoneNode child : node.children) {
 				drawBone(child, stack, consumer, light, overlay, tint, strikingPart, steel);

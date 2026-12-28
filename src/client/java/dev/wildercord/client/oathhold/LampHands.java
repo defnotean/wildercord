@@ -307,13 +307,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     public void submit(PoseStack stack,SubmitNodeCollector collector,BedrockGeoRig mesh,Identifier skin,
             int palette,int light,int overlay,double distance){
         var links=joints();
+        String kit=f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
         stack.pushPose();
         RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
         stack.pushPose();
         stack.scale(size/16,size/16,size/16);
         stack.translate(0,lift,0);
         collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-            (pose,ink)->mesh.articulated(links,"unarmed",palette,pose,ink,light,overlay,-1));
+            (pose,ink)->mesh.articulated(links,kit,palette,pose,ink,light,overlay,-1));
         stack.popPose();
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
