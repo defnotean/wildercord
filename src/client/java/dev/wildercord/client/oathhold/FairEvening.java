@@ -58,6 +58,7 @@ public final class FairEvening {
         var home=play.origin();
         GildedGloves.submit(context,mc,home,MAT);
         HouseLights.submit(context,mc,home,MAT);
+        MeridianRoad.submit(context,mc,home,MAT);
         GiltWindows.submit(context,mc,home,MAT);
         FoundryView.submit(context,mc,home,MAT);
         MusterStalls.submit(context,mc,home,MAT);

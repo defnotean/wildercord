@@ -1463,6 +1463,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LostHatTest"]
   },
+  "feather-fair": {
+    "description": "Walk the blue road under a folding mechanical peacock and check the fair, reading seats and arcade.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FeatherFairTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

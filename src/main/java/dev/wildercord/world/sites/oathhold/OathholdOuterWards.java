@@ -27,6 +27,7 @@ public final class OathholdOuterWards {
         FogLoom.place(c);
         BreadHoist.place(c);
         Turnkey.place(c);
+        FeatherFair.place(c);
 	}
 
 	private static void buildUrbanGrid(OathholdCanvas c) {
