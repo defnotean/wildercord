@@ -18,16 +18,33 @@ public final class HeartWalkTest extends CrewWalkTest {
         });
         view(name,x,2.62,z,tx,4.97,tz);
     }
+    private void doors(int side){
+        var path=new CityFootpath(level,169,side*201-19,-52,side*201+19,-29).from(208*side,0,-44);
+        for(int x=185;x<=218;x++)for(int z=-39;z<=-35;z++)path.steps(x*side,0,z);
+        for(int z=-49;z<=-32;z++)for(int x=206;x<=210;x++)path.steps(x*side,0,z);
+        for(int x=-4;x<=4;x++)path.steps(194*side+x,0,-42);
+        path.steps(214*side,0,-43);
+        path.near(201*side,0,-40);
+        book(201*side,1,-40,3);
+        check(at(203*side,6,-38).is(net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT),"beacon on the wall road");
+    }
     @Override protected void record(){
         time(5390);
         street("heart",-236,-94,236,223);
         for(int s:new int[]{-1,1}){
             String end=s<0?"west":"east";
             walk(end+"_stairs",185*s,-38,212*s,-41);
+            loaded(208*s,1,-39);
+            server(()->doors(s));
             walk(end+"_wall",217*s,-39,189*s,-38);
             walk(end+"_cross",208*s,-49,208*s,-12);
             view(end+"_apothecary",208*s,2.62,-33,196*s,6.74,-43);
             view(end+"_table",198*s,2.62,-37.51,194*s,3.218,-44.2);
+            view(end+"_house",208*s,9.83,-32,194*s,12.36,-44);
+            view(end+"_counter",194.3*s,2.74,-37.503,194*s,2.34,-43.51);
+            view(end+"_wagon",211*s,2.65,-37,214*s,3.143,-43);
+            view(end+"_beds",186*s,2.62,-36,191*s,2.65,-33);
+            view(end+"_length",201*s,25,-26,202*s,3.6,-42);
             view(end+"_above",212*s,29,-23,200*s,1,-40);
         }
         walk("west",-171,9,-138,6);

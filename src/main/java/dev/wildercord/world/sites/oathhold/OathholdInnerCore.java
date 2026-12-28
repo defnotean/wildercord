@@ -46,6 +46,7 @@ public final class OathholdInnerCore {
         WingYard.place(c);
         OrchardWalk.PLAN.place(c);
         RibbonSquare.PLAN.place(c);
+        NeedleGates.place(c);
 	}
 
 	private static void buildFountainPlaza(OathholdCanvas c) {
