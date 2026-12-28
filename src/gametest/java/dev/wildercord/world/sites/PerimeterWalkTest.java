@@ -53,7 +53,8 @@ public final class PerimeterWalkTest extends FleetWalk {
             for(int dz=920;dz<=935;dz++)feet.steps(x+2,0,dz);
             check(at(x,2,922).is(LANTERN),mark+" counter");
         });
-        loaded(x,1,935);
+        // The lane above the quartz stripe is deliberately clear.
+        loaded(x,0,935);
         view(mark,x-16.46,3.07,935.69,x,9.68,935.21);
         view(mark+"_stall",x-2.13,3.28,915.14,x,3.65,923.39);
     }
