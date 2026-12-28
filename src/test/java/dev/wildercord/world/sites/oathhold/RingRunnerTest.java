@@ -103,6 +103,20 @@ class RingRunnerTest {
         assertEquals(20,Wayfarer.percent(7));
     }
 
+    @Test void pausesAreTimedButAShortcutCannotEraseAPersonalBest(){
+        var timer=new LongRound.Stopwatch(Vec3.ZERO);
+        assertTrue(timer.keep(Vec3.ZERO,true));
+        assertTrue(timer.keep(new Vec3(.63,1,.5),true));
+        assertTrue(timer.keep(new Vec3(.63,1,.5),true));
+        assertFalse(timer.keep(new Vec3(48,1,.5),true));
+        assertFalse(timer.keep(Vec3.ZERO,false));
+        var runner=RingRunner.get(9);
+        var late=Ledger.EMPTY.post(runner,0);
+        assertTrue(late.delivered(runner));
+        assertEquals(0,late.best());
+        assertEquals(663,late.post(runner,663).post(runner,0).best());
+    }
+
     @Test void carriersCanStopOrAskForDirections(){
         for(var f:RingRunner.ALL){
             var way=f.ahead(3)==null?-1:1;

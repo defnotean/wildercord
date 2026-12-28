@@ -21,7 +21,7 @@ import static dev.wildercord.world.sites.oathhold.LongRound.*;
 public final class LongRoundTest extends CrewWalkTest {
     private static final BlockPos BASE=new BlockPos(0,169,0);
     private UUID keeper;
-    private int initial;
+    private int initial,bestWalk;
     private Vec3 first;
     private double height;
     private double speed;
@@ -94,6 +94,9 @@ public final class LongRoundTest extends CrewWalkTest {
         server(()->{
             check(visited(user(),5) && signs(user())==1,"missed cup at "+user().position()+" next "+goal(user()));
             check(user().totalExperience==initial+45,"first stamp");
+            bestWalk=best(user());
+            check(bestWalk>400,"walked time "+bestWalk);
+            System.out.println("RELAY real walk "+bestWalk+" ticks");
             check(user().getInventory().countItem(Items.STRING)==1,"running thread");
             if(level.getEntity(keeper) instanceof OathholdCitizen a)
                 check(a.position().distanceToSqr(first)>.45,"Orlo didn't move");
@@ -146,6 +149,7 @@ public final class LongRoundTest extends CrewWalkTest {
             check(Math.abs(user().getAttributeValue(Attributes.STEP_HEIGHT)-height)<.00001,"height after stowing");
             check(Math.abs(user().getAttributeValue(Attributes.MOVEMENT_SPEED)-speed)<.00001,"speed after stowing");
             check(user().totalExperience==initial+490,"all seven XP "+user().totalExperience);
+            check(best(user())==bestWalk,"a transfer beat the walk");
         });
         visit(10,"honey");
         pick(1);picture("round_book");
@@ -196,6 +200,7 @@ public final class LongRoundTest extends CrewWalkTest {
             again.getServer().runOnServer(s->{
                 var p=s.getPlayerList().getPlayers().getFirst();
                 check(p.totalExperience==initial+490 && signs(p)==7,"duplicate pay");
+                check(best(p)==bestWalk,"best time changed across reload");
             });
             System.out.println("RELAY resumed the eastbound run after reload without a second reward");
         }

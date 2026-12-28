@@ -54,7 +54,8 @@ public final class LongRound {
                 list=new ArrayList<>(homes);
                 list.add(f.id());
             }
-            return new Ledger(list,best<=0?ticks:Math.min(best,ticks));
+            int record=ticks>0 && (best<=0 || ticks<best)?ticks:best;
+            return new Ledger(list,record);
         }
         int gain(Ledger after){
             if(count()==after.count())return 0;
@@ -90,7 +91,19 @@ public final class LongRound {
             return y>=.9 && y<3.13 && (next().eastWest()?x<1.26 && z<3.375:z<1.26 && x<3.375);
         }
     }
+    // A save, a ride or a transfer between arches keeps the parcel
+    // but ends this attempt at a personal best. Standing still is fine.
+    static final class Stopwatch {
+        private Vec3 previous;
+        Stopwatch(Vec3 position){previous=position;}
+        boolean keep(Vec3 position,boolean onFoot){
+            if(!onFoot || previous.subtract(position).horizontalDistanceSqr()>4)return false;
+            previous=position;
+            return true;
+        }
+    }
     private static final class Data {
+        static final AttachmentType<Stopwatch> TIME=AttachmentRegistry.create(Wildercord.id("relay_watch"),a->{});
         static final AttachmentType<Ledger> BOOK=AttachmentRegistry.create(Wildercord.id("ring_stamps"),
             a->a.persistent(Ledger.CODEC).copyOnDeath());
         static final AttachmentType<Course> RACE=AttachmentRegistry.create(Wildercord.id("ring_parcel"),
@@ -111,6 +124,7 @@ public final class LongRound {
         });
     }
     static Ledger book(ServerPlayer p){return p.getAttachedOrElse(Data.BOOK,Ledger.EMPTY);}
+    public static int best(ServerPlayer p){return book(p).best();}
     public static int signs(ServerPlayer p){return book(p).count();}
     public static boolean visited(ServerPlayer p,int id){return book(p).homes().contains(id);}
     public static BlockPos goal(Player p){return p.getAttached(Data.GOAL);}
@@ -122,6 +136,7 @@ public final class LongRound {
     }
     static void cancel(ServerPlayer p){
         p.removeAttached(Data.RACE);
+        p.removeAttached(Data.TIME);
         show(p,null);
     }
     static boolean take(ServerPlayer p,OathholdCitizen actor,int way){
@@ -141,12 +156,15 @@ public final class LongRound {
     private static void step(ServerPlayer p,Course c){
         if(c.next()==null || !p.isAlive()){cancel(p);return;}
         if(p.level().dimension()!=Level.OVERWORLD || p.isSpectator()){
+            p.removeAttached(Data.TIME);
             show(p,null);
             return;
         }
         if(goal(p)==null)show(p,c.mark());
-        if(!c.onStripe(p.position()) || p.isPassenger() || p.isFallFlying() || p.getAbilities().flying
-            || !SeventhPane.valid(p))return;
+        boolean free=!p.isPassenger() && !p.isFallFlying() && !p.getAbilities().flying;
+        var clock=p.getAttached(Data.TIME);
+        if(clock!=null && !clock.keep(p.position(),free))p.removeAttached(Data.TIME);
+        if(!free || !c.onStripe(p.position()) || !SeventhPane.valid(p))return;
         BlockPos at=c.mark();
         var level=p.level();
         if(!level.getBlockState(at).is(CHISELED_QUARTZ_BLOCK))return;
@@ -158,8 +176,10 @@ public final class LongRound {
         level.playSound(null,at,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.8F,.68F+c.visited*.271F);
         long now=level.getGameTime();
         if(c.visited==RUN){
-            finish(p,c.next(),(int)Math.clamp(now-c.start,1L,(long)Integer.MAX_VALUE));
+            int elapsed=p.getAttached(Data.TIME)==null?0:(int)Math.clamp(now-c.start,1L,(long)Integer.MAX_VALUE);
+            finish(p,c.next(),elapsed);
         }else{
+            if(c.visited==0)p.setAttached(Data.TIME,new Stopwatch(p.position()));
             var leg=c.cross(now);
             p.setAttached(Data.RACE,leg);
             show(p,leg.mark());
@@ -174,8 +194,9 @@ public final class LongRound {
         var after=before.post(f,ticks);
         int xp=before.gain(after);
         p.setAttached(Data.BOOK,after);
-        p.sendSystemMessage(Component.literal(f.name()+"   ·   "+f.sign().mark+"   ·   "+time(ticks)+
-            (ticks==after.best?"   ·   Personal best":"   ·   Best "+time(after.best))+
+        String stamp=ticks==0?"Delivered":time(ticks)+
+            (ticks==after.best?"   ·   Personal best":"   ·   Best "+time(after.best));
+        p.sendSystemMessage(Component.literal(f.name()+"   ·   "+f.sign().mark+"   ·   "+stamp+
             "   ·   "+after.count()+" of 7 signs").withStyle(ChatFormatting.GOLD));
         p.sendSystemMessage(Component.literal(f.story().opening()).withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(Component.literal(f.story().reply()).withStyle(ChatFormatting.AQUA));
