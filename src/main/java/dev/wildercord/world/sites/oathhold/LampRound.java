@@ -27,6 +27,7 @@ final class LampRound extends Goal {
     }
     @Override public void tick(){
         if(role instanceof RailShift.Tenant watch && RailShift.rest(actor,watch))return;
+        if(role instanceof GateHours gate && RailShift.aisle(actor,gate,false))return;
         var home=Vec3.atBottomCenterOf(actor.workplace());
         var q=role instanceof Roundsman f && actor.offDuty()?f.offDuty():role.step(actor.level().getGameTime());
         var offset=actor.position().subtract(home);

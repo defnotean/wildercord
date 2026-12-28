@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "under-stairs": {
+    "description": "Walk four foundries. Follow 23 pairs across the roads, through the palace and on the high terrace. Record the casting and check a shared choice after reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.UnderTheStairsTest"]
+  },
   "gate-hours": {
     "description": "Meet the watch above Sovereign Sun. Follow a crossing, two sisters and two changes of shift, then reload the watch book.",
     "purpose": "area",

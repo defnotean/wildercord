@@ -45,6 +45,9 @@ public class OpenStreetTest extends FleetWalk {
                     net.minecraft.world.level.ClipContext.Fluid.NONE,a));
                 if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS)seen++;
             }
+            if(district.equals("northwest") || district.equals("northeast") ||
+                    district.equals("terrace") || district.equals("westyard"))
+                check(seen>0,"vacant at street level "+district);
             System.out.println("CORNER "+district+" "+x+" "+y+" "+z+" neighbours "+nearby.size()+" visible "+seen);
         });
         view("north",x,y+1.62,z,x,y+2.02,z-20);

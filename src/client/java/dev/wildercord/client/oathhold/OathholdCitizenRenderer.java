@@ -64,16 +64,29 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var foundry=entity.founder();
+        if(foundry!=null){
+            double t=entity.level().getGameTime()+(double)partial;
+            float w=(float)foundry.call(t);
+            if(w<=.06 || !inEarshot(entity))return;
+            var partner=foundry.other();
+            var bounds=entity.getBoundingBox().inflate(3.4,1,3.4);
+            if(entity.level().getEntitiesOfClass(OathholdCitizen.class,bounds,
+                    c->c.founder()==partner && c.lighting() && c.isAlive() && !c.isInvisible() &&
+                    entity.distanceToSqr(c)<=3.42*3.42 && Math.abs(c.getY()-entity.getY())<.6).isEmpty())return;
+            float alpha=w*Math.clamp((10-(float)Math.sqrt(state.distanceToCameraSq))*.528F,0,1);
+            String line=dev.wildercord.world.sites.oathhold.FounderVoice.call(foundry,t);
+            state.setData(REMARK,new Voice(Component.literal(line),2.536F+(1-w)*.151F,alpha));
+            return;
+        }
         var tower=entity.watch();
         if(tower!=null){
-            var mc=Minecraft.getInstance();
-            if(mc.gui.screen()!=null || !entity.lighting() || mc.player==null
-                    || Math.abs(mc.player.getEyeY()-entity.getEyeY())>4 || !mc.player.hasLineOfSight(entity))return;
             float w=(float)tower.call(entity.level().getGameTime()+(double)partial);
+            if(w<=.06 || !inEarshot(entity))return;
             float alpha=w*Math.clamp((9-(float)Math.sqrt(state.distanceToCameraSq))*.502F,0,1);
             if(alpha>.06){
                 String line=dev.wildercord.world.sites.oathhold.WatchVoice.call(tower);
-                state.setData(REMARK,new Voice(Component.literal(line),2.692F+(1-w)*.209F,alpha));
+                state.setData(REMARK,new Voice(Component.literal(line),2.502F+(1-w)*.134F,alpha));
             }
             return;
         }
@@ -165,6 +178,17 @@ public class OathholdCitizenRenderer
         float w=Math.clamp(Math.min(phase,LaneTrip.CHANGE-phase)/6,0,1);
         float alpha=w*Math.clamp((11-(float)Math.sqrt(state.distanceToCameraSq))*.48F,0,1);
         state.setData(REMARK,new Voice(Component.literal(line),2.52F+(1-w)*.109F,alpha));
+    }
+    // Glass, stair rails and the edge of a balustrade need not block
+    // a conversation. Test the actual sight line once a speaker starts.
+    public static boolean inEarshot(OathholdCitizen speaker){
+        var mc=Minecraft.getInstance();
+        var listener=mc.player;
+        if(listener==null || mc.gui.screen()!=null || mc.gui.hud.isHidden() ||
+            speaker.isInvisible() || !speaker.lighting() || Math.abs(listener.getEyeY()-speaker.getEyeY())>4 ||
+            listener.distanceToSqr(speaker)>121)return false;
+        return listener.hasLineOfSight(speaker,net.minecraft.world.level.ClipContext.Block.VISUAL,
+            net.minecraft.world.level.ClipContext.Fluid.NONE,speaker.getEyeY());
     }
     private record Voice(Component words,float lift,float opacity){}
     private static final RenderStateDataKey<Voice> REMARK=RenderStateDataKey.create(()->"wildercord:neighbours");

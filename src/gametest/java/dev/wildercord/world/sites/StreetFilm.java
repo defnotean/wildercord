@@ -39,6 +39,7 @@ abstract class StreetFilm extends FleetWalk {
         p.connection.send(new ClientboundSetTimePacket(stamp,java.util.Map.of()));
     }
     protected interface Shot {void pose(int frame,long tick);}
+    protected void exposure(String title,int frame,long tick){}
     protected void roll(String title,int frames,Shot shot){
         server(()->level.getServer().tickRateManager().setFrozen(true));
         try{
@@ -49,6 +50,7 @@ abstract class StreetFilm extends FleetWalk {
                 server(()->shot.pose(j,t));
                 client.waitFor(mc->mc.level.getGameTime()==t,40);
                 client.waitTicks(i==0?5:1);
+                exposure(title,j,t);
                 client.takeScreenshot(TestScreenshotOptions.of(title+"_"+String.format(java.util.Locale.ROOT,"%03d",j))
                     .disableCounterPrefix());
             }

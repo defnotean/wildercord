@@ -25,18 +25,18 @@ final class RelayClerk {
             double seal=f.seal(t),shelf=f.offer(t);
             double work=span(f.beat(t),0,7,63,75);
             if(lead){
-                x+=w*(-4.034*work-2.568*shelf);
-                y+=w*((9.541-3.635*seal)*work+8.664*shelf)+10.276*call;
+                x+=w*(-2.788*work-2.568*shelf);
+                y+=w*((12.563-2.313*seal)*work+8.664*shelf)+10.276*call;
                 z+=w*(-2.291*work-2.436*shelf)-1.323*call;
                 // Land squarely on the raised wax. The other wrist is
                 // already clamped to the rig, even during a deep bow.
                 if(work*w>0){
                     // Lift high enough for a visitor on the other side
                     // of the desk to see the brass before it comes down.
-                    y+=(25.823-.59*seal-y)*work*w;
+                    y+=(28.818-.59*seal-y)*work*w;
                 }
                 if(seal*w>0){
-                    var target=wax(p.hand(-s),s).add(0,2.139F,0);
+                    var target=wax(p.hand(-s),s).sub(foot());
                     double lock=seal*w;
                     x+=(s*target.x-x)*lock;
                     y+=(target.y-p.lift()-y)*lock;
@@ -49,10 +49,10 @@ final class RelayClerk {
                 // The bench has a fixed height. Tall and short clerks
                 // both lift the same corner of paper over the brass lip.
                 double press=span(f.beat(t),-1,9,57,68)*w;
-                double lift=1.112+.114*(1-seal);
+                double lift=1.088+.083*(1-seal);
                 y+=(lift*16/p.size()-p.lift()-y)*press;
                 z+=(-.478*16/p.size()-z)*press;
-                x+=(.713-x)*press;
+                x+=(.903-x)*press;
             }
         }else if(s==1){
             double arm=f.handle(t),weight=span(f.beat(t),-3,4,98,111)*w;
@@ -118,8 +118,11 @@ final class RelayClerk {
                 j%2==1?0x6ccefb:0xc8faff);
         }
     }
+    static final float PAPER=8.081F;
+    static Vector3f foot(){return new Vector3f(0,-3.184F,-1.132F);}
     static Vector3f wax(Vector3f wrist,int side){
-        return new Vector3f(wrist).add(side*3.495F,1.122F,-.597F);
+        // Outer crown of EnvelopeRack's raised seal, after folding flat.
+        return new Vector3f(wrist).add(side*4.272F,.764F+PAPER*.158F,-1.282F+PAPER*.058F);
     }
     static void draw(FairPaint d,LampHands p,RelayHand f,Vector3f hi,Vector3f lo,int side,int detail){
         int dye=HighBadges.livery(f.house().gate.face()).dye();
@@ -144,13 +147,17 @@ final class RelayClerk {
             double t=p.t(),w=p.work(),press=span(f.beat(t),0,7,63,76)*w;
             double reach=f.offer(t)*w,down=press*f.seal(t);
             var target=wax(lo,side);
-            d.push(target.x,lo.y+.529,lo.z-.963).tip(-PI*.5*(1-reach)).lean(.093*sin(t*.165)*(1-down));
-            EnvelopeRack.envelope(d,6.31,0xbc1a36,detail>0);
+            d.push(target.x,lo.y+.764,lo.z-1.282).tip(-PI*.5*(1-reach)).lean(.093*sin(t*.165)*(1-down));
+            EnvelopeRack.envelope(d,PAPER,0xbc1a36,detail>0);
             d.pop();
-            d.push(hi.x,hi.y,hi.z).lean(-side*press*.456*(1-down));
-            turn(d,8,0x403353,-1.573,.369,-.199,.468,.839,.872,1.765,.79,2.319,0);
-            rim(d,1.669,.831,.349,.131,GOLD,8);
-            turn(d,8,GOLD,-2.085,0,-2.057,.997,-1.624,1.079,-1.367,.386);
+            d.push(hi.x,hi.y,hi.z).lean(-side*press*.296*(1-down));
+            d.push(0,0,-1.132);
+            turn(d,8,0x591831,-2.537,.416,-.199,.468,1.404,1.156,2.886,.936,3.298,.644,3.467,0);
+            rim(d,1.672,1.159,.434,.149,GOLD,8);
+            rim(d,2.911,1.053,.281,.147,HONEY,8);
+            turn(d,10,GOLD,-3.184,0,-3.164,1.173,-2.682,1.209,-2.192,.478);
+            rim(d,-2.764,1.256,.224,.067,CANDLE,10);
+            d.pop();
             d.pop();
             if(detail>0 && down>.62)glint(d,target.x,target.y+.323,target.z-.438,(down-.62)*2.731,LIGHT);
         }else{

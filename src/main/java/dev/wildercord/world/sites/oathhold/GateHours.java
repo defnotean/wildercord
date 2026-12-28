@@ -121,9 +121,24 @@ public record GateHours(int id,GateLivery gate,Job job,PlannedSpawn post) implem
         return job==Job.COOK?i>=2750 && i<9780:job==Job.LINEN && i>=13710 && i<21940;
     }
 
-    // The kitchen table sits across the straight walk back from the
-    // bunks. Stay with the navigator until the worker clears its near
-    // edge. This also covers waking from a bed across a chunk boundary.
+    // The shortest vanilla route hops onto the bench and walks across
+    // the place settings. Use the aisle opposite the stair rail, in
+    // room coordinates. A loaded sleeper needs no saved waypoint.
+    LoftFolk.Step aisle(double dx,double dz,boolean toBed){
+        if(!job.bunk())return null;
+        double a=room().angle(),c=cos(a),s=sin(a);
+        double x=c*dx-s*dz+job.u,z=s*dx+c*dz+job.v;
+        if(x< -3.43 || x>3.43 || z< -7.65 || z>6.47 || !toBed && z>=-.02)return null;
+        double u=-3,v;
+        if(toBed){
+            if(z<=-3.7){u=(arch()%2==0?1:-1)*job.side()*2;v=-5;}
+            else v=z>-.16 && abs(x+3)>.074?.442:-4.02;
+        }else v=z< -2.83 && abs(x+3)>.074?-4.02:.442;
+        u-=job.u;v-=job.v;
+        return new LoftFolk.Step(c*u+s*v,c*v-s*u,0,0);
+    }
+
+    // Fall back to navigation when displaced outside the room.
     boolean behindTable(double dx,double dz){
         return job.bunk() && dx*head().getStepX()+dz*head().getStepZ()>2.035;
     }

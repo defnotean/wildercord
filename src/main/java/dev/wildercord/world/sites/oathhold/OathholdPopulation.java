@@ -688,6 +688,12 @@ public final class OathholdPopulation {
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
         }
+        if((maxX>=178 && minX<=288 || maxX>=-288 && minX<=-178) && maxZ>=-215 && minZ<=67){
+            for(var f:BellFoundry.ALL){
+                var p=f.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
         for(var f:RelayHand.ALL){
             var p=f.post();
             if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);

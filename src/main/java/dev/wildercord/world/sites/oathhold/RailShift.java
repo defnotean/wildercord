@@ -40,6 +40,7 @@ final class RailShift {
         // a bed. Finish on foot after reaching the mouth of the bay.
         double dx=step.getX()+.5-a.getX(),dz=step.getZ()+.5-a.getZ();
         double range=Math.hypot(dx,dz);
+        if(range>.27 && watch instanceof GateHours gate && aisle(a,gate,true))return true;
         if(range>2.25 || Math.abs(step.getY()-a.getY())>.14){
             if(a.tickCount%23==0 || path.isDone() && a.tickCount%5==0)
                 path.moveTo(step.getX()+.5,step.getY(),step.getZ()+.5,.58);
@@ -59,6 +60,29 @@ final class RailShift {
         }else if(a.level().noCollision(a,a.getBoundingBox().move(dx,0,dz))){
             a.startSleeping(head);
         }
+        return true;
+    }
+    static boolean aisle(OathholdCitizen a,GateHours gate,boolean toBed){
+        if(!gate.job().bunk())return false;
+        var home=a.workplace();
+        if(Math.abs(a.getY()-home.getY())>.088)return false;
+        double x=a.getX()-home.getX()-.5,z=a.getZ()-home.getZ()-.5;
+        var step=gate.aisle(x,z,toBed);
+        if(step==null)return false;
+        double dx=step.dx()-x,dz=step.dz()-z,r=Math.hypot(dx,dz);
+        if(r<.003)return false;
+        double pace=Math.min(.123,r)/r;
+        double toe=pace+.305/r;
+        if(!StreetStep.paved(a.level(),a.getX()+dx*toe,home.getY(),a.getZ()+dz*toe))return false;
+        var move=new net.minecraft.world.phys.Vec3(dx*pace,0,dz*pace);
+        if(!a.level().noCollision(a,a.getBoundingBox().move(move)))return false;
+        a.atLamp(false);
+        a.getNavigation().stop();
+        a.setXxa(0);a.setZza(0);
+        a.move(net.minecraft.world.entity.MoverType.SELF,move);
+        float face=(float)Math.toDegrees(Math.atan2(-dx,dz));
+        float turn=net.minecraft.util.Mth.rotLerp(.341F,a.getYRot(),face);
+        a.setYRot(turn);a.setYHeadRot(turn);a.setYBodyRot(turn);
         return true;
     }
     static void wake(OathholdCitizen a,Tenant watch){

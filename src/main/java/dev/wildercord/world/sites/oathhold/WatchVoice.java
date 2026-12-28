@@ -26,20 +26,6 @@ public record WatchVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     }
     public static String call(GateHours f){return WatchVoices.of(f).call();}
 
-    private static String after(GateHours f){
-        return switch(f.arch()){
-            case 0 -> "The relief came through at six this morning. The cook put out a spoon for the clerk and a chair for the star reader.";
-            case 1 -> "We paid the drivers a full day. They spent half of it on a little cart for their boy and the other half on a coat for the dog.";
-            case 2 -> "We found the girl from the forge. All she asked for was a seat at the lists, beside the boy. He got to tie her shoes for her.";
-            case 3 -> "The wreath came up green this morning. A child has been planting melon seeds in the pot. We're going to have to tell the champion.";
-            case 4 -> "Somebody hung two yellow stockings in the bell tower. You can tell which way the wind's blowing from the bottom of the steps.";
-            case 5 -> "There's a new name stitched on the tablecloth. Whoever sat by the window on Thursday has very good handwriting and a very long name.";
-            case 6 -> "The man in grey left one line blank beside his name. We found him at the inn and filled it in together.";
-            case 7 -> "The wooden fish has its two fins back. The child who lost it can see her ferry coming in from both sides of the wall.";
-            default -> throw new IllegalArgumentException("gate");
-        };
-    }
-
     private static String street(GateHours f){
         return switch(f.arch()){
             case 0 -> "Look for Ada's feather on Clock Road, just inside the arch. The other side has a horse called Nutmeg. Ask both of them how the flood began.";
@@ -76,7 +62,7 @@ public record WatchVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
                     (b.notes()==1?" reply.":" replies.")+" Bring a plain book to any press. I want to see their names in the next edition.",0);
             return next(street(f),0);
         }
-        if(n==HAND && both)return next(after(f),2);
+        if(n==HAND && both)return next(a.ending(),2);
         String opening=heard==0?a.here():both?
             (heard>=2?"I told "+other.first()+" you'd be back. "+a.call():other.first()+" said you'd been asking about that night. There's a bit you haven't heard yet."):
             "Wait, you've been up these stairs before. "+a.call()+" Have you met "+other.first()+" yet?";

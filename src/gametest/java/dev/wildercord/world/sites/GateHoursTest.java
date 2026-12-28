@@ -21,7 +21,7 @@ public final class GateHoursTest extends CrewWalkTest {
     private OathholdCitizen worker(GateHours.Job job){return (OathholdCitizen)level.getEntity(roll.get(job));}
     @Override protected int delay(boolean first){return first?59:11;}
     @Override protected int distance(){return 8;}
-    @Override protected int fieldOfView(){return 61;}
+    @Override protected int fieldOfView(){return 65;}
 
     private void roster(){
         var crowd=level.getEntitiesOfClass(OathholdCitizen.class,
@@ -76,8 +76,8 @@ public final class GateHoursTest extends CrewWalkTest {
         try{
             roll("winding",213,(i,t)->{
                 double p=i/212.;
-                angle(t,-.213+.451*p,27.42+.346*p,226.921-.356*sin(PI*p),
-                    -.219*sin(PI*2*p),27.66-.141*p,223.792);
+                angle(t,-.213+.451*p,27.48+.366*p,226.443-.141*sin(PI*p),
+                    -.163*sin(PI*2*p),27.853-.141*p,223.792);
                 if(i==61 || i==119 || i==182){
                     check(arrived(BRASS) && arrived(ROPE) && arrived(DRUM),"watch absent "+i);
                     double gap=worker(BRASS).distanceTo(worker(ROPE));
@@ -87,6 +87,17 @@ public final class GateHoursTest extends CrewWalkTest {
                 }
             });
         }finally{if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());}
+    }
+    @Override protected void exposure(String title,int i,long t){
+        if(i!=61 && i!=119 && i!=182)return;
+        var job=i==61?ROPE:i==119?BRASS:DRUM;
+        client.runOnClient(mc->{
+            var actor=(OathholdCitizen)mc.level.getEntity(roll.get(job));
+            check(actor!=null && actor.watch()==person(job),"lost "+job);
+            check(dev.wildercord.client.oathhold.OathholdCitizenRenderer.inEarshot(actor),
+                "quiet "+job+" "+mc.player.getEyePosition()+" to "+actor.getEyePosition()+
+                " on duty "+actor.lighting()+" hud hidden "+mc.gui.hud.isHidden()+" screen "+mc.gui.screen());
+        });
     }
     private int heard(GateHours.Job job){return FolkTalk.book(user()).find("tower/"+person(job).id());}
     private void ask(GateHours.Job role,String title,int choice,int expect){
@@ -112,8 +123,14 @@ public final class GateHoursTest extends CrewWalkTest {
         world.getServer().waitFor(s->{
             if(level.getGameTime()%72==0)
                 System.out.println("SHIFT "+hour+" "+worker(sleep).position()+" "+worker(up).position());
+            for(var slot:new GateHours.Job[]{sleep,up}){
+                var a=worker(slot);
+                if(!a.isSleeping())check(a.getY()<a.workplace().getY()+.91,"on table "+slot+" "+a.position());
+            }
             return resting(sleep) && arrived(up);
         },484);
+        client.waitFor(mc->mc.level.getEntity(roll.get(sleep)) instanceof OathholdCitizen a &&
+            a.isSleeping() && a.getBedOrientation()==person(sleep).head(),91);
         int side=sleep==COOK?-1:1;
         view(picture,22.781*side,11.944,224.24,25.29*side,10.681,225.878);
         server(()->check(resting(sleep),"pillow "+sleep));
@@ -126,6 +143,7 @@ public final class GateHoursTest extends CrewWalkTest {
         client.waitFor(mc->Playbill.gateView(mc.player)!=null,180);
         server(this::roster);
         crossing();
+        world.getServer().waitFor(s->person(COOK).visit(level.getGameTime())>.95 && arrived(COOK),508);
         view("supper",-15.34,11.63,222.93,-19,11.412,224);
         ask(COOK,"trout_directions",1,0);
         ask(COOK,"trout_mira",0,1);

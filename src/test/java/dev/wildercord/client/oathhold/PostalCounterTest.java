@@ -129,10 +129,10 @@ class PostalCounterTest {
                     var wax=RelayClerk.wax(p.hand(-s),s);
                     double above=wax.y*size/16-1.067;
                     double reach=1.062-wax.z*size/16;
-                    assertTrue(above>.089 && above<.269,"height "+above);
-                    assertTrue(reach>1.548 && reach<1.628,"over the edge "+reach);
+                    assertTrue(above>.11 && above<.271,"height "+above);
+                    assertTrue(reach>1.538 && reach<1.641,"over the edge "+reach);
                     if(f.seal(t)==1){
-                        double gap=p.hand(s).add(0,-2.085F,0).distance(wax);
+                        double gap=p.hand(s).add(RelayClerk.foot()).distance(wax);
                         assertTrue(gap<.433,f+" missed by "+gap);
                     }
                 }
@@ -175,7 +175,7 @@ class PostalCounterTest {
                 double t=beat-f.offset();
                 var p=LampHands.at(f,t,0,.94F,true,0,0);
                 var seal=RelayClerk.wax(p.hand(-s),s);
-                double gap=p.hand(s).add(0,-2.085F,0).distance(seal);
+                double gap=p.hand(s).add(RelayClerk.foot()).distance(seal);
                 if(f.seal(t)==1)assertTrue(gap<.432,f.name()+" contact "+gap);
                 if(f.seal(t)==0)assertTrue(gap>1.6,f.name()+" raised "+gap);
             }

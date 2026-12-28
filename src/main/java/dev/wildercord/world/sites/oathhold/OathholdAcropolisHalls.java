@@ -18,6 +18,7 @@ public final class OathholdAcropolisHalls {
     private static final int AY=OathholdOrigin.ACROPOLIS_Y;
     private static final class Gardens {
         static final CivicPlan PLAN=new CivicPlan(OathholdAcropolisHalls::terraces);
+        static final CivicPlan LOGES=new CivicPlan(BellCourt::walk);
     }
 
     public static void build(OathholdCanvas c){
@@ -30,6 +31,7 @@ public final class OathholdAcropolisHalls {
         if(c.intersects(44,-176,117,-52))arcanum(c);
         if(c.intersects(115,-210,184,-54))cathedral(c);
         MothLoft.PLAN.place(c,0,AY,0);
+        Gardens.LOGES.place(c,0,AY,0);
     }
 
     private static void terraces(Stonework p){

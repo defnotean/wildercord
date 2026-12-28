@@ -63,6 +63,46 @@ final class TowerWatchTest {
         assertEquals(48,extra);
     }
 
+    @Test void useTheClearAisleOnTheWayToBedAndAfterWakingAtEitherSide(){
+        for(var f:GateHours.ALL)if(f.job().bunk()){
+            var g=f.gate();
+            var plan=CityGates.plan(GateRoad.valueOf(g.face().name()),g.outer());
+            var p=f.post();
+            var toes=new HashSet<BlockPos>();
+            var foot=f.pillow(new BlockPos(p.lx(),p.ly(),p.lz())).relative(f.head().getOpposite(),2);
+            for(int i=0;i<7;i++){
+                boolean toBed=i<3;
+                var mark=f.step(i*105-f.offset());
+                double x=toBed?mark.dx():foot.getX()-p.lx()+g.face().getStepX()*(i-4);
+                double z=toBed?mark.dz():foot.getZ()-p.lz()+g.face().getStepZ()*(i-4);
+                if(!toBed && (abs(x)>3.4 && g.face().getStepX()!=0 || abs(z)>3.4 && g.face().getStepZ()!=0))continue;
+                for(int k=0;k<=160;k++){
+                    assertTrue(k<160,"stalled "+f);
+                    for(double a:new double[]{-.341,.341})for(double b:new double[]{-.341,.341}){
+                        var q=BlockPos.containing(p.lx()+.5+x+a-g.x(0,0),p.ly(),p.lz()+.5+z+b-g.z(0,0));
+                        if(!toes.add(q))continue;
+                        var ground=plan.at(q.getX(),q.getY()-1,q.getZ());
+                        assertTrue(ground!=null && !ground.isAir(),()->"shaft "+q);
+                        for(int h=0;h<2;h++){
+                            var block=plan.at(q.getX(),q.getY()+h,q.getZ());
+                            assertTrue(block==null || block.isAir(),()->"aisle "+f+" "+q+" "+block);
+                        }
+                    }
+                    var aim=f.aisle(x,z,toBed);
+                    if(toBed && hypot(x+p.lx()-foot.getX(),z+p.lz()-foot.getZ())<.27)break;
+                    if(!toBed && aim==null){
+                        assertFalse(f.behindTable(x,z));
+                        break;
+                    }
+                    assertNotNull(aim);
+                    double dx=aim.dx()-x,dz=aim.dz()-z;
+                    double pace=min(1,.123/hypot(dx,dz));
+                    x+=dx*pace;z+=dz*pace;
+                }
+            }
+        }
+    }
+
     @Test void askingAfterACrewMemberOnlyRevealsTheirEndingAfterBothConversations(){
         Set<String> lines=new HashSet<>(),questions=new HashSet<>(),calls=new HashSet<>(),ends=new HashSet<>();
         for(var f:GateHours.ALL){
@@ -87,12 +127,14 @@ final class TowerWatchTest {
             var pair=one.with(WatchVoice.key(other),1);
             assertEquals(5,WatchVoice.words(f,0,pair,FirstPost.EMPTY).menu().size());
             var end=WatchVoice.words(f,3,pair,FirstPost.EMPTY);
-            ends.add(end.words().getString());
+            assertEquals(a.ending(),end.words().getString());
+            assertTrue(ends.add(a.ending()),f.name());
+            assertTrue(a.ending().length()<240);
             assertEquals(2,end.remember());
             var reread=pair.with(WatchVoice.key(f),2);
             assertEquals(2,WatchVoice.words(f,1,reread,FirstPost.EMPTY).remember());
         }
-        assertEquals(8,ends.size());
+        assertEquals(88,ends.size());
     }
 
     @Test void followBothHeelsBetweenStationsIncludingTheFullCrossing(){

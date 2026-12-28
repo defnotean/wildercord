@@ -43,6 +43,7 @@ public final class FairEvening {
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
         var home=play.origin();
+        FoundryView.submit(context,mc,home,MAT);
         CopperLine.submit(context,mc,home,MAT);
         ApplePress.submit(context,mc,home,MAT);
         LetterLights.submit(context,mc,home,MAT);

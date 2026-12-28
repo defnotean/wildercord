@@ -83,7 +83,8 @@ public final class FolkPortrait {
         if(entity.isInvisible() || !entity.isAlive() || entity.isBaby())return;
         var worker=RoadHand.look(entity);
         if(entity.isSleeping() && worker==null && !(entity instanceof SectMember)
-                && !(entity instanceof OathholdCitizen resident && (resident.rail()!=null || resident.ward()!=null)))return;
+                && !(entity instanceof OathholdCitizen resident && (resident.rail()!=null || resident.ward()!=null
+                    || resident.watch()!=null && resident.watch().job().bunk())))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
         else if(SacredPigQuest.look(entity)==SacredPigQuest.PRIEST){
@@ -177,7 +178,7 @@ public final class FolkPortrait {
                 // Look at the listener. No mast, stall or outstretched
                 // paddle in front of the face. Keep the actual outfit.
                 v.walkAnimationSpeed=0;
-                if(citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
+                if(citizen.founder()!=null || citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
                 v.setData(KEY,new Frame(snap.role,snap.dye,snap.scale,v.bodyRot,snap.age,
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
                 return;

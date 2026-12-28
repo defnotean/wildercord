@@ -15,6 +15,7 @@ enum ProcessionKind {
     RAIL("SplitRail",8032,RailWatch.class,RailWatch::get,RailWatch::read),
     DOCK("Wharf",7680,DockHand.class,DockHand::get,DockHand::read),
     WASH("WashDay",7168,WashDay.class,WashDay::get,WashDay::read),
+    FOUNDRY("Foundry",7088,BellFoundry.class,BellFoundry::get,BellFoundry::read),
     WATCH("TowerDuty",6992,GateHours.class,GateHours::get,GateHours::read),
     WINGS("WingMaker",6144,WingMaker.class,WingMaker::get,WingMaker::read),
     RELAY("GateLetters",6128,RelayHand.class,RelayHand::get,RelayHand::read),

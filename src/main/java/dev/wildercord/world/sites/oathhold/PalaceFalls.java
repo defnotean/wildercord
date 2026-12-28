@@ -21,9 +21,9 @@ final class PalaceFalls {
     static CivicPlan plan(WaterStair q){return q==WaterStair.LIMESTONE?EASTERN:WESTERN;}
 
     static void place(OathholdCanvas c){
-        if(!c.intersects(-217,-211,217,-45))return;
+        if(!c.intersects(-217,-219,217,-45))return;
         for(var q:WaterStair.values()){
-            if(!c.intersects(Math.min(q.x(0),q.x(33)),-211,Math.max(q.x(0),q.x(33)),-45))continue;
+            if(!c.intersects(Math.min(q.x(0),q.x(33)),-219,Math.max(q.x(0),q.x(33)),-45))continue;
             plan(q).place(c,q.x(0),0,-128);
             if(q==WaterStair.LIMESTONE){
                 c.lecternBook(q.x(5),1,q.z(-4),q.face,"The Wrong Dawn","Tev",List.of(
@@ -66,6 +66,8 @@ final class PalaceFalls {
         troughs(p,east);
         crest(p,east);
         FlowerStalls.shade(p,east);
+        BellArcade.under(p,q);
+        BellCourt.yards(world,q.side);
     }
 
     private static void flight(Stonework p,int mid,boolean east){

@@ -25,9 +25,19 @@ class WardLotsTest {
 
     @Test void allWholeHousesAndAllPostsFitTheirLots(){
         var byPlace=new java.util.HashMap<Long,java.util.List<OathholdPopulation.PlannedSpawn>>();
-        int kerbs=0;
+        int kerbs=0,road=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Roundsman.at(p.lx(),p.ly(),p.lz(),p.archetype())!=null){kerbs++;continue;}
+            var visitor=BellFoundry.at(p.lx(),p.ly(),p.lz(),p.archetype());
+            if(visitor!=null && visitor.job().road()){
+                // These public roads run on grade along a lot edge.
+                // Never treat a new household post as a road worker.
+                assertEquals(1,p.ly());
+                assertTrue(Math.abs(p.lx())==286 || Math.abs(p.lx())==288);
+                assertTrue(Math.abs(p.lz())<=67);
+                road++;
+                continue;
+            }
             int cx=48*Math.floorDiv(p.lx(),48)+24;
             int cz=48*Math.floorDiv(p.lz(),48)+24;
             byPlace.computeIfAbsent((long)cx*4096+cz,k->new java.util.ArrayList<>()).add(p);
@@ -86,6 +96,7 @@ class WardLotsTest {
         assertEquals(922,count);
         assertEquals(4247+4*157,residents);
         assertEquals(1622,kerbs);
+        assertEquals(16,road);
         assertEquals(2418,houses);
         assertEquals(4842,beds);
     }
