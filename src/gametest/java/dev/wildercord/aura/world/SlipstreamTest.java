@@ -50,7 +50,9 @@ public final class SlipstreamTest extends BuildingGallery {
         p.setGameMode(GameType.SURVIVAL);
         if(knot!=0)GloveOutfit.dress(p,knot);
         p.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.DIAMOND_SWORD));
-        var feet=pos(0,0,0);
+        // Two different practice cells keep ordinary hit gain
+        // independent of the first exchange's repetition penalty.
+        var feet=pos(knot==SecondHand.BRASS?-7:4,0,0);
         p.teleportTo(level,feet.x,feet.y+.003,feet.z,Set.of(),0,7,false);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
@@ -118,6 +120,13 @@ public final class SlipstreamTest extends BuildingGallery {
         });
         if(!counter){client.waitTicks(26);return;}
         client.waitFor(mc->SlippingSteel.open(mc.player)!=null,22);
+        client.runOnClient(mc->{
+            var target=mc.level.getEntity(SlippingSteel.open(mc.player).foe());
+            var d=target.position().add(0,target.getBbHeight()*.6,0).subtract(mc.player.getEyePosition());
+            mc.player.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+            mc.player.setXRot((float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance())));
+        });
+        client.waitTicks(7);
         picture("thread_"+color);
         server(()->{
             var p=player();
@@ -132,7 +141,8 @@ public final class SlipstreamTest extends BuildingGallery {
             check(before>knight.getHealth() && p.getHealth()==(color==SecondHand.BRASS?10:12),"wrong recovery");
             double returned=Aura.aura(p)-air+coat;
             int amount=color==SecondHand.BRASS?6:12;
-            check(returned>=amount-.001 && returned<amount+2,"breath "+returned);
+            double strike=AuraRules.hitGain(before-knight.getHealth(),1,1,false);
+            check(Math.abs(returned-strike-amount)<.002,"counter breath "+returned+" including "+strike+" for striking");
             check(SlippingSteel.open(p)==null && FerryKnot.book(p).answered() && p.totalExperience==xp,"one counter");
             rest=SlippingSteel.ready(p);
             check(rest==level.getGameTime()+240,"cooldown");
