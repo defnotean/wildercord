@@ -671,6 +671,7 @@ public final class OathholdQuests {
             .then(LionShield.command())
             .then(SixPrints.command())
             .then(FerryKnot.command())
+            .then(RopeDogs.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

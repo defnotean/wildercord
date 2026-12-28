@@ -1,4 +1,4 @@
-"""Seven hanging street signs for Oathhold. Designs drawn in 56-pixel cells.
+"""Eight hanging street signs for Oathhold. Designs drawn in 56-pixel cells.
 
 The lacquer, tassels and enamel mounts are shared. The vignettes are
 individual prints. Rendering never opens a reference or a source image.
@@ -539,8 +539,79 @@ def hitch(a):
     a.line(SKY,[(18,45),(24,44),(28,45),(33,44),(36,45)])
 
 
+def rope_dog(p):
+    # Like the keeper over the gable. The far ear picks up a warm rim,
+    # the rope dips twice and the blue side of the coat faces the water.
+    blue,grey,edge='#202136','#444461','#82789b'
+    peach,cream,red='#f6ac55','#ffe4ad','#f82239'
+    p.line(JADE,[(10,25),(10,16),(17,11)])
+    p.line(GLOW,[(44,12),(46,15),(46,22)])
+    p.glitter(15,17,2,WHITE)
+    p.glitter(42,14,1,HONEY)
+    p.glitter(43,21,1,IVORY)
+    p.panel(blue,[(14,45),(19,31),(24,26),(34,28),(40,45)],BLACK)
+    p.panel(cream,[(23,33),(30,31),(33,35),(28,45),(22,39)])
+    p.panel('#9f1329',[(20,32),(27,35),(34,34),(34,38),(27,40),(19,37)],PEN)
+    p.line(red,[(20,33),(27,36),(33,35)])
+    p.dot(22,35,CORAL)
+    stud(p,27,41,3)
+    # Far ear and brow.
+    p.panel(blue,[(34,16),(38,17),(41,23),(46,28),(45,32),(39,32),(34,26)],BLACK)
+    p.line(grey,[(38,19),(41,25),(45,28)])
+    p.line(ORANGE,[(39,28),(42,30),(44,29)])
+    p.panel(blue,[(19,27),(20,17),(24,12),(32,11),(37,13),(39,18),(38,26),
+                  (33,33),(24,33)],BLACK)
+    p.line(grey,[(21,21),(22,16),(26,13),(32,12),(35,13)],2)
+    p.panel(RUSSET,[(22,25),(28,23),(32,25),(32,31),(26,32),(22,30)])
+    p.line(peach,[(23,27),(29,24),(33,25)],2)
+    p.panel(cream,[(30,12),(33,12),(34,17),(32,24),(28,25),(31,16)])
+    p.line(WHITE,[(31,12),(32,15),(32,18)])
+    for x,y in ((26,21),(36,19)):
+        p.oval(x,y,3,3,BLACK)
+        p.oval(x,y,2,2,IVORY)
+        p.oval(x+1,y,2,2,RUSSET)
+        p.oval(x+1,y,1,1,BLACK)
+        p.dot(x,y-1,WHITE)
+        p.dot(x+1,y+2,GOLD)
+        p.line(ORANGE,[(x-2,y-4),(x,y-5),(x+1,y-5)],2)
+        p.line(HONEY,[(x-2,y-5),(x,y-6)])
+    p.panel('#0d101d',[(21,15),(18,18),(15,25),(11,29),(12,34),(15,36),(20,35),(24,30),(23,23)],PEN)
+    p.panel(blue,[(21,17),(16,26),(12,29),(14,33),(18,34),(22,29)])
+    p.line(grey,[(21,17),(17,25),(14,29),(15,32)],2)
+    p.line(edge,[(21,17),(18,21),(17,25)])
+    p.line(RUSSET,[(22,26),(21,30),(18,33)])
+    # The jaw is visible under the line.
+    p.oval(33,29,6,5,BLACK)
+    p.oval(33,30,5,3,peach)
+    p.line(IVORY,[(31,31),(35,31),(36,30)],2)
+    line=[(13,44),(17,39),(24,32),(28,28),(35,27),(40,31),(42,38),(46,42)]
+    for c,w in ((PEN,6),(COAL,5),(red,3)):
+        p.line(c,line,w)
+    p.line(CORAL,[(13,43),(20,35),(27,28)])
+    for x,y in ((16,39),(20,35),(24,31),(40,31),(44,39)):
+        p.line(VERMILION,[(x-1,y-1),(x+1,y+1)],2)
+        p.dot(x-1,y-1,IVORY)
+    p.oval(42,35,4,3,PEN)
+    p.oval(42,35,3,2,red)
+    p.line(CORAL,[(40,36),(43,34),(44,34)])
+    p.dot(41,35,IVORY)
+    p.panel(cream,[(24,28),(27,24),(32,20),(37,20),(41,23),(41,26),(38,28),
+                   (35,27),(33,29),(28,30)],RIND)
+    p.oval(32,25,4,3,IVORY)
+    p.oval(38,24,2,2,IVORY)
+    p.line(WHITE,[(27,25),(32,21),(37,21)])
+    p.dot(30,26,peach)
+    p.dot(28,27,peach)
+    p.panel(BLACK,[(32,22),(34,20),(38,20),(39,22),(36,25),(34,25)])
+    p.line(edge,[(33,22),(34,21),(37,21)])
+    p.dot(34,21,WHITE)
+    p.line(IVORY,[(13,45),(16,45)])
+    p.line(SKY,[(19,45),(21,44),(26,46),(34,44),(38,45)])
+
+
 SCENES = [(brass,MULBERRY,DUSK),(guild,NIGHT,SEA),(lion,PINE,GREEN),(crane,'#023f35',PINE),
-          (little_moon,'#022c30','#10425c'),(horse,'#40091e','#610d2b'),(hitch,'#10133b','#163c67')]
+          (little_moon,'#022c30','#10425c'),(horse,'#40091e','#610d2b'),(hitch,'#10133b','#163c67'),
+          (rope_dog,'#006969','#188677')]
 
 
 def miniature(a,i):
@@ -619,12 +690,27 @@ def miniature(a,i):
         p.line(HONEY,[(14,23),(21,20),(24,18),(25,18),(26,19),(22,21),(25,26)])
         p.line(SKY,[(13,29),(16,28),(19,29),(23,28)])
         stud(p,22,21,1,True)
+    if i==7:
+        p.line(IVORY,[(17,17),(20,15),(25,15),(25,16)])
+        p.line(WHITE,[(18,17),(21,17)])
+        p.oval(23,14,2,1,BLACK)
+        p.dot(22,13,IVORY)
+        p.line(CORAL,[(9,27),(16,20),(18,19)],2)
+        p.line(CORAL,[(25,19),(27,22),(27,24)],2)
+        p.line(IVORY,[(20,20),(22,20)])
+        p.oval(17,13,2,2,BLACK)
+        p.dot(16,13,WHITE)
+        p.dot(17,14,RUSSET)
+        p.dot(18,12,IVORY)
+        p.line(HONEY,[(16,11),(18,10)])
+        p.line(SILVER,[(13,12),(10,17)])
+        stud(p,17,26,2)
     stud(p,18,32,1,True)
     return p.im
 
 
 def signs():
-    sheet=Image.new('RGBA',(392,160))
+    sheet=Image.new('RGBA',(448,160))
     for i,(paint,bg,edge) in enumerate(SCENES):
         sign=mount(bg,edge)
         paint(sign)

@@ -124,6 +124,7 @@ public final class MarinerScreen extends Screen {
             case KOI -> "Koi";
             case TILT -> "Tilt";
             case GLOVES -> "Knot";
+            case DOGS -> "Paw";
             default -> throw new IllegalArgumentException(r.key);
         };
     }
@@ -512,7 +513,7 @@ public final class MarinerScreen extends Screen {
         }
     }
     private void guildSigns(GuiGraphicsExtractor g){
-        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,392,160);
+        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,448,160);
         for(int i=0;i<signs.length;i++){
             var r=MarinerRoute.STREET.get(i);
             int x=signX(i);
@@ -531,7 +532,7 @@ public final class MarinerScreen extends Screen {
         return (n>>8&c.mark())!=0?"Bring":(n&64)!=0?"Find":"Ask";
     }
     private void studies(GuiGraphicsExtractor g){
-        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,392,160);
+        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,448,160);
         for(var c:WildCamp.ALL){
             int i=c.slot(),x=printX(i);
             boolean raised=prints[i].isHoveredOrFocused() || index==i;

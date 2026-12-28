@@ -64,19 +64,41 @@ public record LuggageVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     }
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
     @Override public Page page(int n,VisitorBook b){return scene(actor.atExhibit(),n,b);}
+    static final int TELL=4,BOAT=5,DOG=6,AGAIN=7;
+    @Override public Page page(ServerPlayer p,int n,VisitorBook b){
+        var f=actor.atExhibit();
+        if(n>=1 && n<=3)RopeDogs.remember(p,actor,n,b);
+        if((n==BOAT || n==DOG) && RopeDogs.carve(p,actor,n==BOAT?FiveCalls.BOY:FiveCalls.HOUND)){
+            return next(n==BOAT?
+                "That is a very large coat. There's a nose peeking out. Look on the hull, under the sail. Will you tell Joel I put the little boy in?":
+                "One ear up, one bent. I'll give him a loop of red cord. Look just under the sail. Tell Joel the dog made it aboard.",3);
+        }
+        return scene(f,n,b,RopeDogs.chart(p));
+    }
     static Page scene(Visitors f,int n,VisitorBook b){
+        return scene(f,n,b,FiveCalls.NEW);
+    }
+    static Page scene(Visitors f,int n,VisitorBook b,FiveCalls dogs){
         var l=LINES[f.id()-1];
         boolean met=b.find("turnkey/"+f.id())!=0;
         if(n==1)return next(l.answer,1);
         if(n==2)return next(l.detail,2);
         boolean two=f.id()==7 && b.find("turnkey/1")!=0 || f.id()==1 && b.find("turnkey/7")!=0;
         if(n==3 && two)return next(f.id()==7?
-            "She's still got that little brass key? It's for the top step. I'll take her a copy of the book. She could do with a better view.":
-            "Kitty's writing letters now? I'd like one for the guest book, please. First time she signed it I got a little brown handprint.",3);
+            "She's still got my key? I'll take her a book. See, this is Kit with Rusk in his coat. And here the dog is grown, carrying Joel the line. Nel should put them on the boat.":
+            "I have her handprint. And a drawing of Kit bringing Rusk ashore. Who'd guess that dog would carry the line to Joel? Tell Nel at the boat. She'll know what to do.",3);
+        if(f.id()==4 && n==TELL && dogs.ready())return new Page(Component.literal(
+            "Kit brought a pup ashore inside his coat. Years later that dog carried Joel the line. Two rescues and room for one picture. Which should I cut into the boat?"),
+            2,ask("Kit carrying Rusk.",BOAT),ask("Rusk with the line.",DOG),ask("Give me a moment.",0));
+        if(f.id()==4 && n==AGAIN && dogs.carving()!=0)return next(dogs.carving()==FiveCalls.BOY?
+            "Have a look at the buttons. Beatrice told me Kit lost the second one from the top. You can just see the fur through the hole.":
+            "I've given him a copper eye. Walk round the boat. Even when you can't see the sail, you can see that eye watching the water.",3);
         var choices=new ArrayList<FolkTalk.Choice>();
         choices.add(ask(l.ask,1));
         choices.add(ask(f.id()==1?"Where are the rooms?":"What should I look for?",2));
         if(two)choices.add(ask(f.id()==7?"Novey kept your key.":"I know the girl in the carpet.",3));
+        if(f.id()==4 && dogs.ready())choices.add(ask("I know who held the rope.",TELL));
+        if(f.id()==4 && dogs.carving()!=0)choices.add(ask("Can I see the carving?",AGAIN));
         return new Page(Component.literal(met?l.back:l.first),choices,met?1:0);
     }
 }

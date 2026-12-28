@@ -16,10 +16,10 @@ public final class ChartMedals {
     static int radius(int i){return 13;}
 
     public static void sign(GuiGraphicsExtractor g,int i,int x,int y,int size){
-        g.blit(RenderPipelines.GUI_TEXTURED,LACQUER,x,y,i*size,size==56?0:56,size,size,392,160);
+        g.blit(RenderPipelines.GUI_TEXTURED,LACQUER,x,y,i*size,size==56?0:56,size,size,448,160);
     }
     static void small(GuiGraphicsExtractor g,int i,int x,int y){
-        g.blit(RenderPipelines.GUI_TEXTURED,LACQUER,x-15,y+3,i*36,56,30,30,36,36,392,160);
+        g.blit(RenderPipelines.GUI_TEXTURED,LACQUER,x-13,y+5,i*36,56,26,26,36,36,448,160);
     }
     private static final Identifier ALBUM=Wildercord.id("textures/gui/city_wild.png");
     static void portrait(GuiGraphicsExtractor g,int i,int x,int y,int n){

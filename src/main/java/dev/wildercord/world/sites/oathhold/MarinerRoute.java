@@ -35,12 +35,13 @@ public enum MarinerRoute {
     KOI(23,"koi","The Moon Thief",5),
     TILT(24,"tilt","Seven under the Rim",9),
     WILD(25,"prints","Under the Stars",6),
-    GLOVES(26,"glove","The Ferryman’s Gloves",5);
+    GLOVES(26,"glove","The Ferryman’s Gloves",5),
+    DOGS(27,"dogs","The Rope Dogs",7);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     /** The same sixteen spaces have little plates on the reverse. */
     public static final List<MarinerRoute> COINS=ALL.stream().filter(r->r.code<=16).toList();
-    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER,WINDOWS,KOI,TILT,GLOVES);
+    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER,WINDOWS,KOI,TILT,GLOVES,DOGS);
     public final int code,size;
     public final String key,title;
     MarinerRoute(int code,String key,String title,int size){
@@ -68,6 +69,7 @@ public enum MarinerRoute {
             }
             case WILD -> (Integer.bitCount(n&63)+Integer.bitCount(n>>8&63))+" / 12";
             case GLOVES -> StreetGuide.thread(n)+" / 6";
+            case DOGS -> FiveCalls.read(n).count()+" / 8";
             case TILT -> (LionShield.count(n)+(LionShield.asked(n)?1:0)+(LionShield.forged(n)?1:0))+" / 8";
             case KOI -> StreetGuide.scales(n)+" / 8";
             case WINDOWS -> TwinWindows.lit(n)?TwinWindows.answers(n)+" / 16":Integer.bitCount(n&7)+" / 4";
@@ -94,6 +96,7 @@ public enum MarinerRoute {
             case WINDOWS -> StreetGuide.windows(p);
             case TILT -> LionShield.book(p);
             case GLOVES -> StreetGuide.gloves(FerryKnot.book(p),WatchLights.record(p));
+            case DOGS -> RopeDogs.chart(p).ink();
             case WILD -> SixPrints.read(p).chart();
             case KOI -> StreetGuide.carp(MoonThief.read(p));
             case FEATHER -> FeatherGame.flags(p);
@@ -134,6 +137,7 @@ public enum MarinerRoute {
             case WINDOWS -> StreetGuide.nextWindow(ink);
             case TILT -> StreetGuide.nextLion(n);
             case GLOVES -> StreetGuide.nextKnot(n);
+            case DOGS -> FiveCalls.read(n).next();
             case WILD -> StreetGuide.nextPrint(n);
             case KOI -> StreetGuide.nextCup(n);
             case WARDS -> Ward.suggest(ink);
@@ -233,6 +237,7 @@ public enum MarinerRoute {
             case WINDOWS -> StreetGuide.window(index,ink);
             case TILT -> StreetGuide.rail(index,n);
             case GLOVES -> StreetGuide.slip(index,n);
+            case DOGS -> RopeDogs.stop(index,n);
             case WILD -> StreetGuide.naturalist(index,n);
             case KOI -> StreetGuide.pool(index,n);
             case WARDS -> Ward.stop(index,ink);

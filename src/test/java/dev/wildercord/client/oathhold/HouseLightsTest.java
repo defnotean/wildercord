@@ -90,6 +90,27 @@ class HouseLightsTest {
         }
     }
 
+    @Test void rescuedThenRescuerRemainClearOfTheWharf(){
+        for(int k=0;k<3;k++){
+            var marks=new HashSet<Long>();
+            for(int choice:new int[]{0,FiveCalls.BOY,FiveCalls.HOUND}){
+                var ink=new Count();
+                var d=new FairPaint(new PoseStack().last(),ink,true);
+                d.preserveFaces();
+                var before=d.pos(.352,.417,.981);
+                ink.minY=30;
+                FirstAboard.show(d,choice,k);
+                assertEquals(before,d.pos(.352,.417,.981));
+                if(choice==0)assertEquals(0,ink.vertices);
+                else{
+                    assertTrue(ink.vertices>1600 && ink.vertices<6300);
+                    assertTrue(ink.minY>3.61 && ink.maxY<5.99);
+                }
+                assertTrue(marks.add(ink.point));
+            }
+        }
+    }
+
     @Test void theHoundAndHoistKeepTheirPivots(){
         for(int i=0;i<2;i++){
             var ink=new Count();

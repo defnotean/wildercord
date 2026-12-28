@@ -130,7 +130,17 @@ public final class SectCompany {
     }
 
     boolean tick(SectMember m,ServerLevel level,long now){
-        if(eating>0 && !busy()){
+        if(eating>0 && (!busy() || walking())){
+            if(busy()){
+                if(guest.isRemoved() || !guest.isAlive() || guest.level()!=level || guest.isSpectator()
+                        || guest.distanceToSqr(m)>18*18){
+                    done(m,false);
+                }else{
+                    if(begin>=0)begin++;
+                    expires++;
+                    prior=m.position();
+                }
+            }
             m.getNavigation().stop();
             m.attend(SectDuty.EAT);
             if(--eating%14==0)m.playSound(SoundEvents.GENERIC_EAT.value(),.32F,1.14F);

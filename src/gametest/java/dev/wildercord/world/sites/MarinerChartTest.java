@@ -160,10 +160,14 @@ public final class MarinerChartTest extends ANewDay {
             verify(r,r.suggest(0),1,true);
             picture("hanging_"+r.key);
         }
+        tap(KEY_LEFT);verify(DOGS,6,1,false);
+        tap(KEY_RIGHT);verify(DOGS,0,1,false);
+        click(GLOVES.title);
         tap(KEY_LEFT);verify(GLOVES,4,1,false);
         check(client.computeOnClient(mc->((MarinerScreen)mc.gui.screen()).stop().name().equals(RailWatch.get(4).name())),"west watch");
         tap(KEY_LEFT);verify(GLOVES,3,1,false);
         tap(KEY_F);verify(GLOVES,0,1,true);
+        click(DOGS.title);
         tap(KEY_DOWN);verify(BELLS,0,1,true);
         tap(KEY_UP);verify(MarinerRoute.STREET.getLast(),MarinerRoute.STREET.getLast().suggest(0),1,true);
         click(CREWS.title);

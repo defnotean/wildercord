@@ -148,6 +148,20 @@ public final class SectMember extends PathfinderMob {
         host.sendSystemMessage(getName().copy().append("   ").append(line));
         return true;
     }
+    public boolean wantsBread(ServerPlayer host){
+        return food()<=15 && !isSleeping() && duty()!=SectDuty.EAT && speechEnd()<=level().getGameTime() &&
+            !onDuty(level().getOverworldClockTime()) && visitor==null && readyForSnack(host);
+    }
+    public boolean fromRusk(ServerPlayer host,dev.wildercord.pet.RuskHound dog){
+        if(!wantsBread(host) || !dog.belongsTo(host) || !takeRoll(host))return false;
+        boolean first=Friendship.record(host,this,Friendship.Part.RUSK,2,0);
+        getNavigation().stop();
+        getLookControl().setLookAt(dog,57,39);
+        var words=Component.literal(dev.wildercord.pet.RuskDelivery.answer(person(),first));
+        tell(words,level().getGameTime()+87);
+        host.sendSystemMessage(getName().copy().append("   ").append(words));
+        return true;
+    }
     public boolean takeRoll(ServerPlayer host){
         long now=level().getGameTime();
         if(!readyForSnack(host) || !life.feed(5,now))return false;

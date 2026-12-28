@@ -41,7 +41,7 @@ public final class RuskHound extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ACT=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BEADS=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> WHEN=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.LONG);
-    public static final int WALK=0, FOLLOW_NOSE=1, WAIT=2, PAW=3, MEAL=4, SWIM=5, ALERT=6, SHAKE=7;
+    public static final int WALK=0, FOLLOW_NOSE=1, WAIT=2, PAW=3, MEAL=4, SWIM=5, ALERT=6, SHAKE=7, CARRY=8, PRESENT=9;
     private enum Track {
         HOME("Home"),FRIEND("A new voice"),GRAVE("Your last trail");
         final String name;
@@ -49,6 +49,7 @@ public final class RuskHound extends PathfinderMob {
     }
     private @Nullable ServerPlayer keeper;
     private @Nullable Track trail;
+    private @Nullable RuskDelivery delivery;
     private @Nullable UUID friend;
     private @Nullable Vec3 end;
     private int still,hold,soaked,quiet,rest;
@@ -109,6 +110,7 @@ public final class RuskHound extends PathfinderMob {
     public int trust(){return entityData.get(BEADS);}
     public float elapsed(float partial){return (float)(level().getGameTime()-entityData.get(WHEN))+partial;}
     public boolean leading(){return trail!=null;}
+    public boolean delivering(){return delivery!=null;}
     public boolean belongsTo(ServerPlayer user){return keeper==user && RuskBond.live(user)==this;}
     private void signal(int id){
         if(act()==id)return;
@@ -130,6 +132,7 @@ public final class RuskHound extends PathfinderMob {
 
     private void clear(ServerPlayer p){
         trail=null;
+        delivery=null;
         friend=null;
         end=null;
         waiting=false;
@@ -186,7 +189,7 @@ public final class RuskHound extends PathfinderMob {
     }
     void ring(ServerPlayer p){
         if(!belongsTo(p))return;
-        if(trail==null)trackStory(p);
+        if(trail==null && delivery==null)trackStory(p);
         else{
             clear(p);
             RuskBell.tell(p,"Rusk falls back into step beside you.");
@@ -229,7 +232,7 @@ public final class RuskHound extends PathfinderMob {
     @Override public InteractionResult mobInteract(Player player,InteractionHand where){
         var hand=player.getItemInHand(where);
         if(hand.is(RuskBell.BELL))return InteractionResult.PASS;
-        if(!hand.isEmpty() && !fish(hand) && !hand.is(Items.COMPASS)
+        if(!hand.isEmpty() && !fish(hand) && !hand.is(Items.BREAD) && !hand.is(Items.COMPASS)
             && !hand.is(Items.RECOVERY_COMPASS) && !hand.is(Items.FEATHER))return InteractionResult.PASS;
         if(!(player instanceof ServerPlayer p))return InteractionResult.SUCCESS;
         if(!belongsTo(p) || !p.isAlive() || p.isSpectator() || distanceToSqr(p)>25 || !p.hasLineOfSight(this))
@@ -237,6 +240,18 @@ public final class RuskHound extends PathfinderMob {
         long now=level().getGameTime();
         if(now-lastTouch<11 && now>=lastTouch)return InteractionResult.SUCCESS;
         lastTouch=now;
+        if(hand.is(Items.BREAD)){
+            if(delivery!=null)return InteractionResult.SUCCESS;
+            var route=RuskDelivery.offer(this,p,where);
+            if(route!=null){
+                clear(p);
+                delivery=route;
+                signal(CARRY);
+                playSound(SoundEvents.WOLF_PANT_BABY.value(),.464F,1.45F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if(delivery!=null)clear(p);
         if(fish(hand))feed(p,hand);
         else if(hand.is(Items.COMPASS))trackDoor(p);
         else if(hand.is(Items.RECOVERY_COMPASS))trackGrave(p);
@@ -357,6 +372,38 @@ public final class RuskHound extends PathfinderMob {
         return true;
     }
 
+    private boolean carry(ServerPlayer p,RuskDelivery route){
+        var pupil=route.find(p);
+        if(pupil==null || isInWater() || rest>0 || distanceToSqr(p)>18*18){
+            delivery=null;
+            getNavigation().stop();
+            RuskBell.tell(p,"Rusk turns back. You've still got the bread.");
+            signal(WALK);
+            return false;
+        }
+        boolean near=RuskDelivery.contact(this,pupil);
+        getLookControl().setLookAt(pupil,29,28);
+        if(route.approach(near)){
+            delivery=null;
+            if(!route.deliver(this,pupil,p)){
+                signal(WALK);
+                return false;
+            }
+            p.level().sendParticles(ParticleTypes.HEART,pupil.getX(),pupil.getEyeY()+.22,pupil.getZ(),4,.19,.12,.22,.03);
+            playSound(SoundEvents.WOLF_AMBIENT_BABY.value(),.36F,1.32F);
+            perform(PAW,32);
+            return true;
+        }
+        if(near){
+            getNavigation().stop();
+            signal(PRESENT);
+        }else{
+            if(getNavigation().isDone() || tickCount%9==0)getNavigation().moveTo(pupil,1.06);
+            signal(CARRY);
+        }
+        return true;
+    }
+
     @Override protected void customServerAiStep(ServerLevel level){
         var p=keeper;
         if(p==null || !belongsTo(p) || p.level()!=level || !p.isAlive() || p.isRemoved() || p.isSpectator()){
@@ -364,6 +411,7 @@ public final class RuskHound extends PathfinderMob {
             return;
         }
         rescue(level,p);
+        if(delivery!=null && carry(p,delivery))return;
         double range=distanceToSqr(p);
         if(hold>0 && range<50 && !isInWater()){
             hold--;

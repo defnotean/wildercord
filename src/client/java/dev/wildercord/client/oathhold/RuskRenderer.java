@@ -69,7 +69,9 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
         double chew=s.act==MEAL?span(s.t,0,8,31,44):0;
         double shake=s.act==SHAKE?sin(s.t*1.526)*span(s.t,0,3,17,23):0;
         double sniff=s.hunt*(.925+.075*sin(.42*t));
-        double interested=s.act==ALERT?1:paw;
+        boolean loaded=s.act==CARRY || s.act==PRESENT;
+        double present=s.act==PRESENT?min(1,s.t/7.):0;
+        double interested=s.act==ALERT?1:loaded?.158+.814*present:paw;
         double stride=swim?.516*t:s.step*1.073;
         double down=max(chew,sniff);
         double bounce=swim?.036*sin(.37*t):(.033*cos(2*stride))*running+.011*sin(.119*t);
@@ -115,6 +117,11 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
             .tip(-.433-.079*down+.091*chew*sin(.83*t)-.083*interested+.049*sin(t*.131))
             .lean(.28*shake+(.057+.083*sit)*sin(t*.109)+.197*interested);
         face(d,t,.549*chew+.44*interested,false);
+        if(loaded){
+            d.push(0,-.137,.574+.076*present).lean(.074*sin(.45*t)).tip(.35*present);
+            BasketRope.bun(d,0,0,0,.323,2);
+            d.pop();
+        }
         if(chew>.026){
             d.push(-.02,-.113,.471).lean(.11*sin(.78*t)).scale(.271+.72*span(s.t,1,6,20,33));
             d.box(0,0,0,.426,.133,.126,0xd97746);

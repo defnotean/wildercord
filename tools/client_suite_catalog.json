@@ -1415,6 +1415,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.TurnkeyTourTest"]
   },
+  "rope-dogs": {
+    "description": "Catch the line, accompany Teacake and choose Rusk for the wharf.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RopeDogsTest"]
+  },
+  "second-bell": {
+    "description": "Read the book first. Carve Kit and take a real loaf from the owner to Ember.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SecondBellTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
