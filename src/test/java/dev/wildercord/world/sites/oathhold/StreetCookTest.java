@@ -62,6 +62,21 @@ class StreetCookTest {
                     assertTrue(a==null || a.isAir());
                 }
             }
+            // From either edge of the street, round the jamb and
+            // walk the full width of the galley at the original level.
+            for(int sign:new int[]{-1,1})for(int i=0;i<=5;i++){
+                int x=cx+i*sign;
+                for(int z=abs(cz)-1;z<=(i==5?20:abs(cz)-1);z++){
+                    var ground=room.at(x,0,z*f.side());
+                    assertNotNull(ground);
+                    assertTrue(ground.isFaceSturdy(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+                        net.minecraft.core.BlockPos.ZERO,net.minecraft.core.Direction.UP));
+                    for(int j=1;j<=2;j++){
+                        var a=room.at(x,j,z*f.side());
+                        if(a!=null && !a.isAir())fail("blocked entrance "+f+" at "+x+", "+z+" by "+a);
+                    }
+                }
+            }
             int work=0,offer=0,finish=0,idle=0;
             long start=3_000_000_007L;
             for(long t=start;t<start+f.period();t++){

@@ -17,10 +17,10 @@ final class AudienceTest {
     @Test void everySavedRoleKeepsItsOriginalWireNumber(){
         Set<Integer> used=new HashSet<>();
         var actors=List.of(LoftFolk.ALL,PostFolk.ALL,RiverHand.ALL,WingMaker.ALL,WashDay.ALL,
-            DockHand.ALL,RamHand.ALL,BellCrew.ALL,CourtGuest.ALL,RailWatch.ALL,RingRunner.ALL,ButtonFolk.ALL,WardFolk.ALL,GuildHand.ALL,GateCrew.ALL,Roundsman.ALL,MarketHand.ALL,StreetCook.people(),SunBearer.ALL);
+            DockHand.ALL,RamHand.ALL,BellCrew.ALL,CourtGuest.ALL,RailWatch.ALL,RingRunner.ALL,ButtonFolk.ALL,WardFolk.ALL,GuildHand.ALL,GateCrew.ALL,Roundsman.ALL,MarketHand.ALL,StreetCook.people(),SunBearer.ALL,RelayHand.ALL);
         var keys=List.of("LoftLamp","PostOffice","RiverHand","WingMaker","WashDay","Wharf",
-            "RamCourt","DivingBell","Audience","SplitRail","RingStreet","SixthButton","WardHouse","GuildBench","Kingfisher","RoundTrip","LastBasket","StreetKitchen","SunRoad");
-        int[] base={0,2048,4096,6144,7168,7680,8064,8128,8096,8032,1536,1280,1792,256,1248,2368,4000,5440,6080};
+            "RamCourt","DivingBell","Audience","SplitRail","RingStreet","SixthButton","WardHouse","GuildBench","Kingfisher","RoundTrip","LastBasket","StreetKitchen","SunRoad","GateLetters");
+        int[] base={0,2048,4096,6144,7168,7680,8064,8128,8096,8032,1536,1280,1792,256,1248,2368,4000,5440,6080,6128};
         assertEquals(base.length,ProcessionKind.values().length);
         for(int k=0;k<base.length;k++){
             assertNull(ProcessionKind.decode(base[k]));

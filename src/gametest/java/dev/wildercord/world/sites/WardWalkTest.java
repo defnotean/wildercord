@@ -48,7 +48,8 @@ public final class WardWalkTest extends OathholdWalk {
         var all=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-90,0,5),pos(107,41,202)));
         int n=all.size();
         check(kerbs==24 && all.stream().filter(p->p.delivery()!=null).count()==kerbs,"street carriers "+kerbs);
-        check(shops==40 && doors==4 && people==82 && beds>=62,"incomplete district "+shops+" / "+doors+" / "+people+" / "+beds);
+        check(all.stream().filter(p->p.kitchen()!=null).count()==16,"four kitchens per workshop");
+        check(shops==40 && doors==4 && people==82+16 && beds>=62,"incomplete district "+shops+" / "+doors+" / "+people+" / "+beds);
         check(attics>10 && links>=13,"lost roof or link");
         check(n==people+kerbs,"census "+people+" and "+kerbs+" found "+n);
         System.out.println("WARD WALK 16 blocks, "+shops+" shops with "+beds+" loft beds, "+doors+" original entrances, "+n+" people, "+attics+" roof rooms and "+links/13+" crossings");
@@ -92,6 +93,8 @@ public final class WardWalkTest extends OathholdWalk {
         view("workers",-17,10,39,-16,7,18);
         view("porch",-16,3,35,-16,3,25);
         view("gate",-30,5,22,-40,5,21);
+        view("kitchen",-43,4,8,-50,4,13);
+        view("kitchenend",-44,3,13,-53,3,13);
         view("hammer",-64,9,53,-65,11,32);
         view("strike",-78,5,39,-70,7,32);
         view("bellows",-72,18,47,-64,11,30);

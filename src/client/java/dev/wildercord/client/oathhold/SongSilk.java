@@ -37,6 +37,12 @@ final class SongSilk {
             if(abs(x-f.x(0,0))>96 || abs(z-f.z(0,0))>96)continue;
             for(int v:SIDE){
                 int k=v*10;
+                // At the outer gate the standard and the chorus used to
+                // overlap. Keep the span at the town end of the square.
+                if(k==10 && f.centre()==930){
+                    var b=home.offset(f.x(14,14),7,f.z(14,14));
+                    if(world.hasChunkAt(b) && world.getBlockState(b).is(Blocks.OCHRE_FROGLIGHT))continue;
+                }
                 double cx=home.getX()+f.x(0,k)+.5,cy=home.getY()+10.5,cz=home.getZ()+f.z(0,k)+.5;
                 double dist=eye.pos.distanceToSqr(cx,cy-1,cz);
                 if(dist>83*83 || !eye.cullFrustum.isVisible(new AABB(cx-11,cy-7,cz-11,cx+11,cy+1,cz+11)))continue;

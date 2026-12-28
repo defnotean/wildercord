@@ -86,7 +86,7 @@ final class HighDrapes {
         }
     }
 
-    private static void compass(FairPaint d,Silk m,double y){
+    static void compass(FairPaint d,Silk m,double y){
         d.push(0,y,0).tip(-PI/2);
         for(int i=0;i<32;i++){
             double a=i*PI/16,b=(i+1)*PI/16;

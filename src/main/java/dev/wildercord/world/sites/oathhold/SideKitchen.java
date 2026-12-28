@@ -43,12 +43,15 @@ final class SideKitchen {
         }
         for(int s:SIDES){
             int x=s*4;
-            p.post(x,1,-1,4,mode==1?STRIPPED_BIRCH_LOG:DARK_OAK_LOG);
-            p.put(x,1,-1,COPPER);
+            // Bring the two jambs forward to the counter. Delivery
+            // baskets pass either way behind it without vaulting a slab.
+            p.put(x,0,-1,s<0?COPPER:BRASS);
             p.put(x,3,-1,mode==2?GOLD:BRASS);
             p.put(x,4,-1,silk);
-            p.put(x,1,0,mode==3?CHISELED_TUFF_BRICKS:STRIPPED_DARK_OAK_LOG);
-            p.put(x,2,0,s<0?LANTERN:mode==1?POTTED_FERN:SOUL_LANTERN);
+            p.post(x,1,0,5,mode==1?STRIPPED_BIRCH_LOG:DARK_OAK_LOG);
+            p.put(x,1,0,mode==3?CHISELED_TUFF_BRICKS:COPPER);
+            p.put(x,3,0,s<0?SHROOMLIGHT:mode==1?HONEYCOMB_BLOCK:SEA_LANTERN);
+            p.put(x,4,0,silk);
         }
         p.across(-4,5,-1,4,STRIPPED_DARK_OAK_WOOD);
         p.put(0,5,-1,SEA_LANTERN);

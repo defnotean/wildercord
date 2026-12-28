@@ -81,13 +81,14 @@ public final class GateWalkTest extends FleetWalk {
             check(at(x(s*6,end),18,z(s*6,end)).is(OCHRE_FROGLIGHT),"vault light "+face+" "+s+" "+end);
             for(int u=-6;u<=6;u++)step(u,!outer && face==Direction.NORTH && end<0?6:1,end);
         }
-        int count=0,towers=0;
+        int count=0,towers=0,clerks=0;
         for(var post:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(post.lx()-x0)>23 || Math.abs(post.lz()-z0)>23)continue;
             path.steps(post.lx(),post.ly()-1,post.lz());
             // The same walk now reaches neighbours on the approach.
             // Count the two watch levels and the winch independently.
-            if(post.ly()==2 || post.ly()==18 || post.ly()==26)towers++;
+            if(RelayHand.at(post.lx(),post.ly(),post.lz(),post.archetype())!=null)clerks++;
+            else if(post.ly()==2 || post.ly()==18 || post.ly()==26)towers++;
             count++;
         }
         int neighbours=outer?(face==Direction.EAST?0:2):switch(face){
@@ -95,7 +96,18 @@ public final class GateWalkTest extends FleetWalk {
             case WEST, NORTH, SOUTH -> 2;
             default -> throw new AssertionError("vertical gate");
         };
-        check(towers==5 && count==5+neighbours,"watch "+towers+" stations "+count+" at "+face+" outer="+outer);
+        var yard=PostHouse.find(new GateLivery(face,outer));
+        check(clerks==(yard==null?0:2),"postal staff "+face+" "+clerks);
+        if(yard!=null){
+            var pen=AABB.ofSize(pos(x(-18,-16),yard.deck()+1,z(-18,-16)),7,3,7);
+            var horses=level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,pen,
+                e->e.getType()==EntityTypes.HORSE && e.hasCustomName() && yard.horse.equals(e.getCustomName().getString()));
+            check(horses.size()==1,"expected "+yard.horse+" at "+yard.sign+" found "+horses);
+            check(at(x(14,-16),6+yard.deck(),z(14,-16)).is(OCHRE_FROGLIGHT),"sorter's light");
+            for(int s:new int[]{-1,1})for(int u=6;u<=8;u++)for(int v=-18;v<=-14;v++)
+                step(u*s,yard.deck(),v);
+        }
+        check(towers==5 && count==5+neighbours+clerks,"watch "+towers+" stations "+count+" at "+face+" outer="+outer);
         var crowd=level.getEntitiesOfClass(OathholdCitizen.class,
             new AABB(pos(x0-24,1,z0-24),pos(x0+24,36,z0+24)));
         check(crowd.size()>=count,"watch on duty "+crowd.size());
@@ -159,6 +171,12 @@ public final class GateWalkTest extends FleetWalk {
             look("light",1,4,-15,-8,12,-6);
             look("crest",-3,9,-19,-13,16,-11);
             look("needle",1,4,-6,0,2,0);
+            if(new GateLivery(face,outer).counters()){
+                look("post",7,outer?5:4,-24,14,4,-16);
+                look("oats",-6,outer?5:4,-24,-14,4,-16);
+                look("runner",0,outer?4:3,-21,11,4,-17);
+                look("inn",0,outer?4:3,-30,0,7,-13);
+            }
         }
         look("path",0,5,5,0,14,-9);
         if(face==Direction.SOUTH && !outer){
