@@ -9,6 +9,10 @@ import dev.wildercord.world.sites.oathhold.*;
 import java.util.HashSet;
 
 class CraneFlightTest {
+    @org.junit.jupiter.api.BeforeAll static void start(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
     private static class Count implements VertexConsumer {
         int vertices;
         long point,pigment,uv;
@@ -59,6 +63,7 @@ class CraneFlightTest {
                     v.vertices=0;
                     CraneFlight.shop(d,s,i,lod,i<25);
                     CraneFlight.window(d,s,i,i,lod);
+                    if(lod>0)CraneFlight.shelf(d,s,i,lod,true,-1,0x5543);
                     assertEquals(marker,d.pos(1,2,3));
                     assertEquals(0,v.vertices%4);
                     block[lod]=Math.max(block[lod],v.vertices);

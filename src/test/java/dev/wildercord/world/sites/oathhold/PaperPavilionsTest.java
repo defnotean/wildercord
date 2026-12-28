@@ -20,6 +20,13 @@ class PaperPavilionsTest {
                 assertNull(road.at(41*side+x,y,-268+z));
             }
             for(int k=-7;k<=7;k++)for(int h=2;h<=4;h++)assertNull(road.at(46*side,h,-268+k));
+            for(int j=-1;j<=1;j++)for(int k=-2;k<=2;k++)for(int h=8;h<=17;h++)
+                assertNull(road.at(41*side+j,h,-268+k),"the paper needs open sky");
+            for(int t:new int[]{-1,1}){
+                assertNotNull(road.at(36*side,3,-268+t*9));
+                for(int h=9;h<15;h++)for(int j=9;j<=16;j++)
+                    assertNull(road.at(41*side,h,-268+t*j),"the eaves must be visible from the lane");
+            }
         }
         var homes=new HashSet<BlockPos>();
         var names=new HashSet<String>();

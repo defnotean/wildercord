@@ -8,6 +8,10 @@ import static dev.wildercord.client.oathhold.TurnedMetal.*;
 import static java.lang.Math.*;
 
 import dev.wildercord.world.sites.oathhold.CranePassage;
+import dev.wildercord.world.sites.oathhold.LampLetters;
+import dev.wildercord.world.sites.oathhold.WingYard;
+import dev.wildercord.world.sites.masters.SectSilk;
+import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.world.sites.oathhold.Playbill;
 import dev.wildercord.world.sites.oathhold.TwinWindows;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -31,6 +35,7 @@ final class CraneFlight {
         var l=mc.level;
         double t=l.getGameTime()+(double)partial;
         double age=t-TwinWindows.lifted(mc.player);
+        int book=TwinWindows.score(mc.player),blue=LampLetters.of(mc.player).memories();
         boolean night=Playbill.night(l.getOverworldClockTime());
         for(int side:SIDE){
             var check=city.offset(side<0?TwinWindows.FOLD:TwinWindows.LIGHT);
@@ -52,7 +57,10 @@ final class CraneFlight {
             ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(mat),(pose,out)->{
                 var d=new FairPaint(pose,out);
                 d.preserveFaces();
-                if(shop)shop(d,side,t,lod,night);
+                if(shop){
+                    shop(d,side,t,lod,night);
+                    if(lod>0)shelf(d,side,t,lod,night,book,blue);
+                }
                 if(lamps)window(d,side,t,age,lod);
                 if(crane)pass(d,side,t,detail,bird);
             });
@@ -85,6 +93,38 @@ final class CraneFlight {
                 if(lod>0)tassel(d,wash,0,-.218-r*1.08,0,.411,w*.51);
                 d.pop();d.stallLight(night);
             }
+        }
+    }
+    /** The eight lights under each roof carry the seven-row emblems
+     * from the gates. A letter opens one and sets its colour. */
+    static void shelf(FairPaint d,int side,double t,int lod,boolean night,int book,int blue){
+        for(int s:SIDE)for(int j=0;j<4;j++){
+            int id=(side>0?8:0)+(s>0?4:0)+j;
+            boolean lit=TwinWindows.heard(book,id);
+            double h=lit?1.364:.705;
+            double a=.062*sin(.113*t+.71*j+s);
+            d.stallLight(night);
+            d.push(3*s,9,(j-1.5)*1.166).yaw(s*PI/2).lean(a);
+            d.box(0,-h/2,0,.047,h,.046,HONEY);
+            if(lit){
+                d.push(0,-h-.439,0).yaw(.129*cos(.071*t+id)).scale(.836);
+                FestivalLamp.light(d,(blue&1<<id)!=0,1,t,0);
+                d.pop();
+                h+=.903;
+            }
+            int hue=WingYard.gift(id).rgb;
+            d.push(0,-h-.446,0).lean(-a*1.75);
+            d.push(0,0,0).lean(PI/4);
+            d.box(0,0,0,.617,.617,.141,lit?HONEY:BRASS);
+            d.box(0,0,0,.539,.539,.162,lit?LEAD:0x482035);
+            d.pop();
+            if(lod>1){
+                var crest=SectSilk.of(MastersRules.schoolId(id));
+                for(int x=0;x<7;x++)for(int y=0;y<7;y++)if(crest.stitch(x,y))
+                    d.box((x-3)*.056,(3-y)*.056,0,.057,.057,.177,brighten(hue,lit?128:48));
+            }else d.box(0,0,0,.196,.196,.18,hue);
+            if(lit && lod>1)tassel(d,hue,0,-.417,0,.459,a);
+            d.pop();d.pop();
         }
     }
     record Arc(double x,double y,double z,double yaw,double pitch,double bank){}

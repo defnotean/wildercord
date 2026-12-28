@@ -93,6 +93,29 @@ class TwinWindowsTest {
         assertFalse(CranePassage.near(guest,Vec3.atCenterOf(guest.gate().east(125))));
         assertFalse(CranePassage.near(guest,Vec3.atCenterOf(guest.gate().below(32))));
     }
+    @Test void aChangeOfAddressCannotEraseAnOldWish(){
+        var list=LampLetters.EMPTY;
+        var messages=new HashSet<String>();
+        for(int i=0;i<=20;i++)for(boolean blue:new boolean[]{true,false}){
+            var f=new LampLetters.Fold(i%16,i,35+i,blue);
+            assertTrue(messages.add(f.letter()) && messages.add(f.answer()));
+            assertTrue(f.letter().length()<150 && f.answer().length()<155);
+            list=list.add(f);
+            assertSame(list,list.add(f));
+            assertEquals(blue,(list.memories()&1<<f.school())!=0);
+        }
+        assertEquals(32,list.letters().size());
+        var codec=LampLetters.CODEC;
+        assertEquals(list,codec.parse(JsonOps.INSTANCE,codec.encodeStart(JsonOps.INSTANCE,list).getOrThrow()).getOrThrow());
+        for(int i=0;i<32;i++){
+            var letter=list.letters().get(i);
+            var page=list.turn(i+LampLetters.FIRST);
+            assertTrue(page.words().getString().contains(letter.name()));
+            var answer=list.turn(page.menu().getFirst().next());
+            assertTrue(answer.words().getString().contains(letter.answer()));
+            assertEquals(page.words(),list.turn(answer.menu().getFirst().next()).words());
+        }
+    }
     @Test void everyNeighbourHasAnotherStoryAfterTheLighting(){
         var lines=new HashSet<String>();
         for(var f:LanternFamily.ALL){

@@ -94,7 +94,17 @@ public record CraneVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var f=actor.artisan();
         if(n==STORY && f.head() && p.distanceToSqr(actor)<42.25)
             return next(story(p,f,voice(f).why),book.find(key(f))==0?1:0);
-        return words(f,n,book,score(p),selected(p));
+        var page=words(f,n,book,score(p),selected(p));
+        if(f.head() && lit(score(p))){
+            var box=LampLetters.of(p);
+            if(n>=LampLetters.FIRST)return box.turn(n);
+            if(n==0 && !box.letters().isEmpty()){
+                var options=new ArrayList<>(page.menu());
+                options.addFirst(ask("Did a light come back?",LampLetters.FIRST));
+                return new Page(page.words(),List.copyOf(options),0);
+            }
+        }
+        return page;
     }
     static Page words(LanternFamily f,int n,VisitorBook book,int flags,CourtRoll.Host to){
         var q=voice(f);

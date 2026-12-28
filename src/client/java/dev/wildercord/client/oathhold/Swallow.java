@@ -40,13 +40,19 @@ final class Swallow {
         String dir=abs(a)<12?"Ahead":abs(a)>145?"Behind":a>0?"Right":"Left";
         return dir+" "+round(d);
     }
+    private static boolean reading(Minecraft mc){
+        var p=mc.player;
+        var h=dev.wildercord.world.sites.oathhold.CranePassage.guest(p);
+        return h!=null && mc.level.getEntity(h.who()) instanceof dev.wildercord.aura.world.SectMember m &&
+            m.lantern()!=0 && p.distanceToSqr(m)<49;
+    }
     private static void bearing(GuiGraphicsExtractor g,DeltaTracker delta){
         var mc=Minecraft.getInstance();
         var p=mc.player;
         if(p==null || !p.isAlive() || p.isSpectator() || p.level().dimension()!=Level.OVERWORLD ||
                 mc.gui.screen()!=null || mc.gui.hud.isHidden())return;
         var pin=LanternRegister.guide(p);
-        if(pin==null)return;
+        if(pin==null || reading(mc))return;
         var dest=pin.at();
         var pos=p.getPosition(delta.getGameTimeDeltaPartialTick(false));
         double dx=dest.getX()+.5-pos.x,dz=dest.getZ()+.5-pos.z;
@@ -66,7 +72,7 @@ final class Swallow {
 
     static void submit(LevelRenderContext c,Minecraft mc,Identifier tex,double t){
         var pin=LanternRegister.guide(mc.player);
-        if(pin==null)return;
+        if(pin==null || reading(mc))return;
         var cam=c.levelState().cameraRenderState;
         var target=Vec3.atCenterOf(pin.at()).add(0,2.27,0);
         var ray=target.subtract(cam.pos);

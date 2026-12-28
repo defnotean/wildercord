@@ -117,6 +117,34 @@ final class PaperPavilions {
             p.put(x*3,5,4*v,shade);
         }
     }
+    /** An old espalier against the fountain. Branches reach over the
+     * water and frame the counter instead of filling the roof opening. */
+    static void pruned(Stonework a,int sign){
+        int x=sign*9,z=-7;
+        boolean pink=sign<0;
+        Block bark=pink?CHERRY_LOG:OAK_LOG;
+        Block leaf=pink?CHERRY_LEAVES:FLOWERING_AZALEA_LEAVES;
+        a.box(x-1,1,z-1,x+1,1,z+1,MOSS_BLOCK);
+        a.frame(x-2,2,z-2,x+2,z+2,SMOOTH_SANDSTONE_SLAB);
+        a.put(x-1,2,z+1,PINK_TULIP);
+        a.put(x+1,2,z-1,ALLIUM);
+        a.post(x,2,z,5,bark);
+        a.post(x,5,z+1,7,bark);
+        a.rib(x,6,z+1,x+sign*2,8,z+2,bark);
+        a.rib(x,5,z,x-sign*2,6,z,bark);
+        a.rib(x,5,z+1,x,6,z+4,bark);
+        for(int k=0;k<3;k++){
+            int u=x+sign*(k==0?-2:k==1?2:0),v=z+(k==0?0:k==1?2:4),h=k==1?9:7;
+            for(int i=-2;i<=2;i++)for(int j=-1;j<=2;j++){
+                int n=i*i+j*j;
+                if(n>5)continue;
+                a.leaf(u+i,h,v+j,leaf);
+                if(n<3)a.leaf(u+i,h+1,v+j,leaf);
+                if(n==5 || i==0 && j==1)a.leaf(u+i,h-1,v+j,leaf);
+            }
+        }
+        a.lamp(x,5,z+3,1,false);
+    }
     private static Block scarletPot(int s,int v){
         return v<0?(s<0?POTTED_POPPY:POTTED_CORNFLOWER):(s<0?POTTED_BAMBOO:POTTED_FERN);
     }

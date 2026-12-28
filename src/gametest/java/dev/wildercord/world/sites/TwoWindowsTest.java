@@ -26,8 +26,6 @@ import static java.lang.Math.*;
 public final class TwoWindowsTest extends CrewWalkTest {
     private UUID pupil;
     private BlockPos gate;
-    private Vec3 centre;
-    private double dx,dz;
     private String student;
     private final HashMap<Integer,UUID> people=new HashMap<>();
     private static final BlockPos CITY=new BlockPos(0,169,0);
@@ -71,15 +69,16 @@ public final class TwoWindowsTest extends CrewWalkTest {
     }
     private void streetFilm(){
         time(2460);
-        view("avenue",.174,3.33,-245,0,6.33,-268);
+        view("avenue",.174,3.07,-251.242,0,6.03,-268);
         loaded(41,1,-268);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,180);
         server(this::roster);
         watch();
         view("paper",-35.23,3.858,-268.16,-41,4.473,-268);
         view("faces",-46.387,3.625,-265.926,-40.6,3.52,-268.572);
-        view("bay",29.21,6.21,-253.22,40.3,6.3,-268);
-        view("eaves",-32.617,16.5,-249.85,-41.03,7.3,-269);
+        view("bay",25.44,4.267,-264.4,41,6.137,-267.21);
+        view("framed",40.5,3.602,-250.3,41,6.32,-268);
+        view("eaves",-34.7,19.65,-252.67,-41.03,7.8,-267);
         view("sky",0,6.183,-249.771,16.45,13.819,-261);
         // Begin before the downstroke that brings the blue crane over
         // Abbey Road. Follow the long axis of the bird into the turn.
@@ -141,7 +140,9 @@ public final class TwoWindowsTest extends CrewWalkTest {
         client.waitFor(mc->lit(score(mc.player)) && lifted(mc.player)>0,50);
         roll("windows",186,(i,t)->{
             double u=i/185.,v=.5-.5*cos(PI*u);
-            angle(t,46.883+9.41*v,3.644+19.335*v,-267.476-2.76*v,39.818-11.36*v,4.551+15.841*v,-268);
+            // Remain over the lane until well clear of the opposite gable.
+            angle(t,46.483+3.214*v+7.548*pow(v,6),3.644+21.115*v,-267.476-.83*v,
+                40.33-13.654*pow(v,2),4.46+20.82*v+3.144*sin(PI*v),-268);
         });
         view("gold",35.944,3.577,-268.488,41.12,4.21,-268.1);
         view("lamp",-37.248,3.759,-269.14,-41,3.568,-267.77);
@@ -255,7 +256,6 @@ public final class TwoWindowsTest extends CrewWalkTest {
             try{a.mobInteract(p,InteractionHand.MAIN_HAND);}
             finally{p.setShiftKeyDown(false);}
             check(a.lantern()<0,"accept the blue paper "+a.duty()+" beat "+a.action()+" time "+level.getGameTime());
-            centre=v;dx=side.getStepX();dz=side.getStepZ();
             p.sendOverlayMessage(Component.empty());
             return;
         }
@@ -266,17 +266,25 @@ public final class TwoWindowsTest extends CrewWalkTest {
         client.waitFor(mc->mc.level.getEntity(pupil) instanceof SectMember m && m.lantern()<0,27);
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         if(hidden)client.runOnClient(mc->{mc.gui.hud.getChat().clearMessages(false);mc.gui.hud.toggle();});
-        double x=centre.x-.5,y=centre.y-169,z=centre.z-.5;
+        client.waitTicks(4);
         try{roll("lantern",147,(j,t)->{
             var a=onRoll(pupil);
-            double u=j/146.,q=.904*cos(u*PI),r=3.583+.25*sin(u*PI);
-            double rise=2.16*pow(max(0,u-.54)/.46,2);
-            angle(t,x+r*dx+q*dz,y+1.617,z+r*dz-q*dx,x,y+1.316+rise,z);
+            // Keep the visitor's feet on the court. Only the pitch of
+            // their gaze changes as the lantern goes up.
+            user().connection.send(new net.minecraft.network.protocol.game.ClientboundSetTimePacket(t,java.util.Map.of()));
+            check(user().isAlive() && user().onGround(),"feet on the ground at "+j+" "+user().position());
             if(j==36)check(a.lantern()<0 && a.speechEnd()>t && !a.words().getString().isEmpty(),"the memory");
             if(j==109)check(heard(score(user()),a.school()) && Friendship.of(user(),a).affinity()==12,"the reply");
         });}finally{if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());}
         client.waitTicks(22);
         server(this::remembered);
+    }
+    @Override protected void exposure(String title,int frame,long tick){
+        if(!title.equals("lantern"))return;
+        double u=frame/146.;
+        float pitch=(float)(4.24-33.41*pow(max(0,u-.487)/.513,2));
+        client.runOnClient(mc->mc.player.setXRot(pitch));
+        client.waitTicks(1);
     }
     private void remembered(){
         var p=user();var a=onRoll(pupil);
@@ -284,6 +292,9 @@ public final class TwoWindowsTest extends CrewWalkTest {
         check(heard(score(p),a.school()) && blue(score(p)) && answers(score(p))==1,"one reply");
         check(p.totalExperience==215,"125 + 90 XP, got "+p.totalExperience);
         check(invited(p,a) && CranePassage.guest(p).gate().equals(gate),"return from school");
+        var letters=LampLetters.of(p).letters();
+        check(letters.size()==1 && letters.getFirst().name().equals(student) && letters.getFirst().blue()
+            && letters.getFirst().letter().equals(LampLetters.wish(a.person(),true)),"a memory on the string");
         check(FolkTalk.book(p).find("two_windows/1")==1 && FolkTalk.book(p).find("two_windows/9")==1,"both stories");
     }
     @Override protected void record(){
@@ -314,8 +325,24 @@ public final class TwoWindowsTest extends CrewWalkTest {
                 check(!CranePassage.flying(user()),"one return");
             });
             host.waitFor(s->people.values().stream().allMatch(id->level.getEntity(id)!=null),430);
+            client.waitFor(mc->mc.level.getEntity(people.get(9))!=null && LampLetters.of(mc.player).memories()==1,354);
             host.runOnServer(s->{
                 roster();
+                command("register clear");
+                var bryn=actor(9);
+                check(bryn.hasLineOfSight(user()),"back at the second window");
+                bryn.mobInteract(user(),InteractionHand.MAIN_HAND);
+                check(FolkTalk.listening(user(),bryn),"Bryn has the answer");
+            });
+            client.waitForScreen(dev.wildercord.client.ConversationScreen.class);
+            client.waitTicks(6);
+            pick(0);picture("folded");
+            pick(0);picture("letter");
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+            client.waitTicks(2);
+            client.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+            host.runOnServer(s->{
+                command("cranes read");
                 System.out.println("CRANE both sisters, sixteen artisans, takeoff cancelled and retried, blue memory with "+
                     student+", bond 8 to 12, one trip home after reload.");
             });

@@ -36,7 +36,7 @@ public final class TwinWindows {
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    static void init(){Data.init();CranePassage.init();}
+    static void init(){Data.init();CranePassage.init();LampLetters.init();}
     public static int score(Player p){return p.getAttachedOrElse(Data.RECORD,0);}
     public static long lifted(Player p){return p.getAttachedOrElse(Data.WHEN,-10000L);}
     public static boolean lit(int n){return (n&OPEN)!=0;}
@@ -138,6 +138,7 @@ public final class TwinWindows {
     /** Called at the end of a shared release at school. */
     public static void reply(ServerPlayer p,SectMember m){
         if(!invited(p,m))return;
+        LampLetters.keep(p,m);
         int n=score(p),id=m.school();
         if(heard(n,id))return;
         int after=remember(n,id);
@@ -164,6 +165,7 @@ public final class TwinWindows {
     }
     static LiteralArgumentBuilder<CommandSourceStack> command(){
         return literal("cranes").executes(c->read(c.getSource().getPlayerOrException()))
+            .then(literal("read").executes(c->LampLetters.read(c.getSource().getPlayerOrException())))
             .then(literal("home").executes(c->CranePassage.home(c.getSource().getPlayerOrException())))
             .then(literal("stay").executes(c->CranePassage.stay(c.getSource().getPlayerOrException(),false))
                 .then(literal("confirm").executes(c->CranePassage.stay(c.getSource().getPlayerOrException(),true))));

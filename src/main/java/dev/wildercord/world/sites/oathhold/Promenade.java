@@ -183,8 +183,12 @@ final class Promenade {
             var a=p.facade(k*29,0,0,k<0?EAST:WEST);
             if(inner){
                 fountain(a,f);
-                tree(a,-9,-7,r!=GateRoad.WEST,true);
-                tree(a,9,-7,r==GateRoad.SOUTH,true);
+                if(r==GateRoad.NORTH){
+                    for(int hand:SIDES)PaperPavilions.pruned(a,hand);
+                }else{
+                    tree(a,-9,-7,r!=GateRoad.WEST,true);
+                    tree(a,9,-7,r==GateRoad.SOUTH,true);
+                }
                 for(int t:SIDES){
                     a.across(7*t-1,2,8,7*t+1,SPRUCE_PLANKS);
                     a.across(7*t-1,3,8,7*t+1,t<0?MOSS_CARPET:CARPET.blue());
