@@ -38,7 +38,7 @@ public record CoachRoad(int id,List<RingRunner> stations,int dx,int dz) {
     public int way(int phase){return phase<count()*BEAT?1:-1;}
     public boolean serves(int i,int way){return i>=0 && i<count() && (way==1?i<count()-1:way==-1 && i>0);}
     public BlockPos platform(int i,int way){
-        return stations.get(i).arch().offset(-5*dx-3*way*dz,0,-5*dz+3*way*dx);
+        return stations.get(i).arch().offset(-5*dx-4*way*dz,0,-5*dz+4*way*dx);
     }
     public int waitTicks(long now,int i,int way){
         int elapsed=floorMod(now+offset()-stage(i,way)*BEAT,gap());

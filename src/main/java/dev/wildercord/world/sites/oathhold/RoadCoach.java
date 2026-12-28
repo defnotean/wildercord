@@ -84,7 +84,7 @@ public final class RoadCoach extends Entity {
         if(city==null || city.baseY()!=tile.getY())return InteractionResult.PASS;
         var home=new BlockPos(city.originX(),city.baseY(),city.originZ());
         var here=tile.subtract(home);
-        if(Math.abs(Math.max(Math.abs(here.getX()),Math.abs(here.getZ()))-935)!=3)return InteractionResult.PASS;
+        if(Math.abs(Math.max(Math.abs(here.getX()),Math.abs(here.getZ()))-935)!=4)return InteractionResult.PASS;
         for(var road:ALL)for(int i=0;i<road.count();i++)for(int way:new int[]{-1,1}){
             if(!road.platform(i,way).equals(here))continue;
             if(!ready(p,tile))return InteractionResult.FAIL;

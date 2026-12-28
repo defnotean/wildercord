@@ -1337,6 +1337,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HeartWalkTest"]
   },
+  "copper-reel": {
+    "description": "Ride alongside the southern team by day and follow a coach home by lamplight, one exposure per game tick.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CopperReelTest"]
+  },
   "copper-line": {
     "description": "Catch the southern coach, ride through two stops, dismount on request, interrupt a journey with a roadblock and reload.",
     "purpose": "area",

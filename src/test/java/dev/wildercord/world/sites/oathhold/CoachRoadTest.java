@@ -35,12 +35,16 @@ class CoachRoadTest {
                     assertTrue(markers.add(at));
                     int x=at.getX()-yard.x(0,0),z=at.getZ()-yard.z(0,0);
                     assertTrue(plan.at(x,0,z).is(LODESTONE));
-                    assertEquals(way>0?938:932,max(abs(at.getX()),abs(at.getZ())));
+                    assertEquals(way>0?939:931,max(abs(at.getX()),abs(at.getZ())));
                     int phase=a.stage(i,way)*BEAT;
                     assertEquals(way,a.way(phase));
                     assertEquals(i,a.index(phase));
                     var cab=a.sample(a.length(phase,0));
-                    assertEquals(1,hypot(cab.x()-at.getX(),cab.z()-at.getZ()),1e-7);
+                    assertEquals(2,hypot(cab.x()-at.getX(),cab.z()-at.getZ()),1e-7);
+                    for(int h=1;h<=2;h++)for(int j=0;j<=3;j++){
+                        var b=plan.at(x-a.dx()*j,h,z-a.dz()*j);
+                        assertTrue(b==null || b.isAir(),yard+" waiting space "+way+" at "+j);
+                    }
                     assertEquals(a.dx()*way,cab.fx(),1e-7);
                     assertEquals(a.dz()*way,cab.fz(),1e-7);
                     if(a.serves(i,way)){

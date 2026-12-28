@@ -49,9 +49,9 @@ final class VergeStalls {
                 p.put(u-1,0,25,PALE);p.put(u+1,0,25,PALE);
             }else if((u+24)%6==0)p.put(u,0,25,PALE);
         }
-        // Twin fares. At a terminus the outside stone points back
-        // across the road. Keep the whole track flush for walkers.
-        for(int i:new int[]{22,28}){
+        // Keep both boarding tiles a full block beyond the wheels.
+        // A coach at the kerb must leave its dial in plain view.
+        for(int i:new int[]{21,29}){
             p.put(-16,0,i,LODESTONE);
             p.put(-17,0,i,BRASS);
             p.put(-15,0,i,BRASS);

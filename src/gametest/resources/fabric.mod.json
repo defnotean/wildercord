@@ -187,6 +187,7 @@
       "dev.wildercord.world.sites.RedRamWalkTest",
       "dev.wildercord.world.sites.OtherHalfTest",
       "dev.wildercord.world.sites.HeartWalkTest",
+      "dev.wildercord.world.sites.CopperReelTest",
       "dev.wildercord.world.sites.CopperLineTest",
       "dev.wildercord.world.sites.LongRoundTest",
       "dev.wildercord.world.sites.MarinerChartTest",

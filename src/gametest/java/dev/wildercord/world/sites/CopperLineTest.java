@@ -38,7 +38,7 @@ public final class CopperLineTest extends CrewWalkTest {
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            p.teleportTo(level,tile.getX()+.5-way*2.31,170,tile.getZ()+.5,Set.of(),-90*way,30,false);
+            p.teleportTo(level,tile.getX()+.5-2.31,170,tile.getZ()+.5,Set.of(),-90,30,false);
             check(level.noCollision(p),"space by the marker");
         });
         client.waitTicks(6);
@@ -70,7 +70,7 @@ public final class CopperLineTest extends CrewWalkTest {
             user().setGameMode(GameType.SPECTATOR);
             angle(level.getGameTime(),tile.getX()+5.9,3.04,931.51,tile.getX()+1.38,2.49,937.32);
         });
-        loaded(tile.getX(),0,938);
+        loaded(tile.getX(),0,939);
         world.getServer().waitFor(s->LINE.present(level.getGameTime(),i,1)>=0,LINE.gap()+37);
         picture("coach_house");
         // The two directions meet here. Follow the same team to
