@@ -19,13 +19,22 @@ public final class HeartWalkTest extends CrewWalkTest {
         view(name,x,2.62,z,tx,4.97,tz);
     }
     private void doors(int side){
-        var path=new CityFootpath(level,169,side*201-19,-52,side*201+19,-29).from(208*side,0,-44);
+        var path=new CityFootpath(level,169,side*201-19,-52,side*201+19,-3).from(208*side,0,-44);
         for(int x=185;x<=218;x++)for(int z=-39;z<=-35;z++)path.steps(x*side,0,z);
         for(int z=-49;z<=-32;z++)for(int x=206;x<=210;x++)path.steps(x*side,0,z);
         for(int x=-4;x<=4;x++)path.steps(194*side+x,0,-42);
         for(int u=-2;u<=2;u++){
             path.steps(214*side+u,0,-43);
             path.steps(214*side+u,0,-45);
+        }
+        for(int z=-32;z<=-5;z++)for(int x=208;x<=210;x++)path.steps(x*side,0,z);
+        if(side>0){
+            check(at(199,1,-14).is(net.minecraft.world.level.block.Blocks.CAMPFIRE),"quilt fire");
+            for(int u=-3;u<=3;u++)for(int v=-3;v<=3;v++)if(u!=0 || v!=0)path.steps(199+u,0,v-14);
+            path.steps(199,0,-20);
+        }else{
+            path.steps(-190,0,-23);
+            path.steps(-190,0,-18);
         }
         path.near(201*side,0,-40);
         book(201*side,1,-40,3);
@@ -43,13 +52,20 @@ public final class HeartWalkTest extends CrewWalkTest {
             walk(end+"_cross",208*s,-49,208*s,-12);
             view(end+"_apothecary",208*s,2.62,-33,196*s,6.74,-43);
             view(end+"_table",198*s,2.62,-37.51,194*s,3.218,-44.2);
-            view(end+"_house",208*s,9.83,-32,194*s,12.36,-44);
+            view(end+"_house",190.57*s,12.33,-28.413,194*s,11.785,-44);
             view(end+"_counter",194.3*s,2.74,-37.503,194*s,2.34,-43.51);
             view(end+"_wagon",211*s,2.65,-37,214*s,3.143,-43);
             view(end+"_beds",186*s,2.62,-36,191*s,2.65,-33);
-            view(end+"_length",201*s,25,-26,202*s,3.6,-42);
+            view(end+"_length",(s>0?201:186)*s,25,-26,200*s,5.6,-42);
+            view(end+"_bottle",197.33*s,5.84,-32.82,194*s,12.57,-44);
             view(end+"_above",212*s,29,-23,200*s,1,-40);
         }
+        view("coverlet",198.75,4.31,-3,199,6.84,-22);
+        view("warp",208,2.66,-16,199,3,-16);
+        walk("open",209,-5,208,-40);
+        walk("green",-209,-5,-208,-40);
+        view("honey",-190,3.31,-14,-190,2.83,-21);
+        view("foxstreet",214,31,7,200,4,-22);
         walk("west",-171,9,-138,6);
         walk("arcade",-146,7,-176,7);
         walk("beyond",-188,-9,-157,-10);
@@ -79,6 +95,7 @@ public final class HeartWalkTest extends CrewWalkTest {
         walk("south",0,208,0,172);
         view("approach",6,31,206,4,0,144);
         time(13981);
+        view("fox_light",193.17,3.46,-6.19,198,6.603,-18);
         view("west_dusk",-214,2.67,-37.2,-194,8,-41);
         view("east_dusk",188,2.67,-37.25,212,7,-42);
         walk("late",26,150,-3,167);

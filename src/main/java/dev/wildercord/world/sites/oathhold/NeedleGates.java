@@ -18,7 +18,7 @@ final class NeedleGates {
     static final Block LIME=STAINED_GLASS.lime(),LAVENDER=STAINED_GLASS.purple();
     static final CivicPlan PLAN=new CivicPlan(NeedleGates::plan,true);
     static void place(OathholdCanvas c){
-        if(!c.intersects(-218,-49,218,-31) || c.clipMinLx()>-185 && c.clipMaxLx()<185)return;
+        if(!c.intersects(-218,-49,218,-4) || c.clipMinLx()>-185 && c.clipMaxLx()<185)return;
         PLAN.place(c);
         c.lecternBook(-201,1,-40,SOUTH,"The short measure","Hett at the Still",List.of(
             "The first bottle has a line for a man and a line for a horse. I was nine. I filled to the wrong one. The horse made such a fuss.",
@@ -30,6 +30,7 @@ final class NeedleGates {
             "Bring back something from a hard road. Someone under the wall will know it. Ask them what they'd like to sew."));
     }
     private static void plan(Stonework p){
+        FoxLoom.yards(p);
         for(int s:SIDES){
             boolean east=s>0;
             for(int x=185;x<=218;x++)for(int z=-43;z<=-33;z++){

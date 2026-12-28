@@ -16,6 +16,17 @@ class NeedleGatesTest {
         }
     }
 
+    @Test void theLoomAndFirstCampLeaveTheWallWalkOpen(){
+        var p=NeedleGates.PLAN;
+        for(int x=206;x<=210;x++)for(int z=-32;z<=-5;z++)clear(x,z,3);
+        for(int x=-210;x<=-208;x++)for(int z=-32;z<=-5;z++)clear(x,z,3);
+        for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++){
+            assertNotNull(p.at(x+199,0,z-14));
+            if(x==0 && z==0)assertTrue(p.at(199,1,-14).is(CAMPFIRE));
+            else clear(x+199,z-14,3);
+        }
+    }
+
     @Test void leaveFiveLanesForCarriagesAndAnOpenTurnIntoTheGateRoad(){
         var plan=NeedleGates.PLAN;
         for(int s:new int[]{-1,1}){
