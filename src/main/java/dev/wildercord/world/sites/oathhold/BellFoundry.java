@@ -75,8 +75,12 @@ public record BellFoundry(int id,BellHouse house,Role job,int row,PlannedSpawn p
                 yaw=s*(-90+180*v);w=max(w,span(b,178,198,401,427));
             }
             case WAX -> {
-                x=s*(197-1.676-1.18*span(b,177,221,405,447));
-                z=row+.104*s-(house.bank()<0?11.932:9.28)*v;yaw=90*s;
+                // Work from the shoulder. Leave the aisle through the middle
+                // of the stone open to visitors even during a hammer stroke.
+                double seat=span(b,177,221,405,447);
+                x=s*(197-1.676-1.305*seat);
+                z=row+.816*u+(.104*s-(house.bank()<0?11.932:9.28))*v;
+                yaw=s*(90+27*seat);
             }
             case WICK -> {
                 x=s*(197+2.034+.604*q);z=row+s*(.788-8.448*v);yaw=s*(90-180*v);

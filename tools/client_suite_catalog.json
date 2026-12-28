@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "bell-roads": {
+    "description": "Trace four bearings from the generated capital to real arenas, earn all four keepsakes with accelerated combat and bring the voices home.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TheBellRoadsTest"]
+  },
   "fifth-bell": {
     "description": "Catch a hammer blow under the palace, play four rescues on a gate drum, let Nessa open the door and carry the call into the field.",
     "purpose": "area",

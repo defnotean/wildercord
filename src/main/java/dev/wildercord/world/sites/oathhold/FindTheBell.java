@@ -19,7 +19,7 @@ import static net.minecraft.commands.Commands.literal;
 final class FindTheBell {
     private FindTheBell(){}
     private record Trail(BellMould bell,SiteSearch course){}
-    private record Pin(BellMould bell,BlockPos at,String title){}
+    private record Pin(BellMould bell,BlockPos at,String title,boolean arrived){}
     private static final AttachmentType<Trail> LOOK=AttachmentRegistry.create(Wildercord.id("bell_survey"),b->{});
     private static final AttachmentType<Pin> PIN=AttachmentRegistry.create(Wildercord.id("bells_course"),b->{});
     private static final AttachmentType<BlockPos> LAST=AttachmentRegistry.create(Wildercord.id("bells_home"),
@@ -48,12 +48,22 @@ final class FindTheBell {
             guide(p,m.bell,true);
             return;
         }
-        p.sendOverlayMessage(Component.literal(m.title+"   ·   "+
-            OwlFlight.bearing(p.blockPosition(),m.at,"Search the area")));
+        var here=p.blockPosition();
+        double distance=Math.hypot(here.getX()-m.at.getX(),here.getZ()-m.at.getZ());
+        if(m.title.equals(m.bell.boss) && distance<48){
+            if(!m.arrived){
+                say(p,m.bell.site+"   ·   "+m.bell.entrance());
+                p.setAttached(PIN,new Pin(m.bell,m.at,m.title,true));
+            }
+            return;
+        }
+        if(m.arrived)p.setAttached(PIN,new Pin(m.bell,m.at,m.title,false));
+        String hint=distance<32?m.at.toShortString():OwlFlight.bearing(here,m.at);
+        if(here.distSqr(m.at)>25)p.sendOverlayMessage(Component.literal(m.title+"   ·   "+hint));
     }
     private static int pin(ServerPlayer p,BellMould bell,String title,BlockPos here){
         clear(p);
-        p.setAttached(PIN,new Pin(bell,here,title));
+        p.setAttached(PIN,new Pin(bell,here,title,false));
         say(p,title+"   ·   "+here.getX()+", "+here.getZ()+"   ·   /adventurer bells clear to put away.");
         point(p);
         return 1;

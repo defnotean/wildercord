@@ -13,6 +13,12 @@ import static org.junit.jupiter.api.Assertions.*;
 final class FifthBellTest {
     @BeforeAll static void start(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
 
+    @Test void arrivalNamesTheActualMeansOfWakingEachEncounter(){
+        assertTrue(BellMould.WREN.entrance().contains("Kiln Heartstone"));
+        assertTrue(BellMould.MOTH.entrance().contains("Listening Belfry"));
+        assertTrue(BellMould.LILY.entrance().contains("Crossing Bell"));
+        assertTrue(BellMould.HERON.entrance().contains("storm and wind"));
+    }
     @Test void fourDifferentWaysOutAndEveryLittleHammerGetsATurn(){
         var sites=new HashSet<String>();
         var gifts=new HashSet<String>();

@@ -189,7 +189,7 @@ public final class FifthBell {
         if(!fresh)return;
         say(p,b.benefit+". Crouch and use a bell in the air or /adventurer bells call. Friends and pets within twelve blocks hear it too.");
         if(voices(n)==4)FindTheBell.nessa(p);
-        else if(next(n,record)!=null)say(p,"Another voice is waiting. Touch the drum again after the play.");
+        else if(next(n,record)!=null)say(p,"Another voice is waiting. After the play, empty your hand and touch the drum again.");
         else say(p,"The watch will remember you.   /adventurer bells");
     }
     static String after(int n){

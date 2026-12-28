@@ -51,7 +51,17 @@ public final class TheFifthBellTest extends CrewWalkTest {
         check(look.length()<4.39 && !level.getBlockState(p.blockPosition().below()).isAir(),"reach "+p.position());
     }
     private void press(BlockPos key){
-        client.waitFor(mc->mc.hitResult instanceof BlockHitResult r && r.getBlockPos().equals(key),97);
+        client.waitTicks(7);
+        String missed=client.computeOnClient(mc->{
+            var target=mc.hitResult;
+            if(target instanceof BlockHitResult r && r.getBlockPos().equals(key) &&
+                    r.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK)return "";
+            return mc.player.position()+" facing "+mc.player.getViewVector(1)+" aiming at "+
+                (target instanceof net.minecraft.world.phys.EntityHitResult entity?
+                entity.getEntity().getName().getString():String.valueOf(target));
+        });
+        if(!missed.isEmpty())picture("blocked");
+        check(missed.isEmpty(),"cannot touch "+key+" "+missed);
         try{client.getInput().pressKey(o->o.keyUse);client.waitTicks(1);}
         finally{client.getInput().releaseKey(o->o.keyUse);}
     }
@@ -94,7 +104,7 @@ public final class TheFifthBellTest extends CrewWalkTest {
             server(()->check(FolkTalk.book(user()).find("bronze/0")==5,"heard both sides"));
         }
         server(()->{
-            aim(key,2.59*s,1,-1.241);
+            aim(key,2.487*s,1,-.796);
             if(b==LILY){
                 check(Postbag.grant(user(),b.proof),"earlier victory");
                 evidence|=b.proof.bit;
@@ -120,7 +130,10 @@ public final class TheFifthBellTest extends CrewWalkTest {
             });
         }else{
             world.getServer().waitFor(h->b.hot(level.getGameTime()) && b.since(level.getGameTime())<16,450);
-            if(b==MOTH)press(key);
+            if(b==MOTH){
+                server(()->aim(key,2.487*s,1,-.796));
+                press(key);
+            }
             else server(()->check(use(user(),key,side)==InteractionResult.SUCCESS_SERVER,"warm wax "+b));
         }
         world.getServer().waitFor(h->b.started(FifthBell.score(user())),487);

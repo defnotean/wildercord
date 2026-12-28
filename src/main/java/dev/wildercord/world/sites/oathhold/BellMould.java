@@ -41,6 +41,14 @@ public enum BellMould {
         this.slot=slot;this.house=house;this.boss=boss;this.site=site;this.lair=lair;this.proof=proof;
         this.story=story;this.answer=answer;this.left=left;this.right=right;this.promise=promise;this.benefit=benefit;
     }
+    String entrance(){
+        return switch(this){
+            case WREN -> "Touch the Kiln Heartstone on the court floor.";
+            case MOTH -> "Use the Listening Belfry at the edge of the sanctum.";
+            case LILY -> "Ring the Crossing Bell on the deck.";
+            case HERON -> "Take storm and wind spells for the seals upstairs. Walk up to the altar beyond them.";
+        };
+    }
     public BlockPos die(){return house.local(-4,1,0);}
     public BlockPos lintel(){return house.local(-6,5,0);}
     public BellFoundry founder(){return BellFoundry.get(slot*4+1);}

@@ -70,6 +70,17 @@ final class BellFoundryTest {
         assertEquals(46,verdicts.size());
         assertEquals(69,calls.size());
     }
+    @Test void allFourPatternMakersLeaveRoomToReachTheHotWax(){
+        for(var b:BellMould.ALL){
+            var wax=b.founder().other();
+            for(int t=0;t<wax.period();t++){
+                if(!b.hot(t) || b.since(t)>=14)continue;
+                var a=wax.step(t);
+                double space=wax.post().lz()+a.dz()-b.die().getZ();
+                assertTrue(space>.64,b+" "+t+" "+space);
+            }
+        }
+    }
     @Test void everyPairArrivesBeforeSpeakingAndBothMembersLeave(){
         for(var f:BellFoundry.ALL){
             var p=f.post();
