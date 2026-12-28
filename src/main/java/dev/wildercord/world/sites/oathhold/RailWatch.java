@@ -13,7 +13,7 @@ import static java.lang.Math.*;
 /** Six berths on each gallery. The pair under a particular sail take
  * opposite watches. Both are awake when the lamps change hands. */
 public record RailWatch(int id,String name,String duty,Trade gesture,PlannedSpawn post,
-                        int boat,String memory,String answer) implements Procession {
+                        int boat,String memory,String answer) implements RailShift.Tenant {
     public static final int X=-132,Z=-142;
     public static final List<RailWatch> ALL=cast();
     public static int bunk(int i){return X-28+8*i;}
@@ -26,6 +26,7 @@ public record RailWatch(int id,String name,String duty,Trade gesture,PlannedSpaw
         return h>=13300 && h<22100;
     }
     public String ship(){return boat<0?"":CanalCrew.values()[boat].name;}
+    public net.minecraft.core.Direction head(){return net.minecraft.core.Direction.NORTH;}
     public BlockPos pillow(BlockPos home){return home.north(5);}
     public static RailWatch get(int n){return n<1 || n>ALL.size()?null:ALL.get(n-1);}
     static RailWatch read(int n,Archetype job){

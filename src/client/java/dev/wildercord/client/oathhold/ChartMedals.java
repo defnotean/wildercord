@@ -9,9 +9,9 @@ import net.minecraft.resources.Identifier;
 public final class ChartMedals {
     private ChartMedals(){}
     private static final Identifier SHEET=Wildercord.id("textures/gui/city_medals.png");
-    static int x(int i){return i<6?310+37*i:307+32*(i-6);}
-    static int y(int i){return i<6?213:249;}
-    static int radius(int i){return i<6?16:15;}
+    static int x(int i){return 307+32*(i%7);}
+    static int y(int i){return i<7?213:249;}
+    static int radius(int i){return 15;}
 
     public static void print(GuiGraphicsExtractor g,int id,int x,int y,boolean large){
         int n=large?56:28;

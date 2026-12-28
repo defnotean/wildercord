@@ -8,6 +8,25 @@ import static java.lang.Math.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RibbonPoseTest {
+    @Test void allElevenWardGesturesStayWithinReach(){
+        var tasks=new HashSet<>();
+        for(var f:dev.wildercord.world.sites.oathhold.WardFolk.ALL){
+            tasks.add(f.job());
+            double reach=0,when=0;
+            for(double t=0;t<502;t+=.375){
+                var p=LampHands.at(f,t,f.step(t).yaw(),1,true,0,0);
+                var spine=p.joints().get("body");
+                for(int s:new int[]{-1,1}){
+                    var socket=spine.transform(new org.joml.Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+p.lift(),0);
+                    double d=socket.distance(p.hand(s));
+                    if(d>reach){reach=d;when=t;}
+                }
+            }
+            assertTrue(reach<8.75,f.job()+" reach "+reach+" for "+f.name()+" at "+when);
+        }
+        assertEquals(11,tasks.size());
+    }
+
     @Test void theBowStaysOnTheStringsAndBothSticksReturnToTheHead(){
         for(int id=35;id<=36;id++){
             var f=ButtonFolk.get(id);

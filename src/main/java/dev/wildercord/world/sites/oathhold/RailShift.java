@@ -1,6 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
@@ -10,24 +11,29 @@ import net.minecraft.world.level.block.state.properties.BedPart;
  * each change of watch. */
 final class RailShift {
     private RailShift(){}
-    private static boolean ready(OathholdCitizen a,BlockPos head,boolean occupied){
+    interface Tenant extends Procession {
+        BlockPos pillow(BlockPos home);
+        boolean asleep(long time);
+        Direction head();
+    }
+    private static boolean ready(OathholdCitizen a,BlockPos head,Direction facing,boolean occupied){
         var level=a.level();
-        var foot=head.south();
+        var foot=head.relative(facing.getOpposite());
         if(!level.hasChunkAt(head) || !level.hasChunkAt(foot))return false;
         var bed=level.getBlockState(head);
         var end=level.getBlockState(foot);
         return bed.getBlock() instanceof BedBlock && bed.is(end.getBlock()) &&
             bed.getValue(BedBlock.PART)==BedPart.HEAD && end.getValue(BedBlock.PART)==BedPart.FOOT &&
-            bed.getValue(BedBlock.FACING)==net.minecraft.core.Direction.NORTH &&
-            end.getValue(BedBlock.FACING)==net.minecraft.core.Direction.NORTH &&
+            bed.getValue(BedBlock.FACING)==facing &&
+            end.getValue(BedBlock.FACING)==facing &&
             bed.getValue(BedBlock.OCCUPIED)==occupied;
     }
 
-    static boolean rest(OathholdCitizen a,RailWatch watch){
+    static boolean rest(OathholdCitizen a,Tenant watch){
         if(!watch.asleep(a.level().getOverworldClockTime()))return false;
         var head=watch.pillow(a.workplace());
-        if(!ready(a,head,false))return false;
-        var step=head.south(2);
+        if(!ready(a,head,watch.head(),false))return false;
+        var step=head.relative(watch.head().getOpposite(),2);
         a.atLamp(false);
         var path=a.getNavigation();
         // Vanilla navigation can stop just over a block short of
@@ -55,10 +61,10 @@ final class RailShift {
         }
         return true;
     }
-    static void wake(OathholdCitizen a,RailWatch watch){
+    static void wake(OathholdCitizen a,Tenant watch){
         var p=watch.pillow(a.workplace());
         if(!watch.asleep(a.level().getOverworldClockTime()) || !p.equals(a.getSleepingPos().orElse(null))
-                || !ready(a,p,true)){
+                || !ready(a,p,watch.head(),true)){
             a.stopSleeping();
             a.getNavigation().stop();
         }

@@ -3,6 +3,9 @@ package dev.wildercord.client.lore;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.oathhold.ChartMedals;
 import dev.wildercord.world.sites.oathhold.CourtRoll;
+import dev.wildercord.world.sites.oathhold.Ward;
+import dev.wildercord.world.sites.oathhold.FourPillows;
+import dev.wildercord.world.sites.oathhold.Quilt;
 import dev.wildercord.world.sites.oathhold.Petition;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
@@ -44,7 +47,7 @@ public final class SatchelScreen extends Screen {
     private Button action;
     private int overflow;
     private Button flip;
-    private final Button[] slips=new Button[4];
+    private final Button[] slips=new Button[5];
     private List<Pin> roads=List.of();
     private List<Card> tickets=List.of();
     private boolean showingRoads;
@@ -52,7 +55,7 @@ public final class SatchelScreen extends Screen {
     private ItemStack payment=ItemStack.EMPTY;
     private Component share=Component.empty();
     private int displayed=-1;
-    private long roadRecord,ink;
+    private long roadRecord,ink,cloth;
     private Pin request;
     private long deadline;
 
@@ -181,13 +184,14 @@ public final class SatchelScreen extends Screen {
     private void roads(){
         if(flip==null)return;
         long grants=CourtRoll.of(minecraft.player).ink();
-        if(displayed==selected && record==roadRecord && grants==ink){
+        if(displayed==selected && record==roadRecord && grants==ink && cloth==Quilt.read(minecraft.player).sewn()){
             if(disabled!=waiting())lockTickets();
             return;
         }
         displayed=selected;
         roadRecord=record;
         ink=grants;
+        cloth=Quilt.read(minecraft.player).sewn();
         request=null;
         flip.setMessage(text(showingRoads?"roads_back":"roads"));
         if(!showingRoads){
@@ -244,6 +248,12 @@ public final class SatchelScreen extends Screen {
                 var f=SandFighter.ALL.get(pin.stop());
                 yield new Card(Component.literal(f.name),text("roads_duel",f.colour().toLowerCase(java.util.Locale.ROOT)),
                     text("roads_coach"));
+            }
+            case WARDS -> {
+                var k=Keepsake.at(selected);
+                var story=FourPillows.find(k);
+                yield new Card(Component.literal(Ward.printedName(pin.stop())),Component.literal(story.name()),
+                    Component.literal(k.earned(cloth)?"Turn your patch.":found?"Bring your news.":"Meet them in daylight."));
             }
             case COURT -> {
                 var q=Petition.ALL.get(pin.stop());
@@ -332,7 +342,7 @@ public final class SatchelScreen extends Screen {
 
     @Override public boolean keyPressed(KeyEvent event){
         if(LoreJournalClient.mapping().matches(event)){onClose();return true;}
-        if(showingRoads && event.key()>=InputConstants.KEY_1 && event.key()<=InputConstants.KEY_4){
+        if(showingRoads && event.key()>=InputConstants.KEY_1 && event.key()<=InputConstants.KEY_5){
             lookUp(event.key()-InputConstants.KEY_1);
             return true;
         }

@@ -181,6 +181,10 @@ public final class SatchelTest extends BuildingGallery {
         checkChart(MarinerRoute.COURT,2,false);
         picture("routes_hearing");
         backTo(IRON);
+        key(InputConstants.KEY_5);
+        checkChart(MarinerRoute.WARDS,11,false);
+        picture("routes_ward");
+        backTo(IRON);
         pick(COLLAR);
         picture("routes_mojito");
         // Repeated clicks in the left page browse without packing.

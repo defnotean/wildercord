@@ -16,11 +16,11 @@ class MarinerRouteTest {
         Bootstrap.bootStrap();
     }
 
-    @Test void thirteenCoinsLeadTo139DifferentAddresses(){
+    @Test void fourteenCoinsLeadTo152DifferentAddresses(){
         var codes=new HashSet<Integer>();
         var keys=new HashSet<String>();
         var addresses=new HashSet<BlockPos>();
-        assertEquals(13,ALL.size());
+        assertEquals(14,ALL.size());
         for(var r:ALL){
             assertTrue(keys.add(r.key));
             assertTrue(codes.add(r.code));
@@ -40,7 +40,7 @@ class MarinerRouteTest {
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(-1,0));
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(r.size,0));
         }
-        assertEquals(139,addresses.size());
+        assertEquals(152,addresses.size());
     }
     @Test void chartAndRegisterShareOneBirdAndKeepTheLettersAndWind(){
         for(int sent=0;sent<=SENT;sent++){

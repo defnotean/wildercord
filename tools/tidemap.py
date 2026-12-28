@@ -280,10 +280,9 @@ def frame():
         gem(a,x,90,4)
     for x in range(309,496,4):
         a.box(x,101,x+1,101,'#deae71')
-    # Leave the first six coins in the old sockets. The seventh
-    # socket in the lower row holds the seal of the High Court.
-    for j in range(13):
-        x,y,r=(310+37*j,213,17) if j<6 else (307+32*(j-6),249,15)
+    # Seven sockets per row. Keep the click centres in ChartMedals.
+    for j in range(14):
+        x,y,r=307+32*(j%7),213+36*(j//7),15
         for k,c in enumerate((VIRID,PEN,CHIP,BLACK)):
             a.oval(x,y,r-k,r-k,c)
     a.box(304,268,501,268,VIRID)

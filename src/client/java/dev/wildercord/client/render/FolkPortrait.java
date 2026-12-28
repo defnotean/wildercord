@@ -81,7 +81,7 @@ public final class FolkPortrait {
         if(entity.isInvisible() || !entity.isAlive() || entity.isBaby())return;
         var worker=RoadHand.look(entity);
         if(entity.isSleeping() && worker==null && !(entity instanceof SectMember)
-                && !(entity instanceof OathholdCitizen resident && resident.rail()!=null))return;
+                && !(entity instanceof OathholdCitizen resident && (resident.rail()!=null || resident.ward()!=null)))return;
         Frame snap;
         if(entity instanceof SectMember m)snap=student(m,v,partial);
         else if(SacredPigQuest.look(entity)==SacredPigQuest.PRIEST){

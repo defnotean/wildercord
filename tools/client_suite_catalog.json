@@ -1349,6 +1349,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LentButtonTest"]
   },
+  "four-pillows": {
+    "description": "Take the 45 keepsake stories to Hett and all eleven infirmaries, change a stitch, see the beds fill and revisit the save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourPillowsTest"]
+  },
   "heart-walk": {
     "description": "Return on foot to the west aqueduct and the south canal between the palace, shops, inn and sun gate.",
     "purpose": "area",

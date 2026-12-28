@@ -25,7 +25,7 @@ final class LampRound extends Goal {
         actor.atLamp(false);
     }
     @Override public void tick(){
-        if(role instanceof RailWatch watch && RailShift.rest(actor,watch))return;
+        if(role instanceof RailShift.Tenant watch && RailShift.rest(actor,watch))return;
         var home=Vec3.atBottomCenterOf(actor.workplace());
         var q=role.step(actor.level().getGameTime());
         var offset=actor.position().subtract(home);

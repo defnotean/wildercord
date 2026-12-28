@@ -173,6 +173,7 @@ public final class OathholdLaw {
         WatchLights.init();
         LongRound.init();
         LentButton.init();
+        Quilt.init();
 		Nosebag.init();
 		HighLetters.init();
 		SupperBook.init();

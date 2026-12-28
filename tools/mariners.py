@@ -1,4 +1,4 @@
-"""The thirteen enamel stops of the mariner's chart.
+"""The fourteen enamel stops of the mariner's chart.
 
 The big roundels and their hand-tuned small print share a punch.
 All paths use integer pixels at 56 x 56. No source bitmaps.
@@ -568,6 +568,66 @@ def small_hearing(a):
     a.dot(18,9,IVORY)
 
 
+def quilt(a):
+    # Orange fox on indigo cloth with a hooked needle following
+    # the last red stitch. Leave a cool edge between fur and hem.
+    a.box(0,0,55,55,NIGHT)
+    a.oval(27,27,23,23,'#142078')
+    for x in range(7,51,4):
+        for y in range(8,50,4):
+            if ((x+y)//4)&1:
+                a.box(x,y,x+3,y+3,'#232d9e')
+            a.dot(x+1,y+1,'#494dba')
+    for x,y in ((25,9),(44,34),(18,41),(9,23)):
+        a.glitter(x,y,1,HONEY)
+    a.panel(PEN,[(8,11),(18,13),(23,18),(28,18),(37,12),(42,12),(39,24),
+                 (40,31),(30,36),(26,41),(22,41),(18,36),(8,32),(12,26)])
+    a.panel(RUSSET,[(10,13),(18,15),(24,21),(30,21),(40,13),(37,24),(38,30),
+                    (30,34),(24,40),(14,33),(10,31),(14,26)])
+    a.panel('#f34824',[(12,15),(19,18),(23,23),(29,22),(37,16),(35,25),
+                       (37,29),(26,36),(23,37),(12,30),(15,25)])
+    a.panel('#ff8c19',[(14,23),(17,18),(21,20),(29,20),(35,18),(35,25),
+                       (31,28),(25,34),(21,32),(16,29),(13,27)])
+    for s in (-1,1):
+        def p(dx,y):return (25+s*dx,y)
+        a.panel(COAL,[p(7,22),p(12,16),p(10,24)])
+        a.panel(ROSE,[p(9,21),p(11,18),p(10,22)])
+        a.panel(IVORY,[p(0,35),p(7,29),p(12,28),p(13,31),p(4,36),p(0,40)])
+        a.panel(WHITE,[p(0,34),p(5,30),p(12,29),p(7,32),p(0,36)])
+        a.line(PEN,[p(8,26),p(6,28),p(4,28)],2)
+        a.dot(*p(7,26),WHITE)
+        a.line(HONEY,[p(2,22),p(6,21)])
+    a.box(23,34,27,36,PEN)
+    a.dot(24,34,SKY)
+    a.line(PETAL,[(16,38),(19,41),(26,43),(32,42),(36,40)])
+    a.line(ROSE,[(15,38),(18,41),(25,44),(32,43),(37,40),(40,35),(40,29),(45,24)],2)
+    a.line(WHITE,[(35,42),(45,16)],2)
+    a.line(SKY,[(36,43),(46,18)])
+    a.oval(45,19,2,4,IVORY)
+    a.line(PEN,[(46,17),(45,20)])
+    a.line(ROSE,[(41,16),(45,19),(49,20),(50,23),(49,28)])
+    a.dot(43,16,PETAL)
+    a.glitter(43,25,1,WHITE)
+
+
+def small_quilt(a):
+    palette = [NIGHT,ULTRAMARINE,'#e53818','#ffa91a',IVORY,WHITE,PEN,HONEY]
+    for y,row in enumerate((
+        '21111111111112','22311111111322','26231111113262',
+        '26323333332362','12333333333321','32333333333323',
+        '12363333336321','24266333366242','45542333324554',
+        '14455433455441','11244566544211','11122466422111',
+        '11111244211111','11111122111111')):
+        for x,c in enumerate(row):
+            a.dot(6+x,6+y,palette[int(c)])
+    a.line(ROSE,[(10,20),(12,22),(17,21),(19,19),(20,14)])
+    a.line(IVORY,[(17,21),(22,9)])
+    a.dot(21,11,WHITE)
+    a.dot(22,11,ROSE)
+    a.dot(12,7,HONEY)
+    a.dot(14,20,WHITE)
+
+
 def die(art,i):
     a=Print(56,56,940+i)
     art(a)
@@ -647,12 +707,14 @@ def badge(source,i):
         a.dot(19,13,IVORY)
     if i==12:
         small_hearing(a)
+    if i==13:
+        small_quilt(a)
     rim(a,28)
     return a.im
 
 
 def tray():
-    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing]
+    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing,quilt]
     sheet=Image.new('RGBA',(224,336))
     for i,art in enumerate(arts):
         b=die(art,i)
