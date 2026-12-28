@@ -137,7 +137,7 @@ public final class MarinerChartTest extends ANewDay {
             picture("hanging_"+r.key);
         }
         tap(KEY_DOWN);verify(BELLS,0,1,true);
-        tap(KEY_UP);verify(MarinerRoute.STREET.getLast(),0,1,true);
+        tap(KEY_UP);verify(MarinerRoute.STREET.getLast(),MarinerRoute.STREET.getLast().suggest(0),1,true);
         click(CREWS.title);
         tap(KEY_LEFT);verify(CREWS,4,1,false);
         tap(KEY_P);verify(POST,0,1,true);

@@ -212,4 +212,31 @@ final class StreetGuide {
             (n&260)!=0?"Finish the song here. The sisters have been waiting for a reason to talk since the night the ship went down.":
             "After the four waters, hum the tune to either cook. Both sisters worked aboard the same ship the night the moon went missing.",done);
     }
+
+    static int nextLion(int n){
+        if(!LionShield.loan(n) && LionShield.count(n)==0)return 7;
+        if(LionShield.count(n)<6)return LionShield.next(n);
+        if(!LionShield.asked(n))return 6;
+        return LionShield.kin(n)?7:LionShield.forged(n)?8:7;
+    }
+    static Stop rail(int i,int n){
+        if(i<6){
+            var tag=i<3?"Red. Shield in your other hand. ":"Blue. Face the grey. ";
+            return new Stop(LanceClock.start(i),LionShield.NAMES[i],
+                tag+"Stand on the lion. Touch it empty-handed. "+LionShield.action(i),LionShield.done(n,i));
+        }
+        var f=TiltFolk.get(i==6?16:i==7?1:9);
+        var p=f.post();
+        var b=new BlockPos(p.lx(),p.ly(),p.lz());
+        if(i==6)return new Stop(b,f.name(),LionShield.asked(n)?
+            "Show Kit the name after the smith has stamped the shield.":
+            "After six clean passes ask the blue drummer about the dent. Listen for the hammer underneath the drum.",LionShield.asked(n));
+        boolean yet=LionShield.forged(n);
+        String name=i==7?"The heart. Block a monster to heal two hearts. Friends get one.":
+            "The mantle. Block a monster to heal one heart. Friends get two.";
+        String hint=!LionShield.loan(n) && LionShield.count(n)==0?
+            "Ask the smith for a shield. Put it in your other hand. Wear it to the three black lions beside the red rail.":
+            yet?name+" Change smiths any time. Use /adventurer tilt.":name+" Bring six names and the drummer's answer.";
+        return new Stop(b,f.name(),hint,yet);
+    }
 }

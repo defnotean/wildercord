@@ -20,6 +20,7 @@ enum ProcessionKind {
     WATCH("TowerDuty",6992,GateHours.class,GateHours::get,GateHours::read),
     CRANES("LampFamily",6936,LanternFamily.class,LanternFamily::get,LanternFamily::read),
     TROUPE("SunTroupe",6912,SunTroupe.class,SunTroupe::get,SunTroupe::read),
+    TILT("TiltFolk",6784,TiltFolk.class,TiltFolk::get,TiltFolk::read),
     POOL("Fishmonger",6752,Fishmonger.class,Fishmonger::get,Fishmonger::read),
     GLASS("ShoreFolk",6736,ShoreFolk.class,ShoreFolk::get,ShoreFolk::read),
     RIG("FogHand",6688,FogHand.class,FogHand::get,FogHand::read),

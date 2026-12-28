@@ -668,6 +668,7 @@ public final class OathholdQuests {
             .then(PocketMarket.command())
             .then(KnotBook.command())
             .then(MoonThief.command())
+            .then(LionShield.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

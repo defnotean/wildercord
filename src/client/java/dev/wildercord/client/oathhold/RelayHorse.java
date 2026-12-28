@@ -16,6 +16,9 @@ final class RelayHorse {
     private static final int[] MANE={0x753735,0x2f202c,0x927377,0x1c1724,0xffdc99,0x321c22,0xe4ded2,0x291c23};
 
     static void team(FairPaint d,int number,int colour,double t,double steps,double pace,double stride,int detail){
+        team(d,number,colour,t,steps,pace,stride,detail,0);
+    }
+    static void team(FairPaint d,int number,int colour,double t,double steps,double pace,double stride,int detail,int lists){
         int paint=COAT[number%8],mane=MANE[number%8],shade=tone(paint,187);
         int cuts=detail>1?9:6;
         double beat=steps*2*PI;
@@ -45,6 +48,7 @@ final class RelayHorse {
         d.box(0,.5,-.106,.819,.121,.109,DARK);
         oval(d,GOLD,0,-.113,.941,.191,.186,.083,cuts);
 
+        if(lists!=0)Trapper.cloth(d,lists,beat,detail);
         double bend=.62+.147*pace*sin(beat-.24)+.027*cos(.114*t);
         d.push(0,.178,.462).tip(bend);
         oval(d,paint,0,.421,0,.322,.719,.346,cuts);
@@ -81,6 +85,7 @@ final class RelayHorse {
             plume(d,colour,GOLD,0,0,0,.02,.39,-.158,.116,.54,true);
             d.pop();
         }
+        if(lists!=0)Trapper.mask(d,lists,beat,detail);
         d.pop();d.pop();
         // A fan of locks opens behind the croup as the pace rises.
         for(int j=-1;j<=1;j++){

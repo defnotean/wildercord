@@ -32,12 +32,13 @@ public enum MarinerRoute {
     CREWS(20,"crews","Muster Yard",5),
     FEATHER(21,"feather","Borrowed Legs",3),
     WINDOWS(22,"cranes","Two Windows",4),
-    KOI(23,"koi","The Moon Thief",5);
+    KOI(23,"koi","The Moon Thief",5),
+    TILT(24,"tilt","Seven under the Rim",9);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     /** The same sixteen spaces have little plates on the reverse. */
     public static final List<MarinerRoute> COINS=ALL.stream().filter(r->r.code<=16).toList();
-    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER,WINDOWS,KOI);
+    public static final List<MarinerRoute> STREET=List.of(BELLS,CREWS,FEATHER,WINDOWS,KOI,TILT);
     public final int code,size;
     public final String key,title;
     MarinerRoute(int code,String key,String title,int size){
@@ -63,6 +64,7 @@ public enum MarinerRoute {
                 for(var g:Outfit.ALL)knots+=MusterBook.knots(n,g);
                 yield knots+" / 9";
             }
+            case TILT -> (LionShield.count(n)+(LionShield.asked(n)?1:0)+(LionShield.forged(n)?1:0))+" / 8";
             case KOI -> StreetGuide.scales(n)+" / 8";
             case WINDOWS -> TwinWindows.lit(n)?TwinWindows.answers(n)+" / 16":Integer.bitCount(n&7)+" / 4";
             case FEATHER -> Integer.bitCount(n&(FestivalStage.GAME|FestivalStage.LION|FestivalStage.TOLD))+" / 3";
@@ -86,6 +88,7 @@ public enum MarinerRoute {
             case BELLS -> StreetGuide.bells(p,home);
             case CREWS -> StreetGuide.crews(p,home);
             case WINDOWS -> StreetGuide.windows(p);
+            case TILT -> LionShield.book(p);
             case KOI -> StreetGuide.carp(MoonThief.read(p));
             case FEATHER -> FeatherGame.flags(p);
             case WARDS -> Ward.chart(Quilt.read(p),Postbag.record(p));
@@ -123,6 +126,7 @@ public enum MarinerRoute {
             case CREWS -> StreetGuide.nextCrew(ink);
             case FEATHER -> StreetGuide.nextGame(n);
             case WINDOWS -> StreetGuide.nextWindow(ink);
+            case TILT -> StreetGuide.nextLion(n);
             case KOI -> StreetGuide.nextCup(n);
             case WARDS -> Ward.suggest(ink);
             case VOYAGES -> {
@@ -219,6 +223,7 @@ public enum MarinerRoute {
             case CREWS -> StreetGuide.crew(index,ink);
             case FEATHER -> StreetGuide.game(index,n);
             case WINDOWS -> StreetGuide.window(index,ink);
+            case TILT -> StreetGuide.rail(index,n);
             case KOI -> StreetGuide.pool(index,n);
             case WARDS -> Ward.stop(index,ink);
             case CHAIN -> chain(index,n);

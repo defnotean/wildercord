@@ -113,6 +113,29 @@ class StreetGuideTest {
         }
     }
 
+    @Test void theGuardBorrowsFirstThenReturnsToSparAndToChangeSmiths(){
+        var p=new MarinerChart.Pin(TILT,-1);
+        assertEquals(7,p.index(0));
+        int n=64;
+        for(int i=0;i<6;i++){
+            assertEquals(i,p.index(n));
+            assertEquals(LanceClock.start(i),p.place(n).local());
+            assertFalse(p.place(n).done());
+            assertEquals(i+" / 8",TILT.tally(n));
+            n=LionShield.record(n,i);
+            assertTrue(TILT.stop(i,n).done());
+        }
+        assertEquals(6,p.index(n));assertEquals("Kit Pike",p.place(n).name());
+        n=LionShield.request(n);
+        assertEquals(7,p.index(n));assertEquals("7 / 8",TILT.tally(n));
+        for(boolean f:new boolean[]{false,true}){
+            n=LionShield.forge(n,f);
+            assertEquals(f?7:8,p.index(n));
+            assertEquals("8 / 8",TILT.tally(n));
+            for(int i=0;i<9;i++)assertTrue(TILT.stop(i,n).done());
+        }
+    }
+
     @Test void evenTheLongestHintsStayWithinThePrintedCard(){
         for(var r:STREET)for(int i=0;i<r.size;i++){
             for(int n=0;n<=255;n++)for(int high=0;high<4;high++){

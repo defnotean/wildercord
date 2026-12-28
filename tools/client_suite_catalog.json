@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "seven-lists": {
+    "description": "Two clockwork riders, a loaned shield, blocks, footwork, seven names and a guard shared with a hound.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SevenListsWalkTest"]
+  },
   "moon-thief": {
     "description": "Two copper ponds, a moving silver tail, open-water casts in four biomes, two cooks and a saved companion.",
     "purpose": "area",
