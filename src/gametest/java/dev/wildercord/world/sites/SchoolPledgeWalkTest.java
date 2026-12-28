@@ -152,7 +152,14 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
 
     private void homeward(){
         client.waitFor(mc->CourtMap.read(mc.player).palace().isPresent(),96);
-        chart();tap(InputConstants.KEY_UP);
+        chart();
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof MarinerScreen m &&
+            m.route()==MarinerRoute.VOYAGES),"chart starts on voyages");
+        // Wrap across the full tray of coins to the court. The reverse
+        // is a separate menu and takes no space on this side.
+        var coins=MarinerRoute.COINS;
+        int steps=Math.floorMod(coins.indexOf(MarinerRoute.VOYAGES)-coins.indexOf(MarinerRoute.COURT),coins.size());
+        for(int i=0;i<steps;i++)tap(InputConstants.KEY_UP);
         check(client.computeOnClient(mc->mc.gui.screen() instanceof MarinerScreen m && m.route()==MarinerRoute.COURT &&
             m.moving() && m.stopIndex()==CourtMap.DESK),"signed reply points to clerk");
         picture("return_to_town");tap(InputConstants.KEY_M);
