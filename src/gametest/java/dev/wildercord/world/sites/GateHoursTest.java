@@ -122,7 +122,7 @@ public final class GateHoursTest extends CrewWalkTest {
         street("watch",-51,174,51,274,true);
         time(1100);
         view("arch",.45,27.664,226.793,0,27.348,224);
-        loaded(-19,26,224);
+        loaded(-19,25,224);
         client.waitFor(mc->Playbill.gateView(mc.player)!=null,180);
         server(this::roster);
         crossing();

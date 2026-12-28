@@ -117,7 +117,7 @@ public final class EightAddressesTest extends CrewWalkTest {
             turn(f,317);
             roll("sealing",121,(i,t)->{
                 double u=i/120.;
-                angle(t,15.23-1.26*u,3.993-.475*u,204.442+.277*sin(PI*u),14,2.407+.165*u,206.684);
+                angle(t,14.87-1.313*u,3.116-.371*u,205.081-.563*u,14,2.435+.129*u,206.731);
                 if(i==23 || i==48)check(citizen(f).lighting(),"lost clerk");
             });
             turn(f,319);
@@ -131,9 +131,9 @@ public final class EightAddressesTest extends CrewWalkTest {
                     angle(t,-11.274-.934*b,3.354+.461*b,202.47+1.083*b,
                         -12.094-.054*b,2.418+.041*b,206.366+.155*b);
                 }else{
-                    angle(t,-14.937-.375*s-.091*w,3.567+.976*s+.362*w,
-                        206.968-.138*s-.092*w,-12.437-2.616*s-.364*w,
-                        2.446-.258*s-.162*w,206.964+1.214*s);
+                    angle(t,-14.929-.958*s+.303*w,3.413+.599*s+.641*w,
+                        206.937+.072*s-.295*w,-12.181-2.612*s-.619*w,
+                        2.446-.161*s-.211*w,206.692+1.397*s);
                 }
                 if(i==224)check(citizen(f.other()).lighting(),"lost groom");
                 if(i==264)checkDrink(h);

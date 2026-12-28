@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 final class RelayClerk {
     private RelayClerk(){}
     static double bow(RelayHand f,double t,double work){
-        return work*(f.clerk()?.146+.109*f.seal(t)-.179*f.offer(t):
+        return work*(f.clerk()?.012+.046*f.seal(t)-.074*f.offer(t):
             .094-.163*cos(f.handle(t))+.342*f.offer(t))-.093*work*f.call(t);
     }
     static Vector3f hand(LampHands p,RelayHand f,int s,boolean lead){
@@ -49,10 +49,10 @@ final class RelayClerk {
                 // The bench has a fixed height. Tall and short clerks
                 // both lift the same corner of paper over the brass lip.
                 double press=span(f.beat(t),-1,9,57,68)*w;
-                double lift=1.173+.169*(1-seal);
+                double lift=1.112+.114*(1-seal);
                 y+=(lift*16/p.size()-p.lift()-y)*press;
-                z+=(-.425*16/p.size()-z)*press;
-                x+=(.983-x)*press;
+                z+=(-.478*16/p.size()-z)*press;
+                x+=(.713-x)*press;
             }
         }else if(s==1){
             double arm=f.handle(t),weight=span(f.beat(t),-3,4,98,111)*w;
@@ -71,16 +71,16 @@ final class RelayClerk {
             // bucket turns. Keep the rim out in front of the apron.
             double grasp=grip(f.beat(t))*w;
             if(grasp>0){
-                double height=min(21.251,1.315*16/p.size())-p.lift();
+                double height=min(22.027,1.313*16/p.size())-p.lift();
                 // The nearer arm limits the reach of both wrists.
-                double front=-10.621;
+                double front=-11.263;
                 var tilt=p.spine();
                 for(int side:SIDE){
                     var shoulder=tilt.transform(new Vector3f(6.25F*side,9.85F,.12F));
-                    double dx=shoulder.x-side*2.734,dy=11.4+shoulder.y-height;
+                    double dx=shoulder.x-side*3.812,dy=11.4+shoulder.y-height;
                     front=max(front,shoulder.z-sqrt(max(.01,8.671*8.671-dx*dx-dy*dy)));
                 }
-                x+=(2.734-x)*grasp;
+                x+=(3.812-x)*grasp;
                 y+=(height-y)*grasp;
                 z+=(front-z)*grasp;
             }
@@ -88,14 +88,14 @@ final class RelayClerk {
         return new Vector3f((float)(s*x),(float)(y+p.lift()),(float)z);
     }
     static double grip(double phase){return span(phase,198,214,253,269);}
-    static double tip(double phase){return -1.245*span(phase,212,224,239,254);}
+    static double tip(double phase){return -1.144*span(phase,212,224,239,254);}
     static Vector3f lip(Vector3f hand,double grasp){
-        return new Vector3f(hand).add((float)(2.734*grasp),(float)(-2.293*(1-grasp)),0);
+        return new Vector3f(hand).add((float)(3.812*grasp),(float)(-2.293*(1-grasp)),0);
     }
-    // The stream begins at the low edge of the rotating copper lip.
+    // The stream begins at the low edge of the rotating brass lip.
     // Its end lies inside the notch in the stall, below the rim.
     static Vector3f water(Vector3f lip,double tip,float size,double u){
-        var point=new Vector3f(0,.218F,-2.564F).rotateX((float)tip).add(lip);
+        var point=new Vector3f(0,.218F,-3.463F).rotateX((float)tip).add(lip);
         double to=16./size;
         var fall=new Vector3f(.04F,(float)(.89*to),(float)(-1.093*to));
         point.lerp(fall,(float)u);
@@ -119,7 +119,7 @@ final class RelayClerk {
         }
     }
     static Vector3f wax(Vector3f wrist,int side){
-        return new Vector3f(wrist).add(side*2.317F,1.122F,-.597F);
+        return new Vector3f(wrist).add(side*3.495F,1.122F,-.597F);
     }
     static void draw(FairPaint d,LampHands p,RelayHand f,Vector3f hi,Vector3f lo,int side,int detail){
         int dye=HighBadges.livery(f.house().gate.face()).dye();
@@ -145,10 +145,11 @@ final class RelayClerk {
             double reach=f.offer(t)*w,down=press*f.seal(t);
             var target=wax(lo,side);
             d.push(target.x,lo.y+.529,lo.z-.963).tip(-PI*.5*(1-reach)).lean(.093*sin(t*.165)*(1-down));
-            EnvelopeRack.envelope(d,6.31,dye,detail>0);
+            EnvelopeRack.envelope(d,6.31,0xbc1a36,detail>0);
             d.pop();
             d.push(hi.x,hi.y,hi.z).lean(-side*press*.456*(1-down));
-            turn(d,8,RUSSET,-1.573,.369,-.199,.468,.839,.732,1.619,.578,1.937,0);
+            turn(d,8,0x403353,-1.573,.369,-.199,.468,.839,.872,1.765,.79,2.319,0);
+            rim(d,1.669,.831,.349,.131,GOLD,8);
             turn(d,8,GOLD,-2.085,0,-2.057,.997,-1.624,1.079,-1.367,.386);
             d.pop();
             if(detail>0 && down>.62)glint(d,target.x,target.y+.323,target.z-.438,(down-.62)*2.731,LIGHT);
@@ -158,19 +159,21 @@ final class RelayClerk {
             double grip=grip(phase)*p.work(),tip=tip(phase)*p.work();
             var rim=lip(b,grip);
             d.push(rim.x,rim.y,rim.z).lean(-.123*p.speed()*cos(p.stride())*(1-grip)).tip(tip);
-            int n=detail==2?9:6;
+            int n=detail==2?12:8;
             // Hinge the bail back against the bucket, clear of the water.
             for(int j:SIDE){
-                rod(d,GOLD,.226,-2.734*grip,2.293*(1-grip),2.418*grip,j*2.734,0,0);
-                d.box(j*2.734,0,0,.853,.941,.966,BRASS);
+                rod(d,GOLD,.226,-1.289*grip,2.293*(1-grip),3.692*grip,j*3.812,0,0);
+                d.box(j*3.812,0,0,.853,.941,.966,BRASS);
             }
             d.push(0,2.293,0);
-            turn(d,n,COPPER,-6.177,.02,-6.076,2.011,-2.132,2.656,-2.084,2.188,-5.674,1.646);
-            rim(d,-2.293,2.758,.442,.121,GOLD,n);
+            turn(d,n,0x12556b,-6.177,.02,-6.076,3.049,-2.132,3.636,-2.084,3.279,-5.674,2.838);
+            rim(d,-2.293,3.728,.481,.132,GOLD,n);
+            rim(d,-5.759,3.211,.426,.131,0x84d9d9,n);
+            rim(d,-3.391,3.571,.391,.086,0x43d6cb,n);
             double fill=span(phase,11,93,214,242);
             if(fill>0){
                 double y=-5.355+fill*2.676;
-                band(d,y,1.624+fill*.723,y-.008,.01,SKY,n);
+                band(d,y,2.693+fill*.532,y-.008,.01,0x44dfff,n);
             }
             d.pop();d.pop();
             double flow=span(phase,217,222,239,246)*p.work();

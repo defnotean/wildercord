@@ -129,8 +129,8 @@ class PostalCounterTest {
                     var wax=RelayClerk.wax(p.hand(-s),s);
                     double above=wax.y*size/16-1.067;
                     double reach=1.062-wax.z*size/16;
-                    assertTrue(above>.147 && above<.378,"height "+above);
-                    assertTrue(reach>1.492 && reach<1.676,"over the edge "+reach);
+                    assertTrue(above>.089 && above<.269,"height "+above);
+                    assertTrue(reach>1.548 && reach<1.628,"over the edge "+reach);
                     if(f.seal(t)==1){
                         double gap=p.hand(s).add(0,-2.085F,0).distance(wax);
                         assertTrue(gap<.433,f+" missed by "+gap);
@@ -149,7 +149,7 @@ class PostalCounterTest {
                 var b=RelayClerk.lip(p.hand(-1),RelayClerk.grip(beat));
                 double tip=RelayClerk.tip(beat);
                 for(int side:new int[]{-1,1}){
-                    var bolt=new org.joml.Vector3f(b).add(2.734F*side,0,0);
+                    var bolt=new org.joml.Vector3f(b).add(3.812F*side,0,0);
                     assertTrue(p.hand(side).distance(bolt)<.016,"missed handle "+beat+" "+p.hand(side)+" "+bolt);
                 }
                 var base=new org.joml.Vector3f(0,-3.84F,0).rotateX((float)tip).add(b);

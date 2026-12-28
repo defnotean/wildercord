@@ -384,7 +384,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         if(f instanceof SunBearer g)raised=-.093+.388*g.toss(t)-.084*g.dip(t);
         if(f instanceof GateHours g)raised=TowerHands.gaze(g,t);
-        if(f instanceof RelayHand g)raised=-.17+.321*g.offer(t)+.162*g.call(t);
+        if(f instanceof RelayHand g)raised=g.clerk()?.061+.149*g.offer(t)+.133*g.call(t):
+            -.17+.321*g.offer(t)+.162*g.call(t);
         if(f instanceof StreetCook g && !g.calls(t))raised=-.291;
         if(f instanceof CookHands.Diner)raised=-.22;
         if(f instanceof PageHands.Reader g)raised=g.gaze(t);
