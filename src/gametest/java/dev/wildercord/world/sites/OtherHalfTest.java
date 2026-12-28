@@ -135,7 +135,7 @@ public final class OtherHalfTest extends CrewWalkTest {
         sleep(17381);
         view("night",-133,19.01,-163.56,-149,19.44,-170);
         view("pillow",-158.76,18.38,-170.45,-160,17.48,-172.276);
-        view("pillow_above",-138.87,27.35,-170.23,-136,26.57,-172.44);
+        view("pillow_above",-134.82,27.36,-170.43,-136,26.57,-172.32);
         view("nightwatch",-137,27.81,-163,-150,27.7,-169.56);
         sleep(5280);
         view("daywatch",-145,19.31,-163,-152,19.44,-171);
@@ -231,9 +231,11 @@ public final class OtherHalfTest extends CrewWalkTest {
             picture("watch_six");
             client.getInput().holdKeyFor(o->o.keyUp,27);
             picture("watch_wake");
+            server(()->user().setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY));
+            client.waitFor(mc->lead(mc.player)==null && wake(mc.player)==63,57);
             client.runOnClient(mc->{
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-                mc.player.setXRot(-16);
+                mc.player.setXRot(-27);
             });
             client.waitTicks(6);
             picture("watch_under");
@@ -245,6 +247,13 @@ public final class OtherHalfTest extends CrewWalkTest {
                 p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.RECOVERY_COMPASS));
             });
             client.waitFor(mc->here.equals(lead(mc.player)),53);
+            client.waitTicks(39);
+            var arrived=client.computeOnClient(mc->mc.player.getVehicle().blockPosition());
+            server(()->user().setLastDeathLocation(Optional.of(GlobalPos.of(level.dimension(),arrived))));
+            client.waitFor(mc->arrived.equals(lead(mc.player)),54);
+            client.runOnClient(mc->mc.player.setXRot(-37));
+            client.waitTicks(4);
+            picture("watch_home");
             server(()->user().setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY));
             client.waitFor(mc->lead(mc.player)==null,57);
             server(()->{

@@ -68,6 +68,26 @@ class WallCourtTest {
         assertEquals(44,beds);
     }
 
+    @Test void allSevenSignsAreHighEnoughForTheCoach(){
+        var shapes=new java.util.HashSet<CivicPlan>();
+        for(var q:WallCourt.COURTS){
+            var plan=Garrison.plan(q);
+            if(q.corner() || !shapes.add(plan))continue;
+            int ox=q.x(0,0),oz=q.z(0,0);
+            for(int v=22;v<=28;v++)for(int u=-23;u<=-19;u++){
+                int x=q.x(u,v)-ox,z=q.z(u,v)-oz;
+                for(int y=1;y<=5;y++){
+                    var s=plan.at(x,y,z);
+                    assertTrue(s==null || s.isAir(),q+" blocks coach "+s);
+                }
+                if(u==-21 && Math.abs(v-25)==3)assertTrue(plan.at(x,0,z).is(OCHRE_FROGLIGHT));
+            }
+            for(int v=20;v<=44;v++)clear(plan,q.x(-23,v)-ox,0,q.z(-23,v)-oz);
+            for(int u=-22;u<=-18;u++)clear(plan,q.x(u,40)-ox,0,q.z(u,40)-oz);
+            assertTrue(plan.at(q.x(-21,38)-ox,2,q.z(-21,38)-oz).is(LANTERN));
+        }
+    }
+
     @Test void staff(){
         assertEquals(138,WallCourt.COURTS.size());
         assertEquals(396,WallCourt.ALL.size());

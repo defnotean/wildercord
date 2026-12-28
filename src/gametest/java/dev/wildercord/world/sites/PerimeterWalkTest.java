@@ -38,6 +38,26 @@ public final class PerimeterWalkTest extends FleetWalk {
         });
     }
 
+    private void arch(int yard,String mark){
+        int x=yard+21;
+        server(()->{
+            for(int n:new int[]{-3,3})check(at(x,0,935+n).is(OCHRE_FROGLIGHT),mark+" track lamps");
+            for(int u=-3;u<=3;u++){
+                for(int z=932;z<=938;z++)for(int y=1;y<=5;y++)
+                    check(at(x+u,y,z).isAir(),mark+" headroom "+u+" "+y+" "+z);
+            }
+            feet.steps(x,0,935);
+            feet.steps(x-1,0,920);
+            feet.steps(x+2,0,926);
+            feet.steps(x-1,0,925);
+            for(int dz=920;dz<=935;dz++)feet.steps(x+2,0,dz);
+            check(at(x,2,922).is(LANTERN),mark+" counter");
+        });
+        loaded(x,1,935);
+        view(mark,x-16.46,3.07,935.69,x,9.68,935.21);
+        view(mark+"_stall",x-2.13,3.28,915.14,x,3.65,923.39);
+    }
+
     private void mews(){
         road("mews",-192,-48);
         server(()->{
@@ -57,6 +77,10 @@ public final class PerimeterWalkTest extends FleetWalk {
             feet.steps(-72,13,946);
             System.out.println("REMOUNTS "+horses.stream().map(h->h.getName().getString()).toList());
         });
+        arch(-168,"shoe");
+        arch(-120,"bell");
+        arch(-72,"sword");
+        view("below",-144,2.64,934,-79,6.17,937);
         view("lane",-182,4,936,-81,9,939);
         loaded(-168,1,945);
         view("yards",-172,11,925,-123,9,949);
@@ -67,7 +91,7 @@ public final class PerimeterWalkTest extends FleetWalk {
         view("stairs",-112,6,928,-124,11,950);
         view("step",-104,3,950,-122,16,950);
         view("archive",-131,12,945,-133,11,953);
-        view("walk",-135,22,945,-154,9,926);
+        view("walk",-134,22,942,-154,9,926);
         view("forge",-77,6,931,-74,5,949);
         view("anvil",-82,3,942,-81,4,951);
         view("dummy",-73,3,934,-62,5,923);
@@ -91,11 +115,20 @@ public final class PerimeterWalkTest extends FleetWalk {
         view("beds",-266,3,946,-257,3,952);
         view("stair",-354,12,925,-365,8,946);
         view("range",-216,3,938,-216,4,952);
-        view("high",-258,41,974,-269,6,921);
+        arch(-264,"cup");
+        view("bow",-228,3.7,935,-195,9,935);
+        view("high",-257,38,958,-263,6,921);
         road("bread",-576,-384);
         view("lane",-522,6,935,-448,4,941);
+        arch(-504,"apple");
+        arch(-456,"draw");
+        arch(-408,"potter");
         view("green",-512,4,935,-502,5,949);
         view("pot",-418,3,949,-406,4,953);
+        time(17712);
+        view("owl",-503,2.69,934,-458,6,935);
+        view("orchard_night",-472,4.36,921,-488,6,930);
+        time(4257);
         place("wallgarden",877,871,994,990,this::build);
         server(()->{
             book(936,1,927,2);

@@ -121,6 +121,7 @@ final class Garrison {
             case ORCHARD -> WallGardens.orchard(p,flag);
         }
         WallGardens.verge(p,q);
+        VergeStalls.draw(p,q);
     }
 
     private static void stairs(Stonework p,Block flag){

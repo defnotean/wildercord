@@ -52,13 +52,22 @@ final class WatchFleet {
             var target=WatchLights.lead(who);
             if(target==null)continue;
             double a=target.getX()+.5-centre.x,b=target.getZ()+.5-centre.z;
-            double bearing=hypot(a,b)<1.5?yaw:atan2(a,b);
-            var guide=centre.add(3.43*sin(bearing),1.135,3.43*cos(bearing));
+            double bearing=hypot(a,b)<.07?yaw:atan2(a,b);
+            var guide=perch(centre,target);
             BlockPos pos=BlockPos.containing(guide);
             if(level.getChunkSource().hasChunk(pos.getX()>>4,pos.getZ()>>4)
                     && level.getBlockState(pos).getCollisionShape(level,pos).isEmpty())
                 paint(c,mat,6,guide.subtract(eye.pos),bearing,now,true);
         }
+    }
+    // Rise as we reach the mooring. Even if the boat rows over the
+    // last block the light stays above it instead of flying ahead.
+    static Vec3 perch(Vec3 centre,BlockPos target){
+        double x=target.getX()+.5-centre.x,z=target.getZ()+.5-centre.z;
+        double distance=hypot(x,z);
+        double ratio=3.43/max(3.43,distance);
+        double u=max(0,1-distance/3.43);
+        return centre.add(x*ratio,1.135+1.538*u*u*(3-2*u),z*ratio);
     }
     private static double water(Minecraft mc,Vec3 point){
         var l=mc.level;
