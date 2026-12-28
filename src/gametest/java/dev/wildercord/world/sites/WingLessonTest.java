@@ -68,8 +68,8 @@ public final class WingLessonTest extends CrewWalkTest {
                 pick(4);
                 picture("four_parts");
                 pick(0);
-                leave();
                 guide(new BlockPos(f.post().lx(),169+f.post().ly(),f.post().lz()));
+                leave();
             }
             meet(f.name(),"learn_"+i,a->a.gateCrew()==f);
             pick(0);
@@ -91,8 +91,10 @@ public final class WingLessonTest extends CrewWalkTest {
         view("counter"+a.quarter(),x+.5,4.414,z+22.83,x,3.1,z+15);
         for(int seat:new int[]{1,0}){
             var f=GuildHand.assigned(a,seat);
-            guide(new BlockPos(f.post().lx(),169+f.post().ly(),f.post().lz()));
+            // The bird stays out of camera transfers. Meet returns
+            // to Survival with a real footing beside the speaker.
             meet(f.name(),"work_"+a.number()+"_"+seat,c->c.guildHand()==f);
+            guide(new BlockPos(f.post().lx(),169+f.post().ly(),f.post().lz()));
             pick(0);
             if(seat==1)pick(a.quarter()&1);
             else{
@@ -102,13 +104,13 @@ public final class WingLessonTest extends CrewWalkTest {
             }
             leave();
         }
-        guide(new BlockPos(a.x(),171,a.z()+17));
         server(()->check(GuildLetters.read(user()).sealed(a) && user().totalExperience==paid,"unpaid lesson "+a));
     }
     private void learn(GuildSquare a,int s){
         int q=a.quarter();
         var heart=new BlockPos(a.x(),171,a.z()+17*s);
         stand(heart,s*2.216);
+        guide(new BlockPos(a.x(),171,a.z()+17));
         use();
         ready(0);
         check(state().shop()==a && state().side()==s,"right bench "+a);
@@ -160,10 +162,10 @@ public final class WingLessonTest extends CrewWalkTest {
             counters(a);
             learn(a,a.quarter()%2==0?-1:1);
         }
-        guide(LOFT);
         loaded(634,10,-243);
         view("home",634.5,12.56,-237,634.5,10.673,-244);
         stand(LOFT,3.072);
+        guide(LOFT);
         use();
         paid+=225;
         picture("the_launch");

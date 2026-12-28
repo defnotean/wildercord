@@ -100,7 +100,7 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         });
         time(3130);
         view("lake",6,24,146,0,15,118);
-        loaded(0,12,148);
+        loaded(0,0,148);
     }
     private void passengers(){
         server(()->{
