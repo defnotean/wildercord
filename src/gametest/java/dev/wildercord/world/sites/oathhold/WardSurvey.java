@@ -43,7 +43,7 @@ public final class WardSurvey {
         }
     }
 
-    public enum Kind { BED, PERSON, KERB, SHOP, DOOR, ATTIC, LINK }
+    public enum Kind { BED, PERSON, KERB, FOUNDRY, SHOP, DOOR, ATTIC, LINK }
     public record Stop(int x,int y,int z,Kind kind){}
 
     public static List<Stop> route(){
@@ -56,6 +56,15 @@ public final class WardSurvey {
                 int dx=p.lx()-s.x,dz=p.lz()-s.z;
                 if(dx>=-24 && dx<=23 && dz>=-24 && dz<=23)
                     list.add(new Stop(p.lx()+s.dx(),1,p.lz()+s.dz(),Kind.KERB));
+            }
+            // The eastern road of the Lily foundry reaches the exact
+            // west edge of a sample. Include the whole clipped road,
+            // just as we do for the delivery rounds above.
+            for(var f:BellFoundry.ALL){
+                var p=f.post();
+                int dx=p.lx()-s.x,dz=p.lz()-s.z;
+                if(dx>=-24 && dx<=23 && dz>=-24 && dz<=23)
+                    list.add(new Stop(p.lx()+s.dx(),p.ly(),p.lz()+s.dz(),Kind.FOUNDRY));
             }
             for(var p:citizens)if(Math.abs(p.lx()-s.x)<=22 && Math.abs(p.lz()-s.z)<=22){
                 list.add(new Stop(p.lx()+s.dx(),p.ly(),p.lz()+s.dz(),Kind.PERSON));

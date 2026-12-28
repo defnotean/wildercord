@@ -197,7 +197,7 @@ public final class LetterRun {
     }
 
     private static boolean waiting(ServerPlayer p,BlockPos town,int from){
-        return p.isAlive() && !p.isSpectator() && !p.isSleeping() && !p.isPassenger() && !p.isVehicle() && !p.isFallFlying()
+        return !ReedPassage.sailing(p) && p.isAlive() && !p.isSpectator() && !p.isSleeping() && !p.isPassenger() && !p.isVehicle() && !p.isFallFlying()
             && p.level().dimension()==Level.OVERWORLD && !OathholdJustice.isImprisoned(p) && !OathholdLaw.isWanted(p)
             && !OathholdJustice.isPersecuted(p) && valid(from) && lamp(town,STOPS[from]).closerToCenterThan(p.position(),5.3)
             && there(p,town,from);

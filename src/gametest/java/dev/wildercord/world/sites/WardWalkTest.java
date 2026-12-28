@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 public final class WardWalkTest extends OathholdWalk {
     private void streets(){
         var route=new CityFootpath(level,169,-89,7,105,201).from(8,0,104);
-        int beds=0,people=0,kerbs=0,shops=0,doors=0,attics=0,links=0;
+        int fromFoundry=0,beds=0,people=0,kerbs=0,shops=0,doors=0,attics=0,links=0;
         for(var point:WardSurvey.route()){
             int x=point.x(),y=point.y(),z=point.z();
             switch(point.kind()){
@@ -34,6 +34,14 @@ public final class WardWalkTest extends OathholdWalk {
                     route.steps(x,0,z);
                     kerbs++;
                 }
+                case FOUNDRY -> {
+                    route.steps(x,y-1,z);
+                    var address=net.minecraft.core.BlockPos.containing(pos(x,y,z));
+                    var path=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(address).inflate(14),
+                        a->a.founder()!=null && a.workplace().equals(address));
+                    check(path.size()==1,"missing bell worker "+point);
+                    fromFoundry++;
+                }
                 case PERSON -> {
                     route.steps(x,y-1,z);
                     people++;
@@ -51,7 +59,9 @@ public final class WardWalkTest extends OathholdWalk {
         check(all.stream().filter(p->p.kitchen()!=null).count()==16,"four kitchens per workshop");
         check(shops==40 && doors==4 && people==82+16 && beds>=62,"incomplete district "+shops+" / "+doors+" / "+people+" / "+beds);
         check(attics>10 && links>=13,"lost roof or link");
-        check(n==people+kerbs,"census "+people+" and "+kerbs+" found "+n);
+        check(fromFoundry==1 && all.stream().filter(a->a.founder()!=null).count()==fromFoundry,
+            "bell workers in the street "+fromFoundry);
+        check(n==people+kerbs+fromFoundry,"census "+people+" and "+kerbs+" plus "+fromFoundry+" found "+n);
         System.out.println("WARD WALK 16 blocks, "+shops+" shops with "+beds+" loft beds, "+doors+" original entrances, "+n+" people, "+attics+" roof rooms and "+links/13+" crossings");
     }
 

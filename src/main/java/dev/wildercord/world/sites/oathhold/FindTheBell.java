@@ -29,6 +29,10 @@ final class FindTheBell {
     static void init(){}
     static boolean looking(ServerPlayer p){return p.hasAttached(LOOK);}
     static BlockPos mark(ServerPlayer p){var pin=p.getAttached(PIN);return pin==null?null:pin.at;}
+    static BlockPos crossing(ServerPlayer p){
+        var m=p.getAttached(PIN);
+        return m!=null && m.bell==BellMould.LILY && m.title.equals(m.bell.boss)?m.at:null;
+    }
     static void visited(ServerPlayer p,BlockPos home,BellMould bell){
         p.setAttached(LAST,home);
         var pin=p.getAttached(PIN);
@@ -42,7 +46,7 @@ final class FindTheBell {
     static void point(ServerPlayer p){
         var m=p.getAttached(PIN);
         if(m==null || p.level().dimension()!=Level.OVERWORLD || p.isSpectator() || p.isSleeping() ||
-                LetterRun.flying(p) || GlassHome.travelling(p) || PilotBook.mark(p)!=null)return;
+                ReedPassage.sailing(p) || LetterRun.flying(p) || GlassHome.travelling(p) || PilotBook.mark(p)!=null)return;
         if(m.title.equals(m.bell.boss) && m.bell.ready(FifthBell.score(p),Postbag.record(p))){
             clear(p);
             guide(p,m.bell,true);
@@ -79,7 +83,10 @@ final class FindTheBell {
             return;
         }
         var target=a.course.next(p.level());
-        if(target!=null)pin(p,b,b.boss,target);
+        if(target!=null){
+            pin(p,b,b.boss,target);
+            if(b==BellMould.LILY)say(p,"Need a boat? Speak to Reedwake under the blue roof behind the guild.   /adventurer crews");
+        }
         else if(a.course.finished()){
             clear(p);
             missing(p,b);
@@ -174,6 +181,7 @@ final class FindTheBell {
                 var p=c.getSource().getPlayerOrException();
                 clear(p);
                 FifthBell.cancel(p);
+                ReedPassage.cancel(p);
                 say(p,"You've put away the bell chart.");
                 return 1;
             }));

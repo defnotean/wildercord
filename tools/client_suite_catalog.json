@@ -1391,6 +1391,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "muster-yard": {
+    "description": "Follow eighteen walkers and merchants. Sign with three outfits, take a companion to the anvil and use field supplies across a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MusterStreetTest"]
+  },
+  "reed-passage": {
+    "description": "Take Reedwake from a generated city to a real Last Crossing. Test cancellation, a blocked landing and the return fare after a save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ReedlandPassageTest"]
+  },
   "bell-roads": {
     "description": "Trace four bearings from the generated capital to real arenas, earn all four keepsakes with accelerated combat and bring the voices home.",
     "purpose": "area",

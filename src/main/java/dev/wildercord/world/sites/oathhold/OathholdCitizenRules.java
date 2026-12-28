@@ -139,6 +139,9 @@ public final class OathholdCitizenRules {
 		// The 64 first names consume the low six bits. Skin tone
 		// must be independent of both the given name and its group.
 		int skinTone = (h1 >>> 12) & 3;
+        var rider=Outrider.at(lx,ly,lz,archetype);
+        if(rider!=null)return new Identity(rider.name()+" — "+rider.kit().office,rider.name(),
+            rider.kit().office,archetype,skinTone);
         var founder=BellFoundry.at(lx,ly,lz,archetype);
         if(founder!=null)return new Identity(founder.name()+" — "+founder.job().office,founder.name(),
             founder.job().office,archetype,skinTone);

@@ -16,6 +16,7 @@ import dev.wildercord.world.sites.oathhold.StreetCook;
 import dev.wildercord.world.sites.oathhold.RelayHand;
 import dev.wildercord.world.sites.oathhold.GateHours;
 import dev.wildercord.world.sites.oathhold.BellFoundry;
+import dev.wildercord.world.sites.oathhold.Outrider;
 import dev.wildercord.world.sites.oathhold.SunBearer;
 import dev.wildercord.world.sites.oathhold.RoadSalute;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
@@ -147,6 +148,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             bow=ShoulderLoads.bow(carrier,t,duty,rest);
         }
         if(f instanceof SunBearer g)bow=Standards.bow(g,t,duty);
+        if(f instanceof Outrider g)bow=TravellingKit.bow(g,t,duty);
         if(f instanceof BellFoundry g)bow=FoundryHands.bow(g,t,duty);
         if(f instanceof GateHours g)bow=TowerHands.bow(g,t,duty);
         if(f instanceof RelayHand g)bow=RelayClerk.bow(g,t,duty);
@@ -179,11 +181,12 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
         if(f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
-            f instanceof BellFoundry || f instanceof GateHours || f instanceof RelayHand || f instanceof StreetCook || f instanceof CookHands.Diner || f instanceof PageHands.Reader){
+            f instanceof Outrider || f instanceof BellFoundry || f instanceof GateHours || f instanceof RelayHand || f instanceof StreetCook || f instanceof CookHands.Diner || f instanceof PageHands.Reader){
             var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
                     (float)(lift+(lead?17.266+.831*breath:14.539+.339*breath)),lead?-6.352F:-3.385F):
                 f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
+                f instanceof Outrider g?TravellingKit.hand(this,g,s,lead):
                 f instanceof BellFoundry g?FoundryHands.hand(this,g,s,lead):
                 f instanceof GateHours g?TowerHands.hand(this,g,s,lead):
                 f instanceof RelayHand g?RelayClerk.hand(this,g,s,lead):
@@ -386,6 +389,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         boolean player=f instanceof ButtonFolk a && a.musician();
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         if(f instanceof SunBearer g)raised=-.093+.388*g.toss(t)-.084*g.dip(t);
+        if(f instanceof Outrider g)raised=(g.road()?.094:-.22)+.282*g.call(t)-.077*g.gesture(t);
         if(f instanceof BellFoundry g)raised=-.191+.379*g.call(t)+.171*g.meet(t)-.251*g.tap(t);
         if(f instanceof GateHours g)raised=TowerHands.gaze(g,t);
         if(f instanceof RelayHand g)raised=g.clerk()?.061+.149*g.offer(t)+.133*g.call(t):
@@ -410,6 +414,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         if(f instanceof Roundsman r && !resting && work>.64 && r.call(t))mouth=.153+.094*cos(t*.838);
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
+        if(f instanceof Outrider g)mouth=g.call(t)*work*(.174+.145*sin(t*.691+f.id()));
         if(f instanceof BellFoundry g)mouth=g.call(t)*work*(.177+.137*sin(t*.733));
         if(f instanceof GateHours g)mouth=g.call(t)*work*(.158+.119*sin(t*.741));
         if(f instanceof RelayHand g)mouth=g.call(t)*work*(.144+.126*sin(t*.709));
@@ -467,6 +472,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var hi=s>0?right:left;var lo=s>0?left:right;
         if(f instanceof SunBearer g){
             Standards.draw(d,this,g,hi,lo,s,detail,light);
+            d.pop();
+            return;
+        }
+        if(f instanceof Outrider g){
+            TravellingKit.draw(d,this,g,hi,lo,s,detail);
             d.pop();
             return;
         }

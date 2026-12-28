@@ -54,14 +54,14 @@ public final class WatchCall {
         return remaining(p.level().getGameTime(),p.getAttachedOrElse(Data.LAST,-1L),FifthBell.score(p));
     }
     static String status(ServerPlayer p){int t=left(p);return t>0?"Ready in "+((t+19)/20)+"s":"Ready";}
-    private static boolean eligible(ServerPlayer who){
+    static boolean eligible(ServerPlayer who){
         return who.isAlive() && !who.isSpectator() && !who.isSleeping() && !Duels.inDuel(who) &&
             !OathholdLaw.isWanted(who) && !OathholdJustice.isImprisoned(who) && !OathholdJustice.isPersecuted(who);
     }
     private static boolean friend(ServerPlayer p,ServerPlayer q){
         return p==q || p.level()==q.level() && Parties.sameParty(p,q) && eligible(q);
     }
-    private static boolean attends(ServerPlayer p,LivingEntity a,int reach){
+    static boolean attends(ServerPlayer p,LivingEntity a,int reach){
         if(a==p || !a.isAlive() || !a.isAffectedByPotions() || p.distanceToSqr(a)>reach*reach)return false;
         var owner=a instanceof OwnableEntity pet?pet.getRootOwner():a;
         return owner instanceof ServerPlayer q && friend(p,q) && p.hasLineOfSight(a);

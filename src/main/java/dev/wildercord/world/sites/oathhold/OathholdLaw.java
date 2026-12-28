@@ -211,6 +211,7 @@ public final class OathholdLaw {
         NineLives.init();
         PilotBook.init();
         FifthBell.init();
+        MusterBook.init();
         SoundingBook.init();
         Lifeline.init();
         LanternRegister.init();
@@ -240,6 +241,10 @@ public final class OathholdLaw {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                if(state.is(Blocks.CHISELED_COPPER.waxed().unaffected())){
+                    var camp=MusterBook.desk(server,pos);
+                    if(camp!=InteractionResult.PASS)return camp;
+                }
                 if(state.is(Blocks.LODESTONE) || state.is(Blocks.GOLD_BLOCK)){
                     var bell=FifthBell.touch(server,pos,state);
                     if(bell!=InteractionResult.PASS)return bell;

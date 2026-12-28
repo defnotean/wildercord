@@ -515,6 +515,7 @@ public final class OathholdQuests {
 		OathholdQuestRules.Rank nextRank = OathholdQuestRules.Rank.ofPoints(nextPoints);
 		player.setAttached(PROFILE, new AdventurerProfile(nextPoints, profBefore.completedCount() + 1, Optional.empty()));
 
+        MusterBook.settle(player,job);
 		giveOrDrop(player, new ItemStack(Items.EMERALD, job.emeralds()));
 		Item bonus = resolveItem(job.bonusItem());
 		if (bonus != null) {
@@ -660,6 +661,7 @@ public final class OathholdQuests {
             .then(NineLives.command())
             .then(PilotBook.command())
             .then(FindTheBell.command())
+            .then(MusterBook.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

@@ -48,7 +48,7 @@ public final class GlassHome {
         return (strike<=0 || p.tickCount-strike>=180) && p.hurtTime<=0;
     }
     private static boolean ready(ServerPlayer p){
-        return valid(p) && rested(p) && !p.isPassenger() && !p.isVehicle() && !p.isSleeping()
+        return !ReedPassage.sailing(p) && valid(p) && rested(p) && !p.isPassenger() && !p.isVehicle() && !p.isSleeping()
             && p.onGround() && !p.isInWater() && !p.isOnFire() && !p.isFallFlying() && !LetterRun.flying(p);
     }
     static int call(ServerPlayer p){
