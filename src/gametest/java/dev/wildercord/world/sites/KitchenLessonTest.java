@@ -169,6 +169,9 @@ public class KitchenLessonTest extends EightLadlesTest {
     }
     @Override protected void record(){
         ready();time(12988);
+        // Return from the survey camera to the kitchen before looking
+        // for people in the neighbourhood of the visitor.
+        view("apron",508.622,3.704,-30.267,509.258,3.414,-33.168);
         server(()->xp=user().totalExperience);
         chat(1,"instructions",2);
         lesson(first(),85);
