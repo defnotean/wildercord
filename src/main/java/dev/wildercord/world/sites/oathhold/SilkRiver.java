@@ -27,6 +27,8 @@ public final class SilkRiver {
             "My father insists it happened. He has the hole in the roof to prove it. Every time I ask, he hands me a bucket."));
     }
 
+    public static int shop(int i){return -64+(i/2)*20+i%2*8;}
+
     private static void street(Stonework p){
         for(int x=-71;x<=-27;x++){
             int a=floorMod(x-WEST,PITCH);
@@ -37,6 +39,11 @@ public final class SilkRiver {
             }
         }
         for(int i=0;i<COUNT;i++){
+            int stall=shop(i);
+            for(int j=-1;j<=1;j++){
+                p.put(stall+j,1,-34,j==0?LOCK:RED);
+                p.put(stall+j,4,-34,j==0?LIT:OAK);
+            }
             int x=WEST+i*PITCH;
             // Deep red casework and a backlit parchment. The fine
             // moving cutouts stand on the front of each arch.

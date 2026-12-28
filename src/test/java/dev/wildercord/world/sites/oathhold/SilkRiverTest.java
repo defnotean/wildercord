@@ -20,6 +20,8 @@ class SilkRiverTest {
         }
         for(int i=0;i<COUNT;i++){
             int x=WEST+i*PITCH;
+            assertTrue(STREET.at(shop(i),1,-34).is(LOCK));
+            assertTrue(STREET.at(shop(i),4,-34).is(OCHRE_FROGLIGHT));
             assertTrue(STREET.at(x,8,Z).is(LOCK));
             assertTrue(STREET.at(x-3,1,Z-2).is(LOCK));
             assertTrue(STREET.at(x,3,Z-2).is(OCHRE_FROGLIGHT));

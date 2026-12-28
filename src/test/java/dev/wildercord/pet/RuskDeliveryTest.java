@@ -12,6 +12,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class RuskDeliveryTest {
     @BeforeAll static void boot(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
 
+    @Test void theLastStrideSlowsDownWithinReach(){
+        for(double speed:new double[]{.0,.045,.104,.209,.52}){
+            for(double gap:new double[]{.91,1.452,1.518,1.55,1.626,1.69}){
+                double glide=RuskDelivery.glide(gap,speed);
+                assertTrue(glide>=0 && glide<1);
+                assertTrue(gap-glide*speed>=Math.min(1.518,gap));
+                if(speed>0 && gap>1.518)assertTrue(glide>0);
+            }
+        }
+    }
     @Test void theRecipientCanStepAwayWhileThePupRaisesHisHead(){
         var hand=new RuskDelivery.Handoff(66000);
         assertFalse(hand.live(65999));

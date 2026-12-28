@@ -40,6 +40,36 @@ class LanternStreetTest {
         @Override public VertexConsumer setLineWidth(float n){return this;}
     }
 
+    @Test void puppetsMoveAndTheStallsStayOutOfTheRoad(){
+        for(int i=0;i<SilkRiver.COUNT;i++){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var start=d.pos(1,.116,3);
+            for(int t=0;t<237;t+=9){
+                ink.vertices=0;
+                PaperGoods.show(d,i,t,2);
+                assertEquals(start,d.pos(1,.116,3));
+                assertTrue(ink.vertices>1000 && ink.vertices<17800);
+                assertTrue(ink.maxZ<1.26 && ink.maxX<1.966);
+            }
+        }
+        var shapes=new HashSet<Long>();
+        for(var f:WillowFolk.ALL){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var start=d.pos(2,3,4);
+            for(int t=0;t<240;t+=2){
+                ink.point=0;ink.vertices=0;
+                var actor=LampHands.at(f,t,0,.981F,true,0,0);
+                actor.draw(d,2,15728880);
+                assertEquals(start,d.pos(2,3,4));
+                assertTrue(shapes.add(ink.point),f.name()+" at "+t);
+                assertTrue(ink.vertices>280 && ink.vertices<6500);
+            }
+        }
+    }
     @Test void fourShowsWithAnOpenStreetBelow(){
         for(int k=0;k<=2;k++){
             var colors=new HashSet<Long>();

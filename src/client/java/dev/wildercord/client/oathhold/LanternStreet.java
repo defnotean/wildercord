@@ -33,11 +33,14 @@ final class LanternStreet {
             var at=home.offset(WEST+i*PITCH,0,Z);
             double x=at.getX()+.5,y=at.getY(),z=at.getZ()+.5;
             double dist=eye.distanceToSqr(x,y+4,z);
-            if(dist>54*54 || !camera.cullFrustum.isVisible(new AABB(x-6.51,y,z-2.5,x+6.51,y+8.5,z+2.8)))continue;
+            if(dist>54*54 || !camera.cullFrustum.isVisible(new AABB(x-8.35,y,z-2.5,x+6.51,y+8.5,z+3.59)))continue;
             var a=at.offset(-3,1,-2);var b=at.above(8);
             var pin=Blocks.CHISELED_COPPER.waxed().weathered();
             if(!level.hasChunkAt(a) || !level.hasChunkAt(b) ||
                 !level.getBlockState(a).is(pin) || !level.getBlockState(b).is(pin))continue;
+            var stall=home.offset(shop(i),1,-34);
+            boolean trading=level.hasChunkAt(stall) && level.getBlockState(stall).is(pin)
+                && level.getBlockState(stall.above(3)).is(Blocks.OCHRE_FROGLIGHT);
             var stack=ctx.poseStack();
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
@@ -46,6 +49,11 @@ final class LanternStreet {
                 var d=new FairPaint(pose,ink,true);
                 d.preserveFaces();
                 show(d,scene,t,k);
+                if(trading){
+                    d.push(shop(scene)-WEST-PITCH*scene,0,2.5).yaw(PI);
+                    PaperGoods.show(d,scene,t,k);
+                    d.pop();
+                }
             });
             stack.popPose();
         }

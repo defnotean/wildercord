@@ -186,6 +186,9 @@ public final class SecondBellTest extends RopeDogsTest {
                 if(!passed && RopeDogs.book(user()).shared()){
                     passed=true;
                     metAt=j;
+                    double gap=pet.position().subtract(atSchool().position()).horizontalDistance();
+                    System.out.println("ROPE stopped "+gap+" from the pupil on tick "+j);
+                    check(gap>1.275 && gap<=1.7,"muzzle crossed the wrists "+gap);
                 }
                 if(passed && j==metAt+5)received();
                 var frame=pet.position();

@@ -397,6 +397,13 @@ public final class RuskHound extends PathfinderMob {
         if(near){
             pupil.reachForBread(this);
             getNavigation().stop();
+            getMoveControl().setWantedPosition(getX(),getY(),getZ(),0);
+            if(onGround()){
+                var v=getDeltaMovement();
+                double gap=pupil.position().subtract(position()).horizontalDistance();
+                double glide=RuskDelivery.glide(gap,v.horizontalDistance());
+                setDeltaMovement(v.multiply(glide,1,glide));
+            }
             signal(PRESENT);
         }else{
             if(getNavigation().isDone() || tickCount%9==0)getNavigation().moveTo(pupil,1.06);

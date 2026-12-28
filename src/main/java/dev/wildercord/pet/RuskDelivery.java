@@ -71,6 +71,12 @@ public final class RuskDelivery {
         RuskBell.tell(p,"No one to feed here. Try within fifteen blocks of a hungry school friend who's free to eat.");
         return null;
     }
+    // Spend only the remaining room between the outstretched wrists
+    // and the muzzle. Apply a fraction of existing horizontal motion,
+    // never a snap or a step backwards into unknown terrain.
+    static double glide(double range,double speed){
+        return speed<1e-6?0:Math.clamp((range-1.518)*.613/speed,0,.844);
+    }
     static boolean contact(RuskHound dog,SectMember m){
         return dog.distanceToSqr(m)<=1.69*1.69 && Math.abs(dog.getY()-m.getY())<1.21 && dog.hasLineOfSight(m);
     }
