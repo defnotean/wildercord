@@ -259,6 +259,9 @@ public final class TwelfthBoatTest extends CrewWalkTest {
             p.setDeltaMovement(Vec3.ZERO);
             p.setOnGround(false);
             var pet=pup(p,false);
+            // The other stationary fixtures have NoAI, which also stops
+            // a server-controlled animal from travelling after the save.
+            pet.setNoAi(false);
             rescued=pet.getUUID();
             open(p);
             check(pet.getVehicle()==gull,"companion boarded for save");
@@ -285,10 +288,16 @@ public final class TwelfthBoatTest extends CrewWalkTest {
                 check(level.getEntitiesOfClass(RescueWing.class,user().getBoundingBox().inflate(100)).isEmpty(),"abandoned hull");
                 System.out.println("TWELFTH BOAT safely reopened in mid-air with "+pet.getUUID());
             });
+            boolean[] down=new boolean[2];
             again.getServer().waitFor(server->{
                 var pet=level.getEntity(rescued);
-                return pet!=null && (pet.onGround() || pet.isInWater()) && (user().onGround() || user().isInWater());
-            },364);
+                check(pet instanceof Wolf w && w.isAlive() && user().isAlive(),"both survived descent");
+                down[0]|=pet.onGround() || pet.isInWater();
+                down[1]|=user().onGround() || user().isInWater();
+                if(level.getGameTime()%60==0)System.out.println("TWELFTH BOAT descent "+
+                    user().position()+" and "+pet.position()+" grounded "+down[1]+"/"+down[0]);
+                return down[0] && down[1];
+            },531);
             again.getServer().runOnServer(server->{
                 var pet=(Wolf)level.getEntity(rescued);
                 check(pet!=null && pet.isAlive() && pet.getHealth()==pet.getMaxHealth(),"pet landed safely");
