@@ -30,6 +30,11 @@ class GateStreetTest {
             assertTrue(at(a,14,1,-2).is(CARTOGRAPHY_TABLE));
             assertTrue(at(a,-12,1,-2).is(WATER_CAULDRON));
             assertTrue(at(a,-15,1,0).is(WATER_CAULDRON));
+            assertNull(at(a,-15,2,0));
+            for(int s:new int[]{1,-1})for(int y=1;y<=2;y++)
+                assertTrue(at(a,-15,y,s).is(STRIPPED_SPRUCE_WOOD));
+            assertEquals(a.local(-15,1,0),StableDrink.water(a.local(-12,1,0),a));
+            assertEquals(a.local(-15,1,0),a.local(-18,1,0).relative(a.road.face.getCounterClockWise(),3));
             for(int x=-19;x<=-16;x++){
                 for(int z:new int[]{-2,2})assertTrue(at(a,x,1,z).is(OAK_FENCE));
                 for(int z=-1;z<=1;z++)for(int y=1;y<=3;y++)assertNull(at(a,x,y,z));

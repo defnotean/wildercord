@@ -104,8 +104,8 @@ final class EnvelopeRack {
             rim(d,.277,.099,.055,.017,HONEY,8);
             plume(d,SNOWCAP,HONEY,0,.165,0,-.315,.899,.047,.253,-.527,lod==2);
             d.pop();
-            d.push(-.374,1.137,2.108).yaw(-.144).tip(-PI/2);
-            envelope(d,.655,wax,true);
+            d.push(-.58,1.137,2.255).yaw(-.144).tip(-PI/2);
+            envelope(d,.492,wax,true);
             d.pop();
         }
         d.box(3.021,1.041,0,1.107,.13,2.981,0xc38244);

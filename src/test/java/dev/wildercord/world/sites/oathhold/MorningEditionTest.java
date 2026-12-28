@@ -51,6 +51,26 @@ class MorningEditionTest {
             assertTrue(page.length()<212,page);
         }
     }
+    @Test void readEveryDeliveredReplyInOrderEvenIfOneSchoolHasNotWritten(){
+        for(int code=0;code<16;code++)for(var f:RelayHand.ALL){
+            var b=RelayLettersTest.edition(11);
+            int base=4*f.house().ordinal();
+            for(int j=0;j<4;j++)if((code&1<<j)!=0){
+                b=b.note(SchoolDish.ALL.get(base+j).school,j,13+j);
+            }
+            int n=RelayVoice.NEWS;
+            for(int j=0;j<4;j++)if((code&1<<j)!=0){
+                var letter=RelayVoice.words(f,b,n);
+                var d=SchoolDish.ALL.get(base+j);
+                assertTrue(letter.words().getString().contains(b.reader(d.school)));
+                assertTrue(letter.words().getString().contains(MorningEdition.remark(b,d)));
+                assertEquals(0,letter.menu().getLast().next());
+                n=letter.menu().getFirst().next();
+            }
+            if(code!=0)assertEquals(0,n);
+            else assertEquals(0,RelayVoice.words(f,b,n).menu().getFirst().next());
+        }
+    }
     @Test void eachPersonAndBothHeadlinesChangeTheReply(){
         var red=RelayLettersTest.edition(0);
         var blue=RelayLettersTest.edition(15);

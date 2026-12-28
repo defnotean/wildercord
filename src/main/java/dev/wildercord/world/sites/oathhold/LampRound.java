@@ -55,6 +55,7 @@ final class LampRound extends Goal {
             }
         }
         actor.atLamp(r<.37);
+        if(r<.183 && role instanceof RelayHand f)StableDrink.visit(actor,f);
         float face=r>.37?(float)toDegrees(atan2(-x,z)):q.yaw();
         float yaw=Mth.rotLerp(.323F,actor.getYRot(),face);
         actor.setYRot(yaw);actor.setYHeadRot(yaw);actor.setYBodyRot(yaw);

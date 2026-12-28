@@ -86,6 +86,17 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty(),verdict));
     }
     public static void lesson(SectMember student,LivingEntityRenderState v,float partial,float size){
+        long issue=student.pages();
+        if(issue!=0 && !student.isSleeping() && !student.isPassenger()){
+            long elapsed=student.level().getGameTime()-(abs(issue)-1);
+            if(elapsed>=0 && elapsed<156){
+                var at=student.blockPosition();
+                var mark=new PlannedSpawn(at.getX(),at.getY(),at.getZ(),OathholdCitizenRules.Archetype.TOWNSFOLK,0,v.bodyRot);
+                var reader=new PageHands.Reader(student.seat(),issue>0,mark);
+                v.setData(KEY,at(reader,elapsed+partial,v.bodyRot,size,true,0,0));
+                return;
+            }
+        }
         long meal=student.plate();
         if(meal!=0 && !student.isSleeping() && !student.isPassenger()){
             long now=student.level().getGameTime();
@@ -136,6 +147,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunBearer g)bow=Standards.bow(g,t,duty);
         if(f instanceof RelayHand g)bow=RelayClerk.bow(g,t,duty);
         if(f instanceof StreetCook g)bow=CookHands.bow(g,t,duty);
+        if(f instanceof PageHands.Reader g)bow=g.bow(t);
         if(f instanceof CookHands.Diner)bow=.092+.219*duty;
         if(f instanceof MarketHand g)bow=BasketHands.bow(g,t,duty);
         double pace=min(1,speed*1.994);
@@ -163,13 +175,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
         if(f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
-            f instanceof RelayHand || f instanceof StreetCook || f instanceof CookHands.Diner){
+            f instanceof RelayHand || f instanceof StreetCook || f instanceof CookHands.Diner || f instanceof PageHands.Reader){
             var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
                     (float)(lift+(lead?17.266+.831*breath:14.539+.339*breath)),lead?-6.352F:-3.385F):
                 f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
                 f instanceof RelayHand g?RelayClerk.hand(this,g,s,lead):
                 f instanceof StreetCook g?CookHands.hand(this,g,s,lead):
+                f instanceof PageHands.Reader g?PageHands.hand(this,g,s,lead):
                 f instanceof CookHands.Diner g?CookHands.eat(this,g,s,lead):
                 f instanceof Roundsman r?ShoulderLoads.hand(this,r,s,lead):
                 GuildTools.hand((BenchWork)f,t,s,lead,work,lift,breath);
@@ -370,6 +383,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof RelayHand g)raised=-.17+.321*g.offer(t)+.162*g.call(t);
         if(f instanceof StreetCook g && !g.calls(t))raised=-.291;
         if(f instanceof CookHands.Diner)raised=-.22;
+        if(f instanceof PageHands.Reader g)raised=g.gaze(t);
         return new Quaternionf().rotationYXZ(
             (float)(player?.214*sin(t*.054+f.id()):.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
             (float)(.09*cos(t*.083+f.id())));
@@ -389,6 +403,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
         if(f instanceof RelayHand g)mouth=g.call(t)*work*(.144+.126*sin(t*.709));
         if(f instanceof StreetCook g)mouth=g.offer(t)*work*(.159+.125*sin(t*.656));
+        if(f instanceof PageHands.Reader g)mouth=g.talk(t)*(.14+.096*cos(t*.737)+.063*sin(t*.426));
         if(f instanceof CookHands.Diner g)mouth=CookHands.chew(g.local(t))*(.134+.109*cos(t*.897));
         if(f instanceof MarketHand g)mouth=g.call(t)*work*(.171+.093*sin(t*.633+g.id()));
         if(f instanceof RingRunner r && r.call(t))mouth=.21+.114*sin(t*.56);
@@ -451,6 +466,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         if(f instanceof StreetCook g){
             CookHands.draw(d,this,g,hi,lo,s,detail);
+            d.pop();
+            return;
+        }
+        if(f instanceof PageHands.Reader g){
+            PageHands.book(d,this,g,detail);
             d.pop();
             return;
         }

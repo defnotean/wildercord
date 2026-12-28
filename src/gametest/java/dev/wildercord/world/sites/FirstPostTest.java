@@ -125,6 +125,11 @@ public final class FirstPostTest extends CrewWalkTest {
         }
         throw new AssertionError("missing edition "+pages);
     }
+    private boolean openStage(Vec3 eye,Vec3 reader,Vec3 friend){
+        var box=new AABB(reader,friend).minmax(new AABB(eye,eye)).inflate(.63,.01,.63);
+        var space=new AABB(box.minX,reader.y+.11,box.minZ,box.maxX,reader.y+2.87,box.maxZ);
+        return level.noCollision(null,space);
+    }
     private void giveToFriend(BlockPos gate){
         var p=user();
         p.setGameMode(GameType.SURVIVAL);
@@ -135,25 +140,34 @@ public final class FirstPostTest extends CrewWalkTest {
         var group=level.getEntitiesOfClass(SectMember.class,new AABB(gate).inflate(77,23,77),
             a->a.address()==gate.asLong() && a.isAlive() && a.duty()==SectDuty.DRILL &&
                 a.matchStart()==0 && !a.inCircle() && a.speechEnd()<=level.getGameTime());
-        for(var a:group)for(var side:Direction.Plane.HORIZONTAL){
-            var beside=a.position().add(side.getStepX()*2.43,0,side.getStepZ()*2.43);
-            if(!space(beside,a))continue;
-            var middle=a.position().lerp(beside,.5);
+        // Prefer a pupil already standing in the open. If the whole
+        // class is close to the colonnade, stage the reading a few
+        // blocks away on the very same floor of the practice yard.
+        for(int offset:new int[]{0,3,-3,5,-5,8,-8})for(var a:group)for(var side:Direction.Plane.HORIZONTAL){
+            var here=a.position().add(side.getStepX()*offset,0,side.getStepZ()*offset);
+            var beside=here.add(side.getStepX()*2.43,0,side.getStepZ()*2.43);
+            if(!space(here,a) || !space(beside,a))continue;
+            var middle=here.lerp(beside,.5);
             for(int sign:new int[]{-1,1}){
-                var eye=middle.add(side.getStepZ()*sign*3.417,0,-side.getStepX()*sign*3.417);
+                var eye=middle.add(side.getStepZ()*sign*4.291,0,-side.getStepX()*sign*4.291);
+                if(!openStage(eye,here,beside))continue;
                 var box=p.getBoundingBox().move(eye.subtract(p.position()));
                 if(!level.noCollision(p,box) || level.noCollision(p,box.move(0,-.122,0)))continue;
-                p.teleportTo(level,eye.x,eye.y,eye.z,Set.of(),side.getClockWise().toYRot(),3,false);
-                p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
-                if(!p.hasLineOfSight(a))continue;
                 var mate=group.stream().filter(other->other!=a).min(java.util.Comparator.comparingDouble(other->
                     other.distanceToSqr(beside))).orElse(null);
                 if(mate==null)continue;
+                var near=level.getEntitiesOfClass(SectMember.class,AABB.ofSize(here,9,9,9),q->q!=a && q!=mate &&
+                    q.isAlive() && q.resident() && q.distanceToSqr(here)<16);
+                if(!near.isEmpty())continue;
+                p.teleportTo(level,eye.x,eye.y,eye.z,Set.of(),side.getClockWise().toYRot(),3,false);
+                p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
                 // The test supplies a nearby classmate and one story's
                 // affinity. The game selects the listener and their lines.
+                a.snapTo(here.x,here.y,here.z,side.toYRot(),0);
+                a.setDeltaMovement(Vec3.ZERO);
                 mate.snapTo(beside.x,beside.y,beside.z,side.getOpposite().toYRot(),0);
                 mate.setDeltaMovement(Vec3.ZERO);
-                if(!a.hasLineOfSight(mate) || !p.hasLineOfSight(mate))continue;
+                check(a.hasLineOfSight(mate) && p.hasLineOfSight(mate) && p.hasLineOfSight(a),"open yard");
                 a.mobInteract(p,InteractionHand.MAIN_HAND);
                 check(!a.readingNews() && FirstPost.read(p).notes()==0,"stranger refusal");
                 Friendship.write(p,Friendship.of(p,a).share(Friendship.Part.STORY,8,Friendship.day(a),0));
@@ -162,7 +176,7 @@ public final class FirstPostTest extends CrewWalkTest {
                 var others=level.getEntitiesOfClass(SectMember.class,a.getBoundingBox().inflate(5),m->m!=a && m.readingNews());
                 check(others.size()==1,"listener "+others);
                 var b=others.getFirst();
-                check(b.duty()==SectDuty.LISTEN,"listen "+b.duty());
+                check(b==mate && b.duty()==SectDuty.LISTEN,"listen "+b.duty());
                 check(FirstPost.read(p).notes()==0,"no immediate credit");
                 a.mobInteract(p,InteractionHand.MAIN_HAND);
                 check(FirstPost.read(p).notes()==0,"repeated click");
@@ -195,13 +209,14 @@ public final class FirstPostTest extends CrewWalkTest {
         server(()->giveToFriend(gate));
         var slot=world.getServer().computeOnServer(s->find(10));
         client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(slot));
-        client.waitTicks(3);
+        client.waitFor(mc->mc.level.getEntity(pupil) instanceof SectMember a && a.pages()>0 &&
+            mc.level.getEntity(peer) instanceof SectMember b && a.pages()==-b.pages(),25);
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         if(hidden)client.runOnClient(mc->{mc.gui.hud.getChat().clearMessages(false);mc.gui.hud.toggle();});
         double x=centre.x-.5,y=centre.y-169,z=centre.z-.5;
         try{roll("reading",135,(j,t)->{
-            double u=j/134.,r=3.712-.346*sin(u*PI),q=.44*(1-2*u);
-            angle(t,x+r*rightX-rightZ*q,y+1.638,z+r*rightZ+rightX*q,x,y+1.337,z);
+            double u=j/134.,r=4.291-.319*sin(u*PI),q=.361*(1-2*u);
+            angle(t,x+r*rightX-rightZ*q,y+1.638,z+r*rightZ+rightX*q,x,y+1.508,z);
             var a=onRoll(pupil);var b=onRoll(peer);
             if(j==14)check(a.readingNews() && b.readingNews(),"reading interrupted");
             if(j==47)check(a.speechEnd()>t && a.words().getString().equals(
@@ -214,7 +229,7 @@ public final class FirstPostTest extends CrewWalkTest {
             var a=onRoll(pupil);var b=onRoll(peer);var p=user();
             after=a.friends().affinity(b.person());mateAfter=b.friends().affinity(a.person());
             check(after==min(100,before+2) && mateAfter==min(100,mateBefore+2),"reading together");
-            check(Friendship.of(p,a).affinity()==11 && !a.readingNews() && !b.readingNews(),"free for class");
+            check(Friendship.of(p,a).affinity()==11 && !a.readingNews() && !b.readingNews() && a.pages()==0 && b.pages()==0,"free for class");
             edition=FirstPost.read(p);
             check(edition.notes()==1 && edition.reader(0).equals(student),"letter signed "+student);
             check(find(10)==slot,"preserve the first run");

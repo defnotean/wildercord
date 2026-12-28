@@ -24,7 +24,10 @@ final class GateStreet {
             if(!c.intersects(x-24,z-24,x+24,z+24))continue;
             plan(a).place(c,x,a.deck(),z);
             var animal=c.spawnMob(a.x(-18,0),a.deck()+1,a.z(-18,0),EntityTypes.HORSE,a.road.yaw()-120,true);
-            if(animal!=null)animal.setCustomName(Component.literal(a.horse));
+            if(animal!=null){
+                animal.setCustomName(Component.literal(a.horse));
+                animal.addTag(StableDrink.mark(a));
+            }
         }
     }
 
@@ -112,7 +115,9 @@ final class GateStreet {
             }
         }
         p.put(-15,1,0,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
-        p.put(-15,2,0,OAK_FENCE);
+        // A single open drinking notch is narrower than a horse.
+        // The solid cheeks either side prevent it stepping over.
+        for(int s:SIDES)p.post(-15,1,s,2,STRIPPED_SPRUCE_WOOD);
         p.put(-9,1,1,BARREL);
         p.put(-9,1,0,COMPOSTER);
         p.put(-11,1,-2,STRIPPED_SPRUCE_LOG);

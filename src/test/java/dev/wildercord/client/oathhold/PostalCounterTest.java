@@ -86,6 +86,82 @@ class PostalCounterTest {
         assertEquals(8,seals.size());
     }
 
+    @Test void theBookTurnsOnceInTheReadersHandsAndTheListenerAnswers(){
+        var c=new Count();
+        var d=new FairPaint(new PoseStack().last(),c,true);
+        var position=d.pos(1,0,2);
+        for(int seat=0;seat<21;seat++)for(boolean first:new boolean[]{false,true}){
+            var person=new PageHands.Reader(seat,first,RelayHand.get(1).post());
+            double last=0;
+            for(int i=0;i<156;i++){
+                var p=LampHands.at(person,i,0,.957F,true,0,0);
+                for(var angle:p.joints().values())assertTrue(angle.isFinite());
+                assertEquals(first?i>38 && i<98:i>98 && i<154,person.talk(i)>0);
+                assertTrue(PageHands.turn(i)>=last);
+                last=PageHands.turn(i);
+                for(int s:new int[]{1,-1}){
+                    var hand=p.hand(s);
+                    var joint=p.spine().transform(new org.joml.Vector3f(s*6.25F,9.85F,.12F)).add(0,11.4F+p.lift(),0);
+                    assertTrue(joint.distance(hand)<8.691);
+                    if(first && i>=18 && i<=123 && (s<0 || i>=83)){
+                        var cover=PageHands.edge(p,s,-PageHands.hinge(i),4.067,-1.144,-.429);
+                        assertTrue(hand.distance(cover)<.045,"lost the book at "+i+" / "+seat);
+                    }
+                }
+                c.vertices=0;
+                p.draw(d,2,15728880);
+                assertEquals(position,d.pos(1,0,2));
+                assertEquals(first,c.vertices>0);
+                assertTrue(c.vertices<1400);
+            }
+            assertEquals(1,last);
+        }
+    }
+
+    @Test void onDutyTheLetterAndDieClearTheCounterForEveryCutOfUniform(){
+        for(var f:RelayHand.ALL)if(f.clerk()){
+            int s=f.id()%3==1?-1:1;
+            for(int i=0;i<8;i++){
+                float size=CityDress.height(f.post().archetype(),i<<10);
+                for(int beat=12;beat<=56;beat++){
+                    double t=beat-f.offset();
+                    var p=LampHands.at(f,t,0,size,true,0,0);
+                    var wax=RelayClerk.wax(p.hand(-s),s);
+                    double above=wax.y*size/16-1.067;
+                    double reach=1.062-wax.z*size/16;
+                    assertTrue(above>.147 && above<.378,"height "+above);
+                    assertTrue(reach>1.492 && reach<1.676,"over the edge "+reach);
+                    if(f.seal(t)==1){
+                        double gap=p.hand(s).add(0,-2.085F,0).distance(wax);
+                        assertTrue(gap<.433,f+" missed by "+gap);
+                    }
+                }
+            }
+        }
+    }
+    @Test void theWaterReachesTheTroughWithoutHittingTheCheeksOfTheStall(){
+        for(var f:RelayHand.ALL)if(!f.clerk())for(int i=0;i<8;i++){
+            float size=CityDress.height(f.post().archetype(),i<<10);
+            double scale=size/16.;
+            for(int beat=218;beat<246;beat++){
+                double t=beat-f.offset();
+                var p=LampHands.at(f,t,0,size,true,0,0);
+                var b=p.hand(-1);
+                double tip=-1.375*FairPaint.span(beat,211,223,240,254);
+                var start=RelayClerk.water(b,tip,size,0);
+                assertTrue(start.y*scale>1.03,"below spout "+start);
+                double end=0;
+                for(int k=0;k<=16;k++){
+                    var v=RelayClerk.water(b,tip,size,k/16.);
+                    assertTrue(Math.abs(v.x*scale)<.42);
+                    assertTrue(v.z*scale<=end);
+                    end=v.z*scale;
+                    if(v.y*scale<1)assertTrue(end<-.81 && end> -1.348);
+                }
+                assertEquals(-1.093,end,.007);
+            }
+        }
+    }
     @Test void bothStrokesMeetTheWaxOnEitherHand(){
         for(var f:RelayHand.ALL)if(f.clerk()){
             int s=f.id()%3==1?-1:1;

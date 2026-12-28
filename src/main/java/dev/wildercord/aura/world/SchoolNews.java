@@ -50,6 +50,7 @@ final class SchoolNews {
         host=p;other=companion;reader=lead;
         spoke=finished=false;
         began=m.level().getGameTime();
+        m.pages(lead?began+1:-1-began);
         m.getNavigation().stop();
         m.attend(lead?SectDuty.STUDY:SectDuty.LISTEN);
     }
@@ -60,6 +61,7 @@ final class SchoolNews {
     }
     private void end(SectMember m){
         other=null;host=null;
+        m.pages(0);
         m.quiet();m.reconsider();m.attend(SectDuty.IDLE);
     }
     boolean tick(SectMember m,long now){
@@ -69,7 +71,7 @@ final class SchoolNews {
         if(t>=156 || t<0 || host.isRemoved() || !host.isAlive() || host.isSpectator() ||
             host.level()!=m.level() || host.distanceToSqr(m)>(reader?49:121) || m.isSleeping() ||
             m.isPassenger() || m.isInWater() || (!reader && !pair) ||
-            reader && (!host.hasLineOfSight(m) || !MorningEdition.issue(host.getMainHandItem()))){
+            reader && (!host.hasLineOfSight(m) || !MorningEdition.own(FirstPost.read(host),host.getMainHandItem()))){
             end(m);
             return false;
         }
@@ -77,6 +79,7 @@ final class SchoolNews {
         m.getLookControl().setLookAt(pair && (!reader || t>=52)?other:host,23,17);
         boolean myTurn=reader?t>=38 && (t<98 || !pair):t>=98;
         m.attend(myTurn?SectDuty.SOCIAL:reader && t<38?SectDuty.STUDY:SectDuty.LISTEN);
+        if(reader && t==30)m.playSound(SoundEvents.BOOK_PAGE_TURN,.61F,1.19F);
         if(myTurn && !spoke){
             spoke=true;
             var b=FirstPost.read(host);

@@ -1,5 +1,6 @@
 package dev.wildercord.world.sites.oathhold;
 
+import dev.wildercord.cooking.SchoolDish;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
@@ -47,10 +48,19 @@ public record RelayVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         }
         if(n==MAP)return next(b.count()==4?"The swallow knows the way to Ada's desk. Bring a plain book for a new copy.":
             "Follow the brass swallow. It looks for the other witness before it takes you to a new gate. The map has a Post tab for all eight of us.",mark);
-        if(n==NEWS && inPrint){
-            for(var d:dev.wildercord.cooking.SchoolDish.ALL){
-                if(d.ordinal()/4==h.ordinal() && b.who(d.school)!=0)
-                    return next(b.reader(d.school)+" writes from "+d.hall()+". “"+MorningEdition.remark(b,d)+"”",mark);
+        if(n>=NEWS && n<NEWS+4 && inPrint){
+            int first=h.ordinal()*4;
+            for(int i=n-NEWS;i<4;i++){
+                var d=SchoolDish.ALL.get(first+i);
+                if(b.who(d.school)==0)continue;
+                String letter=b.reader(d.school)+" writes from "+d.hall()+". “"+MorningEdition.remark(b,d)+"”";
+                for(int j=i+1;j<4;j++){
+                    var other=SchoolDish.ALL.get(first+j);
+                    if(b.who(other.school)==0)continue;
+                    return new Page(Component.literal(letter),mark,
+                        ask("Read the letter from "+other.hall()+".",NEWS+j),ask("Something else.",0));
+                }
+                return next(letter,mark);
             }
             return next(b.count()==4?"The first friend to read it from each school gets a page. No shortage of paper now.":
                 "Wait till the whole story's out. I want to know what the sword schools make of it.",mark);

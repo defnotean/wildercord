@@ -61,6 +61,11 @@ public final class SectMember extends PathfinderMob {
     @Nullable SchoolCircle circle;
     public boolean inCircle(){return circle!=null;}
     public int classBeat(){return circle==null?-1:circle.elapsed(level().getGameTime());}
+    private static final EntityDataAccessor<Long> PAGES=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    /** Positive for the reader, negative for the listener. A zero
+     * timestamp is reserved for a free pair of hands. */
+    public long pages(){return entityData.get(PAGES);}
+    void pages(long pose){entityData.set(PAGES,pose);}
     final SchoolNews news=new SchoolNews();
     public boolean readingNews(){return news.active();}
     boolean busy(){return news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
@@ -220,6 +225,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(FADE,0L);
         builder.define(START,0L);
         builder.define(PLATE,0L);
+        builder.define(PAGES,0L);
         builder.define(MATCH,0);
         builder.define(INLAY,BlockPos.ZERO);
     }

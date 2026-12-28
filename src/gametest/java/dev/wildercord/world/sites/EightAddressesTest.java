@@ -59,6 +59,13 @@ public final class EightAddressesTest extends CrewWalkTest {
             check(old==null || old.equals(horse.getUUID()),"horse changed");
         }
     }
+    private void checkDrink(PostHouse h){
+        var a=(net.minecraft.world.entity.animal.equine.Horse)level.getEntity(mounts.get(h));
+        var water=pos(h.x(-15,0),h.deck()+1,h.z(-15,0));
+        check(a!=null && a.isEating() && a.distanceToSqr(water)<3.62,
+            "missed the drink "+h+" "+(a==null?"absent":a.position()+" "+a.isEating()));
+        System.out.println("AT WATER "+h.horse+" drank at "+a.position());
+    }
     private void checkWork(RelayHand f){
         var other=f.other();
         server(()->{feet(f);feet(other);});
@@ -99,21 +106,28 @@ public final class EightAddressesTest extends CrewWalkTest {
         view("yard",h.x(1,-18),y+4.57,h.z(1,-18),x,y+4.848,z);
         loaded(h.x(14,0),y+6,h.z(14,0));
         checkWork(f);
+        world.getServer().waitFor(s->{
+            double t=f.beat(level.getGameTime());
+            return t>=252 && t<=264;
+        },RelayHand.PERIOD+30);
+        server(()->checkDrink(h));
         view("carriage",h.x(-20,-8),y+4.391,h.z(-20,-8),h.x(-15,0),y+2.921,h.z(-15,0));
         view("books",h.x(14,-7),y+3.523,h.z(14,-7),h.x(14,0),y+2.672,h.z(14,0));
         if(h==PostHouse.SUN){
             turn(f,317);
             roll("sealing",121,(i,t)->{
                 double u=i/120.;
-                angle(t,14.727-1.669*u,3.489-.632*u,203.094+.602*sin(PI*u),14,2.349+.214*u,206.608);
+                angle(t,15.151-1.882*u,3.684-.288*u,203.294+.476*sin(PI*u),14,2.491+.133*u,206.771);
                 if(i==23 || i==48)check(citizen(f).lighting(),"lost clerk");
             });
             turn(f,319);
-            roll("watering",239,(i,t)->{
-                double a=clamp((i-93)/141.,0.,1.),s=a*a*(3-2*a);
-                angle(t,-11.273-5.849*s,3.363+1.073*s,202.479-1.428*sin(s*PI),
-                    -12.094-3.501*s,2.418+.221*s,206.366+1.313*s);
+            roll("watering",281,(i,t)->{
+                double a=clamp((i-76)/121.,0.,1.),s=a*a*(3-2*a);
+                double b=clamp((i-232)/49.,0.,1.),v=b*b*(3-2*b);
+                angle(t,-11.273-5.613*s-.966*v,3.363+2.449*s+1.413*sin(PI*s)-1.317*v,
+                    202.479+2.361*s+.434*v,-12.094-2.877*s-.493*v,2.418-.118*s-.355*v,206.366+1.738*s);
                 if(i==224)check(citizen(f.other()).lighting(),"lost groom");
+                if(i==264)checkDrink(h);
             });
         }
         view("jugs",h.x(-12,-7),y+3.41,h.z(-12,-7),h.x(-12,0),y+2.644,h.z(-12,0));

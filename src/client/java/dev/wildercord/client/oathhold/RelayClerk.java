@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 final class RelayClerk {
     private RelayClerk(){}
     static double bow(RelayHand f,double t,double work){
-        return work*(f.clerk()?.136+.143*f.seal(t)-.179*f.offer(t):
+        return work*(f.clerk()?.146+.109*f.seal(t)-.179*f.offer(t):
             .094-.163*cos(f.handle(t))+.342*f.offer(t))-.093*work*f.call(t);
     }
     static Vector3f hand(LampHands p,RelayHand f,int s,boolean lead){
@@ -30,8 +30,13 @@ final class RelayClerk {
                 z+=w*(-2.291*work-2.436*shelf)-1.323*call;
                 // Land squarely on the raised wax. The other wrist is
                 // already clamped to the rig, even during a deep bow.
+                if(work*w>0){
+                    // Lift high enough for a visitor on the other side
+                    // of the desk to see the brass before it comes down.
+                    y+=(25.823-.59*seal-y)*work*w;
+                }
                 if(seal*w>0){
-                    var target=wax(p.hand(-s),s).add(0,2.39F,0);
+                    var target=wax(p.hand(-s),s).add(0,2.139F,0);
                     double lock=seal*w;
                     x+=(s*target.x-x)*lock;
                     y+=(target.y-p.lift()-y)*lock;
@@ -41,6 +46,13 @@ final class RelayClerk {
                 x-=w*(4.265-1.138*call);
                 y+=w*(4.467+4.111*shelf)+.648*step;
                 z-=w*2.437;
+                // The bench has a fixed height. Tall and short clerks
+                // both lift the same corner of paper over the brass lip.
+                double press=span(f.beat(t),-1,9,57,68)*w;
+                double lift=1.173+.169*(1-seal);
+                y+=(lift*16/p.size()-p.lift()-y)*press;
+                z+=(-.425*16/p.size()-z)*press;
+                x+=(.983-x)*press;
             }
         }else if(s==1){
             double arm=f.handle(t),weight=span(f.beat(t),-3,4,98,111)*w;
@@ -53,8 +65,38 @@ final class RelayClerk {
             x-=w*1.248;
             y+=4.081*w+2.919*w*f.offer(t);
             z-=w*(1.417+1.515*f.offer(t));
+            double pour=f.offer(t)*w;
+            x+=(2.929-x)*pour;
+            y+=(1.472*16/p.size()-p.lift()-y)*pour;
+            z+=(-8.207-z)*pour;
         }
         return new Vector3f((float)(s*x),(float)(y+p.lift()),(float)z);
+    }
+    // The stream begins at the low edge of the rotating copper lip.
+    // Its end lies inside the notch in the stall, below the rim.
+    static Vector3f water(Vector3f grip,double tip,float size,double u){
+        var point=new Vector3f(0,-2.173F,-2.386F).rotateX((float)tip).add(grip);
+        double to=16./size;
+        var fall=new Vector3f(.04F,(float)(.89*to),(float)(-1.093*to));
+        point.lerp(fall,(float)u);
+        point.y+=12.639*u*(1-u);
+        return point;
+    }
+    private static void pour(FairPaint d,Vector3f grip,double tip,double flow,float size,double t){
+        var a=water(grip,tip,size,0);
+        for(int j=1;j<=8;j++){
+            double v=j*.125;
+            var b=water(grip,tip,size,v);
+            rod(d,j%3==0?JADE:SKY,(.491-.187*v)*flow,a.x,a.y,a.z,b.x,b.y,b.z);
+            d.line(a.x-.24*flow,a.y+.243*flow,a.z,b.x-.24*flow,b.y+.243*flow,b.z,.093*flow,LIGHT);
+            a=b;
+        }
+        for(int j=0;j<7;j++){
+            double k=(t*1.44+j*3.3)%11;
+            double r=.98+.446*k,theta=j*2.409;
+            d.box(a.x+cos(theta)*r,a.y+.73+.789*k-.078*k*k,a.z+sin(theta)*r,.383*flow,.572*flow,.38*flow,
+                j%2==1?JADE:LIGHT);
+        }
     }
     static Vector3f wax(Vector3f wrist,int side){
         return new Vector3f(wrist).add(side*2.317F,1.122F,-.597F);
@@ -86,19 +128,28 @@ final class RelayClerk {
             EnvelopeRack.envelope(d,6.31,dye,detail>0);
             d.pop();
             d.push(hi.x,hi.y,hi.z).lean(-side*press*.456*(1-down));
-            turn(d,8,RUSSET,-1.573,.269,-.199,.387,.739,.597,1.462,.437,1.634,0);
-            turn(d,8,GOLD,-2.085,0,-2.057,.778,-1.654,.812,-1.424,.299);
+            turn(d,8,RUSSET,-1.573,.369,-.199,.468,.839,.732,1.619,.578,1.937,0);
+            turn(d,8,GOLD,-2.085,0,-2.057,.997,-1.624,1.079,-1.367,.386);
             d.pop();
             if(detail>0 && down>.62)glint(d,target.x,target.y+.323,target.z-.438,(down-.62)*2.731,LIGHT);
         }else{
             var b=side<0?hi:lo;
-            d.push(b.x,b.y,b.z).lean(-.123*p.speed()*cos(p.stride())).tip(-.703*p.work()*f.offer(p.t()));
+            double phase=f.beat(p.t());
+            double pour=span(phase,211,223,240,254)*p.work();
+            double tip=-1.375*pour;
+            d.push(b.x,b.y,b.z).lean(-.123*p.speed()*cos(p.stride())).tip(tip);
             int n=detail==2?9:6;
             for(int j:SIDE)rod(d,GOLD,.253,0,0,0,j*2.678,-2.186,0);
             turn(d,n,COPPER,-6.177,.02,-6.076,2.011,-2.132,2.656,-2.084,2.188,-5.674,1.646);
             rim(d,-2.293,2.758,.442,.121,GOLD,n);
-            band(d,-2.73,2.352,-2.731,.01,SKY,n);
+            double fill=span(phase,11,93,213,243);
+            if(fill>0){
+                double y=-5.355+fill*2.676;
+                band(d,y,1.624+fill*.723,y-.008,.01,SKY,n);
+            }
             d.pop();
+            double flow=span(phase,217,222,239,246)*p.work();
+            if(flow>0 && detail>0)pour(d,b,tip,flow,p.size(),phase);
         }
     }
 }
