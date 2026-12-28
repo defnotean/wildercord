@@ -1433,6 +1433,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.ChimneyRoomsTest"]
   },
+  "quiet-streets": {
+    "description": "Compare eleven long sightlines in the lanes, outer wards, port and gate approaches by day and at night.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.QuietStreetsTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

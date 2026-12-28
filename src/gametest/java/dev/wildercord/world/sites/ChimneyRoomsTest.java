@@ -78,7 +78,7 @@ public final class ChimneyRoomsTest extends CrewWalkTest {
         street("lodging",-350,211,-208,341,true);
         time(2680);
         view("valance",-282.431,2.523,267.417,-275.091,3.21,270);
-        loaded(-277,1,272);
+        loaded(-280,6,270);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,286);
         view("day",-270.526,8.834,271.085,-275.469,8.634,271.052);
         view("both",-270.896,8.857,270.501,-274.286,8.33,270.5);
