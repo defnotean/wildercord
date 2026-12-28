@@ -80,7 +80,7 @@ final class OatCart {
         d.box(0,.354,2.567,1,.42,.144,PAIL);
         d.box(0,.876,2.558,1.02,.21,.11,HONEY);
         if(lod>0)pump(d,RelayHand.get(2*a.ordinal()+2),t,lod);
-        d.push(3.019,1.854,.267).yaw(-PI/2);
+        d.push(3.019,1.477,2.586).scale(.811);
         d.box(0,0,0,1.128,.556,.131,0x694333);
         if(lod>0){
             for(int i=-1;i<2;i++){

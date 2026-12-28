@@ -126,8 +126,8 @@ public final class FirstPostTest extends CrewWalkTest {
         throw new AssertionError("missing edition "+pages);
     }
     private boolean openStage(Vec3 eye,Vec3 reader,Vec3 friend){
-        var box=new AABB(reader,friend).minmax(new AABB(eye,eye)).inflate(.63,.01,.63);
-        var space=new AABB(box.minX,reader.y+.11,box.minZ,box.maxX,reader.y+2.87,box.maxZ);
+        var box=new AABB(reader,friend).minmax(new AABB(eye,eye)).inflate(1.68,.01,1.68);
+        var space=new AABB(box.minX,reader.y+.11,box.minZ,box.maxX,reader.y+3.42,box.maxZ);
         return level.noCollision(null,space);
     }
     private void giveToFriend(BlockPos gate){

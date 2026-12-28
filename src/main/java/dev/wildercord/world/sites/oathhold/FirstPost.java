@@ -101,9 +101,13 @@ public record FirstPost(int ink,List<Long> readers){
         var next=b.note(who.school(),who.seat(),who.campus());
         if(next==b)return false;
         p.setAttached(Data.SHEET,next);
-        tell(p,who.person().nameIn(who.campus())+"   ·   "+SchoolDish.of(who.school()).hall()+
-            "   ·   "+next.notes()+" of 16 replies. Bring a plain book to the press to add them.");
         return true;
+    }
+    public static void receipt(ServerPlayer p,SectMember who){
+        var b=read(p);
+        if(b.who(who.school())==0)return;
+        tell(p,b.reader(who.school())+"   ·   "+SchoolDish.of(who.school()).hall()+
+            "   ·   "+b.notes()+" of 16 replies. Bring a plain book to the press to add them.");
     }
     private static void tell(ServerPlayer p,String s){
         p.sendSystemMessage(Component.literal(s).withStyle(ChatFormatting.GOLD));

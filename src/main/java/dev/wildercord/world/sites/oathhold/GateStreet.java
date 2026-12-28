@@ -117,7 +117,10 @@ final class GateStreet {
         p.put(-15,1,0,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
         // A single open drinking notch is narrower than a horse.
         // The solid cheeks either side prevent it stepping over.
-        for(int s:SIDES)p.post(-15,1,s,2,STRIPPED_SPRUCE_WOOD);
+        for(int s:SIDES){
+            p.put(-15,1,s,STRIPPED_SPRUCE_WOOD);
+            p.put(-15,2,s,SPRUCE_SLAB);
+        }
         p.put(-9,1,1,BARREL);
         p.put(-9,1,0,COMPOSTER);
         p.put(-11,1,-2,STRIPPED_SPRUCE_LOG);

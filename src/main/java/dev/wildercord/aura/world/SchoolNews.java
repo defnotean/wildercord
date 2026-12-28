@@ -16,7 +16,7 @@ final class SchoolNews {
     private ServerPlayer host;
     private SectMember other;
     private long began;
-    private boolean reader,spoke,finished;
+    private boolean reader,spoke,finished,receipt;
     boolean active(){return host!=null;}
     private static boolean free(SectMember m){
         return m.isAlive() && m.resident() && !m.busy() && !m.onDuty(m.level().getOverworldClockTime())
@@ -48,7 +48,7 @@ final class SchoolNews {
     }
     private void start(SectMember m,ServerPlayer p,SectMember companion,boolean lead){
         host=p;other=companion;reader=lead;
-        spoke=finished=false;
+        spoke=finished=receipt=false;
         began=m.level().getGameTime();
         m.pages(lead?began+1:-1-began);
         m.getNavigation().stop();
@@ -59,7 +59,12 @@ final class SchoolNews {
             && other.news.host==host && other.news.other==m && other.news.began==began
             && other.distanceToSqr(m)<25 && m.hasLineOfSight(other);
     }
+    private void acknowledge(SectMember m){
+        if(receipt && !host.isRemoved())FirstPost.receipt(host,m);
+        receipt=false;
+    }
     private void end(SectMember m){
+        acknowledge(m);
         other=null;host=null;
         m.pages(0);
         m.quiet();m.reconsider();m.attend(SectDuty.IDLE);
@@ -94,10 +99,13 @@ final class SchoolNews {
                 if(Friendship.record(host,m,Friendship.Part.PRESS,3,0) && pair)
                     SectFriends.exchange(m.friends(),other.friends(),-2-now,2);
                 dev.wildercord.world.sites.oathhold.CourtMap.visit(host,m);
-                if(FirstPost.addNote(host,m))m.playSound(SoundEvents.BOOK_PAGE_TURN,.76F,1.28F);
+                receipt=FirstPost.addNote(host,m);
+                if(receipt)m.playSound(SoundEvents.BOOK_PAGE_TURN,.76F,1.28F);
                 if(!pair)host.sendSystemMessage(m.getName().copy().append("   ").append(MorningEdition.comment(m.person())));
             }
         }
+        // Keep the acknowledgement out of the classmate's line.
+        if(receipt && t>=151)acknowledge(m);
         return true;
     }
 }

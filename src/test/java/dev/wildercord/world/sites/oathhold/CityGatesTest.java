@@ -104,6 +104,47 @@ class CityGatesTest {
         }
     }
 
+    @Test void theFiveRoomsTurnWithTheTowerAndOnlyTheParapetFacesTheOtherWay(){
+        assertEquals(80,GateQuarters.ALL.size());
+        var places=new java.util.HashSet<net.minecraft.core.BlockPos>();
+        var names=new java.util.HashSet<String>();
+        int beds=0;
+        for(var q:GateQuarters.ALL){
+            var g=q.gate();
+            names.add(q.title());
+            var plan=CityGates.plan(GateRoad.valueOf(g.face().name()),g.outer());
+            var base=q.local(0,0,0);
+            assertTrue(places.add(base));
+            assertEquals(g.x(19*q.side(),0),base.getX());
+            assertEquals(g.z(19*q.side(),0),base.getZ());
+            for(int x=-7;x<=7;x++)for(int z=-8;z<=8;z++){
+                var at=q.local(x,0,z);
+                var p=plan.at(at.getX()-g.x(0,0),at.getY(),at.getZ()-g.z(0,0));
+                assertEquals(x*Math.cos(q.angle())+z*Math.sin(q.angle()),at.getX()-base.getX(),1e-6);
+                assertEquals(-x*Math.sin(q.angle())+z*Math.cos(q.angle()),at.getZ()-base.getZ(),1e-6);
+                if(x==0 && z== -8)assertTrue(p.is(q.backing()),q.title()+" "+q.gate()+" "+p);
+                if(q.floor()>0 && x==(q.floor()==4?-4:4)){
+                    int sign=q.floor()==4?-1:1;
+                    if(z==sign*2)assertTrue(p.is(DARK_OAK_FENCE),q.toString());
+                    if(z==sign*-3){
+                        assertTrue(p==null || p.isAir(),"top of stairs "+q);
+                        assertTrue(plan.at(at.getX()-g.x(0,0),at.getY()-1,at.getZ()-g.z(0,0)).is(SPRUCE_STAIRS));
+                    }
+                }
+                if(q.floor()==1 && Math.abs(x)==2 && (z== -7 || z== -6)){
+                    assertTrue(p.getBlock() instanceof net.minecraft.world.level.block.BedBlock);
+                    if(z== -6){
+                        var direction=p.getValue(net.minecraft.world.level.block.BedBlock.FACING);
+                        assertEquals(q.local(x,0,-7),at.relative(direction));
+                        beds++;
+                    }
+                }
+            }
+        }
+        assertEquals(32,beds);
+        assertEquals(10,names.size());
+    }
+
     @Test void duty(){
         assertEquals(40,GateRoad.ALL.size());
         assertTrue(OathholdPopulation.sampleAllPlannedCitizens().containsAll(GateRoad.ALL),

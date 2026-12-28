@@ -376,36 +376,7 @@ final class CityGates {
             for(int j:SIDES)for(int k:SIDES)turret(p,7*j,40,7*k,2,5,5,false);
             mast(p,0,55,0,8,true);
         }
-        room(p,side);
-    }
-
-    private static void room(Stonework p,int side){
-        for(int y:new int[]{1,9,17,25,33}){
-            for(int s:SIDES){
-                p.along(s*6,y+6,-5,5,DARK_OAK_WOOD);
-                p.across(-6,y+6,s*3,6,DARK_OAK_WOOD);
-                p.lamp(0,y+5,s*3,2,false);
-                for(int d:SIDES){
-                    p.post(s*6,y+1,d*3,y+5,STRIPPED_DARK_OAK_WOOD);
-                    p.put(s*6,y+4,d*3,BRASS);
-                }
-            }
-            p.post(0,y+1,-6,y+2,BARREL);
-            p.put(0,y+3,-6,LANTERN);
-            p.put(1,y+1,-6,CRAFTING_TABLE);
-            if(y==1 || y==17){
-                p.across(-3,y+1,-2,3,DARK_OAK_PLANKS);
-                p.put(0,y+1,-2,y==1?CARTOGRAPHY_TABLE:SMITHING_TABLE);
-                p.put(3,y+2,-2,LANTERN);
-                p.put(-3,y+2,-2,POTTED_FERN);
-                p.stair(1,y+1,-3,SPRUCE_STAIRS,NORTH);
-                p.stair(-1,y+1,-3,SPRUCE_STAIRS,NORTH);
-            }else{
-                p.put(2,y+1,-6,BOOKSHELF);
-                p.put(-2,y+1,-6,BARREL);
-            }
-        }
-        p.put(-side*4,2,0,AIR);
+        GateQuarters.fit(p,side,road,outer);
     }
 
     private static void alley(Stonework p,boolean high){

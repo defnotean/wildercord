@@ -46,7 +46,7 @@ final class StableDrink {
             double u=diff.x*across.getStepX()+diff.z*across.getStepZ();
             double v=diff.x*h.road.face.getStepX()+diff.z*h.road.face.getStepZ();
             if(u< -4.18 || u> -1.091 || abs(v)>1.342 || abs(diff.y)>.23 || !horse.onGround())continue;
-            var step=drink.relative(across,-1.462).subtract(horse.position()).multiply(1,0,1);
+            var step=drink.relative(across,-1.696).subtract(horse.position()).multiply(1,0,1);
             horse.getNavigation().stop();
             horse.setXxa(0);
             horse.setZza(0);

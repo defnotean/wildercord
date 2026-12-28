@@ -70,6 +70,7 @@ public final class GateWalkTest extends FleetWalk {
         int far=0;
         for(int s:new int[]{-1,1}){
             for(int y:new int[]{1,9,17,25,33})far=Math.max(far,step(s*19,y,1));
+            rooms(s);
             step(s*31,outer?20:17,0);
             check(!at(x(23*s,0),18,z(23*s,0)).isAir(),"missing tower "+s);
             if(face.getAxis()==Direction.Axis.Z){
@@ -116,6 +117,51 @@ public final class GateWalkTest extends FleetWalk {
 
     private void look(String name,int u,int y,int v,int a,int b,int d){
         view(name,x(u,v),y,z(u,v),x(a,d),b,z(a,d));
+    }
+
+    private void rooms(int side){
+        var gate=new GateLivery(face,outer);
+        for(int floor=0;floor<5;floor++){
+            var q=new GateQuarters(gate,side,floor);
+            var back=q.local(0,0,-8);
+            check(at(back.getX(),back.getY(),back.getZ()).is(q.backing()),"cabinet "+q);
+            check(at(back.getX(),back.getY()+5,back.getZ()).is(CHISELED_QUARTZ_BLOCK),"key "+q);
+            for(int s:new int[]{-1,1}){
+                var lamp=q.local(s*3,1,-7);
+                check(at(lamp.getX(),lamp.getY(),lamp.getZ()).is(OCHRE_FROGLIGHT),"lamp "+q);
+                if(floor==1){
+                    var foot=q.local(s*2,0,-6);
+                    var bed=at(foot.getX(),foot.getY(),foot.getZ());
+                    check(bed.getBlock() instanceof net.minecraft.world.level.block.BedBlock,"bunk "+q+" "+bed);
+                    var head=foot.relative(bed.getValue(net.minecraft.world.level.block.BedBlock.FACING));
+                    check(head.equals(q.local(s*2,0,-7)) &&
+                        at(head.getX(),head.getY(),head.getZ()).is(bed.getBlock()),"headboard "+q);
+                    path.near(foot.getX(),foot.getY()-1,foot.getZ());
+                }
+            }
+        }
+    }
+
+    private void inside(int s,int floor,String name,double x,double y,double z,double u,double v,double w){
+        var q=new GateQuarters(new GateLivery(face,outer),s,floor);
+        var o=q.local(0,0,0);
+        double a=Math.cos(q.angle()),b=Math.sin(q.angle());
+        view(name,o.getX()+a*x+b*z,o.getY()+y,o.getZ()+a*z-b*x,
+            o.getX()+a*u+b*w,o.getY()+v,o.getZ()+a*w-b*u);
+    }
+
+    private void quarters(){
+        inside(-1,0,"register",-1.71,1.61,2.52,.36,2.46,-4.65);
+        inside(1,0,"ready",.75,1.62,4.65,-.098,2.49,-3.41);
+        inside(-1,1,"kitchen",1.172,2.1,3.797,-.172,1.827,-3.156);
+        inside(1,1,"sleeping",-1.145,1.62,2.397,.15,1.537,-3.146);
+        inside(-1,2,"fletcher",-.957,1.65,2.736,.03,2.126,-3.692);
+        inside(1,2,"smith",1.137,2.158,2.657,0,2.095,-3.979);
+        inside(-1,3,"ropes",-1.193,1.62,2.757,0,2.784,-4.248);
+        inside(1,3,"weights",1.144,1.62,2.492,0,2.846,-4.037);
+        time(16720);
+        inside(-1,4,"heavens",-1.796,2.124,2.84,.203,3.009,-2.75);
+        inside(1,4,"scope",2.417,1.621,2.938,0,2.811,-2.451);
     }
 
     private Boat boat;
@@ -202,6 +248,7 @@ public final class GateWalkTest extends FleetWalk {
             }else{
                 look("warden",4,12,31,12,19,16);
                 look("sword",-4,7,24,-13,16,16);
+                quarters();
             }
             time(17800);
             look("night",10,14,54,1,19,0);
