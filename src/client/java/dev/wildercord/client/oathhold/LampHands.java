@@ -77,7 +77,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     public static void capture(OathholdCitizen actor,LivingEntityRenderState v,float p){
         var f=actor.procession();
         if(f==null || actor.isPassenger() || actor.isSleeping())return;
-        var coat=f instanceof ButtonFolk musician?musician.coat():actor.archetype();
+        var coat=f instanceof ButtonFolk musician?musician.coat():
+            f instanceof PennyPlayer player?player.coat():actor.archetype();
         float scale=CityDress.height(coat,actor.style())*v.scale;
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+(double)p;

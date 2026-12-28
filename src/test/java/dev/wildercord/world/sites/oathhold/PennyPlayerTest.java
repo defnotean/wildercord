@@ -36,6 +36,38 @@ class PennyPlayerTest {
         }
     }
 
+    @Test void eachStreetHasEightRecognizablePuppeteers(){
+        for(var r:GateRoad.values()){
+            var shapes=new HashSet<String>();
+            var cloth=new HashSet<OathholdCitizenRules.Archetype>();
+            var faces=new HashSet<Integer>();
+            var cuts=new HashSet<Integer>();
+            for(var s:ShowStreet.ALL)if(s.ring() && s.road()==r){
+                var jobs=new HashSet<OathholdCitizenRules.Archetype>();
+                for(int i=1;i<=4;i++){
+                    var a=PennyPlayer.get(s.index()*4+i);
+                    assertTrue(jobs.add(a.coat()));
+                    var p=a.post();
+                    var who=OathholdCitizenRules.identityFor(p.lx(),p.ly(),p.lz(),p.archetype());
+                    int code=CityDress.outfit(who,p.lx(),p.ly(),p.lz());
+                    assertEquals(OathholdCitizenRules.feminine(a.name())?1:0,code&1);
+                    if(i==1){
+                        assertTrue(shapes.add(CityDress.rig(a.coat(),code)));
+                        cloth.add(a.coat());faces.add(who.skinTone());cuts.add(code&1);
+                    }
+                }
+            }
+            assertEquals(8,cloth.size());
+            assertTrue(faces.size()>=2);
+            assertEquals(2,cuts.size());
+        }
+        for(var sister:LanternFamily.ALL)if(sister.head()){
+            var p=sister.post();
+            assertEquals(1,CityDress.outfit(OathholdCitizenRules.identityFor(p.lx(),p.ly(),p.lz(),p.archetype()),
+                p.lx(),p.ly(),p.lz())&1);
+        }
+    }
+
     @Test void wholePlayIsWithinWalkingPaceEvenAcrossTheTurn(){
         double min=10,fastest=0;
         double[] x=new double[4],z=new double[4];

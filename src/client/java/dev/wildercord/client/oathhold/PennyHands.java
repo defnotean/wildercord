@@ -97,6 +97,7 @@ final class PennyHands {
         d.box(0,0,-.382,1.49,1.49,.207,edge);
         d.pop();
         d.pop();
+        if(f.role()==PennyPlayer.Role.CART)rosette(d,h,f,silk,wash,k);
         if(h.portrait())return;
         switch(f.role()){
             case CART -> {
@@ -148,6 +149,67 @@ final class PennyHands {
                 }
             }
         }
+    }
+
+    /** A keepsake on the driver's hair or headband. Travel with
+     * the head socket, not the cart's fixed axes. */
+    private static void rosette(FairPaint d,LampHands h,PennyPlayer f,int silk,int dye,int k){
+        var pivot=h.spine().transform(new Vector3f(0,11.85F,0));
+        d.push(pivot.x,11.4+h.lift()+pivot.y,pivot.z).rotate(h.gaze());
+        double t=h.t();
+        d.push(0,7.878,-.271).tip(.054);
+        d.box(0,0,0,10.176,1.221,10.132,dye);
+        d.box(0,-.525,0,10.242,.272,10.208,GOLD);
+        d.box(0,-.04,-5.135,2.069,1.346,.456,silk);
+        for(int s:BOTH){
+            double side=4.336*s;
+            if(k>0)oval(d,GOLD,side,.068,-5.036,.432,.524,.433,6);
+            switch(f.play()){
+                case 0 -> {
+                    buds(d,silk,side,.73,-4.611,1.861);
+                    if(k>0)buds(d,SNOWCAP,side*.55,.517,-4.712,1.222);
+                }
+                case 1 -> {
+                    d.box(side,1.361,0,.59,4.212,11.622,dye);
+                    if(s>0)plume(d,silk,GOLD,side,1,-3,side*1.663,8.791,.091,1.982,.65,true);
+                }
+                case 2 -> {
+                    rod(d,HONEY,.216,side*.659,-.672,-.351,side*1.721,2.963,1.381);
+                    oval(d,silk,side*1.647,2.845,1.203,.854,.896,.854,6);
+                }
+                case 3 -> {
+                    stem(d,BRASS,.812,6,side*.821,.046,-2.719,.647,side*1.183,2.432,-1.684,.438,
+                        side*1.611,3.086,-1.032,.278,side*1.842,5.327,.129,0);
+                    stem(d,HONEY,.917,6,side*1.31,2.619,-1.557,.351,side*1.177,5.601,-1.403,0);
+                }
+                case 4 -> {
+                    for(int i=0;i<3;i++)
+                        plume(d,i%2==0?SNOWCAP:JADE,SKY,side,0,-2+i,side*(1.621-.232*i),2+i*1.26,
+                            .434+i,1.421,.17,k>0);
+                }
+                case 5 -> {
+                    d.push(side,.386,-3.516).lean(s*.225);
+                    d.box(0,0,0,3.117,1.821,1.268,SILK);
+                    d.box(-.613*s,0,-.064,1.325,1.871,1.572,GOLD);
+                    d.pop();
+                }
+                case 6 -> {
+                    d.push(side,.174,-3.083).lean(.073*cos(.192*t+s));
+                    oval(d,GOLD,0,0,0,1.197,1.108,.954,8);
+                    if(k>0)tassel(d,silk,0,-.585,0,4.691,.238*sin(.166*t+s));
+                    d.pop();
+                }
+                default -> {
+                    d.push(side*.886,.414,-4.77).lean(.258*s);
+                    d.box(0,.644,0,.38,3.491,.379,GOLD);
+                    d.box(.259,1.086,0,.946,.378,.448,GOLD);
+                    oval(d,silk,0,2.304,0,.756,.756,.539,7);
+                    d.pop();
+                }
+            }
+        }
+        d.pop();
+        d.pop();
     }
 
     private static void pleats(FairPaint d,int dye,int edge,double open,int k){

@@ -167,6 +167,7 @@ public final class FolkPortrait {
             var singer=citizen.chorus();
             var job=singer==null?citizen.archetype():singer.costume().coat();
             if(citizen.buttonMaker()!=null)job=citizen.buttonMaker().coat();
+            if(citizen.puppets()!=null)job=citizen.puppets().coat();
             int style=singer==null?citizen.style():singer.costume().wear(citizen.style());
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
             var witness=citizen.portrait();

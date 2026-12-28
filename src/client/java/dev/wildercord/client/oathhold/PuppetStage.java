@@ -76,7 +76,7 @@ final class PuppetStage {
             }
             d.box(0,3.468,s*.519,2.427,.101,.121,BRASS);
             d.box(1.101*s,3.469,0,.124,.119,1.127,BRASS);
-            for(int j=-3;j<=3;j++){
+            if(n!=0 && n!=2 && n!=4 && n!=5)for(int j=-3;j<=3;j++){
                 double h=j%2==0?.119:.192;
                 d.push(j*.268,3.559,s*.603).tip(s*(.061+.122*sin(t*.163+j)));
                 d.box(0,-h*.5,0,.263,h,.033,j%2==0?fringe:wash);
@@ -84,17 +84,7 @@ final class PuppetStage {
                 d.pop();
             }
         }
-        for(int i=-4;i<=4;i++){
-            double h=3.644-.058*abs(i);
-            d.box(0,h,i*.16,2.48-.034*(4-abs(i)),.091,.17,i%2==0?wash:CREAM);
-            if(abs(i)==4)d.box(0,h-.051,i*.16,2.532,.049,.181,GOLD);
-        }
-        d.box(0,3.692,0,2.539,.076,.09,HONEY);
-        for(int s:BOTH){
-            d.push(1.191*s,3.767,0);
-            oval(d,GOLD,0,0,0,.084,.104,.084,6);
-            d.pop();
-        }
+        canopy(d,n,wash,fringe,k,t);
         // A turntable below the feet. A full revolution in two
         // movements, with a pause for each side of the street.
         turn(d,12,wash,1.39,.568,1.5,.574,1.522,0);
@@ -107,6 +97,112 @@ final class PuppetStage {
         d.lit(light);
         d.pop();
         d.pop();
+    }
+
+    /** One cut for each of the eight plays. The high parts all pass
+     * below the same four-block gauge at the edge of the stalls. */
+    private static void canopy(FairPaint d,int n,int wash,int trim,int k,double t){
+        switch(n){
+            case 0,2->{
+                boolean net=n==2;
+                for(int s:BOTH)for(int i=-4;i<=4;i++){
+                    double x=.284*i,h=3.519+.193*pow(i*.25,2);
+                    rod(d,net?0xbb83ff:CORAL,.099,x,h,.648*s,x,3.762,0);
+                    if(k>0 && !net && i%2==0)
+                        buds(d,i%4==0?CORAL:SILK,x,h-.041,.685*s,.157);
+                    if(net && i%2==0){
+                        rod(d,HONEY,.021,0,3.85,0,x,h,.684*s);
+                        for(int j=1;j<=3;j++){
+                            double a=.31*j;
+                            rod(d,SILK,.022,x*a,3.826-(3.83-h)*a,.688*s*a,
+                                .284*(i>0?i-2:i+2)*a,3.742-.218*a,.655*s*a);
+                        }
+                    }
+                }
+                if(net)for(int s:BOTH){
+                    rod(d,GOLD,.043,-1.15,3.724,s*.65,0,3.849,0);
+                    rod(d,GOLD,.043,1.15,3.724,s*.65,0,3.849,0);
+                }else{
+                    d.box(0,3.633,0,2.337,.101,1.122,wash);
+                    if(k>0)for(int s:BOTH)for(int q:BOTH)
+                        buds(d,SNOWCAP,s*1.122,3.285,.669*q,.116);
+                }
+            }
+            case 1,7->{
+                boolean slate=n==7;
+                for(int a=-4;a<=4;a++){
+                    int j=abs(a);
+                    double h=slate?3.862-.096*j:3.738-.131*j+.0178*j*j;
+                    double l=slate?2.178+.078*j:2.113+.104*j;
+                    d.box(0,h,.171*a,l,.101,.188,j==0?GOLD:slate?0x387657:STEEL);
+                    if(k>0)for(int x=-3;x<=3;x++)
+                        d.box(.343*x,h+.05,.171*a,.026,.044,.186,slate?0x76ada1:GOLD);
+                    if(j==4)d.box(0,h-.047,.176*a,l,.053,.148,GOLD);
+                }
+                for(int s:BOTH)for(int v:BOTH){
+                    if(slate){
+                        d.push(s*.967,3.684,.536*v);
+                        turn(d,6,0x22493e,-.192,.137,.123,.089,.264,0);
+                        d.pop();
+                    }else{
+                        stem(d,GOLD,1,6,s*.719,3.5,.705*v,.044,s*1.283,3.534,.705*v,.041,
+                            s*1.434,3.656,.705*v,.009);
+                        lamp(d,s*1.213,3.344,.69*v,.111);
+                    }
+                }
+            }
+            case 3->{
+                for(int s:BOTH){
+                    d.push(0,3.477,.568*s);
+                    for(int m=-3;m<=3;m++){
+                        int j=abs(m);
+                        d.box(m*.331,.021*j,-.49*s,.341,.092,1.091,j%2==0?wash:0x541226);
+                        if(k>0)d.box(m*.329,.046+.024*j,.054*s,.281,.048,.109,GOLD);
+                    }
+                    for(int i:BOTH){
+                        stem(d,BRASS,.7,6,0,.11,0,.046,.517*i,.179,0,.052,.927*i,.223,0,.034,
+                            1.217*i,.427,0,.013);
+                        stem(d,HONEY,1,6,.566*i,.18,0,.044,.71*i,.407,0,.009);
+                    }
+                    d.push(0,.191,0).lean(PI*.25);
+                    d.box(0,0,0,.254,.254,.216,HONEY);
+                    d.box(0,0,.123*s,.145,.145,.057,FIRE);
+                    d.pop();d.pop();
+                }
+            }
+            case 4->{
+                for(int i=-4;i<=4;i++){
+                    double h=3.774-.021*i*i;
+                    d.box(0,h,.168*i,2.33,.114,.183,i%2==0?SKY:trim);
+                }
+                for(int i:BOTH)for(int j=-5;j<=5;j++){
+                    d.push(j*.217,3.471,i*.672);
+                    turn(d,5,j%2==0?SNOWCAP:JADE,-.109-.073*(2+j%3),0,.012,.089);
+                    d.pop();
+                }
+            }
+            case 5->{
+                for(int i=-5;i<=5;i++){
+                    int dye=i%2==0?wash:CREAM;
+                    for(int s:BOTH){
+                        beam(d,dye,.238,.078,.226*i,3.887,0,.226*i,3.488,.711*s);
+                        d.push(.226*i,3.499,.684*s).tip(.091*sin(.186*t+i));
+                        oval(d,dye,0,-.035,0,.128,.122,.057,6);
+                        d.pop();
+                    }
+                }
+            }
+            default->{
+                for(int j=-5;j<=5;j++){
+                    double h=3.549+j*j*.011;
+                    d.box(j*.229,h,0,.25,.117,1.262,j%2==0?wash:PEACOCK);
+                    d.box(j*.229,h+.066,0,.244,.048,.984,BRASS);
+                    if(k>0)for(int s:BOTH)
+                        d.box(j*.229,h-.073,.649*s,.239,.033,.108,JADE);
+                }
+                for(int s:BOTH)rod(d,GOLD,.081,.927*s,3.499,0,1.32*s,3.876,0);
+            }
+        }
     }
 
     private static void wheel(FairPaint d,int ink,int k){

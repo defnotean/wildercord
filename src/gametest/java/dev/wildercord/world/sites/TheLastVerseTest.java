@@ -51,8 +51,8 @@ public final class TheLastVerseTest extends CrewWalkTest {
         var at=world.getServer().computeOnServer(s->body(seat).position().subtract(pos(0,0,0)));
         double z=at.z+(seat==0?-1.976:0);
         int dir=seat==0 || seat==3?-1:1;
-        double eye=near?2.844:5.337;
-        view(title,at.x+dir*eye,near?2.918:3.167,z+(near?.422:2.46),
+        double eye=near?3.461:3.023;
+        view(title,at.x+dir*eye,near?2.921:2.681,z+(near?.489:1.717),
             at.x,seat==0?3.014:2.377,z);
     }
 

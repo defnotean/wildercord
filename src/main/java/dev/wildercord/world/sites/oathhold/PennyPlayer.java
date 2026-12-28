@@ -56,6 +56,17 @@ public record PennyPlayer(int id,ShowStreet street,Role role,PlannedSpawn post,S
     public PennyPlayer player(Role part){return ALL.get(street.index()*4+part.ordinal());}
     @Override public LoftFolk.Trade gesture(){return LoftFolk.Trade.HOST;}
     public int play(){return street.play();}
+    // The players have a job and a separate costume for the part they
+    // play. Portraits, the body and the hands all use the same cut.
+    private static final Archetype[] COATS={
+        CLOTHIER_TAILOR,CITY_WATCHMAN,SCHOLAR_SCRIBE,TOWNSFOLK,
+        FISHMONGER_SAILOR,CARPENTER_MASON,PRIEST_CLERIC,NOBLE_PATRON,
+        BAKER_COOK,STREET_SWEEPER,ALCHEMIST_HERBALIST,GUILD_RECEPTIONIST,
+        BLACKSMITH,ARENA_PROMOTER,JEWELER_BANKER,GUILD_MASTER
+    };
+    public Archetype coat(){
+        return COATS[(play()+role.ordinal()*5+street.colour()*3+7+(street.ring()?0:6))&15];
+    }
     public double moment(double time){
         double v=time+street.phase();
         return v-PERIOD*floor(v/PERIOD);

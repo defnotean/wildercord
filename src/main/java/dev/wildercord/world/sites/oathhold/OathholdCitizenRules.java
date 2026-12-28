@@ -69,7 +69,7 @@ public final class OathholdCitizenRules {
 	);
 
 	/** The middle group on the original name roll, Aeliana through Zora. */
-	static boolean feminine(String name) {
+    static boolean feminine(String name) {
 		int split = name.indexOf(' ');
 		String first = split > 0 ? name.substring(0, split) : name;
 		if(name.equals("Sen Bellis") || name.equals("Blue Jo") || name.equals("Nessa Plover") || name.equals("Pip Venn") || name.equals("Lou Marden"))return true;
@@ -80,7 +80,27 @@ public final class OathholdCitizenRules {
             default -> false;
         })return true;
 		int seat = GIVEN_NAMES.indexOf(first);
-		return seat >= 26 && seat <= 50;
+        if(seat>=0)return seat>=26 && seat<=50;
+        // Casting for named players outside the original register.
+        // Keep the register unchanged so existing generated names, the
+        // middle-name check and older saved styles keep their meaning.
+        return switch(first){
+            case "Willa","Veda","Laurie","Mimi","Dawn","Bryn","Alba","Marie","Flor",
+            "Suri","Cora","Bea","Honour","Ivy","Viola","Fleur","Jori","Senna",
+            "Edda","Ada","Bess","Tilly","Enna","Sile","Hana","Tamsin","Della",
+            "Adela","Nesta","Saskia","Cara","Lowri","Eve","Ida","Pearl","Iona",
+            "Hilary","Edie","Hettie","Pippa","Christabel","Nessa","Myra","Nell","Wilhelmina",
+            "Imogen","Fern","Mae","Jinny","Barra","Syl","Skye","Durra","Gwen",
+            "Mari","Sera","Carly","Noa","Anya","Meg","Eris","Lea","Elke",
+            "June","Lacey","Rain","Bryony","Tempest","Wind","Ena","Sabine","Leah",
+            "Willow","Plum","Marnie","Ava","Autumn","Brie","Xiu","An","Uma",
+            "Avis","Lin","Harlow","Starling","Hattie","Maeva","Fenella","Lotus","Sonia",
+            "Lena","Elia","Sylvia","Suzie","Pen","Kaye","Lisa","Cleo","Nova",
+            "Jia","Fei","Hazel","Freda","Jess","Briar","Yara","Hope","Bette",
+            "Raine","Rose","Iris","Shay","Emma","Astrid","Joan","Kim","Fay",
+            "Del","Oona","Rue","Paige","Moira","Mia","Tash","Raven" -> true;
+            default -> false;
+        };
 	}
 
 	private static final List<String> SURNAMES = List.of(
