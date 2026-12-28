@@ -1349,6 +1349,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LentButtonTest"]
   },
+  "quilt-fire": {
+    "description": "Spread the finished coverlet at the fox hearth and share a square on the road with a school friend.",
+    "purpose": "area",
+    "expectedCount": 2,
+    "entries": ["dev.wildercord.world.sites.RoadQuiltTest","dev.wildercord.world.sites.CampFriendsTest"]
+  },
   "four-pillows": {
     "description": "Take the 45 keepsake stories to Hett and all eleven infirmaries, change a stitch, see the beds fill and revisit the save.",
     "purpose": "area",

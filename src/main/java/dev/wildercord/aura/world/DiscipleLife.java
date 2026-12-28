@@ -81,6 +81,7 @@ public final class DiscipleLife {
         if(now<cheerfulUntil)return Mood.GLAD;
         return Mood.CONTENT;
     }
+    void catchBreath(int points){rest=Math.clamp((long)rest+Math.max(0,points)*100L,0,REST*100);}
     public void brighten(long now){cheerfulUntil=now+4800;}
     public boolean feed(int nutrition,long now){
         if(nutrition<=0 || full())return false;

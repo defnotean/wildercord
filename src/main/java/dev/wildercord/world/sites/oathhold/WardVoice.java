@@ -47,7 +47,7 @@ public record WardVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             "Earn a keepsake and take its story to the person on the fox page. Sew one patch. Use your satchel on a lit campfire and sit close. Your last stitch picks Warmth or Wind.",
             FOX,ask("What does each side do?",10),SEAMS,BACK);
         if(route==10)return say(
-            "Warmth feeds you. Wind quickens your step and softens a fall. Both tend wounds. Friends can crouch by your fire. Each square buys two seconds and a whole room buys six more.",
+            "Warmth feeds you. Wind quickens your step and softens a fall. Both tend wounds. Party friends crouch by the fire. Each square buys two seconds and a whole room buys six more.",
             FOX,ROAD,BACK);
         if(route==6)return say(b.size()==0?
             "Your cloth is bare. Each person has a different square in mind. You can always go back, turn one over and put it first.":

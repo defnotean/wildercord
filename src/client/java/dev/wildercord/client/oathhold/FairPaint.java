@@ -93,6 +93,17 @@ final class FairPaint {
         point(corners[a],color);point(corners[b],color);
         point(corners[c],color);point(corners[d],color);
     }
+    /** One upward-facing rectangle. Reuse the corner vectors for
+     * fine needlework laid flat against the fabric. */
+    void patch(double x,double y,double z,double w,double depth,int c){
+        float a=(float)(x-w*.5),b=(float)(x+w*.5),top=(float)(z-depth*.5),bottom=(float)(z+depth*.5);
+        mat.transformPosition(corners[0].set(a,(float)y,top));
+        mat.transformPosition(corners[1].set(a,(float)y,bottom));
+        mat.transformPosition(corners[2].set(b,(float)y,bottom));
+        mat.transformPosition(corners[3].set(b,(float)y,top));
+        quad(0,1,2,3,c);
+    }
+
     void panel(Vector3f a,Vector3f b,Vector3f c,Vector3f d,int color){
         point(a,color);point(b,color);point(c,color);point(d,color);
     }

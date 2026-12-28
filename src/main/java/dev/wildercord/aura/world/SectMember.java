@@ -95,6 +95,27 @@ public final class SectMember extends PathfinderMob {
         if(busy() && !(company.with(host) && company.walking()))return false;
         return duty()!=SectDuty.SLEEP && duty()!=SectDuty.SNOOZE && !life.ateRecently(level().getGameTime()) && !life.full();
     }
+    private final CampGuest camp=new CampGuest();
+    public boolean shareFire(ServerPlayer host,dev.wildercord.world.sites.oathhold.Quilt cloth){
+        if(!resident() || !isAlive() || level()!=host.level() || Friendship.of(host,this).affinity()<8
+                || isSleeping() || duty()==SectDuty.SLEEP || duty()==SectDuty.SNOOZE || duty()==SectDuty.EAT
+                || onDuty(level().getOverworldClockTime()) || speechEnd()>level().getGameTime()
+                || (busy() && !(company.with(host) && company.walking())))return false;
+        long now=level().getGameTime();
+        boolean first=Friendship.record(host,this,Friendship.Part.CAMP,2,0);
+        boolean eating=false;
+        if(first){
+            if(cloth.wind())life.catchBreath(6+cloth.strength());
+            else if(!life.ateRecently(now))eating=life.feed(2+cloth.strength(),now);
+            updateFitness();
+            var words=CampGuest.reply(person(),cloth);
+            tell(words,now+98);
+            host.sendSystemMessage(getName().copy().append("   ").append(words));
+            camp.settle(host,now,eating);
+        }
+        return true;
+    }
+
     public boolean catchApple(ServerPlayer host){
         if(!takeRoll(host))return false;
         boolean first=Friendship.record(host,this,Friendship.Part.CATCH,2,0);
@@ -331,7 +352,7 @@ public final class SectMember extends PathfinderMob {
         }
         visitor=null;
         if(circle!=null && circle.tick(this,level,now))return;
-        if(company.tick(this,level,now))return;
+        if(camp.visit(this,now) || company.tick(this,level,now))return;
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
             exchange.tick(level,this,level.getOverworldClockTime());

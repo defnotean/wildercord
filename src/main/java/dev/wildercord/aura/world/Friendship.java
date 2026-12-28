@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
  * not replace a different player's answer or grant duplicate rewards. */
 public record Friendship(List<Memory> entries){
     public static final int LIMIT=1024;
-    public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT, LETTER, HISTORY, VERDICT, WING, HOMELETTER, PLEDGE, CLASS, CATCH, TURN}
+    public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT, LETTER, HISTORY, VERDICT, WING, HOMELETTER, PLEDGE, CLASS, CATCH, TURN, CAMP}
     public enum Tie {STRANGER, FAMILIAR, FRIEND, CLOSE, KIN}
     public static final Friendship EMPTY=new Friendship(List.of());
     public Friendship{

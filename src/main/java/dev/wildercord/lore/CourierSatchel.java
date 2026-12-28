@@ -23,7 +23,12 @@ public final class CourierSatchel extends Item {
         var gift=Postbag.held(stack);
         if(gift!=null)out.accept(Postbag.text(gift.id+".power").copy().withColor(gift.rgb));
         out.accept(dev.wildercord.folk.RoadVoice.line("short").copy().withStyle(ChatFormatting.AQUA));
+        out.accept(Component.literal("Use on a lit campfire   ·   Spread your road quilt").withStyle(ChatFormatting.GOLD));
         out.accept(Postbag.text("controls").copy().withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext c){
+        return dev.wildercord.world.sites.oathhold.QuiltFire.use(c);
     }
 
     @Override public InteractionResult use(Level level,Player user,InteractionHand hand){
