@@ -170,7 +170,9 @@ public record WardFolk(int id,PlannedSpawn post,String name,Job job,int place,in
                 case 0,3->1.93;
                 case 1->-1.169;
                 case 2->-1.123;
-                case 4->-2.81;
+                // The book is a block entity at 201, outside the masonry plan.
+                // Turn towards the outer road and back up to the reader.
+                case 4->2.81;
                 case 5,6->.863;
                 default->4.92;
             };

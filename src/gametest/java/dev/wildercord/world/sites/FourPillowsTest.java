@@ -59,8 +59,10 @@ public final class FourPillowsTest extends CrewWalkTest {
             client.waitTicks(17);
         }
         server(()->{
+            var stuck=new java.util.ArrayList<String>();
             for(var f:WardFolk.ALL)if(f.place()==place && !movers.contains(f.id()))
-                throw new AssertionError("still "+f.name()+" "+starts.get(f.id())+" now "+who(f.id()).position());
+                stuck.add(f.name()+" "+starts.get(f.id())+" now "+who(f.id()).position());
+            check(stuck.isEmpty(),"still "+stuck);
         });
     }
     private OathholdCitizen who(int id){

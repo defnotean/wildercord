@@ -183,7 +183,7 @@ public final class MarinerChartTest extends ANewDay {
         picture("page_at_sea");
         tap(KEY_M);
         bird(CHAIN,2,new BlockPos(900,-6,-91));
-        System.out.println("MARINER all thirteen subjects, 16x fighter detail, loan moved the swallow, pinned the inkwell");
+        System.out.println("MARINER all "+MarinerRoute.ALL.size()+" subjects, 16x fighter detail, loan moved the swallow, pinned the inkwell");
     }
 
     @Override protected void afterClose(TestWorldSave save){

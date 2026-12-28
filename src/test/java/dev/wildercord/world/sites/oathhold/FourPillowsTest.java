@@ -173,6 +173,11 @@ class FourPillowsTest {
                 double x=p.lx()+q.dx(),z=p.lz()+q.dz();
                 for(double tx:new double[]{x-.328,x+.328})for(double tz:new double[]{z-.328,z+.328}){
                     int u=(int)round(tx)-bx,v=(int)round(tz)-bz;
+                    if(f.gate() && abs(u)==201 && v==-40)fail("Walked through the gate lectern "+f.name());
+                    if(f.resident())for(int bed=0;bed<4;bed++)for(int slot=8;slot<=9;slot++){
+                        var p0=f.house().at(Ward.bed(bed),slot);
+                        if(bx+u==p0.getX() && bz+v==p0.getZ())fail("Walked through the bed "+f.name());
+                    }
                     for(int y=1;y<=2;y++){
                         var b=plan.at(u,y,v);
                         if(b!=null && !b.isAir())fail(f.name()+" "+u+" "+y+" "+v+" "+b);
