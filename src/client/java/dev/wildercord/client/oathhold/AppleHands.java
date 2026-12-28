@@ -39,7 +39,6 @@ final class AppleHands {
                      double t,int lead,int detail,double work,double lift,double speed){
         int ink=g.colour(),dark=tone(ink,127);
         boolean close=detail>1;
-        boolean dancer=g.dancer()>=0;
         double beat=sin(t*.266+g.id());
         double tilt=atan2((hand.y-off.y)*lead,abs(hand.x-off.x));
         d.push(0,lift,0);
@@ -51,7 +50,7 @@ final class AppleHands {
             if(detail>0)d.box(.53*s,-1.162,-3.441,.711,.689,.243,CANDLE);
             d.pop();
         }
-        if(!dancer && g.job()!=ButtonFolk.Job.FIDDLE && g.job()!=ButtonFolk.Job.DRUM){
+        if(g.job()!=ButtonFolk.Job.FIDDLE && g.job()!=ButtonFolk.Job.DRUM){
             d.push(0,13,-2.93).tip(-.076);
             d.box(0,0,0,7.23,6.228,.346,dark);
             d.box(0,-.396,-.17,6.293,4.854,.281,ink);
@@ -191,24 +190,7 @@ final class AppleHands {
                     d.box(x,y,z,.625,.651,.669,CANDLE);
                 }
             }
-            case DANCE->{
-                for(int s:SIDES){
-                    var wrist=s==lead?hand:off;
-                    double x=wrist.x,y=wrist.y,z=wrist.z;
-                    rod(d,GOLD,.265,x,y-1.20,z,x,y+1.773,z);
-                    double b=t*PI/18+g.dancer()*PI/4;
-                    y+=1.733;
-                    for(int j=1;j<=(detail==0?4:13);j++){
-                        double along=detail==0?j*3.:j;
-                        double nextX=wrist.x+s*(.631*along+2.897*sin(along*.336)*cos(b-.26*along));
-                        double nextY=wrist.y+1.744+.608*along*sin(b-along*.262+s)-.351*along;
-                        double nextZ=wrist.z+along*(.898+.529*speed);
-                        beam(d,j%5==0?GOLD:s<0?ink:SILK,1.834,.139,x,y,z,nextX,nextY,nextZ);
-                        x=nextX;y=nextY;z=nextZ;
-                    }
-                    d.box(x,y,z,.814,.891,.673,GOLD);
-                }
-            }
+            case DANCE->throw new IllegalStateException("Missing ribbon pose");
         }
     }
 }

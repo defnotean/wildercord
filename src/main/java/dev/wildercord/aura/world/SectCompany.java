@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.world.Friendship.Part;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.world.sites.oathhold.EighthTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +14,8 @@ import net.minecraft.sounds.SoundSource;
  * Only settled memories persist. Nothing here can hit a bystander,
  * spend durability or draw a creature away from home after logout. */
 public final class SectCompany {
-    public enum Activity {WALK, PRACTICE, RECITAL}
+    public enum Activity {WALK, PRACTICE, RECITAL, RIBBON}
+    private RibbonLesson dance;
     private static final int LESSON=1<<29;
     private static final RoadForm.Cut[] MOVES=RoadForm.Cut.values();
     private Activity job;
@@ -57,8 +59,16 @@ public final class SectCompany {
             default -> true;
         };
     }
+    boolean ribbon(SectMember m,ServerPlayer p,int style){
+        return Friendship.of(p,m).affinity()>=8 && EighthTurn.knows(EighthTurn.card(p),style)
+            && reserve(m,p,Activity.RIBBON,style);
+    }
     boolean reserve(SectMember m,ServerPlayer p,Activity kind){
-        if(busy() || !free(m) || kind!=Activity.WALK && !m.rank().sword())return false;
+        return kind!=Activity.RIBBON && reserve(m,p,kind,-1);
+    }
+    private boolean reserve(SectMember m,ServerPlayer p,Activity kind,int style){
+        if(busy() || !free(m) || kind!=Activity.WALK && kind!=Activity.RIBBON && !m.rank().sword())return false;
+        dance=kind==Activity.RIBBON?new RibbonLesson(style):null;
         if(kind==Activity.RECITAL){
             int ending=CourtHistories.read(p,m).ending();
             if(ending<1)return false;
@@ -75,7 +85,11 @@ public final class SectCompany {
     }
 
     private void done(SectMember m,boolean success){
-        if(success){
+        m.quiet();
+        if(dance!=null){
+            dance.finish(m,guest,m.level().getGameTime(),success);
+            dance=null;
+        }else if(success){
             boolean walk=job==Activity.WALK;
             if(Friendship.record(guest,m,walk?Part.WALK:Part.PRACTICE,walk?12:7+score*4,score)){
                 if(walk)m.friends().adjust(m.person().friend(),2);
@@ -89,7 +103,6 @@ public final class SectCompany {
         }else if(guest.isAlive() && !guest.isRemoved())overlay("cancel");
         if(lesson(m.matchCode()))m.match(0,0,BlockPos.ZERO);
         m.getNavigation().stop();
-        m.quiet();
         m.reconsider();
         guest=null;
         job=null;
@@ -102,6 +115,10 @@ public final class SectCompany {
         if(!busy())return false;
         if(guest!=p){
             p.sendOverlayMessage(text("together"));
+            return true;
+        }
+        if(job==Activity.RIBBON){
+            done(m,false);
             return true;
         }
         if(job==Activity.WALK){
@@ -133,7 +150,11 @@ public final class SectCompany {
             crouched=guest.isShiftKeyDown();
             m.getNavigation().stop();
         }
-        if(job==Activity.WALK)stroll(m,now);
+        if(dance!=null){
+            boolean active=dance.active(m,guest,now);
+            score=dance.points();
+            if(!active)done(m,dance.complete());
+        }else if(job==Activity.WALK)stroll(m,now);
         else practice(m,level,now);
         return busy();
     }

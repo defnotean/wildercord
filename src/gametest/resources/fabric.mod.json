@@ -186,6 +186,8 @@
       "dev.wildercord.world.sites.SchoolPledgeWalkTest",
       "dev.wildercord.world.sites.RedRamWalkTest",
       "dev.wildercord.world.sites.OtherHalfTest",
+      "dev.wildercord.world.sites.BorrowedFeetTest",
+      "dev.wildercord.world.sites.EighthReelTest",
       "dev.wildercord.world.sites.LentButtonTest",
       "dev.wildercord.world.sites.HeartWalkTest",
       "dev.wildercord.world.sites.CopperReelTest",

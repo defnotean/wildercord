@@ -100,12 +100,13 @@ public final class LentButtonTest extends CrewWalkTest {
 
     private void suit(){
         street("ribbons",-75,103,114,180);
-        watch("coat",-33.35,2.96,152.36,-31,6.22,143);
+        watch("square",-31,4.62,159.37,-31,6.22,143);
+        watch("coat",-31.01,3.2,154.18,-31,6.27,143);
         see(19,"miri");
         pick(1);
         picture("button_eastbank");
         leave();
-        watch("hat",27.1,3.19,151,31,5.69,143);
+        watch("hat",31.77,3.44,154.16,31,6.33,143);
         see(21,"moss");
         pick(1);
         picture("button_next");
@@ -188,7 +189,7 @@ public final class LentButtonTest extends CrewWalkTest {
             check(dancers.size()==8,"line of dancers "+dancers.size());
             for(var d:dancers){
                 double r=Math.hypot(d.getX()-86.5,d.getZ()-134.5);
-                check(r>3.34 && r<5.14 && d.lighting(),"ribbon dancer "+d.getName()+" "+r);
+                check(r>3.34 && r<5.28 && d.lighting(),"ribbon dancer "+d.getName()+" "+r);
             }
         });
         see(53,"dancer");

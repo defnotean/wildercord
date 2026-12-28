@@ -119,13 +119,25 @@ public record ButtonFolk(int id,PlannedSpawn post,Job job,int reach,int dancer) 
     private Step around(double r,double a,float yaw,double job){
         return new Step(cx()+r*sin(a),cz()+r*cos(a),yaw,job);
     }
+    /** Alternating inside and outside hands. The ring changes
+     * direction at every other post, so each turn brings a new face. */
+    public int way(){return dancer%2==0?1:-1;}
+    public double bearing(double t){return dancer*PI/4+way()*2*PI*local(t);}
+    public double pass(double t){return sin(8*PI*local(t));}
+    public double radius(double t){return 4.317-.731*pass(t)*way();}
+    public double turn(double t){
+        // Each partner has one solo double step between passes.
+        double u=(t+54*(dancer/2)+21600)%216;
+        return way()*(ease((u-42)/24)*360);
+    }
     @Override public Step step(double t){
         double u=local(t);
         if(dancer>=0){
-            double a=2*PI*u+dancer*PI/4;
-            double q=a*4+dancer*PI*.5;
-            double radius=4.17-.497*cos(q);
-            return around(radius,a,(float)(-90-toDegrees(a)+20*sin(q)),.588+.406*cos(q));
+            double a=bearing(t);
+            double push=way()*pass(t);
+            double meet=push*push;
+            double yaw=-90*way()-toDegrees(a)-46*meet*pass(t)+turn(t);
+            return around(radius(t),a,(float)IEEEremainder(yaw,360),.184+.804*meet);
         }
         double away=ease((u-.217)/.264)-ease((u-.642)/.284);
         float face=away<.021?(reach<0?-90:90):post.yaw();
@@ -142,6 +154,6 @@ public record ButtonFolk(int id,PlannedSpawn post,Job job,int reach,int dancer) 
         double a=atan2(x,z),want=atan2(target.dx()-cx(),target.dz()-cz());
         double diff=IEEEremainder(want-a,2*PI);
         if(abs(diff)<.162)return target;
-        return around(clamp(r,3.86,4.41),a+copySign(.153,diff),target.yaw(),0);
+        return around(clamp(r,3.86,4.58),a+copySign(.153,diff),target.yaw(),0);
     }
 }

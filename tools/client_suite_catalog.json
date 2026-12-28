@@ -1331,6 +1331,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SchoolPledgeWalkTest"]
   },
+  "borrowed-feet": {
+    "description": "Walk through the eight exchanges at the ribbon tree and share the turn with a pupil at school.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BorrowedFeetTest"]
+  },
+  "eighth-reel": {
+    "description": "Follow the moving circles, the musicians and the evening exchange at one exposure per game tick.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EighthReelTest"]
+  },
   "sixth-button": {
     "description": "Carry messages, work the orchard press, meet both families and send an apple to a friend.",
     "purpose": "area",

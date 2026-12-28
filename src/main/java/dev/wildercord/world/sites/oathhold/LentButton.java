@@ -107,6 +107,7 @@ public final class LentButton {
     static void init(){
         Data.init();
         FruitFly.init();
+        EighthTurn.init();
         ServerTickEvents.END_SERVER_TICK.register(s->{
             for(var p:s.getPlayerList().getPlayers()){
                 var turn=toss(p);

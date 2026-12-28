@@ -2,6 +2,8 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.world.sites.oathhold.FruitFly;
 import dev.wildercord.world.sites.oathhold.Playbill;
+import dev.wildercord.world.sites.oathhold.ButtonFolk;
+import dev.wildercord.world.sites.oathhold.EighthTurn;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
@@ -104,6 +106,16 @@ final class ApplePress {
                 });
             }
         }
+        var tree=hub.offset(ButtonFolk.TREE_X,0,ButtonFolk.TREE_Z);
+        if(tree.closerToCenterThan(eye.pos,48) && level.hasChunkAt(tree) &&
+            level.getBlockState(tree.above(13)).is(GOLD_BLOCK) && level.getBlockState(tree.above(14)).is(OCHRE_FROGLIGHT)){
+            var base=Vec3.atBottomCenterOf(tree.above());
+            var dance=EighthTurn.circle(mc.player);
+            var turn=dance!=null && dance.centre().equals(tree)?dance:null;
+            boolean close=tree.closerToCenterThan(eye.pos,22);
+            if(eye.cullFrustum.isVisible(new AABB(base,base).inflate(8,9,8)))
+                draw(c,mat,base.subtract(eye.pos),d->Maypole.around(d,t,night,close,turn));
+        }
         for(int sign:SIDES){
             var pos=hub.offset(31*sign,6,143);
             if(!pos.closerToCenterThan(eye.pos,44) || !level.hasChunkAt(pos) ||
@@ -116,7 +128,9 @@ final class ApplePress {
                     for(int i=0;i<6;i++)button(d,0,i,0,i>0);
                 }else{
                     button(d,0,2,0,true);
-                    plume(d,SILK,GOLD,1.17,2.57,.081,3.471+.219*sin(t*.081),6.593,.397,1.219,.66,true);
+                    d.push(0,2,0);
+                    Maypole.feather(d,t);
+                    d.pop();
                 }
             });
         }

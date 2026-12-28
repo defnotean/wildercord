@@ -10,6 +10,8 @@ import static dev.wildercord.client.oathhold.Enamel.*;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.aura.world.FighterRig;
+import dev.wildercord.aura.world.RibbonLesson;
+import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.CityDress;
@@ -45,7 +47,7 @@ import org.joml.Vector3f;
 /** The outside artisans use two hands independently. Inside the
  * choir, the book, lamp and flowers turn with the wrists. */
 public record LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
-                        double work,double breath,double bow){
+                        double work,double breath,double bow,RibbonPose ribbons){
     private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static LampHands read(LivingEntityRenderState v){return v.getData(KEY);}
@@ -56,6 +58,15 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+p;
         v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed));
+    }
+    public static void lesson(SectMember student,LivingEntityRenderState v,float partial,float size){
+        var start=RibbonLesson.pose(student);
+        if(start==null || student.isSleeping() || student.isPassenger())return;
+        double t=student.level().getGameTime()+partial;
+        var f=ButtonFolk.get(49+start.style());
+        if(f==null || t<start.first()-RibbonLesson.LEAD-3 || t>start.beat(4)+3)return;
+        var dance=new RibbonPose(f,t,true,start,student.seat());
+        v.setData(KEY,new LampHands(f,t,dance.beat,0,dance.lift,v.bodyRot,size,0,dance.swing,dance.bow,dance));
     }
     static LampHands at(Procession f,double t,float yaw,float size,boolean near,double stride,double speed){
         double phase=f.local(t);
@@ -70,18 +81,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             duty*(watch.id()==4 || watch.id()==10 || watch.id()==17?.41:.144)*(.54+.46*cos(t*.267+watch.id()));
         if(f instanceof RingRunner runner)bow=runner.call(t)?-.086:
             duty*(runner.gesture()==CUTTER?.43:.161)*(.69+.31*cos(t*.331+runner.id()));
-        if(f instanceof ButtonFolk f2)bow=f2.dancer()>=0?-.084*duty:
-            f2.speaking(t)?-.124:duty*(.196+.123*sin(t*.297+f.id()));
+        if(f instanceof ButtonFolk f2)bow=f2.speaking(t)?-.094:duty*(.109+.061*sin(t*.297+f.id()));
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
         float lift=(float)(-1.03+.633*pace*abs(sin(step))+.157*breath-4.109*bow);
         if(f instanceof ButtonFolk g && g.dancer()>=0){
-            step=t*PI/9+PI*g.dancer();
-            pace=max(pace,.807*duty);
-            lift=(float)(-.971+1.329*pace*abs(sin(step))+.664*duty);
+            var dance=new RibbonPose(g,t,near,null,-1);
+            return new LampHands(f,t,dance.beat,pace,dance.lift,yaw,size,duty,dance.swing,dance.bow,dance);
         }
-        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow);
+        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow,null);
     }
     private Vector3f hand(int s){
         double flip=f.id()%3==1?-1:1;
@@ -137,11 +146,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 case CUSTOMER->{x=lead?5.79+1.621*play:2.542;y+=lead?4.911*work:.743;z=lead?-5.721:-7.595;}
                 case FIDDLE->{x=lead?3.61+2.29*play:6.433;y=lift+(lead?20.65+2.972*play:21.32);z=lead?-7.584:-6.93;}
                 case DRUM->{x=3.831;y=lift+19.67+s*(2.343+work)*sin(PI/9*t);z=-6.368;}
-                case DANCE->{
-                    x=7.441+(1.923+2.284*s)*breath;
-                    y=lift+20.121+s*(5.99*breath+1.847*beat)+work*2.223;
-                    z=-3.497+3.052*s*sin(t*.144+f.id());
-                }
+                case DANCE->throw new IllegalStateException("Missing ribbon pose");
             }
         }
         if(f instanceof RingRunner runner){
@@ -257,13 +262,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
     Map<String,Quaternionf> joints(){
+        if(ribbons!=null)return ribbons.joints();
         var m=new HashMap<String,Quaternionf>(17);
         boolean choir=f.gesture()==CHOIR;
         var spine=new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
             (float)(-.065-.327*bow+(choir?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
-        if(f instanceof ButtonFolk g && g.dancer()>=0){
-            spine.rotateY((float)(.356*breath)).rotateZ((float)(.153*cos(stride)));
-        }
         m.put("body",spine);
         double raised=choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
@@ -308,6 +311,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
 
     void draw(FairPaint d,int detail,int light){
         d.push(0,0,0).scale(size/16);
+        if(ribbons!=null){
+            ribbons.draw(d,detail);
+            d.pop();
+            return;
+        }
         var left=hand(-1);var right=hand(1);
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;

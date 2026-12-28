@@ -185,10 +185,10 @@ class OrchardWalkTest {
                     var p=ButtonVoice.words(a,state,i%2==0?0:-1,i);
                     String phrase=p.words().getString();
                     assertTrue(phrase.length()<=195 && phrase.length()>9,phrase);
-                    assertTrue(!p.menu().isEmpty() && p.menu().size()<=3);
+                    assertTrue(!p.menu().isEmpty() && p.menu().size()<=(a.dancer()>=0?4:3));
                     for(var option:p.menu()){
                         var text=option.text().getString();
-                        assertTrue(text.length()<=34 && option.next()>=0 && option.next()<=12,text);
+                        assertTrue(text.length()<=34 && option.next()>=0 && option.next()<=(a.dancer()>=0?13:12),text);
                     }
                 }
             }

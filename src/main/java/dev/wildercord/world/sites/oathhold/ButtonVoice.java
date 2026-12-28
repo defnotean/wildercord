@@ -19,10 +19,30 @@ public record ButtonVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         String street=f.west()?"Orchard Walk":f.tree()?"Ribbon Tree":"Sixth Button";
         return Component.literal(street+"   ·   "+f.job().title+"   ·   with "+f.partner().name());
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        if(done && !first)EighthTurn.accept(p,actor);
+        actor.listenAtWindow(p,first,done);
+    }
     @Override public Page page(int route,VisitorBook v){return words(actor.buttonMaker(),Book.EMPTY,0,route);}
     @Override public Page page(ServerPlayer p,int route,VisitorBook v){
-        return words(actor.buttonMaker(),LentButton.talk(p,actor,route),WatchLights.record(p),route);
+        var f=actor.buttonMaker();
+        if(f.dancer()>=0){
+            int n=f.dancer();
+            if(route==13){
+                boolean known=EighthTurn.knows(EighthTurn.card(p),n);
+                String name=EighthTurn.title(n);
+                return new Page(Component.literal((known?"You remember "+name+". ":"I call it "+name+". ")+EighthTurn.invitation(n)),2,
+                    ask("Show me.",14),ask("What do I do?",15),ask("Another time.",0));
+            }
+            if(route==15)return new Page(Component.literal("When we pass, step into the little shoes between the posts. Go round with me. Six of eight will do. Once you know the turn you can teach it to your friends at school."),2,
+                ask("Let's dance.",14),ask("Back.",0));
+            if(route==14){
+                if(EighthTurn.invite(p,actor))return new Page(Component.literal(
+                    "Close this page. Go to the bright slippers between the posts and wait for them to flash. Keep following me. Six passes in one turn."),2);
+                return new Page(Component.literal("Come back to the ribbon tree when you're free to take a turn."),1,ask("Back.",0));
+            }
+        }
+        return words(f,LentButton.talk(p,actor,route),WatchLights.record(p),route);
     }
 
     static String lead(Book b){
@@ -76,11 +96,15 @@ public record ButtonVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
                 "Let's put the button on a blue hat. Two hearts at eighteen blocks. Miri can trade it back."),2,
                 ask("Change the fit.",coat?5:6),ask("Keep it.",0));
         }
-        return new Page(Component.literal(b.replied(i)?story.reply():story.opening()),1,
+        var greeting=new Page(Component.literal(b.replied(i)?story.reply():story.opening()),1,
             news?ask(b.replied(i)?"Remember the start?":next.name()+" sent me.",b.replied(i)?8:1):
                 ask("Who's "+next.name()+"?",9),
             ask("The sixth button.",2),
             host?ask("A cup from Rill.",10):coat||hat?ask("Trade the fit.",10):
                 b.gift()!=0?ask("Using the button.",4):f.west()?ask("Catching apples.",3):ask("About the coat.",7));
+        if(f.dancer()<0)return greeting;
+        var menu=new java.util.ArrayList<>(greeting.menu());
+        menu.add(ask("Shall we dance?",13));
+        return new Page(greeting.words(),menu,1);
     }
 }

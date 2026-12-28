@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.world.Friendship.Part;
+import dev.wildercord.world.sites.oathhold.EighthTurn;
 import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
@@ -195,7 +196,32 @@ final class SectVisits {
         return new Page(t(train?"rules":"stroll"),List.of(),0);
     }
 
+    private static final int SHOW=40,TEACH=48;
+    private Page turn(int route){
+        int style=(route-SHOW)%8;
+        int card=EighthTurn.card(guest);
+        if(!EighthTurn.knows(card,style))return handbook();
+        if(route>=TEACH){
+            if(memory.affinity()<8)return response(t("stranger"));
+            if(!m.company().ribbon(m,guest,style))return response(t("busy"));
+            return new Page(Component.literal("Close the page. Face me and copy the four steps. Move a little left or right from where you start. Crouch for the bow and jump when both ribbons lift. Three of four is enough."),0);
+        }
+        var options=new ArrayList<Choice>();
+        options.add(new Choice(Component.literal("Try it together."),TEACH+style));
+        for(int j=1;j<8;j++){
+            int next=(style+j)%8;
+            if(!EighthTurn.knows(card,next))continue;
+            options.add(new Choice(Component.literal(EighthTurn.title(next)+" →"),SHOW+next));
+            break;
+        }
+        options.add(HERE);
+        String line=(memory.shared(Part.TURN)?"I still remember our first turn. ":"You went dancing at the inn? ")+
+            "Let's try "+EighthTurn.title(style)+". Leave room for a step either way. Turn back to me and we can begin.";
+        return new Page(Component.literal(line),options,0);
+    }
+
     Page choose(int route){
+        if(route>=SHOW && route<TEACH+8)return turn(route);
         if(route>100)return incident(false,route-100);
         return switch(route){
             case COMPANY -> handbook();
@@ -206,6 +232,9 @@ final class SectVisits {
                 var link=m.friends().tie(friend);
                 var words=t("circle",friend.nameIn(m.campus()),t("link."+lower(link)),m.friends().affinity(friend),
                     m.friends().meetings(friend),m.person().friend().nameIn(m.campus()));
+                int style=EighthTurn.selected(EighthTurn.card(guest));
+                if(style>=0)yield new Page(words,0,ask("news",NEWS),HERE,BACK,
+                    new Choice(Component.literal("A turn from the inn."),SHOW+style));
                 yield new Page(words,0,ask("news",NEWS),HERE,BACK);
             }
             case NEWS -> news();

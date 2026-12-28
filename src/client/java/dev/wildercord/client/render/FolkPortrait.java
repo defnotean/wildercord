@@ -310,6 +310,7 @@ public final class FolkPortrait {
         var pupil=m.person();
         String rig=pupil.rank==role?pupil.rig():role.id();
         float scale=pupil.rank==role?pupil.height:role.scale;
+        LampHands.lesson(m,v,partial,scale);
         long clock=m.level().getGameTime();
         float age=v.ageInTicks+m.seat()*15.3F;
         float t=Math.max(0,clock-m.changed()+partial);
