@@ -93,6 +93,7 @@ final class CityGates {
         }
         alley(p,high);
         for(int s:SIDES)stairs(p,s,outer);
+        GateFloor.place(p,side,outer);
     }
 
     private static void bridge(Stonework p,boolean outer){

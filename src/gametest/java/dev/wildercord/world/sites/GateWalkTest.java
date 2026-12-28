@@ -77,6 +77,10 @@ public final class GateWalkTest extends FleetWalk {
                 path.near(x(15*s,0),1,z(15*s,0));
             }
         }
+        for(int s:new int[]{-1,1})for(int end:new int[]{-5,5}){
+            check(at(x(s*6,end),18,z(s*6,end)).is(OCHRE_FROGLIGHT),"vault light "+face+" "+s+" "+end);
+            for(int u=-6;u<=6;u++)step(u,!outer && face==Direction.NORTH && end<0?6:1,end);
+        }
         int count=0,towers=0;
         for(var post:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(post.lx()-x0)>23 || Math.abs(post.lz()-z0)>23)continue;
@@ -137,12 +141,33 @@ public final class GateWalkTest extends FleetWalk {
         int xx=outer && face.getAxis()==Direction.Axis.X?60:72;
         int zz=outer && face.getAxis()==Direction.Axis.Z?60:72;
         place(name,x0-xx,z0-zz,x0+xx,z0+zz,this::draw);
-        if(!outer && face==Direction.NORTH)server(()->OathholdLaw.registerCityNow(level,0,169,0));
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
         server(this::walk);
         look("wide",8,21,69,0,25,0);
         loaded(x(-17,2),2,z(-17,2));
         if(!outer)cross();
         look("bridge",0,4,39,0,23,0);
+        client.waitFor(mc->Playbill.gateView(mc.player)!=null,150);
+        server(()->{
+            var p=level.players().getFirst();
+            check(Playbill.gateView(p).equals(new net.minecraft.core.BlockPos(0,169,0)),"registered arch "+face);
+            if(outer)check(Playbill.watching(p)==null &&
+                OathholdLaw.findContainingCity(level,p.blockPosition()).isEmpty(),"outside watch territory "+face);
+        });
+        if(outer || face!=Direction.NORTH){
+            look("silk",0,4,-29,0,11,0);
+            look("light",1,4,-15,-8,12,-6);
+            look("crest",-3,9,-19,-13,16,-11);
+            look("needle",1,4,-6,0,2,0);
+        }
+        look("path",0,5,5,0,14,-9);
+        if(face==Direction.SOUTH && !outer){
+            look("morning",6,3,-24,5,3,-4);
+            look("tile",0,13,-4,0,2,0);
+            time(17410);
+            look("dusk",0,4,-27,0,10,0);
+            time(2400);
+        }
         if(face==Direction.SOUTH){
             look("crown",27,47,43,9,32,0);
             look("shoulder",45,10,52,12,22,0);

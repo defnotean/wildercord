@@ -66,6 +66,44 @@ class CityGatesTest {
         for(int x:new int[]{-8,8})assertNotNull(path.at(x,0,-209));
     }
 
+    @Test void archSocketsTurnWithTheirOwnStreet(){
+        assertEquals(8,GateLivery.ALL.size());
+        var anchors=new java.util.HashSet<String>();
+        for(var g:GateLivery.ALL){
+            var way=GateRoad.valueOf(g.face().name());
+            var plan=CityGates.plan(way,g.outer());
+            int x=g.x(0,0),z=g.z(0,0);
+            assertTrue(anchors.add(x+"/"+z));
+            for(int s:new int[]{-1,1}){
+                for(int side:new int[]{-5,5}){
+                    int u=g.x(6*s,side)-x,v=g.z(6*s,side)-z;
+                    assertEquals(6*s*Math.cos(g.angle())+side*Math.sin(g.angle()),u,.001);
+                    assertEquals(-6*s*Math.sin(g.angle())+side*Math.cos(g.angle()),v,.001);
+                    assertTrue(plan.at(u,18,v).is(OCHRE_FROGLIGHT));
+                }
+                if(!g.stair())assertTrue(plan.at(g.x(13*s,-11)-x,22,g.z(13*s,-11)-z).is(OCHRE_FROGLIGHT));
+            }
+            for(int u=-6;u<=6;u++)for(int v=g.stair()?0:-6;v<=6;v++){
+                clear(plan,g.x(u,v)-x,1,g.z(u,v)-z);
+            }
+        }
+    }
+
+    @Test void farBankCanSeeTheMainGatesWithoutComingUnderTheWatch(){
+        for(var road:GateRoad.values()){
+            for(int side:new int[]{-1,1}){
+                for(int i:new int[]{1,18,69,124}){
+                    int x=road.x(side*26,GateRoad.OUTER+i),z=road.z(side*26,GateRoad.OUTER+i);
+                    assertTrue(GateLivery.approach(x,z));
+                    assertFalse(OathholdLawRules.isInsideCityWalls(0,0,x,z));
+                }
+            }
+            assertFalse(GateLivery.approach(road.x(0,960),road.z(0,960)));
+            assertFalse(GateLivery.approach(road.x(146,980),road.z(146,980)));
+            assertFalse(GateLivery.approach(road.x(0,1109),road.z(0,1109)));
+        }
+    }
+
     @Test void duty(){
         assertEquals(40,GateRoad.ALL.size());
         assertTrue(OathholdPopulation.sampleAllPlannedCitizens().containsAll(GateRoad.ALL),

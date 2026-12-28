@@ -32,6 +32,8 @@ public final class FairEvening {
         SailBench.submit(context,mc,MAT);
         Firelight.submit(context,mc);
         Swallow.submit(context,mc,MAT,level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        var gate=Playbill.gateView(mc.player);
+        if(gate!=null)HighDrapes.submit(context,mc,gate,MAT);
         var play=Playbill.watching(mc.player);
         if(play==null)return;
         var camera=context.levelState().cameraRenderState;

@@ -550,6 +550,18 @@ public final class OathholdLaw {
 		return Optional.empty();
 	}
 
+	/** Show a gate from the far bank. Keep its draw range separate from
+	 * jurisdiction, navigation and the performers on the main square. */
+	static Optional<BlockPos> viewOfGateway(ServerLevel level, BlockPos pos) {
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return Optional.empty();
+		for (var o : ledger(level.getServer()).cities) {
+			if (GateLivery.approach(pos.getX() - o.originX(), pos.getZ() - o.originZ())) {
+				return Optional.of(new BlockPos(o.originX(), o.baseY(), o.originZ()));
+			}
+		}
+		return Optional.empty();
+	}
+
 	public static boolean isInsideCityFootprint(ServerLevel level, BlockPos pos) {
 		return level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
 			&& ledger(level.getServer()).isInsideFootprint(pos.getX(), pos.getZ());

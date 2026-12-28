@@ -43,6 +43,8 @@ public record Playbill(BlockPos origin,long boat,long bell,long east,long west){
     private static final class Data {
         static final AttachmentType<Integer> PARTS=AttachmentRegistry.create(Wildercord.id("oathhold_troupe"),
             b->b.persistent(Codec.INT).copyOnDeath());
+        static final AttachmentType<BlockPos> BRIDGE=AttachmentRegistry.create(Wildercord.id("gate_approach"),
+            b->b.syncWith(BlockPos.STREAM_CODEC,AttachmentSyncPredicate.targetOnly()));
         static final AttachmentType<Playbill> STREET=AttachmentRegistry.create(Wildercord.id("fair_pitches"),
             b->b.syncWith(StreamCodec.composite(
                 BlockPos.STREAM_CODEC,Playbill::origin,
@@ -59,6 +61,10 @@ public record Playbill(BlockPos origin,long boat,long bell,long east,long west){
     }
 
     public static Playbill watching(Player p){return p.getAttached(Data.STREET);}
+    public static BlockPos gateView(Player p){
+        var inside=watching(p);
+        return inside!=null?inside.origin():p.getAttached(Data.BRIDGE);
+    }
     public static int parts(Player p){return p.getAttachedOrElse(Data.PARTS,0);}
 
     static Playbill dark(BlockPos origin){return new Playbill(origin,NONE,NONE,NONE,NONE);}
@@ -109,6 +115,11 @@ public record Playbill(BlockPos origin,long boat,long bell,long east,long west){
             if(next==null){
                 if(old!=null)p.removeAttached(Data.STREET);
             }else if(!next.equals(old))p.setAttached(Data.STREET,next);
+            var before=p.getAttached(Data.BRIDGE);
+            var bridge=next==null?OathholdLaw.viewOfGateway(p.level(),p.blockPosition()).orElse(null):null;
+            if(bridge==null){
+                if(before!=null)p.removeAttached(Data.BRIDGE);
+            }else if(!bridge.equals(before))p.setAttached(Data.BRIDGE,bridge);
         }
     }
 
