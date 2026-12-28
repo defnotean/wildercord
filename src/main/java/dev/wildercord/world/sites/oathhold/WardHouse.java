@@ -169,6 +169,9 @@ record WardHouse(Ward ward,DyeColor cloth,DyeColor binding,Block wood,Block flow
         p.box(-3,8,17,3,13,17,SMOOTH_SANDSTONE);
         p.panel(-3,13,17,new Block[]{edge,main,LIT},glass.split("/"));
         p.across(-3,14,17,3,wood);
+        // Hang the lantern rail from both ends of the doorway frame.
+        // Its centre stays low enough to see the glass from the street.
+        for(int s:SIDES)p.along(2*s,6,14,16,wood);
         p.across(-2,6,14,2,wood);
         p.lamp(0,5,14,1,false);
         // Keep the view across the beds clear at standing height.

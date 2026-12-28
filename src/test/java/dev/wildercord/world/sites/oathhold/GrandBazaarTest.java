@@ -50,6 +50,7 @@ class GrandBazaarTest {
 
     @Test void theEightKeepersAndTheirCustomersHaveHeadroom(){
         int n=0,shop=0,wing=0;
+        var fringe=new java.util.HashSet<ButtonFolk.Job>();
         for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=who.lx(),z=who.lz();
             if(x< -122||x> -36||z<44||z>152)continue;
@@ -60,11 +61,16 @@ class GrandBazaarTest {
             if(z<=89)clear(HallOfWeights.PLAN,x+84,0,z-66);
             else clear(GrandBazaar.PLAN,x,0,z);
             clear(WingYard.PLAN,x,0,z);
-            if(WingMaker.at(x,who.ly(),z,who.archetype())==null)n++;
+            var visitor=ButtonFolk.at(x,who.ly(),z,who.archetype());
+            if(visitor!=null){
+                assertEquals(148,z);
+                assertTrue(fringe.add(visitor.job()));
+            }else if(WingMaker.at(x,who.ly(),z,who.archetype())==null)n++;
             else wing++;
         }
         assertEquals(8,shop);
         assertEquals(16,n);
         assertEquals(24,wing);
+        assertEquals(java.util.Set.of(ButtonFolk.Job.SASH,ButtonFolk.Job.HARVEST),fringe);
     }
 }

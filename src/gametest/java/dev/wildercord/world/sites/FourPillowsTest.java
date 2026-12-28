@@ -200,6 +200,10 @@ public final class FourPillowsTest extends CrewWalkTest {
         roster(w.stop());
         server(()->{
             var walk=new CityFootpath(level,169,x-24,z-24,x+24,z+24).from(x,0,z);
+            for(int side:new int[]{-2,2})for(int j=14;j<=17;j++){
+                var bracket=w.at(side,j);
+                check(!at(bracket.getX(),6,bracket.getZ()).isAir(),"lantern rail "+w+" "+side+" "+j);
+            }
             var card=w.at(2,15);
             book(card.getX(),1,card.getZ(),3);
             walk.near(card.getX(),0,card.getZ());
