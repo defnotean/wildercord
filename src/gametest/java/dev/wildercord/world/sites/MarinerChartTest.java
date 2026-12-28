@@ -128,11 +128,40 @@ public final class MarinerChartTest extends ANewDay {
         chart();
         verify(VOYAGES,0,1,true);
         picture("brass_plate");
-        for(var r:MarinerRoute.ALL){
+        for(var r:MarinerRoute.COINS){
             click(r.title);
             verify(r,r.suggest(0),1,true);
             picture("plate_"+r.key);
         }
+        click("Meals");
+        verify(SUPPER,0,1,true);
+        picture("menu");
+        int plate=0;
+        for(var dish:dev.wildercord.cooking.SchoolDish.ALL){
+            click(dish.title);
+            verify(SUPPER,plate++,1,false);
+            check(client.computeOnClient(mc->((MarinerScreen)mc.gui.screen()).stop().name().equals(dish.title)),"wrong course");
+        }
+        tap(KEY_DOWN);verify(SUPPER,0,1,false);
+        tap(KEY_UP);verify(SUPPER,15,1,false);
+        picture("last_dish");
+        tap(KEY_F);verify(SUPPER,0,1,true);
+        tap(KEY_G);verify(BASKET,0,1,true);
+        tap(KEY_G);
+        click("Plum Peak");
+        var apron=client.computeOnClient(mc->((MarinerScreen)mc.gui.screen()).stop().local());
+        check(StreetCook.people().stream().anyMatch(f->f.dish()==dev.wildercord.cooking.SchoolDish.STONE &&
+            apron.equals(new BlockPos(f.counterX(),2,f.counterZ()+f.side()))),"wrong street corner");
+        click("Mark.");
+        bird(SUPPER,15,apron);
+        open();
+        tap(KEY_R);chart();
+        verify(SUPPER,15,1,false);
+        tap(KEY_BACKSPACE);
+        client.waitFor(mc->guide(mc.player)==null,68);
+        open();
+        tap(KEY_R);chart();
+        click(BASKET.title);
         tap(KEY_UP);verify(BOAT,0,1,true);
         tap(KEY_UP);verify(WARDS,0,1,true);
         tap(KEY_UP);

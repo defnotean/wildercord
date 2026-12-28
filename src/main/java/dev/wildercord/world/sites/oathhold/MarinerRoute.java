@@ -25,9 +25,12 @@ public enum MarinerRoute {
     COURT(13,"court","Two Names on the Cloth",10),
     WARDS(14,"wards","A Quilt for the Road",13),
     BOAT(15,"boat","The Twelfth Boat",17),
-    BASKET(16,"basket","The Last Basket",12);
+    BASKET(16,"basket","The Last Basket",12),
+    SUPPER(17,"supper","Second Helpings",16);
 
     public static final List<MarinerRoute> ALL=List.of(values());
+    /** The same sixteen spaces have little plates on the reverse. */
+    public static final List<MarinerRoute> COINS=ALL.stream().filter(r->r!=SUPPER).toList();
     public final int code,size;
     public final String key,title;
     MarinerRoute(int code,String key,String title,int size){
@@ -53,6 +56,7 @@ public enum MarinerRoute {
             case COURT -> CourtRoll.of(p).ink();
             case BOAT -> Tailwind.chart(p);
             case BASKET -> LastBasket.read(p).ink();
+            case SUPPER -> KitchenMap.ink(p);
             case WARDS -> Ward.chart(Quilt.read(p),Postbag.record(p));
             case CHAIN -> SoundingBook.log(p);
             case SLEEVE -> Lifeline.record(p)|(SoundingBook.free(SoundingBook.log(p))?16:0);
@@ -82,6 +86,7 @@ public enum MarinerRoute {
             case COURT -> CourtMap.suggest(ink);
             case BOAT -> Tailwind.suggest(ink);
             case BASKET -> LastBasket.suggest(ink);
+            case SUPPER -> KitchenMap.suggest(ink);
             case WARDS -> Ward.suggest(ink);
             case VOYAGES -> {
                 for(var m:Manifest.ALL)
@@ -171,6 +176,7 @@ public enum MarinerRoute {
             case COURT -> CourtMap.stop(index,ink);
             case BOAT -> Tailwind.stop(index,ink);
             case BASKET -> LastBasket.stop(index,ink);
+            case SUPPER -> KitchenMap.stop(index,ink,null);
             case WARDS -> Ward.stop(index,ink);
             case CHAIN -> chain(index,n);
             case SLEEVE -> sleeve(index,n);

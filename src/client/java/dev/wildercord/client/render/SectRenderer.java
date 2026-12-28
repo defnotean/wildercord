@@ -26,7 +26,7 @@ public final class SectRenderer extends MobRenderer<SectMember,HumanoidRenderSta
 
     @Override public HumanoidRenderState createRenderState(){return new HumanoidRenderState();}
 
-    private record Voice(Component words,float lift,float opacity){}
+    private record Voice(Component words,float lift,float opacity,boolean sharing){}
     private static final RenderStateDataKey<Voice> REMARK=RenderStateDataKey.create(()->"wildercord:remark");
 
     @Override public void extractRenderState(SectMember member,HumanoidRenderState view,float partial){
@@ -37,7 +37,7 @@ public final class SectRenderer extends MobRenderer<SectMember,HumanoidRenderSta
                 || mc.gui.hud.isHidden() || mc.gui.screen() instanceof ConversationScreen)return;
         float t=Math.min(1,(left-partial)/8);
         float alpha=t*Math.clamp((15-(float)Math.sqrt(view.distanceToCameraSq))*.38F,0,1);
-        view.setData(REMARK,new Voice(member.words(),member.person().height*2.1F+.38F+(1-t)*.14F,alpha));
+        view.setData(REMARK,new Voice(member.words(),member.person().height*2.1F+.38F+(1-t)*.14F,alpha,member.plate()!=0));
     }
 
     /** Normal depth-tested lettering. No chat log and no names through
@@ -47,7 +47,7 @@ public final class SectRenderer extends MobRenderer<SectMember,HumanoidRenderSta
         var remark=view.getData(REMARK);
         if(remark==null || remark.opacity()<.09F)return;
         Font font=Minecraft.getInstance().font;
-        var lines=font.split(remark.words(),157);
+        var lines=font.split(remark.words(),remark.sharing()?111:157);
         int opacity=Math.round(remark.opacity()*255);
         int color=opacity<<24 | 0xffeed4;
         int paper=Math.round(remark.opacity()*224)<<24 | 0x132a32;

@@ -26,7 +26,7 @@ import static java.lang.Math.*;
  * apart at a clear spot on the school floor. Supply eight story points
  * after a stranger is refused. Do not assign a friend or a reply. */
 public final class SecondHelpingTest extends CrewWalkTest {
-    @Override protected int fieldOfView(){return 52;}
+    @Override protected int fieldOfView(){return 56;}
     @Override protected int distance(){return 8;}
     @Override protected int delay(boolean first){return first?43:8;}
     private final StreetCook seller=StreetCook.serving(GuildSquare.get(15),EMBER);
@@ -57,6 +57,8 @@ public final class SecondHelpingTest extends CrewWalkTest {
         server(()->{
             var b=SecondHelping.read(user());
             check(count()==2 && b.source(EMBER)==seller && b.second(EMBER) && !b.answer(EMBER),"two portions in paper");
+            check(CourtMap.read(user()).palace().orElseThrow().equals(new BlockPos(0,169,0)),"home town");
+            check(KitchenMap.friend(user(),0)==null,"a free portion must not give away a school");
         });
         meet(returnTo,"elsewhere");
         pick(0);picture("directions");leave();
@@ -115,6 +117,11 @@ public final class SecondHelpingTest extends CrewWalkTest {
                     known.put(other.getUUID(),a.friends().affinity(other.person()));
                     theirs.put(other.getUUID(),other.friends().affinity(a.person()));
                 }
+                CourtMap.visit(p,a);
+                var diner=KitchenMap.friend(p,0);
+                check(diner!=null && diner.here(a),"spoke to a new friend");
+                pointToLunch();
+                check(LanternRegister.guide(p)!=null && LanternRegister.guide(p).at().equals(a.blockPosition()),"school mark follows a loaded friend");
                 int before=a.strength();
                 a.mobInteract(p,InteractionHand.MAIN_HAND);
                 check(a.plate()!=0 && count()==1 && !SharedPlate.other(a.plate()),"join us "+a.person()+" "+a.duty()+" "+p.getMainHandItem());
@@ -133,6 +140,14 @@ public final class SecondHelpingTest extends CrewWalkTest {
                 b.mobInteract(p,InteractionHand.MAIN_HAND);
                 a.mobInteract(p,InteractionHand.MAIN_HAND);
                 check(count()==1,"second bite was charged");
+                // Clear only the transient refusal from the deliberate
+                // second attempt. Both overhead remarks stay visible.
+                p.sendOverlayMessage(Component.empty());
+                pointToLunch();
+                var at=LanternRegister.guide(p).at();
+                check(StreetCook.people().stream().anyMatch(f->f.dish()==EMBER && at.equals(
+                    new BlockPos(f.counterX(),171,f.counterZ()+f.side()))),"carry the answer back into town "+at);
+                level.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(),"adventurer register clear");
                 p.setGameMode(GameType.SPECTATOR);
                 centre=a.position().lerp(b.position(),.5);
                 var forward=b.position().subtract(a.position()).normalize();
@@ -145,6 +160,10 @@ public final class SecondHelpingTest extends CrewWalkTest {
             }
         }
         throw new AssertionError("No free pair in the drill yard from "+group.size());
+    }
+
+    private void pointToLunch(){
+        level.getServer().getCommands().performPrefixedCommand(user().createCommandSourceStack(),"adventurer register map supper 1");
     }
 
     private void school(){
@@ -165,9 +184,9 @@ public final class SecondHelpingTest extends CrewWalkTest {
         if(hidden)client.runOnClient(mc->{mc.gui.hud.getChat().clearMessages(false);mc.gui.hud.toggle();});
         try{roll("lunch",107,(j,t)->{
             double a=j/106.;
-            double r=3.889-.485*sin(a*PI);
-            double slide=1.222*(2*a-1);
-            angle(t,x-r*dx+dz*slide,y+1.566+.289*a,z-r*dz-dx*slide,x,y+1.377,z);
+            double r=4.113-.421*sin(a*PI);
+            double slide=.92*(1-2*a);
+            angle(t,x-r*dx+dz*slide,y+1.566+.289*a,z-r*dz-dx*slide,x,y+1.506,z);
             if(j==44)check(pupil(host).plate()!=0 && pupil(guest).plate()!=0,"interrupted meal");
             if(j==75)check(pupil(guest).speechEnd()>t,"no answer from friend");
         });}finally{if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());}
@@ -232,6 +251,7 @@ public final class SecondHelpingTest extends CrewWalkTest {
             next.getServer().runOnServer(s->{
                 var a=pupil(host);var b=pupil(guest);
                 check(a.plate()==0 && b.plate()==0 && a.strength()>=skill,"saved school");
+                check(KitchenMap.friend(user(),0).here(a),"saved friend for Ember");
                 check(Friendship.of(user(),a).affinity()==13 && a.friends().affinity(b.person())==affection &&
                     b.friends().affinity(a.person())==reply,"remembered one another");
                 System.out.println("SECOND HELPING saved "+name+" 7 portions, 45 experience, one recipe, friendship 13");

@@ -121,6 +121,7 @@ public record SecondHelping(List<Long> pages){
                 if(!stack.is(cost) || !ItemStack.isSameItemSameComponents(stack,new ItemStack(cost)))continue;
                 stack.consume(1,p);
                 bag.setChanged();
+                CourtMap.hearing(p);
                 portion(p,d,before.servings(d));
                 return true;
             }
@@ -131,6 +132,7 @@ public record SecondHelping(List<Long> pages){
         var after=news?before.home(d):before.wrap(f,n==KitchenVoice.SECOND);
         if(before==after)return false;
         p.setAttached(Data.BOOK,after);
+        CourtMap.hearing(p);
         portion(p,d,news?3:2);
         if(news){
             int done=after.completed();

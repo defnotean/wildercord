@@ -162,7 +162,11 @@ final class CourtRollTest {
         }
         assertTrue(old.friends().isEmpty());
         assertEquals(8,map.friends().size());
-        assertEquals(8,map.meet(school(Petition.SKY,false)).friends().size());
+        var both=map.meet(school(Petition.SKY,false));
+        assertEquals(9,both.friends().size());
+        assertEquals(school(Petition.SKY,true),both.atSchool(school(Petition.SKY,true).school()));
+        assertEquals(school(Petition.SKY,false),both.address(CourtRoll.EMPTY,Petition.SKY.ordinal()));
+        assertEquals(school(Petition.SKY,false),both.meet(school(Petition.SKY,true)).address(notes,Petition.SKY.ordinal()));
         assertTrue(CourtMap.stop(CourtMap.DESK,notes.ink()).done());
         assertNull(map.address(notes,CourtMap.DESK));
         var raw=CourtMap.CODEC.encodeStart(JsonOps.INSTANCE,map).getOrThrow();

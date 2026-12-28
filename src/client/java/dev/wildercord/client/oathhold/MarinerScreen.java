@@ -2,6 +2,9 @@ package dev.wildercord.client.oathhold;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.Wildercord;
+import dev.wildercord.cooking.SchoolDish;
+import dev.wildercord.world.sites.oathhold.KitchenMap;
+import net.minecraft.client.Minecraft;
 import dev.wildercord.client.lore.SatchelScreen;
 import dev.wildercord.world.sites.oathhold.CourtMap;
 import dev.wildercord.world.sites.oathhold.CourtRoll;
@@ -35,8 +38,11 @@ public final class MarinerScreen extends Screen {
     private final MarinerChart page;
     private final Pin marked;
     private final SatchelScreen source;
-    private final Button[] medals=new Button[MarinerRoute.ALL.size()];
-    private Button previous,next,track,letters,out,in,centre,close,reverse;
+    private final Button[] medals=new Button[MarinerRoute.COINS.size()];
+    private Button previous,next,track,letters,out,in,centre,close,reverse,flip;
+    private Pin original;
+    private static final Identifier[] FOOD=SchoolDish.ALL.stream()
+        .map(d->Wildercord.id("textures/item/"+d.id()+".png")).toArray(Identifier[]::new);
     private boolean school;
     private CourtRoll.Host friend;
     private MarinerRoute route;
@@ -90,6 +96,16 @@ public final class MarinerScreen extends Screen {
     public Stop stop(){return stops[index];}
     public boolean moving(){return moving;}
     private Pin selected(){return new Pin(route,moving?-1:index,school);}
+    private boolean menu(){return route==MarinerRoute.SUPPER;}
+    private void flip(){
+        if(menu()){
+            setRoute(original==null?new Pin(MarinerRoute.VOYAGES,-1):original);
+        }else{
+            original=selected();
+            setRoute(new Pin(MarinerRoute.SUPPER,-1));
+        }
+        focus();setFocused(flip);
+    }
     private void turn(){
         if(friend==null)return;
         school=!school;
@@ -99,7 +115,9 @@ public final class MarinerScreen extends Screen {
     private void setRoute(Pin pick){
         route=pick.route();
         long ink=page.ink(route);
-        stops=IntStream.range(0,route.size).mapToObj(i->route.stop(i,ink)).toArray(Stop[]::new);
+        var p=Minecraft.getInstance().player;
+        stops=IntStream.range(0,route.size).mapToObj(i->menu() && p!=null?
+            KitchenMap.place(p,page.here()?page.home():null,i,ink):route.stop(i,ink)).toArray(Stop[]::new);
         index=pick.index(ink);
         moving=pick.stop()<0;
         school=pick.school();
@@ -125,11 +143,15 @@ public final class MarinerScreen extends Screen {
         left=(width-round(WIDTH*scale))/2;
         top=(height-round(HEIGHT*scale))/2;
         drag=null;
-        for(var r:MarinerRoute.ALL){
+        for(var r:MarinerRoute.COINS){
             int i=r.ordinal();
             int dim=ChartMedals.radius(i);
-            medals[i]=key(ChartMedals.x(i)-dim,ChartMedals.y(i)-dim,dim*2+1,dim*2+1,r.title,()->choose(i));
+            medals[i]=key(ChartMedals.x(i)-dim,ChartMedals.y(i)-dim,dim*2+1,dim*2+1,r.title,()->{
+                if(menu())step(i);
+                else choose(i);
+            });
         }
+        flip=key(386,11,81,19,"Meals",this::flip);
         previous=key(298,169,64,19,"Previous stop",()->step(index-1));
         next=key(444,169,64,19,"Next stop",()->step(index+1));
         track=key(371,169,64,19,"Mark",this::pin);
@@ -150,6 +172,12 @@ public final class MarinerScreen extends Screen {
         return "The swallow can take you to "+q.road.title+". "+tail+" The map shows the arch in town.";
     }
     private void names(){
+        flip.setMessage(Component.literal(menu()?"Routes · G":"Meals · G"));
+        for(int i=0;i<medals.length;i++){
+            String title=menu()?SchoolDish.ALL.get(i).title+" · "+SchoolDish.ALL.get(i).hall()+
+                (stops[i].done()?" · Returned":""):MarinerRoute.COINS.get(i).title;
+            medals[i].setMessage(Component.literal(title));
+        }
         friend=route==MarinerRoute.COURT?CourtMap.read(minecraft.player).address(CourtRoll.of(minecraft.player),index):null;
         if(friend==null)school=false;
         reverse.active=reverse.visible=friend!=null;
@@ -164,7 +192,13 @@ public final class MarinerScreen extends Screen {
         names();
     }
     private void choose(int i){
-        var r=MarinerRoute.ALL.get(floorMod(i,medals.length));
+        if(menu()){
+            if(i==route.ordinal()){setRoute(new Pin(route,-1));focus();}
+            else step(index+Integer.signum(i-route.ordinal()));
+            setFocused(medals[index]);
+            return;
+        }
+        var r=MarinerRoute.COINS.get(floorMod(i,medals.length));
         setRoute(new Pin(r,-1));
         focus();
         setFocused(medals[route.ordinal()]);
@@ -255,6 +289,7 @@ public final class MarinerScreen extends Screen {
             case InputConstants.KEY_UP -> choose(route.ordinal()-1);
             case InputConstants.KEY_DOWN -> choose(route.ordinal()+1);
             case InputConstants.KEY_M -> pin();
+            case InputConstants.KEY_G -> flip();
             case InputConstants.KEY_K -> turn();
             case InputConstants.KEY_F -> choose(route.ordinal());
             case InputConstants.KEY_R -> send("");
@@ -324,10 +359,7 @@ public final class MarinerScreen extends Screen {
         label(g,centre.getMessage().getString(),192,282,82,centre.isHoveredOrFocused()?WHITE:AQUA,1);
     }
     private String caption(double mx,double my){
-        for(var r:MarinerRoute.ALL){
-            var b=medals[r.ordinal()];
-            if(b.isHovered())return r.title;
-        }
+        for(var b:medals)if(b.isHovered())return b.getMessage().getString();
         if(ChartView.within(mx,my)){
             int n=near(mx,my);
             if(n>=0)return stops[n].name();
@@ -336,14 +368,19 @@ public final class MarinerScreen extends Screen {
         if(track.isHoveredOrFocused())return selected().equals(marked)?"Recall the swallow":
             moving?"Follow each new clue":"Stick to this stop";
         if(centre.isHoveredOrFocused())return page.here()?"Show my location":"Find the selected stop";
+        if(menu())return moving?"Choose a dish":"F · Follow next order";
         return moving?"Choose a coin or a stop":"Pick the coin to follow";
     }
+    private void serving(GuiGraphicsExtractor g,int n,int x,int y,int w){
+        g.blit(RenderPipelines.GUI_TEXTURED,FOOD[n],x,y,0,0,w,w,32,32,32,32);
+    }
     private void page(GuiGraphicsExtractor g,double mx,double my){
-        int k=route.ordinal();
-        ChartMedals.print(g,k,297,17,true);
-        label(g,"Oathhold",422,16,115,GOLD,1);
+        int k=menu()?index:route.ordinal();
+        if(menu())serving(g,k,297,17,56);
+        else ChartMedals.print(g,k,297,17,true);
+        plateKey(g,flip,menu()?"Routes · G":"Meals · G",386,11,65,81);
         label(g,route.title,429,36,145,MILK,1.21F);
-        String tag=school?"Friend":stop().done()?"Done":moving?"Next":"Stop";
+        String tag=school?"Friend":stop().done()?"Done":menu()?SchoolDish.ALL.get(index).hall():moving?"Next":"Stop";
         label(g,tag+"  "+(index+1)+" / "+stops.length,429,61,144,AQUA,1);
         label(g,printedName(),402,86,178,stop().done()?PINE:RED,1.09F);
         var lines=font.split(Component.literal(instructions()),196);
@@ -360,15 +397,16 @@ public final class MarinerScreen extends Screen {
         for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),0,10*i,INK,false);
         pose.popMatrix();
         String text="The swallow will meet you in town";
-        var city=page.here()?page.home():route==MarinerRoute.COURT?CourtMap.read(minecraft.player).palace().orElse(null):null;
+        var city=page.here()?page.home():route==MarinerRoute.COURT || menu()?CourtMap.read(minecraft.player).palace().orElse(null):null;
+        var hungry=menu() && KitchenMap.delivering(page.ink(route),index)?KitchenMap.friend(minecraft.player,index):null;
         boolean toSchool=school || moving && friend!=null && CourtRoll.of(minecraft.player).offered(Petition.ALL.get(index))
             && !CourtRoll.of(minecraft.player).delivered(Petition.ALL.get(index));
-        if((toSchool || city!=null) && minecraft.player!=null){
-            var target=toSchool?friend.gate():city.offset(stop().local());
+        if((hungry!=null || toSchool || city!=null) && minecraft.player!=null){
+            var target=hungry!=null?hungry.gate():toSchool?friend.gate():city.offset(stop().local());
             var d=target.subtract(minecraft.player.blockPosition());
             long dist=round(hypot(d.getX(),d.getZ()));
             String dir=dist<3?"Here":Whereabouts.heading(d.getX(),d.getZ())+" "+dist;
-            text=(toSchool?"School   ·   ":"")+dir+"   ·   "+target.toShortString();
+            text=(toSchool || hungry!=null?"School   ·   ":"")+dir+"   ·   "+target.toShortString();
         }
         label(g,text,403,155,195,NAVY,1);
         plateKey(g,previous,"< Prev",298,169,0,64);
@@ -382,8 +420,12 @@ public final class MarinerScreen extends Screen {
                 g.blit(RenderPipelines.GUI_TEXTURED,PINS,x-radius,y-radius,0,i==k?42:80,
                     2*radius+1,2*radius+1,37,37,256,128);
             }
-            ChartMedals.print(g,i,x-14,y-14,false);
-            if(marked!=null && marked.route().ordinal()==i)plate(g,x+2,y-16,48,48,15,20);
+            if(menu()){
+                serving(g,i,x-12,y-12,24);
+                if(stops[i].done())label(g,"✓",x-8,y+4,10,AQUA,1);
+            }else ChartMedals.print(g,i,x-14,y-14,false);
+            if(marked!=null && (menu()?marked.route()==route && marked.index(page.ink(route))==i:
+                marked.route().ordinal()==i))plate(g,x+2,y-16,48,48,15,20);
         }
         if(reverse.visible){
             plateKey(g,reverse,school?"Hearing · K":"School · K",296,272,65,81);

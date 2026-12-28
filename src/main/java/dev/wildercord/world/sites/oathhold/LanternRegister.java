@@ -143,8 +143,13 @@ public final class LanternRegister {
 
     static int point(ServerPlayer p,MarinerChart.Pin pin){
         var h=home(p);
-        var e=pin.place(pin.route().ink(p,h));
-        var at=pin.route()==MarinerRoute.COURT?CourtMap.destination(p,pin,h):h==null?null:h.offset(e.local());
+        long ink=pin.route().ink(p,h);
+        var e=pin.route()==MarinerRoute.SUPPER?KitchenMap.place(p,h,pin.index(ink),ink):pin.place(ink);
+        var at=switch(pin.route()){
+            case COURT -> CourtMap.destination(p,pin,h);
+            case SUPPER -> KitchenMap.destination(p,pin,h,ink);
+            default -> h==null?null:h.offset(e.local());
+        };
         if(pin.school() && at==null){
             say(p,"Get to know someone at that school first. At 8 bond the swallow can remember the way.");
             return 0;
@@ -207,7 +212,11 @@ public final class LanternRegister {
         if(v==null){
             // A personal address can be followed across the Overworld.
             // The city's fair wind stays within its usual bounds.
-            var gate=chart!=null && chart.route()==MarinerRoute.COURT?CourtMap.destination(p,chart,null):null;
+            var gate=chart==null?null:switch(chart.route()){
+                case COURT -> CourtMap.destination(p,chart,null);
+                case SUPPER -> KitchenMap.destination(p,chart,null,KitchenMap.ink(p));
+                default -> null;
+            };
             set(p,gate==null?null:new Bird(chart.bird(),gate));
             return;
         }
@@ -220,6 +229,9 @@ public final class LanternRegister {
         }
         if(chart!=null && chart.route()==MarinerRoute.COURT){
             var dest=CourtMap.destination(p,chart,h);
+            set(p,dest==null?null:new Bird(chart.bird(),dest));
+        }else if(chart!=null && chart.route()==MarinerRoute.SUPPER){
+            var dest=KitchenMap.destination(p,chart,h,KitchenMap.ink(p));
             set(p,dest==null?null:new Bird(chart.bird(),dest));
         }else if(chart!=null){
             var next=chart.place(chart.route().ink(p,h));

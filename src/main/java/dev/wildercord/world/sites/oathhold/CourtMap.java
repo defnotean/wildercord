@@ -28,7 +28,7 @@ public record CourtMap(Optional<BlockPos> palace,List<CourtRoll.Host> friends) {
     public CourtMap{friends=List.copyOf(friends);}
     static final Codec<CourtMap> CODEC=RecordCodecBuilder.create(i->i.group(
         BlockPos.CODEC.optionalFieldOf("town").forGetter(CourtMap::palace),
-        CourtRoll.Host.CODEC.listOf(0,8).fieldOf("friends").forGetter(CourtMap::friends)
+        CourtRoll.Host.CODEC.listOf(0,16).fieldOf("friends").forGetter(CourtMap::friends)
     ).apply(i,CourtMap::new));
     private static final class Data {
         static final AttachmentType<CourtMap> PAGES=AttachmentRegistry.create(Wildercord.id("high_court_addresses"),
@@ -37,6 +37,8 @@ public record CourtMap(Optional<BlockPos> palace,List<CourtRoll.Host> friends) {
     static void init(){java.util.Objects.requireNonNull(Data.PAGES);}
     public static CourtMap read(Player visitor){return visitor.getAttachedOrElse(Data.PAGES,EMPTY);}
 
+    // Both the hearing room and the market can supply the way back
+    // into town. The position must come from an occupied city.
     static void hearing(ServerPlayer p){
         var at=Playbill.watching(p);
         if(at==null || p.level().dimension()!=Level.OVERWORLD)return;
@@ -48,7 +50,7 @@ public record CourtMap(Optional<BlockPos> palace,List<CourtRoll.Host> friends) {
     CourtMap meet(CourtRoll.Host resident){
         if(resident.equals(friend(resident.petition())))return this;
         var list=new ArrayList<>(friends);
-        list.removeIf(a->a.petition()==resident.petition());
+        list.removeIf(a->a.school()==resident.school());
         list.add(resident);
         return new CourtMap(palace,list);
     }
@@ -56,13 +58,19 @@ public record CourtMap(Optional<BlockPos> palace,List<CourtRoll.Host> friends) {
     public static void visit(ServerPlayer p,SectMember who){
         if(!who.resident() || p.level().dimension()!=Level.OVERWORLD || Friendship.of(p,who).affinity()<8)return;
         var home=CourtRoll.Host.of(who);
-        if(!home.gate().closerToCenterThan(who.position(),130) || CourtRoll.of(p).host(home.petition())!=null)return;
+        if(!home.gate().closerToCenterThan(who.position(),130))return;
         var before=read(p);
         var after=before.meet(home);
         if(after!=before)p.setAttached(Data.PAGES,after);
     }
     private CourtRoll.@Nullable Host friend(Petition q){
-        for(var h:friends)if(h.petition()==q)return h;
+        // The most recent visit wins the unassigned hearing. Keep
+        // both schools for meals. A signed hearing still wins below.
+        for(int n=friends.size()-1;n>=0;n--)if(friends.get(n).petition()==q)return friends.get(n);
+        return null;
+    }
+    CourtRoll.@Nullable Host atSchool(int school){
+        for(var h:friends)if(h.school()==school)return h;
         return null;
     }
     public CourtRoll.@Nullable Host address(CourtRoll book,int index){

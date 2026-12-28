@@ -75,6 +75,7 @@ public final class SharedPlate {
         item.consume(1,p);
         boolean first=Friendship.record(p,a,Friendship.Part.KITCHEN,home?5:2,0);
         a.life().improve(strength(home,first),now);
+        dev.wildercord.world.sites.oathhold.CourtMap.visit(p,a);
         String answer=SecondHelping.deliver(p,a,d);
         if(answer.isEmpty())answer=home?remark(a.person()):"I've never tasted anything from "+d.hall()+" quite like this.";
         var words=Component.literal(answer);

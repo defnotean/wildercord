@@ -1314,7 +1314,7 @@
     "entries": ["dev.wildercord.world.sites.LifelineFilmTest"]
   },
   "mariner-chart": {
-    "description": "Trace twelve city routes through the Register and follow a Survival rod loan across reload.",
+    "description": "Trace sixteen city routes, turn the tray to sixteen school dishes, mark a counter and follow a rod loan across reload.",
     "purpose": "area",
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MarinerChartTest"]

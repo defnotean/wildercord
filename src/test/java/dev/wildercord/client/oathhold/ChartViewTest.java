@@ -51,7 +51,9 @@ class ChartViewTest {
     }
 
     @Test void thereIsAClearClickForEveryCoin(){
-        for(var r:MarinerRoute.ALL){
+        assertEquals(16,MarinerRoute.COINS.size());
+        assertEquals(16,MarinerRoute.SUPPER.size);
+        for(var r:MarinerRoute.COINS){
             int i=r.ordinal();
             int x=ChartMedals.x(i),y=ChartMedals.y(i),w=ChartMedals.radius(i);
             assertTrue(x-w>=291 && x+w<=516 && y-w>=196 && y+w<268);
