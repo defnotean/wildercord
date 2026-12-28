@@ -38,6 +38,7 @@ final class Standards {
     static void draw(FairPaint d,LampHands p,SunBearer f,Vector3f hi,Vector3f lo,int s,int detail,int light){
         d.preserveFaces();
         uniform(d,p,f,hi,lo,detail);
+        if(p.portrait())return;
         double t=p.t(),phase=t*(.193+(f.dish().school%4)*.012)+f.id();
         double dip=f.dip(t)*p.work(),up=f.toss(t)*p.work();
         double sw=p.speed()*sin(p.stride());

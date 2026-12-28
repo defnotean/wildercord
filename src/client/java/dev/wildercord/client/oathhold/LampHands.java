@@ -58,10 +58,14 @@ import org.joml.Vector3f;
 /** The outside artisans use two hands independently. Inside the
  * choir, the book, lamp and flowers turn with the wrists. */
 public record LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
-                        double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement){
+                        double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait){
     private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static LampHands read(LivingEntityRenderState v){return v.getData(KEY);}
+    public static LampHands portrait(Procession f,double t,float yaw,float size){
+        double breath=cos(.144*t+f.id());
+        return new LampHands(f,t,0,0,(float)(-1.03+.157*breath),yaw,size,0,breath,0,null,false,0,true);
+    }
     public static void capture(OathholdCitizen actor,LivingEntityRenderState v,float p){
         var f=actor.procession();
         if(f==null || actor.isPassenger() || actor.isSleeping())return;
@@ -99,7 +103,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var f=ButtonFolk.get(49+start.style());
         if(f==null || t<start.first()-RibbonLesson.LEAD-3 || t>start.beat(4)+3)return;
         var dance=new RibbonPose(f,t,true,start,student.seat());
-        v.setData(KEY,new LampHands(f,t,dance.beat,0,dance.lift,v.bodyRot,size,0,dance.swing,dance.bow,dance,false,0));
+        v.setData(KEY,new LampHands(f,t,dance.beat,0,dance.lift,v.bodyRot,size,0,dance.swing,dance.bow,dance,false,0,false));
     }
     static LampHands at(Procession f,double t,float yaw,float size,boolean near,double stride,double speed){
         return at(f,t,yaw,size,near,stride,speed,false);
@@ -135,12 +139,20 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double pace=min(1,speed*1.994);
         double breath=cos(.144*t+f.id());
         double step=stride*.971+f.id();
+        if(f instanceof SunBearer g && verdict==2){
+            // Four footfalls follow the eased turn, even with zero ground velocity.
+            double turn=RoadSalute.turn(g.stop(t));
+            if(turn>0 && turn<1){
+                step=4*PI*turn+(g.lantern()?0:PI);
+                pace=max(pace,.72*min(1,min(turn,1-turn)*11));
+            }
+        }
         float lift=(float)(-1.03+.633*pace*abs(sin(step))+.157*breath-4.109*bow);
         if(f instanceof ButtonFolk g && g.dancer()>=0){
             var dance=new RibbonPose(g,t,near,null,-1);
-            return new LampHands(f,t,dance.beat,pace,dance.lift,yaw,size,duty,dance.swing,dance.bow,dance,false,0);
+            return new LampHands(f,t,dance.beat,pace,dance.lift,yaw,size,duty,dance.swing,dance.bow,dance,false,0,false);
         }
-        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow,null,rest,verdict);
+        return new LampHands(f,t,step,pace,lift,yaw,size,duty,breath,bow,null,rest,verdict,false);
     }
     Vector3f hand(int s){
         double flip=f.id()%3==1?-1:1;
@@ -150,7 +162,9 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         boolean lead=s==flip;
         if(f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
             f instanceof StreetCook || f instanceof CookHands.Diner){
-            var target=f instanceof SunBearer g?Standards.hand(this,g,s,lead):
+            var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
+                    (float)(lift+(lead?17.266+.831*breath:14.539+.339*breath)),lead?-6.352F:-3.385F):
+                f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
                 f instanceof StreetCook g?CookHands.hand(this,g,s,lead):
                 f instanceof CookHands.Diner g?CookHands.eat(this,g,s,lead):
@@ -344,6 +358,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             (float)(-.065-.327*bow+(player?.049:f.gesture()==CHOIR?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
     }
     Quaternionf gaze(){
+        if(portrait())return new Quaternionf().rotationYXZ(
+            (float)(.074*sin(t*.088+f.id())),(float)(.046*breath+.044*sin(.24*t)),(float)(.073*cos(t*.054)));
         boolean choir=f.gesture()==CHOIR;
         boolean player=f instanceof ButtonFolk a && a.musician();
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
@@ -375,6 +391,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof BenchWork g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
         if(f instanceof WardFolk w && w.talking(t))mouth=.096+.091*cos(t*.47+w.id());
         if(f instanceof ButtonFolk g && g.speaking(t))mouth=.148+.102*cos(t*.61);
+        if(portrait())mouth=.121+.073*sin(t*.674);
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));

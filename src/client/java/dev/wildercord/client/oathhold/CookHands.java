@@ -96,6 +96,7 @@ final class CookHands {
         d.pop();
         d.pop();
 
+        if(p.portrait())return;
         double prep=f.prepare(t)*w,wrap=f.finish(t)*w,offer=f.offer(t)*w;
         if(offer>.038){
             d.push(b.x,b.y+.622,b.z-.314).lean(-.059*sin(a1)).yaw(PI).scale(3.441*min(1,offer*1.455));

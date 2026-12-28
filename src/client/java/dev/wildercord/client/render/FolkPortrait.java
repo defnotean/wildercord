@@ -10,6 +10,7 @@ import dev.wildercord.folk.RoadHand;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.Procession;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.Maying;
 import dev.wildercord.world.sites.oathhold.Daybreak;
@@ -59,6 +60,7 @@ public final class FolkPortrait {
     private static final RenderStateDataKey<SparringView> MATCH=RenderStateDataKey.create(()->"wildercord:sparring");
     private static final RenderStateDataKey<Integer> HOOK=RenderStateDataKey.create(()->"wildercord:bobber");
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:resident");
+    private static final RenderStateDataKey<Procession> COSTUME=RenderStateDataKey.create(()->"wildercord:portrait_costume");
     private final Map<String,BedrockGeoRig> models=new HashMap<>();
     private final TravellerView partner=new TravellerView();
     private final Map<String,Identifier> skins=new HashMap<>();
@@ -175,6 +177,7 @@ public final class FolkPortrait {
                 // Look at the listener. No mast, stall or outstretched
                 // paddle in front of the face. Keep the actual outfit.
                 v.walkAnimationSpeed=0;
+                if(citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
                 v.setData(KEY,new Frame(snap.role,snap.dye,snap.scale,v.bodyRot,snap.age,
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
                 return;
@@ -448,7 +451,9 @@ public final class FolkPortrait {
             partner.drawRig(v,stack,collector,mesh,skin);
             return;
         }
-        var lamp=LampHands.read(v);
+        // The inventory assigns its camera-facing body angle after extraction.
+        var costume=v.getData(COSTUME);
+        var lamp=costume==null?LampHands.read(v):LampHands.portrait(costume,s.age,v.bodyRot,s.scale*v.scale);
         if(lamp!=null){
             lamp.submit(stack,collector,mesh,skin,s.palette,light,overlay,v.distanceToCameraSq);
             return;

@@ -5,7 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.wildercord.world.sites.oathhold.*;
+import dev.wildercord.world.sites.oathhold.RoadSalute;
+import dev.wildercord.world.sites.oathhold.SunBearer;
+import dev.wildercord.world.sites.oathhold.StreetCook;
+import dev.wildercord.world.sites.oathhold.Procession;
 import java.util.HashSet;
 
 class StandardsTest {
@@ -29,6 +32,58 @@ class StandardsTest {
         @Override public VertexConsumer setLineWidth(float n){return this;}
     }
 
+
+    @Test void aVisitorSeesTheCoatAndApronWithoutPropsInTheWay(){
+        var sink=new Count();
+        var d=new FairPaint(new PoseStack().last(),sink,true);
+        var origin=d.pos(1,2,3);
+        var coats=new HashSet<Long>();
+        var aprons=new HashSet<Long>();
+        for(int i=0;i<32+628;i++){
+            Procession role=i<32?SunBearer.get(i+1):StreetCook.get(i-31);
+            var face=LampHands.portrait(role,37,24,.96F);
+            assertTrue(face.portrait());
+            assertEquals(24,face.yaw());
+            assertEquals(0,face.speed());
+            assertNotEquals(face.joints().get("mouth"),LampHands.portrait(role,39,24,.96F).joints().get("mouth"));
+            sink.point=sink.pigment=sink.vertices=0;
+            face.draw(d,2,15728880);
+            assertEquals(origin,d.pos(1,2,3));
+            assertTrue(sink.vertices>128);
+            int count=sink.vertices;
+            if(role instanceof SunBearer f){
+                coats.add(sink.pigment);
+                var normal=LampHands.at(f,RoadSalute.pose(f,100,false),24,.96F,true,0,0);
+                assertFalse(normal.portrait());
+                sink.vertices=0;
+                normal.draw(d,2,15728880);
+                assertTrue(sink.vertices>count+300);
+            }else{
+                aprons.add(sink.pigment);
+                assertEquals(10*24,count);
+            }
+        }
+        assertEquals(32,coats.size());
+        assertEquals(16,aprons.size());
+    }
+
+    @Test void dancersTakeFourStepsDuringTheVisitorsTurn(){
+        for(var role:SunBearer.ALL){
+            int lifts=0;
+            boolean high=false;
+            for(int age=0;age<142;age++){
+                double t=RoadSalute.pose(role,age,true);
+                var turn=LampHands.at(role,t,0,1,true,0,0,false,2);
+                var still=LampHands.at(role,t,0,1,true,0,0,false,1);
+                assertEquals(0,still.speed());
+                if(age<=77 || age>=112)assertEquals(0,turn.speed());
+                boolean next=Math.abs(Math.sin(turn.stride()))*turn.speed()>.44;
+                if(!high && next)lifts++;
+                high=next;
+            }
+            assertEquals(4,lifts);
+        }
+    }
 
     @Test void articulatedStandardsStayOnTheSameHandThroughTheTurn(){
         var near=new Count();

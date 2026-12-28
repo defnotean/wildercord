@@ -40,6 +40,8 @@ public final class RoadSalute {
             actor.salute(p,now*2+(second?1:0));
         }
     }
+    /** Shared with the dancers' feet. Finish the turn before the silk drops. */
+    public static double turn(double age){return SunBearer.span(age,77,112,142,143);}
     static boolean play(OathholdCitizen actor,SunBearer f,float toward){
         long stamp=actor.chorusTime();
         double age=age(stamp,actor.level().getGameTime());
@@ -49,7 +51,7 @@ public final class RoadSalute {
         actor.setXxa(0);actor.setZza(0);
         actor.atLamp(true);
         double swing=f.lantern()?1:-1;
-        double flourish=second?360*SunBearer.span(age,77,112,142,143):0;
+        double flourish=second?360*turn(age):0;
         float look=(float)(toward+swing*(flourish+12*sin(age*.06)));
         float a=Mth.rotLerp(.411F,actor.getYRot(),look);
         actor.setYRot(a);actor.setYHeadRot(a);actor.setYBodyRot(a);
