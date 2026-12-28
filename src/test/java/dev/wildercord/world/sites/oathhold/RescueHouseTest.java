@@ -54,6 +54,15 @@ class RescueHouseTest {
         }
     }
 
+    @Test void aSpellDeadlineCannotOverwriteTheLastSuccessfulRescue(){
+        var save=new java.util.HashMap<String,Long>();
+        save.put(RESCUE_TIME,734L);
+        save.put("lifeline_rest",951L);
+        assertEquals(1783,waitFor(751,save.get(RESCUE_TIME)));
+        save.put(RESCUE_TIME,2600L);
+        assertEquals(951L,save.get("lifeline_rest"));
+    }
+
     @Test void countAirInSecondsAndRestInTicks(){
         assertEquals(0,waitFor(0,-1));
         assertEquals(1800,waitFor(500,500));

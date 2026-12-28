@@ -42,12 +42,15 @@ public final class Lifeline {
     private Lifeline(){}
     public static final BlockPos BOX=new BlockPos(924,2,165);
     private static final int ROD=8,REST=1800;
+    // "lifeline_rest" belongs to the older spell and stores a deadline.
+    // The fishing rod records a past game tick, in its own save slot.
+    static final String RESCUE_TIME="oathhold_last_rescue";
     private static final String[] PLACES={"Kitchen","Watch","Carpentry"};
     private static final class Data {
         static final AttachmentType<Integer> TALLY=AttachmentRegistry.create(Wildercord.id("three_throws"),
             b->b.persistent(Codec.intRange(0,15)).copyOnDeath()
               .syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.targetOnly()));
-        static final AttachmentType<Long> LAST=AttachmentRegistry.create(Wildercord.id("lifeline_rest"),
+        static final AttachmentType<Long> LAST=AttachmentRegistry.create(Wildercord.id(RESCUE_TIME),
             b->b.persistent(Codec.LONG).copyOnDeath());
         static final AttachmentType<Long> HAUL=AttachmentRegistry.create(Wildercord.id("last_throw"),
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.targetOnly()));
@@ -56,6 +59,7 @@ public final class Lifeline {
     }
     private record Catch(int id,int station,long when){}
     public static int record(Player p){return p.getAttachedOrElse(Data.TALLY,0);}
+    public static long lastRescue(Player p){return p.getAttachedOrElse(Data.LAST,-1L);}
     public static long haul(Player p){return p.getAttachedOrElse(Data.HAUL,-512L);}
     public static boolean qualified(int bits){return (bits&7)==7;}
     public static int station(int i){return 153+18*i;}
@@ -103,7 +107,7 @@ public final class Lifeline {
     public static int guide(ServerPlayer p){
         int n=record(p),i=next(n);
         if(i<0){
-            int ticks=waitFor(p.level().getGameTime(),p.getAttachedOrElse(Data.LAST,-1L));
+            int ticks=waitFor(p.level().getGameTime(),lastRescue(p));
             say(p,"Lifeline   ·   Cast into water and crouch as you reel. Swimmers near the hook get air. "+
                 (ticks==0?"Ready.":"Ready in "+((ticks+19)/20)+" seconds."));
         }else{
@@ -187,7 +191,7 @@ public final class Lifeline {
     }
     private static void share(ServerPlayer p,FishingHook hook,long now){
         var level=p.level();
-        int left=waitFor(now,p.getAttachedOrElse(Data.LAST,-1L));
+        int left=waitFor(now,lastRescue(p));
         if(left>0){
             p.sendOverlayMessage(Component.literal("Lifeline   ·   "+((left+19)/20)+" seconds"));
             return;

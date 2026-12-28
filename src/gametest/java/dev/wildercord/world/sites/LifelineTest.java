@@ -24,6 +24,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import static dev.wildercord.world.sites.OathholdMegacityTest.*;
+import dev.wildercord.cast.LessonPackState;
+import dev.wildercord.spell.LessonPackRules;
 import static dev.wildercord.world.sites.oathhold.Lifeline.*;
 import static net.minecraft.world.level.block.Blocks.*;
 
@@ -37,6 +39,12 @@ public final class LifelineTest implements FabricClientGameTest {
     private ServerPlayer player;
     private BlockPos city;
     private UUID keeper;
+    private long rescueTick,spellDeadline;
+    private void clocks(ServerPlayer p){
+        check(Lifeline.lastRescue(p)==rescueTick,"rescue time lost");
+        check(p.getAttachedOrElse(LessonPackState.rest(LessonPackRules.Lesson.LIFELINE),0L)==spellDeadline,
+            "spell deadline lost");
+    }
     private final Map<Integer,Vec3> last=new HashMap<>();
     private final Set<Integer> walking=new HashSet<>();
     private static void check(boolean ok,String reason){if(!ok)throw new AssertionError(reason);}
@@ -224,6 +232,11 @@ public final class LifelineTest implements FabricClientGameTest {
         });
         reel(true,15);
         run(()->{
+            rescueTick=Lifeline.lastRescue(player);
+            check(rescueTick>0 && rescueTick<=player.level().getGameTime(),"rescue timer");
+            spellDeadline=player.level().getGameTime()+200;
+            player.setAttached(LessonPackState.rest(LessonPackRules.Lesson.LIFELINE),spellDeadline);
+            clocks(player);
             var effect=dogs[0].getEffect(MobEffects.WATER_BREATHING);
             check(effect!=null && effect.getDuration()>397 && effect.getDuration()<=500,"near swimmer");
             check(dogs[0].getAirSupply()==dogs[0].getMaxAirSupply(),"breath");
@@ -286,6 +299,8 @@ public final class LifelineTest implements FabricClientGameTest {
             w.getServer().runOnServer(s->{
                 var p=s.getPlayerList().getPlayers().getFirst();
                 var f=(OathholdCitizen)s.overworld().getEntity(keeper);
+                clocks(p);
+                System.out.println("LIFELINE separate hook time "+rescueTick+" and spell deadline "+spellDeadline);
                 check(f.bellCrew()!=null && f.bellCrew().name().equals("Wren Stock"),"Wren on reload");
                 check(Lifeline.record(p)==15 && p.getInventory().countItem(Items.FISHING_ROD)==1,"gear on reload");
                 System.out.println("LIFELINE retained three marks, one loan and the same crew chief on reload");
