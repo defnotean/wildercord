@@ -13,6 +13,11 @@ final class FairPaint {
     private final PoseStack.Pose pose;
     private final VertexConsumer ink;
     private final boolean cull;
+    private boolean preserveFace;
+    // Reversing one axis reverses triangle winding. On painted relief,
+    // the game's two-sided lighting would darken the reflected half.
+    void preserveFaces(){preserveFace=true;}
+    private boolean reversed(){return preserveFace && mat.determinant3x3()<0;}
     private int light=LightCoordsUtil.FULL_BRIGHT;
     private final Matrix4fStack mat=new Matrix4fStack(20);
     private final Vector3f[] corners=new Vector3f[8];
@@ -90,6 +95,7 @@ final class FairPaint {
     }
 
     private void quad(int a,int b,int c,int d,int color){
+        if(reversed()){int old=a;a=c;c=old;}
         point(corners[a],color);point(corners[b],color);
         point(corners[c],color);point(corners[d],color);
     }
@@ -105,6 +111,7 @@ final class FairPaint {
     }
 
     void panel(Vector3f a,Vector3f b,Vector3f c,Vector3f d,int color){
+        if(reversed()){var old=a;a=c;c=old;}
         point(a,color);point(b,color);point(c,color);point(d,color);
     }
 

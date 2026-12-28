@@ -12,8 +12,14 @@ class PaintedSwallowsTest {
     private static class Count implements VertexConsumer {
         int vertices;
         long point,pigment;
+        double startX,midX,startY,midY,winding;
         @Override public VertexConsumer addVertex(float x,float y,float z){
             if(!Float.isFinite(x+y+z))fail("non-finite detail");
+            switch(vertices%4){
+                case 0 -> {startX=x;startY=y;}
+                case 1 -> {midX=x;midY=y;}
+                case 2 -> winding+=(midX-startX)*(y-startY)-(midY-startY)*(x-startX);
+            }
             vertices++;
             point=31*point+Float.floatToIntBits(x)+43*Float.floatToIntBits(y)+97*Float.floatToIntBits(z);
             return this;
@@ -28,6 +34,30 @@ class PaintedSwallowsTest {
         @Override public VertexConsumer setLineWidth(float n){return this;}
     }
 
+
+    @Test void bothWingsShowTheirEnamelSideToTheLight(){
+        var n=new Count();
+        // Fine gold threads cross in view space. Draw both sides of
+        // each thread to cancel their contribution to the signed area.
+        var d=new FairPaint(new PoseStack().last(),n,true);
+        d.preserveFaces();
+        double area=0;
+        for(int sign:new int[]{1,-1}){
+            n.winding=0;
+            d.push(0,0,0).scale(sign,1,1);
+            d.panel(d.pos(0,0,0),d.pos(2,0,0),d.pos(2,2,0),d.pos(0,2,0),0xffffff);
+            assertEquals(4,n.winding,1.e-6);
+            d.push(0,0,0).scale(-1,1,1);
+            d.panel(d.pos(0,0,0),d.pos(2,0,0),d.pos(2,2,0),d.pos(0,2,0),0xffffff);
+            assertEquals(8,n.winding,1.e-6);
+            d.pop();
+            SwallowCarving.courier(d,true);
+            SwallowCarving.breakers(d,true);
+            d.pop();
+            if(sign>0)area=n.winding;
+            else assertEquals(area,n.winding,2.e-4);
+        }
+    }
 
     @Test void sixteenIndependentLightsEvenWhenTheBirdsAreFarAway(){
         assertEquals(0,PaintedSwallows.lamps(SecondHelping.EMPTY));

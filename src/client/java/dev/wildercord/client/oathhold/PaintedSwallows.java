@@ -62,6 +62,7 @@ final class PaintedSwallows {
     }
 
     static void draw(FairPaint d,int lit,double time,boolean dark,boolean fine,boolean rails){
+        d.preserveFaces();
         d.stallLight(dark);
         // Vary the glaze gently between neighbouring half-block tiles.
         for(int j=-13;j<=13;j++){
@@ -103,11 +104,11 @@ final class PaintedSwallows {
             for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++){
                 double r=hypot(i,j)/4.6;
                 if(r>.938)continue;
-                double h=.494-.18*r*r;
+                double h=.544-.18*r*r;
                 int c=brighten(0xffa011,(int)(66*(1-r)+19*(j+4)));
                 d.box(i*.412,j*.412,h,.403,.403,.064,c);
             }
-            glint(d,.79,.62,.574,.126+.092*(1+cos(time*.072)),LIGHT);
+            glint(d,.79,.62,.601,.126+.092*(1+cos(time*.072)),LIGHT);
         }
         d.pop();
         d.stallLight(dark);

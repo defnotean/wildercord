@@ -181,9 +181,11 @@ public final class GateWalkTest extends FleetWalk {
                 look("mosaic",0,8,-4,0,22,-20);
                 look("sun",1,18,-9,0,22,-20);
                 look("feather",10,18,-15,6,22,-20);
-                look("lantern",-8,11,-9,2,23,-20);
+                look("lantern",-5,15,-9,2,23,-20);
+                look("landing",0,19,-8,0,22,-20);
                 time(18010);
                 look("silver",0,13,-8,0,22,-20);
+                look("starlight",0,19,-8,0,22,-20);
                 time(2370);
                 look("rise",3,20,-17,1,11,16);
             }
