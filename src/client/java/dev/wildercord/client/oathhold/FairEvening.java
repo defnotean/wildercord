@@ -19,6 +19,7 @@ public final class FairEvening {
         var mc=Minecraft.getInstance();
         var level=mc.level;
         if(level==null || mc.player==null)return;
+        GuestShadow.follow(context,mc,MAT);
         PocketPlayer.submit(context,mc,MAT);
         BasketCat.pack(context,mc,MAT);
         ShoulderDragon.submit(context,mc,MAT);

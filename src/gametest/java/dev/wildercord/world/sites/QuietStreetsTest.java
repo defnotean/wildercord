@@ -27,6 +27,10 @@ public final class QuietStreetsTest extends CrewWalkTest {
         view("top",x+6.375,y+49.5,z-9.41,x+.5,y,z+.5);
         loaded(x,y-1,z);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,264);
+        if(name.equals("northwall")){
+            var at=new BlockPos(-54,170,-37);
+            client.waitFor(mc->mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,at)>=6,227);
+        }
         server(()->{
             sight(name,x-10*dx,a,z-10*dz);
             sight(name,x+10*dx,b,z+10*dz);
@@ -43,11 +47,11 @@ public final class QuietStreetsTest extends CrewWalkTest {
     }
 
     @Override protected void record(){
+        lane("northwall",-52,1,-37,0,1,1,1);
         lane("seats",479,1,-255,1,1,1,-1);
         lane("ribbons",33,1,337,0,1,1,1);
         lane("iron",-237,1,-261,0,1,1,-1);
         lane("beams",152,1,128,0,1,1,-1);
-        lane("northwall",-52,1,-37,0,1,1,1);
         lane("lean",-157,1,160,0,1,1,1);
         lane("corner",513,2,-33,0,2,2,1);
         lane("palms",580,1,-479,0,1,1,1);

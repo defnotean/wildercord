@@ -14,14 +14,14 @@ final class WillowScreen {
     private static final int INK=0x271635,SHADE=0x533054,PLUM=0x321636,
         WINE=0x711332,RED=0xc92530,CINNABAR=0xf74028,RAIL=0x411526,
         INDIGO=0x392362,MULBERRY=0x754579,SILK=0xffe4a5;
-    private static void slip(FairPaint d,int c,double z,double x,double y,double w,double h,double a){
+    static void slip(FairPaint d,int c,double z,double x,double y,double w,double h,double a){
         d.push(x,y,z).lean(a).tip(PI/2);
         d.patch(0,0,0,w,h,c);d.pop();
     }
-    private static void cut(FairPaint d,int c,double z,double x,double y,double u,double v,double w,double h,double i,double j){
+    static void cut(FairPaint d,int c,double z,double x,double y,double u,double v,double w,double h,double i,double j){
         d.panel(d.pos(x,y,z),d.pos(u,v,z),d.pos(w,h,z),d.pos(i,j,z),c);
     }
-    private static void disc(FairPaint d,int c,double x,double y,double z,double r,int n){
+    static void disc(FairPaint d,int c,double x,double y,double z,double r,int n){
         var base=d.pos(x,y,z);var edge=d.pos(x+r,y,z);
         for(int i=1;i<=n;i++){
             var next=d.pos(x+r*cos(2*PI*i/n),y+r*sin(2*PI*i/n),z);
@@ -31,6 +31,9 @@ final class WillowScreen {
     }
 
     static void show(FairPaint d,int scene,double t,int k){
+        show(d,scene,t,k,null);
+    }
+    static void show(FairPaint d,int scene,double t,int k,GuestShadow.Pose guest){
         glow(d);
         d.push(0,3.382,-1.448);
         d.box(0,0,0,6.87,4.426,.119,RAIL);
@@ -40,8 +43,11 @@ final class WillowScreen {
             slip(d,tone(SILK,239+(int)(16*sin(y*.821))),.069,0,y-1.915,6.261,3.851/n,0);
         }
         double phase=t*.02617994;
-        disc(d,0xffb252,1.693,1.02+.12*sin(phase),.08,.622,18);
-        disc(d,0xfffbce,1.693,1.02+.12*sin(phase),.084,.553,22);
+        double reach=guest!=null && scene==1?guest.raised():0;
+        double moon=reach==0?1.693:1.693+reach*(GuestShadow.bodyX(guest,scene)-.311-1.693);
+        double sky=1.02+.12*sin(phase)-.073*reach;
+        disc(d,0xffb252,moon,sky,.08,.622-.183*reach,18);
+        disc(d,0xfffbce,moon,sky,.084,.553-.183*reach,22);
         if(k>0){
             // Clouds drawn in two cuts. A slight double border shows
             // which way the wind blows even in still pictures.
@@ -66,10 +72,17 @@ final class WillowScreen {
             disc(d,CANDLE,1.318,.136,.122,.139,10);
             slip(d,PLUM,.122,1.318,.35,.018,.372,0);
         }
-        d.push((scene==3?-.728:scene==2?.42:-.154)+.456*a,-.882+roll,.128)
-            .lean(.034*cos(phase*3+1));
-        boat(d,phase,scene);
+        double ferry=(scene==3?-.728:scene==2?.42:-.154)+.456*a;
+        if(guest!=null)ferry=switch(scene){
+            case 0,1->-1.148+.198*a;
+            case 2->-1.64+1.51*guest.tow();
+            default->-.891+.139*a;
+        };
+        d.push(ferry,-.882+roll,.128).lean(.034*cos(phase*3+1));
+        if(guest!=null)d.scale(.794,.942,.472);
+        boat(d,phase,scene,guest);
         d.pop();
+        if(guest!=null)GuestShadow.draw(d,scene,t,guest,ferry);
         waves(d,phase,-1.214,1,INDIGO,k);
         frame(d,t,k);
         d.pop();
@@ -103,7 +116,7 @@ final class WillowScreen {
             }
         }
     }
-    private static void boat(FairPaint d,double phase,int scene){
+    private static void boat(FairPaint d,double phase,int scene,GuestShadow.Pose guest){
         cut(d,INK,0,-1.141,-.321,1.041,-.321,1.551,.082,-1.46,.082);
         slip(d,INK,.008,.661,.445,.076,.758,0);
         slip(d,INK,.008,1.148,.445,.076,.758,0);
@@ -112,14 +125,23 @@ final class WillowScreen {
         slip(d,SHADE,.02,.74,.713,1.377,.058,0);
         // Shifting one's weight past the planted end of the pole.
         double lean=sin(phase*2);
-        for(int i=0;i<2;i++)slip(d,INK,.019,-.701+.342*i,.255,.112,.591,i==0?-.08:.428);
-        d.push(-.676,.42,0).lean(-.193+.179*lean);
+        boolean dance=guest!=null && guest.dance();
+        double step=dance?guest.stride():0;
+        double dip=guest!=null && (guest.hat() || scene==0)?guest.bow():0;
+        for(int i=0;i<2;i++)slip(d,INK,.019,-.701+.342*i,.255+(i==0?.142:-.139)*step,
+            .112,.591,(i==0?-.08:.428)+.53*step);
+        d.push(-.676,.42+.097*abs(step),0).lean(-.193+.179*lean-.446*dip-.357*step);
         slip(d,INK,.019,0,.213,.323,.607,0);
         disc(d,INK,0,.739,.028,.208,9);
-        cut(d,INK,.031,-.513,.803,.486,.803,.048,1.1,-.067,1.1);
-        slip(d,INK,.036,.231,.311,.551,.133,.175*lean);
-        slip(d,INK,.039,-.178,.237,.13,.451,-.532);
+        if(guest==null || !guest.hat()){
+            d.push(0,.803+.19*dip,0).lean(.319*dip);
+            cut(d,INK,.031,-.513,0,.486,0,.048,.297,-.067,.297);
+            d.pop();
+        }
+        slip(d,INK,.036,.231,dance?.528:.311,.551,.133,dance?.829+.181*step:.175*lean);
+        slip(d,INK,.039,-.178,dance?.553:.237,.13,.451,dance?.619+.281*step:-.532);
         d.pop();
+        if(guest!=null && guest.ending())return;
         double angle=scene==2?.016:.682+.393*lean;
         slip(d,INK,.045,-.236,.534,.055,scene==2?2.136:2.305,-angle);
     }

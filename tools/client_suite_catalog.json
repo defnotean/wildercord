@@ -1451,6 +1451,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LanternTroupeTest"]
   },
+  "fifth-shadow": {
+    "description": "Join the shadow theatre in survival, dance with Noll and bring home a jade night light.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FifthShadowTest"]
+  },
+  "lost-hat": {
+    "description": "Ask the drummer for a part, return the hat, and keep the other ending and its carp after restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LostHatTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

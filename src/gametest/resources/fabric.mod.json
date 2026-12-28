@@ -209,6 +209,8 @@
       "dev.wildercord.world.sites.QuietStreetsTest",
       "dev.wildercord.world.sites.SilkRiverWalkTest",
       "dev.wildercord.world.sites.LanternTroupeTest",
+      "dev.wildercord.world.sites.FifthShadowTest",
+      "dev.wildercord.world.sites.LostHatTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

@@ -85,6 +85,36 @@ public record WillowVoices(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public Component place(){return Component.literal("Silk River   ·   "+actor.underCarp().part().title);}
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
     @Override public Page page(int n,VisitorBook b){return scene(actor.underCarp(),n,b);}
+    @Override public Page page(ServerPlayer p,int n,VisitorBook b){
+        var f=actor.underCarp();
+        var part=Understudy.role(p);
+        if(n==4){
+            if(!Understudy.speak(p,actor))return next("We need a clear stage for the next verse.",0);
+            return next(line(f,part),b.find(key()));
+        }
+        var page=scene(f,n,b);
+        if(n!=0)return page;
+        var choices=new ArrayList<>(page.menu());
+        choices.add(ask(part.earned()?"How's our little fish?":part==FifthShadow.STREET?
+            "Can I join the play?":part.returns() && f.id()<=2?
+            (part.dance()?"One more turn?":"Did the hat fit?"):"What's my next cue?",4));
+        return new Page(page.words(),choices,page.remember());
+    }
+    static String line(WillowFolk f,FifthShadow part){
+        if(part.returns() && f.id()<=2){
+            boolean noll=f.id()==2;
+            if(part.dance())return noll?
+                "My knees will have words with me tomorrow. Here, fold this for the walk back. In your other hand she'll show you the way in the dark.":
+                "Last time I saw Dad dance he had me on his feet. Take a sheet from the wings. Hold it in your other hand after dark and see who comes.";
+            return noll?
+                "Fits like the first one. Let me cut you a little fish. Hold the paper in your other hand in the dark. Follow her up, like I did.":
+                "He's taken it home to show Mum. Take the offcut. Put this paper in your other hand in the dark and she'll find you.";
+        }
+        if(part.earned())return (part.dance()?
+            (f.id()==1?"Dad's":f.id()==2?"I've":"Noll's")+" put a new step in. ":"The hat's got its own box now. ")+part.hint();
+        if(part==FifthShadow.STREET)return "We need a passenger. Leave your sword sheathed. "+FifthShadow.BOW.hint();
+        return part.hint();
+    }
     public static String call(WillowFolk f,double t){
         var line=LINES[f.id()-1];
         return ((long)Math.floor(f.beats(t)/240)&1)==0?line.a:line.b;

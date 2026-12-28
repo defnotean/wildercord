@@ -28,6 +28,7 @@ final class LanternStreet {
         var eye=camera.pos;
         if(abs(eye.z-home.getZ()-Z)>54 || eye.x<home.getX()+WEST-54 || eye.x>home.getX()+WEST+3*PITCH+54)return;
         var level=mc.level;
+        var role=dev.wildercord.world.sites.oathhold.Understudy.role(mc.player);
         double t=level.getGameTime()-1+(double)mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         for(int i=0;i<COUNT;i++){
             var at=home.offset(WEST+i*PITCH,0,Z);
@@ -45,10 +46,14 @@ final class LanternStreet {
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
             int scene=i,k=dist<13*13?2:dist<25*25?1:0;
+            var guest=k==0?null:GuestShadow.pose(mc,scene,role,x,y,z,
+                mc.getDeltaTracker().getGameTimeDeltaPartialTick(false),t);
+            boolean cue=role.stage() && role.screen()==scene && !mc.player.isSpectator();
             ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(mat),(pose,ink)->{
                 var d=new FairPaint(pose,ink,true);
                 d.preserveFaces();
-                show(d,scene,t,k);
+                show(d,scene,t,k,guest);
+                if(cue && k>0)GuestShadow.cue(d,scene,t,guest);
                 if(trading){
                     d.push(shop(scene)-WEST-PITCH*scene,0,2.5).yaw(PI);
                     PaperGoods.show(d,scene,t,k);
@@ -59,9 +64,12 @@ final class LanternStreet {
         }
     }
     static void show(FairPaint d,int scene,double t,int k){
+        show(d,scene,t,k,null);
+    }
+    static void show(FairPaint d,int scene,double t,int k,GuestShadow.Pose guest){
         glow(d);
         double phase=t+scene*67;
-        WillowScreen.show(d,scene,phase,k);
+        WillowScreen.show(d,scene,phase,k,guest);
         if(k>0)tiles(d,scene);
         double y=5.421-.203*(scene%2)+.043*sin(.039*phase);
         double sway=sin(phase*.036)*.058;

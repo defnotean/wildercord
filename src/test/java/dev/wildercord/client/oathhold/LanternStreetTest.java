@@ -70,6 +70,27 @@ class LanternStreetTest {
             }
         }
     }
+    @Test void twoDifferentLastVersesAndOneMarkPerAct(){
+        var ink=new Count();
+        var d=new FairPaint(new PoseStack().last(),ink,true);
+        d.preserveFaces();
+        var at=d.pos(1,2,3);
+        var shapes=new HashSet<Long>();
+        ink.minY=Double.POSITIVE_INFINITY;
+        for(int i=0;i<4;i++)for(int j=0;j<5;j++)for(int t=0;t<143;t+=8){
+            ink.point=0;ink.vertices=0;
+            double step=Math.sin(t*.114);
+            var guest=new GuestShadow.Pose(3.115*step,j==0?1.25:0,j==1?.81:0,
+                j==2?step:0,j==2?1-step:0,j==3,j==4);
+            LanternStreet.show(d,i,t,2,guest);
+            GuestShadow.cue(d,i,t,guest);
+            assertTrue(ink.vertices<35100,ink.vertices+" "+i);
+            assertEquals(at,d.pos(1,2,3));
+            if(i==3)assertTrue(shapes.add(ink.point),"verse "+j+" frame "+t);
+        }
+        assertTrue(ink.minY>=1 && ink.maxY<8.28);
+        assertTrue(ink.minZ> -1.821 && ink.maxZ<2.483 && ink.maxX<=6.501);
+    }
     @Test void fourShowsWithAnOpenStreetBelow(){
         for(int k=0;k<=2;k++){
             var colors=new HashSet<Long>();

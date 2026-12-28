@@ -210,6 +210,7 @@ public final class OathholdLaw {
         SixPrints.init();
         FerryKnot.init();
         RopeDogs.init();
+        Understudy.init();
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();
