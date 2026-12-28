@@ -21,7 +21,7 @@ final class FogLoom {
     }
     static CivicPlan plan(int s){return s<0?Plans.NORTH:Plans.SOUTH;}
     static void place(OathholdCanvas c){
-        for(int s:SIDES)if(c.intersects(946,s*256-36,954,s*256+36))plan(s).place(c);
+        for(int s:SIDES)if(c.intersects(946,s*220-71,954,s*220+71))plan(s).place(c);
     }
     private record Port(Block roof,Block edge,Block flag,Block silk,Block glass,Block lantern,Block eaves){
         boolean cold(){return roof==TEAL;}
@@ -29,6 +29,7 @@ final class FogLoom {
     private static void draw(Stonework w,int s){
         var f=s<0?new Port(TEAL,MINT,INDIGO,CONCRETE.cyan(),WATERGLASS,SEA_LANTERN,DARK_PRISMARINE_STAIRS):
             new Port(COPPER,COPPER_ROSE,DYED_TERRACOTTA.red(),DYED_TERRACOTTA.orange(),FIREGLASS,LIT,BRICK_STAIRS);
+        TideGlass.draw(w,s);
         for(int a=HEAD-3;a<=END+4;a++){
             if(a>=231 && a<=249)continue;
             w.put(947,0,a*s,(a&3)==0?f.edge:MID);

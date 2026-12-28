@@ -76,6 +76,7 @@ public final class FairEvening {
         ShopSigns.submit(context,mc,home,MAT);
         DryingLines.submit(context,mc,home,MAT);
         FogFlight.submit(context,mc,home,MAT);
+        HighWaterMarks.submit(context,mc,home,MAT);
         GardenView.submit(context,mc,home,MAT);
         LoftLights.submit(context,mc,home,MAT);
         RiverWatch.submit(context,mc,home,MAT);

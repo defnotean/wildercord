@@ -78,8 +78,9 @@ public final class ReturnCord {
             }
             return true;
         }
-        boolean breathe(int air){
-            if(spent || air>=100 || knots.size()<2 || high-knots.size()<4)return false;
+        boolean breathe(int air){return breathe(air,0);}
+        boolean breathe(int air,int gift){
+            if(spent || air>=100 || knots.size()<2 || high-knots.size()<(gift==1?2:4))return false;
             spent=true;
             return true;
         }
@@ -87,6 +88,15 @@ public final class ReturnCord {
             int n=knots.size();
             if(n<2)return null;
             return new Light(knots.subList(Math.max(0,n-SHOW),n),!cut && n<=SHOW);
+        }
+    }
+    static void share(ServerPlayer p){
+        for(var friend:p.level().players()){
+            if(friend==p || !friend.isAlive() || friend.isSpectator() || friend.isCreative() ||
+               !friend.isUnderWater() || friend.distanceToSqr(p)>36 || !p.hasLineOfSight(friend))continue;
+            if(friend.getAirSupply()>=friend.getMaxAirSupply())continue;
+            friend.setAirSupply(Math.min(friend.getMaxAirSupply(),friend.getAirSupply()+120));
+            friend.sendOverlayMessage(Component.literal("A breath from "+p.getName().getString()+"’s ferry"));
         }
     }
     private static void check(ServerPlayer p){
@@ -114,10 +124,13 @@ public final class ReturnCord {
             if(view!=null)p.setAttached(Data.TURN,view);
             else if(see(p)!=null)p.removeAttached(Data.TURN);
         }
-        if(KnotBook.both(n) && path.breathe(p.getAirSupply())){
+        if(!KnotBook.both(n))return;
+        int gift=BlankFare.sign(BlankFare.read(p));
+        if(path.breathe(p.getAirSupply(),gift)){
             p.setAirSupply(Math.min(p.getMaxAirSupply(),p.getAirSupply()+120));
             l.playSound(null,p.blockPosition(),SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE,SoundSource.PLAYERS,.72F,1.24F);
             p.sendOverlayMessage(Component.literal("A breath for the journey home"));
+            if(gift==2)share(p);
         }
     }
 }

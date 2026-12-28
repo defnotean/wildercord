@@ -59,12 +59,12 @@ public final class RopewalkTest extends CrewWalkTest {
     }
     private void banks(int s){
         String label=s>0?"amber":"blue";
-        street(label,865,s*243-74,964,s*243+74,true);
+        street(label,865,s*231-85,964,s*231+85,true);
         time(2347);
         view("road",944,2.62,s*226,964,3.02,s*226);
         loaded(949,1,s*226);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,228);
-        view("tower",932,7.58,s*211,950,6.838,s*229);
+        view("tower",942,6.9,s*217,952,6.838,s*222);
         view("wall",945,4.54,s*225,949,4.541,s*265);
         view("plan",943,36,s*261,948,0,s*256);
         server(()->{
@@ -80,6 +80,10 @@ public final class RopewalkTest extends CrewWalkTest {
                 check(a.getName().getString().contains(f.name()) && mark.equals(a.workplace()),f.name());
                 cast[f.id()-1]=a.getUUID();
             }
+            if(s>0){
+                plate(14,true);
+                check(BlankFare.sign(BlankFare.read(user()))==0,"painting without consent");
+            }
             wheel(s,3,false);
             check(!KnotBook.raised(KnotBook.read(user()),s),"no early launch");
             System.out.println("FOG "+label+" 12 riggers, wheel locked");
@@ -89,7 +93,7 @@ public final class RopewalkTest extends CrewWalkTest {
         for(int i=0;i<3;i++){
             int j=i;
             int z=(254+i*12)*s;
-            view("before_"+i,945.9,2.824,z+1.141,950,3.014,z);
+            view("before_"+i,946.288,3.696,z+.231,950,3.014,z);
             server(()->{
                 int t=KnotBook.target(s,j);
                 if(t==3)wheel(s,j,true);
@@ -97,7 +101,7 @@ public final class RopewalkTest extends CrewWalkTest {
                 check(KnotBook.match(KnotBook.read(user()),s,j),"knot "+s+" "+j);
             });
             client.waitFor(mc->KnotBook.match(KnotBook.read(mc.player),s,j),90);
-            view("lit_"+i,946.665,2.906,z-.814,950,3,z);
+            view("lit_"+i,946.665,3.165,z+.24,950,2.97,z);
         }
         view("weights",944.79,3.615,s*283,950,4.26,s*286);
         listen(s>0?24:8,"ferry_"+label,0);
@@ -113,6 +117,73 @@ public final class RopewalkTest extends CrewWalkTest {
         time(17940);
         view("amberlight",945,3.67,s*243,951,3.754,s*269);
         view("winch",943.033,4.042,s*221.645,949.619,4.86,s*226);
+    }
+    private void plate(int i,boolean crouch){
+        var p=user();
+        var at=CITY.offset(BlankFare.plaque(i));
+        check(level.getBlockState(at).is(Blocks.CHISELED_TUFF),"no sill "+i);
+        p.setGameMode(GameType.SURVIVAL);
+        p.teleportTo(level,at.getX()-2.382,at.getY(),at.getZ()+.5,Set.of(),-90,21,false);
+        p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);
+        p.getInventory().setSelectedSlot(8);
+        var bag=p.getInventory();
+        if(!bag.getItem(8).isEmpty()){
+            int j=9;
+            while(j<36 && !bag.getItem(j).isEmpty())j++;
+            check(j<36,"hands full");
+            bag.setItem(j,bag.removeItem(8,bag.getItem(8).getCount()));
+        }
+        p.setShiftKeyDown(crouch);
+        try{check(use(p,at,Direction.WEST).consumesAction(),"ignored glass "+i);}
+        finally{p.setShiftKeyDown(false);}
+        p.setGameMode(GameType.SPECTATOR);
+    }
+    private void gallery(int side){
+        String code=side<0?"north_":"south_";
+        time(side<0?3619:17227);
+        view(code+"row",948.806,3.134,side*218,952,4,side*191);
+        loaded(953,1,side*215);
+        view(code+"crown",943.2,6.9,side*209,953,8.641,side*216);
+        int start=side<0?1:8;
+        view(code+"glass",948.935,4.765,side*157,953,5,side*155);
+        var f=ShoreFolk.get(start);
+        meet(f.name(),code+"hello",a->a.glass()==f);
+        pick(0);picture(code+"tale");leave();
+        server(()->{
+            check(BlankFare.lit(BlankFare.read(user()),start),"missing testimony "+start);
+            for(int i=start;i<start+7;i++){
+                var w=ShoreFolk.get(i);
+                var zone=new AABB(CITY.offset(BlankFare.plaque(i))).inflate(10,4,10);
+                check(level.getEntitiesOfClass(OathholdCitizen.class,zone,c->c.glass()==w).size()==1,"visitor "+i);
+                if(i<14){
+                    plate(i,false);
+                    check(BlankFare.lit(BlankFare.read(user()),i),"unlit "+i);
+                }
+            }
+        });
+        for(int i=start;i<start+7;i++){
+            int z=BlankFare.plaque(i).getZ();
+            view("portrait"+i,948.814,4.701,z+.663,953,5.182,z);
+        }
+        if(side>0){
+            server(()->{
+                check(BlankFare.count(BlankFare.read(user()))==13 && user().totalExperience==xp+480,"fare roll");
+                plate(14,false);
+                check(BlankFare.sign(BlankFare.read(user()))==1,"no oar "+BlankFare.read(user()));
+            });
+            client.waitFor(mc->BlankFare.sign(BlankFare.read(mc.player))==1,100);
+            view("oar",948.41,4.157,214,953,5.12,215);
+            server(()->{
+                plate(14,true);
+                plate(14,true);
+                check(BlankFare.sign(BlankFare.read(user()))==2 && user().totalExperience==xp+620,"repeated boat");
+            });
+            client.waitFor(mc->BlankFare.sign(BlankFare.read(mc.player))==2,100);
+            view("ferry",946.882,3.917,218,953,5,215);
+            view("mother",945.141,2.579,285,949,2.51,286);
+            loaded(950,1,286);
+            listen(24,"kept",0);
+        }
     }
     private void film(){
         time(3260);
@@ -168,6 +239,7 @@ public final class RopewalkTest extends CrewWalkTest {
         });
         client.waitTicks(5);
     }
+    private net.minecraft.server.level.ServerPlayer second;
     private void dive(){
         time(5204);
         view("basin",903,3.52,-204,903,1.481,-188);
@@ -183,12 +255,21 @@ public final class RopewalkTest extends CrewWalkTest {
             check(user().isUnderWater(),"dry");
             var v=ReturnCord.see(user());
             check(v!=null && v.turns().size()>=14,"home turns");
+            second=HarbourGuest.visit(level,"Clement",user().position().add(-2.832,0,-3.79));
+            // No network client is attached to the second inventory.
+            // Run its own fluid update before trying the recovery.
+            second.doTick();second.doTick();
+            check(second.isUnderWater(),"guest above water "+second.position());
+            second.setAirSupply(50);
             user().setAirSupply(91);
             System.out.println("FOG dive "+water+" turn "+v.turns().size());
         });
         for(int z=6;z>=2;z--)swim(8,-4,z,180);
         server(()->{
             check(user().getAirSupply()>134,"missed the breath "+user().getAirSupply());
+            check(second.getAirSupply()>112,"guest did not share a breath "+second.getAirSupply());
+            System.out.println("FOG two swimmers "+user().getAirSupply()+" and "+second.getAirSupply());
+            second.discard();
             user().setAirSupply(92);
         });
         swim(8,-4,1,90);
@@ -205,6 +286,11 @@ public final class RopewalkTest extends CrewWalkTest {
     @Override protected void record(){
         banks(1);
         banks(-1);
+        gallery(-1);
+        gallery(1);
+        time(5210);
+        view("from_gallery",944,3.631,-227,949,4.671,-225);
+        loaded(949,1,-226);
         film();
         dive();
     }
@@ -215,7 +301,8 @@ public final class RopewalkTest extends CrewWalkTest {
             host.runOnServer(s->level=s.overworld());
             host.waitFor(s->body(1)!=null,418);
             host.runOnServer(s->{
-                check(tally()==9 && user().totalExperience==xp+300 && body(1).rig()==FogHand.get(1),"ropewalk restart");
+                check(tally()==9 && user().totalExperience==xp+620 && body(1).rig()==FogHand.get(1),"ropewalk restart");
+                check(BlankFare.count(BlankFare.read(user()))==13 && BlankFare.sign(BlankFare.read(user()))==2,"ferry restart");
                 check(ReturnCord.see(user())==null,"no course from another dive");
                 System.out.println("FOG two rays, six spindles, nine lanterns, one breath and both crews' knots across restart");
             });

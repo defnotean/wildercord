@@ -47,7 +47,7 @@ public record RiggerVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         "I learned to read from a list of missing names. The day the boat came in they posted a blank sheet. I kept that one.",
         "Iona went through three gloves showing me why my knot was wrong. Now she's the one who tests every rope we sell.",
         "I bought a field with my share of the salvage. The water comes all the way up to my knees at high tide. Lovely for growing eels.",
-        "It says thirteen aboard in the ledger. It was fourteen. The ferryman never thought to put himself down.",
+        "It says thirteen aboard in the ledger. It was fourteen. The hand at the tiller paid no fare. Ask Veda why.",
         "The net caught the end of a red sleeve. For one bad minute I thought I'd found Linn. A little ray was chewing the wool.",
         "I tie a loop on the underside for the people hanging in the water. Hard to get a grip on anything smooth when your hands go cold.",
         "I peeled the paint off the ferry in one long curl. It hangs over my daughter's bed. She says the sea's in there.",
@@ -63,7 +63,7 @@ public record RiggerVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         "I cut open my best net so the ferry could drift in. The guild paid me for the fish. Nobody thought to pay for the net.",
         "My father taught me to polish wood with a handful of river sand. I'm trying to wear his fingerprints back into this wheel.",
         "I paint the eye last. That way she only has to see the inside of the shed for a second.",
-        "I was the fourteenth soul aboard. Clara keeps sending me forms to put it right. I want one more year off the books."
+        "I was the fourteenth. I took the tiller. I want one more year off the books. Paint the boat or the oar. Leave me out of it."
     };
     @Override public String key(){return "rig/"+actor.rig().id();}
     @Override public Component place(){
@@ -72,7 +72,16 @@ public record RiggerVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
     @Override public Page page(int n,VisitorBook b){return scene(actor.rig(),n,0,false,false);}
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
-        return scene(actor.rig(),n,KnotBook.read(p),b.find(key())>=1,SoundingBook.free(SoundingBook.log(p)));
+        var f=actor.rig();
+        if(n==STORY){
+            BlankFare.tale(p,actor);
+            if(BlankFare.sign(BlankFare.read(p))>0){
+                if(f.id()==8)return next("I have thirteen tickets and a brass receipt for one boat. Nobody can fault the arithmetic.",3);
+                if(f.id()==24)return next("You left my name out. Thank you. Ronan took me round to the window before dawn so we could see it together.",3);
+            }
+        }
+        if(n==HOW && KnotBook.both(KnotBook.read(p)))return next(BlankFare.hint(BlankFare.read(p)),2);
+        return scene(f,n,KnotBook.read(p),b.find(key())>=1,SoundingBook.free(SoundingBook.log(p)));
     }
     public static String call(FogHand f){
         boolean blue=f.side()<0;

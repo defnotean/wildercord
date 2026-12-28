@@ -250,6 +250,10 @@ public final class OathholdLaw {
                     var result=PocketMarket.touch(server,pos);
                     if(result!=InteractionResult.PASS)return result;
                 }
+                if(state.is(TideGlass.TILE)){
+                    var light=BlankFare.touch(server,pos);
+                    if(light!=InteractionResult.PASS)return light;
+                }
                 if(state.is(FogLoom.DRUM)){
                     var signal=KnotBook.touch(server,pos);
                     if(signal!=InteractionResult.PASS)return signal;

@@ -88,6 +88,34 @@ class FogFlightTest {
         }
     }
 
+    @Test void theGlassCarriesThirteenDifferentPeopleAndNoFourteenthPortrait(){
+        var ink=new Count();
+        var d=new FairPaint(new PoseStack().last(),ink,true);
+        var at=d.pos(.3,.2,.1);
+        var faces=new HashSet<Long>();
+        int largest=0;
+        for(var f:ShoreFolk.ALL){
+            for(int open:new int[]{0,65535,131071}){
+                ink.vertices=0;ink.point=0;
+                HighWaterMarks.glass(d,f.id(),111,open,2);
+                assertEquals(at,d.pos(.3,.2,.1));
+                if(f.id()==14 || open==0)assertTrue(faces.add(ink.point));
+                largest=Math.max(largest,ink.vertices);
+            }
+            for(int t=0;t<480;t+=11){
+                var h=LampHands.at(f,t,f.step(t).yaw(),1,true,.75*t,.11);
+                ink.vertices=0;
+                h.draw(d,2,15728880);
+                assertTrue(h.hand(-1).distance(h.hand(1))>1.5);
+                assertTrue(ink.vertices>100 && ink.vertices<4800);
+                assertEquals(at,d.pos(.3,.2,.1));
+            }
+        }
+        assertEquals(16,faces.size());
+        assertTrue(largest<9000);
+        System.out.println("TIDE GLASS "+largest+" vertices");
+    }
+
     @Test void theSmallRayNegotiatesTwoRightAnglesAndVerticalClimbs(){
         var ink=new Count();
         var d=new FairPaint(new PoseStack().last(),ink,true);

@@ -36,6 +36,7 @@ public final class KnotBook {
     }
     static void init(){
         Data.init();
+        BlankFare.init();
         ReturnCord.init();
     }
     public static int read(Player p){return p==null?0:p.getAttachedOrElse(Data.TURNS,0);}
@@ -93,6 +94,7 @@ public final class KnotBook {
                     "Gideon stands on the winch and sings. From the other side of the water, someone finally sings it back.");
                 say(p,name(s)+"   ·   "+xp+" XP   ·   "+(both(v)?6:3)+" sea lanterns   ·   /adventurer fog");
                 say(p,advice(v,s));
+                if(both(v))say(p,"The fourteenth fare   ·   "+BlankFare.hint(BlankFare.read(p)));
                 if(!lit(v))say(p,"Your line is packed. /adventurer fog show");
                 if(both(v) && !SoundingBook.free(SoundingBook.log(p)))
                     say(p,"There's a real ray at the diving bells. Ask after Linn. /adventurer dive");
@@ -125,7 +127,11 @@ public final class KnotBook {
             say(p,lit(n)?"The Fog Line   ·   Dive in from air. Follow the lights back. /adventurer fog hide":
                 "Line packed. /adventurer fog show to take it on your next dive.");
             if(both(n)){
-                say(p,advice(n,1));
+                int ink=BlankFare.read(p);
+                if(BlankFare.sign(ink)==0)say(p,advice(n,1));
+                say(p,"Tide Glass   ·   "+BlankFare.count(ink)+"/13   ·   "+BlankFare.hint(ink));
+                var city=WingForge.city(p);
+                if(city!=null)say(p,"Empty hand on the grey foot of the last amber window   ·   "+BlankFare.plaque(14).offset(city).toShortString());
                 return 1;
             }
         }

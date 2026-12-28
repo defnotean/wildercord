@@ -142,11 +142,26 @@ public final class PocketMarketWalkTest extends CrewWalkTest {
         try{check(use(p,TABLE,Direction.UP).consumesAction(),"counter ignored");}
         finally{p.setShiftKeyDown(false);}
     }
-    private int pies(){
-        var bag=user().getInventory();
+    private int pies(){return pies(user());}
+    private static int pies(net.minecraft.server.level.ServerPlayer p){
+        var bag=p.getInventory();
         int n=0;
         for(int i=0;i<36;i++)if(bag.getItem(i).is(Items.PUMPKIN_PIE))n+=bag.getItem(i).getCount();
         return n;
+    }
+    private void guest(){
+        var visitor=HarbourGuest.visit(level,"Starling",Vec3.atBottomCenterOf(TABLE).add(-1.78,0,.44));
+        try{
+            check(visitor.getMainHandItem().isEmpty() && visitor.isAlive() && !visitor.isSpectator(),"guest");
+            visitor.setShiftKeyDown(true);
+            check(use(visitor,TABLE,Direction.UP).consumesAction(),"second customer");
+            long wait=PocketMarket.read(visitor).next();
+            check(wait>level.getGameTime() && pies(visitor)==2 && PocketMarket.read(visitor).count()==0,"guest parcel");
+            use(visitor,TABLE,Direction.UP);
+            check(pies(visitor)==2 && PocketMarket.read(visitor).next()==wait,"guest repeated");
+            check(PocketMarket.read(user()).next()==due && pies()==2 && PocketMarket.read(user()).count()==1,"owner order");
+            System.out.println("YARDS guest took two pies, private restock, no ownership transfer");
+        }finally{visitor.discard();}
     }
     private void paper(){
         server(()->{
@@ -189,6 +204,7 @@ public final class PocketMarketWalkTest extends CrewWalkTest {
             due=PocketMarket.read(user()).next();
             take();
             check(pies()==before+2 && due==PocketMarket.read(user()).next(),"second delivery");
+            guest();
             user().setGameMode(GameType.SPECTATOR);
         });
         view("stall",-56.31,3.811,312.133,-57,3.37,311);
