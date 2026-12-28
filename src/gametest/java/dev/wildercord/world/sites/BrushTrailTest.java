@@ -43,6 +43,10 @@ public class BrushTrailTest extends CrewWalkTest {
         server(()->{
             check(level.getBlockState(CITY.offset(a)).is(Blocks.CHISELED_TUFF),"seal "+c);
             check(level.getBlockState(CITY.offset(c.point(0,2,2))).is(Blocks.CARTOGRAPHY_TABLE),"desk "+c);
+            if(c.raised())for(int i=-4;i<=4;i++)for(int j=-2;j<=1;j++){
+                var b=CITY.offset(c.point(i,2,j));
+                check(level.getBlockState(b).isSolid() && level.getBlockState(b.above()).isAir(),"stage "+c+" "+b);
+            }
             var path=new CityFootpath(level,169,c.x-16,c.z-16,c.x+16,c.z+16).from(a.getX(),1,a.getZ());
             for(var f:FieldHand.ALL)if(f.camp()==c){
                 var b=f.post();var mark=CITY.offset(b.lx(),b.ly(),b.lz());
@@ -67,7 +71,7 @@ public class BrushTrailTest extends CrewWalkTest {
         double x=.576*a.x()+3.738*side, z=6.872-3.271*v;
         double y=5.472-.938*v+(c==WildCamp.MOTH?1.22:0);
         double aim=c==WildCamp.STAG?1.475:c==WildCamp.MOTH?.136:.792;
-        double ty=a.y()+aim;
+        double ty=a.y()+aim+(c.raised()?1:0);
         angle(t,wx(c,x,z),y,wz(c,x,z),wx(c,a.x()*.923,a.z()),ty+.645*(1-v),wz(c,a.x()*.923,a.z()));
     }
     private void moving(WildCamp c){
@@ -93,6 +97,7 @@ public class BrushTrailTest extends CrewWalkTest {
             if(c.slot()%2==0)gate(c.slot());
             time(3318);
             arrive(c);
+            look("foot",c,.357,3.627,6.729,0,4.138,-.174);
             look("stage",c,.189,5.379,7.54,0,5.467,-1);
             look("garden",c,-5.739,4.431,4.788,1,3.46,-.398);
             look("aisle",c,13.748,4.554,6.549,1,3.626,3.464);

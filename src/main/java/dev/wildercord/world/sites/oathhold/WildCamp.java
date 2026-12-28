@@ -29,6 +29,7 @@ public enum WildCamp {
         x=road.x(hand*39,930);z=road.z(hand*39,930);
     }
     public int slot(){return ordinal();}
+    public boolean raised(){return this!=STAG && this!=MOTH;}
     public int mark(){return 1<<slot();}
     public BlockPos point(int u,int y,int v){
         return new BlockPos(x+face.getStepZ()*u+face.getStepX()*v,y,z-face.getStepX()*u+face.getStepZ()*v);
@@ -61,7 +62,7 @@ public enum WildCamp {
     /** A short passage across the stage with two stops to breathe.
      * The copyist reaches the left end while the animal is there. */
     public record Act(double x,double y,double z,double yaw,double stride,double pace,
-                      double rest,double trick,double reach){}
+                      double rest,double trick,boolean small){}
     public Act act(double t,boolean restored){
         double u=phase(t),w=u*2*PI;
         double right=span(u,.111,.411,.612,.912);
@@ -91,6 +92,28 @@ public enum WildCamp {
             case HEDGE->yaw+=restored?2*PI*span(u,.419,.536,.574,.681):0;
             case MOSS->{x*=.854;z+=.34*sin(w*2);}
         }
-        return new Act(x,2+bounce,z,yaw,step,pace,rest,act*m,m);
+        return new Act(x,2+bounce,z,yaw,step,pace,rest,act*m,false);
+    }
+    /** The little one takes more steps to keep up. Both can turn
+     * towards one another at a stop without retracing the same line. */
+    public Act follow(double t){
+        double u=phase(t),cycle=u*2*PI;
+        var b=act(t-period*.079,true);
+        double x=b.x()*.777+.166*cos(cycle*4);
+        double z=1.024+.192*sin(cycle*3-.413);
+        double shy=b.rest()-b.trick();
+        double yaw=b.yaw()-.914*shy+.167*sin(cycle*6);
+        double feet=b.stride()*1.5;
+        double hop=b.pace()*max(0,sin(2*PI*feet-.63));
+        double y=switch(this){
+            case STAG->.142*hop;
+            case FOX->.193*hop+.617*span(u,.506,.532,.559,.611);
+            case HARE->.685*hop;
+            case MOTH->1.824+.591*sin(5*cycle)+.302*cos(3*cycle);
+            case HEDGE,MOSS->0;
+        };
+        if(this==MOTH)x+=.414*cos(cycle*5);
+        if(this==HEDGE)yaw-=2*PI*span(phase(t-period*.079),.419,.536,.574,.681);
+        return new Act(x,2+y,z,yaw,feet,b.pace(),b.rest(),b.trick()*.684,true);
     }
 }

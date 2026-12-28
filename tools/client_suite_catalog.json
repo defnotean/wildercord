@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "place-at-fire": {
+    "description": "Take six prints home. Ask an Ember friend why they want to see one animal, watch it together, eat and remember after a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.APlaceAtTheFireTest"]
+  },
   "brush-trail": {
     "description": "Six mobile natural history gardens at the three land gates, 36 reachable artists and keepers, a persistent sketchbook.",
     "purpose": "area",

@@ -111,6 +111,12 @@ public final class SectMember extends PathfinderMob {
     public long plate(){return entityData.get(PLATE);}
     void plate(long pose){entityData.set(PLATE,pose);}
     private final CampGuest camp=new CampGuest();
+    public dev.wildercord.world.sites.oathhold.WildCamp favouriteAnimal(){
+        return LittlePromise.favourite(person(),campus());
+    }
+    public void watchFire(ServerPlayer host){
+        camp.watch(this,host);
+    }
     public boolean shareFire(ServerPlayer host,dev.wildercord.world.sites.oathhold.Quilt cloth){
         if(!resident() || !isAlive() || level()!=host.level() || Friendship.of(host,this).affinity()<8
                 || isSleeping() || duty()==SectDuty.SLEEP || duty()==SectDuty.SNOOZE || duty()==SectDuty.EAT

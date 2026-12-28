@@ -83,7 +83,7 @@ class HearthAnimalTest {
                 long prior=0;
                 for(boolean done:new boolean[]{false,true}){
                     ink.point=0;ink.vertices=0;
-                    WildEvening.booth(d,c,151,done,k);
+                    WildEvening.booth(d,c,151,done,c.raised(),k);
                     assertTrue(ink.vertices<61000);
                     assertNotEquals(prior,ink.point);
                     prior=ink.point;

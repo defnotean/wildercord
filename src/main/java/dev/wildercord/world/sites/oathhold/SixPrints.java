@@ -205,9 +205,12 @@ public final class SixPrints {
         return true;
     }
     static boolean favourite(ServerPlayer p,OathholdCitizen actor){
+        return near(p,actor) && choose(p,actor.fieldHand().camp());
+    }
+    public static boolean choose(ServerPlayer p,WildCamp c){
         var b=read(p);
-        if(!near(p,actor) || !b.done(actor.fieldHand().camp()))return false;
-        p.setAttached(Data.PAGES,b.choose(actor.fieldHand().camp()));
+        if(!b.done(c))return false;
+        p.setAttached(Data.PAGES,b.choose(c));
         page(p,1.43F);return true;
     }
     static Holder<MobEffect> gift(WildCamp c){
@@ -246,7 +249,10 @@ public final class SixPrints {
         int n=b.finished();
         p.addEffect(new MobEffectInstance(gift(c),duration(n),0,false,false,true));
         supper(p,n);
-        for(var other:p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(8),e->company(p,e)))supper(other,n);
+        for(var other:p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(8),e->company(p,e))){
+            supper(other,n);
+            if(other instanceof SectMember pupil)pupil.watchFire(p);
+        }
         p.level().sendParticles(ParticleTypes.GLOW,at.getX()+.5,at.getY()+.669,at.getZ()+.5,24,.61,.21,.61,.017);
         page(p,.72F);
         say(p,"Under the Stars   ·   "+c.kind+" brings "+c.gift+" for "+(duration(n)/20)+" seconds.");

@@ -1,6 +1,10 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.world.sites.oathhold.Quilt;
+import dev.wildercord.world.sites.oathhold.SixPrints;
+import dev.wildercord.world.sites.oathhold.WildCamp;
+import dev.wildercord.aura.world.Friendship.Part;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -10,23 +14,77 @@ final class CampGuest {
     private long until;
     private ServerPlayer host;
     private boolean supper;
+    private BlockPos study;
+    private boolean answered;
+    private String notice;
+    private String lastLine;
+
+    void watch(SectMember m,ServerPlayer p){
+        var event=SixPrints.fire(p);
+        if(event==null || !m.company().with(p) || !m.company().walking() || !m.isAlive() ||
+                p.level()!=m.level() || !event.at().closerToCenterThan(m.position(),8))return;
+        long now=m.level().getGameTime();
+        var c=WildCamp.ALL.get(event.choice());
+        var b=SixPrints.read(p);
+        if(!b.done(c) || b.choice()!=c || event.began()!=now)return;
+        boolean first=Friendship.record(p,m,Part.STARS,2,0);
+        boolean favourite=m.favouriteAnimal()==c;
+        boolean wish=favourite && Friendship.record(p,m,Part.WISH,7,0);
+        if(wish){
+            // The exercise only turns into a permanent lesson once.
+            m.life().improve(100,now);
+            m.friends().adjust(m.person().friend(),2);
+        }
+        boolean eat=!m.life().ateRecently(now) && m.life().feed(2+b.finished(),now);
+        m.updateFitness();
+        settle(p,now,eat);
+        study=event.at();
+        until=now+169;
+        answered=false;
+        notice=LittlePromise.moment(c);
+        lastLine=wish?LittlePromise.here(m.person()):null;
+        String line=wish?"You remembered!":favourite?"It’s coming back!":
+            first?"Did you see something in the smoke?":"There it is again.";
+        say(m,p,line,now+52);
+    }
+    private static void say(SectMember m,ServerPlayer p,String line,long end){
+        var words=Component.literal(line);
+        m.tell(words,end);
+        p.sendSystemMessage(m.getName().copy().append("   ").append(words));
+    }
 
     void settle(ServerPlayer p,long now,boolean eating){
+        study=null;
         host=p;
         until=now+116;
         supper=eating;
     }
     boolean visit(SectMember m,long now){
         if(host==null)return false;
-        var fire=dev.wildercord.world.sites.oathhold.QuiltFire.at(host);
-        if(now>=until || host.isRemoved() || host.level()!=m.level() || fire==null
-                || !fire.hearth().pos().closerToCenterThan(m.position(),6) || m.isSleeping() || m.inCircle()
+        var fire=study==null?dev.wildercord.world.sites.oathhold.QuiltFire.at(host):null;
+        var print=study==null?null:SixPrints.fire(host);
+        boolean here=study==null?fire!=null && fire.hearth().pos().closerToCenterThan(m.position(),6):
+            print!=null && print.at().equals(study) && study.closerToCenterThan(m.position(),8) &&
+            m.company().walking() && m.company().with(host) && !host.isSpectator();
+        if(now>=until || host.isRemoved() || host.level()!=m.level() || !here || m.isSleeping() || m.inCircle()
                 || m.company().busy() && (!m.company().walking() || !m.company().with(host))){
             host=null;
             return false;
         }
         m.getNavigation().stop();
-        m.getLookControl().setLookAt(host,25,21);
+        if(study!=null && until-now<=119 && notice!=null){
+            say(m,host,notice,now+62);
+            notice=null;
+        }
+        if(study!=null && until-now>57){
+            m.getLookControl().setLookAt(study.getX()+.5,study.getY()+1.02,study.getZ()+.5,25,21);
+        }else{
+            m.getLookControl().setLookAt(host,25,21);
+            if(study!=null && lastLine!=null && !answered){
+                say(m,host,lastLine,now+92);
+                answered=true;
+            }
+        }
         if(supper && until-now<51){
             m.attend(SectDuty.EAT);
             if((until-now)%14==0)m.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(),.31F,1.14F);

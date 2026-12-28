@@ -9,7 +9,6 @@ import static java.lang.Math.*;
 
 
 import dev.wildercord.world.sites.oathhold.WildCamp;
-import dev.wildercord.world.sites.oathhold.WildCamp.Act;
 import dev.wildercord.world.sites.oathhold.SixPrints;
 import dev.wildercord.Wildercord;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -46,12 +45,15 @@ final class WildEvening {
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
             boolean full=book.done(c);
+            // Read the real stage so an older wagon with the original
+            // level floor can also play its scenes.
+            boolean raised=c.raised() && world.getBlockState(home.offset(c.x,2,c.z)).isSolid();
             double yaw=atan2(c.face.getStepX(),c.face.getStepZ());
             ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(mat),(pose,ink)->{
                 var d=new FairPaint(pose,ink,true);
                 d.preserveFaces();
                 d.push(0,0,0).yaw(yaw);
-                booth(d,c,t,full,dist<19*19?2:dist<31*31?1:0);
+                booth(d,c,t,full,raised,dist<19*19?2:dist<31*31?1:0);
                 d.pop();
             });
             if(full)ctx.submitNodeCollector().order(2).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(PLATES),(pose,ink)->{
@@ -71,9 +73,8 @@ final class WildEvening {
         d.print(4.164,.194,(c.slot()*64+.32f)/384,.0032f,(c.slot()*64+63.68f)/384,.6368f);
         d.pop();
     }
-    static void booth(FairPaint d,WildCamp c,double t,boolean full,int k){
+    static void booth(FairPaint d,WildCamp c,double t,boolean full,boolean raised,int k){
         int accent=HearthAnimal.color(c);
-        double press=sin(t*.114+c.slot()),v=t*.051+c.slot();
         var a=c.act(t,full);
         for(int s:SIDE){
             // A pair of curved rails supporting the print.
@@ -108,26 +109,15 @@ final class WildEvening {
         }
         if(!full){
             d.push(0,0,.141);
-            halo(d,1.493,.129,k>0?28:14);
-            for(int i=0;i<12;i++){
-                d.push(0,0,0).lean(i*PI/6+.173*sin(v)).scale(i%3==0?1:.891);
-                shard(d,i%2==1?GOLD:accent,LIGHT,0,1.177,0,0,1.729,0,.22,.166,false);
-                d.pop();
-            }
-            // An invitation to draw. Quill, nib, slit and shaft.
-            d.push(-.173,-.201,.077).lean(-.64);
-            shard(d,GOLD,LIGHT,0,-1.096,.031,0,-.208,0,.44,.096,false);
-            for(int s:SIDE)for(int j=0;j<6;j++)
-                plume(d,j%2==0?accent:SILK,GOLD,0,-.437+j*.281,.019,s*(.443-.039*j),.197+j*.246,.071,.382,0,false);
-            rod(d,GOLD,.094,0,-.429,.079,0,1.437,.109);
-            d.pop();
-            glint(d,-.953,.61,.127,.281+.052*press,LIGHT);
-            glint(d,.799,-.522,.123,.163,accent);
+            WildVignettes.before(d,c,t,k);
             d.pop();
         }
         d.pop();
         if(k>0){
             desk(d,t,accent,k);
+        }
+        d.push(0,raised?1:0,0);
+        if(k>0){
             for(int s:SIDE){
                 for(int j=0;j<7;j++){
                     double x=s*(4.138+.14*(j%2)+.111*sin(6.262*j+1.341*s));
@@ -141,16 +131,12 @@ final class WildEvening {
                 }
             }
         }
+        WildVignettes.habitat(d,c,t,k);
         HearthAnimal.draw(d,c,t,a,k);
         if(full){
-            double r=t-18;
-            var b=c.act(r,true);
-            double x=b.x()*.843,z=b.z()*.536+.846;
-            double y=c==WildCamp.MOTH?b.y()-.793:2+.635*(b.y()-2);
-            d.push(x,y,z).scale(.579);
-            var child=new Act(0,0,0,b.yaw()-.489*sin(.087*t),b.stride(),b.pace(),b.rest(),b.trick(),1);
-            HearthAnimal.draw(d,c,r,child,k>1?1:0);
-            d.pop();
+            var child=c.follow(t);
+            double x=child.x(),z=child.z(),y=child.y();
+            HearthAnimal.draw(d,c,t+27.53,child,k>1?1:0);
             for(int i=0;i<(k>0?14:6);i++){
                 double q=t*.01224+i*.1367;
                 q-=floor(q);
@@ -159,6 +145,7 @@ final class WildEvening {
                     .095*sin(q*PI),i%2==0?HONEY:accent);
             }
         }
+        d.pop();
     }
     private static double squash(double x){return min(abs(x)*.656,.983);}
     private static void desk(FairPaint d,double t,int accent,int k){

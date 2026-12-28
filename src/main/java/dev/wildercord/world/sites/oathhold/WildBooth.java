@@ -43,6 +43,8 @@ final class WildBooth {
                     default->GRASS_BLOCK;
                 };
                 p.put(x,1,z,z==2?x%2==0?c.tile:OAK:a==6 || z== -6?c.cliff:soft);
+                if(g.raised() && a<=4 && z>=-3 && z<=1)
+                    p.put(x,2,z,a==4 && z==1?c.tile:z== -3 && a%2==0?c.light:soft);
             }
             p.put(x,1,3,a==5 || a==1?c.light:PALE);
             p.put(x,1,4,a==5 || a==1?BRASS:OAK);

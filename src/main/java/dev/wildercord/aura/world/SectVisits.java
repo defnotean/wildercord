@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.world.Friendship.Part;
 import dev.wildercord.world.sites.oathhold.EighthTurn;
+import dev.wildercord.world.sites.oathhold.SixPrints;
 import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
@@ -49,7 +50,8 @@ final class SectVisits {
         };
     }
     static final int COMPANY=20, HELP=21, PROMISE=22, DELIVER=23, FOOD=24, FEED=25,
-        WALK=26, PRACTICE=27, CONFIDE=28, CIRCLE=29, PACK=30, GIVE=31, TROUBLE=32, RELIEF=33, NEWS=34;
+        WALK=26, PRACTICE=27, CONFIDE=28, CIRCLE=29, PACK=30, GIVE=31, TROUBLE=32, RELIEF=33, NEWS=34,
+        STARS=35, REASON=36, INVITE=37;
     private final SectMember m;
     private final ServerPlayer guest;
     private final Friendship.Memory memory;
@@ -220,11 +222,34 @@ final class SectVisits {
         return new Page(Component.literal(line),options,0);
     }
 
+    private Page stars(int route){
+        if(memory.affinity()<8)return response(t("stranger"));
+        var animal=m.favouriteAnimal();
+        var b=SixPrints.read(guest);
+        boolean wish=memory.shared(Part.WISH);
+        String line=route==REASON?LittlePromise.reason(m.person()):
+            LittlePromise.tonight(memory,day)?LittlePromise.here(m.person()):
+            LittlePromise.ask(m.person(),m.campus(),b,wish);
+        if(route==INVITE){
+            if(!b.done(animal))return handbook();
+            if(!SectCompany.free(m) || m.company().busy())return response(t("busy"));
+            if(!SixPrints.choose(guest,animal))return handbook();
+            return arrange(false);
+        }
+        var menu=new ArrayList<Choice>();
+        if(route!=REASON)menu.add(new Choice(Component.literal("Why that one?"),REASON));
+        else menu.add(new Choice(Component.literal("Tell me again."),STARS));
+        if(b.done(animal))menu.add(new Choice(Component.literal("Walk with the "+LittlePromise.animal(animal)+"."),INVITE));
+        menu.add(HERE);menu.add(BACK);
+        return new Page(Component.literal(line),menu,0);
+    }
+
     Page choose(int route){
         if(route>=SHOW && route<TEACH+8)return turn(route);
         if(route>100)return incident(false,route-100);
         return switch(route){
             case COMPANY -> handbook();
+            case STARS,REASON,INVITE -> stars(route);
             case FOOD,FEED -> meal(route==FEED);
             case WALK,PRACTICE -> arrange(route==PRACTICE);
             case CIRCLE -> {
@@ -233,9 +258,11 @@ final class SectVisits {
                 var words=t("circle",friend.nameIn(m.campus()),t("link."+lower(link)),m.friends().affinity(friend),
                     m.friends().meetings(friend),m.person().friend().nameIn(m.campus()));
                 int style=EighthTurn.selected(EighthTurn.card(guest));
-                if(style>=0)yield new Page(words,0,ask("news",NEWS),HERE,BACK,
-                    new Choice(Component.literal("A turn from the inn."),SHOW+style));
-                yield new Page(words,0,ask("news",NEWS),HERE,BACK);
+                var options=new ArrayList<>(List.of(ask("news",NEWS),HERE,BACK));
+                if(style>=0)options.add(new Choice(Component.literal("A turn from the inn."),SHOW+style));
+                if(memory.affinity()>=8)options.add(new Choice(Component.literal(memory.shared(Part.WISH)?
+                    "Remember our little guest?":"Who would you invite to a fire?"),STARS));
+                yield new Page(words,options,0);
             }
             case NEWS -> news();
             case CONFIDE -> {

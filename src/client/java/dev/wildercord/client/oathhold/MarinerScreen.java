@@ -562,7 +562,7 @@ public final class MarinerScreen extends Screen {
         plateKey(g,city,street()?"Back":"City",423,11,0,32);
         plateKey(g,wild,album()?"Back":"Wild",456,11,0,34);
         label(g,route.title,429,36,145,MILK,1.21F);
-        String tag=school?"Friend":stop().done()?"Done":menu()?SchoolDish.ALL.get(index).hall():moving?"Next":"Stop";
+        String tag=album()?(stop().done()?"Print":"Study"):school?"Friend":stop().done()?"Done":menu()?SchoolDish.ALL.get(index).hall():moving?"Next":"Stop";
         label(g,tag+"  "+(index+1)+" / "+stops.length,429,61,144,AQUA,1);
         label(g,printedName(),402,86,178,stop().done()?PINE:RED,1.09F);
         var lines=font.split(Component.literal(instructions()),196);

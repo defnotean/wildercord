@@ -24,6 +24,15 @@ class FieldHandTest {
             var b=c.point(0,1,4);
             assertTrue(p.at(b.getX(),1,b.getZ()).is(WildBooth.SEAL),c.name());
             assertEquals(930,Math.max(Math.abs(b.getX()),Math.abs(b.getZ())));
+            if(c.raised())for(int i=-4;i<=4;i++)for(int j=-2;j<=1;j++){
+                var base=c.point(i,2,j);
+                var a=p.at(base.getX(),2,base.getZ());
+                assertTrue(a!=null && !a.isAir() && !a.is(Blocks.WATER),c+" dais "+i+" "+j);
+                for(int y=3;y<=4;y++){
+                    var air=p.at(base.getX(),y,base.getZ());
+                    assertTrue(air==null || air.isAir(),c+" above "+i+" "+j);
+                }
+            }
             for(int s:new int[]{-1,1}){
                 var trunk=c.point(s*9,3,2);
                 assertTrue(p.at(trunk.getX(),3,trunk.getZ()).is(c==WildCamp.HARE || c==WildCamp.STAG?Blocks.CHERRY_LOG:Blocks.OAK_LOG));
@@ -81,6 +90,12 @@ class FieldHandTest {
                 assertTrue(abs(a.x())<4.1 && abs(a.z())<2.1 && a.y()>=2);
                 assertTrue(hypot(a.x()-b.x(),a.z()-b.z())<.092,c+" at "+t);
                 assertTrue(abs(a.y()-b.y())<.115,c+" vertical "+t);
+                var other=c.follow(t);
+                var next=c.follow(t+.25);
+                assertTrue(other.small() && !a.small());
+                assertTrue(abs(other.x())<4 && other.z()<1.38 && other.z()>.677);
+                assertTrue(other.y()>=2 && abs(other.y()-next.y())<.136,c+" follower hop");
+                assertTrue(hypot(next.x()-other.x(),next.z()-other.z())<.095,c+" follower step");
                 peak=max(peak,a.trick());
             }
             assertEquals(full?1:.17,peak,.00001);

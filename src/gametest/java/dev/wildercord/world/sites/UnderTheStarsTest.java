@@ -34,7 +34,7 @@ import dev.wildercord.client.oathhold.MarinerScreen;
  * Spawn the actual species and supply the food. Use the client's eyes,
  * crouch, hotbar and conversation choices. Only the stag needs live AI.
  * The three sets of gates and their inhabitants are production builders. */
-public final class UnderTheStarsTest extends BrushTrailTest {
+public class UnderTheStarsTest extends BrushTrailTest {
     private static final BlockPos LEDGE=new BlockPos(-1652,216,67);
     private static final BlockPos FIRE=LEDGE.offset(0,1,3);
     private final BlockPos[] seen=new BlockPos[6];
@@ -42,7 +42,7 @@ public final class UnderTheStarsTest extends BrushTrailTest {
     private int xp;
     private long dinner;
 
-    private void field(){
+    protected void field(){
         server(()->{
             var p=user();
             p.setGameMode(GameType.SPECTATOR);
@@ -91,11 +91,11 @@ public final class UnderTheStarsTest extends BrushTrailTest {
         finally{client.getInput().releaseKey(key);}
         client.waitTicks(4);
     }
-    private void carry(Item item){
+    protected void carry(Item item){
         server(()->user().setItemInHand(InteractionHand.MAIN_HAND,item==Items.AIR?ItemStack.EMPTY:new ItemStack(item,2)));
         client.waitFor(mc->mc.player.getMainHandItem().getItem()==item,92);
     }
-    private void study(WildCamp c){
+    protected void study(WildCamp c){
         var item=switch(c){
             case STAG->Items.AIR;
             case HARE,HEDGE->Items.SWEET_BERRIES;

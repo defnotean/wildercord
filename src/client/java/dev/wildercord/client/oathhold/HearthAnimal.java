@@ -34,6 +34,12 @@ final class HearthAnimal {
         double breath=sin(t*.139+c.slot()*7);
         double blink=1-.969*pow(max(0,cos(t*(.063+.004*c.slot())+1.13*c.slot())),126);
         d.push(a.x(),a.y(),a.z()).yaw(a.yaw());
+        if(a.small())d.scale(switch(c){
+            case STAG->.692;
+            case MOSS->.493;
+            case HEDGE->.638;
+            default->.561;
+        });
         switch(c){
             case STAG->stag(d,t,a,k,blink,breath);
             case HARE->hare(d,t,a,k,blink,breath);
@@ -77,7 +83,7 @@ final class HearthAnimal {
 
     private static void stag(FairPaint d,double t,Act a,int k,double open,double breath){
         double p=2*PI*a.stride(),bow=.91*a.trick()+.261*a.rest();
-        double y=1.441+.047*a.pace()*cos(2*p)-.078*bow;
+        double y=(a.small()?1.521:1.441)+.047*a.pace()*cos(2*p)-.078*bow;
         int n=k>0?10:6;
         for(int s:SIDE)for(int pair:SIDE){
             double u=p+(s>0?PI:0)+(pair>0?.61:3.581);
@@ -93,6 +99,7 @@ final class HearthAnimal {
             if(k>0)d.box(x,lift+.213,ankle,.134,.045,.14,CANDLE);
         }
         d.push(0,y,0).tip(.113*bow);
+        if(a.small())d.scale(1,.88,.91);
         oval(d,WOOD,0,-.017,-.059,.388,.389,.915,n);
         oval(d,TAN,0,.036,-.017,.403,.406,.819,n);
         oval(d,OAT,0,-.061,.556,.333,.401,.36,n);
@@ -104,21 +111,31 @@ final class HearthAnimal {
             oval(d,i%3==0?OAT:SILK,s*x,h,z,.024,.032,.059,5);
         }
         d.push(0,.031,.513).tip(.38+.778*bow+.047*breath).yaw(.263*sin(.071*t));
+        if(a.small())d.scale(1,.806,1);
         turn(d,n,TAN,-.11,.235,.03,.329,.492,.275,.977,.162,1.11,.142);
         for(int i=0;i<4;i++)plume(d,i==0?SILK:OAT,OAT,0,.794-i*.11,.138+i*.021,
             .039*sin(i),.08-i*.132,.402-.017*i,.336+.039*i,.07,false);
         d.push(0,1.005,0).tip(-.36+.07*breath+.236*bow).yaw(.247*sin(t*.063+1.68));
+        if(a.small())d.scale(1.232,1.683,1.401).tip(-.21).lean(.121*sin(t*.188));
         oval(d,TAN,0,.106,0,.323,.36,.357,n);
         oval(d,OAT,0,-.068,.288,.235,.179,.38,n);
         oval(d,FIRE,0,.014,.34,.214,.134,.309,n);
         oval(d,NIGHT,0,.021,.631,.151,.094,.073,7);
         for(int s:SIDE){
-            plume(d,WOOD,PEAT,s*.214,.139,-.128,s*.667,.483+s*.067*sin(t*.192),-.293,.394,-s*.119,false);
-            plume(d,OAT,PEAT,s*.253,.174,-.104,s*.594,.449+s*.067*sin(t*.192),-.22,.176,0,false);
             eye(d,s,SHINE,.219,.116,.23,.081,open,k);
-            antler(d,s,t,a.trick(),k);
+            if(a.small()){
+                oval(d,OAT,s*.124,.277,.244,.047,.048,.048,6);
+                double flick=sin(t*.288+s*.98)*.102;
+                plume(d,WOOD,PEAT,s*.184,.197,-.092,s*(.562+flick),.637-flick,-.199,.344,0,false);
+                plume(d,OAT,PEAT,s*.201,.203,-.071,s*(.504+flick),.568-flick,-.144,.187,0,false);
+            }else{
+                plume(d,WOOD,PEAT,s*.214,.139,-.128,s*.667,.483+s*.067*sin(t*.192),-.293,.394,-s*.119,false);
+                plume(d,OAT,PEAT,s*.253,.174,-.104,s*.594,.449+s*.067*sin(t*.192),-.22,.176,0,false);
+                antler(d,s,t,a.trick(),k);
+            }
         }
-        shard(d,SHINE,LIGHT,0,.131,.339,0,.432,.172,.13,.085,false);
+        if(a.small())glint(d,0,.233,.327,.098,SHINE);
+        else shard(d,SHINE,LIGHT,0,.131,.339,0,.432,.172,.13,.085,false);
         d.pop();d.pop();d.pop();
     }
 
@@ -150,9 +167,11 @@ final class HearthAnimal {
         }
         if(k>0)glint(d,.013,.138,.841,.095,0xff94af);
         d.push(0,.551,.592).tip(.094-.224*a.trick()+.326*a.rest()).yaw(.439*sin(t*.066)+.17*hop);
+        if(a.small())d.scale(1.19);
         oval(d,SNOWCAP,0,0,0,.351,.346,.349,n);
         for(int s:SIDE){
             d.push(s*.159,.184,-.083).lean(-s*(.39+.192*sin(t*.211+s))).tip(-.438+.122*s+.513*stretch-.307*hop);
+            if(a.small())d.scale(1,.673,1).tip(s==1?-.87:.179);
             // Three nested folds leave the outside edge blue in silhouette.
             plume(d,INDIGO,ICE,0,0,0,.171*s,1.197,-.182,.425,.024*s,false);
             plume(d,SNOWCAP,ICE,0,0,.038,.159*s,1.082,-.094,.401,.024*s,false);
@@ -203,6 +222,7 @@ final class HearthAnimal {
             }
         }
         d.push(0,.033-.137*curl,.523-.472*curl).yaw(.317*sin(t*.077)).tip(.11+.727*curl+.19*a.rest());
+        if(a.small())d.scale(1.234);
         oval(d,0xffac55,0,.047,0,.414,.356,.384,n);
         d.push(0,-.077,.079).tip(PI*.5);
         turn(d,n,OAT,-.168,.224,.044,.343,.3,.194,.572,.058);
@@ -228,7 +248,7 @@ final class HearthAnimal {
         }
     }
     private static void moth(FairPaint d,double t,Act a,int k,double open,double breath){
-        double phase=t*.419+.205*sin(t*.31);
+        double phase=t*(a.small()?.598:.419)+.205*sin(t*.31);
         double flap=sin(phase)*(.901-.563*a.trick())+.177;
         d.push(0,.191,0).tip(-.258+.227*breath).lean(.176*sin(t*.113));
         for(int s:SIDE){
@@ -238,7 +258,7 @@ final class HearthAnimal {
             stem(d,0xf52da0,.42,6,.537,-.351,0,.031,.924,-.682,0,.102,.876,-1.116,tail,.066,1.041,-1.328,0,0);
             shard(d,HONEY,LIGHT,.899,-1.079,tail,1.04,-1.353,.021,.142,.121,false);
             plume(d,INDIGO,GOLD,.073,.113,0,1.093,-.988,0,1.437,-.083,false);
-            plume(d,0xef35ab,GOLD,.048,.096,.023,1.037,-.891,.038,1.291,-.056,false);
+            plume(d,a.small()?GOLD:0xef35ab,GOLD,.048,.096,.023,1.037,-.891,.038,1.291,-.056,false);
             eyeSpot(d,0xe471d5,HONEY,.619,-.409,.305,.328,k);
             if(k>0)for(int j=0;j<4;j++)oval(d,OAT,.263+.159*j,-.504-.103*j,0,.038,.056,.092,5);
             d.pop();
@@ -249,7 +269,7 @@ final class HearthAnimal {
                 double q=i/4.;
                 double x=1.91-.679*q,y=.912-1.167*q;
                 plume(d,i==0?HONEY:PEACOCK,INDIGO,.029,.032,0,x,y,0,.665,.021,false);
-                plume(d,i%2==0?0x22cec1:SHINE,PEACOCK,.058,.027,.011,x*.939,y*.939,.015,.402,0,false);
+                plume(d,a.small()?i%2==0?CORAL:0xff9050:i%2==0?0x22cec1:SHINE,PEACOCK,.058,.027,.011,x*.939,y*.939,.015,.402,0,false);
                 if(k>0)oval(d,i==0?OAT:LIGHT,x*.872,y*.872,0,.047,.065,.091,6);
             }
             eyeSpot(d,0x20d1b8,HONEY,.894,.312,.351,.283,k);
@@ -295,6 +315,7 @@ final class HearthAnimal {
         d.push(0,.108,-.542).yaw(.881*sin(t*.119)+sit*1.296).tip(.282+.117*breath+spring*.33);
         // Carry the white flame all the way down the curling brush.
         d.yaw(PI*.5);
+        if(a.small())d.scale(.799,.658,.761);
         double v=.137*sin(t*.158);
         stem(d,TAN,.932,n,0,0,0,.149,.373,.082,0,.308,.872,.377,0,.401,1.213,.729,0,.272,1.221,1.051+v,0,.149);
         stem(d,0xff8920,.949,n,.192,.206,.046,.102,.646,.468,.068,.252,.957,.654,.073,.297,
@@ -312,9 +333,11 @@ final class HearthAnimal {
                 .417*sin(u),-.31+.162*abs(i)+.038*breath,.471+.39*cos(u),.366,0,false);
         }
         d.push(0,.693+.046*breath,.626).yaw(.392*sin(t*.099)+.267*sit).tip(.104+.311*spring).lean(.082*sin(t*.118));
+        if(a.small())d.scale(1.291);
         oval(d,FIRE,0,0,0,.364,.354,.384,n);
         for(int s:SIDE){
             d.push(.193*s,.189,-.06).lean(-s*(.337+.151*cos(t*.113+s))).tip(-.181+.156*breath);
+            if(a.small())d.scale(1,.688,1);
             shard(d,TAN,NIGHT,0,-.174,0,s*.103,.789,.019,.522,.259,false);
             plume(d,0xffac74,PEAT,0,-.042,.138,.09*s,.657,.11,.401,.029,false);
             plume(d,NIGHT,NIGHT,s*.081,.535,.014,.106*s,.83,.023,.161,.06,false);
@@ -366,7 +389,7 @@ final class HearthAnimal {
         }
         d.pop();
         oval(d,HERB,0,.667,.018,.412,.142,.398,n);
-        for(int i=0;i<4;i++){
+        for(int i=a.small()?1:0;i<(a.small()?2:4);i++){
             double q=i*1.64;
             d.push(.425*cos(q),.619,.476*sin(q)).lean(.11*cos(t*.098+i));
             if(i%2==0){
@@ -396,6 +419,7 @@ final class HearthAnimal {
         stem(d,PEAR,.901,7,.034,-.146,0,.125,.31,-.094,0,.126,.676,.113,0,.107,z+.124,h-.044,0,.13);
         d.pop();
         d.push(0,h,z).tip(.104+reach).yaw(.271*sin(t*.067));
+        if(a.small())d.scale(1.423);
         oval(d,HERB,0,0,0,.293,.253,.319,n);
         oval(d,PEAR,0,-.099,.052,.271,.16,.336,n);
         for(int s:SIDE){

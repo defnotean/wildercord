@@ -98,7 +98,7 @@ final class Brushfire {
             double r=spin+PI+look;
             double walk=age/(c==WildCamp.MOSS?56:32);
             double lift=c==WildCamp.MOTH?1.637+.312*sin(t*.181):c==WildCamp.HARE?.476*max(0,sin(walk*PI*2))*trot:0;
-            var a=new Act(0,lift,0,0,walk,trot,settle*(1-call),call,1);
+            var a=new Act(0,lift,0,0,walk,trot,settle*(1-call),call,false);
             d.push(radius*sin(spin),dy,radius*cos(spin)).yaw(r).scale(size);
             int glow=HearthAnimal.color(c);
             turn(d,12,LEAD,-.054,.716,-.038,.802,-.028,.801,-.017,0);
