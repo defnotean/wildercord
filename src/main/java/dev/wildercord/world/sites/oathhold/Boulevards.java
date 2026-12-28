@@ -52,6 +52,7 @@ final class Boulevards {
             }
             Promenade.square(p.facade(0,0,268,SOUTH),r,f,true);
             SongCrossing.pave(p.facade(0,0,268,SOUTH),f,268);
+            FountainGames.draw(p.facade(0,0,268,SOUTH),r);
             if(r!=GateRoad.EAST){
                 Promenade.square(p.facade(0,0,704,SOUTH),r,f,false);
                 Promenade.landing(p.facade(0,0,930,SOUTH),r,f);

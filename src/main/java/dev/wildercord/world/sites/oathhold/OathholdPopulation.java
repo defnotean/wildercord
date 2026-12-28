@@ -704,6 +704,12 @@ public final class OathholdPopulation {
             var p=f.post();
             if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
         }
+        if(minX<=44 && maxX>=-44 && minZ<=274 && maxZ>=262){
+            for(var f:SunTroupe.ALL){
+                var p=f.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

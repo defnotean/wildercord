@@ -52,26 +52,26 @@ final class MusterStalls {
         double bow=PI*u;
         // A small brass tender runs the length of its own wake. The
         // water crests light up one after another as the launch draws near.
-        d.push(0,1.037,0).yaw(bearing);
+        d.push(0,1.123,0).yaw(bearing);
         for(int i=0;i<14;i++){
             double k=(i+.5)/14.,r=sin(k*PI);
-            double x=1.59-3.18*k;
+            double x=.553-1.106*k;
             int c=k<u?HONEY:Outfit.WAKE.shade;
-            d.push(x,.018*cos(age*.127-i*.65),1.74-.498*r).yaw(-.464*cos(k*PI));
-            d.box(0,0,0,.154,.021,.031,c);
+            d.push(x,.018*cos(age*.127-i*.65),1.207-.217*r).yaw(-.509*cos(k*PI));
+            d.box(0,0,0,.056,.014,.024,c);
             d.pop();
         }
         d.pop();
-        double across=1.59-3.18*u,forward=1.74-.498*sin(bow);
+        double across=.553-1.106*u,forward=1.207-.217*sin(bow);
         double tx=cos(bearing)*across+sin(bearing)*forward;
         double tz=cos(bearing)*forward-sin(bearing)*across;
-        double ty=1.2+.054*sin(age*.183);
+        double ty=1.247+.042*sin(age*.183);
         double v=out?min(1,age/21.):1;
         v=v*v*(3-2*v);
         double turn=IEEEremainder(bearing+PI-.464*cos(bow)-.11,2*PI);
         d.push(x0+(tx-x0)*v,y0+(ty-y0)*v+.421*sin(PI*v),z0+(tz-z0)*v)
             .yaw(.11+turn*v).lean(.079*sin(.17*age)).tip(.054*cos(.164*age))
-            .scale(out?.0625-.0315*v:.031*clamp(.08+age/10,0.,1.));
+            .scale(out?.0625-.0385*v:.024*clamp(.08+age/10,0.,1.));
         tender(d,2,age);
         d.pop();
     }

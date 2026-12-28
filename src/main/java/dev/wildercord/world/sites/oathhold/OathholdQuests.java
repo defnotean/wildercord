@@ -662,6 +662,7 @@ public final class OathholdQuests {
             .then(PilotBook.command())
             .then(FindTheBell.command())
             .then(MusterBook.command())
+            .then(FeatherGame.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

@@ -130,6 +130,7 @@ public final class ReedlandPassageTest implements FabricClientGameTest {
             }
         });
     }
+    private boolean second;
     private void cross(){
         var host=world.getServer();
         host.waitFor(s->p.onGround(),168);
@@ -144,7 +145,11 @@ public final class ReedlandPassageTest implements FabricClientGameTest {
             check(ReedPassage.sailing(p),"no launch "+p.position()+" on ground "+p.onGround());
         });
         c.waitFor(mc->ReedPassage.launched(mc.player)>=0,60);
-        c.waitTicks(35);
+        c.waitTicks(14);
+        if(c.computeOnClient(mc->ReedPassage.launched(mc.player)>=0)){
+            shot(c,second?"blue_sail":"brass_cradle");
+        }
+        c.waitTicks(27);
     }
     private void cancel(){
         cross();
@@ -175,7 +180,9 @@ public final class ReedlandPassageTest implements FabricClientGameTest {
             listen();
             ashore();
             cancel();
+            second=true;
             cross();
+            shot(c,"departing");
             host.waitFor(s->!ReedPassage.sailing(p),845);
             host.runOnServer(s->{
                 quay=ReedPassage.quay(p);

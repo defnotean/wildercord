@@ -212,6 +212,7 @@ public final class OathholdLaw {
         PilotBook.init();
         FifthBell.init();
         MusterBook.init();
+        FeatherGame.init();
         SoundingBook.init();
         Lifeline.init();
         LanternRegister.init();
@@ -242,6 +243,8 @@ public final class OathholdLaw {
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
                 if(state.is(Blocks.CHISELED_COPPER.waxed().unaffected())){
+                    var court=FeatherGame.touch(server,pos);
+                    if(court!=InteractionResult.PASS)return court;
                     var camp=MusterBook.desk(server,pos);
                     if(camp!=InteractionResult.PASS)return camp;
                 }

@@ -1391,6 +1391,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "borrowed-legs": {
+    "description": "Follow the two fountain troupes at Sovereign Sun. Step onto the three copper plates for the shuttle game and dance, then earn a pair of ankle bells.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BorrowedLegsTest"]
+  },
   "muster-yard": {
     "description": "Follow eighteen walkers and merchants. Sign with three outfits, take a companion to the anvil and use field supplies across a restart.",
     "purpose": "area",
