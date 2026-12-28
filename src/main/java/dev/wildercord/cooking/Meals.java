@@ -49,6 +49,38 @@ public final class Meals {
 		}
 	}
 
+	/** Packaged portions are separate from Camp Pot recipes. Their
+	 * return trip is a visit to a school, with no bowl to refund. */
+	public static final Map<SchoolDish, StreetMeal> STREET = street();
+
+	private static Map<SchoolDish, StreetMeal> street() {
+		var table = new java.util.EnumMap<SchoolDish, StreetMeal>(SchoolDish.class);
+		for (var dish : SchoolDish.ALL) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Wildercord.id(dish.id()));
+			var food = new FoodProperties.Builder().nutrition(7).saturationModifier(.73F).build();
+			var portion = new StreetMeal(dish, new Item.Properties().setId(key).stacksTo(CookingRules.STACK)
+				.food(food, dish == SchoolDish.VENOM ? Consumables.defaultDrink().build() : Consumables.defaultFood().build()));
+			Registry.register(BuiltInRegistries.ITEM, key, portion);
+			table.put(dish, portion);
+		}
+		return java.util.Collections.unmodifiableMap(table);
+	}
+
+	public static final class StreetMeal extends Item {
+		public final SchoolDish dish;
+
+		private StreetMeal(SchoolDish dish, Properties settings) {
+			super(settings);
+			this.dish = dish;
+		}
+
+		@Override
+		public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+			out.accept(Component.translatable("tooltip.wildercord.street_meal", dish.hall()).withStyle(ChatFormatting.GOLD));
+			out.accept(Component.translatable("tooltip.wildercord.street_quarter", dish.quarter()).withStyle(ChatFormatting.AQUA));
+		}
+	}
+
 	public static final CampPotBlock CAMP_POT = pot();
 
 	/** The far-off spice every rare meal needs, sold by the wandering caravans. */

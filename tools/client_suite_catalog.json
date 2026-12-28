@@ -1361,6 +1361,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BreadRunTest"]
   },
+  "kitchen-walk": {
+    "description": "Visit all sixteen street kitchens. Follow each cook from the stove to the counter and check the food after reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.KitchenWalkTest"]
+  },
+  "second-helping": {
+    "description": "Take a portion up to Ember. Share it with a friend, return their reply to another cook and check the new terms and three friendships.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SecondHelpingTest"]
+  },
   "morning-market": {
     "description": "Follow the two bids from either end of Herring Hall through the actual crowd and see all twelve counters in use.",
     "purpose": "area",

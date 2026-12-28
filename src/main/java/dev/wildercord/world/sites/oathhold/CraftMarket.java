@@ -46,6 +46,7 @@ final class CraftMarket {
                 case 3 -> cloth(booth,dye,square.quarter(),n);
             }
         }
+        for(int corner=0;corner<4;corner++)SideKitchen.build(p,square,corner);
         for(int s:SIDES){
             var front=p.facade(0,0,0,s>0?SOUTH:NORTH);
             counter(front,dye,square,n,s);

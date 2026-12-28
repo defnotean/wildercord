@@ -61,6 +61,19 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var cook=entity.kitchen();
+        if(cook!=null){
+            var mc=Minecraft.getInstance();
+            if(mc.gui.screen()!=null || !entity.lighting())return;
+            float w=(float)cook.offer(entity.level().getGameTime()+(double)partial);
+            float alpha=w*Math.clamp((9-(float)Math.sqrt(state.distanceToCameraSq))*.577F,0,1);
+            if(alpha>.06){
+                String line=dev.wildercord.world.sites.oathhold.KitchenVoice.call(cook,
+                    dev.wildercord.world.sites.oathhold.SecondHelping.read(mc.player));
+                state.setData(REMARK,new Voice(Component.literal(line),2.582F+(1-w)*.146F,alpha));
+            }
+            return;
+        }
         var market=entity.atMarket();
         if(market!=null){
             var mc=Minecraft.getInstance();

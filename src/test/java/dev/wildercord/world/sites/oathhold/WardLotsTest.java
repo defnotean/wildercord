@@ -45,7 +45,7 @@ class WardLotsTest {
             var street=WardStreets.addresses(block);
             var here=byPlace.get((long)cx*4096+cz);
             assertNotNull(here);
-            assertEquals(GuildSquare.at(cx,cz)!=null?6:block.householder()?5:4,here.size(),block.toString());
+            assertEquals(GuildSquare.at(cx,cz)!=null?10:block.householder()?5:4,here.size(),block.toString());
             var occupied=new java.util.HashSet<Integer>();
             int a=block.left(),b=block.back(),r=block.mainWidth();
             if(block.layout()==WardPlan.Layout.HOUSE){
@@ -84,7 +84,7 @@ class WardLotsTest {
         assertArrayEquals(new int[]{173,289,291,169},layouts);
         assertEquals(8,original.size());
         assertEquals(922,count);
-        assertEquals(4247,residents);
+        assertEquals(4247+4*157,residents);
         assertEquals(1622,kerbs);
         assertEquals(2418,houses);
         assertEquals(4842,beds);

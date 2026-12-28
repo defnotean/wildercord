@@ -668,6 +668,16 @@ public final class OathholdPopulation {
             for(var p:BerthFolk.BIDDERS)
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
         }
+        // The kitchens open onto the outside of the old guild
+        // squares. Index by plot, not by all kitchens on every chunk.
+        for(int gx=startGx;gx<=endGx;gx+=48)for(int gz=startGz;gz<=endGz;gz+=48){
+            var workshop=GuildSquare.at(gx+24,gz+24);
+            if(workshop==null)continue;
+            for(int corner=0;corner<4;corner++){
+                var p=StreetCook.at(workshop,corner).post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

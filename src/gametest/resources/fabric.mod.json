@@ -192,6 +192,8 @@
       "dev.wildercord.world.sites.RoadQuiltTest",
       "dev.wildercord.world.sites.CampFriendsTest",
       "dev.wildercord.world.sites.BreadRunTest",
+      "dev.wildercord.world.sites.KitchenWalkTest",
+      "dev.wildercord.world.sites.SecondHelpingTest",
       "dev.wildercord.world.sites.MorningMarketTest",
       "dev.wildercord.world.sites.FishAuctionTest",
       "dev.wildercord.world.sites.TwelfthBoatTest",

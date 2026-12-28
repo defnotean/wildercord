@@ -20,6 +20,9 @@ RELICS = set(armory_art.SPECIAL) | {
 
 
 def icon(name, phase):
+    if name.startswith('street_meal_'):
+        import school_meals
+        return school_meals.COOKS[name][1]()
     if name in ('sun_carp','river_carp'):
         import flying_carp
         return flying_carp.sun() if name == 'sun_carp' else flying_carp.river()

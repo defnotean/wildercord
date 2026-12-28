@@ -178,6 +178,7 @@ public final class OathholdLaw {
         FisherVoice.init();
         WalkersBook.init();
         LastBasket.init();
+        SecondHelping.init();
         WingLesson.init();
         RescueWing.init();
         QuiltFire.init();

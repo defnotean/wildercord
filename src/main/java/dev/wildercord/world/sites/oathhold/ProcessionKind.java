@@ -16,6 +16,7 @@ enum ProcessionKind {
     DOCK("Wharf",7680,DockHand.class,DockHand::get,DockHand::read),
     WASH("WashDay",7168,WashDay.class,WashDay::get,WashDay::read),
     WINGS("WingMaker",6144,WingMaker.class,WingMaker::get,WingMaker::read),
+    COOK("StreetKitchen",5440,StreetCook.class,StreetCook::get,StreetCook::read),
     RIVER("RiverHand",4096,RiverHand.class,RiverHand::get,RiverHand::read),
     MARKET("LastBasket",4000,MarketHand.class,MarketHand::get,MarketHand::read),
     ROUNDS("RoundTrip",2368,Roundsman.class,Roundsman::get,Roundsman::read),

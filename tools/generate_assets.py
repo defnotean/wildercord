@@ -1090,6 +1090,8 @@ def write_lang(runes):
     import cooking_art
     lang.update(cooking_art.LANG)
     cooking_art.write(sys.modules[__name__])
+    import school_meals
+    school_meals.write(sys.modules[__name__], lang)
     import mount_art
     lang.update(mount_art.LANG)
     mount_art.write(sys.modules[__name__])

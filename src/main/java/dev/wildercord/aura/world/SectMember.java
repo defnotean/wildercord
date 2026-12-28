@@ -61,7 +61,7 @@ public final class SectMember extends PathfinderMob {
     @Nullable SchoolCircle circle;
     public boolean inCircle(){return circle!=null;}
     public int classBeat(){return circle==null?-1:circle.elapsed(level().getGameTime());}
-    boolean busy(){return visitor!=null || company.busy() || inCircle();}
+    boolean busy(){return plate()!=0 || visitor!=null || company.busy() || inCircle();}
     boolean holdingClass(ServerPlayer guest){return visitor==guest && !company.busy() && !inCircle();}
     boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0;}
     void attend(SectDuty action){act(action.ordinal());}
@@ -95,6 +95,10 @@ public final class SectMember extends PathfinderMob {
         if(busy() && !(company.with(host) && company.walking()))return false;
         return duty()!=SectDuty.SLEEP && duty()!=SectDuty.SNOOZE && !life.ateRecently(level().getGameTime()) && !life.full();
     }
+    private static final EntityDataAccessor<Long> PLATE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    final SharedPlate lunch=new SharedPlate();
+    public long plate(){return entityData.get(PLATE);}
+    void plate(long pose){entityData.set(PLATE,pose);}
     private final CampGuest camp=new CampGuest();
     public boolean shareFire(ServerPlayer host,dev.wildercord.world.sites.oathhold.Quilt cloth){
         if(!resident() || !isAlive() || level()!=host.level() || Friendship.of(host,this).affinity()<8
@@ -213,6 +217,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(VOICE,Component.empty());
         builder.define(FADE,0L);
         builder.define(START,0L);
+        builder.define(PLATE,0L);
         builder.define(MATCH,0);
         builder.define(INLAY,BlockPos.ZERO);
     }
@@ -344,6 +349,7 @@ public final class SectMember extends PathfinderMob {
             life.live(duty(),now,Math.floorDiv(level.getOverworldClockTime(),24000L));
             updateFitness();
         }
+        if(lunch.tick(this,now))return;
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
                 && visitor.level()==level && distanceToSqr(visitor)<100){
             if(now>=speaking && action()==BOW)act(TALK);
@@ -504,6 +510,12 @@ public final class SectMember extends PathfinderMob {
 
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
+        var item=player.getItemInHand(hand);
+        if(item.getItem() instanceof dev.wildercord.cooking.Meals.StreetMeal meal){
+            if(player instanceof ServerPlayer server)SharedPlate.serve(this,server,item,meal);
+            return InteractionResult.SUCCESS;
+        }
+        if(plate()!=0)return InteractionResult.SUCCESS;
         if(player instanceof ServerPlayer server && !company.use(this,server) && !FolkTalk.greet(server,this))return InteractionResult.PASS;
         return InteractionResult.SUCCESS;
     }
