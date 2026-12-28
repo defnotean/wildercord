@@ -120,6 +120,30 @@ public final class MarinerChartTest extends ANewDay {
         client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(8));
         client.waitTicks(6);
     }
+    private void campPortraits(){
+        click("Wild · N");verify(WILD,0,1,true);
+        picture("first_sketch");
+        for(var c:WildCamp.ALL){
+            click(c.kind+" · ");
+            verify(WILD,c.slot(),1,false);
+            picture("print_"+c.slot());
+        }
+        tap(KEY_DOWN);verify(WILD,0,1,false);
+        tap(KEY_UP);verify(WILD,5,1,false);
+        tap(KEY_F);verify(WILD,0,1,true);
+        tap(KEY_N);verify(BASKET,0,1,true);
+        tap(KEY_N);tap(KEY_LEFT);verify(WILD,5,1,false);
+        click("Mark.");
+        bird(WILD,5,WildCamp.MOSS.point(-2,2,4));
+        open();
+        tap(KEY_R);chart();
+        verify(WILD,5,1,false);
+        tap(KEY_BACKSPACE);
+        client.waitFor(mc->guide(mc.player)==null,68);
+        open();
+        tap(KEY_R);chart();
+        click(BASKET.title);
+    }
     private void streetSigns(){
         click("City · V");
         verify(BELLS,0,1,true);
@@ -178,6 +202,7 @@ public final class MarinerChartTest extends ANewDay {
             picture("plate_"+r.key);
         }
         streetSigns();
+        campPortraits();
         click("Post · P");
         verify(POST,0,1,true);
         picture("post");

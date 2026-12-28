@@ -33,7 +33,8 @@ public enum MarinerRoute {
     FEATHER(21,"feather","Borrowed Legs",3),
     WINDOWS(22,"cranes","Two Windows",4),
     KOI(23,"koi","The Moon Thief",5),
-    TILT(24,"tilt","Seven under the Rim",9);
+    TILT(24,"tilt","Seven under the Rim",9),
+    WILD(25,"prints","Under the Stars",6);
 
     public static final List<MarinerRoute> ALL=List.of(values());
     /** The same sixteen spaces have little plates on the reverse. */
@@ -64,6 +65,7 @@ public enum MarinerRoute {
                 for(var g:Outfit.ALL)knots+=MusterBook.knots(n,g);
                 yield knots+" / 9";
             }
+            case WILD -> (Integer.bitCount(n&63)+Integer.bitCount(n>>8&63))+" / 12";
             case TILT -> (LionShield.count(n)+(LionShield.asked(n)?1:0)+(LionShield.forged(n)?1:0))+" / 8";
             case KOI -> StreetGuide.scales(n)+" / 8";
             case WINDOWS -> TwinWindows.lit(n)?TwinWindows.answers(n)+" / 16":Integer.bitCount(n&7)+" / 4";
@@ -89,6 +91,7 @@ public enum MarinerRoute {
             case CREWS -> StreetGuide.crews(p,home);
             case WINDOWS -> StreetGuide.windows(p);
             case TILT -> LionShield.book(p);
+            case WILD -> SixPrints.read(p).chart();
             case KOI -> StreetGuide.carp(MoonThief.read(p));
             case FEATHER -> FeatherGame.flags(p);
             case WARDS -> Ward.chart(Quilt.read(p),Postbag.record(p));
@@ -127,6 +130,7 @@ public enum MarinerRoute {
             case FEATHER -> StreetGuide.nextGame(n);
             case WINDOWS -> StreetGuide.nextWindow(ink);
             case TILT -> StreetGuide.nextLion(n);
+            case WILD -> StreetGuide.nextPrint(n);
             case KOI -> StreetGuide.nextCup(n);
             case WARDS -> Ward.suggest(ink);
             case VOYAGES -> {
@@ -224,6 +228,7 @@ public enum MarinerRoute {
             case FEATHER -> StreetGuide.game(index,n);
             case WINDOWS -> StreetGuide.window(index,ink);
             case TILT -> StreetGuide.rail(index,n);
+            case WILD -> StreetGuide.naturalist(index,n);
             case KOI -> StreetGuide.pool(index,n);
             case WARDS -> Ward.stop(index,ink);
             case CHAIN -> chain(index,n);

@@ -16,6 +16,8 @@ import dev.wildercord.world.sites.oathhold.MarinerChart;
 import dev.wildercord.world.sites.oathhold.MarinerChart.Pin;
 import dev.wildercord.world.sites.oathhold.MarinerRoute;
 import dev.wildercord.world.sites.oathhold.MarinerRoute.Stop;
+import dev.wildercord.world.sites.oathhold.WildCamp;
+import dev.wildercord.world.sites.oathhold.SixPrints;
 import dev.wildercord.world.sites.oathhold.Whereabouts;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -45,7 +47,8 @@ public final class MarinerScreen extends Screen {
     private final Button[] seals=new Button[MarinerRoute.POST.size];
     private static final Identifier WAX=texture("postmarks");
     private final Button[] signs=new Button[MarinerRoute.STREET.size()];
-    private Button city;
+    private Button city,wild;
+    private final Button[] prints=new Button[WildCamp.ALL.size()];
     private final String[] tallies=new String[signs.length];
     private Button previous,next,track,letters,out,in,centre,close,reverse,flip,mail;
     private Pin original;
@@ -110,6 +113,7 @@ public final class MarinerScreen extends Screen {
     private Pin selected(){return new Pin(route,moving?-1:index,school);}
     private boolean menu(){return route==MarinerRoute.SUPPER;}
     private boolean post(){return route==MarinerRoute.POST;}
+    private boolean album(){return route==MarinerRoute.WILD;}
     private boolean street(){return MarinerRoute.STREET.contains(route);}
     private static String signName(MarinerRoute r){
         return switch(r){
@@ -128,15 +132,22 @@ public final class MarinerScreen extends Screen {
         if(next==route){
             setRoute(original==null?new Pin(MarinerRoute.VOYAGES,-1):original);
         }else{
-            if(!post() && !menu() && !street())original=selected();
+            if(!post() && !menu() && !street() && !album())original=selected();
             setRoute(new Pin(next,-1));
         }
         focus();setFocused(key);
     }
     private void flip(){tray(MarinerRoute.SUPPER,flip);}
     private void postmark(){tray(MarinerRoute.POST,mail);}
+    private void animals(){tray(MarinerRoute.WILD,wild);}
     private void streets(){tray(street()?route:MarinerRoute.STREET.getFirst(),city);}
     private void turn(){
+        if(album() && stop().done() && minecraft.player!=null){
+            var c=WildCamp.ALL.get(index);
+            minecraft.player.connection.sendCommand("adventurer prints "+c.name().toLowerCase(java.util.Locale.ROOT));
+            minecraft.gui.setScreen(null);
+            return;
+        }
         if(friend==null)return;
         school=!school;
         moving=false;
@@ -189,9 +200,14 @@ public final class MarinerScreen extends Screen {
             var r=MarinerRoute.STREET.get(i);
             signs[i]=key(signX(i)-spacing()/2+1,198,spacing()-2,65,r.title,()->openSign(r));
         }
-        flip=key(355,11,46,19,"Meals",this::flip);
-        mail=key(403,11,42,19,"Post",this::postmark);
-        city=key(447,11,43,19,"City",this::streets);
+        for(var c:WildCamp.ALL){
+            int i=c.slot();
+            prints[i]=key(signX(i)-17,198,35,65,c.kind,()->step(i));
+        }
+        flip=key(354,11,35,19,"Meals",this::flip);
+        mail=key(390,11,32,19,"Post",this::postmark);
+        city=key(423,11,32,19,"City",this::streets);
+        wild=key(456,11,34,19,"Wild",this::animals);
         previous=key(298,169,64,19,"Previous stop",()->step(index-1));
         next=key(444,169,64,19,"Next stop",()->step(index+1));
         track=key(371,169,64,19,"Mark",this::pin);
@@ -205,6 +221,15 @@ public final class MarinerScreen extends Screen {
     }
     private String printedName(){return school?friend.name():stop().name();}
     private String instructions(){
+        if(album()){
+            var c=WildCamp.ALL.get(index);
+            var b=SixPrints.read(minecraft.player);
+            var q=b.get(c);
+            if(q!=null && b.open() && stop().done()){
+                return "First seen in "+q.place()+" at "+q.where().toShortString()+". "+
+                    (b.choice()==c?"Leads":"Choose it to lead")+" at camp for "+c.gift+". Crouch and touch the fire empty-handed.";
+            }
+        }
         if(!school)return stop().hint();
         var q=Petition.ALL.get(index);
         String tail=CourtRoll.of(minecraft.player).filed(q)?"Ask them to gather the class.":
@@ -215,6 +240,12 @@ public final class MarinerScreen extends Screen {
         flip.setMessage(Component.literal(menu()?"Back · G":"Meals · G"));
         mail.setMessage(Component.literal(post()?"Back · P":"Post · P"));
         city.setMessage(Component.literal(street()?"Back · V":"City · V"));
+        wild.setMessage(Component.literal(album()?"Back · N":"Wild · N"));
+        for(var c:WildCamp.ALL){
+            var b=prints[c.slot()];
+            b.active=b.visible=album();
+            if(album())b.setMessage(Component.literal(c.kind+" · "+c.house+" · "+state(c)));
+        }
         for(int i=0;i<signs.length;i++){
             signs[i].active=signs[i].visible=street();
             if(street()){
@@ -231,14 +262,15 @@ public final class MarinerScreen extends Screen {
                 (stops[i].done()?" · Printed":"")));
         }
         for(int i=0;i<medals.length;i++){
-            medals[i].active=medals[i].visible=!post() && !street();
+            medals[i].active=medals[i].visible=!post() && !street() && !album();
             String title=menu()?SchoolDish.ALL.get(i).title+" · "+SchoolDish.ALL.get(i).hall()+
                 (stops[i].done()?" · Returned":""):MarinerRoute.COINS.get(i).title;
             medals[i].setMessage(Component.literal(title));
         }
         friend=route==MarinerRoute.COURT?CourtMap.read(minecraft.player).address(CourtRoll.of(minecraft.player),index):null;
         if(friend==null)school=false;
-        reverse.active=reverse.visible=friend!=null;
+        reverse.active=reverse.visible=friend!=null || album() && stop().done();
+        if(album())reverse.setMessage(Component.literal("Invite · K. "+WildCamp.ALL.get(index).gift));
         if(friend!=null)reverse.setMessage(Component.literal(school?"Hearing · K":"School · K. "+friend.name()));
         String tip=selected().equals(marked)?"Unmark":moving?"Follow":"Mark";
         track.setMessage(Component.literal(tip+". "+printedName()+". "+instructions()));
@@ -260,10 +292,10 @@ public final class MarinerScreen extends Screen {
             openSign(MarinerRoute.STREET.get(at));
             return;
         }
-        if(menu() || post()){
+        if(menu() || post() || album()){
             if(i==route.ordinal()){setRoute(new Pin(route,-1));focus();}
             else step(index+Integer.signum(i-route.ordinal()));
-            setFocused(post()?seals[index]:medals[index]);
+            setFocused(album()?prints[index]:post()?seals[index]:medals[index]);
             return;
         }
         var r=MarinerRoute.COINS.get(floorMod(i,medals.length));
@@ -360,6 +392,7 @@ public final class MarinerScreen extends Screen {
             case InputConstants.KEY_G -> flip();
             case InputConstants.KEY_P -> postmark();
             case InputConstants.KEY_V -> streets();
+            case InputConstants.KEY_N -> animals();
             case InputConstants.KEY_K -> turn();
             case InputConstants.KEY_F -> choose(route.ordinal());
             case InputConstants.KEY_R -> send("");
@@ -432,7 +465,11 @@ public final class MarinerScreen extends Screen {
         label(g,centre.getMessage().getString(),192,282,82,centre.isHoveredOrFocused()?WHITE:AQUA,1);
     }
     private String caption(double mx,double my){
-        for(var b:street()?signs:post()?seals:medals)if(b.isHovered())return b.getMessage().getString();
+        if(flip.isHovered())return "Meals · G";
+        if(mail.isHovered())return "Post · P";
+        if(city.isHovered())return "City stories · V";
+        if(wild.isHovered())return "Field sketches · N";
+        for(var b:album()?prints:street()?signs:post()?seals:medals)if(b.isHovered())return b.getMessage().getString();
         if(ChartView.within(mx,my)){
             int n=near(mx,my);
             if(n>=0)return stops[n].name();
@@ -441,6 +478,7 @@ public final class MarinerScreen extends Screen {
         if(track.isHoveredOrFocused())return selected().equals(marked)?"Recall the swallow":
             moving?"Follow each new clue":"Stick to this stop";
         if(centre.isHoveredOrFocused())return page.here()?"Show my location":"Find the selected stop";
+        if(album())return moving?"Sketches and prints · "+route.tally(page.ink(route)):"F · Next study";
         if(street())return moving?"Choose a hanging sign":"F · Follow the story";
         if(post())return moving?"Red · Clerk    Blue · Groom":"F · Follow the story";
         if(menu())return moving?"Choose a dish":"F · Follow next order";
@@ -485,15 +523,44 @@ public final class MarinerScreen extends Screen {
             if(route==r)plate(g,x-3,257,89,57,7,7);
         }
     }
+    private String state(WildCamp c){
+        long n=page.ink(route);
+        if((n&c.mark())!=0)return (n>>16&7)==c.slot()?"Lead":"Print";
+        return (n>>8&c.mark())!=0?"Bring":(n&64)!=0?"Find":"Ask";
+    }
+    private void studies(GuiGraphicsExtractor g){
+        g.blit(RenderPipelines.GUI_TEXTURED,ChartMedals.LACQUER,291,196,0,92,222,68,336,160);
+        for(var c:WildCamp.ALL){
+            int i=c.slot(),x=signX(i);
+            boolean raised=prints[i].isHoveredOrFocused() || index==i;
+            int y=raised?198:201;
+            ChartMedals.portrait(g,i,x-18,y,36);
+            if(marked!=null && marked.route()==route && marked.index(page.ink(route))==i)
+                plate(g,x+4,y-3,48,48,15,20);
+            var name=switch(c){
+                case STAG->"Stag";
+                case HARE->"Hare";
+                case HEDGE->"Burr";
+                case MOTH->"Moth";
+                case FOX->"Fox";
+                case MOSS->"Moss";
+            };
+            label(g,name,x,239,34,raised?WHITE:GOLD,1);
+            label(g,state(c),x,251,34,stops[i].done()?GOLD:AQUA,1);
+            if(i==index)plate(g,x-3,257,89,57,7,7);
+        }
+    }
     private void page(GuiGraphicsExtractor g,double mx,double my){
         int k=menu() || post()?index:route.ordinal();
-        if(menu())serving(g,k,297,17,56);
+        if(album())ChartMedals.portrait(g,index,292,13,64);
+        else if(menu())serving(g,k,297,17,56);
         else if(post())stamp(g,k,297,17,56);
         else if(street())ChartMedals.sign(g,MarinerRoute.STREET.indexOf(route),297,17,56);
         else ChartMedals.print(g,k,297,17,true);
-        plateKey(g,flip,flip.getMessage().getString(),355,11,0,46);
-        plateKey(g,mail,mail.getMessage().getString(),403,11,0,42);
-        plateKey(g,city,city.getMessage().getString(),447,11,0,43);
+        plateKey(g,flip,menu()?"Back":"Meals",354,11,0,35);
+        plateKey(g,mail,post()?"Back":"Post",390,11,0,32);
+        plateKey(g,city,street()?"Back":"City",423,11,0,32);
+        plateKey(g,wild,album()?"Back":"Wild",456,11,0,34);
         label(g,route.title,429,36,145,MILK,1.21F);
         String tag=school?"Friend":stop().done()?"Done":menu()?SchoolDish.ALL.get(index).hall():moving?"Next":"Stop";
         label(g,tag+"  "+(index+1)+" / "+stops.length,429,61,144,AQUA,1);
@@ -527,7 +594,8 @@ public final class MarinerScreen extends Screen {
         plateKey(g,previous,"< Prev",298,169,0,64);
         plateKey(g,track,selected().equals(marked)?"Unmark":moving?"Follow":"Mark",371,169,0,64);
         plateKey(g,next,"Next >",444,169,0,64);
-        if(street())guildSigns(g);
+        if(album())studies(g);
+        else if(street())guildSigns(g);
         else if(post())witnesses(g);
         else for(int i=0;i<medals.length;i++){
             int x=ChartMedals.x(i),y=ChartMedals.y(i);
@@ -544,7 +612,10 @@ public final class MarinerScreen extends Screen {
             if(marked!=null && (menu()?marked.route()==route && marked.index(page.ink(route))==i:
                 marked.route().ordinal()==i))plate(g,x+2,y-16,48,48,15,20);
         }
-        if(reverse.visible){
+        if(album() && reverse.visible){
+            plateKey(g,reverse,"Invite · K",296,272,65,81);
+            label(g,state(WildCamp.ALL.get(index)),404,278,45,GOLD,1);
+        }else if(reverse.visible){
             plateKey(g,reverse,school?"Hearing · K":"School · K",296,272,65,81);
             label(g,school?"To town":"Go back",404,278,45,GOLD,1);
         }else label(g,caption(mx,my),360,278,130,GOLD,1);

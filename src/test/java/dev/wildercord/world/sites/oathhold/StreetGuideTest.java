@@ -146,4 +146,33 @@ class StreetGuideTest {
             }
         }
     }
+
+    @Test void theSwallowAlwaysBringsAnUnboundStudyHomeFirst(){
+        var pin=new MarinerChart.Pin(WILD,-1);
+        var page=CampBook.NEW.visit(WildCamp.FOX);
+        assertEquals(4,pin.index(page.chart()));
+        int j=0;
+        for(var c:WildCamp.ALL.reversed()){
+            page=page.trace(c,new BlockPos(1301,89,-413),net.minecraft.resources.Identifier.parse("minecraft:plains"));
+            int n=page.chart();
+            assertEquals(c.slot(),pin.index(n));
+            var target=pin.place(n);
+            var keeper=FieldHand.guide(c);
+            var p=keeper.post();
+            assertEquals(new BlockPos(p.lx(),p.ly(),p.lz()),target.local());
+            assertTrue(target.hint().contains(keeper.name()));
+            assertFalse(target.done());
+            assertEquals(++j+" / 12",WILD.tally(n));
+            page=page.print(c);
+            assertTrue(WILD.stop(c.slot(),page.chart()).done());
+            assertEquals(++j+" / 12",WILD.tally(page.chart()));
+        }
+        for(var c:WildCamp.ALL){
+            var f=page.choose(c);
+            assertEquals(c.slot(),pin.index(f.chart()));
+            assertTrue(pin.place(f.chart()).hint().contains(c.gift));
+            assertTrue(pin.place(f.fold(true).chart()).hint().contains("open"));
+            for(int i=0;i<256;i++)assertTrue(WILD.stop(c.slot(),i+(i<<8)).hint().length()<=165);
+        }
+    }
 }

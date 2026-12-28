@@ -239,4 +239,31 @@ final class StreetGuide {
             yet?name+" Change smiths any time. Use /adventurer tilt.":name+" Bring six names and the drummer's answer.";
         return new Stop(b,f.name(),hint,yet);
     }
+
+    static int nextPrint(int n){
+        int drawn=n>>8&63;
+        int waiting=drawn&~n;
+        if(waiting!=0)return Integer.numberOfTrailingZeros(waiting);
+        int first=(n>>16&7)%6;
+        for(int j=0;j<6;j++){
+            int slot=(first+j)%6;
+            if((n&(1<<slot))==0)return slot;
+        }
+        return first;
+    }
+    static Stop naturalist(int i,int n){
+        var c=WildCamp.ALL.get(i);
+        var actor=FieldHand.guide(c);
+        var p=actor.post();
+        var at=new BlockPos(p.lx(),p.ly(),p.lz());
+        boolean done=(n&c.mark())!=0;
+        String gate=c.gate()+" gate. ";
+        String hint;
+        if((n&CampBook.STARTED)==0)hint=gate+"Ask "+actor.name()+" or another worker at the wagon for a book. Look beyond the walls for a "+c.kind.toLowerCase(java.util.Locale.ROOT)+".";
+        else if((n&CampBook.FOLDED)!=0)hint="Your sketchbook is closed. Use /adventurer prints open before you watch an animal or make camp.";
+        else if(done)hint="Invite the "+c.kind.toLowerCase(java.util.Locale.ROOT)+" to lead for "+c.gift+". Crouch and touch a lit campfire empty-handed.";
+        else if((n>>8&c.mark())!=0)hint=gate+"Bring the drawing to "+actor.name()+" at the desk in "+c.house+". Watch the animals beside the print.";
+        else hint="Crouch and watch. "+c.study();
+        return new Stop(at,c.kind+" · "+actor.name(),hint,done);
+    }
 }

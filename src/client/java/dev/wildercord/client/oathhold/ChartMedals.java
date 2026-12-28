@@ -18,7 +18,17 @@ public final class ChartMedals {
     public static void sign(GuiGraphicsExtractor g,int i,int x,int y,int size){
         g.blit(RenderPipelines.GUI_TEXTURED,LACQUER,x,y,i*size,size==56?0:56,size,size,336,160);
     }
+    private static final Identifier ALBUM=Wildercord.id("textures/gui/city_wild.png");
+    static void portrait(GuiGraphicsExtractor g,int i,int x,int y,int n){
+        g.blit(RenderPipelines.GUI_TEXTURED,ALBUM,x,y,i*n,n==64?0:64,n,n,384,100);
+    }
     public static void ticket(GuiGraphicsExtractor g,MarinerRoute route,int size){
+        if(route==MarinerRoute.WILD){
+            int tile=size>36?64:36;
+            g.pose().scale(size/(float)tile,size/(float)tile);
+            portrait(g,0,0,0,tile);
+            return;
+        }
         int sign=MarinerRoute.STREET.indexOf(route);
         int n=size>28?56:sign>=0?36:28;
         g.pose().scale(size/(float)n,size/(float)n);

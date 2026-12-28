@@ -21,7 +21,7 @@ class MarinerRouteTest {
         var keys=new HashSet<String>();
         var addresses=new HashSet<BlockPos>();
         assertEquals(16,COINS.size());
-        assertEquals(24,ALL.size());
+        assertEquals(25,ALL.size());
         assertEquals(java.util.List.of(BELLS,CREWS,FEATHER,WINDOWS,KOI,TILT),STREET);
         for(var r:ALL){
             assertTrue(keys.add(r.key));
@@ -44,7 +44,7 @@ class MarinerRouteTest {
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(-1,0));
             assertThrows(IndexOutOfBoundsException.class,()->r.stop(r.size,0));
         }
-        assertEquals(244,addresses.size());
+        assertEquals(250,addresses.size());
     }
     @Test void chartAndRegisterShareOneBirdAndKeepTheLettersAndWind(){
         for(int sent=0;sent<=SENT;sent++){
@@ -83,7 +83,10 @@ class MarinerRouteTest {
         assertEquals(new MarinerChart.Pin(TILT,-1),MarinerChart.pin(1<<26|8<<16));
         assertEquals(new MarinerChart.Pin(TILT,8),MarinerChart.pin(1<<26|8<<16|9<<20));
         assertNull(MarinerChart.pin(1<<26|8<<16|10<<20));
-        assertNull(MarinerChart.pin(1<<26|9<<16));
+        assertEquals(new MarinerChart.Pin(WILD,-1),MarinerChart.pin(1<<26|9<<16));
+        assertEquals(new MarinerChart.Pin(WILD,5),MarinerChart.pin(1<<26|9<<16|6<<20));
+        assertNull(MarinerChart.pin(1<<26|9<<16|7<<20));
+        assertNull(MarinerChart.pin(1<<26|10<<16));
         assertNull(MarinerChart.pin(1<<26|13<<20));
         assertNull(MarinerChart.pin(1<<26|1<<25|3<<20));
         assertEquals(new MarinerChart.Pin(BASKET,11),MarinerChart.pin(1<<26|12<<20));

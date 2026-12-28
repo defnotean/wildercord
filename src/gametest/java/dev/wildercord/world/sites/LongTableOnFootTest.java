@@ -70,6 +70,13 @@ public final class LongTableOnFootTest extends WalkingVisitor {
             walk("west",-27.5,56.5,6);
             face(-27.5,3.1,27);
             shot("06_oven");
+            // The two wing sellers now stand between the bridge and
+            // the bakery. Follow their customer aisle back to the oven.
+            walk("blue awning",-33.5,51.5,2);
+            face(-30.6,3.14,42.344);
+            shot("06_blue");
+            walk("wing merchants",-33.5,37.5,1);
+            walk("bakery turn",-28.5,36.5,2);
             walk("loaves",-28.26,20.54,3);
             talk(23);
             key(InputConstants.KEY_1);

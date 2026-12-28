@@ -64,6 +64,21 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var fieldHand=entity.fieldHand();
+        if(fieldHand!=null){
+            double t=entity.level().getGameTime()+(double)partial;
+            float w=(float)fieldHand.call(t);
+            if(w<=.06 || !entity.lighting() || !inEarshot(entity))return;
+            int reply=fieldHand.partner();
+            if(reply<0)return;
+            if(entity.level().getEntitiesOfClass(OathholdCitizen.class,entity.getBoundingBox().inflate(5),
+                e->e.fieldHand()!=null && e.fieldHand().id()==reply && e.lighting() && e.isAlive() &&
+                !e.isInvisible() && e.hasLineOfSight(entity)).isEmpty())return;
+            float alpha=w*Math.clamp((10-(float)Math.sqrt(state.distanceToCameraSq))*.526F,0,1);
+            state.setData(REMARK,new Voice(Component.literal(dev.wildercord.world.sites.oathhold.Understory.call(fieldHand)),
+                2.42F+(1-w)*.137F,alpha));
+            return;
+        }
         var tilt=entity.tilt();
         if(tilt!=null){
             double t=entity.level().getGameTime()+(double)partial;

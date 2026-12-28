@@ -33,6 +33,7 @@ public final class FairEvening {
         SlackWater.submit(context,mc,MAT);
         KoiPool.line(context,mc,MAT);
         GuardLight.submit(context,mc,MAT);
+        Brushfire.submit(context,mc,MAT);
         MusterStalls.sail(context,mc,MAT);
         FeatherShow.bells(context,mc,MAT);
         CraneFlight.takeoff(context,mc,MAT);
@@ -43,6 +44,7 @@ public final class FairEvening {
         var gate=Playbill.gateView(mc.player);
         if(gate!=null){
             HighDrapes.submit(context,mc,gate,MAT);
+            WildEvening.submit(context,mc,gate,MAT);
             PostalCounter.submit(context,mc,gate,MAT);
             GuardRooms.submit(context,mc,gate,MAT);
             BellStriker.submit(context,mc,gate,MAT);

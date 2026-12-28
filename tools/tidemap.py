@@ -329,10 +329,11 @@ def write(g):
     from mariners import tray
     from first_post import stamps
     from street_bills import signs
+    from wild_portraits import album
     root=g.ASSETS/'textures/gui'
     root.mkdir(parents=True,exist_ok=True)
     full,small=print_chart()
     for name,img in [('city_detail',full),('city_plan',small),('city_medals',tray()),
                      ('city_postmarks',stamps()),('city_pennants',signs()),
-                     ('city_case',frame()),('city_pins',hardware())]:
+                     ('city_wild',album()),('city_case',frame()),('city_pins',hardware())]:
         img.save(root/(name+'.png'))

@@ -61,6 +61,7 @@ final class Boulevards {
                 Promenade.landing(p.facade(0,0,930,SOUTH),r,f);
                 SongCrossing.pave(p.facade(0,0,704,SOUTH),f,704);
                 SongCrossing.pave(p.facade(0,0,930,SOUTH),f,930);
+                WildBooth.draw(p,r);
             }else Promenade.sea(p.facade(0,0,490,SOUTH));
         },true));
         return m;

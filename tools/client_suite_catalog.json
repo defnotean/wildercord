@@ -1391,6 +1391,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.OuterCornersTest"]
   },
+  "brush-trail": {
+    "description": "Six mobile natural history gardens at the three land gates, 36 reachable artists and keepers, a persistent sketchbook.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BrushTrailTest"]
+  },
+  "under-stars": {
+    "description": "Follow six living subjects, finish six prints, choose the campfire leader and share a protected meal beyond the city.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.UnderTheStarsTest"]
+  },
   "seven-lists": {
     "description": "Two clockwork riders, a loaned shield, blocks, footwork, seven names and a guard shared with a hound.",
     "purpose": "area",
