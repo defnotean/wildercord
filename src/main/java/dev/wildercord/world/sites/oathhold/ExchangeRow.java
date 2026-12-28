@@ -365,6 +365,88 @@ final class ExchangeRow {
         p.put(5,13,-6,FLOWER_POT);
     }
 
+    /** Four cuts to a street. Adjacent shops always have different
+     * trades. The roofs change again with the next road's stone. */
+    private static void lintel(Stonework p,Lot h,Livery f){
+        int cut=(h.shop().ordinal()+h.road().ordinal())&3;
+        for(int s:SIDES){
+            int x=s*2;
+            p.post(x,2,-16,6,cut==0?f.wall():cut==2?f.post():BEAM);
+            p.put(x,2,-16,cut==3?COPPER_ROSE:f.belt());
+            p.put(x,3,-16,cut==0?f.belt():f.post());
+            p.put(x,5,-16,cut==1?f.drape():f.seam());
+            p.put(x,7,-16,f.roof());
+        }
+        p.across(-2,6,-16,2,TIMBER);
+        p.put(0,6,-16,f.post());
+        p.put(0,5,-16,LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
+        switch(cut){
+            case 0->{
+                p.across(-1,7,-16,1,f.wall());
+                p.put(0,8,-16,f.roof());
+                for(int s:SIDES){
+                    p.corbel(s,5,-16,f.stair(),s<0?WEST:EAST);
+                    p.stair(s,8,-16,f.stair(),s<0?EAST:WEST);
+                }
+                p.put(0,9,-16,BRASS);
+                p.put(0,10,-16,LIT);
+            }
+            case 1->{
+                for(int s:SIDES){
+                    p.put(2*s,7,-16,f.belt());
+                    p.post(s,7,-16,8,f.roof());
+                    p.put(s,9,-16,f.seam());
+                    p.put(s,10,-16,f.rail());
+                }
+                p.put(0,7,-16,f.glass());
+                p.put(0,8,-16,BRASS);
+            }
+            case 2->{
+                p.across(-3,7,-16,3,f.seam());
+                p.across(-1,8,-16,1,f.roof());
+                for(int s:SIDES)p.put(3*s,8,-16,f.post());
+                p.put(0,7,-16,LIT);
+            }
+            default->{
+                p.put(0,7,-16,f.belt());
+                for(int s:SIDES)p.put(s,7,-16,f.drape());
+            }
+        }
+    }
+
+    private static void awning(Stonework p,Lot h,Livery f){
+        int i=h.shop().ordinal();
+        for(int x=3;x<=7;x++){
+            p.put(x,6,-15,(x+i)%2==0?f.seam():f.roof());
+            p.put(x,6,-12,x%2==0?f.belt():f.roof());
+        }
+        switch(ShopWindow.design(h)){
+            case 0->{
+                for(int x=4;x<=6;x++)p.along(x,7,-15,-12,x==5?f.drape():f.wall());
+                p.along(5,8,-15,-12,f.seam());
+            }
+            case 1->{
+                p.post(6,7,-13,10,BRICKS);
+                p.put(6,9,-13,MID);
+                p.put(6,11,-13,BRICK_WALL);
+                p.put(6,12,-13,FLOWER_POT);
+                p.along(4,7,-15,-12,f.seam());
+            }
+            case 2->{
+                p.box(4,7,-14,6,7,-12,f.glass());
+                p.put(5,7,-13,LIT);
+                p.post(5,8,-13,9,f.seam());
+                p.put(5,10,-13,BRASS);
+                p.put(5,11,-13,LIGHTNING_ROD.waxed().unaffected());
+            }
+            default->{
+                p.across(3,7,-13,7,f.wall());
+                p.across(4,8,-13,6,f.roof());
+                p.put(5,9,-13,f.seam());
+            }
+        }
+    }
+
     private static void yard(Stonework p,Lot h,Livery f){
         p.box(-8,1,-16,8,1,-10,STONE_BRICKS);
         // Turn of the foot from one covered bench to the next.
@@ -404,15 +486,7 @@ final class ExchangeRow {
                 p.put(x-2,2,-13,h.road()==GateRoad.WEST?CAULDRON:COMPOSTER);
             }
         }
-        for(int side:SIDES){
-            int x=2*side;
-            p.post(x,2,-16,6,BEAM);
-            p.put(x,3,-16,f.post());
-            p.put(x,5,-16,f.belt());
-            p.put(x,7,-16,f.roof());
-        }
-        p.across(-2,6,-16,2,TIMBER);
-        p.put(0,6,-16,f.post());
-        p.put(0,5,-16,LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING,true));
+        lintel(p,h,f);
+        awning(p,h,f);
     }
 }

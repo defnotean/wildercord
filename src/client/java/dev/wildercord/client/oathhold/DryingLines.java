@@ -76,6 +76,8 @@ final class DryingLines {
         int pattern=(f.pattern()+f.shop()+f.trim())%7;
         double wind=sin(t*.066+pattern),flap=sin(t*.123);
         d.stallLight(night);
+        badge(d,f,t,k,ink,trim,open);
+        if(k==2)basket(d,f,t,ink,trim);
         // The windlass and weathercock are visible from the next lane.
         for(int s:SIDE){
             double x=2*s;
@@ -171,6 +173,89 @@ final class DryingLines {
     }
 
     private static final int CREAM=0xffe7aa;
+    private static void badge(FairPaint d,ShopWindow f,double t,int k,int ink,int trim,boolean open){
+        int cut=(f.shop()+f.shop()/4)&3;
+        double y=cut==0?7.833:cut==1?8.056:cut==2?7.443:7.697;
+        d.push(0,y,-.712).tip(.018*cos(t*.11));
+        int mount=cut==0?UMBER:cut==1?PITCH:cut==2?PEACOCK:ink;
+        if(cut==0){
+            for(int i=-3;i<=3;i++){
+                double h=1.407-.216*abs(i);
+                d.box(.399*i,.064,-.014,.434,2*h,.291,mount);
+                d.box(.402*i,-h,.014,.447,.187,.447,BRASS);
+                d.box(.402*i,h+.068,.014,.447,.133,.447,trim);
+            }
+        }else if(cut==1){
+            for(int s:SIDE){
+                d.box(.55*s,.09,0,1.153,2.756,.294,mount);
+                d.box(1.094*s,.09,-.054,.093,2.798,.298,BRASS);
+                d.push(.516*s,-1.254,0).lean(PI/4);
+                d.box(0,0,0,.756,.756,.259,ink);
+                d.pop();
+                if(k>0)rod(d,HONEY,.092,1.211*s,1.004,0,1.277*s,1.937,.056);
+            }
+        }else if(cut==2){
+            d.box(0,.071,0,2.798,1.895,.244,mount);
+            d.box(0,.16,-.101,2.01,2.361,.223,mount);
+            for(int s:SIDE){
+                bend(d,HONEY,.136,.776*s,1.185,-.177,1.342*s,.847,-.177,1.784*s,1.021,0);
+                d.box(1.374*s,.011,-.207,.097,1.608,.113,trim);
+                d.box(0,1.01*s,-.102,2.642,.109,.271,BRASS);
+            }
+        }else{
+            d.push(0,.042,0).lean(PI*.25);
+            d.box(0,0,0,2.367,2.367,.221,UMBER);
+            d.box(0,0,-.124,2.202,2.202,.138,trim);
+            d.box(0,0,-.217,2.024,2.024,.133,mount);
+            d.pop();
+        }
+        if(k>0){
+            d.push(0,.051,-.516).yaw(PI+.133*sin(.072*t)).scale(.528);
+            HangingGoods.symbol(d,f.shop(),t,k-1);
+            d.pop();
+        }
+        d.pop();
+        for(int s:SIDE){
+            int x=2*s;
+            d.box(x,3.099,-.526,1.086,.141,.191,UMBER);
+            d.box(x,3.183,-.544,1.131,.057,.247,BRASS);
+            d.box(x,4.89,-.522,1.132,.167,.202,mount);
+            d.box(x,4.778,-.522,1.056,.067,.196,trim);
+            if(k>0){
+                d.push(x,4.433,-.566).lean(PI/4);
+                d.box(0,0,0,.428,.428,.135,BRASS);
+                d.box(0,0,-.087,.33,.33,.118,open?trim:ink);
+                d.pop();
+                d.box(x,3.692,-.557,.067,.997,.093,HONEY);
+                d.push(x,5.263,-.546);
+                d.box(0,0,0,.493,.096,.112,ink);
+                for(int j:SIDE)d.box(.276*j,.081,0,.1,.235,.136,ink);
+                d.pop();
+            }
+        }
+    }
+    private static void basket(FairPaint d,ShopWindow f,double t,int ink,int trim){
+        int side=(f.pattern()&1)==0?-1:1;
+        d.push(side*2,2.421,-.723);
+        d.box(0,0,0,.716,.58,.476,UMBER);
+        d.box(0,.245,0,.822,.152,.565,BRASS);
+        d.box(0,-.142,0,.75,.085,.502,ink);
+        for(int j=-2;j<=2;j++){
+            double x=.133*j,y=.73+.079*cos(j*4)+.171*sin(j*2),z=-.138-.131*cos(j*4);
+            double a=x*2+.055*sin(t*.099+j);
+            rod(d,MOSS,.044,x,.226,0,a,y,z);
+            plume(d,j%2==0?PEACOCK:MOSS,MOSS,x,.289,.064,x*2.69+.146,.597,z,.292,.09,false);
+            d.push(a,y,z).lean(j*.591);
+            int flower=swatch(f.shop()+j/2);
+            for(int i=0;i<4;i++){
+                d.lean(PI*.5);
+                d.box(.057,0,-.038,.122,.084,.097,flower);
+            }
+            d.box(0,0,-.09,.081,.076,.085,trim);
+            d.pop();
+        }
+        d.pop();
+    }
     private static void garment(FairPaint d,int n,int ward,int ink,int trim,double wave,int k){
         int cut=floorMod(n,5);
         double drop=.908+.16*floorMod(n+1,4)+(ward==3?.16:0);

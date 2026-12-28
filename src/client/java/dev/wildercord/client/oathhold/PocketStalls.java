@@ -73,6 +73,14 @@ final class PocketStalls {
             d.box(0,.077,0,.802,.023,.726,HONEY);
             d.box(0,.113,0,.772,.065,.704,e);
             d.box(0,.139,0,.798,.024,.724,ink);
+            d.box(0,.151,0,.761,.007,.681,felt(f.shop()));
+            for(int s:SIDE){
+                if(k>0)keeper(d,f.shop(),s,s>0?ink:e,t);
+                for(int p:SIDE){
+                    d.box(s*.407,.061,p*.317,.049,.126,.065,BRASS);
+                    d.box(s*.254,.114,p*.367,.142,.008,.012,HONEY);
+                }
+            }
             for(int s:SIDE){
                 for(int side:SIDE){
                     d.box(.366*s,.426,side*.297,.039,.614,.04,WOOD);
@@ -93,20 +101,86 @@ final class PocketStalls {
                 canopy(d,f.shop(),ink,e,flag,t,k);
                 d.pop();
             }
-            turn(d,12,BRASS,.158,.262,.182,.28,.207,.259,.207,0);
+            turn(d,12,BRASS,.155,.262,.178,.27,.193,.259,.193,0);
+            turn(d,14,WOOD,.193,.252,.233,.238,.234,0);
+            turn(d,14,PAPER,.231,.224,.24,.219,.24,0);
             double angle=t*.048;
-            d.push(0,.214,0).yaw(angle);
-            d.push(0,0,0).scale(.435);
+            d.push(0,.244,0).yaw(angle);
+            if(k>0)for(int i=0;i<12;i++){
+                d.push(0,0,0).yaw(i*PI/6);
+                d.box(.246,-.033,0,.019,.031,.022,i%2==0?HONEY:flag);
+                d.pop();
+            }
+            double scale=switch(f.shop()){
+                case 1,15->.716;
+                case 0,4,5,6,10,14->.438;
+                default->.551;
+            };
+            d.push(0,0,0).scale(scale);
             Goods.sample(d,f.shop(),ink,t,2,k>0);
             d.pop();
             if(k>0)for(int j=0;j<6;j++){
                 d.push(0,0,0).yaw(j*PI/3);
-                d.box(.237,.006,0,.027,.017,.036,j%2==0?PAPER:flag);
+                d.box(.215,.0003,0,.027,.012,.036,j%2==0?PAPER:flag);
                 d.pop();
             }
             d.pop();
             d.pop();
         }
+        d.pop();
+    }
+    private static int felt(int n){
+        return switch(n/4){
+            case 0->0x601233;case 1->0x451e19;case 2->0x312558;default->0x094960;
+        };
+    }
+    /** Two folded paper shopkeepers, balanced on the rails. At
+     * opposite ends of the page they take turns calling to customers. */
+    private static void keeper(FairPaint d,int n,int side,int dye,double t){
+        double pulse=.5+.5*sin(t*.164+PI*(side>0?1:0));
+        double raise=pow(pulse,3),nod=.36*pow(1-pulse,4);
+        boolean light=side>0;
+        int face=light?0xffd09c:0xb2654c,hair=light?0x782c27:0x231a31;
+        d.push(.313*side,.152,.156*side).yaw(-side*PI*(light?.32:.68));
+        d.box(0,.021,0,.113,.039,.113,WOOD);
+        d.push(0,.038,0).tip(nod);
+        d.box(0,.047,0,.096,.095,.085,dye);
+        d.box(0,.032,0,.109,.018,.092,HONEY);
+        d.box(0,.13,.002,.116,.104,.093,face);
+        d.box(0,.178,0,.123,.039,.097,hair);
+        d.box(0,.145,-.044,.125,.087,.032,hair);
+        for(int s:SIDE){
+            d.box(s*.031,.133,.051,.013,.023,.011,LEAD);
+            d.push(.052*s,.085,0).tip(s<0?.419:.645+1.52*raise).lean(s<0?.417*s:.829*s+.427*raise);
+            d.box(0,-.024,0,.036,.069,.04,dye);
+            d.box(0,-.072,0,.033,.029,.035,face);
+            d.pop();
+        }
+        d.box(0,.112,.054,.019,.008,.006,RED);
+        switch(n){
+            case 1,15 -> {
+                d.box(0,.2,0,.124,.035,.107,SILK);
+                for(int i=-1;i<=1;i++)oval(d,SNOWCAP,i*.043,.224,.011,.064,i==0?.083:.056,.114,7);
+            }
+            case 0,3,9,10->{
+                d.box(0,.183,.004,.131,.019,.107,Handcart.cloth(n));
+                d.push(-.047,.193,.026).lean(.638+.237*raise);
+                d.box(0,.031,0,.024,.086,.037,CORAL);
+                d.box(.021,.039,0,.02,.062,.043,HONEY);
+                d.pop();
+            }
+            case 4,5,6,7 -> {
+                d.box(0,.189,0,.139,.066,.126,INDIGO);
+                d.box(0,.176,0,.154,.017,.14,HONEY);
+                d.box(0,.233,-.026,.033,.06,.098,RED);
+            }
+            default -> {
+                d.box(0,.184,0,.165,.017,.147,HONEY);
+                d.box(0,.204,0,.101,.032,.095,dye);
+                d.box(0,.222,0,.073,.013,.085,BRASS);
+            }
+        }
+        d.pop();
         d.pop();
     }
     private static void canopy(FairPaint d,int n,int ink,int e,int flag,double t,int k){
@@ -122,6 +196,14 @@ final class PocketStalls {
                 d.box(x,h-.024,.387*s,w,.037,.047,BRASS);
                 double len=ward==0?.045+.028*(i%2):ward==3?.061:.018;
                 d.box(x,h-.039-len*.5,.391*s,w*.917,len,.031,dye);
+                if(k>0){
+                    double beamY=h-.036-len;
+                    d.box(x,beamY,.392*s,w*.723,.017,.034,HONEY);
+                    d.push(x,beamY-.008,.39*s).lean(PI/4);
+                    d.box(0,0,0,.027,.027,.036,PAPER);
+                    d.pop();
+                    rod(d,PAPER,.009,x-.427*w,a+.022,0,x-.427*w,h+.02,.386*s);
+                }
                 if(ward==1){
                     d.box(x,.099,.129*s,w*.633,.097,.057,dye);
                     d.box(x,.152,.129*s,w*.691,.017,.062,HONEY);
@@ -141,6 +223,18 @@ final class PocketStalls {
             }
         }
         d.box(0,ward==1?.111:.206,0,.974,.032,.058,HONEY);
+        if(k>0)for(int s:SIDE){
+            double y=ward==1?.118:.218;
+            d.push(.367*s,y,0).lean(.031*sin(.18*t));
+            d.box(0,.026,0,.019,.111,.021,WOOD);
+            d.box(.05*s,.068,.002,.098,.055,.012,flag);
+            d.box(.05*s,.049,.002,.103,.012,.016,PAPER);
+            d.pop();
+            for(int b:SIDE){
+                bend(d,HONEY,.017,.366*s,-.151,.3*b,.298*s,-.074,.307*b,.183*s,-.025,.306*b);
+                d.box(.365*s,-.146,b*.295,.054,.046,.051,ink);
+            }
+        }
         double h=ward==1?.139:.23;
         d.push(0,h+.059,0).yaw(.26*sin(t*.094)).lean(PI*.25);
         d.box(0,0,0,.117,.117,.058,e);

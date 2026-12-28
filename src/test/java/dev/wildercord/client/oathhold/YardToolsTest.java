@@ -98,6 +98,7 @@ class YardToolsTest {
         }
         System.out.println("PENNY lines "+largest+" height "+ink.maxY);
         assertTrue(largest<15000);
-        assertTrue(ink.maxY<8.9);
+        // The finials reach the first-floor cornice.
+        assertTrue(ink.maxY<10.95);
     }
 }

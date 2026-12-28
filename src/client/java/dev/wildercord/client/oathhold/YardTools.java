@@ -111,9 +111,53 @@ final class YardTools {
             d.pop();
         }
         d.pop();
+        if(!f.maker())colours(d,h,f,cloth,thread,k);
         if(h.portrait())return;
         if(f.maker())tool(d,h,f,left,right,k,light);
         else tray(d,h,f,left,right,k,thread);
+    }
+    private static void colours(FairPaint d,LampHands h,YardHand f,int ink,int edge,int k){
+        double t=h.t();
+        double wave=.233*sin(h.stride())*h.speed()+.081*sin(t*.114+f.lot());
+        if(f.low()){
+            var head=h.spine().transform(new Vector3f(0,11.85F,0));
+            d.push(head.x,11.4+h.lift()+head.y,head.z).rotate(h.gaze());
+            d.push(0,7.754,0).lean(.042);
+            d.box(0,0,0,10.034,1.48,10.174,ink);
+            d.box(0,-.492,0,10.232,.315,10.319,edge);
+            int side=f.lot()%3==1?-1:1;
+            d.box(4.989*side,.11,-.134,1.422,2.084,2.051,ink);
+            for(int s:SIDE){
+                d.push(5.306*side,0,-.12).tip(-.421+.193*s+wave).lean(side*.184);
+                d.box(0,-2.582,.579*s,.78,5.832+s*.844,1.292,ink);
+                d.box(0,-4.971-.377*s,.58*s,.812,.492,1.371,edge);
+                d.pop();
+            }
+            if(k>0){
+                rod(d,HONEY,.269,-4.015*side,-.281,.722,-6.378*side,1.192,-1.142);
+                oval(d,HONEY,-6.416*side,1.211,-1.149,1.122,1.074,1.181,6);
+            }
+            d.pop();
+            d.pop();
+        }else{
+            d.push(0,11.389+h.lift(),0).rotate(h.spine());
+            d.box(0,10.801,0,10.677,1.583,7.313,ink);
+            d.box(0,10.112,0,10.887,.427,7.547,edge);
+            for(int s:SIDE){
+                d.push(5.712*s,9.584,0).lean(.383*s);
+                d.box(0,0,0,3.161,2.358,6.677,ink);
+                d.box(1.163*s,0,0,.474,2.507,6.789,edge);
+                d.pop();
+            }
+            d.push(2.764,10.712,3.449).tip(-.423+wave*.452).lean(-.128+wave);
+            d.box(0,-3.681,0,2.679,7.477,.722,ink);
+            d.push(0,-7.263,0).tip(-.31+.198*cos(t*.115)).lean(wave);
+            d.box(0,-2.258,0,2.521,4.63,.659,ink);
+            d.box(0,-3.978,0,2.622,.528,.694,edge);
+            d.pop();
+            d.pop();
+            d.pop();
+        }
     }
     private static void tray(FairPaint d,LampHands h,YardHand f,Vector3f a,Vector3f b,int k,int edge){
         double t=h.t();

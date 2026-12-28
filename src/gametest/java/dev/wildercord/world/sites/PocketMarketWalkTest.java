@@ -64,8 +64,8 @@ public final class PocketMarketWalkTest extends CrewWalkTest {
         for(int i=1;i<=7;i+=2){
             var f=YardHand.get(b*8+i);
             var g=f.yard();
-            view("door"+f.shop(),g.x(-2,-20),3.83,g.z(-2,-20),g.x(0,-15),4.518,g.z(0,-15));
-            view("work"+f.shop(),g.x(4,-12),3.519,g.z(4,-12),g.x(5,-14),3.071,g.z(5,-14));
+            view("door"+f.shop(),g.x(-2,-23),4.62,g.z(-2,-23),g.x(0,-15),5.862,g.z(0,-15));
+            view("work"+f.shop(),g.x(4,-17),3.931,g.z(4,-17),g.x(5,-14),3.244,g.z(5,-14));
         }
         time(17008);
         view("night",bx+13*dx,3.577,bz+13*dz,bx-7*dx+4*dz,4.12,bz-7*dz-4*dx);
