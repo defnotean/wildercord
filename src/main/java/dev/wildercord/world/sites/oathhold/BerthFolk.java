@@ -10,9 +10,14 @@ import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype
 final class BerthFolk {
     private BerthFolk(){}
     static final List<PlannedSpawn> ALL=jobs();
+    static final List<PlannedSpawn> SHORE=ALL.stream().filter(f->!buyer(f)).toList();
+    static final List<PlannedSpawn> BIDDERS=ALL.stream().filter(BerthFolk::buyer).toList();
+    static boolean inHall(PlannedSpawn p){return p.lx()>=645 && p.lx()<=779 && p.lz()<-222;}
+    private static boolean buyer(PlannedSpawn p){return inHall(p) && Math.abs(p.lz()+254)<=4;}
 
     private static void add(List<PlannedSpawn> a,int x,int y,int z,Archetype job,float yaw){
-        a.add(new PlannedSpawn(x,1+y,z,job,2,yaw));
+        boolean hall=x>=645 && x<=779 && z<0;
+        a.add(new PlannedSpawn(x,1+y,z,job,hall?18:2,yaw));
     }
 
     private static List<PlannedSpawn> jobs(){
@@ -36,6 +41,24 @@ final class BerthFolk {
                 },s>0?0:180);
                 add(a,x,0,-254-6*s,v%2==0?TOWNSFOLK:STREET_SWEEPER,s>0?180:0);
                 add(a,x,11,-254-16*s,v>0?SCHOLAR_SCRIBE:CITY_WATCHMAN,s>0?0:180);
+                // The two bidders walk in from opposite ends of the
+                // street. Keep the middle three lanes free to pass.
+                add(a,x-3,0,-254-4*s,switch(v){
+                    case -55 -> BAKER_COOK;
+                    case -29 -> CLOTHIER_TAILOR;
+                    case -14 -> ALCHEMIST_HERBALIST;
+                    case 14 -> TOWNSFOLK;
+                    case 29 -> FISHMONGER_SAILOR;
+                    default -> SCHOLAR_SCRIBE;
+                },-90);
+                add(a,x+3,0,-254-2*s,switch(v){
+                    case -55 -> NOBLE_PATRON;
+                    case -29 -> CARPENTER_MASON;
+                    case -14 -> FISHMONGER_SAILOR;
+                    case 14 -> JEWELER_BANKER;
+                    case 29 -> STREET_SWEEPER;
+                    default -> TOWNSFOLK;
+                },90);
             }
             for(int x:new int[]{670,712,754}){
                 add(a,x+3,0,-254-19*s,x==712?JEWELER_BANKER:CITY_WATCHMAN,90);

@@ -133,13 +133,16 @@ public final class MarinerChartTest extends ANewDay {
             verify(r,r.suggest(0),1,true);
             picture("plate_"+r.key);
         }
+        tap(KEY_UP);verify(BOAT,0,1,true);
         tap(KEY_UP);verify(WARDS,0,1,true);
         tap(KEY_UP);
         tap(KEY_K);
         verify(COURT,0,1,true); // No known address yet.
         tap(KEY_DOWN);verify(WARDS,0,1,true);
         tap(KEY_DOWN);verify(BOAT,0,1,true);
+        tap(KEY_DOWN);verify(BASKET,0,1,true);
         tap(KEY_DOWN);verify(VOYAGES,0,1,true);
+        tap(KEY_UP);verify(BASKET,0,1,true);
         tap(KEY_UP);verify(BOAT,0,1,true);
         tap(KEY_UP);verify(WARDS,0,1,true);
         tap(KEY_UP);verify(COURT,0,1,true);

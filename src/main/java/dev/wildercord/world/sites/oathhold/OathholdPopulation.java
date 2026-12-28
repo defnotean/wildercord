@@ -453,7 +453,7 @@ public final class OathholdPopulation {
 			}
 		}
 		if (minX<=923 && maxX>=483 && ((minZ<=-222 && maxZ>=-288) || (minZ<=288 && maxZ>=222))) {
-			for (var p : BerthFolk.ALL) {
+			for (var p : BerthFolk.SHORE) {
 				if (p.lx() >= minX && p.lx() <= maxX && p.lz() >= minZ && p.lz() <= maxZ) out.accept(p);
 			}
 		}
@@ -661,6 +661,12 @@ public final class OathholdPopulation {
                 var p=carrier.post();
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
+        }
+        // Herring Hall buyers joined the census after the street
+        // rounds. Keep every earlier name and all its directions.
+        if(minX<=770 && maxX>=654 && minZ<=-250 && maxZ>=-258){
+            for(var p:BerthFolk.BIDDERS)
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
         }
 	}
 

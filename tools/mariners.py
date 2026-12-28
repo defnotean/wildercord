@@ -1,4 +1,4 @@
-"""The fifteen enamel stops of the mariner's chart.
+"""The sixteen enamel stops of the mariner's chart.
 
 The big roundels and their hand-tuned small print share a punch.
 All paths use integer pixels at 56 x 56. No source bitmaps.
@@ -730,6 +730,116 @@ def small_kingfisher(a):
     a.dot(10,14,BRASS)
 
 
+def basket(a):
+    # Split tail, the bright edge of the lower jaw and a different
+    # weave on alternate rows. The print has its own small punch.
+    a.band(0,55,('#065977',BAY,'#03446a','#003455','#04243e','#04112a'))
+    for x,y in ((9,12),(17,6),(27,7),(32,17),(10,36),(42,24)):
+        a.dot(x,y,POOL)
+    a.line(MIST,[(18,20),(27,14),(38,8)])
+    a.panel(WHITE,[(26,13),(28,12),(32,7),(30,11),(34,10),(30,13),(26,18),(28,14),(24,15)])
+    a.dot(30,12,IVORY)
+    a.oval(41,29,6,5,RUSSET,PEN)
+    a.oval(41,29,5,4,GOLD)
+    a.oval(41,29,3,2,BLACK,CHIP)
+    a.line(IVORY,[(39,25),(42,25),(45,27)])
+    a.panel(COAL,[(28,31),(36,24),(34,19),(34,11),(39,15),(41,18),(48,15),(46,21),(41,26),(38,33)],PEN)
+    a.panel(VERMILION,[(31,30),(38,24),(35,18),(35,13),(40,18),(40,20),(47,16),(44,22),(39,26),(37,30)])
+    a.line(CORAL,[(35,14),(36,18),(39,22),(43,19),(46,18)])
+    a.line(PEACH,[(36,16),(37,19),(39,22)])
+    a.line(PETAL,[(34,30),(38,26),(39,23)])
+    a.line(IVORY,[(36,29),(38,27)])
+    a.line(ROSE,[(38,17),(40,21),(43,20)])
+    a.panel(SEA,[(6,20),(12,18),(18,18),(25,20),(31,23),(36,29),(28,36),(11,31),(4,23),(9,24)],BLACK)
+    a.panel(CLOUD,[(7,20),(15,19),(23,20),(29,23),(34,29),(24,31),(12,31),(6,24),(11,26)])
+    a.panel(WHITE,[(7,20),(10,21),(12,25),(19,25),(23,28),(29,28),(31,32),(13,31),(6,24),(11,26)])
+    for x,y in ((8,20),(16,19),(23,21),(26,22),(29,24)):
+        a.line(MIST,[(x,y),(x+3,y+1)])
+    a.line(IVORY,[(7,20),(11,19),(17,19)])
+    for x,y in ((22,21),(26,23),(30,25),(23,25),(27,27)):
+        a.line(IRIS,[(x,y),(x+1,y+2),(x+3,y+3)])
+        a.dot(x+2,y+3,MIST)
+    for x,c in ((21,SEA),(18,IRIS)):
+        a.line(c,[(x,22),(x,26),(x-1,28),(x-3,29)])
+        a.dot(x-1,27,MIST)
+    a.oval(14,23,3,3,SEA)
+    a.oval(14,23,2,2,GOLD)
+    a.oval(14,23,1,1,BLACK)
+    a.dot(13,22,WHITE)
+    a.dot(14,25,HONEY)
+    for x in (12,43):
+        a.oval(x,34,5,5,GOLD,PEN)
+        a.oval(x,34,3,3,CHIP)
+        a.oval(x,34,2,2,BLACK)
+        a.line(IVORY,[(x-4,33),(x-3,31),(x-1,30)])
+    a.panel(CHIP,[(10,30),(44,30),(39,44),(35,47),(19,47),(15,45)],PEN)
+    a.panel(RUSSET,[(12,32),(42,32),(38,44),(35,46),(20,46),(16,44)])
+    for j in range(4):
+        y=33+j*3
+        left=13+j*1.5
+        a.box(left,y+2,41-j*1.5,y+2,EMBER)
+        for x in range(14-3*(j%2),42,6):
+            lo=max(x,round(left))
+            hi=min(x+4,round(41-j*1.5))
+            if hi-lo<1:
+                continue
+            a.box(lo,y,hi,y+1,GOLD if x<31 else BRASS)
+            a.box(lo,y,hi-1,y,HONEY if x<31 else GOLD)
+            if x<31:
+                a.dot(lo,y,IVORY)
+            a.box(hi+1,y-1,hi+1,y+1,CHIP)
+    a.box(10,29,44,33,CHIP,PEN)
+    a.box(11,29,43,31,GOLD)
+    a.line(IVORY,[(12,30),(20,29),(40,29)])
+    for x in range(13,45,5):
+        a.line(RUSSET,[(x,29),(x-2,31),(x-2,32)])
+        a.line(HONEY,[(x+1,29),(x-1,31)])
+    a.line(WHITE,[(18,29),(22,29)])
+    a.dot(16,30,IVORY)
+    for x in (13,42):
+        a.line(CHIP,[(x,29),(x-1,33),(x,36)],4)
+        a.line(GOLD,[(x,29),(x-1,32),(x,35)],2)
+        a.dot(x,29,IVORY)
+
+
+def small_basket(a):
+    a.band(0,13,('#065977',BAY,'#03446a','#003455'))
+    a.line(MIST,[(10,9),(15,6),(19,5)])
+    a.line(WHITE,[(16,3),(13,9)])
+    a.box(14,6,15,7,IVORY)
+    a.dot(14,6,WHITE)
+    a.panel(ROSE,[(15,15),(18,12),(17,6),(20,9),(24,7),(22,11),(18,15)])
+    a.line(VERMILION,[(17,14),(20,10),(23,9)],2)
+    a.line(CORAL,[(17,7),(19,11),(23,9)])
+    a.line(PETAL,[(17,14),(19,12)])
+    a.panel(CLOUD,[(3,10),(8,9),(12,10),(17,14),(8,15),(4,13),(2,11),(6,13)],BLACK)
+    a.line(MIST,[(4,10),(7,9),(10,10)])
+    a.line(WHITE,[(3,12),(7,14),(12,14)])
+    a.line(SEA,[(11,11),(11,13),(10,14)])
+    a.line(IVORY,[(6,13),(8,13),(10,12)])
+    a.line(WHITE,[(3,10),(6,9),(8,9)])
+    a.line(IRIS,[(11,10),(13,11),(15,13)])
+    a.dot(12,12,MIST)
+    a.dot(12,13,IVORY)
+    a.dot(14,13,MIST)
+    a.oval(7,11,1,1,HONEY)
+    a.dot(7,11,BLACK)
+    a.dot(6,10,WHITE)
+    a.box(6,14,21,16,CHIP)
+    a.box(6,14,21,14,IVORY)
+    a.box(6,15,21,15,GOLD)
+    for x in (7,11,15,19):
+        a.line(RUSSET,[(x,14),(x-1,15)])
+    a.box(7,18,20,18,RUSSET)
+    a.box(8,20,19,20,CHIP)
+    for y in (17,19,21):
+        a.box(7+(y-17)//2,y,20-(y-17)//2,y,GOLD)
+        for x in range(9+(y-17)%4,20-(y-17)//2,4):
+            a.dot(x,y,CHIP)
+            a.dot(x+1,y,IVORY)
+            a.dot(x+2,y,HONEY)
+
+
 def die(art,i):
     a=Print(56,56,940+i)
     art(a)
@@ -813,12 +923,14 @@ def badge(source,i):
         small_quilt(a)
     if i==14:
         small_kingfisher(a)
+    if i==15:
+        small_basket(a)
     rim(a,28)
     return a.im
 
 
 def tray():
-    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing,quilt,kingfisher]
+    arts=[ships,ray,rescue,swords,cat,bloom,moth,brass,post,bell,cart,broth,hearing,quilt,kingfisher,basket]
     sheet=Image.new('RGBA',(224,336))
     for i,art in enumerate(arts):
         b=die(art,i)

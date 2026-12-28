@@ -92,6 +92,7 @@ final class HerringHall {
                 int v=STALL[i];
                 var q=a.facade(s*13,0,v,s<0?EAST:WEST);
                 booth(q,i,s);
+                weights(p,X+v,s,i);
             }
             for(int end:SIDES)stairs(a,20*s,end);
         }
@@ -233,6 +234,40 @@ final class HerringHall {
         }
     }
 
+    /** The covered counter reaches the brass stripe. Keep a
+     * five-wide opening for the partners at each scale, three
+     * uninterrupted crossings and the length of the central aisle. */
+    private static void weights(Stonework p,int x,int s,int i){
+        int front=Z+s*6,post=Z+s*7;
+        for(int h:SIDES){
+            int u=x+h*4;
+            p.put(u,0,post,LIT);
+            p.put(u,1,post,GOLD);
+            p.post(u,2,post,4,STRIPPED_MANGROVE_WOOD);
+            p.put(u,5,post,GOLD);
+            p.put(u,6,post,FRAME);
+            p.rib(u,4,post,u,6,Z+10*s,PINE);
+            p.put(u,1,front,FRAME);
+            p.put(u+2*h,0,front,LIT);
+            p.put(u-h,1,front,BARREL);
+            p.put(u+h,1,front,SPRUCE_PLANKS);
+            p.put(u+h,2,front,LANTERN);
+            p.put(u+h,1,post,i%3==0?HAY_BLOCK:BARREL);
+            p.put(u+h,2,post,COMPOSTER);
+            p.leaf(u+h,3,post,i%2==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
+            p.put(u-h,12,Z+s*14,GOLD);
+            p.put(u-h,13,Z+s*14,LANTERN);
+        }
+        for(int j=-4;j<=4;j++){
+            p.put(x+j,6,post,j%2==0?PINE:OAK);
+            p.put(x+j,7,post,Math.abs(j)>2?TEAL:MINT);
+        }
+        for(int j=-2;j<=2;j++){
+            p.put(x+j,1,Z+s*9,j==0?LIT:SPRUCE_PLANKS);
+            p.put(x+j,0,Z+s*5,j==0?BRASS:j<0?DYED_TERRACOTTA.red():DYED_TERRACOTTA.blue());
+        }
+    }
+
     private static void booth(Stonework p,int k,int s){
         Block stripe=switch(Math.floorMod(k+s,4)){
             case 0->WOOL.cyan();
@@ -254,14 +289,14 @@ final class HerringHall {
                 p.rib(x,6,3,x,9,-1,PINE);
             }else{
                 p.put(x,1,2,x%2==0?SPRUCE_PLANKS:BARREL);
-                p.put(x,2,2,switch(k){
+                if(Math.abs(x)>=2)p.put(x,2,2,switch(k){
                     case 0->x%3==0?DRIED_KELP_BLOCK:SPONGE;
                     case 1->x%2==0?RAW_COPPER_BLOCK:RAW_GOLD_BLOCK;
                     case 2,5->x%4==0?SEA_LANTERN:PACKED_ICE;
                     case 3->x%2==0?CARVED_PUMPKIN:MELON;
                     default->x%2==0?HAY_BLOCK:RAW_IRON_BLOCK;
                 });
-                if(x%3==0)p.put(x,3,2,LANTERN);
+                if(Math.abs(x)==3)p.put(x,3,2,LANTERN);
                 p.put(x,1,-3,BARREL);
                 if(Math.abs(x)!=4){
                     p.put(x,2,-3,x%3==0?LANTERN:x%2==0?COMPOSTER:OAK_PLANKS);

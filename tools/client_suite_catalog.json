@@ -1361,6 +1361,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BreadRunTest"]
   },
+  "morning-market": {
+    "description": "Follow the two bids from either end of Herring Hall through the actual crowd and see all twelve counters in use.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MorningMarketTest"]
+  },
+  "fish-auction": {
+    "description": "Listen to both buyers, find a third way upstairs, test the bell, daily share and saved verdicts at all twelve counters.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FishAuctionTest"]
+  },
   "twelfth-boat": {
     "description": "Fly the rescue skiff with a second rider. Check a wall, a narrow bridge, land and water, and a falling pet over the quay.",
     "purpose": "area",

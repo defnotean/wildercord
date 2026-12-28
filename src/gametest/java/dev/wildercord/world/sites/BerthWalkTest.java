@@ -61,10 +61,14 @@ public final class BerthWalkTest extends FleetWalk {
             steps=Math.max(steps,path.steps(a.lx(),a.ly()-1,a.lz()));
             n++;
         }
-        check(n==(north?126:105),"posts "+n);
+        check(n==(north?162:105),"posts "+n);
         var volume=new AABB(pos(481,0,north?-290:218),pos(last+2,26,north?-218:290));
-        int workers=level.getEntitiesOfClass(OathholdCitizen.class,volume).size();
-        check(workers>=n,"staff "+workers);
+        var workers=level.getEntitiesOfClass(OathholdCitizen.class,volume);
+        check(workers.size()>=n,"staff "+workers.size());
+        if(north){
+            check(workers.stream().filter(a->a.atMarket()!=null).count()==66,"twelve stalls");
+            check(workers.stream().filter(a->a.gateCrew()!=null).count()==12,"crew at the west entrance");
+        }
         System.out.println("BERTH "+(north?"north":"south")+" jobs "+n+", stairs and walks up to "+steps+", beds "+beds);
     }
 

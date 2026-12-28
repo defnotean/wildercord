@@ -26,7 +26,7 @@ class BerthTest {
     @Test void shops(){
         ShipyardTest.together("hall",HerringHall.PLAN);
         assertEquals(31,Berth.LOTS.size());
-        assertEquals(170,BerthFolk.ALL.size());
+        assertEquals(194,BerthFolk.ALL.size());
         var seen=new java.util.HashSet<net.minecraft.core.BlockPos>();
         for(var a:BerthFolk.ALL){
             int x=a.lx(),z=a.lz();

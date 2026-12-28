@@ -43,7 +43,7 @@ public final class TwelfthBoatTest extends CrewWalkTest {
     private Wolf dog;
 
     @SuppressWarnings("unchecked")
-    private void equip(ServerPlayer person){
+    static void equip(ServerPlayer person){
         try{
             var key=Class.forName(Tailwind.class.getName()+"$Data").getDeclaredField("BOAT");
             key.setAccessible(true);
@@ -119,13 +119,28 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         view("lake",6,24,146,0,15,118);
         loaded(0,0,148);
     }
+    // The Survival route earns the basket at all twelve counters in
+    // FishAuctionTest. This second player exercises the food path.
+    @SuppressWarnings("unchecked")
+    private static void packed(ServerPlayer pilot){
+        try{
+            var key=Class.forName(LastBasket.class.getName()+"$Data").getDeclaredField("TABLE");
+            key.setAccessible(true);
+            long ink=0;
+            for(int i=0;i<12;i++)ink|=11L<<(5*i);
+            pilot.setAttached((AttachmentType<LastBasket>)key.get(null),new LastBasket(ink,0));
+        }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+    }
     private void passengers(){
         server(()->{
             guest=friend("Harriet",3.127,210,147.93,97);
             var captain=friend("Keel",.5,210,148.5,180);
             var off=pup(captain,true);
             var other=pup(guest,false);
+            packed(captain);
+            guest.getFoodData().setFoodLevel(10);
             open(captain);
+            check(LastBasket.read(guest).count()==0 && (gull.colour()>>>17)==1,"only the pilot earned the basket");
             check(!off.isPassenger() && !other.isPassenger() && gull.getPassengers().size()==1,"leave other pets alone");
             off.discard();
             other.discard();
@@ -140,12 +155,14 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         server(()->{
             check(gull.spread()<.1F && !gull.ashore(),"tucked in the arch "+gull.position()+" "+gull.spread());
             check(guest.position().distanceTo(pilot.position())>.79,"separate seats");
+            check(guest.getFoodData().getFoodLevel()==16,"one supper for the passenger "+guest.getFoodData().getFoodLevel());
         });
         world.getServer().waitFor(s->gull.getZ()<95 || gull.ashore() || gull.isRemoved(),153);
         server(()->{
             check(gull.getZ()<95 && gull.spread()>.94 && !gull.ashore() && !gull.isRemoved(),
                 "wings out after passage "+gull.position()+" "+gull.spread());
             System.out.println("TWELFTH BOAT under bridge "+gull.position());
+            check(guest.getFoodData().getFoodLevel()==16,"the basket was used only once");
             guest.stopRiding();
             check(guest.hasEffect(MobEffects.SLOW_FALLING) &&
                 guest.getEffect(MobEffects.SLOW_FALLING).getDuration()>490,"second seat protection from height");

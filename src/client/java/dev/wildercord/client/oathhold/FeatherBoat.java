@@ -334,11 +334,45 @@ final class FeatherBoat {
             }
         }
     }
+    private static void hamper(FairPaint d,int side,int liner,double t,boolean fine){
+        int gingham=liner==1?0xde1726:liner==2?0x263ee6:0xf5a01b;
+        // A strap at the gunwale bears the rocking load. No change
+        // to either seat or to the width of the folded hull.
+        d.push(side*.764,.665,-.799).yaw(side*PI/2).tip(.036*sin(t*.198)).scale(.285,.38,.215);
+        d.push(0,-.826,0);
+        MarketCarving.willow(d,0);
+        d.pop();
+        d.box(0,.026,0,1.61,.115,1.56,gingham);
+        for(int h:SIDE){
+            d.box(h*.587,-.331,.772,.174,.892,.076,COAL);
+            if(fine){
+                d.box(h*.587,-.339,.825,.251,.147,.054,GOLD);
+                rod(d,COAL,.14,h*.59,.073,.718,h*.59,.291,-.727);
+            }
+        }
+        d.box(0,-.063,1.013,.853,.379,.087,gingham);
+        if(fine)for(int j=0;j<4;j++)
+            d.box((j-1.5)*.21,(j%2)*.184-.16,1.065,.206,.185,.028,IVORY);
+        if(fine && side>0){
+            d.push(.114,.246,.209).lean(-.427).scale(.722);
+            MarketCarving.fish(d,false,false,0);d.pop();
+        }else{
+            d.push(-.113,.23,.142).lean(.428);
+            d.box(0,0,0,1.178,.414,.69,0xcc631e);
+            if(fine){
+                d.box(0,.234,0,1.002,.139,.638,0xffb83c);
+                for(int i=0;i<3;i++)d.box(i*.254-.264,.312,0,.102,.041,.446,IVORY);
+            }
+            d.pop();
+        }
+        d.pop();
+    }
     static void draw(FairPaint d,double t,double spread,double bank,int style,boolean fine){
         int metal=dye(JOINTS,style,0),glass=dye(LAMPS,style,1),ink=dye(PLUMES,style,2);
         hull(d,style,fine);
         head(d,ink,fine);
         for(int s:SIDE){
+            if((style&0x60000)!=0)hamper(d,s,style>>>17&3,t,fine);
             wing(d,s,t,spread,bank,metal,ink,fine);
             for(int j=0;j<3;j++){
                 plume(d,j==0?BLUE:j==1?OCEAN:ink,ICE,.084*s,.735+.064*j,-1.602,s*(.204+j*.127),

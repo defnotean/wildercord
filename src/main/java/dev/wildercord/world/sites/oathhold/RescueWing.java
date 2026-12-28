@@ -60,6 +60,7 @@ public final class RescueWing extends Entity {
     private SkiffCourse course;
     private int landing=-1,limit;
     private long launchTime;
+    private boolean served;
     private float lastRoll,lastSpread;
 
     private RescueWing(EntityType<? extends RescueWing> type,Level level){
@@ -118,7 +119,7 @@ public final class RescueWing extends Entity {
         hull.limit=span(WalkersBook.read(p).trades());
         hull.launchTime=level.getGameTime();
         hull.getEntityData().set(PILOT,p.getId());
-        hull.getEntityData().set(DYES,Tailwind.read(p).livery(GuildLetters.read(p),FisherVoice.heard(p)));
+        hull.getEntityData().set(DYES,Tailwind.read(p).livery(GuildLetters.read(p),FisherVoice.heard(p))|LastBasket.read(p).panniers());
         if(!level.addFreshEntity(hull))return false;
         if(!p.startRiding(hull,false,true)){
             hull.discard();
@@ -236,6 +237,21 @@ public final class RescueWing extends Entity {
         call(level,wet?SoundEvents.BOAT_PADDLE_WATER:SoundEvents.WOOL_FALL,.74F);
         level.sendParticles(wet?ParticleTypes.SPLASH:ParticleTypes.CLOUD,getX(),getY()+.175,getZ(),28,.754,.074,.44,.063);
     }
+    /** One portion in the other seat per flight. The passenger may
+     * change, but the basket only refills on a new launch. */
+    private void supper(ServerLevel level,ServerPlayer pilot,Entity rider){
+        if(served || rider==pilot || (colour()&0x60000)==0 || !rider.isAlive())return;
+        if(rider instanceof ServerPlayer friend && friend.getFoodData().getFoodLevel()<20){
+            friend.getFoodData().eat(6,.72F);
+            Daybreak.say(friend,"Warm bread and fish   ·   Herring Hall");
+        }else if(rider instanceof TamableAnimal pet && pet.isOwnedBy(pilot) && pet.getHealth()<pet.getMaxHealth()){
+            pet.heal(8);
+            Daybreak.say(pilot,pet.getName().getString()+" found the baker's basket.");
+        }else return;
+        served=true;
+        call(level,SoundEvents.GENERIC_EAT.value(),1.13F);
+        level.sendParticles(ParticleTypes.HEART,rider.getX(),rider.getEyeY()+.249,rider.getZ(),4,.27,.086,.231,.035);
+    }
     @Override public void tick(){
         lastRoll=bank();
         lastSpread=spread();
@@ -275,6 +291,7 @@ public final class RescueWing extends Entity {
                 continue;
             }
             rider.resetFallDistance();
+            if(active>=32 && active%4==0)supper(level,p,rider);
             if(active%10==0 && rider instanceof ServerPlayer player){
                 String text=landing>=0?"Coming alongside":(limit-active+19)/20+"s   ·   "+
                     (brake?"Braking":next.spread()<.7?"Folding in":next.pitch()>9?"Diving":next.pitch()<-5?"Flaring":"Gliding");

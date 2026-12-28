@@ -17,6 +17,7 @@ enum ProcessionKind {
     WASH("WashDay",7168,WashDay.class,WashDay::get,WashDay::read),
     WINGS("WingMaker",6144,WingMaker.class,WingMaker::get,WingMaker::read),
     RIVER("RiverHand",4096,RiverHand.class,RiverHand::get,RiverHand::read),
+    MARKET("LastBasket",4000,MarketHand.class,MarketHand::get,MarketHand::read),
     ROUNDS("RoundTrip",2368,Roundsman.class,Roundsman::get,Roundsman::read),
     POST("PostOffice",2048,PostFolk.class,PostFolk::get,PostFolk::read),
     WARD("WardHouse",1792,WardFolk.class,WardFolk::get,WardFolk::read),

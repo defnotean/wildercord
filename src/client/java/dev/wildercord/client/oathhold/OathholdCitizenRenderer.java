@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.world.sites.oathhold.BenchWork;
 import dev.wildercord.world.sites.oathhold.BenchVoices;
+import dev.wildercord.world.sites.oathhold.AuctionVoice;
+import dev.wildercord.world.sites.oathhold.LastBasket;
 import dev.wildercord.world.sites.oathhold.RunnersCall;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.WindowTalk;
@@ -59,6 +61,18 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var market=entity.atMarket();
+        if(market!=null){
+            var mc=Minecraft.getInstance();
+            if(mc.gui.screen()!=null || !entity.lighting())return;
+            float w=(float)market.call(entity.level().getGameTime()+(double)partial);
+            float alpha=w*Math.clamp((9-(float)Math.sqrt(state.distanceToCameraSq))*.577F,0,1);
+            if(alpha>.06){
+                var line=AuctionVoice.cry(market,LastBasket.read(mc.player));
+                state.setData(REMARK,new Voice(Component.literal(line),2.791F+(1-w)*.146F,alpha));
+            }
+            return;
+        }
         var carrier=entity.delivery();
         if(carrier!=null && !entity.offDuty() && entity.lighting() && Minecraft.getInstance().gui.screen()==null){
             double t=entity.level().getGameTime()+(double)partial;

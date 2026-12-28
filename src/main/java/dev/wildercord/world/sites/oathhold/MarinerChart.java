@@ -27,20 +27,21 @@ public record MarinerChart(BlockPos home,boolean here,int book,List<Long> pages)
 
     /** Bits 0..15 retain the original lamp book, bits 16..19 select
      * a tray and 20..24 hold stop+1. Zero follows the next action.
-     * Bit 25 turns a High Court mark towards a known school. */
+     * Bit 25 turns a High Court mark towards a known school. Bit 26
+     * is the next tray bit. The first fifteen marks never move. */
     public record Pin(MarinerRoute route,int stop,boolean school){
         public Pin(MarinerRoute route,int stop){this(route,stop,false);}
         public Pin{
             if(route==null || stop< -1 || stop>=route.size || school && (route!=MarinerRoute.COURT || !CourtMap.hearing(stop)))throw new IllegalArgumentException("Invalid chart entry");
         }
-        public int push(int bits){return LampBook.mark(bits,-1)|(route.code<<16)|((stop+1)<<20)|(school?1<<25:0);}
+        public int push(int bits){return LampBook.mark(bits,-1)|((route.code&15)<<16)|((route.code&16)<<22)|((stop+1)<<20)|(school?1<<25:0);}
         public int index(long page){return stop>=0?stop:route.suggest(page);}
         public MarinerRoute.Stop place(long page){return route.stop(index(page),page);}
         public int bird(){return LampBook.COUNT+route.code;}
         public String command(){return "map "+route.key+(stop<0?"":" "+(stop+1))+(school?" school":"");}
     }
     public static Pin pin(int bits){
-        int id=bits>>>16&15;
+        int id=(bits>>>16&15)|(bits>>>22&16);
         if(id==0 || LampBook.focus(bits)>=0)return null;
         var route=MarinerRoute.byCode(id);
         int stop=(bits>>>20&31)-1;

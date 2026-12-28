@@ -56,6 +56,17 @@ class FeatherBoatTest {
         }
         System.out.println("TWELFTH BOAT assembly peak "+largest+" vertices");
     }
+    @Test void aPairOfBasketsWithThreeDifferentLiningsFitsInsideTheExistingWings(){
+        var dye=new HashSet<Long>();
+        for(int i=0;i<4;i++){
+            var folded=pose(2,0,i<<17,true);
+            assertTrue(dye.add(folded.colours));
+            assertTrue(folded.left>=-1.077 && folded.right<=1.077);
+            assertEquals(pose(9,1,0,true).left,pose(9,1,i<<17,true).left,.01F);
+            for(boolean fine:new boolean[]{true,false})for(int j=0;j<6;j++)
+                pose(j*3,.585,i<<17|65536,fine);
+        }
+    }
     @Test void everyTradeAndEveryAnswerChangesItsPartAndHearingAllTheVoicesRaisesTwoFlags(){
         for(int i=0;i<4;i++){
             var colours=new HashSet<Long>();

@@ -177,6 +177,7 @@ public final class OathholdLaw {
         GuildLetters.init();
         FisherVoice.init();
         WalkersBook.init();
+        LastBasket.init();
         WingLesson.init();
         RescueWing.init();
         QuiltFire.init();

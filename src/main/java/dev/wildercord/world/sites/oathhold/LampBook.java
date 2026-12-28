@@ -9,7 +9,7 @@ public final class LampBook {
     private LampBook(){}
     public static final int COUNT=10, SENT=(1<<COUNT)-1;
     static final int SEEN=1<<10;
-    private static final int PIN=15<<11,MUTE=1<<15,CHART=1023<<16;
+    private static final int PIN=15<<11,MUTE=1<<15,CHART=2047<<16;
     public static final int FLIGHT=396;
     public static final BlockPos DESK=new BlockPos(0,1,186);
     public static boolean valid(int i){return i>=0 && i<COUNT;}
