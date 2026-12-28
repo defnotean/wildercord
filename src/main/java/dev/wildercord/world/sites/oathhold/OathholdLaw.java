@@ -211,6 +211,7 @@ public final class OathholdLaw {
         FerryKnot.init();
         RopeDogs.init();
         Understudy.init();
+        FirstReader.init();
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();

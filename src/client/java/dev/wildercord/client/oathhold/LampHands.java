@@ -26,6 +26,7 @@ import dev.wildercord.world.sites.oathhold.FieldHand;
 import dev.wildercord.world.sites.oathhold.Visitors;
 import dev.wildercord.world.sites.oathhold.WillowFolk;
 import dev.wildercord.world.sites.oathhold.FeatherFolk;
+import dev.wildercord.world.sites.oathhold.FirstReader;
 import dev.wildercord.world.sites.oathhold.RescueCrew;
 import dev.wildercord.world.sites.oathhold.CurioHands;
 import dev.wildercord.world.sites.oathhold.TiltFolk;
@@ -102,6 +103,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof PennyPlayer g && g.role()==PennyPlayer.Role.CART){
             var viewer=net.minecraft.client.Minecraft.getInstance().player;
             if(viewer!=null)verdict=g.street().ending(Postbag.record(viewer));
+        }
+        if(f instanceof FeatherFolk g && (g.seated() || g.id()==1)){
+            var card=FirstReader.card(net.minecraft.client.Minecraft.getInstance().player);
+            verdict=g.seated()?card.favourite(g.row()):card.ending().ordinal();
         }
         if(f instanceof SunBearer g && actor.lighting()){
             long stamp=actor.chorusTime();
@@ -574,7 +579,13 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));
             if(f instanceof FeatherFolk g && g.seated() && work>0 && !portrait()){
-                FighterRig.plant(m,lift,s,s*2.91F,(float)(4.94/size),(float)(-5.06+.906*s+.324*breath),9);
+                // Avis tucks one boot back. Emil stretches both legs after
+                // a long watch. Dena taps her four steps, rests, repeats.
+                double beat=g.local(t)*6;
+                double tap=g.id()==15 && s>0 && beat<4?pow(sin(PI*beat),4):0;
+                double reach=g.id()==11?4.63+.693*s:g.id()==13?5.43-.528*s:4.808+.323*s;
+                FighterRig.plant(m,lift,s,s*(g.id()==13?3.48F:2.74F),
+                    (float)(1.706+1.49*tap),(float)(-reach+.098*breath),(float)(11*tap));
                 continue;
             }
             if(f instanceof SunTroupe g && FeatherPlayers.foot(m,this,g,s))continue;

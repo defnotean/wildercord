@@ -93,6 +93,22 @@ class BookPeacockTest {
             }
         }
     }
+    @Test void aFavouriteChangesOnlyTheirOwnCopy(){
+        for(int id:new int[]{1,11,13,15}){
+            var f=FeatherFolk.get(id);
+            var marks=new HashSet<Long>();
+            for(int n:new int[]{0,1,0}){
+                var ink=new Count();
+                var d=new FairPaint(new PoseStack().last(),ink,true);
+                d.preserveFaces();
+                var pose=LampHands.at(f,33.51,0,.954F,true,0,0,false,n);
+                pose.draw(d,2,15728880);
+                if(marks.size()==2)assertFalse(marks.add(ink.point));
+                else assertTrue(marks.add(ink.point));
+                assertTrue(ink.vertices<7100);
+            }
+        }
+    }
     @Test void noHingeOvertakesAnother(){
         assertEquals(17,BookPeacock.COUNT);
         for(int f=0;f<662;f++){

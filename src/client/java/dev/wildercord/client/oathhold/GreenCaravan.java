@@ -55,7 +55,7 @@ final class GreenCaravan {
             }
             d.pop();
             d.pop();
-            // The circular rack unfolds above the bookshop.
+            // A penny theatre recessed into each short end.
             d.push(0,0,0).yaw(side<0?PI:0);
             for(int s:new int[]{-1,1}){
                 d.box(1.433*s,3.034,4.51,.243,1.925,.212,PINE);
@@ -64,6 +64,9 @@ final class GreenCaravan {
             }
             d.box(0,4.511,4.601,2.988,.719,.122,JADE);
             d.box(0,4.214,4.68,2.921,.067,.076,GOLD);
+            d.push(0,3.028,4.547);
+            window(d,t,side,k);
+            d.pop();
             d.pop();
         }
         d.push(0,5.201,0);
@@ -87,6 +90,97 @@ final class GreenCaravan {
         BookPeacock.show(d,t,k);
         d.pop();
         d.pop();
+    }
+    // Seen from the narrow lane on the back of the wagon. Through the
+    // green frame, one panel shows the pilot crossing a night sea. In
+    // the other his daughter brings the harbour light down the stairs.
+    private static void window(FairPaint d,double t,int side,int k){
+        int NIGHT=0x171b48, SEA=0x037787, WASH=0x43b4ba, FLAME=0xff7a33;
+        double a=t*.047+side;
+        d.box(0,0,.01,2.702,1.963,.104,TYRE);
+        d.box(0,0,.083,2.619,1.839,.081,GOLD);
+        d.box(0,0,.136,2.516,1.747,.074,NIGHT);
+        d.box(0,-.602,.171,2.508,.492,.076,SEA);
+        for(int i:new int[]{-1,1}){
+            d.box(1.246*i,-.097,.197,.088,1.627,.101,JADE);
+            d.push(1.066*i,.714,.184).lean(-i*.698);
+            d.box(0,0,.031,.588,.232,.07,GOLD);
+            d.box(0,.085,.09,.698,.214,.071,PINE);
+            d.pop();
+        }
+        d.box(0,.906,.185,1.978,.171,.102,PINE);
+        d.box(0,-.914,.213,2.692,.126,.212,GOLD);
+        d.push(0,1.467,.157).lean(.785);
+        d.box(0,0,0,.462,.462,.084,GOLD);
+        d.box(0,0,.061,.382,.382,.073,BLUE);
+        d.box(0,0,.134,.199,.199,.092,CANDLE);
+        d.pop();
+        for(int s:new int[]{-1,1}){
+            d.box(.727*s,1.467,.157,.866,.049,.079,GOLD);
+            d.box(.956*s,1.467,.204,.128,.122,.091,CANDLE);
+            d.box(1.196*s,-1.46,.052,.352,.789,.127,TYRE);
+            d.box(1.196*s,-1.386,.135,.138,.193,.134,GOLD);
+        }
+        d.box(0,-1.403,.063,1.844,.639,.093,DEEP);
+        if(k>=1){
+            // Four sliding drawers below the glass.
+            for(int j=-3;j<4;j+=2){
+                d.box(j*.224,-1.408,.117,.407,.448,.079,JADE);
+                d.box(j*.224,-1.352,.178,.192,.087,.072,GOLD);
+                d.box(j*.224,-1.378,.211,.104,.059,.045,TYRE);
+            }
+            for(int i=0;i<8;i++){
+                double h=.026+.048*pow(.5+.5*cos(a*1.917+i*2.17),5);
+                d.push(-.977+.282*i,.28+.38*abs(sin(i*4.917)),.23).lean(.785);
+                d.box(0,0,0,h,h,.032,CANDLE);d.pop();
+            }
+        }
+        // A sliced disc makes a crescent against the blue soundboard.
+        d.push(-side*.661,.463+.053*sin(a*.257),.208);
+        for(int i=-3;i<=3;i++){
+            double r=sqrt(12.9-i*i)*.056;
+            d.box(0,i*.056,0,2*r,.058,.031,CANDLE);
+            if(i<3)d.box(-.081,i*.056+.035,.027,2*r,.057,.031,NIGHT);
+        }
+        d.pop();
+        if(side>0){
+            double x=.111+.591*sin(a*.32);
+            d.push(x,-.383+.038*sin(a),.26).lean(.096*sin(a+.231));
+            d.box(0,.281,0,.051,.815,.057,GOLD);
+            d.box(0,0,.038,.846,.131,.076,SPINE);
+            d.box(0,-.079,.036,.669,.081,.083,TYRE);
+            d.box(0,.064,.082,.91,.04,.053,GOLD);
+            d.box(.102,.651,.073,.22,.091,.035,FLAME);
+            for(int i=0;i<6;i++){
+                double v=.331-.05*i;
+                d.box(-.041-v*.5,.136+i*.08,.037,v,.083,.044,CANDLE);
+                if(i<4)d.box(.038+.411*v,.141+i*.08,.023,v*.84,.084,.044,JADE);
+            }
+            d.pop();
+        }else{
+            d.box(-.651,-.071,.198,.302,.764,.094,CANDLE);
+            d.box(-.651,.115,.261,.346,.116,.053,SPINE);
+            d.box(-.651,.416,.23,.306,.34,.078,TYRE);
+            d.box(-.651,.425,.281,.234,.207,.046,GOLD);
+            d.box(-.651+.064*sin(a),.425,.323,.086,.186,.049,CANDLE);
+            for(int j=0;j<4;j++)d.box(-.651,.564+.057*j,.267,.44-.092*j,.061,.108,SPINE);
+            for(int i=0;i<7;i++)d.box(-.582+.167*i,-.257-.029*i,.294,.175,.519-.058*i,.094,BLUE);
+            int step=(int)(3+3.02*sin(a*.38));
+            d.push(-.537+.167*step,.249-.058*step+.024*sin(a*3),.341);
+            d.box(0,0,0,.158,.152,.073,TYRE);
+            d.box(0,-.171,0,.191,.193,.073,SPINE);
+            d.box(.093,-.241,.035,.099,.13,.059,SPINE);
+            d.box(.159,-.092,0,.207,.056,.047,CANDLE);
+            d.box(.284,-.135,.023,.129,.193,.062,FLAME);
+            d.box(.284,-.13,.076,.064,.13,.05,CANDLE);
+            d.pop();
+        }
+        int n=k==0?7:14;
+        for(int j=0;j<n;j++){
+            double y=-.59+.039*sin(a*1.135+j*1.291);
+            d.box((j+.5-n*.5)*2.388/n,y,.398,2.41/n,.133,.06,j%2==0?WASH:SEA);
+            if(k>0 && j%2==0)d.box((j+.5-n*.5)*2.388/n,y+.085,.419,.149,.024,.067,CANDLE);
+        }
     }
     private static void wheel(FairPaint d,int k){
         int n=k==0?9:16;

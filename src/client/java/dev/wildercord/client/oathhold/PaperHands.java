@@ -130,7 +130,21 @@ final class PaperHands {
         switch(f.part()){
             case PALM,HORIZON,CHOIR,DEALER->{
                 d.push(mid.x,mid.y,mid.z).yaw(PI).lean(atan2(a.y-b.y,b.x-a.x)).tip(-.546+.139*v).scale(11.026);
-                FairBindings.book(d,coat,t+f.id()*35,k);
+                int mark=h.settlement();
+                int ink=mark==0?coat:f.id()==1?(mark==1?INDIGO:TEAL):
+                    f.row()==0?0xc34d3b:f.row()==1?0x017a9b:0x752183;
+                FairBindings.book(d,ink,t+f.id()*35,k);
+                if(mark!=0){
+                    // Long sewn marker. It falls over the fore edge even
+                    // at the lower levels of detail.
+                    d.push(.245,.062,.36).lean(-.174);
+                    d.box(0,0,0,.097,.194,.035,BRASS);
+                    d.box(0,-.153,0,.093,.214,.033,ink);
+                    d.push(0,-.251,0).lean(PI/4);
+                    d.box(0,0,0,.128,.128,.051,BRASS);
+                    d.box(0,0,.031,.073,.073,.018,ink);
+                    d.pop();d.pop();
+                }
                 d.pop();
             }
             case PORTER->{
