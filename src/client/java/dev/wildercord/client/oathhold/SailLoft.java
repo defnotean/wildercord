@@ -75,12 +75,22 @@ final class SailLoft {
             d.pop();
         }
         double sway=sin(t*.029);
-        double hover=model.fitted()?.362+.048*sway:.188;
+        double liftOff=age>=0?clamp(age/23,0,1):0;
+        double unfurl=liftOff*liftOff*(3-2*liftOff);
+        double hover=.188+(model.fitted()?(.119+.037*sway)*unfurl:0);
         if(!model.fitted())for(int s:new int[]{-1,1})d.box(0,.139,s*.289,.552,.089,.085,OXIDE);
-        double lift=rise*.688;
-        double open=model.fitted()?.91+.083*sway:model.ready()?.46+.237*sway:.814;
-        double turn=model.fitted()?t*.023:.561+.164*sin(t*.022);
-        d.push(0,hover+lift,0).yaw(turn+rise*.268).lean(.06*sway+.067*rise).scale(.333+rise*.094);
+        double lift=rise*.378;
+        double resting=model.ready()?.46+.237*sway:.814;
+        double open=model.fitted()?resting+(.93+.059*sway-resting)*unfurl:resting;
+        // Unfold facing the visitor. Ease into a slow turn only
+        // after both wingtips have come down below eye level.
+        double turn=.561+.164*sin(t*.022);
+        if(model.fitted()){
+            double elapsed=model.flight()<0?t:age;
+            turn-=rise*.267;
+            turn+=max(0,elapsed-56)*.021;
+        }
+        d.push(0,hover+lift,0).yaw(turn).lean(.051*sway+.057*rise).scale(.333+rise*.051);
         FeatherBoat.frame(d,t,open,model.ink(),model.fittings());
         d.pop();
         if(rise>.01)for(int i=0;i<18;i++){

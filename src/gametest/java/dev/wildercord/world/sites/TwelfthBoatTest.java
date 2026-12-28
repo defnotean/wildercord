@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import io.netty.channel.ChannelFutureListener;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
@@ -244,6 +245,43 @@ public final class TwelfthBoatTest extends CrewWalkTest {
             System.out.println("TWELFTH BOAT travelling pair, bridge, wall, landing, pet pickup and dismount");
         });
     }
+    private UUID rescued;
+    private void saveAloft(){
+        server(()->{
+            var p=user();
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(level,654.5,244,-250.5,Set.of(),90,4,false);
+            p.setDeltaMovement(Vec3.ZERO);
+            p.setOnGround(false);
+            var pet=pup(p,false);
+            rescued=pet.getUUID();
+            open(p);
+            check(pet.getVehicle()==gull,"companion boarded for save");
+        });
+        client.waitFor(mc->mc.player.getVehicle() instanceof RescueWing b && b.spread()>.78,60);
+        server(()->check(level.getEntity(rescued).getVehicle()==user().getVehicle() && user().getVehicle()==gull,
+            "both still aboard before closing"));
+    }
+    @Override protected void afterClose(TestWorldSave save){
+        // Reload this flight. CrewWalkTest's own scene saves a busy
+        // dining room, which is outside the quay and pool fixtures.
+        try(var again=save.open()){
+            client.waitFor(mc->mc.level!=null && mc.player!=null,380);
+            client.waitTicks(48);
+            again.getServer().runOnServer(s->{
+                level=s.overworld();
+                var pet=level.getEntity(rescued);
+                check(pet instanceof Wolf a && a.isAlive() && a.isOwnedBy(user()) && !a.isPassenger(),
+                    "missing pet on reload "+rescued+" "+pet);
+                check(!user().isPassenger() && user().isAlive() && RescueWing.rest(user())>0,
+                    "wings fold on relog");
+                check(user().hasEffect(MobEffects.SLOW_FALLING) || user().onGround(),"rider after re-opening "+user().position());
+                check(((Wolf)pet).hasEffect(MobEffects.SLOW_FALLING) || pet.onGround(),"pet after re-opening "+pet.position());
+                check(level.getEntitiesOfClass(RescueWing.class,user().getBoundingBox().inflate(100)).isEmpty(),"abandoned hull");
+                System.out.println("TWELFTH BOAT safely reopened in mid-air with "+pet.getUUID());
+            });
+        }
+    }
     @Override protected void record(){
         pool();
         passengers();
@@ -251,5 +289,6 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         landing(true);
         ledge();
         crossing();
+        saveAloft();
     }
 }

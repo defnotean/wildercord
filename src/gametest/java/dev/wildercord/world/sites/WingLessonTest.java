@@ -185,7 +185,7 @@ public final class WingLessonTest extends CrewWalkTest {
         use();
         paid+=225;
         var design=model(15,true);
-        client.waitTicks(25);
+        client.waitTicks(30);
         picture("the_launch");
         server(()->{
             built=Tailwind.read(user());

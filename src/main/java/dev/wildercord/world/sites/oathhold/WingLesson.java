@@ -226,7 +226,7 @@ public final class WingLesson {
             var old=Tailwind.read(p);
             if(Tailwind.assemble(p)){
                 loft(p,old!=Tailwind.read(p));
-                p.level().sendParticles(ParticleTypes.END_ROD,at.getX()+.5,at.getY()+1.45,at.getZ()+.5,27,.68,.14,.72,.035);
+                p.level().sendParticles(ParticleTypes.END_ROD,at.getX()+.5,at.getY()+1.27,at.getZ()+.5,12,.91,.081,.85,.023);
                 note(p,1);
             }
             return SUCCESS;

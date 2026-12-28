@@ -88,7 +88,7 @@ public record Tailwind(int parts,int fitted){
         boolean first=old.source(place.quarter())==null;
         if(first)p.giveExperiencePoints(45);
         tell(p,place.name()+"   ·   "+piece(place)+"   ·   "+next.count()+" of 4"+(first?"   ·   45 XP":""));
-        tell(p,next.count()==4?"Take your work up the stairs at Kingfisher Gate. Use the compass stone in the sail table.":
+        tell(p,next.count()==4?"Take your work up the stairs at Kingfisher Gate. Touch the compass under the model boat.":
             "Follow the bird on the chart for the next lesson.   /adventurer register map boat");
     }
     static boolean assemble(ServerPlayer p){
@@ -185,11 +185,11 @@ public record Tailwind(int parts,int fitted){
         }
         if(i==16){
             if((ink&REFIT)!=0)return new MarinerRoute.Stop(TABLE,"The sail loft",
-                "Your new fitting is ready. Touch the compass stone at the sail table with an empty hand to swap it in.",false);
+                "Your new fitting is ready. Touch the compass under the model with an empty hand to swap it in.",false);
             boolean done=(ink&65536)!=0;
             return new MarinerRoute.Stop(TABLE,"The sail loft",done?
                 "Use a feather as you fall. Dip to dive, lift to brake. A friend boards empty-handed. Bring new parts here to refit.":
-                "Take the quay stairs. Touch the centre stone empty-handed with four parts and three stories. Keep a feather for the flight.",done);
+                "Take the quay stairs. Touch the compass under the model empty-handed with four parts and three stories. Keep the feather.",done);
         }
         int q=WALK[i-12];
         var a=GuildSquare.get((int)(ink>>>(17+q*8))&255);
