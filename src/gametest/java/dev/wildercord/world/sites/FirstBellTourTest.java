@@ -50,7 +50,7 @@ public final class FirstBellTourTest extends CrewWalkTest {
         pick(choice);picture(tag+"_reply");leave();
     }
     private void inside(boolean bread){
-        loaded(bread?577:21,1,bread?-274:-27);
+        loaded(bread?580:19,1,bread?-279:-27);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,286);
         server(()->crew(bread));
     }

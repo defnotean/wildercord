@@ -20,12 +20,18 @@ final class FirstBellSign {
     static void show(FairPaint d,double t,double action,int k){
         double listen=span(action,0,13,42,65);
         double air=sin(t*.067)*.042;
-        double look=sin(t*.026)*.137+listen*.175;
+        double look=sin(t*.026)*.177+listen*.148;
         d.push(0,8.567,1.872);
         // Keel, shoulders, chest blaze and collar.
         d.box(0,.411,-.347,4.077,1.531,3.2,INK);
         d.box(0,1.179,-.127,3.477,1.734,3.491,COAL);
         d.box(0,1.807,.179,3.201,1.386,3.002,FELT);
+        d.box(0,2.844,.698,3.177,1.938,2.221,COAL);
+        d.box(0,2.379,1.324,2.076,.938,1.129,PALE);
+        for(int s:SIDE){
+            d.box(s*1.204,2.578,1.662,.706,1.143,.472,TAN);
+            d.box(s*1.556,2.37,1.218,.455,.891,.827,FELT);
+        }
         d.box(0,1.361,1.503,1.653,1.787,.411,CREAM);
         d.box(0,.746,1.591,.855,.816,.414,PALE);
         for(int s:SIDE){
@@ -44,19 +50,22 @@ final class FirstBellSign {
             d.box(s*1.414,1.903,1.962,.121,.123,.129,HONEY);
         }
         d.box(0,1.644,2.078,.213,.487,.271,GOLD);
-        d.push(0,1.267,2.367).lean(.112*sin(.078*t)+listen*.29);
+        d.push(0,1.296,2.501).tip(.477).lean(.112*sin(.078*t)+listen*.29);
         if(k>0)sun(d,.719,14);
         else d.box(0,0,0,.624,.624,.157,GOLD);
         d.pop();
 
-        d.push(0,3.563+air+listen*.166,1.106).yaw(look).lean(.053*sin(t*.041)-listen*.177).tip(-.059+.121*listen);
-        head(d,t,listen,k);
+        // The closest visitors see the figure from below its chin.
+        double pitch=.644+.051*sin(t*.049)+.097*listen;
+        d.push(0,4.489+air+listen*.114,2.042).yaw(look).lean(.053*sin(t*.041)-listen*.147).tip(pitch).scale(1.057);
+        head(d,t,listen,pitch,k);
         d.pop();
         d.pop();
-        d.push(0,6.459,4.598);
+        d.push(0,6.459,4.642).tip(.235);
         if(k>0)sun(d,.625,12);
         d.pop();
         hardware(d,t,action,k);
+        cornice(d,k);
     }
 
     private static void paw(FairPaint d,int s,int k){
@@ -75,7 +84,7 @@ final class FirstBellSign {
         d.pop();
     }
 
-    private static void head(FairPaint d,double t,double listen,int k){
+    private static void head(FairPaint d,double t,double listen,double pitch,int k){
         d.box(0,0,-.461,3.602,2.664,2.286,INK);
         d.box(0,.098,.002,3.373,2.594,2.343,COAL);
         d.box(0,.351,-.217,2.897,2.567,2.708,FELT);
@@ -90,7 +99,7 @@ final class FirstBellSign {
             d.box(s*.947,-.486,1.302,.942,.613,.543,CREAM);
             d.box(s*.448,.408,1.24,.294,.613,.308,PALE);
 
-            d.push(s*.904,.347,1.286).yaw(s*.183);
+            d.push(s*.981,.386,1.333).yaw(s*.147).scale(1.109);
             d.box(0,.15,-.122,1.04,.856,.269,INK);
             d.box(0,0,0,.822,.558,.176,SOOT);
             d.box(0,-.083,.077,.617,.542,.148,SOOT);
@@ -114,7 +123,7 @@ final class FirstBellSign {
             d.pop();
             d.pop();
 
-            d.push(s*1.586,.753,-.177).yaw(.32*s).lean(s*(.321+.064*sin(t*.067+s)+.291*listen));
+            d.push(s*1.592,.693,-.174).tip(-.743*pitch).yaw(.291*s).lean(s*(.321+.064*sin(t*.067+s)+.291*listen));
             d.box(s*.302,-.295,0,.921,1.345,1.627,INK);
             d.box(s*.511,-.922,-.073,1.244,1.908,1.629,COAL);
             d.box(s*.543,-1.261,.612,.978,2.151,.486,FELT);
@@ -153,17 +162,55 @@ final class FirstBellSign {
         for(int s:SIDE){
             // The standing part of the rope is trapped between the teeth.
             double shake=sin(.097*t+s);
+            d.push(0,-1.075,2.008).tip(-pitch);
             for(int i=0;i<(k==0?8:17);i++){
                 int n=k==0?8:17;
                 double a=(double)i/n,b=(double)(i+1)/n;
                 int c=i%3==0?KNOT:i%3==1?ROPE:STRAND;
-                beam(d,c,.314,.333,s*(.757+2.682*a),-1.075-2.148*pow(a,1.41)+.087*a*shake,2.008-.579*a,
-                    s*(.757+2.682*b),-1.075-2.148*pow(b,1.41)+.087*b*shake,2.008-.579*b);
+                beam(d,c,.314,.333,s*(.757+2.682*a),-1.973*pow(a,1.45)+.077*a*shake,-.196*a,
+                    s*(.757+2.682*b),-1.973*pow(b,1.45)+.077*b*shake,-.196*b);
             }
-            d.push(s*2.877,-2.572+.065*shake,1.593).lean(s*.723);
+            d.push(s*2.877,-1.409+.065*shake,-.156).lean(s*.723);
             d.box(0,0,0,.633,.726,.567,KNOT);
             for(int i=-1;i<2;i++)d.box(.108*i,i*.185,.165,.692,.137,.391,i==0?STRAND:ROPE);
+            d.pop();d.pop();
+        }
+    }
+
+    private static void cornice(FairPaint d,int k){
+        for(int s:SIDE){
+            d.push(s*5.024,9.948,4.035);
+            d.box(0,.038,0,.541,.358,.527,0x794324);
+            d.box(0,.188,0,.434,.163,.452,GOLD);
+            d.box(0,.643,0,.127,.845,.134,GOLD);
+            d.push(0,.903,0).lean(PI*.25);
+            d.box(0,0,0,.366,.381,.335,HONEY);
+            d.pop();d.pop();
+            for(int i=0;i<4;i++){
+                int x=i+1;
+                d.push(s*(x==4?3:3+x),x==4?6.017:x==2?8.013:7.007,4.517);
+                d.box(0,.075,0,.947,.135,.099,0xd18245);
+                if(k>0){
+                    d.box(0,-.19,0,.363,.377,.128,OXIDE);
+                    d.box(0,-.143,.056,.28,.295,.121,GOLD);
+                    d.box(0,-.112,.123,.14,.117,.061,HONEY);
+                }
+                d.pop();
+            }
+            d.push(s*2.171,5.39,3.568);
+            d.box(0,.061,0,1.324,.961,.094,OAK);
+            d.box(0,.072,.041,1.227,.663,.089,0x82201c);
+            d.box(0,.14,.114,.724,.39,.145,ROPE);
+            d.box(0,.131,.18,.223,.418,.047,CREAM);
             d.pop();
+            if(k>0){
+                d.push(s*3,5.008,4.514);
+                d.box(0,0,0,.25,.935,.103,COPPER);
+                d.box(0,0,.001,.934,.256,.103,COPPER);
+                d.box(0,0,.036,.529,.527,.112,HONEY);
+                d.box(0,0,.095,.306,.306,.113,GOLD);
+                d.pop();
+            }
         }
     }
 

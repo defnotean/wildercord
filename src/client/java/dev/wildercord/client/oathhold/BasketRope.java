@@ -92,7 +92,7 @@ final class BasketRope {
     // The tails return over the outside of the knot. The near strand
     // crosses the other one in depth at the very centre of the sign.
     private static void pretzel(FairPaint d,double t,int k){
-        d.push(-2.666,6.243,-7).yaw(.08*sin(t*.061));
+        d.push(-2.317,6.232,-7).yaw(.102*sin(t*.061));
         for(int s:SIDE){
             rod(d,STEEL,.094,s*1.063,1.966,0,s*1.063,.778,0);
             d.box(s*1.063,1.41,0,.223,.248,.194,BRASS);
@@ -105,14 +105,15 @@ final class BasketRope {
         for(int i=0;i<x.length-1;i++){
             double a=x[i],b=y[i],c=z[i],u=x[i+1],v=y[i+1],w=z[i+1];
             double side=i<4 || i>17?.356:.462;
-            beam(d,RYE,side+.061,side,a,b-.076,c,u,v-.076,w);
-            beam(d,HONEYCRUST,side,side+.092,a,b,c,u,v,w);
-            beam(d,DOUGH,side*.876,side*.377,a,b+.169,c,u,v+.169,w);
+            beam(d,0xe96916,side+.035,side,a,b-.063,c,u,v-.063,w);
+            beam(d,0xffb424,side+.079,side+.092,a,b,c,u,v,w);
+            beam(d,0xffdd6a,side*.967,side*.327,a,b+.19,c,u,v+.19,w);
             if(k==0)continue;
             for(int s:SIDE){
                 double r=(i%3==0?.37:.71);
-                d.push(a+(u-a)*r,b+(v-b)*r+.067*cos(i),c+(w-c)*r+s*(side*.5+.021)).lean(i*.486);
-                d.box(0,0,0,.079,.139,.103,SALT);
+                d.push(a+(u-a)*r,b+(v-b)*r+.067*cos(i),c+(w-c)*r+s*(side*.5+.052)).lean(i*.486);
+                d.box(0,0,0,.111,.162,.131,SALT);
+                d.box(.108,-.091,0,.073,.085,.099,WHEAT);
                 d.pop();
             }
         }
