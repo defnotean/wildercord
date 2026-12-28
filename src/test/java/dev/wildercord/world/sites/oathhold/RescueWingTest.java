@@ -52,6 +52,18 @@ class RescueWingTest {
             a=next;
         }
     }
+    @Test void aDescentFromTheHighestSeatCanReachTheWorldFloor(){
+        for(int y=-60;y<=320;y++){
+            double height=y,fall=0;
+            for(int i=0;i<canopy(y,-64);i++){
+                height-=fall;
+                fall=(fall+.01)*.98;
+            }
+            assertTrue(height<=-64,"released at "+y);
+        }
+        assertEquals(490,canopy(112,-64));
+        assertEquals(1000,canopy(90000,-64));
+    }
     @Test void helpingWorkersGivesThreeMoreSecondsForEveryFourDifferentTrades(){
         for(int j=0;j<=16;j++)assertEquals(360+(j/4)*60,span(j));
         assertEquals(600,span(123));

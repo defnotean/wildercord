@@ -106,11 +106,12 @@ public final class TwelfthBoatTest extends CrewWalkTest {
             c.fill(-42,0,74,42,0,174,PRISMARINE_BRICKS.defaultBlockState());
             c.fill(-41,1,75,41,3,173,OathholdCanvas.WATER);
             for(int side:new int[]{-1,1}){
-                c.fill(side*2,2,112,side*2,23,128,OathholdCanvas.STONE_BRICKS);
-                c.fill(side*2,23,112,side*2,23,128,SEA_LANTERN.defaultBlockState());
+                c.fill(side*2,2,112,side*2,45,128,OathholdCanvas.STONE_BRICKS);
+                c.fill(side*2,45,112,side*2,45,128,SEA_LANTERN.defaultBlockState());
             }
-            c.fill(-41,1,77,41,23,77,PRISMARINE_BRICKS.defaultBlockState());
+            c.fill(-41,1,77,41,45,77,PRISMARINE_BRICKS.defaultBlockState());
             c.fill(13,4,82,32,4,160,SPRUCE_PLANKS.defaultBlockState());
+            c.fill(37,12,82,37,12,160,PRISMARINE_BRICKS.defaultBlockState());
         });
         time(3130);
         view("lake",6,24,146,0,15,118);
@@ -118,8 +119,8 @@ public final class TwelfthBoatTest extends CrewWalkTest {
     }
     private void passengers(){
         server(()->{
-            guest=friend("Harriet",3.127,189,147.93,97);
-            var captain=friend("Keel",.5,189,148.5,180);
+            guest=friend("Harriet",3.127,210,147.93,97);
+            var captain=friend("Keel",.5,210,148.5,180);
             var off=pup(captain,true);
             var other=pup(guest,false);
             open(captain);
@@ -132,17 +133,20 @@ public final class TwelfthBoatTest extends CrewWalkTest {
             check(gull.interact(guest,HAND,Vec3.ZERO)==InteractionResult.SUCCESS && guest.getVehicle()==gull,"second seat");
         });
         client.waitFor(mc->mc.level.getEntity(gull.getId()) instanceof RescueWing boat && boat.spread()>.96,64);
-        view("two",7.0,24.17,129.5,.5,19,137);
+        view("two",5.84,44.17,130.9,.5,39.7,137);
         world.getServer().waitFor(s->gull.getZ()<123,74);
         server(()->{
             check(gull.spread()<.1F && !gull.ashore(),"tucked in the arch "+gull.position()+" "+gull.spread());
             check(guest.position().distanceTo(pilot.position())>.79,"separate seats");
         });
-        world.getServer().waitFor(s->gull.getZ()<95,132);
+        world.getServer().waitFor(s->gull.getZ()<95 || gull.ashore() || gull.isRemoved(),153);
         server(()->{
-            check(gull.spread()>.94 && !gull.ashore(),"wings out after passage "+gull.position());
+            check(gull.getZ()<95 && gull.spread()>.94 && !gull.ashore() && !gull.isRemoved(),
+                "wings out after passage "+gull.position()+" "+gull.spread());
+            System.out.println("TWELFTH BOAT under bridge "+gull.position());
             guest.stopRiding();
-            check(guest.hasEffect(MobEffects.SLOW_FALLING),"second seat protection");
+            check(guest.hasEffect(MobEffects.SLOW_FALLING) &&
+                guest.getEffect(MobEffects.SLOW_FALLING).getDuration()>490,"second seat protection from height");
             guest.discard();
         });
         client.waitTicks(46);
@@ -173,18 +177,33 @@ public final class TwelfthBoatTest extends CrewWalkTest {
             System.out.println("TWELFTH BOAT "+(wet?"water":"pier")+" at "+gull.position());
         });
         client.waitTicks(24);
-        view(wet?"harbour":"pier",x+4.66,7.72,104,x,5,110);
+        double z=world.getServer().computeOnServer(s->gull.getZ());
+        view(wet?"harbour":"pier",x+4.66,8.72,z-5,x,5.9,z);
         world.getServer().waitFor(s->gull.isRemoved(),57);
         server(()->{
             check(!pilot.isPassenger() && pilot.getHealth()==pilot.getMaxHealth(),"arrival");
+            check(!pilot.hasEffect(MobEffects.SLOW_FALLING),"ordinary landing under "+pilot.position());
             pilot.discard();
         });
+    }
+    private void ledge(){
+        // The starboard side of the hull sits on a narrow ledge.
+        // The passenger's feet are directly above a nine block fall.
+        server(()->open(friend("Leeward",36.53,184,147.5,180)));
+        world.getServer().waitFor(s->gull.ashore() || gull.isRemoved(),90);
+        server(()->{
+            check(gull.ashore() && Math.abs(gull.getY()-182)<.36,"ledge "+gull.position());
+            pilot.stopRiding();
+            check(pilot.hasEffect(MobEffects.SLOW_FALLING),"seat over a drop");
+            pilot.discard();
+        });
+        client.waitTicks(4);
     }
     private void crossing(){
         street("crew",566,-288,701,-193);
         time(8641);
         view("gate",609,39,-265,635,11,-238);
-        loaded(634,10,-241);
+        loaded(634,10,-244);
         server(()->{
             var p=friend("Cress",612.5,207,-235.5,-90);
             dog=pup(p,false);
@@ -220,6 +239,7 @@ public final class TwelfthBoatTest extends CrewWalkTest {
         passengers();
         landing(false);
         landing(true);
+        ledge();
         crossing();
     }
 }

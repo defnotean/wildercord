@@ -10,6 +10,11 @@ import static java.lang.Math.*;
 record SkiffCourse(float heading,float pitch,float roll,float spread,double speed) {
     static final int REST=1100,BEACH=40;
     static int span(int trades){return 360+60*clamp(trades/4,0,4);}
+    // At half a block per tick, a rider leaving at build height can
+    // still have most of the world below them. Include acceleration.
+    static int canopy(double y,int floor){
+        return clamp((int)ceil(2.1*(y-floor)+64),490,1000);
+    }
     static long remaining(long until,long now){return clamp(until-now,0,REST);}
     static SkiffCourse begin(float heading,double running){
         return new SkiffCourse(heading,-6,0,0,clamp(running,.13,.62));

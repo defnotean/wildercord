@@ -202,11 +202,21 @@ public final class RescueWing extends Entity {
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity rider){
         return getPassengerRidingPosition(rider);
     }
+    private boolean berth(LivingEntity passenger){
+        if(landing<0)return false;
+        // A narrow pier can stop the bow while the aft seat is still
+        // over a drop. Check the ground under each actual passenger.
+        var feet=getPassengerRidingPosition(passenger);
+        var down=AABB.ofSize(feet.add(0,-1.1,0),.44,2.2,.44);
+        if(level().getBlockCollisions(passenger,down).iterator().hasNext())return true;
+        return level().getFluidState(BlockPos.containing(feet.add(0,-1,0))).is(FluidTags.WATER);
+    }
     @Override protected void removePassenger(Entity rider){
         super.removePassenger(rider);
         if(level() instanceof ServerLevel && rider instanceof LivingEntity passenger && passenger.isAlive()){
             passenger.resetFallDistance();
-            if(landing<0)passenger.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,490,0,false,false,true));
+            if(!berth(passenger))passenger.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,
+                canopy(getY()+1,level().getMinY()),0,false,false,true));
         }
     }
     private void fold(){
