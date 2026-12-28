@@ -1373,6 +1373,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.SecondHelpingTest"]
   },
+  "sun-road": {
+    "description": "Follow Ember by the south gate and Dawn below the relief. Carry both sides of a story, request a salute and reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SunRoadTest"]
+  },
+  "sun-circuit": {
+    "description": "Trace the other fourteen standards down the four causeways. Walk every turn and check their real movement.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.SunCircuitTest"]
+  },
   "morning-market": {
     "description": "Follow the two bids from either end of Herring Hall through the actual crowd and see all twelve counters in use.",
     "purpose": "area",

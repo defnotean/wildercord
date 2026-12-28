@@ -7,6 +7,9 @@ import dev.wildercord.world.sites.oathhold.BenchWork;
 import dev.wildercord.world.sites.oathhold.BenchVoices;
 import dev.wildercord.world.sites.oathhold.AuctionVoice;
 import dev.wildercord.world.sites.oathhold.LastBasket;
+import dev.wildercord.world.sites.oathhold.RoadSalute;
+import dev.wildercord.world.sites.oathhold.SunVoice;
+import dev.wildercord.world.sites.oathhold.SecondHelping;
 import dev.wildercord.world.sites.oathhold.RunnersCall;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.WindowTalk;
@@ -61,6 +64,22 @@ public class OathholdCitizenRenderer
 		state.waveTick = entity.waveTick();
 
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        var bearer=entity.standard();
+        if(bearer!=null){
+            var mc=Minecraft.getInstance();
+            if(mc.gui.screen()!=null || !entity.lighting())return;
+            double t=entity.level().getGameTime()+(double)partial;
+            long stamp=entity.chorusTime();
+            double age=RoadSalute.age(stamp,t);
+            if(age>=0)t=RoadSalute.pose(bearer,age,(stamp&1)!=0);
+            float w=(float)bearer.call(t);
+            float alpha=w*Math.clamp((11-(float)Math.sqrt(state.distanceToCameraSq))*.58F,0,1);
+            if(alpha>.06){
+                String line=SunVoice.call(bearer,SecondHelping.read(mc.player));
+                state.setData(REMARK,new Voice(Component.literal(line),3.39F+(1-w)*.224F,alpha));
+            }
+            return;
+        }
         var cook=entity.kitchen();
         if(cook!=null){
             var mc=Minecraft.getInstance();

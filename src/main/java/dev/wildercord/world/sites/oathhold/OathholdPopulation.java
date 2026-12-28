@@ -678,6 +678,12 @@ public final class OathholdPopulation {
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
         }
+        if((minX<=11 && maxX>=-11) || (minZ<=5 && maxZ>=-5)){
+            for(var f:SunBearer.ALL){
+                var p=f.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

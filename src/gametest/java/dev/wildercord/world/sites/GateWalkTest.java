@@ -88,8 +88,8 @@ public final class GateWalkTest extends FleetWalk {
         }
         int neighbours=outer?(face==Direction.EAST?0:2):switch(face){
             case EAST -> 7;
-            case WEST -> 2;
-            default -> 0;
+            case WEST, NORTH, SOUTH -> 2;
+            default -> throw new AssertionError("vertical gate");
         };
         check(towers==5 && count==5+neighbours,"watch "+towers+" stations "+count+" at "+face+" outer="+outer);
         var crowd=level.getEntitiesOfClass(OathholdCitizen.class,

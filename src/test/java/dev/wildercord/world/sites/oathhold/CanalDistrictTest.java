@@ -91,7 +91,7 @@ class CanalDistrictTest {
     }
 
     @Test void crewCitizensAndBridgeUsers(){
-        int n=0,ribbons=0;
+        int n=0,ribbons=0,parade=0;
         for(var who:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=who.lx(),z=who.lz(),y=who.ly()-1;
             if(Math.abs(x)>26||z<0||z>212)continue;
@@ -101,10 +101,12 @@ class CanalDistrictTest {
             else if(Math.abs(x)<10)clear(BellFleet.PLAN,x,y,z);
             else clear(SixLightCanal.bank(),x,y,z);
             if(ButtonFolk.at(x,who.ly(),z,who.archetype())!=null)ribbons++;
+            else if(SunBearer.at(x,who.ly(),z,who.archetype())!=null)parade++;
             else n++;
         }
         assertEquals(28,n);
         assertEquals(4,ribbons);
+        assertEquals(2,parade);
     }
 
     @Test void dryGoodsStayDry(){

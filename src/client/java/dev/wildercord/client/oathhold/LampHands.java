@@ -13,6 +13,8 @@ import dev.wildercord.aura.world.FighterRig;
 import dev.wildercord.aura.world.RibbonLesson;
 import dev.wildercord.aura.world.SharedPlate;
 import dev.wildercord.world.sites.oathhold.StreetCook;
+import dev.wildercord.world.sites.oathhold.SunBearer;
+import dev.wildercord.world.sites.oathhold.RoadSalute;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation.PlannedSpawn;
 import dev.wildercord.aura.world.SectMember;
@@ -66,8 +68,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var coat=f instanceof ButtonFolk musician?musician.coat():actor.archetype();
         float scale=CityDress.height(coat,actor.style())*v.scale;
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
-        double t=actor.level().getGameTime()+p;
+        double t=actor.level().getGameTime()+(double)p;
         int verdict=f instanceof MarketHand clerk?LastBasket.read(net.minecraft.client.Minecraft.getInstance().player).decision(clerk.lot()):0;
+        if(f instanceof SunBearer g && actor.lighting()){
+            long stamp=actor.chorusTime();
+            double age=RoadSalute.age(stamp,t);
+            if(age>=0){
+                verdict=1+(int)(stamp&1);
+                t=RoadSalute.pose(g,age,verdict==2);
+            }
+        }
         v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty(),verdict));
     }
     public static void lesson(SectMember student,LivingEntityRenderState v,float partial,float size){
@@ -118,6 +128,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             if(rest)duty=0;
             bow=ShoulderLoads.bow(carrier,t,duty,rest);
         }
+        if(f instanceof SunBearer g)bow=Standards.bow(g,t,duty);
         if(f instanceof StreetCook g)bow=CookHands.bow(g,t,duty);
         if(f instanceof CookHands.Diner)bow=.092+.219*duty;
         if(f instanceof MarketHand g)bow=BasketHands.bow(g,t,duty);
@@ -137,9 +148,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand ||
+        if(f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
             f instanceof StreetCook || f instanceof CookHands.Diner){
-            var target=f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
+            var target=f instanceof SunBearer g?Standards.hand(this,g,s,lead):
+                f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
                 f instanceof StreetCook g?CookHands.hand(this,g,s,lead):
                 f instanceof CookHands.Diner g?CookHands.eat(this,g,s,lead):
                 f instanceof Roundsman r?ShoulderLoads.hand(this,r,s,lead):
@@ -326,29 +338,35 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
-    private Quaternionf spine(){
+    Quaternionf spine(){
         boolean player=f instanceof ButtonFolk a && a.musician();
         return new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
             (float)(-.065-.327*bow+(player?.049:f.gesture()==CHOIR?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
+    }
+    Quaternionf gaze(){
+        boolean choir=f.gesture()==CHOIR;
+        boolean player=f instanceof ButtonFolk a && a.musician();
+        double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
+        if(f instanceof SunBearer g)raised=-.093+.388*g.toss(t)-.084*g.dip(t);
+        if(f instanceof StreetCook g && !g.calls(t))raised=-.291;
+        if(f instanceof CookHands.Diner)raised=-.22;
+        return new Quaternionf().rotationYXZ(
+            (float)(player?.214*sin(t*.054+f.id()):.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
+            (float)(.09*cos(t*.083+f.id())));
     }
     Map<String,Quaternionf> joints(){
         if(ribbons!=null)return ribbons.joints();
         var m=new HashMap<String,Quaternionf>(17);
         boolean choir=f.gesture()==CHOIR;
-        boolean player=f instanceof ButtonFolk a && a.musician();
         var spine=spine();
         m.put("body",spine);
-        double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
-        if(f instanceof StreetCook g && !g.calls(t))raised=-.291;
-        if(f instanceof CookHands.Diner)raised=-.22;
-        m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
-            (float)(player?.214*sin(t*.054+f.id()):.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
-            (float)(.09*cos(t*.083+f.id())))));
+        m.put("head",new Quaternionf(spine).conjugate().mul(gaze()));
         m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
         double mouth=f instanceof CourtGuest court && court.hearing()!=null?
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         if(f instanceof Roundsman r && !resting && work>.64 && r.call(t))mouth=.153+.094*cos(t*.838);
+        if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
         if(f instanceof StreetCook g)mouth=g.offer(t)*work*(.159+.125*sin(t*.656));
         if(f instanceof CookHands.Diner g)mouth=CookHands.chew(g.local(t))*(.134+.109*cos(t*.897));
         if(f instanceof MarketHand g)mouth=g.call(t)*work*(.171+.093*sin(t*.633+g.id()));
@@ -399,6 +417,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=s>0?right:left;var lo=s>0?left:right;
+        if(f instanceof SunBearer g){
+            Standards.draw(d,this,g,hi,lo,s,detail,light);
+            d.pop();
+            return;
+        }
         if(f instanceof StreetCook g){
             CookHands.draw(d,this,g,hi,lo,s,detail);
             d.pop();

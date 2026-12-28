@@ -46,6 +46,7 @@ final class FairPaint {
         return this;
     }
     FairPaint yaw(double a){mat.rotateY((float)a);return this;}
+    FairPaint rotate(org.joml.Quaternionfc q){mat.rotate(q);return this;}
     FairPaint lean(double a){mat.rotateZ((float)a);return this;}
     FairPaint tip(double a){mat.rotateX((float)a);return this;}
     void pop(){mat.popMatrix();}
