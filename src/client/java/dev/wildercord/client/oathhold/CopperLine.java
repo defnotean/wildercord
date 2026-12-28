@@ -53,13 +53,17 @@ final class CopperLine {
                 double t=tick+p+key*43;
                 int detail=dist<22*22?2:dist<43*43?1:0;
                 int paint=PAINT[(line.id()*3+k)%8];
+                double call=phase%BEAT+p;
+                double hail=call<STOP?min(1,min(call,STOP-call)*.123):0;
+                hail=hail*hail*(3-2*hail);
+                final double gesture=hail;
                 boolean bend=phase/BEAT%line.count()==line.count()-1;
                 double stride=bend?PI/2:4.8;
                 double beats=(roll-line.length(phase-phase%BEAT,0))/stride;
                 at(c,mat,at.subtract(eye.pos),d->{
                     d.stallLight(dark);
                     d.push(0,0,0).yaw(cab.yaw());
-                    RoadCab.body(d,paint,t,roll,pace,key,detail,dark);
+                    RoadCab.body(d,paint,t,roll,pace,key,detail,dark,gesture);
                     d.pop();
                     for(int s:SIDES){
                         double ru=horse.x()-cab.x()+s*horse.fz()*.509;
@@ -67,8 +71,11 @@ final class CopperLine {
                         double a=cab.fx(),b=cab.fz();
                         beam(d,OXIDE,.081,.082,s*b*.647+.941*a,.737,-s*a*.647+.941*b,
                             ru+.182*horse.fx(),1.249,rv+.182*horse.fz());
-                        if(detail>0)rod(d,DARK,.031,s*b*.25+1.464*a,1.377,-s*a*.25+1.464*b,
-                            ru+.396*horse.fx(),1.485,rv+.396*horse.fz());
+                        if(detail>0){
+                            double handle=s<0?-.25+.457*gesture:.25;
+                            rod(d,DARK,.031,handle*b+1.464*a,1.377,-handle*a+1.464*b,
+                                ru+.396*horse.fx(),1.485,rv+.396*horse.fz());
+                        }
                     }
                     d.push(horse.x()-cab.x(),0,horse.z()-cab.z()).yaw(horse.yaw());
                     RelayHorse.team(d,key,paint,t,beats,pace,stride,detail);

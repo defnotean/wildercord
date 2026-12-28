@@ -151,7 +151,10 @@ public final class RoadCoach extends Entity {
             }
             p.removeAttached(WAIT);
             cab.positionRider(p);
-            p.lookAt(Anchor.EYES,v.add(point.fx()*8,1.14,point.fz()*8));
+            // Look down the street past the driver's shoulder. Leave
+            // the camera free to turn for the rest of the journey.
+            double window=side==0?1.31:-1.31;
+            p.lookAt(Anchor.EYES,v.add(point.fx()*8+point.fz()*window,1.39,point.fz()*8-point.fx()*window));
             say(p,DRIVE[line.id()]+"   ·   Next stop, "+line.stations().get(ticket.from+ticket.way).sign().mark+". Crouch to get off.");
             l.playSound(null,tile,SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.54F,1.047F);
             return;

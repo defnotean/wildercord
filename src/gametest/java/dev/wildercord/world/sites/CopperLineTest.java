@@ -38,7 +38,8 @@ public final class CopperLineTest extends CrewWalkTest {
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            p.teleportTo(level,tile.getX()+.5,170,tile.getZ()+.5+way*1.88,Set.of(),way>0?180:0,33,false);
+            p.teleportTo(level,tile.getX()+.5-way*2.31,170,tile.getZ()+.5,Set.of(),-90*way,30,false);
+            check(level.noCollision(p),"space by the marker");
         });
         client.waitTicks(6);
     }
@@ -72,7 +73,13 @@ public final class CopperLineTest extends CrewWalkTest {
         loaded(tile.getX(),0,938);
         world.getServer().waitFor(s->LINE.present(level.getGameTime(),i,1)>=0,LINE.gap()+37);
         picture("coach_house");
-        server(()->angle(level.getGameTime(),tile.getX()+1.95,2.54,932.4,tile.getX()+1.27,2.41,937.64));
+        // The two directions meet here. Follow the same team to
+        // the next stop to see its profile without a passing cab.
+        var next=stone(i+1,1);
+        server(()->angle(level.getGameTime(),next.getX()+7.1,3.49,932.4,next.getX()+1.41,2.37,937.58));
+        world.getServer().waitFor(s->LINE.present(level.getGameTime(),i+1,1)>=0,LINE.gap()+37);
+        picture("coach_arrival");
+        server(()->angle(level.getGameTime(),next.getX()+2.17,2.52,931.91,next.getX()+1.833,2.47,937.45));
         picture("coach_broadside");
     }
     private void travel(){
