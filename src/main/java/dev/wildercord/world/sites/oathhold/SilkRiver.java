@@ -38,6 +38,13 @@ public final class SilkRiver {
                     a==0 || a==6?POLISHED_BLACKSTONE:DARK);
             }
         }
+        // The last screen is recessed through the two projecting stones
+        // on the western side of the portal. Carry the column at its head.
+        p.post(-28,4,-38,6,AIR);
+        p.post(-27,1,-38,6,AIR);
+        p.put(-27,4,-37,AIR);
+        p.across(-29,7,-38,-27,OAK);
+        p.put(-27,7,-38,BRASS);
         for(int i=0;i<COUNT;i++){
             int stall=shop(i);
             for(int j=-1;j<=1;j++){

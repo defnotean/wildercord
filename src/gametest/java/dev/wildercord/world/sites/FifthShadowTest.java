@@ -10,6 +10,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -24,6 +28,7 @@ public class FifthShadowTest extends CrewWalkTest {
     private int xp,pages;
     private double start;
     private BlockPos dim;
+    private Entity stand;
     protected boolean dance(){return true;}
     @Override protected int distance(){return 8;}
     @Override protected int fieldOfView(){return 76;}
@@ -204,6 +209,52 @@ public class FifthShadowTest extends CrewWalkTest {
         part(dance()?DANCE_HOME:HAT_HOME);
         read(2,"again");
         paper();
+        encore();
+    }
+
+    // Return to the fourth screen after taking the little fish. Film a
+    // full cycle from inside the lane without putting a body in the way.
+    private void encore(){
+        server(()->{
+            var p=user();
+            p.teleportTo(level,-35.5,170,-36,Set.of(),-90,0,false);
+            p.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
+            p.removeEffect(MobEffects.NIGHT_VISION);
+            stand=EntityTypes.TEXT_DISPLAY.create(level,EntitySpawnReason.COMMAND);
+            stand.snapTo(-29.5,172.3,-35,180,0);
+            check(level.addFreshEntity(stand),"front row");
+        });
+        client.waitFor(mc->mc.level.getEntity(stand.getId())!=null,62);
+        client.waitTicks(6);
+        boolean hud=client.computeOnClient(mc->!mc.gui.hud.isHidden());
+        try{
+            client.runOnClient(mc->{
+                mc.setCameraEntity(mc.level.getEntity(stand.getId()));
+                if(hud)mc.gui.hud.toggle();
+            });
+            roll(dance()?"turn":"brim",dance()?130:154,(j,t)->{
+                check(Understudy.role(user()).earned(),"lost part");
+                user().connection.send(new ClientboundSetTimePacket(t,java.util.Map.of()));
+            });
+        }finally{
+            client.runOnClient(mc->{
+                mc.setCameraEntity(mc.player);
+                if(hud && mc.gui.hud.isHidden())mc.gui.hud.toggle();
+            });
+            server(()->stand.discard());
+        }
+    }
+    @Override protected void exposure(String title,int frame,long tick){
+        double a=2*PI*frame/(dance()?130:154);
+        var eye=new Vec3(-29.608+.289*sin(a),172.12+.071*sin(a),-35.435+.24*cos(a));
+        var look=new Vec3(-29.623,172.276,-37.782).subtract(eye);
+        client.runOnClient(mc->{
+            var c=mc.getCameraEntity();
+            check(c!=null && c!=mc.player,"seat");
+            c.snapTo(eye.x,eye.y-c.getEyeHeight(),eye.z,(float)toDegrees(atan2(-look.x,look.z)),
+                (float)-toDegrees(atan2(look.y,look.horizontalDistance())));
+            c.setOldPosAndRot();
+        });
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var again=save.open()){

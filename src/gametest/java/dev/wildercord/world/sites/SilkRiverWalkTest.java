@@ -23,6 +23,10 @@ public final class SilkRiverWalkTest extends CrewWalkTest {
             int x=WEST+i*PITCH;
             check(level.getBlockState(new BlockPos(x-3,170,Z-2)).is(hook),"frame "+i);
             check(level.getBlockState(new BlockPos(x,177,Z)).is(hook),"beam "+i);
+            for(int u=x-3;u<=x+3;u++)for(int y=171;y<=175;y++){
+                var paper=new BlockPos(u,y,Z-1);
+                check(level.getBlockState(paper).isAir(),"through the paper at "+paper);
+            }
         }
         var play=level.getBlockState(new BlockPos(-70,170,-38));
         check(play.is(Blocks.LECTERN) && play.getValue(LecternBlock.HAS_BOOK),"the ferryman's story");
@@ -48,11 +52,11 @@ public final class SilkRiverWalkTest extends CrewWalkTest {
         view("boat",-66.31,3.534,-35.267,-66.037,3.32,-38.5);
         view("persimmon",-68.824,4.887,-35.098,-65.331,5.431,-36.583);
         view("silk",-69.06,5.611,-35.12,-65.126,5.31,-36.5);
-        view("jade",-56.631,4.531,-35.781,-53.761,5.446,-36.965);
+        view("jade",-57.939,4.151,-35.881,-53.931,5.187,-36.737);
         view("fish",-53.891,3.47,-35.269,-53.99,3.347,-38.513);
-        view("gold",-44.709,5.431,-35.13,-41.09,5.531,-36.5);
+        view("gold",-45.982,4.32,-35.654,-41.892,5.363,-36.715);
         view("return",-45.712,2.634,-35.63,-38.391,4.376,-36.946);
-        view("amethyst",-26.251,4.237,-36.261,-29.84,5.341,-36.919);
+        view("amethyst",-27.534,4.073,-36.981,-30.026,5.341,-36.619);
         view("roof",-30.306,3.448,-33.706,-29.539,3.28,-38.5);
         time(12873);
         view("dusk",-70.971,2.668,-35.573,-64.511,4.667,-36.821);

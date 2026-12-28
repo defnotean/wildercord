@@ -34,7 +34,7 @@ final class GuestShadow {
         if(scene==3 && (role.returns() || role.earned())){
             double a=t*PI/13;
             if(role.dance())return new Pose(.115*sin(a),.128*abs(sin(a)),0,sin(a),cos(a),true,false);
-            double bow=pow(.5+.5*cos(t*.089),3);
+            double bow=pow(.5+.5*cos((t+201-64)*PI/77),2);
             return new Pose(.11,.0,bow*.815,0,0,false,true);
         }
         var foot=p.getPosition(f);
@@ -91,7 +91,7 @@ final class GuestShadow {
         double jump=p.raised();
         double step=p.stride;
         double lift=p.dance?.882:jump;
-        double bend=.963*p.bow+.043*sin(t*.129)+.151*jump+(p.dance?.273*p.stride:0);
+        double bend=(p.hat?.384:.963)*p.bow+.043*sin(t*.129)+.151*jump+(p.dance?.273*p.stride:0);
         if(i==2){
             // The low stone landing is a second plane. The player's
             // sleeve catches the line as it draws level with the bow.
@@ -127,6 +127,7 @@ final class GuestShadow {
         cut(d,LACQUER,.004,-.303,-.103,.29,-.103,.131,.502,-.116,.502);
         slip(d,SILVER,.006,0,.213,.369,.061,0);
         slip(d,BRICK,.007,.122,.333,.076,.33,-.315);
+        slip(d,SEAM,.007,0,.512,.12,.181,0);
         disc(d,SEAM,.006,.706,.008,.207,12);
         disc(d,DARK,.152,.881,.009,.12,9);
         slip(d,HOT,.01,.052,.793,.489,.073,-.08);
@@ -138,20 +139,16 @@ final class GuestShadow {
         // same sleeve down at the waist. The rope tugs back on it.
         double reach=i==2?.524:.348+.134*p.bow;
         double palm=i==2?.603+.059*p.swing:.297+.731*lift-.109*step;
-        limb(d,SEAM,.013,-.021,.477,-.254,.285+.387*lift,.174);
-        limb(d,BRICK,.015,-.254,.285+.387*lift,-reach,palm,.136);
-        disc(d,SILVER,-reach,palm,.016,.084,9);
-        disc(d,SEAM,-reach,palm,.018,.057,7);
-        d.pop();
-        d.pop();
-        if(p.hat){
-            // Noll answers with his bare head. You hand him the first
-            // little hat from the hem of the one he really wears.
-            d.push(x-.519-.484*p.bow,.328-.469*p.bow,.177).lean(p.bow*.349);
-            cut(d,BRICK,.001,-.382,0,.381,0,.061,.222,-.056,.222);
-            slip(d,HOT,.003,0,.024,.742,.041,0);
-            d.pop();
+        if(!p.hat){
+            limb(d,SEAM,.013,-.021,.477,-.254,.285+.387*lift,.174);
+            limb(d,BRICK,.015,-.254,.285+.387*lift,-reach,palm,.136);
+            disc(d,SILVER,-reach,palm,.016,.084,9);
+            disc(d,SEAM,-reach,palm,.018,.057,7);
         }
+        d.pop();
+        d.pop();
+        if(p.ending())ferryman(d,t,p,ferry,x+.056*p.bow-.468*sin(bend),
+            y+.398-.042*p.bow+.468*cos(bend));
         if(p.dance || p.up>.236){
             for(int j=0;j<6;j++){
                 double q=(j*.1639+t*.023)%1;
@@ -163,6 +160,69 @@ final class GuestShadow {
                 }
             }
         }
+    }
+    private static double ease(double t,double a,double b){
+        double u=clamp((t-a)/(b-a),0,1);
+        return u*u*(3-2*u);
+    }
+    // A single cutout changes hands and settles on Noll's head. Both
+    // cuffs follow the same brim, including the return on the next bar.
+    private static void ferryman(FairPaint d,double t,Pose p,double ferry,double sx,double sy){
+        double u=t%154;
+        double give=ease(u,6,32)-ease(u,125,150);
+        double hold=ease(u,33,49)-ease(u,108,125);
+        double wear=ease(u,50,77)-ease(u,94,107);
+        double step=p.dance?p.stride:0;
+        double beat=abs(step);
+        double x=ferry-.109;
+        double y=-.814+.048*sin(t*.07853982);
+        double hip=y+.439+.101*beat,lean=p.dance?-.134+.297*step:-.124-.241*give+.271*wear;
+        for(int s:new int[]{-1,1}){
+            double foot=x+s*(.143+.161*step);
+            double high=y+.187*max(0,s*step);
+            double knee=(foot+x)*.5+.126+.112*max(0,s*step);
+            limb(d,DARK,.133,x+.064*s,hip,knee,hip-.175,.124);
+            limb(d,DARK,.134,knee,hip-.175,foot,high,.091);
+            slip(d,DARK,.136,foot+.044,high,.181,.081,0);
+        }
+        d.push(x,hip,.137).lean(lean);
+        cut(d,DARK,.001,-.232,-.081,.158,-.081,.122,.457,-.123,.522);
+        slip(d,TEAL,.002,-.022,.092,.364,.069,0);
+        slip(d,DARK,.003,0,.507,.128,.219,0);
+        disc(d,DARK,0,.697,.005,.187,11);
+        disc(d,SILVER,.119,.681,.006,.026,7);
+        limb(d,DARK,.007,-.046,.446,-.31,.214+.244*beat,.122);
+        limb(d,DARK,.008,-.31,.214+.244*beat,-.398,.043+.692*beat,.099);
+        if(p.dance){
+            cut(d,DARK,.009,-.427,.74,.421,.74,.051,1.014,-.051,1.014);
+            slip(d,HOT,.01,0,.79,.481,.044,0);
+            limb(d,DARK,.011,.051,.438,.256,.42-.187*step,.129);
+            limb(d,DARK,.012,.256,.42-.187*step,.468,.527-.34*step,.107);
+        }
+        d.pop();
+        if(p.dance)return;
+        double fx=x-.446*sin(lean),fy=hip+.446*cos(lean);
+        double hx=x-.786*sin(lean),hy=hip+.786*cos(lean);
+        double bx=.036-.298*give;
+        double cx=bx+wear*(hx-bx),cy=.009+.218*give+wear*(hy-.227)+.121*sin(PI*wear);
+        double angle=lean*wear+.17*sin(PI*give);
+        double edge=.268*cos(angle),lift=.268*sin(angle);
+        double ax=(1-hold)*(cx+edge)+hold*(sx-.26);
+        double ay=(1-hold)*(cy+lift)+hold*(sy-.256);
+        sleeve(d,sx,sy,ax,ay,BRICK,-1);
+        double q=ease(u,14,30)-ease(u,125,137);
+        sleeve(d,fx,fy,(1-q)*(fx+.174)+q*(cx-edge),(1-q)*(fy-.242)+q*(cy-lift),DARK,1);
+        d.push(cx,cy,.176).lean(angle);
+        cut(d,BRICK,.001,-.382,0,.381,0,.061,.222,-.056,.222);
+        slip(d,HOT,.003,0,.024,.742,.041,0);
+        d.pop();
+    }
+    private static void sleeve(FairPaint d,double x,double y,double u,double v,int c,int dir){
+        double a=(x+u)*.5+.157*dir,b=(y+v)*.5-.124;
+        limb(d,c,.168,x,y,a,b,.14);
+        limb(d,c,.17,a,b,u,v,.105);
+        disc(d,SILVER,u,v,.172,.079,8);
+        disc(d,c,u,v,.174,.052,7);
     }
     private static void limb(FairPaint d,int c,double z,double x,double y,double a,double b,double w){
         slip(d,c,z,(x+a)*.5,(y+b)*.5,hypot(a-x,b-y)+.047,w,atan2(b-y,a-x));

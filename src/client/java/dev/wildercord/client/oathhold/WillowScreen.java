@@ -118,6 +118,7 @@ final class WillowScreen {
     }
     private static void boat(FairPaint d,double phase,int scene,GuestShadow.Pose guest){
         cut(d,INK,0,-1.141,-.321,1.041,-.321,1.551,.082,-1.46,.082);
+        if(guest!=null && guest.ending())return;
         slip(d,INK,.008,.661,.445,.076,.758,0);
         slip(d,INK,.008,1.148,.445,.076,.758,0);
         slip(d,INK,.01,.255,.432,.073,.716,0);
@@ -125,23 +126,17 @@ final class WillowScreen {
         slip(d,SHADE,.02,.74,.713,1.377,.058,0);
         // Shifting one's weight past the planted end of the pole.
         double lean=sin(phase*2);
-        boolean dance=guest!=null && guest.dance();
-        double step=dance?guest.stride():0;
-        double dip=guest!=null && (guest.hat() || scene==0)?guest.bow():0;
-        for(int i=0;i<2;i++)slip(d,INK,.019,-.701+.342*i,.255+(i==0?.142:-.139)*step,
-            .112,.591,(i==0?-.08:.428)+.53*step);
-        d.push(-.676,.42+.097*abs(step),0).lean(-.193+.179*lean-.446*dip-.357*step);
-        slip(d,INK,.019,0,.213,.323,.607,0);
+        double dip=guest!=null && scene==0?guest.bow():0;
+        for(int i=0;i<2;i++)slip(d,INK,.019,-.701+.342*i,.255,.112,.591,i==0?-.08:.428);
+        d.push(-.676,.42,0).lean(-.193+.179*lean-.446*dip);
+        slip(d,INK,.019,0,.267,.317,.613,0);
         disc(d,INK,0,.739,.028,.208,9);
-        if(guest==null || !guest.hat()){
-            d.push(0,.803+.19*dip,0).lean(.319*dip);
-            cut(d,INK,.031,-.513,0,.486,0,.048,.297,-.067,.297);
-            d.pop();
-        }
-        slip(d,INK,.036,.231,dance?.528:.311,.551,.133,dance?.829+.181*step:.175*lean);
-        slip(d,INK,.039,-.178,dance?.553:.237,.13,.451,dance?.619+.281*step:-.532);
+        d.push(0,.803+.19*dip,0).lean(.319*dip);
+        cut(d,INK,.031,-.513,0,.486,0,.048,.297,-.067,.297);
         d.pop();
-        if(guest!=null && guest.ending())return;
+        slip(d,INK,.036,.231,.311,.551,.133,.175*lean);
+        slip(d,INK,.039,-.178,.237,.13,.451,-.532);
+        d.pop();
         double angle=scene==2?.016:.682+.393*lean;
         slip(d,INK,.045,-.236,.534,.055,scene==2?2.136:2.305,-angle);
     }
