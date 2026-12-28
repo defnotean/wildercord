@@ -32,13 +32,15 @@ final class FairPaint {
     }
 
     private int wash;
-    /** Alpha and two end colours for a print in the translucent pass. */
+    /** Brass or enamel duotone, with dark cuts and a luminous rim. */
     void silhouette(int ink){wash=ink;}
     private int shade(int rgb){
         if(wash==0)return rgb|0xff000000;
         int tint=wash&0xffffff;
         int l=((rgb&255)+((rgb>>8)&255)*2+((rgb>>16)&255))/4;
-        int color=l>122?brighten(tint,Math.min(218,(l-122)*2)):tone(tint,112+l);
+        int shadow=(tint&255)<160?0x491128:0x1b1f6a;
+        int color=l<54?shadow:l<=137?tone(shadow,256-(l-54)*3)+tone(tint,(l-54)*3):
+            brighten(tint,Math.min(256,(l-137)*3));
         return (wash&0xff000000)|color;
     }
     void lit(int value){light=value;}

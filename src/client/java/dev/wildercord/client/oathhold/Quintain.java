@@ -71,11 +71,11 @@ final class Quintain {
     static void intent(FairPaint d,int n,double t,double dt){
         double wake=span(dt,-22,-18,-9,-3);
         if(wake<=0)return;
-        int opacity=(int)round(43*wake);
+        int opacity=(int)round(97*wake);
         if(opacity<1)return;
         glow(d);d.preserveFaces();
-        d.silhouette((opacity<<24)|(n<3?0xffca68:0x55f4fa));
-        cavalcade(d,n,t-dt,0,false,0);
+        d.silhouette((opacity<<24)|(n<3?0xff9c27:0x2aedff));
+        cavalcade(d,n,t-dt,0,false,1);
         d.silhouette(0);
     }
     static void show(FairPaint d,int n,double t,double dt,int status,int book,int k){

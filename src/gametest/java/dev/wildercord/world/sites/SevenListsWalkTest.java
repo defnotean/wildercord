@@ -226,7 +226,7 @@ public final class SevenListsWalkTest extends CrewWalkTest {
         server(()->{people(-1);xp=user().totalExperience;});
         view("red",-268,4.732,-50.846,-268,4.107,-40);
         view("shield",-270.78,3.65,-45.76,-268,4.606,-40.314);
-        view("forge",-280.916,3.893,-44.204,-281,3.509,-40.58);
+        view("forge",-278.775,3.716,-41.375,-281,3.489,-40.58);
         buy();
         pass(0,true);pass(1,true);pass(2,false);pass(2,true);
         server(()->check(user().totalExperience==xp+120,"red"));
