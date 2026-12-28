@@ -124,7 +124,7 @@ final class RedOctopus {
             }
             int ribs=k==2?12:8;
             for(int i=0;i<ribs;i++){
-                d.push(0,0,0).yaw(2*PI*i/ribs);
+                d.push(0,0,0).yaw(2*PI*(i+.5)/ribs);
                 for(int j=0;j<PROFILE.length-2;j+=2)
                     rod(d,SEAM,.014,0,PROFILE[j],PROFILE[j+1]+.003,0,PROFILE[j+2],PROFILE[j+3]+.003);
                 d.pop();
@@ -148,7 +148,7 @@ final class RedOctopus {
                     d.pop();
                 }
             }
-            bend(d,BERRY,.032,-.136,-.203,.758,-.092,-.241,.754,0,-.253,.752,.087,-.239,.754,.123,-.204,.758);
+            bend(d,BERRY,.034,-.129,-.168,.768,-.081,-.202,.762,0,-.214,.761,.081,-.202,.762,.129,-.168,.768);
             d.pop();
         }
         d.push(-.054,.594,.018).lean(-.108);

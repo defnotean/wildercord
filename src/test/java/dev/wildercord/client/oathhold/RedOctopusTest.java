@@ -5,7 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.wildercord.world.sites.oathhold.Teahouse;
+import dev.wildercord.world.sites.oathhold.CityDress;
 import java.util.HashSet;
+import dev.wildercord.world.sites.oathhold.BootCat;
 
 class RedOctopusTest {
     @org.junit.jupiter.api.BeforeAll static void start(){
@@ -41,6 +44,87 @@ class RedOctopusTest {
 
 
 
+    @Test void aCatCanReachBothEndsOfTheLane(){
+        var old=BootCat.at(-.5);
+        double gap=4,travel=0;
+        for(double i=0;i<=BootCat.PERIOD;i+=.5){
+            var q=BootCat.at(i);
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var at=d.pos(1,.78,.83);
+            MackerelCat.pet(d,q,i,(int)i%2);
+            assertEquals(at,d.pos(1,.78,.83));
+            assertTrue(ink.minY>=0 && ink.minY<.033 && ink.maxY<=1.24 && ink.maxX<.81 &&
+                ink.minZ>-.81 && ink.maxZ<.81,"cat "+q+" feet "+ink.minY+" high "+ink.maxY);
+            assertTrue(ink.vertices>1120 && ink.vertices<4100,"cat "+ink.vertices);
+            var step=Math.hypot(q.x()-old.x(),q.z()-old.z());
+            assertTrue(step<.114 && Math.abs(q.yaw()-old.yaw())<.224,"jump "+old+" to "+q);
+            travel+=step;
+            for(var f:Teahouse.ALL){
+                var a=f.step(i);
+                double x=f.post().lx()+.5+a.dx(),z=f.post().lz()+.5+a.dz();
+                gap=Math.min(gap,Math.hypot(q.x()-x,q.z()-z));
+            }
+            old=q;
+        }
+        System.out.println("LADLES cat travelled "+travel+" closest resident "+gap);
+        assertTrue(gap>.604 && travel>41);
+    }
+    @Test void theMovingHarbourFitsTheFishMarketWall(){
+        for(int k=0;k<=1;k++){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var at=d.pos(.41,2.17,.76);
+            var seen=new HashSet<Long>();
+            for(double t=0;t<354;t+=1.75){
+                ink.vertices=0;ink.point=0;
+                PaintedHarbour.paint(d,t,k);
+                assertTrue(seen.add(ink.point));
+                assertEquals(at,d.pos(.41,2.17,.76));
+                assertTrue(ink.vertices>2800 && ink.vertices<9780,"quay "+ink.vertices);
+            }
+            System.out.printf("LADLES painting %d %d %.3f %.3f..%.3f %.3f..%.3f%n",k,ink.vertices,ink.maxX,ink.minY,
+                ink.maxY,ink.minZ,ink.maxZ);
+            assertTrue(ink.maxX<5.5 && ink.minY>=2 && ink.maxY<7 && ink.minZ>=0 && ink.maxZ<.49);
+        }
+    }
+    @Test void bothPairsOfHandsMeetTheSameCup(){
+        var runner=Teahouse.get(11);var guest=Teahouse.get(12);
+        for(int t=1;t<=368;t++){
+            if(runner.bowl(t,true)==runner.bowl(t-1,true))continue;
+            for(int i=0;i<8;i++)for(int j=0;j<8;j++)for(int s:new int[]{-1,1}){
+                float sa=CityDress.height(runner.post().archetype(),i<<10);
+                float sb=CityDress.height(guest.post().archetype(),j<<10);
+                var a=LampHands.at(runner,t,0,sa,true,0,0,false,1);
+                var b=LampHands.at(guest,t,180,sb,true,0,0,false,1);
+                var give=a.hand(s).mul(sa/16);
+                var take=b.hand(-s).mul(sb/16);
+                assertEquals(-give.x,take.x,.012);
+                assertEquals(give.y,take.y,.012);
+                assertEquals(-1.406,give.z+take.z,.012);
+            }
+        }
+    }
+    @Test void theCastKeepTheirPropsAcrossTheShift(){
+        var seen=new HashSet<Long>();
+        for(var f:Teahouse.ALL){
+            var ink=new Count();
+            var d=new FairPaint(new PoseStack().last(),ink,true);
+            d.preserveFaces();
+            var at=d.pos(.763,2.117,3.454);
+            for(int i=0;i<368;i+=5){
+                var a=LampHands.at(f,i,0,.973F,true,0,0,false,1);
+                ink.vertices=0;ink.point=0;
+                assertTrue(a.joints().values().stream().allMatch(q->q.isFinite()));
+                a.draw(d,2,15728880);
+                assertEquals(at,d.pos(.763,2.117,3.454));
+                assertTrue(seen.add(ink.point),f.name()+" repeats at "+i);
+                assertTrue(ink.vertices>387 && ink.vertices<9100,"tools "+f.name()+" "+ink.vertices);
+            }
+        }
+    }
     @Test void eachArmHasItsOwnReachAndSwing(){
         for(int k=0;k<=2;k++)for(int t=0;t<421;t++){
             var ends=new HashSet<String>();
@@ -82,7 +166,7 @@ class RedOctopusTest {
                 if(i==0)System.out.printf("LADLES lamp %d %.3f..%.3f reach %.3f..%.3f%n",k,
                     ink.minY,ink.maxY,ink.minZ,ink.maxZ);
                 assertTrue(ink.maxY<13.501 && ink.minY>(i<5?4.66:1.86),"fixture "+i+" limit "+ink.minY+".."+ink.maxY);
-                if(i==0)assertTrue(ink.maxZ<3.199 && ink.minZ> -3.199 && ink.maxX<1.831);
+                if(i==0)assertTrue(ink.maxZ<3.274 && ink.minZ> -3.199 && ink.maxX<1.831);
                 if(i==5 || i==6)assertTrue(ink.maxZ<1.75,"counter "+ink.maxZ);
                 assertTrue(peaks[i]>128);
                 all+=peaks[i];

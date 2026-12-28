@@ -37,31 +37,31 @@ final class ShellHouse {
                 d.box(post,y,.116,.409,.124,.443,GOLD);
                 d.box(post,y+.051,.117,.423,.033,.45,BRICK);
             }
-            d.box((n*.5+.034)*s,5.526,-.489,.111,1.041,2.116,panel);
+            d.box((n*.5+.034)*s,5.441,-.626,.111,.854,1.734,panel);
             d.push((n*.5+.096)*s,5.601,-.503).yaw(PI*s*.5);
             coral(d,0,-.061,0,.819,k);d.pop();
-            d.push(post,5.345,1.027).scale(.932);
+            d.push(post,5.155,.724).scale(.932);
             globe(d,first?3:1,t+s*23,k);
             d.pop();
         }
         double pitch=w/n;
         for(int i=0;i<n;i++){
             double x=(i+.5)*pitch-w*.5;
-            d.push(x,6.232,-.204).tip(.244);
-            d.box(0,0,0,pitch+.006,.163,2.79,i%2==0?field:panel);
-            if(k>0)d.box(-pitch*.5,.069,0,.037,.048,2.789,brighten(field,41));
+            d.push(x,6.023,-.551).tip(.489);
+            d.box(0,0,0,pitch+.006,.163,2.348,i%2==0?field:panel);
+            if(k>0)d.box(-pitch*.5,.069,0,.037,.048,2.35,brighten(field,41));
             d.pop();
-            d.box(x,5.708,1.128,pitch+.002,.371,.182,i%2==0?field:panel);
+            d.box(x,5.331,.491,pitch+.002,.371,.182,i%2==0?field:panel);
             if(k>0){
                 for(int j=-2;j<=2;j++){
                     double a=j*PI/5;
-                    d.push(x+.211*sin(a),5.572+.166*cos(a),1.233).lean(-a);
+                    d.push(x+.211*sin(a),5.197+.166*cos(a),.596).lean(-a);
                     d.box(0,0,0,.161,.048,.035,GOLD);
                     d.pop();
                 }
             }
             double swing=.053*sin(t*.077+i*.873);
-            d.push(x,5.514,.84).tip(.071+swing).lean(.017*cos(t*.112+i));
+            d.push(x,5.11,.406).tip(.071+swing).lean(.017*cos(t*.112+i));
             double h=i%2==0?.815:.993;
             d.box(0,-.5*h,0,pitch-.068,h,.045,i%2==0?INK:panel);
             d.box(0,-h+.027,.033,pitch-.05,.06,.029,GOLD);
@@ -72,8 +72,8 @@ final class ShellHouse {
             }
             d.pop();
         }
-        d.box(0,5.507,1.18,w+.086,.077,.168,GOLD);
-        d.box(0,5.549,.741,w+.135,.097,.144,TIMBER);
+        d.box(0,5.127,.531,w+.086,.077,.168,GOLD);
+        d.box(0,5.154,.261,w+.135,.097,.144,TIMBER);
         BambooWork.pantry(d,t,k,first);
     }
     private static final int BAMBOO=0xffc377,VASE=0x124481;

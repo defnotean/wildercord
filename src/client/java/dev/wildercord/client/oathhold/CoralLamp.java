@@ -121,6 +121,7 @@ final class CoralLamp {
                     1.332,8.778,a,.962,9.234,a);
             }
             for(int j=0;j<3;j++)d.box(1.954+j*.094,9.394,-.012,.053,.561,.456,GOLD);
+            d.push(.521*side,0,0);
             for(int i=-2;i<=2;i++){
                 double h=.575-.079*i*i;
                 d.box(.374*i,9.599,.242,.456,h*2+.142,.137,GOLD);
@@ -128,12 +129,12 @@ final class CoralLamp {
             }
             crest(d,0,9.612,.437,.789,k);
             for(int s:new int[]{-1,1})coral(d,.59*s,9.582,.415,.46,k);
-            d.pop();
+            d.pop();d.pop();
         }
         double u=.067*sin(t*.037);
         // Chains share the pivot with the lantern and keep their bottom
         // links on the shell as the sign swings toward the street.
-        d.push(0,9.112,0).tip(u);
+        d.push(.521,9.112,0).tip(u);
         for(int s:new int[]{-1,1}){
             double x=.813*s;
             rod(d,STEEL,.049,x,.115,0,.537*s,-1.704,0);

@@ -25,6 +25,16 @@ class EightLadlesTest {
             for(int y=2;y<5;y++)assertNull(KITCHEN.at(x,y,z));
         for(int x=523;x<=529;x++)for(int y=2;y<=5;y++)assertNull(KITCHEN.at(x,y,BENCH));
     }
+    @Test void rivetsReplaceOnlyTheFourOuterPlanks(){
+        assertArrayEquals(new int[]{539,-37,539,-27},FRAME.bounds());
+        for(int z=-37;z<=-27;z++)for(int y=2;y<=7;y++){
+            var b=FRAME.at(VISTA,y,z);
+            if((z==-37 || z==-27) && (y==3 || y==6)){
+                assertTrue(b.is(y==3?SEAL:OCHRE_FROGLIGHT));
+                assertTrue(EastQuay.PLAN.at(VISTA,y,z).is(OAK_PLANKS));
+            }else assertNull(b);
+        }
+    }
     @Test void signsAndBothKitchensAreAnchored(){
         for(int z:new int[]{-34,BENCH}){
             for(int i=0;i<4;i++){
@@ -33,6 +43,11 @@ class EightLadlesTest {
             }
             assertTrue(KITCHEN.at(COOK,9,z).is(SEAL));
         }
+        assertEquals(513,COOK);
+        assertTrue(COOK>512 && COOK<line(1));
+        assertTrue(KITCHEN.at(506,5,-34).is(WOOL.cyan()));
+        assertNull(KITCHEN.at(509,5,BAR));
+        assertNull(KITCHEN.at(511,5,BAR));
         assertTrue(KITCHEN.at(509,2,BAR).is(PIN));
         assertTrue(KITCHEN.at(520,2,BAR).is(SEAL));
         assertTrue(KITCHEN.at(506,2,-34).is(SMOKER));

@@ -1499,6 +1499,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.EightLadlesTest"]
   },
+  "late-supper": {
+    "description": "Visit twelve neighbours in the lane, interrupt a tasting, see the runner rejoin the mender and recover their conversations.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LateSupperTest"]
+  },
+  "first-taste": {
+    "description": "Follow the harbour lantern, watch the cup cross between both pairs of hands and see the runner take it away.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FirstTasteTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

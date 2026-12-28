@@ -55,6 +55,12 @@ public class EightLadlesTest extends CrewWalkTest {
         check(level.getBlockState(new BlockPos(506,171,-34)).is(Blocks.SMOKER),"copper oven");
         var book=level.getBlockState(new BlockPos(517,171,-34));
         check(book.is(Blocks.LECTERN) && book.getValue(LecternBlock.HAS_BOOK),"sign story");
+        for(int z:new int[]{-37,-27}){
+            check(level.getBlockState(new BlockPos(VISTA,172,z)).is(green),"bronze foot "+z);
+            check(level.getBlockState(new BlockPos(VISTA,175,z)).is(Blocks.OCHRE_FROGLIGHT),"lit corner "+z);
+        }
+        for(int z=-37;z<=-27;z++)for(int y=2;y<=6;y++)
+            check(level.getBlockState(new BlockPos(VISTA-1,169+y,z)).isAir(),"clear frame "+y+" "+z);
         check(low>=8,"unlit paving "+low);
         System.out.println("LADLES 78 public stones, 16 work, 7 steps, minimum light "+low);
     }
@@ -124,14 +130,20 @@ public class EightLadlesTest extends CrewWalkTest {
         view("bowls",519.658,3.62,-31.525,520.494,3.257,-33.107);
         view("cat",524.818,3.424,-31.357,526.788,2.748,-34.224);
         view("banner",518.887,3.681,-32.065,512.569,4.269,-29.512);
-        view("octopus",508.19,7.384,-31.12,512,7.512,-31.576);
-        view("back",516.689,6.842,-31.248,512,7.391,-31.441);
+        view("octopus",509.894,7.682,-31.12,513,7.861,-31.04);
+        view("back",516.041,7.734,-31.248,513,7.767,-31.14);
         time(12600);
         view("evening",504.487,3.67,-31.261,512.775,5.117,-31.318);
         view("below",506.419,3.62,-31.139,511.825,5.399,-31.303);
         time(13069);
         view("rain",505.154,3.641,-31.32,512.689,5.061,-31.41);
+        view("shell",505.872,3.621,-30.108,513.241,5.61,-31.221);
+        view("even",506.738,3.66,-30.471,513.239,5.724,-31.371);
+        view("close",507.441,3.704,-30.62,513.636,5.841,-31.371);
         view("open",508.237,4.349,-30.235,512.287,5.517,-31.821);
+        view("gate",532.52,3.62,-32.012,539,4.507,-32.02);
+        view("skipper",535.49,4.34,-32.169,539,4.294,-32.039);
+        view("arch",530.887,3.62,-30.606,539,4.32,-31.984);
         view("twilight",529.228,3.63,-31.221,510.47,5.522,-31.262);
         time(14248);
         view("night",503.53,3.62,-32.58,513.5,4.92,-32.5);

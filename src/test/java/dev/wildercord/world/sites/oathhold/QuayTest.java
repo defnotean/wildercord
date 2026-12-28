@@ -28,7 +28,7 @@ class QuayTest {
         var p=EastQuay.PLAN;
         ShipyardTest.together("Quay",p);
         var homes=new java.util.HashSet<net.minecraft.core.BlockPos>();
-        int count=0,players=0;
+        int count=0,players=0,diners=0;
         for(var a:OathholdPopulation.sampleAllPlannedCitizens()){
             int x=a.lx(),y=a.ly(),z=a.lz();
             if(x<501 || x>555 || Math.abs(z)>221)continue;
@@ -38,10 +38,15 @@ class QuayTest {
             if(actor!=null){
                 assertTrue(actor.street().quay());
                 players++;
+            }else if(Teahouse.at(x,y,z,a.archetype())!=null){
+                assertTrue(EightLadles.KITCHEN.at(x,y-1,z)!=null);
+                for(int h=0;h<3;h++)assertNull(EightLadles.KITCHEN.at(x,y+h,z));
+                diners++;
             }else count++;
         }
         assertEquals(114,count);
         assertEquals(16,players);
+        assertEquals(12,diners);
         clear(551,1,12);
         clear(551,1,-12);
         clear(537,1,-2);

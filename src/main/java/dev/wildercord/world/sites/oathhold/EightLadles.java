@@ -12,18 +12,28 @@ import static net.minecraft.world.level.block.Blocks.*;
  * the warehouse stores or the landing on the hall steps. */
 public final class EightLadles {
     private EightLadles(){}
-    public static final int START=505,END=530,BAR=-33,BENCH=-29,ROAD=-31,COOK=512;
+    public static final int START=505,END=530,BAR=-33,BENCH=-29,ROAD=-31,COOK=513;
     static final Block SEAL=CHISELED_COPPER.waxed().oxidized(),
         PIN=CHISELED_COPPER.waxed().exposed(),BEAM=STRIPPED_DARK_OAK_LOG;
     static final CivicPlan KITCHEN=new CivicPlan(EightLadles::build,true);
     public static int line(int i){return switch(i){
         case 0->505;
-        case 1->515;
+        case 1->517;
         case 2->522;
         case 3->529;
         default->throw new IndexOutOfBoundsException(i);
     };}
+    // Old plank wall on the outside of the fish market. Recess the
+    // fixings into the wood instead of blocking the access path.
+    public static final int VISTA=539;
+    static final CivicPlan FRAME=new CivicPlan(p->{
+        for(int z:new int[]{-37,-27}){
+            p.put(VISTA,3,z,SEAL);
+            p.put(VISTA,6,z,LIT);
+        }
+    },true);
     static void place(OathholdCanvas c){
+        if(c.intersects(VISTA,-37,VISTA,-27))FRAME.place(c);
         if(!c.intersects(START,-34,END,BENCH))return;
         KITCHEN.place(c);
         c.lecternBook(517,2,-34,SOUTH,"Eight Ladles","June Quill",List.of(
@@ -45,12 +55,11 @@ public final class EightLadles {
         // out at the east end. Leave the public barrel at 518 accessible.
         for(int x=506;x<=512;x++){
             p.put(x,2,BAR,x==509?PIN:x==507?LIT:SPRUCE_PLANKS);
-            for(int z=-34;z<=BAR;z++)
-                p.put(x,5,z,x==509 && z==-34?LIT:(x&1)==0?WOOL.cyan():WOOL.blue());
+            p.put(x,5,-34,x==509?LIT:(x&1)==0?WOOL.cyan():WOOL.blue());
         }
         for(int x:new int[]{506,512}){
             p.post(x,3,BAR,4,DARK_OAK_FENCE);
-            p.put(x,6,-34,SEAL);
+            p.put(x,5,BAR,BEAM);
         }
         p.put(506,2,-34,SMOKER);
         p.put(506,3,-34,COPPER);
@@ -60,7 +69,7 @@ public final class EightLadles {
         for(int x=519;x<=522;x++){
             p.put(x,2,BAR,x==520?SEAL:x==522?LIT:SPRUCE_PLANKS);
             p.put(x,5,-34,x==520?LIT:WOOL.red());
-            p.put(x,5,BAR,(x&1)==0?WOOL.red():WOOL.orange());
+            if(x==522)p.put(x,5,BAR,BEAM);
         }
         p.post(522,3,BAR,4,DARK_OAK_FENCE);
         p.put(525,2,-34,BARREL);

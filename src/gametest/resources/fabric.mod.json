@@ -217,6 +217,8 @@
       "dev.wildercord.world.sites.FirstReaderTest",
       "dev.wildercord.world.sites.HerTurnTest",
       "dev.wildercord.world.sites.EightLadlesTest",
+      "dev.wildercord.world.sites.LateSupperTest",
+      "dev.wildercord.world.sites.FirstTasteTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",
