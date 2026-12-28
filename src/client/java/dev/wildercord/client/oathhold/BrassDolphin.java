@@ -43,7 +43,8 @@ final class BrassDolphin {
             }
             d.pop();
         }
-        d.push(0,4.131,-4.605).yaw(PI*.5).lean(.432).scale(.804);
+        prow(d,k,t);
+        d.push(0,4.632,-4.996).yaw(PI*.847).lean(.12).scale(.896);
         dolphin(d,k,t,true);
         d.pop();
         d.push(0,4.254,-4.187);
@@ -61,6 +62,56 @@ final class BrassDolphin {
             rim(d,.318,.768,.073,.041,GOLD,12);
             d.pop();
         }
+    }
+    // The dolphin originally read end-on from the gate. Mount it
+    // across the bow on a gilded scroll with two rolling breakers.
+    private static void prow(FairPaint d,int k,double t){
+        d.push(0,0,-4.552).yaw(PI);
+        d.box(0,3.392,0,3.014,1.394,.121,SHADOW);
+        d.box(0,4.552,0,3.032,.883,.119,PLANK);
+        d.box(0,4.897,.073,3.082,.144,.143,BRASS);
+        d.box(0,4.918,.146,3.031,.054,.059,HONEY);
+        d.box(0,4.067,.108,3.091,.122,.144,GOLD);
+        d.box(0,3.722,.054,3.031,.43,.143,NAVY);
+        d.box(0,3.488,.114,3.032,.072,.139,BRASS);
+        d.box(0,3.247,.093,1.617,.289,.094,OAK);
+        for(int s:SIDE){
+            d.box(s*1.427,4.219,.137,.236,1.614,.186,OAK);
+            for(double y:new double[]{3.532,4.059,4.934})d.box(s*1.425,y,.189,.28,.159,.237,GOLD);
+            d.push(1.514*s,0,.013).yaw(s*.78);
+            d.box(.673*s,3.416,-.049,1.476,1.568,.221,SHADOW);
+            d.box(.672*s,3.677,.076,1.478,.531,.125,0x125389);
+            d.box(.708*s,3.413,.169,1.405,.089,.097,BRASS);
+            d.box(.713*s,4.033,.123,1.469,.142,.149,BRASS);
+            d.box(.727*s,4.105,.134,1.487,.049,.176,HONEY);
+            for(int j=0;j<3;j++){
+                d.push(s*(.32+j*.387),3.696,.141).lean(.7854);
+                d.box(0,0,0,.19,.19,.06,GOLD);
+                if(k>0)d.box(0,0,.048,.104,.104,.041,NAVY);
+                d.pop();
+            }
+            d.pop();
+            for(int j=0;j<5;j++){
+                double u=j/4.,x=s*(1.637-u*1.44);
+                double wave=.119*sin(.16*t-3.1*u+s)+.254*cos(u*PI);
+                d.push(x,2.846+wave,.19).lean(-.068*s*cos(.119*t-u));
+                d.box(0,-.212,0,.426,.46,.178,NAVY);
+                d.box(0,.137,0,.413,.559,.219,RIVER);
+                d.box(0,.39,.045,.439,.201,.237,FOAM);
+                d.box(s*.043,.465,.096,.384,.139,.238,WHITE);
+                if(k>0){
+                    d.box(-s*.116,.592,.022,.184,.151,.241,MIST);
+                    d.box(-.087*s,.592,.061,.154,.141,.224,WHITE);
+                }
+                d.pop();
+            }
+        }
+        d.push(0,3.654,.197);
+        d.box(0,0,0,.641,.491,.127,NAVY);
+        d.box(0,0,.117,.088,.603,.071,HONEY);
+        d.box(0,.109,.117,.443,.078,.066,HONEY);
+        for(int s:SIDE)rod(d,GOLD,.07,0,-.265,.129,.281*s,-.117,.129);
+        d.pop();d.pop();
     }
     private static void canvas(FairPaint d,double t,int k,int s){
         int n=k==0?6:14;

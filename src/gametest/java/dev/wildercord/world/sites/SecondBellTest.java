@@ -11,6 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -29,6 +33,31 @@ public final class SecondBellTest extends RopeDogsTest {
     private UUID pupil;
     private int food,xp;
     private Vec3 first;
+    private Entity stand;
+    private int cameraSide,leaving,metAt;
+    private Vec3 rail,offset,lens;
+    private boolean carried,passed;
+
+    // A parallel sightline three blocks out from the run. Reject paths
+    // with a column between camera and runner, even if the path is clear.
+    private int side(Vec3 from,Vec3 to){
+        var way=to.subtract(from).normalize();
+        var normal=new Vec3(way.z,0,-way.x);
+        for(int s:new int[]{-1,1}){
+            boolean ok=true;
+            for(int n=0;n<=14 && ok;n++){
+                var aim=from.lerp(to,n/14.).add(0,.886,0);
+                for(int j=1;j<=7;j++){
+                    var q=aim.add(normal.scale(.427*s*j));
+                    if(!level.noCollision(new AABB(q,q).inflate(.18,.483,.18))){
+                        ok=false;break;
+                    }
+                }
+            }
+            if(ok)return s;
+        }
+        return 0;
+    }
 
     private SectMember atSchool(){return (SectMember)level.getEntity(pupil);}
     private RuskHound dog(){return RuskBond.live(user());}
@@ -59,6 +88,8 @@ public final class SecondBellTest extends RopeDogsTest {
                     p.teleportTo(level,q.x,q.y,q.z,Set.of(),(float)Math.toDegrees(angle),12,false);
                     p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
                     if(!p.hasLineOfSight(m))continue;
+                    cameraSide=side(q,m.position());
+                    if(cameraSide==0)continue;
                     pupil=m.getUUID();
                     food=m.food();
                     xp=p.totalExperience;
@@ -120,29 +151,79 @@ public final class SecondBellTest extends RopeDogsTest {
             check(!dog().delivering() && user().getMainHandItem().getCount()==3 && !RopeDogs.book(user()).shared(),
                 "different stack");
             first=dog().position();
-            offer(user().getMainHandItem(),true);
+            rail=atSchool().position().subtract(user().position()).normalize();
+            offset=new Vec3(rail.z*cameraSide,0,-rail.x*cameraSide);
+            lens=first;
+            stand=EntityTypes.TEXT_DISPLAY.create(level,EntitySpawnReason.COMMAND);
+            stand.snapTo(first,0,0);
+            check(level.addFreshEntity(stand),"camera");
         });
-        var host=world.getServer();
-        host.waitFor(s->dog().distanceToSqr(first)>2 || !dog().delivering(),90);
-        server(()->check(dog().act()==RuskHound.CARRY && user().getMainHandItem().getCount()==3,
-            "dog should run first "+dog().act()));
-        picture("brings_bread");
-        host.waitFor(s->!dog().delivering(),257);
         client.waitTicks(6);
-        server(()->{
-            var p=user();
-            var m=atSchool();
-            check(RopeDogs.book(p).shared() && p.totalExperience-xp==50,"reward "+RopeDogs.book(p));
-            check(p.getMainHandItem().getCount()==2 && m.food()>food && !m.wantsBread(p),"one loaf "+m.food());
-            check(Friendship.of(p,m).affinity()==10 && Friendship.of(p,m).shared(Friendship.Part.RUSK),"receipt");
-            check(dog().distanceToSqr(first)>15 && dog().distanceToSqr(m)<5,"genuine distance");
-            check(m.duty()==SectDuty.EAT && m.speechEnd()>level.getGameTime(),"lunch and speech");
-            System.out.println("ROPE carried "+dog().distanceToSqr(first)+" squared blocks. Food "+food+" to "+m.food()+
-                " bond 8 to 10. "+m.words().getString());
-        });
-        picture("supper");
-        client.waitTicks(69);
+        boolean shown=client.computeOnClient(mc->!mc.gui.hud.isHidden());
+        try{
+            client.runOnClient(mc->{
+                var eye=mc.level.getEntity(stand.getId());
+                check(eye!=null,"delivery camera");
+                mc.setCameraEntity(eye);
+                if(shown)mc.gui.hud.toggle();
+            });
+            roll("delivery",97,(j,t)->{
+                var pet=dog();
+                if(j==9)offer(user().getMainHandItem(),true);
+                if(pet.delivering() && pet.distanceToSqr(first)>2 && pet.act()==RuskHound.CARRY){
+                    check(user().getMainHandItem().getCount()==3,"loaf left the hand too early");
+                    carried=true;
+                }
+                if(pet.act()==RuskHound.PRESENT)leaving++;
+                if(!passed && RopeDogs.book(user()).shared()){
+                    passed=true;
+                    metAt=j;
+                }
+                if(passed && j==metAt+5)received();
+                var frame=pet.position();
+                if(passed && j-metAt>=22)frame=atSchool().position().subtract(rail.scale(.571));
+                else if(passed || frame.distanceToSqr(atSchool().position())<5)
+                    frame=frame.lerp(atSchool().position(),.415);
+                lens=lens.lerp(frame,.449);
+                user().connection.send(new ClientboundSetTimePacket(t,java.util.Map.of()));
+            });
+        }finally{
+            client.runOnClient(mc->{
+                mc.setCameraEntity(mc.player);
+                if(shown && mc.gui.hud.isHidden())mc.gui.hud.toggle();
+            });
+            server(()->stand.discard());
+        }
+        check(carried && passed && leaving>=6 && metAt<90,"missing carry or handoff "+leaving+" ticks at "+metAt);
+        client.waitTicks(63);
         server(()->check(atSchool().duty()!=SectDuty.EAT,"free to return to class"));
+    }
+
+    @Override protected void exposure(String title,int j,long t){
+        if(!title.equals("delivery"))return;
+        var look=lens.add(rail.scale(.418)).add(0,.634+.458*Math.clamp((j-29.)/31,0,1),0);
+        var eye=lens.add(offset.scale(2.711+.244*Math.cos(j*.061)))
+            .add(rail.scale(.654-.021*j)).add(0,1.074+.147*Math.cos(j*.079),0);
+        var aim=look.subtract(eye);
+        client.runOnClient(mc->{
+            var camera=mc.getCameraEntity();
+            check(camera!=null && camera!=mc.player,"observer changed");
+            camera.snapTo(eye.x,eye.y-camera.getEyeHeight(),eye.z,
+                (float)Math.toDegrees(Math.atan2(-aim.x,aim.z)),
+                (float)-Math.toDegrees(Math.atan2(aim.y,aim.horizontalDistance())));
+            camera.setOldPosAndRot();
+        });
+    }
+    private void received(){
+        var p=user();
+        var m=atSchool();
+        check(RopeDogs.book(p).shared() && p.totalExperience-xp==50,"reward "+RopeDogs.book(p));
+        check(p.getMainHandItem().getCount()==2 && m.food()>food && !m.wantsBread(p),"one loaf "+m.food());
+        check(Friendship.of(p,m).affinity()==10 && Friendship.of(p,m).shared(Friendship.Part.RUSK),"receipt");
+        check(dog().distanceToSqr(first)>15 && dog().distanceToSqr(m)<5,"genuine distance");
+        check(m.duty()==SectDuty.EAT && m.speechEnd()>level.getGameTime(),"lunch and speech");
+        System.out.println("ROPE carried "+dog().distanceToSqr(first)+" squared blocks. Food "+food+" to "+m.food()+
+            " bond 8 to 10. "+m.words().getString());
     }
     @Override protected void reloaded(net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext opened){
         client.waitFor(mc->RopeDogs.book(mc.player).shared(),122);

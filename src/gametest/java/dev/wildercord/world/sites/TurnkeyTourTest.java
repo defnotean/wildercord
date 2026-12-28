@@ -80,7 +80,8 @@ public final class TurnkeyTourTest extends CrewWalkTest {
         time(3289);
         view("port",355.947,4.122,-37.344,346.02,6.617,-28.928);
         checkIn(344,3,-29,Visitors.BOAT);
-        view("bow",345.719,3.78,-40.953,346.598,6.287,-29.162);
+        view("bow",347.534,3.753,-39.553,345.719,5.789,-31.344);
+        view("figurehead",343.387,3.613,-36.653,346.081,4.421,-33.119);
         view("wave",350.994,3.168,-32.557,347,3.62,-28.199);
         view("water",337.381,3.627,-32.789,346.45,5.914,-28.944);
         view("gold",343.778,6.317,-36.864,346.514,8.422,-29.101);
@@ -104,6 +105,11 @@ public final class TurnkeyTourTest extends CrewWalkTest {
         checkIn(-280,6,270,Visitors.LODGE);
         talk(1,"guest_book",2);
         view("door",-283.682,2.653,268.356,-276.408,3.257,270.273);
+        client.waitFor(mc->RopeDogs.book(mc.player).letters(),107);
+        world.getServer().waitFor(s->floorMod(level.getGameTime(),389L)<187,244);
+        view("story",-270.896,8.857,270.501,-274.286,8.33,270.5);
+        view("handprint",-272.581,8.93,270.501,-275,8.899,270.5);
+        view("pocket",-273.341,8.444,270.317,-274.63,8.434,270.38);
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var open=save.open()){

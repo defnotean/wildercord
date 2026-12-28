@@ -41,6 +41,7 @@ enum GiltWindows {
             double t=level.getGameTime()-1+(double)mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             boolean night=Playbill.night(level.getOverworldClockTime());
             int detail=dist<19*19?2:dist<38*38?1:0;
+            int chamber=w==KEY && dist<18*18 && eye.y>y+5.75?ChimneyRooms.room(mc,at):0;
             int carving=w==DOLPHIN?dev.wildercord.world.sites.oathhold.RopeDogs.book(mc.player).carving():0;
             var stack=ctx.poseStack();
             stack.pushPose();
@@ -50,6 +51,7 @@ enum GiltWindows {
                 d.preserveFaces();d.stallLight(night);
                 w.show(d,t,detail);
                 if(carving!=0)FirstAboard.show(d,carving,detail);
+                if(chamber!=0)ChimneyRooms.show(d,t,chamber,dist<10*10?2:0);
             });
             stack.popPose();
         }

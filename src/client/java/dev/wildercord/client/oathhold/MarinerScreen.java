@@ -522,7 +522,7 @@ public final class MarinerScreen extends Screen {
             ChartMedals.small(g,i,x,y);
             if(marked!=null && marked.route()==r)plate(g,x+4,y-3,48,48,15,20);
             label(g,signName(r),x,239,spacing()-3,raised?WHITE:GOLD,1);
-            label(g,tallies[i],x,251,spacing()-4,route==r?MILK:AQUA,1);
+            label(g,tallies[i].replace(" / ","/"),x,251,spacing()-5,route==r?MILK:AQUA,1);
             if(route==r)plate(g,x-3,257,89,57,7,7);
         }
     }

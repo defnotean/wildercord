@@ -88,7 +88,8 @@ final class Turnkey {
         p.lamp(0,5,1,1,false);
         // Room for two guests and their luggage on the existing floor.
         p.put(0,7,-1,BARREL);
-        p.put(0,8,-1,LANTERN);
+        p.put(1,7,-1,BARREL);
+        p.put(1,8,-1,LANTERN);
         p.put(4,7,-1,BARREL);
         p.put(4,8,-1,POTTED_OXEYE_DAISY);
         p.put(1,10,-1,SPRUCE_SLAB);

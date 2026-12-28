@@ -73,7 +73,14 @@ public record LuggageVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
                 "That is a very large coat. There's a nose peeking out. Look on the hull, under the sail. Will you tell Joel I put the little boy in?":
                 "One ear up, one bent. I'll give him a loop of red cord. Look just under the sail. Tell Joel the dog made it aboard.",3);
         }
-        return scene(f,n,b,RopeDogs.chart(p));
+        var story=RopeDogs.chart(p);
+        if(n==0 && story.letters() && (f.id()==1 || f.id()==7)){
+            var menu=scene(f,n,b,story);
+            return new Page(Component.literal(f.id()==1?
+                "Kitty sent me a town in a book. I put it between the beds, below the handprint. Watch what the towers do when you turn the page.":
+                "Novey's got my book upstairs at the Turnkey. If you go, look above it. That was my hand, all five fingers covered in red ink."),menu.menu(),3);
+        }
+        return scene(f,n,b,story);
     }
     static Page scene(Visitors f,int n,VisitorBook b){
         return scene(f,n,b,FiveCalls.NEW);

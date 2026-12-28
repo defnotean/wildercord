@@ -90,6 +90,27 @@ class HouseLightsTest {
         }
     }
 
+    @Test void theGuestCanSleepAndTheStoryArrives(){
+        for(int k:new int[]{0,2}){
+            var shapes=new HashSet<Long>();
+            int peak=0;
+            for(int flags:new int[]{0,1,2,3,7,11,15,19,23,27,31}){
+                var ink=new Count();
+                var d=new FairPaint(new PoseStack().last(),ink,true);
+                d.preserveFaces();
+                var at=d.pos(.36,.562,.768);
+                ink.minY=31;
+                ChimneyRooms.show(d,68,flags,k);
+                assertEquals(at,d.pos(.36,.562,.768));
+                assertTrue(shapes.add(ink.point));
+                if(flags==0){assertEquals(0,ink.vertices);continue;}
+                assertTrue(ink.minY>6.97 && ink.maxY<10.23,flags+" "+ink.minY+" "+ink.maxY);
+                peak=Math.max(ink.vertices,peak);
+            }
+            System.out.println("TURNKEY bedrooms "+k+" vertices "+peak);
+            assertTrue(peak<63000);
+        }
+    }
     @Test void rescuedThenRescuerRemainClearOfTheWharf(){
         for(int k=0;k<3;k++){
             var marks=new HashSet<Long>();

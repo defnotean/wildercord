@@ -34,6 +34,7 @@ public record FiveCalls(int ink) {
     boolean has(int bits){return (ink&bits)==bits;}
     public int carving(){return ink&(BOY|HOUND);}
     public boolean earned(){return has(HOME);}
+    public boolean letters(){return has(LINK);}
     public boolean shared(){return has(FED);}
     boolean ready(){return has(TRAINED|STORY) && carving()==0;}
     FiveCalls mark(int bit){

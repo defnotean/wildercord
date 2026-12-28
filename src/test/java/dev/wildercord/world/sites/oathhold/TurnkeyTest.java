@@ -55,6 +55,8 @@ class TurnkeyTest {
         var r=p.bounds();
         assertTrue(r[0]>=-280 && r[2]<=-273 && r[1]>=263 && r[3]<=277);
         assertTrue(p.at(-280,6,270).is(Turnkey.KEY));
+        for(int z=270;z<=271;z++)assertTrue(p.at(-275,7,z).is(net.minecraft.world.level.block.Blocks.BARREL));
+        assertTrue(p.at(-275,8,271).is(net.minecraft.world.level.block.Blocks.LANTERN));
         for(int s:new int[]{-1,1})assertTrue(p.at(-276,2,270+2*s).is(Turnkey.KEY));
         for(int x=-280;x<=-273;x++)for(int z=269;z<=271;z++){
             for(int y=1;y<=3;y++){
