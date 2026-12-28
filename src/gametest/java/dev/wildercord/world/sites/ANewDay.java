@@ -61,7 +61,15 @@ abstract class ANewDay extends StreetFilm {
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().setSelectedSlot(8);
-            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            // Gifts can reach the ninth hotbar slot on a longer walk.
+            // Put the held stack in the pack before greeting the next resident.
+            var bag=p.getInventory();
+            if(!bag.getItem(8).isEmpty()){
+                int slot=9;
+                while(slot<36 && !bag.getItem(slot).isEmpty())slot++;
+                check(slot<36,"pack full before "+name);
+                bag.setItem(slot,bag.removeItem(8,bag.getItem(8).getCount()));
+            }
             // A clerk may be stepping off a chair or halfway through
             // a jump. Find a floor for the visitor independently of the
             // clerk's fractional height. Check the actual support as well.

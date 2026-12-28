@@ -49,7 +49,7 @@ public final class MorningMarketTest extends CrewWalkTest {
                 angle(t,644+9*a,2.771+.557*a,-254.77-.413*a,657.39,3.272,-260);
             }else if(j<165){
                 double a=(j-106)/59.;
-                angle(t,658.414-2.27*a,3.806+.466*a,-257.319,657,3.251,-266);
+                angle(t,658.211-1.58*a,2.464+.337*a,-264.021,657,2.323,-266.332);
             }else if(j<290){
                 double a=(j-165)/125.;
                 angle(t,652.221+9.704*a,2.966+.718*sin(PI*a),-257.051+2.416*sin(PI*a),657,2.789,-259.758);
@@ -83,6 +83,8 @@ public final class MorningMarketTest extends CrewWalkTest {
         view("entrance",636,2.62,-255,684,4.21,-251);
         view("floor",645.36,2.62,-255,677,4,-253);
         view("near",650.822,2.741,-255.674,657,3.451,-261);
+        view("seller",658.321,2.621,-264,657,2.324,-266.34);
+        view("sign",649.171,3.292,-256.83,653.173,4.915,-258.327);
         view("cloth",653.128,2.931,-257.032,653.3,2.718,-260);
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         if(hidden)client.runOnClient(mc->{mc.gui.hud.getChat().clearMessages(false);mc.gui.hud.toggle();});

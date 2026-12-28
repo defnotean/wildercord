@@ -43,6 +43,17 @@ public final class FishAuctionTest extends CrewWalkTest {
             check(LastBasket.read(user()).decision(i)==0 && user().totalExperience==paid,"no early bell");
         });
     }
+    // Each kind below is distinct on this route. Check all earlier
+    // awards as well, including those put in the active hotbar slot.
+    private void cargo(int n){
+        var bag=user().getInventory();
+        var kinds=new net.minecraft.world.item.Item[]{Items.HONEY_BOTTLE,Items.COPPER_BLOCK.waxed().unaffected(),
+            Items.GLISTERING_MELON_SLICE,Items.PUMPKIN_PIE,Items.LEAD,Items.COOKED_COD,Items.SEA_PICKLE,
+            Items.GOLD_INGOT,Items.GLOW_INK_SAC,Items.MELON,Items.HAY_BLOCK,Items.NAME_TAG};
+        int[] amounts={4,2,6,7,3,10,6,4,9,5,5,1};
+        for(int i=0;i<n;i++)check(bag.countItem(kinds[i])==amounts[i],
+            "lot "+(i+1)+" after "+n+": "+kinds[i]+" got "+bag.countItem(kinds[i]));
+    }
     private void settle(int i,int side){
         int before=book.count();
         var partner=by(i,SCALES);
@@ -74,6 +85,7 @@ public final class FishAuctionTest extends CrewWalkTest {
         server(()->{
             book=LastBasket.read(user());
             check(book.count()==before+1 && book.decision(i)==side,"sale "+i+" "+book);
+            cargo(before+1);
             paid+=before==11?148:28;
             check(user().totalExperience==paid,"payment "+i+" "+user().totalExperience+" expected "+paid);
             check(FolkTalk.book(user()).find("basket/"+partner.id())==3,"weigher's book "+i);
@@ -116,8 +128,7 @@ public final class FishAuctionTest extends CrewWalkTest {
             paid=user().totalExperience;
         });
         for(int i=0;i<12;i++)settle(i,i==0 || i==11 || i==6?3:i%2+1);
-        server(()->check(user().getInventory().countItem(Items.NAME_TAG)==1 &&
-            user().getInventory().countItem(Items.HONEY_BOTTLE)==4,"joint awards"));
+        server(()->cargo(12));
         meal();
         view("last",712,3,-254,694,3,-255);
         System.out.println("LAST BASKET 12 decisions "+book+" with daily share, XP "+paid);
@@ -130,6 +141,7 @@ public final class FishAuctionTest extends CrewWalkTest {
                 level=s.overworld();
                 var p=user();
                 check(LastBasket.read(p).equals(book) && p.totalExperience==paid,"kept decisions and pay");
+                cargo(12);
                 // Supply just the four fittings tested separately in WingLessonTest.
                 TwelfthBoatTest.equip(p);
                 p.setGameMode(GameType.SURVIVAL);

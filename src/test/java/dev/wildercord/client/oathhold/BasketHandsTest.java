@@ -12,15 +12,15 @@ import java.util.HashSet;
 class BasketHandsTest {
     private static class Count implements VertexConsumer {
         int vertices;
-        long point;
+        long point,pigment;
         @Override public VertexConsumer addVertex(float x,float y,float z){
             if(!Float.isFinite(x+y+z))fail("non-finite detail");
             vertices++;
             point=31*point+Float.floatToIntBits(x)+43*Float.floatToIntBits(y)+97*Float.floatToIntBits(z);
             return this;
         }
-        @Override public VertexConsumer setColor(int n){return this;}
-        @Override public VertexConsumer setColor(int a,int b,int c,int d){return this;}
+        @Override public VertexConsumer setColor(int n){pigment=31*pigment+n;return this;}
+        @Override public VertexConsumer setColor(int a,int b,int c,int d){pigment=31*pigment+a+17*b+41*c+73*d;return this;}
         @Override public VertexConsumer setUv(float u,float v){return this;}
         @Override public VertexConsumer setUv1(int u,int v){return this;}
         @Override public VertexConsumer setUv2(int u,int v){return this;}
@@ -29,6 +29,30 @@ class BasketHandsTest {
         @Override public VertexConsumer setLineWidth(float n){return this;}
     }
 
+
+    @Test void eachHouseHasItsOwnEnsignAndAReadableTwoSidedLot(){
+        var n=new Count();
+        var d=new FairPaint(new PoseStack().last(),n);
+        var origin=d.pos(5,4,2);
+        var lots=new HashSet<String>();
+        var stalls=new HashSet<String>();
+        for(int i=0;i<12;i++){
+            var f=MarketHand.by(i,MarketHand.Role.SCALES);
+            n.point=n.pigment=0;
+            MarketCarving.goods(d,i,1);
+            assertTrue(lots.add(n.point+" "+n.pigment),"duplicate merchandise "+i);
+            for(int j=0;j<2;j++){
+                n.vertices=0;
+                HerringLight.bracket(d,f,70+j*20,j+1);
+                assertEquals(origin,d.pos(5,4,2));
+                assertTrue(n.vertices>=300 && n.vertices<2600,"sign "+i+" "+n.vertices);
+            }
+            n.point=n.pigment=0;
+            HerringLight.draw(d,f,0,7,0,false);
+            assertTrue(stalls.add(n.point+" "+n.pigment),"house "+i);
+            assertEquals(origin,d.pos(5,4,2));
+        }
+    }
 
     @Test void theBeamFollowsThePaddleUntilTheVisitorRings(){
         var n=new Count();
