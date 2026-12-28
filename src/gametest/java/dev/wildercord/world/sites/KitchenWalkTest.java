@@ -78,9 +78,10 @@ public final class KitchenWalkTest extends CrewWalkTest {
             var dish=f.dish();
             var label=dish.id();
             int u=f.counterX(),v=f.counterZ(),s=f.side();
-            view(label,u-.124*s,4.223,v+8.662*s,u,5.484,v);
-            view("sign_"+label,u+.441*s,6.832,v+5.44*s,u,7.29,v+1.231*s);
-            view("stove_"+label,u-3.243*s,3.934,v+2.942*s,u-1.724*s,3.581,v);
+            view(label,u-.327*s,4.551,v+6.135*s,u,5.167,v);
+            view("sign_"+label,u+.441*s,7.548,v+5.219*s,u,7.381,v+2.046*s);
+            world.getServer().waitFor(server->f.prepare(level.getGameTime())>.87,f.period()+64);
+            view("stove_"+label,u-3.097*s,4.187,v+2.446*s,u-1.921*s,3.238,v-.562*s);
             meet(f.name(),"ask_"+label,p->p.kitchen()==f);
             pick(0);
             if(i==0)picture("story_"+label);
@@ -108,13 +109,13 @@ public final class KitchenWalkTest extends CrewWalkTest {
         roll("embers",f.period(),(j,t)->{
             double u=j/(double)f.period();
             if(u<.088){
-                angle(t,x-2.631*s,5.77+19*u,z+5.396*s,x,7.326,z+s);
+                angle(t,x-2.439*s,6.69+9*u,z+6.545*s,x,7.326,z+1.992*s);
             }else if(u<.299){
-                angle(t,x-(3.159-4*u)*s,3.671+.4*u,z+(2.544-u)*s,x-2.079*s,3.441,z-.696*s);
+                angle(t,x-(3.818-5*u)*s,4.51-.562*u,z+(1.762+.478*u)*s,x-1.841*s,3.204,z-.412*s);
             }else if(u<.429){
                 angle(t,x,3.76,z+(5.88-5*u)*s,x,3.541,z-.717*s);
             }else if(u<.59){
-                angle(t,x+(1.811+u)*s,4.76-u,z+(2.134+u)*s,x+2.125*s,3.392,z-.68*s);
+                angle(t,x+(.867+u)*s,4.89-u,z+(1.431+u)*s,x+1.878*s,3.184,z-.616*s);
             }else if(u<.92){
                 angle(t,x+(1.097-u*1.24)*s,3.48,z+(5.373-3.531*u)*s,x,3.394,z-.563*s);
             }else{

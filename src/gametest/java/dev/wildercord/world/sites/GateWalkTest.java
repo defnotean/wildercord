@@ -50,8 +50,15 @@ public final class GateWalkTest extends FleetWalk {
             }
             if(!outer && face==Direction.NORTH){
                 for(int j=1;j<=15;j++)step(u,j+1,-j);
+                step(u,16,-16);
                 step(u,16,-17);
             }else step(u,0,-8);
+        }
+        if(!outer && face==Direction.NORTH)for(int u=-7;u<=7;u++){
+            check(at(x(u,-15),16,z(u,-15)).is(Math.abs(u)==6?POLISHED_ANDESITE_STAIRS:QUARTZ_STAIRS),
+                "paved stair "+u);
+            step(u,16,-15);
+            step(u,16,-18);
         }
         if(!outer)for(int u=-28;u<=28;u++)for(int v=12;v<=17;v++){
             int i=x(u,v),j=z(u,v);

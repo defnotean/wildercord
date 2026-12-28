@@ -14,7 +14,9 @@ final class Portico {
     private Portico(){}
 
     static void paths(Stonework p){
-        line(p,-180,-206,180,-206,MINT);
+        // The lip of the crosswalk shares its height with the last
+        // north gate tread. Leave the fifteen stair blocks in place.
+        line(p,-180,-206,180,-206,MINT,true);
         line(p,-181,-201,-34,-201,OrderKeep.MAROON);
         line(p,-178,-189,-95,-189,TEAL);
         line(p,36,-184,122,-184,TEAL);
@@ -87,7 +89,12 @@ final class Portico {
     }
 
     private static void line(Stonework p,int a,int b,int x,int z,Block ink){
+        line(p,a,b,x,z,ink,false);
+    }
+
+    private static void line(Stonework p,int a,int b,int x,int z,Block ink,boolean overFlight){
         for(int u=a;u<=x;u++)for(int v=b;v<=z;v++)for(int i=-3;i<=3;i++){
+            if(overFlight && i==-3 && Math.abs(u)<=7)continue;
             int j=Math.abs(i);
             int k=Math.floorMod(u+v,8);
             Block tile=j==3?k==0?GOLD:ink:j==2?PALE:

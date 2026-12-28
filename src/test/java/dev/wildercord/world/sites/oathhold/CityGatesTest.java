@@ -52,6 +52,20 @@ class CityGatesTest {
         }
     }
 
+    @Test void northLandingKeepsEveryTopStep(){
+        var path=new CivicPlan(Portico::paths,true);
+        var gate=CityGates.plan(GateRoad.NORTH,false);
+        for(int x=-7;x<=7;x++){
+            var tread=gate.at(x,16,15);
+            assertTrue(tread.is(Math.abs(x)==6?POLISHED_ANDESITE_STAIRS:QUARTZ_STAIRS));
+            assertEquals(net.minecraft.core.Direction.SOUTH,
+                tread.getValue(net.minecraft.world.level.block.StairBlock.FACING));
+            assertNull(path.at(x,0,-209),"paving over step at "+x);
+            for(int z=-208;z<=-206;z++)clear(path,x,0,z);
+        }
+        for(int x:new int[]{-8,8})assertNotNull(path.at(x,0,-209));
+    }
+
     @Test void duty(){
         assertEquals(40,GateRoad.ALL.size());
         assertTrue(OathholdPopulation.sampleAllPlannedCitizens().containsAll(GateRoad.ALL),

@@ -160,14 +160,17 @@ public final class SecondHelpingTest extends CrewWalkTest {
         client.waitTicks(73);
         server(()->closePair(gate));
         double x=centre.x-.5,y=centre.y-169,z=centre.z-.5;
-        roll("lunch",115,(j,t)->{
-            double a=j/114.;
-            double r=3.706-.59*sin(a*PI);
-            double slide=1.328*(2*a-1);
-            angle(t,x-r*dx+dz*slide,y+1.496+.336*a,z-r*dz-dx*slide,x,y+1.059,z);
+        client.waitTicks(4);
+        boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
+        if(hidden)client.runOnClient(mc->{mc.gui.hud.getChat().clearMessages(false);mc.gui.hud.toggle();});
+        try{roll("lunch",107,(j,t)->{
+            double a=j/106.;
+            double r=3.889-.485*sin(a*PI);
+            double slide=1.222*(2*a-1);
+            angle(t,x-r*dx+dz*slide,y+1.566+.289*a,z-r*dz-dx*slide,x,y+1.377,z);
             if(j==44)check(pupil(host).plate()!=0 && pupil(guest).plate()!=0,"interrupted meal");
             if(j==75)check(pupil(guest).speechEnd()>t,"no answer from friend");
-        });
+        });}finally{if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());}
         client.waitTicks(21);
         server(()->{
             check(pupil(host).plate()==0 && pupil(guest).plate()==0,"meal release");
@@ -203,7 +206,7 @@ public final class SecondHelpingTest extends CrewWalkTest {
         meet(seller,"refill");
         pick(1);pick(0);
         picture("trade");leave();
-        view("bells",seller.counterX(),5.726,seller.counterZ()+5.361,seller.counterX(),7.177,seller.counterZ()+1.1);
+        view("bells",seller.counterX(),5.726,seller.counterZ()+6.841,seller.counterX(),7.177,seller.counterZ()+1.1);
         server(this::verifyBag);
     }
     private void verifyBag(){

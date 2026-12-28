@@ -50,6 +50,12 @@ class StreetCookTest {
             int cx=f.counterX()-g.x(),cz=f.counterZ()-g.z();
             assertTrue(abs(cz)<=20);
             assertTrue(room.at(cx,1,cz).is(Blocks.STRIPPED_MANGROVE_WOOD));
+            for(int i:new int[]{-2,-1,1,2}){
+                var top=room.at(cx+i,1,cz);
+                assertTrue(top.getBlock() instanceof net.minecraft.world.level.block.SlabBlock);
+                assertEquals(net.minecraft.world.level.block.state.properties.SlabType.BOTTOM,
+                    top.getValue(net.minecraft.world.level.block.SlabBlock.TYPE));
+            }
             for(int i=-4;i<=4;i++){
                 for(int j=1;j<=2;j++){
                     var a=room.at(cx+i,j,21*f.side());

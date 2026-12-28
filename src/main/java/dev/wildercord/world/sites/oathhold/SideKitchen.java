@@ -9,7 +9,8 @@ import static net.minecraft.core.Direction.*;
 
 /** Furnish the empty street face of the four old kiosks. All
  * kitchen furniture ends before paving 21, stairs 22 and road 23.
- * Pitch coordinates face the street. Counter top is one above feet. */
+ * Pitch coordinates face the street. Recess both work surfaces
+ * by half a block. Even the shortest cook can see over the pan. */
 final class SideKitchen {
     private SideKitchen(){}
     static Block silk(SchoolDish dish){
@@ -34,10 +35,10 @@ final class SideKitchen {
             p.put(x,0,0,STRIPPED_DARK_OAK_LOG);
             p.put(x,1,0,switch(x){
                 case -3,3 -> GOLD;
-                case -2 -> COPPER;
+                case -2 -> CUT_COPPER_SLAB.waxed().unaffected();
                 case 0 -> STRIPPED_MANGROVE_WOOD;
-                case 2 -> SMOOTH_BASALT;
-                default -> STRIPPED_SPRUCE_WOOD;
+                case 2 -> POLISHED_BLACKSTONE_SLAB;
+                default -> SPRUCE_SLAB;
             });
         }
         for(int s:SIDES){

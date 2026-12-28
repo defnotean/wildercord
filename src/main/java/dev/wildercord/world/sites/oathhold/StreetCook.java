@@ -81,8 +81,8 @@ public record StreetCook(int id,GuildSquare square,int corner,int kind,
         // wrapping at the right, and come out to the middle to call.
         double mix=span(t,.288,.427,.574,.677);
         double left=1-ramp(t,.278,.413)+ramp(t,.909,1);
-        double dx=side()*(2.114*mix-2.187*left);
-        double dz=side()*(.059*prepare+.052*finish+.101*offer);
+        double dx=side()*(1.863*mix-1.942*left);
+        double dz=side()*(.112*prepare+.09*finish+.101*offer);
         double turn=8*sin(t*PI*6)+35*span(t,.75,.844,.868,.989)-24*span(t,.62,.704,.742,.793);
         return new Step(dx,dz,(float)(post.yaw()+turn),max(offer,max(prepare,finish)));
     }

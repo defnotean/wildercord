@@ -85,8 +85,13 @@ final class StreetKitchen {
                 tassel(d,c,s*1.952,3.895,1.238,.919,.113*sin(.093*t+s));
             }
         }
-        // Anchored at the top. The sign swings forward at the call.
-        d.push(0,5.857,1.244).tip(.062*sin(t*.057)+call*.099).lean(.034*sin(t*.074));
+        // Bring the pivot out past the striped valance. Even the
+        // outward edge of the tallest fold clears the back of the disk.
+        d.box(0,4.689,-.514,.232,2.39,.237,DARK);
+        d.box(0,5.821,.672,.268,.194,2.694,DARK);
+        d.box(0,5.848,1.902,.322,.321,.406,GOLD);
+        for(int s:SIDE)rod(d,COPPER,.092,s*1.979,3.566,.541,s*.119,5.801,1.946);
+        d.push(0,5.811,1.921).tip(.039*sin(t*.057)-call*.099).lean(.034*sin(t*.074));
         d.push(0,-1.427,0);
         int n=detail>1?32:detail>0?20:12;
         d.push(0,0,0).tip(PI/2);
@@ -100,7 +105,13 @@ final class StreetKitchen {
             d.pop();
         }
         glow(d);
-        d.push(0,-.989,.624).scale(1.224,1.277,.873);
+        double pitch=switch(meal){
+            case DUNE -> .366;
+            case HOURGLASS,VENOM,RIME,STONE -> .199;
+            case DAWN,IRON,GALE,CRIMSON -> .127;
+            default -> .04;
+        };
+        d.push(0,-.916,.611).tip(pitch).scale(1.194,1.226,.846);
         serve(d,meal,detail);
         d.pop();
         if(detail>0)for(int j=-1;j<=1;j++)for(int s:SIDE){
@@ -127,31 +138,56 @@ final class StreetKitchen {
             drape(d,s,ink,c,f.kind(),t,detail,night);
             lamp(d,2.989*s,3.381,1.127,ink,c,t+s*11,detail,night);
         }
-        d.box(0,-.397,.541,6.362,.843,.071,c);
-        d.box(0,-.669,.589,6.371,.167,.032,ink);
-        d.box(0,-.791,.603,6.401,.061,.049,GOLD);
-        if(detail==0)return;
-        d.box(0,.021,.058,6.371,.031,1.064,c);
-        d.box(0,-.089,.577,6.395,.052,.053,GOLD);
+        // Three higher shelves for service and display. Slab-height
+        // boards either side expose the tongs and paper from the street.
+        for(int j=-1;j<=1;j++){
+            double x=j*3;
+            d.box(x,-.265,.537,.998,.552,.076,c);
+            d.box(x,.021,.058,.994,.031,1.067,c);
+            d.box(x,-.089,.577,.997,.052,.052,GOLD);
+            if(detail>0){
+                d.push(x,-.296,.594).lean(.785);
+                d.box(0,0,0,.257,.257,.038,GOLD);
+                d.box(0,0,.017,.192,.192,.041,ink);
+                d.pop();
+            }
+        }
+        d.push(0,-.497,0).scale(1,.559,1);
+        d.box(0,-.397,.541,7.029,.843,.071,c);
+        d.box(0,-.669,.589,7.053,.167,.032,ink);
+        d.box(0,-.791,.603,7.057,.061,.049,GOLD);
+        if(detail==0){d.pop();return;}
+        for(int s:SIDE)d.box(s*1.5,.023,.024,1.972,.029,1.033,c);
+        d.box(0,-.089,.577,7.049,.052,.053,GOLD);
         for(int j=-5;j<=5;j++){
-            d.push(j*.573,-.37,.606).lean(PI/4);
-            d.box(0,0,0,.288,.288,.024,GOLD);
-            d.box(0,0,.019,.213,.213,.031,j%2==0?ink:c);
-            if(detail>1)for(int s:SIDE)d.box(.206*s,-.206*s,0,.077,.077,.042,CREAM);
+            d.push(j*.597,-.37,.606);
+            if(detail>1 && (j&1)==0)embroidery(d,meal);
+            else{
+                d.lean(PI/4);
+                d.box(0,0,0,.288,.288,.024,GOLD);
+                d.box(0,0,.019,.213,.213,.031,j%2==0?ink:c);
+                if(detail>1)for(int s:SIDE)d.box(.206*s,-.206*s,0,.077,.077,.042,CREAM);
+            }
             d.pop();
         }
+        d.pop();
         // Leave the middle open for the cook to serve and greet you.
+        d.push(0,-.497,0);
         stove(d,f,t,detail,night);
-        d.push(2.147,.043,.031);
+        d.push(1.767,.043,.031);
         d.box(0,.043,0,1.292,.084,.783,0xe0a657);
         d.box(0,.126,0,1.004,.097,.769,CREAM);
         d.box(0,.181,0,.11,.021,.772,ink);
         d.pop();
-        d.push(2.131,.237,.05).yaw(.13).scale(.39);
-        serve(d,meal,0);
+        double packing=f.finish(time);
+        if(packing<.97){
+            d.push(1.762,.237,.05).yaw(.13).scale(.365*(1-packing));
+            serve(d,meal,0);
+            d.pop();
+        }
         d.pop();
         for(int s:SIDE){
-            d.push(s*3.155,.046,-.022).scale(.374);
+            d.push(s*3.11,.046,-.022).scale(.374);
             int count=s<0?4:2;
             for(int i=0;i<count;i++){
                 plate(d,i%2==0?ink:c,8);
@@ -159,6 +195,92 @@ final class StreetKitchen {
             }
             if(detail>1)serve(d,meal,0);
             for(int i=0;i<=count;i++)d.pop();
+        }
+    }
+
+    // The ribbon under each worktop carries a little club emblem.
+    private static void embroidery(FairPaint d,SchoolDish meal){
+        int dye=glaze(meal);
+        switch(meal){
+            case EMBER -> {
+                for(int i=-1;i<=1;i++)plume(d,i==0?CANDLE:dye,CREAM,0,-.218,0,
+                    .24*i,.215-abs(i)*.116,0,.194,-.376,false);
+            }
+            case IRON -> {
+                d.box(.009,-.179,0,.286,.071,.054,CREAM);
+                d.box(0,-.02,0,.155,.249,.051,GOLD);
+                d.box(0,.151,0,.417,.118,.057,CREAM);
+            }
+            case THUNDER -> bend(d,CANDLE,.082,.205,.237,0,-.098,-.01,0,.107,.008,0,-.216,-.225,0);
+            case CRIMSON -> {
+                for(int s:SIDE)plume(d,CREAM,GOLD,.014,.041,0,.235*s,-.226,0,.161,.383*s,false);
+                d.lean(.785);
+                d.box(.093,.091,.03,.182,.182,.057,dye);
+            }
+            case STARLIT -> {
+                for(int i=0;i<5;i++){
+                    plume(d,GOLD,CANDLE,0,-.033,0,0,.258,0,.213,0,false);
+                    d.lean(PI*.4);
+                }
+            }
+            case HOURGLASS -> {
+                for(int s:SIDE){
+                    d.box(0,.196*s,0,.365,.052,.04,GOLD);
+                    rod(d,CREAM,.057,-.137*s,-.19,0,.137*s,.19,0);
+                }
+            }
+            case ECHO -> {
+                for(int i=0;i<3;i++){
+                    double a=.075+.077*i;
+                    bend(d,i==0?CREAM:dye,.047,-.127+.094*i,-a,0,-.044+.121*i,0,0,-.127+.094*i,a,0);
+                }
+            }
+            case VENOM -> {
+                bend(d,LIME,.074,-.197,-.148,0,-.046,-.212,0,.151,-.136,0,.036,-.018,0,
+                    -.142,.046,0,-.12,.181,0,.165,.165,0);
+                d.box(.181,.15,.017,.132,.107,.063,GOLD);
+            }
+            case DAWN -> {
+                d.box(0,-.16,0,.484,.047,.051,CREAM);
+                for(int j=-2;j<=2;j++){
+                    d.push(0,-.125,0).lean(.642*j);
+                    d.box(0,.221,0,.043,.182,.041,GOLD);
+                    d.pop();
+                }
+            }
+            case VERDANT -> {
+                for(int s:SIDE)plume(d,s>0?LIME:PEA,GOLD,0,-.191,0,s*.21,.172,0,.24,-s*.43,false);
+                d.box(0,-.112,.03,.037,.225,.052,CREAM);
+            }
+            case DUNE -> {
+                for(int s:SIDE)bend(d,s==1?CREAM:GOLD,.068,-.231,-.021+s*.093,0,.031,.117+s*.093,0,.231,-.135+s*.093,0);
+            }
+            case GALE -> {
+                bend(d,CREAM,.059,-.237,.054,0,.087,.054,0,.143,.166,0,.062,.227,0);
+                bend(d,dye,.059,-.166,-.047,0,.212,-.047,0,.166,-.164,0,.069,-.21,0);
+            }
+            case TIDE -> {
+                plume(d,GOLD,CANDLE,-.237,0,0,.131,.015,0,.303,.083,false);
+                for(int s:SIDE)plume(d,CREAM,GOLD,.08,.01,0,.243,.173*s,0,.109,0,false);
+                d.box(-.121,.046,.047,.045,.052,.03,cup(meal));
+            }
+            case RIME -> {
+                for(int i=0;i<3;i++){
+                    d.lean(PI/3);
+                    d.box(0,0,0,.058,.427,.043,CREAM);
+                }
+            }
+            case HOLLOW -> {
+                d.lean(.785);
+                d.box(0,0,0,.312,.312,.046,dye);
+                d.box(-.043,-.04,.026,.245,.235,.045,cup(meal));
+                d.box(-.079,-.062,.053,.084,.085,.043,GOLD);
+            }
+            case STONE -> {
+                bend(d,CREAM,.061,-.232,-.179,0,0,.23,0,.234,-.179,0);
+                d.box(0,-.181,0,.385,.054,.052,GOLD);
+                d.box(0,-.073,0,.112,.12,.05,dye);
+            }
         }
     }
 
@@ -234,7 +356,7 @@ final class StreetKitchen {
         d.pop();
     }
     private static void stove(FairPaint d,StreetCook f,double t,int detail,boolean night){
-        d.push(-2.132,.042,-.016);
+        d.push(-1.728,.042,-.016);
         int n=detail>1?12:8;
         int c=cup(f.dish());
         turn(d,n,STEEL,0,.472,.109,.391,.26,.41,.306,.534,.311,0);

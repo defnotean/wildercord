@@ -64,9 +64,9 @@ final class CookHands {
     static Vector3f eat(LampHands p,Diner guest,int s,boolean lead){
         double t=guest.local(p.t()),bite=bite(t),hear=span(t,37,47,57,64);
         double raise=span(t,-6,9,89,102);
-        double x=lead?1.813+.738*(1-bite):3.948-.917*bite;
-        double y=lead?18.913+4.551*bite+.524*hear:17.344+2.162*bite;
-        double z=lead?-8.753+2.981*bite:-7.183;
+        double x=lead?1.813+.738*(1-bite):3.828-.613*bite;
+        double y=lead?18.913+4.551*bite+.524*hear:17.543+1.615*bite;
+        double z=lead?-8.799+2.581*bite:-7.665;
         return new Vector3f((float)(s*(x*raise+5.467*(1-raise))),
             (float)(p.lift()+y*raise+14.884*(1-raise)+.157*p.breath()),(float)(z*raise-2.949*(1-raise)));
     }
@@ -158,10 +158,10 @@ final class CookHands {
         if(r<.012)return;
         double left=1-.354*step(t,29,33)-.646*step(t,70,74);
         boolean tea=meal==SchoolDish.VENOM;
-        d.push(b.x,b.y+.728,b.z-.086).lean(.035*p.breath()).yaw(PI).scale(2.916*r);
+        d.push(b.x,b.y+.786,b.z-.537).lean(.035*p.breath()).yaw(PI).scale(3.368*r);
         plate(d,cup(meal),8);
         if(left>.012 && !tea){
-            d.push(0,.256,0).scale(.907*sqrt(left));
+            d.push(0,.256,0).scale(.988*sqrt(left));
             serve(d,meal,min(1,detail));
             d.pop();
         }
@@ -175,9 +175,9 @@ final class CookHands {
         // Pinch from the actual plate. The morsel disappears at the
         // mouth, just when the server sounds the bite, ten ticks later
         // for the neighbour than for the pupil accepting the gift.
-        double u=b.x*(1-bite)+.613*s*bite;
-        double v=(b.y+2.913)*(1-bite)+(p.lift()+24.516)*bite;
-        double w=b.z*(1-bite)-4.309*bite;
+        double u=b.x*(1-bite)+.556*s*bite;
+        double v=(b.y+3.237)*(1-bite)+(p.lift()+24.516)*bite;
+        double w=(b.z-.533)*(1-bite)-4.908*bite;
         for(int j:SIDE){
             double shift=j*(.682-.478*bite);
             rod(d,0xffb24b,.219,a.x+(a.x-(float)u)*.373,a.y+.574+shift,a.z-.228,
@@ -186,8 +186,8 @@ final class CookHands {
         double piece=span(t,13,18,29,33)+span(t,55,60,70,74);
         if(piece>.018){
             d.push(u,v,w).scale(piece);
-            d.box(0,0,0,1.416,1.119,1.257,glaze(meal));
-            d.box(0,.591,0,1.209,.377,1.165,CREAM);
+            d.box(0,0,0,1.711,1.337,1.569,glaze(meal));
+            d.box(0,.716,0,1.438,.481,1.399,CREAM);
             d.pop();
         }
     }
