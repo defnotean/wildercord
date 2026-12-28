@@ -21,6 +21,7 @@ enum ProcessionKind {
     WARD("WardHouse",1792,WardFolk.class,WardFolk::get,WardFolk::read),
     RUNNER("RingStreet",1536,RingRunner.class,RingRunner::get,RingRunner::read),
     BUTTON("SixthButton",1280,ButtonFolk.class,ButtonFolk::get,ButtonFolk::read),
+    GUILD("GuildBench",256,GuildHand.class,GuildHand::get,GuildHand::read),
     LOFT("LoftLamp",0,LoftFolk.class,LoftFolk::get,LoftFolk::read);
 
     static final int IN_STEP=8192;

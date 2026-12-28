@@ -49,18 +49,31 @@ final class ForgeYards {
             for(int j=-1;j<=1;j++)p.post(s*6+j*2,1,4,2,IVORY);
             p.box(s*6-1,3,-2,s*6+1,10,2,RED);
             p.rib(s*6,8,0,s*3,12,0,NIGHT);
-            for(int i=1;i<=11;i++){
-                int x=(i+2)*s;
-                int bottom=10+(i%4==0?3:1)+i/4;
-                int top=20-(int)round(pow((i-8)*.41,2));
-                if(top<bottom)continue;
-                p.post(x,bottom,-2,top,i%4==0?COPPER:RED);
-                p.put(x,top,-2,COAL);
-                p.put(x,bottom,-2,BRASS);
-                if(i%4!=0)p.post(x,bottom+1,-1,top-1,d.deep());
+            // The outer hand of each wing rises into a hooked claw.
+            // Copper bones divide the membrane into three open scallops.
+            for(int i=4;i<=17;i++){
+                int x=i*s;
+                int top=i<12?i+13:25-(i-12)*(i-12)/3;
+                int bottom=switch(i){
+                    case 4,5 -> 11;
+                    case 6,8,10 -> 14;
+                    case 7,13 -> 16;
+                    case 11,15 -> 13;
+                    case 12,16 -> 15;
+                    case 14 -> 14;
+                    case 17 -> 17;
+                    default -> 12;
+                };
+                int z=-1-abs(i-10)/3;
+                p.post(x,bottom,z-1,top,RED);
+                p.post(x,bottom,z,top-1,i==5||i==9||i==12||i==16?COPPER_ROSE:i%3==0?DYED_TERRACOTTA.red():d.deep());
+                p.put(x,top,z,COAL);
+                p.put(x,top+1,z,BRASS);
+                p.put(x,bottom,z,GOLD);
             }
-            p.rib(4*s,12,-1,10*s,21,-2,NIGHT);
-            p.rib(10*s,21,-2,13*s,22,-3,IVORY);
+            p.rib(4*s,12,-1,12*s,25,0,NIGHT);
+            for(int x:new int[]{5,9,12,16})p.rib(s*x,15,0,s*12,25,0,COPPER);
+            p.rib(12*s,25,0,14*s,29,-2,IVORY);
         }
         oval(p,0,10,0,5,4,4,RED);
         for(int y=10;y<=17;y++){
@@ -69,26 +82,37 @@ final class ForgeYards {
             p.across(-1,y,z+3,1,y%2==0?COPPER_ROSE:BRASS);
             p.put(0,y,z-4,GOLD);
         }
-        oval(p,0,18,0,5,4,4,RED);
-        p.box(-3,15,3,3,16,7,RED);
-        p.box(-3,17,3,3,17,7,NIGHT);
-        p.box(-3,18,3,3,19,7,RED);
-        p.across(-2,17,7,2,RUBY);
+        oval(p,0,19,0,6,5,5,RED);
+        p.box(-4,16,2,4,17,5,RED);
+        p.box(-3,14,4,3,15,7,RED);
+        p.box(-2,18,5,2,19,7,RED);
+        p.box(-2,16,3,2,17,6,NIGHT);
+        p.across(-2,16,6,2,SHROOMLIGHT);
+        p.across(-1,15,7,1,RUBY);
+        p.across(-3,14,7,3,BRASS);
+        p.post(0,20,4,23,COPPER);
+        p.post(0,23,3,25,GOLD);
         for(int s:SIDES){
             p.post(3*s,16,7,18,IVORY);
-            p.put(2*s,20,6,BLACKSTONE);
+            p.put(2*s,15,7,IVORY);
+            p.put(2*s,19,7,NIGHT);
             p.rib(4*s,18,0,8*s,15,-1,COPPER);
-            p.rib(3*s,20,-1,6*s,24,-3,BRASS);
-            p.rib(6*s,24,-3,7*s,26+n%3,-5,IVORY);
-            p.rib(3*s,19,4,6*s,21,0,NIGHT);
-            p.box(3*s-1,19,3,3*s+1,20,4,NIGHT);
-            p.put(3*s,19,4,LIT);
-            p.put(4*s,19,4,GOLD);
-            p.put(s*3,20,4,COPPER);
-            p.put(s*3,20,6,CAMPFIRE);
-            // A scale of brass catches the light under each cheek.
-            p.put(s*5,17,1,BRASS);
-            p.put(s*4,16,2,GOLD);
+            p.rib(4*s,21,-1,7*s,26,-3,BRASS);
+            p.rib(7*s,26,-3,8*s,29+n%3,-6,IVORY);
+            p.rib(4*s,23,0,8*s,26,-1,IVORY);
+            p.rib(6*s,24,-1,9*s,25,0,IVORY);
+            p.box(s*4-2,18,3,s*4+2,21,6,NIGHT);
+            p.across(4*s-1,19,7,4*s+1,LIT);
+            p.across(4*s-1,20,7,4*s+1,GOLD);
+            p.put(s*4,20,7,NIGHT);
+            p.put(s*4,19,7,HONEY);
+            p.rib(1*s,20,7,6*s,22,7,BRASS);
+            p.rib(2*s,21,7,8*s,23,5,RED);
+            p.rib(5*s,18,6,8*s,17,4,COPPER_ROSE);
+            p.rib(5*s,17,6,7*s,15,4,GOLD);
+            p.rib(5*s,16,5,9*s,14,8,IVORY);
+            p.rib(9*s,14,8,11*s,16,9,IVORY);
+            p.put(s,20,6,CAMPFIRE);
         }
     }
 

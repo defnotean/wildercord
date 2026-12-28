@@ -42,7 +42,7 @@ public final class WardWalkTest extends OathholdWalk {
             }
         }
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-90,0,5),pos(107,41,202))).size();
-        check(shops==40 && doors==4 && people==74 && beds>=62,"incomplete district "+shops+" / "+doors+" / "+people+" / "+beds);
+        check(shops==40 && doors==4 && people==82 && beds>=62,"incomplete district "+shops+" / "+doors+" / "+people+" / "+beds);
         check(attics>10 && links>=13,"lost roof or link");
         check(n==people,"census "+people+" found "+n);
         System.out.println("WARD WALK 16 blocks, "+shops+" shops with "+beds+" loft beds, "+doors+" original entrances, "+n+" people, "+attics+" roof rooms and "+links/13+" crossings");

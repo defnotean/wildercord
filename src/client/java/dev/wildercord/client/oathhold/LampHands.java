@@ -26,6 +26,7 @@ import dev.wildercord.world.sites.oathhold.RailWatch;
 import dev.wildercord.world.sites.oathhold.RingRunner;
 import dev.wildercord.world.sites.oathhold.ButtonFolk;
 import dev.wildercord.world.sites.oathhold.WardFolk;
+import dev.wildercord.world.sites.oathhold.GuildHand;
 import dev.wildercord.world.sites.oathhold.WashDay;
 import dev.wildercord.world.sites.oathhold.BellCrew;
 import dev.wildercord.world.sites.oathhold.DockHand;
@@ -84,6 +85,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof RingRunner runner)bow=runner.call(t)?-.086:
             duty*(runner.gesture()==CUTTER?.43:.161)*(.69+.31*cos(t*.331+runner.id()));
         if(f instanceof ButtonFolk f2)bow=f2.musician()?.036*sin(t*PI/9):f2.speaking(t)?-.094:duty*(.109+.061*sin(t*.297+f.id()));
+        if(f instanceof GuildHand maker)bow=GuildTools.bow(maker,t,duty);
         if(f instanceof WardFolk neighbour)bow=neighbour.talking(t)?-.081:
             duty*(neighbour.job()==WardFolk.Job.TEA?-.11:neighbour.job()==WardFolk.Job.MOP?.234:.071);
         double pace=min(1,speed*1.994);
@@ -102,6 +104,18 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
+        if(f instanceof GuildHand maker){
+            var target=GuildTools.hand(maker,t,s,lead,work,lift,breath);
+            var joint=spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
+            // Apply the two-bone reach limit before both the tool and
+            // the arm use it. Both must follow exactly the same wrist.
+            float len=target.distance(joint);
+            if(len>8.69F || len<1.48F){
+                if(len<.001F)return joint.add(0,-1.52F,0);
+                target.sub(joint).mul(Math.clamp(len,1.48F,8.69F)/len).add(joint);
+            }
+            return target;
+        }
         if(f instanceof WardFolk patient)return WardHands.hand(patient,t,s,lead,work,lift,breath);
         switch(f.gesture()){
             case CHOIR -> {x=5.1;y+=2.627+1.147*breath;z+=.63;}
@@ -274,13 +288,17 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         return new Vector3f((float)(s*x),(float)(y+s*speed*.43*cos(stride)),(float)z);
     }
+    private Quaternionf spine(){
+        boolean player=f instanceof ButtonFolk a && a.musician();
+        return new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
+            (float)(-.065-.327*bow+(player?.049:f.gesture()==CHOIR?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
+    }
     Map<String,Quaternionf> joints(){
         if(ribbons!=null)return ribbons.joints();
         var m=new HashMap<String,Quaternionf>(17);
         boolean choir=f.gesture()==CHOIR;
         boolean player=f instanceof ButtonFolk a && a.musician();
-        var spine=new Quaternionf().rotationYXZ((float)(.125*speed*sin(stride)+.081*sin(t*.125)*work),
-            (float)(-.065-.327*bow+(player?.049:choir?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
+        var spine=spine();
         m.put("body",spine);
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
@@ -292,6 +310,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         if(f instanceof RingRunner r && r.call(t))mouth=.21+.114*sin(t*.56);
         if(f instanceof RailWatch w && w.speaking(t))mouth=.14+.115*cos(t*.74);
+        if(f instanceof GuildHand g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
         if(f instanceof WardFolk w && w.talking(t))mouth=.096+.091*cos(t*.47+w.id());
         if(f instanceof ButtonFolk g && g.speaking(t))mouth=.148+.102*cos(t*.61);
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
@@ -335,9 +354,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var left=hand(-1);var right=hand(1);
         var middle=left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
-        var hi=hand(s);var lo=hand(-s);
+        var hi=s>0?right:left;var lo=s>0?left:right;
         if(f instanceof ButtonFolk g){
             AppleHands.draw(d,g,hi,lo,middle,t,s,detail,work,lift,speed);
+            d.pop();
+            return;
+        }
+        if(f instanceof GuildHand maker){
+            GuildTools.draw(d,maker,hi,lo,middle,t,s,detail,work,lift);
             d.pop();
             return;
         }

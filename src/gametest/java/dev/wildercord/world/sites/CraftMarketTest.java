@@ -4,6 +4,9 @@ import dev.wildercord.world.sites.oathhold.GuildSquare;
 import dev.wildercord.world.sites.oathhold.OathholdOuterWards;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation;
 import java.util.Locale;
+import dev.wildercord.world.sites.oathhold.GuildHand;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import net.minecraft.world.phys.AABB;
 import static net.minecraft.world.level.block.Blocks.*;
 
 /** Walk one of each trade. Use the actual island, stairs and population
@@ -26,6 +29,13 @@ public final class CraftMarketTest extends OathholdWalk {
             loaded(x,1,z+20);
             server(()->{
                 var walk=new CityFootpath(level,169,x-20,z-20,x+20,z+20).from(x,1,z+20);
+                var residents=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(x-21,168,z-21,x+22,179,z+22),
+                    c->c.guildHand()!=null && c.guildHand().square()==a);
+                check(residents.size()==6,a.name()+" residents "+residents.size());
+                for(int i=0;i<6;i++){
+                    var post=GuildHand.assigned(a,i);
+                    check(residents.stream().filter(p->p.guildHand()==post).count()==1,"missing "+post);
+                }
                 for(int dir:new int[]{-1,1}){
                     walk.steps(x,1,z+dir*20);
                     walk.steps(x+dir*20,1,z);
@@ -37,8 +47,8 @@ public final class CraftMarketTest extends OathholdWalk {
                     }
                 }
             });
-            view("face",x+4,14.2,z+23,x,14,z);
-            view("ground",x-5,3.62,z+14,x,9,z+1);
+            view("face",x+7,20.25,z+22,x,13,z);
+            view("ground",x-5,3.62,z+13,x,9,z+1);
             view("back",x-15,25,z-22,x,12,z);
             System.out.println("GUILD SQUARE "+a+" open");
         }

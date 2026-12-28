@@ -35,6 +35,7 @@ final class LampRound extends Goal {
                 actor.getNavigation().moveTo(home.x,home.y,home.z,.452);
             return;
         }
+        if(role instanceof GuildHand clerk)q=clerk.catchUp(q,offset.x,offset.z);
         if(role instanceof ButtonFolk f)q=f.catchUp(q,offset.x,offset.z);
         if(role instanceof RingRunner runner)q=runner.catchUp(q,offset.x,offset.z);
         actor.getNavigation().stop();

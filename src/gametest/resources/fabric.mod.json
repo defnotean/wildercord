@@ -191,6 +191,7 @@
       "dev.wildercord.world.sites.LentButtonTest",
       "dev.wildercord.world.sites.RoadQuiltTest",
       "dev.wildercord.world.sites.CampFriendsTest",
+      "dev.wildercord.world.sites.DayWorkTest",
       "dev.wildercord.world.sites.CraftMarketTest",
       "dev.wildercord.world.sites.PostRoadTest",
       "dev.wildercord.world.sites.FourPillowsTest",

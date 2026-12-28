@@ -49,6 +49,9 @@ abstract class ANewDay extends StreetFilm {
         meet(name,tag,a->a.eyewitness() && a.getName().getString().contains(name));
     }
     protected void meet(String name,String tag,java.util.function.Predicate<OathholdCitizen> who){
+        meet(name,tag,who,false);
+    }
+    protected void meet(String name,String tag,java.util.function.Predicate<OathholdCitizen> who,boolean crouch){
         int[] id={-1};
         server(()->{
             var m=level.getEntitiesOfClass(OathholdCitizen.class,around()).stream()
@@ -76,7 +79,9 @@ abstract class ANewDay extends StreetFilm {
                 float pitch=(float)Math.toDegrees(Math.atan2(dy+.369,radius));
                 p.teleportTo(level,there.x,there.y,there.z,Set.<Relative>of(),yaw,pitch,false);
                 if(!p.hasLineOfSight(m))continue;
-                m.mobInteract(p,InteractionHand.MAIN_HAND);
+                if(crouch)p.setShiftKeyDown(true);
+                try{m.mobInteract(p,InteractionHand.MAIN_HAND);}
+                finally{if(crouch)p.setShiftKeyDown(false);}
                 check(FolkTalk.listening(p,m),"ready "+name);
                 return;
             }

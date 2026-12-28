@@ -293,7 +293,7 @@ public final class OathholdPopulation {
 				OathholdCitizenRules.Archetype secondaryRole = quadrantSecondary(east, north, h);
 
 				if (h < 18) {
-					// Quadrant Signature Plaza: 4 active NPCs + open plaza floor
+					// Original counters and watch. Register additional apprentices last.
 					out.accept(new PlannedSpawn(cx - 4, 2, cz + 6, OathholdCitizenRules.Archetype.GUILD_RECEPTIONIST, 8, 0.0F));
 					out.accept(new PlannedSpawn(cx + 4, 2, cz + 6, merchantRole, 8, 0.0F));
 					out.accept(new PlannedSpawn(cx - 4, 2, cz - 6, OathholdCitizenRules.Archetype.STREET_SWEEPER, 10, 180.0F));
@@ -632,6 +632,18 @@ public final class OathholdPopulation {
             for(var hand:RamHand.ALL){
                 var p=hand.post();
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
+        // Append only, including on the full-city roll. A square's
+        // original four residents keep their name, face and place.
+        for(int gx=startGx;gx<=endGx;gx+=48){
+            for(int gz=startGz;gz<=endGz;gz+=48){
+                var square=GuildSquare.at(gx+24,gz+24);
+                if(square==null)continue;
+                for(int i=0;i<GuildHand.PAIR;i++){
+                    var p=GuildHand.assigned(square,i).post();
+                    if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+                }
             }
         }
 	}

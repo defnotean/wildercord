@@ -1355,6 +1355,12 @@
     "expectedCount": 2,
     "entries": ["dev.wildercord.world.sites.RoadQuiltTest","dev.wildercord.world.sites.CampFriendsTest"]
   },
+  "day-work": {
+    "description": "Follow six workshop neighbours through five streets. Give an apprentice advice, hear the news on another street and come back after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.DayWorkTest"]
+  },
   "craft-market": {
     "description": "Walk all four curbs and workstations in a square of each of the 32 trades, with ground and roof photographs.",
     "purpose": "area",
