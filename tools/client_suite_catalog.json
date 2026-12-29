@@ -1727,6 +1727,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.FirstBellTest"]
   },
+  "working-hands": {
+    "description": "Observe four trades with direct, wall, floor and unoccupied listening checks and inspect the sound controls.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WorkingHandsTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

@@ -127,6 +127,40 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
         }
     }
 
+    private static void spadeFrames(ClientGameTestContext c,int id,String angle) {
+        int wind=dev.wildercord.aura.world.SwordTombRules.WINDUP;
+        for(int move:List.of(dev.wildercord.aura.world.SwordTombRules.SWEEP,
+                dev.wildercord.aura.world.SwordTombRules.THRUST)){
+            var form=dev.wildercord.aura.world.WildDance.tomb(move,wind);
+            if(form==null)throw new AssertionError("Missing tomb release");
+            for(int beat=0;beat<2;beat++){
+                int when=form.contact(beat);
+                for(int offset:new int[]{-5,0,3}){
+                    int sample=when+offset;
+                    c.runOnClient(mc->{
+                        var keeper=(dev.wildercord.aura.world.Gravekeeper)mc.level.getEntity(id);
+                        field(keeper,"MOVE",move);
+                        field(keeper,"BEGAN",mc.level.getGameTime()-sample+1);
+                        field(keeper,"TELL",wind);
+                    });
+                    c.waitTicks(1);
+                    var key="spade_"+angle+"_"+move+"_"+beat+"_"+sample;
+                    c.runOnClient(mc->{
+                        var keeper=(dev.wildercord.aura.world.Gravekeeper)mc.level.getEntity(id);
+                        if(keeper.move()!=move)throw new AssertionError("Lost action "+key);
+                        System.out.println("SPADE "+key+" observed "+keeper.elapsed(0));
+                    });
+                    c.takeScreenshot(TestScreenshotOptions.of(key).disableCounterPrefix());
+                }
+            }
+        }
+        c.runOnClient(mc->{
+            var keeper=(dev.wildercord.aura.world.Gravekeeper)mc.level.getEntity(id);
+            field(keeper,"MOVE",dev.wildercord.aura.world.SwordTombRules.IDLE);
+            field(keeper,"BEGAN",mc.level.getGameTime());
+        });
+    }
+
     private static void stagFrames(ClientGameTestContext c,int id) {
         record Frame(String label,int move,int tell,int tick) {}
         for(var f:List.of(new Frame("sleep",0,0,9),new Frame("rise",1,0,14),new Frame("toss",4,18,12),
@@ -344,6 +378,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
+                if (name.equals("gravekeeper")) spadeFrames(c,id,"front");
                 // Use the same live creature at a player's eye height.
                 // Then look back up the far flank for seams hidden by
                 // the armour, wings or weapon in the painted view.
@@ -362,6 +397,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     if(mc.level.getEntity(id)==null)throw new AssertionError("Lost "+portrait+" in profile");
                 });
                 c.takeScreenshot(TestScreenshotOptions.of("flank_"+portrait).disableCounterPrefix());
+                if (name.equals("gravekeeper")) spadeFrames(c,id,"side");
                 if (name.equals("mojito") || name.equals("ashen_stag") || name.equals("sword_master")){
                     server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                     c.waitTicks(6);

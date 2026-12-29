@@ -9083,5 +9083,1421 @@
         "attenuation_distance": 14
       }
     ]
+  },
+  "house_roll": {
+    "subtitle": "subtitles.wildercord.house_roll",
+    "sounds": [
+      {
+        "name": "wildercord:house/roll_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_roll": {
+    "subtitle": "subtitles.wildercord.house_hall_roll",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_roll_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_roll": {
+    "subtitle": "subtitles.wildercord.house_behind_roll",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_roll_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_pestle": {
+    "subtitle": "subtitles.wildercord.house_pestle",
+    "sounds": [
+      {
+        "name": "wildercord:house/pestle_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_pestle": {
+    "subtitle": "subtitles.wildercord.house_hall_pestle",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_pestle_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_pestle": {
+    "subtitle": "subtitles.wildercord.house_behind_pestle",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_pestle_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_file": {
+    "subtitle": "subtitles.wildercord.house_file",
+    "sounds": [
+      {
+        "name": "wildercord:house/file_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_file": {
+    "subtitle": "subtitles.wildercord.house_hall_file",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_file_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_file": {
+    "subtitle": "subtitles.wildercord.house_behind_file",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_file_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_spring": {
+    "subtitle": "subtitles.wildercord.house_spring",
+    "sounds": [
+      {
+        "name": "wildercord:house/spring_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/spring_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_spring": {
+    "subtitle": "subtitles.wildercord.house_hall_spring",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_spring_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/hall_spring_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_spring": {
+    "subtitle": "subtitles.wildercord.house_behind_spring",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_spring_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/behind_spring_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_chip": {
+    "subtitle": "subtitles.wildercord.house_chip",
+    "sounds": [
+      {
+        "name": "wildercord:house/chip_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/chip_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_chip": {
+    "subtitle": "subtitles.wildercord.house_hall_chip",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_chip_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/hall_chip_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_chip": {
+    "subtitle": "subtitles.wildercord.house_behind_chip",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_chip_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/behind_chip_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_brush": {
+    "subtitle": "subtitles.wildercord.house_brush",
+    "sounds": [
+      {
+        "name": "wildercord:house/brush_1",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "house_hall_brush": {
+    "subtitle": "subtitles.wildercord.house_hall_brush",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_brush_1",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "house_behind_brush": {
+    "subtitle": "subtitles.wildercord.house_behind_brush",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_brush_1",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "house_fan": {
+    "subtitle": "subtitles.wildercord.house_fan",
+    "sounds": [
+      {
+        "name": "wildercord:house/fan_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_fan": {
+    "subtitle": "subtitles.wildercord.house_hall_fan",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_fan_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_fan": {
+    "subtitle": "subtitles.wildercord.house_behind_fan",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_fan_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_windlass": {
+    "subtitle": "subtitles.wildercord.house_windlass",
+    "sounds": [
+      {
+        "name": "wildercord:house/windlass_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_windlass": {
+    "subtitle": "subtitles.wildercord.house_hall_windlass",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_windlass_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_windlass": {
+    "subtitle": "subtitles.wildercord.house_behind_windlass",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_windlass_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_land": {
+    "subtitle": "subtitles.wildercord.house_land",
+    "sounds": [
+      {
+        "name": "wildercord:house/land_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_land": {
+    "subtitle": "subtitles.wildercord.house_hall_land",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_land_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_land": {
+    "subtitle": "subtitles.wildercord.house_behind_land",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_land_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_broom": {
+    "subtitle": "subtitles.wildercord.house_broom",
+    "sounds": [
+      {
+        "name": "wildercord:house/broom_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/broom_2",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/broom_3",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_broom": {
+    "subtitle": "subtitles.wildercord.house_hall_broom",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_broom_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/hall_broom_2",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/hall_broom_3",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_broom": {
+    "subtitle": "subtitles.wildercord.house_behind_broom",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_broom_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/behind_broom_2",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/behind_broom_3",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_chalk": {
+    "subtitle": "subtitles.wildercord.house_chalk",
+    "sounds": [
+      {
+        "name": "wildercord:house/chalk_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_chalk": {
+    "subtitle": "subtitles.wildercord.house_hall_chalk",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_chalk_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_chalk": {
+    "subtitle": "subtitles.wildercord.house_behind_chalk",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_chalk_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_silk": {
+    "subtitle": "subtitles.wildercord.house_silk",
+    "sounds": [
+      {
+        "name": "wildercord:house/silk_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_cloth": {
+    "subtitle": "subtitles.wildercord.house_cloth",
+    "sounds": [
+      {
+        "name": "wildercord:house/cloth_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_rig": {
+    "subtitle": "subtitles.wildercord.house_rig",
+    "sounds": [
+      {
+        "name": "wildercord:house/rig_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_block": {
+    "subtitle": "subtitles.wildercord.house_block",
+    "sounds": [
+      {
+        "name": "wildercord:house/block_1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "wildercord:house/block_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_hull": {
+    "subtitle": "subtitles.wildercord.house_hull",
+    "sounds": [
+      {
+        "name": "wildercord:house/hull_1",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "house_wake": {
+    "subtitle": "subtitles.wildercord.house_wake",
+    "sounds": [
+      {
+        "name": "wildercord:house/wake_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_oar": {
+    "subtitle": "subtitles.wildercord.house_oar",
+    "sounds": [
+      {
+        "name": "wildercord:house/oar_1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "wildercord:house/oar_2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "house_billet": {
+    "subtitle": "subtitles.wildercord.house_billet",
+    "sounds": [
+      {
+        "name": "wildercord:house/billet_1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "wildercord:house/billet_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_hall_billet": {
+    "subtitle": "subtitles.wildercord.house_hall_billet",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_billet_1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "wildercord:house/hall_billet_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_behind_billet": {
+    "subtitle": "subtitles.wildercord.house_behind_billet",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_billet_1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "wildercord:house/behind_billet_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_bellows": {
+    "subtitle": "subtitles.wildercord.house_bellows",
+    "sounds": [
+      {
+        "name": "wildercord:house/bellows_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "house_hall_bellows": {
+    "subtitle": "subtitles.wildercord.house_hall_bellows",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_bellows_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "house_behind_bellows": {
+    "subtitle": "subtitles.wildercord.house_behind_bellows",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_bellows_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "house_rasp": {
+    "subtitle": "subtitles.wildercord.house_rasp",
+    "sounds": [
+      {
+        "name": "wildercord:house/rasp_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_rasp": {
+    "subtitle": "subtitles.wildercord.house_hall_rasp",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_rasp_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_rasp": {
+    "subtitle": "subtitles.wildercord.house_behind_rasp",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_rasp_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_tongs": {
+    "subtitle": "subtitles.wildercord.house_tongs",
+    "sounds": [
+      {
+        "name": "wildercord:house/tongs_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_tongs": {
+    "subtitle": "subtitles.wildercord.house_hall_tongs",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_tongs_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_tongs": {
+    "subtitle": "subtitles.wildercord.house_behind_tongs",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_tongs_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_flue": {
+    "subtitle": "subtitles.wildercord.house_flue",
+    "sounds": [
+      {
+        "name": "wildercord:house/flue_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_hall_flue": {
+    "subtitle": "subtitles.wildercord.house_hall_flue",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_flue_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_behind_flue": {
+    "subtitle": "subtitles.wildercord.house_behind_flue",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_flue_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_stir": {
+    "subtitle": "subtitles.wildercord.house_stir",
+    "sounds": [
+      {
+        "name": "wildercord:house/stir_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/stir_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_stir": {
+    "subtitle": "subtitles.wildercord.house_hall_stir",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_stir_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/hall_stir_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_stir": {
+    "subtitle": "subtitles.wildercord.house_behind_stir",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_stir_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/behind_stir_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_lid": {
+    "subtitle": "subtitles.wildercord.house_lid",
+    "sounds": [
+      {
+        "name": "wildercord:house/lid_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_lid": {
+    "subtitle": "subtitles.wildercord.house_hall_lid",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_lid_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_lid": {
+    "subtitle": "subtitles.wildercord.house_behind_lid",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_lid_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_cups": {
+    "subtitle": "subtitles.wildercord.house_cups",
+    "sounds": [
+      {
+        "name": "wildercord:house/cups_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_cups": {
+    "subtitle": "subtitles.wildercord.house_hall_cups",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_cups_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_cups": {
+    "subtitle": "subtitles.wildercord.house_behind_cups",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_cups_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_wipe": {
+    "subtitle": "subtitles.wildercord.house_wipe",
+    "sounds": [
+      {
+        "name": "wildercord:house/wipe_1",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "house_chop": {
+    "subtitle": "subtitles.wildercord.house_chop",
+    "sounds": [
+      {
+        "name": "wildercord:house/chop_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/chop_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_chop": {
+    "subtitle": "subtitles.wildercord.house_hall_chop",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_chop_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/hall_chop_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_chop": {
+    "subtitle": "subtitles.wildercord.house_behind_chop",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_chop_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/behind_chop_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_pour": {
+    "subtitle": "subtitles.wildercord.house_pour",
+    "sounds": [
+      {
+        "name": "wildercord:house/pour_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_pour": {
+    "subtitle": "subtitles.wildercord.house_hall_pour",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_pour_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_pour": {
+    "subtitle": "subtitles.wildercord.house_behind_pour",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_pour_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_token": {
+    "subtitle": "subtitles.wildercord.house_token",
+    "sounds": [
+      {
+        "name": "wildercord:house/token_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_token": {
+    "subtitle": "subtitles.wildercord.house_hall_token",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_token_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_token": {
+    "subtitle": "subtitles.wildercord.house_behind_token",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_token_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_purse": {
+    "subtitle": "subtitles.wildercord.house_purse",
+    "sounds": [
+      {
+        "name": "wildercord:house/purse_1",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "house_bolt": {
+    "subtitle": "subtitles.wildercord.house_bolt",
+    "sounds": [
+      {
+        "name": "wildercord:house/bolt_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_snip": {
+    "subtitle": "subtitles.wildercord.house_snip",
+    "sounds": [
+      {
+        "name": "wildercord:house/snip_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_snip": {
+    "subtitle": "subtitles.wildercord.house_hall_snip",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_snip_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_snip": {
+    "subtitle": "subtitles.wildercord.house_behind_snip",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_snip_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_cart": {
+    "subtitle": "subtitles.wildercord.house_cart",
+    "sounds": [
+      {
+        "name": "wildercord:house/cart_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "wildercord:house/cart_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "house_knock": {
+    "subtitle": "subtitles.wildercord.house_knock",
+    "sounds": [
+      {
+        "name": "wildercord:house/knock_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_hall_knock": {
+    "subtitle": "subtitles.wildercord.house_hall_knock",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_knock_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_behind_knock": {
+    "subtitle": "subtitles.wildercord.house_behind_knock",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_knock_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_stairs": {
+    "subtitle": "subtitles.wildercord.house_stairs",
+    "sounds": [
+      {
+        "name": "wildercord:house/stairs_1",
+        "attenuation_distance": 9
+      },
+      {
+        "name": "wildercord:house/stairs_2",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_stairs": {
+    "subtitle": "subtitles.wildercord.house_hall_stairs",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_stairs_1",
+        "attenuation_distance": 9
+      },
+      {
+        "name": "wildercord:house/hall_stairs_2",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_stairs": {
+    "subtitle": "subtitles.wildercord.house_behind_stairs",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_stairs_1",
+        "attenuation_distance": 9
+      },
+      {
+        "name": "wildercord:house/behind_stairs_2",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_shutter": {
+    "subtitle": "subtitles.wildercord.house_shutter",
+    "sounds": [
+      {
+        "name": "wildercord:house/shutter_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_hall_shutter": {
+    "subtitle": "subtitles.wildercord.house_hall_shutter",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_shutter_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_behind_shutter": {
+    "subtitle": "subtitles.wildercord.house_behind_shutter",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_shutter_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_hinge": {
+    "subtitle": "subtitles.wildercord.house_hinge",
+    "sounds": [
+      {
+        "name": "wildercord:house/hinge_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_hinge": {
+    "subtitle": "subtitles.wildercord.house_hall_hinge",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_hinge_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_hinge": {
+    "subtitle": "subtitles.wildercord.house_behind_hinge",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_hinge_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_toll": {
+    "subtitle": "subtitles.wildercord.house_toll",
+    "sounds": [
+      {
+        "name": "wildercord:house/toll_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "wildercord:house/toll_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "house_hall_toll": {
+    "subtitle": "subtitles.wildercord.house_hall_toll",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_toll_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "wildercord:house/hall_toll_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "house_behind_toll": {
+    "subtitle": "subtitles.wildercord.house_behind_toll",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_toll_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "wildercord:house/behind_toll_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "house_chit": {
+    "subtitle": "subtitles.wildercord.house_chit",
+    "sounds": [
+      {
+        "name": "wildercord:house/chit_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_chit": {
+    "subtitle": "subtitles.wildercord.house_hall_chit",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_chit_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_chit": {
+    "subtitle": "subtitles.wildercord.house_behind_chit",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_chit_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_click": {
+    "subtitle": "subtitles.wildercord.house_click",
+    "sounds": [
+      {
+        "name": "wildercord:house/click_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_unlatch": {
+    "subtitle": "subtitles.wildercord.house_unlatch",
+    "sounds": [
+      {
+        "name": "wildercord:house/unlatch_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_hall_unlatch": {
+    "subtitle": "subtitles.wildercord.house_hall_unlatch",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_unlatch_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_behind_unlatch": {
+    "subtitle": "subtitles.wildercord.house_behind_unlatch",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_unlatch_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "house_shut": {
+    "subtitle": "subtitles.wildercord.house_shut",
+    "sounds": [
+      {
+        "name": "wildercord:house/shut_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_hall_shut": {
+    "subtitle": "subtitles.wildercord.house_hall_shut",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_shut_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_behind_shut": {
+    "subtitle": "subtitles.wildercord.house_behind_shut",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_shut_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "house_gull": {
+    "subtitle": "subtitles.wildercord.house_gull",
+    "sounds": [
+      {
+        "name": "wildercord:house/gull_1",
+        "attenuation_distance": 25
+      }
+    ]
+  },
+  "house_wing": {
+    "subtitle": "subtitles.wildercord.house_wing",
+    "sounds": [
+      {
+        "name": "wildercord:house/wing_1",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "house_line": {
+    "subtitle": "subtitles.wildercord.house_line",
+    "sounds": [
+      {
+        "name": "wildercord:house/line_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_float": {
+    "subtitle": "subtitles.wildercord.house_float",
+    "sounds": [
+      {
+        "name": "wildercord:house/float_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_catch": {
+    "subtitle": "subtitles.wildercord.house_catch",
+    "sounds": [
+      {
+        "name": "wildercord:house/catch_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "house_drop": {
+    "subtitle": "subtitles.wildercord.house_drop",
+    "sounds": [
+      {
+        "name": "wildercord:house/drop_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_leaf": {
+    "subtitle": "subtitles.wildercord.house_leaf",
+    "sounds": [
+      {
+        "name": "wildercord:house/leaf_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_turn": {
+    "subtitle": "subtitles.wildercord.house_turn",
+    "sounds": [
+      {
+        "name": "wildercord:house/turn_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/turn_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_turn": {
+    "subtitle": "subtitles.wildercord.house_hall_turn",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_turn_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/hall_turn_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_turn": {
+    "subtitle": "subtitles.wildercord.house_behind_turn",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_turn_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:house/behind_turn_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_write": {
+    "subtitle": "subtitles.wildercord.house_write",
+    "sounds": [
+      {
+        "name": "wildercord:house/write_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_hall_write": {
+    "subtitle": "subtitles.wildercord.house_hall_write",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_write_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_behind_write": {
+    "subtitle": "subtitles.wildercord.house_behind_write",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_write_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_tear": {
+    "subtitle": "subtitles.wildercord.house_tear",
+    "sounds": [
+      {
+        "name": "wildercord:house/tear_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_coin": {
+    "subtitle": "subtitles.wildercord.house_coin",
+    "sounds": [
+      {
+        "name": "wildercord:house/coin_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/coin_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_hall_coin": {
+    "subtitle": "subtitles.wildercord.house_hall_coin",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_coin_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/hall_coin_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_behind_coin": {
+    "subtitle": "subtitles.wildercord.house_behind_coin",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_coin_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:house/behind_coin_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_pocket": {
+    "subtitle": "subtitles.wildercord.house_pocket",
+    "sounds": [
+      {
+        "name": "wildercord:house/pocket_1",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "house_latch": {
+    "subtitle": "subtitles.wildercord.house_latch",
+    "sounds": [
+      {
+        "name": "wildercord:house/latch_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_count": {
+    "subtitle": "subtitles.wildercord.house_count",
+    "sounds": [
+      {
+        "name": "wildercord:house/count_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "house_ring": {
+    "subtitle": "subtitles.wildercord.house_ring",
+    "sounds": [
+      {
+        "name": "wildercord:house/ring_1",
+        "attenuation_distance": 23
+      }
+    ]
+  },
+  "house_hall_ring": {
+    "subtitle": "subtitles.wildercord.house_hall_ring",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_ring_1",
+        "attenuation_distance": 23
+      }
+    ]
+  },
+  "house_behind_ring": {
+    "subtitle": "subtitles.wildercord.house_behind_ring",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_ring_1",
+        "attenuation_distance": 23
+      }
+    ]
+  },
+  "house_heavy": {
+    "subtitle": "subtitles.wildercord.house_heavy",
+    "sounds": [
+      {
+        "name": "wildercord:house/heavy_1",
+        "attenuation_distance": 17
+      },
+      {
+        "name": "wildercord:house/heavy_2",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "house_hall_heavy": {
+    "subtitle": "subtitles.wildercord.house_hall_heavy",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_heavy_1",
+        "attenuation_distance": 17
+      },
+      {
+        "name": "wildercord:house/hall_heavy_2",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "house_behind_heavy": {
+    "subtitle": "subtitles.wildercord.house_behind_heavy",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_heavy_1",
+        "attenuation_distance": 17
+      },
+      {
+        "name": "wildercord:house/behind_heavy_2",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "house_sheet": {
+    "subtitle": "subtitles.wildercord.house_sheet",
+    "sounds": [
+      {
+        "name": "wildercord:house/sheet_1",
+        "attenuation_distance": 21
+      }
+    ]
+  },
+  "house_hall_sheet": {
+    "subtitle": "subtitles.wildercord.house_hall_sheet",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_sheet_1",
+        "attenuation_distance": 21
+      }
+    ]
+  },
+  "house_behind_sheet": {
+    "subtitle": "subtitles.wildercord.house_behind_sheet",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_sheet_1",
+        "attenuation_distance": 21
+      }
+    ]
+  },
+  "house_quench": {
+    "subtitle": "subtitles.wildercord.house_quench",
+    "sounds": [
+      {
+        "name": "wildercord:house/quench_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "house_hall_quench": {
+    "subtitle": "subtitles.wildercord.house_hall_quench",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_quench_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "house_behind_quench": {
+    "subtitle": "subtitles.wildercord.house_behind_quench",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_quench_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "house_hone": {
+    "subtitle": "subtitles.wildercord.house_hone",
+    "sounds": [
+      {
+        "name": "wildercord:house/hone_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_hall_hone": {
+    "subtitle": "subtitles.wildercord.house_hall_hone",
+    "sounds": [
+      {
+        "name": "wildercord:house/hall_hone_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "house_behind_hone": {
+    "subtitle": "subtitles.wildercord.house_behind_hone",
+    "sounds": [
+      {
+        "name": "wildercord:house/behind_hone_1",
+        "attenuation_distance": 9
+      }
+    ]
   }
 }

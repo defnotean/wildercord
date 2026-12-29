@@ -1,5 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
+import static dev.wildercord.content.WildercordSounds.house;
+
 import java.util.EnumSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -201,18 +203,18 @@ public final class QuayAngler {
         }
         int t=(int)(now-start(p.line()));
         int catchId=fish(p.line());
-        if(t==THROW)level.playSound(null,home,SoundEvents.FISHING_BOBBER_THROW,SoundSource.NEUTRAL,.43F,1.08F);
+        if(t==THROW)level.playSound(null,home,house("line",SoundEvents.FISHING_BOBBER_THROW),SoundSource.NEUTRAL,.43F,1.08F);
         if(t==WET || catchId!=0 && t==BITE){
             level.sendParticles(ParticleTypes.SPLASH,water.getX()+.5,water.getY()+1.05,water.getZ()+.5,
                 t==WET?7:16,.25,.12,.25,.087);
-            level.playSound(null,water,SoundEvents.FISHING_BOBBER_SPLASH,SoundSource.NEUTRAL,t==WET?.32F:.54F,1.23F);
+            level.playSound(null,water,house(t==WET?"float":"catch",SoundEvents.FISHING_BOBBER_SPLASH),SoundSource.NEUTRAL,t==WET?.32F:.54F,1.23F);
         }
         if(t==LAND && catchId!=0){
             if(stock()<6){
                 if(catchId==1)cod=Math.min(3,cod+1);
                 else salmon=Math.min(3,salmon+1);
             }
-            level.playSound(null,home,SoundEvents.FISHING_BOBBER_RETRIEVE,SoundSource.NEUTRAL,.5F,1.1F);
+            level.playSound(null,home,house("land",SoundEvents.FISHING_BOBBER_RETRIEVE),SoundSource.NEUTRAL,.5F,1.1F);
         }
         if(t>=CAST){
             p.line(0);

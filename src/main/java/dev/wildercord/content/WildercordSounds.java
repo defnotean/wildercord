@@ -61,6 +61,11 @@ public final class WildercordSounds {
 		return KIT.get(name);
 	}
 
+	/** Keep a serviceable local cue if a compatibility pack lacks this event. */
+	public static SoundEvent house(String name, SoundEvent fallback) {
+		return KIT.getOrDefault("house_" + name, fallback);
+	}
+
 	/** Every kit sound name, for tests. */
 	public static java.util.Set<String> kitNames() {
 		return java.util.Collections.unmodifiableSet(KIT.keySet());

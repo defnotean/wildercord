@@ -38,6 +38,7 @@ public final class StreetVoices {
         ClientPlayConnectionEvents.DISCONNECT.register((h,mc)->clear());
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,Wildercord.id("neighbourhood_words"),StreetVoices::caption);
     }
+    static boolean listening(){return !voices.isEmpty();}
     public static String remark(){return InPassing.current();}
     private static void clear(){InPassing.clear();voices.values().forEach(Turn::cancel);voices.clear();}
     private static void receive(Minecraft mc,Utterance cue){
@@ -91,6 +92,9 @@ public final class StreetVoices {
                 case Utterance.CALL->1.14F;
                 default->.982F;
             };
+            var me=Minecraft.getInstance().player;
+            volume*=dev.wildercord.client.HouseMix.speech(turn.cue.volume()==Utterance.PRIVATE
+                || me!=null && turn.cue.reacts(me.getId()));
             if(turn.muffled)volume*=.288F;
         }
         void hush(){stop();}

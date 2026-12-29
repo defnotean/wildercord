@@ -120,7 +120,7 @@ def cinder_warden():
         # One continuous core through each joint, fractured basalt
         # sleeves above it. Keep the cracks visible in the side view.
         strip(shoulder,'vent',(s*15.1,33.26,-2.62),(s*21.66,20.19,-6.76),
-              10.83,11.14,end=(8.89,10.43))
+              8.84,9.63,end=(7.19,8.14))
         bands(shoulder,('iron','char','melt','basalt','char'),
               R(18.79,9.13,9.51,2.71,s*21.51,-6.93,.32*s),
               R(24.87,11.26,12.17,3.21,s*20.16,-6.04,.25*s),
@@ -128,6 +128,14 @@ def cinder_warden():
               R(28.89,12.49,14.33,4.43,s*18.47,-5.06,.39*s),
               R(33.36,11.73,13.87,3.69,s*16.72,-3.78,.29*s),
               R(36.67,8.97,10.08,2.79,s*15.71,-2.77,.13*s),north='rift')
+        # Elbow cap and rear return pipe. At the back of the swing the
+        # glowing core is still covered except for the broken joint.
+        strip(shoulder,'char',(s*15.71,33.16,1.93),(s*21.61,21.11,-1.87),
+              7.82,5.11,end=(5.83,4.14))
+        strip(shoulder,'basalt',(s*15.71,31.16,3.91),(s*20.61,22.77,.81),
+              6.12,3.61,end=(7.33,3.41))
+        strip(shoulder,'melt',(s*14.61,29.31,5.11),(s*18.61,27.11,4.61),
+              .61,.74,end=(.83,.97))
         for j in (0,1,2):
             bevel(shoulder,'basalt',s*(18.28+j*2.71),32.72-j*2.8,-3.7-j*.93,
                   6.82,5.32,13.26,.23,rx=9,rz=s*(27-j*4))

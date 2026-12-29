@@ -1770,6 +1770,426 @@
     "highland_reed_harvest": {
       "part": "highland"
     },
+    "house_behind_bellows": {
+      "part": "house"
+    },
+    "house_behind_billet": {
+      "part": "house"
+    },
+    "house_behind_broom": {
+      "part": "house"
+    },
+    "house_behind_brush": {
+      "part": "house"
+    },
+    "house_behind_chalk": {
+      "part": "house"
+    },
+    "house_behind_chip": {
+      "part": "house"
+    },
+    "house_behind_chit": {
+      "part": "house"
+    },
+    "house_behind_chop": {
+      "part": "house"
+    },
+    "house_behind_coin": {
+      "part": "house"
+    },
+    "house_behind_cups": {
+      "part": "house"
+    },
+    "house_behind_fan": {
+      "part": "house"
+    },
+    "house_behind_file": {
+      "part": "house"
+    },
+    "house_behind_flue": {
+      "part": "house"
+    },
+    "house_behind_heavy": {
+      "part": "house"
+    },
+    "house_behind_hinge": {
+      "part": "house"
+    },
+    "house_behind_hone": {
+      "part": "house"
+    },
+    "house_behind_knock": {
+      "part": "house"
+    },
+    "house_behind_land": {
+      "part": "house"
+    },
+    "house_behind_lid": {
+      "part": "house"
+    },
+    "house_behind_pestle": {
+      "part": "house"
+    },
+    "house_behind_pour": {
+      "part": "house"
+    },
+    "house_behind_quench": {
+      "part": "house"
+    },
+    "house_behind_rasp": {
+      "part": "house"
+    },
+    "house_behind_ring": {
+      "part": "house"
+    },
+    "house_behind_roll": {
+      "part": "house"
+    },
+    "house_behind_sheet": {
+      "part": "house"
+    },
+    "house_behind_shut": {
+      "part": "house"
+    },
+    "house_behind_shutter": {
+      "part": "house"
+    },
+    "house_behind_snip": {
+      "part": "house"
+    },
+    "house_behind_spring": {
+      "part": "house"
+    },
+    "house_behind_stairs": {
+      "part": "house"
+    },
+    "house_behind_stir": {
+      "part": "house"
+    },
+    "house_behind_token": {
+      "part": "house"
+    },
+    "house_behind_toll": {
+      "part": "house"
+    },
+    "house_behind_tongs": {
+      "part": "house"
+    },
+    "house_behind_turn": {
+      "part": "house"
+    },
+    "house_behind_unlatch": {
+      "part": "house"
+    },
+    "house_behind_windlass": {
+      "part": "house"
+    },
+    "house_behind_write": {
+      "part": "house"
+    },
+    "house_bellows": {
+      "part": "house"
+    },
+    "house_billet": {
+      "part": "house"
+    },
+    "house_block": {
+      "part": "house"
+    },
+    "house_bolt": {
+      "part": "house"
+    },
+    "house_broom": {
+      "part": "house"
+    },
+    "house_brush": {
+      "part": "house"
+    },
+    "house_cart": {
+      "part": "house"
+    },
+    "house_catch": {
+      "part": "house"
+    },
+    "house_chalk": {
+      "part": "house"
+    },
+    "house_chip": {
+      "part": "house"
+    },
+    "house_chit": {
+      "part": "house"
+    },
+    "house_chop": {
+      "part": "house"
+    },
+    "house_click": {
+      "part": "house"
+    },
+    "house_cloth": {
+      "part": "house"
+    },
+    "house_coin": {
+      "part": "house"
+    },
+    "house_count": {
+      "part": "house"
+    },
+    "house_cups": {
+      "part": "house"
+    },
+    "house_drop": {
+      "part": "house"
+    },
+    "house_fan": {
+      "part": "house"
+    },
+    "house_file": {
+      "part": "house"
+    },
+    "house_float": {
+      "part": "house"
+    },
+    "house_flue": {
+      "part": "house"
+    },
+    "house_gull": {
+      "part": "house"
+    },
+    "house_hall_bellows": {
+      "part": "house"
+    },
+    "house_hall_billet": {
+      "part": "house"
+    },
+    "house_hall_broom": {
+      "part": "house"
+    },
+    "house_hall_brush": {
+      "part": "house"
+    },
+    "house_hall_chalk": {
+      "part": "house"
+    },
+    "house_hall_chip": {
+      "part": "house"
+    },
+    "house_hall_chit": {
+      "part": "house"
+    },
+    "house_hall_chop": {
+      "part": "house"
+    },
+    "house_hall_coin": {
+      "part": "house"
+    },
+    "house_hall_cups": {
+      "part": "house"
+    },
+    "house_hall_fan": {
+      "part": "house"
+    },
+    "house_hall_file": {
+      "part": "house"
+    },
+    "house_hall_flue": {
+      "part": "house"
+    },
+    "house_hall_heavy": {
+      "part": "house"
+    },
+    "house_hall_hinge": {
+      "part": "house"
+    },
+    "house_hall_hone": {
+      "part": "house"
+    },
+    "house_hall_knock": {
+      "part": "house"
+    },
+    "house_hall_land": {
+      "part": "house"
+    },
+    "house_hall_lid": {
+      "part": "house"
+    },
+    "house_hall_pestle": {
+      "part": "house"
+    },
+    "house_hall_pour": {
+      "part": "house"
+    },
+    "house_hall_quench": {
+      "part": "house"
+    },
+    "house_hall_rasp": {
+      "part": "house"
+    },
+    "house_hall_ring": {
+      "part": "house"
+    },
+    "house_hall_roll": {
+      "part": "house"
+    },
+    "house_hall_sheet": {
+      "part": "house"
+    },
+    "house_hall_shut": {
+      "part": "house"
+    },
+    "house_hall_shutter": {
+      "part": "house"
+    },
+    "house_hall_snip": {
+      "part": "house"
+    },
+    "house_hall_spring": {
+      "part": "house"
+    },
+    "house_hall_stairs": {
+      "part": "house"
+    },
+    "house_hall_stir": {
+      "part": "house"
+    },
+    "house_hall_token": {
+      "part": "house"
+    },
+    "house_hall_toll": {
+      "part": "house"
+    },
+    "house_hall_tongs": {
+      "part": "house"
+    },
+    "house_hall_turn": {
+      "part": "house"
+    },
+    "house_hall_unlatch": {
+      "part": "house"
+    },
+    "house_hall_windlass": {
+      "part": "house"
+    },
+    "house_hall_write": {
+      "part": "house"
+    },
+    "house_heavy": {
+      "part": "house"
+    },
+    "house_hinge": {
+      "part": "house"
+    },
+    "house_hone": {
+      "part": "house"
+    },
+    "house_hull": {
+      "part": "house"
+    },
+    "house_knock": {
+      "part": "house"
+    },
+    "house_land": {
+      "part": "house"
+    },
+    "house_latch": {
+      "part": "house"
+    },
+    "house_leaf": {
+      "part": "house"
+    },
+    "house_lid": {
+      "part": "house"
+    },
+    "house_line": {
+      "part": "house"
+    },
+    "house_oar": {
+      "part": "house"
+    },
+    "house_pestle": {
+      "part": "house"
+    },
+    "house_pocket": {
+      "part": "house"
+    },
+    "house_pour": {
+      "part": "house"
+    },
+    "house_purse": {
+      "part": "house"
+    },
+    "house_quench": {
+      "part": "house"
+    },
+    "house_rasp": {
+      "part": "house"
+    },
+    "house_rig": {
+      "part": "house"
+    },
+    "house_ring": {
+      "part": "house"
+    },
+    "house_roll": {
+      "part": "house"
+    },
+    "house_sheet": {
+      "part": "house"
+    },
+    "house_shut": {
+      "part": "house"
+    },
+    "house_shutter": {
+      "part": "house"
+    },
+    "house_silk": {
+      "part": "house"
+    },
+    "house_snip": {
+      "part": "house"
+    },
+    "house_spring": {
+      "part": "house"
+    },
+    "house_stairs": {
+      "part": "house"
+    },
+    "house_stir": {
+      "part": "house"
+    },
+    "house_tear": {
+      "part": "house"
+    },
+    "house_token": {
+      "part": "house"
+    },
+    "house_toll": {
+      "part": "house"
+    },
+    "house_tongs": {
+      "part": "house"
+    },
+    "house_turn": {
+      "part": "house"
+    },
+    "house_unlatch": {
+      "part": "house"
+    },
+    "house_wake": {
+      "part": "house"
+    },
+    "house_windlass": {
+      "part": "house"
+    },
+    "house_wing": {
+      "part": "house"
+    },
+    "house_wipe": {
+      "part": "house"
+    },
+    "house_write": {
+      "part": "house"
+    },
     "incant_whisper": {
       "part": "neutral"
     },

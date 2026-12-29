@@ -1,6 +1,8 @@
 """A living terrace. The shrine and the pine are attached to the
 shell, not to the neck. Separate root feet carry the stone in a slow gait."""
 from math import sin, cos, radians
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, offset
 
 
@@ -34,96 +36,125 @@ def root_guardian():
     r.texture('needles',18,6,pine)
 
     shell=r.joint('citadel',0,18,1)
-    shell.box('soil',0,14,1,34,14,35)
-    shell.box('stone',0,22,1,38,10,33)
-    shell.box('ashlar',0,27,1,30,7,30)
-    shell.box('moss',0,30,1,27,4,25)
-    shell.box('leaf',0,31.5,1,21,3,23)
+    bands(shell,('soil','bark','stone','moss','leaf'),
+          R(6.84,22.43,21.46,5.31,0,1.93),R(12.17,32.11,32.37,8.21,0,1.41),
+          R(18.94,39.83,39.72,9.47,0,.91),R(26.21,36.16,35.78,8.71,0,.64),
+          R(30.37,29.76,30.82,6.86,0,.21),R(32.17,20.78,27.13,5.41,0,.31))
+    def fringe(branch,x,y,z,scale,seed):
+        for j in range(5):
+            h=scale*(1.21+((j*7+seed*13)%9)*.56)
+            xx=x+(j-2)*scale*1.22
+            strip(branch,'moss' if j%2 else 'leaf',(xx,y,z),(xx-.31,y-h,z-.81),
+                  1.76*scale,1.98*scale,end=(.29,.43))
     for s,n in SIDES:
         # Slabs slope away from the moss and wrap around the shell.
         for i in range(4):
             z=i*10-14
             x=s*(19-(i in (0,3))*3)
-            shell.box('stone',x,20.4,z,8.72,10.65,10.14,rz=17*s,ry=s*(i-1.5)*14,
-                      **{('east' if s>0 else 'west'):'relief'})
-            shell.box('moss',x-s,25.58,z,9.5,3,10.35,rz=17*s)
-            shell.box('leaf',x-1.8*s,27.16,z,7.7,1.72,7.97,rz=17*s)
-            shell.box('ashlar',x+3*s,18.7,z+.24,3.52,5.26,7.32,rz=17*s)
+            bevel(shell,'stone',x,20.4,z,8.72,10.65,10.14,.17,
+                  rz=-24*s,ry=s*(i-1.5)*14,east='relief',west='relief')
+            bevel(shell,'ashlar',x+s*2.47,19.89,z+.13,4.74,8.43,9.13,.15,
+                  rz=-23*s,ry=s*(i-1.5)*14,east='relief',west='relief')
+            bevel(shell,'moss',x-s,25.58,z,9.5,3,10.35,.24,rz=17*s)
+            bevel(shell,'leaf',x-1.8*s,27.16,z,7.71,1.71,7.97,.21,rz=17*s)
+            for j in range(3):
+                u=z+(j-1)*2.39
+                strip(shell,'leaf',(x+s*3.25,24.61,u),(x+s*5.06,19.34+j,u-.31),
+                      1.84,2.23,end=(.41,.58))
         for j in range(2):
             x=s*(5.1+j*10)
-            shell.box('ashlar',x,24-j*2,-16,10.3,9.1,7.52,rx=-11,rz=-j*16*s,north='relief')
-            shell.box('moss',x,28-j*2,-16,10.8,2.35,8.3,rz=-j*16*s)
+            bevel(shell,'ashlar',x,24-j*2,-16,10.3,9.1,7.52,.14,rx=-11,rz=-j*16*s,north='relief')
+            bevel(shell,'moss',x,28-j*2,-16,10.8,2.35,8.3,.23,rz=-j*16*s)
+            fringe(shell,x,28.53-j*2,-19.83,1.34,j+s)
         vine=shell.joint('vine_'+n,s*18,25,-18)
-        for i in range(4):
-            vine.box('moss' if i%2==0 else 'leaf',s*(17-i*1.67),23+i%2,-20,1.6,4.55+i*1.24,1.6)
-        # Root feet, lifted pads, worn stone claws and binding loops.
-        for k,z in enumerate([-11,12]):
+        fringe(vine,s*16,26.03,-20.04,1.17,3+s)
+        # Twisting roots spread around each toe. The outermost toe
+        # flares away from the shell, keeping its pad on the ground.
+        for k,z in enumerate((-11,12)):
             foot=r.joint('leg_'+n+str(k),s*12.1,16.3,z)
-            foot.box('soil',s*14.15,10,z,11.63,15.33,10.73,rz=15*s)
-            foot.box('bark',s*17.3,5,z-1,10.4,9.14,11.55)
-            foot.box('moss',s*17.3,9.25,z-1,10.73,3.4,11.81,rz=8*s)
-            foot.box('leaf',s*16.77,10.93,z-1,7.19,1.86,9.33)
+            bands(foot,('soil','bark','moss','bark'),
+                  R(.31,12.11,11.37,3.12,s*17.31,z-1.24),
+                  R(4.63,12.91,12.61,3.67,s*17.61,z-1.67),
+                  R(9.77,9.38,9.31,2.84,s*16.81,z),
+                  R(12.51,11.34,10.42,3.23,s*15.81,z),
+                  R(18.73,10.73,11.89,3.41,s*12.73,z+.31))
+            fringe(foot,s*16.36,12.21,z-4.91,1.14,k+s)
             for j in range(3):
-                x=s*(13.6+3.6*j)
-                foot.beam('bark' if j!=1 else 'wood',(x-3*s,13.54,z-4),(x,2.32,z-5.52),3.5,4.8)
-                foot.box('stone',x,2.09,z-7.21,3.51,4.14,3.82,rx=11)
-                foot.box('ashlar',x,1.33,z-8.3,3.18,2.46,2.12)
+                x=s*(13.34+3.94*j)
+                y=3.77+(1 if j==1 else 0)
+                taper(foot,('bark','wood','bark'),
+                      (x-4*s,15.62,z-3.47,3.49,3.17),(x-2*s,10.11,z-4.43,2.73,2.76),
+                      (x+s*.41,5.69,z-6.32,2.49,2.63),(x+s*.74,1.17,z-6.17,2.86,2.61))
+                bands(foot,('stone','ashlar'),R(0,3.81,5.18,.79,x,z-7.59),
+                      R(1.69,3.71,4.92,.83,x,z-7.51),R(y,2.31,3.12,.66,x-s*.23,z-6.97))
+            taper(foot,'bark',(s*17.93,16.33,z+.61,3.71),(s*20.48,8.31,z+.17,3.56),
+                  (s*22.71,4.91,z-1.11,3.21),(s*23.41,.39,z-2.81,1.06))
     neck=shell.joint('neck',0,14,-10)
-    neck.box('soil',0,15.2,-17,14.42,12,13.62)
+    keel(neck,'soil',(-8,0,14,14.67,12.27,.23),(-18.46,0,15,12.45,11.69,.31))
     head=neck.joint('mask',0,16,-20)
-    head.box('bark',0,15.73,-23.7,14.72,11.85,11.31)
-    head.box('soil',0,13.62,-27,12.87,7.57,7.96)
+    keel(head,('soil','bark','wood'),(-16.33,0,15.91,13.11,12.13,.3),
+         (-22.82,0,15.73,14.71,11.65,.26),(-28.13,0,15.39,9.17,8.63,.29),
+         (-32.84,0,14.91,4.36,4.39,.31))
     jaw=head.joint('jaw',0,11.52,-23)
-    jaw.box('wood',0,10.76,-26.21,11.76,3.47,8.48)
-    jaw.box('pollen',0,12.72,-28.83,8.72,1.32,4.16)
-    head.box('bark',0,15.15,-29,7.21,4.59,7.41)
-    head.box('wood',0,16.27,-30.3,7.49,2.36,5.74)
-    head.box('leaf',0,21.26,-22.27,12,3.57,9.39)
+    keel(jaw,'wood',(-22.01,0,11.72,10.73,4.07,.27),(-27.19,0,11.66,6.76,3.41,.31),
+         (-31.63,0,12.22,3.36,2.01,.29))
+    bevel(jaw,'pollen',0,12.71,-28.93,5.81,.61,4.13,.19)
+    bevel(head,'leaf',0,21.26,-22.27,11.63,2.71,8.83,.24)
     for s,n in SIDES:
-        head.box('shade',4.52*s,17.41,-28.62,5.48,4.33,3.84,rz=16*s)
-        head.box('spark',4.51*s,17.25,-30.69,3.35,1.51,1.41,rz=17*s)
-        head.box('wood',4.4*s,19.53,-29.76,8.53,2.38,2.43,rz=25*s)
-        head.box('shade',s*2.31,15.52,-32.79,1.22,1.75,1.05,rz=s*24)
-        head.box('bone',s*4.78,12.67,-30.72,1.33,2.78,1.54,rz=11*s)
-        head.beam('bark',(s*4,18,-24),(s*11,22,-20.26),3.34,4.3)
-        head.beam('wood',(s*10,21,-21),(s*15,27,-19),2.59,2.53)
-        head.beam('bone',(s*14,26,-19),(s*17,28.72,-18),1.48)
-        head.beam('wood',(s*9.71,21,-21),(s*12.3,26,-25),1.8)
-        for j in range(3):
-            head.box('moss',s*(4.2+j*1.88),12.5-j*.9,-25.7-j,1.71,6+j*.8,2.23,rz=-s*8)
+        strip(head,'shade',(s*1.87,16.61,-30.34),(s*5.79,18.11,-25.49),1.71,2.76,end=(2.81,3.47))
+        strip(head,'spark',(s*2.81,16.97,-30.63),(s*4.76,17.71,-28.57),.71,1.11,end=(1.21,1.46))
+        taper(head,'wood',(s*1.51,17.54,-31.71,1.49),(s*3.86,19.41,-28.81,2.46),
+              (s*8.19,20.91,-24.31,.62))
+        bevel(head,'shade',s*1.16,15.38,-32.81,.78,1.14,.59,.28,rz=s*24)
+        strip(head,'bone',(s*3.63,14.17,-29.11),(s*3.01,11.93,-30.29),.79,.83,end=(.15,.26))
+        taper(head,('bark','wood','wood','bone'),
+              (s*3.01,18.37,-25.41,3.43),(s*7.14,21.43,-24.76,2.89),
+              (s*12.33,23.58,-23.37,2.03),(s*14.63,27.04,-22.27,1.21),
+              (s*15.01,29.53,-21.37,.19))
+        taper(head,'wood',(s*9.11,22.43,-24.37,1.91),(s*9.86,25.91,-24.37,1.19),
+              (s*11.81,27.63,-24.41,.23))
+        taper(head,'wood',(s*7.18,21.43,-24.46,1.31),(s*6.48,24.16,-24.13,.94),
+              (s*7.27,27.08,-23.56,.17))
+        fringe(head,s*5.31,14.31,-26.69,.98,s+3)
     # Lantern gate and its four terraces.
     for i in range(4):
-        shell.box('ashlar',6.2,28.7+1.4*i,-15.3+2.5*i,8.4,1.55,3.64)
+        bevel(shell,'ashlar',-6.2,28.7+1.4*i,-15.3+2.5*i,8.4,1.55,3.64,.14)
     for s,n in SIDES:
-        x=6.2+5.11*s
-        shell.box('stone',x,37.32,-6,2.55,10.37,2.97)
-        shell.box('ashlar',x,33.79,-6,3.2,2.16,3.51)
-        shell.box('ashlar',x,42.3,-6,3.4,2.3,3.56)
-        shell.box('ashlar',6.2+3.68*s,44.24,-6,8.44,2.24,5.11,rz=-s*24)
-    shell.box('bone',6.2,41.38,-6,13.15,1.8,4.4)
-    lantern=shell.joint('lantern',6.2,40.54,-6.81)
-    lantern.box('wood',6.2,37.66,-6.8,5,6.86,4.77)
-    lantern.box('torch',6.2,37.82,-6.86,4.68,4.83,5.44)
-    lantern.box('spark',6.2,37.48,-9.64,2.82,3.63,.83)
-    lantern.box('leaf',6.2,46.6,-6.4,5.54,2.14,4)
-    for x,z in [(14,-12),(-14,7),(-8,-15),(12,7)]:
-        shell.box('stone',x,31,z,2.94,5.84,2.7)
-        shell.box('torch',x,34.82,z,2.68,3.11,2.87)
-        shell.box('ashlar',x,36.38,z,4.24,1.42,4.31)
-    pine=shell.joint('pine',-5,30,6)
-    stem=[(-6,27,7),(-11,36,6),(-8,43,4),(-3,48,6),(-4,52,4)]
-    for i,(a,b) in enumerate(zip(stem,stem[1:])):
-        pine.beam('bark',a,b,8-i*1.27)
-        pine.beam('wood',offset(a,x=2,z=-2.6),offset(b,z=-2.8),2.62)
-    for i,(x,y,z,w) in enumerate([(-19,40,3,17),(-14,47,-2,18),(13,47,10,20),
-                                  (-1,53,6,26),(7,50,8,14),(-8,55,5,13)]):
+        x=-6.2+4.39*s
+        bevel(shell,'stone',x,36.91,-6,2.19,9.26,2.43)
+        bevel(shell,'ashlar',x,33.51,-6,2.93,2.16,3.29)
+        bevel(shell,'ashlar',x,40.45,-6,3.01,1.83,3.09)
+        strip(shell,'ashlar',(-6.2,43.49,-6),(-6.2+s*5.61,40.93,-6),2.1,3.72,end=(1.83,4.31))
+    bevel(shell,'bone',-6.2,40.98,-6,11.36,1.06,3.53)
+    lantern=shell.joint('lantern',-6.2,40.54,-6.81)
+    bevel(lantern,'wood',-6.2,38.38,-6.8,3.91,5.34,3.84)
+    bevel(lantern,'torch',-6.2,37.83,-6.86,3.63,3.91,4.11)
+    bevel(lantern,'spark',-6.2,37.63,-9.01,2.01,2.83,.61)
+    for x,z in [(-14,-12),(14,7),(8,-15),(-12,7)]:
+        bevel(shell,'stone',x,31,z,1.91,4.54,2.07)
+        bevel(shell,'torch',x,33.91,z,1.97,2.34,1.99)
+        bevel(shell,'ashlar',x,35.24,z,2.73,.79,2.71)
+    pine=shell.joint('pine',5,30,6)
+    stem=[(12,27,6),(13,35,6),(8,42,4),(1,48,6),(-1,52,4)]
+    taper(pine,'bark',*[(x,y,z,8.37-i*1.27) for i,(x,y,z) in enumerate(stem)])
+    # Two lifted fibres braid along the front of the trunk.
+    for side in (-1,1):
+        taper(pine,'wood' if side>0 else 'soil',
+              (12+side*2.31,29,3.67,2.31),(13-side*2.06,35,2.83,2.11),
+              (8-side*.76,42,1.57,1.54),(1+side*1.15,47.71,4.71,1.06),
+              (-1,52,3.31,.49))
+    for i,(x,y,z,w) in enumerate([(20,40,3,13),(14,47,-2,15),(-11,48,3,18),
+                                  (1,53,6,21),(-5,50,7,13),(7,55,4,12)]):
         line=stem[min(i+1,3)]
-        pine.beam('bark',line,(x,y-2,z),3)
+        taper(pine,'bark',(*line,3.34),(x*.76,y-4.11,z,2.16),(x,y-1.83,z,1.23))
         bough=pine.joint('bough'+str(i),x,y-3,z)
-        bough.box('moss',x,y-1,z,w,4,w*.63)
-        bough.box('leaf',x,y+1,z+.5,w*.91,3,w*.58,north='needles')
-        bough.box('tip',x+1,y+2.8,z,w*.65,1.89,w*.39)
-        for s,_ in SIDES: bough.box('leaf',x+s*w*.43,y,z-2.45,w*.27,2.6,6.3,rz=-s*13)
+        bands(bough,('moss','leaf','tip'),R(y-2.17,w*.51,w*.39,w*.09,x,z),
+              R(y-.11,w,w*.59,w*.17,x,z),R(y+1.59,w*.86,w*.54,w*.13,x,z),
+              R(y+3.58,w*.29,w*.22,w*.06,x+.71,z),north='needles')
+        for j in range(7):
+            u=(j-3)*w*.13
+            v=y+1.81-abs(j-3)*.59
+            bevel(bough,'tip' if (j+i)%3 else 'leaf',x+u,v,z-w*.24,2.81,1.41+j%2,3.36,.19,rz=12-j*4)
 
     for name,t,walk in [('idle',4.18,False),('walk',1.94,True)]:
         c=r.clip(name,t,True)

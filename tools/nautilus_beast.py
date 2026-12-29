@@ -1,6 +1,8 @@
 """Flooded library carried in a nautilus shell. The two front arms have
 real pen and scroll joints. The six free arms curl independently."""
 from math import cos, sin, radians
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, arc, offset
 
 
@@ -22,76 +24,101 @@ def tide_scribe():
     },{'turquoise':'eyes','star':'eyes','lamp':'glow'})
 
     def tide(x,y):
-        if y==11 or x==0: return 'ochre',2
-        if y>=10 or y>=6 and y+round(1.6*cos((x+1)*.84))>=8: return 'lapis',1+(x+y)%3
-        if (x-7)**2+(y-5)**2<12 and (x-8)**2+(y-6)**2>4: return 'lapis',3 if y<5 else 2
-        if (x,y) in [(4,5),(6,1),(10,4),(3,3),(7,6)]: return 'white',4
-
+        if y==18 or x==0:return 'ochre',2
+        if y>=17:return 'lapis',1
+        if y>=10 and y+round(2.1*cos((x+1)*.45))>=13:
+            return 'lapis',1+(x+y)%3
+        d=(x-12)**2+(y-10)**2
+        if d<44 and (x-10)**2+(y-11)**2>16 and not (x<11 and y>10):
+            return ('white',4) if d>36 and (x+y)%3 else ('lapis',3 if y<8 else 2)
+        if (x,y) in [(4,8),(6,3),(11,2),(3,3),(7,6),(10,9),(11,8)]:return 'white',4
+        if y>=8 and x>=14 and x+y>25:return 'lapis',2 if x%4 else 1
+        return 'cream',3 if y<15 else 2
     def page(x,y):
-        if x<2 or x>13: return 'ochre',2
-        if y in (0,14): return 'wood',3
-        if y in {2,4,6,8} and (x*7+y)%6 and 3<=x<=12: return 'lapis',1+(x//3+y)%3
-        if y>8 and y+round(1.5*sin(x*.73))>=11: return 'lapis',2+x%2
-        if x==13 and y==9: return 'turquoise',4
-
-    r.texture('wave',13,12,tide)
-    r.texture('treaty',16,15,page)
+        if x in (0,19):return 'ochre',2
+        if y in (0,28):return 'wood',3
+        if y<13:
+            if y in (3,5,8,10) and (x*7+y)%8 and 3<=x<17:return 'wood',2+(x%3==0)
+            return 'cream',2
+        return tide(x,4+y-13)
+    r.texture('wave',20,19,tide)
+    r.texture('treaty',20,29,page)
     body=r.joint('mantle',0,26,0)
-    body.box('deep',0,24.6,0,16,12,14).box('teal',0,25.3,2,19,8,15)
-    body.box('deep',0,22.2,-4,12,8.3,10)
+    bands(body,('deep','deep'),R(17.72,8.97,9.18,2.19,0,-1.51),R(23.04,17.13,16.39,4.16,0,-.84),
+          R(30.78,19.43,17.78,4.69,0,.21))
+    keel(body,'deep',(-5.41,0,24.89,18.71,11.43,.27),(-9.88,0,24.11,13.93,9.03,.28))
     crown=body.joint('carapace',0,30,1)
-    for y,w,h,d in [(30,32,6,19),(35,37,7,23),(40,34,6,21),(44,29,6,18),(48,19,4,14),(50,9,2,9)]:
-        crown.box('cream',0,y,2,w,h,d)
-    # Five bound panels arch over the dim shelves, each with an ink wave.
-    for k,a in enumerate([168,134,100,66,32]):
-        p=arc(0,32.8,14.2,a,-8.6)
-        crown.box('cream',*p,9.2,9.4,6.6,rz=a-90,north='wave')
-        q=arc(0,32.8,9.68,a,-12)
-        crown.box('gold',*q,7.1,1.14,1,rz=a-90)
-    for a in [185,151,117,83,49,15]:
-        crown.beam('ochre',arc(0,32.8,9.43,a,-12.16),arc(0,32.8,19.6,a,-12.16),1.24,1.7)
-        crown.box('gold',*arc(0,32.8,19,a,-12.17),2.15,2.4,2.32,rz=a-90)
-    # A true ridged whorl, with an increasing radius and decreasing depth.
-    crown.box('wood',-4.5,33.2,-10.5,20,9.6,4)
+    # Binding ribs radiate from the library's arch. At the far side
+    # the last panel disappears into the raised lip of the whorl.
+    bands(crown,'cream',R(26.74,29.69,16.79,4.19,0,1),
+          R(31.14,37.47,22.41,6.82,0,1),R(37.18,38.11,25.41,7.42,0,1),
+          R(42.73,33.17,22.23,6.51,0,1),R(47.54,25.42,19.54,5.41,0,1),
+          R(50.64,14.94,13.84,3.47,0,1),R(51.66,5.01,5.49,1.21,0,1))
+    for k,a in enumerate([12,46,80,114,148]):
+        cut(crown,'cream',R(42.06,5.83,6.93,.15,0,-9.01),
+            R(51.71,11.54,6.21,.21,0,-8.91),rz=a-90,pivot=(0,32.8,0),north='wave')
+        cut(crown,'gold',R(41.61,5.62,1.39,.17,0,-12.48),
+            R(42.99,6.61,1.67,.23,0,-12.56),rz=a-90,pivot=(0,32.8,0))
+    for a in [-5,29,63,97,131,165]:
+        strip(crown,'ochre',arc(0,32.8,9.43,a,-12.16),arc(0,32.8,19.6,a,-12.16),
+              1.06,1.67,end=(1.22,1.62))
+        p=arc(0,32.8,19,a,-12.17)
+        bevel(crown,'gold',*p,1.65,1.67,1.84,.21,rz=a-90)
+        strip(crown,'gold',p,arc(0,32.8,20,a,1.41),1.16,1.36)
+    bevel(crown,'wood',4.41,33.88,-10.42,20.46,10.98,4.63)
     for tier in range(2):
         for i in range(9):
-            x=-12.47+i*1.78
+            x=13.31-i*1.89
             material=('deep','lapis','wood','ochre','teal')[(3*i+tier)%5]
-            h=2.8+(7*i+tier*2)%6*.27
+            h=2.8+(7*i+tier*2)%6*.25
             crown.box(material,x,29.65+h/2+tier*5,-12.71,1.62,h,1.4)
             crown.box('gold',x,30.42+tier*5,-13.49,1.34,.31,.19)
-        crown.box('ochre',-5.2,29.42+tier*5,-12.35,19.43,.86,3.2)
-    wheel=crown.joint('whorl',10,34.2,-12.8)
-    for i in range(25):
-        a=22.5*i+110
-        point=arc(10,34.2,1.1+i*.356,a,-15.2+i*.1)
-        w=1.77+.111*i
-        wheel.box('cream' if i%4 else 'ochre',*point,w,.62+i*.159,3.93+i*.11,rz=a)
-        if i%3:
-            wheel.box('white',*offset(point,z=-2.1-i*.055),w*.88,.46+i*.14,.53,rz=a)
-    wheel.box('gold',10,34.2,-17.6,2.38,2.38,1,rz=45)
-    # Amber lamps suspended on asymmetrical brackets.
+        bevel(crown,'ochre',5.61,29.42+tier*5,-12.35,19.43,.86,3.2)
+    for j in range(4):
+        bevel(crown,'wood',j*5.31-2.79,34.13,-13.01,.72,10.11,1.53)
+    # Continuous raised nautilus lip. The outer edge fans out of the
+    # shell with no hole between the chambers.
+    wheel=crown.joint('whorl',-11.19,34.2,-12.8)
+    keel(wheel,'cream',(-7.11,-11.19,34.2,17.3,17.9,.31),(-14.2,-11.19,34.2,15.9,15.3,.29))
+    def spiral(i):
+        return arc(-11.19,34.2,.49+i*.398,-161-i*20.51,-16.47+i*.082)
+    for i in range(24):
+        p,q=spiral(i),spiral(i+1)
+        size=1.39+i*.146
+        outer=size+.146
+        strip(wheel,'white' if i%5 else 'gold',p,q,size,1.41+i*.14,
+              end=(outer,1.55+i*.14),lap=.41)
+        strip(wheel,'ochre',offset(p,z=-1.04-i*.069),offset(q,z=-1.11-i*.069),
+              .14+i*.007,.19)
+    # Amber lamp on the library side, a smaller pendant on the whorl.
     for s,n in SIDES:
         x=s*18.17
         lamp=crown.joint('lamp_'+n,x,32.5,-3)
-        lamp.box('ochre',x,29,-3,.84,7,.84).box('lamp',x,24.64,-3,2.51,3.65,2.63)
-        for y in [22.68,26.63]: lamp.box('gold',x,y,-3,3.63,.75,3.52)
-        for dx in (-1,1): lamp.box('ochre',x+dx*1.16,24.68,-4.17,.44,3.69,.52)
-        body.box('deep',s*4.21,24.53,-8.5,6.74,5.56,3.15,rz=s*15)
-        body.box('turquoise',s*4.1,24.39,-10.24,4.26,1.73,.94,rz=s*25)
-        body.box('star',s*4.5,24.53,-10.79,.84,1.34,.22,rz=s*25)
-        body.box('teal',s*4.1,26.42,-10.4,6.74,1.22,1.25,rz=s*24)
-    body.box('ochre',-.64,29,-13.05,5.69,5.69,3.32,rz=45)
-    body.box('gold',-.64,29,-14.98,5.16,5.16,1.01,rz=45)
-    body.box('lapis',-.64,29,-15.6,3.12,3.12,.91,rz=45)
-    body.box('turquoise',-.64,29,-16.17,1.63,2.93,.52)
+        if s>0:
+            bevel(lamp,'ochre',x,32.06,-3,.71,4.67,.71)
+            bevel(lamp,'lamp',x,28.51,-3,2.1,3.05,2.21)
+            for y in (26.93,30.12):bevel(lamp,'gold',x,y,-3,2.71,.63,2.81)
+            for dx in (-1,1):bevel(lamp,'ochre',x+dx*.93,28.39,-4,.29,3.21,.36)
+        else:
+            for i in range(4):bevel(lamp,'ochre',x,31.26-i*1.38,-3,.41,1.68,.38,.16,rz=(-1)**i*13)
+            bevel(lamp,'gold',x,25.17,-3,1.14,2.71,1.31)
+            bevel(lamp,'lapis',x,25.11,-3.68,.67,1.54,.39)
+        for x2 in (7.01,13.01):
+            bevel(crown,'gold',s*x2,26.91,-7.41,.41,3.71,.49)
+            bevel(crown,'lapis',s*x2,24.68,-7.41,.96,1.36,.93)
+        bevel(body,'deep',s*3.91,23.93,-9.43,5.29,4.18,2.41,.24,rz=s*19)
+        strip(body,'turquoise',(s*2.35,23.01,-10.87),(s*5.07,24.64,-10.79),.59,.69,end=(1.22,.81))
+        bevel(body,'star',s*4.11,24.04,-11.29,.53,.68,.27,.18,rz=s*29)
+        strip(body,'deep',(s*1.13,24.11,-10.68),(s*6.39,27.08,-10.14),1.06,1.31,end=(1.48,1.73))
+    for k,(ink,w) in enumerate((('ochre',4.81),('gold',4.18),('lapis',2.73),('turquoise',1.46))):
+        bevel(body,ink,0,29,-13.89-k*.79,w,1.51,w,.17,rx=-90,rz=45)
     for s,n in SIDES:
         for i,curve in enumerate([
-            [(1.7,21,-8),(2.7,14,-10),(6.5,9.5,-14),(5.2,5.7,-15),(1,5,-15.2),(.9,7.3,-15.6)],
+            [(1.7,21,-8),(1.93,13.1,-10),(6.5,9.5,-14),(5.29,4.57,-15),(1,4,-15.2),(.9,6.3,-15.6)],
             [(6,20,-4),(8,15,-5),(14,11,-6),(17,13.4,-7),(16,16,-7.3),(14,15.4,-8)],
-            [(6.3,22,2),(10,16,4),(17,9,7),(24,11,6),(25,15,5),(22,16,4)],
+            [(6.3,22,2),(10,16,4),(19,10,7),(25,11,6),(26.21,15,5),(22.41,16,4)],
             [(7,22,-1),(11,19,-1),(18,18,-3),(22,21,-8),(20,23,-10),(18,21,-11)]]):
-            if s<0 and i==0:
+            if s>0 and i==0:
                 curve=[(1.7,21,-8),(4,13,-11),(10,10,-14),(11.7,6,-14),(9,3.8,-13),(7.7,5.6,-12)]
             curve=[(s*x,y,z) for x,y,z in curve]
             if i==3:
@@ -100,28 +127,53 @@ def tide_scribe():
             for k,(p,q) in enumerate(zip(curve,curve[1:])):
                 width=(4.5,3.71,2.87,2.04,1.42)[k]
                 branch=branch.joint(f'arm_{n}_{i}_{k}',*p)
-                branch.beam(('deep','teal','teal','sea','sea')[k],p,q,width,width,.6)
+                shade=('deep','teal','teal','sea','sea')[k] if i!=2 else 'deep'
+                # Curve every segment through the shared joint tangent.
+                # Only the saddle points are built into a moving segment.
+                a=curve[max(k-1,0)]
+                d=curve[min(k+2,5)]
+                points=[]
+                for f in (0,.5,1):
+                    u=tuple(p0+(q0-p0)*(3*f*f-2*f**3)+(q0-a0)*f*(1-f)**2*.49
+                            -(d0-p0)*f*f*(1-f)*.49 for a0,p0,q0,d0 in zip(a,p,q,d))
+                    points.append((*u,width-.59*f))
+                taper(branch,shade,*points)
+                if k:
+                    bevel(branch,shade,*p,width*.98,width*.93,width*.98,.29)
                 if k and k<4:
-                    mid=tuple((v+w)/2 for v,w in zip(p,q))
-                    branch.box('pad',*offset(mid,z=-.53*width),.55*width,.54*width,.4)
-                    branch.box('deep',*offset(mid,z=-.53*width-.24),.25*width,.24*width,.3)
+                    for u in (.24,.74) if i==0 else (.53,):
+                        mid=tuple(v+(w-v)*u for v,w in zip(p,q))
+                        bevel(branch,'pad',*offset(mid,z=-.46*width),.48*width,.46,.48*width,.28,rx=-90)
+                        bevel(branch,'deep',*offset(mid,z=-.46*width-.27),.22*width,.25,.22*width,.27,rx=-90)
+                if k==4 and i<3:
+                    taper(branch,shade,(*q,.91),(*offset(q,s*.69,-.71,-.34),.67),
+                          (*offset(q,s*1.13,-.36,-.54),.23))
                 if k==2 and i==3:
-                    item=branch.joint('quill' if s<0 else 'scroll',*q)
-                    if s<0:
-                        item.beam('gold',(-20,17.2,-9),(-26.5,30,-9),1.45)
-                        item.beam('ochre',(-19,15,-9),(-20.6,18,-9),.77)
-                        item.box('turquoise',-18.93,14.68,-9,.89,1.16,.95,rz=34)
-                        for f in range(7):
-                            x,y=-24.25-f*1.31,26.5+f*2
-                            w=(2.15,4.15,5.05,4.87,4.15,3.2,1.8)[f]
-                            item.box('white',x,y,-9,w,3.15,1.51,rz=12)
-                        item.beam('cream',(-24.3,26,-9.93),(-32,38,-9.93),.76,.52)
+                    item=branch.joint('quill' if s>0 else 'scroll',*q)
+                    if s>0:
+                        bands(item,'white',R(24.08,1.11,.86,.17,23.83,-8.69),
+                              R(29.47,6.96,1.52,.25,25.32,-8.71),
+                              R(35.84,5.99,1.39,.19,28.16,-8.49),
+                              R(41.86,.33,.54,.11,30.23,-8.39))
+                        strip(item,'gold',(18.91,15.12,-9),(25.51,28.01,-9),.85,1.01,end=(1.19,1.13))
+                        strip(item,'ochre',(19,15,-9),(20.6,18,-9),.41,.46,end=(1.31,1.26))
+                        bevel(item,'turquoise',18.93,14.68,-9,.61,.71,.69,.26,rz=-34)
+                        for f in range(8):
+                            x,y=23.51+f*.87,24.17+f*2.11
+                            w=(2.41,3.17,3.71,4.01,3.72,3.1,2.41,1.37)[f]
+                            for side in (-1,1):
+                                strip(item,'white',(x,y,-9),(x+w*side+.41,y+2.97+(.17*f),-8.76),
+                                      1.79,1.07,end=(.34,.49))
+                        strip(item,'cream',(22.91,23.11,-9.51),(30.35,42.31,-9.64),
+                              .67,.54,end=(.14,.21))
                     else:
-                        item.box('cream',21.5,14.3,-9,11,12.9,1.23,rz=-10,north='treaty')
-                        for y,x in [(7.9,20.4),(20.7,22.6)]:
-                            item.box('cream',x,y,-9,13,2.16,2.7,rz=-10)
+                        bevel(item,'cream',-21.5,14.3,-9,10.7,13,.93,.18,rz=10,north='treaty')
+                        for y,x in [(7.9,-20.4),(20.7,-22.6)]:
+                            bevel(item,'cream',x,y,-9,12.27,2.31,2.42,.27,rz=10)
                             for side in [-1,1]:
-                                item.box('gold',x+side*6.3,y-side*1.1,-9,1.61,3.13,3.12,rz=-10)
+                                bevel(item,'gold',x+side*5.89,y+side*1.05,-9,1.41,3.13,3.12,.23,rz=10)
+                        taper(item,'ochre',(-28.51,19.81,-9,.42),(-28.71,15.39,-9,.39),(-28.46,12.17,-9,.31))
+                        bevel(item,'gold',-28.46,11.34,-9,.97,2.09,.94)
     for name,duration,speed in [('idle',3.73,1),('walk',1.64,1.41)]:
         c=r.clip(name,duration,True)
         c.sway(body,(0,1.18*speed,0),move=True)
@@ -149,10 +201,10 @@ def tide_scribe():
         c.attack(body,(0,lift,2),(0,-.35*lift,-3),(0,-.76,0),move=True)
         c.attack(crown,(-11,2,-roll),(16,0,roll*.67))
         c.attack(wheel,(0,0,-17),(0,0,43))
-        c.attack('quill',(0,-16,-pen*.7),(42,31,pen),(27,4,5))
-        c.attack('scroll',(-13,7,scroll*.4),(33,-35,-scroll*.5))
+        c.attack('quill',(0,16,pen*.7),(42,-31,-pen),(27,-4,-5))
+        c.attack('scroll',(-13,-7,-scroll*.4),(33,35,scroll*.5))
         for s,n in SIDES:
-            liftArm=scroll if s>0 else pen
+            liftArm=scroll if s<0 else pen
             c.attack('lamp_'+n,(17,-5,s*12),(-24,9,s*19))
             for i in range(4):
                 k=liftArm if i==3 else 12+i*6

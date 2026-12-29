@@ -1,6 +1,8 @@
 """A barrow deer with charcoal limbs, ivory death mask and a hovering
 coal sun. Flexion at shoulder, carpus, hock and hoof is kept separate."""
 from math import cos, sin, radians
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, arc, offset
 
 
@@ -10,8 +12,8 @@ def ashen_stag():
         'ash':'20141c 35242c 493638 644542 785853',
         'smoke':'221425 322538 443849 665467 917377',
         'bark':'1d111c 31121a 4f2122 752f26 9f4231',
-        'ivory':'614135 885442 b17f60 d1a277 f4d399',
-        'bone':'774036 9b6650 c2906f f1c598 fff0c7',
+        'ivory':'704a3f 8d615c c39283 d6b59c f6e3cb',
+        'bone':'7b524d a27569 d2b5a9 f1d2b4 fff5e5',
         'iron':'311f24 472e33 664449 855851 a5795e',
         'blood':'4b030e 870715 b51816 db2719 f74621',
         'coal':'950612 d51917 ff4721',
@@ -26,49 +28,66 @@ def ashen_stag():
         if (x+y//3)%5<1: return 'ash',1
     r.texture('split',16,13,fracture)
     back=r.joint('back',0,29,2)
-    back.box('pitch',0,30,1,13.2,12,31.6,rx=-3)
-    back.box('ash',0,31,-9.04,15.04,14.9,15.12,rx=11,east='split',west='split')
-    back.box('bark',0,27,-12.4,11.6,11,9.6,rx=16,north='split')
-    back.box('ash',0,29.45,14.6,14.53,14,13,rx=-9,east='split',west='split')
+    # The narrow space under the flank and the high croup are visible
+    # from both directions. Each rib has real air behind its outer arc.
+    keel(back,('ash','pitch','pitch','bark','ash'),
+         (20.91,0,29.51,7.03,7.71,.24),(15.71,0,29.87,12.61,12.73,.29),
+         (7.74,0,30.41,8.63,9.49,.26),(-2.71,0,30.27,8.96,10.66,.23),
+         (-10.81,0,29.78,12.07,15.88,.27),(-16.47,0,28.39,8.61,13.63,.31))
     for k in range(7):
-        back.box('pitch',0,37.62-.41*k,-10.34+4.21*k,5.8,4.48,6.63,rx=36)
-        back.box('coal',0,38.17-.41*k,-10.26+4.21*k,6.07,1.11,4.98,rx=36)
+        z=-10.34+4.21*k
+        y=37.62-.37*k
+        strip(back,'pitch',(0,y-3.31,z-1.17),(0,y+1.17,z+2.46),5.01,4.52,end=(1.41,.69))
+        strip(back,'coal',(0,y-.47,z-.68),(0,y+.89,z+2.46),1.11,1.31,end=(.51,.29))
     neck=back.joint('withers',0,32,-11)
-    neck.beam('pitch',(0,32,-11.6),(0,46.6,-19.33),11.73,10.94)
-    neck.beam('bark',(0,31,-15.52),(0,45,-20.72),9.21,9,north='split')
-    neck.beam('coal',(0,32.71,-21.07),(0,41.88,-23.41),1.64,1.34)
+    bands(neck,('ash','bark','pitch'),R(25.81,10.38,11.51,3.21,0,-13.77),
+          R(33.23,11.01,11.86,3.34,0,-14.62),R(39.78,7.03,8.42,2.08,0,-17.67),
+          R(46.81,6.18,7.69,1.97,0,-19.31))
+    taper(neck,('coal','fire','coal'),(0,28.79,-19.07,2.06,1.02),
+          (0,33.11,-20.27,1.46,.91),(0,36.04,-20.79,.86,.76),(0,42.21,-22.31,.19,.31))
     for i in range(5):
-        neck.box('ash',0,46-i*2.67,-14+i*1.71,7.86,4.19,9.62,rx=-32)
-        neck.box('fire',0,47-i*2.67,-12.72+i*1.71,6.72,1.42,9.16,rx=-32)
+        z=-16.71+1.37*i
+        y=44.26-i*2.47
+        taper(neck,'ash',(0,y,z,4.83,4.01),(0,y-2.13,z+5.01,3.84,3.53),
+              (0,y-3.21,z+8.43+i*.76,.37,.63))
     mask=neck.joint('mask',0,45.76,-20)
-    mask.box('ivory',0,46.15,-22.88,10.97,10.24,10,rx=-21)
-    mask.box('bone',0,48.65,-25.62,9.21,6.8,6.64,rx=-25)
-    mask.box('bone',0,43.74,-28.51,7.74,6.47,9.71,rx=-26)
-    mask.box('ivory',0,41.56,-33,5.53,5.4,5.75,rx=-26)
-    mask.box('pitch',0,40.87,-35.31,4.31,3.4,1.39,rx=-26)
+    # Hollow orbital plate, a long sloped bridge and two open nostrils.
+    keel(mask,('ash','ivory','bone','ivory'),
+         (-17.46,0,46.72,6.63,7.74,.31),(-22.23,0,46.33,9.71,8.64,.31),
+         (-27.64,0,45.17,6.64,6.31,.27),(-31.61,0,42.87,4.16,4.37,.23),
+         (-35.46,0,39.91,2.93,3.37,.31))
+    taper(mask,'bone',(0,50.27,-20.87,2.71,1.39),(0,49.31,-25.93,2.19,1.17),
+          (0,45.17,-31.47,1.21,.81),(0,41.46,-35.38,.46,.37))
     jaw=mask.joint('jaw',0,42,-25)
-    jaw.box('pitch',0,39.35,-30,5.61,2.37,9.61,rx=-21)
-    jaw.box('ivory',0,38.45,-30.33,4.68,1.04,8.83,rx=-21)
+    keel(jaw,('pitch','ivory'),(-22.94,0,42.43,5.66,3.03,.29),
+         (-29.18,0,40.47,4.23,2.21,.27),(-34.61,0,38.37,2.29,.98,.21))
     for s,n in SIDES:
-        mask.box('pitch',s*4.46,45.41,-27.2,4.28,4.24,4.49,rx=-18,rz=s*23)
-        mask.box('eye',s*4.41,45.38,-29.51,1.84,1.41,1.08,rz=s*23)
-        mask.box('bone',s*4.35,47.71,-27.74,6.82,1.97,4.67,rx=-16,rz=s*24)
-        mask.box('ivory',s*5.14,43.75,-27.56,1.85,1.67,5.18,rx=-18,rz=12*s)
-        mask.box('pitch',s*1.86,41.94,-34.81,1.16,1.78,2,rz=-s*21)
-        mask.beam('ash',(s*4.63,48,-21),(s*12,50.7,-15),3.23,4.26)
-        mask.beam('blood',(s*5.1,48.32,-22),(s*10,49.65,-17),1.39,2.72)
+        strip(mask,'pitch',(s*4.39,46.59,-23.41),(s*2.96,44.94,-29.41),
+              3.11,2.89,end=(1.09,1.46))
+        strip(mask,'eye',(s*3.31,45.14,-28.91),(s*4.93,46.19,-26.66),.83,.96,end=(.51,.63))
+        taper(mask,'bone',(s*1.19,46.19,-30.06,.87,1.28),(s*4.61,47.23,-26.46,1.41,1.66),
+              (s*5.33,48.56,-21.96,.31,.83))
+        taper(mask,'ivory',(s*4.61,46.08,-22.11,1.03),(s*4.86,44.73,-25.17,1.14),
+              (s*2.71,43.39,-29.73,.64))
+        bevel(mask,'pitch',s*.77,39.81,-35.11,.89,1.59,1.31,.23,rx=-17,rz=-s*11)
+        strip(mask,'ash',(s*3.81,47.81,-21),(s*11.61,50.61,-15.34),3.13,3.71,end=(.16,.33))
+        strip(mask,'blood',(s*5.11,48.74,-21.43),(s*10.13,50.29,-16.93),1.38,2.21,end=(.16,.29))
         for i in range(3):
-            mask.box('bone',s*2.91,40.77-i*.56,-29.4-i*1.34,.89,2.16,1.11,rx=-19)
+            strip(mask,'bone',(s*(2.14-i*.21),41.91-i*.62,-29.38-i*1.37),
+                  (s*(2.03-i*.19),40.53-i*.66,-29.17-i*1.41),.81,.99,end=(.31,.47))
         # Charred trees sprouting from either side of the split crown.
         antler=mask.joint('antler_'+n,s*3.4,49.89,-22)
         def fork(points,w):
             pts=[(s*x,y,z) for x,y,z in points]
             for k,(p,q) in enumerate(zip(pts,pts[1:])):
-                size=w*(1-.49*k/len(points))
-                antler.beam('bark' if k<len(pts)-2 else 'blood',p,q,size)
-                antler.beam('coal',offset(p,z=-size*.51),offset(q,z=-size*.51),size*.29,.5)
-                antler.box('ash',*p,size*1.18,size*.86,size*1.02,rz=-s*21)
-            antler.box('fire',*pts[-1],w*.42,w*.91,w*.56,rz=-s*21)
+                size=w*(1-.54*k/len(points))
+                end=.36 if k==len(pts)-2 else size*.86
+                strip(antler,'bark' if k<len(pts)-2 else 'blood',p,q,size,size,end=(end,end),lap=.36)
+                strip(antler,'coal',offset(p,z=-size*.46),offset(q,z=-end*.44),
+                      size*.21,.47,end=(end*.21,.26))
+                bevel(antler,'ash',*p,size*1.04,size*.91,size*1.06,.24,rz=-s*21)
+            strip(antler,'fire',offset(pts[-1],y=-.31),offset(pts[-1],x=s*.33,y=w*.71),
+                  w*.44,w*.46,end=(.11,.14))
         fork([(3,49,-22),(9,54,-20),(17,55.7,-18),(25,55,-14),(31,59,-10),(32,64,-9)],3.61)
         fork([(10,54.6,-20),(11,60,-18),(15,64,-16),(14,68,-14),(18,71,-11)],2.38)
         fork([(15,64,-16),(20,65,-14),(22,68,-11)],1.46)
@@ -76,50 +95,84 @@ def ashen_stag():
         fork([(24,60,-18),(28,62,-15),(30,68,-15)],1.53)
         fork([(25,55,-15),(30,53,-14),(35,56,-12),(37,60,-10)],2.12)
         fork([(31,59,-10),(34,63,-10),(38,65,-9)],1.43)
-        # Negative space between the ribs shows the hot interior.
+        # A few finer aerial roots pierce the smoke above the crown.
+        fork([(17,55.7,-18),(18.34,59.13,-20),(17.81,61.41,-20.11)],1.34)
+        fork([(24,55.3,-14),(27.21,57.06,-16.46),(28.61,59.41,-17.01)],1.43)
+        fork([(32,64,-9),(31.1,66.73,-8.49),(32.44,69.18,-8.91)],1.21)
         for j in range(5):
             z=-4.56+2.57*j
-            rib=[(s*4.89,36.66-j*.21,z),(s*7.2,33.38,z-.6),
-                 (s*7.84,27.76+j*.34,z+.21),(s*5.33,24.51+j*.35,z+1.58)]
-            back.path('ivory' if j%2 else 'bone',rib,1.34,1.28)
-            back.box('coal',s*6.79,29.23,z+.96,.88,7,.58,rx=12)
-        for i in range(5):
-            neck.box('ash',s*(5.46+i*.31),41.47-i*3.11,-18.66+i*1.28,2.74,8.38,7.87,rx=-31,rz=s*12)
-            neck.box('fire' if i%2 else 'coal',s*(6.7+i*.21),41.23-i*3.11,-18.83+i*1.28,
-                     .77,4.54,6.61,rx=-31,rz=s*12)
+            taper(back,'ivory' if j%2 else 'bone',
+                  (s*3.41,36.66-j*.29,z,1.29,1.29),(s*6.22,33.38,z-.6,1.48,1.51),
+                  (s*6.79,29.76+j*.24,z-.27,1.51,1.31),(s*6.11,26.81+j*.44,z+.21,1.24,1.36),
+                  (s*3.26,24.71+j*.61,z+1.23,.84,.83))
+            strip(back,'coal',(s*4.79,28.27,z+.96),(s*4.51,31.17,z+.39),.48,.44,end=(.19,.27))
+        # Ragged carbon plates and the hot seams underneath turn with
+        # the neck. A comb trails backwards rather than a square collar.
+        for i in range(6):
+            x=s*(3.43+i*.46)
+            y=44.33-i*2.61
+            z=-20.93+i*1.06
+            taper(neck,'ash' if i%2 else 'pitch',(x,y,z,2.23,3.04),
+                  (x+s*.37,y-3.21,z+2.04,2.64,3.37),(x+s*.81,y-6.48,z+2.61,.36,.74))
+            strip(neck,'fire' if i%2 else 'coal',(x+s*1.21,y-.86,z),
+                  (x+s*1.27,y-3.86,z+2.46),.46,.71,end=(.21,.43))
+        for i in range(4):
+            x=s*(2.11+.56*i)
+            y=40.67-i*3.17
+            z=-21.78+i*.57
+            taper(neck,'pitch' if i%2 else 'ash',(x,y,z,2.81,2.34),
+                  (x+s*.41,y-4.31,z-.39,2.23,2.01),(x+s*.89,y-8.61,z+1.39,.47,.59))
+            strip(neck,'coal',(x-s*.87,y-1.41,z-.91),(x-s*.37,y-4.47,z-1.54),.41,.62,end=(.11,.21))
+        for i in range(3):
+            y=43.73-i*2.53
+            z=-15.81+i*2.14
+            taper(neck,'smoke',(s*2.04,y,z,1.67,2.03),(s*4.31,y-.83,z+7.51,1.74,1.53),
+                  (s*4.11,y-.66,z+12.11,1.29,1.33),(s*5.23,y+.73,z+14.61,.29,.41))
         for f,z in enumerate([-11.4,14.11]):
             # Each hoof follows a folded pastern. The rear hock hinges toward the tail.
             prefix=n+str(f)
             shoulder=r.joint('limb_'+prefix,s*6,31,z)
             knee=(s*6.1,16.1,z+(3.34 if f else 1.15))
             wrist=(s*6.1,6.2,z+(-.52 if f else -.27))
-            shoulder.box('ash',s*6,26,z,6.21,11.7,7.75,rx=-16 if f else 14,east='split',west='split')
-            shoulder.beam('pitch',(s*6,29,z),knee,4.42,5.25)
-            shoulder.box('blood',s*6,20,z+1.45,5.26,1.11,5.69)
-            shoulder.box('iron',*knee,4.67,4.45,4.92,rx=-34 if f else 23)
+            bands(shoulder,('ash','pitch','ash'),
+                  R(15.63,2.51,3.01,.71,knee[0],knee[2]),
+                  R(21.44,3.39,4.67,1.06,s*6,z+(-2.31 if f else .21)),
+                  R(28.46,5.24,8.63,1.51,s*5.51,z+(-1.31 if f else -.53)),
+                  R(34.27,3.33,4.61,.93,s*5.24,z+.41),east='split',west='split')
+            bevel(shoulder,'iron',*knee,3.03,3.16,3.41,.26,rx=-29 if f else 22)
+            strip(shoulder,'coal',offset(knee,x=s*1.44,y=.23),offset(knee,x=s*1.54,y=1.67,z=-.73),
+                  .44,.62,end=(.27,.29))
             shin=shoulder.joint('hock_'+prefix,*knee)
-            shin.beam('ash',knee,wrist,2.69,3.31)
-            shin.beam('coal',offset(knee,x=s*1.34),offset(wrist,x=s*1.34),.63)
+            strip(shin,'ash',knee,wrist,1.97,2.37,end=(1.31,1.49))
+            strip(shin,'coal',offset(knee,x=s*.94),offset(wrist,x=s*.67),.29,.41,end=(.13,.23))
             hoof=shin.joint('hoof_'+prefix,*wrist)
-            hoof.box('bark',s*6,6.12,z,3.29,3.56,3.41)
-            hoof.box('coal',s*6,5.47,z,3.33,.72,3.5)
-            for t in [-1,1]:
-                hoof.box('pitch',s*6+t*1.12,2.55,z-.92,2.14,4.8,5.43,rx=11,rz=t*3)
-                hoof.box('ash',s*6+t*1.12,.71,z-1.3,2.28,1.41,5.75)
+            bevel(hoof,'iron',*wrist,2.27,2.36,2.78,.27)
+            strip(hoof,'pitch',wrist,(s*6,3.04,z-.96),1.29,1.61,end=(2.07,2.34))
+            for t in (-1,1):
+                x=s*6+t*.69
+                bands(hoof,('coal','pitch'),R(.01,1.41,4.13,.31,x,z-1.34),
+                      R(.49,1.43,3.99,.31,x,z-1.27),R(3.11,1.17,2.61,.31,x,z-.4))
 
     eclipse=mask.joint('eclipse',0,62,-16)
-    eclipse.box('pitch',0,62,-16,9.23,9.23,2.13)
-    eclipse.box('pitch',0,62,-16.1,9.05,9.05,2.33,rz=45)
-    eclipse.hoop('sun',0,62,-17.2,6.03,1.07,1.33,16)
-    eclipse.hoop('blood',0,62,-15.77,6.61,1.13,1.21,17)
-    eclipse.box('smoke',-4.22,59.2,-18.59,9.4,1.39,1.12)
-    eclipse.box('smoke',5.24,64.15,-18.41,7.31,.83,1.17)
+    bevel(eclipse,'pitch',0,62,-16,9.53,2.41,9.53,.29,rx=-90)
+    eclipse.hoop('sun',0,62,-17.2,4.91,.66,.84,16)
+    eclipse.hoop('blood',0,62,-15.77,5.31,.77,1.01,17)
+    for s in (-1,1):
+        taper(eclipse,'smoke',(s*1.84,62.04+s*1.53,-18.11,.51),
+              (s*6.17,62.31+s*1.61,-18.47,.91),(s*9.13,62.04+s*1.81,-18.24,.19))
     tail=back.joint('tail',0,33,18)
-    for k in range(4):
-        x=(-4.41+k*2.94)
-        tail.beam('ash',(x,34.3,17),(x,27-k,28.2+k),3.66,5.41)
-        tail.beam('coal',(x,33.7,19),(x,29-k,29+k),1.24,3.58)
-        tail.beam('pitch',(x,28.4-k,27.2+k),(x,21-k*1.64,32.4+k),2.62,3.37)
+    for k in range(5):
+        x=-3.69+k*1.81
+        taper(tail,('ash','pitch','smoke','smoke'),
+              (x,33.71,17.33,3.31,3.54),(x+.61,31.22-k,23.71+k,3.64,3.41),
+              (x+.71,26.37-k*.67,30.21+k,2.71,2.67),(x-.63,25.37-k*1.31,34.11+k,1.49,1.76),
+              (x+.33,27.71-k*2.04,37.18+k,.29,.48))
+        strip(tail,'coal',(x,35.71,19.27),(x+.59,32.63-k,25.32+k),.47,.71,end=(.19,.33))
+    for k in range(3):
+        x=(-1)**k*2.61
+        taper(back,'smoke',(x,36,1.31+k*7.29,1.21,1.31),
+              (x+.67,38.61+k*.67,8.43+k*7.29,2.09,1.61),(x-1.21,38.97+k*.67,12.91+k*7.29,1.31,1.84),
+              (x-.21,41.06+k*.67,15.47+k*7.29,.19,.36))
     for key,duration,walk in [('idle',3.69,False),('walk',1.43,True)]:
         c=r.clip(key,duration,True)
         c.sway(back,(2.56 if walk else .94,1,1.22),.16)

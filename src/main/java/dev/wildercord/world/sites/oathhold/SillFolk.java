@@ -114,8 +114,9 @@ public record SillFolk(int id,String name,OpenHouses shop,int seat,Job job,Plann
         if(q>len-16)return 1-(len-q)*(len-q)/(32*(len-16));
         return (q-8)/(len-16);
     }
+    public int workPeriod(){return 52+id%6*4;}
     public double workTime(double t){
-        return (t+id*21)*2*PI/(52+id%6*4);
+        return (t+id*21)*2*PI/workPeriod();
     }
     public double attention(double t){
         double q=phase(t),full=trip()*2;

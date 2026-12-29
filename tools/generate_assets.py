@@ -1330,6 +1330,8 @@ def write_lang(runes):
     lang.update(yard_sounds.captions())
     import rune_sounds
     lang.update(rune_sounds.captions())
+    import house_sounds
+    lang.update(house_sounds.captions())
     write_json(ASSETS / "lang/en_us.json", lang)
 
 

@@ -26,7 +26,7 @@ def archivist():
         def cover(x,y,sign=s):
             # Inlaid maze with a scroll at each turn, terminating at
             # the two small clasps on the fore-edge.
-            if sign<0:x=31-x
+            if sign>0:x=31-x
             if y in (0,44) or x in (0,31):return 'binding',1
             if y in (1,43) or x in (1,30):return 'blue',4 if y<2 else 2
             v=min(y,44-y)
@@ -51,7 +51,7 @@ def archivist():
             return 'print',1
         if y in (3,5) and x in (20,21,6,7,9):return 'print',2
         return 'paper',1 if y>7 else 2+(x+y*3)%19//17
-    r.texture('script',30,10,script)
+    r.texture('script',10,22,lambda x,y:script(29-y*29//21,x))
     def iris(x,y):
         # A round pupil behind curled covers. Keep a dark lid over the
         # upper part of the iris, so idle gaze changes remain legible.
@@ -136,8 +136,8 @@ def archivist():
             start=(.91,3.69,5.46,7.6,8.1,8.63,7.54)[i]
             # Rolled leaves and crenellated ends. A back sheet peeks
             # from the gap between two moving illuminated leaves.
-            end=(11.6,21.49,24.78,28.24,28.75,25.94,21.41)[i]
-            ey=(32.86,37.32,32.42,27.79,23.14,18.96,14.26)[i]
+            end=(10.6,19.69,22.74,25.44,25.95,23.54,19.11)[i]
+            ey=(33.36,39.53,33.43,27.79,23.14,18.96,14.26)[i]
             h=(3.31,7.04,6.24,5.61,5.2,4.16,3.52)[i]
             start_y=19.65+(3-i)*2.64
             bend=(start+end)*.5

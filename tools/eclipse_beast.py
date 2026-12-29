@@ -112,8 +112,8 @@ def nyxara():
                                   y0+t*(y1-y0),first)
                 return draw
             f=joint.name+str(i)
-            r.texture(f,w,h,surface(s))
-            r.texture(f+'b',w,h,surface(-s))
+            r.texture(f,w,h,surface(-s))
+            r.texture(f+'b',w,h,surface(s))
             def section(y,x1,x2,z):
                 width=x2-x1
                 depth=.53+min(.58,width*.041)

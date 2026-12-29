@@ -1,5 +1,7 @@
 package dev.wildercord.aura.world;
 
+import static dev.wildercord.content.WildercordSounds.house;
+
 import dev.wildercord.aura.world.SectDay.Plan;
 import dev.wildercord.aura.world.SectPantry.Dish;
 import net.minecraft.core.BlockPos;
@@ -104,13 +106,13 @@ final class SectHearth {
             }else{
                 stage=1;
                 missing=false;
-                noise(level,cook.local(66,-21),SoundEvents.BARREL_OPEN,.36F);
+                noise(level,cook.local(66,-21),house("unlatch",SoundEvents.BARREL_OPEN),.36F);
             }
             cook.reconsider();
         }else if(task==BOARD){
             ticks++;
             if(ticks%15==6){
-                noise(level,cook.blockPosition(),SoundEvents.WOOD_HIT,.42F);
+                noise(level,cook.blockPosition(),house("chop",SoundEvents.WOOD_HIT),.42F);
                 var board=cook.local(66,-16);
                 level.sendParticles(ParticleTypes.COMPOSTER,board.getX()+.5,board.getY()+1.05,
                     board.getZ()+.5,2,.23,.05,.23,.012);
@@ -127,7 +129,7 @@ final class SectHearth {
             missing=false;
             ticks++;
             if(ticks%7==0)steam(level,range,2,3);
-            if(ticks%36==4)noise(level,range,SoundEvents.BUBBLE_COLUMN_BUBBLE_POP,.46F);
+            if(ticks%36==4)noise(level,range,house("stir",SoundEvents.BUBBLE_COLUMN_BUBBLE_POP),.46F);
             if(ticks>=154)advance(cook,3);
         }else if(task==BELL && ++ticks>=76){
             SectPantry.of(level).finish(address,batch);
@@ -135,7 +137,7 @@ final class SectHearth {
             shift=Math.floorDiv(time,24000);
             cook.life().brighten(now);
             steam(level,cook.local(66,-9),1.15,6);
-            noise(level,cook.blockPosition(),SoundEvents.NOTE_BLOCK_BELL.value(),.41F);
+            noise(level,cook.blockPosition(),house("chit",SoundEvents.NOTE_BLOCK_BELL.value()),.41F);
             advance(cook,0);
         }
     }

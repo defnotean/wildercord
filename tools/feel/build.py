@@ -109,6 +109,8 @@ def merged():
     yard_sounds.add_sounds(events, kit)
     import rune_sounds
     rune_sounds.add_sounds(events, kit)
+    import house_sounds
+    house_sounds.add_sounds(events, kit)
     return json.dumps(events, indent=2) + "\n", json.dumps({"events": kit}, indent=2, sort_keys=True) + "\n"
 
 
@@ -153,6 +155,8 @@ def check():
         yard_sounds.check()
         import rune_sounds
         rune_sounds.check()
+        import house_sounds
+        house_sounds.check()
     except (OSError, ValueError, KeyError) as exc:
         problems.append(str(exc))
     for p in problems:

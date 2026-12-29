@@ -26,13 +26,13 @@ def thalassor():
     # across the joints when the ray flattens at the top of a stroke.
     def wave(a,b):
         # Cream current with a single in-curling crest.
-        lines=[(0,11),(4,10),(6,7),(10,7),(10,4),(17,4),(17,11),
-               (13,11),(13,8),(15,8)]
+        lines=[(0,10),(4,10),(6,8),(9,8),(9,4),(18,4),(18,13),
+               (12,13),(12,8),(15,8),(15,10)]
         if (a*13+b*29)%53==0:return 'reef',3
         for (x,y),(u,v) in zip(lines,lines[1:]):
             if min(x,u)-.38<=a<=max(x,u)+.38 and min(y,v)-.51<=b<=max(y,v)+.51:
                 if abs((a-x)*(v-y)-(b-y)*(u-x))<.74*(abs(v-y)+abs(u-x)):
-                    return 'reef',4 if b<9 else 3
+                    return 'reef',4 if b<12 else 3
         if (abs(a-24)+abs(b-5)<=1.6 or abs(a-6)+abs(b-13)<=1.7
                 or a>23 and abs(b-11+(a-23)*.4)<.75):
             return 'foam',3
@@ -41,8 +41,8 @@ def thalassor():
         return 'ocean',1 if (a+b)%8<4 else 2
     def currents(side,k,u,v,across=24):
         def pattern(x,y):
-            b=(x if side>0 else across-1-x)*16/across
-            return wave((u+(v-u)*(1-y/24)-12)*.93,b)
+            b=(across-1-x if side>0 else x)*16/across
+            return wave((u+(v-u)*(1-y/24)-12)*1.11,b)
         name=f'mark_{side}_{k}'
         r.texture(name,across,25,pattern)
         return name

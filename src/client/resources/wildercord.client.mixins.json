@@ -23,6 +23,7 @@
 		"BossHealthOverlayAccessor",
 		"ChatLinesAccessor",
 		"SubtitleOverlayMixin",
+		"SoundEngineMixin",
 		"ServerStatusPingerMixin",
 		"QuadParticleRenderStateMixin",
 		"MouseHandlerMixin",

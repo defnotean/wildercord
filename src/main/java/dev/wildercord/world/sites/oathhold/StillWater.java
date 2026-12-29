@@ -1,5 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
+import static dev.wildercord.content.WildercordSounds.house;
+
 import dev.wildercord.Wildercord;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.FolkTalk.Choice;
@@ -245,18 +247,18 @@ final class StillWater {
         }
         long code=a.line();
         int t=(int)(now-QuayAngler.start(code)),fish=QuayAngler.fish(code);
-        if(t==QuayAngler.THROW)level.playSound(null,a.blockPosition(),SoundEvents.FISHING_BOBBER_THROW,SoundSource.NEUTRAL,.42F,1.01F);
+        if(t==QuayAngler.THROW)level.playSound(null,a.blockPosition(),house("line",SoundEvents.FISHING_BOBBER_THROW),SoundSource.NEUTRAL,.42F,1.01F);
         if(t==QuayAngler.WET || t==QuayAngler.BITE && fish!=0){
             level.sendParticles(ParticleTypes.SPLASH,water.getX()+.5,water.getY()+1.,water.getZ()+.5,
                 t==QuayAngler.WET?6:16,.216,.08,.262,.074);
-            level.playSound(null,water,SoundEvents.FISHING_BOBBER_SPLASH,SoundSource.NEUTRAL,.39F,1.105F);
+            level.playSound(null,water,house(t==QuayAngler.WET?"float":"catch",SoundEvents.FISHING_BOBBER_SPLASH),SoundSource.NEUTRAL,.39F,1.105F);
         }
         if(t==QuayAngler.BITE-29 && fish!=0 && !e.mark(THROWN) && close(a,p,6) && !Utterance.speaking(a)){
             say(a,p,"bite");e=remember(a,e.note(THROWN));
         }
         if(t>=QuayAngler.LAND && e.next()<=QuayAngler.start(code)){
             if(fish!=0){
-                level.playSound(null,a.blockPosition(),SoundEvents.FISHING_BOBBER_RETRIEVE,SoundSource.NEUTRAL,.51F,1.157F);
+                level.playSound(null,a.blockPosition(),house("drop",SoundEvents.FISHING_BOBBER_RETRIEVE),SoundSource.NEUTRAL,.51F,1.157F);
                 Life.remember(a,p,Event.CATCH,fish==1?"cod":"salmon");
             }else if(close(a,p,6)){
                 note(a,p,Event.LOST_FISH,"loose_line");

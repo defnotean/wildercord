@@ -1,5 +1,7 @@
 package dev.wildercord.aura.world;
 
+import static dev.wildercord.content.WildercordSounds.house;
+
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -184,7 +186,7 @@ public final class SectGather {
             boolean stored=kitchen.bring(m.address(),task.supply,task.amount);
             if(!stored)m.life().feed(3,level.getGameTime());
             if(task==HARVEST && greens)kitchen.bring(m.address(),SectPantry.Supply.GREENS,1);
-            noise(level,m.blockPosition(),plan==BASIN?SoundEvents.BUCKET_EMPTY:SoundEvents.BARREL_CLOSE,.4F);
+            noise(level,m.blockPosition(),plan==BASIN?house("pour",SoundEvents.BUCKET_EMPTY):house("latch",SoundEvents.BARREL_CLOSE),.4F);
             m.life().brighten(level.getGameTime());
             m.life().improve(35,level.getGameTime());
             m.updateFitness();
@@ -241,7 +243,7 @@ public final class SectGather {
         }
         if(work<139 || !PondLine.close(m.distanceToSqr(quarry),gap))return;
         splash(level,quarry.blockPosition().atY(water.getY()),14);
-        noise(level,water,SoundEvents.FISHING_BOBBER_RETRIEVE,.6F);
+        noise(level,water,house("catch",SoundEvents.FISHING_BOBBER_RETRIEVE),.6F);
         if(catchOne(level,m,true))loaded(m);
     }
 
@@ -270,7 +272,7 @@ public final class SectGather {
         if(!level.getFluidState(basin).is(FluidTags.WATER) || !level.getFluidState(basin).isSource())return;
         if(++work%13==0)splash(level,basin,3);
         if(work>=96){
-            noise(level,basin,SoundEvents.BUCKET_FILL,.56F);
+            noise(level,basin,house("pour",SoundEvents.BUCKET_FILL),.56F);
             splash(level,basin,12);
             loaded(m);
         }
@@ -310,7 +312,7 @@ public final class SectGather {
             level.setBlock(p,(carrot?Blocks.CARROTS:Blocks.WHEAT).defaultBlockState(),3);
             level.sendParticles(ParticleTypes.COMPOSTER,p.getX()+.5,p.getY()+.5,p.getZ()+.5,6,.24,.2,.24,.024);
         }
-        noise(level,m.blockPosition(),SoundEvents.CROP_BREAK,.4F);
+        noise(level,m.blockPosition(),house("leaf",SoundEvents.CROP_BREAK),.4F);
         greens=carrot;
         row=carrot?null:ripe(level,m,true);
         loaded(m);

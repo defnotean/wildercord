@@ -1,5 +1,7 @@
 """The Gravekeeper, an empty stone coffin bearing a pair of loose doors.
 A chained censer balances the iron digging blade in the opposite hand."""
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, arc, offset
 
 
@@ -27,24 +29,29 @@ def gravekeeper():
         if y%7==4 and x==4: return 'porphyry',2
     r.texture('door',10,32,stone)
     trunk=r.joint('coffin',0,25,0)
-    trunk.box('slate',0,28,2,22,34,13)
-    trunk.box('pit',0,29,-4.52,18,32,4.35)
-    trunk.box('iron',0,28,9,14,30,3.87)
-    trunk.box('brass',0,30,11.3,1.48,26,.84)
-    trunk.box('brass',0,35,11.3,13,1.31,.84)
+    bands(trunk,'slate',R(9.14,11.01,9.37,1.71,0,2.1),R(25.39,20.71,13.61,2.47,0,2),
+          R(41.43,22.83,13.89,2.61,0,2),R(49.68,5.19,11.42,1.64,0,1.61))
+    cut(trunk,'pit',R(14.73,10.71,4.39,.67,0,-4.52),R(44.39,19.52,4.35,.69,0,-4.52))
+    bevel(trunk,'iron',0,28,8.61,13.14,29.93,3.79)
+    bevel(trunk,'brass',0,30,10.63,1.11,25.1,.64)
+    bevel(trunk,'brass',0,35,10.63,12.61,1.02,.74)
     gaze=trunk.joint('gaze',0,34,-6.85)
 
     def skull(b,x,y,z,s):
-        b.box('bone',x,y,z,4.34*s,3.74*s,2.91*s)
-        b.box('gold',x,y-2.02*s,z,2.9*s,1.45*s,2.57*s)
-        for i in [-1,1]:
-            b.box('pit',x+i*1.06*s,y-.2*s,z-1.45*s,1.32*s,1.32*s,.73*s,rz=12*i)
-            b.box('pit',x+i*.51*s,y-2.3*s,z-1.33*s,.37*s,1.03*s,.41*s)
+        keel(b,'bone',(z+1.67*s,x,y,2.1*s,2.83*s,.27),(z,x,y,3.42*s,3.16*s,.28),
+             (z-1.31*s,x,y,2.92*s,2.99*s,.29))
+        bevel(b,'gold',x,y-1.68*s,z,2.1*s,1.42*s,2.41*s,.24)
+        bevel(b,'pit',x,y-.84*s,z-1.34*s,.53*s,.69*s,.41*s,.26,rz=45)
+        for i in (-1,1):
+            bevel(b,'pit',x+i*.83*s,y-.09*s,z-1.36*s,1.21*s,.71*s,1.13*s,.27,rx=-90,rz=9*i)
+            bevel(b,'pit',x+i*.36*s,y-2.04*s,z-1.23*s,.19*s,.83*s,.39*s)
 
     for s,n in SIDES:
-        gaze.box('purple',s*2.91,33.28,-6.73,2.41,6.3,1.01)
-        gaze.box('stare',s*2.91,33.31,-7.41,.99,5.07,.76)
-        gaze.box('pearl',s*2.91,33.31,-7.82,1.13,1.52,.46)
+        taper(gaze,'purple',(s*1.67,36.02,-6.87,.14),(s*1.67,33.37,-7.01,1.17),
+              (s*1.67,30.71,-6.87,.12))
+        taper(gaze,'stare',(s*1.67,35.83,-7.11,.16),(s*1.67,33.36,-7.41,.63),
+              (s*1.67,30.96,-7.14,.17))
+        bevel(gaze,'pearl',s*1.67,33.31,-7.78,.56,1.08,.26)
         trunk.box('brass',s*8.34,28,-6.01,1.09,31,2.67)
         trunk.box('iron',s*10.1,28,-5.22,2.25,36,3.61)
         trunk.beam('slate',(s*12,43,0),(0,51,0),5.2,13.72)
@@ -52,68 +59,99 @@ def gravekeeper():
         trunk.beam('gold',(s*10,42,-7.59),(0,48.31,-7.59),1.49,1.91)
         door=trunk.joint('door_'+n,s*10,31,-7)
         x=s*10.46
-        door.box('slate',x,27.37,-9.13,8.98,33.63,6.32,rz=-s*9,north='door')
-        door.box('carving',s*13.22,43.96,-9.24,9.59,2.36,7.45,rz=-s*9)
-        door.box('brass',s*8.06,10.67,-9.24,9.21,1.61,7.25,rz=-s*9)
-        door.box('gold',x,27,-12.76,.89,27,1.12,rz=-s*9)
-        door.box('gold',s*11.84,35.55,-12.77,6.17,1.19,1.22,rz=-s*9)
-        skull(door,x,27.8,-13.33,.87)
+        cut(door,'slate',R(10.61,6.04,5.64,.79,s*7.57,-9.03,-s*.39),
+            R(43.84,9.11,6.01,.97,s*12.28,-9.13,s*.47),north='door')
+        bevel(door,'carving',s*12.36,43.96,-9.24,9.49,1.87,6.71,.13,rz=s*24)
+        bevel(door,'brass',s*7.62,10.67,-9.24,6.62,1.39,6.14,.16,rz=-s*19)
+        strip(door,'gold',(s*8.3,14.81,-12.21),(s*12.41,41.81,-12.34),.66,.81)
+        strip(door,'gold',(s*9.01,37.51,-12.53),(s*14.14,37.91,-12.57),.71,.79)
+        strip(door,'gold',(s*7.24,16.87,-12.39),(s*10.33,16.91,-12.37),.57,.61)
+        for side in (-1,1):
+            strip(door,'brass',(s*(7.57+side*2.77),10.73-1.12*side,-11.81),
+                  (s*(12.28+side*4.03),43.84+1.91*side,-12.03),.49,.73)
+        skull(door,x,31.83,-13.09,.89)
         chain=door.joint('chain_'+n,s*13.12,25.1,-9)
-        for k in range(6):
-            z=-9.6
-            x=s*(13.12+.57*k)
+        # Alternate flat and edge-on open iron links, clear of the
+        # carved fronts, each carrying a loose octagonal ring.
+        for k in range(9):
+            z=-9.31
+            x=s*(14.59+.08*k)
+            y=24.73-k*2.29
             if k%2:
-                chain.box('brass',x,24-k*3.05,z,1,4.72,2.34,rz=s*11)
+                bevel(chain,'iron',x,y,z,.63,3.49,1.93,.2)
             else:
-                for dx in [-1,1]:
-                    chain.box('iron',x+dx,24-k*3.05,z,.92,3.68,1.82,rz=s*11)
-                    chain.box('iron',x,24-k*3.05+1.87*dx,z,2.35,.93,1.83,rz=s*11)
-        chain.hoop('brass',s*16.7,6,-9.52,2.01,.86,1,8)
+                for dx in (-1,1):
+                    bevel(chain,'iron',x+dx*.71,y,z,.54,2.67,.78)
+                    bevel(chain,'iron',x,y+1.23*dx,z,1.38,.59,.77)
+        chain.hoop('brass',s*15.31,3.24,-9.33,1.83,.67,.77,8)
+        bevel(chain,'gold',s*15.31,.89,-9.33,.71,1.03,.86,rz=45)
         # The two hands are suspended from the stumps of the dead king's sleeves.
         sleeve=trunk.joint('sleeve_'+n,s*9.6,31,1)
-        sleeve.beam('sinew',(s*9.24,29.7,1),(s*19.84,23.18,2),7.94)
-        sleeve.beam('slate',(s*14.31,25,1),(s*19.16,22.81,2),8.55,8.69)
-        for k in range(3):
-            sleeve.box('purple',s*(16+k*1.84),18.13-k*2,3,2.11,14-k,4.34,rz=s*11)
-        hand=sleeve.joint('fist_'+n,20*s,23,1)
-        hand.beam('bone',(19*s,23.37,2),(25.04*s,27.31,-5.89),4.34)
-        hand.box('gold',23.64*s,26,-4.54,7.41,3.32,7.3,rx=28,rz=19*s)
-        hand.box('bone',25.41*s,28.56,-7,7.41,7.93,5.65)
+        strip(sleeve,'sinew',(s*9.24,29.7,1),(s*19.84,23.18,2),7.41,7.67,end=(5.83,5.98))
+        strip(sleeve,'slate',(s*14.31,25,1),(s*19.16,22.81,2),6.79,6.51,end=(8.22,8.49))
         for k in range(4):
-            hand.box('bone',s*(22.61+k*1.82),30.23,-9.73,1.68,4.72,3.29,rz=s*(-13+k*5))
-            hand.box('bone',s*(22.91+k*1.68),27.83,-11.34,1.52,2.72,2.57,rx=17)
-        hand.box('bone',s*22,27,-10,2.2,3.42,2.81,rz=-32*s)
-    skull(trunk,0,47,-8.1,1.69)
+            x=s*(15.49+k*1.66)
+            h=(8.36,3.11,7.93,12.51)[k]
+            taper(sleeve,'purple' if k%2 else 'sinew',(x,24.03,3,2.04,2.13),
+                  (x+s*1.91,16.77,3.93,1.76,1.51),(x+s*2.31,h,3.54,.23,.29))
+        hand=sleeve.joint('fist_'+n,20*s,23,1)
+        strip(hand,'bone',(19*s,23.37,2),(25.04*s,27.31,-5.89),3.66,3.73,end=(2.76,2.53))
+        bevel(hand,'iron',22.63*s,25.13,-3.97,5.46,2.13,5.41,.29,rx=28,rz=19*s)
+        bevel(hand,'bone',25.41*s,28.56,-6.57,6.98,6.43,4.71,.26,rz=-9*s)
+        for k in range(4):
+            # Thumb against the stem, knuckles closing over the visible
+            # section of the handle, a little space between the bones.
+            x=s*(22.91+k*1.61)
+            y=30.91+(1 if k in (1,2) else 0)
+            taper(hand,'bone',(x,29.38,-6.49,1.34,1.93),(x,y,-7.47,1.54,1.67),
+                  (x+s*.51,y-.73,-10.39,1.39,1.66),(x+s*.49,y-3.69,-11.06,1.36,1.42),
+                  (x+s*.26,y-4.36,-9.77,1.09,1.13))
+        taper(hand,'bone',(s*22.31,27.08,-7.13,1.71),(s*21.46,28.41,-9.63,1.69),
+              (s*23.13,29.31,-11.31,1.39))
+    skull(trunk,0,47.31,-8.1,1.31)
+    bevel(trunk,'gold',0,51.26,-8.34,.71,3.51,.83)
+    bevel(trunk,'brass',0,51.81,-8.34,2.31,.67,.91)
     for i in range(7):
         x=(i-3)*2.37
         tail=trunk.joint('burial_silk'+str(i),x,22,-7.46)
-        length=[13,19,21,22,18,16,12][i]
-        tail.box('sinew' if i%3 else 'purple',x,21-length/2,-7.11,3.32,length,3.71,rz=(i-3)*-6)
-        tail.box('purple',x-.76,24-length*.52,-9.01,1.14,length*.73,1.2,rz=(i-3)*-5)
-        tail.box('porphyry',x+.32,24-length*.61,-9.46,.61,length*.54,.81)
-    hand=r.joints['fist_left']
-    spade=hand.joint('spade',-25.3,29,-8)
-    spade.beam('brass',(-21,8,-8),(-28.93,45,-8),2.42,2.5)
-    spade.box('gold',-21,8,-8,4,4,4,rz=12)
-    spade.box('gold',-27.49,38.36,-8,4.28,2.8,3.62,rz=12)
-    spade.box('iron',-29,47,-8,13,12.23,3.84,rz=12)
-    spade.box('carving',-30.31,53,-8,9.88,2.14,3.94,rz=12)
-    spade.box('gold',-29.12,46.2,-10.12,1.22,16.27,.98,rz=12)
-    spade.box('gold',-29.64,48.61,-10.43,7.86,1.17,1.01,rz=12)
-    spade.box('stare',-29.64,48.61,-11.17,1.67,1.67,.76,rz=57)
+        length=(16,20,24,27,23,19,14)[i]
+        direction=(i-3)*.39
+        taper(tail,'sinew' if i%3 else 'purple',(x,23.91,-7.31,3.23,2.91),
+              (x*.73,16.53,-8.49,3.64,2.69),(x-direction,10.01,-9.17,2.67,2.11),
+              (x-1.17,22.13-length,-9.71,.27,.39))
+        strip(tail,'purple',(x,18.37,-10.41),(x-.83,24.11-length,-10.36),1.61,.9,end=(.17,.21))
+        strip(tail,'porphyry',(x,19.49,-9.66),(x+.71,27.21-length,-10.71),.57,.63,end=(.16,.29))
+    # The shovel hangs on the portrait's left and the censer on its
+    # right. Mirror both arms' acceleration with the exchanged props.
+    spade=r.joints['fist_right'].joint('spade',25.3,29,-8)
+    strip(spade,'brass',(21,8,-8),(28.93,45,-8),1.74,1.81)
+    spade.hoop('gold',20.87,7.84,-8,1.94,.81,1.03,8)
+    bevel(spade,'gold',27.49,38.36,-8,3.16,2.11,3.17,.26,rz=-12)
+    bands(spade,('iron','carving'),R(38.89,12.51,2.46,.39,27.39,-8,.21),
+          R(49.14,12.91,2.86,.51,29.73,-8,.21),R(53.21,1.47,2.66,.38,30.61,-8,.21))
+    strip(spade,'gold',(27.31,38.83,-9.37),(30.17,50.91,-9.61),.81,.74)
+    strip(spade,'gold',(26.11,47.49,-9.53),(32.61,46.31,-9.62),.81,.83)
     for s,n in SIDES:
-        spade.box('slate',-29.12+s*6,46+s*1.26,-8,3.22,15.12,4.54,rz=12)
-        spade.box('bone',-29.15+s*7.53,46+s*1.58,-8,1.33,15.55,4.84,rz=12)
-    lamp=r.joints['fist_right'].joint('censer',25.33,28,-8)
-    lamp.hoop('brass',25.31,23,-8,3.26,1.37,1.32,9)
-    lamp.box('slate',25.32,17.68,-8,9.52,2.23,9.5)
-    lamp.box('brass',25.32,19.21,-8,6.59,1.73,6.51)
-    lamp.box('flame',25.32,12.7,-8,6.83,8.31,6.83)
-    lamp.box('pearl',25.32,11.7,-11.39,2.68,5.66,1.25,rz=13)
-    lamp.box('slate',25.32,8.14,-8,9.52,2.28,9.51)
-    lamp.box('gold',25.32,6.57,-8,6.44,1.14,6.43)
-    for x in [-3.91,3.91]:
-        for z in [-3.91,3.91]: lamp.box('brass',25.32+x,12.76,-8+z,1.11,9,1.14)
+        strip(spade,'slate',(27.36+s*5.74,37.66+s*1.19,-8.14),
+              (29.73+s*5.84,49.11+s*1.21,-8.16),2.01,3.14)
+        strip(spade,'bone',(27.29+s*6.67,37.16+s*1.24,-8.31),
+              (29.78+s*6.74,49.19+s*1.25,-8.33),.61,3.27)
+    lamp=r.joints['fist_left'].joint('censer',-25.33,28,-8)
+    lamp.hoop('iron',-25.31,23,-8,2.67,.97,1.09,8)
+    bands(lamp,('brass','iron','brass'),R(16.97,9.54,9.54,1.89,-25.32,-8),
+          R(17.93,9.61,9.61,1.95,-25.32,-8),R(19.87,5.71,5.71,1.44,-25.32,-8),
+          R(20.94,5.61,5.61,1.31,-25.32,-8))
+    bands(lamp,('glass','flame','flame'),R(8.61,5.44,5.41,1.27,-25.32,-8),
+          R(11.51,6.37,6.31,1.81,-25.32,-8),R(14.21,3.11,2.73,.64,-26.11,-8),
+          R(16.79,.39,.34,.13,-25.17,-8))
+    taper(lamp,('flame','pearl'),(-24.31,9.53,-10.71,2.03),(-23.79,12.36,-10.76,.93),
+          (-24.59,14.71,-10.71,.17))
+    bevel(lamp,'slate',-25.32,8.21,-8,9.52,1.87,9.51,.22)
+    bevel(lamp,'gold',-25.32,7.61,-8,9.54,.47,9.54,.22)
+    strip(lamp,'purple',(-25.32,7.53,-8),(-25.32,2.61,-8),3.31,3.31,end=(.23,.39))
+    for i in range(8):
+        p=arc(-25.32,-8,4.36,i*45+22.5)
+        bevel(lamp,'iron',p[0],12.76,p[1],.74,9,.79,.21)
 
     for clip,t,walk in [('idle',4.12,False),('walk',1.86,True)]:
         c=r.clip(clip,t,True)
@@ -128,6 +166,19 @@ def gravekeeper():
             c.sway('door_'+n,(1,7*s,s*2),.18)
             c.sway('sleeve_'+n,(5,4*s,3*s),s*.25)
             c.sway('fist_'+n,(4,5,-3*s),.25)
+    # Rest pivots are unchanged except for the exchanged tools. The
+    # shoulder now sends the shovel in front of the doors. Each row
+    # supplies the coffin, sleeve, wrist and tool at the release marker.
+    contact={
+        'm1':((-5,19,-4),(-17,31,4),(-13,8,-13),(-48,2,-20)),
+        'm2':((-3,24,-2),(-18,39,1),(-23,13,-7),(-20,-4,-47)),
+        'm3':((0,9,0),(-8,37,4),(-6,-14,1),(-5,5,60)),
+        'm7':((-9,16,-2),(-14,36,0),(-11,7,-7),(-78,-22,-51)),
+        'm8':((-11,21,2),(-16,36,0),(-13,8,-7),(-74,-17,-46)),
+        'm9':((-12,12,-3),(-25,16,2),(-19,9,-9),(-30,-10,-60)),
+        'm10':((0,8,-1),(-8,39,3),(-18,-14,-5),(-25,24,64)),
+        'm12':((-12,21,0),(-17,37,-2),(-12,-11,-4),(-90,-9,-33)),
+    }
     for name,spadeArc,yaw,left,right,seal,tip,duration in [
         ('m1',82,46,51,-19,14,8,1.65),('m2',37,28,31,-15,-9,4,1.68),
         ('m3',13,0,14,14,-48,1,1.4),('m4',26,-6,13,8,22,6,1.58),
@@ -138,17 +189,28 @@ def gravekeeper():
         ('m13',26,0,-11,18,7,14,1.56),('cast',9,6,18,44,27,-15,1.89),
         ('open',29,4,19,11,46,-18,1.63),('die',41,-14,-6,-8,53,-46,2.42)]:
         c=r.clip(name,duration)
-        c.attack(trunk,(tip,-yaw,5),(-tip*.7,yaw,-8),(5,6,0))
+        pose=contact.get(name,((-tip*.7,-yaw,8),(-19,17,5),(-19,-3,-21),(-20,spadeArc*.5,spadeArc)))
+        if name=='m1':
+            c.attack(trunk,(-5,-29,3),pose[0],(-5,35,2))
+        else:
+            c.attack(trunk,(tip,-yaw,-5),pose[0],(5,-6,0))
         c.attack(trunk,(0,2.6,2),(0,-1.72,-3),(0,0,-.63),move=True)
         c.attack(gaze,(.93,0,0),(-.76,.8,-2),ZERO,move=True)
         # The heavy blade moves before the loose lantern. A torsional wind-up
         # turns the biting edge of the spade across the front of the coffin.
-        c.attack(spade,(-14,0,spadeArc*.7),(-20,-spadeArc*.5,-spadeArc),(3,27,-9),at=.57)
-        c.attack(lamp,(-23,12,2),(41,-16,-21),(-5,4,14),at=.67)
+        if name=='m1':
+            c.attack(spade,(-75,-10,-37),pose[3],(-71,12,-7))
+        else:
+            c.attack(spade,(-14,0,-spadeArc*.7),pose[3],(3,-27,9))
+        c.attack(lamp,(-23,-12,-2),(41,16,21),(-5,-4,-14),at=.67)
         for s,n in SIDES:
-            strength=left if s<0 else right
-            c.attack('sleeve_'+n,(-strength*.3,13*s,strength*s),(-19,-54*s,5*s))
-            c.attack('fist_'+n,(32,-13*s,9*s),(-19,3,-21*s))
+            strength=left if s>0 else right
+            if s>0 and name=='m1':
+                c.attack('sleeve_'+n,(2,9,6),pose[1],(-15,42,4))
+                c.attack('fist_'+n,(8,-13,-2),pose[2],(-18,8,-14))
+            else:
+                c.attack('sleeve_'+n,(-strength*.3,13*s,strength*s),pose[1] if s>0 else (-19,-17,-5))
+                c.attack('fist_'+n,(32,-13*s,9*s),pose[2] if s>0 else (-19,3,21))
             c.attack('door_'+n,(3,seal*s,-s*3),(1,-s*27,s*6))
             c.attack('chain_'+n,(16,21,3*s),(-26,19*s,-13*s),(11,3,5),at=.65)
         for i in range(7):

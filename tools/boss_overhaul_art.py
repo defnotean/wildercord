@@ -51,7 +51,8 @@ def write(g):
 # Order's yard to the full asset build.
 PORTRAITS=(
     archivist,cinder_warden,thalassor,kharvok,
-    nyxara,vaelkhor,
+    nyxara,vaelkhor,tide_scribe,star_eater,
+    storm_conductor,root_guardian,gravekeeper,ashen_stag,
 )
 
 

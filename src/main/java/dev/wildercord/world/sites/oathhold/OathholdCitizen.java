@@ -1,5 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
+import static dev.wildercord.content.WildercordSounds.house;
+
 import dev.wildercord.aura.world.AuraWorld;
 import dev.wildercord.content.WildercordItems;
 import dev.wildercord.cooking.Meals;
@@ -310,7 +312,7 @@ public class OathholdCitizen extends WanderingTrader {
             long t=level().getGameTime();
             if(flight()==0 || t-(flight()>>>5)>=198){
                 entityData.set(FLIGHT,(t+9)<<5|gallery.id());
-                level().playSound(null,blockPosition(),SoundEvents.BOOK_PAGE_TURN,SoundSource.NEUTRAL,.82F,1.29F);
+                level().playSound(null,blockPosition(),house("turn",SoundEvents.BOOK_PAGE_TURN),SoundSource.NEUTRAL,.53F,1.045F);
             }
         }
         if(!finished || p.getUUID().equals(courier))courier=null;
@@ -830,11 +832,10 @@ public class OathholdCitizen extends WanderingTrader {
     // protocol. Idle trader calls carry no information about this person.
     @Override protected net.minecraft.sounds.@Nullable SoundEvent getAmbientSound(){return null;}
     @Override protected net.minecraft.sounds.SoundEvent getTradeUpdatedSound(boolean acceptable){
-        return acceptable?SoundEvents.BOOK_PAGE_TURN:SoundEvents.ITEM_FRAME_ROTATE_ITEM;
+        return acceptable?house("pocket",SoundEvents.BOOK_PAGE_TURN):house("purse",SoundEvents.ITEM_FRAME_ROTATE_ITEM);
     }
     @Override public net.minecraft.sounds.SoundEvent getNotifyTradeSound(){
-        var coin=dev.wildercord.content.WildercordSounds.kit("life_coin");
-        return coin==null?SoundEvents.BOOK_PAGE_TURN:coin;
+        return house("coin",SoundEvents.BOOK_PAGE_TURN);
     }
 
 	@Override
