@@ -41,6 +41,25 @@ public final class NightRoll {
                 " steps "+h.sleep.last()+" additional "+h.furnished()+" dawn "+hours.dawn()+" return "+hours.opening());
         }
     }
+    // Sample every server tick. A worker with a free morning can pass
+    // through the shop for exactly one tick en route to a friend's door.
+    // Require an observed physical return, whether or not they stay.
+    public void countReturns(ServerLevel level){
+        if(returned.size()==guests.size())return;
+        for(var e:guests.entrySet()){
+            var key=e.getKey();
+            if(!settled.contains(key) || returned.contains(key)
+                    || !(level.getEntity(key) instanceof OathholdCitizen actor)
+                    || actor.isSleeping() || actor.day().road()!=0)continue;
+            var post=e.getValue().post();
+            if(actor.position().distanceToSqr(Vec3.atBottomCenterOf(post))>1.01)continue;
+            returned.add(key);
+            var h=actor.day().hours();
+            System.out.println("LIGHTS RETURN "+actor.neighbourName()+" "+post.toShortString()+
+                " at "+actor.position()+" after "+level.getGameTime()+" now "+actor.day().goal()+
+                " free "+h.free(level.getOverworldClockTime()));
+        }
+    }
     public BlockPos pillow(){
         return guests.entrySet().stream().filter(e->settled.contains(e.getKey()) && e.getValue().extra())
             .min(Comparator.comparingInt(e->e.getValue().bed().getY())).map(e->e.getValue().bed()).orElse(null);
@@ -66,19 +85,20 @@ public final class NightRoll {
                 }
                 sleep++;continue;
             }
-            if(day && settled.contains(key) && a.day().road()==0 &&
-                    a.position().distanceToSqr(Vec3.atBottomCenterOf(guest.post()))<4.01)returned.add(key);
             if(a.getY()>guest.post().getY()+.2)stairs++;
             if(a.getNavigation().isDone() && a.day().feet.index()==0)rest++;else moving++;
             if(log && (!day || !returned.contains(key))){
                 var f=a.day();int i=f.feet.index();
-                var route=f.home().sleep;
+                var route=switch(f.road()){
+                    case 2->f.home().wash;case 3->f.home().dinner;
+                    case 4->f.home().leisure;case 5->f.home().visit;default->f.home().sleep;
+                };
                 int j=clamp(i+(day?-1:1),0,route.last());
                 var q=CivicRoads.at(f.home().origin(a.workplace()),route.step(j));
                 System.out.println("LIGHTS AT "+stamp+" "+a.neighbourName()+" ["+guest.post().toShortString()+"] "+
                     a.position()+" next "+q.toShortString()+" "+l.getBlockState(q.below()).getBlock()+
                     " "+l.getBlockState(q).getBlock()+" "+a.activity()+" planned "+f.goal()+" on "+f.road()+" at "+
-                    i+"/"+guest.length()+" stalled "+f.feet.stuck()+" appetite "+f.hunger()+" tired "+f.fatigue());
+                    i+"/"+route.last()+" stalled "+f.feet.stuck()+" appetite "+f.hunger()+" tired "+f.fatigue());
             }
         }
         System.out.println("LIGHTS "+stamp+" t "+l.getGameTime()+" sample "+total()+" moving "+moving+" above "+stairs+
