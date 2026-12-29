@@ -98,6 +98,17 @@ public final class DiscipleLife {
         if(strength()>old)proudUntil=now+3600;
         return strength()-old;
     }
+    /** A lighter load leaves enough breath for practice later. The
+     * partner still has to finish the errand before any progress counts. */
+    void together(Friendship.Outing kind,long now){
+        switch(kind){
+            case FIELD -> { catchBreath(6); improve(24,now); }
+            case BROOM, COOK -> catchBreath(4);
+            case TABLE -> catchBreath(2);
+            case SKY -> catchBreath(8);
+        }
+        brighten(now);
+    }
     public void lesson(long now){
         lessons++;
         improve(125,now);

@@ -36,6 +36,9 @@ final class SectHearth {
 
     Dish last(){return last;}
     boolean working(){return batch!=Dish.NONE;}
+    boolean canHelp(Plan plan){return plan==LARDER || plan==BOARD || plan==FIRE;}
+    boolean canSplit(Plan plan){return plan==TASTE && chewing==0;}
+    void shared(Dish dish){last=dish;missing=false;chewing=0;}
     boolean movingPot(Plan task){return task==BOARD || task==BELL || task==FIRE;}
     boolean dining(Plan task){return task==TASTE || task==STAY || task==HUNGRY;}
 
@@ -110,7 +113,7 @@ final class SectHearth {
             }
             cook.reconsider();
         }else if(task==BOARD){
-            ticks++;
+            ticks+=1+cook.outing.lend(cook,SectOuting.Job.POT,28);
             if(ticks%15==6){
                 noise(level,cook.blockPosition(),house("chop",SoundEvents.WOOD_HIT),.42F);
                 var board=cook.local(66,-16);
@@ -127,12 +130,13 @@ final class SectHearth {
                 return;
             }
             missing=false;
-            ticks++;
+            ticks+=1+cook.outing.lend(cook,SectOuting.Job.POT,33);
             if(ticks%7==0)steam(level,range,2,3);
             if(ticks%36==4)noise(level,range,house("stir",SoundEvents.BUBBLE_COLUMN_BUBBLE_POP),.46F);
             if(ticks>=154)advance(cook,3);
         }else if(task==BELL && ++ticks>=76){
             SectPantry.of(level).finish(address,batch);
+            cook.outing.cooked(cook,batch);
             batch=Dish.NONE;
             shift=Math.floorDiv(time,24000);
             cook.life().brighten(now);

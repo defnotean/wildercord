@@ -58,10 +58,13 @@ public final class FolkTalk {
         Page page(int number,VisitorBook history);
         default Page page(ServerPlayer listener,int number,VisitorBook history){return page(number,history);}
         default int meters(ServerPlayer player){return 0;}
+        /** Server-only snapshot for choices that depend on a live turn. */
+        default long context(){return 0;}
+        default boolean admits(ServerPlayer player){return true;}
         void listen(ServerPlayer player,boolean hello,boolean finished);
     }
 
-    private record Audience(long offer,int id,UUID uuid,long expiry,List<Integer> routes){}
+    private record Audience(long offer,int id,UUID uuid,long expiry,long context,List<Integer> routes){}
     private static final AttachmentType<Audience> SESSION=AttachmentRegistry.create(
         Wildercord.id("listening"),builder->{});
     private static final AttachmentType<VisitorBook> BOOK=AttachmentRegistry.create(
@@ -149,6 +152,7 @@ public final class FolkTalk {
             if(citizen.atGames())return new dev.wildercord.world.sites.oathhold.GamesVoice(citizen);
             if(citizen.eyewitness())return new dev.wildercord.world.sites.oathhold.DawnVoice(citizen);
             if(citizen.errand()!=null)return new dev.wildercord.world.sites.oathhold.WindowVoice(citizen);
+            return citizen.personalVoice();
         }
         if(entity instanceof SectMember pupil)return new SectVoice(pupil);
         if(entity instanceof net.minecraft.world.entity.npc.villager.Villager priest
@@ -161,7 +165,9 @@ public final class FolkTalk {
     public static boolean unheard(ServerPlayer visitor,LivingEntity who){
         if(who==visitor || who.isRemoved() || !who.isAlive() || who.level()!=visitor.level() || who.isInvisibleTo(visitor))return false;
         var voice=speaker(who);
-        return voice!=null && book(visitor).find(voice.key())==0;
+        // Keep scent searches on the authored stops of the route.
+        return voice!=null && !(voice instanceof dev.wildercord.world.sites.oathhold.AboutTown)
+            && book(visitor).find(voice.key())==0;
     }
 
     private static boolean near(ServerPlayer player,LivingEntity entity){
@@ -172,7 +178,7 @@ public final class FolkTalk {
 
     public static boolean greet(ServerPlayer player,LivingEntity entity){
         var narrator=speaker(entity);
-        if(narrator==null || !near(player,entity))return false;
+        if(narrator==null || !near(player,entity) || !narrator.admits(player))return false;
         if(!ServerPlayNetworking.canSend(player,Say.TYPE)){
             var text=narrator.page(INTRO,book(player)).words();
             player.sendSystemMessage(entity.getName().copy().append("  ").append(text));
@@ -190,7 +196,7 @@ public final class FolkTalk {
         long offer=player.getRandom().nextLong();
         var menu=page.menu();
         player.setAttached(SESSION,new Audience(offer,entity.getId(),entity.getUUID(),
-            player.level().getGameTime()+TIMEOUT,menu.stream().map(Choice::next).toList()));
+            player.level().getGameTime()+TIMEOUT,narrator.context(),menu.stream().map(Choice::next).toList()));
         narrator.listen(player,first,false);
         ServerPlayNetworking.send(player,new Say(entity.getId(),offer,first,narrator.place(),page.words(),
             menu.stream().map(Choice::text).toList(),narrator.meters(player)));
@@ -204,10 +210,14 @@ public final class FolkTalk {
                 || !entity.getUUID().equals(visit.uuid()))return;
         var narrator=speaker(entity);
         if(narrator==null)return;
-        if(reply.choice()==CLOSE || player.level().getGameTime()>visit.expiry() || !near(player,entity)){
+        if(reply.choice()==CLOSE || player.level().getGameTime()>visit.expiry() || !near(player,entity)
+            || !narrator.admits(player)){
             narrator.listen(player,false,true);
             return;
         }
-        show(player,entity,narrator,visit.routes().get(reply.choice()),false);
+        // The person can have gone back to work, a live discussion can
+        // have ended or another visitor can have resolved the problem.
+        show(player,entity,narrator,narrator.context()==visit.context()?
+            visit.routes().get(reply.choice()):INTRO,false);
     }
 }

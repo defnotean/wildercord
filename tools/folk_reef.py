@@ -3,7 +3,7 @@ from math import cos, radians, sin
 
 from carving import bands, bevel, cut, ring as R, strip
 from folk_faces import lock, parting, profile, variation
-from folk_manners import perform
+from folk_manners import perform, matrix, relative, tween
 from folk_shrine import drop, levels, pleats
 from folk_troupe import buckle, chart, disc, line, medallion, mount, ring
 from rig_art import SIDES, ZERO, arc
@@ -27,7 +27,7 @@ def string(a,points,k,mat=P):
         bead(a,mat if j%5 else 'gold',x,y,z,k*(.763 if j%2 else 1))
 
 
-def fins(p,size=1):
+def fins(p,size=1,*,fall=0):
     h=p.head
     for s,_ in SIDES:
         x=s*(p.temple-.482)
@@ -37,7 +37,7 @@ def fins(p,size=1):
         for j,(u,v,d) in enumerate(((3.872,1.783,.527),(3.049,.717,.114),
                                      (3.164,-.284,.021),(2.301,-.832,.423),
                                      (1.841,-1.812,.743))):
-            tip=(x+s*u*size,26.63+v*size,z+d)
+            tip=(x+s*(u+fall*.29)*size,26.63+(v-fall*u*.25)*size,z+d+u*fall*.148)
             tips.append(tip)
             root=(x,27.379-j*.384,z-.51)
             strip(a,T,root,tip,1.268*size,.749*size,end=(.611*size,.438*size))
@@ -45,7 +45,12 @@ def fins(p,size=1):
                 edge=(tip[0]+s*.428,tip[1]+.143*(2-j),tip[2]-.259)
                 strip(a,'skin',root,edge,.448,.563,end=(.152,.184))
         for j in range(4):
-            strip(a,T,tips[j],tips[j+1],.383,.642)
+            strip(a,T,tips[j],tips[j+1],.393,.741)
+        # A web lies behind each pair of spines.
+        for j in range(2):
+            tip=tips[1+j*2]
+            strip(a,T,(x+.414*s,26.967-.607*j,z-.062),tip,1.018,1.054,
+                  end=(1.262,.634),lap=.183)
         p.motion.append((a.name,(4.82,9.371*s,6.084*s),.31*s))
         for j in range(3+p.v):
             p.face.box(T,s*(1.656+.316*j),26.558-j%2*.181,
@@ -68,7 +73,16 @@ def fan(a,x,y,z,k):
 
 def coronet(p):
     h=p.head
-    parting(p,-1,drop=.118,height=.179,width=1.179)
+    # The parted fringe curls round the cheek beneath the scallop.
+    # Keep the centre open all the way down to both eyebrows.
+    for s,_ in SIDES:
+        lock(h,D,[(s*.677,31.162,-2.538),(s*1.73,30.692,-3.289),
+                  (s*3.181,29.633,-3.157),(s*3.7,28.713,-2.74),
+                  (s*3.131,27.406,-2.716)],2.097,1.617,.373)
+        lock(h,D,[(s*1.576,31.511,-1.741),(s*3.451,30.119,-2.291),
+                  (s*4.096,28.746,-1.737),(s*3.817,27.391,-1.679)],2.754,2.183,.529)
+        lock(p.hair,D,[(s*3.067,27.706,-2.178),(s*3.452,26.667,-2.01),
+                       (s*3.978,25.219,-1.537),(s*3.691,24.444,-1.247)],1.048,1.316,.351)
     for s,_ in SIDES:
         lock(h,D,[(s*1.473,31.088,-2.141),(s*3.483,29.988,-2.422),
                   (s*4.127,28.496,-1.283)],2.039,2.457,.431)
@@ -116,18 +130,43 @@ def tidehair(p):
               (s*1.417+7.931,10.296,5.631)]
         lock(a,D,path,5.436,4.811,.322)
         if s>0:
-            lock(a,D,[(4.173,28.237,3.071),(7.249,28.61,3.233),(9.811,27.25,3.624),
-                      (10.196,25.221,3.587),(9.919,23.477,3.19),(10.619,22.681,2.827),
-                      (12.271,22.993,1.927),(13.799,22.274,1.91),(14.481,20.196,1.718)],
-                 3.071,3.642,.509)
-            lock(a,D,[(6.211,24.761,4.293),(8.688,23.092,5.012),(9.761,19.241,4.721),
-                      (11.492,18.463,4.442),(13.876,19.197,4.697),(15.128,18.39,4.239),
-                      (15.631,16.196,3.069),(14.372,14.718,3.421)],2.834,3.117,.434)
+            lock(a,D,[(3.813,27.973,2.664),(6.781,27.593,2.573),(9.412,26.522,2.806),
+                      (10.53,24.616,2.501),(10.327,22.411,2.244),(8.514,21.719,2.113),
+                      (8.363,23.485,1.992)],3.281,3.248,.384)
+            lock(a,D,[(5.272,27.32,4.181),(7.811,25.873,4.141),(7.737,23.196,3.831),
+                      (7.469,20.192,3.331),(8.871,18.671,2.771),(11.268,17.701,2.317),
+                      (13.707,19.058,1.911),(15.911,19.216,1.471),(17.616,17.383,1.076),
+                      (17.893,15.421,.906)],3.347,3.315,.608)
+            lock(a,D,[(6.764,22.656,4.043),(8.642,19.329,4.411),(11.018,14.781,3.743),
+                      (13.976,14.919,3.434),(15.861,13.859,2.827),(16.936,11.838,2.279),
+                      (16.202,9.957,1.684),(14.986,9.523,1.312)],3.143,3.621,.423)
+            lock(a,D,[(7.669,18.861,4.892),(9.341,15.267,4.634),(12.881,11.547,3.881),
+                      (13.227,9.716,2.676),(12.294,8.247,2.592)],2.732,3.581,.491)
         else:
             lock(a,D,[(-4.082,28.096,2.672),(-4.024,24.917,3.627),(-2.393,23.211,5.863),
                       (-1.473,20.241,6.117),(-2.127,17.719,6.891),(-.613,16.016,7.53),
                       (1.942,15.321,7.268)],2.697,3.121,.383)
         p.motion.append((a.name,(3.032,4.127,2.847*s),.309*s))
+
+
+def current(p):
+    """Anchor the upper hair to the crown and let the heavier curls
+    follow the current. They stay behind the shoulder when she turns
+    to study a pearl in the near hand."""
+    for clip in p.rig.clips.values():
+        def rotations(name):
+            return {float(k):v for k,v in clip.tracks[name]['rotation'].items()}
+        turns=rotations('head')
+        for name in ('wave0','wave2'):
+            motion=rotations(name)
+            del clip.tracks[name]['rotation']
+            pose={}
+            for t in sorted(set(motion)|set(turns)):
+                x,y,z=tween(turns,t)
+                dx,dy,dz=tween(motion,t)
+                follow=(.18*x+dx,.14*y+dy-6,.23*z+dz)
+                pose[min(1,t/clip.seconds)]=relative(matrix((x,y,z)),matrix(follow))
+            clip.rot(name,pose)
 
 
 def waves(a,x,y,z,k,mat=P):
@@ -178,9 +217,9 @@ def flounce(p,s,length):
 
 
 def ornaments(p):
-    h=profile(p,7.204,mouth='smile',iris='gem',brow=-5,gaze=-.116,
-              nose=.431,depth=3.167,ears=False,cheek=.554,chin=23.762,blush=T)
-    fins(p)
+    h=profile(p,7.204,shore=True,mouth='smile',iris='gem',brow=-5,gaze=-.212,
+              nose=.362,depth=3.167,ears=False,cheek=.4,chin=23.836,blush=T,arch='night')
+    fins(p,1.113,fall=.528)
     coronet(p)
     tidehair(p)
     b=p.body
@@ -231,17 +270,17 @@ def ornaments(p):
             string(drape,[(.416+.092*j,-.966*j,-.641) for j in range(5)],.577,'gold')
             bevel(drape,P,.854,-4.481,-.764,.613,1.024,.546)
     orb=p.grip[-1].joint('lit_orb',0,.546,-.623)
-    bands(orb,'lilac',R(.763,1.943,2.038,.596,0,-.481),
+    bands(orb,'nacre',R(.763,1.943,2.038,.596,0,-.481),
           R(1.582,3.274,3.493,.997,0,-.511),
           R(2.951,3.036,3.276,.941,0,-.511),
           R(3.687,1.711,1.769,.461,0,-.447))
-    mount(orb,'lilac',0,2.241,-2.037,1.129,.342)
+    mount(orb,'nacre',0,2.241,-2.037,1.129,.342)
     bead(orb,'white',.363,2.757,-2.298,.639)
     ring(orb,'milk',0,2.124,-1.127,1.546,.251,.218,n=11)
     for x,y in ((1.893,1.901),(-1.757,2.868),(.971,3.536)):
         bevel(orb,'milk',x,y,-1.116,.316,.386,.354,rz=42)
-    a=perform(p,5.68,(10.953,15.637,-2.686,9,-88,5),
-              (-10.253,22.824,-3.714,-6,-17,7),body=(1,14,0),look=(8,11,-6),
+    a=perform(p,5.68,(11.457,15.369,-3.221,10,-69,9),
+              (-10.893,23.419,-3.516,-3,-8,3),body=(1,11,1),look=(10,15,-5),
               pace=1.21,phase=.21,speed=2.162,free=1,
               r={.21:(9.389,15.112,-4.838,5,-43,6),
                  .39:(4.173,17.317,-6.871,7,17,-8),
@@ -263,12 +302,13 @@ def ornaments(p):
                       .67:(0,1.438,0),.829:ZERO,.917:(0,.273,0),1:ZERO})
     a.sway('lit_orb',(0,29,0),.24)
     levels(p)
+    current(p)
     return p
 
 
 def casque(p):
     h=p.head
-    parting(p,-1,height=-.142,temple=False)
+    parting(p,-1,height=.529,drop=.078,temple=False)
     bell=h.joint('bell',0,30,0)
     bands(bell,'bark',R(27.213,9.216,4.822,1.142,0,2.391),
           R(31.611,10.781,6.837,2.021,0,1.716),R(34.127,7.579,6.031,1.847,0,.712))
@@ -280,9 +320,9 @@ def casque(p):
     # vent has a dark recess under its brass lattice.
     for r,z,k,mat in [(2.836,-3.711,1.013,'bark'),(2.691,-4.271,.853,'honey'),
                       (2.151,-4.792,.542,'lagoon'),(1.883,-4.961,.269,'blue')]:
-        disc(bell,mat,0,32.722,z,2*r,k,rx=61,rz=-7)
-    bevel(bell,'glass',-.721,33.136,-5.203,1.079,.447,.277,rx=-24,rz=13)
-    bevel(bell,'surf',.346,33.443,-5.216,.434,.414,.297,rx=-29,rz=21)
+        disc(bell,mat,-.573,32.783-(z+4.071)*.669,z+.217,2*r,k,rx=49,rz=-9)
+    bevel(bell,'glass',-1.473,33.884,-4.621,1.079,.447,.277,rx=-49,rz=13)
+    bevel(bell,'surf',-.256,33.814,-4.711,.424,.415,.296,rx=-51,rz=21)
     for s,_ in SIDES:
         x=s*4.699
         for j,(w,d,mat) in enumerate(((5.557,1.547,'strap'),(5.197,.927,'gold'),
@@ -393,9 +433,9 @@ def parchment(a):
 
 
 def sounding(p):
-    profile(p,7.638,mouth='quiet',iris='sea',age=False,brow=5,gaze=-.14,
+    profile(p,7.638,shore=True,mouth='quiet',iris='sea',age=False,brow=-7,gaze=-.25,
             nose=.652,depth=3.441,ears=False,cheek=.698,chin=23.962,blush=F)
-    fins(p,.934)
+    fins(p,.984,fall=1.377)
     casque(p)
     p.vest(A,6.793,7.949,5.121,hip=8.411)
     b=p.body
@@ -423,8 +463,8 @@ def sounding(p):
         strip(p.cape,F,(x+s*1.811,7.267,-.041),(x-s*2.014,6.571,-.036),1.321,.662)
     spyglass(p.grip[1])
     parchment(p.grip[-1])
-    perform(p,6.11,(7.129,12.941,-3.187,1,47,9),
-            (-10.413,18.679,-4.884,5,-15,-9),body=(2,14,0),look=(7,9,1),
+    perform(p,6.11,(7.748,12.519,-3.414,-8,58,9),
+            (-11.591,18.781,-4.091,3,-13,8),body=(2,14,0),look=(7,15,-4),
             phase=.42,pace=1.171,speed=3.327,
             r={.14:(8.017,16.269,-5.836,7,24,-3),.231:(4.137,23.507,-7.678,4,6,-1),
                .319:(1.541,27.387,-7.623,3,1,-2),.558:(1.541,27.387,-7.623,3,1,-2),
@@ -449,7 +489,7 @@ def jelly(p):
     cut(h,'bell',tier(31.476,17.986),tier(33.446,14.837))
     cut(h,'bell',tier(33.339,14.89),tier(34.977,9.136))
     cut(bell,'light',tier(34.786,9.036),tier(35.509,4.812))
-    cut(bell,'surf',tier(29.293,19.976),tier(30.371,19.913))
+    cut(bell,'surf',tier(29.898,19.976),tier(30.371,19.913))
     for j in range(16):
         t=radians(22.5*j)
         u,v=sin(t),cos(t)
@@ -458,7 +498,7 @@ def jelly(p):
               end=(3.133,1.368),lap=.117)
         line(bell,'light',[pt(2.048,35.577),pt(4.396,35.106),pt(7.386,33.735),
                            pt(9.354,31.903),pt(10.129,29.612)],.356,.412)
-        edge=pt(9.671,29.722-.443*(j%3))
+        edge=pt(9.671,30.205-.287*(j%3))
         disc(bell,'surf',*edge,1.594,1.428,1.707)
         if j%2:bead(bell,'spray',*pt(6.621,33.772),.677)
         if j%4==2:bead(bell,P,*pt(5.418,34.507),.553)
@@ -551,8 +591,8 @@ def herbbarrel(a):
 def phial(q):
     a=q.joint('lit_bottle',0,.601,-.341)
     def r(y,w):return R(y,w,w*.97,w*.283,0,-.558)
-    bands(a,'kelp',r(.573,3.246),r(1.511,6.053),r(2.933,6.273))
-    bands(a,Q,r(2.933,6.264),r(3.767,5.777),r(5.141,2.311),r(5.292,1.351))
+    bands(a,'extract',r(.573,3.246),r(1.511,6.053),r(2.941,6.273))
+    bands(a,'surf',r(2.933,6.264),r(3.767,5.777),r(5.141,2.311),r(5.292,1.351))
     disc(a,'glass',0,6.078,-.558,1.548,2.031)
     disc(a,'surf',0,7.187,-.558,2.996,.859)
     disc(a,'lagoon',0,7.621,-.558,2.058,.319)
@@ -566,7 +606,7 @@ def phial(q):
     for j in range(6):
         u=1.573-2.817*(j%3)/2
         v=1.622+j%2*.797
-        bead(a,Q if j%3 else 'jade',u,v,-3.429+.193*abs(u),.357+j*.052)
+        bead(a,Q if j%3 else 'jade',u,v,-3.676+.193*abs(u),.341+j*.051)
     for j in range(2):
         u=-2.572+j*.873
         line(a,'kelp',[(u,1.773,-2.516),(u-.613,.346,-2.393),
@@ -576,7 +616,7 @@ def phial(q):
 
 
 def infusion(p):
-    profile(p,7.621,mouth='smile',iris='mulberry',age=True,brow=-7,
+    profile(p,7.621,shore=True,mouth='smile',iris='mulberry',age=True,brow=-7,squint=True,
             gaze=-.229,nose=.411,depth=3.261,ears=False,cheek=.783,chin=23.836,
             blush=T,arch=D)
     fins(p,.687)
@@ -621,7 +661,7 @@ def infusion(p):
                 bead(drape,'brine',x-1.831,-y+.537,-.031,.667)
     phial(p.grip[-1])
     perform(p,5.27,(9.711,13.869,-4.617,-5,-17,12),
-            (-11.433,20.921,-3.993,3,-14,4),body=(1,14,0),look=(7,11,-6),
+            (-11.731,21.547,-3.719,4,-13,3),body=(1,13,0),look=(11,13,-6),blink=False,
             phase=.09,speed=2.177,pace=1.24,
             r={.197:(7.019,13.211,-5.517,1,-16,4),.371:(4.931,15.311,-6.711,3,7,3),
                .579:(2.276,18.682,-6.711,4,7,-8),.746:(4.511,16.288,-6.547,9,12,16),

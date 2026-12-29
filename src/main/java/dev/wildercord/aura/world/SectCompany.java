@@ -49,7 +49,7 @@ public final class SectCompany {
     }
 
     static boolean free(SectMember m){
-        if(!m.resident() || SpareLesson.reserved(m) || SpareLesson.resting(m) || m.life().hungry() || m.life().tired() || m.isSleeping())return false;
+        if(!m.resident() || m.outing.active() || SpareLesson.reserved(m) || SpareLesson.resting(m) || m.life().hungry() || m.life().tired() || m.isSleeping())return false;
         if(m.gathering().active(m.level().getOverworldClockTime()))return false;
         var p=m.plan();
         if(p.beat()!=SectDay.Beat.NONE)return false;

@@ -1,7 +1,7 @@
 """The Sakura hillside: tea, shrine paper and the smithy."""
 from carving import ring as R, cut, bevel, bands, strip
 from folk_troupe import disc, mount, line, ring, purse, chart, flare
-from folk_faces import profile, variation, bun, lock, hoop, whiskers, parting
+from folk_faces import profile, variation, bun, lock, hoop, parting
 from folk_manners import perform, relative, tween
 from folk_motion import matrix, product
 from rig_art import SIDES, ZERO, arc
@@ -110,32 +110,50 @@ def teapot(p):
 
 
 def serve(p):
-    h=profile(p,7.922,mouth='smile',age=True,brow=-11,squint=True,cheek=.889)
+    h=profile(p,7.922,shore=True,mouth='smile',age=True,brow=-11,squint=True,cheek=.889)
     d=p.hair_color
     parting(p,1,drop=.236)
     bun(h,d,2.683,32.353,2.869,2.123,11)
     strip(h,'tea',(5.673,31.743,1.043),(-1.231,32.548,1.893),.648,.691)
     bevel(h,'brass',5.741,31.744,1.057,1.141,.93,1.187,rz=13)
     variation(p)
-    whiskers(p,w=.93)
+    for s,_ in SIDES:
+        # The tea master wears his hair swept back over his ears,
+        # a downturned moustache and a short, bound silver plait.
+        lock(h,d,[(s*2.314,30.947,-1.669),(s*4.081,29.441,-2.064),
+                  (s*4.137,27.966,-2.448),(s*4.768,27.073,-1.184)],1.817,2.316,.706)
+        lock(h,d,[(s*3.534,27.616,-1.854),(s*3.428,26.071,-1.738),
+                  (s*3.021,25.126,-1.621)],1.017,1.191,.577)
+        lock(h,d,[(s*.114,26.043,-3.714),(s*1.419,26.122,-3.901),
+                  (s*2.081,25.789,-3.842),(s*2.517,24.983,-3.246)],.714,.689,.633)
+        bevel(h,d,s*1.433,28.993,-3.683,1.452,.516,.417,rz=-s*4)
     q=h.joint('plait',0,24.563,-3.339)
     lock(q,d,[(0,24.684,-3.237),(.293,23.343,-3.417),(.112,21.737,-3.613),
               (.363,19.843,-3.872)],1.649,1.772,.693)
-    disc(q,'honey',.117,21.642,-3.647,1.203,.612)
+    disc(q,'honey',.117,21.642,-3.647,1.653,.732)
+    bevel(q,'gold',.121,21.643,-4.467,.511,.497,.187,rz=42)
+    cut(q,d,R(19.146,1.354,1.348,.227,.381,-3.961),
+        R(21.271,.773,.928,.241,.206,-3.756))
     p.motion.append(('plait',(-3.612,3.78,4.28),.117))
     wrap(p,A,F,waist=16.066)
+    strip(p.body,'chalk',(-1.793,22.936,-2.327),(1.113,18.761,-2.924),1.228,.739)
+    strip(p.body,F,(-2.194,22.827,-2.449),(1.831,16.291,-3.382),1.586,.717)
+    bevel(p.body,'flour',0,16.447,-.418,8.846,1.637,6.656,rz=3)
+    bevel(p.body,'strap',-.091,16.153,-3.871,7.941,.541,.591,rz=3)
+    bevel(p.body,'tea',-.411,16.159,-4.126,1.957,1.081,.718,rz=3)
     pleats(p,F,2.951,15.126,9.29,15.414,.186)
     p.trousers('clove',stock='milk',sandals=True)
     a=p.skirt
     cut(a,'flour',R(6.176,8.034,1.147,.237,-.731,-5.046),
         R(16.112,6.416,.798,.166,.072,-3.246))
-    ring(a,A,-.994,10.271,-5.064,1.846,.436,n=12)
+    ring(a,A,-.994,10.271,-5.384,1.846,.46,n=12)
+    strip(a,A,(-.997,8.651,-5.563),(-.942,10.471,-5.513),.327,.41)
     for s,_ in SIDES:
-        strip(a,A,(-.992,9.174,-5.136),(-.986+s*1.173,11.074,-5.148),
-              .681,.442,end=(.19,.336))
+        strip(a,A,(-.986,9.423,-5.571),(-.987+s*.887,10.549,-5.565),.485,.391,end=(.773,.377))
+        strip(a,A,(-.987+s*.887,10.549,-5.565),(-.987+s*1.159,11.247,-5.524),.829,.388,end=(.064,.341))
         p.sleeve(s,A,under=A,tip=A,size=1.116)
-        p.hand(s,style='palm')
-        q=drop(p,s,A,'moss',10.392,5.129)
+        p.hand(s,style='palm',size=1.184 if s>0 else 1.398)
+        q=drop(p,s,A,'moss',9.237,5.782)
         for j in range(5):
             x,y,z=arc(-s*1.903,-7.228,1.197,j*72,.318)
             strip(q,'copper',(-s*1.943,-7.221,.311),(x,y,z),.692,.396,end=(.132,.146))
@@ -145,8 +163,8 @@ def serve(p):
     for j in (-1,1):
         strip(a,'straw',(4.816+j*.539,13.138,-4.266),(4.841+j*.851,16.043,-4.383),.381,.519)
     teapot(p)
-    work=perform(p,5.14,(11.177,17.73,-4.47,0,1,0),(-11.397,17.968,-4.388,-3,53,-1),
-        body=(-1,4,-1),look=(5,8,1),blink=False,pace=1.214,speed=2.273,phase=.363,
+    work=perform(p,5.14,(11.047,18.841,-4.418,0,1,0),(-11.272,18.616,-3.716,1,62,5),
+        body=(-1,6,0),look=(8,12,-1),blink=False,pace=1.214,speed=2.273,phase=.363,
         r={.19:(7.346,18.642,-5.14,3,34,2),.29:(4.093,20.426,-6.229,1,141,1),
            .412:(2.341,20.894,-5.814,0,180,19),.552:(2.394,20.334,-5.696,0,180,28),
            .676:(4.151,19.864,-6.348,0,138,2),.841:(7.449,18.268,-4.836,0,38,2)},
@@ -218,7 +236,7 @@ def pine_twigs(q,s,z):
 
 
 def purify(p):
-    h=profile(p,7.476,mouth='laugh',iris='berry',brow=-6,depth=3.247,
+    h=profile(p,7.476,shore=True,mouth='laugh',iris='berry',brow=-6,depth=3.247,
               chin=24.017,cheek=.649,gaze=.212,blush='blossom',nose=.407)
     shrine_hair(p)
     wrap(p,A,F,slim=True,waist=17.682)
@@ -226,9 +244,10 @@ def purify(p):
     p.trousers(F,stock='milk',shoe='milk',wrap=F,sandals=True)
     b=p.body
     bevel(b,F,0,17.871,-.684,8.673,2.641,6.468)
-    fold(b,1.833,17.431,-4.394,1.171,F)
+    fold(b,2.672,17.603,-4.642,1.358,F)
+    strip(b,F,(3.747,17.486,-4.917),(6.277,13.547,-4.893),1.881,.917,end=(2.831,1.197))
     ring(b,'velvet',-.426,17.838,-4.049,.739,.254)
-    petals(b,-.411,17.591,-5.611,.989)
+    petals(b,-.411,17.591,-5.733,1.126)
     for j in (0,1):
         x=-.328-j*.784
         strip(p.skirt,'flour',(x,17.147,-5.481),(x-.523,13.971-j*.84,-5.638),.223,.337)
@@ -237,11 +256,13 @@ def purify(p):
             R(13.619-j*.808,.478,.477,.097,x-.51,-5.616))
     for s,_ in SIDES:
         p.sleeve(s,A,under=A,tip=A,edge=A)
-        p.hand(s,style='grasp' if s>0 else 'flat',size=.936)
-        q=drop(p,s,A,F,10.829,6.186)
+        p.hand(s,style='grasp' if s>0 else 'flat',size=1.092 if s>0 else 1.211)
+        q=drop(p,s,A,F,11.621,7.097)
         pine_twigs(q,s,.314)
-        cut(q,J,R(-10.861,3.258,1.293,.236,-s*3.351,3.361,s*.141),
+        cut(q,J,R(-13.733 if s>0 else -11.148,3.258,1.293,.236,-s*3.516,3.053,s*.141),
             R(.11,2.471,.933,.176,-s*3.043,2.994))
+        strip(q,A,(-s*2.581,-.14,2.13),(-s*4.795,1.611,2.017),
+              3.44,2.312,end=(2.735,1.874),lap=.493)
     q=p.grip[1]
     disc(q,'tea',0,2.798,0,.847,13.147)
     disc(q,'honey',0,8.891,0,1.128,.853)
@@ -251,8 +272,8 @@ def purify(p):
             x=s*(.736+j*.731+.359*(-1)**j)
             bevel(a,'milk',x,8.261-j*1.097,-.543,.989+j*.144,2.014,.621,rz=s*(43 if j%2 else -26))
         p.motion.append((a.name,(8.643,14.883,7.184*s),.321*s))
-    perform(p,4.75,(10.298,23.67,-4.446,-5,1,11),(-10.818,17.107,-3.617,-4,9,-59),
-            body=(1,5,-2),look=(5,-17,-2),pace=.967,speed=2.317,phase=.221,
+    perform(p,4.75,(10.467,23.761,-4.817,-5,1,11),(-11.841,17.147,-3.472,-7,12,-69),
+            body=(1,7,-2),look=(6,-23,-2),pace=.967,speed=2.317,phase=.221,
             r={.14:(6.192,24.742,-5.361,-11,-5,-6),.27:(9.247,22.794,-4.743,4,27,-29),
                .405:(3.401,21.456,-7.294,-7,11,19),.56:(8.105,24.632,-5.409,4,-13,-21),
                .73:(4.548,20.717,-5.91,2,-2,11),.85:(6.741,18.638,-6.192,-4,9,-6)},
@@ -265,9 +286,9 @@ def purify(p):
 
 
 def forge(p):
-    h=profile(p,7.573,mouth='grin',iris='clove',brow=6,chin=24.017,cheek=.714)
+    h=profile(p,7.573,shore=True,mouth='grin',iris='clove',brow=6,chin=24.017,cheek=.714)
     d=p.hair_color
-    bun(h,d,2.014,31.167,3.724,2.823,7)
+    bun(h,d,2.611,31.223,3.161,2.566,7)
     parting(p,1,height=.414,drop=.273)
     for s,_ in SIDES:
         hoop(h,s*3.96,25.794,-1.179,.451)
@@ -276,9 +297,9 @@ def forge(p):
         lock(h,d,[(3.114*s,30.224,-2.084),(5.137*s,29.739,-2.771),
                   (5.771*s,28.847,-2.664),(5.614*s,28.211,-2.813)],1.387,1.223,.447)
     for j in range(4):
-        x=4.172+j*.674
+        x=4.216+j*.746
         lock(h,d,[(2.697,31.622,2.418),(x,30.73,2.746+j*.722),
-                  (x+1.547,28.711,3.349),(x+.641,25.679-j*.257,3.079)],
+                  (x+1.913,29.937-j*.589,3.169),(x+.777,27.473-j*.958,2.513-j*.539)],
              1.859,2.011,.793)
     variation(p)
     disc(h,'chalk',0,30.634,-.591,8.792,1.026,8.727,rz=-7)
@@ -293,13 +314,16 @@ def forge(p):
         strip(b,A,(s*3.319,23.113,-1.847),(-s*.314,16.034,-3.416),1.728,.761)
         strip(b,A,(s*3.291,23.057,-1.873),(s*3.217,20.76,2.691),1.641,.84)
         p.sleeve(s,'skin',rolled=s==1,edge='chalk' if s==1 else None,cuff='night',size=1.067)
-        p.hand(s,'clove',size=1.081)
+        p.hand(s,'clove',size=1.224)
+        strip(b,'shade',(s*3.041,22.591,-2.484),(s*1.694,19.613,-3.231),.914,.583)
+        bevel(b,'smoke',s*2.523,21.714,-3.081,.879,.864,.457,rz=-s*12)
     p.trousers(A,shoe='tea',stock='skin',wrap='clove',sandals=True,flare=1.197)
     for s,_ in SIDES:
         bevel(p.shins[s],A,p.hips*s,5.362,0,4.659,2.674,4.963)
         bevel(p.shins[s],'night',p.hips*s,4.451,0,4.688,.427,5.046)
     flare(p.skirt,A,5.207,12.591,8.174,16.741,8.361,5.164,slope=.025)
     p.belt('clove',16.417,9.057,6.041,2.621,None)
+    bevel(b,A,0,17.961,.128,8.963,1.223,6.681,rz=4)
     bevel(b,'chalk',0,16.381,-.414,9.311,1.223,6.417,rz=4)
     fold(b,1.154,16.419,-3.911,.826,'chalk')
     for s,_ in SIDES:
@@ -318,12 +342,12 @@ def forge(p):
     a=p.grip[-1]
     disc(a,'bark',0,2.937,0,1.077,11.54)
     disc(a,'tea',0,-2.441,0,1.344,.684)
-    bevel(a,'iron',0,7.217,0,5.941,2.784,2.922)
-    bevel(a,'mist',0,7.281,0,1.386,3.011,3.172)
+    bevel(a,'ink',0,7.217,0,5.941,2.784,2.922)
+    bevel(a,'raven',0,7.281,0,1.386,3.011,3.172)
     for s,_ in SIDES:
-        bevel(a,'iron',s*2.614,7.199,.012,1.311,2.978,3.178)
-    perform(p,3.87,(5.279,14.639,-3.013,11,9,29,1.781,.591,.716),
-            (-9.774,20.651,-4.886,-5,9,22),body=(2,7,1),look=(0,7,2),
+        bevel(a,'coal',s*2.614,7.199,.012,1.311,2.978,3.178)
+    perform(p,3.87,(5.581,15.936,-3.493,7,9,27,1.827,.394,.611),
+            (-9.883,20.517,-4.124,-7,5,21),body=(1,9,0),look=(1,11,2),
             pace=.937,speed=3.527,phase=.097,heavy=(-1,),
             l={.15:(-7.643,23.873,-4.572,16,4,31),.22:(-6.137,26.738,-3.433,31,17,17),
                .29:(-4.266,15.753,-7.262,-101,-8,13),.34:(-4.542,17.284,-7.398,-81,7,9),

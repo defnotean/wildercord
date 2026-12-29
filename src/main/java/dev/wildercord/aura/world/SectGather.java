@@ -52,6 +52,7 @@ public final class SectGather {
     public int deliveries(){return visits;}
     public int catches(){return catches;}
     void grounds(boolean open){grounds=open;}
+    boolean grounds(){return grounds;}
 
     private static String tag(long address){return "wildercord.glade."+address;}
 
@@ -131,8 +132,10 @@ public final class SectGather {
             var bait=Vec3.atCenterOf(who.local(29,-26).below());
             quarry=herd.stream().filter(f->PondLine.clear(level,f,bait))
                 .min(Comparator.comparingDouble(f->f.distanceToSqr(bait))).orElse(null);
-        }else if(quarry==null || !herd.contains(quarry)){
-            var next=herd.stream().min(Comparator.comparingDouble(who::distanceToSqr)).orElse(null);
+        }else{
+            Mob next=who.outing.signal(who,herd);
+            if(next==null && quarry!=null && herd.contains(quarry))return;
+            if(next==null)next=herd.stream().min(Comparator.comparingDouble(who::distanceToSqr)).orElse(null);
             if(next!=quarry)who.reconsider();
             quarry=next;
         }
@@ -193,6 +196,7 @@ public final class SectGather {
             finished=true;
             returning=false;
             visits++;
+            m.outing.delivered(m,task,stored);
             m.reconsider();
             return;
         }
@@ -211,6 +215,7 @@ public final class SectGather {
 
     private void loaded(SectMember m){
         returning=true;
+        m.outing.packed(m,quarry);
         quarry=null;
         work=0;
         m.reconsider();
@@ -230,7 +235,7 @@ public final class SectGather {
     private void fish(ServerLevel level,SectMember m){
         var water=m.local(29,-26).below();
         if(!level.getFluidState(water).is(FluidTags.WATER))return;
-        work++;
+        work+=1+m.outing.lend(m,SectOuting.Job.POND,25);
         if(work%23==3)splash(level,water,2);
         if(work<59 || quarry==null || !level.getGameRules().get(GameRules.MOB_DROPS)
                 || !eligible(quarry,m.address(),true))return;
@@ -270,7 +275,8 @@ public final class SectGather {
     private void draw(ServerLevel level,SectMember m){
         var basin=m.local(96,-3).below();
         if(!level.getFluidState(basin).is(FluidTags.WATER) || !level.getFluidState(basin).isSource())return;
-        if(++work%13==0)splash(level,basin,3);
+        work+=1+m.outing.lend(m,SectOuting.Job.SPRING,26);
+        if(work%13==0)splash(level,basin,3);
         if(work>=96){
             noise(level,basin,house("pour",SoundEvents.BUCKET_FILL),.56F);
             splash(level,basin,12);
@@ -299,7 +305,9 @@ public final class SectGather {
     }
 
     private void reap(ServerLevel level,SectMember m){
-        if(++work<89 || !level.getGameRules().get(GameRules.MOB_GRIEFING))return;
+        if(!level.getGameRules().get(GameRules.MOB_GRIEFING))return;
+        work+=1+m.outing.lend(m,SectOuting.Job.FIELD,25);
+        if(work<89)return;
         work=0;
         boolean carrot=returning;
         int z=row.z()+row.lookZ(),start=carrot?106:92;

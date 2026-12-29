@@ -1,16 +1,18 @@
 """Elder Bramblewalker. Root stilts, a bell tree and an oil lamp
 sitting in a hollow between the ribs of the trunk."""
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig,SIDES,ZERO,offset,backhand
 
 
 def giant_elder():
     r=Rig('overhaul/giant_elder',{
         'peat':'150f16 2a161b 45221f 673627 945131',
-        'oak':'1c1419 44201a 6b3623 97522d b97948',
-        'bark':'2a1718 663720 91532d bc7c45 d59f5b',
-        'groove':'4a271e 7a442b ad7145 cf965c e7b775',
-        'dry':'6c4129 9c623d c6955e e6bf85 fde3a5',
-        'beard':'79442d a16d45 d2aa76 efd099 fff0c0',
+        'oak':'321a1b 562e22 754232 915437 b57852',
+        'bark':'422218 6b3924 965a38 b97f54 e2b074',
+        'groove':'623b29 965938 b17549 d39a68 f2c08c',
+        'dry':'795035 9e714e c89768 edbc87 f9d29e',
+        'beard':'8d5d3a b68057 dcb384 f8d799 ffe7bb',
         'fern':'182016 283315 494f15 6f791f a2a538',
         'leaf':'273512 435213 747f17 9ba937 dbca39',
         'sage':'434620 72712a 9e9943 d0c367 f6dd96',
@@ -18,29 +20,37 @@ def giant_elder():
         'copper':'481d15 83311a c76221 f29433 ffc253',
         'gold':'7e390e b86914 ef992d ffc54b fff18e',
         'lamp':'ef6504 ff8f08 ffc324 ffea76 ffffd7',
-        'stare':'77cf0b b6ec12 e6ff34 edff8c fcfed4',
+        'stare':'5d981b 8bc52f b5df52 e2fc87 f7ffb6',
         'rune':'93802b c6b344 e2cb76 fee197 fff9bc'
     },{'lamp':'glow','rune':'glow','stare':'eyes'})
 
     def leaf_clump(j,p,scale,lichen=0):
-        for i,(x,y,z,w) in enumerate([(-2,0,.2,2.8),(0,-.5,0,3.9),(2.34,.2,-.4,2.55),
-                                      (-.5,1.24,1.1,2.8),(.6,.47,-1,2.1)]):
-            j.box('leaf' if i%2==0 else 'fern',*offset(p,x*scale,y*scale,z*scale),
-                  w*scale,(1.57+i%2)*scale,2.92*scale,rx=i*8,ry=7+i*23,rz=21-i*8)
+        for i,(x,y,z,w) in enumerate([(-1.74,.47,.2,2.29),(0,-.5,0,3.71),(2.34,.2,-.4,2.56),
+                                      (-.5,1.24,1.1,2.71),(.6,.47,-1,2.16)]):
+            stem=offset(p,x*scale,y*scale,z*scale)
+            bevel(j,'leaf' if i%2==0 else 'fern',*stem,
+                  w*scale,(1.57+i%2)*scale,2.92*scale,.25,rx=i*8,ry=7+i*23,rz=21-i*8)
+            strip(j,'leaf',stem,offset(stem,x=(i-2)*.91*scale,y=(1.83-i%2*3.41)*scale,z=-.47),
+                  1.72*scale,1.23*scale,end=(.24,.27))
         if lichen:
             for i in range(3):
-                u=offset(p,(i-1)*1.21,-.8,-.55)
-                j.beam('sage' if i!=1 else 'leaf',u,offset(u,.56-i*.34,-lichen*(1-i*.21),0),.86,.94)
+                u=offset(p,(i-1)*1.04,-.77,-.61)
+                v=offset(u,.33-i*.34,-lichen*(1-i*.19),.16)
+                taper(j,'sage' if i!=1 else 'dry',(*u,1.13),
+                      (*offset(v,y=lichen*.41),.81),(*v,.17))
 
     def bell(j,name,p,h):
         b=j.joint(name,*p)
-        b.beam('peat',p,offset(p,y=-h),.49)
-        b.box('gold',*offset(p,y=-h+.76),1.29,1.12,1.29)
-        b.box('copper',*offset(p,y=-h),2.21,1.52,2.21)
-        b.box('copper',*offset(p,y=-h-1.09),2.94,1.83,2.94)
-        b.box('gold',*offset(p,y=-h-2.09),3.51,.8,3.51)
-        b.box('peat',*offset(p,y=-h-2.62),3.41,.47,3.41)
-        b.box('lamp',*offset(p,y=-h-3.21),.95,1.21,.95)
+        n=max(2,round(h/1.3))
+        for k in range(n):
+            bevel(b,'peat',*offset(p,y=-(k+.5)*h/n),.46+(k%2)*.29,h/n+.47,.77-(k%2)*.24)
+        def rim(width,high):
+            x,y,z=p
+            return R(y-h+high,width,width,width*.29,x,z)
+        bands(b,('peat','gold','copper','copper','gold'),rim(3.42,-2.71),rim(3.58,-2.32),
+              rim(3.51,-1.92),rim(2.91,-1.51),rim(2.27,.52),rim(.81,1.19))
+        bevel(b,'lamp',*offset(p,y=-1.19-h,z=-1.37),.54,.78,.34)
+        bevel(b,'peat',*offset(p,y=-3.04-h),.81,1.09,.84)
 
     hips=r.root.joint('tangle',0,22,1)
     trunk=hips.joint('shrine',0,26,1)
@@ -48,113 +58,153 @@ def giant_elder():
     face=trunk.joint('oak',0,43,0)
     beard=face.joint('beard',0,45,-8)
     antlers=face.joint('branches',0,53,0)
-    hips.box('peat',0,24,1,10,10,10,rx=-8)
-    trunk.box('peat',0,35,2,12,18,8,rx=-8)
-    trunk.box('oak',0,41,1,21,7,10,rz=3)
-    trunk.box('peat',0,43,0,16,9,11)
-    # Floating light within a wooden chapel.
-    lantern.box('peat',0,32.5,-4,6.19,7.61,4)
-    lantern.box('copper',0,33,-5.82,5.21,6.38,2)
-    lantern.box('lamp',0,32.55,-6.65,4.71,5.63,2)
-    lantern.box('gold',0,29.61,-5.72,6.62,1.06,5)
-    lantern.box('copper',0,28.73,-5.77,5.39,.77,4.8)
-    lantern.box('gold',0,36,-5.72,6.57,.84,4.8)
-    lantern.box('copper',0,36.77,-5.63,3.77,1.35,3)
-    lantern.box('lamp',0,37.58,-6.5,1.37,1.87,1.36)
-    face.box('oak',0,48,-3,13.7,11,10)
-    face.box('bark',0,51,-6,10.31,8,6.18,rx=-8)
-    face.box('peat',0,46.81,-8.03,12.54,6.57,3.16)
-    face.beam('groove',(0,52,-8),(0,45.48,-11.53),2.13,2.24)
-    face.box('dry',0,45.81,-11.63,2.84,1.51,2.07,rx=11)
-    face.box('peat',0,43,-9.6,4,2.74,3)
-    beard.beam('beard',(0,42.82,-9.33),(0,35.63,-9.39),2.73,2.38)
+    # Narrow braided bole. The frame opens beside the chapel and joins
+    # immediately under the lamp, leaving air beneath both arms.
+    bands(hips,'peat',R(20.04,6.73,6.44,1.51,0,1.47),
+          R(24.63,8.42,6.31,1.81,0,1.05),R(28.22,6.43,6.41,1.96,0,.31))
+    bands(trunk,('peat','oak','peat'),R(23.31,6.71,6.51,1.93,0,1),
+          R(31.16,12.07,9.23,2.71,0,1.13),R(40.44,17.61,10.04,3.19,0,.44),
+          R(46.17,9.11,10.31,2.73,0,.11))
+    bevel(lantern,'peat',0,32.5,-4,6.14,7.59,4.63)
+    bands(lantern,('copper','gold','copper','copper'),R(28.1,4.46,3.46,1.04,0,-5.47),
+          R(29.21,6.64,4.86,1.41,0,-5.61),R(29.93,6.73,4.83,1.47,0,-5.64),
+          R(35.65,5.16,3.96,1.23,0,-5.83),R(38.03,1.46,1.31,.31,0,-5.91))
+    bevel(lantern,'lamp',0,32.31,-7.19,3.51,4.19,2.23)
+    taper(lantern,'lamp',(0,33.44,-6.87,1.81),(.47,35.54,-6.67,1.03),(.17,36.11,-6.61,.18))
+    bands(face,'oak',R(41.29,6.84,5.18,1.53,0,-3.46),R(46.77,11.02,9.12,2.47,0,-3.84),
+          R(52.76,9.71,8.66,2.39,0,-3.14),R(55.32,4.71,5.44,1.17,0,-1.79))
+    taper(face,'groove',(0,54.61,-6.11,1.34,1.74),(0,49.31,-8.87,1.57,1.98),
+          (0,45.74,-11.46,1.86,1.87))
+    bevel(face,'dry',0,45.71,-11.21,1.93,1.47,1.47,.24,rx=11)
+    bevel(face,'peat',0,43.37,-9.06,3.21,2.21,2.73)
+    taper(beard,'beard',(0,42.78,-9.61,2.81,2.37),(0,37.11,-10.93,2.19,1.78),
+          (.31,34.11,-10.09,.36,.47))
     for s,n in SIDES:
-        lantern.box('gold',2.41*s,32.72,-7.43,.68,5.99,.83)
-        lantern.beam('copper',(s*2.18,35.74,-7.6),(s*1.04,33.55,-7.66),.42)
+        bevel(lantern,'gold',s*2.33,32.47,-7.66,.51,5.83,.74)
+        taper(lantern,'copper',(s*2.31,35.47,-7.63,.64),(0,37.46,-7.09,.41))
+        bevel(lantern,'copper',s*1.43,32.31,-8.26,.28,4.31,.37)
         # A window, not a flat mark on the chest.
-        trunk.path('bark',[(0,39.82,-5.23),(s*6.1,35.98,-6),
-                           (s*6.92,29.17,-5),(s*3.72,26.31,-5)],1.68,2.39)
-        trunk.path('peat',[(s*3,25,-2),(s*8.16,30.23,-3),(s*7.63,37,-1),(s*11.77,41,2)],4.32,5.51)
-        trunk.path('oak',[(s*1,24,-4),(s*6.47,26,-4.88),(s*11.11,35,-1),(s*6,43,2)],2.21,3.31)
-        trunk.path('groove',[(s*2,23,-5.46),(s*3,26,-5.89),(s*8.24,28.66,-4.66),(s*10,32,-3.21)],1.26,1.49)
-        hips.path('oak',[(s*8,19,-1),(-s*1,24,-3),(-s*5,28,-4.7)],3.48)
-        # Deep-set eyes, swept-back brow, forked wooden moustache.
-        face.beam('bark',(s*5,44,-6),(s*11,49,1),3.67,4.21)
-        face.box('stare',s*3.19,47.82,-9.61,3.33,1.77,1.33,rz=s*11)
-        face.box('peat',s*3.14,47.8,-10.37,.52,1.56,.46)
-        face.beam('dry',(s*.79,49.74,-10.27),(s*6.66,50.58,-8.83),1.92,2.54)
-        face.beam('beard',(s*3.71,49.87,-10.43),(s*8.66,51.68,-8.63),1.07,1.07)
-        face.path('groove',[(s*1,51,-8.33),(s*5,54,-6),(s*9,57,1)],2.24)
-        face.path('dry',[(s*5.65,48,-8.91),(s*7,44.39,-8.16),(s*9,42.36,-7.35)],1.31,1.74)
-        beard.path('beard',[(0,44.8,-10.68),(s*3,44,-11.14),(s*7,39.93,-10.66)],1.39,1.84)
+        taper(trunk,'bark',(0,39.82,-5.23,1.71,2.32),(s*5.64,35.98,-6,1.69,2.41),
+              (s*6.31,29.4,-5,1.89,2.04),(s*3.7,26.31,-5,1.46))
+        taper(trunk,'peat',(s*3,25,-2,3.16,3.31),(s*7.61,30.23,-3,3.41,3.83),
+              (s*7.44,37,-1,4.19,4.31),(s*11.77,41,2,4.42,5.31))
+        taper(trunk,'oak',(s*1,24,-4,2.27,3.07),(s*6.47,26,-4.88,2.37,2.91),
+              (s*10.36,35,-1,2.27,3.06),(s*6,43,2,2.11,3.17))
+        taper(trunk,'groove',(s*2,23,-5.46,1.14),(s*3,26,-5.89,1.29),
+              (s*8.24,28.66,-4.66,.94),(s*10,32,-3.21,.27))
+        taper(hips,'oak',(s*6,19,-1,3.46),(-s*1,24,-3,3.51),(-s*5,28,-4.7,2.46))
+        # The darker socket sits behind an amber-green point. Separate
+        # sideburns, brows and swept white roots leave the eyes open.
+        taper(face,'bark',(s*3,43,-5,3.19),(s*6.36,46,-5.83,3.03),(s*8.16,50,1,1.06))
+        bevel(face,'peat',s*2.71,47.83,-8.64,3.87,2.23,1.64,.21,rz=s*8)
+        bevel(face,'stare',s*2.61,47.67,-9.47,1.31,.93,.96,.29,rx=-90,rz=s*7)
+        taper(face,'peat',(s*1.47,47.94,-9.91,.28),(s*3.43,48.31,-9.73,.39))
+        taper(face,'oak',(s*3.83,45.81,-8.73,.93),(s*2.87,46.43,-9.63,.45),
+              (s*1.73,46.74,-9.64,.24))
+        taper(face,'beard',(s*.67,49.71,-10.07,1.79,2.17),(s*3.91,49.41,-9.66,1.83,2.43),
+              (s*6.11,48.23,-8.39,.31,.44))
+        taper(face,'dry',(s*1.23,50.23,-10.61,.84),(s*4.43,50.01,-9.37,1.01),
+              (s*6.64,50.86,-7.23,.21))
+        taper(face,'groove',(s*.79,51,-8.33,2.06),(s*3.17,54,-6,2.34),
+              (s*6.46,56.47,-1.67,.34))
+        taper(face,'groove',(s*4.61,48,-8.81,1.33,1.77),(s*5.37,44.67,-8.06,1.94,2.02),
+              (s*7.43,41.33,-7.07,.21))
+        taper(beard,'beard',(0,44.88,-11.13,1.46,1.66),(s*2.72,44.19,-11.37,1.53,1.86),
+              (s*5.68,40.14,-10.34,.23))
         for i in range(3):
-            x=s*(1.21+1.47*i)
-            beard.beam('dry' if i%2==0 else 'groove',(x,43.69,-9.33+i*.56),
-                       (x-s*.66,36.76+i*1.26,-8.97+i*.42),1.74,2.1)
-            beard.beam('beard',(x,42.06,-10.58+i*.54),(x+s*.68,38.34+i,-10.43+i*.73),.74)
+            x=s*(1.07+1.34*i)
+            taper(beard,'dry' if i%2==0 else 'groove',(x,43.69,-9.33+i*.56,1.97,2.28),
+                  (x-s*.41,39.23,-9.74+i*.47,1.73,1.93),
+                  (x-s*.67,34.69+i*1.71,-9.43+i*.34,.31,.43))
+            taper(beard,'beard',(x,42.43,-10.94+i*.57,1.18),(x+s*.41,38.14+i,-11.13+i*.76,.81),
+                  (x+s*.54,35.86+i*1.28,-11.31+i*.51,.16))
         # Two twisting legs. Each climbs around its own hollow centre.
         leg=hips.joint('knee_'+n,5*s,22,1)
         ankle=leg.joint('root_'+n,9*s,11,1)
         toe=ankle.joint('roots_'+n,s*10,4,0)
-        leg.path('peat',[(s*4,24,1),(s*10,17,-1),(s*9,11,1)],4.91,5.26)
-        leg.path('bark',[(s*3,24,-2),(s*11.62,18,-3),(s*5.92,12,-1.88)],2.82,2.92)
-        leg.path('oak',[(s*6,22,1),(s*6,17,-3.9),(s*11,11.72,-1)],2.21)
-        ankle.path('oak',[(s*9,12,0),(s*7,8,1),(s*10,3,0)],4.61,5.56)
-        ankle.path('bark',[(s*6,13,-1.86),(s*9,9,-2.67),(s*8.46,4,-1.87)],2.44)
-        ankle.path('peat',[(s*11,12,1),(s*10,6,3),(s*12,2,-1)],3.26)
-        ankle.path('fern',[(s*7,13,-3.42),(s*10.32,10,-3.08),(s*11,5,.34)],1.14)
-        leaf_clump(leg,(s*7.5,18,-3.69),.82,3)
+        taper(leg,'peat',(s*4,24,1,4.39,5.13),(s*9.29,17,-1,4.63,4.97),(s*9,11,1,4.83,5.11))
+        taper(leg,'bark',(s*3,24,-2,2.56),(s*11.19,18,-3,2.78),(s*5.92,12,-1.88,1.93))
+        taper(leg,'oak',(s*6,22,1,2.33),(s*6,17,-3.9,2.01),(s*11,11.72,-1,2.14))
+        taper(ankle,'oak',(s*9,12,0,4.27,5.11),(s*7,8,1,4.76,5.13),(s*10,3,0,5.57,6.19))
+        taper(ankle,'bark',(s*6,13,-1.86,1.98),(s*9,9,-2.67,2.42),(s*8.46,4,-1.87,2.76))
+        taper(ankle,'peat',(s*11,12,1,2.86),(s*10,6,3,3.23),(s*12,2,-1,1.53))
+        taper(ankle,'fern',(s*7,13,-3.42,1.27),(s*10.32,10,-3.08,1.11),(s*11,5,.34,.41))
+        leaf_clump(leg,(s*7.5,18,-3.69),.76,3.54)
+        taper(leg,'fern',(s*2.67,25.41,-5.42,1.26),(s*4.61,22.57,-5.43,.99),
+              (s*9.21,19.77,-5.04,.57))
+        taper(ankle,'leaf',(s*9.51,11.44,-3.07,1.19),(s*5.71,8.21,-3.76,1.11),
+              (s*6.46,6.03,-4.33,.97),(s*11.57,3.41,-3.36,.27))
         for i in range(5):
             x=s*(i-2)
-            toe.path('bark' if i%2 else 'oak',[(s*10+x,5,-1),(s*10+x*2.26,2.66,-3),
-                      (s*10+x*3.18,1,-8+abs(x)*1.66)],1.97,2.14)
-        toe.beam('peat',(s*10,4,1),(s*12,1,7),2.43)
+            taper(toe,'bark' if i%2 else 'oak',(s*10+x,5,-1,2.41,2.67),
+                  (s*10+x*2.17,2.86,-3,2.04,2.19),
+                  (s*10+x*3.16,1.16,-7.77+abs(x)*1.61,1.19,1.36),
+                  (s*10+x*3.74,.11,-9.11+abs(x)*1.74,.34,.68))
+        taper(toe,'peat',(s*10,4,1,2.77),(s*12,1,7,1.34),(s*14,.37,8.21,.49))
         # Forked rake-hands. Loose vines trail in the opposite phase.
         limb=trunk.joint('bough_'+n,s*11,40,0)
         elbow=limb.joint('limb_'+n,s*21,28,1)
         wrist=elbow.joint('rake_'+n,s*26,13,-3)
-        limb.path('oak',[(8*s,41,0),(17*s,38,-1),(21*s,28,1)],5.12)
-        limb.path('bark',[(12*s,41,-2),(16*s,34,-2.62),(21*s,30,1)],3.26)
-        limb.path('peat',[(12*s,37,-2),(19*s,35,-2.33),(20*s,28,-1)],2.64)
-        elbow.path('peat',[(21*s,29,1),(25*s,22,-2),(26*s,13,-3)],4.72)
-        elbow.path('bark',[(22*s,30,-2),(20*s,23,-3),(27*s,15,-5),(25*s,12,-4.2)],2.67)
-        elbow.path('oak',[(21*s,29,2),(26*s,24,-1),(23*s,18,-5),(27*s,12,-2)],2.41)
-        elbow.path('fern',[(21*s,29,-1),(24*s,26,-4.62),(25*s,21,-4.37),(27*s,19,-2)],1.31)
-        wrist.box('oak',s*26,12,-3.5,6,5,4.62,rz=-s*14)
+        taper(limb,'oak',(8*s,41,0,4.91),(17*s,38,-1,5.11),(21*s,28,1,4.26))
+        taper(limb,'bark',(12*s,41,-2,3.31),(16*s,34,-2.62,3.17),(21*s,30,1,2.93))
+        taper(limb,'peat',(12*s,37,-2,2.17),(19*s,35,-2.33,2.61),(20*s,28,-1,2.11))
+        taper(elbow,'peat',(21*s,29,1,4.53),(25*s,22,-2,4.73),(26*s,13,-3,4.01))
+        taper(elbow,'bark',(22*s,30,-2,2.16),(20*s,23,-3,2.91),
+              (27*s,15,-5,2.53),(25*s,12,-4.2,1.37))
+        taper(elbow,'oak',(21*s,29,2,2.37),(26*s,24,-1,2.61),
+              (23*s,18,-5,2.39),(27*s,12,-2,2.13))
+        taper(elbow,'leaf',(21*s,29,-1,1.51),(24*s,26,-4.62,1.24),
+              (25*s,21,-4.37,1.31),(27*s,19,-2,.57))
+        bevel(wrist,'oak',s*26,12,-3.5,5.17,4.47,4.17,.29,rz=-s*14)
         for i in range(4):
             x=s*(i-1.39)
             finger=wrist.joint(n+'_twig_'+str(i),26*s+x,12,-4)
-            finger.path('bark' if i%2 else 'oak',[(26*s+x,13,-4),(26*s+x*3.33,7,-6),
-                        (25*s+x*3.66,1.4+abs(x),-8.64)],1.91,2.26)
-            finger.beam('peat',(25*s+x*3.66,1.4+abs(x),-8.64),(24*s+x*3.37,.52+abs(x),-8.61),1.1)
-        # A carved stone in each shoulder knot, and its hanging bell.
-        limb.box('monument',s*13.6,40.91,-3.54,6.16,8.21,4.2,rx=14,rz=s*22)
-        limb.path('rune',[(s*14.3,43.18,-5.44),(s*11.93,41.16,-5.87),
-                  (s*13.56,39.35,-6.42),(s*15.7,41.16,-6.02),(s*14.3,43.18,-5.44)],.59)
-        limb.beam('rune',(s*13.56,39.35,-6.42),(s*13.14,37.59,-6.56),.67)
-        leaf_clump(limb,(s*10.22,38,-5),.94,5.27)
-        leaf_clump(limb,(s*17.78,39,-3),1.14,3.7)
-        leaf_clump(elbow,(s*22.22,28,-4.56),1.08,6.21)
-        elbow.beam('oak',(s*23,27,1),(s*17.44,26,2),1.41)
+            taper(finger,'bark' if i%2 else 'oak',(26*s+x,13,-4,2.23,2.43),
+                  (26*s+x*3.33,7.63,-6,1.86,2.04),(26*s+x*3.66,2.36+abs(x),-8.64,1.37),
+                  (25*s+x*3.37,.36+abs(x)*.31,-8.61,.44,.61))
+        taper(wrist,'oak',(s*24.61,14,-4,1.87),(s*20.43,10.42,-5.67,1.47),
+              (s*20.31,6.17,-7.74,.38))
+        # Paired weathered stones, each with a bifurcated inlaid rune.
+        bevel(limb,'monument',s*13.61,40.91,-3.54,6.51,8.36,4.29,.28,rx=14,rz=s*22)
+        taper(limb,'rune',(s*14.3,43.18,-5.44,.33),(s*12.11,41.66,-5.88,.41),
+              (s*12.51,40.31,-6.37,.34),(s*13.56,39.35,-6.42,.37),
+              (s*15.7,41.16,-6.02,.36),(s*14.3,43.18,-5.44,.29))
+        taper(limb,'rune',(s*14.5,43.11,-5.47,.31),(s*13.63,39.58,-6.39,.47),
+              (s*12.74,37.63,-6.55,.18))
+        taper(limb,'rune',(s*12.09,39.91,-6.34,.31),(s*15.04,39.18,-6.71,.37))
+        leaf_clump(limb,(s*10.22,38,-5),.91,7.13)
+        leaf_clump(limb,(s*17.78,39,-3),.89,4.71)
+        leaf_clump(elbow,(s*22.22,28,-4.56),1.06,8.14)
+        leaf_clump(elbow,(s*26.34,18,-3.46),.81,4.63)
+        for k in range(3):
+            x=s*(21.24+1.31*k)
+            y=27.81-1.01*k
+            taper(elbow,'beard' if k==1 else 'sage',(x,y,-5.11,1.13),
+                  (x+s*.71,y-2.31,-5.64,.86),(x+s*1.66,y-6.14-k,-5.33,.64),
+                  (x+s*1.84,y-7.17-k,-5.17,.24))
+        taper(elbow,'sage',(s*24.76,25.91,-4.77,.91),
+              (s*21.47,22.91,-4.97,.71),(s*24.71,20.71,-5.51,.46))
+        taper(elbow,'oak',(s*23,27,1,1.71),(s*17.44,26,2,.81))
         bell(elbow,'wrist_bell_'+n,(s*17.6,26,2),4)
         # Silhouette of a pollarded tree against the sky.
         crown=antlers.joint('crown_'+n,s*5,53,1)
         def branch(points,w,mat='oak'):
-            crown.path(mat,[(s*x,y+(2.18 if s==1 and x>12 else 0),z) for x,y,z in points],w)
+            taper(crown,mat,*[(s*x,y+(2.18 if s==1 and x>12 else 0),z,w*(1-.49*i/len(points)))
+                               for i,(x,y,z) in enumerate(points)])
         branch([(3,51,1),(11,56,3),(16,57,4),(21,54,2),(24,54,2)],3.41)
         branch([(7,53,3),(12,58,3),(12,62,4),(16,65,4)],1.62,'bark')
         branch([(21,54,2),(27,58,0),(31,58,-1)],1.89)
         branch([(14,57,4),(18,62,1),(21,62,0)],1.43)
         branch([(5,49,1),(14,46,-1),(19,49,-3),(26,47,-1),(31,51,1)],2.12,'peat')
         branch([(17,48,-1),(20,49,-3),(23,52,-6),(27,51,-7)],1.39,'bark')
-        branch([(8,55,0),(6,60,-2),(1,62,-1),(1,65,-3)],1.63)
+        branch([(8,55,0),(6,60,-2),(1,62,-1),(3 if s==1 else 1,65,-3)],1.63)
         branch([(4,58,1),(9,62,-2),(8,64,-2)],1.05,'bark')
         branch([(13,46,0),(20,44,1),(28,44,2),(32,41,0)],1.51)
         extra=2.18 if s==1 else 0
-        bell(crown,'bell_'+n,(27*s,58+extra,0),4.52)
+        bell(crown,'bell_'+n,(27*s,58+extra,0),3.71 if s<0 else 5.67)
         bell(crown,'outer_bell_'+n,(32*s,41+extra,0),6.57)
         for x,y,z,w,d in [(5,60,-2,.75,0),(16,65,4,1,0),(20,62,0,.94,0),(31,58,-1,1.18,0),
-                           (17,55,2,1.21,6),(27,47,-2,.92,6),(30,52,1,1.09,0),(14,45,0,.85,3)]:
+                           (17,55,2,1.21,6),(27,47,-2,.92,6),(30,52,1,1.09,0),(14,45,0,.85,3),(11,57,3,.74,9),(30,44,2,.83,0)]:
             leaf_clump(crown,(s*x,y+(extra if x>12 else 0),z),w,d)
     old_growth(r)
     backhand(r,'m2','m28')

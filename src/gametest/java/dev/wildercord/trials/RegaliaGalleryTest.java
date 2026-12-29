@@ -268,7 +268,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "drowned_bell_warden" -> 12;
                         case "lantern_bearer" -> -5;
                         case "kiln_widow" -> 14;
-                        case "rootcoil_serpent" -> 4;
+                        case "rootcoil_serpent" -> 22;
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
                         case "giant_matriarch" -> 48;
@@ -276,10 +276,10 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "bandit_captain" -> 11;
                         case "riftcaller" -> -7;
                         case "shrine_cat" -> switch(portrait) {
-                            case "cat_odie" -> 23;
-                            case "cat_freya" -> -16;
-                            case "cat_kuro" -> 31;
-                            default -> 24;
+                            case "cat_odie" -> 26;
+                            case "cat_freya" -> -14;
+                            case "cat_kuro" -> 35;
+                            default -> 28;
                         };
                         case "oathbound_bastion","oathbound_banner_marshal" -> 9;
                         case "oathbound_halberdier" -> 5;
@@ -363,7 +363,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double eye = focus + switch(name) {
                     case "reed_crowned_ferryman" -> .57;
-                    case "hollow_bell" -> .21;
+                    case "hollow_bell" -> -.79;
                     case "rootcoil_serpent" -> 1.62;
                     case "sandmaw_wyrm" -> .57;
                     case "kiln_widow" -> 1.17;
@@ -379,6 +379,15 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
                 if (name.equals("gravekeeper")) spadeFrames(c,id,"front");
+                if (name.equals("rootcoil_serpent") || name.equals("shrine_cat") || name.equals("hollow_bell")){
+                    double turn= Math.toRadians(name.equals("shrine_cat")?23:-27);
+                    double under=name.equals("hollow_bell")?.45:eye-.291;
+                    double tilt=Math.toDegrees(Math.atan2(under-focus,distance));
+                    server.runCommand("tp @a "+(Math.sin(turn)*distance)+" "+(181+under-1.62)+" "+
+                        (Math.cos(turn)*distance)+" "+(180-Math.toDegrees(turn))+" "+tilt);
+                    c.waitTicks(6);
+                    c.takeScreenshot(TestScreenshotOptions.of("quarter_"+portrait).disableCounterPrefix());
+                }
                 // Use the same live creature at a player's eye height.
                 // Then look back up the far flank for seams hidden by
                 // the armour, wings or weapon in the painted view.
@@ -414,9 +423,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 if (name.equals("mojito")) dogFrames(c,id);
                 if (name.equals("ashen_stag")) {
                     stagFrames(c,id);
-                    double threeQuarter=Math.toRadians(-24);
+                    double threeQuarter=Math.toRadians(-13);
                     server.runCommand("tp @a "+(Math.sin(threeQuarter)*distance)+" "+(181+eye-1.62)+" "+
-                        (Math.cos(threeQuarter)*distance)+" -156 "+pitch);
+                        (Math.cos(threeQuarter)*distance)+" -167 "+pitch);
                     c.waitTicks(7);
                     c.takeScreenshot(TestScreenshotOptions.of("stag_oblique").disableCounterPrefix());
                 }

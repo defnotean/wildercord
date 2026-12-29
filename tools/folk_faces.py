@@ -9,7 +9,7 @@ from rig_art import SIDES
 
 def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
             age=False,gaze=-.19,depth=3.452,cheek=.765,nose=.648,chin=23.748,
-            freckle=False,temples=True,bare=False,ears=True,arch=None,blush='skin'):
+            freckle=False,temples=True,bare=False,ears=True,arch=None,blush='skin',shore=False):
     h=p.head
     f=p.face
     m=p.mouth
@@ -21,9 +21,15 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
     p.chin=chin
     def plane(y,width,d,front,corner):
         return R(y,w*width,d,corner,0,-front+d*.5)
-    bands(h,'skin',
-          plane(chin,.597+cheek*.109,g*1.437,g-.518,.824),
-          plane(25.106,.862+cheek*.069,g*1.761,g-.082,1.018),
+    jaw=[plane(chin,.597+cheek*.109,g*1.437,g-.518,.824),
+         plane(25.106,.862+cheek*.069,g*1.761,g-.082,1.018)]
+    if shore:
+        # Leave a little room below the smile. The angle of the jaw
+        # continues round to the nape, even when the head tips back.
+        jaw=[plane(chin,.413+cheek*.172,g*1.281,g-.684,.923),
+             plane(24.298,.649+cheek*.167,g*1.541,g-.219,1.024),
+             plane(25.174,.825+cheek*.088,g*1.69,g-.087,1.13)]
+    bands(h,'skin',*jaw,
           plane(26.384,.965+cheek*.046,g*1.976,g,1.143),
           plane(28.918,.995,g*2.043,g-.012,1.227),
           plane(30.981,.861,g*1.788,g-.368,1.219))
@@ -46,7 +52,11 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
         y=27.368+lift
         z=-g
         angle=-.042 if mouth in ('laugh','smile','grin') else .083 if mouth=='wry' else .163
-        if squint:
+        if shore and squint:
+            line(h,'pupil',[(x-s*.789,y-.154,z-.139),(x-s*.556,y+.193,z-.177),
+                            (x-s*.174,y+.349,z-.199),(x+s*.434,y+.314,z-.136),
+                            (x+s*.763,y+.107,z-.079)],.269,.281)
+        elif squint:
             line(h,'pupil',[(x-.724,y-.147,z-.126),(x-.349,y+.241,z-.158),
                             (x+.244,y+.334,z-.167),(x+.777,y-.014,z-.121)],.209,.214)
         else:
@@ -55,8 +65,14 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
             xx=x+gaze-s*.077
             bevel(h,iris,xx,y+.029,z-.174,1.038,high-.041,.205)
             bevel(h,'pupil',xx,y+.176,z-.281,.827,high-.318,.151)
-            line(h,'pupil',[(x-.967,y+.387-angle*s,z-.222),
-                            (x-.229,y+.569,z-.287),(x+.967,y+.48+angle*s,z-.226)],.249,.222)
+            if shore:
+                bend=brow*.004
+                line(h,'pupil',[(x-.971*s,y+.362-bend,z-.194),(x-.486*s,y+.577-bend,z-.273),
+                                (x+.438*s,y+.633+bend,z-.276),(x+.911*s,y+.618+bend,z-.161)],.236,.212)
+                bevel(h,iris,xx,y-.273,z-.31,.552,.214,.123,rz=s*5)
+            else:
+                line(h,'pupil',[(x-.967,y+.387-angle*s,z-.222),
+                                (x-.229,y+.569,z-.287),(x+.967,y+.48+angle*s,z-.226)],.249,.222)
             f.box('white',xx+.234,y+.284,z-.387,.287,.313,.117)
             f.box('white',xx-.128,y-.252,z-.31,.112,.116,.115)
             if not age:
@@ -71,8 +87,16 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
         out=(x+s*1.093,b+.013+brow*.013,z-.064)
         colour=arch or hair
         thickness=.479 if age else .339
-        strip(h,colour,inner,peak,thickness,.317,lap=.196)
-        strip(h,colour,peak,out,thickness+.117,.369,end=(thickness*.55,.213),lap=.136)
+        if shore:
+            inner=(x-s*.851,b-.052-brow*.018,z-.211)
+            peak=(x+s*.144,b+.165,z-.198)
+            out=(x+s*.951,b-.041+brow*.015,z-.128)
+            thickness+=.068
+            strip(h,colour,inner,peak,thickness,.311,end=(thickness+.059,.38),lap=.09)
+            strip(h,colour,peak,out,thickness+.126,.38,end=(thickness*.66,.241),lap=.062)
+        else:
+            strip(h,colour,inner,peak,thickness,.317,lap=.196)
+            strip(h,colour,peak,out,thickness+.117,.369,end=(thickness*.55,.213),lap=.136)
         if age:
             strip(f,'closed' if blush=='skin' else blush,
                   (x+s*.823,y-.4,z-.071),(x+s*1.187,y-.589,z+.002),.101,.165)
@@ -94,6 +118,12 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
             R(25.647,2.346,.309,.071,0,-g-.112))
         cut(m,'milk',R(25.218,1.055,.246,.079,0,-g-.073),
             R(25.639,2.011,.292,.093,0,-g-.204))
+    elif shore and mouth in ('quiet','smile'):
+        rise=.137 if mouth=='quiet' else .257
+        width=1.046 if not squint else 1.284
+        line(m,'closed',[(x*width,y,-g-.091) for x,y in
+                         [(-.86,25.417+rise),(-.471,25.376),(.281,25.339),
+                          (.748,25.401),(.944,25.422+rise*.667)]],.189,.213,.028)
     else:
         rise={'smile':.294,'still':.018,'stern':-.288,'quiet':.142,'wry':.344}[mouth]
         line(m,'closed',[(x,y,-g-.067) for x,y in

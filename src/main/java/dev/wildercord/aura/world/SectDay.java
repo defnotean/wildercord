@@ -29,6 +29,24 @@ public final class SectDay {
         return new Plan(duty,Place.COURT,x,z,dx,dz,Incident.NONE,Beat.NONE);
     }
 
+    /** The last light overlaps supper. Those with a job still have to
+     * finish it and a hungry pupil won't skip the meal for an outing. */
+    static boolean sunset(long time){
+        int t=Math.floorMod(time,24000);
+        return t>=11400 && t<13100;
+    }
+    static boolean stars(long time){
+        int t=Math.floorMod(time,24000);
+        return t>=13600 && t<17800;
+    }
+    static boolean canWatch(Plan p){
+        if(p.event()!=Incident.NONE)return false;
+        return switch(p.duty()){
+            case DRILL, LEISURE, VIGIL, LISTEN, SOCIAL, STUDY, EAT, FISH -> true;
+            default -> false;
+        };
+    }
+
     public static Incident incident(long time,int campus){
         // Deal without replacement. The next eight draws are shuffled
         // afresh, while both halves of a scene still agree after a relog.

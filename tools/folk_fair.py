@@ -1,4 +1,5 @@
 """The lamplighter, hot spring hostess, and koi fisher at Sakura."""
+from math import sin, cos, radians
 from carving import ring as R, bevel, cut, strip, bands
 from folk_troupe import line, ring, disc, flare, purse, chart, buckle
 from folk_faces import profile, variation, parting, bun, whiskers, lock
@@ -39,16 +40,36 @@ def painted_lamp(p):
 
 
 def lights(p):
-    h=profile(p,7.184,mouth='smile',iris='raven',brow=-8,chin=23.653,gaze=-.314,cheek=.318)
+    h=profile(p,7.184,shore=True,mouth='smile',iris='raven',brow=-8,chin=23.653,gaze=-.314,cheek=.318)
     d=p.hair_color
     parting(p,-1,drop=.237)
     bun(h,d,3.191,28.433,3.114,1.819)
     variation(p)
-    for j in range(3):
-        bevel(h,d,j*.647-.617,24.072,-3.183,.717,1.21,.871,rz=11-j*14)
+    # Three uneven tufts and stubble run out toward the jaw. Keep
+    # exposed skin between them, like the small fork on his plate.
+    for j in range(-2,3):
+        x=j*.738
+        y=24.014+.183*abs(j)
+        strip(h,d,(x,24.493+(j+2)%2*.072,-3.181),
+              (x+.147,y-.556+.134*(j%2),-3.716+.074*abs(j)),
+              .557,.737,end=(.671-.116*abs(j),.588))
+    for s,_ in SIDES:
+        for j in range(2):
+            bevel(h,d,s*(1.91+.361*j),24.538+j*.361,-2.953+.204*j,
+                  .337,.596-j*.104,.426,rz=3*s)
+        lock(h,d,[(s*2.596,30.336,-2.611),(s*3.883,29.227,-2.463),
+                  (s*4.701,28.896,-1.964),(s*4.933,28.171,-1.393)],1.174,1.366,.653)
+        lock(h,d,[(s*2.141,28.961,3.119),(s*3.167,26.191,3.287),
+                  (s*4.276,25.547,3.149),(s*4.851,26.032,3.325)],1.891,1.977,.311)
     disc(h,'milk',.223,31.026,.612,8.419,2.731,8.394,rz=-8)
     disc(h,'milk',.527,32.322,.829,6.514,1.027,6.851,rz=-6)
-    fold(h,3.677,28.237,1.434,.812,'milk')
+    fold(h,3.877,28.237,1.434,.812,'milk')
+    for s,_ in SIDES:
+        for j in range(4):
+            bevel(h,'indigo',s*(3.979-j*.286),31.031+.271*(j%2),-.937+j*1.522,
+                  .486,.611,.667,rz=s*31,rx=19)
+    bevel(h,'indigo',4.902,27.939,.806,.681,.983,.226,rz=33)
+    bevel(h,'indigo',3.133,28.233,.628,.592,.604,.164,rz=51)
     for j in range(7):
         x=3.573-j*1.111
         y=30.983-.176*x
@@ -57,7 +78,13 @@ def lights(p):
         bevel(h,'indigo',x+.397,y+.693,z+.022,.361,.371,.264,rz=49)
     wrap(p,A,F,slim=True,waist=15.579)
     p.trousers(F,stock='skin',shoe='tea',wrap=F,sandals=True,flare=1.253)
-    pleats(p,F,4.629,11.628,7.881,15.447)
+    # Cropped split trousers and a narrow overlapped inner robe.
+    pleats(p,F,7.824,10.809,7.543,15.447)
+    cut(p.body,'skin',R(20.742,.392,.61,.061,0,-2.617),
+        R(23.572,3.416,1.631,.273,0,-1.629))
+    strip(p.body,'flour',(-1.641,22.633,-2.271),(.874,16.284,-3.079),1.587,.859)
+    strip(p.skirt,'chalk',(-.394,15.447,-3.814),(-.091,7.962,-4.366),.936,.709)
+    strip(p.skirt,'flour',(-2.916,15.093,-3.456),(-3.979,6.734,-4.382),.759,.687)
     p.belt('night',15.667,8.317,6.707,2.294,None)
     fold(p.body,-1.896,15.658,-3.775,.742,'flour')
     b=p.body
@@ -76,15 +103,16 @@ def lights(p):
         for j in range(3):
             strip(p.skirt,'chalk',(s*(4.75-j*.273),7.34+j*2.314,-3.274),
                   (s*(7.218-j*.636),7.734+j*2.299,-2.716),.693,.689)
-        bevel(p.shins[s],F,p.hips*s,5.283,0,4.284,3.588,4.543)
+        cut(p.shins[s],F,R(4.426,5.354,5.194,.894,p.hips*s,.268),
+            R(9.793,4.596,4.743,.711,p.hips*s,-.069))
     purse(p.skirt,3.811,12.012,-4.111,3.493,4.521,'tea','straw',-9)
     for j in range(3):
         x=3.217+j*.933
         strip(p.skirt,'honey',(x,13.787,-4.437),(x-.381+j*.432,17.539+j*.581,-4.246),.451,.491)
         disc(p.skirt,'strap' if j!=1 else 'mist',x-.381+j*.432,17.736+j*.593,-4.235,.668,1.177)
     painted_lamp(p)
-    a=perform(p,4.19,(6.292,12.828,-2.591,9,24,7),(-7.413,22.797,-1.589,1,-21,11),
-              body=(1,6,-1),look=(7,11,-4),free=1,pace=.97,speed=3.28,phase=.274,
+    a=perform(p,4.19,(7.386,12.893,-2.191,3,18,-6),(-7.487,22.897,-1.689,1,-21,12),
+              body=(1,8,-1),look=(9,16,-4),free=1,pace=.97,speed=3.28,phase=.274,
               l={.14:(-7.636,23.804,-1.236,4,-21,8),.38:(-7.865,22.796,-1.272,2,-21,5),
                  .58:(-7.981,22.447,-1.234,-4,-22,4),.82:(-7.864,22.791,-1.383,3,-23,8)},
               r={.22:(7.443,16.146,-1.411,2,-20,13),.44:(10.127,16.207,1.561,-8,-44,64),
@@ -110,11 +138,16 @@ def towels(h):
 
 
 def soak(p):
-    h=profile(p,8.219,mouth='laugh',age=True,brow=-12,squint=True,blush='blossom',
+    h=profile(p,8.219,shore=True,mouth='laugh',age=True,brow=-12,squint=True,blush='blossom',
               chin=23.386,depth=3.566,cheek=1.034)
     d=p.hair_color
-    bun(h,d,3.529,28.841,3.162,2.804,12)
+    bun(h,d,3.719,28.913,2.617,2.743,16)
     parting(p,1,drop=.081)
+    for s,_ in SIDES:
+        lock(h,d,[(s*2.324,30.613,-1.091),(s*3.829,29.761,-2.618),
+                  (s*4.372,28.051,-1.769),(s*4.729,27.491,-1.16)],1.841,1.566,.713)
+        lock(h,d,[(s*3.669,28.322,-1.021),(s*4.186,26.971,-.863),
+                  (s*4.041,26.099,-.814),(s*3.517,25.246,-.191)],1.653,1.732,.599)
     variation(p)
     for j in range(3):
         x=4.467+j*.38
@@ -122,7 +155,11 @@ def soak(p):
         if j>0:disc(h,'velvet',x,28.077-j*.377,-2.295,.581,1.51)
     bevel(h,'white',0,31.843,-.611,6.283,1.567,6.489,rz=6)
     bevel(h,'milk',0,32.466,-.56,6.623,1.113,6.441,rz=6)
-    bevel(h,'milk',.049,31.828,-3.487,6.618,1.049,1.382,rz=6)
+    for j in range(5):
+        x=(j-2)*1.115
+        bevel(h,'milk',x,32.331+.077*x,-.572,1.411,1.407,6.702-.169*abs(x),
+              rz=9-3*j,rx=7-3*abs(j-2))
+        bevel(h,'white',x,31.732+.098*x,-3.379+.111*abs(x),1.439,.691,1.523,rz=11-j*4)
     wrap(p,A,F,waist=16.291)
     p.trousers(F,stock='milk',shoe='milk',wrap='berry',sandals=True)
     pleats(p,A,1.913,13.668,8.278,16.067,1.099)
@@ -137,7 +174,8 @@ def soak(p):
     ring(a,'smoke',-1.153,7.896,-4.838,1.887,.39,.451,n=8,start=200,stop=346)
     bevel(b,J,0,16.483,-.423,9.462,3.041,7.459)
     bevel(b,'blossom',0,16.693,-.497,9.547,.561,7.576,rz=-4)
-    fold(b,-.638,16.128,-4.593,1.061,J)
+    fold(b,-.746,16.016,-4.626,1.231,J)
+    strip(b,J,(-1.326,15.67,-5.176),(-2.164,10.679,-5.631),.827,.692,end=(1.372,.726))
     for j in range(5):
         petals(a,4.911-j*.363,3.181+j*2.217,-3.899+j*.124,.931+j%2*.433)
     for s,_ in SIDES:
@@ -156,7 +194,7 @@ def soak(p):
             petals(q,x+(1+j%2*1.243)*s,y-7.514+j*1.87,-.499-j*.261,1.034+.251*(j%2))
     towels(p.grip[-1])
     perform(p,4.14,(4.16,24.316,-3.636,7,38,-166,.246,-1,-.714),(-7.237,18.374,-4.869,-2,6,2),
-            body=(1,7,-2),look=(6,3,-8),speed=2.263,phase=.488,pace=1.224,blink=False,
+            body=(1,7,-2),look=(9,8,-8),speed=2.263,phase=.488,pace=1.224,blink=False,
             r={.16:(4.482,22.117,-4.422,3,37,-156),.33:(3.751,24.994,-3.522,-1,64,-161),
                .48:(4.11,24.132,-3.522,-1,64,-164),.68:(5.826,20.579,-4.921,-3,49,-77),
                .846:(6.921,19.43,-5.183,-11,27,-37)},
@@ -169,12 +207,21 @@ def soak(p):
 
 
 def fishing(p):
-    h=profile(p,8.226,mouth='laugh',brow=-8,age=True,squint=True,nose=.991,depth=3.641,chin=23.643)
+    h=profile(p,8.226,shore=True,mouth='laugh',brow=-8,age=True,squint=True,nose=.991,depth=3.641,chin=23.643)
     parting(p,1,height=.106)
     whiskers(p,w=1.039,beard=1.567,grin=True)
     bevel(p.mouth,'white',0,25.682,-p.depth-.396,2.422,.413,.183)
     variation(p)
-    hat(h,'straw','honey',8.926)
+    brim=hat(h,'straw','honey',10.037)
+    # Radial battens and concentric binding under his broad straw hat.
+    # The exposed underside sits higher than the fisher's thick brows.
+    for j in range(16):
+        t=radians(j*22.5+11.25)
+        x,z=sin(t),cos(t)
+        strip(brim,'tea',(x*4.428,29.614,z*4.428),
+              (x*9.946,29.077,z*9.946),.331,.379,end=(.517,.314))
+        bevel(brim,'honey',9.927*x,29.471,9.927*z,2.638,.871,.547,
+              ry=11.25+j*22.5)
     wrap(p,A,F,waist=16.547)
     p.trousers('night',stock='skin',shoe='tea',sandals=True,wrap='bark',flare=1.257)
     p.belt('chalk',16.379,10.686,7.318,1.142,None)
@@ -236,7 +283,7 @@ def fishing(p):
     ring(thread,'silver',x+5.716,y-22.571,z+4.947,.427,.207,n=6,start=-180,stop=0)
     p.motion.append(('thread',(-3,4,4),.462))
     perform(p,5.91,(4.793,14.147,-4.791,1,4,6,1.173,-.17,.492),
-            (-9.151,19.111,-4.176,1,-3,-3),body=(1,7,-1),look=(8,7,-4),
+            (-9.151,19.111,-4.176,1,-3,-3),body=(1,7,-1),look=(10,9,-3),
             phase=.318,speed=2.383,pace=1.207,blink=False,
             r={.22:(5.071,16.321,-5.473,5,3,4),.33:(6.914,20.583,-5.445,-3,21,8),
                .47:(7.42,20.316,-5.747,-6,12,18),.64:(6.971,18.446,-4.393,-3,3,-2),
@@ -250,5 +297,5 @@ def fishing(p):
                           1:(-9.113,19.477,-5.126,9,0,-6)}},
             watch={.2:(-21,-16,-5),.38:(-4,-31,-5),.56:(3,-24,7),.75:(-11,-9,2),.87:(6,20,-4)},
             lean={.36:(4,-8,0),.59:(7,17,-2),.86:(-4,-12,3)})
-    for clip in p.rig.clips.values():clip.rot('brim',{0:(6,0,-8)})
+    for clip in p.rig.clips.values():clip.rot('brim',{0:(11,0,-6)})
     return p

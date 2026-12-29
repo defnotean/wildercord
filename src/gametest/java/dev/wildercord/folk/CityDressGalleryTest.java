@@ -71,7 +71,8 @@ public final class CityDressGalleryTest extends BuildingGallery {
             view(name,x-.484*range,height+.332,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);
             waitPose(person,true);
-            view(name+"_work",x-.413*range,height+.31,.98*range,x,height,0);
+            boolean across=person.job()==Archetype.CARPENTER_MASON || person.job()==Archetype.BLACKSMITH;
+            view(name+"_work",x+(across?.329:-.413)*range,height+.31,.98*range,x,height,0);
             view(name+"_family",x+3.76,1.27,8.28,x+3.76,1.11,0);
             // The remaining three neighbours are distinct constructions, not
             // palette replacements. Check the actual saved selection close up.
@@ -93,7 +94,46 @@ public final class CityDressGalleryTest extends BuildingGallery {
                 view(name+"_repair",x+2.16,1.32,3.6,x,1.14,0);
             }
         }
+        catchAtDaybreak();
         view("return",0,2.12,9,0,1,0);
+    }
+
+    /** The family above keeps its everyday dyes. On the far side of
+     * the counter find real seeds for all three illustrated aprons. */
+    private void catchAtDaybreak(){
+        int before=row.size();
+        server(()->{
+            var job=Archetype.FISHMONGER_SAILOR;
+            for(int cut=1;cut<=3;cut++){
+                int x0=94000;
+                while(x0<240000){
+                    var who=OathholdCitizenRules.identityFor(x0,14,7,job);
+                    int style=CityDress.outfit(who,x0,14,7);
+                    if((style&3)==cut && CityDress.palette(who.skinTone(),style)==0)break;
+                    x0++;
+                }
+                check(x0<240000,"missing waterfront colours "+cut);
+                var citizen=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+                double x=3.75*cut;
+                var point=pos(x,0,-10);
+                citizen.configure(job,x0,14,7,BlockPos.containing(point),6);
+                citizen.snapTo(point.x,point.y,point.z,0,0);
+                citizen.setYBodyRot(0);
+                citizen.setYHeadRot(0);
+                citizen.setNoAi(true);
+                check(level.addFreshEntity(citizen),"waterfront "+cut);
+                row.add(new Model(job,cut,0,citizen.style(),citizen.getName().getString(),
+                    citizen.getUUID(),citizen.getId(),x));
+            }
+        });
+        view("stall",7.5,1.38,-.6,7.5,1.16,-10);
+        for(var model:row.subList(before,row.size())){
+            waitPose(model,false);
+            double x=model.x();
+            String label="catch_"+model.cut();
+            view(label,x-1.25,1.41,-6.25,x,1.14,-10);
+            view(label+"_turn",x+1.66,1.36,-6.35,x,1.11,-10);
+        }
     }
 
     private void waitPose(Model person,boolean working){

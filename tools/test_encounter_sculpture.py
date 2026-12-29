@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import unittest
 from PIL import Image
-from boss_overhaul_art import PORTRAITS, selected
+from boss_overhaul_art import PORTRAITS, forest_scales, selected
 from rig_art import FACES
 
 ASSETS=Path(__file__).resolve().parents[1]/'src/main/resources/assets/wildercord'
@@ -43,8 +43,6 @@ def folded(row):
         q=normal(a,c,d)
         if sum(u*v for u,v in zip(p,q))<=0:return True
     return False
-
-
 
 
 class EncounterSculptureTest(unittest.TestCase):
@@ -99,6 +97,39 @@ class EncounterSculptureTest(unittest.TestCase):
             edge=[{k:v for k,v in c.items() if k!='uv'} for c in model.joints['edge'].boxes]
             geometry=json.dumps(edge,separators=(',',':'),sort_keys=True).encode()
             self.assertEqual(hashlib.sha256(geometry).hexdigest()[:24],references[model.name],model.name)
+
+    def test_rake_knuckles_and_claw_tips(self):
+        # TimberRake.point uses the centres of two pieces per digit.
+        # WindthrowTest additionally checks animated positions.
+        for model in self.models:
+            if model.name!='timbermaul_bear':continue
+            for side,name in [(-1,'left'),(1,'right')]:
+                hand=model.joints['paw_'+name]
+                for width,step,y,z in [(3.26,3.33,3.31,-27.97),(1.14,3.72,1.49,-34.68)]:
+                    pieces=[cube for cube in hand.boxes if abs(cube['size'][0]-width)<.01]
+                    self.assertEqual(len(pieces),5)
+                    for digit,cube in enumerate(pieces,-2):
+                        center=[a+b*.5 for a,b in zip(cube['origin'],cube['size'])]
+                        expected=[side*(17.25+step*digit),y,z+.58*digit*digit]
+                        for actual,target in zip(center,expected):
+                            self.assertAlmostEqual(actual,target,places=4)
+                        self.assertIn('wildercord_sections',cube)
+
+    def test_rootcoil_tube(self):
+        for model in self.models:
+            if model.name!='rootcoil_serpent':continue
+            class Capture:
+                def __init__(self):
+                    self.ASSETS=ASSETS
+
+                def save(self,image,path):
+                    self.image=image
+                    self.path=path
+            capture=Capture()
+            forest_scales(capture)
+            self.assertEqual(capture.image.size,(128,64))
+            with Image.open(capture.path) as runtime:
+                self.assertEqual(runtime.convert('RGBA').tobytes(),capture.image.convert('RGBA').tobytes())
 
     def test_skin_and_masks(self):
         for model in self.models:

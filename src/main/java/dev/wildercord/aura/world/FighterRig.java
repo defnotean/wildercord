@@ -18,21 +18,37 @@ public final class FighterRig {
     private FighterRig(){}
     static final float RAD=(float)Math.PI/180;
     public record Pose(float lift,Map<String,Quaternionf> joints,Matrix4f weapon){}
-    private record Foot(float x,float y,float z,float roll){}
+    private record Foot(float x,float y,float z,float roll,float floor){
+        Foot(float x,float y,float z,float roll){this(x,y,z,roll,0);}
+    }
     record Limb(Quaternionf upper,Quaternionf lower){}
 
     public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body){
         return pose(move,lead,scale,steel,body,0);
     }
     public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body,float clasp){
+        return pose(move,lead,scale,steel,body,clasp,FencingGround.FLAT);
+    }
+    public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body,FencingGround floor){
+        return pose(move,lead,scale,steel,body,0,floor);
+    }
+    private static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body,float clasp,FencingGround floor){
         GuardPose a=move.start(lead).pose(),b=move.end(lead).pose();
         float t=move.amount();
-        float turn=mix(a.turn(),b.turn(),t),lean=mix(a.lean(),b.lean(),t);
-        float roll=mix(a.bank(),b.bank(),t);
+        float weight=move.twist(lead);
+        float turn=mix(a.turn(),b.turn(),weight),lean=mix(a.lean(),b.lean(),weight);
+        float roll=mix(a.bank(),b.bank(),weight);
+        if(move.paired() && !move.bound()){
+            // A pupil who chases the point has more weight to arrest.
+            float drive=Math.clamp((move.start(lead).z()-move.end(lead).z())*.14F,-1,1);
+            lean-=drive*weight*(1-weight)*(22-13*move.control(lead));
+        }
         var spine=new Quaternionf().rotationYXZ(turn*RAD,lean*RAD,roll*RAD);
-        float lift=mix(a.lift(),b.lift(),t);
-        Foot right=foot(move,lead,scale,1),left=foot(move,lead,scale,-1);
-        if(lift<=0)lift=Math.min(lift,Math.min(hip(right,1),hip(left,-1)));
+        float lift=mix(a.lift(),b.lift(),weight);
+        Foot right=foot(move,lead,scale,1,floor),left=foot(move,lead,scale,-1,floor);
+        float rise=(right.floor+left.floor)*.5F;
+        lift+=rise;
+        if(lift<=rise)lift=Math.min(lift,Math.min(hip(right,1),hip(left,-1)));
         var shoulder=spine.transform(new Vector3f(6.25F,9.85F,.12F)).add(0,11.4F+lift,0);
         var arm=new Vector3f(mix(a.x(),b.x(),t),mix(a.y(),b.y(),t),mix(a.z(),b.z(),t));
         keep(arm,1.36F,8.76F);
@@ -47,7 +63,7 @@ public final class FighterRig {
             rotation=aim(joint,move,lead,scale,hand,steel,mix(a.edge(),b.edge(),t));
         }else rotation=from.slerp(to,t);
         var blade=new Matrix4f().translationRotate(hand,rotation);
-        if(steel!=null)blade=steel.contact(blade);
+        if(steel!=null)blade=floor.clear(steel,blade,move,lead,scale);
         if(!body)return new Pose(lift,Map.of(),blade);
 
         Map<String,Quaternionf> joints=new HashMap<>(18);
@@ -57,9 +73,17 @@ public final class FighterRig {
         float glance=(float)Math.atan2(move.x(true)+move.x(false),move.z(true)+move.z(false));
         var target=new Quaternionf().rotationYXZ(glance*.72F+turn*.15F*RAD,
             (.16F*lean-4+Math.min(12,-lift*1.4F))*RAD,roll*.29F*RAD);
+        if(move.paired()){
+            float z=move.z(true)+move.z(false),x=move.x(true)+move.x(false);
+            float theirs=mix(move.start(!lead).pose().lift(),move.end(!lead).pose().lift(),t);
+            float inclination=(float)Math.atan2((theirs-lift)*scale,Math.max(14,Math.hypot(x,z)));
+            float anticipation=move.to().meet()!=null?-6*t*(1-t):0;
+            target.rotationYXZ(glance*.89F+turn*.075F*RAD,
+                inclination*.78F+(.08F*lean-3+anticipation)*RAD,roll*.17F*RAD);
+        }
         joints.put("head",new Quaternionf(spine).conjugate().mul(target));
         float speed=(b.turn()-a.turn())*(float)Math.sin(Math.PI*t);
-        float air=Math.max(0,lift);
+        float air=Math.max(0,lift-rise);
         joints.put("cape",r(lean*.3F-4-Math.abs(speed)*.32F-air*5,-speed*.23F,roll*.34F));
         joints.put("hem",r(-lean*.68F-6-air*3,-turn*.61F,roll*-.42F));
         joints.put("tie",r(-lean*.39F-3,-speed*.3F,-roll*.55F));
@@ -78,6 +102,19 @@ public final class FighterRig {
         joints.put("arm_right",new Quaternionf(inverse).mul(sword.upper));
         joints.put("fore_right",new Quaternionf(sword.upper).conjugate().mul(sword.lower));
         var free=new Vector3f(mix(a.offX(),b.offX(),t),mix(a.offY(),b.offY(),t),mix(a.offZ(),b.offZ(),t));
+        if(move.paired()){
+            // The model holds a vertical haft at rest. The steel is made
+            // along -Z. Correct the palm for the solved forearm and keep
+            // the same socket through the bind, including floor recovery.
+            var palm=blade.getUnnormalizedRotation(new Quaternionf()).rotateX(-90*RAD);
+            joints.put("hand_right",new Quaternionf(sword.lower).conjugate().mul(palm));
+            clasp=mix(brace(a),brace(b),t);
+            float catchFall=mix(a==FencingPass.PROP?1:0,b==FencingPass.PROP?1:0,t);
+            for(int index=0;index<4;index++){
+                float curl=mix(22+index*6+clasp*19,2+index,catchFall);
+                joints.put("digit_"+index,r(curl,0,0));
+            }
+        }
         if(clasp>0){
             // An open palm can come alongside the guard. Move it onto
             // the lower wrapping only as the shoulders close together.
@@ -90,9 +127,22 @@ public final class FighterRig {
         var balance=arm(free,-1);
         joints.put("arm_left",inverse.mul(balance.upper));
         joints.put("fore_left",new Quaternionf(balance.upper).conjugate().mul(balance.lower));
+        if(move.paired()){
+            float catchFall=mix(a==FencingPass.PROP?1:0,b==FencingPass.PROP?1:0,t);
+            var palm=new Quaternionf(balance.lower);
+            // Spread fingers against the stone, away from the rising edge.
+            if(catchFall>0)palm.slerp(r(-88,24,0),catchFall);
+            joints.put("hand_left",new Quaternionf(balance.lower).conjugate().mul(palm));
+        }
         leg(joints,right,lift,1,"right");
         leg(joints,left,lift,-1,"left");
         return new Pose(lift,joints,blade);
+    }
+
+    private static float brace(GuardPose g){
+        if(g==GuardPose.ROOF || g==GuardPose.BRACE || g==FencingPass.CATCH)return 1;
+        if(g==GuardPose.PARRY || g==GuardPose.HIGH || g==GuardPose.KNEEL)return .78F;
+        return 0;
     }
 
     private static Quaternionf grip(GuardPose g,FencingPass.Anchor mark,FencingPass.Motion m,
@@ -180,7 +230,7 @@ public final class FighterRig {
         return foot.y+(float)Math.sqrt(Math.max(19,10.065F*10.065F-sq))-11.7F;
     }
 
-    private static Foot foot(FencingPass.Motion m,boolean lead,float height,int side){
+    private static Foot foot(FencingPass.Motion m,boolean lead,float height,int side,FencingGround floor){
         var from=m.start(lead);
         var to=m.end(lead);
         var a=from.pose();
@@ -197,11 +247,40 @@ public final class FighterRig {
         float t=m.amount();
         float x=dx*(f-t)+side*(3.47F+Math.max(0,-mix(a.lift(),b.lift(),f))*.20F);
         float z=dz*(f-t)-side*mix(a.step(),b.step(),f);
-        float raise=mix(a.step()*side>=0?a.raised():0,b.step()*side>=0?b.raised():0,t);
+        float raise=mix(a.step()*side>=0?a.raised():0,b.step()*side>=0?b.raised():0,m.paired()?f:t);
         float air=Math.max(0,mix(a.lift(),b.lift(),t));
         float travel=(float)Math.hypot(dx,dz)+Math.abs(a.step()-b.step())*.47F;
         float step=(float)Math.sin(Math.PI*stride)*Math.min(2.65F,travel*.29F);
-        return new Foot(x,1.62F+air+raise+step,z,Math.min(37,raise*3+step*6));
+        float soil=0;
+        if(floor!=FencingGround.FLAT){
+            float p=sole(from,side,height,floor),q=sole(to,side,height,floor);
+            float contact=floor.sole(m.x(lead)+x*height,m.z(lead)+z*height,height);
+            if(Float.isFinite(p) && Float.isFinite(q) && Float.isFinite(contact)){
+                soil=mix(p,q,f);
+                // Free the toe before climbing. Put weight on the new
+                // level first, then let the trailing heel come through.
+                step+=Math.abs(p-q)*4*f*(1-f)*.69F;
+                step=Math.max(step,contact-soil-raise-air);
+            }
+        }
+        return new Foot(x,1.62F+air+raise+step+soil,z,Math.min(37,raise*3+step*6),soil);
+    }
+
+    private static float sole(FencingPass.Side frame,int side,float height,FencingGround floor){
+        var k=frame.pose();
+        return floor.sole(frame.x()+side*(3.47F+Math.max(0,-k.lift())*.20F)*height,
+            frame.z()-side*k.step()*height,height);
+    }
+
+    static boolean planted(FencingPass.Motion m,boolean lead,float height,FencingGround floor){
+        if(floor==FencingGround.FLAT)return true;
+        for(int sign=-1;sign<=1;sign+=2){
+            float p=sole(m.start(lead),sign,height,floor),q=sole(m.end(lead),sign,height,floor);
+            if(!Float.isFinite(p) || !Float.isFinite(q) || Math.abs(p-q)*height>8.01F)return false;
+            Foot sole=foot(m,lead,height,sign,floor);
+            if(!Float.isFinite(floor.sole(m.x(lead)+sole.x*height,m.z(lead)+sole.z*height,height)))return false;
+        }
+        return true;
     }
 
     private static void leg(Map<String,Quaternionf> pose,Foot foot,float lift,int side,String suffix){

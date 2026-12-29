@@ -564,6 +564,8 @@ public final class FolkPortrait {
             stack.scale(unit,unit,unit);
             if("cook".equals(s.role) && !"sleep".equals(s.gesture))TeaSteam.pan(stack,collector,mesh,base,age,
                 action,s.t,s.weight,s.age,v.distanceToCameraSq,light);
+            if("road_beekeeper".equals(s.role) && "work".equals(s.gesture))
+                TeaSteam.smoker(stack,collector,mesh,base,age,action,s.t,s.weight,s.age,v.distanceToCameraSq,light);
             if("kit_mortar".equals(s.kit))TeaSteam.draw(stack,collector,mesh,base,age,action,
                 s.t,s.weight,s.age,v.distanceToCameraSq,light);
             if("cast".equals(s.gesture) && v.distanceToCameraSq<36*36){

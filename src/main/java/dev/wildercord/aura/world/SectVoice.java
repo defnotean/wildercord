@@ -56,6 +56,8 @@ public record SectVoice(SectMember student) implements Speaker {
     }
 
     @Override public Page page(ServerPlayer guest,int route,VisitorBook book){
+        if(!student.outing.permits(guest))return new Page(Component.literal("I'm helping someone else just now."),0);
+        if(student.resident() && SectOutingTalk.accepts(route))return SectOutingTalk.page(student,guest,route);
         if(TheBandage.accepts(route)){
             var lesson=TheBandage.find(student,guest);
             return lesson==null?TheBandage.gone():lesson.choose(route);
@@ -107,7 +109,7 @@ public record SectVoice(SectMember student) implements Speaker {
             case FRIEND -> new Page(mine("friend"),0,met>=YES?button("heard",RESPONSE):talk,today,back);
             case RESPONSE -> new Page(text(friend.rig()+(met==YES?".report_a":".report_b"),
                 friend.nameIn(student.campus())),0,talk,back);
-            case TODAY -> student.resident()?new Page(current(plan),0,talk,about,CourtStory.topic(house()),back):
+            case TODAY -> student.resident()?new Page(current(plan),0,talk,about,CourtStory.topic(house()),back,SectOutingTalk.topic()):
                 new Page(current(plan),0,talk,about,back);
             case SCHOOL -> new Page(text("home."+house()),0,button("duel",TRIAL),
                 student.resident()?CourtStory.topic(house()):today,back);

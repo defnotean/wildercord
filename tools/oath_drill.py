@@ -274,23 +274,25 @@ def living(r,kind):
                 waiting=shift(rest,(0,.31*a,0,.97*b,1.18*a,b),(a*.44,-a*.39,b,0,4*b,3*a),
                        (a,1.76*b,-.9*a),(.48*b,.23*a,0),.91*b,3*a)
             elif kind=='bastion':
-                moving=shift(rest,(2*b,.31+1.15*c,4.11*a,8*a,3.24*c,9*b),
-                       (1.1*b,c*.87,-3.21*a,-6*a,2*b,6*b),(4*c,5*a,6*b),
+                # Lead with the armoured shoulder, lifting the lower
+                # shield corner as it rolls over the advancing boot.
+                moving=shift(rest,(2*b,1.56+.48*c,4.11*a,8*a,3.24*c,9*b),
+                       (1.1*b,1.49+.071*c-.53*b,-3.21*a,-6*a,2*b,6*b),(4*c,5*a,6*b),
                        (1.44*b,.71-.94*abs(b),-.37*c),13.7*a,5+4*c)
                 waiting=shift(rest,(0,.42*b,a,2.77*a,.44*a,.3*b),(0,.47*b,0,a,b,-a),
                        (.98*b,a,.57*b),(0,.36*b,0),0,1.8*c)
             elif kind=='marshal':
-                moving=shift(rest,(.64*b,.94*c,3*a,9*b,1.15*c,6*b),
+                moving=shift(rest,(.64*b,.94*c,3*a,9*b,1.99+.28*c,6*b),
                        (0,.71*c,-2.49*a,-5*a,2*b,2*a),(c,4*a,2.51*b),(.72*b,.37*c,0),13*a,7+c*6)
                 waiting=shift(rest,(.27*a,.68*a,b*.3,1.8*b,1.16*a,4*a),
                        (.56*b,a*.29,0,3*a,b,3*b),(.84*a,1.72*b,.66*b),(0,.49*a,0),0,3*b)
             else:
-                moving=shift(rest,(1.49*a,.48+1.36*c,2.69*a,11*a,4*c,-4*b),
+                moving=shift(rest,(1.49*a,.48+1.36*c,2.69*a,11*a,1.23+2.41*c,-4*b),
                        lean=(4*c-8,11*a,5*b),hips=(1.76*b,.92*c,-.68*c),step=19*a,cloth=13+5*c)
-                waiting=shift(rest,(.88*a,.54*a,1.12*b,4*b,2.41*a,3*c),
+                waiting=shift(rest,(.88*a,.54*a,1.12*b,4*b,1.89*a,3*c),
                        lean=(1.91*b,3.51*a,1.91*b),hips=(.89*a,.43*c,0),step=1.44*a,cloth=4*c)
             if kind=='bastion':
-                waiting=shift(waiting,(-1,1.21,-.45,13,-8,4),(-1.48,.76,0,-7,0,3),lean=(1,3,-1))
+                waiting=shift(waiting,(-1,1.21,-.45,13,-5.62,4),(-1.48,1.076,0,-7,0,3),lean=(1,3,-1))
             elif kind=='champion':
                 waiting=shift(waiting,(0,1.07,.66,-2,1.87,0),(-.57,-1.71,0,1,0,0),
                               lean=(1,-5,0),cloth=1.74)
@@ -298,7 +300,7 @@ def living(r,kind):
                 # Lift the resting point clear of the ground through the low breath.
                 waiting=shift(waiting,(.47,-1,0,8,2.9,0),(-1.89,0,0,-9,0,0),lean=(-1,3,1))
             else:
-                waiting=shift(waiting,(1.02,-.35,0,-10,-1.16,0),lean=(-5,1,0),hips=(0,-1.38,0))
+                waiting=shift(waiting,(1.02,-.35,0,-10,0,0),lean=(-5,1,0),hips=(0,-1.38,0))
                 moving=shift(moving,hips=(0,-.71,0))
             t[i/16]=(moving if walking else waiting,a)
         seconds={'champion':(3.03,1.17),'bastion':(4.41,1.72),'marshal':(3.78,1.51),'falcon':(2.48,.95)}[kind][walking]

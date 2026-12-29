@@ -43,21 +43,24 @@ def basket(a,x,y,z,w,h,trim='straw'):
 def fish(a,x,y,z,k,*,koi=False):
     # A whole catch, with a dorsal stripe and a forked tail.
     def r(v,w,d,u):
-        return R(y+v*k,w*k,d*k,.16*k*w,x+u*k,z)
+        return R(y+v*k,w*k,d*k,.16*k*w,x+(-u if koi else u)*k,z)
     tint='milk' if koi else 'silver'
     bands(a,tint,r(-2.863,.928,.913,-.402),r(-.016,2.34,1.936,.011),
           r(1.373,2.217,1.867,.249),r(2.376,1.126,1.117,.432))
+    direction=-1 if koi else 1
     for s in (-1,1):
-        strip(a,tint,(x-.391*k,y-2.336*k,z),
-              (x+(.89*s-.762)*k,y-(4.017+s*.49)*k,z),.667*k,.931*k,end=(.531*k,.277*k))
+        strip(a,tint,(x-.391*k*direction,y-2.336*k,z),
+              (x+(.89*s-.762)*k*direction,y-(4.017+s*.49)*k,z),.667*k,.931*k,end=(.531*k,.277*k))
         strip(a,tint,(x+s*.914*k,y+.602*k,z-.244*k),
               (x+s*1.862*k,y-.436*k,z-.181*k),.597*k,.641*k,end=(.314*k,.287*k))
-    bevel(a,'pupil',x+.762*k,y+1.444*k,z-.921*k,.398*k,.462*k,.251*k,rz=37)
+    eye=x+.762*k*direction
+    if koi:disc(a,'milk',eye,y+1.431*k,z-1.128*k,.689*k,.704*k,.506*k)
+    bevel(a,'pupil',eye,y+1.444*k,z-(1.347 if koi else .921)*k,.398*k,.462*k,.251*k,rz=37)
     if koi:
         for dx,dy,w,h in [(.107,1.844,1.243,.846),(-.425,.706,.744,1.264),
                            (.666,.322,.623,.854),(.044,-.619,1.236,1.04),
                            (-.431,-1.703,.616,.667)]:
-            bevel(a,'flame',x+dx*k,y+dy*k,z-.544*k,w*k,h*k,1.078*k,rz=27)
+            bevel(a,'flame',x-dx*k,y+dy*k,z-.544*k,w*k,h*k,1.078*k,rz=-27)
     else:
         strip(a,'blue',(x-.871*k,y+.933*k,z-.801*k),
               (x-.749*k,y-2.173*k,z-.579*k),.312*k,.342*k)

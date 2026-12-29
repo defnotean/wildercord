@@ -116,7 +116,26 @@ def sandmaw_wyrm():
     # hides the neck even viewed from below, but no face fills the mouth.
     y0=46.25
     bevel(skull,'dark',0,y0,-1,24.5,11.2,24.5,.29,rx=-90)
-    bevel(skull,'jet',0,y0,4,24.07,11.61,24.07,.29,rx=-90)
+    # The neck feeds into a domed nape with overlapping rows of agate.
+    # A collar of swept spines breaks the outline behind the hinges.
+    keel(skull,('scale','jet','scale'),
+         (15.44,0,y0-5.49,5.91,7.71,.29),(12.61,0,y0-3.79,17.71,19.71,.28),
+         (6.27,0,y0-1.37,27.93,27.48,.32),(.17,0,y0,30.36,31.31,.29))
+    for i in range(12):
+        a=i*pi/6
+        u,v=sin(a),cos(a)
+        def nape(r,z,h=0):return r*u,y0+r*v+h,z
+        strip(skull,'sand',nape(15.94,1.41),nape(12.89,9.43,-2.64),8.79,5.34,
+              end=(6.13,4.47),south='geode' if i%3==0 else 'strata',up='strata')
+        strip(skull,'gold',nape(13.57,8.34,-2.41),nape(13.01,9.37,-2.68),7.22,5.22,
+              end=(6.51,4.16))
+        strip(skull,'cap',nape(12.54,8.76,-2.91),nape(6.12,14.93,-4.71),6.74,4.73,
+              end=(3.69,2.61),south='geode' if i%2 else 'strata')
+        if i not in (5,6,7):
+            taper(skull,'jet',(*nape(12.22,10.04,-2.57),4.26),
+                  (*nape(15.46,13.67,-3.51),2.69),(*nape(16.93,18.06,-4.91),.16))
+    keel(skull,('gold','sand'),(17.37,0,y0-5.04,4.77,4.28,.27),
+         (15.77,0,y0-4.91,10.22,10.43,.28),(12.21,0,y0-4.82,13.41,13.41,.28),south='geode')
     throat=skull.joint('throat',0,y0,-10)
     for i in range(16):
         a=i*22.5

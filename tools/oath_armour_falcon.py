@@ -2,6 +2,7 @@
 of each articulated sabaton. Both hands stay on the solved polearm.
 """
 from rig_art import SIDES
+from oath_drill import turn
 from carving import ring as R, bands, cut, strip, bevel
 from oath_armour import shifted, point
 
@@ -45,26 +46,43 @@ def talons(thigh,shin,boot,s,w):
               shifted(v,s*2.276,-.817,-1.489),.589,.637)
 
 
+# The falcon sights down the shaft even when the body is square to
+# the camera. Turn the plates in the rest mesh so the mask and feather
+# pivots still follow the original attack, patrol and duty animations.
+SIGHT=24
+CROWN=(-1.853,29,-1.463)
+
+
+def sight(vertex):
+    x,y,z=vertex
+    dx,_,dz=turn(x-CROWN[0],0,z-CROWN[2],0,SIGHT,0)
+    return dx+CROWN[0],y,dz+CROWN[2]
+
+
+def vane(a,ink,start,finish,*args,**kw):
+    strip(a,ink,sight(start),sight(finish),*args,**kw)
+
+
 def pinions(wing,s):
     # Fold the vanes in staggered bronze sockets. A convex ridge and
     # silver edge leave a dark gap between two neighbouring feathers.
     base=(-1.841+s*3.08,29.491,-1.926)
     for j in range(4):
         u=shifted(base,x=-.384*j*s,y=.722*j,z=.368*j)
-        end=(-1.841+s*(8.725+j*2.398),31.218+2.896*j,5.613+1.495*j)
+        end=(-1.841+s*(8.725+j*2.398),31.218+2.896*j,5.613+1.495*j+(3.7 if s<0 else 0))
         mid=shifted(point(u,end,.46),s*.813,-.749,.379)
         w=1.817+j*.16
-        strip(wing,'lunar',u,mid,w,1.484,end=(w+.177,1.64),lap=.416)
-        strip(wing,'silver',mid,end,w+.177,1.617,end=(.34,.496),lap=.617)
-        strip(wing,'glint',shifted(u,y=.324,z=-.682),shifted(mid,y=.481,z=-.82),
+        vane(wing,'lunar',u,mid,w,1.484,end=(w+.177,1.64),lap=.416)
+        vane(wing,'silver',mid,end,w+.177,1.617,end=(.34,.496),lap=.617)
+        vane(wing,'glint',shifted(u,y=.324,z=-.682),shifted(mid,y=.481,z=-.82),
               .667,.471,end=(.819,.372))
-        strip(wing,'glint',shifted(mid,y=.532,z=-.686),shifted(end,y=.163,z=-.186),
+        vane(wing,'glint',shifted(mid,y=.532,z=-.686),shifted(end,y=.163,z=-.186),
               .841,.637,end=(.233,.261))
-        strip(wing,'steel',shifted(mid,y=-.624,z=-.48),shifted(end,y=-.389,z=-.118),
+        vane(wing,'steel',shifted(mid,y=-.624,z=-.48),shifted(end,y=-.389,z=-.118),
               .557,.396,end=(.074,.137))
-    bevel(wing,'lunar',*base,1.116,2.117,2.106,rx=44)
-    bevel(wing,'iron',*shifted(base,s*.517),.716,1.326,1.319,rx=44)
-    bevel(wing,'glint',*shifted(base,s*.878),.571,.521,.516,rx=44)
+    bevel(wing,'lunar',*base,1.116,2.117,2.106,rx=44,ry=SIGHT,pivot=CROWN)
+    bevel(wing,'iron',*shifted(base,s*.517),.716,1.326,1.319,rx=44,ry=SIGHT,pivot=CROWN)
+    bevel(wing,'glint',*shifted(base,s*.878),.571,.521,.516,rx=44,ry=SIGHT,pivot=CROWN)
 
 
 def bill(h):
@@ -74,33 +92,35 @@ def bill(h):
     bands(h,'mail',R(25.706,3.826,3.821,.731,x+.791,-.935),
           R(27.996,5.793,6.367,1.214,x+.317,-1.409),
           R(31.171,6.661,7.132,1.442,x,-1.463),
-          R(32.422,4.422,5.216,.927,x,-1.158))
+          R(32.422,4.422,5.216,.927,x,-1.158),ry=SIGHT,pivot=CROWN)
     for s,n in SIDES:
         p=(x+2.853*s,29.313,-.274)
         q=(x+2.319*s,28.781,-4.796)
         v=(x+1.168*s-.84,28.718,-7.51)
-        strip(h,'blue',shifted(p,-s*.238,1.328),shifted(q,-s*.18,1.574),2.546,2.395)
-        strip(h,'night',p,q,1.476,2.216,end=(1.531,2.227))
-        strip(h,'night',q,v,1.583,2.168,end=(.637,1.18))
+        vane(h,'blue',shifted(p,-s*.238,1.328),shifted(q,-s*.18,1.574),2.546,2.395)
+        vane(h,'night',p,q,1.476,2.216,end=(1.531,2.227))
+        vane(h,'night',q,v,1.583,2.168,end=(.637,1.18))
         for u,t in ((p,q),(q,v)):
-            strip(h,'aqua',shifted(u,.63*s,.168),shifted(t,.63*s,.144),
+            vane(h,'aqua',shifted(u,.63*s,.168),shifted(t,.63*s,.144),
                   .574,.531,end=(.664,.438))
-            strip(h,'lunar',shifted(u,.432*s,.986),shifted(t,.541*s,.993),
+            vane(h,'lunar',shifted(u,.432*s,.986),shifted(t,.541*s,.993),
                   .933,.752,end=(.786,.669))
-            strip(h,'blue',shifted(u,.191*s,-.928),shifted(t,.122*s,-.787),
+            vane(h,'blue',shifted(u,.191*s,-.928),shifted(t,.122*s,-.787),
                   1.14,.924,end=(1.327,.962))
         # A continuous strip of cold light sits in the long cavity
         # under the brow. Keep it proud of the inner plate on each side.
-        edge=(x+3.916*s,29.127,-1.491)
-        side=(x+3.251*s,29.079,-5.246)
-        point=(x+1.513*s-.689,28.578,-7.537)
+        edge=(x+3.916*s,29.417,-1.491)
+        side=(x+3.357*s,29.017,-5.279)
+        point=(x+1.317*s-.789,28.176,-7.848)
         for one,two in ((edge,side),(side,point)):
-            strip(h,'night',one,two,.939,1.581,end=(.841,1.193))
-            strip(h,'aqua',shifted(one,.471*s,.087,-.147),shifted(two,.491*s,.083,-.162),
-                  .551,.682,end=(.671,.586))
-            strip(h,'glint',shifted(one,.276*s,.838),shifted(two,.266*s,.681),
+            vane(h,'night',one,two,1.086,1.771,end=(.993,1.486))
+            vane(h,'aqua',shifted(one,.697*s,.087,-.227),shifted(two,.727*s,.083,-.266),
+                  .643,.651,end=(.624,.526),lap=.357)
+            vane(h,'glint',shifted(one,.276*s,.838),shifted(two,.266*s,.681),
                   .694,.519,end=(.541,.369))
-        strip(h,'steel',shifted(p,s*.214,.431),shifted(p,s*.171,-1.977),
+        bevel(h,'aqua',*shifted(side,.71*s,.117,-.247),
+              .768,.564,.677,ry=SIGHT,pivot=CROWN)
+        vane(h,'steel',shifted(p,s*.214,.431),shifted(p,s*.171,-1.977),
               .848,.941,end=(.667,.693))
         pinions(h.joint(n+'_wing',s*4.8,30,-1.91),s)
     u=(x,32.094,1.627)
@@ -108,12 +128,12 @@ def bill(h):
     w=(x-.911,29.447,-7.907)
     tip=(x-1.948,26.247,-10.890)
     for a,b,start,end in ((u,v,3.741,3.414),(v,w,3.411,2.786),(w,tip,2.811,.362)):
-        strip(h,'blue' if a==u else 'lunar',a,b,start,start*.759,end=(end,end*.799),lap=.59)
-        strip(h,'silver',shifted(a,y=start*.29,z=-.211),shifted(b,y=end*.32,z=-.367),
+        vane(h,'blue' if a==u else 'lunar',a,b,start,start*.759,end=(end,end*.799),lap=.59)
+        vane(h,'silver',shifted(a,y=start*.29,z=-.211),shifted(b,y=end*.32,z=-.367),
               start*.519,start*.337,end=(end*.516,end*.357),lap=.348)
-        strip(h,'glint',shifted(a,y=start*.438,z=-.337),shifted(b,y=end*.461,z=-.444),
+        vane(h,'glint',shifted(a,y=start*.438,z=-.337),shifted(b,y=end*.461,z=-.444),
               start*.143,.243,end=(end*.209,.172))
-    strip(h,'steel',shifted(w,y=-1.021),shifted(tip,y=-.527,z=.16),
+    vane(h,'steel',shifted(w,y=-1.021),shifted(tip,y=-.527,z=.16),
           1.463,1.096,end=(.262,.218))
 
 

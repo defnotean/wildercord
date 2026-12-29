@@ -8,6 +8,17 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TeaSteamTest {
+    @Test void theSmokerExhalesTwicePerWorkingCycle(){
+        assertEquals(0,TeaSteam.bellows(1.71F));
+        assertTrue(TeaSteam.bellows(2.1F)>.85F);
+        assertEquals(0,TeaSteam.bellows(2.5F));
+        assertTrue(TeaSteam.bellows(2.68F)>.85F);
+        assertEquals(0,TeaSteam.bellows(3.31F));
+        int puffs=0;
+        for(int k=1;k<447;k++)if(TeaSteam.bellows(.01F*k)>0 && TeaSteam.bellows(.01F*(k-1))==0)puffs++;
+        assertEquals(2,puffs);
+    }
+
     @Test void steamStaysAtTheSkilletAndFadesBeforeTheToss() throws Exception {
         float duration=LocalFolk.COOK.seconds;
         var dir=Path.of("src/main/resources/assets/wildercord");

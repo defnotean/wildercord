@@ -1733,6 +1733,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WorkingHandsTest"]
   },
+  "school-outing": {
+    "description": "Join a real school work party and share the provisions.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SectOutingPlayTest"]
+  },
+  "bread-round": {
+    "description": "Meet a visiting baker and send a loaf for the next shift. Revisit both people after reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.DoorstepPlayTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

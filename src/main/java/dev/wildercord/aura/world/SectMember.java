@@ -60,6 +60,7 @@ public final class SectMember extends PathfinderMob {
     private SectFriends friends=new SectFriends(SectCast.NOVICE,0);
     public SectFriends friends(){return friends;}
     SectExchange exchange(){return exchange;}
+    final SectOuting outing=new SectOuting();
     private final SectCompany company=new SectCompany();
     public SectCompany company(){return company;}
     @Nullable SchoolCircle circle;
@@ -79,8 +80,8 @@ public final class SectMember extends PathfinderMob {
     public long lantern(){return entityData.get(LANTERN);}
     void lantern(long value){entityData.set(LANTERN,value);}
     public boolean readingNews(){return news.active();}
-    boolean busy(){return lantern()!=0 || news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
-    boolean holdingClass(ServerPlayer guest){return visitor==guest && !company.busy() && !inCircle();}
+    boolean busy(){return outing.active() || lantern()!=0 || news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
+    boolean holdingClass(ServerPlayer guest){return !outing.active() && visitor==guest && !company.busy() && !inCircle();}
     boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0;}
     void attend(SectDuty action){act(action.ordinal());}
     void tell(Component words,long end){
@@ -99,6 +100,7 @@ public final class SectMember extends PathfinderMob {
     }
 
     private final SectHearth hearth=new SectHearth();
+    SectHearth kitchen(){return hearth;}
     private DiscipleLife life=new DiscipleLife(SectCast.NOVICE,0);
 
     public int food(){return entityData.get(FITNESS)&31;}
@@ -250,6 +252,8 @@ public final class SectMember extends PathfinderMob {
         if(!resident())return calendar;
         var trip=gathering.choose(this,calendar,time);
         if(trip!=calendar)return trip;
+        var visit=outing.choose(calendar);
+        if(visit!=calendar)return visit;
         var chores=hearth.choose(this,calendar,time);
         if(chores!=calendar)return chores;
         var lesson=SpareLesson.duty(this,calendar,time);
@@ -431,6 +435,7 @@ public final class SectMember extends PathfinderMob {
             life.live(duty(),now,Math.floorDiv(level.getOverworldClockTime(),24000L));
             updateFitness();
         }
+        if(outing.active())outing.tick(this,level,now);
         if(lamp.tick(this,now) || news.tick(this,now) || lunch.tick(this,now)){
             if(crust()!=0)entityData.set(CRUST,0L);
             return;
@@ -449,6 +454,7 @@ public final class SectMember extends PathfinderMob {
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
             if(chippedStone.tick(this,level,now))return;
+            outing.invite(this,level,now);
             exchange.tick(level,this,level.getOverworldClockTime());
             if(!sparring.tick(this,level,now))day(level);
             return;
@@ -595,6 +601,7 @@ public final class SectMember extends PathfinderMob {
         var arrived=schedule;
         hearth.work(level,this,arrived,level.getOverworldClockTime());
         gathering.work(this,level,arrived,level.getOverworldClockTime());
+        if(outing.active())outing.arrived(this,level,arrived);
         if(duty==SectDuty.SOCIAL || duty==SectDuty.WATCH || duty==SectDuty.WAIT){
             if((tickCount+seat())%13==0){
                 Player guest=level.getNearestPlayer(this,4);
@@ -605,6 +612,7 @@ public final class SectMember extends PathfinderMob {
 
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
+        if(player instanceof ServerPlayer helper && outing.use(this,helper))return InteractionResult.SUCCESS;
         var item=player.getItemInHand(hand);
         if(dev.wildercord.world.sites.oathhold.MorningEdition.issue(item)){
             if(player instanceof ServerPlayer server)SchoolNews.read(this,server,item);
@@ -635,6 +643,7 @@ public final class SectMember extends PathfinderMob {
             && FolkTalk.listening(p,this) && FolkTalk.inConversation(p);
     }
     public void speak(ServerPlayer player,boolean hello,boolean finished){
+        if(!outing.permits(player))return;
         if(hello)chippedStone.leave(this);
         if(finished && !hello){
             if(visitor==player)until=0;

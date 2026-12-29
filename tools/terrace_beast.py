@@ -12,10 +12,10 @@ def root_guardian():
         'bark':'2d1717 502b20 75402a 9b5b33 cc8b4d',
         'wood':'4c2318 703821 9e633b c38545 e3ae68',
         'moss':'131b0f 26310c 3b4c10 606818 819225',
-        'leaf':'26300c 505c13 70831a 99ae2b c7d53b',
-        'tip':'3a410c 707918 96a526 c6cd39 e7e65b',
+        'leaf':'384211 62671a 8b9428 aab539 d0da55',
+        'tip':'4b420e 7c761a ada129 d5ce3b f2e957',
         'stone':'302325 493737 665047 8e7965 aa9474',
-        'ashlar':'493535 655049 907865 b39c7a d4bd9b',
+        'ashlar':'64443b 79615c ab907e c7ac91 e5cdac',
         'bone':'644234 91694b b58c65 dcac72 f5d994',
         'shade':'100e12 151912 1b2210 413819 654721',
         'torch':'a6380b ff8a0b fff188',
@@ -61,11 +61,31 @@ def root_guardian():
                 u=z+(j-1)*2.39
                 strip(shell,'leaf',(x+s*3.25,24.61,u),(x+s*5.06,19.34+j,u-.31),
                       1.84,2.23,end=(.41,.58))
+        for k in range(6):
+            z=-12.31+k*5.42
+            x=s*(21.57+(k%3)*.41)
+            y=17.77+(k%4)*1.31
+            taper(shell,'leaf',(s*18.71,27.41,z,2.61,3.27),
+                  (x,24.94,z-.31,2.17,2.11),(s*24.34,y+2.73,z+.19,1.29,1.64),
+                  (s*24.27,y,z+.34,.31))
         for j in range(2):
             x=s*(5.1+j*10)
             bevel(shell,'ashlar',x,24-j*2,-16,10.3,9.1,7.52,.14,rx=-11,rz=-j*16*s,north='relief')
             bevel(shell,'moss',x,28-j*2,-16,10.8,2.35,8.3,.23,rz=-j*16*s)
             fringe(shell,x,28.53-j*2,-19.83,1.34,j+s)
+        # Longer carved stones tilt forward on the leading edge.
+        # Frame the spiral with one raised lip and a sinking black seam.
+        bevel(shell,'stone',s*17.9,20.71,-17.96,9.84,10.86,6.11,
+              .11,rx=-14,ry=-s*13,rz=-s*18)
+        bevel(shell,'ashlar',s*17.9,20.91,-20.63,8.66,8.91,2.78,
+              .11,rx=-13,ry=-s*13,rz=-s*18,north='relief')
+        bevel(shell,'moss',s*17.31,25.51,-17.34,10.07,2.37,8.54,.17,rz=-s*17)
+        fringe(shell,s*16.37,26.01,-21.63,1.12,s+5)
+        for j in range(3):
+            x=s*(8.61+j*4.26)
+            y=30.11-j*1.19
+            bevel(shell,'stone',x,y,-11.12+j*2.67,5.23,5.11-j*.63,5.91,.11,rz=-s*11)
+            bevel(shell,'leaf',x-.33*s,y+2.01,-11.71+j*2.67,5.37,1.39,6.11)
         vine=shell.joint('vine_'+n,s*18,25,-18)
         fringe(vine,s*16,26.03,-20.04,1.17,3+s)
         # Twisting roots spread around each toe. The outermost toe
@@ -87,8 +107,29 @@ def root_guardian():
                       (x+s*.41,5.69,z-6.32,2.49,2.63),(x+s*.74,1.17,z-6.17,2.86,2.61))
                 bands(foot,('stone','ashlar'),R(0,3.81,5.18,.79,x,z-7.59),
                       R(1.69,3.71,4.92,.83,x,z-7.51),R(y,2.31,3.12,.66,x-s*.23,z-6.97))
+            for i in range(3):
+                u=s*(12.61+i*3.59)
+                d=z-5.59
+                taper(foot,('bark','wood','wood','bark'),
+                      (u-1.61*s,14.61,d+.47,2.34),(u+1.03*s,11.48,d-1.24,2.29),
+                      (u-.78*s,7.34,d-2.03,1.86),(u-1.64*s,5.76,d-2.37,1.13),
+                      (u-1.54*s,3.41,d-3.84,.44))
+            fringe(foot,s*17.91,13.36,z-6.82,1.46,k+s+3)
+            fringe(foot,s*18.21,5.31,z-8.16,.81,k+s+5)
+            for i in range(3):
+                u=s*(13.64+i*3.27)
+                taper(foot,('bark','wood','bark'),(u,15.41,z+3.71,3.17),
+                      (u-1.28*s,10.87,z+4.09,2.73),(u+.31*s,6.66,z+4.59,2.41),
+                      (u+1.24*s,1.07,z+4.63,.84))
             taper(foot,'bark',(s*17.93,16.33,z+.61,3.71),(s*20.48,8.31,z+.17,3.56),
                   (s*22.71,4.91,z-1.11,3.21),(s*23.41,.39,z-2.81,1.06))
+    for i in range(3):
+        x=(i-1)*10.31
+        bevel(shell,'ashlar',x,20.64,19.11,10.33,8.91,4.11,.17,rx=16,ry=(i-1)*13,south='relief')
+        bevel(shell,'leaf',x,25.23,18.67,10.57,2.42,5.47,rx=16,ry=(i-1)*13)
+        fringe(shell,x,25.11,21.73,1.33,i)
+        taper(shell,'bark',(11,32.68,7.86,3.71),(8+x*.36,30.14,11.3,2.57),
+              (x+.71,28.11,17.34,2.03),(x+1.88,23.46,21.74,.47))
     neck=shell.joint('neck',0,14,-10)
     keel(neck,'soil',(-8,0,14,14.67,12.27,.23),(-18.46,0,15,12.45,11.69,.31))
     head=neck.joint('mask',0,16,-20)
@@ -115,7 +156,12 @@ def root_guardian():
               (s*11.81,27.63,-24.41,.23))
         taper(head,'wood',(s*7.18,21.43,-24.46,1.31),(s*6.48,24.16,-24.13,.94),
               (s*7.27,27.08,-23.56,.17))
-        fringe(head,s*5.31,14.31,-26.69,.98,s+3)
+        taper(head,'bark',(s*4.27,16.24,-27.31,2.37),(s*8.31,14.93,-24.74,2.31),
+              (s*10.81,12.63,-21.84,1.97),(s*11.07,9.71,-19.17,.44))
+        taper(head,'wood',(s*3.89,17.03,-29.17,1.26),(s*7.19,17.26,-27.19,1.14),
+              (s*9.53,15.67,-25.07,.23))
+        fringe(head,s*5.31,14.31,-26.69,1.24,s+3)
+        fringe(head,s*1.73,11.63,-30.63,.94,s+7)
     # Lantern gate and its four terraces.
     for i in range(4):
         bevel(shell,'ashlar',-6.2,28.7+1.4*i,-15.3+2.5*i,8.4,1.55,3.64,.14)
@@ -126,6 +172,10 @@ def root_guardian():
         bevel(shell,'ashlar',x,40.45,-6,3.01,1.83,3.09)
         strip(shell,'ashlar',(-6.2,43.49,-6),(-6.2+s*5.61,40.93,-6),2.1,3.72,end=(1.83,4.31))
     bevel(shell,'bone',-6.2,40.98,-6,11.36,1.06,3.53)
+    for j in range(4):
+        x=1.38+j*2.33
+        h=2.16+((j*7)%4)
+        bevel(shell,'ashlar',x,32+h*.46,-8.33+j*.74,2.19,h,3.76,.16,rz=j*3)
     lantern=shell.joint('lantern',-6.2,40.54,-6.81)
     bevel(lantern,'wood',-6.2,38.38,-6.8,3.91,5.34,3.84)
     bevel(lantern,'torch',-6.2,37.83,-6.86,3.63,3.91,4.11)
@@ -135,22 +185,43 @@ def root_guardian():
         bevel(shell,'torch',x,33.91,z,1.97,2.34,1.99)
         bevel(shell,'ashlar',x,35.24,z,2.73,.79,2.71)
     pine=shell.joint('pine',5,30,6)
-    stem=[(12,27,6),(13,35,6),(8,42,4),(1,48,6),(-1,52,4)]
-    taper(pine,'bark',*[(x,y,z,8.37-i*1.27) for i,(x,y,z) in enumerate(stem)])
+    # A windswept tree. The roots twist in opposite directions around the
+    # little stairs, and the weight of the crown leans beyond the lantern.
+    for i in range(5):
+        side=-1 if i%2 else 1
+        taper(shell,('bark','wood','bark','wood'),
+              (12.41,34.11,5.84,3.71),(11.66+side*(2.31+i),32.11,1.17,3.27),
+              (11.51+side*(4.39+i*.93),30.81,-5.83,2.44),
+              (10.76+side*(5.71+i*1.07),28.67,-11.91,1.71),
+              (11.84+side*(6.29+i*.89),25.63,-16.91,.47))
+    stem=[(12,27,6),(13.67,34.34,4.14),(11.16,38.17,1.17),
+          (6.37,42.77,1.31),(4.07,47.67,3.61),(-3.86,51.22,3.77),(-5.91,54.49,3.31)]
+    taper(pine,'bark',*[(x,y,z,8.61-i*.91) for i,(x,y,z) in enumerate(stem)])
     # Two lifted fibres braid along the front of the trunk.
     for side in (-1,1):
         taper(pine,'wood' if side>0 else 'soil',
               (12+side*2.31,29,3.67,2.31),(13-side*2.06,35,2.83,2.11),
               (8-side*.76,42,1.57,1.54),(1+side*1.15,47.71,4.71,1.06),
               (-1,52,3.31,.49))
-    for i,(x,y,z,w) in enumerate([(20,40,3,13),(14,47,-2,15),(-11,48,3,18),
-                                  (1,53,6,21),(-5,50,7,13),(7,55,4,12)]):
-        line=stem[min(i+1,3)]
+    for i,(x,y,z,w) in enumerate([(19.41,40,3,14.17),(10.34,48.36,-3,17.03),
+                                  (-15.42,49.43,4.68,22.31),(-7.3,55.18,4.04,21.37),
+                                  (-19.83,46.11,9.37,14.37),(2.93,53.46,7.39,16.27)]):
+        line=stem[(1,3,4,5,5,4)[i]]
         taper(pine,'bark',(*line,3.34),(x*.76,y-4.11,z,2.16),(x,y-1.83,z,1.23))
         bough=pine.joint('bough'+str(i),x,y-3,z)
         bands(bough,('moss','leaf','tip'),R(y-2.17,w*.51,w*.39,w*.09,x,z),
               R(y-.11,w,w*.59,w*.17,x,z),R(y+1.59,w*.86,w*.54,w*.13,x,z),
               R(y+3.58,w*.29,w*.22,w*.06,x+.71,z),north='needles')
+        # Needle clusters are uneven along the windward edge and curl
+        # around the sides, keeping a recognizable profile from behind.
+        for j in range(13):
+            theta=radians(360*j/13)
+            u=x+cos(theta)*w*.37
+            d=z+sin(theta)*w*.23
+            h=y+.51+((11*j+7*i)%7)*.26
+            a=3.47+(i+j)%3*.54
+            bevel(bough,'leaf' if (j+i)%3 else 'tip',u,h,d,a,2.79+(j+i)%3*.71,a*.93,.28,rz=11-j*2)
+            bevel(bough,'tip',u-.71,h+1.51,d-.31,a*.77,1.06,a*.73,.23,rz=13-j*2)
         for j in range(7):
             u=(j-3)*w*.13
             v=y+1.81-abs(j-3)*.59

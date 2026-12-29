@@ -133,6 +133,7 @@ final class SectVisits {
         }
         if(memory.shared(Part.HELP) && !memory.shared(Part.PACK))choices.add(ask("pack",PACK));
         choices.add(ask("food",FOOD));
+        if(m.resident())choices.add(SectOutingTalk.topic());
         choices.add(BACK);
         return new Page(words,choices,0);
     }

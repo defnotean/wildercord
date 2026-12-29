@@ -36,6 +36,27 @@ final class TeaSteam {
         return Mth.clamp(Math.max(.28F-phase,phase-.62F)*12F,0,1);
     }
 
+    static float bellows(float t){
+        // A puff leaves the spout just after each compression and
+        // disperses before the bellows open again.
+        float age=t<2.498F?t-1.982F:t-2.548F;
+        if(age<=0 || age>=.49F)return 0;
+        return Math.min(1,age/.081F)*Math.min(1,(.49F-age)/.333F);
+    }
+
+    static void smoker(PoseStack stack,SubmitNodeCollector sink,BedrockGeoRig actor,
+                       String base,float clock,String clip,float seconds,float weight,
+                       float ticks,double distanceSq,int light){
+        if(distanceSq>=14*14 || weight<=.04F)return;
+        float pulse=bellows(seconds);
+        if(pulse<=0)return;
+        var nozzle=actor.optionalSocket("smoke_socket",base,clock,clip,seconds,weight);
+        if(nozzle==null)return;
+        var origin=nozzle.getTranslation(new Vector3f());
+        float visibility=weight*Math.min(1,(float)((196-distanceSq)/108));
+        curl(stack,sink,origin,pulse*visibility,ticks,light);
+    }
+
     static void pan(PoseStack stack,SubmitNodeCollector sink,BedrockGeoRig actor,
                     String base,float clock,String clip,float seconds,float weight,
                     float ticks,double distanceSq,int light){

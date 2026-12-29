@@ -323,7 +323,8 @@ public final class BedrockGeoRig {
             mesh.civicShoulder=Math.abs(rawPivots.get("arm_right")[0]);
             mesh.civicHip=Math.abs(rawPivots.get("leg_right")[0]);
         }
-        mesh.schoolFrame=mesh.civicShoulder==0 && !path.startsWith("animations/entity/folk/sill_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
+        mesh.schoolFrame=mesh.civicShoulder==0 && !path.startsWith("animations/entity/folk/sill_")
+            && !path.startsWith("animations/entity/folk/road_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
             && Math.abs(rawPivots.get("body")[1]-14.18F)<.001F;
         return mesh;
 	}
@@ -802,7 +803,7 @@ public final class BedrockGeoRig {
         if(("unarmed".equals(carried) || "bedside".equals(carried))
                 && (node.name.equals("apples") || node.name.equals("loaves")))return;
         if("unarmed".equals(carried) && node.name.startsWith("grip_"))return;
-        if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("pack")
+        if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("road_hat") || node.name.equals("pack")
                 || node.name.equals("cape") || node.name.equals("queue")))return;
 		if (carried != null && node.name.startsWith("kit_") && !node.name.equals(carried)
 				&& !(node.name.equals("kit_cleaver") && carried.equals("kit_board"))

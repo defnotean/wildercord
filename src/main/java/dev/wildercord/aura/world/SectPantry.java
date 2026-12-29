@@ -121,10 +121,19 @@ public final class SectPantry extends SavedData {
         store(new Stock(house,s.wheat,s.water,s.fish,s.game,s.greens,
             Math.min(96,s.portions+22),meal,s.pots+1,s.eaten,s.deliveries));
     }
+    /** The pupil takes the larger half in odd portions. A visitor
+     * shares the same bowl rather than consuming a second pupil's ration. */
+    Dish split(long house,DiscipleLife pupil,long now){
+        var s=at(house);
+        return take(s,pupil,now,s.dish.food-s.dish.food/2);
+    }
     public Dish serve(long house,DiscipleLife guest,long now){
         var s=at(house);
-        if(s.portions==0 || guest.ateRecently(now) || !guest.feed(s.dish.food,now))return Dish.NONE;
-        store(new Stock(house,s.wheat,s.water,s.fish,s.game,s.greens,s.portions-1,
+        return take(s,guest,now,s.dish.food);
+    }
+    private Dish take(Stock s,DiscipleLife guest,long now,int nutrition){
+        if(s.portions==0 || guest.ateRecently(now) || !guest.feed(nutrition,now))return Dish.NONE;
+        store(new Stock(s.address,s.wheat,s.water,s.fish,s.game,s.greens,s.portions-1,
             s.dish,s.pots,s.eaten+1,s.deliveries));
         return s.dish;
     }

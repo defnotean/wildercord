@@ -88,7 +88,8 @@ def fitted(index,v,*args,**kw):
         if index==1:
             colors[D]='12142c 1f303f 24515a 3c7777 82aca1'
             colors[A]='141628 243240 354960 516575 738694'
-            colors[F]='1d2933 364854 4f716d 7f9984 b3c4a6'
+            colors[F]='2a3839 48625d 688575 99ab89 d3d8b4'
+            colors['skin']='285262 4b8a87 73b6a4 a9d4c2 d9fcdf'
         if index==2:
             colors[D]='61415f 916c8b b594af e7c2d8 fbe2e7'
             colors[A]='191431 252040 372c57 594a84 8b7fb4'
@@ -105,6 +106,8 @@ def fitted(index,v,*args,**kw):
         'lagoon':'213044 305065 48809a 6598a4 a8c3c6',
         'tide':'8a5530 a86541 c38957 e2b47e f4d7a4',
         'spray':'c082ac e8a6c5 f3c1d1 fbe0d8 ffffec',
+        'nacre':'d182ab edb3bb ffd6cc fff2d1 fffff1',
+        'extract':'165c68 138272 2ba37d 48ca7a b6ec6c',
     })
     return Actor(name,0,D,*args,dyes=colors,variant=v,**kw)
 

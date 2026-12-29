@@ -43,6 +43,13 @@ final class AfterWork extends Goal {
     private int mealTokens=3;
     private long lastRest,conversation;
     private @Nullable UUID visited;
+    private @Nullable Doorstep step;
+    @Nullable Doorstep door(){return step;}
+    Doorstep call(){
+        if(step==null)step=new Doorstep(actor);
+        return step;
+    }
+    boolean canPay(){return mealTokens>1 || TwoLoaves.loaves(actor.getInventory())>=2;}
 
     AfterWork(OathholdCitizen a){
         actor=a;feet=new AlongTheStreet(a);
@@ -83,10 +90,15 @@ final class AfterWork extends Goal {
         fatigue=clamp(in.getIntOr("LongDay",13),0,100);
         lastRest=in.getLongOr("LastHourHome",0L);
         conversation=in.getLongOr("LastCall",0L);
+        if(in.getBooleanOr("PersonalTies",false))call().load(in);
     }
     void save(ValueOutput out){
         if(home==null)return;
         out.putInt("LanternStreet",home.post);
+        if(step!=null){
+            out.putBoolean("PersonalTies",true);
+            step.save(out);
+        }
         if(road>0)out.putInt("Outward",road);
         if(dated!=Long.MIN_VALUE)out.putLong("LocalDate",dated);
         out.putInt("MealsToday",meals);out.putInt("OnAccount",spent);
@@ -120,6 +132,7 @@ final class AfterWork extends Goal {
         if(home==null)return;
         schedule();
         long sky=l.getOverworldClockTime(),now=l.getGameTime();
+        if(step!=null)step.tick(l);
         if((actor.tickCount&3)==0)feet.close(now);
         if(actor.isSleeping() && (actor.tickCount%11==0 || actor.tickCount==1)){
             if(!clock.sleeping(sky) || !CivicRoads.at(base,home.pillow).equals(actor.getSleepingPos().orElse(null))
@@ -175,6 +188,10 @@ final class AfterWork extends Goal {
         boolean rain=actor.level().isRaining();
         boolean hurt=actor.getHealth()<actor.getMaxHealth()*.48F;
         Task next=clock.plan(sky,rain,hurt,hunger,fatigue);
+        if(step!=null){
+            if(next==VISIT && step.avoid(sky))next=STROLL;
+            next=step.adjust(next,sky);
+        }
         if(next==SLEEP && road!=1){
             var bed=CivicRoads.at(base,home.pillow);
             if(actor.level().hasChunkAt(bed) && !intact(false) && !actor.isSleeping())next=RECOVER;
@@ -315,13 +332,18 @@ final class AfterWork extends Goal {
             signal(RECOVER);resting=true;return;
         }
         var store=actor.getInventory();
-        if(wait==18 && mealTokens>0 && store.countItem(Items.BREAD)<1){
+        boolean reserved=step!=null && step.spare();
+        if(wait==18 && mealTokens>0){
             // A paid meal from the household account. Don't remove
             // anything from player chests, or duplicate a full stack.
-            if(store.addItem(new ItemStack(Items.BREAD)).isEmpty())mealTokens--;
+            int shortage=(reserved?2:1)-TwoLoaves.loaves(store);
+            for(int n=0;n<shortage && mealTokens>0;n++){
+                if(!store.addItem(new ItemStack(Items.BREAD)).isEmpty())break;
+                mealTokens--;
+            }
         }
         signal(store.countItem(Items.BREAD)==0?SHOP:plan);
-        if(wait==86)for(int i=0;i<store.getContainerSize();i++){
+        if(wait==86 && (!reserved || TwoLoaves.loaves(store)>1 || hunger>=88))for(int i=0;i<store.getContainerSize();i++){
             var item=store.getItem(i);
             if(item.is(Items.BREAD) && ItemStack.isSameItemSameComponents(item,new ItemStack(Items.BREAD))){
                 if(store.removeItem(i,1).isEmpty())break;
@@ -355,6 +377,10 @@ final class AfterWork extends Goal {
                             conversation=now;
                             actor.triggerWorkSwing();
                         }
+                    }
+                    if(actor.ordinary() && other.ordinary() && plan==VISIT){
+                        other.day().call();
+                        call().arrive(other);
                     }
                     signal(TALK);
                     return;

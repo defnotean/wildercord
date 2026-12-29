@@ -76,8 +76,12 @@ final class ShopTools {
     private static void tea(FairPaint d,Vector3f a,Vector3f b,Vector3f m,double c,int k){
         double x=b.x-2.125,y=b.y-.419,z=b.z-1.776;
         d.push(x,y,z);
-        turn(d,9,STEEL_BLUE,-1.877,0,-1.868,1.627,-1.479,2.07,.703,2.675,.733,0);
-        rim(d,.706,2.69,.419,.149,CHROME,9);
+        // Rita's fluted granite mortar. The foot is narrow enough to
+        // sit in her left palm. The leaves tuck under a worn lip.
+        int ash=0xab9989,edge=0xd5c4ac,shadow=0x766357;
+        turn(d,10,shadow,-2.011,0,-2.004,1.739,-1.621,1.817);
+        turn(d,10,ash,-1.655,1.729,-1.326,2.087,.611,2.677,.687,0);
+        rim(d,.685,2.698,.411,.237,edge,10);
         turn(d,9,MOSS,.974,2.416,.998,0);
         if(k>0){
             for(int j=0;j<8;j++){
@@ -85,14 +89,20 @@ final class ShopTools {
                 plume(d,j%2==0?JADE:0xa4da39,LINEN,0,0,1.11,.433,1.138+.384*cos(c+j),2.619,1.199,.142,false);
                 d.pop();
             }
-            rim(d,-1.058,2.174,.309,.117,OXIDE,9);
+            for(int j=0;j<10;j++){
+                d.push(0,-.451,0).yaw(j*PI*.2).tip(-.298);
+                d.box(0,0,-2.345,.226,1.86,.243,j%2==0?0x91806e:0x887462);
+                d.pop();
+            }
+            rim(d,-1.298,2.069,.18,.093,shadow,10);
         }
         d.pop();
         var low=new Vector3f((float)(x+.986*sin(c*2)),(float)(y+.941),(float)(z+.928*cos(c*2)));
         var handle=new Vector3f(a).sub(low);
         var top=new Vector3f(a).fma(.508F,handle);
-        rod(d,CHROME,.924,low.x,low.y,low.z,top.x,top.y,top.z);
-        oval(d,STEEL_BLUE,low.x,low.y,low.z,1.087,.891,1.087,7);
+        rod(d,0xb7a590,1.038,low.x,low.y,low.z,top.x,top.y,top.z);
+        oval(d,edge,top.x,top.y,top.z,.68,.651,.68,7);
+        oval(d,shadow,low.x,low.y,low.z,1.087,.891,1.087,7);
     }
     private static void key(FairPaint d,Vector3f a,Vector3f b,double c,int k){
         double x=b.x+.324,y=b.y+.071,z=b.z-1.878;

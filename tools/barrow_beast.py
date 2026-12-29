@@ -13,7 +13,7 @@ def gravekeeper():
         'porphyry':'291725 503049 784467 a76580 d08794',
         'brass':'482318 824321 b46c2c e39e4e f9cf71',
         'gold':'85422c bf7339 df9b46 f3c76b fff1a3',
-        'bone':'664132 986b4c c59567 ecc88e fff4d6',
+        'bone':'725041 ab8160 d8ae88 f0cfa8 fff0d5',
         'sinew':'33152e 502044 78245d a44276 d5769b',
         'purple':'231330 401745 671c62 8b287b ba49ad',
         'iron':'201827 382f44 5a4954 928272 bca28e',
@@ -38,13 +38,13 @@ def gravekeeper():
     gaze=trunk.joint('gaze',0,34,-6.85)
 
     def skull(b,x,y,z,s):
-        keel(b,'bone',(z+1.67*s,x,y,2.1*s,2.83*s,.27),(z,x,y,3.42*s,3.16*s,.28),
-             (z-1.31*s,x,y,2.92*s,2.99*s,.29))
-        bevel(b,'gold',x,y-1.68*s,z,2.1*s,1.42*s,2.41*s,.24)
+        keel(b,'gold',(z+1.67*s,x,y,2.1*s,2.83*s,.27),(z,x,y,3.66*s,3.34*s,.28),
+             (z-1.31*s,x,y,3.25*s,3.17*s,.29))
+        bevel(b,'gold',x,y-1.68*s,z-.14*s,2.39*s,1.48*s,2.64*s,.24)
         bevel(b,'pit',x,y-.84*s,z-1.34*s,.53*s,.69*s,.41*s,.26,rz=45)
         for i in (-1,1):
-            bevel(b,'pit',x+i*.83*s,y-.09*s,z-1.36*s,1.21*s,.71*s,1.13*s,.27,rx=-90,rz=9*i)
-            bevel(b,'pit',x+i*.36*s,y-2.04*s,z-1.23*s,.19*s,.83*s,.39*s)
+            bevel(b,'pit',x+i*.83*s,y-.09*s,z-1.45*s,1.17*s,.63*s,1.08*s,.27,rx=-90,rz=9*i)
+            bevel(b,'pit',x+i*.41*s,y-2.04*s,z-1.48*s,.21*s,.83*s,.39*s)
 
     for s,n in SIDES:
         taper(gaze,'purple',(s*1.67,36.02,-6.87,.14),(s*1.67,33.37,-7.01,1.17),
@@ -108,18 +108,27 @@ def gravekeeper():
                   (x+s*.26,y-4.36,-9.77,1.09,1.13))
         taper(hand,'bone',(s*22.31,27.08,-7.13,1.71),(s*21.46,28.41,-9.63,1.69),
               (s*23.13,29.31,-11.31,1.39))
-    skull(trunk,0,47.31,-8.1,1.31)
-    bevel(trunk,'gold',0,51.26,-8.34,.71,3.51,.83)
-    bevel(trunk,'brass',0,51.81,-8.34,2.31,.67,.91)
+    skull(trunk,0,47.37,-9.16,1.87)
+    bevel(trunk,'gold',0,51.47,-9.37,.93,3.89,1.73)
+    bevel(trunk,'brass',0,51.81,-9.34,3.59,.81,1.53)
     for i in range(7):
         x=(i-3)*2.37
         tail=trunk.joint('burial_silk'+str(i),x,22,-7.46)
-        length=(16,20,24,27,23,19,14)[i]
+        length=(13,16,19,21,18,17,15)[i]
         direction=(i-3)*.39
         taper(tail,'sinew' if i%3 else 'purple',(x,23.91,-7.31,3.23,2.91),
               (x*.73,16.53,-8.49,3.64,2.69),(x-direction,10.01,-9.17,2.67,2.11),
               (x-1.17,22.13-length,-9.71,.27,.39))
         strip(tail,'purple',(x,18.37,-10.41),(x-.83,24.11-length,-10.36),1.61,.9,end=(.17,.21))
+        if 2<=i<=4:
+            # One side of the shroud unfurls from behind the left eye,
+            # twists over the chest, and splits over the lower rail.
+            dx=(i-3)*1.04
+            ink=('sinew','purple','porphyry')[i-2]
+            taper(tail,ink,(dx-3.17,30.17,-7.21,1.16,1.43),
+                  (dx-2.17,26.66,-8.66,1.74,1.36),(dx-.29,22.44,-10.13,2.39,1.52),
+                  (dx+1.76,18.61,-12.14,2.14,1.47),(dx+3.07,13.46,-13.28,1.73,1.39),
+                  (dx+2.62,9.63-2.31*(i-2),-13.19,.24,.37))
         strip(tail,'porphyry',(x,19.49,-9.66),(x+.71,27.21-length,-10.71),.57,.63,end=(.16,.29))
     # The shovel hangs on the portrait's left and the censer on its
     # right. Mirror both arms' acceleration with the exchanged props.
@@ -155,7 +164,7 @@ def gravekeeper():
 
     for clip,t,walk in [('idle',4.12,False),('walk',1.86,True)]:
         c=r.clip(clip,t,True)
-        c.sway(trunk,(.51,1.25,0),move=True)
+        c.sway(trunk,(.51,1.11,0),base=(0,3.71,0),move=True)
         c.sway(trunk,(8 if walk else 2,5,3),.19)
         c.sway(gaze,(.66,-.53,0),.4,move=True)
         for i in range(7): c.sway('burial_silk'+str(i),(-16 if walk else -6,3,-5),i*.09)

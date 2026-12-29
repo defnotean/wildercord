@@ -256,6 +256,8 @@
       "dev.wildercord.world.sites.UnderTheBellTest",
       "dev.wildercord.aura.world.FirstBellTest",
       "dev.wildercord.world.sites.WorkingHandsTest",
+      "dev.wildercord.world.sites.masters.SectOutingPlayTest",
+      "dev.wildercord.world.sites.oathhold.DoorstepPlayTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

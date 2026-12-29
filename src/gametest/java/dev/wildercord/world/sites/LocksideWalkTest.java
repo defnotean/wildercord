@@ -43,7 +43,7 @@ public final class LocksideWalkTest extends OathholdWalk {
             count++;
         }
         var found=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(430,-3,430),pos(673,60,673)));
-        check(count==186 && found.size()==count,"census "+count+" found "+found.size());
+        check(count==198 && found.size()==count,"census "+count+" found "+found.size());
         check(found.stream().filter(p->p.delivery()!=null).count()==15,"carriers at the lock");
         check(found.stream().filter(p->p.guildHand()!=null).count()==18,"three workshops");
         for(int[] pt:new int[][]{{456,625},{552,625},{625,456},{635,552}})walk.steps(pt[0],0,pt[1]);

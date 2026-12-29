@@ -116,8 +116,8 @@ def reed_crowned_ferryman():
                 ink=('sage','leaf','pond','rush')[(i+j*2)%4]
                 if s>0 and i<2:ink=('reed','white','reed','leaf')[j]
                 if s<0 and i<2:ink=('leaf','sage','pond','sage')[j]
-                x2=x+s*(8+j*1.64 if s>0 else 2+j*.52)
-                y2=y-9.14-j*1.17-i%2*1.01
+                x2=x+s*(8.51+j*1.76 if s>0 else 2+j*.52)
+                y2=y-9.52-j*1.74-i%2*1.11
                 taper(mantle,ink,(x*.72,y+2,z*.67,1.93,2.67),(x,y,z*.91,3.92,2.22),
                       ((x+x2)*.51,(y+y2)*.5,z+1.15,3.09,1.63),(x2,y2,z+1.43,.19,.42))
                 if j!=0 and (j+i)%2==0:
@@ -125,6 +125,12 @@ def reed_crowned_ferryman():
                           (x2+s*1.18,y2+1,z+.67,.16))
             taper(mantle,'leaf',(0,42,-2.3,1.57),(s*4.4,40,-5+i*1.33,3.27,1.63),
                   (s*(9.2+i*.41),37.71-i,-4+i*1.19,.29))
+        if s>0:
+            for j,ink in enumerate(('reed','leaf','sage','pond','rush','leaf')):
+                x=4.14+j*.83
+                z=-6.71+j*1.96
+                taper(mantle,ink,(x,33.17,z,3.67,3.11),(x+6.72,23.37,z+.67,4.26,2.31),
+                      (x+9.71,18.49,z-.94,2.61,1.21),(x+10.56,13.27+j%3,z-.74,.22))
         taper(body,'gold',(0,41,-4.9,.52),(s*5,39,-6.14,.41),(s*7.16,39.66,-3.18,.31))
         bevel(body,'gold',s*4.8,38.63,-6.23,.82,1.72,.83)
     taper(body,'bird',(0,40,-1,4.16),(2.1,47,-3.54,4.61))
@@ -171,6 +177,12 @@ def reed_crowned_ferryman():
         taper(crown,'leaf' if i%2 else 'sage',(x,52.9,z,2.23,1.37),
               (x-(2 if i%3 else -1.38),56.27,z+1.34,1.88,.82),
               (x-(4.66 if i%3 else -2.42),58.79+i%3,z+2.23,.22))
+    for j in (1,3,6):
+        a=pi*(j+.61)/10
+        x,z=2+12.78*sin(a),-3-11.26*cos(a)
+        taper(crown,'leaf',(x,49.86,z,.72),(x+2.41,46.11,z-.51,1.04),
+              (x+3.43,41.18-j*.63,z-.87,.22))
+        strip(crown,'sage',(x+2.31,46.11,z-.51),(x+4.81,42.49,z-.36),1.71,1.14,end=(.21,.31))
     bloom(crown,5,54,-9)
     bloom(crown,10,52.71,-5)
     oar=body.joint('oar',-3,31,-10.23)

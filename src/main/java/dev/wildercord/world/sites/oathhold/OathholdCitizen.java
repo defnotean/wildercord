@@ -568,8 +568,14 @@ public class OathholdCitizen extends WanderingTrader {
         return party!=null || sand!=null || witness!=null || games!=null || passenger!=null || craft!=null || club!=null
             || company!=null || gallery!=null || serving!=null || run!=null || round!=null || singer!=null || garden!=null || light!=null;
     }
+    boolean ordinary(){
+        return hasHome && away.hasPlans() && !temporaryCrew && !engaged() && !atOars() && !HarborFerry.isPilot(this);
+    }
+    public dev.wildercord.folk.FolkTalk.@Nullable Speaker personalVoice(){
+        return ordinary()?new AboutTown(this):null;
+    }
     boolean willing(ServerPlayer p){
-        return (errand!=null || streetSpeaker()) && (neighbour==null || neighbour.equals(p.getUUID()))
+        return (errand!=null || streetSpeaker() || ordinary()) && (neighbour==null || neighbour.equals(p.getUUID()))
             && (attention==null || party!=null || sand!=null || games!=null || club!=null) && pursuitTargetId==null && repairTargetPos==null
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
@@ -809,7 +815,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(restUntil>0 && level().getGameTime()>=restUntil)restUntil(0);
         if(isSleeping() && light!=null && light.role instanceof RailShift.Tenant watch && level() instanceof ServerLevel)
             RailShift.wake(this,watch);
-        if((errand!=null || streetSpeaker()) && level() instanceof ServerLevel street)takeNotice(street);
+        if((neighbour!=null || errand!=null || streetSpeaker()) && level() instanceof ServerLevel street)takeNotice(street);
 		if (!level().isClientSide() && attention != null) {
 			long since = level().getGameTime() - (spectator() >>> 2);
 			if (since >= 60 || isTrading() || pursuitTargetId != null || repairTargetPos != null) {
@@ -929,7 +935,16 @@ public class OathholdCitizen extends WanderingTrader {
             return InteractionResult.SUCCESS;
         }
 
-		if (angler != null && !isTrading() && angler.swap(server, this)) return InteractionResult.SUCCESS;
+		if(ordinary() && (server.isSecondaryUseActive() && server.getMainHandItem().isEmpty()
+                || dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())
+                || !role.merchant && !role.essential && server.getMainHandItem().isEmpty()
+                || server.getMainHandItem().is(Items.BREAD) && !server.isSecondaryUseActive())){
+            if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
+                server.sendOverlayMessage(Component.literal(givenName+" is occupied. Give them a moment."));
+            return InteractionResult.SUCCESS;
+        }
+
+        if (angler != null && !isTrading() && angler.swap(server, this)) return InteractionResult.SUCCESS;
 
 		if (TournamentPrizes.offer(server, this)) return InteractionResult.SUCCESS;
 

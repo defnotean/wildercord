@@ -44,11 +44,11 @@ def forest_scales(g):
         for x in range(128):
             u=(x-32+64)%128-64
             a=abs(u)
-            if a>44:
+            if a>48:
                 d=(y-a//4)%8
                 mat,shade='ochre',[0,2,4,3,3,2,2,1][d]
                 if a>56:shade=min(4,shade+1)
-            elif a>40:
+            elif a>45:
                 mat,shade='pith',(3 if a>42 else 1)
             else:
                 v=(y-a//4+32)%64
@@ -65,21 +65,26 @@ def forest_scales(g):
     g.save(skin,g.ASSETS/'textures/entity/overhaul/forest_scales.png')
 
 
-def flower(j,x,y,z,w,bright):
+def flower(j,x,y,z,w,bright,tilt=0):
+    # The hood's flowers look forward. Spine flowers open across the
+    # leaves to keep their petals clear of the next whorl on a bend.
+    sn,cs=sin(tilt),cos(tilt)
+    def point(a,b,c):
+        return x+a*w,y+(b*cs-c*sn)*w,z+(b*sn+c*cs)*w
     for i in range(5):
         t=i*2*pi/5+.47
         u,v=sin(t),cos(t)
-        def radial(d,a,h):return x+(u*d+v*a)*w,y+(v*d-u*a)*w,z-h*w
+        def radial(d,a,h):return point(u*d+v*a,v*d-u*a,-h)
         taper(j,('coral','coral','rose'),(*radial(0,0,0),1.61*w,1.66*w),
               (*radial(3.34,0,1.94),4.9*w,1.67*w),
               (*radial(5.97,.34,2.28),4.18*w,1.23*w),
               (*radial(7.41,1.52,.31),.56*w,.61*w))
         taper(j,'coral',(*radial(.48,0,1.32),1.28*w),
               (*radial(5.51,.38,2.91),.37*w))
-    bevel(j,'ochre',x,y,z-2*w,3.21*w,3.22*w,2.76*w)
-    taper(j,'pith',(x,y,z-2*w,.76*w),(x-1.63*w,y+3.52*w,z-5.75*w,.49*w))
+    bevel(j,'ochre',*point(0,0,-2),3.21*w,3.22*w,2.76*w)
+    taper(j,'pith',(*point(0,0,-2),.76*w),(*point(-1.63,3.52,-5.75),.49*w))
     for a,b in [(-.71,2.73),(-2.46,3.07),(-1.79,4.28)]:
-        bevel(j,bright,x+a*w,y+b*w,z-5.52*w,.94*w,1.01*w,.91*w)
+        bevel(j,bright,*point(a,b,-5.52),.94*w,1.01*w,.91*w)
 
 
 def rootcoil_serpent():
@@ -130,6 +135,11 @@ def rootcoil_serpent():
               (s*13.47,9.43,-10.82,3.09,2.61),(s*16.07,11.39,-8.38,.26))
         taper(brow,'leaf',(s*4.42,5.13,-17.1,1.73),(s*10.74,7.12,-15.28,2.53,1.39),
               (s*13.03,9.57,-12.76,.21))
+        # The two torn bracts under the antler emerge above the hood.
+        taper(brow,'jade',(s*8.71,5.44,-11,3.97,3.94),(s*12.88,10.27,-7.21,4.68,3.91),
+              (s*13.82,17.17,-5.09,.27,.69),north='blade')
+        taper(brow,'leaf',(s*9.17,7.42,-12.92,1.91,1.69),
+              (s*12.09,11.27,-9.63,2.1,1.85),(s*13.68,16.83,-5.43,.27))
         fang=h.joint('fang_'+n,s*5.52,-.98,-17.6)
         taper(fang,'tooth',(s*5.34,-.8,-18.26,3.21,3.72),(s*5.51,-4.71,-18.67,2.86),
               (s*5.39,-8.53,-17.86,1.73),(s*4.51,-11.63,-15.51,.14))
@@ -256,7 +266,10 @@ def rootcoil_leaf():
               (s*13.61,10.83,12.77,.72,.82),north='blade')
         taper(c,'jade',(s*13.07,5.37,-6.91,3.41,9.72),(s*15.47,4.28,4.09,3.51,10.74),
               (s*15.64,1.44,12.39,.54,.81),east='blade',west='blade')
-        c.box('leaf',s*14.66,-3.67,1.19,1.27,2.96,11.42,rx=13,rz=-s*23)
+        taper(c,'jade',(s*14.28,2.23,-6.63,3.56,6.62),
+              (s*15.3,-3.91,3.13,4.03,8.46),(s*13.33,-8.61,10.19,.46,1.36),
+              east='blade',west='blade')
+        strip(c,'leaf',(s*15.94,.37,1.26),(s*14.01,-7.56,8.36),.79,1.27,end=(.24,.66))
     return r
 
 
@@ -266,5 +279,5 @@ def rootcoil_bloom():
     taper(c,'bark',(-8,11,-4,2.26),(-3,16,5,2.11),(6,19,3,1.42),(12.62,18,1,.53))
     taper(c,'bark',(-5,16,2,1.78),(-10,20,6,1.24),(-14.32,18.87,6,.63))
     taper(c,'leaf',(-3.86,16.19,2.13,1.42),(-9.6,19.12,2.14,4.65),(-15.57,18,3.47,.14))
-    flower(c,2.78,20.08,1.41,1.17,'ochre')
+    flower(c,1.22,19.54,.81,1.43,'ochre',.97)
     return r

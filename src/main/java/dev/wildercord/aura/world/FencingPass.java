@@ -15,7 +15,36 @@ public final class FencingPass {
     public record Anchor(float x,float y,float z){}
     public record Side(GuardPose pose,float x,float z){}
     public record Beat(int tick,Side lead,Side reply,Cue cue,Anchor meet){}
-    public record Motion(Beat from,Beat to,float amount,float time){
+    public record Motion(Beat from,Beat to,float amount,float time,int driver,int receiver){
+        // Single-actor weapons (including the road sweep and the rail) own
+        // their exact timing, sockets and hit windows.
+        public Motion(Beat from,Beat to,float amount,float time){this(from,to,amount,time,-1,-1);}
+        public boolean paired(){return driver>=0;}
+        public float control(boolean lead){return Math.clamp((lead?driver:receiver)*.01F,0,1);}
+        /** The hips turn before the weapon is thrown. The defender picks
+         * up the loaded shoulder, then compresses into the catch. Both
+         * end exactly at the authored key, regardless of skill. */
+        float twist(boolean lead){
+            if(!paired() || bound())return amount;
+            float anticipation=(amount*(1-amount))*(.14F+.34F*control(lead));
+            if(to.meet!=null || to.cue==Cue.MISS || to.cue==Cue.CHECK || to.cue==Cue.HEEL)
+                return lead==initiator()?amount+anticipation:amount+anticipation*(control(lead)*1.7F-.86F);
+            return amount+anticipation*(lead?.52F:-.26F);
+        }
+        public boolean initiator(){
+            if(to.cue==Cue.MISS)return !evasion(to.lead.pose);
+            if(to.cue==Cue.CHECK || to.cue==Cue.HEEL)return true;
+            if(to.meet!=null){
+                boolean a=strike(to.lead.pose),b=strike(to.reply.pose);
+                if(a!=b)return a;
+            }
+            return drive(from.lead,to.lead)>=drive(from.reply,to.reply);
+        }
+        private static boolean evasion(GuardPose g){return g==DUCK || g==SLIP || g==CROUCH;}
+        private static boolean strike(GuardPose g){return g==LUNGE || g==DROP || g==RISE || g==SWING;}
+        private static float drive(Side a,Side b){
+            return a.z-b.z+Math.abs(a.pose.turn()-b.pose.turn())*.2F;
+        }
         public Side start(boolean lead){return lead?from.lead:from.reply;}
         public Side end(boolean lead){return lead?to.lead:to.reply;}
         public float x(boolean lead){return mix(start(lead).x,end(lead).x,amount);}
@@ -34,7 +63,7 @@ public final class FencingPass {
     private final List<Beat> beats;
     private final GuardPose a,b;
     private int last;
-    private final int line;
+    private final int line,driver,receiver;
     private final boolean live;
     private final ExchangeRead.Turn response;
     public int turn(){return response.ordinal();}
@@ -66,7 +95,9 @@ public final class FencingPass {
         replySeat=leadSeat^1;
         leadWins=((code&32)!=0)==((code&16)!=0);
         line=(code&64)==0?1:-1;
-        int mean=((code>>7&127)+(code>>14&127))/2;
+        driver=code>>((code&16)!=0?7:14)&127;
+        receiver=code>>((code&16)!=0?14:7)&127;
+        int mean=(driver+receiver)/2;
         var tempo=SchoolCadence.of(MastersRules.schoolId(house));
         pace=Math.clamp(1.23F-mean*.0044F+(tempo.sweep-11)*.04F,.73F,1.25F);
         a=school.rest(leadSeat);
@@ -75,7 +106,16 @@ public final class FencingPass {
         live=(code&ExchangeRead.OPEN)!=0;
         response=live?ExchangeRead.turn(code):ExchangeRead.Turn.UNDECIDED;
         measure(code>>21&3);
-        if(answered())answer();
+        if(answered()){
+            answer();
+            if(response==ExchangeRead.Turn.RESET){
+                // A raised palm ends the lesson. No attack, no score
+                // and no return to an earlier pattern after a stop.
+                step(8,s(BREATHE,1,27),s(BREATHE.free(3,1,-6),1,28));
+                key(10,s(SALUTE,0,24),s(SALUTE,0,24),Cue.RETURN,null);
+                return;
+            }
+        }
         if(!answered() || (code&ExchangeRead.EARLY)==0)switch(style){
             case 0 -> forge();
             case 1 -> passing();
@@ -123,7 +163,7 @@ public final class FencingPass {
                 default -> ease;
             };
         };
-        return new Motion(now,next,factor,t);
+        return new Motion(now,next,factor,t,driver,receiver);
     }
 
     private Side s(GuardPose g,float x,float z){return new Side(g,x,z);}
@@ -157,9 +197,22 @@ public final class FencingPass {
         };
         return defence.answer;
     }
+    static final GuardPose PROP=SEATED.body(-11,-27,37,-7.65F,5,0)
+            .lead(4,2,-5,-66,30,-23).free(-1,-7.13F,2);
+    static final GuardPose CATCH=KNEEL.body(-7,18,16,-6.6F,5,0)
+            .lead(1,5,-7,-48,43,-1).free(2,1,-6);
+    private static final GuardPose TURN=RISE.body(-24,27,19,-5,4,0)
+            .lead(-1,-1,-6,45,8,34).free(-1,-7,4);
+
     private void measure(int hesitation){
         step(0,s(SALUTE,0,24),s(SALUTE,0,24));
-        step(7,s(SALUTE.body(-22,2,0,-1,1,0),0,24),s(SALUTE.body(-16,2,0,-1,1,0),0,24));
+        if(live){
+            // Offer, then acknowledge. The receiver finishes the bow
+            // after the first student has started to open the guard.
+            step(4,s(SALUTE.body(-20,2,0,-1,1,0),0,24),s(SALUTE,0,24));
+            step(5,s(READY.body(-8,6,0,-1,2,0),1,25),
+                s(SALUTE.body(-16,-4,2,-1,1,0),0,24));
+        }else step(7,s(SALUTE.body(-22,2,0,-1,1,0),0,24),s(SALUTE.body(-16,2,0,-1,1,0),0,24));
         // Circle in step, one side trades space for the first attack.
         // The corners of the square are a retreat away from the line.
         step(10,s(a,line*10,26),s(b,line*10,27));
@@ -333,23 +386,34 @@ public final class FencingPass {
                 step(5,s(OPEN,-7,27),s(COIL,4,20));
                 cross(4,s(COVER,-7,28),s(LUNGE,3,19),-6,19,3);
                 hold(3);
-                step(6,s(LEFT,-10,30),s(READY,1,24));
+                step(4,s(LEFT,-10,30),s(DRAW,1,24));
+                cross(4,s(PARRY,-8,29),s(RISE,2,22),-7,23,3);
+                hold(2);
             }
             case RISE->{
                 lock(6,s(DROP,1,20),s(KNEEL,2,23),-5,14,-2);
-                step(6,s(HIGH,4,24),s(SEATED,-3,29));
-                cross(5,s(DROP,1,22),s(KNEEL,2,24),5,21,-5);
+                step(6,s(HIGH,4,24),s(PROP,-3,29));
+                cross(5,s(DROP,1,22),s(CATCH,2,24),5,21,-5);
                 hold(3);
-                lock(7,s(SWING,0,24),s(COVER,0,21),9,24,1);
+                lock(4,s(SWING,1,23),s(BRACE,1,22),8,23,-2);
+                lock(4,s(SWING,0,24),s(COVER,0,21),9,24,1);
                 lock(5,s(OPEN,0,25),s(RISE,1,20),7,30,3);
-                step(7,s(STAGGER,5,32),s(COIL,-2,20));
+                // The pursuit changes hands. There is space to turn
+                // the first attack away, but not to reset the stance.
+                step(5,s(STAGGER,5,31),s(COIL,-2,21));
+                cross(4,s(DEFLECT,6,29),s(LUNGE,-4,20),7,17,4);
+                hold(2);
             }
             case LET_PASS->{
                 step(5,s(WIDE,5,20),s(SLIP,8,21));
                 attack(5,s(FOLLOW,10,11),s(DUCK,12,13),Cue.MISS);
-                step(6,s(DOWN,13,8),s(CROUCH,14,12));
-                step(5,s(OPEN,11,16),s(LEFT,11,17));
-                cross(5,s(ROOF,5,21),s(RISE,6,20),-3,27,1);
+                step(5,s(DOWN,13,8),s(TURN,14,12));
+                // The missed high line leaves the legs open. Sweep the
+                // guard low, then climb the far edge before separating.
+                cross(4,s(DEFLECT,11,16),s(DOWN,11,17),1,13,1);
+                lock(4,s(COVER,8,18),s(SWING,9,18),-3,22,2);
+                step(4,s(DRAW,7,22),s(COIL,6,21));
+                cross(4,s(ROOF,5,21),s(RISE,6,20),-3,27,1);
                 hold(2);
                 step(6,s(COVER,4,24),s(READY,3,23));
             }
@@ -365,9 +429,12 @@ public final class FencingPass {
             }
             case WRIST->{
                 lock(5,s(ROOF,-2,17),s(ROOF,1,17),-2,32,1);
+                // Keep steel high and outboard. The heel of the free
+                // palm checks the partner before the point comes back.
                 step(4,s(COVER.free(-1,-1,-8),0,12),s(LEFT,2,14));
                 attack(3,s(CHECK,1,9),s(OPEN,1,10),Cue.CHECK);
-                step(6,s(COIL,2,16),s(STAGGER,-2,21));
+                step(3,s(CHECK.free(2,-2,-5),1,12),s(STAGGER,-1,17));
+                step(4,s(COIL,2,16),s(STAGGER,-2,21));
                 step(6,s(READY,3,23),s(BRACE,-3,26));
             }
             case RESET->{
@@ -394,11 +461,11 @@ public final class FencingPass {
             line*-3,30,leadWins?-4:4);
         var press=point?COIL.body(-18,23,-2,-2,4,0).lead(-1,-1,-7,18,12,28):
             READY.body(-9,17,1,-1,4,0).lead(0,-3,-6,23,10,14);
-        var give=point?SLIP:response==ExchangeRead.Turn.RESET?BREATHE:STAGGER;
+        var give=point?SLIP:STAGGER;
         attack(6,s(leadWins?press:give,6,leadWins?20:32),s(leadWins?give:press,5,leadWins?32:20),Cue.YIELD);
         var hand=BREATHE.free(2,3,-5);
         step(8,s(leadWins?a:hand,4,leadWins?24:32),s(leadWins?hand:b,-3,leadWins?32:24));
-        hold(response==ExchangeRead.Turn.RESET?12:5);
+        hold(5);
         step(8,s(leadWins?SALUTE:BREATHE,2,25),s(leadWins?BREATHE:SALUTE,1,25));
         key(10,s(SALUTE,0,24),s(SALUTE,0,24),Cue.RETURN,null);
     }

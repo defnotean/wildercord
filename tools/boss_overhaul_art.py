@@ -56,6 +56,8 @@ PORTRAITS=(
     drowned_bell_warden,frost_wyrmling,lantern_bearer,hollow_matron,
     glass_cartographer,reed_crowned_ferryman,rootcoil_serpent,rootcoil_leaf,
     rootcoil_bloom,sandmaw_wyrm,hollow_bell,kiln_widow,
+    timbermaul_bear,giant_matriarch,giant_elder,giant_colossus,
+    guardian_yuki,guardian_odie,guardian_freya,guardian_kuro,
 )
 
 

@@ -16,13 +16,20 @@ import net.minecraft.server.level.ServerPlayer;
 public record Friendship(List<Memory> entries){
     public static final int LIMIT=1024;
     public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT, LETTER, HISTORY, VERDICT, WING, HOMELETTER, PLEDGE, CLASS, CATCH, TURN, CAMP, KITCHEN, PRESS, LANTERN, STARS, WISH, RUSK, WRIST, DRESSING, STONE, FORGIVE, DELIVERED, FAVOUR}
+    /** Independent daily marks. Working a shift doesn't consume the gift,
+     * walk, letter or class that the same friend has been waiting for. */
+    public enum Outing {
+        FIELD(8), BROOM(4), COOK(6), TABLE(4), SKY(5);
+        final int points;
+        Outing(int points){this.points=points;}
+    }
     public enum Tie {STRANGER, FAMILIAR, FRIEND, CLOSE, KIN}
     public static final Friendship EMPTY=new Friendship(List.of());
     public Friendship{
         entries=List.copyOf(entries.subList(Math.max(0,entries.size()-LIMIT),entries.size()));
     }
     public record Memory(String home,int affinity,int milestones,long lastDay,int today,
-                         int practices,int defences,int gifts,int walks,int request){
+                         int practices,int defences,int gifts,int walks,int request,int outings){
         public static final Codec<Memory> CODEC=RecordCodecBuilder.create(i->i.group(
             Codec.STRING.fieldOf("who").forGetter(Memory::home),
             Codec.intRange(0,100).fieldOf("bond").forGetter(Memory::affinity),
@@ -33,8 +40,13 @@ public record Friendship(List<Memory> entries){
             Codec.INT.fieldOf("parries").forGetter(Memory::defences),
             Codec.INT.fieldOf("gifts").forGetter(Memory::gifts),
             Codec.INT.fieldOf("walks").forGetter(Memory::walks),
-            Codec.intRange(0,2).fieldOf("request").forGetter(Memory::request)
+            Codec.intRange(0,2).fieldOf("request").forGetter(Memory::request),
+            Codec.INT.optionalFieldOf("outings",0).forGetter(Memory::outings)
         ).apply(i,Memory::new));
+        public Memory(String home,int affinity,int milestones,long lastDay,int today,
+                      int practices,int defences,int gifts,int walks,int request){
+            this(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,request,0);
+        }
         public Memory(String key){this(key,0,0,Long.MIN_VALUE,0,0,0,0,0,0);}
         public Tie bond(){
             return affinity>=85?Tie.KIN:affinity>=62?Tie.CLOSE:affinity>=33?Tie.FRIEND:
@@ -47,9 +59,18 @@ public record Friendship(List<Memory> entries){
                 default -> day>lastDay || (day==lastDay && (today&(1<<kind.ordinal()))==0);
             };
         }
+        public boolean available(Outing kind,long day){
+            return day>lastDay || day==lastDay && (outings&(1<<kind.ordinal()))==0;
+        }
+        Memory spend(Outing kind,long day){
+            if(!available(kind,day))return this;
+            boolean fresh=day>lastDay;
+            return new Memory(home,Math.min(100,affinity+kind.points),milestones,day,fresh?0:today,
+                practices,defences,gifts,walks,request,(fresh?0:outings)|(1<<kind.ordinal()));
+        }
         public Memory accept(int path){
             if(request!=0 || shared(Part.HELP) || path<1 || path>2)return this;
-            return new Memory(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,path);
+            return new Memory(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,path,outings);
         }
         public Memory share(Part kind,int points,long day,int score){
             if(!available(kind,day))return this;
@@ -57,7 +78,7 @@ public record Friendship(List<Memory> entries){
             boolean lesson=kind==Part.PRACTICE;
             return new Memory(home,Math.clamp(affinity+points,0,100),milestones|mark,Math.max(lastDay,day),
                 (day>lastDay?0:today)|mark,practices+(lesson?1:0),defences+(lesson?Math.clamp(score,0,3):0),
-                gifts+(kind==Part.MEAL || kind==Part.KITCHEN?1:0),walks+(kind==Part.WALK?1:0),request);
+                gifts+(kind==Part.MEAL || kind==Part.KITCHEN?1:0),walks+(kind==Part.WALK?1:0),request,day>lastDay?0:outings);
         }
     }
 

@@ -45,6 +45,14 @@ public final class FencerFit {
                 // A loose outer panel hangs below a raised elbow. The
                 // narrow inner cuff has a second hinge below the wrist.
                 if(robes){
+                    if(source.containsKey("digit_0") && source.containsKey("hand_"+side)
+                            && !source.containsKey("grip_"+side)){
+                        // In a paired pass the clenched hand is a sibling
+                        // of the socket. Give it exactly the socket's old
+                        // forearm basis before applying the wrist angle.
+                        var wrist=new Quaternionf(angles.get("grip_"+side));
+                        angles.put("hand_"+side,wrist.mul(source.get("hand_"+side)));
+                    }
                     var sleeve=new Quaternionf(spine).mul(angles.get("arm_"+side));
                     angles.put(s>0?"hanging_1":"hanging_-1",
                         new Quaternionf(sleeve).conjugate().rotateX(-.17F).rotateZ(.035F*s));

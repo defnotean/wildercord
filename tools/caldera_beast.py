@@ -1,5 +1,7 @@
 """A fallen foundry, walking on the knuckles of two crucibles."""
 from math import pi,cos,sin,degrees
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig,SIDES,ZERO,offset,backhand
 
 
@@ -36,116 +38,207 @@ def giant_colossus():
         return ('vein' if w<3 else 'metal',1+w%4)
     r.texture('melt',32,32,lake)
 
+    def rift(x,y):
+        # Branching cooling seam in the tilted basalt columns.
+        a=(8,7,7,7,8,9,9,9,9,9,7,5,4,4,4,4,5,6,6,6,5,5,4,4)[y]
+        arm=3<=y<=10 and x==min(15,17-y)
+        if x==a or arm:return 'metal' if 8<=y<13 else 'vein',3-(x+y)%3
+        if x==a+1 or abs(x-(17-y))==1 and 3<=y<=10:return 'ember',2
+        if abs(x-a)<3:return 'rim',2
+        k=(x//3+int(y/4)+((x+2*y)%11==1))%3
+        return ('scoria' if y<3 else 'stone'),k+1
+    r.texture('fissure',16,24,rift)
+
+    def billet(j,p,q,w):
+        # A split oak centre protrudes from each iron rib.
+        strip(j,'trunk',p,q,w*1.1,w,end=(w,w*.87),up='log')
+        for u in (-.28,.12):
+            strip(j,'log',offset(p,x=w*u,z=-w*.49),offset(q,x=w*u,z=-w*.43),
+                  .64,.59,end=(.33,.46))
+
     def basalt(j,p,q,w,hot=False):
-        j.beam('scoria' if hot else 'stone',p,q,w,w*.95,lap=1.1,north='cooling' if hot else 'scoria')
-        j.beam('ash',offset(q,y=-1),offset(q,y=1),w+.41,w+.3)
+        strip(j,'scoria' if hot else 'stone',p,q,w,w*.95,lap=.47,end=(w*.92,w*.9),
+              north='fissure' if hot else 'scoria',up='ash')
+        bevel(j,'ash',*q,w*.99,1.87,w*.93,rx=19,rz=(-11 if p[0]>0 else 7))
     hips=r.root.joint('foundation',0,19,4)
     torso=hips.joint('basin',0,24,3)
     neck=torso.joint('brow',0,36,-12)
     jaw=neck.joint('jaw',0,31,-14)
-    hips.box('pitch',0,20,5,23,14,16)
-    hips.box('rim',0,25,3,16,16,15)
-    torso.box('ember',0,34,-1,34,23,21)
-    torso.box('pitch',0,34,3,36,20,27)
-    torso.box('stone',0,32,-9,28,17,12,rx=-13)
+    bands(hips,('pitch','stone','rim'),R(13,12,11,3,0,6),R(18,21,16,4,0,5),
+          R(23,19,16,4,0,3),R(28,24,18,3,0,2))
+    bands(torso,('pitch','ember','pitch'),R(20,16,12,3,0,3),R(26,26,20,6,0,1),
+          R(37,37,28,6,0,1),R(44,33,27,5,0,2))
+    bands(torso,('pitch','stone'),R(15.4,5,7,1.8,0,-3),R(28,23,14,4,0,-6),R(44,29,14,5,0,-6))
+    # Back-slung pressure staves protect the cooled lip when viewed
+    # from the opposite side of the ridge.
+    for i in range(-2,3):
+        strip(torso,'stone',(i*4.25,21.94+.81*abs(i),10.06),(i*5.61,40.81,15.81-.93*abs(i)),
+              4.84,4.36,end=(6.3,6.51),south='fissure' if i%2 else 'scoria',up='ash')
+        strip(torso,'ash',(i*4.25,31,13.23),(i*4.94,35.94,14.93),4.94,3.87,end=(4.51,5.43))
     # Exposed caldera. A central pool, deep lining and two
     # broken rims, canted down towards the tiny inset face.
     well=torso.joint('crater',0,41,2)
-    well.box('pitch',0,42,2,25,9,25)
-    well.box('ember',0,47,2,24,3,24,up='melt')
-    well.box('vein',0,49.3,2,19,2.6,19,up='melt')
+    bands(well,('pitch','ember','vein'),R(37,22,22,6,0,2),R(46,28,28,8,0,2),
+          R(49,26.5,26.5,7.8,0,2),R(50.2,23.5,23.5,7,0,2),up='melt')
     for i in range(16):
         a=i*pi/8
         x,z=sin(a),-cos(a)
-        h=(-2,0,2,5,4,6,9,7,8,11,6,8,6,3,3,0)[i]
-        # Flaring, scorched inner wall. Only core and fissures glow.
-        well.box('ember',x*13,46+h*.35,2+z*13,5.29,5+h*.56,3,ry=-degrees(a))
-        well.beam('stone',(x*12.5,37,2+z*12.5),(x*16,49+h,2+z*16),5.74,5.35,
-                  north='cooling' if i in (1,3,9,14) else 'scoria')
-        well.box('ash' if i%3==0 else 'scoria',x*15.95,49+h,2+z*15.95,5.96,2.43,5.71,ry=-degrees(a))
-        if i%2:
-            well.box('ember',x*16.32,50+h,2+z*16.32,.82,.72,4.48,ry=-degrees(a))
+        h=(0,1,3,5,4,6,9,7,8,11,6,8,6,3,3,2)[i]
+        # Flaring scorched inner wall. The back wall is taller and
+        # catches the bright orange light just above the lava line.
+        strip(well,'ember',(x*13,45,2+z*13),(x*15,48.9+.54*h,2+z*15),6.5,5.67)
+        p=x*12.5,36.7,2+z*12.5
+        q=x*16,49+h,2+z*16
+        strip(well,'stone',p,q,6.84,6.81,end=(5.73,5.61),
+              north='fissure' if i in (1,3,9,14) else 'scoria')
+        bevel(well,'ash' if i%3==0 else 'scoria',*q,5.96,2.53,5.71,.17,
+              ry=-degrees(a),rx=4+i%3,rz=(-6,5,-2,1)[i%4])
+        if i%3==0:
+            bevel(well,'stone',x*12.61,48+h*.61,2+z*12.61,3.36,4.2,3.02,ry=-degrees(a))
+    for s in (-1,1):
+        taper(well,('vein','ember','vein'),(s*5,50.2,-9,.87),(s*5.8,50.72,-14.5,.98),
+              (s*5.28,43.3,-15.7,.85),(s*6.8,39,-14.3,.69))
     # Low coal mask beneath a heavy uneven overhang.
-    neck.box('pitch',0,35,-15,16,13,9,-8)
-    neck.box('rim',0,37,-18.9,13,6,4)
-    neck.box('pitch',0,33,-20,9,4,3)
-    neck.box('stone',0,35,-22,4.04,4.3,2.4,-16)
-    neck.box('scoria',0,40.4,-20.1,7,4.19,5.95,-12)
-    neck.box('ash',0,42.51,-19.9,6.66,.9,5.8)
-    jaw.box('ember',0,31,-20,9,1.4,2.8)
-    jaw.box('stone',0,29.57,-20,9,2.41,4,-7)
-    jaw.box('rim',0,26,-17,6,6,6,15)
+    keel(neck,('stone','pitch'),(-10,0,36,15,16,.25),(-18.1,0,35.4,17,14,.29),(-21.2,0,35,12,10,.19))
+    bevel(neck,'rim',0,37,-20.32,13,4,3.02)
+    bevel(neck,'pitch',0,35.3,-21.29,12.2,6.2,2.41)
+    keel(neck,('trunk','scoria'),(-21.3,0,34.1,4.7,3.6,.23),(-23.4,0,33.8,5.2,2.89,.23),
+         (-24.6,0,33.6,3.81,2.46,.15))
+    bevel(neck,'log',0,34.95,-23.95,3.49,.7,1.04)
+    bands(neck,('scoria','ash'),R(37.81,4.2,5.5,.77,0,-21.7),R(42.25,8.83,8.1,1.66,0,-20.8),
+          R(43.2,7.69,7.55,1.04,0,-20.93))
+    bevel(jaw,'rim',0,31.5,-21.09,7.27,.56,2.36)
+    cut(jaw,'stone',R(28.74,6.7,4.05,.85,0,-19.79),R(31.31,8.59,4.36,.86,0,-20.42))
+    taper(jaw,('trunk','rim'),(0,30,-17.9,5.2,5.6),(0,25.11,-17.3,4.3,4.2),(0,21,-16,1.01,1.52))
     for s,n in SIDES:
-        neck.box('vein',s*4.65,37,-21.5,5.48,2.68,1.71,rz=s*16)
-        neck.box('gold',s*3.72,37,-22.44,2.32,1.67,.65,rz=s*13)
-        neck.box('stone',s*6.96,40.79,-19.66,8.57,4.52,6.89,rx=-11,ry=s*-11,rz=s*13)
-        neck.box('ash',s*6.96,43.16,-19.41,8.73,1.29,6.81,ry=-s*11,rz=s*13)
-        neck.beam('scoria',(s*7,36,-19.58),(s*8.5,29,-20),3.6,4)
-        neck.box('ash',s*3,34,-21.65,3.31,2.7,2.56,rz=s*15)
-        jaw.beam('rim',(s*4,31,-18),(s*2.8,24,-16),2.8,3.58)
-        jaw.box('stone',s*3.87,30.71,-21.07,1.77,2.75,2.1)
+        bevel(neck,'vein',s*3.3,36.42,-22.45,3.42,1.56,1.12,.26,rz=s*26)
+        bevel(neck,'gold',s*3.3,36.42,-23.05,1.67,.81,.46,rz=s*27)
+        strip(neck,'stone',(s*.67,36.94,-23.52),(s*6.72,39.59,-22.58),1.71,1.52,end=(2.72,2.41))
+        cross(neck,('scoria','scoria'),s,(.42,40.09,-21.25,4.49,7.49,.19),
+              (5.9,40.41,-20.13,6.79,9.04,.15),(10.05,40.73,-18.89,4.91,7.02,.21),up='ash')
+        bevel(neck,'ash',5.7*s,43.22,-20.3,8.62,1.11,7.91,rx=-7,ry=-s*14,rz=s*3)
+        taper(neck,('stone','scoria'),(s*6.55,40.15,-18.9,5.8,4.2),
+              (s*7.03,34.33,-19.65,4,5.09),(s*7.6,28.38,-19.27,2.09,3.2))
+        strip(neck,'ash',(s*6.91,35.42,-22.19),(s*7.42,29.56,-21.58),1.12,.76,end=(.48,.43))
+        strip(neck,'scoria',(s*1.64,34.34,-23.2),(s*3.7,32.4,-22.8),1.8,1.87,end=(1.3,1.45))
+        for i in range(2):
+            x=s*(1.68+2.68*i)
+            taper(jaw,('pitch','rim'),(x,30.6,-18.22,3.51,5.1),(x,26.4,-17.42,2.9,4),
+                  (x*.81,23.46+2*i,-16.77,1.62,2.94))
+        strip(torso,'scoria',(s*8.6,33,-10.17),(s*13.2,43.89,-10.32),4.58,5.7,
+              end=(4.12,5.44),north='cooling',up='ash')
         for i in range(3):
             z=-8+i*9
-            torso.beam('stone',(s*(8+i),24,z),(s*19,39,z-2),9,9,lap=2,
-                       north='cooling' if i!=1 else 'scoria')
-            torso.beam('trunk',(s*10,34,z),(s*(21+i),47,z+1),4.09,6.31,up='log')
+            strip(torso,'stone',(s*(7+i),22,z),(s*19.7,39,z-2),6,7,end=(10,9.62),
+                  north='fissure' if i!=1 else 'scoria')
+            billet(torso,(s*10,34,z),(s*(21+i),47,z+1),4.11)
         thigh=hips.joint('thigh_'+n,8*s,19,6)
         shin=thigh.joint('hock_'+n,12*s,11,3)
-        thigh.beam('pitch',(7*s,20,5),(12*s,11,3),12,13)
-        thigh.beam('trunk',(9*s,19,0),(14*s,12,-2),7,7,up='log')
-        thigh.beam('stone',(11*s,20,6),(15*s,10,5),6,10)
-        shin.beam('stone',(12*s,13,3),(13*s,5,8),9,10,north='cooling')
-        shin.box('pitch',13*s,4,6,13,7,16)
+        strip(thigh,'pitch',(7*s,20,5),(12*s,11,3),13,14,end=(10,11))
+        for i in range(2):
+            billet(thigh,((8+i*3.7)*s,19,0),(s*(12+i*3.7),10,-1.03),3.7)
+        strip(thigh,'stone',(11*s,20,6),(15*s,10,5),8,12,end=(4.8,9.34),up='ash')
+        bevel(thigh,'scoria',s*15.4,14.9,-1.4,5.25,4.75,5.5,rx=9,rz=-s*23)
+        strip(shin,'stone',(12*s,13,3),(13*s,5,8),9,10,end=(6.7,8.81),north='cooling')
+        bands(shin,'pitch',R(.31,13,15,2.42,s*13,5),R(3.2,13.4,16.3,3.42,s*13,5),
+              R(7.2,9.61,13,2.83,s*13,6))
         for i in range(3):
-            shin.box('scoria',s*(8.6+i*4.41),2.73,-1+(i-1)**2,4.42,5.42,7.4,rx=16)
+            x,z=s*(8.87+i*4.31),-1.3+(i-1)**2
+            cut(shin,'scoria',R(.1,4.2,7.15,1.1,x,z),R(4.81,3.78,6.91,.81,x,z+1.16))
         vent=torso.joint('foundry_'+n,20*s,40,1)
         base=(20*s,41,2)
         lip=(25*s,54,2)
-        vent.beam('ember',base,lip,8,8)
-        vent.beam('stone',offset(base,z=-4.5),offset(lip,z=-4.5),.93,1.58)
-        for i in (-1,1):
-            vent.beam('metal',offset(base,x=i*1.8,z=-4.18),offset(lip,x=i*1.8,z=-4.18),2.81,1.38)
-            for j in (-1,1):
-                vent.beam('stone',offset(base,x=i*4,z=j*4),offset(lip,x=i*4,z=j*4),2.1)
-        vent.box('scoria',*lip,12,4.25,12,rz=-s*22)
-        vent.box('pitch',s*25.61,55.89,2,8,1.18,8,rz=-s*22)
-        vent.box('ember',s*25.91,56.65,2,6,.64,6,rz=-s*22)
+        strip(vent,'ember',base,lip,10,10,end=(7.79,7.79))
+        for i in range(8):
+            x,z=cos(i*pi/4),sin(i*pi/4)
+            p,q=offset(base,x=x*5,z=z*5),offset(lip,x=x*4,z=z*4)
+            strip(vent,'stone',p,q,1.71,1.77,end=(1.45,1.58))
+            a=(i+.5)*pi/4
+            u,v=cos(a),sin(a)
+            strip(vent,'metal',offset(base,x=4.89*u,z=4.89*v),offset(lip,x=3.87*u,z=3.87*v),
+                  1.95,2.13,end=(1.72,1.83))
+        bevel(vent,'stone',*lip,11.38,3.86,11.38,.28,rz=-s*22)
+        bevel(vent,'ash',s*25.68,55.73,2,11.48,1.17,11.48,.28,rz=-s*22)
+        bevel(vent,'pitch',s*25.87,56.22,2,8.75,.74,8.75,.28,rz=-s*22)
         arm=torso.joint('bicep_'+n,s*19,36,0)
         elbow=arm.joint('pillar_'+n,s*28,24,-6)
         fist=elbow.joint('crucible_'+n,s*24,14,-16)
-        arm.beam('ember',(21*s,39,0),(28*s,22,-7),15,15)
-        arm.box('stone',s*22,39,-1,16,10,17,-11,-12*s,-17*s)
-        arm.box('scoria',s*23,42,-2,14,8,15,6,0,-11*s,north='cooling')
+        strip(arm,'ember',(21*s,39,0),(28*s,22,-7),15.4,16,end=(12.7,13))
+        bands(arm,('stone','scoria'),R(32,13,14,4,s*23,-1),R(40,18,19,5,s*22,-1),
+              R(44,11,13,4,s*21,-1),rx=-9,rz=-s*14,north='fissure')
         for i in range(3):
             x=s*(15+5.6*i)
-            arm.beam('trunk',(x,37,-9),(x+4*s,47,-8),4.51,6,up='log')
-            arm.beam('log',(x+1.65*s,40,-12.27),(x+4*s,47,-11),.9,1.15)
-            arm.beam('scoria',(x+5*s,24,-14),(x,37-i,-8),4.89,7.42,north='cooling' if i==2 else 'stone')
-        elbow.beam('ember',(28*s,26,-5),(24*s,13,-16),16,16)
-        elbow.box('pitch',s*29,21,-7,16,15,15,21,0,-13*s)
+            billet(arm,(x,37,-9),(x+4*s,47-i*1.81,-8),4.49)
+            strip(arm,'stone',(x+5*s,22,-12),(x,37-i,-8),4.92,6.45,end=(5.66,8.5),
+                  north='fissure' if i==1 else 'scoria',up='ash')
+        for i in range(4):
+            x=s*(16+i*4.42)
+            strip(arm,'stone',(x+6.6*s,20,-1.46),(x,40-i*.4,5.71-.8*abs(i-1)),
+                  4.9,6.11,end=(5.65,6.79),south='fissure' if i%2 else 'scoria',up='ash')
+        strip(arm,'scoria',(s*34.91,20.72,-5.16),(s*28.4,39,-.7),5.72,8.62,
+              end=(5.41,11.97),east='fissure',west='fissure')
+        billet(arm,(s*29.5,21,-8.7),(s*27.2,36,-5.7),5.15)
+        cross(arm,('scoria','stone'),s,(24,38,-4,8,16,.18),(29.2,37,-4,8.7,17,.23),
+              (34.2,34,-4,4.71,11,.26))
+        for i in range(2):
+            x=(29+i*3.56)*s
+            strip(arm,'scoria',(x,36.4,-11.4),(x+3*s,32.7,-11.6),4.61,5.53,
+                  end=(4.41,4.8),up='ash')
+        bands(elbow,('ember','pitch'),R(12,18,18,5,s*24,-17),R(23,17.3,18,5.12,s*28,-11),
+              R(28,14,15,4.11,s*28,-6))
         for i in range(4):
             x=s*(17.5+4.83*i)
-            basalt(elbow,(x,14,-23),(x+3.1*s,26+(i%2)*3,-14),4.41,i==1)
+            basalt(elbow,(x,14,-23),(x+3.1*s,24+(i%2)*4-i,-14),4.71,i==1)
             if i>1:
-                elbow.beam('trunk',(x,18,-5),(x+5.42*s,32,-6),4.6,6,up='log')
-        # A brass binding below each wrist, with raised rivets.
-        fist.box('pitch',24*s,11,-17,20,11,22)
-        fist.box('brass',24*s,13.25,-17,21,5,23)
-        for y in (11,15.42):
-            fist.box('gilt',24*s,y,-17,21.52,1,23.52)
-        for x in (16,21.5,27,32.5):
-            fist.box('gilt',x*s,13.21,-29.1,2.37,2.38,1.87,rz=10*s)
-        for z in (-25,-19,-13,-8):
-            fist.box('brass',s*34.81,13.22,z,2,2.47,2.47)
-        fist.box('ember',24*s,6.47,-19,18,8,18)
+                billet(elbow,(x,18,-5),(x+5.42*s,32-i,-6),4.6)
+        for i in range(3):
+            x=s*(21.71+4.7*i)
+            strip(elbow,'stone',(x,13.76,-24.81),(x+3.2*s,22+(i%2)*5.28,-17.74),
+                  5.55,6.81,end=(4.51,6.64),north='fissure' if i!=2 else 'scoria',up='ash')
+        for i in range(3):
+            z=-16+i*5.38
+            basalt(elbow,(31*s,12,z),(s*36,21+i,z+5.54),5.59,i==0)
+        for i in range(3):
+            x=s*(21.59+5.77*i)
+            strip(elbow,'stone',(x,12.6,-10.71),(x+3*s,24.3,-3.31),6.01,5.42,
+                  end=(5.73,6.9),south='cooling' if i==1 else 'scoria')
+        # The binding slopes outward together with all four knuckles.
+        # Build the rivets in its local frame so the silhouette reads
+        # correctly in backhand as well as on the planted fist.
+        p=(24*s,13.25,-17.96)
+        turn={'rz':-s*14,'pivot':p}
+        bevel(fist,'pitch',24*s,10,-17.41,20,12,21,.22)
+        bevel(fist,'brass',*p,21.41,5.77,23.45,.24,**turn)
+        for y in (10.55,15.94):
+            bevel(fist,'gilt',s*24,y,-17.96,21.8,.92,23.84,.24,**turn)
+        for i in range(8):
+            a=i*pi/4
+            bevel(fist,'gilt',s*24+sin(a)*10.72,13.25,-17.96+cos(a)*11.77,2.7,2.86,2.86,.13,**turn)
+        for u in (-1,1):
+            for v in (-1,1):
+                bevel(fist,'gilt',s*24+u*4.43,13.25,-17.96+v*11.77,2.41,2.83,2.11,.16,**turn)
+                bevel(fist,'gilt',s*24+u*10.72,13.25,-17.96+v*5.03,2.11,2.83,2.41,.16,**turn)
+        bevel(fist,'ember',24*s,6.51,-18.33,18.4,8.82,17.11,.21)
         for i in range(4):
-            x=s*(16.95+i*4.91)
-            k=abs(i-1.5)
-            fist.box('stone',x,5.68,-23+k,4.44,10.24,13,8,0,s*(i-1.5)*2,
-                     north='cooling' if i==2 else 'scoria')
-            fist.box('scoria',x,8.68,-29+k,4.38,3.5,4,9,0,0)
-            fist.box('pitch',x,3.71,-28+k,4.33,4.8,4,19,0,0,north='stone')
-        fist.box('scoria',s*15,7,-16,5,8,10,13,s*17,-13*s)
+            k=i-1.5
+            x=s*(24+k*4.92)
+            z=-23+.74*abs(k)
+            h=8.47-k*.87
+            bands(fist,('pitch','stone'),R(.16,4.18,10,1.22,x-s*.73,z+.25),
+                  R(3.41,4.74,13.41,.93,x,z),R(h+2.95,4.52,13.72,1,x+s*.97,z+1.11),
+                  north='cooling' if i==2 else 'scoria')
+            strip(fist,'scoria',(x,5.84,-28.1+abs(k)),(x+s*1.18,h+1.93,-26.72+abs(k)),
+                  4.52,5.74,end=(4.31,4.93),up='ash')
+            strip(fist,'stone',(x,4.86,-27.93+abs(k)),(x-s*.91,.93,-26.84+abs(k)),
+                  4.51,5.67,end=(4.04,4.9),north='scoria')
+            if i>0:
+                strip(fist,'vein',(x-s*2.64,3.97,-28.92+abs(k)),(x-s*1.43,h+3.73,-27.47+abs(k)),
+                      .63,.96,end=(.31,.86))
+            strip(fist,'ember',(x-1.77,4.88,-30.38+abs(k)),(x+1.77,5.23,-30.38+abs(k)),.56,.53)
+            strip(fist,'stone',(x-.39*s,.98,-18.13),(x+s*.51,6.39,-10.22),4.89,5.41,
+                  end=(4.73,6.89),south='fissure' if i==1 else 'stone',down='scoria')
+        taper(fist,'scoria',(s*15.96,10.37,-14,6.33,10),(s*13.72,5.07,-17,5.11,7.22),
+              (s*15.92,2.55,-20.36,4.13,5.63))
     foundry_motion(r)
     backhand(r,'m2','m28')
     return r

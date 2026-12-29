@@ -138,16 +138,20 @@ def storm_conductor():
         tail=chest.joint('train_'+n,s*2,24,3)
         for i in range(5):
             y=2+i*2.36
-            x=(3+i*3.14)*s
-            end=(x,y,7+i*2.28)
+            x=(3.13+i*3.72)*s
+            end=(x,y,4.71+i*1.4)
             base=(s*(1.4+i*.9),22+i,2)
             color='blue' if i%2==0 else 'ivory'
             def spray(base,end,w,mat):
                 p=tuple(.33*a+.67*b for a,b in zip(base,end))
                 taper(tail,mat,(*base,w*.69,1.86),(*p,w,1.84),(*end,.23,.36))
-            spray(base,offset(end,y=-5.13),4.06,color)
+            spray(base,offset(end,y=-3.11),4.86,color)
             spray(offset(base,z=-2.27),offset(end,y=.74,z=-2.48),4.22,'ivory' if i%2 else 'snow')
             spray(offset(base,z=-3.96),offset(end,y=6.63,z=-4.39),4.18,'snow')
+        for i in range(3):
+            x=s*(3.36+3.23*i)
+            spray((s*(1.73+i*1.28),22.63,.31),(x,6.83+i*3.17,-.8),4.79,
+                  'snow' if i!=1 else 'ivory')
         claw=chest.joint('talon_'+n,s*6,24,0)
         strip(claw,'ivory',(s*5.18,23.71,-1.37),(s*6.43,17.63,-3.08),
               4.65,4.29,end=(2.71,2.91))
@@ -166,7 +170,7 @@ def storm_conductor():
         c=r.clip(clip,duration,True)
         c.sway(chest,(0,1.82*speed,0),move=True)
         c.sway(chest,(4,2,2),.21)
-        c.sway(head,(-4.4,13,2),.33)
+        c.sway(head,(-3.8,8.1,2),.33,(1,43 if clip=='idle' else 16,-2))
         c.sway(beak,(7,0,0),.48,cycles=2)
         c.rot(core,{k/12:(0,0,k*30) for k in range(13)})
         for s,n in SIDES:

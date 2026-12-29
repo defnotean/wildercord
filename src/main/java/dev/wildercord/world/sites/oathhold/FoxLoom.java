@@ -139,12 +139,14 @@ final class FoxLoom {
             p.stair(a,1,3,SPRUCE_STAIRS,NORTH);
         }
         for(int a:new int[]{-6,6}){
-            int v=5;
+            // Stack the samples on the old back rail. The next row
+            // belongs to the full east-west processional walk (z=-9).
+            int v=4;
             p.put(a,1,v,LOOM);
             p.put(a,2,v,IRIS);
-            p.put(a,3,v,LANTERN);
-            p.put(a,1,v-1,PINE);
-            p.put(a,2,v-1,FLAX);
+            p.put(a,3,v,FLAX);
+            p.put(a,4,v,PINE);
+            p.put(a,5,v,LANTERN);
         }
     }
 

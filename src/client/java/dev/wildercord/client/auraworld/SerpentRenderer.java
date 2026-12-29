@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Draws the Rootcoil Serpent as one long scaled tube along its spine, with a boxed head on the front joint. Coiled, uncoiling
+ * Draws the Rootcoil Serpent as one long scaled tube along its spine, with a hinged hood on the front joint. Coiled, uncoiling
  * and recoiling it follows {@link SerpentSpine}'s scripted paths round its trunk; awake, the reared neck is posed from its
  * facing and the rest of the body trails after it, lying along the ground (or floating on the water) and sliding off the
  * tree when nothing holds it up.
@@ -42,7 +42,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
     private final Foliage leaves=new Foliage("leaf"), blooms=new Foliage("bloom");
 	/** Texture size, the ring's sides, and how much wider than tall the body is. */
     static final float TEX_W=128,TEX_H=64;
-	private static final int SIDES=8;
+	private static final int SIDES=8, NECK_END=SerpentSpine.neckJoints();
 	private static final double[] COS=new double[SIDES+1],SIN=new double[SIDES+1];
 	static{for(int k=0;k<=SIDES;k++){COS[k]=Math.cos(Math.PI*2*k/SIDES);SIN[k]=Math.sin(Math.PI*2*k/SIDES);}}
 	/** The tube's ring points and normals, x y z per point, reused frame to frame on the render thread. */
@@ -241,7 +241,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
      * around a tree. Ease the neck frame toward the hood on the way up. */
     private static void liftNeck(SerpentRenderState state,float[][] sides) {
         float[] joints=state.joints;
-        int stop=Math.min(sides.length-1,SerpentSpine.neckJoints());
+        int stop=Math.min(sides.length-1,NECK_END);
         for(int i=0;i<stop;i++){
             int a=Math.max(0,i-1)*3,b=i*3+3;
             float[] t=norm(joints[a]-joints[b],joints[a+1]-joints[b+1],joints[a+2]-joints[b+2]);
@@ -282,7 +282,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
                 var joints=state.joints;
                 int n=across.length;
                 for(int i=2;i<n-1;i++){
-                    if(bloom && i!=7 && i!=16 && i!=26 && i!=31)continue;
+                    if(bloom && (i<6 || i>31 || (i-6)%5!=0))continue;
                     int a=i*3-3,b=i*3+3;
                     float[] t=norm(joints[a]-joints[b],joints[a+1]-joints[b+1],joints[a+2]-joints[b+2]);
                     if(t==null)continue;
@@ -291,7 +291,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
                         s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0],
                         -t[0],-t[1],-t[2]);
                     facing.setFromNormalized(basis);
-                    if(bloom)facing.rotateZ(i%2==0?.63F:-.56F);
+                    if(bloom)facing.rotateZ(i%2==0?.86F:-.73F);
                     local.last().set(pose);
                     local.translate(joints[i*3],joints[i*3+1],joints[i*3+2]);
                     RenderCompat.rotate(local,facing);
@@ -305,7 +305,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
     }
 
 	/** The tube: a flattened ring round each joint, joined to the next. Columns of the band run round the ring, dorsal at a quarter. */
-    private static void body(SerpentRenderState state,float[][] sides,PoseStack.Pose pose,VertexConsumer buffer,int overlay){
+    static void body(SerpentRenderState state,float[][] sides,PoseStack.Pose pose,VertexConsumer buffer,int overlay){
 		int n=state.joints.length/3;
 		int size=n*(SIDES+1)*3;
 		if(rings.length<size){rings=new float[size];normals=new float[size];}
@@ -329,36 +329,50 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
 			float v0=(i%4)*16/TEX_H,v1=v0+16/TEX_H;
             for(int k=0;k<SIDES;k++){
                 float u0=k*16/TEX_W,u1=(k+1)*16/TEX_W;
-				vertex(buffer,pose,(i*(SIDES+1)+k)*3,u0,v0,overlay,state.lights[i]);
-				vertex(buffer,pose,((i+1)*(SIDES+1)+k)*3,u0,v1,overlay,state.lights[i+1]);
-				vertex(buffer,pose,((i+1)*(SIDES+1)+k+1)*3,u1,v1,overlay,state.lights[i+1]);
-				vertex(buffer,pose,(i*(SIDES+1)+k+1)*3,u1,v0,overlay,state.lights[i]);
+                // The tangent faces the head, so the next joint is at
+                // -t. Increase angle first: (s x t) x (-t) = s.
+                vertex(buffer,pose,(i*(SIDES+1)+k)*3,u0,v0,overlay,state.lights[i]);
+                vertex(buffer,pose,(i*(SIDES+1)+k+1)*3,u1,v0,overlay,state.lights[i]);
+                vertex(buffer,pose,((i+1)*(SIDES+1)+k+1)*3,u1,v1,overlay,state.lights[i+1]);
+                vertex(buffer,pose,((i+1)*(SIDES+1)+k)*3,u0,v1,overlay,state.lights[i+1]);
 			}
 		}
 	}
 
-	/**
-	 * Each ring's side, carried joint to joint from the tail rather than rebuilt from the horizontal at each: where the reared neck
-	 * runs straight up the horizontal side turns over, and a ring built from it would twist the tube through itself. The tail's
-	 * ring is set upright, back to the sky, and each ring toward the head keeps as close to the last one's side as its own bend allows.
-	 */
-	private static float[][] frames(float[] joints,int n){
-		float[][] sides=new float[n][];float[] carried=null;
-		for(int i=n-1;i>=0;i--){
-			int a=Math.max(0,i-1),b=Math.min(n-1,i+1);
-			float[] t=norm(joints[a*3]-joints[b*3],joints[a*3+1]-joints[b*3+1],joints[a*3+2]-joints[b*3+2]);
-			if(t==null)t=new float[]{0,0,1};
-			float[] s=null;
-			if(carried!=null){float d=carried[0]*t[0]+carried[1]*t[1]+carried[2]*t[2];s=norm(carried[0]-d*t[0],carried[1]-d*t[1],carried[2]-d*t[2]);}
-			if(s==null){
-				s=norm(-t[2],0,t[0]);if(s==null)s=new float[]{1,0,0};
-				// Back to the sky: the side's cross with the tangent points up.
-				if(s[2]*t[0]-s[0]*t[2]<0){s[0]=-s[0];s[1]=-s[1];s[2]=-s[2];}
-			}
-			sides[i]=carried=s;
-		}
-		return sides;
-	}
+    /** Transport the side from the tail through steep bends. Re-seat
+     * the body on a shallow slope so a twist round the tree cannot
+     * leave the entire coil resting on its leaves. The raised neck
+     * keeps its own head-relative frame, even at a vertical tangent. */
+    static float[][] frames(float[] joints,int n){
+        float[][] sides=new float[n][];
+        float[] carried=null;
+        for(int i=n-1;i>=0;i--){
+            int a=Math.max(0,i-1)*3,b=Math.min(n-1,i+1)*3;
+            float[] t=norm(joints[a]-joints[b],joints[a+1]-joints[b+1],joints[a+2]-joints[b+2]);
+            if(t==null)t=new float[]{0,0,1};
+            float[] s=null;
+            if(carried!=null){
+                float d=carried[0]*t[0]+carried[1]*t[1]+carried[2]*t[2];
+                s=norm(carried[0]-d*t[0],carried[1]-d*t[1],carried[2]-d*t[2]);
+            }
+            float slope=Math.abs(t[1]);
+            if(s==null || i>=NECK_END && slope<=.33F){
+                s=norm(-t[2],0,t[0]);
+                if(s==null)s=new float[]{1,0,0};
+            }else if(i>=NECK_END && slope<.79F){
+                float w=(.79F-slope)/.46F;
+                w=w*w*(3-2*w);
+                float ux=s[1]*t[2]-s[2]*t[1],uy=s[2]*t[0]-s[0]*t[2],uz=s[0]*t[1]-s[1]*t[0];
+                // Signed roll about t. Arc interpolation keeps the
+                // cross section full even when the normals oppose.
+                double angle=Math.atan2(uz*t[0]-ux*t[2],uy)*w;
+                float sn=(float)Math.sin(angle),cs=(float)Math.cos(angle);
+                s=new float[]{cs*s[0]+sn*ux,cs*s[1]+sn*uy,cs*s[2]+sn*uz};
+            }
+            sides[i]=carried=s;
+        }
+        return sides;
+    }
 
 	private static void vertex(VertexConsumer buffer,PoseStack.Pose pose,int at,float u,float v,int overlay,int light){
 		buffer.addVertex(pose,rings[at],rings[at+1],rings[at+2]).setColor(0xFFFFFFFF).setUv(u,v).setOverlay(overlay).setLight(light).setNormal(pose,normals[at],normals[at+1],normals[at+2]);

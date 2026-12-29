@@ -24,6 +24,10 @@ public final class ParadeWalkTest extends OathholdWalk {
     private void streets(){
         var route=new CityFootpath(level,169,-209,-59,209,11).from(0,0,-9);
         for(int x=-196;x<=196;x++)route.steps(x,0,-9);
+        for(int x:new int[]{193,205}){
+            check(at(x,1,-10).is(LOOM) && at(x,2,-10).is(WOOL.magenta()),"sample loom at "+x);
+            check(at(x,1,-9).isAir() && at(x,2,-9).isAir(),"cloth in the road "+x);
+        }
         for(int x:new int[]{-132,0,80,150})route.steps(x,16,-53);
         for(int x:new int[]{-172,-60,-40,40,60,172}){
             route.steps(x,0,-26);
@@ -35,7 +39,7 @@ public final class ParadeWalkTest extends OathholdWalk {
             route.steps(p.lx(),p.ly()-1,p.lz());
             people++;
         }
-        check(people==46,"parade cast, eight runners and two puppeteers "+people);
+        check(people==61,"parade residents and performers "+people);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-201,0,-39),pos(201,8,0))).size();
         check(n>=people,"residents "+n+" / "+people);
         book(-92,1,-32,2);

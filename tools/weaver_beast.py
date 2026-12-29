@@ -46,6 +46,8 @@ def hollow_matron():
             if i<2:head.box('lace',x*s+.23,y+.5,z-1.96,.64,.62,.28)
         taper(head,'ivory',(0,25.18,-21.23,1.33),(s*4,26,-20,1.31),
               (s*7.5,23,-19.8,1.09),(s*8.71,21.24,-19.5,.41))
+        taper(head,'lace',(0,25.23,-22.17,1.03),(s*3.31,25.59,-21.67,1.11),
+              (s*6.76,23.76,-21.43,.83),(s*8.33,21.17,-20.92,.26))
         taper(head,'strand',(s*4.12,25.91,-20,1.07),(s*5.78,27.81,-20.2,.19))
         taper(head,'lace',(s*6.3,24.23,-20.5,.94),(s*6.18,22.62,-21.65,.23))
         fang=head.joint('fang_'+n,s*3.9,16,-21)
@@ -111,6 +113,19 @@ def hollow_matron():
             height=37.47-j*1.64
             taper(dome,'lace',(s*x,height,-3.94+j,2.55),(s*x,height-3,-3.74+j,1.61),
                   (s*(x+.29),height-4.73-4*(j%2),-3.7+j,.19))
+    # The cathedral's windward veil is torn. Its edge hangs well clear
+    # of the leg pivots and the loose strands continue below its ribs.
+    for i in range(4):
+        a=(2.24+i*3.96,58.14-i*3.17,4.96-i*2.13)
+        b=(12.36+i*3.37,48.83-i*3.41,2.51-i*.91)
+        c=(23.32+i*2.87,40.56-i*3.07,1.42-i*.39)
+        d=(33.91+i*1.97,30.86-i*3.21,1.31-i*.57)
+        taper(dome,'strand',(*a,1.77),(*b,1.41),(*c,1.26),(*d,.76))
+        for k,(u,v) in enumerate(zip((a,b,c),(b,c,d))):
+            p=tuple(x*.43+y*.57 for x,y in zip(u,v))
+            q=offset(p,x=2.46+.27*k,y=-4.12-1.51*k,z=-.39)
+            taper(dome,'lace',(*p,1.12),(*q,.73),(*offset(v,x=1.16,y=-3.64),.87))
+            taper(dome,'strand',(*q,1.13),(*offset(q,x=.35,y=-3.31-i*.71),.11))
     bevel(dome,'shell',0,58.91,9,4.69,4.13,4.67)
     taper(dome,'lace',(0,60,9,2.62),(0,62.3,9,1.71),(0,66.89,9,.17))
     dome.box('lace',0,62.38,9,4.82,1.16,1.08)
@@ -120,6 +135,11 @@ def hollow_matron():
         length=1+(i*7+3)%5
         taper(drip,('plate','venom','venom'),(x,16,5,1.29),(x,9+length*.5,3,.76),
               (x,8.68-length,3,.18),(x,8-length,3,.59))
+        if i!=3:
+            # The second, shorter strand clears the chapel's belly.
+            z=-11.56+(i%2)*3.39
+            taper(drip,('plate','venom'),(x,17.16,z,1.42),(x,9.21,z,.71),(x,3.24+length,z,.28))
+            bevel(drip,'venom',x,3.09+length,z,.76,.92,.74,.31)
     # Front pair reaches forward under the mandibles. Rear pair carries
     # the bulk of the dome, with loose web spanning the outer arches.
     for s,n in SIDES:
@@ -144,6 +164,12 @@ def hollow_matron():
                 for q in (-1,1):
                     ridge=offset(center,x=q*1.3,z=-2.15,y=1.44)
                     taper(shin,'lace',(*ridge,1.68),(*offset(ridge,x=q*1.31,y=-4.81,z=-.34),.38))
+            if i<3:
+                hook=offset(knee,x=-s*1.82,z=-2.26)
+                taper(shin,'strand',(*hook,1.42),(*offset(hook,x=-s*.91,y=-6.32),.74),
+                      (*offset(hook,x=-s*1.06,y=-9.47),.14))
+                taper(shin,'venom',(*offset(mid,x=-s*1.46,z=-1.79),.74),
+                      (*offset(mid,x=-s*1.62,y=-5.81+i*.74,z=-1.61),.21))
             tip=shin.joint('tip_'+tag,*ankle)
             taper(tip,('shell','ivory','lace'),(*ankle,3.44),(*offset(toe,y=8),2.79),
                   (*offset(toe,y=5),1.69),(*toe,.16))

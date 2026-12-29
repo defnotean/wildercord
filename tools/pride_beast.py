@@ -1,18 +1,20 @@
 """The glacier pride. This skeleton belongs to the giant alone.
 Its looping tail is a chain of tapered spotted vertebrae. The dark
 rosettes and the tapered markings around the eyes are atlas tiles."""
-from math import cos, sin, radians
+from math import atan2, cos, degrees, hypot, sin, radians
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, offset, backhand
 
 
 def giant_matriarch():
     r=Rig('overhaul/giant_matriarch',{
-        'smoke':'37355e 595882 8784ab b3afcc d9d7ee',
-        'kit':'697098 9ea0c4 cdcbe3 e4e0ee f9f7ff',
-        'milk':'83789a c4bacc e9e4ee fbf2ec fffbfd',
-        'indigo':'131431 21213f 393661 535078 7c7794',
-        'jet':'100d25 161332 252044 3d416e 615986',
-        'gum':'2a142a 5b2142 943d56 c45c74 ef92a7',
+        'smoke':'4a406d 6f6294 988eb7 c5bcd4 e2d8e4',
+        'kit':'756d99 a995b0 d8c6d1 eedee0 fdf2ec',
+        'milk':'907e94 bfa7b2 e7d2d1 fcebe3 fffbfd',
+        'indigo':'221c42 30294d 403b61 524a73 7c7697',
+        'jet':'0f1123 161330 272447 333660 4f4e77',
+        'gum':'221222 40192c 582832 8b364c c0616c',
         'ear':'673550 99495c c97889 f2abb4 ffe0d9',
         'tusk':'aa8c88 dcbf9f fae6ca fff1dc fffaf0',
         'ridge':'0e1a42 203765 345799 5887ce 81acf3',
@@ -22,54 +24,51 @@ def giant_matriarch():
         'flare':'269bfa 64cdff 8fe5ff d2f3ff f8feff',
         'stare':'1392be 1adcee 27fffc 9bffff f0ffff',
     },{'blue':'glow','stare':'eyes','flare':'glow'})
-    spots=(
-        '..###.....##....',
-        '.#..##...#..#...',
-        '.#.o.#...#..#..#',
-        '.##..#....##....',
-        '..###..#......#.',
-        '...........#....',
-        '.....###..#.#...',
-        '.##..#.#...#..##',
-        '#..#..#......##.',
-        '#.o#....###..#..',
-        '.##....#..##..##',
-        '.....#.#.o.#....',
-        '..#.....#..#...#',
-        '.#.#....###.....',
-        '..#...#......##.',
-        '.............##.'
-    )
-    def rosette(x,y):
-        c=spots[y%16][x%16]
-        if c=='#':return 'indigo',1+(x+y)%2
-        if c=='o':return 'smoke',1
-        return ('milk' if y%16>13 else 'kit',2+int((x//3+2*(y//2))%5==0))
-    for key,n in [('cat_coat',30),('paw_spots',10),('belly',19)]:
-        r.texture(key,n,round(n*.82),rosette)
-    r.texture('shin_coat',9,25,rosette)
-    def fur(j,m,p,w,h,d,t='cat_coat',rx=0,rz=0):
-        return j.box(m,*p,w,h,d,rx=rx,rz=rz,
-                     north=t,south=t,east=t,west=t,up=t,down='milk')
+    # Stagger the large split rosettes. One narrow line of little dots
+    # crosses the bridge of the nose. Keep the chin and belly light.
+    def coat(x,y):
+        for u,v in ((3,5),(11,2),(12,11),(4,15),(20,5),(21,14)):
+            d=(x-u)**2+(y-v)**2
+            if 3<=d<11 and (x-u,y-v)!=(2,-1):
+                return 'indigo',1+(x+y)%6//4
+            if d<3:return 'smoke',3
+        if (x+17*y)%149==67:return 'indigo',2
+        return 'kit',2+int((x//3+2*(y//2))%4!=0)
+    for key,w,h in [('trunk',23,17),('shoulder',14,13),('spine',11,11),
+                    ('flank',16,11),('spot',10,10),('hock',9,16)]:
+        r.texture(key,w,h,coat)
+    def scarf(x,y):
+        if (x-5)**2+(y-5)**2 in (4,5,8,9,10,13) and (x,y)!=(2,4):return 'indigo',1+(x+y)%4//2
+        if x+y in (0,1) or x==9 and y==7:return 'indigo',2
+        return 'kit',2+(x+y//3)%5//2
+    r.texture('ring',11,11,scarf)
+    def cheek(x,y):
+        if (x-7)**2+(y-6)**2>43:return 'milk',2
+        if (x,y) in ((3,2),(7,1),(11,2),(6,4),(8,4),(2,6),(12,6),(5,8),(9,8)):
+            return 'indigo',2
+        return 'kit',2+(y<9)
+    r.texture('muzzle',15,12,cheek)
     # The hips sit above the head. The spine drops forward in a hanging arc.
     rump=r.root.joint('croup',0,19,14)
     ribs=rump.joint('ribs',0,20,2)
     throat=ribs.joint('mantle',0,22,-11)
     head=throat.joint('face',0,23,-18)
-    fur(rump,'kit',(0,22,14),17,14,19,'belly',-7)
-    fur(rump,'kit',(0,28,16),13,5,13,'belly')
-    fur(ribs,'kit',(0,21,6),15,11,27,'cat_coat',5)
-    ribs.box('milk',0,16,5,10,5,27,-7)
-    fur(ribs,'kit',(0,20,-8),19,17,20,'belly',-7)
-    throat.box('ridge',0,21,-13,20,19,13,9)
-    throat.box('icicle',0,15,-15,15,11,10,8)
-    # Three layers of feathered ice. Leave a clear space in front of the jaw.
+    keel(rump,('kit','kit','milk'),(24.46,0,22.47,9.81,10.67,.31),
+         (18.77,0,22.47,17.71,16.84,.29),(12.71,0,23.34,17.76,17.19,.31),
+         (4.41,0,22.13,13.11,11.13,.29),east='shoulder',west='shoulder',north='flank',south='shoulder')
+    keel(ribs,'kit',(19.91,0,21.68,13.42,11.81,.28),(9.43,0,20.43,13.44,11.73,.27),
+         (1.26,0,20.23,15.43,14.34,.29),(-7.39,0,19.74,19.17,18.13,.27),
+         (-16.46,0,20.41,13.36,15.23,.31),east='flank',west='flank',north='shoulder',south='shoulder')
+    keel(ribs,'milk',(17.36,0,17.19,8.01,3.36,.25),(5,0,15.44,10.11,3.87,.27),
+         (-7.81,0,12.96,11.17,5.39,.22))
+    keel(throat,('ridge','icicle'),(-6,0,21.11,18.74,19.46,.33),
+         (-13.46,0,20,22.76,21.69,.33),(-19.11,0,19.83,15.23,17.34,.29))
+    # Every shard tapers from the dark underlayer to a slanted facet.
     def shard(j,p,q,b,base,facet,glint):
-        f=lambda t:tuple(a+t*(z-a) for a,z in zip(p,q))
-        j.beam(base,p,f(.64),b,b*.84)
-        j.beam(facet,f(.55),f(.86),b*.68,b*.56)
-        j.beam(glint,f(.84),q,b*.31,b*.28)
-        j.beam(glint,offset(f(.17),z=-b*.405),offset(f(.67),z=-b*.376),b*.18,b*.18)
+        def f(t):return tuple(a+t*(z-a) for a,z in zip(p,q))
+        taper(j,(base,facet),(*p,b*.67,b*.64),(*f(.65),b,b*.57),(*q,.13,.17))
+        taper(j,glint,(*offset(f(.34),z=-b*.31),b*.11,b*.13),
+              (*offset(f(.71),z=-b*.26),b*.16,b*.14),(*q,.05,.07))
     for s,n in SIDES:
         wing=throat.joint('frill_'+n,s*8,22,-12)
         for i,(x,h,d,X,Y,Z,b) in enumerate([
@@ -82,8 +81,13 @@ def giant_matriarch():
             (6,18,-18,14,10,-14,4),(4,17,-19,10,6,-15,4),
             (2,13,-17,2,4,-16,4)
         ]):
-            m=('ridge','icicle','ice') if i<5 else ('icicle','ice','ice')
-            shard(wing,(s*x,h,d),(s*X*.93,Y,Z-3),b*.93,*m)
+            m=('ridge','icicle','ice') if i<5 else ('icicle','ice','milk')
+            shard(wing,(s*x,h,d),(s*X*.94,Y,Z-3),b*1.47,*m)
+        for i in range(6):
+            x=s*(2.79+i*1.41)
+            y=11.44+i*1.47
+            shard(wing,(x,y+6.21,-14.41),(x+s*(1.06+i*.73),y-7.67,-16.21+i*.91),
+                  5.83,'ridge','icicle','ice')
     # Crown is a different joint from the ruff and folds away on a leap.
     coronet=throat.joint('coronet',0,27,-17)
     for a,h in ((0,23),(18,18),(34,21),(49,18),(65,19),(81,16),(95,14)):
@@ -91,46 +95,59 @@ def giant_matriarch():
             d=radians(a*s)
             p=sin(d)*6,24+cos(d)*5,-16
             q=sin(d)*h,24+cos(d)*h,-16+a*.031
-            shard(coronet,p,q,3.32,'ridge','blue','flare')
-            coronet.beam('blue',offset(p,z=-1.35),offset(q,z=-.58),.53,.36)
-    fur(head,'kit',(0,24,-21),16,13,12,'belly')
-    fur(head,'kit',(0,29,-22),12.5,6,9,'belly')
-    head.box('milk',0,21,-26,13,6,6)
-    head.box('jet',0,18.5,-26,8,4,5)
-    head.box('gum',0,18,-28.5,5.3,3.2,1)
+            shard(coronet,p,q,3.43,'blue','icicle','flare')
+            strip(coronet,'ice',offset(p,z=-1.11),offset(q,z=-.13),.33,.31,end=(.11,.14))
+    keel(head,('kit','kit','milk'),(-14.66,0,24.71,13.46,11.71,.27),
+         (-20.47,0,24.66,17.11,15.71,.3),(-25.19,0,24.21,14.71,13.41,.29),
+         (-28.14,0,23.93,10.21,9.11,.31),
+         east='spot',west='spot',north='muzzle',south='muzzle')
+    keel(head,'milk',(-23,0,20.73,11.61,6.13,.27),(-28.53,0,20.91,8.11,4.31,.25))
+    bevel(head,'jet',0,18.14,-26.7,7.21,3.71,4.23)
+    bevel(head,'gum',0,18.04,-28.5,5.3,3.12,.72)
     jaw=head.joint('jaw',0,19,-22)
-    jaw.box('milk',0,17,-25,7.5,3.5,7,7)
-    jaw.box('gum',0,18.5,-26.5,6.4,1.3,5)
-    head.box('kit',0,24,-28,3.6,6,3.8,-13)
-    head.box('jet',0,21.32,-30.4,3.1,1.7,1.5)
-    head.box('ear',0,21.78,-30.71,2.35,1.05,1.42)
-    head.box('jet',0,20.25,-30.1,.51,1.6,.68)
-    head.box('indigo',0,29,-27.08,1,3,.4)
+    keel(jaw,'milk',(-21.61,0,17.83,7.63,3.73,.27),(-28.91,0,17.04,5.16,2.67,.28))
+    bevel(jaw,'gum',0,18.5,-26.5,5.76,1.18,4.36)
+    bands(head,'kit',R(21.41,3.33,3.66,.71,0,-28.63),
+          R(23.11,3.47,4.27,1,0,-28.12),R(27.11,3.17,3.22,.83,0,-26.74),north='muzzle')
+    bands(head,'jet',R(20.47,.62,1.03,.13,0,-30.46),R(22.01,3.91,1.53,.29,0,-30.68))
+    cut(head,'ear',R(20.86,.68,.51,.13,0,-31.06),R(21.91,3.31,.71,.21,0,-31.27))
+    head.box('jet',0,20.19,-30.16,.44,1.56,.66)
     for s,n in SIDES:
         ear=head.joint('ear_'+n,s*6,28,-20)
-        for i in range(4):
-            ear.box('jet',s*(6.66+i*.52),29+i*1.84,-21+i*.34,6-i*1.39,2.85,3-i*.4,0,0,-s*11)
-            if i<3:
-                ear.box('ear',s*(6.66+i*.52),29+i*1.84,-22.58+i*.54,3.76-i*1.18,2.4,.57,0,0,-s*11)
+        bands(ear,'jet',R(27.41,6.21,4.31,1.11,s*6.41,-20.69),
+              R(31.11,5.11,3.17,.79,s*7.36,-19.96),R(35.14,1.17,1.27,.36,s*8.44,-19.71))
+        bands(ear,'ear',R(28.01,4.17,2.33,.61,s*6.36,-22.56),
+              R(30.88,3.62,1.74,.56,s*7.18,-21.39),R(34.07,.42,.94,.11,s*8.17,-20.49))
         for i in range(3):
-            head.beam('kit' if i%2==0 else 'milk',(s*6,26-i*2,-24),(s*(10+i*.55),24-i*3.22,-22+i),3,3.86)
-            head.box('indigo',s*(6.5+i*.81),24-i*2.24,-26.81+i*1.13,1.32,1.03,.5,rz=s*25)
-        # Eyeliner, narrowed irises, swept white brows, black trailing marks.
-        head.box('jet',s*4.05,25,-27.8,6,2.92,1.61,rz=s*20)
-        head.box('stare',s*3.97,24.95,-28.69,3.37,1.94,.68,rz=s*18)
-        head.box('jet',s*3.48,25.3,-29,.86,1.66,.6,rz=-s*12)
-        head.box('milk',s*4.38,25.36,-29.1,.62,.56,.36)
-        head.beam('milk',(1*s,25.44,-28.91),(s*7,28.57,-28),1.67,1.6)
-        head.beam('jet',(2*s,23.76,-28.81),(s*3,21.64,-29.03),.84,.74)
-        for i in range(2):
-            head.beam('indigo',(s*(1.3+2.6*i),27.64+i*.14,-27.41),(s*(2.93+2.95*i),30.35,-26.53),.95,.79)
-        head.box('milk',s*2.54,20.72,-28.06,4.53,3.14,4.08,rz=-s*6)
+            taper(ear,'milk',(s*5.11,28.93+i*.63,-22.61,1.33),
+                  (s*(7.64+i*.47),29.16+i*.94,-22.67,.21))
+            y=26.71-i*2.11
+            taper(head,'kit' if i%2==0 else 'milk',(s*6,y,-24.11,3.37,3.6),
+                  (s*8.1,y-.31,-23.73+i*.43,3.44,3.37),
+                  (s*(10.61+i*.47),y-1.07-i*.84,-22.31+i,.13,.37))
+            bevel(head,'indigo',s*(6.01+i*.41),24.11-i*1.83,-26.11+i*.42,1.08,1.03,.58,rz=s*25)
+        # Eyeliner, narrowed irises and a small streak of reflected ice.
+        taper(head,'kit',(s*2.67,27.11,-25.68,2.97),(s*5.16,28.46,-25.01,3.31),
+              (s*6.69,28.64,-22.64,.27))
+        bevel(head,'jet',s*3.83,24.78,-27.91,5.29,2.18,1.47,.27,rz=s*21,ry=-s*19)
+        bevel(head,'stare',s*3.73,24.73,-28.63,2.87,.68,1.79,.28,rx=-90,rz=s*18)
+        bevel(head,'jet',s*3.47,25.11,-28.99,1.27,.54,1.73,.29,rx=-90)
+        bevel(head,'milk',s*4.02,25.16,-29.31,.48,.49,.37)
+        taper(head,'milk',(1*s,25.47,-28.93,1.21),(s*4.16,26.61,-28.43,1.83),
+              (s*7.49,28.61,-25.31,.47))
+        taper(head,'jet',(s*5.61,25.36,-28.56,.71),(s*7.36,26.22,-26.14,.19))
+        taper(head,'indigo',(s*2.11,24.02,-28.61,.56),(s*2.67,22.61,-28.94,.11))
+        for x,y,z in [(1.11,28,-27.63),(2.26,29.56,-26.11),(4.06,29.3,-25.86),
+                      (3.43,27.86,-26.93),(1.76,31.17,-24.46),(5.33,27.41,-26.52)]:
+            bevel(head,'indigo',s*x,y,z,.81,1.26,.92,rz=-16*s)
+        keel(head,'milk',(-26.16,s*2.27,21.38,5.13,4.27,.29),
+             (-29.61,s*2.39,20.86,4.94,3.66,.27),(-30.59,s*2.29,20.61,3.13,2.41,.29))
         for i in range(3):
-            head.box('indigo',s*(2+i*.84),21.29-(i%2)*.8,-30.19,.42,.4,.41)
-            head.beam('milk',(s*3.76,20.91-i*.56,-29.57),(s*(11.4-i*.88),21.1-i*1.71,-31+i*.45),.24,.24)
-        head.beam('tusk',(s*3.59,19.9,-28.51),(s*3.36,15.98,-29.04),2.1,2.19)
-        head.beam('tusk',(s*3.36,16.45,-29.04),(s*3.03,13.63,-29.11),1.45,1.49)
-        head.beam('tusk',(s*3.03,14,-29.11),(s*2.65,12.19,-28.62),.77,.76)
+            bevel(head,'indigo',s*(1.96+i*.68),21.19-(i%2)*.74,-30.63,.39,.34,.27)
+            taper(head,'milk',(s*3.43,20.91-i*.56,-29.81,.24),
+                  (s*7.31,21.33-i*1.13,-30.11,.19),(s*(11.4-i*.88),21.1-i*1.71,-31+i*.45,.09))
+        taper(head,'tusk',(s*3.27,19.99,-28.84,2.14,2.27),
+              (s*3.07,16.47,-29.37,1.8,1.83),(s*2.64,12.17,-28.62,.16,.22))
         for rear in (False,True):
             x,z,y=(s*7,15,23) if rear else (s*7.5,-9,20)
             knee=(s*9,13,11-2*s) if rear else (s*9.5,12,-11+s*2)
@@ -139,33 +156,53 @@ def giant_matriarch():
             thigh=(rump if rear else ribs).joint(tag,x,y,z)
             wrist=thigh.joint('shin_'+tag,*knee)
             paw=wrist.joint('pad_'+tag,*hock)
-            thigh.beam('kit',(x,y+1,z),knee,8.87 if rear else 7.85,11 if rear else 8,
-                       north='paw_spots',east='belly',west='belly',south='belly')
-            fur(thigh,'smoke',(x,y,z),9,12,12,'belly',-22 if rear else 14,rz=s*6)
-            marks='shin_coat' if s<0 else 'paw_spots'
-            wrist.beam('kit',knee,hock,6.27,5.86,north=marks,east=marks,west=marks)
-            paw.box('milk',*hock,5.25,5.4,5.76,rx=15,north='paw_spots')
-            if rear:
-                paw.beam('kit',hock,offset(hock,y=-4,z=-2),4.81,north='paw_spots')
-            else:
-                paw.beam('milk',hock,offset(hock,y=-3,z=-3),5,5.5)
+            taper(thigh,'kit',(x,y+1,z,9.11 if rear else 8.11,10.9 if rear else 8.71),
+                  (*knee,6.44,7.01),north='spot',east='shoulder',west='shoulder',south='spot')
+            bevel(thigh,'kit',x,y,z,9.49,12.01,11.37,.31,rx=-22 if rear else 14,rz=s*6,
+                  east='shoulder',west='shoulder',north='spot',south='spot')
+            taper(wrist,'kit',(*knee,6.51,6.94),(*hock,4.71,5.11),north='hock',east='hock',west='hock')
+            bevel(paw,'milk',*hock,4.71,4.81,4.77,.27,rx=15,north='spot')
+            taper(paw,'kit' if rear else 'milk',(*hock,4.71),
+                  (*offset(hock,y=-4 if rear else -3,z=-2.81),4.67,5.23))
             px,_,pz=offset(hock,z=-4.4 if rear else -5.33)
-            paw.box('milk',px,3.1,pz,7.19,4.8,8,11,0,0,up='paw_spots')
+            bevel(paw,'milk',px,2.91,pz,7.34,4.21,8.24,.29,rx=11,up='spot')
             for i in range(4):
                 xx=px+(i-1.5)*1.92
                 front=pz-3.89+abs(i-1.5)*.75
-                paw.box('milk',xx,1.95,front,1.91,3.7,3.8)
-                paw.box('jet',xx,1.23,front-1.97,1.04,2.01,1.85,-13)
+                bevel(paw,'milk',xx,1.91,front,2.01,3.71,3.89,.29)
+                taper(paw,'jet',(xx,2.33,front-1.63,1.08),
+                      (xx,1.26,front-2.06,.94),(xx,.16,front-2.29,.27))
     tail=rump
     chain=[(0,23,21),(6,20,29),(16,18,34),(25,21,37),(31,27,37),(33,35,34),
            (31,42,29),(25,46,24),(18,46,19),(14,42,16)]
     chain=[(-x,y,z) for x,y,z in chain]
+    # Each vertebra ends along the bisector of the two connected
+    # tangents. The rounded coat overlaps lightly through the tail curl.
+    def unit(p,q):
+        v=tuple(b-a for a,b in zip(p,q))
+        return tuple(d/hypot(*v) for d in v)
+    axes=[unit(p,q) for p,q in zip(chain,chain[1:])]
     for i,(p,q) in enumerate(zip(chain,chain[1:])):
         tail=tail.joint('tail_'+str(i),*p)
-        w=5.02+i*.54
-        tail.beam('kit',p,q,w,w,lap=2.4,north='paw_spots',east='paw_spots',west='paw_spots',
-                  up='paw_spots',south='paw_spots',down='milk')
-    tail.box('milk',*chain[-1],9,9,9,rx=23,rz=-28,north='paw_spots')
+        u,v,w=axis=axes[i]
+        h=hypot(u,v)
+        right=(v/h,-u/h,0)
+        up=(-u*w/h,-v*w/h,h)
+        x,y,z=((a+b)/2 for a,b in zip(p,q))
+        reach=hypot(*(a-b for a,b in zip(p,q)))*.5+.94
+        def station(k,radius,sign):
+            def dot(other):return sum(a*b for a,b in zip(axes[k],other))
+            n=1+dot(axis)
+            return R(y+reach*sign,radius,radius,radius*.294,x,z,-dot(right)/n,-dot(up)/n)
+        width=6.61+i*.41
+        cut(tail,'kit',station(max(0,i-1),width,-1),station(min(8,i+1),width+.41,1),
+            rx=degrees(atan2(w,h)),rz=degrees(atan2(-u,v)),
+            north='ring',east='ring',west='ring',up='kit',south='ring',down='kit')
+    bevel(tail,'milk',*chain[-1],8.76,8.23,8.91,.29,rx=23,rz=-28,north='ring')
+    for k in range(5):
+        x,y,z=chain[-1]
+        taper(tail,'milk',(x-3.63+k*1.77,y,z,2.91,4.13),
+              (x-2.49+k*1.49,y-5.13-k*.46,z-1.67,.69,.94))
     rump.translate(0,0,5)
     ribs.translate(0,0,-8)
     for s,n in SIDES:
@@ -186,7 +223,7 @@ def pride_steps(r):
         c.sway('ribs',(-2,-6,-3) if walking else (1.9,1.2,.4),.12)
         c.sway('mantle',(1,5,1.5),.33,(0,0 if walking else 8,0))
         c.sway('face',(-1.6,17 if not walking else -2.5,2.1),.18,(1,0 if walking else 5,0))
-        c.sway('jaw',(-2.1,0,0),.51,(-9,0,0))
+        c.sway('jaw',(-2.1,0,0),.51,(-5,0,0))
         c.sway('coronet',(2,1,1),.36)
         for i in range(9):
             c.sway('tail_'+str(i),(2.7,3.87,-1.73),-i*.095)
@@ -203,7 +240,7 @@ def pride_steps(r):
                     c.move(tag,{i/16:(0,4.4*max(0,sin((i/16+p+.25)*6.283185307)),
                                       -3*sin((i/16+p)*6.283185307)) for i in range(17)})
                 else:
-                    c.sway(tag,(-.76,s*.91,-s*.53),.06*s)
+                    c.sway(tag,(-.76,s*.91,-s*.53),.06*s,(0,-s*(21 if not rear else 8),0))
     # Lean, tuck, turn to load, turn across, lift of muzzle,
     # stretch of foreleg, dominant paw and lash of the tail.
     cues={

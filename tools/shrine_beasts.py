@@ -2,6 +2,8 @@
 smaller, familiar models. The trial bodies use four different skeletons.
 Coordinates are in model pixels. The shrine robes use custom tiles."""
 from math import cos,sin,radians,pi
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig,offset,ZERO,SIDES
 
 
@@ -24,7 +26,7 @@ YUKI={
     'ruff':'734945 a46c53 d4986b eab686 f7d7ac',
     'cord':'14151e 152323 21372e 425636 697148',
     'braid':'152324 283d30 535e39 757d4a 97a462',
-    'eye':'3c6f22 69a932 88cc46 c6ea70 f1ffb3'
+    'eye':'49722a 719436 93b451 bfd471 f4f7ba'
 }
 ODIE={
     'shade':'752318 98331a b64818 d76820 e99745',
@@ -41,6 +43,7 @@ FREYA={
     'coat':'31263d 514465 69577c 856d92 a188b0',
     'pale':'594769 766885 9484a0 b2a1ba c7b3cc',
     'ruff':'756279 978098 b796a9 d3b1c0 f4d3df',
+    'leaf':'23361d 526328 7c8732 9da138 c9cc4c',
     'ear':'833c60 ac4e76 d7799d f497b4 ffcfd0',
     'cord':'61172e 9c2d52 c1456c df6386 f18193',
     'braid':'a13754 cf587b e87f9d fda9b6 ffd6d6',
@@ -74,113 +77,180 @@ def court(name,ramp):
         if (abs(x-6)==2 and abs(y-8)<2 or abs(y-8)==2 and abs(x-6)<2):
             return 'braid',4
         return 'cord',2+(x%4==0)
+    def spot(x,y):
+        # Embroidered silk. A peach blossom opens over a hooked,
+        # discontinuous stem. Alternate petals carry a different dye.
+        if x==0 or x==19 or y==24:return 'gold',2+(x+y)%2
+        if x==1 or x==18 or y==23:return 'gold',4
+        if y==22 or x in (2,17):return 'cord',1
+        if (x-10)**2+(y-11)**2<3:return 'ring',3
+        for i,(u,v) in enumerate(((10,7),(6,10),(8,14),(12,14),(14,10))):
+            if (x-u)**2+(y-v)**2<=5:return ('braid' if ramp==KURO else 'gold'),3-(x<u)
+        if x==4+((29-y)//2) and 13<y<22:return 'gold',2
+        if x>=11 and y in (19,20) and x-12<5-2*(y-19):return 'gold',3
+        return 'cord',2+(x//3+y//5)%2-(y>17)
+    def iris(x,y):
+        light=min(4,max(0,x//3))
+        return 'eye',light
     r.texture('tabby',32,18,stripes)
     r.texture('silk',12,16,silk)
+    r.texture('blossom',20,25,spot)
+    r.texture('jade_left',13,5,iris)
+    r.texture('jade_right',13,5,lambda x,y:iris(12-x,y))
     return r
 
 
 def tassel(j,name,p,mat='cord',h=5):
     b=j.joint(name,*p)
-    b.beam('gold',p,offset(p,y=-1.48),1.94,1.94)
-    b.box('ring',*offset(p,y=-1.33),2.11,.59,2.11)
-    for i in range(5):
-        x=(i%3)-1
-        d=(i//3)-.5
-        b.beam(mat if i%2==0 else 'braid',offset(p,x*.53,-1.54,d*.68),
-               offset(p,x*1.29,-h-1.35-abs(x)*.36,d*2),.95,1.1)
+    bevel(b,'gold',*offset(p,y=-.74),1.92,1.64,1.92,.29)
+    for ht in (-.25,-1.39):
+        bevel(b,'ring',*offset(p,y=ht),2.01,.27,2.01,.29)
+    for i in range(7):
+        u,v=sin(i*pi*2/7),cos(i*pi*2/7)
+        a=offset(p,u*.52,-1.54,v*.52)
+        q=offset(p,u*1.31,-h-1.35-abs(u)*.36,v*1.31)
+        strip(b,mat if i%2==0 else 'braid',a,q,.46,.61,end=(1.1,1.09))
     return b
 
 
+def petal(j,x,y,z,w,brim='braid',bead='ring'):
+    for i in range(5):
+        a=i*2*pi/5
+        strip(j,brim,(x+w*.24*sin(a),y+w*.24*cos(a),z),
+              (x+w*1.36*sin(a),y+w*1.36*cos(a),z-w*.08),w*.47,w*.55,end=(w*1.17,w*.74))
+    bevel(j,bead,x,y,z-w*.27,w*.71,w*.72,w*.62,.28,rx=-90)
+
+
+def iris(skull,s,n,z,y,kind):
+    if kind=='odie':
+        # Contented squint, outer tips lifted out of the cheek.
+        strip(skull,'eye',(s*2.11,y+.78,z-.87),(s*5.68,y+1.37,z-.39),.23,.33)
+        taper(skull,'night',(s*1.83,y+.11,z-1.16,.24,.41),
+              (s*2.69,y+1.03,z-1.17,.63,.69),(s*4.32,y+1.44,z-.98,.71,.61),
+              (s*6.26,y+1.47,z-.66,.57,.59),(s*7.84,y+1.04,z+.11,.17,.31))
+        return
+    # (face radius, eye line, forward projection, lid aperture)
+    profile={
+        'yuki':((1.31,-.21,-1.11,.18),(2.67,.73,-1.09,2.66),
+                (4.31,1.15,-.97,3.03),(5.63,1.61,-.58,2.47),(6.69,2.34,-.04,.12)),
+        'kuro':((1.31,-1.32,-1.09,.19),(2.41,-.16,-1.07,1.97),
+                (3.9,.84,-.92,2.7),(5.03,1.7,-.63,1.9),(6.36,2.84,.06,.1)),
+        'freya':((1.44,-.32,-1.28,.23),(2.16,.71,-1.12,3.05),
+                 (4.32,1.23,-1.01,3.86),(5.86,1.67,-.61,2.66),(6.67,2.25,-.09,.16))
+    }[kind]
+    for fill in (False,True):
+        stations=[]
+        for u,v,w,h in profile:
+            stations.append((u,y+v,z+w+(.53 if not fill else 0),h+(.61 if not fill else 0),
+                             1.33 if not fill else .66,.17))
+        cross(skull,'eye' if fill else 'night',s,*stations,**({'north':'jade_'+n} if fill else {}))
+    v,w,h={'yuki':(1.01,1.09,2.91),'kuro':(.77,.57,2.32),'freya':(1.18,1.34,3.57)}[kind]
+    xp=s*3.89
+    bands(skull,'night',R(y+v-h*.5,w*.24,.27,.03,xp,z-1.43),R(y+v,w,.55,.11,xp,z-1.47),
+          R(y+v+h*.46,w*.71,.41,.07,xp,z-1.39))
+    lash=[(u*s,y+c+t*.5+.25,z+a-.34,.41 if i==0 else .53,.48)
+          for i,(u,c,a,t) in enumerate(profile)]
+    taper(skull,'night',*lash,(s*7.67,y+profile[-1][1]+.79,z+.11,.12,.24))
+    d=.36 if kind=='kuro' else .67
+    bevel(skull,'light',s*4.41,y+v+.84,z-1.74,d,d,.31,.23)
+    if kind=='freya':
+        bevel(skull,'glint',s*3.41,y+.34,z-1.75,.34,.29,.28)
+
+
 def face(skull,z,y,kind):
-    """Sculpt the mask around the nose. Narrow pupils and distinct cheek and
-    eye shapes keep the faces readable when the glamour fades in combat."""
-    r=skull.rig
+    """Each house has its own eye line, snout length, ears and ruff."""
     long=kind in ('yuki','odie')
     sleek=kind=='kuro'
     rounder=kind=='freya'
     warm=kind=='odie'
     mask='pale' if rounder else 'shade' if sleek else 'snow'
-    width=20 if warm else 18 if rounder else 16
-    skull.box('coat',0,y,z+6,width,12 if sleek else 13,12)
-    skull.box('coat',0,y+5.41,z+6,width-3.31,5,10.7,rx=8)
-    skull.box('coat',0,y-3.72,z+4,width+1.21,6.26,7,rx=-9)
-    skull.box(mask,0,y-6,z+2.91,width*.68,4,6,rx=6)
+    width=20.66 if warm else 18.2 if rounder else 15.26
+    depth=10.86 if sleek else 12.72
+    bands(skull,('shade','coat','coat','coat','coat'),
+          R(y-6.31,width*.56,depth*.65,1.72,0,z+5.02),
+          R(y-4.46,width*.89,depth*.89,2.89,0,z+4.92),
+          R(y-2.23,width*1.03,depth,3.53,0,z+5.72),
+          R(y+2.14,width*.93,depth,3.01,0,z+6.19),
+          R(y+5.51,width*.78,depth*.84,2.67,0,z+6.42),
+          R(y+7.32,width*.44,depth*.57,1.84,0,z+6.29))
+    bands(skull,mask,R(y-6.69,6.57,5.67,1.41,0,z+1.69),R(y-5.52,width*.54,6.52,1.61,0,z+1.76),
+          R(y-3.92,width*.75,6.1,2.01,0,z+1.87))
     chin=skull.joint('chin',0,y-4,z+3.94)
-    chin.box('tongue' if not sleek else 'night',0,y-5,z-.46,5.64,2,3.57)
-    chin.box(mask,0,y-6.23,z-.18,6.41,2.5,4.42)
-    if kind=='yuki':
-        skull.beam('snow',(0,y-1,z-1.23),(0,y+7.69,z+1.47),2.77,2.12)
-    elif kind=='odie':
-        skull.box('pale',0,y+1.07,z+.1,4.33,5.33,2)
-    skull.box(mask,0,y-2,z-.58,4.41,4.04,3.7,rx=-13)
+    bevel(chin,'tongue' if not sleek else 'night',0,y-4.26,z-.46,4.82,1.21,3.21,.25)
+    cut(chin,mask,R(y-6.29,3.67,2.93,.84,0,z-.34),R(y-4.29,6.12,4.01,1.11,0,z-.51))
+    bridge='snow' if kind=='yuki' else 'pale' if warm else 'coat'
+    bands(skull,bridge,R(y-2.37,2.91,2.91,.71,0,z-1.12),R(y+.96,2.16,2.59,.61,0,z-.35),
+          R(y+4.81,1.71,2.47,.41,0,z+.71),R(y+6.91,1.33,2.52,.33,0,z+2.11))
     for s,n in SIDES:
-        x=s*4.19
         ear=skull.joint('ear_'+n,s*6.13,y+5.1,z+5)
-        for i in range(5):
-            if i==2 and sleek and s==-1:
-                ear.box('shade',s*7.48,y+9.03,z+4.97,2.32,2.09,2.21)
-                continue
-            h=(1.71 if sleek else 1.51)*i
-            b=7.06-i*1.46
-            a=s*(6.41+i*.59)
-            ear.box('shade' if not rounder else 'coat',a,y+5.6+h,z+4.1+i*.36,b,2.48,4-i*.42,rz=-s*11)
-            if i<4:
-                ear.box('ear',a-s*.11,y+5.22+h,z+2.14+i*.55,b-1.94,2.36,.8,rz=-s*11)
+        # Kuro has the nick in the outer rim of his left ear.
+        xp,yp=(7.26,13.62) if sleek else (9.13,11.06) if rounder else (10.37,10.52) if warm else (8.77,11.69)
+        base=6.41*s
+        mid=base*.41+s*xp*.59
+        edge='shade' if not rounder else 'coat'
+        notch=s==-1 and sleek
+        bands(ear,edge,R(y+3.31,7.33,5.09,1.31,base,z+4.94),
+              R(y+7.41,4.33 if notch else 5.87,4.17,1.03,mid+(.68 if notch else 0),z+4.93),
+              R(y+yp-.89,2.67,2.83,.81,s*xp,z+5.61),R(y+yp,.77,1.66,.31,s*xp,z+5.66))
+        if notch:
+            strip(ear,'shade',(-9.37,y+4.86,z+4.46),(-9.52,y+7.39,z+4.68),2.17,3.1,end=(.69,1.19))
+        bands(ear,'ear',R(y+4.37,4.36,1.66,.49,base,z+2.77),
+              R(y+7.12,3.06 if not notch else 2.37,1.31,.38,mid+(.71 if notch else 0),z+2.91),
+              R(y+yp-1.44,.47,.83,.15,s*xp,z+4.01))
         if long or rounder:
-            for i in range(2):
-                ear.beam('snow' if long else 'ruff',(s*5.7,y+5.1+i,z+3.17),
-                         (s*(10.96-i),y+5.71+2.25*i,z+1.76),1.49,1.69)
+            for i in range(3):
+                p=(s*5.32,y+4.66+i*.47,z+3.14,1.69,1.74)
+                q=(s*(10.72-i*.97),y+4.72+i*1.69,z+1.86,.21,.47)
+                taper(ear,'snow' if long else 'ruff',p,q)
         if long:
             for i in range(3):
-                skull.beam('shade',(s*(2.05+i*2),y+6.76-i*.54,z+.31),
-                           (s*(1.6+i*1.73),y+3.48+i*.65,z-.51),1.36,1.33)
+                taper(skull,'shade',(s*(2.43+i*1.86),y+6.96-i*.68,z+2.57,1.98,2.61),
+                      (s*(1.82+i*1.64),y+4.76-i*.47,z+.41+.4*i,1.16,1.71),
+                      (s*(1.36+i*1.86),y+2.59+i*.23,z-.72+.41*i,.32,.46))
         elif rounder:
-            skull.box('pale',s*6,y-2.55,z-.22,6.22,4.68,2,ry=-s*18,rz=s*13)
-        if warm:
-            # Lifted corners on a sleepy cat. Small fleck of amber under the lid.
-            skull.box('eye',x,y+.44,z-.78,3.47,.48,.71)
-            skull.path('night',[(s*1.92,y+.21,z-1.19),(x,y+1.28,z-1.52),(s*6.21,y+1.32,z-1.12),
-                                (s*7.62,y+.62,z-.62)],1.11,.91)
-        else:
-            tilt=29 if sleek else 18 if long else 12
-            ey=2.71 if sleek else 3.16 if long else 4.47
-            skull.box('night',x,y+.9,z-.31,5.81,ey+1.49,1.35,rz=s*tilt)
-            skull.box('eye',x,y+.73,z-1.09,4.64,ey,.74,rz=s*tilt)
-            skull.beam('night',(s*1.69,y+ey*.43,z-1.49),
-                       (s*7.88,y+ey*.44+(3.03 if sleek else 1.56),z-.87),1.07,1.2)
-            skull.box('night',s*3.9,y+.91,z-1.53,1.12 if not rounder else 1.55,ey*1.03,.77)
-            skull.box('light',s*4.64,y+1.51,z-1.92,.81,.83,.54)
-            if rounder:
-                skull.box('glint',s*3.08,y-.24,z-1.53,.81,.66,.33)
-        skull.box(mask,s*1.93,y-3.56,z-.84,4.38,3.36,3.77,rz=-s*10)
-        skull.beam('pupil',(0,y-4,z-2.94),(s*2.47,y-5.07,z-2.73),.36,.35)
+            keel(skull,'pale',(z+3.6,s*6,y-2.08,6.1,4.86,.32),(z+.46,s*5.37,y-2.01,5.6,4.34,.26),
+                 (z-.85,s*5.07,y-2.17,3.67,2.46,.31))
+        iris(skull,s,n,z,y,kind)
+        keel(skull,mask,(z+1.06,s*2,y-2.77,5.21,4.19,.31),(z-2.11,s*1.93,y-2.91,4.41,3.26,.27),
+             (z-2.81,s*1.61,y-2.93,3.01,2.25,.27))
+        taper(skull,'pupil',(0,y-3.26,z-2.97,.23),(s*1.86,y-(3.72 if warm else 4.13),z-2.94,.27),
+              (s*2.88,y-4.13+(1.02 if warm else .4),z-2.83,.12))
         for i in range(3):
-            a=s*(3.11+i*.18),y-3.02-i*.53,z-2.52
-            b=s*(8.98+i),y-2.62-1.33*i,z-3.72+i*.36
-            d=s*(15-i*.96),y-2.18-i*2.84,z-3.62+i*.44
-            skull.path('silver' if sleek else 'snow',[a,b,d],.23,.23)
+            dx=3 if rounder else 1.6 if sleek else 0
+            taper(skull,'silver' if sleek else 'snow',
+                  (s*(2.47+i*.17),y-2.31-i*.47,z-2.91,.23),
+                  (s*(7.48+i*.18-dx*.41),y-2.01-1.14*i,z-3.74+i*.32,.16),
+                  (s*(13.9-i*1.09-dx*.86),y-2.27-i*(1.88 if rounder else 2.34),z-3.32+i*.41,.069))
         if long:
-            for i in range(3):
-                p=s*6.1,y+3.28-i*3.01,z+3
-                q=s*(11.47+i*1.4),y+4.5-i*4.11,z+1.87+i*.64
-                skull.beam('shade' if i==0 else 'coat',p,q,4.32,5.42)
-                skull.beam('pale' if i!=1 else 'shade',offset(q,-s*2,.84,-1),offset(q,s*1.33,1.45,0),1.81,3.22)
-        if long:
-            # Tear the squared outline into cheek locks of different lengths.
             for i in range(4):
-                base=(s*(6.62+.28*i),y+3.18-i*2.5,z+.57)
-                end=(s*(11.3+i*1.13),y+4.11-i*3.28,z-.27+i*.29)
-                tone=('pale','shade','ruff','pale')[i]
-                skull.beam(tone,base,end,2.01,1.98)
-                skull.beam(tone,offset(end,x=-s*.84,y=.14),offset(end,x=1.56*s,y=.59-.39*i),.83,1.11)
+                p=s*5.66,y+3.31-i*2.24,z+3.49
+                q=s*(9.09+i*.97),y+2.61-i*2.61,z+2.57+i*.36
+                tip=s*(11.24+i*1.22),y+3.86-i*3.27,z+1.31+i*.56
+                tone=('pale','shade','ruff','coat')[i] if warm else ('shade','coat','shade','pale')[i]
+                taper(skull,tone,(*p,4.11,5.47),(*q,3.72,4.84),(*tip,.41,.84))
+                strip(skull,'ruff' if warm else 'pale',offset(p,z=-2.1),offset(q,x=1.11*s,z=-2.4),
+                      1.64,1.77,end=(.22,.76))
             if not warm:
-                skull.beam('snow',(s*2.44,y-2.38,z-1.14),(s*7.81,y-3.45,z-1.91),1.8,1.7)
-                skull.beam('ruff',(s*7.11,y-3.28,z-1.79),(s*10.13,y-5.17,z-1.32),1.27,1.3)
-                skull.beam('snow',(s*4.1,y-5.34,z-1.22),(s*6.52,y-8.33,z-1.69),1.41,1.63)
-                skull.beam('ruff',(s*1.88,y+5.83,z-.58),(s*4.62,y+4.22,z-.88),.86,.96)
-    skull.box('pupil',0,y-2,z-2.64,2.49,1.29,1.22)
-    skull.box('pupil' if sleek or rounder else 'tongue',0,y-1.71,z-2.92,2.34,1,.97)
-    skull.box('pupil',0,y-3.37,z-2.85,.39,1.65,.37)
+                taper(skull,'snow',(s*2.73,y-2.52,z-.61,3.43,2.4),(s*7.47,y-4.61,z-1.26,1.36,.41),
+                      (s*10.51,y-6.78,z-.29,.23,.41))
+    snout='pupil' if sleek or rounder else 'tongue'
+    cut(skull,'pupil',R(y-2.56,.46,.53,.15,0,z-3.13),R(y-1.21,2.31,1.54,.42,0,z-2.67))
+    cut(skull,snout,R(y-2.32,.56,.49,.14,0,z-3.31),R(y-1.17,2.01,1.42,.41,0,z-2.95))
+    strip(skull,'pupil',(0,y-2.23,z-3.26),(0,y-3.31,z-2.97),.22,.26)
+
+
+def pad(j,mat,x,y,z,w):
+    # The knuckles meet the floor individually. The carpus is set back
+    # from the toes so the same paw can tuck, lift and extend.
+    bands(j,mat,R(y+.21,w*.83,w,.96,x,z-1.26),R(y+2.23,w,w*1.13,1.46,x,z-1.31),
+          R(y+4.76,w*.73,w*.84,1.24,x,z-.47))
+    for i in (-1,0,1):
+        a=x+i*w*.32
+        b=z-3.67+abs(i)*.58
+        bands(j,mat,R(y+.09,w*.29,2.76,.43,a,b),
+              R(y+1.93,w*.32,3.57,.56,a,b-.03),
+              R(y+3.11-abs(i)*.21,w*.26,3.12,.51,a,b+.73),
+              R(y+3.83-abs(i)*.36,w*.19,2.56,.4,a,b+1.44))
 
 
 def paws(hips,chest,kind):
@@ -200,21 +270,35 @@ def paws(hips,chest,kind):
         wrist=(s*dx,4+lift,dz)
         j=chest.joint(front,*shoulder)
         palm=j.joint('toe_'+n,*wrist)
-        suit='tabby' if kind in ('yuki','odie') else 'coat'
-        j.beam('coat',shoulder,wrist,w,w*1.13,north=suit,west=suit,east=suit)
-        if kind=='freya':
-            j.box('silver',s*dx,5.3,dz,5.36,2.77,5.64)
-            for y in (4.07,6.43):j.box('glint',s*dx,y,dz,5.51,.5,5.71)
-            j.box('light',s*dx,5.26,dz-2.91,.77,.77,.58,rz=45)
-        elif kind=='kuro':
-            j.beam('shade',offset(shoulder,y=1,z=-.4),offset(wrist,y=3,z=.27),4.63,4.87)
-        else:
-            j.box('shade',s*dx,5.49+lift,dz+1,5.85,2.67,6,rx=31)
-        toe_mat='snow' if kind in ('yuki','odie') else 'pale' if kind=='freya' else 'shade'
         x=s*dx
-        palm.box(toe_mat,x,3.06+lift,dz-1.09,5.52,4.22,5.62,rx=12)
-        for i in (-1,0,1):
-            palm.box(toe_mat,x+i*1.85,1.81+lift,dz-3.34+abs(i)*.62,1.79,3.55,3.17,rx=4)
+        if kind=='freya':
+            bands(j,('coat','coat','pale'),R(3.24,4.31,4.76,1.19,x,dz),
+                  R(8,4.64,5.82,1.43,x,dz+.19),R(14.73,6.33,7.27,1.93,s*4.04,d-1),
+                  R(18.52,4.89,5.45,1.42,s*4.14,d))
+            bevel(j,'silver',x,5.3,dz,5.36,2.77,5.66,.29)
+            for y in (4.07,6.43):bevel(j,'glint',x,y,dz,5.51,.43,5.71,.29)
+            petal(j,x,5.26,dz-2.91,.46,'glint','light')
+        elif kind=='kuro':
+            mid=(s*5.52,7.29,-8.72) if s==-1 else (s*5.89,6.17,-2.25)
+            taper(j,('shade','coat'),(*shoulder,6.78,6.86),(*mid,5.31,5.71),(*wrist,3.8,4.12))
+            strip(j,'shade',offset(shoulder,y=1,z=-.4),offset(mid,y=.19,z=-1.65),
+                  4.63,4.89,end=(3.91,3.17))
+        elif kind=='odie':
+            keel(j,'coat',(1,7*s,6,8.21,9.21,.28),(-7,7.53*s,5.38,9.93,10.43,.33),
+                 (dz-.11,6.52*s,4.72,9.43,8.73,.29),(dz-2.17,5.71*s,3.97,7.22,6.93,.34),
+                 north='tabby',east='tabby',west='tabby')
+            for i in range(2):
+                bevel(j,'shade',s*10.02,5,-7.56-i*3.14,3.14,6.52,1.21,.27,rx=-23)
+        else:
+            elbow=(s*6.6,12.96,-6.61) if lift else (s*6.29,8.03,-4.68)
+            strip(j,'coat',shoulder,elbow,w*1.28,w*1.37,end=(w,w*1.03),east='tabby',west='tabby')
+            strip(j,'coat',elbow,wrist,w,w*1.08,end=(w*.83,w*.89))
+            for i in range(2):
+                u=.19+i*.44
+                a,b=[tuple(a+(b-a)*k for a,b in zip(elbow,wrist)) for k in (u,u+.21)]
+                strip(j,'shade',a,b,w*1.03,w*1.1,end=(w*.98,w*1.06))
+        toe_mat='snow' if kind in ('yuki','odie') else 'pale' if kind=='freya' else 'shade'
+        pad(palm,toe_mat,x+(-.54*s if kind=='odie' else 0),lift,dz,7.64 if kind=='odie' else 5.62)
         px,hy,hz,tx,tz={
             'yuki':(5.62,16,9,7.71,12+s*2.7),
             'odie':(9,8,8,9,4+s),
@@ -223,31 +307,90 @@ def paws(hips,chest,kind):
         }[kind]
         hip=hips.joint(rear,s*px,hy,hz)
         ankle=hip.joint('heel_'+n,s*tx,5,tz)
-        hip.box('coat',s*px,hy-1,hz,8.74,11 if hy>10 else 9,11.28,rx=-13,east=suit,west=suit,north=suit)
-        hip.beam('shade',(s*px,hy-3,hz-1),(s*tx,4,tz),4.73,6.2)
-        ankle.box(toe_mat,s*tx,2.41,tz-1.64,5.96,4.51,7.72,rx=4)
-        for i in range(3):
-            ankle.box(toe_mat,s*tx+(i-1)*1.91,1.55,tz-4.55,1.86,3.01,2.72)
+        suit='tabby' if kind in ('yuki','odie') else 'coat'
+        if hy>10:
+            knee=(s*px,hy-5.61,hz-2.36)
+            foot=(s*tx,4,tz)
+            heel=(s*(tx+.21),7.11,tz+1.13)
+            bands(hip,'coat',R(hy-7.34,5.11,7.12,1.33,knee[0],knee[2]),
+                  R(hy-.31,8.77,11.43,3.31,s*px,hz),
+                  R(hy+3.98,6.61,8.48,2.42,s*(px-.91),hz+.97),
+                  R(hy+5.45,2.83,4.54,.96,s*(px-1.42),hz+1.17),east=suit,west=suit,north=suit)
+            taper(hip,('coat','shade'),(*knee,5.74,6.48),(*heel,4.71,5.47),(*foot,4.23,4.41))
+            if kind=='yuki':
+                strip(hip,'shade',offset(heel,y=-.66),offset(heel,y=1.61),5.41,5.26)
+                for i in range(2):
+                    strip(hip,'shade',(s*9.33,16-i*3,8),(s*8.89,10-i*2,5),3.21,4.52,end=(.42,.54))
+        else:
+            w=9.51 if kind=='freya' else 11.58
+            bands(hip,('shade','coat','coat','coat'),R(.27,w*.67,8.81,2.61,s*tx,tz+1.02),
+                  R(2.21,w*.96,11.31,3.17,s*tx,tz),R(6.9,w,11.74,3.31,s*tx,hz),
+                  R(10.94,w*.84,9.56,2.72,s*px,hz+.51),R(13.67,w*.47,6.11,1.67,s*px,hz+1.11),
+                  east=suit,west=suit,north=suit)
+        pad(ankle,toe_mat,s*tx,0,tz,5.89)
 
 
 def tail(hips,kind,chain):
     piece=hips
+    widths={
+        'yuki':(7.5,9.2,11.6,12.4,11.7,11.3,7.11,1.84),
+        'odie':(9.3,11.7,13.83,13.7,12.51,11.2,9.21,7.11,5.8,1.74),
+        'freya':(4.52,4.61,4.83,4.91,4.94,5.15,5.35,4.21),
+        'kuro':(3.33,3.36,3.44,3.27,3.19,3.07,2.98,2.85,2.73,2.37,.89)
+    }[kind]
     for i,(p,q) in enumerate(zip(chain,chain[1:])):
         piece=piece.joint('tail_'+str(i),*p)
         thick=kind in ('yuki','odie')
-        w=(7.1+min(3,i)*.72 if thick else 4.56 if kind=='freya' else 2.91)
-        w-=max(0,(i+3-len(chain)))*(1.79 if thick else .84)
-        mat='coat' if not thick else 'shade' if i%3==0 else 'coat'
-        if kind=='yuki' and i>4:mat='snow'
-        piece.beam(mat,p,q,w,w,lap=w*.27)
+        w,e=widths[i:i+2]
         if thick:
+            mat={'odie':('coat','shade','coat','shade','coat','pale','coat','shade','ruff'),
+                 'yuki':('shade','coat','shade','coat','shade','snow','shade')}[kind][i]
+            strip(piece,mat,p,q,w,w,end=(e,e),lap=min(w,e)*.38,up='pale' if i==4 else mat)
             for s,n in SIDES:
-                piece.beam('pale' if mat=='coat' else mat,offset(p,x=s*w*.39),
-                           offset(q,x=s*(w*.54),y=1.04),w*.36,w*.62)
+                u='pale' if mat=='coat' else 'ruff' if mat=='snow' else mat
+                strip(piece,u,offset(p,x=s*w*.31),offset(q,x=s*e*.51,y=1.14),w*.38,w*.77,
+                      end=(e*.09,e*.18),lap=min(w,e)*.17)
+            strip(piece,mat,offset(p,y=-w*.31),offset(q,y=-e*.62),w*.61,w*.41,
+                  end=(e*.16,e*.11),lap=min(w,e)*.23)
+            if kind=='odie':
+                strip(piece,'pale' if mat!='pale' else 'ruff',offset(p,z=-w*.33),
+                      offset(q,z=-e*.4),w*.62,w*.43,end=(e*.44,e*.33),lap=min(w,e)*.24)
+        else:
+            strip(piece,'coat',p,q,w,w,end=(e,e),lap=min(w,e)*.39)
+        if kind=='odie' and i>=2:
+            # Warm guard hairs follow the spiral on the outside of the
+            # curl. The final cream tuft spills over the amber centre.
+            for v in (-1,0,1):
+                a=offset(p,x=-w*.34,y=w*v*.21,z=-w*.28)
+                b=offset(q,x=-e*.36,y=e*v*.21,z=-e*.33)
+                strip(piece,'ruff' if i in (4,5,8) else 'coat',a,b,w*.39,w*.43,
+                      end=(e*.29,e*.33),lap=1.3)
+            if i==8:
+                taper(piece,('pale','ruff'),(-15.76,23,5.61,5.08),(-15.34,25.91,5.28,3.31),
+                      (-12.36,26.64,5.19,.67))
+        if kind=='yuki':
+            for j in (-1,0,1):
+                a=offset(p,z=-w*.26,x=w*j*.26)
+                b=offset(q,z=-e*.39,x=e*j*.33,y=.23)
+                c=offset(q,z=-e*.45,x=e*j*.43,y=-4.31+(i%2)*.84 if i<=4 else -3.92-j*.62)
+                taper(piece,('snow' if i>=5 else 'shade' if i%2 else 'pale',mat),
+                      (*a,w*.39,w*.42),(*b,e*.32,e*.37),(*c,.21,.46))
+            if i in (1,2,4):
+                strip(piece,'shade',offset(p,x=-.41*w,y=-1.07),offset(q,x=-.56*e,y=-3.37),
+                      w*.67,w*.71,end=(.47,1.22))
+            if i==5:
+                for v in range(3):
+                    a=offset(p,x=-2*v,y=1.73,z=1.31-v*1.41)
+                    b=offset(p,x=-1.52-2*v,y=4.79,z=-1.93-1.52*v)
+                    c=offset(q,x=-1-v,y=1.86,z=-1.81-1.11*v)
+                    taper(piece,'snow',(*a,4.44),(*b,3.37),(*c,.61))
         if kind=='kuro' and i in (3,4,5):
             f=lambda t:tuple(a+(b-a)*t for a,b in zip(p,q))
-            piece.beam('gold',f(.34),f(.72),w+.43,w+.43)
-            piece.beam('ring',f(.45),f(.52),w+.61,w+.61)
+            strip(piece,'gold',f(.24),f(.72),w+.43,w+.43)
+            for t in (.28,.65):
+                strip(piece,'ring',f(t),f(t+.059),w+.61,w+.61)
+        if kind=='freya' and i==6:
+            bevel(piece,'coat',*q,e,4.16,e,.32)
     return len(chain)-1
 
 
@@ -257,32 +400,49 @@ def guardian_yuki():
     chest=hips.joint('chest',0,16,0)
     mane=chest.joint('mantle',0,21,-6)
     head=mane.joint('head',0,26,-11)
-    hips.box('coat',0,15,6,16.56,13,20,north='tabby',east='tabby',west='tabby',up='tabby')
-    chest.box('shade',0,17,-3,18,18,17,rx=15)
-    mane.box('ruff',0,21,-8,19,14,14,rx=9)
+    keel(hips,'coat',(18,0,15.13,8.71,8.47,.27),(13,0,15.46,16.67,14.51,.31),
+         (5,0,15.12,16.16,13.28,.29),(-3,0,15.41,14.77,15.74,.31),west='tabby',east='tabby')
+    bands(chest,('shade','coat','coat'),R(8.74,7.91,9.56,2.26,0,-3.26),
+          R(13.38,15.41,14.78,4.04,0,-3.45),R(18.43,18.91,16.47,4.81,0,-4.14),
+          R(24.13,13.07,12.84,3.64,0,-6.21))
+    bands(mane,('pale','ruff','snow'),R(11.07,6.87,6.9,1.94,0,-9.11),
+          R(16.11,17.31,12.32,3.67,0,-8.21),R(21.86,20.07,14.11,3.91,0,-7.75),
+          R(25.15,14.61,11.94,3.16,0,-8.04))
     face(head,-17.8,26.41,'yuki')
     for s,n in SIDES:
         for i in range(4):
-            x=s*(6.44+i*1.61)
-            mane.beam('shade' if i%2 else 'coat',(x,26,-7+i*.33),
-                      (x+s*2.84,16-i,-4),5.17,6.21)
-            mane.beam('shade' if i%2 else 'pale',(x,26-i*2.21,-8),
-                      (x+3*s,22-i*2.65,-8.77),2.76,3.66)
-            mane.beam('snow' if i%2==0 else 'ruff',(s*(1+i*2.81),21,-11.46),
-                      (s*(.37+i*2.77),12.5+i*.72,-12.63),3.9,4.15)
-            mane.beam('snow',(s*(1+i*2.91),22-i*.42,-13.41),
-                      (s*(.27+i*2.93),17+i*.21,-16.06),2.93,3.66)
+            x=s*(6.44+i*1.21)
+            taper(mane,'shade' if i%2 else 'coat',(x,26,-7+i*.33,4.94,5.79),
+                  (x+1.27*s,20.13,-5,5.77,6.11),(x+3.33*s,14+i*.94,-4,.47,1.31))
+            taper(mane,'shade' if i%2 else 'pale',(x,26-i*2.01,-8,4.11,4.57),
+                  (x+2.14*s,22-i*1.85,-8.77,3.45,3.72),(x+3.99*s,20-i*1.87,-8.34,.29,.61))
+            # Each side of the cream bib overlaps the following lock.
+            a=s*(1+i*2.81)
+            x=s*(.17+i*2.81)
+            taper(mane,'snow' if i%2==0 else 'ruff',(a,21.36,-11.46,4.41,4.83),
+                  (x,15+i*.86,-12.77,3.71,4.56),(x-.81*s,8.14+i*1.22,-12.04,.42,.67))
+            taper(mane,'snow',(s*(1.62+i*2.71),22.37-i*.26,-13.41,4.36,4.41),
+                  (x,18.01+i*.49,-16.02,3.46,3.59),(x-.69*s,14.18+i*1.38,-16.36,.34,.59))
+            z=-1.3+i*3.82
+            taper(hips,'coat' if i%2 else 'shade',(s*7.47,19.82,z,3.42,4.63),
+                  (s*7.96,13.64,z+1.62,3.46,3.66),(s*9.23,10.23,z+3.81,.43,.57))
         # Each braid alternates over and under the dark cord.
-        path=[(0,13,-16),(5.8*s,15,-16.46),(10.8*s,17.81,-13.77),(13.31*s,19,-7)]
-        mane.path('cord',path,2.91)
+        path=[(0,13,-16.82),(5.8*s,15,-16.46),(10.8*s,17.81,-13.77),
+              (13.31*s,19.11,-7),(11.27*s,21,-2.17)]
         for p,q in zip(path,path[1:]):
-            for i in range(2):
-                a,b=[tuple(x+(z-x)*k for x,z in zip(p,q)) for k in (i*.5,i*.5+.31)]
-                mane.beam('braid',offset(a,y=.8,z=-1),offset(b,y=-.8,z=-1),1.52,1.54)
+            strip(mane,'cord',p,q,2.76,2.61,lap=.49)
+            for i in range(3):
+                a,b=[tuple(x+(z-x)*k for x,z in zip(p,q)) for k in (i/3,i/3+.21)]
+                strip(mane,'braid',offset(a,y=.83,z=-.94),offset(b,y=-.71,z=-.96),1.48,1.49)
+                strip(mane,'cord',offset(a,y=-.84,z=-.83),offset(b,y=.71,z=-.83),1.46,1.25)
         paper=mane.joint('paper_'+n,s*4,14.38,-17.2)
         for i in range(3):
-            paper.box('snow',s*4+.55*(i%2),13.29-i*1.99,-17.17-.33*i,2.27,2.29,.53,rz=41)
-        if s==-1:tassel(mane,'cord_knot',(-13.71,19,-9.47),'braid',6)
+            x=s*4+.64*(i%2)
+            bevel(paper,'snow',x,13.29-i*1.67,-18.29-.31*i,2.36,2.38,.37,.14,
+                  rz=41,ry=-s*14)
+        if s==-1:
+            bevel(mane,'cord',-13.9,18.94,-8.51,3.66,3.59,3.45,.31)
+            tassel(mane,'cord_knot',(-14.37,18.11,-9.47),'braid',5.33)
     paws(hips,chest,'yuki')
     k=tail(hips,'yuki',[(0,15,14),(-5,17,20),(-12,22,21),(-15,28,20),
                        (-13,34,18),(-16,38,16),(-22,39,14),(-26,36,12)])
@@ -296,38 +456,52 @@ def guardian_odie():
     chest=hips.joint('chest',0,10,1)
     mane=chest.joint('mantle',0,12,-6)
     head=mane.joint('head',0,16,-10)
-    hips.box('coat',0,11.29,5,24.12,18.6,23,west='tabby',east='tabby',up='tabby',south='tabby')
-    hips.box('coat',0,19,4,18,6.34,18,up='tabby')
-    chest.box('pale',0,10,-4,24.6,14,14,west='tabby',east='tabby')
-    chest.box('ruff',0,5,-6,20.71,9,13)
-    mane.box('cord',0,10,-8,25,7,17,rx=13)
+    bands(hips,('ruff','coat','coat','pale','coat'),R(.41,18.91,18.21,4.36,0,5.11),
+          R(4.76,26.84,23.48,6.72,0,5.47),R(11.87,28.92,25.54,7.44,0,4.52),
+          R(17.04,25.63,23.24,7.09,0,3.98),R(21.51,17.81,17.11,5.18,0,3.88),
+          R(22.61,8.49,9.45,2.66,0,3.42),east='tabby',west='tabby',south='tabby')
+    bands(chest,('ruff','coat','pale'),R(.63,18.61,11.73,3.71,0,-6.17),
+          R(5.55,24.72,17.13,4.37,0,-6.21),R(12.84,24.21,16.83,5.33,0,-5.62),
+          R(17.76,17.41,12.31,3.64,0,-4.18))
+    cut(mane,'cord',R(7.86,22.48,14.73,3.71,0,-8.24),R(13.61,27.33,18.41,4.81,0,-7.41))
     face(head,-17.58,18.4,'odie')
     crown=head.joint('daybreak',0,25,-12)
-    crown.box('gold',0,26.5,-13,8.33,4.85,3.32)
-    crown.hoop('ring',0,25,-14.48,4.33,.91,1.31,n=8,start=0,stop=180)
-    crown.box('eye',0,26.4,-14.98,4.61,2.89,1.21)
-    for i in range(7):
-        a=radians(i*26+12)
-        p=(4.52*cos(a),25+4.52*sin(a),-12.65)
-        q=(8.53*cos(a),25+8.53*sin(a),-12.65)
-        crown.beam('gold',p,q,1.19,1.27)
-        crown.box('ring',*q,1.06,1.06,1.17)
+    bevel(crown,'gold',0,25,-13,8.33,3.32,8.67,.29,rx=-90)
+    crown.hoop('ring',0,25,-14.48,4.33,.72,1.31,n=10,start=0,stop=180)
+    keel(crown,'gold',(-13.88,0,25,7.31,7.31,.29),(-15.45,0,25,6.31,6.31,.29),
+         (-15.87,0,25,4.28,4.28,.32))
+    bevel(crown,'ring',1.16,27.11,-15.58,.83,.74,.82)
+    for i in range(5):
+        a=radians(i*36+18)
+        p=(4.46*cos(a),25+4.46*sin(a),-12.65)
+        q=(8.73*cos(a),25+8.73*sin(a),-12.65)
+        strip(crown,'gold',p,q,1.11,1.21,end=(1.35,1.44),up='ring')
     for s,n in SIDES:
-        mane.beam('cord',(0,8.2,-16.68),(s*12.22,12.07,-14),4.66,3.31)
+        cross(mane,'cord',s,(-.16,8.04,-16.47,4.21,3.23,.23),(5.91,8.88,-16.18,4.04,4.52,.26),
+              (12.22,11.64,-14.14,5.11,4.32,.29),(14.31,12.84,-10,4.67,5.21,.27))
         for i in range(3):
-            x=s*(1.7+i*3.95)
-            mane.box('gold',x,8.7+i*1.16,-18.3+i*.8,1.33,1.24,.63,rz=45)
-            mane.beam('snow',(s*(5+i*2),14.87,-12.72),(s*(3+i*3.44),11.6,-14.65),3.19,3.6)
-            hips.beam('shade',(s*10.73,18,2+i*4.47),(s*12,8,i*4.47),2.84,2.21)
-            hips.beam('pale',(s*10.83,13,4+i*4.34),(s*14,7,3+i*4.34),2.56,3.46)
-        strip=mane.joint('robe_'+n,-12,15,-8)
-        x=-11.31+s*2.85
-        strip.beam('cord',(x,12,-11.64),(x-.37,3,-13.39),5.58,2.21,north='silk')
-        for j in (-1,0,1):
-            strip.box('braid',x-.53+j*1.76,2.29,-13.47,1.28,3.36,1.47,rz=-j*6)
+            x=s*(2.16+i*4.21)
+            petal(mane,x,8.11+i*1.03,-18.41+max(0,i-1)*1.19,.54+i*.12,'gold','ring')
+            strip(mane,'gold',(x,7.43+i*1.06,-18.24+i*.51),
+                  (x-2.62*s,6.73+i*.97,-18.26+i*.31),.34,.37,end=(.16,.24))
+            taper(mane,'snow',(s*(5+i*2),15.88,-13.41,4.21,4.42),
+                  (s*(3+i*3.44),12.86,-15.71,3.45,3.21),(s*(2+i*3.57),9.56+i*.98,-17.74,.46,.68))
+            z=1.44+i*4.44
+            taper(hips,'shade',(s*9.13,19.84,z,4.67,3.41),
+                  (s*13.91,11.71,z-.74,3.45,3.97),(s*14.93,5.76,z+1.66,.41,1.62))
+            taper(hips,'pale',(s*12.21,14.36,z+2.44,4.51,3.67),
+                  (s*14.09,9.17,z+1.32,4.43,3.17),(s*15.61,5.4,z+2.46,.48,.97))
+        robe=mane.joint('robe_'+n,-12,15,-8)
+        x=-13.83+s*2.89
+        bands(robe,'cord',R(3.11,5.84,2.56,.52,x-.64,-15.01),
+              R(9.46,5.71,2.94,.72,x,-13.57),R(13.11,5.44,3.04,.68,x+.69,-10.65),
+              north='blossom')
+        for j in (-2,-1,0,1,2):
+            strip(robe,'braid',(x-.59+j*1.02,3.53,-15.24),(x-.71+j*1.34,.42,-15.91),.61,1.13,
+                  end=(1.01,1.22))
     paws(hips,chest,'odie')
-    k=tail(hips,'odie',[(0,12,14),(-8,12,19),(-15,17,19),(-17,24,16),(-14,29,12),
-                        (-8,30,9),(-4,28,8),(-3,24,9),(-7,23,9),(-10,25,9)])
+    k=tail(hips,'odie',[(0,12,14),(-8,12,19),(-15,15,21),(-18,23,20),(-15,29,16),
+                        (-9,30,11),(-6,25,7),(-9,21,7),(-14,23,7),(-13,25,6)])
     shrine_moves(r,'odie',k)
     return r
 
@@ -338,41 +512,51 @@ def guardian_freya():
     chest=hips.joint('chest',0,11,2)
     mane=chest.joint('mantle',0,21,-3)
     head=mane.joint('head',0,25,-5)
-    hips.box('shade',0,7.4,4.31,17.52,13.62,18.87)
-    chest.box('coat',0,14,-1,14.71,15.81,13,rx=-8)
-    chest.box('pale',0,15.4,-3,10.22,11,12,rx=-9)
+    bands(hips,('shade','shade','coat'),R(.28,13.3,15.31,4.21,0,4.51),
+          R(4.11,17.13,17.66,5.01,0,4.29),R(11.31,15.87,15.61,4.8,0,4.24),
+          R(14.47,10.21,10.68,2.91,0,3.78))
+    bands(chest,('coat','coat','shade'),R(5,10.12,10.09,2.91,0,.51),
+          R(13.13,13.31,12.31,3.62,0,-1.24),R(17.84,14.43,13.51,3.84,0,-1.96),
+          R(21.98,9.82,10.22,2.91,0,-2.51))
+    bands(chest,'pale',R(10.68,3.51,3.67,1.12,0,-5.89),
+          R(16.47,9.17,5.71,1.61,0,-5.82),R(19.52,5.38,4.97,1.62,0,-5.28))
+    bevel(mane,'coat',0,21.67,-3.87,9.91,3.36,9.47,.31)
     face(head,-12.15,28.12,'freya')
     # A flowering kanzashi that sways independently of the collar.
     sprig=head.joint('sakura',8,34,-7)
-    for x,y,z,w in [(9.1,32,-11,1.07),(11.11,35.66,-9,.81),(6.28,35.33,-10,.63)]:
-        for i in range(5):
-            a=(i+.11)*2*pi/5
-            sprig.box('braid',x+w*1.91*cos(a),y+w*1.91*sin(a),z,2.37*w,2.38*w,1.69*w,
-                      rz=17+i*72)
-        sprig.box('ring',x,y,z-1.02,w*1.67,w*1.67,w*1.12,rz=45)
-    for i in range(2):
-        x=10+i*1.74
-        sprig.beam('gold',(x,32,-9.23),(x+.25,28-i,-8.71),.53)
-        sprig.box('braid',x+.25,27.79-i,-8.71,1.26,1.62,1.5,rz=i*13)
-    mane.box('cord',0,20,-2.51,16.14,3.39,14)
+    for x,y,z,w in [(9.26,30.27,-11.67,1.53),(10.87,33.21,-9.01,.94),(6.87,34.09,-10.94,1.4)]:
+        petal(sprig,x,y,z,w)
+        for s in (-1,1):
+            bevel(sprig,'light',x+s*w*.28,y+w*.19,z-.42*w,.23,.21,.21)
+    for x,y,z,dx in [(6.99,33.61,-9.19,-2.93),(10.59,30.46,-9.78,3.41)]:
+        taper(sprig,'leaf',(x,y,z,.82),(x+dx*.6,y+.92,z-.31,1.46),(x+dx,y+1.23,z-.66,.21))
+    for i in range(3):
+        x=9.52+i*1.31
+        z=-9.47+i*.57
+        strip(sprig,'gold',(x-.71,31.41,z),(x+.21,26-i,z-.88),.26,.29)
+        for y in (27.91-i,25.18-i):
+            bands(sprig,('cord','braid'),R(y-.92,.51,.68,.17,x,z-.86),
+                  R(y,1.26,1.36,.36,x,z-.79),R(y+.84,.63,.77,.19,x,z-.61))
+    bevel(mane,'cord',0,20,-2.51,14.61,3.41,13.72,.29)
     for j in (-1,1):
-        mane.box('braid',0,20+j*1.54,-2.5,16.33,.6,14.58)
-        for i in range(2):
-            x=j*(3.71+i*2.86)
-            mane.box('braid',x,20,-9.77,1.72,1.78,.79,rz=45)
-            mane.box('snow',x,20,-10.14,.76,.76,.64)
+        bevel(mane,'braid',0,20+j*1.54,-2.5,14.79,.53,13.89,.29)
+        petal(mane,j*3.98,20,-9.46,.74,'braid','snow')
+        petal(mane,j*6.64,20,-7.37,.67,'braid','snow')
     bell=mane.joint('suzu',0,20,-10.21)
     bell.hoop('gold',0,19,-10.66,1.44,.66,1.13,10)
-    bell.box('silver',0,14,-11.36,7.66,6.13,6.81)
-    bell.box('glint',0,16.91,-11.41,5.66,2.39,5.67)
-    bell.box('silver',0,11.45,-11.37,5.61,2.16,5.17)
-    bell.box('glint',0,14.26,-11.46,8.42,1.03,7.78)
-    bell.box('night',0,12.82,-14.98,1.48,1.47,.84,rz=45)
-    bell.box('night',0,11.64,-14.28,.65,1.96,1.5)
-    bell.box('light',1.66,16.28,-14.92,1.4,.91,.69,rz=-23)
+    bands(bell,('silver','silver','silver','glint','silver','glint'),
+          R(10.84,2.21,2.26,.61,0,-11.36),R(11.96,5.69,5.81,1.62,0,-11.37),
+          R(13.91,7.48,7.41,2.17,0,-11.36),R(14.62,7.51,7.44,2.17,0,-11.36),
+          R(16.46,5.96,5.77,1.74,0,-11.41),R(17.37,3.28,3.26,1.01,0,-11.41),
+          R(18.36,1.79,1.93,.56,0,-11.41))
+    bevel(bell,'glint',0,14.26,-11.46,8.13,.59,8.16,.29)
+    bevel(bell,'night',0,12.86,-14.92,1.11,.71,1.19,.28,rx=-90)
+    taper(bell,'night',(0,12.83,-14.87,.26),(.29,11.79,-14.27,.28),(.91,10.91,-12.37,.21))
+    bevel(bell,'light',1.44,15.97,-14.34,.97,.91,.54,rz=-23)
     for s,n in SIDES:
-        bell.beam('cord',(s*1.71,18.62,-10.37),(s*5.12,13.31,-10.87),.83,.79)
-        tassel(bell,'ribbon_'+n,(s*5.12,13.31,-10.87),'braid',6)
+        taper(bell,'cord',(s*1.56,18.61,-10.37,.74),(s*3.54,17.33,-10.63,.71),
+              (s*4.41,13.52,-11.73,.64))
+        tassel(bell,'ribbon_'+n,(s*4.41,13.52,-11.73),'braid',5.21)
     paws(hips,chest,'freya')
     k=tail(hips,'freya',[(0,6,11),(6,6,10),(12,5,8),(15,4,3),(16,3,-2),(14,2.8,-6),
                           (10,2.8,-8.14),(7,2.8,-9.87)])
@@ -386,27 +570,41 @@ def guardian_kuro():
     chest=hips.joint('chest',0,14,0)
     mane=chest.joint('mantle',0,12,-6)
     head=mane.joint('head',0,13,-9)
-    hips.box('coat',0,16,7,13.11,10,18.27,rx=-13)
-    chest.box('shade',0,12,-4,14.4,11.55,17,rx=-8)
+    keel(hips,('shade','coat','coat','shade'),
+         (17.51,0,16.87,6.67,6.24,.31),(12.86,0,17.19,12.64,11.33,.29),
+         (7,0,16.49,12.19,11.26,.29),(2.61,0,13.76,10.14,9.16,.29),
+         (-3.76,0,12.37,12.53,10.92,.31))
+    keel(chest,'shade',(5.13,0,14.26,10.47,9.73,.32),
+         (-3.46,0,12.18,14.16,11.14,.29),(-11.73,0,11.47,10.84,9.68,.27))
     face(head,-18.1,14.03,'kuro')
-    mane.box('cord',0,12,-5.33,16.65,10,13.19,rx=-11)
-    # Four cloth panels with a band of stars. They lift in the slipstream.
+    bands(mane,('cord','braid','cord'),R(6.83,10.41,8.67,2.36,0,-6.66),
+          R(11.32,17.37,13.88,4.38,0,-5.88),R(13.31,17.69,14.11,4.17,0,-5.73),
+          R(16.74,14.22,10.51,3.16,0,-5.17))
+    # Four independent textile panels undulate from the tied shoulder.
     for s,n in SIDES:
-        mane.beam('braid',(s*4.11,15,-3.25),(s*10,11,-10),3.84)
+        taper(mane,('cord','braid'),(s*3.67,16.61,-2.51,3.81),
+              (s*8.41,13.61,-6.26,4.28),(s*9.69,10.93,-10.94,3.31))
         for i in range(2):
             v=-8+i*9
             scarf=mane.joint(n+'_cloak_'+str(i),s*5,13,v)
             tip=scarf.joint(n+'_silk_'+str(i),s*15,9,v+6)
-            k=(s*6,13,v)
-            p=(s*15,9+i*4,v+6)
-            q=(s*(22+4*i),5+4*i,v+8+i*5)
-            scarf.beam('cord',k,p,5.31,2.46)
-            scarf.beam('gold',offset(k,x=.8*s,y=-1.76,z=-1.11),offset(p,x=.51*s,y=-2.21,z=-1.16),.49)
-            tip.beam('cord',p,q,5.71,2.4,north='silk',up='silk')
-            tip.beam('gold',offset(p,y=-2.17,z=-.89),offset(q,y=-2.1,z=-.96),.51)
-    mane.hoop('gold',-9.22,10.52,-13.47,2.71,1.09,1.35,11,38,309)
-    mane.box('ring',-9.11,10.43,-13.62,1.47,1.38,1.61,rz=45)
-    tassel(mane,'night_knot',(-9.24,7.71,-13.35),'cord',4.54)
+            a=(5.63,12.54+i*3,v-3.21,4.74,1.73,.18,.21)
+            b=(11.11,11.83+i*3,v-2.13,5.31,1.84,.19,-.16)
+            c=(15.51,7.78+i*4,v+.31,6.01,2.31,.17,.22)
+            d=(20.64+i*2.41,6.41+i*3.94,v+2.07,6.48,1.48,.16,.11)
+            e=(25.19+i*4.31,4.52+i*3.36,v+3.89,6.82,1.15,.17,.14)
+            cross(scarf,'cord',s,a,b,c)
+            cross(tip,'cord',s,c,d,e,north='blossom',south='blossom')
+            for j,k,l in ((scarf,a,b),(scarf,b,c),(tip,c,d),(tip,d,e)):
+                p=(s*k[0],k[1]-k[3]*.46,k[2]-k[4]*.48)
+                q=(s*l[0],l[1]-l[3]*.46,l[2]-l[4]*.48)
+                strip(j,'gold',p,q,.37,.47)
+    mane.hoop('gold',-9.22,10.52,-14.47,2.39,.91,1.35,13,38,309)
+    mane.hoop('ring',-9.31,10.52,-15.07,2.01,.53,.34,13,48,304)
+    for i in (-1,1):
+        taper(mane,'gold',(-9.34,8.92,-14.74,.31),(-9.34+i*1.46,7.22,-14.82,.33),
+              (-9.31+i*1.77,6.58,-14.78,.47))
+    tassel(mane,'night_knot',(-9.24,7.71,-14.53),'cord',4.54)
     paws(hips,chest,'kuro')
     k=tail(hips,'kuro',[(0,17,14),(-5,15,20),(-11,17,23),(-15,22,24),(-16,28,22),
                         (-14,33,20),(-9,36,18),(-4,35,17),(-1,32,16),(-2,29,16),(-5,29,16)])
@@ -461,8 +659,10 @@ def shrine_moves(r,kind,length):
                     rest=(0,-4 if s==-1 and j==0 and kind=='yuki' else 0,0)
                     c.sway(limb+n,(0,2.41,0),p+.25+.5*j,rest,move=True)
                 else:
-                    c.sway(limb+n,(-.84,1.1*s,-s*.42),.23*s)
-                    c.sway(toe+n,(2 if seat else .76,s,-s),p+.15)
+                    stalking=kind=='kuro' and j==0 and s==-1
+                    reach=(0,-24,0) if stalking else ZERO
+                    c.sway(limb+n,(-.84,1.1*s,-s*.42),.23*s,reach)
+                    c.sway(toe+n,(2 if seat else .76,s,-s),p+.15,(0,14,0) if stalking else ZERO)
         for i in range(length):
             c.sway('tail_'+str(i),(1.7 if not seat else .41,4 if not seat else 2.4,1.41 if not seat else .27),-i*.089)
         for i,n in enumerate(pendants):

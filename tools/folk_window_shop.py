@@ -24,21 +24,25 @@ def oven(p,f):
           R(20.231,10.568,9.837,1.374,0,-.117))
     bevel(a,'berryred',0,20.173,-4.668,10.572,.41,1.058,.188)
     b=p.skirt
-    low=5.673 if not f.girl else 4.861
+    low=6.171 if not f.girl else 5.341
     # Give both knees clearance during the rolling stroke. The outer
     # panels turn back toward the side seam, leaving a stepped hem.
-    panel(b,A,(0,low,-6.797,14.544),(0,15.871,-4.978,13.021),d=.774)
+    # Only the inner panel covers the gap between the knees. The
+    # lighter returns hang on either side and kick out as he plants.
+    panel(b,A,(0,low,-6.797,10.418),(0,15.871,-4.978,12.898),d=.774)
     for s in S:
-        panel(b,A,(s*7.121,low+.267,-5.616,2.494),
-              (s*6.363,15.577,-4.249,2.064),d=2.329,fall=.179*s)
-        panel(b,'berryred',(s*6.763,low+.164,-6.871,1.313),
-              (s*5.574,15.776,-5.031,1.081),d=.672)
-        for k in range(3):
+        panel(b,A,(s*6.303,low+1.611,-5.205,2.973),
+              (s*6.363,15.577,-4.249,2.064),d=2.331,fall=.477*s)
+        panel(b,'berryred',(s*5.843,low+.967,-6.391,1.883),
+              (s*5.574,15.776,-5.031,1.081),d=.672,fall=.557*s)
+        panel(b,'berryred',(s*4.871,low+.009,-7.137,.718),
+              (s*5.323,15.021,-5.433,.597),d=.356,fall=.059*s)
+        for k in range(2):
             h=low+.463+.237*(k%2)
-            b.box(G,s*(6.533-k*1.324),h,-7.174,1.074,.522,.237,rx=-11)
-            if k%2==0:b.box(G,s*(6.79-k*1.311),h+.37,-7.124,.411,.669,.273,rx=-11)
+            b.box(G,s*(4.595-k*1.218),h,-7.174,1.074,.522,.237,rx=-11)
+            if k%2==0:b.box(G,s*(4.755-k*1.244),h+.37,-7.124,.411,.669,.273,rx=-11)
     mark=wheat(p)
-    panel(b,A,(0,low+.241,-7.184,4.771),(0,low+5.307,-6.31,4.611),d=.179,face=mark)
+    panel(b,A,(0,low+.186,-7.232,5.261),(0,low+5.537,-6.283,4.904),d=.179,face=mark)
     belt(p,f,D,B,-.911,1.294,plain=True)
     b=p.pack
     # Soft folds and two dyed lines woven across a tucked towel.
