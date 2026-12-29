@@ -7,8 +7,9 @@ from wild_hare import rimehare
 from wild_hedgehog import thistle_hedgehog
 from wild_moth import glimmerwing
 from wild_fox import cinderfox
+from wild_tortoise import mossback_tortoise
 
-SUBJECTS=(lumen_stag,rimehare,thistle_hedgehog,glimmerwing,cinderfox,)
+SUBJECTS=(lumen_stag,rimehare,thistle_hedgehog,glimmerwing,cinderfox,mossback_tortoise,)
 
 
 def write(g,selection=()):

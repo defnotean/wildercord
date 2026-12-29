@@ -2,6 +2,8 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.world.sites.oathhold.CourtRoll;
+import dev.wildercord.world.sites.oathhold.Knock;
+import static dev.wildercord.content.WildercordSounds.house;
 import dev.wildercord.world.sites.oathhold.Petition;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,13 +27,22 @@ import static java.lang.Math.*;
  * visitors and regular duties have priority. Invitations never survive
  * a chunk unload. Only finishing the gathering can spend the day's visit. */
 final class SchoolCircle {
-    private record Place(SectMember member,BlockPos at,int order){
+    private static final class Place {
+        final SectMember member;
+        final BlockPos at;
+        final int order;
+        int finish;
+        float bearing;
+        Place(SectMember member,BlockPos at,int order){this.member=member;this.at=at;this.order=order;}
         boolean ready(){return at.closerToCenterThan(member.position(),1.16);}
     }
     private static final int[][] STONES={{3,0},{2,2},{0,3},{-2,2},{-3,0},{-2,-2},{0,-3},{2,-2}};
-    // The least experienced sleeper needs 164 ticks for a full form.
-    // Leave everyone time to finish before the shared bow.
-    static final int BELL=194,END=BELL+43;
+    private static final int[][] MARKS={{5,0},{3,3},{0,5},{-3,3},{-5,0},{-3,-3},{0,-5},{3,-3}};
+    // Six staggered starts, the longest actual form (216), then room
+    // to return to guard. The player's response window stays 31 ticks.
+    static final int BELL=248,END=BELL+43;
+    private SchoolCompany story;
+    private long lease;
     private final SectMember lead;
     private final ServerPlayer guest;
     private final Petition road;
@@ -51,9 +62,9 @@ final class SchoolCircle {
     }
 
     private static boolean free(SectMember m,boolean practice){
-        if(!m.isAlive() || m.isRemoved() || m.isSleeping() || m.isPassenger() || !m.resident()
+        if(!Knock.peaceful(m) || m.isRemoved() || !m.resident() || SpareLesson.reserved(m)
             || m.company().busy() || m.onDuty(m.level().getOverworldClockTime()))return false;
-        if(practice && (m.life().hungry() || m.life().tired()))return false;
+        if(practice && (m.life().hungry() || m.life().tired() || m.wrist()!=0 || SpareLesson.resting(m)))return false;
         var p=m.plan();
         if(p.beat()!=SectDay.Beat.NONE)return false;
         return switch(p.duty()){
@@ -64,6 +75,7 @@ final class SchoolCircle {
 
     static @Nullable String invite(SectMember m,ServerPlayer p,Petition r,boolean drills){
         if(m.inCircle() || !free(m,drills))return "I need a break first. Look for me on the practice ground or after class.";
+        if(!Knock.peaceful(p) || !Knock.free(p,m))return "Finish with your friend first. I can wait.";
         var group=new SchoolCircle(m,p,r,drills);
         if(group.neighbours(p.level()).isEmpty())return "We need a classmate. Try the practice ground when the class is free.";
         // The rest of the school keeps its schedule while the player
@@ -84,7 +96,7 @@ final class SchoolCircle {
         pupils.sort(Comparator.comparingDouble(m->m.distanceToSqr(lead)));
         var home=lead.blockPosition();
         var floor=new ArrayList<BlockPos>();
-        for(var d:STONES){
+        for(var d:drills?MARKS:STONES){
             var pos=home.offset(d[0],0,d[1]);
             if(!level.hasChunkAt(pos) || !level.getBlockState(pos.below()).isSolidRender()
                 || pos.closerToCenterThan(guest.position(),1.1))continue;
@@ -110,10 +122,11 @@ final class SchoolCircle {
                 break;
             }
         }
-        if(seats.size()<2)return false;
+        if(seats.size()<2 || !Knock.reserve(guest,lead,100))return false;
+        lease=now+100;
         called=now;
         lead.tell(Component.literal(drills?"Leave room for your partner.":"There's room for one more."),now+64);
-        lead.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(),.55F,.91F);
+        lead.playSound(drills?house("cloth",SoundEvents.WOOL_STEP):house("lid",SoundEvents.WOOD_HIT),.35F,.95F);
         return true;
     }
 
@@ -125,6 +138,8 @@ final class SchoolCircle {
         member.reconsider();
     }
     private void close(){
+        if(lease>0 && !guest.isRemoved())Knock.finish(guest,lead);
+        lease=0;
         for(var place:seats)release(place.member);
         release(lead);
         seats.clear();
@@ -138,8 +153,8 @@ final class SchoolCircle {
     }
     private void report(String note){guest.sendOverlayMessage(Component.literal(note).withColor(0xffdf82));}
     private boolean valid(ServerLevel level,long now){
-        return lead.circle==this && lead.level()==level && !lead.isRemoved() && lead.isAlive()
-            && guest.isAlive() && !guest.isRemoved() && guest.level()==level && !guest.isSpectator()
+        return lead.circle==this && lead.level()==level && !lead.isRemoved() && Knock.peaceful(lead)
+            && Knock.peaceful(guest) && !guest.isRemoved() && guest.level()==level && Knock.free(guest,lead)
             && guest.distanceToSqr(lead)<=144 && day==Friendship.day(lead)
             && now-invitation<FolkTalk.TIMEOUT+480 && (called<0 || now-called<450);
     }
@@ -154,10 +169,15 @@ final class SchoolCircle {
                 close();
                 return false;
             }
+            if(now+32>=lease){
+                if(!Knock.reserve(guest,lead,100)){close();return false;}
+                lease=now+100;
+            }
             for(int i=seats.size()-1;i>0;i--){
                 var s=seats.get(i);
-                if(s.member.circle!=this || s.member.level()!=level || !s.member.isAlive() || s.member.isRemoved()
-                    || s.member.isPassenger() || s.member.isSleeping() || (start>=0 || now-called>=143) && !s.ready()){
+                if(s.member.circle!=this || s.member.level()!=level || !Knock.peaceful(s.member) || s.member.isRemoved()
+                    || (start>=0 || now-called>=143) && (!s.ready() || !s.member.hasLineOfSight(lead)
+                        || !lead.hasLineOfSight(s.member))){
                     release(s.member);
                     seats.remove(i);
                 }
@@ -170,8 +190,15 @@ final class SchoolCircle {
             if(start<0 && now-called>=28 && seats.stream().allMatch(Place::ready)){
                 start=now;
                 wasDown=guest.isShiftKeyDown();
-                for(var s:seats)s.member.quiet();
-                lead.tell(Component.literal(drills?"Watch the back foot.":"Pass the bowls this way."),now+48);
+                story=new SchoolCompany(lead,guest,seats.stream().skip(1).map(s->s.member).toList(),drills);
+                for(var s:seats){
+                    s.member.quiet();
+                    if(drills && s.member.rank().sword()){
+                        int delay=18+s.order*2;
+                        s.finish=delay+s.member.classStart(now+delay);
+                        s.bearing=facing(s);
+                    }
+                }
             }
             if(start>=0 && conduct(level,now))return false;
         }
@@ -196,39 +223,61 @@ final class SchoolCircle {
         m.getNavigation().stop();
         int time=elapsed(now);
         int beat=time-s.order*2;
-        Vec3 goal=m==lead?guest.position():lead.position();
-        // Turn outwards into free space for the cut, then face the
-        // instructor once more before bowing together.
-        if(m!=lead && drills && beat>=18 && time<BELL)
-            goal=m.position().scale(2).subtract(lead.position());
-        double dx=goal.x-m.getX(),dz=goal.z-m.getZ();
-        float yaw=(float)toDegrees(atan2(-dx,dz));
-        m.face(Mth.rotLerp(.25F,m.getYRot(),yaw));
+        var voice=story==null?null:story.focus(m,now);
+        Vec3 goal=voice!=null?voice.position():m==lead?guest.position():lead.position();
+        float yaw=(float)toDegrees(atan2(m.getX()-goal.x,goal.z-m.getZ()));
+        boolean practice=drills && s.finish>0 && time<s.finish;
+        if(practice && beat>=4)yaw=s.bearing;
+        m.face(Mth.rotLerp(.28F,m.getYRot(),yaw));
         if(start<0 || beat<0)m.attend(WAIT);
         else if(beat<18 || time>=BELL && time<BELL+31)m.attend(BOW);
         else if(time>=BELL)m.attend(LISTEN);
-        else if(drills){
-            if(!m.rank().sword())m.attend(beat%34<15?SPEAK:WATCH);
-            else m.attend(DRILL);
-        }else{
-            m.attend(beat<37?SERVE:beat<104?EAT:beat<134?(s.order%2==0?SOCIAL:LISTEN):
-                beat<168?(s.order%2==0?LISTEN:SOCIAL):WAIT);
-            if(beat==47 || beat==87)m.playSound(SoundEvents.GENERIC_EAT.value(),.16F,1.16F);
+        else if(practice)m.attend(DRILL);
+        else if(story.speaking(m,now) && (drills || time>=60))m.attend(SOCIAL);
+        else if(drills)m.attend(voice==null?WATCH:LISTEN);
+        else{
+            int lift=m==lead?32:32+(m.seat()*7+s.order*3)%16;
+            if(beat<lift)m.attend(m==lead || s.order==1?SERVE:LISTEN);
+            else if(beat<109+s.order*3){
+                m.attend(EAT);
+                if(beat==lift+1)m.playSound(house("cups",SoundEvents.WOOD_HIT),.16F,.94F+.07F*(s.order%3));
+                if(beat==lift+21)m.playSound(SoundEvents.GENERIC_EAT.value(),.12F,.91F+.04F*(m.seat()%6));
+            }else m.attend(voice==null?WAIT:LISTEN);
         }
+    }
+
+    /** No pursuit during an exercise. Pick an open lane once, turn into
+     * it while opening the stance, then hold it until the recovery. */
+    private float facing(Place seat){
+        var self=seat.member;
+        float aim=self.getYRot();
+        double score=Double.NEGATIVE_INFINITY;
+        for(int k=0;k<16;k++){
+            double angle=k*PI/8;
+            double dx=-sin(angle),dz=cos(angle);
+            var end=self.position().add(dx*2.55,1.3,dz*2.55);
+            var level=self.level();
+            var block=BlockPos.containing(end);
+            if(!level.hasChunkAt(block) || !level.getBlockState(block).getCollisionShape(level,block).isEmpty())continue;
+            double room=end.distanceToSqr(guest.position().add(0,1.3,0))*.82;
+            for(var neighbour:seats)if(neighbour!=seat)
+                room=min(room,end.distanceToSqr(neighbour.member.position().add(0,1.3,0)));
+            if(self!=lead){
+                var out=self.position().subtract(lead.position()).normalize();
+                room+=8*(dx*out.x+dz*out.z);
+            }
+            if(room>score){score=room;aim=(float)toDegrees(angle);}
+        }
+        return aim;
     }
 
     static boolean salute(int beat,boolean down,boolean prior){return beat>=BELL && beat<BELL+31 && down && !prior;}
     private boolean conduct(ServerLevel level,long now){
         int beat=elapsed(now);
         if(beat==BELL-48)report("Tap Sneak at the bell to bow with the class.");
-        if(beat==96 || beat==132){
-            var speaker=seats.get(beat==96?1:0).member;
-            var line=beat==96?(drills?"Slowly, the turn again?":"Who left me the last one?"):
-                (drills?"With me this time.":"I did. I remember your first day.");
-            speaker.tell(Component.literal(line),now+36);
-        }
+        story.tick(now,beat);
         if(beat==BELL){
-            lead.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(),.85F,1.42F);
+            lead.playSound(house("toll",SoundEvents.BELL_BLOCK),.76F,.94F+(lead.school()%5)*.028F);
             report("Bow together!");
             for(var s:seats){
                 var m=s.member;
@@ -240,7 +289,7 @@ final class SchoolCircle {
             bowed=true;
             var pupil=seats.get(1).member;
             pupil.tell(Component.literal(drills?"Just like that.":"To the hands that made it."),now+46);
-            pupil.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(),.66F,1.81F);
+            pupil.playSound(house("cloth",SoundEvents.WOOL_STEP),.26F,1.05F);
         }
         wasDown=down;
         if(beat<END)return false;
@@ -252,6 +301,7 @@ final class SchoolCircle {
                 var m=s.member;
                 if(drills)m.life().improve(bowed?125:75,now);
                 else m.life().feed(bowed?12:8,now);
+                story.remember(m);
                 m.life().brighten(now);
                 m.updateFitness();
                 if(lead!=m){

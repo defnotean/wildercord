@@ -2,6 +2,7 @@ package dev.wildercord.content;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Utterance;
 import dev.wildercord.folk.RoadHand;
 import java.util.Comparator;
 import java.util.List;
@@ -62,6 +63,7 @@ public final class SacredPigQuest {
         ServerEntityEvents.ENTITY_LOAD.register((e,level)->{
             if(e instanceof Villager priest && e.entityTags().contains(PRIEST_TAG)){
                 priest.setAttached(COSTUME,PRIEST);
+                WORK.put(priest,List.of());
                 var pen=anchor(priest);
                 if(!pen.isEmpty()){
                     var stops=new java.util.ArrayList<BlockPos>();
@@ -75,12 +77,22 @@ public final class SacredPigQuest {
                 patient.setAttached(COSTUME,Buttercup.read(e.entityTags()).ordinal());
             }
         });
-        ServerEntityEvents.ENTITY_UNLOAD.register((e,level)->{if(e instanceof Villager v)WORK.remove(v);});
+        ServerEntityEvents.ENTITY_UNLOAD.register((e,level)->{
+            if(e instanceof Villager v && WORK.remove(v)!=null)Utterance.stop(v);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server->{
-            if(server.getTickCount()%20!=0 || WORK.isEmpty())return;
+            if(WORK.isEmpty())return;
             WORK.forEach((keeper,stops)->{
-                if(keeper.isRemoved() || !keeper.isAlive() || keeper.isSleeping()
-                        || !(keeper.level() instanceof ServerLevel level) || level.getServer()!=server)return;
+                if(!(keeper.level() instanceof ServerLevel level) || level.getServer()!=server)return;
+                Utterance.tick(keeper);
+                if(server.getTickCount()%20!=0 || keeper.isRemoved() || !keeper.isAlive()
+                        || keeper.isSleeping() || stops.isEmpty() || keeper.hurtTime>0)return;
+                if(Utterance.speaking(keeper) || level.players().stream().anyMatch(p->
+                        p.isAlive() && p.distanceToSqr(keeper)<=36 && FolkTalk.listening(p,keeper) && FolkTalk.inConversation(p))){
+                    keeper.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+                    keeper.getNavigation().stop();
+                    return;
+                }
                 // Stay on the pen side of the fence during treatment.
                 // When well, visit the garden, the gate and the trough.
                 long clock=level.getGameTime();
@@ -93,6 +105,14 @@ public final class SacredPigQuest {
                     keeper.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
                     keeper.getNavigation().stop();
                     keeper.getLookControl().setLookAt(stops.getFirst().getX()+.5,stops.getFirst().getY()+.5,stops.getFirst().getZ()+.5);
+                    // A quiet word to the sick animal is the only public line.
+                    // Space it over several bedside rounds and never call across the garden.
+                    if(Math.floorMod(clock/20+keeper.getUUID().hashCode(),181)==0){
+                        var pig=patient(keeper);
+                        if(pig!=null && pig.distanceToSqr(keeper)<=25 && keeper.hasLineOfSight(pig)
+                                && stage(keeper,pig)!=Buttercup.WELL)
+                            Utterance.begin(keeper,pig,null,"pella/together",Utterance.QUIET);
+                    }
                 }
             });
         });

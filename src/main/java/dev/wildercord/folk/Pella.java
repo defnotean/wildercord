@@ -13,12 +13,13 @@ import static dev.wildercord.content.SacredPigQuest.*;
 /** Sister Pella keeps the old rite, but makes its cost and its
  * alternative explicit. Every treatment refers to the displayed step. */
 record Pella(Villager keeper) implements FolkTalk.Speaker {
-    private static final int HOME=0, STORY=1, OLD=2, RETURN=3, REMEMBER=4, RECEIVE=5;
+    private static final int HOME=0, STORY=1, OLD=2, RETURN=3, REMEMBER=4, RECEIVE=5, RECIPE=6, DECLINE=7;
     private static final int ACCEPT=100;
     @Override public String key(){return "pen."+keeper.getUUID();}
     @Override public Component place(){return text("place");}
     @Override public void listen(ServerPlayer p,boolean first,boolean done){
-        if(!done){
+        if(done)Utterance.privateLine(keeper,p,null);
+        else{
             LocalFolk.greet(keeper,first);
             keeper.getLookControl().setLookAt(p,25,25);
         }
@@ -31,6 +32,36 @@ record Pella(Villager keeper) implements FolkTalk.Speaker {
     }
 
     @Override public Page page(ServerPlayer p,int n,VisitorBook book){
+        Page reply=answer(p,n,book);
+        String key=reply.words().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents line
+            ?line.getKey():"";
+        String recording=recording(key);
+        Utterance.privateLine(keeper,p,recording.isEmpty()?null:"pella/"+recording);
+        return reply;
+    }
+
+    static String recording(String key){
+        String prefix="message.wildercord.sacred_pig.";
+        if(!key.startsWith(prefix))return "";
+        return switch(key.substring(prefix.length())){
+            case "cold","awake","standing" -> key.substring(prefix.length());
+            case "recipe" -> "meal";
+            case "progress.cold" -> "stir";
+            case "progress.awake" -> "taste";
+            case "healed" -> "well";
+            case "story" -> "brother";
+            case "bell" -> "door";
+            case "done" -> "return";
+            case "work" -> "work";
+            case "waiting" -> "wait";
+            case "line2" -> "vow";
+            case "declined" -> "safe";
+            case "absent" -> "gone";
+            default -> "";
+        };
+    }
+
+    private Page answer(ServerPlayer p,int n,VisitorBook book){
         var pig=patient(keeper);
         var step=stage(keeper,pig);
         if(n==STORY)return new Page(text("story"),1,ask("bell",REMEMBER),back());
@@ -42,10 +73,13 @@ record Pella(Villager keeper) implements FolkTalk.Speaker {
             return new Page(text("done"),0,ask("today",RETURN),ask("story",STORY));
         }
         if(pig==null)return new Page(text("absent"),0,ask("story",STORY));
+        if(n==RECIPE && step==Buttercup.COLD)return new Page(text("recipe"),0,ask(step.key,step.offer()),back());
+        if(n==DECLINE)return new Page(text("declined").append(" ").append(text(step.key)),0,
+            ask(step.key,step.offer()),back());
         if(n==OLD){
             return new Page(text("line2").append(" ").append(text("line3").withStyle(ChatFormatting.RED))
                     .append(" ").append(text("safe")),0,
-                back(),new Choice(text("ask.vow").withStyle(ChatFormatting.RED),ACCEPT+step.offer()));
+                ask("gentle",DECLINE),new Choice(text("ask.vow").withStyle(ChatFormatting.RED),ACCEPT+step.offer()));
         }
         if(n>=ACCEPT){
             if(!vow(p,keeper,n-ACCEPT))return new Page(text("cancel"),0,back());
@@ -60,7 +94,9 @@ record Pella(Villager keeper) implements FolkTalk.Speaker {
                 ask(step.next().key,step.next().offer()),back());
         }
         var line=text(step.key);
-        if(book.find(key())>=2)line=text("count").append(" ").append(line);
+        if(book.find(key())>=2)line.append(" ").append(text("count"));
+        if(step==Buttercup.COLD)return new Page(line,0,ask(step.key,step.offer()),ask("story",STORY),
+            ask("old",OLD),ask("recipe",RECIPE));
         return new Page(line,0,ask(step.key,step.offer()),ask("story",STORY),ask("old",OLD));
     }
 }

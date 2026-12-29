@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -73,8 +72,11 @@ public final class MossbackTortoiseRenderer extends WildlifeRenderer<MossbackTor
 
 	/** The garden: each plant set on the crown, rooted, turned and sized as it grows there. */
 	private static final class GardenLayer extends RenderLayer<WildlifeRenderState, MossbackTortoiseModel> {
-		GardenLayer(RenderLayerParent<WildlifeRenderState, MossbackTortoiseModel> parent) {
+		private final MossbackTortoiseRenderer animal;
+
+		GardenLayer(MossbackTortoiseRenderer parent) {
 			super(parent);
+			animal = parent;
 		}
 
 		@Override
@@ -83,11 +85,13 @@ public final class MossbackTortoiseRenderer extends WildlifeRenderer<MossbackTor
 				return;
 			}
 			List<Plant> plants = GARDENS.get(Garden.byId(state.variant));
+			boolean sculpted = animal.sculpted(state);
 			int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
 			for (int i = 0; i < plants.size(); i++) {
 				Plant plant = plants.get(i);
 				poseStack.pushPose();
-				getParentModel().toCrown(poseStack);
+				if (sculpted) WildMotion.crown(poseStack, state);
+				else getParentModel().toCrown(poseStack);
 				poseStack.translate(plant.x() / 16F, 0, plant.z() / 16F);
 				// Upright again (the model is drawn upside down), sized, and rooted at its base.
 				poseStack.scale(-plant.size(), -plant.size(), plant.size());

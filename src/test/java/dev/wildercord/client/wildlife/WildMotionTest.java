@@ -121,4 +121,57 @@ class WildMotionTest {
             assertEquals(1,frame.last().pose().m11(),1e-4);
         }
     }
+
+    @Test void livingBlockGardensFollowWalkingAndRetractingShell() {
+        var state=new WildlifeRenderState();
+        for(int k=0;k<=16;k++) {
+            state.hide=k/16F;
+            state.walkAnimationPos=k*.78F;
+            state.walkAnimationSpeed=.74F;
+            state.ageInTicks=k*11.7F;
+            var pose=new WildMotion(WildFigure.Subject.MOSS,state);
+            var plant=new PoseStack();
+            WildMotion.crown(plant,state);
+            var shell=new PoseStack();
+            WildFigure.frame(shell);
+            shell.translate(0,11,0);
+            assertTrue(pose.test("shell",shell));
+            shell.translate(0,6.03,0);
+            for(int i=0;i<3;i++){
+                assertEquals(shell.last().pose().get(3,i),plant.last().pose().get(3,i),1e-6);
+            }
+            if(k==12) {
+                var fore=new PoseStack();
+                pose.test("fore_left",fore);
+                assertTrue(fore.last().pose().m30()<0);
+                assertTrue(fore.last().pose().m32()>0);
+            }
+            if(k==16) {
+                assertFalse(pose.test("neck",new PoseStack()));
+                assertFalse(pose.test("fore_right",new PoseStack()));
+            }
+        }
+        state.isBaby=true;
+        var young=new WildMotion(WildFigure.Subject.MOSS,state);
+        assertFalse(young.test("moss",new PoseStack()));
+    }
+
+    @Test void leadingWingKeepsClearOfTheHindWingAsTheBeatReverses() {
+        var point=new org.joml.Vector3f();
+        var state=new WildlifeRenderState();
+        for(int i=0;i<80;i++) {
+            state.flapPhase=(float)(i*.025*PI);
+            state.flapStrength=1;
+            var moth=new WildMotion(WildFigure.Subject.MOTH,state);
+            var fore=new PoseStack();
+            var hind=new PoseStack();
+            fore.translate(.64,4.41,-.74);
+            hind.translate(.64,4.23,.69);
+            moth.test("fore_left",fore);
+            moth.test("hind_left",hind);
+            float leading=fore.last().pose().transformPosition(3.36F,.33F,3.04F,point).y;
+            float trailing=hind.last().pose().transformPosition(3.36F,-.44F,1.61F,point).y;
+            assertTrue(leading>trailing+.22F,"phase "+state.flapPhase);
+        }
+    }
 }

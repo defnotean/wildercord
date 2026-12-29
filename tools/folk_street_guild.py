@@ -78,6 +78,57 @@ def shawl(p,f,ink,edge,dy=0):
         strip(a,edge,(x,y-.723,-d*.576-.72),(s*.139,21.251+dy,-d*.511-1.765),.337,.363)
 
 
+def planted_grip(p,f,s,y,z,strap):
+    # Bind the fingers to the staff or haft. They stay wrapped around
+    # the same cylinder as it rocks in the forearm on each step.
+    x=s*f.shoulder
+    wrist='right' if s>0 else 'left'
+    palm='gear' if strap else 'skin'
+    edge='links' if strap else 'skin'
+    a=p.grip[s].joint('wrapped_'+wrist,x,y,z)
+    r=f.palm
+    bevel(a,palm,x+s*.35*r,y+.29*r,z+.41*r,2.041*r,2.364*r,1.567*r,.277)
+    for n in range(4):
+        off=(n-1.5)*r*.542
+        reach=.126*r*abs(n-1.76)
+        end=x-s*(.707*r-reach)
+        bevel(a,palm,x+s*.919*r,y+off+.284*r,z-.332*r,.672*r,.629*r,1.112*r,.177,
+              rz=s*(n-1)*3)
+        strip(a,edge,(x+s*.986*r,y+off+.26*r,z-.486*r),
+              (end,y+off+.399*r,z-.583*r+reach*.371),.521*r,.682*r,
+              end=(.437*r,.491*r),lap=.149*r)
+    strip(a,palm,(x-s*.901*r,y+.112*r,z+.818*r),
+          (x-s*.862*r,y+.991*r,z-.112*r),.761*r,.721*r)
+    bevel(a,edge,x-s*.567*r,y+1.345*r,z-.313*r,.951*r,.634*r,.771*r,.28,rz=s*23)
+
+
+def steady(b,x,y,z,r,wide):
+    # The hand comes under the spine or mortar, then the fingers turn
+    # up its outer edge. Draw the second joints in the moving prop frame.
+    a=b.joint('cradle',x,y,z)
+    offset=1.107 if wide else .93
+    bevel(a,'skin',x+offset*r,y-.318*r,z+1.214*r,2.742*r,1.169*r,2.976*r,.25,ry=-21)
+    for i in range(4):
+        q=x+(.601*i-.863)*r
+        h=(.836,1.173,1.046,.781)[i]*r
+        strip(a,'skin',(q+.719*r,y-.374*r,z+.458*r),
+              (q,y-.163*r,z-.113*r),.583*r,.732*r)
+        strip(a,'skin',(q,y-.179*r,z-.111*r),
+              (q-.244*r,y+h,z-.146*r),.589*r,.612*r,end=(.454*r,.485*r))
+    strip(a,'skin',(x+1.976*r,y-.232*r,z+1.252*r),
+          (x+2.337*r,y+1.017*r,z+.557*r),.729*r,.879*r,end=(.632*r,.684*r))
+
+
+def pinch(p,f,z):
+    x=-f.shoulder
+    a=p.grip[-1].joint('pinch',x,Y,z)
+    bevel(a,'skin',x-.265,Y-.026,z+.496,1.59,1.693,1.361,.226,rz=-8)
+    for n in range(3):
+        bevel(a,'skin',x-.327+n*.12,Y+.711-.602*n,z-.416,
+              1.133-.119*n,.642-.058*n,.794-.078*n,.226,rz=18)
+    strip(a,'skin',(x+.634,Y-.476,z+.561),(x+.418,Y+.833,z-.106),.587,.636)
+
+
 def register(p,f):
     x=f.shoulder
     crest=badge(p)
@@ -85,28 +136,40 @@ def register(p,f):
     # Open book. Paired vellum blocks, three tipped leaves, two scored
     # boards and a ribbon meet at the spine rather than forming a slab.
     for s in S:
-        v=-s*19
+        v=-s*24
         hinge=(x,Y+.063,-1.798)
         def board(ink,dx,dy,z,w,h,d,face=None):
             bevel(a,ink,x+s*dx,Y+dy,z,w,h,d,.135,pivot=hinge,
                   ry=v,rz=7*s,north=face)
-        board(F,2.461,2.24,-1.821,4.928,5.347,.451)
-        board(U,2.37,2.332,-1.23,4.672,4.919,.773)
-        board(A,2.411,2.312,-.727,4.857,5.131,.194)
+        board(F,2.786,2.476,-1.821,5.574,5.874,.451)
+        board(U,2.686,2.556,-1.23,5.247,5.391,.773)
+        board(U,2.707,2.527,-.727,5.327,5.547,.194)
         for k in range(3):
-            board('cream',2.348,4.511+.117*k,-.671+.164*k,4.457,.294,.42)
-        board(G,4.497,4.48,-2.059,.673,.787,.181)
-        board(G,4.508,.01,-2.061,.641,.697,.181)
-        board(G,2.387,2.32,-2.071,2.727,2.592,.226)
-        board(F,2.392,2.373,-2.193,2.377,2.262,.158,crest)
-    bevel(a,D,x,Y+2.197,-1.724,.789,5.489,1.463,.222)
+            board('cream',2.671,5.038+.117*k,-.671+.164*k,5.011,.294,.42)
+        board(G,5.253,4.738,-2.059,.673,.787,.181)
+        board(G,5.132,.01,-2.061,.641,.697,.181)
+        board(G,2.553,2.394,-2.071,2.732,2.656,.226)
+        board(F,2.557,2.418,-2.193,2.503,2.423,.158,crest)
+    bevel(a,D,x,Y+2.459,-1.724,.789,5.927,1.463,.222)
     for k in range(3):bevel(a,G,x,Y+.36+k*1.834,-1.741,.942,.28,1.591,.19)
     strip(a,'berryred',(x+.491,Y+1.172,-1.421),(x+.426,Y-1.266,-.958),.424,.163)
+    steady(a,x,Y-.387,-2.361,f.palm,False)
     quill(p.grip[-1],-x,Y,-1.161)
+    pinch(p,f,-1.16)
     shawl(p,f,A,G,.171)
     a=p.trim
-    panel(a,G,(0,19.128,-4.166,1.174),(0,22.718,-4.198,3.281),d=.627)
-    panel(a,A,(0,19.417,-4.567,1.102),(0,22.451,-4.579,2.846),d=.238,face=crest)
+    # Pale, turned-out collar over the linen and a raised shield clasp.
+    for s in S:
+        strip(a,U,(s*.249,21.825,-3.617),(s*1.876,25.318,-1.147),
+              1.268,.741,end=(.864,.712))
+        strip(a,G,(s*1.429,21.495,-4.115),(s*5.382,20.413,-3.914),
+              .369,.431)
+        panel(a,U,(s*.764,17.638,-2.912,1.011),(s*.56,20.739,-3.128,.823),
+              d=.624,fall=s*.241)
+    panel(a,G,(0,19.461,-4.265,1.784),(0,22.857,-4.298,3.471),d=.799)
+    panel(a,A,(0,19.847,-4.757,1.543),(0,22.513,-4.737,2.982),d=.298,face=crest)
+    strip(a,G,(-.883,19.525,-4.484),(0,19.071,-4.493),.419,.351)
+    strip(a,G,(.883,19.525,-4.484),(0,19.071,-4.493),.419,.351)
     for s in S:
         strip(a,G,(s*1.248,22.397,-4.294),(s*3.217,24.139,-2.269),.271,.354)
         strip(a,D,(s*.697,16.281,-2.584),(s*5.494,12.218,-2.636),.771,.531)
@@ -114,9 +177,13 @@ def register(p,f):
     low=4.487 if f.girl else 7.811
     skirt(p,f,F,low,16.467 if f.girl else 13.073,9.95,folds=11)
     a=p.skirt
-    panel(a,U,(0,low+1.292,-5.213,7.21),(0,16.611,-2.647,4.821),d=.694)
-    panel(a,A,(0,low+2.489,-5.571,6.743),(0,16.483,-2.977,4.47),d=.648)
-    panel(a,A,(0,low+2.713,-5.97,6.494),(0,low+4.237,-5.579,6.14),d=.161,face=border(p))
+    # Cream lining projects beyond the overlaid tabard on three sides.
+    panel(a,U,(-.371,low+1.278,-5.471,8.093),(0,16.176,-2.74,4.912),d=.689,fall=.038)
+    panel(a,A,(-.356,low+2.893,-5.572,6.114),(0,16.036,-3.139,3.882),d=.668,fall=.027)
+    panel(a,A,(-.365,low+3.079,-5.995,5.946),(-.314,low+4.596,-5.653,5.554),d=.171,face=border(p))
+    for k in range(3):
+        strip(a,L,(-2.37+k*1.517,15.756,-3.343),(-.973+1.249*k,13.986,-3.891),.644,.453)
+        bevel(a,G,-1.747+k*1.477,14.914,-3.731,.462,.461,.247,.19,rz=31)
     for s in S:pouch(p.pack,s*6.276,11.631,-1.683,3.312,4.232,2.586,roll=s*8)
     phial(p.pack,4.941,11.726,-4.467,'frost',.982)
     strip(p.pack,B,(4.827,13.469,-3.611),(4.119,15.776,-2.571),.432,.422)
@@ -128,10 +195,10 @@ def register(p,f):
     b=p.head.joint('ribbon',3.922,28.616,3.836)
     bevel(b,A,4.267,28.628,3.881,2.123,2.11,2.311,.227)
     for s in S:
-        strip(b,A,(4.166,28.597,3.565),(7.127,28.392+s*1.379,3.22),1.632,1.816,
+        strip(b,A,(4.166,28.597,3.565),(7.887,28.392+s*1.379,2.834),1.632,1.816,
               end=(2.741,2.413))
-        strip(b,A,(4.871,28.821,3.682),(6.437+1.374*s,24.893+s*.714,3.846),1.418,1.17)
-        bevel(b,G,6.421+s*1.361,24.929+s*.71,3.856,1.572,.558,1.261,.164,rz=s*11)
+        strip(b,A,(4.871,28.821,3.682),(6.941+1.374*s,24.693+s*.714,3.447),1.418,1.17)
+        bevel(b,G,6.928+s*1.361,24.742+s*.71,3.476,1.572,.558,1.261,.164,rz=s*11)
     p.motion.append(('ribbon',(5.3,3.14,4.76),.36))
 
 
@@ -184,27 +251,66 @@ def keeper(p,f):
     for s in S:
         strip(p.trim,'berryred',(-2.241,14.043,-5.693),
               (-2.241+.342*s,11.681+.376*s,-5.992),.417,.347)
+    # A notched pennon hangs from the outer mantle just behind the
+    # key-hand. The two tails part at the crest, clear of the heel.
+    pennon=a.joint('guild_pennon',10.231,21.663,-1.252)
+    mark=chart(p,'gateflower',[
+        '    22    ',
+        ' 1  13  1 ',
+        '  1  2 1  ',
+        '2  2  2  1',
+        '221 22 122',
+        '1  2  2  2',
+        '  1  2 1  ',
+        ' 1  31  1 ',
+        '    22    '])
+    panel(pennon,G,(12.112,12.817,-3.163,5.333),(9.796,21.998,-.681,4.621),d=.457,fall=-.298)
+    panel(pennon,F,(12.131,13.349,-3.492,4.663),(9.779,21.648,-.89,3.962),d=.312,fall=-.284)
+    panel(pennon,F,(11.772,14.383,-3.31,3.243),(10.867,17.812,-2.415,3.077),d=.311,face=mark)
+    for s in S:
+        panel(pennon,G,(12.042+s*2.315,10.117-s*.311,-3.843,.627),
+              (11.954+s*1.239,13.513,-3.222,2.561),d=.451,fall=.429*s)
+        panel(pennon,F,(12.073+s*2.028,11.089-s*.31,-3.923,.316),
+              (11.947+s*1.045,13.844,-3.408,2.179),d=.271)
+    p.motion.append(('guild_pennon',(5.271,3.841,3.127),.117))
     a=p.grip[1]
-    bevel(a,D,x,Y-2.518,-1.077,1.08,30.704,1.164,.252)
-    for dy,h in ((-17.887,1.412),(-10.736,.768),(3.877,.772),(11.433,1.311)):
-        bevel(a,G,x,Y+dy,-1.077,1.656,h,1.621,.202)
+    planted_grip(p,f,1,Y,-1.077,False)
+    bevel(a,L,x,Y-3.736,-1.077,1.13,28.268,1.182,.252)
+    strip(a,'marigold',(x+.231,Y-17.711,-1.672),(x+.231,Y+9.737,-1.668),.157,.139)
+    for dy,h in ((-17.887,1.412),(-10.736,.768),(3.877,.772),(9.463,1.311)):
+        bevel(a,G,x,Y+dy,-1.077,1.756,h,1.711,.202)
+        bevel(a,'marigold',x,Y+dy+h*.316,-1.088,1.848,.181,1.816,.202)
     # The key bow is open in the centre. Short teeth engage the lower shaft.
     path=[(-1.503,11.734),(-3.231,13.341),(-3.231,15.211),(-1.397,15.641),
           (-1.397,17.314),(1.397,17.314),(1.397,15.641),(3.231,15.211),
           (3.231,13.341),(1.503,11.734),(-1.503,11.734)]
-    a.path(G,[(x+q,Y+d,-1.044) for q,d in path],1.081,1.954,.361)
-    a.box(G,x,Y+12.711,-1.062,.927,2.431,1.298)
-    a.box(G,x,Y+13.879,-1.062,2.306,.78,1.164)
+    a.path(G,[(x+q,Y+d-2.428,-1.044) for q,d in path],1.121,1.891,.324)
+    a.box(G,x,Y+10.391,-1.062,.972,2.141,1.298)
+    a.box(G,x,Y+11.117,-1.062,1.597,.716,1.217)
+    for s in S:
+        bevel(a,'marigold',x+s*.647,Y+11.193,-1.293,.477,.439,1.081,.196,rz=s*26)
     a.path(G,[(x,Y-12.489,-1.072),(x+3.127,Y-12.489,-1.072),
               (x+3.127,Y-14.697,-1.072),(x+1.327,Y-14.697,-1.072)],1.134,1.494,.38)
-    scroll(p.grip[-1],-x,Y,-1.286,1.248,23)
+    if not f.first:
+        scroll(p.grip[-1],-x,Y,-1.286,1.248,23)
+    else:
+        # The seal roll sits on the belt when the key-bearer is at rest.
+        pouch(p.pack,-8.048,11.786,-4.687,3.468,4.876,2.913,roll=9)
+        bevel(p.trim,L,3.876,14.99,-4.113,2.493,2.923,.917,.189,rz=-7)
+        for n in range(3):
+            bevel(p.trim,G,3.587+n*.213,14.213-n*.941,-4.666,1.492,.49,.477,.221,rz=15)
 
 
 def forge(p,f):
     # Diagonal leather fastening, burnished buckles, a scorched breast,
     # ash, long tongs and the hand towel tucked into the right hip.
     a=p.body
+    # A flattering opening high over the apron and a lower leather
+    # strap with a cast buckle. Leave the forearm burn visible.
+    panel(a,'skin',(.097,20.488,-4.391,2.618),(.043,24.873,-2.819,4.867),
+          d=1.152,face='shell_light')
     for s in S:
+        strip(a,U,(s*1.079,20.691,-4.676),(s*2.559,24.743,-3.166),.791,.851)
         strip(a,F,(s*4.171,18.491,-4.114),(s*4.671,24.891,-2.391),1.557,1.265)
         strip(a,F,(s*4.653,24.859,-2.361),(s*4.785,24.857,2.936),1.539,1.167)
         strip(a,F,(s*4.771,24.826,2.891),(s*4.044,16.064,4.227),1.468,1.028)
@@ -213,7 +319,16 @@ def forge(p,f):
     strip(a,B,(-2.691,16.513,-4.796),(3.398,21.797,-4.184),1.552,.689)
     bevel(a,G,-.028,18.894,-4.929,2.097,2.19,.529,.158,rz=41)
     bevel(a,F,-.028,18.894,-5.265,1.212,1.311,.263,.134,rz=41)
-    belt(p,f,F,B,0,1.914)
+    belt(p,f,F,B,0,1.996,angle=-4,plain=True)
+    # The wire tongs hang at the right and the buckle closes on the
+    # other side. Avoid a vertical line of identical square clasps.
+    for s in S:
+        bevel(a,G,-2.551,16.348+s*.963,-4.618,3.307,.438,.688,.167,rz=5)
+        bevel(a,G,-2.551+s*1.428,16.348+s*.134,-4.611,.537,2.12,.687,.167,rz=5)
+    bevel(a,F,-2.548,16.357,-4.477,2.519,1.77,.506,.162,rz=5)
+    bevel(a,G,-3.418,16.245,-4.992,1.643,.367,.447,.161,rz=5)
+    for n in range(4):
+        bevel(a,'gear',n*1.46+.084,16.327+n*.093,-4.608,.441,.364,.359,.131)
     a=p.skirt
     skirt(p,f,F,4.979,17.537,10.691,folds=8)
     a=p.trim.joint('work_apron',0,16.127,-4.192)
@@ -224,7 +339,8 @@ def forge(p,f):
         y=5.837+1.139*(n//6)+.471*cos(3*n)
         z=-6.423+(y-5.321)*.131
         a.box('breadcloth' if n%3 else 'lock',x,y,z,.611+.124*(n%4),.736,.196,rz=19*n)
-    a.hoop('links',2.173,13.211,-5.729,1.389,.484,.762,9)
+    a.hoop('gear',2.173,13.211,-5.883,1.514,.693,.762,10)
+    a.hoop('links',2.173,13.21,-6.268,1.416,.378,.244,10)
     for s in S:
         strip(a,'iron',(2.164,12.129,-5.643),(2.177+s*.792,6.177,-6.471),.536,.669)
     bevel(a,'silver',2.164,11.735,-6.079,.724,.727,.273,.159)
@@ -235,6 +351,12 @@ def forge(p,f):
         a.box('plum',4.39+k*.747,7.692+.323*k,-6.179+.339*k,1.271,.427,.247,rz=-18)
     x=f.shoulder
     b=p.grip[1]
+    planted_grip(p,f,1,Y,-1.317,True)
+    # Twin crosses of soot follow the outside of the hammer forearm.
+    for s in S:
+        for n,(h,d,r) in enumerate(((17.612,.489,.672),(17.118,-.161,1.03),
+                                     (17.441,-.871,.653),(17.896,-.209,.617))):
+            bevel(p.fore[s],B if n%2 else L,s*1.496+s*x,h,d,.816,r,r*.972,.227,rz=13*s)
     bevel(b,B,x,Y+2.714,-1.317,1.274,14.848,1.227,.198)
     bevel(b,D,x,Y-3.497,-1.307,1.673,1.191,1.648,.191)
     bevel(b,'mallet',x,Y+8.437,-1.237,5.573,4.239,7.64,.209)
@@ -243,6 +365,8 @@ def forge(p,f):
         bevel(b,'links',x,Y+8.438,-1.298+s*4.026,5.361,4.141,.457,.186)
         b.box('marigold',x+s*2.064,Y+10.611,-1.472,.341,.263,2.697)
         b.box('marigold',x+s*2.814,Y+9.65,-2.824,.137,.534,1.133,rx=s*16)
+        bevel(b,'marigold',x+s*1.841,Y+10.539,-3.697,.483,.392,.991,.178,ry=s*26)
+        bevel(b,'gear',x+s*1.136,Y+10.547,1.326,1.046,.317,.534,.133,ry=-s*11)
     b.box('marigold',x,Y+10.621,-2.194,1.727,.287,.747,ry=29)
 
 
@@ -261,8 +385,18 @@ def wisteria(b,x,y,z,n,scale=1):
 def herbalist(p,f):
     shawl(p,f,A,'shamrock')
     for s in S:
-        bevel(p.arms[s],F,s*f.shoulder,22.641,.112,4.472,3.532,4.984,.201,rz=s*24)
-        bevel(p.arms[s],A,s*f.shoulder,21.203,.071,4.879,.531,5.108,.171,rz=s*24)
+        x=s*f.shoulder
+        # Flared cap over a gathered linen sleeve.
+        bands(p.arms[s],F,R(20.948,4.979,5.184,.981,x,.044,s*.203),
+              R(22.38,4.231,4.727,.937,x-s*.257,.139,s*.21),
+              R(24.367,3.341,3.988,.779,x-s*.871,.188,s*.331))
+        cut(p.arms[s],A,R(20.884,5.202,5.311,1.039,x,.013,s*.203),
+            R(21.415,5.041,5.267,1.049,x,.043,s*.203))
+        for k in range(3):
+            bevel(p.arms[s],'shamrock',x+s*(k-1)*.846,21.613+(k-1)*.221,
+                  -2.521,.399,.393,.236,.179,rz=s*38)
+        strip(p.trim,G,(s*1.613,24.159,-2.353),(s*.618,21.132,-3.836),.286,.286)
+        bevel(p.trim,G,s*.592,21.686,-3.941,.742,.746,.643,.227,rz=s*39)
     belt(p,f,D,L,-.429,1.993)
     low=3.474 if f.girl else 6.754
     skirt(p,f,'cream',low,13.351,8.312,folds=9,edge=U)
@@ -279,25 +413,50 @@ def herbalist(p,f):
             leaf(p.pack,x+(k-1.5)*.576,14.023,-1.318+.511*(k%2),1.364,3.626+.651*(k%2),
                  (k-1.5)*33,'shamrock','seaweed')
     a=p.skirt
-    panel(a,F,(3.511,6.141,-4.493,7.236),(-1.538,15.288,-2.443,5.888),d=.867,fall=.519)
-    strip(a,A,(-.116,4.33,-5.057),(7.028,8.013,-4.851),.486,.498)
-    wisteria(p.pack,7.381,13.823,-2.936,4,.942)
+    panel(a,F,(3.516,7.821,-4.682,6.381),(.612,15.227,-2.463,5.312),d=.867,fall=-.519)
+    strip(a,A,(.298,9.491,-4.965),(6.547,6.237,-5.043),.484,.512)
+    for n in range(2):
+        wisteria(p.pack,7.876+n*1.127,13.797-n*.374,-3.134+n*1.021,4+n,.869)
+    for s in S:
+        leaf(p.pack,6.815,.661*s+11.422,-3.685,.948,4.069,172+s*17,'shamrock','seaweed')
     for n,ink in enumerate(('shamrock','frost')):
-        x=3.076-n*2.614
-        strip(p.trim,D,(x,14.878,-3.089),(x,12.214+n*.668,-4.617),.626,.634)
-        phial(a,x,11.168+n*.53,-4.798,ink,1.027-n*.138)
+        x=2.767-n*2.614
+        strip(p.trim,D,(x,14.926,-3.089),(x,12.76+n*.367,-4.858),.574,.651)
+        phial(a,x,11.261+n*.641,-5.247,ink,1.021-n*.117)
     a=p.head
-    for n in range(5):
-        t=(n-2)*1.566
-        bevel(a,A if n%2 else F,t+.837,33.033-.154*t,.039,
-              2.892,3.246+.629*cos(.691*t),8.849+.911*cos(t*.596),.203,rz=-3-7*n)
-    bevel(a,A,1.182,32.07,-.083,10.486,.989,10.317,.18,rz=-8)
-    panel(a,F,(5.211,26.574,2.341,3.543),(2.949,32.821,1.114,3.361),d=3.189,fall=-.663)
-    bevel(a,'shamrock',5.217,27.641,2.417,3.49,.546,3.211,.164,rz=-33)
-    sprig=a.joint('sprig',4.471,30.047,-2.677)
-    wisteria(sprig,4.398,30.413,-2.779,5,.929)
+    # Bound cloth turns from the brow over a soft crown into a
+    # three-fold tail and a light sprig at the ear.
+    bands(a,F,R(30.71,9.322,7.663,1.794,.956,.529,-.19),
+          R(32.542,10.773,9.61,2.001,1.113,.496,-.152),
+          R(34.096,8.617,8.218,2.131,1.264,.796,-.073),
+          R(34.74,5.332,5.211,1.683,.612,.911,-.044))
+    for n in range(4):
+        x=1.841*n-2.724
+        h=32.642-.083*x*x
+        bands(a,A if n%2==0 else 'shamrock',
+              R(h-.432,1.064,8.312,.331,x+.511,.403,-.413),
+              R(33.783,1.263,8.673,.258,x+.736,.407,-.278),
+              R(34.511,1.127,6.427,.295,.847*x+1.017,.643,-.058))
+    strip(a,A,(-3.657,32.102,-3.382),(1.276,31.623,-4.117),1.216,.851)
+    strip(a,A,(1.198,31.648,-4.119),(5.318,29.727,-3.213),1.171,.991)
+    strip(a,'shamrock',(-3.113,32.708,-3.258),(1.311,32.147,-4.091),.366,.853)
+    strip(a,'shamrock',(1.281,32.114,-4.114),(5.381,30.202,-3.289),.442,.854)
     for n in range(3):
-        leaf(sprig,4.36,25.811,-2.463,.818,3.437,129+n*23)
+        x=4.591+n*.942
+        panel(a,A if n==1 else F,(x,25.419+n*1.388,2.308+n*.837,1.807),
+              (3.238+n*.671,32.484-n*.312,1.347+n*.687,2.538),
+              d=2.726,fall=-.477)
+        bevel(a,'shamrock',x,26.196+n*1.411,2.349+n*.837,2.037,.682,2.798,.198,rz=-21)
+    sprig=a.joint('sprig',4.471,30.047,-2.677)
+    strip(sprig,'seaweed',(4.811,29.824,-3.006),(6.435,20.576,-2.984),.186,.263)
+    for n in range(5):
+        u=radians(72*n)
+        bevel(sprig,'heather' if n%2 else 'frost',4.832+1.022*cos(u),29.743+1.003*sin(u),
+              -3.981,1.095,1.637,1.342,.254,rz=72*n-90)
+    bevel(sprig,'marigold',4.833,29.734,-4.531,.819,.816,.578,.227)
+    wisteria(sprig,5.413,26.721,-3.131,3,.747)
+    for n in range(3):
+        leaf(sprig,6.129,22.338,-2.871,.871,3.536,137+n*32)
     p.motion.append(('sprig',(6.721,4.147,5.277),.33))
     # Stone mortar with its own lip. Lash the stone to the pressed palm.
     x=f.shoulder
@@ -305,15 +464,25 @@ def herbalist(p,f):
     bands(a,['gear','iron','links'],R(Y+.36,3.419,3.533,.776,x,-.476),
           R(Y+1.016,4.316,4.261,.932,x,-.496),R(Y+3.376,5.136,5.178,1.161,x,-.506),
           R(Y+3.879,5.437,5.439,1.137,x,-.516))
-    bevel(a,'iron',x,Y+3.811,-.51,5.814,.689,5.893,.207)
-    bevel(a,'gear',x,Y+4.163,-.51,4.911,.119,4.969,.222)
+    bevel(a,'links',x,Y+3.811,-.51,5.861,.752,5.942,.207)
+    bevel(a,'gear',x,Y+4.206,-.51,4.781,.119,4.822,.222)
+    for n in range(10):
+        t=radians(n*36)
+        bevel(a,'links' if n%2 else 'mallet',x+2.662*cos(t),Y+4.137,-.51+2.686*sin(t),
+              1.918,.681,.727,.195,ry=-36*n-90)
+    steady(a,x-.211,Y+.208,-2.615,f.palm,True)
     strip(a,'links',(x-.182,Y+3.991,-.619),(x-1.781,Y+7.238,-.621),1.065,1.059)
     bevel(a,'iron',x-1.839,Y+7.321,-.622,1.39,1.162,1.42,.208,rz=24)
     b=p.grip[-1]
-    strip(b,'seaweed',(-x-.467,Y-1.469,-.981),(-x+1.092,Y+3.931,-1.044),.288,.351)
-    leaf(b,-x+.921,Y+3.408,-.968,.926,2.327,47)
-    leaf(b,-x+.881,Y+3.776,-1.102,.927,2.436,-51)
-    wisteria(b,-x+1.769,Y+3.417,-1.141,3,.687)
+    pinch(p,f,-.985)
+    stem=[(-x-.467,Y-1.469,-.981),(-x+.972,Y+3.984,-1.044),
+          (-x+2.363,Y+4.346,-1.119),(-x+3.515,Y+4.06,-1.166)]
+    b.path('seaweed',stem,.246,.307)
+    leaf(b,-x+.921,Y+3.408,-.968,.942,2.219,47)
+    leaf(b,-x+.881,Y+3.776,-1.102,1.137,1.847,-51)
+    leaf(b,-x+2.217,Y+4.317,-1.071,.961,1.547,21)
+    wisteria(b,-x+3.477,Y+3.697,-1.141,3,.686)
+    wisteria(b,-x+1.871,Y+3.416,-1.134,2,.621)
 
 
 def guild(p,f):

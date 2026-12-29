@@ -7,6 +7,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -19,7 +20,7 @@ import static dev.wildercord.folk.AnimalDay.Action.*;
  * staggered by individual. It never asks a level to open a chunk. */
 final class Pasture {
     private Pasture(){}
-    static boolean dry(ServerLevel l,BlockPos at,Mob m){
+    static boolean dry(ServerLevel l,BlockPos at,LivingEntity m){
         if(!l.hasChunkAt(at) || !l.isInWorldBounds(at) || !l.getWorldBorder().isWithinBounds(at))return false;
         var floor=l.getBlockState(at.below());
         if(!floor.isFaceSturdy(l,at.below(),Direction.UP) || floor.is(Blocks.MAGMA_BLOCK) ||
@@ -101,6 +102,44 @@ final class Pasture {
                 || !allowed(l,m,g.pos(),task))return null;
         return Vec3.atBottomCenterOf(g.pos());
     }
+    /** A game of chase only goes ahead on a clear stretch the animal
+     * and visitor can both see and reach. Never step over a hot floor,
+     * drop, fence or pool just because the far end looks safe. */
+    static boolean lane(ServerLevel level,LivingEntity m,Vec3 point){
+        var from=m.position();
+        int samples=(int)Math.ceil(from.distanceTo(point)*2);
+        if(samples>18 || Math.abs(point.y-from.y)>.4)return false;
+        BlockPos previous=null;
+        for(int i=0;i<=samples;i++){
+            var pos=from.lerp(point,(double)i/Math.max(1,samples));
+            var cell=BlockPos.containing(pos);
+            if(!cell.equals(previous) && !dry(level,cell,m))return false;
+            previous=cell;
+            var box=m.getBoundingBox().move(pos.subtract(m.position()));
+            if(!level.hasChunkAt(BlockPos.containing(box.minX,pos.y,box.minZ)) ||
+                    !level.hasChunkAt(BlockPos.containing(box.maxX,pos.y,box.maxZ)) ||
+                    !level.hasChunkAt(BlockPos.containing(box.minX,pos.y,box.maxZ)) ||
+                    !level.hasChunkAt(BlockPos.containing(box.maxX,pos.y,box.minZ)) ||
+                    level.getBlockCollisions(m,box).iterator().hasNext())return false;
+        }
+        return true;
+    }
+    static Vec3 turn(ServerLevel level,Mob m,net.minecraft.server.level.ServerPlayer p,boolean cat){
+        var away=m.position().subtract(p.position()).multiply(1,0,1).normalize();
+        if(away.lengthSqr()<.9)away=new Vec3(0,0,1);
+        int sign=(Temperament.seed(Life.identity(m))&1)==0?-1:1;
+        for(int i=0;i<6;i++){
+            double bend=(i%2==0?1:-1)*sign*(cat?1.14-(i/2)*.35:.17+(i/2)*.47);
+            var proposed=m.position().add(away.yRot((float)bend).scale(cat?2.89:4.14));
+            var spot=Vec3.atBottomCenterOf(BlockPos.containing(proposed));
+            double toPlayer=p.distanceToSqr(spot);
+            if(toPlayer<(cat?10:18) || toPlayer>58 || m.distanceToSqr(spot)<(cat?5:11)
+                    || !lane(level,m,spot) || !lane(level,p,spot))continue;
+            return spot;
+        }
+        return null;
+    }
+
     static Vec3 away(Mob m,Vec3 danger){
         if(!(m instanceof PathfinderMob animal))return null;
         var to=LandRandomPos.getPosAway(animal,7,3,danger);

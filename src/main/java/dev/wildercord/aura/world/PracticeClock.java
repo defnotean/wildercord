@@ -70,6 +70,13 @@ final class PracticeClock {
         return ((now-shift)<<SHIFT)|((long)accent<<22)|(power<<15)|(strength<<8)|period;
     }
 
+    /** At the common bow, start one whole phrase at the pupil’s own
+     * speed. The spontaneous phase of solo practice stays outside class. */
+    static long inClass(long start,DiscipleForm form,int school,int accent,int strength,int power){
+        int period=duration(form,SchoolCadence.of(MastersRules.schoolId(school)),accent,strength,power);
+        return (start<<SHIFT)|((long)accent<<22)|(power<<15)|(strength<<8)|period;
+    }
+
     static DiscipleForm.Stroke sample(long value,long now,float partial,DiscipleForm form,int school){
         int duration=(int)value&255;
         float phase=(Math.floorMod(now-start(value),duration)+partial)/duration;
@@ -99,6 +106,16 @@ final class PracticeClock {
         float bend=a==0?hand.approach+(.50F-school.chamber)*1.82F+pulse+.29F*(drive-.55F):
             b==1?hand.settle+(.95F-school.stop)*.31F-pulse*.51F-.21F*drive:
             hand.returnCut+(2.97F-school.cut)*.23F+pulse+.12F*drive;
+        // The first heel attempt rushes the approach. On the return,
+        // put the heel down before opening out. A wrist correction
+        // changes the release and turn between strokes instead.
+        bend+=switch(step.correction()){
+            case CourtCoach.LIGHT_HEEL->a==0?.66F:-.16F;
+            case CourtCoach.SET_HEEL->a==0?-.62F:.21F;
+            case CourtCoach.OPEN_HAND->a==0?-.36F:.68F;
+            case CourtCoach.SET_HAND->a==0?.18F:-.51F;
+            default->0;
+        };
         float t=(phase-a)/(b-a);
         return phase+(b-a)*Math.clamp(bend,-.8F,.8F)*4*t*t*(1-t)*(1-t);
     }
@@ -112,9 +129,21 @@ final class PracticeClock {
         float set=Math.min(1,Math.min(phase,1-phase)*9);
         // A new pupil pulls the cut in. An experienced one takes the
         // shoulders through the line, then recovers the same open guard.
-        return .79F+Math.max(0,set)*(.12F*drive+plant*(.06F+.03F*drive));
+        float change=switch(step.correction()){
+            case CourtCoach.LIGHT_HEEL->-.14F*(1-plant);
+            case CourtCoach.SET_HEEL->.083F*(1-plant);
+            case CourtCoach.OPEN_HAND->-.18F*plant;
+            case CourtCoach.SET_HAND->.07F*plant;
+            default->0;
+        };
+        return Math.min(1,.79F+Math.max(0,set)*(.12F*drive+plant*(.06F+.03F*drive)+change));
     }
     static float wake(DiscipleForm.Stroke step){
-        return style(step.form()).wake*(.82F+.065F*step.cadence().cut);
+        float wake=style(step.form()).wake*(.82F+.065F*step.cadence().cut);
+        return switch(step.correction()){
+            case CourtCoach.LIGHT_HEEL,CourtCoach.OPEN_HAND->wake*.77F;
+            case CourtCoach.SET_HEEL,CourtCoach.SET_HAND->wake*1.1F;
+            default->wake;
+        };
     }
 }

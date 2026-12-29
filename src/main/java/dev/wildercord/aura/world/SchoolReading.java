@@ -71,6 +71,63 @@ enum SchoolReading {
         return prior==answer?direct:answer;
     }
 
+    /** Leave the crescent lane after watching a runner. The first leg
+     * either cuts the visible stride, gives ground across it or closes
+     * straight. The second leg aims at where that run would end. */
+    record Chase(double first,double angle,double intercept,int turn,int limit,double speed){}
+    Chase pursuit(double lead,int visits,int phase){
+        double hand=visits%2==0?1:-1;
+        boolean late=phase>0;
+        return switch(this){
+            // Bellows draws a diagonal. Kite cuts beyond the outside shoulder.
+            case EMBER -> new Chase(.52,-hand*1.27,lead,8,25,1.69);
+            case GALE -> new Chase(.47,lead+2.15,lead+.41,7,23,1.92);
+            // Keep a narrow front. Wait for the sidestep before the slide.
+            case STONE -> new Chase(.42,.13,lead*.46,13,35,1.17);
+            case RIME -> new Chase(.19,-1.28,lead+.72,7,28,1.62);
+            case THUNDER -> new Chase(.18,hand*.56,lead,4,21,2.12);
+            case VERDANT -> new Chase(.42,lead+1.81,lead*.42,11,30,1.58);
+            // Walk across the old firing line. Step inside the opposing arc.
+            case HOLLOW -> new Chase(.35,1.41,-.84,7,24,1.84);
+            case STARLIT -> new Chase(.63,lead*.43,lead+1.03,11,29,1.49);
+            case HOURGLASS -> new Chase(.27,-.74*hand,lead*.76,late?5:11,31,1.57);
+            case CRIMSON -> new Chase(.66,lead+1.09,-.83,8,21,2.09);
+            case TIDE -> new Chase(.45,-1.81,lead+1.14,10,30,1.55);
+            case IRON -> new Chase(.76,lead*.48,lead,15,33,1.28);
+            // Change sides on another pass. Echo repeats the first entry in pairs.
+            case DUNE -> new Chase(.43,hand*(2.31+lead*.28),lead-.35*hand,9,26,1.93);
+            case ECHO -> new Chase(.47,(visits%4<2?1:-1)*1.33,lead*.82,8,27,1.61);
+            case DAWN -> new Chase(.41,lead*.98,lead*.24,9,29,1.52);
+            case VENOM -> new Chase(.32,-hand*1.99,lead+hand*.68,6,24,1.97);
+        };
+    }
+
+    /** Choose by what actually cleared the student's last two threats
+     * of this type. Indices are local to the four published forms. The
+     * normal range, aura and two-move history checks still apply. */
+    int answer(MasterPressure.Exit exit,int phase){
+        boolean late=phase==2;
+        return switch(this){
+            //                         Left   Right   Through  Back
+            case EMBER     -> exit.choose(phase==0?2:3,phase==0?2:3,1,0); // fan gives way to bonfire
+            case GALE      -> exit.choose(0,late?2:1,2,3);                // cut across the other wing
+            case STONE     -> exit.choose(2,phase>0?1:0,1,3);             // press or wait on the stamp
+            case RIME      -> exit.choose(late?3:0,2,1,3);                // lattice and weave
+            case THUNDER   -> exit.choose(phase==0?1:2,phase==0?1:2,3,0); // draw, then three aimed drops
+            case VERDANT   -> exit.choose(2,late?1:0,3,1);                // turn the hook or close the roots
+            case HOLLOW    -> exit.choose(late?3:1,3,2,0);                // two flanks on a single mark
+            case STARLIT   -> exit.choose(phase==0?3:1,phase==0?3:1,2,0); // one mark becomes three
+            case HOURGLASS -> exit.choose(3,0,2,phase>0?0:1);             // meet a return to the old spot
+            case CRIMSON   -> exit.choose(0,3,late?3:2,1);                // reach, vise or closing shears
+            case TIDE      -> exit.choose(2,0,phase>0?2:3,1);             // sweep low or reel in
+            case IRON      -> exit.choose(phase>0?0:1,2,3,0);             // hammer or charge
+            case DUNE      -> exit.choose(0,late?0:3,1,2);                // change flanks on the slide
+            case ECHO      -> exit.choose(phase==0?0:2,phase==0?0:2,3,1); // second point turns
+            case DAWN      -> exit.choose(2,3,late?3:0,1);                // turn twice or climb
+            case VENOM     -> exit.choose(1,phase>0?3:2,3,0);             // hook the return or chase
+        };
+    }
+
     /** A false start is a piece of the *first* chamber. Never enter the
      * active part of the motion or draw projected steel before payment. */
     boolean invites(Habit h,int phase,int count){

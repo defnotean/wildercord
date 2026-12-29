@@ -85,7 +85,7 @@ public final class SectSparring {
 
     private boolean ready(SectMember m,long now){
         var p=Vec3.atBottomCenterOf(mark(m));
-        return now>=next && talk==null && peer==null && m.resident() && available(m)
+        return now>=next && talk==null && peer==null && !m.coach.waiting() && m.resident() && available(m)
             && (m.duty()==SectDuty.DRILL || m.duty()==SectDuty.WATCH && now<=restUntil+2)
             && m.distanceToSqr(p)<.64 && Math.abs(m.getY()-p.y)<=.51 && m.onGround();
     }

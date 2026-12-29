@@ -714,7 +714,7 @@
     "entries": ["dev.wildercord.world.sites.StreetPlayersTest"]
   },
   "high-street": {
-    "description": "Visit all four trades by the Abbey and Exchange. Reach 57 posts, their ledgers and both sides of the mill gallery.",
+    "description": "Visit all four trades by the Abbey and Exchange. Reach 65 posts, their ledgers and both sides of the mill gallery.",
     "purpose": "area",
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HighStreetWalkTest"]
@@ -1786,6 +1786,60 @@
     "purpose": "area",
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.RoadCompanyTest"]
+  },
+  "road-journey": {
+    "description": "A courier, the weather and a pot shared at the campfire. Check the return on another day and a journey interrupted by danger.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadJourneyTest"]
+  },
+  "road-inn": {
+    "description": "A walk through the door at a working Wayfarer inn, a purchase and a shared bowl.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadInnTest"]
+  },
+  "company-street": {
+    "description": "A neighbour notices the bread sponsor on another day and asks for a walk to a familiar reading room. Follow there and back.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.CompanyStreetTest"]
+  },
+  "morning-round": {
+    "description": "Follow the dressing, wash and breakfast trip from a real upstairs bed and check the saved return to work.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.MorningRoundTest"]
+  },
+  "watering-walk": {
+    "description": "Visit the four district watering shelters and lead a horse under the covers before and after reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WateringWalkTest"]
+  },
+  "way-inn": {
+    "description": "Join an inn conversation, share a job, make a purchase and come back for the result.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.WayInnTest"]
+  },
+  "way-regional": {
+    "description": "Exercise the seventeen regional workplaces, deliveries, refusals and missed shifts.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.WayRegionalTest"]
+  },
+  "yard-visits": {
+    "description": "Invite a cat, a dog and a horse to play, withdraw, and return to a herd after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.YardVisitTest"]
+  },
+  "street-weather": {
+    "description": "Listen under an open canopy, a glazed stair and an empty counter, then beside a working beekeeper.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.StreetWeatherTest"]
   },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",

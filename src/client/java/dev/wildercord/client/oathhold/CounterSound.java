@@ -1,5 +1,6 @@
 package dev.wildercord.client.oathhold;
 
+import dev.wildercord.folk.RoadHand;
 import dev.wildercord.world.sites.oathhold.SillFolk;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
@@ -12,7 +13,12 @@ final class CounterSound {
     static int cooldown(String name){
         // A continuous scrape carries much farther than a short click.
         return switch(name){
-            case "house_file","house_rasp","house_flue"->91;
+            case "house_gull"->673;
+            case "house_shutter","house_hull"->236;
+            case "house_wake","house_leaf","house_rig","house_silk"->128;
+            case "house_cart","house_windlass","house_bellows","house_knock"->107;
+            case "house_write","house_file","house_rasp","house_flue"->91;
+            case "house_drop","house_cloth","house_broom"->73;
             case "house_chip","house_roll","house_spring"->63;
             default->34;
         };
@@ -36,6 +42,51 @@ final class CounterSound {
             default->.52;
         };
         return seconds>=mark && seconds<mark+.05;
+    }
+
+    /** One real work accent per clip. Times come from folk_road_work
+     * and the hand-driven tools in folk_road_motion. A commission uses
+     * the server's one-shot start instead of the looping idle clock. */
+    static String road(RoadHand role,long making,long now,int ticks,int network){
+        double time=(ticks+Math.floorMod(network*71,239))/20.;
+        float span=role.duration+2.9F;
+        double sec=making>=0?(now-making)/20.:time%span;
+        if(sec<0 || sec>=role.duration)return null;
+        int choice=Math.floorMod(network+(making>=0?making:(long)(time/span)),3);
+        double at=role.duration*switch(role){
+            case MILLER->.47;               // sheaf against the scoop
+            case NETWEAVER->.746;           // snap taut
+            case BOATWRIGHT->choice==0?.318:choice==1?.52:.71;
+            case TUTOR->.604;               // blade released
+            case DELVER->.462;              // weight onto lead foot
+            case FACTOR->.389;              // loaded balance dips
+            case RUNESMITH->.635;
+            case COURIER->.564;
+            case PAPERMAKER->.539;
+            case BEEKEEPER->choice==0?.443:.57;
+            case SHEPHERD->.547;
+            case HERBALIST->(1+2*choice)/6.;
+            case LIGHTKEEPER->.317;
+            case ASSAYER->.421;
+            case SURVEYOR->.29;
+            case LOOKOUT->.27;              // first knock of the phrase
+        };
+        if(sec<at || sec>=at+.05)return null;
+        return switch(role){
+            case MILLER->"leaf";
+            case NETWEAVER->"cloth";
+            case BOATWRIGHT,LOOKOUT->"knock";
+            case TUTOR->"yard_swing";
+            case DELVER->"yard_pivot";
+            case FACTOR->"count";
+            case RUNESMITH->"yard_turn";
+            case COURIER,SURVEYOR->"turn";
+            case PAPERMAKER->"drop";
+            case BEEKEEPER->"bellows";
+            case SHEPHERD->"chit";
+            case HERBALIST->"pestle";
+            case LIGHTKEEPER,ASSAYER->"yard_grip";
+        };
     }
 
     static String at(SillFolk f,long t){

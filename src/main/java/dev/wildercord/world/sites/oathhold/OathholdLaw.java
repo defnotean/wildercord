@@ -949,6 +949,7 @@ public final class OathholdLaw {
 	/** Allows Oathbound Knights to patrol and slay hostile wild monsters near walls and roads. */
 	public static final class CityMonsterDefenseGoal extends TargetGoal {
 		private LivingEntity targetMonster;
+		private final WatchRelief.Pursuit response=new WatchRelief.Pursuit();
 		private int scanCooldown;
 
 		public CityMonsterDefenseGoal(Mob knight) {
@@ -959,11 +960,14 @@ public final class OathholdLaw {
 		public boolean canUse() {
 			if (mob.entityTags().contains(ARENA_DUELIST_TAG) || mob.isSleeping()) return false;
 			if (!(mob.level() instanceof ServerLevel level)) return false;
-			if (scanCooldown > 0) {
+			boolean posted=WatchRelief.posted(mob);
+			Mob alarm=posted?WatchRelief.calledFor(level,mob):null;
+			if (scanCooldown > 0 && alarm==null) {
 				scanCooldown--;
 				return false;
 			}
 			scanCooldown = 15;
+			if(posted && !GuardDetail.ready(mob))return false;
 			AABB box = mob.getBoundingBox().inflate(Math.min(28.0, getFollowDistance()));
 			TargetingConditions cond = TargetingConditions.forCombat().range(28.0);
 			LivingEntity best = null;
@@ -972,6 +976,15 @@ public final class OathholdLaw {
 					m -> m != mob && m.isAlive() && m instanceof Enemy && !isKnightEntity(m) && !TournamentRound.duelist(m))) {
 				if (cond.test(level, mob, candidate)) {
 					double d2 = candidate.distanceToSqr(mob);
+					if(posted){
+						boolean signal=alarm==candidate;
+						boolean emergency=WatchRelief.protects(candidate.getTarget());
+						if(!WatchRelief.enemy(mob,candidate) || !WatchRelief.visible(mob,candidate)
+								|| !KnightBeat.available(mob,level,candidate,signal)
+								|| !WatchRelief.allowed(level,mob,candidate,emergency && d2<=9))continue;
+						// Honor a directed call. Otherwise relieve the least defended street first.
+						d2+=signal?-4000:WatchRelief.others(level,candidate,mob)*1800-(emergency?900:0);
+					}
 					if (d2 < bestDist) {
 						best = candidate;
 						bestDist = d2;
@@ -986,6 +999,18 @@ public final class OathholdLaw {
 		public void start() {
 			mob.setTarget(targetMonster);
 			super.start();
+			response.start(mob);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return response.current(mob) && super.canContinueToUse();
+		}
+
+		@Override
+		public void stop() {
+			targetMonster=null;
+			if(response.stop(mob))super.stop();
 		}
 	}
 }

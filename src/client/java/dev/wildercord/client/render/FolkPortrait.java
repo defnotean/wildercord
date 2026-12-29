@@ -9,6 +9,7 @@ import dev.wildercord.content.Buttercup;
 import dev.wildercord.folk.RoadHand;
 import dev.wildercord.folk.RoadCompany;
 import dev.wildercord.client.oathhold.RoadLunch;
+import dev.wildercord.client.oathhold.OrchardAct;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
@@ -90,6 +91,7 @@ public final class FolkPortrait {
         if(entity instanceof SectMember m)snap=student(m,v,partial);
         else if(SacredPigQuest.look(entity)==SacredPigQuest.PRIEST){
             float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
+            OrchardAct.capture(entity,v);
             snap=resident(entity,v,"sister_pella",.934F,5.78F,since,false,0,0);
         }else if(entity instanceof net.minecraft.world.entity.animal.pig.Pig && SacredPigQuest.look(entity)>=0){
             if(entity.hasItemInSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE))return;
@@ -110,6 +112,7 @@ public final class FolkPortrait {
                 boolean talking=entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager merchant
                     && merchant.isTrading();
                 long start=RoadCompany.making(entity);
+                if(start<0)start=dev.wildercord.folk.WayLife.working(entity);
                 if(start>=0 && !talking && v.walkAnimationSpeed<.102F && worker.duration>0){
                     float clock=Math.max(0,entity.level().getGameTime()-start+partial);
                     float mix=Math.min(1,clock/4F)*StreetStride.work(v.walkAnimationSpeed);
@@ -426,7 +429,7 @@ public final class FolkPortrait {
             var stroke=m.practice(partial);
             hand=new PracticeSteel.Hand(m.school(),stroke,cutting);
             if(cutting){
-                act="form_"+school;
+                act=stroke.clip(school);
                 seconds=stroke.seconds(0);
                 w*=stroke.weight();
             }
@@ -580,6 +583,8 @@ public final class FolkPortrait {
             }
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
+            if(RoadLunch.submit(v,stack,collector,mesh,skin,base,age,s.palette,light,overlay))return;
+            if(OrchardAct.submit(v,stack,collector,mesh,skin,base,age,action,seconds,weight,yaw,pitch,light,overlay))return;
             if("cook".equals(s.role) && !"sleep".equals(s.gesture))TeaSteam.pan(stack,collector,mesh,base,age,
                 action,seconds,weight,s.age,v.distanceToCameraSq,light);
             if("road_beekeeper".equals(s.role) && "work".equals(s.gesture) && s.weight>0)

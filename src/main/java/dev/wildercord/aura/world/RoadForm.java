@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import static dev.wildercord.aura.world.GuardPose.*;
 import static dev.wildercord.aura.world.FencingPass.*;
@@ -217,13 +218,24 @@ public final class RoadForm {
     /** Use real displacement, allowing for a wall stopping a lunge,
      * so there is no sweep through the back side of a block. */
     public BladeSweep sweep(int tick,float yaw,double dx,double dz){
+        // The lesson and planning callers place this at the final foot.
+        return sweep(tick,yaw,new Vec3(-dx,0,-dz),Vec3.ZERO);
+    }
+
+    /** A live attack shares the actor's starting foot with WeaponPath. */
+    BladeSweep stride(int tick,float yaw,Vec3 displacement){
+        return sweep(tick,yaw,Vec3.ZERO,displacement);
+    }
+
+    private BladeSweep sweep(int tick,float yaw,Vec3 before,Vec3 after){
         float scale=actor.scale()/16;
         float angle=(180-yaw)*FighterRig.RAD;
         List<Matrix4f> samples=new ArrayList<>(9);
         for(int i=0;i<=8;i++){
             float mix=i/8F;
             var tilt=frame(tick-1+mix,false).weapon();
-            samples.add(new Matrix4f().translation((float)dx*(mix-1),0,(float)dz*(mix-1))
+            var root=before.lerp(after,mix);
+            samples.add(new Matrix4f().translation((float)root.x,(float)root.y,(float)root.z)
                 .rotateY(angle).scale(scale).mul(tilt));
         }
         return new BladeSweep(steel,samples,actor.scale());

@@ -30,6 +30,43 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
         Action a;
         String key=line.key();
         switch(key){
+            case "pella/cold","pella/together"->{
+                a=Action.HUSH;tilt=-.09;lean=.134;worry=.621-.263*response;tired=.36;
+                down-=.721*cue;aside+=.57*cue;nod*=.41;joy=key.endsWith("together")?.322:.067;
+            }
+            case "pella/meal","pella/awake","pella/standing","pella/stir"->{
+                boolean ear=key.endsWith("stir");
+                a=ear?Action.SHOW:Action.COUNT;cue=arc(t,.018,.263,.8);tilt=.087;lean=.076;
+                nod=ear?-1.13*cue:.723*nod;joy=ear?.319+.562*cue:.161+.364*response;
+                worry=ear?.364-.309*cue:.372*(1-response);
+                down-=.511*response;aside+=.573*response;
+            }
+            case "pella/well","pella/safe","pella/wait"->{
+                a=Action.THANK;
+                double breath=smooth((t-.186)/.483);
+                worry=.64-.591*breath;joy=.124+.638*breath;tired=.317-.19*breath;
+                nod=.948*arc(t,.272,.587,.821)-.562*arc(t,0,.193,.438);
+                down-=.267*cue;tilt=-.073;lean=.113-.157*breath;
+            }
+            case "pella/brother","pella/door"->{
+                boolean door=key.endsWith("door");
+                a=Action.LEAN;
+                double thought=smooth((t-.262)/.5);
+                joy=(door?.282:.569)*(1-.903*thought);worry=.131+(door?.667:.397)*thought;tired=.216+.218*thought;
+                aside-=.822*arc(t,.076,.551,.949);down-=.693*thought;
+                tilt=.095;lean=-.063;nod*=.313;
+            }
+            case "pella/vow"->{
+                a=Action.FOLD;lean=.141;tilt=-.085;joy=-.14;anger=.492*cue;worry=.172+.511*response;
+                nod=.728*arc(t,.01,.082,.2);aside+=.58*sin(ms*.011)*arc(t,0,.112,.336);
+            }
+            case "pella/gone"->{
+                a=Action.POINT;lean=.094;tilt=.08;joy=-.102;worry=.698;aside+=.956*cue;nod=-.517*cue;
+            }
+            case "pella/return","pella/work","pella/taste"->{
+                a=Action.LAUGH;lean=-.056;tilt=.129;joy=.44+.54*cue;worry=.01;
+                nod=.49*nod+.432*response*sin(ms*.027);down-=.482*cue;aside+=.48*cue;
+            }
             case "cuff/crack","cuff/flinch","cuff/stranger","cuff/broom"->{
                 a=Action.COVER;
                 boolean forced=key.endsWith("flinch") || key.endsWith("broom");

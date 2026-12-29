@@ -606,6 +606,129 @@
           "end": 27
         }
       ]
+    },
+    "pella": {
+      "name": "Sister Pella",
+      "pronounce": "SIS ter PELL uh",
+      "direction": "Older orchard keeper. Glints of mischief between little reminders to be careful. Breath held around the patient, then a low chuckle and a pause before a difficult memory.",
+      "voice": "voice_vc_e73ffe29789c_c8c41eeeaee94f5ebe085bb0fee5b32e",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. Auditioned then cut as 16 responses from one dry 74.7 s reading.",
+      "source": "cc0fd89c503bf5cab8513255b915827581a2e9298e70b72c4b06caaf97eefae9",
+      "takes": [
+        {
+          "key": "cold",
+          "cue": "very quietly worried, lowering her voice",
+          "text": "Mind where you put your feet. She's only just fallen asleep.",
+          "start": 0.4,
+          "end": 4.7
+        },
+        {
+          "key": "meal",
+          "cue": "brisk but soft, talking through the next step",
+          "text": "Three carrots, please. I'll mash them up so she can eat.",
+          "start": 5.3,
+          "end": 9.1
+        },
+        {
+          "key": "stir",
+          "cue": "surprised by a little movement",
+          "text": "Oh, look! There goes an ear!",
+          "start": 9.7,
+          "end": 11.9
+        },
+        {
+          "key": "awake",
+          "cue": "cautiously hopeful, then a practical request",
+          "text": "She's trying to swallow. Have you got a bottle of honey?",
+          "start": 12.5,
+          "end": 16.6
+        },
+        {
+          "key": "taste",
+          "cue": "chuckles at the appetite, handing something back",
+          "text": "Not a drop left. Here, have your bottle back.",
+          "start": 17.2,
+          "end": 20.7
+        },
+        {
+          "key": "standing",
+          "cue": "delighted, coaxing an animal forward",
+          "text": "Up you get. One golden carrot and she'll follow us anywhere.",
+          "start": 21.3,
+          "end": 25.6
+        },
+        {
+          "key": "well",
+          "cue": "sudden intake of breath, relieved after days of worry",
+          "text": "Oh, that sound! I can breathe again.",
+          "start": 26.2,
+          "end": 29.4
+        },
+        {
+          "key": "return",
+          "cue": "fond mock sternness with a warm chuckle",
+          "text": "Do you hear her? That's her second breakfast. She's working on a third.",
+          "start": 30,
+          "end": 34.9
+        },
+        {
+          "key": "brother",
+          "cue": "nostalgic, telling a story",
+          "text": "My brother had a way of whistling that carried clear across the water.",
+          "start": 35.5,
+          "end": 40.3
+        },
+        {
+          "key": "door",
+          "cue": "softer, wistful, a small catch before the final word",
+          "text": "I still catch myself getting up to open the door for him.",
+          "start": 40.9,
+          "end": 45.6
+        },
+        {
+          "key": "work",
+          "cue": "suppressing a laugh",
+          "text": "One child carries the basket. All the others have important things to say about it.",
+          "start": 46.2,
+          "end": 51.8
+        },
+        {
+          "key": "wait",
+          "cue": "remembers a kindness, reassuring",
+          "text": "I put yours aside. I remember who stayed up with me.",
+          "start": 52.4,
+          "end": 56.2
+        },
+        {
+          "key": "vow",
+          "cue": "low and firm, protective rather than threatening",
+          "text": "No. Let me finish. You need to know what you'll lose.",
+          "start": 56.8,
+          "end": 60.7
+        },
+        {
+          "key": "safe",
+          "cue": "relief, speaking to a friend",
+          "text": "Good. We have time to do this the gentle way.",
+          "start": 61.3,
+          "end": 64.9
+        },
+        {
+          "key": "gone",
+          "cue": "calling to someone nearby for help",
+          "text": "Will you look by the gate? I'll stay here in case she comes back.",
+          "start": 65.5,
+          "end": 69.9
+        },
+        {
+          "key": "together",
+          "cue": "a private aside to the patient",
+          "text": "Easy now, little love. I'm right here.",
+          "start": 70.5,
+          "end": 73.8
+        }
+      ]
     }
   }
 }

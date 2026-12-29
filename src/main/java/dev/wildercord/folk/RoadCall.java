@@ -3,8 +3,13 @@ package dev.wildercord.folk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wildercord.Wildercord;
+import dev.wildercord.world.sites.oathhold.Knock;
+import net.minecraft.server.level.ServerLevel;
 import java.util.Comparator;
 import java.util.UUID;
+import java.util.List;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -31,12 +36,13 @@ record RoadCall(UUID worker,UUID guest,String job,String world,long dawn,long un
         Codec.LONG.fieldOf("dawn").forGetter(RoadCall::dawn),
         Codec.LONG.fieldOf("until").forGetter(RoadCall::until)
     ).apply(i,RoadCall::new));
+    private record Approach(UUID who,long until){}
     private static final class Plans {
         private static final AttachmentType<RoadCall> PLANS=AttachmentRegistry.create(
                 Wildercord.id("road_morning"),b->b.persistent(CODEC).copyOnDeath());
         private static final AttachmentType<Long> GREET=AttachmentRegistry.create(
                 Wildercord.id("road_welcome"),b->{});
-        private static final AttachmentType<Long> APPROACH=AttachmentRegistry.create(
+        private static final AttachmentType<Approach> APPROACH=AttachmentRegistry.create(
                 Wildercord.id("road_approach"),b->{});
         static void register(){}
     }
@@ -57,11 +63,49 @@ record RoadCall(UUID worker,UUID guest,String job,String world,long dawn,long un
     }
 
     static String repair(Mob m,ServerPlayer p){
-        if(!near(p,m) || !unresolved(m,p))return "changed";
+        if(!near(p,m) || !free(m) || trip(m)!=null || !unresolved(m,p))return "changed";
         Life.remember(m,p,APOLOGY,PROMISED);
         Life.remember(p,m,APOLOGY,PROMISED);
         changed(m);
         return "peace";
+    }
+
+    static boolean wary(Mob actor,ServerPlayer p){
+        var tie=Life.toward(actor,Life.identity(p));
+        return tie.fear()>=10 || tie.resentment()>=12;
+    }
+
+    static String reconcile(Mob m,ServerPlayer p){
+        if(!near(p,m) || !free(m) || trip(m)!=null || !wary(m,p))return "changed";
+        var history=Life.history(m);
+        var other=Life.identity(p);
+        var clash=history.last(other,HARM);
+        if(clash==null)clash=history.last(other,INJURY);
+        var apology=history.last(other,REPAIR);
+        long now=p.level().getGameTime();
+        if(clash==null || now-clash.when()<1200 || apology!=null && apology.when()>=clash.when())
+            return "still_space";
+        Life.remember(m,p,REPAIR,"road.reset");
+        Life.remember(p,m,APOLOGY,"road.reset");
+        changed(m);
+        return wary(m,p)?"still_space":"cautious";
+    }
+
+    static String provisions(Mob m,ServerPlayer p){
+        if(!near(p,m) || !free(m) || trip(m)!=null || !unresolved(m,p) || wary(m,p)
+                || !(m instanceof AbstractVillager keeper))return "changed";
+        var loaf=new ItemStack(Items.BREAD);
+        if(!keeper.getInventory().canAddItem(loaf))return "packed";
+        if(!RoadCraft.supplies(p.getInventory(),List.of(new RoadCraft.Part(Items.BREAD,1)),true))return "missing";
+        var rest=keeper.getInventory().addItem(loaf);
+        if(!rest.isEmpty()){
+            dev.wildercord.compat.McEntities.placeItemBackInInventory(p,rest);
+            return "packed";
+        }
+        repair(m,p);
+        Life.remember(m,Life.identity(p),GIFT,"road.breakfast",null,1);
+        Life.remember(p,Life.identity(m),GIFT,"road.breakfast",null,1);
+        return "breakfast";
     }
 
     static LifeHistory.@Nullable Memory memory(Mob actor,ServerPlayer p,RoadHand job){
@@ -98,7 +142,7 @@ record RoadCall(UUID worker,UUID guest,String job,String world,long dawn,long un
 
     static String promise(Mob m,RoadHand job,ServerPlayer p){
         if(!near(p,m) || !free(m) || trip(m)!=null || RoadHand.look(m)!=job
-                || memory(m,p,job)==null || unresolved(m,p))return "changed";
+                || memory(m,p,job)==null || unresolved(m,p) || wary(m,p))return "changed";
         if(check(m,job,p)!=null || p.hasAttached(Plans.PLANS))return "booked";
         var date=morning(m.getUUID(),p.getUUID(),job.id,dimension(p.level()),p.level().getOverworldClockTime());
         m.setAttached(Plans.PLANS,date);
@@ -142,10 +186,28 @@ record RoadCall(UUID worker,UUID guest,String job,String world,long dawn,long un
         });
     }
 
+    static boolean available(Mob m,ServerPlayer p){
+        var approach=m.getAttached(Plans.APPROACH);
+        return approach==null || approach.until<=m.level().getGameTime() || approach.who.equals(p.getUUID());
+    }
+
+    static void accept(Mob m,ServerPlayer p){
+        if(available(m,p))m.removeAttached(Plans.APPROACH);
+    }
+
+    static void departing(Mob m,ServerLevel l){
+        var contact=m.getAttached(Plans.APPROACH);
+        if(contact==null)return;
+        m.removeAttached(Plans.APPROACH);
+        var p=l.getServer().getPlayerList().getPlayer(contact.who);
+        if(p!=null && trip(m)==null)Knock.finish(p,m);
+    }
+
     static void nearby(ServerPlayer p){
         var l=p.level();
         long now=l.getGameTime();
-        if(!visitor(p) || !daytime(l) || p.isPassenger() || p.hurtTime>0 || booked(p)
+        if(!visitor(p) || !daytime(l) || p.isPassenger() || !Knock.peaceful(p) || booked(p)
+                || p.isUsingItem() || p.isInvisible()
                 || p.containerMenu!=p.inventoryMenu || p.getAttachedOrElse(Plans.GREET,0L)>now
                 || FolkTalk.inConversation(p) || Utterance.listening(p))return;
         var expected=p.getAttached(Plans.PLANS);
@@ -159,7 +221,7 @@ record RoadCall(UUID worker,UUID guest,String job,String world,long dawn,long un
         workers.sort(Comparator.comparingDouble(m->m.distanceToSqr(p)));
         for(var m:workers){
             var job=RoadHand.look(m);
-            if(job==null)continue;
+            if(job==null || !Knock.free(p,m) || !Knock.peaceful(m) || !available(m,p))continue;
             var date=check(m,job,p);
             long clock=l.getOverworldClockTime();
             boolean waiting=date!=null && date.ready(clock);
@@ -169,29 +231,40 @@ record RoadCall(UUID worker,UUID guest,String job,String world,long dawn,long un
             var tie=Life.toward(m,Life.identity(p));
             if(tie.fear()>=10 || tie.resentment()>=12 || unresolved(m,p))continue;
             var invited=Life.history(m).last(Life.identity(p),INVITED);
+            var recent=waiting?null:RoadTale.newer(m,job,p,memory);
+            var tale=recent==null?null:RoadTale.parse(job.id,recent.subject());
+            boolean later=tale!=null && RoadTale.day(p)>tale.day()
+                    && (invited==null || invited.when()<recent.when());
             if(waiting){
                 if(invited!=null && invited.subject().equals("road.dawn."+date.dawn))continue;
             }else{
-                if(date!=null || expected!=null || now-memory.when()<1600
-                        || invited!=null && now-invited.when()<18000)continue;
+                if(date!=null || expected!=null || !later && (now-memory.when()<1600
+                        || invited!=null && now-invited.when()<18000))continue;
             }
             double dist=m.distanceToSqr(p);
+            if(dist>25 && !waiting && !tie.warm() && Life.trait(m,Temperament.Trait.SOCIABILITY)<49)continue;
+            var coming=m.getAttached(Plans.APPROACH);
+            boolean invitedAlready=coming!=null && coming.until>now && coming.who.equals(p.getUUID());
+            // A date is already agreed to by both people. Every other
+            // call goes through the same frequency and crowd gate as town.
+            if(!invitedAlready && !(waiting?Knock.reserve(p,m,120):Knock.begin(p,m)))continue;
             if(dist>25){
-                // Come part of the way. Never pull the visitor into a
-                // conversation, override a trade or chase across a village.
-                if(!waiting && !tie.warm() && Life.trait(m,Temperament.Trait.SOCIABILITY)<49)continue;
-                if(m.getAttachedOrElse(Plans.APPROACH,0L)>now)continue;
-                m.setAttached(Plans.APPROACH,now+480);
+                if(invitedAlready)return;
+                Knock.reserve(p,m,120);
+                m.setAttached(Plans.APPROACH,new Approach(p.getUUID(),now+120));
                 if(m instanceof Villager v)v.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
                         new WalkTarget(p.blockPosition(),.51F,3));
                 else m.getNavigation().moveTo(p.getX(),p.getY(),p.getZ(),.58F);
                 return;
             }
+            accept(m,p);
+            Knock.finish(p,m);
             m.getLookControl().setLookAt(p,31,24);
             LocalFolk.greet(m,true);
             Life.remember(m,p,INVITED,waiting?"road.dawn."+date.dawn:"road.visit");
             p.setAttached(Plans.GREET,now+320);
             if(waiting)tell(m,job,p,"dawn");
+            else if(later)tell(m,job,p,tale.reply(),tale.details(recent));
             else if(memory.what()==TRAINED && RoadCraft.forHand(job).recognizes(p.getInventory(),job,name(m,job),
                     p.getGameProfile().name()))tell(m,job,p,job.id+".recognize");
             else tell(m,job,p,job.id+".invite");

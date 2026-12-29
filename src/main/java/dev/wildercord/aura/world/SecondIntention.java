@@ -9,6 +9,7 @@ import static java.lang.Math.*;
  * move intent, input, client timer or future position is consulted. */
 final class SecondIntention {
     enum Habit {NONE,ORBIT,SPRING,FALL_BACK,CLOSE,BRACE,BOW,LAND,HEAL,REPLY}
+    final MasterPressure pressure = new MasterPressure();
     private Vec3 previous;
     private long seen=Long.MIN_VALUE;
     private double radial,side,health;
@@ -24,7 +25,9 @@ final class SecondIntention {
         if(tick==seen)return;
         Vec3 gap=person.subtract(teacher).multiply(1,0,1);
         double radius=gap.horizontalDistance();
-        if(previous==null || tick<seen || tick-seen>8 || person.distanceToSqr(previous)>42){
+        boolean continuous=previous!=null && tick>seen && tick-seen<=8 && person.distanceToSqr(previous)<=42;
+        pressure.observe(tick,shield,continuous);
+        if(!continuous){
             side=radial=0;circle=inside=braced=far=away=air=0;
             if(previous!=null && (tick<seen || tick-seen>120)){
                 dashes=hops=heals=replies=attempts=misses=victories=period=0;
@@ -121,6 +124,8 @@ final class SecondIntention {
         return at.add(adjustment);
     }
 
+    double across(){return side;}
+    double outward(){return radial;}
     boolean missed(){return misses>0;}
     void last(boolean connected){
         misses=connected?0:min(misses+1,4);

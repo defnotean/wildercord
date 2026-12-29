@@ -72,6 +72,7 @@ public class BrineMerchant extends WanderingTrader {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
+		goalSelector.addGoal(3, dev.wildercord.folk.WayLife.shift(this));
 		goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
 		goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
 		goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.35));
@@ -162,6 +163,7 @@ public class BrineMerchant extends WanderingTrader {
 
 	@Override
 	protected void rewardTradeXp(MerchantOffer offer) {
+		dev.wildercord.folk.WayVendor.traded(this, offer);
 		playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.2f);
 	}
 

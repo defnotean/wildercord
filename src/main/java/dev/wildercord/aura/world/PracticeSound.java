@@ -56,7 +56,13 @@ final class PracticeSound {
         }
         if(first && ticks==Math.max(9,Math.round(stroke.duration()*.112F))){
             boolean foot=shape.prepare==Cut.PLANT || shape.prepare==Cut.PIVOT;
-            return new Cue(shape.prepare,foot?.155F:.23F,rate-.016F,foot);
+            return switch(stroke.correction()){
+                case CourtCoach.LIGHT_HEEL->new Cue(Cut.PIVOT,.185F,rate+.025F,true);
+                case CourtCoach.SET_HEEL->new Cue(Cut.PLANT,.235F,rate-.04F,true);
+                case CourtCoach.OPEN_HAND->new Cue(Cut.LOOSE,.17F,rate+.044F,false);
+                case CourtCoach.SET_HAND->new Cue(Cut.GRIP,.25F,rate-.022F,false);
+                default->new Cue(shape.prepare,foot?.155F:.23F,rate-.016F,foot);
+            };
         }
         return null;
     }

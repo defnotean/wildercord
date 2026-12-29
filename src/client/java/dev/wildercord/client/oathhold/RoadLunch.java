@@ -3,6 +3,7 @@ package dev.wildercord.client.oathhold;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.Wildercord;
 import dev.wildercord.folk.RoadCompany;
+import dev.wildercord.client.trials.BedrockGeoRig;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -26,6 +27,7 @@ public final class RoadLunch {
     private static final int[] BOTH={-1,1};
 
     public static void extract(LivingEntity actor,LivingEntityRenderState state){
+        RoadBites.capture(actor,state);
         var lunch=RoadCompany.lunch(actor);
         if(lunch==null || actor.isSleeping() || state.distanceToCameraSq>18*18)return;
         var p=lunch.patch();
@@ -34,6 +36,11 @@ public final class RoadLunch {
         float elapsed=lunch.served()<0?-1:(float)(actor.level().getGameTime()-lunch.served())
                 +state.ageInTicks-(int)state.ageInTicks;
         state.setData(PLACE,new Table(p.getX()+.5-state.x,p.getY()-state.y,p.getZ()+.5-state.z,cloth,elapsed));
+    }
+
+    public static boolean submit(LivingEntityRenderState v,PoseStack stack,SubmitNodeCollector sink,BedrockGeoRig mesh,
+                                 Identifier skin,String base,float age,int palette,int light,int overlay){
+        return RoadBites.submit(v,stack,sink,mesh,skin,base,age,palette,light,overlay);
     }
 
     public static void draw(LivingEntityRenderState state,PoseStack stack,SubmitNodeCollector sink){

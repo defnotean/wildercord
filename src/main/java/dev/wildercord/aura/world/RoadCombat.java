@@ -207,7 +207,7 @@ public final class RoadCombat {
         }
         if(!spent && form.dangerous(t) && mob.hasLineOfSight(opponent) && mob.distanceToSqr(opponent)<26){
             Vec3 d=mob.position().subtract(from);
-            if(SlippingSteel.contact(mob,form.sweep(t,yaw(),d.x,d.z),mob.position(),opponent,form.finish-t)){
+            if(SlippingSteel.contact(mob,form.stride(t,yaw(),d),from,opponent,form.finish-t)){
                 spent=true;
                 var caught=opponent;
                 boolean braced=caught.isBlocking() || caught instanceof AuraFighter f && f.guarding();

@@ -38,12 +38,32 @@ public final class BladeSweep {
         this.radius=radius;
     }
 
+    /** Query only the terrain crossed by this tick's actual poses. The
+     * convex box is a broad phase, never a substitute for the metal.
+     * Interpolated vertices lie between these endpoint extrema. */
+    AABB bounds(Vec3 foot){
+        float minX=Float.POSITIVE_INFINITY,minY=minX,minZ=minX;
+        float maxX=Float.NEGATIVE_INFINITY,maxY=maxX,maxZ=maxX;
+        for(var m:frames)for(int i=0;i<steel.length;i+=3){
+            float x=steel[i],y=steel[i+1],z=steel[i+2];
+            float u=m.m00()*x+m.m10()*y+m.m20()*z+m.m30();
+            float v=m.m01()*x+m.m11()*y+m.m21()*z+m.m31();
+            float w=m.m02()*x+m.m12()*y+m.m22()*z+m.m32();
+            minX=Math.min(minX,u);maxX=Math.max(maxX,u);
+            minY=Math.min(minY,v);maxY=Math.max(maxY,v);
+            minZ=Math.min(minZ,w);maxZ=Math.max(maxZ,w);
+        }
+        return new AABB(foot.x+minX,foot.y+minY,foot.z+minZ,
+                foot.x+maxX,foot.y+maxY,foot.z+maxZ);
+    }
+
     public boolean hits(Vec3 foot,AABB target) {
         return crosses(foot,target,target,new Box(target,target,false));
     }
 
     /** A witness on the rendered surface, including the interpolated
-     * weapon socket. Parameter t runs from 0 to 1 inside this game tick. */
+     * weapon socket. Parameter t runs from 0 to 1 inside this game tick.
+     * The point belongs to the earliest meeting in that interval. */
     public record Touch(Vec3 point,Vec3 socket,double t){}
 
     public @org.jspecify.annotations.Nullable Touch touch(Vec3 foot,AABB then,AABB now) {
@@ -76,10 +96,13 @@ public final class BladeSweep {
             }
             for(int f=0;f<faces.length;f+=4) {
                 int p=faces[f],q=faces[f+1],r=faces[f+2],s=faces[f+3];
-                if(prior!=null && (half.moves(prior,now,p,q,r)
-                        || s!=r && half.moves(prior,now,p,r,s)))return true;
-                if(half.triangle(now,p,now,q,now,r) || (s!=r && half.triangle(now,p,now,r,now,s))) return true;
+                // A grip, guard and blade can all pass the target in one
+                // subframe. The order of the exported quads must not move
+                // the hit forward in time. Boolean queries can stop early.
+                if(half.facet(prior,now,p,q,r) && !half.precise)return true;
+                if(s!=r && half.facet(prior,now,p,r,s) && !half.precise)return true;
             }
+            if(half.contact!=null)return true;
             float[] reuse=prior;
             prior=now;
             now=reuse==null?new float[steel.length]:reuse;
@@ -115,6 +138,11 @@ public final class BladeSweep {
             after=u;
             previous=socket;
             socket=foot.add(m.m30(),m.m31(),m.m32());
+        }
+
+        boolean facet(float[] prior,float[] now,int i,int j,int k){
+            if(prior!=null && moves(prior,now,i,j,k))return true;
+            return (contact==null || contact.t>=after) && triangle(now,i,now,j,now,k);
         }
 
         // Clip only SAT-positive triangles. Carry time along every edge.
@@ -163,10 +191,28 @@ public final class BladeSweep {
             }
             Sample p=polygon[0];
             for(int q=1;q<count;q++)if(polygon[q].t<p.t)p=polygon[q];
+            if(contact!=null && contact.t<p.t)return true;
             Vec3 anchor=previous==null || before==after?socket:previous.lerp(socket,(p.t-before)/(after-before));
             Vec3 center=start.getCenter().lerp(end.getCenter(),p.t);
-            contact=new Touch(center.add(p.relative),anchor,p.t);
+            // A body can already overlap multiple fittings when a pass
+            // opens. Prefer the nearest actual point to the hand. Stable
+            // coordinate ties keep the same witness after mesh reordering.
+            Vec3 point=center.add(p.relative);
+            for(int q=0;q<count;q++)if(polygon[q].t==p.t && polygon[q]!=p){
+                Vec3 candidate=center.add(polygon[q].relative);
+                if(nearer(anchor,candidate,point))point=candidate;
+            }
+            if(contact==null || contact.t>p.t || nearer(anchor,point,contact.point))
+                contact=new Touch(point,anchor,p.t);
             return true;
+        }
+
+        private static boolean nearer(Vec3 hand,Vec3 a,Vec3 b){
+            double x=hand.distanceToSqr(a),y=hand.distanceToSqr(b);
+            if(x!=y)return x<y;
+            if(a.x!=b.x)return a.x<b.x;
+            if(a.y!=b.y)return a.y<b.y;
+            return a.z<b.z;
         }
 
         // Test a whole moving face. The perimeter alone misses a small
@@ -218,6 +264,7 @@ public final class BladeSweep {
                 double t=0;
                 for(int iteration=0;iteration<48;iteration++){
                     double u=before+t*span;
+                    if(contact!=null && u>contact.t)return false;
                     hx=.5*start.getXsize()+u*ex;
                     hy=.5*start.getYsize()+u*ey;
                     hz=.5*start.getZsize()+u*ez;

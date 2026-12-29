@@ -19,7 +19,8 @@ public final class MasterHitReceipt {
 		final LivingEntity target;
 		DamageSource source;
 		float healthLost, absorptionLost;
-		boolean observed, observing;
+		boolean observed, observing, blocked;
+		float net;
 		Pending(LivingEntity attacker, LivingEntity target) { this.attacker = attacker; this.target = target; }
 	}
 
@@ -60,11 +61,30 @@ public final class MasterHitReceipt {
 
 	/** Nested measurements have their own scope; rejected hits cannot inherit another receipt, even after exceptions. */
 	public static Result measure(LivingEntity attacker, LivingEntity target, Supplier<Float> damage) {
+		Pending hit = resolve(attacker, target, damage);
+		return new Result(hit.net, hit.healthLost, hit.absorptionLost, hit.observed);
+	}
+
+	/** Only a native block of this very damage source counts. Resistance,
+	 * invulnerability, a failed attack or simultaneous spell is not a block. */
+	static void shield(LivingEntity target, DamageSource source) {
+		Pending hit = CURRENT.get();
+		if (hit != null && hit.target == target && source == hit.source) hit.blocked = true;
+	}
+
+	record Contact(float net, boolean blocked) {}
+
+	static Contact melee(LivingEntity attacker, LivingEntity target, Supplier<Float> damage) {
+		Pending hit = resolve(attacker, target, damage);
+		return new Contact(hit.net, hit.blocked && hit.net == 0 && hit.healthLost == 0 && hit.absorptionLost == 0);
+	}
+
+	private static Pending resolve(LivingEntity attacker, LivingEntity target, Supplier<Float> damage) {
 		Pending previous = CURRENT.get(), pending = new Pending(attacker, target);
 		CURRENT.set(pending);
 		try {
-			float net = damage.get();
-			return new Result(net, pending.healthLost, pending.absorptionLost, pending.observed);
+			pending.net = damage.get();
+			return pending;
 		} finally {
 			if (previous == null) CURRENT.remove();
 			else CURRENT.set(previous);

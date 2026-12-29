@@ -9,6 +9,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpeakingPoseTest {
+    @Test void theKeeperRelaxesAfterTheBellAndDropsHerGazeAtTheDoor(){
+        var breath=Speech.get("pella/well");
+        var start=SpeakingPose.frame(breath,320,true,0,0,12);
+        var relief=SpeakingPose.frame(breath,breath.duration()-417,true,0,0,12);
+        assertTrue(relief.joy()>start.joy()+.45 && start.worry()>relief.worry()+.4);
+        var memory=Speech.get("pella/door");
+        var later=SpeakingPose.frame(memory,memory.duration()-410,true,0,0,12);
+        assertTrue(later.down()<-.59 && later.worry()>.67 && later.joy()<.18);
+        var warning=SpeakingPose.frame(Speech.get("pella/vow"),1630,true,0,0,12);
+        assertTrue(warning.anger()>.32 && warning.joy()<0);
+        assertTrue(later.head(new Quaternionf()).isFinite());
+    }
     @Test void everyPhoneDrivesOnlyItsOwnActorAtNormalAndSlowSpeed(){
         int closures=0,frames=0;
         for(var line:Speech.all().values()){

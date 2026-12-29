@@ -77,6 +77,13 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
             d.pop();
         }
     }
+    void pella(FairPaint d,double t,int detail){
+        // At rest the pupil centres are 1.49 either side of the bridge.
+        // Keep the half-lenses and fine wire earpieces on their own bone.
+        d.push(0,.319,-.181).scale(.747,.688,.742);
+        paint(d,t,detail,12,true,true,true,false,0xe0d4d0,0x542416,0x994626,0x79351f,false);
+        d.pop();
+    }
     void pupil(FairPaint d,int seat,double t,int detail){
         boolean instructor=seat==16,inner=seat==13;
         int skinTone=inner?0xf6bb96:instructor?0xf3a971:0xb47149;

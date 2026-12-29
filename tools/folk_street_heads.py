@@ -13,8 +13,8 @@ from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
 
 # Cheekbone span, chin span and height, brow, eye opening, mouth, corner.
 SHAPES=(
-    (6.713,4.693,25.619,-5,1.191,1.893,.277),
-    (7.658,5.217,25.133,16,.786,1.981,-.173),
+    (6.463,4.439,25.619,-5,1.223,1.812,.277),
+    (7.658,5.217,25.133,9,.572,1.981,-.113),
     (7.518,5.457,25.067,6,.916,2.694,.33),
     (6.317,4.406,25.581,-9,1.235,1.694,.19),
     (7.266,5.118,25.211,-8,1.027,2.29,.342),
@@ -126,7 +126,7 @@ def expression(p,f,w,slope,lid,mouth,rise):
     face.box(H,0,27.482,-3.656,width,.194,.742,north='ear')
     m=p.mouth
     if j in (DESK,SMITH,BAKER,HERALD,MARKET) or j==SAILOR and f.v<2:
-        h=1.146 if j==HERALD else .826 if j in (HERB,MARKET,SAILOR) else .523
+        h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .661 if j==SMITH else .523
         cut(m,'lip',R(27.187-h,mouth*.561,.217,.031,0,-3.477),
             R(27.241,mouth,.238,.024,0,-3.452),north=None)
         m.box('white',0,27.111,-3.594,mouth*.819,.174,.129,north='vellum')
@@ -221,6 +221,28 @@ def coiffure(p,f,w):
             lock(k,s*2.876,28.182,2.976,3.352,1.686,3.012,s*17)
         lock(k,.59,32.285,-2.633,2.453,2.309,3.236,-24,13,16)
         lock(k,-.904,31.456,-3.287,1.897,1.482,2.014,26,11,-12)
+    elif j==SMITH and f.first:
+        # Hair swept into a knot, temples clipped back on both sides.
+        # Keep his raised brow exposed under the bright forelock.
+        for s in S:
+            lock(k,s*3.243,30.902,-2.341,1.923,2.276,2.829,s*-23,s*-13)
+            lock(k,s*3.944,29.924,-1.157,1.388,2.766,2.492,-s*13,s*9)
+            lock(k,s*3.56,30.116,1.266,2.281,2.711,3.066,-s*23,-s*14)
+        lock(k,-1.22,32.16,-2.731,3.839,1.461,2.177,-12,3,16)
+        lock(k,1.08,31.674,-3.207,3.367,1.658,2.043,-13,2,-7)
+        lock(k,2.345,31.186,-3.074,2.19,1.672,1.971,-31,-7,12)
+    elif j==DESK and f.first:
+        # Offset the part to leave the far brow and ear in daylight.
+        for s in S:
+            for n,(x,h,z,r) in enumerate(((2.937,31.271,-2.501,1.297),
+                    (3.831,30.731,-1.287,1.269),(4.572,29.271,-.824,1.311),
+                    (4.383,27.216,-.253,1.173),(3.996,28.172,1.861,1.652),
+                    (3.642,30.291,2.031,1.436),(2.117,32.518,.517,1.557))):
+                coil(k,x*s,h-.328*s,z,r,-s*(14+n*13),s*19)
+        coil(k,-.916,32.733,-2.517,1.478,-22,8)
+        coil(k,1.028,32.276,-2.816,1.277,21)
+        coil(k,2.347,31.039,-3.168,1.046,-38)
+        lock(k,3.764,28.918,-2.459,1.117,2.347,1.583,-39)
     elif j in (DESK,HERB,BAKER,TAILOR,SCHOLAR,BANKER,HERALD,MARKET) and f.v!=2:
         for s in S:
             loops=2 if f.girl and j in (BANKER,MARKET,SCHOLAR) else 1
@@ -265,7 +287,7 @@ def coiffure(p,f,w):
         lock(k,-1.137*part,30.728,-3.889,1.387,2.043,.963,-31*part)
         lock(k,2.107*part,30.756,-3.752,1.162,2.592,.887,31*part)
     if j==SMITH:
-        knot(p,2.874,32.243,2.793,1.644)
+        knot(p,3.702 if f.first else 2.874,32.557,2.793,1.659)
     if j==BANKER or j==MARKET:
         knot(p,1.369,27.878,5.198,1.847)
         for n in range(4):
@@ -301,8 +323,8 @@ def whiskers(p,f,w):
     if i in (MASTER,CLERIC):
         winter_beard(p,f,w)
         return
-    chin={SMITH:24.203,SAILOR:23.674,WATCH:24.889}[i]
-    if f.alt:chin+=.694
+    chin={SMITH:25.271,SAILOR:23.674,WATCH:24.889}[i]
+    if f.alt:chin+=.193 if i==SMITH else .694
     for s in S:
         lock(q,s*w*.461,27.199,-1.967,1.393,3.839,2.519,-s*8)
         lock(q,s*w*.359,26.439,-2.617,1.788,2.43,2.153,s*19)
@@ -318,7 +340,11 @@ def whiskers(p,f,w):
         lock(q,x,y+length*.474,-3.889+.074*x*x,w*.209,length,2.072,x*4)
     if i==SMITH:
         for s in S:
-            plait(p,'beard_'+str(1+s),(s*2.873,26.316,-3.698),(s*3.011,21.685,-4.564),1.074,'gear')
+            # The open space between the two bound braids extends all
+            # the way down from the jawline over the shirt opening.
+            lock(q,s*1.834,27.463,-3.757,.541,1.891,.673,s*72)
+            plait(p,'beard_'+str(1+s),(s*2.792,26.099,-3.097),
+                  (s*3.261,21.847+s*.383,-4.771),.932,'gear')
 
 
 def winter_beard(p,f,w):

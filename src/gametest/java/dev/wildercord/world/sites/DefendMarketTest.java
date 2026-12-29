@@ -1,6 +1,8 @@
 package dev.wildercord.world.sites;
 
+import dev.wildercord.aura.world.AuraWorld;
 import dev.wildercord.folk.Life;
+import dev.wildercord.world.sites.oathhold.KnightBeat;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.OathholdContent;
@@ -25,7 +27,8 @@ import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype
 public final class DefendMarketTest extends BuildingGallery {
     private final List<Mob> cast=new ArrayList<>();
     private OathholdCitizen first,second,third,friend;
-    private Mob raider;
+    private Mob raider,champion,bastion,accomplice;
+    private float sheltered;
     private int serial;
     private boolean ready;
     private float health;
@@ -77,6 +80,90 @@ public final class DefendMarketTest extends BuildingGallery {
         int n=0;
         for(var m:cast)if(m instanceof OathholdCitizen c && c.guardCue()!=0)n++;
         return n;
+    }
+    private void screen(){
+        var state=Blocks.BRICKS.defaultBlockState();
+        for(int z=-6;z<=12;z++)for(int y=0;y<4;y++)level.setBlock(BlockPos.containing(pos(2,y,z)),state,2);
+    }
+    private void posts(){
+        // The two on-duty officers from Lists Road. The third is off
+        // duty. The market partition puts Barley out of sight of Cora.
+        var origin=new BlockPos(395,168,0);
+        champion=AuraWorld.OATHBOUND_BLADE_CHAMPION.create(level,EntitySpawnReason.STRUCTURE);
+        bastion=AuraWorld.OATHBOUND_BASTION.create(level,EntitySpawnReason.STRUCTURE);
+        KnightBeat.assign(champion,origin,-360,1,-4);
+        KnightBeat.assign(bastion,origin,-396,1,-4);
+        check(KnightBeat.number(champion)==10 && KnightBeat.number(bastion)==19,"assign Lists Road");
+        enter(champion,-6,1,0,false);
+        enter(bastion,4,0,0,false);
+        third=atPost(CITY_WATCHMAN,-10,0);
+        check(!bastion.hasLineOfSight(first) && !bastion.hasLineOfSight(raider),"partition missing");
+    }
+    private void table(String label){
+        System.out.println("RELIEF "+label+" tick="+level.getGameTime()+" watch="+first.guardMove()
+            +" reserve="+third.guardMove()+" Cora="+champion.getTarget()+" Barley="+bastion.getTarget()
+            +" hidden="+!champion.hasLineOfSight(raider)+" first="+raider.getHealth()
+            +" second="+(accomplice==null?"absent":accomplice.getHealth()));
+    }
+    private void mixed(){
+        time(2343);
+        server(()->{
+            scene(5,true);
+            var buyer=pos(-3,0,5.8);
+            friend.snapTo(buyer.x,buyer.y,buyer.z,0,0);
+            screen();
+            // One tough attacker, to keep both incidents live while
+            // the second patrol makes its normal staggered scan.
+            raider.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(150);
+            raider.setHealth(150);
+            first.setHealth(6);
+        });
+        until("draw before the alarm",39,()->first.guardMove()==SET);
+        server(this::posts);
+        until("a knight takes the watchman's place",39,()->first.guardMove()==YIELD && champion.getTarget()==raider);
+        server(()->{
+            table("answer");
+            check(bastion.getTarget()==null && third.guardCue()==0,"idle reserves abandoned the post");
+            var report=Life.history(champion).last(raider.getUUID(),REPORTED);
+            check(report!=null && report.subject().equals("watch_bell") && report.witness().equals(first.getUUID()),
+                "knight did not hear the watchman");
+            check(Life.history(first).last(champion.getUUID(),COVERED)!=null,"no acknowledgment");
+            var buyer=atPost(TOWNSFOLK,9,3);
+            accomplice=enter(EntityTypes.HUSK.create(level,EntitySpawnReason.COMMAND),7,6,180,true);
+            accomplice.setTarget(buyer);
+        });
+        view("bell",-.7,2.33,-5,-3,1.18,1.5);
+        until("other street still guarded",53,()->bastion.getTarget()==accomplice);
+        server(()->{
+            table("two incidents");
+            check(champion.getTarget()==raider && !bastion.hasLineOfSight(raider),"a different street stole the detail");
+            check(third.guardCue()==0,"unnecessary third responder");
+        });
+        view("second",10.3,2.6,-1,6,1.4,4);
+        server(()->{
+            var block=Blocks.BRICKS.defaultBlockState();
+            for(int z=-6;z<=13;z++)for(int y=0;y<6;y++)level.setBlock(BlockPos.containing(pos(-13,y,z)),block,2);
+            var p=pos(-19,0,8);
+            raider.snapTo(p.x,p.y,p.z,0,0);
+            sheltered=raider.getHealth();
+            check(!champion.hasLineOfSight(raider),"witness still sees raider");
+        });
+        until("cut off",12,()->champion.getTarget()==null);
+        client.waitTicks(24);
+        server(()->{
+            table("old trail");
+            var nav=champion.getNavigation().getTargetPos();
+            check(raider.getHealth()==sheltered && champion.getTarget()==null,"through-wall pursuit or hit");
+            check(nav==null || !nav.closerThan(raider.blockPosition(),3),"following unseen assailant");
+            check(first.isAlive() && third.guardCue()==0,"reserves did not stand down");
+        });
+        view("lost",.6,2.78,-5,-3.1,1.31,2);
+        until("other street defended",188,()->accomplice.getHealth()<accomplice.getMaxHealth());
+        server(()->{
+            table("guarded");
+            check(first.isAlive() && friend.getHealth()==friend.getMaxHealth(),"civilian harmed");
+            check(raider.getHealth()==sheltered,"crossed a solid wall");
+        });
     }
     @Override protected void record(){
         square("watch",23);
@@ -142,5 +229,6 @@ public final class DefendMarketTest extends BuildingGallery {
             check(raider.getTarget()==first,"attacker not responding");
             check(Life.history(friend).last(first.getUUID(),RESCUE)!=null,"buyer did not witness the rescue");
         });
+        mixed();
     }
 }

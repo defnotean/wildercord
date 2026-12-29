@@ -2,6 +2,8 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.content.WildercordSounds;
+import dev.wildercord.folk.RoadCompany;
+import dev.wildercord.folk.RoadHand;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,14 +14,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.phys.Vec3;
 
 /** Near-field Foley from synchronized work and practice. No population
@@ -60,34 +59,51 @@ public final class HearTheStreet {
         if(now>=scan){
             scan=now+11;
             var sources=room.getEntitiesOfClass(LivingEntity.class,eye.getBoundingBox().inflate(18,6,18),
-                e->e instanceof SectMember || e instanceof OathholdCitizen);
+                e->e instanceof SectMember || e instanceof OathholdCitizen || RoadHand.look(e)!=null);
             sources.sort(Comparator.comparingDouble(who->who.distanceToSqr(eye)));
             near.clear();
             near.addAll(sources.subList(0,Math.min(sources.size(),CAP)));
             due.values().removeIf(t->t+140<now);
             last.values().removeIf(t->t+400<now);
         }
-        if(now<release || near.isEmpty())return;
-        int start=Math.floorMod(sequence++,near.size());
+        if(now<release)return;
+        int start=near.isEmpty()?0:Math.floorMod(sequence++,near.size());
+        int attempts=0;
         for(int k=0;k<near.size();k++){
             LivingEntity actor=near.get((start+k)%near.size());
             if(actor.level()!=room || actor.isRemoved() || actor.isSilent() || !actor.isAlive()
                 || actor.isSleeping() || actor.isInvisibleTo(mc.player) || actor.distanceToSqr(eye)>18*18
-                || actor.hurtTime>0 || due.getOrDefault(actor.getId(),0L)>now)continue;
+                || actor.hurtTime>0 || due.getOrDefault(actor.getId(),0L)>now
+                || StreetVoices.current(actor.getId())!=null)continue;
             int seed=actor.getUUID().hashCode() & 0x7fffffff;
-            String sound=actor instanceof SectMember m?school(m,now):town((OathholdCitizen)actor,now,seed);
+            String sound=actor instanceof SectMember m?school(m,now):
+                actor instanceof OathholdCitizen a?town(a,now,seed):road(actor,now);
             if(sound==null)continue;
             due.put(actor.getId(),now+24+Math.floorMod(seed+now,31));
             if(emit(eye,actor.position().add(0,actor.getBbHeight()*.53,0),sound.startsWith("yard_")?sound:HOUSE+sound,
-                    .45F, .907F+.013F*(seed%12),now)){
+                    .45F, .892F+.013F*(seed%12)+.005F*Math.floorMod(now,7),now)){
                 release=now+9;
                 return;
             }
+            if(++attempts==3)break;
         }
         if(opportunity<=now){
-            opportunity=now+22;
-            world(eye,now);
+            int wind=WeatherSound.stir(now,eye.blockPosition().asLong());
+            var cue=WeatherSound.sample(room,eye,near,wind);
+            boolean heard=cue!=null && emit(eye,cue.at(),HOUSE+cue.name(),cue.gain(),cue.pitch(),now);
+            opportunity=now+WeatherSound.gap(wind,heard);
+            if(heard)release=now+5;
         }
+    }
+
+    private static String road(LivingEntity actor,long now){
+        var role=RoadHand.look(actor);
+        if(role==null || actor.isPassenger() || actor.isBaby() || moving(actor)
+                || actor instanceof AbstractVillager merchant && merchant.isTrading()
+                || RoadCompany.lunch(actor)!=null || RoadCompany.supper(actor)>=0)return null;
+        long making=RoadCompany.making(actor);
+        if(making<0 && now-dev.wildercord.folk.LocalFolk.greeting(actor)<88)return null;
+        return CounterSound.road(role,making,now,actor.tickCount,actor.getId());
     }
 
     private static String school(SectMember m,long now){
@@ -114,8 +130,7 @@ public final class HearTheStreet {
         return e.position().distanceToSqr(e.xo,e.yo,e.zo)>.0008;
     }
     private static String town(OathholdCitizen a,long now,int seed){
-        if(a.atOars())return (now+seed)%46==0?"oar":null;
-        if(a.isPassenger() || a.guardCue()!=0 || a.offDuty() || a.line()!=0)return null;
+        if(a.atOars() || a.isPassenger() || a.guardCue()!=0 || a.offDuty() || a.line()!=0)return null;
         // These workers sway at their bench. A small displacement here
         // is part of the stroke, not a commute through the shop.
         if(a.isTrading() || now-dev.wildercord.folk.LocalFolk.greeting(a)<88)return null;
@@ -151,6 +166,16 @@ public final class HearTheStreet {
                 case SOUND->"line";
                 case LOAN->"write";
                 case DIVER->"wake";
+                default->null;
+            };
+            if(a.boatwatch()!=null)return switch(a.boatwatch().job()){
+                case COIL->"rig";
+                case MALLET->"knock";
+                case RIBBON->"silk";
+                case HERBS->"leaf";
+                case READER->i%2==0?"write":"turn";
+                case FLY->"snip";
+                case SALT->"cloth";
                 default->null;
             };
             if(a.founder()!=null)return switch(a.founder().job()){
@@ -195,63 +220,27 @@ public final class HearTheStreet {
         };
     }
 
-    /** A breeze needs something to catch. Check a few nearby blocks
-     * already present in the client world. No server chunk requests. */
-    private static void world(Entity eye,long now){
-        var p=eye.blockPosition();
-        int n=Math.floorMod(now/22,near.size());
-        var a=near.get(n);
-        if(a.isRemoved() || a.isSleeping() || a.level()!=room)return;
-        boolean sea=a instanceof OathholdCitizen c && (c.atOars() || c.stevedore()!=null ||
-            c.boatwatch()!=null || c.rig()!=null);
-        if(sea && (now/22)%3==0 && room.canSeeSky(a.blockPosition().above(2))){
-            boolean dark=room.getOverworldClockTime()%24000>12400;
-            String sound=switch(Math.floorMod(now/66,7)){
-                case 1->dark?"rig":"gull";
-                case 3->"hull";
-                case 5->"block";
-                default->"wake";
-            };
-            emit(eye,a.position().add(0,sound.equals("gull")?4:.3,0),HOUSE+sound,.28F,.96F,now);
-            return;
-        }
-        for(int q=0;q<18;q++){
-            var src=p.offset(room.getRandom().nextInt(17)-8,room.getRandom().nextInt(9)-2,room.getRandom().nextInt(17)-8);
-            var state=room.getBlockState(src);
-            String sound=null;
-            if(state.is(BlockTags.BANNERS))sound=room.isRaining()?"cloth":"silk";
-            else if(state.is(BlockTags.LEAVES) && room.canSeeSky(src.above()))
-                sound=room.isRainingAt(src.above())?"drop":"leaf";
-            else if(state.getFluidState().is(FluidTags.WATER) && room.getBlockState(src.above()).isAir())
-                sound=room.isRainingAt(src.above())?"drop":"wake";
-            if(sound!=null){
-                emit(eye,Vec3.atCenterOf(src).add(0,.46,0),HOUSE+sound,.21F,.93F,now);
-                break;
-            }
-        }
+    public static String acoustic(Entity eye,Vec3 source,String name){
+        return acoustic(eye,source,name,RoomSound.between(eye,source));
     }
 
-    public static String acoustic(Entity eye,Vec3 source,String name){
-        var level=eye.level();
-        Vec3 ear=eye.getEyePosition();
-        var hit=level.clip(new ClipContext(ear,source,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,eye));
-        boolean wall=hit.getType()!=HitResult.Type.MISS && hit.getLocation().distanceToSqr(source)>.13;
-        if(wall && (Math.abs(ear.y-source.y)>2.95 || ear.distanceToSqr(source)>81))return "";
-        if(!name.startsWith(HOUSE))return wall?"":name;
+    private static String acoustic(Entity eye,Vec3 source,String name,RoomSound.Path path){
+        if(path==RoomSound.Path.SEALED)return "";
+        if(!name.startsWith(HOUSE))return path==RoomSound.Path.OPEN?name:"";
         String key=name.substring(HOUSE.length());
-        if(wall)return WildercordSounds.kit("house_behind_"+key)==null?"":"house_behind_"+key;
-        if(WildercordSounds.kit("house_hall_"+key)!=null && !level.canSeeSky(BlockPos.containing(source))
-                && !level.canSeeSky(eye.blockPosition().above()))return "house_hall_"+key;
+        if(path!=RoomSound.Path.OPEN)return WildercordSounds.kit("house_behind_"+key)==null?"":"house_behind_"+key;
+        if(WildercordSounds.kit("house_hall_"+key)!=null && RoomSound.hall(eye.level(),eye.getEyePosition(),source))return "house_hall_"+key;
         return name;
     }
 
     private static boolean emit(Entity eye,Vec3 at,String name,float gain,float pitch,long now){
         if(last.getOrDefault(name,Long.MIN_VALUE/2)+CounterSound.cooldown(name)>now)return false;
-        String use=acoustic(eye,at,name);
+        var path=RoomSound.between(eye,at,name.equals("house_leaf") || name.equals("house_drop"));
+        String use=acoustic(eye,at,name,path);
         if(use.isEmpty())return false;
         var cue=WildercordSounds.kit(use);
         if(cue==null)return false;
-        if(use.startsWith("house_behind_"))gain*=.47F;
+        gain*=path.gain;
         if(name.equals("house_file"))gain*=.75F;
         if(StreetVoices.listening())gain*=.48F;
         room.playLocalSound(at.x,at.y,at.z,cue,SoundSource.AMBIENT,gain,pitch,false);

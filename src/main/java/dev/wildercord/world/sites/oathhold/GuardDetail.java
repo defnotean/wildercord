@@ -34,7 +34,7 @@ public final class GuardDetail extends Goal {
         static final AttachmentType<Long> REST=AttachmentRegistry.create(Wildercord.id("guard_break"));
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();WatchRelief.init();}
     public static final String CITY="wildercord.city_post";
 
     private final Mob officer;
@@ -48,11 +48,23 @@ public final class GuardDetail extends Goal {
     }
     public static final class SelfDefence extends HurtByTargetGoal {
         private final Mob knight;
+        private final WatchRelief.Pursuit reaction=new WatchRelief.Pursuit();
         public SelfDefence(PathfinderMob m){super(m);knight=m;}
         @Override public boolean canUse(){
-            if(inService(knight) && knight.getLastHurtByMob() instanceof Player)return false;
+            var who=knight.getLastHurtByMob();
+            if(inService(knight) && who instanceof Player)return false;
+            if(WatchRelief.posted(knight) && (!(who instanceof Mob danger)
+                    || knight.getTarget()==danger || !WatchRelief.enemy(knight,danger)
+                    || !(knight.level() instanceof ServerLevel l) || !WatchRelief.visible(knight,danger)
+                    || !WatchRelief.allowed(l,knight,danger,true)))return false;
             return super.canUse();
         }
+        @Override public void start(){super.start();reaction.start(knight);}
+        @Override public boolean canContinueToUse(){return reaction.current(knight) && super.canContinueToUse();}
+        @Override public void stop(){reaction.stop(knight);super.stop();}
+    }
+    static void standDown(Mob officer){
+        officer.setAttached(Data.REST,officer.level().getGameTime()+123L);
     }
     static boolean within(long now,long last,long finish,double fromPostSq){
         return last<=now && now-last<76 && now<finish && fromPostSq<=36*36;
@@ -109,7 +121,7 @@ public final class GuardDetail extends Goal {
         if(m instanceof OathholdCitizen c)c.clearPursuit();
         else{
             m.removeAttached(Data.ORDER);
-            m.setAttached(Data.REST,m.level().getGameTime()+123L);
+            standDown(m);
         }
         if(m.getTarget()==null)m.getNavigation().stop();
     }

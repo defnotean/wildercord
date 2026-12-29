@@ -72,7 +72,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
     private final Bout[] tests=new Bout[RINGS];
     private boolean running;
     private Throwable fail;
-    private int ticks;
+    private int ticks,catches,approaches,blocks,adjusted,changed,clean,claims;
     private Vec3 ring(int slot){return base.add((slot%4-1.5)*44,0,slot<4?-22:22);}
     private final class Bout {
         final SwordMaster master;
@@ -81,6 +81,8 @@ public final class SevenReadsTest implements FabricClientGameTest {
         final Vec3 origin;
         final int id;
         int drawings,recognized,contributors;
+        int start=-1,finished=-1,offence=-1,retorts,shieldRest;
+        MasterPressure.Result ledger=MasterPressure.Result.NONE;
         int guardTicks,fullSwings,attacks,chains,repeats,hits,threshold=-1,opportunities,escapes,
             punished,counters,shots,steps,attempts,rollAt,beatAt=-1,lastMove,swings,age,nextSwing,under;
         long began=-1,first=-1;
@@ -120,14 +122,22 @@ public final class SevenReadsTest implements FabricClientGameTest {
         }
         void turn(){
             if(ended)return;
+            // Once a challenger dies the encounter can release their
+            // record. Read each live total once, before the next tick.
+            var observed=master.trialNotes(guest);
+            if(observed!=MasterPressure.Result.NONE)ledger=observed;
+            if(guest.getCooldowns().isOnCooldown(guest.getOffhandItem()))shieldRest++;
             float loss=before-guest.getHealth();
             before=guest.getHealth();
             if(loss>.001){
                 hits++;cut=true;drain+=loss;
                 if(threshold<0 && drain>=20)threshold=ticks;
-                if(ticks-under<12 && under!=0)punished++;
+                if(ticks-under<12 && under!=0){
+                    punished++;
+                    if(offence!=under){offence=under;retorts++;}
+                }
             }
-            if(!guest.isAlive() || !master.isAlive()){ended=true;return;}
+            if(!guest.isAlive() || !master.isAlive()){finished=ticks;ended=true;return;}
             age++;
             if(guest.isBlocking())guardTicks++;
             if(!master.started())return;
@@ -146,6 +156,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
             boolean announced=motion!=0 && master.state(AuraFighter.WINDUP);
             long stamp=level.getGameTime()-ago;
             if(motion!=0 && stamp!=began){
+                if(start<0)start=ticks;
                 began=stamp;chains++;
                 int kind=master.technique()!=0?master.technique():-motion;
                 if(lastMove==kind)repeats++;
@@ -196,7 +207,8 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 guest.move(MoverType.PLAYER,delta);
                 guest.setKnownMovement(guest.position().subtract(old));
             }
-            if(reply==Reply.SHIELD && !guest.isUsingItem())guest.startUsingItem(InteractionHand.OFF_HAND);
+            if(reply==Reply.SHIELD && !guest.isUsingItem() && !guest.getCooldowns().isOnCooldown(guest.getOffhandItem()))
+                guest.startUsingItem(InteractionHand.OFF_HAND);
             if(reply==Reply.BOW && ticks%31==22 && range>4 && guest.hasLineOfSight(master)){
                 var arrow=new Arrow(level,guest,new ItemStack(Items.ARROW),guest.getMainHandItem());
                 var dir=master.getBoundingBox().getCenter().subtract(guest.getEyePosition()).normalize();
@@ -225,6 +237,24 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 " raised="+guardTicks+" full="+fullSwings+" arrow="+shots+" swings="+swings+" returned="+counters+"/"+opportunities+
                 " punished="+punished+" dealt="+taken+" probes="+master.probes(guest)+" offering="+drawings+
                 " recognized="+recognized+" habits="+contributors+" sequence="+history);
+            if(ledger.wounds()>ledger.contacts() || ledger.contacts()>ledger.beats()
+                || ledger.catches()>ledger.binds() || ledger.catches()>ledger.blocks()
+                || ledger.catches()>0 && (shieldRest==0 || reply!=Reply.SHIELD)
+                || retorts>shots+swings)
+                throw new AssertionError("contradictory pressure counts "+id+" "+reply+" "+ledger);
+            String end=!guest.isAlive()?"guest":!master.isAlive()?"master":"time";
+            System.out.println("PRESSURE "+id+" "+MastersRules.schoolId(id)+" "+reply+
+                " beats="+ledger.beats()+" contacts="+ledger.contacts()+" wounds="+ledger.wounds()+
+                " blocks="+ledger.blocks()+" catches="+ledger.catches()+" binds="+ledger.binds()+
+                " shieldRest="+shieldRest+" approaches="+ledger.approaches()+" adjusted="+ledger.adjusted()+
+                " changed="+ledger.changed()+" retorts="+retorts+" start="+start+" stopped="+finished+" end="+end);
+            catches+=ledger.catches();
+            blocks+=ledger.blocks();
+            approaches+=ledger.approaches();
+            adjusted+=ledger.adjusted();
+            changed+=ledger.changed();
+            if(reply==Reply.READ && hits==0)clean++;
+            if(reply==Reply.READ)claims+=counters;
             master.discard();guest.discard();
             if(reply==Reply.SHIELD && guardTicks==0 || reply==Reply.HUG && fullSwings==0)
                 throw new AssertionError("player clocks "+id+" "+reply+" raised="+guardTicks+" swings="+fullSwings);
@@ -286,6 +316,9 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 });
                 c.waitTicks(7);
             }
+            if(blocks==0 || catches==0 || approaches==0 || adjusted+changed==0 || clean==0 || claims==0)
+                throw new AssertionError("pressure totals blocks="+blocks+" catches="+catches+
+                    " approaches="+approaches+" adjusted="+adjusted+" changed="+changed+" clean="+clean+" returns="+claims);
         }finally{
             current=null;
             c.runOnClient(mc->saved.restore(mc));

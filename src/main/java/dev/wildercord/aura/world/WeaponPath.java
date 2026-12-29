@@ -67,12 +67,19 @@ public final class WeaponPath {
             ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,actor)).getType()==HitResult.Type.MISS;
     }
 
+    /** All three segments use the same instant, including a lunge
+     * along a parapet or a step up onto a stair. */
+    static Vec3 chest(Vec3 from,Vec3 to,double height,BladeSweep.Touch hit){
+        return from.lerp(to,hit.t()).add(0,height*.6,0);
+    }
+
+    /** Foot is the origin at the start of the pass, before actual displacement. */
     public static BladeSweep.@Nullable Touch meet(LivingEntity actor,BladeSweep arm,Vec3 foot,LivingEntity target){
         Level level=actor.level();
         if(actor==target || !actor.isAlive() || !target.isAlive() || level!=target.level())return null;
         var hit=arm.touch(foot,observe(target),target.getBoundingBox());
         if(hit==null || !actor.hasLineOfSight(target))return null;
-        Vec3 chest=actor.position().add(0,actor.getBbHeight()*.6,0);
+        Vec3 chest=chest(foot,actor.position(),actor.getBbHeight(),hit);
         if(!clear(level,actor,chest,hit.socket()) || !clear(level,actor,hit.socket(),hit.point()))return null;
         var step=target.getAttached(Data.STEP);
         step.touch=hit;

@@ -11,38 +11,39 @@ def thalassor():
         'abyss':'090824 0b1132 172041 2f3352 494475',
         'mantle':'07142f 102342 16416c 176583 3693b3',
         'ocean':'102348 1a4263 227290 35a7b2 76cfcd',
-        'reef':'135168 24788b 42adb0 7acea5 b9fbb6',
-        'foam':'274255 396976 72b9b6 a7dece e8fae6',
+        'reef':'135168 24788b 42a1a4 7ebaa5 cde5ac',
+        'foam':'28425e 405079 71a8a6 abcdc1 d8e9c3',
         'fang':'654051 986d6a e7bf96 ffe5bb fff9ec',
-        'brine':'1a0e34 2a154b 412261 683696 8541ad',
+        'brine':'271543 391b58 532c73 7446a6 9651c7',
         'throat':'100d25 1f122e 3b1c4d 572868 763b88',
-        'tongue':'451a67 6e2c91 a54eb2 c879cf f4bdf1',
+        'tongue':'351854 712b84 9753bd c172e2 f3c4fc',
         'current':'122855 2a4983 416bc3 71aeeb 94eaf6',
         'iris':'12638e 19dfd8 a2fff7',
         'pupil':'46eee5 a5fffb f3fffb',
         'star':'752e9f e88bea ffdcca',
     },{'iris':'glow','pupil':'glow','star':'glow'})
-    # Each wing is six articulated ribs. Keep the tide motif continuous
-    # across the joints when the ray flattens at the top of a stroke.
+    # The same tessellated spiral runs across six articulated ribs.
+    # Its highlights continue over the *upper* face at each change of camber.
     def wave(a,b):
-        # Cream current with a single in-curling crest.
-        lines=[(0,10),(4,10),(6,8),(9,8),(9,4),(18,4),(18,13),
-               (12,13),(12,8),(15,8),(15,10)]
-        if (a*13+b*29)%53==0:return 'reef',3
-        for (x,y),(u,v) in zip(lines,lines[1:]):
-            if min(x,u)-.38<=a<=max(x,u)+.38 and min(y,v)-.51<=b<=max(y,v)+.51:
-                if abs((a-x)*(v-y)-(b-y)*(u-x))<.74*(abs(v-y)+abs(u-x)):
-                    return 'reef',4 if b<12 else 3
-        if (abs(a-24)+abs(b-5)<=1.6 or abs(a-6)+abs(b-13)<=1.7
-                or a>23 and abs(b-11+(a-23)*.4)<.75):
+        line=[(0,7),(4,7),(6,10),(10,10),(10,14),(19,14),(19,3),
+              (12,3),(12,8),(15,8),(15,6)]
+        if a>20:
+            a,b=(a-20)*.93,15-b
+            line=[(0,8),(5,8),(8,5),(13,5),(13,11),(9,11),(9,8)]
+        for (x,y),(u,v) in zip(line,line[1:]):
+            if min(x,u)-.86<=a<=max(x,u)+.86 and min(y,v)-.83<=b<=max(y,v)+.83:
+                if abs((a-x)*(v-y)-(b-y)*(u-x))<1.18*(abs(v-y)+abs(u-x)):
+                    return 'reef',4 if b<13 else 3
+        if abs(a-5)+abs(b-12)<=1.71 or abs(a-4)+abs(b-3)<=1.91:
             return 'foam',3
         if b>14:return 'mantle',1
         if b<2:return 'ocean',3
-        return 'ocean',1 if (a+b)%8<4 else 2
-    def currents(side,k,u,v,across=24):
+        return 'ocean',2 if (int(a)*5+int(b)*3)%9>3 else 1
+
+    def currents(side,k,u,v,across=22):
         def pattern(x,y):
-            b=(across-1-x if side>0 else x)*16/across
-            return wave((u+(v-u)*(1-y/24)-12)*1.11,b)
+            b=(x if side>0 else across-1-x)*16/across
+            return wave((u+(v-u)*(1-y/24)-12)*1.03,b)
         name=f'mark_{side}_{k}'
         r.texture(name,across,25,pattern)
         return name
@@ -67,13 +68,17 @@ def thalassor():
     # A vaulted mouth with gums, recurved ivory spikes and a violet
     # tongue recessed several pixels behind the forward teeth.
     keel(head,'throat',(-13.04,0,22.95,24.25,16.43,.31),(-21.48,0,22.93,23.58,15.01,.27))
-    keel(head,'abyss',(-21.26,0,23.6,20.73,13.34,.28),(-22.24,0,23.6,19.66,12.87,.31))
+    keel(head,'throat',(-21.26,0,23.6,20.73,13.34,.28),(-22.24,0,23.6,19.66,12.87,.31))
+    keel(head,'abyss',(-22.17,0,24.84,15.27,8.86,.27),(-22.57,0,24.76,14.97,8.13,.29))
+    keel(head,'brine',(-22.14,0,20.83,14.23,3.94,.29),(-22.96,0,20.41,12.87,3.34,.26))
+    bevel(head,'brine',0,20.05,-22.89,11.36,2.31,1.43,.24)
     jaw=head.joint('jaw',0,21,-10)
     keel(jaw,'mantle',(-10.02,0,18.3,19.93,5.26,.27),(-17.09,0,16.74,20.12,4.76,.21),
          (-22.81,0,16.34,14.29,4.42,.24))
     keel(jaw,'tongue',(-14.09,0,19.21,11.54,3.82,.31),(-20.11,0,18.94,13.33,4.11,.29),
          (-23.77,0,17.89,10.61,2.03,.27))
-    strip(jaw,'fang',(0,17.41,-25.36),(0,12.73,-24.63),2.43,2.43,end=(.98,1.41))
+    bevel(jaw,'tongue',0,19.11,-23.14,10.67,2.24,1.29,.27)
+    strip(jaw,'fang',(0,17.41,-25.36),(0,12.73,-24.63),2.91,2.53,end=(1.43,1.41))
     for s,n in SIDES:
         taper(head,'mantle',(0,30.24,-23.98,1.69,3.21),(6.72*s,29.58,-23.52,2.11,3.72),
               (10.91*s,26.71,-21.91,2.28,3.42),(12.34*s,22.88,-20.97,2.31,3.25))
@@ -85,20 +90,20 @@ def thalassor():
             x=s*(.96+j*1.74)
             y=29.57-.13*j*j
             z=-24.69+.063*j*j
-            reach=(3.46,2.43,3.84,2.76,3.46,5.61)[j]
-            strip(head,'fang',(x,y,z),(x-s*.31,y-reach,z-.28),1.22 if j<5 else 1.6,1.68,
+            reach=(3.79,2.87,3.43,2.76,3.33,6.13)[j]
+            strip(head,'fang',(x,y,z),(x-s*.31,y-reach,z-.28),1.47 if j<5 else 1.79,1.68,
                   end=(.18,.39))
             if j==5:continue
             low=16.31+.155*j*j
-            strip(jaw,'fang',(x,low,z-.27),(x-s*.39,low+2.24+(j%2)*1.19,z-.47),
-                  1.12,1.29,end=(.19,.32))
+            strip(jaw,'fang',(x,low,z-.27),(x-s*.39,low+3.14+(j%2)*1.71,z-.47),
+                  1.49,1.47,end=(.19,.32))
         strip(head,'mantle',(s*12.55,22.21,-16.42),(s*14.09,33.05,-15.53),
               5.22,10.04,end=(7.72,11.27))
         bevel(head,'ocean',s*12.65,33.61,-16.44,8.23,8.49,10.78,.26,rz=s*18)
         for i,(x,y,z) in enumerate([(6.52,34.42,-22.91),(10.62,29.32,-24.02)]):
             socket=head.joint('eye_'+n+str(i),x*s,y,z)
             # Gills merge into each socket. Two different-sized pairs.
-            d=.87 if i else 1
+            d=.81 if i else .94
             def lens(mat,cz,w,h,depth,u=0,v=0):
                 bevel(socket,mat,(x+u)*s,y+v,z-cz,d*w,depth,d*h,.27,rx=-90,rz=s*(13-i*24))
             lens('abyss',-.62,5.26,5.17,5.39)
@@ -127,27 +132,27 @@ def thalassor():
             def station(index):
                 # An arched leading edge lets the pale underside sweep
                 # down in a crest below the first dark spiral.
-                return ((12.36,29.9,1.5,11.21,35.1),
-                        (23.36,27.54,2.6,12.62,34.2),
-                        (32.51,30.62,4.31,9.73,31.51),
-                        (39.11,31.26,7.91,7.29,26.92),
-                        (45.47,29.91,11.36,5.32,22.18),
-                        (49.03,27.49,15.22,4.23,16.84),
-                        (52.35,24.59,19.11,1.03,8.94))[index]
+                return ((12.36,29.9,-1.11,14.93,35.1),
+                        (23.36,27.14,-.36,14.31,34.2),
+                        (32.51,30.62,1.71,11.67,31.51),
+                        (39.11,31.26,3.14,8.43,26.92),
+                        (45.47,29.91,5.61,5.81,22.18),
+                        (50.39,27.49,8.11,4.42,16.84),
+                        (54.31,24.59,10.14,1.31,8.94))[index]
             u,v=station(i),station(i+1)
             def sheet(mat,rise,thick,offset,deep,**faces):
                 def section(g,lap):
                     a,b,c,d,e=g
-                    return a+lap,b+d*rise,c+offset,d*thick,e*deep,.18
+                    return a+lap,b+d*rise,c+offset,d*thick,e*deep,.13
                 cross(wing,mat,s,section(u,-.37),section(v,.37),**faces)
             pat=currents(s,i,u[0],v[0])
-            sheet('foam',-.49,.67,1.73,.91)
+            sheet('foam',-.49,.67,1.14,.91)
             sheet('reef',-.22,.46,.72,.96)
-            sheet('mantle',.04,.84,.01,.99)
-            sheet('ocean',.21,.77,-.33,.99,north=pat,
-                  **{('west' if s<0 else 'east'):pat})
+            sheet('mantle',.01,.84,-.21,.99)
+            sheet('ocean',.21,.81,-.46,.99,north=pat,
+                  **{('east' if s<0 else 'west'):pat})
             if i<4:
-                strip(wing,'reef',(s*(x-w*.34),y-1,z+d*.34),(s*(x+w*.38),y+1,z+d*.71),
+                strip(wing,'reef',(s*(x-w*.34),y-1,z+d*.24),(s*(x+w*.38),y+1,z+d*.54),
                       4.66,4.2,end=(1.49,2.63))
             last=wing
         for i in range(3):
@@ -156,14 +161,15 @@ def thalassor():
     lure=head.joint('lantern_stem',0,36,-12)
     # Port-side lantern, mounted and swinging about the same stud as the
     # idle, net and drop clips. The camera looks back along positive Z.
-    taper(lure,'mantle',(0,35.61,-12,2.14),(0,44.82,-13,1.31),
-          (1.79,51.71,-16.28,1.38),(5.61,55.11,-20.67,1.29),
-          (12.41,56.69,-24.33,1.17),(16.86,54.84,-27.48,1.13),
-          (19,51.14,-29.32,1.18),(19,46,-29.5,1.11))
+    taper(lure,'mantle',(0,35.61,-12,2.14),(0,46.41,-13,1.31),
+          (1.79,54.31,-16.28,1.38),(5.61,58.11,-20.67,1.29),
+          (12.41,59.69,-24.33,1.17),(17.31,57.84,-27.48,1.13),
+          (20.71,54.14,-29.32,1.18),(20.71,49,-29.5,1.11))
     bulb=lure.joint('lantern',19,46,-29.5)
     bevel(bulb,'reef',19,45,-29.5,2.93,2.21,2.93)
     bevel(bulb,'iris',19,42,-29.5,5.04,4.53,4.68,.17)
     bevel(bulb,'pupil',19,41.62,-29.81,3.72,3.51,4.39,.16)
+    bulb.translate(1.71,3,0)
     tail=back
     for i,(z,y,w,d) in enumerate([(15,29,17,16),(26,31,10,13),(36,35,6,11),(44,40,3.5,10),(52,44,2.36,11)]):
         tail=tail.joint('tail_'+str(i),0,y,z-d*.4)
@@ -173,54 +179,72 @@ def thalassor():
               w*.81,w*.41,end=(w*.47,w*.21))
         strip(tail,'reef',(0,y+w*.44-d*.2,z-d*.54),(0,y+w*.27+d*.2,z+d*.54),
               1.51,1.19,end=(1.04,.91))
+        if i==4:
+            taper(tail,'mantle',(0,y,53.1,2.91),(0,48.71,60.17,1.84),(-1.79,49.19,65.76,.17))
+            strip(tail,'reef',(0,46.31,56.31),(-.41,49.13,62.86),1.07,1.04,end=(.31,.21))
         if i in (2,3):
             for s,n in SIDES:
-                strip(tail,'ocean',(0,y+1,z-.9),(s*6.18,y+4.1,z+9.7),
+                strip(tail,'ocean',(0,y+1,z-.9),(s*5.97,y+1.84,z+9.41),
                       4.91,1.82,end=(.3,.28))
+    # Four different sweeps on each side. The paired dark streamers
+    # keep their own curl, recessed behind the three lit tendrils.
+    fans={
+        -1:[
+            [(3,18,-6),(5,14,-9),(7,10,-8),(6,6,-9),(4,4,-9),(5,2,-10)],
+            [(8,19,-8),(11,14,-10),(15,10,-11),(20,7,-13),(20,3,-12),(17,2,-11)],
+            [(12,21,-6),(18,15,-6),(24,13,-5),(29,10,-3),(31,7,-4),(29,5,-4)],
+            [(15,21,3),(22,17,4),(29,14,4),(36,10,3),(36,7,3),(33,7,2)]],
+        1:[
+            [(3,18,-5),(4,14,-7),(5,10,-6),(7,8,-5),(7,5,-6),(5,3,-7)],
+            [(8,19,-6),(8,14,-7),(10,10,-9),(9,7,-11),(8,3,-13),(11,2,-13)],
+            [(11,19,-4),(13,16,-6),(16,13,-8),(22,10,-9),(23,6,-10),(21,4,-11)],
+            [(14,20,2),(19,15,3),(22,12,4),(27,13,3),(28,16,3),(30,16,4)]]
+    }
     for s,n in SIDES:
-        for i in range(4):
+        for i,stations in enumerate(fans[s]):
             parent=back
-            z=-8.4+i*5.4
-            p=(s*(8.82+i*2.2),20,z)
-            for j,(x,y,dz) in enumerate([(11.6,15,1),(15.7,10,.3),(16.4,6,-2.73),
-                                         (14.4,4,-5.71),(12.97,6,-7.4)]):
+            pink=i==1 or i==2
+            knots=[(s*x,y,z) for x,y,z in stations]
+            for j,(p,q) in enumerate(zip(knots,knots[1:])):
                 arm=parent.joint('ribbon_'+n+str(i)+'_'+str(j),*p)
-                q=(s*(x+5.53*i+sin(i*1.84+j)*1.63),y+i*1.3,z+dz+i*j)
-                outer=(i in (0,3))
-                mat='tongue' if outer else 'brine'
-                h=3.81-.56*j
-                strip(arm,mat,p,q,h,h*.83,end=(h-.41,h*.83-.28),lap=.79)
-                if outer and j<4:
-                    bevel(arm,'star',q[0],q[1],q[2]-h*.34,1.32-.14*j,1.47-.13*j,1.24,.21,rz=45)
-                    bevel(arm,'brine',q[0],q[1],q[2]-h*.34-.67,.51,.51,.41,.22,rz=45)
+                h=4.24-.59*j
+                ink='tongue' if pink else 'brine'
+                bevel(arm,ink,*p,h*.91,h*.87,h*.89,.17)
+                strip(arm,ink,p,q,h,h*.89,end=(h-.46,h*.89-.29),lap=.79)
+                if pink and j<4:
+                    mid=tuple(a*.43+b*.57 for a,b in zip(p,q))
+                    bevel(arm,'star',*offset(mid,z=-h*.42),1.54-.17*j,1.61-.14*j,1.24,.21,rz=45)
+                    bevel(arm,'brine',*offset(mid,z=-h*.42-.66),.61,.61,.41,.22,rz=45)
                 if j==4:
-                    x1,y1,z1=q
-                    if i in (0,2):
-                        taper(arm,mat,(*q,.89),(x1+s*1.48,y1+.63,z1-.41,.58),
-                              (x1+s*1.92,y1-.32,z1-.67,.27))
+                    if i==0:
+                        taper(arm,ink,(*q,1.11),(*offset(q,s*.67,.43,1.04),.81),
+                              (*offset(q,s*1.63,1.26,1.39),.27))
+                    elif i==1 or i==3:
+                        full=2.86 if i==1 else 2.09
+                        taper(arm,ink,(*q,1.36),(*offset(q,s*.19,full,.21),1.14),
+                              (*offset(q,s*2.36,full,.73),.91),(*offset(q,s*2.17,full-1.13,.93),.41))
                     else:
-                        strip(arm,mat,q,(x1+s*.22,y1+2.91,z1-.85),1.04,.85,end=(.11,.16))
-                parent,p=arm,q
-
-    # Lift the lantern clear of the port eye. Separate the tendril fans.
+                        taper(arm,ink,(*q,1.17),(*offset(q,s*.13,-1.61,.19),.73),
+                              (*offset(q,s*1.36,-2.17,.63),.26))
+                parent=arm
     lure.translate(2.51,.91,0)
     head.beam('mantle',(0,36,-12),(2.51,37.91,-12.1),2.95)
-    for s,n in SIDES:
-        for i in range(4):
-            r.joints['ribbon_'+n+str(i)+'_0'].translate(s*(i-1)*1.21,-.46,-5.33)
     idle=r.clip('swim_idle',3.14,True)
-    idle.sway(back,(0,1.36,0),move=True).sway(back,(3.8,3.6,2.1),.32)
-    idle.sway(head,(1.92,-4.4,-2.3),.19).sway(jaw,(4.53,0,0),.61,(-7.6,0,0))
+    idle.sway(back,(0,1.19,0),base=(0,2.47,0),move=True).sway(back,(2.47,3.6,1.61),.32)
+    idle.sway(head,(1.92,-4.4,-2.3),.19).sway(jaw,(3.17,0,0),.61,(-2.71,0,0))
     idle.sway(lure,(4,7,3),.63).sway(bulb,(11,2,9),.53)
     for j in range(5):
-        idle.sway('tail_'+str(j),(4,10+j*1.44,3),.46-j*.11)
+        idle.sway('tail_'+str(j),(2.41,5+j*.71,2),.46-j*.11,
+                  ((-4,-11,-5,17,22)[j],(-23,-17,-11,-7,-6)[j],0))
+    idle.sway('horn_right',(1,4,2),.37,(0,7,11))
+    idle.sway('horn_left',(2,3,1),.49,(0,-6,4))
     for s,n in SIDES:
         for j in range(6):
-            idle.sway('wing_'+n+str(j),(1.41,1.53*s,s*(9.7 if j==0 else 5.47)),
+            idle.sway('wing_'+n+str(j),(1.41,1.53*s,s*(7.13 if j==0 else 3.73)),
                       .06-j*.088)
         for i in range(4):
             for j in range(5):
-                idle.sway('ribbon_'+n+str(i)+'_'+str(j),(12+j*1.2,s*8,s*(12-i)),
+                idle.sway('ribbon_'+n+str(i)+'_'+str(j),(7+j*.91,s*5,s*(6-.61*i)),
                           .72+i*.21-j*.1+s*.02)
     for name,length,at,bend,flap,roll,yaw,jaw_open in [
         ('hydro_beam',2.2,.42,11,22,12,0,21),

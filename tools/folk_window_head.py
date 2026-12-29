@@ -31,7 +31,7 @@ SHAPES=(
 )
 
 
-def portrait(p,f):
+def portrait(p,f,*,coif=True):
     j=f.job
     width,jaw,chin,top,slope,opening,mouth,smile=SHAPES[j]
     h=p.head
@@ -65,7 +65,8 @@ def portrait(p,f):
         cut(h,K,R(28.318,1.066,2.134,.227,t,-1.976,.361*s),
             R(31.688,1.514,3.361,.336,t,-1.542),north='curl')
         bevel(h,K,t,29.674,.99,1.387,4.103,2.844,.247,rz=-s*7,north='curl')
-    still(p,f,slope,opening,mouth,smile)
+    still(p,f,slope,opening,mouth,smile,glasses=coif)
+    if not coif:return
     if j in (CLOTH,DANCER,CASH,READER,BLOOMS):
         if f.girl:ringlets(p,f)
         else:short_curls(p,f)
@@ -81,7 +82,7 @@ def portrait(p,f):
         whiskers(p,f)
 
 
-def still(p,f,slope,h,w,tilt):
+def still(p,f,slope,h,w,tilt,*,glasses=True):
     j=f.job
     a=p.face
     b=p.rig.joints['still_eyes']
@@ -105,12 +106,12 @@ def still(p,f,slope,h,w,tilt):
         a.box(K,x+s*.924,y+1.163+slope*.014,-3.445,.381,.277,.344,rz=s*(slope-24))
         p.lids.box(H,x,y+1.231,-2.617,1.846,h+.453,.232,north='shell_light')
         p.lids.box('hairline',x,y+.822,-2.673,1.79,.148,.164)
-        if j in (TEA,MUSIC):
+        if glasses and j in (TEA,MUSIC):
             a.hoop('goldfoil' if j==TEA else 'cocoa',x,28.314,-3.882,
                    1.069 if j==TEA else 1.116,.142 if j==TEA else .231,.237,n=8)
             a.beam('saddle',(x+s*1.049,28.469,-3.863),(s*3.226,28.677,-2.509),.155)
             a.box('white',x+.678,29.064,-4.018,.448,.129,.147,rz=-34)
-    if j in (TEA,MUSIC):a.box('saddle',0,28.378,-3.891,.871,.144,.25)
+    if glasses and j in (TEA,MUSIC):a.box('saddle',0,28.378,-3.891,.871,.144,.25)
     nose=.862 if f.stocky or f.senior else .629
     bevel(a,H,0,27.716,-3.549,nose,.661,.842,.162)
     a.box(H,.031,27.438,-3.617,nose*.969,.167,.763,north='inner_ear')

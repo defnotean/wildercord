@@ -51,7 +51,13 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     @Override public String key(){return "road/"+work.role()+"/"+resident.getUUID();}
     @Override public long context(){
         var field=RoadHand.look(resident);
-        return field==null?0:RoadCompany.turn(resident)^((long)(field.ordinal()+1)<<56);
+        if(field!=null)return RoadCompany.turn(resident)^((long)(field.ordinal()+1)<<56);
+        var post=WayRole.of(resident);
+        return post!=null && resident instanceof Mob m?WayLife.context(m)^((long)(post.ordinal()+18)<<56):0;
+    }
+    private WayVoice post(ServerPlayer p){
+        var job=WayRole.of(resident);
+        return job!=null && resident instanceof Mob m?new WayVoice(m,job,p):null;
     }
     private RoadStories stories(ServerPlayer p){
         var field=RoadHand.look(resident);
@@ -60,7 +66,13 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     @Override public Component place(){return line("circle."+work.circuit());}
     @Override public Page page(int route,VisitorBook memory){return new Page(words(work,"hello"),0,BACK);}
     @Override public void listen(ServerPlayer guest,boolean first,boolean finished){
-        if(finished || !(resident instanceof Mob mob))return;
+        if(!(resident instanceof Mob mob))return;
+        var local=post(guest);
+        if(local!=null){
+            WayLife.listen(mob,guest,finished);
+            if(first && !finished)local.greet();
+        }
+        if(finished)return;
         var visit=stories(guest);
         if(first && visit!=null)visit.greet();
         mob.getNavigation().stop();
@@ -93,6 +105,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
         var visit=stories(p);
         if(visit!=null && route>=RoadStories.VISIT)return visit.page(route);
+        var local=visit==null?post(p):null;
+        if(local!=null && route>=WayVoice.VISIT)return local.page(route);
         var state=RoadBook.of(p);
         var origin=work.before();
         int row=work.circuit();
@@ -150,6 +164,7 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         String response=state.arrived(work) && memory.find(key())>0?"later":"hello";
         Component welcome=words(work,response);
         if(visit!=null)welcome=visit.greeting(menu,welcome);
+        else if(local!=null)welcome=local.greeting(menu,welcome);
         return new Page(welcome,menu,memory.find(key())==0?VISIT:0);
     }
 }

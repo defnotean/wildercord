@@ -1,5 +1,7 @@
 """Private visits, promises and joint craft marks for the sixteen road workers."""
 
+import way_station
+
 PREFIX = "company.wildercord."
 LINES = {
     "visit": "Have a little time?",
@@ -263,4 +265,151 @@ for role, lines in PEOPLE.items():
         raise ValueError(role)
     for label, line in zip(PARTS, lines):
         LINES[role + "." + label] = line
+
+# A continuation of the letter circuits, voiced by the same workers.
+# The walking observations don't assume that a letter has arrived yet.
+ROAD_TALK = {
+    "miller": (
+        "I always walk faster with my hands empty. Give me a nudge if I start getting ahead.",
+        "There’s a pock in my kneading board the size of a little thumb. The board was new that morning.",
+        "Six hands pressed in. Only the smallest one left a mark. I start every batch on that corner now."),
+    "netweaver": (
+        "A net will tell you which shoulder you favour. Mine leans left even when I’ve left the rope at home.",
+        "I’ve got a length of blue thread I can’t bring myself to cut.",
+        "My daughter spun it. She wants it in a net. I’m trying to learn how to mend one without using up all the blue."),
+    "boatwright": (
+        "One long step, one short. That’s what happens when you spend all morning braced against the same plank.",
+        "I once painted the bottom of a little boat bright yellow. The man who ordered it was furious.",
+        "His boy had asked for it. Wanted to be sure the fish could see him coming."),
+    "tutor": (
+        "Listen to my heel for three steps. Now the toe. Which warning would you trust in a duel?",
+        "The day I learned to keep my head still, I walked straight into a hanging pan.",
+        "My teacher rang the pan every morning after that. I still duck when I hear one."),
+    "delver": (
+        "It takes me a while to stop counting how many paces I am from the door.",
+        "Somewhere in my pack there’s half a spoon. I know exactly where the other half is.",
+        "Stuck in a crack, holding a little door open for a mouse. We shared our crumbs with her for a winter."),
+    "factor": (
+        "Do me a kindness. If I start guessing the price of your boots, change the subject.",
+        "My brother paid for two places on a cart. I sat in neither of them.",
+        "I got the roof. You can see all the way to the back of the line from up there. Best seat I’ve ever had."),
+    "runesmith": (
+        "When a line is giving me trouble I have to walk the length of it. It looks a bit odd from a window.",
+        "I keep a little brass plate with a perfect A on one side. My mother checks on it every visit.",
+        "Turn it over and you’ll find the other twenty attempts. She likes that side best."),
+    "courier": (
+        "My pocket’s on the inside. I pat the outside every few steps anyway.",
+        "Lio says I’m the only courier who can’t manage to post a letter.",
+        "I can carry anyone else’s. My own have to be perfect. I’ve had the same one in my bag since spring."),
+    "papermaker": (
+        "If I start looking for rags, remind me what we came out for.",
+        "I tried to make paper quiet enough to write on while somebody was sleeping.",
+        "Got the paper right in the end. Then I had to do something about the pen."),
+    "beekeeper": (
+        "I give the girls a little time to follow me before I turn. You can usually hear who’s coming.",
+        "I used to leave two cups out every morning. One of mine would fill up with bees.",
+        "The herbalist showed me how to float a twig in it. Gave the girls a little landing stage."),
+    "shepherd": (
+        "If I whistle, ignore it. That’s usually for somebody with four legs.",
+        "I can call each ewe by name. Father could tell who was missing by listening.",
+        "I’m getting there. There’s one I know by the way she takes a breath between bites."),
+    "herbalist": (
+        "Let’s go slowly for a stretch. I find the best things when I stop looking too far ahead.",
+        "I always came back from a visit to the hives with sticky elbows. Everybody blamed the bees.",
+        "I used to rest my arms on the lid of the honey crock to get a good look inside."),
+    "lightkeeper": (
+        "I like having company on a walk. It stops me turning round to count the lights.",
+        "I know every stitch in the cuffs of this coat. There’s a green one right at the end of the seam.",
+        "It came from a kite. We ran out of blue thread. I’d know that kite anywhere."),
+    "assayer": (
+        "That little rattle’s the scale pan. I tried leaving it behind once. Kept checking my bag.",
+        "Do you know what’s on the other side of my smallest weight?",
+        "A sleeping fox, no bigger than a nail paring. The maker knew who’d be looking through a lens."),
+    "surveyor": (
+        "Stop me if I take a shortcut. I once added a whole afternoon to a walk that way.",
+        "I leave a little blank space in the corner of every map I sell.",
+        "People draw their own way home there. A child once brought one back with a drawing of a dog."),
+    "lookout": (
+        "Every time I head out, I try to find one thing I couldn’t see from above.",
+        "Somebody once lit a lantern for me in the middle of a clear day. I climbed all the way down to ask why.",
+        "They’d just finished making it. Wanted me to be the first to see."),
+}
+if ROAD_TALK.keys() != PEOPLE.keys():
+    raise ValueError("The road stories and the workers must agree")
+for role, (walk, camp, reply) in ROAD_TALK.items():
+    LINES[role + ".walk"] = walk
+    LINES[role + ".camp"] = camp
+    LINES[role + ".reply"] = reply
+
+LINES.update({
+    "take_road": "Where else could we go?",
+    "choose_destination": "I can spare an hour. There might be a fire or a place to buy supper nearby. Or show me a mark on your map.",
+    "choose_fire": "Find a campfire",
+    "choose_host": "Call on the inn or caravan",
+    "choose_mark": "Visit my tracked waypoint",
+    "another_day": "Let’s start with a short walk. I’d like to know who I’m travelling with.",
+    "set_out": "I know a way to %s, near X %s, Z %s. Close this and keep me in sight. Ask with your feather if we stop.",
+    "destination.fire": "the campfire",
+    "destination.inn": "the inn",
+    "destination.wagon": "the caravan",
+    "destination.mark": "your map mark",
+    "unavailable.fire": "I need a lit campfire with room beside it. Try one within eleven blocks, or track a waypoint beside one nearby.",
+    "unavailable.inn": "I don’t see an inn cook or a caravan trader we could reach on foot. I need to stay within 28 blocks of here.",
+    "unavailable.wagon": "The wagons are out of reach. We can try when they come closer.",
+    "unavailable.mark": "Track a waypoint on clear ground between five and 28 blocks from here. We need a way there on foot.",
+    "rain": "My collar’s filling up. Ask me with your feather. Shall we look for a roof or go on?",
+    "find_roof": "Let’s find shelter",
+    "keep_walking": "Think we can go on?",
+    "no_roof": "No dry roof I can get to. We could head back or wait here for a break.",
+    "found_roof": "This way. There’s a dry patch over here.",
+    "take_cover": "That’s better. Let’s listen to the rain for a bit. We can go on once it eases.",
+    "rain_over": "The rain’s let up. Ready? Let’s go.",
+    "refuse_storm": "I’m going to sit this one out. You can wait with me if you like.",
+    "carry_on": "All right. We’ll keep close and see how far we get.",
+    "wait.host": "I can’t catch their eye. We can wait a little or give them some space.",
+    "wait.coals": "I can’t see the flame. Check the fire. If it’s out, a spark might be enough.",
+    "stay_button": "I’ll wait with you",
+    "wait_again": "Give it another moment. Put the feather away and watch with me.",
+    "check_again": "How are you doing?",
+    "miss.host": "We missed them. Let’s get back while it’s light.",
+    "miss.coals": "Let it go. There’ll be another fire.",
+    "welcome.inn": "%s! There’s room for two by the hearth. Come over to the counter if you want a hot bowl.",
+    "welcome.wagon": "%s, good to see you. Keep your bags together or we’ll be taking them along with us.",
+    "reach.wagon": "We caught the caravan. Have a look at the stock if you like. I’ll wait here.",
+    "reach.inn": "We made it. I’ll wait here if you’d like to buy a bowl from the cook. Come back with your feather to share it.",
+    "reach.pot": "A hot pot. Cook with a bowl as usual. Ask me with your feather when you’re ready to share.",
+    "reach.fire": "A fire at last. Set your Camp Pot over it if you’d like to cook. I’ll stay a while.",
+    "see.quilt": "You’ve been sewing on the road. Come closer, I want to see how you turned that corner.",
+    "see.sketch": "There. In the smoke. I thought I was the only one who saw it.",
+    "road_story": "Tell me about yourself",
+    "ask_more": "I’m listening. Go on.",
+    "share_bowl": "Share a hot meal",
+    "one_bowl": "Share one %s",
+    "offer_dish": "One bowl between us. You’ll get half the food and your bowl back. Save the whole dish if you need its magic.",
+    "no_dish": "I can’t see a plain Camp Pot meal in your pack. Bring a cooked bowl, or we can sit and talk.",
+    "lost_dish": "I can’t find that dish. Let’s keep our hands out of the pack for now.",
+    "pour": "I’ll hold the bowl. Have the first spoonful and save me a little.",
+    "come_closer": "Come over here a moment so we can hear each other.",
+    "home_button": "Let’s head home",
+    "space_button": "Can we talk about it?",
+    "make_right": "I’m sorry I hurt you",
+    "still_space": "I heard you. I need more time before I’m ready to walk with you.",
+    "cautious": "I’ll try a little walk. Please give me room.",
+    "make_breakfast": "Apologize and give a loaf",
+    "packed": "My pack’s full. Keep it. I’d rather hear what you came to say.",
+    "breakfast": "Thank you. I missed breakfast looking out for you. I’ll take this back with me.",
+    "after.met": "Remember who greeted us at %1$s? You turned round just as I heard my name.",
+    "after.arrived": "I took the long way back from %1$s in my head last night. That turn at X %2$s, Z %3$s is still clear.",
+    "after.wet": "My boots are finally dry after that wet walk towards %1$s. How did yours fare?",
+    "after.shelter": "I’d forgotten how good rain can sound once there’s a roof between you and it. Remember that stop near X %2$s, Z %3$s?",
+    "after.left": "I keep thinking about the visit we missed at %1$s. I’d like to catch them a little earlier next time.",
+    "after.dark": "I’ve tucked away a little dry tinder since our last trip to %1$s. No more cold fingers if I can help it.",
+    "after.danger": "I keep looking over my shoulder since we had to turn back on the way to %1$s. I’m glad you got home.",
+    "after.help": "I’m walking a little easier now. Thank you for checking on me after that scare on the way to %1$s.",
+    "after.supper": "You know what I’ve been hungry for? That %4$s we shared at %1$s. I was scraping the bowl.",
+    "after.quilt": "I tried that stitch you showed me beside %1$s. I’ve got a little way to go yet.",
+    "after.sketch": "I keep seeing that shape from the smoke when I shut my eyes. Do you remember it too?",
+})
+
+LINES.update(way_station.LINES)
 LANG = {PREFIX + key: line for key, line in LINES.items()}

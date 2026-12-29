@@ -12,12 +12,12 @@ BURR={
     'glint':'ffe9cc fffaf8 ffffff',
     'chestnut':'682423 8d331d d47933',
     'nut':'46202a 81301a b5521c ef8b29 f2ad44',
-    'nose':'260b22 430d1b 71091e 9c2638 b75251',
+    'nose':'28091c 590d1f 820f1f b72836 de4851',
     'lobe':'752e24 9a5031 cc7151',
     'inside':'622632 773932 ab5350',
     'skin':'c48167 e89d84 ffc997',
     'ear':'ba775c eca579 ffbf8e',
-    'apricot':'c77e56 f5b182 ffc995 ffd899 ffeac0',
+    'apricot':'da8358 f6a684 ffc69a ffcca3 ffeac0',
     'bisque':'e7ab76 f7c691 ffebbd fff0c6 fff8dc',
     'milk':'be8665 d4a17b eabb93 f9ce9b ffe3ac',
     'feet':'8c4744 c17d68 e9a575',
@@ -47,18 +47,24 @@ def face(b):
          (-8.61,0,5.64,.61,.78,.31))
     bevel(snout,'glint',.29,5.94,-8.57,.32,.28,.24)
     for s in (-1,1):
-        eye(h,s,2.29,5.52,-5.29,1.44,1.68,29,'chestnut')
+        eye(h,s,2.26,5.52,-5.39,1.54,1.72,29,'chestnut')
         # The lip starts low at the tip of the snout and curls into
         # the cheek well behind the hinge of the nose.
         taper(snout,'lobe',(.31*s,5.06,-8.34,.09),(.88*s,4.72,-7.89,.11),
               (1.51*s,4.41,-6.73,.109),(1.83*s,4.57,-6.18,.079))
         bevel(snout,'inside',1.74*s,4.58,-6.18,.14,.18,.24)
         for i in range(4):
-            x=s*(2.09+i*.14)
+            x=s*(2.11+i*.14)
             y=5.23-i*.56
             taper(h,('bisque','milk'),(x,y,-4.69,1.14,1.16),
-                  (x*1.23,y-.69,-3.98,1.29,1.21),
-                  (x*1.48,y-1.59,-2.89+i*.21,.11))
+                  (x*1.26,y-.46,-4.09,1.51,1.46),
+                  (x*1.45,y-1.11,-2.69+i*.19,.11))
+        for k in range(4):
+            x=s*(.76+.61*k)
+            taper(h,('milk','bisque'),
+                  (x,3.98+.19*k,-4.81,1.21,1.16),
+                  (x*1.19,3.26+.26*k,-5.07,1.41,1.32),
+                  (x*1.37,1.54+.49*k,-4.87-.13*k,.09))
         ear=h.joint('ear_'+side(s),2.74*s,6.21,-3.57)
         for layer,(color,size) in enumerate((('apricot',1),('ear',.88),('inside',.68))):
             x=(2.94+layer*.189)*s

@@ -40,6 +40,20 @@ class SpeechTest {
         assertTrue(symbols.containsAll(List.of("P","M","B","V","F","SIL","OW","IY","TH")));
         assertTrue(events.size()>=40);
     }
+    @Test void pellaCuesAreSpecificToThePageAndKeepTheVowSeparate(){
+        var found=new HashSet<String>();
+        for(String page:List.of("cold","awake","standing","recipe","progress.cold","progress.awake",
+                "healed","story","bell","done","work","waiting","line2","declined","absent")){
+            String key=Pella.recording("message.wildercord.sacred_pig."+page);
+            assertFalse(key.isEmpty(),page);
+            assertTrue(found.add(key),page);
+            assertEquals("Sister Pella",Speech.get("pella/"+key).speaker());
+        }
+        assertNotNull(Speech.get("pella/together"));
+        assertEquals("",Pella.recording("message.wildercord.sacred_pig.confirm"));
+        assertEquals("",Pella.recording("message.wildercord.sacred_pig.another"));
+        assertEquals("",Pella.recording("message.wildercord.other.cold"));
+    }
     @Test void roundedAndWideVowelsAreDistinct(){
         var a=Mouth.key(Shape.ROUND);var b=Mouth.key(Shape.WIDE);
         assertTrue(a.width()<b.width() && a.round()>b.round());

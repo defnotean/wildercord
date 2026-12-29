@@ -23,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import dev.wildercord.aura.world.Friendship;
 import dev.wildercord.aura.world.Friendship.Part;
 import dev.wildercord.aura.world.SectCompany;
+import dev.wildercord.aura.world.LessonGuard;
 import dev.wildercord.aura.world.AuraWorld;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -134,6 +135,7 @@ public final class CompanionTest extends BuildingGallery {
         read("lesson","Three safe passes");
         leave();
         client.runOnClient(mc->{if(mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+        int crossings=0;
         for(int i=0;i<3;i++){
             int turn=i;
             long start=0;
@@ -145,6 +147,11 @@ public final class CompanionTest extends BuildingGallery {
             check(start>0,"no turn "+turn);
             var form=world.getServer().computeOnServer(s->SectCompany.move(friend,friend.matchCode()));
             long cue=start+form.launch-5;
+            if(i==0){
+                client.getInput().pressKey(o->o.keyShift);
+                client.waitTicks(3);
+                server(()->check(friend.lessonHands()==0,"guarded before the cue"));
+            }
             world.getServer().waitFor(s->level.getGameTime()>=cue,60);
             if(i!=1)client.getInput().holdKey(o->o.keyShift);
             try{
@@ -153,15 +160,39 @@ public final class CompanionTest extends BuildingGallery {
             }finally{
                 if(i!=1)client.getInput().releaseKey(o->o.keyShift);
             }
-            client.waitTicks(6);
+            if(i==1){
+                long late=start+form.contact+2;
+                world.getServer().waitFor(s->level.getGameTime()>=late,36);
+                client.getInput().pressKey(o->o.keyShift);
+                client.waitTicks(2);
+                server(()->check(friend.lessonHands()==0,"late guard rewrote contact"));
+            }else{
+                int actor=world.getServer().computeOnServer(s->friend.getId());
+                for(int j=0;j<14;j++){
+                    boolean crossed=client.computeOnClient(mc->mc.level.getEntity(actor) instanceof SectMember pupil
+                        && LessonGuard.teacher(mc.player)==pupil && LessonGuard.vertex(pupil.lessonHands())>=0);
+                    if(crossed){
+                        crossings++;
+                        client.waitTicks(1);
+                        break;
+                    }
+                    client.waitTicks(1);
+                }
+                server(()->{
+                    var signal=friend.lessonHands();
+                    System.out.println("PARTNER RETURN "+form.cut+" "+LessonGuard.start(signal)+
+                        " sample "+LessonGuard.check(signal)+" corner "+LessonGuard.vertex(signal));
+                });
+            }
             client.takeScreenshot(TestScreenshotOptions.of("company_touch_"+turn).disableCounterPrefix());
         }
+        check(crossings>=1,"no physical guard on either accepted turn");
         client.waitTicks(62);
         client.runOnClient(mc->{if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();});
         server(()->{
             System.out.println("COMPANY TRAIN "+memory()+" "+friend.strength());
             check(memory().practices()==1 && memory().defences()==2,"practice "+memory());
-            check(!friend.company().busy() && friend.matchStart()==0,"activity remained");
+            check(!friend.company().busy() && friend.matchStart()==0 && friend.lessonHands()==0,"activity remained");
             check(user().getHealth()==user().getMaxHealth() && friend.getHealth()==friend.getMaxHealth(),"training damage");
             check(friend.strength()>=initial+5,"too little practice");
         });

@@ -80,11 +80,18 @@ public final class DiscipleForm {
     }
 
     public record Stroke(DiscipleForm form,int grade,float force,int duration,float phase,float beat,
-                         SchoolCadence cadence,int accent){
+                         SchoolCadence cadence,int accent,int correction){
+        public Stroke(DiscipleForm form,int grade,float force,int duration,float phase,float beat,SchoolCadence cadence,int accent){
+            this(form,grade,force,duration,phase,beat,cadence,accent,0);
+        }
+        Stroke coached(int motion){
+            return motion==0?this:new Stroke(form,grade,force,duration,phase,beat,cadence,accent,motion);
+        }
         // Fixed recital clocks keep their existing cycle.
         public Stroke(DiscipleForm form,int grade,float force,int duration,float phase,float beat){
             this(form,grade,force,duration,phase,beat,SchoolCadence.EMBER,-1);
         }
+        public String clip(String school){return PracticeAdjustment.clip("form_"+school,correction);}
         public float offset(){return (phase-beat)*duration;}
         public float seconds(float earlier){
             float t=phase-earlier/duration;

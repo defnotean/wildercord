@@ -26,6 +26,7 @@ public final class SectExchange {
     private static final int FIRST=16, VERSE=84, LINES=4;
     private Talk meeting;
     boolean inConversation(){return meeting!=null;}
+    CourtPeers.Pause bookmark(SectMember self){return meeting==null?null:meeting.bookmark(self);}
     private SchoolVisit visit(){return meeting==null?null:meeting.visitor;}
     boolean visiting(SectMember m,ServerPlayer player){
         var current=visit();
@@ -317,7 +318,7 @@ public final class SectExchange {
             int line=line(now);
             if(line>=LINES){
                 if(heard.complete())story.settle(first,second,slot,now);
-                close();
+                close(heard.complete());
                 return;
             }
             if(line!=phase){
@@ -333,13 +334,24 @@ public final class SectExchange {
             if(now>=end-12 && speaker.speechEnd()==end)heard.heard(actor==first,line);
         }
 
-        void close(){
+        /** Snapshot only. An autosave neither closes a live exchange
+         * nor claims the current slot before the final line is heard. */
+        CourtPeers.Pause bookmark(SectMember self){
+            if(self!=first && self!=second)return null;
+            var answer=visitor==null?null:visitor.ending(first);
+            var pending=answer!=null?answer:story;
+            int turns=answer!=null?0:Math.min(LINES-1,heard.together());
+            return pending.bookmark(self.friends(),(self==first?second:first).person(),self==first,slot,turns);
+        }
+        void close(){close(false);}
+        private void close(boolean settled){
+            var answer=visitor==null?null:visitor.ending(first);
             if(visitor!=null){
                 visitor.release();
                 visitor=null;
             }
-            if(!heard.complete() && heard.together()>story.resume())
-                story.pause(first.friends(),second.friends(),slot,heard.together());
+            if(answer!=null)answer.pause(first.friends(),second.friends(),slot,0);
+            else if(!settled)story.pause(first.friends(),second.friends(),slot,Math.min(LINES-1,heard.together()));
             first.exchange().meeting=second.exchange().meeting=null;
             first.quiet();
             second.quiet();

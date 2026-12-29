@@ -31,7 +31,7 @@ final class SchoolVisit {
         Event toPlayer(boolean opener){
             if(dispute())return (this==FIRST)==opener?Event.SHARED:Event.RIVAL;
             return switch(this){
-                case HEELS,WRISTS->Event.TRAINED;
+                case HEELS,WRISTS->Event.SHARED;
                 case SHARE->Event.REPAIR;
                 case LISTEN->Event.CONFIDENCE;
                 case BREAD->opener?Event.FED:Event.MET;
@@ -48,6 +48,15 @@ final class SchoolVisit {
     static Component busy(){return text("busy");}
     static boolean accepts(int route){
         return route<=ASK && route>=LEAVE || route<=DECIDE && route>DECIDE-ALL.length;
+    }
+    /** Revalidate the current turn even for inline replies. A bread
+     * confirmation cannot be turned into an old choice from the menu. */
+    static boolean current(int route,boolean joined,boolean confirming,boolean closed){
+        if(closed || !accepts(route))return false;
+        if(route==LEAVE)return true;
+        if(!joined)return route==ASK;
+        if(confirming)return route==GIVE;
+        return route!=GIVE && route!=ASK && route!=Answer.BREAD.route();
     }
     static Answer branch(String topic){
         if(!topic.startsWith("guest_"))return null;
@@ -138,9 +147,12 @@ final class SchoolVisit {
             && !player.isUsingItem() && !target.life().full() && !target.life().ateRecently(target.level().getGameTime())
             && Friendship.of(player,target).available(Part.MEAL,Friendship.day(target));
     }
+    private boolean available(Answer reply){
+        return !CourtCoach.teach(reply) || CourtCoach.free(first) && CourtCoach.free(second);
+    }
     private Page options(Component question){
         var answers=new ArrayList<Choice>();
-        for(var a:choices(matter,turn))answers.add(pick(a.id(),a.route()));
+        for(var a:choices(matter,turn))if(available(a))answers.add(pick(a.id(),a.route()));
         if(matter!=Matter.PRIVATE && matter!=Matter.PLATFORM && feedable())answers.add(pick("offer",OFFER));
         answers.add(pick("about",ABOUT));
         answers.add(pick("leave",LEAVE));
@@ -148,7 +160,7 @@ final class SchoolVisit {
     }
     Page answer(int route){
         long now=target.level().getGameTime();
-        if(closed || !reading(now))return gone();
+        if(!current(route,joined,confirmed,closed) || !reading(now))return gone();
         if(route==LEAVE){
             closed=true;
             return new Page(text("leave"),0);
@@ -177,7 +189,7 @@ final class SchoolVisit {
         Answer selected;
         if(route==GIVE && confirmed){
             confirmed=false;
-            if(!feedable())return new Page(text("changed"),0);
+            if(!feedable()){closed=true;return new Page(text("changed"),0);}
             var item=player.getMainHandItem();
             var meal=item.get(DataComponents.FOOD);
             if(meal==null || !target.life().feed(meal.nutrition(),now))return gone();
@@ -188,7 +200,7 @@ final class SchoolVisit {
         }else{
             if(route>DECIDE || route<=DECIDE-ALL.length)return gone();
             selected=ALL[DECIDE-route];
-            if(!choices(matter,turn).contains(selected))return gone();
+            if(!choices(matter,turn).contains(selected) || !available(selected))return gone();
         }
         choice=selected;
         closed=true;
@@ -205,6 +217,6 @@ final class SchoolVisit {
     CourtPeers.Scene ending(SectMember left){
         if(choice==null)return null;
         var opener=choice==Answer.BREAD?(first==target?second:first):first;
-        return new CourtPeers.Scene(choice.topic(),opener!=left,0,0);
+        return new CourtPeers.Scene(choice.topic(),opener!=left,0,0,Life.identity(player));
     }
 }

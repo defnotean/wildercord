@@ -24,7 +24,8 @@ final class WildFigure<M extends EntityModel<WildlifeRenderState>> extends Rende
         HARE("rimehare"),
         HEDGE("thistle_hedgehog"),
         MOTH("glimmerwing"),
-        FOX("cinderfox");
+        FOX("cinderfox"),
+        MOSS("mossback_tortoise");
 
         final String name;
         final Identifier original;
@@ -93,6 +94,11 @@ final class WildFigure<M extends EntityModel<WildlifeRenderState>> extends Rende
         return true;
     }
 
+    static void frame(PoseStack stack) {
+        stack.translate(0,1.501,0);
+        stack.scale(-1F/16,-1F/16,1F/16);
+    }
+
     @Override public void submit(PoseStack stack,SubmitNodeCollector collector,int light,
                                  WildlifeRenderState state,float yRot,float xRot) {
         if(!available(state) || mesh==null)return;
@@ -105,8 +111,7 @@ final class WildFigure<M extends EntityModel<WildlifeRenderState>> extends Rende
         try {
             // RenderLayer starts at vanilla's upside-down model origin.
             // Restore the animal's ground frame, in model pixels.
-            stack.translate(0,1.501,0);
-            stack.scale(-1F/16,-1F/16,1F/16);
+            frame(stack);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(coat[variant]),
                 (root,out)->rig.shape(pose,root,out,light,overlay,-1));
             if(subject!=Subject.HEDGE && alpha>=4)collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(lightMap[variant]),

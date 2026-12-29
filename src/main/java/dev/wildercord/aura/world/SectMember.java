@@ -37,12 +37,15 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> MATCH=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> INLAY=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.BLOCK_POS);
+    public long lessonHands(){return entityData.get(HANDS);}
+    void lessonHands(long value){entityData.set(HANDS,value);}
     private final SectSparring sparring=new SectSparring();
     public SectSparring sparring(){return sparring;}
     public long matchStart(){return entityData.get(START);}
     public int matchCode(){return entityData.get(MATCH);}
     public BlockPos matchMark(){return entityData.get(INLAY);}
     void match(int code,long time,BlockPos origin){
+        if(lessonHands()!=0)lessonHands(0);
         entityData.set(MATCH,code);
         entityData.set(INLAY,origin);
         entityData.set(START,time);
@@ -122,6 +125,21 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Long> CRUST=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> BREAD_YAW=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Long> PRACTICE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> HANDS=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Byte> CORRECTION=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.BYTE);
+    CourtCoach coach=new CourtCoach();
+    public int coaching(){return entityData.get(CORRECTION);}
+    void coaching(int motion){if(coaching()!=motion)entityData.set(CORRECTION,(byte)motion);}
+    private int practicePace(){
+        return PracticeClock.tempo(dev.wildercord.folk.Life.trait(this,dev.wildercord.folk.Temperament.Trait.DISCIPLINE),
+            dev.wildercord.folk.Life.trait(this,dev.wildercord.folk.Temperament.Trait.CAUTION));
+    }
+    int classStart(long start){
+        long stamp=PracticeClock.inClass(start,DiscipleForm.of(person(),rank()),school(),practicePace(),strength(),power());
+        coaching(0);
+        entityData.set(PRACTICE,stamp);
+        return (int)stamp&255;
+    }
     /** A late observer gets the current throw directly from the server.
      * The next change of rate waits for the return to guard. */
     public DiscipleForm.Stroke practice(float partial){
@@ -131,13 +149,12 @@ public final class SectMember extends PathfinderMob {
             return form.sample(now,partial,strength(),power());
         long cycle=entityData.get(PRACTICE);
         if(level() instanceof ServerLevel && (!PracticeClock.valid(cycle)
-                || Math.floorMod(now-PracticeClock.start(cycle),(int)cycle&255)==0)){
-            int pace=PracticeClock.tempo(dev.wildercord.folk.Life.trait(this,dev.wildercord.folk.Temperament.Trait.DISCIPLINE),
-                dev.wildercord.folk.Life.trait(this,dev.wildercord.folk.Temperament.Trait.CAUTION));
-            long next=PracticeClock.next(cycle,now,form,school(),pace,strength(),power(),getUUID().hashCode());
+                || !inCircle() && Math.floorMod(now-PracticeClock.start(cycle),(int)cycle&255)==0)){
+            long next=PracticeClock.next(cycle,now,form,school(),practicePace(),strength(),power(),getUUID().hashCode());
             if(next!=cycle)entityData.set(PRACTICE,cycle=next);
         }
-        return PracticeClock.valid(cycle)?PracticeClock.sample(cycle,now,partial,form,school()):
+        return PracticeClock.valid(cycle)?PracticeClock.sample(cycle,now,partial,form,school()).coached(
+            duty()==SectDuty.DRILL?coaching():0):
             form.sample(now,partial,strength(),power());
     }
     public float breadYaw(){return entityData.get(BREAD_YAW);}
@@ -331,6 +348,8 @@ public final class SectMember extends PathfinderMob {
         builder.define(GUEST,0L);
         builder.define(MATCH,0);
         builder.define(INLAY,BlockPos.ZERO);
+        builder.define(HANDS,0L);
+        builder.define(CORRECTION,(byte)0);
     }
 
     public SectRole rank(){return SectRole.get(entityData.get(RANK));}
@@ -531,12 +550,15 @@ public final class SectMember extends PathfinderMob {
 
     @Override public void tick(){
         super.tick();
+        if(level().isClientSide() && lessonHands()!=0)LessonGuard.link(this);
         if(level() instanceof ServerLevel server){
             dev.wildercord.folk.Utterance.tick(this);
-            if((duty()==SectDuty.DRILL || duty()==SectDuty.TAKE) && rank().sword() && matchStart()==0
-                    && isAlive() && hurtTime==0 && onGround() && !isPassenger() && !isSleeping()
-                    && server.getGameTime()-changed()>=5 && getDeltaMovement().horizontalDistanceSqr()<.0144)
-                PracticeSound.step(server,this);
+            boolean throwing=(duty()==SectDuty.DRILL || duty()==SectDuty.TAKE) && rank().sword() && matchStart()==0
+                && isAlive() && hurtTime==0 && onGround() && !isPassenger() && !isSleeping()
+                && server.getGameTime()-changed()>=5 && getDeltaMovement().horizontalDistanceSqr()<.0144;
+            if(coach.waiting())coach.tick(this,server.getGameTime(),throwing && duty()==SectDuty.DRILL
+                && resident() && !busy() && wrist()==0 && !life.tired() && !life.hungry() && !SpareLesson.reserved(this));
+            if(throwing)PracticeSound.step(server,this);
         }
         if(!level().isClientSide() && isSleeping() && resident() &&
                 (plan().duty()!=SectDuty.SLEEP || !level().getBlockState(pillow()).is(net.minecraft.tags.BlockTags.BEDS))){
@@ -701,7 +723,8 @@ public final class SectMember extends PathfinderMob {
         life.write(out);
         hearth.write(out);
         gathering.write(out);
-        friends.write(out);
+        friends.write(out,exchange.bookmark(this));
+        coach.write(out);
         sparring.write(out);
         long clock=entityData.get(PRACTICE);
         if(PracticeClock.valid(clock))out.putLong("PracticeClock",clock);
@@ -726,6 +749,8 @@ public final class SectMember extends PathfinderMob {
         gathering.read(in);
         friends=new SectFriends(person(),campus);
         friends.read(in);
+        coach=new CourtCoach();
+        coach.read(in,person());
         sparring.read(in);
         long clock=in.getLongOr("PracticeClock",0);
         entityData.set(PRACTICE,PracticeClock.valid(clock)?clock:0);

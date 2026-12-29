@@ -154,7 +154,8 @@ def sleeve(p,f,s,side):
     bands(b,hue,r(17.81,q*.789),r(19.281,q*.974),r(22.119,q*1.088,.081,.18),
           r(24.241,q,.101,.567),r(24.663,q*.741,.14,.681,-.151))
     low=14.69 if j!=SWEEP else 16.141
-    cuff=q*(1.284 if j in (SCHOLAR,NOBLE,MASTER) else 1.036)
+    cuff=q*(1.284 if j in (SCHOLAR,NOBLE) else .881 if j==MASTER else 1.036)
+    if j==MASTER:low=15.687
     bands(wrist,hue,r(low,cuff),r(low+.819,cuff*.994),r(18.861,q*.834))
     trim=U if j in (BANKER,HERALD,SWEEP) else G
     bevel(wrist,trim,x,low+.19,-.083,cuff+.191,.682,cuff*1.067+.226,.207,rz=-s*8)

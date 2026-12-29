@@ -188,7 +188,7 @@ final class AfterWork extends Goal {
         long sky=actor.level().getOverworldClockTime();
         boolean rain=actor.level().isRaining();
         boolean hurt=actor.getHealth()<actor.getMaxHealth()*.48F;
-        Task next=clock.plan(sky,rain,hurt,hunger,fatigue);
+        Task next=clock.plan(sky,rain,hurt,hunger,fatigue,meals);
         if(step!=null){
             if(next==VISIT && step.avoid(sky))next=STROLL;
             next=step.adjust(next,sky);
@@ -225,6 +225,7 @@ final class AfterWork extends Goal {
         long now=actor.level().getGameTime();
         if(now<blockedUntil)return false;
         plan(now);
+        if(step!=null && step.stroll.busy())return true;
         if(road==0 && (plan==DUTY || appointment(actor.level().getOverworldClockTime())))return false;
         return true;
     }
@@ -243,6 +244,11 @@ final class AfterWork extends Goal {
     private int trip(){
         return switch(plan){
             case SLEEP->1;
+            // Keep the last steps beside the bed while dressing.
+            // A blocked night or an interrupted trip cannot send
+            // someone across town just to change clothes.
+            case DRESS->road==1 && clock.commute().personal() &&
+                actor.position().distanceToSqr(Vec3.atBottomCenterOf(CivicRoads.at(base,home.sleep.end())))<16?1:0;
             case WASH,INSPECT->2;
             case BREAKFAST,DINNER,SUPPER,SHOP->3;
             case MAKE,READ,STROLL,BEAT->4;
@@ -271,9 +277,15 @@ final class AfterWork extends Goal {
     @Override public void tick(){
         long now=actor.level().getGameTime();
         if(interrupted || actor.isSleeping() || actor.isTrading() || now<blockedUntil || BreadPass.passing(actor.doorstep()))return;
+        if(step!=null && step.stroll.busy() && actor.level() instanceof ServerLevel l){
+            if(step.stroll.walking() && road==0)takeRoad(4);
+            if(step.stroll.move(l))return;
+        }
         boolean urgent=appointment(actor.level().getOverworldClockTime());
         int next=urgent?0:trip();
         if(road==0 && next!=0 && failed<3)takeRoad(next);
+        if(road!=0 && next!=0 && road!=next && failed==0 &&
+                clock.commute().joins(road,plan,path(),base,actor.getX(),actor.getY(),actor.getZ()))takeRoad(next);
         if(road!=0){
             boolean back=road!=next || failed>=3;
             var route=path();

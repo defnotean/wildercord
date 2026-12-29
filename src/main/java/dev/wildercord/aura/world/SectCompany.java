@@ -148,7 +148,7 @@ public final class SectCompany {
             done(m,distance>=12 && begin>=0 && m.level().getGameTime()-begin>=100);
             return false;
         }
-        respond(m.level().getGameTime());
+        respond(m,m.level().getGameTime());
         return true;
     }
 
@@ -257,12 +257,13 @@ public final class SectCompany {
         overlay("read",round+1);
     }
 
-    private void respond(long now){
+    private void respond(SectMember m,long now){
         if(form==null || contact || guard)return;
         int t=(int)(now-turn);
         if(t<form.launch-5){overlay("soon");return;}
-        if(t>form.contact+1)return;
+        if(!LessonGuard.window(form,t))return;
         guard=true;
+        m.lessonHands(LessonGuard.raise(guest.getId(),t));
         guest.sendOverlayMessage(Component.literal("Guard set. Watch the edge."));
     }
 
@@ -300,7 +301,7 @@ public final class SectCompany {
             FenceSound.at(level,m.position().add(0,1,0),FenceSound.Cut.GRIP,false,.44,1.11);
         }
         boolean key=guest.isShiftKeyDown();
-        if(key && !crouched)respond(now);
+        if(key && !crouched)respond(m,now);
         crouched=key;
         if(t==form.launch){
             WeaponPath.observe(guest);
@@ -314,18 +315,22 @@ public final class SectCompany {
             if(!crossed && sweep.touch(m.position(),origin,origin)!=null)crossed=true;
             if(hit!=null){
                 contact=true;
-                FenceSound.at(level,hit.point(),guard?FenceSound.Cut.GLANCE:FenceSound.Cut.CHECK,
-                    false,guard?.56:.22,guard?1.09:1.06);
-                overlay(guard?"caught":"point");
+                if(guard)m.lessonHands(LessonGuard.check(m,guest,form,t,hit));
+                var crossing=LessonGuard.place(form,m.position(),yaw,m.lessonHands());
+                boolean bound=crossing!=null;
+                FenceSound.at(level,bound?crossing:hit.point(),bound?FenceSound.Cut.GLANCE:FenceSound.Cut.CHECK,
+                    false,bound?.56:.22,bound?1.09:1.06);
+                if(guard && !bound)guest.sendOverlayMessage(Component.literal("Good timing. I stopped at your sleeve."));
+                else overlay(bound?"caught":"point");
             }
         }
         if(t==form.finish+1){
             boolean step=crossed && guest.position().subtract(origin.getBottomCenter()).horizontalDistanceSqr()>.24*.24;
-            Outcome result=TrainingNotes.result(guard,contact,step,range<=13);
+            Outcome result=TrainingNotes.result(guard,contact,step,range<=13,LessonGuard.vertex(m.lessonHands())>=0);
             var mark=new TrainingNotes.Mark(form.cut,result);
             focus=TrainingNotes.remember(focus,mark);
             if(result.earned)score++;
-            if(result==Outcome.SET || result==Outcome.SHORT){
+            if(result==Outcome.SET || result==Outcome.SHORT || result==Outcome.CHECK){
                 guest.sendOverlayMessage(Component.literal(mark.answer()+"  ·  "+score+" / "+(round+1)));
             }else{
                 overlay(switch(result){

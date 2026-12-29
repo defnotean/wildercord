@@ -1,6 +1,7 @@
 package dev.wildercord.world.sites.masters;
 
 import dev.wildercord.aura.world.SectCast;
+import dev.wildercord.aura.world.SchoolTurnProbe;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.folk.FolkTalk;
@@ -73,7 +74,8 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
             for(var m:people.values())if(m.person()==NOVICE || m.person()==RUNNER || m.duty()!=m.plan().duty()
                     || m.person()==pair.pupil() || m.person()==pair.witness())
                 System.out.println("FIND "+m.person()+" "+m.position()+" -> "+m.destination()+" "+m.duty()+"/"+m.plan()
-                    +" ended "+m.speechEnd()+" now "+level.getGameTime()+" meetings "+m.friends().talks());
+                    +" ended "+m.speechEnd()+" now "+level.getGameTime()+" meetings "+m.friends().talks()
+                    +" exercise "+m.coaching()+" food "+m.life().food()+" rest "+m.life().rest());
             check(false,step);
         });
     }
@@ -233,6 +235,7 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
             check(p.getMainHandItem().isEmpty(),"unexpected offering");
             check(!Knock.free(p,people.get(RUNNER)) && Knock.free(p,people.get(NOVICE)),"no companion claim");
             check(!speaking(RUNNER) && !speaking(NOVICE),"talked over the guest");
+            SchoolTurnProbe.excluded(p,people.get(NOVICE),people.get(RUNNER));
         });
         choose(4,"shadow","heard");
         choose(1,"heel","advice");
@@ -245,6 +248,7 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
                     note.other().equals(Life.identity(p)) && note.subject().equals(key)),"wrong visitor "+key);
             }
             check(people.get(NOVICE).friends().meetings(RUNNER)==2,"reward before they answered");
+            SchoolTurnProbe.signed(p,people.get(NOVICE),people.get(RUNNER));
         });
         client.getInput().pressKey(InputConstants.KEY_ESCAPE);
         client.waitTicks(5);
@@ -267,8 +271,65 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
         client.waitTicks(6);
     }
 
+    private boolean learnt(SectCast pupil){
+        var guest=level.getServer().getPlayerList().getPlayers().getFirst();
+        var subject="form/heels/"+(pupil==NOVICE?0:1);
+        return Life.history(people.get(pupil)).memories().stream().anyMatch(note->
+            note.what()==dev.wildercord.folk.LifeHistory.Event.TRAINED
+                && note.other().equals(Life.identity(guest)) && note.subject().equals(subject));
+    }
+
+    private void drill(int stage,String label){
+        waitFor("followed advice "+label,1400,()->people.get(NOVICE).coaching()==stage);
+        int id=world.getServer().computeOnServer(s->{
+            var pupil=people.get(NOVICE);
+            check(!learnt(NOVICE) && pupil.duty()==SectDuty.DRILL,"early credit "+label);
+            var guest=s.getPlayerList().getPlayers().getFirst();
+            double angle=Math.toRadians(pupil.getYRot()+32);
+            var from=pupil.position().add(-3.95*Math.sin(angle),1.32,3.95*Math.cos(angle));
+            var toward=pupil.position().add(0,1.01,0).subtract(from);
+            guest.teleportTo(level,from.x,from.y-guest.getEyeHeight(),from.z,Set.of(),
+                (float)Math.toDegrees(Math.atan2(-toward.x,toward.z)),
+                (float)-Math.toDegrees(Math.atan2(toward.y,toward.horizontalDistance())),false);
+            System.out.println("PROMISED STEP "+label+" "+pupil.position()+" "+pupil.words().getString());
+            return pupil.getId();
+        });
+        client.waitTicks(23);
+        client.runOnClient(mc->{
+            var actor=(SectMember)mc.level.getEntity(id);
+            check(actor!=null && actor.practice(.5F).correction()==stage && mc.player.hasLineOfSight(actor),
+                "unseen correction "+label);
+        });
+        client.takeScreenshot(TestScreenshotOptions.of("partners_"+label).disableCounterPrefix());
+    }
+
+    private void tryAgain(){
+        bench();
+        server(()->check(!learnt(NOVICE) && !learnt(RUNNER),"morning was skipped"));
+        time(96000+2010);
+        drill(1,"heel_before");
+        drill(2,"heel_retry");
+        waitFor("results of both drills",1400,()->learnt(NOVICE) && learnt(RUNNER)
+            && people.get(NOVICE).coaching()==0 && people.get(RUNNER).coaching()==0);
+        server(()->SchoolTurnProbe.privateReport(level.getServer().getPlayerList().getPlayers().getFirst(),people.get(RUNNER)));
+        approach(RUNNER);
+        choose(5,"Quiet as a cat","heel_result");
+        client.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        client.waitTicks(10);
+        bench();
+        time(96000+14920);
+        for(int i=0;i<4;i++)hear("after_heels",i,"heel_comparison_"+i);
+        waitFor("agreed about the second try",180,()->people.get(NOVICE).friends().meetings(RUNNER)==4);
+        server(()->{
+            check(people.get(NOVICE).friends().recall().equals("heard.after_heels.0")
+                && people.get(RUNNER).friends().recall().equals("heard.after_heels.1"),"missing report");
+            question=answer=null;
+            recall();
+        });
+    }
+
     @Override protected void afterClose(TestWorldSave save){
-        TestWorldSave paused;
+        TestWorldSave paused,advised;
         try(var session=save.open()){
             world=session;
             client.waitTicks(62);
@@ -324,6 +385,17 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
             listen(NOVICE,question,"retold_");
             listen(RUNNER,answer,"retold_");
             join();
+            advised=session.getWorldSave();
+        }
+        try(var session=advised.open()){
+            world=session;
+            client.waitTicks(54);
+            session.getServer().runOnServer(s->{
+                level=s.overworld();
+                collect();
+                recall();
+            });
+            tryAgain();
         }
     }
 }

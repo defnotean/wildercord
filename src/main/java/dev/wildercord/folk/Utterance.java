@@ -67,6 +67,9 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
      * school roll has a local family name and a translated rank. Match
      * the voice to its synchronized seat, never to a substring of it. */
     public static boolean fits(LivingEntity actor,Speech.Line line){
+        if(actor instanceof net.minecraft.world.entity.npc.villager.Villager
+            && dev.wildercord.content.SacredPigQuest.look(actor)==dev.wildercord.content.SacredPigQuest.PRIEST)
+            return line.key().startsWith("pella/");
         if(actor instanceof dev.wildercord.aura.world.SectMember member){
             if(!dev.wildercord.aura.world.MastersRules.schoolId(member.school()).equals("ember"))return false;
             return switch(member.person()){
@@ -97,6 +100,17 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         actor.setAttached(Data.CURRENT,take);
         emit(actor,level,take);
         return 3+line.ticks();
+    }
+    /** One visitor turning a page must not cut off another visitor's line. */
+    static boolean privateLine(LivingEntity actor,ServerPlayer visitor,@Nullable String key){
+        var take=actor.getAttached(Data.CURRENT);
+        if(take!=null && actor.level().getGameTime()<take.until && take.owner!=null
+                && !take.owner.equals(visitor.getUUID()))return false;
+        if(key==null){
+            if(take!=null && visitor.getUUID().equals(take.owner))stop(actor);
+            return false;
+        }
+        return begin(actor,visitor,null,key,PRIVATE)>0;
     }
     public static void stop(LivingEntity actor){
         if(!(actor.level() instanceof ServerLevel level))return;

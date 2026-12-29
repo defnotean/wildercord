@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 public final class PartnerPracticeTest extends SparringTest {
     private int speaker=-1,coach=-1,learner=-1;
     private long start,follow;
+    private int crossing=-1;
     private int prior,contacts;
     private boolean elevated,bothSaw;
     private final HashSet<String> seen=new HashSet<>();
@@ -60,6 +61,15 @@ public final class PartnerPracticeTest extends SparringTest {
                     elevated=true;
                     note("step");
                 }
+                if(crossing<0 && pass.answered())for(var b1:pass.beats()){
+                    if(b1.cue()==dev.wildercord.aura.world.FencingPass.Cue.CROSS){
+                        crossing=b1.tick();
+                        break;
+                    }
+                }
+                long distance=now-start-crossing;
+                if(crossing>=0 && distance>=-5 && distance<=-2)note("before");
+                if(crossing>=0 && distance>=3 && distance<=6)note("after");
                 if(a.sparring().contacts()>contacts){
                     check(pass.answered(),"no commitment");
                     note("cross");

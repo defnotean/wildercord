@@ -14,6 +14,14 @@ public final class FrostWyrmlingRenderer extends EncounterRenderer<FrostWyrmling
         super(context,"frost_wyrmling",0.99F,1.65F);
     }
 
+    /** Follow the same tick and turn direction as the frost fan. Both
+     * performances share the first 24 ticks, then the fierce one returns. */
+    static BeastRig.Action breath(int side,boolean fierce,float elapsed,int tell) {
+        float last=tell+(fierce?2:1)*BREATH_TICKS;
+        var score=BeastRig.move(BREATH,Math.min(elapsed,last),tell);
+        return side<0?new BeastRig.Action("breath_reverse",score.seconds(),score.weight()):score;
+    }
+
     @Override protected void animate(FrostWyrmling e,View s,float partial) {
         int move=e.move();
         float t=e.elapsed(partial);
@@ -32,7 +40,7 @@ public final class FrostWyrmlingRenderer extends EncounterRenderer<FrostWyrmling
             s.glow*=.33F;
         } else if(move!=WATCH && move!=RISE && move!=BED) {
             int tell=Math.max(1,e.tell());
-            s.action=BeastRig.move(move,t,tell);
+            s.action=move==BREATH?breath(e.side(),e.fierce(),t,tell):BeastRig.move(move,t,tell);
             if(move==POUNCE && t>tell) s.offset=(float)hop(t-tell);
             if(move==SHELL || move==ICEFALL || move==BREATH) s.glow=.71F+.22F*Mth.sin(t*.65F);
             if(move==BREATH && t>=tell){

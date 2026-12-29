@@ -68,6 +68,21 @@ public final class KnightBeat extends Goal {
         if(!m.hasCustomName())m.setCustomName(Component.literal(post.name()));
     }
     public static boolean posted(Mob actor){return actor.hasAttached(Data.HOME);}
+    static boolean streetOfficer(Mob m){
+        var p=m.getAttached(Data.HOME);
+        return p!=null && !p.person().training();
+    }
+    static boolean available(Mob officer,ServerLevel level,Mob danger,boolean called){
+        var post=officer.getAttached(Data.HOME);
+        if(post==null || !GuardDetail.ready(officer) || !WatchRelief.posted(officer)
+                || officer.getHealth()<=officer.getMaxHealth()*.33F)return false;
+        var walker=officer.getAttached(SecondLantern.Data.WALKER);
+        if(walker!=null && walker.current(level.getGameTime())
+                && (danger.getTarget()==null || !walker.guest().equals(danger.getTarget().getUUID())))return false;
+        var duty=post.person().plan(level.getOverworldClockTime(),level.isRaining(),
+                officer.getHealth()<officer.getMaxHealth()*.45F);
+        return WatchRelief.onDuty(duty,officer.distanceToSqr(danger),WatchRelief.protects(danger.getTarget()),called);
+    }
     public static int number(Mob actor){
         var p=actor.getAttached(Data.HOME);return p==null?-1:p.number;
     }
@@ -262,6 +277,43 @@ public final class KnightBeat extends Goal {
         for(ServerPlayer p:level.getEntitiesOfClass(ServerPlayer.class,self.getBoundingBox().inflate(10,4,10)))
             if(p.distanceToSqr(self)<=100 && p.hasLineOfSight(self))dev.wildercord.folk.Aside.to(p,self,owner.name(),text,false);
     }
+    // A briefing can change which checkpoint the next patrol visits
+    // first. The instruction travels in the listener's own history. Never
+    // resolve a saved UUID into the current location of the suspect.
+    private static final String[] REVISIT={"watch_outer","watch_bend","watch_far","watch_inner"};
+    private record ReturnTo(int leg,LifeHistory.Memory report){}
+    private static ReturnTo promise(LifeHistory book,long now){
+        var memory=book.memories();
+        for(int i=memory.size()-1;i>=0;i--){
+            var m=memory.get(i);
+            if(m.when()>now || now-m.when()>4200)continue;
+            if(m.what()==LifeHistory.Event.RETURN && m.subject().equals("checked_the_beat"))return null;
+            if(m.what()!=LifeHistory.Event.MET)continue;
+            for(int j=0;j<REVISIT.length;j++)if(m.subject().equals(REVISIT[j]))return new ReturnTo(j,m);
+        }
+        return null;
+    }
+    static int requested(LifeHistory book,long now){
+        var note=promise(book,now);
+        return note==null?-1:note.leg;
+    }
+    private int nearest(long sky,BlockPos seen){
+        double d2=32*32;
+        int best=-1;
+        for(int j=0;j<4;j++){
+            double d=seen.distSqr(base.offset(rounds(sky,j)));
+            if(d<d2){d2=d;best=j;}
+        }
+        return best;
+    }
+    private String stretch(int at){
+        var room=owner.room();
+        if(room==null)return owner.district();
+        int offset=post(at)*room.flow();
+        int x=room.road().x(0,offset),z=room.road().z(0,offset);
+        String way=x==0?(z>0?"south":"north"):(x>0?"east":"west");
+        return (abs(offset)>10?"the far ":"the near ")+way+" post";
+    }
     private void talk(ServerLevel level,long sky,long now){
         int current=owner.caller(sky);
         boolean taking=owner.slot()==current;
@@ -281,7 +333,9 @@ public final class KnightBeat extends Goal {
                     self.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)==shift)return;
             if(brief==0){brief=now;return;}
             if(now-brief<73)return;
-            say(level,polite>=57?"I've got it, "+first(next.name())+". Go warm your hands.":
+            int assigned=requested(Life.history(self),now);
+            if(assigned>=0)say(level,"I'll start at "+stretch(assigned)+", "+first(next.name())+". Take a break.");
+            else say(level,polite>=57?"I've got it, "+first(next.name())+". Go warm your hands.":
                 "Leave me the key. I'll take it from here.");
         }else{
             if(self.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)==shift)return;
@@ -291,9 +345,27 @@ public final class KnightBeat extends Goal {
                 var m=memory.get(i);
                 if(m.when()>now || now-m.when()>21600)continue;
                 switch(m.what()){
-                    case WON,HELP->warning="We had trouble on this stretch. It's clear now. Take the long way back.";
+                    case WON,HELP->{
+                        if(warning==null)warning="We had trouble on this stretch. It's clear now. Take the long way back.";
+                        continue;
+                    }
                     case PARDON->warning="Our visitor settled the fine. Tell the others to stand down.";
                     case REPORTED->{
+                        boolean bell=m.subject().equals("watch_bell");
+                        if(bell || m.subject().equals("street_attack")){
+                            if(now-m.when()>owner.span()+1136)continue;
+                            // Separate static posts can be on opposite sides of a
+                            // wall. Never send a relief off its assigned beat.
+                            if(owner.room()==null){
+                                warning="Keep an eye out at "+owner.district()+". We had a call there earlier.";
+                                break outer;
+                            }
+                            int at=nearest(sky,m.where());
+                            if(at<0)continue;
+                            Life.remember(partner,Life.identity(self),LifeHistory.Event.MET,REVISIT[at],self,0);
+                            warning=(bell?"The watch called me to ":"Someone was attacked near ")+stretch(at)+". Check there first.";
+                            break outer;
+                        }
                         var who=level.getServer().getPlayerList().getPlayer(m.other());
                         if(who==null || !OathholdLaw.isWanted(who))continue;
                         Life.remember(partner,m.other(),LifeHistory.Event.REPORTED,"handed_on",self,0);
@@ -353,11 +425,12 @@ public final class KnightBeat extends Goal {
             default->owner.position();
         };
     }
-    private BlockPos rounds(long time){
+    private BlockPos rounds(long time){return rounds(time,checkpoint);}
+    private BlockPos rounds(long time,int point){
         var room=owner.room();
         int lane=owner.routeLane(time);
         // Adjacent pairs follow staggered lanes along the actual road.
-        int leg=checkpoint&3;
+        int leg=point&3;
         if(room!=null){
             return room.at((leg==1 || leg==2?2:1)*lane,0,post(leg));
         }
@@ -376,12 +449,13 @@ public final class KnightBeat extends Goal {
     // Two adjacent lanes, with the incoming guard leading. A witness
     // or a chase can draw one away. Regroup by sight at the next stop.
     private void together(ServerLevel l,long now,long sky){
-        if(owner.room()==null)return;
         int lead=owner.caller(sky);
         if(leg!=lead){
             leg=lead;
-            checkpoint=0;leave=escort=0;colleague=null;
+            int assigned=lead==owner.slot()?requested(Life.history(self),now):-1;
+            checkpoint=max(0,assigned);leave=escort=0;colleague=null;
         }
+        if(owner.room()==null)return;
         if(now>=escort){
             escort=now+29;
             int partner=owner.opposite(sky).number();
@@ -414,11 +488,19 @@ public final class KnightBeat extends Goal {
         return switch(leg){case 0->-reach;case 1->-9;case 2->reach;default->7;};
     }
     private void inspect(ServerLevel level,long now){
+        if(reached==1){
+            var job=promise(Life.history(self),now);
+            if(job!=null && job.leg==checkpoint){
+                Life.remember(self,job.report.other(),LifeHistory.Event.RETURN,"checked_the_beat",null,0);
+                motion(2);leave=now+104+polite;
+                say(level,"This is where they called for help. I'll stay a little longer.");
+            }
+        }
         var partner=SecondLantern.stop(self,level,now);
         if(partner==1){leave=now+77;motion(2);return;}
         if(partner==3){checkpoint=(checkpoint+2)&3;leave=now;reached=2;}
         if(reached==1 || leave==0){
-            leave=now+47+polite;
+            leave=max(leave,now+47+polite);
             motion(2);
         }
         if(visit==null && (reached==1 || reached%13==2))visit=SecondLantern.Check.nearby(self,level,now);
@@ -460,6 +542,7 @@ public final class KnightBeat extends Goal {
         if(use!=last){
             failedAt=brief=leave=escort=0;colleague=null;visit=null;
             destination=null;
+            if(use==BRIEF)leg=-1;
             check=0;last=use;motion(0);
         }
         var guest=self.getAttached(SecondLantern.Data.WALKER);
@@ -479,6 +562,9 @@ public final class KnightBeat extends Goal {
                 return;
             }
         }else guestMark=escortMark=null;
+        if(use.station() && !inside && WatchRelief.search(self,l,now)){
+            motion(2);destination=null;check=leave=0;return;
+        }
         if(now<failedAt)return;
         var room=owner.room();
         boolean rest=use==REST || use==TURN_IN;
@@ -518,7 +604,7 @@ public final class KnightBeat extends Goal {
             homebound=false;
             if(!house(l,now,true))return;
         }
-        if(use==ROUND || use==INSPECT)together(l,now,sky);
+        if(use==ROUND || use==INSPECT || use==ESCORT)together(l,now,sky);
         var next=switch(use){
             case WAKE,BRIEF->rendezvous();
             case ROUND,ESCORT,INSPECT->rounds(sky);

@@ -7,6 +7,7 @@ import dev.wildercord.aura.world.*;
 import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.client.oathhold.MarinerScreen;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Life;
 import dev.wildercord.world.sites.masters.SchoolCourtPiece;
 import dev.wildercord.world.sites.oathhold.*;
 import java.util.*;
@@ -215,6 +216,28 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
         view("blue_seal",3.2,18.84,-75,10,19.2,-75);
     }
 
+    private String lesson(Petition p){return p==KILN?"drill.ember":"supper.rime";}
+    private UUID hear(Petition p,int turn){
+        var line=net.minecraft.network.chat.Component.translatable("sect.wildercord.class."+lesson(p)+"."+turn);
+        int id=world.getServer().computeOnServer(s->{
+            var host=leader();
+            var speakers=level.getEntitiesOfClass(SectMember.class,host.getBoundingBox().inflate(10),
+                m->m.inCircle() && m.speechEnd()>level.getGameTime());
+            check(speakers.size()==1,"overlapping or missing speakers "+turn+" at "+host.classBeat()+" "+speakers);
+            var who=speakers.getFirst();
+            check(who.words().equals(line),"wrong lesson "+turn+" "+who.words());
+            check(leader()==who || who.hasLineOfSight(leader()),"absent speaker");
+            System.out.println("GRANT VOICE "+p+" "+turn+" "+who.person()+" "+who.words().getString());
+            return who.getId();
+        });
+        return client.computeOnClient(mc->{
+            var actor=(SectMember)mc.level.getEntity(id);
+            check(actor!=null && actor.speechEnd()>mc.level.getGameTime() && actor.words().equals(line)
+                && !actor.words().getString().contains("sect.wildercord"),"client missed "+line);
+            return actor.getUUID();
+        });
+    }
+
     // The bell pays for a fresh bow, not a key held before the lesson.
     private void gather(Petition p){
         travel(p,false);
@@ -244,16 +267,34 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
             check(pairs.size()>=1 && pairs.size()<=5,"guests "+pairs);
         });
         client.waitTicks(22);
+        check(hear(p,0).equals(friends.get(p)),"class host");
+        server(()->{
+            var other=(SectMember)level.getEntity(pairs.keySet().iterator().next());
+            check(!Knock.free(user(),other) && Knock.free(user(),leader()),"class reservation");
+            if(p==KILN){
+                var stroke=leader().practice(0);
+                check(Math.round(stroke.phase()*stroke.duration())==leader().classBeat()-18,"did not open at guard");
+                check(stroke.correction()==0,"overlapping solo drill");
+            }
+        });
         picture(p+"_opening");
         client.waitTicks(18);
         picture(p+"_middle");
         server(()->check(leader().duty()==(p==KILN?SectDuty.DRILL:SectDuty.EAT),"activity "+leader().duty()));
         world.getServer().waitFor(s->leader().classBeat()>=92,100);
+        var pupil=hear(p,1);
+        check(pairs.containsKey(pupil),"an absent classmate answered");
         picture(p+"_second");
         server(()->check(leader().duty()==(p==KILN?SectDuty.DRILL:SectDuty.EAT),"through the turn"));
         world.getServer().waitFor(s->leader().classBeat()>=150,80);
+        var third=hear(p,2);
+        check(!third.equals(pupil) && (third.equals(friends.get(p)) || pairs.containsKey(third)),"missing reply");
+        if(pairs.size()>1)check(!third.equals(friends.get(p)),"missing third voice");
         picture(p+"_reply");
-        world.getServer().waitFor(s->leader().classBeat()>=196,84);
+        world.getServer().waitFor(s->leader().classBeat()>=208,84);
+        check(hear(p,3).equals(pupil),"did not finish the conversation");
+        picture(p+"_last_word");
+        world.getServer().waitFor(s->leader().classBeat()>=220 && leader().duty()==SectDuty.BOW,84);
         server(()->check(leader().duty()==SectDuty.BOW,"bow at the bell"));
         client.getInput().holdKey(o->o.keyShift);
         try{client.waitTicks(7);picture(p+"_bow");}finally{client.getInput().releaseKey(o->o.keyShift);}
@@ -263,6 +304,14 @@ public final class SchoolPledgeWalkTest extends HighCourtTest {
         server(()->{
             var host=leader();
             check(CourtRoll.of(user()).host(p).day()==day && trust()==bond+7,"bow "+bond+" -> "+trust());
+            var other=(SectMember)level.getEntity(pupil);
+            check(Knock.free(user(),other),"did not release visitor");
+            check(Life.history(host).memories().stream().anyMatch(note->note.other().equals(Life.identity(user()))
+                && note.subject().equals("class/"+lesson(p)+"/0") && note.witness().equals(Life.identity(other))),
+                "wrong shared memory");
+            check(Life.history(other).memories().stream().anyMatch(note->note.other().equals(Life.identity(user()))
+                && note.subject().equals("class/"+lesson(p)+"/1") && note.witness().equals(Life.identity(host))),
+                "missing pupil account");
             if(p==KILN)check(host.strength()>=skill+1 && user().hasEffect(MobEffects.HASTE),"training");
             else check(host.life().meals()==meals+1 && user().getFoodData().getFoodLevel()>=16,"supper "+host.food());
             for(var entry:pairs.entrySet()){

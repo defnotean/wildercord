@@ -28,6 +28,7 @@ final class Doorstep {
     private int recent;
     private long lastGift=Long.MIN_VALUE;
     private boolean greeted;
+    final ShortRoad stroll;
 
     private static void pair(OathholdCitizen a,OathholdCitizen b,boolean bread,long t){
         a.doorstep(BreadPass.cue(b.getId(),t,bread?BreadPass.Turn.OFFER:BreadPass.Turn.SPEAK));
@@ -65,8 +66,9 @@ final class Doorstep {
         return true;
     }
 
-    Doorstep(OathholdCitizen who){me=who;}
+    Doorstep(OathholdCitizen who){me=who;stroll=new ShortRoad(who);}
     void load(ValueInput in){
+        stroll.load(in);
         parcel=in.read("BreakfastRound",TwoLoaves.CODEC).orElse(null);
         quietUntil=in.getLongOr("QuietDoor",0);
         recent=in.getIntOr("LastExchange",0);
@@ -75,6 +77,7 @@ final class Doorstep {
         lastGift=in.getLongOr("TableGift",Long.MIN_VALUE);
     }
     void save(ValueOutput out){
+        stroll.save(out);
         if(parcel!=null)out.store("BreakfastRound",TwoLoaves.CODEC,parcel);
         if(quietUntil!=0)out.putLong("QuietDoor",quietUntil);
         if(recent!=0)out.putInt("LastExchange",recent);
@@ -90,9 +93,11 @@ final class Doorstep {
             && !me.isTrading() && !me.isBaby() && me.getHealth()>=me.getMaxHealth()*.48F;
     }
     boolean openTo(ServerPlayer p){
-        return safe() && me.willing(p) && Knock.peaceful(p) && !OathholdLaw.isWanted(p)
+        return safe() && stroll.privateTo(p) && me.willing(p) && Knock.peaceful(p) && !OathholdLaw.isWanted(p)
             && (talk==null || talk.seat==null || talk.seat.equals(p.getUUID()));
     }
+    boolean thanked(){return greeted;}
+    void thank(){greeted=true;}
     boolean gifted(){return lastGift>=day();}
     void gave(){lastGift=day();}
     TwoLoaves arrangement(){return parcel;}
@@ -141,6 +146,7 @@ final class Doorstep {
     private boolean bound(long sky){return parcel!=null && parcel.recent(sky);}
     boolean talking(){return talk!=null;}
     long stamp(){
+        if(stroll.busy())return stroll.signature();
         if(talk!=null)return talk.ticket^(31L*talk.part);
         return parcel==null?0:parcel.ticket()^(113L*parcel.state());
     }
@@ -149,7 +155,7 @@ final class Doorstep {
         var door=host.day().door();
         if(door==null || !door.safe() || me.distanceToSqr(host)>12.25 || !me.hasLineOfSight(host))return;
         long t=now(),sky=sky();
-        if(talk!=null || door.talk!=null || me.doorstep()!=0 || host.doorstep()!=0)return;
+        if(stroll.busy() || door.stroll.busy() || talk!=null || door.talk!=null || me.doorstep()!=0 || host.doorstep()!=0)return;
         refresh(sky);door.refresh(sky);
         if(parcel!=null && parcel.carrying() && parcel.round(sky) && parcel.opposite(door.parcel,me.getUUID(),host.getUUID())){
             if(me.freeForWork() && host.freeForWork() && BreadPass.inReach(host.position().subtract(me.position()))
@@ -186,11 +192,19 @@ final class Doorstep {
     }
     void tick(ServerLevel l){
         long t=now();
+        if(stroll.busy()){
+            stroll.check(l);
+            if(stroll.busy())return;
+        }
         if(handover(l,me.doorstep()))return;
         if(talk==null){
             if((t+me.getId())%79==0){
                 refresh(sky());
-                if(parcel!=null && parcel.state()==TwoLoaves.GIVEN && !greeted && t>=offeredAt)thank(l);
+                if(parcel==null || !parcel.active()){
+                    if(parcel==null || parcel.state()!=TwoLoaves.GIVEN || t>=offeredAt){
+                        stroll.notice(l);
+                    }
+                }
             }
             return;
         }
@@ -276,22 +290,15 @@ final class Doorstep {
         if(!parcel.sponsor().equals(LifeHistory.NONE))
             Life.remember(host.me,parcel.sponsor(),HELP,"paid bread",me,1);
         quietUntil=host.quietUntil=now()+3400;
-        host.offeredAt=now()+141;
+        host.offeredAt=now()+480;
         speak(host.me,me,parcel.meet()-parcel.agreed()>CityHours.DAY+16000?
             "I thought you'd forgotten. Come lean here. I'll break it.":"You did bring it! Here, you have the heel. It's still warm.");
         return true;
     }
 
-    private void thank(ServerLevel level){
-        if(parcel.carrying() || parcel.sponsor().equals(LifeHistory.NONE) || !safe() || !me.freeForWork())return;
-        if(!(level.getEntity(parcel.sponsor()) instanceof ServerPlayer p) || me.distanceToSqr(p)>49 ||
-                !Knock.begin(p,me))return;
-        offeredAt=now()+24000;greeted=true;
-        me.getLookControl().setLookAt(p,36,21);
-        me.triggerWorkSwing();
-        Aside.to(p,me,me.neighbourName(),p.getGameProfile().name()+"! "+parcel.name()+
-            " brought your loaf. You saved my morning.",true);
-        Knock.finish(p,me);
+    String previousCarrier(ServerPlayer p){
+        return parcel!=null && parcel.state()==TwoLoaves.GIVEN && !parcel.carrying() &&
+            parcel.sponsor().equals(p.getUUID())?parcel.name():"";
     }
     private @Nullable Doorstep partner(ServerPlayer p){
         if(talk==null || !openTo(p))return null;

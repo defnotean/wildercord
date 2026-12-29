@@ -16,8 +16,9 @@ import dev.wildercord.folk.RoadTrip.Activity;
 record RoadStories(Mob actor,RoadHand job,ServerPlayer player) {
     static final int VISIT=20;
     private static final int WALK=21,PICNIC=22,CRAFT=23,QUIET=24,MEAL=25,MAKE=26,
-            RETURN=27,BEGIN=28,HISTORY=29,DATE=30,TOMORROW=31,DECLINE=32,SORRY=33,
-            ASK=34,ANSWER=35,COMPANY=36;
+            RETURN=27,BEGIN=28,DATE=30,TOMORROW=31,DECLINE=32,SORRY=33,
+            ASK=34,ANSWER=35,COMPANY=36,GIFT=37,REPAIR=38;
+    static final int HISTORY=29;
     private static Choice button(String key,int target){return new Choice(text(key),target);}
     private static final Choice POST=button("post",0),BACK=button("back",VISIT),LEAVE=button("leave",RETURN);
     private Component own(String key){return text(job.id+"."+key);}
@@ -52,16 +53,23 @@ record RoadStories(Mob actor,RoadHand job,ServerPlayer player) {
             menu.add(button("plans",VISIT));
             return text(date.ready(player.level().getOverworldClockTime())?"dawn":"promised");
         }
+        if(RoadCall.wary(actor,player)){
+            menu.add(button("space_button",VISIT));
+            return text("space");
+        }
         if(RoadCall.unresolved(actor,player)){
             menu.add(button("missed",VISIT));
             return text("waited");
         }
         menu.add(button("visit",VISIT));
         var memory=RoadCall.memory(actor,player,job);
-        return memory==null?ordinary:recall(memory);
+        var later=RoadTale.newer(actor,job,player,memory);
+        return later!=null?recall(later):memory==null?ordinary:recall(memory);
     }
 
     private Component recall(LifeHistory.Memory memory){
+        var note=RoadTale.parse(job.id,memory.subject());
+        if(note!=null)return note.recall(memory);
         var remembered=memory.subject().split("\\.");
         if(remembered.length!=4)return own("invite");
         if(memory.what()==TRAINED && RoadCraft.forHand(job).recognizes(player.getInventory(),
@@ -71,6 +79,7 @@ record RoadStories(Mob actor,RoadHand job,ServerPlayer player) {
     }
 
     private Component current(RoadTrip a){
+        if(a.trail().isPresent())return new RoadChoices(actor,job,player).current(a);
         return switch(a.leg()){
             case OUT -> text("onway",text("place."+RoadTrip.id(a.place())),a.stop().getX(),a.stop().getZ());
             case HERE -> switch(a.activity()){
@@ -87,6 +96,7 @@ record RoadStories(Mob actor,RoadHand job,ServerPlayer player) {
     private Page underway(RoadTrip a,int route){
         if(a.leg()==RoadTrip.Leg.BACK)return say("home");
         if(!mine(a) || !owns(actor,player,a))return say("busy");
+        if(a.trail().isPresent())return new RoadChoices(actor,job,player).ongoing(a,route);
         if(route==RETURN)return say(stop(actor,player)?"back_now":"changed");
         if(a.leg()==RoadTrip.Leg.HERE){
             if(route==BEGIN)return say(confirm(actor,job,player,a.activity()));
@@ -114,10 +124,15 @@ record RoadStories(Mob actor,RoadHand job,ServerPlayer player) {
         var date=RoadCall.check(actor,job,player);
         boolean ours=date!=null && date.guest().equals(player.getUUID());
         if(route==DECLINE)return say(RoadCall.decline(actor,job,player));
+        if(route==REPAIR)return say(RoadCall.reconcile(actor,player));
+        if(RoadCall.wary(actor,player))return new Page(text("space"),0,button("make_right",REPAIR),POST);
         if(route==SORRY)return say(RoadCall.repair(actor,player));
-        if(RoadCall.unresolved(actor,player))return new Page(text("waited"),0,button("sorry",SORRY),POST);
+        if(route==GIFT)return say(RoadCall.provisions(actor,player));
+        if(RoadCall.unresolved(actor,player))return new Page(text("waited"),0,
+                button("sorry",SORRY),button("make_breakfast",GIFT),POST);
         if(date!=null && date.ready(player.level().getOverworldClockTime()) && !ours)return say("busy");
         var memory=RoadCall.memory(actor,player,job);
+        if(route>=RoadChoices.PATH)return new RoadChoices(actor,job,player).offer(route);
         if(route==HISTORY && memory!=null)return new Page(recall(memory),0,BACK,POST);
         if(route==DATE && ours)return new Page(text("promised"),0,button("notice_button",DECLINE),BACK);
         if(route==DATE && memory!=null)return new Page(text("morning"),0,button("meet",TOMORROW),BACK);
@@ -142,7 +157,7 @@ record RoadStories(Mob actor,RoadHand job,ServerPlayer player) {
         menu.add(button("walk",COMPANY));
         menu.add(button("picnic",PICNIC));
         menu.add(button("lesson_button",CRAFT));
-        if(memory!=null)menu.add(button("remember",HISTORY));
+        if(memory!=null)menu.add(button("take_road",RoadChoices.PATH));
         if(memory!=null || ours)menu.add(button(ours?"plans":"tomorrow",DATE));
         menu.add(POST);
         Component hello=ours && date.ready(player.level().getOverworldClockTime())?text("dawn"):

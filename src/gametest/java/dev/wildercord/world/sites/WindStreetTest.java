@@ -59,7 +59,8 @@ public class WindStreetTest extends FleetWalk {
                 && at(929,8,z-15).is(SEA_LANTERN),"loft");
         }
         var hands=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(923,0,z-27),pos(946,20,z+27)));
-        check(count==(s<0?12:16) && hands.size()>=count,"posts "+count+" hands "+hands.size());
+        // The newer wall pavement adds a sweep station alongside each watch house.
+        check(count==(s<0?13:17) && hands.size()>=count,"posts "+count+" hands "+hands.size());
         System.out.println("WIND "+z+" "+count+" workers, 6 bunks and 3 books. Furthest post "+far);
     }
 

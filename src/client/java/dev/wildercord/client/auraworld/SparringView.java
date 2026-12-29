@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wildercord.aura.world.DiscipleForm;
 import dev.wildercord.aura.world.FencingPass;
+import dev.wildercord.aura.world.FencingCloth;
 import dev.wildercord.aura.world.FencingGround;
 import dev.wildercord.aura.world.FighterRig;
 import dev.wildercord.aura.world.MastersRules;
@@ -67,8 +68,18 @@ public record SparringView(FencingPass pass,FencingPass.Motion motion,boolean le
                     effects(stack,collector,blade,pose.weapon());
             }
             stack.translate(0,pose.lift(),0);
+            var robe=new FencingCloth(lead?pass.leader():pass.leader()^1,pose.lift(),height,motion,lead,floor);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                (root,buffer)->mesh.articulated(pose.joints(),"kit_steel",0,root,buffer,light,overlay,-1));
+                (root,buffer)->mesh.articulated(pose.joints(),"kit_steel",0,root,buffer,light,overlay,-1,
+                    (fitted,name,axis)->{
+                        var fold=robe.gather(fitted,name);
+                        if(fold==null)return;
+                        // The rig's rotation follows this callback. Scale
+                        // only along the hanging panel's own axes.
+                        RenderCompat.rotate(axis,fold.local());
+                        axis.scale(fold.width(),fold.length(),fold.depth());
+                        RenderCompat.rotate(axis,new org.joml.Quaternionf(fold.local()).conjugate());
+                    }));
         }finally{stack.popPose();}
     }
 

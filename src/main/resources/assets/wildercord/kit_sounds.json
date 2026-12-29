@@ -3381,6 +3381,54 @@
     "voice_pebble_what": {
       "part": "voice"
     },
+    "voice_pella_awake": {
+      "part": "voice"
+    },
+    "voice_pella_brother": {
+      "part": "voice"
+    },
+    "voice_pella_cold": {
+      "part": "voice"
+    },
+    "voice_pella_door": {
+      "part": "voice"
+    },
+    "voice_pella_gone": {
+      "part": "voice"
+    },
+    "voice_pella_meal": {
+      "part": "voice"
+    },
+    "voice_pella_return": {
+      "part": "voice"
+    },
+    "voice_pella_safe": {
+      "part": "voice"
+    },
+    "voice_pella_standing": {
+      "part": "voice"
+    },
+    "voice_pella_stir": {
+      "part": "voice"
+    },
+    "voice_pella_taste": {
+      "part": "voice"
+    },
+    "voice_pella_together": {
+      "part": "voice"
+    },
+    "voice_pella_vow": {
+      "part": "voice"
+    },
+    "voice_pella_wait": {
+      "part": "voice"
+    },
+    "voice_pella_well": {
+      "part": "voice"
+    },
+    "voice_pella_work": {
+      "part": "voice"
+    },
     "voice_slate_back": {
       "part": "voice"
     },

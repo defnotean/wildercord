@@ -34,7 +34,7 @@ import static dev.wildercord.folk.RoadTrip.Leg;
 /** A single real worker. Only the test visitor is staged for the camera.
  * Keep the worker's normal villager brain and merchant inventory running. */
 public final class RoadCompanyTest extends BuildingGallery {
-    private Villager miller;
+    private Villager miller,local;
     private UUID original;
     private RoadCall meeting;
     private String memory;
@@ -191,6 +191,8 @@ public final class RoadCompanyTest extends BuildingGallery {
         });
         client.waitTicks(26);
         server(()->check(wheat()==3 && !marked() && making(miller)>=0,"lesson prepayment"));
+        server(()->check(miller.position().distanceTo(Vec3.atBottomCenterOf(trip(miller).feature()))<=1.22,
+            "bench out of reach"));
         picture("lesson");
         client.waitTicks(69);
         follow(true,false);
@@ -215,6 +217,7 @@ public final class RoadCompanyTest extends BuildingGallery {
         follow(false,false);
         server(()->{
             check(lunch(miller)!=null && lunch(miller).served()<0,"cloth");
+            check(miller.position().distanceTo(Vec3.atBottomCenterOf(lunch(miller).patch()))>.89,"boots on cloth");
             face(true);
         });
         client.waitTicks(6);
@@ -295,7 +298,8 @@ public final class RoadCompanyTest extends BuildingGallery {
         if(a!=null){
             var goal=a.leg()==Leg.BACK?a.door():includeMeal?a.feature():a.stop();
             double x=goal.getX()+.5-mid.x,z=goal.getZ()+.5-mid.z;
-            turn=(int)Math.round(Math.atan2(x,z)*4/Math.PI)+2;
+            // See both the face and the space under the hands.
+            turn=(int)Math.round(Math.atan2(x,z)*4/Math.PI)+(includeMeal?-1:2);
         }
         for(int angle:new int[]{0,4,1,3,-1,5,2,6}){
             double heading=(turn+angle)*Math.PI/4.;
@@ -381,24 +385,31 @@ public final class RoadCompanyTest extends BuildingGallery {
                 check(marked() && miller.getOffers().size()>0,"ordinary trade after walk");
                 changeOfWork();
             });
+            client.waitTicks(7);
+            server(()->{
+                var p=user();
+                p.teleportTo(level,local.getX(),local.getY(),local.getZ()+2,Set.<Relative>of(),180,12,false);
+                String reply=start(local,RoadHand.RUNESMITH,p,Activity.WALK,true);
+                check(reply.equals("agreed"),"smith visit "+reply+" "+local.position()+" ground="+local.onGround());
+                local.setVillagerData(local.getVillagerData().withProfession(level.registryAccess(),VillagerProfession.NONE));
+                check(RoadHand.look(local)==null && confirm(local,RoadHand.RUNESMITH,p,Activity.WALK).equals("changed"),
+                    "stale job");
+            });
+            client.waitTicks(6);
+            server(()->check(trip(local)==null && !booked(user()),"old profession still reserved"));
             System.out.println("ROAD COMPANY real walk and feather, lost and restored bench, two signatures, picnic,"+
                 " restart, dawn, missed meeting, apology, return, Runesmith job change");
         }
     }
 
     private void changeOfWork(){
-        var at=miller.blockPosition().west(4);
-        var local=net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
+        var at=BlockPos.containing(pos(-10,0,1));
+        local=net.minecraft.world.entity.EntityTypes.VILLAGER.create(level,
                 net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         check(local!=null,"runeworker");
         local.snapTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
-        local.setVillagerData(local.getVillagerData().withProfession(level.registryAccess(),Runesmith.PROFESSION));
+        local.setVillagerData(local.getVillagerData().withProfession(level.registryAccess(),Runesmith.PROFESSION).withLevel(2));
+        local.setVillagerXp(10);
         check(level.addFreshEntity(local) && RoadHand.look(local)==RoadHand.RUNESMITH,"learned job");
-        var p=user();
-        p.teleportTo(level,local.getX(),local.getY(),local.getZ()+2,Set.<Relative>of(),180,12,false);
-        check(start(local,RoadHand.RUNESMITH,p,Activity.WALK,true).equals("agreed"),"smith visit");
-        local.setVillagerData(local.getVillagerData().withProfession(level.registryAccess(),VillagerProfession.NONE));
-        check(RoadHand.look(local)==null && confirm(local,RoadHand.RUNESMITH,p,Activity.WALK).equals("changed"),
-                "stale job");
     }
 }

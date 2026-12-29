@@ -23,7 +23,6 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import static dev.wildercord.folk.LifeHistory.Event.*;
 
@@ -54,12 +53,10 @@ public final class Everyday {
             Kindred family=Kindred.of(m.getType());
             if(!family.wild() && !family.companion())return InteractionResult.PASS;
             var held=p.getItemInHand(hand);
-            if(held.is(Items.FEATHER) && p.isSecondaryUseActive() && !m.isPassenger() && !m.isVehicle()
+            if(p.isSecondaryUseActive() && YardCompany.feather(held) && !m.isPassenger() && !m.isVehicle()
                     && m.getTarget()==null && !m.isSleeping() && !m.isNoAi() && !m.isLeashed()
-                    && (family.companion() || m instanceof OwnableEntity)
-                    && ItemStack.isSameItemSameComponents(held,new ItemStack(Items.FEATHER))){
-                var keeper=owner(m);
-                if(keeper.equals(p.getUUID()) || ground(m).rider().equals(p.getUUID())){
+                    && (family.companion() || m instanceof OwnableEntity)){
+                if(YardCompany.familiar(owner(m),ground(m).rider(),p.getUUID())){
                     AnimalDay.touch(level,m,p);
                     return InteractionResult.SUCCESS;
                 }

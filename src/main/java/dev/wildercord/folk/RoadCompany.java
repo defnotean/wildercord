@@ -2,6 +2,7 @@ package dev.wildercord.folk;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.compat.McEntities;
+import dev.wildercord.world.sites.oathhold.Knock;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -48,10 +49,23 @@ public final class RoadCompany {
     private static final AttachmentType<Long> SEARCH=AttachmentRegistry.create(Wildercord.id("road_search"),b->{});
     private static final AttachmentType<Long> WORK=AttachmentRegistry.create(Wildercord.id("road_making"),
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
+    private static final AttachmentType<Long> BOWL=AttachmentRegistry.create(Wildercord.id("road_bowl"),
+            b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
     private static final AttachmentType<Cloth> TABLE=AttachmentRegistry.create(Wildercord.id("road_lunch"),
             b->b.syncWith(StreamCodec.composite(BlockPos.STREAM_CODEC,Cloth::patch,ByteBufCodecs.VAR_LONG,
                     Cloth::served,Cloth::new),AttachmentSyncPredicate.all()));
 
+    /** The two swallow beats are also sampled by the hand performance. */
+    public static int bite(boolean bowl,int which){
+        return bowl?(which==0?23:64):(which==0?28:75);
+    }
+    static void crumbs(Mob m,ServerLevel l,net.minecraft.world.item.Item item,int count){
+        double yaw=Math.toRadians(m.getYRot());
+        l.playSound(null,m.blockPosition(),SoundEvents.GENERIC_EAT.value(),SoundSource.NEUTRAL,.37F,1.03F);
+        l.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,item),m.getX()-.317*Math.sin(yaw),
+                m.getEyeY()-.077,m.getZ()+.317*Math.cos(yaw),count,.055,.052,.055,.011);
+    }
+    public static long supper(LivingEntity actor){return actor.getAttachedOrElse(BOWL,-1L);}
     public static long making(LivingEntity actor){return actor.getAttachedOrElse(WORK,-1L);}
     public static @Nullable Cloth lunch(LivingEntity actor){return actor.getAttached(TABLE);}
     static @Nullable RoadTrip trip(LivingEntity actor){return actor.getAttached(EXCURSION);}
@@ -62,13 +76,17 @@ public final class RoadCompany {
     static String name(Mob actor,RoadHand role){return role.name(Life.identity(actor));}
 
     static void tell(Mob actor,RoadHand role,ServerPlayer p,String key,Object... args){
+        say(actor,p,name(actor,role),key,args);
+    }
+
+    static void say(Mob actor,ServerPlayer p,String speaker,String key,Object... args){
         if(!p.isAlive() || p.level()!=actor.level() || actor.distanceToSqr(p)>144 || !p.hasLineOfSight(actor))return;
         var words=text(key,args);
         String line=words.getString();
         // Dedicated servers may have no local translation table.
-        if(line.contains("company.wildercord."))p.sendSystemMessage(Component.literal(name(actor,role)+"  ")
+        if(line.contains("company.wildercord."))p.sendSystemMessage(Component.literal(speaker+"  ")
                 .withColor(0xE7C478).append(words.copy().withColor(0xECF5F9)));
-        else Aside.to(p,actor,name(actor,role),line,true);
+        else Aside.to(p,actor,speaker,line,true);
     }
 
     static boolean visitor(ServerPlayer p) {
@@ -89,9 +107,9 @@ public final class RoadCompany {
         return Math.floorMod(l.getOverworldClockTime(),24000)<11700;
     }
 
-    private static final class Driver {
-        long apart=-1,nextStep,holdUntil;
-        boolean spoke;
+    static final class Driver {
+        long apart=-1,nextStep,holdUntil,renew;
+        boolean spoke,via,observed;
     }
     // No value points back to its key. Drop the driver on ordinary chunk
     // unload, then resume the persisted stage alongside the same entity.
@@ -104,7 +122,17 @@ public final class RoadCompany {
                 scene(m,trip(m));
             }
         });
-        ServerEntityEvents.ENTITY_UNLOAD.register((e,l)->{if(e instanceof Mob m)LIVE.remove(m);});
+        ServerEntityEvents.ENTITY_UNLOAD.register((e,l)->{
+            if(!(e instanceof Mob m))return;
+            if(m instanceof AbstractVillager)RoadCall.departing(m,l);
+            if(LIVE.remove(m)==null)return;
+            var a=trip(m);
+            if(a==null || a.leg()==Leg.BACK)return;
+            var p=l.getServer().getPlayerList().getPlayer(a.guest());
+            // Keep the trip itself across ordinary chunk unload. A new
+            // reservation must be earned by the same host on resumption.
+            if(p!=null && owns(m,p,a))Knock.finish(p,m);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server->{
             if(server.getTickCount()%4!=0 || LIVE.isEmpty())return;
             for(var actor:new ArrayList<>(LIVE.keySet())){
@@ -118,13 +146,16 @@ public final class RoadCompany {
     }
 
     private static void scene(Mob actor,@Nullable RoadTrip trip){
+        if(trip!=null && trip.leg()==Leg.HERE && trip.trail().isPresent()
+                && trip.trail().get().stage()==RoadTrail.Stage.SHARE)actor.setAttached(BOWL,trip.trail().get().since());
+        else actor.removeAttached(BOWL);
         if(trip!=null && trip.leg()==Leg.MAKING)actor.setAttached(WORK,trip.entered());
         else actor.removeAttached(WORK);
         if(trip!=null && trip.activity()==Activity.PICNIC && (trip.leg()==Leg.HERE || trip.leg()==Leg.EATING)){
             actor.setAttached(TABLE,new Cloth(trip.feature(),trip.leg()==Leg.EATING?trip.entered():-1));
         }else actor.removeAttached(TABLE);
     }
-    private static void set(Mob actor,@Nullable RoadTrip next){
+    static void set(Mob actor,@Nullable RoadTrip next){
         if(next==null){
             actor.removeAttached(EXCURSION);
             LIVE.remove(actor);
@@ -156,20 +187,30 @@ public final class RoadCompany {
     }
 
     static String start(Mob actor,RoadHand role,ServerPlayer guest,Activity kind,boolean quiet){
+        return start(actor,role,guest,kind,quiet,null);
+    }
+
+    static String start(Mob actor,RoadHand role,ServerPlayer guest,Activity kind,boolean quiet,
+                        RoadTrail.@Nullable Stop road){
         ServerLevel l=guest.level();
         long now=l.getGameTime();
         if(!near(guest,actor) || RoadHand.look(actor)!=role)return "observe";
-        if(!free(actor) || trip(actor)!=null || booked(guest))return "busy";
+        if(!free(actor) || trip(actor)!=null || booked(guest) || !RoadCall.available(actor,guest)
+                || !Knock.free(guest,actor) || !Knock.peaceful(guest) || !Knock.peaceful(actor))return "busy";
         if(!daytime(l))return "late";
         var date=RoadCall.check(actor,role,guest);
         if(date!=null && date.ready(l.getOverworldClockTime()) && !date.guest().equals(guest.getUUID()))return "busy";
         var tie=Life.toward(actor,Life.identity(guest));
         if(tie.fear()>=10 || tie.resentment()>=12)return "space";
+        if(RoadCall.unresolved(actor,guest))return "waited";
+        if(road!=null && (kind!=Activity.WALK || RoadCall.memory(actor,guest,role)==null))return "another_day";
         if(now<actor.getAttachedOrElse(SEARCH,0L))return "search";
         if(kind!=Activity.WALK && !RoadCraft.supplies(guest.getInventory(),kind==Activity.PICNIC?
                 RoadCraft.FOOD:RoadCraft.forHand(role).parts(),false))return "missing";
         actor.setAttached(SEARCH,now+24);
-        var site=RoadSurvey.choose(l,actor,role,kind);
+        var detour=road==null?null:RoadStops.choose(actor,guest,road);
+        if(road!=null && detour==null)return "unavailable."+id(road);
+        var site=detour==null?RoadSurvey.choose(l,actor,role,kind):detour.site();
         if(site==null)return kind==Activity.BENCH?"no_table":kind==Activity.PICNIC?"no_patch":"blocked";
         for(var other:LIVE.keySet()){
             var a=trip(other);
@@ -177,6 +218,10 @@ public final class RoadCompany {
         }
         var next=RoadTrip.begin(guest.getUUID(),role.id,dimension(l),actor.blockPosition(),
                 site.stop(),site.feature(),site.place(),kind,now,quiet);
+        if(detour!=null)next=next.with(detour.trail());
+        if(!next.fits(role.id,dimension(l)))return "blocked";
+        if(!Knock.reserve(guest,actor,120))return "busy";
+        RoadCall.accept(actor,guest);
         guest.setAttached(LINK,new Appointment(actor.getUUID(),now,next.expires()));
         set(actor,next);
         return "agreed";
@@ -186,7 +231,7 @@ public final class RoadCompany {
         var a=trip(actor);
         long now=p.level().getGameTime();
         if(!near(p,actor) || !free(actor) || a==null || !owns(actor,p,a) || a.leg()!=Leg.HERE
-                || activity!=a.activity() || !a.fits(role.id,dimension(p.level())) || RoadHand.look(actor)!=role
+                || a.trail().isPresent() || activity!=a.activity() || !a.fits(role.id,dimension(p.level())) || RoadHand.look(actor)!=role
                 || !settled(actor,p,a))return "changed";
         if(activity==Activity.WALK){
             home(actor,p,a,now);
@@ -210,9 +255,12 @@ public final class RoadCompany {
     private static void release(Mob actor,@Nullable ServerPlayer p,RoadTrip a){
         if(p==null || !a.guest().equals(p.getUUID()))return;
         var link=p.getAttached(LINK);
-        if(link!=null && link.started()==a.started() && actor.getUUID().equals(link.worker()))p.removeAttached(LINK);
+        if(link!=null && link.started()==a.started() && actor.getUUID().equals(link.worker())){
+            p.removeAttached(LINK);
+            Knock.finish(p,actor);
+        }
     }
-    private static void home(Mob actor,@Nullable ServerPlayer guest,RoadTrip a,long now){
+    static void home(Mob actor,@Nullable ServerPlayer guest,RoadTrip a,long now){
         release(actor,guest,a);
         set(actor,now>=a.started()+RESERVE+HOMEWARD?null:a.move(Leg.BACK,now));
     }
@@ -225,14 +273,14 @@ public final class RoadCompany {
             case WALK -> true;
         };
     }
-    private static boolean at(Mob actor,BlockPos pos){
+    static boolean at(Mob actor,BlockPos pos){
         return pos.closerToCenterThan(actor.position(),1.51) && Math.abs(actor.getY()-pos.getY())<1.1;
     }
-    private static boolean settled(Mob m,ServerPlayer p,RoadTrip a){
+    static boolean settled(Mob m,ServerPlayer p,RoadTrip a){
         return at(m,a.stop()) && m.distanceToSqr(p)<16 && p.hasLineOfSight(m);
     }
 
-    private static void move(Mob actor,BlockPos target,Driver task,long now,boolean home){
+    static void move(Mob actor,BlockPos target,Driver task,long now,boolean home){
         if(now<task.nextStep)return;
         task.nextStep=now+13;
         int curiosity=Life.trait(actor,Temperament.Trait.CURIOSITY);
@@ -241,17 +289,46 @@ public final class RoadCompany {
             villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET,new WalkTarget(target,pace,0));
         }else actor.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,pace);
     }
-    private static void waitHere(Mob actor,ServerPlayer p){
+    static void waitHere(Mob actor,ServerPlayer p){
         if(actor instanceof Villager villager)villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         actor.getNavigation().stop();
         actor.getLookControl().setLookAt(p,35,26);
+    }
+
+    /** Finish the last half-step beside the object. A villager path
+     * finishes in the right block, sometimes a full stride from the cup. */
+    private static boolean placeFeet(Mob actor,RoadTrip a){
+        if(a.activity()==Activity.WALK)return true;
+        var object=a.feature();
+        var tile=a.stop();
+        double shift=a.activity()==Activity.PICNIC?-.145:.097;
+        double x=tile.getX()+.5+(object.getX()-tile.getX())*shift;
+        double z=tile.getZ()+.5+(object.getZ()-tile.getZ())*shift;
+        double dx=actor.getX()-x,dz=actor.getZ()-z;
+        if(dx*dx+dz*dz<=.043)return true;
+        if(actor instanceof Villager v)v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        actor.getNavigation().stop();
+        actor.getMoveControl().setWantedPosition(x,tile.getY(),z,.33);
+        return false;
+    }
+
+    private static void faceTask(Mob actor,RoadTrip a){
+        if(a.activity()==Activity.WALK)return;
+        var object=a.feature();
+        double x=object.getX()+.5,z=object.getZ()+.5;
+        float yaw=(float)Math.toDegrees(Math.atan2(actor.getX()-x,z-actor.getZ()));
+        float direction=net.minecraft.util.Mth.approachDegrees(actor.getYRot(),yaw,42);
+        actor.setYRot(direction);
+        actor.setYBodyRot(direction);
+        actor.getLookControl().setLookAt(x,object.getY()+(a.activity()==Activity.PICNIC?.35:1.08),z,46,28);
     }
 
     private static void tick(ServerLevel l,Mob m,Driver driver,RoadTrip a){
         long now=l.getGameTime();
         var p=l.getServer().getPlayerList().getPlayer(a.guest());
         var job=RoadHand.look(m);
-        if(!m.isAlive() || job==null || !a.fits(job.id,dimension(l)) || now<a.entered()){
+        if(!m.isAlive() || job==null || !a.fits(job.id,dimension(l)) || now<a.entered()
+                || a.trail().isPresent() && now<a.trail().get().since()){
             release(m,p,a);
             set(m,null);
             return;
@@ -261,7 +338,16 @@ public final class RoadCompany {
                 if(at(m,a.door()) && free(m) && p!=null && p.level()==l && m.distanceToSqr(p)<25 && !a.quiet())
                     tell(m,job,p,"home");
                 set(m,null);
-            }else if(free(m) && l.isLoaded(a.door()))move(m,a.door(),driver,now,true);
+            }else if(free(m) && l.isLoaded(a.door())){
+                var route=a.trail().orElse(null);
+                if(route!=null && !driver.via && route.passed() && now-a.entered()<260
+                        && route.via().distSqr(a.door())>4 && RoadSurvey.clear(l,route.via())){
+                    if(at(m,route.via()) || m.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(a.door()))
+                            <route.via().distSqr(a.door()))driver.via=true;
+                    else{move(m,route.via(),driver,now,true);return;}
+                }
+                move(m,a.door(),driver,now,true);
+            }
             return;
         }
         if(now>=a.expires() || !intact(l,job,a) || !daytime(l)){
@@ -269,13 +355,25 @@ public final class RoadCompany {
             home(m,p,a,now);
             return;
         }
-        if(!free(m) && !trading(m) || p!=null && (p.level()!=l || !visitor(p) || !owns(m,p,a) || p.hurtTime>0)){
-            if(p!=null)tell(m,job,p,"safe");
+        if(!free(m) && !trading(m) || p!=null && (p.level()!=l || !visitor(p) || !owns(m,p,a)
+                || p.hurtTime>0 || !Knock.free(p,m))){
+            if(p!=null){
+                if(a.trail().isPresent() && p.level()==l && p.isAlive() && m.distanceToSqr(p)<81
+                        && (p.hurtTime>0 || m.hurtTime>0 || m.isOnFire() || m.getTarget()!=null
+                        || m instanceof Villager v && v.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE)))
+                    RoadTale.record(m,p,a,RoadTale.Turn.DANGER,0,null);
+                tell(m,job,p,"safe");
+            }
             home(m,p,a,now);
             return;
         }
+        if(p!=null && now>=driver.renew){
+            if(!Knock.reserve(p,m,120)){home(m,p,a,now);return;}
+            driver.renew=now+80;
+        }
         boolean close=p!=null && m.distanceToSqr(p)<64 && p.hasLineOfSight(m);
-        if((a.leg()==Leg.MAKING || a.leg()==Leg.EATING) && (!close || trading(m))){
+        if((a.leg()==Leg.MAKING || a.leg()==Leg.EATING || a.trail().isPresent()
+                && a.trail().get().stage()==RoadTrail.Stage.SHARE) && (!close || trading(m))){
             if(p!=null)tell(m,job,p,"changed");
             home(m,p,a,now);
             return;
@@ -294,7 +392,12 @@ public final class RoadCompany {
                 return;
             }
             waitHere(m,p);
+            faceTask(m,a);
             perform(m,job,p,a,driver,now);
+            return;
+        }
+        if(a.trail().isPresent()){
+            RoadJourney.tick(l,m,job,p,a,driver,now);
             return;
         }
         if(FolkTalk.listening(p,m) && FolkTalk.inConversation(p)){
@@ -311,10 +414,20 @@ public final class RoadCompany {
                 home(m,p,a,now);
                 return;
             }
+            if(!a.quiet() && !driver.spoke && a.activity()==Activity.WALK && now-a.entered()>12
+                    && !a.door().closerToCenterThan(m.position(),1.65)){
+                driver.spoke=true;
+                tell(m,job,p,job.id+".walk");
+            }
             move(m,a.stop(),driver,now,false);
             return;
         }
+        if(a.leg()==Leg.OUT && !placeFeet(m,a)){
+            if(now-a.entered()>460){tell(m,job,p,"blocked");home(m,p,a,now);}
+            return;
+        }
         waitHere(m,p);
+        faceTask(m,a);
         if(!settled(m,p,a))return;
         if(a.leg()==Leg.OUT){
             if(a.activity()==Activity.WALK){
@@ -329,9 +442,6 @@ public final class RoadCompany {
             });
         }else if(now-a.entered()>WAIT){
             home(m,p,a,now);
-        }else if(!driver.spoke && now-a.entered()>105 && !a.quiet() && a.activity()==Activity.WALK){
-            driver.spoke=true;
-            tell(m,job,p,job.id+".aside");
         }
     }
 
@@ -350,19 +460,19 @@ public final class RoadCompany {
         long elapsed=now-a.entered();
         if(!eating)m.getLookControl().setLookAt(a.feature().getX()+.5,a.feature().getY()+1.,a.feature().getZ()+.5);
         if(elapsed<length){
-            if(elapsed>=task.holdUntil){
-                task.holdUntil=elapsed+(eating?24:19);
-                if(eating){
-                    level.playSound(null,m.blockPosition(),SoundEvents.GENERIC_EAT.value(),SoundSource.NEUTRAL,.38F,1.03F);
-                    level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,elapsed<48?Items.APPLE:Items.BREAD),
-                            m.getX(),m.getEyeY()-.21,m.getZ(),5,.083,.076,.083,.011);
-                }else{
-                    McEntities.swing(m,net.minecraft.world.InteractionHand.MAIN_HAND,true);
-                    var material=RoadCraft.forHand(job).parts().getFirst().material();
-                    var at=a.feature();
-                    level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,material),
-                            at.getX()+.5,at.getY()+1.113,at.getZ()+.5,4,.116,.081,.116,.016);
+            if(eating){
+                int index=elapsed<49?0:1,beat=bite(false,index);
+                if(elapsed>=beat && elapsed<beat+5 && task.holdUntil<=beat){
+                    task.holdUntil=beat+8;
+                    crumbs(m,level,index==0?Items.APPLE:Items.BREAD,5);
                 }
+            }else if(elapsed>=task.holdUntil){
+                task.holdUntil=elapsed+19;
+                McEntities.swing(m,net.minecraft.world.InteractionHand.MAIN_HAND,true);
+                var material=RoadCraft.forHand(job).parts().getFirst().material();
+                var at=a.feature();
+                level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM,material),
+                        at.getX()+.5,at.getY()+1.113,at.getZ()+.5,4,.116,.081,.116,.016);
             }
             return;
         }

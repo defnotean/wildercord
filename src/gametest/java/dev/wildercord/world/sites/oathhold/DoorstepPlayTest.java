@@ -24,9 +24,9 @@ import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype
 /** Two real addresses and a measured kitchen route. The fixture chooses
  * personalities and calendar slots before the first visit. Both walks
  * and all turns use production goals. Only the observer changes camera. */
-public final class DoorstepPlayTest extends CrewWalkTest {
-    private OathholdCitizen baker,tenant;
-    private UUID courier,resident,sponsor;
+public class DoorstepPlayTest extends CrewWalkTest {
+    protected OathholdCitizen baker,tenant;
+    protected UUID courier,resident,sponsor;
     private int visit,returnAt;
     private static final int X=652,Z=-949,U=643,V=-943;
     @Override protected int distance(){return 6;}
@@ -94,8 +94,9 @@ public final class DoorstepPlayTest extends CrewWalkTest {
         check(special==a.getItem(0) && loaves(b)==1 && loaves(a)==0,"personal gift moved");
     }
 
+    protected int west(){return 619;}
     @Override protected void record(){
-        place("doorstep",619,-975,682,-914,c->{
+        place("doorstep",west(),-975,682,-914,c->{
             OathholdTerrain.prepareChunk(c);
             OathholdFortifications.build(c);
             OathholdInnerCore.build(c);

@@ -16,9 +16,9 @@ SNOW={
     'silk':'aa87a3 e8c2d0 ffdbdb',
     'mist':'9284c6 aca6d5 d2ceec ebe8ff f8f2ff',
     'shadow':'5f5589 8273ae acaadb c1bddd e2d9fa',
-    'flake':'a1a9de c4bcea dddffc e9e6ff ffffff',
-    'lap':'aaa3cb cdc7e2 e7dff4 f4edff fff8ff',
-    'milk':'d9cbe7 f1e9fc fef7ff fffaff ffffff',
+    'flake':'a1a9de b4afec cfcff7 e9e6ff ffffff',
+    'lap':'aca1df c6bded dfdaff f0edff fff8ff',
+    'milk':'ccbfed e0dafa f5f0ff fff5ff ffffff',
     'frost':'97cdfb bbe3ff f2ffff',
     'ice':'c0d4ff e9fbff ffffff',
     'glint':'fffcde fffff0 ffffff',
@@ -57,14 +57,14 @@ def face(b):
     keel(h,('mist','lap','milk','milk','milk'),
          (-1.89,0,6.93,2.63,2.67,.28),(-3.11,0,7.11,4.64,4.09,.34),
          (-4.17,0,7.19,4.92,4.37,.33),(-5.23,0,7.07,4.44,3.89,.31),
-         (-6.38,0,6.93,3.13,2.63,.27),(-7.33,0,6.64,1.61,1.37,.31))
+         (-6.38,0,7.11,3.41,2.99,.29),(-7.33,0,6.64,1.61,1.37,.31))
     keel(h,('flake','lap'),(-3.66,0,5.99,3.67,1.71,.31),
          (-5.89,0,6.04,3.16,1.33,.29),(-6.97,0,6.16,1.57,.84,.29))
     muzzle=h.joint('muzzle',0,6.51,-6.22)
     for s in (-1,1):
         pinna(h,s)
         # Deep wine iris, almost invisible except along the lower rim.
-        eye(h,s,1.89,7.51,-5.58,1.18,1.43,31,'ruby')
+        eye(h,s,1.98,7.56,-5.57,1.29,1.54,31,'ruby')
         taper(h,'milk',(1.98*s,7.64,-4.27,.84),(2.41*s,7.68,-3.31,.71),
               (2.68*s,7.62,-2.29,.12))
         for i in range(3):
@@ -133,8 +133,13 @@ def rimehare():
           (0,2.91,-4.31,.13))
     brush=b.joint('tail',0,3.21,4.91)
     bands(brush,('flake','lap','milk'),
-          R(2.31,1.11,1.14,.33,0,5.34),R(3.08,1.94,2.07,.64,0,5.73),
-          R(4.02,1.76,1.79,.54,0,5.83),R(4.57,.53,.51,.16,0,6.29))
+          R(2.31,1.13,1.14,.33,0,5.34),R(3.31,2.09,2.27,.64,0,5.93),
+          R(4.16,2.11,2.06,.54,0,6.17),R(4.63,1.16,.83,.16,0,6.41))
+    for s in (-1,1):
+        taper(brush,'milk',(.54*s,3.46,5.86,1.14),(.83*s,4.14,6.53,.79),
+              (.87*s,4.51,7.31,.086))
+        taper(b,'lap',(.78*s,5.11,-3.94,1.53),(1.17*s,4.59,-4.53,1.01),
+              (1.81*s,3.41,-5.34,.19))
     face(b)
     idle=r.clip('idle',2.71,True)
     idle.sway('head',(1.86,4.1,1.07),.21)

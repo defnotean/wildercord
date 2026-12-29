@@ -95,7 +95,7 @@ public final class StreetVoices {
             var me=Minecraft.getInstance().player;
             volume*=dev.wildercord.client.HouseMix.speech(turn.cue.volume()==Utterance.PRIVATE
                 || me!=null && turn.cue.reacts(me.getId()));
-            if(turn.muffled)volume*=.288F;
+            if(turn.muffled)volume*=turn.through;
         }
         void hush(){stop();}
         @Override public void tick(){
@@ -112,6 +112,7 @@ public final class StreetVoices {
         final Speech.Line line;
         Voice sound;
         boolean dead,muffled;
+        float through=.288F;
         long zero=-1,paused;
         int lag;
         Turn(Utterance cue,Speech.Line line,LivingEntity actor){
@@ -134,7 +135,16 @@ public final class StreetVoices {
                 return true;
             }
             if(paused!=0){zero+=now-paused;paused=0;}
-            if(zero<0 || mc.player.tickCount%4==0)muffled=!mc.player.hasLineOfSight(actor);
+            if(zero<0 || mc.player.tickCount%4==0){
+                var path=RoomSound.between(mc.player,actor.getEyePosition().add(0,-.109,0));
+                if(path==RoomSound.Path.SEALED)return false;
+                muffled=path!=RoomSound.Path.OPEN || !mc.player.hasLineOfSight(actor);
+                through=switch(path){
+                    case PANEL->.393F;
+                    case WOOL->.15F;
+                    default->.288F;
+                };
+            }
             if(muffled && (cue.volume()==Utterance.PRIVATE || cue.volume()==Utterance.QUIET
                 || mc.player.distanceToSqr(actor)>12))return false;
             if(zero<0){

@@ -5,6 +5,8 @@ import dev.wildercord.folk.LifeHistory.Event;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -17,7 +19,7 @@ final class CourtPeers {
     private static String lower(Enum<?> name){return name.name().toLowerCase(Locale.ROOT);}
     private static Set<String> words(){
         var ids=new HashSet<>(Set.of("quiet","quarrel","confide","news2","news3","news4","news5","news6",
-            "after_repair","after_rest","after_lantern","after_home"));
+            "after_repair","after_rest","after_lantern","after_home","after_heels","after_wrists"));
         for(var school:SchoolCadence.values())ids.add("art_"+lower(school));
         for(var turn:ExchangeRead.Turn.values())if(turn!=ExchangeRead.Turn.UNDECIDED)ids.add("bout_"+lower(turn));
         for(var errand:SectErrand.values())if(errand!=SectErrand.NONE)ids.add("job_"+lower(errand));
@@ -30,11 +32,15 @@ final class CourtPeers {
 
     /** A bounded, matching bookmark. Reading only one actor's record
      * can never resume a private exchange with a different listener. */
-    record Pause(SectCast peer,String topic,boolean listening,long slot,int turns,int round){
+    record Pause(SectCast peer,String topic,boolean listening,long slot,int turns,int round,UUID advisor){
+        Pause(SectCast peer,String topic,boolean listening,long slot,int turns,int round){
+            this(peer,topic,listening,slot,turns,round,null);
+        }
         boolean current(long now){return now>slot && now-slot>0 && now-slot<=12;}
         boolean matches(SectCast self,Pause other,long now){
             return current(now) && other!=null && other.slot==slot && other.peer==self && other.topic.equals(topic)
-                && other.listening!=listening && other.turns==turns && other.round==round;
+                && other.listening!=listening && other.turns==turns && other.round==round
+                && java.util.Objects.equals(advisor,other.advisor);
         }
         void write(ValueOutput out){
             out.putInt("Rejoin",peer.ordinal());
@@ -43,6 +49,7 @@ final class CourtPeers {
             out.putLong("ThreadTime",slot);
             out.putInt("TurnsHeard",turns);
             out.putInt("ThreadRound",round);
+            if(advisor!=null)out.store("ThreadGuest",UUIDUtil.CODEC,advisor);
         }
         static Pause read(ValueInput in,SectCast self){
             int seat=in.getIntOr("Rejoin",-1);
@@ -51,10 +58,12 @@ final class CourtPeers {
             String topic=in.getStringOr("SharedThread","");
             boolean listening=in.getBooleanOr("TheirTurn",false);
             long slot=in.getLongOr("ThreadTime",Long.MIN_VALUE);
-            int heard=in.getIntOr("TurnsHeard",0);
+            int heard=in.getIntOr("TurnsHeard",-1);
             int round=in.getIntOr("ThreadRound",0);
-            if(!known(listening?peer:self,topic) || slot==Long.MIN_VALUE || heard<1 || heard>3 || round<0)return null;
-            return new Pause(peer,topic,listening,slot,heard,round);
+            if(!known(listening?peer:self,topic) || slot==Long.MIN_VALUE || heard<0 || heard>3 || round<0)return null;
+            var advisor=SchoolVisit.branch(topic)!=null?in.read("ThreadGuest",UUIDUtil.CODEC).orElse(null):null;
+            if(dev.wildercord.folk.LifeHistory.NONE.equals(advisor) || heard==0 && advisor==null)return null;
+            return new Pause(peer,topic,listening,slot,heard,round,advisor);
         }
     }
 
@@ -72,7 +81,8 @@ final class CourtPeers {
         boolean complete(){return together()==4;}
     }
 
-    record Scene(String topic,boolean reversed,int resume,int round){
+    record Scene(String topic,boolean reversed,int resume,int round,UUID advisor){
+        Scene(String topic,boolean reversed,int resume,int round){this(topic,reversed,resume,round,null);}
         Scene(String key){this(key,false,0,0);}
         int trust(){
             var visit=SchoolVisit.branch(topic);
@@ -84,10 +94,27 @@ final class CourtPeers {
                 default->topic.startsWith("bout_")?2:topic.startsWith("news")?4:5;
             };
         }
+        /** Save a decision even in the interval before the first
+         * reply. A mere invitation is not a decision. Preserve the age
+         * of an existing bookmark until the pair hear something new. */
+        Pause bookmark(SectFriends self,SectCast peer,boolean first,long slot,int heard){
+            if(heard<resume || heard>=4 || slot==Long.MIN_VALUE || self.owner()==peer)return null;
+            if(heard==0 && (advisor==null || dev.wildercord.folk.LifeHistory.NONE.equals(advisor)
+                    || SchoolVisit.branch(topic)==null))return null;
+            boolean listening=first==reversed;
+            var previous=self.interrupted(peer);
+            if(heard==resume && previous!=null && (previous.slot==slot || previous.current(slot))
+                    && previous.listening==listening && previous.turns==resume
+                    && previous.round==round && previous.topic.equals(topic)
+                    && java.util.Objects.equals(previous.advisor,advisor))return previous;
+            return new Pause(peer,topic,listening,slot,heard,round,advisor);
+        }
         void pause(SectFriends a,SectFriends b,long slot,int heard){
-            if(heard<=0 || heard>=4)return;
-            a.pause(new Pause(b.owner(),topic,reversed,slot,heard,round));
-            b.pause(new Pause(a.owner(),topic,!reversed,slot,heard,round));
+            var left=bookmark(a,b.owner(),true,slot,heard);
+            var right=bookmark(b,a.owner(),false,slot,heard);
+            if(left==null || right==null)return;
+            a.pause(left);
+            b.pause(right);
         }
         boolean record(SectFriends a,SectFriends b,long slot){
             var host=reversed?b:a;
@@ -105,7 +132,7 @@ final class CourtPeers {
             var visit=SchoolVisit.branch(topic);
             if(visit!=null)return switch(visit){
                 case FIRST,LATE->Event.RIVAL;
-                case HEELS,WRISTS->Event.TRAINED;
+                case HEELS,WRISTS->Event.SHARED;
                 case SHARE->Event.REPAIR;
                 case LISTEN->Event.CONFIDENCE;
                 default->Event.SHARED;
@@ -133,9 +160,10 @@ final class CourtPeers {
             if(topic.equals("guest_rest") || topic.equals("guest_hands")){
                 host.life().catchBreath(3);
                 other.life().catchBreath(2);
-            }else if(topic.equals("guest_heels") || topic.equals("guest_wrists")){
-                host.life().improve(11,now);
-                other.life().improve(8,now);
+            }else if(CourtCoach.teach(topic) && advisor!=null && CourtCoach.free(host) && CourtCoach.free(other)){
+                var advice=SchoolVisit.branch(topic);
+                host.coach.promise(advisor,other.person(),advice,false,slot);
+                other.coach.promise(advisor,host.person(),advice,true,slot);
             }else if(topic.equals("quiet") || topic.equals("after_rest") || topic.equals("bout_reset")){
                 host.life().catchBreath(1);
                 other.life().catchBreath(1);
@@ -159,6 +187,16 @@ final class CourtPeers {
                 && two.lastTurn()==one.lastTurn() && one.lastWinner()==two.lastWinner()
                 && (one.lastWinner()==a.seat() || one.lastWinner()==b.seat()))
             round=Math.min(one.rounds(),two.rounds());
+        // A conversation can compare results only after both people
+        // finished the same exercise with the same partner.
+        var prev=a.friends().subject(b.person());
+        var pause=a.friends().interrupted(b.person());
+        if(CourtCoach.teach(prev) && prev.equals(b.friends().subject(a.person())) && a.friends().opposite(b.friends())
+                && (pause==null || !pause.matches(a.person(),b.friends().interrupted(a.person()),slot))
+                && !a.life().tired() && !b.life().tired()){
+            var reported=a.coach.compare(a.person(),b.coach,b.person());
+            if(!reported.isEmpty())return new Scene(reported,a.friends().answered(b.person()),0,0);
+        }
         return pick(a.friends(),b.friends(),slot,roll,a.life().tired(),a.rank().sword() && b.rank().sword(),
             SchoolCadence.of(MastersRules.schoolId(a.school())),delivered(a),delivered(b),round,one.lastTurn());
     }
@@ -173,7 +211,7 @@ final class CourtPeers {
         var pause=a.interrupted(b.owner());
         if(pause!=null && pause.matches(a.owner(),b.interrupted(a.owner()),slot)
                 && (pause.round==0 || pause.round==round))
-            return new Scene(pause.topic,pause.listening,pause.turns,pause.round);
+            return new Scene(pause.topic,pause.listening,pause.turns,pause.round,pause.advisor);
         String prior=a.subject(b.owner());
         if(!prior.equals(b.subject(a.owner())) || !a.opposite(b))prior="";
         boolean reverse=a.answered(b.owner());

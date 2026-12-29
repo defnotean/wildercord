@@ -29,15 +29,7 @@ final class WallGardens {
                 }
                 case STABLE -> {
                     if(s<0)wagon(a,shade);
-                    else{
-                        a.box(-4,0,-3,4,0,3,MOSS_BLOCK);
-                        a.across(-4,1,-3,4,SPRUCE_FENCE);
-                        for(int t:SIDES)a.along(4*t,1,-2,3,SPRUCE_FENCE);
-                        a.across(-2,1,0,2,SPRUCE_PLANKS);
-                        for(int i=-2;i<=2;i++)a.put(i,2,0,i==0?LANTERN:WATER_CAULDRON);
-                        a.put(-4,2,3,LANTERN);
-                        a.put(4,2,3,LANTERN);
-                    }
+                    else WateringYard.draw(a,q);
                 }
                 case ARMORER -> {
                     if(s>0){

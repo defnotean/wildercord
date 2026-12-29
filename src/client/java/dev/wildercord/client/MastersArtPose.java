@@ -51,7 +51,11 @@ public final class MastersArtPose {
 				return;
 			}
 		}
-		if (pose.weight() <= 0 || timeline == null) return;
+		if (timeline == null) {
+			if (form == null && field == null) dev.wildercord.client.auraworld.PracticeReturn.capture(avatar, state, partial);
+			return;
+		}
+		if (pose.weight() <= 0) return;
 		var facing = MastersArtAnimation.facing(state.bodyRot, state.yRot, state.xRot, timeline.yaw(), timeline.pitch(), pose.weight());
 		state.bodyRot = facing.bodyYaw();
 		state.yRot = facing.headYaw();

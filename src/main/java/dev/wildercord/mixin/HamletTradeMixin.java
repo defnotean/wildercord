@@ -15,6 +15,7 @@ public abstract class HamletTradeMixin {
 	@Inject(method = "rewardTradeXp", at = @At("HEAD"))
 	private void wildercord$hamletTraded(MerchantOffer offer, CallbackInfo ci) {
 		Villager villager = (Villager) (Object) this;
+		dev.wildercord.folk.WayVendor.traded(villager, offer);
 		if (villager.getTradingPlayer() instanceof ServerPlayer player) Hamlets.traded(player, villager);
 	}
 }

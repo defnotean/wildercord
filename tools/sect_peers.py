@@ -2,6 +2,8 @@
 yard followed by the two speakers' own accounts of the same conversation.
 The opening for reply_NAME is in sect_dialogue.PAIRS[NAME]."""
 
+import sect_company
+
 FOLLOWUP={
     "novice":(
         "Look. One pull and the knot comes loose.",
@@ -402,6 +404,22 @@ CHORES={
 }
 
 TURNING={
+    "heels":(
+        "How many times did your heel knock?",
+        "Once. I heard yours too.",
+        "Did you hear my second turn?",
+        "No. That was the point, wasn’t it?",
+        "My second turn went so quietly they missed it.",
+        "We each heard the other’s heel knock once."
+    ),
+    "wrists":(
+        "Show me your palm.",
+        "See? No mark from the wrap this time.",
+        "Mine’s still red. I held on too long.",
+        "Mine was too, until I tried it again.",
+        "My hand was sore until I eased my grip.",
+        "I showed them where the wrap used to bite."
+    ),
     "repair":(
         "About the platform. I should’ve listened.",
         "And I could have come to find you.",
@@ -465,26 +483,26 @@ VISITOR={
         "Count them in"
     ),
     "heels":(
-        "Our visitor’s watching our feet.",
-        "I know. Look at my heel.",
-        "You’re still carrying weight on it.",
-        "There. Now I can turn without hopping.",
-        "We found out why the turn was so noisy.",
-        "I can turn without the little hop now.",
-        "We found the step you saw. You’ve got a good eye.",
-        "Your advice about my heel made the turn easier.",
-        "The heel? Give us a moment to try it.",
+        "Was it my heel that made that knock?",
+        "Yours? I thought it was mine.",
+        "I’ll listen when we practise.",
+        "So will I. Let’s compare afterwards.",
+        "I said I’d listen to my heel on the turn.",
+        "We both thought it was our own foot knocking.",
+        "I’m going to try your step when we drill.",
+        "Your advice about my heel? I’ll try it at practice.",
+        "The heel? I’ll listen for it.",
         "Watch the heel"
     ),
     "wrists":(
         "Could it really be the way I hold the hilt?",
         "Try opening your fingers. Just the last two.",
-        "I can feel it turning in my palm.",
-        "Now close them again. Keep that angle.",
-        "I found a better angle by loosening my grip.",
-        "We tried two fingers off the wrap, then back on.",
-        "I’m keeping the angle you helped me find.",
-        "You were right about the grip. The wrist moves now.",
+        "In the middle of a turn?",
+        "Let’s try it with the practice blades first.",
+        "I promised I’d try opening my fingers on the turn.",
+        "We agreed to try a new grip in the yard.",
+        "I’ll try your grip when we drill.",
+        "Will you watch when I try that turn?",
         "Let’s see if a looser grip helps.",
         "Loosen the grip"
     ),
@@ -585,6 +603,34 @@ VISITOR={
         "Share bread"
     ),
 }
+# Two attempts, then a short comment in the yard. Only the guest
+# who suggested a correction hears the last line in person.
+CORRECTIONS={
+    "heels.0":(
+        "I’ll try it at my usual pace.",
+        "Too fast. Let my heel settle first.",
+        "There. Hardly a sound.",
+        "I tried your step twice. The second turn was quiet."
+    ),
+    "heels.1":(
+        "One quick step and round…",
+        "That knocked. I’ll wait for the heel.",
+        "I can turn without the little hop now.",
+        "My heel knocked once. Next turn? Quiet as a cat."
+    ),
+    "wrists.0":(
+        "Let the last two fingers open…",
+        "Too far. Catch the wrap on the way back.",
+        "There. The hilt came round by itself.",
+        "I nearly lost the hilt. Now I turn it with ease."
+    ),
+    "wrists.1":(
+        "A little more room in the hand.",
+        "That stung. Close the fingers sooner.",
+        "The wrap didn’t bite that time.",
+        "Look. No red stripe on my palm. Your trick worked."
+    ),
+}
 JOIN={
     "choice.ask":"May I join?",
     "choice.leave":"Carry on",
@@ -615,6 +661,9 @@ SCENES={
     **{"after_"+k:v for k,v in TURNING.items()},
 }
 LANG={
+    **sect_company.LANG,
+    **{f"sect.wildercord.coach.{key}.{part}":line for key,v in CORRECTIONS.items()
+       for part,line in zip(("attempt","retry","done","result"),v)},
     **{"sect.wildercord.join."+k:v for k,v in JOIN.items()},
     **{f"sect.wildercord.join.choice.{k}":v[9] for k,v in VISITOR.items()},
     **{f"sect.wildercord.join.answer.{k}":v[8] for k,v in VISITOR.items()},

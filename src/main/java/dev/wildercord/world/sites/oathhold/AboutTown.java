@@ -86,6 +86,10 @@ public final class AboutTown implements FolkTalk.Speaker {
                     "You gave me part of your supper. I still think about that when somebody stops here looking hungry.";
                 case HELP->m.subject().equals("paid bread")?"Your bread reached me. Thank you for trusting us.":"You gave me a hand when I needed it.";
                 case RESCUE->"For a moment I thought I wasn't getting out. Then you came back for me.";
+                case TRIP->m.subject().startsWith("break at ")?
+                    "Remember our "+m.subject()+"? I still go there when I've got a little time.":"I enjoyed the walk last time.";
+                case CONFIDENCE->m.subject().equals("the quiet spot")?
+                    "Have you been back to our quiet spot? It's my turn to guess who lives behind the next window.":today();
                 case SHARED,RETURN->"I enjoyed the company last time. Stay a little longer today.";
                 case APOLOGY->"I know you meant it. Let's take our time.";
                 case RIVAL->"You took the other side, as I recall. I rather like having to make my case.";
@@ -99,6 +103,8 @@ public final class AboutTown implements FolkTalk.Speaker {
     @Override public Page page(ServerPlayer p,int number,VisitorBook book){
         var door=day.call();
         if(!admits(p))return tell("Let's leave this for later.");
+        var invitation=door.stroll.conversation(p,number,door.previousCarrier(p));
+        if(invitation!=null)return invitation;
         var tie=Life.toward(me,p.getUUID());
         return switch(number){
             case TODAY->tell(today(),ask("When can I find you?",VISIT),ask("What are you working towards?",DREAM),again());

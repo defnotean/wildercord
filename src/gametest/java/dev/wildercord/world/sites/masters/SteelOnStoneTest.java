@@ -88,7 +88,10 @@ public final class SteelOnStoneTest extends SparringTest {
             walker.discard();
         });
         for(int i=0;i<160 && !world.getServer().computeOnServer(s->ready(2));i+=2)client.waitTicks(2);
-        server(()->check(a.matchStart()>0 && a.matchStart()==b.matchStart(),"could not resume"));
+        server(()->{
+            check(a.matchStart()>0 && a.matchStart()==b.matchStart(),"could not resume");
+            dev.wildercord.aura.world.PracticeRail.verify(level,a,b);
+        });
     }
     @Override protected boolean followAtSpeed(){
         try(var reel=new StreetSoundRoll(client)){

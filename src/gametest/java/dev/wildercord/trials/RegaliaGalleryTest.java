@@ -276,7 +276,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         cat.setCustomNameVisible(false);
                     }
                     float turn=switch(name) {
-                        case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
+                        case "storm_conductor","tide_scribe" -> 0;
+                        case "archivist","thalassor","star_eater" -> 9;
                         case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
                         case "ashen_stag" -> 37;
                         case "hollow_bell","hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 5;
@@ -292,10 +293,10 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "bandit_captain" -> 11;
                         case "riftcaller" -> -7;
                         case "shrine_cat" -> switch(portrait) {
-                            case "cat_odie" -> 18;
-                            case "cat_freya" -> -22;
-                            case "cat_kuro" -> 19;
-                            default -> 28;
+                            case "cat_odie" -> 20;
+                            case "cat_freya" -> -23;
+                            case "cat_kuro" -> 26;
+                            default -> 33;
                         };
                         case "oathbound_bastion","oathbound_banner_marshal" -> 9;
                         case "oathbound_halberdier" -> 5;
@@ -384,8 +385,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "sandmaw_wyrm" -> .57;
                     case "kiln_widow" -> 1.17;
                     case "frost_wyrmling" -> 1.08;
-                    case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
-                    case "shrine_cat" -> .186;
+                    case "storm_conductor" -> .045;
+                    case "thalassor","cinder_warden","archivist","tide_scribe","star_eater" -> .23;
+                    case "shrine_cat" -> .039;
                     case "giant_colossus" -> 1.38;
                     case "giant_matriarch" -> .51;
                     default -> .71;
@@ -393,10 +395,31 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
+                if(name.equals("storm_conductor")){
+                    c.waitFor(mc->{
+                        var live=mc.level.getEntity(id);
+                        if(live==null)return false;
+                        double tick=live.tickCount%58.8;
+                        return tick>=18 && tick<=21;
+                    },115);
+                }
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
                 if (name.equals("gravekeeper")) spadeFrames(c,id,"front");
+                if (name.equals("shrine_cat")) {
+                    // Keep one set of live views at foot to chest height. The
+                    // raised paw, tail spiral and loose cloth change through idle.
+                    for(int j=0;j<4;j++) {
+                        c.waitTicks(6);
+                        c.takeScreenshot(TestScreenshotOptions.of("stride_"+portrait+"_"+j).disableCounterPrefix());
+                    }
+                }
                 if (name.equals("rootcoil_serpent") || name.equals("shrine_cat") || name.equals("hollow_bell") || leader!=null || giant || name.equals("root_guardian")){
-                    double turn= Math.toRadians(name.equals("shrine_cat")?23:-27);
+                    double turn=Math.toRadians(name.equals("shrine_cat")?switch(portrait){
+                        case "shrine_cat" -> -49;
+                        case "cat_odie" -> -23;
+                        case "cat_kuro" -> -10;
+                        default -> 12;
+                    }:-27);
                     double under=name.equals("hollow_bell")?.45:eye-.291;
                     double tilt=Math.toDegrees(Math.atan2(under-focus,distance));
                     server.runCommand("tp @a "+(Math.sin(turn)*distance)+" "+(181+under-1.62)+" "+

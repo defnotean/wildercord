@@ -20,11 +20,12 @@ import static java.lang.Math.*;
 public final class WildPortraitTest implements FabricClientGameTest {
     private record Study(String name,float yaw,double focus,double distance,double incline) {}
     private static final List<Study> STUDIES=List.of(
-        new Study("lumen_stag",-61,1.18,2.39,5),
-        new Study("rimehare",64,.39,1.03,7),
-        new Study("thistle_hedgehog",-62,.31,.94,6),
+        new Study("lumen_stag",-42,1.22,2.55,3),
+        new Study("rimehare",53,.39,.96,6),
+        new Study("thistle_hedgehog",-55,.31,.77,5),
         new Study("glimmerwing",180,1.23,.64,84),
-        new Study("cinderfox",63,.56,1.66,5)
+        new Study("cinderfox",46,.56,1.53,4),
+        new Study("mossback_tortoise",-63,.7,2.26,7)
     );
 
     private static void face(Mob mob,float angle) {
@@ -37,7 +38,13 @@ public final class WildPortraitTest implements FabricClientGameTest {
                                Study study,String frame,double mult,double center,double pitch) {
         double range=study.distance*mult;
         double tilt=toRadians(pitch);
-        command.accept("tp @a 0.0 "+(181+center+sin(tilt)*range-1.62)+" "+(range*cos(tilt))+" 180 "+pitch);
+        // Rotate the observer instead of forcing the head to turn on
+        // a stationary body. Keep the stag's muzzle in the portrait.
+        double bearing=frame.equals("front")?study.yaw:0;
+        double offset=frame.equals("plate")?(study.name.equals("lumen_stag")?.61:.17):0;
+        double x=-sin(toRadians(bearing))*range*cos(tilt)-sin(toRadians(study.yaw))*offset;
+        double z=cos(toRadians(bearing))*range*cos(tilt)+cos(toRadians(study.yaw))*offset;
+        command.accept("tp @a "+x+" "+(181+center+sin(tilt)*range-1.62)+" "+z+" "+(180+bearing)+" "+pitch);
         c.waitTicks(7);
         c.takeScreenshot(TestScreenshotOptions.of("field_"+study.name+"_"+frame).disableCounterPrefix());
     }
@@ -51,6 +58,8 @@ public final class WildPortraitTest implements FabricClientGameTest {
             for(String instruction:List.of("gamerule spawn_mobs false","time set 4000","weather clear",
                     "fill -14 180 -14 14 180 14 grass_block",
                     "fill -14 181 -14 14 197 -14 brown_terracotta",
+                    "fill -14 181 -14 -14 197 14 brown_terracotta",
+                    "fill 14 181 -14 14 197 14 brown_terracotta",
                     "gamemode spectator @a","tp @a 0 181 4 180 0"))command.accept(instruction);
             c.waitTicks(21);
             c.runOnClient(mc->{
@@ -85,11 +94,15 @@ public final class WildPortraitTest implements FabricClientGameTest {
                 });
                 record(c,command,study,"profile",1,study.focus,study.incline);
                 record(c,command,study,"distance",max(2.1,5.8/study.distance),study.focus,7);
-                server.runOnServer(s->face((Mob)s.overworld().getEntity(id),0));
-                c.waitTicks(8);
+                if(study.name.equals("lumen_stag"))record(c,command,study,"plate",.51,1.72,2);
+                if(study.name.equals("cinderfox"))record(c,command,study,"plate",.57,.69,4);
                 record(c,command,study,"front",1.13,study.focus,study.name.equals("glimmerwing")?21:study.incline);
-                server.runOnServer(s->face((Mob)s.overworld().getEntity(id),study.yaw));
-                c.waitTicks(8);
+                if(study.name.equals("mossback_tortoise")) {
+                    for(var garden:dev.wildercord.wildlife.WildlifeRules.Garden.values()){
+                        server.runOnServer(s->((dev.wildercord.wildlife.MossbackTortoise)s.overworld().getEntity(id)).setGarden(garden));
+                        record(c,command,study,"grove_"+garden.ordinal(),1.08,study.focus,18);
+                    }
+                }
                 if(study.name.equals("glimmerwing")) {
                     for(int i=0;i<3;i++) {
                         int variant=i;
@@ -117,6 +130,15 @@ public final class WildPortraitTest implements FabricClientGameTest {
                     server.runOnServer(s->((Animal)s.overworld().getEntity(id)).setBaby(true));
                     c.waitTicks(7);
                     record(c,command,study,"young",.76,study.focus*.58,study.incline);
+                }
+                if(study.name.equals("mossback_tortoise")){
+                    server.runOnServer(s->{
+                        var animal=(Animal)s.overworld().getEntity(id);
+                        animal.setBaby(false);
+                        animal.hurtServer(s.overworld(),s.overworld().damageSources().generic(),1);
+                    });
+                    c.waitTicks(11);
+                    record(c,command,study,"tucked",1.1,.56,study.incline);
                 }
                 server.runOnServer(s->s.overworld().getEntity(id).discard());
                 c.waitTicks(5);

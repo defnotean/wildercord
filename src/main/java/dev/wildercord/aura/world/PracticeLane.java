@@ -4,9 +4,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -37,10 +35,6 @@ public final class PracticeLane {
         return new Matrix4f().rotateY((180-SectSparring.bearing(code))*FighterRig.RAD)
             .translate(m.x(lead)/16,0,(m.z(lead)-24)/16).scale(h/16).mul(weapon);
     }
-    private static Vec3 point(Vec3 origin,Vector3f model){
-        return origin.add(model.x,model.y,model.z);
-    }
-
     static boolean aligned(FencingPass.Motion motion,boolean lead,float h,Vec3 origin,BlockPos anchor,
                            int code,SwordMesh steel,Matrix4f frame){
         var a=motion.from().meet();
@@ -57,26 +51,50 @@ public final class PracticeLane {
             frame.transformPosition(steel.centerline(station)).distance(here)<.024F*h/16;
     }
 
+    /** The same four substeps are used for onlookers and terrain. Once
+     * the blade has left a bind, the guard or pommel may still be moving
+     * across a stair or over the side of the platform. */
+    static BladeSweep path(FencingPass pass,int age,boolean lead,int code,float h,
+                           SwordMesh steel,FencingGround floor,Matrix4f end){
+        if(age<=0)return new BladeSweep(steel,List.of(end),h);
+        var frames=List.of(frame(pass.sample(age-1),lead,code,h,steel,floor),
+            frame(pass.sample(age-.75F),lead,code,h,steel,floor),
+            frame(pass.sample(age-.5F),lead,code,h,steel,floor),
+            frame(pass.sample(age-.25F),lead,code,h,steel,floor),end);
+        return new BladeSweep(steel,frames,h);
+    }
+
+    static boolean obstructed(ServerLevel level,LivingEntity wielder,Vec3 origin,
+                              BladeSweep sweep,AABB bounds){
+        if(!Double.isFinite(bounds.minX+bounds.minY+bounds.minZ+bounds.maxX+bounds.maxY+bounds.maxZ))return true;
+        if(!level.hasChunksAt(BlockPos.containing(bounds.minX,bounds.minY,bounds.minZ),
+                              BlockPos.containing(bounds.maxX,bounds.maxY,bounds.maxZ)))return true;
+        for(var shape:level.getBlockCollisions(wielder,bounds)){
+            for(var box:shape.toAabbs()){
+                // A grazing floor contact is allowed. Use the real stair,
+                // rail or low beam geometry, including its gaps.
+                if(bounds.intersects(box) && sweep.hits(origin,box.deflate(1.e-5)))return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean clear(ServerLevel level,LivingEntity m,LivingEntity n,BlockPos anchor,int code,
                                 FencingPass pass,int age,boolean lead,float h,SwordMesh steel,FencingGround floor){
         var origin=Vec3.atBottomCenterOf(anchor);
-        var now=frame(pass.sample(age),lead,code,h,steel,floor);
-        var palm=point(origin,now.getTranslation(new Vector3f()));
-        var tip=point(origin,now.transformPosition(steel.centerline(steel.reach())));
-        if(!aligned(pass.sample(age),lead,h,origin,anchor,code,steel,now))return false;
-        if(!level.hasChunkAt(BlockPos.containing(tip)) || !level.hasChunkAt(BlockPos.containing(palm)))return false;
-        // Check the free point even when both actors can see over a wall.
-        if(level.clip(new ClipContext(palm,tip,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,m))
-                .getType()!=HitResult.Type.MISS)return false;
-        double reach=(steel.reach()+10)*h/16;
-        var near=level.getEntitiesOfClass(LivingEntity.class,new AABB(palm,tip).inflate(reach),v->visitor(v,m,n));
-        if(near.isEmpty())return true;
-        Matrix4f middle=frame(pass.sample(age-.5F),lead,code,h,steel,floor);
-        Matrix4f prior=frame(pass.sample(age-1),lead,code,h,steel,floor);
-        var swath=new BladeSweep(steel,List.of(prior,middle,now),h);
-        for(var bystander:near){
+        var motion=pass.sample(age);
+        var now=frame(motion,lead,code,h,steel,floor);
+        if(!aligned(motion,lead,h,origin,anchor,code,steel,now))return false;
+        var swath=path(pass,age,lead,code,h,steel,floor,now);
+        var bounds=swath.bounds(origin);
+        if(obstructed(level,m,origin,swath,bounds))return false;
+        // Only a genuine stride can carry a bystander across the lane.
+        // Don't interrupt practice for the path of a teleport.
+        for(var bystander:level.getEntitiesOfClass(LivingEntity.class,bounds.inflate(4.12),v->visitor(v,m,n))){
             var box=bystander.getBoundingBox().inflate(.12);
-            var old=box.move(bystander.xo-bystander.getX(),bystander.yo-bystander.getY(),bystander.zo-bystander.getZ());
+            var step=bystander.position().subtract(bystander.xo,bystander.yo,bystander.zo);
+            var old=step.lengthSqr()>16?box:box.move(step.scale(-1));
+            if(!bounds.intersects(old.minmax(box)))continue;
             if(swath.touch(origin,old,box)!=null)return false;
         }
         return true;

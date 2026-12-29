@@ -94,6 +94,7 @@ public class WayfarerKeeper extends WanderingTrader {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
+		goalSelector.addGoal(3, dev.wildercord.folk.WayLife.shift(this));
 		goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
 		goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Zombie.class, 8.0F, 0.5, 0.5));
 		goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
@@ -220,6 +221,7 @@ public class WayfarerKeeper extends WanderingTrader {
 
 	@Override
 	protected void rewardTradeXp(MerchantOffer offer) {
+		dev.wildercord.folk.WayVendor.traded(this, offer);
 	}
 
 	@Override

@@ -29,6 +29,15 @@ class WatchPatrolTest {
         assertEquals(SWING,WatchPatrol.choose(true,2,1.5,THRUST,false,false));
         assertEquals(SWING,WatchPatrol.choose(false,1,1.5,DRIVE,false,false));
     }
+    @Test void retreatCannotCutBetweenTheThreatAndItsVictim(){
+        var at=net.minecraft.world.phys.Vec3.ZERO;
+        var threat=at.add(0,0,1.2);
+        assertTrue(WatchPatrol.clearRear(at,threat,at.add(-3,0,-4)));
+        assertTrue(WatchPatrol.clearRear(at,threat,at.add(3,0,0)));
+        assertFalse(WatchPatrol.clearRear(at,threat,at.add(0,0,6)));
+        assertFalse(WatchPatrol.clearRear(at,threat,at.add(0,3,-6)));
+        assertFalse(WatchPatrol.clearRear(at,threat,at.add(0,0,-.7)));
+    }
     @Test void theSameOfficerReturnsAndCanEarnExperience(){
         int natural=0;
         for(int i=1;i<=512;i++){

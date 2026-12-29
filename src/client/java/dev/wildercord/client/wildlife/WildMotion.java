@@ -78,6 +78,7 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             case HEDGE->hedge(bone,stack);
             case MOTH->moth(bone,stack);
             case FOX->fox(bone,stack);
+            case MOSS->tortoise(bone,stack);
         };
     }
 
@@ -170,7 +171,7 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             case "ear_left","ear_right"->{
                 int side=bone.endsWith("left")?1:-1;
                 double twitch=unit(sin(t*.078+side*1.11)*5-4);
-                turn(stack,-.84*alert+.33*air+.111*speed+.036*side-.16*twitch,
+                turn(stack,-.84*alert+.33*air+.111*speed-.094*side-.16*twitch,
                     side*(.087+.11*sin(.057*t+side)-.17*twitch),-side*(.11+.14*alert));
             }
             case "tail"->turn(stack,-.33*air+.082*sin(t*.31),0,0);
@@ -248,7 +249,7 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
                 turn(stack,0,side*beat*.119*strength,side*fore);
             }
             case "hind_left","hind_right"->{
-                double trail=.126+sin(phase-.47)*.81*strength+(1-strength)*.46;
+                double trail=.081+sin(phase-.16)*.92*strength+(1-strength)*.46;
                 turn(stack,0,side*beat*.067*strength,side*trail);
             }
             default->{}
@@ -295,7 +296,8 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             case "ear_left","ear_right"->{
                 double side=bone.endsWith("left")?1:-1;
                 double flick=unit(sin(.091*t+.87*side)*5-4);
-                turn(stack,.379*trot+.093*sin(t*.086+side),side*.33*flick,side*(.08*sit-.19*flick));
+                turn(stack,.379*trot+.093*sin(t*.086+side)-.081*side,
+                     side*(.33*flick-.17),side*(.08*sit-.19*flick-.11));
             }
             case "tail"->{
                 stack.translate(0,-4.37*sit,.47*sit);
@@ -305,9 +307,68 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             case "ember"->{
                 turn(stack,.094*sin(.216*t)-.19*sit,.173*sin(t*.091-1.4)+1.22*sit,
                      .083*cos(t*.28));
-                stack.scale(1,(float)(1+.048*sin(t*.31)),1);
+                stack.scale(1.09F,(float)(1.09+.048*sin(t*.31)),1.08F);
             }
             default->{}
+        }
+        return true;
+    }
+
+    private static void shell(PoseStack stack,double hide,double walk,double speed,double t) {
+        double step=speed*(1-hide);
+        stack.translate(0,-5.25*hide+(1-hide)*(.103*sin(t*.063)+.31*step*abs(sin(walk*.5))),0);
+        turn(stack,.019*step*cos(walk),0,.035*step*sin(walk*.5));
+    }
+
+    /** Identical shell transform for each of the three real block plants. */
+    static void crown(PoseStack stack,WildlifeRenderState state) {
+        WildFigure.frame(stack);
+        stack.translate(0,11,0);
+        shell(stack,unit(state.hide),state.walkAnimationPos,unit(state.walkAnimationSpeed),state.ageInTicks+state.seed);
+        stack.translate(0,6.03,0);
+        stack.scale(-16,-16,16);
+    }
+
+    private boolean tortoise(String bone,PoseStack stack) {
+        double walkBeat=.5*walk;
+        double step=speed*(1-hide);
+        double breath=sin(t*.063);
+        switch(bone) {
+            case "shell"->shell(stack,hide,walk,speed,t);
+            case "moss"->{return !baby;}
+            case "fine_hangers"->{
+                stack.scale(1,(float)(1-.13*hide),1);
+                turn(stack,.027*step*sin(walkBeat-.52),0,.014*sin(t*.061));
+            }
+            case "neck"->{
+                if(hide>.94)return false;
+                stack.translate(0,-4.05*hide,6.4*hide);
+                grow(stack,1-.68*hide);
+                turn(stack,.041*breath+.108*pitch+.039*step*cos(walkBeat),.22*look,.016*breath);
+            }
+            case "head"->{
+                if(baby)grow(stack,1.16);
+                turn(stack,.49*pitch+.021*sin(.094*t),.48*look,.026*sin(.071*t));
+            }
+            case "jaw"->turn(stack,-.065*max(0,sin(.104*t)),0,0);
+            case "tail"->{
+                if(hide>.85)return false;
+                stack.translate(0,-3.4*hide,-3.51*hide);
+                turn(stack,0,.114*sin(t*.085)+.22*step*sin(walkBeat),0);
+            }
+            default->{
+                if(bone.startsWith("fore_") || bone.startsWith("rear_")) {
+                    if(hide>.96)return false;
+                    boolean rear=bone.startsWith("rear_");
+                    boolean left=bone.endsWith("_left");
+                    double cycle=walkBeat+(rear?.67*PI:0)+(left?PI:0);
+                    double lift=max(0,sin(cycle))*1.14*step;
+                    stack.translate((left?-3:3)*hide,lift-3.08*hide,
+                        1.93*step*cos(cycle)+(rear?-4.4:4.4)*hide);
+                    grow(stack,1-.66*hide);
+                    turn(stack,-.11*lift,0,0);
+                }
+            }
         }
         return true;
     }

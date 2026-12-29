@@ -75,7 +75,7 @@ final class RoadSurvey {
         }
     }
 
-    private static Place view(ServerLevel level,BlockPos at){
+    static Place view(ServerLevel level,BlockPos at){
         boolean daylight=level.canSeeSky(at.above());
         for(var side:SIDES){
             for(int n=1;n<=2;n++){
@@ -118,7 +118,7 @@ final class RoadSurvey {
             int first=Math.floorMod(Temperament.seed(Life.identity(worker))+
                     Math.floorDiv(l.getOverworldClockTime(),24000),16);
             for(int radius:RADIUS)for(int i=0;i<16;i++){
-                double angle=(i+first)*Math.PI/8;
+                double angle=(i*5+first)*Math.PI/8;
                 int x=(int)Math.round(radius*Math.cos(angle));
                 int z=(int)Math.round(radius*Math.sin(angle));
                 for(int y:HEIGHT){

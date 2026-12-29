@@ -124,6 +124,7 @@ public class SakuraVillager extends PathfinderMob {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
+		goalSelector.addGoal(3, dev.wildercord.folk.WayLife.shift(this));
 		goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.65));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -190,9 +191,11 @@ public class SakuraVillager extends PathfinderMob {
 			if (held.is(Items.EMERALD)) {
 				held.consume(1, player);
 				ItemStack reward = emeraldReward(r);
+				var present = reward.getItem();
 				if (!player.getInventory().add(reward)) {
 					spawnAtLocation((ServerLevel) level(), reward);
 				}
+				dev.wildercord.folk.WayVendor.present(this, player, present);
 				level().playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.9F, 1.35F);
 				player.sendSystemMessage(Component.literal("[" + SHORT_NAMES[r] + "] Please take this gift with our blessings."));
 			} else {

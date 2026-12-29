@@ -32,7 +32,7 @@ public final class TravellerView {
     private static final GuardPose SIT=SEATED.body(-11,8,4,-8,6,0).lead(2,-6,-3,88,-3,66).free(2,-6,-4);
     private static final GuardPose KNEE=KNEEL.body(-19,24,-13,-6.3F,5,0).lead(4,-5,-4,53,-28,9).free(2,-5,-5);
 
-    private record Frame(RoadForm.Figure who,RoadForm form,float yaw,float time,float deflect,boolean drawn){}
+    private record Frame(RoadForm.Figure who,RoadForm form,float yaw,float time,float deflect,boolean drawn,long guard){}
     private final Map<String,BedrockGeoRig> mesh=new HashMap<>();
     private final Map<String,Identifier> skins=new HashMap<>();
     private final Map<SwordMesh,MasterBlade> arms=new HashMap<>();
@@ -46,7 +46,7 @@ public final class TravellerView {
         float t=gameTime-ai.start()-1+partial;
         if(v.deathTime>0 || move!=null && t>move.length+1)move=null;
         float rebound=ai.recoil()<0?100:gameTime-ai.recoil()-1+partial;
-        v.setData(FRAME,new Frame(ai.figure(),move,ai.yaw(),t,rebound,drawn));
+        v.setData(FRAME,new Frame(ai.figure(),move,ai.yaw(),t,rebound,drawn,0));
     }
 
     public static void captureLesson(SectMember m,LivingEntityRenderState v,float partial){
@@ -54,7 +54,7 @@ public final class TravellerView {
         var form=SectCompany.move(m,m.matchCode());
         float t=m.level().getGameTime()-m.matchStart()-1+partial;
         if(t>form.length+3)return;
-        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true));
+        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true,m.lessonHands()));
     }
 
     public static boolean present(LivingEntityRenderState v){return v.getData(FRAME)!=null;}
@@ -62,6 +62,7 @@ public final class TravellerView {
     private static float ease(float value){float u=Math.clamp(value,0,1);return u*u*(3-2*u);}
     private static FighterRig.Pose body(Frame f,LivingEntityRenderState v){
         var who=f.who;
+        if(f.guard!=0)return LessonGuard.recover(f.form,f.time,LessonGuard.check(f.guard));
         if(f.form!=null)return f.form.frame(f.time,true);
         float age=v.ageInTicks;
         var waiting=f.drawn?who.waiting():WALK;
@@ -140,7 +141,13 @@ public final class TravellerView {
                 if(!far){
                     float alpha=f.form==null?.48F:.96F;
                     steel.submit(stack,collector,pose.weapon(),1,(int)(255*alpha)<<24|0xffffff,light,overlay);
-                    if(f.form!=null)arc(f,steel,pose.weapon(),stack,collector);
+                    float check=LessonGuard.check(f.guard);
+                    if(f.form!=null && (check<0 || f.time<check))arc(f,steel,pose.weapon(),stack,collector);
+                    if(check>=0 && f.time>=check && f.time<check+2.4F){
+                        var edge=LessonGuard.point(steel.mesh(),LessonGuard.vertex(f.guard));
+                        if(edge!=null)MasterFlourish.cross(stack,collector,pose.weapon().transformPosition(edge),
+                            f.time-check,f.who.school(),.64F,2);
+                    }
                     if(f.deflect>=0 && f.deflect<6)
                         MasterFlourish.cross(stack,collector,pose.weapon().transformPosition(
                             new Vector3f(0,0,-steel.reach()*.57F)),f.deflect,f.who.school(),.9F,3);

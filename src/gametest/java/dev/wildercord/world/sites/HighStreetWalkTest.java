@@ -61,7 +61,22 @@ public final class HighStreetWalkTest extends FleetWalk {
     }
 
     private void scene(String name,int u,double h,int v,int a,double ty,int b){
-        view(q.name().toLowerCase(java.util.Locale.ROOT)+"_"+name,x(u),h,z(v),x(a),ty,z(b));
+        String tag=q.name().toLowerCase(java.util.Locale.ROOT)+"_"+name;
+        if(name.equals("street") || name.equals("gallery")){
+            // These are working pavements. Move the observer if someone's
+            // face is at the camera, leaving every resident on their route.
+            var spot=world.getServer().computeOnServer(s->{
+                for(int delta:new int[]{0,-1,1,-2,2,-3,3})for(double offset:new double[]{0,.72,-.39}){
+                    var p=pos(x(u+delta),h+offset,z(v));
+                    var box=new net.minecraft.world.phys.AABB(p,p).inflate(.84,.91,.84);
+                    if(!level.noCollision(new net.minecraft.world.phys.AABB(p,p).inflate(.14)) ||
+                        !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,box,e->!e.isSpectator()).isEmpty())continue;
+                    return new double[]{x(u+delta),h+offset,z(v)};
+                }
+                throw new AssertionError("no sightline on "+tag);
+            });
+            view(tag,spot[0],spot[1],spot[2],x(a),ty,z(b));
+        }else view(tag,x(u),h,z(v),x(a),ty,z(b));
     }
 
     private void district(OuterWorkshop site){
@@ -74,7 +89,7 @@ public final class HighStreetWalkTest extends FleetWalk {
         scene("tile",0,5.84,29,0,14,3);
         scene("side",-12,3.62,26,2,9,4);
         scene("right",11,10.13,27,-3,12,-1);
-        scene("street",1,3.08,18,-3,4,3);
+        scene("street",0,2.615,19,-3,4,3);
         scene("book",-5,3,16,-4,2,14);
         scene("behind",16,4,-22,0,7,-10);
         switch(q){
@@ -91,7 +106,7 @@ public final class HighStreetWalkTest extends FleetWalk {
             }
             case BREADHOUSE -> {
                 scene("stairs",1,3,-2,4,5,-8);
-                scene("gallery",0,13.65,0,9,4,11);
+                scene("gallery",0,14.018,-2,8,5,10);
                 scene("crust",6,3.14,13,12,3,6);
                 scene("east",11,4,25,0,19,-1);
             }

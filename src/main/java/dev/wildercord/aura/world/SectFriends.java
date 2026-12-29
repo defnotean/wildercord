@@ -142,7 +142,8 @@ public final class SectFriends {
         return true;
     }
 
-    void write(ValueOutput out){
+    void write(ValueOutput out){write(out,null);}
+    void write(ValueOutput out,CourtPeers.Pause active){
         for(var next:SectCast.ROLL){
             out.putInt("Trust_"+next.rig(),affinity(next));
             out.putInt("Hours_"+next.rig(),meetings(next));
@@ -159,7 +160,8 @@ public final class SectFriends {
         out.putLong("Apology",lastFix);
         out.putInt("Talks",reunions);
         if(reviewed>0)out.putInt("ReviewedPass",reviewed);
-        if(paused!=null)paused.write(out);
+        if(active!=null)active.write(out);
+        else if(paused!=null)paused.write(out);
     }
     void read(ValueInput in){
         for(var next:SectCast.ROLL){

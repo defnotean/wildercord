@@ -14,18 +14,18 @@ from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
 # palm goals. The pole determines the elbow silhouette. A third rotation
 # places the grip in the chest frame, independently of the elbow.
 POSES=(
-    ((0,-7,-1),(8,6,0),(6.1,15,4.4,1),
-     ((5.743,17.061,-6.926),(1,-1,.24),(11,-7,1)),
-     ((-6.273,20.791,-6.347),(-1,-.96,.44),(8,-13,16))),
-    ((1,-15,1),(8,9,-1),(12.3,14,3.3,-1),
-     ((10.231,18.984,-6.316),(1,-1,.56),(0,7,4)),
+    ((1,-3,-1),(10,17,-3),(6.1,12,2.7,1),
+     ((6.031,15.746,-5.552),(1,-1,.24),(17,-9,-6)),
+     ((-7.792,19.837,-5.369),(-1,-.96,.44),(13,-17,19))),
+    ((1,-11,1),(11,14,-2),(11.8,14,2.2,-1),
+     ((9.378,18.984,-6.603),(1,-1,.56),(0,7,-5.9)),
      ((-7.017,15.163,-4.47),(-1,-.43,.79),(17,8,-29))),
-    ((2,-9,1),(11,3,8),(13.1,16,3.9,1),
-     ((5.882,21.809,-6.227),(1,-.41,.19),(52,11,-17)),
-     ((-5.811,16.741,-3.731),(-1,-.41,1),(0,0,0))),
-    ((-2,-7,-2),(10,12,7),(6.1,13,3.1,1),
-     ((.184,16.944,-5.814),(1,-1,.67),(-1,-6,0)),
-     ((-10.324,25.027,-4.429),(-.69,-1,.24),(8,-14,23))),
+    ((2,-4,-1),(12,16,-5),(13.1,16,3.1,1),
+     ((6.731,21.291,-6.763),(1,-.51,.19),(43,22,-33)),
+     ((-7.241,16.322,-2.613),(-1,-.27,.331),(0,0,0))),
+    ((-1,6,1),(11,19,8),(6.1,13,2.1,1),
+     ((.211,17.376,-5.861),(1,-1,.67),(-2,-4,0)),
+     ((-10.611,27.076,-4.713),(-.69,-1,.24),(7,-8,-11))),
     ((-2,7,-1),(11,-15,3),(5.31,13,4.2,1),
      ((5.761,17.282,-6.933),(1,-1,.3),(0,0,0)),
      ((-5.761,17.282,-6.933),(-1,-1,.3),(0,0,0))),
@@ -114,19 +114,11 @@ def offsets(f):
 # page. For joined props the second hand follows the object itself.
 WORK={
     (DESK,1):(
-        (.17,2.787,16.817,-6.339,37,-12,4),
-        (.39,2.244,16.311,-6.321,41,-9,3),
-        (.71,2.253,16.817,-6.331,42,-12,3)),
-    (DESK,-1):(
-        (.16,-2.327,22.977,-6.416,11,-8,17),
-        (.29,-1.618,22.426,-5.963,14,-14,21),
-        (.37,-1.191,22.614,-5.627,13,-11,25),
-        (.41,-1.043,22.468,-5.627,13,-11,26),
-        (.47,-.591,22.653,-5.616,13,-11,24),
-        (.54,-.448,22.531,-5.726,13,-11,26),
-        (.63,-.133,22.749,-5.62,9,-13,29),
-        (.72,-.894,23.777,-5.938,10,-12,27),
-        (.84,-4.227,21.977,-6.391,10,-11,16)),
+        (.126,3.219,17.527,-6.619,-26,-11,3),
+        (.209,2.641,17.937,-6.418,-43,-9,4),
+        (.394,2.123,17.776,-6.273,-47,-11,3),
+        (.667,2.379,17.843,-6.384,-45,-13,3),
+        (.799,3.121,17.324,-6.421,-32,-9,-2)),
     # Roll the hammer outside the smith's right shoulder, then return
     # the striking face to the same point on the anvil for both blows.
     (SMITH,1):(
@@ -142,7 +134,7 @@ WORK={
         (.69,5.146,18.392,-8.031,-74,0,0),
         (.77,5.438,18.627,-7.947,-62,1,-3),
         (.867,8.113,20.677,-7.643,3,4,-9),
-        (.937,6.816,21.556,-6.548,48,8,-13)),
+        (.937,7.051,21.863,-6.848,46,19,-31)),
     (HERB,1):(
         (.21,.693,17.286,-5.637,1,7,3),
         (.53,.741,17.221,-5.677,4,-8,-4),
@@ -286,14 +278,54 @@ def level(a,t,hand,world,job,s):
     return (x,y,z),angles(product(transpose(torso),target))
 
 
+# The register opens with its paper facing up. In the interval below
+# the left arm follows a pen stroke in the coordinate frame of the
+# actual right-hand leaf. The last column is distance above the page.
+STROKE=(
+    (.176,-4.289,2.807,1.387),(.252,-4.173,2.696,.027),
+    (.307,-3.962,3.222,.024),(.351,-3.841,2.318,.037),
+    (.394,-3.487,2.871,.031),(.439,-3.296,2.574,.029),
+    (.467,-3.097,2.821,.024),(.517,-2.914,2.394,.029),
+    (.557,-2.624,2.731,.031),(.601,-2.211,2.337,.039),
+    (.66,-1.718,2.731,.029),(.738,-1.817,3.791,1.369))
+
+
+def nib(t):
+    right=POSES[DESK][3]
+    book=interpolate(t,[(0,*right[0],*right[2]),*WORK[DESK,1],(1,*right[0],*right[2])])
+    x,y,d=interpolate(t,STROKE)
+    # The exposed paper sits 1.168 units behind the outer hinge.
+    # Subtract the .24-unit offset from the grip to model origin.
+    offset=apply(matrix((0,24,-7)),(x,y-.063,1.169+d))
+    on_leaf=(offset[0],offset[1]+.063,offset[2]-1.558)
+    mark=apply(matrix(book[3:]),on_leaf)
+    tool=(2.84-7.83*t,-5.21,21.1+3.38*sin(t*21))
+    tip=apply(matrix(tool),(.273,-3.446,-.921))
+    base=tuple(book[i]+mark[i]-tip[i] for i in range(3))
+    return (*base,*tool)
+
+
+def write(t,rest):
+    start,end=STROKE[0][0],STROKE[-1][0]
+    if t<start:
+        return interpolate(t,((0,*rest),(.088,-5.217,22.617,-6.361,9,-12,19),
+                              (start,*nib(start))))
+    if t>end:
+        return interpolate(t,((end,*nib(end)),(.832,-4.291,24.277,-6.972,5,-9,27),
+                              (.924,-6.967,21.338,-5.743,10,-12,21),(1,*rest)))
+    return nib(t)
+
+
 def direct(a,f,s,side,name):
     job=f.job
     work=name=='work'
     ground=(job,s) in FLOOR
+    writing=job==DESK and work
+    bowl=job==HERB and s==1
     cargo=job in (BAKER,MARKET)
     guided=WORK.get((job,s)) if work else None
     if name=='repair' and job==MASON and s==1:guided=REPAIR
-    if not (cargo or ground or guided):return False
+    if not (cargo or ground or guided or writing or bowl):return False
     hand=(TIDE[f.v-1] if job==SAILOR and f.v else POSES[job][3:])[int(s<0)]
     initial,pole,tool=hand
     rest=(*initial,*tool)
@@ -304,13 +336,17 @@ def direct(a,f,s,side,name):
         frames[-1]=(1,*frames[0][1:])
     times={i/16 for i in range(17)}
     times.update(frame[0] for frame in frames)
+    if writing:
+        times.update(frame[0] for frame in (*STROKE,*WORK[DESK,1]))
+        times.update((.088,.832,.924))
+        times.update(i/64 for i in range(11,49))
     for joint in (('apples','loaves') if cargo else ('body',)):
         for track in a.tracks.get(joint,{}).values():
             times.update(min(1,float(t)/a.seconds) for t in track)
     names=('arm_'+side,'fore_'+side,'grip_'+side)
     curves=[{}, {}, {}]
     for t in sorted(times):
-        v=interpolate(t,frames)
+        v=write(t,rest) if writing and s<0 else interpolate(t,frames)
         palm=v[:3]
         orient=v[3:]
         if cargo:
@@ -319,6 +355,7 @@ def direct(a,f,s,side,name):
             offset=shift(a,basket,t,'position')
             p=apply(rot,(initial[0],0,0))
             palm=(p[0]+offset[0],initial[1]+p[1]+offset[1],initial[2]+p[2]+offset[2])
+        if bowl:orient=angles(product(transpose(matrix(shift(a,'body',t))),matrix(orient)))
         if ground:palm,orient=level(a,t,palm,orient,job,s)
         x,y,z=palm
         # Keep the wrist inside the elbow arc if a heavy tip is planted

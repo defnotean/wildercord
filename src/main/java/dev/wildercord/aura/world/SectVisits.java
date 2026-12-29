@@ -90,7 +90,9 @@ final class SectVisits {
         var text=t("company",t("bond."+lower(memory.bond())),t("mood."+m.life().mood(m.level().getGameTime()).id()),
             memory.walks(),memory.practices(),memory.defences());
         Component last=shared();
-        if(last!=null)text=text.copy().append("\n").append(last);
+        // The compact menu may fit only one line. Lead with what we
+        // did together. The bond and history counts remain on the next page.
+        if(last!=null)text=last.copy().append("\n").append(text);
         return new Page(text,menu,0);
     }
 
@@ -101,6 +103,10 @@ final class SectVisits {
         for(int i=book.size()-1;i>=0;i--){
             var note=book.get(i);
             if(!note.other().equals(who))continue;
+            var gathering=SchoolCompany.recall(note.subject());
+            if(gathering!=null)return gathering;
+            var learned=CourtCoach.recall(note.subject());
+            if(learned!=null)return learned;
             var visit=SchoolVisit.recall(note.subject());
             if(visit!=null)return visit;
             switch(note.what()){

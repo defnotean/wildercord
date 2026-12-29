@@ -3,6 +3,7 @@ package dev.wildercord.folk;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -14,7 +15,7 @@ import net.minecraft.core.UUIDUtil;
  */
 record RoadTrip(UUID guest, String job, String world, BlockPos door, BlockPos stop,
                 BlockPos feature, Place place, Activity activity, Leg leg,
-                long started, long entered, long expires, boolean quiet) {
+                long started, long entered, long expires, boolean quiet, Optional<RoadTrail> trail) {
     enum Activity { WALK, PICNIC, BENCH }
     enum Leg { OUT, HERE, MAKING, EATING, BACK }
     enum Place { RIVER, FIRE, TREE, FLOWERS, STONE, SKY, EAVES, TABLE }
@@ -41,28 +42,27 @@ record RoadTrip(UUID guest, String job, String world, BlockPos door, BlockPos st
         BlockPos.CODEC.fieldOf("from").forGetter(RoadTrip::door),
         BlockPos.CODEC.fieldOf("to").forGetter(RoadTrip::stop),
         BlockPos.CODEC.fieldOf("feature").forGetter(RoadTrip::feature),
-        symbol(Place.class).fieldOf("place").forGetter(RoadTrip::place),
-        symbol(Activity.class).fieldOf("activity").forGetter(RoadTrip::activity),
-        symbol(Leg.class).fieldOf("leg").forGetter(RoadTrip::leg),
+        RoadTrail.symbol(Place.class).fieldOf("place").forGetter(RoadTrip::place),
+        RoadTrail.symbol(Activity.class).fieldOf("activity").forGetter(RoadTrip::activity),
+        RoadTrail.symbol(Leg.class).fieldOf("leg").forGetter(RoadTrip::leg),
         Codec.LONG.fieldOf("since").forGetter(RoadTrip::started),
         Codec.LONG.fieldOf("entered").forGetter(RoadTrip::entered),
         Codec.LONG.fieldOf("until").forGetter(RoadTrip::expires),
-        Codec.BOOL.optionalFieldOf("quiet",false).forGetter(RoadTrip::quiet)
+        Codec.BOOL.optionalFieldOf("quiet",false).forGetter(RoadTrip::quiet),
+        RoadTrail.CODEC.optionalFieldOf("trail").forGetter(RoadTrip::trail)
     ).apply(i,RoadTrip::new));
-
-    private static <E extends Enum<E>> Codec<E> symbol(Class<E> type) {
-        return Codec.STRING.comapFlatMap(name->{
-            try{return com.mojang.serialization.DataResult.success(Enum.valueOf(type,name));}
-            catch(IllegalArgumentException e){return com.mojang.serialization.DataResult.error(()->"Unknown outing option");}
-        },Enum::name);
-    }
 
     static String id(Enum<?> value){return value.name().toLowerCase(Locale.ROOT);}
 
     static RoadTrip begin(UUID player, String job, String level, BlockPos door, BlockPos stop,
                           BlockPos feature, Place place, Activity activity, long now, boolean quiet) {
         return new RoadTrip(player,job,level,door.immutable(),stop.immutable(),feature.immutable(),
-                place,activity,Leg.OUT,now,now,now+RESERVE,quiet);
+                place,activity,Leg.OUT,now,now,now+RESERVE,quiet,Optional.empty());
+    }
+
+    RoadTrip with(RoadTrail detour){
+        return new RoadTrip(guest,job,world,door,stop,feature,place,activity,leg,started,entered,expires,
+                quiet,Optional.of(detour));
     }
 
     boolean accepts(UUID visitor, long now){
@@ -70,7 +70,8 @@ record RoadTrip(UUID guest, String job, String world, BlockPos door, BlockPos st
     }
 
     boolean fits(String role, String level) {
-        return job.equals(role) && world.equals(level) && door.distSqr(stop)<=225
+        return job.equals(role) && world.equals(level) && door.distSqr(stop)<=(trail.isPresent()?RoadTrail.RANGE*RoadTrail.RANGE:225)
+                && (trail.isEmpty() || trail.get().fits(this))
                 && stop.distSqr(feature)<=25 && started<=entered && entered<=expires
                 && expires-started<=RESERVE+HOMEWARD
                 && (place==Place.TABLE)==(activity==Activity.BENCH)
@@ -88,7 +89,7 @@ record RoadTrip(UUID guest, String job, String world, BlockPos door, BlockPos st
         };
         if(!allowed || (now>=expires && next!=Leg.BACK))return this;
         long end=next==Leg.BACK?Math.min(now+HOMEWARD,started+RESERVE+HOMEWARD):expires;
-        return new RoadTrip(guest,job,world,door,stop,feature,place,activity,next,started,now,end,quiet);
+        return new RoadTrip(guest,job,world,door,stop,feature,place,activity,next,started,now,end,quiet,trail);
     }
 
     String memory(){return "road."+job+"."+id(activity)+"."+id(place);}

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.wildercord.Wildercord;
 import dev.wildercord.aura.world.FencerFit;
+import dev.wildercord.aura.world.PracticeAdjustment;
 import dev.wildercord.client.compat.RenderCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -141,7 +142,8 @@ public final class BedrockGeoRig {
             "animations/entity/folk/city_baker.animation.json")).getAsJsonObject("animations");
     }
 
-	private record Clip(float length, boolean loop, Track[] rotTracks, Track[] posTracks) {
+	private record Clip(float length, boolean loop, Track[] rotTracks, Track[] posTracks, int correction) {
+        Clip(float length,boolean loop,Track[] rotations,Track[] positions){this(length,loop,rotations,positions,0);}
 		void sample(float timeSec, Quaternionf[] quatOut, float[] posOut, float weight, boolean blend,
 					float[] tmpVec, Quaternionf qSample, Quaternionf q0, Quaternionf q1) {
 			float t = loop && length > 0.0F ? (timeSec % length + length) % length : Mth.clamp(timeSec, 0.0F, length);
@@ -168,6 +170,7 @@ public final class BedrockGeoRig {
 	private final List<BoneNode> roots;
 	private final int headIndex;
     private boolean schoolFrame;
+    private PracticeAdjustment practice;
     private float civicShoulder,civicHip;
     private FencerFit.Pose fitted;
 	private String carried;
@@ -304,6 +307,11 @@ public final class BedrockGeoRig {
 			}
 			clips.put(entry.getKey(), new Clip(length, loop, rotTracks, posTracks));
             String clip=entry.getKey();
+            // Each correction is an alias onto the original form's
+            // tracks. No duplicate keyframes or extra skin are loaded.
+            if(clip.contains(".form_") && indices.containsKey("kit_steel"))
+                for(int step=1;step<=PracticeAdjustment.variants();step++)
+                    clips.putIfAbsent(PracticeAdjustment.clip(clip,step),new Clip(length,loop,rotTracks,posTracks,step));
             if(clip.endsWith(".lunch") || clip.endsWith(".study") || clip.endsWith(".drink")){
                 var arms=rotTracks.clone();
                 for(int j=0;j<arms.length;j++){
@@ -326,6 +334,12 @@ public final class BedrockGeoRig {
         mesh.schoolFrame=mesh.civicShoulder==0 && !path.startsWith("animations/entity/folk/sill_")
             && !path.startsWith("animations/entity/folk/road_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
             && Math.abs(rawPivots.get("body")[1]-14.18F)<.001F;
+        if(mesh.schoolFrame && indices.containsKey("kit_steel") && boneQuads.containsKey("foot_left")){
+            float toe=0;
+            for(var q:boneQuads.get("foot_left"))
+                toe=Math.max(toe,-Math.min(Math.min(q.z0,q.z1),Math.min(q.z2,q.z3)));
+            mesh.practice=PracticeAdjustment.bind(path,indices,rawPivots,toe);
+        }
         return mesh;
 	}
 
@@ -594,6 +608,8 @@ public final class BedrockGeoRig {
 		if (action != null && wAct > 0.001F) {
 			// When base was skipped (wBase <= 0.001F), write action directly at full weight.
 			action.sample(actionTimeSec, quatBuffer, posBuffer, wAct, base != null && wBase > 0.001F, scratchVec, scratchSample, scratchQ0, scratchQ1);
+            if(action.correction>0 && practice!=null && action.length>0)
+                practice.sample(quatBuffer,actionTimeSec/action.length,wAct,action.correction);
 		}
         if(from!=null){
             for(int i=0;i<boneCount;i++)quatBuffer[i].slerp(outgoing[i],1-from.amount);
@@ -749,6 +765,28 @@ public final class BedrockGeoRig {
             articulated(null,null,0,root,consumer,light,overlay,tint);
         } finally {
             shape=null;
+        }
+    }
+
+    @FunctionalInterface public interface Drape {
+        void at(FencerFit.Pose fitted,String joint,PoseStack stack);
+    }
+
+    /** A single school draw can gather loose cloth at the fitted pivot.
+     * Leave the shared mesh and subsequent wearers unchanged. */
+    public synchronized void articulated(
+        Map<String,Quaternionf> rotations,String kit,int shades,
+        PoseStack.Pose root,VertexConsumer consumer,int light,int overlay,int tint,Drape drape
+    ) {
+        var previous=shape;
+        shape=(name,stack)->{
+            if(schoolFrame && fitted!=null)drape.at(fitted,name,stack);
+            return true;
+        };
+        try {
+            articulated(rotations,kit,shades,root,consumer,light,overlay,tint);
+        } finally {
+            shape=previous;
         }
     }
 

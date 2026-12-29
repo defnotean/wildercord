@@ -22,7 +22,7 @@ final class SchoolExchange {
         this.form=form;
         tempo=SchoolCadence.of(MastersRules.schoolId(form.school()));
         bearing=master.flatLook();
-        mark=master.readMark(target,form.beats().getFirst().tell(),false);
+        mark=master.readOpening(target,form.combo());
     }
 
     SchoolForms.Beat beat() { return form.beats().get(index); }

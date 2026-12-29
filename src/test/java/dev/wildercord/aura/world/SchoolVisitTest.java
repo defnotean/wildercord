@@ -45,6 +45,25 @@ class SchoolVisitTest {
         assertEquals(Answer.values().length-1,offered.size());
     }
 
+    @Test void aClosedOrChangedTurnCannotSpendAnOldChoice(){
+        assertFalse(current(ASK,true,false,false));
+        assertTrue(current(ASK,false,false,false));
+        assertTrue(current(LEAVE,false,false,false));
+        assertFalse(current(GIVE,true,false,false));
+        assertTrue(current(GIVE,true,true,false));
+        assertFalse(current(OFFER,true,true,false));
+        assertFalse(current(ABOUT,true,true,false));
+        assertFalse(current(DECIDE+1,true,false,false));
+        for(var reply:Answer.values()){
+            int route=reply.route();
+            assertFalse(current(route,false,false,false));
+            assertFalse(current(route,true,true,false));
+            assertFalse(current(route,true,false,true));
+            assertFalse(current(route,false,false,true));
+            assertEquals(reply!=Answer.BREAD,current(route,true,false,false));
+        }
+    }
+
     @Test void aPrivateMatterRequiresBothPeopleToBeComfortable(){
         assertTrue(willing(Matter.TRAINING,0,false,0,0));
         for(String key:new String[]{"quiet","confide","after_home","after_rest","reply_votary"}){

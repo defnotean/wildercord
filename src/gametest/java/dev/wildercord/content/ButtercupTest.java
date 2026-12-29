@@ -3,6 +3,10 @@ package dev.wildercord.content;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Speech;
+import dev.wildercord.folk.Utterance;
+import dev.wildercord.client.oathhold.StreetVoices;
+import dev.wildercord.world.sites.StreetSoundRoll;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import dev.wildercord.world.sites.wilds.SacredPigVillagePiece;
 import java.util.Set;
@@ -80,6 +84,49 @@ public final class ButtercupTest extends BuildingGallery {
         client.waitTicks(5);
     }
 
+    private int frame;
+    private void heard(String thought){
+        String key="pella/"+thought;
+        int id=world.getServer().computeOnServer(s->sister.getId());
+        var now=client.computeOnClient(mc->StreetVoices.status(id));
+        for(int i=0;i<14 && (now==null || !now.key().equals(key));i++){
+            client.waitTicks(1);
+            now=client.computeOnClient(mc->StreetVoices.status(id));
+        }
+        check(now!=null && key.equals(now.key()),"expected "+key+" got "+now);
+        System.out.println("ORCHARD "+now);
+    }
+    private void remember(StreetSoundRoll roll,String thought){
+        heard(thought);
+        if(!roll.enabled())return;
+        int id=world.getServer().computeOnServer(s->sister.getId());
+        String key="pella/"+thought;
+        int duration=Speech.get(key).duration(),last=-1;
+        int quiet=0,frames=0;
+        boolean audible=false;
+        for(int i=0;i<duration/20+40;i++){
+            var current=client.computeOnClient(mc->StreetVoices.status(id));
+            if(current==null){
+                if(++quiet==3)break;
+            }else{
+                check(current.key().equals(key) && current.ms()>=last,"voice and speaker clock");
+                last=current.ms();
+                audible|=current.playing();
+                frames++;
+            }
+            String tag=String.format(java.util.Locale.ROOT,"pen_%04d",frame++);
+            client.runOnClient(mc->{
+                var turn=StreetVoices.status(id);
+                roll.render(mc,tag,turn==null?"rest":turn.key()+"/"+turn.ms());
+            });
+            roll.throttle();
+            client.waitTicks(1);
+        }
+        System.out.println("ORCHARD take "+key+" audible="+audible+" frames="+frames+" through="+last+" duration="+duration);
+        check(audible && frames>8 && last>duration-650 && quiet>0,"natural end of "+key);
+        check(client.computeOnClient(mc->StreetVoices.status(id)==null),"listener at rest");
+    }
+
     private void kneel(){
         server(this::approach);
         client.waitTicks(10);
@@ -104,6 +151,17 @@ public final class ButtercupTest extends BuildingGallery {
         visit("cold");
         view("ear",5.1,1.88,15.17,7,1.61,17);
         view("pella",12.38,2.14,19.39,11,2,17);
+        view("sleeping",4.99,1.596,15.719,7,1.589,17);
+        view("keeper",9.786,2.095,19.003,11,2.017,17);
+        view("profile",9.177,2.066,17.972,11,2.017,17);
+        view("spectacles",10.703,2.708,18.136,11,2.636,17);
+        view("needlework",10.866,1.817,18.421,11,1.846,17);
+        view("arrival",11.401,2.584,21.768,11,2.132,17);
+        view("hands",11.007,2.235,19.319,11,2.061,17);
+        for(int i=1;i<=12;i++){
+            client.waitTicks(10);
+            client.takeScreenshot(TestScreenshotOptions.of("keeper_"+i).disableCounterPrefix());
+        }
         server(()->{
             var p=user();
             p.getInventory().clearContent();
@@ -112,16 +170,26 @@ public final class ButtercupTest extends BuildingGallery {
             p.getInventory().setItem(4,new ItemStack(Items.GOLDEN_CARROT));
         });
         talk();
+        heard("cold");
         picture("first");
+        pick(3);
+        heard("meal");
+        picture("recipe");
+        pick(1);
+        heard("cold");
         pick(0);
         server(()->{
             check(stage(sister,pig)==COLD && user().getInventory().countItem(Items.CARROT)==2,"short offer");
         });
         pick(0);
-        pick(1);
-        picture("river");
-        pick(0);
-        picture("brother");
+        try(var film=new StreetSoundRoll(client)){
+            pick(1);
+            picture("river");
+            remember(film,"brother");
+            pick(0);
+            picture("brother");
+            remember(film,"door");
+        }
         pick(0);
         server(()->{
             check(FolkTalk.book(user()).find("pen."+first)==2,"story");
@@ -129,6 +197,7 @@ public final class ButtercupTest extends BuildingGallery {
         });
         pick(0);
         picture("ear");
+        heard("stir");
         server(()->{
             check(stage(sister,pig)==AWAKE && user().getInventory().countItem(Items.CARROT)==0,"split stacks");
             check(!tend(user(),sister,COLD.offer()),"stale reply");
@@ -136,6 +205,7 @@ public final class ButtercupTest extends BuildingGallery {
         });
         closePage();
         visit("awake");
+        view("waking",5.415,1.638,15.375,7,1.608,17);
         server(()->{
             var help=new Helper(level);
             help.snapTo(sister.getX()+1,sister.getY(),sister.getZ(),90,0);
@@ -146,6 +216,7 @@ public final class ButtercupTest extends BuildingGallery {
             check(!claim(help,sister),"no early payout");
         });
         visit("standing");
+        view("blanket",5.29,1.673,15.331,7,1.665,17);
         server(this::approach);
         client.waitTicks(10);
     }
@@ -217,7 +288,11 @@ public final class ButtercupTest extends BuildingGallery {
         talk();
         pick(2);
         picture("price");
+        heard("vow");
+        pick(0);
+        heard("safe");
         closePage();
+        server(()->check(!Utterance.speaking(sister),"closing the page also stops the private performance"));
         kneel();
         server(()->check(stage(sister,pig)==COLD && user().getMainHandItem().is(Items.STICK),"warning alone never spends"));
         closePage();

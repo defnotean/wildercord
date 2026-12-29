@@ -13,13 +13,17 @@ import dev.wildercord.aura.world.RoadForm.Cut;
 final class TrainingNotes {
     private TrainingNotes(){}
     enum Outcome {
-        TOUCH(false), PARRY(true), DODGE(true), SET(true), SHORT(false), OUT(false);
+        TOUCH(false), PARRY(true), CHECK(true), DODGE(true), SET(true), SHORT(false), OUT(false);
         final boolean earned;
         Outcome(boolean earned){this.earned=earned;}
     }
 
     static Outcome result(boolean offered,boolean met,boolean moved,boolean fair){
+        return result(offered,met,moved,fair,offered && met);
+    }
+    static Outcome result(boolean offered,boolean met,boolean moved,boolean fair,boolean bound){
         if(!fair)return Outcome.OUT;
+        if(offered && met && !bound)return Outcome.CHECK;
         if(met)return offered?Outcome.PARRY:Outcome.TOUCH;
         if(moved)return Outcome.DODGE;
         return offered?Outcome.SET:Outcome.SHORT;
@@ -57,6 +61,7 @@ final class TrainingNotes {
         String answer(){
             return switch(result){
                 case TOUCH->"I found a gap. "+advice();
+                case CHECK->"Good timing. I'll check my edge while you practise that guard.";
                 case PARRY->"I felt you turn the blade. Keep that angle.";
                 case DODGE->"I cut through empty air. You were already clear.";
                 case SET->"Your guard was ready. My point fell short.";
@@ -67,6 +72,7 @@ final class TrainingNotes {
         String recall(){
             return switch(result){
                 case TOUCH->"I owe you another try. "+advice();
+                case CHECK->"Last time I checked my cut at your sleeve. Try catching it with a sword.";
                 case PARRY->"I still remember the jolt when you turned my sword.";
                 case DODGE->"Last time we practised, I found empty air where you'd been.";
                 case SET->"Your guard was there before I could reach it.";
