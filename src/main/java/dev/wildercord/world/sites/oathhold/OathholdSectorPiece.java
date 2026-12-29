@@ -61,6 +61,10 @@ public final class OathholdSectorPiece extends StructurePiece {
 			BoundingBox bb, ChunkPos chunk, BlockPos pivot) {
 		OathholdCanvas canvas = new OathholdCanvas(level, bb, originX, baseY, originZ, random);
 		OathholdLaw.rememberCity(level, originX, baseY, originZ);
+		buildCity(canvas);
+	}
+
+	static void buildCity(OathholdCanvas canvas) {
 		OathholdTerrain.prepareChunk(canvas);
 		OathholdFortifications.build(canvas);
 		OathholdInnerCore.build(canvas);

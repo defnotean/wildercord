@@ -237,6 +237,7 @@
       "dev.wildercord.world.sites.PortraitSittingTest",
       "dev.wildercord.world.sites.AStitchedSleeveTest",
       "dev.wildercord.world.sites.NeedleFerryTest",
+      "dev.wildercord.world.sites.RoomSurveyTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

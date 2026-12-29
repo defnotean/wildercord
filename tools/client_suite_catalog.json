@@ -1619,6 +1619,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.NeedleFerryTest"]
   },
+  "room-survey": {
+    "description": "Run all capital builders through a clipped measuring canvas and compare the Dyewater shore with a real street.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.RoomSurveyTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

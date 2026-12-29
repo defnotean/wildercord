@@ -93,11 +93,25 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
         client.waitTicks(4);
     }
     private int caught(){return user().getStats().getValue(Stats.CUSTOM.get(Stats.FISH_CAUGHT));}
+    private static String belt(net.minecraft.world.entity.player.Player p){
+        var belt=p.getInventory();
+        String hands=p.getMainHandItem()+" slot "+belt.getSelectedSlot()+" /";
+        for(int i=0;i<9;i++)hands+=" "+belt.getItem(i);
+        return hands;
+    }
     private void ownRod(StreetSoundRoll roll){
-        client.getInput().pressKey(o->o.keyHotbarSlots[0]);
-        client.waitTicks(6);
-        server(()->check(user().getMainHandItem().is(Items.FISHING_ROD),"selected "+user().getMainHandItem()));
-        face(-124.,169.86,148.67);
+        int selected=client.computeOnClient(mc->mc.player.getInventory().getSelectedSlot());
+        server(()->System.out.println("DYER before "+belt(user())));
+        int slot=client.computeOnClient(mc->{
+            for(int i=0;i<9;i++)if(mc.player.getInventory().getItem(i).is(Items.FISHING_ROD))return i;
+            throw new AssertionError("no rod "+belt(mc.player));
+        });
+        if(selected!=slot)client.getInput().pressKey(o->o.keyHotbarSlots[slot]);
+        client.waitTicks(4);
+        String clientHeld=client.computeOnClient(mc->belt(mc.player));
+        server(()->check(user().getMainHandItem().is(Items.FISHING_ROD),
+            "both hands client "+clientHeld+" server "+belt(user())));
+        face(-124.448,169.019,149.283);
         client.getInput().pressKey(o->o.keyUse);
         world.getServer().waitFor(s->user().fishing!=null,44);
         watch(26,roll);
@@ -108,6 +122,7 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
         server(()->check(user().fishing!=null && friend().line()!=0,"talk interrupted the cast"));
         quiet();
         int before=world.getServer().computeOnServer(s->caught());
+        face(-124.448,169.71,149.283);
         for(int t=0;t<1086;t++){
             int cost=world.getServer().computeOnServer(s->user().fishing==null?-1:
                 ((FishingHookAccessor)(Object)user().fishing).wildercord$nibble());
@@ -129,7 +144,7 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
 
     @Override protected void record(){
         super.record();
-        view("nearby",-142.328,2.62,160.202,-148.119,2.27,158.687);
+        view("nearby",-142.328,2.62,160.202,-139.098,2.37,159.388);
         server(()->{
             user().setGameMode(GameType.SURVIVAL);
             user().getInventory().setItem(7,new ItemStack(Items.BREAD));
@@ -158,6 +173,7 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             ownRod(roll);
             for(int tick=0;tick<903 && world.getServer().computeOnServer(s->fish(level))==0;tick++)watch(1,roll);
             server(()->check(fish(level)>0,"no catch "+details(level)));
+            face(-125.58,170.91,153.615);
             say("by_water");
             boolean full=world.getServer().computeOnServer(s->fish(level)>=6);
             pick(full?1:2);

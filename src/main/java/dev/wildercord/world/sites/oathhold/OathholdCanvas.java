@@ -38,7 +38,7 @@ import java.util.List;
  * Every fill and placement method clips tightly against {@link BoundingBox clip} so each chunk generates only
  * its own blocks in O(chunk) time.</p>
  */
-public final class OathholdCanvas {
+public class OathholdCanvas {
 	public static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	public static final BlockState WATER = Blocks.WATER.defaultBlockState();
 	public static final BlockState STONE_BRICKS = Blocks.STONE_BRICKS.defaultBlockState();
@@ -153,10 +153,14 @@ public final class OathholdCanvas {
 		if (!state.hasBlockEntity() && level.getBlockState(at).hasBlockEntity()) {
 			level.getChunk(at).removeBlockEntity(at);
 		}
+		level.setBlock(at, surface(lx, ly, lz, state), 2);
+	}
+
+	static BlockState surface(int lx, int ly, int lz, BlockState state) {
 		var motif = Math.max(Math.abs(lx), Math.abs(lz)) < 96
             ? dev.wildercord.world.ArchitecturalDetail.Motif.KEY
             : dev.wildercord.world.ArchitecturalDetail.Motif.VAULT;
-        level.setBlock(at, ly >= 0 ? dev.wildercord.world.ArchitecturalDetail.inlay(motif,state,lx,ly,lz) : state, 2);
+		return ly >= 0 ? dev.wildercord.world.ArchitecturalDetail.inlay(motif,state,lx,ly,lz) : state;
 	}
 
 	public BlockState get(int lx, int ly, int lz) {
@@ -677,17 +681,14 @@ public final class OathholdCanvas {
 
 	private boolean isSafeStandColumn(int lx, int ly, int lz) {
 		if (!inClip(lx, ly, lz) || !inClip(lx, ly - 1, lz) || !inClip(lx, ly + 1, lz)) return false;
-		BlockPos feet = new BlockPos(wx(lx), wy(ly), wz(lz));
-		BlockPos head = feet.above();
-		BlockPos floor = feet.below();
-		BlockState feetState = level.getBlockState(feet);
-		BlockState headState = level.getBlockState(head);
-		BlockState floorState = level.getBlockState(floor);
-		return (feetState.isAir() || feetState.canBeReplaced())
-			&& (headState.isAir() || headState.canBeReplaced())
-			&& !floorState.isAir()
-			&& level.getFluidState(feet).isEmpty()
-			&& level.getFluidState(floor).isEmpty();
+		BlockState feet = get(lx, ly, lz);
+		BlockState head = get(lx, ly + 1, lz);
+		BlockState floor = get(lx, ly - 1, lz);
+		return (feet.isAir() || feet.canBeReplaced())
+			&& (head.isAir() || head.canBeReplaced())
+			&& !floor.isAir()
+			&& feet.getFluidState().isEmpty()
+			&& floor.getFluidState().isEmpty();
 	}
 
 	/** Spawns one named {@link OathholdCitizen} inside the clip if safe standing clearance exists. */
