@@ -336,6 +336,7 @@ public final class FolkPortrait {
             case READER->"kit_ledger";
             case ARCHIVIST->"kit_brush";
             case SWEEPER->"kit_broom";
+            case GARDENER->"kit_seedling";
             default->null;
         };
     }
@@ -436,7 +437,7 @@ public final class FolkPortrait {
         if(duty==SectDuty.IDLE || duty==SectDuty.DRILL){
             if(role==SectRole.ARCHIVIST)kit="kit_brush";
             if(role==SectRole.ELDER)kit="kit_ember";
-            if(role==SectRole.SWEEPER)kit="kit_broom";
+            if(role==SectRole.SWEEPER && (pupil!=SectCast.GARDENER || duty!=SectDuty.IDLE))kit="kit_broom";
         }
         return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
             duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0,hand);
@@ -567,6 +568,8 @@ public final class FolkPortrait {
             }
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
+            if("kit_mortar".equals(s.kit))TeaSteam.draw(stack,collector,mesh,base,age,action,
+                s.t,s.weight,s.age,v.distanceToCameraSq,light);
             if("cast".equals(s.gesture) && v.distanceToCameraSq<36*36){
                 var hit=v.getData(HOOK);
                 if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,s.t,s.weight,hit,unit,light);

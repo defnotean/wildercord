@@ -67,7 +67,7 @@ class FencerFitTest {
                 var bone=item.getAsJsonObject();
                 bones.put(bone.get("name").getAsString(),bone);
             }
-            if(person!=SectCast.NOVICE && !bones.containsKey("hand_right"))continue;
+            assertTrue(bones.containsKey("hand_right") && bones.containsKey("hand_left"),person.rig());
             var wrist=bones.get("grip_right").getAsJsonArray("pivot");
             assertEquals(4.03,wrist.get(0).getAsDouble(),.0001,person.rig());
             assertEquals(13.56,wrist.get(1).getAsDouble(),.0001);

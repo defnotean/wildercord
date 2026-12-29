@@ -43,7 +43,8 @@ def ground(clip,marks):
     extended leg and take the remaining difference up at the bent knee."""
     tracks={}
     root={}
-    for t,(x,y,z),feet in marks:
+    def key(t,body,feet):
+        x,y,z=body
         lift=y
         for s,(dx,raise_by,dz,turn,pitch) in feet.items():
             reach=MAX*MAX-(dx-x-s*HIP)**2-(dz-z)**2
@@ -55,6 +56,26 @@ def ground(clip,marks):
             v=(dx-x-s*HIP,BOOT+raise_by-HIGH-lift,dz-z)
             for part,key in zip(('leg_','shin_','foot_'),hinge(s,v,turn,pitch)):
                 tracks.setdefault(part+suffix,{})[t]=key
+    # Shorten an interval when a knee folds quickly. Quaternion
+    # interpolation keeps the shoe level at either end, but straightens
+    # the leg through the middle. Insert a new solve on the same path.
+    def divide(a,b,depth):
+        start,first=a
+        end,last=b
+        if depth==0 or (end-start)*clip.seconds<.0003:return
+        if not any(abs(i-j)>12 for track in tracks.values()
+                   for i,j in zip(track[start],track[end])):return
+        def average(v,w):return tuple((i+j)/2 for i,j in zip(v,w))
+        t=(start+end)*.5
+        feet={s:average(v,last[s]) for s,v in first.items()}
+        key(t,average(root[start],root[end]),feet)
+        divide(a,(t,feet),depth-1)
+        divide((t,feet),b,depth-1)
+    pairs=[]
+    for t,body,feet in marks:
+        key(t,body,feet)
+        pairs.append((t,feet))
+    for a,b in zip(pairs,pairs[1:]):divide(a,b,6)
     clip.tracks.setdefault('root',{}).pop('position',None)
     clip.move('root',root)
     for name,keys in tracks.items():

@@ -40,12 +40,12 @@ final class MasterCourtesy {
                 float right,float rightBend,float left,float leftBend) {}
     static Rest ease(String id) {
         return switch(id) {
-            case "ember" -> new Rest(-14, 1, 2,8, 17,19,17,16);
-            case "gale" -> new Rest(-16,-3,-3,3, 12,17,9,11);
-            case "stone" -> new Rest(-4,0,1,10, 18,10,17,13);
-            case "rime" -> new Rest(-6,1,-4,4, 12,13,15,6);
-            case "thunder" -> new Rest(-13,-3,6,8, 18,9,23,19);
-            case "verdant" -> new Rest(9,4,3,6, 41,42,26,17);
+            case "ember" -> new Rest(-17, 1, 2,9, 19,20,18,17);
+            case "gale" -> new Rest(-20,-2,-2,3, 14,14,19,8);
+            case "stone" -> new Rest(-5,0,0,9, 23,20,23,18);
+            case "rime" -> new Rest(-18,1,-1,5, 17,14,17,9);
+            case "thunder" -> new Rest(-17,-2,2,6, 21,16,18,11);
+            case "verdant" -> new Rest(-19,1,-3,6, 22,74,17,66);
             case "hollow" -> new Rest(-14,-4,-7,3, 26,15,22,29);
             case "starlit" -> new Rest(14,2,5,5, 14,14,37,93);
             case "hourglass" -> new Rest(-8,-1,-2,4, 24,31,13,14);
@@ -82,6 +82,16 @@ final class MasterCourtesy {
                     new Quaternionf().rotationZYX(-i*bent*.38f*rad,i*bent*.15f*rad,bent*rad));
             SchoolGuard.set(pose,rig.index("hand"+end),
                     new Quaternionf().rotateY(i*(bent>35?1.23f:.16f)));
+            if(school.equals("verdant")){
+                // The gardener's open invitation. The two palms tilt
+                // toward the listener and the sleeves fall behind them.
+                SchoolGuard.set(pose,rig.index("arm"+end),new Quaternionf()
+                        .rotationZYX((i*shoulder-r.lean)*rad,-i*.071f,-.101f));
+                SchoolGuard.set(pose,rig.index("forearm"+end),new Quaternionf()
+                        .rotateZ(-i*.184f).rotateY(-i*.384f).rotateX(bent*rad));
+                SchoolGuard.set(pose,rig.index("hand"+end),new Quaternionf()
+                        .rotateZ(i*.637f).rotateX(-.617f).rotateY(i*.517f));
+            }
             SchoolGuard.set(pose,rig.index("leg"+end),new Quaternionf().rotateZ(spread*i));
             SchoolGuard.set(pose,rig.index("shin"+end),new Quaternionf());
             SchoolGuard.set(pose,rig.index("foot"+end),new Quaternionf().rotateZ(-spread*i)

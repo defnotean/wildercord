@@ -8,21 +8,45 @@ from sect_anatomy import swatch
 # tool directions and closed-hand orientations in the torso frame.
 POSES={
     1:((.19,15,-.63),(-2,-5.4,-3.21),(4.08,7,2.43),
-       ((.611,18.947,-5.144),(1,-.16,.46),(11,0,38),(2,-23,-78)),
-       ((-1.527,19.51,-5.341),(-.71,-1,.37),(0,0,0),(5,14,66))),
+       ((.611,18.947,-5.144),(1,-.16,.46),(-23,0,36),(2,-23,-78)),
+       ((-.951,19.746,-5.714),(-.71,-1,.37),(0,0,0),(5,4,73))),
     2:((1.19,22.31,1.49),(-2.136,-13.81,-12.79),(7.718,11.26,2.16),
-       ((.918,15.731,-4.872),(1,-.36,.62),(0,-16,0),(24,18,-43)),
-       ((-5.938,15.872,-4.411),(-.77,-.69,.48),(0,0,0),(15,19,14))),
-    3:((2.13,22.457,-1.37),(2.617,-2.26,4.12),(11.94,14,3.62),
-       ((8.263,14.783,-.571),(.317,-1,.689),(-174,1,32.1),(10,-5,17)),
+       ((1.148,15.969,-5.42),(1,-.136,.64),(0,-8,0),(3,36,-47)),
+       ((-6.49,15.64,-5.18),(-.77,-.69,.48),(0,0,0),(15,19,14))),
+    3:((2.13,28.874,-1.37),(2.617,.16,3.117),(11.94,14,3.62),
+       ((8.263,14.783,-.571),(.317,-1,.689),(-177,-2,31.2),(10,-5,17)),
        ((-6.147,14.073,-1.309),(-.661,-1,.434),(0,0,0),(3.61,9,-17))),
+    4:((2.649,22.418,-2.471),(1.859,-1.72,5.391),(9.809,21,3.88),
+       ((6.581,14.168,-1.688),(.796,-1,.54),(0,0,0),(11,-23,-16)),
+       ((-5.732,14.092,-1.145),(-.69,-1,.317),(0,0,0),(13.419,14.47,-8))),
+    5:((.778,13.273,1.823),(-2.797,6.049,10.44),(12.74,18.9,4.692),
+       ((7.254,14.347,-1.414),(.271,-1,.279),(0,0,0),(12,-9,5)),
+       ((-6.941,27.146,1.711),(-1,-1.17,.028),(8.467,0,-110.741),(-7,-22,-69))),
+    6:((-3.429,-9.111,-2.673),(-5.121,-9.423,-7.942),(4.891,6.721,3.112),
+       ((4.658,14.711,-3.618),(.261,-1,.347),(0,0,0),(21,-17,-13)),
+       ((-4.574,14.114,-2.648),(-.21,-1,.427),(0,0,0),(27,6,11))),
+    7:((1.693,23.511,-.836),(-1.493,-6.722,5.017),(3.671,7.321,2.459),
+       ((.28,18.823,-5.328),(1,-.269,.39),(0,0,0),(6,11,-83)),
+       ((-.734,18.922,-4.672),(-.291,-1,.21),(-3,-15,0),(-14,31,57))),
+    8:((1.151,27.757,-.543),(-1.935,-9.441,4.57),(6.37,15,2.478),
+       ((-1.041,20.451,-5.304),(1,-.296,.386),(.413,-17,.831),(-4,11,-74)),
+       ((-6.334,18.411,-5.727),(-.613,-1,.19),(0,0,0),(24,31,24))),
+    9:((.913,-11.141,-2.689),(.713,-8.73,-8.317),(8.624,14.664,2.631),
+       ((6.531,14.138,-1.653),(.669,-1,.713),(-174.8,-1,29.48),(4,-21,-13)),
+       ((-4.892,14.158,-.829),(-.619,-1,.676),(0,0,0),(1.69,20,-8))),
+    10:((2.883,18.913,-2.211),(1.882,-8.261,5.108),(12.236,14.223,3.417),
+        ((3.149,17.437,-2.847),(1,-.179,.33),(0,0,0),(31,-14,-73)),
+        ((-4.914,22.875,-3.511),(-.261,-1,.378),(-1,-17.7,.368),(-7,19,46))),
+    11:((1.132,20.948,-1.141),(-2.69,-5.465,-9.923),(4.628,9.529,2.863),
+        ((-.046,19.285,-5.462),(1,-.258,.167),(-4,-14.27,19.131),(6,16,-65)),
+        ((-2.131,19.137,-4.407),(-.71,-1,.449),(0,0,0),(14,5,54))),
 }
 
 
 def scroll(p):
     a=p.rig.joints['kit_roll']
     a.boxes.clear()
-    z=.631
+    z=.493
     bevel(a,'laces',X,Y+2.429,z,2.137,7.674,2.213,.278)
     bevel(a,'silkshade',X,Y+6.371,z,2.238,.233,2.332,.303)
     bevel(a,'rice',X,Y+6.544,z,1.868,.24,2.052,.279)
@@ -37,9 +61,9 @@ def scroll(p):
 def produce(p):
     a=p.rig.joints['kit_basket']
     a.boxes.clear()
-    x=X-3.934
-    y=Y-1.916
-    z=-.248
+    x=X-4.036
+    y=Y-1.881
+    z=1.133
     swatch(p,'basketry','willow',[
         '01111110111111101111111011111110','12322221232222212322222123222221',
         '12322221232222212322222123222221','12222221222222212222222122222221',
@@ -50,14 +74,14 @@ def produce(p):
         '00000100000001000000010000000100','22222123222221232222212322222123',
         '22222123222221232222212322222123','22222122222221222222212222222122',
         '00000000000000000000000000000000'])
-    bands(a,['solewrap','willow'],R(y-1.574,6.33,4.883,1.108,x,z),
-          R(y-1.203,6.648,5.384,1.314,x,z),R(y+2.236,7.318,5.889,1.367,x,z),
+    bands(a,['solewrap','willow'],R(y-1.574,6.33,3.712,1.046,x,z),
+          R(y-1.203,6.648,4.206,1.191,x,z),R(y+2.236,7.318,4.586,1.276,x,z),
           north='basketry',south='basketry',west='basketry',east='basketry')
-    bevel(a,'willow',x,y+2.178,z,7.987,1.06,6.34,.207)
-    bevel(a,'solewrap',x,y+1.733,z,8.067,.284,6.408,.208)
+    bevel(a,'willow',x,y+2.178,z,7.917,.97,4.966,.259)
+    bevel(a,'solewrap',x,y+1.733,z,7.994,.268,5.047,.259)
     for j in range(7):
-        a.box('welt',x-2.416+j*.789,y+2.161,z-3.163,.104,.817,.146)
-    for j,(dx,dz,h,d) in enumerate(((-1.328,-.666,3.043,2.413),(1.068,-.817,2.97,2.117),
+        a.box('welt',x-2.416+j*.789,y+2.161,z-2.478,.104,.817,.146)
+    for j,(dx,dz,h,d) in enumerate(((-1.328,-.546,3.199,2.413),(1.068,-.619,3.141,2.117),
                                     (-.18,.751,3.858,2.431),(2.487,.545,3.49,1.688),
                                     (-2.525,.74,3.314,1.634))):
         hue='apple' if j!=3 else 'cherry_apple'
@@ -71,29 +95,38 @@ def produce(p):
                          (-2.772,5.174,-4.138,6.419),(-2.568,4.817,-2.426,6.474)]:
         strip(a,'sedge',(x+x1,y+y1,z+.82),(x+x2,y+y2,z+.598),1.004,.698,end=(.422,.571))
     for j in range(3):
-        u=x-2.214+j*.856
+        u=x-2.214+j*.814
         t=2.746-.451*(j%2)
-        a.box('rice',u,y+2.967,z-2.787,1.016,.43,2.349,rx=12,rz=j*6)
-        a.box('rice',u,y+2.611-t*.48,z-3.719,1.018,t+.68,.441,rx=4,rz=j*4)
-        a.box('laces',u+.403,y+2.611-t*.51,z-3.969,.129,t+.591,.132,rx=4,rz=j*4)
+        a.box('rice',u,y+2.967,z-2.151,1.016,.43,2.349,rx=12,rz=j*6)
+        a.box('rice',u,y+2.611-t*.48,z-3.01,1.018,t+.68,.441,rx=4,rz=j*4)
+        a.box('laces',u+.403,y+2.611-t*.51,z-3.262,.129,t+.591,.132,rx=4,rz=j*4)
 
 
-def waster(p,span=13.956):
+def waster(p,span=13.956,side=1):
     a=p.rig.joints['kit_waster']
     a.boxes.clear()
     def r(h,w,d):return R(Y+h,w,d,min(w,d)*.236,X,-.24)
     bevel(a,'glove',X,Y-.193,-.24,1.024,4.304,1.001)
+    if side<0:
+        bevel(a,'wood',X,Y-3.691,-.24,1.047,3.741,.884)
+        bevel(a,'wheat',X,Y-5.564,-.24,1.138,.31,.941)
     bevel(a,'solewrap',X,Y-2.312,-.24,1.132,.374,1.13)
     bevel(a,'wheat',X,Y+1.792,-.24,2.923,.59,1.364)
     bevel(a,M,X,Y+2.021,-.24,3.076,.222,1.427)
     bands(a,'wood',r(2.076,1.376,.836),r(span-.938,1.287,.738),r(span,.214,.351))
     strip(a,'welt',(X+.239,Y+2.137,-.677),(X+.177,Y+span-1,-.631),.292,.118)
+    if side<0:
+        a.translate(-2*X,0,0)
+        a.data['parent']='grip_left'
 
 
 def shape(p,i):
     from sect_anatomy import yarn
     yarn(p,{'cherry_apple':'6a3720 96432a cc7240 f6a35d ffd480'})
-    {1:scroll,2:produce,3:waster}[i](p)
+    if i in (4,6):return
+    if i==5:return waster(p,16.718,-1)
+    if i==9:return waster(p,12.962)
+    {1:scroll,2:produce,3:waster,7:fan,8:supper,10:fishing,11:folio}[i](p)
 
 
 def fidget(p,i,clip):
@@ -105,3 +138,192 @@ def fidget(p,i,clip):
         clip.sway('kit_basket',(.873,.736,.97),.31)
     elif i==3:
         clip.sway('kit_waster',(1.492,2.31,1.319),.69)
+    elif i==5:
+        clip.sway('kit_waster',(2.417,1.417,1.109),.19)
+    elif i==7:
+        clip.sway('kit_fan',(2.077,1.134,1.879),.43)
+        suspend(p)
+    elif i==8:
+        # Tilt the spoon around the gripping hand, independently of the bowl.
+        from math import sin,cos,tau
+        clip.rot('spoon',{j/32:(6.6*sin(tau*j/16),.46*sin(tau*j/8),6.63*cos(tau*j/16))
+                          for j in range(33)})
+        clip.sway('kit_mortar',(.641,1.024,.561),.23)
+    elif i==9:
+        clip.sway('kit_waster',(1.141,3.42,.987),.21)
+    elif i==10:
+        clip.sway('kit_catch',(1.581,3.74,.875),.49)
+    elif i==11:
+        clip.sway('kit_ledger',(1.662,1.21,.634),.76)
+        suspend(p)
+
+
+def fan(p):
+    from math import sin,cos,radians
+    from sect_tailor import PHOENIX
+    a=p.rig.joints['kit_fan']
+    a.boxes.clear()
+    # The painting continues across the folded leaves. The red plum
+    # blossoms and the house bird occupy opposite sides of the fan.
+    x=-X
+    z=-.416
+    def paint(j):
+        def pixel(q,y):
+            angle=radians(10.5*(j+(.5-(q+.5)/7)))
+            reach=5.164-(y+.5)*3.621/26
+            u=-reach*sin(angle)
+            v=reach*cos(angle)
+            if u<-.196:
+                x0=int((u+4.211)*5.46)
+                y0=int((4.609-v)*7.918)
+                if 0<=x0<19 and 0<=y0<24 and PHOENIX[y0][x0]!=' ':
+                    return M,int(PHOENIX[y0][x0])
+            else:
+                if abs(v-(u*.669+1.716))<.091 and u<2.993:return 'solewrap',2
+                if abs(v-(3.923-.32*u))<.078 and .881<u<3.552:return 'solewrap',1
+                if abs(v-(1.714*u+.821))<.082 and 1.167<u<2.148:return 'solewrap',3
+                for xx,yy,d in [(1.3,2.519,.52),(3.341,2.839,.483),(1.96,4.073,.473),
+                                  (2.509,3.173,.363),(.718,2.143,.293),(3.694,2.062,.333)]:
+                    r=(u-xx)**2+(v-yy)**2
+                    if r<.014:return M,4
+                    if r<d*d and r*(1.85 if abs(u-xx)+abs(v-yy)>d else 1)<d*d:
+                        return C,1 if q%3==0 else 2
+            if y<1:return 'silkshade',2
+            return 'rice',2 if q in (0,6) else 3
+        return pixel
+    for j in range(-7,8):
+        leaf=p.rig.texture('plum'+str(j),7,26,paint(j))
+        turn=j*10.5
+        base=z+(j%2)*.088
+        cut(a,'rice',R(Y+1.543,.317,.156,.017,x,base),R(Y+5.164,1.01,.156,.017,x,base),
+            rz=turn,pivot=(x,Y,base),north=leaf,south=leaf)
+        a.box('solewrap',x,Y+.877,base-.027,.156,1.978,.219,rz=turn,pivot=(x,Y,base))
+        a.box('sable',x,Y+1.624,base-.097,.388,.116,.192,rz=turn,pivot=(x,Y,base))
+    for s in (-1,1):
+        a.box('solewrap',x,Y+2.319,z-.274,.218,5.79,.277,rz=s*80,pivot=(x,Y,z))
+    bevel(a,M,x,Y,z-.331,.581,.584,.339,rz=45)
+
+
+def suspend(p):
+    # Counter-rotate the hanging panels of the formal sleeve in forearm
+    # space. The elbow and the worker's wrist remain free to turn the fan.
+    from folk_motion import matrix,product
+    from sect_anatomy import angles,transpose
+    from rig_art import SIDES
+    for clip in p.rig.clips.values():
+        for s,side in SIDES:
+            def read(joint):
+                keys=clip.tracks.get(joint+'_'+side,{}).get('rotation',{})
+                return [(float(t)/clip.seconds,r) for t,r in keys.items()]
+            def at(keys,t):
+                if not keys:return (0,0,0)
+                prev=keys[0]
+                for b,v in keys[1:]:
+                    a,u=prev
+                    if t<=b:
+                        part=max(0,min(1,(t-a)/(b-a)))
+                        return tuple(f+(g-f)*part for f,g in zip(u,v))
+                    prev=(b,v)
+                return prev[1]
+            arm=read('arm')
+            fore=read('fore')
+            poses={}
+            for t in sorted({0,1,*[min(1,k) for k,_ in arm+fore]}):
+                twist=product(matrix(at(arm,t)),matrix(at(fore,t)))
+                poses[t]=angles(product(transpose(twist),matrix((6,-s*4,s*1.497))))
+            clip.rot('silk_'+side,poses)
+
+
+
+def supper(p):
+    a=p.rig.joints['kit_mortar']
+    a.boxes.clear()
+    x=X-1.93
+    y=Y-1.728
+    z=.273
+    def r(h,w,d):return R(y+h,w,d,.324*d,x,z)
+    # Six planes of lathed wood. The dark grooves sit between the copper
+    # lip and two raised turning rings around the maple bowl.
+    bands(a,['solewrap','wood','willow','solewrap','welt','willow'],
+          r(-1.254,3.465,3.079),r(-.883,3.513,3.253),r(-.213,5.314,4.142),
+          r(.962,6.083,4.793),r(1.073,6.16,4.815),r(1.346,6.372,4.982),
+          r(1.493,6.372,4.99))
+    bevel(a,'solewrap',x,y+1.492,z,5.824,.129,4.54,.323)
+    bevel(a,'rice',x,y+1.607,z,5.611,.163,4.394,.311)
+    for j,(u,v,h,d) in enumerate([(-1.413,.27,.923,1.44),(.123,.483,1.17,1.677),
+                                    (1.118,.51,.707,1.069),(-.922,-.497,.94,1.31),
+                                    (.487,-.788,.56,1.224),(-1.839,-.567,.455,.953),
+                                    (-.467,-1.553,.447,.838)]):
+        bevel(a,'laces' if j%2 else 'rice',x+u,y+1.507+h*.35,z+v,d,h,d*.826,.311,rz=j*7-19)
+    a.box('butter',x-.138,y+2.617,z+.311,.713,.31,.766,rz=-7)
+    a.box('rice',x-1.432,y+2.211,z-.39,.578,.469,.483,rz=12)
+    for j in range(3):
+        a.box('pearl',x-.988+j*.586,y+1.952+j*.173,z-.792,.299,.174,.478,ry=42*j,rz=-14)
+    a.joint('steam',x-.911,y+2.551,z+.013)
+    spoon=a.joint('spoon',X,Y,-.24)
+    strip(spoon,'willow',(X+.525,Y-1.146,-.317),(X-1.657,Y+3.662,-.082),.672,.668,
+          end=(.823,.753))
+    strip(spoon,'welt',(X-.169,Y-.266,-.661),(X-1.864,Y+3.412,-.476),.139,.108)
+
+
+def fishing(p):
+    from sect_anatomy import pivot
+    a=p.rig.joints['kit_catch']
+    a.boxes.clear()
+    x=-X
+    def v(dx,h,z):return (x+dx,Y+h,z)
+    points=[v(4.163,-2.107,5.773),v(2.413,-1.216,3.123),v(0,0,-.24),
+            v(-1.873,3.139,.19),v(-4.311,5.693,.668),v(-7.118,7.747,.819),
+            v(-9.321,8.928,.703),v(-10.511,9.291,.761)]
+    for j,(here,there) in enumerate(zip(points,points[1:])):
+        d=.714-.064*j
+        strip(a,'wood',here,there,d,d,end=(d-.063,d-.063),lap=.124)
+        if j not in (1,2):
+            bevel(a,'solewrap',*here,d+.218,.487,d+.192,rz=24+6*j)
+            bevel(a,'welt',here[0]-.081,here[1]+.151,here[2],d+.239,.109,d+.231,rz=24+6*j)
+    strip(a,'sable',v(1.267,-.867,1.216),v(-.921,1.53,-.014),.891,.896)
+    u,h,z=points[-2]
+    b=p.rig.joints['minnow']
+    b.boxes.clear()
+    pivot(b,u,h,z)
+    bevel(b,'solewrap',u,h-3.064,z,.173,6.393,.197)
+    for s in (-1,1):
+        strip(b,'wood',(u+s*.461,h-6.482,z),(u,h-5.954,z),.219,.264)
+        strip(b,'wood',(u+s*.461,h-6.439,z),(u,h-7.03,z),.219,.264)
+    bevel(b,'solewrap',u,h-7.061,z,.331,.847,.258)
+    # Triangular fins, asymmetric catchlight and one silver lateral line.
+    y=h-8.873
+    def r(t,w,d):return R(y+t,w,d,.214*d,u,z)
+    bands(b,['iron','silver','iron'],r(-1.947,.603,.703),r(-1.287,1.497,1.168),
+          r(1.059,1.802,1.251),r(1.629,.679,.748))
+    for s in (-1,1):
+        bevel(b,'sable',u+s*.431,y+.884,z-.641,.319,.332,.142)
+        b.box('white',u+s*.47,y+.974,z-.727,.126,.132,.071)
+        strip(b,'iron',(u+s*.681,y+.159,z),(u+s*1.063,y-.735,z-.126),.481,.427)
+        strip(b,'iron',(u+s*.102,y-1.782,z),(u+s*.613,y-2.967,z),.438,.549,end=(.851,.664))
+    b.box('silver',u,y+.269,z-.622,1.364,.213,.108)
+    for j in range(3):
+        b.box('paper',u+(1-j%2)*.151,y-.173-j*.391,z-.611,.342,.113,.088)
+
+
+def folio(p):
+    a=p.rig.joints['kit_ledger']
+    a.boxes.clear()
+    x=X-.326
+    y=Y+1.919
+    z=.824
+    # A cord-bound register. Visible page edges, leather hinge, dry
+    # tooling on the board and a tiny square of burnished gold.
+    for s in (-1,1):
+        a.box('glove',x,y,z+s*.779,3.752,7.216,.273)
+    a.box('laces',x-.071,y,z,3.562,6.947,1.384)
+    a.box('silkshade',x,y+.331,z-.298,3.654,6.362,.082)
+    bevel(a,'solewrap',x+1.627,y,z,.636,7.29,1.959)
+    for j in (-2.891,2.896):
+        bevel(a,'welt',x+1.646,y+j,z,.663,.291,1.984)
+    a.box('solewrap',x-.242,y,z-.894,2.913,6.618,.174)
+    a.box('glove',x-.242,y,z-.959,2.692,6.397,.093)
+    a.box('solewrap',x-.177,y+2.541,z-1.013,2.311,.814,.124)
+    a.box('welt',x-.177,y+2.611,z-1.091,1.314,.113,.068)
+    a.box('pearl',x-.174,y+1.197,z-1.017,.376,.376,.177,rz=45)
+    a.box(C,x+.923,y-4.071,z,.398,1.579,.198,rz=7)

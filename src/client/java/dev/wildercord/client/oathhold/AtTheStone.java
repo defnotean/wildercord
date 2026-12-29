@@ -2,7 +2,6 @@ package dev.wildercord.client.oathhold;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.Wildercord;
-import dev.wildercord.aura.world.FighterRig;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.aura.world.SectMember;
@@ -55,7 +54,7 @@ public final class AtTheStone {
         return new SpeakingPose(Speech.Mouth.CLOSED,SpeakingPose.Action.COVER,.63,.54+.086*breath,.17,
             .03,.44,0,.27,.16,-.45,.083,.25,.19,-.217,.12);
     }
-    private static Map<String,Quaternionf> solve(Body body,SpeakingPose pose,boolean free,boolean fitted){
+    private static Map<String,Quaternionf> solve(Body body,SpeakingPose pose,boolean free){
         var original=body.angle("body");
         var links=new HashMap<String,Quaternionf>();
         var spine=free?pose.spine(new Quaternionf(original)):original;
@@ -74,8 +73,7 @@ public final class AtTheStone {
                     side==1?-5.814F:-7.163F-.33F*tug);
             }
             var upper="arm_"+name;var lower="fore_"+name;
-            if(fitted)dev.wildercord.aura.world.FencerFit.reach(links,spine,side,reach);
-            else FighterRig.reach(links,spine,0,side,reach);
+            dev.wildercord.aura.world.FencerFit.reach(links,spine,side,reach);
             float mix=(float)pose.mix();
             links.put(upper,body.local(upper,original).slerp(links.get(upper),mix));
             links.put(lower,body.local(lower,body.angle(upper)).slerp(links.get(lower),mix));
@@ -129,7 +127,7 @@ public final class AtTheStone {
             return false;
         }
         var role=acting;
-        var bones=solve(body,role,bare,shot.seat==13);
+        var bones=solve(body,role,bare);
         var head=body.joint("head",bones);
         var wrist=body.joint("grip_right",bones);
         var face=role.face(shot.seat==13?0:shot.seat==16?1:2);

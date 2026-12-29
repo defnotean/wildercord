@@ -62,16 +62,25 @@ def fingers(p,royal):
     y=PALM
     bevel(a,'skin',x,y,-.17,1.56,1.49,.968)
     for k in range(4):
-        u=x+(k-1.5)*.375
+        u=x+(k-1.5)*.377
         b=a.joint('digit_'+str(k),u,y-.534,-.152)
         length=1.999 if k in (1,2) else 1.751 if k==0 else 1.216
-        angle=(k-1.5)*.051
+        if royal:length=(1.062,1.181,1.94,1.827)[k]
+        angle=.036 if royal else (k-1.5)*.051
         step=.857 if k==1 else .72
-        strip(b,'skin',(u,y-.471,-.13),(u+angle,y-.502-step,-.21),.379,.429)
-        strip(b,'skin',(u+angle,y-.502-step,-.21),(u+2*angle,y-.488-length,-.31),
-              .376,.41,end=(.314,.369))
-    strip(a,'skin',(x+.591,y+.249,-.243),(x+1.224,y-.556,-.663),.512,.577)
-    strip(a,'skin',(x+1.224,y-.556,-.663),(x+1.416,y-.992,-.731),.431,.431)
+        if royal and k<2:
+            strip(b,'skin',(u,y-.417,-.13),(u,y-.91,-.252),.443,.581)
+            strip(b,'skin',(u,y-.919,-.252),(u,y-.98,-1.093),.424,.428)
+        else:
+            strip(b,'skin',(u,y-.471,-.13),(u+angle,y-.502-step,-.21),.415,.429)
+            strip(b,'skin',(u+angle,y-.502-step,-.21),(u+2*angle,y-.488-length,-.31),
+                  .408,.41,end=(.355,.371))
+    if royal:
+        strip(a,'skin',(x+.586,y+.211,-.362),(x+.538,y-.127,-.996),.572,.61)
+        strip(a,'skin',(x+.538,y-.127,-.996),(x-.274,y-.538,-1.046),.493,.461)
+    else:
+        strip(a,'skin',(x+.591,y+.249,-.243),(x+1.224,y-.556,-.663),.512,.577)
+        strip(a,'skin',(x+1.224,y-.556,-.663),(x+1.416,y-.992,-.731),.431,.431)
 
 
 def field_sleeve(p,s):
@@ -80,11 +89,14 @@ def field_sleeve(p,s):
     bands(a,C,R(18.79,4.09,4.372,.813,x,.18),R(22.262,3.522,4.253,.863,x,.22),
           R(23.713,3.532,3.82,.74,x,.241),R(24.49,2.44,3.041,.561,x,.217))
     cut(a,SHADE,R(18.246,4.362,4.597,.719,x,.211),R(19.17,4.396,4.573,.698,x,.189))
+    cut(a,SHADE,R(17.289,4.216,5.779,.91,x,.761,-.39*s),
+        R(21.843,4.922,5.223,.813,x,.486,-.117*s))
+    bevel(a,C,x,18.143,.778,4.231,.596,5.951,rz=-s*17)
     bare_arm(p,s,1.029)
     a=p.fore[s]
-    cut(a,LINEN,R(16.7,2.973,3.111,.592,x,.029),R(18.936,3.27,3.615,.77,x,.179))
-    bevel(a,LINEN,x,17.389,.123,3.47,1.074,3.611,north='wraps')
-    bevel(a,'leather',x,16.522,.012,2.451,.383,2.477)
+    cut(a,LINEN,R(16.145,3.217,3.111,.592,x,.029),R(18.936,3.27,3.615,.77,x,.179))
+    bevel(a,LINEN,x,17.113,.123,3.793,1.53,3.922,north='wraps')
+    bevel(a,'leather',x,16.071,.012,2.451,.383,2.477)
     a=p.trim
     # Wing pad. The two-plane gold edge terminates on a downward
     # point at the front, with the overlapping tile anchored behind.
@@ -141,9 +153,9 @@ def field(p):
     blade(p,False)
     a=p.cape
     for s,_ in SIDES:
-        cut(a,SHADE,R(15.03,6.32,1.147,.249,s*6.031,5.494,s*.232),
+        cut(a,SHADE,R(16.457 if s>0 else 17.462,4.963,1.147,.249,s*4.37,5.28,s*.23),
             R(23.588,4.347,1.657,.284,s*2.077,1.987))
-        a.box(F,6.981*s,15.93,5.786,5.381,1.196,.594,rz=s*8)
+        a.box(F,4.427*s,16.799 if s>0 else 17.722,5.742,4.838,.62,.417,rz=s*12)
 
 
 def long_sleeve(p,s,elder=False):
@@ -232,6 +244,7 @@ def train(p,elder=False):
     silk_stream(p,p.trim,'belt_ribbon',[(-2.342,18.087,-1.991),(-4.439,13.653,-2.681),
                    (-9.833,10.614,-1.882),(-11.365,7.563,-.79),(-10.72,5.337,-.381)],
                    C,1.062,.527,(4.293,4.87,7.212))
+    if elder:return
     drop(p,p.trim,'pendant',-.314,18.318,-3.411,5.571,C)
     drop(p,p.trim,'silk_knot',-.711,12.894,-4.399,6.874,M)
 

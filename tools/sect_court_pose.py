@@ -65,19 +65,80 @@ def ready(p,i):
         body=(-8,10,-6)
         gaze=(-2,15,6)
         stand(a,41,43,-7)
-        carry(a,1,matrix(body),(11.352,22.383,-6.28),(.39,.23,.66),(1,-3,124),breath=.42)
-        carry(a,-1,matrix(body),(-9.936,18.787,-4.319),(-1,.18,.7),(2,-8,-99),breath=.79)
+        carry(a,1,matrix(body),(10.879,21.822,-5.581),(.891,.42,.214),(1,-3,124),breath=.42)
+        carry(a,-1,matrix(body),(-9.86,18.417,-4.228),(-1,.52,.84),(2,-8,-99),breath=.79)
         set_pose(a,'blade_knot',(0,0,-124.6),(3,.51,3.131),.381)
         set_pose(a,'hem',(-4,-2,4),(1.71,2.24,1.34),.317)
     else:
         body=(4.5,20,4)
         gaze=(4,16,-3)
         stand(a,7,12,4)
-        right,_=carry(a,1,matrix(body),(7.438,16.214,-4.714),(.91,-.1,.85),(2,-8,121),breath=.39)
-        left,_=carry(a,-1,matrix(body),(-7.336,25.96,-4.17),(-1,-1,.2),(4,3,-156),(-1,-2,151),.36)
+        right,_=carry(a,1,matrix(body),(7.291,16.746,-6.237),(.91,-.1,.85),(2,-8,121),breath=.39)
+        left,_=carry(a,-1,matrix(body),(-9.074,25.21,-3.979),(-.671,-1,.109),(4,3,-156),(-1,-7,146),.36)
         for s,upper,rot in ((1,right,(-11,-11,10)),(-1,left,(-6,12,13))):
             set_pose(a,'hanging_'+str(s),local(upper,matrix(rot)),(2,1.93,1.72),.163*s)
         set_pose(a,'hem',(-4,-8,-3),(.52,1.81,.33),.274)
     set_pose(a,'body',body,(.793,1.137,.467),.13)
     set_pose(a,'head',gaze,(-1.087,2.013,.824),.27)
     set_pose(a,'cape',(-14,-7,-3),(4.78,3.13,1.92),.35)
+
+
+def sample(clip,name,t,channel='rotation'):
+    keys=clip.tracks.get(name,{}).get(channel,{})
+    if not keys:return (0.,0.,0.)
+    previous=None
+    for mark,v in keys.items():
+        now=float(mark)
+        if now>=t:
+            if previous is None:return v
+            progress=(t-previous[0])/(now-previous[0])
+            return tuple(x+(y-x)*progress for x,y in zip(previous[1],v))
+        previous=(now,v)
+    return previous[1]
+
+
+def settle(p,i):
+    """Keep the open edges of the sleeves hanging even at the top
+    of a cut. Re-express gravity in the moving arm's space. The cloth
+    trails the shoulder and settles behind it on the recovery."""
+    from math import pi, sin
+    for key,a in p.rig.clips.items():
+        name=key.rsplit('.',1)[1]
+        if name in ('sleep','at_ease') or name=='idle' and i==17:continue
+        hanging=(('hanging_1',1,False),('hanging_-1',-1,False),
+                 ('linen_cuff',-1,True),('linen_cuff_l',-1,True),('linen_cuff_r',1,True))
+        layers=[row for row in hanging if row[0] in p.rig.joints]
+        seated=name in ('doze','vigil')
+        train=i in (13,17) and not seated
+        if not layers and not train:continue
+        times={0.,a.seconds}
+        for joint in ('body','arm_right','fore_right','arm_left','fore_left','hem','root'):
+            for channel in a.tracks.get(joint,{}).values():
+                times.update(float(t) for t in channel)
+        poses={part:{} for part,s,fore in layers}
+        if train:poses['hem']={}
+        for t in sorted(times):
+            u=max(0,min(1,t/a.seconds))
+            roll,yaw,bank=sample(a,'body',t)
+            parent=matrix((roll,yaw,bank))
+            # A small visible delay costs no per-frame solver at runtime.
+            previous=sample(a,'body',(t-.14)%a.seconds)
+            lag=min(13,max(-13,(previous[1]-yaw)*.29))
+            bend=sin(2*pi*u)
+            if train:
+                turn=sample(a,'hem',t)[1]
+                out=matrix((-.65+1.2*bend,turn*.51+yaw*.51+lag,bank*.032))
+                poses['hem'][u]=local(parent,out)
+            for part,s,fore in layers:
+                suffix='right' if s>0 else 'left'
+                upper=product(parent,matrix(sample(a,'arm_'+suffix,t)))
+                anchor=product(upper,matrix(sample(a,'fore_'+suffix,t))) if fore else upper
+                free=sin(2*pi*(u-.21*s))
+                pull=-49 if seated else -6+2.1*free
+                flare=s*(9+14*int(seated)) if fore else 2*s
+                out=matrix((pull if not fore else pull*.83,
+                            -s*7+yaw*.43+lag+free*2,flare+1.6*bend))
+                poses[part][u]=local(anchor,out)
+        for node,keys in poses.items():
+            a.tracks.setdefault(node,{}).pop('rotation',None)
+            a.rot(node,keys)

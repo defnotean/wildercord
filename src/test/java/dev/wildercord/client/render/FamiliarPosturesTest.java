@@ -43,7 +43,9 @@ class FamiliarPosturesTest {
             assertEquals(1,found,prop);
         }
         assertTrue(roles.contains(SectCast.INTERMEDIATE) && roles.contains(SectCast.INNER));
-        assertEquals(16,roles.size());
+        assertEquals("kit_seedling",FolkPortrait.keepsake(SectCast.GARDENER));
+        assertFalse(FolkPortrait.between(SectCast.GARDENER,SectDuty.SWEEP,405));
+        assertEquals(17,roles.size());
     }
     @Test void carryingBooksDoesNotInterruptAPracticeOrVisit(){
         for(var who:SectCast.ROLL)for(var duty:new SectDuty[]{SectDuty.DRILL,SectDuty.BOW,SectDuty.SLEEP,

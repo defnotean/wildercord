@@ -40,7 +40,7 @@ final class MasterFigure {
         belt=scale(metrics,7,pelvis,shoulder-2);
         caseX=scale(metrics,8,0,5);
         step=scale(metrics,9,-3,3);
-        open=scale(metrics,10,-3,3);
+        open=scale(metrics,10,-4,3);
         pair=new Side[]{Side.of(rig,-1),Side.of(rig,1)};
         right=pair[0].hand;
         left=pair[1].hand;
@@ -95,7 +95,9 @@ final class MasterFigure {
             if(!armed){
                 // A crossed stance can open into a stride without
                 // carrying a standing foot offset into a moving step.
-                float quiet=Math.clamp(1-Math.abs(m[side.leg].m12())*4,0,1);
+                var thigh=m[side.leg];
+                float travel=thigh.m10()*h.m20()+thigh.m11()*h.m21()+thigh.m12()*h.m22();
+                float quiet=Math.clamp(1-Math.abs(travel)*4,0,1);
                 ankle.add(h.transformDirection(side.side*open*quiet,0,side.side*step*quiet,new Vector3f()));
                 boot.setTranslation(ankle);
             }else if(ankle.y>=2 && ankle.y<=2.26F && boot.m11()>.999F){

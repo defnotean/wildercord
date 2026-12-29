@@ -20,8 +20,8 @@ DARK='lacquer'
 # The intermediate student is in training clothes. His belt and collar
 # are substantially darker than the ceremonial silk worn by the inner.
 COURT={
-    12: ('intermediate',0,K,'70332e ae5138 d98058 f8b489 ffcdaa'),
-    13: ('inner',3,K,'ad5646 d98063 f1ae89 ffcaa4 ffd9b5'),
+    12: ('intermediate',0,K,'73392e ba6848 e89765 ffbf8c ffd3ab'),
+    13: ('inner',3,K,'b75747 e58269 f5b587 ffd3ac ffe7c3'),
     14: ('ringer',2,'copper',SKINS[2]),
     15: ('sentinel',5,'grey',SKINS[5]),
     16: ('instructor',0,K,'662f24 a8482e d87651 f5a778 ffc497'),
@@ -101,6 +101,13 @@ def figure(i,school):
             'shadowgold':dye(bank[M],(0,0,1,2,3)),
             'raven_trim':dye(bank['locks'],(0,0,1,2,3)),
             'strand':dye(bank['locks'],(1,2,2,3,4))})
+    # Ringer's moss eyes and the sentinel's smoky steel eyes are part of
+    # their established likenesses across schools.
+    if i in (14,15,20):
+        yarn(p,{'freckles':dye(bank['skin'],(0,0,0,1,2)),
+                'ember_eye':{14:'132421 1b3927 325021 78a646 ddeb81',
+                             15:'13101f 211c2b 3d4251 596477 96aaba',
+                             20:'1a1121 291323 3a1a29 703128 c46144'}[i]})
     patterns(p)
     return p
 
@@ -132,6 +139,10 @@ def patterns(p):
         if x and y and PHOENIX[y-1][x-1]!=' ':return 'shadowgold',1
         return C,1 if x in (0,1,18) else 3 if x in (14,15,16) else 2
     p.rig.texture('bird',19,24,bird)
+    def evening(x,y):
+        ink,value=bird(x,y)
+        return (DARK,value) if ink==C else (ink,value)
+    p.rig.texture('duskbird',19,24,evening)
     def cloud(x,y):
         if x<2 or x==27:return 'shadowgold',2
         if y<2 or y>16:return M,3

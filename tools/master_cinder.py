@@ -3,6 +3,7 @@ other side, a double rope knot and asymmetrical, bordered split panels."""
 from carving import bevel, bands, cut, ring as R, strip
 from master_measures import colours, hand, shoe, sheath, chart
 from master_tailor import gem
+from master_needle import Loom
 
 
 def dyes(p):
@@ -36,34 +37,37 @@ def dyes(p):
         '2212211','2212211','2212211','2111111','1111110'])
     chart(p,'tempered','bracer',['33333343333','33333333333','22222222222','12222212221'])
     chart(p,'teeth','tooth',['33444444','22333333'])
-    def smoke(x,y):
-        if x in (0,1,22,23) or y>=46:return 'border',2 if x==0 or y==47 else 3
-        a=(x+2)//4
-        return ('seal',2 if a%3 else 3) if y>=22 else ('waistcoat',2 if a%3 else 3)
-    def lick(x,y):
-        join=(44,42,39,35,33,32,29,28,23,18,20,22,25,30,31,32,29,27,22,18,14,10,8,6)
-        if abs(y-join[x])<=1 or 10<=x<=14 and abs(y-24+x-10)<=2:
-            return 'border',3 if y<join[x] else 2
-        if abs(x-7)<=1 and 30<=y<=39:return 'border',2
-        if y<25:return 'waistcoat',2+int((x+3)%11<2)
-        return smoke(x,y)
-    def fork(x,y):
-        if y>44:return 'border',3
-        if x<=1:return 'border',2
-        if abs(44-y-.65*x)<1.43 or abs(y-38+abs(x-16)*1.8)<1.21 and x>9:return 'border',3
-        if abs(x-9)<1.3 and 25<y<37:return 'border',2
-        if y>24:return 'seal',3 if (x+1)%13<3 else 2
-        return 'waistcoat',3 if (x+2)%14<3 else 2
-    def dragon(x,y):
-        path=(41,39,38,37,36,36,35,34,33,30,28,24,22,22,24,24,22,20,17,14,14,13,11,9)
-        if abs(path[x]-y)<=1 or 9<x<20 and abs(y-37+.36*(x-12))<1.45:
-            return 'border',2+int(y<path[x])
-        if x in (13,14,15) and 8<y<23 or abs(y-2*x+14)<1.9 and x in range(9,17):
-            return 'border',2+int(x%2==0)
-        if 3<x<10 and abs(y-21-1.17*(x-8))<1.86 or x==5 and 10<y<18:return 'border',2
-        return 'waistcoat',3 if (x+y//4)%19<4 else 2
-    for name,pattern in [('running_flame',lick),('flame_hem',fork),('fire_drake',dragon)]:
-        p.r.texture(name,24,48,pattern)
+    # A curled rising flame on one breast, with a hooked tongue on
+    # the reverse. The shape is wide enough to read across a courtyard.
+    d=Loom(p,'fire_drake',24,48,'waistcoat',2,14)
+    d.fill('border',(2,1),(10,7),(12,16),(17,14),(17,19),(23,21),
+           (24,27),(21,32),(8,40),(16,40),(9,43),(5,43),(0,46),
+           (1,41),(6,36),(15,31),(18,29),(19,24),(15,22),(8,22),
+           (9,25),(14,27),(6,26),(4,23),(5,17),(2,14),(8,16),(6,8),v=2)
+    d.line('border',(5,5),(9,10),(9,18),(12,19),(17,18),(19,20),(21,23),
+           (21,27),(19,30),(7,38),r=1)
+    d.fill('border',(6,39),(5,32),(2,35),(2,38),(3,38),(4,42))
+    d.line('border',(10,8),(11,16),(10,17),v=4)
+    d.line('border',(19,23),(19,26),(18,29),(13,32),v=4)
+    d.line('burn',(9,38),(6,40),(3,43),v=2,r=1)
+    for k,key in enumerate(('running_flame','flame_hem')):
+        panel=Loom(p,key,24,48,'seal',2,9)
+        panel.fill('waistcoat',(0,0),(23,0),(23,21+k*4),(0,19+k*4),v=2)
+        panel.fill('rope',(3,23+k*5),(6,22+k*4),(8,46),(3,46),v=1)
+        panel.outline('border',2,2)
+        panel.line('border',(1,44),(10,44),(20,45),(22,45),(22,25),v=3)
+        panel.line('border',(3,44),(12,39),(18,34),(19,29),(22,27),(22,33),(17,39),(6,46),r=1)
+        if k==0:
+            panel.fill('border',(20,2),(18,13),(14,19),(14,23),(16,27),(15,31),
+                       (10,38),(12,39),(6,42),(8,38),(10,34),(9,31),(6,33),(7,38),
+                       (3,36),(4,30),(10,26),(12,29),(11,22),(12,17),(17,12),v=2)
+            panel.line('border',(20,4),(18,11),(13,19),(13,24),(14,27),(13,31),(7,40),r=1)
+            panel.line('border',(16,16),(14,20),(15,24),v=4)
+        else:
+            panel.fill('border',(16,45),(12,35),(10,34),(11,31),(14,28),(16,27),
+                       (15,23),(19,18),(18,24),(19,26),(16,29),(14,31),(15,37),
+                       (19,41),(22,43),(22,47),v=2)
+            panel.line('border',(16,24),(17,27),(13,32),(14,36),(20,43),r=1)
 
 
 def face(p):
@@ -81,27 +85,27 @@ def face(p):
         h.box('hair',s*1.264,1.79,-1.54,.21,.93,.33)
         h.box('hair',s*1.34,.43,-.82,.34,.58,.43,rz=s*22)
         h.box('shadow',x,2.35,-1.742,1.13,.24,.123,rz=s*13)
-        h.box('hair',x,2.409,-1.811,.99,.197,.143,rz=s*17)
+        h.box('hair',x,2.409,-1.811,1.049,.209,.143,rz=s*14)
         h.box('hair',s*1.18,2.533,-1.78,.31,.164,.092,rz=-s*11)
         k=len(h.boxes)
-        h.box('tooth',x,2.034,-1.734,.823,.287,.142,rz=7*s,north='teeth')
-        h.box('honey',x-s*.05,2.021,-1.811,.382,.308,.091)
-        h.box('hair',x-s*.054,2.057,-1.885,.249,.247,.072)
-        h.box('glint',x+.047,2.104,-1.934,.089,.091,.063)
+        h.box('tooth',x,2.034,-1.734,.847,.311,.142,rz=7*s,north='teeth')
+        h.box('honey',x-s*.05,2.021,-1.811,.358,.281,.091)
+        h.box('hair',x-s*.054,2.057,-1.885,.217,.218,.072)
+        h.box('glint',x+.047,2.104,-1.934,.111,.107,.063)
         h.box('hair',x+s*.033,2.189,-1.862,.87,.103,.092,rz=7*s)
         p.eyes(*h.boxes[k:])
         h.box('hair',x,1.987,-1.823,.86,.104,.119,rz=-7*s)
         p.lids(h.boxes[-1])
         h.box('shadow',x+s*.23,1.805,-1.724,.43,.056,.064,rz=s*6)
-        h.box('hair',s*.598,1.169,-1.76,.285,.079,.11,rz=s*19)
-        h.box('hair',s*.754,1.08,-1.738,.083,.167,.111,rz=-s*31)
+        h.box('hair',s*.571,1.168,-1.803,.231,.068,.11,rz=s*12)
+        h.box('shadow',s*.687,1.101,-1.748,.091,.123,.095,rz=-s*27)
         strip(h,'hair',(s*.39,.15,-1.62),(s*1.05,.376,-1.316),.149,.21)
     cut(h,'peach',R(1.45,.381,.41,.082,0,-1.76),R(2.28,.214,.188,.054,0,-1.71))
-    h.box('shadow',0,1.457,-1.912,.364,.089,.086)
+    h.box('shadow',0,1.457,-1.912,.327,.073,.086)
     h.box('lip',0,1.073,-1.748,1.228,.189,.149,rz=2)
-    h.box('tooth',0,1.128,-1.834,1.088,.101,.076,north='teeth',rz=3)
-    bevel(h,'hair',0,.293,-1.588,.832,.75,.492)
-    h.box('hair',0,.654,-1.722,.417,.411,.271,rz=-4)
+    h.box('tooth',0,1.128,-1.834,1.048,.109,.076,north='teeth',rz=3)
+    bevel(h,'hair',0,.293,-1.588,.789,.689,.492)
+    h.box('hair',0,.654,-1.722,.363,.325,.271,rz=-4)
     h.box('seam',.21,.231,-1.843,.156,.31,.073)
     bands(h,'hair',R(.51,2.69,1.61,.51,0,.87),R(2.81,3.94,2.39,.59,0,.87),R(4.08,3.41,2.61,.43,0,.58))
     bands(h,'hair',R(2.68,3.68,3.68,.59),R(4.04,4.18,3.91,.72,-.21,0),R(4.71,2.74,2.81,.54,-.23,.26))

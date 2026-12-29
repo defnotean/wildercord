@@ -31,17 +31,36 @@ YARNS={
     'portrait':'572128 97392a bb5034 df7856 fca47e',
     'butter':'bd9983 e7caa5 fcdcab fff3d9 fffff4',
     'umbral':'19181a 282126 3c3031 4c3e3a 795e53',
+    'superfine':'59372a 8c6246 be9579 e0b595 f6d5b7',
+    'pearl':'915939 b57a46 dba060 f1bc76 ffeeaf',
+    'bead':'120e14 21171a 392526 553a32 775247',
     'wheat':'4f2a18 95522b c67d4a dcab64 f5d195',
 }
 
 # The value differences in a dark iris should survive indoor light.
 DYE={
-    1:('753925 ab5f3a cd885b eda873 ffc78b','20141a 302124 43302e 563b32 79503b',
+    1:('753925 b76c44 d08d5d f8b57d ffd39d','20141a 302124 43302e 563b32 79503b',
        '3c1416 682c1b 9b542f cf8042 f6b86b'),
-    2:('ad5641 de8669 f2aa8b ffd7b4 ffe2c7','612318 8a3821 ad512a d8733e f0a35f',
+    2:('ad5641 df8261 f4b08d ffd4af ffe9ce','692417 964325 ca5e2d eb8346 fdb36d',
        '20201b 323020 4a5030 677247 9b9d5f'),
-    3:('401c1b 643124 86462f af6540 d88a53','100e16 1b161a 2c2225 403031 60413c',
+    3:('41211c 703725 935235 c17a50 e79e63','100e16 1b161a 2c2225 403031 60413c',
        '210f12 451a15 7b3322 b26236 ebac66'),
+    4:('57342a 7c4431 a65e3e c98357 e2a378','653e35 906952 b09377 d4b89e e8cdb2',
+       '1b1214 341a15 4a2721 713c24 b77445'),
+    5:('ae4d39 d87557 eea47d ffcbab ffdebe','110e15 1e171d 302128 473135 654441',
+       '260e11 451214 772120 b7442a ef8551'),
+    6:('873e29 b45e37 d28855 e9a86b ffc889','341e19 513026 744b33 9e6a45 c89068',
+       '151414 251a13 3e291f 5f482d 846e50'),
+    8:('773122 ba5d35 de8752 ffaf73 ffd193','182423 293535 3f4b47 5b685e 849287',
+       '36171a 54201b 893523 b66327 eb9b43'),
+    9:('3b1c25 67332d 90533a ba754f dba675','130e17 1e1921 2d232a 413137 674938',
+       '181521 2c2831 48434a 6c646f 94858f'),
+    10:('6e3223 b7603a d9814d fbaa6a ffd198','170f14 271a1f 402c27 5c3b32 774835',
+        '1a1115 302121 563126 865039 b87857'),
+    11:('93402a be6039 de8a56 ffb57a ffd09a','281016 421c20 632924 8c422f bd6746',
+        '311416 52201c 81351d b6672b e5974b'),
+    7:('a14b37 d96f54 f0a07d ffc8a6 ffdcc0','100d16 1d161d 271d21 37282c 554140',
+       '300e14 56121a 851a1c b82a20 f66028'),
 }
 
 
@@ -67,9 +86,10 @@ def make(i,school):
     yarn(p,{'iris':DYE[i][2]})
     if not n:
         yarn(p,{'skin':DYE[i][0],'locks':DYE[i][1],
-                C:'4a151c 752024 972928 b84231 e66645',
+                C:'4a151c 7c2325 a3302b c34738 e96745',
                 F:'622521 863921 a84125 c46132 e79458',
-                M:'6c3522 b46534 d99b52 f6c967 ffe48c'})
+                M:'6c3522 b46534 e5a854 ffd569 fff296'})
+    for name in bank.color:bank.brushes.setdefault(name,brush)
     stitching(p)
     portrait(p,i)
     dress(p,i)
@@ -80,31 +100,23 @@ def make(i,school):
 def finish(p,i):
     from sect_youth_carry import shape
     shape(p,i)
-    # Colour the tiny facets by the same bands as the broad panels.
-    # A one-texel accent gets one colour rather than a white corner on
-    # every single tooth, stitch, knuckle or small fold.
-    bank=p.rig.skin
-    im=bank.textures['skin']
-    for (dye,w,h,pattern),tile in bank.tiles.items():
-        if pattern:continue
-        u,v=tile['uv']
-        mid=3 if dye in ('skin','rice','laces','butter','thread') else 2
+
+
+def brush(dye,x,y,w,h):
+    # A stitch ends in a single colour. On broad areas, put the darkest
+    # thread at the lower hem and let adjacent strips continue the light.
+    mid=3 if dye in ('rice','laces','butter','thread') else 2
+    key=(17*(x//2)+11*(y//3)+w+h)%17
+    tone=mid
+    if h>3 and y==h-1:tone-=1
+    elif h>5 and y==0 and key<10:tone+=1
+    if w>4 and x==w-1 and y:tone=min(tone,mid-1)
+    if w>4 and x==0 and y+2<h:tone=mid+1
+    if min(w,h)>4 and 0<x<w-1 and 0<y<h-1:
         hair=dye in ('locks','sable','glove','inkwell')
-        for y in range(-1,h+1):
-            j=min(h-1,max(0,y))
-            for x in range(-1,w+1):
-                a=min(w-1,max(0,x))
-                key=(17*(a//2)+11*(j//3)+w+h)%17
-                tone=mid
-                if h>3 and j==h-1:tone-=1
-                elif h>5 and j==0 and key<10:tone+=1
-                if w>4 and a==w-1 and j:tone=min(tone,mid-1)
-                if w>4 and a==0 and j+2<h:tone=mid+1
-                if min(w,h)>4 and 0<a<w-1 and 0<j<h-1:
-                    if key==3 or hair and key==5:tone-=1
-                    if key==9 and not hair:tone+=1
-                value=bank.color[dye][min(4,max(0,tone))]
-                im.putpixel((u+x,v+y),(*value,255))
+        if key==3 or hair and key==5:tone-=1
+        if key==9 and not hair:tone+=1
+    return dye,min(4,max(0,tone))
 
 
 def _sub(v,w):

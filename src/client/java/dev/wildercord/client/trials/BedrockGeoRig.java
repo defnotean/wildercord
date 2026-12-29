@@ -209,7 +209,10 @@ public final class BedrockGeoRig {
 	/** Keep the skeleton and large cloth panels for distant crowds. Trim,
 	 * stitching and separate locks need no vertices beyond the near court. */
 	public static BedrockGeoRig load(Identifier geoId, Identifier animId, boolean distant) {
-		JsonObject geoRoot = readJson(geoId);
+		return bake(readJson(geoId), animId.getPath(), readJson(animId).getAsJsonObject("animations"), distant);
+	}
+
+	static BedrockGeoRig bake(JsonObject geoRoot, String path, JsonObject animRoot, boolean distant) {
 		JsonObject geom = geoRoot.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 		JsonObject desc = geom.getAsJsonObject("description");
 		float texW = desc.get("texture_width").getAsFloat();
@@ -267,13 +270,12 @@ public final class BedrockGeoRig {
 			}
 		}
 
-		JsonObject animRoot = readJson(animId).getAsJsonObject("animations");
 		// Off-duty actions belong to the same armature. A book or
         // cup at a counter uses the seated arm tracks with the hips
         // and legs left on their standing base.
-        if(animId.getPath().startsWith("animations/entity/folk/") && indices.containsKey("grip_right")
+        if(path.startsWith("animations/entity/folk/") && indices.containsKey("grip_right")
                 && indices.containsKey("grip_left") && indices.containsKey("fore_left")){
-            String prefix="animation."+animId.getPath().substring(animId.getPath().lastIndexOf('/')+1)
+            String prefix="animation."+path.substring(path.lastIndexOf('/')+1)
                 .replace(".animation.json","")+".";
             if(!animRoot.has(prefix+"sleep") && (prefix.startsWith("animation.sill_") || prefix.startsWith("animation.dawn_"))){
                 for(String motion:List.of("sleep","lunch","drink","study","arrange","attend","consider","guide")){

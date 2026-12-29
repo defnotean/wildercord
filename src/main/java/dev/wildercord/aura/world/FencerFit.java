@@ -33,6 +33,14 @@ public final class FencerFit {
                 var shoulder=new Vector3f(s*4.03F,9.26F,.12F).rotate(spine).add(0,14.18F,0);
                 fit(angles,shifts,spine,shoulder,elbow,palm,lower,"arm_"+side,"fore_"+side,
                     "grip_"+side,new Vector3f(0,-5.03F,-.12F),new Vector3f(0,-4.85F,-.24F));
+                // A loose outer panel hangs below a raised elbow. The
+                // narrow inner cuff has a second hinge below the wrist.
+                var sleeve=new Quaternionf(spine).mul(angles.get("arm_"+side));
+                angles.put(s>0?"hanging_1":"hanging_-1",
+                    new Quaternionf(sleeve).conjugate().rotateX(-.17F).rotateZ(.035F*s));
+                var cuff=sleeve.mul(angles.get("fore_"+side)).conjugate().rotateX(-.104F).rotateZ(.15F*s);
+                angles.put(s>0?"linen_cuff_r":"linen_cuff_l",cuff);
+                if(s<0)angles.put("linen_cuff",cuff);
             }
             if(source.containsKey("leg_"+side) && source.containsKey("shin_"+side)){
                 var leg=source.get("leg_"+side);

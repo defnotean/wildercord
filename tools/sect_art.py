@@ -226,167 +226,22 @@ def sword(p,grade):
     p.grip[1].joint('kit_steel',HAND,Y,-.24)
 
 
-def pupil(grade,school,variation=0):
-    coat=[U,U,C,C][grade]
-    skin=[0,3,1,3][grade]
-    locks=[K,'chestnut',K,K][grade]
-    if variation:
-        skin,locks=((1,'coal'),(2,K),(3,'copper'))[variation-1]
-    p=robes(ORDER[grade],school,skin,locks,
-            coat,U if grade<3 else C,'ink' if grade!=1 else 'paper',
-            brow=[12,19,23,7][grade],smile=[1,0,-1,0][grade],eye=C if grade>=2 else 'chestnut')
-    hair(p,['student','high','long','flow'][grade],grade>0)
-    sash(p,coat,C if grade<2 else 'ink',F if grade==1 else 'paper' if grade<3 else M,
-         length=[4.7,6,6,10.1][grade],proud=grade>1)
-    if grade<2:
-        for s in S:
-            x=s*HAND
-            p.arms[s].box('paper',x,17.53,0,4.41,1.56,4.55)
-            p.arms[s].box(U,x,18.38,0,4.62,.72,4.68)
-            p.fore[s].box(C,x,14.1,0,3.56,1.42,3.87)
-            p.legs[s].box('belt',s*2.09,5.88,0,4.11,1.29,4.23)
-        p.body.box(coat,3,20,-3.12,3.65,3.88,.51,north='crest')
-    else:
-        p.cloak(C if grade==3 else 'belt',M,18 if grade==3 else 9)
-        shoulders(p,grade)
-        for s in S:
-            p.legs[s].box(M,s*2.09,6,0,4.27,1.24,4.31)
-            p.legs[s].box(M,s*2.09,3.8,-2.12,1.04,4.26,.75)
-    sword(p,grade)
-    return p
-
-
-def command(school):
-    p=robes('instructor',school,1,K,'ink','coal','coal',width=1.17,brow=24,age=True)
-    hair(p,'bun')
-    f=p.face
-    for s in S:
-        f.box(K,s*1.2,25.67,-4.66,2.5,.84,.93,rz=-s*16)
-        f.box(K,s*2.8,24.81,-4.14,1.43,2.38,1.45,rz=-s*16)
-        f.box(K,s*3.7,25.93,-3.59,1.02,2.98,2.02)
-    f.box(K,0,24,-4.47,5.2,1.67,1.49)
-    f.box(K,0,23.59,-4.86,3.61,1.71,1.15)
-    f.box('lip',2.93,26.19,-4.45,.38,1.93,.31,rz=-28)
-    f.box('lip',3.27,28.66,-4.44,.39,1.61,.33,rz=-28)
-    sash(p,'ink',C,M,length=7,proud=True)
-    shoulders(p,4)
-    for s in S:
-        p.arms[s].box('skin',s*HAND,17.59,-.15,4.71,3.06,4.44)
-        p.fore[s].box('skin',s*HAND,15.46,-.14,4.26,3.91,4.48)
-        p.fore[s].box('ink',s*HAND,13.63,-.54,4.47,2.64,4.61)
-        p.fore[s].box(M,s*HAND,14.77,-.55,4.55,.54,4.73)
-    a=p.pack
-    a.beam('ink',(-9,4,4),(7,25,4),2.67,2.19)
-    a.beam(M,(-9,4,4),(-8.22,5,4),3,2.55)
-    a.beam(M,(6,24,4),(12.5,32.52,4),1.2)
-    a.beam('belt',(7,25,4),(11.93,31.4,4),1.46)
-    a.beam(M,(3,27.5,4),(10,22.15,4),1.28,2.51)
-    a.box(M,12.12,31.71,4,2.14,1.54,2.18,rz=-36)
-    tassel(a,'pennon',12.45,31.91,4.54,C,1.4)
-    p.motion.append(('pennon',(5,11,12),.2))
-    return p
-
-
-def keeper(school):
-    p=robes('archivist',school,0,'chestnut',U,'paper',C,smile=1,brow=-6)
-    hair(p,'book')
-    sash(p,U,C,M,length=9.34,proud=True)
-    shoulders(p,5)
-    h=p.head
-    h.box(C,0,33.73,.08,9.48,5.41,9.31,north='crest')
-    h.box(M,0,31.19,.02,9.84,.76,9.51)
-    h.box('belt',0,36.79,0,12,.72,11.79)
-    for s in S:
-        h.box(C,s*5.68,33.46,.4,3.68,.68,3.85,rz=s*15)
-        tassel(h,'drop_'+str(s),7.19*s,33.81,.43)
-        p.motion.append(('drop_'+str(s),(4,3,s*8),s*.18))
-    a=p.grip[1].joint('kit_brush',HAND,Y,0)
-    a.box('belt',HAND,Y,-1.86,4.65,9.2,4.2,north='crest')
-    for t in S:
-        a.box(M,HAND,Y+4.19*t,-1.81,4.94,.61,4.44)
-        a.box('paper',HAND+t,Y+5.46,-1.71,1.78,3.51+.41*t,2.32,rz=-t*9)
-        a.box('wood',HAND+t*1.19,Y+7.12+.26*t,-1.73,1.08,.88,1.26)
-    a=p.grip[-1].joint('kit_pen',-HAND,Y,0)
-    a.box('wood',-HAND,Y-.22,-.54,.95,11.64,.92)
-    a.box(M,-HAND,Y+5.44,-.58,1.01,1.04,1.06)
-    a.box(M,-HAND,Y-5.77,-.56,.93,1.27,1)
-    a.box('paper',-HAND,Y-7.01,-.54,1.26,2.1,1.14)
-    a.box('ink',-HAND,Y-8.29,-.53,.65,1.54,.78)
-    return p
-
-
-def helper(school):
-    p=robes('sweeper',school,1,K,'iron','mist','coal',smile=1,brow=-9)
-    hair(p,'book')
-    sash(p,'iron','belt',C,length=5.54)
-    h=p.head
-    brim(h,'straw',32.5,8,.99,8,-8)
-    brim(h,'hide',33.12,6.4,.68,8,-8)
-    brim(h,'straw',33.65,5.4,1,8,-8)
-    brim(h,'straw',34.51,4.39,1.25,8,-8)
-    brim(h,'belt',35.17,3.71,.83,8,-8)
-    brim(h,'straw',35.91,3.34,1,8,-8)
-    purse(p.trim,4.74,12.65,-2.26,3.82,'hide')
-    p.body.box('paper',3,19.48,-3.32,2.66,7.34,1.59,rz=4)
-    p.body.box(U,3.07,16.37,-3.6,2.82,.81,1.57)
-    for s in S:p.arms[s].box('iron',s*HAND,17.96,0,4.37,1.76,4.77)
-    a=p.grip[-1].joint('kit_broom',-HAND,Y,0)
-    a.box('wood',-HAND,Y-.81,-.24,1.19,24.52,1.19)
-    for j in range(4):
-        a.box('hide',-HAND,Y-7.88+6.18*j,-.24,1.41,.62,1.41)
-    a.box('straw',-HAND,Y-10.36,-.24,3.81,4.34,3.86)
-    a.box('belt',-HAND,Y-9.81,-.24,4.22,.82,4.26)
-    for j in range(-2,3):
-        a.box('straw',-HAND+j*1.18,Y-13.58,-.24,1.46,5.26-abs(j)*.48,5.27,rz=j*13)
-    return p
-
-
-def matriarch(school):
-    p=robes('elder',school,4,'cloud','ink','ink',C,eye=C,brow=8)
-    hair(p,'elder',True)
-    sash(p,C,'ink',M,length=11.74,proud=True)
-    p.cloak('ink',C,21)
-    shoulders(p,7)
-    for s in S:
-        a=p.skirt
-        ribbon(p.cape,'silk_'+str(s),4.68*s,19.36,3.68,s,C,1.69)
-        p.motion.append(('silk_'+str(s),(12,16,9),.56*s))
-        for j in range(3):
-            a.box('ink',s*(4.88+j*1.27),10.8-j*4.37,.42,3.25,5.03,7.44+j*.42,rz=s*18)
-            a.box(M,s*(4.45+j*1.27),10.83-j*4.37,-3.41-j*.21,.51,5.03,.71,rz=s*18)
-        a.box(C,s*6.76,2.43,-3.72,4.61,4.58,1.41,rz=8*s,north='crest')
-        for i in range(3):
-            p.head.box(M,s*(3.71+i),34.65-i*.64,.78,1,4.33,1.39,rz=-s*(33+i*16))
-        p.head.box(M,s*6.39,33.41,1.28,4.53,.44,.52)
-        tassel(p.head,'earring_'+str(s),s*8.31,33.28,1.26,M,.62)
-        p.motion.append(('earring_'+str(s),(6,0,8*s),.4*s))
-    star(p.face,0,29.88,-4.61,'fire',.6)
-    # Gem spinning freely above the palm. The ritual is harmless.
-    palm=p.grip[-1].joint('kit_ember',-HAND,Y,0)
-    palm.box('skin',-HAND-.61,Y+.27,-1.42,4.66,1.68,4.17)
-    for j in range(3):
-        palm.box('skin',-HAND-2.69,Y+1.01,-.62-j,1.41,.97,.92,rz=-34)
-    h=palm.joint('pearl',-HAND,Y+6.46,-.61)
-    h.box('fire',-HAND,Y+6.46,-.61,3.71,3.71,3.38,ry=45,rz=45)
-    h.box(C,-HAND,Y+6.46,-.61,2.89,4.93,3.42,ry=45)
-    h.box(M,-HAND,Y+4.71,-.61,3.6,.48,3.61,ry=45)
-    h.box(M,-HAND,Y+8.84,-.61,1.42,1.42,1.51,rz=45)
-    for s in S:
-        h.box('fire',-HAND+4.08*s,Y+6.48+s,-.63,.67,.67,.67,rz=45)
-        h.box(M,-HAND+3.52*s,Y+6.4,-.4,.48,.47,2.53,ry=34)
-    return p
-
-
 def write(g):
+    # A legacy or summoned Outer with no matching seat keeps its stable
+    # model and animation IDs. The body uses the outer copyist's frame.
+    from sect_class import equipped
     from sect_motion import study
-    for k,name in [(1,'outer')]:
-        for school in HOUSES:
-            p=pupil(k,school) if k<4 else (command,keeper,helper,matriarch)[k-4](school)
-            r=p.rig
-            if school=='ember':
-                study(p,k)
-                r.write(g)
-                skeleton=[j.data for j in r.joints.values()]
-            else:
-                assert skeleton==[j.data for j in r.joints.values()],(name,school)
-                g.save(r.skin.textures['skin'],g.ASSETS/f'textures/entity/folk/{name}_{school}.png')
+    from sect_stride import follow
+    for school in HOUSES:
+        p=equipped(1,school)
+        r=p.rig
+        if school=='ember':
+            r.name=p.role='outer'
+            r.stem='folk/outer'
+            study(p,1)
+            follow(p,1)
+            r.write(g)
+            skeleton=[j.data for j in r.joints.values()]
+        else:
+            assert skeleton==[j.data for j in r.joints.values()],school
+            g.save(r.skin.textures['skin'],g.ASSETS/f'textures/entity/folk/outer_{school}.png')

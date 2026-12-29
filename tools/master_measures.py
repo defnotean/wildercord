@@ -53,11 +53,11 @@ class Measure(NamedTuple):
 # The last five measurements are widths, not scale factors.
 MEASURES={
     'ember':     Measure(16.15,23.94,25.92,3.19,1.63,4.28,4.65,18.98,2.26, .84,-.54,3.03,4.67,5.87,1.86,2.08),
-    'gale':      Measure(18.05,25.81,27.39,2.13,1.16,4.66,5.32,21.52,1.57,1.32,-2.66,2.94,2.64,3.86,1.10,1.75),
-    'stone':     Measure(17.11,24.52,26.67,3.76,1.96,4.61,5.22,20.22,2.74, .57, .33,3.38,5.68,7.18,1.98,2.53),
-    'rime':      Measure(17.69,25.32,27.61,2.29,1.14,4.52,5.21,21.54,1.51, .93,-1.25,2.88,2.87,3.98,1.24,1.67),
-    'thunder':   Measure(15.91,23.24,25.38,2.78,1.44,4.19,5.13,18.48,1.89, .78, .07,2.99,3.88,5.36,1.76,2.05),
-    'verdant':   Measure(16.37,22.74,24.48,2.17,1.34,4.14,4.73,19.31,1.57,1.24,-.89,2.97,2.94,4.19,1.36,1.71),
+    'gale':      Measure(18.05,25.81,27.39,2.13,1.16,4.66,5.32,21.52,1.57,1.69,-3.041,2.94,2.64,3.86,1.10,1.75),
+    'stone':     Measure(17.11,24.52,26.14,3.59,1.96,4.61,5.42,20.03,2.74, .67, .43,3.38,5.68,7.18,2.05,2.81),
+    'rime':      Measure(17.69,25.32,27.61,2.29,1.14,4.52,5.21,21.54,1.51,1.27,-1.04,2.88,2.87,3.98,1.24,1.67),
+    'thunder':   Measure(15.91,23.24,25.38,2.78,1.44,4.19,5.13,18.48,1.89,1.171, .48,2.99,3.88,5.36,1.76,2.05),
+    'verdant':   Measure(16.37,22.74,24.48,2.17,1.34,4.14,4.73,19.31,1.57,1.24,-.304,2.97,2.94,4.19,1.36,1.71),
     'hollow':    Measure(17.92,25.82,27.64,1.91,1.09,4.51,5.67,21.67,1.33,1.27,-1.46,2.51,2.54,3.41,1.19,1.64),
     'starlit':   Measure(16.23,22.93,24.63,1.97,1.14,4.37,5.31,19.54,1.44,1.16,-.84,2.66,2.64,3.54,1.13,1.61),
     'hourglass': Measure(13.92,22.16,24.75,3.03,1.51,4.11,4.85,16.86,2.11, .61,-.33,3.38,4.55,5.46,1.69,2.05),
@@ -115,7 +115,7 @@ def chart(p,id,mat,rows):
     return id
 
 
-def hand(p,b,s,glove='skin',tip=None,nails=False,curve=.33):
+def hand(p,b,s,glove='skin',tip=None,nails=False,curve=.33,fan=0):
     """Open fingers hanging in a shallow cascade. When the guard rises,
     four separate digits curl around the shaft, with an opposing thumb."""
     g=p.hand/1.68
@@ -128,23 +128,43 @@ def hand(p,b,s,glove='skin',tip=None,nails=False,curve=.33):
         drop=-1.21
         k=.46+(length-.85)*.41
         z=-.31*g+.17*j*g
-        strip(b,t,(x,drop,z),(x+.08*s,drop-k,z-.14),.369*g,.479*g,end=(.326*g,.384*g))
-        strip(b,t,(x+.08*s,drop-k,z-.14),(x-.188*s,drop-length+.07,z-.14-curve),.316*g,.37*g,
-              end=(.291*g,.31*g))
+        if fan:
+            root=(x,drop,z*.311)
+            spread=x+fan*(j-1.5)*.377*s
+            joint=((spread+x)*.5,drop-k,z*.327-.073)
+            pad=(spread,drop-length+.12+curve*.26,z*.261-.139-curve*.61)
+            nail=(spread-.14*s,drop-length+.103+curve*.538,z*.18-.146-curve)
+            strip(b,t,root,joint,.353*g,.509*g,end=(.333*g,.432*g))
+            strip(b,t,joint,pad,.319*g,.391*g,end=(.291*g,.319*g))
+            strip(b,t,pad,nail,.309*g,.326*g,end=(.259*g,.314*g))
+        else:
+            strip(b,t,(x,drop,z),(x+.08*s,drop-k,z-.14),.369*g,.479*g,end=(.326*g,.384*g))
+            strip(b,t,(x+.08*s,drop-k,z-.14),(x-.188*s,drop-length+.07,z-.14-curve),.316*g,.37*g,
+                  end=(.291*g,.31*g))
         if nails:b.box('nail',x-.137*s,drop-length+.16,z-.29-curve,.24*g,.26,.13)
     strip(b,glove,(-.48*s*g,-.65,-.24*g),(-1.094*s*g,-1.03,-.41*g),.56*g,.59*g)
     strip(b,t,(-1.094*s*g,-1.03,-.41*g),(-1.195*s*g,-1.76,-.51*g),.44*g,.51*g,end=(.37*g,.41*g))
     p.relaxed.update(id(q) for q in b.boxes[base:])
     base=len(b.boxes)
-    thick=max(.71,g)
-    bevel(b,glove,0,-.383,0,1.67*thick,1.26,1.79*thick)
-    bevel(b,glove,s*.69*thick,-1,0,.62*thick,1.36,1.67*thick)
+    # The leather core in master_forge has a radius of .96 or 1.11,
+    # even for a very slim hand. Wrap around the real handle rather
+    # than uniformly shrinking the hand into it with the wrist.
+    r=1.11 if p.school in ('stone','iron','tide','dawn') else .968
+    span=1.241+g*.758
+    knuckle=.368+g*.151
+    bevel(b,glove,.236*s,-1+r,.0,1.73,.614+g*.17,span)
+    strip(b,glove,(s*.811,-1+r,0),(s*(r+.153),-.686,0),.726,span)
     for j in range(4):
-        z=(j-1.5)*.416*thick
-        strip(b,glove,(s*.73*thick,-.83,z),(s*.63*thick,-1.64,z),.34*thick,.398*thick)
-        strip(b,t,(s*.63*thick,-1.64,z),(-s*.49*thick,-1.56,z),.34,.381*thick)
-    strip(b,glove,(-s*.61*thick,-.65,-.7*thick),(-s*.81*thick,-1.36,-.69*thick),.49,.51*thick)
-    strip(b,t,(-s*.81*thick,-1.36,-.69*thick),(-s*.52*thick,-1.63,.11*thick),.45,.49*thick)
+        z=(j-1.5)*span*.243
+        width=span*.235
+        x=r+.116+.036*(j%2)
+        heel=1+r+.041
+        strip(b,glove,(s*x,-.759,z),(s*.914,-1-r*.759,z),knuckle,width)
+        strip(b,t,(s*.914,-1-r*.759,z),(s*.17,-heel,z),knuckle,width)
+        strip(b,t,(s*.17,-heel,z),(-s*.661,-heel+.151,z),knuckle-.025,width)
+        strip(b,t,(-s*.661,-heel+.151,z),(-s*x,-1.254,z),knuckle-.063,width)
+    strip(b,glove,(-s*.439,-.019,-.29*span),(-s*1.038,-.391,-.409*span),.746,.649)
+    strip(b,t,(-s*1.038,-.391,-.409*span),(-s*(r+.258),-1.293,-.041*span),.634,.613)
     p.holding.update(id(q) for q in b.boxes[base:])
 
 
@@ -180,6 +200,31 @@ def sheath(p,base,metal,wrap):
 def carve(p):
     if p.school=='ember':
         from master_cinder import robe
+        prepare(p)
+        robe(p)
+        return True
+    if p.school=='gale':
+        from master_gale import robe
+        prepare(p)
+        robe(p)
+        return True
+    if p.school=='stone':
+        from master_stone import robe
+        prepare(p)
+        robe(p)
+        return True
+    if p.school=='rime':
+        from master_rime import robe
+        prepare(p)
+        robe(p)
+        return True
+    if p.school=='thunder':
+        from master_thunder import robe
+        prepare(p)
+        robe(p)
+        return True
+    if p.school=='verdant':
+        from master_verdant import robe
         prepare(p)
         robe(p)
         return True
