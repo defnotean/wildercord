@@ -45,9 +45,17 @@ def robes(name,school,skin,hair,coat,shirt,trousers,**kwargs):
             dyes[C]='511926 822338 b33535 df5540 ff9256'
             dyes[F]='622128 a44127 d4753c f1a54b ffc87c'
             dyes[M]='753432 b65b31 e59e4b ffda7b fff0ad'
-            if hair==K:dyes['locks']='100f19 281822 3e232a 593138 74423b'
+            if hair==K:dyes['locks']='10101a 211b25 312530 483841 71514e'
             if hair=='cloud':dyes['locks']='686178 9f96a4 cdc4c5 e4dede fff2e9'
-            if name=='herbalist':dyes['locks']='172422 233a34 405c4c 57715e 7c9583'
+            if name=='herbalist':dyes['locks']='192724 30413d 536659 76887a b4c19b'
+            if name=='orchard':dyes['locks']='5f2821 a84221 d47038 f69b57 ffc386'
+            if name=='reader':dyes['skin']=SKINS[0]
+            if name=='copyist':dyes['skin']=SKINS[6]
+            if name=='sprinter':dyes['skin']='361723 69362c 915138 b67347 e39765'
+            if name=='instructor':dyes['skin']=SKINS[0]
+            if name=='wanderer':dyes['skin']='3b1c25 67332d 90533a ba754f dba675'
+            if name=='elder':dyes['skin']=SKINS[3]
+            if name=='sweeper':dyes['skin']=SKINS[0]
             if name=='sweeper':dyes['iron']='2b2028 403033 614844 85665a b1907a'
     p=Person(name,skin,'locks',coat,shirt,trousers,dyes=dyes,**kwargs)
     rows=[int(row,16) for row in mark.split()]
@@ -74,7 +82,7 @@ def tassel(h,name,x,y,z,hue=C,size=1):
     return r
 
 
-def sash(p,coat,lapel,lining,*,length=8,proud=False):
+def sash(p,coat,lapel,lining,*,length=8,proud=False,cut=None):
     # Overlapping lapels, angled hem, crest and a belt with braided ties.
     b=p.body
     t=p.trim
@@ -92,6 +100,14 @@ def sash(p,coat,lapel,lining,*,length=8,proud=False):
     ribbon(b,'tie',4.06,13.94,1,1,lapel,1.44 if proud else .83)
     tassel(b,'knot',2.39,13.22,-4.16,lapel,1.27 if proud else .91)
     p.motion.extend((('tie',(9,10,8),.11),('knot',(6,0,8),.6)))
+    # Short jackets end at the hip. Let the leg, rather than the
+    # hanging robe, carry the gathered folds of these garments.
+    if cut in (0,3,4,5,9,10,12):
+        for s in S:
+            p.legs[s].box(coat,s*2.48,13-length*.52,-.08,5.03,length,6.59,rz=8*s)
+            p.legs[s].box(lining,s*2.49,13-length,-.11,5.24,.42,6.73,rz=8*s)
+        b.box(coat,0,19.14,2.82*p.width,7.31,7.34,.52,south='crest')
+        return
     for s in S:
         a=p.skirt
         for i in range(3):

@@ -38,7 +38,7 @@ class FamiliarPosturesTest {
             }
             assertEquals(1,found,prop);
         }
-        assertEquals(10,roles.size());
+        assertEquals(14,roles.size());
     }
     @Test void carryingBooksDoesNotInterruptAPracticeOrVisit(){
         for(var who:SectCast.ROLL)for(var duty:new SectDuty[]{SectDuty.DRILL,SectDuty.BOW,SectDuty.SLEEP,

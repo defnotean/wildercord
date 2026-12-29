@@ -74,7 +74,13 @@ public final class SectPortraitTest extends BuildingGallery {
     }
 
     private void face(String id,double x,double z){
-        view(id,x+.91,1.46,z+3.76,x,1.06,z);
+        // Give tall hats and the working side of the pole room in frame.
+        boolean cut=id.endsWith("_work");
+        double bearing=id.startsWith("runner") || id.startsWith("instructor") || id.startsWith("intermediate")
+                || id.startsWith("inner") || id.startsWith("elder") ? -.57 : .55;
+        double step=cut ? 4.21 : 3.47;
+        if(id.startsWith("elder") || id.startsWith("archivist") || id.startsWith("sweeper"))step+=.26;
+        view(id,x+bearing,1.13,z+step,x,1.075,z);
     }
 
     private SectMember resident(String school,SectRole role,int x,int z,int seat){

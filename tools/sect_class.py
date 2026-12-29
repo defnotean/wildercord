@@ -48,8 +48,8 @@ def braid(p,s,x,y,z,n):
     x0=x
     for i in range(n):
         u=(i+1)/n
-        x=x0+s*u*2.66
-        w=2.58-u*.85
+        x=x0+s*(u*(5.69 if n==8 else 6.31 if n==7 else 2.66)+min(u*5,1)*(.95 if n>=7 else 0))
+        w=2.58-u*.85+(.36 if n>=7 else 0)
         b.box('locks',x,y,z,w,2.87,w,rz=s*(25 if i%2==0 else -18))
         b.box('locks',x+.48*s*(-1)**i,y-.55,z-.87,w*.76,1.49,1.31,rz=-s*34)
         y-=2.02
@@ -97,7 +97,7 @@ def locks(p,i):
         for s in S:
             for j in range(4):
                 p.face.box('copper',s*(1.57+j*.54),26.57-j%2*.29,-4.39,.25,.23,.23)
-        braid(p,1,4.81,28.44,-.4,7)
+        braid(p,1,4.81,28.44,-1.83,7)
     if i==3:
         for s in S:
             for j in range(3):
@@ -208,7 +208,7 @@ def clothes(p,i,coat):
             p.legs[s].box(['coal',U,F][2 if i==4 else 1 if i==10 else 0],s*2.25,8.35,0,4.52,5.47,5)
     if i in (0,1,3,5,7,9,10,11):
         a.box(coat,2.91,19.58,-3.24,3.65,3.88,.51,north='crest')
-        if i!=11:
+        if i not in (0,3,4,5,9,10,11):
             p.skirt.box(C,-.88,9.51,-4.67,2.86,5.87,.6,rz=-8,north='crest')
     if i in (0,8,10):
         x=4.54
@@ -238,7 +238,8 @@ def clothes(p,i,coat):
         p.arms[1].box('skin',HAND,20.13,0,4.29,5.39,4.62)
         for j in range(7):
             x=j-3
-            a.box('belt',x*1.19,19.13+x*x*.39,-5.12,1.74,1.61,1.9,rz=21*x)
+            a.box('belt',x*1.71,19.16+x*x*.42,-5.29,2,2.06,1.98,rz=21*x)
+            a.box('hide',x*1.71+.35,19.58+x*x*.42,-6.26,.57,.36,.21,rz=21*x)
     if i==6:
         p.cloak(U,'paper',16)
         for j in range(8):
@@ -314,7 +315,9 @@ def dressed(i,school):
             smile=mouth,face=i,bald=i==4)
     locks(p,i)
     lapel=F if i in (1,3,5,10) else 'ink' if grade>=2 else C
-    sash(p,coat,lapel,M if i in (3,7,11,13,15) else U if i in (2,6,8) else 'paper',length=hem,proud=grade>1)
+    sash(p,coat,lapel,M if i in (3,7,11,13,15) else U if i in (2,6,8) else 'paper',
+         length={0:2.91,3:3.7,4:1.89,5:1.38,9:2.84,10:1.55,12:3.71}.get(i,hem),
+         proud=grade>1,cut=i)
     clothes(p,i,coat)
     p.bend_knees()
     sword(p,grade)

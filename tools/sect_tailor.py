@@ -84,7 +84,7 @@ def collar(p,i):
             a.box(F,1.47,9.24,-5.05,.63,1.52,.49)
     if i in (0,1,3,4,7,9,10,11,12,13,14,15,16,17,18):
         hue=(U if i in (0,4,7,18) else 'belt' if i==14 else C)
-        length={0:5,1:6.4,3:6,4:6.1,7:10,9:5,10:5,11:9,12:7,13:10.6,14:7,15:8.8,16:7,17:11.6,18:9.3}[i]
+        length={0:4.2,1:6.4,3:6.86,4:4.6,7:10,9:3.7,10:4.1,11:9,12:6.3,13:10.6,14:7,15:8.8,16:7,17:11.6,18:9.3}[i]
         x=-2.47 if i in (3,7,11,13,17) else -1.17
         width=5.42 if length>7 else 4.18
         a=p.skirt
@@ -209,8 +209,8 @@ def head(p,i):
         for s in S:
             strand=p.rig.joints['braid_'+('east' if s>0 else 'west')]
             for j in range(4):
-                strand.box(k,s*(7.23+j*.4),12.31-j*1.51,1.89,1.78-j*.32,2.19,1.42,rz=-s*18)
-            strand.box(C,s*7.13,13.62,1.48,2.4,1.36,2.27,rz=-s*15)
+                strand.box(k,s*(11.1+j*.48),12.31-j*1.51,1.64,1.78-j*.32,2.19,1.42,rz=-s*18)
+            strand.box(C,s*11.18,13.62,1.49,2.4,1.36,2.27,rz=-s*15)
         h.box(k,-1.16,30.28,-4.57,2.11,4.78,2.17,rz=-34)
     if i==9:
         for j in range(4):
@@ -256,10 +256,10 @@ def garments(p,i):
                 for j in range(3):
                     a.box(M,x+s*(.1+.86*j),22.2+j*.19,-3.34,4.76-.77*j,.79,.88,rz=s*(15+j*13))
         if i in (1,3,7,11,12,13,15,17,18):
-            width={1:5.31,3:5.36,7:6.29,11:5.33,12:6.05,13:7.52,15:6.72,17:8.15,18:5.8}[i]
+            width={1:5.31,3:5.36,7:8.4,11:6.71,12:6.05,13:9.74,15:6.72,17:10.3,18:7.23}[i]
             hue=U if i in (1,7,18) else C
             if i==15:hue='ink'
-            hem={1:6.86,3:7,7:11.04,11:10.01,12:7.12,13:11.44,15:8.74,17:12.28,18:10.81}[i]
+            hem={1:6.86,3:6.89,7:11.96,11:10.01,12:6.32,13:11.94,15:8.74,17:12.13,18:10.81}[i]
             for j in range(3):
                 u=j/2
                 at=3.95+u*(width-3.95)
@@ -268,6 +268,30 @@ def garments(p,i):
                             rz=s*14,north='stole' if j==2 else hue)
                 p.skirt.box('paper' if hue==U else M,s*(at+1.39+u*.68),yy,-3.89-u*.88,
                             .46,hem*.4,.46,rz=s*13)
+        if i in (0,3,4,5,9,10,12):
+            # The loose panels move with each knee even when feet cross.
+            hue=F if i==4 else U if i==10 else 'ink'
+            leg=p.legs[s]
+            breadth={0:5.78,3:4.92,4:6.33,5:5.79,9:4.89,10:6.21,12:5.03}[i]
+            leg.box(hue,s*(breadth/2+.08),8.07,-.34,breadth,5.31,6.31,rz=s*7)
+            leg.box(hue,s*(breadth/2+.24),6.38,-.63,breadth,1.98,6.16,rz=s*5)
+            for j in range(3):
+                leg.box(hue,s*(1.16+j*(breadth-1.6)*.5),8.42,-3.63,1.45,4.71,.68,rz=s*(3+4*j))
+            leg.box('belt' if i!=10 else 'paper',s*2.57,5.62,-.41,4.9,.87,5.39,rz=-s*4)
+            if i in (0,4,5,10):
+                leg.box('ink' if i!=10 else 'hide',s*2.61,5.43,-3.27,4.68,.46,.45,rz=-s*4)
+        if i in (7,13,17,18):
+            # The leading folds lie over the toes, high at the back heel.
+            hue=U if i in (7,18) else C
+            for j in range(4):
+                x=1.29+j*1.67
+                p.skirt.box(hue,s*x,3.45,-3.26+j*.11,2.13,4.91,3.15,
+                            rz=s*(5+j*3))
+                p.skirt.box(M if i!=7 else C,s*x,1.41,-4.89+j*.11,2.04,.47,.36,rz=s*4)
+            if i==17:
+                p.cape.box('ink',s*8.61,12.74,4.35,6.83,21.53,2.27,rz=s*17)
+                p.cape.box('ink',s*11.06,7.71,3.64,6.28,12.39,1.97,rz=s*21,north='phoenix')
+                p.cape.box(M,s*13.78,7.04,2.49,.68,12.81,.48,rz=s*22)
         if i==4:
             for j in range(3):
                 a.box('belt',x-1.73*s+j*1.32,21.6+1.22*(2-j),-3.61,1.91,1.89,1.68,rz=18*j)
@@ -303,6 +327,20 @@ def fit(p,i):
 
 def belongings(p,i):
     from sect_tools import kit,roll
+    if i in (0,3,5,9):
+        # A plain wooden practice blade, with its own wrap and worn bevel.
+        # Only used between exercises. Practice always uses ranked steel.
+        a=kit(p,'waster')
+        n={0:11.97,3:12.36,5:16.41,9:11.5}[i]
+        a.box('belt',X,Y-.1,-.26,1.32,6.75,1.34)
+        a.box(M,X,Y-3.18,-.26,1.49,.73,1.62)
+        a.box('wood',X,Y+2.31,-.29,3.74,.98,1.8)
+        a.box('brass',X,Y+2.78,-.27,3.99,.41,1.96)
+        a.box('wood',X,Y+3+n/2,-.29,1.87,n,1.28)
+        a.box('hide',X+.75,Y+3+n/2,-.93,.43,n,.32)
+        a.box('wood',X-.17,Y+3.29+n,-.28,1.39,1.13,1.23,rz=31)
+        if i==5:
+            for j in range(4):a.box(C,X,Y-1.82+j,-.26,1.4,.49,1.47,rz=14)
     if i==1:
         # A sealed roll over the crook of the copyist's arm.
         a=kit(p,'roll')
@@ -347,27 +385,35 @@ def belongings(p,i):
 
 def carry(d):
     i=d.i
-    if i not in (1,2,4,6,7,8,10,11,18,19):return
+    if i not in (*range(12),18,19):return
     a=d.work(5.9+d.phase*1.18,'at_ease')
     right,left,head,body={
-        1:(hold(36,54,-10,reach=33,out=4),hold(32,58,65,reach=48,out=2),
-           (-4,4,1),(-1,-13,1)),
-        2:(hold(32,39,1,reach=37,out=1),hold(29,39,3,reach=33,out=2),
-           (-5,6,-4),(-6,-9,3)),
+        0:(hold(9,16,-141,out=14,roll=-25),hold(-21,69,48,reach=39,out=24,swing=31),
+           (-1,6,-2),(-1,-8,1)),
+        1:(hold(32,59,-4,reach=49,out=4),hold(32,58,65,reach=48,out=2),
+           (-3,-6,1),(-1,12,1)),
+        2:(hold(22,39,1,reach=58,out=0),hold(23,39,3,reach=42,out=2),
+           (-3,-6,-4),(-2,18,1)),
+        3:(hold(3,15,-139,out=18,roll=-27),hold(-4,26,0,reach=7,out=13),
+           (2,-6,3),(2,15,-2)),
         4:(hold(4,8,11,reach=-12,out=15),hold(-4,21,14,reach=-1,out=9),
            (6,-10,0),(4,17,1)),
+        5:(hold(69,81,71,reach=-9,out=22,roll=18),hold(-9,27,11,reach=-7,out=18),
+           (3,4,-3),(4,-18,1)),
         6:(hold(-2,13,3,out=9),hold(6,15,5,out=7),
            (-8,6,-6),(-12,-7,3)),
-        7:(hold(29,58,71,reach=48,out=2),hold(37,68,-12,reach=27,out=7,roll=-15),
+        7:(hold(19,43,71,reach=54,out=2),hold(16,44,-9,reach=31,out=7,roll=-9),
            (3,-8,1),(4,16,0)),
         8:(hold(35,42,3,reach=38,out=0),hold(43,48,67,reach=31,out=2),
            (-9,7,-2),(-5,7,0)),
-        10:(hold(22,63,2,reach=-13,out=23,roll=8),hold(-4,35,72,reach=18,out=16),
+        9:(hold(7,19,-142,out=17,roll=-23),hold(-4,12,4,reach=-6,out=14),
+           (-2,12,6),(0,-11,-3)),
+        10:(hold(18,81,2,reach=17,out=21,roll=7),hold(-4,35,72,reach=18,out=16),
             (1,-12,3),(1,21,-4)),
-        11:(hold(36,64,-12,reach=31,out=1,roll=-14),hold(33,73,68,reach=42,out=2),
-            (1,11,-5),(2,-21,2)),
-        18:(hold(20,59,6,reach=21,out=12,roll=8),hold(19,111,12,reach=-2,out=25,roll=49),
-            (4,7,2),(0,-19,2)),
+        11:(hold(32,66,-7,reach=47,out=1,roll=-8),hold(26,64,68,reach=49,out=2),
+            (1,-7,-5),(1,9,2)),
+        18:(hold(19,54,4,reach=13,out=14,roll=5),hold(44,107,2,reach=-5,out=46,roll=-52),
+            (3,-6,1),(0,17,2)),
         19:(hold(72,67,83,out=28,reach=-3),hold(13,48,0,out=13,roll=-5),
             (-6,9,3),(-2,-11,1))
     }[i]
@@ -375,6 +421,7 @@ def carry(d):
     d.keep(a,-1,left)
     a.sway('body',(1.33,2.3,1.6),.15,body)
     a.sway('head',(3,6,2),.21,head)
-    a.rot('leg_right',{0:(2+i%4,5+i%5,4+i%4)})
-    a.rot('leg_left',{0:(-4-i%3,-7,-6-i%5)})
+    stance={0:16,3:12,4:11,5:13,9:10,10:14}.get(i,5)
+    a.rot('leg_right',{0:(2+i%4,5+i%5,stance+i%4)})
+    a.rot('leg_left',{0:(-4-i%3,-7,-stance-i%3)})
     d.soften(a)
