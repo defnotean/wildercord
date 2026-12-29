@@ -102,6 +102,8 @@ public final class PastureTest extends BuildingGallery {
             level.setBlock(new BlockPos(x,172,z),Blocks.SPRUCE_SLAB.defaultBlockState(),2);
             if((x== -9 || x== -3) && (z==2 || z==6))for(int y=169;y<=171;y++)
                 level.setBlock(new BlockPos(x,y,z),Blocks.STRIPPED_OAK_LOG.defaultBlockState(),2);
+            if((z==6 || x== -9 || x== -3) && z!=2 && (x!= -3 && x!= -9 || z!=6))
+                for(int y=169;y<=171;y++)level.setBlock(new BlockPos(x,y,z),Blocks.GLASS_PANE.defaultBlockState(),2);
             if(z==2)for(int y=169;y<=171;y++)level.setBlock(new BlockPos(x,y,z),Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
         }
         for(int x=-8;x<=-4;x++)level.setBlock(new BlockPos(x,169,3),Blocks.BOOKSHELF.defaultBlockState(),2);

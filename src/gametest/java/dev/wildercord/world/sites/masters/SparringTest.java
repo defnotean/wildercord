@@ -55,7 +55,7 @@ public class SparringTest extends BuildingGallery {
             var a=club[i];
             var b=club[i+1];
             check(a.matchStart()==b.matchStart(),"one-sided exchange");
-            check((a.matchCode()&0x7fffff)==(b.matchCode()&0x7fffff),"inconsistent exchange");
+            check((a.matchCode()&~(3<<23))==(b.matchCode()&~(3<<23)),"inconsistent exchange");
             check(a.sparring().rounds()==b.sparring().rounds(),"unequal scorecards");
             check(a.sparring().wins()+b.sparring().wins()==a.sparring().rounds(),"missing winner");
             check(a.sparring().contacts()==b.sparring().contacts(),"one-sided collision");
@@ -100,19 +100,21 @@ public class SparringTest extends BuildingGallery {
             for(int j=0;j<280;j++){
                 long tick=next();
                 int t=(int)(tick-start);
-                if(t>pass.duration())break;
+                var current=world.getServer().computeOnServer(s->club[0].sparring().observed(club[0]));
+                if(current==null)break;
                 server(()->{
                     pairs();
                     check(club[0].matchStart()==start,"lost bout on tick "+t);
                     steps.add(club[0].blockPosition());
-                    var motion=pass.sample(t);
+                    var motion=current.sample(t);
                     for(int i=0;i<2;i++){
                         var actor=club[i];
                         boolean lead=actor.seat()==pass.leader();
                         var at=SectSparring.world(actor.matchMark(),actor.matchCode(),motion.x(lead),0,motion.z(lead));
                         check(actor.distanceToSqr(at)<.06,"off step "+t+" "+actor.position()+" "+at);
                     }
-                    var key=pass.cue(t);
+                    var key=current.cue(t);
+                    if(key!=null && key.cue()==FencingPass.Cue.CROSS)check(current.answered(),"no read "+t);
                     if(key!=null && key.cue()==FencingPass.Cue.CROSS)crosses++;
                     observer().connection.send(new ClientboundSetTimePacket(tick,java.util.Map.of()));
                 });
@@ -130,13 +132,13 @@ public class SparringTest extends BuildingGallery {
         }finally{server(()->level.getServer().tickRateManager().setFrozen(false));}
         check(crosses>=2 && steps.size()>=3,"no exchange "+crosses+" "+steps);
         view("turn",30.91,3.78,8.37,27,3.14,5.5);
-        for(int i=0;i<660 && world.getServer().computeOnServer(s->least())<wanted+1;i+=18)client.waitTicks(18);
+        for(int i=0;i<940 && world.getServer().computeOnServer(s->least())<wanted+1;i+=18)client.waitTicks(18);
         server(()->{
             pairs();
             log("rounds");
             check(least()>=wanted+1,"failed to reset");
         });
-        for(int i=0;i<260 && world.getServer().computeOnServer(s->club[0].matchStart())==0;i+=6)client.waitTicks(6);
+        for(int i=0;i<350 && world.getServer().computeOnServer(s->club[0].matchStart())==0;i+=6)client.waitTicks(6);
         server(()->{
             check(club[0].matchStart()>0,"no third pass");
             club[1].speak(observer(),true,false);

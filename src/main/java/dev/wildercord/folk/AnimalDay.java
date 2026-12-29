@@ -195,7 +195,12 @@ public final class AnimalDay extends Goal {
     @Override public boolean canUse(){
         if(!(self.level() instanceof ServerLevel l))return false;
         long now=l.getGameTime();
-        if(now<assess)return false;
+        if(now<assess){
+            // A sleepy pet should notice its owner's hearth before the
+            // optional random stroll moves it away. Once, on first wake.
+            if(self.tickCount>3 || !(self instanceof TamableAnimal t) || !t.isTame()
+                    || Everyday.ground(self).energy()>=23)return false;
+        }
         assess=now+59+floorMod(31*self.getId()+self.tickCount,87);
         if(busy(self) || self instanceof TamableAnimal t && t.isInSittingPose()
                 || self instanceof Cat c && c.isLying() || self instanceof AbstractHorse h && h.isEating())return false;

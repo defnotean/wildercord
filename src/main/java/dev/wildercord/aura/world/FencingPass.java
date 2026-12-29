@@ -35,9 +35,13 @@ public final class FencingPass {
     private final GuardPose a,b;
     private int last;
     private final int line;
+    private final boolean live;
+    private final ExchangeRead.Turn response;
+    public int turn(){return response.ordinal();}
+    public boolean answered(){return live && turn()!=0;}
 
-    /** Encode once when the bell admits the two partners. Keep time
-     * and outcome stable even if a pupil improves part way through. */
+    /** The recital score is fixed. On the school's actual practice
+     * marks the first live bind can replace its continuation once. */
     public static int deal(int school,int round,int home,int first,int pa,int pb){
         var method=FencingSchool.of(school);
         int salt=SectFriends.mix((long)home*31+first*167L+round*73L);
@@ -68,8 +72,11 @@ public final class FencingPass {
         a=school.rest(leadSeat);
         b=defence.rest(replySeat);
         beats=new ArrayList<>();
+        live=(code&ExchangeRead.OPEN)!=0;
+        response=live?ExchangeRead.turn(code):ExchangeRead.Turn.UNDECIDED;
         measure(code>>21&3);
-        switch(style){
+        if(answered())answer();
+        if(!answered() || (code&ExchangeRead.EARLY)==0)switch(style){
             case 0 -> forge();
             case 1 -> passing();
             case 2 -> shoulder();
@@ -83,7 +90,8 @@ public final class FencingPass {
             case 10 -> spiral();
             default -> descend();
         }
-        decide();
+        if(answered())settle();
+        else decide();
     }
 
     public int style(){return style;}
@@ -137,7 +145,9 @@ public final class FencingPass {
     }
 
     private GuardPose firstGuard(){
-        if(defence==school)return PARRY;
+        if(defence==school && !live)return PARRY;
+        if(live && defence.answer==DUCK)return CROUCH.lead(-3,2,-7,-17,29,-31);
+        if(live && defence.answer==SLIP)return SLIP.body(7,24,-16,-3,4,1).lead(-3,1,-7,21,42,-12);
         // A slip is a clean evasion. For a bind the sword must stay
         // in front as the head leaves the line, or it cannot reach.
         if(defence.answer==SLIP)return switch(defence){
@@ -175,7 +185,8 @@ public final class FencingPass {
                 step(5,s(school.prepare,-1,28),s(b,0,29));
             }
         }
-        cross(6,s(school.blow,3*line,23),s(firstGuard(),2*line,25),9,23,-1);
+        float y=!live?23:school.blow==DROP?27:school.blow==LUNGE?18:school.blow==RISE?20:23;
+        cross(6,s(school.blow,3*line,23),s(firstGuard(),2*line,25),live?line*8:9,y,-1);
         hold(2);
         lock(5,s(SWING,1,22),s(BRACE,0,25),6,28,-2);
     }
@@ -304,6 +315,92 @@ public final class FencingPass {
         lock(7,s(DROP,1,21),s(KNEEL,-1,22),6,15,0);
         step(7,s(DOWN,-4,19),s(LEFT,2,23));
         cross(5,s(COVER,-3,23),s(SWING,1,22),-11,23,1);
+    }
+
+    /** Frame zero for every continuation is SWING / BRACE. The seven
+     * ticks of the catch and its slide remain identical over a re-read. */
+    private void answer(){
+        switch(response){
+            case PRESS->{
+                lock(5,s(DROP,4,20),s(BRACE,2,23),10,17,-4);
+                lock(4,s(DOWN,6,19),s(DEFLECT,-3,26),12,12,-1);
+                step(5,s(COIL,7,21),s(OPEN,-2,32));
+                attack(5,s(LUNGE,5,18),s(SLIP,-12,27),Cue.MISS);
+                step(7,s(PAST,9,25),s(LEFT,-10,26));
+            }
+            case COUNTER->{
+                lock(5,s(FOLLOW,-3,20),s(PARRY,5,21),-8,19,1);
+                step(5,s(OPEN,-7,27),s(COIL,4,20));
+                cross(4,s(COVER,-7,28),s(LUNGE,3,19),-6,19,3);
+                hold(3);
+                step(6,s(LEFT,-10,30),s(READY,1,24));
+            }
+            case RISE->{
+                lock(6,s(DROP,1,20),s(KNEEL,2,23),-5,14,-2);
+                step(6,s(HIGH,4,24),s(SEATED,-3,29));
+                cross(5,s(DROP,1,22),s(KNEEL,2,24),5,21,-5);
+                hold(3);
+                lock(7,s(SWING,0,24),s(COVER,0,21),9,24,1);
+                lock(5,s(OPEN,0,25),s(RISE,1,20),7,30,3);
+                step(7,s(STAGGER,5,32),s(COIL,-2,20));
+            }
+            case LET_PASS->{
+                step(5,s(WIDE,5,20),s(SLIP,8,21));
+                attack(5,s(FOLLOW,10,11),s(DUCK,12,13),Cue.MISS);
+                step(6,s(DOWN,13,8),s(CROUCH,14,12));
+                step(5,s(OPEN,11,16),s(LEFT,11,17));
+                cross(5,s(ROOF,5,21),s(RISE,6,20),-3,27,1);
+                hold(2);
+                step(6,s(COVER,4,24),s(READY,3,23));
+            }
+            case FALSE_RETURN->{
+                step(7,s(DRAW,-3,23),s(OPEN,1,30));
+                step(4,s(HIGH,-1,22),s(COIL,3,28));
+                hold(4);
+                step(4,s(SWING,0,20),s(SLIP,11,23));
+                attack(5,s(DOWN,1,17),s(LEFT,14,22),Cue.MISS);
+                cross(5,s(COVER,-3,23),s(SWING,7,20),-8,21,1);
+                hold(3);
+                step(6,s(READY,-3,25),s(PAST,7,22));
+            }
+            case WRIST->{
+                lock(5,s(ROOF,-2,17),s(ROOF,1,17),-2,32,1);
+                step(4,s(COVER.free(-1,-1,-8),0,12),s(LEFT,2,14));
+                attack(3,s(CHECK,1,9),s(OPEN,1,10),Cue.CHECK);
+                step(6,s(COIL,2,16),s(STAGGER,-2,21));
+                step(6,s(READY,3,23),s(BRACE,-3,26));
+            }
+            case RESET->{
+                lock(6,s(PARRY,-3,24),s(COVER,3,22),-7,21,0);
+                step(9,s(BREATHE.lead(3,-3,-4,29,8,25),-5,30),s(READY,5,32));
+                hold(8);
+            }
+            default->throw new IllegalStateException();
+        }
+    }
+    private void settle(){
+        // A short guard break, a closing point or an arrest at the wrist.
+        // Both blades stay on their own side after the surrender.
+        boolean point=response==ExchangeRead.Turn.FALSE_RETURN || response==ExchangeRead.Turn.LET_PASS;
+        boolean low=response==ExchangeRead.Turn.RISE || response==ExchangeRead.Turn.COUNTER;
+        var ready=point?COIL:low?DRAW:HIGH;
+        step(7,s(leadWins?ready:COVER,1,26),s(leadWins?COVER:ready,2,26));
+        var attack=point?LUNGE:low?RISE:DROP;
+        var brace=point?DEFLECT:low?PARRY:ROOF;
+        cross(point?4:6,s(leadWins?attack:brace,1,22),s(leadWins?brace:attack,1,22),
+            point?7:low?-7:3,point?16:low?22:27,leadWins?-2:2);
+        hold(low?2:3);
+        if(!point)lock(6,s(leadWins?RISE:OPEN,2,20),s(leadWins?OPEN:RISE,1,21),
+            line*-3,30,leadWins?-4:4);
+        var press=point?COIL.body(-18,23,-2,-2,4,0).lead(-1,-1,-7,18,12,28):
+            READY.body(-9,17,1,-1,4,0).lead(0,-3,-6,23,10,14);
+        var give=point?SLIP:response==ExchangeRead.Turn.RESET?BREATHE:STAGGER;
+        attack(6,s(leadWins?press:give,6,leadWins?20:32),s(leadWins?give:press,5,leadWins?32:20),Cue.YIELD);
+        var hand=BREATHE.free(2,3,-5);
+        step(8,s(leadWins?a:hand,4,leadWins?24:32),s(leadWins?hand:b,-3,leadWins?32:24));
+        hold(response==ExchangeRead.Turn.RESET?12:5);
+        step(8,s(leadWins?SALUTE:BREATHE,2,25),s(leadWins?BREATHE:SALUTE,1,25));
+        key(10,s(SALUTE,0,24),s(SALUTE,0,24),Cue.RETURN,null);
     }
 
     private void decide(){

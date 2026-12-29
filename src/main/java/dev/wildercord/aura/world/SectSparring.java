@@ -1,5 +1,10 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,11 +21,14 @@ public final class SectSparring {
     private static final int FIRST=12,LAST=15;
     private SectMember peer;
     private FencingPass pass;
-    private long stepped=Long.MIN_VALUE;
+    private long stepped=Long.MIN_VALUE,replyAt;
+    private SectMember talkTo;
+    private String answer;
     private int rounds,wins;
     private long lastCredit=Long.MIN_VALUE,next;
     private int contacts;
-    private int lastWinner=-1;
+    private int lastWinner=-1,lastTurn;
+    public int lastTurn(){return lastTurn;}
     private int clientCode=-1;
     private FencingPass observed;
 
@@ -45,6 +53,7 @@ public final class SectSparring {
     private static boolean willing(SectMember m){
         var plan=m.plan();
         return !m.busy() && m.isAlive() && !m.isRemoved() && !m.isPassenger() && !m.isSleeping()
+            && m.getHealth()>m.getMaxHealth()*.60 && m.hurtTime==0 && m.getTarget()==null
             && !m.life().hungry() && !m.life().tired() && m.duty()==SectDuty.DRILL
             && plan.duty()==SectDuty.DRILL && plan.place()==SectDay.Place.MARK
             && plan.beat()==SectDay.Beat.NONE;
@@ -55,6 +64,19 @@ public final class SectSparring {
             && mark(m).closerToCenterThan(m.position(),.86) && m.onGround();
     }
 
+    private static boolean occupied(ServerLevel level,SectMember m,SectMember n){
+        // School spectators can stand beside the square. The strip
+        // between the partners belongs to anyone who walks into it.
+        var a=m.position().add(0,.83,0);
+        var b=n.position().add(0,.83,0);
+        var strip=new AABB(a,b).inflate(.51,.66,.51);
+        for(var e:level.getEntitiesOfClass(LivingEntity.class,strip,
+                e->e!=m && e!=n && !e.isSpectator() && e.isAlive() && !e.isPassenger())){
+            var box=e.getBoundingBox().inflate(.38,.65,.38);
+            if(box.contains(a) || box.contains(b) || box.clip(a,b).isPresent())return true;
+        }
+        return false;
+    }
     private void begin(SectMember m,ServerLevel level,long now){
         if((m.seat()&1)!=0 || now<next || !ready(m,now))return;
         next=now+24;
@@ -64,9 +86,9 @@ public final class SectSparring {
         if(partners.size()!=1)return;
         var n=partners.getFirst();
         BlockPos v=mark(n).subtract(mark(m));
-        if(v.getY()!=0 || v.getX()*v.getX()+v.getZ()*v.getZ()!=9 || !m.hasLineOfSight(n))return;
+        if(v.getY()!=0 || v.getX()*v.getX()+v.getZ()*v.getZ()!=9 || !m.hasLineOfSight(n) || occupied(level,m,n))return;
         int card=v.getZ()>0?0:v.getX()<0?1:v.getZ()<0?2:3;
-        int code=FencingPass.deal(m.school(),rounds,m.campus(),m.seat(),m.power(),n.power());
+        int code=ExchangeRead.OPEN|FencingPass.deal(m.school(),rounds,m.campus(),m.seat(),m.power(),n.power());
         long start=now+5;
         var match=new FencingPass(m.school(),m.seat(),code);
         join(m,n,match,start,code | card<<23);
@@ -96,6 +118,19 @@ public final class SectSparring {
 
     boolean tick(SectMember m,ServerLevel level,long now){
         if(!onPlatform(m.seat()))return false;
+        if(talkTo!=null){
+            if(!willing(m) || !willing(talkTo) || now>=replyAt+65 || !talkTo.isAlive() ||
+                    talkTo.level()!=level || m.distanceToSqr(talkTo)>20 || !m.hasLineOfSight(talkTo)){
+                talkTo=null;answer=null;
+            }else{
+                m.getLookControl().setLookAt(talkTo,15,20);
+                if(answer!=null && now>=replyAt){
+                    if(talkTo.speechEnd()<=now && m.speechEnd()<=now)m.tell(Component.literal(answer),replyAt+59);
+                    answer=null;
+                }
+                return true;
+            }
+        }
         if(peer==null)begin(m,level,now);
         if(peer==null)return false;
         int age=(int)(now-m.matchStart());
@@ -104,7 +139,12 @@ public final class SectSparring {
             leave(m,now);
             return false;
         }
+        if(m.seat()==pass.leader() && occupied(level,m,peer)){
+            leave(m,now);
+            return false;
+        }
         if(age>pass.duration()){
+            if(!pass.answered()){leave(m,now);return false;}
             var n=peer;
             long day=Math.floorDiv(level.getOverworldClockTime(),24000);
             finish(m,now,day);
@@ -143,8 +183,22 @@ public final class SectSparring {
     }
 
     private void punctuate(SectMember m,ServerLevel level,int age){
-        FenceSound.drill(level,m,peer,pass,age);
         var beat=pass.cue(age);
+        if(beat!=null && beat.cue()==FencingPass.Cue.CROSS){
+            if(!pass.answered()){
+                var decision=ExchangeRead.assess(m,peer,pass,age);
+                if(decision==null){leave(m,level.getGameTime());return;}
+                int code=decision.apply(m.matchCode());
+                var continuation=new FencingPass(m.school(),m.seat()&~1,code);
+                pass=continuation;
+                peer.sparring().pass=continuation;
+                m.match(code,m.matchStart(),m.matchMark());
+                peer.match(decision.apply(peer.matchCode()),peer.matchStart(),peer.matchMark());
+            }else if(ExchangeRead.grip(m,pass,age,true)==null || ExchangeRead.grip(peer,pass,age,false)==null){
+                leave(m,level.getGameTime());return;
+            }
+        }
+        FenceSound.drill(level,m,peer,pass,age);
         if(beat==null)return;
         if(beat.cue()==FencingPass.Cue.CROSS){
             contacts++;
@@ -162,8 +216,17 @@ public final class SectSparring {
         lastWinner=pass.winner();
         boolean won=m.seat()==lastWinner;
         if(won)wins++;
+        lastTurn=pass.turn();
         if(day>lastCredit){
             lastCredit=day;
+            var reply=ExchangeRead.turn(m.matchCode());
+            Life.remember(m,peer,won?LifeHistory.Event.WON:LifeHistory.Event.DEFEAT,
+                    "practice_"+reply.name().toLowerCase(java.util.Locale.ROOT));
+            String note=ExchangeRead.after(reply,won,m.seat()==pass.leader());
+            talkTo=peer;
+            replyAt=now+69;
+            if(won)m.tell(Component.literal(note),now+63);
+            else answer=note;
             // The pupil on the receiving end has more to learn.
             m.life().improve(won?17:31,now);
             m.friends().adjust(peer.person(),2);
@@ -172,6 +235,11 @@ public final class SectSparring {
     }
 
     void leave(SectMember m,long now){
+        if(talkTo!=null){
+            var other=talkTo.sparring();
+            if(other.talkTo==m){other.talkTo=null;other.answer=null;}
+            talkTo=null;answer=null;
+        }
         if(peer==null)return;
         var other=peer;
         if(other.sparring().peer==m)other.sparring().release(other,now);
@@ -182,11 +250,12 @@ public final class SectSparring {
         m.match(0,0,BlockPos.ZERO);
         peer=null;
         pass=null;
-        next=now+19+(rounds%4)*4;
+        next=now+(talkTo!=null?135:23)+(rounds%4)*4;
         m.reconsider();
     }
 
     void write(ValueOutput out){
+        out.putInt("SparringTurn",lastTurn);
         out.putInt("SparringRounds",rounds);
         out.putInt("SparringWins",wins);
         out.putInt("SparringVictor",lastWinner);
@@ -194,6 +263,7 @@ public final class SectSparring {
         out.putLong("SparringCredit",lastCredit);
     }
     void read(ValueInput in){
+        lastTurn=Math.clamp(in.getIntOr("SparringTurn",0),0,7);
         rounds=Math.max(0,in.getIntOr("SparringRounds",0));
         wins=Math.clamp(in.getIntOr("SparringWins",0),0,rounds);
         lastWinner=in.getIntOr("SparringVictor",-1);
