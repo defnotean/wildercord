@@ -62,6 +62,15 @@ class KindredTest {
         assertFalse(AnimalDay.closeEnoughToStep(1.23*1.23,0,false,true));
         assertFalse(AnimalDay.closeEnoughToStep(5.8,0,true,true));
     }
+    @Test void wornOutAnimalsCanSettleOutsideWithTheirKeeper(){
+        assertTrue(AnimalDay.curl(CAT,true,1,36,false));
+        assertTrue(AnimalDay.curl(HOUND,true,22,9,false));
+        assertFalse(AnimalDay.curl(CAT,true,23,6,false));
+        assertFalse(AnimalDay.curl(CAT,false,1,5,false));
+        assertFalse(AnimalDay.curl(CAT,true,1,49,false));
+        assertFalse(AnimalDay.curl(HOUND,true,1,9,true));
+        assertFalse(AnimalDay.curl(MOUNT,true,0,4,false));
+    }
     @Test void sameDangerDifferentAnswers(){
         assertEquals(REGROUP,HoldGround.decide(PACK,15,42,30,79,18,16,.33,true,true));
         assertEquals(BACK_AWAY,HoldGround.decide(PACK,15,42,30,79,18,16,.33,true,false));

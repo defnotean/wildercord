@@ -91,6 +91,12 @@ public final class AnimalDay extends Goal {
                 || m instanceof dev.wildercord.pet.CinnamonDog c && (c.isExhausted() || c.isHitPaused())
                 || m instanceof AbstractHorse h && h.isStanding();
     }
+    // Rest is possible on a clear patch near the keeper even when the
+    // last shelf is far away. Leave the decision to follow to vanilla.
+    static boolean curl(Kindred family,boolean tame,int energy,double keeperSq,boolean rain){
+        return (family==Kindred.CAT || family==Kindred.HOUND) && tame && energy<23 &&
+                keeperSq>=0 && keeperSq<=36 && !rain;
+    }
     private int nature(Temperament.Trait t){return Life.trait(self,t);}
     private boolean reach(Vec3 p,Action a){
         if(p==null || self.distanceToSqr(p)>13*13 || !self.level().hasChunkAt(BlockPos.containing(p)))return false;
@@ -197,7 +203,8 @@ public final class AnimalDay extends Goal {
         var seed=Temperament.mix(Temperament.seed(Life.identity(self))+floorDiv(now,167));
         companion=null;toy=null;work=WAIT;
         var home=Everyday.begin(self);
-        if(friend(l,keeper(l,home),home,now,seed))return true;
+        var person=keeper(l,home);
+        if(friend(l,person,home,now,seed))return true;
         if(kind==Kindred.SWIM || self.isInWater())return group(l,home,seed);
         if(kind==Kindred.FLIER && !self.onGround())return (seed&3)==0 && group(l,home,seed);
         if(!self.onGround())return false;
@@ -218,6 +225,9 @@ public final class AnimalDay extends Goal {
         if(tired){
             if(reach(Pasture.remembered(l,self,home.bed(),COME_HOME),COME_HOME))return true;
             if(site(l,at,BEDSIDE,seed) || site(l,at,SHELTER,seed))return true;
+            if(person!=null && curl(kind,self instanceof TamableAnimal t && t.isTame(),
+                    home.energy(),self.distanceToSqr(person),rain) &&
+                    Pasture.allowed(l,self,at,SUNNING))return reach(self.position(),SUNNING);
         }
         if(kind==Kindred.MOUNT && home.rides()>1 && (seed&7)==0 &&
                 reach(Pasture.remembered(l,self,home.landing(),LANDING),LANDING))return true;
@@ -347,7 +357,7 @@ public final class AnimalDay extends Goal {
         if(!visual() || !fixed && self.distanceToSqr(where)>pow(near+1.26,2)){done=true;return;}
         if(now-settled<length)return;
         done=true;
-        if((work==DRINK || work==FORAGE || work==BEDSIDE || work==PERCH || work==HEARTH) &&
+        if((work==DRINK || work==FORAGE || work.rest() && work!=HUDDLE) &&
                 !Pasture.allowed(l,self,self.blockPosition(),work))return;
         if(work==BRING){
             if(toy==null || toy.distanceToSqr(companion)>6.25)return;

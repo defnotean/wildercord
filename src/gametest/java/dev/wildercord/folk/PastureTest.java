@@ -97,16 +97,16 @@ public final class PastureTest extends BuildingGallery {
             else if((x>12 || x< -12 || z< -5) && Math.floorMod(81*x+29*z,14)==0)
                 level.setBlock(at.above(),(x%2==0?Blocks.DANDELION:Blocks.OXEYE_DAISY).defaultBlockState(),2);
         }
-        for(int x=-11;x<=-5;x++)for(int z=-4;z<=0;z++){
+        for(int x=-9;x<=-3;x++)for(int z=2;z<=6;z++){
             level.setBlock(new BlockPos(x,168,z),Blocks.OAK_PLANKS.defaultBlockState(),2);
             level.setBlock(new BlockPos(x,172,z),Blocks.SPRUCE_SLAB.defaultBlockState(),2);
-            if((x== -11 || x== -5) && (z== -4 || z==0))for(int y=169;y<=171;y++)
+            if((x== -9 || x== -3) && (z==2 || z==6))for(int y=169;y<=171;y++)
                 level.setBlock(new BlockPos(x,y,z),Blocks.STRIPPED_OAK_LOG.defaultBlockState(),2);
-            if(z== -4)for(int y=169;y<=171;y++)level.setBlock(new BlockPos(x,y,z),Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
+            if(z==2)for(int y=169;y<=171;y++)level.setBlock(new BlockPos(x,y,z),Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
         }
-        for(int x=-10;x<=-6;x++)level.setBlock(new BlockPos(x,169,-3),Blocks.BOOKSHELF.defaultBlockState(),2);
+        for(int x=-8;x<=-4;x++)level.setBlock(new BlockPos(x,169,3),Blocks.BOOKSHELF.defaultBlockState(),2);
         for(int z=1;z<10;z++)level.setBlock(new BlockPos(0,168,z),Blocks.DIRT_PATH.defaultBlockState(),2);
-        level.setBlock(new BlockPos(-8,171,-1),Blocks.OCHRE_FROGLIGHT.defaultBlockState(),2);
+        level.setBlock(new BlockPos(-6,171,5),Blocks.OCHRE_FROGLIGHT.defaultBlockState(),2);
         p.setGameMode(GameType.SURVIVAL);
         p.teleportTo(level,.5,169,6.5,Set.of(),180,11,false);
         p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
@@ -114,7 +114,7 @@ public final class PastureTest extends BuildingGallery {
         runner=make(EntityTypes.WOLF,wolf,1,5);
         runner.tame(p);runner.setOrderedToSit(true);runner.setInSittingPose(true);
         check(level.addFreshEntity(runner),"dog");
-        cat=make(EntityTypes.CAT,kitten,-6,-1);
+        cat=make(EntityTypes.CAT,kitten,-4,4);
         cat.tame(p);cat.setOrderedToSit(false);cat.setInSittingPose(false);
         check(level.addFreshEntity(cat),"cat");
         horse=make(EntityTypes.HORSE,steed,7,3);
@@ -176,7 +176,10 @@ public final class PastureTest extends BuildingGallery {
         server(this::audit);
         time(1450);
         server(this::sow);
-        client.waitTicks(90);
+        until(()->AnimalDay.doing(cat)==AnimalDay.Action.PERCH && cat.isLying() &&
+                cat.getY()>=169.99 && cat.onGround(),460,"on the shelf");
+        frame("perch",cat.getX(),cat.getEyeY(),cat.getZ());
+        until(()->level.getGameTime()-start>=90,105,"wait for fetch");
         frame("sit",1.5,169.6,4.5);
         server(()->{
             check(runner.isOrderedToSit() && runner.isInSittingPose() && AnimalDay.doing(runner)==AnimalDay.Action.WAIT,"sit");
@@ -196,9 +199,9 @@ public final class PastureTest extends BuildingGallery {
         });
         until(()->Everyday.ground(horse).grazing().isPresent(),770,"grazing");
         until(()->Everyday.ground(cat).bed().isPresent(),760,"rest");
-        frame("perch",cat.getX(),cat.getEyeY(),cat.getZ());
         frame("horse",horse.getX(),horse.getEyeY(),horse.getZ());
         server(()->{
+            check(Everyday.ground(cat).bed().get().pos().getY()==170,"forgot shelf height");
             check(Everyday.ground(horse).food()>0,"did not eat");
             System.out.println("MEADOW bed "+Everyday.ground(cat).bed()+" fed "+Everyday.ground(horse).grazing());
             conversion();
