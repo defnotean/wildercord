@@ -232,6 +232,8 @@ def panels(stem,skin,glow):
 
 
 def write(g):
+    import master_tailor
+    master_tailor.write(g)
     root = g.ASSETS / 'textures/entity'
     for stem, colors in PALETTES.items():
         path = root / (stem+'.png')

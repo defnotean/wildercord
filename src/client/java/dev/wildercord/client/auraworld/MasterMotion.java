@@ -160,7 +160,7 @@ public final class MasterMotion {
 	public static void extract(SwordMaster master, AuraFighterRenderState state, float partial) {
 		state.setData(RIG, null);
 		MasterRig rig = MasterRig.get();
-		if (rig == null || !enabled() || state.sit + state.yield + state.bow > 0.01F) return;
+		if (rig == null || !enabled() || state.sit + state.yield > 0.01F) return;
 		Track track = TRACKS.computeIfAbsent(master, m -> new Track());
 		long tick = master.level().getGameTime();
 		double now = tick + partial;
@@ -188,7 +188,11 @@ public final class MasterMotion {
 		if (discipline != null && blade != null && state.drawn > .5F) {
 			ready = SchoolGuard.stance(rig, loco, state.method, discipline, state.ageInTicks,
 				state.walkAnimationPos, moving, state.guard, state.dash, state.stagger);
+			if (state.bow>.001F && master.attackAnimation()==0 && !master.isDeadOrDying())
+				ready=MasterCourtesy.bend(rig,loco,state.method,ready,state.bow);
 			SchoolGuard.wield(rig, loco, blade, ready, 0);
+		} else if (discipline!=null && blade!=null && moving<.05F && !master.state(AuraFighter.DRAWN)) {
+			MasterCourtesy.rest(rig,loco,state.method);
 		} else if (moving > 0) {
 			MasterRig.Clip walk = rig.clip("walk");
 			MasterRig.Pose step = rig.sample(walk, state.walkAnimationPos / STRIDE * walk.length(), rig.newPose());

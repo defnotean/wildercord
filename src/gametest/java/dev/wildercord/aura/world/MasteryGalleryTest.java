@@ -80,8 +80,26 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                     master.snapTo(origin.x,origin.y,origin.z,0,0);
                     master.setYHeadRot(0);
                     master.setYBodyRot(0);
+                    master.holdPose(0);
                     level.addFreshEntity(master);
+                    camera(server.getPlayerList().getPlayers().getFirst(),0,3.57,1.18);
                 });
+                c.waitTicks(9);
+                c.runOnClient(mc->{
+                    if(!(mc.level.getEntity(master.getId()) instanceof SwordMaster view)
+                            || !view.method().id().equals(key) || view.state(AuraFighter.DRAWN))
+                        throw new AssertionError(key+" posed fitting");
+                });
+                c.takeScreenshot(TestScreenshotOptions.of("robe_"+key).disableCounterPrefix());
+                world.getServer().runOnServer(server->{
+                    master.holdPose(AuraFighter.BOW | AuraFighter.DRAWN);
+                    camera(server.getPlayerList().getPlayers().getFirst(),-13,6.79,1.91);
+                });
+                c.waitFor(mc->mc.level.getEntity(master.getId()) instanceof SwordMaster view
+                    && view.pose(AuraFighter.BOW,0)>.96F && view.pose(AuraFighter.DRAWN,0)>.96F,19);
+                c.waitTicks(3);
+                c.takeScreenshot(TestScreenshotOptions.of("salute_"+key).disableCounterPrefix());
+                world.getServer().runOnServer(server->master.holdPose(AuraFighter.DRAWN));
                 for(String view : List.of("guard","side","front","face","turn")) {
                     world.getServer().runOnServer(server -> camera(server.getPlayerList().getPlayers().getFirst(),
                         switch(view) { case "guard" -> -33; case "side" -> -83; case "turn" -> 136; default -> 0; },
@@ -110,6 +128,31 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                 c.waitTicks(3);
                 c.takeScreenshot(TestScreenshotOptions.of("break_"+key).disableCounterPrefix());
             }
+            // A real admission with the shorter gauntlet countdown. Let
+            // the server set the salute and lower it before damage opens.
+            world.getServer().runOnServer(server->{
+                master.discard();
+                var guest=server.getPlayerList().getPlayers().getFirst();
+                guest.teleportTo(level,origin.x,origin.y,origin.z,Set.of(),-90,0,false);
+                guest.setGameMode(GameType.SURVIVAL);
+                master=SwordMaster.gauntletTrial(guest,MastersRules.EMBER);
+                if(master==null)throw new AssertionError("Admission to the short round");
+                master.snapTo(master.getX(),master.getY(),master.getZ(),90,0);
+                master.setYHeadRot(90);
+                master.setYBodyRot(90);
+            });
+            c.waitFor(mc->mc.level.getEntity(master.getId()) instanceof SwordMaster view && view.pose(AuraFighter.BOW,0)>.95f,40);
+            c.takeScreenshot(TestScreenshotOptions.of("answered").disableCounterPrefix());
+            world.getServer().runOnServer(server->{
+                if(master.started() || master.attackAnimation()!=0 || !master.state(AuraFighter.BOW))
+                    throw new AssertionError("Hostile preparation");
+            });
+            c.waitFor(mc->mc.level.getEntity(master.getId()) instanceof SwordMaster view && view.pose(AuraFighter.BOW,0)<.01f,40);
+            c.waitTicks(21);
+            world.getServer().runOnServer(server->{
+                if(!master.started() || master.state(AuraFighter.BOW))throw new AssertionError("Salute survived opening");
+                master.discard();
+            });
         } finally {
             if(previous==null) System.clearProperty("wildercord.masterRig");
             else System.setProperty("wildercord.masterRig",previous);

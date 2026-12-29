@@ -425,6 +425,17 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	/** The school shown and credited: Ember, Gale or Stone, or a {@link MethodsBMasters} school. */
 	public int school() { return packSchool >= 0 ? packSchool : discipline; }
 
+	/** The last quiet exchange ends before the first move becomes legal. */
+	static boolean saluting(int school,long remaining){
+		int length=switch(MastersRules.schoolId(school)){
+			case "stone","dawn","hourglass" -> 39;
+			case "rime","verdant","iron" -> 33;
+			case "thunder","venom","crimson" -> 17;
+			default -> 26;
+		};
+		return remaining>19 && remaining<=19+length;
+	}
+
 	/** An Echo, Dawn or Venom Master: its base school's rhythm, with its own method, blade, techniques and signature. */
 	void setPackSchool(int school) {
 		setDiscipline(MethodsBMasters.base(school));
@@ -885,6 +896,14 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 				: Component.translatable("boss.wildercord.master." + (attack != null ? pursuit != null && pursuit.strikeWarned() ? "pursuit_strike" : reprise != null && reprise.replyWarned() ? "crosswind_reply" : fracture != null && fracture.replyWarned() ? "fracture_reply" : attack == MastersRules.Move.TECHNIQUE && technique != null ? "technique." + technique.key() : attack.name().toLowerCase(java.util.Locale.ROOT) : afterburn != null ? "afterburn"
 					: staggered() || Stance.opened(this) ? "broken" : now < breathingUntil ? "breathing" : now < recoverUntil ? "recover" : guarding() ? "guard" : "ready"));
 			bar.setName(Component.translatable("boss.wildercord.master.status", MasterVictories.schoolName(school()), activity));
+		}
+		if(!started){
+			boolean greet=!participants.isEmpty() && saluting(school(),begins-now);
+			if(greet!=state(BOW)){
+				setState(BOW,greet);
+				FenceSound.at(level,position().add(0,1.16,0),greet?FenceSound.Cut.GRIP:FenceSound.Cut.PLANT,
+					true,.41,pace().pitch);
+			}
 		}
 		if (participants.isEmpty()) {
 			cancelAttack();

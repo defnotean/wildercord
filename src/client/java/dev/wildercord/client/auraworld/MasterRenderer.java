@@ -21,8 +21,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Captures a complete immutable master frame from the synced server clock, including recovery. Where the Sword Master rig
  * is loaded (see {@link MasterMotion#enabled()}), the master is drawn from it instead: its skin, the glow of its eyes and
- * emblem, the aura along its blade and the afterimage of a vanish, all from {@link MasterMotion}'s pose. Sitting, kneeling
- * and bowing have no rig clips and keep the native model.
+ * emblem, the aura along its blade and the afterimage of a vanish, all from {@link MasterMotion}'s pose. The pre-fight salute runs on the same
+ * joints. Sitting and kneeling keep the native fallback.
  */
 public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, MasterModel> {
 	/** The schools with their own master dress; anything else keeps the duelist's skin. */
@@ -98,9 +98,10 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		MasterRig.Filter armour = bone -> forged == null || !blade[bone];
 		boolean dressed = MASTER_SKINS.contains(state.method);
 		boolean helmet = MasterAttire.closedHelm(state.method);
+		var suit=dressed && forged!=null ? MasterDress.of(rig,state.method) : null;
 		var intent=state.getData(SwordIntent.KEY);
 		if(intent!=null && forged!=null) intent.draw(state,poseStack,collector,forged,rig,armour,
-			Wildercord.id("textures/entity/master_rig/"+state.method+".png"),dressed,helmet,camera.pos,attire);
+			Wildercord.id("textures/entity/master_rig/"+state.method+".png"),dressed,helmet,camera.pos,attire,suit);
 		if(frame==null) return;
 		float mirror = frame.left() ? 1 : -1;
 
@@ -111,17 +112,21 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		poseStack.scale(mirror / 16, 1 / 16F, 1 / 16F);
 		Matrix4f[] placed = rig.matrices(frame.pose());
 		if (forged != null && state.drawn > 0.5F) placed[rig.sword] = forged.contact(placed[rig.sword]);
-		Identifier skin = RIG_SKINS.computeIfAbsent(state.method, method -> Wildercord.id("textures/entity/master_rig/" + (MASTER_SKINS.contains(method) ? method : "base") + ".png"));
+		boolean distant=camera.pos.distanceToSqr(state.x,state.y,state.z)>24*24;
+		boolean blink=!distant && MasterDress.closing(state.method,state.ageInTicks,state.windup);
+		float[][] clothes=suit==null ? null : distant ? suit.distant : blink ? suit.blink : suit.figure;
+		float[][] jewels=suit==null ? null : blink ? suit.dim : suit.jewels;
+		Identifier skin = suit!=null ? suit.skin : RIG_SKINS.computeIfAbsent(state.method, method -> Wildercord.id("textures/entity/master_rig/" + (MASTER_SKINS.contains(method) ? method : "base") + ".png"));
 		boolean whole = frame.alpha() >= 0.999F;
 		int body = (Math.round(frame.alpha() * 255) << 24) | 0xFFFFFF;
 		collector.order(0).submitCustomGeometry(poseStack, whole ? RenderTypes.entityCutout(skin) : RenderTypes.entityTranslucent(skin),
-			(pose, buffer) -> rig.emit(placed, armour, mirror < 0, pose, buffer, body, overlay, light, dressed, helmet));
+			(pose, buffer) -> rig.emit(placed, armour, mirror < 0, pose, buffer, body, overlay, light, dressed, helmet, clothes));
 		if (forged != null) forged.submit(poseStack,collector,placed[rig.sword],0,body,light,overlay);
-		attire.combat(state.method,rig,placed,poseStack,collector,light,overlay,body,0);
+		if(suit==null) attire.combat(state.method,rig,placed,poseStack,collector,light,overlay,body,0);
 		float glow = (.7F + .3F * state.windup) * AuraFighterRenderer.alive(state) * frame.alpha();
-		int eyes = AuraFighterRenderer.tint(glow, state.color);
-		if ((eyes >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_GLOW),
-			(pose, buffer) -> rig.emit(placed, bone -> !blade[bone], mirror < 0, pose, buffer, eyes, overlay, light, dressed, helmet));
+		int eyes = AuraFighterRenderer.tint(glow, suit==null ? state.color : 0xFFFFFF);
+		if ((eyes >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(suit==null ? RIG_GLOW : suit.light),
+			(pose, buffer) -> rig.emit(placed, bone -> !blade[bone], mirror < 0, pose, buffer, eyes, overlay, light, dressed, helmet, jewels));
 		AuraBlade.Glow aura = state.getData(AuraBlade.GLOW);
 		if (aura != null && state.drawn > 0.5F) {
 			int edge = AuraFighterRenderer.tint(Math.min(1, aura.strength()) * frame.alpha(), aura.color());
@@ -145,9 +150,9 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			if (forged != null && state.drawn > 0.5F) image[rig.sword] = forged.contact(image[rig.sword]);
 			int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),
-				(pose, buffer) -> rig.emit(image, armour, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet));
+				(pose, buffer) -> rig.emit(image, armour, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet, clothes));
 			if (forged != null) forged.submit(poseStack,collector,image[rig.sword],2,tint,light,overlay);
-			attire.combat(state.method,rig,image,poseStack,collector,light,overlay,tint,2);
+			if(suit==null) attire.combat(state.method,rig,image,poseStack,collector,light,overlay,tint,2);
 			poseStack.popPose();
 		}
 	}

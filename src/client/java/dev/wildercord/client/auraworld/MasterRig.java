@@ -286,11 +286,16 @@ public final class MasterRig {
 
 	void emit(Matrix4f[] placed, Filter filter, boolean mirrored, PoseStack.Pose pose, VertexConsumer buffer,
 	          int argb, int overlay, int light, boolean dressed, boolean helmet) {
+		emit(placed,filter,mirrored,pose,buffer,argb,overlay,light,dressed,helmet,null);
+	}
+
+	void emit(Matrix4f[] placed, Filter filter, boolean mirrored, PoseStack.Pose pose, VertexConsumer buffer,
+	          int argb, int overlay, int light, boolean dressed, boolean helmet, float @Nullable [][] suit) {
 		Vector3f v = new Vector3f();
 		Vector3f n = new Vector3f();
 		Matrix3f normal = new Matrix3f();
 		for (int bone = 0; bone < bones.length; bone++) {
-			float[] quads = helmet && bone == head ? coveredHead
+			float[] quads = suit!=null ? suit[bone] : helmet && bone == head ? coveredHead
 				: dressed && bone == leftArm ? sleeve : bones[bone].quads();
 			if (quads.length == 0 || !filter.draws(bone)) continue;
 			Matrix4f m = placed[bone];
