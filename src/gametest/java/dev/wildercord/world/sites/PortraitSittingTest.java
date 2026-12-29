@@ -29,10 +29,10 @@ public class PortraitSittingTest extends FourTradesTest {
                 System.out.println("PORTRAIT "+i+" "+f.id()+" "+f.name()+" "+f.job()+" skin="+a.skinTone()+" style="+a.style());
             }
         });
-        time(5960);
+        time(4822);
         view("room",x,3.06,z+10.4,x,2.16,z);
-        loaded(x-35,1,z);
-        loaded(x+35,1,z);
+        loaded(x-35,0,z);
+        loaded(x+35,0,z);
         world.getServer().waitFor(s->java.util.Arrays.stream(actors).allMatch(id->id!=null &&
             level.getEntity(id) instanceof OathholdCitizen a && a.isAlive()),268);
         // Reacquire from the populated chunks. An unloaded actor instance no
