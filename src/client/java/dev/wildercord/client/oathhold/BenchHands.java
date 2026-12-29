@@ -139,8 +139,8 @@ final class BenchHands {
         z+=reach*(-8.33/u-z);
         if(open>0){
             x+=open*(s*(f.runner()?4.74:3.449)/u-x);
-            y+=open*((f.runner()?15.017:21.746)/u-y);
-            z+=open*((f.runner()?-4.716:-6.828)/u-z);
+            y+=open*((f.runner()?15.017:20.349)/u-y);
+            z+=open*((f.runner()?-4.716:-8.311)/u-z);
         }
         return new Vector3f((float)x,(float)y,(float)z);
     }
@@ -162,8 +162,8 @@ final class BenchHands {
             double pass=h.settlement()==1?f.receive(t):0;
             double tilt=pass*f.check(t);
             d.push(mid.x,mid.y-.969/h.size(),mid.z-2.438*pass*(1-tilt)/h.size())
-                .tip(-.253*tilt).scale(1/h.size());
-            sample(d,backing(f.lane().road()),tilt,k);
+                .tip(-.149*tilt).scale(1/h.size());
+            sample(d,f,tilt,k);
             d.pop();
         }
         if(f.runner() || h.work()==0)return;
@@ -323,21 +323,45 @@ final class BenchHands {
                 (4.84+.656*open-.58*i)/h.size(),24/h.size(),-12.7/h.size());
         }
     }
-    private static void sample(FairPaint d,int ink,double tilt,int k){
-        d.box(0,0,0,5.772,1.691,4.192,LEATHER);
+    // A deep, brass-bound case. Keep the coloured panels and clasp
+    // below the handles so you can see them between four wrists.
+    private static void sample(FairPaint d,BenchHand f,double tilt,int k){
+        int ink=backing(f.lane().road());
+        int enamel=switch(f.lane().road()){
+            case 0->0xe41740; case 1->0x107bb8; case 2->0xa739cb; default->0x0eab89;
+        };
+        d.box(0,-.839,0,5.959,3.441,4.496,ink);
+        d.box(0,-2.487,0,6.274,.621,4.806,GOLD);
+        d.box(0,.607,0,6.336,.619,4.811,BRIGHT);
+        d.box(0,.937,0,5.52,.141,3.847,0x511630);
         for(int s:PAIR){
-            rod(d,GOLD,.57,3.579*s,.967,-2.664,3.579*s,.967,2.663);
-            for(int end:PAIR)rod(d,GOLD,.477,3.58*s,.967,end*2.443,2.59*s,.663,end*1.791);
-            d.box(0,-.013,2.118*s,5.849,.29,.339,GOLD);
+            rod(d,BRIGHT,.661,3.579*s,.967,-2.664,3.579*s,.967,2.663);
+            for(int end:PAIR){
+                rod(d,GOLD,.477,3.58*s,.967,end*2.443,2.59*s,.663,end*1.791);
+                d.box(2.845*s,-.948,2.115*end,.58,2.648,.538,GOLD);
+            }
+            d.box(0,-.81,2.21*s,5.351,1.923,.364,enamel);
+            d.push(s*2.974,-.926,0).yaw(PI*.5*s);
+            d.box(0,0,.052,3.969,2.247,.329,enamel);
+            d.box(0,.03,.27,.417,2.513,.149,BRIGHT);
+            if(k>0)jewel(d,0,-.184,.337,.928,.951,LEMON,GLASS);
+            d.pop();
         }
-        d.push(0,.834,2.091).tip(tilt*1.064);
-        d.box(0,.204,-2.086,5.952,.58,4.133,ink);
+        d.push(0,.99,2.191).tip(tilt*1.268);
+        d.box(0,.227,-2.203,6.193,.715,4.426,ink);
+        d.box(0,.602,-2.188,5.717,.19,3.917,enamel);
         if(k>0){
-            d.box(0,.549,-2.074,.344,.183,4.178,GOLD);
-            d.box(0,.568,-2.088,5.849,.172,.344,GOLD);
+            d.box(0,.721,-2.173,.504,.183,4.178,GOLD);
+            d.box(0,.718,-2.185,5.849,.172,.463,BRIGHT);
+            d.box(0,-.469,-4.484,1.177,1.826,.27,GOLD);
         }
         d.pop();
-        if(tilt>0)oval(d,BRIGHT,0,1.032,0,1.043,.817,1.244,7);
+        if(tilt>0){
+            d.push(0,1.021+tilt*.45,0).scale(tilt);
+            oval(d,BRIGHT,0,.14,0,1.711,1.369,1.637,7);
+            if(k>0)rim(d,.12,1.733,.429,.243,LEMON,8);
+            d.pop();
+        }
     }
     private static void apron(FairPaint d,BenchHand f,int c,int trim,int k){
         int r=f.lane().road();

@@ -41,8 +41,8 @@ public final class HotDeliveryTest extends FourTradesTest {
             double r=ease((i-92)/89.);
             double v=ease((i-133)/74.);
             double s=ease((i-220)/48.);
-            dolly(forge,t,15.427+.37*w+2.142*v+1.06*s,2.837-.416*w+.147*v+.152*s,
-                -2.512+.449*w+1.828*r+.342*s,17+.776*v+.696*s,2.249+.152*w,-2.412+.41*r);
+            dolly(forge,t,14.841+.417*w+2.603*v+.823*s,3.269-.399*w-.271*v+.18*s,
+                -2.194+.277*w+2.372*r+.154*s,17+.81*v+.601*s,2.413+.141*w,-2.382+.389*r);
             if(smith.holding(t,true)==smith.holding(t-1,true))return;
             var people=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(
                 forge.x(17,-2),170,forge.z(17,-2),forge.x(17,-2)+1,172,forge.z(17,-2)+1).inflate(2.5));

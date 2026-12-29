@@ -47,7 +47,7 @@ public class BenchShiftTest extends FourTradesTest {
 
     private void parcel(GuildLane l,String tag){
         var f=tenant(l,0);
-        shot(l,"pass",17.716,2.437,.072,17.823,2.317,-2);
+        shot(l,"pass",17.748,2.671,.271,17.843,2.353,-2);
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
         try{
@@ -77,7 +77,18 @@ public class BenchShiftTest extends FourTradesTest {
             long t=level.getGameTime();
             var a=find(f);
             check(FolkTalk.listening(user(),a) && !a.lighting(),"pause for "+f.name());
-            check(!f.together(a,t) && !f.colleague(t).together(find(f.colleague(t)),t),"no phantom "+f.name());
+            check(!f.together(a,t),"listening "+f.name());
+            // A runner can be talking to the shop at the other end.
+            // Test both directions of this visit, never the other pair.
+            var other=f.colleague(t);
+            if(other.colleague(t)==f)
+                check(!other.together(find(other),t),"no false reply to "+f.name());
+            if(f.runner()){
+                for(int i=f.seat()-4;i<4;i+=2){
+                    var shop=f.neighbour(i);
+                    check(!shop.together(find(shop),t),"no hand-off from "+shop.name());
+                }
+            }
         });
         for(int i=0;i<menu.length;i++){
             pick(menu[i]);
@@ -99,7 +110,7 @@ public class BenchShiftTest extends FourTradesTest {
         for(int i=0;i<4;i++){
             double a=bench(i),b=side(i);
             shot(l,"craft"+i,a+(i<2?-1.408:1.408),2.56,1.226*b,a,2.316,2.344*b);
-            shot(l,"work"+i,a+(i<2?-1.425:1.425),3.074,2.906*b,a,2.234,2.241*b);
+            shot(l,"work"+i,a+(i<2?-1.794:1.794),2.806,2.164*b,a,2.206,2.264*b);
         }
         time(12658);
         parcel(l,tag);

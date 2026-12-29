@@ -179,7 +179,7 @@ public final class FolkPortrait {
                 // Look at the listener. No mast, stall or outstretched
                 // paddle in front of the face. Keep the actual outfit.
                 v.walkAnimationSpeed=0;
-                if(citizen.fieldHand()!=null || citizen.tilt()!=null || citizen.pond()!=null || citizen.glass()!=null || citizen.rig()!=null || citizen.yard()!=null || citizen.puppets()!=null || citizen.artisan()!=null || citizen.performer()!=null || citizen.rider()!=null || citizen.founder()!=null || citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
+                if(citizen.atBench()!=null || citizen.fieldHand()!=null || citizen.tilt()!=null || citizen.pond()!=null || citizen.glass()!=null || citizen.rig()!=null || citizen.yard()!=null || citizen.puppets()!=null || citizen.artisan()!=null || citizen.performer()!=null || citizen.rider()!=null || citizen.founder()!=null || citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
                 v.setData(KEY,new Frame(snap.role,snap.dye,snap.scale,v.bodyRot,snap.age,
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
                 return;
