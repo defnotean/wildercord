@@ -6,7 +6,6 @@ import net.minecraft.world.level.block.Block;
 import dev.wildercord.world.sites.oathhold.OathholdBuildings.House;
 import dev.wildercord.world.sites.oathhold.OathholdBuildings.Roof;
 import dev.wildercord.world.sites.oathhold.OathholdBuildings.Theme;
-import dev.wildercord.world.sites.oathhold.OathholdBuildings.Trade;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
@@ -25,15 +24,13 @@ final class LowerHouses {
             return;
         }
         COURT.place(c,gx+16,0,gz+16);
-        Trade[] keepers={Trade.BREAD,Trade.TAILOR,Trade.ROOTS,Trade.SMITH,Trade.SAWYER};
-        int off=Math.floorMod(h,9);
         for(int i=0;i<4;i++){
-            int x=gx+(i%2==0?8:24),z=gz+(i<2?8:24);
-            int seed=OathholdOrigin.hash(x,11,z);
+            var f=OpenHouses.house(-1,gx,gz,h,i);
+            int seed=f.seed();
             int floors=2+(seed%5==0?2:seed%2);
             var home=new House(5,5,floors,Theme.CITADEL,Roof.values()[(h+i)%4],i<2?NORTH:SOUTH);
-            var trade=i==0?keepers[h%5]:Trade.values()[(off+i*2)%9];
-            OathholdBuildings.place(c,x,0,z,home,trade,seed);
+            OathholdBuildings.place(c,f.cx(),0,f.cz(),home,f.trade(),seed);
+            StreetWindows.open(c,f);
         }
     }
 

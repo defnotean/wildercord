@@ -1559,6 +1559,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LightOnTheRoadTest"]
   },
+  "townhouse-doors": {
+    "description": "Walk both lower-city lanes in survival, verify the 88 counters and signs, and reopen the four houses on the last street.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TownhouseDoorsTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

@@ -62,6 +62,7 @@ public final class FairEvening {
         MeridianRoad.submit(context,mc,home,MAT);
         SteamerLane.submit(context,mc,home,MAT);
         StreetCrests.submit(context,mc,home,MAT);
+        WindowStreet.submit(context,mc,home,MAT);
         GiltWindows.submit(context,mc,home,MAT);
         FoundryView.submit(context,mc,home,MAT);
         MusterStalls.submit(context,mc,home,MAT);
