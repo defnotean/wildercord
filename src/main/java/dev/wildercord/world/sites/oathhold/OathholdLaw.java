@@ -191,6 +191,7 @@ public final class OathholdLaw {
 		Daybreak.init();
         FirstLaugh.init();
         GreatWheel.init();
+        StreetSeat.init();
         RoadCoach.init();
         PennyPost.init();
         LetterRun.init();
@@ -258,6 +259,10 @@ public final class OathholdLaw {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
             if(hand==net.minecraft.world.InteractionHand.MAIN_HAND){
+                if(state.getBlock() instanceof net.minecraft.world.level.block.StairBlock){
+                    var seat=StreetSeat.trySit(server,pos,state);
+                    if(seat!=InteractionResult.PASS)return seat;
+                }
                 if(state.is(Blocks.CRAFTING_TABLE)){
                     var result=PocketMarket.touch(server,pos);
                     if(result!=InteractionResult.PASS)return result;

@@ -1,0 +1,128 @@
+package dev.wildercord.client.wildlife;
+
+import dev.wildercord.Wildercord;
+import dev.wildercord.wildlife.LumenStag;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import static java.lang.Math.*;
+
+/** Daylight views of the registered animals, followed by a young animal
+ * and its characteristic response. No dummy renderer or client models. */
+public final class WildPortraitTest implements FabricClientGameTest {
+    private record Study(String name,float yaw,double focus,double distance,double incline) {}
+    private static final List<Study> STUDIES=List.of(
+        new Study("lumen_stag",-61,1.18,2.39,5),
+        new Study("rimehare",64,.39,1.03,7),
+        new Study("thistle_hedgehog",-62,.31,.94,6),
+        new Study("glimmerwing",180,1.23,.64,84),
+        new Study("cinderfox",63,.56,1.66,5)
+    );
+
+    private static void face(Mob mob,float angle) {
+        mob.setYRot(angle);
+        mob.setYBodyRot(angle);
+        mob.setYHeadRot(angle);
+    }
+
+    private static void record(ClientGameTestContext c,Consumer<String> command,
+                               Study study,String frame,double mult,double center,double pitch) {
+        double range=study.distance*mult;
+        double tilt=toRadians(pitch);
+        command.accept("tp @a 0.0 "+(181+center+sin(tilt)*range-1.62)+" "+(range*cos(tilt))+" 180 "+pitch);
+        c.waitTicks(7);
+        c.takeScreenshot(TestScreenshotOptions.of("field_"+study.name+"_"+frame).disableCounterPrefix());
+    }
+
+    @Override public void runTest(ClientGameTestContext c) {
+        boolean hidden=c.computeOnClient(mc->mc.gui.hud.isHidden());
+        try(var world=c.worldBuilder().create()) {
+            c.waitTicks(24);
+            var server=world.getServer();
+            Consumer<String> command=s->server.runCommand(s);
+            for(String instruction:List.of("gamerule spawn_mobs false","time set 4000","weather clear",
+                    "fill -14 180 -14 14 180 14 grass_block",
+                    "fill -14 181 -14 14 197 -14 brown_terracotta",
+                    "gamemode spectator @a","tp @a 0 181 4 180 0"))command.accept(instruction);
+            c.waitTicks(21);
+            c.runOnClient(mc->{
+                if(!hidden)mc.gui.hud.toggle();
+                mc.gui.toastManager().clear();
+            });
+            for(var study:STUDIES) {
+                int id=server.computeOnServer(s->{
+                    var level=s.overworld();
+                    var type=BuiltInRegistries.ENTITY_TYPE.getValue(Wildercord.id(study.name));
+                    if(type==null || !(type.create(level,EntitySpawnReason.COMMAND) instanceof Mob mob))
+                        throw new AssertionError("No such animal "+study.name);
+                    mob.snapTo(0,study.name.equals("glimmerwing")?182.1:181,0,study.yaw,0);
+                    face(mob,study.yaw);
+                    mob.setNoAi(true);
+                    mob.setNoGravity(true);
+                    mob.setPersistenceRequired();
+                    if(!level.addFreshEntity(mob))throw new AssertionError(study.name);
+                    return mob.getId();
+                });
+                c.waitTicks(11);
+                c.runOnClient(mc->{
+                    if(!(mc.level.getEntity(id) instanceof Mob mob))
+                        throw new AssertionError("Not tracked "+study.name);
+                    var renderer=mc.getEntityRenderDispatcher().getRenderer(mob);
+                    if(!(renderer instanceof WildlifeRenderer<?,?> animal)
+                        || !animal.sculpted(new WildlifeRenderState()))
+                        throw new AssertionError("Field mesh unavailable "+study.name);
+                    var invisible=new WildlifeRenderState();
+                    invisible.isInvisible=true;
+                    if(animal.sculpted(invisible))throw new AssertionError("Visible invisible animal");
+                });
+                record(c,command,study,"profile",1,study.focus,study.incline);
+                record(c,command,study,"distance",max(2.1,5.8/study.distance),study.focus,7);
+                server.runOnServer(s->face((Mob)s.overworld().getEntity(id),0));
+                c.waitTicks(8);
+                record(c,command,study,"front",1.13,study.focus,study.name.equals("glimmerwing")?21:study.incline);
+                server.runOnServer(s->face((Mob)s.overworld().getEntity(id),study.yaw));
+                c.waitTicks(8);
+                if(study.name.equals("glimmerwing")) {
+                    for(int i=0;i<3;i++) {
+                        int variant=i;
+                        server.runOnServer(s->((dev.wildercord.wildlife.Glimmerwing)s.overworld().getEntity(id)).setVariant(variant));
+                        record(c,command,study,"wings_"+i,1.06,study.focus,82);
+                        c.waitTicks(2);
+                        record(c,command,study,"turn_"+i,1.06,study.focus,71);
+                    }
+                }
+                if(study.name.equals("lumen_stag")) {
+                    server.runOnServer(s->((LumenStag)s.overworld().getEntity(id)).setPoseState(LumenStag.GRAZING,46));
+                    c.waitTicks(16);
+                    record(c,command,study,"graze",1.14,.87,8);
+                    server.runOnServer(s->((LumenStag)s.overworld().getEntity(id)).setPoseState(LumenStag.IDLE,0));
+                    c.waitTicks(18);
+                }
+                if(server.computeOnServer(s->s.overworld().getEntity(id) instanceof net.minecraft.world.entity.TamableAnimal)) {
+                    server.runOnServer(s->((net.minecraft.world.entity.TamableAnimal)s.overworld().getEntity(id)).setInSittingPose(true));
+                    c.waitTicks(14);
+                    record(c,command,study,"rest",1.12,study.focus,study.incline);
+                    server.runOnServer(s->((net.minecraft.world.entity.TamableAnimal)s.overworld().getEntity(id)).setInSittingPose(false));
+                    c.waitTicks(14);
+                }
+                if(server.computeOnServer(s->s.overworld().getEntity(id) instanceof Animal)) {
+                    server.runOnServer(s->((Animal)s.overworld().getEntity(id)).setBaby(true));
+                    c.waitTicks(7);
+                    record(c,command,study,"young",.76,study.focus*.58,study.incline);
+                }
+                server.runOnServer(s->s.overworld().getEntity(id).discard());
+                c.waitTicks(5);
+            }
+        } finally {
+            c.runOnClient(mc->{if(hidden!=mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+        }
+    }
+}

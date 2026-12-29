@@ -14,6 +14,10 @@ public final class SectFriends {
     private final SectCast owner;
     private final int[] trust=new int[SectCast.ROLL.size()];
     private final int[] meetings=new int[trust.length];
+    private final String[] subjects=new String[trust.length];
+    private final boolean[] replied=new boolean[trust.length];
+    private CourtPeers.Pause paused;
+    private int reviewed;
     private SectCast recent;
     // Old saves have counters but no transcript. Never invent a topic
     // for them, or for a conversation interrupted before its last line.
@@ -36,6 +40,17 @@ public final class SectFriends {
         }
     }
 
+    SectCast owner(){return owner;}
+    String subject(SectCast other){
+        String topic=subjects[other.ordinal()];
+        return topic==null?"":topic;
+    }
+    boolean answered(SectCast other){return replied[other.ordinal()];}
+    boolean opposite(SectFriends other){return answered(other.owner)!=other.answered(owner);}
+    int reviewed(){return reviewed;}
+    void reviewed(int pass){reviewed=Math.max(reviewed,pass);}
+    void pause(CourtPeers.Pause scene){paused=scene;}
+    CourtPeers.Pause interrupted(SectCast other){return paused!=null && paused.peer()==other?paused:null;}
     public int affinity(SectCast person){return trust[person.ordinal()];}
     public int meetings(SectCast person){return meetings[person.ordinal()];}
     public SectCast latest(){return recent;}
@@ -84,10 +99,10 @@ public final class SectFriends {
     int preference(SectCast candidate,long slot,int campus){
         int choice=Math.floorMod(mix(slot*58831+campus+candidate.ordinal()*439L),123);
         return choice+affinity(candidate)*3/5+(meetings(candidate)==0?12:0)
-            -(candidate==recent && reunions>0?36:0);
+            -(candidate==recent && reunions>0?36:0)+(interrupted(candidate)!=null && paused.current(slot)?96:0);
     }
 
-    boolean free(long slot){return slot!=lastSlot;}
+    boolean free(long slot){return slot!=lastSlot && (paused==null || slot!=paused.slot());}
     static boolean exchange(SectFriends a,SectFriends b,long slot,int change){
         return exchange(a,b,slot,change,"");
     }
@@ -95,19 +110,20 @@ public final class SectFriends {
         if(a.owner==b.owner || !a.free(slot) || !b.free(slot))return false;
         a.spoke(b.owner,slot,change);
         b.spoke(a.owner,slot,change);
-        a.discussed=b.discussed=subject;
-        a.listener=false;
-        b.listener=true;
+        a.receipt(b.owner,subject,false);
+        b.receipt(a.owner,subject,true);
         return true;
+    }
+    private void receipt(SectCast other,String heard,boolean reply){
+        listener=replied[other.ordinal()]=reply;
+        discussed=subjects[other.ordinal()]=CourtPeers.known(reply?other:owner,heard)?heard:"";
+        if(interrupted(other)!=null)paused=null;
     }
     /** Key in the visitor's language. This is the same exchange from
      * opposite sides of the table, even if one speaker later leaves. */
     public String recall(){
         if(recent==null || recent==owner || meetings(recent)==0 || discussed.isBlank())return "";
-        if(!discussed.equals((listener?recent:owner).rig()) && !switch(discussed){
-            case "quiet","quarrel","confide","news2","news3","news4","news5","news6" -> true;
-            default -> false;
-        })return "";
+        if(!CourtPeers.known(listener?recent:owner,discussed))return "";
         return "heard."+discussed+"."+(listener?1:0);
     }
     private void spoke(SectCast other,long slot,int change){
@@ -130,6 +146,10 @@ public final class SectFriends {
         for(var next:SectCast.ROLL){
             out.putInt("Trust_"+next.rig(),affinity(next));
             out.putInt("Hours_"+next.rig(),meetings(next));
+            if(!subject(next).isEmpty()){
+                out.putString("Told_"+next.rig(),subject(next));
+                if(answered(next))out.putBoolean("Replied_"+next.rig(),true);
+            }
         }
         out.putInt("Companion",recent.ordinal());
         out.putString("LastSubject",discussed);
@@ -138,16 +158,28 @@ public final class SectFriends {
         out.putLong("Dispute",lastScene);
         out.putLong("Apology",lastFix);
         out.putInt("Talks",reunions);
+        if(reviewed>0)out.putInt("ReviewedPass",reviewed);
+        if(paused!=null)paused.write(out);
     }
     void read(ValueInput in){
         for(var next:SectCast.ROLL){
             if(next==owner)continue;
             trust[next.ordinal()]=Math.clamp(in.getIntOr("Trust_"+next.rig(),affinity(next)),0,100);
             meetings[next.ordinal()]=Math.max(0,in.getIntOr("Hours_"+next.rig(),0));
+            String key=in.getStringOr("Told_"+next.rig(),"");
+            boolean answered=in.getBooleanOr("Replied_"+next.rig(),false);
+            if(meetings(next)>0 && CourtPeers.known(answered?next:owner,key)){
+                subjects[next.ordinal()]=key;
+                replied[next.ordinal()]=answered;
+            }
         }
         recent=SectCast.at(in.getIntOr("Companion",owner.friend().ordinal()));
         discussed=in.getStringOr("LastSubject","");
         listener=in.getBooleanOr("Answered",false);
+        // A pre-thread save only knows its most recent conversation.
+        if(recent!=owner && meetings(recent)>0)receipt(recent,discussed,listener);
+        reviewed=Math.max(0,in.getIntOr("ReviewedPass",0));
+        paused=CourtPeers.Pause.read(in,owner);
         lastSlot=in.getLongOr("Conversation",Long.MIN_VALUE);
         lastScene=in.getLongOr("Dispute",Long.MIN_VALUE);
         lastFix=in.getLongOr("Apology",Long.MIN_VALUE);

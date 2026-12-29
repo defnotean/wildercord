@@ -166,7 +166,7 @@ def guess_entity_carrier(entity_id: str) -> str:
     # Invisible Java seats travel with the riders. Give the bridge a
     # passenger vehicle, not a hostile mob. Keep these names exact.
     transport = {
-        "road_coach": "minecart", "hour_coach": "minecart",
+        "road_coach": "minecart", "hour_coach": "minecart", "street_seat": "minecart",
         "swan_seat": "birch_boat", "paper_launch": "birch_boat",
         "twelfth_boat": "oak_boat", "rainfish": "tropical_fish",
         "oathhold_citizen": "villager", "sect_member": "wandering_trader",

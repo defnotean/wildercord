@@ -28,6 +28,13 @@ public final class CityHours {
     }
     record Rhythm(int seed,int dawn,int weekDay,int work,int lunch,int length,int tea,
                   int visit,int wakeful,int pace,boolean night,boolean essential,boolean authored,boolean watch){
+        /** Late audiences work the next morning's second shift. Move
+         * breakfast and supper together so nobody loses sleep. */
+        Rhythm lateCurtain(){
+            int start=141+floorMod(seed>>>3,769);
+            return new Rhythm(seed,start,weekDay,work,lunch,length,tea,visit,wakeful,
+                pace,night,essential,authored,watch);
+        }
         int phase(long sky){return floorMod(sky-dawn,DAY);}
         long date(long sky){return floorDiv(sky-dawn,DAY);}
         int day(long sky){return floorMod(date(sky),7);}

@@ -1763,6 +1763,30 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.WalkAcrossTest"]
   },
+  "bench-view": {
+    "description": "Sit on existing street benches with the normal controls, test collisions, damage and reopening.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BenchViewTest"]
+  },
+  "in-the-field": {
+    "description": "Daylight portraits of wildlife at rest, in profile, at gameplay distance and when young.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.client.wildlife.WildPortraitTest"]
+  },
+  "bench-day": {
+    "description": "A seated twenty minute observation with sound, real time, sightlines and server and client load.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BenchDayTest"]
+  },
+  "road-company": {
+    "description": "Meet a miller, walk, share lunch, check the maker, return after a forgotten appointment.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadCompanyTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

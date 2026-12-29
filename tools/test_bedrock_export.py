@@ -17,7 +17,7 @@ import bedrock_export as be  # noqa: E402
 class BedrockExportTest(unittest.TestCase):
     def test_school_town_and_passenger_entities(self):
         for key, carrier in {
-            "road_coach": "minecart", "hour_coach": "minecart",
+            "road_coach": "minecart", "hour_coach": "minecart", "street_seat": "minecart",
             "swan_seat": "birch_boat", "paper_launch": "birch_boat",
             "twelfth_boat": "oak_boat", "rainfish": "tropical_fish",
             "oathhold_citizen": "villager", "sect_member": "wandering_trader",

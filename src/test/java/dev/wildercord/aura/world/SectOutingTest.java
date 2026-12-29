@@ -112,6 +112,21 @@ class SectOutingTest {
         assertEquals(.28,SectOuting.step(.3,.28,9),1e-6);
     }
 
+    @Test void eyesRiseToTheSkyAndBrieflyFollowTheVisitor(){
+        for(var role:SectCast.ROLL)for(var job:new Job[]{Job.NIGHT,Job.DUSK}){
+            float pitch=0;
+            for(int beat=1;beat<=210;beat++){
+                boolean turn=beat>=76 && beat<123;
+                float next=SectOuting.followSky(job,pitch,beat,role.ordinal(),turn,-.3,2);
+                assertTrue(Math.abs(next-pitch)<=3.301F);
+                assertTrue(next>=-31 && next<=24);
+                if(beat==53 || beat==172)assertTrue(job==Job.NIGHT?next< -23:next< -4 && next> -12);
+                if(beat==106)assertEquals(8.5F,next,.2F);
+                pitch=next;
+            }
+        }
+    }
+
     @Test void personalLinesAreDistinctAndUseTheActualDish(){
         var voices=new HashSet<String>();
         for(var who:SectCast.ROLL)assertTrue(voices.add(SectOutingTalk.wish(who)));

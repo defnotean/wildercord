@@ -1218,6 +1218,8 @@ def write_lang(runes):
     # ---- lore pack
     import road_messages
     lang.update(road_messages.LANG)
+    import road_company
+    lang.update(road_company.LANG)
     import returned_letters
     lang.update(returned_letters.LANG)
     import rusks_bell

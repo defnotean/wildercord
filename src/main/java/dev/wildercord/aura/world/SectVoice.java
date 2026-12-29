@@ -21,6 +21,12 @@ public record SectVoice(SectMember student) implements Speaker {
 
     private SectCast pupil(){return student.person();}
     @Override public String key(){return student.visitorKey(pupil());}
+    @Override public long context(){return student.exchange().context(student);}
+    @Override public boolean admits(ServerPlayer guest){
+        return !student.talkingWithAnother(guest) && student.outing.permits(guest)
+            && student.exchange().admits(student,guest)
+            && (!student.company().busy() || student.company().with(guest));
+    }
     @Override public Component place(){return Component.translatable("sect.wildercord.school."+house());}
     private String house(){return MastersRules.schoolId(student.school());}
 
@@ -57,6 +63,8 @@ public record SectVoice(SectMember student) implements Speaker {
 
     @Override public Page page(ServerPlayer guest,int route,VisitorBook book){
         if(!student.outing.permits(guest))return new Page(Component.literal("I'm helping someone else just now."),0);
+        if(student.resident() && SchoolVisit.accepts(route))return student.exchange().answer(student,guest,route);
+        if(route!=HOME)student.exchange().aside(student,guest);
         if(student.resident() && SectOutingTalk.accepts(route))return SectOutingTalk.page(student,guest,route);
         if(TheBandage.accepts(route)){
             var lesson=TheBandage.find(student,guest);
@@ -83,6 +91,7 @@ public record SectVoice(SectMember student) implements Speaker {
         var menu=new java.util.ArrayList<>(page.menu());
         var injury=TheBandage.find(student,guest);
         if(injury!=null)menu.replaceAll(option->option.next()==TODAY?injury.topic():option);
+        else if(student.exchange().offer(student,guest))menu.replaceAll(option->option.next()==TODAY?SchoolVisit.ask():option);
         menu.add(SectVisits.ask("company",SectVisits.COMPANY));
         menu.add(SectVisits.ask("help",SectVisits.HELP));
         return new Page(page.words(),menu,page.remember());

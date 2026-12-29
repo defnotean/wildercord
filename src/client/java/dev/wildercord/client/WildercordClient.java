@@ -44,6 +44,7 @@ public final class WildercordClient implements ClientModInitializer {
 		dev.wildercord.client.fx.CampConcordClient.init();
 		// Bolts are drawn entirely with particles sent from the server.
 		EntityRendererRegistry.register(WildercordEntities.RUNE_BOLT, NoopRenderer::new);
+        EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.StreetSeat.TYPE, NoopRenderer::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.SwanRide.TYPE, net.minecraft.client.renderer.entity.NoopRenderer::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.Rainfish.TYPE, dev.wildercord.client.oathhold.RainfishView::new);
         EntityRendererRegistry.register(dev.wildercord.world.sites.oathhold.PaperLaunch.TYPE, dev.wildercord.client.oathhold.FoldedView::new);

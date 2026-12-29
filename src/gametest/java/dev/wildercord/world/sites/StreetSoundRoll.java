@@ -19,12 +19,18 @@ public final class StreetSoundRoll implements AutoCloseable {
         .name("Street proof ",0).daemon(true).factory());
     private final ArrayDeque<CompletableFuture<Void>> pending=new ArrayDeque<>();
     private final Path sound;
+    private final BenchRecording bench;
     private final net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client;
     public StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
+        this(client,false);
+    }
+    public StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client,
+                           boolean observation){
         this.client=client;
         var c=System.getenv("ALSOFT_CONF");
         sound=c!=null && c.endsWith(".ini") && "wave".equals(System.getenv("ALSOFT_DRIVERS"))?
             Path.of(c.substring(0,c.length()-4)+".wav"):null;
+        bench=observation && sound!=null?new BenchRecording(sound):null;
     }
     public boolean enabled(){return sound!=null;}
     private long sample(){
@@ -46,7 +52,8 @@ public final class StreetSoundRoll implements AutoCloseable {
             if(writers.isShutdown()){image.close();return;}
             writers.execute(()->{
                 try(image){
-                    image.writeToFile(Path.of("screenshots",name+".png"));
+                    if(bench==null)image.writeToFile(Path.of("screenshots",name+".png"));
+                    else bench.save(image,name);
                     ready.complete(null);
                 }catch(Throwable t){ready.completeExceptionally(t);}
             });

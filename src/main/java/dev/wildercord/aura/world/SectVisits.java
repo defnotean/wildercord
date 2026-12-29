@@ -89,31 +89,33 @@ final class SectVisits {
         menu.add(BACK);
         var text=t("company",t("bond."+lower(memory.bond())),t("mood."+m.life().mood(m.level().getGameTime()).id()),
             memory.walks(),memory.practices(),memory.defences());
-        String last=shared();
-        if(!last.isEmpty())text=text.copy().append("\n").append(last);
+        Component last=shared();
+        if(last!=null)text=text.copy().append("\n").append(last);
         return new Page(text,menu,0);
     }
 
     /** Only this guest's own pages can recall a shared walk or lesson. */
-    private String shared(){
+    private Component shared(){
         var book=Life.history(m).memories();
         var who=Life.identity(guest);
         for(int i=book.size()-1;i>=0;i--){
             var note=book.get(i);
             if(!note.other().equals(who))continue;
+            var visit=SchoolVisit.recall(note.subject());
+            if(visit!=null)return visit;
             switch(note.what()){
                 case TRIP->{
                     var stop=CourtWalk.Visit.parse(note.subject());
-                    if(stop!=null)return stop.recall();
+                    if(stop!=null)return Component.literal(stop.recall());
                 }
                 case TRAINED->{
                     var mark=TrainingNotes.Mark.parse(note.subject());
-                    if(mark!=null)return mark.recall();
+                    if(mark!=null)return Component.literal(mark.recall());
                 }
                 default->{}
             }
         }
-        return "";
+        return null;
     }
 
     private Page news(){

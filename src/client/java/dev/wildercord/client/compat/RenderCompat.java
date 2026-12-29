@@ -38,35 +38,39 @@ import org.jspecify.annotations.Nullable;
 public final class RenderCompat {
 	private static final SwingAnimation GLAIVE_SWING = new SwingAnimation(SwingAnimationType.WHACK, 10);
 
-	private static final RenderPipeline WISP_GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET)
-		.withLocation(Wildercord.id("pipeline/wisp_glow"))
-		.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-		.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
-		.build();
-	private static final OitPipelineSet WISP_GLOW_OIT = OitPipelineSet.builder("wildercord_wisp_glow",
-		RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
+	// Sampling a skeleton only needs the matrix helpers. Load the GPU
+	// pipelines and the particle mixin on the first material request.
+	private static final class Layers {
+		private static final RenderPipeline WISP_GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET)
+			.withLocation(Wildercord.id("pipeline/wisp_glow"))
+			.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+			.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+			.build();
+		private static final OitPipelineSet WISP_GLOW_OIT = OitPipelineSet.builder("wildercord_wisp_glow",
+			RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
 
-	private static final RenderPipeline AURA_BODY_GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET)
-		.withLocation(Wildercord.id("pipeline/aura_body_glow"))
-		.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-		.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
-		.build();
-	private static final OitPipelineSet AURA_BODY_GLOW_OIT = OitPipelineSet.builder("wildercord_aura_body_glow",
-		RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
+		private static final RenderPipeline AURA_BODY_GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET)
+			.withLocation(Wildercord.id("pipeline/aura_body_glow"))
+			.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+			.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+			.build();
+		private static final OitPipelineSet AURA_BODY_GLOW_OIT = OitPipelineSet.builder("wildercord_aura_body_glow",
+			RenderPipeline.builder(RenderPipelines.ENERGY_SWIRL_SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
 
-	private static final RenderPipeline GLOW_PARTICLE_PIPELINE = RenderPipeline.builder(RenderPipelinesAccessor.wildercord$particleSnippet())
-		.withLocation(Wildercord.id("pipeline/glow_particle"))
-		.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-		.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
-		.build();
-	private static final OitPipelineSet GLOW_PARTICLE_OIT = OitPipelineSet.builder("wildercord_glow_particle",
-		RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
+		private static final RenderPipeline GLOW_PARTICLE_PIPELINE = RenderPipeline.builder(RenderPipelinesAccessor.wildercord$particleSnippet())
+			.withLocation(Wildercord.id("pipeline/glow_particle"))
+			.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+			.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+			.build();
+		private static final OitPipelineSet GLOW_PARTICLE_OIT = OitPipelineSet.builder("wildercord_glow_particle",
+			RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
 
-	private static final RenderPipeline DARK_PARTICLE_PIPELINE = RenderPipeline.builder(RenderPipelinesAccessor.wildercord$particleSnippet())
-		.withLocation(Wildercord.id("pipeline/dark_particle"))
-		.withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendOp.REVERSE_SUBTRACT)))
-		.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
-		.build();
+		private static final RenderPipeline DARK_PARTICLE_PIPELINE = RenderPipeline.builder(RenderPipelinesAccessor.wildercord$particleSnippet())
+			.withLocation(Wildercord.id("pipeline/dark_particle"))
+			.withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendOp.REVERSE_SUBTRACT)))
+			.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+			.build();
+	}
 
 	private RenderCompat() {}
 
@@ -144,36 +148,36 @@ public final class RenderCompat {
 	}
 
 	public static RenderPipeline wispGlowPipeline() {
-		return WISP_GLOW_PIPELINE;
+		return Layers.WISP_GLOW_PIPELINE;
 	}
 
 	public static RenderPipeline auraBodyGlowPipeline() {
-		return AURA_BODY_GLOW_PIPELINE;
+		return Layers.AURA_BODY_GLOW_PIPELINE;
 	}
 
 	public static RenderPipeline glowParticlePipeline() {
-		return GLOW_PARTICLE_PIPELINE;
+		return Layers.GLOW_PARTICLE_PIPELINE;
 	}
 
 	public static RenderPipeline darkParticlePipeline() {
-		return DARK_PARTICLE_PIPELINE;
+		return Layers.DARK_PARTICLE_PIPELINE;
 	}
 
 	public static RenderType wispGlowRenderType(Identifier texture) {
 		return RenderType.create("wildercord_wisp_glow",
-			RenderSetup.builder(WISP_GLOW_PIPELINE).setOitPipelines(WISP_GLOW_OIT).withTexture("Sampler0", texture).sortOnUpload().createRenderSetup());
+			RenderSetup.builder(Layers.WISP_GLOW_PIPELINE).setOitPipelines(Layers.WISP_GLOW_OIT).withTexture("Sampler0", texture).sortOnUpload().createRenderSetup());
 	}
 
 	public static RenderType auraBodyGlowRenderType(Identifier texture) {
 		return RenderType.create("wildercord_aura_body_glow",
-			RenderSetup.builder(AURA_BODY_GLOW_PIPELINE).setOitPipelines(AURA_BODY_GLOW_OIT).withTexture("Sampler0", texture).sortOnUpload().createRenderSetup());
+			RenderSetup.builder(Layers.AURA_BODY_GLOW_PIPELINE).setOitPipelines(Layers.AURA_BODY_GLOW_OIT).withTexture("Sampler0", texture).sortOnUpload().createRenderSetup());
 	}
 
 	public static SingleQuadParticle.Layer glowParticleLayer() {
-		return new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, GLOW_PARTICLE_PIPELINE, GLOW_PARTICLE_OIT);
+		return new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, Layers.GLOW_PARTICLE_PIPELINE, Layers.GLOW_PARTICLE_OIT);
 	}
 
 	public static SingleQuadParticle.Layer darkParticleLayer() {
-		return new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_PARTICLES, DARK_PARTICLE_PIPELINE);
+		return new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_PARTICLES, Layers.DARK_PARTICLE_PIPELINE);
 	}
 }

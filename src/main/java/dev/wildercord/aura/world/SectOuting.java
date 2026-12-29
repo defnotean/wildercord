@@ -67,7 +67,7 @@ final class SectOuting {
     private long lease,expires,day,lastHint,askAgain;
     private Vec3 prior,other;
     private double walked;
-    private float companionYaw;
+    private float companionYaw,pitch;
 
     boolean active(){return guest!=null;}
     boolean permits(ServerPlayer p){return !active() || p==guest;}
@@ -168,6 +168,7 @@ final class SectOuting {
         quiet=silent;
         destination=place;
         elapsed=hands=unseen=0;
+        pitch=0;
         walked=0;
         helped=loaded=started=false;
         quarry=null;
@@ -178,6 +179,10 @@ final class SectOuting {
         lastHint=now;
         m.reconsider();
         return "";
+    }
+
+    boolean lookout(Plan plan){
+        return active() && started && job.sky() && plan!=null && plan==destination;
     }
 
     Plan choose(Plan plan){
@@ -387,11 +392,33 @@ final class SectOuting {
      * directly behind us. Leave a few beats to face the station again. */
     private void turn(SectMember m,boolean toGuest){
         float base=m.getYRot();
-        if(elapsed==1)companionYaw=base;
+        if(elapsed<=1)companionYaw=base;
         float aim=toGuest && guest.position().subtract(m.position()).horizontalDistanceSqr()>.12
             ?(float)Math.toDegrees(Math.atan2(m.getX()-guest.getX(),guest.getZ()-m.getZ())):base;
         companionYaw=net.minecraft.util.Mth.rotLerp(.18F,companionYaw,aim);
         m.face(companionYaw);
+    }
+
+    /** Keep the horizon lower than the stars. Return from a glance in
+     * measured steps, even when the other player moves to a higher stair. */
+    static float followSky(Job job,float pitch,int beat,int seat,boolean glance,double eyes,double apart){
+        float drift=(float)Math.sin(.047*beat+seat)*2.8F;
+        float target=glance?(float)-Math.toDegrees(Math.atan2(eyes,Math.max(.1,apart)))
+            :(job==Job.NIGHT?-27:-8)+drift;
+        float delta=(Math.clamp(target,-31F,24F)-pitch)*.24F;
+        return pitch+Math.clamp(delta,-3.3F,3.3F);
+    }
+
+    private void look(SectMember m,boolean glance){
+        turn(m,glance);
+        Vec3 delta=guest.getEyePosition().subtract(m.getEyePosition());
+        pitch=followSky(job,pitch,elapsed,m.seat(),glance,delta.y,delta.horizontalDistance());
+        // LookControl normally approaches its target from zero pitch.
+        // Give it the actual (already eased) sightline on every tick.
+        double x=glance?delta.x:-7,z=glance?delta.z:0;
+        if(x*x+z*z<.01){x=-.1;z=0;}
+        double y=-Math.tan(Math.toRadians(pitch))*Math.hypot(x,z);
+        m.getLookControl().setLookAt(m.getX()+x,m.getEyeY()+y,m.getZ()+z,19,40);
     }
 
     /** The feet have reached the scheduled tile. Walking and head
@@ -434,17 +461,15 @@ final class SectOuting {
             turn(m,elapsed<61);
             if(elapsed<61)m.getLookControl().setLookAt(guest,18,15);
             if(elapsed>=76)end(m,"");
-        }else if(job.sky() && plan==destination){
-            if(!close(m,4.2) || !world.canSeeSky(guest.blockPosition().above()))return;
+        }else if(lookout(plan)){
             if(!world.canSeeSky(m.blockPosition().above())){
                 end(m,"The roof blocks the view.");
                 return;
             }
-            elapsed++;
-            boolean glance=!quiet && elapsed>=76 && elapsed<123;
-            turn(m,glance);
-            if(glance)m.getLookControl().setLookAt(guest,26,18);
-            else m.getLookControl().setLookAt(m.getX()-7,m.getEyeY()+(job==Job.DUSK?1:5),m.getZ(),22,12);
+            boolean together=close(m,4.2) && world.canSeeSky(guest.blockPosition().above());
+            if(together)elapsed++;
+            look(m,together && !quiet && elapsed>=76 && elapsed<123);
+            if(!together)return;
             if(elapsed==18)tell(m,job==Job.DUSK?"Look west. See how the light climbs the walls?":"Give your eyes a moment to settle.");
             if(elapsed==102)tell(m,SectOutingTalk.wish(m.person()));
             if(elapsed>=211){

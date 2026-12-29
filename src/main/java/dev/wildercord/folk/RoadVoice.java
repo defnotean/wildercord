@@ -49,10 +49,20 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         return words(s,state.second(s)?"received_b":"received_a");
     }
     @Override public String key(){return "road/"+work.role()+"/"+resident.getUUID();}
+    @Override public long context(){
+        var field=RoadHand.look(resident);
+        return field==null?0:RoadCompany.turn(resident)^((long)(field.ordinal()+1)<<56);
+    }
+    private RoadStories stories(ServerPlayer p){
+        var field=RoadHand.look(resident);
+        return field!=null && resident instanceof Mob m?new RoadStories(m,field,p):null;
+    }
     @Override public Component place(){return line("circle."+work.circuit());}
     @Override public Page page(int route,VisitorBook memory){return new Page(words(work,"hello"),0,BACK);}
     @Override public void listen(ServerPlayer guest,boolean first,boolean finished){
         if(finished || !(resident instanceof Mob mob))return;
+        var visit=stories(guest);
+        if(first && visit!=null)visit.greet();
         mob.getNavigation().stop();
         mob.getLookControl().setLookAt(guest,35,35);
         LocalFolk.greet(resident,first);
@@ -81,6 +91,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     }
 
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
+        var visit=stories(p);
+        if(visit!=null && route>=RoadStories.VISIT)return visit.page(route);
         var state=RoadBook.of(p);
         var origin=work.before();
         int row=work.circuit();
@@ -136,6 +148,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         if(state.complete(row))menu.add(ask(RoadBook.ready(p,row)?"daily":"rest",PAY));
         else menu.add(ask("ahead",NEWS));
         String response=state.arrived(work) && memory.find(key())>0?"later":"hello";
-        return new Page(words(work,response),menu,memory.find(key())==0?VISIT:0);
+        Component welcome=words(work,response);
+        if(visit!=null)welcome=visit.greeting(menu,welcome);
+        return new Page(welcome,menu,memory.find(key())==0?VISIT:0);
     }
 }

@@ -7,6 +7,8 @@ import dev.wildercord.folk.LocalFolk;
 import dev.wildercord.content.SacredPigQuest;
 import dev.wildercord.content.Buttercup;
 import dev.wildercord.folk.RoadHand;
+import dev.wildercord.folk.RoadCompany;
+import dev.wildercord.client.oathhold.RoadLunch;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
@@ -96,6 +98,7 @@ public final class FolkPortrait {
             snap=new Frame("buttercup","",.915F,v.bodyRot,v.ageInTicks,pose,v.ageInTicks/20,pose==null?0:1,
                 step==Buttercup.WELL.ordinal()?.62F:0,null,0,null);
         }else if(worker!=null){
+            RoadLunch.extract(entity,v);
             int swatch=RoadHand.dyes(entity.getUUID());
             float size=worker.height*(.969F+.019F*((swatch>>>8)&3));
             if(entity.isSleeping()){
@@ -106,7 +109,13 @@ public final class FolkPortrait {
                 float since=entity.level().getGameTime()-LocalFolk.greeting(entity)+partial;
                 boolean talking=entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager merchant
                     && merchant.isTrading();
-                snap=resident(entity,v,worker.rig,size,worker.duration,since,talking,swatch,0);
+                long start=RoadCompany.making(entity);
+                if(start>=0 && !talking && v.walkAnimationSpeed<.102F && worker.duration>0){
+                    float clock=Math.max(0,entity.level().getGameTime()-start+partial);
+                    float mix=Math.min(1,clock/4F)*StreetStride.work(v.walkAnimationSpeed);
+                    snap=new Frame(worker.rig,"",size,v.bodyRot,v.ageInTicks,"work",
+                        clock/20F%worker.duration,mix,1-.72F*mix,"",swatch,null);
+                }else snap=resident(entity,v,worker.rig,size,worker.duration,since,talking,swatch,0);
             }
         }
         else if(entity instanceof OathholdCitizen actor && actor.isSleeping()){
@@ -393,7 +402,7 @@ public final class FolkPortrait {
                 seconds=role.sword() || role==SectRole.INSTRUCTOR?
                     (Math.floorMod(clock,96)+partial)/20:age/20;
             }
-            case SectMember.REST -> {act="vigil";seconds=age/20;}
+            case SectMember.REST -> {act=m.skyWatch()?"watch":"vigil";seconds=age/20;}
             case SectMember.STILL -> kit="kit_steel";
             default -> {
                 act=duty.clip;
@@ -407,7 +416,7 @@ public final class FolkPortrait {
         }
         // On a quiet mark, retain a person's own belongings. Any
         // assignment, active partner, injury scene or new duty wins.
-        if(pupil.rank==role && sparring==null && m.matchStart()==0 && between(pupil,duty,t)
+        if(pupil.rank==role && sparring==null && m.matchStart()==0 && !m.skyWatch() && between(pupil,duty,t)
                 && !m.isSleeping() && v.walkAnimationSpeed<.06F){
             String held=keepsake(pupil);
             if(held!=null){kit=held;act="at_ease";seconds=age/20;w=1;}
@@ -435,7 +444,7 @@ public final class FolkPortrait {
             if(role==SectRole.SWEEPER && (pupil!=SectCast.GARDENER || duty!=SectDuty.IDLE))kit="kit_broom";
         }
         return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
-            duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0,hand);
+            m.skyWatch() || duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0,hand);
     }
 
     private static Frame exhibition(OathholdCitizen actor,LivingEntityRenderState v,float partial){
@@ -556,6 +565,7 @@ public final class FolkPortrait {
             sparring.submit(mesh,skin,stack,collector,v,light,overlay);
             return;
         }
+        RoadLunch.draw(v,stack,collector);
         stack.pushPose();
         try{
             // InventoryScreen sets bodyRot after extracting entity data.
@@ -580,13 +590,14 @@ public final class FolkPortrait {
                 var hit=v.getData(HOOK);
                 if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,seconds,weight,hit,unit,light);
             }
-            LaneHands.draw(v,stack,collector,mesh,base,age,action,seconds,weight,v.scale*s.scale);
+            var carrying=LaneHands.carrying(v,mesh,base,age,action,seconds,weight,v.scale*s.scale);
+            LaneHands.draw(carrying,v,stack,collector,mesh,base,age,action,seconds,weight,v.scale*s.scale);
             if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,seconds,weight,
                 s.age,v.distanceToCameraSq,light,overlay);
             if(!dev.wildercord.client.oathhold.AtTheStone.submit(v,stack,collector,mesh,skin,base,age,action,
                     seconds,weight,s.kit,s.palette,light,overlay))
                 collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                    (pose,buffer)->mesh.resident(base,age,action,seconds,weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
+                    (pose,buffer)->mesh.carryingResident(carrying,base,age,action,seconds,weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay));
         }finally{
             stack.popPose();
         }

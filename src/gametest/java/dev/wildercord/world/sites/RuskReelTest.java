@@ -58,6 +58,14 @@ public class RuskReelTest extends StreetFilm {
             double q=i/86.;
             angle(t,-1.357+1.741*q,2.023-.36*q,701.879+.136*sin(q*PI),0,1.493,700);
         });
+        // Opposite three-quarter view, before the next treat. Check the
+        // grounded paws and the spun fur along the back of the collar.
+        client.waitTicks(12);
+        var stand=world.getServer().computeOnServer(s->pet.position());
+        double u=stand.x-.5,v=stand.z-.5;
+        view("resting",u+.673,1.811,v+2.101,u,1.47,v);
+        view("ear",u-1.88,1.72,v+1.202,u,1.53,v);
+        view("distant",u+1.192,2.59,v+6.61,u,1.35,v);
         for(int k=0;k<2;k++){
             if(k!=0)world.getServer().runCommand("time add 1d");
             server(()->touch(new ItemStack(Items.COD)));

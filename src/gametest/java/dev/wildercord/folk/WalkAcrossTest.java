@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.*;
 
 /** Physical walk cycles. The server sets a destination, the observer
@@ -44,9 +46,12 @@ public final class WalkAcrossTest extends BuildingGallery {
     }
 
     private void walk(){
-        subject.setNoAi(false);
+        if(!subject.onGround())return;
         var p=pos(0,0,5);
-        check(subject.getNavigation().moveTo(p.x,p.y,p.z,subject instanceof OathholdCitizen?.294:.343),"blocked");
+        if(subject instanceof OathholdCitizen)
+            check(subject.getNavigation().moveTo(p.x,p.y,p.z,.36),"blocked on "+subject.blockPosition());
+        else
+            subject.getBrain().setMemory(MemoryModuleType.WALK_TARGET,new WalkTarget(BlockPos.containing(p),.407F,0));
     }
 
     private Pose read(){
@@ -67,10 +72,14 @@ public final class WalkAcrossTest extends BuildingGallery {
         double span=job==null?4.61:(i&1)==0?4.18:4.87;
         view(id+"_still",-Math.sin(theta)*span,1.43,Math.cos(theta)*span,0,1.058,0);
         Pose before=read();
+        // Ground navigation only accepts a path after the first physics
+        // tick with AI. A signed villager follows a brain walk target.
+        server(()->subject.setNoAi(false));
+        world.getServer().waitFor(s->subject.onGround(),22);
         server(this::walk);
         int planted=0,photos=0;
         Pose last=before;
-        for(int k=0;k<125;k++){
+        for(int k=0;k<150;k++){
             client.waitTicks(1);
             var now=read();
             double stride=now.z-before.z;

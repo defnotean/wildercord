@@ -26,6 +26,16 @@ public final class SectSparring {
     private FencingGround floor=FencingGround.FLAT;
     private BlockPos sampled;
     private int axis;
+    private String stop="";
+    /** Last halted pass, transient. Both partners report the same side
+     * and clock for the observer who is tracing an interrupted lesson. */
+    public String lastStop(){return stop;}
+    private void halt(SectMember m,long now,String why,Vec3 wanted){
+        stop=why+" seat="+m.seat()+" age="+(now-m.matchStart())+" code="+m.matchCode()+
+            " at="+m.position()+" target="+wanted+" grounded="+m.onGround();
+        if(peer!=null)peer.sparring().stop=stop;
+        leave(m,now);
+    }
     public boolean reviewing(){return talk!=null;}
     public FencingGround ground(SectMember m){
         int code=m.matchCode()>>23&3;
@@ -204,16 +214,16 @@ public final class SectSparring {
         if(peer.level()!=level || peer.sparring().peer!=m || !available(m) || !available(peer)
                 || m.duty()!=SectDuty.DRILL || peer.duty()!=SectDuty.DRILL
                 || !m.hasLineOfSight(peer) || Math.abs(m.getY()-m.matchMark().getY())>.58){
-            leave(m,now);
+            halt(m,now,"partner unavailable",peer.position());
             return false;
         }
         if(m.seat()==pass.leader() && PracticeLane.occupied(level,m,peer)){
-            leave(m,now);
+            halt(m,now,"occupied",peer.position());
             return true;
         }
         if(age>pass.duration()){
             if(!pass.answered() || stepped!=now-1 || peer.sparring().stepped!=now-1){
-                leave(m,now);
+                halt(m,now,"missed answer or step",peer.position());
                 return true;
             }
             return settle(m,level,now);
@@ -227,22 +237,39 @@ public final class SectSparring {
         var at=world(m.matchMark(),code,motion.x(lead),y,motion.z(lead));
         var delta=at.subtract(m.position());
         var steel=SwordMesh.practice(m.school(),DiscipleForm.of(m.person()).grade(m.strength()));
-        if(!Float.isFinite(y) || Math.abs(delta.y)>.52 || delta.horizontalDistanceSqr()>1.25
-                || !FighterRig.planted(motion,lead,h,floor)
-                || !PracticeLane.clear(level,m,peer,m.matchMark(),code,pass,age,lead,h,steel,floor)){
-            leave(m,now);
+        if(!Float.isFinite(y) || Math.abs(delta.y)>.52 || delta.horizontalDistanceSqr()>1.25){
+            halt(m,now,"unsupported stride",at);
+            return true;
+        }
+        if(!FighterRig.planted(motion,lead,h,floor)){
+            halt(m,now,"unsupported foot",at);
+            return true;
+        }
+        if(!PracticeLane.clear(level,m,peer,m.matchMark(),code,pass,age,lead,h,steel,floor)){
+            halt(m,now,"weapon clearance",at);
             return true;
         }
         m.face(bearing(code));
         m.setXxa(0);
         m.setZza(0);
         m.setDeltaMovement(Vec3.ZERO);
-        // Let collision handle the step up and the descent. A blocked
-        // knee or a missing tread cancels the bout before either touch.
+        // The root is driven horizontally each tick, so vanilla's
+        // grounded auto-step may be unavailable at the carpet lip.
+        // Clear the rise before crossing that lip, and descend only
+        // after the rear foot has cleared it. The collision mover owns
+        // every step, including a blocked rise under a low ceiling.
+        if(delta.y>.001){
+            m.move(MoverType.SELF,new Vec3(0,delta.y,0));
+            if(m.getY()<at.y-.001){
+                halt(m,now,"low ceiling",at);
+                return true;
+            }
+        }
         m.move(MoverType.SELF,delta.multiply(1,0,1));
-        if(at.y<m.getY()-.001)m.move(MoverType.SELF,new Vec3(0,at.y-m.getY()-.001,0));
+        if(at.y<m.getY()-.001 || delta.y>.001)
+            m.move(MoverType.SELF,new Vec3(0,Math.min(0,at.y-m.getY())-.001,0));
         if(m.distanceToSqr(at)>.055){
-            leave(m,now);
+            halt(m,now,"blocked root",at);
             return true;
         }
         stepped=now;
@@ -260,7 +287,7 @@ public final class SectSparring {
         if(beat!=null && beat.cue()==FencingPass.Cue.CROSS){
             if(!pass.answered()){
                 var decision=ExchangeRead.assess(m,peer,pass,age);
-                if(decision==null){leave(m,level.getGameTime());return;}
+                if(decision==null){halt(m,level.getGameTime(),"first crossing",peer.position());return;}
                 int code=decision.apply(m.matchCode());
                 var continuation=new FencingPass(m.school(),m.seat()&~1,code);
                 pass=continuation;
@@ -268,7 +295,7 @@ public final class SectSparring {
                 m.match(code,m.matchStart(),m.matchMark());
                 peer.match(decision.apply(peer.matchCode()),peer.matchStart(),peer.matchMark());
             }else if(ExchangeRead.grip(m,pass,age,true)==null || ExchangeRead.grip(peer,pass,age,false)==null){
-                leave(m,level.getGameTime());return;
+                halt(m,level.getGameTime(),"later crossing",peer.position());return;
             }
         }
         FenceSound.drill(level,m,peer,pass,age);

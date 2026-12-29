@@ -252,6 +252,11 @@ public final class SectMember extends PathfinderMob {
     private int attempts;
     private BlockPos east=BlockPos.ZERO, north=BlockPos.ZERO, center=BlockPos.ZERO;
 
+    // A transient pose detail rides with the existing duty. Prayer and a
+    // walk to see the sky still count as rest to DiscipleLife and the
+    // visitor book. Late observers immediately see the right stance.
+    private static final int SKY_WATCH=1<<8;
+    public boolean skyWatch(){return (entityData.get(ACTION)&SKY_WATCH)!=0;}
     public SectDuty duty(){return SectDuty.of(action());}
     public double stride(){
         return switch(person()){
@@ -334,7 +339,7 @@ public final class SectMember extends PathfinderMob {
     public int campus(){return campus;}
     public SectCast person(){return SectCast.at(seat());}
     public int seat(){return entityData.get(SEAT);}
-    public int action(){return entityData.get(ACTION);}
+    public int action(){return entityData.get(ACTION)&~SKY_WATCH;}
     public long changed(){return entityData.get(CHANGED);}
     public BlockPos post(SectRole.Period when){
         return posts[when.ordinal()]==null?blockPosition():posts[when.ordinal()];
@@ -424,7 +429,7 @@ public final class SectMember extends PathfinderMob {
     }
 
     private void act(int next){
-        if(action()==next)return;
+        if(entityData.get(ACTION)==next)return;
         entityData.set(ACTION,next);
         entityData.set(CHANGED,level().getGameTime());
     }
@@ -618,11 +623,12 @@ public final class SectMember extends PathfinderMob {
             }
             duty=SectDuty.SNOOZE;
         }
-        act(duty.ordinal());
+        act(duty.ordinal() | (outing.lookout(schedule)?SKY_WATCH:0));
         var arrived=schedule;
         hearth.work(level,this,arrived,level.getOverworldClockTime());
         gathering.work(this,level,arrived,level.getOverworldClockTime());
         if(outing.active())outing.arrived(this,level,arrived);
+        if(exchange.attending(this))return;
         if(duty==SectDuty.SOCIAL || duty==SectDuty.WATCH || duty==SectDuty.WAIT){
             if((tickCount+seat())%13==0){
                 Player guest=level.getNearestPlayer(this,4);
@@ -634,6 +640,10 @@ public final class SectMember extends PathfinderMob {
     @Override public InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND || player.isSpectator())return InteractionResult.PASS;
         if(player instanceof ServerPlayer helper && outing.use(this,helper))return InteractionResult.SUCCESS;
+        if(player instanceof ServerPlayer bystander && !exchange.admits(this,bystander)){
+            bystander.sendOverlayMessage(SchoolVisit.busy());
+            return InteractionResult.SUCCESS;
+        }
         var item=player.getItemInHand(hand);
         if(dev.wildercord.world.sites.oathhold.MorningEdition.issue(item)){
             if(player instanceof ServerPlayer server)SchoolNews.read(this,server,item);
@@ -667,12 +677,15 @@ public final class SectMember extends PathfinderMob {
         if(!outing.permits(player))return;
         if(hello)chippedStone.leave(this);
         if(finished && !hello){
-            if(visitor==player)until=0;
+            if(visitor==player){
+                until=0;
+                if(exchange.finished(this,player))visitor=null;
+            }
             return;
         }
         if(hello && circle!=null)circle.interrupt(this);
         if(isSleeping())stopSleeping();
-        exchange.leave(this);
+        if(!exchange.visiting(this,player))exchange.leave(this);
         sparring.leave(this,level().getGameTime());
         visitor=player;
         guestAtFire(0);

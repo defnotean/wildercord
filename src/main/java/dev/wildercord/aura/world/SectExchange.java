@@ -2,9 +2,11 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.world.SectDay.Plan;
 import dev.wildercord.aura.world.SectDay.Beat;
+import dev.wildercord.folk.FolkTalk;
 import java.util.Comparator;
 import java.util.Locale;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import static dev.wildercord.aura.world.SectDuty.*;
 import static dev.wildercord.aura.world.SectCast.*;
 
@@ -24,6 +26,35 @@ public final class SectExchange {
     private static final int FIRST=16, VERSE=84, LINES=4;
     private Talk meeting;
     boolean inConversation(){return meeting!=null;}
+    private SchoolVisit visit(){return meeting==null?null:meeting.visitor;}
+    boolean visiting(SectMember m,ServerPlayer player){
+        var current=visit();
+        return current!=null && current.owns(m,player);
+    }
+    boolean admits(SectMember m,ServerPlayer player){
+        var current=visit();
+        return current==null || current.owns(m,player);
+    }
+    long context(SectMember m){
+        var current=visit();
+        return current!=null && current.target==m?current.id:0;
+    }
+    boolean offer(SectMember m,ServerPlayer player){
+        return meeting!=null && meeting.offer(m,player);
+    }
+    FolkTalk.Page answer(SectMember m,ServerPlayer p,int route){
+        if(!visiting(m,p) || slot(m.level().getOverworldClockTime())!=meeting.slot
+                || meeting.invalid((ServerLevel)m.level()))return SchoolVisit.gone();
+        return visit().answer(route);
+    }
+    boolean finished(SectMember m,ServerPlayer player){
+        if(!visiting(m,player))return false;
+        meeting.resume(m.level().getGameTime());
+        return true;
+    }
+    void aside(SectMember m,ServerPlayer player){
+        if(visiting(m,player))meeting.close();
+    }
     private long tried=Long.MIN_VALUE, incident=Long.MIN_VALUE;
     private long sceneStart;
     private long nextSearch;
@@ -44,9 +75,10 @@ public final class SectExchange {
         if(actor.exchange().meeting!=null || actor.isSleeping() || actor.busy() || !actor.isAlive()
             || actor.isRemoved() || !actor.resident() || !actor.friends().free(stamp))return false;
         var p=actor.plan();
-        if(SpareLesson.reserved(actor) || p.beat()!=Beat.NONE || actor.gathering().active(clock) || actor.life().hungry())return false;
+        if(SpareLesson.reserved(actor) || p.beat()!=Beat.NONE || actor.gathering().active(clock) || actor.life().hungry()
+                || actor.matchStart()!=0 || actor.sparring().reviewing() || actor.kitchen().working())return false;
         return switch(p.duty()){
-            case SLEEP, EAT, COOK, PREPARE, SERVE, DELIVER, WATER, PROVISIONS -> false;
+            case SLEEP, EAT, COOK, PREPARE, SERVE, DELIVER, WATER, PROVISIONS, WATCH, BELL -> false;
             default -> true;
         };
     }
@@ -56,6 +88,11 @@ public final class SectExchange {
             for(int i=0;i<ROUTINE.length;i++)if(actor.person()==ROUTINE[i])return i;
             return -1;
         }
+        // At the study desks a pair can work out a genuine crossing
+        // from this morning. An eligible listener may still be on the
+        // water rota. Nobody is pulled away to fill a missing place.
+        if(shift==1 && SectSparring.onPlatform(actor.seat()) && actor.sparring().lastTurn()>0)
+            return (actor.seat()&1)==0?2+(actor.seat()-12)/2:-2;
         int first=Math.floorMod(SectFriends.mix(stamp*49+actor.campus()),SectCast.ROLL.size());
         int cohort=Math.floorMod((actor.seat()-first)*5,SectCast.ROLL.size());
         return cohort<(shift==4?4:2)?cohort:-1;
@@ -85,11 +122,12 @@ public final class SectExchange {
             other->other!=actor && other.address()==actor.address() && other.campus()==actor.campus()
                 && available(other,stamp,clock)
                 && (shift==3 || freeToWalk(other,shift,clock) && actor.distanceToSqr(other)<57*57)
-                && (shift==3?other.person()==PARTNER[order]:group(other,shift,stamp)<0));
+                && (shift==3?other.person()==PARTNER[order]:shift==1 && order>=2?
+                    other.seat()==(actor.seat()^1) && group(other,shift,stamp)==-2:group(other,shift,stamp)==-1));
         var choice=peers.stream().max(Comparator.comparingInt(m->
             actor.friends().preference(m.person(),stamp,actor.campus()))).orElse(null);
         if(choice==null){nextSearch=now+63;return;}
-        int n=SectFriends.mix(stamp*307+actor.campus());
+        int n=shift==1?4:SectFriends.mix(stamp*307+actor.campus());
         Spot place=shift==3?SPOTS[order]:nearby(actor,choice,n,order);
         var scene=new Talk(actor,choice,place,stamp,now);
         scene.invite();
@@ -127,8 +165,24 @@ public final class SectExchange {
         if(meeting==null || original.beat()!=Beat.NONE || original.duty()==SLEEP)return original;
         var place=meeting.spot;
         boolean host=actor==meeting.first;
-        var job=meeting.began<0?WAIT:meeting.speaks(actor,actor.level().getGameTime())?SOCIAL:LISTEN;
+        var job=meeting.visitor!=null?LISTEN:meeting.began<0?WAIT:meeting.speaks(actor,actor.level().getGameTime())?SOCIAL:LISTEN;
         return SectDay.doAt(job,place.x+(host?0:place.width),place.z,host?1:-1,0);
+    }
+
+    boolean attending(SectMember actor){
+        if(meeting==null || meeting.began<0)return false;
+        var peer=meeting.first==actor?meeting.second:meeting.first;
+        if(!peer.isAlive())return false;
+        if(meeting.visitor!=null){
+            actor.getLookControl().setLookAt(meeting.visitor.player,23,16);
+            return true;
+        }
+        if(actor.position().subtract(peer.position()).horizontalDistanceSqr()>.20){
+            float bearing=(float)Math.toDegrees(Math.atan2(actor.getX()-peer.getX(),peer.getZ()-actor.getZ()));
+            actor.face(bearing);
+        }
+        actor.getLookControl().setLookAt(peer,26,14);
+        return true;
     }
 
     void leave(SectMember actor){
@@ -161,9 +215,11 @@ public final class SectExchange {
         final SectMember first,second;
         final long slot,expires;
         final Spot spot;
-        final String topic;
-        final int trust;
+        CourtPeers.Scene story;
+        CourtPeers.Hearing heard;
+        SchoolVisit visitor;
         long began=-1;
+        int phase=-2;
 
         Talk(SectMember first,SectMember second,Spot spot,long slot,long now){
             this.first=first;
@@ -171,24 +227,8 @@ public final class SectExchange {
             this.spot=spot;
             this.slot=slot;
             expires=now+1830;
-            var book=first.friends();
-            int n=Math.floorMod(SectFriends.mix(first.campus()+slot*33+first.seat()*83L),12);
-            if(first.life().tired()){
-                topic="quiet";
-                trust=6;
-            }else if(book.meetings(second.person())==0 || n>=7){
-                topic=first.person().rig();
-                trust=5;
-            }else if(n==0){
-                topic="quarrel";
-                trust=-4;
-            }else if(n==1 || book.affinity(second.person())>=62){
-                topic="confide";
-                trust=7;
-            }else{
-                topic="news"+n;
-                trust=4;
-            }
+            story=CourtPeers.pick(first,second,slot);
+            heard=new CourtPeers.Hearing(story.resume());
         }
 
         void invite(){
@@ -198,43 +238,108 @@ public final class SectExchange {
             second.reconsider();
         }
 
-        boolean invalid(ServerLevel level){
-            return !first.isAlive() || !second.isAlive() || first.isRemoved() || second.isRemoved()
-                || first.level()!=level || second.level()!=level || first.busy() || second.busy();
+        boolean offer(SectMember who,ServerPlayer player){
+            if(visitor!=null)return visitor.owns(who,player);
+            long now=who.level().getGameTime();
+            int t=line(now);
+            if(t<0 || t>=LINES || phase!=t || story.topic().startsWith("guest_")
+                    || !SchoolVisit.near(first,second,player)
+                    || !dev.wildercord.world.sites.oathhold.Knock.free(player,who))return false;
+            var opening=story.reversed()?second:first;
+            var listening=opening==first?second:first;
+            if(((t&1)==0?opening:listening).speechEnd()<=now)return false;
+            visitor=new SchoolVisit(who,player,opening,listening,story.topic(),t,now);
+            first.quiet();
+            second.quiet();
+            first.reconsider();
+            second.reconsider();
+            return true;
         }
 
-        private int line(long now){return began<0 || now<began+FIRST?-1:(int)((now-began-FIRST)/VERSE);}
+        void resume(long now){
+            var guest=visitor;
+            if(guest==null)return;
+            visitor=null;
+            guest.release();
+            var ending=guest.ending(first);
+            if(ending==null){
+                // Let the interrupted speaker start that line again.
+                began=now-(guest.turn-pickup())*VERSE;
+            }else{
+                story=ending;
+                heard=new CourtPeers.Hearing(0);
+                began=now;
+            }
+            phase=-2;
+            first.reconsider();
+            second.reconsider();
+        }
+
+        private boolean occupied(SectMember m){
+            return m.busy() && (visitor==null || visitor.target!=m || !m.holdingClass(visitor.player));
+        }
+
+        boolean invalid(ServerLevel level){
+            return !first.isAlive() || !second.isAlive() || first.isRemoved() || second.isRemoved()
+                || first.level()!=level || second.level()!=level || occupied(first) || occupied(second)
+                || SpareLesson.reserved(first) || SpareLesson.reserved(second)
+                || first.gathering().active(level.getOverworldClockTime()) || second.gathering().active(level.getOverworldClockTime())
+                || first.isSleeping() || second.isSleeping();
+        }
+
+        private int pickup(){return Math.max(0,story.resume()-1);}
+        private int line(long now){return began<0 || now<began+FIRST?-1:pickup()+(int)((now-began-FIRST)/VERSE);}
 
         boolean speaks(SectMember m,long now){
             int i=line(now);
-            return i>=0 && i<LINES && (m==first)==(i%2==0);
+            return i>=0 && i<LINES && (m==first)==((i%2==0)!=story.reversed());
         }
 
         void continueIfPresent(SectMember actor,long now){
             var other=actor==first?second:first;
             if(!first.local(spot.x,spot.z).closerToCenterThan(first.position(),1.42)
                     || !second.local(spot.x+spot.width,spot.z).closerToCenterThan(second.position(),1.42)
-                    || first.distanceToSqr(second)>24 || !first.hasLineOfSight(second)){
+                    || first.distanceToSqr(second)>24 || !first.hasLineOfSight(second) || !second.hasLineOfSight(first)){
                 if(began>=0)close();
                 return;
             }
+            if(visitor!=null){
+                if(!visitor.reading(now) || !FolkTalk.listening(visitor.player,visitor.target)){
+                    if(visitor.ending(first)!=null)resume(now);
+                    else close();
+                }
+                return;
+            }
+            // Return one turn before the interruption so the reply
+            // has context. Neither a missed line nor a clock jump awards
+            // trust. The speaker and the listener both have to be present.
             if(began<0)began=now;
             int line=line(now);
             if(line>=LINES){
-                if(SectFriends.exchange(first.friends(),second.friends(),slot,trust,topic) && trust>0){
-                    first.life().brighten(now);
-                    second.life().brighten(now);
-                }
+                if(heard.complete())story.settle(first,second,slot,now);
                 close();
                 return;
             }
-            if(speaks(actor,now)){
-                long end=began+FIRST+(line+1)*VERSE-6;
-                if(now<end)actor.say("pair."+topic+"."+line,other,end);
+            if(line!=phase){
+                first.reconsider();
+                second.reconsider();
+                phase=line;
             }
+            if(line<0)return;
+            long end=began+FIRST+(line+1-pickup())*VERSE-6;
+            if(now>=end)return;
+            var speaker=speaks(actor,now)?actor:other;
+            if(actor==speaker)actor.say("pair."+story.topic()+"."+line,other,end);
+            if(now>=end-12 && speaker.speechEnd()==end)heard.heard(actor==first,line);
         }
 
         void close(){
+            if(visitor!=null){
+                visitor.release();
+                visitor=null;
+            }
+            if(!heard.complete() && heard.together()>story.resume())
+                story.pause(first.friends(),second.friends(),slot,heard.together());
             first.exchange().meeting=second.exchange().meeting=null;
             first.quiet();
             second.quiet();

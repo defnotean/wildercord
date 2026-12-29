@@ -46,7 +46,8 @@ public final class Knock {
     private static final WeakHashMap<MinecraftServer,HashMap<UUID,Long>> visitors=new WeakHashMap<>();
     static Space space(ServerPlayer p){return p.getAttachedOrElse(ROOM,Space.CLEAR);}
     public static boolean peaceful(LivingEntity e){
-        if(!e.isAlive() || e.isSpectator() || e.isSleeping() || e.isPassenger() || e.hurtTime>0)return false;
+        if(!e.isAlive() || e.isSpectator() || e.isSleeping() || e.hurtTime>0 ||
+            e.isPassenger() && !(e.getVehicle() instanceof StreetSeat))return false;
         int stamp=Math.max(e.getLastHurtByMobTimestamp(),e.getLastHurtMobTimestamp());
         return stamp<=0 || e.tickCount-stamp>=106;
     }

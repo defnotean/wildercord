@@ -25,7 +25,7 @@ public final class HighStreetWalkTest extends FleetWalk {
             if(Math.abs(r.lx()-x(0))>23 || Math.abs(r.lz()-z(0))>24)continue;
             path.steps(r.lx(),r.ly()-1,r.lz());count++;
         }
-        check(count==(q==WEIGHHOUSE?15:14),"staff "+q+" "+count);
+        check(count==(q==WEIGHHOUSE?17:16),"staff "+q+" "+count);
         for(int i=-23;i<=23;i++){
             path.steps(x(i),0,z(16));
             for(int j=-24;j<=-20;j++)path.steps(x(i),0,z(j));

@@ -1103,6 +1103,17 @@
       "creativeCategory": "EQUIPMENT",
       "allowOffhand": true
     },
+    "wildercord:eight_arm_dumpling": {
+      "javaCarrier": "minecraft:cooked_beef",
+      "bedrockId": "wildercord:eight_arm_dumpling",
+      "itemModel": "wildercord:eight_arm_dumpling",
+      "icon": "wildercord.eight_arm_dumpling",
+      "customModelData": 11194,
+      "displayName": "Eight Arm Dumpling",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:ember_riposte_lesson": {
       "javaCarrier": "minecraft:written_book",
       "bedrockId": "wildercord:ember_riposte_lesson",
@@ -2621,6 +2632,17 @@
       "creativeCategory": "ITEMS",
       "allowOffhand": true
     },
+    "wildercord:other_boot_dumpling": {
+      "javaCarrier": "minecraft:cooked_beef",
+      "bedrockId": "wildercord:other_boot_dumpling",
+      "itemModel": "wildercord:other_boot_dumpling",
+      "icon": "wildercord.other_boot_dumpling",
+      "customModelData": 11195,
+      "displayName": "Other Boot Dumpling",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
     "wildercord:paper_lantern_spirit_spawn_egg": {
       "javaCarrier": "minecraft:pig_spawn_egg",
       "bedrockId": "wildercord:paper_lantern_spirit_spawn_egg",
@@ -3222,6 +3244,17 @@
       "icon": "wildercord.recovered_whorl",
       "customModelData": 11169,
       "displayName": "Recovered Whorl",
+      "handheld": false,
+      "creativeCategory": "ITEMS",
+      "allowOffhand": true
+    },
+    "wildercord:red_sail_dumpling": {
+      "javaCarrier": "minecraft:cooked_beef",
+      "bedrockId": "wildercord:red_sail_dumpling",
+      "itemModel": "wildercord:red_sail_dumpling",
+      "icon": "wildercord.red_sail_dumpling",
+      "customModelData": 11196,
+      "displayName": "Red Sail Dumpling",
       "handheld": false,
       "creativeCategory": "ITEMS",
       "allowOffhand": true
@@ -12343,6 +12376,10 @@
     "wildercord:strawman": {
       "javaCarrierEntity": "minecraft:zombie",
       "displayName": "Strawman"
+    },
+    "wildercord:street_seat": {
+      "javaCarrierEntity": "minecraft:minecart",
+      "displayName": "Public Bench"
     },
     "wildercord:sunwatch_meerkat": {
       "javaCarrierEntity": "minecraft:fox",

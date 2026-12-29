@@ -45,6 +45,30 @@ class FencingGroundTest {
         assertFalse(FighterRig.planted(opening,true,1,split(Float.NaN)));
     }
 
+    @Test void circlingAcrossTheCarpetLiftsBeforeTheShinCanHitTheEdge(){
+        float[] tiles=new float[100];
+        for(int x:new int[]{2,3,6,7})for(int z=2;z<=7;z++)tiles[x+10*z]=1;
+        var ground=new FencingGround(tiles);
+        for(int sign:new int[]{0,64})for(int lead:new int[]{0,16})for(int approach=0;approach<4;approach++){
+            var pass=new FencingPass(7,12,OPEN|lead|sign|7|42<<7|61<<14|approach<<21);
+            int cross=pass.beats().stream().filter(b->b.cue()==Cue.CROSS).findFirst().orElseThrow().tick();
+            boolean rose=false,fell=false;
+            float previous=0;
+            for(int t=0;t<=cross;t++){
+                var motion=pass.sample(t);
+                boolean first=pass.leader()==12;
+                float x=motion.x(first);
+                float y=ground.stance(x,motion.z(first),4.79F);
+                assertTrue(FighterRig.planted(motion,first,SectCast.INTERMEDIATE.height,ground));
+                assertEquals(Math.abs(x)+4.79F>=8?1F:0F,y,1e-5);
+                if(y>previous)rose=true;
+                if(y<previous)fell=true;
+                previous=y;
+            }
+            assertTrue(rose && fell);
+        }
+    }
+
     @Test void theBackFootWaitsUntilTheOtherTakesWeight(){
         var side=new Side(GuardPose.READY,0,24);
         var first=new Beat(0,side,side,Cue.STEP,null);

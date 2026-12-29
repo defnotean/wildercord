@@ -44,6 +44,24 @@ class CityHoursTest {
         assertEquals(776,watch);
         assertTrue(late>220 && late<370);
     }
+    @Test void ticketHoldersSeeTheLatePerformanceAndStillSleep(){
+        var room=CivicRoads.all().iterator().next();
+        var dawns=new HashSet<Integer>();
+        int missed=0;
+        for(int i=1;i<=1200;i++){
+            var first=CityHours.make(room,new UUID(23,i),43,72,50,true,false);
+            if(first.plan(16900,false,false,69,73)!=DUTY)missed++;
+            var last=first.lateCurtain();
+            dawns.add(last.dawn());
+            assertEquals(first.wakeful(),last.wakeful());
+            for(int t:new int[]{2100,12400,16900,17520})
+                assertEquals(DUTY,last.plan(t,false,false,69,73));
+            assertEquals(SUPPER,last.plan(last.dawn()+last.wakeful()-224,false,false,69,73));
+            assertEquals(SLEEP,last.plan(20900,false,false,69,73));
+            assertEquals(BREAKFAST,last.plan(last.dawn()+last.work()-1,false,false,69,73));
+        }
+        assertTrue(missed>30 && dawns.size()>400);
+    }
     @Test void injuredResidentsAndWorkingStagesHaveDistinctResponsibilities(){
         var home=CivicRoads.all().iterator().next();
         var id=new UUID(0,13);

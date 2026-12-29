@@ -52,10 +52,11 @@ public final class PartnerPracticeTest extends SparringTest {
                 note("open");
             }
             if(rounds==prior){
-                check(start==a.matchStart(),"interrupted on the rug at "+(now-start));
+                check(start==a.matchStart(),"interrupted on the rug at "+(now-start)+" "+a.sparring().lastStop());
                 double amt=a.getY()-a.matchMark().getY();
                 if(amt>.055){
                     check(a.sparring().ground(a)!=FencingGround.FLAT,"server ignored mat");
+                    if(!elevated)System.out.println("PARTNER STEP "+(now-start)+" "+a.position()+" "+b.position());
                     elevated=true;
                     note("step");
                 }
@@ -71,6 +72,8 @@ public final class PartnerPracticeTest extends SparringTest {
             }
             return;
         }
+        if(start!=0 && rounds==prior)
+            check(false,"interrupted first pass "+(now-start)+" "+a.sparring().lastStop());
         if(rounds>prior && coach<0){
             check(rounds==prior+1,"points after surrender");
             coach=a.sparring().lastWinner();
@@ -147,7 +150,8 @@ public final class PartnerPracticeTest extends SparringTest {
                 check(a.duty()==SectDuty.WATCH,"unsafe solo follow-through");
             }
             note("stop");
-            System.out.println("PARTNER DONE "+seen+" teacher "+coach+" pupil "+learner+" elevated "+elevated);
+            System.out.println("PARTNER DONE "+seen+" teacher "+coach+" pupil "+learner+" elevated "+elevated+
+                " stopped "+club[0].sparring().lastStop());
         });
         photo();
         server(()->level.removeBlock(beam,false));

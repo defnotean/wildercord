@@ -714,6 +714,17 @@ public final class BedrockGeoRig {
             joints=null;
         }
     }
+    public synchronized void carryingResident(Map<String,Quaternionf> local,
+            String base,float time,String action,float seconds,float weight,float yaw,float pitch,String kit,int shades,
+            PoseStack.Pose root,VertexConsumer consumer,int light,int overlay){
+        joints=local;
+        try {
+            resident(base,time,action,seconds,weight,yaw,pitch,kit,shades,root,consumer,light,overlay,-1);
+        } finally {
+            joints=null;
+        }
+    }
+
     public synchronized void performance(Map<String,Quaternionf> local,
         String base,float time,String action,float seconds,float weight,String kit,int shades,
         PoseStack.Pose root,VertexConsumer consumer,int light,int overlay) {
@@ -724,6 +735,20 @@ public final class BedrockGeoRig {
         } finally {
             joints=null;
             performing=false;
+        }
+    }
+
+    private java.util.function.BiPredicate<String,PoseStack> shape;
+
+    /** Bone-local wildlife transforms start at the joint. Returning false
+     * omits the entire branch. Never retain a renderer or pose across draws. */
+    public synchronized void shape(java.util.function.BiPredicate<String,PoseStack> transform,
+            PoseStack.Pose root,VertexConsumer consumer,int light,int overlay,int tint) {
+        shape=transform;
+        try {
+            articulated(null,null,0,root,consumer,light,overlay,tint);
+        } finally {
+            shape=null;
         }
     }
 
@@ -816,6 +841,7 @@ public final class BedrockGeoRig {
 		stack.pushPose();
 		try {
 			stack.translate(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
+            if(shape!=null && !shape.test(node.name,stack))return;
             if(fitted!=null){
                 var shift=fitted.shifts().get(node.name);
                 if(shift!=null)stack.translate(shift.x,shift.y,shift.z);

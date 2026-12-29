@@ -10,6 +10,7 @@ from world_art import box, noise
 LANG = {
     'entity.wildercord.oathhold_citizen': 'Oathhold Citizen',
     'entity.wildercord.hour_coach': 'Wheel of Hours',
+    'entity.wildercord.street_seat': 'Public Bench',
     'entity.wildercord.road_coach': 'Road Coach',
     'item.wildercord.oathhold_citizen_spawn_egg': 'Oathhold Citizen Spawn Egg',
     'block.wildercord.guild_request_board': "Adventurer's Guild Request Board",

@@ -37,6 +37,7 @@ public final class SectOutingPlayTest extends BuildingGallery {
     private AABB bounds;
     private SectCast water;
     private long address;
+    private boolean turned;
     private Friendship.Memory saved;
 
     @Override protected int distance(){return 16;}
@@ -136,7 +137,7 @@ public final class SectOutingPlayTest extends BuildingGallery {
                     boolean move=step.distance>4.75 || !step.watching;
                     var host=mc.level.getEntity(actor);
                     var target=move?trail.getFirst():host!=null?host.position():step.at;
-                    var look=target.add(0,step.duty==EAT?.92:1.14,0).subtract(p.getEyePosition());
+                    var look=target.add(0,step.duty==EAT?.92:step.duty==VIGIL?1.45:1.14,0).subtract(p.getEyePosition());
                     p.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
                     p.setXRot((float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance())));
                     mc.options.keyUp.setDown(move);
@@ -150,17 +151,27 @@ public final class SectOutingPlayTest extends BuildingGallery {
                     case PREPARE, DRAW_WATER, SWEEP->16;
                     case COOK, WATER->20;
                     case EAT->44;
-                    case VIGIL->99;
+                    case VIGIL->50;
                     default->Integer.MAX_VALUE;
                 };
                 if(atWork>=poseAt && !seen.contains(step.duty) && client.computeOnClient(mc->{
                     if(!(mc.level.getEntity(actor) instanceof SectMember host) || host.duty()!=step.duty
                             || !mc.player.hasLineOfSight(host))return false;
+                    if(step.duty==VIGIL && (!host.skyWatch() || host.getXRot()>-18))return false;
                     var toward=host.getBoundingBox().getCenter().subtract(mc.player.getEyePosition());
                     return toward.lengthSqr()<16 && toward.normalize().dot(mc.player.getLookAngle())>.84;
                 })){
                     shot(step.duty.name().toLowerCase(java.util.Locale.ROOT));
                     seen.add(step.duty);
+                }
+                if(step.duty==VIGIL && seen.contains(VIGIL) && !turned && atWork>=94 && client.computeOnClient(mc->{
+                    if(!(mc.level.getEntity(actor) instanceof SectMember host) || !host.skyWatch()
+                            || host.getXRot()<-12 || !mc.player.hasLineOfSight(host))return false;
+                    var direction=mc.player.getEyePosition().subtract(host.getEyePosition()).normalize();
+                    return host.getLookAngle().dot(direction)>.88;
+                })){
+                    shot("night_turn");
+                    turned=true;
                 }
             }
             server(()->check(false,"missed "+expected+" at "+m.position()+" guest "+visitor().position()+
@@ -222,6 +233,7 @@ public final class SectOutingPlayTest extends BuildingGallery {
         follow(carrier,Outing.SKY,1020);
         server(()->{
             check(remembers(carrier,"school.night"),"no stars");
+            check(turned,"student never looked back at the visitor");
             check(seen.containsAll(Set.of(PREPARE,COOK,EAT,DRAW_WATER,WATER,VIGIL)),"missing steps "+seen);
             saved=memory(carrier);
             check(!saved.available(Outing.FIELD,0) && !saved.available(Outing.SKY,0),"daily actions "+saved);
@@ -239,6 +251,7 @@ public final class SectOutingPlayTest extends BuildingGallery {
                 discover();
                 var m=roll.get(water);
                 check(saved.equals(memory(m)) && remembers(m,"school.night") && remembers(m,"school.spring"),"lost outing on reload");
+                check(!m.skyWatch(),"stale watch stance");
                 check(Knock.free(visitor(),roll.get(SectCast.ELDER)),"orphaned reservation");
                 System.out.println("SHARED RETURN "+memory(m));
             });

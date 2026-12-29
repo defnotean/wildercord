@@ -149,7 +149,15 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         return f;
     }
 
-    public static void draw(LivingEntityRenderState view,PoseStack stack,SubmitNodeCollector out,
+    public static java.util.Map<String,org.joml.Quaternionf> carrying(LivingEntityRenderState view,
+            BedrockGeoRig mesh,String base,float age,String action,float seconds,float weight,float scale){
+        var f=view.getData(KIT);
+        if(f==null || f.tone!=BREAKFAST || f.pass==null || view.distanceToCameraSq>30*30)return null;
+        return ParcelReach.fit(mesh,base,age,action,seconds,weight,scale,f.pass.right(),
+            f.pass.forward(),f.pass.height(),f.pose==HANDOFF);
+    }
+
+    public static void draw(java.util.Map<String,org.joml.Quaternionf> carrying,LivingEntityRenderState view,PoseStack stack,SubmitNodeCollector out,
                             BedrockGeoRig mesh,String base,float time,String action,float sec,float weight,float bodyScale){
         var f=view.getData(KIT);
         if(f==null || view.distanceToCameraSq>30*30)return;
@@ -157,10 +165,10 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
             case WATER,LIGHT,LOAF,PARCEL,READ,SIP,BREAK,HANDOFF,COLLECT->false;
             default->true;
         })return;
-        Matrix4f a=mesh.socket("grip_right",base,time,action,sec,weight);
+        Matrix4f a=mesh.posedSocket("grip_right",carrying,base,time,action,sec,weight);
         double x=a.m30(),y=a.m31(),z=a.m32(),bank=0,turn=0;
         if(f.pose==LOAF || f.pose==PARCEL || f.pose==READ || f.pose==HANDOFF || f.pose==COLLECT){
-            Matrix4f b=mesh.socket("grip_left",base,time,action,sec,weight);
+            Matrix4f b=mesh.posedSocket("grip_left",carrying,base,time,action,sec,weight);
             bank=atan2(y-b.m31(),hypot(x-b.m30(),z-b.m32()));
             turn=atan2(b.m32()-z,x-b.m30());
             x=.5*(x+b.m30());y=.5*(y+b.m31());z=.5*(z+b.m32());
@@ -168,7 +176,7 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         double unit=bodyScale/16.,size=16,level=0;
         if(f.pass!=null){
             var pass=f.pass;
-            double lean=pass.lean(y*unit,z*unit);
+            double lean=carrying==null?pass.lean(y*unit,z*unit):0;
             level=lean*pass.weight();
             stack.mulPose(new Matrix4f().rotationX((float)-lean));
             // Ease into both palms. Express the common endpoint in the

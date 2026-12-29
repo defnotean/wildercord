@@ -4,6 +4,8 @@ import dev.wildercord.aura.world.SectCast;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Life;
+import dev.wildercord.world.sites.oathhold.Knock;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.world.InteractionHand;
@@ -133,7 +135,8 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
         view(label,x-dz*5.2,3.03,z-dx*5.2,x+dx,2.38,z+dz);
     }
 
-    private void listen(SectCast role,String expected){
+    private void listen(SectCast role,String expected){listen(role,expected,"after_");}
+    private void approach(SectCast role){
         server(()->{
             var p=level.getServer().getPlayerList().getPlayers().getFirst();
             var m=people.get(role);
@@ -156,6 +159,9 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
         });
         client.waitForScreen(ConversationScreen.class);
         client.waitTicks(9);
+    }
+    private void listen(SectCast role,String expected,String prefix){
+        approach(role);
         for(int i:new int[]{5,4,1}){
             client.getInput().pressKey(InputConstants.KEY_1+i-1);
             client.waitTicks(7);
@@ -163,12 +169,106 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
         var words=client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen book?
             book.getNarrationMessage().getString():"closed");
         check(words.contains(expected),"retelling "+role+" "+words);
-        client.takeScreenshot(TestScreenshotOptions.of("after_"+role.rig()).disableCounterPrefix());
+        client.takeScreenshot(TestScreenshotOptions.of(prefix+role.rig()).disableCounterPrefix());
         client.getInput().pressKey(InputConstants.KEY_ESCAPE);
         client.waitTicks(8);
         server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
     }
+    private boolean heard(SectCast speaker,SectCast partner){
+        var who=Life.identity(people.get(partner));
+        return Life.history(people.get(speaker)).memories().stream().anyMatch(note->
+            note.other().equals(who) && note.subject().equals("court/reply_novice"));
+    }
+
+    private void hear(int part,String tag){hear("reply_novice",part,tag);}
+    private void hear(String subject,int part,String tag){
+        var speaker=(part&1)==0?NOVICE:RUNNER;
+        var other=speaker==NOVICE?RUNNER:NOVICE;
+        var phrase=net.minecraft.network.chat.Component.translatable("sect.wildercord.live.pair."+subject+"."+part).getString();
+        waitFor(tag,part<2?610:142,()->speaking(speaker) && people.get(speaker).words().getString().equals(phrase));
+        server(()->{
+            var pupil=people.get(speaker);
+            check(!speaking(other) && pupil.hasLineOfSight(people.get(other)),tag+" unheard");
+            System.out.println("AFTER CLASS "+tag+" "+speaker+" "+phrase);
+        });
+        int id=world.getServer().computeOnServer(s->people.get(speaker).getId());
+        client.waitTicks(6);
+        client.runOnClient(mc->{
+            var actor=(SectMember)mc.level.getEntity(id);
+            check(actor!=null && actor.speechEnd()>mc.level.getGameTime() && actor.words().getString().equals(phrase)
+                && mc.player.hasLineOfSight(actor),"missing line "+tag);
+        });
+        client.takeScreenshot(TestScreenshotOptions.of("partners_"+tag).disableCounterPrefix());
+    }
+
+    private void bench(){
+        server(()->{
+            var visitor=level.getServer().getPlayerList().getPlayers().getFirst();
+            visitor.setGameMode(GameType.SPECTATOR);
+            var from=pos(-15.1,2.76,13.8);
+            var toward=pos(-15,2.26,18).subtract(from);
+            visitor.teleportTo(level,from.x,from.y-visitor.getEyeHeight(),from.z,Set.of(),
+                (float)Math.toDegrees(Math.atan2(-toward.x,toward.z)),
+                (float)-Math.toDegrees(Math.atan2(toward.y,toward.horizontalDistance())),false);
+        });
+        client.waitTicks(9);
+    }
+
+    private void choose(int choice,String contains,String tag){
+        client.getInput().pressKey(InputConstants.KEY_1+choice-1);
+        client.waitTicks(8);
+        var words=client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen book?
+            book.getNarrationMessage().getString():"closed");
+        check(words.contains(contains),tag+" "+words);
+        client.takeScreenshot(TestScreenshotOptions.of("partners_"+tag).disableCounterPrefix());
+    }
+    private void join(){
+        bench();
+        time(72000+14920);
+        hear("art_dawn",0,"before_advice");
+        approach(NOVICE);
+        choose(2,"our form","invited");
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            check(p.getMainHandItem().isEmpty(),"unexpected offering");
+            check(!Knock.free(p,people.get(RUNNER)) && Knock.free(p,people.get(NOVICE)),"no companion claim");
+            check(!speaking(RUNNER) && !speaking(NOVICE),"talked over the guest");
+        });
+        choose(4,"shadow","heard");
+        choose(1,"heel","advice");
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            for(int i=0;i<2;i++){
+                var member=people.get(i==0?NOVICE:RUNNER);
+                String key="seat/heels/"+i;
+                check(Life.history(member).memories().stream().anyMatch(note->
+                    note.other().equals(Life.identity(p)) && note.subject().equals(key)),"wrong visitor "+key);
+            }
+            check(people.get(NOVICE).friends().meetings(RUNNER)==2,"reward before they answered");
+        });
+        client.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        client.waitTicks(5);
+        bench();
+        for(int i=0;i<4;i++)hear("guest_heels",i,"answer_"+i);
+        waitFor("finished advice",180,()->people.get(NOVICE).friends().meetings(RUNNER)==3);
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            check(Knock.free(p,people.get(RUNNER)),"retained visitor");
+            check(people.get(NOVICE).friends().recall().equals("heard.guest_heels.0")
+                && people.get(RUNNER).friends().recall().equals("heard.guest_heels.1"),"guest had no effect");
+            question=answer=null;
+            recall();
+        });
+        listen(NOVICE,question,"advice_");
+        listen(RUNNER,answer,"advice_");
+        approach(RUNNER);
+        choose(5,"Your advice about my heel","private_memory");
+        client.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        client.waitTicks(6);
+    }
+
     @Override protected void afterClose(TestWorldSave save){
+        TestWorldSave paused;
         try(var session=save.open()){
             world=session;
             client.waitTicks(62);
@@ -183,6 +283,47 @@ public final class FriendsAtSchoolTest extends BuildingGallery {
             });
             listen(NOVICE,question);
             listen(RUNNER,answer);
+            bench();
+            time(24000+14920);
+            hear(0,"second_night");
+            hear(1,"challenge");
+            hear(2,"unfinished");
+            // Interrupt before the last reply. They can still tell the
+            // completed story about the bun, not the missing ending.
+            listen(NOVICE,question,"unfinished_");
+            server(()->{
+                check(people.get(NOVICE).friends().meetings(RUNNER)==1 && score(NOVICE,RUNNER)==closeness,
+                    "interruption earned a meeting");
+                check(!heard(NOVICE,RUNNER) && !heard(RUNNER,NOVICE),"invented an ending");
+            });
+            paused=session.getWorldSave();
+        }
+        try(var session=paused.open()){
+            world=session;
+            client.waitTicks(50);
+            session.getServer().runOnServer(s->{
+                level=s.overworld();
+                collect();
+                recall();
+                check(!speaking(NOVICE) && !speaking(RUNNER),"repeated the interrupted meeting in the same window");
+            });
+            bench();
+            time(48000+14920);
+            hear(1,"picked_up");
+            hear(2,"count");
+            hear(3,"whole_bun");
+            waitFor("finished after return",180,()->people.get(NOVICE).friends().meetings(RUNNER)==2);
+            server(()->{
+                check(heard(NOVICE,RUNNER) && heard(RUNNER,NOVICE),"one-sided follow-up");
+                check(score(NOVICE,RUNNER)>closeness && score(RUNNER,NOVICE)>closeness,"no change in friendship");
+                var before=question;
+                question=answer=null;
+                recall();
+                check(!question.equals(before),"first conversation repeated");
+            });
+            listen(NOVICE,question,"retold_");
+            listen(RUNNER,answer,"retold_");
+            join();
         }
     }
 }

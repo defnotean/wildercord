@@ -107,6 +107,17 @@ public final class PigeonWalkTest extends FleetWalk {
         loaded(h.boxX(),h.boxY(),h.boxZ());
         view("face",h.boxX()-1.16*s,h.boxY()+1.153,h.boxZ()-1.16*s,h.boxX(),h.boxY()+.914,h.boxZ());
         client.waitFor(mc->Playbill.watching(mc.player)!=null,80);
+        // The painted breast, foot ring and folded wing face the visitor
+        // on the opposite side. Preserve the earlier angle for comparison.
+        view("mantle",h.boxX()+1.187*s,h.boxY()+1.192,h.boxZ()-.943*s,
+            h.boxX(),h.boxY()+.984,h.boxZ());
+        if(ward==2){
+            client.waitFor(mc->{
+                double cycle=((mc.level.getGameTime()%95200)*.79+i*64)%238;
+                return cycle>47 && cycle<58;
+            },457);
+            client.takeScreenshot(TestScreenshotOptions.of("post_call").disableCounterPrefix());
+        }
         server(()->level.getServer().tickRateManager().setFrozen(true));
         try{
             client.waitTicks(6);

@@ -58,7 +58,7 @@ public final class WillowWalkTest extends FleetWalk {
                 path.steps(p.lx(),p.ly()-1,p.lz());
                 n++;
             }
-            check(n==12,"neighbors "+n);
+            check(n==18,"neighbors "+n);
             for(int i=1;i<=6;i++)path.steps(57,i,269+i);
             for(int x:new int[]{63,65,85,87}){
                 int y=x<=65?7:1,z=x<=65?274:272;

@@ -1253,6 +1253,8 @@ def skins():
 
 
 def write(g):
+    import wild_album
+    wild_album.write(g)
     for name, image in skins().items():
         g.save(image, g.ASSETS / f"textures/entity/wildlife/{name}.png")
     g.save(frost_print(), g.ASSETS / "textures/particle/frost_print.png")

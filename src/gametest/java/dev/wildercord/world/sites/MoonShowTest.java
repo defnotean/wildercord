@@ -58,6 +58,12 @@ public final class MoonShowTest extends FleetWalk {
         }
         System.out.println("TROUPE "+x+" phase "+Playbill.phase(boat,level.getGameTime())+
             " audience "+n+" facing "+heads+" hush "+hush+" gasp "+surprise+" cheer "+cheer);
+        if(n!=4)for(var e:level.getEntitiesOfClass(OathholdCitizen.class,box.inflate(30))){
+            var post=e.workplace();
+            if(post!=null && post.getZ()==202 && Math.abs(post.getX()-x)<=9)
+                System.out.println("TROUPE guest "+e.getName().getString()+" "+post+" -> "+e.position()+
+                    " "+e.activity()+" beat "+e.spectator());
+        }
         check(n==4 && (answered?surprise==2 && cheer==2:hush==4),"response "+n);
         check(heads>=3,"gaze "+heads);
     }

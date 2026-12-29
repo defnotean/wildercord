@@ -72,6 +72,7 @@ final class AfterWork extends Goal {
         if(clock!=null || home==null)return;
         clock=CityHours.make(home,actor.getUUID(),Life.trait(actor,PATIENCE),Life.trait(actor,DISCIPLINE),
             Life.trait(actor,SOCIABILITY),actor.engaged(),actor.archetype().essential);
+        if(actor.ticket!=null)clock=clock.lateCurtain();
     }
     void load(ValueInput in,boolean resident){
         if(!resident)return;

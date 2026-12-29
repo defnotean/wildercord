@@ -1,4 +1,6 @@
 """Visitors slowly become people the household knows. Order matches SectCast."""
+import sect_peers
+
 FAVORS={
     "novice":(
         "Can you help me mark a finish line?",
@@ -347,6 +349,7 @@ WORDS={
     "repair.bout":"We saved the board. %s says we can try again after chores."
 }
 LANG={
+    **sect_peers.LANG,
     **{"sect.wildercord.bar."+bar:label for bar,label in zip(
         ("food","energy","strength","bond"),("Food","Energy","Strength","Bond"),strict=True)},
     **{"sect.wildercord.company."+word:value for word,value in WORDS.items()},
