@@ -120,6 +120,7 @@ final class AtTheWindow {
         return true;
     }
     static Vector3f hand(LampHands h,SillFolk f,int side){
+        if(SilkLine.busy(h))return SilkLine.pose(h).hand(h,side);
         // Tools use counter coordinates, facing the observer.
         side=-side;
         double t=h.t(),c=f.workTime(t);
@@ -211,6 +212,7 @@ final class AtTheWindow {
     static void draw(FairPaint d,LampHands h,SillFolk f,Vector3f a,Vector3f b,int k){
         d.preserveFaces();
         WindowDress.wear(d,h,f,k);
+        if(SilkLine.busy(h)){SilkLine.pose(h).draw(d,h,a,b,k);return;}
         if(h.portrait() || h.work()<=0)return;
         var left=new Vector3f(-b.x,b.y,b.z);
         var right=new Vector3f(-a.x,a.y,a.z);

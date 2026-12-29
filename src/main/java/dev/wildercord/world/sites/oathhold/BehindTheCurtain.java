@@ -62,7 +62,7 @@ final class BehindTheCurtain {
             // Valo has to walk round the sill. He does not acquire
             // knowledge until his own entrance check below.
             if(f.id()==WEST){
-                if(!walk(a,post.offset(-1,0,2),.514,.218))return true;
+                if(!outside(a,a.workplace(),.589) || !walk(a,post.offset(-1,0,2),.514,.218))return true;
                 face(a,Vec3.atCenterOf(post).add(0,.87,1.618));
                 return true;
             }
@@ -70,10 +70,9 @@ final class BehindTheCurtain {
                 if(walk(a,post,.382,.414))face(a,Vec3.atCenterOf(post).add(-.216,.84,2.311));
                 return true;
             }
-            if(a.position().distanceToSqr(Vec3.atBottomCenterOf(post))>10){
-                walk(a,post.offset(0,0,2),.49,.45);return true;
-            }
-            face(a,Vec3.atCenterOf(post).add(d.turn()==8?-1.986:0,.914,d.turn()==8?3:0));
+            if(!walk(a,post.offset(0,0,3),.355,.119))return true;
+            face(a,Vec3.atCenterOf(post).add(d.turn()==8 || d.turn()==10?-1.117:0,.914,
+                d.turn()==8 || d.turn()==10?2:0));
             if(d.after()<=now)next(a,level,d,now);
             return true;
         }
@@ -88,7 +87,7 @@ final class BehindTheCurtain {
                 a.atLamp(false);
                 var p=SillFolk.get(EAST).post();
                 var post=city.offset(p.lx(),p.ly(),p.lz());
-                if(walk(a,post,.543,.464)){
+                if(inside(a,post,.543)){
                     face(a,Vec3.atCenterOf(post).add(0,.79,2.178));
                     if(d.cover()==0){
                         var hua=actor(level,city,EAST);
@@ -102,9 +101,37 @@ final class BehindTheCurtain {
                 return true;
             }
         }
+        if(f.id()==WEST && !inside(a,a.workplace(),.565)){
+            a.atLamp(false);return true;
+        }
+        if(f.id()==DANCER){
+            var p=SillFolk.get(EAST).post();
+            if(!outside(a,city.offset(p.lx(),p.ly(),p.lz()),.547)){
+                a.atLamp(false);return true;
+            }
+        }
         if(f.id()!=WEST && d.cover()==1 && !d.timeOff(sky) && sky>=d.deadline())
             ThreadBook.write(level,d.relief(2));
         return false;
+    }
+
+    // Doors have a three-block threshold next to the low display.
+    // Lead with the middle of the doorway on both the in and out legs
+    // so the shortest vanilla path can't vault the merchandise.
+    static boolean outside(OathholdCitizen a,BlockPos post,double speed){
+        if(a.getZ()>post.getZ()+2.28)return true;
+        if(a.getX()<post.getX()+2.41 && a.getZ()<post.getZ()+1.1)
+            return walk(a,post.offset(3,0,0),speed,.427);
+        return walk(a,post.offset(3,0,2),speed,.186);
+    }
+    static boolean inside(OathholdCitizen a,BlockPos post,double speed){
+        if(a.getZ()>post.getZ()+1.024){
+            if(a.getX()<post.getX()+2.33 || a.getX()>post.getX()+4.68){
+                walk(a,post.offset(3,0,2),speed,.388);return false;
+            }
+            walk(a,post.offset(3,0,0),speed,.193);return false;
+        }
+        return walk(a,post,speed,.363);
     }
 
     static boolean walk(OathholdCitizen a,BlockPos to,double speed,double tolerance){

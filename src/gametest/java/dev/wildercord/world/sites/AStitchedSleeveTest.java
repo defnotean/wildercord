@@ -21,20 +21,20 @@ import static dev.wildercord.world.sites.oathhold.StreetPerformance.*;
  * find a different person covering the till, then reopen the world. */
 public class AStitchedSleeveTest extends FourTradesTest {
     @Override protected int distance(){return 6;}
-    @Override protected int fieldOfView(){return 52;}
+    @Override protected int fieldOfView(){return 57;}
     @Override protected int delay(boolean first){return first?63:12;}
-    private final int[] ids=new int[3];
-    private final UUID[] people=new UUID[3];
+    protected final int[] ids=new int[3];
+    protected final UUID[] people=new UUID[3];
     private int count;
     private final Set<String> lines=new LinkedHashSet<>(),playing=new LinkedHashSet<>();
-    private void reveal(){
+    protected void reveal(){
         client.runOnClient(mc->{
             mc.gui.hud.getChat().clearMessages(false);
             if(mc.gui.hud.isHidden())mc.gui.hud.toggle();
         });
     }
-    private String look(){
-        return client.computeOnClient(mc->{
+    protected String look(){return client.computeOnClient(this::look);}
+    protected String look(net.minecraft.client.Minecraft mc){
             var page=new StringBuilder();
             for(int id:ids){
                 var pose=StreetVoices.status(id);
@@ -45,23 +45,15 @@ public class AStitchedSleeveTest extends FourTradesTest {
                 page.append(pose.key()).append("/").append(pose.ms());
             }
             return page.toString();
-        });
     }
-    private static long pcm(){
-        String config=System.getenv("ALSOFT_CONF");
-        if(config==null || !config.endsWith(".ini") || !"wave".equals(System.getenv("ALSOFT_DRIVERS")))return -1;
-        String wave=config.substring(0,config.length()-4)+".wav";
-        try{return java.nio.file.Files.size(java.nio.file.Path.of(wave));}
-        catch(java.io.IOException e){return -2;}
-    }
-    private void exposure(){
+    protected void exposure(StreetSoundRoll roll){
         String tag=String.format(java.util.Locale.ROOT,"east_%04d",count++);
-        String current=look();
-        long clock=System.nanoTime(),sample=pcm();
-        client.takeScreenshot(TestScreenshotOptions.of(tag).disableCounterPrefix());
-        System.out.println("SLEEVE frame "+tag+" "+clock+" "+sample+" "+current);
+        if(roll.enabled()){
+            client.runOnClient(mc->roll.render(mc,tag,look(mc)));
+            roll.throttle();
+        }else client.takeScreenshot(TestScreenshotOptions.of(tag).disableCounterPrefix());
     }
-    private void names(){
+    protected void names(){
         for(int i=0;i<3;i++){
             var a=cast(level,i+10);
             check(a!=null && a.isAlive(),"missing role "+(i+10));
@@ -76,7 +68,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
     @Override protected void record(){
         street("cast",-176,128,-113,175,true);
         time(7024);
-        view("window",-136.761,2.624,159.225,-139.126,2.388,157.145);
+        view("window",-136.451,2.624,158.066,-139.098,2.376,157.576);
         loaded(-139,1,157);
         server(()->{
             names();
@@ -93,7 +85,8 @@ public class AStitchedSleeveTest extends FourTradesTest {
         world.getServer().waitFor(s->turn(level)>=0,714);
         client.waitTicks(2);
         reveal();
-        boolean film="wave".equals(System.getenv("ALSOFT_DRIVERS"));
+        try(var roll=new StreetSoundRoll()){
+        boolean film=roll.enabled();
         long start=world.getServer().computeOnServer(s->level.getGameTime());
         int last=-2;
         for(int n=0;n<1420;n++){
@@ -103,14 +96,15 @@ public class AStitchedSleeveTest extends FourTradesTest {
                     " hua="+cast(level,11).position()+" esme="+cast(level,12).position()+" sky="+level.getOverworldClockTime()));
                 last=step;
             }
-            if(film)exposure();
+            if(film)exposure(roll);
             else {
                 String spoke=look();
-                if(!spoke.isEmpty() && n%13==0)exposure();
+                if(!spoke.isEmpty() && n%13==0)exposure(roll);
             }
             if(step>=12 && lines.contains("hua/want") && look().isEmpty())break;
             if(world.getServer().computeOnServer(s->level.getGameTime())-start>1150)break;
             client.waitTicks(film?1:2);
+        }
         }
         System.out.println("SLEEVE entire conversation "+count+" frames heard="+lines+" sound engine="+playing);
         check(client.computeOnClient(mc->mc.gui.screen()==null),"ambient dialogue took over");

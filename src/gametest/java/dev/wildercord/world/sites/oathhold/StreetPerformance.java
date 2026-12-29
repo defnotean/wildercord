@@ -22,4 +22,18 @@ public final class StreetPerformance {
         var d=state(l);
         return d!=null && d.friend(p.getUUID()) && d.outcome()==CottonDay.GRANTED;
     }
+    public static int step(ServerLevel l){
+        var a=cast(l,12);
+        var e=a==null?null:StillWater.trip(a);
+        return e==null?0:e.phase();
+    }
+    public static int fish(ServerLevel l){
+        var e=StillWater.trip(cast(l,12));return e==null?0:e.basket().raw();
+    }
+    public static String details(ServerLevel l){return String.valueOf(StillWater.trip(cast(l,12)));}
+    public static boolean meal(ServerLevel l,ServerPlayer p){
+        var e=StillWater.trip(cast(l,12));
+        return e!=null && e.invited(p.getUUID()) && !e.basket().spare() && e.basket().landings()>0 &&
+            e.basket().meals()>0 && e.mark(SpareRod.TAKEN) && e.mark(SpareRod.SHARED) && e.phase()==SpareRod.FINISHED;
+    }
 }

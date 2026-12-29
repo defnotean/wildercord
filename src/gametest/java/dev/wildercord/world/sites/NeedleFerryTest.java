@@ -1,0 +1,200 @@
+package dev.wildercord.world.sites;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.mixin.FishingHookAccessor;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import static dev.wildercord.world.sites.oathhold.StreetPerformance.*;
+import static java.lang.Math.*;
+
+/** Continue from a delivered length of string rather than constructing
+ * an already friendly actor. The player walks and fishes with key input.
+ * An invitation or handoff cannot move an actor for this test. */
+public final class NeedleFerryTest extends AStitchedSleeveTest {
+    private OathholdCitizen friend(){return (OathholdCitizen)level.getEntity(people[2]);}
+    private int phase(){return world.getServer().computeOnServer(s->step(level));}
+    private int number(net.minecraft.world.item.Item item){
+        int count=0;
+        for(int i=0;i<36;i++){
+            var held=user().getInventory().getItem(i);
+            if(held.is(item))count+=held.getCount();
+        }
+        return count;
+    }
+    private void quiet(){
+        client.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        try{client.waitTicks(2);}finally{client.getInput().releaseKey(InputConstants.KEY_ESCAPE);}
+        client.waitTicks(5);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"still in menu");
+    }
+    private void say(String name){
+        server(()->{
+            var a=friend();
+            System.out.println("DYER hello "+name+" "+a.position()+" player "+user().position()+" "+details(level));
+            check(a.distanceToSqr(user())<30 && user().hasLineOfSight(a),"talk from pavement "+name);
+            a.mobInteract(user(),InteractionHand.MAIN_HAND);
+            check(FolkTalk.listening(user(),a),"talk "+name);
+        });
+        client.waitForScreen(ConversationScreen.class);client.waitTicks(4);picture(name);
+        pick(0);
+    }
+    private void watch(int ticks,StreetSoundRoll roll){
+        for(int i=0;i<ticks;i++){
+            if(roll.enabled())exposure(roll);
+            else look();
+            client.waitTicks(1);
+        }
+    }
+    private void until(int step,int ticks,StreetSoundRoll roll){
+        for(int i=0;i<ticks;i++){
+            int n=phase();
+            if(i%44==0 || n==step)server(()->System.out.println("DYER step "+n+" at "+friend().position()+
+                " beside "+user().position()+" "+details(level)));
+            if(n==step)return;
+            if(n>=11)break;
+            watch(1,roll);
+        }
+        throw new AssertionError("step "+step+" now "+phase());
+    }
+    private void walk(double x,double z,StreetSoundRoll roll){
+        var keys=client.getInput();
+        var where=new Vec3(x,170,z);
+        try{
+            for(int t=0;t<166;t++){
+                boolean done=client.computeOnClient(mc->{
+                    var d=mc.player.position().subtract(where);
+                    if(d.horizontalDistance()<.597)return true;
+                    mc.player.setYRot((float)toDegrees(atan2(d.x,-d.z)));
+                    mc.player.setXRot(11);
+                    return false;
+                });
+                if(done)return;
+                if(t==0)keys.holdKey(o->o.keyUp);
+                watch(1,roll);
+            }
+            server(()->System.out.println("DYER stalled at "+user().position()+" aiming "+where));
+            throw new AssertionError("walking "+x+" "+z);
+        }finally{keys.releaseKey(o->o.keyUp);}
+    }
+    private void face(double x,double y,double z){
+        client.runOnClient(mc->{
+            var d=mc.player.getEyePosition().subtract(x,y,z);
+            mc.player.setYRot((float)toDegrees(atan2(d.x,-d.z)));
+            mc.player.setXRot((float)toDegrees(atan2(d.y,d.horizontalDistance())));
+        });
+        client.waitTicks(4);
+    }
+    private int caught(){return user().getStats().getValue(Stats.CUSTOM.get(Stats.FISH_CAUGHT));}
+    private void ownRod(StreetSoundRoll roll){
+        client.getInput().pressKey(o->o.keyHotbarSlots[0]);
+        client.waitTicks(6);
+        server(()->check(user().getMainHandItem().is(Items.FISHING_ROD),"selected "+user().getMainHandItem()));
+        face(-124.,169.86,148.67);
+        client.getInput().pressKey(o->o.keyUse);
+        world.getServer().waitFor(s->user().fishing!=null,44);
+        watch(26,roll);
+        server(()->System.out.println("DYER rod "+user().position()+" float "+user().fishing.position()));
+        face(-125.58,170.71,152.86);
+        picture("float");
+        say("rod_and_line");picture("while_fishing");
+        server(()->check(user().fishing!=null && friend().line()!=0,"talk interrupted the cast"));
+        quiet();
+        int before=world.getServer().computeOnServer(s->caught());
+        for(int t=0;t<1086;t++){
+            int cost=world.getServer().computeOnServer(s->user().fishing==null?-1:
+                ((FishingHookAccessor)(Object)user().fishing).wildercord$nibble());
+            if(cost>0){
+                client.getInput().pressKey(o->o.keyUse);
+                watch(25,roll);
+                break;
+            }
+            check(cost>=0,"lost the line");
+            watch(1,roll);
+        }
+        server(()->{
+            System.out.println("DYER catch player "+caught()+" before "+before+" friend "+details(level));
+            check(user().fishing==null,"no bite");
+        });
+        client.getInput().pressKey(o->o.keyHotbarSlots[8]);
+        client.waitTicks(5);
+    }
+
+    @Override protected void record(){
+        super.record();
+        view("nearby",-142.328,2.62,160.202,-148.119,2.27,158.687);
+        server(()->{
+            user().setGameMode(GameType.SURVIVAL);
+            user().getInventory().setItem(7,new ItemStack(Items.BREAD));
+            names();
+            check(number(Items.FISHING_ROD)==0,"started with rod");
+        });
+        reveal();
+        time(80512);
+        try(var roll=new StreetSoundRoll()){
+            until(2,456,roll);
+            watch(86,roll);
+            check(client.computeOnClient(mc->mc.gui.screen()==null),"forced offer");
+            say("at_dusk");picture("offer");
+            pick(0);picture("agreed");pick(0);picture("the_spare");
+            server(()->check(number(Items.FISHING_ROD)==1,"one rod"));
+            quiet();
+            until(6,201,roll);
+            watch(13,roll);
+            walk(-135.623,160.144,roll);
+            walk(-128.412,159.838,roll);
+            walk(-123.881,157.75,roll);
+            walk(-123.724,154.759,roll);
+            face(-125.52,170.91,153.62);
+            until(7,261,roll);
+            watch(15,roll);
+            ownRod(roll);
+            for(int tick=0;tick<903 && world.getServer().computeOnServer(s->fish(level))==0;tick++)watch(1,roll);
+            server(()->check(fish(level)>0,"no catch "+details(level)));
+            say("by_water");
+            boolean full=world.getServer().computeOnServer(s->fish(level)>=6);
+            pick(full?1:2);
+            picture("heel");
+            server(()->check(number(Items.BREAD)==0,"offered one loaf"));
+            pick(0);pick(0);picture("embers");
+            quiet();
+            face(-126.929,170.886,154.811);
+            until(9,317,roll);
+            watch(87,roll);
+            say("off_the_pan");pick(0);picture("share");
+            server(()->check(number(Items.COOKED_COD)+number(Items.COOKED_SALMON)==1,"one share "+details(level)));
+            pick(0);picture("the_long_way");quiet();
+            watch(81,roll);
+            walk(-124.85,158.311,roll);
+            walk(-128.411,160.233,roll);
+            walk(-136.481,160.176,roll);
+            walk(-145.812,159.994,roll);
+            until(13,466,roll);
+            server(()->check(meal(level,user()),"the evening "+details(level)));
+        }
+        time(98050);
+        say("after_supper");picture("remembered");quiet();
+    }
+    @Override protected void afterClose(TestWorldSave save){
+        try(var restored=save.open()){
+            var server=restored.getServer();
+            server.runOnServer(s->level=s.overworld());
+            server.waitFor(s->cast(level,12)!=null,537);
+            server.runOnServer(s->{
+                check(meal(level,user()),"basket on reopening "+details(level));
+                check(number(Items.FISHING_ROD)==1,"one rod on reopening");
+                check(number(Items.COOKED_COD)+number(Items.COOKED_SALMON)==1,"one meal");
+                check(friend().getUUID().equals(people[2]),"changed dancer");
+                System.out.println("DYER returned "+details(level));
+            });
+            client.waitTicks(11);picture("after_the_trip");
+        }
+    }
+}

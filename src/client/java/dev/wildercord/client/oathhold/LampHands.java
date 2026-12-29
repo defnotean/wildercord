@@ -118,7 +118,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var viewer=net.minecraft.client.Minecraft.getInstance().player;
             if(viewer!=null)verdict=g.street().ending(Postbag.record(viewer));
         }
-        if(f instanceof SillFolk g)verdict=g.together(actor,t)?1:0;
+        if(f instanceof SillFolk g)verdict=actor.line()!=0?SilkLine.cue(actor.line(),t):g.together(actor,t)?1:0;
         if(f instanceof BenchHand g)verdict=g.together(actor,t)?1:0;
         if(f instanceof Teahouse g && g.id()>=11)verdict=g.together(actor,t)?1:0;
         if(f instanceof FeatherFolk g && (g.seated() || g.id()==1)){
@@ -324,7 +324,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 f instanceof CookHands.Diner g?CookHands.eat(this,g,s,lead):
                 f instanceof Roundsman r?ShoulderLoads.hand(this,r,s,lead):
                 GuildTools.hand((BenchWork)f,t,s,lead,work,lift,breath);
-            if(acting!=null && work<.2 && f instanceof SillFolk)target=acting.aim(target,lift,s);
+            if(acting!=null && work<.2 && f instanceof SillFolk && !SilkLine.busy(this))target=acting.aim(target,lift,s);
             var joint=spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
             // Apply the two-bone reach limit before both the tool and
             // the arm use it. Both must follow exactly the same wrist.
@@ -510,6 +510,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     Quaternionf spine(){
         if(f instanceof WillowFolk g && !portrait())return WillowPlayers.spine(this,g);
         if(f instanceof SillFolk g && !portrait()){
+            if(SilkLine.busy(this))return SilkLine.pose(this).torso();
             var axis=AtTheWindow.spine(this,g);
             return acting==null?axis:acting.spine(axis);
         }

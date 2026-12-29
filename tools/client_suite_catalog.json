@@ -1613,6 +1613,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.AStitchedSleeveTest"]
   },
+  "needle-ferry": {
+    "description": "Rejoin the east window cast, answer a personal invitation, walk to Dyewater, fish together, divide supper and return.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.NeedleFerryTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

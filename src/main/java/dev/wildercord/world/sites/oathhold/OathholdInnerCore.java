@@ -51,6 +51,7 @@ public final class OathholdInnerCore {
         RopeYards.WINDOWS.place(c);
         FirstBellHouse.place(c);
         SilkRiver.place(c);
+        Dyewater.place(c);
 	}
 
 	private static void buildFountainPlaza(OathholdCanvas c) {

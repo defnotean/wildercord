@@ -23,7 +23,7 @@ public final class SmallKindnesses {
             b->b.persistent(GiftList.SAVE).copyOnDeath().syncWith(GiftList.WIRE,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    static void init(){Data.init();ThreadBook.init();}
+    static void init(){Data.init();ThreadBook.init();StillWater.init();}
     public static GiftList list(Player p){return p==null?EMPTY:p.getAttachedOrElse(Data.GIFTS,EMPTY);}
     static void write(ServerPlayer p,GiftList old,GiftList now,SillFolk f){
         if(old==now)return;
@@ -82,6 +82,6 @@ public final class SmallKindnesses {
         return 1;
     }
     static LiteralArgumentBuilder<CommandSourceStack> command(){
-        return literal("gifts").executes(c->show(c.getSource().getPlayerOrException()));
+        return literal("gifts").then(Knock.command()).executes(c->show(c.getSource().getPlayerOrException()));
     }
 }

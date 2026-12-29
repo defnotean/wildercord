@@ -111,6 +111,29 @@ class AtTheWindowTest {
         assertEquals(15,jobs.size());assertEquals(15,samples.size());
         assertTrue(low>.12 && high<2.642 && reach<1.07 && busy<8200);
     }
+    @Test void theLineLeavesTheActualWristAndReachesTheSameWaterDuringSpeech(){
+        var f=SillFolk.get(12);
+        for(int take=0;take<3;take++){
+            long code=dev.wildercord.world.sites.oathhold.QuayAngler.pack(20,0,take);
+            for(int i=0;i<184;i++){
+                double t=i+.25;
+                var v=LampHands.at(f,t,180,.948F,false,0,0,false,SilkLine.cue(code,t+20));
+                assertTrue(SilkLine.busy(v));
+                assertEquals(t,SilkLine.pose(v).t());
+                assertEquals(take,SilkLine.pose(v).fish());
+                var talk=SpeakingPose.frame(dev.wildercord.folk.Speech.get("esme/bite"),671,true,-21,12,9);
+                var active=v.perform(talk,1);
+                for(int s:new int[]{-1,1})assertEquals(v.hand(s),active.hand(s));
+                var out=new Count();
+                var paint=new FairPaint(new PoseStack().last(),out,true);
+                var at=paint.pos(.1,.7,.82);
+                active.draw(paint,2,0);
+                assertEquals(at,paint.pos(.1,.7,.82));
+                assertTrue(out.vertices>136 && out.vertices<7200);
+                if(i==87)assertEquals(-6,out.minZ*1.041,.18);
+            }
+        }
+    }
     @Test void spinningPaperStaysClearOfFeetAndHeads(){
         for(var h:OpenHouses.ALL){
             var shapes=new HashSet<Long>();

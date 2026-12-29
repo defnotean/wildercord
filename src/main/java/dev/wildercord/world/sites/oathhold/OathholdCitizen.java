@@ -552,6 +552,10 @@ public class OathholdCitizen extends WanderingTrader {
             }
             getNavigation().stop();
             getLookControl().setLookAt(guest,34,28);
+            if(atSill()!=null && line()!=0){
+                StillWater.conversing(this,guest);
+                return;
+            }
             if(round!=null && round.role.seller())return;
             float to=(float)Math.toDegrees(Math.atan2(getX()-guest.getX(),guest.getZ()-getZ()));
             setYRot(net.minecraft.util.Mth.rotLerp(.29F,getYRot(),to));
@@ -843,7 +847,8 @@ public class OathholdCitizen extends WanderingTrader {
         // board or the trade. Crouch there for a personal conversation.
         var staff=guildHand();
         boolean privateWord=staff!=null && staff.clerk();
-        if(streetSpeaker() && server.getMainHandItem().isEmpty() && server.isSecondaryUseActive()==privateWord
+        if(StillWater.rodTalk(this,server) && !server.isSecondaryUseActive()
+                || streetSpeaker() && server.getMainHandItem().isEmpty() && server.isSecondaryUseActive()==privateWord
                 || (errand!=null || streetSpeaker()) && dev.wildercord.folk.RoadVoice.writing(server.getMainHandItem())){
             if(!willing(server) || !dev.wildercord.folk.FolkTalk.greet(server,this))
                 server.sendOverlayMessage(Component.literal(givenName+" is busy. Try again in a moment."));
