@@ -27,7 +27,7 @@ COLOR=(
     (AUBURN,INDIGO,DEEP),
     ('grey',DEEP,INDIGO),
     ('blond',CEDAR,'belt'),
-    ('raven',CLOVER,'moss'),
+    ('raven','1e261c 485421 748732 a1af41 d4ce57','moss'),
     (AUBURN,CHALK,INDIGO),
     ('chestnut',PLUM,LILAC),
     ('copper',VELVET,DEEP),
@@ -35,8 +35,8 @@ COLOR=(
     ('raven',VELVET,'sage'),
     ('chestnut','carmine','berry'),
     (AUBURN,CEDAR,INDIGO),
-    ('cloud',CHALK,'sea'),
-    ('chestnut',INDIGO,DEEP),
+    ('cloud','895844 bc8b64 e7c39e fae1bf fff5dd','325051 90694a d5a66b eccfa4 ffecb1'),
+    ('chestnut','1d1b46 2f3263 404e96 6372ba 99a9de',DEEP),
     (AUBURN,'sage','moss'),
     ('raven','ochre',DEEP),
     ('cloud',LILAC,PLUM),
@@ -369,8 +369,19 @@ def herb(p,v):
     a.box('mist',X+.34,Y+7.44,-.31,1.673,2.043,1.777,rz=-17)
     a.box('mist',X+.11,Y+6.04,-.316,1.274,4.357,1.279,rz=-17)
     violet(p.grip[-1],-X+.797,Y+5.764,-2.171,3,.278)
-    setpose(p,1,hold(24,56,-7,out=0,reach=42,swing=14,turn=5))
-    setpose(p,-1,hold(76,68,-14,out=30,roll=36,turn=26))
+    # The leaf and stem lean in from above the left elbow while the
+    # opposing hand props the bowl. Rotate from the shoulder first.
+    setpose(p,1,hold(18,44,-6,out=0,reach=39,swing=14,turn=5))
+    setpose(p,-1,hold(74,59,-6,out=13,reach=-50,roll=11,turn=9))
+    pivoted(p.grip[-1],every,scale=(.853,1.111,.843),anchor=(-X,Y,-1.1))
+    for s in S:
+        a=p.skirt
+        a.box(L,s*2.35,4.81,-.78,4.91,5.14,5.8,rz=s*13)
+        a.box(W,s*2.42,2.821,-.81,5.043,1.31,5.996,rz=s*8)
+    p.skirt.box(B,0,13.27,-3.149,7.483,1.414,1.829)
+    for j in range(4):
+        p.skirt.box(G,2.51-j*1.163,13.19,-4.133,.417,.749,.574,rz=15)
+    h.box(G,4.611,25.331,-3.564,1.228,1.688,1.241,rz=-9)
 
 def loaves(p,v):
     a=p.rig.joints['loaves']
@@ -584,8 +595,20 @@ def incense(p,v):
     a.box(L,0,17.772,-4.558,4.083,5.364,1.542)
     a.hoop(G,0,17.986,-5.512,1.179,.483,.816,8)
     a.box('ochre',0,17.917,-5.723,1.671,1.463,.538,rz=34)
-    setpose(p,1,hold(46,47,-11,out=32))
-    setpose(p,-1,hold(78,71,-4,out=43,turn=-7))
+    setpose(p,1,hold(28,64,-11,out=25,reach=-6))
+    setpose(p,-1,hold(69,64,-2,out=13,reach=-48,turn=-7))
+    # A long chain hung outside the sleeve. Taper the waist beneath
+    # the embroidered stole so the central key-light catches the bird.
+    pivoted(p.rig.joints['censer'],every,move=(0,-.24,-.41),
+            scale=(.89,1.14,.95),anchor=(-X,Y,-1.71))
+    p.rig.joints['lit_embers'].translate(0,-1.52,-.41)
+    for s in S:
+        p.skirt.box(W,s*.877,8.48,-3.83,1.857,8.771,.787,rz=s*2)
+        for j in range(4):
+            t=p.fore[s]
+            t.box(G,s*(X+.18),14.78+j*.501,2.37+j*.394,5.826,.589,.571,rx=12)
+    for j in range(8):
+        a.box(G,0,19.35,-5.87,.383,.862,.566,rz=45*j,pivot=(0,17.917,-5.723))
     for j in range(4):
         p.fore[-1].box('skin',-X+1.153-.731*j,10.492,-1.172,
                        .664,3.164-.327*abs(j-1),1.209,rx=-21)
@@ -595,16 +618,17 @@ def gate(p,v):
     a=p.rig.joints['crest']
     a.boxes.clear()
     for j in range(8):
-        x=j*1.438
-        y=36.52+j*1.824-j*j*.406
-        z=1.744+.176*j
+        x=j*1.38
+        y=36.52+j*1.837-j*j*.419
+        z=1.744-.238*j
         a.box(A,x,y,z,2.938-.183*j,2.618-.073*j,3.085-.161*j,rz=38-j*8)
         a.box(F,x+.314,y-.846,z-.812,2.366-.126*j,2.484-.079*j,1.379,rz=34-j*6)
     if v%2:
         for j in range(7):
-            h.box(K,5.841+.77*j+.453*(-1)**j,26.571-j*1.561,1.12-.714*j,
+            h.box(K,5.431+.332*j+.371*(-1)**j,26.271-j*1.469,-1.21-.661*j,
                   2.741-j*.088,2.66-j*.093,2.629-.08*j,rx=-19,rz=29*(-1)**j)
-        h.box(G,10.215,16.414,-3.441,2.256,1.199,1.991,rz=23)
+        h.box(G,7.42,17.214,-5.391,2.283,1.199,1.991,rz=23)
+        h.box(K,7.41,16.355,-5.101,1.673,1.64,1.41,rz=-26)
     for s in S:
         a=p.arms[s]
         a.box(D,X*s,22.691,-.309,6.677,2.862,7.343,rz=-s*22)
@@ -623,8 +647,8 @@ def gate(p,v):
     pivoted(a,lambda x,y,z:y>Y+12,scale=(.888,1.047,.931),anchor=(X,Y+15,-1.41))
     a.box(D,X-3.271,Y+15.637,-1.487,2.696,1.354,1.538,rz=-16)
     a.box('silver',X-4.847,Y+15.306,-1.48,1.61,.937,.961,rz=-15)
-    setpose(p,1,hold(14,62,1,out=39,roll=0,turn=7))
-    setpose(p,-1,hold(-19,61,5,out=43,reach=45,swing=53))
+    setpose(p,1,hold(12,51,1,out=38,reach=-34,roll=0,turn=-37))
+    setpose(p,-1,hold(-17,62,5,out=39,reach=43,swing=58))
 
 
 def swept(p,v):
@@ -650,7 +674,7 @@ def swept(p,v):
     setpose(p,1,hold(5,13,-2,out=22,turn=-4))
 
 def fruit(p,v):
-    smile(p)
+    smile(p,True)
     if v%2:
         for s in S:
             curls(p.hair,s*5.092,28.766,-1.044,4,s,1.083)
@@ -669,10 +693,25 @@ def fruit(p,v):
         a.box('moss',x-.627,y+1.933,-7.659,1.747,.719,.82,rz=-18)
     for s in S:
         p.arms[s].box(A,s*X,19.617,.184,5.954,4.416,6.111,rz=12*s)
-        setpose(p,s,hold(32,36,-8,reach=3,out=5))
+        setpose(p,s,hold(31,41,-8,reach=6,out=7))
         p.skirt.box(F,s*2.879,3.942,-4.111,6.774,1.691,1.984)
         a.box('straw',s*5.038,16.643,-9.853,.813,4.732,.934,rz=-s*14)
     fold(p,A,3.371,None)
+    # The front check runs down over the wicker rim.
+    a.box(W,-3.143,17.372,-12.278,4.103,4.21,.778,rz=11)
+    for j in range(3):
+        a.box('carmine',-4.69+j*1.47,17.373+j*.286,-12.736,.449,4.016,.389,rz=11)
+        a.box('carmine',-3.05-j*.224,16.201+j*1.277,-12.757,4.162,.421,.406,rz=11)
+    for s in S:
+        p.head.hoop(G,4.91*s,25.44,-2.707,.977,.398,.427,7)
+        for j in range(3):
+            p.skirt.box(L,s*(.829+j*1.224),6.83,-4.623,1.517,8.287,1.18,rz=3*s)
+            p.skirt.box(F,s*(.836+j*1.224),3.28,-5.229,1.566,.574,.408)
+            p.skirt.box(F,s*(.946+j*1.199),4.62+j%2*.272,-5.389,.583,1.51,.541,rz=39*s)
+    pivoted(a,every,move=(0,-.748,.328),scale=(1.039,1.108,.961),anchor=(0,17,-7.83))
+    for name,clip in p.rig.clips.items():
+        if name.split('.')[-1] not in ('walk','idle'):continue
+        for value in clip.tracks['body']['rotation'].values():value[1]=round(value[1]-16,5)
 
 def court(p,v):
     if v<2:
