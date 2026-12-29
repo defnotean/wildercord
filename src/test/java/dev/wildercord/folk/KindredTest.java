@@ -55,6 +55,13 @@ class KindredTest {
         assertTrue(AnimalDay.canTouch(4,0,80,6));
         assertTrue(AnimalDay.canTouch(8,5,51,14));
     }
+    @Test void navigationCanStopJustShortOfTheStick(){
+        assertTrue(AnimalDay.closeEnoughToStep(1.23*1.23,0,true,true));
+        assertFalse(AnimalDay.closeEnoughToStep(1.23*1.23,0,true,false));
+        assertFalse(AnimalDay.closeEnoughToStep(1.23*1.23,.7,true,true));
+        assertFalse(AnimalDay.closeEnoughToStep(1.23*1.23,0,false,true));
+        assertFalse(AnimalDay.closeEnoughToStep(5.8,0,true,true));
+    }
     @Test void sameDangerDifferentAnswers(){
         assertEquals(REGROUP,HoldGround.decide(PACK,15,42,30,79,18,16,.33,true,true));
         assertEquals(BACK_AWAY,HoldGround.decide(PACK,15,42,30,79,18,16,.33,true,false));

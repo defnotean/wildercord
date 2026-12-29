@@ -157,10 +157,10 @@ public final class AnimalDay extends Goal {
             if(person instanceof ServerPlayer p && p.fishing!=null && nature(CURIOSITY)>33)
                 return watch(p,WATCH_ROD);
         }
-        if(homecoming && (kind==Kindred.MOUNT && home.rides()>0 ||
+        if(homecoming && home.energy()>=23 && (kind==Kindred.MOUNT && home.rides()>0 ||
                 nature(SOCIABILITY)+tie.affection()+tie.familiarity()/2>=45))
             return watch(person,GREET);
-        if(kind==Kindred.CAT && nature(INDEPENDENCE)>44 && home.energy()>32 && (seed&3)==0)
+        if(kind==Kindred.CAT && home.energy()>=38 && nature(INDEPENDENCE)>44 && home.energy()>32 && (seed&3)==0)
             return watch(person,WATCH);
         return false;
     }
@@ -292,6 +292,22 @@ public final class AnimalDay extends Goal {
         toy.needsSync=true;
         return true;
     }
+    // A navigation path can finish at the near edge of the last
+    // voxel. Walk the remaining fraction, particularly to lower the
+    // muzzle over a dropped stick. Movement still collides normally.
+    static boolean closeEnoughToStep(double sq,double height,boolean ground,boolean sees){
+        return ground && sees && sq>=0 && sq<=5.76 && abs(height)<=.65;
+    }
+    private boolean lastStep(){
+        if(!closeEnoughToStep(self.distanceToSqr(where),self.getY()-where.y,self.onGround() && !self.isInWater(),visual()) ||
+                work==FETCH && !self.hasLineOfSight(toy))return false;
+        var delta=where.subtract(self.position()).multiply(1,0,1);
+        if(delta.horizontalDistance()<.08)return false;
+        var foot=delta.normalize().scale(.20);
+        if(!self.level().noCollision(self,self.getBoundingBox().move(foot)))return false;
+        self.getMoveControl().setWantedPosition(where.x,where.y,where.z,min(.79,pace));
+        return true;
+    }
     @Override public void tick(){
         if(done || !(self.level() instanceof ServerLevel l))return;
         long now=l.getGameTime();
@@ -303,13 +319,14 @@ public final class AnimalDay extends Goal {
         double near=switch(work){
             case REASSURE,BRING,GREET,MIND_YOUNG,HUDDLE->1.11+(self.getBbWidth()+companion.getBbWidth())*.35;
             case SCHOOL,HERD->1.57+self.getBbWidth()*.82;
-            case FETCH->.86;
+            case FETCH->.94;
             case SHY->1.84;
             default->.72;
         };
         var nav=self.getNavigation();
         if(settled<0){
             if(self.distanceToSqr(where)>near*near || !visual()){
+                if(nav.isDone() && lastStep())return;
                 if(now>=step){
                     if(!l.hasChunkAt(BlockPos.containing(where)) ||
                         !nav.moveTo(where.x,where.y,where.z,pace)){done=true;return;}

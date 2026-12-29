@@ -146,12 +146,12 @@ public final class PastureTest extends BuildingGallery {
     private void until(BooleanSupplier ready,int ticks,String what){
         for(int i=0;i<ticks;i+=5){
             if(world.getServer().computeOnServer(s->ready.getAsBoolean()))return;
-            if(i%100==0)server(()->System.out.println("MEADOW "+what+" "+(level.getGameTime()-start)+
+            if(i%50==0)server(()->System.out.println("MEADOW "+what+" "+(level.getGameTime()-start)+
                 " wolf "+runner.position()+" "+AnimalDay.doing(runner)+" toy "+toy.position()+
                 " cat "+cat.position()+" "+AnimalDay.doing(cat)+" horse "+AnimalDay.doing(horse)));
             client.waitTicks(5);
         }
-        throw new AssertionError("No "+what);
+        throw new AssertionError("Timed out waiting for "+what);
     }
     private void conversion(){
         old=new UUID(73626754,278);
