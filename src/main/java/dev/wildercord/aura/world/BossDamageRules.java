@@ -15,6 +15,13 @@ public final class BossDamageRules {
 		return damage * MULTIPLIER;
 	}
 
+	/** A master's 45% and the boss minimum of 40% apply to the same
+	 * defence. Use the stronger claim once, even on a fully stopped hit. */
+	static float pierced(float before, float after, boolean boss, boolean master, double guardian) {
+		double own = master ? MastersRules.PIERCE : guardian;
+		return GuardianBite.pierced(before, after, share(boss, own));
+	}
+
 	/** The share of a defence a blow goes through: a boss's at least {@link #PIERCE}, whatever its own move already pierces. */
 	public static double share(boolean boss, double own) {
 		return boss ? Math.max(own, PIERCE) : own;

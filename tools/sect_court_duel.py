@@ -13,7 +13,26 @@ from sect_court_heads import wing, silk_stream
 from sect_court_silk import feather, brocade, mantle, neckline
 
 
+def enamel(p):
+    """Gold tongues in a narrow channel, mirrored on the two faces."""
+    chart=(
+        '.....','..2..','..2..','..3..','..3..','.33..','.32..',
+        '.32.3','.2232','.232.','..2..','..2..','.....','.....',
+        '....3','...33','..32.','.33..','.2..2','.2.32','.232.',
+        '..2..','..22.','.2.2.','.22..','..2..','.....','.....',
+        '..3..','..3..','.33..','332..','2.2.3','2..32','.232.',
+        '..2..','.....','.....','...3.','..3..','..2..','..2..',
+        '.32..','.2.33','2223.','..2..','..2..','.....','.....',
+        '....3','...3.','..3..','.3...','32..3','.323.','..2..',
+        '..2..','..2..','.22..','...2.','....2','.....','.....')
+    def flame(x,y):
+        k=chart[y][x]
+        return (M,int(k)) if k!='.' else (C,2 if x or y%9 else 1)
+    p.rig.texture('court_enamel',5,len(chart),flame)
+
+
 def blade(p,royal):
+    if royal:enamel(p)
     a=p.grip[1].joint('kit_court',HAND,Y,-.24)
     x=HAND
     z=-.24
@@ -38,7 +57,7 @@ def blade(p,royal):
     start=Y+2.122
     tip=Y+(25.19 if royal else 17.91)
     edge=tip-(1.98 if royal else 1.572)
-    w=1.267 if royal else 1.472
+    w=1.431 if royal else 1.472
     cut(a,'steel',R(start,w,.532,.157,x,z),R(edge,w*.93,.421,.131,x,z))
     cut(a,'steel',R(edge,w*.93,.421,.131,x,z),R(tip,.082,.126,.027,x,z))
     for s,_ in SIDES:
@@ -47,12 +66,11 @@ def blade(p,royal):
     for t,_ in SIDES:
         def inset(y,width):
             return R(y,width,.156,.038,x,z+t*(.259-.066*(y-start)/(tip-start)))
-        cut(a,M if royal else 'iron',inset(start,.93),inset(edge,.71))
-        cut(a,M if royal else 'iron',inset(edge,.71),inset(tip-.31,.089))
+        cut(a,M if royal else 'iron',inset(start,1.113 if royal else .93),inset(edge,.827 if royal else .71))
+        cut(a,M if royal else 'iron',inset(edge,.827 if royal else .71),inset(tip-.31,.089))
         if royal:
-            strip(a,C,(x,start+.371,z+t*.347),(x,edge-.431,z+t*.278),.676,.109,end=(.395,.11))
-            for k in range(8):
-                a.box(RIM,x-.047,start+1.42+k*2.34,z+t*(.42-k*.008),.288,.48,.091,rz=36)
+            strip(a,C,(x,start+.371,z+t*.347),(x,edge-.431,z+t*.278),.798,.126,
+                  end=(.502,.119),north='court_enamel',south='court_enamel')
         else:
             strip(a,'steel',(x,start+.371,z+t*.353),(x,edge-.22,z+t*.289),.394,.086,end=(.296,.09))
 
@@ -61,13 +79,13 @@ def fingers(p,royal):
     a=p.rig.joints['hand_left']
     x=-SHOULDER
     y=PALM
-    bevel(a,'skin',x,y,-.17,1.56,1.49,.968)
+    bevel(a,'skin',x,y,-.17,1.56 if royal else 1.721,1.49 if royal else 1.626,.968)
     for k in range(4):
         u=x+(k-1.5)*.377
         b=a.joint('digit_'+str(k),u,y-.534,-.152)
-        length=1.999 if k in (1,2) else 1.751 if k==0 else 1.216
+        length=(1.829,2.226,2.143,1.669)[k]
         if royal:length=(1.062,1.181,1.94,1.827)[k]
-        angle=.036 if royal else (k-1.5)*.051
+        angle=.036 if royal else (k-1.5)*.063
         step=.857 if k==1 else .72
         if royal and k<2:
             strip(b,'skin',(u,y-.417,-.13),(u,y-.91,-.252),.443,.581)
@@ -80,8 +98,45 @@ def fingers(p,royal):
         strip(a,'skin',(x+.586,y+.211,-.362),(x+.538,y-.127,-.996),.572,.61)
         strip(a,'skin',(x+.538,y-.127,-.996),(x-.274,y-.538,-1.046),.493,.461)
     else:
-        strip(a,'skin',(x+.591,y+.249,-.243),(x+1.224,y-.556,-.663),.512,.577)
-        strip(a,'skin',(x+1.224,y-.556,-.663),(x+1.416,y-.992,-.731),.431,.431)
+        strip(a,'skin',(x+.591,y+.249,-.243),(x+1.284,y-.579,-.663),.512,.577)
+        strip(a,'skin',(x+1.284,y-.579,-.663),(x+1.723,y-1.168,-.631),.431,.431)
+
+
+def heraldry(p):
+    """The short-coat emblem sits across the upper arm. The two
+    panels are woven to face one another over the breastbone."""
+    plume=(
+        '                   ',
+        '        3          ',
+        '        43         ',
+        '         43    3   ',
+        '    3    443  33   ',
+        '     43   43332    ',
+        '     443   332  3  ',
+        '      443 322 33   ',
+        '   3   44422333    ',
+        '    43   43332     ',
+        '     443  322   3  ',
+        '       444222333   ',
+        '    3     2222     ',
+        '    433  32 233    ',
+        '     34332    33   ',
+        '      332 3    3   ',
+        '      22 43        ',
+        '     32 33    3    ',
+        '    43 332   33    ',
+        '    3333223332     ',
+        '     232 222       ',
+        '    33             ',
+        '   3               ',
+        '                   ')
+    def thread(x,y):
+        k=plume[y][x]
+        if k!=' ':return M,int(k)
+        if x and y and plume[y-1][x-1]!=' ':return 'shadowgold',1
+        return C,1 if x<2 or y<2 else 3 if x>=15 else 2
+    p.rig.texture('turning_wing',19,24,thread)
+    p.rig.texture('returning_wing',19,24,lambda x,y:thread(18-x,y))
 
 
 def field_sleeve(p,s):
@@ -98,19 +153,29 @@ def field_sleeve(p,s):
     cut(a,LINEN,R(16.145,3.217,3.111,.592,x,.029),R(18.936,3.27,3.615,.77,x,.179))
     bevel(a,LINEN,x,17.113,.123,3.793,1.53,3.922,north='wraps')
     bevel(a,'leather',x,16.071,.012,2.451,.383,2.477)
-    a=p.trim
-    # Wing pad. The two-plane gold edge terminates on a downward
-    # point at the front, with the overlapping tile anchored behind.
-    cut(a,SHADE,R(21.796,5.746,5.016,.635,x+.91*s,.13),
-        R(24.942,3.716,4.732,.543,x-.316*s,.082))
-    cut(a,C,R(21.944,5.131,.467,.103,x+.861*s,-2.61,.316*s),
-        R(24.731,3.744,.461,.103,x-.233*s,-2.396,.056*s),north='bird')
-    a.box(M,x+.934*s,21.987,-2.657,5.296,.32,.561,rz=17*s)
-    a.box(RIM,x+.946*s,22.182,-2.941,5.28,.167,.207,rz=17*s)
-    strip(a,M,(x-1.826*s,24.721,-2.49),(x-1.567*s,21.478,-2.842),.3,.45)
-    cut(a,C,R(21.442,3.66,3.874,.51,x+s*3.617,.041,-.377*s),
-        R(23.123,3.71,3.977,.554,x+2.79*s,.034,-.221*s))
-    a.box(F,x+s*3.564,21.387,-1.884,3.663,.41,.598,rz=-s*22)
+    # The embroidered shoulder guard rises with the arm. Its folded
+    # underside clears the elbow even with the sword arm horizontal.
+    a=p.arms[s]
+    cut(a,SHADE,R(18.964,4.374,4.571,.73,x,.217,-.13*s),
+        R(24.124,3.237,3.911,.741,x,.159,.043*s))
+    cut(a,C,R(19.169,4.456,.612,.123,x-.16*s,-2.067,-.27*s),
+        R(24.206,3.384,.479,.099,x-.171*s,-1.963,.056*s),
+        north='turning_wing' if s<0 else 'returning_wing')
+    cut(a,SHADE,R(20.058,.89,3.17,.194,x+1.829*s,-.041,-.236*s),
+        R(23.672,.472,2.311,.107,x+1.538*s,-.047,-.193*s))
+    # The return folds down to a pointed corner on the inside elbow.
+    cut(a,SHADE,R(20.454,1.334,.566,.116,x-2.149*s,-1.911,-.371*s),
+        R(23.923,.642,.456,.096,x-1.569*s,-1.941,.084*s))
+    strip(a,M,(x-1.81*s,24.124,-2.072),(x-2.611*s,20.698,-2.218),
+          .294,.407,end=(.382,.4),lap=.163)
+    strip(a,M,(x-2.611*s,20.698,-2.218),(x-1.787*s,19.687,-2.194),
+          .372,.481,end=(.292,.36),lap=.181)
+    strip(a,RIM,(x-1.871*s,23.916,-2.292),(x-2.454*s,20.957,-2.395),
+          .144,.187,lap=.184)
+    strip(a,F,(x+1.915*s,18.587,-2.204),(x-1.784*s,19.614,-2.242),
+          .362,.331,lap=.146)
+    strip(a,M,(x+.849*s,18.875,-2.297),(x-1.787*s,19.63,-2.333),
+          .159,.231,lap=.137)
 
 
 def field_skirt(p):
@@ -132,14 +197,17 @@ def field_skirt(p):
     cut(a,SHADE,R(6.4,6.34,1.039,.206,.4,-1.241,.046),
         R(16.92,4.361,1.244,.258,.53,-1.648),north='sidefold')
     for s,_ in SIDES:
-        cut(a,C,R(5.685+.469*s,1.526,.422,.087,2.391*s,-1.748),
+        cut(a,C,R(6.733+.317*s,1.526,.422,.087,2.391*s,-1.748),
             R(16.864,.947,.437,.11,.973*s,-2.147))
-    cut(a,LINEN,R(5.533,4.149,.589,.132,.533,-3.002,-.069),
+    cut(a,LINEN,R(6.636,4.523,.589,.132,.633,-3.002,-.069),
         R(16.966,2.177,.511,.129,-.623,-2.359),north='wraps')
-    a.box(M,.535,5.932,-3.349,4.26,.602,.237,rz=-4,north='braid')
+    a.box(M,.625,6.873,-3.349,4.602,.461,.237,rz=-4,north='braid')
     for s,_ in SIDES:
-        a.box(M,.535+s*1.861,6.249,-3.339,.296,.832,.275)
-    drop(p,p.trim,'white_knot',1.09,17.261,-3.614,6.011,LINEN,1.46)
+        a.box(M,.625+s*2.011,7.299-.116*s,-3.339,.296,1.173,.275)
+        a.box(M,.625+s*1.629,7.754-.097*s,-3.352,.941,.291,.239)
+        a.box(M,.625+s*1.288,7.557-.08*s,-3.373,.211,.643,.178)
+        a.box('pale',.625+s*1.642,7.411-.09*s,-3.314,.491,.416,.127)
+    drop(p,p.trim,'white_knot',1.241,17.441,-3.792,6.527,LINEN,1.46)
     # Room to flare beyond the front thigh in the low stance. Anchor
     # the loose end at the belt so it does not turn into a trouser cuff.
     cut(p.skirt,C,R(10.817,6.418,1.253,.264,9.491,-.925,-.419),
@@ -151,6 +219,7 @@ def field_skirt(p):
 
 
 def field(p):
+    heraldry(p)
     doublet(p,high=18.612)
     for s,_ in SIDES:
         field_sleeve(p,s)
@@ -286,13 +355,29 @@ def ceremony(p):
     # A second lining travels with that wrist wherever it goes.
     x=-SHOULDER
     cuff=p.fore[-1].joint('linen_cuff_l',x,15.261,-.178)
-    for j,(mat,dx,y,z,w) in enumerate(((SHADE,-1.103,5.282,1.993,5.816),(C,-.667,6.173,.412,5.438),
-                                       (LINEN,.183,8.239,-.833,3.849))):
-        cut(cuff,mat,R(y,w,1.328,.219,x+dx,z+1.917,-.518),
-            R(14.773,2.479 if mat!=LINEN else 1.827,1.385,.253,x+.023,z+.643,-.087))
-    strip(cuff,'pale',(x-.548,14.66,-.798),(x+.128,8.144,.648),.518,.466)
-    strip(cuff,M,(x-1.627,9.211,.354),(x+2.038,7.269,.323),.307,.418)
-    strip(cuff,M,(x+1.327,14.638,-.389),(x+2.086,7.203,.416),.266,.361)
+    # The outer silk cuts across the pale under-sleeve on the way
+    # down. Pin the three folds together along the wrist. The outermost
+    # two peel apart to leave a V-shaped view of the lining.
+    cut(cuff,SHADE,R(5.991,5.446,1.246,.249,x-.961,3.806,-.701),
+        R(15.031,2.772,1.233,.257,x-.221,1.619,-.083))
+    cut(cuff,C,R(6.746,5.139,1.337,.264,x-.736,2.141,-.641),
+        R(15.136,2.182,1.421,.241,x-.082,.923,-.127))
+    cut(cuff,LINEN,R(8.093,3.036,1.231,.209,x+.181,.862,-.572),
+        R(15.29,1.862,1.227,.22,x+.035,-.068,-.072),north='wraps')
+    cut(cuff,'pale',R(8.686,.677,.424,.094,x+.128,.157,-.427),
+        R(15.266,.342,.292,.063,x-.198,-.829,-.104))
+    cut(cuff,C,R(7.772,1.271,1.373,.263,x-1.836,.324,-.422),
+        R(15.032,.807,1.359,.141,x-.844,-.664,-.061),north='sidefold')
+    cut(cuff,SHADE,R(7.136,.697,1.215,.161,x+1.958,.673,-.534),
+        R(14.964,.721,.739,.151,x+1.038,-.891,-.184))
+    strip(cuff,M,(x-1.26,8.856,.004),(x+1.499,7.213,-.017),
+          .233,.341,end=(.319,.217))
+    strip(cuff,M,(x+1.038,14.72,-1.213),(x+1.704,7.151,-.091),
+          .196,.291,end=(.267,.314))
+    strip(cuff,M,(x-.756,14.831,-1.339),(x-1.306,8.756,-.234),
+          .173,.198,end=(.207,.286))
+    strip(cuff,F,(x-1.373,8.681,-.196),(x-2.086,7.842,-.161),
+          .278,.231,end=(.34,.352))
     p.motion.append(('linen_cuff_l',(3.17,3.58,2.91),.32))
     for s,_ in SIDES:
         a=p.rig.joints['hanging_'+str(s)]

@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -32,6 +33,7 @@ import org.jspecify.annotations.Nullable;
  * speaker. The client sends no dialogue, chapter or relationship data. */
 public final class FolkTalk {
     public static final int INTRO=0, CLOSE=-1, TIMEOUT=1800;
+    private static final String REVISED="talk.wildercord.revised";
     private FolkTalk(){}
 
     public record Say(int id,long offer,boolean first,Component place,Component words,List<Component> answers,int meters)
@@ -43,6 +45,11 @@ public final class FolkTalk {
             ComponentSerialization.TRUSTED_STREAM_CODEC,Say::words,
             ComponentSerialization.TRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(6)),Say::answers,ByteBufCodecs.VAR_INT,Say::meters,Say::new);
         @Override public Type<Say> type(){return TYPE;}
+        /** A fresh greeting and an expired choice have no player line to
+         * transcribe. Check the message key before localizing for visitors. */
+        public boolean acknowledgesReply(){
+            return !first && !(words.getContents() instanceof TranslatableContents t && REVISED.equals(t.getKey()));
+        }
     }
 
     public record Reply(long offer,int choice) implements CustomPacketPayload {
@@ -56,6 +63,10 @@ public final class FolkTalk {
     public record Page(Component words,List<Choice> menu,int remember){
         public Page(Component words,int remember,Choice... menu){
             this(words,List.copyOf(Arrays.asList(menu)),remember);
+        }
+        static Page catchUp(){
+            return new Page(Component.translatableWithFallback(REVISED,"Things have changed since you asked."),0,
+                new Choice(Component.translatableWithFallback("talk.wildercord.catch_up","Catch me up."),INTRO));
         }
     }
 
@@ -71,7 +82,12 @@ public final class FolkTalk {
         void listen(ServerPlayer player,boolean hello,boolean finished);
     }
 
-    record Audience(long offer,int id,UUID uuid,ResourceKey<Level> world,long expiry,long context,List<Integer> routes){
+    enum Response { ANSWER, REFRESH, WITHDRAW }
+    record Audience(long offer,int id,UUID uuid,ResourceKey<Level> world,long expiry,String address,long context,List<Integer> routes){
+        Response response(String speaker,long revision){
+            if(!address.equals(speaker))return Response.WITHDRAW;
+            return context==revision?Response.ANSWER:Response.REFRESH;
+        }
         boolean accepts(long ticket,int index){
             return offer==ticket && index>=CLOSE && index<routes.size();
         }
@@ -108,6 +124,7 @@ public final class FolkTalk {
         Utterance.init();
         Life.init();
         PayloadTypeRegistry.clientboundPlay().register(Say.TYPE,Say.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ConversationEnd.TYPE,ConversationEnd.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Reply.TYPE,Reply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Reply.TYPE,(msg,context)->answer(context.player(),msg));
         ServerLivingEntityEvents.AFTER_DAMAGE.register((actor,source,base,taken,blocked)->{
@@ -151,7 +168,9 @@ public final class FolkTalk {
     }
 
     private static void dismiss(ServerPlayer p,Audience turn){
-        if(p.getAttached(SESSION)==turn)answer(p,new Reply(turn.offer(),CLOSE));
+        if(p.getAttached(SESSION)!=turn)return;
+        answer(p,new Reply(turn.offer(),CLOSE));
+        ConversationEnd.send(p,turn);
     }
     private static void interrupt(LivingEntity actor){
         if(actor instanceof ServerPlayer visitor){
@@ -268,11 +287,16 @@ public final class FolkTalk {
         VisitorBook book=book(player);
         Page page=narrator.page(player,route,book);
         if(player.hasAttached(SESSION))return;
-        if(page.remember()>0)player.setAttached(BOOK,book.with(narrator.key(),page.remember()));
+        String address=narrator.key();
+        if(page.remember()>0)player.setAttached(BOOK,book.with(address,page.remember()));
+        offer(player,entity,narrator,page,address,first);
+    }
+
+    private static void offer(ServerPlayer player,LivingEntity entity,Speaker narrator,Page page,String address,boolean first){
         long offer=player.getRandom().nextLong();
         var menu=page.menu();
         var turn=new Audience(offer,entity.getId(),entity.getUUID(),entity.level().dimension(),
-            player.level().getGameTime()+TIMEOUT,narrator.context(),menu.stream().map(Choice::next).toList());
+            player.level().getGameTime()+TIMEOUT,address,narrator.context(),menu.stream().map(Choice::next).toList());
         player.setAttached(SESSION,turn);
         entity.getAttachedOrCreate(LISTENERS,Listeners::new).join(player.getUUID(),turn);
         narrator.listen(player,first,false);
@@ -286,6 +310,13 @@ public final class FolkTalk {
     private static void answer(ServerPlayer player,Reply reply){
         Audience visit=player.getAttached(SESSION);
         if(visit==null || !visit.accepts(reply.offer(),reply.choice()))return;
+        resolve(player,reply,visit);
+        // Rejection (e.g. the door just shut) produces no next page.
+        // Do not echo a voluntary close or cancel an accepted route.
+        if(reply.choice()!=CLOSE && !player.hasAttached(SESSION))ConversationEnd.send(player,visit);
+    }
+
+    private static void resolve(ServerPlayer player,Reply reply,Audience visit){
         // Consume before the bridge callback or the speaker's leave
         // hook. Neither can close the same offer a second time.
         player.removeAttached(SESSION);
@@ -305,9 +336,18 @@ public final class FolkTalk {
             narrator.listen(player,false,true);
             return;
         }
-        // The person can have gone back to work, a live discussion can
-        // have ended or another visitor can have resolved the problem.
-        show(player,entity,narrator,narrator.context()==visit.context()?
-            visit.routes().get(reply.choice()):INTRO,false);
+        // The same body can now be working a different desk. Never
+        // send its visitor's answer to that desk. With the same speaker
+        // but a changed story, wait for a deliberate request to catch up.
+        // Even an automatic INTRO could spend a favour or start a scene.
+        switch(visit.response(narrator.key(),narrator.context())){
+            case ANSWER -> show(player,entity,narrator,visit.routes().get(reply.choice()),false);
+            case REFRESH -> offer(player,entity,narrator,Page.catchUp(),visit.address(),false);
+            case WITHDRAW -> {
+                narrator.listen(player,false,true);
+                if(!player.hasAttached(SESSION))player.sendSystemMessage(Component.translatableWithFallback(
+                    "talk.wildercord.moved_on","The conversation has moved on. Speak to them again to catch up."));
+            }
+        }
     }
 }

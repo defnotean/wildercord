@@ -136,6 +136,285 @@ def school_forms():
 school_forms()
 
 
+# A rematch line is earned only after the same tell is seen again.
+# A requested lesson uses a confirmed event and the matching form's hint.
+LESSONS = {
+    "ember": {
+        "wound": "My edge got through. Let’s cool it down and walk that cut.",
+        "block": "I heard my blade ring off your shield. That was the beat.",
+        "clear": "All that heat, and I never touched you. Do it once more.",
+        "orbit": "Round the fire again? Pick a place to break the circle.",
+        "spring": "That same quick step. Show me the other side.",
+        "fall_back": "Back, back. Where will you go when there’s fire behind you?",
+        "close": "You like the heat at my hilt. Watch what comes back low.",
+        "brace": "That shield again! Do you mean to cook behind it?",
+        "bow": "Still stoking the fire from a distance? I’ll bring you closer.",
+        "land": "You’re in the air again. Look where the sparks are landing.",
+        "heal": "There’s colour in your face again. Ready for another round?",
+        "reply": "You like to hit as I cool off. How long will you wait?",
+    },
+    "gale": {
+        "wound": "I clipped you there. We can try it slowly, feet on the ground.",
+        "block": "You caught that one on the shield. Felt it all the way up my arm!",
+        "clear": "You slipped the whole thing. I was chasing my own coat.",
+        "orbit": "Same wide turn! Which of us gets the inside lane this time?",
+        "spring": "That quick step to the same side. Can you change in a breath?",
+        "fall_back": "Backing off already? That gives me a lovely run-up.",
+        "close": "You’re under my elbow again. Mind the space behind you.",
+        "brace": "Still hiding in the lee of that shield? Look up here!",
+        "bow": "Keeping me at range again. How fast can you turn?",
+        "land": "Both feet off the ground again! Pick a spot for the landing.",
+        "heal": "Feeling better? Good. Let’s see how far those legs carry you.",
+        "reply": "Waiting for my feet to come down, are you? Watch both.",
+    },
+    "stone": {
+        "wound": "That cut landed. Start from the footing and work up.",
+        "block": "Shield took the weight. Keep enough bend in the knees to move.",
+        "clear": "You left the whole blade short. Keep that distance in mind.",
+        "orbit": "Same circuit. A planted foot can still turn.",
+        "spring": "Quick to the same side. Now I know where to set my feet.",
+        "fall_back": "Giving ground again. Count the paces you have left.",
+        "close": "Close to the guard, as before. Watch my shoulders.",
+        "brace": "Shield up, as before. Set your feet before it takes the load.",
+        "bow": "Ranged work again. See how far the ground reaches.",
+        "land": "You leave the earth often. It’ll be there when you land.",
+        "heal": "Steady again? Then set your stance.",
+        "reply": "Still waiting for my weight to settle. Mind the brace.",
+    },
+    "rime": {
+        "wound": "The point found you. Let me show you where the stillness ended.",
+        "block": "Your shield met the edge. Hear how cleanly it stopped?",
+        "clear": "Nothing touched you. Hold on to that quiet.",
+        "orbit": "I remember this circle. How still can you go in the middle of it?",
+        "spring": "That little rush again. A moment earlier and I see the landing.",
+        "fall_back": "Each step back gives me more room to glide.",
+        "close": "Almost close enough to see your breath again.",
+        "brace": "Your shield is steady. Can you move it before the frost sets?",
+        "bow": "At range again. Look for the moment the point begins to glide.",
+        "land": "You keep leaving the ground. Watch where your soles will land.",
+        "heal": "Your breathing’s easier now. Shall we?",
+        "reply": "You wait for my blade to settle. Is it still yet?",
+    },
+    "thunder": {
+        "wound": "That’s where I cut you. Start the drill with my hand at the sheath.",
+        "block": "Your shield stopped me on that beat. Good timing.",
+        "clear": "Clean. Every stroke spent on air.",
+        "orbit": "Circling again. Count how far I turn before the draw.",
+        "spring": "Same side, same burst. Break the rhythm.",
+        "fall_back": "You back up. I draw. Seen it before.",
+        "close": "Right inside again. Count my hands.",
+        "brace": "Shield high, as usual. Watch the thumb on the guard.",
+        "bow": "Keeping range? Draw against draw, then.",
+        "land": "Jumping again. I’ll count to the landing.",
+        "heal": "You keep mending. Can you find time for it again?",
+        "reply": "Still waiting on my recovery. Don’t answer the noise.",
+    },
+    "verdant": {
+        "wound": "My edge found a gap. Let’s work on it before we go any faster.",
+        "block": "You took it on the shield. Let the elbow give a little.",
+        "clear": "You gave every cut room to pass. That’s worth practising.",
+        "orbit": "There’s that path around me. Where would you turn off it?",
+        "spring": "Quick to the same side again. Try planting the other foot.",
+        "fall_back": "More steps back. Leave yourself a path out to the side.",
+        "close": "Under my branches again? Look down at the roots.",
+        "brace": "Your shield feels familiar. Keep an eye on my low hand.",
+        "bow": "Working at range again. How much ground do you need?",
+        "land": "You’re fond of jumping. Choose a soft landing first.",
+        "heal": "Getting your strength back, I see. Take a breath with it.",
+        "reply": "You’ve been watching for my reach to end. Mind the hook.",
+    },
+    "hollow": {
+        "wound": "You felt the edge there. Trace it back to the shoulder.",
+        "block": "I felt the stop against your shield. Keep listening.",
+        "clear": "No touch at all. Where did you think the edge would be?",
+        "orbit": "Your circle has a centre. I remember it.",
+        "spring": "You vanish to the same side. I can leave an edge there.",
+        "fall_back": "You give me space again. Do you know what pulls you back?",
+        "close": "Here at the hilt again. Which hand can’t you see?",
+        "brace": "Behind the shield, as before. What else did you lose sight of?",
+        "bow": "You like a long sightline. Can you keep it?",
+        "land": "Up again. Which shadow will you come down on?",
+        "heal": "You keep finding a moment to mend. Let me guess the next.",
+        "reply": "Waiting for the cut to end? Watch the shoulder I hide.",
+    },
+    "starlit": {
+        "wound": "We crossed paths on that beat. Follow the point back with me.",
+        "block": "Edge and shield met exactly there. Remember the angle.",
+        "clear": "Every line passed you by. I’d like to see that path again.",
+        "orbit": "An orbit I know. Where does it cross the point of my sword?",
+        "spring": "That bright little streak again. Will it run the other way?",
+        "fall_back": "I know your retreat. Look for where our paths cross.",
+        "close": "You’ve come close again. Can you still see the tip above you?",
+        "brace": "That shield again. Tilt your gaze a little higher.",
+        "bow": "Another long shot in the making? Check the sky between us.",
+        "land": "Another little leap. Pick the ground before the stars do.",
+        "heal": "Your light returns. Mind where you stand when it does.",
+        "reply": "Waiting for the point to fall again. Count the lights first.",
+    },
+    "hourglass": {
+        "wound": "The edge reached you on that count. Let’s start one beat earlier.",
+        "block": "Your shield closed the gap just then. Keep that count.",
+        "clear": "I spent the entire measure and never found you.",
+        "orbit": "How long for one circuit? I counted last time.",
+        "spring": "I know the interval between those quick steps. Change it.",
+        "fall_back": "Each step back buys time. What did you spend it on last time?",
+        "close": "You’ve shortened the distance again. Listen for the pause.",
+        "brace": "That familiar guard. How long do you mean to hold it?",
+        "bow": "At your old distance, a great deal happens in one flight.",
+        "land": "Time in the air is easy to count. You’ve given me practice.",
+        "heal": "You found time to mend. Can you make the same moment twice?",
+        "reply": "You remember my recovery. What if I wait one count longer?",
+    },
+    "crimson": {
+        "wound": "I drew blood on this one. I’ll show you where to cut me off.",
+        "block": "That shield caught the edge. My knuckles still remember it.",
+        "clear": "All those cuts and no blood. Teach me that one.",
+        "orbit": "You keep rounding my flank. Dare you break across me?",
+        "spring": "That same little dart. What are you saving the other side for?",
+        "fall_back": "Keep backing off and I’ll keep coming. You know that much.",
+        "close": "Up against the hilt again! Now we’re both in reach.",
+        "brace": "I know that shield. Can you keep both sides covered?",
+        "bow": "Still want to settle it from out there? Come on, take your shot.",
+        "land": "You’ve a taste for jumping. Guess what I like to catch.",
+        "heal": "Good. More blood in your cheeks. Let’s make it count.",
+        "reply": "You like to cut me on the way out. Try it.",
+    },
+    "tide": {
+        "wound": "The blade caught you there. Walk the return with me.",
+        "block": "Your shield turned the edge. Let the weight run past you.",
+        "clear": "Every stroke went by. You could steer through rough water.",
+        "orbit": "Round and round, just as before. Where do you turn for shore?",
+        "spring": "A quick tack to the same side. Can you go about the other way?",
+        "fall_back": "You give ground with every wave. How far to shore?",
+        "close": "Back in close. Don’t follow me out too far.",
+        "brace": "Same shield, same breakwater. Watch what slips around the end.",
+        "bow": "You prefer to keep a channel between us. Can you hold it?",
+        "land": "You like to jump the swell. Save a step for when you land.",
+        "heal": "Got your wind back? Good. Another wave is coming.",
+        "reply": "Waiting for the ebb, as usual. Watch for the turn.",
+    },
+    "iron": {
+        "wound": "Steel got through. Take the movement apart from the start.",
+        "block": "That shield took the blow. Check the grip before we go on.",
+        "clear": "Clear of every stroke. Now do it under pressure.",
+        "orbit": "Round my flank, same as before. Watch the pivot.",
+        "spring": "Fast to one side. What happens if I set the anvil there?",
+        "fall_back": "Yielding ground again. Set a limit before I do.",
+        "close": "Back at the guard. Can you shift me from here?",
+        "brace": "You trust that shield. Let’s see what its straps can stand.",
+        "bow": "I remember you like room to shoot. How much do you need?",
+        "land": "Feet off the ground. I know when they have to come down.",
+        "heal": "You’ve had time to mend. Back to work.",
+        "reply": "You want the opening after my swing. You’ll have to earn it.",
+    },
+    "dune": {
+        "wound": "I caught you there. We’ll draw the path in the sand together.",
+        "block": "You turned my edge on the shield. Keep a little give in the wrist.",
+        "clear": "You were clear of every pass. I’d like to borrow that step.",
+        "orbit": "Your tracks make a circle again. Shall I cut across?",
+        "spring": "Still kicking up sand on the same side. Try the other track.",
+        "fall_back": "Going back leaves a lovely straight trail. Can you lose me?",
+        "close": "That close again? Watch which shoulder comes through.",
+        "brace": "There’s that shield. How much of me can you see past the rim?",
+        "bow": "You still like a clear shot. Let’s see if I can spoil the angle.",
+        "land": "A jump leaves a gap in the tracks. I can guess where they start up.",
+        "heal": "Found a moment to mend, did you? Mark the spot.",
+        "reply": "You like the step after my slide. Which way will I be facing?",
+    },
+    "echo": {
+        "wound": "That beat rang true on you. Listen for what comes before it.",
+        "block": "That was your shield answering my sword. A fine loud note.",
+        "clear": "My blade went unanswered. Every stroke through empty air.",
+        "orbit": "Round you go. I’ve heard that pattern in your footsteps.",
+        "spring": "Quick, quick. Same side each time. Can you change the tune?",
+        "fall_back": "All I hear is steps away from me. I remember that rhythm.",
+        "close": "At this distance I hear you breathe. Just like last time.",
+        "brace": "There’s that familiar guard. Shall we ring it?",
+        "bow": "From way out there again? Listen for what comes back.",
+        "land": "I count the silence between takeoff and landing. Do you?",
+        "heal": "You’ve found your breath again. Listen to the gap it leaves.",
+        "reply": "You know when my first note ends. What about the second?",
+    },
+    "dawn": {
+        "wound": "My edge found you. Let’s bring that moment into the light.",
+        "block": "Your shield met the stroke. There’s courage in standing firm.",
+        "clear": "You saw the way clear through the whole form. Well done.",
+        "orbit": "That old circle of yours. Can you see my hand all the way round?",
+        "spring": "Quick to the same side. Show me the other half of your footwork.",
+        "fall_back": "You keep giving ground. There’s room to turn if you look.",
+        "close": "Here beside the guard, as before. Keep the high hand in view.",
+        "brace": "You raise your shield so faithfully. What lies beyond the rim?",
+        "bow": "At a distance again. A fine view of the salute, wouldn’t you say?",
+        "land": "You’re fond of the air. Set your eyes on the landing first.",
+        "heal": "Good to see you recover. Keep your eyes open while you mend.",
+        "reply": "You wait for my sword to fall. I wonder what you see after it.",
+    },
+    "venom": {
+        "wound": "You felt the bite there. Here’s how to keep the point away.",
+        "block": "Your shield caught my blade. I felt it through the wrist.",
+        "clear": "I couldn’t touch you once in that form. How irritating.",
+        "orbit": "I remember that circle. Mind the point as you come round.",
+        "spring": "Same side, quick as a snake. A little too familiar.",
+        "fall_back": "You retreat so neatly. Is there room for one last step?",
+        "close": "Close enough to see my wrist again. Can you read it?",
+        "brace": "You’re fond of that shield. I’m fond of its edges.",
+        "bow": "So far away again. How much reach do you think I have?",
+        "land": "You like to leave the ground. Can you turn up there?",
+        "heal": "How often can you mend, I wonder?",
+        "reply": "You like to strike when I withdraw. Watch the wrist.",
+    },
+}
+
+# This receipt belongs to the weapon itself. Reflecting magic cannot earn it.
+PARRIES = {
+    "ember": "You turned the edge while it was hot. Keep an eye on my grip.",
+    "gale": "That catch nearly spun me round! Keep a foot free for the return.",
+    "stone": "You turned my weight against me. Watch my feet for the next step.",
+    "rime": "I felt the point slip past you. Such a small turn of the wrist.",
+    "thunder": "Right on the cut. Trust that timing.",
+    "verdant": "You bent my cut aside. Did you feel the give in my stance?",
+    "hollow": "You found the hidden edge and turned it. I felt that.",
+    "starlit": "A neat change of course. You turned my blade just in time.",
+    "hourglass": "You caught the instant the edge came through. Remember that count.",
+    "crimson": "You turned my cut. For a moment I wondered which of us would bleed.",
+    "tide": "You caught the weight and sent it past you. Smooth work.",
+    "iron": "A solid parry. You put a dent in my stance there.",
+    "dune": "A little twist, and the whole stroke slid past. That’s the trick.",
+    "echo": "A clean parry. Can you hear that note in your head?",
+    "dawn": "You met the blade and turned it aside. A parry worth a salute.",
+    "venom": "A perfect catch. I’d have sworn the point was already through.",
+}
+
+LESSON_EVENTS = {"wound", "block", "clear"}
+RECOGNIZED = {"orbit", "spring", "fall_back", "close", "brace", "bow", "land", "heal", "reply"}
+
+
+def lesson_lines():
+    lines = {
+        "lesson.first": "%s Master · First lesson · %s",
+        "lesson.beat": "%s Master · %s · Beat %s",
+        "lesson.whole": "%s Master · %s",
+        "lesson.new": "We have no exchange to review yet. Try this opening.",
+        "lesson.offer": "Sneak with an empty main hand and speak to me to review our last exchange.",
+    }
+    for school, words in LESSONS.items():
+        if words.keys() != LESSON_EVENTS | RECOGNIZED:
+            raise ValueError("Missing or unknown lesson for " + school)
+        for key, phrase in words.items():
+            if key in LESSON_EVENTS:
+                lines[f"lesson.{school}.{key}"] = phrase
+            else:
+                lines[f"remember.{school}.{key}"] = "%s Master — " + phrase
+    if PARRIES.keys() != LESSONS.keys():
+        raise ValueError("A school is missing its blade parry line")
+    for school, phrase in PARRIES.items():
+        lines[f"lesson.{school}.parry"] = phrase
+    return {"message.wildercord.master." + key: value for key, value in lines.items()}
+
+
+LANG.update(lesson_lines())
+
+
 def write(g):
     for school in SCHOOLS:
         g.save(master_texture(school), g.ASSETS / f"textures/entity/master/{school}.png")

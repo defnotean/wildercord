@@ -126,6 +126,26 @@ public final class CompanionTest extends BuildingGallery {
         client.waitTicks(48);
     }
 
+    private void release(long start,int turn){
+        int actor=world.getServer().computeOnServer(server->friend.getId());
+        long held=world.getServer().computeOnServer(server->friend.lessonHands());
+        float at=LessonGuard.check(held);
+        check(at>=0 && LessonGuard.vertex(held)>=0,"lost teacher's crossing before release");
+        client.waitFor(mc->mc.level.getGameTime()-start>=at+5,15);
+        client.runOnClient(mc->{
+            var pupil=(SectMember)mc.level.getEntity(actor);
+            check(pupil!=null && pupil.matchStart()==start && pupil.lessonHands()==held,"changed pass during return");
+            var form=SectCompany.move(pupil,pupil.matchCode());
+            var release=LessonGuard.recovery(form,at);
+            float t=mc.level.getGameTime()-start;
+            check(release!=null && t<form.length && t>at+LessonGuard.HOLD,"missed release "+form.cut+" "+at+" "+t);
+            check(release.frame(t).weapon().isFinite() &&
+                !release.frame(t).weapon().equals(form.frame(at,true).weapon()),"still pressed through release");
+            System.out.println("PARTNER RELEASE "+form.cut+" held "+at+" now "+t+" rest "+form.length);
+        });
+        client.takeScreenshot(TestScreenshotOptions.of("company_release_"+turn).disableCounterPrefix());
+    }
+
     private void practice(){
         scale(3);
         meet(SectCast.NOVICE);
@@ -160,6 +180,7 @@ public final class CompanionTest extends BuildingGallery {
             }finally{
                 if(i!=1)client.getInput().releaseKey(o->o.keyShift);
             }
+            boolean bound=false;
             if(i==1){
                 long late=start+form.contact+2;
                 world.getServer().waitFor(s->level.getGameTime()>=late,36);
@@ -172,6 +193,7 @@ public final class CompanionTest extends BuildingGallery {
                     boolean crossed=client.computeOnClient(mc->mc.level.getEntity(actor) instanceof SectMember pupil
                         && LessonGuard.teacher(mc.player)==pupil && LessonGuard.vertex(pupil.lessonHands())>=0);
                     if(crossed){
+                        bound=true;
                         crossings++;
                         client.waitTicks(1);
                         break;
@@ -185,6 +207,7 @@ public final class CompanionTest extends BuildingGallery {
                 });
             }
             client.takeScreenshot(TestScreenshotOptions.of("company_touch_"+turn).disableCounterPrefix());
+            if(bound)release(start,turn);
         }
         check(crossings>=1,"no physical guard on either accepted turn");
         client.waitTicks(62);

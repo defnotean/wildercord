@@ -62,7 +62,7 @@ class FieldTest(TestCase):
         for role, tool, station in (
                 ('copyist', 'kit_roll', (-.803, 1.664, .093)),
                 ('orchard', 'kit_basket', (-7.541, -.32, 1.289)),
-                ('reader', 'kit_ledger', (-1.686, .431, 1.553))):
+                ('reader', 'kit_ledger', (-1.49, .413, 3.797))):
             bones = model(role)
             pose = CourtPose(bones, actions(role)['at_ease'])
             for n in range(49):
@@ -78,6 +78,44 @@ class FieldTest(TestCase):
                             radii.append(hypot(x, z-.733))
                     self.assertLess(min(radii), .97)
                     self.assertGreater(max(radii), 1.319)
+
+    def test_basket_scroll_and_register_stay_clear_of_aprons(self):
+        for role, kit, limit in (('copyist', 'kit_roll', -3.24),
+                                 ('orchard', 'kit_basket', -3.87),
+                                 ('reader', 'kit_ledger', -3.69)):
+            bones = model(role)
+            tool = edge(bones, kit)
+            pose = CourtPose(bones, actions(role)['at_ease'])
+            for j in range(33):
+                at = pose.at(j/32)
+                local = transform(at, 'body', bones['body']['pivot'])
+                band = [z for x, y, z in (local(at(kit, v)) for v in tool)
+                        if abs(x) < 2.6 and y > 13]
+                self.assertTrue(band, (role, j))
+                self.assertLess(max(band), limit, (role, j))
+
+    def test_hands_sandwich_the_closed_register_without_piercing_a_cover(self):
+        bones = model('reader')
+        book = edge(bones, 'kit_ledger')
+        bounds = [(min(axis), max(axis)) for axis in zip(*book)]
+        pose = CourtPose(bones, actions('reader')['at_ease'])
+        parts = {k: edge(bones, k) for k in ('hand_right', 'hand_left',
+                                             'fore_right', 'fore_left', 'silk_left', 'silk_right')}
+        for j in range(49):
+            at = pose.at(j/48)
+            local = transform(at, 'kit_ledger', ZERO)
+            for part, points in parts.items():
+                # Each hand reaches its own board, on a different side.
+                # The moving cuffs must stay clear of the hard edges too.
+                v = [local(at(part, q)) for q in points]
+                depth = max(min(min(x-lo, hi-x) for x, (lo, hi) in zip(p, bounds)) for p in v)
+                self.assertLessEqual(depth, 0, (j, part))
+                if part.startswith('hand_'):
+                    self.assertGreater(depth, -.14, (j, part))
+                if part == 'hand_right':
+                    self.assertLessEqual(max(p[2] for p in v), bounds[2][0])
+                if part == 'hand_left':
+                    self.assertGreaterEqual(min(p[2] for p in v), bounds[2][1])
 
     def test_garments_clear_the_floor_in_the_forms_and_under_their_own_weight(self):
         for role, parts in (

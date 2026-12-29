@@ -33,7 +33,8 @@ import java.util.UUID;
  * again with a new rider.
  */
 public final class MountBondPerksTest implements FabricClientGameTest {
-	private static UUID stagId, pigId, wolfId;
+	private static UUID stagId, pigId, wolfId, foxId, tuckedId, wardId, neighbourId;
+	private static net.minecraft.world.phys.Vec3 wardAt;
 
 	private static void check(boolean x, String why) {
 		if (!x) throw new AssertionError(why);
@@ -132,6 +133,39 @@ public final class MountBondPerksTest implements FabricClientGameTest {
 				wolf.tame(p(s));
 				l.addFreshEntity(wolf);
 				wolfId = wolf.getUUID();
+
+				// One protected animal uses a non-vanilla keeper record.
+				var fox = EntityTypes.FOX.create(l, EntitySpawnReason.COMMAND);
+				fox.snapTo(x + 1.8, 101, z - 1.9, 0, 0);
+				fox.setNoAi(true);
+				fox.setAttached(FoxCompanions.BOND, new FoxCompanions.Bond(p(s).getUUID(), true));
+				l.addFreshEntity(fox);
+				foxId = fox.getUUID();
+
+				// This pig is just in range, separated at hoof height by a solid wall.
+				var wall = BlockPos.containing(x, 101, z).south(2);
+				l.setBlock(wall, Blocks.STONE_BRICKS.defaultBlockState(), 2);
+				l.setBlock(wall.above(), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+				var tucked = EntityTypes.PIG.create(l, EntitySpawnReason.COMMAND);
+				tucked.snapTo(x, 101, wall.getZ() + 1.5, 0, 0);
+				tucked.setNoAi(true);
+				l.addFreshEntity(tucked);
+				tuckedId = tucked.getUUID();
+
+				// Check a refused hit for movement too.
+				var ward = EntityTypes.PIG.create(l, EntitySpawnReason.COMMAND);
+				ward.snapTo(x, 101, z - 2.4, 0, 0);
+				ward.setNoAi(true);
+				dev.wildercord.compat.McEntities.setPermanentlyInvulnerable(ward, true);
+				l.addFreshEntity(ward);
+				wardAt = ward.position();
+				wardId = ward.getUUID();
+
+				var neighbour = EntityTypes.VILLAGER.create(l, EntitySpawnReason.COMMAND);
+				neighbour.snapTo(x - 1.9, 101, z - 1.9, 0, 0);
+				neighbour.setNoAi(true);
+				l.addFreshEntity(neighbour);
+				neighbourId = neighbour.getUUID();
 				stag(s).teleportTo(l, x, 105, z, Set.<Relative>of(), 0, 0, false);
 			});
 			c.waitTicks(30);
@@ -142,6 +176,11 @@ public final class MountBondPerksTest implements FabricClientGameTest {
 				var wolf = (Wolf) l.getEntity(wolfId);
 				check(pig != null && pig.getHealth() < pig.getMaxHealth(), "The landing strikes the pig beside it");
 				check(wolf != null && wolf.getHealth() == wolf.getMaxHealth(), "and spares the rider's own wolf");
+				for (UUID spared : java.util.List.of(foxId, tuckedId, wardId, neighbourId)) {
+					var friend = (LivingEntity) l.getEntity(spared);
+					check(friend != null && friend.getHealth() == friend.getMaxHealth(), "ground strike caught a bystander " + spared);
+				}
+				check(l.getEntity(wardId).distanceToSqr(wardAt) < .04, "a refused blow pushed its target");
 			});
 			c.takeScreenshot(TestScreenshotOptions.of("mount_bond_strike").disableCounterPrefix());
 			save = w.getWorldSave();
@@ -161,6 +200,32 @@ public final class MountBondPerksTest implements FabricClientGameTest {
 				var fresh = MountBonds.grow(s.overworld(), p(s), stag, 10);
 				check(fresh.points() == 10 && fresh.owner().orElseThrow().equals(p(s).getUUID()), "A new rider's bond starts from nothing");
 				perks(stag, 0, "With the bond started over");
+
+				// Simulated second player identity. No second network client.
+				var first = p(s);
+				var second = new ServerPlayer(s, s.overworld(),
+						new com.mojang.authlib.GameProfile(UUID.randomUUID(), "ValleyRider"), first.clientInformation());
+				MountBonds.grow(s.overworld(), first, stag, 700);
+				perks(stag, 2, "Before handing over the reins");
+				stag.setOwner(second);
+				perks(stag, 0, "A real handover clears both permanent bonuses at once");
+				check(!stag.hasAttached(MountBonds.BOND), "old owner's record removed");
+				check(MountBonds.grow(s.overworld(), first, stag, 8000).points() == 0,
+						"former owner cannot advance the new rider's training");
+				check(MountBonds.strike(s.overworld(), first, stag) == 0, "stale landing authorisation");
+				check(MountBonds.grow(s.overworld(), second, stag, 11).points() == 11, "new owner starts fresh");
+				stag.setOwner(first);
+				check(!stag.hasAttached(MountBonds.BOND), "giving the stag back revived old training");
+				MountBonds.grow(s.overworld(), first, stag, 600);
+				stag.setTamed(false);
+				perks(stag, 0, "Untaming removes old perks immediately");
+				check(!stag.hasAttached(MountBonds.BOND), "release leaves no private bond");
+				stag.setTamed(true);
+				stag.setOwner(first);
+				stag.setAttached(dev.wildercord.player.WildercordAttachments.SPIRIT_UNTIL, s.overworld().getGameTime() + 120);
+				check(MountBonds.grow(s.overworld(), first, stag, 2000).points() == 0
+						&& !stag.hasAttached(MountBonds.BOND), "summoned bodies kept a permanent bond");
+				stag.removeAttached(dev.wildercord.player.WildercordAttachments.SPIRIT_UNTIL);
 			});
 		}
 	}

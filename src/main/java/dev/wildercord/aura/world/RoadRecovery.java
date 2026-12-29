@@ -50,6 +50,10 @@ public final class RoadRecovery {
     public float time(){return at;}
 
     RoadRecovery(RoadForm form,int signal){
+        this(form,signal,false);
+    }
+
+    RoadRecovery(RoadForm form,int signal,boolean heldGuard){
         this.form=form;
         this.signal=signal;
         at=time(signal);
@@ -62,7 +66,7 @@ public final class RoadRecovery {
         boolean heavy=form.actor.kind()==Kind.CROWN;
         // A blade skids off a hard guard earlier and opens the shoulder
         // further. A cut gathers its weight before being drawn free.
-        pause=(heavy?.42F:.17F)+switch(stop){
+        pause=heldGuard?LessonGuard.HOLD:(heavy?.42F:.17F)+switch(stop){
             case CUT -> .86F;
             case PLATE -> .62F;
             case BLOCK -> .34F;
@@ -111,6 +115,12 @@ public final class RoadRecovery {
             case ANSWER,SWITCH,BELL,RIPOSTE -> -1;
             default -> 1;
         };
+        // A visitor remains in front after a soft point. Lift the edge
+        // away on the side it came from, just behind the vertical.
+        if(form.actor.practice() && stop==Stop.CHECK){
+            return READY.body(-4,held.turn()*.51F,held.bank()*.4F,-2.2F,0,0)
+                .lead(0,-4,-2,side*56,101,side*51).free(-4,-3,-4);
+        }
         float recoil=stop==Stop.BLOCK?1:stop==Stop.PLATE?.65F:.26F;
         return switch(form.actor.kind()){
             case CROWN -> READY.body(-12+recoil*11,held.turn()*.46F-9*side,6*side,-3.5F,0,0)
@@ -183,8 +193,8 @@ public final class RoadRecovery {
     public Pose frame(float time){
         if(time<at)return form.frame(time,true);
         if(time>=finish)return form.frame(form.length,true);
+        if(time<=at+pause)return contact;
         float age=time-at-pause;
-        if(age<=0)return contact;
         float progress=age/(finish-at-pause);
         boolean folding=age<draw;
         float f=ease(folding?age/draw:(age-draw)/(finish-at-pause-draw));
@@ -196,6 +206,15 @@ public final class RoadRecovery {
         var b=second.step((progress-.54F)/.46F,fall);
         var from=folding?held:fold;
         var to=folding?fold:rest;
+        // When changing sides, roll the hilt with the point still up.
+        // A single diagonal return would cut back across the visitor.
+        if(!folding && form.actor.practice() && kind(signal)==Stop.CHECK
+                && Math.signum(fold.bearing())!=Math.signum(rest.bearing())){
+            var turn=fold.lead(fold.x(),fold.y(),fold.z(),-fold.bearing(),fold.incline(),-fold.edge());
+            float q=(age-draw)/(finish-at-pause-draw);
+            if(q<.38F){to=turn;f=ease(q/.38F);}
+            else{from=turn;f=ease((q-.38F)/.62F);}
+        }
         float sink=Math.min(a.highestHip(),b.highestHip())-mix(from.lift(),to.lift(),f);
         var m=RoadForm.rest(lower(from,sink),lower(to,sink),f);
         var pose=FighterRig.pose(m,true,form.actor.scale(),form.actor.weapon(),true,form.support(time));

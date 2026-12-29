@@ -99,7 +99,7 @@ final class MasterRematch {
         static void init(){}
     }
 
-    static void init(){Storage.init();}
+    static void init(){Storage.init();MasterLesson.init();}
     static Ledger ledger(ServerPlayer player){return player.getAttachedOrElse(Storage.RECORD,Ledger.EMPTY);}
     static MasterRematch arrive(ServerPlayer player,int school,long now,boolean gauntlet){
         Trial kind=gauntlet?Trial.GAUNTLET:
@@ -248,5 +248,5 @@ final class MasterRematch {
 
     int tests(){return exchanges;}
     int continuations(){return continuations;}
-    String line(){return "message.wildercord.master.remember."+id(memory.orElseThrow().habit);}
+    String line(){return "message.wildercord.master.remember."+MastersRules.schoolId(school)+"."+id(memory.orElseThrow().habit);}
 }

@@ -11,6 +11,7 @@ from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, arc, offset
 from oath_forge import PALETTE, gem
 from oath_drill import clip, shift, between
+from regalia_steps import board, captain_dyes, looking_glass, midnight
 
 
 DYES={
@@ -55,12 +56,20 @@ def privateer(r):
     # Fist root is in the solver's grip space. Knuckles rotate with the shaft.
     for s,n in SIDES:
         palm=r.root.joint('sword' if s>0 else 'off',*ZERO)
-        bevel(palm,'brow',0,0,0,4.12,3.94,4.61,.26)
+        # The knuckles emerge from the palm in an arc. A thumb crosses the
+        # first curled finger on the front of the shaft, leaving a notch.
+        bevel(palm,'brow',0,.52,.04,4.59,3.68,5.11,.31)
         for i in range(4):
-            z=1.17*i-1.76
-            taper(palm,'palm',(s*1.84,-.19,z,1.33,1.06),(s*1.37,-1.77,z,1.46,1.13),
-                  (-1.43*s,-1.82,z,1.42,1.09),(-1.87*s,.77,z,1.1,.96))
-        strip(palm,'palm',(-s*1.64,.44,-1.71),(-s*.71,1.63,-.21),1.86,1.91,end=(1.43,1.71))
+            z=1.27*i-1.93
+            x=(1.81,2.1,2.03,1.68)[i]*s
+            curl=(.22,.05,0,.19)[i]
+            taper(palm,'palm',(x,.71,z,1.47,1.24),(x,-1.23+curl,z,1.36,1.26),
+                  (.86*x,-1.89+curl,z,1.39,1.23),(-1.19*s,-1.94+curl,z,1.36,1.22),
+                  (-1.64*s,-1.16+curl,z,1.31,1.13))
+            bevel(palm,'palm',x*.82,-2.12+curl,z,1.32,.87,1.19,rz=s*16)
+        taper(palm,'palm',(-s*2.01,.79,-.11,1.99,2.25),
+              (-s*2.39,-.94,-1.27,1.81,1.91),(-s*1.86,-2.32,-1.69,1.81,1.72),
+              (-s*.97,-2.47,-1.73,1.33,1.41))
         arm=r.root.joint(n+'_arm',*ZERO)
         cuff=r.root.joint(n+'_cuff',*ZERO)
         bands(arm,('linen','wine','cloth','garnet'),R(-7.98,5.22,5.18,1.17),
@@ -79,12 +88,19 @@ def privateer(r):
     axe=r.joints['sword']
     bevel(axe,'leather',0,0,-3.34,1.78,25.73,1.78,.29,rx=-90)
     bevel(axe,'brow',0,0,4.86,2.05,4.47,2.09,.26,rx=-90)
-    for i in (8.62,6.06,-4.63,-9.5,-15.73):
+    bevel(axe,'leather',0,0,10.17,1.83,4.44,1.84,.28,rx=-90)
+    bevel(axe,'steel',0,0,12.07,2.71,1.68,2.69,.28,rx=-90)
+    for i in (10.84,5.74,-5.61,-9.5,-15.73):
         bevel(axe,'old',0,0,i,2.35,1.24,2.35,.25,rx=-90)
         bevel(axe,'gold',0,0,i-.49,2.47,.38,2.47,.25,rx=-90)
     axe.box('mail',-.51,0,-12.42,4.46,3,4.39)
     axe.box('steel',-2.35,0,-12.42,1.56,2.91,4.67)
     axe.box('gold',-.1,0,-12.42,1.4,3.2,4.18)
+    for y in (-1.52,1.52):
+        bevel(axe,'old',-.43,y,-12.41,1.86,.97,4.64,.16)
+        bevel(axe,'gold',-.41,y*1.27,-12.49,1.31,.43,4.51,.16)
+        for z in (-13.4,-11.6):
+            bevel(axe,'old',-.42,y*1.46,z,.72,.27,.72,.16,ry=45)
     cheek=axe.joint('axe_edge',0,0,-12.4)
     # Dark forge marks and a stepped bright crescent. The beard hangs
     # below the socket, with a pronounced undercut on the inner edge.
@@ -112,6 +128,7 @@ def privateer(r):
 
 def bandit_captain():
     r=regalia('bandit_captain')
+    captain_dyes(r)
     trunk=r.root.joint('breast',0,13.1,0)
     head=trunk.joint('mask',0,24.7,-1.19)
     privateer(r)
@@ -119,21 +136,24 @@ def bandit_captain():
     for s,n in SIDES:
         thigh=r.root.joint(n+'_thigh',s*3.91,13.22,0)
         shank=thigh.joint(n+'_greave',s*7.66,7.3,-.4)
+        boot=shank.joint(n+'_boot',s*9.84,1.73,.06)
         bands(thigh,('mail','coal','coal'),R(5.98,5.66,5.41,1.27,s*7.48,-.39),
               R(8.44,7.07,7.35,2.03,s*7.21,-.55),R(11.71,7.38,7.69,2.13,s*5.58,-.16),
               R(14.13,5.67,6.32,1.54,s*4.02,.19))
-        bands(shank,('leather','coal','brow'),R(1.26,5.46,5.43,1.23,s*9.84,.06),
+        bands(shank,('leather','coal','brow'),R(2.04,5.04,5.17,1.23,s*9.84,.06),
               R(4.19,4.83,5.19,1.33,s*9.29,.11),R(6.21,5.77,5.69,1.32,s*8.51,.16),
               R(7.59,6.36,6.28,1.51,s*8.17,.08))
-        cut(shank,'night',R(.08,6.42,9.31,1.42,s*9.94,-1.51),
-            R(1.09,6.58,9.47,1.54,s*9.94,-1.51),ry=-s*14)
-        cut(shank,'leather',R(.96,6.13,8.87,1.47,s*9.94,-1.58),
-            R(2.58,5.89,7.34,1.52,s*9.71,-1.32),ry=-s*14)
-        keel(shank,'brow',(-1.31,s*9.74,2.14,5.13,3.07,.22),(-4.46,s*10.51,1.97,6.13,2.41,.25),
-             (-6.13,s*10.96,1.72,4.31,1.74,.31))
+        bands(boot,('night','leather','brow'),R(.08,5.53,8.71,1.31,s*9.91,-1.58),
+              R(.86,5.74,8.92,1.38,s*9.91,-1.58),R(2.01,5.47,8.13,1.51,s*9.84,-1.3),
+              R(3.27,4.91,5.88,1.43,s*9.68,-.51),ry=-s*11,pivot=(s*9.84,1.73,.06))
+        keel(boot,'brow',(-1.31,s*9.74,2.14,5.13,3.07,.22),(-4.46,s*10.51,1.97,5.41,2.29,.24),
+             (-6.13,s*10.96,1.72,4.01,1.81,.22))
+        bevel(boot,'leather',s*9.88,2.96,-2.24,5.21,1.31,1.43,.27,ry=-s*19)
         bevel(shank,'brow',s*8.49,5.75,-.16,6.28,2.47,6.25,.24,rz=s*16)
+        bevel(shank,'leather',s*8.84,4.43,-.14,5.81,.88,5.92,.24,rz=s*16)
         shank.box('gold',s*8.41,5.69,-3.45,2.61,2.54,.68,rz=s*17)
         shank.box('coal',s*8.41,5.69,-3.92,1.6,1.57,.47,rz=s*17)
+        shank.box('gold',s*8.91,5.79,-4.16,.96,.31,.31,rz=s*17)
         fold=trunk.joint(n+'_fold',s*2.33,14.7,1.9)
         cut(fold,'wine',R(6.71,6.11,3.36,1,s*4.54,5.31,s*.54),R(15.82,8.26,4.39,1.36,s*3.73,3.11))
         cut(fold,'cloth',R(8.51,5.53,8.21,1.43,s*8.19,1.57,s*.47),
@@ -141,36 +161,38 @@ def bandit_captain():
         bevel(fold,'old',s*9.24,9.11,1.29,3.22,.87,7.76,.17,rz=s*29)
         if s>0:
             # Split burgundy cape picked up by the axe's shoulder.
-            bands(fold,('cloth','wine'),R(4.71,8.71,1.67,.41,13.33,6.11,.34),
-                  R(12.77,9.94,2.14,.49,10.13,6.67,.15),R(22.89,5.91,1.86,.47,6.69,4.54))
+            bands(fold,('cloth','wine'),R(5.43,9.28,1.74,.41,15.91,6.34,.34),
+                  R(12.77,10.03,2.14,.49,12.48,6.67,.15),R(22.89,5.91,1.86,.47,6.69,4.54))
             for j in range(3):
-                bevel(fold,'gold',12.61+j*1.21,6.12+j*.72,5.18,.74,1.94,.51,rz=34)
-                taper(fold,'garnet',(5.46+j,21,4.57,1.23),(11.41+j*1.27,10.51,5.59,1.41),
-                      (12.48+2.26*j,4.71+j*.71,5.33,.67))
+                bevel(fold,'gold',15.01+j*1.39,6.47+j*.72,5.47,.74,1.94,.51,rz=34)
+                taper(fold,'garnet',(5.46+j,21,4.57,1.23),(13.19+j*1.61,10.51,5.71,1.41),
+                      (14.64+2.47*j,5.41+j*.71,5.47,.67))
         for j in range(4):
             x=s*(1.56+j*1.29)
             bevel(trunk,'garnet' if j%2 else 'cloth',x,19.33,-.14,2.31,10.46,8.08,
                   rz=-s*7)
-            cut(trunk,'wine' if j%2 else 'cloth',R(9.31+.79*j,1.81,1.21,.29,
-                s*(2.14+j*1.94),-3.86,s*.28),R(15.14,1.57,1.17,.27,x,-3.81))
+            cut(trunk,'wine' if j%2 else 'cloth',R(9.12+.71*j,2.41,1.37,.32,
+                s*(2.14+j*1.94),-3.86,s*.28),R(15.14,1.71,1.49,.27,x,-3.92))
         # A high crushed peak, curved sides and rolled brass binding.
-        cross(head,'coal',s,(-.01,35.04,-6.43,3.71,2.39,.14),(2.03,34.86,-6.62,4.62,2.71,.19),
-              (5.81,32.63,-5.52,4,3.71,.16),(10.63,32.64,-3.35,2.26,4.71,.19))
+        cross(head,'coal',s,(-.01,35.04,-6.43,5.66,2.39,.14),(2.03,34.86,-6.62,5.21,2.71,.19),
+              (5.81,32.63,-5.52,3.84,3.71,.16),(10.63,32.84,-3.35,2.36,4.71,.19))
         cross(head,'coal',s,(1.1,33,-1.67,2.83,8.41,.16),(7.46,31.59,-.86,2.57,9.11,.17),
               (10.86,32.67,-2.18,2.19,5.77,.17))
         for j in range(2):
             dz=-7.61-.31*j
-            taper(head,'old' if j==0 else 'gold',(0,36.86+.21*j,dz,.66-.31*j),
-                  (s*1.77,36.68+.21*j,dz-.27,.81-.36*j),(s*5.93,34.22+.21*j,dz+.11,.81-.36*j),
+            taper(head,'old' if j==0 else 'gold',(0,37.86+.21*j,dz,.66-.31*j),
+                  (s*1.77,37.46+.21*j,dz-.27,.81-.36*j),(s*5.93,34.22+.21*j,dz+.11,.81-.36*j),
                   (s*10.63,33.76+.21*j,dz+1.91,.81-.36*j))
         bevel(head,'gold',s*10.61,33.68,-2.91,.79,.74,4.73,ry=-s*11)
     bands(trunk,('garnet','wine','cloth'),R(11.86,13.12,8.17,1.76),
           R(15.97,13.91,8.66,2.24),R(22.64,15.91,9.47,2.71),R(25.06,12.14,7.74,2.04))
     bevel(trunk,'coal',0,15.71,-.15,14.67,3.61,9.44,.2,rz=6)
     bevel(trunk,'leather',0,15.71,-.15,15.51,2.46,9.83,.22,rz=6)
-    trunk.box('gold',-.27,15.44,-5.14,5.24,3.96,.87,rz=6)
-    trunk.box('brow',-.25,15.46,-5.81,3.82,2.72,.72,rz=6)
-    trunk.box('gold',.59,15.57,-6.24,2.54,.77,.62,rz=6)
+    trunk.box('gold',-1.06,15.44,-5.14,4.41,3.97,.87,rz=6)
+    trunk.box('brow',-1.04,15.46,-5.81,3.36,2.87,.72,rz=6)
+    trunk.box('gold',-.21,15.57,-6.24,1.92,.71,.62,rz=6)
+    for x in (-5.34,4.27,6.71):
+        bevel(trunk,'brow',x,15.53+x*.085,-4.64,.84,3.29,.96,.17,rz=6)
     strip(trunk,'leather',(6.89,16.37,-4.21),(-6.71,23.37,-4.46),3.11,1.52)
     bevel(trunk,'gold',3.28,18.27,-5.68,3.37,3.39,.62,rz=-26)
     trunk.box('coal',3.28,18.27,-6.05,2.11,2.27,.5,rz=-26)
@@ -185,11 +207,12 @@ def bandit_captain():
           R(16.97,5.71,4.73,1.14,6.62,-5.38))
     for j in range(3):
         bevel(bag,'gold',6.94+j*.16,10.73+j*.69,-7.97,3.02-j*.54,.71,1.92,.28)
-        x=3.41-j*1.33
-        bevel(bag,'gold',x,14.43,-6.21,.88,.94,.58,.28,rx=-90)
-        strip(bag,'steel',(x,14.45,-6.11),(x+.51,10.63-j*.63,-6.38),.39,.42,end=(.51,.44))
-        bevel(bag,'pearl',x+.48,10.39-j*.68,-6.45,1.18,.67,1.89,.26,rx=-90,rz=9)
-        bevel(bag,'steel',x+.48,10.39-j*.68,-6.77,.73,.23,1.42,.26,rx=-90,rz=9)
+        x=3.83-j*1.52
+        bevel(bag,'gold',x,14.43,-6.61,.83,.89,.63,.28,rx=-90)
+        strip(bag,'pearl',(x,14.36,-6.51),(x+.04,10.83-j*.54,-7.81),.29,.35,end=(.39,.41))
+        bevel(bag,'pearl',x+.04,10.23-j*.56,-8.18,1.43,.57,2.22,.27,rx=-82,rz=3)
+        bevel(bag,'steel',x+.04,10.26-j*.56,-8.48,.88,.23,1.69,.29,rx=-82,rz=3)
+    bag.translate(1.17,-.21,-.47)
     # Folded kerchief with a madder check and gold fringe.
     def check(x,y):
         if x in (0,1,21,22) or y>=14:return 'gold',3
@@ -211,16 +234,18 @@ def bandit_captain():
           R(30.49,9.39,8.26,2.19,0,-1.77),R(32.61,7.21,7.72,2.11,0,-1.08))
     bevel(head,'brow',0,31.83,-1.02,10.14,3.12,8.65,.27)
     for s,_ in SIDES:
-        bevel(head,'coal',s*2.01,29.55,-6.11,3.06,1.21,.51,rz=s*16)
-        bevel(head,'pearl',s*2.01,29.41,-6.47,2.36,.93,.39,rz=s*15)
-        bevel(head,'eye',s*1.62,29.46,-6.73,.74,.91,.29)
-        strip(head,'brow',(s*.44,29.72,-6.71),(s*4.42,31.29,-5.71),1.14,1.01,end=(.71,.92))
+        bevel(head,'coal',s*2.01,29.44,-6.21,3.12,1.67,.53,rz=s*13)
+        bevel(head,'pearl',s*2.01,29.37,-6.56,2.58,1.11,.39,rz=s*11)
+        bevel(head,'eye',s*1.72,29.39,-6.89,1.01,1.07,.29,rz=s*9)
+        bevel(head,'coal',s*1.68,29.53,-7.09,.53,.77,.21)
+        head.box('pearl',s*1.97,29.78,-7.21,.24,.26,.13)
+        strip(head,'brow',(s*.53,29.88,-7.06),(s*4.47,31.37,-5.91),1.01,1.11,end=(.71,.92))
         taper(head,'brow',(s*3.82,28.49,-5.69,2.34,2.33),
               (s*3.72,26.36,-6.43,2.47,2.87),(s*4.67,24.01,-6.17,.39,.84))
         taper(head,'brow',(s*1.63,25.73,-6.11,3.41,3.53),
               (s*2.03,24.41,-6.51,3.01,3.22),(s*2.93,23.36,-6.31,.56,.67))
-        taper(head,'leather',(s*.66,27.86,-7.51,1.51,1.33),
-              (s*3.24,27.31,-7.94,1.27,1.21),(s*4.51,26.36,-7.62,.37,.61))
+        taper(head,'leather',(s*.46,27.69,-7.73,1.31,1.38),
+              (s*3.21,27.57,-7.84,1.29,1.12),(s*4.41,26.03,-7.62,.56,.79))
         bevel(head,'palm',s*5.16,28.44,-4.28,1.86,2.49,1.21,rz=-s*17)
         for i in range(3):
             x=s*(2.61+i*1.16)
@@ -229,26 +254,30 @@ def bandit_captain():
                   (x+s*2.04,26.82-.61*i,-3.11+.84*i,.43,1.41))
     taper(head,'coal',(0,25.96,-6.73,3.24,2.84),(0,24.51,-7.46,3.26,2.44),(0,22.74,-7.51,1.42,1.23))
     for j in (-1,1):
-        strip(head,'brow',(j*.84,25.66,-7.89),(j*1.11,22.54,-7.67),1.21,1.47,end=(.47,.66))
-    keel(head,'palm',(-5.24,0,28.65,1.62,2.43,.18),(-7.74,0,28.41,2.13,1.92,.22),
-         (-8.41,0,28.21,1.53,1.12,.23))
-    bevel(head,'night',-.21,26.66,-7.87,3.14,.96,.39,rz=-5)
+        strip(head,'brow',(j*.84,25.66,-7.89),(j*.91,22.81,-7.77),1.21,1.47,end=(.57,.74))
+        taper(head,'brow',(j*1.13,25.49,-7.04,2.36),
+              (j*1.91,24.81,-7.67,1.91),(j*2.43,23.41,-7.08,.88))
+    keel(head,'palm',(-5.24,0,28.65,1.62,2.43,.18),(-7.51,0,28.41,1.86,1.91,.18),
+         (-8.29,0,28.17,1.47,1.43,.13))
+    bevel(head,'night',-.17,26.48,-7.82,3.67,1.37,.51,rz=-4)
     for i in range(5):
-        bevel(head,'pearl',-1.29+.54*i,26.71-.051*i,-8.06,.47,.58,.31,rz=-5)
-    head.hoop('gold',5.36,27.04,-4.85,1.19,.41,.46,n=10)
-    taper(head,'brow',(2.31,31.91,-5.82,2.41),(2.71,30.11,-6.94,2.43),
-          (4.04,28.78,-6.51,2.38),(5.01,28.39,-6.16,.46))
+        bevel(head,'pearl',-1.38+.61*i,26.56-.046*i,-8.16,.57,.81,.34,rz=-4)
+    head.hoop('gold',5.76,27.22,-5.52,1.06,.47,.54,n=10)
+    bevel(head,'gold',5.73,28.39,-5.41,.73,.66,.93,.21)
+    taper(head,'brow',(2.31,31.91,-5.82,2.41),(3.01,30.51,-6.94,2.18),
+          (4.04,28.78,-6.51,2.26),(5.01,28.39,-6.16,.46))
     # Side sweep across the scarred brow, under the tricorn.
     for j in range(3):
         x=.54+j*1.17
         taper(head,'brow' if j%2==0 else 'coal',(x,32.23,-6.31,2.43,1.77),
-              (x+1.04,30.38,-7.1,2.16,1.38),(x+2.49,29.42-j*.46,-6.79,.39,.52))
-    strip(head,'wine',(-4.61,30.83,-6.42),(-.41,27.93,-6.69),.26,.34,end=(.13,.16))
+              (x+1.07,30.76,-7.1,1.81,1.34),(x+2.57,29.89-j*.57,-6.79,.39,.52))
+    strip(head,'wine',(-4.17,31.75,-6.08),(-.71,29.98,-6.61),.34,.37,end=(.14,.19))
+    strip(head,'cloth',(-4.27,31.59,-6.32),(-1.39,30.67,-6.91),.39,.47,end=(.21,.31))
     bevel(head,'coal',0,33.11,-1.48,11.14,5.52,9.35,.26)
     bevel(head,'garnet',0,32.21,-1.56,11.48,1.83,10.11,.26)
     plume=head.joint('plume',-5.38,34.39,0)
-    path=[(-5.33,34.51,.22),(-7.41,37.84,.41),(-11.69,40.1,0),
-          (-15.01,39.42,-.1),(-18.27,36.85,-.69),(-18.64,33.17,-1.11)]
+    path=[(-5.33,34.51,.22),(-7.21,37.84,.41),(-10.71,40.1,0),
+          (-14.28,39.12,-.1),(-17.19,36.27,-.69),(-17.43,32.46,-1.11)]
     taper(plume,'wine',*((x,y,z,3.14+1.01*sin(i*.7),2.93) for i,(x,y,z) in enumerate(path)))
     for i,(x,y,z) in enumerate(path[1:]):
         dx,dy=path[i][0]-x,path[i][1]-y
@@ -257,6 +286,9 @@ def bandit_captain():
         strip(plume,'garnet',(x+dx,y+dy-.28,z-1.16),(x-.76,y-2.47,z-1.61),
               2.64,1.67,end=(.46,.79))
     taper(plume,'red',*((x,y+1.96,z-1.94,.39,.46) for x,y,z in path[1:-1]))
+    taper(plume,'garnet',*((x,y-.37,z+.54,4.41,2.41) for x,y,z in path[:-1]))
+    taper(plume,'cloth',(-7.19,35.13,-1.74,1.63),(-9.1,37.71,-2.27,1.82),
+          (-12.77,38.47,-2.71,1.84),(-16.39,35.99,-2.54,1.52),(-17.66,32.36,-2.41,.51))
     gem(head,-6.19,34.33,-2.8,2.37,'red')
     return captain_drill(r)
 
@@ -264,8 +296,8 @@ def bandit_captain():
 def captain_drill(r):
     # Angles give the direction of the haft, elevation and twist of
     # the cutting plane. A high guard, a shoulder check, a full finish.
-    rest=((13.82,20.31,-8.09,8,78,-4),(-14.71,15.48,-6.63,-24,-51,24),
-          (-6,-7,-3),ZERO,0,0)
+    rest=((15.31,22.76,-9.04,67,79,68),(-14.34,14.47,-7.67,-41,43,-24),
+          (-3.41,6.29,5.91),ZERO,0,0)
     for walking in (False,True):
         duration=1.32 if walking else 3.17
         frames={}
@@ -291,6 +323,17 @@ def captain_drill(r):
             a=i/6
             here=between(back,through,a) if i<=6 else between(through,exit_pose,a-1)
             states[.8+i/30]=(here,cos(i*pi/12))
+        if name=='m2':
+            # The crescent bites just below the surface on the fourth
+            # active tick. Arrest the extended hand as the feet slide
+            # under it, then spring the handle out of the shallow notch.
+            stop=between(through,exit_pose,2/6)[0]
+            for i in range(8,13):
+                f=(i-8)/4
+                pose,flutter=states[.8+i/30]
+                palm=tuple(a+b*f for a,b in zip(stop,(.62,.81,5.74,3.1,2.31,-2.71)))
+                states[.8+i/30]=((palm,*pose[1:]),flutter)
+            exit_pose=palm,*exit_pose[1:]
         states[1.34]=(exit_pose,-.61)
         states[1.61]=(between(rest,exit_pose,.58),.09)
         states[1.8]=(rest,0)
@@ -331,8 +374,9 @@ def captain_drill(r):
     attack('cast',at((16,26,1,13,71,-17),pull,(3,14,6)),rest,shift(rest,step=11))
     hurt=shift(rest,(3,-4,1,-31,-19,8),(2,7,-2,24,0,0),(-16,19,8),(0,-2,0),6,7)
     attack('open',rest,hurt,hurt)
-    fallen=at((16,4,-1,-61,-7,9),(-13,6,-4,-36,-14,31),(-62,6,-19),-6,16,14)
+    fallen=at((16,4.91,-1,-61,-7,9),(-13,6,-4,-36,-14,31),(-59,6,-19),-5.39,16,14)
     attack('die',hurt,fallen,fallen)
+    board(r)
     return r
 
 def riftcaller():
@@ -879,23 +923,24 @@ def temple_drill(r):
 def mirror_face(mantle):
     head=mantle.joint('face',0,26.12,-.34)
     bands(head,('shade_skin','shade_skin','shade_skin','hair'),
-          R(26.47,1.19,1.27,.34,.16,-1.69),
-          R(27.33,3.31,3.51,.84,.07,-.58),
-          R(29.17,4.43,4.32,1.14,0,-.31),
-          R(30.96,4.22,4.46,1.1,0,-.24),
+          R(26.61,1.37,1.36,.39,.13,-1.71),
+          R(27.33,3.36,3.64,.84,.07,-.58),
+          R(29.17,4.24,4.39,1.13,0,-.31),
+          R(30.96,4.18,4.46,1.11,0,-.24),
           R(32.06,3.13,3.17,.84,0,-.09))
     # Hair falls over the right eye. The remaining eye is quite narrow,
     # with one violet pupil, two rows of lashes and a near-white catch.
     for s,n in SIDES:
-        bevel(head,'shade_skin',s*2.14,28.67,-.18,.71,1.13,.77,.31,rz=-s*11)
-        bevel(head,'night',s*1.09,29.02,-2.47,1.36,.66,.27,.26,rz=s*9)
-        bevel(head,'pearl',s*1.08,28.96,-2.61,1.04,.41,.22,.24,rz=s*11)
-        bevel(head,'andromeda',s*.94,29,-2.73,.52,.56,.14,.27)
-        bevel(head,'pit',s*.89,29.02,-2.79,.22,.41,.11)
-        bevel(head,'aqua',s*.78,29.12,-2.86,.13,.16,.08)
-        strip(head,'hair',(s*.32,29.34,-2.67),(s*1.93,29.83,-2.21),.19,.26,end=(.27,.23))
+        bevel(head,'shade_skin',s*2.16,28.58,-.36,.74,1.27,.81,.29,rz=-s*11)
+        bevel(head,'night',s*1.04,29.02,-2.49,1.49,.66,.29,.21,rz=s*14)
+        bevel(head,'pearl',s*1.06,28.94,-2.67,1.11,.47,.24,.23,rz=s*11)
+        bevel(head,'andromeda',s*1.01,29,-2.84,.69,.49,.14,.27,rz=s*11)
+        bevel(head,'pit',s*.98,29.03,-2.91,.19,.34,.12)
+        bevel(head,'aqua',s*.85,29.13,-2.97,.17,.18,.08)
+        strip(head,'hair',(s*.27,29.34,-2.74),(s*1.89,29.84,-2.37),.21,.26,end=(.27,.23))
+        strip(head,'fringe',(s*.34,29.23,-2.86),(s*1.71,29.46,-2.71),.09,.14,end=(.17,.18))
     keel(head,'shade_skin',(-2.11,.17,28.58,.74,1.13,.21),(-2.89,.21,28.33,.46,.54,.21))
-    strip(head,'brow',(-.54,27.61,-2.41),(.77,27.62,-2.41),.11,.09,end=(.09,.11))
+    strip(head,'brow',(-.47,27.57,-2.49),(.73,27.61,-2.51),.11,.13,end=(.09,.12))
     bands(head,('hair','hair','hair'),R(28.69,5.36,4.88,1.17,0,.83),
           R(31.16,5.82,5.34,1.34,0,.29),R(32.48,4.78,4.42,1.13,0,.33),
           R(33.29,2.47,2.84,.74,0,.27))
@@ -903,21 +948,32 @@ def mirror_face(mantle):
         for j in range(4):
             z=-1.24+j*1.19
             taper(head,'hair' if j%2 else 'fringe',(s*1.11,31.94,z*.61,1.74),
-                  (s*(2.31+j*.18),30.71-.34*j,z,1.59,1.76),
-                  (s*(2.68+.31*j),28.52-j*.23,z+.33,.81,1.3),
-                  (s*(2.36+j*.39),27.71-.44*j,z+1.34,.17,.54))
+                  (s*(2.41+j*.17),30.74-.21*j,z,1.54,1.79),
+                  (s*(2.59+.31*j),28.51-j*.11,z+.33,.87,1.19),
+                  (s*(2.16+j*.38),27.71-.28*j,z+1.24,.16,.52))
         for j in range(2):
             taper(head,'fringe' if j else 'hair',(s*.43,32.68-j*.31,.73,1.74,1.83),
                   (s*2.43,32.43-j*.76,.47,1.31,2.21),
                   (s*(3.17+j*.49),31.76-j*.98,.49,.24,.81))
     for i,(x,y,z) in enumerate([(2.73,28.89,-2.11),(2.41,27.89,-2.87),
                                 (1.33,27.54,-2.83),(.34,28.16,-2.81),(-2.26,28.87,-2.17)]):
-        a=.68+i*.17
-        mid=(x*.87,30.67-i*.14,-2.39+.13*abs(x))
+        mid=(x*.91,30.67-i*.14,-2.46+.11*abs(x))
         taper(head,'hair' if i%2 else 'fringe',(-.66,32.51-i*.02,-.76,1.31,1.77),
               (*mid,1.34,1.47),((x+mid[0])*.51,.47*y+.53*mid[1],z,.91,1.26),
               (x,y,z,.21,.31))
     strip(head,'fringe',(-.81,32.76,-.67),(.18,31.41,-2.87),.91,.74,end=(.56,.41))
+    # A crooked forelock, folded points behind both ears and a single
+    # strand extending below the hidden eye.
+    taper(head,'fringe',(-.41,32.91,-.31,1.33),(.47,31.47,-2.83,1.14),
+          (1.09,29.57,-3.09,1.05),(1.17,27.39,-3.19,.28))
+    taper(head,'hair',(-1.89,32.11,.34,1.37),(.17,33.39,.21,1.43),
+          (2.37,33.21,.39,.87),(3.86,32.79,.83,.14))
+    for s,_ in SIDES:
+        for k in range(3):
+            x=(2.04+.21*k)*s
+            y=32.19-1.29*k
+            taper(head,'fringe' if k==1 else 'hair',(x,y,.33,1.37,1.96),
+                  (x+s*.87,y-.27,.57,.91,1.73),(x+s*(1.31+.17*k),y+.08,.64,.21,.47))
     return head
 
 
@@ -926,6 +982,7 @@ def mirror_sword(arm):
     # volume. Its balance and the hand are attached to a single pivot.
     w=arm.joint('saber',8.13,16.71,-3.94)
     def along(t,u=0,v=0):
+        t+=.061*max(0,t-2.3)
         return 8.13+t*.576+u*.814,16.71-t*.796+u*.578,-3.94-t*.19+v
     strip(w,'pit',along(-2.04),along(2.48),.63,.74,end=(.54,.66))
     for t in (-1.87,-.94,.91,1.73):
@@ -933,23 +990,30 @@ def mirror_sword(arm):
     bevel(w,'lunar',*along(-2.17),1.04,1.21,.92,.29,rz=36)
     # The bevel begins after the silver guard. Keep the point above
     # the paving on an idle breath.
-    taper(w,'lace',(*along(2.24),1.67,.72),(*along(4),1.54,.67),
-          (*along(16.41),1.26,.42),(*along(18.91),.09,.11))
+    taper(w,'lace',(*along(2.24),1.82,.77),(*along(4),1.77,.69),
+          (*along(16.41),1.49,.47),(*along(18.91),.09,.11))
+    w.rig.texture('quartz',6,30,lambda x,y:('lace',4) if x==0 else
+                  ('lunar',3 if x<3 or 20<x+y<26 else 2))
     taper(w,'lunar',(*along(2.56,0,-.34),1.07,.39),(*along(16.31,0,-.26),.89,.29),
-          (*along(18.64,0,-.11),.07,.08))
+          (*along(18.64,0,-.11),.07,.08),north='quartz',south='quartz')
     for side in (-1,1):
-        strip(w,'pearl',along(2.41,side*.73,-.25),along(16.46,side*.55,-.14),
-              .18,.19,end=(.14,.17))
+        strip(w,'pearl',along(2.41,side*.79,-.31),along(16.46,side*.67,-.24),
+              .27,.21,end=(.22,.19))
         taper(w,'lace',(*along(2.04,.67*side),.89),(*along(1.47,1.84*side),.76),
               (*along(2.26,2.79*side),.54),(*along(2.44,3.14*side),.26))
         strip(w,'night',along(2.16,side*.81,-.43),along(1.96,side*1.88,-.42),.31,.36)
-    gem(w,*along(2.14,0,-.64),1.91,'andromeda','lace',.74)
-    bevel(w,'shade_skin',8.21,16.78,-3.92,1.92,1.67,1.81,.27,rz=-27)
+    gem(w,*along(2.14,0,-.61),2.04,'pit','lace',.68)
+    gem(w,*along(2.14,0,-1.07),1.41,'andromeda','violet',.57)
+    bevel(w,'violet',*along(2.19,.09,-1.56),.57,.73,.09,.13,rz=45)
+    bevel(w,'haze',*along(2.04,.24,-1.61),.32,.41,.12,.19,rz=41)
+    strip(w,'pearl',along(3.66,0,-.52),along(13.79,0,-.44),.17,.13,end=(.08,.09))
+    bevel(w,'night',8.19,16.82,-3.82,2.07,1.77,1.71,.25,rz=-27)
+    strip(w,'shade_skin',along(-.83,.57,-.54),along(.91,.61,-.57),.71,.87,end=(.66,.74))
     for i in range(4):
         j=-.74+i*.42
-        taper(w,'shade_skin',(*along(j,.34,-.37),.44,.57),
-              (*along(j,.07,-.91),.41,.51),(*along(j,-.54,-.81),.37,.44))
-    strip(w,'shade_skin',along(-.48,-.23,-.74),along(.49,.33,-.93),.49,.58)
+        taper(w,'shade_skin',(*along(j,.64,-.69),.44,.51),
+              (*along(j,.17,-1.08),.39,.46),(*along(j,-.58,-.94),.36,.41))
+    strip(w,'shade_skin',along(-.89,-.39,-.77),along(.31,.19,-1.26),.49,.57)
 
 
 def mirror_body(r,m):
@@ -961,16 +1025,22 @@ def mirror_body(r,m):
           R(25.96,6.63,4.28,1.37),R(26.91,3.57,3.11,.91))
     bevel(m,'shade_skin',0,26.41,0,2.04,2.84,2.21,.26)
     mirror_face(m)
+    bands(m,('night','twilight'),R(12.91,6.38,3.73,1.06,0,.17),
+          R(16.74,6.14,4.06,1.13,0,.21),R(19.46,4.93,3.49,1.16))
     bevel(m,'coal',0,19.74,.01,5.68,1.23,4.07,.21)
     bevel(m,'lace',.46,19.71,-2.13,1.72,1.41,.57,.17)
     bevel(m,'night',.46,19.71,-2.42,.81,.64,.23)
     strip(m,'lace',(2.97,17.81,-2.34),(.34,19.03,-2.48),.36,.31)
-    for j in range(7):
-        x=1.23-j*.91
-        y=18.57-j*.85
+    for j in range(8):
+        x=1.23-j*.81
+        y=18.57-j*.77
         bevel(m,'lace',x,y,-3.11,1.14,.88,.43,.22,rz=-39+j*13)
         bevel(m,'night',x,y,-3.34,.54,.41,.18,rz=-39+j*13)
-        if j<6:strip(m,'lunar',(x,y,-3.28),(x-.91,y-.85,-3.28),.33,.34)
+        if j<7:strip(m,'lunar',(x,y,-3.28),(x-.81,y-.77,-3.28),.33,.34)
+    bevel(m,'lace',-4.61,13.11,-3.21,1.76,1.68,.56,rz=-13)
+    bevel(m,'night',-4.61,13.11,-3.51,.97,.97,.22,rz=-13)
+    strip(m,'lace',(-4.61,12.27,-3.38),(-4.81,11.49,-3.31),.39,.39)
+    bevel(m,'lunar',-4.81,11.37,-3.31,1.04,.58,.54,rz=-9)
     for s,n in SIDES:
         x=1.47*s
         # Thigh, fitted gaiter, strapped ankle and a low buckled shoe.
@@ -987,9 +1057,12 @@ def mirror_body(r,m):
         bevel(shin,'coal',q,4.13,.26,2.91,1.64,2.91,.26,rz=-s*9)
         bevel(shin,'lace',q,4.13,-1.31,1.64,1.67,.62,.18,rz=-s*9)
         bevel(shin,'night',q,4.13,-1.66,.87,.91,.29,rz=-s*9)
-        bevel(shin,'night',s*4.19,.41,-.84,2.94,.69,4.94,.22,ry=-s*21)
-        cut(shin,'hair',R(.67,2.79,4.83,.71,s*4.19,-.81),
+        boot=shin.joint(n+'_shoe',q,1.31,.17)
+        bevel(boot,'night',s*4.19,.41,-.84,2.94,.69,4.94,.22,ry=-s*21)
+        cut(boot,'hair',R(.67,2.79,4.83,.71,s*4.19,-.81),
             R(1.81,2.49,3.31,.69,s*3.98,-.61),ry=-s*21)
+        bevel(boot,'twilight',s*4.47,1.18,-2.16,2.81,.86,2.26,.21,ry=-s*21)
+        bevel(boot,'hair',s*3.87,1.91,-.29,2.69,.77,2.91,.23,ry=-s*21)
         # Each sleeve has a separate joint for casting and a folded cuff.
         arm=m.joint(n+'_arm',s*3.11,25.06,0)
         elbow=(s*(5.13 if s>0 else 4.21),20.61,-1.17)
@@ -1015,94 +1088,108 @@ def mirror_body(r,m):
 
 def tribulation_shadow():
     r=regalia('tribulation_shadow')
+    midnight(r)
     mantle=mirror_body(r,r.root.joint('mantle',0,22,0))
     def shard(x,y):
         d=abs(x-9+y//5)
-        if (2*x+y)%17==0 or d<2 and y%7==0:return 'mirror',3
-        if d<3:return 'lunar',3 if y>8 else 2
-        return 'lilac',1+(x//4+y//5)%2
+        if y==0 or x==14 or (x+2*y)%17==0 and d<4:return 'lunar',3
+        if d<2 or 18<x+y<22 and x<8:return 'mirror',4 if y>12 else 2
+        if d<5:return 'lunar',2 if y<11 else 3
+        return 'lilac',2 if x+y//2>16 else 1
     def veil(x,y):
-        if x in (0,11) or y in (0,21):return 'haze',4
-        if x==(5+y//3)%7 or x==(5-y//4)%9:return 'veil',4
-        return 'veil',1+(x//4+y//5)%3
+        if x in (0,11) or y==21:return 'haze',4
+        if y in (13,14) or x==10-y//3 and y>13:return 'veil',4
+        return 'veil',1+(x//4+y//8)%3
     r.texture('glass',15,22,shard)
     r.texture('refraction',12,22,veil)
-    gem(mantle,1.31,25.36,-3.01,1.09,'night','lace',.68)
-    for i in range(3):
-        x=1.14-i*.24
-        y=24.83-i*.69
-        bevel(mantle,'lace',x,y,-2.94,.34,.77,.37,rz=-16)
-    jewel=mantle.joint('crown',0,36.96,.39)
+    gem(mantle,.97,25.09,-3.47,1.28,'night','lace',.68)
+    for i in range(4):
+        x=1.02-i*.22
+        y=24.84-i*.83
+        bevel(mantle,'lace',x,y,-3.07,.81,.96,.46,rz=-16+5*i)
+        bevel(mantle,'night',x,y,-3.34,.34,.47,.21,rz=-16+5*i)
+    bevel(mantle,'lunar',.24,21.84,-3.17,.61,1.07,.39,rz=-9)
+    jewel=mantle.joint('crown',0,35.87,.39)
     for side in (-1,1):
-        for ink,dx,z,w in [('violet',.17,.26,.68),('andromeda',0,-.13,.38)]:
-            taper(jewel,ink,(0,34.61,z,w),(side*(1.53+dx),36.98,z,w),(0,39.36,z,w))
+        for ink,dx,z,w in [('violet',.17,.26,.71),('andromeda',0,-.13,.44)]:
+            taper(jewel,ink,(0,33.53,z,w),(side*(1.51+dx),35.87,z,w),(0,38.41,z,w))
     for s,n in SIDES:
         strip(mantle,'haze',(s*.23,25.69,-2.71),(s*5.68,26.76,-.47),
               .84,1.31,end=(1.83,2.47))
         hood=mantle.joint(n+'_hood',s*4.43,25.47,.25)
         # Asymmetric violet blades rise behind the shoulders, return
         # towards the crown and leave the face in the negative space.
-        v=[(s*.37,25.89,-2.52,1.03,1.01),(s*4.97,27.17,-.41,2.03,1.21),
-           (s*7.84,28.61,1.01,2.78,1.64),(s*7.97,31.07,1.69,2.02,1.26),
-           (s*6.38,33.83,2.33,1.51,1.11),(s*3.74,36.02,2.61,.21,.49)]
+        v=[(s*.41,25.83,-2.94,1.22,1.21),(s*4.91,27.04,-.54,2.34,1.41),
+           (s*7.41,28.34,.97,2.87,1.74),(s*7.34,31.17,1.61,2.36,1.32),
+           (s*5.67,33.81,2.29,1.57,1.13),(s*3.53,35.66,2.61,.39,.54)]
         taper(hood,'veil',*v,north='refraction')
-        taper(hood,'haze',*((x+s*.36,y+.34,z-.57,.27) for x,y,z,_,_ in v))
+        taper(hood,'haze',*((x+s*.39,y+.31,z-.66,.19) for x,y,z,_,_ in v))
+        taper(hood,'lilac',(s*4.43,26.61,.26,1.97),(s*6.91,27.64,.46,2.19),
+              (s*8.31,29.81,.98,1.14),(s*7.91,32.11,1.43,.27))
         for j in range(3):
             taper(hood,'twilight' if j%2 else 'violet',(s*(2.71+j*.33),25.94-j*.51,-.61,1.63,3.54),
                   (s*(4.16+j*.84),24.78-j*.71,-.24,2.01,3.17),
                   (s*(6.24+j*1.07),22.67-j*1.01,-.47,.34,2.17))
-        scarf=mantle.joint(n+'_veil',s*4.25,23.73,3.19)
+        scarf=mantle.joint(n+'_veil',s*4.11,24.23,1.04)
         # The left shoulder carries the long translucent-looking veil.
         for j in range(3):
             x=s*(3.41+j*.77)
             y=24.51-j*.39
             mat='veil' if s<0 else 'twilight'
-            z=-2.91+j*.47 if s<0 else 2.43+j*.64
-            bands(scarf,mat,R(y-14.47+j*2.09,.74,.43,.09,x+s*7.47,z+1.51,-s*.27),
-                  R(y-9.97+j*1.31,3.92,1.17,.31,x+s*5.33,z+.79,-s*.39),
-                  R(y-4.81+j*.18,3.26,1.01,.27,x+s*2.41,z+.21,-s*.41),
-                  R(y,1.84,1.16,.27,x,z),north='refraction' if s<0 else 'twill')
+            if s<0:x+=1.1
+            z=-3.69+j*.38 if s<0 else 2.43+j*.64
+            bands(scarf,mat,R(y-16.67+j*2.27,.61,.43,.11,x+s*7.87,z+1.46,-s*.29),
+                  R(y-10.84+j*1.47,4.77,1.06,.29,x+s*5.06,z+.73,-s*.39),
+                  R(y-5.03+j*.47,3.41,1.01,.31,x+s*2.31,z+.29,-s*.43),
+                  R(y,2.04,1.31,.27,x,z),north='refraction' if s<0 else 'twill')
+            if s<0:
+                taper(scarf,'haze',(x+.91,y,z-.63,.21),(x-1.14,y-4.81+j*.47,z-.26,.17),
+                      (x-3.31,y-11.11+j*1.53,z+.27,.19),(x-7.61,y-16.23+j*2.27,z+.93,.11))
         stripe=mantle.joint(n+'_ribbon',s*4.21,21.52,4)
-        taper(stripe,'twilight',(s*4.44,21.66,4,2.43,2.97),(s*10.81,20.51,5.21,1.78,2.44),
-              (s*15.87,21.31,6.31,1.69,2.13),(s*17.89,19.83+s*1.63,6.89,1.71,2.54),
-              (s*18.83,15.33+s*3.21,6.77,1.38,1.76),(s*17.11,12.66+s*3.83,6.89,.27,.54))
+        path=[(4.17,21.67,4.01),(9.71,21.71-3*s,4.79),(14.09,21.83-3.91*s,5.19),
+              (16.57,21.43-4.1*s,5.36),(17.97,19.91-4.17*s,5.71),
+              (17.89,17.34-3.48*s,6.04),(16.4,16.03-3.73*s,6.13)]
+        taper(stripe,'twilight',*((s*x,y,z,w,w*1.4) for (x,y,z),w in zip(path,(2.43,1.29,1.41,1.63,1.47,1.01,.21))))
+        taper(stripe,'wisp',*((s*x,y+.67,z-.87,.21) for x,y,z in path[1:-1]))
         tail=mantle.joint(n+'_tail',s*3.11,20.09,4.42)
         if s<0:
             taper(tail,'violet',(-3.47,21.04,4.19,2.64,2.99),(-9.11,18.51,4.79,3.48,3.47),
-                  (-15.03,15.11,5.71,3.07,2.93),(-19.34,11.13,6.14,3.11,2.62),
-                  (-18.01,7.71,6.77,2.61,2.24),(-13.66,3.01,6.36,.41,.96))
-            taper(tail,'twilight',(-11.11,16.41,5.69,2.67),(-17.27,13.31,4.86,2.88),
-                  (-14.84,9.11,5.11,3.31),(-10.46,6.61,5.67,1.96),(-9.61,4.87,5.46,.29))
+                  (-15.03,16.77,5.71,3.44,2.93),(-18.14,13.11,6.14,3.67,2.64),
+                  (-18.61,9.91,6.73,3.57,2.47),(-16.17,6.31,6.86,2.57,2.27),(-12.56,3.01,6.36,.41,.96))
+            taper(tail,'twilight',(-11.11,16.41,5.69,2.67),(-15.17,13.31,4.86,2.88),
+                  (-15.44,9.11,5.11,2.53),(-12.47,5.81,5.67,1.94),(-11.59,3.41,5.46,.29))
         else:
             taper(tail,'violet',(s*3.42,21,4.19,2.17,3.34),(s*6.81,13.04,4.79,2.77,3.12),
                   (s*9.87,9.08,5.71,2.33,2.64),(s*10.75,5,6.13,2.16,2.13),
                   (s*8.71,2.36,6.29,.41,.87))
         # All eight shards keep the sockets used by the spell release.
         # EventMantle projects the carried item onto left_glass0.
-        for i,(x,y,size,turn) in enumerate([(14.11,32.04,5.21,-32),(16.14,26.47,4.44,-58),
-                                           (10.86,24.71,3.18,-28),(11.06,36.87,3.51,-29)]):
+        for i,(x,y,size,turn) in enumerate([(14.11,32.04,5.39,-32),(16.14,26.47,4.39,-58),
+                                           (10.38,23.86,3.17,-27),(10.06,34.84,3.47,-19)]):
             z=1.62+i*.64
             wing=mantle.joint(n+'_glass'+str(i),s*x,y,z)
             p=dict(rz=s*turn,pivot=(s*x,y,z))
             for material,w,dz in [('night',1,0),('lace',.94,-.46),('lunar',.83,-.69)]:
-                r0=size*.44*w
-                dy=size*.57*w
+                r0=size*(.47 if i!=1 else .36)*w
+                dy=size*(.57 if i!=1 else .74)*w
                 z0=z+dz
-                cut(wing,material,R(y-dy,1.96*r0,.54,.11,s*x,z0,-s*.47),
-                    R(y+dy,2*r0,.54,.11,s*x,z0,-s*.53),**p,
+                skew=(.34,.19,-.04,.29)[i]*r0
+                cut(wing,material,R(y-dy,1.89*r0,.54,.11,s*(x-skew),z0,-s*.39),
+                    R(y+dy,2.01*r0,.54,.11,s*(x+skew),z0,-s*.66),**p,
                     north='glass' if material=='lunar' else material,south='glass' if material=='night' else material)
             for j in (-1,1):
-                x0=s*(x+j*(3.16 if i<2 else 2.13))
-                y0=y+j*(2.13 if i%2 else -2.91)
+                if i==3 and j==-1:continue
+                x0=s*(x+j*(3.66 if i<2 else 2.49))
+                y0=y+j*((1.07 if i==3 else 1.61) if i%2 else -2.84)
                 bevel(wing,'twilight',x0,y0,z,1.07,1.51,1.01,rz=s*(turn-11))
                 bevel(wing,'mirror',x0,y0+.41,z-.54,.57,.66,.38,rz=s*(turn-11))
         flap=mantle.joint(n+'_panel',s*3.07,18.24,1.41)
         for j in range(3):
-            x=s*(1.46+j*1.14)
-            y=6.21+j*1.66 if s>0 else 4.67+j*1.79
+            x=s*(1.21+j*1.08)
+            y=9.27+j*1.11 if s>0 else 5.72+j*1.57
             z=-2.39+j*1.19
-            cut(flap,'twilight',R(y,3.01,.91,.24,x+s*(2+j*.88),z-.37,s*.39),
-                R(18.89,1.71,1.03,.23,x,z),north='twill')
+            cut(flap,'twilight',R(y,3.66,1.18,.31,x+s*(1.16+j*.87),z-.33,s*.39),
+                R(18.89,1.93,1.11,.26,x,z),north='twill')
         strip(flap,'hair',(s*3.67,18.76,1.47),(s*6.51,8.33,2.16),3.31,4.36,end=(4.16,4.06))
     return glass_drill(r)
 
@@ -1144,25 +1231,21 @@ def broken_glass(r):
         for j in range(4):
             b=n+'_glass'+str(j)
             bend(b,(-4,12*s,6),(-94,12*s,102*s+j*23))
-            c.move(b,{0:ZERO,.27:(s*(j+2),2.61,0),1:(s*(7+j),-12+j*.47,-3-j*1.24)})
+            c.move(b,{0:ZERO,.27:(s*(j+2),2.61,0),1:(s*(7+j),-11.79+j*.47,-3-j*1.24)})
 
 
 def glass_drill(r):
     for walk in (False,True):
         c=r.clip('walk' if walk else 'idle',1.38 if walk else 3.13,True)
         c.sway('mantle',(1.13 if walk else .31,.37,.17),move=True)
-        c.sway('mantle',(-3.61 if walk else -1.64,4,1.54))
+        c.sway('mantle',(-2.89 if walk else -1.39,3.63,1.19),base=(-.61,-4.17,1.24))
         c.sway('crown',(0,16,7),.17)
-        c.sway('crown',(0,.99,0),move=True)
-        c.sway('face',(2,-3,2),.14,(0,7,-4))
-        c.sway('saber',(3 if walk else 1.3,-2.1,1.31),.19,(6 if walk else 2,1,5 if walk else -1.5))
+        c.sway('crown',(0,.37,0),move=True)
+        c.sway('face',(2.12,-3,1.84),.14,(-2.01,-9.71,1.07))
+        if walk:c.sway('saber',(3,-2.1,1.31),.19,(7,1,6))
         for s,n in SIDES:
-            phase=.5 if s>0 else 0
-            c.sway(n+'_arm',(s*(14 if walk else 1.21),1,1.38*s),.22)
+            c.sway(n+'_arm',(s*(14 if walk else 1.21),1,1.38*s),.22,base=(0,0,0 if s>0 else 3.67))
             c.sway(n+'_hand',(s*(7 if walk else 1.63),1,s),.11,(6,0,2*s))
-            c.sway(n+'_leg',(24 if walk else .46,s*1.16,1),phase)
-            c.sway(n+'_ankle',(-17 if walk else -.72,0,-.73),phase+.07)
-            if walk:c.sway(n+'_leg',(0,1.22,0),phase+.21,(0,1.42,0),move=True)
             c.sway(n+'_panel',(-6 if walk else -2,s*4,3*s),s*.2,base=(-8,0,s*1))
             c.sway(n+'_hood',(2.11,-4*s,s*6),s*.12)
             c.sway(n+'_veil',(-9,5*s,4*s),s*.09,base=(-21 if walk else 0,s*5,s*4))
@@ -1192,8 +1275,6 @@ def glass_drill(r):
             c.attack(n+'_arm',(9 if lead else 36,bank*.61,s*(14 if lead else 34)),
                      (22 if lead else 72,-tilt*.71,s*(11 if lead else 32)))
             c.attack(n+'_hand',(23,bank*.46,s*13),(14 if lead else 31,tilt*.81,s*26))
-            c.attack(n+'_leg',(-4,s*1.03,s*2),(2,1,-s*4))
-            c.attack(n+'_ankle',(4,0,0),(-2,s*5,s*4))
             c.attack(n+'_panel',(-12,4*s,3*s),(-22,tilt*s,7*s))
             c.attack(n+'_hood',(-7,bank*.37,-s*11),(9,-bank*.33,s*14))
             c.attack(n+'_veil',(3,12*s,-s*11),(-34,bank,-s*13+tilt))
@@ -1206,6 +1287,7 @@ def glass_drill(r):
                          (s*(2.47+scale*1.64)+tilt*.33,raise_by-2.61*j,-(j+1)*scale*1.91),
                          (s*4.1,j*.81,1.22),move=True)
     broken_glass(r)
+    looking_glass(r)
     return r
 
 

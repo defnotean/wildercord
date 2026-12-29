@@ -5,6 +5,8 @@ import dev.wildercord.world.sites.oathhold.OathholdContent;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation;
 import dev.wildercord.world.sites.oathhold.OathholdLaw;
 import dev.wildercord.world.sites.oathhold.StreetSeat;
+import dev.wildercord.world.sites.oathhold.PilotChart;
+import dev.wildercord.world.sites.oathhold.Playbill;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -62,6 +64,7 @@ public final class QuayWalkTest extends FleetWalk {
     private void routes(){
         var path=new CityFootpath(level,169,498,-222,581,222).from(500,0,-2);
         offices(path);
+        admiralty(path);
         marlin(path);
         int beds=0;
         for(int z:new int[]{-44,-68,-94,104,-147,-177,-202,147,177,202}){
@@ -100,6 +103,52 @@ public final class QuayWalkTest extends FleetWalk {
         System.out.println("QUAY "+people+" posts, far "+far+" steps, 34 bunks, 17 books, 6 ovens, board and cargo");
     }
 
+
+    private void admiralty(CityFootpath way){
+        var approaches=new java.util.HashSet<BlockPos>();
+        for(int y:new int[]{2,14,25})for(int x=508;x<=528;x++)for(int z=-9;z<=9;z++){
+            var b=at(x,y,z);
+            if(!b.is(y==14?SPRUCE_STAIRS:DARK_OAK_STAIRS))continue;
+            var front=b.getValue(StairBlock.FACING).getOpposite();
+            var to=new BlockPos(x,y-1,z).relative(front);
+            way.steps(to.getX(),to.getY(),to.getZ());
+            check(approaches.add(to),"shared approach "+to);
+        }
+        check(approaches.size()==34,"admiralty seats "+approaches.size());
+        var posts=new java.util.HashSet<BlockPos>();
+        for(var a:OathholdPopulation.sampleAllPlannedCitizens()){
+            if(Math.abs(a.lx()-518)<=12 && Math.abs(a.lz())<22)
+                posts.add(new BlockPos(a.lx(),a.ly()-1,a.lz()));
+        }
+        for(int s:new int[]{-1,1})for(int[] pair:new int[][]{
+                {525,1,3,526,4},{516,1,8,514,8},{508,1,3,512,8},
+                {524,13,3,526,2},{512,13,6,510,3},{518,13,6,520,8},
+                {515,24,2,514,4},{523,24,7,522,4},{511,24,1,515,4}}){
+            int x=pair[0],y=pair[1],z=pair[2]*s,u=pair[3],v=pair[4]*s;
+            check(posts.remove(new BlockPos(x,y,z)) && approaches.remove(new BlockPos(u,y,v)),"place "+x+" "+z);
+            var leg=new CityFootpath(level,169,505,-14,530,14).from(x,y,z);
+            check(leg.steps(u,y,v)<=9,"long admiralty walk "+x+" "+z);
+        }
+        check(posts.isEmpty(),"no desk "+posts);
+        check(at(514,14,0).is(REDSTONE_BLOCK),"pilot's coast");
+        way.steps(524,13,0);
+        for(var boat:PilotChart.FLEET)
+            check(at(518+boat.east,15,boat.south).is(boat.felt),"mooring "+boat.title());
+        System.out.println("ADMIRALTY 34 clear seats and independent walks for 18 posts");
+    }
+
+    private void fleet(){
+        loaded(514,14,0);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null,120);
+        for(var ship:PilotChart.FLEET){
+            view("pilot_"+ship.name().toLowerCase(java.util.Locale.ROOT),524,15.62,0,
+                518+ship.east,15.6125,ship.south);
+            client.runOnClient(mc->{
+                var eye=mc.player.getEyePosition().subtract(pos(518,15.0625,0));
+                check(PilotChart.sight(eye,mc.player.getLookAngle())==ship,"bearing "+ship.title());
+            });
+        }
+    }
 
     private void marlin(CityFootpath walk){
         var places=new java.util.HashSet<BlockPos>();
@@ -140,9 +189,10 @@ public final class QuayWalkTest extends FleetWalk {
 
     private void use(int x,int y,int z,Direction front,int above,float pitch){
         var from=pos(x+front.getStepX(),y,z+front.getStepZ());
+        float yaw=switch(front){case EAST->90;case SOUTH->180;case NORTH->0;default->-90;};
         server(()->{
             var p=level.getServer().getPlayerList().getPlayers().getFirst();
-            p.teleportTo(level,from.x,from.y,from.z,java.util.Set.of(),front==Direction.EAST?90:-90,pitch,false);
+            p.teleportTo(level,from.x,from.y,from.z,java.util.Set.of(),yaw,pitch,false);
             p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             p.resetFallDistance();
         });
@@ -159,7 +209,8 @@ public final class QuayWalkTest extends FleetWalk {
     private void sit(String corner,int x,int y,int z,Direction face){
         use(x,y,z,face,0,47);
         client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
-        client.runOnClient(mc->{mc.player.setYRot(face==Direction.EAST?-77:105);mc.player.setXRot(9);});
+        float yaw=switch(face){case EAST->-77;case SOUTH->12;case NORTH->174;default->105;};
+        client.runOnClient(mc->{mc.player.setYRot(yaw);mc.player.setXRot(9);});
         client.waitTicks(11);
         client.takeScreenshot(TestScreenshotOptions.of("build_quay_seated_"+corner).disableCounterPrefix());
         var keys=client.getInput();
@@ -178,6 +229,13 @@ public final class QuayWalkTest extends FleetWalk {
             p.getInventory().clearContent();
             p.setGameMode(GameType.SURVIVAL);
         });
+        use(527,14,2,Direction.WEST,0,47);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof CartographyTableMenu,60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+        sit("pilot",525,14,2,Direction.EAST);
+        sit("council",522,25,-5,Direction.SOUTH);
+        sit("receiving",513,2,7,Direction.SOUTH);
         sit("terrace",535,2,62,Direction.WEST);
         sit("booth",525,3,56,Direction.EAST);
         use(526,11,58,Direction.EAST,0,47);
@@ -222,6 +280,9 @@ public final class QuayWalkTest extends FleetWalk {
         view("rising",509,6,18,524,14,16);
         view("chart",527,18,-2,516,15,0);
         view("map",520,21,4,517,14,0);
+        fleet();
+        view("reader",513,15.62,6,509,15.47,3);
+        view("witness",512,26.62,-4,518,26.53,-4);
         view("dinner",509,27,0,524,26,1);
         view("admiral",520,27,9,518,27,-9);
         view("guild",549,4,2,536,4,-2);

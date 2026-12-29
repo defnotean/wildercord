@@ -8,9 +8,26 @@ nav_order: 6
 
 ## What it is
 
-The Dune Master fights like a sandstorm. First a lane of sand runs at you, then a storm hits everywhere except where the sand has already passed. Its strikes are slow and deliberate. Each one winds up for about 0.6 to 0.7 seconds, and it stays open for 0.7 to 0.8 seconds after a chain. It has 22 named [techniques]({{ '/masters/techniques/' | relative_url }}) and raises its guard after every third attack.
+The leading shoulder changes between approaches. Pick your exit after you see which hand crosses your path. A safe flank on the last pass may now be in front of the blade.
 
-At the start of the trial it tells you its lesson: sidestep its sand lane, then step back into it before the storm.
+Repeated right escapes can bring out Shifting Sickle late. Jump the low pass and clear the opposite shoulder before landing. Keep an eye on the sand underfoot.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Shifting Sickle | 0.55, 1.00 | 0.55 | Jump the passing edge, then clear the opposite flank. |
+| Glasswind | 0.60, 1.05 | 0.55 | Duck the high mirage. Jump the sliding cut. |
+| Lost Oasis | 0.70, 1.30 | 0.65 | Two cuts meet at your first footprint. Leave it. |
+| Drifting Walls | 0.65, 1.10, 1.55 | 0.55 | Watch the sword change sides twice, then jump. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Drifting Walls**. On the Master's right, expect **Glasswind**. **Shifting Sickle** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces]({{ '/masters/' | relative_url }}#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -31,12 +48,13 @@ The Master uses Shifting Sands when you are 1.5 to 6 blocks away and roughly lev
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Read each strike's shape. See [Reading a Master]({{ '/masters/' | relative_url }}#reading-a-master).
+- Alongside the four close forms, Dune has 22 named [techniques]({{ '/masters/techniques/' | relative_url }}#dune). See [Reading a Master]({{ '/masters/' | relative_url }}#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** flying blades if you stay far away or high up.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Dune clear teaches the **Bind** [technique part]({{ '/progression/techniques/' | relative_url }}).
 - The win goes into your [lore journal]({{ '/progression/lore-journal/' | relative_url }}). Type `/master victories` to see which Masters you have beaten.
 
@@ -59,4 +77,3 @@ Sandveil hits the foe whose blow you guarded first, then the others nearby. See 
 - Sidestep just far enough to clear the lane, because you need to step straight back into it.
 - The pale lane is the only safe ground inside the storm. Check where it lies before you move.
 - If the lane blinds you, remember where the Master was and step back the way you came.
-- The Dune Master guards after every third attack. Flank it or use an axe.

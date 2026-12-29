@@ -1,6 +1,7 @@
 package dev.wildercord.client;
 
 import dev.wildercord.folk.Speech;
+import dev.wildercord.folk.SpokenPage;
 import dev.wildercord.folk.Utterance;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -18,7 +19,7 @@ final class RecentLines {
             // The menu can arrive before the performance begins. Match
             // only this actor's own wording within the cue's clock.
             return heard() && !page.heard() && page.time>=time-24 && page.time<time+spokenTicks
-                && words.equals(page.words);
+                && SpokenPage.includes(page.words,words);
         }
     }
     private final ArrayDeque<Entry> pages=new ArrayDeque<>();

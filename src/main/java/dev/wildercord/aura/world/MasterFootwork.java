@@ -1,5 +1,6 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.aura.AuraRules;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.wildercord.aura.world.MasterPressure.Exit;
@@ -14,8 +15,13 @@ import static java.lang.Math.*;
  */
 final class MasterFootwork {
     private static final int MINIMUM=4, WATCH=7, GAP=110;
+    // A visible step can follow ordinary lateral movement within the
+    // same warning. Scheduler.later(0) and later(1) run together, so the
+    // first two segments of the three-tick Aura Step can arrive at once.
+    private static final double SEGMENT=2*AuraRules.STEP_DISTANCE/AuraRules.STEP_TICKS+.5;
+    private static final double WINDOW=AuraRules.STEP_DISTANCE+WATCH*.3;
     private long due,last=-1,seen;
-    private Vec3 axis,start;
+    private Vec3 axis,start,previous;
     private float health;
     private int alternating;
     private double pace;
@@ -25,7 +31,7 @@ final class MasterFootwork {
     private int turns,longest,attempts,correct,wrong;
 
     void clear(){
-        start=null;
+        start=previous=null;
         axis=null;
         alternating=0;
         pace=0;
@@ -45,7 +51,7 @@ final class MasterFootwork {
         expected=proposed==now?guess(now):UNKNOWN;
         proposed=-1;
         axis=gap.normalize();
-        start=visitor;
+        start=previous=visitor;
         seen=now;
         health=hp;
         due=impact;
@@ -55,17 +61,19 @@ final class MasterFootwork {
      * impact. Any lost sight, skipped tick or injury voids a sample. */
     void watch(long now,Vec3 at,float hp){
         if(start==null)return;
-        if(now!=seen+1 || now>due || hp!=health || !(at.distanceToSqr(start)<=36)){
+        if(now!=seen+1 || now>due || hp!=health || !(at.distanceToSqr(previous)<=SEGMENT*SEGMENT)
+                || !(at.distanceToSqr(start)<=WINDOW*WINDOW)){
             clear();
             return;
         }
         seen=now;
+        previous=at;
         if(now<=due-WATCH)start=at;
         if(now<due)return;
         var delta=at.subtract(start).multiply(1,0,1);
         double across=axis.x*delta.z-axis.z*delta.x;
         double out=axis.dot(delta);
-        if(!(abs(across)>=.9 && abs(across)>abs(out)*.78 && delta.lengthSqr()<=36)){
+        if(!(abs(across)>=.9 && abs(across)>abs(out)*.78)){
             clear();
             return;
         }
@@ -81,7 +89,7 @@ final class MasterFootwork {
         pace=switched?pace*.64+abs(across)*.36:abs(across);
         foot=step;
         last=now;
-        start=axis=null;
+        start=axis=previous=null;
         expected=UNKNOWN;
     }
 

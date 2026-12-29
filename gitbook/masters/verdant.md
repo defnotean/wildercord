@@ -2,9 +2,26 @@
 
 ## What it is
 
-The Verdant Master fights at a quick, even tempo and tries to pin you in place. Its signature blooms a ring of petals around where you stand and roots anyone caught in it. It has 26 named [techniques](techniques.md). It raises its guard after every third attack.
+The sowing motion near the ground is the start of a hook. Jump late enough to clear the edge and leave a clear landing place beside the Master.
 
-At the start of the trial it tells you its lesson: its bloom rings the ground you stand on, so leave it before it opens, or be rooted.
+If you always break right, watch for Trellis Vault as the Master weakens. The vault can turn your safe landing into the next target. Dodge the hook after your feet come down.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Seed and Thorn | 0.60, 1.10 | 0.60 | Cross away from the hooked edge. Watch for the rising point. |
+| Trellis Vault | 0.65, 1.10 | 0.50 | Jump the low cut, then dodge the newly aimed hook. |
+| Briar Crook | 0.60, 1.15 | 0.65 | Wait for the edge to turn. Slip outside the rising blade. |
+| Roots Underfoot | 0.55, 0.95, 1.40 | 0.65 | Two low cuts, then a rising blow. Move clear before landing. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Briar Crook**. On the Master's right, expect **Seed and Thorn**. **Trellis Vault** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces](index.md#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -29,12 +46,13 @@ The Master is open for about **0.8 seconds** after the bloom. It can't use the b
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Wind-ups take about 0.6 seconds, and the Master stays open for 0.7 to 0.8 seconds after each one. Its finisher is **Last Bloom**. See [Reading a Master](index.md#reading-a-master).
+- Alongside the four close forms, Verdant has 26 named [techniques](techniques.md#verdant). Its finisher is **Last Bloom**. See [Reading a Master](index.md#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** it throws flying blades if you stay more than 6 blocks away or well above or below it.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Verdant clear teaches the **Rally** [technique part](../progression/techniques.md).
 - The Verdant Master has no Master Form.
 
@@ -57,4 +75,3 @@ Full details are on [Breathing methods](../progression/breathing-methods.md#verd
 - The ring stays where you were standing. A few steps in any direction get you out.
 - Being rooted hurts more than the damage does. A rooted player is an easy target for the next technique.
 - If you're short on room, jump as it blooms instead.
-- The Verdant Master guards after every third attack. Flank it or use an axe.

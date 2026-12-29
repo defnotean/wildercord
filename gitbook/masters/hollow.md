@@ -2,9 +2,26 @@
 
 ## What it is
 
-The Hollow Master keeps the empty places. Its strikes are slow and deliberate. Each one winds up for about 0.6 to 0.7 seconds, and it stays open for 0.7 to 0.8 seconds after a chain. Its signature move drags you toward a core that then collapses. It has 26 named [techniques](techniques.md) and raises its guard after every third attack.
+Hollow turns away before cutting low. Watch the trailing hand. If you shoot from a distance, expect the approach to cross your old line of fire.
 
-At the start of the trial it tells you its lesson: its well drags you in, so sprint against it and stay outside the core.
+Repeated exits to the left can bring out both sides of Noonday Void. Abandon the old mark and let the second edge pass. Save enough room to sprint against Hollow Pull.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Negative Space | 0.70, 1.25 | 0.65 | Leave your first footprint. Both passes return there. |
+| Empty Corridor | 0.55, 1.00 | 0.55 | Watch the dragging point. Duck under the returning edge. |
+| Dark Between | 0.65, 1.10 | 0.65 | Clear the first sweep. Jump the low turn that follows. |
+| Noonday Void | 0.55, 1.00, 1.40 | 0.60 | Both flanks threaten the same mark. Back out of reach. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Noonday Void**. On the Master's right, expect **Dark Between**. **Negative Space** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces](index.md#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -31,12 +48,13 @@ The Master only uses Hollow Pull when all of these are true:
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Read each strike's shape. See [Reading a Master](index.md#reading-a-master).
+- Alongside the four close forms, Hollow has 26 named [techniques](techniques.md#hollow). See [Reading a Master](index.md#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** flying blades if you stay far away or high up.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Hollow clear teaches the **Bind** [technique part](../progression/techniques.md).
 - The win goes into your [lore journal](../progression/lore-journal.md). Type `/master victories` to see which Masters you have beaten.
 
@@ -59,4 +77,3 @@ See [Breathing Methods](../progression/breathing-methods.md) for the full number
 - When the two rings appear, start sprinting away at once. You have two seconds, and walking is not enough.
 - If you are already more than 10 blocks away, the pull can't reach you. Stay that far for long, though, and expect a crescent volley.
 - After the collapse, step back in and use the short opening.
-- The Hollow Master guards after every third attack. Flank it or use an axe.

@@ -37,10 +37,13 @@ class DialogueSizeTest {
                 for(int j=0;j<i;j++)
                     assertTrue(b.x(i)>=b.x(j)+b.cell(j)+3 || b.y(i)>=b.y(j)+b.reply());
             }
-            assertEquals(0,b.offset(-2,words));
-            int off=b.offset(10000,words);
-            assertTrue(off+b.lines()>=words);
-            if(b.pages())assertEquals(words,off+b.lines());
+            var offsets=new int[words+1];
+            for(int i=1;i<=words;i++)offsets[i]=i*19;
+            assertEquals(0,ReadingPassage.window(offsets,b.lines(),-2,false).first());
+            var last=ReadingPassage.window(offsets,b.lines(),Integer.MAX_VALUE,true);
+            assertEquals(words,last.end());
+            assertTrue(last.end()-last.first()<=b.lines());
+            if(b.pages())assertEquals(words,last.first()+b.lines());
             n++;
         }
         System.out.println("READING "+n+" layouts including six replies and all four meters");
@@ -141,6 +144,16 @@ class DialogueSizeTest {
         assertEquals(2,DialogueSize.walkingRows(new ReadingArea(320,188,114,126),1.25F,false,6));
         assertEquals(0,DialogueSize.walkingRows(new ReadingArea(320,170,114,126),1.25F,true,6));
         assertEquals(-1,DialogueSize.walkingRows(new ReadingArea(320,120,114,126),1F,false,6));
+    }
+    @Test void oneSentenceLeavesTheHandsInViewAndLongLabelsKeepTheirPreview(){
+        for(boolean large:new boolean[]{false,true}){
+            var shortTurn=DialogueSize.fit(320,240,new int[]{73,56},1,false,large);
+            assertEquals(1,shortTurn.lines());
+            assertTrue(shortTurn.height()<=55);
+            var translated=DialogueSize.fit(320,240,new int[]{620},1,false,large);
+            assertEquals(2,translated.previewRows());
+            assertTrue(translated.label(0)<620);
+        }
     }
     @Test void atTheDefaultScaleKeepTheChoiceAndAboutAQuarterOfTheWindowTogether(){
         var b=DialogueSize.fit(427,240,new int[]{142,142},3,false,false);

@@ -3,6 +3,7 @@ package dev.wildercord.world.sites.masters;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.aura.world.Friendship;
 import dev.wildercord.aura.world.LessonGuard;
+import dev.wildercord.aura.world.LessonTouch;
 import dev.wildercord.aura.world.RoadForm;
 import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.aura.world.SectCompany;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 /** Same visitor and partner before and after the save is reopened.
@@ -69,12 +71,13 @@ public final class ReturnLessonTest extends BuildingGallery {
         client.waitTicks(8);
         check(client.computeOnClient(mc->mc.gui.screen()==null),"page did not close");
     }
-    private void ask(){
+    private void ask(){ask(2.21);}
+    private void ask(double distance){
         server(()->{
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_SWORD));
-            p.teleportTo(level,pupil.getX(),pupil.getY(),pupil.getZ()+2.21,Set.<Relative>of(),180,7,false);
+            p.teleportTo(level,pupil.getX(),pupil.getY(),pupil.getZ()+distance,Set.<Relative>of(),180,distance<1?19:7,false);
         });
         client.waitTicks(20);
         client.getInput().pressKey(o->o.keyUse);
@@ -130,7 +133,28 @@ public final class ReturnLessonTest extends BuildingGallery {
             System.out.println("LESSON LOAD "+move.actor.method()+" "+move.cut+" tick "+t+" launch "+move.launch);
         });
         photo("preparation");
-        world.getServer().waitFor(s->level.getGameTime()>=firstPass.when+firstPass.form.finish+1,52);
+        var s=world.getServer();
+        s.waitFor(server->LessonTouch.recovery(firstPass.form,pupil.matchCode())!=null,40);
+        int code=s.computeOnServer(server->pupil.matchCode());
+        var stop=LessonTouch.recovery(firstPass.form,code);
+        check(stop!=null && stop.time()>=firstPass.form.launch && stop.time()<=firstPass.form.finish,
+            "no sleeve check on the unguarded cut");
+        client.waitFor(mc->mc.level.getEntity(id) instanceof SectMember f &&
+            f.matchStart()==firstPass.when && f.matchCode()==code,12);
+        client.runOnClient(mc->{
+            var f=(SectMember)mc.level.getEntity(id);
+            var move=SectCompany.move(f,f.matchCode());
+            var seen=LessonTouch.recovery(move,f.matchCode());
+            check(seen!=null && seen.time()==stop.time() && f.lessonHands()==0 && LessonGuard.teacher(mc.player)==null,
+                "the visitor parried a touch or saw a different pass");
+            float t=mc.level.getGameTime()-f.matchStart();
+            check(t<=move.length && seen.frame(t).weapon().isFinite(),"missed the checked return "+t);
+            System.out.println("LESSON SLEEVE "+move.actor.method()+" "+move.cut+" checked "+seen.time()+" viewed "+t);
+        });
+        photo("sleeve");
+        s.waitFor(server->level.getGameTime()>=firstPass.when+firstPass.form.finish+1,52);
+        server(()->check(pupil.lessonHands()==0 && pupil.matchCode()==code && pupil.company().score()==0
+            && user().getHealth()==user().getMaxHealth(),"a soft point granted a parry or hurt a visitor"));
         photo("caught");
         block(opening(1));
         block(opening(2));
@@ -142,18 +166,49 @@ public final class ReturnLessonTest extends BuildingGallery {
             lessons=pupil.life().lessons();
         });
     }
+    private void pinned(){
+        // The pupil can ask for space while blocked. Removing the wall
+        // lets the same invitation resume without a second click.
+        ask(.82);
+        var s=world.getServer();
+        var start=s.computeOnServer(server->pupil.position());
+        var guest=s.computeOnServer(server->user().position());
+        check(guest.distanceTo(start)<.91,"the visitor was already at range");
+        var behind=s.computeOnServer(server->pupil.blockPosition().north().above());
+        var old=s.computeOnServer(server->level.getBlockState(behind));
+        check(old.isAir(),"fixture needs clear headroom behind the mat "+behind);
+        try{
+            server(()->level.setBlockAndUpdate(behind,Blocks.STONE.defaultBlockState()));
+            accept();
+            client.waitTicks(38);
+            server(()->check(pupil.position().distanceTo(start)<.015 && pupil.company().busy() &&
+                pupil.matchStart()==0 && pupil.company().round()==0 && pupil.lessonHands()==0 && first.equals(memory()),
+                "retreated through a blocked wall or proceeded without room"));
+            photo("wall");
+        }finally{
+            server(()->level.setBlockAndUpdate(behind,old));
+        }
+        opening(0);
+        server(()->{
+            var back=pupil.position().subtract(start);
+            check(back.z<-.58 && back.length()<.74 && Math.abs(back.y)<.05 &&
+                user().position().distanceTo(guest)<.035,"no grounded step "+back+" visitor "+user().position());
+            check(pupil.company().score()==0 && pupil.lessonHands()==0 && first.equals(memory()),"early progress");
+            System.out.println("LESSON ROOM stepped "+back+" gap "+user().distanceTo(pupil));
+        });
+        photo("room");
+        server(()->user().setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY));
+        calm();
+        server(()->check(first.equals(memory()),"interrupted lesson counted"));
+    }
+
     private void declineAndStop(){
         ask();
         read("I owe you another try.");
         photo("offer");
         leave();
         server(()->check(!pupil.company().busy() && first.equals(memory()),"declining changed progress"));
-        ask();
-        accept();
-        opening(0);
-        server(()->user().setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY));
-        calm();
-        server(()->check(first.equals(memory()),"interrupted lesson counted"));
+        pinned();
     }
     private void stepAndMark(){
         var jacket=world.getServer().computeOnServer(s->pupil.position().add(0,pupil.getBbHeight()*.62,0));

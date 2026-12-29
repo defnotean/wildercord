@@ -11,16 +11,16 @@ from encounter_sculpture import cross, keel, taper
 from rig_art import Rig
 
 PIG={
-    'rose':'b84954 e76e72 ff8d84 ff9e96 ffb1a1',
-    'blush':'bb465b e4636a ff8b82 ff9a89 ffac97',
-    'pink':'ac364b d5575f f67475 f68b80 ff9188',
+    'rose':'c9575c ef797d ff9287 ffa59e ffb9ac',
+    'blush':'bc4655 e76266 f88178 ff9688 ffac97',
+    'pink':'b43b4e dd575d fa7071 ff8579 ff9789',
     'ear':'73222b a02433 bf4045 dc5959 f87474',
     'nostril':'45111e 641925 862837 9b3341 c4494d',
     'chestnut':'642a22 833822 a64930 b65032 c46239',
     'hoof':'25111b 362021 4c2b27 613a2e 804b32',
     'eye':'130914 1b0e15 271115 3c1c20 472324',
     'white':'dfada3 fff4e6 fffbf2',
-    'sun':'cf5516 ff9819 ffc336 ffd649 ffe875',
+    'sun':'df6413 ff9910 ffc234 ffd344 ffe576',
     'leaf':'202714 41431b 5c6723 829433 9ca448',
     'straw':'894623 b67536 d49b50 eeb862 fcd890',
     'collar':'232514 363a1e 515021 6e712b 969043',
@@ -105,7 +105,7 @@ def neck(b):
 
 def flowers(h):
     for i,(x,y,z,roll) in enumerate([(-2.96,15.43,-10.08,-17),(-4.91,14.65,-10.11,12)]):
-        f=1.36 if not i else .96
+        f=1.25 if not i else .879
         for j in range(3):
             side=-1 if j==0 else 1
             taper(h,'leaf',(x,y,z+.49,.31),(x+f*side*.77,y+f*(.76-j*.39),z+.48,.91),
@@ -127,12 +127,14 @@ def face(b):
           R(13.71,9.49,7.74,1.66,0,-7.03),R(15.14,6.23,5.69,1.41,0,-6.94))
     lids=h.joint('blink',0,12.06,-10.56)
     for s in (-1,1):
-        bands(h,'rose',R(7.36,2.93,2.67,.51,3.17*s,-9.68),
-              R(8.49,3.69,3.37,.77,3.83*s,-9.91),R(10.11,3.77,3.38,.71,3.77*s,-9.86),
-              R(11.25,2.71,2.77,.69,3.54*s,-9.76))
-        bevel(h,'blush',s*4.03,9.64,-11.531,2.13,1.46,.13,.12,ry=-s*2)
+        bands(h,'rose',R(7.08,2.85,2.87,.57,3.061*s,-9.858),
+              R(7.82,3.797,3.692,.87,3.62*s,-10.148),
+              R(9.487,4.391,3.791,.941,3.836*s,-10.273),
+              R(10.346,4.048,3.416,.878,3.729*s,-10.014),
+              R(11.117,2.712,2.737,.776,3.413*s,-9.919))
+        bevel(h,'blush',s*3.958,9.74,-12.061,1.855,1.161,.146,.124,ry=-s*4)
         bevel(h,'eye',s*2.79,12.18,-11.21,1.19,1.47,.34)
-        bevel(h,'eye',s*3.41,12.57,-11.17,.68,.39,.34,rz=s*7)
+        bevel(h,'eye',s*3.427,12.564,-11.19,.574,.32,.34,rz=s*6)
         h.box('white',s*2.59,12.49,-11.398,.43,.41,.09)
         bevel(lids,'rose',s*2.91,12.17,-9.43,2.11,1.82,.33,.08)
         bevel(lids,'eye',s*2.89,12.01,-9.74,1.92,.38,.22)
@@ -239,9 +241,10 @@ def poses(r):
             a.move('body',{t:(0,y,0) for t,y in ((0,0),(.11,.082),(.22,.046),(.32,.122),
                                                   (.42,.092),(.55,.146),(.89,0),(1,0))})
         a.sway('tail',(2.7 if low else 11,4 if low else 14,6 if low else 21),.28,(0,2,1),2)
-        a.sway('head',(.72 if sick else 4,2 if sick else 9,.74 if sick else 5),
-               .43,(drop,-6 if sick else 0,-8 if not low else 3))
-        a.sway('head',(0,.058,0),.43,(0,-1.494 if sick else -.614 if low else 1.052,.27 if not low else -.593),move=True)
+        a.sway('head',(.72 if sick else 2 if not walk else 4,2 if sick else 5 if not walk else 9,.74 if sick else 3 if not walk else 5),
+               .43,(drop,-6 if sick else 0 if low or walk else -18 if name=='standing' else -11,
+                    3 if low else -4 if walk else -17 if name=='standing' else -12))
+        a.sway('head',(0,.058,0),.43,(0,-1.494 if sick else -.614 if low else 1.347,.27 if not low else -.593),move=True)
         a.sway('bell',(1 if low else 14,1.96,3 if low else 19),.11,(46 if low else 0,0,0),2)
         a.sway('ear_-1',(3,7,5 if low else 12),.64,(0,0,ear))
         a.rot('ear_1',{0:(0,0,13),.52:(0,0,14),.58:(0,1,21 if sick else 36),
@@ -270,9 +273,9 @@ def buttercup():
          (-6.39,0,8.84,7.11,6.41,.23))
     tail=b.joint('tail',0,10,8.63)
     taper(tail,'rose',(0,9.91,8.61,1.03),(-.19,10.43,10.14,.92),
-          (.31,11.89,11.33,.86),(1.69,13.44,12.53,.89),
-          (1.77,14.89,12.51,.87),(.39,15.42,11.59,.87),
-          (-.74,14.63,10.51,.81),(-.71,13.47,10.39,.76),(.23,13.64,11.49,.69))
+          (.87,11.69,11.84,.899),(2.19,12.62,13.09,.844),
+          (2.66,14.06,13.69,.83),(1.81,15.13,12.83,.828),
+          (.45,14.814,11.63,.781),(.46,13.77,11.32,.763),(1.38,13.577,12.52,.701))
     saddle(r,b)
     neck(b)
     face(b)

@@ -70,7 +70,11 @@ record DialogueSize(int width,int height,int rows,int lines,int header,int step,
         }
         if(rows*reply>budget)reply=compact;
         int fixed=head+rows*reply+meter+5;
-        int lines=Math.max(1,Math.min(Math.max(2,words),(limit-fixed)/step));
+        // A short turn should not cover the actor's hands with an empty
+        // second line. Keep room for a translated preview if it needs it.
+        int minimum=1;
+        if(!bars)for(int i=0;i<n;i++)if(labels[i]>cells.get(i).span-inset)minimum=2;
+        int lines=Math.max(1,Math.min(Math.max(minimum,words),(limit-fixed)/step));
         return new DialogueSize(w,fixed+step*lines,rows,lines,head,step,reply,meter,full-2,inset,lines<words,cells);
     }
 
@@ -126,7 +130,6 @@ record DialogueSize(int width,int height,int rows,int lines,int header,int step,
     int cell(int i){return cells.get(i).span;}
     int label(int i){return cell(i)-inset;}
     int previewRows(){return lines+meter/step;}
-    int offset(int off,int count){return Math.clamp(off,0,Math.max(0,count-lines));}
     /** A stowed prompt must not cover the crosshair, a warning or
      * the action bar. Yield its wording first, then the whole prompt. */
     static int walkingRows(ReadingArea area,float scale,boolean sameVoice,int lines){

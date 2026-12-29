@@ -215,6 +215,17 @@ public class WindowExchangeTest extends MarketCartsTest {
         if(choice()!=0 && !saved.pushed()){
             open(customer,"friend");
             pick(3);picture(frame("recalled"));
+            var story=saved.plan().later();
+            String[] words={story.one(),story.two(),story.three(),story.four()};
+            client.runOnClient(mc->{
+                var recent=dev.wildercord.client.SpeakingPace.recent();
+                check(recent.size()>=5,"missing turns in the neighbours' story");
+                for(int i=0;i<4;i++){
+                    String who=i%2==0?saved.visitorName():saved.makerName();
+                    check(recent.get(recent.size()-5+i).getString().equals(who+"   "+words[i]),
+                        "remembered the wrong speaker for "+words[i]);
+                }
+            });
             pick(0);picture(frame("sample"));
             server(()->{
                 check(work().stage()==COLLECTED && work().find(user().getInventory())>=0

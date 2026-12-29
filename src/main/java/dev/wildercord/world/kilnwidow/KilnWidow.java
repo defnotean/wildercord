@@ -1,5 +1,6 @@
 package dev.wildercord.world.kilnwidow;
 
+import dev.wildercord.aura.world.ShrineSound;
 import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.lore.LoreJournal;
 import net.minecraft.core.*;
@@ -34,6 +35,8 @@ public final class KilnWidow extends PathfinderMob implements Enemy {
 	private EncounterExchange exchange;
 	private int completed, quiet;
 	private long readyAt;
+	private long nextRattle;
+	private static final ShrineSound SOUND = ShrineSound.WIDOW;
 
 	public KilnWidow(EntityType<? extends KilnWidow> type, Level level) {
 		super(type, level);
@@ -43,6 +46,7 @@ public final class KilnWidow extends PathfinderMob implements Enemy {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
+		SOUND.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.ARMOR, 10).add(Attributes.ARMOR_TOUGHNESS, 5)
 			.add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 40).add(Attributes.KNOCKBACK_RESISTANCE, 1);
 	}
@@ -182,21 +186,20 @@ public final class KilnWidow extends PathfinderMob implements Enemy {
 		for (var player : players) announced.add(player.getUUID());
 		bar.setName(Component.translatable("boss.wildercord.kiln_widow.status", getType().getDescription(), Component.translatable("boss.wildercord.kiln_widow." + key(move))));
 		exchange = new EncounterExchange(plan, server, this, target, position(), ARENA, 0xFFB359);
-		server.playSound(null, blockPosition(), SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.HOSTILE, 1.2F, .72F + .09F * move);
+		SOUND.open(server, this, aim(), plan);
 	}
 
 	private void impact(ServerLevel server, List<ServerPlayer> players, EncounterExchange.Contact hit) {
+		SOUND.release(server, this, aim(), exchange.pattern(), hit);
+		boolean heard = false;
 		for (var player : players) {
 			if (!announced.contains(player.getUUID()) || !hit.hits(player)) continue;
-			if (player.hurtServer(server, damageSources().mobAttack(this), hit.damage(damage(move()))))
+			if (player.hurtServer(server, damageSources().mobAttack(this), hit.damage(damage(move())))) {
 				hit.impact(this, player);
+				if (!heard) SOUND.received(server, this, player, hit);
+				heard = true;
+			}
 		}
-		var sound = switch (hit.beat().omen()) {
-			case SHERD -> SoundEvents.DECORATED_POT_SHATTER;
-			case FLUE -> SoundEvents.FIRECHARGE_USE;
-			default -> SoundEvents.LAVA_POP;
-		};
-		server.playSound(null, blockPosition(), sound, SoundSource.HOSTILE, 1.38F, 1.14F - hit.index() * .13F);
 		if (hit.index() + 1 == exchange.pattern().beats().size()) {
 			completed++;
 			lockedTarget = null;
@@ -211,10 +214,18 @@ public final class KilnWidow extends PathfinderMob implements Enemy {
 		if (contributors.size() < MAX_CHALLENGERS) contributors.add(player.getUUID());
 		boolean accepted = super.hurtServer(server, source, amount);
 		if (!accepted && !had) contributors.remove(player.getUUID());
+		if (accepted && isAlive() && server.getGameTime() >= nextRattle) {
+			nextRattle = server.getGameTime() + 10;
+			SOUND.react(server, this, false);
+		}
 		return accepted;
 	}
 
+	@Override protected SoundEvent getHurtSound(DamageSource source) { return null; }
+	@Override protected SoundEvent getDeathSound() { return null; }
+
 	@Override public void die(DamageSource source) {
+		if (!dead && level() instanceof ServerLevel server) SOUND.react(server, this, true);
 		retire();
 		bar.removeAllPlayers();
 		if (level() instanceof ServerLevel server && heartstone != null && server.getBlockEntity(heartstone) instanceof KilnHeartstoneEntity entity && entity.complete(getUUID())) {

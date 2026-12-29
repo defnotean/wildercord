@@ -160,7 +160,7 @@ record HearingLines(Petition petition,String near,String far,List<String> words)
             "I can make that shape with the hem. Let me hold it there.",
             "One long flash. Now watch the corner.",
             "There you are. I'd have known you from the other end of the hill.",
-            "Leave the corner that way. Now I'd know your window too.",
+            "Leave the corner that way. Now I'll know your window too.",
             "We put the old curtain back up last night.",
             "Half the street waved. I think they missed us.")),
         // Holl Finch, Pip Lark.

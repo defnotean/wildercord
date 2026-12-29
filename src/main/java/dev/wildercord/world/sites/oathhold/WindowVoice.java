@@ -3,6 +3,7 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.compat.McEntities;
 import dev.wildercord.cooking.Meals;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.NamedTurn;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.VisitorBook;
@@ -145,13 +146,20 @@ public record WindowVoice(OathholdCitizen resident) implements FolkTalk.Speaker 
             return tell((guest?"I took the parcel from ":"I gave the parcel to ")+name+
                 ". We'll compare notes "+when+".\n"+where,BACK);
         }
-        String exchange=job.visitorName()+" · "+plan.later().one()+"\n"+job.makerName()+" · "+plan.later().two()+
-            "\n"+job.visitorName()+" · "+plan.later().three()+"\n"+job.makerName()+" · "+plan.later().four();
         if(!known)return tell("That's settled. "+name+" and I have a good story about it.\n"+where,BACK);
-        if(job.pushed())return tell("We did it together in the end. Next time, let us talk it through.\n"+exchange,BACK);
+        var type=resident.getType();
+        String buyer=job.visitorName(),maker=job.makerName();
+        var one=NamedTurn.line(type,job.visitor(),buyer,buyer,plan.later().one());
+        var two=NamedTurn.line(type,job.maker(),maker,maker,plan.later().two());
+        var three=NamedTurn.line(type,job.visitor(),buyer,buyer,plan.later().three());
+        var four=NamedTurn.line(type,job.maker(),maker,maker,plan.later().four());
+        if(job.pushed())return new Page(NamedTurn.join(Component.literal(
+            "We did it together in the end. Next time, let us talk it through."),one,two,three,four),0,BACK);
         if(job.redeemable(resident.getUUID(),p.getUUID()))
-            return tell(exchange+"\nI've kept something for you.",say("Take the sample · "+plan.title(),GIFT+n),BACK);
-        return tell(exchange+(guest?"\nHow's that sample holding up?":"\n"+name+" kept the sample. Ask them about it."),BACK);
+            return new Page(NamedTurn.join(one,two,three,four,Component.literal("I've kept something for you.")),
+                0,say("Take the sample · "+plan.title(),GIFT+n),BACK);
+        var last=Component.literal(guest?"How's that sample holding up?":name+" kept the sample. Ask them about it.");
+        return new Page(NamedTurn.join(one,two,three,four,last),0,BACK);
     }
 
     private Page greeting(SupperBook book,VisitorBook memory){

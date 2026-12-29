@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 /** The brook otter, brown with a cream throat. */
 public final class BrookOtterRenderer extends WildlifeRenderer<BrookOtter, BrookOtterModel> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Wildercord.id("brook_otter"), "main");
-	static final float SIZE = 0.95F;
+	public static final float SIZE = 0.95F;
 
 	public BrookOtterRenderer(EntityRendererProvider.Context context) {
 		super(context, new BrookOtterModel(context.bakeLayer(LAYER)), 0.35F, WildlifeRenderers.texture("brook_otter"));
@@ -33,6 +33,8 @@ public final class BrookOtterRenderer extends WildlifeRenderer<BrookOtter, Brook
 		state.reachRight = otter.reachesRight();
 		// The knock: paws rise slowly through most of each beat, then come down hard.
 		int left = otter.poseLeft();
+		state.watch = state.otterPose == OtterRules.JUGGLE ? OtterRules.JUGGLE_TICKS - left + partial : left - partial;
+		state.alert = Mth.lerp(partial, otter.mirrorO, otter.mirror);
 		float p = Mth.clamp(((OtterRules.KNOCK_EVERY - left % OtterRules.KNOCK_EVERY) + partial) / OtterRules.KNOCK_EVERY, 0, 1);
 		state.knock = left <= 6 ? 0 : p < 0.7F ? 1 - p / 0.7F : (p - 0.7F) / 0.3F;
 	}

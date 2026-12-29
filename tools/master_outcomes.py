@@ -84,13 +84,15 @@ def inspect(row):
     losses, attacks, chains = row["losses"], row["attacks"], row["chains"]
     require(all(type(rows) is list for rows in (losses, attacks, chains)) and chains,
             f"No attack record {key}")
-    last = -1
+    last = 0
     for hit in losses:
         require(set(hit) == {"tick", "amount"} and integer(hit["tick"], last, duration-1) and
                 number(hit["amount"], 0, 20) and hit["amount"] > 0, f"Unordered HP loss {key}")
         last = hit["tick"]
     require(abs(sum(hit["amount"] for hit in losses) + row["hpEnd"] - 20) < .001,
             f"Guest health does not balance {key}")
+    if row["hpEnd"] == 0:
+        require(losses and losses[-1]["tick"] == duration-1, f"Death without a terminal wound {key}")
     last = -14
     for blow in attacks:
         require(set(blow) == {"tick", "arrow", "charge", "dealt"} and
@@ -260,7 +262,104 @@ def timeline(run):
                        attempts=len(attacks), damagingSwings=sum(a["dealt"] > 0 for a in attacks))
 
 
-def lines_for(run, rows):
+# Each visible recovery has a single first opportunity. Judge the first
+# damaging strike only. A longer recovery cannot earn two clean counters.
+OPENING_FIELDS = ("index school mode move phase start open close ready attempts landed damage "
+                  "firstLoss observedAfter hpAfter result").split()
+SAFETY_TICKS = 12
+
+
+def openings(row):
+    """No-loss proof for full-health recoveries. All clocks are zero based."""
+    inspect(row)
+    if row["mode"] == "FINISH":
+        return
+    for c in row["chains"]:
+        if c["open"] < 0:
+            continue
+        available = c["available"]
+        swings = [a for a in row["attacks"] if not a["arrow"] and 0 <= available <= a["tick"] < c["close"]]
+        blow = next((a for a in swings if a["dealt"] > 0), None)
+        first = next((h["tick"] for h in row["losses"] if h["tick"] >= c["at"]), None)
+        landed = blow["tick"] if blow else None
+        after = min(row["ticks"]-1-landed, SAFETY_TICKS) if blow else None
+        hp = None
+        if blow:
+            hp = max(0, row["hpStart"] - sum(h["amount"] for h in row["losses"] if h["tick"] <= landed+after))
+        if available < 0:
+            status = "unavailable"
+        elif first is not None and first <= available:
+            status = "wounded"
+        elif not swings:
+            status = "unused"
+        elif not blow:
+            status = "missed"
+        elif first is not None and first <= landed:
+            status = "trade"
+        elif first is not None and first <= landed+after:
+            status = "hit back"
+        elif after == SAFETY_TICKS:
+            status = "clean"
+        elif row["result"] == "master":
+            status = "clear"
+        else:
+            status = "censored"
+        yield dict(index=row["index"], school=row["school"], mode=row["mode"], move=c["move"], phase=c["phase"],
+                   start=c["at"], open=c["open"], close=c["close"], ready=available if available >= 0 else None,
+                   attempts=len(swings), landed=landed, damage=blow["dealt"] if blow else None, firstLoss=first,
+                   observedAfter=after, hpAfter=round(hp, 4) if hp is not None else None, result=status)
+
+
+def counterplay(run):
+    """Keep the raw starts separate from the six-HP finishing exercise."""
+    windows, endings = [], {}
+    for key in sorted(run.rows):
+        row = run.rows[key]
+        if row["mode"] == "FINISH":
+            continue
+        current = list(openings(row))
+        windows.extend(current)
+        clean = [w for w in current if w["result"] in ("clean", "clear")]
+        first = row["losses"][0] if row["losses"] else None
+        endings[key] = dict(index=row["index"], school=row["school"], mode=row["mode"], result=row["result"],
+            lossEvents=len(row["losses"]), firstLoss=first["tick"] if first else None,
+            firstAmount=first["amount"] if first else None,
+            lethalFirst=row["hpEnd"] == 0 and len(row["losses"]) == 1,
+            healthLost=row["masterLoss"], regained=row["restored"],
+            retained=round(row["masterStart"] - row["masterEnd"], 4),
+            clean=len(clean), censored=sum(w["result"] == "censored" for w in current),
+            firstMove=clean[0]["move"] if clean else None,
+            firstOpening=clean[0]["open"] if clean else None,
+            firstReturn=clean[0]["landed"] if clean else None)
+    return windows, endings
+
+
+def lethal_first(endings, school):
+    deaths = [endings[school, mode] for mode in RESPONSES if endings[school, mode]["result"] in ("guest", "both")]
+    return ratio(sum(d["lethalFirst"] for d in deaths), len(deaths))
+
+
+def examples(text, schools, endings):
+    text.extend(["", "## Clean returns and lasting damage", "",
+        "A first decrease is lethal when the challenger's only recorded HP loss ends the fight. "
+        "Several damage sources can share a server sample. The other columns use only the timed approach. "
+        "An opening starts at the first visible recovery tick. Its first damaging return must avoid HP loss "
+        "from the attack declaration through twelve ticks after that return, or end in a clean win sooner. "
+        "A timeout cuts short the observation. A clean counter can still lead to a later loss.", "",
+        "| School | First decrease lethal / deaths | Move ID before first clean reply | Opening → reply (ticks) | Clean replies | Censored | HP removed | HP restored | HP still missing |",
+        "|---|---:|---|---|---:|---:|---:|---:|---:|"])
+    for i in schools:
+        r = endings[i, "READ"]
+        mark = r["firstMove"] if r["firstMove"] is not None else "—"
+        ticks = "—" if r["firstReturn"] is None else f"{r['firstOpening']} → {r['firstReturn']}"
+        text.append(f"| {SCHOOLS[i].title()} | {lethal_first(endings, i)} | {mark} | {ticks} | {r['clean']} | {r['censored']} | "
+                    f"{r['healthLost']:.2f} | {r['regained']:.2f} | {r['retained']:.2f} |")
+    text.extend(["", "HP columns cover every measured health change for the master over that whole attempt. "
+        "A health gain does not identify its cause. Tick zero is the bell.", "",
+        "[Recovery windows](Master-openings.tsv) · [Full-start health and returns](Master-endings.tsv)"])
+
+
+def lines_for(run, rows, endings=None):
     schools = sorted({key[0] for key in rows})
     text = [
         "# Survival outcomes across the schools", "",
@@ -298,6 +397,7 @@ def lines_for(run, rows):
     text.extend(["", "[HP and actions at every checkpoint](Master-timeline.tsv)"])
     block(text, "By response", [(m.title(), [rows[i, m] for i in schools]) for m in RESPONSES])
     block(text, "By school", [(SCHOOLS[i].title(), [rows[i, m] for m in RESPONSES]) for i in schools])
+    examples(text, schools, endings if endings is not None else counterplay(run)[1])
     text.extend(["", "## Reading the measures", "",
                  "- Winding up counts observed warning ticks divided by the entire fight, including the opening pause.",
                  "- Wounded and missed use completed technique beats. A miss requires no blade contact. "
@@ -358,7 +458,10 @@ def write(out, current, earlier=None):
         encoding="utf-8", newline="\n")
     points = list(timeline(current))
     table(out/"Master-timeline.tsv", list(points[0]), points)
-    text = lines_for(current, rows)
+    windows, endings = counterplay(current)
+    table(out/"Master-openings.tsv", OPENING_FIELDS, windows)
+    table(out/"Master-endings.tsv", list(next(iter(endings.values()))), endings.values())
+    text = lines_for(current, rows, endings)
     if comparisons:
         names = ["school", "mode"]
         fields = ["result", "seconds", "repeated", "chains", "warned", "ticks", *RATES]
@@ -373,6 +476,26 @@ def write(out, current, earlier=None):
         text.extend(["", "## Matched starts", "", f"Earlier revision {earlier.head}", ""])
         text.extend(f"- {s} · {earlier.launches[s]}" for s in sorted(earlier.launches))
         text.extend(["", "[Each matched attempt](Master-matched.tsv)"])
+        old_ends = counterplay(earlier)[1]
+        health = []
+        for k, new in endings.items():
+            old = old_ends[k]
+            pair = {name: new[name] for name in ("school","mode")}
+            for field in new:
+                if field not in ("school","mode","index"):
+                    label = field[0].upper()+field[1:]
+                    pair.update({"old"+label:old[field], "new"+label:new[field]})
+            health.append(pair)
+        table(out/"Master-matched-health.tsv",list(health[0]),health)
+        text.extend(["", "[Matched health and returns](Master-matched-health.tsv)", "",
+                     "The first pair compares deaths on the first HP decrease across all seven starts. "
+                     "Clean replies and final missing HP use the timed approach alone.", "",
+                     "| School | Earlier first decrease lethal / deaths | Now | Earlier clean replies | Now | Earlier HP missing | Now |",
+                     "|---|---:|---:|---:|---:|---:|---:|"])
+        for i in sorted({k[0] for k in endings}):
+            old, new = old_ends[i,"READ"], endings[i,"READ"]
+            text.append(f"| {SCHOOLS[i].title()} | {lethal_first(old_ends, i)} | {lethal_first(endings, i)} | "
+                        f"{old['clean']} | {new['clean']} | {old['retained']:.2f} | {new['retained']:.2f} |")
         block(text, "Earlier and current timing runs",
               [(tag, [p[i] for p in comparisons if p[i]["mode"] == "READ"])
                for i, tag in enumerate(("Earlier", "Current"))])
@@ -427,7 +550,7 @@ def compare_controls(out, before, after):
                          str(sum(r["lost"] == 0 for r in pack)), deaths, duration]) + " |")
     lines.extend(["", "[Individual controls on both revisions](Master-controls.tsv)", "",
                   "Wounds and blade misses use completed technique beats. Punished indicates a guest attack "
-                  "followed by HP loss within the original 12 tick observation. Repetition counts adjacent "
+                  "followed by HP loss one to eleven ticks later in this earlier protocol. Repetition counts adjacent "
                   "pairs. A clean bout has no HP loss."])
     (out/"Master-controls.md").write_text("\n".join(lines)+"\n", encoding="utf-8", newline="\n")
 

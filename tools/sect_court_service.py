@@ -40,7 +40,7 @@ def scrolls(p):
     a.box('leather',x,y+1.167,z-1.883,2.66,3.891,.526,north='duskbird')
     for s,_ in SIDES:
         q=x+s*.871
-        top=y+6.664+s*.061
+        top=y+7.071+s*.091
         cut(a,LINEN,R(y+3.481,1.505,1.677,.45,q,z),
             R(top,1.667,1.798,.47,q+s*.137,z))
         bevel(a,'leather',q+s*.137,top,z,1.701,.364,1.86)
@@ -85,7 +85,14 @@ def scholar_cloth(p):
     # Brocade belt and gilded clasps above the loose white lapel.
     bevel(p.trim,DARK,0,18.722,-.377,6.279,1.217,4.864)
     bevel(p.trim,M,0,19.212,-.377,6.513,.322,4.916)
-    lozenge(p.trim,-.224,18.787,-2.826,1.389,C)
+    # Coil the belt under the clasp. Two small return folds overlap
+    # the painted red tabs instead of covering the flying bird.
+    bevel(p.trim,DARK,0,18.369,-.489,6.436,.641,4.991,corner=.224)
+    for s in (-1,1):
+        strip(p.trim,SHADE,(.173,18.82,-2.924),(s*3.164,18.759,-2.926),
+              .441,.457,end=(.544,.414))
+        bevel(p.trim,M,s*2.359,18.61,-3.182,.319,.711,.371,rz=-s*17)
+    lozenge(p.trim,-.224,18.787,-3.216,1.596,C)
     for s,_ in SIDES:
         a.box(M,-1.938+.919*s,8.463,-4.886,.228,.989,.216)
     drop(p,p.trim,'quill',-.712,18.627,-3.491,3.28,C)
@@ -129,7 +136,12 @@ def archivist(p):
         trousers(p,s,.894)
         loose_cuff(p,s)
         strip(p.trim,LINEN,(s*2.446,18.212,-2.117),(s*3.176,24.384,-1.714),1.451,.621)
-        strip(p.trim,M,(s*2.958,18.812,-2.416),(s*3.646,24.12,-2.017),.244,.37)
+        strip(p.trim,SHADE,(s*2.715,18.776,-2.461),(s*3.32,24.109,-1.948),
+              .934,.491,end=(.776,.552),lap=.161)
+        strip(p.trim,M,(s*2.958,18.812,-2.667),(s*3.646,24.12,-2.091),.244,.37)
+        strip(p.trim,C,(s*2.028,23.62,-2.163),(-s*.061,20.618,-2.893),
+              .727,.326,end=(.58,.379))
+        strip(p.trim,'leather',(s*1.871,24.891,-1.249),(s*2.194,23.684,-1.896),.517,.417)
     scholar_cloth(p)
     from sect_court_heirlooms import archive_back
     archive_back(p)
@@ -138,14 +150,14 @@ def archivist(p):
 
 def taking_notes(p):
     a=p.rig.clips['animation.archivist.at_ease']
-    body=(1.713,13.38,-.957)
+    body=(2.341,18.785,-2.492)
     spine=matrix(body)
     stand(a,13.917,15.5,-2)
     set_pose(a,'body',body,(.837,1.061,.51),.147)
-    set_pose(a,'head',(4.277,12,-3.71),(-1.186,2.34,.67),.17)
+    set_pose(a,'head',(4.977,11.264,-2.981),(-1.186,2.34,.67),.17)
     set_pose(a,'hem',(-2,-9,1),(.729,1.364,.715),.342)
-    _,r=carry(a,1,spine,(4.957,18.462,-4.218),(.81,-1,.74),(0,-13,-11),breath=.37)
-    _,l=carry(a,-1,spine,(-9.367,26.007,-4.129),(-.37,-1,.053),(3,3,-55),(0,0,-139),.515)
+    _,r=carry(a,1,spine,(3.246,19.603,-4.691),(.81,-1,.74),(0,-13,-11),breath=.37)
+    _,l=carry(a,-1,spine,(-8.168,26.825,-3.411),(-.37,-1,.053),(21.743,-.61,-51.5),(-13.51,1.62,-139),.515)
     set_pose(a,'linen_cuff_r',local(r,matrix((-7.717,-11.5,4.94))),(2.619,3.277,2.869),.143)
     set_pose(a,'linen_cuff_l',local(l,matrix((-7,9.1,3.874))),(3.08,2.489,1.931),.376)
 
@@ -159,7 +171,12 @@ def broom(p):
     a=p.rig.joints.get('kit_broom')
     if a is None:a=p.grip[-1].joint('kit_broom',x,y,z)
     else:a.boxes.clear()
-    bevel(a,'bamboo',x,y+.64,z,.883,17.91,.938)
+    if p.role=='sweeper':
+        bevel(a,'bamboo',x,y+1.24,z,.883,19.11,.938)
+        bevel(a,'oak',x,y+10.431,z,.979,.373,.989)
+        bevel(a,'rush',x,y+10.681,z,.934,.141,.949)
+    else:
+        bevel(a,'bamboo',x,y+.64,z,.883,17.91,.938)
     for k in range(6):
         q=y-7.079+k*3.086
         bevel(a,'oak',x,q,z,1.019,.382,1.097)
@@ -190,12 +207,14 @@ def broom(p):
 
 def gourd(p):
     a=p.trim
-    strap=[(3.269,23.291,.172),(4.298,19.76,.716),(4.715,16.089,-.276)]
+    strap=[(3.269,23.291,.172),(4.197,21.531,-.876),(4.294,19.607,-2.364),(3.922,18.166,-4.214)]
     a.path('oak',strap,.574,.498)
-    x=5.168
-    z=-1.739
-    y=14.521
+    x=3.922
+    z=-4.214
+    y=15.521
     a=a.joint('flask',x,y+2.54,z)
+    bevel(a,'oak',x,y+2.476,z,1.397,.737,1.223,corner=.229)
+    bevel(a,'binding',x,y+2.626,z,1.47,.287,1.382,corner=.244)
     bands(a,'oak',R(y-2.43,2.161,2.358,.684,x+.188,z),R(y-1.426,3.562,3.697,.926,x+.216,z),
           R(y+.406,3.817,3.652,1.05,x,z),R(y+1.499,2.329,2.506,.764,x-.046,z),
           R(y+2.148,1.178,1.323,.381,x-.138,z))
@@ -210,7 +229,8 @@ def gourd(p):
         strip(a,'oak',(x+s*.457,y+2.127,z-.647),
               (x+s*.184,y+2.847,z-.058),.369,.454)
     p.motion.append(('flask',(3,3.16,4.4),.28))
-    drop(p,p.trim,'key',3.183,17.901,-2.327,6.06,C)
+    strip(p.trim,'binding',(1.249,18.133,-2.639),(1.739,17.644,-4.756),.394,.438)
+    drop(p,p.trim,'key',1.781,17.692,-4.779,5.768,C)
 
 
 def patch(a,x,y,z,w,h):
@@ -285,15 +305,15 @@ def sweeper(p):
 
 def tips_hat(p):
     a=p.rig.clips['animation.sweeper.at_ease']
-    body=(-2,10,3)
+    body=(-2.41,20.317,7.268)
     spine=matrix(body)
     stand(a,8.663,17,6)
     set_pose(a,'body',body,(.578,.711,.391),.14)
-    set_pose(a,'head',(7.32,5,-6.7),(-.926,1.232,.781),.17)
+    set_pose(a,'head',(7.31,8.93,-11.86),(-.926,1.232,.781),.17)
     set_pose(a,'hem',(3,-7,-2),(1.14,1.84,.76),.271)
     from sect_court_patinas import tip
     tip(a)
-    carry(a,-1,spine,(-8.883,20.386,-4.797),(-.594,-1,.426),(0,0,7.75),breath=.11)
+    carry(a,-1,spine,(-9.417,20.386,-4.797),(-.594,-1,.426),(0,0,7.75),breath=.11)
 
 
 def sweeping(p):
@@ -316,11 +336,12 @@ def sweeping(p):
             lift=max(0,-sin(u))**2*(1.33 if moving else .03)
             turn=-9+21*reach
             body=(-6.968-4*reach,turn,1.36-4.5*reach)
+            if p.role=='sweeper' and not moving:body=(-4.872,-2.936,4.019)
             spine=matrix(body)
             put('body',body)
             # The brim clears the handle as he brings it back, then
             # his gaze drops to the leading straw for the next stroke.
-            check=7.261*reach+7.029*lift if p.role=='sweeper' and moving else 0
+            check=(24.943*reach+10.564*lift if moving else 4.641) if p.role=='sweeper' else 0
             put('head',(-8-4.3*reach+1.1*cos(u)+check,2+7.821*reach+.46*sin(u),.88-1.2*reach))
             target=(-8.193+6.347*reach,20.153+height+lift,-5.372-reach*.933-.14*sin(u))
             h=(-.732,-1,.823)

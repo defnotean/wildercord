@@ -3,6 +3,8 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
@@ -93,8 +95,19 @@ final class HerringHall {
                 var q=a.facade(s*13,0,v,s<0?EAST:WEST);
                 booth(q,i,s);
                 weights(p,X+v,s,i);
+                if(Math.abs(v)<40)packing(p,X+v,s,i);
             }
-            for(int end:SIDES)stairs(a,20*s,end);
+            // One sheltered waiting place to the side of each crossing.
+            // The middle eleven paving stones belong to through traffic.
+            for(int v:new int[]{-35,9,35}){
+                for(int j=20;j<=21;j++)p.stair(X+v,1,Z+s*j,SPRUCE_STAIRS,v==35?WEST:EAST);
+                p.put(X+v,1,Z+s*22,FRAME);
+                p.put(X+v,2,Z+s*22,LANTERN);
+            }
+            for(int end:SIDES){
+                stairs(a,20*s,end);
+                returns(p,end,s);
+            }
         }
     }
 
@@ -204,13 +217,80 @@ final class HerringHall {
             q.put(-1,2,0,FLOWER_POT);
             q.put(2,2,0,LANTERN);
             q.put(0,2,0,BOOKSHELF);
-            q.stair(-2,1,2,SPRUCE_STAIRS,SOUTH);
+            // Pairs leave the centre open to the warden's and runner's
+            // books. Keep the cross aisles from the stairs to the bins.
+            int start=s<0 && v==-39?-3:-2;
+            for(int i=start;i<=start+1;i++)q.stair(i,1,2,SPRUCE_STAIRS,SOUTH);
+            if(s<0?v>=0:v!=0 && v!=39){
+                for(int i=1;i<=2;i++)q.stair(i,1,2,SPRUCE_STAIRS,SOUTH);
+            }
             q.box(-5,1,-2,-4,4,-2,BOOKSHELF);
             q.put(5,1,-1,BARREL);
             q.put(5,2,-1,POTTED_ALLIUM);
             q.along(0,10,-3,7,FRAME);
             q.lamp(0,9,4,4,false);
         }
+    }
+
+    // The last clerk in either direction works above the stairwell.
+    // Fit the table against the end wall without bridging the opening.
+    private static void returns(Stonework p,int end,int side){
+        int z=Z+side*19;
+        for(int i=60;i<=61;i++){
+            int x=X+end*i;
+            p.put(x,12,z,i==60?CARTOGRAPHY_TABLE:PINE);
+            p.stair(x,12,z-2*side,SPRUCE_STAIRS,side>0?NORTH:SOUTH);
+        }
+        p.put(X+end*61,13,z,LANTERN);
+        // A dry bench for the crews coming in at either end. Keep the
+        // full width of the stair landing clear in front of their feet.
+        for(int i=20;i<=21;i++)p.stair(X+end*61,1,Z+side*i,SPRUCE_STAIRS,end<0?WEST:EAST);
+    }
+
+    // Work behind the actual lots, out of the bidding lanes. The northern
+    // side receives copper, ice, pumpkin and iron. Kelp, gold leaf, light,
+    // melon and straw come up the opposite side.
+    private static void packing(Stonework p,int x,int side,int lot){
+        boolean north=side<0;
+        int z=Z+side*22;
+        Block apron=switch(lot){
+            case 1 -> north?WOOL.orange():WOOL.yellow();
+            case 2 -> north?WOOL.lightBlue():WOOL.purple();
+            case 3 -> north?WOOL.green():WOOL.pink();
+            default -> north?WOOL.blue():WOOL.red();
+        };
+        Block tool=switch(lot){
+            case 1 -> north?SMITHING_TABLE:LOOM;
+            case 2 -> north?WATER_CAULDRON:CARTOGRAPHY_TABLE;
+            case 3 -> north?SMOKER:COMPOSTER;
+            default -> north?SMITHING_TABLE:LOOM;
+        };
+        p.across(x-3,1,z,x+3,PINE);
+        if(tool==WATER_CAULDRON)p.put(x,1,z,tool.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
+        else if(tool==SMOKER)p.put(x,1,z,tool.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+        else p.put(x,1,z,tool);
+        p.put(x-1,1,z,CRAFTING_TABLE);
+        p.put(x+1,1,z,OAK);
+        p.put(x+1,2,z,switch(lot){
+            case 1 -> north?RAW_COPPER_BLOCK:CARPET.yellow();
+            case 2 -> north?PACKED_ICE:SEA_LANTERN;
+            case 3 -> north?PUMPKIN:MELON;
+            default -> north?GRINDSTONE:HAY_BLOCK;
+        });
+        for(int s:SIDES){
+            int u=x+s*4;
+            p.post(u,1,z,6,FRAME);
+            p.put(u,4,z,BRASS);
+            p.put(u,1,z-side,BARREL);
+            p.put(u,2,z-side,s<0?FLOWER_POT:LANTERN);
+            p.stair(x+s*2,1,z-2*side,SPRUCE_STAIRS,north?SOUTH:NORTH);
+            p.stair(x+s*3,1,z-2*side,SPRUCE_STAIRS,north?SOUTH:NORTH);
+            p.put(x+s*3,2,z,lot==3?FLOWER_POT:HEAVY_WEIGHTED_PRESSURE_PLATE);
+        }
+        p.across(x-4,7,z,x+4,FRAME);
+        p.across(x-4,7,z-side,x+4,PINE);
+        for(int u=-4;u<=4;u++)p.put(x+u,6,z-side,Math.abs(u)%3==0?WOOL.white():apron);
+        for(int u:new int[]{-2,2})p.lamp(x+u,5,z-side,1,false);
     }
 
     private static void stairs(Stonework p,int x,int end){
@@ -290,20 +370,29 @@ final class HerringHall {
             }else{
                 p.put(x,1,2,x%2==0?SPRUCE_PLANKS:BARREL);
                 if(Math.abs(x)>=2)p.put(x,2,2,switch(k){
-                    case 0->x%3==0?DRIED_KELP_BLOCK:SPONGE;
-                    case 1->x%2==0?RAW_COPPER_BLOCK:RAW_GOLD_BLOCK;
-                    case 2,5->x%4==0?SEA_LANTERN:PACKED_ICE;
-                    case 3->x%2==0?CARVED_PUMPKIN:MELON;
-                    default->x%2==0?HAY_BLOCK:RAW_IRON_BLOCK;
+                    case 0->s>0?SPONGE:DRIED_KELP_BLOCK;
+                    case 1->s>0?RAW_COPPER_BLOCK:RAW_GOLD_BLOCK;
+                    case 2->s>0?PACKED_ICE:SEA_LANTERN;
+                    case 5->x%4==0?SEA_LANTERN:PACKED_ICE;
+                    case 3->s>0?CARVED_PUMPKIN:MELON;
+                    default->s>0?RAW_IRON_BLOCK:HAY_BLOCK;
                 });
                 if(Math.abs(x)==3)p.put(x,3,2,LANTERN);
-                p.put(x,1,-3,BARREL);
-                if(Math.abs(x)!=4){
-                    p.put(x,2,-3,x%3==0?LANTERN:x%2==0?COMPOSTER:OAK_PLANKS);
-                    p.put(x,3,-3,x%2==0?POTTED_FERN:FLOWER_POT);
+                // A real way through from the scales to the packing
+                // side. A pot needs a solid support, even on a shelf.
+                if(x!=0){
+                    p.put(x,1,-3,BARREL);
+                    if(Math.abs(x)==3)p.put(x,2,-3,LANTERN);
+                    else if(Math.abs(x)<3){
+                        p.put(x,2,-3,OAK_PLANKS);
+                        p.put(x,3,-3,x%2==0?POTTED_FERN:FLOWER_POT);
+                    }
                 }
             }
         }
+        p.across(-4,5,-3,4,PINE);
+        for(int u:new int[]{-4,4})p.post(u,2,-3,4,FRAME);
+        p.lamp(0,4,-3,1,false);
         p.across(-5,6,3,5,PINE);
         for(int x:new int[]{-3,-1,1,3}){
             if(k==2 || k==5)p.put(x,5,3,IRON_CHAIN);

@@ -16,6 +16,8 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
     private final double graze,bow,watch,run;
     private final boolean shed;
     private final double alert,air,rise,sneeze,hide;
+    private final boolean reachRight;
+    private final double forage,nod,listen,dig;
     private final int variant;
     private final double phase,strength,sit;
     private final Leg[] legs;
@@ -37,6 +39,13 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
         alert=unit(state.alert)*(1-air);
         sneeze=unit(state.sneeze);
         hide=unit(state.hide);
+        // These are already eased against the shared start tick. Keep the
+        // signed nod and ear angle, including the call and the find.
+        reachRight=state.reachRight;
+        forage=subject==WildFigure.Subject.HEDGE && !baby && hide==0 ? unit(state.watch):0;
+        nod=forage>0?clamp(state.bow,-.45,.51):0;
+        listen=forage>0?clamp(state.alert,-.21,.47):0;
+        dig=forage>0?unit(state.dig):0;
         variant=state.variant;
         phase=state.flapPhase;
         strength=unit(state.flapStrength);
@@ -191,42 +200,78 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
         return true;
     }
 
+    private static double ease(double v) {
+        double t=unit(v);
+        return t*t*(3-2*t);
+    }
+
     private boolean hedge(String bone,PoseStack stack) {
-        double open=1-hide;
         if(bone.startsWith("trinket_"))return !baby && bone.charAt(8)-'0'==variant;
-        double waddling=speed*open;
-        double snuffle=unit(sin(t*.047)*4-1.7)*(1-speed)*open;
+        double open=1-hide;
+        double fold=unit(hide/.55);
+        double close=unit((hide-.55)/.45);
+        double peek=fold*(1-close);
+        double out=unit(1-fold*1.09);
+        double side=reachRight?1:-1;
+        double waddling=speed*out*(1-forage);
+        double snuffle=unit(sin(t*.047)*4-1.7)*(1-speed)*open*(1-forage);
         double phase=walk*1.41;
         if(bone.startsWith("fore_") || bone.startsWith("hind_")){
-            boolean first=bone.startsWith("hind_")==bone.endsWith("left");
-            double leg=phase+(first?0:PI);
-            stack.translate(0,1.16*hide+.38*waddling*unit(sin(leg)),.97*waddling*cos(leg));
-            turn(stack,-.14*waddling*cos(leg),0,0);
-            stack.scale(1,(float)(1-hide*.61),1);
-            return hide<.9;
+            if(close>.71)return false;
+            boolean front=bone.startsWith("fore_");
+            boolean right=bone.endsWith("right");
+            double leg=phase+(front==right?0:PI);
+            double sweep=front && right==reachRight?dig:0;
+            double swing=waddling*unit(sin(leg));
+            // Roll onto the belly before pulling either pair of legs
+            // under the mantle. Three pads support the searching paw.
+            double tuck=unit((hide-.51)/.42);
+            stack.translate(0,.49*tuck+.48*swing+.61*sweep,
+                .94*waddling*cos(leg)-.67*sweep+(front?1:-1)*.74*tuck);
+            turn(stack,-.12*swing*cos(leg)+.37*sweep,.15*side*sweep,.09*side*sweep);
+            stack.scale(1,(float)(1-tuck*.61),1);
+            return true;
         }
         switch(bone) {
             case "body"->{
-                stack.translate(0,-.81*hide+.19*waddling*abs(sin(phase)),0);
-                turn(stack,-.041*hide,0,.064*sin(phase)*waddling+.023*hide*sin(t*.9));
+                stack.translate(-side*.18*dig,(-.78+.084*hide)*fold+.19*waddling*abs(sin(phase)),0);
+                turn(stack,-.031*hide,0,.064*sin(phase)*waddling+.012*hide*sin(t*.9)+side*.067*dig);
             }
             case "mantle"->{
-                stack.translate(0,.07*hide,-1.34*hide);
-                stack.scale((float)(1+hide*.14),(float)(1+hide*.122),(float)(1-hide*.07));
+                stack.translate(0,.43*fold+.24*hide,-.47*fold-.57*close);
+                stack.scale((float)(1+hide*.12),(float)(1+hide*.09),(float)(1-hide*.05));
+            }
+            case "rump"->{
+                // Roll the rear crown down as the forehead rolls in.
+                stack.translate(0,-.13*close,.34*close);
+                turn(stack,.14*close,0,0);
+            }
+            case "ruff"->{
+                if(close<=.01)return false;
+                // The brow rolls over the snout as the head tucks down.
+                stack.translate(0,1.69*(1-close),2.29*(1-close));
+                grow(stack,.42+.58*close);
             }
             case "head"->{
-                double twitch=sneeze>.7?.41*(1-sneeze)/.3:-.38*sneeze/.7;
-                double tuck=unit((hide-.39)/.61);
-                stack.translate(0,hide*.26,1.39*hide+tuck*tuck*2.41);
-                turn(stack,(pitch*.49*(1-snuffle)+twitch-.36*snuffle+.079*sin(t*.79)*snuffle)*open
-                    -.27*hide-.87*tuck*tuck,look*open*.68,0);
-                grow(stack,(baby?1.21:1)*(1-hide*.41));
+                double twitch=.31*ease((1-sneeze)/.22)-.69*ease((.78-sneeze)/.21)
+                    +.47*ease((.57-sneeze)/.29)-.09*ease((.28-sneeze)/.28);
+                double down=max(0,nod);
+                stack.translate(0,.23*peek+.54*close-.99*down,-1.08*peek+3.69*close);
+                double scan=max(baby?-.49:-.67,
+                    pitch*.49*(1-snuffle)+twitch-.36*snuffle+.079*sin(t*.79)*snuffle)*open;
+                turn(stack,scan*(1-forage)+clamp(pitch,-.10,.23)*forage-1.37*nod-.043*peek-1.08*close,
+                    look*open*(.68-.28*forage),side*.079*forage);
+                grow(stack,(baby?1.21:1)*(1-.071*peek-.44*close));
             }
             case "snout"->{
-                double peek=unit(1-abs(hide-.55)*4);
-                turn(stack,.057*sin(t*2.43)*max(snuffle,.21)+.097*peek*sin(t*3.1),.067*snuffle*sin(t*1.68),0);
+                stack.translate(0,0,-.23*forage);
+                turn(stack,.057*sin(t*2.43)*max(snuffle,.21)*(1-forage)+.097*peek*sin(t*3.1)
+                     -.12*nod+.077*dig,.067*snuffle*sin(t*1.68),0);
             }
-            case "ear_left","ear_right"->turn(stack,.39*unit(sin(t*.06)*5-4)-.45*hide,0,0);
+            case "ear_left","ear_right"->{
+                double ear=bone.endsWith("right")==reachRight?1:.43;
+                turn(stack,.39*unit(sin(t*.06)*5-4)*(1-forage)-.59*hide+ear*listen,0,0);
+            }
             default->{}
         }
         return true;
@@ -316,7 +361,7 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
 
     private static void shell(PoseStack stack,double hide,double walk,double speed,double t) {
         double step=speed*(1-hide);
-        stack.translate(0,-5.25*hide+(1-hide)*(.103*sin(t*.063)+.31*step*abs(sin(walk*.5))),0);
+        stack.translate(0,-1.17-4.08*hide+(1-hide)*(.103*sin(t*.063)+.31*step*abs(sin(walk*.5))),0);
         turn(stack,.019*step*cos(walk),0,.035*step*sin(walk*.5));
     }
 
@@ -342,30 +387,41 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             }
             case "neck"->{
                 if(hide>.94)return false;
-                stack.translate(0,-4.05*hide,6.4*hide);
-                grow(stack,1-.68*hide);
-                turn(stack,.041*breath+.108*pitch+.039*step*cos(walkBeat),.22*look,.016*breath);
+                // Lower the neck below the gold lip before drawing it in.
+                // Unfold in reverse order while the feet carry the shell.
+                double lower=ease(hide/.54);
+                double draw=ease((hide-.26)/.65);
+                stack.translate(0,-1.17-4.53*hide-.74*lower,8.73*draw);
+                grow(stack,1-.59*hide);
+                turn(stack,.224-.89*lower+.041*breath+.108*pitch*(1-lower)+.039*step*cos(walkBeat),
+                    .22*look*(1-hide),.016*breath);
             }
             case "head"->{
                 if(baby)grow(stack,1.16);
-                turn(stack,.49*pitch+.021*sin(.094*t),.48*look,.026*sin(.071*t));
+                double lower=ease(hide/.54);
+                turn(stack,-.079+.68*lower+.49*pitch*(1-lower)+.021*sin(.094*t),
+                     .48*look*(1-lower),.026*sin(.071*t));
             }
             case "jaw"->turn(stack,-.065*max(0,sin(.104*t)),0,0);
             case "tail"->{
                 if(hide>.85)return false;
-                stack.translate(0,-3.4*hide,-3.51*hide);
+                stack.translate(0,-1.17-3.99*hide,-3.51*hide);
                 turn(stack,0,.114*sin(t*.085)+.22*step*sin(walkBeat),0);
             }
             default->{
                 if(bone.startsWith("fore_") || bone.startsWith("rear_")) {
-                    if(hide>.96)return false;
+                    if(hide>.996)return false;
                     boolean rear=bone.startsWith("rear_");
                     boolean left=bone.endsWith("_left");
                     double cycle=walkBeat+(rear?.67*PI:0)+(left?PI:0);
                     double lift=max(0,sin(cycle))*1.14*step;
-                    stack.translate((left?-3:3)*hide,lift-3.08*hide,
+                    // Keep the claws grounded until the shell takes
+                    // the weight. The elbow folds along the plastron.
+                    double crouch=.84*(1-.72*hide);
+                    double width=1-.63*hide;
+                    stack.translate((left?-3.27:3.27)*hide,lift-7.1*(1-crouch),
                         1.93*step*cos(cycle)+(rear?-4.4:4.4)*hide);
-                    grow(stack,1-.66*hide);
+                    stack.scale((float)width,(float)crouch,(float)width);
                     turn(stack,-.11*lift,0,0);
                 }
             }

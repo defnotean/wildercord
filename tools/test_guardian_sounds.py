@@ -1,38 +1,46 @@
-"""Lock the trial's nearby vocal cues and the distinct layered prints."""
-import hashlib
-import json
+"""Regress the timing and reconstructed levels of the two plinth guardians."""
+import shutil
 import unittest
+from importlib.util import find_spec
 
-import foley
-import guardian_sounds as bank
+import guardian_sounds as sound
 
 
-class GuardianSoundsTest(unittest.TestCase):
-    def test_layers_and_master_files(self):
-        bank.check()
+@unittest.skipUnless(find_spec("numpy"), "Guardian level tests use NumPy")
+class GuardianLevelsTest(unittest.TestCase):
+    def test_attack_cannot_hide_in_the_middle_of_an_otherwise_loud_clip(self):
+        import numpy as np
+        valid = np.full(128 * 310, 10**(-19 / 20))
+        valid[:128 * 18] = 0
+        level, peak, first = sound.measure("hollow_bell_knock_1", valid)
+        self.assertAlmostEqual(level, -19)
+        self.assertAlmostEqual(peak, -19)
+        self.assertLessEqual(first, 18)
+        valid[:128 * 91] = 0
+        for name in ("hollow_bell_toll_1", "kiln_widow_sherd_2", "kiln_widow_claw_1"):
+            with self.assertRaisesRegex(ValueError, "late attack"):
+                sound.measure(name, valid)
+        # The furnace's gradual intake is part of the warning.
+        sound.measure("kiln_widow_draw_1", valid)
 
-    def test_spatial_and_local(self):
-        events, kit = {}, {}
-        bank.add_sounds(events, kit)
-        self.assertEqual(set(events), {name + "_" + action
-            for name in ("kharvok", "nyxara", "vaelkhor")
-            for action in ("breath", "hurt", "rise", "death")})
-        all_events = json.loads((foley.SOUNDS.parent / "sounds.json").read_text(encoding="utf8"))
-        words = json.loads((foley.SOUNDS.parent / "lang/en_us.json").read_text(encoding="utf8"))
-        unique = set()
-        for key, event in events.items():
-            self.assertEqual(all_events[key], event)
-            self.assertEqual(kit[key], {"part": "monster"})
-            self.assertEqual(words[event["subtitle"]], bank.captions()[event["subtitle"]])
-            if key.endswith("_breath"):
-                self.assertGreaterEqual(len(event["sounds"]), 2)
-            for entry in event["sounds"]:
-                self.assertLess(entry["volume"], .5 if key.endswith("_breath") else 1.)
-                self.assertLessEqual(entry["attenuation_distance"], 24)
-                self.assertGreaterEqual(entry["attenuation_distance"], 12)
-                raw = (foley.SOUNDS / (entry["name"].removeprefix("wildercord:") + ".ogg")).read_bytes()
-                self.assertEqual(raw[:4], b"OggS")
-                unique.add(hashlib.sha256(raw).digest())
-        self.assertEqual(len(unique), 16)
-        with self.assertRaises(ValueError):
-            bank.add_sounds(events, kit)
+    def test_blocks_short_silent_overheated_and_corrupt_takes(self):
+        import numpy as np
+        valid = np.full(128 * 310, .085)
+        for bad in (valid[:4000], valid * 0, valid * 3, valid * .1):
+            with self.assertRaises(ValueError):
+                sound.measure("hollow_bell_chain_1", bad)
+        for peak in (.97, -.97, float("nan")):
+            corrupt = valid.copy()
+            corrupt[181] = peak
+            with self.assertRaises(ValueError):
+                sound.measure("kiln_widow_slag_2", corrupt)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "Encoded takes require FFmpeg")
+    def test_encoded_alternates(self):
+        groups = sound.check_levels()
+        self.assertEqual(len(groups), 12)
+        self.assertEqual(sum(map(len, groups.values())), 36)
+
+
+if __name__ == "__main__":
+    unittest.main()

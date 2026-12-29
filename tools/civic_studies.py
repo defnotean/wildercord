@@ -6,6 +6,13 @@ together if moving it. Supply --review with a JSON object containing a head
 and a notes object keyed by the study IDs, for observations on that build.
 An optional angles object selects the closest camera per study, e.g.
 {"head":"0123abcd","notes":{},"angles":{"guild_receptionist":"Reverse"}}.
+If a matching city-crossings folder exists, add the same portrait subjects
+at street distance and four instants during the walk. The older city-steps
+suite uses different people and cannot supply these pairs.
+
+Optional --portrait-run and --crossing-run point to the corresponding
+artifacts/review/vps/<launchId> folders. These add verified display names,
+rain continuity and travel from those client logs when available.
 """
 
 import argparse
@@ -238,7 +245,30 @@ def select_angle(study, cameras, angles):
     return picked
 
 
-def collect(source, output, before, head, folders, notes, angles=None):
+def crossing(captures, walking, output, key, head):
+    if walking is None:
+        return {}
+    # Show the approach at street distance. Each stride sample offers a
+    # close comparison as well as the complete frame in the four-image strip.
+    stem = f'stride_{key}_'
+    frames = [stem+'far', *(stem+str(n) for n in range(4))]
+    present = [(walking / f'build_city_{name}.png').is_file() for name in frames]
+    if not any(present):
+        return {}
+    if not all(present):
+        missing = [name for name, found in zip(frames, present) if not found]
+        raise ValueError(f'Incomplete crossing for {key} on {head}. Missing {missing}')
+    views = {}
+    for n, name in enumerate(frames):
+        wide = n == 0
+        label = 'From the street' if wide else f'Frame {n}'
+        views[label] = dict(before=native(captures, key, output, wide),
+                            after=native(walking, name, output, wide),
+                            prev=f'Portrait • {head}', walk=True, actor=key)
+    return views
+
+
+def collect(source, output, before, head, folders, notes, angles=None, walking=None):
     angles = angles or {}
     previous, current = folders
     studies = []
@@ -291,14 +321,160 @@ def collect(source, output, before, head, folders, notes, angles=None):
                                                 label=f'At rest • {before}')
             cuts['Reference outfit'] = views
         angle = select_angle(study, next(iter(cuts.values())), angles)
+        motion = crossing(current, walking, output, key, head)
+        if motion:
+            cuts['On foot'] = motion
+        if walking and index < 16:
+            for n in range(4):
+                if n != study.first:
+                    walk = crossing(current, walking, output, f'{key}_cut_{n}', head)
+                    if walk:
+                        cuts[f'Neighbour • cut {n} on foot'] = walk
         studies.append(dict(key=key, title=study.title, focus=study.focus,
                             note=notes.get(key), first=study.first, angle=angle,
                             art=artwork(source, output, index, study), cuts=cuts))
     extras = {title: relative(current / f'build_city_{key}.png', output)
-              for title, key in (('Full street', 'line'), ('Waterfront', 'stall'),
+              for title, key in (('Street sample', 'line'), ('Waterfront', 'stall'),
                                  ('Return view', 'return'))
               if has(current, key)}
-    return dict(before=before, head=head, studies=studies, extras=extras)
+    walks = sum('On foot' in study['cuts'] for study in studies)
+    neighbours = sum(k.endswith(' on foot') for study in studies for k in study['cuts'])
+    return dict(before=before, head=head, studies=studies, extras=extras,
+                walks=walks, neighbours=neighbours)
+
+def record(folder, head, suite):
+    """Read a passed local client receipt without copying the game log."""
+    raw = json.loads((folder/'result.json').read_text(encoding='utf-8-sig'))
+    if (raw.get('suite') != suite or raw.get('status') != 'passed'
+            or not raw.get('head', '').startswith(head)
+            or not re.fullmatch('[a-f0-9]{40}', raw['head'])
+            or raw.get('launchId') != folder.name):
+        raise ValueError(f'Need a passed {suite} receipt for {head} in {folder}')
+    log = (folder/'native.log').read_text(encoding='utf-8-sig').splitlines()
+    return dict(suite=suite, head=raw['head'], id=folder.name), log
+
+
+def harbour(log):
+    # Five identity reads per seller. Rain reaches the three neighbours
+    # while the first one takes shelter under the roof.
+    groups = {}
+    for line in log:
+        match = re.search(r'\bQUAY (.+) ([0-9a-f-]{36}) wet=(true|false) rig=(\w+) style=(\d+)$', line)
+        if match:
+            name, actor, wet, rig, style = match.groups()
+            groups.setdefault(actor, []).append((name, wet == 'true', rig, int(style)))
+    if not groups:
+        return {}
+    people = {}
+    for entries in groups.values():
+        name, _, _, style = entries[0]
+        cut = style & 3
+        key = f'fishmonger_cut_{cut}' if cut else 'fishmonger'
+        coat = f'city_fishmonger_{cut}' if cut else 'city_fishmonger'
+        expected = [(name, rain, coat if cut or not rain else coat+'_rain', style)
+                    for rain in (False, True, bool(cut), True, False)]
+        if entries != expected or key in people:
+            raise ValueError(f'Inconsistent quay records for {key}')
+        people[key] = dict(name=name, style=style, weather=True)
+    if len(people) != 4:
+        raise ValueError('The quay sequence needs all four sellers')
+    people['quay_rain'] = dict(people['fishmonger'])
+    return people
+
+
+# Java record output from CityDressCrossingsTest. Keep the stable wardrobe
+# details. A disposable test UUID only has meaning inside its own run.
+WALKER = (r'Walker\[look=Sitter\[job=[^,]+, x=-?\d+, z=-?\d+, tone=\d+, style=(\d+)\], '
+          r'uuid=([0-9a-f-]{36}), network=-?\d+, name=(.+?)\]')
+READING = r'Reading\[x=[^,]+, z=([^,]+), speed=([^,]+), phase=([^\]]+)\]'
+
+
+def crossing_log(log, expected):
+    starts = {}
+    names = {}
+    samples = {}
+    for line in log:
+        final = re.search(r'\bCITY CROSSING (\w+) '+WALKER+' '+READING+' -> '+READING+r' moving=(\d+)$', line)
+        frame = re.search(r'\bCITY STEP build_city_stride_(\w+)_([0-3]) '+WALKER+' '+READING+'$', line)
+        if final:
+            key, style, uid, name, start, _, first, end, _, last, count = final.groups()
+            if key in starts or int(count) < 15 or float(last)-float(first) <= 18:
+                raise ValueError(f'Incomplete or duplicated crossing for {key}')
+            starts[key] = (float(start), float(end), float(first), float(last))
+        elif frame:
+            key, number, style, uid, name, z, speed, phase = frame.groups()
+            samples.setdefault(key, []).append((int(number), float(z), float(speed), float(phase)))
+        else:
+            continue
+        actor = (uid, name, int(style))
+        if names.setdefault(key, actor) != actor:
+            raise ValueError(f'Identity changed in the crossing for {key}')
+    if not expected or set(starts) != expected or set(samples) != expected:
+        raise ValueError('The crossing log does not match the selected photographs')
+    if 'quay_rain' in starts and names.get('fishmonger') != names['quay_rain']:
+        raise ValueError('The rain walk used a different dockhand')
+    people = {}
+    for key, (start, end, first, last) in starts.items():
+        sign = -1 if key == 'quay_rain' else 1
+        _, name, style = names[key]
+        clips = samples[key]
+        z = [sign*(pos-start) for _, pos, _, _ in clips]
+        phases = [first, *(phase for _, _, _, phase in clips), last]
+        distance = sign*(end-start)
+        if ([n for n, *_ in clips] != [0, 1, 2, 3] or not all(speed > .19 for _, _, speed, _ in clips)
+                or not 0 < z[0] < z[1] < z[2] < z[3] < distance
+                or not all(a < b for a, b in zip(phases, phases[1:]))):
+            raise ValueError(f'Check the four stride samples for {key}')
+        people[key] = dict(name=name, style=style, stride=[round(step, 2) for step in z],
+                           distance=round(distance, 2))
+    return people
+
+
+def roster(log):
+    people = harbour(log)
+    found = {}
+    for line in log:
+        match = re.search(r'\bCITY SITTER (\w+) style=(\d+) name=(.+)$', line)
+        if not match:
+            continue
+        key, style, name = match.groups()
+        if key in found or name != people.get(key, {}).get('name', name):
+            raise ValueError(f'Check portrait identity for {key}')
+        found[key] = int(style) & 3
+        if key in people and people[key]['style'] != int(style):
+            raise ValueError(f'The quay outfit changed after reload for {key}')
+        people.setdefault(key, {}).update(name=name, style=int(style), saved=True)
+    if found:
+        expected = {s.key: s.first for s in STUDIES if s.key != 'quay_rain'}
+        expected.update({f'{s.key}_cut_{i}': i for s in STUDIES[:16]
+                         for i in range(4) if i != s.first})
+        if found != expected:
+            raise ValueError('The saved portrait roster does not match the illustrated outfits')
+        if 'quay_rain' in people:
+            people['quay_rain']['saved'] = True
+    return people
+
+
+def attach(data, portrait=None, walking=None):
+    people = {}
+    runs = []
+    if portrait:
+        run, log = record(portrait, data['head'], 'city-portraits')
+        people.update(roster(log))
+        runs.append(run)
+    if walking:
+        run, log = record(walking, data['head'], 'city-crossings')
+        runs.append(run)
+        expected = {views['From the street']['actor'] for study in data['studies']
+                    for views in study['cuts'].values() if 'From the street' in views}
+        for key, walker in crossing_log(log, expected).items():
+            sitter = people.setdefault(key, {})
+            if sitter and (walker['name'] != sitter['name'] or walker['style'] != sitter['style']):
+                raise ValueError(f'The portrait and walking trials disagree for {key}')
+            sitter.update(walker)
+    if len({r['head'] for r in runs}) > 1:
+        raise ValueError('The two receipts refer to different builds')
+    data.update(people=people, runs=runs)
 
 
 TEMPLATE = r'''<!doctype html>
@@ -360,6 +536,15 @@ border-top:1px solid var(--line);padding:16px 0}
 .wide .reference{display:none}
 .wide .stage{aspect-ratio:16/9}
 .wide.pair{grid-template-columns:1fr}
+#sitter{margin:-4px 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 15px}
+#sitter b{font-size:1.04rem;font-weight:550}
+#sitter span{font-size:.9rem;color:var(--soft)}
+#receipts{overflow-wrap:anywhere;color:var(--soft);font-size:.8rem;margin:24px 0}
+#receipts p{margin:.3em 0}
+#frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#frames .stage{aspect-ratio:16/9}
+#frames [aria-current=true] .stage{outline:2px solid var(--gold);outline-offset:1px}
+#frames [aria-current=false] b{color:var(--soft)}
 nav{margin-top:30px;padding:12px 0;border-top:1px solid var(--line)}
 #directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
 #directory a{color:var(--soft);padding:.45rem 0}
@@ -367,6 +552,7 @@ nav{margin-top:30px;padding:12px 0;border-top:1px solid var(--line)}
 #directory span{font:13px Consolas,monospace;color:#94aaa6;margin-right:8px}
 .foot{color:var(--soft);font-size:.87rem;max-width:105ch}
 @media(max-width:850px){
+ #frames{grid-template-columns:repeat(2,minmax(0,1fr))}
  main{padding:15px}.row{margin-top:15px}.modes{gap:7px}
  .views:not(.wide):not(.pair){grid-template-columns:repeat(2,minmax(0,1fr))}
  .views:not(.wide):not(.pair) .prior{order:3;grid-column:1/3;width:50%;margin:auto}
@@ -401,7 +587,12 @@ nav{margin-top:30px;padding:12px 0;border-top:1px solid var(--line)}
 <input type="range" id="guideY" min="1" max="99" value="50" aria-label="Guide position from the top of the view" hidden>
 </div>
 </div>
+<div id="sitter" aria-live="polite" hidden></div>
 <section id="plates" class="views" aria-label="Side by side"></section>
+<section id="sequence" hidden aria-labelledby="strideHeading">
+<h2 id="strideHeading">Four frames from one camera</h2>
+<div id="frames"></div>
+</section>
 <div class="details">
 <div><div class="label" id="subject">In the drawing</div><p id="focus"></p></div>
 <div><div class="label" id="reviewLabel">Comparison</div><p id="observation"></p></div>
@@ -410,8 +601,10 @@ nav{margin-top:30px;padding:12px 0;border-top:1px solid var(--line)}
 sampling the street backdrop. The zoom and guide stay aligned across the portraits. The guide compares
 positions in the frame and includes any hats or raised weapons. Group views show the full camera frame.
 A still can show a grip or pose but cannot establish motion quality.</p>
+<p id="coverage" class="foot"></p>
 <nav aria-label="All studies"><h2>Wardrobe index</h2><div id="directory"></div></nav>
 <div id="extras" class="row"></div>
+<div id="receipts" hidden></div>
 </main>
 <script>
 const data=__EVIDENCE__;
@@ -450,6 +643,23 @@ function show() {
   const study=list[row],views=study.cuts[cut],pair=views[mode];
   const weather=study.key==="quay_rain",group=cut==="All four";
   const extra=cut.startsWith("Neighbour");
+  const neighbour=/cut ([0-3])/.exec(cut);
+  const key=neighbour?study.key+"_cut_"+neighbour[1]:study.key;
+  const actor=group?null:data.people?.[key];
+  const sitter=by("sitter");
+  sitter.hidden=!actor;
+  sitter.replaceChildren();
+  if(actor){
+    sitter.append(item("b",actor.name));
+    if(actor.saved)sitter.append(item("span","Checked after reload"));
+    if(actor.weather){
+      const detail=extra?"Same outfit throughout the rain":"Dry cap, rain hat and shelter checked on one dockhand";
+      sitter.append(item("span",detail));
+    }
+    if(pair.walk&&actor.stride){
+      sitter.append(item("span",actor.distance.toFixed(2)+" blocks travelled along the street"));
+    }
+  }
   const stage=by("plates");
   by("views").replaceChildren(...Object.keys(views).map(key=>{
     const b=item("button",key);b.setAttribute("aria-pressed",String(key===mode));
@@ -464,6 +674,26 @@ function show() {
     picture(study.art,"Original drawing",study.title+" • reference","reference"),
     picture(pair.before,pair.prev,study.title+" • "+pair.prev,"prior"),
     picture(pair.after,mode+" • "+data.head,study.title+" • "+mode,"current"));
+  by("sequence").hidden=!pair.walk;
+  const frames=Object.entries(views).filter(([,p])=>p.walk&&!p.after.wide);
+  by("frames").replaceChildren(...frames.map(([label,p],i)=>{
+    const caption=actor?.stride?label+" • "+actor.stride[i].toFixed(2)+" blocks":label;
+    const fig=picture({...p.after,wide:true},caption,study.title+" • "+caption+" in full","current");
+    fig.setAttribute("aria-current",String(label===mode));
+    return fig;
+  }));
+  if(pair.walk){
+    by("compareLabel").textContent="Portrait";
+    by("subject").textContent=pair.after.wide?"From the street":"On foot";
+    by("focus").textContent=pair.after.wide?
+      "The portrait and the start of the crossing are shown at their original camera distances. Look for the hat, coat and carried goods.":
+      extra?"This neighbour has the same identity and wardrobe choices as the matching portrait. Watch the hem and feet across all four frames.":study.focus;
+    by("reviewLabel").textContent="Reading the walk";
+    by("observation").textContent="The same name and wardrobe seed appear in both scenes. The walker uses in-game navigation. The four full frames preserve the original scale and show how far the resident advances."
+      +(weather?" The dockhand returns in rain, keeping the same identity as on the dry pass.":"")
+      +(actor?.stride?" Distances are measured along the lane from the starting position.":"");
+    return;
+  }
   by("compareLabel").textContent=weather?"Dry view":"Before";
   by("subject").textContent=group?"Street view":extra?"Family resemblance":"In the drawing";
   by("focus").textContent=group?"Each group contains four outfits for one trade, seen from the same street camera.":
@@ -500,6 +730,9 @@ function locate(){
 }
 function navigate(index) {location.hash=list[(index+list.length)%list.length].key}
 by("revs").textContent="Java 26.3   /   "+data.before+" → "+data.head;
+by("coverage").textContent=data.walks?
+  "On foot is available for "+data.walks+" of "+list.length+" illustrated looks and "+data.neighbours+" of 48 neighbours.":
+  "There are no matching street crossings in this comparison.";
 list.forEach((s,i)=>{
   by("jump").add(new Option(pad(i)+"  "+s.title,s.key));
   const a=item("a");a.href="#"+s.key;
@@ -508,6 +741,11 @@ list.forEach((s,i)=>{
 });
 for (const [label,href] of Object.entries(data.extras)) {
   const a=item("a",label+" ↗");a.href=href;by("extras").append(a);
+}
+if(data.runs?.length){
+  const node=by("receipts");node.hidden=false;
+  node.append(item("p","Client records for "+data.runs[0].head));
+  for(const run of data.runs)node.append(item("p",run.suite+" • "+run.id));
 }
 window.addEventListener("hashchange",locate);
 by("jump").onchange=()=>{location.hash=by("jump").value};
@@ -543,6 +781,9 @@ def main():
     parser.add_argument('--visual-root', type=Path, default=ROOT)
     parser.add_argument('--previous-captures', type=Path)
     parser.add_argument('--captures', type=Path)
+    parser.add_argument('--crossings', type=Path, help='city-crossings folder for --head')
+    parser.add_argument('--portrait-run', type=Path, help='passed city-portraits receipt folder')
+    parser.add_argument('--crossing-run', type=Path, help='passed city-crossings receipt folder')
     parser.add_argument('--review', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -552,9 +793,15 @@ def main():
                args.captures or source/args.head/'city-portraits')
     angles = {}
     notes = read_review(args.review, args.head, angles)
-    data = collect(source, output, args.before, args.head, folders, notes, angles)
+    walking = args.crossings or source/args.head/'city-crossings'
+    if args.crossings and not walking.is_dir():
+        parser.error(f'Missing city-crossings folder {walking}')
+    data = collect(source, output, args.before, args.head, folders, notes, angles,
+                   walking if walking.is_dir() else None)
+    attach(data, args.portrait_run, args.crossing_run)
     write(output, data)
-    print(f"{output} - {len(data['studies'])} studies, {len(notes)} written notes")
+    print(f"{output} - {len(data['studies'])} studies, {len(notes)} notes, "
+          f"{data['walks']} illustrated crossings and {data['neighbours']} neighbours")
 
 
 if __name__ == '__main__':

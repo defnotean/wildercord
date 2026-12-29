@@ -4,7 +4,7 @@ of the school rig. Thread, dye and metal follow their house palette.
 from math import cos, sin, pi
 from carving import ring as R, cut, bands, bevel, strip
 from rig_art import SIDES
-from sect_anatomy import SHOULDER, HIP
+from sect_anatomy import SHOULDER, HIP, swatch
 from sect_art import C, F, M
 from sect_youth_courtyard import charts, crown, lock, gloss
 
@@ -158,6 +158,14 @@ def paper_hem(p):
         sail(a,ASH,9.299,17.476,2.749,1.696,s*4.183,2.874,top=s*1.726,z1=2.084,
              fall=.067*s,thick=.625)
         strip(p.trim,'solewrap',(s*2.177,24.432,1.659),(s*.271,18.136,2.187),.297,.346)
+    # Smaller embroidery on the overlap, nearly hidden by the roll.
+    sail(p.trim,F,21.093,23.863,1.812,1.494,-2.219,-2.226,top=-2.427,z1=-1.876,
+         thick=.247,fall=.113,face='field_bird')
+    strip(p.trim,'laces',(1.088,19.852,-2.462),(-1.622,24.638,-2.241),.184,.221)
+    strip(p.trim,KNOT,(.871,19.291,-2.493),(-1.948,24.556,-2.327),.197,.191)
+    for s,_ in SIDES:
+        bevel(p.arms[s],F,SHOULDER*s,21.498,-.069,2.946,.866,3.193,.197,rz=-s*7)
+        bevel(p.arms[s],KNOT,SHOULDER*s,21.102,-.074,2.978,.184,3.204,.205,rz=-s*7)
     # The woven bird sits proud of the central pleats.
     sail(a,F,8.762,17.739,5.143,4.017,-.679,-3.886,top=-.094,z1=-2.921,thick=.398)
     sail(a,F,9.225,15.074,4.713,4.088,-.629,-4.026,top=-.203,z1=-3.416,
@@ -206,6 +214,9 @@ def copper(p):
               [(x-1.641,32.686,-1.769),(x-.621,33.884-.147*j,-1.654),
                (x+.561,34.018-.124*j,-1.476),(x+.928,34.362-.14*j,-1.31)],
               (1.77,1.188,.777,.364),(1.681,1.352,1.078,.826))
+    # Seat one lock behind each ear. A repeated lock at the same
+    # coordinates hides the hair on the far side and fights for depth.
+    for s,_ in SIDES:
         lock(a,3,(s*2.304,33.046,1.334,1.936,2.377),
              (s*3.274,31.771,1.918,1.847,2.479),
              (s*3.493,30.162,2.347,1.629,1.831),
@@ -213,7 +224,7 @@ def copper(p):
     b=p.head.joint('braid_east',3.3,27.782,-.318)
     def knot(q):
         u=q/7
-        return 3.014+5.872*u-.376*sin(pi*2*u),27.787-9.339*u,-.349-2.068*sin(min(u*2.736,1)*pi/2)
+        return 3.014+5.872*u-.376*sin(pi*2*u),27.787-7.963*u,-.349-2.068*sin(min(u*2.736,1)*pi/2)
     for i in range(7):
         x,y,z=knot(i)
         u,v,w=knot(i+1)
@@ -234,17 +245,17 @@ def copper(p):
                  (mx-.286*d,y-.867,mz+1.072*l,1.537*r,1.528*r),
                  (u+.466*d,v-.111,w+.689*l,1.231*r,1.294*r),
                  (u+.629*d,v-.463,w+.428*l,.764*r,.936*r))
-    bevel(b,KNOT,8.921,18.326,-2.441,1.97,.81,2.143,.443,rz=22)
-    bevel(b,C,8.951,18.239,-2.51,2.041,.368,2.266,.396,rz=23)
+    bevel(b,KNOT,8.921,19.688,-2.441,1.97,.81,2.143,.443,rz=22)
+    bevel(b,C,8.951,19.601,-2.51,2.041,.368,2.266,.396,rz=23)
     for s,_ in SIDES:
-        gloss(b,C,[(8.82,18.382,-2.882),(8.771+s*1.368,18.639,-3.123),
-                 (8.76+s*1.418,18.974,-3.092)],(.289,.562,.289))
+        gloss(b,C,[(8.82,19.744,-2.882),(8.771+s*1.368,20.001,-3.123),
+                 (8.76+s*1.418,20.336,-3.092)],(.289,.562,.289))
     for j in range(3):
         x=8.716+j*.699
         z=-2.411+.401*(j%2)
-        lock(b,j+1,(8.943,18.041,-2.411,1.148,1.311),
-             (x,17.357,z,1.116,1.269),(x+.34,16.111,z-.216,1.147,1.344),
-             (x+.197,14.941+.311*(2-j),z-.451,.658,.934))
+        lock(b,j+1,(8.943,19.403,-2.411,1.148,1.311),
+             (x,18.719,z,1.116,1.269),(x+.34,17.473,z-.216,1.147,1.344),
+             (x+.197,16.303+.311*(2-j),z-.451,.658,.934))
     p.motion.append(('braid_east',(2.73,-2.61,3.134),.14))
 
 
@@ -315,7 +326,7 @@ def mane(p):
          (5.193,34.379,2.429,4.827,4.226),
          (5.607,32.499,2.716,6.349,5.116),
          (6.66,30.692,2.966,5.345,5.139),
-         (7.241,28.669,3.321,3.567,3.623),
+         (6.971,28.669,3.321,3.567,3.623),
          (7.076,27.883,3.617,1.822,2.813))
     for j in range(9):
         # Bend round the crown on an elliptic path. The turn-up and
@@ -340,7 +351,7 @@ def mane(p):
     # Fine corkscrews escape the mass on its far side and below.
     for j in range(4):
         z=2.012+j*.929
-        x=8.038+.301*j
+        x=7.01+.283*j
         y=33.783-.443*j
         lock(top,1 if j%2 else 2,(x-1.573,y,z,1.343,1.526),
              (x-.392,y-.541,z-.329,1.172,1.441),
@@ -386,7 +397,7 @@ def sprint(p):
              fall=s*.143,thick=.391)
         sail(p.skirt,LINEN,6.023,17.477,1.373,1.044,s*2.277,2.773,top=s*1.376,z1=2.164,
              fall=s*.268)
-        sail(p.skirt,C,5.731,17.496,1.713,.937,s*5.067,-2.433,
+        sail(p.skirt,C,5.731,17.496,1.713,.937,s*5.251,-2.433,
              top=s*2.332,z1=-2.277,thick=.216,fall=.343*s)
     a=p.skirt
     sail(a,C,9.713,14.452,3.763,3.519,-.617,-3.646,top=-.665,z1=-3.274,
@@ -404,9 +415,16 @@ def vow(p):
     # elevated neck. The cloth crosses behind the right shoulder.
     bands(a,'skin',R(24.536,7.826,4.591,1.047),
           R(25.614,6.426,4.071,.857,.131,-.137),
-          R(26.365,4.389,3.241,.763,.107,-.191),
+          R(26.667,4.513,3.244,.764,.091,-.134),
           R(27.264,2.751,2.801,.581,.023,-.09),north='cheek')
-    strip(a,'skin',(2.949,25.153,-1.677),(.119,24.772,-2.351),.339,.332)
+    # The clavicle and the short plane under the rib curve are visible
+    # either side of the beads. Shape the torso in profile as well.
+    swatch(p,'rib_shadow','skin',['2222222222','2222222222','1111222222'])
+    strip(a,'skin',(3.119,25.214,-1.596),(.119,24.773,-2.357),.363,.358)
+    cut(a,'skin',R(21.998,2.12,.718,.113,1.737,-2.212,-.061),
+        R(22.278,2.683,1.021,.166,1.73,-2.091,-.051),north='rib_shadow')
+    cut(a,'skin',R(22.484,1.29,.784,.137,3.041,-1.546,-.211),
+        R(24.129,1.239,.911,.171,3.327,-1.341,.093),north='cheek')
     cut(a,'skin',R(20.987,1.442,.916,.199,2.211,-1.469),
         R(23.377,1.998,1.082,.233,2.448,-1.512,-.106),north='cheek')
     strip(a,LINEN,(-2.372,24.897,-2.304),(-1.957,26.351,-.741),2.223,1.264)
@@ -450,10 +468,18 @@ def vow(p):
                       (x+(j+.5)*1.071,5.831,-2.42+shift*.561)],
                       (.051,.117,.092),(.189,.207,.168))
     a=p.skirt
-    sail(a,LINEN,9.024,10.791,6.062,5.671,3.133,-3.438,top=3.019,z1=-3.341,
-         fall=.091,thick=.32,face='meander_'+LINEN)
-    sail(a,'laces',8.874,17.672,1.961,1.514,5.177,-2.794,top=2.001,z1=-2.121,
+    sail(a,LINEN,8.841,10.521,7.262,6.739,4.179,-3.453,top=3.724,z1=-3.319,
+         fall=-.074,thick=.241,face='meander_'+LINEN)
+    sail(a,LINEN,10.471,17.476,6.654,4.031,3.724,-3.319,top=2.019,z1=-2.661,
+         thick=.223,face='serge')
+    sail(a,'laces',8.874,17.672,1.961,1.514,6.678,-2.823,top=2.001,z1=-2.121,
          fall=.176,thick=.584)
+    # A stepped return over the thigh, tucked behind the crossed ends.
+    sail(a,LINEN,6.716,16.791,2.017,.981,7.977,-1.806,top=3.878,z1=-2.327,
+         thick=1.157,fall=-.131)
+    strip(a,'laces',(7.957,8.916,-3.33),(3.127,16.682,-2.666),.637,.544)
+    sail(a,LINEN,5.923,7.854,1.493,2.214,7.437,-1.121,top=7.791,z1=-1.389,
+         thick=1.428,fall=.531)
     for side,_ in SIDES:
         sail(a,LINEN,8.041+.721*side,17.712,4.181,3.383,side*3.279,2.641,
              top=side*1.641,z1=2.195,thick=.464,fall=side*.316)

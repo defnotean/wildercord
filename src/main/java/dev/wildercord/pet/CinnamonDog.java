@@ -74,7 +74,8 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 	private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MOOD = net.minecraft.network.syncher.SynchedEntityData.defineId(CinnamonDog.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 	/** Recovery has its own walking pose; it must never reuse the sleeping/sitting pose. */
 	public static final int SLEEPING = 1, PLAYING = 2, GREETING = 4, RINGING = 8, TONGUE = 16, BOW = 32, EXHAUSTED = 64, LICKING = 128,
-		GRAND_BOW = 256, HARNESS = 512, FLYING = 1024, HIT_PAUSED = 2048;
+		GRAND_BOW = 256, HARNESS = 512, FLYING = 1024, HIT_PAUSED = 2048,
+		TOY_WAIT = 4096, QUIET_WAIT = 8192;
 	/** A lick: her tongue keeps coming out for most of it, longer and longer, then is slurped back in all at once. */
 	public static final int LICK_TICKS = 70, LICK_GROW = 56;
 	public static final double GROWTH_STEP = 0.5, MAX_GROWTH_SCALE = 3.0;
@@ -98,6 +99,7 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 	/** How long a jingle lasts, and when in it each of its three little dings sounds. */
 	private static final int RING_TICKS = 12;
 	private int settled, playTicks, greeting, ringTicks, tongueTicks, lickTicks, partyLickCooldown;
+	private final CinnamonWelcome welcome = new CinnamonWelcome();
 	/** Client side: how far into the lick she is, counted from when it showed up. */
 	public int lickAge;
 	private int castCooldown = 40, healCooldown, castWindup, spellIndex;
@@ -157,7 +159,9 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 		super.tick();
 		if (!level().isClientSide() && CinnamonCompanion.active(this)) {
 			if (partyLickCooldown > 0) partyLickCooldown--;
-			if (isOrderedToSit() && playTicks == 0 && greeting == 0) settled++; else settled = 0;
+			if (isOrderedToSit() && isInSittingPose() && playTicks == 0 && greeting == 0 && !isHitPaused()) {
+				settled = Math.min(200, settled + 1);
+			} else settled = 0;
 			if (playTicks > 0) playTicks--;
 			if (greeting > 0) greeting--;
 			ring();
@@ -177,7 +181,10 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 				flying = false;
 				if (isNoGravity()) setNoGravity(false);
 			}
-			int moodFlags = (!isExhausted() && settled >= 200 ? SLEEPING : 0) | (playTicks > 0 ? PLAYING : 0) | (greeting > 0 ? GREETING : 0)
+			int invitation = welcome.tick(this, settled >= 200);
+			if (invitation != 0) settled = 0;
+			if (invitation == GREETING) greeting = 24;
+			int moodFlags = invitation | (!isExhausted() && settled >= 200 ? SLEEPING : 0) | (playTicks > 0 ? PLAYING : 0) | (greeting > 0 ? GREETING : 0)
 				| (ringTicks > 0 ? RINGING : 0) | (tongueTicks > 0 ? TONGUE : 0) | (bow ? BOW : 0) | (isExhausted() ? EXHAUSTED : 0)
 				| (lickTicks > 0 ? LICKING : 0) | (grandBow ? GRAND_BOW : 0) | (harness ? HARNESS : 0)
 				| ((flying || (!onGround() && (isNoGravity() || isVehicle()))) ? FLYING : 0) | (isHitPaused() ? HIT_PAUSED : 0);
@@ -244,7 +251,10 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 	private void changed() { stateRevision++; CinnamonCompanion.changed(this); }
 
 	@Override public void setOrderedToSit(boolean sitting) {
-		if (savedSitting != sitting) stateRevision++;
+		if (savedSitting != sitting) {
+			stateRevision++;
+			welcome.forget();
+		}
 		savedSitting = sitting;
 		super.setOrderedToSit(sitting && !isExhausted());
 	}
@@ -861,6 +871,7 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 			ItemStack held = player.getItemInHand(hand);
 			if (held.is(ItemTags.WOLF_FOOD) && player instanceof ServerPlayer owner) return feed(owner, hand, held);
 			if (held.is(CinnamonContent.TOY)) {
+				welcome.play(this, player, true);
 				playTicks = 50; settled = 0;
 				level().broadcastEntityEvent(this, (byte) 7);
 				player.sendOverlayMessage(Component.translatable("message.wildercord.cinnamon.toy"));
@@ -922,6 +933,7 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 					openCustomInventoryScreen(player);
 					return InteractionResult.SUCCESS;
 				}
+				welcome.play(this, player, false);
 				playTicks = 25; settled = 0;
 				level().broadcastEntityEvent(this, (byte) 7);
 				if (lickTicks == 0 && !isExhausted()) {

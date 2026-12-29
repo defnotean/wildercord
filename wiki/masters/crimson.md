@@ -8,9 +8,26 @@ nav_order: 4
 
 ## What it is
 
-The Crimson Master bleeds to fight. Its signature move costs it some of its own health, and it heals only when its blows land. Its strikes are slow and deliberate. Each one winds up for about 0.6 to 0.7 seconds, and it stays open for 0.7 to 0.8 seconds after a chain. It has 26 named [techniques]({{ '/masters/techniques/' | relative_url }}) and raises its guard after every third attack.
+Crimson runs two quick hooks across your path. If you chase the first hand, the second can catch your back. Let both hands go by before you close.
 
-At the start of the trial it tells you its lesson: it bleeds to strike four times and heals only when it lands. Jump low, duck high, sidestep, then get clear.
+A rush in the last phase can draw Three Claws. Keep room for a jump over the last turn. Dodging each beat of Blood Frenzy also denies the healing it earns on a damaging strike.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Red Shears | 0.50, 0.85, 1.25 | 0.60 | Step away from both crossings, then duck the closing edge. |
+| Heartseeker | 0.55, 1.00 | 0.50 | Leave the first claw. Dodge again after the second lunge commits. |
+| Scarlet Vise | 0.60, 1.05 | 0.55 | The thrust follows the crossing cut. Sidestep the point. |
+| Three Claws | 0.50, 0.85, 1.25 | 0.55 | Two passing cuts, then a low turn. Jump the finish. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Three Claws**. On the Master's right, expect **Red Shears**. **Scarlet Vise** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces]({{ '/masters/' | relative_url }}#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -20,31 +37,28 @@ To train for it, look for a **Forge Dojo** in the badlands. Its Crimson vault is
 
 ## Blood Frenzy
 
-The banner reads "Jump, duck, sidestep, then get clear!" First, the Master pays 3% of its own health. It never starts the frenzy at 6% health or lower, and the cost can never kill it.
+The Master spends 3% of maximum health to start the frenzy and can only begin above 6% health. Watch the shoulders and read each fresh draw. The Master sets the direction of the next stroke as the previous stroke ends.
 
-Then come four beats. Each one deals 15 damage, and a banner names its answer as it locks.
+| Release from the first draw | What to watch | How to answer |
+|---|---|---|
+| 0.65 s | Low edge | Jump |
+| 1.25 s | High return | Crouch |
+| 1.85 s | Point | Sidestep |
+| 2.45 s | Full turn | Get beyond the tip |
 
-| Beat | Lands at | Shape | Answer |
-|---|---|---|---|
-| 1 | 0.65 s | Low arc, 4 blocks | Jump |
-| 2 | 1.25 s | High arc, 4.5 blocks | Crouch |
-| 3 | 1.85 s | Lane 1.6 blocks wide, 5 blocks long | Sidestep |
-| 4 | 2.45 s | Ring, 3.5 blocks | Get clear |
+Each stroke needs contact with the weapon. A damaging stroke can restore 5% of the Master's maximum health. If any stroke lands, recovery takes 0.8 seconds. Deny all four and you earn 1.3 seconds to hit back.
 
-Each beat turns to follow you until 0.3 seconds before it lands. Every beat that hits heals the Master by 5% of its health.
-
-If at least one beat lands, the Master is open for about **0.8 seconds** afterwards. If you answer all four, it stays open for **1.3 seconds**. Solid cover blocks the beats.
-
-The Master uses Blood Frenzy when you are within 4 blocks and roughly level with it. It comes as the fourth move of a four-move phrase, at most once every 10 seconds.
+Blood Frenzy starts within four blocks and on roughly level ground. There are at least ten seconds between frenzies.
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Read each strike's shape. See [Reading a Master]({{ '/masters/' | relative_url }}#reading-a-master).
+- Alongside the four close forms, Crimson has 26 named [techniques]({{ '/masters/techniques/' | relative_url }}#crimson). See [Reading a Master]({{ '/masters/' | relative_url }}#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** flying blades if you stay far away or high up.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Crimson clear teaches the **Infuse** [technique part]({{ '/progression/techniques/' | relative_url }}).
 - The win goes into your [lore journal]({{ '/progression/lore-journal/' | relative_url }}). Type `/master victories` to see which Masters you have beaten.
 
@@ -64,7 +78,6 @@ Crimson Moon costs a quarter of your health, but it never takes you below one he
 
 ## Tips and counterplay
 
-- Learn the order: jump, crouch, sidestep, get clear. It never changes.
-- Every beat you dodge stops it from healing. Answer all four and you get the longest opening it ever gives.
-- Start backing away during beat 3 so you are already outside the ring for beat 4.
-- The Crimson Master guards after every third attack. Flank it or use an axe.
+- Practise the rhythm away from the Master. Jump, duck, sidestep, then clear the turn.
+- Use the sidestep to angle away. You will need the extra space when the sword comes around.
+- Keep your partners away from the blade. A hit on anyone can feed the frenzy.

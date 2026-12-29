@@ -68,7 +68,46 @@ enum WildSound {
             call("chapel","aura_hollow_matron_creak",1.17F),
             call("brood0","aura_hollow_matron_spit",1.16F),
             call("brood6","aura_hollow_matron_tear",.89F),
-            call("chapel","aura_hollow_matron_hiss",.87F))));
+            call("chapel","aura_hollow_matron_hiss",.87F)))),
+    GRAVE("gravekeeper",.98F,4.12F,Map.of(
+        SwordTombRules.SWEEP,List.of(
+            call("spade","aura_tomb_sweep_ready",1.07F),
+            call("spade","aura_tomb_sweep",.88F),
+            call("chain_right","yard_plates",.81F)),
+        SwordTombRules.THRUST,List.of(
+            call("spade","aura_tomb_thrust_ready",.97F),
+            call("spade","aura_tomb_thrust",1.06F),
+            field("yard_fault",.94F)),
+        SwordTombRules.HEEL,List.of(
+            call("fist_right","aura_tomb_brace",1.14F),
+            field("matter_slam",.83F),
+            call("spade","aura_tomb_sweep",1.16F)),
+        SwordTombRules.RITE,List.of(
+            call("censer","matter_chime",.81F),
+            field("matter_warp",.92F),
+            field("matter_roll",.84F)))),
+    LANTERN("lantern_bearer",LanternCarry.SIZE,4.6F,Map.of(
+        LanternBearerRules.REAP,List.of(
+            call("palm_right","yard_grip",.86F),
+            early("staff","aura_lantern_bearer_reap",1.12F,5),
+            call("beacon","aura_lantern_bearer_hook",.94F),
+            field("matter_fracture",1.09F)),
+        LanternBearerRules.BACKSWEEP,List.of(
+            call("beacon","aura_lantern_bearer_chain",1.08F),
+            field("matter_flare",.94F),
+            call("staff","matter_snap",.87F),
+            call("staff","aura_lantern_bearer_slam",1.06F)),
+        LanternBearerRules.FLARE,List.of(
+            call("beacon","matter_wick",.87F),
+            call("beacon","aura_lantern_bearer_burst",.88F),
+            field("matter_ash",.91F),
+            field("matter_spit",1.12F)),
+        LanternBearerRules.BREATH,List.of(
+            call("skull","matter_inhale",.84F),
+            call("skull","matter_gust",.92F),
+            call("beacon","matter_pyre",1.12F),
+            call("skull","matter_warp",1.21F),
+            field("aura_lantern_bearer_burst",1.13F))));
 
     /** Only audible movement can lead a beat. Onsets are measured from
      * the local recordings. The damage reaction always waits for a hit. */
@@ -95,6 +134,8 @@ enum WildSound {
             case STAG->WildDance.glade(move,changed);
             case WYRM->Glacier.of(move,changed);
             case MATRON->WebDance.of(move,changed);
+            case GRAVE->WildDance.tomb(move,changed?SwordTombRules.ROUSED_WINDUP:SwordTombRules.WINDUP);
+            case LANTERN->Barrow.of(move,changed);
         };
     }
 
@@ -141,7 +182,7 @@ enum WildSound {
             if(this==MATRON)return cue.origin().add(0,1.12,0);
             // Leave room for eighth-block packet quantisation at the
             // convergence of the two frozen wakes.
-            double f=this==WYRM && move==FrostWyrmlingRules.LANCES?.05:.965;
+            double f=this==WYRM && move==FrostWyrmlingRules.LANCES?.05:this==LANTERN?.29:.965;
             return cue.point(lane.x()+f*(lane.endX()-lane.x()),lane.z()+f*(lane.endZ()-lane.z()),.16);
         }
         if(area instanceof StrikeField.Band band){
@@ -158,6 +199,12 @@ enum WildSound {
         if(rig==null)prepare();
         String clip=age==0?"idle":form.clip(age);
         float seconds=age==0?rig.idle(ticks):form.clipTime(age);
+        // These two bones pivot about the grip. Follow the actual cutting
+        // surface in local model pixels, including the crook's rotation.
+        if(this==GRAVE && cue.joint.equals("spade"))
+            return body.add(rig.point(clip,cue.joint,seconds,yaw,3.26F,15.015F,0));
+        if(this==LANTERN && cue.joint.equals("staff"))
+            return body.add(rig.point(clip,cue.joint,seconds,yaw,0,-33.63F,0));
         return body.add(rig.point(clip,cue.joint,seconds,yaw));
     }
 

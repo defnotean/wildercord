@@ -10,15 +10,16 @@ from rig_art import SIDES
 
 
 def embroidery(p,f,rain):
-    """The four original hems are painted on a 26 by 18 loom. Use
-    the same palette indices as the threads in the sleeve and sash."""
+    """Place each design below the sash, including the double wave
+    at the bottom of the taller and narrower captain's coat panel."""
     v=f.v
     mat=(A,F,A,F)[v]
-    sea=[['.']*26 for _ in range(18)]
+    width,height=((26,18),(32,30),(20,34),(32,30))[v]
+    sea=[['.']*width for _ in range(height)]
     def stitch(x,y,rows):
         for j,row in enumerate(rows):
             for i,k in enumerate(row):
-                if k!='.' and 0<=y+j<18 and 0<=x+i<26:sea[y+j][x+i]=k
+                if k!='.' and 0<=y+j<height and 0<=x+i<width:sea[y+j][x+i]=k
     if rain:
         # A silver herring and a short wave, worked in the glazed cloth.
         stitch(5,4,(
@@ -44,50 +45,87 @@ def embroidery(p,f,rain):
             '..dddddd.....',
             '.....dd......'))
     elif v==1:
-        stitch(2,1,(
-            '.........ffffffff....',
-            '......ffffwwwwwfff...',
-            '....fffwwww...fff.f..',
-            '...ffww...ww..ff..ff.',
-            '..ffw...bb.ww.....f..',
-            '..fw...bb...w........',
-            '.ff...bb....w...ff...',
-            '.fw..b....f......ff..',
-            'ff..b..fffff......ff.',
-            'f..bb.ff...fff.....f.',
-            'f..b.ff..b...ff..ff..',
-            '...b.f..bb....fff....',
-            '..bb....b............'))
-        for i in (1,4,22):stitch(i,2+i%4,('f',))
+        # The stitched breaker needs a hollow eye and a returning curl.
+        # Leave a gap under the fabric knot before the crest begins.
+        stitch(0,7,(
+            '..........fff...................',
+            '........fffffff.................',
+            '.......ffffffffff...............',
+            '......fffww....ff...............',
+            '....ffffw..ff..ff...............',
+            '....fffw..fff..ff...............',
+            '...fffw...wwffff................',
+            '...ffww..b...ww.................',
+            '...ffw..b.........fffff.........',
+            '..ffww..b.......fffffff.........',
+            '..ffw...b......fffw...ff........',
+            '..ffw...b.....fffw.f..ff........',
+            '..ffww..b.....ffw..ffff....ff...',
+            '...ffw...b....ffw...ww...ffff...',
+            '...ffww...b..fffw....b...ff.ff..',
+            '....fffw....ffff.....bb..fffff..',
+            '.....ffff..ffffff.....bbbbfffw..',
+            '..ff..fffffff..ffff....bbfffww..',
+            '...ff...fff......ffffffffffww...',
+            '...wfff.....ff.....ffffffww.....',
+            '....wwffffffwfff..w........ff...',
+            '.....wwfffww..wfffffffffffff....',
+            '...............wwwfffffffww.....'))
     elif v==2:
-        for k in (2,21):
-            for i in range(18):stitch(k,i,('h',))
-        stitch(9,2,(
-            '...hh...',
-            '..h..h..',
-            '..h..h..',
-            'hhffffhh',
-            '...hh...',
-            '...hh...',
-            'f..hh..f',
-            'hh.hh.hh',
-            '.hffffh.',
-            '...hh...'))
+        # The captain's double-breasted coat carries two breaking waves
+        # rounded over a gilt corner, clear of his row of brass buttons.
+        for j in range(height):
+            stitch(0,j,('hh',))
+        stitch(2,15,(
+            '.............fffff',
+            '............ffffff',
+            '..........fffw....',
+            '.........fffw...ff',
+            '........fffw...fff',
+            '....fffffff...ffw.',
+            '...fffffffff.ffw..',
+            '..fffw....ffff....',
+            '.fffw..f...fff....',
+            '.ffw..ff....fff...',
+            '.fff..ffff...ff...',
+            '..ffffff.ff..ff...',
+            '...wwww..ff...fw..',
+            '.........ff...fff.',
+            '.........fff...fff',
+            '..........ffff..ww',
+            '...........ffff...',
+            '.............w....'))
+        for j in (32,33):stitch(0,j,('h'*width,))
     else:
-        stitch(2,2,(
-            '....ff..........ff....',
-            '..fff............fff..',
-            '.ff....f......f....ff.',
-            '.ff...ff......ff...ff.',
-            '..ffff..f....f..ffff..',
-            '....f..ffffffff..f....',
-            '....ffffffffffffff....',
-            '.fff..fffffffffff.fff.',
-            'f...ff.wwwwwwww.ff...f',
-            '...f....ff..ff....f...',
-            '..f....f......f....f..'))
-    for k in (() if not (v or rain) else (-6,7,20)):
-        stitch(k,12 if v==0 or v==3 else 13,(
+        # Two separate open claws flank the sash. The feet are above the
+        # border even when the hem falls across the trouser pleats.
+        stitch(2,8,(
+            '......ff............ff......',
+            '....fff..............fff....',
+            '...fff..f..........f..fff...',
+            '...ff..ff..........ff..ff...',
+            '...ff..ff..f....f..ff..ff...',
+            '....ffff...f....f...ffff....',
+            '......ff..ffffffff..ff......',
+            '.......ffffffffffffff.......',
+            '...ff..ffffffffffffff..ff...',
+            '..ffffffffffffffffffffffff..',
+            '..f....ffffffffffffff....f..',
+            '.....fffwffffffffffwfff.....',
+            '....ff...wwffffffww...ff....',
+            '...ff...ff.wffffw.ff...ff...',
+            '.......ff..........ff.......',
+            '.......f............f.......'))
+        for k in (-6,10,26):
+            stitch(k,24,(
+                '....ffff........',
+                '..fff..fff......',
+                'fff......fff..ff',
+                '...wwwww...ffff.',
+                '.www...www..ww..',
+                'ww.......wwwwwww'))
+    for k in ((-6,7,20) if rain else ()):
+        stitch(k,12,(
             '...ffff........',
             '..ff..ff.....ff',
             '.ff.ww.ff..wff.',
@@ -103,13 +141,13 @@ def embroidery(p,f,rain):
         shade=1 if k<5 else 2 if k<16 else 3
         if y>13 and (x*17+y*7)%16<y-11:return 'gull',2
         return A,shade
-    p.rig.texture('apron',26,18,nap)
-    low=(5.239,4.147,5.743,6.861)[v]
+    p.rig.texture('apron',width,height,nap)
+    low=(5.239,4.274,5.862,5.894)[v]
     top=15.773
-    wide=(12.336,11.341,11.624,11.164)[v]
-    z=(-5.877,-5.034,-4.754,-4.812)[v]
+    wide=(12.336,10.914,11.624,10.451)[v]
+    z=(-5.877,-5.174,-4.827,-5.137)[v]
     if v==2:
-        panel(p.skirt,mat,(-3.171,low,z-.537,6.218),(-1.823,top,-3.497,3.639),
+        panel(p.skirt,mat,(-3.219,low,z-.537,6.171),(-1.911,top,-3.497,3.783),
               d=.926,face='apron')
     else:
         panel(p.skirt,mat,(0,low,z,wide),(0,top,-f.depth*.5-.862,f.waist+.923),
@@ -261,18 +299,30 @@ def creel(p,x,drop=0):
 
 def watch_cap(p):
     a=p.head
+    def wool(x,y):
+        loop=(x+(y%2))%3
+        return ('indigo',1) if loop==0 else (F,2 if loop==2 else 1)
+    knit=p.rig.texture('knit',3,4,wool)
     bands(a,F,R(30.284,9.677,8.674,1.922,.436,.171,-.12),
           R(31.782,10.157,9.011,2.122,.616,.358,-.117),
-          R(33.686,8.591,8.113,2.01,1.034,.644,-.07),
-          R(34.273,5.497,6.096,1.558,1.339,.821,-.08))
+          R(33.393,8.519,7.861,2.01,1.034,.644,-.103),
+          R(34.217,4.493,5.617,1.403,1.667,.821,-.119))
     bevel(a,'indigo',.041,31.151,-.013,10.287,1.391,8.912,.209,rz=-8)
     for n in range(9):
         u=n-4
-        bevel(a,F,u*1.092,31.127-.16*u,-4.621+.052*u*u,1.021,1.519,
-              .621,.169,ry=-u*7,rz=-8)
+        bevel(a,F,u*1.092,31.103-.157*u-.027*u*u,-4.621+.052*u*u,1.058,1.624,
+              .621,.169,ry=-u*7,rz=-8,north=knit)
         strip(a,F,(u*1.06,31.524-.16*u,-4.327+.056*u*u),
-              (.817+u*.783,33.763-.081*u,-3.312+.063*u*u),.729,.531,end=(.473,.391))
+              (.919+u*.683,33.767-.096*u-.031*u*u,-3.314+.073*u*u),.941,.64,
+              end=(.587,.423),north=knit)
+    # Twist the scarf behind the net. The two short ends turn back
+    # over the shoulder and stay visible under the raised elbow.
     bevel(p.body,'berryred',0,24.163,-.329,10.876,2.11,7.463,.221,rz=-7)
+    bevel(p.body,'claret',4.853,24.716,.964,2.367,2.663,2.883,.248,rz=-19)
+    strip(p.body,'berryred',(4.879,24.457,1.136),(6.641,24.893,3.141),
+          1.383,1.481,end=(2.164,1.919))
+    strip(p.body,'claret',(4.893,24.844,1.388),(7.727,25.718,2.441),
+          1.401,1.737,end=(1.739,1.402))
     for s in S:
         strip(p.body,'claret',(s*4.834,24.381,-2.288),(-.617,22.269,-4.154),1.464,1.497)
 
@@ -394,35 +444,78 @@ def rustle(p,f,night=False):
     # Contrast cuffs, crossed collar and broad sash on both shore coats.
     accent='plum' if night else 'blue'
     skirt(p,f,F,4.171 if night else 2.816,14.896,9.127,folds=8,edge='cream')
-    motif=chart(p,'branch',[
-        '   w         w',
-        '  wvw   w   vw',
-        '  vww  vww  w',
-        '   wvw ww  vw',
-        '      wv  wv',
-        '  w    www  w',
-        '  wvw  ww  ww',
-        '    wwwwwwww',
-        '       ww',
-        '       ww'])
+    # Small cherry flowers belong to the orange sea coat. A single
+    # branching piece of coral rises up each side of the red one.
+    if night:
+        motif=chart(p,'harbourFlowers',[
+            '           ',
+            '      w    ',
+            '     vww   ',
+            '    wwcvw  ',
+            '     wwv   ',
+            '      a  aa',
+            '    a a a  ',
+            '  w  aaa   ',
+            ' wvw aa    ',
+            'wwcww a  w ',
+            ' vwva a vww',
+            '  w  a wwcw',
+            '    aa  vw ',
+            '  a aa a   ',
+            '   aa a    ',
+            '    aa     ',
+            '    aa   w ',
+            '    aa  vw ',
+            '     a wwcw',
+            '     a  ww ',
+            '     a     '])
+    else:
+        motif=chart(p,'reefCoral',[
+            '           ',
+            '     w     ',
+            '   w w     ',
+            '   vvw  w  ',
+            '     w vw  ',
+            '     ww    ',
+            ' w   vw  w ',
+            ' w w  w  w ',
+            ' www  w ww ',
+            '   ww www  ',
+            ' vv vww  vv',
+            '  ww ww  w ',
+            '   www  ww ',
+            'ww   wwv   ',
+            ' vww ww    ',
+            '   wwww  ww',
+            '     ww ww ',
+            '     wwwv  ',
+            '   w  w    ',
+            '   wwwv    ',
+            '     w     '])
     for s in S:
         x=s*f.shoulder
-        panel(p.skirt,A,(s*6.154,5.393,-1.673,5.056),(s*3.142,16.046,-.717,2.416),
-              d=5.983,fall=.141*s,face=motif)
-        panel(p.skirt,A,(s*6.766,6.542,-3.951,2.978),(s*4.017,15.881,-2.417,1.771),
-              d=1.166,fall=.264*s,face=motif)
-        strip(p.skirt,'saffronred',(s*5.301,5.336,-4.784),(s*3.279,16.031,-3.138),
-              .524,.693)
+        cut(p.skirt,A,R(5.393,4.892,5.983,.456,s*6.064,-1.673,.141*s),
+            R(16.046,2.416,5.983,.386,s*3.142,-.717),
+            north=motif,east=motif,west=motif)
+        panel(p.skirt,A,(s*6.683,5.341,-4.843,3.802),(s*4.097,15.881,-3.337,2.339),
+              d=.853,fall=.174*s,face=motif)
+        strip(p.skirt,'saffronred',(s*4.934,5.056,-5.449),(s*3.061,15.941,-3.812),
+              .337,.401)
         strip(p.body,U,(s*2.877,24.732,-1.561),(-s*.634,19.563,-2.766),.737,.798)
         strip(p.body,'berryred',(s*3.132,24.591,-1.323),(-s*.337,19.146,-2.861),.679,.721)
         b=p.arms[s]
-        bands(b,A,R(16.457,4.644,4.737,1.079,x+s*.618,.311,s*.211),
+        bands(b,A,R(16.892,4.331,4.441,1.003,x+s*.587,.399,s*.203),
               R(19.217,4.133,4.628,.921,x+s*.379,.146,s*.068),
               R(23.617,3.911,4.169,.957,x-s*.213,.051))
-        panel(b,A,(x+s*.711,16.111,-1.749,4.628),(x,23.561,-1.417,3.329),
+        panel(b,A,(x+s*.671,16.704,-1.359,4.361),(x,23.561,-1.417,3.329),
               d=1.753,fall=s*.242,face=motif)
-        bevel(b,'cream' if night else 'berryred',x+s*.717,16.279,-.106,
-              4.913,.693,5.273,.218,rz=s*11)
+        # The open cuff turns the embroidery toward a passer-by at
+        # either side of the stall, clear of the elbow seam.
+        cut(b,A,R(16.704,1.311,3.912,.269,x+s*2.353,.258,s*.239),
+            R(22.543,1.183,2.376,.241,x+s*1.357,-.286),
+            east=motif,west=motif)
+        bevel(b,'cream' if night else 'berryred',x+s*.659,16.723,.277,
+              4.539,.693,4.786,.218,rz=s*11)
         bevel(p.fore[s],U,x,15.077,-.139,3.842,.779,4.033,.211)
         if night:
             for n in range(3):
@@ -436,7 +529,7 @@ def rustle(p,f,night=False):
           f.waist+1.926,.714,f.depth+1.394,.192,rz=1)
     bevel(p.trim,accent,-1.427,16.448,-3.431,1.784,1.781,1.417,.199,rz=11)
     for s in S:
-        strip(p.trim,accent,(-1.29,16.318,-3.673),(-1.33+1.23*s,11.962,-4.437),
+        strip(p.trim,accent,(-1.29,16.318,-3.673),(-1.33+1.097*s,13.931 if night else 13.857,-4.391),
               .982,.862,end=(1.471,.756))
         strip(p.trim,accent,(-1.356,16.442,-3.516),(-1.377+s*2.183,16.748,-3.827),
               .967,.872,end=(1.511,1.021))
@@ -508,7 +601,7 @@ def pilot(p,f,tool):
     bevel(h,G,0,33.616,-5.336,1.653,1.637,.783,.181,rz=4)
     bevel(h,'marigold',0,33.691,-5.766,1.134,1.028,.269,.173,rz=4)
     bevel(h,G,0,31.569,-5.079,1.137,1.191,.641,.179,rz=4)
-    skirt(p,f,A,4.424,15.813,9.311,folds=8,edge=G)
+    skirt(p,f,A,5.463,14.821,8.744,folds=8,edge=G)
     belt(p,f,'saddle',B,0,1.465,angle=-7)
     panel(p.body,A,(-.493,15.924,-2.834,6.037),(0,22.283,-2.763,7.044),d=1.137)
     strip(p.body,F,(-.913,23.413,-3.222),(.913,20.81,-3.517),.457,.621)

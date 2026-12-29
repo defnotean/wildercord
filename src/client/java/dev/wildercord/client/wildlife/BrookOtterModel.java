@@ -158,8 +158,16 @@ public final class BrookOtterModel extends EntityModel<WildlifeRenderState> {
 		if (hold > 0) {
 			ModelPart paw = state.reachRight ? frontLeft : frontRight;
 			float side = state.reachRight ? -1 : 1;
-			paw.xRot = Mth.lerp(hold, paw.xRot, 0.15F);
-			paw.zRot = side * 1.3F * hold + Mth.sin(t * 0.1F) * 0.05F * hold;
+			// Keep the two reaching faces on a common plane. One
+			// foreleg is two model pixels from shoulder to paw.
+			float half = (float) (OtterRules.HOLD_GAP * 8 / BrookOtterRenderer.SIZE);
+			float common = state.watch * .116F;
+			body.yRot *= 1 - hold;
+			body.xRot = Mth.lerp(hold, body.xRot, .009F * Mth.sin(common));
+			body.y = Mth.lerp(hold, body.y, BACK_Y + .14F * Mth.sin(common));
+			paw.x = Mth.lerp(hold, paw.x, -side * (half - 2));
+			paw.xRot = Mth.lerp(hold, paw.xRot, 0);
+			paw.zRot = side * Mth.HALF_PI * hold;
 			head.yRot += -side * 0.3F * hold;
 		}
 
@@ -171,8 +179,8 @@ public final class BrookOtterModel extends EntityModel<WildlifeRenderState> {
 			hindRight.xRot = Mth.lerp(sit, hindRight.xRot, 1.1F);
 			tail.xRot = Mth.lerp(sit, tail.xRot, 1.0F);
 			if (state.otterPose == OtterRules.JUGGLE) {
-				float age = state.ageInTicks;
-				float side = OtterRules.tossSide(age);
+				float age = state.watch;
+				float side = OtterRules.tossSide(age) * (1 - 2 * state.alert);
 				pebble.visible = true;
 				pebble.setPos(side * 1.6F, LEG_Y + 2.5F, FRONT_Z - 0.5F - OtterRules.tossHeight(age));
 				frontLeft.xRot = Mth.lerp(sit, frontLeft.xRot, 0.2F - Math.max(0, side) * 0.4F);

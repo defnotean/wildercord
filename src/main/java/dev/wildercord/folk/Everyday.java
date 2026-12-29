@@ -36,6 +36,20 @@ public final class Everyday {
     // Completed visits, found places, bonds and tame animals persist.
     private static final AttachmentType<FamiliarGround> TODAY=AttachmentRegistry.create(
         Wildercord.id("considering_ground"),b->{});
+    private static final AttachmentType<Bridleway> TRACK=AttachmentRegistry.create(
+        Wildercord.id("walked_track"),b->b.persistent(Bridleway.CODEC));
+    static Bridleway trail(Mob m){
+        var trail=m.getAttached(TRACK);
+        if(trail!=null && (!RideHome.eligible(m) || !trail.keeper().equals(owner(m)) || Life.temporary(m))){
+            m.removeAttached(TRACK);
+            return null;
+        }
+        return trail;
+    }
+    static void trail(Mob m,Bridleway route){
+        if(!Life.temporary(m) && RideHome.eligible(m) && route.keeper().equals(owner(m)))
+            m.setAttached(TRACK,route);
+    }
     private static final AttachmentType<Ride> TOGETHER=AttachmentRegistry.create(Wildercord.id("riding_out"),b->{});
     private static final AttachmentType<List<Offered>> FOOD=AttachmentRegistry.create(Wildercord.id("offered_today"),b->{});
     private static final AttachmentType<Long> ALARM=AttachmentRegistry.create(Wildercord.id("last_startle"),b->{});
@@ -103,7 +117,18 @@ public final class Everyday {
         return p.isAlive() && !p.isSpectator() && !p.isInvisible() && m.isAlive() && m.level()==p.level()
             && !m.isRemoved() && p.distanceToSqr(m)<=20 && p.hasLineOfSight(m);
     }
+    /** Reassign existing private directions at the moment of a handover.
+     * Past meetings and the animal's own habits stay in its history. */
+    public static void reassign(net.minecraft.world.entity.animal.equine.AbstractHorse m){
+        if(m.hasAttached(TRACK))trail(m);
+        var prior=m.getAttached(HAUNTS);
+        if(prior!=null){
+            var next=prior.withKeeper(owner(m),true);
+            if(next!=prior)m.setAttached(HAUNTS,next);
+        }
+    }
     static void enrol(Mob m){
+        if(m.hasAttached(TRACK))trail(m);
         if(m instanceof Life.Journal || Life.temporary(m))return;
         Kindred kind=Kindred.of(m.getType());
         if(!kind.companion() && !kind.wild() && !kind.hunts())return;
@@ -135,6 +160,7 @@ public final class Everyday {
         return day.withKeeper(owner(m),managed(m));
     }
     static FamiliarGround begin(Mob m){
+        if(m.hasAttached(TRACK))trail(m);
         var day=ground(m);
         if(Life.temporary(m))return day;
         var saved=m.getAttached(HAUNTS);
@@ -172,7 +198,7 @@ public final class Everyday {
                 actor.getLookControl().setLookAt(giver,18,17);
         }
     }
-    private record Ride(Mob mount,UUID keeper,Vec3 last,long began,double blocks){}
+    private record Ride(Mob mount,UUID keeper,Vec3 last,long began,double blocks,Bridleway.Ride line){}
     private static void ride(ServerLevel l,ServerPlayer p){
         Ride r=p.getAttached(TOGETHER);
         Mob next=p.getVehicle() instanceof Mob m && m.getControllingPassenger()==p &&
@@ -185,6 +211,7 @@ public final class Everyday {
                     && r.blocks>=14 && now>=r.began+48 && m.distanceToSqr(p)<64){
                 var past=ground(m);
                 boolean train=!managed(m) || r.keeper.equals(p.getUUID());
+                if(train)RideHome.dismount(r.line,l,m,p,past.rides());
                 var trip=Life.history(m).last(p.getUUID(),TRIP);
                 if((trip==null || now-trip.when()>=407) && (!train || past.lastRide()<0 || now-past.lastRide()>=407)){
                     if(train)keep(m,past.homecoming(p.getUUID(),FamiliarGround.here(m)));
@@ -198,8 +225,10 @@ public final class Everyday {
         if(next==null || !p.isAlive() || p.isSpectator())return;
         Vec3 at=next.position();
         double step=r==null?0:r.last.distanceTo(at);
-        p.setAttached(TOGETHER,r==null?new Ride(next,owner(next),at,now,0):
-                new Ride(next,r.keeper,at,r.began,r.blocks+(step>0.18 && step<18?step:0)));
+        var trail=r==null?RideHome.begin(l,next,p):r.line;
+        RideHome.observe(trail,l,next,false);
+        p.setAttached(TOGETHER,r==null?new Ride(next,owner(next),at,now,0,trail):
+                new Ride(next,r.keeper,at,r.began,r.blocks+(step>0.18 && step<18?step:0),trail));
     }
     private static void hurt(LivingEntity entity,DamageSource source,float base,float taken,boolean blocked){
         if(blocked || taken<=0 || !(entity instanceof Mob m) || !(m.level() instanceof ServerLevel l)

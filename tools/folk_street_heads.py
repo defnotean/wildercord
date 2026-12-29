@@ -100,7 +100,10 @@ def expression(p,f,w,slope,lid,mouth,rise):
     for s in S:
         x=s*1.49
         y=28.42
-        if close:
+        # The forge portrait has one eye screwed shut beside the raised
+        # hammer. Both eye shapes belong to the replaceable eye joint.
+        wink=j==SMITH and f.first
+        if close and (not wink or s==1):
             for sign in (-1,1):
                 eyes.box(E,x+sign*.323,y-.127,-3.452,.784,.388,.171,rz=-sign*19,north='shine')
                 eyes.box('hairline',x+sign*.328,y-.106,-3.567,.748,.264,.144,rz=-sign*19)
@@ -115,6 +118,9 @@ def expression(p,f,w,slope,lid,mouth,rise):
         thick=.563 if f.stocky or f.senior or j==WATCH else .344
         if j==SAILOR and f.girl:thick=.376
         high=1.197+.149*(s==1 and j in (BANKER,MASON,HERALD,SWEEP))
+        if wink:
+            high+=.156 if s<0 else -.053
+            face.box('chestnut',x,y+high-.089,-3.674,1.961,.504,.213,rz=s*(slope+4))
         face.box(K,x,y+high,-3.504,1.83,thick,.435,rz=s*slope)
         face.box(K,x+s*.878,y+high+slope*.015-.115,-3.452,.482,.297,.347,rz=s*(slope-27))
         p.lids.box(H,x,y+1.291,-2.681,1.984,lid+.461,.234,north='shell_light')
@@ -134,7 +140,9 @@ def expression(p,f,w,slope,lid,mouth,rise):
         h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .984 if j==SAILOR and f.v==1 else .661 if j==SMITH else .523
         cut(m,'lip',R(27.187-h,mouth*.561,.217,.031,0,-3.477),
             R(27.241,mouth,.238,.024,0,-3.452),north=None)
-        m.box('white',0,27.111,-3.594,mouth*.819,.174,.129,north='vellum')
+        grin=f.first and j in (SAILOR,SMITH)
+        m.box('white',0,27.046 if grin else 27.111,-3.594,mouth*.819,
+              .339 if grin else .174,.129,north='vellum')
         if h>.68:m.box('blossom',-.078,26.556,-3.601,mouth*.432,.16,.136)
     else:m.box('lip',0,27.013,-3.421,mouth*.821,.176,.238)
     for s in S:
@@ -330,6 +338,15 @@ def coiffure(p,f,w):
         lock(k,.447,32.23,-2.864,2.367,2.218,2.798,-19,7,-18)
         lock(k,.754,31.112,-3.349,1.031,1.454,1.762,14,-11,-11)
         lock(k,-2.874,30.613,-3.218,1.139,1.719,1.574,38)
+    elif j==HERB and f.first:
+        # The striped kerchief sits on the crown. Curl the short fringe
+        # beneath the seam to expose both the cotton and her raised brow.
+        for s in S:
+            for m,(x,y,z,r) in enumerate(((.696,30.973,-3.021,.886),
+                    (2.134,30.684,-3.028,.973),(3.281,29.877,-2.471,1.063),
+                    (3.943,29.823,-.407,1.276),(4.123,28.011,.919,1.173),
+                    (3.407,27.183,2.316,1.368))):
+                coil(k,s*x,y+.181*s,z,r,s*(9+8*m),-s*17)
     elif j in (DESK,HERB,BAKER,TAILOR,SCHOLAR,BANKER,HERALD,MARKET) and f.v!=2:
         for s in S:
             loops=2 if f.girl and j in (BANKER,MARKET,SCHOLAR) else 1
@@ -438,6 +455,7 @@ def whiskers(p,f,w):
         winter_beard(p,f,w)
         return
     chin={SMITH:25.271,SAILOR:23.674,WATCH:24.889}[i]
+    if i==SAILOR and f.first:chin-=.484
     if f.alt:chin+=.193 if i==SMITH else .694
     for s in S:
         lock(q,s*w*.461,27.199,-1.967,1.393,3.839,2.519,-s*8)

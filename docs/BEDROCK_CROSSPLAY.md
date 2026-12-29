@@ -1,35 +1,37 @@
 # Wildercord Bedrock & Console Crossplay Guide (Java 26.3 + Bedrock / Xbox / PlayStation / Switch)
 
-Wildercord supports full Java + Bedrock crossplay on the same Fabric `26.3` server using a dual-side translation architecture:
+Wildercord provides a Bedrock bridge for the Fabric `26.3` server. Read the gameplay limitations and test both clients before deployment.
 
 1. **Bedrock Resource Pack & Add-on (`tools/bedrock_export.py`)**
-   - `artifacts/bedrock/wildercord-bedrock-rp.mcpack` (`~16 MB`, auto-pushed by Geyser to PC, Mobile, Xbox, PlayStation, and Switch players â€” no manual console install needed).
+   - `artifacts/bedrock/wildercord-bedrock-rp.mcpack` is the resource pack served through Geyser.
    - `artifacts/bedrock/wildercord-bedrock.mcaddon` (Resource Pack + Behavior Pack bundle for Bedrock players who also want to install/preview locally).
 2. **Fabric Server-Side Bedrock Bridge (`dev.wildercord.bedrock`)**
    - Bypasses Fabric Registry Sync disconnects for Floodgate/Geyser sessions while keeping Java Registry Sync enforced for Java clients.
-   - Rewrites outbound packets (items, per-rune `wildercord:rune_*` models, blocks, chunk palettes, entities, custom codecs/particles, block entities, and menus) strictly for Bedrock recipients so Geyser never disconnects on unknown modded IDs.
+   - Rewrites outbound packets (items, per-rune `wildercord:rune_*` models, blocks, chunk palettes, entities, custom codecs/particles, block entities, and menus) for identified Bedrock recipients.
    - Provides controller- and touch-friendly **Cumulus Forms** (`/wc`) plus chest menu bridges.
 3. **Wildercord Geyser Translator Extension (`bedrock-translator/geyser-extension`)**
-   - Registers Wildercord's `317` items, `758` runes, and solid `note_block` block overrides in Geyser matching `wildercord-bedrock-rp.mcpack`.
+   - Registers items, runes, and solid `note_block` block overrides in Geyser using the mappings paired with `wildercord-bedrock-rp.mcpack`.
 
 ---
 
 ## 1. Generating / Updating the Bedrock Pack & Extension
 
-From `D:\Wildercord-knights`:
+Run the exporter and its tests from the project root.
 
 ```bash
 python tools/bedrock_export.py
 python -m unittest tools/test_bedrock_export.py -v
 ```
 
-This regenerates:
+The default export updates these files.
 - `artifacts/bedrock/wildercord-bedrock-rp.mcpack`
 - `artifacts/bedrock/wildercord-bedrock.mcaddon`
 - `artifacts/bedrock/wildercord-geyser-mappings.json`
 - `src/main/resources/wildercord-bedrock-mappings.json`
 
-Then build both the main Fabric mod JAR and the Geyser extension JAR on your build host (with Java 25 for Loom and Java 21+ for the extension):
+To compare a candidate without changing the bundled mappings or the normal output directory, run `python tools/bedrock_export.py --no-update-bundle --output-dir <scratch-folder>`. The default includes audio. `--no-sounds` creates a smaller, silent pack and omits the voice bank. Check the reported recording count, pack sizes and mapping files. Validation compares the embedded resource pack, manifest versions and dependency UUIDs, and verifies the declared voice events and samples. A successful export establishes archive consistency only.
+
+Build the main Fabric mod JAR and the Geyser extension JAR on the build host with Java 25 for Loom and Java 21+ for the extension.
 
 ```bash
 ./gradlew test build
@@ -41,7 +43,7 @@ gradle -p bedrock-translator/geyser-extension jar
 ## 2. Server Setup (Fabric 26.3)
 
 Install into your Fabric `26.3` server's `mods/` folder:
-- `wildercord-0.16.0-alpha+mc26.3.jar`
+- The Wildercord JAR from the same revision as the generated packs and extension
 - `fabric-api` (`>= 0.161.0+26.3`)
 - `Geyser-Fabric` (`2.12.1-b1308` or matching `26.3` build)
 - `Floodgate-Fabric` (`2.2.7-b69` or matching `26.3` build)
@@ -72,7 +74,8 @@ Consoles do not have a built-in **Add Server** button. Use either method below â
 2. Launch Minecraft â†’ open **Servers** â†’ join any Featured Server (such as The Hive).
 3. In the BedrockConnect server list menu that opens, choose **Connect to a Server**, enter your server's IP/domain and Bedrock **UDP port `19132`**, accept the Resource Pack prompt, and join.
 
-> **Troubleshooting console Resource Pack downloads:** The pack is sized at ~16 MB specifically to stay under console download thresholds. Ensure you place **`wildercord-bedrock-rp.mcpack`** (NOT `.mcaddon`) inside `config/Geyser-Fabric/packs/`.
+> **Troubleshooting pack downloads**
+> Place `wildercord-bedrock-rp.mcpack` in `config/Geyser-Fabric/packs/`. A new pack built under the same mod version keeps its UUID and version. A client with an older cached copy may need to remove that cached pack and accept it again. Verify a known recording before testing longer sessions.
 
 ---
 
@@ -86,12 +89,31 @@ Consoles do not have a built-in **Add Server** button. Use either method below â
   - Open your worn **Backpack** (`/wc backpack`)
   - View and accept **Oathhold Guild Request Board** contracts (`/wc board`)
   - Inspect Heart Circle, Condensed Mana, Grimoire count, and Aura breakthrough status
-- **Vanilla & Translated Gameplay:**
-  - Java and Bedrock players share the exact same world, dungeons, quests, guilds, duels, bosses, mana, and loot.
-  - Custom Wildercord items, runes, weapons, armor, meals, and solid blocks render with Wildercord's custom textures and sound effects via `wildercord-bedrock-rp.mcpack`.
+- The Fabric server runs quests, relationships, patrols, attack timing and loot. A resource pack by itself cannot run that logic in a standalone Bedrock world.
+
+### Conversations and private choices
+
+Use an empty hand on a free resident. At a merchant or the guild desk, crouch and use an empty hand for a personal visit. Normal use still opens the shop or board. You can also speak to students. A busy or sleeping character may ask you to come back. Passing a street conversation never opens a form.
+
+| Control | Result |
+| --- | --- |
+| `/wc talk` | Show the current offer again without repeating its consequences. |
+| `/wc talk text` | Keep the world visible with private chat replies. |
+| `/wc talk buttons` | Use Cumulus buttons for direct conversations when available. |
+| `/wc reply <turn> <number>` | Use the turn code and number in your private message. Numbers begin at 1. Use 0 to leave. |
+| `/wc cues plain` | Substitute vanilla material sounds for guard and training cues. Speech uses captions. Useful with a silent or outdated pack. |
+| `/wc cues pack` | Use custom combat sounds and recorded lines from the installed pack. |
+
+These choices apply to the current session. The server rechecks the visitor, nearby speaker, visibility and live story state. A turn expires after 90 seconds at normal tick speed. Stepping away, taking a combat hit or opening a container can end a visit sooner. Closing a form leaves the conversation. If a form cannot be delivered, check private chat. A compatible visitor without the custom Java conversation channel also receives the private text interface. Normal Java login and registry requirements still apply.
+
+**Voices and combat.** A listener receives at most one foreground recording at once. A private answer takes priority over street chatter. A late listener gets the caption without replaying a recording from its start. Unrecorded lines use text. The bridge cannot animate lips or seek through recorded speech on the vanilla carrier. Bedrock forms are modal. Use text mode for walking conversations.
+
+Watchmen show a glint at the live polearm. A blue or green glint indicates readiness, amber signals an attack preparation, and pale gold marks the active stroke. A retreat softens to grey-blue. Knights show their house colour at the leading edge during preparation. A visible summons above an idle officer is private to its addressee. Markers are capped in crowds. Physical contact and damage still come from the normal server combat system.
+
+**Cross-client check.** Use a separate test world and two visitors. Talk to a resident and ask about their day. Reopen the turn, choose an answer, and try the previous number again with its old turn code. Have the second visitor try that same code during their own conversation. Walk behind a wall before answering once more. Neither visitor should be able to advance a stale or foreign turn. Test a private recorded line next to a bystander, walk in midway through a street exchange, then compare the two sound settings during a patrol response. Check with actual Bedrock hardware for controller focus, captions, packet translation, resource pack caching and stop-sound behaviour. The Java fixture `dev.wildercord.bedrock.VisitorConversationTest` exercises simulated listeners and guard packets in a Java world.
 
 ### Known Bedrock Translation Adaptations
 - **Custom client screens** (`CordScreen`, `RuneCatalogScreen`, etc.) open via `/wc` native **Cumulus Forms** and chest menu bridges instead of modded Java widgets.
-- **Fusion Altar** opens via Bedrock's 5-slot **Hopper** layout (`3` rune slots, `1` catalyst slot, `1` output slot).
+- **Fusion Altar** uses a 9-slot chest bridge with three rune slots, a catalyst, an output and a fuse control.
 - **Custom 3D modded entities** (Shrine Cats, Thalassor, Sword Masters, wildlife) use mapped vanilla entity geometry models (`cat`, `fox`, `vindicator`, `dolphin`, `iron_golem`, etc.) while keeping their full server-side AI, stats, loot, and names.
 - **Custom client shader particles** map to closest vanilla particles (`enchant`, `end_rod`, `flame`, `cherry_leaves`, etc.).

@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.AuraFx;
 import dev.wildercord.aura.AuraFxRules;
+import dev.wildercord.cast.EncounterHearing;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.combat.ChargePath;
@@ -55,7 +56,10 @@ public final class Gravekeeper extends PathfinderMob implements Enemy {
 	private EncounterExchange dance;
 	private boolean fought,roused;
 	public Gravekeeper(EntityType<? extends Gravekeeper> type,Level level){super(type,level);xpReward=100;setPersistenceRequired();}
-	public static AttributeSupplier.Builder createAttributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,700).add(Attributes.ARMOR,12).add(Attributes.MOVEMENT_SPEED,.23).add(Attributes.ATTACK_DAMAGE,6).add(Attributes.FOLLOW_RANGE,28).add(Attributes.KNOCKBACK_RESISTANCE,.8);}
+	public static AttributeSupplier.Builder createAttributes(){
+		WildSound.GRAVE.prepare();
+		return createMobAttributes().add(Attributes.MAX_HEALTH,700).add(Attributes.ARMOR,12).add(Attributes.MOVEMENT_SPEED,.23).add(Attributes.ATTACK_DAMAGE,6).add(Attributes.FOLLOW_RANGE,28).add(Attributes.KNOCKBACK_RESISTANCE,.8);
+	}
 	public void bind(BlockPos altar,BlockPos arena){reliquary=altar.immutable();home=arena.immutable();}
 	public BlockPos home(){return home;}
 	public Vec3 attackDirection(){return direction;}
@@ -158,11 +162,7 @@ public final class Gravekeeper extends PathfinderMob implements Enemy {
 		entityData.set(TELL,form.contact(0));
 		dance=new EncounterExchange(form,level,this,target,Vec3.atBottomCenterOf(home),
 				SwordTombRules.ARENA_RADIUS-1,0xDEBB8B,direction);
-		switch(move){
-			case SwordTombRules.RITE->Feels.sound(level,position(),"aura_tomb_awake",1.4F,.8F);
-			case SwordTombRules.HEEL->sound(level,position(),SoundEvents.GRINDSTONE_USE,1.4F,.6F);
-			default->Feels.sound(level,position(),move==SwordTombRules.SWEEP?"aura_tomb_sweep_ready":"aura_tomb_thrust_ready",1,1);
-		}
+		WildSound.GRAVE.open(level,this,move);
 	}
 
 	private void play(ServerLevel level,LivingEntity target){
@@ -170,22 +170,27 @@ public final class Gravekeeper extends PathfinderMob implements Enemy {
 		int move=move();
 		if(move==SwordTombRules.RITE && since()%3==0){
 			level.sendParticles(ParticleTypes.WHITE_ASH,getX(),getY()+1,getZ(),22,5,1.5,5,0);
-			if(since()%9==0)sound(level,eyes(),SoundEvents.SOUL_ESCAPE.value(),1.6F,.4F+since()*.01F);
 		}
 		var blow=dance.advance(level,this,target,since());
+		WildSound.GRAVE.play(level,this,move,dance,blow,since());
 		if(blow!=null){
 			boolean dig=move==SwordTombRules.THRUST;
-			Feels.sound(level,position(),dig?"aura_tomb_thrust":"aura_tomb_sweep",1,blow.index()==0?.78F:1.14F);
-			if(blow.index()>0)sound(level,position(),SoundEvents.DEEPSLATE_BREAK,1.5F,.53F);
+			boolean heard=false;
 			if(move!=SwordTombRules.RITE)
 				AuraFx.trail(this,dig?AuraFxRules.Stroke.THRUST:AuraFxRules.Stroke.SWEEP,false,0xBDA879,4,1.1F);
 			for(var p:prey(level))if(blow.hits(p) && hasLineOfSight(p) &&
-					hit(level,p,blow.damage((float)SwordTombRules.damage(move)),0,position(),0))blow.impact(this,p);
+					hit(level,p,blow.damage((float)SwordTombRules.damage(move)),0,position(),0)){
+				if(!heard){
+					WildSound.GRAVE.received(level,this,move,p,blow);
+					heard=true;
+				}
+				blow.impact(this,p);
+			}
 		}
 		if(left>0)return;
 		if(move==SwordTombRules.RITE){
 			roused=true;bar.setColor(BossEvent.BossBarColor.RED);
-			Feels.sound(level,position(),"aura_tomb_awake",2F,1.2F);
+			EncounterHearing.play(level,this,getEyePosition(),"aura_tomb_awake",2F,1.2F);
 			level.sendParticles(ParticleTypes.SOUL,getX(),getY()+1,getZ(),30,1.5,1,1.5,.1);
 			deck.clear();settle();return;
 		}

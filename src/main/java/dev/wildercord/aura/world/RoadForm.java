@@ -38,7 +38,10 @@ public final class RoadForm {
         }
         public GuardPose waiting(){
             return switch(kind){
-                case TEACHER -> FencingSchool.of(school).rest(practice()?12+seat%4:0);
+                case TEACHER -> {
+                    var schoolGuard=FencingSchool.of(school).rest(practice()?12+seat%4:0);
+                    yield practice()?LessonTouch.waiting(this,schoolGuard):schoolGuard;
+                }
                 case CROWN -> READY.body(-13,21,-9,-1,4,0).lead(-4,-6,-1,35,-17,9).free(3,-5,-4);
                 case HUNTER -> DRAW.body(-15,-27,7,-2,-3,0).lead(3,-6,1,88,-23,14).free(3,-1,-7);
             };
@@ -105,7 +108,9 @@ public final class RoadForm {
 
     private static final GuardPose TURN=READY.body(-18,28,12,-3,-4,0).lead(-5,-4,-3,-65,-9,91);
     private static final GuardPose SINK=READY.body(-27,-16,-16,-4,-4,0).lead(3,-5,1,74,-32,-32);
-    private static final GuardPose CHOP=READY.body(-21,29,-2,-3,5,0).lead(-3,-4,-7,-1,-9,0);
+    // Pull the free elbow back beside the ribs as the chop descends.
+    // Sending it out in front would fold the forearm through its hinge.
+    private static final GuardPose CHOP=READY.body(-21,29,-2,-3,5,0).lead(-3,-4,-7,-1,-9,0).free(2,-4,3);
     private static final GuardPose DRIVE=READY.body(-18,42,2,-3,6,0).lead(-4,-1,-8,-1,1,27);
     private static final GuardPose HILT=READY.body(-2,2,1,-2,-4,0).lead(-5,4,-5,-10,117,0).free(5,2,-5);
     private static final GuardPose CROSSING=READY.body(-14,18,-6,-2.5F,5,0).lead(-4,-3,-6,1,0,82);
@@ -154,7 +159,12 @@ public final class RoadForm {
                 load=LEFT;hit=CROSSING.lead(-5,-3,-6,-5,3,-78);end=PAST;bank=-4;slide=3;
                 if(!crown && family==FencingSchool.IRON)read=rest.lead(-2,3,-7,45,46,18);
             }
-            case PIERCE -> {load=COIL;hit=DRIVE;end=LUNGE;push=10;read=DEFLECT.lead(-3,-5,-6,-13,5,72);bank=-2;}
+            case PIERCE -> {
+                // The rear hand passes low by the hip before opening
+                // behind the long thrust. The sword shoulder leads.
+                load=COIL;hit=DRIVE.free(2,-6,2);end=LUNGE;push=10;
+                read=DEFLECT.lead(-3,-5,-6,-13,5,72);bank=-2;
+            }
             case HEW -> {
                 load=crown?HILT:FLOAT;hit=CHOP;end=DOWN;push=9;
                 // Keep a raised hilt in front of the shoulder. A direct
@@ -198,8 +208,25 @@ public final class RoadForm {
         beat(wind,load,bank,2,Cue.STEP);
         beat(contact,hit,slide,-push,Cue.CUT);
         beat(finish,end,slide-1,-push-1,Cue.MISS);
-        beat(finish+(length-finish)/3,end,slide-1,-push-1,Cue.STEP);
+        beat(finish+(length-finish)/3,unwind(family,end),slide-1,-push-1,Cue.STEP);
         beat(length,rest,slide-1,-push*.42F,Cue.RETURN);
+    }
+
+    /** After a full follow-through, bring the hand around the shoulder
+     * instead of folding the elbow directly through it. */
+    private GuardPose unwind(FencingSchool family,GuardPose end){
+        if(actor.kind==Kind.HUNTER && (cut==Cut.HEAD || cut==Cut.RUSH))return end.free(-5,2,1);
+        if(actor.kind!=Kind.TEACHER)return end;
+        return switch(cut){
+            case HEAD,HEW,PIERCE -> end.free(-5,2,1);
+            case BELL -> family==FencingSchool.TIDE?
+                end.lead(-3,2,-6,end.bearing(),end.incline(),end.edge()).free(-2,-2,-4):end;
+            case RUSH,ASCEND -> family==FencingSchool.GALE?
+                end.lead(1,2,-5,end.bearing(),end.incline(),end.edge()):end;
+            case SCYTHE -> family==FencingSchool.GALE?
+                end.lead(-1,-4,-6,end.bearing(),end.incline(),end.edge()):end;
+            default -> end;
+        };
     }
 
     private void beat(int tick,GuardPose g,float x,float z,Cue cue){
@@ -230,7 +257,7 @@ public final class RoadForm {
      * passing proximity is not an invitation to grab it and let go. */
     float support(float time){
         if(brace==0 || actor.kind!=Kind.TEACHER)return brace;
-        float f=Math.clamp(Math.min((time-launch+3)/3,(length-time)/4),0,1);
+        float f=Math.clamp(Math.min((time-launch+3)/3,(finish+2-time)/2),0,1);
         return brace*f*f*(3-2*f);
     }
 

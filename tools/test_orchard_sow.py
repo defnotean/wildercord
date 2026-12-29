@@ -36,6 +36,30 @@ class OrchardSowTest(unittest.TestCase):
             for part in ('tail','head','bell','ear_1','ear_-1','fringe_1','fringe_-1'):
                 self.assertGreater(len(tracks[part]['rotation']),2,part)
 
+
+    def test_first_stand_tips_toward_the_keeper_without_burying_the_eye_or_bell(self):
+        # Reconstruct the actual head, eyes and ringer. An ear tilt alone
+        # won't turn the muzzle or bring the gaze back toward Pella.
+        model=self.pig
+        for i in range(121):
+            t=3.84*i/120
+            def at(name,p):
+                while name:
+                    joint=model.joints[name]
+                    keys=self.clips['standing'].get(name,{})
+                    p=pose(p,joint.point,sample(keys,'position',t),sample(keys,'rotation',t))
+                    name=joint.data.get('parent')
+                return p
+            chin=at('head',(0,6.56,-7.61))
+            muzzle=at('head',(0,10.11,-13.53))
+            right=at('head',(2.79,12.18,-11.21))
+            left=at('head',(-2.79,12.18,-11.21))
+            bell=at('bell',(0,5.49,-7.67))
+            self.assertGreater(muzzle[0],1.2)
+            self.assertGreater(left[1]-right[1],.91)
+            self.assertGreater(right[1],muzzle[1]+.35)
+            self.assertGreater(chin[1]-bell[1],1.84)
+
     def test_the_sleeping_jaw_rests_beside_the_two_front_feet(self):
         # Follow the chin through its full ancestry. Checking only the root
         # or one toe misses the high jaw and floating belly in the old rest.

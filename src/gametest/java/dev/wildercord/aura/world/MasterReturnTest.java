@@ -65,6 +65,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
     private ServerPlayer visitor;
     private SwordMaster host;
     private final Bout[] bouts=new Bout[RINGS];
+    private final int[] middleReply=new int[MastersRules.SCHOOLS];
     private int age;
     private boolean running;
     private volatile Throwable error;
@@ -246,6 +247,8 @@ public final class MasterReturnTest implements FabricClientGameTest {
         final StringBuilder trace=new StringBuilder();
         boolean admitted;
         int inPhase,started,locks,flipped,turns;
+        int opener,reply,orbits;
+        SecondIntention.Habit read;
         long previous=-1;
         int previousBeat;
         float angle;
@@ -277,11 +280,16 @@ public final class MasterReturnTest implements FabricClientGameTest {
             }
             int current=MastersRules.phase(master.getHealth(),master.getMaxHealth());
             if(current==phase)inPhase++;
+            if(master.habit(player)==SecondIntention.Habit.ORBIT)orbits++;
             int motion=master.attackAnimation(),beat=master.edgeTick();
             long stamp=level.getGameTime()-(long)master.attackElapsed(0);
             if(motion!=0 && stamp!=previous){
                 previous=stamp;previousBeat=0;
                 if(current==phase)started++;
+                if(current==phase && SchoolForms.byId(master.technique())!=null){
+                    if(opener==0)opener=master.technique();
+                    else if(reply==0){reply=master.technique();read=master.habit(player);}
+                }
                 trace.append(master.technique()!=0?master.technique():-motion).append('@').append(age).append(',');
             }
             if(motion!=0 && beat>0 && master.state(AuraFighter.WINDUP)){
@@ -316,6 +324,21 @@ public final class MasterReturnTest implements FabricClientGameTest {
                 " moving="+turns+" hp="+player.getHealth()+" pressure="+result+" sequence="+trace);
             master.discard();player.discard();
             visitor.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(player.getUUID())));
+            System.out.println("RETURN_TURN "+school+" "+MastersRules.schoolId(school)+" phase="+phase+
+                " orbits="+orbits+" opener="+opener+" reply="+reply+" read="+read);
+            switch(SchoolReading.of(school)){
+                case GALE,STONE,HOURGLASS,DAWN -> {
+                    // These four repeated their complete move lists at
+                    // 41% and 11%. Compare actual choices, not timestamps.
+                    require(opener==SchoolForms.FIRST+school*SchoolForms.PER_SCHOOL &&
+                        orbits>=15 && reply!=0 && read==SecondIntention.Habit.ORBIT,
+                        "no confirmed circuit "+school+" "+phase+" "+read+" "+trace);
+                    if(phase==1)middleReply[school]=reply;
+                    else require(middleReply[school]!=0 && middleReply[school]!=reply,
+                        "same second form on both circuits "+school+" "+reply);
+                }
+                default -> {}
+            }
             require(admitted && inPhase>=70 && started>=2 && locks>0 && turns>=70 && flipped>0,
                 "incomplete later phase "+school+" "+phase+" "+trace);
         }

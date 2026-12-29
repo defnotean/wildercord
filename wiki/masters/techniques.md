@@ -31,7 +31,7 @@ There are 16 Sword Masters, one for each breathing method. Each one fights with 
 | [Dawn](#dawn) | [Dawn Breath]({{ '/progression/breathing-methods/' | relative_url }}#dawn) | Noon Glare | [Ward]({{ '/progression/techniques/' | relative_url }}) | 23 |
 | [Venom](#venom) | [Venom Breath]({{ '/progression/breathing-methods/' | relative_url }}#venom) | Serpent Coil | [Bind]({{ '/progression/techniques/' | relative_url }}) | 23 |
 
-Your **first clear** of a Master teaches you its technique part, once. Several Masters teach the same part (for example Bind), so a later clear of another one may only record the win.
+Your **first clear** teaches the technique part if you still need it. Some Masters teach the same part. Each school awards **2 Master's Steel** on its first clear and **1** on each repeat. Use it to temper your bonded blade at an anvil.
 
 ## Reading a strike
 
@@ -40,27 +40,29 @@ Your **first clear** of a Master teaches you its technique part, once. Several M
 | Broad cut | A wide sweeping cut in front | Back off or guard (step out of reach) |
 | Low sweep | The blade sweeps along the ground | Jump |
 | High sweep | The blade cuts at head height | Crouch |
-| Line | A thrust, lunge, cleave or other straight cut along one narrow lane | Sidestep out of the lane |
-| Circle | A whirl, or any strike thrown spinning | Leave the circle (step out of the radius) |
+| Straight cut | The point or edge drives forward from a planted foot | Sidestep past the point |
+| Turn | The blade wraps around the fighter as the shoulders turn | Clear the turning blade |
+
+Watch the projected weapon and the next footfall. A cut needs contact with the moving weapon. A fresh draw can change direction. Lingering fire, cracked ground and other hazards have their own warnings.
 
 In the tables below every strike is named, and the **Answers** column gives the answer for each strike in order.
 
-**Heavy** strikes wind up longer and hit harder. **Quick** strikes wind up faster and hit lighter. A strike *with a step in* closes distance first, so standing just out of reach is not enough. After the last strike the Master needs a moment to **recover**: that is your opening to hit back.
+**Heavy** strikes wind up longer and hit harder. **Quick** strikes wind up faster and hit lighter. A strike *with a step in* closes distance first, so standing just out of reach is not enough. The last strike leaves the Master open. Use the **recovery** to hit back.
 
-**Pace.** Each school has its own pace, shown under its name: how long each wind-up takes, and how long the Master stays open after.
+**Pace.** Times run from the committed draw and assume all the strikes go ahead. A feint can delay the draw. An interrupted sequence can end early. Watch the boss bar for **Open to counters**.
 
 **Base damage** is the whole technique if every strike lands, in health points (2 points is one heart), before your defence and elemental match-ups. One technique can never deal more than 1.75 times a single hit. Masters on Stone's footing hit 10% harder.
 
-Jump to a school: [Ember](#ember) · [Gale](#gale) · [Stone](#stone) · [Rime](#rime) · [Thunder](#thunder) · [Verdant](#verdant) · [Hollow](#hollow) · [Starlit](#starlit) · [Hourglass](#hourglass) · [Crimson](#crimson) · [Tide](#tide) · [Iron](#iron) · [Dune](#dune) · [Echo](#echo) · [Dawn](#dawn) · [Venom](#venom)
+**Choose a school**  [Ember](#ember) · [Gale](#gale) · [Stone](#stone) · [Rime](#rime) · [Thunder](#thunder) · [Verdant](#verdant) · [Hollow](#hollow) · [Starlit](#starlit) · [Hourglass](#hourglass) · [Crimson](#crimson) · [Tide](#tide) · [Iron](#iron) · [Dune](#dune) · [Echo](#echo) · [Dawn](#dawn) · [Venom](#venom)
 
-## Ember Master
+## Ember
 {: #ember}
 
-34 techniques. Breathing method: [Ember Breath]({{ '/progression/breathing-methods/' | relative_url }}#ember). More about this school: [Ember Master]({{ '/masters/ember/' | relative_url }}).
+34 techniques in [Ember Breath]({{ '/progression/breathing-methods/' | relative_url }}#ember). Read the [Ember Master guide]({{ '/masters/ember/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.65 s. After a technique it stays open for 0.3 to 0.65 s.
-- **Signature:** Cinder Wake, Kiln Ring.
-- **First clear teaches:** Echo.
+- Wind-ups for the numbered techniques take 0.3 to 0.65 s. Recovery takes 0.3 to 0.65 s.
+- Watch for **Cinder Wake, Kiln Ring**.
+- A first clear teaches **Echo**.
 
 > Ember master: Leave my broad cut, then step out of the burning lanes.
 
@@ -68,60 +70,60 @@ Jump to a school: [Ember](#ember) · [Gale](#gale) · [Stone](#stone) · [Rime](
 
 Watch for a sweep after 0.55 s, a thrust after 0.5 s or a crescent after 0.6 s. The Master needs 0.45 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Bellows Path | Leave the red lane, then jump the flare. | 0.65 s → 1.1 s | 0.55 s |
-| Hearth Spill | Clear the coals, then step back inside. | 0.6 s → 1.15 s | 0.65 s |
-| Wildfire Fan | Slip between the forks. Duck the return. | 0.55 s → 1 s | 0.5 s |
-| Bonfire Heart | Jump the first blast. Move out of the next two. | 0.65 s → 1 s → 1.45 s | 0.75 s |
+| Bellows Path | Sidestep the downward chop, then jump the low return. | 0.65 s → 1.1 s | 0.55 s |
+| Hearth Spill | Move away from the rising edge. The heavy drop follows. | 0.6 s → 1.15 s | 0.65 s |
+| Wildfire Fan | Back out of the first slash. Duck under the return. | 0.55 s → 1 s | 0.5 s |
+| Bonfire Heart | Jump the ankle cut. Two more blows follow your landing. | 0.65 s → 1 s → 1.45 s | 0.75 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Kindling Cut** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 0.85 s | 0.35 s | 36.0 |
 | **Ember Cross** | Falling cut → Falling cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.0 |
 | **Rising Flame** | Low sweep → Upward cut | Jump → Sidestep | 0.85 s | 0.35 s | 35.1 |
-| **Searing Lunge** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Searing Lunge** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Hearth Breaker** | Heavy cleave | Sidestep | 0.65 s | 0.5 s | 40.4 |
 | **Cinder Flurry** | Quick sweeping cut → Quick sweeping cut → Quick thrust | Back off or guard → Back off or guard → Sidestep | 1.05 s | 0.4 s | 38.9 |
-| **Flare Step** | Falling cut with a 2-block step in → Sweeping cut | Sidestep → Back off or guard | 0.9 s | 0.35 s | 36.0 |
+| **Flare Step** | Falling cut with a step in → Sweeping cut | Sidestep → Back off or guard | 0.9 s | 0.35 s | 36.0 |
 | **Scorch Line** | Driving cut → Thrust | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.9 |
-| **Wildfire Turn** | Spinning sweeping cut | Leave the circle | 0.55 s | 0.3 s | 27.0 |
-| **Bellows Drive** | Palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 0.9 s | 0.35 s | 29.7 |
+| **Wildfire Turn** | Spinning sweeping cut | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
+| **Bellows Drive** | Palm strike → Lunge with a step in | Sidestep → Sidestep | 0.9 s | 0.35 s | 29.7 |
 | **Brand and Burn** | High sweep → Low sweep | Crouch → Jump | 0.85 s | 0.35 s | 35.1 |
-| **Kiln Spiral** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
+| **Kiln Spiral** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
 | **Spark Scatter** | Quick thrust → Quick thrust → Quick thrust | Sidestep → Sidestep → Sidestep | 1.05 s | 0.4 s | 40.2 |
 | **Blaze Crescent** | Rising cut → Falling cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.0 |
 | **Coalfall** | Upward cut → Heavy cleave | Sidestep → Sidestep | 1 s | 0.55 s | 44.9 |
 | **Furnace Gate** | Sweeping cut → Sweeping cut → Heavy thrust | Back off or guard → Back off or guard → Sidestep | 1.35 s | 0.6 s | 50.5 |
 | **Smoke Feint** | Quick palm strike → High sweep | Sidestep → Crouch | 0.8 s | 0.35 s | 27.2 |
 | **Ashen Reply** | Reply cut → Sweeping cut | Sidestep → Back off or guard | 0.85 s | 0.35 s | 36.0 |
-| **Molten Arc** | Spinning sweeping cut → Sweeping cut | Leave the circle → Back off or guard | 0.9 s | 0.35 s | 36.0 |
-| **Pyre Crash** | Cleave with a 4-block step in | Sidestep | 0.55 s | 0.3 s | 31.0 |
+| **Molten Arc** | Spinning sweeping cut → Sweeping cut | Clear the turning blade → Back off or guard | 0.9 s | 0.35 s | 36.0 |
+| **Pyre Crash** | Cleave with a step in | Sidestep | 0.55 s | 0.3 s | 31.0 |
 | **Lantern Sweep** | Low sweep → Low sweep | Jump → Jump | 0.85 s | 0.35 s | 34.2 |
-| **Flash Point** | Quick dropping cut → Lunge with a 2-block step in | Sidestep → Sidestep | 0.85 s | 0.35 s | 33.4 |
-| **Burning Wheel** | Whirl → Spinning sweeping cut | Leave the circle → Leave the circle | 0.95 s | 0.35 s | 36.0 |
+| **Flash Point** | Quick dropping cut → Lunge with a step in | Sidestep → Sidestep | 0.85 s | 0.35 s | 33.4 |
+| **Burning Wheel** | Whirl → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.95 s | 0.35 s | 36.0 |
 | **Tinder Snap** | Quick falling cut → Quick falling cut → Quick upward cut | Sidestep → Sidestep → Sidestep | 1.05 s | 0.4 s | 38.2 |
 | **Crown of Flame** | High sweep → High sweep → Heavy cleave | Crouch → Crouch → Sidestep | 1.35 s | 0.6 s | 52.4 |
 | **Ember Rain** | Plunge → Plunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 34.2 |
-| **Firebrand Rush** | Driving cut with a 2-block step in → Thrust with a 2-block step in | Sidestep → Sidestep | 0.95 s | 0.35 s | 36.9 |
+| **Firebrand Rush** | Driving cut with a step in → Thrust with a step in | Sidestep → Sidestep | 0.95 s | 0.35 s | 36.9 |
 | **Forge Hammer** | Heavy cleave → Heavy cleave | Sidestep → Sidestep | 1.15 s | 0.55 s | 52.5 |
-| **Dragon Coil** | Low sweep → Spinning sweeping cut | Jump → Leave the circle | 0.9 s | 0.35 s | 35.1 |
+| **Dragon Coil** | Low sweep → Spinning sweeping cut | Jump → Clear the turning blade | 0.9 s | 0.35 s | 35.1 |
 | **Flicker Cut** | Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard | 0.75 s | 0.35 s | 30.6 |
-| **Slag Turn** | Rising cut → Spinning sweeping cut | Sidestep → Leave the circle | 0.9 s | 0.35 s | 36.0 |
+| **Slag Turn** | Rising cut → Spinning sweeping cut | Sidestep → Clear the turning blade | 0.9 s | 0.35 s | 36.0 |
 | **Sunset Draw** | Rising cut → High sweep | Sidestep → Crouch | 0.85 s | 0.35 s | 36.0 |
 | **Inferno Chain** | Sweeping cut → Falling cut → Thrust → Heavy upward cut | Back off or guard → Sidestep → Sidestep → Sidestep | 1.7 s | 0.65 s | 52.5 |
-| **Last Cinder** | Falling cut with a 2-block step in → Falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Leave the circle → Sidestep | 1.8 s | 0.65 s | 52.5 |
+| **Last Cinder** | Falling cut with a step in → Falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Clear the turning blade → Sidestep | 1.8 s | 0.65 s | 52.5 |
 
-## Gale Master
+## Gale
 {: #gale}
 
-33 techniques. Breathing method: [Gale Breath]({{ '/progression/breathing-methods/' | relative_url }}#gale). More about this school: [Gale Master]({{ '/masters/gale/' | relative_url }}).
+33 techniques in [Gale Breath]({{ '/progression/breathing-methods/' | relative_url }}#gale). Read the [Gale Master guide]({{ '/masters/gale/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.45 s. After a technique it stays open for 0.2 to 0.5 s.
-- **Signature:** Crosswind Reprise.
-- **First clear teaches:** Afterimage.
+- Wind-ups for the numbered techniques take 0.3 to 0.45 s. Recovery takes 0.2 to 0.5 s.
+- Watch for **Crosswind Reprise**.
+- A first clear teaches **Afterimage**.
 
 > Gale master: I step aside, then strike where you stood. Leave the lane or parry, then counter.
 
@@ -129,59 +131,59 @@ Watch for a sweep after 0.55 s, a thrust after 0.5 s or a crescent after 0.6 s. 
 
 Watch for a sweep after 0.45 s, a thrust after 0.4 s or a crescent after 0.5 s. The Master needs 0.35 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Returning Kite | Dodge the diagonal. Turn to face the return. | 0.5 s → 0.9 s | 0.45 s |
-| Vane Vault | Step past the landing and duck the high spin. | 0.6 s → 0.95 s | 0.4 s |
-| Swallow Stairs | Cross the first gust and keep moving sideways. | 0.5 s → 0.85 s → 1.25 s | 0.5 s |
-| Eye of the Gust | Enter the eye, then leave by the open side. | 0.65 s → 1.1 s | 0.6 s |
+| Returning Kite | Watch the leaping hand. Clear the far wing on its return. | 0.5 s → 0.9 s | 0.45 s |
+| Vane Vault | Step off the landing point, then duck the high turn. | 0.6 s → 0.95 s | 0.4 s |
+| Swallow Stairs | Two vaults change sides. Jump the final sweep. | 0.5 s → 0.85 s → 1.25 s | 0.5 s |
+| Eye of the Gust | Wait for the turn to commit before dodging the leap. | 0.65 s → 1.1 s | 0.6 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
-| **Zephyr Point** | Thrust with a 2-block step in | Sidestep | 0.45 s | 0.2 s | 28.4 |
+| **Zephyr Point** | Thrust with a step in | Sidestep | 0.45 s | 0.2 s | 28.4 |
 | **Crosswind Pair** | Quick thrust → Quick thrust | Sidestep → Sidestep | 0.7 s | 0.25 s | 32.1 |
 | **Gust Cut** | Quick sweeping cut | Back off or guard | 0.4 s | 0.2 s | 22.9 |
 | **Swallow Turn** | High sweep → Sweeping cut | Crouch → Back off or guard | 0.7 s | 0.25 s | 36.0 |
 | **Jade Needle** | Quick thrust → Quick thrust | Sidestep → Sidestep | 0.7 s | 0.25 s | 32.1 |
-| **Kite String** | Lunge with a 4-block step in | Sidestep | 0.45 s | 0.2 s | 28.4 |
+| **Kite String** | Lunge with a step in | Sidestep | 0.45 s | 0.2 s | 28.4 |
 | **Squall Line** | Quick sweeping cut → Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1 s | 0.3 s | 38.2 |
 | **Updraft** | Low sweep → Upward cut | Jump → Sidestep | 0.7 s | 0.25 s | 35.1 |
 | **Feather Fall** | Upward cut → Dropping cut | Sidestep → Sidestep | 0.7 s | 0.25 s | 35.1 |
-| **Tailwind Rush** | Driving cut with a 2-block step in → Quick thrust | Sidestep → Sidestep | 0.75 s | 0.25 s | 34.1 |
-| **Cyclone** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 0.8 s | 0.25 s | 36.0 |
-| **Hawk Dive** | Plunge with a 2-block step in | Sidestep | 0.45 s | 0.2 s | 25.6 |
+| **Tailwind Rush** | Driving cut with a step in → Quick thrust | Sidestep → Sidestep | 0.75 s | 0.25 s | 34.1 |
+| **Cyclone** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.8 s | 0.25 s | 36.0 |
+| **Hawk Dive** | Plunge with a step in | Sidestep | 0.45 s | 0.2 s | 25.6 |
 | **Reed Bend** | Quick low sweep → Quick high sweep | Jump → Crouch | 0.7 s | 0.25 s | 29.8 |
 | **Whistling Reply** | Reply cut → Reply cut | Sidestep → Sidestep | 0.7 s | 0.25 s | 36.0 |
 | **Skyward Cross** | Rising cut → Rising cut | Sidestep → Sidestep | 0.7 s | 0.25 s | 36.0 |
 | **Gale Lattice** | Quick falling cut → Quick falling cut → Quick thrust | Sidestep → Sidestep → Sidestep | 1 s | 0.3 s | 38.9 |
 | **Drifting Palm** | Palm strike → Quick thrust | Sidestep → Sidestep | 0.7 s | 0.25 s | 26.9 |
-| **Vortex** | Whirl | Leave the circle | 0.45 s | 0.2 s | 27.0 |
+| **Vortex** | Whirl | Clear the turning blade | 0.45 s | 0.2 s | 27.0 |
 | **Sparrow Flurry** | Quick thrust → Quick sweeping cut → Quick thrust → Quick sweeping cut | Sidestep → Back off or guard → Sidestep → Back off or guard | 1.3 s | 0.35 s | 43.9 |
 | **Headwind** | High sweep → High sweep | Crouch → Crouch | 0.7 s | 0.25 s | 36.0 |
-| **Shear** | Sweeping cut → Lunge with a 2-block step in | Back off or guard → Sidestep | 0.75 s | 0.25 s | 36.9 |
-| **Dust Devil** | Low sweep → Spinning sweeping cut | Jump → Leave the circle | 0.75 s | 0.25 s | 35.1 |
-| **Storm Eye** | Quick palm strike → Whirl | Sidestep → Leave the circle | 0.75 s | 0.25 s | 27.2 |
+| **Shear** | Sweeping cut → Lunge with a step in | Back off or guard → Sidestep | 0.75 s | 0.25 s | 36.9 |
+| **Dust Devil** | Low sweep → Spinning sweeping cut | Jump → Clear the turning blade | 0.75 s | 0.25 s | 35.1 |
+| **Storm Eye** | Quick palm strike → Whirl | Sidestep → Clear the turning blade | 0.75 s | 0.25 s | 27.2 |
 | **Thousand Leaves** | Quick sweeping cut → Quick sweeping cut → Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard → Back off or guard → Back off or guard | 1.3 s | 0.35 s | 42.8 |
 | **Needle Rain** | Quick dropping cut → Quick dropping cut → Quick thrust | Sidestep → Sidestep → Sidestep | 1 s | 0.3 s | 37.6 |
-| **Wind Rider** | Driving cut with a 4-block step in | Sidestep | 0.45 s | 0.2 s | 27.0 |
+| **Wind Rider** | Driving cut with a step in | Sidestep | 0.45 s | 0.2 s | 27.0 |
 | **Crane Wing** | Rising cut → High sweep | Sidestep → Crouch | 0.7 s | 0.25 s | 36.0 |
-| **Slipstream** | Quick falling cut with a 2-block step in → Quick falling cut with a 2-block step in | Sidestep → Sidestep | 0.7 s | 0.25 s | 30.6 |
-| **Tempest Spiral** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 0.8 s | 0.25 s | 36.0 |
-| **Breeze Feint** | Quick high sweep → Lunge with a 2-block step in | Crouch → Sidestep | 0.75 s | 0.25 s | 34.2 |
+| **Slipstream** | Quick falling cut with a step in → Quick falling cut with a step in | Sidestep → Sidestep | 0.7 s | 0.25 s | 30.6 |
+| **Tempest Spiral** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.8 s | 0.25 s | 36.0 |
+| **Breeze Feint** | Quick high sweep → Lunge with a step in | Crouch → Sidestep | 0.75 s | 0.25 s | 34.2 |
 | **Cloud Split** | Upward cut → Heavy cleave | Sidestep → Sidestep | 0.85 s | 0.45 s | 44.9 |
 | **Howling Cross** | Falling cut → Falling cut → Heavy thrust | Sidestep → Sidestep → Sidestep | 1.15 s | 0.5 s | 50.5 |
-| **Last Gale** | Thrust with a 2-block step in → Quick sweeping cut → Spinning sweeping cut → Lunge with a 2-block step in | Sidestep → Back off or guard → Leave the circle → Sidestep | 1.45 s | 0.35 s | 49.8 |
+| **Last Gale** | Thrust with a step in → Quick sweeping cut → Spinning sweeping cut → Lunge with a step in | Sidestep → Back off or guard → Clear the turning blade → Sidestep | 1.45 s | 0.35 s | 49.8 |
 
-## Stone Master
+## Stone
 {: #stone}
 
-33 techniques. Breathing method: [Stone Breath]({{ '/progression/breathing-methods/' | relative_url }}#stone). More about this school: [Stone Master]({{ '/masters/stone/' | relative_url }}).
+33 techniques in [Stone Breath]({{ '/progression/breathing-methods/' | relative_url }}#stone). Read the [Stone Master guide]({{ '/masters/stone/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.45 to 0.85 s. After a technique it stays open for 0.45 to 0.8 s.
-- **Signature:** Stone Fracture, Stone Fault March.
-- **First clear teaches:** Sunder.
+- Wind-ups for the numbered techniques take 0.45 to 0.85 s. Recovery takes 0.45 to 0.8 s.
+- Watch for **Stone Fracture, Stone Fault March**.
+- A first clear teaches **Sunder**.
 
 > Stone master: Hit my back or axe my guard while I brace. Then dodge the reply and counter.
 
@@ -189,16 +191,16 @@ Watch for a sweep after 0.45 s, a thrust after 0.4 s or a crescent after 0.5 s. 
 
 Watch for a sweep after 0.75 s, a thrust after 0.65 s or a crescent after 0.7 s. The Master needs 0.65 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Quarry Steps | Jump each advancing ledge. | 0.75 s → 1.15 s → 1.6 s | 0.75 s |
-| Dolmen Press | Stand on the seam, then abandon it. | 0.7 s → 1.25 s | 0.7 s |
-| Granite Drum | Jump the first ring and run in close. | 0.8 s → 1.25 s | 0.8 s |
-| Split Monolith | Clear the slab. Move diagonally at the cracks. | 0.8 s → 1.35 s | 0.85 s |
+| Quarry Steps | Three cuts near the ground. Keep clear until the last slam. | 0.75 s → 1.15 s → 1.6 s | 0.75 s |
+| Dolmen Press | Give the shoulder room, then slip beside the overhead strike. | 0.7 s → 1.25 s | 0.7 s |
+| Granite Drum | Jump the first cut. The second comes through the middle. | 0.8 s → 1.25 s | 0.8 s |
+| Split Monolith | The sword comes back down on the same spot. Leave it. | 0.8 s → 1.35 s | 0.85 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Boulder Drop** | Heavy cleave | Sidestep | 0.75 s | 0.65 s | 44.4 |
 | **Bedrock Sweep** | Heavy sweeping cut | Back off or guard | 0.75 s | 0.65 s | 38.6 |
@@ -206,42 +208,42 @@ Watch for a sweep after 0.75 s, a thrust after 0.65 s or a crescent after 0.7 s.
 | **Landslide** | Low sweep → Heavy low sweep | Jump → Jump | 1.2 s | 0.7 s | 43.3 |
 | **Obelisk Thrust** | Heavy thrust | Sidestep | 0.75 s | 0.65 s | 40.5 |
 | **Cairn Breaker** | Upward cut → Heavy cleave | Sidestep → Sidestep | 1.2 s | 0.7 s | 49.4 |
-| **Mountain Turn** | Heavy whirl | Leave the circle | 0.85 s | 0.65 s | 38.6 |
+| **Mountain Turn** | Heavy whirl | Clear the turning blade | 0.85 s | 0.65 s | 38.6 |
 | **Ridge Line** | Sweeping cut → Heavy thrust | Back off or guard → Sidestep | 1.2 s | 0.7 s | 46.8 |
 | **Granite Palm** | Palm strike → Heavy cleave | Sidestep → Sidestep | 1.2 s | 0.7 s | 41.5 |
-| **Avalanche Step** | Cleave with a 2-block step in | Sidestep | 0.65 s | 0.45 s | 34.2 |
+| **Avalanche Step** | Cleave with a step in | Sidestep | 0.65 s | 0.45 s | 34.2 |
 | **Fault Cross** | Heavy falling cut → Heavy falling cut | Sidestep → Sidestep | 1.3 s | 0.7 s | 51.5 |
 | **Iron Root** | Low sweep → Low sweep → Heavy upward cut | Jump → Jump → Sidestep | 1.65 s | 0.75 s | 52.8 |
 | **Crag Hammer** | Heavy dropping cut → Heavy dropping cut | Sidestep → Sidestep | 1.3 s | 0.7 s | 48.9 |
-| **Monolith Drive** | Driving cut with a 2-block step in | Sidestep | 0.65 s | 0.45 s | 29.7 |
-| **Gravel Spin** | Spinning sweeping cut | Leave the circle | 0.65 s | 0.45 s | 29.7 |
-| **Tectonic Shift** | Sweeping cut → Sweeping cut → Heavy spinning sweeping cut | Back off or guard → Back off or guard → Leave the circle | 1.75 s | 0.75 s | 54.5 |
+| **Monolith Drive** | Driving cut with a step in | Sidestep | 0.65 s | 0.45 s | 29.7 |
+| **Gravel Spin** | Spinning sweeping cut | Clear the turning blade | 0.65 s | 0.45 s | 29.7 |
+| **Tectonic Shift** | Sweeping cut → Sweeping cut → Heavy spinning sweeping cut | Back off or guard → Back off or guard → Clear the turning blade | 1.75 s | 0.75 s | 54.5 |
 | **Keystone** | High sweep → Heavy cleave | Crouch → Sidestep | 1.2 s | 0.7 s | 49.4 |
 | **Cliff Face** | Heavy rising cut | Sidestep | 0.75 s | 0.65 s | 38.6 |
 | **Basalt Wall** | High sweep → High sweep | Crouch → Crouch | 1.1 s | 0.5 s | 39.6 |
 | **Marble Reply** | Heavy reply cut | Sidestep | 0.75 s | 0.65 s | 38.6 |
 | **Sediment** | Plunge → Heavy plunge | Sidestep → Sidestep | 1.2 s | 0.7 s | 43.3 |
-| **Quake Lunge** | Lunge with a 4-block step in | Sidestep | 0.65 s | 0.45 s | 31.2 |
+| **Quake Lunge** | Lunge with a step in | Sidestep | 0.65 s | 0.45 s | 31.2 |
 | **Rockslide Chain** | Sweeping cut → Sweeping cut → Sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.55 s | 0.55 s | 49.5 |
 | **Anvil Fall** | Heavy upward cut → Heavy cleave | Sidestep → Sidestep | 1.3 s | 0.7 s | 55.3 |
-| **Tor Spiral** | Whirl → Heavy cleave | Leave the circle → Sidestep | 1.2 s | 0.7 s | 49.4 |
+| **Tor Spiral** | Whirl → Heavy cleave | Clear the turning blade → Sidestep | 1.2 s | 0.7 s | 49.4 |
 | **Shale Split** | Quick falling cut → Heavy thrust | Sidestep → Sidestep | 1.15 s | 0.7 s | 43.9 |
 | **Bastion** | Palm strike → Heavy sweeping cut | Sidestep → Back off or guard | 1.2 s | 0.7 s | 37.6 |
 | **Rift Open** | Heavy low sweep → Heavy rising cut | Jump → Sidestep | 1.3 s | 0.7 s | 50.2 |
 | **Stone Rain** | Dropping cut → Dropping cut → Dropping cut | Sidestep → Sidestep → Sidestep | 1.55 s | 0.55 s | 47.0 |
 | **Menhir** | Heavy thrust → Heavy thrust | Sidestep → Sidestep | 1.3 s | 0.7 s | 54.1 |
-| **Deep Quarry** | Cleave with a 2-block step in → Heavy spinning sweeping cut | Sidestep → Leave the circle | 1.3 s | 0.7 s | 48.5 |
+| **Deep Quarry** | Cleave with a step in → Heavy spinning sweeping cut | Sidestep → Clear the turning blade | 1.3 s | 0.7 s | 48.5 |
 | **Earthsplitter** | Heavy cleave → Falling cut → Heavy cleave | Sidestep → Sidestep → Sidestep | 1.75 s | 0.75 s | 57.8 |
-| **Last Stone** | Low sweep → Heavy upward cut → Spinning sweeping cut → Heavy cleave | Jump → Sidestep → Leave the circle → Sidestep | 2.2 s | 0.8 s | 57.8 |
+| **Last Stone** | Low sweep → Heavy upward cut → Spinning sweeping cut → Heavy cleave | Jump → Sidestep → Clear the turning blade → Sidestep | 2.2 s | 0.8 s | 57.8 |
 
-## Rime Master
+## Rime
 {: #rime}
 
-26 techniques. Breathing method: [Rime Breath]({{ '/progression/breathing-methods/' | relative_url }}#rime). More about this school: [Rime Master]({{ '/masters/rime/' | relative_url }}).
+26 techniques in [Rime Breath]({{ '/progression/breathing-methods/' | relative_url }}#rime). Read the [Rime Master guide]({{ '/masters/rime/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.55 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Rime Lattice.
-- **First clear teaches:** Ward.
+- Wind-ups for the numbered techniques take 0.3 to 0.55 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Rime Lattice**.
+- A first clear teaches **Ward**.
 
 > Rime master: My frost marks a cross under you. Keep moving before it freezes.
 
@@ -249,16 +251,16 @@ Watch for a sweep after 0.75 s, a thrust after 0.65 s or a crescent after 0.7 s.
 
 Watch for a sweep after 0.6 s, a thrust after 0.45 s or a crescent after 0.55 s. The Master needs 0.4 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Hoarfrost Lattice | Leave the point, then stand between the ice spokes. | 0.6 s → 1.2 s | 0.55 s |
-| Frozen Window | Stay inside the ice until the centre flashes. | 0.6 s → 1.1 s | 0.6 s |
-| Skaters Weave | Follow the moving gaps in the three rows. | 0.65 s → 1.05 s → 1.45 s | 0.5 s |
-| Whiteout Shards | Sidestep twice. The second thrust takes a new bearing. | 0.7 s → 1.15 s | 0.6 s |
+| Hoarfrost Lattice | Move across the point and keep going through the riposte. | 0.6 s → 1.2 s | 0.55 s |
+| Frozen Window | Back off the first cut. Sidestep the long thrust. | 0.6 s → 1.1 s | 0.6 s |
+| Skaters Weave | Two skating thrusts cross over. Jump the low finish. | 0.65 s → 1.05 s → 1.45 s | 0.5 s |
+| Whiteout Shards | Move outside the cut, then step across the thrust. | 0.7 s → 1.15 s | 0.6 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Frost Needle** | Thrust | Sidestep | 0.45 s | 0.3 s | 28.4 |
 | **Hoarfrost Cut** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 0.75 s | 0.35 s | 36.0 |
@@ -267,13 +269,13 @@ Watch for a sweep after 0.6 s, a thrust after 0.45 s or a crescent after 0.55 s.
 | **Icicle Rain** | Dropping cut → Dropping cut → Dropping cut | Sidestep → Sidestep → Sidestep | 1.05 s | 0.4 s | 42.7 |
 | **Snowdrift Sweep** | Low sweep → Low sweep | Jump → Jump | 0.75 s | 0.35 s | 34.2 |
 | **Permafrost** | Low sweep → Heavy upward cut | Jump → Sidestep | 0.85 s | 0.35 s | 40.5 |
-| **Frozen Lane** | Thrust with a 2-block step in → Sweeping cut | Sidestep → Back off or guard | 0.75 s | 0.35 s | 36.9 |
+| **Frozen Lane** | Thrust with a step in → Sweeping cut | Sidestep → Back off or guard | 0.75 s | 0.35 s | 36.9 |
 | **White Out** | Quick sweeping cut → Quick sweeping cut → Quick thrust | Back off or guard → Back off or guard → Sidestep | 1 s | 0.4 s | 38.9 |
 | **Cold Snap** | Quick thrust → Quick thrust | Sidestep → Sidestep | 0.7 s | 0.35 s | 32.1 |
-| **Sleet Turn** | Spinning sweeping cut | Leave the circle | 0.45 s | 0.3 s | 27.0 |
+| **Sleet Turn** | Spinning sweeping cut | Clear the turning blade | 0.45 s | 0.3 s | 27.0 |
 | **Floe Split** | Upward cut → Falling cut | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.0 |
-| **Crystal Point** | Lunge with a 2-block step in | Sidestep | 0.45 s | 0.3 s | 28.4 |
-| **Blizzard Wheel** | Whirl | Leave the circle | 0.45 s | 0.3 s | 27.0 |
+| **Crystal Point** | Lunge with a step in | Sidestep | 0.45 s | 0.3 s | 28.4 |
+| **Blizzard Wheel** | Whirl | Clear the turning blade | 0.45 s | 0.3 s | 27.0 |
 | **Shiver Palm** | Palm strike → Thrust | Sidestep → Sidestep | 0.75 s | 0.35 s | 29.7 |
 | **Hailstone Drop** | Plunge → Heavy plunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 39.3 |
 | **Thin Ice** | High sweep → Low sweep | Crouch → Jump | 0.75 s | 0.35 s | 35.1 |
@@ -282,19 +284,19 @@ Watch for a sweep after 0.6 s, a thrust after 0.45 s or a crescent after 0.55 s.
 | **Frostbite Flurry** | Quick falling cut → Quick falling cut → Quick sweeping cut → Quick sweeping cut | Sidestep → Sidestep → Back off or guard → Back off or guard | 1.3 s | 0.4 s | 42.8 |
 | **Polar Drive** | Driving cut → Thrust | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.9 |
 | **Glaze Cut** | High sweep → High sweep | Crouch → Crouch | 0.75 s | 0.35 s | 36.0 |
-| **Snowblind** | Quick palm strike → Spinning sweeping cut | Sidestep → Leave the circle | 0.75 s | 0.35 s | 27.2 |
-| **Cold Current** | Low sweep → Spinning sweeping cut | Jump → Leave the circle | 0.8 s | 0.35 s | 35.1 |
+| **Snowblind** | Quick palm strike → Spinning sweeping cut | Sidestep → Clear the turning blade | 0.75 s | 0.35 s | 27.2 |
+| **Cold Current** | Low sweep → Spinning sweeping cut | Jump → Clear the turning blade | 0.8 s | 0.35 s | 35.1 |
 | **Icebound Gate** | Sweeping cut → Sweeping cut → Heavy thrust | Back off or guard → Back off or guard → Sidestep | 1.15 s | 0.4 s | 50.5 |
-| **Last Frost** | Falling cut with a 2-block step in → Sweeping cut → Spinning sweeping cut → Heavy cleave | Sidestep → Back off or guard → Leave the circle → Sidestep | 1.5 s | 0.4 s | 52.5 |
+| **Last Frost** | Falling cut with a step in → Sweeping cut → Spinning sweeping cut → Heavy cleave | Sidestep → Back off or guard → Clear the turning blade → Sidestep | 1.5 s | 0.4 s | 52.5 |
 
-## Thunder Master
+## Thunder
 {: #thunder}
 
-26 techniques. Breathing method: [Thunder Breath]({{ '/progression/breathing-methods/' | relative_url }}#thunder). More about this school: [Thunder Master]({{ '/masters/thunder/' | relative_url }}).
+26 techniques in [Thunder Breath]({{ '/progression/breathing-methods/' | relative_url }}#thunder). Read the [Thunder Master guide]({{ '/masters/thunder/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.5 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Thunder Chain.
-- **First clear teaches:** Pierce.
+- Wind-ups for the numbered techniques take 0.3 to 0.5 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Thunder Chain**.
+- A first clear teaches **Pierce**.
 
 > Thunder master: I plant three rods. Leave each circle before its bolt, and never crowd an ally.
 
@@ -302,52 +304,52 @@ Watch for a sweep after 0.6 s, a thrust after 0.45 s or a crescent after 0.55 s.
 
 Watch for a sweep after 0.5 s, a thrust after 0.4 s or a crescent after 0.45 s. The Master needs 0.3 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Rod and Fork | Step off the line, then dodge the three branches. | 0.5 s → 0.9 s | 0.55 s |
-| Storm Switch | Cross the zigzag before the second flash. | 0.6 s → 1 s | 0.6 s |
-| Thrice Struck | Three lightning marks. Move after each flash. | 0.5 s → 0.85 s → 1.3 s | 0.6 s |
-| Flashover | Duck the blue band, then jump the ground current. | 0.55 s → 0.9 s | 0.45 s |
+| Rod and Fork | Leave the drawing side. The next strike comes down. | 0.5 s → 0.9 s | 0.55 s |
+| Storm Switch | The overhead cut changes sides into a quick draw. | 0.6 s → 1 s | 0.6 s |
+| Thrice Struck | Two aimed drops precede the draw. Keep moving. | 0.5 s → 0.85 s → 1.3 s | 0.6 s |
+| Flashover | Duck the blade, then jump its return at ankle height. | 0.55 s → 0.9 s | 0.45 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Thunderclap** | Heavy cleave | Sidestep | 0.5 s | 0.3 s | 40.4 |
-| **Lightning Step** | Thrust with a 2-block step in | Sidestep | 0.4 s | 0.3 s | 28.4 |
+| **Lightning Step** | Thrust with a step in | Sidestep | 0.4 s | 0.3 s | 28.4 |
 | **Spark Jab** | Quick thrust → Quick thrust | Sidestep → Sidestep | 0.7 s | 0.35 s | 32.1 |
-| **Bolt Lunge** | Lunge with a 4-block step in | Sidestep | 0.4 s | 0.3 s | 28.4 |
+| **Bolt Lunge** | Lunge with a step in | Sidestep | 0.4 s | 0.3 s | 28.4 |
 | **Storm Front** | Quick sweeping cut → Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1 s | 0.4 s | 38.2 |
 | **Fork Cut** | Falling cut → Falling cut | Sidestep → Sidestep | 0.7 s | 0.35 s | 36.0 |
-| **Static Palm** | Palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 0.75 s | 0.35 s | 29.7 |
-| **Rolling Thunder** | Sweeping cut → Spinning sweeping cut | Back off or guard → Leave the circle | 0.75 s | 0.35 s | 36.0 |
+| **Static Palm** | Palm strike → Lunge with a step in | Sidestep → Sidestep | 0.75 s | 0.35 s | 29.7 |
+| **Rolling Thunder** | Sweeping cut → Spinning sweeping cut | Back off or guard → Clear the turning blade | 0.75 s | 0.35 s | 36.0 |
 | **Arc Flash** | Quick dropping cut → Quick thrust | Sidestep → Sidestep | 0.7 s | 0.35 s | 30.6 |
 | **Skybreaker** | Upward cut → Heavy cleave | Sidestep → Sidestep | 0.8 s | 0.35 s | 44.9 |
 | **Ozone Cut** | High sweep → Sweeping cut | Crouch → Back off or guard | 0.7 s | 0.35 s | 36.0 |
 | **Charged Reply** | Reply cut → Thrust | Sidestep → Sidestep | 0.7 s | 0.35 s | 36.9 |
-| **Thunderhead** | Whirl → Heavy cleave | Leave the circle → Sidestep | 0.8 s | 0.35 s | 44.9 |
-| **Volt Drive** | Driving cut with a 2-block step in | Sidestep | 0.4 s | 0.3 s | 27.0 |
+| **Thunderhead** | Whirl → Heavy cleave | Clear the turning blade → Sidestep | 0.8 s | 0.35 s | 44.9 |
+| **Volt Drive** | Driving cut with a step in | Sidestep | 0.4 s | 0.3 s | 27.0 |
 | **Crackle Flurry** | Quick thrust → Quick sweeping cut → Quick thrust → Quick sweeping cut | Sidestep → Back off or guard → Sidestep → Back off or guard | 1.3 s | 0.4 s | 43.9 |
 | **Ground Strike** | Plunge | Sidestep | 0.4 s | 0.3 s | 25.6 |
 | **Storm Rising** | Low sweep → Upward cut | Jump → Sidestep | 0.7 s | 0.35 s | 35.1 |
-| **Squall Bolt** | Rising cut → Thrust with a 2-block step in | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.9 |
+| **Squall Bolt** | Rising cut → Thrust with a step in | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.9 |
 | **Flash Cross** | Quick falling cut → Quick falling cut | Sidestep → Sidestep | 0.7 s | 0.35 s | 30.6 |
 | **Tempest Crown** | High sweep → High sweep | Crouch → Crouch | 0.7 s | 0.35 s | 36.0 |
-| **Thunder Wheel** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 0.75 s | 0.35 s | 36.0 |
+| **Thunder Wheel** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.75 s | 0.35 s | 36.0 |
 | **Discharge** | Heavy dropping cut → Heavy thrust | Sidestep → Sidestep | 0.9 s | 0.35 s | 46.8 |
 | **Stormcaller** | Rising cut → Rising cut | Sidestep → Sidestep | 0.7 s | 0.35 s | 36.0 |
 | **Blinding Arc** | Quick high sweep → Low sweep | Crouch → Jump | 0.7 s | 0.35 s | 32.4 |
-| **Galvanic Rush** | Driving cut with a 2-block step in → Thrust with a 2-block step in | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.9 |
-| **Last Thunder** | Thrust with a 2-block step in → Quick falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Leave the circle → Sidestep | 1.45 s | 0.4 s | 52.5 |
+| **Galvanic Rush** | Driving cut with a step in → Thrust with a step in | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.9 |
+| **Last Thunder** | Thrust with a step in → Quick falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Clear the turning blade → Sidestep | 1.45 s | 0.4 s | 52.5 |
 
-## Verdant Master
+## Verdant
 {: #verdant}
 
-26 techniques. Breathing method: [Verdant Breath]({{ '/progression/breathing-methods/' | relative_url }}#verdant). More about this school: [Verdant Master]({{ '/masters/verdant/' | relative_url }}).
+26 techniques in [Verdant Breath]({{ '/progression/breathing-methods/' | relative_url }}#verdant). Read the [Verdant Master guide]({{ '/masters/verdant/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.6 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Verdant Bloom.
-- **First clear teaches:** Rally.
+- Wind-ups for the numbered techniques take 0.3 to 0.6 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Verdant Bloom**.
+- A first clear teaches **Rally**.
 
 > Verdant master: My bloom rings the ground you stand on. Leave it before it opens, or be rooted.
 
@@ -355,52 +357,52 @@ Watch for a sweep after 0.5 s, a thrust after 0.4 s or a crescent after 0.45 s. 
 
 Watch for a sweep after 0.65 s, a thrust after 0.5 s or a crescent after 0.7 s. The Master needs 0.5 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Seed and Thorn | Leave the seed and find a gap between the petals. | 0.6 s → 1.1 s | 0.6 s |
-| Trellis Vault | Jump the vines. Avoid the rose at your feet. | 0.65 s → 1.1 s | 0.5 s |
-| Briar Crook | Slip through the open end of the hedge. | 0.6 s → 1.15 s | 0.65 s |
-| Roots Underfoot | Jump the roots twice and leave the trunk. | 0.55 s → 0.95 s → 1.4 s | 0.65 s |
+| Seed and Thorn | Cross away from the hooked edge. Watch for the rising point. | 0.6 s → 1.1 s | 0.6 s |
+| Trellis Vault | Jump the low cut, then dodge the newly aimed hook. | 0.65 s → 1.1 s | 0.5 s |
+| Briar Crook | Wait for the edge to turn. Slip outside the rising blade. | 0.6 s → 1.15 s | 0.65 s |
+| Roots Underfoot | Two low cuts, then a rising blow. Move clear before landing. | 0.55 s → 0.95 s → 1.4 s | 0.65 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Sprout Cut** | Upward cut | Sidestep | 0.5 s | 0.3 s | 27.0 |
 | **Bramble Sweep** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 0.85 s | 0.35 s | 36.0 |
 | **Thornline** | Thrust → Thrust | Sidestep → Sidestep | 0.85 s | 0.35 s | 37.8 |
 | **Vine Lash** | Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard | 0.75 s | 0.35 s | 30.6 |
 | **Root Snare** | Low sweep → Low sweep | Jump → Jump | 0.85 s | 0.35 s | 34.2 |
-| **Bloom Turn** | Spinning sweeping cut | Leave the circle | 0.5 s | 0.3 s | 27.0 |
+| **Bloom Turn** | Spinning sweeping cut | Clear the turning blade | 0.5 s | 0.3 s | 27.0 |
 | **Oak Breaker** | Heavy cleave | Sidestep | 0.6 s | 0.3 s | 40.4 |
 | **Willow Bend** | High sweep → Low sweep | Crouch → Jump | 0.85 s | 0.35 s | 35.1 |
 | **Canopy Fall** | Falling cut → Heavy cleave | Sidestep → Sidestep | 0.95 s | 0.35 s | 44.9 |
 | **Seedfall** | Dropping cut → Dropping cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 34.2 |
 | **Greenwood Palm** | Palm strike → Sweeping cut | Sidestep → Back off or guard | 0.85 s | 0.35 s | 28.8 |
-| **Moss Step** | Falling cut with a 2-block step in | Sidestep | 0.5 s | 0.3 s | 27.0 |
-| **Ivy Coil** | Low sweep → Spinning sweeping cut | Jump → Leave the circle | 0.85 s | 0.35 s | 35.1 |
+| **Moss Step** | Falling cut with a step in | Sidestep | 0.5 s | 0.3 s | 27.0 |
+| **Ivy Coil** | Low sweep → Spinning sweeping cut | Jump → Clear the turning blade | 0.85 s | 0.35 s | 35.1 |
 | **Petal Flurry** | Quick thrust → Quick sweeping cut → Quick sweeping cut | Sidestep → Back off or guard → Back off or guard | 1.05 s | 0.4 s | 38.9 |
 | **Heartwood** | Heavy thrust | Sidestep | 0.6 s | 0.3 s | 36.9 |
 | **Sapling Rise** | Rising cut → Upward cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.0 |
-| **Briar Wheel** | Whirl → Sweeping cut | Leave the circle → Back off or guard | 0.85 s | 0.35 s | 36.0 |
+| **Briar Wheel** | Whirl → Sweeping cut | Clear the turning blade → Back off or guard | 0.85 s | 0.35 s | 36.0 |
 | **Grove Reply** | Reply cut → Heavy cleave | Sidestep → Sidestep | 0.95 s | 0.35 s | 44.9 |
 | **Fern Unfurl** | Sweeping cut → Sweeping cut → Sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.2 s | 0.4 s | 45.0 |
 | **Overgrowth** | High sweep → High sweep → Heavy upward cut | Crouch → Crouch → Sidestep | 1.3 s | 0.4 s | 49.5 |
 | **Pollen Drift** | Quick palm strike → Quick thrust | Sidestep → Sidestep | 0.75 s | 0.35 s | 25.2 |
 | **Blossom Rain** | Plunge → Plunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 34.2 |
-| **Timber Drive** | Driving cut with a 2-block step in → Sweeping cut | Sidestep → Back off or guard | 0.85 s | 0.35 s | 36.0 |
-| **Wild Bloom** | Spinning sweeping cut → Heavy cleave | Leave the circle → Sidestep | 0.95 s | 0.35 s | 44.9 |
-| **Spring Lunge** | Lunge with a 2-block step in | Sidestep | 0.5 s | 0.3 s | 28.4 |
-| **Last Bloom** | Low sweep → Falling cut → Spinning sweeping cut → Heavy upward cut | Jump → Sidestep → Leave the circle → Sidestep | 1.65 s | 0.4 s | 52.5 |
+| **Timber Drive** | Driving cut with a step in → Sweeping cut | Sidestep → Back off or guard | 0.85 s | 0.35 s | 36.0 |
+| **Wild Bloom** | Spinning sweeping cut → Heavy cleave | Clear the turning blade → Sidestep | 0.95 s | 0.35 s | 44.9 |
+| **Spring Lunge** | Lunge with a step in | Sidestep | 0.5 s | 0.3 s | 28.4 |
+| **Last Bloom** | Low sweep → Falling cut → Spinning sweeping cut → Heavy upward cut | Jump → Sidestep → Clear the turning blade → Sidestep | 1.65 s | 0.4 s | 52.5 |
 
-## Hollow Master
+## Hollow
 {: #hollow}
 
-26 techniques. Breathing method: [Hollow Breath]({{ '/progression/breathing-methods/' | relative_url }}#hollow). More about this school: [Hollow Master]({{ '/masters/hollow/' | relative_url }}).
+26 techniques in [Hollow Breath]({{ '/progression/breathing-methods/' | relative_url }}#hollow). Read the [Hollow Master guide]({{ '/masters/hollow/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.65 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Hollow Pull.
-- **First clear teaches:** Bind.
+- Wind-ups for the numbered techniques take 0.3 to 0.65 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Hollow Pull**.
+- A first clear teaches **Bind**.
 
 > Hollow master: My well drags you in. Sprint against it and stay outside the core.
 
@@ -408,79 +410,79 @@ Watch for a sweep after 0.65 s, a thrust after 0.5 s or a crescent after 0.7 s. 
 
 Watch for a sweep after 0.6 s, a thrust after 0.55 s or a crescent after 0.65 s. The Master needs 0.4 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Negative Space | Hug the centre, then run through the split. | 0.7 s → 1.25 s | 0.65 s |
-| Empty Corridor | Keep to the centre. Duck the closing gate. | 0.55 s → 1 s | 0.55 s |
-| Dark Between | Stand between the dark rings. Jump the last pulse. | 0.65 s → 1.1 s | 0.65 s |
-| Noonday Void | Leave the dark mark, then cross the open diagonal. | 0.55 s → 1 s → 1.4 s | 0.6 s |
+| Negative Space | Leave your first footprint. Both passes return there. | 0.7 s → 1.25 s | 0.65 s |
+| Empty Corridor | Watch the dragging point. Duck under the returning edge. | 0.55 s → 1 s | 0.55 s |
+| Dark Between | Clear the first sweep. Jump the low turn that follows. | 0.65 s → 1.1 s | 0.65 s |
+| Noonday Void | Both flanks threaten the same mark. Back out of reach. | 0.55 s → 1 s → 1.4 s | 0.6 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Void Point** | Thrust | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Null Cut** | Sweeping cut | Back off or guard | 0.55 s | 0.3 s | 27.0 |
 | **Hollow Drop** | Heavy dropping cut | Sidestep | 0.65 s | 0.3 s | 33.3 |
-| **Event Horizon** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
-| **Abyss Thrust** | Thrust with a 4-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Event Horizon** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
+| **Abyss Thrust** | Thrust with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Umbral Cross** | Falling cut → Falling cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
 | **Gravity Well** | Heavy plunge | Sidestep | 0.65 s | 0.3 s | 33.3 |
 | **Dark Matter** | Quick thrust → Quick thrust → Quick thrust | Sidestep → Sidestep → Sidestep | 1.1 s | 0.4 s | 40.2 |
 | **Eclipse Cut** | High sweep → Heavy cleave | Crouch → Sidestep | 1 s | 0.35 s | 44.9 |
-| **Singularity** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 0.9 s | 0.35 s | 36.0 |
+| **Singularity** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.9 s | 0.35 s | 36.0 |
 | **Nether Palm** | Palm strike → Heavy thrust | Sidestep → Sidestep | 1 s | 0.35 s | 35.4 |
-| **Riftwalk** | Falling cut with a 2-block step in → Falling cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
+| **Riftwalk** | Falling cut with a step in → Falling cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
 | **Shade Flurry** | Quick sweeping cut → Quick sweeping cut → Quick thrust → Quick sweeping cut | Back off or guard → Back off or guard → Sidestep → Back off or guard | 1.4 s | 0.4 s | 43.4 |
 | **Void Reply** | Reply cut → Reply cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
 | **Collapse** | Upward cut → Heavy cleave | Sidestep → Sidestep | 1 s | 0.35 s | 44.9 |
-| **Starless Lunge** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
-| **Empty Hand** | Quick palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 0.85 s | 0.35 s | 28.1 |
+| **Starless Lunge** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Empty Hand** | Quick palm strike → Lunge with a step in | Sidestep → Sidestep | 0.85 s | 0.35 s | 28.1 |
 | **Penumbra** | Low sweep → High sweep | Jump → Crouch | 0.9 s | 0.35 s | 35.1 |
 | **Dusk Drive** | Driving cut → Heavy thrust | Sidestep → Sidestep | 1 s | 0.35 s | 42.6 |
-| **Silent Wheel** | Whirl → Spinning sweeping cut | Leave the circle → Leave the circle | 0.9 s | 0.35 s | 36.0 |
+| **Silent Wheel** | Whirl → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.9 s | 0.35 s | 36.0 |
 | **Vacuum Cut** | Rising cut → Rising cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
 | **Nightfall** | Heavy falling cut | Sidestep | 0.65 s | 0.3 s | 35.1 |
-| **Oblivion Gate** | Sweeping cut → Sweeping cut → Heavy spinning sweeping cut | Back off or guard → Back off or guard → Leave the circle | 1.35 s | 0.4 s | 49.5 |
-| **Black Star** | Dropping cut → Thrust with a 2-block step in | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
-| **Abyssal Coil** | Low sweep → Spinning sweeping cut | Jump → Leave the circle | 0.9 s | 0.35 s | 35.1 |
-| **Last Void** | Thrust with a 2-block step in → Falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Leave the circle → Sidestep | 1.7 s | 0.4 s | 52.5 |
+| **Oblivion Gate** | Sweeping cut → Sweeping cut → Heavy spinning sweeping cut | Back off or guard → Back off or guard → Clear the turning blade | 1.35 s | 0.4 s | 49.5 |
+| **Black Star** | Dropping cut → Thrust with a step in | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.0 |
+| **Abyssal Coil** | Low sweep → Spinning sweeping cut | Jump → Clear the turning blade | 0.9 s | 0.35 s | 35.1 |
+| **Last Void** | Thrust with a step in → Falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Clear the turning blade → Sidestep | 1.7 s | 0.4 s | 52.5 |
 
-## Starlit Master
+## Starlit
 {: #starlit}
 
-26 techniques. Breathing method: [Starlit Breath]({{ '/progression/breathing-methods/' | relative_url }}#starlit). More about this school: [Starlit Master]({{ '/masters/starlit/' | relative_url }}).
+26 techniques in [Starlit Breath]({{ '/progression/breathing-methods/' | relative_url }}#starlit). Read the [Starlit Master guide]({{ '/masters/starlit/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.5 to 0.7 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Constellation.
-- **First clear teaches:** Burst.
+- Wind-ups for the numbered techniques take 0.5 to 0.7 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Constellation**.
+- A first clear teaches **Burst**.
 
-> Starlit master: I mark four stars and they burst in the drawn order. Leave each star before its turn.
+> Starlit master: Four stars fall in sequence. Watch their height and move before they land.
 
 ### School forms
 
 Watch for a sweep after 0.6 s, a thrust after 0.5 s or a crescent after 0.75 s. The Master needs 0.5 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| North Star | Move off the star. Keep clear of its four points. | 0.75 s → 1.25 s | 0.6 s |
-| Hunting Stars | The stars follow twice. Leave the third cluster. | 0.6 s → 1.1 s → 1.65 s | 0.7 s |
-| Fallen Lyre | Step off the strings. The bridge falls across them. | 0.65 s → 1.1 s | 0.65 s |
-| Five Lanterns | Stay close until the outer stars fall. | 0.7 s → 1.25 s | 0.7 s |
+| North Star | Watch the lifted point. The heavy fall targets the same spot. | 0.75 s → 1.25 s | 0.6 s |
+| Hunting Stars | Two drops follow your feet. Move again before the lift. | 0.6 s → 1.1 s → 1.65 s | 0.7 s |
+| Fallen Lyre | Clear the rising blade and stay away from its landing. | 0.65 s → 1.1 s | 0.65 s |
+| Five Lanterns | Wait for the blade to rise, then move off your mark. | 0.7 s → 1.25 s | 0.7 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **First Light** | Thrust | Sidestep | 0.5 s | 0.3 s | 28.4 |
 | **Twin Stars** | Thrust → Thrust | Sidestep → Sidestep | 1 s | 0.35 s | 37.8 |
 | **Falling Star** | Falling cut → Dropping cut | Sidestep → Sidestep | 1 s | 0.35 s | 35.1 |
-| **Polaris** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Polaris** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Star Needle** | Thrust → Quick thrust | Sidestep → Sidestep | 1 s | 0.35 s | 35.0 |
 | **Night Arc** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 1 s | 0.35 s | 36.0 |
-| **Comet Tail** | Driving cut with a 2-block step in → Thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 36.9 |
+| **Comet Tail** | Driving cut with a step in → Thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 36.9 |
 | **Meteor Drop** | Upward cut → Heavy plunge | Sidestep → Sidestep | 1.2 s | 0.4 s | 40.2 |
-| **Orbit** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
+| **Orbit** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
 | **Zenith** | Rising cut → High sweep | Sidestep → Crouch | 1 s | 0.35 s | 36.0 |
 | **Nadir** | Low sweep → Low sweep | Jump → Jump | 1 s | 0.35 s | 34.2 |
 | **Starlit Gate** | High sweep → Low sweep | Crouch → Jump | 1 s | 0.35 s | 35.1 |
@@ -488,42 +490,42 @@ Watch for a sweep after 0.6 s, a thrust after 0.5 s or a crescent after 0.75 s. 
 | **Dusk Cross** | Falling cut → Falling cut | Sidestep → Sidestep | 1 s | 0.35 s | 36.0 |
 | **Moonrise** | Low sweep → Upward cut | Jump → Sidestep | 1 s | 0.35 s | 35.1 |
 | **Aurora Veil** | Sweeping cut → High sweep | Back off or guard → Crouch | 1 s | 0.35 s | 36.0 |
-| **Sirius Point** | Thrust with a 2-block step in → Heavy lunge | Sidestep → Sidestep | 1.25 s | 0.4 s | 43.5 |
-| **Eclipse** | Spinning sweeping cut → Sweeping cut | Leave the circle → Back off or guard | 1.05 s | 0.35 s | 36.0 |
-| **Nebula Turn** | Whirl → Sweeping cut | Leave the circle → Back off or guard | 1.05 s | 0.35 s | 36.0 |
-| **Quasar Lance** | Lunge with a 4-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Sirius Point** | Thrust with a step in → Heavy lunge | Sidestep → Sidestep | 1.25 s | 0.4 s | 43.5 |
+| **Eclipse** | Spinning sweeping cut → Sweeping cut | Clear the turning blade → Back off or guard | 1.05 s | 0.35 s | 36.0 |
+| **Nebula Turn** | Whirl → Sweeping cut | Clear the turning blade → Back off or guard | 1.05 s | 0.35 s | 36.0 |
+| **Quasar Lance** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Starfall Rain** | Dropping cut → Dropping cut → Quick thrust | Sidestep → Sidestep → Sidestep | 1.5 s | 0.4 s | 41.9 |
-| **Celestial Wheel** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 1.15 s | 0.35 s | 36.0 |
+| **Celestial Wheel** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.15 s | 0.35 s | 36.0 |
 | **Zodiac Chain** | Thrust → Falling cut → Low sweep → Heavy upward cut | Sidestep → Sidestep → Jump → Sidestep | 2.2 s | 0.4 s | 52.5 |
 | **Dawn Star** | Reply cut → Heavy thrust | Sidestep → Sidestep | 1.2 s | 0.4 s | 42.6 |
-| **Lodestar** | Palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 1.1 s | 0.35 s | 29.7 |
-| **Last Constellation** | Thrust with a 2-block step in → Falling cut → Spinning sweeping cut → Heavy lunge | Sidestep → Sidestep → Leave the circle → Sidestep | 2.35 s | 0.4 s | 52.5 |
+| **Lodestar** | Palm strike → Lunge with a step in | Sidestep → Sidestep | 1.1 s | 0.35 s | 29.7 |
+| **Last Constellation** | Thrust with a step in → Falling cut → Spinning sweeping cut → Heavy lunge | Sidestep → Sidestep → Clear the turning blade → Sidestep | 2.35 s | 0.4 s | 52.5 |
 
-## Hourglass Master
+## Hourglass
 {: #hourglass}
 
-26 techniques. Breathing method: [Hourglass Breath]({{ '/progression/breathing-methods/' | relative_url }}#hourglass). More about this school: [Hourglass Master]({{ '/masters/hourglass/' | relative_url }}).
+26 techniques in [Hourglass Breath]({{ '/progression/breathing-methods/' | relative_url }}#hourglass). Read the [Hourglass Master guide]({{ '/masters/hourglass/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.5 to 0.7 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Rewind.
-- **First clear teaches:** Bind.
+- Wind-ups for the numbered techniques take 0.5 to 0.7 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Rewind**.
+- A first clear teaches **Bind**.
 
-> Hourglass master: my long thrust replays down the gold lane. Sidestep it and do not step back in.
+> Hourglass master: my thrust repeats along the same path. Wait for the second blade before you step back in.
 
 ### School forms
 
 Watch for a sweep after 0.7 s, a thrust after 0.55 s or a crescent after 0.65 s. The Master needs 0.6 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Borrowed Second | Keep the first mark clear. Time returns to it. | 0.65 s → 1.05 s → 1.65 s | 0.65 s |
-| Pendulum Gate | Cross to the opposite side at each swing. | 0.65 s → 1.1 s → 1.55 s | 0.6 s |
-| Clockwise | Wait in the gap. The hands turn onto the diagonals. | 0.65 s → 1.2 s | 0.55 s |
-| Sands Recalled | Run out, return to the mark, then leave it. | 0.6 s → 1.1 s → 1.6 s | 0.7 s |
+| Borrowed Second | The middle cut follows you. The last returns to your first position. | 0.65 s → 1.05 s → 1.65 s | 0.65 s |
+| Pendulum Gate | Step back through all three passes of the pendulum. | 0.65 s → 1.1 s → 1.55 s | 0.6 s |
+| Clockwise | Hold outside the first cut until the turn is over. | 0.65 s → 1.2 s | 0.55 s |
+| Sands Recalled | The final backhand returns to the mark. Leave it empty. | 0.6 s → 1.1 s → 1.6 s | 0.7 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Grain Cut** | Sweeping cut | Back off or guard | 0.55 s | 0.3 s | 27.0 |
 | **Second Hand** | Thrust → Thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 37.8 |
@@ -532,34 +534,34 @@ Watch for a sweep after 0.7 s, a thrust after 0.55 s or a crescent after 0.65 s.
 | **Sandfall** | Dropping cut → Dropping cut | Sidestep → Sidestep | 1.05 s | 0.35 s | 34.2 |
 | **Hour Hand** | Heavy cleave | Sidestep | 0.65 s | 0.4 s | 40.4 |
 | **Minute Hand** | Quick thrust → Quick thrust → Quick thrust | Sidestep → Sidestep → Sidestep | 1.5 s | 0.4 s | 40.2 |
-| **Turning Glass** | Spinning sweeping cut | Leave the circle | 0.55 s | 0.3 s | 27.0 |
-| **Long Hour** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
-| **Echo Step** | Driving cut with a 2-block step in → Sweeping cut | Sidestep → Back off or guard | 1.05 s | 0.35 s | 36.0 |
+| **Turning Glass** | Spinning sweeping cut | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
+| **Long Hour** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Echo Step** | Driving cut with a step in → Sweeping cut | Sidestep → Back off or guard | 1.05 s | 0.35 s | 36.0 |
 | **Dial Sweep** | Low sweep → Low sweep | Jump → Jump | 1.05 s | 0.35 s | 34.2 |
 | **Noon Bell** | High sweep → Heavy cleave | Crouch → Sidestep | 1.25 s | 0.4 s | 44.9 |
 | **Midnight Bell** | Low sweep → High sweep | Jump → Crouch | 1.05 s | 0.35 s | 35.1 |
-| **Sundial Turn** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
+| **Sundial Turn** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
 | **Recurrence** | Reply cut → Reply cut | Sidestep → Sidestep | 1.05 s | 0.35 s | 36.0 |
 | **Hourglass Flip** | Upward cut → Dropping cut | Sidestep → Sidestep | 1.05 s | 0.35 s | 35.1 |
 | **Dune Clock** | Sweeping cut → Sweeping cut → Sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.55 s | 0.4 s | 45.0 |
-| **Time Lapse** | Palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 1.15 s | 0.35 s | 29.7 |
+| **Time Lapse** | Palm strike → Lunge with a step in | Sidestep → Sidestep | 1.15 s | 0.35 s | 29.7 |
 | **Paused Blade** | Rising cut → Heavy thrust | Sidestep → Sidestep | 1.25 s | 0.4 s | 42.6 |
-| **Chime Spiral** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 1.15 s | 0.35 s | 36.0 |
+| **Chime Spiral** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.15 s | 0.35 s | 36.0 |
 | **Sand Wake** | Low sweep → Upward cut | Jump → Sidestep | 1.05 s | 0.35 s | 35.1 |
 | **Measured Cross** | Falling cut → Falling cut → Heavy thrust | Sidestep → Sidestep → Sidestep | 1.75 s | 0.4 s | 50.5 |
-| **Eternal Turn** | Whirl → Spinning sweeping cut | Leave the circle → Leave the circle | 1.15 s | 0.35 s | 36.0 |
-| **Borrowed Hour** | Thrust with a 2-block step in → Sweeping cut | Sidestep → Back off or guard | 1.05 s | 0.35 s | 36.9 |
+| **Eternal Turn** | Whirl → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.15 s | 0.35 s | 36.0 |
+| **Borrowed Hour** | Thrust with a step in → Sweeping cut | Sidestep → Back off or guard | 1.05 s | 0.35 s | 36.9 |
 | **Clockwork Chain** | Thrust → Sweeping cut → Low sweep → Heavy upward cut | Sidestep → Back off or guard → Jump → Sidestep | 2.25 s | 0.4 s | 52.5 |
-| **Last Grain** | Falling cut with a 2-block step in → Falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Leave the circle → Sidestep | 2.35 s | 0.4 s | 52.5 |
+| **Last Grain** | Falling cut with a step in → Falling cut → Spinning sweeping cut → Heavy cleave | Sidestep → Sidestep → Clear the turning blade → Sidestep | 2.35 s | 0.4 s | 52.5 |
 
-## Crimson Master
+## Crimson
 {: #crimson}
 
-26 techniques. Breathing method: [Crimson Breath]({{ '/progression/breathing-methods/' | relative_url }}#crimson). More about this school: [Crimson Master]({{ '/masters/crimson/' | relative_url }}).
+26 techniques in [Crimson Breath]({{ '/progression/breathing-methods/' | relative_url }}#crimson). Read the [Crimson Master guide]({{ '/masters/crimson/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.4 to 0.7 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Blood Frenzy.
-- **First clear teaches:** Infuse.
+- Wind-ups for the numbered techniques take 0.4 to 0.7 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Blood Frenzy**.
+- A first clear teaches **Infuse**.
 
 > Crimson master: I bleed to strike four times and heal only when I land. Jump low, duck high, sidestep, then get clear.
 
@@ -567,52 +569,52 @@ Watch for a sweep after 0.7 s, a thrust after 0.55 s or a crescent after 0.65 s.
 
 Watch for a sweep after 0.45 s, a thrust after 0.45 s or a crescent after 0.55 s. The Master needs 0.3 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Red Shears | Move off the crossing. Duck the finishing cut. | 0.5 s → 0.85 s → 1.25 s | 0.6 s |
-| Heartseeker | Escape the hook and sidestep the point. | 0.55 s → 1 s | 0.5 s |
-| Scarlet Vise | Cross the open centre before it shuts. | 0.6 s → 1.05 s | 0.55 s |
-| Three Claws | Keep circling. Jump the last sweep. | 0.5 s → 0.85 s → 1.25 s | 0.55 s |
+| Red Shears | Step away from both crossings, then duck the closing edge. | 0.5 s → 0.85 s → 1.25 s | 0.6 s |
+| Heartseeker | Leave the first claw. Dodge again after the second lunge commits. | 0.55 s → 1 s | 0.5 s |
+| Scarlet Vise | The thrust follows the crossing cut. Sidestep the point. | 0.6 s → 1.05 s | 0.55 s |
+| Three Claws | Two passing cuts, then a low turn. Jump the finish. | 0.5 s → 0.85 s → 1.25 s | 0.55 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **First Blood** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 0.95 s | 0.35 s | 36.0 |
-| **Red Fang** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Red Fang** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Vein Cut** | Falling cut → Falling cut | Sidestep → Sidestep | 0.95 s | 0.35 s | 36.0 |
 | **Heart Strike** | Heavy thrust | Sidestep | 0.65 s | 0.4 s | 36.9 |
 | **Crimson Tide** | Sweeping cut → Sweeping cut → Sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.45 s | 0.4 s | 45.0 |
-| **Blood Moon** | Spinning sweeping cut | Leave the circle | 0.55 s | 0.3 s | 27.0 |
-| **Scarlet Rush** | Driving cut with a 2-block step in → Quick thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 34.1 |
+| **Blood Moon** | Spinning sweeping cut | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
+| **Scarlet Rush** | Driving cut with a step in → Quick thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 34.1 |
 | **Iron Taste** | Palm strike → Heavy cleave | Sidestep → Sidestep | 1.15 s | 0.4 s | 37.7 |
 | **Bleeding Edge** | Low sweep → Low sweep | Jump → Jump | 0.95 s | 0.35 s | 34.2 |
 | **Wound Fan** | Quick sweeping cut → Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.4 s | 0.4 s | 38.2 |
 | **Red Rising** | Low sweep → Upward cut | Jump → Sidestep | 0.95 s | 0.35 s | 35.1 |
 | **Pulse Beat** | Thrust → Quick thrust | Sidestep → Sidestep | 0.95 s | 0.35 s | 35.0 |
 | **Hemorrhage** | Upward cut → Heavy cleave | Sidestep → Sidestep | 1.15 s | 0.4 s | 44.9 |
-| **Sanguine Wheel** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
+| **Sanguine Wheel** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
 | **Rose Thorn** | High sweep → Low sweep | Crouch → Jump | 0.95 s | 0.35 s | 35.1 |
 | **Claret Cross** | Falling cut → Falling cut → Heavy thrust | Sidestep → Sidestep → Sidestep | 1.65 s | 0.4 s | 50.5 |
-| **Fever Drive** | Driving cut with a 4-block step in | Sidestep | 0.55 s | 0.3 s | 27.0 |
-| **Vermilion Spiral** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 1.15 s | 0.35 s | 36.0 |
+| **Fever Drive** | Driving cut with a step in | Sidestep | 0.55 s | 0.3 s | 27.0 |
+| **Vermilion Spiral** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.15 s | 0.35 s | 36.0 |
 | **Gore Gate** | Sweeping cut → Sweeping cut → Heavy cleave | Back off or guard → Back off or guard → Sidestep | 1.65 s | 0.4 s | 52.4 |
 | **Blood Rain** | Plunge → Plunge | Sidestep → Sidestep | 0.95 s | 0.35 s | 34.2 |
 | **Ruby Reply** | Reply cut → Sweeping cut | Sidestep → Back off or guard | 0.95 s | 0.35 s | 36.0 |
 | **Carmine Hook** | High sweep → High sweep | Crouch → Crouch | 0.95 s | 0.35 s | 36.0 |
 | **Heartbeat Chain** | Quick thrust → Quick sweeping cut → Quick thrust → Quick sweeping cut | Sidestep → Back off or guard → Sidestep → Back off or guard | 1.9 s | 0.4 s | 43.9 |
-| **Red Harvest** | Whirl → Heavy cleave | Leave the circle → Sidestep | 1.25 s | 0.4 s | 44.9 |
-| **Mortal Lunge** | Thrust with a 2-block step in → Heavy lunge | Sidestep → Sidestep | 1.25 s | 0.4 s | 43.5 |
-| **Last Drop** | Low sweep → Heavy upward cut → Spinning sweeping cut → Heavy cleave | Jump → Sidestep → Leave the circle → Sidestep | 2.45 s | 0.4 s | 52.5 |
+| **Red Harvest** | Whirl → Heavy cleave | Clear the turning blade → Sidestep | 1.25 s | 0.4 s | 44.9 |
+| **Mortal Lunge** | Thrust with a step in → Heavy lunge | Sidestep → Sidestep | 1.25 s | 0.4 s | 43.5 |
+| **Last Drop** | Low sweep → Heavy upward cut → Spinning sweeping cut → Heavy cleave | Jump → Sidestep → Clear the turning blade → Sidestep | 2.45 s | 0.4 s | 52.5 |
 
-## Tide Master
+## Tide
 {: #tide}
 
-22 techniques. Breathing method: [Tide Breath]({{ '/progression/breathing-methods/' | relative_url }}#tide). More about this school: [Tide Master]({{ '/masters/tide/' | relative_url }}).
+22 techniques in [Tide Breath]({{ '/progression/breathing-methods/' | relative_url }}#tide). Read the [Tide Master guide]({{ '/masters/tide/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.5 to 0.7 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Undertow Ring.
-- **First clear teaches:** Wave.
+- Wind-ups for the numbered techniques take 0.5 to 0.7 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Undertow Ring**.
+- A first clear teaches **Wave**.
 
 > Tide master: Step inside my wave, then back out before the undertow pulls.
 
@@ -620,48 +622,48 @@ Watch for a sweep after 0.45 s, a thrust after 0.45 s or a crescent after 0.55 s
 
 Watch for a sweep after 0.65 s, a thrust after 0.55 s or a crescent after 0.7 s. The Master needs 0.55 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Shore Break | Jump the wave. It washes back across the same shore. | 0.7 s → 1.2 s → 1.6 s | 0.65 s |
-| Undertow Channel | Leave the current, then get clear of the caster. | 0.65 s → 1.2 s | 0.7 s |
-| Whirlpool Stair | Walk into the shrinking eye. | 0.65 s → 1.1 s → 1.6 s | 0.6 s |
-| Split Stream | Jump the turn or stay between both currents. | 0.55 s → 1.05 s | 0.6 s |
+| Shore Break | The blade stays low. Get outside its reach before landing. | 0.7 s → 1.2 s → 1.6 s | 0.65 s |
+| Undertow Channel | Move off the hook early. The return drives you farther. | 0.65 s → 1.2 s | 0.7 s |
+| Whirlpool Stair | Leave the centre before the two hooks pull you in. | 0.65 s → 1.1 s → 1.6 s | 0.6 s |
+| Split Stream | Slip the breaking crest, then jump the low return. | 0.55 s → 1.05 s | 0.6 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Tide Cut** | Sweeping cut | Back off or guard | 0.55 s | 0.3 s | 27.0 |
 | **Ebb and Flow** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 1.05 s | 0.35 s | 36.0 |
-| **Spring Tide** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Spring Tide** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Breakwater** | Heavy cleave | Sidestep | 0.65 s | 0.4 s | 40.4 |
 | **Foam Needle** | Thrust → Quick thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 35.0 |
 | **Undertow Hook** | Low sweep → Low sweep | Jump → Jump | 1.05 s | 0.35 s | 34.2 |
 | **Rising Swell** | Rising cut → High sweep | Sidestep → Crouch | 1.05 s | 0.35 s | 36.0 |
 | **Crashing Surf** | Falling cut → Heavy dropping cut | Sidestep → Sidestep | 1.25 s | 0.4 s | 40.2 |
-| **Whirl of the Deep** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
+| **Whirl of the Deep** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
 | **Neap Reply** | Reply cut → Sweeping cut | Sidestep → Back off or guard | 1.05 s | 0.35 s | 36.0 |
-| **Coral Lance** | Thrust with a 2-block step in → Heavy lunge | Sidestep → Sidestep | 1.25 s | 0.4 s | 43.5 |
+| **Coral Lance** | Thrust with a step in → Heavy lunge | Sidestep → Sidestep | 1.25 s | 0.4 s | 43.5 |
 | **Spindrift** | Quick sweeping cut → Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.5 s | 0.4 s | 38.2 |
-| **Tidal Bore** | Driving cut with a 2-block step in → Thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 36.9 |
+| **Tidal Bore** | Driving cut with a step in → Thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 36.9 |
 | **Kelp Snare** | Low sweep → Upward cut | Jump → Sidestep | 1.05 s | 0.35 s | 35.1 |
 | **Moon Pull** | High sweep → Low sweep | Crouch → Jump | 1.05 s | 0.35 s | 35.1 |
-| **Riptide Turn** | Spinning sweeping cut → Sweeping cut | Leave the circle → Back off or guard | 1.05 s | 0.35 s | 36.0 |
+| **Riptide Turn** | Spinning sweeping cut → Sweeping cut | Clear the turning blade → Back off or guard | 1.05 s | 0.35 s | 36.0 |
 | **Salt Spray** | Thrust → Falling cut | Sidestep → Sidestep | 1.05 s | 0.35 s | 36.9 |
 | **Harbour Gate** | Sweeping cut → Sweeping cut → Heavy cleave | Back off or guard → Back off or guard → Sidestep | 1.75 s | 0.4 s | 52.4 |
-| **Deep Current** | Palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 1.15 s | 0.35 s | 29.7 |
-| **Storm Surge** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 1.15 s | 0.35 s | 36.0 |
-| **Leviathan Coil** | Whirl → Heavy cleave | Leave the circle → Sidestep | 1.25 s | 0.4 s | 44.9 |
-| **Last Tide** | Thrust with a 2-block step in → Falling cut → Low sweep → Heavy upward cut | Sidestep → Sidestep → Jump → Sidestep | 2.25 s | 0.4 s | 52.5 |
+| **Deep Current** | Palm strike → Lunge with a step in | Sidestep → Sidestep | 1.15 s | 0.35 s | 29.7 |
+| **Storm Surge** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.15 s | 0.35 s | 36.0 |
+| **Leviathan Coil** | Whirl → Heavy cleave | Clear the turning blade → Sidestep | 1.25 s | 0.4 s | 44.9 |
+| **Last Tide** | Thrust with a step in → Falling cut → Low sweep → Heavy upward cut | Sidestep → Sidestep → Jump → Sidestep | 2.25 s | 0.4 s | 52.5 |
 
-## Iron Master
+## Iron
 {: #iron}
 
-22 techniques. Breathing method: [Iron Breath]({{ '/progression/breathing-methods/' | relative_url }}#iron). More about this school: [Iron Master]({{ '/masters/iron/' | relative_url }}).
+22 techniques in [Iron Breath]({{ '/progression/breathing-methods/' | relative_url }}#iron). Read the [Iron Master guide]({{ '/masters/iron/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.5 to 0.7 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Anvil Verdict.
-- **First clear teaches:** Pierce.
+- Wind-ups for the numbered techniques take 0.5 to 0.7 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Anvil Verdict**.
+- A first clear teaches **Pierce**.
 
 > Iron master: Leave the spot my hammer marks, then jump as the anvil rings.
 
@@ -669,48 +671,48 @@ Watch for a sweep after 0.65 s, a thrust after 0.55 s or a crescent after 0.7 s.
 
 Watch for a sweep after 0.7 s, a thrust after 0.6 s or a crescent after 0.6 s. The Master needs 0.6 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Battering Line | Leave the ram path. Sidestep the hammer. | 0.8 s → 1.3 s | 0.75 s |
-| Anvil and Pin | Evade the overhead strike, then jump. | 0.75 s → 1.2 s | 0.8 s |
-| Riveted Wall | Slip along the centre until the hammer drops. | 0.7 s → 1.3 s | 0.65 s |
-| Foundry Lock | Duck the guard and escape the close crush. | 0.65 s → 1.15 s | 0.7 s |
+| Battering Line | Sidestep the charge. The hammer follows your new position. | 0.8 s → 1.3 s | 0.75 s |
+| Anvil and Pin | Leave the hammer's mark, then jump the low point. | 0.75 s → 1.2 s | 0.8 s |
+| Riveted Wall | Clear the braced sword. The drop comes back to the same place. | 0.7 s → 1.3 s | 0.65 s |
+| Foundry Lock | Duck the high brace. Sidestep the follow-up slam. | 0.65 s → 1.15 s | 0.7 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Iron Cut** | Heavy sweeping cut | Back off or guard | 0.7 s | 0.4 s | 35.1 |
 | **Hammer and Tongs** | Cleave → Cleave | Sidestep → Sidestep | 1.1 s | 0.35 s | 41.4 |
-| **Bellows Thrust** | Thrust with a 2-block step in | Sidestep | 0.6 s | 0.3 s | 28.4 |
+| **Bellows Thrust** | Thrust with a step in | Sidestep | 0.6 s | 0.3 s | 28.4 |
 | **Quench Drop** | Upward cut → Heavy dropping cut | Sidestep → Sidestep | 1.3 s | 0.4 s | 40.2 |
 | **Rivet Line** | Thrust → Thrust | Sidestep → Sidestep | 1.1 s | 0.35 s | 37.8 |
 | **Ingot Press** | Heavy plunge | Sidestep | 0.7 s | 0.4 s | 33.3 |
-| **Temper Turn** | Spinning sweeping cut | Leave the circle | 0.6 s | 0.3 s | 27.0 |
+| **Temper Turn** | Spinning sweeping cut | Clear the turning blade | 0.6 s | 0.3 s | 27.0 |
 | **Slag Sweep** | Low sweep → Low sweep | Jump → Jump | 1.1 s | 0.35 s | 34.2 |
 | **Plate Breaker** | Palm strike → Heavy cleave | Sidestep → Sidestep | 1.3 s | 0.4 s | 37.7 |
 | **Mail Cutter** | Sweeping cut → Sweeping cut → Sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.6 s | 0.4 s | 45.0 |
-| **Crucible** | Whirl | Leave the circle | 0.6 s | 0.3 s | 27.0 |
+| **Crucible** | Whirl | Clear the turning blade | 0.6 s | 0.3 s | 27.0 |
 | **Tongs Hook** | High sweep → Low sweep | Crouch → Jump | 1.1 s | 0.35 s | 35.1 |
-| **Forge Lance** | Lunge with a 4-block step in | Sidestep | 0.6 s | 0.3 s | 28.4 |
+| **Forge Lance** | Lunge with a step in | Sidestep | 0.6 s | 0.3 s | 28.4 |
 | **Annealing Reply** | Reply cut → Heavy thrust | Sidestep → Sidestep | 1.3 s | 0.4 s | 42.6 |
 | **Spark Shower** | Quick thrust → Quick thrust → Quick thrust | Sidestep → Sidestep → Sidestep | 1.55 s | 0.4 s | 40.2 |
 | **Cold Iron** | Falling cut → Falling cut | Sidestep → Sidestep | 1.1 s | 0.35 s | 36.0 |
 | **Rampart Breaker** | Sweeping cut → Heavy cleave | Back off or guard → Sidestep | 1.3 s | 0.4 s | 44.9 |
 | **Smelter Rise** | Low sweep → Upward cut | Jump → Sidestep | 1.1 s | 0.35 s | 35.1 |
 | **Riveted Cross** | Falling cut → Falling cut → Heavy thrust | Sidestep → Sidestep → Sidestep | 1.8 s | 0.4 s | 50.5 |
-| **Blast Furnace** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 1.2 s | 0.35 s | 36.0 |
-| **Steel Verdict** | Whirl → Sweeping cut | Leave the circle → Back off or guard | 1.1 s | 0.35 s | 36.0 |
-| **Last Ingot** | Thrust with a 2-block step in → Sweeping cut → Low sweep → Heavy cleave | Sidestep → Back off or guard → Jump → Sidestep | 2.3 s | 0.4 s | 52.5 |
+| **Blast Furnace** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.2 s | 0.35 s | 36.0 |
+| **Steel Verdict** | Whirl → Sweeping cut | Clear the turning blade → Back off or guard | 1.1 s | 0.35 s | 36.0 |
+| **Last Ingot** | Thrust with a step in → Sweeping cut → Low sweep → Heavy cleave | Sidestep → Back off or guard → Jump → Sidestep | 2.3 s | 0.4 s | 52.5 |
 
-## Dune Master
+## Dune
 {: #dune}
 
-22 techniques. Breathing method: [Dune Breath]({{ '/progression/breathing-methods/' | relative_url }}#dune). More about this school: [Dune Master]({{ '/masters/dune/' | relative_url }}).
+22 techniques in [Dune Breath]({{ '/progression/breathing-methods/' | relative_url }}#dune). Read the [Dune Master guide]({{ '/masters/dune/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.4 to 0.7 s. After a technique it stays open for 0.3 to 0.4 s.
-- **Signature:** Shifting Sands.
-- **First clear teaches:** Bind.
+- Wind-ups for the numbered techniques take 0.4 to 0.7 s. Recovery takes 0.3 to 0.4 s.
+- Watch for **Shifting Sands**.
+- A first clear teaches **Bind**.
 
 > Dune master: Sidestep my sand lane, then step back into it before the storm.
 
@@ -718,65 +720,65 @@ Watch for a sweep after 0.7 s, a thrust after 0.6 s or a crescent after 0.6 s. T
 
 Watch for a sweep after 0.5 s, a thrust after 0.45 s or a crescent after 0.6 s. The Master needs 0.35 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Shifting Sickle | Jump the sand, then take the opening between the crescents. | 0.55 s → 1 s | 0.55 s |
-| Glasswind | Duck the false horizon. Jump the returning edge. | 0.6 s → 1.05 s | 0.55 s |
-| Lost Oasis | The oasis moves. Find the second safe centre. | 0.7 s → 1.3 s | 0.65 s |
-| Drifting Walls | Follow the corridor as it slides across the sand. | 0.65 s → 1.1 s → 1.55 s | 0.55 s |
+| Shifting Sickle | Jump the passing edge, then clear the opposite flank. | 0.55 s → 1 s | 0.55 s |
+| Glasswind | Duck the high mirage. Jump the sliding cut. | 0.6 s → 1.05 s | 0.55 s |
+| Lost Oasis | Two cuts meet at your first footprint. Leave it. | 0.7 s → 1.3 s | 0.65 s |
+| Drifting Walls | Watch the sword change sides twice, then jump. | 0.65 s → 1.1 s → 1.55 s | 0.55 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Grit Cut** | Sweeping cut | Back off or guard | 0.45 s | 0.3 s | 27.0 |
 | **Sirocco** | Thrust → Thrust | Sidestep → Sidestep | 0.95 s | 0.35 s | 37.8 |
-| **Mirage Step** | Lunge with a 2-block step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
+| **Mirage Step** | Lunge with a step in | Sidestep | 0.55 s | 0.3 s | 28.4 |
 | **Dune Crest** | Rising cut → High sweep | Sidestep → Crouch | 0.95 s | 0.35 s | 36.0 |
 | **Sand Lash** | Quick sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard | 0.9 s | 0.35 s | 30.6 |
 | **Dust Needle** | Thrust → Quick thrust | Sidestep → Sidestep | 0.95 s | 0.35 s | 35.0 |
 | **Scarab Hook** | Low sweep → Low sweep | Jump → Jump | 0.95 s | 0.35 s | 34.2 |
 | **Sinking Cut** | Low sweep → Heavy dropping cut | Jump → Sidestep | 1.15 s | 0.4 s | 39.3 |
-| **Haboob** | Whirl | Leave the circle | 0.55 s | 0.3 s | 27.0 |
+| **Haboob** | Whirl | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
 | **Oasis Reply** | Reply cut → Sweeping cut | Sidestep → Back off or guard | 0.95 s | 0.35 s | 36.0 |
-| **Dry Lightning** | Driving cut with a 2-block step in → Quick thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 34.1 |
+| **Dry Lightning** | Driving cut with a step in → Quick thrust | Sidestep → Sidestep | 1.05 s | 0.35 s | 34.1 |
 | **Caravan Line** | Sweeping cut → Sweeping cut → Sweeping cut | Back off or guard → Back off or guard → Back off or guard | 1.45 s | 0.4 s | 45.0 |
 | **Dune Slide** | Falling cut → Low sweep | Sidestep → Jump | 0.95 s | 0.35 s | 35.1 |
 | **Scorpion Tail** | High sweep → Heavy plunge | Crouch → Sidestep | 1.15 s | 0.4 s | 40.2 |
-| **Dervish Turn** | Spinning sweeping cut | Leave the circle | 0.55 s | 0.3 s | 27.0 |
-| **Desert Wind** | Palm strike → Lunge with a 2-block step in | Sidestep → Sidestep | 1.05 s | 0.35 s | 29.7 |
+| **Dervish Turn** | Spinning sweeping cut | Clear the turning blade | 0.55 s | 0.3 s | 27.0 |
+| **Desert Wind** | Palm strike → Lunge with a step in | Sidestep → Sidestep | 1.05 s | 0.35 s | 29.7 |
 | **Shifting Dune** | Low sweep → Upward cut | Jump → Sidestep | 0.95 s | 0.35 s | 35.1 |
 | **Sunbaked Cross** | Falling cut → Falling cut → Heavy thrust | Sidestep → Sidestep → Sidestep | 1.65 s | 0.4 s | 50.5 |
-| **Simoom Spiral** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 1.15 s | 0.35 s | 36.0 |
+| **Simoom Spiral** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 1.15 s | 0.35 s | 36.0 |
 | **Buried Gate** | Sweeping cut → Sweeping cut → Heavy cleave | Back off or guard → Back off or guard → Sidestep | 1.65 s | 0.4 s | 52.4 |
-| **Erg Storm** | Whirl → Heavy cleave | Leave the circle → Sidestep | 1.25 s | 0.4 s | 44.9 |
-| **Last Dune** | Low sweep → Heavy upward cut → Spinning sweeping cut → Heavy cleave | Jump → Sidestep → Leave the circle → Sidestep | 2.45 s | 0.4 s | 52.5 |
+| **Erg Storm** | Whirl → Heavy cleave | Clear the turning blade → Sidestep | 1.25 s | 0.4 s | 44.9 |
+| **Last Dune** | Low sweep → Heavy upward cut → Spinning sweeping cut → Heavy cleave | Jump → Sidestep → Clear the turning blade → Sidestep | 2.45 s | 0.4 s | 52.5 |
 
-## Echo Master
+## Echo
 {: #echo}
 
-23 techniques. Breathing method: [Echo Breath]({{ '/progression/breathing-methods/' | relative_url }}#echo). More about this school: [Echo Master]({{ '/masters/echo/' | relative_url }}).
+23 techniques in [Echo Breath]({{ '/progression/breathing-methods/' | relative_url }}#echo). Read the [Echo Master guide]({{ '/masters/echo/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.55 s. After a technique it stays open for 0.35 s.
-- **Signature:** Tolling Bell.
-- **First clear teaches:** Wave.
+- Wind-ups for the numbered techniques take 0.3 to 0.55 s. Recovery takes 0.35 s.
+- Watch for **Tolling Bell**.
+- A first clear teaches **Wave**.
 
-> Echo master: my blows ring twice. Leave the lane before the second toll, then counter.
+> Echo master: my blows ring twice. Sidestep both cuts before you counter.
 
 ### School forms
 
 Watch for a sweep after 0.6 s, a thrust after 0.5 s or a crescent after 0.65 s. The Master needs 0.45 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Aftertone | Avoid the first line twice. Leave the reflected line. | 0.6 s → 1 s → 1.45 s | 0.6 s |
-| Chamber Music | Leave the mark. The echoes close in on it. | 0.65 s → 1.05 s → 1.5 s | 0.6 s |
-| Answering Bells | Dodge the new note and the old one. | 0.55 s → 0.95 s → 1.45 s | 0.65 s |
-| Twin Overtones | Jump the first note. Duck its echo. | 0.55 s → 1.05 s | 0.5 s |
+| Aftertone | Slip the point and stay away from the first mark for the reply. | 0.6 s → 1 s → 1.45 s | 0.6 s |
+| Chamber Music | One point, two broad answers. Retreat past the fork. | 0.65 s → 1.05 s → 1.5 s | 0.6 s |
+| Answering Bells | The second thrust aims again. The last returns to the first. | 0.55 s → 0.95 s → 1.45 s | 0.65 s |
+| Twin Overtones | Jump the fork, then duck the ringing edge. | 0.55 s → 1.05 s | 0.5 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **Ringing Pair** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 0.85 s | 0.35 s | 36.0 |
 | **Struck Bell** | Falling cut → Falling cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.0 |
@@ -784,32 +786,32 @@ Watch for a sweep after 0.6 s, a thrust after 0.5 s or a crescent after 0.65 s. 
 | **Overtone** | Rising cut → Quick rising cut | Sidestep → Sidestep | 0.8 s | 0.35 s | 33.3 |
 | **Tuning Fork** | Thrust → Quick thrust | Sidestep → Sidestep | 0.8 s | 0.35 s | 35.0 |
 | **Cadence** | Sweeping cut → Sweeping cut | Back off or guard → Back off or guard | 0.85 s | 0.35 s | 36.0 |
-| **Reverb Turn** | Spinning sweeping cut → Sweeping cut | Leave the circle → Back off or guard | 0.9 s | 0.35 s | 36.0 |
+| **Reverb Turn** | Spinning sweeping cut → Sweeping cut | Clear the turning blade → Back off or guard | 0.9 s | 0.35 s | 36.0 |
 | **Sounding Drop** | Dropping cut → Dropping cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 34.2 |
-| **Chime Point** | Thrust with a 2-block step in → Reply cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.9 |
-| **Rolling Peal** | Whirl → Spinning sweeping cut | Leave the circle → Leave the circle | 0.95 s | 0.35 s | 36.0 |
+| **Chime Point** | Thrust with a step in → Reply cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 36.9 |
+| **Rolling Peal** | Whirl → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.95 s | 0.35 s | 36.0 |
 | **Hush Cut** | High sweep → High sweep | Crouch → Crouch | 0.85 s | 0.35 s | 36.0 |
 | **Counter Melody** | Reply cut → Quick reply cut | Sidestep → Sidestep | 0.8 s | 0.35 s | 33.3 |
 | **Resonant Palm** | Palm strike → Palm strike | Sidestep → Sidestep | 0.85 s | 0.35 s | 21.6 |
 | **Grace Note** | Upward cut → Quick dropping cut | Sidestep → Sidestep | 0.8 s | 0.35 s | 32.5 |
 | **Tremolo** | Falling cut → Quick falling cut | Sidestep → Sidestep | 0.8 s | 0.35 s | 33.3 |
 | **Sympathetic Cut** | Cleave → Cleave | Sidestep → Sidestep | 0.85 s | 0.35 s | 41.4 |
-| **Drumroll** | Lunge with a 2-block step in → Quick lunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 35.0 |
+| **Drumroll** | Lunge with a step in → Quick lunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 35.0 |
 | **Dissonance** | Low sweep → High sweep | Jump → Crouch | 0.85 s | 0.35 s | 35.1 |
 | **Refrain** | Driving cut → Driving cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.0 |
 | **Breath Note** | Plunge → Quick plunge | Sidestep → Sidestep | 0.8 s | 0.35 s | 31.6 |
 | **Descant** | High sweep → Quick upward cut | Crouch → Sidestep | 0.8 s | 0.35 s | 33.3 |
-| **Harmonic Wheel** | Spinning thrust → Whirl | Leave the circle → Leave the circle | 0.95 s | 0.35 s | 36.9 |
-| **Tolling Bell (signature)** | Thrust → Reply cut | Leave the lane! It tolls twice. If it catches you: Nausea | 0.85 s | 0.35 s | 36.9 |
+| **Harmonic Wheel** | Spinning thrust → Whirl | Clear the turning blade → Clear the turning blade | 0.95 s | 0.35 s | 36.9 |
+| **Tolling Bell (signature)** | Thrust → Reply cut | Clear the returning edge. It tolls twice. A damaging hit inflicts Nausea. | 0.85 s | 0.35 s | 36.9 |
 
-## Dawn Master
+## Dawn
 {: #dawn}
 
-23 techniques. Breathing method: [Dawn Breath]({{ '/progression/breathing-methods/' | relative_url }}#dawn). More about this school: [Dawn Master]({{ '/masters/dawn/' | relative_url }}).
+23 techniques in [Dawn Breath]({{ '/progression/breathing-methods/' | relative_url }}#dawn). Read the [Dawn Master guide]({{ '/masters/dawn/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.55 s. After a technique it stays open for 0.35 s.
-- **Signature:** Noon Glare.
-- **First clear teaches:** Ward.
+- Wind-ups for the numbered techniques take 0.3 to 0.55 s. Recovery takes 0.35 s.
+- Watch for **Noon Glare**.
+- A first clear teaches **Ward**.
 
 > Dawn master: when my sun gathers, turn your eyes away. Then dodge and counter.
 
@@ -817,88 +819,88 @@ Watch for a sweep after 0.6 s, a thrust after 0.5 s or a crescent after 0.65 s. 
 
 Watch for a sweep after 0.7 s, a thrust after 0.55 s or a crescent after 0.75 s. The Master needs 0.55 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Eastern Shutters | Cross the centre ray, then stay between the outer rays. | 0.6 s → 1.1 s | 0.65 s |
-| Solar Disc | Run out of the disc, then back through the halo. | 0.7 s → 1.25 s | 0.6 s |
-| Sundial Sweep | Follow the blade of light from one side to the other. | 0.6 s → 1 s → 1.4 s | 0.55 s |
-| Sky Ladder | Jump the first light. Duck the next. Escape the summit. | 0.65 s → 1.15 s → 1.7 s | 0.7 s |
+| Eastern Shutters | Slip the salute and step away from the descending edge. | 0.6 s → 1.1 s | 0.65 s |
+| Solar Disc | Leave the raised blade's mark before the return. | 0.7 s → 1.25 s | 0.6 s |
+| Sundial Sweep | The edge changes direction twice. Step out of reach. | 0.6 s → 1 s → 1.4 s | 0.55 s |
+| Sky Ladder | Jump, duck, then dodge the new mark. | 0.65 s → 1.15 s → 1.7 s | 0.7 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
 | **First Ray** | Rising cut → Rising cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 39.6 |
 | **Sunbeam** | Thrust → Thrust | Sidestep → Sidestep | 0.9 s | 0.35 s | 41.6 |
 | **Daybreak Cut** | Low sweep → Upward cut | Jump → Sidestep | 0.9 s | 0.35 s | 38.6 |
-| **Halo Turn** | Whirl → Sweeping cut | Leave the circle → Back off or guard | 0.9 s | 0.35 s | 39.6 |
+| **Halo Turn** | Whirl → Sweeping cut | Clear the turning blade → Back off or guard | 0.9 s | 0.35 s | 39.6 |
 | **Morning Star** | Falling cut → Quick falling cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.6 |
 | **Gilded Arc** | Sweeping cut → Falling cut | Back off or guard → Sidestep | 0.9 s | 0.35 s | 39.6 |
-| **Lantern Thrust** | Thrust with a 2-block step in → Quick thrust | Sidestep → Sidestep | 0.85 s | 0.35 s | 38.5 |
+| **Lantern Thrust** | Thrust with a step in → Quick thrust | Sidestep → Sidestep | 0.85 s | 0.35 s | 38.5 |
 | **Zenith Drop** | High sweep → Dropping cut | Crouch → Sidestep | 0.9 s | 0.35 s | 38.6 |
 | **Aurora Sweep** | Sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard | 0.85 s | 0.35 s | 36.6 |
 | **Rose Petal** | Palm strike → Quick palm strike | Sidestep → Sidestep | 0.85 s | 0.35 s | 22.0 |
 | **Glint** | Upward cut → Upward cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 39.6 |
 | **Sunspot** | Plunge → Rising cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 38.6 |
 | **Prism Cut** | Cleave → Quick sweeping cut | Sidestep → Back off or guard | 0.85 s | 0.35 s | 39.6 |
-| **Dawn Chorus** | Spinning sweeping cut → Quick sweeping cut | Leave the circle → Back off or guard | 0.85 s | 0.35 s | 36.6 |
+| **Dawn Chorus** | Spinning sweeping cut → Quick sweeping cut | Clear the turning blade → Back off or guard | 0.85 s | 0.35 s | 36.6 |
 | **Bright Reply** | Reply cut → Thrust | Sidestep → Sidestep | 0.9 s | 0.35 s | 40.6 |
-| **Solar Lunge** | Lunge with a 2-block step in → Lunge | Sidestep → Sidestep | 0.9 s | 0.35 s | 41.6 |
+| **Solar Lunge** | Lunge with a step in → Lunge | Sidestep → Sidestep | 0.9 s | 0.35 s | 41.6 |
 | **Meridian** | Dropping cut → Quick dropping cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 34.8 |
-| **Corona** | Spinning thrust → Whirl | Leave the circle → Leave the circle | 0.95 s | 0.35 s | 40.6 |
-| **Radiant Step** | Rising cut with a 2-block step in → Quick rising cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.6 |
+| **Corona** | Spinning thrust → Whirl | Clear the turning blade → Clear the turning blade | 0.95 s | 0.35 s | 40.6 |
+| **Radiant Step** | Rising cut with a step in → Quick rising cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.6 |
 | **Crown of Morning** | Low sweep → Quick high sweep | Jump → Crouch | 0.85 s | 0.35 s | 35.6 |
 | **White Gold** | Driving cut → Quick falling cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 36.6 |
 | **Rosy Fingers** | Falling cut → Upward cut | Sidestep → Sidestep | 0.9 s | 0.35 s | 39.6 |
-| **Noon Glare (signature)** | Rising cut → High sweep | Look away from the light. If it catches you: Blindness | 0.9 s | 0.35 s | 39.6 |
+| **Noon Glare (signature)** | Rising cut → High sweep | Look away from the light. A damaging hit inflicts Blindness. | 0.9 s | 0.35 s | 39.6 |
 
-## Venom Master
+## Venom
 {: #venom}
 
-23 techniques. Breathing method: [Venom Breath]({{ '/progression/breathing-methods/' | relative_url }}#venom). More about this school: [Venom Master]({{ '/masters/venom/' | relative_url }}).
+23 techniques in [Venom Breath]({{ '/progression/breathing-methods/' | relative_url }}#venom). Read the [Venom Master guide]({{ '/masters/venom/' | relative_url }}).
 
-- **Pace:** each wind-up takes 0.3 to 0.55 s. After a technique it stays open for 0.35 s.
-- **Signature:** Serpent Coil.
-- **First clear teaches:** Bind.
+- Wind-ups for the numbered techniques take 0.3 to 0.55 s. Recovery takes 0.35 s.
+- Watch for **Serpent Coil**.
+- A first clear teaches **Bind**.
 
-> Venom master: my coil closes on all sides but one. Find the gap, then counter.
+> Venom master: watch the point curl back. Get beyond its reach, then counter.
 
 ### School forms
 
 Watch for a sweep after 0.5 s, a thrust after 0.4 s or a crescent after 0.55 s. The Master needs 0.35 s to recover from a sweep or thrust.
 
-| Form | When to dodge | Impacts after the wind-up begins | Recovery |
+| Form | How to answer | Releases from the draw | Recovery |
 |---|---|---|---|
-| Adder Trail | Cross the winding trail and dodge the fang. | 0.65 s → 1.1 s | 0.6 s |
-| Shed Skin | Escape the first pool. It bursts a second time. | 0.6 s → 1.05 s → 1.6 s | 0.6 s |
-| Hooked Fangs | Stay between the fangs, then leave the centre. | 0.55 s → 1 s | 0.5 s |
-| Snakes Nest | Jump the coil. Sidestep the two bites. | 0.6 s → 1 s → 1.45 s | 0.6 s |
+| Adder Trail | Avoid the uncoiling edge. Step across the following thrust. | 0.65 s → 1.1 s | 0.6 s |
+| Shed Skin | Dodge the point, then leave the place the coil first closed. | 0.6 s → 1.05 s → 1.6 s | 0.6 s |
+| Hooked Fangs | Watch the approach change sides. Step across each thrust. | 0.55 s → 1 s | 0.5 s |
+| Snakes Nest | Jump the low turn. Both thrusts follow your new position. | 0.6 s → 1 s → 1.45 s | 0.6 s |
 
 ### Blade combinations
 
-| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |
+| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |
 |---|---|---|---|---|---|
-| **Twin Fangs** | Lunge with a 2-block step in → Quick lunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 35.0 |
+| **Twin Fangs** | Lunge with a step in → Quick lunge | Sidestep → Sidestep | 0.85 s | 0.35 s | 35.0 |
 | **Viper Bite** | Thrust → Quick thrust | Sidestep → Sidestep | 0.75 s | 0.35 s | 35.0 |
 | **Asp Sweep** | Low sweep → Quick low sweep | Jump → Jump | 0.75 s | 0.35 s | 31.6 |
-| **Coil and Strike** | Whirl → Quick thrust | Leave the circle → Sidestep | 0.85 s | 0.35 s | 34.1 |
+| **Coil and Strike** | Whirl → Quick thrust | Clear the turning blade → Sidestep | 0.85 s | 0.35 s | 34.1 |
 | **Adder Rise** | Low sweep → Quick upward cut | Jump → Sidestep | 0.75 s | 0.35 s | 32.4 |
-| **Mamba Rush** | Driving cut with a 2-block step in → Quick driving cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 33.3 |
+| **Mamba Rush** | Driving cut with a step in → Quick driving cut | Sidestep → Sidestep | 0.85 s | 0.35 s | 33.3 |
 | **Sidewinder** | Sweeping cut → Quick sweeping cut | Back off or guard → Back off or guard | 0.75 s | 0.35 s | 33.3 |
 | **Cobra Hood** | High sweep → Dropping cut | Crouch → Sidestep | 0.75 s | 0.35 s | 35.1 |
 | **Pit Viper** | Plunge → Quick thrust | Sidestep → Sidestep | 0.75 s | 0.35 s | 33.2 |
-| **Constrictor** | Spinning sweeping cut → Spinning sweeping cut | Leave the circle → Leave the circle | 0.95 s | 0.35 s | 36.0 |
+| **Constrictor** | Spinning sweeping cut → Spinning sweeping cut | Clear the turning blade → Clear the turning blade | 0.95 s | 0.35 s | 36.0 |
 | **Scale Shed** | Sweeping cut → Quick low sweep | Back off or guard → Jump | 0.75 s | 0.35 s | 32.5 |
 | **Fang and Tail** | Thrust → Low sweep | Sidestep → Jump | 0.75 s | 0.35 s | 36.0 |
 | **Forked Tongue** | Reply cut → Quick reply cut | Sidestep → Sidestep | 0.75 s | 0.35 s | 33.3 |
 | **Hooded Reply** | Reply cut → Rising cut | Sidestep → Sidestep | 0.75 s | 0.35 s | 36.0 |
 | **Basilisk Gaze** | High sweep → Quick thrust | Crouch → Sidestep | 0.75 s | 0.35 s | 34.1 |
 | **Venom Drip** | Dropping cut → Quick dropping cut | Sidestep → Sidestep | 0.75 s | 0.35 s | 31.6 |
-| **Slither Cut** | Low sweep with a 2-block step in → Low sweep | Jump → Jump | 0.85 s | 0.35 s | 34.2 |
+| **Slither Cut** | Low sweep with a step in → Low sweep | Jump → Jump | 0.85 s | 0.35 s | 34.2 |
 | **Rattlesnake** | Falling cut → Quick falling cut | Sidestep → Sidestep | 0.75 s | 0.35 s | 33.3 |
 | **Hydra Snap** | Palm strike → Quick thrust | Sidestep → Sidestep | 0.75 s | 0.35 s | 26.9 |
 | **Jungle Strike** | Cleave → Quick low sweep | Sidestep → Jump | 0.75 s | 0.35 s | 35.2 |
 | **Nest Guard** | Upward cut → Sweeping cut | Sidestep → Back off or guard | 0.75 s | 0.35 s | 36.0 |
-| **King Cobra** | Thrust with a 2-block step in → Thrust | Sidestep → Sidestep | 0.85 s | 0.35 s | 37.8 |
-| **Serpent Coil (signature)** | Whirl → Whirl | Find the gap in the coil. If it catches you: Poison | 0.95 s | 0.35 s | 36.0 |
+| **King Cobra** | Thrust with a step in → Thrust | Sidestep → Sidestep | 0.85 s | 0.35 s | 37.8 |
+| **Serpent Coil (signature)** | Whirl → Whirl | Stay beyond the coiling blade. A damaging hit inflicts Poison. | 0.95 s | 0.35 s | 36.0 |
 

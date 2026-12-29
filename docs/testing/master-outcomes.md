@@ -1,6 +1,6 @@
 # Checking Sword Master trials
 
-Each trial runs on a private native client with scripted Survival challengers. The local player observes. Keep the receipts together by revision and suite. The world, characters and attacks run on the integrated server. These checks measure specific inputs and do not estimate human win rates.
+Each trial runs on a private native client with scripted Survival challengers. The local player joins the roster check and observes the scored bouts. Keep the receipts together by revision and suite. The world, characters and attacks run on the integrated server. These checks measure specific inputs and do not estimate human win rates.
 
 ## Start with the roster
 
@@ -12,6 +12,15 @@ Run `master-bells` on the candidate. In the server log there must be a pair of `
 | LEAVE, DIE | 1 | 2 | 15 | 8,525 | 35 |
 
 Present counts active enrolled players. A spectator or a stronger onlooker must never raise threat. A challenger who leaves during combat must never lower it. The damage column checks the tempering calculation separately from a hit.
+
+Before leaving, the second challenger takes one controlled projection in Protection IV netherite. Read both `MASTER_PLATE` lines in this order.
+
+| Pass | Compare against |
+|---|---|
+| armour | Vanilla armour and toughness at that pass's input |
+| protection | Vanilla protection points at that pass's input |
+
+Each pass restores 45% of what the defence would have stopped. The 40% general boss minimum is already covered. `actual` should equal `single` each time. `stacked` shows the former 67% calculation for comparison. The same master hitting with a different source or striking another player must never borrow this cut's claim. These readings test the damage path only. The projection is supplied directly and provides no evidence of blade contact.
 
 ## Collect the seven approaches
 
@@ -43,6 +52,10 @@ python tools/master_outcomes.py review/diagnostics --inspect-starts $UnequalRece
 ## Read the outcomes
 
 Read `Master-outcomes.md` together with `Master-trial-events.jsonl` for individual warning, health and recovery ticks. One clear needs a recorded school victory. Surviving to the time limit does not establish a win. The clean opening count excludes responses that cost health before the first charged opportunity in reach. Timing correlations are reported separately from direct contact.
+
+Use `Master-openings.tsv` for the timing of each visible recovery. A clean attacking reply needs a damaging sword swing in that recovery with no health loss since the master declared the move. The challenger must stay unhurt for twelve more ticks or earn the clear sooner. A short observation at timeout remains censored. A later death can end an otherwise well-timed attempt. An opening's close tick is excluded. The first loss field can include a later exchange and is blank if no loss followed the declaration.
+
+Use `Master-endings.tsv` for the first health decrease and how much damage remained on the master when each attempt ended. Several simultaneous hits can combine into one HP sample. A first lethal decrease does not prove a single source. HP restored covers all observed gains, including any school-specific healing. These tables contain the seven full starts only. A paired comparison also writes `Master-matched-health.tsv` with the earlier and later figures alongside one another.
 
 The independent `FINISH` lane starts each master at 6 HP once and leaves regeneration enabled. Protocol 1 used the same stepping routine as `READ`. Protocol 2 stays close behind a real shield, lowers it at recovery and waits at least two ticks into the opening before a return. A late block, a poor angle or a delay can still lose this exchange. Only this lane changed protocol. Its rows stay outside the seven full-health comparisons, even when their two revisions used different finishing routines.
 

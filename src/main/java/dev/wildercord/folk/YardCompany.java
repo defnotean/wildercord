@@ -60,7 +60,11 @@ final class YardCompany {
         var action=game(family,Life.trait(m,PLAYFULNESS),Life.trait(m,CURIOSITY),Life.trait(m,DISCIPLINE),
                 home.energy(),tie.affection(),tie.trust(),tie.fear(),home.rider().equals(p.getUUID()) && home.rides()>0);
         if(action==WAIT)return null;
-        var turn=action==IN_HAND?m.position():Pasture.turn(level,m,p,action==STALK);
+        if(action==IN_HAND && RideHome.request(m,p)){
+            if(!RideHome.check(m,p,home).isEmpty())return null;
+            action=LEAD_BACK;
+        }
+        var turn=action==IN_HAND || action==LEAD_BACK?m.position():Pasture.turn(level,m,p,action==STALK);
         if(turn==null)return null;
         return new Invitation(p.getUUID(),action,turn,level.getGameTime()+62);
     }
@@ -70,6 +74,8 @@ final class YardCompany {
                 "A quick look back at you. Keep the feather out and follow!";
             case STALK->again?"Both eyes on the tip again. Hold the feather still.":
                 "The tip has caught an eye. Hold the feather still.";
+            case LEAD_BACK->again?"That familiar look back. Keep both hands as they are and follow.":
+                "A turn towards the trail. Follow on foot and keep both feather and compass out.";
             case IN_HAND->again?"One ear turns to the sound of your boots. Feather out, walk a few steps, then stop.":
                 "A breath at your shoulder. Keep the feather out, walk five blocks, then stop.";
             default->throw new IllegalArgumentException();
@@ -80,6 +86,7 @@ final class YardCompany {
             case CHASE->"waited_at_the_turn";
             case STALK->"stalked_the_feather";
             case IN_HAND->"steps_in_hand";
+            case LEAD_BACK->"led_the_way";
             default->"";
         };
     }
@@ -92,6 +99,7 @@ final class YardCompany {
     private final Mob pet;
     private final ServerPlayer partner;
     private final Invitation ticket;
+    private final RideHome.Walk walk;
     private final Vec3 animalStart,visitorStart;
     private Vec3 before,behind;
     private net.minecraft.core.GlobalPos turn;
@@ -103,6 +111,7 @@ final class YardCompany {
 
     YardCompany(Mob m,ServerPlayer p,Invitation ticket){
         pet=m;partner=p;this.ticket=ticket;
+        walk=ticket.activity()==LEAD_BACK?RideHome.start(m,p):null;
         began=m.level().getGameTime();
         quiet=began;
         animalStart=behind=m.position();
@@ -111,7 +120,8 @@ final class YardCompany {
         confidence=Life.trait(m,COURAGE);
     }
     boolean active(long now){
-        if(now<began || now-began>189+patience || partner.level()!=pet.level() || !ready(partner)
+        if(now<began || (ticket.activity()==LEAD_BACK?walk==null || !walk.active(now-began):now-began>189+patience)
+            || partner.level()!=pet.level() || !ready(partner)
             || pet.isInWater() || pet.distanceToSqr(partner)>81 || !pet.hasLineOfSight(partner)
             || !partner.hasLineOfSight(pet))return false;
         var owner=Everyday.owner(pet);
@@ -144,6 +154,7 @@ final class YardCompany {
         if(travel(before,partner.position())>.038)quiet=now;
         before=partner.position();behind=pet.position();
         double distance=pet.distanceTo(partner);
+        if(walk!=null)return walk.tick(l,now,distance);
         var nav=pet.getNavigation();
         var activity=ticket.activity();
         long elapsed=now-began;

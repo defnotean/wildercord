@@ -44,6 +44,28 @@ class RecentLinesTest {
             assertEquals(3,log.read().size());
         }
     }
+    @Test void stowingAPrivateReplyKeepsItsDirectionsButDoesNotRepeatTheVoice(){
+        for(var separator:new String[]{" ","  ","\n"})for(boolean menuFirst:new boolean[]{true,false}){
+            var log=new RecentLines();
+            String page=VOICE.words()+separator+"Ask at the east window.";
+            var cue=cue(HUA,40,Utterance.PRIVATE);
+            if(!menuFirst)log.voice(cue,7,VOICE,"Hua");
+            log.text(HUA,37,Component.literal("Hua at the sill"),Component.literal(page));
+            if(menuFirst)log.voice(cue,7,VOICE,"Hua");
+            assertEquals(1,log.read().size());
+            assertEquals("Hua at the sill   "+page,log.read().getFirst().getString());
+            log.voice(cue(HUA,400,Utterance.PRIVATE),7,VOICE,"Hua");
+            assertEquals(2,log.read().size());
+        }
+    }
+    @Test void aQuotationOrAnUnrelatedWordIsNotADuplicate(){
+        for(var page:new String[]{"He said "+VOICE.words(),VOICE.words()+"ish","A different direction."}){
+            var log=new RecentLines();
+            log.text(HUA,37,Component.literal("Hua at the sill"),Component.literal(page));
+            log.voice(cue(HUA,40,Utterance.PRIVATE),7,VOICE,"Hua");
+            assertEquals(2,log.read().size());
+        }
+    }
     @Test void theRecordIsBoundedAndClearedWhenTheSessionEnds(){
         var log=new RecentLines();
         for(int i=0;i<36;i++)log.text(null,i,Component.literal("You"),Component.literal("Answer "+i));

@@ -2,9 +2,26 @@
 
 ## What it is
 
-The Tide Master fights at a quick, even tempo and controls the space around itself. Its signature sends a wave outward and then pulls an undertow back in, so you have to move in and then back out. It has 22 named [techniques](techniques.md). It raises its guard after every third attack.
+Tide rows back before breaking forward. Let the first step go. Chasing the retreat puts you between two hooks with little floor left for an escape.
 
-At the start of the trial it tells you its lesson: step inside its wave, then back out before the undertow pulls.
+Pressing in can turn Split Stream into Whirlpool Stair. Stay outside the hooks and let the water finish moving before you step back in.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Shore Break | 0.70, 1.20, 1.60 | 0.65 | The blade stays low. Get outside its reach before landing. |
+| Undertow Channel | 0.65, 1.20 | 0.70 | Move off the hook early. The return drives you farther. |
+| Whirlpool Stair | 0.65, 1.10, 1.60 | 0.60 | Leave the centre before the two hooks pull you in. |
+| Split Stream | 0.55, 1.05 | 0.60 | Slip the breaking crest, then jump the low return. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Undertow Channel**. On the Master's right, expect **Whirlpool Stair**. **Split Stream** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces](index.md#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -30,12 +47,13 @@ The cleanest answer is in, then out. Step inside 2.5 blocks before the wave land
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Wind-ups take about 0.6 to 0.7 seconds, and the Master stays open for 0.7 to 0.8 seconds after each one. Its finisher is **Last Tide**. See [Reading a Master](index.md#reading-a-master).
+- Alongside the four close forms, Tide has 22 named [techniques](techniques.md#tide). Its finisher is **Last Tide**. See [Reading a Master](index.md#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** it throws flying blades if you stay more than 6 blocks away or well above or below it.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Tide clear teaches the **Wave** [technique part](../progression/techniques.md).
 - The Tide Master has no Master Form.
 
@@ -58,4 +76,3 @@ Full details are on [Breathing methods](../progression/breathing-methods.md#tide
 - The two beats are only 0.7 seconds apart. Step in as soon as the rings appear.
 - Backing far away is safe, but then you're too far away to strike while it's open.
 - If there's a pillar or wall nearby, putting it between you and the Master works too.
-- The Tide Master guards after every third attack. Flank it or use an axe.

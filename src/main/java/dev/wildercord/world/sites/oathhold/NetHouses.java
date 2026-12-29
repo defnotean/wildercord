@@ -430,6 +430,21 @@ final class NetHouses {
                 p.lamp(9*s,y-1,4,2,false);
             }
         }
+        // The porters arrive along the back. They can sort corks on
+        // the table side, sit facing the net and still reach the bell.
+        for(int s:SIDES){
+            // Keep the two narrow footways against the stone piers.
+            for(int z=-3;z<=-1;z++)p.stair(9*s,1,z,SPRUCE_STAIRS,s>0?EAST:WEST);
+            p.put(7*s,1,-3,BARREL);
+            p.put(7*s,1,-2,LOOM);
+            p.put(7*s,1,-1,STRIPPED_OAK_WOOD);
+            p.put(7*s,2,-1,s>0?CARPET.blue():CARPET.yellow());
+            p.put(7*s,1,1,WATER_CAULDRON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL,3));
+            p.put(7*s,1,2,s>0?CARTOGRAPHY_TABLE:CRAFTING_TABLE);
+            p.put(7*s,1,3,BARREL);
+            p.put(7*s,2,3,LANTERN);
+        }
         base(p,0,22,0,7,7,3,POST);
         base(p,0,23,0,7,7,3,SPRUCE_PLANKS);
         p.box(-1,1,-1,1,28,1,DARK_OAK_LOG);
@@ -469,6 +484,15 @@ final class NetHouses {
                 p.put(5*s,1,z,BARREL);
             }
             for(int z:new int[]{-5,4})p.put(3*s,1,z,LOOM);
+
+            // Each son has a side of the wheel. Never obstruct the
+            // route between their posts or the approach to the book.
+            p.put(2*s,1,-1,CRAFTING_TABLE);
+            p.put(3*s,1,-1,BARREL);
+            p.put(3*s,2,-1,s>0?CARPET.orange():CARPET.cyan());
+            for(int x=2;x<=3;x++)p.stair(x*s,1,-3,SPRUCE_STAIRS,NORTH);
+            p.put(s*2,1,4,STRIPPED_OAK_WOOD);
+            p.put(s*2,2,4,s>0?CARPET.yellow():CARPET.white());
         }
         p.across(-5,18,0,5,POST);
         ring(p,0,11,0,6,SPRUCE_PLANKS);

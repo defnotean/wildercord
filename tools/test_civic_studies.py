@@ -84,6 +84,40 @@ class CivicStudiesTest(TestCase):
             with self.assertRaises(ValueError):
                 report.read_review(note, '01234567', {})
 
+    def test_motion_views_need_the_matching_sitter_and_all_four_frames(self):
+        with TemporaryDirectory() as folder:
+            folder = Path(folder)
+            sitting = folder / 'city-portraits'
+            walking = folder / 'city-crossings'
+            sitting.mkdir()
+            walking.mkdir()
+            output = folder / 'study.html'
+            image = Image.new('RGB', (320, 180), (110, 87, 82))
+            image.paste((150, 150, 150), (0, 90, 320, 180))
+            image.paste((43, 38, 34), (134, 20, 187, 155))
+            image.save(sitting/'build_city_baker.png')
+            image.save(walking/'stride_baker_0.png')  # older suite, different identity
+            args = sitting, walking, output, 'baker', '0123abcd'
+            self.assertEqual({}, report.crossing(*args))
+            image.save(walking/'build_city_stride_baker_far.png')
+            with self.assertRaises(ValueError):
+                report.crossing(*args)
+            for n in range(4):
+                image.save(walking/f'build_city_stride_baker_{n}.png')
+            views = report.crossing(*args)
+            expected = ['From the street', *(f'Frame {n}' for n in range(1, 5))]
+            self.assertEqual(expected, list(views))
+            for n, label in enumerate(expected[1:]):
+                self.assertFalse(views[label]['after'].get('wide', False))
+                self.assertEqual(f'city-crossings/build_city_stride_baker_{n}.png',
+                                 views[label]['after']['src'])
+            self.assertTrue(views['From the street']['after']['wide'])
+            self.assertTrue(views['Frame 4']['walk'])
+            self.assertEqual('city-portraits/build_city_baker.png', views['Frame 4']['before']['src'])
+            self.assertEqual('city-crossings/build_city_stride_baker_3.png',
+                             views['Frame 4']['after']['src'])
+            self.assertEqual({}, report.crossing(sitting, walking, output, 'baker_cut_3', '0123abcd'))
+
     def test_local_paths_and_notes_are_data(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -93,3 +127,79 @@ class CivicStudiesTest(TestCase):
             html = out.read_text(encoding='utf-8')
             self.assertNotIn('__EVIDENCE__', html)
             self.assertEqual(1, html.count('</script>'))
+
+
+    def test_quay_weather_must_describe_one_continuous_actor_per_cut(self):
+        log = []
+        for round_ in range(5):
+            for cut in range(4):
+                actor = f'11111111-2222-3333-4444-00000000000{cut}'
+                wet = round_ in (1, 3) or round_ == 2 and cut > 0
+                coat = f'_{cut}' if cut else '_rain' if wet else ''
+                log.append(f'QUAY Fixture {cut} {actor} wet={str(wet).lower()} '
+                           f'rig=city_fishmonger{coat} style={cut}')
+        people = report.harbour(log)
+        self.assertEqual(people['quay_rain'], people['fishmonger'])
+        self.assertEqual(people['fishmonger_cut_1']['name'], 'Fixture 1')
+        for bad in (log[:-1], [row.replace('_rain', '') for row in log],
+                    [*log[:-1], log[-1].replace('Fixture 3', 'Other')]):
+            with self.assertRaises(ValueError):
+                report.harbour(bad)
+
+    def test_reloaded_names_point_to_the_correct_portrait_cut(self):
+        people = [f'CITY SITTER {s.key} style={s.first} name=Fixture {s.key}'
+                  for s in report.STUDIES if s.key != 'quay_rain']
+        for study in report.STUDIES[:16]:
+            for cut in range(4):
+                if cut != study.first:
+                    people.append(f'CITY SITTER {study.key}_cut_{cut} style={cut} name=Neighbour {cut}')
+        named = report.roster(people)
+        self.assertEqual(67, len(named))
+        self.assertEqual('Neighbour 3', named['clothier_cut_3']['name'])
+        self.assertTrue(named['catch_1']['saved'])
+        for log in (people[:-1], [*people, people[0]], [people[0].replace('style=1', 'style=3'), *people[1:]]):
+            with self.assertRaises(ValueError):
+                report.roster(log)
+
+    def test_the_same_sitter_walks_out_and_returns_in_rain(self):
+        walker = ('Walker[look=Sitter[job=FISHMONGER_SAILOR, x=2093, z=6, tone=1, style=7936], '
+                  'uuid=11111111-2222-3333-4444-000000000000, network=12, name=Test Seller]')
+
+        def scan(z, phase):
+            return f'Reading[x=0.21, z={z}, speed=0.33, phase={phase}]'
+
+        log = []
+        expected = {'fishmonger', 'quay_rain'}
+        for key, sign in (('fishmonger', 1), ('quay_rain', -1)):
+            for n in range(4):
+                log.append(f'CITY STEP build_city_stride_{key}_{n} {walker} '
+                           f'{scan(sign*(n/2-1), 10+n*2)}')
+            log.append(f'CITY CROSSING {key} {walker} {scan(-sign*4, 0)} -> {scan(sign*4, 26)} moving=59')
+        result = report.crossing_log(log, expected)
+        for key in expected:
+            self.assertEqual([3, 3.5, 4, 4.5], result[key]['stride'])
+            self.assertEqual(8, result[key]['distance'])
+        broken = [*log]
+        broken[2] = log[2].replace('phase=14', 'phase=12')
+        for bad in (log[:-1], log[1:], broken, [*log[:5], *(line.replace('Test', 'Other') for line in log[5:])]):
+            with self.assertRaises(ValueError):
+                report.crossing_log(bad, expected)
+
+    def test_receipts_are_scoped_to_suite_and_revision(self):
+        with TemporaryDirectory() as folder:
+            run = Path(folder)
+            meta = dict(head='12345678' * 5, suite='city-portraits', status='passed', launchId=run.name)
+            (run/'result.json').write_text(json.dumps(meta), encoding='utf-8')
+            (run/'native.log').write_text('log', encoding='utf-8')
+            data = dict(head='12345678')
+            report.attach(data, portrait=run)
+            self.assertEqual(run.name, data['runs'][0]['id'])
+            self.assertEqual({}, data['people'])
+            with self.assertRaises(ValueError):
+                report.record(run, '12345678', 'city-crossings')
+            with self.assertRaises(ValueError):
+                report.record(run, '99999999', 'city-portraits')
+            meta['status'] = 'failed'
+            (run/'result.json').write_text(json.dumps(meta), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                report.attach(data, portrait=run)

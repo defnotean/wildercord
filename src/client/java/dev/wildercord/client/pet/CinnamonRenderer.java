@@ -23,8 +23,12 @@ public final class CinnamonRenderer extends MobRenderer<CinnamonDog, CinnamonRen
 		// The base renderer uses this actual attribute scale once for both the body and its shadow.
 		// Do not multiply the pose stack again: the collision box already uses the same attribute.
 		state.scale = dog.getScale();
-		state.sitting = dog.isOrderedToSit();
+		// OrderedToSit is a server-side command. Clients receive the
+		// physical pose separately, including on a tracking restart.
+		state.sitting = dog.isInSittingPose();
 		int mood = dog.mood();
+		state.wantsToy = (mood & CinnamonDog.TOY_WAIT) != 0;
+		state.wantsCompany = (mood & CinnamonDog.QUIET_WAIT) != 0;
 		state.sleeping = (mood & CinnamonDog.SLEEPING) != 0;
 		state.playing = (mood & CinnamonDog.PLAYING) != 0;
 		state.greeting = (mood & CinnamonDog.GREETING) != 0;

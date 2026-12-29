@@ -33,7 +33,7 @@ public final class AnimalDay extends Goal {
     public enum Action {
         WAIT, WATCH, HEARTH, PERCH, BEDSIDE, SUNNING, SHELTER, HUDDLE, FORAGE, DRINK,
         SCHOOL, HERD, MIND_YOUNG, SHY, GREET, WATCH_ROD, REASSURE, FETCH, BRING, COME_HOME, LANDING,
-        CHASE, STALK, IN_HAND, VISIT, GIVE_SPACE;
+        CHASE, STALK, IN_HAND, VISIT, GIVE_SPACE, LEAD_BACK;
         boolean rest(){return this==HEARTH || this==PERCH || this==BEDSIDE || this==SUNNING
                 || this==SHELTER || this==HUDDLE || this==COME_HOME;}
         boolean food(){return this==FORAGE;}
@@ -88,6 +88,13 @@ public final class AnimalDay extends Goal {
             default->"The first touch is cautious. The second comes to you.";
         }:tie.fear()>6?"Still wary of your hands. Give it time.":"A long look at your hand. That is close enough for now.";
         if(welcome){
+            if(RideHome.request(m,p)){
+                String reason=RideHome.check(m,p,home);
+                if(!reason.isEmpty()){
+                    Aside.to(p,m,m.getName().getString(),reason,true);
+                    return;
+                }
+            }
             var invite=YardCompany.offer(l,m,p,home,tie);
             if(invite!=null)for(var current:m.getGoalSelector().getAvailableGoals()){
                 if(!(current.getGoal() instanceof AnimalDay day) || day.game!=null || day.pending!=null
@@ -119,6 +126,9 @@ public final class AnimalDay extends Goal {
                 || m.isSleeping() || m.isUsingItem() || m.isOnFire() || m.isInLava()
                 || m.hurtTime>0 || m.getTarget()!=null || m.isInWater() && m.getAirSupply()<100
                 || m instanceof Fox fox && FoxFriend.occupied(fox)
+                || m instanceof dev.wildercord.wildlife.ShrineCat shrine && (shrine.isLoafing()
+                    || shrine.getRole()==dev.wildercord.wildlife.ShrineCatRules.ROLE_GUARDIAN
+                    || shrine.getRole()==dev.wildercord.wildlife.ShrineCatRules.ROLE_CLEARED)
                 || m instanceof TamableAnimal t && t.isOrderedToSit()
                 || m instanceof Animal a && a.isInLove()
                 || m instanceof dev.wildercord.pet.CinnamonDog c && (c.isExhausted() || c.isHitPaused())

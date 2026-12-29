@@ -34,6 +34,7 @@ public final class BossDamage {
 
 	/** What a defence leaves of a hit ({@code after} of {@code before}), with a landing guardian's or a boss's blow going partly through. */
 	public static float pierce(LivingEntity victim, DamageSource source, float before, float after) {
-		return GuardianBite.pierced(before, after, BossDamageRules.share(bossOnPlayer(victim, source), GuardianBite.share()));
+		return BossDamageRules.pierced(before, after, bossOnPlayer(victim, source),
+			MasterHitReceipt.pierces(victim, source), GuardianBite.share());
 	}
 }

@@ -5,9 +5,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -25,7 +27,7 @@ final class MarketPath {
     private record Step(BlockPos at,int walked,int left,@Nullable Step prior) {}
     private static final Comparator<Step> ORDER=Comparator.comparingInt((Step a)->a.walked+a.left)
         .thenComparingInt(Step::left);
-    private static boolean level(OathholdCitizen p,BlockPos at){
+    static boolean level(OathholdCitizen p,BlockPos at){
         var l=p.level();
         if(!l.hasChunkAt(at) || !l.getBlockState(at).isAir() || !l.getBlockState(at.above()).isAir())return false;
         var floor=at.below();
@@ -127,7 +129,7 @@ final class MarketPath {
                 .add(toward.getStepX()*.345,.5,toward.getStepZ()*.345);
         }
         boolean free(OathholdCitizen p){
-            return place(p,stop) && (toward==null || StreetSeat.vacant(p,seat(),toward));
+            return (toward==null || StreetSeat.vacant(p,seat(),toward)) && place(p,stop);
         }
     }
     private static final int CHOICES=4;
@@ -155,32 +157,51 @@ final class MarketPath {
         return open.isEmpty()?null:open.getFirst();
     }
     static List<Spot> benches(OathholdCitizen p,BlockPos at,int offset){
-        var places=new ArrayList<Spot>(CHOICES);
-        // A short search around a workroom, counter or study table.
-        // No furniture index to invalidate if the player rebuilds.
-        for(int radius=1;radius<=12;radius++){
+        var level=p.level();
+        return benches(at,offset,q->{
+            if(!level.hasChunkAt(q))return null;
+            var state=level.getBlockState(q);
+            return state.is(BlockTags.WOODEN_STAIRS)?StreetSeat.Place.facing(state):null;
+        },spot->spot.free(p));
+    }
+    /** A usable bench has at least two adjacent stairs. Probe every
+     * other block, then look to either side of a found stair. Even
+     * if that first seat is taken, its neighbour may be vacant. */
+    static List<Spot> benches(BlockPos at,int offset,Function<BlockPos,@Nullable Direction> facing,
+                              Predicate<Spot> free){
+        var places=new ArrayList<Spot>(CHOICES+2);
+        int checked=0;
+        search:
+        for(int radius=1;radius<=15;radius++){
             int side=2*radius;
-            for(int k=0;k<4*side;k++){
-                int n=floorMod(k+offset,4*side),u=n%side;
-                if(radius>7 && abs(radius-u)>3)continue;
+            int turn=floorMod(offset&~1,4*side);
+            for(int k=0;k<4*side;k+=2){
+                // Ring corners always have even local x + z.
+                int n=(k+turn)%(4*side),u=n%side;
                 var seat=switch(n/side){
                     case 0->at.offset(u-radius,0,-radius);
                     case 1->at.offset(radius,0,u-radius);
                     case 2->at.offset(radius-u,0,radius);
                     default->at.offset(-radius,0,radius-u);
                 };
-                if(!p.level().hasChunkAt(seat))continue;
-                for(int rise=0;rise<=(radius>7?0:1);rise++){
+                for(int rise=0;rise<=(radius>8?0:1);rise++){
                     var step=seat.above(rise);
-                    var face=StreetSeat.Place.facing(p.level().getBlockState(step));
-                    if(face==null || !StreetSeat.vacant(p,step,face))continue;
-                    var spot=new Spot(step.relative(face),face);
-                    if(spot.stop().equals(at) || !place(p,spot.stop()))continue;
-                    places.add(spot);
-                    if(places.size()==CHOICES)return places;
+                    var face=facing.apply(step);
+                    if(face==null)continue;
+                    for(int i=-1;i<=1;i++){
+                        var member=step.relative(face.getClockWise(),i);
+                        if(i!=0 && facing.apply(member)!=face)continue;
+                        var spot=new Spot(member.relative(face),face);
+                        if(spot.stop().equals(at) || places.contains(spot))continue;
+                        if(++checked>48)break search;
+                        if(free.test(spot))places.add(spot);
+                    }
+                    if(places.size()>=CHOICES)break search;
                 }
             }
         }
+        places.sort(Comparator.comparingInt(q->at.distManhattan(q.stop())));
+        while(places.size()>CHOICES)places.removeLast();
         return places;
     }
     static List<Spot> counter(BlockPos at,Vec3 from,Predicate<BlockPos> free){

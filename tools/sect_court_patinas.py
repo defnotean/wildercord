@@ -115,27 +115,27 @@ def plates(p,s):
     """Two lamellar scales over a rolled sleeve, with the turned
     metal edging cut directly into the sloping shoulder."""
     a=p.body
-    x=s*5.483
-    for j,(ink,y,w,d) in enumerate(((SHADE,24.798,4.317,5.497),
-                                     (DARK,24.027,4.757,5.967),
-                                     ('felt',23.061,5.025,6.217))):
-        cx=x+s*.411*j
+    x=s*4.821
+    for j,(ink,y,w,d) in enumerate(((SHADE,24.612,3.982,5.481),
+                                     (DARK,23.806,4.683,6.192),
+                                     ('felt',22.655,4.876,6.241))):
+        cx=x+s*.347*j
         def rim(h,trim,tx):
-            return R(y+h,w+trim,d+trim,.771,cx+s*tx,-.399,-s*.324)
+            return R(y+h,w+trim,d+trim,.771,cx+s*tx,-.667,-s*.413)
         bands(a,('brogue',M if j==1 else 'shadowgold',ink),
               rim(-.874,.012,.098),rim(-.574,.112,.084),
               rim(-.286,.11,.066),rim(.497,-.354,-.113))
         if j==1:
             for n in range(3):
-                q=x+s*(n*.78-.728)
-                a.box(M,q,24.001-.269*n,-3.395,.412,.48,.356,rz=-17*s)
+                q=x+s*(n*.731-.672)
+                a.box(M,q,24.179-.307*n,-3.889,.437,.427,.363,rz=-17*s)
     # The gold inset turns over the lower rim, then up over the
     # leather shell in the same direction as the sleeve underneath.
-    path=((3.918*s,24.418,-3.153),(4.559*s,23.578,-3.417),
-          (5.871*s,23.091,-3.518),(6.671*s,23.403,-3.471),
-          (7.431*s,23.209,-3.277))
+    path=((3.211*s,24.219,-3.498),(3.791*s,23.336,-3.824),
+          (5.418*s,22.823,-3.931),(5.982*s,23.268,-3.891),
+          (6.928*s,23.018,-3.727))
     for a1,a2 in zip(path,path[1:]):
-        strip(a,M,a1,a2,.353,.459)
+        strip(a,M,a1,a2,.401,.488)
     bevel(a,'leather',4.112*s,24.371,-2.082,.73,1.774,2.621,rz=-s*21)
     bevel(a,M,4.067*s,24.812,-2.392,.754,.381,2.081,rz=-s*21)
     x=s*SHOULDER
@@ -146,6 +146,17 @@ def plates(p,s):
           R(24.327,3.118,4.237,.733,x,.147))
     bands(a,SHADE,R(19.108,4.861,5.449,1.128,x,.172),
           R(19.928,5.076,5.694,1.126,x,.15),R(20.634,4.981,5.51,.946,x,.148))
+    # The uppermost scale is tied over the sleeve. It follows the
+    # arm, keeping the turn of its gold border above the bare elbow
+    # in both the folded rest and a lifted grip.
+    bands(a,('shadowgold',DARK),R(20.744,4.34,1.68,.358,x+.454*s,-2.091,-.221*s),
+          R(21.137,4.362,1.71,.367,x+.412*s,-2.113,-.247*s),
+          R(23.741,3.763,1.488,.301,x+.264*s,-1.796,-.241*s))
+    strip(a,M,(x-1.213*s,21.517,-2.836),(x-.346*s,21.297,-2.922),.296,.408)
+    strip(a,M,(x-.346*s,21.297,-2.922),(x+.248*s,21.862,-2.884),.27,.419)
+    strip(a,M,(x+.248*s,21.862,-2.884),(x+1.756*s,21.476,-2.789),.29,.396)
+    for j in range(3):
+        bevel(a,'shadowgold',x+s*(.154+j*.711),22.614-.179*j,-2.893,.378,.42,.287,.189)
     cut(a,'skin',R(17.448,3.556,3.718,.814,x,.114),
         R(20.536,4.118,4.183,.823,x,-.032))
     a=p.fore[s]
@@ -154,9 +165,9 @@ def plates(p,s):
           R(19.311,3.126,3.334,.733,x,-.039))
     bands(a,DARK,R(13.857,2.99,3.137,.61,x,-.136),R(15.007,3.313,3.387,.707,x,-.057),
           R(16.233,3.836,3.811,.779,x,.059))
-    for k,d in enumerate((3.231,3.923)):
-        bevel(a,M,x,14.157+1.843*k,-.053,d,.469,d+.079,corner=.241)
-        bevel(a,'brogue',x,14.379+1.871*k,-.053,d+.071,.177,d+.154)
+    for k,d in enumerate((3.397,3.961)):
+        bevel(a,M,x,14.044+1.914*k,-.03,d,.617,d+.096,corner=.241)
+        bevel(a,'brogue',x,14.382+1.884*k,-.037,d+.071,.188,d+.193)
     a=p.rig.joints['hand_'+('right' if s>0 else 'left')]
     bands(a,'felt',R(PALM-1.441,1.926,2.19,.369,x,-.292),
           R(PALM-.336,2.576,2.648,.646,x,-.287),R(PALM+.897,2.468,2.666,.667,x,-.179))
@@ -185,10 +196,10 @@ def belt(p,s):
     strip(a,M,(s*1.748,15.466,-3.421),(s*1.736,16.828,-3.13),.394,.42)
     a.box(M,s*2.637,16.857,-3.144,1.243,1.674,.63,rz=-s*6)
     a.box('leather',s*2.634,16.857,-3.509,.648,1.166,.356,rz=-s*6)
+    bands(a,C,R(9.532,3.514,1.143,.194,4.568*s,-3.211,-s*.177),
+          R(10.354,3.593,1.123,.194,4.437*s,-3.186,-s*.179),
+          R(15.811,3.187,1.233,.178,2.861*s,-2.677),north='sidefold')
     a=p.legs[s]
-    bands(a,C,R(10.371,4.266,1.336,.187,3.081*s,-3.247,-s*.193),
-          R(11.087,4.361,1.078,.194,3.117*s,-3.336,-s*.207),
-          R(15.811,3.531,1.223,.178,2.712*s,-2.677),north='sidefold')
     # The curved dark guard carries a gold binding at the front and
     # back. Edge rings share vertices with the large panel above them.
     def rim(y,w,d,x,z):
@@ -211,11 +222,11 @@ def belt(p,s):
 
 def tabard(p):
     a=p.skirt
-    cut(a,SHADE,R(5.502,5.831,1.491,.326,.688,-4.167,.079),
+    cut(a,SHADE,R(5.644,5.445,1.491,.326,.496,-4.167,.079),
         R(17.628,3.729,1.183,.254,.218,-3.277),north='sidefold')
-    cut(a,M,R(7.986,5.087,.943,.144,-.451,-4.481,-.096),
+    cut(a,M,R(7.319,5.087,.943,.144,-.646,-4.481,-.096),
         R(17.561,4.177,.711,.114,-.41,-3.486))
-    cut(a,C,R(8.539,4.403,.574,.081,-.504,-4.884,-.094),
+    cut(a,C,R(7.927,4.403,.574,.081,-.671,-4.884,-.094),
         R(17.477,3.572,.677,.119,-.421,-3.764))
     cut(a,C,R(11.081,4.128,.443,.087,-.471,-4.667,-.061),
         R(16.976,3.669,.452,.092,-.437,-4.036),north='bird')
@@ -226,8 +237,8 @@ def tabard(p):
               (-.598+s*.697,9.606,-5.169)]
         for u,v in zip(rail,rail[1:]):
             strip(a,M,u,v,.419,.391)
-    a.box(M,-.577,8.636,-5.233,4.191,.44,.421,rz=-4)
-    a.box('shadowgold',-.577,8.121,-5.113,3.316,.633,.481,rz=-4)
+    a.box(M,-.661,7.962,-5.331,4.341,.475,.471,rz=-4)
+    a.box('shadowgold',-.69,7.631,-5.138,3.733,.622,.547,rz=-4)
     # The straps bind the central mantle to the sheath. Only the outer
     # corners flap free. If the centre follows the cape independently,
     # the sheath can cut right through it on the long rearward stride.
@@ -247,7 +258,7 @@ def tabard(p):
 HAT=(.349,31.424,.089)
 SLOPE=matrix((9,-2,-8.8))
 FINGER=(.73,-1.35,-.824)
-TIP_RIB=120
+TIP_RIB=150
 
 
 def spot(radius,y,n):
@@ -290,6 +301,10 @@ def clear_straw(a):
     from the feet. The empty arm and both legs keep their own rhythm."""
     from sect_court_pose import sample, place, local
     from sect_footing import replace
+    # See the way ahead over the load while lifting the stave past
+    # the brim. The exaggerated downward glance is for the sweep.
+    for rotation in a.tracks['head']['rotation'].values():
+        rotation[0]=round(rotation[0]+19.446,4)
     paths={k:{} for k in ('arm_left','fore_left','grip_left','hand_left')}
     for j in range(17):
         u=j/16

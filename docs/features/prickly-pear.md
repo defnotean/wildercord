@@ -1,10 +1,10 @@
 # Letters for Prickly Pear
 
-Three neighbours on the west wall have more to ask after you bring them news. These journeys work in Survival with an existing personal victory. A borrowed satchel can’t stand in for a victory. If the square is already on your quilt, talk to its maker again.
+Four neighbours on the west wall have more to ask after you bring them news. These journeys work in Survival with an existing personal victory. A borrowed satchel can’t stand in for a victory. If the square is already on your quilt, talk to its maker again.
 
 ## Finding the ward
 
-Use the fox page on the Oathhold chart and choose Prickly Pear. Visit during the day and approach with a free hand. Esra Hull, Ketti Harrow and Cal Moss live in the same sick house. For a test world, the chart’s entrance is 944 blocks west and 744 south of the city centre, one block above the base. For a city centred at `-2840 68 9000`, the marker is `/tp @s -3784 69 9744`. Use your own chart for other layouts.
+Use the fox page on the Oathhold chart and choose Prickly Pear. Visit during the day and approach with a free hand. Esra Hull, Ketti Harrow, Cal Moss and Meli Foam live in the same sick house. For a test world, the chart’s entrance is 944 blocks west and 744 south of the city centre, one block above the base. For a city centred at `-2840 68 9000`, the marker is `/tp @s -3784 69 9744`. Use your own chart for other layouts.
 
 Speak to workers outside Oathhold with a feather or courier’s satchel. Trading and the mail circuits are still separate choices. Visit in daylight when nobody is fighting and the worker is free. A person already walking with someone else may turn you down.
 
@@ -56,6 +56,17 @@ After the first delivery, crouch and use the compass on a solid block with an em
 5. Carry the satchel to use the insulation. For a catch, hold the satchel in either hand while falling normally out of combat. Leave crouch released as you fall. After four blocks, press crouch once for five seconds of slow falling. Holding crouch before the drop won’t spend a catch. The effect can expire on a long descent.
 6. Tell Cal about the fire. Come back another day to hear what stuck. Each worker who signed the lining has their own reply when you carry the news back in person.
 
+## Meli’s moon bowl
+
+When Yuki yields on the first floor of the Cat Sanctuary, look for **Yuki’s Cup** among your personal keepsakes. Sew the square with Meli Foam at Prickly Pear. Ask about the firing. You can hear both proposals before agreeing to one permanent lesson.
+
+- For **Scholar’s Tea**, bring one sweet berry and one sugar to cook. Focused II lowers spell costs.
+- For **Mana Risotto**, bring one red mushroom and one wheat. Clarity II helps mana return faster.
+
+Bring a plain brick for the first lesson. Select Yuki’s Cup on the satchel, move the satchel to your off hand and hold a plain bowl in your main hand. Near the calm cat, crouch and use the bowl on clear, dry ground. Watch the tea without moving. When the steam clears, look up at Yuki. A Tea Master can offer a rehearsal if you can’t find her. Meli remembers which of you were really there.
+
+Return to Meli, then try her recipe near a campfire. Share your first plate at her bedside, or ask permission to take it to Ada Peel at Old Shoe. Bring back Ada’s answer about the early ovens. Both choices unlock two settings. See [the other three invitations and serving controls](old-shoe.md#the-second-setting) for details.
+
 ## Finding sites in a test world
 
 | Destination | Command |
@@ -64,6 +75,8 @@ After the first delivery, crouch and use the compass on a solid block with an em
 | Lightkeeper | `/locate structure wildercord:water_lighthouse` |
 | Surveyor | `/locate structure wildercord:travel_cartographer_hut` |
 | Doorpost | `/locate structure wildercord:wilds_dune_temple` |
+| Sanctuary | `/locate structure wildercord:cat_sanctuary` |
+| Tea Master | `/locate structure wildercord:wilds_sakura_village` |
 | Shepherd | `/locate structure wildercord:farm_shepherd` |
 | Beekeeper | `/locate structure wildercord:farm_apiary` |
 

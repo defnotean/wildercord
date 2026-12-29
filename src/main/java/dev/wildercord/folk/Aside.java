@@ -41,7 +41,10 @@ public record Aside(int id,UUID actor,long start,String name,String words,boolea
                 || line.isBlank() || name.isBlank())return;
         if(name.length()<=84 && line.length()<=240 && ServerPlayNetworking.canSend(p,TYPE)){
             ServerPlayNetworking.send(p,new Aside(m.getId(),m.getUUID(),m.level().getGameTime(),name,line,direct));
-        }else p.sendSystemMessage(Component.literal(name+"   ·   ").withColor(0xE7C478)
+        }else{
+            p.sendSystemMessage(Component.literal(name+"   ·   ").withColor(0xE7C478)
                 .append(Component.literal(line).withColor(0xECF5F9)));
+            dev.wildercord.bedrock.BedrockConversation.remark(p,m,name,line);
+        }
     }
 }

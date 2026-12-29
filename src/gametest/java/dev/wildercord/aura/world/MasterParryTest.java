@@ -62,6 +62,7 @@ public final class MasterParryTest implements FabricClientGameTest {
     private volatile Throwable fail;
     private boolean flown,reflected;
     private float earlyLoss;
+    private MasterLesson.Book prior;
 
     private void raise(long now){
         require(Stance.eligible(pupil,master),"ineligible pupil "+how);
@@ -92,6 +93,7 @@ public final class MasterParryTest implements FabricClientGameTest {
         var caught=AuraGuard.caught(pupil);
         require(reflected && caught!=null && caught.at()>=raised && caught.attacker()==master,"crescent not returned");
         require(Stance.state(master)==null && before==pupil.getHealth(),"crescent borrowed blade contact");
+        require(prior.equals(MasterLesson.book(pupil)),"remote aura reflection manufactured a blade lesson");
         System.out.println("EDGE WAVE flight="+(caught.at()-raised)+" reflected=true loss=0 wear=0");
         done=true;
     }
@@ -118,6 +120,10 @@ public final class MasterParryTest implements FabricClientGameTest {
         float lost=before-pupil.getHealth();
         boolean timely=how==Case.TURN;
         require((caught!=null && caught.at()==now && caught.attacker()==master)==timely,"mistimed catch "+how);
+        var lesson=MasterLesson.book(pupil).find(MastersRules.EMBER,now).orElseThrow();
+        var event=timely?MasterLesson.Outcome.PARRY:MasterLesson.Outcome.WOUND;
+        require(lesson.equals(new MasterLesson.Note(1200,1,event,now)),"wrong personal recall "+how+" "+lesson);
+        System.out.println("MASTER_LESSON "+how+" "+lesson);
         if(timely){
             require(now-raised==3 && lost==0 && !AuraGuard.perfectNow(pupil),"failed turn or reusable guard");
             require(stance!=null && stance.kindOf()==StanceRules.Kind.BOSS && !stance.opened(now),"missing stance wear");
@@ -141,6 +147,7 @@ public final class MasterParryTest implements FabricClientGameTest {
         var server=world.getServer();
         server.runOnServer(s->{
             how=mode;raised=-1;done=flown=reflected=false;
+            prior=MasterLesson.book(pupil);
             pupil.setGameMode(GameType.SURVIVAL);
             pupil.removeAllEffects();
             pupil.getAttribute(Attributes.MAX_HEALTH).setBaseValue(128);

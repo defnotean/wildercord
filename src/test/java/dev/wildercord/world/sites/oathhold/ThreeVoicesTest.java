@@ -46,10 +46,46 @@ final class ThreeVoicesTest {
         }
     }
 
+    @Test void sistersAndUsherSpeakForThemselvesAndOnlyTheSistersHavePrivateProposals() {
+        var cast = HearingLines.forRoad(Petition.SKY);
+        int proposals = 0;
+        for (var line : HearingLines.Line.values()) {
+            var voice = recorded(cast.key(line), cast.role(line.who).name(), cast.text(line));
+            assertTrue(HearingSpeech.recording(cast, line));
+            if (line.personal()) {
+                assertNotEquals(2, line.who);
+                assertEquals(Petition.SKY.claim(line.who == 1).purpose(), voice.words());
+                proposals++;
+            }
+        }
+        assertEquals(2, proposals);
+    }
+
     @Test void theSamePeopleSpeakAcrossBothDecisionsAndTheLaterMeeting() {
         var story = NaveStory.of(0);
         for (var turn : NaveStory.Line.values()) {
             recorded(story.key(turn), story.name(turn.who), story.text(turn));
         }
+    }
+
+    @Test void onTheStairsOnlyPearCanSpeakPrivatelyAndEveryLineBelongsToItsRunner() {
+        var cast = new java.util.HashSet<String>();
+        var ids = new java.util.HashSet<String>();
+        int privateLines = 0;
+        for (var line : LandingLine.values()) {
+            assertTrue(ids.add(line.key()), line.key());
+            assertTrue(line.recorded(), line.key());
+            var voice = recorded(line.key(), line.speaker(), line.words);
+            assertTrue(voice.ticks() > 0, line.key());
+            cast.add(voice.speaker());
+            if (line.personal) {
+                assertEquals("Pear Finch", voice.speaker(), line.key());
+                privateLines++;
+            }
+        }
+        assertEquals(java.util.Set.of("Pear Finch", "Sorrel Mint", "Fox Argent",
+                "Mina Dogwood", "Lady Gorse"), cast);
+        assertEquals(5, privateLines);
+        assertEquals(29, ids.size());
     }
 }

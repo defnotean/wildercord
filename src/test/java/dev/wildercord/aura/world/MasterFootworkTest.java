@@ -40,6 +40,39 @@ final class MasterFootworkTest {
         assertEquals(0,feet.counts().attempts());
     }
 
+    /** A lateral approach followed by the actual six-block Aura Step.
+     * Scheduler.later(0, ...) and later(1, ...) both use the next tick.
+     * The first two path segments can therefore arrive together. */
+    private static void depart(MasterFootwork feet,int now,int direction,boolean skip){
+        feet.warn(now,now+12,HOME,PUPIL,20);
+        for(int dt=1;dt<=12;dt++){
+            int side=Math.clamp(dt-5,0,4);
+            double step=dt<11?0:dt==11 && !skip?4:6;
+            feet.watch(now+dt,PUPIL.add(direction*(side*.249+step),0,side*.099),20);
+        }
+    }
+
+    @Test void readAFootPlantAndTheFollowingAuraStepAsOneDeparture(){
+        var feet=new MasterFootwork();
+        for(int i=0;i<4;i++){
+            assertEquals(UNKNOWN,feet.guess(i*47));
+            depart(feet,i*47,(i&1)==0?-1:1,false);
+        }
+        assertEquals(new MasterFootwork.Counts(4,4,0,0,0),feet.counts());
+        assertEquals(LEFT,feet.guess(188));
+        feet.proposed(188);
+        depart(feet,188,1,false);
+        assertEquals(new MasterFootwork.Counts(5,4,1,0,1),feet.counts());
+        assertEquals(UNKNOWN,feet.guess(215));
+    }
+
+    @Test void jumpingTheEntireStepInOneObservationIsNotALegibleStride(){
+        var feet=witnessed();
+        depart(feet,160,-1,true);
+        assertEquals(UNKNOWN,feet.guess(180));
+        assertEquals(4,feet.counts().turns());
+    }
+
     @Test void theNextStepCanConfirmOrBaitACommittedGuess(){
         var feet=witnessed();
         assertEquals(RIGHT,feet.guess(146));

@@ -38,7 +38,8 @@ def robes(name,school,skin,hair,coat,shirt,trousers,**kwargs):
     dyes={k:SWATCH[v] for k,v in [(C,a),(F,b),(M,c),('fire',d)]}
     dyes['locks']=SWATCH[hair]
     dyes['blush']='8b3932 b75e4f e4836b f09b7d fbc3aa'
-    if name!='outer':
+    # The adult road coats use their house's original cloth and hair.
+    if name!='outer' and not name.startswith('traveller_'):
         from folk_art import SKINS
         dyes['skin']=SKINS[skin]
         if school=='ember':

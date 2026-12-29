@@ -93,7 +93,8 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
         return kind==COMPANY && target.equals(host.getUUID()) && host.day().door()!=null &&
             host.day().door().receiving(visitor);
     }
-    static @Nullable MarketStop choose(AfterWork day,BlockPos base,int room){
+    record Offer(@Nullable MarketStop stop,boolean busy){}
+    static Offer choose(AfterWork day,BlockPos base,int room){
         var p=day.actor;
         var h=day.home();
         int salt=day.hours().salt(p.level().getOverworldClockTime());
@@ -103,21 +104,30 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
             c->c!=p && c.day().home()!=null && c.workplace().getY()==p.workplace().getY() &&
                 c.day().home().origin(c.workplace()).equals(base));
         var prospects=new ArrayList<Nearby>();
+        var again=ReturnVisit.recall(Life.history(p),p.level().getGameTime(),null,null);
         int regular=h.visit.neighbour;
+        boolean busy=false;
         for(var other:inEarshot){
-            if(other.day().question!=null)continue;
+            if(other.day().question!=null){busy=true;continue;}
             var kind=offer(other);
-            if(kind==null)continue;
+            if(kind==null){
+                var lane=other.errand();
+                if(other.day().home().post==regular || lane!=null && lane.keeper() &&
+                    LaneTrip.open(p.level().getOverworldClockTime()))busy=true;
+                continue;
+            }
             int distance=p.workplace().distManhattan(front(other));
             if(distance>30 || distance<3 && kind!=STAGE)continue;
             var post=other.day().home().post;
             var toward=Life.toward(p,Life.identity(other));
             if(kind==COMPANY && post!=regular)continue;
             int value=likes.value(kind,post,distance,post==regular,toward);
-            if(value!=Integer.MIN_VALUE)prospects.add(new Nearby(other,kind,value));
+            if(value!=Integer.MIN_VALUE)
+                prospects.add(new Nearby(other,kind,value+(again==null?0:again.bonus(kind,other.getUUID()))));
         }
-        if(likes.sit() || prospects.isEmpty())prospects.add(new Nearby(p,BENCH,
-            5+day.fatigue()+floorMod(CityHours.mix(salt^h.post),27)));
+        int page=again==null?0:again.bonus(BENCH,p.getUUID());
+        if(page>0 || likes.sit() || prospects.isEmpty())prospects.add(new Nearby(p,BENCH,
+            5+day.fatigue()+floorMod(CityHours.mix(salt^h.post),27)+page));
         prospects.sort(Comparator.comparingInt(Nearby::score).reversed());
         int attempts=0,checked=0;
         for(var option:prospects){
@@ -132,6 +142,9 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
                 default->MarketPath.counter(at,p.position(),q->(trip==null ||
                     publicPlace(trip,host.workplace(),q,now)) && MarketPath.place(p,q));
             };
+            if(again!=null && again.kind()==option.kind && (option.kind==BENCH ||
+                    again.host().equals(host.getUUID())))
+                places.sort(Comparator.comparingInt(q->again.place().equals(q.seat())?0:1));
             // A seat behind a partition or a blocked approach on one
             // side of the counter shouldn't cancel the whole outing.
             int tried=0;
@@ -139,7 +152,9 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
                 if(attempts>=3 || tried>=2 && checked<prospects.size())break;
                 if(place.stop().equals(p.workplace()) || host!=p && !visible(p,place,host))continue;
                 if(inEarshot.stream().anyMatch(other->other.day().market!=null &&
-                        other.day().market.claims(place,host)))continue;
+                        other.day().market.claims(place,host))){
+                    busy=true;continue;
+                }
                 attempts++;tried++;
                 var path=MarketPath.find(p,base,place.stop());
                 if(path==null || path.last()<(option.kind==BENCH?1:2))continue;
@@ -148,9 +163,10 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
                 if(trip!=null)spare=min(spare,LaneTrip.TEA-trip.phase(now)-walk-17);
                 if(spare<90)continue;
                 var name=PostNews.firstName(PostNews.fullName(host));
-                return new MarketStop(option.kind,host.getUUID(),name,place,path,min(spare,likes.linger(option.kind)));
+                return new Offer(new MarketStop(option.kind,host.getUUID(),name,place,path,
+                    min(spare,likes.linger(option.kind))),false);
             }
         }
-        return null;
+        return new Offer(null,busy);
     }
 }

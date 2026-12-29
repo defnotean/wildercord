@@ -9,6 +9,7 @@ import dev.wildercord.folk.Utterance;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -19,6 +20,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -59,9 +66,13 @@ public final class StreetVoices {
         if(old!=null)old.cancel();
         else if(voices.size()>=NEARBY){
             Turn far=null;
-            for(Turn turn:voices.values())if(turn.cue.volume()!=Utterance.PRIVATE
-                && (far==null || turn.actor.distanceToSqr(mc.player)>far.actor.distanceToSqr(mc.player)))far=turn;
-            if(far==null || cue.volume()!=Utterance.PRIVATE && who.distanceToSqr(mc.player)>=far.actor.distanceToSqr(mc.player))return;
+            double last=0;
+            int viewer=mc.player.getId();
+            for(Turn turn:voices.values()){
+                double d=turn.actor.distanceToSqr(mc.player);
+                if(far==null || leads(far.cue,last,turn.cue,d,viewer,captionActor)){far=turn;last=d;}
+            }
+            if(far==null || !leads(cue,who.distanceToSqr(mc.player),far.cue,last,viewer,captionActor))return;
             far.cancel();voices.remove(far.cue.id());
         }
         voices.put(cue.id(),new Turn(cue,line,who));
@@ -85,6 +96,17 @@ public final class StreetVoices {
             this.looping=false;
             this.delay=0;
             follow();
+        }
+        @Override public WeighedSoundEvents getOrResolve(SoundManager manager){
+            var chosen=super.getOrResolve(manager);
+            if(turn.lag>0)sound=SpeechTail.stream(sound);
+            return chosen;
+        }
+        @Override public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary library,Identifier path,boolean loop){
+            var stream=library.getStream(path,false);
+            if(turn.lag==0)return stream;
+            return stream.thenApplyAsync(raw->SpeechTail.decode(raw,turn.line.duration(),
+                ()->turn.dead?Integer.MAX_VALUE:turn.ms(),at->turn.resumedAt=at),net.minecraft.util.Util.backgroundExecutor());
         }
         void follow(){
             var speaker=turn.actor;
@@ -114,14 +136,20 @@ public final class StreetVoices {
         final Speech.Line line;
         final InPassing.Reading reading=new InPassing.Reading();
         Voice sound;
-        boolean dead,muffled;
+        volatile boolean dead;
+        boolean muffled;
         float through=.288F;
-        long zero=-1,paused;
+        volatile long zero=-1,paused;
+        volatile int resumedAt=-1;
+        boolean channel;
         int lag;
         Turn(Utterance cue,Speech.Line line,LivingEntity actor){
             this.cue=cue;this.line=line;this.actor=actor;
         }
-        int ms(){return zero<0?-1:lag+(int)(((paused!=0?paused:System.nanoTime())-zero)/1_000_000L);}
+        int ms(){
+            long hold=paused,base=zero;
+            return base<0?-1:lag+(int)(((hold!=0?hold:System.nanoTime())-base)/1_000_000L);
+        }
         boolean live(){return !dead && line.active(ms());}
         void cancel(){
             dead=true;
@@ -154,15 +182,13 @@ public final class StreetVoices {
                 long late=mc.level.getGameTime()-cue.start();
                 if(late<0)return late>=-20;
                 if(late>=line.ticks())return false;
-                zero=now;
                 if(late>2)lag=(int)late*50;
-                else {
-                    var event=WildercordSounds.kit(line.event());
-                    if(event!=null && !actor.isSilent()){
-                        sound=new Voice(this,event);
-                        mc.getSoundManager().play(sound);
-                        zero=System.nanoTime();
-                    }
+                zero=now;
+                var event=WildercordSounds.kit(line.event());
+                if(event!=null && !actor.isSilent()){
+                    sound=new Voice(this,event);
+                    channel=mc.getSoundManager().play(sound)==SoundEngine.PlayResult.STARTED;
+                    if(lag==0)zero=System.nanoTime();
                 }
             }
             return live();
@@ -191,12 +217,12 @@ public final class StreetVoices {
         return SpeakingPose.frame(turn.line,turn.ms(),speaking,h,v,seed);
     }
 
-    public record State(String key,int ms,int id,boolean submitted,boolean playing){}
+    public record State(String key,int ms,int id,boolean submitted,boolean playing,boolean channel,int resumedAt){}
     public static @Nullable State status(int id){
         var v=voices.get(id);
         if(v==null || !v.live())return null;
         return new State(v.line.key(),v.ms(),id,v.sound!=null,
-            v.sound!=null && Minecraft.getInstance().getSoundManager().isActive(v.sound));
+            v.sound!=null && Minecraft.getInstance().getSoundManager().isActive(v.sound),v.channel,v.resumedAt);
     }
     private static int captionTop=-1,captionActor=-1;
     // WalkingTalk is immediately after this layer. Reserve only the
@@ -209,18 +235,41 @@ public final class StreetVoices {
         return walkingArea(mc,mc.getWindow().getGuiScaledWidth(),height).bottom();
     }
     public static boolean captioning(int actor){return actor==captionActor;}
+    /** A direct call must be legible even in a packed market. Keep a
+     * current turn through small changes in range to prevent flicker
+     * when two speakers walk side by side. */
+    private static int rank(Utterance cue,int viewer){
+        if(cue.volume()==Utterance.PRIVATE)return cue.listener()==viewer?2:-1;
+        return cue.volume()==Utterance.CALL && cue.listener()==viewer?1:0;
+    }
+    private static double weight(Utterance cue,double rangeSq,int viewer,int shown){
+        return rangeSq*(cue.listener()==viewer?.21:1)*(cue.id()==shown?.70:1);
+    }
+    static boolean leads(Utterance cue,double distance,@Nullable Utterance other,double best,int viewer,int shown){
+        int priority=rank(cue,viewer);
+        if(priority<0)return false;
+        if(other==null)return true;
+        int current=rank(other,viewer);
+        if(priority!=current)return priority>current;
+        if(priority==2 && cue.start()!=other.start())return cue.start()>other.start();
+        int byRange=Double.compare(weight(cue,distance,viewer,shown),weight(other,best,viewer,shown));
+        return byRange<0 || byRange==0 && cue.id()<other.id();
+    }
     private static void caption(GuiGraphicsExtractor g,DeltaTracker delta){
+        int shown=captionActor;
         captionTop=captionActor=-1;
         if(voices.isEmpty() && InPassing.current().isEmpty())return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.gui.screen()!=null || mc.gui.overlay()!=null || mc.gui.hud.isHidden())return;
         Turn near=null;
         double best=Double.MAX_VALUE;
+        int viewer=mc.player.getId();
         for(var turn:voices.values()){
-            double d=turn.actor.distanceToSqr(mc.player)*(turn.cue.listener()==mc.player.getId()?.21:1);
-            if(turn.live() && d<best){best=d;near=turn;}
+            if(!turn.live())continue;
+            double d=turn.actor.distanceToSqr(mc.player);
+            if(leads(turn.cue,d,near==null?null:near.cue,best,viewer,shown)){best=d;near=turn;}
         }
-        if(near==null || near.cue.volume()!=Utterance.PRIVATE){
+        if(near==null || rank(near.cue,viewer)==0){
             captionTop=InPassing.paint(mc,g,near!=null);
             if(captionTop>=0){captionActor=InPassing.actor();return;}
         }

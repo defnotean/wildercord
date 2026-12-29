@@ -13,7 +13,7 @@ import static dev.wildercord.folk.Temperament.Trait.*;
 
 /** One real cast, one observer. No change to the rod, timers, loot or
  * controls. The goal belongs to AnimalDay and yields to its usual orders. */
-final class FiresideLine {
+public final class FiresideLine {
     enum Spot { PASS, AT_HEEL, EDGE }
     enum Result { WATCH, MISSED, CAUGHT, LEAVE }
 
@@ -30,7 +30,7 @@ final class FiresideLine {
     static boolean water(double height,boolean here,boolean below){
         return here || below && height>=0 && height<.48;
     }
-    static boolean wet(ServerLevel level,ServerPlayer p,FishingHook hook){
+    public static boolean wet(ServerLevel level,ServerPlayer p,FishingHook hook){
         if(hook==null || p.fishing!=hook || hook.getPlayerOwner()!=p || hook.level()!=level
                 || !hook.isAlive() || hook.isRemoved() || hook.getHookedIn()!=null || p.distanceToSqr(hook)>625)return false;
         var pos=hook.blockPosition();

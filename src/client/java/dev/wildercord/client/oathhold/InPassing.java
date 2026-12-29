@@ -17,7 +17,11 @@ import static java.lang.Math.*;
 final class InPassing {
     private InPassing(){}
     private static Aside latest,question;
-    static void clear(){latest=question=null;}
+    private static Reading listener,earlier;
+    static void clear(){
+        latest=question=null;
+        listener=earlier=null;
+    }
     static boolean live(Minecraft mc,Aside a){
         if(a==null || mc.player==null || mc.level==null || !mc.player.isAlive())return false;
         var e=mc.level.getEntity(a.id());
@@ -26,7 +30,10 @@ final class InPassing {
     static void tick(Minecraft mc){
         if(latest==null)return;
         if(!live(mc,latest)){clear();return;}
-        if(question!=null && (!live(mc,question) || mc.level.getGameTime()>=latest.start()+40))question=null;
+        if(question!=null && (!live(mc,question) || mc.level.getGameTime()>=latest.start()+40)){
+            question=null;
+            earlier=null;
+        }
     }
     static void receive(Minecraft mc,Aside a){
         if(!live(mc,a))return;
@@ -35,8 +42,9 @@ final class InPassing {
         if(latest!=null && !a.replace(latest,now))return;
         question=latest!=null && latest.direct()==a.direct() && !a.actor().equals(latest.actor())
                 && a.start()-latest.start()<=22?latest:null;
+        earlier=question==null?null:listener;
         latest=a;
-        SpeakingPace.log(a.actor(),a.start(),Component.literal(a.name()),Component.literal(a.words()));
+        listener=new Reading();
     }
     static String current(){
         return latest==null?"":latest.words();
@@ -63,6 +71,10 @@ final class InPassing {
     static final class Reading {
         private int width,through;
         private boolean finished;
+        void printed(Aside text,int wrap,int first,int end,int count){
+            if(completed(wrap,first,end,count))
+                SpeakingPace.log(text.actor(),text.start(),Component.literal(text.name()),Component.literal(text.words()));
+        }
         boolean completed(int wrap,int first,int end,int count){
             if(finished || first<0 || end<=first || end>count)return false;
             if(wrap!=width){width=wrap;through=0;}
@@ -126,7 +138,7 @@ final class InPassing {
     }
     /** Top edge of the actual caption, or -1 if a voice takes this turn. */
     static int paint(Minecraft mc,GuiGraphicsExtractor g,boolean voice){
-        if(latest==null || voice && !latest.direct())return -1;
+        if(latest==null || voice && !latest.direct() || mc.level.getGameTime()<latest.start())return -1;
         var font=mc.font;
         var what=line(latest);
         var area=area(mc,g,max(font.width(what),question==null?0:font.width(line(question))),false);
@@ -139,7 +151,13 @@ final class InPassing {
         }
         int start=lines.size();
         int first=area.first(reply.size(),mc.level.getGameTime()-latest.start(),latest.ticks());
-        lines.addAll(reply.subList(first,min(reply.size(),first+area.rows())));
-        return area.paint(mc,g,lines,latest.direct()?0xFF74DABB:0xFFB1BBD4,start);
+        int end=min(reply.size(),first+area.rows());
+        lines.addAll(reply.subList(first,end));
+        int top=area.paint(mc,g,lines,latest.direct()?0xFF74DABB:0xFFB1BBD4,start);
+        // Receiving a remark while the screen is busy does not mean
+        // its text was ever readable. Only log the lines that appeared.
+        if(start>0)earlier.printed(question,area.wrap(),0,start,start);
+        listener.printed(latest,area.wrap(),first,end,reply.size());
+        return top;
     }
 }

@@ -15,9 +15,12 @@ import org.geysermc.geyser.api.event.lifecycle.GeyserPostInitializeEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.item.custom.v2.CustomItemBedrockOptions;
 import org.geysermc.geyser.api.item.custom.v2.CustomItemDefinition;
+import org.geysermc.geyser.api.pack.PathPackCodec;
+import org.geysermc.geyser.api.pack.ResourcePack;
 import org.geysermc.geyser.api.util.CreativeCategory;
 import org.geysermc.geyser.api.util.Identifier;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -25,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
+import java.util.zip.ZipFile;
 
 /**
  * Registers Wildercord's translated custom items and solid block overrides in Geyser so Java +
@@ -32,6 +36,7 @@ import java.util.Map;
  */
 public final class WildercordGeyserExtension implements Extension {
 	private static final String BUNDLED_MAPPINGS = "/wildercord-geyser-mappings.json";
+	private static final String AUDIO_INDEX = "/wildercord-geyser-audio.json";
 	private volatile JsonObject cachedMappings;
 
 	@Subscribe
@@ -100,24 +105,123 @@ public final class WildercordGeyserExtension implements Extension {
 	public void onDefineResourcePacks(GeyserDefineResourcePacksEvent event) {
 		JsonObject mappings = loadMappings();
 		String expectedUuid = mappings != null ? str(mappings, "rpUuid", "") : "";
-		boolean found = false;
+		if (expectedUuid.isBlank()) {
+			logger().warning("Cannot identify the Wildercord resource pack. Check the extension mappings.");
+			return;
+		}
 		for (var pack : event.resourcePacks()) {
-			if (!expectedUuid.isEmpty() && pack.uuid().toString().equalsIgnoreCase(expectedUuid)) {
-				found = true;
-				break;
+			if (expectedUuid.equalsIgnoreCase(String.valueOf(pack.uuid()))) {
+				inspectAudio(pack);
+				return;
 			}
 		}
-		if (found) {
-			logger().info("Wildercord Bedrock Resource Pack verified in Geyser packs (" + expectedUuid + ").");
-		} else {
-			logger().warning("Wildercord Bedrock Resource Pack (" + expectedUuid + ") was not found in Geyser packs folder. "
-				+ "Copy wildercord-bedrock-rp.mcpack into Geyser's packs/ directory for textures and sounds.");
+		logger().warning("Missing Wildercord Bedrock resource pack (" + expectedUuid + "). "
+			+ "Copy wildercord-bedrock-rp.mcpack into Geyser's packs/ directory for textures and sounds.");
+	}
+
+	private void inspectAudio(ResourcePack pack) {
+		// An older pack can have the exact same UUID and version. Never fetch
+		// a remote pack, unpack an encrypted archive or block joining on a warning.
+		try (var stream = WildercordGeyserExtension.class.getResourceAsStream(AUDIO_INDEX)) {
+			if (stream == null) {
+				logger().warning("Found the Wildercord pack ID. Audio check skipped because the extension lacks its event index.");
+				return;
+			}
+			if (!(pack.codec() instanceof PathPackCodec local)
+				|| pack.contentKey() != null && !pack.contentKey().isBlank() || !Files.isRegularFile(local.path())) {
+				logger().warning("Found the Wildercord pack ID. Audio checks require a local, unencrypted resource pack.");
+				return;
+			}
+			try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+				var audit = inspectPack(local.path(), JsonParser.parseReader(reader).getAsJsonObject());
+				if (audit.complete()) {
+					logger().info(audit.summary());
+				} else {
+					logger().warning(audit.summary() + " Update wildercord-bedrock-rp.mcpack from the same build as the extension."
+						+ " For a silent pack use /wc cues plain.");
+				}
+			}
+		} catch (Exception ex) {
+			logger().warning("Found the Wildercord pack ID. Could not inspect its sound definitions. " + ex.getMessage());
+		}
+	}
+
+	record AudioAudit(int events, int expected, int speech, int expectedSpeech, String firstMissing) {
+		boolean complete() {
+			return expected > 0 && events == expected && speech == expectedSpeech;
+		}
+
+		String summary() {
+			return "Wildercord pack audio entries matched " + speech + "/" + expectedSpeech
+				+ " recordings and " + events + "/" + expected + " sound events."
+				+ (firstMissing.isEmpty() ? "" : " Check " + firstMissing + " first.");
+		}
+	}
+
+	static AudioAudit inspectPack(Path path, JsonObject source) throws IOException {
+		if (source == null || source.size() == 0) throw new IOException("Empty extension audio index");
+		try (var archive = new ZipFile(path.toFile())) {
+			var atlas = archive.getEntry("sounds/sound_definitions.json");
+			var definitions = new JsonObject();
+			if (atlas != null) {
+				if (atlas.getSize() > 8L * 1024 * 1024) throw new IOException("Sound definitions too large");
+				try (var reader = new InputStreamReader(archive.getInputStream(atlas), StandardCharsets.UTF_8)) {
+					var metadata = JsonParser.parseReader(reader).getAsJsonObject();
+					if (metadata.has("sound_definitions")) definitions = metadata.getAsJsonObject("sound_definitions");
+				}
+			}
+			int events = 0, speech = 0, expectedSpeech = 0;
+			String missing = "", missingSpeech = "";
+			for (var entry : source.entrySet()) {
+				String key = "wildercord." + entry.getKey();
+				boolean voice = entry.getKey().startsWith("voice_");
+				if (voice) expectedSpeech++;
+				if (matches(archive, entry.getValue(), definitions.get(key), voice)) {
+					events++;
+					if (voice) speech++;
+				} else {
+					if (missing.isEmpty()) missing = key;
+					if (voice && missingSpeech.isEmpty()) missingSpeech = key;
+				}
+			}
+			return new AudioAudit(events, source.size(), speech, expectedSpeech, missingSpeech.isEmpty() ? missing : missingSpeech);
+		}
+	}
+
+	private static String sample(JsonElement item) {
+		if (item.isJsonObject()) return str(item.getAsJsonObject(), "name", "");
+		return item.isJsonPrimitive() ? item.getAsString() : "";
+	}
+
+	private static boolean matches(ZipFile archive, JsonElement expected, JsonElement actual, boolean voice) {
+		if (actual == null || !actual.isJsonObject() || !expected.isJsonObject()) return false;
+		try {
+			var source = expected.getAsJsonObject().getAsJsonArray("sounds");
+			var packed = actual.getAsJsonObject().getAsJsonArray("sounds");
+			if (source == null || packed == null || source.isEmpty() || source.size() != packed.size()) return false;
+			for (int i = 0; i < source.size(); i++) {
+				String name = sample(source.get(i));
+				String rel = name.startsWith("wildercord:") ? name.substring("wildercord:".length()) : name;
+				String clip = "sounds/wildercord/" + rel;
+				if (!clip.equals(sample(packed.get(i)))) return false;
+				var audio = archive.getEntry(clip + ".ogg");
+				if (audio == null || audio.getSize() < 4) return false;
+				if (voice) {
+					try (var stream = archive.getInputStream(audio)) {
+						if (!"OggS".equals(new String(stream.readNBytes(4), StandardCharsets.US_ASCII))) return false;
+					}
+				}
+			}
+			return true;
+		} catch (IOException | RuntimeException badEntry) {
+			// An invalid entry should not hide the counts for the rest of the pack.
+			return false;
 		}
 	}
 
 	@Subscribe
 	public void onPostInit(GeyserPostInitializeEvent event) {
-		logger().info("Wildercord Geyser Translator initialized (Java 26.3 <-> Bedrock/Console crossplay ready).");
+		logger().info("Wildercord Geyser translator initialized.");
 	}
 
 	private int registerItemSection(GeyserDefineCustomItemsEvent event, JsonObject obj) {

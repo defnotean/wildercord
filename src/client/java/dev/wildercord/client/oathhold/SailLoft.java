@@ -20,6 +20,7 @@ final class SailLoft {
     private SailLoft(){}
     private static final int INK=0x131d42,TEAL=0x118793,FOAM=0x69fff5,SAIL=0xfff8e0;
     static void submit(LevelRenderContext context,Minecraft mc,BlockPos origin,Identifier mat){
+        PilotDisplay.submit(context,mc,origin,mat);
         var spot=origin.offset(Tailwind.TABLE);
         var eye=context.levelState().cameraRenderState.pos;
         if(!spot.closerToCenterThan(eye,30) || !mc.level.hasChunkAt(spot) ||

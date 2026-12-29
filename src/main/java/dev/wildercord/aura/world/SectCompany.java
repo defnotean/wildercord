@@ -34,6 +34,7 @@ public final class SectCompany {
     private CourtWalk walk;
     private float yaw;
     private RoadForm form;
+    private LessonSpace room;
     private java.util.List<RoadForm.Cut> sequence;
     private double distance;
     private int line,eating;
@@ -152,6 +153,7 @@ public final class SectCompany {
         guest=null;
         job=null;
         form=null;
+        room=null;
         sequence=null;
         begin=turn=-1;
     }
@@ -263,11 +265,9 @@ public final class SectCompany {
         if(line>=3 && now>=begin+292 && m.distanceToSqr(guest)<20 && m.hasLineOfSight(guest))done(m,true);
     }
 
-    private void beginTurn(SectMember m,long now){
+    private void beginTurn(SectMember m,ServerLevel world,long now){
         yaw=(float)Math.toDegrees(Math.atan2(m.getX()-guest.getX(),guest.getZ()-m.getZ()));
         m.face(yaw);
-        m.attend(SectDuty.DRILL);
-        turn=now+3;
         int grade=DiscipleForm.of(m.person()).grade(m.strength());
         int level=Math.clamp(1+m.power()/17,1,5);
         int index=m.seat()+Friendship.of(guest,m).practices()*3+round;
@@ -280,7 +280,19 @@ public final class SectCompany {
             round==0 && previous!=null && previous.repeat()?previous.cut():
             kind.decide(index,round==1 && m.distanceToSqr(guest)>6,round==2 && score>0,false);
         int code=LESSON|cut.ordinal()|grade<<4|level<<6;
-        form=move(m,code);
+        var ready=move(m,code);
+        if(LessonSpace.crowded(ready,m.position(),yaw,guest.getBoundingBox())){
+            if(room==null || room.unused())room=new LessonSpace(m,world,guest);
+            if(!room.moving()){
+                m.attend(SectDuty.LISTEN);
+                overlay("closer");
+                room.waitForRoom(now);
+            }
+            return;
+        }
+        m.attend(SectDuty.DRILL);
+        form=ready;
+        turn=now+3;
         m.match(code,turn,m.blockPosition());
         guard=contact=crossed=false;
         origin=guest.getBoundingBox();
@@ -311,6 +323,16 @@ public final class SectCompany {
         }
         m.getLookControl().setLookAt(guest,38,14);
         if(form==null){
+            if(room!=null && room.waiting(now))return;
+            if(room!=null && room.moving()){
+                m.face(yaw);
+                room.step(m,level,guest);
+                if(!room.moving()){
+                    m.attend(SectDuty.LISTEN);
+                    next=now+3;
+                }
+                return;
+            }
             if(now<next){
                 if(returns!=null && round<3 && now==next-10 && !returns.answered())
                     guest.sendOverlayMessage(Component.literal("Again. Same opening."));
@@ -320,7 +342,7 @@ public final class SectCompany {
                 done(m,true);
                 return;
             }
-            if(range>2.62*2.62 || range<.85){
+            if(range>2.62*2.62){
                 if(now%16==0)overlay("closer");
                 return;
             }
@@ -329,7 +351,7 @@ public final class SectCompany {
                 if(now==begin)overlay("bow");
                 return;
             }
-            beginTurn(m,now);
+            beginTurn(m,level,now);
             return;
         }
         m.face(yaw);
@@ -357,6 +379,7 @@ public final class SectCompany {
             if(hit!=null){
                 contact=true;
                 if(guard)m.lessonHands(LessonGuard.check(m,guest,form,t,hit));
+                else m.match(LessonTouch.record(m.matchCode(),form,t,hit),m.matchStart(),m.matchMark());
                 var crossing=LessonGuard.place(form,m.position(),yaw,m.lessonHands());
                 boolean bound=crossing!=null;
                 FenceSound.at(level,bound?crossing:hit.point(),bound?FenceSound.Cut.GLANCE:FenceSound.Cut.CHECK,

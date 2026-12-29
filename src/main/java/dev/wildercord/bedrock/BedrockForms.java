@@ -126,6 +126,7 @@ public final class BedrockForms {
 			literal("wc")
 				.then(BedrockConversation.replyCommand())
 				.then(literal("talk")
+					.then(BedrockConversation.recentCommand())
 					.executes(ctx -> BedrockConversation.resume(ctx.getSource().getPlayerOrException()))
 					.then(literal("text").executes(ctx -> BedrockConversation.presentation(ctx.getSource().getPlayerOrException(), true)))
 					.then(literal("buttons").executes(ctx -> BedrockConversation.presentation(ctx.getSource().getPlayerOrException(), false))))
@@ -487,7 +488,7 @@ public final class BedrockForms {
 			return;
 		}
 		player.sendSystemMessage(Component.literal(
-			"[Wildercord] Use /wc cast [1-5], /wc next, /wc equip, /wc backpack, /wc board, /wc loadout, /wc aura, /wc lessons, /wc hud, /wc silk. /wc talk [text|buttons] for replies. /wc cues plain|pack for Bedrock sound."
+			"[Wildercord] Use /wc cast [1-5], /wc next, /wc equip, /wc backpack, /wc board, /wc loadout, /wc aura, /wc lessons, /wc hud, /wc silk. /wc talk [text|buttons] for replies. /wc talk recent [page] for previous lines. /wc cues plain|pack for Bedrock sound."
 		).withStyle(ChatFormatting.AQUA));
 		openEquipmentChest(player);
 	}
@@ -755,7 +756,7 @@ public final class BedrockForms {
 
 			SimpleForm form = SimpleForm.builder()
 				.title("Wildercord Magic & Crossplay Hub")
-				.content(summary + "\n/wc talk [text|buttons] for replies. /wc cues plain|pack for sound.")
+				.content(summary + "\n/wc talk [text|buttons] for replies. /wc talk recent [page] for previous lines. /wc cues plain|pack for sound.")
 				.button("Cast / Charge / Switch Spell")
 				.button("Weave Runes Into Spell (Dynamic Sockets)")
 				.button("Passive Spells & Spell Loadouts")
@@ -766,6 +767,7 @@ public final class BedrockForms {
 				.button("Guild Request Board")
 				.button("Codex, Runes, Lessons & Status")
 				.button(BedrockConversation.plain(player) ? "Use pack sounds and voices" : "Use vanilla combat sounds and captions")
+				.button("Recent conversations")
 				.validResultHandler(resp -> server.execute(() -> {
 					if (!player.isAlive() || player.hasDisconnected() || server.getPlayerList().getPlayer(player.getUUID()) != player) return;
 					switch (resp.clickedButtonId()) {
@@ -779,6 +781,7 @@ public final class BedrockForms {
 						case 7 -> openGuildContractsForm(player);
 						case 8 -> openCodexAndLessonsForm(player);
 						case 9 -> BedrockConversation.cues(player, !BedrockConversation.plain(player));
+						case 10 -> BedrockConversation.recent(player, 1);
 						default -> {}
 					}
 				}))

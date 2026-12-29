@@ -46,10 +46,14 @@ def braid(p,s,x,y,z,n):
     name='braid_'+('east' if s>0 else 'west')
     b=p.head.joint(name,x,y,z)
     x0=x
+    # Wide, swept braids clear the school robes. Travellers still wear
+    # the narrower braid fitted between their cloak and shoulder plate.
+    broad=n>=7 and not p.rig.name.startswith('traveller_')
+    span=(5.69 if n==8 else 6.31 if n==7 else 2.66) if broad else 2.66
     for i in range(n):
         u=(i+1)/n
-        x=x0+s*(u*(5.69 if n==8 else 6.31 if n==7 else 2.66)+min(u*5,1)*(.95 if n>=7 else 0))
-        w=2.58-u*.85+(.36 if n>=7 else 0)
+        x=x0+s*(u*span+min(u*5,1)*(.95 if broad else 0))
+        w=2.58-u*.85+(.36 if broad else 0)
         b.box('locks',x,y,z,w,2.87,w,rz=s*(25 if i%2==0 else -18))
         b.box('locks',x+.48*s*(-1)**i,y-.55,z-.87,w*.76,1.49,1.31,rz=-s*34)
         y-=2.02

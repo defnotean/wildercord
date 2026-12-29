@@ -76,6 +76,7 @@ final class CopperGuild {
         mast(p,0,44,16,7,true);
         portico(p);
         inside(p);
+        freight(p);
     }
 
     private static void portico(Stonework p){
@@ -153,16 +154,7 @@ final class CopperGuild {
                 p.rib(s*12,25,z,s*19,22,z,DARK_OAK_LOG);
                 p.rib(s*12,27,z,0,36,z,GOLD);
             }
-            // The reading desks on the gallery look into the public hall.
-            for(int u:new int[]{-10,0,10}){
-                int z=16*s;
-                p.box(u-2,11,z-1,u+2,11,z+1,SPRUCE_PLANKS);
-                p.put(u-1,12,z,CARPET.blue());
-                p.put(u+1,12,z,LANTERN);
-                p.put(u+2,12,z,FLOWER_POT);
-                for(int i:new int[]{-1,1})
-                    p.stair(u+i,11,s*14,DARK_OAK_STAIRS,s>0?NORTH:SOUTH);
-            }
+            readingRoom(p,s);
             for(int x:new int[]{-10,0,10}){
                 if(x==0)continue;
                 counter(p,x,s*12,s<0?SOUTH:NORTH,s<0?0:x<0?1:2);
@@ -203,12 +195,98 @@ final class CopperGuild {
             panier(p,0,24,z,z==0?10:8);
             for(int s:SIDES)p.lamp(10*s,23,z,7,false);
         }
+        // The two waiting rows turn towards the receptionists. Leave
+        // their centre aisle, the brass compass and both boards clear.
+        for(int s:SIDES){
+            for(int i=0;i<3;i++)p.stair(-5-i,1,s*8,DARK_OAK_STAIRS,s>0?NORTH:SOUTH);
+            for(int i=0;i<2;i++)p.stair((s<0?6:5)+i,1,s*8,DARK_OAK_STAIRS,s>0?NORTH:SOUTH);
+        }
         for(int s:SIDES)for(int z:new int[]{-5,5}){
             p.put(s*6,1,z,SPRUCE_PLANKS);
             p.put(s*6,2,z,LANTERN);
             for(int i=7;i<=9;i++)
                 p.stair(s*i,1,z,DARK_OAK_STAIRS,z>0?SOUTH:NORTH);
         }
+    }
+
+    // Each pair of desks corresponds to a pair of boats in the invoice.
+    // Keep the north landing open and the eastern lookout at the glass.
+    private static void readingRoom(Stonework p,int s){
+        Block[] colours={CARPET.yellow(),CARPET.blue(),CARPET.green(),CARPET.orange(),CARPET.magenta(),CARPET.red()};
+        for(int i=0;i<3;i++){
+            int crew=i*2+(s<0?0:1);
+            int u=(i-1)*(s>0?9:10),z=16*s;
+            p.across(u-2,11,z,u+2,SPRUCE_PLANKS);
+            p.put(u,11,z,CARTOGRAPHY_TABLE);
+            p.put(u-1,12,z,colours[crew]);
+            p.put(u+1,12,z,LANTERN);
+            p.put(u+2,12,z,switch(crew){
+                case 0 -> HONEY;
+                case 1 -> CARPET.brown();
+                case 2 -> POTTED_FERN;
+                case 3 -> OAK_SLAB;
+                case 4 -> CARPET.red();
+                default -> FLOWER_POT;
+            });
+            for(int j=-1;j<=1;j++)p.stair(u+j,11,s*14,DARK_OAK_STAIRS,s>0?NORTH:SOUTH);
+        }
+
+        // The east gallery checks incoming cloth and bullion against the
+        // copies. A clear through aisle stays between the shelves and rail.
+        int z=s*6;
+        p.along(18,11,z-2,z+2,DARK_OAK_PLANKS);
+        p.put(18,11,z,s<0?LOOM:SMITHING_TABLE);
+        p.put(18,12,z-1,s<0?CARPET.cyan():HEAVY_WEIGHTED_PRESSURE_PLATE);
+        p.put(18,12,z+1,s<0?CARPET.red():GRINDSTONE);
+        for(int i=-1;i<=1;i++)p.stair(16,11,z+i,DARK_OAK_STAIRS,WEST);
+        for(int k:new int[]{-2,2}){
+            p.post(18,12,z+k,15,STRIPPED_DARK_OAK_LOG);
+            p.put(18,14,z+k,BRASS);
+        }
+        p.along(18,15,z-1,z+1,SPRUCE_PLANKS);
+        p.lamp(18,14,z,1,false);
+        for(int j=-1;j<=1;j++)
+            p.put(18,16,z+j,s<0?(j==0?WOOL.blue():WOOL.white()):(j==0?RAW_COPPER_BLOCK:IRON_BLOCK));
+    }
+
+    // A child's entry in the Ledger. Six boats, thirty blankets, one
+    // lantern and one bell rope. The crews use their colours from the keep.
+    private static void freight(Stonework p){
+        Block[] sails={WOOL.yellow(),WOOL.blue(),WOOL.green(),WOOL.orange(),WOOL.magenta(),WOOL.red()};
+        p.box(-9,15,18,9,34,18,INDIGO);
+        p.across(-9,15,18,9,TEAL);
+        p.across(-9,34,18,9,TEAL);
+        for(int s:SIDES){
+            p.post(9*s,15,18,34,TEAL);
+            p.post(9*s,16,17,33,MINT);
+            for(int row=0;row<3;row++){
+                int y=16+row*6;
+                Block sail=sails[2*row+(s<0?0:1)];
+                p.put(s*9,y+2,17,LIT);
+                p.put(s*9,y+3,17,GOLD);
+                for(int i=3;i<=7;i++){
+                    p.put(i*s,y,17,DARK_OAK_WOOD);
+                    p.put(i*s,y+1,17,sail);
+                    p.put(i*s,y-1,18,i%2==0?MINT:TEAL);
+                }
+                p.post(5*s,y+2,17,y+5,STRIPPED_OAK_LOG);
+                p.put(5*s,y+5,17,GOLD);
+                p.put(6*s,y+5,17,sail);
+                for(int i=0;i<2;i++){
+                    p.post(s*(4-i),y+2,17,y+4-i,sail);
+                    p.post(s*(6+i),y+2,17,y+4-i,WOOL.white());
+                }
+                p.put(s*2,y+1,17,GOLD);
+                p.put(s*2,y+2,17,BRASS);
+                p.put(s*8,y+1,17,BRASS);
+            }
+        }
+        p.across(-3,34,17,3,GOLD);
+        p.across(-2,35,18,2,DARK_OAK_WOOD);
+        p.box(-2,35,17,2,35,17,BRASS);
+        p.box(-1,36,17,1,36,18,GOLD);
+        p.along(0,34,16,18,LIT);
+        p.lamp(0,33,16,17,false);
     }
 
     private static void counter(Stonework plan,int x,int z,Direction d,int desk){

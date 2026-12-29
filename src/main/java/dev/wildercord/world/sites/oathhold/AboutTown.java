@@ -140,11 +140,12 @@ public final class AboutTown implements FolkTalk.Speaker {
         boolean comfortable=tie.fear()<=7 && tie.resentment()<=9;
         var walk=day.market;
         boolean together=walk!=null && comfortable && !door.talking() && walk.willing(p);
+        var regular=together?walk.recall(p):null;
         boolean advised=comfortable && day.supper!=null && p.getUUID().equals(day.supper.adviser());
         if(number==UPSTAIRS)return tell(advised?day.supper.answer():"That's a private matter.",again());
         if(number==BREAK || number==LONGER || number==SHORTER){
             if(!together)return tell("Let's catch up another time.",again());
-            var words=MarketTalk.words(walk.venue());
+            var words=regular==null?MarketTalk.words(walk.venue()):regular.words();
             if(number==BREAK)return tell(words.line(),ask(words.first(),LONGER),ask(words.second(),SHORTER),again());
             if(!walk.join(p,number==LONGER?1:2))return tell("I'd better be going.",again());
             return tell(number==LONGER?words.one():words.two(),again());
@@ -236,7 +237,7 @@ public final class AboutTown implements FolkTalk.Speaker {
                 var menu=new java.util.ArrayList<Choice>();
                 if(message!=null)menu.add(ask("I wanted to see how you were.",CHECK_IN));
                 if(door.talking())menu.add(ask("May I join you?",ASK));
-                if(together)menu.add(ask(MarketTalk.question(walk.venue()),BREAK));
+                if(together)menu.add(ask(regular==null?MarketTalk.question(walk.venue()):regular.question(),BREAK));
                 if(advised)menu.add(ask("What about the loaf?",UPSTAIRS));
                 if(door.arrangement()!=null)menu.add(ask("How did breakfast go?",FOLLOW));
                 menu.add(ask("How's your day?",TODAY));
@@ -246,7 +247,8 @@ public final class AboutTown implements FolkTalk.Speaker {
                 if(tie.familiarity()>1)menu.add(ask("Do you remember me?",HISTORY));
                 if(menu.size()<6)menu.add(ask("Who works near here?",PEOPLE));
                 yield new Page(text(door.talking()?"One moment. We were in the middle of something.":
-                    message!=null?LeftWord.greeting(message):day.bedside()!=null || walk!=null?today():last(p,tie)),menu,0);
+                    message!=null?LeftWord.greeting(message):regular!=null?regular.greeting():
+                        day.bedside()!=null || walk!=null?today():last(p,tie)),menu,0);
             }
         };
     }

@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
@@ -58,6 +59,7 @@ public final class LanternWalkTest extends OathholdWalk {
         way.near(48,0,117);
         check(at(43,3,97).is(CHEST) && at(43,4,97).isAir(),"inn stock");
         var guild=new CityFootpath(level,169,111,36,161,90).from(113,0,63);
+        guild(guild);
         for(int z:new int[]{50,84}){
             check(at(136,1,z).is(OathholdContent.GUILD_REQUEST_BOARD),"guild board");
             guild.near(136,0,z);
@@ -80,6 +82,40 @@ public final class LanternWalkTest extends OathholdWalk {
         check(a.size()>=16 && b.size()>=6,"live posts "+a.size()+"+"+b.size());
         System.out.println("LANTERN HOUSE routes to 19 beds up to "+far+" blocks, cook "+cook+
             ", 2 books, 3 boards, gallery "+guild.steps(130,10,49)+", 22 positions, "+a.size()+"+"+b.size()+" people");
+    }
+
+    private void guild(CityFootpath map){
+        var fronts=new java.util.HashSet<BlockPos>();
+        for(int y:new int[]{1,11})for(int x=117;x<=155;x++)for(int z=45;z<=81;z++){
+            var stair=at(x,y,z);
+            if(!stair.is(DARK_OAK_STAIRS))continue;
+            var front=stair.getValue(StairBlock.FACING).getOpposite();
+            var foot=new BlockPos(x,y,z).relative(front);
+            map.steps(foot.getX(),y-1,foot.getZ());
+            check(fronts.add(foot),"shared guild place "+foot);
+        }
+        check(fronts.size()==46,"guild places "+fronts.size());
+        var staff=new java.util.HashSet<BlockPos>();
+        for(var p:OathholdPopulation.sampleAllPlannedCitizens())
+            if(Math.abs(p.lx()-136)<=19 && Math.abs(p.lz()-63)<=19)
+                staff.add(new BlockPos(p.lx()-136,p.ly(),p.lz()-63));
+        // A separate, nearby opening for every worker, on the correct storey.
+        for(var q:new int[][]{
+                {0,1,-10,-5,-9},{-10,1,-11,-7,-9},{0,1,-11,-6,-9},{10,1,-11,7,-9},
+                {-10,1,11,-7,9},{10,1,11,6,9},{0,1,11,-5,9},{-6,11,-14,-9,-15},
+                {6,11,12,8,15},{-12,1,0,-9,-4},{12,1,0,9,-4},{-4,1,1,-7,4},{4,1,-2,7,-4}}){
+            int y=q[1],u=136+q[3],v=63+q[4];
+            var post=new BlockPos(q[0],y,q[2]);
+            check(staff.remove(post) && fronts.remove(new BlockPos(u,y,v)),"missing break place "+post);
+            var leg=new CityFootpath(level,169,117,45,155,81).from(136+q[0],y-1,63+q[2]);
+            check(leg.steps(u,y-1,v)<=8,"long walk "+post);
+        }
+        check(staff.isEmpty(),"unseated guild workers "+staff);
+        check(at(136,34,79).is(OCHRE_FROGLIGHT),"invoice light");
+        var colours=new net.minecraft.world.level.block.Block[]{
+            WOOL.yellow(),WOOL.blue(),WOOL.green(),WOOL.orange(),WOOL.magenta(),WOOL.red()};
+        for(int i=0;i<6;i++)for(int x=3;x<=7;x++)
+            check(at(136+(i%2==0?-x:x),17+i/2*6,80).is(colours[i]),"blanket "+i+" "+x);
     }
 
     private void hall(CityFootpath way){
@@ -129,7 +165,7 @@ public final class LanternWalkTest extends OathholdWalk {
         client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(from)<.08,60);
         var target=BlockPos.containing(pos(x,y,z));
         client.runOnClient(mc->check(mc.hitResult instanceof BlockHitResult h && h.getBlockPos().equals(target),
-            "inn approach to "+target+" hit "+mc.hitResult));
+            "approach to "+target+" hit "+mc.hitResult));
         var keys=client.getInput();
         try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
         finally{keys.releaseKey(o->o.keyUse);}
@@ -176,6 +212,25 @@ public final class LanternWalkTest extends OathholdWalk {
         System.out.println("LANTERN HOUSE used charts and loom, reached 153 seats and left 5 benches safely");
     }
 
+    private void study(){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SURVIVAL);
+        });
+        touch(154,11,57,Direction.WEST);
+        leaveMenu(LoomMenu.class);
+        touch(154,11,69,Direction.WEST);
+        leaveMenu(SmithingMenu.class);
+        sit("weaver",152,11,57,Direction.EAST,-87);
+        touch(146,11,47,Direction.SOUTH);
+        leaveMenu(CartographyTableMenu.class);
+        sit("copies",146,11,49,Direction.NORTH,169);
+        sit("queue",129,1,55,Direction.NORTH,167);
+        server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
+        System.out.println("COPPER GUILD used charts, loom and smithing table, 46 seats, 13 short walks, 30 blankets");
+    }
+
     @Override protected void record(){
         place("lantern",16,32,169,158,c->{
             OathholdInnerCore.build(c);
@@ -218,6 +273,10 @@ public final class LanternWalkTest extends OathholdWalk {
         view("desk",131,3,60,126,2,51);
         view("upstairs",128,14,51,145,9,74);
         view("deeds",138,3,64,151,3,65);
+        view("invoice",136,2.62,57,136,25,79.22);
+        view("cloth",151,12.62,61,154,12.4,57);
+        view("copies",141,12.62,51,146,12.22,47);
+        study();
         view("sun",135,19,60,137,1,63);
         time(18000);
         view("shields",129,26,117,136,18,80);

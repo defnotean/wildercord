@@ -158,6 +158,20 @@ final class MasterSound {
         };
     }
 
+    /** These short takes carry less energy than the school stroke.
+     * Lift the quiet end without increasing the existing peak or range.
+     * Faster blades still carry farther within the same local mix. */
+    static double passGain(Detail pass,double speed) {
+        double base=Math.min(.58,.25+speed*.032);
+        double fraction=switch(pass) {
+            case PASS_LIGHT->.72;
+            case PASS_POINT->.54;
+            case PASS_HEAVY->.41;
+            default->0;
+        };
+        return base+(.58-base)*fraction;
+    }
+
     static Cut cut(MasterTechniques.Strike stroke) {
         return stroke.heavy()?Cut.CUT:stroke.shape()==MasterTechniques.Shape.LANE?Cut.THRUST:
             stroke.mirrored()?Cut.RISE:Cut.SWING;
@@ -259,7 +273,7 @@ final class MasterSound {
         var air=near(path,before,now);
         if(air==null || !clear(level,owner,air.at(),boxAt(before,now,air.time()).getCenter())) return;
         var event=pass(cut);
-        detail(level,air.at(),event,Math.min(.58,.25+air.speed()*.032),.8+.2*pitch);
+        detail(level,air.at(),event,passGain(event,air.speed()),.8+.2*pitch);
         var turn=air.direction();
         level.sendParticles(ParticleTypes.CLOUD,air.at().x,air.at().y,air.at().z,
             0,turn.x,turn.y,turn.z,.086);

@@ -2,7 +2,7 @@
 from math import cos,sin,radians
 from carving import ring as R,cut,bands,strip,bevel
 from folk_window_cut import A,F,G,S,L,U,B,D,panel,PALM as Y
-from folk_window_seams import belt,skirt,pouch,border,chart,goldleaf
+from folk_window_seams import belt,skirt,pouch,border,chart
 from folk_window_caps import brass,leaf
 
 
@@ -292,16 +292,38 @@ def keeper(p,f):
         bevel(a,'cream' if n%2 else U,x0,y,z,3.333,3.332,3.677,.271,ry=14*n,rz=-23*cos(t))
         strip(a,'cream',(x0,y+.42,z-.78),(x0+.976*cos(t),y-1.814,z-1.182),1.947,2.181,
               end=(1.063,1.316))
-    line=goldleaf(p)
+    line=chart(p,'mantleLeaf',[
+        '         2  ',
+        '        22  ',
+        '        21  ',
+        '     1  1   ',
+        '     12 1   ',
+        '     122  2 ',
+        '       1 22 ',
+        '       121  ',
+        '  222  1    ',
+        '   11221    ',
+        '       1    ',
+        ' 2     1    ',
+        ' 121   11   ',
+        '   111111   ',
+        '        1   '])
     for s in S:
         for index,(dx,h,z) in enumerate(((4.83,25.567,-2.227),(6.872,25.081,-3.378),
                 (8.231,24.017,-3.043),(9.394,23.138,-1.873))):
-            bevel(a,'cream',s*dx,h,z,3.427,2.716,3.796,.273,
-                  rz=-s*(14+index*4),ry=s*(12-index*7))
+            # A sloping ridge catches the light above the scalloped
+            # tufts. Each section rolls from the neck into the next.
+            bands(a,'pique' if index==0 else 'cream',
+                  R(h-1.381,2.747,2.883,.793,s*(dx+.427),z-.312,-s*.276),
+                  R(h+.139,3.483,3.644,1.006,s*dx,z,-s*(.143+.082*index)),
+                  R(h+1.477-.078*index,2.167,2.416,.627,s*(dx-.56),z+.211,-s*.341))
             strip(a,'pique' if index%2 else U,(s*(dx-.627),h+.36,z-.921),
-                  (s*(dx-.267),h-1.821,z-1.693),1.992,2.103,end=(1.517,1.337))
+                  (s*(dx-.267),h-1.976,z-1.693),1.992,2.103,end=(1.267,1.117))
             strip(a,'cream',(s*(dx+.079),h-.591,z-1.274),
                   (s*(dx+.671),h-2.761-.223*index,z-1.931),1.839,2.083,end=(.786,1.037))
+            strip(a,'pique',(s*(dx-.441),h+.342,z-1.211),
+                  (s*(dx+.269),h-1.111-(index%2)*.377,z-2.037),1.58,1.687,
+                  end=(1.157,.737))
         # A short fur fringe folds over the farthest sleeve. Keep the
         # deepest tips behind the moving fist and in front of the cape.
         for n in range(3):
@@ -623,13 +645,23 @@ def herbalist(p,f):
           R(32.542,10.773,9.61,2.001,1.113,.496,-.152),
           R(34.096,8.617,8.218,2.131,1.264,.796,-.073),
           R(34.74,5.332,5.211,1.683,.612,.911,-.044))
-    for n in range(4):
-        x=1.841*n-2.724
-        h=32.642-.083*x*x
-        bands(a,A if n%2==0 else 'shamrock',
-              R(h-.432,1.064,8.312,.331,x+.511,.403,-.413),
-              R(33.783,1.263,8.673,.258,x+.736,.407,-.278),
-              R(34.511,1.127,6.427,.295,.847*x+1.017,.643,-.058))
+    # The stripes round the arch in front of the hair. Their endpoints
+    # lie on the brim below and tuck into the first folds at the rear.
+    def moss(x,y):
+        return ('thorn',3 if x==0 else 4) if x<3 else ('shamrock',2 if x==3 else 1)
+    woven=p.rig.texture('summerStripe',6,5,moss)
+    for n in range(6):
+        x=1.538*n-3.003
+        h=32.331-.129*x-.043*x*x
+        bands(a,'shamrock',
+              R(h-.489,1.632,1.719,.319,x,-3.677+.039*x*x,-.239),
+              R(h+.959,1.676,2.071,.321,x+.174,-3.393+.037*x*x,-.183),
+              R(34.418-.069*x*x,1.697,2.833,.353,x+.577,-2.144+.013*x*x,-.061),
+              R(34.931-.043*x*x,1.522,3.014,.369,x+.593,-.048,-.073),
+              north=woven,up=woven)
+        band='shamrock' if n%2 else A
+        strip(a,band,(x+.583,34.741-.041*x*x,.341),
+              (x+.372,33.159-.031*x*x,4.136),1.618,1.092,end=(1.498,.671))
     strip(a,'thorn',(-3.657,32.102,-3.382),(1.276,31.623,-4.117),1.216,.851)
     strip(a,A,(1.198,31.648,-4.119),(5.318,29.727,-3.213),1.171,.991)
     strip(a,'shamrock',(-3.113,32.708,-3.258),(1.311,32.147,-4.091),.366,.853)

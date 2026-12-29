@@ -5,7 +5,12 @@ from math import cos, sin, radians
 from rig_art import Rig
 from carving import ring as R, bands, bevel, strip
 from encounter_sculpture import keel, taper
-from wild_sculpture import side, eye
+from wild_sculpture import eye
+
+
+def side(s):
+    # In the upright field frame the right paw is on +X.
+    return 'right' if s>0 else 'left'
 
 BURR={
     'ink':'140c18 180e17 261326',
@@ -51,7 +56,7 @@ def face(b):
         # The lip starts low at the tip of the snout and curls into
         # the cheek well behind the hinge of the nose.
         taper(snout,'lobe',(.31*s,5.06,-8.34,.09),(.88*s,4.72,-7.89,.11),
-              (1.51*s,4.41,-6.73,.109),(1.83*s,4.57,-6.18,.079))
+              (1.51*s,4.36,-6.73,.109),(1.83*s,4.59,-6.18,.092))
         bevel(snout,'inside',1.74*s,4.58,-6.18,.14,.18,.24)
         for i in range(4):
             x=s*(2.11+i*.14)
@@ -59,12 +64,12 @@ def face(b):
             taper(h,('bisque','milk'),(x,y,-4.69,1.14,1.16),
                   (x*1.26,y-.46,-4.09,1.51,1.46),
                   (x*1.45,y-1.11,-2.69+i*.19,.11))
-        for k in range(4):
-            x=s*(.76+.61*k)
+        for k in range(5):
+            x=s*(.68+.47*k)
             taper(h,('milk','bisque'),
                   (x,3.98+.19*k,-4.81,1.21,1.16),
-                  (x*1.19,3.26+.26*k,-5.07,1.41,1.32),
-                  (x*1.37,1.54+.49*k,-4.87-.13*k,.09))
+                  (x*1.19,3.21+.22*k,-5.37,1.19,1.19),
+                  (x*1.36,1.51+.37*k,-4.97-.15*k,.09))
         ear=h.joint('ear_'+side(s),2.74*s,6.21,-3.57)
         for layer,(color,size) in enumerate((('apricot',1),('ear',.88),('inside',.68))):
             x=(2.94+layer*.189)*s
@@ -100,6 +105,48 @@ def trinkets(m):
           R(9.63,1.68,1.73,.6,-1,.54),R(10.07,.91,.94,.39,-1,.46))
     bevel(berry,'glint',-1.39,9.71,-.17,.32,.24,.31)
     strip(berry,'leaf',(-.94,9.9,.41),(-.21,10.56,.79),.39,.33,end=(.29,.23))
+
+
+def fringe(m):
+    # The quills are rooted on the hood, not on the face. During a
+    # defensive curl this last row unfolds along the lower rim.
+    r=m.joint('ruff',0,4.72,-3.76)
+    keel(r,('root','quill','auburn'),
+         (-2.01,0,4.19,6.09,5.51,.28),(-3.38,0,4.52,6.54,6.41,.33),
+         (-4.41,0,4.57,5.67,5.11,.3),(-5.19,0,4.47,3.26,2.71,.26))
+    for j in range(5):
+        count=(5,5,5,4,3)[j]
+        for i in range(-count,count+1):
+            k=(j*17+i*3)%5
+            a=radians(i*81/count+7*(j%2))
+            depth=(1.26,1.72,1.82,1.56,.81)[j]
+            x=(3.14-.091*j)*sin(a)
+            y=6.91-1.19*j+.11*(k%3)-.56*sin(a)**2*(1-.37*j)
+            z=-3.43-depth*cos(a)
+            tg=(1.11,1.36,1.49,1.17,.74)[j]
+            taper(r,('quill' if k in (1,4) else 'root','burr' if k else 'tip'),
+                  (x*.84,y+.61,z+.82,1.17,1.44),
+                  (x*(1.04+.019*k),y-.27,z-.31,.71,.81),
+                  (x*(1.16+.033*k),y-.66-.14*k,z-.54*tg-.093*k,.063,.081))
+    rump=m.rig.joints['body'].joint('rump',0,4.39,3.61)
+    keel(rump,('root','quill'),(6.03,0,4.06,2.84,4.91,.28),
+         (5.23,0,4.11,5.71,5.37,.31),(3.84,0,4.32,7.04,5.73,.31))
+    for j in range(4):
+        for i in range(-3,4):
+            a=radians(23*i+11*(j%2)-5)
+            k=(i*7+j*13)%5
+            x=2.89*sin(a)
+            y=5.83-1.18*j-.71*sin(a)**2*(1-.53*j)
+            z=3.87+2.19*cos(a)-.07*(j-1.47)**2
+            taper(rump,('root' if (j+i)%2 else 'quill','tip' if k else 'burr'),
+                  (x*.86,y+.47,z-.93,1.24,1.49),
+                  (x*1.11,y+.07,z+.41,.8,.91),
+                  (x*1.24,y-.46-.114*k,z+1.29+.18*k,.101,.086))
+    for s in (-1,1):
+        for k in range(3):
+            taper(rump,('root','burr'),(s*2.27,5.71-k*.87,3.71,1.23,1.44),
+                  (s*2.99,5.67-k*.96,4.73,.86,.91),
+                  (s*3.67,5.11-k*.96,5.31,.091,.13))
 
 
 def thistle_hedgehog():
@@ -145,6 +192,7 @@ def thistle_hedgehog():
         taper(m,('root','light' if i%2 else 'tip'),
               (x*.91,y-.21,-4.23,1.03,1.29),(x,y+.58,-4.24,.59,.76),
               (x*1.09,y+1.42+.33*(i%3),-3.97,.061))
+    fringe(m)
     face(b)
     for s in (-1,1):
         for j in (0,1):

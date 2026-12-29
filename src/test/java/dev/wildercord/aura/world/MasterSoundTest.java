@@ -23,6 +23,26 @@ import static org.junit.jupiter.api.Assertions.*;
 class MasterSoundTest {
     private static final AABB PERSON=new AABB(-.3,0,-.3,.3,1.8,.3);
 
+    @Test void aClosePassCarriesUnderTheSchoolStrokeWithoutRaisingThePeak() {
+        for(var detail:new MasterSound.Detail[]{MasterSound.Detail.PASS_LIGHT,
+                MasterSound.Detail.PASS_HEAVY,MasterSound.Detail.PASS_POINT}) {
+            double previous=0;
+            for(int speed=65;speed<=1600;speed++) {
+                double v=speed/100.;
+                double base=Math.min(.58,.25+v*.032);
+                double level=MasterSound.passGain(detail,v);
+                assertTrue(level>=previous && level>=base && level<=.58);
+                if(v<9)assertTrue(level>base);
+                previous=level;
+            }
+            assertEquals(.58,previous,1.e-8);
+        }
+        // Moving tip speeds from the three observed escapes.
+        assertEquals(.5285,MasterSound.passGain(MasterSound.Detail.PASS_LIGHT,4.5624),.001);
+        assertEquals(.4406,MasterSound.passGain(MasterSound.Detail.PASS_HEAVY,2.9271),.001);
+        assertEquals(.4516,MasterSound.passGain(MasterSound.Detail.PASS_POINT,1.5926),.001);
+    }
+
     @Test void aQuietPassRequiresMovingSteelAndARealEscape() {
         var straight=new Vec3[]{new Vec3(-1,1,.5),new Vec3(1,1,.5)};
         var pass=MasterSound.near(straight,PERSON);

@@ -1,6 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.oathhold.MasquePose;
 import dev.wildercord.client.oathhold.StreetVoices;
 import dev.wildercord.folk.Life;
 import dev.wildercord.folk.Speech;
@@ -9,6 +10,7 @@ import dev.wildercord.world.sites.StreetSoundRoll;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
@@ -72,9 +74,24 @@ public final class MarigoldTest extends CrewWalkTest {
         }
         server(()->check(ready.getAsBoolean(),what+" "+detail()));
     }
+    private static float stride(OathholdCitizen actor){
+        var state=new LivingEntityRenderState();
+        MasquePose.capture(actor,state,.5F);
+        var pose=MasquePose.read(state);
+        return pose==null?-1:pose.stride();
+    }
+    private void planted(){
+        int id=tyne.getId();
+        client.waitTicks(10);
+        var step=client.computeOnClient(mc->mc.level.getEntity(id) instanceof OathholdCitizen dancer?
+            stride(dancer):-1F);
+        check(step>=0 && step<.02F,"still running in place while answering "+step);
+        System.out.println("MARIGOLD talking on planted feet "+step);
+    }
     private void listen(StreetSoundRoll roll,MasqueLines lines,String episode){
         until(1550,"missing "+episode,()->tyne.day().stage().lines()==lines);
         int bits=0,audio=0,played=0;
+        boolean running=false;
         int a=tyne.getId(),b=nash.getId();
         for(int i=0;i<810;i++){
             if(!world.getServer().computeOnServer(s->{
@@ -83,8 +100,10 @@ public final class MarigoldTest extends CrewWalkTest {
                 return here;
             }))break;
             if(roll.enabled())roll.throttle();
+            boolean sample=!running;
             int flags=client.computeOnClient(mc->{
                 int seen=0;
+                if(sample && mc.level.getEntity(a) instanceof OathholdCitizen dancer && stride(dancer)>.5F)seen|=4096;
                 String remark=StreetVoices.remark();
                 for(int beat=0;beat<4;beat++){
                     int id=lines.startsLeft(beat)?a:b;
@@ -103,10 +122,12 @@ public final class MarigoldTest extends CrewWalkTest {
                 if(!roll.enabled())picture("marigold_"+episode+"_"+(flags&15));
             }
             bits|=flags&15;audio|=(flags>>>4)&15;played|=(flags>>>8)&15;
+            running|=(flags&4096)!=0;
             client.waitTicks(1);
         }
         System.out.println("MARIGOLD "+episode+" heard "+bits+" submitted "+audio+" playing "+played);
         check(bits==15,"missed a client line "+episode+" "+bits);
+        check(running,"did not take up the dance "+episode);
         for(int i=0;i<4;i++)if(Speech.get(lines.key(i))!=null)
             check((audio&(1<<i))!=0,"missing submitted voice "+lines.key(i));
     }
@@ -155,6 +176,7 @@ public final class MarigoldTest extends CrewWalkTest {
             meet("Tyne Velvet","marigold_listen",m->m.getUUID().equals(a));
             pick(3);
             picture("marigold_offer");
+            planted();
             pick(0);
             picture("marigold_thanks");
             server(()->check(strings()==1 && tyne.masqueWrap()==STRING && !tyne.day().stage().grip().tried(),
@@ -192,6 +214,8 @@ public final class MarigoldTest extends CrewWalkTest {
             check(reply.contains("your string"),reply);
             server(()->check(strings()==1,"charged twice"));
             picture("marigold_recognised");
+            planted();
+            picture("marigold_waiting");
             System.out.println("MARIGOLD saved repair "+reply);
             leave();
         }

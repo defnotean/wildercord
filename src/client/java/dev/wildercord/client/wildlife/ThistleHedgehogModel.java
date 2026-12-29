@@ -104,11 +104,37 @@ public final class ThistleHedgehogModel extends EntityModel<WildlifeRenderState>
 		leftEar.xRot = -flick * 0.3F;
 		rightEar.xRot = -flick * 0.3F;
 
+		// A directed sniff is quieter than the idle nose cycle. The
+		// opposite forepaw and both hind feet carry the rocking body.
+		if (state.watch > 0 && curl == 0 && !state.isBaby) {
+			float side = state.reachRight ? -1 : 1;
+			var paw = state.reachRight ? frontRight : frontLeft;
+			head.xRot = Mth.lerp(state.watch, head.xRot, Mth.clamp(state.xRot * Mth.DEG_TO_RAD, -.25F, .11F)) + state.bow * .60F;
+			head.zRot = side * .09F * state.watch;
+			snout.z -= .29F * state.watch;
+			snout.xRot += Mth.sin(t * 1.55F) * .11F * state.watch;
+			leftEar.xRot += state.alert * (state.reachRight ? .43F : 1);
+			rightEar.xRot += state.alert * (state.reachRight ? 1 : .43F);
+			body.zRot -= side * .067F * state.dig;
+			body.x -= side * .14F * state.dig;
+			paw.y -= .52F * state.dig;
+			paw.z -= .51F * state.dig;
+			paw.xRot -= .47F * state.dig;
+		}
+
 		// A sneeze: the head tips back as it draws in, then jerks down and forward.
 		float s = state.sneeze;
 		if (s > 0) {
 			head.xRot += s > 0.7F ? -0.45F * (1 - s) / 0.3F : 0.5F * s / 0.7F;
 			snout.xRot += s > 0.7F ? -0.2F : 0.15F;
+		}
+
+		// The underside of the muzzle is still forward of the front
+		// toes at full reach. Raise the neck as the nose dips, so the
+		// twitch finishes just above the ground on either paw.
+		if (curl == 0 && !state.isBaby) {
+			head.xRot = Math.min(head.xRot, .42F);
+			head.y -= .86F * Mth.clamp((head.xRot - .17F) / .24F, 0, 1);
 		}
 
 		if (curl > 0) {

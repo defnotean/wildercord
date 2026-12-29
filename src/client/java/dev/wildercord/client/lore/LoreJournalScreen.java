@@ -1,6 +1,7 @@
 package dev.wildercord.client.lore;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.client.SpeakingPace;
 import dev.wildercord.folk.RoadBook;
 import dev.wildercord.folk.RoadVoice;
 import dev.wildercord.lore.LoreEntries;
@@ -9,8 +10,10 @@ import dev.wildercord.lore.LoreJournalData;
 import dev.wildercord.lore.LoreQuestRules;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -28,6 +31,11 @@ public final class LoreJournalScreen extends Screen {
 
 	private String tab = lastTab;
 	private int scroll;
+	private boolean newest = tab.equals("talk");
+	private JournalTranscript transcript;
+	private LoreJournalData notes;
+	private Language language;
+	private List<Component> recentTurns = List.of();
 	private int left, top, panelWidth, panelHeight, bodyTop, bodyBottom;
 
 	public LoreJournalScreen() {
@@ -43,11 +51,14 @@ public final class LoreJournalScreen extends Screen {
 		tab = next;
 		lastTab = next;
 		scroll = 0;
+		newest = next.equals("talk");
 		rebuildWidgets();
 	}
 
 	@Override
 	protected void init() {
+		transcript = null;
+		recentTurns = List.of();
 		panelWidth = Math.min(420, width - 20);
 		panelHeight = Math.min(320, height - 16);
 		left = (width - panelWidth) / 2;
@@ -57,10 +68,12 @@ public final class LoreJournalScreen extends Screen {
 			String id = TABS.get(i);
 			Button button = addRenderableWidget(Button.builder(Component.translatable("screen.wildercord.lore_journal.tab." + id), b -> showTab(id))
 				.bounds(left + 10 + i * (tabWidth + 4), top + 26, tabWidth, 20).build());
+			if (id.equals("talk")) button.setTooltip(Tooltip.create(Component.translatable("talk.wildercord.trace")));
 			button.active = !id.equals(tab);
 		}
 		bodyTop = top + 54;
 		bodyBottom = top + panelHeight - 34;
+		if (tab.equals("talk")) updateTranscript();
 		addRenderableWidget(Button.builder(dev.wildercord.lore.Postbag.text("journal"),
 				b -> minecraft.gui.setScreen(new SatchelScreen(this)))
 			.bounds(left + 10, top + panelHeight - 26, 88, 20).build());
@@ -142,7 +155,12 @@ public final class LoreJournalScreen extends Screen {
 			return lines;
 		}
 		for (String entry : data.entries()) {
-			if (LoreEntries.tab(entry).equals(which)) lines.add(new Line(describe(entry), which.equals("talk") ? BODY : BODY));
+			if (LoreEntries.tab(entry).equals(which)) lines.add(new Line(describe(entry), BODY));
+		}
+		if (which.equals("talk") && minecraft != null && minecraft.player != null) {
+			var recent = SpeakingPace.recent();
+			if (!recent.isEmpty()) return JournalTranscript.combine(lines.stream().map(Line::text).toList(), recent)
+				.stream().map(text -> new Line(text, BODY)).toList();
 		}
 		if (lines.isEmpty()) lines.add(new Line(Component.translatable("screen.wildercord.lore_journal.empty." + which), MUTED));
 		return lines;
@@ -170,6 +188,13 @@ public final class LoreJournalScreen extends Screen {
 		graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xF211242C);
 		graphics.fill(left + 1, top + 1, left + panelWidth - 1, top + 2, 0xFF62C8C0);
 		graphics.centeredText(font, title, width / 2, top + 10, 0xFF9FE1D5);
+		int maximum = tab.equals("talk") ? drawTranscript(graphics) : drawNotes(graphics);
+		if (maximum > 0) graphics.text(font, Component.translatable("screen.wildercord.lore_journal.scroll", scroll + 1, maximum + 1),
+			left + panelWidth - 70, top + panelHeight - 20, MUTED, false);
+		super.extractRenderState(graphics, mouseX, mouseY, partial);
+	}
+
+	private int drawNotes(GuiGraphicsExtractor graphics) {
 		List<FormattedCharSequence> wrapped = new ArrayList<>();
 		List<Integer> colors = new ArrayList<>();
 		for (Line line : content(tab)) {
@@ -184,14 +209,47 @@ public final class LoreJournalScreen extends Screen {
 			graphics.text(font, wrapped.get(index), left + 16, bodyTop + (index - scroll) * 11, colors.get(index), false);
 		}
 		graphics.disableScissor();
-		if (maximum > 0) graphics.text(font, Component.translatable("screen.wildercord.lore_journal.scroll", scroll + 1, maximum + 1),
-			left + panelWidth - 70, top + panelHeight - 20, MUTED, false);
-		super.extractRenderState(graphics, mouseX, mouseY, partial);
+		return maximum;
+	}
+
+	private void updateTranscript() {
+		var data = journal();
+		var recent = minecraft.player == null ? List.<Component>of() : SpeakingPace.recent();
+		if (transcript == null || transcript.scale != SpeakingPace.textScale() || notes != data
+				|| language != Language.getInstance() || !recentTurns.equals(recent)) {
+			notes = data;
+			language = Language.getInstance();
+			recentTurns = recent;
+			var words = content("talk").stream().map(Line::text).toList();
+			transcript = new JournalTranscript(words, panelWidth - 32, bodyBottom - bodyTop, SpeakingPace.textScale(), font::split);
+		}
+		if (newest && !recent.isEmpty()) scroll = transcript.maximum();
+		newest = false;
+		scroll = Math.clamp(scroll, 0, transcript.maximum());
+	}
+
+	private int drawTranscript(GuiGraphicsExtractor graphics) {
+		updateTranscript();
+		graphics.enableScissor(left + 12, bodyTop, left + panelWidth - 12, bodyBottom);
+		for (int i = scroll; i < Math.min(scroll + transcript.visible, transcript.rows.size()); i++) {
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(left + 16, bodyTop + (i - scroll) * transcript.step);
+			graphics.pose().scale(transcript.scale, transcript.scale);
+			graphics.text(font, transcript.rows.get(i).text(), 0, 0, BODY, false);
+			graphics.pose().popMatrix();
+		}
+		graphics.disableScissor();
+		return transcript.maximum();
+	}
+
+	@Override public Component getNarrationMessage() {
+		if (!tab.equals("talk") || transcript == null) return super.getNarrationMessage();
+		return title.copy().append(". ").append(transcript.narration(scroll));
 	}
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		scroll = Math.max(0, scroll - (int) Math.signum(scrollY) * 3);
+		scroll = JournalTranscript.move(scroll, -(int) Math.signum(scrollY) * 3);
 		return true;
 	}
 
@@ -201,12 +259,16 @@ public final class LoreJournalScreen extends Screen {
 			onClose();
 			return true;
 		}
+		if (event.key() == InputConstants.KEY_L) {
+			showTab("talk");
+			return true;
+		}
 		if (event.key() == InputConstants.KEY_HOME || event.key() == InputConstants.KEY_END) {
 			scroll = event.key() == InputConstants.KEY_HOME ? 0 : Integer.MAX_VALUE;
 			return true;
 		}
 		if (event.key() == InputConstants.KEY_PAGEDOWN || event.key() == InputConstants.KEY_DOWN) {
-			scroll += event.key() == InputConstants.KEY_PAGEDOWN ? 8 : 1;
+			scroll = JournalTranscript.move(scroll, event.key() == InputConstants.KEY_PAGEDOWN ? 8 : 1);
 			return true;
 		}
 		if (event.key() == InputConstants.KEY_PAGEUP || event.key() == InputConstants.KEY_UP) {

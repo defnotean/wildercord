@@ -608,9 +608,13 @@ public final class FolkPortrait {
             if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,seconds,weight,
                 s.age,v.distanceToCameraSq,light,overlay);
             if(!dev.wildercord.client.oathhold.AtTheStone.submit(v,stack,collector,mesh,skin,base,age,action,
-                    seconds,weight,s.kit,s.palette,light,overlay))
+                    seconds,weight,s.kit,s.palette,light,overlay)){
+                if(carrying==null && s.role.startsWith("city_cleric") && "".equals(s.kit))
+                    dev.wildercord.client.trials.AbbeySmoke.draw(stack,collector,mesh,base,age,action,seconds,weight,
+                        yaw,pitch,s.age,v.walkAnimationSpeed,v.distanceToCameraSq,light);
                 collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
                     (pose,buffer)->mesh.carryingResident(carrying,base,age,action,seconds,weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay));
+            }
         }finally{
             stack.popPose();
         }

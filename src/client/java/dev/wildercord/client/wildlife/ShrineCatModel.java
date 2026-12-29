@@ -417,7 +417,7 @@ public class ShrineCatModel extends EntityModel<ShrineCatRenderState> {
 		bell.zRot = Mth.sin(t * 0.18F) * 0.08F;
 
 		// Variant-specific signature ability animations matching Strip 4 references.
-		if (state.actionTick > 0) {
+		if (state.actionTick > 0 && (!state.sitting || state.welcome.strength() == 0)) {
 			float prog = (20 - state.actionTick) / 20.0F;
 			float pulse = Mth.sin(prog * Mth.PI);
 			switch (v) {
@@ -471,6 +471,27 @@ public class ShrineCatModel extends EntityModel<ShrineCatRenderState> {
 					}
 				}
 			}
+		}
+		var hello = state.welcome;
+		if (hello.strength() > 0 && state.tamed && state.walkAnimationSpeed < .15F) {
+			head.z -= hello.reach();
+			head.y += hello.breath();
+			head.zRot += hello.roll();
+			head.xRot += hello.nod();
+			body.z -= hello.reach() * .22F;
+			body.y += hello.breath() * .48F;
+			leftEar.zRot -= hello.ears();
+			leftEarNotched.zRot -= hello.ears();
+			rightEar.zRot += hello.ears() * .58F;
+			bell.zRot += hello.bell();
+			frontLeft.xRot -= hello.left();
+			frontLeftLower.xRot += hello.left() * .64F;
+			frontRight.xRot -= hello.right();
+			frontRightLower.xRot += hello.right() * .64F;
+			sleekTailMid.yRot += hello.tail() * .31F;
+			plumeTailMid.yRot += hello.tail() * .31F;
+			sleekTailTip.yRot += hello.tail();
+			plumeTailTip.yRot += hello.tail();
 		}
 	}
 

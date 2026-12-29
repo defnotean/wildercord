@@ -18,7 +18,9 @@ public record TrayVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var r=actor.runner();
         return Component.literal(r.district()+"   ·   The covered bowl "+r.number()+"/25");
     }
+    @Override public long context(){return LandingInvite.context(actor);}
     @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        LandingTurn.greet(actor,p,done);
         actor.listenAtWindow(p,first,done);
     }
     @Override public Page page(int n,VisitorBook b){
@@ -28,7 +30,7 @@ public record TrayVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(!near(actor,p))return new Page(Component.literal("Wait for me at the next landing."),0);
         var q=menu(actor.runner(),n,note(p),FamilySupper.page(p),b.find(key())>0);
         answer(actor,p,n);
-        return q;
+        return LandingInvite.offer(actor,p,n,q);
     }
     private static String direction(int from){
         var r=BowlRoad.link(neighbor(from));

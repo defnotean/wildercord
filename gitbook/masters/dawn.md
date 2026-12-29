@@ -2,35 +2,50 @@
 
 ## What it is
 
-The Dawn Master fights with light. It holds its ground like the Stone Master: it braces after every attack and hits about 10% harder than most Masters. It moves at the Ember Master's pace: wind-ups of about 0.25 to 0.7 seconds, and an opening of about 0.75 seconds after a chain. It has 23 named [techniques](techniques.md).
+The salute lifts the point above your eye line. Follow the hand until you can tell a climbing cut from the glare. Turn away when the light gathers and keep your feet moving.
 
-At the start of the trial it tells you its lesson: when its sun gathers, turn your eyes away, then dodge and counter.
+Closing late can invite Sky Ladder. Jump the low edge, duck the high one and leave the fresh mark. Wait for the last lift before you turn to strike.
+
+Keep circling in the last third of the fight and Dawn can answer a miss with **Solar Disc**. Let the raised blade mark your path, then break across it. The second cut returns there. You have 0.60 seconds before Dawn can recover.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Eastern Shutters | 0.60, 1.10 | 0.65 | Slip the salute and step away from the descending edge. |
+| Solar Disc | 0.70, 1.25 | 0.60 | Leave the raised blade's mark before the return. |
+| Sundial Sweep | 0.60, 1.00, 1.40 | 0.55 | The edge changes direction twice. Step out of reach. |
+| Sky Ladder | 0.65, 1.15, 1.70 | 0.70 | Jump, duck, then dodge the new mark. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Sky Ladder**. On the Master's right, expect **Sundial Sweep**. **Solar Disc** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces](index.md#guards-and-braces) for the timing.
 
 ## How to get it
 
-No wandering duelist breathes Dawn. To call this Master, breathe Dawn yourself. Then sneak and use a [wandering duelist](../world/creatures.md#wandering-duelist) of any method except Starlit, Hourglass, Crimson, Tide, Iron or Dune, since those always call their own Master. You can also type `/master challenge dawn`. You need Aura Form or Heart Circle VIII. See [Sword Masters](index.md) for the full trial rules.
+Type `/master challenge dawn`, or breathe Dawn and ask an Ember, Gale or Stone [wandering duelist](../world/creatures.md#wandering-duelist) for an introduction. You need Aura Form or Heart Circle VIII. See [Sword Masters](index.md) for the full trial rules.
 
 To train for it, look for a **Star Terrace** in cherry groves or plains. Its reading room is sealed with arcane: hit every seal block with an arcane spell within 10 seconds. See [Masters' sites](../world/masters-sites.md). Cherry groves also hide a **Dawn Pavilion** with Dawn manual pages. See [wild places](../world/wilds-sites.md).
 
 ## Noon Glare
 
-Noon Glare is one of the Master's named techniques: a rising cut, then a high sweep. The banner reads "Look away from the light!"
+**Look away from the light!** A rising edge leads into a high cut. Each has its own draw. Watch where the second foot goes while you turn away.
 
-- A small sun gathers about 3 blocks above the Master.
-- Each of the two strikes hits every challenger within **12 blocks** who is looking at the Master, no matter where they stand. A hit blinds you for 2 seconds and deals damage.
-- The answer is to look away, more than about 60 degrees off the Master. Moving farther away doesn't help while you are within 12 blocks.
-- Together the two strikes deal about 40 damage before armor. The second one lands at about **1 second**, and the Master is open for about **0.75 seconds** after.
-
-It needs a clear line to you, so solid cover blocks it.
+The sword must reach you and you must be looking toward the Master for that stroke to hurt. Turn your view at least a quarter turn away and move off the blade's path. Stay turned for both strokes. A damaging stroke blinds you for two seconds.
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Read each strike's shape. See [Reading a Master](index.md#reading-a-master).
+- Alongside the four close forms, Dawn has 23 named [techniques](techniques.md#dawn). See [Reading a Master](index.md#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 3.6 blocks at you, at most once every 8 seconds.
 - **Crescent volley:** flying blades if you stay far away or high up.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Dawn clear teaches the **Ward** [technique part](../progression/techniques.md).
 - The win goes into your [lore journal](../progression/lore-journal.md). Type `/master victories` to see which Masters you have beaten.
 
@@ -50,7 +65,6 @@ See [Breathing Methods](../progression/breathing-methods.md) for the full number
 
 ## Tips and counterplay
 
-- When the sun gathers, turn your camera away and keep moving. Turn back once the light fades, then counter.
-- Its guard comes up after every attack, so hits from the front are halved most of the time. Flank it, or bring an axe to break the guard.
-- It hits harder than most Masters. Don't trade blows; wait for the opening.
-- In a group, call out the glare. It hits everyone who is looking at the Master.
+- A shout from a partner can give you time to turn your back to the glare.
+- Keep moving when you turn. The second draw may set a new direction.
+- Dawn often braces after attacking. If the guard rises in front of you, circle or use an axe.

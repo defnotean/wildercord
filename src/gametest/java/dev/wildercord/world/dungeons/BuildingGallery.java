@@ -32,7 +32,9 @@ public abstract class BuildingGallery implements FabricClientGameTest {
     protected StructurePiece piece;
     protected ClientGameTestContext client;
     protected TestSingleplayerContext world;
-    private ServerPlayer eye;
+    // A reopened save has a new server and player. Resolve the camera
+    // on that session's server thread, even for a familiar gallery.
+    private ServerPlayer currentEye(){return level.getServer().getPlayerList().getPlayers().getFirst();}
     private int index;
     private String name;
     private boolean first;
@@ -57,8 +59,7 @@ public abstract class BuildingGallery implements FabricClientGameTest {
                 session.getServer().runCommand(cmd);
             session.getServer().runOnServer(s->{
                 level=s.overworld();
-                eye=level.getServer().getPlayerList().getPlayers().getFirst();
-                eye.setGameMode(GameType.SPECTATOR);
+                currentEye().setGameMode(GameType.SPECTATOR);
             });
             c.runOnClient(mc->{
                 mc.getWindow().setWindowed(1280,720);
@@ -117,7 +118,7 @@ public abstract class BuildingGallery implements FabricClientGameTest {
             north=Vec3.atBottomCenterOf(anchor.at(0,0,1)).subtract(base);
             var bounds=site.getBoundingBox();
             var center=bounds.getCenter();
-            eye.teleportTo(level,center.getX(),bounds.maxY()+10,center.getZ(),Set.<Relative>of(),0,60,false);
+            currentEye().teleportTo(level,center.getX(),bounds.maxY()+10,center.getZ(),Set.<Relative>of(),0,60,false);
             terrain(bounds,grade,floor);
             place(site);
             verify();
@@ -155,7 +156,7 @@ public abstract class BuildingGallery implements FabricClientGameTest {
             base=new Vec3(.5,169,.5);
             east=new Vec3(1,0,0);
             north=new Vec3(0,0,1);
-            eye.teleportTo(level,0,172,9,Set.<Relative>of(),180,10,false);
+            currentEye().teleportTo(level,0,172,9,Set.<Relative>of(),180,10,false);
             for(int x=-half;x<=half;x++)for(int z=-14;z<=14;z++){
                 boolean beam=z==back && Math.floorMod(x,6)==3;
                 level.setBlock(new BlockPos(x,168,z),(z%5==0?Blocks.SMOOTH_STONE:Blocks.POLISHED_ANDESITE).defaultBlockState(),2);
@@ -189,7 +190,10 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         Vec3 look=pos(tx,ty,tz).subtract(from);
         float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
-        server(()->eye.teleportTo(level,from.x,from.y-eye.getEyeHeight(),from.z,Set.<Relative>of(),yaw,pitch,false));
+        server(()->{
+            var eye=currentEye();
+            eye.teleportTo(level,from.x,from.y-eye.getEyeHeight(),from.z,Set.<Relative>of(),yaw,pitch,false);
+        });
         client.waitTicks(delay(first));
         first=false;
         if(sightlineCheck){

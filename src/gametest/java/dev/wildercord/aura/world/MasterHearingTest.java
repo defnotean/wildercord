@@ -35,7 +35,8 @@ public final class MasterHearingTest extends CombatGallery {
     private record Note(String key,Vec3 mark) {}
     private final List<Note> expected=new ArrayList<>();
     private SwordMaster master;
-    private BlockPos wall;
+    private volatile BlockPos wall;
+    private int visibleTicks;
     private Vec3[] approach;
     private Vec3 response,landing;
     private Scene scene;
@@ -61,6 +62,7 @@ public final class MasterHearingTest extends CombatGallery {
 
     private void listen(SoundCheck watch,StreetSoundRoll film,int index,Scene trial) {
         watch.clear();
+        visibleTicks=0;
         server(() -> {
             scene=trial;
             school=index;
@@ -83,23 +85,36 @@ public final class MasterHearingTest extends CombatGallery {
             check(SwordMaster.ready(target)==1,name+" trial refused");
             master.setTarget(target);
         });
-        for(int i=0;!done && i<125;i++) {
-            client.waitTicks(1);
-            client.runOnClient(mc -> {
-                watch.poll(mc);
-                if(film.enabled() && began>=0)
-                    film.render(mc,String.format(Locale.ROOT,"master_hearing_%04d",image++),name);
-            });
-            film.throttle();
-        }
+        for(int i=0;!done && i<125;i++) frame(watch,film);
         until(() -> done,5);
-        client.waitTicks(2);
+        if(trial.material!=null){
+            check(visibleTicks>=3,name+" late client surface "+visibleTicks);
+            System.out.println("MASTER FIXTURE "+name+" client block present for "+visibleTicks+" pre-impact ticks");
+        }
+        // Include the reaction and the particles in the film. The
+        // second strike of the fastest opening follows seven ticks later.
+        frame(watch,film);
+        frame(watch,film);
         compare(watch);
+        if(film.enabled())for(int i=0;i<2;i++)frame(watch,film);
         server(() -> {
             clear();
             if(wall!=null) level.removeBlock(wall,false);
         });
         client.waitTicks(5);
+    }
+
+    private void frame(SoundCheck watch,StreetSoundRoll film) {
+        client.waitTicks(1);
+        client.runOnClient(mc -> {
+            watch.poll(mc);
+            var cell=wall;
+            if(cell!=null && !done && mc.level!=null && mc.level.getBlockState(cell).is(scene.material))
+                visibleTicks++;
+            if(film.enabled() && began>=0)
+                film.render(mc,String.format(Locale.ROOT,"master_hearing_%04d",image++),name);
+        });
+        film.throttle();
     }
 
     @Override protected void verifyTick() {
@@ -125,14 +140,18 @@ public final class MasterHearingTest extends CombatGallery {
             if(scene.answer.startsWith("yard_pass_")) stepAside(path,edge);
             else if(scene!=Scene.HIT) {
                 moveTarget(landing.add(Vec3.directionFromRotation(0,yaw).scale(6)));
-                if(scene.material!=null) chooseWall(path);
+                if(scene.material!=null) {
+                    // The stance and aim are already locked. Place the
+                    // selected flank now to give the client time to mesh it.
+                    chooseWall(path);
+                    check(level.setBlockAndUpdate(wall,scene.material.defaultBlockState()),name+" fixture");
+                }
             }
         }
         long elapsed=level.getGameTime()-began;
         if(elapsed<impact) {
             check(master.edgeTick()==impact && master.edgeFoot().distanceToSqr(landing)<.001,name+" intent changed");
             check(target.getHealth()==HEALTH,name+" premature hit");
-            if(wall!=null && elapsed==impact-1) level.setBlockAndUpdate(wall,scene.material.defaultBlockState());
             return;
         }
         check(elapsed==impact && master.position().distanceToSqr(landing)<.0025,name+" lost plant");
@@ -225,6 +244,13 @@ public final class MasterHearingTest extends CombatGallery {
             var note=expected.get(i);
             check(cue.source().distanceTo(note.mark())<.25,name+" wrong location "+cue+" vs "+note);
             if(i>1) check(Math.abs(cue.tick()-heard.get(1).tick())<=1,name+" delayed response "+heard);
+            if(cue.key().startsWith("yard_pass_")) {
+                // Cancel the observer's common hostile-volume control.
+                double gain=cue.volume()*.55/heard.getFirst().volume();
+                double minimum=switch(scene){case BRUSH->.49; case FALL->.39; case POINT->.43;
+                    default->throw new AssertionError(name+" unexpected close pass");};
+                check(gain>=minimum && gain<=.581,name+" close-pass gain "+gain);
+            }
         }
     }
 }

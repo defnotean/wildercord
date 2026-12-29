@@ -161,5 +161,48 @@ public final class LocalBreakTest extends CrewWalkTest {
         try{tea();reading();}
         finally{world.getServer().runCommand("gamerule advance_time false");}
     }
-    @Override protected void afterClose(TestWorldSave save){}
+    /** Return on Dorian's next shift. A world reload and a later
+     * clock are intentional. The reader must walk back unaided. */
+    @Override protected void afterClose(TestWorldSave save){
+        try(var opened=save.open()){
+            world=opened;
+            var id=new UUID(388,2);
+            var s=world.getServer();
+            s.waitFor(server->server.overworld().getEntity(id)!=null,366);
+            s.runOnServer(server->{
+                level=server.overworld();
+                guest=(OathholdCitizen)level.getEntity(id);
+                var last=Life.history(guest).last(user().getUUID(),SHARED);
+                check(last!=null && last.subject().equals("carry your shoes") && guest.day().market==null,report());
+            });
+            time(29809);
+            view("return",61.05,7.62,113.42,64,7.04,115);
+            try{
+                s.runCommand("gamerule advance_time true");
+                until(285,"no second visit",this::here);
+                server(()->{
+                    var visit=guest.day().market;
+                    var before=visit.recall(user());
+                    check(visit.venue().place().seat().equals(BlockPos.containing(pos(64,6,115))) &&
+                        before!=null && before.first() && !before.finished() && LaneTrip.act(guest.walkAbout())==
+                        LaneTrip.Act.READ,"forgot the book "+report());
+                    tired=guest.day().fatigue();
+                });
+                meet("Dorian","ledge_again",p->p.getUUID().equals(id),true);
+                check(page().contains("our book"),page());
+                pick(0);
+                check(page().contains("promise") && page().contains("pages stuck"),page());
+                picture("ledge_light");
+                pick(0);
+                check(page().contains("bare footprints"),page());
+                picture("ledge_footprints");
+                leave();
+                back("paired footprints");
+                meet("Dorian","ledge_return",p->p.getUUID().equals(id),true);
+                check(page().contains("two sets of footprints"),page());
+                System.out.println("LOCAL BREAK found the footprints "+page());
+                leave();
+            }finally{s.runCommand("gamerule advance_time false");}
+        }
+    }
 }

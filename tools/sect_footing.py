@@ -255,7 +255,7 @@ def lap(a,i,name):
     if i==13 and seated:
         wanted.update(silk_front=(1,68 if low else 56),silk_back=(-1,68 if low else 58))
     if seated:
-        for joint in ('belt_ribbon','long_knot','dried_herb','lantern','book_knot',
+        for joint in ('belt_ribbon','long_knot','dried_herb','dry_tie','lantern','book_knot',
                       'white_knot','belt_tail_0','belt_tail_1','seal','key','flask','rank_tie'):
             wanted[joint]=(1,0)
         for joint in ('hanging_1','hanging_-1','linen_cuff_l','linen_cuff_r',

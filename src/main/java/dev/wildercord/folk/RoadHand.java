@@ -80,6 +80,8 @@ public enum RoadHand {
         TamiLatch.init();
         IdaRain.init();
         EsraSignal.init();
+        SaucerTable.init();
+        JoryGraft.init();
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
             if(entity instanceof Villager || entity instanceof WanderingTrader){
                 var who=tagged(entity.entityTags());

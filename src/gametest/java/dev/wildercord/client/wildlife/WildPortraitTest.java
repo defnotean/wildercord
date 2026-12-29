@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import static java.lang.Math.*;
@@ -41,10 +42,13 @@ public final class WildPortraitTest implements FabricClientGameTest {
         // Rotate the observer instead of forcing the head to turn on
         // a stationary body. Keep the stag's muzzle in the portrait.
         double bearing=frame.equals("front")?study.yaw:0;
-        double offset=frame.equals("plate")?(study.name.equals("lumen_stag")?.61:.17):0;
+        double offset=frame.equals("plate")?(study.name.equals("lumen_stag")?.61:.37):0;
         double x=-sin(toRadians(bearing))*range*cos(tilt)-sin(toRadians(study.yaw))*offset;
         double z=cos(toRadians(bearing))*range*cos(tilt)+cos(toRadians(study.yaw))*offset;
-        command.accept("tp @a "+x+" "+(181+center+sin(tilt)*range-1.62)+" "+z+" "+(180+bearing)+" "+pitch);
+        // sin(180°) is tiny but nonzero. A scientific-notation coordinate
+        // left the observer at the previous long shot of the moth.
+        command.accept(String.format(Locale.ROOT,"tp @a %.6f %.6f %.6f %.2f %.2f",
+            x,181+center+sin(tilt)*range-1.62,z,180+bearing,pitch));
         c.waitTicks(7);
         c.takeScreenshot(TestScreenshotOptions.of("field_"+study.name+"_"+frame).disableCounterPrefix());
     }
@@ -95,7 +99,7 @@ public final class WildPortraitTest implements FabricClientGameTest {
                 record(c,command,study,"profile",1,study.focus,study.incline);
                 record(c,command,study,"distance",max(2.1,5.8/study.distance),study.focus,7);
                 if(study.name.equals("lumen_stag"))record(c,command,study,"plate",.51,1.72,2);
-                if(study.name.equals("cinderfox"))record(c,command,study,"plate",.57,.69,4);
+                if(study.name.equals("cinderfox"))record(c,command,study,"plate",.68,.78,3);
                 record(c,command,study,"front",1.13,study.focus,study.name.equals("glimmerwing")?21:study.incline);
                 if(study.name.equals("mossback_tortoise")) {
                     for(var garden:dev.wildercord.wildlife.WildlifeRules.Garden.values()){
@@ -123,6 +127,7 @@ public final class WildPortraitTest implements FabricClientGameTest {
                     server.runOnServer(s->((net.minecraft.world.entity.TamableAnimal)s.overworld().getEntity(id)).setInSittingPose(true));
                     c.waitTicks(14);
                     record(c,command,study,"rest",1.12,study.focus,study.incline);
+                    if(study.name.equals("cinderfox"))record(c,command,study,"cinder",.74,.68,4);
                     server.runOnServer(s->((net.minecraft.world.entity.TamableAnimal)s.overworld().getEntity(id)).setInSittingPose(false));
                     c.waitTicks(14);
                 }
@@ -130,6 +135,31 @@ public final class WildPortraitTest implements FabricClientGameTest {
                     server.runOnServer(s->((Animal)s.overworld().getEntity(id)).setBaby(true));
                     c.waitTicks(7);
                     record(c,command,study,"young",.76,study.focus*.58,study.incline);
+                }
+                if(study.name.equals("thistle_hedgehog")){
+                    server.runOnServer(s->{
+                        var hog=(dev.wildercord.wildlife.ThistleHedgehog)s.overworld().getEntity(id);
+                        hog.setBaby(false);
+                        // The server decrements the emergency curl in customServerAiStep.
+                        hog.setNoAi(false);
+                        hog.setNoGravity(false);
+                        hog.hurtServer(s.overworld(),s.overworld().damageSources().generic(),1);
+                    });
+                    c.waitTicks(12);
+                    c.runOnClient(mc->{
+                        var hog=(dev.wildercord.wildlife.ThistleHedgehog)mc.level.getEntity(id);
+                        if(hog.curl<.96F)throw new AssertionError("Did not curl "+hog.curl);
+                    });
+                    record(c,command,study,"curl",1,study.focus,study.incline);
+                    for(int i=0;i<48 && server.computeOnServer(s->
+                        ((dev.wildercord.wildlife.ThistleHedgehog)s.overworld().getEntity(id)).curlLeft()
+                            >dev.wildercord.wildlife.HedgehogRules.PEEK_TICKS);i++)c.waitTicks(2);
+                    c.waitTicks(7);
+                    c.runOnClient(mc->{
+                        var hog=(dev.wildercord.wildlife.ThistleHedgehog)mc.level.getEntity(id);
+                        if(abs(hog.curl-.55F)>.02F)throw new AssertionError("Missing peek "+hog.curl);
+                    });
+                    record(c,command,study,"peek",1,study.focus,study.incline);
                 }
                 if(study.name.equals("mossback_tortoise")){
                     server.runOnServer(s->{

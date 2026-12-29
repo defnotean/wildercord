@@ -2,6 +2,10 @@ package dev.wildercord.pet;
 
 import com.mojang.authlib.GameProfile;
 import dev.wildercord.party.PartyTestHooks;
+import dev.wildercord.client.pet.CinnamonRenderer;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -111,6 +115,60 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 			context.computeOnClient(mc -> mc.hitResult + " from " + mc.player.position() + " dog " + mc.level.getEntity(dogId)));
 	}
 
+	/** Same configured owner and ordinary toy as the rest of this
+	 * suite. Check the physical pose on the tracking client directly. */
+	private static void homecoming(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		int id = server.computeOnServer(s -> {
+			var p = owner(s);
+			var dog = findCinnamon(s);
+			dog.teleportTo(.5, 101, 2.5);
+			dog.getNavigation().stop();
+			dog.setOrderedToSit(false);
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			dog.mobInteract(p, InteractionHand.MAIN_HAND);
+			check(dog.isOrderedToSit(), "sit order");
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CinnamonContent.TOY));
+			dog.mobInteract(p, InteractionHand.MAIN_HAND);
+			check(Life.history(dog).last(p.getUUID(), LifeHistory.Event.TRAINED) != null, "first toy");
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			aimAtCinnamon(s, p, dog, .5, 101, 17.5);
+			return dog.getId();
+		});
+		server.waitFor(s -> (findCinnamon(s).mood() & CinnamonDog.SLEEPING) != 0, 392);
+		context.waitFor(mc -> mc.level.getEntity(id) instanceof CinnamonDog dog &&
+			dog.isInSittingPose() && (dog.mood() & CinnamonDog.SLEEPING) != 0, 98);
+		server.runOnServer(s -> aimAtCinnamon(s, owner(s), findCinnamon(s), .5, 101, .5));
+		context.waitFor(mc -> mc.level.getEntity(id) instanceof CinnamonDog dog &&
+			(dog.mood() & CinnamonDog.TOY_WAIT) != 0, 112);
+		context.waitTicks(9);
+		context.runOnClient(mc -> {
+			var dog = (CinnamonDog) mc.level.getEntity(id);
+			var renderer = (CinnamonRenderer) mc.getEntityRenderDispatcher().getRenderer(dog);
+			var state = renderer.createRenderState();
+			renderer.extractRenderState(dog, state, .5F);
+			check(state.sitting && state.wantsToy && !state.sleeping && !state.playing, "waiting pose on client");
+		});
+		context.takeScreenshot(TestScreenshotOptions.of("cinnamon_waiting_for_toy").disableCounterPrefix());
+		server.runOnServer(s -> owner(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CinnamonContent.TOY)));
+		context.waitFor(mc -> mc.player.getMainHandItem().is(CinnamonContent.TOY), 77);
+		try { useOnDog(context, id, "answer play request"); context.waitTicks(1); }
+		finally { context.getInput().releaseKey(o -> o.keyUse); }
+		server.waitFor(s -> (findCinnamon(s).mood() & CinnamonDog.PLAYING) != 0, 72);
+		server.runOnServer(s -> {
+			var p = owner(s);
+			var dog = findCinnamon(s);
+			var day = Life.history(dog).last(p.getUUID(), LifeHistory.Event.RETURN);
+			check(day != null && day.subject().equals("cinnamon.again") && dog.isOrderedToSit(), "answered once");
+			check(p.getMainHandItem().is(CinnamonContent.TOY) && p.getMainHandItem().getCount()==1, "toy changed");
+			check(Life.history(p).last(dog.getUUID(), LifeHistory.Event.RETURN) != null, "owner forgot");
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			dog.mobInteract(p, InteractionHand.MAIN_HAND);
+			check(!dog.isOrderedToSit(), "follow after playing");
+		});
+		context.waitFor(mc -> mc.level.getEntity(id) instanceof CinnamonDog dog && !dog.isInSittingPose(), 101);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		String priorConfig = null;
@@ -151,6 +209,8 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 					if (ready) break;
 					context.waitTicks(5);
 				}
+
+				homecoming(context, world);
 
 				// 1. Party low-HP lick healing (party mate healed + Regeneration; stranger untouched).
 				PartyMate[] mates = new PartyMate[2];

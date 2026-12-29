@@ -169,27 +169,41 @@ def stonework(p,a):
     worn=p.rig.texture('plaster_fleck',26,29,dust)
     tools=a
     a=a.joint('work_apron',0,16.473,-3.093)
-    panel(a,A,(.109,5.559,-4.131,7.947),(0,16.624,-3.097,6.567),
+    panel(a,A,(.109,5.337,-4.131,8.368),(0,16.624,-3.097,6.971),
           d=.968,face=worn,fall=.053)
-    panel(a,D,(-.214,11.139,-3.844,5.981),(-.154,15.992,-3.361,5.336),d=.797,fall=.09)
-    bevel(a,A,-.086,15.893,-3.608,5.676,.774,1.372,.166,rz=4)
+    # Leather roll with a folded lip. Separate chisel slots are recessed
+    # behind it. The tools move with the chest as she lifts the stone.
+    panel(a,D,(-.127,10.973,-3.837,6.378),(-.154,15.766,-3.467,6.014),d=.799,fall=.09)
+    for i in range(-1,2):
+        u=i*1.629
+        panel(a,A,(u,11.023,-4.084,1.551),(u-.109,15.704,-3.848,1.593),d=.625,fall=.09)
+    bevel(a,'cocoa',-.086,15.881,-3.821,6.581,.971,1.394,.163,rz=4)
+    bevel(a,L,-.086,15.932,-3.961,6.713,.713,1.313,.163,rz=4)
     strip(a,L,(-2.977,15.55,-3.974),(-3.794,5.913,-4.543),.387,.392)
     strip(a,L,(2.768,15.936,-3.912),(3.813,5.814,-4.533),.384,.401)
     for s in S:
         bevel(a,'marigold',s*2.614,15.86+s*.141,-4.329,.341,.368,.197,.134)
     # Two chisels, mallet and a brass square. The cutout is open.
     for i in (-1,0,1):
-        x=i*1.413
-        y=20.281 if not i else 18.743+.471*i
-        strip(tools,L,(x,15.597,-3.829),(x*1.337,y,-3.619),.658,.711)
-        bevel(tools,'links',x*1.277,y-.286,-3.626,.783,1.626,1.039,.182,rz=-11*i)
-        if not i:
-            bevel(tools,'silver',0,y+.274,-3.639,2.228,1.014,1.383,.141,rz=3)
+        x=i*1.629
+        y=20.311 if not i else 18.723+.173*i
+        strip(tools,'cocoa',(x,15.741,-3.98),(x*1.341,y,-3.798),.741,.749)
+        strip(tools,L,(x+.076,15.923,-4.252),(x*1.341+.091,y,-4.083),.361,.271)
+        bevel(tools,'gear',x*1.267,y-.397,-3.848,.816,1.796,1.067,.159,rz=-12*i)
+        if i:
+            bevel(tools,'shears',x*1.277,y-.179,-3.989,.733,1.496,1.061,.166,rz=-12*i)
+            bevel(tools,'pique',x*1.366,y+.474,-3.991,.767,.18,1.077,.159,rz=-12*i)
+        else:
+            bevel(tools,'shears',0,y+.149,-3.867,2.387,1.173,1.448,.156,rz=2)
+            bevel(tools,'pique',-.019,y+.529,-4.079,2.434,.17,1.101,.144,rz=2)
+            bevel(tools,'links',0,y+.187,-4.479,.911,1.072,.441,.143,rz=2)
     pts=[(-4.547,10.769,-4.667),(-3.096,14.946,-4.528),(-.393,11.669,-4.779)]
     for k in range(3):
-        strip(a,G,pts[k],pts[(k+1)%3],.624,.583)
-        x,y,z=pts[k]
-        bevel(a,'marigold',x,y,z-.337,.226,.266,.144,.113)
+        p0,p1=pts[k],pts[(k+1)%3]
+        strip(a,'bellmetal',p0,p1,.829,.611)
+        strip(a,G,(*p0[:2],p0[2]-.266),(*p1[:2],p1[2]-.266),.612,.327)
+        x,y,z=p0
+        bevel(a,'marigold',x,y,z-.431,.296,.314,.169,.111)
     strip(a,G,(2.787,16.196,-3.557),(3.367,12.775,-3.797),.293,.264)
     a.hoop(G,2.892,15.481,-3.969,.469,.271,.347,8)
     bevel(a,'straw',3.336,12.376,-3.878,.733,1.552,.834,.163,rz=8)
@@ -223,8 +237,8 @@ def mason(p,f):
     # Keep the satchel high on the near shoulder. The two tall plans
     # fan past the outside of the scarf in the standing silhouette.
     bevel(b,D,4.773,18.087,6.326,7.679,10.129,5.716,.181,rz=-17)
-    for x,y,r,z in ((5.287,24.211,-14,7.992),(7.619,25.641,-17,7.137),
-                    (9.418,23.383,-26,5.946)):
+    for x,y,r,z in ((5.537,24.417,-14,7.992),(7.899,26.447,-17,7.137),
+                    (9.629,24.554,-23,5.946)):
         scroll(b,x,y,z,1.447,r)
         bevel(b,B,x-.611,y-1.741,z,2.682,1.373,2.773,.211,rz=r)
     bevel(b,'lock',5.952,22.577,6.331,8.718,1.149,6.016,.189,rz=-19)
@@ -235,14 +249,15 @@ def mason(p,f):
     a=p.body
     panel(a,A,(0,16.128,-2.638,6.343),(0,22.853,-2.313,5.314),d=1.039)
     bevel(a,L,0,22.484,-2.671,5.398,.616,.726,.164)
+    panel(a,'cocoa',(0,16.472,-3.046,5.991),(0,19.616,-2.943,5.486),d=.475)
     for i in range(-1,2):
-        bevel(a,A,1.457*i,19.615,-2.954,1.062,4.987,.273,.119,rz=i*-5)
+        bevel(a,A,1.618*i,19.813,-3.081,1.449,4.217,.314,.119,rz=i*-5)
     for s in S:
         path=[(s*2.224,18.651,-2.441),(s*2.517,22.611,-2.464),
               (s*2.479,24.853,-.736),(s*2.541,24.617,1.918),(s*2.369,20.116,3.061)]
         a.path(D,path,.827,.984,.222)
         bevel(a,L,s*2.416,21.341,-2.917,.774,1.582,.534,.16,rz=-7*s)
-        bevel(a,G,s*2.446,21.78,-3.209,.571,.763,.418,.131,rz=-7*s)
+        bevel(a,G,s*2.446,21.78,-3.209,.694,.861,.419,.131,rz=-7*s)
         bevel(a,'marigold',s*2.446,21.893,-3.478,.268,.331,.156,.116)
         q=p.skirt
         panel(q,'wash',(s*2.789,7.128,-.168,5.143),(s*1.878,16.733,.028,3.396),d=5.314,fall=.101*s)
@@ -316,8 +331,8 @@ def plume(p):
     def ink(x,y):
         if x>=len(rows[y]):return None
         key=rows[y][x]
-        return {'l':('verdigris',3),'f':('shamrock',3),'s':('seaweed',2),
-                'u':('morning',2),'d':('indigo',1),'2':(G,2)}.get(key)
+        return {'l':('asea',2),'f':('asea',3),'s':('seaweed',2),
+                'u':('morning',3),'d':('indigo',2),'2':(G,2)}.get(key)
     return p.rig.texture('feather_fan',14,len(rows),ink)
 
 
@@ -352,11 +367,11 @@ def blessing(p,f):
     b=p.grip[-1].joint('offering',x,Y,-.24)
     bevel(b,'skin',x-.527,Y-.013,-.296,2.584,1.266,2.663,.203,rz=-17)
     for n in range(4):
-        w=(n-1.5)*.601
+        w=(n-1.5)*.618
         v=(1.352,1.633,1.554,1.086)[n]
         a=(x-1.421,Y+.073,-.337+w)
         knuckle=(x-1.268-v*.731,Y+.743,-.416+w*1.136)
-        tip=(x-1.379-v*.754,Y+.447+v,-.246+w*1.217)
+        tip=(x-1.487-v*.883,Y+.492+v,-.593+w*1.242)
         strip(b,'skin',a,knuckle,.673,.633,end=(.598,.578))
         strip(b,'skin',knuckle,tip,.616,.591,end=(.463,.454))
     strip(b,'skin',(x+.664,Y-.194,-.656),(x+.541,Y+.976,-1.362),.837,.931)
@@ -378,14 +393,15 @@ def vessel(p,x):
             bevel(b,G,*pos(.111+k*.207),.354,.501,.429,.228,rz=(n-1)*11)
     def ring(v,w):return R(stem-v,w,w,w*.266,x,-1.434)
     bands(b,[G,'bellmetal',G,'gear',G,'marigold',G,'bellmetal'],
-          ring(12.794,2.281),ring(12.329,2.627),ring(11.963,1.376),
-          ring(10.637,3.683),ring(9.461,3.841),ring(9.043,4.136),
-          ring(8.679,3.674),ring(8.114,3.316),ring(7.091,1.466))
+          ring(12.794,1.867),ring(12.229,2.274),ring(11.963,1.372),
+          ring(10.637,3.714),ring(9.461,3.871),ring(9.043,4.274),
+          ring(8.679,3.671),ring(8.114,3.183),ring(7.091,1.681))
     bevel(b,G,x,stem-6.896,-1.434,1.333,.663,1.377,.159)
     e=b.joint('lit_embers',x,stem-10,-1.434)
     for j in range(10):
         t=radians(36*j)
-        bevel(e,'light',x+1.856*cos(t),stem-10.038,-1.434+1.849*sin(t),.427,.611,.388,.203)
+        bevel(e,'light',x+1.898*cos(t),stem-10.038,-1.434+1.897*sin(t),.512,.744,.517,.193)
+        bevel(e,'gear',x+1.439*cos(t),stem-8.064,-1.434+1.431*sin(t),.431,.537,.429,.171)
     p.motion.append(('censer',(8,13,7),.41))
 
 
@@ -394,9 +410,32 @@ def cleric(p,f):
     blessing(p,f)
     skirt(p,f,A,.836,16.576,10.486,folds=10,edge='marigold',fall=.027)
     feather=plume(p)
-    front=goldleaf(p)
+    front=chart(p,'sanctuary',[
+        '       2',
+        '   2  23   2',
+        '    2 22  2',
+        '     21112',
+        '    2122211',
+        ' 2211213121122',
+        '    2122211',
+        '     21112',
+        '    2 22  2',
+        '   2  23   2',
+        '       2',
+        '',
+        '   12     21',
+        '  221  1  122',
+        '    11 2 11',
+        '     12121',
+        '      121',
+        '       1',
+    ])
     b=p.body
     bevel(b,'bellmetal',0,23.397,-.14,7.957,2.487,5.643,.221)
+    # Knot and loose ends descend from the pectoral. The teal stripe
+    # continues down the inside of each feathered panel.
+    panel(p.skirt,'gear',(0,9.782,-4.527,1.142),(0,16.868,-3.372,.773),d=.801)
+    bevel(p.skirt,G,0,10.427,-4.548,1.219,.671,.942,.173)
     for s,side in SIDES:
         x=s*f.shoulder
         c=p.cape
@@ -405,13 +444,17 @@ def cleric(p,f):
         strip(b,G,(s*2.741,23.834,-2.366),(0,20.511,-3.489),.391,.441)
         strip(b,L,(s*1.274,17.061,-3.491),(s*2.884,24.717,-2.483),.487,.587)
         panel(b,F,(s*2.664,14.674,-2.793,2.456),(s*2.512,23.718,-2.271,2.227),d=.827)
-        panel(b,U,(s*3.889,15.272,-3.116,3.317),(s*3.342,24.63,-1.862,4.272),
-              d=.864,fall=s*.101,face=front)
+        panel(b,U,(s*3.227,17.546,-3.247,2.617),(s*3.591,24.63,-1.862,4.841),
+              d=.937,fall=s*.297,face=front,lean=s*-.274)
+        strip(b,'marigold',(s*4.597,17.942,-3.566),(s*6.019,23.996,-2.146),.368,.501)
+        strip(b,'gear',(s*2.062,17.127,-3.479),(s*1.368,25.243,-2.244),.393,.817)
         a=p.skirt
         panel(a,F,(s*4.092,1.267,-4.117,3.687),(s*2.821,15.819,-2.487,2.092),
               d=1.621,fall=s*.04)
         panel(a,U,(s*4.837,5.637,-5.228,4.317),(s*3.522,16.278,-3.181,3.391),
               d=.812,face=feather,fall=s*.091)
+        panel(a,F,(s*2.477,1.13,-5.074,.794),(s*1.722,16.278,-3.19,.469),d=.873)
+        strip(a,G,(s*1.968,2.363,-5.384),(s*2.936,2.517,-5.351),.512,.441)
         for k in S:
             strip(a,'marigold',(s*(4.863+k*2.169),5.572,-5.398),(s*(3.414+k*1.581),16.275,-3.424),
                   .325,.489)
@@ -427,7 +470,7 @@ def cleric(p,f):
         # cuff turns back under gravity from a separate pin at the elbow.
         # Sweep the lower hem of the offering sleeve back so the vessel
         # can swing across the body, including the release of a blessing.
-        tuck=.416 if s<0 else 0
+        tuck=.458 if s<0 else 0
         cut(cuff,'wash',R(10.088,4.614,3.984,1.124,x+s*.283,.674+tuck),
             R(19.613,3.83,4.033,.958,x,.046))
         for n in S:
@@ -435,6 +478,10 @@ def cleric(p,f):
                   (x+n*1.593,19.233,.211,1.167),d=4.133,fall=.11*n,face=front)
             bevel(cuff,G,x+n*1.971,10.316,.536+tuck,1.664,.437,4.412,.117,rz=7*n)
         bevel(cuff,U,x,10.432,.514+tuck,5.023,.721,4.476,.186)
+        # Dark linen inside the sleeve and open bands on the cuff.
+        panel(cuff,'gear',(x,11.148,-1.414+tuck,2.741),(x,18.513,-1.941,2.216),d=.557)
+        panel(cuff,'wash',(x+s*.288,11.43,-1.737+tuck,1.393),
+              (x+s*.167,16.758,-1.919,1.113),d=.474)
         wrist=p.fore[s]
         bevel(wrist,A,x,15.973,-.214,4.197,2.693,4.636,.194,rz=s*6)
         bevel(wrist,G,x,15.576,-.217,4.321,.513,4.712,.219,rz=s*6)

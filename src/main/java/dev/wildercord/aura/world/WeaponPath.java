@@ -81,17 +81,84 @@ public final class WeaponPath {
         return from.lerp(to,hit.t()).add(0,height*.6,0);
     }
 
+    private static boolean open(Level level,LivingEntity actor,Vec3 chest,BladeSweep.Touch hit){
+        return clear(level,actor,chest,hit.socket()) && clear(level,actor,hit.socket(),hit.point());
+    }
+
+    private static BladeSweep.Touch remember(LivingEntity actor,LivingEntity target,BladeSweep.Touch hit){
+        var step=target.getAttached(Data.STEP);
+        step.touch=hit;
+        step.by=actor.getId();
+        return hit;
+    }
+
     /** Foot is the origin at the start of the pass, before actual displacement. */
     public static BladeSweep.@Nullable Touch meet(LivingEntity actor,BladeSweep arm,Vec3 foot,LivingEntity target){
         Level level=actor.level();
         if(actor==target || !actor.isAlive() || !target.isAlive() || level!=target.level())return null;
         var hit=arm.touch(foot,observe(target),target.getBoundingBox());
-        if(hit==null || !actor.hasLineOfSight(target))return null;
-        Vec3 chest=chest(foot,actor.position(),actor.getBbHeight(),hit);
-        if(!clear(level,actor,chest,hit.socket()) || !clear(level,actor,hit.socket(),hit.point()))return null;
-        var step=target.getAttached(Data.STEP);
-        step.touch=hit;
-        step.by=actor.getId();
-        return hit;
+        if(hit==null || !actor.hasLineOfSight(target)
+                || !open(level,actor,chest(foot,actor.position(),actor.getBbHeight(),hit),hit))return null;
+        return remember(actor,target,hit);
+    }
+
+    /** For a moving road strike the swept interval can end partway through
+     * a step. No hit is visible to a parry, sound or counter until vanilla
+     * movement actually reaches the selected foot and the chain is clear. */
+    static final class Landing {
+        private final LivingEntity actor,target;
+        private final Level level;
+        private final long tick;
+        private final AABB bounds;
+        private final Vec3 root;
+        private final BladeSweep.@Nullable Touch hit;
+        final BladeSweep blade;
+        final Vec3 step;
+        private boolean closed;
+
+        Landing(LivingEntity actor,LivingEntity target,BladeSweep blade,Vec3 stride){
+            this.actor=actor;
+            this.target=target;
+            this.blade=blade;
+            level=actor.level();
+            tick=level.getGameTime();
+            bounds=target.getBoundingBox();
+            var foot=actor.position();
+            var contact=blade.touch(foot,observe(target),bounds);
+            var distance=stop(stride,contact);
+            if(contact!=null && !open(level,actor,foot.add(distance).add(0,actor.getBbHeight()*.6,0),contact)){
+                contact=null;
+                distance=stride;
+                closed=true;
+            }
+            hit=contact;
+            step=distance;
+            root=foot.add(step);
+        }
+
+        static Vec3 stop(Vec3 stride,BladeSweep.@Nullable Touch contact){
+            return contact==null?stride:stride.scale(Math.clamp(contact.t(),0,1));
+        }
+
+        static boolean unchanged(Vec3 end,Vec3 moved,AABB measured,AABB now){
+            return end.distanceToSqr(moved)<1.e-10 && measured.equals(now);
+        }
+
+        boolean stopped(){return hit!=null;}
+
+        boolean arrived(LivingEntity owner,LivingEntity other){
+            return !closed && actor==owner && target==other && actor!=target
+                && level==actor.level() && level==target.level() && tick==level.getGameTime()
+                && actor.isAlive() && target.isAlive()
+                && unchanged(root,actor.position(),bounds,target.getBoundingBox());
+        }
+
+        BladeSweep.@Nullable Touch admit(LivingEntity owner,LivingEntity other){
+            boolean current=arrived(owner,other);
+            closed=true;
+            if(!current || hit==null || !actor.hasLineOfSight(target)
+                    || !open(level,actor,actor.position().add(0,actor.getBbHeight()*.6,0),hit))return null;
+            return remember(actor,target,hit);
+        }
     }
 }

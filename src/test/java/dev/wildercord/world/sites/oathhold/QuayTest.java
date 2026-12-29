@@ -1,6 +1,9 @@
 package dev.wildercord.world.sites.oathhold;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -105,6 +108,102 @@ class QuayTest {
         for(int j=2;j<=9;j++)clear(504+j,j,82);
     }
 
+    private static void bench(int x,int y,int z,java.util.Set<BlockPos> tables){
+        var p=EastQuay.PLAN;
+        var seat=p.at(x,y,z);
+        var f=StreetSeat.Place.facing(seat);
+        assertNotNull(f);
+        int u=f.getStepX(),v=f.getStepZ();
+        var a=p.at(x+v,y,z-u);
+        var b=p.at(x-v,y,z+u);
+        assertTrue(a!=null && StreetSeat.Place.row(seat,a) || b!=null && StreetSeat.Place.row(seat,b));
+        assertTrue(p.at(x,y-1,z).isSolidRender());
+        assertTrue(p.at(x+u,y-1,z+v).isSolidRender());
+        for(int j=0;j<2;j++){
+            var head=p.at(x,y+j+1,z);
+            var front=p.at(x+u,y+j,z+v);
+            assertTrue(head==null || head.isAir());
+            assertTrue(front==null || front.isAir());
+        }
+        var back=p.at(x-u,y+1,z-v);
+        assertFalse(back!=null && f==StreetSeat.Place.facing(back));
+        if(tables!=null){
+            assertTrue(p.at(x+2*u,y,z+2*v).isSolidRender());
+            tables.add(new BlockPos(x+2*u,y,z+2*v));
+        }
+    }
+
+    @Test void theBoardCanSitAndThePilotCanGetRoundTheTable(){
+        var p=EastQuay.PLAN;
+        var tables=new java.util.HashSet<BlockPos>();
+        var seats=new java.util.HashSet<BlockPos>();
+        for(int y:new int[]{2,14,25}){
+            int count=0;
+            for(int x=508;x<=528;x++)for(int z=-9;z<=9;z++){
+                var b=p.at(x,y,z);
+                if(b==null || !b.is(y==14?SPRUCE_STAIRS:DARK_OAK_STAIRS))continue;
+                boolean waiting=y==2 && x>518;
+                bench(x,y,z,waiting?null:tables);
+                seats.add(new BlockPos(x,y,z));
+                count++;
+            }
+            assertEquals(y==2?10:12,count);
+        }
+        assertEquals(30,tables.size());
+        for(int s:new int[]{-1,1}){
+            for(int k=-6;k<=6;k++){
+                clear(518+6*s,13,k);
+                clear(518+k,13,6*s);
+                clear(518+k,24,4*s);
+            }
+            for(int k=-4;k<=4;k+=4)assertTrue(p.at(518+k,26,3*s).is(HEAVY_WEIGHTED_PRESSURE_PLATE));
+        }
+        for(var r:CivicRoads.all()){
+            for(var line:java.util.List.of(r.sleep,r.dinner,r.leisure,r.wash,r.visit)){
+                for(int i=0;i<=line.last();i++){
+                    int step=line.step(i);
+                    if(Math.abs(CivicRoads.x(step)-518)>10 || Math.abs(CivicRoads.z(step))>9)continue;
+                    var a=CivicRoads.local(step);
+                    assertFalse(seats.contains(a) || seats.contains(a.below()) ||
+                        tables.contains(a) || tables.contains(a.below()),()->"crossing furniture "+a);
+                }
+            }
+        }
+    }
+
+    @Test void allSixMiniaturesLeadToRealGangwaysFromTheSameSpot(){
+        var plan=EastQuay.PLAN;
+        var eye=new Vec3(6,15.62-15.0625,0);
+        var base=new Vec3(518.5,15.0625,.5);
+        var origin=new BlockPos(437,117,-688);
+        var fleet=java.util.EnumSet.allOf(ShipRegister.class);
+        for(var f:PilotChart.FLEET){
+            assertTrue(fleet.remove(f.ship));
+            assertTrue(plan.at(518+f.east,15,f.south).is(f.felt));
+            assertTrue(plan.at(518+f.east,14,f.south).is(RoyalMasonry.WATERGLASS));
+            var mark=new Vec3(f.east,.55,f.south);
+            var ray=mark.subtract(eye).normalize();
+            assertSame(f,PilotChart.sight(eye,ray));
+            for(int x=513;x<=524;x++)for(int z=-5;z<=5;z++){
+                var state=plan.at(x,15,z);
+                if(state==null || state.isAir())continue;
+                var q=new BlockPos(x,15,z);
+                assertNull(state.getShape(EmptyBlockGetter.INSTANCE,q).clip(base.add(eye),base.add(mark),q),
+                    ()->"blocked pilot's view of "+f+" at "+q);
+            }
+            var local=f.gangway(origin).subtract(origin);
+            assertEquals(f.gangway(BlockPos.ZERO),local);
+            var ship=ImperialFleet.plan(f.ship);
+            int u=local.getX()-f.ship.x,v=local.getZ()-f.ship.z;
+            assertTrue(ship.at(u,1,v).is(Shipwright.DECK));
+            for(int i=2;i<=3;i++)assertTrue(ship.at(u,i,v)==null || ship.at(u,i,v).isAir());
+            assertEquals(f.heading(),Integer.signum(u));
+        }
+        assertTrue(fleet.isEmpty());
+        assertNull(PilotChart.sight(eye,new Vec3(1,0,0)));
+        assertNull(PilotChart.sight(eye,new Vec3(0,-1,0)));
+    }
+
     @Test void kitchenBoothsHaveFootRoomAndDinersNoLongerWalkOnDishes(){
         var p=EastQuay.PLAN;
         int[] count=new int[12];
@@ -112,24 +211,7 @@ class QuayTest {
         for(int y:new int[]{2,3,10,11})for(int x=505;x<=535;x++)for(int z=36;z<=91;z++){
             var seat=p.at(x,y,z);
             if(seat==null || !seat.is(OAK_STAIRS))continue;
-            var f=StreetSeat.Place.facing(seat);
-            assertNotNull(f);
-            int u=f.getStepX(),v=f.getStepZ();
-            var a=p.at(x+v,y,z-u);
-            var b=p.at(x-v,y,z+u);
-            assertTrue(a!=null && StreetSeat.Place.row(seat,a) || b!=null && StreetSeat.Place.row(seat,b));
-            assertTrue(p.at(x,y-1,z).isSolidRender());
-            assertTrue(p.at(x+u,y-1,z+v).isSolidRender());
-            for(int j=0;j<2;j++){
-                var head=p.at(x,y+j+1,z);
-                var front=p.at(x+u,y+j,z+v);
-                assertTrue(head==null || head.isAir());
-                assertTrue(front==null || front.isAir());
-            }
-            var back=p.at(x-u,y+1,z-v);
-            assertFalse(back!=null && f==StreetSeat.Place.facing(back));
-            assertTrue(p.at(x+2*u,y,z+2*v).isSolidRender());
-            tables.add(new net.minecraft.core.BlockPos(x+2*u,y,z+2*v));
+            bench(x,y,z,tables);
             count[y]++;
         }
         assertEquals(42,count[2]);

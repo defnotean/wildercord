@@ -49,7 +49,7 @@ class WildSoundTest {
                     var point=voice.source(id,cue,body,0,391,form,age,mark);
                     if(cue.joint()!=null){
                         var p=point.subtract(body);
-                        assertTrue(p.lengthSqr()>.09 && p.lengthSqr()<36 && p.y>.08);
+                        assertTrue(p.lengthSqr()>.09 && p.lengthSqr()<36 && p.y>.08,cue+" "+p);
                         var turned=voice.source(id,cue,body,90,391,form,age,mark).subtract(body);
                         assertEquals(-p.z,turned.x,1.e-5);
                         assertEquals(p.x,turned.z,1.e-5);
@@ -63,13 +63,14 @@ class WildSoundTest {
             }
             assertEquals(different+voice.moves.size(),openings.size());
         }
-        assertEquals(19,forms);
-        assertEquals(49,beats);
-        assertEquals(10,early);
+        assertEquals(35,forms);
+        assertEquals(87,beats);
+        assertEquals(12,early);
     }
 
     @Test void launchingJointAndTakePeakAgreeAcrossBothPhases(){
         check(STAG,AshenStagRules.BUCK,0,"hoof_right1",50);
+        check(LANTERN,LanternBearerRules.REAP,0,"staff",285);
         check(WYRM,FrostWyrmlingRules.TAIL,0,"tail3",255);
         check(WYRM,FrostWyrmlingRules.BITE,1,"jaw",85);
         check(MATRON,HollowMatronRules.BITE,1,"fang_right",115);
@@ -93,6 +94,39 @@ class WildSoundTest {
             if(bone.equals("tail3") || bone.equals("hoof_right1")){
                 var p=voice.source(id,cue,Vec3.ZERO,0,0,form,at,null);
                 assertTrue(p.z< -1.1,"rear warning emitted in front "+p);
+            }
+        }
+    }
+
+    @Test void fireFollowsTheRenderedLanternOnBothClocks(){
+        int samples=0;
+        for(int move:LANTERN.moves.keySet())for(boolean roused:List.of(false,true)){
+            var form=LANTERN.form(move,roused);
+            for(int i=-1;i<form.beats().size();i++){
+                var cue=LANTERN.cue(move,i);
+                if(!"beacon".equals(cue.joint()))continue;
+                int age=i<0?0:form.contact(i);
+                for(float yaw:List.of(-92F,0F,133F)){
+                    var sound=LANTERN.source(move,cue,Vec3.ZERO,yaw,247,form,age,null);
+                    var fire=LanternCarry.offset(move,age,form.contact(0),roused,yaw,false,247);
+                    assertTrue(sound.distanceTo(fire)<.005,form.clip()+" "+sound+" "+fire);
+                    samples++;
+                }
+            }
+        }
+        assertEquals(30,samples);
+    }
+
+    @Test void spadeClearsItsGripAndFollowsEveryTempo(){
+        for(int move:List.of(SwordTombRules.SWEEP,SwordTombRules.THRUST)){
+            var cue=GRAVE.cue(move,0);
+            var raised=GRAVE.source(move,GRAVE.cue(move,-1),Vec3.ZERO,0,17,null,0,null);
+            assertTrue(raised.y>2.45 && raised.x< -1);
+            for(int speed:List.of(SwordTombRules.WINDUP,SwordTombRules.ROUSED_WINDUP,SwordTombRules.CHAIN_WINDUP)){
+                var form=WildDance.tomb(move,speed);
+                assertEquals(speed,form.contact(0));
+                var edge=GRAVE.source(move,cue,Vec3.ZERO,0,17,form,speed,null);
+                assertTrue(edge.z>2 && edge.y<1.33,form.clip()+" "+edge);
             }
         }
     }

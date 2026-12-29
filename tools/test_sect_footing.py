@@ -138,3 +138,20 @@ class SchoolFootingTest(TestCase):
                             trailing = at('hem', (0, -11, 0))
                             lead = at('lap_panel', (0, -11, 0))
                             self.assertGreater(trailing[2] - lead[2], 12)
+
+    def test_angler_cord_falls_inward_and_keeps_clear_as_the_pole_tips(self):
+        bones, book = model('angler'), actions('angler')
+        tie = bones['dry_tie']
+        self.assertEqual(tie['parent'], 'parasol')
+        offset = tuple(x-y for x, y in zip(tie['pivot'], bones['parasol']['pivot']))
+        rim = list(corners(tie, tie['pivot']))
+        for name in ('sit', 'doze'):
+            pose = CourtPose(bones, book[name])
+            for frame in range(97):
+                at = pose.at(frame / 96)
+                self.assertLess(dist(at('parasol', offset), at('dry_tie')), .002)
+                clearance = bottom(at, 'dry_tie', rim)
+                self.assertGreater(clearance, .075, (name, frame))
+                if name == 'doze':
+                    self.assertLess(clearance, .77, frame)
+                    self.assertLess(at('dry_tie', (0, -4, 0))[2], at('dry_tie')[2] - 1.5)

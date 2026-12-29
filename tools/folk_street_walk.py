@@ -295,35 +295,35 @@ def carried(a,f,t,s,initial,pose,rise):
             pitch,yaw,roll=-dx+4*front,4,-tilt+2.673*swing
         elif f.v==1:  # fan clears the stringer
             if s>0:
-                x,y,z=2.263,17.616+.21*pulse,-5.163+.217*front
+                x,y,z=2.091,17.721+.21*pulse,-5.748+.217*front
                 pitch,yaw,roll=5,-13,-15+5.967*swing
             else:
                 x,y,z=-10.433,18.197+.227*pulse,-5.113+.277*front
                 pitch,yaw,roll=-dx+4*front,-3,-tilt+1.491*swing
         elif f.v==2:  # scales level, weights lag
             if s>0:
-                x,y,z=7.963,16.802-rise*.187,-3.693+.737*front
+                x,y,z=8.271,17.816-rise*.187,-6.027+.344*front
                 pitch,yaw,roll=-dx,-4,-tilt
             else:
-                x,y,z=-8.836,17.209+.317*pulse,-4.684+.931*front
+                x,y,z=-9.117,17.407+.311*pulse,-4.781+.836*front
                 pitch,yaw,roll=-dx+3*front,7,-tilt+1.291*swing
         elif s<0:  # lamp on a loose bail
-            x,y,z=-7.631,16.679+.347*pulse,-4.736+1.237*front
+            x,y,z=-10.527,18.373+.229*pulse,-5.129+.511*front
             pitch,yaw,roll=-dx+2*front,-2,-tilt
         else:
             x,y,z=7.713,19.647+.413*pulse,-6.347+.675*front
             pitch,yaw,roll=-dx+4*front,-6,-tilt+4.731
     elif j==SCHOLAR:
         if s>0:
-            x,y,z=4.617,17.478-rise*.19,-7.216+.149*front
-            pitch,yaw,roll=-dx,8,-tilt
+            x,y,z=5.117,17.475-rise*.19,-7.061+.149*front
+            pitch,yaw,roll=-dx,-7,-tilt
         else:
             x,y,z=-6.823,18.349+.223*pulse,-4.316+1.337*front
             pitch,yaw,roll=9-3*front,-7,14+2*swing
     elif j==BANKER:
         if s>0:
-            x,y,z=4.728,18.061-.118*rise,-5.817+.113*front
-            pitch,yaw,roll=4,17,-17
+            x,y,z=3.916,17.938-.118*rise,-6.753+.113*front
+            pitch,yaw,roll=4,-11,-9
         else:
             x,y,z=-6.372,21.428+.493*pulse,-5.936+.661*front
             pitch,yaw,roll=8-4*front,-13,9+3.317*swing
@@ -361,10 +361,11 @@ def carried(a,f,t,s,initial,pose,rise):
             x,y,z=8.433,16.433+.317*pulse,-2.347+1.426*front
             pitch,yaw,roll=-dx,2,-tilt
         else:
-            x,y,z=-7.803,24.013-rise*.91,-3.617+.957*front
+            # Hold the inner fan clear of the advancing toe on long steps.
+            x,y,z=-8.419,24.013-rise*.91,-4.227+.886*front
             pitch,yaw,roll=-11.317-dx+2.171*front,-7,-8.719-tilt
     elif j==NOBLE:
-        x,y,z=4.219,16.689+.174*pulse,-2.193+.37*front
+        x,y,z=4.619,17.067+.174*pulse,-5.467+.37*front
         pitch,yaw,roll=7,-11,2
     return (x,y,z),(pitch,yaw,roll)
 
@@ -448,7 +449,7 @@ def hands(a,f,g,root):
     for key,pitch,yaw,roll in (('censer',5.671,3.158,2.671),('pail',7.391,3.937,2.179),
                                ('bait',6.148,2.819,2.347),('cod',4.131,4.371,1.937)):
         if key not in a.tracks:continue
-        outward=3.431 if key=='pail' else 0
+        outward=3.431 if key=='pail' else -2.973 if key=='bait' else 0
         if key=='cod':
             # A short stringer needs to hang outside the flared wet hem.
             outward=(-2.161,-3.129,0,0)[f.v]

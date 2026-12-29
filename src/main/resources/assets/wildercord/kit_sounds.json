@@ -1770,6 +1770,24 @@
     "highland_reed_harvest": {
       "part": "highland"
     },
+    "hollow_bell_chain": {
+      "part": "monster"
+    },
+    "hollow_bell_fall": {
+      "part": "monster"
+    },
+    "hollow_bell_frame": {
+      "part": "monster"
+    },
+    "hollow_bell_knock": {
+      "part": "monster"
+    },
+    "hollow_bell_rim": {
+      "part": "monster"
+    },
+    "hollow_bell_toll": {
+      "part": "monster"
+    },
     "house_behind_bellows": {
       "part": "house"
     },
@@ -2203,6 +2221,24 @@
       "part": "monster"
     },
     "kharvok_rise": {
+      "part": "monster"
+    },
+    "kiln_widow_blast": {
+      "part": "monster"
+    },
+    "kiln_widow_claw": {
+      "part": "monster"
+    },
+    "kiln_widow_draw": {
+      "part": "monster"
+    },
+    "kiln_widow_out": {
+      "part": "monster"
+    },
+    "kiln_widow_sherd": {
+      "part": "monster"
+    },
+    "kiln_widow_slag": {
       "part": "monster"
     },
     "life_auth_ancient_seed_cue": {
@@ -3465,6 +3501,60 @@
     "voice_esme_walk": {
       "part": "voice"
     },
+    "voice_hearing_6_answer": {
+      "part": "voice"
+    },
+    "voice_hearing_6_change": {
+      "part": "voice"
+    },
+    "voice_hearing_6_detail": {
+      "part": "voice"
+    },
+    "voice_hearing_6_discovery": {
+      "part": "voice"
+    },
+    "voice_hearing_6_distance": {
+      "part": "voice"
+    },
+    "voice_hearing_6_far": {
+      "part": "voice"
+    },
+    "voice_hearing_6_hurt": {
+      "part": "voice"
+    },
+    "voice_hearing_6_invite": {
+      "part": "voice"
+    },
+    "voice_hearing_6_kitchen": {
+      "part": "voice"
+    },
+    "voice_hearing_6_last": {
+      "part": "voice"
+    },
+    "voice_hearing_6_later": {
+      "part": "voice"
+    },
+    "voice_hearing_6_lesson": {
+      "part": "voice"
+    },
+    "voice_hearing_6_near": {
+      "part": "voice"
+    },
+    "voice_hearing_6_notice": {
+      "part": "voice"
+    },
+    "voice_hearing_6_open": {
+      "part": "voice"
+    },
+    "voice_hearing_6_sign": {
+      "part": "voice"
+    },
+    "voice_hearing_6_test": {
+      "part": "voice"
+    },
+    "voice_hearing_6_verdict": {
+      "part": "voice"
+    },
     "voice_hua_better": {
       "part": "voice"
     },
@@ -3535,6 +3625,93 @@
       "part": "voice"
     },
     "voice_june_wait": {
+      "part": "voice"
+    },
+    "voice_landing_apology": {
+      "part": "voice"
+    },
+    "voice_landing_ask": {
+      "part": "voice"
+    },
+    "voice_landing_beat_to_fox": {
+      "part": "voice"
+    },
+    "voice_landing_beat_to_mina": {
+      "part": "voice"
+    },
+    "voice_landing_beat_to_pear": {
+      "part": "voice"
+    },
+    "voice_landing_beat_to_sorrel": {
+      "part": "voice"
+    },
+    "voice_landing_confidence": {
+      "part": "voice"
+    },
+    "voice_landing_disappointed": {
+      "part": "voice"
+    },
+    "voice_landing_foot": {
+      "part": "voice"
+    },
+    "voice_landing_half": {
+      "part": "voice"
+    },
+    "voice_landing_knock_up": {
+      "part": "voice"
+    },
+    "voice_landing_mint_down": {
+      "part": "voice"
+    },
+    "voice_landing_mint_to_mina": {
+      "part": "voice"
+    },
+    "voice_landing_place": {
+      "part": "voice"
+    },
+    "voice_landing_set_tap": {
+      "part": "voice"
+    },
+    "voice_landing_set_two": {
+      "part": "voice"
+    },
+    "voice_landing_sit": {
+      "part": "voice"
+    },
+    "voice_landing_sugar": {
+      "part": "voice"
+    },
+    "voice_landing_sweet_to_fox": {
+      "part": "voice"
+    },
+    "voice_landing_sweet_to_pear": {
+      "part": "voice"
+    },
+    "voice_landing_sweet_to_sorrel": {
+      "part": "voice"
+    },
+    "voice_landing_sweet_up": {
+      "part": "voice"
+    },
+    "voice_landing_tap": {
+      "part": "voice"
+    },
+    "voice_landing_tap_down": {
+      "part": "voice"
+    },
+    "voice_landing_thank_mint": {
+      "part": "voice"
+    },
+    "voice_landing_thank_tap": {
+      "part": "voice"
+    },
+    "voice_landing_week_mint": {
+      "part": "voice"
+    },
+    "voice_landing_week_tap": {
+      "part": "voice"
+    },
+    "voice_landing_worried": {
       "part": "voice"
     },
     "voice_leonid_answer": {

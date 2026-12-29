@@ -19,7 +19,7 @@ public final class MasterHitReceipt {
 		final LivingEntity target;
 		DamageSource source;
 		float healthLost, absorptionLost;
-		boolean observed, observing, blocked, blade;
+		boolean observed, observing, blocked, blade, parried, projecting;
 		float net;
 		Pending(LivingEntity attacker, LivingEntity target) { this.attacker = attacker; this.target = target; }
 	}
@@ -64,6 +64,32 @@ public final class MasterHitReceipt {
 		return measured(resolve(attacker, target, damage, false));
 	}
 
+	/** Preserve any caller's blade or shield receipt. A wave without a caller
+	 * still needs its own source identity for the two native defence steps. */
+	static float projected(SwordMaster master, LivingEntity target, Supplier<Float> damage) {
+		Pending hit = CURRENT.get();
+		if (hit == null || hit.attacker != master || hit.target != target || hit.source != null || hit.projecting)
+			return resolve(master, target, damage, false, true).net;
+		hit.projecting = true;
+		try {
+			return damage.get();
+		} finally {
+			hit.projecting = false;
+		}
+	}
+
+	static boolean projecting() {
+		Pending hit = CURRENT.get();
+		return hit != null && hit.projecting;
+	}
+
+	static boolean pierces(LivingEntity target, DamageSource source) {
+		if (!(source.getEntity() instanceof SwordMaster master)) return false;
+		Pending hit = CURRENT.get();
+		return hit != null && hit.attacker == master && source.getDirectEntity() == master
+			&& matchesBlade(hit.projecting, hit.target, target, hit.source, source);
+	}
+
 	/** Scope a physical strike only after the same moving weapon met this
 	 * target. A simultaneous crescent or hazard from that master can share
 	 * its actor and its tick, but can never borrow the damage source. */
@@ -82,6 +108,7 @@ public final class MasterHitReceipt {
 			|| !matchesBlade(hit.blade, hit.target, target, hit.source, source)
 			|| source.getEntity() != hit.attacker || source.getDirectEntity() != hit.attacker) return false;
 		hit.blade = false;
+		hit.parried = true;
 		return true;
 	}
 
@@ -96,15 +123,23 @@ public final class MasterHitReceipt {
 		if (hit != null && hit.target == target && source == hit.source) hit.blocked = true;
 	}
 
-	record Contact(float net, boolean blocked) {}
+	record Contact(float net, boolean blocked, boolean wounded, boolean parried) {}
 
-	static Contact melee(LivingEntity attacker, LivingEntity target, Supplier<Float> damage) {
-		Pending hit = resolve(attacker, target, damage, false);
-		return new Contact(hit.net, hit.blocked && hit.net == 0 && hit.healthLost == 0 && hit.absorptionLost == 0);
+	static Contact melee(SwordMaster attacker, LivingEntity target, boolean guard, Supplier<Float> damage) {
+		Pending hit = resolve(attacker, target, damage, guard && WeaponPath.contact(attacker, target) != null);
+		return new Contact(hit.net,
+			hit.blocked && hit.net == 0 && hit.healthLost == 0 && hit.absorptionLost == 0,
+			hit.observed && hit.healthLost > 0 && hit.net > 0,
+			hit.parried && hit.net == 0 && hit.healthLost == 0 && hit.absorptionLost == 0);
 	}
 
 	private static Pending resolve(LivingEntity attacker, LivingEntity target, Supplier<Float> damage, boolean blade) {
+		return resolve(attacker, target, damage, blade, false);
+	}
+
+	private static Pending resolve(LivingEntity attacker, LivingEntity target, Supplier<Float> damage, boolean blade, boolean projecting) {
 		Pending previous = CURRENT.get(), pending = new Pending(attacker, target);
+		pending.projecting = projecting;
 		pending.blade = blade;
 		CURRENT.set(pending);
 		try {

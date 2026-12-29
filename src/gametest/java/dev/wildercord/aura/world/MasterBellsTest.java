@@ -11,13 +11,21 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -43,6 +51,79 @@ public final class MasterBellsTest implements FabricClientGameTest {
             super(world,new GameProfile(new UUID(23811742L,536991L+test.ordinal()),"Bell"+test));
         }
         @Override public void tick(){doTick();}
+        // Fabric's default fake player refuses even generic kill damage.
+        @Override public boolean isInvulnerableTo(ServerLevel level,DamageSource source){return false;}
+
+        SwordMaster sourceMaster;
+        ServerPlayer neighbour;
+        DamageSource cut;
+        int armour,protection;
+
+        void equip(ServerLevel level){
+            var enchant=level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
+            for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET)){
+                var plate=new ItemStack(switch(slot){
+                    case HEAD->Items.NETHERITE_HELMET;
+                    case CHEST->Items.NETHERITE_CHESTPLATE;
+                    case LEGS->Items.NETHERITE_LEGGINGS;
+                    case FEET->Items.NETHERITE_BOOTS;
+                    default->throw new AssertionError();
+                });
+                plate.enchant(enchant,4);
+                setItemSlot(slot,plate);
+            }
+        }
+
+        // One controlled projection through the same wrappers as a live cut.
+        // Record the inputs to each operation separately from final HP loss.
+        void testDefence(SwordMaster master,ServerPlayer other){
+            need(getArmorValue()==20 && isAlive(),"test armour did not settle");
+            sourceMaster=master;
+            neighbour=other;
+            float before=getHealth(),loss=master.projected(this,8);
+            sourceMaster=null;
+            need(isAlive() && loss>0 && before>getHealth(),"controlled wound "+loss);
+            need(armour==1 && protection==1 && cut!=null,"defence counts "+armour+" "+protection);
+            need(!MasterHitReceipt.pierces(this,cut) && BossDamage.pierce(this,cut,10,0)==4F,"lingering claim");
+        }
+
+        private void checkPass(DamageSource source,String pass,float raw,float vanilla,float paid){
+            if(cut==null)cut=source;
+            need(cut==source && MasterHitReceipt.pierces(this,source),"missing exact cut "+pass);
+            // Same owner and same victim, but a different source. Then
+            // same source, other player. Only the general boss floor applies.
+            var other=damageSources().mobAttack(sourceMaster);
+            need(BossDamage.pierce(this,other,10,0)==4F && BossDamage.pierce(neighbour,source,10,0)==4F,
+                "nested source inherited a cut");
+            float single=MastersRules.pierced(raw,vanilla);
+            float twice=single+(raw-single)*(float)BossDamageRules.PIERCE;
+            System.out.println("MASTER_PLATE "+pass+" raw="+raw+" vanilla="+vanilla+
+                " single="+single+" stacked="+twice+" actual="+paid);
+            need(raw>vanilla && Math.abs(single-paid)<.0001 && Math.abs(twice-paid)>.01,
+                "incorrect penetration "+pass+" "+paid);
+        }
+
+        @Override protected float getDamageAfterArmorAbsorb(DamageSource source,float raw){
+            float paid=super.getDamageAfterArmorAbsorb(source,raw);
+            if(sourceMaster!=null && source.getEntity()==sourceMaster){
+                armour++;
+                float plain=CombatRules.getDamageAfterAbsorb(this,raw,source,getArmorValue(),
+                    (float)getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+                checkPass(source,"armour",raw,plain,paid);
+            }
+            return paid;
+        }
+
+        @Override protected float getDamageAfterMagicAbsorb(DamageSource source,float raw){
+            float paid=super.getDamageAfterMagicAbsorb(source,raw);
+            if(sourceMaster!=null && source.getEntity()==sourceMaster){
+                protection++;
+                float points=EnchantmentHelper.getDamageProtection(level(),this,source);
+                need(points==16,"Protection IV "+points);
+                checkPass(source,"protection",raw,CombatRules.getDamageAfterMagicAbsorb(raw,points),paid);
+            }
+            return paid;
+        }
     }
 
     private static void stage(ServerPlayer player,int stage){
@@ -53,6 +134,7 @@ public final class MasterBellsTest implements FabricClientGameTest {
         visitor=new Guest(level,test);
         visitor.setGameMode(GameType.SURVIVAL);
         stage(visitor,AuraRules.SOVEREIGN);
+        if(test==Visit.LEAVE)visitor.equip(level);
         visitor.snapTo(at.x+1.9,at.y,at.z+2.1,135,0);
         local.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(visitor)));
         level.addNewPlayer(visitor);
@@ -101,7 +183,7 @@ public final class MasterBellsTest implements FabricClientGameTest {
         var server=world.getServer();
         try{
             server.runOnServer(s->begin(test));
-            server.waitFor(s->master.started(),12);
+            server.waitFor(s->master.started() && (test!=Visit.LEAVE || visitor.getArmorValue()==20),12);
             server.runOnServer(s->{
                 measure(test,false);
                 if(test==Visit.LATE){
@@ -109,10 +191,13 @@ public final class MasterBellsTest implements FabricClientGameTest {
                     need(SwordMaster.join(visitor)==0 && !master.canHarmParticipant(visitor),"late admission");
                 }
                 if(test==Visit.WATCH)need(!master.canHarmParticipant(visitor),"bystander exposed");
-                if(test==Visit.LEAVE)visitor.discard();
+                if(test==Visit.LEAVE){
+                    visitor.testDefence(master,local);
+                    visitor.discard();
+                }
                 if(test==Visit.DIE){
                     visitor.kill(level);
-                    need(!visitor.isAlive(),"death did not occur");
+                    need(!visitor.isAlive() && visitor.getHealth()<=0,"death did not occur "+visitor.getHealth());
                 }
             });
             client.waitTicks(4);

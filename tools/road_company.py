@@ -4,6 +4,8 @@ import pax_boot
 import tami_latch
 import ida_rain
 import esra_signal
+import saucer_table
+import jory_graft
 import moss_sleeve
 import number_nine
 import road_replies
@@ -426,4 +428,6 @@ LINES.update(pax_boot.LINES)
 LINES.update(tami_latch.LINES)
 LINES.update(ida_rain.LINES)
 LINES.update(esra_signal.LINES)
+LINES.update(saucer_table.LINES)
+LINES.update(jory_graft.LINES)
 LANG = {PREFIX + key: line for key, line in LINES.items()}

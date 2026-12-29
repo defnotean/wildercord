@@ -76,6 +76,7 @@
 		"FoxAccessor",
 		"PackLlamaAccessor",
 		"HorseInventoryAccessor",
+		"HorseBondMixin",
 		"FoxCompanionGoalsMixin",
         "NextChestPlacementMixin",
         "NextTeleportObserverMixin",

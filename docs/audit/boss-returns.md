@@ -28,7 +28,7 @@ This is a source audit of the satchel registry, shipped English, Java payout hoo
 | 0 | Rootcoil Serpent | Coil of the Well · 26s | Guardian, coilroot, aura shard, mana crystal, wildbloom petal, emerald | Gardener | Root Temple | Sun Crown |
 | 1 | Lantern Bearer | Late Watch · 32s | Guardian, bearers lantern, aura shard, mana crystal, hollow dust, soul lantern | Bell ringer | Star Terrace | Scarlet Kite |
 | 2 | Hollow Matron | Widow's Needle · 32s | Guardian, weavers silk, aura shard, mana crystal, hollow dust, cobweb | Copyist | Resonance Chamber | Twilight School |
-| 3 | Ashen Stag | Hearth Stag · 35s | Guardian, cinder antler, aura shard, mana crystal, cinder ash, blaze powder | Instructor | Forge Dojo | Fire Salt |
+| 3 | Ashen Stag | Hearth Stag · 35s | Guardian, cinder antler, aura shard, mana crystal, cinder ash, blaze powder | Instructor | Forge Dojo | Fire Salt, Two winter cuttings |
 | 4 | Frost Wyrmling | Ice Whistle · 26s | Guardian, rimescale, aura shard, mana crystal, everfrost shard, diamond | Angler | Wind Gate | Pearl Hart |
 | 5 | Mojito | Home by Supper · 32s | Guardian, bone, emerald, diamond, aura shard, mana crystal, torn page, netherite sword | Sentinel | Resonance Chamber | Green Bell |
 | 6 | Drowned Bell Warden | Sounding Bell · 38s | Guardian, bell shard, aura shard, mana crystal, torn page, prismarine crystals, diamond | Archivist | Waterfall Shrine | The little boat |
@@ -49,10 +49,10 @@ This is a source audit of the satchel registry, shipped English, Java payout hoo
 | 21 | Thalassor | Trench Horn · 36s | leviathan heart pearl, abyssal pearl, abyssal iron plate | Angler | Waterfall Shrine | The third wave |
 | 22 | Timbermaul Bear | Moss and Claw · 25s | leather, bone, moss block, emerald, diamond | Gardener | Root Temple | Cal’s sleeve |
 | 23 | Sandmaw Wyrm | Dune Rose · 30s | bone, gold ingot, emerald, diamond | Archivist | Quarry Hall | Number Nine |
-| 24 | Yuki | Yuki's Cup · 28s | Resistance | Bell ringer | Star Terrace | — |
-| 25 | Odie | Odie's Oven Mitt · 44s | Regeneration and fire resistance | Gardener | Sundial Court | — |
-| 26 | Freya | Freya's Fan · 29s | Absorption and haste | Copyist | Wind Gate | — |
-| 27 | Kuro | Kuro's Half Moon · 33s | Speed, strength, night vision and sanctuary taming | Elder | Resonance Chamber | — |
+| 24 | Yuki | Yuki's Cup · 28s | Resistance | Bell ringer | Star Terrace | The moon bowl |
+| 25 | Odie | Odie's Oven Mitt · 44s | Regeneration and fire resistance | Gardener | Sundial Court | The quiet loaf |
+| 26 | Freya | Freya's Fan · 29s | Absorption and haste | Copyist | Wind Gate | Up twice and hold |
+| 27 | Kuro | Kuro's Half Moon · 33s | Speed, strength, night vision and sanctuary taming | Elder | Resonance Chamber | The low lamp |
 | 28 | Giant | Giant's Measure · 26s | 1 or 2 giant hearts, 2 shards, crystal, 150 XP | Instructor | Quarry Hall | The tenants of Old Shoe |
 | 30 | Favors | Night Class · 32s | Help three people | — | Root Temple | — |
 | 31 | Post | The Road Home · 25s | Return all eight letters | — | Sundial Court | — |
@@ -79,11 +79,16 @@ Each row has a bedside conversation, a field contact and a persistent personal r
 
 | Person and visit | What can change | Saved record | Unit test | Native suite |
 |---|---|---|---|---|
+| [Jory Wren · Two winter cuttings](../features/hazel.md) | Work a cider press, plant two opposite trees beyond the Glade and choose a renewable refuge or two meals. A cottage herbalist can keep a spare. | JoryDiary | JoryDiaryTest | hazel-journey |
 | [Ida Fenn · Seven Drops](../features/tin-cup.md) | Ask before printing a name. Press the paper and bake a loaf with two workers, share a birthday and write weekly clues or cut blank runes. | IdaIndex | IdaIndexTest | tin-cup |
 | [Tami Black · The second key](../features/snowdrop.md) | Carry a memorial lesson to an inn. Test both faces of its door, choose one permanent supplier and leave a share for the Courier. | TamiRecord | TamiRecordTest | snowdrop |
 | [Esra Hull · The third wave](../features/prickly-pear.md) | Learn a private or party signal with a Lightkeeper. Complete a night watch and a dive. Set one Abyssal Pearl aside for emergency air. | EsraLog | EsraLogTest | esra-signal |
 | [Cal Moss · Cal’s sleeve](../features/prickly-pear.md) | Make signed wool and a candle with two workers. Fit a warm lining, learn its falling catch and share the quilt by firelight. | MossPatch | MossPatchTest | moss-rest |
 | [Ketti Harrow · Number Nine](../features/prickly-pear.md) | Bring the Surveyor an impression from the Dune Temple. Choose words or a picture, then show Ketti the next doorstep. | NumberNineMap | NumberNineTest | number-nine |
+| [Meli Foam · The moon bowl](../features/prickly-pear.md) | Steady the cup for Yuki. Learn to steep tea or stir risotto and choose whether to invite Ada. | SaucerBook | SaucerBookTest | saucer-journey |
+| [Ada Peel · The quiet loaf](../features/old-shoe.md) | Shape the ears of a loaf beside Odie. Try a private breakfast or ask Gil about quiet food backstage. | SaucerBook | SaucerBookTest | saucer-journey |
+| [Gil Laine · Up twice and hold](../features/old-shoe.md) | Rehearse a two-lift signal with Freya. Serve the interval or ask Ola which lamp should stay on. | SaucerBook | SaucerBookTest | saucer-lantern |
+| [Ola Venn · The low lamp](../features/old-shoe.md) | Shade the lamp with Kuro. Learn a night dish and decide whether to take a question to Meli. | SaucerBook | SaucerBookTest | saucer-lantern |
 | [Pax Last · The tenants of Old Shoe](../features/old-shoe.md) | Read giant tracks with the Delver, give the mice a room and mend worn boots at a shared supper. | PaxLedger | PaxLedgerTest | old-shoe |
 
 ## Individual hooks

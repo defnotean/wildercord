@@ -115,6 +115,25 @@ LAYERS = {
 }
 
 
+# Two takes used to leave the body of the sound 5 dB below the
+# alternate because a single bright transient set the normalisation.
+# (relative knee, maximum sample). Keep the original reels and edits.
+BODY = {"scrape_metal_2": (.325, .76), "scrape_soil_1": (.43, .605)}
+
+
+def settle(y, knee):
+    """Ride the gain over the strongest peaks without clipping the waveform."""
+    import numpy as np
+    # Three milliseconds each side, eased over a four-millisecond window.
+    # The gain is centred, preserving the warning and contact clock.
+    peak = np.max(np.abs(y))
+    env = np.lib.stride_tricks.sliding_window_view(np.pad(np.abs(y), 96), 193).max(axis=1)
+    gain = np.minimum(1, knee * peak / np.maximum(env, 1.e-8))
+    window = np.hanning(129)
+    envelope = np.convolve(np.pad(gain, 64, mode="edge"), window / window.sum(), mode="valid")
+    return y * envelope
+
+
 def build():
     import numpy as np
     cache = {}
@@ -147,16 +166,60 @@ def build():
             y[at:at+count] += layer[:count]
         y[:128] *= np.linspace(0, 1, 128)
         y[-1152:] *= np.linspace(1, 0, 1152)**2
+        ceiling = .76
+        if stem in BODY:
+            knee, ceiling = BODY[stem]
+            y = settle(y, knee)
         rms = np.mean(y.reshape(-1, 320)**2, axis=1)**.5
         if rms.max() < .003:
             raise ValueError(f"Silent take {stem}")
         # Retain the low-level rub of the grip and space around the
         # transients. Mix pressure and apparent distance at the contact.
-        y *= min(.76 / np.max(np.abs(y)), .18 / np.percentile(rms, 96))
+        y *= min(ceiling / np.max(np.abs(y)), .18 / np.percentile(rms, 96))
         into = SOUNDS / (stem + ".ogg")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", "32000", "-ac", "1",
                         "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
                         "-c:a", "libvorbis", "-q:a", "5", str(into)], input=y.astype("<f4").tobytes(), check=True)
+
+
+def measure(stem, samples):
+    """Measure a 4x reconstruction of the encoded take, including codec overshoot."""
+    import numpy as np
+    if len(samples) < 12800 or not np.all(np.isfinite(samples)):
+        raise ValueError(f"Invalid contact audio {stem}")
+    peak = np.max(np.abs(samples))
+    if peak < .001 or peak > 10**(-1.8 / 20):
+        raise ValueError(f"Reconstructed peak outside limits for {stem}: {peak:.4f}")
+    # The native captures used the same 290 ms window for every pass
+    # and surface. A short take contributes silence after its ending.
+    window = 290 * 128
+    sample = samples[:window]
+    level = 10 * np.log10(max(1.e-12, np.sum(sample**2) / window))
+    if not -25.5 <= level <= -20.5:
+        raise ValueError(f"Contact level outside limits for {stem}: {level:.2f} dBFS")
+    return level, 20 * np.log10(peak)
+
+
+def check_levels():
+    """Decode the seven families together before accepting a new master."""
+    import numpy as np
+    pairs = {}
+    for key, _, stem, _ in files():
+        if not key.startswith(("yard_scrape_", "yard_pass_")):
+            continue
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(SOUNDS / (stem + ".ogg")),
+                              "-ar", "128000", "-ac", "1", "-f", "f32le", "-"],
+                             stdout=subprocess.PIPE, check=True)
+        level, peak = measure(stem, np.frombuffer(raw.stdout, "<f4").astype(float))
+        print(f"{stem}   290 ms {level:.2f} dBFS   reconstructed peak {peak:.2f} dBFS")
+        pairs.setdefault(key, []).append(level)
+    if not pairs:
+        raise ValueError("No close passes or scrapes")
+    for key, levels in pairs.items():
+        limit = 1.2 if key in ("yard_scrape_metal", "yard_scrape_soil") else 2.6
+        if len(levels) < 2 or max(levels) - min(levels) > limit:
+            raise ValueError(f"Unmatched alternates for {key}")
+    return pairs
 
 
 def check():
@@ -179,7 +242,11 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", action="store_true")
-    if parser.parse_args().build:
+    parser.add_argument("--levels", action="store_true", help="Decode and measure close passes and scrapes")
+    args = parser.parse_args()
+    if args.build:
         build()
     check()
+    if args.build or args.levels:
+        check_levels()
     print(len(CUES), "events from", len(list(files())), "individual cuts")

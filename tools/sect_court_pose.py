@@ -59,22 +59,44 @@ def carry(a,side,spine,target,hint,tool,palm=None,breath=.66):
     return upper,fore
 
 
+def wide_guard(a):
+    """Set the rear heel before bending into the forward knee.
+
+    Solve the ankles to the same height despite the different knee
+    bends and outward angles of the feet. The weight stays forward.
+    """
+    from math import acos, cos, radians
+    from sect_anatomy import HIGH, BOOT, KNEE
+    reach=8.492
+    a.tracks.pop('root',None)
+    a.move('root',{0:(0,BOOT+reach-HIGH,0)})
+    for side,s,thigh,bearing,toe in (('right',1,55.25,-11.7,-54.7),('left',-1,60.4,-17.3,28.25)):
+        shin=degrees(acos((reach-(HIGH-KNEE)*cos(radians(thigh)))/(KNEE-BOOT)))
+        turn=matrix((0,bearing,0))
+        upper=product(turn,matrix((0,0,s*thigh)))
+        lower=product(turn,matrix((0,0,s*shin)))
+        set_pose(a,'leg_'+side,angles(upper))
+        set_pose(a,'shin_'+side,local(upper,lower))
+        set_pose(a,'foot_'+side,local(lower,matrix((0,toe,0))))
+
+
 def ready(p,i):
     a=ease(p,i)
     if i==12:
-        body=(-8,10,-6)
-        gaze=(-2,15,6)
-        stand(a,41,43,-7)
-        carry(a,1,matrix(body),(10.879,21.822,-5.581),(.891,.42,.214),(1,-3,124),breath=.42)
-        carry(a,-1,matrix(body),(-9.86,18.417,-4.228),(-1,.52,.84),(2,-8,-99),breath=.79)
-        set_pose(a,'blade_knot',(0,0,-124.6),(3,.51,3.131),.381)
-        set_pose(a,'hem',(-4,-2,4),(1.71,2.24,1.34),.317)
+        body=(-8,14,1.33)
+        gaze=(-4,21,-3.43)
+        wide_guard(a)
+        carry(a,1,matrix(body),(9.614,24.873,-7.213),(.839,.217,.611),(.33,-7.6,125),breath=.42)
+        carry(a,-1,matrix(body),(-9.532,19.652,-4.442),(-1,.391,.749),(9,-2,-97),breath=.79)
+        set_pose(a,'white_knot',(16,-4,45),(3,2.426,3.541),.423)
+        set_pose(a,'blade_knot',(0,0,-125.6),(3,.51,3.131),.381)
+        set_pose(a,'hem',(16,-2,5),(1.71,2.24,1.34),.317)
     else:
-        body=(4.5,20,4)
-        gaze=(7.5,18,-2)
+        body=(5.7,21,2.4)
+        gaze=(7.25,22,-6.2)
         stand(a,7,12,4)
-        right,_=carry(a,1,matrix(body),(7.291,16.746,-6.237),(.91,-.1,.85),(2,-8,121),breath=.39)
-        left,fore=carry(a,-1,matrix(body),(-10.286,25.882,-3.452),(-.491,-1,.179),(4,3,-156),(-1,-7,146),.36)
+        right,_=carry(a,1,matrix(body),(6.117,16.273,-6.126),(.918,-.233,.81),(-1.62,-8,123.76),breath=.39)
+        left,fore=carry(a,-1,matrix(body),(-8.622,25.712,-3.421),(-.493,-1,.031),(4,3,-156),(-4,-7,141),.36)
         set_pose(a,'linen_cuff_l',local(fore,matrix((-6,3,-6))),(1.663,1.98,1.376),.218)
         for s,upper,rot in ((1,right,(-11,-11,10)),(-1,left,(-6,12,13))):
             set_pose(a,'hanging_'+str(s),local(upper,matrix(rot)),(2,1.93,1.72),.163*s)

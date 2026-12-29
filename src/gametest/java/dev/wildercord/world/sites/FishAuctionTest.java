@@ -116,6 +116,18 @@ public final class FishAuctionTest extends CrewWalkTest {
             });
         }
     }
+    private void rack(int sold){
+        server(()->{
+            check(at(725,13,-275).is(net.minecraft.world.level.block.Blocks.BOOKSHELF)
+                && at(725,12,-274).is(net.minecraft.world.level.block.Blocks.LECTERN),"tally support");
+            for(int x=723;x<=727;x++)for(int y=14;y<=15;y++)check(at(x,y,-275).isAir(),"tally covered");
+            var ledger=LastBasket.read(user());
+            check(ledger.count()==sold && ledger.decision(11)==(sold==12?3:0),"bread knife "+sold);
+        });
+        client.waitFor(mc->LastBasket.read(mc.player).count()==sold,70);
+        view("knives_"+sold,725,13.62,-271,725,14.8,-275);
+    }
+
     @Override protected void record(){
         street("baskets",608,-305,798,-200,true);
         time(1272);
@@ -127,7 +139,11 @@ public final class FishAuctionTest extends CrewWalkTest {
             user().getInventory().clearContent();
             paid=user().totalExperience;
         });
-        for(int i=0;i<12;i++)settle(i,i==0 || i==11 || i==6?3:i%2+1);
+        rack(0);
+        for(int i=0;i<12;i++){
+            settle(i,i==0 || i==11 || i==6?3:i%2+1);
+            if(i==5 || i==11)rack(i+1);
+        }
         server(()->cargo(12));
         meal();
         view("last",712,3,-254,694,3,-255);

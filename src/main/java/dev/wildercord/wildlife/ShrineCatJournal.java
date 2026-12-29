@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -28,7 +29,7 @@ import java.util.UUID;
  */
 final class ShrineCatJournal extends SavedData {
 	record Entry(UUID entityId, String dimension, BlockPos lastPos, boolean sitting, boolean loafing,
-			boolean retired, boolean transferring) {
+			boolean retired, boolean transferring, Optional<SuzuMemory> memory) {
 		static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
 			UUIDUtil.CODEC.fieldOf("entity").forGetter(Entry::entityId),
 			Codec.STRING.fieldOf("dimension").forGetter(Entry::dimension),
@@ -36,7 +37,8 @@ final class ShrineCatJournal extends SavedData {
 			Codec.BOOL.optionalFieldOf("sitting", false).forGetter(Entry::sitting),
 			Codec.BOOL.optionalFieldOf("loafing", false).forGetter(Entry::loafing),
 			Codec.BOOL.optionalFieldOf("retired", false).forGetter(Entry::retired),
-			Codec.BOOL.optionalFieldOf("transferring", false).forGetter(Entry::transferring)
+			Codec.BOOL.optionalFieldOf("transferring", false).forGetter(Entry::transferring),
+			SuzuMemory.CODEC.optionalFieldOf("waiting").forGetter(Entry::memory)
 		).apply(i, Entry::new));
 
 		static Entry snapshot(ShrineCat cat) {
@@ -47,7 +49,8 @@ final class ShrineCatJournal extends SavedData {
 				cat.isOrderedToSit(),
 				cat.isLoafing(),
 				false,
-				false
+				false,
+				Optional.empty()
 			);
 		}
 
@@ -59,7 +62,8 @@ final class ShrineCatJournal extends SavedData {
 				cat.isOrderedToSit(),
 				cat.isLoafing(),
 				false,
-				true
+				true,
+				Optional.empty()
 			);
 		}
 
@@ -71,7 +75,8 @@ final class ShrineCatJournal extends SavedData {
 				cat.isOrderedToSit(),
 				cat.isLoafing(),
 				true,
-				false
+				false,
+				SuzuMemory.retire(cat)
 			);
 		}
 	}
@@ -120,6 +125,7 @@ final class ShrineCatJournal extends SavedData {
 	}
 
 	static void init() {
+		SuzuDay.init();
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> LIVE.clear());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LIVE.clear());
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -166,8 +172,45 @@ final class ShrineCatJournal extends SavedData {
 		return ShrineCatIdentityRules.canTameVariant(entry == null ? null : entry.entityId(), entry != null && entry.retired());
 	}
 
+	static boolean matches(ShrineCat cat, UUID owner, ShrineCatRules.Variant variant) {
+		return cat.isAlive() && !cat.isRemoved() && cat.isTame() && owner.equals(ownerUuid(cat))
+			&& cat.getRole() == ShrineCatRules.ROLE_TAMED && cat.variant() == variant;
+	}
+
+	static boolean mayChange(ShrineCat cat, @Nullable UUID into) {
+		if (into == null || into.equals(ownerUuid(cat)) || cat.getRole() != ShrineCatRules.ROLE_TAMED
+			|| !(cat.level() instanceof ServerLevel level) || level.getEntity(cat.getUUID()) != cat) return true;
+		Entry existing = of(level.getServer()).get(into, cat.variant());
+		return existing == null || existing.retired() || existing.entityId().equals(cat.getUUID());
+	}
+
+	static void changed(ShrineCat cat, @Nullable UUID from) {
+		UUID into = ownerUuid(cat);
+		if (java.util.Objects.equals(from, into) || cat.getRole() != ShrineCatRules.ROLE_TAMED
+			|| !(cat.level() instanceof ServerLevel level) || level.getEntity(cat.getUUID()) != cat) return;
+		SuzuDay.clear(cat);
+		if (from != null) release(level.getServer(), from, cat.variant(), cat);
+		if (into != null) registerTamed(level.getServer(), into, cat);
+	}
+
+	// Handing over a living cat is not a death. Remove the old keeper's
+	// call permission without leaving a retired body they can summon.
+	static void release(MinecraftServer server, UUID owner, ShrineCatRules.Variant variant, ShrineCat cat) {
+		removeLiveIfSame(owner, variant, cat);
+		var journal = of(server);
+		Entry entry = journal.get(owner, variant);
+		if (entry == null || entry.retired() || !entry.entityId().equals(cat.getUUID())) return;
+		var family = journal.entries.get(owner);
+		family.remove(variant);
+		if (family.isEmpty()) journal.entries.remove(owner);
+		journal.setDirty();
+	}
+
 	static void registerTamed(MinecraftServer server, UUID owner, ShrineCat cat) {
 		ShrineCatRules.Variant variant = cat.variant();
+		if (!matches(cat, owner, variant)) return;
+		var existing = of(server).get(owner, variant);
+		if (existing != null && !existing.retired() && !existing.entityId().equals(cat.getUUID())) return;
 		LIVE.computeIfAbsent(owner, k -> new EnumMap<>(ShrineCatRules.Variant.class)).put(variant, cat);
 		of(server).put(owner, variant, Entry.snapshot(cat));
 	}
@@ -179,7 +222,7 @@ final class ShrineCatJournal extends SavedData {
 	}
 
 	static void snapshotLive(MinecraftServer server, UUID owner, ShrineCat cat) {
-		if (!cat.isTame() || cat.isRemoved()) return;
+		if (!matches(cat, owner, cat.variant())) return;
 		ShrineCatJournal journal = of(server);
 		Entry entry = journal.get(owner, cat.variant());
 		if (entry == null || entry.entityId().equals(cat.getUUID())) {
@@ -191,8 +234,11 @@ final class ShrineCatJournal extends SavedData {
 		EnumMap<ShrineCatRules.Variant, ShrineCat> byVar = LIVE.get(owner);
 		if (byVar == null) return;
 		ShrineCat live = byVar.get(variant);
-		if (live != null && (!live.isAlive() || live.isRemoved())) {
+		if (live == null) return;
+		if (!live.isAlive() || live.isRemoved()) {
 			byVar.remove(variant);
+		} else if (!matches(live, owner, variant) && live.level() instanceof ServerLevel level) {
+			release(level.getServer(), owner, variant, live);
 		}
 	}
 
@@ -207,7 +253,7 @@ final class ShrineCatJournal extends SavedData {
 	}
 
 	private static void onEntityLoad(ShrineCat cat, ServerLevel level) {
-		if (!cat.isTame()) return;
+		if (!cat.isTame() || !cat.isAlive() || cat.isRemoved()) return;
 		UUID owner = ownerUuid(cat);
 		if (owner == null) return;
 

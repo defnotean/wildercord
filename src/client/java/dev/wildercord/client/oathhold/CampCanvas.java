@@ -94,6 +94,7 @@ public final class CampCanvas {
         var state=context.levelState().cameraRenderState;
         var eye=state.pos;
         for(var host:level.players()){
+            SaucerPaint.submit(context,host);
             var a=QuiltFire.at(host);
             if(a==null || a.hearth().dimension()!=level.dimension())continue;
             var at=a.hearth().pos();

@@ -104,6 +104,7 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 
 	public LanternBearer(EntityType<? extends LanternBearer> type,Level level){super(type,level);xpReward=LanternBearerRules.TIER.xp;setPersistenceRequired();}
 	public static AttributeSupplier.Builder createAttributes(){
+		WildSound.LANTERN.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH,LanternBearerRules.HEALTH).add(Attributes.ARMOR,LanternBearerRules.ARMOUR).add(Attributes.ARMOR_TOUGHNESS,LanternBearerRules.TIER.toughness)
 			.add(Attributes.MOVEMENT_SPEED,LanternBearerRules.SPEED).add(Attributes.ATTACK_DAMAGE,LanternBearerRules.TIER.melee).add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,1)
 			.add(Attributes.STEP_HEIGHT,1.1);
@@ -413,12 +414,7 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 		if(form!=null && target!=null){
 			face(aim);still();pose(move,form.duration(),form.contact(0));
 			dance=new EncounterExchange(form,level,this,target,spot(),29,0x69FDE8,ahead(aim));
-			switch(move){
-				case LanternBearerRules.REAP->sound(level,blade(),SoundEvents.GRAVEL_BREAK,1.2F,.6F);
-				case LanternBearerRules.FLARE->Feels.sound(level,l,"aura_lantern_bearer_wisp",1.2F,.6F);
-				case LanternBearerRules.BACKSWEEP->Feels.sound(level,h,"aura_lantern_bearer_fade",1F,1.1F);
-				default->sound(level,h,SoundEvents.WARDEN_SONIC_CHARGE,1.2F,1.5F);
-			}
+			WildSound.LANTERN.open(level,this,move);
 			return;
 		}
 		switch(move){
@@ -449,6 +445,7 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 		still();face(aim);
 		int move=move();
 		var blow=dance.advance(level,this,target,since());
+		WildSound.LANTERN.play(level,this,move,dance,blow,since());
 		if(blow!=null){
 			double base=switch(move){
 				case LanternBearerRules.REAP->LanternBearerRules.REAP_DAMAGE;
@@ -457,12 +454,14 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 				default->LanternBearerRules.BREATH_DAMAGE;
 			};
 			boolean burn=blow.beat().omen()==Omen.LANTERN;
-			if(burn)sound(level,lamp(),SoundEvents.FIRECHARGE_USE,1.46F,.68F+blow.index()*.2F);
-			else if(blow.beat().omen()==Omen.GRAVE)sound(level,blade(),SoundEvents.ROOTED_DIRT_BREAK,1.54F,.73F);
-			else Feels.sound(level,lamp(),"aura_lantern_bearer_reap",1.23F,.68F+blow.index()*.17F);
+			boolean heard=false;
 			for(var p:prey(level)){
 				if(!blow.hits(p) || !hasLineOfSight(p))continue;
 				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				if(!heard){
+					WildSound.LANTERN.received(level,this,move,p,blow);
+					heard=true;
+				}
 				blow.impact(this,p);
 				if(burn)p.igniteForSeconds(move==LanternBearerRules.FLARE?LanternBearerRules.FLARE_BURN:2);
 			}

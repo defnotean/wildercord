@@ -187,6 +187,8 @@ public final class ButtercupTest extends BuildingGallery {
         });
         client.waitTicks(11);
         view("bonnet",11.263,1.921,19.377,11,2.026,17);
+        view("stitch",10.57,2.237,19.312,11,2.059,17);
+        view("fold",10.16,2.301,19.16,11,2.081,17);
         view("apron",12.007,2.047,19.293,11,2.028,17);
         view("braid",10.86,2.119,19.484,11,2.035,17);
         view("seams",11.342,2.169,18.678,11,2.184,17);
@@ -263,6 +265,8 @@ public final class ButtercupTest extends BuildingGallery {
         client.waitTicks(22); // The nine happy-villager particles have dispersed.
         view("watching",8.449,1.713,15.014,7,1.521,16.841);
         view("flower",8.712,1.569,15.381,7,1.52,16.969);
+        view("listening",8.518,1.661,15.248,7.123,1.577,16.9);
+        view("thistle",8.868,1.492,15.733,7.156,1.532,16.944);
         view("eyes",7.581,1.671,15.242,7,1.541,16.791);
         server(this::approach);
         client.waitTicks(10);

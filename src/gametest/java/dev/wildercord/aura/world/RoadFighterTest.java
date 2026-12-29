@@ -1,5 +1,8 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.aura.AuraAttachments;
+import dev.wildercord.aura.AuraGuard;
+import dev.wildercord.aura.AuraRules;
 import dev.wildercord.aura.BreathingMethods;
 import dev.wildercord.monster.MageHunter;
 import dev.wildercord.monster.MonsterContent;
@@ -8,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -15,12 +19,15 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /** Screen test of all travelling coats followed by live AI-driven attacks.
@@ -68,6 +75,7 @@ public final class RoadFighterTest extends BuildingGallery {
             boolean high=pose.incline()>36;
             view("coat_"+MastersRules.schoolId(id),.34,high?2.36:1.63,high?3.97:2.26,0,high?2.12:1.36,-2);
             if(i==0){
+                view("grip_teacher",-1.91,1.24,-.16,-.46,1.02,-1.75);
                 server(()->((Duelist)fighter).holdPose(0));
                 view("travelling",3.21,1.71,.12,0,1.1,-2);
                 server(()->((Duelist)fighter).holdPose(AuraFighter.SIT));
@@ -101,6 +109,61 @@ public final class RoadFighterTest extends BuildingGallery {
         hp=dummy.getHealth();
     }
 
+    /** A same-tick movement callback can invalidate the planned contact.
+     * Use real entities and block shapes. No damage callback is injected. */
+    private void gate(){
+        server(()->{
+            enemy(false);
+            try{
+                var move=new RoadForm(road.figure(),RoadForm.Cut.HEW,3,false,0);
+                for(int t=1;t<=move.finish;t++){
+                    var prev=move.sample(t-1);
+                    var now=move.sample(t);
+                    var step=new Vec3((now.x(true)-prev.x(true))/16,0,(now.z(true)-prev.z(true))/16)
+                        .yRot(270*FighterRig.RAD);
+                    if(!move.dangerous(t)){
+                        fighter.move(MoverType.SELF,step);
+                        continue;
+                    }
+                    var blade=move.stride(t,-90,step);
+                    var clear=new WeaponPath.Landing(fighter,dummy,blade,step);
+                    if(!clear.stopped()){
+                        fighter.move(MoverType.SELF,step);
+                        continue;
+                    }
+                    var early=new WeaponPath.Landing(fighter,dummy,blade,step);
+                    var wrong=new WeaponPath.Landing(fighter,dummy,blade,step);
+                    var wall=new WeaponPath.Landing(fighter,dummy,blade,step);
+                    check(clear.step.lengthSqr()>1.e-6 && clear.step.length()<step.length(),"no fractional step");
+                    check(early.admit(fighter,dummy)==null && WeaponPath.contact(fighter,dummy)==null,"premature hit");
+                    fighter.move(MoverType.SELF,clear.step);
+                    check(wrong.admit(fighter,player())==null && wrong.admit(fighter,dummy)==null,
+                        "replacement used somebody else's point");
+                    var cell=BlockPos.containing(fighter.position().lerp(dummy.position(),.5));
+                    for(int i=0;i<4;i++)check(level.isEmptyBlock(cell.above(i)),"wall fixture "+cell);
+                    try{
+                        for(int i=0;i<4;i++)level.setBlockAndUpdate(cell.above(i),Blocks.STONE.defaultBlockState());
+                        check(wall.admit(fighter,dummy)==null && WeaponPath.contact(fighter,dummy)==null,
+                            "an intervening wall admitted a counter");
+                    }finally{
+                        for(int i=0;i<4;i++)level.setBlockAndUpdate(cell.above(i),Blocks.AIR.defaultBlockState());
+                    }
+                    check(wall.admit(fighter,dummy)==null && early.admit(fighter,dummy)==null,"retried a rejected contact");
+                    var hit=clear.admit(fighter,dummy);
+                    check(hit!=null && clear.admit(fighter,dummy)==null && WeaponPath.contact(fighter,dummy)==hit,
+                        "admission was not single use");
+                    check(hp==dummy.getHealth(),"preview dealt damage");
+                    System.out.println("ROAD GATE step "+clear.step+" of "+step+" t "+hit.t());
+                    return;
+                }
+                throw new AssertionError("no physical HEW candidate");
+            }finally{
+                fighter.discard();
+                dummy.discard();
+            }
+        });
+    }
+
     private void arrest(String name,int tick,LivingEntity target){
         var hit=WeaponPath.contact(fighter,target);
         check(hit!=null && mark==0,"no first contact "+name);
@@ -109,6 +172,10 @@ public final class RoadFighterTest extends BuildingGallery {
         check(mark!=0 && motion!=null,"no recovery "+name);
         double at=tick-1+hit.t();
         check(motion.time()<=at && at-motion.time()<1./128,"wrong clock "+at+" "+motion.time());
+        var frame=LessonGuard.frame(road.current(),motion.time(),road.yaw());
+        double drift=fighter.position().add(frame.m30(),frame.m31(),frame.m32()).distanceTo(hit.socket());
+        check(drift<.045,"checked grip overshot the contact "+name+" "+drift);
+        System.out.println("ROAD LANDING "+name+" socket drift "+drift);
         if(target instanceof IronGolem)
             check(RoadRecovery.kind(mark)==RoadRecovery.Stop.PLATE,"iron should resist the edge");
         System.out.println("ROAD ARREST "+name+" "+motion.time()+" "+RoadRecovery.kind(mark)+" at "+hit.point());
@@ -127,7 +194,10 @@ public final class RoadFighterTest extends BuildingGallery {
 
     private void recordEnemy(String name,boolean hook,boolean dodge){
         server(()->enemy(hook));
-        if(!dodge)view(name,1.99,1.52,1.04,-1.3,1.27,-1.92);
+        if(!dodge){
+            view(name,1.99,1.52,1.04,-1.3,1.27,-1.92);
+            view("grip_"+name,.09,1.21,-.29,-1.21,.98,-1.64);
+        }
         view(name+"_ready",-1.19,1.92,4.55,0,1.67,-1.93);
         freeze(true);
         try{
@@ -167,7 +237,39 @@ public final class RoadFighterTest extends BuildingGallery {
                     if(!dodge)pulledClear(name,t);
                     if(t==form.length && dodge)check(!road.struck(),"dodge reached by steel");
                 });
-                if(!dodge)photo(name,tick,t);
+                if(!dodge){
+                    photo(name,tick,t);
+                    if(!hook && world.getServer().computeOnServer(s->t==road.current().launch-1))
+                        grip(fighter.getId(),t);
+                }else if(!hook && world.getServer().computeOnServer(s->Math.abs(t-road.current().contact)<=1)){
+                    // A real sidestep gives the arm room to carry the
+                    // whole release without an early impact hiding it.
+                    photo("balance",tick,t);
+                    int id=fighter.getId();
+                    client.runOnClient(mc->{
+                        var actor=(FallenKnight)mc.level.getEntity(id);
+                        var move=actor.crossing().current();
+                        check(move!=null && move.dangerous(t) && actor.crossing().reaction()==0,"premature arrest");
+                        var last=RoadGrip.fit(move.frame(t-1,true),move,t-1,null);
+                        for(float age=t-.875F;age<=t;age+=.125F){
+                            var now=RoadGrip.fit(move.frame(age,true),move,age,null);
+                            for(String joint:List.of("arm_left","fore_left"))
+                                check(Math.abs(now.get(joint).dot(last.get(joint)))>.94F,
+                                    "free arm flipped during "+move.cut+" "+joint+" "+age);
+                            last=now;
+                        }
+                        System.out.println("ROAD BALANCE "+move.cut+" tick "+t+" actor "+id);
+                    });
+                }else if(hook && world.getServer().computeOnServer(s->{
+                    var move=road.current();
+                    int exit=t-move.finish;
+                    int length=move.length-move.finish;
+                    if(exit<0)return false;
+                    check(!road.struck() && road.reaction()==0,"miss switched to a hit reaction");
+                    return exit==0 || exit==length/3 || exit==length*2/3 || exit==length;
+                })){
+                    photo("axe_return",tick,t);
+                }
                 if(world.getServer().computeOnServer(s->t==road.current().length))break;
             }
             check(dodge?mark==0:freed,"wrong withdrawal "+name);
@@ -179,6 +281,21 @@ public final class RoadFighterTest extends BuildingGallery {
             });
         }finally{freeze(false);}
         client.waitTicks(4);
+    }
+
+    private void grip(int id,int age){
+        client.runOnClient(mc->{
+            var actor=(FallenKnight)mc.level.getEntity(id);
+            var arm=actor.crossing();
+            var form=arm.current();
+            check(form!=null && form.launch==age+1 && arm.reaction()==0,"missed the raised hilt");
+            for(float frame=age-1;frame<=age;frame+=.25F){
+                var raw=form.frame(frame,true);
+                var pose=new FighterRig.Pose(raw.lift(),RoadGrip.fit(raw,form,frame,null),raw.weapon());
+                check(LowBrace.secure(pose),"rear hand left the grip at "+frame);
+            }
+            System.out.println("ROAD PALMS "+form.actor.rig()+" "+form.cut+" both hands at "+age);
+        });
     }
 
     private enum Defence {
@@ -478,6 +595,66 @@ public final class RoadFighterTest extends BuildingGallery {
         server(()->check(!DuelistDuels.inDuel(player()) && player().isAlive(),"duel failed to resolve"));
     }
 
+    /** The local player supplies the crouch. Start the actual technique
+     * one beat into the knight's release and let the game resolve damage. */
+    private void playerGuard(){
+        server(()->{
+            fighter.discard();
+            var p=player();
+            p.setHealth(p.getMaxHealth());
+            p.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.DIAMOND_SWORD));
+            p.setAttached(AuraAttachments.AURA,new AuraAttachments.Data("gale",AuraRules.SOVEREIGN,
+                AuraRules.threshold(AuraRules.SOVEREIGN),100,0));
+            var point=pos(1.24,0,-1.92);
+            p.teleportTo(level,point.x,point.y,point.z,Set.<Relative>of(),90,5,false);
+            arm(false);
+        });
+        client.waitTicks(8);
+        client.getInput().holdKey(o->o.keyShift);
+        try{
+            world.getServer().waitFor(s->player().isShiftKeyDown(),26);
+            freeze(true);
+            server(()->{
+                fighter.setNoAi(false);
+                fighter.setTarget(player());
+                ((FallenKnight)fighter).nextSlashAt=Long.MAX_VALUE;
+                check(road.open(player()),"no opening for player parry");
+                mark=0;
+                hp=player().getHealth();
+            });
+            for(int i=0;i<36;i++){
+                long tick=next();
+                int age=world.getServer().computeOnServer(s->{
+                    var p=player();
+                    check(road.busy(),"lost knight before player parry");
+                    int t=(int)(tick-road.start());
+                    if(t==road.current().launch+1)
+                        check(AuraGuard.raise(p) && AuraGuard.perfectNow(p),"player guard did not rise");
+                    mark=road.reaction();
+                    if(mark!=0){
+                        var caught=AuraGuard.caught(p);
+                        var touch=WeaponPath.contact(fighter,p);
+                        check(touch!=null && caught!=null && caught.attacker()==fighter && caught.at()==tick,
+                            "wrong impact behind player guard");
+                        check(road.struck() && RoadRecovery.kind(mark)==RoadRecovery.Stop.BLOCK &&
+                            p.getHealth()==hp && !AuraGuard.perfectNow(p),"parry cost health or remained available");
+                        System.out.println("ROAD PARRY PLAYER "+road.current().cut+" "+touch.point()+" at "+tick);
+                    }
+                    return t;
+                });
+                if(mark!=0){
+                    photo("player_parry",tick,age);
+                    return;
+                }
+            }
+            throw new AssertionError("no player parry");
+        }finally{
+            client.getInput().releaseKey(o->o.keyShift);
+            server(()->fighter.discard());
+            freeze(false);
+        }
+    }
+
     private void freeze(boolean frozen){
         server(()->level.getServer().tickRateManager().setFrozen(frozen));
         client.waitTicks(4);
@@ -552,11 +729,13 @@ public final class RoadFighterTest extends BuildingGallery {
     @Override protected void record(){
         square("road",17);
         gallery();
+        gate();
         recordEnemy("crown",false,false);
         recordEnemy("sidestep",false,true);
         recordEnemy("hook",true,false);
         recordEnemy("escape",true,true);
         for(var test:Defence.values())faceGuard(test);
         live();
+        playerGuard();
     }
 }

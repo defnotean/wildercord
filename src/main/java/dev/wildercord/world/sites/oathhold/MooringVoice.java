@@ -41,7 +41,8 @@ public record MooringVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var f=actor.boatwatch();
         return Component.literal("Bell of "+BELLS[f.bend()]+"   ·   "+f.job().title);
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public long context(){return FlyInvite.context(actor);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){FlyInvite.listen(actor,p,first,done);}
     @Override public Page page(int n,VisitorBook b){return tell(actor.boatwatch(),n,b.find(key()),false);}
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
         var f=actor.boatwatch();
@@ -72,7 +73,7 @@ public record MooringVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(n==6)return next("Look for the low pearl at the outside corner. Touch it bare-handed. Follow the fish and touch each lit flag. You can take your time.",3);
         if(n==4)return new Page(tell(f,n,b.find(key()),visited).words(),3,
             ask("Let me help.",6),ask("Back",0));
-        return tell(f,n,b.find(key()),visited);
+        return FlyInvite.offer(actor,p,n,tell(f,n,b.find(key()),visited));
     }
     static Page tell(RiverHand f,int n,int previous,boolean visited){
         int k=f.bend();

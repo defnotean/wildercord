@@ -10,7 +10,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -53,6 +55,49 @@ public final class MasterRecallTest implements FabricClientGameTest {
     private Guest guest;
     private int visit;
     private MasterRematch.Ledger saved;
+    private MasterLesson.Book journal;
+
+    /** Listen on the actual client. Do not retain any world, player or component. */
+    private static final class Messages {
+        private static volatile String received;
+        static {
+            ClientReceiveMessageEvents.GAME.register((line,overlay)->{
+                if(!overlay && line.getContents() instanceof TranslatableContents title
+                        && title.getKey().startsWith("message.wildercord.master.lesson."))
+                    received=line.getString();
+            });
+        }
+        static void reset(){received=null;}
+    }
+
+    private void checkReview(String label){
+        var note=journal.find(EMBER,Long.MAX_VALUE).orElseThrow();
+        var form=SchoolForms.byId(note.form());
+        client.waitFor(mc->Messages.received!=null,30);
+        client.runOnClient(mc->{
+            var lesson=Messages.received;
+            require(!lesson.contains("wildercord."),"untranslated review "+lesson);
+            for(var key:List.of(note.line(),form.combo().translationKey(),form.hintKey()))
+                require(lesson.contains(Component.translatable(key).getString()),label+" missed "+key+" in "+lesson);
+            System.out.println("MASTER_LESSON "+label+" "+note+" "+lesson.replace('\n',' '));
+        });
+        photo("review_"+label);
+    }
+
+    private void ask(){
+        var before=MasterLesson.book(pupil);
+        var weapon=pupil.getMainHandItem();
+        pupil.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+        pupil.setShiftKeyDown(true);
+        try{
+            teacher.mobInteract(pupil,InteractionHand.MAIN_HAND);
+            require(teacher.challengers().isEmpty() && !teacher.started(),"question joined the trial");
+            require(before.equals(MasterLesson.book(pupil)),"question fabricated a lesson");
+        }finally{
+            pupil.setShiftKeyDown(false);
+            pupil.setItemSlot(EquipmentSlot.MAINHAND,weapon);
+        }
+    }
 
     private static final class Guest extends FakePlayer {
         Guest(ServerLevel level){
@@ -101,6 +146,8 @@ public final class MasterRecallTest implements FabricClientGameTest {
 
     private void start(int school,boolean raised,boolean shared){
         var server=world.getServer();
+        boolean review=visit==1 && school==EMBER && journal!=null;
+        Messages.reset();
         server.runOnServer(s->{
             equip(pupil);
             // The crosshair is clear of the Master during the invitation.
@@ -113,8 +160,12 @@ public final class MasterRecallTest implements FabricClientGameTest {
             else teacher.setDiscipline(school);
             teacher.snapTo(base.x,base.y,base.z,0,0);
             require(level.addFreshEntity(teacher),"Master spawn");
+            if(visit==1)ask(); // A question before any invitation.
             teacher.mobInteract(pupil,InteractionHand.MAIN_HAND);
+            require(teacher.challengers().isEmpty(),"first greeting enrolled a challenger");
+            if(review)ask(); // A pending invitation must survive the question.
             teacher.mobInteract(pupil,InteractionHand.MAIN_HAND);
+            require(teacher.challengers().equals(Set.of(pupil.getUUID())),"two ordinary greetings must still admit");
             if(shared){
                 guest=new Guest(level);
                 require(pupil.getUUID().compareTo(guest.getUUID())<0,"shared order");
@@ -124,12 +175,14 @@ public final class MasterRecallTest implements FabricClientGameTest {
                 pupil.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(guest)));
                 level.addNewPlayer(guest);
                 require(MasterRematch.ledger(guest).notes().isEmpty(),"other pupil already known");
+                require(MasterLesson.book(guest).notes().isEmpty(),"other pupil inherited a personal review");
                 require(SwordMaster.join(guest)==1,"mixed trial admission");
                 guest.startUsingItem(InteractionHand.OFF_HAND);
             }
         });
         client.waitTicks(5);
         client.waitFor(mc->mc.player.getOffhandItem().is(Items.SHIELD) && mc.gui.screen()==null,40);
+        if(review)checkReview("asked");
         if(raised){
             client.getInput().holdKey(o->o.keyUse);
             server.waitFor(s->pupil.isBlocking(),23);
@@ -199,6 +252,15 @@ public final class MasterRecallTest implements FabricClientGameTest {
             server.waitFor(s->MasterRematch.ledger(pupil).find(EMBER,level.getGameTime()).isPresent(),345);
             server.runOnServer(s->{
                 saved=MasterRematch.ledger(pupil);
+                journal=MasterLesson.book(pupil);
+                var note=journal.find(EMBER,level.getGameTime()).orElseThrow();
+                var result=teacher.trialNotes(pupil);
+                require(note.outcome()==MasterLesson.Outcome.BLOCK && result.blocks()>0 ||
+                    note.outcome()==MasterLesson.Outcome.WOUND && result.wounds()>0 ||
+                    note.outcome()==MasterLesson.Outcome.CLEAR && result.beats()>result.contacts(),
+                    "review had no evidence "+note+" "+result);
+                require(journal.notes().size()==1,"learned another school");
+                System.out.println("MASTER_LESSON first "+note+" "+result);
                 var entry=saved.find(EMBER,level.getGameTime()).orElseThrow();
                 require(entry.habit()==BRACE && entry.meetings()==1,"wrong first record "+entry);
                 require(teacher.rememberedExchanges(pupil,false)==0,"learned from this very fight");
@@ -210,7 +272,14 @@ public final class MasterRecallTest implements FabricClientGameTest {
 
     private void repeat(){
         var server=world.getServer();
-        server.runOnServer(s->require(saved.equals(MasterRematch.ledger(pupil)),"record lost on rejoin"));
+        Messages.reset();
+        server.runOnServer(s->{
+            require(saved.equals(MasterRematch.ledger(pupil)),"record lost on rejoin");
+            require(journal.equals(MasterLesson.book(pupil)),"personal review lost on rejoin");
+            s.getCommands().performPrefixedCommand(pupil.createCommandSourceStack(),"master lesson ember");
+        });
+        checkReview("after_rejoin");
+        client.runOnClient(mc->mc.gui.hud.getChat().clearMessages(false));
         try{
             start(EMBER,false,false);
             opener("changed",1200,false);
@@ -235,12 +304,16 @@ public final class MasterRecallTest implements FabricClientGameTest {
         }finally{stop();}
         server.runOnServer(s->{
             var old=pupil;
+            var before=MasterLesson.book(old);
+            require(before.find(EMBER,level.getGameTime()).isPresent(),"missing pre-death note");
             old.kill(old.level());
             old.connection.handleClientCommand(new ServerboundClientCommandPacket(
                 ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
             pupil=s.getPlayerList().getPlayers().getFirst();
             level=pupil.level();
             require(pupil!=old && saved.equals(MasterRematch.ledger(pupil)),"lost lesson on death");
+            require(before.equals(MasterLesson.book(pupil)),"lost personal review on death");
+            System.out.println("MASTER_LESSON respawn "+before.notes());
         });
         client.waitTicks(16);
         try{
@@ -251,6 +324,13 @@ public final class MasterRecallTest implements FabricClientGameTest {
                 var notes=teacher.trialNotes(pupil);
                 int expected=notes.wounds()>0?1203:notes.contacts()>0?1202:1200;
                 require(notes.beats()==2 && teacher.technique()==expected,"response "+teacher.technique()+" "+notes);
+                if(notes.wounds()>0 || notes.blocks()==2 || notes.contacts()==0){
+                    var result=notes.wounds()>0?MasterLesson.Outcome.WOUND:
+                        notes.blocks()==2?MasterLesson.Outcome.BLOCK:MasterLesson.Outcome.CLEAR;
+                    var fresh=MasterLesson.book(pupil).find(EMBER,level.getGameTime()).orElseThrow();
+                    require(fresh.outcome()==result && fresh.form()==1201,"review disagreed with contact "+notes+" "+fresh);
+                    System.out.println("MASTER_LESSON returned "+fresh+" "+notes);
+                }
                 require(teacher.rememberedExchanges(pupil,false)==1,"charged opening twice");
                 System.out.println("RECALL reply="+expected+" preceding="+notes+" survivor="+pupil.getHealth());
             });

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -50,12 +51,30 @@ public final class TravellerView {
             rebound>=-1 && rebound<6?ai.reception():null));
     }
 
+    // Client extraction only. Several views of one check share its solved
+    // contact and footprints. No value holds the actor or their world.
+    private record Lesson(int code,long start,long hands,RoadForm form,RoadRecovery stop){}
+    private static final WeakHashMap<SectMember,Lesson> LESSONS=new WeakHashMap<>();
     public static void captureLesson(SectMember m,LivingEntityRenderState v,float partial){
-        if(m.matchStart()==0 || !SectCompany.lesson(m.matchCode()))return;
-        var form=SectCompany.move(m,m.matchCode());
-        float t=m.level().getGameTime()-m.matchStart()-1+partial;
+        long start=m.matchStart();
+        int code=m.matchCode();
+        if(start==0 || !SectCompany.lesson(code)){
+            if(!LESSONS.isEmpty())LESSONS.remove(m);
+            return;
+        }
+        long hands=m.lessonHands();
+        var pass=LESSONS.get(m);
+        if(pass==null || pass.code!=code || pass.start!=start || pass.hands!=hands ||
+                pass.form.actor.school()!=m.school() || pass.form.actor.seat()!=m.seat()){
+            var form=SectCompany.move(m,code);
+            var stop=hands==0?LessonTouch.recovery(form,code):LessonGuard.recovery(form,LessonGuard.check(hands));
+            pass=new Lesson(code,start,hands,form,stop);
+            LESSONS.put(m,pass);
+        }
+        var form=pass.form;
+        float t=m.level().getGameTime()-start-1+partial;
         if(t>form.length+3)return;
-        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true,m.lessonHands(),null,null));
+        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true,hands,pass.stop,null));
     }
 
     public static boolean present(LivingEntityRenderState v){return v.getData(FRAME)!=null;}
@@ -63,7 +82,6 @@ public final class TravellerView {
     private static float ease(float value){float u=Math.clamp(value,0,1);return u*u*(3-2*u);}
     private static FighterRig.Pose body(Frame f,LivingEntityRenderState v){
         var who=f.who;
-        if(f.guard!=0)return LessonGuard.recover(f.form,f.time,LessonGuard.check(f.guard));
         if(f.stop!=null)return f.stop.frame(f.time);
         if(f.form!=null)return f.form.frame(f.time,true);
         float age=v.ageInTicks;
@@ -149,7 +167,7 @@ public final class TravellerView {
                     float check=LessonGuard.check(f.guard);
                     if(f.form!=null && (check<0 || f.time<check) && (f.stop==null || f.time<f.stop.time()))
                         arc(f,steel,pose.weapon(),stack,collector);
-                    if(check>=0 && f.time>=check && f.time<check+2.4F){
+                    if(check>=0 && f.time>=check && f.time<check+LessonGuard.HOLD){
                         var edge=LessonGuard.point(steel.mesh(),LessonGuard.vertex(f.guard));
                         if(edge!=null)MasterFlourish.cross(stack,collector,pose.weapon().transformPosition(edge),
                             f.time-check,f.who.school(),.64F,2);
@@ -161,8 +179,9 @@ public final class TravellerView {
             }
             stack.translate(0,pose.lift(),0);
             var kit=f.drawn?"":"kit_case";
+            var joints=f.drawn?RoadGrip.fit(pose,f.form,f.time,f.stop):pose.joints();
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(texture),
-                (root,buffer)->rig.articulated(pose.joints(),kit,0,root,buffer,light,overlay,-1));
+                (root,buffer)->rig.articulated(joints,kit,0,root,buffer,light,overlay,-1));
         }finally{stack.popPose();}
     }
 

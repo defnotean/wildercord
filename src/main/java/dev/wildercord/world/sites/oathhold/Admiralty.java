@@ -172,7 +172,10 @@ final class Admiralty {
             }
             int a=s*9;
             p.along(a,2,-6,-1,SPRUCE_PLANKS);
+            p.put(a,2,-5,CARTOGRAPHY_TABLE);
             p.put(a,3,-6,LANTERN);
+            for(int j=-6;j<=-4;j++)p.stair(7*s,2,j,DARK_OAK_STAIRS,s>0?WEST:EAST);
+            for(int j=8;j<=9;j++)p.stair(5*s,2,j,DARK_OAK_STAIRS,s>0?EAST:WEST);
             p.put(a,3,-4,HEAVY_WEIGHTED_PRESSURE_PLATE);
             p.put(a,3,-1,POTTED_FERN);
             for(int j=-2;j<=2;j++){
@@ -182,24 +185,42 @@ final class Admiralty {
             p.box(4*s-1,14,-9,4*s+1,15,-9,BOOKSHELF);
             p.put(4*s,16,-9,LANTERN);
             p.box(9*s-1,14,-10,9*s+1,17,-10,BOOKSHELF);
+            // Reading room, sea-facing pilot's desks and short pairs
+            // under the landings. Keep the full perimeter of the map.
             p.across(4*s-2,14,9,4*s+2,SPRUCE_PLANKS);
-            p.put(4*s,15,9,CARTOGRAPHY_TABLE);
+            p.put(s,14,9,SPRUCE_PLANKS);
+            p.put(2*s,14,9,CARTOGRAPHY_TABLE);
             p.put(4*s+1,15,9,LANTERN);
-            p.stair(4*s,14,7,SPRUCE_STAIRS,NORTH);
+            p.put(2*s,14,-9,CARTOGRAPHY_TABLE);
+            for(int j=1;j<=2;j++){
+                p.stair(j*s,14,7,SPRUCE_STAIRS,NORTH);
+                p.stair((j+1)*s,14,-7,SPRUCE_STAIRS,SOUTH);
+                p.stair(7*s,14,j+1,SPRUCE_STAIRS,s>0?WEST:EAST);
+                p.put(9*s,14,j+1,j==1?CARTOGRAPHY_TABLE:SPRUCE_PLANKS);
+            }
+            p.put(9*s,15,3,LANTERN);
             p.box(15*s-1,25,-9,15*s+1,25,8,BOOKSHELF);
             for(int t:new int[]{-8,-6,6,8}){
                 p.post(15*s,26,t,27,BOOKSHELF);
                 p.put(15*s,28,t,LANTERN);
             }
             p.along(s*3,25,-6,6,DARK_OAK_PLANKS);
+            // Each of the six officers has a place for a witness.
+            // The clear footway at x=4 runs the length of the table.
+            for(int j:SIDES)p.post(5*s,25,2*j,28,STRIPPED_DARK_OAK_LOG);
+            p.along(5*s,28,-4,4,STRIPPED_DARK_OAK_LOG);
             for(int k=-1;k<=1;k++){
-                int z=4*k;
+                int z=4*k,clerk=z+(k<0?1:-1);
                 p.put(s*3,26,z,HEAVY_WEIGHTED_PRESSURE_PLATE);
-                p.stair(4*s,25,z,DARK_OAK_STAIRS,s<0?WEST:EAST);
-                p.post(5*s,25,z,27,STRIPPED_DARK_OAK_LOG);
+                p.stair(5*s,25,z,DARK_OAK_STAIRS,s<0?WEST:EAST);
+                p.stair(5*s,25,clerk,DARK_OAK_STAIRS,s<0?WEST:EAST);
                 p.put(5*s,28,z,GOLD);
-                for(int i:SIDES)p.put(4*s,25,z+i,RAIL);
                 p.put(3*s,26,z+2,LANTERN);
+            }
+            for(var b:PilotChart.FLEET)if(s*b.south<0){
+                int z=b.east<0?-3:b.east==1?-1:3;
+                p.put(3*s,26,z,b.felt);
+                p.put(5*s,29,z,b.original);
             }
             for(int j:new int[]{-6,6}){
                 if(s>0)p.across(-14,32,j,14,STRIPPED_SPRUCE_LOG);
@@ -221,21 +242,18 @@ final class Admiralty {
     // Relief of the harbor seen from above. Six hulls inside
     // the quays, two lamps, raised stone banks and one red line.
     private static void chart(Stonework p){
-        p.box(-5,14,-5,5,14,5,DARK_OAK_PLANKS);
-        p.frame(-5,15,-5,5,5,GOLD);
+        // A standing visitor's eye is at 15.62. Sink the light box
+        // into the deck so the far markers can be seen from the floor.
+        p.frame(-5,14,-5,5,5,GOLD);
         for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++){
             var b=(Math.abs(i)==4 || j==-4)?BOND:i==0 && j<3?BRASS:WATERGLASS;
-            p.put(i,14,j,b==WATERGLASS?SEA_LANTERN:LOW);
-            p.put(i,15,j,b);
+            p.put(i,13,j,b==WATERGLASS?SEA_LANTERN:LOW);
+            p.put(i,14,j,b);
         }
-        for(int s:SIDES){
-            p.put(2*s,16,-2,s>0?WOOL.red():BLUE);
-            p.put(2*s,16,1,s>0?WHITE:WOOL.green());
-            p.put(3*s,16,3,s>0?WOOL.purple():WOOL.orange());
-        }
-        p.put(1,16,3,LIT);
-        p.put(4,16,4,SEA_LANTERN);
-        p.across(-4,16,-4,4,REDSTONE_BLOCK);
+        for(var b:PilotChart.FLEET)p.put(-b.south,15,b.east,b.felt);
+        p.put(1,14,3,LIT);
+        p.put(4,14,4,SEA_LANTERN);
+        p.across(-4,14,-4,4,REDSTONE_BLOCK);
     }
 
     private static void stairs(Stonework p){

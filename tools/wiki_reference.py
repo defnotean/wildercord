@@ -295,7 +295,7 @@ def methods_page():
 
 # ------------------------------------------------------------------ Sword Master techniques
 
-ANSWER = {"ARC": "Back off or guard", "ARC_LOW": "Jump", "ARC_HIGH": "Crouch", "LANE": "Sidestep", "CIRCLE": "Leave the circle"}
+ANSWER = {"ARC": "Back off or guard", "ARC_LOW": "Jump", "ARC_HIGH": "Crouch", "LANE": "Sidestep", "CIRCLE": "Clear the turning blade"}
 STRIKE_NAME = {"SWEEP": "sweeping cut", "THRUST": "thrust", "RISING": "rising cut", "DROP": "dropping cut", "LOW": "low sweep",
                "PLUNGE": "plunge", "DRIVE": "driving cut", "REPLY": "reply cut", "CLEAVE": "cleave", "WHIRL": "whirl",
                "FALLING": "falling cut", "HIGH": "high sweep", "LUNGE": "lunge", "UPPER": "upward cut", "PALM": "palm strike"}
@@ -533,7 +533,7 @@ def strike_words(s):
     bits.append(STRIKE_NAME.get(s["name"], s["name"].lower().replace("_", " ")))
     text = " ".join(bits)
     if s["step"]:
-        text += f" with a {s['step']:g}-block step in"
+        text += " with a step in"
     return text[0].upper() + text[1:]
 
 
@@ -552,6 +552,7 @@ def techniques_page():
     words = lang()
     techniques, info = read_techniques()
     forms = read_school_forms()
+    steel = _ints(_src("aura/BladeSmithingRules.java"))
     clocks = read_cadences()
     signatures, mb_keys = read_signatures(words)
     mb_sig = dict(re.findall(r'"(\w+)"\s*,\s*MethodsBSignatureRules\.Signature\.(\w+)', _src("aura/world/MethodsBMasters.java")))
@@ -569,7 +570,8 @@ def techniques_page():
                    for s in schools}
     lines = ["# Master techniques", "",
              f"There are {len(schools)} Sword Masters, one for each breathing method. Each one fights with its own set of named "
-             f"techniques. Together they know {len(techniques)} blade combinations and 64 school forms. Each combines one to four strikes. "
+             f"techniques. Together they know {len(techniques)} blade combinations and {sum(map(len, forms.values()))} school forms. "
+             "Each combines one to four strikes. "
              "Each strike has a **wind-up** (the Master's tell) and a **shape**, and the shape tells you how to get out of the way.", "",
              "## The Masters", "",
              "| Master | Breathing method | Signature moves | First clear teaches | Techniques |", "|---|---|---|---|---|"]
@@ -579,38 +581,42 @@ def techniques_page():
         reward = f"[{rewards[s]}]({{{{ '/progression/techniques/' | relative_url }}}})" if s in rewards else "Nothing new"
         lines.append(f"| [{school_name[s]}](#{s.lower()}) | {method_link[s]} | {cell(sig)} | {reward} | {count} |")
     lines += ["",
-              "Your **first clear** of a Master teaches you its technique part, once. Several Masters teach the same part "
-              "(for example Bind), so a later clear of another one may only record the win.", "",
+              "Your **first clear** teaches the technique part if you still need it. Some Masters teach the same part. "
+              f"Each school awards **{steel['FIRST_STEEL']} Master's Steel** on its first clear and "
+              f"**{steel['REPEAT_STEEL']}** on each repeat. Use it to temper your bonded blade at an anvil.", "",
               "## Reading a strike", "",
               "| Shape | What you see | Your answer |", "|---|---|---|",
               "| Broad cut | A wide sweeping cut in front | " + ANSWER["ARC"] + " (step out of reach) |",
               "| Low sweep | The blade sweeps along the ground | " + ANSWER["ARC_LOW"] + " |",
               "| High sweep | The blade cuts at head height | " + ANSWER["ARC_HIGH"] + " |",
-              "| Line | A thrust, lunge, cleave or other straight cut along one narrow lane | " + ANSWER["LANE"] + " out of the lane |",
-              "| Circle | A whirl, or any strike thrown spinning | " + ANSWER["CIRCLE"] + " (step out of the radius) |", "",
+              "| Straight cut | The point or edge drives forward from a planted foot | " + ANSWER["LANE"] + " past the point |",
+              "| Turn | The blade wraps around the fighter as the shoulders turn | " + ANSWER["CIRCLE"] + " |", "",
+              "Watch the projected weapon and the next footfall. A cut needs contact with the moving weapon. "
+              "A fresh draw can change direction. Lingering fire, cracked ground and other hazards have their own warnings.", "",
               "In the tables below every strike is named, and the **Answers** column gives the answer for each strike in order.", "",
               "**Heavy** strikes wind up longer and hit harder. **Quick** strikes wind up faster and hit lighter. "
               "A strike *with a step in* closes distance first, so standing just out of reach is not enough. "
-              "After the last strike the Master needs a moment to **recover**: that is your opening to hit back.", "",
-              "**Pace.** Each school has its own pace, shown under its name: how long each wind-up takes, and how long the Master stays open after.", "",
+              "The last strike leaves the Master open. Use the **recovery** to hit back.", "",
+              "**Pace.** Times run from the committed draw and assume all the strikes go ahead. A feint can delay the draw. "
+              "An interrupted sequence can end early. Watch the boss bar for **Open to counters**.", "",
               f"**Base damage** is the whole technique if every strike lands, in health points (2 points is one heart), "
               f"before your defence and elemental match-ups. One technique can never deal more than {info['max_share']:g} times "
               f"a single hit. Masters on Stone's footing hit {round((info['heavy_mult'] - 1) * 100):g}% harder.", "",
-              "Jump to a school: " + " · ".join(f"[{school_name[s]}](#{s.lower()})" for s in schools), ""]
+              "**Choose a school**  " + " · ".join(f"[{school_name[s]}](#{s.lower()})" for s in schools), ""]
     for s in schools:
         ts = [t for t in techniques if t["school"] == s]
         tells = [x["tell"] for t in ts for x in t["strikes"]]
         recs = [t["recovery"] for t in ts]
-        lines += [f"## {school_name[s]} Master", f"{{: #{s.lower()}}}", ""]
-        about = f"{len(ts)} techniques. Breathing method: {method_link[s]}."
+        lines += [f"## {school_name[s]}", f"{{: #{s.lower()}}}", ""]
+        about = f"{len(ts)} techniques in {method_link[s]}."
         if (WIKI / f"masters/{s.lower()}.md").exists():
-            about += f" More about this school: [{school_name[s]} Master]({{{{ '/masters/{s.lower()}/' | relative_url }}}})."
+            about += f" Read the [{school_name[s]} Master guide]({{{{ '/masters/{s.lower()}/' | relative_url }}}})."
         lines += [about, ""]
-        lines += [f"- **Pace:** each wind-up takes {_span(tells)}. After a technique it stays open for {_span(recs)}."]
+        lines += [f"- Wind-ups for the numbered techniques take {_span(tells)}. Recovery takes {_span(recs)}."]
         if signatures.get(s):
-            lines.append(f"- **Signature:** {', '.join(signatures[s])}.")
+            lines.append(f"- Watch for **{', '.join(signatures[s])}**.")
         if s in rewards:
-            lines.append(f"- **First clear teaches:** {rewards[s]}.")
+            lines.append(f"- A first clear teaches **{rewards[s]}**.")
         lesson = words.get(f"message.wildercord.master.{s.lower()}_lesson") or words.get(f"message.wildercord.master.methods_b_{s.lower()}_lesson")
         lines.append("")
         if lesson:
@@ -619,13 +625,13 @@ def techniques_page():
         lines += ["### School forms", "",
                   f"Watch for a sweep after {seconds(sweep)}, a thrust after {seconds(point)} or a crescent after {seconds(cast)}. "
                   f"The Master needs {seconds(rest)} to recover from a sweep or thrust.", "",
-                  "| Form | When to dodge | Impacts after the wind-up begins | Recovery |", "|---|---|---|---|"]
+                  "| Form | How to answer | Releases from the draw | Recovery |", "|---|---|---|---|"]
         for key, hits, recovery in forms[s]:
             name = words['boss.wildercord.master.technique.'+key]
             hint = words['message.wildercord.master.read.'+key]
             lines.append(f"| {cell(name)} | {cell(hint)} | {' → '.join(seconds(hit) for hit in hits)} | {seconds(recovery)} |")
         lines += ["","### Blade combinations",""]
-        lines += ["| Technique | Strikes, in order | Answers | Last hit lands | Recovery | Base damage |", "|---|---|---|---|---|---|"]
+        lines += ["| Technique | Strikes, in order | Answers | Last release | Recovery | Base damage |", "|---|---|---|---|---|---|"]
         for t in ts:
             name = words.get(f"boss.wildercord.master.technique.{t['key']}", titled(t["key"]))
             strikes = " → ".join(strike_words(x) for x in t["strikes"])
@@ -634,7 +640,7 @@ def techniques_page():
             if sig:
                 name += " (signature)"
                 hint = words.get(f"message.wildercord.master.methods_b.{sig.lower()}_hint", "")
-                answers = hint.rstrip("!.") + (f". If it catches you: {effects[sig]}" if sig in effects else "")
+                answers = hint.rstrip("!.") + (f". A damaging hit inflicts {effects[sig]}." if sig in effects else "")
             lines.append(f"| **{cell(name)}** | {cell(strikes)} | {cell(answers)} | {seconds(t['strikes'][-1]['at'])} | "
                          f"{seconds(t['recovery'])} | {t['base_damage']:.1f} |")
         lines.append("")

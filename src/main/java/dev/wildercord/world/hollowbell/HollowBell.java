@@ -1,5 +1,6 @@
 package dev.wildercord.world.hollowbell;
 
+import dev.wildercord.aura.world.ShrineSound;
 import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.lore.LoreJournal;
 import net.minecraft.core.*;
@@ -34,6 +35,8 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 	private EncounterExchange exchange;
 	private int completed, quiet;
 	private long readyAt;
+	private long nextRattle;
+	private static final ShrineSound SOUND = ShrineSound.BELL;
 
 	public HollowBell(EntityType<? extends HollowBell> type, Level level) {
 		super(type, level);
@@ -43,6 +46,7 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
+		SOUND.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.ARMOR, 10).add(Attributes.ARMOR_TOUGHNESS, 5)
 			.add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 40).add(Attributes.KNOCKBACK_RESISTANCE, 1);
 	}
@@ -182,18 +186,20 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 		for (var player : players) announced.add(player.getUUID());
 		bar.setName(Component.translatable("boss.wildercord.hollow_bell.status", getType().getDescription(), Component.translatable("boss.wildercord.hollow_bell." + key(move))));
 		exchange = new EncounterExchange(plan, server, this, target, position(), ARENA, 0x82FDE6);
-		server.playSound(null, blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.2F, .57F + .07F * move);
+		SOUND.open(server, this, aim(), plan);
 	}
 
 	private void impact(ServerLevel server, List<ServerPlayer> players, EncounterExchange.Contact hit) {
+		SOUND.release(server, this, aim(), exchange.pattern(), hit);
+		boolean heard = false;
 		for (var player : players) {
 			if (!announced.contains(player.getUUID()) || !hit.hits(player)) continue;
-			if (player.hurtServer(server, damageSources().mobAttack(this), hit.damage(damage(move()))))
+			if (player.hurtServer(server, damageSources().mobAttack(this), hit.damage(damage(move())))) {
 				hit.impact(this, player);
+				if (!heard) SOUND.received(server, this, player, hit);
+				heard = true;
+			}
 		}
-		var sound = hit.beat().field().areas().getFirst().height() == dev.wildercord.combat.StrikeField.Height.HIGH
-			? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.BELL_BLOCK;
-		server.playSound(null, blockPosition(), sound, SoundSource.HOSTILE, 1.38F, .69F + hit.index() * .19F);
 		if (hit.index() + 1 == exchange.pattern().beats().size()) {
 			completed++;
 			lockedTarget = null;
@@ -208,10 +214,18 @@ public final class HollowBell extends PathfinderMob implements Enemy {
 		if (contributors.size() < MAX_CHALLENGERS) contributors.add(player.getUUID());
 		boolean accepted = super.hurtServer(server, source, amount);
 		if (!accepted && !had) contributors.remove(player.getUUID());
+		if (accepted && isAlive() && server.getGameTime() >= nextRattle) {
+			nextRattle = server.getGameTime() + 10;
+			SOUND.react(server, this, false);
+		}
 		return accepted;
 	}
 
+	@Override protected SoundEvent getHurtSound(DamageSource source) { return null; }
+	@Override protected SoundEvent getDeathSound() { return null; }
+
 	@Override public void die(DamageSource source) {
+		if (!dead && level() instanceof ServerLevel server) SOUND.react(server, this, true);
 		retire();
 		bar.removeAllPlayers();
 		if (level() instanceof ServerLevel server && belfry != null && server.getBlockEntity(belfry) instanceof ListeningBelfryEntity entity && entity.complete(getUUID())) {

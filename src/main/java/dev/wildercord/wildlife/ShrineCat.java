@@ -29,6 +29,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -198,6 +199,22 @@ public class ShrineCat extends TamableAnimal {
 		refreshBossBarIdentity(v);
 	}
 
+	@Override
+	public void setOwner(@Nullable LivingEntity owner) {
+		if (!ShrineCatJournal.mayChange(this, owner == null ? null : owner.getUUID())) return;
+		var prior = ShrineCatJournal.ownerUuid(this);
+		super.setOwner(owner);
+		ShrineCatJournal.changed(this, prior);
+	}
+
+	@Override
+	public void setOwnerReference(@Nullable EntityReference<LivingEntity> owner) {
+		if (!ShrineCatJournal.mayChange(this, owner == null ? null : owner.getUUID())) return;
+		var prior = ShrineCatJournal.ownerUuid(this);
+		super.setOwnerReference(owner);
+		ShrineCatJournal.changed(this, prior);
+	}
+
 	public int getRole() {
 		return entityData.get(DATA_ROLE);
 	}
@@ -242,6 +259,8 @@ public class ShrineCat extends TamableAnimal {
 	public void setLoafing(boolean loafing) {
 		entityData.set(DATA_LOAFING, loafing);
 	}
+
+	public long welcome() { return SuzuDay.pose(this); }
 
 	public int actionTick() {
 		return entityData.get(DATA_ACTION_TICK);
@@ -366,6 +385,7 @@ public class ShrineCat extends TamableAnimal {
 			perkCooldown = 40;
 			grantSanctuaryPerks(level);
 		}
+		if (role == ShrineCatRules.ROLE_TAMED && isTame()) SuzuDay.tick(level, this);
 		if (role == ShrineCatRules.ROLE_TAMED && isTame() && getOwner() instanceof LivingEntity owner) {
 			tickTamedPower(level, owner);
 		}
@@ -739,6 +759,7 @@ public class ShrineCat extends TamableAnimal {
 					}
 					setHealth(getMaxHealth());
 					ShrineCatJournal.registerTamed(server.getServer(), player.getUUID(), this);
+					SuzuDay.join(this, player);
 					triggerAction();
 					server.broadcastEntityEvent(this, (byte) 7);
 					server.playSound(null, blockPosition(), SoundEvents.CAT_PURR_BABY.value(), SoundSource.NEUTRAL, 1.0F, 1.2F);
@@ -850,13 +871,14 @@ public class ShrineCat extends TamableAnimal {
 	 * sitting, unloaded-chunk, or cross-dimension cats.
 	 */
 	public static int ringBellCharm(ServerLevel level, Player owner, boolean sneakRecallAll) {
+		if (!(owner instanceof ServerPlayer caller) || !SuzuRescue.caller(level, caller)) return 0;
 		var server = level.getServer();
 		var ownerUuid = owner.getUUID();
 		ShrineCatJournal journal = ShrineCatJournal.of(server);
 
 		// Adopt any pre-journal live owned cats nearby before reconciling.
 		List<ShrineCat> nearby = level.getEntitiesOfClass(ShrineCat.class, owner.getBoundingBox().inflate(64.0),
-			cat -> cat.isAlive() && !cat.isRemoved() && cat.isTame() && cat.isOwnedBy(owner));
+			cat -> ShrineCatJournal.matches(cat,ownerUuid,cat.variant()));
 		for (ShrineCat near : nearby) {
 			ShrineCatJournal.Entry existing = journal.get(ownerUuid, near.variant());
 			if (existing == null) {
@@ -876,13 +898,21 @@ public class ShrineCat extends TamableAnimal {
 			if (live == null && !entry.retired()) {
 				for (ServerLevel lvl : server.getAllLevels()) {
 					if (lvl.getEntity(entry.entityId()) instanceof ShrineCat found && found.isAlive() && !found.isRemoved()) {
+						if (!ShrineCatJournal.matches(found, ownerUuid, v)) {
+							ShrineCatJournal.release(server, ownerUuid, v, found);
+							break;
+						}
 						live = found;
 						ShrineCatJournal.registerTamed(server, ownerUuid, found);
 						break;
 					}
 				}
 			}
+			entry = journal.get(ownerUuid, v);
+			if (entry == null) continue;
 			if (live != null && live.isAlive() && !live.isRemoved()) {
+				if (!ShrineCatJournal.matches(live, ownerUuid, v) || !live.getUUID().equals(entry.entityId())
+					|| entry.retired() || entry.transferring()) continue;
 				if (live.level() != level) {
 					if (sneakRecallAll) {
 						owner.sendSystemMessage(Component.literal("[" + v.displayName + "] Is currently in " + entry.dimension()
@@ -892,16 +922,27 @@ public class ShrineCat extends TamableAnimal {
 				}
 				boolean resting = live.isOrderedToSit() || live.isLoafing();
 				if (resting && !sneakRecallAll) {
+					if (v == ShrineCatRules.Variant.FREYA) SuzuDay.chime(level, live, caller);
 					continue;
 				}
+				if (!SuzuRescue.free(live)) continue;
+				if (live.distanceToSqr(owner) > 16.0) {
+					var destination = SuzuRescue.landing(level, caller, live, true);
+					if (destination == null || !ShrineCatJournal.matches(live, ownerUuid, v)
+						|| !entry.equals(journal.get(ownerUuid, v))) {
+						owner.sendSystemMessage(Component.literal(v.displayName + " needs a clear, dry place to land."));
+						continue;
+					}
+					live.getNavigation().stop();
+					live.teleportTo(destination.x, destination.y, destination.z);
+					live.resetFallDistance();
+					live.setDeltaMovement(Vec3.ZERO);
+				}
+				SuzuDay.clear(live);
 				live.setLoafing(false);
 				live.setOrderedToSit(false);
 				live.setInSittingPose(false);
 				live.setTarget(null);
-				if (live.distanceToSqr(owner) > 16.0) {
-					double ox = ((recalled % 4) - 1.5) * 0.9;
-					live.teleportTo(owner.getX() + ox, owner.getY(), owner.getZ() + 1.0);
-				}
 				ShrineCatJournal.registerTamed(server, ownerUuid, live);
 				recalled++;
 				continue;
@@ -918,9 +959,13 @@ public class ShrineCat extends TamableAnimal {
 				if (cat == null) {
 					continue;
 				}
-				double ox = ((recalled % 4) - 1.5) * 0.9;
-				cat.snapTo(owner.getX() + ox, owner.getY(), owner.getZ() + 1.2, owner.getYRot(), 0.0F);
 				cat.setVariant(v);
+				var destination = SuzuRescue.landing(level, caller, cat, false);
+				if (destination == null || !entry.equals(journal.get(ownerUuid, v))) {
+					owner.sendSystemMessage(Component.literal(v.displayName + " needs a clear, dry place to land."));
+					continue;
+				}
+				cat.snapTo(destination, owner.getYRot(), 0.0F);
 				cat.tame(owner);
 				cat.setRole(ShrineCatRules.ROLE_TAMED);
 				cat.sanctuaryFinished = true;
@@ -938,10 +983,19 @@ public class ShrineCat extends TamableAnimal {
 				}
 				cat.setHealth(cat.getMaxHealth());
 				cat.triggerAction();
-				ShrineCatJournal.registerTamed(server, ownerUuid, cat);
-				level.addFreshEntity(cat);
+				// The load hook registers the new body. Never overwrite the
+				// retired record until the replacement is actually in-world.
+				if (!SuzuMemory.restore(cat, ownerUuid, entry) || !entry.equals(journal.get(ownerUuid, v))) continue;
+				if (!level.addFreshEntity(cat) || cat.isRemoved() || !cat.isAlive()) {
+					var failed = journal.get(ownerUuid, v);
+					if (failed != null && failed.entityId().equals(cat.getUUID())) journal.put(ownerUuid, v, entry);
+					continue;
+				}
+				if (!ShrineCatJournal.matches(cat, ownerUuid, v)
+					|| ShrineCatJournal.liveCat(ownerUuid, v) != cat) continue;
+				SuzuDay.found(cat, caller);
 				level.playSound(null, cat.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.85F, 1.35F);
-				owner.sendSystemMessage(Component.literal("[" + v.displayName + "] Rings her Suzu bell and rejoins your side!"));
+				owner.sendSystemMessage(Component.literal(v.displayName + " follows the Suzu bell back to your side."));
 				recalled++;
 			}
 		}

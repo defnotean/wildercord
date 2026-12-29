@@ -38,6 +38,11 @@ processResources {
 		into '.'
 		rename 'wildercord-bedrock-mappings.json', 'wildercord-geyser-mappings.json'
 	}
+	// Event IDs and sample names only. Audio stays in the Bedrock resource pack.
+	from('../../src/main/resources/assets/wildercord/sounds.json') {
+		into '.'
+		rename 'sounds.json', 'wildercord-geyser-audio.json'
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -2,8 +2,11 @@ package dev.wildercord.client.oathhold;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.wildercord.aura.world.FencerFit;
 import dev.wildercord.folk.Speech;
 import dev.wildercord.world.sites.oathhold.Mummer;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -54,6 +57,50 @@ class MarigoldHandsTest {
                 if(prior!=null)assertTrue(tip.distance(prior)>2.5 && tip.distance(prior)<6.3);
                 prior=tip;
             }
+        }
+    }
+
+    @Test void clearEyesAndReachableWristsThroughAFullTurn(){
+        // Project the inside of the pole against the eye at the actual
+        // lamp-face pivot. A simple offset from the belly misses occlusion
+        // when the shoulders roll under a high rib.
+        for(int t=0;t<Mummer.CYCLE;t++)for(var actor:new Mummer[]{TYNE,NASH})
+        for(float load:new float[]{-1,0,1})for(float stride:new float[]{0,1}){
+            var p=MasquePose.at(actor,t,180,.922F,2,0,null,load,stride);
+            var joints=p.joints();
+            var spine=joints.get("body");
+            var neck=new Vector3f(0,11.01F,0).rotate(spine).add(0,14.18F+p.lift(),0);
+            var eye=new Vector3f(1.955F,3.28F,-3.72F)
+                .rotate(new Quaternionf(spine).mul(joints.get("head"))).add(neck);
+            var top=p.top().mul(16/p.size());
+            double pole=top.x+(eye.y-top.y)*p.lead();
+            double depth=top.z+(eye.y-top.y)*p.pitch()-eye.z;
+            assertTrue(pole-eye.x-.45*Math.abs(depth)>.66,"pole across eye");
+            // Follow each rendered sleeve using both extremes of the city
+            // wardrobe, including the broadest back and narrowest shoulders.
+            for(float width:new float[]{3.61F,6.78F}){
+                var fit=FencerFit.civic(joints,width,2.07F);
+                for(int side:new int[]{-1,1}){
+                    String arm=side<0?"arm_left":"arm_right",fore=side<0?"fore_left":"fore_right";
+                    assertFalse(fit.shifts().containsKey(arm),"detached shoulder");
+                    var upper=new Quaternionf(spine).mul(fit.angles().get(arm));
+                    var lower=new Quaternionf(upper).mul(fit.angles().get(fore));
+                    var wrist=FencerFit.shoulder(spine,p.lift(),side,width)
+                        .add(new Vector3f(0,-5.03F,-.12F).rotate(upper))
+                        .add(new Vector3f(0,-4.85F,-.24F).rotate(lower));
+                    assertEquals(.782*side,wrist.x-top.x-(wrist.y-top.y)*p.lead(),.005);
+                    assertEquals(.281,wrist.z-top.z-(wrist.y-top.y)*p.pitch(),.005);
+                }
+            }
+        }
+    }
+
+    @Test void bothFeetSettleWhileSpeakingWithAVisitor(){
+        var still=MasquePose.at(TYNE,0,180,1,0,0,null,0,0).joints();
+        for(int t=0;t<Mummer.CYCLE;t+=5){
+            var p=MasquePose.at(TYNE,t,180,1,0,0,null,0,0).joints();
+            for(String joint:new String[]{"leg_left","leg_right","shin_left","shin_right"})
+                assertEquals(still.get(joint),p.get(joint));
         }
     }
 

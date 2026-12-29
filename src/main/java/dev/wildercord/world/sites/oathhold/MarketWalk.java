@@ -30,6 +30,8 @@ final class MarketWalk {
     private int approach,held,leaving,absent;
     private @Nullable UUID together;
     private int advice;
+    private @Nullable ReadingDesk desk;
+    private @Nullable OpenPage page;
 
     private MarketWalk(AfterWork day,BlockPos origin,@Nullable MarketStop stop,int room){
         this.day=day;
@@ -42,14 +44,17 @@ final class MarketWalk {
         untilSky=p.level().getOverworldClockTime()+room-walk-27;
         returning=stop==null;
         route=returning?null:stop.path();
+        if(stop!=null && stop.kind()==BENCH){
+            desk=ReadingDesk.find(day,origin,stop,room);
+            if(desk!=null)route=desk.visit();
+        }
         day.feet.loseWay();
     }
     static MarketWalk returning(AfterWork day,BlockPos origin){
         return new MarketWalk(day,origin,null,0);
     }
-    static @Nullable MarketWalk start(AfterWork day,BlockPos base,int room){
-        var stop=MarketStop.choose(day,base,room);
-        return stop==null?null:new MarketWalk(day,base,stop,room);
+    static MarketWalk start(AfterWork day,BlockPos base,MarketStop stop,int room){
+        return new MarketWalk(day,base,stop,room);
     }
     private boolean secure(){
         return Knock.peaceful(p) && p.hurtTime==0 && !p.calledOut() && p.guardCue()==0 &&
@@ -87,6 +92,11 @@ final class MarketWalk {
         if(stop!=null && stop.kind()==COMPANY && day.door()!=null && p.level() instanceof ServerLevel level)
             day.door().leaveMarket(level,stop.target());
         handsFree();
+        // After the reading, take the original direct path home.
+        // If disturbed between desk and seat, replan from real feet.
+        if(!returning && stop!=null && route!=stop.path() && desk==null)
+            route=ready?stop.path():null;
+        desk=null;
         returning=true;
         day.feet.loseWay();
         p.getNavigation().stop();
@@ -94,6 +104,11 @@ final class MarketWalk {
     void suspend(){
         if(!secure() || !p.ordinary())turnHome();
     }
+    boolean readingAt(BlockPos at){
+        return desk!=null && desk.book().equals(at) && p.freeForWork() && secure() &&
+            p.level().getGameTime()<deadline && p.level().getOverworldClockTime()<untilSky;
+    }
+    @Nullable OpenPage page(){return page;}
     private boolean back(ServerLevel level, long now){
         if(now<retry){
             p.showTask(WATCH);return true;
@@ -153,6 +168,7 @@ final class MarketWalk {
         if(p==other)return;
         double y=other.getEyeY();
         if(stop.kind()==STAGE && advice!=0)y=other.getY()+(advice==1?.23:other.company.choir()?1.84:4.12);
+        if(stop.kind()==WINDOW && advice!=0)y=other.getY()+(advice==1?1.14:.83);
         p.getLookControl().setLookAt(other.getX(),y,other.getZ(),28,18);
     }
     // Four turns, at most 135 ticks each, on a five tick listening
@@ -234,7 +250,17 @@ final class MarketWalk {
                 p.showTask(LEAVE);
                 return true;
             }
-            ready=true;p.getNavigation().stop();
+            p.getNavigation().stop();
+            if(desk!=null){
+                if(desk.reading(day,level))return true;
+                page=desk.page();
+                route=desk.onward();
+                desk=null;
+                day.feet.loseWay();
+                p.showTask(LEAVE);
+                return true;
+            }
+            ready=true;
         }
         if(held==0 && !stop.place().free(p) || held>0 &&
                 (stop.place().here().distanceToSqr(p.position())>.31 ||
@@ -281,12 +307,17 @@ final class MarketWalk {
             l.getGameTime()<deadline && l.getOverworldClockTime()<untilSky &&
             stop.place().here().distanceToSqr(p.position())<=.31 && stop.host(l,p)!=null;
     }
+    @Nullable ReturnVisit recall(ServerPlayer player){
+        if(page!=null)return page.share(Life.history(p),begun,player.getUUID(),stop.place().seat(),p.archetype());
+        return ReturnVisit.recall(Life.history(p),begun,player.getUUID(),stop);
+    }
     boolean join(ServerPlayer player,int choice){
         if(choice<1 || choice>2 || !willing(player))return false;
         together=player.getUUID();
         advice=choice;
         if(stop.kind()==BREAD)day.supper=day.supper.advice(together,choice==1);
-        String topic=MarketTalk.memory(stop,choice);
+        var earlier=recall(player);
+        String topic=earlier==null?MarketTalk.memory(stop,choice):earlier.memory(choice);
         Life.remember(p,player,SHARED,topic);
         Life.remember(player,p,SHARED,topic);
         return true;

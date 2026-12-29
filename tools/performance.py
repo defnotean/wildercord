@@ -22,7 +22,7 @@ ASSETS = HERE.parent / "src/main/resources/assets/wildercord"
 BOOK = HERE / "performers.json"
 SCORE = ASSETS / "performances.json"
 PRONOUNCE = {"unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
-             "flyspeck": "F L AY S P EH K", "kea": "K IY AH"}
+             "flyspeck": "F L AY S P EH K", "kea": "K IY AH", "gorse": "G AO R S"}
 FRAMES = 100
 
 

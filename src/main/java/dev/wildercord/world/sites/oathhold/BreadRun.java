@@ -21,7 +21,7 @@ public final class BreadRun {
             b->b.persistent(Codec.INT).copyOnDeath());
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();LandingTurn.init();}
     public static int note(ServerPlayer p){return p.getAttachedOrElse(Data.NOTE,0);}
     public static int count(int note){return Integer.bitCount(note&FULL);}
     public static int sender(int note){return Math.min(25,(note>>>SHIFT)&31);}

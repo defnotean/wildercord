@@ -10,7 +10,7 @@ from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
 BOOT=(
     (4.31,4.77,2.81,4.579,'deep'),(4.8,5.527,3.616,5.94,'deep'),
     (5.141,5.736,3.919,5.753,'gear'),(4.1,4.533,2.689,4.383,'gear'),
-    (4.214,4.733,3.151,4.663,'saddle'),(3.279,3.416,2.224,4.197,'seam'),
+    (4.214,4.733,3.151,4.663,'saddle'),(3.279,3.416,2.224,4.197,'gear'),
     (6.03,5.908,3.721,5.993,'gear'),(3.818,4.323,2.547,4.261,'seam'),
     (4.251,4.532,2.796,4.487,'gear'),(7.257,4.347,2.734,4.541,'cream'),
     (6.187,4.397,2.426,4.457,'lap'),(4.394,4.631,2.617,4.433,'asea'),
@@ -145,7 +145,11 @@ def sleeve(p,f,s,side):
         bevel(b,U,x,y+.172,-.069,q*1.171,.883,q*1.259,.191,rz=s*8)
         bevel(b,U,x,y-.482,-.074,q*1.134,.571,q*1.246,.21,rz=-s*4)
         if j==MASON:
-            bevel(wrist,D,x,14.416,-.042,2.371,.914,2.544,.221)
+            # Turn the end of the cuff back again to leave the elbow bare.
+            bevel(b,'wash',x,20.228,-.023,q*1.227,.811,q*1.279,.178,rz=s*6)
+            bevel(b,'pique',x,20.427,-.041,q*1.242,.396,q*1.296,.183,rz=s*6)
+            bevel(wrist,'gear',x,14.588,-.064,2.663,1.119,2.817,.231)
+            bevel(wrist,D,x,14.647,-.063,2.736,.854,2.937,.237)
         if j==SMITH:
             for n in range(3):
                 bevel(wrist,'gear',x,14.887+.874*n,-.027,3.26+n*.274,.942,
@@ -171,6 +175,9 @@ def sleeve(p,f,s,side):
             bevel(wrist,U,x+(n-2.5)*.429,15.316,-.899,.664,1.218,1.066,
                   .197,rz=s*(n-2.5)*8)
     bands(wrist,hue,r(low,cuff),r(low+.819,cuff*.994),r(18.861,q*.834))
+    if j==TAILOR:
+        bevel(wrist,'wash',x,14.806,.013,cuff*.983,1.117,cuff*1.031,.202,rz=s*4)
+        bevel(wrist,'pique',x,14.713,.013,cuff*1.011,.786,cuff*1.066,.219,rz=s*4)
     trim=U if j in (BANKER,HERALD,SWEEP) else G
     bevel(wrist,trim,x,low+.19,-.083,cuff+.191,.682,cuff*1.067+.226,.207,rz=-s*8)
     bevel(wrist,'wash' if trim==U else 'marigold',x,low+.557,-.042,

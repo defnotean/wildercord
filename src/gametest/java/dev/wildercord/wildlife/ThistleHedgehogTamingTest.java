@@ -151,6 +151,7 @@ public final class ThistleHedgehogTamingTest implements FabricClientGameTest {
 				restored.load(TagValueInput.create(ProblemReporter.DISCARDING, s.registryAccess(), saved.buildResult()));
 				check(restored.isTame() && restored.isOwnedBy(p(s)), "Its owner survives a save");
 				check(restored.isOrderedToSit(), "Its order to sit survives a save");
+				check(h.pouch() != null && h.pouch().equals(restored.pouch()), "Real berry gift sampled only once across a save");
 				restored.discard();
 
 				var mate = HedgehogContent.THISTLE_HEDGEHOG.create(s.overworld(), EntitySpawnReason.COMMAND);

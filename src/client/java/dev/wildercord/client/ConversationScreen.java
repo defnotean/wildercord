@@ -1,8 +1,10 @@
 package dev.wildercord.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.folk.ConversationEnd;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.FolkTalk.Say;
+import dev.wildercord.folk.NamedTurn;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -29,7 +31,10 @@ public final class ConversationScreen extends Screen {
     private View view=View.LIVE;
     private final LivingEntity speaker;
     private Say page;
-    private List<FormattedCharSequence> lines=List.of();
+    private NamedTurn.Scene script;
+    private ReadingPassage passage;
+    private List<Component> history=List.of();
+    private int bookmark,liveBookmark,end;
     private DialogueSize box;
     private record Meter(Component name,Component value,int amount,DialogueSize.Meter slot){}
     private final List<Meter> meters=new ArrayList<>(4);
@@ -37,21 +42,30 @@ public final class ConversationScreen extends Screen {
     private float fontSize=1;
     private boolean waiting,closed,all,contrast;
     private final ReplyFocus input=new ReplyFocus();
-    private int[] starts;
     private Button[] replies=new Button[0];
     private final List<List<FormattedCharSequence>> previews=new ArrayList<>();
-    private int preview=-1,speakerHurt;
+    private int preview=-1,speakerHurt,submitted=-1;
     private final ReadingClock replyClock=new ReadingClock();
     private int[] replyStarts;
 
     public static void register(){
         dev.wildercord.client.oathhold.StreetVoices.register();
         WalkingTalk.register();
+        ClientPlayNetworking.registerGlobalReceiver(ConversationEnd.TYPE,(end,context)->{
+            var mc=context.client();
+            if(mc.player==null || mc.player!=context.player() || !mc.player.getUUID().equals(end.visitor()))return;
+            if(mc.gui.screen() instanceof ConversationScreen page && page.revoked(end)){
+                page.closed=true;
+                mc.gui.setScreen(null);
+            }
+            WalkingTalk.revoke(end);
+        });
         ClientPlayNetworking.registerGlobalReceiver(Say.TYPE,(message,context)->{
             Minecraft mc=Minecraft.getInstance();
             if(mc.level==null || mc.player==null)return;
             var prior=mc.gui.screen();
-            if(!(mc.level.getEntity(message.id()) instanceof LivingEntity actor)){
+            if(!mc.player.isAlive() || mc.player.isSpectator() ||
+                    !(mc.level.getEntity(message.id()) instanceof LivingEntity actor) || !actor.isAlive()){
                 ClientPlayNetworking.send(new FolkTalk.Reply(message.offer(),FolkTalk.CLOSE));
             }else if(prior instanceof ConversationScreen book && book.speaker==actor){
                 book.read(message);
@@ -73,28 +87,46 @@ public final class ConversationScreen extends Screen {
         this.speaker=speaker;
         speakerHurt=speaker.hurtTime;
         this.page=page;
-        SpeakingPace.log(speaker.getUUID(),speaker.level().getGameTime(),title,page.words());
+        note();
+    }
+    private void note(){
+        script=NamedTurn.scene(speaker.getUUID(),title,page.place(),page.words());
+        long start=speaker.level().getGameTime();
+        for(var turn:script.turns())SpeakingPace.log(turn.actor(),start,turn.name(),turn.words());
     }
     private void read(Say next){
+        if(waiting && submitted>=0 && next.acknowledgesReply() && next.offer()!=page.offer())
+            SpeakingPace.log(text("you"),page.answers().get(submitted));
+        submitted=-1;
         page=next;
+        bookmark=liveBookmark=0;
         age=0;
         waiting=false;
         all=false;
-        SpeakingPace.log(speaker.getUUID(),speaker.level().getGameTime(),title,next.words());
+        note();
         change(View.LIVE);
     }
     private void change(View v){
-        openFor=offset=0;
+        if(live())liveBookmark=bookmark;
+        if(v==View.LOG)history=SpeakingPace.recent();
+        if(v!=view)bookmark=v==View.LIVE?liveBookmark:v==View.LOG?Integer.MAX_VALUE:0;
         view=v;
         rebuildWidgets();
     }
     private boolean live(){return view==View.LIVE;}
-    private void page(int direction){
-        int to=box.offset(offset+direction*box.lines(),lines.size());
-        if(to==offset)return;
-        offset=to;
+    private void position(){
+        var window=ReadingPassage.window(passage.marks,box.lines(),bookmark,view==View.LOG);
+        offset=window.first();
+        end=window.end();
         openFor=0;
-        all=direction<0;
+    }
+    private void page(int direction){
+        int row=direction<0?offset-1:end;
+        if(row<0 || row>=passage.lines.size())return;
+        bookmark=passage.marks[row];
+        position();
+        bookmark=passage.marks[offset];
+        if(live())all=direction<0;
     }
     @Override protected void init(){
         super.init();
@@ -112,12 +144,12 @@ public final class ConversationScreen extends Screen {
         for(int i=0;i<n;i++)lengths[i]=(int)Math.ceil(fontSize*font.width(labels.get(i)));
         boolean show=live() && page.meters()!=0;
         int span=DialogueSize.textWidth(width,large);
-        lines=split(span);
-        box=DialogueSize.fit(width,height,lengths,lines.size(),show,large);
+        passage=split(span);
+        box=DialogueSize.fit(width,height,lengths,passage.lines.size(),show,large);
         if(box.pages()){
             span-=34;
-            lines=split(span);
-            box=DialogueSize.fit(width,height,lengths,lines.size(),show,large);
+            passage=split(span);
+            box=DialogueSize.fit(width,height,lengths,passage.lines.size(),show,large);
         }
         meters.clear();
         if(show)measureMeters();
@@ -131,8 +163,7 @@ public final class ConversationScreen extends Screen {
         }
         left=(width-box.width())/2;
         top=height-box.height()-Math.min(9,Math.max(3,height/39));
-        starts=SpeakingPace.starts(lines);
-        offset=box.offset(view==View.LOG?lines.size():offset,lines.size());
+        position();
         int right=left+box.width()-4,y=top+2,h=box.header()-3;
         button(right-18,y,18,h,-1,Component.literal("×"),text("close_hint"),this::onClose);
         right-=20;
@@ -153,7 +184,7 @@ public final class ConversationScreen extends Screen {
                     button(left+box.x(i),top+box.y(i),box.cell(i),box.reply()-1,i,labels.get(i),text(hints[i]),()->adjust(j));
                 }
             }else button(left+box.x(0),top+box.y(0),box.cell(0),box.reply()-1,-1,
-                labels.getFirst(),null,()->{change(View.LIVE);all=false;});
+                labels.getFirst(),null,()->{liveBookmark=0;change(View.LIVE);all=false;});
         }
         headerEnd=right-2;
         if(box.pages()){
@@ -163,13 +194,13 @@ public final class ConversationScreen extends Screen {
             button(x+16,at,14,size,-1,Component.literal(">"),text("next"),()->page(1));
         }
     }
-    private List<FormattedCharSequence> split(int space){
-        int wrap=(int)(space/fontSize);
-        if(live())return font.split(page.words(),wrap);
-        if(view==View.SETTINGS)return font.split(text("speed_hint").copy().append(" ").append(text("pages")),wrap);
-        var log=new ArrayList<FormattedCharSequence>();
-        for(var c:SpeakingPace.recent())log.addAll(font.split(c,wrap));
-        return log;
+    private ReadingPassage split(int space){
+        List<Component> turns=switch(view){
+            case LIVE->List.of(script.words());
+            case SETTINGS->List.of(text("speed_hint").copy().append(" ").append(text("pages")));
+            case LOG->history;
+        };
+        return new ReadingPassage(font,turns,(int)(space/fontSize));
     }
     private void adjust(int i){
         SpeakingPace.change(i);
@@ -238,7 +269,7 @@ public final class ConversationScreen extends Screen {
         if(waiting || closed || !live() || choice<0 || choice>=page.answers().size())return;
         if(interrupted(minecraft)){onClose();return;}
         waiting=true;waitingSince=age;
-        SpeakingPace.log(text("you"),page.answers().get(choice));
+        submitted=choice;
         ClientPlayNetworking.send(new FolkTalk.Reply(page.offer(),choice));
     }
     private void walk(){if(!waiting && live())WalkingTalk.tuck(this);}
@@ -298,9 +329,15 @@ public final class ConversationScreen extends Screen {
         return box==null?0:SpellHud.subtitleLift(height,boxLeft,left+box.width(),top);
     }
     int lineIndex(){return offset;}
-    int readingStart(){return starts[offset];}
-    Component words(){return page.words();}
+    int readingStart(){return bookmark;}
+    boolean displays(int mark){return passage.marks[offset]<=mark && mark<passage.marks[end];}
+    void resumeAt(int mark){bookmark=mark;}
+    Component words(){return script.words();}
+    public Component speakingName(){return script.name();}
     public long offer(){return page.offer();}
+    boolean revoked(ConversationEnd end){
+        return minecraft.player!=null && end.matches(minecraft.player.getUUID(),speaker.getUUID(),speaker.getId(),page.offer());
+    }
     /** Selectable responses on this turn, excluding navigation and settings. */
     public int answerCount(){return live()?page.answers().size():0;}
     int speakerId(){return speaker.getId();}
@@ -310,10 +347,10 @@ public final class ConversationScreen extends Screen {
         return -1;
     }
     int showingReply(){return preview;}
-    private int pageLength(){return starts[Math.min(offset+box.lines(),lines.size())]-starts[offset];}
+    private int pageLength(){return passage.starts[end]-passage.starts[offset];}
     @Override public void tick(){
         if(expired(minecraft)){onClose();return;}
-        if(preview>=0)return;
+        if(preview>=0 || waiting || minecraft.gui.overlay()!=null)return;
         openFor++;
         if(live() && SpeakingPace.auto && box.pages() && !all && openFor>ReadingClock.dwell(pageLength(),SpeakingPace.rate()) &&
             SpeakingPace.letters(openFor-38)>=pageLength())page(1);
@@ -331,7 +368,9 @@ public final class ConversationScreen extends Screen {
         super.removed();
     }
     @Override public Component getNarrationMessage(){
-        var narration=title.copy().append(". ").append(page.place()).append(". ").append(page.words());
+        if(!live())return text(view==View.LOG?"history":"settings").copy()
+            .append(". ").append(passage.narration(offset,end));
+        var narration=script.name().copy().append(". ").append(script.place()).append(". ").append(script.words());
         for(var meter:meters)narration.append(". ").append(meter.name).append(" ").append(meter.value);
         return narration;
     }
@@ -398,19 +437,21 @@ public final class ConversationScreen extends Screen {
         g.outline(x,y,box.width(),box.height(),contrast?SILK:0xFF8E754F);
         for(int i:new int[]{x,right-9})for(int j:new int[]{y,bottom-2})g.fill(i,j,i+9,j+2,BRASS);
         int space=headerEnd-x-9;
-        var who=live()?title:view==View.LOG?text("history"):text("settings");
+        var who=live()?script.name():view==View.LOG?text("history"):text("settings");
         int head=label(g,who,x+7,y+4,Math.min(space,Math.max(space*2/3,space-85)),SILK,mx,my);
         int from=x+head+13;
         if(headerEnd-from>12){
             g.fill(from-3,y+4,from-2,y+box.header()-4,0xFF86754F);
-            label(g,page.place(),from+2,y+4,headerEnd-from-2,JADE,mx,my);
+            label(g,live()?script.place():page.place(),from+2,y+4,headerEnd-from-2,JADE,mx,my);
         }
         if(!preview(g,mx,my))words(g,x,y,mx,my);
         super.extractRenderState(g,mx,my,partial);
     }
     private void words(GuiGraphicsExtractor g,int x,int y,int mx,int my){
         int visible=all || !live()?Integer.MAX_VALUE:SpeakingPace.letters(openFor);
-        for(int i=offset;i<Math.min(lines.size(),offset+box.lines());i++){
+        var starts=passage.starts;
+        var lines=passage.lines;
+        for(int i=offset;i<end;i++){
             int remain=visible-(starts[i]-starts[offset]);
             if(remain<=0)break;
             var line=lines.get(i);
@@ -420,7 +461,7 @@ public final class ConversationScreen extends Screen {
         if(box.pages()){
             int base=x+7,span=box.textWidth()-34,at=y+box.header()+box.step()*box.lines();
             g.fill(base,at,base+span,at+1,0x885C797A);
-            g.fill(base+span*offset/lines.size(),at,base+span*(offset+box.lines())/lines.size(),at+1,BRASS);
+            g.fill(base+span*offset/lines.size(),at,base+span*end/lines.size(),at+1,BRASS);
         }
         if(box.meter()>0)bars(g,x+7,y+box.header()+box.step()*box.lines()+2,mx,my);
     }

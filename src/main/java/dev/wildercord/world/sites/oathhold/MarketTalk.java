@@ -8,7 +8,10 @@ import org.jspecify.annotations.Nullable;
 final class MarketTalk {
     private MarketTalk(){}
     static String subject(MarketStop stop){
-        return switch(stop.kind()){
+        return subject(stop.kind());
+    }
+    static String subject(MarketHours.Stop kind){
+        return switch(kind){
             case STAGE->"the turn at the square";
             case TEA->"a cup at the window";
             case BREAD->"bread from the counter";
@@ -20,6 +23,7 @@ final class MarketTalk {
     static String today(MarketWalk walk){
         var stop=walk.venue();
         if(walk.headingHome() || stop==null)return "I had a few minutes to myself. Time to get back.";
+        if(walk.page()!=null)return walk.page().opening();
         if(!walk.atStop())return switch(stop.kind()){
             case STAGE->"I'm hoping to catch "+stop.name()+" before they finish.";
             case TEA->"I need something hot. I'm going to see whether "+stop.name()+" is serving.";
@@ -100,7 +104,7 @@ final class MarketTalk {
             case "a brief hello"->"Look who it is. A brief hello counts too, remember?";
             case "carry your shoes"->"I keep thinking about that note in the margin. I'd carry somebody's shoes in a heartbeat.";
             case "sketched bridge"->"I can't stop thinking about that little drawing of a broken bridge.";
-            default->null;
+            default->ReturnVisit.later(what);
         };
     }
 }

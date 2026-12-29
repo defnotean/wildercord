@@ -8,6 +8,37 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MountBondRulesTest {
 	@Test
+	void onlySamePermanentKeeperRetainsTraining() {
+		var first = new java.util.UUID(41, 62);
+		var other = new java.util.UUID(41, 73);
+		assertTrue(MountBondRules.retained(first, first, true, false));
+		assertFalse(MountBondRules.retained(first, first, true, true));
+		assertFalse(MountBondRules.retained(first, other, true, false));
+		assertFalse(MountBondRules.retained(first, first, false, false));
+		assertFalse(MountBondRules.retained(first, null, true, false));
+		assertFalse(MountBondRules.retained(null, null, true, false));
+	}
+
+	@Test
+	void veryLongJourneysCannotWrapOrTakeExperienceAway() {
+		assertEquals(200, MountBondRules.score(192, 8));
+		assertEquals(50, MountBondRules.score(50, -500));
+		assertEquals(1, MountBondRules.score(-56, 1));
+		assertEquals(Integer.MAX_VALUE, MountBondRules.score(Integer.MAX_VALUE - 4, 24));
+		assertEquals(5, MountBondRules.level(MountBondRules.score(Integer.MAX_VALUE, 2)));
+	}
+
+	@Test
+	void landingDoesNotCarryToDifferentFloors() {
+		assertTrue(MountBondRules.canReach(2.25, .5));
+		assertTrue(MountBondRules.canReach(12.25, 0));
+		assertFalse(MountBondRules.canReach(12.26, 0));
+		assertFalse(MountBondRules.canReach(3, 1));
+		assertFalse(MountBondRules.canReach(4, -1.25));
+		assertFalse(MountBondRules.canReach(Double.NaN, 0));
+	}
+
+	@Test
 	void levelsClimbWithPoints() {
 		assertEquals(0, MountBondRules.level(0));
 		assertEquals(0, MountBondRules.level(199));

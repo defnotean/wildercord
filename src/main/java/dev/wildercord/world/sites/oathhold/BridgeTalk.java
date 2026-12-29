@@ -2,6 +2,7 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.folk.Aside;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.NamedTurn;
 import dev.wildercord.folk.Life;
 import dev.wildercord.folk.LifeHistory;
 import dev.wildercord.folk.Speech;
@@ -305,23 +306,30 @@ final class BridgeTalk {
     private static final FolkTalk.Choice SHOP=ask("I came about the gate book.",BOOK);
     private static final FolkTalk.Choice LEAVE=ask("I'll leave it to you.",STEP_OUT);
     private static FolkTalk.Page reply(String text,FolkTalk.Choice... choices){
-        return new FolkTalk.Page(Component.literal(text),0,choices);
+        return reply(Component.literal(text),choices);
     }
-    private String heard(){
+    private static FolkTalk.Page reply(Component text,FolkTalk.Choice... choices){
+        return new FolkTalk.Page(text,0,choices);
+    }
+    private static Component quoted(OathholdCitizen speaker,String line){
+        var post=speaker.watch();
+        return NamedTurn.line(speaker.getType(),speaker.getUUID(),post.name(),post.first(),line);
+    }
+    private Component heard(){
         var current=speaker;
-        if(current==null)return story.title();
-        return current.watch().name()+" · "+words;
+        if(current==null)return Component.literal(story.title());
+        return NamedTurn.line(current,current.watch().name(),words);
     }
     private FolkTalk.Page opinions(OathholdCitizen who){
         var other=who==rope?brass:rope;
         String why=other==rope?story.rope():story.brass();
-        return reply(other.watch().name()+" · "+why+"\n"+captain.watch().first()+" · "+story.captain(),
+        return reply(NamedTurn.join(NamedTurn.line(other,other.watch().name(),why),quoted(captain,story.captain())),
             ask(story.cord().proposal(),QUOTE+CORD),ask(story.metal().proposal(),QUOTE+METAL),
             ask("Could we use both? I have string.",QUOTE+BOTH),LEAVE);
     }
     private FolkTalk.Page introduce(){
         if(testing || signed)return reply(heard(),SHOP);
-        if(!floor.empty())return reply(heard()+"\nGive us a moment. Someone else has the floor.");
+        if(!floor.empty())return reply(NamedTurn.join(heard(),Component.literal("Give us a moment. Someone else has the floor.")));
         if(line<3)return reply(heard(),ask("What does the captain say?",EXPLAIN),SHOP);
         return reply(heard(),ask("Could I weigh in?",ASK),ask("How did this start?",EXPLAIN),SHOP);
     }
@@ -335,10 +343,10 @@ final class BridgeTalk {
         if(n==STEP_OUT){leave(p,here);return reply("All right. Give us room to try the rings.",SHOP);}
         if(testing || signed || n==FolkTalk.INTRO)return introduce();
         if(n==EXPLAIN && floor.empty()){
-            if(line<3)return reply(heard()+"\nThe captain hasn't had a turn yet.",
+            if(line<3)return reply(NamedTurn.join(heard(),Component.literal("The captain hasn't had a turn yet.")),
                 ask("Listen a moment.",FolkTalk.INTRO),SHOP);
-            return reply(rope.watch().first()+" · "+story.rope()+"\n"+brass.watch().first()+" · "+story.brass()+
-                "\n"+captain.watch().first()+" · "+story.captain(),ask("Could I weigh in?",ASK),SHOP);
+            return reply(NamedTurn.join(quoted(rope,story.rope()),quoted(brass,story.brass()),
+                quoted(captain,story.captain())),ask("Could I weigh in?",ASK),SHOP);
         }
         if(refuses(p)){
             leave(p,here);

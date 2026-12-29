@@ -2,8 +2,8 @@ package dev.wildercord.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.Wildercord;
+import dev.wildercord.folk.ConversationEnd;
 import java.util.List;
-import net.minecraft.util.FormattedCharSequence;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -26,14 +26,12 @@ final class WalkingTalk {
     private static ConversationScreen held;
     private static final ReadingClock reading=new ReadingClock();
     private static int wrap;
-    private static List<FormattedCharSequence> lines=List.of();
-    private static int[] starts;
+    private static ReadingPassage passage;
     private static Language language;
     private static void release(){
         held=null;
         language=null;
-        lines=List.of();
-        starts=null;
+        passage=null;
     }
     static void register(){
         SpeakingPace.load();
@@ -57,6 +55,9 @@ final class WalkingTalk {
         language=null;
         Minecraft.getInstance().gui.setScreen(null);
     }
+    static void revoke(ConversationEnd end){
+        if(held!=null && held.revoked(end))release();
+    }
     static void clear(){
         var book=held;
         release();
@@ -70,6 +71,7 @@ final class WalkingTalk {
             clear();
         }else if(clicked){
             var book=held;
+            book.resumeAt(reading.anchor());
             release();
             mc.gui.setScreen(book);
         }
@@ -86,9 +88,9 @@ final class WalkingTalk {
         if(wrap!=w-14 || language!=Language.getInstance()){
             language=Language.getInstance();
             wrap=w-14;
-            lines=font.split(held.words(),wrap);
-            starts=SpeakingPace.starts(lines);
+            passage=new ReadingPassage(font,List.of(held.words()),wrap);
         }
+        var lines=passage.lines;
         int edge=area.bottom();
         int rows=DialogueSize.walkingRows(area,scale,StreetVoices.captioning(held.speakerId()),lines.size());
         if(rows<0)return;
@@ -102,10 +104,10 @@ final class WalkingTalk {
         g.pose().scale(scale,scale);
         g.fill(0,0,w,h,mc.options.highContrast().get()?0xFA070D11:0xDA07161A);
         g.fill(0,0,2,h,0xFFE7A651);
-        g.text(font,language.getVisualOrder(font.substrByWidth(held.getTitle(),w-24-label)),7,4,0xFFFFD797,false);
+        g.text(font,language.getVisualOrder(font.substrByWidth(held.speakingName(),w-24-label)),7,4,0xFFFFD797,false);
         g.text(font,language.getVisualOrder(font.substrByWidth(tip,label)),w-7-label,4,0xFFB1F5E5,false);
         if(rows>0){
-            int first=reading.show(starts,rows,mc.gui.hud.getGuiTicks(),SpeakingPace.rate());
+            int first=reading.show(passage.starts,passage.marks,rows,mc.gui.hud.getGuiTicks(),SpeakingPace.rate());
             for(int i=0;i<rows && first+i<lines.size();i++)
                 g.text(font,lines.get(first+i),7,15+i*10,0xFFFBF1DD,false);
         }

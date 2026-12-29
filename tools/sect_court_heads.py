@@ -65,7 +65,10 @@ def face(p,i):
             p.mouth.box('sun',-.091,27.153,-3.344,w*.861,.128,.093)
     if i in (13,17):
         for s,_ in SIDES:
-            drop(p,crown,'earring_'+str(s),s*3.55,27.394,-1.821,1.28 if i==13 else 1.75,M,1.52)
+            stud=drop(p,crown,'earring_'+str(s),s*3.55,27.394,-1.821,1.487 if i==13 else 1.75,M,1.52)
+            if i==13:
+                bevel(stud,M,s*3.626,27.112,-2.013,.491,.516,.353,.237,rz=s*32)
+                bevel(stud,RIM,s*3.69,26.147,-1.932,.639,.584,.513,.261,rz=s*39)
     if i==17:
         for s,_ in SIDES:
             f.box(C,s*.147,30.339,-3.369,.162,.792,.193,rz=s*19)
@@ -96,23 +99,50 @@ def crown(p,i):
         return
     h=p.head
     a=p.hair
-    w=1.036 if i==15 else 1
-    # Part the hair with the high point close to the temple rather
-    # than laying a flat cap on the forehead.
-    bands(h,'locks',R(26.16,4.72*w,2.73,.52,0,1.742),
-          R(27.66,7.35*w,4.54,.77,0,1.34),R(31.65,8.12*w,5.81,1.28,0,.93))
-    bands(h,'locks',R(30.72,7.67*w,6.993,1.04),R(32.37,8.13*w,7.21,1.29),R(33.818,5.47*w,5.88,1.12,0,.226))
+    w=.958 if i==13 else .997
+    # The hair crosses the nape in a high V and picks up behind
+    # the ears. The neck remains visible under the gathered lengths.
+    bands(h,'locks',R(26.34,4.373*w,2.317,.447,0,1.792),
+          R(27.66,7.189*w,4.429,.821,0,1.348),R(31.65,8.021*w,5.626,1.218,0,.921))
+    bands(h,'locks',R(30.699,7.636*w,6.981,1.033),R(32.34,7.999*w,7.136,1.223),
+          R(33.761,5.181*w,5.842,1.127,0,.216))
     for s,_ in SIDES:
-        cut(h,'locks',R(28.31,1.22,2.364,.26,s*3.08*w,-2.17),R(31.42,1.74,3.27,.34,s*3.281*w,-1.64))
-        cut(h,'locks',R(26.39,1.17,1.931,.28,s*2.761*w,.38),R(30.68,1.49,3.81,.38,s*3.58*w,.58))
-        a.box('raven_trim',s*3.562*w,28.043,.46,1.347,3.543,1.623,rz=-s*12)
-    # Overlapping bricks catch grazing light along the back braid.
+        cut(h,'locks',R(28.31,1.141,2.163,.267,s*3.126*w,-2.136),
+            R(31.424,1.703,3.172,.366,s*3.259*w,-1.64))
+        cut(h,'locks',R(26.33,.724,1.376,.178,s*2.912*w,.291),
+            R(30.68,1.513,3.791,.396,s*3.557*w,.621))
+        strip(a,'raven_trim',(s*3.414,26.487,-.197),(s*3.68,29.578,1.004),.739,1.182,
+              end=(1.127,1.394))
+        # Overlapping courses climb across the temple. Each catches
+        # light at its own angle, even when seen from the rear.
+        for j in range(3):
+            strip(a,'locks',(s*(3.389+.13*j),28.387+.92*j,-1.397+.079*j),
+                  (s*(3.943-.152*j),29.481+1.198*j,1.748+.251*j),
+                  .947+.096*j,1.226,end=(.871,1.641),north='curls',lap=.221)
+        strip(a,'locks',(3.424*s,28.321,.063),(2.097*s,26.382,2.788),
+              .806,1.266,end=(.674,.837),north='curls',lap=.173)
+        strip(a,'raven_trim',(2.096*s,26.414,2.714),(2.662*s,25.139-.45*s,2.87),
+              .631,.756,end=(.227,.316),lap=.162)
     for t in range(6):
-        x=(t-2.5)*1.23
-        a.box('locks',x,30.226-abs(x)*.28,3.051,1.725,5.125,1.68,rx=12,rz=-x*6,south='curls')
+        x=(t-2.5)*1.171
+        cut(a,'locks',R(27.53-abs(x)*.157,1.169,1.327,.294,.69*x,2.833),
+            R(32.702-abs(x)*.132,1.712,1.646,.331,x,3.097),
+            rx=10,rz=-x*5.484,south='curls')
     for t in range(4):
-        x=(t-1.5)*1.623
-        a.box('locks',x,33.133-abs(x)*.113,1.912,2.092,2.482,3.168,rx=-23,rz=-x*11,south='curls')
+        x=(t-1.5)*1.587
+        cut(a,'locks',R(31.86-abs(x)*.137,1.788,2.493,.421,x,1.881),
+            R(34.407-abs(x)*.241,1.863,3.146,.391,.741*x,1.929),
+            rx=-23,rz=-x*8.61,south='curls')
+
+
+def gathered(a,x,y,z,w,h,d,angle,pitch=0,twist=0,ink='locks'):
+    """Taper the free ends. The full-width part is tucked under
+    the crown and the narrow end parts above a brow or the jaw."""
+    corn=min(w,d)
+    taper=.743 if w>1 else .679
+    cut(a,ink,R(y-h*.5,w*taper,d*.899,.149*corn,x,z-.076),
+        R(y+h*.5,w*1.039,d,.213*corn,x,z+.048),
+        rx=pitch,ry=twist,rz=angle,north='curls' if ink=='locks' else ink)
 
 
 def lock(a,x,y,z,w,h,d,angle,pitch=0,twist=0,ink='locks'):
@@ -124,6 +154,7 @@ def sweep(p,i):
     joint while the more tightly gathered root follows the temple."""
     a=p.hair
     h=p.head
+    curl=gathered if i in (12,13) else lock
     gentle=i in (13,17)
     sign=1 if i not in (14,20) else -1
     for x,y,z,w,d,length,angle,pitch in (
@@ -134,44 +165,52 @@ def sweep(p,i):
             (3.182,31.323,-2.697,1.372,2.236,3.237,48,-2),(2.584,31.106,-3.308,1.215,1.593,2.364,67,-9),
             (2.963,29.842,-3.231,.879,1.531,2.48,9,4),(3.167,27.609,-3.273,.691,1.184,2.169,3,2),
             (3.624,30.214,-1.274,1.424,3.572,2.648,39,-8)):
-        lock(a,x*sign,y+(.27 if gentle else 0),z,w,length,d,angle*sign,pitch)
+        curl(a,x*sign,y+(.27 if gentle else 0),z,w,length,d,angle*sign,pitch)
     if i==12:
-        lock(a,1.843,32.394,-3.56,1.18,3.89,1.343,43,10)
-        lock(a,.743,31.633,-3.756,.78,1.537,.98,18,4)
-        lock(a,3.387,29.119,-3.166,.896,2.631,1.158,15,7)
+        curl(a,1.843,32.394,-3.56,1.18,3.89,1.343,43,10)
+        curl(a,.743,31.633,-3.756,.78,1.537,.98,18,4)
+        curl(a,3.387,29.119,-3.166,.896,2.631,1.158,15,7)
     if gentle:
-        lock(a,2.043,32.554,-3.313,1.174,3.602,1.392,57,10)
-        lock(a,3.49,29.475,-2.362,.844,2.839,1.452,7,7)
-        lock(a,3.37,31.392,-3.095,.819,2.289,1.331,46,-5)
+        curl(a,2.043,32.554,-3.313,1.174,3.602,1.392,57,10)
+        curl(a,3.49,29.475,-2.362,.844,2.839,1.452,7,7)
+        curl(a,3.37,31.392,-3.095,.819,2.289,1.331,46,-5)
     if i in (12,13,17):
         for s in (-1,1):
             b=h.joint('temple_'+str(s),s*2.91,28.999,-3.05)
             near=s>0
-            lock(b,s*2.994,27.381,-3.084,.541,2.984,.854,4*s,0)
+            curl(b,s*2.994,27.381,-3.084,.541,2.984,.854,4*s,0)
             if not near:
-                lock(b,s*2.72,25.317,-2.844,.602,1.883,.738,s*8,19)
+                curl(b,s*2.72,25.317,-2.844,.602,1.883,.738,s*8,19)
                 continue
-            lock(b,3.084,25.263,-3.24,.709,2.549,.853,4,9)
-            lock(b,3.243,23.46,-3.327,.727,2.09,.76,19,1)
-            lock(b,3.491,21.624,-3.277,.641,2.133,.671,-7,1)
-            lock(b,3.386,20.224,-3.264,.54,1.247,.531,-9,2,ink='raven_trim')
+            curl(b,3.084,25.263,-3.24,.709,2.549,.853,4,9)
+            curl(b,3.243,23.46,-3.327,.727,2.09,.76,19,1)
+            curl(b,3.491,21.624,-3.277,.641,2.133,.671,-7,1)
+            curl(b,3.386,20.224,-3.264,.54,1.247,.531,-9,2,ink='raven_trim')
             p.motion.append((b.name,(3.71,2.92,4.63),.18))
 
 
 def bun(p,tied=C,scale=1,royal=False):
     h=p.head
     a=p.hair
+    coil=gathered if royal else lock
     cx=.631
     y=34.147
     z=1.461
     for k in range(4):
         x=cx+(k-1.5)*1.113*scale
-        lock(h,x,y+1.42*scale-.41*abs(x-cx),z+.493*scale,1.483*scale,3.092*scale,
+        coil(h,x,y+1.42*scale-.41*abs(x-cx),z+.493*scale,1.483*scale,3.092*scale,
              3.553*scale,8*(k-1.51),-23)
-    lock(a,cx+.301,y+1.59*scale,z-1.31*scale,3.789*scale,1.19*scale,1.22*scale,3,-16)
-    lock(a,cx+.17,y+2.392*scale,z+.327*scale,3.37*scale,1.223*scale,2.75*scale,4,9)
+    coil(a,cx+.301,y+1.59*scale,z-1.31*scale,3.789*scale,1.19*scale,1.22*scale,3,-16)
+    coil(a,cx+.17,y+2.392*scale,z+.327*scale,3.37*scale,1.223*scale,2.75*scale,4,9)
     bevel(h,tied,cx,y+.181,z,4.74*scale,1.016*scale,4.56*scale,rz=-4)
     if not royal:return
+    # One bronze ribbon turns over the dark knot. A raised central
+    # stone sits in front of it and the pin projects past the right ear.
+    strip(a,M,(cx+.033,34.573,z-2.163),(cx+.142,36.139,z-1.773),
+          .659,.429,end=(.527,.472),lap=.228)
+    strip(a,'shadowgold',(cx+.142,36.139,z-1.773),(cx+.226,36.826,z+.168),
+          .527,.472,end=(.554,.602),lap=.241)
+    strip(a,M,(cx+.227,36.826,z+.168),(cx+.236,36.598,z+1.52),.558,.527)
     lozenge(a,cx,34.419,z-2.582*scale,1.13*scale)
     for s,_ in SIDES:
         a.box(M,cx+1.102*scale*s,34.719,z-2.133*scale,.536*scale,1.454*scale,.79,rz=-s*25)
@@ -212,6 +251,17 @@ def long_tail(p):
     h=p.head
     a=p.hair
     b=crest(p)
+    # One lock slips underneath the tie and winds back into the tail.
+    # Its ends share the existing articulated hair pivots.
+    from sect_court_silk import stream
+    mid=p.rig.joints['silk_stream']
+    stream(b,'locks',((1.73,33.648,3.415,1.631,1.811),
+        (3.428,34.617,4.137,1.762,1.49),(5.087,34.269,4.889,1.513,1.383),
+        (5.469,32.487,5.175,1.697,1.543)))
+    stream(mid,'raven_trim',((5.706,33.242,5.182,1.881,1.431),
+        (5.107,31.224,5.599,1.693,1.824),(4.28,29.971,6.087,1.175,1.47),
+        (4.401,28.281,6.283,1.136,1.31),(5.637,26.409,6.791,.944,1.147),
+        (6.619,25.632,6.673,.406,.661)))
     bevel(h,C,.718,33.254,2.417,4.187,1.731,4.319,rz=-19)
     bevel(a,M,1.541,33.791,.786,2.12,.62,1.784,rz=-27)
     feather(a,2.849,33.267,-1.629,1,size=1.038,diadem=True)

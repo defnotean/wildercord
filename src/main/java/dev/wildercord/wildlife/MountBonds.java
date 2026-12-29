@@ -4,6 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wildercord.Wildercord;
 import dev.wildercord.cast.Fx;
+import dev.wildercord.cast.Targets;
+import dev.wildercord.folk.Everyday;
+import dev.wildercord.folk.Kindred;
+import dev.wildercord.player.WildercordAttachments;
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
+import dev.wildercord.world.sites.oathhold.TournamentRound;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -59,18 +68,25 @@ public final class MountBonds {
 
 	/** What riding is doing now, not saved: where it was a second ago, its last dash, the sprint key, how far it has fallen. */
 	private static final class Ride {
+		final UUID keeper;
+		Ride(UUID keeper) { this.keeper = keeper; }
 		Vec3 last;
 		// Halved like lastDash: now - Long.MIN_VALUE overflows negative, so a first ride never counted as fresh.
 		long seen = Long.MIN_VALUE / 2;
 		long lastDash = Long.MIN_VALUE / 2;
 		boolean sprint;
 		double fell;
-		boolean airborne;
+		boolean airborne, grounded;
 	}
 
 	private static final Map<AbstractHorse, Ride> RIDES = new WeakHashMap<>();
 
 	public static void init() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof AbstractHorse mount) {
+				changed(mount);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (player.getVehicle() instanceof AbstractHorse mount && player.level() instanceof ServerLevel level) {
@@ -80,8 +96,36 @@ public final class MountBonds {
 		});
 	}
 
+	/** Called after a handover, release or a complete load. Nothing to
+	 * tick or retain for unloaded mounts. Never act halfway through
+	 * creation, when the saved owner has not been read yet. */
+	public static void changed(AbstractHorse mount) {
+		if (!(mount.level() instanceof ServerLevel level) || mount.isRemoved() || level.getEntity(mount.getId()) != mount) {
+			return;
+		}
+		Everyday.reassign(mount);
+		resetInvalid(mount);
+	}
+
+	private static boolean retains(AbstractHorse mount, UUID keeper) {
+		var owner = mount.getOwnerReference();
+		return MountBondRules.retained(keeper, owner == null ? null : owner.getUUID(),
+				mount.isTamed(), mount.hasAttached(WildercordAttachments.SPIRIT_UNTIL));
+	}
+
+	private static void resetInvalid(AbstractHorse mount) {
+		var ride = RIDES.get(mount);
+		if (ride != null && !retains(mount, ride.keeper)) RIDES.remove(mount);
+		var stored = mount.getAttached(BOND);
+		if (stored != null && !retains(mount, stored.owner().orElse(null))) {
+			mount.removeAttached(BOND);
+			apply(mount, 0);
+		}
+	}
+
 	/** The bond {@code player} has with {@code mount}: none unless it's theirs. */
 	public static Bond bond(AbstractHorse mount, Player player) {
+		if (!retains(mount, player.getUUID())) return Bond.NONE;
 		Bond bond = mount.getAttachedOrElse(BOND, Bond.NONE);
 		return bond.owner().filter(player.getUUID()::equals).isPresent() ? bond : Bond.NONE;
 	}
@@ -97,9 +141,14 @@ public final class MountBonds {
 	 * it deepens. Returns the bond as it now is.
 	 */
 	public static Bond grow(ServerLevel level, ServerPlayer player, AbstractHorse mount, int points) {
+		if (mount.level() != level || player.level() != level || !mount.isAlive() || !player.isAlive()
+				|| player.isSpectator() || mount.isRemoved() || player.isRemoved()) return Bond.NONE;
+		resetInvalid(mount);
+		if (!retains(mount, player.getUUID())) return Bond.NONE;
+		if (points <= 0) return bond(mount, player);
 		Bond stored = mount.getAttachedOrElse(BOND, Bond.NONE);
 		Bond before = bond(mount, player);
-		Bond after = new Bond(Optional.of(player.getUUID()), Math.max(0, before.points() + points));
+		Bond after = new Bond(Optional.of(player.getUUID()), MountBondRules.score(before.points(), points));
 		mount.setAttached(BOND, after);
 		if (after.level() != stored.level()) {
 			apply(mount, after.level());
@@ -137,17 +186,27 @@ public final class MountBonds {
 		Fx.sound(level, mount.position(), SoundEvents.PLAYER_LEVELUP, 0.6F, 1.4F);
 	}
 
+	private static boolean pilot(ServerLevel level, ServerPlayer player, AbstractHorse mount) {
+		return mount.level() == level && player.level() == level && mount.isAlive() && player.isAlive()
+				&& !mount.isRemoved() && !player.isRemoved() && !player.isSpectator()
+				&& player.getVehicle() == mount && mount.getControllingPassenger() == player
+				&& retains(mount, player.getUUID());
+	}
+
 	private static void tick(ServerLevel level, ServerPlayer player, AbstractHorse mount) {
-		if (!owns(player, mount)) {
+		resetInvalid(mount);
+		if (!pilot(level, player, mount)) {
 			return;
 		}
-		Ride ride = RIDES.computeIfAbsent(mount, m -> new Ride());
+		Ride ride = RIDES.computeIfAbsent(mount, m -> new Ride(player.getUUID()));
 		long now = level.getGameTime();
 		Bond bond = bond(mount, player);
-		if (ride.last == null || now - ride.seen > 1) {
+		if (ride.last == null || now < ride.seen || now - ride.seen > 1) {
 			// A fresh ride: start measuring from here, and say how the bond stands.
 			ride.last = mount.position();
 			ride.airborne = false;
+			ride.grounded = mount.onGround();
+			ride.sprint = player.getLastClientInput().sprint();
 			ride.fell = 0;
 			int next = MountBondRules.next(bond.level());
 			player.sendOverlayMessage(next < 0
@@ -171,7 +230,8 @@ public final class MountBonds {
 		}
 		ride.sprint = sprint;
 
-		if (!mount.onGround()) {
+		if (mount.onGround()) ride.grounded = true;
+		if (!mount.onGround() && ride.grounded) {
 			ride.airborne = true;
 			ride.fell = Math.max(ride.fell, mount.fallDistance);
 		} else if (ride.airborne) {
@@ -185,6 +245,8 @@ public final class MountBonds {
 
 	/** Throws {@code mount} forward along its heading. */
 	public static void dash(ServerLevel level, AbstractHorse mount) {
+		if (!(mount.getControllingPassenger() instanceof ServerPlayer rider) || !pilot(level, rider, mount)
+				|| !mount.onGround() || !MountBondRules.dashes(bond(mount, rider).level())) return;
 		double[] v = MountBondRules.dash(mount.getYRot());
 		mount.setDeltaMovement(v[0], mount.getDeltaMovement().y, v[2]);
 		mount.needsSync = true;
@@ -192,21 +254,41 @@ public final class MountBonds {
 		Fx.sound(level, mount.position(), SoundEvents.HORSE_GALLOP, 1.0F, 1.2F);
 	}
 
-	/**
-	 * Lands with a strike: everything living within reach, apart from {@code rider}, their mount, its other riders and
-	 * their own tame animals, is hurt and thrown back. Players are spared. Returns how many it struck.
-	 */
+	/** A grounded shock cannot cross a closed gate or climb through a
+	 * neighbouring floor. Check at hoof height, not the rider's eyes. */
+	private static boolean exposed(ServerLevel level, AbstractHorse mount, LivingEntity target) {
+		if (!MountBondRules.canReach(target.distanceToSqr(mount), target.getY() - mount.getY())) return false;
+		var from = mount.position().add(0, .28, 0);
+		var to = target.position().add(0, Math.min(.28, target.getBbHeight() * .5), 0);
+		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mount))
+				.getType() == HitResult.Type.MISS;
+	}
+
+	private static boolean bystander(ServerPlayer rider, LivingEntity target) {
+		if (target instanceof Player || !target.isAlive() || target.isPassengerOfSameVehicle(rider)
+				|| target instanceof net.minecraft.world.entity.decoration.ArmorStand
+				|| target instanceof dev.wildercord.pet.RuskHound || target instanceof BondedSkyray
+				|| target.hasAttached(FoxCompanions.BOND) || Targets.playerPet(target) || Targets.isAlly(rider, target)
+				|| OathholdLaw.isProtectedPerson(target) || TournamentRound.duelist(target)) return true;
+		if (target instanceof OwnableEntity pet && pet.getOwnerReference() != null
+				&& (pet.getOwnerReference().getUUID().equals(rider.getUUID())
+					|| target instanceof dev.wildercord.monster.CofferMimic
+					|| target instanceof dev.wildercord.familiar.Wisp)) return true;
+		var family = Kindred.of(target.getType());
+		return family == Kindred.PERSON || family == Kindred.TEACHER;
+	}
+
+	/** The owner's landing leaves bystanders and companions out of the
+	 * fight. A refused hit never delivers its movement component. */
 	public static int strike(ServerLevel level, ServerPlayer rider, AbstractHorse mount) {
+		if (!pilot(level, rider, mount) || !mount.onGround()
+				|| !MountBondRules.strikes(bond(mount, rider).level())) return 0;
 		int struck = 0;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, mount.getBoundingBox().inflate(MountBondRules.STRIKE_RADIUS),
-			e -> e != mount && e != rider && !(e instanceof Player) && !e.isPassengerOfSameVehicle(rider) && e.isAlive()
-				&& !(e instanceof OwnableEntity pet && pet.getOwnerReference() != null && pet.getOwnerReference().getUUID().equals(rider.getUUID())))) {
-			if (target.distanceToSqr(mount) > MountBondRules.STRIKE_RADIUS * MountBondRules.STRIKE_RADIUS) {
-				continue;
-			}
-			if (target.hurtServer(level, level.damageSources().mobAttack(mount), MountBondRules.STRIKE_DAMAGE)) {
-				struck++;
-			}
+			e -> e != mount && !bystander(rider, e))) {
+			if (!exposed(level, mount, target)
+					|| !target.hurtServer(level, level.damageSources().mobAttack(mount), MountBondRules.STRIKE_DAMAGE)) continue;
+			struck++;
 			Vec3 away = target.position().subtract(mount.position()).multiply(1, 0, 1).normalize().scale(MountBondRules.STRIKE_KNOCKBACK);
 			target.push(away.x, 0.35, away.z);
 			target.needsSync = true;

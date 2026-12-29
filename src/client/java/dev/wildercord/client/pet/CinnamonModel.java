@@ -158,6 +158,28 @@ public final class CinnamonModel extends EntityModel<CinnamonRenderState> {
 		} else if (!state.sleeping && state.walkAnimationSpeed < .05F && state.ageInTicks % 211 > 185) {
 			head.zRot = Mth.sin((state.ageInTicks % 211 - 185) * Mth.PI / 26) * .22F;
 		}
+		if (state.sitting && !state.sleeping && !state.flying && !state.exhausted &&
+			!state.hitPaused && state.lick < 0 && (state.wantsToy || state.wantsCompany)) {
+			float t = state.ageInTicks;
+			float wave = Mth.sin(t * .18F);
+			if (state.wantsToy) {
+				float lift = .5F + .5F * Mth.sin(t * .23F);
+				frontLeft.xRot -= lift * .72F;
+				frontLeft.zRot = lift * .12F;
+				leftEar.zRot = -.18F * wave;
+				rightEar.zRot = .14F * wave;
+				head.zRot = .21F + wave * .07F;
+				head.xRot -= .12F;
+				tail.yRot = Mth.sin(t * .56F) * .63F;
+			} else {
+				head.y += 1.3F + .18F * wave;
+				head.xRot += .27F;
+				head.zRot = -.18F;
+				leftEar.zRot = .14F;
+				rightEar.zRot = -.14F;
+				tail.yRot = -.52F + wave * .09F;
+			}
+		}
 		if (state.sleeping) {
 			body.y = 2; body.yRot = .12F;
 			head.y = 18; head.yRot = -.48F; head.xRot = .22F; head.zRot = -.10F;

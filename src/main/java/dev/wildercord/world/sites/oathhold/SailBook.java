@@ -203,6 +203,7 @@ public final class SailBook {
     };
     static void init(){
         Data.init();
+        FlyBook.init();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var p:server.getPlayerList().getPlayers()){
                 long now=p.level().getGameTime();

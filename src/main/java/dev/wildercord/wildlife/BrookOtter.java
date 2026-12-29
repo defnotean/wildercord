@@ -1,5 +1,12 @@
 package dev.wildercord.wildlife;
 
+import dev.wildercord.folk.Aside;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import dev.wildercord.player.WildercordAttachments;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -66,14 +73,14 @@ public class BrookOtter extends Animal {
 	private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(BrookOtter.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> RIGHT = SynchedEntityData.defineId(BrookOtter.class, EntityDataSerializers.BOOLEAN);
 
-	private @Nullable UUID truster;
-	private long fedAt = -1, huntedAt = -OtterRules.HUNT_REST, giftedAt;
-	/** Holding paws: the other otter, and whether this one leads (the other drifts at its side). */
-	private @Nullable BrookOtter partner;
-	private boolean leads;
+	private OtterBank bank = OtterBank.CLEAR;
+	private @Nullable OtterCompany meeting;
+	private @Nullable UUID spectator;
+	private long invitation = -1;
+	private boolean swapSeen;
 
 	/** Client: how far it lies on its back, sits up, swims, knocks or eats, and holds out a paw, eased, this tick's and last. */
-	public float back, backO, sit, sitO, swim, swimO, crack, crackO, hold, holdO;
+	public float back, backO, sit, sitO, swim, swimO, crack, crackO, hold, holdO, mirror, mirrorO;
 
 	public BrookOtter(EntityType<? extends BrookOtter> type, Level level) {
 		super(type, level);
@@ -140,6 +147,7 @@ public class BrookOtter extends Animal {
 	}
 
 	private void pose(int pose, int ticks) {
+		if (pose == OtterRules.JUGGLE && pose() != OtterRules.JUGGLE) entityData.set(RIGHT, true);
 		entityData.set(POSE, pose);
 		entityData.set(LEFT, ticks);
 		if (pose != OtterRules.IDLE) {
@@ -183,6 +191,8 @@ public class BrookOtter extends Animal {
 			swim = WildlifeRules.approach(swim, isInWater() && !lying ? 1 : 0, 0.15F);
 			crackO = crack;
 			crack = WildlifeRules.approach(crack, pose == OtterRules.CRACK ? 1 : 0, 0.2F);
+			mirrorO = mirror;
+			mirror = WildlifeRules.approach(mirror, pose == OtterRules.JUGGLE && !reachesRight() ? 1 : 0, .15F);
 			holdO = hold;
 			hold = WildlifeRules.approach(hold, pose == OtterRules.HOLD ? 1 : 0, 0.1F);
 		}
@@ -202,31 +212,35 @@ public class BrookOtter extends Animal {
 		if (isVehicle() && !floating()) {
 			ejectPassengers();
 		}
+		if (meeting != null) {
+			meeting.step(level, this);
+			return;
+		}
+		observeFlint(now);
 		gift(level, now);
 		int pose = pose(), left = poseLeft();
 		if (pose != OtterRules.IDLE) {
 			if (pose == OtterRules.CRACK) {
 				knock(level, left);
-			} else if (pose == OtterRules.JUGGLE && left % 12 == 0) {
-				playSound(SoundEvents.STONE_HIT, 0.2F, 1.9F);
+			} else if (pose == OtterRules.JUGGLE && (OtterRules.JUGGLE_TICKS - left) % 12 == 0) {
+				playSound(SoundEvents.STONE_HIT, 0.2F, reachesRight() ? 1.9F : 1.58F);
 			} else if (pose == OtterRules.FLOAT && tickCount % 20 == 0) {
-				seekHand(level);
+				OtterCompany.meet(level, this);
+				if (meeting != null) return;
 				if (pose() == OtterRules.FLOAT && random.nextInt(OtterRules.CRACK_ODDS / 20) == 0) {
 					entityData.set(HELD, OtterRules.SHELL);
 					pose(OtterRules.CRACK, OtterRules.CRACK_TICKS);
 					return;
 				}
 			}
-			if (pose() == OtterRules.HOLD && !stillHolding()) {
-				letGo();
+			if (pose() == OtterRules.HOLD) {
+				pose(OtterRules.FLOAT, 60);
 				return;
 			}
 			// Floating ends as soon as it is out of the water; a meal or a shell done afloat, it floats on a while.
 			boolean afloat = pose == OtterRules.FLOAT || pose == OtterRules.HOLD || pose == OtterRules.CRACK && held() == OtterRules.SHELL;
 			if (left <= 1 || afloat && !isInWater()) {
-				if (pose == OtterRules.HOLD) {
-					letGo();
-				} else if (pose == OtterRules.CRACK && left <= 1 && isInWater()) {
+				if (pose == OtterRules.CRACK && left <= 1 && isInWater()) {
 					pose(OtterRules.FLOAT, OtterRules.FLOAT_TICKS / 3);
 				} else {
 					pose(OtterRules.IDLE, 0);
@@ -266,70 +280,51 @@ public class BrookOtter extends Animal {
 
 	// ------------------------------------------------------------------ holding paws
 
-	/** Floating alone, it looks for another otter floating alone nearby to drift over to and take by the paw. */
-	private void seekHand(ServerLevel level) {
-		if (partner != null || isBaby()) {
-			return;
-		}
-		BrookOtter other = level.getEntitiesOfClass(BrookOtter.class, getBoundingBox().inflate(OtterRules.HOLD_RANGE),
-				o -> o != this && o.partner == null && o.isInWater() && OtterRules.holds(pose(), o.pose(), o.isBaby(), distanceTo(o)))
-			.stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-		if (other == null) {
-			return;
-		}
-		boolean right = OtterRules.partnerOnRight(other.position().subtract(position()).dot(right(getYRot())));
-		partner = other;
-		leads = true;
-		other.partner = this;
-		other.leads = false;
+	private boolean calm() {
+		return isAlive() && !isRemoved() && !isNoAi() && !isBaby() && !isPassenger() && !isVehicle() && !isLeashed()
+				&& hurtTime == 0 && !isOnFire() && getTarget() == null && !hasAttached(WildercordAttachments.SPIRIT_UNTIL);
+	}
+
+	boolean available(long now) {
+		return meeting == null && pose() == OtterRules.FLOAT && isInWater() && getFluidHeight(FluidTags.WATER) <= .79
+				&& now >= bank.pause() && calm();
+	}
+
+	void join(OtterCompany pair, boolean right) {
+		meeting = pair;
 		entityData.set(RIGHT, right);
-		other.entityData.set(RIGHT, !right);
-		pose(OtterRules.HOLD, OtterRules.HOLD_TICKS);
-		other.pose(OtterRules.HOLD, OtterRules.HOLD_TICKS);
-		playSound(SoundEvents.FOX_AMBIENT, 0.4F, 1.8F);
 	}
 
-	private boolean stillHolding() {
-		BrookOtter other = partner;
-		return other != null && other.isAlive() && other.partner == this && other.pose() == OtterRules.HOLD && isInWater()
-			&& distanceTo(other) < OtterRules.HOLD_RANGE * 1.5;
+	boolean participating(OtterCompany pair) {
+		return meeting == pair && calm() && isInWater();
 	}
 
-	/** They let go, and float on a little while, each alone. */
-	private void letGo() {
-		BrookOtter other = partner;
-		partner = null;
-		if (other != null && other.partner == this) {
-			other.partner = null;
-			if (other.pose() == OtterRules.HOLD) {
-				other.pose(other.isInWater() ? OtterRules.FLOAT : OtterRules.IDLE, 60);
-			}
-		}
-		if (pose() == OtterRules.HOLD) {
-			pose(isInWater() ? OtterRules.FLOAT : OtterRules.IDLE, 60);
-		}
+	void joined(int left) {
+		if (pose() != OtterRules.HOLD) pose(OtterRules.HOLD, left);
+		else entityData.set(LEFT, left);
 	}
 
-	/** Its right, for a yaw in degrees. */
-	private static Vec3 right(float yaw) {
-		float r = yaw * Mth.DEG_TO_RAD;
-		return new Vec3(-Mth.cos(r), 0, -Mth.sin(r));
+	void release(OtterCompany pair) {
+		if (meeting != pair) return;
+		meeting = null;
+		if (!isAlive() || isRemoved()) return;
+		bank = bank.letGo(level().getGameTime(), Life.trait(this, dev.wildercord.folk.Temperament.Trait.SOCIABILITY));
+		pose(isInWater() ? OtterRules.FLOAT : OtterRules.IDLE, 60);
 	}
 
-	/** Two otters holding paws shouldn't shove each other apart. */
+	boolean approaching() { return meeting != null && pose() == OtterRules.FLOAT; }
+
 	@Override
 	protected void doPush(Entity entity) {
-		if (entity == partner) {
-			return;
-		}
-		super.doPush(entity);
+		if (meeting == null || !meeting.linked(this, entity)) super.doPush(entity);
 	}
 
 	// ------------------------------------------------------------------ a pup riding on its belly
 
 	@Override
 	protected boolean canAddPassenger(Entity entity) {
-		return entity instanceof BrookOtter pup && pup.isBaby() && getPassengers().isEmpty();
+		return entity instanceof BrookOtter pup && pup.isBaby() && !isBaby() && !isVehicle() && meeting == null
+				&& pup.parentNear(this);
 	}
 
 	/** The pup rides; it doesn't steer. */
@@ -355,24 +350,102 @@ public class BrookOtter extends Animal {
 
 	// ------------------------------------------------------------------ trust and gifts
 
+	@Override
+	protected void addAdditionalSaveData(ValueOutput out) {
+		super.addAdditionalSaveData(out);
+		var live = bank.at(level().getGameTime());
+		if (live != OtterBank.CLEAR && !hasAttached(WildercordAttachments.SPIRIT_UNTIL))
+			out.store("otter_bank", OtterBank.CODEC, live);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput in) {
+		super.readAdditionalSaveData(in);
+		if (meeting != null) meeting.end();
+		bank = in.read("otter_bank", OtterBank.CODEC).orElse(OtterBank.CLEAR).at(level().getGameTime());
+		spectator = null;
+		invitation = -1;
+		pose(OtterRules.IDLE, 0);
+	}
+
+	OtterBank bank() { return bank; }
+
 	private @Nullable Player truster() {
-		if (truster == null || !OtterRules.trusts(level().getGameTime() - fedAt)) {
-			return null;
-		}
-		Player player = level().getPlayerByUUID(truster);
+		if (!bank.trusts(level().getGameTime())) return null;
+		Player player = level().getPlayerByUUID(bank.visitor());
 		return player != null && player.isAlive() && !player.isSpectator() ? player : null;
+	}
+
+	private boolean near(Player p, double range) {
+		return p.level() == level() && p.isAlive() && !p.isInvisible() && !p.isRemoved() && !p.isSpectator()
+				&& distanceToSqr(p) <= range * range && hasLineOfSight(p) && p.hasLineOfSight(this);
+	}
+
+	@Nullable ServerPlayer invited() {
+		long now = level().getGameTime();
+		return spectator != null && now >= invitation && now - invitation <= 230 && truster() instanceof ServerPlayer p
+				&& spectator.equals(p.getUUID()) && near(p, 7) ? p : null;
+	}
+
+	private static boolean flint(ItemStack s) {
+		return s.is(Items.FLINT) && ItemStack.isSameItemSameComponents(s, new ItemStack(Items.FLINT));
+	}
+
+	private boolean showFlint(ServerPlayer p) {
+		long now = level().getGameTime();
+		if (truster() != p || !near(p, 4) || !calm() || meeting != null || p.isPassenger() || p.hurtTime > 0
+				|| !p.getOffhandItem().isEmpty() || p.isUsingItem() || p.isSprinting()
+				|| pose() != OtterRules.IDLE && pose() != OtterRules.FLOAT
+				|| invitation >= 0 && now - invitation < 320 || !isInWater() && !onGround()) return false;
+		for (var task : getGoalSelector().getAvailableGoals()) {
+			if (task.isRunning() && (task.getGoal() instanceof BreedGoal || task.getGoal() instanceof PanicGoal
+					|| task.getGoal() instanceof Hunt)) return false;
+		}
+		spectator = p.getUUID();
+		invitation = now;
+		swapSeen = false;
+		getLookControl().setLookAt(p, 29, 24);
+		if (isInWater()) {
+			pose(OtterRules.FLOAT, 233);
+			Aside.to(p, this, getName().getString(),
+					"Up onto its back. Another otter that trusts you might like to join.", true);
+		} else {
+			pose(OtterRules.JUGGLE, OtterRules.JUGGLE_TICKS);
+			Aside.to(p, this, getName().getString(),
+					"A pebble from paw to paw. Try swapping the flint to your other hand.", true);
+		}
+		return true;
+	}
+
+	private void observeFlint(long now) {
+		if (pose() != OtterRules.JUGGLE || spectator == null || swapSeen) return;
+		var p = invited();
+		if (p == null || !near(p, 4.5) || now - invitation > OtterRules.JUGGLE_TICKS - 12 || isInWater()) {
+			spectator = null;
+			return;
+		}
+		if (flint(p.getMainHandItem()) && p.getOffhandItem().isEmpty()) return;
+		if (!p.getMainHandItem().isEmpty() || !flint(p.getOffhandItem()) || now - invitation < 10) {
+			spectator = null;
+			return;
+		}
+		swapSeen = true;
+		Life.remember(this, p, LifeHistory.Event.SHARED, "otter.pebble");
+		Life.remember(p, this, LifeHistory.Event.SHARED, "otter.pebble");
+		entityData.set(RIGHT, false);
+		Aside.to(p, this, getName().getString(), "The next toss starts on the other side too.", true);
 	}
 
 	/** Trusting someone and near them, now and then it drops a little something it found at their feet. */
 	private void gift(ServerLevel level, long now) {
-		if (tickCount % 40 != 0 || isBaby()) {
+		if (tickCount % 40 != 0 || !calm() || pose() != OtterRules.IDLE && pose() != OtterRules.FLOAT) {
 			return;
 		}
 		Player player = truster();
-		if (player == null || !OtterRules.gifts(true, distanceTo(player), now - giftedAt) || random.nextInt(3) != 0) {
+		if (player == null || !near(player, OtterRules.GIFT_RANGE) || !OtterRules.gifts(true, distanceTo(player), now - bank.gift()) || random.nextInt(3) != 0) {
 			return;
 		}
-		giftedAt = now;
+		bank = bank.brought(now);
 		ItemStack gift = switch (OtterRules.gift(random.nextInt(100))) {
 			case 0 -> new ItemStack(Items.CLAY_BALL, 1 + random.nextInt(2));
 			case 1 -> new ItemStack(Items.KELP);
@@ -380,7 +453,11 @@ public class BrookOtter extends Animal {
 			default -> new ItemStack(Items.GOLD_NUGGET);
 		};
 		getLookControl().setLookAt(player, 30, 30);
-		spawnAtLocation(level, gift);
+		var dropped = spawnAtLocation(level, gift);
+		if (dropped == null || dropped.isRemoved()) return;
+		dropped.setTarget(player.getUUID());
+		Life.remember(this, player, LifeHistory.Event.GIFT, "brook.find");
+		Life.remember(player, this, LifeHistory.Event.GIFT, "brook.find");
 		playSound(SoundEvents.FOX_SPIT, 0.6F, 1.6F);
 		level.broadcastEntityEvent(this, (byte) 18);
 	}
@@ -389,7 +466,8 @@ public class BrookOtter extends Animal {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		boolean hit = super.hurtServer(level, source, amount);
 		if (hit) {
-			letGo();
+			if (meeting != null) meeting.end();
+			spectator = null;
 			ejectPassengers();
 			if (pose() != OtterRules.IDLE) {
 				pose(OtterRules.IDLE, 0);
@@ -401,6 +479,10 @@ public class BrookOtter extends Animal {
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
+		if (hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && flint(held)) {
+			if (player instanceof ServerPlayer p && showFlint(p)) return InteractionResult.SUCCESS_SERVER;
+			return InteractionResult.PASS;
+		}
 		if (!isFood(held)) {
 			return super.mobInteract(player, hand);
 		}
@@ -410,9 +492,9 @@ public class BrookOtter extends Animal {
 				held.consume(1, player);
 			}
 			// Fed, it trusts you: hearts, and a happy chirp; its first gift comes a little sooner.
-			truster = player.getUUID();
-			fedAt = level().getGameTime();
-			giftedAt = fedAt - OtterRules.GIFT_REST / 2;
+			if (player instanceof ServerPlayer p && !isBaby() && !bank.trusts(level().getGameTime()))
+				Aside.to(p, this, getName().getString(), "Those paws are busy. Crouch and show a piece of flint with the other hand empty.", true);
+			bank = bank.meal(player.getUUID(), level().getGameTime());
 			level().broadcastEntityEvent(this, (byte) 18);
 			playSound(SoundEvents.FOX_EAT, 0.7F, 1.5F);
 		}
@@ -465,6 +547,8 @@ public class BrookOtter extends Animal {
 	private final class Posed extends Goal {
 		private float yaw;
 
+		@Override public boolean requiresUpdateEveryTick() { return true; }
+
 		Posed() {
 			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP, Goal.Flag.LOOK));
 		}
@@ -483,12 +567,10 @@ public class BrookOtter extends Animal {
 		@Override
 		public void tick() {
 			Vec3 v = getDeltaMovement();
-			BrookOtter other = partner;
-			if (other != null && !leads && pose() == OtterRules.HOLD) {
-				// At its partner's side, turned the same way.
-				yaw = other.getYRot();
-				Vec3 to = other.position().add(right(yaw).scale((other.reachesRight() ? 1 : -1) * OtterRules.HOLD_GAP)).subtract(position());
-				v = new Vec3(to.x * 0.3, v.y, to.z * 0.3);
+			if (meeting != null) {
+				yaw = meeting.turn(BrookOtter.this, yaw);
+				var across = meeting.paddle(BrookOtter.this);
+				v = new Vec3(across.x, v.y, across.z);
 			} else {
 				// Drifting a little, slowly turning.
 				yaw += Mth.sin(tickCount * 0.013F + getId()) * 0.15F;
@@ -508,6 +590,12 @@ public class BrookOtter extends Animal {
 		}
 	}
 
+	boolean prey(AbstractFish f) {
+		return (f instanceof Cod || f instanceof Salmon) && f.isAlive() && !f.isRemoved()
+				&& f.level() == level() && !f.fromBucket() && !f.hasCustomName() && !f.isPersistenceRequired()
+				&& hasLineOfSight(f);
+	}
+
 	/** A hunt: it darts after a cod or a salmon, catches it, then floats on its back to eat it. */
 	private final class Hunt extends Goal {
 		private @Nullable AbstractFish fish;
@@ -520,18 +608,18 @@ public class BrookOtter extends Animal {
 		@Override
 		public boolean canUse() {
 			if (pose() != OtterRules.IDLE || tickCount % 20 != 0 || isPassenger() || !(level() instanceof ServerLevel level)
-				|| !OtterRules.hunts(isBaby(), 0, level.getGameTime() - huntedAt)) {
+				|| !OtterRules.hunts(isBaby(), 0, level.getGameTime() - bank.hunt())) {
 				return false;
 			}
 			fish = level.getEntitiesOfClass(AbstractFish.class, getBoundingBox().inflate(OtterRules.HUNT_RANGE),
-					f -> (f instanceof Cod || f instanceof Salmon) && f.isAlive())
+					BrookOtter.this::prey)
 				.stream().min(Comparator.comparingDouble(BrookOtter.this::distanceToSqr)).orElse(null);
-			return fish != null && OtterRules.hunts(isBaby(), distanceTo(fish), level.getGameTime() - huntedAt);
+			return fish != null && OtterRules.hunts(isBaby(), distanceTo(fish), level.getGameTime() - bank.hunt());
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return fish != null && fish.isAlive() && ticks < 300 && distanceTo(fish) < OtterRules.HUNT_RANGE * 1.5 && pose() == OtterRules.IDLE;
+			return fish != null && prey(fish) && ticks < 300 && distanceTo(fish) < OtterRules.HUNT_RANGE * 1.5 && pose() == OtterRules.IDLE;
 		}
 
 		@Override
@@ -541,7 +629,7 @@ public class BrookOtter extends Animal {
 
 		@Override
 		public void stop() {
-			huntedAt = level().getGameTime();
+			bank = bank.chased(level().getGameTime());
 			fish = null;
 			getNavigation().stop();
 		}
@@ -554,16 +642,30 @@ public class BrookOtter extends Animal {
 			ticks++;
 			getLookControl().setLookAt(fish, 30, 30);
 			if (distanceTo(fish) < 1.3) {
-				fish.hurtServer(level, damageSources().mobAttack(BrookOtter.this), OtterRules.BITE);
+				if (!prey(fish) || !fish.hurtServer(level, damageSources().mobAttack(BrookOtter.this), OtterRules.BITE)) {
+					fish = null;
+					return;
+				}
 				playSound(SoundEvents.FOX_BITE, 0.7F, 1.4F);
 				level.sendParticles(ParticleTypes.BUBBLE, fish.getX(), fish.getY(), fish.getZ(), 8, 0.2, 0.2, 0.2, 0.05);
+				boolean caught = !fish.isAlive();
 				fish = null;
+				if (!caught) return;
 				entityData.set(HELD, OtterRules.FISH);
 				pose(OtterRules.CRACK, OtterRules.CRACK_TICKS);
 			} else if (ticks % 5 == 1) {
 				getNavigation().moveTo(fish, 1.6);
 			}
 		}
+	}
+
+	private boolean parentNear(BrookOtter adult) {
+		if (!(level() instanceof ServerLevel l) || !isInWater() || !adult.floating()
+				|| adult.isBaby() || adult.meeting != null || !adult.isAlive() || adult.isRemoved()) return false;
+		var family = Life.history(this);
+		boolean known = family.memories().stream().anyMatch(m -> m.what() == LifeHistory.Event.BIRTH && m.subject().equals("my_parent"));
+		return OtterBank.parent(known, family.raisedBy(Life.identity(adult)), distanceTo(adult),
+				OtterCompany.clear(l, this, adult));
 	}
 
 	/** A pup in the water climbs onto a floating parent's belly to ride. */
@@ -573,11 +675,13 @@ public class BrookOtter extends Animal {
 			if (!isBaby() || isPassenger() || tickCount % 20 != 0 || !isInWater()) {
 				return false;
 			}
-			BrookOtter parent = level().getEntitiesOfClass(BrookOtter.class, getBoundingBox().inflate(2.5),
-				o -> !o.isBaby() && o.floating() && !o.isVehicle()).stream().findFirst().orElse(null);
+			BrookOtter parent = level().getEntitiesOfClass(BrookOtter.class, getBoundingBox().inflate(1.1),
+				o -> !o.isVehicle() && parentNear(o)).stream().min(Comparator.comparingDouble(BrookOtter.this::distanceToSqr)).orElse(null);
 			if (parent != null) {
 				startRiding(parent);
 				if (isPassenger()) {
+					Life.remember(BrookOtter.this, parent, LifeHistory.Event.SHARED, "otter.belly");
+					Life.remember(parent, BrookOtter.this, LifeHistory.Event.SHARED, "otter.belly");
 					playSound(SoundEvents.GENERIC_SPLASH, 0.2F, 1.8F);
 				}
 			}

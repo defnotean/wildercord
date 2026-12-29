@@ -143,13 +143,31 @@ public class BridgeExchangeTest extends CrewWalkTest {
     }
     private void propose(){
         if(unaided())return;
+        String[] expected=new String[4];
         server(()->{
             var a=worker(BRASS);
+            int turn=meeting().turn()-1;
+            expected[0]=worker(BridgeStory.at(0).speaker(turn)).watch().name();
+            expected[1]=a.watch().name();
+            expected[2]=worker(ROPE).watch().name();
+            expected[3]=worker(DRUM).watch().name();
             a.mobInteract(user(),InteractionHand.MAIN_HAND);
             check(FolkTalk.listening(user(),a),"unable to ask "+trace());
         });
         client.waitForScreen(ConversationScreen.class);client.waitTicks(5);
-        picture(scene("join"));pick(0);picture(scene("weigh"));pick(2);picture(scene("quote"));
+        client.runOnClient(mc->{
+            var menu=(ConversationScreen)mc.gui.screen();
+            check(menu.speakingName().getString().equals(expected[0]) && menu.getTitle().getString().contains(expected[1]),
+                "the current voice or the person taking replies was lost");
+            System.out.println("BRIDGE hearing "+expected[0]+", responding through "+expected[1]);
+        });
+        picture(scene("join"));pick(0);picture(scene("weigh"));
+        client.runOnClient(mc->{
+            var notes=dev.wildercord.client.SpeakingPace.recent();
+            check(notes.size()>=2 && notes.get(notes.size()-2).getString().startsWith(expected[2]+"   ")
+                && notes.getLast().getString().startsWith(expected[3]+"   "),"opinions under the wrong name");
+        });
+        pick(2);picture(scene("quote"));
         server(()->{
             check(order().plan()==OPEN,"an estimate became an order");
             balance(2);
@@ -160,6 +178,13 @@ public class BridgeExchangeTest extends CrewWalkTest {
             // The old Confirm button has no authority after the turn
             // expires. Let the server refresh the stale page.
             pick(0);picture(scene("late_reply"));
+            client.runOnClient(mc->{
+                var notes=dev.wildercord.client.SpeakingPace.recent();
+                check(notes.stream().noneMatch(t->t.getString().contains("Give one plain string. Test both.")),
+                    "expired confirmation entered the player's history");
+                check(notes.getLast().getString().contains("Things have changed since you asked."),
+                    "no chance to ask what changed after the estimate expired");
+            });
             server(()->{
                 balance(2);
                 check(order().helper().equals(LifeHistory.NONE) && order().plan()!=BOTH,"accepted an expired offer");

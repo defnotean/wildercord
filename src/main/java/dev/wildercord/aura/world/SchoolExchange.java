@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * the start of each beat. The same steel handles all their contacts. */
 final class SchoolExchange {
     final SchoolForms.Form form;
+    final MasterLesson.Exchange review;
     private final Vec3 mark;
     private final SchoolCadence tempo;
     private final Vec3 bearing;
@@ -20,6 +21,7 @@ final class SchoolExchange {
 
     SchoolExchange(SchoolForms.Form form,SwordMaster master,LivingEntity target) {
         this.form=form;
+        review=new MasterLesson.Exchange(target.getUUID(),form);
         tempo=SchoolCadence.of(MastersRules.schoolId(form.school()));
         bearing=master.flatLook();
         mark=master.readTurn(target,form.beats().getFirst(),bearing,form.range(),master.readOpening(target,form.combo()));

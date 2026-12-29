@@ -1,6 +1,8 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.client.ReadingArea;
+import dev.wildercord.folk.Utterance;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -72,6 +74,33 @@ class InPassingTest {
             for(boolean found:shown)assertTrue(found);
             assertEquals((n-1)/plate.rows()*plate.rows(),plate.first(n,900,156));
         }
+    }
+    private Utterance cue(int id,int listener,long time,int volume){
+        return new Utterance(id,new UUID(id,1),listener,-1,time,"hua/want",volume);
+    }
+    @Test void aPrivateAnswerCannotBeDisplacedBySomeoneBrushingPast(){
+        var mine=cue(7,2,21,Utterance.PRIVATE);
+        var theirs=cue(8,3,20,Utterance.PRIVATE);
+        var call=cue(9,2,20,Utterance.CALL);
+        var passer=cue(10,11,20,Utterance.STREET);
+        for(int shown:new int[]{-1,7,8,9,10})for(double d:new double[]{0,.1,.99,2,5}){
+            assertTrue(StreetVoices.leads(mine,35,passer,d,2,shown));
+            assertTrue(StreetVoices.leads(call,85,passer,d,2,shown));
+            assertFalse(StreetVoices.leads(passer,d,mine,35,2,shown));
+            assertFalse(StreetVoices.leads(call,d,mine,35,2,shown));
+            assertFalse(StreetVoices.leads(theirs,d,null,0,2,shown));
+            assertFalse(StreetVoices.leads(theirs,d,passer,13,2,shown));
+            assertTrue(StreetVoices.leads(mine,35,cue(12,2,19,Utterance.PRIVATE),d,2,shown));
+        }
+    }
+    @Test void walkingPartnersKeepTheirLineWhenTheirDistancesNearlyMatch(){
+        var first=cue(7,8,15,Utterance.STREET);
+        var second=cue(8,7,20,Utterance.STREET);
+        assertTrue(StreetVoices.leads(first,4,second,4,3,-1));
+        assertFalse(StreetVoices.leads(second,4,first,4,3,-1));
+        assertFalse(StreetVoices.leads(second,3.9,first,4,3,7));
+        assertTrue(StreetVoices.leads(first,4,second,3.9,3,7));
+        assertTrue(StreetVoices.leads(second,2,first,4,3,7));
     }
     @Test void neverLogAnUnseenPageFromAnInterruptedOrLateLine(){
         var complete=new InPassing.Reading();

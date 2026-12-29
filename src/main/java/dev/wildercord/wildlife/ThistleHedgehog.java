@@ -1,6 +1,15 @@
 package dev.wildercord.wildlife;
 
+import dev.wildercord.folk.Aside;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import dev.wildercord.folk.ThistleField;
+import dev.wildercord.player.WildercordAttachments;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import static dev.wildercord.folk.Temperament.Trait.*;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -54,9 +63,16 @@ public class ThistleHedgehog extends TamableAnimal {
 	private static final byte SNEEZE = 70;
 	private static final Item[] GIFTS = {Items.SWEET_BERRIES, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM, Items.DANDELION, Items.APPLE, Items.BEETROOT_SEEDS};
 
-	/** Who fed it last, when, and when its gift comes (-1 for none). */
-	private @Nullable UUID truster;
-	private long fedAt = -1, giftAt = -1;
+	private static final EntityDataAccessor<Long> FORAGE = SynchedEntityData.defineId(ThistleHedgehog.class, EntityDataSerializers.LONG);
+	private @Nullable ThistlePouch pouch;
+	private long nextOffer, awaySince = -1;
+	private boolean guiding;
+	public long forageCue() { return entityData.get(FORAGE); }
+	ThistlePouch pouch() { return pouch; }
+	private void signal(int kind, int ticks) {
+		boolean right = Life.trait(this, CURIOSITY) >= Life.trait(this, CAUTION);
+		entityData.set(FORAGE, ThistlePose.cue(level().getGameTime(), kind, right, ticks));
+	}
 
 	/** Client: how far it is curled (1 tight, less while peeking out) and how far into a sneeze, eased, this tick's and last. */
 	public float curl, curlO, sneeze, sneezeO;
@@ -73,6 +89,7 @@ public class ThistleHedgehog extends TamableAnimal {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(CURL, 0);
+		builder.define(FORAGE, 0L);
 	}
 
 	public int curlLeft() {
@@ -93,6 +110,7 @@ public class ThistleHedgehog extends TamableAnimal {
 		goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.15, 5.0F, 2.0F));
 		goalSelector.addGoal(5, new FollowTruster());
 		goalSelector.addGoal(6, new FollowParentGoal(this, 1.1));
+		goalSelector.addGoal(6, new SearchTogether());
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
 		goalSelector.addGoal(9, new RandomLookAroundGoal(this));
@@ -129,7 +147,7 @@ public class ThistleHedgehog extends TamableAnimal {
 			}
 		} else if (tickCount % 5 == 0 && startled(level)) {
 			curlUp();
-		} else if (random.nextInt(HedgehogRules.SNEEZE_ODDS) == 0) {
+		} else if (!guiding && random.nextInt(HedgehogRules.SNEEZE_ODDS) == 0) {
 			level.broadcastEntityEvent(this, SNEEZE);
 			playSound(SoundEvents.PANDA_SNEEZE, 0.5F, 1.9F + random.nextFloat() * 0.2F);
 		}
@@ -151,53 +169,97 @@ public class ThistleHedgehog extends TamableAnimal {
 			playSound(SoundEvents.ARMADILLO_ROLL, 0.7F, 1.5F);
 		}
 		entityData.set(CURL, HedgehogRules.CURL_TICKS);
+		entityData.set(FORAGE, 0L);
 		getNavigation().stop();
 	}
 
-	/** Its owner, always; otherwise whoever fed it last, for a while. */
+	private UUID keeper() {
+		return isTame() && getOwnerReference() != null ? getOwnerReference().getUUID() : LifeHistory.NONE;
+	}
+
+	private boolean fresh(long now) {
+		return pouch != null && !hasAttached(WildercordAttachments.SPIRIT_UNTIL) && pouch.valid(isTame(), keeper(), now);
+	}
+
 	private boolean trusts(Player player) {
-		return isOwnedBy(player) || player.getUUID().equals(truster) && HedgehogRules.trusts(level().getGameTime() - fedAt);
+		return isTame() ? isOwnedBy(player) : fresh(level().getGameTime()) && player.getUUID().equals(pouch.keeper());
 	}
 
 	private @Nullable Player truster() {
 		if (isTame()) {
 			return getOwner() instanceof Player owner && owner.isAlive() && !owner.isSpectator() ? owner : null;
 		}
-		if (truster == null || !HedgehogRules.trusts(level().getGameTime() - fedAt)) {
-			return null;
-		}
-		Player player = level().getPlayerByUUID(truster);
+		if (!fresh(level().getGameTime())) return null;
+		Player player = level().getPlayerByUUID(pouch.keeper());
 		return player != null && player.isAlive() && !player.isSpectator() ? player : null;
 	}
 
-	/**
-	 * Its gift, when it's due: handed over once it's beside whoever fed it, and given up if the trust runs out first. A tame
-	 * one keeps bringing its owner things, waiting for them however long they're away.
-	 */
+	private void schedule(UUID friend, boolean first) {
+		awaySince = -1;
+		pouch = ThistlePouch.plan(friend, isTame(), level().getGameTime(), first,
+				random.nextDouble(), random.nextDouble(), random.nextDouble());
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput out) {
+		super.addAdditionalSaveData(out);
+		long now = level().getGameTime();
+		if (fresh(now)) out.store(ThistlePouch.KEY, ThistlePouch.CODEC, pouch);
+		if (curled()) out.putLong("thistle_startled_until", now + curlLeft());
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput in) {
+		super.readAdditionalSaveData(in);
+		long now = level().getGameTime();
+		pouch = in.read(ThistlePouch.KEY, ThistlePouch.CODEC).orElse(null);
+		if (!fresh(now)) pouch = null;
+		guiding = false;
+		nextOffer = 0;
+		awaySince = -1;
+		entityData.set(FORAGE, 0L);
+		entityData.set(CURL, ThistlePouch.curlRemaining(in.getLongOr("thistle_startled_until", -1L), now));
+	}
+
+	private static String subject(int item) {
+		return switch (item) {
+			case HedgehogRules.DANDELION -> "thistle.dandelion";
+			case HedgehogRules.BROWN_MUSHROOM -> "thistle.brown";
+			case HedgehogRules.RED_MUSHROOM -> "thistle.red";
+			case HedgehogRules.BERRIES -> "thistle.berries";
+			case HedgehogRules.SEEDS -> "thistle.seeds";
+			default -> "thistle.apple";
+		};
+	}
+
 	private void gift(ServerLevel level, long now) {
-		if (isTame() && giftAt < 0) {
-			giftAt = now + HedgehogRules.tameGiftDelay(random.nextDouble());
+		if (!fresh(now)) {
+			pouch = null;
+			if (!isTame() || keeper().equals(LifeHistory.NONE) || hasAttached(WildercordAttachments.SPIRIT_UNTIL)) return;
+			schedule(keeper(), false);
 		}
-		if (giftAt < 0 || now < giftAt || curled()) {
-			return;
+		if (!guiding && pouch.patch().isPresent() && !pouch.left() && tickCount % 17 == 0) {
+			Player near = truster();
+			if (near != null && near.level() == level && distanceToSqr(near) < 64) awaySince = -1;
+			else if (awaySince < 0 || awaySince > now) awaySince = now;
+			else if (now - awaySince >= 80) pouch = pouch.apart();
 		}
+		if (!pouch.ready(now) || curled() || guiding || hurtTime > 0 || isOnFire()) return;
 		Player player = truster();
-		if (player == null) {
-			if (!isTame()) {
-				giftAt = -1;
-			}
-			return;
-		}
-		if (distanceTo(player) > HedgehogRules.GIFT_REACH) {
-			return;
-		}
-		giftAt = isTame() ? now + HedgehogRules.tameGiftDelay(random.nextDouble()) : -1;
-		if (random.nextDouble() >= HedgehogRules.GIFT_CHANCE) {
-			return;
-		}
-		spawnAtLocation(level, new ItemStack(GIFTS[HedgehogRules.gift(random.nextDouble())]));
+		if (player == null || player.isInvisible() || player.level() != level ||
+				distanceTo(player) > HedgehogRules.GIFT_REACH || !hasLineOfSight(player) || !player.hasLineOfSight(this)) return;
+		var brought = pouch;
+		pouch = brought.after(now, random.nextDouble(), random.nextDouble(), random.nextDouble());
+		if (brought.find() < 0) return;
+		var drop = spawnAtLocation(level, new ItemStack(GIFTS[brought.find()]));
+		if (drop == null || drop.isRemoved()) return;
+		drop.setTarget(player.getUUID());
+		Life.remember(this, player, LifeHistory.Event.GIFT, subject(brought.find()));
+		Life.remember(player, this, LifeHistory.Event.GIFT, subject(brought.find()));
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.5, getZ(), 6, 0.3, 0.2, 0.3, 0);
 		playSound(SoundEvents.FOX_SNIFF, 0.8F, 1.7F);
+		if (brought.shown() && player instanceof ServerPlayer p)
+			Aside.to(p, this, getName().getString(), "A nudge at your boot. The very thing you looked for together.", true);
 	}
 
 	@Override
@@ -246,9 +308,6 @@ public class ThistleHedgehog extends TamableAnimal {
 				held.consume(1, player);
 			}
 			// Fed, it trusts you: it uncurls, and hearts. Now and then it takes to you for good.
-			truster = player.getUUID();
-			fedAt = level().getGameTime();
-			giftAt = fedAt + HedgehogRules.giftDelay(random.nextDouble());
 			entityData.set(CURL, 0);
 			playSound(SoundEvents.FOX_EAT, 0.7F, 1.6F);
 			if (HedgehogRules.tames(random.nextDouble())) {
@@ -258,6 +317,11 @@ public class ThistleHedgehog extends TamableAnimal {
 				level().broadcastEntityEvent(this, (byte) 7);
 			} else {
 				level().broadcastEntityEvent(this, (byte) 18);
+			}
+			if (!hasAttached(WildercordAttachments.SPIRIT_UNTIL)) {
+				schedule(player.getUUID(), true);
+				if (isTame() && player instanceof ServerPlayer p)
+					Aside.to(p, this, getName().getString(), "A busy nose. Crouch empty-handed and look at a dandelion or mushroom close by.", true);
 			}
 		}
 		return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
@@ -320,6 +384,119 @@ public class ThistleHedgehog extends TamableAnimal {
 	@Override
 	public int getAmbientSoundInterval() {
 		return 200;
+	}
+
+	/** A crouching guest can show the animal a patch. If both come
+	 * back to it another day, the animal can ask first. Sitting,
+	 * courting, following, swimming and rolling up all take priority. */
+	private final class SearchTogether extends Goal {
+		private ThistleField field;
+		private ThistlePouch outing;
+		private ServerPlayer visitor;
+		private long began, started = -1;
+		private int duration, patience;
+		private boolean asked, joined, arrived, finished;
+
+		SearchTogether() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+		@Override public boolean requiresUpdateEveryTick() { return true; }
+
+		private boolean possible(ServerPlayer p) {
+			return isAlive() && !isBaby() && !isPassenger() && !isVehicle() && !isLeashed()
+				&& !isOrderedToSit() && !isInSittingPose() && !curled() && hurtTime == 0
+				&& !isOnFire() && !isInWater() && onGround() && getTarget() == null
+				&& !p.isRemoved() && p.isAlive() && !p.isSpectator() && !p.isInvisible()
+				&& !p.isUsingItem() && !p.isSleeping() && !p.isPassenger() && p.onGround()
+				&& !p.isSprinting() && !p.isOnFire() && p.hurtTime == 0
+				&& p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty()
+				&& p.level() == level() && distanceToSqr(p) <= 19 && p.hasLineOfSight(ThistleHedgehog.this) && hasLineOfSight(p);
+		}
+		@Override public boolean canUse() {
+			if (!(level() instanceof ServerLevel l) || l.getGameTime() < nextOffer || !fresh(l.getGameTime())
+					|| !pouch.pending() || pouch.shown()) return false;
+			nextOffer = l.getGameTime() + 11;
+			if (!(truster() instanceof ServerPlayer p) || !possible(p) || !p.isShiftKeyDown() && !pouch.left()) return false;
+			var site = ThistleField.nearby(l, ThistleHedgehog.this, p, pouch.patch().orElse(null), pouch.plant());
+			if (site == null) return false;
+			visitor = p;
+			outing = pouch;
+			field = site;
+			return true;
+		}
+
+		@Override public void start() {
+			began = level().getGameTime();
+			guiding = true;
+			arrived = joined = asked = finished = false;
+			started = -1;
+			boolean remembered = outing.known(field.spot(), field.plant());
+			var friendship = Life.toward(ThistleHedgehog.this, visitor.getUUID());
+			duration = ThistlePouch.sniff(Life.trait(ThistleHedgehog.this, CURIOSITY),
+					Life.trait(ThistleHedgehog.this, CAUTION), remembered ? outing.visits() : 0, friendship.trust());
+			patience = ThistlePouch.waitFor(Life.trait(ThistleHedgehog.this, PATIENCE), friendship.familiarity());
+			getNavigation().stop();
+		}
+
+		@Override public boolean canContinueToUse() {
+			return !finished && level() instanceof ServerLevel l && pouch == outing && fresh(l.getGameTime())
+				&& l.getGameTime() - began <= patience + duration + 60 && truster() == visitor && possible(visitor)
+				&& (visitor.isShiftKeyDown() || !joined && outing.left() && outing.known(field.spot(), field.plant()))
+				&& field.present(l, ThistleHedgehog.this, visitor);
+		}
+
+		@Override public void tick() {
+			if (!(level() instanceof ServerLevel l) || !canContinueToUse()) { finished = true; return; }
+			long now = l.getGameTime();
+			var at = field.spot().pos();
+			getLookControl().setLookAt(at.getX() + .5, at.getY() + .14, at.getZ() + .5, 27, 19);
+			var edge = field.edge();
+			if (distanceToSqr(edge) > .24) {
+				if (arrived || now - began > 76 || !field.safe(l, ThistleHedgehog.this)) { finished = true; return; }
+				getMoveControl().setWantedPosition(edge.x, edge.y, edge.z, .83);
+				return;
+			}
+			arrived = true;
+			if (!visitor.isShiftKeyDown()) {
+				if (!outing.known(field.spot(), field.plant()) || now - began > patience) { finished = true; return; }
+				getLookControl().setLookAt(visitor, 31, 22);
+				if (!asked) {
+					asked = true;
+					signal(ThistlePose.CALL, patience);
+					playSound(SoundEvents.FOX_SNIFF, .45F, 1.53F);
+					Aside.to(visitor, ThistleHedgehog.this, getName().getString(),
+							"The same patch as last time. A nose swings back towards you. Crouch to look together.", true);
+				}
+				return;
+			}
+			if (!joined) {
+				joined = true;
+				started = now;
+				signal(ThistlePose.SEARCH, duration);
+				playSound(SoundEvents.FOX_SNIFF, .58F, 1.7F);
+			}
+			if (now - started < duration) return;
+			if (!field.safe(l, ThistleHedgehog.this)) { finished = true; return; }
+			pouch = outing.show(field.spot(), field.plant());
+			awaySince = -1;
+			if (pouch == outing) { finished = true; return; }
+			String memory = subject(field.plant());
+			Life.remember(ThistleHedgehog.this, visitor, LifeHistory.Event.SHARED, memory);
+			Life.remember(visitor, ThistleHedgehog.this, LifeHistory.Event.SHARED, memory);
+			getLookControl().setLookAt(visitor, 27, 22);
+			signal(ThistlePose.FOUND, 33);
+			playSound(SoundEvents.FOX_SNIFF, .5F, 1.88F);
+			Aside.to(visitor, ThistleHedgehog.this, getName().getString(), pouch.visits() == 1 ?
+					"One paw pats the earth. The plant is still there." :
+					"A much quicker search this time. One ear turns your way.", true);
+			finished = true;
+		}
+		@Override public void stop() {
+			guiding = false;
+			if (pouch == outing || curled()) entityData.set(FORAGE, 0L);
+			nextOffer = level().getGameTime() + (asked && !joined ? 600 : 47);
+			field = null;
+			visitor = null;
+			outing = null;
+		}
 	}
 
 	/** Curled up: it doesn't move, look about or jump until it uncurls. */

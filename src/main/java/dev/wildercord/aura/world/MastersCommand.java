@@ -9,6 +9,15 @@ public final class MastersCommand {
 
 	public static void init() {
 		MasterGauntlet.init();
+		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
+			var lesson = Commands.literal("lesson");
+			for (int i = 0; i < MastersRules.SCHOOLS; i++) {
+				int school = i;
+				lesson.then(Commands.literal(MastersRules.schoolId(school))
+					.executes(ctx -> MasterLesson.show(ctx.getSource().getPlayerOrException(), school)));
+			}
+			dispatcher.register(Commands.literal("master").then(lesson));
+		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
 			Commands.literal("master")
 				.then(Commands.literal("challenge")

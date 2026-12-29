@@ -17,20 +17,20 @@ def harness(p):
     a=p.pack
     # A heavy wooden scabbard passes through the suspension at the
     # back of the shoulder. Two bright rings divide its leather mouth.
-    def point(t):return (5.087+.507*t,24.584+.922*t,3.914-.157*t)
+    def point(t):return (5.087+(.465 if t>0 else .507)*t,24.584+.922*t,3.914-.157*t)
     strip(a,DARK,point(-21.41),point(.21),2.011,1.364)
     strip(a,SHADE,point(-20.4),point(-19.69),2.116,1.529)
     strip(a,M,point(-21.454),point(-20.47),2.147,1.549)
     strip(a,M,point(-1.134),point(.119),2.256,1.76)
-    strip(a,'brogue',point(.039),point(8.87),1.326,1.291)
-    for k in range(9):
-        strip(a,'leather' if k%2 else 'felt',point(.413+k*.904),point(1.209+k*.904),1.421,1.354)
+    strip(a,'brogue',point(.039),point(5.77),1.339,1.308)
+    for k in range(7):
+        strip(a,'leather' if k%2 else 'felt',point(.137+k*.737),point(.839+k*.737),1.429,1.397)
     a.box(M,5.069,24.419,4.336,6.511,.664,1.991,rz=-28)
     a.box(RIM,5.009,24.388,3.279,6.563,.237,.651,rz=-28)
-    strip(a,M,point(8.397),point(9.712),2.151,2.011)
-    lozenge(a,9.674,32.867,1.597,.891,DARK)
-    strip(a,'leather',point(9.124),(10.671,32.668,2.332),.446,.721)
-    drop(p,a,'pennon',10.671,32.632,2.333,8.432,C,1.38)
+    strip(a,M,point(5.219),point(6.407),2.142,1.991)
+    lozenge(a,7.817,29.887,1.944,1.017,DARK)
+    strip(a,'leather',point(5.724),(8.596,29.617,2.853),.446,.721)
+    drop(p,a,'pennon',8.596,29.617,2.853,7.329,C,1.38)
     for t in (-5.381,-13.087):
         strip(a,'leather',point(t-.719),point(t+.683),2.523,1.838)
         strip(a,'shadowgold',point(t-.149),point(t+.162),2.644,1.868)
@@ -54,40 +54,53 @@ def instructor(p):
     a.box(RIM,-.113,17.951,-4.193,1.398,.779,.213,north='flame')
     for s,_ in SIDES:
         plates(p,s)
-        trousers(p,s,1.297,flared=True)
+        trousers(p,s,1.163,flared=True)
         boots(p,s,1.171,tall=False)
         belt(p,s)
     tabard(p)
+    from sect_court_teacher import head_fit
+    head_fit(p)
 
 
 def folded(p):
+    from sect_court_teacher import speech_fit
+    speech_fit(p)
     a=p.rig.clips['animation.instructor.idle']
-    body=(-2,12,.23)
+    body=(-3.79,28.371,-.411)
     spine=matrix(body)
-    stand(a,16.49,19,-5)
-    set_pose(a,'body',body,(.61,1.017,.281),.11)
-    set_pose(a,'head',(11.736,17,.373),(-1.79,3.68,.682),.29)
-    set_pose(a,'hem',(-2,-6,-1),(1.142,1.436,.69),.28)
-    carry(a,1,spine,(.941,22.278,-6.647),(1.61,-.574,-.539),(0,0,-111),breath=.31)
-    carry(a,-1,spine,(-.837,21.38,-4.138),(-1.812,-.74,-.521),(0,0,113),breath=.267)
+    stand(a,14.376,17.63,-5.112)
+    # The hips follow part of the turn. Keep the forward knee behind
+    # the apron and the bracers facing the class.
+    hips=(0,22.691,0)
+    set_pose(a,'root',hips)
+    set_pose(a,'body',local(matrix(hips),spine),(.61,1.017,.281),.11)
+    set_pose(a,'head',(10.314,16.333,.313),(-1.79,3.68,.682),.29)
+    set_pose(a,'hem',(-2,-1.663,-1),(1.142,1.436,.69),.28)
+    carry(a,1,spine,(-1.938,22.012,-6.799),(1.276,-.791,-.476),(0,0,-111),breath=.31)
+    carry(a,-1,spine,(-.823,20.776,-3.717),(-1.697,-.491,-1.198),(0,0,113),breath=.267)
 
 
 def seal(p):
     """A free ember in a faceted cage over the left hand."""
     x=-HAND
     a=p.grip[-1].joint('kit_ember',x,Y,-.24)
-    cy=Y+4.634
+    cy=Y+4.481
     z=-.487
     b=a.joint('pearl',x,cy,z)
     for n in (0,45):
-        bands(b,[F,C,C],R(cy-2.094,.116,.136,.022,x,z),R(cy-.491,1.918,1.917,.283,x,z),
-              R(cy+.426,1.928,1.923,.284,x,z),R(cy+2.252,.121,.111,.027,x,z),ry=n)
+        bands(b,[F,C,C],R(cy-2.094,.116,.136,.022,x,z),R(cy-.414,2.279,2.271,.396,x,z),
+              R(cy+.464,2.283,2.267,.384,x,z),R(cy+2.252,.121,.111,.027,x,z),ry=n)
     for s,_ in SIDES:
-        b.box(SHADE,x,cy,z+s*1.088,.918,.918,.216,rz=45)
-        b.box(C,x,cy+.308,z+s*1.101,.711,.711,.246,rz=45)
+        b.box(SHADE,x,cy,z+s*1.235,1.094,1.082,.234,rz=45)
+        b.box(C,x,cy+.308,z+s*1.261,.748,.813,.251,rz=45)
         for side,_ in SIDES:
-            strip(b,'fire',(x,cy+s*2.117,z),(x+1.334*side,cy,z),.116,.139)
-            strip(b,'fire',(x,cy+s*2.117,z),(x,cy,z+1.334*side),.131,.128)
+            strip(b,'fire',(x,cy+s*2.117,z),(x+1.378*side,cy,z),.144,.139)
+            strip(b,'fire',(x,cy+s*2.117,z),(x,cy,z+1.387*side),.144,.139)
+    for dx,dz in ((1,0),(-1,0),(0,1),(0,-1)):
+        # A narrow reflected flame in each face. The sharpest glint
+        # travels from one facet to the next as the seal turns.
+        strip(b,RIM,(x+dx*1.263,cy+.164,z+dz*1.263),
+              (x+dx*.407,cy+1.68,z+dz*.407),.194,.196,end=(.052,.083))
     c=b.joint('orbit',x,cy,z)
     for n,(dx,dy,dz) in enumerate(((2,-.419,.632),(1.89,1.064,-.679),(.681,2.761,-.487),
                                    (-1.943,.136,.414),(-2.227,-.884,-.692),(-1.57,-1.48,.384))):
@@ -97,7 +110,9 @@ def seal(p):
     for side,_ in SIDES:
         q=[(x+2.374*side,cy+side*.587,z-.096),(x+2.312*side,cy+.981*side,z-.39),
            (x+1.315*side,cy+1.476*side,z-.672),(x+.978*side,cy+1.912*side,z-.586)]
-        c.path('fire',q,.163,.172)
+        c.path('fire',q,.259,.227)
+        strip(c,F,(x+side*2.144,cy+.726*side,z-.372),
+              (x+side*1.496,cy+1.291*side,z-.66),.394,.329,end=(.267,.307))
 
 
 def palm(p):
@@ -114,9 +129,37 @@ def palm(p):
 
 
 def trim_train(p):
+    a=p.trim
+    # A crossed, wine-coloured collar rises over the light shift.
+    # Follow the two edges independently as they tuck into the sash.
+    for s in (-1,1):
+        strip(a,SHADE,(s*1.277,25.082,-1.316),(s*2.341,23.534,-2.366),
+              1.163,.773,end=(1.233,.716),lap=.271)
+        cut(a,C,R(20.087,1.676,.623,.148,-s*.547,-2.791),
+            R(23.716,1.494,.607,.139,s*2.329,-2.271))
+        strip(a,'shadowgold',(s*2.246,23.744,-2.619),(-s*.376,20.511,-3.092),
+              .197,.252,end=(.291,.249),lap=.131)
+        strip(a,DARK,(s*3.216,23.591,-2.341),(s*1.121,19.437,-2.724),
+              1.221,.511,end=(.868,.449),lap=.193)
+        p.mouth.box('lip',-.089+s*.365,27.059,-3.234,.216,.116,.168,rz=13*s)
+    # Under the separate red tassels, a folded front panel carries the
+    # stepped gold key. A gap beside it shows the inner ivory skirt.
+    b=p.skirt
+    cut(b,C,R(.934,4.877,.487,.097,-2.417,-5.366,.037),
+        R(17.964,1.958,.427,.083,-.916,-2.958),north='sidefold')
+    strip(b,M,(-4.683,1.434,-5.602),(-1.833,17.511,-3.187),
+          .353,.442,end=(.263,.371))
+    strip(b,'shadowgold',(-.094,1.088,-5.543),(-.216,17.431,-3.116),
+          .178,.362,end=(.234,.244))
+    strip(b,M,(-4.748,1.206,-5.564),(-.194,1.009,-5.692),.284,.379)
+    for s in (-1,1):
+        corner=((-2.419+s*1.936,2.931,-5.533),(-2.419+s*1.826,2.312,-5.624),
+                (-2.419+s*1.024,2.244,-5.642),(-2.419+s*1.077,1.758,-5.697))
+        for p0,p1 in zip(corner,corner[1:]):
+            strip(b,M,p0,p1,.307,.361)
+    lozenge(b,-2.416,2.651,-5.542,.847,SHADE)
     # A long narrow pendant rises to a two-pronged clasp, with one
     # bright joint working against the direction of the outer silk.
-    a=p.trim
     for k,(y,z,size) in enumerate(((18.023,-3.367,1.181),(16.723,-3.821,1.123),(9.466,-5.419,1.243))):
         lozenge(a,-.661,y,z,size,C)
         for s,_ in SIDES:
@@ -136,7 +179,7 @@ def elder(p):
     from sect_court_duel import long_sleeve, drape, train
     from sect_court_heirlooms import silver_hair
     silver_hair(p)
-    doublet(p,C,.964,18.847,inner=True)
+    doublet(p,SHADE,.964,18.847,inner=True)
     for s,_ in SIDES:
         long_sleeve(p,s,True)
         # Turn the lowest vanes around a second, rounded brooch.
@@ -207,20 +250,37 @@ def elder(p):
     strip(fringe,DARK,(-SHOULDER+3.124,3.739,.143),(-SHOULDER+.541,14.297,-1.499),.609,.617)
     strip(fringe,M,(-SHOULDER+.117,4.904,.217),(-SHOULDER-1.068,14.901,-1.512),.262,.312)
     strip(fringe,M,(-SHOULDER+.091,5.014,.217),(-SHOULDER+3.476,3.617,.618),.283,.463)
+    # The folded-back linen turns twice at the opening. Only the
+    # rolled outer seam covers the back of the raised hand.
+    x=-SHOULDER
+    cut(fringe,C,R(3.713,.883,.862,.198,x-.653,.772,-.123),
+        R(14.898,.739,.779,.157,x-1.036,-1.14,-.191))
+    cut(fringe,LINEN,R(3.625,.578,.877,.123,x+.14,.569,-.113),
+        R(14.988,.611,.716,.142,x-.451,-1.222))
+    strip(fringe,'pale',(x-.643,14.416,-1.551),(x+.183,3.827,.151),
+          .231,.217,end=(.357,.289))
+    strip(fringe,M,(x+.141,4.219,.289),(x+3.446,2.986,.696),.223,.284)
     p.motion.append(('linen_cuff',(3,4.23,3.33),.71))
 
 
 def invocation(p):
+    for name in ('scold','sorry'):
+        # Lift the side of the train with the forward shoulder.
+        p.rig.clips['animation.elder.'+name].move('hem',{0:(0,.134,0)})
     a=p.rig.clips['animation.elder.idle']
-    body=(4.171,17,2.5)
+    # Only the sunward facet rolls into view. The tall axis stays
+    # over the open palm instead of rolling along with the orbit.
+    for frame in a.tracks['pearl']['rotation'].values():
+        frame[0],frame[2]=2.363,-1.641
+    body=(4.793,22.777,.617)
     spine=matrix(body)
     stand(a,4.21,8,2)
     set_pose(a,'body',body,(.59,1.23,.518),.124)
-    set_pose(a,'head',(9.921,17.31,-2.47),(-1.261,2.79,.652),.287)
+    set_pose(a,'head',(14.433,19.11,-3.612),(-1.261,2.79,.652),.287)
     set_pose(a,'hem',(-4,-10,-2.51),(.32,1.266,.291),.263)
     set_pose(a,'cape',(-8,-7,-2.1),(2.619,3.218,1.276),.31)
-    right,_=carry(a,1,spine,(7.334,14.723,1.419),(.47,-.18,.53),(0,-16,12),breath=.32)
-    left,fore=carry(a,-1,spine,(-11.031,25.994,-3.109),(-.326,-1,.237),(0,-5,-3),breath=.214)
-    set_pose(a,'linen_cuff',local(fore,matrix((4,-12,-13))),(.797,.842,.88),.28)
-    for s,upper,rot in ((1,right,(-3,4,0)),(-1,left,(-7,13,17))):
+    right,_=carry(a,1,spine,(7.743,15.056,2.168),(.47,-.18,.53),(0,-16,12),breath=.32)
+    left,fore=carry(a,-1,spine,(-8.016,25.987,-4.122),(-.68,-1,.18),(0,0,1),breath=.214)
+    set_pose(a,'linen_cuff',local(fore,matrix((4,-11,-12.8))),(.797,.842,.88),.28)
+    for s,upper,rot in ((1,right,(3,5,5)),(-1,left,(-7,13,17))):
         set_pose(a,'hanging_'+str(s),local(upper,matrix(rot)),(1.518,1.93,1.51),.174*s)

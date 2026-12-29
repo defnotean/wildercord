@@ -32,6 +32,7 @@ final class HerringLight {
         var card=LastBasket.read(mc.player);
         double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean night=Playbill.night(level.getOverworldClockTime());
+        KnifeRack.submit(ctx,mc,home,mat,card,night);
         for(int k=0;k<MarketHand.STALLS;k++){
             var f=MarketHand.by(k,SCALES);
             var base=home.offset(f.centre(),1,MarketHand.ROW+7*f.side());
@@ -112,6 +113,8 @@ final class HerringLight {
         new Livery(0xcc651f,0x54282f,0xd88313,1),  // straw
         new Livery(0x9c152b,0xa51818,0xc72a22,0)   // red
     };
+
+    static int grip(int lot){return HOUSES[lot].tile();}
 
     private static void finial(FairPaint d,Livery l){
         int tile=l.tile();

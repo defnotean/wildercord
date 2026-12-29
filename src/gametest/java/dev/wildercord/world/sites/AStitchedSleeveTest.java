@@ -2,6 +2,7 @@ package dev.wildercord.world.sites;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.lore.LoreJournalScreen;
 import dev.wildercord.client.SpeakingPace;
 import dev.wildercord.client.oathhold.StreetVoices;
 import dev.wildercord.folk.Speech;
@@ -112,6 +113,25 @@ public class AStitchedSleeveTest extends FourTradesTest {
         }
         System.out.println("SLEEVE recorded "+lines.size()+" visible turns in order, once each");
     }
+    private void journal(){
+        var recent=client.computeOnClient(mc->SpeakingPace.recent().stream().map(Component::getString).toList());
+        logKey(InputConstants.KEY_H);
+        client.waitForScreen(LoreJournalScreen.class);
+        logKey(InputConstants.KEY_L);
+        client.runOnClient(mc->{
+            var paper=(LoreJournalScreen)mc.gui.screen();
+            var words=paper.text("talk");
+            check(paper.tab().equals("talk") && words.size()>=recent.size()
+                && words.subList(words.size()-recent.size(),words.size()).equals(recent),"overheard lines missing from Talk");
+            check(paper.getNarrationMessage().getString().contains(recent.getLast()),"latest speaker missing from narration");
+        });
+        picture("east_journal");
+        logKey(InputConstants.KEY_HOME);
+        logKey(InputConstants.KEY_END);
+        logKey(InputConstants.KEY_H);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"could not close Talk");
+        System.out.println("SLEEVE local history readable before greeting anyone");
+    }
     private void transcript(){
         long offer=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
         logKey(InputConstants.KEY_L);
@@ -119,6 +139,24 @@ public class AStitchedSleeveTest extends FourTradesTest {
         picture("east_overheard");
         logKey(InputConstants.KEY_L);
         check(offer==client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer()),"reading chose a reply");
+    }
+    private void carryDirections(){
+        // Hua speaks the opening sentence. Her deadline is printed on
+        // the same page. Tuck the offer before her voice reaches the end.
+        String line=Speech.get("hua/want").words();
+        var before=client.computeOnClient(mc->SpeakingPace.recent().stream().map(Component::getString)
+            .filter(message->message.contains(line)).toList());
+        check(!before.isEmpty() && before.getLast().contains("By lunch tomorrow"),"missing Hua's directions");
+        long offer=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
+        logKey(InputConstants.KEY_APOSTROPHE);
+        client.waitFor(mc->mc.gui.screen()==null && StreetVoices.captioning(ids[1])
+            && StreetVoices.status(ids[1])!=null && StreetVoices.status(ids[1]).key().equals("hua/want"),20);
+        picture("east_carry_directions");
+        logKey(InputConstants.KEY_APOSTROPHE);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen book
+            && book.offer()==offer && SpeakingPace.recent().stream().map(Component::getString)
+            .filter(message->message.contains(line)).toList().equals(before)),"repeated Hua's line or lost her deadline");
+        System.out.println("SLEEVE private deadline kept once through live speech and stow");
     }
     @Override protected void record(){
         openStreet();
@@ -148,6 +186,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
         check(lines.size()==12 && lines.contains("valo/shop") && lines.contains("hua/finger"),"cast "+lines);
         check(playing.containsAll(lines),"unplayed lines "+playing);
         heard();
+        journal();
         server(()->{
             check(Life.history(user()).last(people[1],LifeHistory.Event.CONFIDENCE)!=null,"never heard Hua");
             check(Life.history(cast(level,10)).last(people[2],LifeHistory.Event.CONFIDENCE)!=null,"Valo didn't hear the story");
@@ -156,6 +195,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
         transcript();
         pick(3);picture("burn");
         pick(1);picture("help");
+        carryDirections();
         pick(1);picture("promise");
         server(()->check(ready(level,user()),"promise "+state(level)));
         leave();

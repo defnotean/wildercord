@@ -17,15 +17,18 @@ import static java.lang.Math.*;
 final class CarryBowl extends Goal {
     final OathholdCitizen actor;
     final BowlRoad leg;
+    private final LandingRun stair;
     CarryBowl(OathholdCitizen actor,BowlRoad r){
         this.actor=actor;
         leg=r;
+        stair=LandingTurn.on(r)?new LandingRun(actor):null;
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
     }
     @Override public boolean requiresUpdateEveryTick(){return true;}
     @Override public boolean canUse(){return actor.freeForWork();}
-    @Override public boolean canContinueToUse(){return canUse();}
+    @Override public boolean canContinueToUse(){return canUse() || stair!=null && LandingTurn.talking(actor);}
     @Override public void stop(){
+        if(stair!=null)stair.stop();
         actor.carrying(false);
         actor.getNavigation().stop();
     }
@@ -43,6 +46,7 @@ final class CarryBowl extends Goal {
                 || abs(delta.z-.728*(leg.dz()+another.dz()))>.14 || !mate.hasLineOfSight(actor))continue;
             actor.exchange(now);
             mate.exchange(now);
+            if(stair!=null)stair.meet(mate,now);
             break;
         }
     }
@@ -71,6 +75,7 @@ final class CarryBowl extends Goal {
     @Override public void tick(){
         var home=Vec3.atBottomCenterOf(actor.workplace());
         long now=actor.level().getGameTime();
+        if(stair!=null && stair.pause(now))return;
         var mark=leg.beat(now);
         var post=leg.post();
         double x=actor.getX()-home.x,z=actor.getZ()-home.z;

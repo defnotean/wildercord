@@ -27,6 +27,7 @@ final class BerthSign {
         var level=mc.level;
         boolean night=Playbill.night(level.getOverworldClockTime());
         double t=level.getGameTime()+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        HarbourRigging.submit(ctx,mc,home,mat,t,night);
         for(var h:Berth.LOTS){
             // The fifth of a block towards the door clears both rigging
             // posts at the southern houses, even from lantern height.

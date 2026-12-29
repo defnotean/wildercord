@@ -195,6 +195,84 @@ class OutcomeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report.trial_events(raw(list(uneven.values())[:-1]), 0)
 
+    def test_clean_window_requires_observation_past_the_first_hit(self):
+        for tick, result in ((39, "wounded"), (42, "trade"), (43, "trade"), (44, "hit back"),
+                             (55, "hit back"), (56, "clean")):
+            r = dict(trial(), hpEnd=18, losses=[dict(tick=tick, amount=2)])
+            opening, = report.openings(r)
+            self.assertEqual((result, 43, 12, 18 if tick <= 55 else 20),
+                             tuple(opening[k] for k in ("result","landed","observedAfter","hpAfter")))
+            self.assertEqual(1 if tick > 39 else 0, report.score(r)["converted"])
+
+    def test_loss_summaries_distinguish_a_single_sample_from_a_single_tick(self):
+        rows = pair()
+        a, b = rows[0, "READ"], rows[1, "READ"]
+        for r in (a, b):
+            r.update(result="guest", ticks=67, hpEnd=0)
+        a["losses"] = [dict(tick=66, amount=20)]
+        b["losses"] = [dict(tick=66, amount=4), dict(tick=66, amount=16)]
+        _,endings=report.counterplay(report.Run("test",{},rows))
+        self.assertTrue(endings[0,"READ"]["lethalFirst"])
+        self.assertFalse(endings[1,"READ"]["lethalFirst"])
+        self.assertEqual(43,endings[1,"READ"]["firstReturn"])
+        for tick in (-1, 65):
+            bad = dict(a, losses=[dict(tick=tick, amount=20)])
+            with self.assertRaises(ValueError):
+                report.inspect(bad)
+
+    def test_early_clear_counts_but_a_short_follow_up_at_timeout_is_censored(self):
+        r = trial()
+        r["chains"][0].update(at=1050, open=1070, available=1072, close=1080)
+        r["attacks"][0]["tick"] = 1073
+        opening, = report.openings(r)
+        self.assertEqual(("censored",6),(opening["result"],opening["observedAfter"]))
+        r.update(result="master", credited=True, masterEnd=0, masterLoss=2200)
+        self.assertEqual("clear",next(report.openings(r))["result"])
+        r.update(result="both", credited=False, hpEnd=0, losses=[dict(tick=1079,amount=20)])
+        self.assertEqual("hit back",next(report.openings(r))["result"])
+
+    def test_each_opening_credits_the_first_damaging_swing_at_most_once(self):
+        r = trial()
+        r["attacks"].append(dict(tick=57, arrow=False, charge=.99, dealt=2))
+        r.update(masterLoss=8, masterEnd=2200, restored=8)
+        windows,endings=report.counterplay(report.Run("kit",{}, {(0,"READ"):r}))
+        self.assertEqual((2,43,6),tuple(windows[0][k] for k in ("attempts","landed","damage")))
+        self.assertEqual((1,0,8),tuple(endings[0,"READ"][k] for k in ("clean","retained","regained")))
+        r["attacks"][0]["dealt"] = 0
+        self.assertEqual(57,next(report.openings(r))["landed"])
+
+    def test_reports_exclude_finishing_starts_and_label_cleanup_limits(self):
+        run = report.Run("sample", {}, pair())
+        self.assertEqual([],list(report.openings(trial(mode="FINISH"))))
+        windows,endings=report.counterplay(run)
+        self.assertEqual((14,14), (len(windows),len(endings)))
+        self.assertEqual("unavailable",next(w for w in windows if w["mode"]=="BOW")["result"])
+        self.assertEqual("unused",next(w for w in windows if w["mode"]=="YIELD")["result"])
+        with TemporaryDirectory() as temp:
+            out=Path(temp)
+            report.write(out, run)
+            for name in ("openings","endings"):
+                data=(out/f"Master-{name}.tsv").read_text(encoding="utf-8")
+                self.assertNotIn("FINISH",data)
+                self.assertEqual(15,len(data.splitlines()))
+            self.assertIn("37 → 43", (out/"Master-outcomes.md").read_text(encoding="utf-8"))
+
+    def test_health_comparison_separates_matched_modes_and_preserves_missing_attempts(self):
+        before, now = report.Run("old",{},pair()), report.Run("new",{},pair())
+        before.rows[0,"READ"].update(hpEnd=0, result="guest", ticks=66, losses=[dict(tick=65,amount=20)])
+        now.rows[0,"READ"].update(masterEnd=2200, restored=6)
+        with TemporaryDirectory() as temp:
+            import csv
+            out = Path(temp)
+            report.write(out,now,before)
+            with (out/"Master-matched-health.tsv").open(encoding="utf-8") as source:
+                rows = list(csv.DictReader(source, delimiter="\t"))
+            self.assertEqual(14,len(rows))
+            self.assertFalse(any(r["mode"]=="FINISH" for r in rows))
+            r = next(r for r in rows if r["school"]=="ember" and r["mode"]=="READ")
+            self.assertEqual(("True","False","6","0","65",""), tuple(r[k] for k in
+                ("oldLethalFirst","newLethalFirst","oldRetained","newRetained","oldFirstLoss","newFirstLoss")))
+
     def test_legacy_zero_damage_is_numeric(self):
         key = (0, "READ")
         row = dict(school="ember", response="READ", hp="0.0", ticks=442, losses=0, chains=4,

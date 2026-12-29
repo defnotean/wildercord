@@ -53,6 +53,7 @@ final class AfterWork extends Goal {
     @Nullable LandingMeal table;
     long seatedSince;
     private long marketDate=Long.MIN_VALUE;
+    private MarketHours.@Nullable Later later;
     boolean marketMoney(){return mealTokens>1;}
     boolean buy(boolean loaf){
         if(!marketMoney())return false;
@@ -196,8 +197,11 @@ final class AfterWork extends Goal {
         if(home==null)return;
         schedule();
         long sky=l.getOverworldClockTime(),now=l.getGameTime();
-        if(market!=null && !market.headingHome() &&
-                (actor.isOnFire() || actor.hurtTime!=0 || actor.calledOut()))market.turnHome();
+        if((later!=null || market!=null && !market.headingHome()) &&
+                (actor.isOnFire() || actor.hurtTime!=0 || actor.calledOut())){
+            later=null;
+            if(market!=null && !market.headingHome())market.turnHome();
+        }
         if(question!=null)question.tick(l,this);
         else if(table!=null)table.tick(l,this);
         else if(relief!=null)relief.tick(l,actor);
@@ -302,12 +306,20 @@ final class AfterWork extends Goal {
         if(next!=plan){
             queue.clear();plan=next;wait=0;
         }
+        if(later!=null && (later.remaining(now,sky,next)==0 || marketDate!=clock.date(sky)
+                || relief!=null || rain || hurt || appointment(sky)))later=null;
         if(market==null && road==0 && relief==null && clock.commute().personal() &&
-                marketDate<clock.date(sky) && !appointment(sky)){
-            int time=MarketHours.room(clock,sky,next,actor.archetype().merchant);
+                (marketDate<clock.date(sky) || later!=null) && !appointment(sky)){
+            boolean first=later==null;
+            int time=first?MarketHours.room(clock,sky,next,actor.archetype().merchant):later.chance(now,sky,next);
             if(time>0 && MarketWalk.available(this)){
                 marketDate=clock.date(sky);
-                market=MarketWalk.start(this,base,time);
+                var offer=MarketStop.choose(this,base,time);
+                // Only an occupied or opening stall, or an interrupted
+                // walk, merits another look. Never repeat a purchase.
+                later=first && next==DUTY && (offer.busy() || offer.stop()!=null)
+                    ?MarketHours.Later.after(now,sky,time,clock.salt(sky)):null;
+                if(offer.stop()!=null)market=MarketWalk.start(this,base,offer.stop(),time);
             }
         }
     }
@@ -390,7 +402,10 @@ final class AfterWork extends Goal {
         if(market!=null && actor.level() instanceof ServerLevel level){
             queue.clear();resting=false;
             if(!market.move(level,urgent,now)){
-                if(market.completed() && (plan==SHOP || plan==STROLL))leftEarly=plan;
+                if(market.completed()){
+                    later=null;
+                    if(plan==SHOP || plan==STROLL)leftEarly=plan;
+                }else if(later!=null)later=later.backAtWork(now,level.getOverworldClockTime());
                 market=null;checkAt=0;
             }
             return;

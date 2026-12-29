@@ -432,11 +432,27 @@ def hunter():
     return p
 
 
+def wrists(p):
+    """Separate the existing knuckles, glove and thumb at the grip.
+    Their UVs are allocated already. Cuffs, plate and hanging sleeves
+    must stay on the forearm when the sword rolls over the wrist.
+    """
+    for side,suffix in ((-1,'left'),(1,'right')):
+        fore=p.fore[side]
+        hand=fore.joint('hand_'+suffix,*p.grip[side].point)
+        for cube in list(fore.boxes):
+            if cube['origin'][1]+cube['size'][1]*.5 < 13:
+                fore.boxes.remove(cube)
+                hand.boxes.append(cube)
+        assert len(hand.boxes)>=2, (p.rig.name,suffix)
+
+
 def write(g):
     import travel_arms
     travel_arms.write(g)
     for p in [*(traveller(k) for k in HOUSES),fallen(),hunter()]:
         p.bend_knees()
+        wrists(p)
         r=p.rig
         # An idle for static viewers. The game solves the whole body
         # including both hands directly from the actor's current action.

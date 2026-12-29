@@ -90,6 +90,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private boolean guardNext;
 	/** When it last lost health; regeneration waits {@link MastersRules#REGEN_DELAY} after it. */
 	private long lastCut;
+	private final MasterRespite respite = new MasterRespite();
 	private MastersRules.Move attack;
 	private Vec3 lockedAim, lockedOrigin;
 	private EmberAfterburn afterburn;
@@ -727,6 +728,14 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			refuse(server, "reserved");
 			return InteractionResult.SUCCESS;
 		}
+		// A private question does not spend an invitation, enroll the
+		// visitor or interrupt another person's live trial.
+		if (!started() && (home == null || lobbyOpen()) && server.isShiftKeyDown() && server.getMainHandItem().isEmpty()) {
+			if (server.isAlive() && !server.isSpectator() && server.level() == level()
+					&& server.distanceToSqr(this) <= 16 && hasLineOfSight(server))
+				MasterLesson.show(server, school());
+			return InteractionResult.SUCCESS;
+		}
 		if (started() || home != null && !lobbyOpen() || participants.contains(player.getUUID())) {
 			refuse(server, started() || home != null && !lobbyOpen() ? "in_progress" : "waiting");
 			return InteractionResult.SUCCESS;
@@ -740,7 +749,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		Long invitation = invitations.remove(player.getUUID());
 		if (invitation == null) {
 			if (invitations.size() < 16) invitations.put(player.getUUID(), now + 200);
-			server.sendSystemMessage(Component.translatable("message.wildercord.master.dialogue", MasterVictories.schoolName(school())));
+			var greeting = Component.translatable("message.wildercord.master.dialogue", MasterVictories.schoolName(school()));
+			if (MasterLesson.book(server).find(school(),now).isPresent())
+				greeting.append(" ").append(Component.translatable("message.wildercord.master.lesson.offer").withColor(0xB6E3E1));
+			server.sendSystemMessage(greeting);
 			return InteractionResult.SUCCESS;
 		}
 		ACTIVE.removeIf(Entity::isRemoved);
@@ -953,6 +965,19 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			&& participants.stream().anyMatch(id -> level.getPlayerByUUID(id) instanceof LivingEntity living && participant(living));
 	}
 
+	/** A nearby duelling partner can press while another one circles out.
+	 * The lookup is capped by the eight admitted UUIDs and is only needed
+	 * while wounded. Outsiders and opponents behind cover cannot pin us. */
+	private boolean pressed(ServerLevel level) {
+		if (staggered() || Stance.opened(this)) return true;
+		for (UUID id : participants) {
+			if (level.getPlayerByUUID(id) instanceof ServerPlayer peer
+					&& MasterRespite.close(distanceToSqr(peer), peer.getY() - getY())
+					&& participant(peer) && hasLineOfSight(peer)) return true;
+		}
+		return false;
+	}
+
 	private boolean lobbyOpen() {
 		return home != null && !started() && level().getGameTime() < begins;
 	}
@@ -1096,8 +1121,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			}
 			recoverUntil = now + 20;
 		}
-		float knit = MastersRules.regen(getMaxHealth(), now - lastCut);
-		if (knit > 0 && isAlive() && getHealth() < getMaxHealth()) setHealth(Math.min(getMaxHealth(), getHealth() + knit));
+		if (isAlive() && getHealth() < getMaxHealth()) {
+			float knit = respite.recover(now, lastCut, getMaxHealth(), pressed(level));
+			if (knit > 0) setHealth(Math.min(getMaxHealth(), getHealth() + knit));
+		}
 		tickGuard(now);
 		tickStagger(now);
 		if (staggered() || Stance.opened(this)) {
@@ -1856,12 +1883,15 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		return MasterHitReceipt.blade(this, player, () -> projected(player, damage)).netHealthLost();
 	}
 
-	private float meetShield(ServerLevel level,ServerPlayer p,double damage,
-			MasterTechniques.Technique combo,long now){
+	private float meetSteel(ServerLevel level,ServerPlayer p,double damage,
+			MasterTechniques.Technique combo,SchoolExchange pattern,long now){
+		int index=techniqueStrike;
+		boolean raised=raisedShield(p);
 		var shield=p.getUseItem();
-		var hit=MasterHitReceipt.melee(this,p,()->projected(p,damage));
+		var hit=MasterHitReceipt.melee(this,p,!raised && AuraGuard.guarding(p),()->projected(p,damage));
+		if(pattern!=null)MasterLesson.remember(p,pattern.review.contact(p.getUUID(),index,hit,now));
 		var book=readings.get(p.getUUID());
-		if(!hit.blocked() || book==null || attack!=MastersRules.Move.TECHNIQUE || technique!=combo
+		if(!raised || !hit.blocked() || book==null || attack!=MastersRules.Move.TECHNIQUE || technique!=combo
 				|| getTarget()!=p || !canHarmParticipant(p) || !raisedShield(p) || p.getUseItem()!=shield
 				|| p.getCooldowns().isOnCooldown(shield))return hit.net();
 		int follow=techniqueStrike==0 && combo.strikes().size()>1?combo.strikes().get(1).tell():0;
@@ -1908,8 +1938,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			// defeat the enchantment. Neither can add uncut victims.
 			if(signature!=null && !MethodsBMasters.permits(signature,this,player)) continue;
 			if(player==target)metTarget=true;
-			float lost=player==target && techniques && raisedShield(player)
-				?meetShield(level,player,damage,combo,now):bladeHit(player,damage);
+			float lost=player==target && techniques && (pattern!=null || raisedShield(player))
+				?meetSteel(level,player,damage,combo,pattern,now):bladeHit(player,damage);
 			if(player==target && lost>0)hitThisBeat=true;
 			if(lost>0) sound.hit(level,this,player,strike.heavy()?1.2:.71);
 			if(lost>0 && technique==combo && canHarmParticipant(player)) {
@@ -1919,6 +1949,9 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		}
 		if(attack!=MastersRules.Move.TECHNIQUE || technique!=combo) return;
 		sound.finish(level,this,target);
+		if(techniques && pattern!=null && target instanceof ServerPlayer visitor)
+			MasterLesson.remember(visitor,pattern.review.finish(visitor.getUUID(),techniqueStrike,
+				contact!=null && hasLineOfSight(visitor) && canHarmParticipant(visitor),now));
 		var study=readings.get(target.getUUID());
 		if(study!=null){
 			study.pressure.impact(metTarget,hitThisBeat);
@@ -2202,12 +2235,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	@Override
 	public float projected(LivingEntity target, double damage) {
 		if (!started() || !participant(target)) return 0;
-		cutting++;
-		try {
-			return super.projected(target, damage);
-		} finally {
-			cutting--;
-		}
+		return MasterHitReceipt.projected(this, target, () -> super.projected(target, damage));
 	}
 
 	// Spellbane: no push, pull, launch, swap, flame or frost of a spell moves or marks a Master.
@@ -2340,12 +2368,9 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	@Override protected int guardTicks() { return MastersRules.GUARD_TICKS; }
 	@Override protected int guardRest() { return MastersRules.GUARD_REST; }
 
-	/** How deep the server thread is inside a Master's cut landing (its blade goes partly through armour; see {@link #pierce}). */
-	private static int cutting;
-
-	/** What a defence leaves of a hit ({@code after} of {@code before}), with a landing Master's cut going partly through it. */
+	/** Legacy arithmetic for integrations. Native defences use the exact source via {@link BossDamage#pierce}. */
 	public static float pierce(float before, float after) {
-		return cutting > 0 ? MastersRules.pierced(before, after) : after;
+		return MasterHitReceipt.projecting() ? MastersRules.pierced(before, after) : after;
 	}
 
 	@Override

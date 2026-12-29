@@ -8,9 +8,26 @@ nav_order: 10
 
 ## What it is
 
-The Iron Master keeps pushing straight at you. Its usual rhythm is thrust, thrust, sweep, thrust. Its strikes are slow and deliberate. Each one winds up for about 0.6 to 0.7 seconds, and it stays open for 0.7 to 0.8 seconds after a chain. It has 22 named [techniques]({{ '/masters/techniques/' | relative_url }}) and raises its guard after every third attack.
+Iron walks straight in behind a close guard. Step beside the ram. Leave enough room to move a second time when the hammer chooses its spot.
 
-At the start of the trial it tells you its lesson: leave the spot its hammer marks, then jump as the anvil rings.
+A familiar left exit can draw Battering Line. Wait for each new warning before changing lanes. If the Master settles behind the blade again, circle before swinging.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Battering Line | 0.80, 1.30 | 0.75 | Sidestep the charge. The hammer follows your new position. |
+| Anvil and Pin | 0.75, 1.20 | 0.80 | Leave the hammer's mark, then jump the low point. |
+| Riveted Wall | 0.70, 1.30 | 0.65 | Clear the braced sword. The drop comes back to the same place. |
+| Foundry Lock | 0.65, 1.15 | 0.70 | Duck the high brace. Sidestep the follow-up slam. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Battering Line**. On the Master's right, expect **Anvil and Pin**. **Foundry Lock** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces]({{ '/masters/' | relative_url }}#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -31,12 +48,13 @@ The Master uses Anvil Verdict when you are 1.5 to 8 blocks away and roughly leve
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Read each strike's shape. See [Reading a Master]({{ '/masters/' | relative_url }}#reading-a-master).
+- Alongside the four close forms, Iron has 22 named [techniques]({{ '/masters/techniques/' | relative_url }}#iron). See [Reading a Master]({{ '/masters/' | relative_url }}#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** flying blades if you stay far away or high up.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Iron clear teaches the **Pierce** [technique part]({{ '/progression/techniques/' | relative_url }}).
 - The win goes into your [lore journal]({{ '/progression/lore-journal/' | relative_url }}). Type `/master victories` to see which Masters you have beaten.
 
@@ -59,4 +77,3 @@ Bulwark hits the foe whose blow you guarded first, then the others nearby. See [
 - Step off the marked circle late, just before it locks. Then get ready to jump.
 - Time your jump to the ring at 1.3 seconds. If you jump too early, you land back on the ground in time to be hit.
 - It keeps coming straight at you, so sidestep its thrusts instead of backing up.
-- The Iron Master guards after every third attack. Flank it or use an axe.

@@ -151,16 +151,19 @@ public final class LessonGuard {
         return s*s*(3-2*s);
     }
 
-    /** Arrest, unload the wrists and draw back to this cut's own chamber.
-     * Reach the original ready stance before the next pass. Never rewind
-     * the telegraph or replay the attacking edge on the way home. */
+    public static final float HOLD=2.4F;
+
+    /** The blade is already at its chosen vertex when the brakes go on.
+     * Keep both hands there through the crossing, then let the tip rise
+     * away. The original release and the feint must not play backwards. */
+    public static @org.jspecify.annotations.Nullable RoadRecovery recovery(RoadForm form,float check){
+        if(!form.actor.practice() || !Float.isFinite(check) || check<form.launch || check>form.finish)return null;
+        int signal=RoadRecovery.encode((int)check+1,check-(int)check,RoadRecovery.Stop.CHECK);
+        return signal==0?null:new RoadRecovery(form,signal,true);
+    }
+
     public static FighterRig.Pose recover(RoadForm form,float t,float check){
-        if(check<0 || t<=check)return form.frame(t,true);
-        float age=t-check;
-        if(age<5)return form.frame(check+(form.launch-check)*ease((age-2.4F)/2.6F),true);
-        var load=form.sample(form.launch).start(true).pose();
-        float settle=ease((age-5)/Math.max(1,form.length-check-5));
-        return FighterRig.pose(RoadForm.rest(load,form.actor.waiting(),settle),true,
-            form.actor.scale(),form.actor.weapon(),true,form.support(t));
+        var stop=recovery(form,check);
+        return stop==null?form.frame(t,true):stop.frame(t);
     }
 }

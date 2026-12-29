@@ -34,6 +34,21 @@ public final class Life {
         if(who instanceof Journal journal)return journal.individual();
         return who.getAttachedOrElse(BORN,who.getUUID());
     }
+    /** A retired animal's journal can supply a replacement, while the
+     * fresh body keeps its own entity UUID. Never overwrite a live
+     * animal, a fresh tame with existing memories, or another owner. */
+    public static boolean restoreCompanion(net.minecraft.world.entity.TamableAnimal animal,UUID owner,
+                UUID original,LifeHistory history,java.util.Optional<FamiliarGround> home){
+        if(!(animal.level() instanceof net.minecraft.server.level.ServerLevel level) || animal instanceof Journal ||
+                !animal.isTame() || !animal.isAlive() || animal.isRemoved() || temporary(animal) ||
+                original.equals(LifeHistory.NONE) || owner.equals(LifeHistory.NONE) ||
+                level.getEntity(animal.getUUID())!=null || !owner.equals(Everyday.owner(animal)) ||
+                animal.hasAttached(BORN) || animal.hasAttached(RECORD) || Everyday.hasHome(animal))return false;
+        if(!original.equals(animal.getUUID()))animal.setAttached(BORN,original);
+        if(!history.equals(LifeHistory.EMPTY))animal.setAttached(RECORD,history);
+        home.filter(before->before.keeper().equals(owner)).ifPresent(before->Everyday.keep(animal,before));
+        return true;
+    }
     static void inherit(LivingEntity original,LivingEntity changed){
         if(original==changed || changed instanceof Journal || original instanceof Journal)return;
         var born=identity(original);

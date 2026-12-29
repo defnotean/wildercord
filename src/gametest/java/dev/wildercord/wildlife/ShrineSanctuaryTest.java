@@ -887,7 +887,13 @@ public final class ShrineSanctuaryTest implements FabricClientGameTest {
 				check(nearDistant.size() == 1 && nearDistant.getFirst().variant() == ShrineCatRules.Variant.YUKI,
 					"Distant/unloaded sitting cats were NEVER cloned at |x|>500 (found " + nearDistant.size() + ")");
 
-				// Return within active entity range of (180.5, 111.0, 4.0) so resting Freya's section loads cleanly.
+				// The power-test floor ends at x=189. Stand on a real
+				// landing at the old camera position instead of ringing
+				// the Suzu while falling through a column of air.
+				for (int x = 216; x <= 224; x++) for (int z = -4; z <= 4; z++) {
+					l.setBlock(new BlockPos(x, 110, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+					for (int y = 111; y <= 114; y++) l.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+				}
 				player.teleportTo(l, 220.5, 111.0, 0.5, Set.<Relative>of(), 0.0F, 0.0F, false);
 			});
 			c.waitTicks(15);

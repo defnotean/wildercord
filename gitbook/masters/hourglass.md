@@ -2,9 +2,28 @@
 
 ## What it is
 
-The Hourglass Master fights with a long thrust that happens twice. Its strikes are slow and deliberate. Each one winds up for about 0.6 to 0.7 seconds, and it stays open for 0.7 to 0.8 seconds after a chain. It has 26 named [techniques](techniques.md) and raises its guard after every third attack.
+Listen for the space between the two approach steps. The second comes sooner later in the fight. Wait for the blade to commit before choosing your exit.
 
-At the start of the trial it tells you its lesson: its long thrust replays down the gold lane, so sidestep it and do not step back in.
+Backing away can bring Borrowed Second in place of the pendulum. Keep moving across the point and leave your first position empty until the returning cut is past.
+
+Below a third of health, circling makes **Clockwise** likely after Borrowed Second. Stay outside both cuts. You get 0.55 seconds after the turn. If you slip the last edge and keep circling, expect Pendulum Gate to cross your path.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Borrowed Second | 0.65, 1.05, 1.65 | 0.65 | The middle cut follows you. The last returns to your first position. |
+| Pendulum Gate | 0.65, 1.10, 1.55 | 0.60 | Step back through all three passes of the pendulum. |
+| Clockwise | 0.65, 1.20 | 0.55 | Hold outside the first cut until the turn is over. |
+| Sands Recalled | 0.60, 1.10, 1.60 | 0.70 | The final backhand returns to the mark. Leave it empty. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Pendulum Gate**. On the Master's right, expect **Borrowed Second**. **Sands Recalled** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces](index.md#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -14,23 +33,21 @@ To train for it, look for a **Sundial Court** in the desert. Its Hourglass shrin
 
 ## Rewind
 
-The banner reads "Sidestep, then stay off the gold lane!"
+The point holds the original bearing for two passes. Watch where the Master plants at the start. The first release comes after **0.65 seconds**. The return comes **1.35 seconds** from the same draw.
 
-1. **The thrust.** The Master aims a straight lane at you, **6 blocks** long and **1.8 blocks** wide. The aim follows you until 0.3 seconds before the cut, then locks. The cut lands at **0.65 seconds** for 27 damage.
-2. **The replay.** The used lane stays gold. At **1.35 seconds** the same lane is cut again for another 27 damage. Don't step back into it.
+Step sideways and leave the original path clear. Each pass needs contact with the moving weapon. Solid cover breaks the line. Cross back to counter after the second pass, during the 0.8 second recovery.
 
-Solid cover between you and the Master blocks it. Any challenger standing in the lane can be hit. After the replay the Master is open for about **0.8 seconds**.
-
-The Master uses Rewind when you are 1.5 to 5.5 blocks away and roughly level with it. It comes as the third move of a four-move phrase, at most once every 7.5 seconds.
+Rewind can begin at a distance of 1.5 to 5.5 blocks on roughly level ground. The Master needs at least 7.5 seconds before using it again.
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Read each strike's shape. See [Reading a Master](index.md#reading-a-master).
+- Alongside the four close forms, Hourglass has 26 named [techniques](techniques.md#hourglass). See [Reading a Master](index.md#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** flying blades if you stay far away or high up.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Hourglass clear teaches the **Bind** [technique part](../progression/techniques.md).
 - The win goes into your [lore journal](../progression/lore-journal.md). Type `/master victories` to see which Masters you have beaten.
 
@@ -50,7 +67,6 @@ See [Breathing Methods](../progression/breathing-methods.md) for the full number
 
 ## Tips and counterplay
 
-- Sidestep late, just before the aim locks, so the lane misses you cleanly.
-- Once the first cut lands, treat the gold lane as a wall. Go around it, not through it.
-- When the replay passes, step in and use the opening.
-- The Hourglass Master guards after every third attack. Flank it or use an axe.
+- Sidestep the first committed draw, then hold a path beside the original bearing.
+- Let your partner know where the return is coming. Rewind can reach more than one challenger.
+- Move in to counter as the second cut recovers.

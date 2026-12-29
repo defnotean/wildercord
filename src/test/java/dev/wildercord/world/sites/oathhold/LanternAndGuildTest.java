@@ -152,4 +152,84 @@ class LanternAndGuildTest {
         }
         assertEquals(22,n);
     }
+
+    @Test void everyWaitingBenchAndReadingPlaceLeavesAnAisle(){
+        var p=CopperGuild.PLAN;
+        var fronts=new java.util.HashSet<net.minecraft.core.BlockPos>();
+        for(int y:new int[]{1,11}){
+            int count=0;
+            for(int x=-19;x<=19;x++)for(int z=-18;z<=18;z++){
+                var b=p.at(x,y,z);
+                if(b==null || !b.is(DARK_OAK_STAIRS))continue;
+                var f=StreetSeat.Place.facing(b);
+                assertNotNull(f);
+                int u=f.getStepX(),v=f.getStepZ();
+                var left=p.at(x-v,y,z+u);
+                var right=p.at(x+v,y,z-u);
+                assertTrue(left!=null && StreetSeat.Place.row(b,left) || right!=null && StreetSeat.Place.row(b,right));
+                var upper=p.at(x-u,y+1,z-v);
+                assertTrue(upper==null || StreetSeat.Place.facing(upper)!=f);
+                assertTrue(p.at(x,y-1,z).isSolidRender() && p.at(x+u,y-1,z+v).isSolidRender());
+                if(y==11)assertTrue(p.at(x+2*u,y,z+2*v).isSolidRender());
+                assertTrue(fronts.add(new net.minecraft.core.BlockPos(x+u,y,z+v)));
+                for(int k=0;k<=1;k++){
+                    var over=p.at(x,y+1+k,z);
+                    var ahead=p.at(x+u,y+k,z+v);
+                    assertTrue(over==null || over.isAir());
+                    assertTrue(ahead==null || ahead.isAir());
+                }
+                count++;
+            }
+            assertEquals(y==1?22:24,count);
+        }
+        assertTrue(p.at(18,11,-6).is(LOOM));
+        assertTrue(p.at(18,11,6).is(SMITHING_TABLE));
+        for(int z=-9;z<=9;z++)clear(p,15,10,z);
+        for(var h:CivicRoads.all())for(var walk:java.util.List.of(h.sleep,h.dinner,h.wash,h.leisure,h.visit)){
+            for(int i=0;i<=walk.last();i++){
+                int at=walk.step(i),x=CivicRoads.x(at)-136,z=CivicRoads.z(at)-63,y=CivicRoads.y(at);
+                if(Math.abs(x)>19 || Math.abs(z)>18)continue;
+                var below=p.at(x,y-1,z);
+                assertTrue(below!=null && !below.isAir() && !below.is(DARK_OAK_STAIRS));
+                for(int j=0;j<=1;j++){
+                    var b=p.at(x,y+j,z);
+                    assertTrue(b==null || b.isAir() || b.is(CARPET.blue()),()->"guild route "+CivicRoads.local(at));
+                }
+            }
+        }
+    }
+
+    private static void visible(CivicPlan p,double a,double h,double z){
+        var eye=new net.minecraft.world.phys.Vec3(.5,2.62,-5.5);
+        var mark=new net.minecraft.world.phys.Vec3(.5+a,h,z);
+        for(int x=-8;x<=8;x++)for(int y=2;y<=h;y++)for(int k=-6;k<=16;k++){
+            var b=p.at(x,y,k);
+            if(b==null || b.isAir())continue;
+            var q=new net.minecraft.core.BlockPos(x,y,k);
+            assertNull(b.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,q).clip(eye,mark,q),
+                ()->"invoice hidden by "+q+" at "+mark);
+        }
+    }
+
+    @Test void theLedgerCanBeReadFromTheGuildFloor(){
+        var p=CopperGuild.PLAN;
+        assertEquals(6,CanalCrew.values().length);
+        var colours=new net.minecraft.world.level.block.Block[]{
+            WOOL.yellow(),WOOL.blue(),WOOL.green(),WOOL.orange(),WOOL.magenta(),WOOL.red()};
+        clear(p,0,0,-6);
+        for(int i=0;i<colours.length;i++){
+            int s=i%2==0?-1:1,y=16+i/2*6;
+            for(int k=3;k<=7;k++){
+                assertTrue(p.at(k*s,y+1,17).is(colours[i]));
+                assertTrue(p.at(k*s,y,17).is(DARK_OAK_WOOD));
+                visible(p,k*s,y+1.5,16.82);
+            }
+            assertTrue(p.at(5*s,y+5,17).is(GOLD_BLOCK));
+            assertTrue(p.at(8*s,y+1,17).is(RoyalMasonry.BRASS));
+            visible(p,7.88*s,y+2.7,16.72);
+        }
+        assertTrue(p.at(0,16,16).is(LANTERN));
+        for(int y=17;y<=33;y++)assertTrue(p.at(0,y,16).is(IRON_CHAIN));
+        assertTrue(p.at(0,34,16).is(OCHRE_FROGLIGHT));
+    }
 }

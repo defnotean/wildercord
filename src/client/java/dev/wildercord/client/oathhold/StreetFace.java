@@ -117,7 +117,10 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
         int eyes=inner?0xa13534:instructor?0x542d24:0x6c646f;
         int flush=inner?0xe98775:instructor?0xdf825e:0x884638;
         if(inner)d.push(0,.18,-.14).scale(.733,.72,.73);
-        if(instructor)d.push(0,.49,-.14).scale(.864,.647,.738);
+        if(instructor){
+            double size=.728; // Match sect_court_teacher about the head socket.
+            d.push(0,.49*size,-.14*size).scale(size).scale(.864,.647,.738);
+        }
         if(seat==9)d.push(0,.21,-.17).scale(.774,.708,.74);
         paint(d,t,detail,seat,instructor,false,inner,false,0x2c202c,eyes,skinTone,flush,instructor);
         if(inner || instructor || seat==9)d.pop();

@@ -318,16 +318,21 @@ public final class RoadCombat {
 
     /** Stop at doors, walls and ledges. Movement never forces a block
      * through the client's hitbox, teleports, or cancels knockback. */
-    private void step(ServerLevel level,RoadForm form,int tick){
+    private Vec3 advance(ServerLevel level,RoadForm form,int tick){
         var motion=form.sample(tick);
         var prior=form.sample(tick-1);
         float x=(motion.x(true)-prior.x(true))/16,z=(motion.z(true)-prior.z(true))/16;
-        if(!mob.onGround() || x*x+z*z<1.e-7F)return;
+        if(!mob.onGround() || x*x+z*z<1.e-7F)return Vec3.ZERO;
         Vec3 delta=new Vec3(x,0,z).yRot((180-yaw())*FighterRig.RAD);
-        var box=mob.getBoundingBox().move(delta);
-        if(!level.hasChunkAt(BlockPos.containing(box.getCenter())) || !level.noCollision(mob,box)
-                || level.noCollision(mob,box.move(0,-.47,0)))return;
-        mob.move(MoverType.SELF,delta);
+        return room(level,delta)?delta:Vec3.ZERO;
+    }
+
+    private boolean room(ServerLevel level,Vec3 step){
+        var box=mob.getBoundingBox().move(step);
+        var at=BlockPos.containing(box.getCenter());
+        return level.getChunkSource().getChunkNow(at.getX()>>4,at.getZ()>>4)!=null
+            && level.noCollision(mob,mob.getBoundingBox().expandTowards(step))
+            && level.getBlockCollisions(mob,box.move(0,-.47,0)).iterator().hasNext();
     }
 
     public boolean tick(ServerLevel world){
@@ -367,7 +372,26 @@ public final class RoadCombat {
         }
         if(t==form.launch)WeaponPath.observe(opponent);
         Vec3 from=mob.position();
-        if(!spent)step(world,form,t);
+        var stride=spent?Vec3.ZERO:advance(world,form,t);
+        WeaponPath.Landing landing=null;
+        if(stride.lengthSqr()>0 && form.dangerous(t) && mob.distanceToSqr(opponent)<36){
+            var blade=form.stride(t,yaw(),stride);
+            landing=new WeaponPath.Landing(mob,opponent,blade,stride);
+            // An interrupted stride also needs a supported landing.
+            if(landing.stopped() && !room(world,landing.step)){
+                stride=Vec3.ZERO;
+                landing=null;
+            }else stride=landing.step;
+        }
+        if(stride.lengthSqr()>0){
+            var rival=opponent;
+            mob.move(MoverType.SELF,stride);
+            // A block callback can change the target or stagger this
+            // fighter. Discarded samples cannot arm a counter or hit.
+            if(!busy() || current()!=form || response!=reaction() || opponent!=rival
+                    || mob.getTarget()!=rival || !eligible(rival,false))return true;
+        }
+        if(landing!=null && !landing.arrived(mob,opponent))return true;
         if(t==form.launch || !spent && t==form.finish+1){
             var under=mob.getBlockStateOn();
             if(!under.isAir() && mob.onGround())world.sendParticles(
@@ -376,9 +400,11 @@ public final class RoadCombat {
                 .51F,form.actor.kind()==Kind.CROWN?.79F:form.actor.kind()==Kind.HUNTER?.96F:1.16F);
         }
         if(!spent && form.dangerous(t) && mob.hasLineOfSight(opponent) && mob.distanceToSqr(opponent)<26){
-            Vec3 d=mob.position().subtract(from);
-            var edge=form.stride(t,yaw(),d);
-            var touch=WeaponPath.meet(mob,edge,from,opponent);
+            var edge=landing==null?form.stride(t,yaw(),mob.position().subtract(from)):landing.blade;
+            var touch=landing==null?WeaponPath.meet(mob,edge,from,opponent):landing.admit(mob,opponent);
+            // Only a complete miss can award a slip. The untravelled
+            // remainder of a checked cut never crosses an old footprint.
+            if(landing!=null && landing.stopped() && touch==null)return true;
             SlippingSteel.observe(mob,edge,from,opponent,form.finish-t,touch!=null);
             if(touch!=null){
                 spent=true;

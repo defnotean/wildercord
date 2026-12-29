@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.Wildercord;
 import dev.wildercord.wildlife.HedgehogContent;
 import dev.wildercord.wildlife.ThistleHedgehog;
+import dev.wildercord.wildlife.ThistlePose;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -24,6 +25,12 @@ public final class ThistleHedgehogRenderer extends WildlifeRenderer<ThistleHedge
 		super.extractRenderState(hedgehog, state, partial);
 		state.hide = Mth.lerp(partial, hedgehog.curlO, hedgehog.curl);
 		state.sneeze = Mth.lerp(partial, hedgehog.sneezeO, hedgehog.sneeze);
+		var forage = ThistlePose.sample(hedgehog.forageCue(), hedgehog.level().getGameTime(), partial);
+		state.watch = forage.weight();
+		state.bow = forage.nod();
+		state.alert = forage.ear();
+		state.dig = forage.paw();
+		state.reachRight = forage.right();
 		// A thistle, a leaf, a berry, or (one in four) nothing.
 		state.variant = Math.floorMod(hedgehog.getUUID().hashCode(), 4);
 	}

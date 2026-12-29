@@ -121,6 +121,7 @@ public final class OtherHalfTest extends CrewWalkTest {
         loaded(-136,22,-170);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,180);
         view("table",-132,19.12,-122,-127,18.51,-141);
+        view("short_settings",-137,18.62,-127,-141,18.1,-136);
         view("arches",-132,22,-144,-132,23.01,-172);
         view("bunks",-132.61,18.65,-159.57,-147,20,-171);
         server(this::find);
@@ -265,8 +266,19 @@ public final class OtherHalfTest extends CrewWalkTest {
         System.out.println("RAIL six readings twice, 480 XP once, all six at the oars, clock and recovery bearings");
     }
     @Override protected void record(){
+        place("invoice",111,37,161,89,OathholdInnerCore::build);
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
+        time(11903);
+        view("hall",136,2.62,57,136,25,79.22);
+        loaded(136,34,79);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null && lit(WatchLights.record(mc.player))==0,180);
+        view("unlit",136,2.62,57,136,25,79.22);
         lodge();canal();
         time(11903);
+        view("return_guild",136,2.62,57,136,25,79.22);
+        loaded(136,34,79);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null && lit(WatchLights.record(mc.player))==63,180);
+        view("invoice_lit",136,2.62,57,136,25,79.22);
         view("return",-132,19.21,-162,-139,20.17,-170);
         loaded(-136,22,-170);
         client.waitTicks(32);

@@ -49,6 +49,25 @@ enum SchoolReading {
             default->reply;
         };
         if(phase==0&&!missed)return direct;
+        if(phase==2 && h==Habit.ORBIT && prior>=0){
+            // Read one beat at a time. A check, reversal or new outcome
+            // can change the answer at the next draw. None is queued.
+            switch(this){
+                // A runner meets the short turn of Eye. A catch earns
+                // the two vaults and low edge of Swallow Stairs.
+                case GALE: return missed?circuit(prior,3,2,1):circuit(prior,2,1,3);
+                // After a failed stamp, lead with the shoulder. After
+                // contact, go low once more and threaten the same spot.
+                case STONE: return missed?circuit(prior,1,2,3):circuit(prior,2,3,1);
+                // Turn in place. Swing across a runner with Pendulum
+                // Gate or return to the caught foot with Sands Recalled.
+                case HOURGLASS: return missed?circuit(prior,2,1,3):circuit(prior,2,3,1);
+                // Mark the path before climbing. After a catch, skip
+                // straight to Sky Ladder and descend into the sweep.
+                case DAWN: return missed?circuit(prior,1,3,2):circuit(prior,3,2,1);
+                default:break;
+            }
+        }
         int answer=switch(this){
             case EMBER->missed?drop:rush;
             case GALE->h==Habit.SPRING?reply:cross;
@@ -69,6 +88,13 @@ enum SchoolReading {
         };
         if(phase==2 && prior==answer)return (direct+1+draw)%4;
         return prior==answer?direct:answer;
+    }
+
+    /** Use each of the four forms before repeating if the challenger
+     * keeps getting the same result. A new result immediately changes
+     * the route from the form actually used. The opener is slot zero. */
+    private static int circuit(int prior,int first,int second,int third){
+        return prior==0?first:prior==first?second:prior==second?third:0;
     }
 
     /** Leave the crescent lane after watching a runner. The first leg

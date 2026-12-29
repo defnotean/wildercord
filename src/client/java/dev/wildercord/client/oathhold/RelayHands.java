@@ -15,6 +15,7 @@ import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.BowlRoad;
+import dev.wildercord.world.sites.oathhold.LandingTurn;
 import static dev.wildercord.client.oathhold.SupperWare.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -35,7 +36,11 @@ import org.joml.Vector3f;
  * cross the gap. Interpolate between the two actual hand positions
  * in the world, including on a turn and for two unequal heights. */
 public record RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,float yaw,
-                         float lift,double stride,double speed,double stretch,Vector3f destination){
+                         float lift,double stride,double speed,double stretch,Vector3f destination,LandingHands guest){
+    public RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,float yaw,
+                      float lift,double stride,double speed,double stretch,Vector3f destination){
+        this(leg,beat,t,size,yaw,lift,stride,speed,stretch,destination,null);
+    }
     private static final RenderStateDataKey<RelayHands> KEY=RenderStateDataKey.create(()->"wildercord:hot_bowls");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static RelayHands read(LivingEntityRenderState v){return v.getData(KEY);}
@@ -55,7 +60,7 @@ public record RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,flo
                 var delta=mate.getPosition(f).subtract(who.getPosition(f));
                 var target=frame.transform(receiver,new Vector3f((float)delta.x,(float)delta.y,(float)delta.z));
                 frame=new RelayHands(frame.leg,frame.beat,t,frame.size,frame.yaw,frame.lift,frame.stride,
-                    frame.speed,frame.stretch,target);
+                    frame.speed,frame.stretch,target,frame.guest);
             }
         }
         v.setData(KEY,frame);
@@ -63,17 +68,22 @@ public record RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,flo
 
     private static RelayHands forActor(OathholdCitizen who,double t,float f,float scale){
         float y=Mth.rotLerp(f,who.yBodyRotO,who.yBodyRot);
-        return at(who.runner(),t,y,CityDress.height(who.archetype(),who.style())*scale,who.lastExchange());
+        var guest=LandingHands.look(who,y);
+        return at(who.runner(),t,y,CityDress.height(who.archetype(),who.style())*scale,who.lastExchange(),guest);
     }
 
     static RelayHands at(BowlRoad leg,double t,float yaw,float size,long start){
-        var b=leg.beat(t);
-        double speed=min(1,abs(leg.beat(t+1).distance()-leg.beat(t-1).distance())*4.62);
+        return at(leg,t,yaw,size,start,null);
+    }
+    static RelayHands at(BowlRoad leg,double t,float yaw,float size,long start,LandingHands guest){
+        boolean held=guest!=null && LandingTurn.role(guest.cue())==LandingTurn.PAUSE;
+        var b=leg.beat(held?LandingTurn.at(guest.cue()):t);
+        double speed=held?0:min(1,abs(leg.beat(t+1).distance()-leg.beat(t-1).distance())*4.62);
         double phase=b.distance()*3.083+leg.number()*.73;
-        double turn=start<0?0:span(t-start,0,7,18,30);
+        double turn=held || start<0?0:span(t-start,0,7,18,30);
         double wait=.048*cos(t*.166+leg.number())*turn;
         double lift=-1.226+.852*speed*abs(sin(phase))+.041*cos(t*.13*1.13)+wait+.35*turn;
-        return new RelayHands(leg,b,t,size,yaw,(float)lift,phase,speed,turn,null);
+        return new RelayHands(leg,b,t,size,yaw,(float)lift,phase,speed,turn,null,guest);
     }
 
     Vector3f transform(RelayHands other,Vector3f delta){
@@ -95,20 +105,26 @@ public record RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,flo
         var spine=new Quaternionf().rotationYXZ(angle,(float)(-.128-.124*stretch-.086*speed),
             (float)(speed*sin(stride)*.064));
         var all=new HashMap<String,Quaternionf>(18);
-        all.put("body",spine);
-        all.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
+        var direction=new Quaternionf().rotationYXZ(
             (float)(sin(t*.082+leg.number())*.136*(1-stretch)),
-            (float)(-.081-.23*stretch+.074*speed*cos(stride*2)),angle*.817F)));
+            (float)(-.081-.23*stretch+.074*speed*cos(stride*2)),angle*.817F);
+        if(guest!=null){
+            guest.spine(this,spine);
+            guest.head(this,direction);
+        }
+        all.put("body",spine);
+        all.put("head",new Quaternionf(spine).conjugate().mul(direction));
         all.put("cape",new Quaternionf().rotationX((float)(-.104-.264*speed+.097*cos(stride*2))));
         all.put("hem",new Quaternionf().rotationY(angle*1.81F));
-        all.put("mouth",new Quaternionf().rotationX((float)(stretch*(.143+.067*sin(t*.439)))));
+        all.put("mouth",new Quaternionf());
         double bearing=toRadians(180-yaw);
         for(int side:SIDE){
             FighterRig.reach(all,spine,lift,side,grip(side));
             double phase=stride+(side>0?0:PI);
             double up=max(0,sin(phase))*speed;
             double contact=cos(phase)*2.6;
-            var future=leg.beat(t+contact);
+            // A guest can keep a runner at the same spot through several laps.
+            var future=speed==0?beat:leg.beat(t+contact);
             double dx=(future.x()-beat.x())*16/size,dz=(future.z()-beat.z())*16/size;
             float liftHeel=leg.to().deck()!=leg.from().deck()?4.54F:3.401F;
             FighterRig.plant(all,lift,side,(float)(side*2.46+cos(bearing)*dx-sin(bearing)*dz),
@@ -120,17 +136,19 @@ public record RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,flo
     public void submit(PoseStack stack,SubmitNodeCollector collector,BedrockGeoRig mesh,Identifier skin,
             int palette,int light,int overlay,double distance){
         var links=joints();
+        boolean close=guest!=null && distance<24*24;
         stack.pushPose();
         RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
         stack.pushPose();
         stack.scale(size/16,size/16,size/16);
         stack.translate(0,lift,0);
         collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-            (pose,ink)->mesh.articulated(links,"unarmed",palette,pose,ink,light,overlay,-1));
+            (pose,ink)->mesh.articulated(links,close?"talking_worker":"unarmed",palette,pose,ink,light,overlay,-1));
         stack.popPose();
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
+            if(close)guest.wear(d,this,links,palette,distance<17*17?2:1);
             trim(d,distance<28*28);
         });
         stack.popPose();
@@ -150,6 +168,7 @@ public record RelayHands(BowlRoad leg,BowlRoad.Beat beat,double t,float size,flo
     }
 
     void trim(FairPaint d,boolean fine){
+        if(guest!=null)guest.thread(d,this,fine);
         var plate=centre();
         int ink=livery(beat.pot());
         d.push(plate.x,plate.y,plate.z).scale(size);

@@ -25,34 +25,62 @@ public class WildHearingTest extends CombatGallery {
     private final List<Expected> expected=new ArrayList<>();
     private final HashSet<String> relevant=new HashSet<>(List.of("yard_check","yard_plates",
         "aura_hollow_matron_splat","minecraft:entity.silverfish.ambient","minecraft:entity.player.attack.sweep",
-        "minecraft:item.firecharge.use","minecraft:item.mace.smash_ground_heavy"));
+        "minecraft:item.firecharge.use","minecraft:item.mace.smash_ground_heavy",
+        "minecraft:block.gravel.break","minecraft:block.rooted_dirt.break","minecraft:entity.warden.sonic_charge",
+        "minecraft:block.deepslate.break","minecraft:entity.soul_escape","minecraft:block.grindstone.use"));
     private EncounterPattern form;
     private StrikeCue field;
     private int move,index,hits,misses,image;
-    private boolean damage;
+    private boolean damage,follow;
+    private Vec3 startAt;
     private float health;
     private long start;
     private volatile boolean done;
     private volatile String scene;
 
     @Override protected void record(){
+        if(family()==LANTERN)world.getServer().runCommand("time set midnight");
+        if(family()==GRAVE)relevant.add("aura_tomb_awake");
         for(var row:family().moves.values())for(var cue:row)relevant.add(cue.key());
         try(var watch=new SoundCheck(client);var film=new StreetSoundRoll(client)){
             for(int id:family().moves.keySet().stream().sorted().toList()){
                 boolean back=family()==WYRM && id==FrostWyrmlingRules.TAIL ||
-                    family()==STAG && id==AshenStagRules.BUCK;
+                    family()==STAG && id==AshenStagRules.BUCK ||
+                    family()==GRAVE && id==SwordTombRules.HEEL ||
+                    family()==LANTERN && id==LanternBearerRules.BACKSWEEP;
                 server(()->camera(-6.2,1.75,back?-3.7:4,0,1.55,back?-.75:1.85));
                 client.waitTicks(7);
                 for(boolean phase:List.of(false,true)){
                     if(family().form(id,phase)==null)continue;
+                    if(family()==GRAVE && phase && id!=SwordTombRules.SWEEP && id!=SwordTombRules.THRUST)continue;
                     listen(watch,film,id,phase,true);
                     listen(watch,film,id,phase,false);
                 }
             }
-            int count=switch(family()){case STAG->14; case WYRM->20; case MATRON->15;};
+            int count=switch(family()){case STAG->14; case WYRM->20; case MATRON->15;
+                case GRAVE->14; case LANTERN->22;};
             check(hits==count && misses==count,"incomplete "+hits+" "+misses);
             System.out.println("WILD HEARD "+family()+" "+hits+" hits "+misses+" escapes");
         }
+    }
+
+    private Gravekeeper tomb(){
+        var keeper=SwordTombs.KEEPER.create(level,EntitySpawnReason.COMMAND);
+        keeper.bind(center,center);
+        return keeper;
+    }
+
+    // Enter phase two through the real rite. The target waits beyond
+    // the spokes. Leave the actor alive for the faster exchanges.
+    private void rouse(){
+        done=true;
+        challenger(origin.add(7,0,7));
+        var keeper=tomb();
+        actor=keeper;
+        actor.snapTo(origin.x,origin.y,origin.z,0,0);
+        check(level.addFreshEntity(actor),"spawn");
+        actor.setTarget(target);
+        keeper.begin(level,SwordTombRules.RITE,target);
     }
 
     private void enter(int id,boolean phase,boolean receive){
@@ -64,10 +92,21 @@ public class WildHearingTest extends CombatGallery {
         done=false;
         form=family().form(id,phase);
         scene=form.clip()+" "+phase+" "+receive;
-        challenger(origin.add(0,0,4));
+        startAt=origin;
+        boolean roused=family()==GRAVE && phase;
+        follow=roused && id==SwordTombRules.SWEEP;
+        if(roused)moveTarget(origin.add(0,0,4));
+        else challenger(origin.add(0,0,4));
         health=target.getHealth();
         var bounds=BoundingBox.fromCorners(center.offset(-19,-2,-19),center.offset(19,17,19));
         switch(family()){
+            case GRAVE->{if(!roused)actor=tomb();}
+            case LANTERN->{
+                var keeper=Guardians.LANTERN_BEARER.create(level,EntitySpawnReason.COMMAND);
+                keeper.bind(center,0,bounds,center.above(7),List.of());
+                keeper.setRoused(phase);
+                actor=keeper;
+            }
             case STAG->{
                 var stag=Guardians.ASHEN_STAG.create(level,EntitySpawnReason.COMMAND);
                 stag.bind(center,0,bounds);
@@ -91,14 +130,17 @@ public class WildHearingTest extends CombatGallery {
         actor.snapTo(origin.x,origin.y,origin.z,0,0);
         actor.setYHeadRot(0);
         actor.setYBodyRot(0);
-        check(level.addFreshEntity(actor),"spawn");
+        if(!roused)check(level.addFreshEntity(actor),"spawn");
         actor.setTarget(target);
         switch(actor){
+            case Gravekeeper keeper->keeper.begin(level,id,target);
+            case LanternBearer keeper->keeper.begin(level,id,target,false);
             case AshenStag stag->stag.begin(level,id,target,false);
             case FrostWyrmling wyrm->wyrm.begin(level,id,target,false);
             case HollowMatron spider->spider.begin(level,id,target,false);
             default->throw new AssertionError("unexpected guardian");
         }
+        if(roused)check(((Gravekeeper)actor).tell()==SwordTombRules.ROUSED_WINDUP,"normal windup after rite");
         expect(-1,0);
         place();
     }
@@ -114,7 +156,7 @@ public class WildHearingTest extends CombatGallery {
         var at=switch(beat.anchor()){
             case FOOT->actor.position();
             case MARK->origin.add(0,0,4);
-            case START->origin;
+            case START->startAt;
             default->throw new AssertionError("new targeting path "+beat.anchor());
         };
         field=new StrikeCue(at,new Vec3(0,0,1),beat.field());
@@ -142,6 +184,11 @@ public class WildHearingTest extends CombatGallery {
     }
 
     private void listen(SoundCheck watch,StreetSoundRoll film,int id,boolean phase,boolean receive){
+        if(family()==GRAVE && phase){
+            server(this::rouse);
+            until(()->actor instanceof Gravekeeper keeper && keeper.roused(),65);
+            client.waitTicks(2);
+        }
         watch.clear();
         server(()->enter(id,phase,receive));
         for(int i=0;i<160 && !done;i++){
@@ -188,10 +235,31 @@ public class WildHearingTest extends CombatGallery {
                 }else misses++;
                 health=target.getHealth();
                 if(++index<form.beats().size())place();
+                else if(follow)moveTarget(actor.position().add(0,0,5.25));
                 return;
             }
         }
         check(target.getHealth()==health,scene+" damage outside contact");
+        if(follow){
+            if(t<form.duration())return;
+            var keeper=(Gravekeeper)actor;
+            check(keeper.move()==SwordTombRules.THRUST && keeper.tell()==SwordTombRules.CHAIN_WINDUP,
+                scene+" missing chained thrust");
+            follow=false;
+            start=level.getGameTime();
+            startAt=actor.position();
+            move=keeper.move();
+            index=0;
+            form=WildDance.tomb(move,keeper.tell());
+            expect(-1,0);
+            place();
+            return;
+        }
+        if(family()==GRAVE && move==SwordTombRules.RITE){
+            if(t<form.duration())return;
+            check(((Gravekeeper)actor).roused(),"ritual did not finish");
+            expected.add(new Expected(t,"aura_tomb_awake",actor.getEyePosition()));
+        }
         if(t>=form.contact(form.beats().size()-1)+2){
             done=true;
             clear();

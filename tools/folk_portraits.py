@@ -71,6 +71,11 @@ DYES={
     'gull':'43445b 6a6a83 848aab bec0cf f1eadd',
     'haircoal':'120e17 20161f 2b1c23 403037 6c4748',
     'heather':'2c1c43 492c70 714096 ac67cf ec9cfe',
+    'aubergine':'271320 481c31 692841 8c4052 b05764',
+    'amaranth':'1b1117 331823 502631 743c44 9d5f60',
+    'olive':'24201a 393120 544a31 796644 ac8855',
+    'marl':'291c1d 4e3727 725039 a7784f c79b6c',
+    'ginger':'3c1712 713018 a95022 d68043 f0c07b',
     'gear':'191621 352a31 534548 876f6b b4a198',
     'links':'30262a 4f3d42 685956 907977 b19d91',
     'light':'78411a ac6023 e59c33 ffcd58 fff2ad',
@@ -80,11 +85,11 @@ DYES={
 LIVERY=(
     ('sorrel','indigo','deep'), ('winter','deep','indigo'),
     ('honey','saddle','suede'), ('raven','thorn','briar'),
-    ('sorrel','cream','indigo'), ('haircoal','plum','seam'),
+    ('sorrel','cream','indigo'), ('amaranth','aubergine','seam'),
     ('copper','oilskin','indigo'), ('haircoal','deep','indigo'),
     ('haircoal','verdigris','briar'), ('bark','carmine','berryred'),
     ('sorrel','saddle','indigo'), ('winter','cream','asea'),
-    ('bark','morning','indigo'), ('sorrel','briar','sage'),
+    ('bark','morning','indigo'), ('ginger','olive','marl'),
     ('haircoal','pumpkin','indigo'), ('powder','palace','seam'),
 )
 

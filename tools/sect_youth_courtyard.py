@@ -234,6 +234,18 @@ def cloak(p):
          thick=.737,fall=-.387)
     strip(a,'superfine',(-3.437,9.493,-4.323),(-7.897,11.221,-4.412),.146,.161)
     strip(a,PURL,(-3.242,8.46,-4.252),(-3.052,23.48,-2.91),.257,.28)
+    # Two thin inner panels follow the front of the cloak. The one
+    # on the near side folds back beneath the gloved hand.
+    sail(a,LINEN,6.243,23.434,2.121,1.186,5.831,-2.161,top=4.076,z1=-2.091,
+         thick=.728,fall=.177)
+    sail(a,PURL,5.891,23.712,1.478,.781,4.639,-2.444,top=3.941,z1=-2.044,
+         thick=.536,fall=.23)
+    sail(a,'superfine',6.553,21.169,.363,.241,4.013,-2.711,top=3.681,z1=-2.358,
+         thick=.213,fall=.274)
+    sail(a,LINEN,8.054,21.173,1.688,1.063,-8.561,-2.091,top=-5.224,z1=-2.103,
+         thick=1.435,fall=-.382)
+    sail(a,PURL,6.981,18.559,1.339,.947,-7.386,-1.638,top=-5.312,z1=-2.311,
+         thick=1.217,fall=-.392)
     for s in (-1,1):
         x=-5.498+s*1.176
         strip(a,PURL,(x,15.218,-3.874),(x*.801,23.197,-3.081),.145,.178)
@@ -255,14 +267,14 @@ def cascade(p):
     """A separate arc for each hank. The longer strand on the outside
     of the sweep is slender, the wide one falls behind the nape."""
     h=p.head
-    for name,x,end in (('cascade',.26,9.624),('sweep_east',3.253,9.189),
+    for name,x,end in (('cascade',.26,9.874),('sweep_east',3.253,9.538),
                        ('sweep_west',-2.61,10.764)):
         flow=h.joint(name,x,29.733,2.847)
         for j in range(3):
             x0=x+(j-1)*1.263
             extra=.273*j-.318
-            x1=x0*1.247+.993+extra
-            x2=x0*1.578+1.612+.128*j+.439*(1 if x>2 else -1 if x<0 else 0)
+            x1=x0*1.157+.929+extra
+            x2=x0*1.439+1.482+.128*j+.392*(1 if x>2 else -1 if x<0 else 0)
             drop=end+2.173*(j%2)-.42*(j==2)
             z=5.352+.412*j
             tone=(1,3,0)[j]
@@ -287,7 +299,7 @@ def camellia(p):
     """A center cup and six curved outer petals. Both tassels
     are suspended from the underside, not in the wearer's hair."""
     h=p.head
-    for x,y,z,r in ((4.082,31.458,-3.137,1.031),(4.917,30.226,-2.366,.662)):
+    for x,y,z,r in ((4.333,31.474,-3.333,1.102),(5.127,30.417,-2.77,.688)):
         for j in range(6):
             u,v=sin(j*pi/3+.21),cos(j*pi/3+.21)
             mid=(x+u*.956*r,y+v*.956*r,z-.233)
@@ -301,7 +313,7 @@ def camellia(p):
         bevel(h,'wheat',x,y,z-.388*r,1.071*r,1.082*r,.806*r,rz=28)
         for dx,dy in ((.017,.31),(.271,-.157),(-.276,-.136)):
             bevel(h,M,x+dx*r,y+dy*r,z-.781*r,.312*r,.364*r,.312*r)
-    for tag,x,n in (('petals',5.674,4.633),('petals_inner',4.854,4.334)):
+    for tag,x,n in (('petals',6.376,4.196),('petals_inner',5.323,4.175)):
         tassel=h.joint(tag,x,30.506,-2.801)
         stem=30.51-n
         strip(tassel,KNOT,(x,30.542,-2.701),(x,28.476,-2.962),.193,.223)
@@ -552,10 +564,10 @@ def plait(p,s):
     count=7 if s>0 else 8
     def point(t):
         u=t/count
-        return (s*(4.646+(5.133 if s>0 else 3.247)*u+
-                   (1.629 if s>0 else .617)*sin(pi*u*.856)),
-                27.486-t*(1.674 if s>0 else 1.706),
-                .053+(2.637 if s>0 else 1.811)*u-.521*sin(pi*u))
+        return (s*(4.646+(2.617 if s>0 else 4.238)*u+
+                   (1.318 if s>0 else .671)*sin(pi*u*.856)),
+                27.486-t*(1.961 if s>0 else 1.682),
+                .053+(1.973 if s>0 else 1.517)*u-.526*sin(pi*u))
     for j in range(count):
         x,y,z=point(j)
         u,v,w=point(j+1)

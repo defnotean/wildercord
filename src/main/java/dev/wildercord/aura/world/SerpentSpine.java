@@ -298,10 +298,10 @@ public final class SerpentSpine {
 	public static double[][] sweep(float el, int tell, int side) {
 		int count = JOINTS - neckJoints() + 1;
 		// The tail is all the way round on the tick the blow ends.
-		double total = (count - 1) * SEG, swung = Math.max(0, el - tell) * SerpentRules.SWEEP_TICKS / (SerpentRules.SWEEP_TICKS - 1.0);
+		double total = (count - 1) * SEG, swung = sweepTime(el,tell);
 		double turn = Math.toRadians(390 + 360 * Math.min(1, swung / SerpentRules.SWEEP_TICKS));
 		double tip = Math.toRadians(SerpentRules.tail(side, swung));
-		double lift = el < tell ? smooth(el / 4.0) : Math.max(0, 1 - swung / 1.5);
+		double lift = sweepLift(el,tell,swung);
 		double lo = 0.6, hi = 7;
 		List<double[]> path = null;
 		for (int i = 0; i < 30; i++) {
@@ -314,6 +314,27 @@ public final class SerpentSpine {
 	}
 
 	/** The sweep's body laid out as a spiral from {@link #BASE} out to {@code reach} round its feet, then the tail straight out. */
+	private static double sweepTime(float el,int tell){
+		return Math.max(0,el-tell)*SerpentRules.SWEEP_TICKS/(SerpentRules.SWEEP_TICKS-1.0);
+	}
+
+	private static double sweepLift(float el,int tell,double swung){
+		return el<tell?smooth(el/4.0):Math.max(0,1-swung/1.5);
+	}
+
+	private static double[] sweepJoint(double sx,double sz,double r,double up,float el){
+		double shake=up*Math.sin(el*2.6)*.3;
+		return new double[]{sx*r+sz*shake,.7+up*1.9,sz*r-sx*shake};
+	}
+
+	/** Same final point as sweepPath, without fitting the other forty
+	 * joints when only the sound of the shaking tip is needed. */
+	static double[] sweepTip(float el,int tell,int side){
+		double swung=sweepTime(el,tell);
+		double tip=Math.toRadians(SerpentRules.tail(side,swung));
+		return sweepJoint(Math.sin(tip),Math.cos(tip),SerpentRules.SWEEP_REACH,sweepLift(el,tell,swung),el);
+	}
+
 	private static List<double[]> sweepPath(double reach, double turn, double tip, int side, double lift, float el) {
 		List<double[]> path = new ArrayList<>();
 		double r0 = Math.hypot(BASE[0], BASE[2]), a0 = Math.atan2(BASE[0], BASE[2]);
@@ -324,8 +345,7 @@ public final class SerpentSpine {
 		double out = SerpentRules.SWEEP_REACH, sx = Math.sin(tip), sz = Math.cos(tip);
 		for (int i = 1; i <= 24; i++) {
 			double r = reach + (out - reach) * i / 24.0, up = lift * smooth((r - (out - 3)) / 3);
-			double shake = up * Math.sin(el * 2.6) * 0.3;
-			path.add(new double[]{sx * r + sz * shake, 0.7 + up * 1.9, sz * r - sx * shake});
+			path.add(sweepJoint(sx,sz,r,up,el));
 		}
 		return path;
 	}

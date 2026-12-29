@@ -2,35 +2,32 @@
 
 The Sword Masters are the hardest swordsmen in Wildercord. There are **16 Masters**, one for each [breathing method](../progression/breathing-methods.md). A Master only fights players who choose to fight it, in a short, deadly **trial**. Beat one and you earn a permanent record and a new lesson.
 
-| Master | Element and feel | Signature moves | First clear teaches |
+| Master | What to watch | Signature moves | First clear teaches |
 |---|---|---|---|
-| [Ember Master](ember.md) | Fire; steady pace, fire that lingers after the cut | Cinder Wake, Kiln Ring | Echo |
-| [Gale Master](gale.md) | Wind; fastest, slips sideways and strikes where you stood | Crosswind Reprise | Afterimage |
-| [Stone Master](stone.md) | Earth; slowest and heaviest, braces after every attack | Stone Fracture, Stone Fault March | Sunder |
-| [Rime Master](rime.md) | Frost; long, even wind-ups | Rime Lattice | Ward |
-| [Thunder Master](thunder.md) | Storm; long, even wind-ups | Thunder Chain | Pierce |
-| [Verdant Master](verdant.md) | Life; long, even wind-ups | Verdant Bloom | Rally |
-| [Hollow Master](hollow.md) | Void; long, even wind-ups | Hollow Pull | Bind |
-| [Starlit Master](starlit.md) | Arcane; long, even wind-ups | Constellation | Burst |
-| [Hourglass Master](hourglass.md) | Time; long, even wind-ups | Rewind | Bind |
-| [Crimson Master](crimson.md) | Blood; long, even wind-ups | Blood Frenzy | Infuse |
-| [Tide Master](tide.md) | Brine; long, even wind-ups | Undertow Ring | Wave |
-| [Iron Master](iron.md) | Metal; long, even wind-ups | Anvil Verdict | Pierce |
-| [Dune Master](dune.md) | Sand; long, even wind-ups | Shifting Sands | Bind |
-| [Echo Master](echo.md) | Wind; Ember's pace, blows that ring twice | Tolling Bell (leaves you sick and dizzy) | Wave |
-| [Dawn Master](dawn.md) | Arcane; moves, braces after every attack and dashes like Stone | Noon Glare (blinds you) | Ward |
-| [Venom Master](venom.md) | Life; moves and dashes like Gale | Serpent Coil (poisons you) | Bind |
+| [Ember Master](ember.md) | Fire. Overhead chop, low return and fire underfoot | Cinder Wake, Kiln Ring | Echo |
+| [Gale Master](gale.md) | Wind. Raised knee and a second vault past your shoulder | Crosswind Reprise | Afterimage |
+| [Stone Master](stone.md) | Earth. Two hands on the hilt and a planted brace | Stone Fracture, Stone Fault March | Sunder |
+| [Rime Master](rime.md) | Frost. A still point, then a glide across your path | Rime Lattice | Ward |
+| [Thunder Master](thunder.md) | Storm. Hand at the scabbard, then a sudden draw | Thunder Chain | Pierce |
+| [Verdant Master](verdant.md) | Life. A low sweep gathers into an upward hook | Verdant Bloom | Rally |
+| [Hollow Master](hollow.md) | Void. Turned shoulder, hidden low edge and a pull | Hollow Pull | Bind |
+| [Starlit Master](starlit.md) | Arcane. A raised point marks the next fall | Constellation | Burst |
+| [Hourglass Master](hourglass.md) | Time. Uneven steps and a return along the old line | Rewind | Bind |
+| [Crimson Master](crimson.md) | Blood. Crossing hooks close like shears | Blood Frenzy | Infuse |
+| [Tide Master](tide.md) | Brine. A backward stroke draws you into the next rush | Undertow Ring | Wave |
+| [Iron Master](iron.md) | Metal. Square shoulders, a ram and a falling hammer | Anvil Verdict | Pierce |
+| [Dune Master](dune.md) | Sand. A sliding crescent changes shoulders | Shifting Sands | Bind |
+| [Echo Master](echo.md) | Wind. The first bearing matters twice | Tolling Bell (leaves you sick and dizzy) | Wave |
+| [Dawn Master](dawn.md) | Arcane. A high salute opens into a fan of light | Noon Glare (blinds you) | Ward |
+| [Venom Master](venom.md) | Life. A folded wrist hides the reach of the tip | Serpent Coil (poisons you) | Bind |
 
-See also:
-- [Master Techniques](techniques.md): all 417 named combos of all 16 Masters, with each strike's shape, answer and damage.
-- [Master Forms](master-forms.md): the movement forms and guard answers that an Ember, Gale or Stone clear lets you learn.
-- [Spell Cut](spell-cut.md): the Ember lesson that lets you cut a hostile spell out of the air with your sword.
-- [Master halls and shrines](../world/masters-sites.md): eight training halls in the world, each with a lectern that explains how to face its school's Master.
-- [Combat Presentation](combat-presentation.md): articulated combat and the look of fights.
+Open a school above for its four close forms, release times, preferred replies and signature attacks. The [technique catalogue](techniques.md) covers the separate set of 417 named techniques. See [Combat Presentation](combat-presentation.md) for how the fighters move.
 
 ## How to get a trial
 
-Masters don't live anywhere in the world. The [Master halls and shrines](../world/masters-sites.md) are where their schools train, and each hall's lectern tells you how to call its Master, but the Master itself never waits there. A [wandering duelist](../world/creatures.md#wandering-duelist) calls one for you.
+For a direct challenge, find clear, level ground and type `/master challenge ember`. Substitute any school in the table, in lowercase. This signs you up for a lethal trial and opens the lobby immediately. The same progression and difficulty requirements apply when a teacher calls the Master.
+
+To meet a Master through a teacher, start at the [school halls](../world/masters-sites.md) or find a [wandering duelist](../world/creatures.md#wandering-duelist).
 
 1. Reach **Aura Form** or **Heart Circle VIII** (see [Aura](../progression/aura.md#form) and [Heart Circles](../progression/heart-circles.md)).
 2. Play in Survival, on any difficulty except Peaceful, with no duel or spar running.
@@ -38,96 +35,97 @@ Masters don't live anywhere in the world. The [Master halls and shrines](../worl
 4. A Master appears nearby and waits **one minute** for you. Only you can accept it.
 5. Talk to the Master. It warns you the trial is lethal. Talk to it again within **10 seconds** to accept.
 
-The Master you get matches the duelist's breathing method: a Tide duelist calls the Tide Master, a Crimson duelist the Crimson Master, and so on. Starlit, Hourglass, Crimson, Tide, Iron and Dune duelists always call their own Master. With any other duelist, if **you** breathe Echo, Dawn or Venom, your own method's Master comes instead. You can also call any Master directly with `/master challenge <school>`.
-
-You can also type `/master challenge <name>`, where the name is one of `ember`, `gale`, `stone`, `rime`, `thunder`, `verdant`, `hollow`, `starlit`, `hourglass`, `crimson`, `tide`, `iron`, `dune`, `echo`, `dawn` or `venom`. The same Form or Circle VIII requirement applies.
-
-The Master needs clear, level ground around you. Only one trial can run in the same area at a time.
+A duelist usually calls the Master of their own method. A teacher of Starlit, Hourglass, Crimson, Tide, Iron, Dune, Echo, Dawn or Venom always calls that school's Master. The other teachers will call your own if you breathe Echo, Dawn or Venom. Leave room for the trial. A nearby Master can prevent another from answering.
 
 ## The trial
 
-- **Lobby:** once you accept, the trial starts in **30 seconds**. Type `/master ready` to start sooner.
-- **Joining:** up to **8 players** can fight together. Each one must opt in: talk to the Master twice, or type `/master join` while standing near it. Being in your party doesn't sign anyone up.
-- **Arena:** stay within **24 blocks** of where the trial began. Leaving, dying or disconnecting removes you from the trial.
-- **Locked roster:** the Master's health is set when the trial starts. It has 2,200 health alone and 55% more for each extra challenger. People who leave or die don't make it easier for the rest.
-- **Outsiders:** players who didn't join can't hurt the Master, and it can't hurt them.
-- **Time limit:** a trial ends after **20 minutes**. If every challenger is gone, the Master leaves after 10 seconds.
+- **Gather your group.** The lobby lasts 30 seconds. Up to eight people can opt in by talking to the Master twice or typing `/master join` nearby. Party membership alone leaves you outside the fight.
+- **Start when ready.** The original challenger can type `/master ready`. The strongest enrolled challenger sets the threat at the bell. Each additional challenger adds 55% of solo health. Bystanders do not count. Losing a partner later leaves the others fighting the same opponent.
+- **Stay within 24 blocks of the centre.** Step too far out and you leave the fighting area. Get back in before the others win to share the clear. Death, a change of dimension or disconnecting costs you your place.
+- **Keep someone in the arena.** The Master leaves after ten seconds without a challenger to fight. The trial itself lasts at most twenty minutes.
 
-Use `/party invite <player>` before a group trial so your spells and arts spare each other. See [Playing together](../social/playing-together.md).
+Only challengers trade blows with the Master. Use `/party invite <player>` before a group trial so your spells and arts spare one another. See [Playing together](../social/playing-together.md).
 
 ## Reading a Master
 
 ### The Master's instructions
 
-When the trial starts, the Master tells every challenger one short line about its school, followed by the same warning about spells: "Hold a spell too long and I will dash at you: release, sidestep or parry." For example, the Ember Master says to leave its broad cut, then step out of the burning lanes; the Stone Master says to hit its back or axe its guard while it braces. Read it: it is the key to that fight. Signature moves also flash a short hint as they start, such as "Leave the lane! It tolls twice."
+Read the lesson when the trial begins. The boss bar names the current attack. A signature can also flash a short instruction, such as **Clear the returning edge. It tolls twice!** With sound on, listen for the draw and the foot coming down. With sound off, follow the hands and the projected sword.
 
 ### The three beats
 
-Every attack follows the same three beats: a **wind-up**, a **locked aim**, and an **open recovery**.
+1. **Watch the draw.** A Master can show you the start of a cut and hold it. Look for the forward step and the pale image of the weapon in its future position. If the hand hangs back without that commitment, a quick hit can spoil the bluff.
+2. **Leave the path.** The hand and blade sweep through the air as the fighter moves. Crossing the point or pressing right up against the hilt can still get you hit. A new stroke can choose a fresh direction. Check the next pose before doubling back.
+3. **Take the opening.** **Open to counters** means you can punish the recovery. **Reading the field** means the Master is free to move again. If the ground is still burning or a second mark is growing, step clear first.
 
-1. **Wind-up.** The Master draws back. The boss bar names the move, and signature moves also show a banner with a hint.
-2. **Lock.** In the last moment before the hit, its aim locks. It won't turn to follow you after that, so a late sidestep still works.
-3. **Recovery.** After the hit, the boss bar says **Open to counters**. This is your window to strike.
-
-Read the **shape** of each strike and answer it:
-
-| Shape | What it looks like | Answer |
-|---|---|---|
-| Broad cut | A wide arc in front | Step back out of reach, or to its side or back |
-| Low cut | A sweep near the ground | Jump |
-| High cut | A cut at head height | Crouch |
-| Lane | A narrow thrust or line | Sidestep |
-| Whirl | A spin all around it | Leave its 3.75-block radius |
+| What you see | A useful answer |
+|---|---|
+| Point lined up with your chest | Step across it after the draw commits |
+| Low edge at ankle height | Jump across the edge and pick a clear landing |
+| High return across your face | Duck or move past the shoulder |
+| Blade wrapping round the body | Leave room beyond the tip for the whole turn |
+| Stone breaking, a patch of ice or a lit track | Clear the marked ground even if the blade missed |
+| A crescent travelling through the air | Move across its path, take cover or time an Aura Guard |
 
 ### Tempo
 
-Techniques chain one to four strikes. For Ember, Gale, Stone, Echo, Dawn and Venom, the first strike of a chain takes about **0.6 seconds** to land and each later strike about **0.4 seconds**. Heavy strikes take longer and quick ones less, but no strike lands in under **0.25 seconds**. Gale is about 15% faster than this, and Stone about 12% slower. Echo, Dawn and Venom chain their techniques at Ember's speed, even though Dawn moves like Stone and Venom like Gale. Stone's and Dawn's ordinary attacks also hit 10% harder.
+Gale, Thunder and Venom can release an ordinary thrust in **0.40 seconds**. Stone takes **0.65 seconds** for the same draw. Get your feet moving as you read the stance. Each school page lists the times of its four close forms from the committed draw. Read the numbers as a rhythm. For example, `0.60, 1.00` means twelve ticks to the first release and eight more to the second at normal speed. A held draw adds time before the sequence begins. If the Master abandons a sequence, the rest of its cuts never arrive.
 
-The other ten Masters (Rime to Dune) wind up every strike for **0.6 to 0.7 seconds**, so they are easier to read, and stay open for **0.7 to 0.8 seconds** afterwards.
-
-Each Master's exact timing is on [Master Techniques](techniques.md).
+The [Master Techniques](techniques.md) page lists the separate numbered combinations. Keep an eye on the body between their strikes. A change in footing can move the whole path of the next cut.
 
 ### Guards and braces
 
-Most Masters raise their guard after every **third** attack. Stone and Dawn brace after **every** attack. A guard halves blows from the front, and a guarding Master with Aura to spare can turn your bolt back at you.
+Watch for **Guarding**. Stone and Dawn look to brace after each attack. The other Masters normally look for a guard every fifth attack. A pursuit or signature can change the order.
 
-**Magic can't touch a Master.** Every spell is erased: bolts unravel within 4 blocks of it from any side, and spell damage, burns, freezing, effects, heals, pushes, pulls, teleports, cast-locks and interrupts all fail. Only your blade and your aura reach it, so a spell's real use in a trial is on yourself and your allies.
+- **A fresh guard can turn your strike.** A frontal sword swing at that instant can knock you off balance for 0.35 seconds. The Master may rise into a reply. If the Master turns the blow, that new draw can begin 0.55 seconds after the clash at the earliest.
+- **Break the angle.** Get more than 45 degrees around either side of the original facing, get beyond 4.9 blocks or put solid cover between you. Losing the angle spoils the reply and leaves the Master recovering.
+- **Beat the guard another way.** A later frontal hit deals half damage. Flank it for a clean hit or break it with an axe for a 1.5 second opening. **Stance broken** and **Catching breath** also give you a chance to close. The breath lasts 1.2 seconds.
 
-To beat a guard:
-- Hit it from the side or back.
-- Hit it with an **axe**, which breaks the guard and leaves the Master open for 1.5 seconds.
-- Make it spend Aura. A Master has finite Aura. When it runs low it must stop for **2 seconds** to catch its breath ("Catching breath" on the boss bar).
+If you hold your own shield up through every warning, a Master can pin it aside after a successful block. You still stopped that blow. Move away from the next one while the shield recovers. Alternatively, face the cut, hold a blade, sneak and press the Aura key just before contact. A perfect Aura Guard meets the steel directly. A flying crescent can be turned back.
 
 ### Spells and the pursuit dash
 
-This is the Master's punishment for slow casting. If you hold a spell charge for more than about 0.3 seconds while you stand more than about 4 blocks away, within its dash range and roughly level with it, a free Master may **dash at you**:
+Masters erase incoming spell bolts within four blocks and shrug off spell damage and effects. Spend magic on yourself or your allies. Weapons, arrows and Aura arts can reach a Master. Save a strong hit for recovery, when the Master cannot slip away.
 
-1. **Warning (0.4 s).** The banner reads "Leave the lane or parry!"
-2. **Dash.** It rushes along a straight line toward where you stood, stopping at least 2 blocks short of you. Slowing it shortens the dash.
-3. **Strike lane (0.4 s).** It marks a short lane in front of it, then strikes along it.
-4. **Opening (1.1 s).** After the strike it stands open. This is your chance to hit back.
+Holding a charge for 0.3 seconds or more on roughly level ground beyond 4.25 blocks can invite a pursuit. Watch for a 0.4 second warning, a 0.3 second dash toward your old position, then another 0.4 seconds to clear the thrust. The rushing Master stops short. Step across the blade, find cover or parry. Only a damaging strike interrupts the charge. Use the 1.1 second recovery to answer.
 
-Release your spell early, sidestep the lane, back away, take cover or parry. Only a hit that actually lands breaks your held spell.
-
-Each school dashes its own way:
-
-| Master | Dashes when you are within | Dash length | Rest between dashes |
+| Master | Pursuit range | Longest dash | Rest between dashes |
 |---|---|---|---|
-| Gale and Venom | 9 blocks | up to 6.4 blocks | 5 s |
-| Ember, Echo and the ten long-wind-up Masters | 7.5 blocks | up to 4.8 blocks | 7 s |
-| Stone and Dawn | 6.25 blocks | up to 3.6 blocks | 8 s |
+| Gale and Venom | 9.1 blocks | 6.4 blocks | 5 s |
+| Stone and Dawn | 6.25 blocks | 3.6 blocks | 8 s |
+| All others | 7.5 blocks | 4.8 blocks | 7 s |
 
-Each dash also costs the Master Aura, so a Master that is low on Aura can't dash.
-
-If you stay far away or up high, the Master throws a **crescent volley** of flying blades instead. More challengers mean more blades. Sidestep them.
+A Master needs enough Aura and a clear route to pursue. At long range or high above the arena, watch for a volley of flying crescents. A larger party can draw more of them.
 
 ### Combinations
 
-Between signature moves, a Master strings its ordinary attacks (sweep, thrust and crescent) into varied combinations. It avoids repeating the moves it has just used, so you can't learn one fixed loop and stand in the same spot. Every attack in a combination still has its full warning and its full open recovery, so watch each wind-up rather than guessing the next move.
+A Master can learn from the way you leave an attack. Try stepping left, right, left, right on successive draws. Four clear alternating exits close together can lead the Master to aim ahead of your next turn. You can bait that prediction by pausing or repeating a side once the blade commits. Breaking sight or taking a hit can spoil the read.
+
+Watch how the Master responds after a miss, a block and a cut that drew blood. The next combination can change with the outcome. An earned opening still belongs to you.
+
+### Keep the pressure on
+
+Three seconds of clear space lets a wounded Master recover 1.5% of maximum health per second. Stay in sight on the same floor within 4.9 blocks, or land another damaging hit to restart that clock. A teammate can hold the ground while you circle. Going behind a wall gives the Master breathing room. Crimson can still heal by landing Blood Frenzy.
 
 ### Phases
 
-At two-thirds and one-third health, the Master reorders its pattern. It never shortens a warning you have already learned.
+The pattern changes at 66% and 33% health. Longer chains become more common, and a familiar first move can have a different finish. Try changing one habit at a time. If rushing inside worked in the first phase, leave a little room in the second and watch where the reply would have gone.
+
+### Ask about your last exchange
+
+Before the bell, **sneak and use the waiting Master with your main hand empty**. You can ask before accepting, or after the first greeting. A question leaves your invitation and its ten-second timer alone. Two ordinary greetings still accept the trial.
+
+Once the Master leaves, type `/master lesson ember` anywhere. Substitute another school to review that fight. This is your own record, even in a group trial. You keep one lesson per school through death and rejoining.
+
+The Master names the close form and recalls the cut that wounded you, a perfect Aura Guard against the blade, a beat your shield stopped, or a whole sequence that missed. Your lesson ends with a tip for that form.
+
+A perfect catch counts even if it breaks the Master's stance. Watch for the next cut. A wound takes priority if it gets through later in the sequence. A shield stop or a clean miss needs the complete form in view. Ordinary cuts and separate spells, including a reflected crescent, leave the last lesson intact. With no record yet you get a practice tip for the opening form. Reading it gives no victory or reward.
+
+### What a Master remembers
+
+Showing the same habit in three of your last five observations can leave a lasting impression. On a return visit, a Master who sees the habit again can test it once per phase. The lesson is personal. You can draw a different answer from a partner standing beside you.
+
+A remembered habit fades after three to five days of running world time, depending on how often you repeated it. Passing the night in a bed skips the sky ahead without using up a night's worth of practice.
 
 ## Rewards
 
@@ -143,14 +141,13 @@ The first three schools also open lessons from wandering teachers of the same sc
 
 See [Master Forms](master-forms.md) for how to learn and use them. Stone Hinge is still in testing and may be switched off on your server.
 
-- Every challenger still in the arena and alive when the Master falls shares the clear.
-- If you already know the technique part, only the clear is recorded.
-- There is no item or XP drop, and winning again gives nothing new.
-- Type `/master victories` to see which Masters you have cleared.
+Every surviving challenger in the arena shares the clear. You keep the victory even if you already know the technique part. Type `/master victories` to see your record.
+
+A first clear of each school also earns **two pieces of Master's Steel**. A repeat clear earns **one**. Use steel at an anvil to temper a bonded blade. Successive tempers cost 2, 4, 6, 8 and 10 pieces. A bonded blade can reach I, a named blade II, an awakened blade III and a Soulforged blade V.
 
 ## Retrying
 
-You can retry as often as you like. A failed trial costs you nothing but the fight itself. Find a duelist and ask again, or use `/master challenge`.
+A failed trial leaves the school available. Equip yourself again and use `/master challenge <school>` or return to a teacher. The Master may remember how you fought last time.
 
 ## The Gauntlet
 
@@ -164,7 +161,6 @@ Once you have beaten all sixteen Masters, type `/master gauntlet` to face them a
 
 ## Tips and counterplay
 
-- Watch the boss bar. It names every move, and tells you when the Master is guarding, open or out of breath.
-- Punish recoveries, not wind-ups. Swinging into a wind-up gets you hit.
-- Spells can't interrupt a wind-up: a blade or aura hit that lands is the only way to break one.
-- In a group, spread out. More challengers add more lanes to some moves, but one move never hits the same player twice.
+- Give each person a way to dodge. A single sweep can catch more than one challenger.
+- Watch the Master's feet when a partner takes the lead. The next draw can move the fight across your escape route.
+- A successful defence buys time. Use that time to get a clear angle before committing to another swing.

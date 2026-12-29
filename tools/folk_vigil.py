@@ -23,15 +23,17 @@ PALETTE={
     A:'490f16 721822 9d2628 bf372d e15c3b',
     OLD:'320c17 511019 7e191c 981d25 ca3426',
     F:'984427 bd7743 e19e58 f5bd6b fdd892',
-    H:'391821 61241b 873c25 a8542d d47a46',
+    H:'431c1e 692818 984324 b3562e db8050',
     E:'150e11 2a130f 542416 88461c c48642',
-    U:'90523e b68159 d4a477 f1cda4 fde5c6',
+    U:'a36549 c7956c e2b188 f5d1a9 ffebca',
     'dust':'806267 ac8e8a d8c5bf ebdcda fff2e5',
     'pinknose':'842629 c8554c e97666 fb9588 ffc3ab',
     'willow':'642b1c 954825 b26234 dc8842 ffaf50',
     'amber':'792a0a b85011 e3780b ffab14 ffd64d',
     'lip':'1f0a10 391010 551615 7e2720 a6422e',
-    'rouge':'602526 82301f 9f4030 b55235 c96042',
+    'rouge':'672424 953521 b4472c c45735 d86841',
+    'peach':'92301c b24128 d56240 ea8058 f29673',
+    'cranberry':'571417 831622 a72125 bc362b e45539',
     'clove':'4b271b 723418 954823 bb662a e29647',
     'silver_lock':'956d65 bfa099 e3c8bb f5e6d8 fff7ea',
 }
@@ -42,11 +44,12 @@ def smile(p):
     # resting mouth. They disappear together when the spoken rig takes over.
     a=p.mouth
     a.boxes.clear()
-    bevel(a,'rouge',0,26.888,-3.377,1.596,.268,.264)
-    bevel(a,'lip',0,26.967,-3.514,1.428,.135,.184)
+    bevel(a,'peach',0,26.874,-3.417,1.116,.309,.279)
+    bevel(a,'lip',0,26.962,-3.526,.994,.144,.194)
     for s in S:
-        strip(a,'lip',(s*.669,26.968,-3.499),(s*1.207,27.153,-3.452),.148,.177)
-        bevel(a,'lip',s*1.243,27.161,-3.427,.141,.186,.173,rz=s*11)
+        strip(a,'lip',(s*.49,26.963,-3.496),(s*1.047,27.089,-3.447),.124,.187)
+        strip(a,'lip',(s*1.015,27.079,-3.451),(s*1.307,27.332,-3.475),.113,.157)
+        bevel(a,'lip',s*1.275,27.274,-3.459,.149,.266,.167,rz=s*11)
         # Broad, softly stepped cheeks under the lower edge of the frames.
         b=p.face
         bands(b,H,R(26.889,.661,.394,.087,s*1.943,-2.971),
@@ -55,9 +58,9 @@ def smile(p):
         bevel(b,'rouge',s*2.164,27.307,-3.374,.769,.233,.142,rz=s*6)
         bevel(b,'rouge',s*1.795,27.193,-3.374,.281,.158,.112)
         bevel(b,H,s*2.182,27.38,-3.459,.177,.119,.082)
-        strip(b,'silver_lock',(s*.771,29.564,-3.716),(s*1.691,29.728,-3.715),
+        strip(b,'silver_lock',(s*.764,29.543,-3.716),(s*1.551,29.719,-3.715),
               .267,.186,end=(.345,.155))
-        strip(b,'silver_lock',(s*1.636,29.721,-3.709),(s*2.277,29.638,-3.648),
+        strip(b,'silver_lock',(s*1.51,29.72,-3.709),(s*2.208,29.499,-3.648),
               .352,.244,end=(.164,.131))
         # A small second catchlight in each lower iris moves with the lids.
         p.rig.joints['still_eyes'].box('white',s*1.597,28.214,-3.596,.103,.122,.089)
@@ -68,13 +71,13 @@ def spectacles(p):
     # bridge and the stems go behind both ears, under the plaits.
     a=p.head.joint('reading_glasses',0,25.19,0)
     for s in S:
-        x=s*1.467
+        x=s*1.428
         # Leave both pupils over the top wire, even on a downward glance.
         for t in (-1,1):
-            bevel(a,G,x,27.663+t*.325,-3.992,1.671,.113,.158,.122)
-            bevel(a,G,x+t*.844,27.663,-3.993,.12,.698,.151,.159,rz=-t*4)
-            bevel(a,'white',x+t*.794,28.003,-4.061,.181,.072,.122)
-        strip(a,G,(s*2.303,27.953,-3.984),(s*3.316,28.24,-2.234),.138,.142)
+            bevel(a,G,x,27.69+t*.316,-3.992,1.593,.124,.166,.122)
+            bevel(a,G,x+t*.796,27.69,-3.993,.122,.699,.158,.158,rz=-t*4)
+            bevel(a,'white',x+t*.741,28.015,-4.061,.189,.076,.122)
+        strip(a,G,(s*2.213,27.963,-3.984),(s*3.316,28.24,-2.234),.138,.142)
         strip(a,G,(s*3.316,28.24,-2.234),(s*3.417,28.07,-1.421),.144,.144)
         strip(a,G,(s*.614,27.839,-3.998),(s*.273,27.999,-4.078),.128,.144)
         strip(a,G,(s*.273,27.999,-4.078),(0,28.008,-4.082),.128,.144)
@@ -96,7 +99,7 @@ def bonnet(p):
           R(29.39,10.421,5.79,1.787,0,2.883),
           R(32.764,10.734,7.291,2.327,0,2.235),
           R(34.693,8.38,6.44,2.17,0,1.779),
-          R(35.744,5.469,4.55,1.466,0,1.906),rx=-9)
+          R(35.806,6.697,4.959,1.227,0,2.149),rx=-9)
     for i in range(9):
         t=i*pi/8
         x,z=5.069*cos(t),3.202+2.204*sin(t)
@@ -104,6 +107,19 @@ def bonnet(p):
               R(30.079,2.342,2.204,.562,x,z+.033),
               R(33.134,2.231,2.195,.613,x*.957,z-.072),
               R(35.346,1.531,1.618,.425,x*.572,z-1.46))
+    # Two turned-back edges above each ear break the round cap into
+    # three overlapping linen folds. Their high points recede at the nape.
+    for s in S:
+        for i in range(3):
+            y=28.942+i*1.849
+            x=s*(5.198-i*.562)
+            z=.928+i*.834
+            bands(h,'flax',R(y-.877,1.126,2.854,.312,x*.871,z-.588),
+                  R(y-.332,1.657,4.038,.371,x,z),
+                  R(y+1.81,1.628,3.761,.431,x*.81,z+.394),
+                  R(y+2.607,.986,2.727,.32,x*.647,z+.492))
+            strip(h,U,(x*1.084,y-.411,z-1.613),
+                  (x*.925,y+1.858,z-1.344),.524,.799,end=(.69,.473))
     # The centre is gently flattened by the drawstring. The narrower
     # outermost fold tucks behind the ear where the braid emerges.
     crown=((0,33.442),(1.473,33.283),(2.844,32.77),(3.861,31.95),
@@ -111,13 +127,21 @@ def bonnet(p):
     for s in S:
         for i,((x,y),(u,v)) in enumerate(zip(crown,crown[1:])):
             tuck=.079*max(i-1,0)
-            for ink,z,d,w in ((U,-.586,5.132,1.019),(RIBBON,-2.596,.521,1.446),
+            for ink,z,d,w in ((U,-.586,5.132,1.019),('cranberry',-2.48,.496,1.472),
                               ('pearl',-3.287,1.095,1.148),(U,-3.979,.424,1.134),
                               ('flax',-4.163,.176,.886)):
                 # Small depth differences keep the layered hems apart in
                 # profile when the lantern moves across the fabric.
                 front=z+tuck
                 strip(h,ink,(s*u,v,front+.033),(s*x,y,front),w,d,lap=.197)
+            # A narrow visible stripe folds back over the top of the brim.
+            # The join is under a square tab, above the centre curl.
+            a=.48
+            vx,vy=u-x,v-y
+            n=(vx*vx+vy*vy)**.5
+            dx,dy=-vy*a/n,vx*a/n
+            strip(h,'cranberry',(s*(u+dx),v+dy,-2.675+tuck),
+                  (s*(x+dx),y+dy,-2.683+tuck),.256,.375,lap=.213)
         for i,(x,y) in enumerate(((3.233,29.832),(2.722,30.421),(1.922,30.918),(.995,31.185),(.304,31.211))):
             # Several short curls, with the silver streak on each turn.
             bevel(h,K,s*x,y+.247,-3.029,1.461,1.604,1.407,.316,rz=-s*(31-4*i),north='curl')
@@ -127,6 +151,8 @@ def bonnet(p):
         for i in (0,1):
             bevel(h,K,s*(3.371+i*.181),29.091-i*.393,-2.584,1.219,1.361,1.484,.327,
                   ry=13*s,rz=-s*19,north='curl')
+    bevel(h,'flax',0,34.023,-2.184,1.673,.576,1.271,.22,rx=-8)
+    bevel(h,'cranberry',0,34.153,-2.688,1.42,.179,.362,.154)
     # A loose braid over the right shoulder. Its tail and red tie use
     # a separate pivot below the ear so looking about cannot lift them
     # from the bodice.
@@ -398,11 +424,11 @@ def dipper(p,f):
 
 def gestures(p):
     # Her palm rests in front of the knot. The other elbow holds a
-    # narrow angle to put the spoon by her temple, well clear of the brim.
+    # narrow angle to put the dipper by her temple, well clear of the brim.
     r=hold(17,68,16,reach=28,swing=24,out=19)
-    l=hold(26,108,-3,reach=-12,out=18,roll=-33)
+    l=hold(25,108,-4,reach=-11,out=18,roll=-25)
     p.motion=[('plait',(2.7,1.8,2.1),.48),('drip',(1.036,.8,1.6),.37)]
-    m=Motion(p,r,l,step=12,free=0,look=(3,-5,-1),greet='nod',
+    m=Motion(p,r,l,step=12,free=0,look=(2,-4,-3),greet='nod',
              breath=4.73,pace=1.257,phase=.34,torso=(-1,-2,0))
     a=m.work(5.78)
     m.turn(a,'body',{.18:(-7,3,1),.36:(-9,7,3),.47:(-6,1,0),.64:(-8,-4,3),.86:(-3,-3,0)})

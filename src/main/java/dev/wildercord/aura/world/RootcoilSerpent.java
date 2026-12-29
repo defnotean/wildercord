@@ -4,7 +4,6 @@ import com.mojang.math.Transformation;
 import dev.wildercord.cast.BlockFx;
 import dev.wildercord.cast.MoveDeck;
 import dev.wildercord.cast.Scheduler;
-import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import dev.wildercord.combat.EncounterExchange;
@@ -14,7 +13,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.*;
-import net.minecraft.sounds.*;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.*;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -63,6 +61,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	private boolean bound;
 	private int left,quiet;
 	private long lastCut;
+	private long impactHeard=Long.MIN_VALUE,debrisHeard=Long.MIN_VALUE;
 	/** The game time it last ran, so it knows how long the grove was left alone (unloaded, or nobody near enough to tick it). */
 	private long lastTick=-1;
 	// The fight, server side only.
@@ -176,7 +175,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(tickCount%SerpentRules.GUARD_EVERY==0 && Guardians.enabled())guard(level);
 		switch(move()){
 			case SerpentRules.DORMANT->dormant(level);
-			case SerpentRules.UNCOIL->{hold();if(--left<=0)land(level);else if(left==SerpentRules.UNCOIL_TICKS/2)Feels.sound(level,trunk().add(0,3,0),"aura_serpent_uncoil",1,1);}
+			case SerpentRules.UNCOIL->{hold();if(--left<=0)land(level);else if(left==SerpentRules.UNCOIL_TICKS/2)CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_uncoil",1,1);}
 			case SerpentRules.RECOIL->{hold();var p=wakeful(level);if(p!=null)wake(level,SerpentRules.UNCOIL_TICKS-left);else if(--left<=0)coil();}
 			default->awake(level);
 		}
@@ -197,7 +196,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var step=to.subtract(from);int n=Math.max(2,(int)(step.length()*2));
 		for(int i=0;i<=n;i++){var at=from.add(step.scale(i/(double)n));level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM,at.x,at.y,at.z,1,.1,.1,.1,0);}
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,to.x,to.y,to.z,6,.3,.3,.3,.1);
-		Feels.sound(level,to,"aura_serpent_strike",1.1F,1.1F+random.nextFloat()*.2F);
+		CoilSound.play(level,this,to,"aura_serpent_strike",1.1F,1.1F+random.nextFloat()*.2F);
 		m.hurtServer(level,damageSources().mobAttack(this),Float.MAX_VALUE);
 		if(m.isAlive())m.kill(level);
 	}
@@ -214,14 +213,14 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	private void dormant(ServerLevel level){
 		hold();if(getHealth()<getMaxHealth())setHealth(getMaxHealth());
 		if(tickCount%5==0 && Guardians.enabled() && wakeful(level)!=null)wake(level,0);
-		else if(random.nextInt(160)==0)Feels.sound(level,trunk().add(0,5,0),"aura_serpent_hiss",.7F,.85F+random.nextFloat()*.3F);
+		else if(random.nextInt(160)==0)CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_hiss",.7F,.85F+random.nextFloat()*.3F);
 	}
 
 	/** Begin the uncoil, {@code already} ticks in (when it is woken half way back up the trunk). */
 	private void wake(ServerLevel level,int already){
 		if(already<=0)entityData.set(LANDING,landingSpot(level));
 		pose(SerpentRules.UNCOIL,SerpentRules.UNCOIL_TICKS-already);entityData.set(BEGAN,level.getGameTime()-already);
-		Feels.sound(level,trunk().add(0,5,0),"aura_serpent_wake",1.4F,1);
+		CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_wake",1.4F,1);
 	}
 
 	/**
@@ -249,7 +248,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		float facing=(float)Math.toDegrees(Math.atan2(-(at.x-t.x),at.z-t.z));
 		pose(SerpentRules.WATCH,SerpentRules.GAP);snapTo(at.x,at.y,at.z,facing,0);yBodyRot=facing;yHeadRot=facing;setDeltaMovement(Vec3.ZERO);
 		lastCut=level.getGameTime();quiet=0;deck.clear();links=0;
-		Feels.sound(level,at.add(0,2.5,0),"aura_serpent_challenge",1.6F,1);
+		CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_challenge",1.6F,1);
 	}
 
 	private void awake(ServerLevel level){
@@ -298,7 +297,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			var at=Vec3.atBottomCenterOf(landing());
 			if(quiet>=SerpentRules.RETURN_TICKS && distanceToSqr(at)>1.5)getNavigation().moveTo(at.x,at.y,at.z,1);
 			if(quiet>=SerpentRules.RESET_TICKS && (distanceToSqr(at)<=2.5 || quiet>=SerpentRules.RESET_TICKS+100)){
-				bar.removeAllPlayers();pose(SerpentRules.RECOIL,SerpentRules.UNCOIL_TICKS);hold();Feels.sound(level,t.add(0,3,0),"aura_serpent_uncoil",1,.8F);
+				bar.removeAllPlayers();pose(SerpentRules.RECOIL,SerpentRules.UNCOIL_TICKS);hold();CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_uncoil",1,.8F);
 			}
 			return;
 		}
@@ -365,12 +364,8 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			return;
 		}
 		var contact=bough.advance(level,this,target,since());
+		CoilSound.crown(level,this,bough,contact,since());
 		if(contact==null)return;
-		Feels.sound(level,mouth(),switch(contact.beat().omen()){
-			case VIPER, JAWS -> "aura_serpent_strike";
-			case JUNGLE, TIDE, BRIAR -> "aura_serpent_slam";
-			default -> "aura_serpent_hiss";
-		},1.3F,.84F+.19F*contact.index());
 		for(var p:prey(level)) {
 			if(!contact.hits(p) || !hasLineOfSight(p))continue;
 			float force=contact.damage((float)SerpentRules.TIER.hit(15));
@@ -420,7 +415,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			face(aim);
 			pose(move,0,form.contact(0));
 			bough=new EncounterExchange(form,level,this,target,trunk(),SerpentRules.ARENA,dived?0x83EDB8:0xFFDB73);
-			Feels.sound(level,mouth(),"aura_serpent_challenge",1.2F,dived?1.27F:.84F);
+			CoilSound.open(level,this);
 			return;
 		}
 		int tell=switch(move){
@@ -434,16 +429,16 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			default->SerpentRules.RING_SET+SerpentRules.RING_LAP;
 		};
 		if(chained && move!=SerpentRules.STRIKE && move!=SerpentRules.RING_COIL)tell=tell*3/4;
-		var m=mouth();
+		var head=CoilSound.head(position(),aim,move,0,tell,side());
 		switch(move){
-			case SerpentRules.STRIKE->Feels.sound(level,m,"aura_serpent_hiss",1.1F,1.35F+random.nextFloat()*.15F);
-			case SerpentRules.LUNGE->{Feels.sound(level,m,"aura_serpent_hiss",1.2F,1.2F);sound(level,position(),SoundEvents.SNIFFER_DIGGING,1,.7F);}
-			case SerpentRules.TAIL_SLAM->Feels.sound(level,position().add(0,1,0),"aura_serpent_hiss",1.3F,.7F);
-			case SerpentRules.CONSTRICT->Feels.sound(level,position().add(0,1,0),"aura_serpent_constrict",1.2F,1.1F);
-			case SerpentRules.TAIL_SWEEP->Feels.sound(level,position().add(0,1,0),"aura_serpent_hiss",1.1F,1.8F);
-			case SerpentRules.ROOT_LINE->{Feels.sound(level,m,"aura_serpent_hiss",1.4F,.6F);sound(level,position(),SoundEvents.ROOTED_DIRT_HIT,1.2F,.6F);}
-			case SerpentRules.HOOD_SPRAY->{splashed.clear();Feels.sound(level,m,"aura_serpent_hiss",1.5F,1);sound(level,m,SoundEvents.HONEY_BLOCK_SLIDE,1.2F,.6F);}
-			default->{ringUp(target);Feels.sound(level,position().add(0,1,0),"aura_serpent_uncoil",1.2F,1.3F);}
+			case SerpentRules.STRIKE->CoilSound.play(level,this,head,"matter_inhale",1.09F,1.26F+random.nextFloat()*.15F);
+			case SerpentRules.LUNGE->CoilSound.play(level,this,position().add(0,.2,0),"matter_slide",1.1F,1.22F);
+			case SerpentRules.TAIL_SLAM->CoilSound.play(level,this,head,"aura_serpent_challenge",1.3F,.86F);
+			case SerpentRules.CONSTRICT->CoilSound.play(level,this,position().add(0,.86,0),"aura_serpent_uncoil",1.2F,1.17F);
+			case SerpentRules.TAIL_SWEEP->CoilSound.play(level,this,CoilSound.sweep(position(),aim,0,tell,side()),"matter_leaves",1.26F,.83F);
+			case SerpentRules.ROOT_LINE->CoilSound.play(level,this,head,"matter_vine",1.37F,1.15F);
+			case SerpentRules.HOOD_SPRAY->{splashed.clear();CoilSound.play(level,this,head,"matter_pool",1.23F,.78F);}
+			default->{ringUp(target);CoilSound.play(level,this,position().add(0,.86,0),"aura_serpent_uncoil",1.2F,1.3F);}
 		}
 		pose(move,0,tell);
 		if(move==SerpentRules.TAIL_SWEEP)fernBed(level,tell);
@@ -475,13 +470,13 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(el<tell){
 			if(el%3==0)level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM,m.x,m.y,m.z,2,.25,.2,.25,0);
 			if(el==tell-SerpentRules.STRIKE_LOCK){
-				Feels.sound(level,m,"aura_serpent_hiss",1.2F,1.7F);
+				CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_hiss",1.2F,1.7F);
 				jaws(level,SerpentRules.STRIKE,SerpentRules.STRIKE_LOCK+1,false);
 			}
 			return;
 		}
 		if(el==tell){
-			Feels.sound(level,m,"aura_serpent_strike",1.3F,.9F+random.nextFloat()*.2F);
+			CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_strike",1.3F,.9F+random.nextFloat()*.2F);
 			jaws(level,SerpentRules.STRIKE,6,true);
 			for(var p:prey(level))if(reaches(SerpentRules.STRIKE,p) && hit(level,p,SerpentRules.STRIKE_DAMAGE,.5))landed=true;
 		}
@@ -501,17 +496,17 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			setDeltaMovement(Vec3.ZERO);
 			if(el%2==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),getX(),getY()+.1,getZ(),5,1.2,.05,1.2,.1);
 			if(el==tell-SerpentRules.LUNGE_LOCK){
-				Feels.sound(level,mouth(),"aura_serpent_hiss",1.3F,1.5F);
+				CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_hiss",1.3F,1.5F);
 				jaws(level,SerpentRules.LUNGE,SerpentRules.LUNGE_LOCK+SerpentRules.LUNGE_TICKS,false);
 			}
 			return;
 		}
-		if(el==tell)Feels.sound(level,position().add(0,1,0),"aura_serpent_lunge",1.4F,1);
 		Vec3 lungeStep=ahead(aim).scale(SerpentRules.LUNGE_REACH/SerpentRules.LUNGE_TICKS);
 		// Keep the marked bearing even near the trunk. Solid cover
 		// checks the actual advance, so there is no unseen side step.
 		var before=position();
 		move(MoverType.SELF,lungeStep);setDeltaMovement(Vec3.ZERO);
+		if(el==tell)CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_lunge",1.4F,1);
 		Omen.VIPER.tube(level,before.add(0,1.05,0),position().add(ahead(aim).scale(2.5)).add(0,1.05,0),
 			1.38,0xffcf63,4,true);
 		for(var p:prey(level))if(!struck.contains(p.getUUID()) && reaches(SerpentRules.LUNGE,p)){struck.add(p.getUUID());if(hit(level,p,SerpentRules.LUNGE_DAMAGE,.9))landed=true;}
@@ -519,7 +514,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(landed){after(level,SerpentRules.LUNGE,SerpentRules.LUNGE_RECOVER);return;}
 		// Nobody there: it comes down full length on the ground.
 		pose(SerpentRules.SPRAWLED,SerpentRules.SPRAWL_TICKS);
-		Feels.sound(level,position(),"aura_serpent_slam",1.1F,1.3F);
+		CoilSound.play(level,this,position().add(0,.23,0),"matter_slam",1.23F,.91F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),getX(),getY()+.2,getZ(),30,1.5,.1,1.5,.15);
 	}
 
@@ -531,11 +526,11 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		face(aim);setDeltaMovement(Vec3.ZERO);getNavigation().stop();
 		boolean head=move()==SerpentRules.BURIED;var at=head?position().add(ahead(aim).scale(2.6)):position();
 		if(tickCount%4==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.2,at.z,4,.6,.1,.6,.05);
-		if(head && left==8)sound(level,at,SoundEvents.ROOTED_DIRT_BREAK,1.2F,.8F);
+		if(head && left==8)CoilSound.play(level,this,at.add(0,.23,0),"matter_scree",.98F,1.07F);
 		if(--left>0)return;
 		if(head){
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.4,at.z,30,.7,.4,.7,.25);
-			Feels.sound(level,at,"aura_serpent_debris",1.2F,.8F);
+			CoilSound.play(level,this,at.add(0,.25,0),"aura_serpent_debris",1.2F,.8F);
 		}
 		links=0;pose(SerpentRules.WATCH,gap());
 	}
@@ -551,6 +546,9 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		face(aim);setDeltaMovement(Vec3.ZERO);
 		if(el<tell){
 			if(el%2==0)level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM,getX(),getY()+3,getZ(),3,1.5,1,1.5,0);
+			// The tail recording rises for 440 ms before the downbeat.
+			if(el==tell-8)CoilSound.play(level,this,CoilSound.hammer(position(),aim,(int)el,tell),
+					"aura_serpent_slam",1.64F,1.1F);
 			if(el==tell-SerpentRules.TAIL_LOCK){
 				var down=position().add(ahead(aim).scale(SerpentRules.SLAM_AHEAD));
 				Omen.JUNGLE.field(level,down,0,SerpentRules.SHOCK_RADIUS,Height.FULL,0xa6da65,SerpentRules.TAIL_LOCK+1,false);
@@ -564,12 +562,12 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(el==tell){
 			var down=position().add(ahead(aim).scale(SerpentRules.SLAM_AHEAD));
 			var ground=ground(level,down);
-			Feels.sound(level,down,"aura_serpent_slam",1.8F,.9F+random.nextFloat()*.15F);
+			CoilSound.play(level,this,down.add(0,.16,0),"yard_fault",1.48F,.9F+random.nextFloat()*.15F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground),down.x,down.y+.2,down.z,60,1.4,.2,1.4,.25);
 			Omen.JUNGLE.field(level,down,0,SerpentRules.SHOCK_RADIUS,Height.FULL,0xb1d84b,6,true);
 			for(var p:prey(level))if(p.position().distanceToSqr(down)<=SerpentRules.SHOCK_RADIUS*SerpentRules.SHOCK_RADIUS
 				&& GuardianBite.land(level,this,p,(float)SerpentRules.SHOCK_DAMAGE,SerpentRules.SLAM_PIERCE)){
-				p.push(0,.45,0);p.needsSync=true;landed=true;
+				impact(level,p);p.push(0,.45,0);p.needsSync=true;landed=true;
 			}
 			pelted.clear();
 			for(int i=0;i<SerpentRules.DEBRIS;i++){
@@ -594,12 +592,12 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			var tip=around(SerpentRules.tail(side,0),SerpentRules.SWEEP_REACH-.8,1.6);
 			if(el%2==0){
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),tip.x,tip.y,tip.z,4,.2,.2,.2,.1);
-				Feels.sound(level,tip,"aura_serpent_hiss",.8F,1.8F+random.nextFloat()*.3F);
+				CoilSound.rattle(level,this,(int)el,random.nextFloat());
 			}
 			return;
 		}
 		int tick=(int)(el-tell)+1;
-		if(tick==1){sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.5F,.55F);Feels.sound(level,position(),"aura_serpent_slam",.7F,1.5F);}
+		CoilSound.wheel(level,this,tick);
 		double a0=SerpentRules.tail(side,tick-1),a1=SerpentRules.tail(side,tick);
 		for(int k=0;k<=2;k++){
 			double a=a0+(a1-a0)*k/2;
@@ -628,7 +626,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(el<tell){
 			var m=mouth();
 			if(el%3==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),m.x,m.y-.5,m.z,3,.4,.3,.4,0);
-			if(el==tell-SerpentRules.ROOT_LOCK)sound(level,position(),SoundEvents.ROOTED_DIRT_HIT,1.4F,.5F);
+			if(el==tell-SerpentRules.ROOT_LOCK)CoilSound.play(level,this,position().add(0,.22,0),"matter_trunk",1.2F,.81F);
 			if(el==tell-SerpentRules.ROOT_LOCK)for(float yaw:lines()){
 				var way=ahead(yaw);
 				Omen.JUNGLE.path(level,position().add(way.scale(SerpentRules.ROOT_FROM)),
@@ -640,7 +638,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var shared=new HashSet<UUID>();
 		for(float yaw:lines())roots.add(new Rootline(position(),yaw,shared));
 		var at=position().add(ahead(aim).scale(2.6));
-		Feels.sound(level,at,"aura_serpent_slam",1.6F,.7F);sound(level,at,SoundEvents.ROOTED_DIRT_BREAK,1.6F,.6F);
+		CoilSound.play(level,this,at.add(0,.22,0),"aura_serpent_debris",1.46F,.79F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.2,at.z,40,1,.2,1,.2);
 		pose(SerpentRules.BURIED,SerpentRules.ROOT_STUCK);
 	}
@@ -656,7 +654,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			var tip=r.from.add(ahead(r.yaw).scale(r1));
 			level.sendParticles(new BlockParticleOption(ParticleTypes.DUST_PILLAR,ground(level,tip)),tip.x,tip.y+.1,tip.z,8,.4,.1,.4,.1);
 			if(r.age%2==0)spike(level,new Vec3(tip.x,top(level,tip),tip.z),r.yaw,1.8F+random.nextFloat()*.8F,.55F,12);
-			if(r.age%3==0)sound(level,tip,SoundEvents.ROOTED_DIRT_BREAK,1.2F,.7F+random.nextFloat()*.3F);
+			if(r.age%3==0)CoilSound.root(level,this,tip,r.age,r.yaw-aim,dived,random.nextFloat());
 			for(var p:players){
 				if(r.struck.contains(p.getUUID()))continue;
 				double[] b=SerpentSpine.fromWorld(new double[]{p.getX()-r.from.x,p.getY()-r.from.y,p.getZ()-r.from.z},r.yaw);
@@ -701,7 +699,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		if(el<tell){
 			face(aim);
 			if(el%2==0)level.sendParticles(ParticleTypes.DRIPPING_HONEY,m.x,m.y,m.z,3,.3,.2,.3,0);
-			if(el==tell-10){sap(level,11);Feels.sound(level,m,"aura_serpent_hiss",1.4F,.8F);sound(level,m,SoundEvents.BEEHIVE_DRIP,1.5F,.5F);}
+			if(el==tell-10){sap(level,11);CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_hiss",1.4F,.89F);}
 			return;
 		}
 		int tick=(int)(el-tell);
@@ -710,7 +708,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		face((float)Math.toDegrees(Math.atan2(-dir.x,dir.z)));
 		m=mouth();
 		if(tick%2==0)Omen.VENOM.tube(level,m,far,.47,0xb7ed50,5,true);
-		if(tick%4==0)sound(level,m,SoundEvents.LLAMA_SPIT,1.3F,.6F+random.nextFloat()*.2F);
+		if(tick%4==0)CoilSound.spit(level,this,tick,random.nextFloat());
 		if(tick%SerpentRules.SPRAY_EVERY==0)for(var p:prey(level)){
 			int hits=splashed.getOrDefault(p.getUUID(),0);
 			if(hits>=SerpentRules.SPRAY_HITS || !hasLineOfSight(p))continue;
@@ -750,12 +748,11 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			a=ringStart;var goal=onRing(level,a,ringR);at=from.add(goal.subtract(from).scale(SerpentSpine.smooth(el/(double)set)));
 		}else if(el<=set+lap){
 			a=ringStart+side*2*Math.PI*(el-set)/lap;at=onRing(level,a,ringR);
-			if(el%2==0)Feels.sound(level,at,"aura_serpent_hiss",.6F,1.4F);
 		}else{
 			int tick=(int)(el-set-lap);
 			double r0=SerpentRules.ring(ringR,tick-1),r1=SerpentRules.ring(ringR,tick);
 			a=ringStart+side*(2*Math.PI+tick*.35);at=onRing(level,a,Math.max(1.5,r1));
-			if(tick==1)Feels.sound(level,middle,"aura_serpent_constrict",1.5F,.8F);
+			if(tick==1)CoilSound.play(level,this,at.add(0,.26,0),"matter_snap",1.26F,.79F);
 			Omen.VIPER.field(level,middle,Math.max(0,r1-.23),r0+.18,Height.FULL,0xfed35b,4,true);
 			for(var p:prey(level)){
 				if(struck.contains(p.getUUID()))continue;
@@ -776,6 +773,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		}
 		var was=position();setPos(at.x,at.y,at.z);
 		var step=at.subtract(was);if(step.horizontalDistanceSqr()>1e-4)face((float)Math.toDegrees(Math.atan2(-step.x,step.z)));
+		if(el>set && el<=set+lap)CoilSound.lap(level,this,el-set);
 		if(el>set && el<=set+lap && el%3==0)
 			Omen.JUNGLE.field(level,at,0,.97,Height.FLOOR,0x99d84d,(int)(lap+set-el+4),false);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,at)),at.x,at.y+.1,at.z,3,.5,.05,.5,.05);
@@ -836,7 +834,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 				int hits=pelted.getOrDefault(p.getUUID(),0);
 				if(hits>=SerpentRules.DEBRIS_HITS)continue;
 				if(GuardianBite.land(level,this,p,(float)SerpentRules.DEBRIS_DAMAGE,SerpentRules.SLAM_PIERCE)){
-					pelted.put(p.getUUID(),hits+1);
+					impact(level,p);pelted.put(p.getUUID(),hits+1);
 					var push=c.vel.multiply(1,0,1).normalize();p.knockback(.6,-push.x,-push.z,level.damageSources().mobAttack(this),0);p.needsSync=true;
 				}
 				next=p.position().add(0,p.getBbHeight()/2,0);done=true;break;
@@ -857,7 +855,11 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	}
 	private void shatter(ServerLevel level,Clod c){
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,c.state),c.at.x,c.at.y,c.at.z,16,.3,.3,.3,.15);
-		Feels.sound(level,c.at,"aura_serpent_debris",1.1F,.85F+random.nextFloat()*.3F);
+		float pitch=.85F+random.nextFloat()*.3F;
+		if(debrisHeard!=level.getGameTime()){
+			debrisHeard=level.getGameTime();
+			CoilSound.play(level,this,c.at,"aura_serpent_debris",1.05F,pitch);
+		}
 		c.shown.discard();
 	}
 	private void dropClods(){for(var c:clods)c.shown.discard();clods.clear();}
@@ -891,7 +893,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		pose(SerpentRules.SQUEEZE,SerpentRules.SQUEEZE_TICKS);
 		p.sendOverlayMessage(Component.translatable("message.wildercord.rootcoil_serpent.caught").withColor(0xD8C070));
 		Omen.VIPER.shell(level,p.position().add(0,.87,0),.75,1.19,0xffcf5a,11,false);
-		Feels.sound(level,p.position(),"aura_serpent_constrict",1.4F,.9F);
+		CoilSound.play(level,this,p.getBoundingBox().getCenter(),"aura_serpent_constrict",1.3F,1.01F);
 	}
 
 	/** Its prey held in the coils: pinned, squeezed now and then, until it struggles free, hurts it enough, or is let go. */
@@ -912,10 +914,10 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		long el=since();
 		if(el%SerpentRules.SQUEEZE_EVERY==3)
 			Omen.JUNGLE.shell(level,p.position().add(0,.91,0),.68,.97,0xa7dc52,8,false);
-		if(el%SerpentRules.SQUEEZE_EVERY==0){
-			hit(level,p,SerpentRules.SQUEEZE_DAMAGE,0);
-			Feels.sound(level,p.position(),"aura_serpent_constrict",.8F,1.2F);
-		}
+		// A tightening breath leads the third and sixth squeezes.
+		if((el+5)%(3*SerpentRules.SQUEEZE_EVERY)==0)
+			CoilSound.play(level,this,p.getBoundingBox().getCenter(),"aura_serpent_constrict",.74F,1.05F);
+		if(el%SerpentRules.SQUEEZE_EVERY==0)hit(level,p,SerpentRules.SQUEEZE_DAMAGE,0);
 		if(struggles>=SerpentRules.STRUGGLES || heldDamage>=SerpentRules.BREAK_FREE){letGo(true);spent(SerpentRules.CONSTRICT_RECOVER+10);}
 		else if(el>=SerpentRules.SQUEEZE_TICKS){letGo(false);spent(SerpentRules.CONSTRICT_RECOVER);}
 	}
@@ -928,7 +930,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		p.knockback(broke?.5:.9,-out.x,-out.z,damageSources().mobAttack(this),0);p.needsSync=true;
 		if(broke){
 			p.sendOverlayMessage(Component.translatable("message.wildercord.rootcoil_serpent.free").withColor(0xA8E070));
-			if(level() instanceof ServerLevel server)Feels.sound(server,position().add(0,1.5,0),"aura_serpent_hurt",1.2F,.8F);
+			if(level() instanceof ServerLevel server)CoilSound.play(server,this,CoilSound.face(this),"aura_serpent_hurt",1.2F,.8F);
 		}
 	}
 
@@ -940,7 +942,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			if(bursts<SerpentRules.BURSTS && target!=null){diveIn(level,false);return;}
 			// Three bursts and it comes ashore for good, wounded and quicker.
 			water=false;bar.setColor(BossEvent.BossBarColor.RED);
-			if(target!=null)Feels.sound(level,mouth(),"aura_serpent_challenge",1.4F,1.15F);
+			if(target!=null)CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_challenge",1.4F,1.15F);
 		}
 		pose(SerpentRules.WATCH,gap());
 	}
@@ -961,8 +963,8 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			Omen.JUNGLE.field(level,position(),0,4.5,Height.FULL,0xfed872,SerpentRules.ROUSE_TELL,false);
 			Omen.BRIAR.field(level,position(),0,SerpentRules.ROUSE_REACH,Height.FLOOR,0xb7da61,SerpentRules.ROUSE_TELL+17,false);
 		}
-		if(rouse){Feels.sound(level,mouth(),"aura_serpent_challenge",1.8F,.8F);sound(level,mouth(),SoundEvents.RAVAGER_ROAR,1.6F,.6F);}
-		else Feels.sound(level,mouth(),"aura_serpent_dive",1.6F,1);
+		if(rouse)CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_challenge",1.8F,.8F);
+		else CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_dive",1.6F,1);
 	}
 
 	private void dive(ServerLevel level){
@@ -973,11 +975,12 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 				var at=position().add((random.nextDouble()-.5)*4,1+random.nextDouble()*3,(random.nextDouble()-.5)*4);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),at.x,at.y,at.z,3,.3,.3,.3,.1);
 			}
-			if(rousing && el%6==0)sound(level,position(),SoundEvents.ROOTED_DIRT_HIT,1.4F,.5F);
+			if(rousing && el==6)CoilSound.play(level,this,position().add(0,.25,0),"matter_wood",1.18F,.83F);
+			if(rousing && el==tell-8)CoilSound.play(level,this,position().add(0,.27,0),"matter_roll",1.25F,.94F);
 			return;
 		}
 		if(rousing && el==tell){
-			Feels.sound(level,position(),"aura_serpent_slam",1.8F,.6F);sound(level,position(),SoundEvents.GENERIC_EXPLODE.value(),1.2F,.7F);
+			CoilSound.play(level,this,position().add(0,.2,0),"yard_fault",1.67F,.81F);
 			level.sendParticles(ParticleTypes.EXPLOSION,getX(),getY()+.5,getZ(),3,1.5,.2,1.5,0);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,ground(level,position())),getX(),getY()+.3,getZ(),60,2.5,.3,2.5,.3);
 			rippleAt=position();rippleAge=0;rippled.clear();
@@ -993,7 +996,12 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		noPhysics=true;setNoGravity(true);
 		double s=SerpentSpine.smooth(Math.min(1,(el-start)/(double)span));var into=ringPoint();
 		setPos(from.x+(into.x-from.x)*s,from.y+(into.y-from.y)*s+Math.sin(Math.PI*s)*1.2,from.z+(into.z-from.z)*s);
-		if(el==SerpentRules.DIVE_TICKS-2)splash(level,into,24);
+		if(el==SerpentRules.DIVE_TICKS-2){
+			splash(level,into,24);
+			var surface=new Vec3(into.x,trunk().y-1,into.z);
+			if(!level.getFluidState(BlockPos.containing(surface.add(0,-.25,0))).isEmpty())
+				CoilSound.play(level,this,surface,"matter_slosh",1.31F,.86F);
+		}
 		if(el>=SerpentRules.DIVE_TICKS)pose(SerpentRules.SUBMERGED,SerpentRules.CIRCLE_TICKS+random.nextInt(21)-10);
 	}
 
@@ -1003,14 +1011,20 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		double r0=Math.min(SerpentRules.ROUSE_REACH,(rippleAge-1)*SerpentRules.ROUSE_SPEED),r1=Math.min(SerpentRules.ROUSE_REACH,rippleAge*SerpentRules.ROUSE_SPEED);
 		Omen.JUNGLE.field(level,rippleAt,r0,r1,Height.FLOOR,0xcce264,5,true);
 		int n=(int)Math.max(8,r1*2.2);
+		Vec3 root=null;
 		for(int i=0;i<n;i++){
 			double a=2*Math.PI*i/n;var at=new Vec3(rippleAt.x+Math.cos(a)*r1,rippleAt.y,rippleAt.z+Math.sin(a)*r1);
 			var on=new Vec3(at.x,top(level,at),at.z);
 			if(!level.getBlockState(BlockPos.containing(on.x,on.y-.5,on.z)).getFluidState().isEmpty())continue;
+			if(root==null || rippleAge==12 && i==n/2)root=on;
 			level.sendParticles(new BlockParticleOption(ParticleTypes.DUST_PILLAR,ground(level,on)),on.x,on.y+.1,on.z,2,.2,.05,.2,.05);
 			if(rippleAge%3==0 && i%3==0)spike(level,on,(float)Math.toDegrees(Math.atan2(-Math.cos(a),Math.sin(a))),.9F,.35F,6);
 		}
-		if(rippleAge%4==0)sound(level,rippleAt,SoundEvents.ROOTED_DIRT_BREAK,1.4F,.6F+random.nextFloat()*.2F);
+		if(rippleAge%4==0){
+			float pitch=.87F+random.nextFloat()*.2F;
+			if(root!=null && (rippleAge==4 || rippleAge==12))
+				CoilSound.play(level,this,root.add(0,.17,0),rippleAge==4?"matter_trunk":"matter_seed",1.26F,pitch);
+		}
 		for(var p:prey(level)){
 			if(rippled.contains(p.getUUID()))continue;
 			if(!SerpentRules.crosses(Math.hypot(p.getX()-rippleAt.x,p.getZ()-rippleAt.z),r0,r1,p.getY()-rippleAt.y))continue;
@@ -1043,7 +1057,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			var b=breaching(i*.25).add(0,1.15,0);
 			Omen.TIDE.tube(level,a,b,1.58,0x6ecdb4,SerpentRules.BURST_TELL+i*2,false);
 		}
-		Feels.sound(level,spring,"aura_serpent_burst",1.6F,1);
+		CoilSound.play(level,this,spring,"matter_pool",1.29F,.86F);
 	}
 
 	private Vec3 breaching(double fraction) {
@@ -1061,6 +1075,8 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 			if(tickCount%3==0)level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP,at.x,surface-.4,at.z,3,.6,.2,.6,.05);
 		}else{
 			if(left==SerpentRules.BURST_TELL)boil(level,target,surface);
+			// The recorded breach peaks 470 ms after the first bubbles.
+			if(left==10)CoilSound.play(level,this,new Vec3(getX(),surface,getZ()),"aura_serpent_burst",1.6F,1.04F);
 			face(aim);
 			level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP,getX(),surface-.4,getZ(),6,.9,.2,.9,.1);
 			if(left%3==0)splash(level,new Vec3(getX(),surface,getZ()),6);
@@ -1083,7 +1099,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		noPhysics=false;setNoGravity(false);
 		// Come down inside a wall and it shoulders back out onto the island.
 		if(!level.noCollision(this,getBoundingBox())){var at=Vec3.atBottomCenterOf(landing());teleportTo(at.x,at.y,at.z);}
-		Feels.sound(level,position(),"aura_serpent_strike",1.4F,.75F);
+		CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_strike",1.4F,.75F);
 		spent(SerpentRules.LUNGE_RECOVER);
 	}
 
@@ -1111,10 +1127,16 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	/** A blow landing on {@code p}, knocking it {@code shove} along {@code dir}; whether it hurt. */
 	private boolean hit(ServerLevel level,LivingEntity p,double damage,double shove,Vec3 dir){
 		boolean hurt=GuardianBite.land(level,this,p,(float)damage,SerpentRules.PIERCE);
+		if(hurt)impact(level,p);
 		if(hurt && shove>0){p.knockback(shove,-dir.x,-dir.z,level.damageSources().mobAttack(this),0);p.needsSync=true;}
 		return hurt;
 	}
-	private void sound(ServerLevel level,Vec3 at,SoundEvent s,float volume,float pitch){level.playSound(null,at.x,at.y,at.z,s,SoundSource.HOSTILE,volume,pitch);}
+	private void impact(ServerLevel level,LivingEntity victim){
+		if(impactHeard==level.getGameTime() ||
+				move()==SerpentRules.SQUEEZE && since()%(2*SerpentRules.SQUEEZE_EVERY)!=0)return;
+		impactHeard=level.getGameTime();
+		CoilSound.received(level,this,victim);
+	}
 	/** The point {@code angle} degrees round off its aim, {@code reach} out and {@code up} high. */
 	private Vec3 around(double angle,double reach,double up){
 		double r=Math.toRadians(angle);double[] w=SerpentSpine.toWorld(new double[]{Math.sin(r)*reach,up,Math.cos(r)*reach},aim);
@@ -1142,7 +1164,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 				lastSlip=now;aim=getYRot();int side=random.nextBoolean()?1:-1;
 				var f=ahead(aim);slide=new Vec3(-f.z*side,0,f.x*side).scale(SerpentRules.SIDESTEP_SPEED);
 				pose(SerpentRules.SIDESTEP,SerpentRules.SIDESTEP_TICKS);
-				Feels.sound(level,position().add(0,1,0),"aura_serpent_sidestep",1.2F,.9F+random.nextFloat()*.2F);
+				CoilSound.play(level,this,position().add(0,.38,0),"aura_serpent_sidestep",1.2F,.9F+random.nextFloat()*.2F);
 				return false;
 			}
 			damage*=(float)SerpentRules.scales(move,frontal);
@@ -1155,7 +1177,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	@Override public void die(DamageSource source){
 		letGo(false);dropClods();dropSpikes();roots.clear();rippleAge=-1;
 		if(level() instanceof ServerLevel server){
-			Feels.sound(server,position().add(0,2,0),"aura_serpent_death",1.6F,1);Guardians.reward(server,this,SerpentRules.TIER,bar,source);bar.removeAllPlayers();
+			CoilSound.play(server,this,CoilSound.face(this),"aura_serpent_death",1.6F,1);Guardians.reward(server,this,SerpentRules.TIER,bar,source);bar.removeAllPlayers();
 			if(bound && !entityTags().contains(dev.wildercord.wildlife.WhiteRabbitRules.BOSS_RUSH_TAG)){LairRespawns.schedule(server,LairRespawns.Entry.simple("rootcoil_serpent",tree(),rest(),tree(),tree(),server.getGameTime()+dev.wildercord.cast.BossRules.BOSS_RESPAWN_TICKS));}
 		}
 		super.die(source);
@@ -1163,7 +1185,10 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	@Override protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source){return null;}
 	@Override protected void actuallyHurt(ServerLevel level,DamageSource source,float damage){
 		super.actuallyHurt(level,source,damage);
-		if(random.nextInt(3)==0)Feels.sound(level,position().add(0,2,0),"aura_serpent_hurt",1,.9F+random.nextFloat()*.2F);
+		if(random.nextInt(3)==0){
+			float pitch=.9F+random.nextFloat()*.2F;
+			if(isAlive())CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_hurt",1,pitch);
+		}
 	}
 	@Override public void remove(RemovalReason reason){caught=null;dropClods();dropSpikes();roots.clear();bar.removeAllPlayers();super.remove(reason);}
 	@Override public void startSeenByPlayer(ServerPlayer player){super.startSeenByPlayer(player);}

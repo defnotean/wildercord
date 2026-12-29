@@ -85,6 +85,17 @@ public final class ReadingTest extends FourTradesTest {
             for(int i=0;i<4;i++)check(!b.abbreviated(i),"loaf reply "+i);
         });
     }
+    private void briefTurn(long offer){
+        var line=Component.literal("Walk with me?");
+        server(()->ServerPlayNetworking.send(user(),new FolkTalk.Say(actor,offer,false,
+            Component.literal("Copyist"),line,List.of(Component.literal("Of course."),Component.literal("Not today.")),0)));
+        client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen s && s.words().equals(line));
+        sizes("short_large",960,720,3,true);
+        client.runOnClient(mc->{
+            var screen=(ConversationScreen)mc.gui.screen();
+            check(screen.panelHeight()<=55 && screen.answerCount()==2 && screen.offer()==offer,"unused second row");
+        });
+    }
     private void focus(long offer){
         client.runOnClient(mc->mc.gui.screen().clearFocus());
         key(InputConstants.KEY_TAB);
@@ -124,6 +135,52 @@ public final class ReadingTest extends FourTradesTest {
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen s
             && s.lineIndex()>0 && s.showingReply()==0 && s.offer()==offer),"hover did not resume on pointer movement");
         client.getInput().setCursorPos(12,12);
+    }
+    private void preserved(long offer,int at,String stage){
+        client.runOnClient(mc->{
+            var s=(ConversationScreen)mc.gui.screen();
+            check(s.displays(at) && s.offer()==offer && s.answerCount()==6,"lost the reading position "+stage);
+            System.out.println("READING "+stage+" mark "+at+" on row "+s.lineIndex()+" of the same offer");
+        });
+    }
+    private void continuity(long offer){
+        key(InputConstants.KEY_PAGEDOWN);
+        key(InputConstants.KEY_PAGEDOWN);
+        int at=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).readingStart());
+        check(at>0,"expected a noninitial page");
+        key(InputConstants.KEY_L);
+        key(InputConstants.KEY_PAGEUP);
+        int history=client.computeOnClient(mc->{
+            var s=(ConversationScreen)mc.gui.screen();
+            check(s.getNarrationMessage().getString().startsWith(SpeakingPace.text("history").getString()),"log reads the live question");
+            return s.readingStart();
+        });
+        sizes("log_reflow",960,720,3,true);
+        check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).displays(history)),"log jumped to the last page");
+        key(InputConstants.KEY_L);
+        preserved(offer,at,"back from log");
+        client.clickScreenButton("···");
+        client.waitTicks(4);
+        check(client.computeOnClient(mc->mc.gui.screen().getNarrationMessage().getString()
+            .startsWith(SpeakingPace.text("settings").getString())),"options read the live question");
+        key(InputConstants.KEY_BACKSPACE);
+        preserved(offer,at,"back from settings");
+        key(InputConstants.KEY_APOSTROPHE);
+        client.waitTicks(4);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"stowed turn held the mouse");
+        key(InputConstants.KEY_APOSTROPHE);
+        client.waitForScreen(ConversationScreen.class);
+        preserved(offer,at,"after walking");
+        sizes("enlarged",800,480,2,true);
+        preserved(offer,at,"larger");
+        sizes("meter_minimum",960,720,3,true);
+        preserved(offer,at,"minimum");
+        sizes("wide",1680,720,2,false);
+        preserved(offer,at,"wide");
+        key(InputConstants.KEY_L);
+        client.clickScreenButton(client.computeOnClient(mc->SpeakingPace.text("replay").getString()));
+        client.waitTicks(4);
+        preserved(offer,0,"deliberate replay");
     }
     private void subtitleStack(){
         client.runOnClient(mc->{
@@ -231,6 +288,7 @@ public final class ReadingTest extends FourTradesTest {
         marigold(offer,true);
         marigold(offer,false);
         loaves(offer);
+        briefTurn(offer);
         server(()->{
             var body=Component.literal(("Hay que guardar las cartas antes de que llegue la primera barca. "+
                 "La tinta tarda en secarse y el patrón siempre salpica en el último peldaño. "+
@@ -248,9 +306,7 @@ public final class ReadingTest extends FourTradesTest {
         key(InputConstants.KEY_PAGEUP);
         check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).lineIndex()==0),"first lines");
         focus(offer);
-        sizes("enlarged",800,480,2,true);
-        sizes("meter_minimum",960,720,3,true);
-        sizes("wide",1680,720,2,false);
+        continuity(offer);
         key(InputConstants.KEY_ESCAPE);
     }
     @Override protected void record(){
@@ -265,8 +321,10 @@ public final class ReadingTest extends FourTradesTest {
         boolean high=client.computeOnClient(mc->mc.options.highContrast().get());
         boolean subtitles=client.computeOnClient(mc->mc.options.showSubtitles().get());
         boolean large=client.computeOnClient(mc->SpeakingPace.large);
+        boolean auto=client.computeOnClient(mc->SpeakingPace.auto);
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         try{
+            client.runOnClient(mc->SpeakingPace.auto=false);
             meet(f.name(),"short",a->a.atSill()==f);
             sizes("regular",1280,720,3,false);
             key(InputConstants.KEY_L);
@@ -305,6 +363,7 @@ public final class ReadingTest extends FourTradesTest {
             client.runOnClient(mc->{
                 mc.gui.setScreen(null);
                 SpeakingPace.large=large;
+                SpeakingPace.auto=auto;
                 if(mc.gui.hud.isHidden()!=hidden)mc.gui.hud.toggle();
                 mc.options.showSubtitles().set(subtitles);
                 mc.options.highContrast().set(high);

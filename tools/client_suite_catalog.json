@@ -2489,6 +2489,162 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.EsraJourneyTest"]
   },
+  "landing-exchange": {
+    "description": "Join a supper on the stairs and follow the speakers upstairs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LandingExchangeTest"]
+  },
+  "landing-knock": {
+    "description": "Deliver the promised knock for a guest on the landing.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LandingKnockTest"]
+  },
+  "landing-unaided": {
+    "description": "Watch the upstairs guests carry on without an intervention.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LandingUnaidedTest"]
+  },
+  "landing-forgot": {
+    "description": "Return after missing a promise on the stairs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LandingForgotTest"]
+  },
+  "taken-seat": {
+    "description": "Observe a resident adapt when a regular seat is taken.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.TakenSeatTest"]
+  },
+  "shrine-returns": {
+    "description": "Visit Suzu at the shrine and check memory and body language.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.SuzuTest"]
+  },
+  "tomb-hearing": {
+    "description": "Listen for the Lantern Bearer and Gravekeeper in motion.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.TombHearingTest"]
+  },
+  "barrow-hearing": {
+    "description": "Check the audible attack and recovery in a barrow.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.BarrowHearingTest"]
+  },
+  "canopy-hearing": {
+    "description": "Verify the Rootcoil Serpent's canopy attack cues.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.CanopyHearingTest"]
+  },
+  "clock-bench": {
+    "description": "Watch Mira Kestrel find a free bench on the way to the clock tower.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ClockBenchTest"]
+  },
+  "lead-back": {
+    "description": "Ask a familiar mount to retrace a ridden path, then test a blocked step.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.LeadBackTest"]
+  },
+  "serpent-hearing": {
+    "description": "Follow the Rootcoil Serpent’s call, strikes and breach.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SerpentHearingTest"]
+  },
+  "saucer-journey": {
+    "description": "Carry word of Yuki and Odie home to the table.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.SaucerJourneyTest"]
+  },
+  "saucer-lantern": {
+    "description": "Return from Freya and Kuro and choose who may share the dish.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.SaucerLanternTest"]
+  },
+  "saucer-rehearsal": {
+    "description": "Invite a substitute teacher for tea and check their return.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.SaucerRehearsalTest"]
+  },
+  "master-breath": {
+    "description": "Press a wounded Swordmaster and test three seconds of real cover with an onlooker.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterBreathTest"]
+  },
+  "thistle-search": {
+    "description": "Follow a trusted hedgehog to a real plant and retest its appointment after a save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.ThistleSearchTest"]
+  },
+  "fly-exchange": {
+    "description": "Return a witness's report on a hand-tied fly and learn the rig.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.FlyExchangeTest"]
+  },
+  "fly-late": {
+    "description": "Miss the Salt bell and hear what happened on the bank.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.FlyLateTest"]
+  },
+  "fly-brace": {
+    "description": "Tie with a wrist support at Fire and watch a missed nibble.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.FlyBraceTest"]
+  },
+  "fly-solo": {
+    "description": "Let the Rain pair settle a fly dispute on their own.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.FlySoloTest"]
+  },
+  "paw-contact": {
+    "description": "Observe Brook Otters meeting, taking paws and separating in current.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.PawContactTest"]
+  },
+  "peal-hearing": {
+    "description": "Test Hollow Bell's strikes, windups and collapse with audible contact.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.hollowbell.PealHearingTest"]
+  },
+  "firing-hearing": {
+    "description": "Test Kiln Widow’s breath, claws, glaze and failing firebox.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.kilnwidow.FiringHearingTest"]
+  },
+  "hazel-journey": {
+    "description": "Bring news of the Ashen Stag to Jory, graft a pair and return for compote.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.JoryJourneyTest"]
+  },
+  "hazel-winter": {
+    "description": "Revisit Jory's orchard in the cold and arrange a herbalist's order.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.JoryWinterTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

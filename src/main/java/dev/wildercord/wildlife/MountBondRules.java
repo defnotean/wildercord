@@ -35,6 +35,20 @@ public final class MountBondRules {
 	/** How hard a strike throws things back. */
 	public static final double STRIKE_KNOCKBACK = 1.2;
 
+	/** Old bond data is usable only while its actual keeper still owns
+	 * this permanent animal. Being a passenger grants no permission. */
+	static boolean retained(java.util.UUID keeper, java.util.UUID actual, boolean tamed, boolean temporary) {
+		return keeper != null && keeper.equals(actual) && tamed && !temporary;
+	}
+
+	static int score(int before, int earned) {
+		return (int) Math.min(Integer.MAX_VALUE, (long) Math.max(0, before) + Math.max(0, earned));
+	}
+
+	static boolean canReach(double distanceSq, double elevation) {
+		return distanceSq >= 0 && distanceSq <= STRIKE_RADIUS * STRIKE_RADIUS && Math.abs(elevation) <= 0.95;
+	}
+
 	/** The bond level that many points make. */
 	public static int level(int points) {
 		int level = 0;

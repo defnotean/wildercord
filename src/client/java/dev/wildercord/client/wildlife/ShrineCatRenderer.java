@@ -46,9 +46,14 @@ public class ShrineCatRenderer extends MobRenderer<ShrineCat, ShrineCatRenderSta
 			state.guardian = trial.createRenderState();
 			trial.extractRenderState(cat, state.guardian, partial);
 		}
-		state.sitting = cat.isOrderedToSit();
+		// OrderedToSit is the keeper's server-side command. The pose bit
+		// is what tracking clients and late joiners actually receive.
+		state.sitting = cat.isInSittingPose();
 		state.loafing = cat.isLoafing();
 		state.tamed = cat.isTame();
+		state.welcome = state.tamed && state.role == ShrineCatRules.ROLE_TAMED
+			? dev.wildercord.wildlife.SuzuPosture.sample(cat.variant(),cat.welcome(),cat.level().getGameTime(),partial)
+			: dev.wildercord.wildlife.SuzuPosture.IDLE;
 		state.actionTick = cat.actionTick();
 		state.earFlick = cat.earFlickTicks();
 	}

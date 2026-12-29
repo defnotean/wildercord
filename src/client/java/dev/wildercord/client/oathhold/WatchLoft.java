@@ -23,6 +23,7 @@ final class WatchLoft {
     private WatchLoft(){}
     private static final int[] SIDES={-1,1};
     static void submit(LevelRenderContext c,Minecraft mc,BlockPos home,Identifier mat){
+        GuildRelief.submit(c,mc,home,mat);
         var cam=c.levelState().cameraRenderState;
         var eye=cam.pos;
         var origin=home.offset(RailWatch.X,16,RailWatch.Z);
@@ -40,6 +41,10 @@ final class WatchLoft {
             if(dist>(meal?30*30:44*44) || !cam.cullFrustum.isVisible(new AABB(base).inflate(rack?7:4,8,5)))continue;
             if(!mc.level.getChunkSource().hasChunk(marker.getX()>>4,marker.getZ()>>4)
                     || !mc.level.getBlockState(marker).is(meal?Blocks.LANTERN:Blocks.OCHRE_FROGLIGHT))continue;
+            // Older keeps still have the three-block tables. Put each
+            // place setting on the actual edge of its own table.
+            boolean narrow=meal && mc.level.getBlockState(base.offset(0,1,3)).is(Blocks.STRIPPED_DARK_OAK_WOOD)
+                && mc.level.getBlockState(base.offset(1,1,2)).isAir();
             var stack=c.poseStack();
             stack.pushPose();
             stack.translate(base.getX()+.5-eye.x,base.getY()+1-eye.y,base.getZ()+.5-eye.z);
@@ -48,6 +53,7 @@ final class WatchLoft {
                 var d=new FairPaint(pose,ink,true);
                 d.stallLight(false);
                 if(rack)rail(d,t,dist<23*23);
+                else if(narrow)setting(d,index,dist<17*17);
                 else if(meal)table(d,t,index,dist<17*17);
                 else bunk(d,t,index,bits,dist<18*18);
             });
@@ -163,6 +169,18 @@ final class WatchLoft {
             }
         }
         d.pop();
+    }
+    private static void setting(FairPaint d,int i,boolean fine){
+        int colour=GLASS[i%6];
+        for(int s:SIDES){
+            d.push(0,1.0625,s*3).scale(1.62);
+            if(i<17 || s<0)bowl(d,colour,fine);
+            else loaf(d,0,0,0,.77,i*.71,fine);
+            d.pop();
+            d.push(0,1.0625,s);
+            loaf(d,0,0,0,1.17,i*.39+s*.37,fine);
+            d.pop();
+        }
     }
     private static void table(FairPaint d,double t,int i,boolean fine){
         int colour=GLASS[i%6];

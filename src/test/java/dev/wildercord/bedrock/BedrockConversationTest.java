@@ -81,9 +81,28 @@ class BedrockConversationTest {
         assertFalse(p.admits(A,15,37,true));
         assertFalse(take(STREET,500,ACTOR).admits(A,15,38,false));
         assertTrue(take(CALL,500,ACTOR).admits(A,15,291,true));
-        assertTrue(p.sameCaption(ACTOR,p.line().words(),497));
-        assertFalse(p.sameCaption(B,p.line().words(),497));
-        assertFalse(p.sameCaption(ACTOR,p.line().words(),498));
+        String words=p.line().words();
+        var t=new Turn(A,ACTOR,11,318,4,720,0);
+        assertEquals("",p.unread(t,15,words,497));
+        assertEquals(words,p.unread(new Turn(A,B,11,318,4,720,0),15,words,497));
+        assertEquals(words,p.unread(t,15,words,498));
+    }
+    @Test void aPrivateCaptionLeavesUnvoicedDirectionsForTheSameGuestOnly(){
+        for(var line:Speech.all().values()){
+            var cue=new Utterance(11,ACTOR,15,17,500,line.key(),PRIVATE);
+            var p=new Playback(A,cue,line,false);
+            var t=new Turn(A,ACTOR,11,318,4,720,0);
+            String note="Bring the string here before lunch.",page=line.words()+"  "+note;
+            assertEquals(note,p.unread(t,15,page,497));
+            assertEquals(page,p.unread(t,17,page,497));
+            assertEquals(page,p.unread(new Turn(B,ACTOR,11,318,4,720,0),15,page,497));
+            assertEquals(page,p.unread(new Turn(A,ACTOR,12,318,4,720,0),15,page,497));
+            assertEquals(page,p.unread(t,15,page,496));
+            assertEquals(page,p.unread(t,15,page,498));
+            assertEquals(line.words()+"ish",p.unread(t,15,line.words()+"ish",497));
+            assertEquals("He said "+page,p.unread(t,15,"He said "+page,497));
+            assertEquals(page,take(STREET,500,ACTOR).unread(t,15,page,497));
+        }
     }
     @Test void lateListenNeverRestartsAClipAndOnlyOneVoiceCanLead(){
         var street=take(STREET,500,ACTOR);

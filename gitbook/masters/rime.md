@@ -2,9 +2,26 @@
 
 ## What it is
 
-The Rime Master fights at a quick, even tempo, and its frost works under your feet. Its signature marks a cross of frost beneath you that freezes a moment later. It has 26 named [techniques](techniques.md). It raises its guard after every third attack.
+Wait for the point to come to rest. Rime glides across your first step. Keep a strip of bare floor alongside the ice so you can cut back after the blade passes.
 
-At the start of the trial it tells you its lesson: its frost marks a cross under you, so keep moving before it freezes.
+A repeated left exit can invite Whiteout Shards late in the trial. The thrust has its own warning. Change direction between the broad cut and the point.
+
+## Four close forms
+
+| Form | Releases from the draw (s) | Recovery (s) | What to do |
+|---|---|---|---|
+| Hoarfrost Lattice | 0.60, 1.20 | 0.55 | Move across the point and keep going through the riposte. |
+| Frozen Window | 0.60, 1.10 | 0.60 | Back off the first cut. Sidestep the long thrust. |
+| Skaters Weave | 0.65, 1.05, 1.45 | 0.50 | Two skating thrusts cross over. Jump the low finish. |
+| Whiteout Shards | 0.70, 1.15 | 0.60 | Move outside the cut, then step across the thrust. |
+
+The times start when the Master commits. Each entry is the elapsed time from the first draw. Watch for a fresh aim between releases. If the sequence ends early, check the boss bar for an opening.
+
+## When the Master turns your sword
+
+After a perfect parry on the Master's left, watch for **Hoarfrost Lattice**. On the Master's right, expect **Skaters Weave**. **Whiteout Shards** is the reserve if range, Aura or a recent use rules out the first choice.
+
+Get outside the original guard angle as the Master rises. If you stay in front, read the new draw before striking again. See [Guards and braces](index.md#guards-and-braces) for the timing.
 
 ## How to get it
 
@@ -35,12 +52,13 @@ The only wrong answer is standing still. The Master is open for about **0.8 seco
 
 ## Other moves
 
-- **Techniques:** chains of two to four strikes. Wind-ups take about 0.6 seconds, and the Master stays open for 0.7 to 0.8 seconds after each one. Its finisher, **Last Frost**, is four strikes. See [Reading a Master](index.md#reading-a-master).
+- Alongside the four close forms, Rime has 26 named [techniques](techniques.md#rime). Its finisher, **Last Frost**, is four strikes. See [Reading a Master](index.md#reading-a-master) for the tell and recovery.
 - **Pursuit dash:** if you hold a spell too long, it may dash up to 4.8 blocks at you, at most once every 7 seconds.
 - **Crescent volley:** it throws flying blades if you stay more than 6 blocks away or well above or below it.
 
 ## Rewards for a clear
 
+- Earn **two Master's Steel** for your first clear of this school and **one** for each repeat.
 - Your first Rime clear teaches the **Ward** [technique part](../progression/techniques.md).
 - The Rime Master has no Master Form.
 
@@ -63,4 +81,3 @@ Full details are on [Breathing methods](../progression/breathing-methods.md#rime
 - During the lattice, watch the ground, not the Master. Each new cross is drawn where you stand.
 - A diagonal step is the easiest answer, and it keeps you close enough to strike back.
 - Jumping works too. Time the jump to the freeze, not to the mark.
-- The Rime Master guards after every third attack. Flank it or use an axe.

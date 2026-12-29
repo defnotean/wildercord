@@ -289,6 +289,16 @@ public final class CityDressGalleryTest extends BuildingGallery {
             }));
             client.waitTicks(21);
             inspect(next);
+            // The comparison page can label each photograph from the
+            // reloaded client fixture, including the three quay colours.
+            int regular=4*Archetype.values().length;
+            check(row.size()==regular+3,"missing civic portraits "+row.size());
+            for(int i=0;i<row.size();i++){
+                var sitter=row.get(i);
+                String key=i>=regular?"catch_"+sitter.cut():sitter.job().id;
+                if(i<regular && sitter.cut()!=FIRST[sitter.job().ordinal()])key+="_cut_"+sitter.cut();
+                System.out.println("CITY SITTER "+key+" style="+sitter.style()+" name="+sitter.name());
+            }
             System.out.println("CITY TAILORS "+row.size()+" names, looks, palettes and jobs survived reload");
         }
     }

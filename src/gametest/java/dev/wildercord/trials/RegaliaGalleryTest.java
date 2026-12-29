@@ -296,10 +296,10 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "bandit_captain" -> 11;
                         case "riftcaller" -> -7;
                         case "shrine_cat" -> switch(portrait) {
-                            case "cat_odie" -> 20;
-                            case "cat_freya" -> -23;
-                            case "cat_kuro" -> 26;
-                            default -> 33;
+                            case "cat_odie" -> 33;
+                            case "cat_freya" -> -16;
+                            case "cat_kuro" -> 41;
+                            default -> 42;
                         };
                         case "oathbound_bastion","oathbound_banner_marshal" -> 9;
                         case "oathbound_halberdier" -> 5;
@@ -393,7 +393,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "frost_wyrmling" -> 1.08;
                     case "storm_conductor" -> .045;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater" -> .23;
-                    case "shrine_cat" -> .039;
+                    case "shrine_cat" -> .167;
                     case "giant_colossus" -> 1.38;
                     case "giant_matriarch" -> .51;
                     default -> .71;
@@ -401,6 +401,28 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
+                // Align the natural breathing phase with each guardian's
+                // original study. The clock and clips continue to run.
+                if(name.equals("shrine_cat") || name.equals("tribulation_shadow")){
+                    int period = switch(portrait){
+                        case "shrine_cat" -> 81;
+                        case "cat_odie" -> 107;
+                        case "cat_kuro" -> 57;
+                        case "cat_freya" -> 94;
+                        default -> 63;
+                    };
+                    int beat = switch(portrait){
+                        case "shrine_cat" -> 15;
+                        case "cat_odie" -> 40;
+                        case "cat_kuro" -> 10;
+                        case "cat_freya" -> 18;
+                        default -> 27;
+                    };
+                    c.waitFor(mc->{
+                        var live=mc.level.getEntity(id);
+                        return live!=null && Math.abs(live.tickCount%period-beat)<=2;
+                    },147);
+                }
                 if(name.equals("vaelkhor")){
                     c.waitFor(mc->{
                         var live=mc.level.getEntity(id);

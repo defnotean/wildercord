@@ -32,6 +32,9 @@ EXTRA = {"DIVIDER": "First Rain", "QUILL": "First Rain", "RODS": "Pocket Monsoon
 # WardVoice, field conversation, player ledger, native scene and unit test.
 # New routes must be added here before they appear in the coverage table.
 VISITS = {
+    "ANTLERS": ("Two winter cuttings", "JoryGraft", "JoryTeacher", "JoryDiary", "JoryJourneyTest",
+                "JoryDiaryTest", "jory.begin",
+                "Work a cider press, plant two opposite trees beyond the Glade and choose a renewable refuge or two meals. A cottage herbalist can keep a spare."),
     "LEDGER": ("Seven Drops", "IdaRain", "IdaWorkshop", "IdaIndex", "IdaJourneyTest",
                "IdaIndexTest", "ida.book",
                "Ask before printing a name. Press the paper and bake a loaf with two workers, share a birthday and write weekly clues or cut blank runes."),
@@ -47,6 +50,18 @@ VISITS = {
     "WHORL": ("Number Nine", "NumberNine", "NumberNineDesk", "NumberNineMap", "NumberNineJourneyTest",
               "NumberNineTest", "nine.our_door",
               "Bring the Surveyor an impression from the Dune Temple. Choose words or a picture, then show Ketti the next doorstep."),
+    "PORCELAIN": ("The moon bowl", "SaucerTable", "SaucerTeacher", "SaucerBook", "SaucerJourneyTest",
+                  "SaucerBookTest", "saucer.yuki.ask",
+                  "Steady the cup for Yuki. Learn to steep tea or stir risotto and choose whether to invite Ada."),
+    "MITT": ("The quiet loaf", "SaucerTable", "SaucerTeacher", "SaucerBook", "SaucerJourneyTest",
+             "SaucerBookTest", "saucer.odie.ask",
+             "Shape the ears of a loaf beside Odie. Try a private breakfast or ask Gil about quiet food backstage."),
+    "FAN": ("Up twice and hold", "SaucerTable", "SaucerTeacher", "SaucerBook", "SaucerLanternTest",
+            "SaucerBookTest", "saucer.freya.ask",
+            "Rehearse a two-lift signal with Freya. Serve the interval or ask Ola which lamp should stay on."),
+    "CRESCENT": ("The low lamp", "SaucerTable", "SaucerTeacher", "SaucerBook", "SaucerLanternTest",
+                 "SaucerBookTest", "saucer.kuro.ask",
+                 "Shade the lamp with Kuro. Learn a night dish and decide whether to take a question to Meli."),
     "BOOT": ("The tenants of Old Shoe", "PaxSteps", "PaxTable", "PaxLedger", "PaxJourneyTest",
              "PaxLedgerTest", "pax.house",
              "Read giant tracks with the Delver, give the mice a room and mend worn boots at a shared supper."),
