@@ -66,7 +66,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
         check(n==0?item.isEmpty():item.is(Items.STRING) && item.getCount()==n,"string in "+i+" "+item);
     }
     protected void openStreet(){
-        street("cast",-176,128,-113,175,true);
+        street("cast",-192,96,-81,207,true);
         time(7024);
         view("window",-136.754,2.624,158.454,-139.098,2.435,157.691);
         loaded(-139,1,157);

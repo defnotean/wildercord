@@ -8,6 +8,11 @@ import static dev.wildercord.folk.Utterance.*;
 class UtteranceTest {
     private static final UUID ACTOR=new UUID(10,9),A=new UUID(8,3),B=new UUID(8,4);
     private static Utterance line(long time,int volume){return new Utterance(11,ACTOR,12,13,time,"hua/finger",volume);}
+    @Test void briefAsidesCannotCurtailTheVisitorsLastLine(){
+        assertEquals(119,through(0,112));
+        assertEquals(119,through(119,103));
+        assertEquals(133,through(119,126));
+    }
     @Test void privateWordsStayWithTheIntendedListener(){
         var n=line(100,PRIVATE);
         assertTrue(n.audience(A,A,35,true));

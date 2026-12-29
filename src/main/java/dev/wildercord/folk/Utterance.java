@@ -28,6 +28,9 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
     public static final int QUIET=0, STREET=1, CALL=2, PRIVATE=3, STOP=4;
     private static final class Data {
         static final AttachmentType<Take> CURRENT=AttachmentRegistry.create(Wildercord.id("in_voice"),b->{});
+        // A caller can wait until their visitor has heard the end of
+        // another line. Never record what somebody else has said.
+        static final AttachmentType<Long> LISTENING=AttachmentRegistry.create(Wildercord.id("hearing_until"),b->{});
         static void init(){}
     }
     private record Take(Utterance line,long until,Set<UUID> told,@Nullable UUID owner){}
@@ -82,6 +85,10 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             ServerPlayNetworking.send(p,new Utterance(cue.id,cue.actor,-1,-1,cue.start,cue.key,STOP));
         }
     }
+    static long through(long old,long until){return Math.max(old,until+7);}
+    public static boolean listening(ServerPlayer p){
+        return p.getAttachedOrElse(Data.LISTENING,0L)>p.level().getGameTime();
+    }
     public static boolean speaking(LivingEntity actor){
         var take=actor.getAttached(Data.CURRENT);
         return take!=null && actor.level().getGameTime()<take.until;
@@ -104,6 +111,7 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             if(!p.isAlive() || p.distanceToSqr(actor)>cue.range()*cue.range() || take.told.contains(p.getUUID())
                 || actor.isInvisibleTo(p) || !cue.audience(p.getUUID(),take.owner,p.distanceToSqr(actor),p.hasLineOfSight(actor)))continue;
             take.told.add(p.getUUID());
+            p.setAttached(Data.LISTENING,through(p.getAttachedOrElse(Data.LISTENING,0L),take.until));
             if(ServerPlayNetworking.canSend(p,TYPE))ServerPlayNetworking.send(p,cue);
             else {
                 var line=Speech.get(cue.key);

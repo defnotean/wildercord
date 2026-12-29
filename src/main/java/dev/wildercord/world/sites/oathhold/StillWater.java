@@ -35,12 +35,15 @@ import static java.lang.Math.*;
  * own tackle, choice of company and fish. Neither controls the other. */
 final class StillWater {
     private StillWater(){}
-    private static final AttachmentType<SpareRod> TRIP=AttachmentRegistry.create(
-        Wildercord.id("dyewater"),b->b.persistent(SpareRod.CODEC));
-    static void init(){}
-    static @Nullable SpareRod trip(OathholdCitizen a){return a.getAttached(TRIP);}
+    private static final class Data {
+        static final AttachmentType<SpareRod> TRIP=AttachmentRegistry.create(
+            Wildercord.id("dyewater"),b->b.persistent(SpareRod.CODEC));
+        static void init(){}
+    }
+    static void init(){Data.init();}
+    static @Nullable SpareRod trip(OathholdCitizen a){return a.getAttached(Data.TRIP);}
     private static SpareRod remember(OathholdCitizen a,SpareRod e){
-        if(e!=trip(a))a.setAttached(TRIP,e);
+        if(e!=trip(a))a.setAttached(Data.TRIP,e);
         return e;
     }
     private static final String PLACE="dyewater";
@@ -390,7 +393,23 @@ final class StillWater {
         };
         var menu=new ArrayList<>(page.menu());
         menu.add(0,ask(title,CHAT));
-        return new Page(page.words(),menu,page.remember());
+        String subject=where(e);
+        return new Page(subject.isEmpty()?page.words():Component.literal(subject),menu,page.remember());
+    }
+    static String where(SpareRod e){
+        return switch(e.phase()){
+            case OFFER->"I can get away for an hour. Have you seen the little pool by the dye works?";
+            case WAIT->e.mark(HERE)?"You came! I was beginning to count the buttons in that window.":"Catch me at the window. Let me get my things.";
+            case LATER->"I've set the basket by the door. Valo nearly tripped over it twice.";
+            case READY,OUT->e.basket().spare()?"Here, feel how light this one is.":"Mind your tip under the awnings.";
+            case FISH->e.mark(THEIR_FISH)?"You saw that tiny dip before I did. I nearly told you to wait!":
+                e.mark(CATCH)?"See the rings by the arch? There’s another one.":"Let the current take the line. Just keep your thumb there.";
+            case FIRE->"Stand this side of me. The oil spits.";
+            case EAT->e.mark(TAKEN)?"Save room for the last few crumbs.":"There. That edge is crisp. Go on.";
+            case HOME->"Wait for me at the copper lamp. I need to empty the pan.";
+            case MISSED->"The lamps came on. I was still looking up every time I heard feet.";
+            default->"";
+        };
     }
     private static Page reply(String line,Choice... menu){return new Page(Component.literal(line),0,menu);}
     private static Choice again(){return ask("One more thing.",CHAT);}
@@ -502,6 +521,11 @@ final class StillWater {
             remember(a,e.pack(b.loaf()).note(SHARED));say(a,p,"bread");note(a,p,Event.SHARED,"heel_of_bread");
             return reply("The crust's my favourite. Especially when it's a bit burnt.",again());
         }
+        if(e.phase()==FISH && n==SHARE){
+            if(!b.spare())return reply("You took the last one. Try a little more line.",again());
+            return reply("For the two of us? I've the little rod and a pocketful of stories.",
+                ask("May I have the spare rod?",SPARE),ask("About the sleeve…",STORY),again(),finish());
+        }
         if(e.phase()==FISH && n==OWN && b.raw()+b.hot()<6){
             int added=remove(p,Items.COD)?1:remove(p,Items.SALMON)?2:0;
             if(added==0)return reply("Plain raw cod or salmon. We'll leave anything special alone.",again());
@@ -536,13 +560,19 @@ final class StillWater {
             return new Page(Component.literal(e.mark(MEAL)?"I always eat the corners first. Then the middle's all mine.":
                 "We can stay a while. There's still some light on the water."),menu,0);
         }
+        return catches(e,b);
+    }
+    static Page catches(SpareRod e,FishBasket b){
         var options=new ArrayList<Choice>();
         if(b.raw()>0)options.add(ask("Cook our fish.",FRY));
         if(b.raw()+b.hot()<6)options.add(ask("Add a plain cod or salmon.",OWN));
         if(!e.mark(SHARED) && b.bread()==0)options.add(ask("Share a plain loaf.",BREAD));
         if(e.mark(CATCH) && b.raw()>0 && !e.mark(TAKEN))options.add(ask("May I take one home raw?",KEEP));
-        options.add(ask("About the sleeve…",STORY));
-        if(b.spare())options.add(ask("May I have the spare rod?",SPARE));
+        if(options.size()==4 && b.spare())options.add(ask("Your spare rod and the sleeve…",SHARE));
+        else {
+            options.add(ask("About the sleeve…",STORY));
+            if(b.spare())options.add(ask("May I have the spare rod?",SPARE));
+        }
         options.add(finish());
         return new Page(Component.literal((e.mark(THEIR_FISH)?"Good hands! You let it run. ":"Sit by me a minute. ")+
             "In the basket now, "+b.cod()+" cod and "+b.salmon()+" salmon."),options,0);

@@ -6,9 +6,25 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.wildercord.world.sites.oathhold.SpareRod.*;
 
 class SpareRodTest {
+    @org.junit.jupiter.api.BeforeAll static void setup(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
     final UUID player=new UUID(1412,1729), other=new UUID(1821,1325);
     final SpareRod open=seek(player,8225,120,FishBasket.NEW);
 
+    @Test void talkFollowsTheActualCastAndThePersonWhoCaughtSomething(){
+        var s=open.accept(8440,300).stage(OUT,440).fish(8,680);
+        assertTrue(StillWater.where(s).contains("current"));
+        var wet=s.reel(2,902,80);
+        assertTrue(StillWater.where(wet).contains("rings"));
+        assertEquals(6,StillWater.catches(wet,wet.basket()).menu().size());
+        assertTrue(StillWater.catches(wet,wet.basket()).menu().stream().anyMatch(c->c.next()==StillWater.SHARE));
+        assertTrue(StillWater.where(wet.note(THEIR_FISH)).contains("dip"));
+        assertTrue(StillWater.where(wet.stage(FIRE,1282)).contains("oil"));
+        assertTrue(StillWater.where(wet.stage(EAT,1584)).contains("crisp"));
+        assertEquals("",StillWater.where(wet.stage(FINISHED,1955)));
+    }
     @Test void dialogueKeepsOnlyTheActivityThatWasAlreadyInHand(){
         var trip=open.accept(8277,167);
         for(int step=FIND;step<=REFUSED;step++){

@@ -80,6 +80,13 @@ public final class FolkTalk {
         return player.getAttachedOrElse(BOOK,VisitorBook.EMPTY);
     }
 
+    public static boolean inConversation(ServerPlayer player){
+        Audience a=player.getAttached(SESSION);
+        return a!=null && player.level().getGameTime()<=a.expiry()
+            && player.level().getEntity(a.id()) instanceof LivingEntity actor
+            && a.uuid().equals(actor.getUUID()) && near(player,actor);
+    }
+
     public static boolean listening(ServerPlayer visitor,LivingEntity speaker){
         Audience a=visitor.getAttached(SESSION);
         return a!=null && a.uuid.equals(speaker.getUUID()) && a.id==speaker.getId();

@@ -44,6 +44,10 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             check(FolkTalk.listening(user(),a),"talk "+name);
         });
         client.waitForScreen(ConversationScreen.class);client.waitTicks(4);picture(name);
+        if(phase()>=5 && phase()<=10){
+            String message=client.computeOnClient(mc->mc.gui.screen().getNarrationMessage().getString());
+            check(!message.contains("backstage"),"wrong subject "+message);
+        }
         pick(0);
     }
     private void watch(int ticks,StreetSoundRoll roll){
@@ -186,8 +190,10 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             server(()->check(number(Items.BREAD)==0,"offered one loaf"));
             pick(0);pick(0);picture("embers");
             quiet();
-            face(-126.929,170.886,154.811);
+            walk(-125.55,156.777,roll);
+            face(-127.222,170.693,154.713);
             until(9,317,roll);
+            face(-126.56,171.18,155.57);
             watch(87,roll);
             say("off_the_pan");pick(0);picture("share");
             server(()->check(number(Items.COOKED_COD)+number(Items.COOKED_SALMON)==1,"one share "+details(level)));

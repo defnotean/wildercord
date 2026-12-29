@@ -56,7 +56,8 @@ final class Knock {
     static boolean begin(ServerPlayer p,LivingEntity host){
         long now=p.level().getGameTime();
         if(!space(p).welcomes(now) || p.tickCount<132 || !peaceful(p) || !peaceful(host)
-            || host.level()!=p.level() || p.isUsingItem() || p.containerMenu!=p.inventoryMenu ||
+            || host.level()!=p.level() || dev.wildercord.folk.Utterance.listening(p)
+            || dev.wildercord.folk.FolkTalk.inConversation(p) || p.isUsingItem() || p.containerMenu!=p.inventoryMenu ||
             p.distanceToSqr(host)>17*17 || !host.hasLineOfSight(p) || OathholdLaw.isWanted(p)
             || OathholdJustice.isPersecuted(p) || p.isInvisible())return false;
         var calls=visitors.computeIfAbsent(p.level().getServer(),s->new HashMap<>());

@@ -51,8 +51,9 @@ public final class SevenReadsTest implements FabricClientGameTest {
         @Override public Vec3 getLastClientMoveIntent(){return intent==null?Vec3.ZERO:intent;}
         @Override public boolean isInvulnerableTo(ServerLevel l, DamageSource why){return false;}
         @Override public void tick(){
-            super.tick();
-            if(damageCooldownTime>0)damageCooldownTime--;
+            // FakePlayer.tick is empty. Run the normal player's clocks,
+            // equipment, effects and motion once, as a connection would.
+            doTick();
         }
     }
     private static volatile SevenReadsTest current;
@@ -79,7 +80,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
         final Reply reply;
         final Vec3 origin;
         final int id;
-        int attacks,chains,repeats,hits,threshold=-1,opportunities,escapes,
+        int guardTicks,fullSwings,attacks,chains,repeats,hits,threshold=-1,opportunities,escapes,
             punished,counters,shots,steps,attempts,rollAt,beatAt=-1,lastMove,swings,age,nextSwing,under;
         long began=-1,first=-1;
         float before=512,drain,taken;
@@ -127,6 +128,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
             }
             if(!guest.isAlive() || !master.isAlive()){ended=true;return;}
             age++;
+            if(guest.isBlocking())guardTicks++;
             if(!master.started())return;
             if(first<0)first=level.getGameTime();
             int motion=master.attackAnimation();
@@ -195,6 +197,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
             if((reply==Reply.HUG || timing && recovery) && guest.distanceToSqr(master)<8.62 &&
                     ticks>=nextSwing && guest.hasLineOfSight(master)){
                 float m=master.getHealth();
+                if(guest.getAttackStrengthScale(.5F)>.89)fullSwings++;
                 guest.attack(master);swings++;
                 under=ticks;nextSwing=ticks+14;
                 if(recovery)opportunities++;
@@ -210,9 +213,11 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 " ticks="+age+" chains="+chains+" consecutive="+repeats+" threats="+attacks+
                 " untouched="+escapes+" losses="+hits+" hp="+drain+" first20="+threshold+
                 " step="+steps+"/"+attempts+" shield="+guest.isBlocking()+
-                " arrow="+shots+" swings="+swings+" returned="+counters+"/"+opportunities+
+                " raised="+guardTicks+" full="+fullSwings+" arrow="+shots+" swings="+swings+" returned="+counters+"/"+opportunities+
                 " punished="+punished+" dealt="+taken+" sequence="+history);
             master.discard();guest.discard();
+            if(reply==Reply.SHIELD && guardTicks==0 || reply==Reply.HUG && fullSwings==0)
+                throw new AssertionError("player clocks "+id+" "+reply+" raised="+guardTicks+" swings="+fullSwings);
             if(first<0 || chains==0 || attacks==0)throw new AssertionError("did not fight "+id+" "+reply);
         }
     }
