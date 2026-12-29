@@ -22,11 +22,11 @@ final class HarnessRack {
             default -> shields(d,k);
         }
     }
-    /** The centre of the cutting edge is 0.53 blocks over the counter
+    /** The centre of the cutting edge is 0.39 blocks over the counter
      * and set forwards, within the arc of the arm. */
     private static void forge(FairPaint d,double t,int k){
         double impact=GuildLane.blow(t);
-        d.push(-.134,0,.177);
+        d.push(-.134,0,.177).scale(1,.685,1);
         d.box(0,.082,0,1.132,.156,.676,SLATE);
         d.box(0,.212,0,.747,.313,.546,IRON);
         d.box(0,.392,0,1.289,.196,.611,SLATE);

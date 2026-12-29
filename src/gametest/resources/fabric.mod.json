@@ -222,6 +222,8 @@
       "dev.wildercord.world.sites.KitchenLessonTest",
       "dev.wildercord.world.sites.KitchenReplyTest",
       "dev.wildercord.world.sites.FourTradesTest",
+      "dev.wildercord.world.sites.BenchShiftTest",
+      "dev.wildercord.world.sites.HotDeliveryTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

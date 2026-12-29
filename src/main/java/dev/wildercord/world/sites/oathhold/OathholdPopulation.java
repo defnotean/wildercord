@@ -787,6 +787,13 @@ public final class OathholdPopulation {
                 if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
             }
         }
+        // Preserve the order of the older home positions in the census.
+        if(minX<=35 && maxX>=-35 || minZ<=35 && maxZ>=-35){
+            for(var f:BenchHand.ALL){
+                var p=f.post();
+                if(p.lx()>=minX && p.lx()<=maxX && p.lz()>=minZ && p.lz()<=maxZ)out.accept(p);
+            }
+        }
 	}
 
 	/** Verifies all 16 archetypes appear across a full generated Oathhold city. */

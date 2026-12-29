@@ -1,6 +1,7 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.world.sites.oathhold.GuildLane;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -24,7 +25,7 @@ final class StreetCrests {
         var hook=Blocks.CHISELED_COPPER.waxed().oxidized();
         var brass=Blocks.CHISELED_COPPER.waxed().unaffected();
         var pin=Blocks.CHISELED_COPPER.waxed().exposed();
-        double tick=world.getGameTime()-1+(double)mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double tick=world.getGameTime()+(double)mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         for(var l:ALL){
             double cx=h.getX()+l.east(26,0),cz=h.getZ()+l.south(26,0);
             if(eye.distanceToSqr(cx,y+7,cz)>89*89)continue;
@@ -69,7 +70,14 @@ final class StreetCrests {
                 var stack=ctx.poseStack();
                 stack.pushPose();stack.translate(wx-eye.x,y-eye.y,wz-eye.z);
                 int index=i,k=r<13*13?2:r<24*24?1:0,length=count;
-                double t=l.clock(tick);
+                // A hot bar stays on the anvil, but it cannot throw
+                // sparks if the smith has been called away.
+                boolean smith=counter && l.road()==1 && l.trade(i-4)==0;
+                boolean active=!smith || !world.getEntitiesOfClass(OathholdCitizen.class,new AABB(bolt).inflate(1.72),
+                    e->e.isAlive() && !e.isInvisible() && e.lighting() && e.atBench()!=null &&
+                        e.atBench().lane()==l && e.atBench().seat()==index-4).isEmpty();
+                double beat=l.clock(tick);
+                double t=active?beat:beat-GuildLane.work(index-4,beat)+240;
                 ctx.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(mat),(pose,out)->{
                     var d=new FairPaint(pose,out,true);
                     d.preserveFaces();

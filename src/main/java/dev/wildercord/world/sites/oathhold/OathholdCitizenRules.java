@@ -161,6 +161,11 @@ public final class OathholdCitizenRules {
 		int skinTone = (h1 >>> 12) & 3;
         var willow=WillowFolk.at(lx,ly,lz,archetype);
         if(willow!=null)return new Identity(willow.name()+" — "+willow.part().title,willow.name(),willow.part().title,archetype,skinTone);
+        var workerAtBench=BenchHand.at(lx,ly,lz,archetype);
+        if(workerAtBench!=null){
+            String name=workerAtBench.name(),job=workerAtBench.job().title;
+            return new Identity(name+" — "+job,name,job,archetype,skinTone);
+        }
         var cook=Teahouse.at(lx,ly,lz,archetype);
         if(cook!=null)return new Identity(cook.name()+" — "+cook.part().title,cook.name(),cook.part().title,archetype,skinTone);
         var plume=FeatherFolk.at(lx,ly,lz,archetype);

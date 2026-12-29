@@ -26,6 +26,7 @@ import dev.wildercord.world.sites.oathhold.FieldHand;
 import dev.wildercord.world.sites.oathhold.Visitors;
 import dev.wildercord.world.sites.oathhold.WillowFolk;
 import dev.wildercord.world.sites.oathhold.FeatherFolk;
+import dev.wildercord.world.sites.oathhold.BenchHand;
 import dev.wildercord.world.sites.oathhold.Teahouse;
 import dev.wildercord.world.sites.oathhold.FirstReader;
 import dev.wildercord.world.sites.oathhold.RescueCrew;
@@ -105,6 +106,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var viewer=net.minecraft.client.Minecraft.getInstance().player;
             if(viewer!=null)verdict=g.street().ending(Postbag.record(viewer));
         }
+        if(f instanceof BenchHand g)verdict=g.together(actor,t)?1:0;
         if(f instanceof Teahouse g && g.id()>=11)verdict=g.together(actor,t)?1:0;
         if(f instanceof FeatherFolk g && (g.seated() || g.id()==1)){
             var card=FirstReader.card(net.minecraft.client.Minecraft.getInstance().player);
@@ -212,6 +214,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         if(f instanceof SunBearer g)bow=Standards.bow(g,t,duty);
         if(f instanceof WillowFolk g)bow=WillowPlayers.bow(g,t,duty);
+        if(f instanceof BenchHand g)bow=BenchHands.bow(g,t,duty,verdict);
         if(f instanceof Teahouse g)bow=KitchenHands.bow(g,t,duty,verdict);
         if(f instanceof FeatherFolk g)bow=PaperHands.bow(g,t,duty);
         if(f instanceof Visitors g)bow=Bellhops.bow(g,t,duty);
@@ -266,7 +269,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof Teahouse || f instanceof FeatherFolk || f instanceof WillowFolk || f instanceof Visitors || f instanceof RescueCrew || f instanceof CurioHands || f instanceof FieldHand || f instanceof TiltFolk || f instanceof Fishmonger || f instanceof ShoreFolk || f instanceof FogHand || f instanceof YardHand || f instanceof PennyPlayer || f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
+        if(f instanceof BenchHand || f instanceof Teahouse || f instanceof FeatherFolk || f instanceof WillowFolk || f instanceof Visitors || f instanceof RescueCrew || f instanceof CurioHands || f instanceof FieldHand || f instanceof TiltFolk || f instanceof Fishmonger || f instanceof ShoreFolk || f instanceof FogHand || f instanceof YardHand || f instanceof PennyPlayer || f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
             f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
             f instanceof SunTroupe || f instanceof Outrider || f instanceof BellFoundry || f instanceof GateHours || f instanceof RelayHand || f instanceof StreetCook || f instanceof CrustHands || f instanceof CookHands.Diner || f instanceof PageHands.Reader || f instanceof FirelightHands){
             var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
@@ -274,6 +277,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
                 f instanceof WillowFolk g?WillowPlayers.hand(this,g,s):
+                f instanceof BenchHand g?BenchHands.hand(this,g,s):
                 f instanceof Teahouse g?KitchenHands.hand(this,g,s):
                 f instanceof FeatherFolk g?PaperHands.hand(this,g,s):
                 f instanceof Visitors g?Bellhops.hand(this,g,s):
@@ -484,6 +488,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     }
     Quaternionf spine(){
         if(f instanceof WillowFolk g && !portrait())return WillowPlayers.spine(this,g);
+        if(f instanceof BenchHand g && !portrait())return BenchHands.spine(this,g);
         if(f instanceof Teahouse g && !portrait())return KitchenHands.spine(this,g);
         if(f instanceof FeatherFolk g && !portrait())return PaperHands.spine(this,g);
         if(f instanceof Visitors g && !portrait())return Bellhops.spine(this,g);
@@ -510,6 +515,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double raised=player?.071:choir || f.gesture()==BEARER || f.gesture()==HOST?.231:-.275;
         if(f instanceof SunBearer g)raised=-.093+.388*g.toss(t)-.084*g.dip(t);
         if(f instanceof WillowFolk g)raised=WillowPlayers.gaze(this,g);
+        if(f instanceof BenchHand g)raised=BenchHands.gaze(this,g);
         if(f instanceof Teahouse g)raised=KitchenHands.gaze(this,g);
         if(f instanceof FeatherFolk g)raised=PaperHands.gaze(this,g);
         if(f instanceof Visitors g)raised=Bellhops.gaze(this,g);
@@ -554,6 +560,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
         if(f instanceof LanternMakers.Friend)mouth=FairPaint.span(t,34,37,98,104)*(.15+.077*cos(t*.68)+.061*sin(t*.218));
         if(f instanceof WillowFolk g)mouth=g.call(t)*(.184+.131*sin(t*.746+f.id()));
+        if(f instanceof BenchHand g && settlement>0)mouth=g.call(t)*(.21+.151*sin(t*.79+g.id()));
         if(f instanceof Teahouse g)mouth=g.call(t)*(.16+.16*sin(t*.725+g.id()));
         if(f instanceof FeatherFolk g)mouth=g.call(t)*(.184+.131*sin(t*.746+f.id()));
         if(f instanceof Visitors g)mouth=g.call(t)*(.174+.137*sin(t*.819+f.id()));
@@ -652,6 +659,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         if(f instanceof WillowFolk g){
             WillowPlayers.draw(d,this,g,left,right,detail);
+            d.pop();
+            return;
+        }
+        if(f instanceof BenchHand g){
+            BenchHands.draw(d,this,g,left,right,detail);
             d.pop();
             return;
         }

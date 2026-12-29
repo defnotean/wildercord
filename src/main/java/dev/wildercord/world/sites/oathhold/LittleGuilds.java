@@ -1,0 +1,117 @@
+package dev.wildercord.world.sites.oathhold;
+
+import java.util.List;
+
+/** Order within a lane is the two doorways nearest the avenue, the
+ * two rear doorways and then the runner for each kerb. These six
+ * positions are stable save keys. */
+record LittleGuilds(String street,List<String> tenants) {
+    String name(int seat){return tenants.get(seat);}
+    static LittleGuilds get(GuildLane l){return ROWS.get(l.id());}
+    private static LittleGuilds row(String name,String... people){
+        if(people.length!=6)throw new IllegalArgumentException(name);
+        return new LittleGuilds(name,List.of(people));
+    }
+    private static final List<LittleGuilds> ROWS=List.of(
+        // Clock Road
+        row("Roseglove Row","Veda Silkstone","Rafe Dilke",
+            "Ivo Claydon","Cora Penrose","Mimi Arlow","Gus Clapham"),
+        row("The Small Hours","Bram Mayhew","Della Forth",
+            "Oona Nettles","Rhys Glasscot","Sol Lovel","Fay Merewick"),
+        row("Briar Court","Raven Keeps","Toby Ames",
+            "Gwen Oxley","Anton Stenn","Ivy Brackenhill","Ned Tingle"),
+        row("Starling Fold","Ben Merrit","Ida Beckford",
+            "Hal Verne","Hettie Briscoe","Bryn Tarrant","Ellis Winton"),
+        row("Scissor Close","Marie Bowness","Senna Carrick",
+            "Jory Bayley","Rudy Earls","Sid Harleigh","Ava Brightling"),
+        row("Violet Steps","Ira Colley","Edda Moorcroft",
+            "Elena Wrenfold","Ken Valehart","Ash Fleetwood","Mia Tenley"),
+        row("The Bridal Walk","Marnie Roan","Moss Terrel",
+            "Anya Goodall","Luc Asterby","Sol Parrish","Kim Courtland"),
+        row("First Pins","Perry Mott","Lena Kirkell",
+            "Darius Nettleby","Brie Kinross","Raine Everill","Zed Wrighton"),
+        row("The Tin Mirror","Willa Jefferies","Milo Heronby",
+            "Lowri Cooke","Otto Lint","Kaye Ashcroft","Remy Brightside"),
+        row("Coat Hill","Fay Roscoe","Nate Compton",
+            "Jinny Drakeford","Boris Glasshill","Carl Pye","Skyler Croft"),
+        row("Carnation Steps","Ren Bloomfield","Iris Hythe",
+            "Mira Woodruff","Piers Landon","Sera Morley","Dax Alcott"),
+        row("Lark Fitting","Fern Rowley","Emil Solway",
+            "Jasper Silvers","Yara Burrows","Orin Rooksby","Paige Greyfriar"),
+        row("Velvet Bells","Pat Hollis","Clara Greenhill",
+            "Heath Sterne","Fleur Carrow","Lia Faraday","Ivan Carden"),
+        row("The Green Train","Elia Barwick","Phil Cottonwood",
+            "Lacey Carroll","Jos Talbot","Rue Gardiner","Art Spindle"),
+        // Lists Road
+        row("Foxfire Yard","Del Cinderby","Reed Higgs",
+            "Tom Boardman","Edda Banner","Tash Kerrick","Mars Dalehouse"),
+        row("The Copper Stair","Ken Northwick","Mae Ironside",
+            "Gideon Pellin","Ava Rushworth","Niko Beatty","Eve Valance"),
+        row("Scabbard Street","Zora Pindle","Lee Ashdown",
+            "Ena Musgrove","Alec Hampden","Astrid Villiers","Milo Greenwell"),
+        row("The Old Champ","Lucas Wayland","Cass Daleport",
+            "Enna Huntley","Fay Needham","Finn Molton","Fern Brackett"),
+        row("Ram Court Lane","Bron Merehall","Mari Armfield",
+            "Jia Theobald","Andres Hornby","Moira Renwick","Roy Heston"),
+        row("The Tilting Post","Bess Ravenor","Ivan Bearcroft",
+            "Gil Sorrelby","Suri Cartwright","Pippa Morrowby","Jon Bellford"),
+        row("Blindfold Walk","Ada Cuthbert","Mel Huntress",
+            "Boris Rowntree","Kaye Warley","Lee Clavering","Mia Elmtree"),
+        row("Badger Row","Paul Grantley","Willow Dunford",
+            "Soren Dartmoor","Edie Heathby","Rudy Sykes","Raine Boxley"),
+        row("Lion's Teeth","Vera Oxbow","Rob Hayworth",
+            "Fleur Knights","Dion Weatherby","Hope Malkin","Theo Curson"),
+        row("The Vambrace","Thom Britton","Nell Telford",
+            "Leo Yarrowby","Cleo Hallows","Jem Hatfield","Elena Watlow"),
+        row("First Blood Court","Bryony Crosswell","York Winterson",
+            "Ivo Lockhart","Hattie Caulder","Art Copley","Jori Ellison"),
+        row("Bronze Lantern","Jory Mercerby","Yara Woodthorpe",
+            "Elke Steer","Wayne Millbank","Dax Sidwell","Edda Langtree"),
+        row("Spur Alley","Delia Martell","Rich Travers",
+            "Mick Cordell","Hazel Sumner","Ed Tilney","Bea Kershaw"),
+        row("Houndstooth","Alf Rutland","Joan Woodhouse",
+            "Astrid Marchant","Dex Coppernail","Teddy Lovell","Pearl Moorhen"),
+        // Abbey Road
+        row("The Inkwell","Sonia Carvell","Ollie Peppercorn",
+            "Tess Waterston","Carl Marwood","Pen Barlow","Drew Rowanson"),
+        row("Night Lecture","Evan Howlett","Alba Whitfield",
+            "Freya Benchley","Titus Merrick","Lee Wynter","Lotus Amesley"),
+        row("Candle End","Pearl Granger","Pax Lisle",
+            "Fay Lowland","Seb Coote","Viola Ormsby","Zach Rundle"),
+        row("Four Farthings","Ned Turnerby","Rain Cattell",
+            "Sol Havenhurst","Mira Ostler","Eli Albright","Sera Tilson"),
+        row("Mint Arcade","Pippa Thorne","Gareth Colson",
+            "Ben Redwood","Emma Maltby","Paige Riddell","Wes Smallwood"),
+        row("Swallow Rise","Finn Etheridge","Tilly Meadows",
+            "Bran Yardley","Nessa Linwood","Arlo Wake","June Ashman"),
+        row("The Ivory Rule","Sabine Hazell","Drew Hadleigh",
+            "Willa Ryehill","Oscar Finchley","Anya Morrell","Dan Farrier"),
+        row("Mouse Steps","Milo Thwaite","Elia Ellerby",
+            "Tobias Lakewood","Hana Norwell","Nat Laver","Veda Langley"),
+        row("Inkcap Turn","Tamsin Eliot","Ralph Guthrie",
+            "Uma Fenwood","Alex Blackett","Fern Huxley","Kit Tawley"),
+        row("Clockless Way","Hal Woodford","Ida Passmore",
+            "Jory Meadowsweet","Mimi Brooke","Bob Deanwell","Lisa Attwood"),
+        row("Bellflower Street","Iona Clarey","Graham Stillman",
+            "Lea Truelove","Pip Hollings","Bess Oakly","Ez Winstan"),
+        row("Quiet Court","Ren Burridge","Sylvia Roper",
+            "Nate Wycombe","Freda Hollyhock","Sam Whistler","Jinny Wentworth"),
+        row("Pendulum Passage","Jia Allendale","Piers Glencoe",
+            "Della Rayner","Jim Moorhouse","Kim Larchley","Emil Trentham"),
+        row("South of the Moon","Rafe Landers","Imogen Laceby",
+            "Luke Brookfield","Ida Wavell","Perry Gower","Lena Bridgefoot"),
+        // Harbor Road
+        row("Green Gull Lane","Uma Kettridge","Tom Sherring",
+            "Gwen Broadwater","Tad Gorsewell","Ivy Delmar","Joey Selkirk"),
+        row("The Dry Dock","Ike Redfern","Jori Kibble",
+            "Colin Breck","Lacey McNab","Gus Bridger","Pearl Trawl"),
+        row("Saltwheel Cut","Lin Gerrow","Jo Moorehouse",
+            "Petra Halfpenny","Kell Porterfield","Eve Duckett","Lee Swithin"),
+        row("Fathom Steps","Nat Swale","Bess Oldbury",
+            "Miles Townend","Skye Mayell","Ralph Kenyon","Marnie Naylor"),
+        row("Compass Yard","Suri Bowler","Len Cottonby",
+            "Enna Bowker","Walt Crook","Kaye Herron","Zed Watermill"),
+        row("Tern Passage","Pete Windermere","Plum Leeward",
+            "Davy Pageant","Syl Hannigan","Rex Lawlor","Fleur Saltwick")
+    );
+}

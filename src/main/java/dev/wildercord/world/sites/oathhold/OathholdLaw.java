@@ -213,6 +213,7 @@ public final class OathholdLaw {
         Understudy.init();
         FirstReader.init();
         TouchKitchen.init();
+        GuildOrders.init();
         SeedBook.init();
         LoftWatch.init();
         SailBook.init();

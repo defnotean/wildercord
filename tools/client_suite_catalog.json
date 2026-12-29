@@ -1529,6 +1529,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FourTradesTest"]
   },
+  "bench-shift": {
+    "description": "Meet six workers on each avenue. Test handoffs, interruptions, both orders, witness credit and save continuity.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BenchShiftTest"]
+  },
+  "hot-delivery": {
+    "description": "Walk into the cloth market and follow a working smith through a live parcel inspection.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.HotDeliveryTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
