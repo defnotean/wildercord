@@ -207,7 +207,18 @@ public final class MasterMotion {
 		var stroke = ready == null || code == 0 ? null : SchoolStroke.sample(state.method,ready,code,master.technique(),
 			master.attackElapsed(partial),master.attackTellTicks(),master.attackActiveTicks()+master.attackRecoveryTicks(),
 			master.attackAimPitch());
-		if (stroke != null) {
+		int bluff = ready == null || code != 0 || stagger || dying ? 0 : master.falseDraw();
+		var invitation = dev.wildercord.aura.world.SchoolForms.byId(bluff);
+		// Read the same opening from the front foot to the hands, then
+		// reverse before the release. Keep the ghost and edge effects
+		// exclusive to an attack which the server has actually committed.
+		float lift = invitation == null ? 0 : invitation.beats().getFirst().tell() * .475F * master.chamber(partial);
+		var shade = lift <= 0 ? null : SchoolStroke.sample(state.method,ready,MasterAnimationRules.TECHNIQUE,
+			bluff,lift,invitation.combo().lastImpact(),invitation.combo().recovery(),0);
+		if (shade != null) {
+			pose = SchoolFootwork.sample(rig,loco,MasterAnimationRules.TECHNIQUE,bluff,lift,shade);
+			track.clip = track.overClip = track.tail = null;
+		} else if (stroke != null) {
 			pose = SchoolFootwork.sample(rig,loco,code,master.technique(),master.attackElapsed(partial),stroke);
 			long begin = tick - (long) Math.floor(master.attackElapsed(0));
 			key = "stroke:" + code + ":" + master.technique() + ":" + begin;
@@ -308,6 +319,7 @@ public final class MasterMotion {
 		drawn.preRotate(rig.head, new Quaternionf().rotateY(yaw).rotateX(-pitch));
 		lag(rig, track, pose, drawn, now, state, left, moving);
 		if (stroke != null) SchoolGuard.wield(rig, drawn, blade, stroke.hands(), stroke.body().rootYaw());
+		else if (shade != null) SchoolGuard.wield(rig,drawn,blade,shade.hands(),shade.body().rootYaw());
 		else if (ready != null && code == 0 && !dying && track.fadeFrom == null && track.tail == null)
 			SchoolGuard.wield(rig, drawn, blade, ready, 0);
 		boolean out = state.drawn > 0.5F;

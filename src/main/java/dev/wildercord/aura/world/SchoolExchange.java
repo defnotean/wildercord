@@ -22,7 +22,7 @@ final class SchoolExchange {
         this.form=form;
         tempo=SchoolCadence.of(MastersRules.schoolId(form.school()));
         bearing=master.flatLook();
-        mark=target.position();
+        mark=master.readMark(target,form.beats().getFirst().tell(),false);
     }
 
     SchoolForms.Beat beat() { return form.beats().get(index); }
@@ -32,7 +32,7 @@ final class SchoolExchange {
         var beat=beat();
         var focus=switch(beat.anchor()) {
             case BASE,MARK -> mark;
-            case FOOT,AIM -> target.position();
+            case FOOT,AIM -> master.readMark(target,beat.tell(),false);
         };
         return SwordApproach.plan(master.position(),focus,bearing,tempo,beat.tell(),
             beat.across(),beat.advance(),form.range(),beat.backhand());

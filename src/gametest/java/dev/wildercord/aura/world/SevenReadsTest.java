@@ -80,6 +80,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
         final Reply reply;
         final Vec3 origin;
         final int id;
+        int drawings,recognized,contributors;
         int guardTicks,fullSwings,attacks,chains,repeats,hits,threshold=-1,opportunities,escapes,
             punished,counters,shots,steps,attempts,rollAt,beatAt=-1,lastMove,swings,age,nextSwing,under;
         long began=-1,first=-1;
@@ -134,6 +135,14 @@ public final class SevenReadsTest implements FabricClientGameTest {
             int motion=master.attackAnimation();
             int ago=(int)master.attackElapsed(0);
             int beat=master.edgeTick();
+            if(master.falseDraw()!=0){
+                drawings++;
+                if(beat!=0 || motion!=0 || master.state(AuraFighter.WINDUP))
+                    throw new AssertionError("armed feint "+master.method()+" "+ticks+" "+beat);
+                if(master.chamber(0)<0 || master.chamber(0)>1)throw new AssertionError("invalid chamber");
+            }
+            var read=master.habit(guest);
+            if(read!=SecondIntention.Habit.NONE){contributors|=1<<read.ordinal();recognized++;}
             boolean announced=motion!=0 && master.state(AuraFighter.WINDUP);
             long stamp=level.getGameTime()-ago;
             if(motion!=0 && stamp!=began){
@@ -214,7 +223,8 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 " untouched="+escapes+" losses="+hits+" hp="+drain+" first20="+threshold+
                 " step="+steps+"/"+attempts+" shield="+guest.isBlocking()+
                 " raised="+guardTicks+" full="+fullSwings+" arrow="+shots+" swings="+swings+" returned="+counters+"/"+opportunities+
-                " punished="+punished+" dealt="+taken+" sequence="+history);
+                " punished="+punished+" dealt="+taken+" probes="+master.probes(guest)+" offering="+drawings+
+                " recognized="+recognized+" habits="+contributors+" sequence="+history);
             master.discard();guest.discard();
             if(reply==Reply.SHIELD && guardTicks==0 || reply==Reply.HUG && fullSwings==0)
                 throw new AssertionError("player clocks "+id+" "+reply+" raised="+guardTicks+" swings="+fullSwings);
