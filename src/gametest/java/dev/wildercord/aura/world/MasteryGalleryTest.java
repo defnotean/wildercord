@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.gametest.MastersNpcCaptureProbe;
+import dev.wildercord.client.auraworld.BladeStand;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -56,6 +57,16 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
             });
             c.waitTicks(10);
             world.getConnection().waitForChunksRender();
+            world.getServer().runOnServer(server -> camera(server.getPlayerList().getPlayers().getFirst(),0,5.73,2.11));
+            c.waitTicks(5);
+            for(int i=0;i<MastersRules.SCHOOLS;i++){
+                String school=MastersRules.schoolId(i);
+                c.runOnClient(mc->BladeStand.hang(school,origin));
+                c.waitTicks(5);
+                c.runOnClient(mc->BladeStand.verify());
+                c.takeScreenshot(TestScreenshotOptions.of("stand_"+school).disableCounterPrefix());
+            }
+            c.runOnClient(mc->BladeStand.clear());
             for(int n=0;n<MastersRules.SCHOOLS;n++) {
                 int school=n;
                 String key=MastersRules.schoolId(n);
@@ -71,9 +82,11 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                     master.setYBodyRot(0);
                     level.addFreshEntity(master);
                 });
-                for(String view : List.of("guard","side","front")) {
+                for(String view : List.of("guard","side","front","face","turn")) {
                     world.getServer().runOnServer(server -> camera(server.getPlayerList().getPlayers().getFirst(),
-                        switch(view) { case "guard" -> -33; case "side" -> -83; default -> 0; }));
+                        switch(view) { case "guard" -> -33; case "side" -> -83; case "turn" -> 136; default -> 0; },
+                        view.equals("face") || view.equals("turn") ? 4.36 : 6.93,
+                        view.equals("face") || view.equals("turn") ? 1.38 : 1.86));
                     c.waitTicks(view.equals("guard")?12:5);
                     c.runOnClient(mc -> {
                         var visible=mc.level.getEntity(master.getId());
@@ -100,14 +113,18 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
         } finally {
             if(previous==null) System.clearProperty("wildercord.masterRig");
             else System.setProperty("wildercord.masterRig",previous);
-            c.runOnClient(mc -> { MastersNpcCaptureProbe.end(); saved.restore(mc); });
+            c.runOnClient(mc -> { BladeStand.clear(); MastersNpcCaptureProbe.end(); saved.restore(mc); });
         }
     }
 
     private void camera(ServerPlayer observer,double angle) {
+        camera(observer,angle,6.93,1.86);
+    }
+
+    private void camera(ServerPlayer observer,double angle,double distance,double height) {
         double a=Math.toRadians(angle);
-        Vec3 camera=origin.add(6.93*Math.sin(a),.48,6.93*Math.cos(a));
-        Vec3 look=origin.add(0,1.86,0).subtract(camera.add(0,observer.getEyeHeight(),0));
+        Vec3 camera=origin.add(distance*Math.sin(a),height-observer.getEyeHeight(),distance*Math.cos(a));
+        Vec3 look=origin.add(0,height,0).subtract(camera.add(0,observer.getEyeHeight(),0));
         float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
         observer.teleportTo(level,camera.x,camera.y,camera.z,Set.of(),yaw,pitch,false);
