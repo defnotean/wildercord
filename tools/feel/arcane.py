@@ -68,7 +68,12 @@ def arcane_resonate(v, rng):
     dur = 1.2
     f = sa.note(A, 1)
     ring = (sa.sine(f, dur) + sa.sine(f * 1.006, dur)) * sa.decay(dur, 0.5, 0.004) + 0.3 * sa.sine(f * 2.76, dur) * sa.decay(dur, 0.2, 0.002)
-    return sa.finish(sa.reverb(ring * (0.5 if v else 1.0), 0.8, 0.2), "impact")
+    if v:
+        # Level normalization used to cancel the half-gain echo entirely.
+        # Let the tine die early, leaving a dark reflection from the wall.
+        soft = sa.lowpass(ring, 1650) * sa.decay(dur, .224, .022)
+        return sa.finish(sa.reverb(sa.mix(.38 * soft, (.078, soft), (.189, -.41 * soft)), 1.14, .36), "impact")
+    return sa.finish(sa.reverb(ring, 0.8, 0.2), "impact")
 
 
 def arcane_gong(v, rng):
@@ -206,7 +211,12 @@ def arcane_howl(v, rng):
     """Summon: an ethereal formant howl over a bell; v1 a small yip."""
     dur = 1.5 if v == 0 else 0.25
     f = sa.glide(dur, (0, sa.note(A, 0)), (dur * 0.4, sa.note(D, 1)), (dur, sa.note(A, 0) * 0.9)) if v == 0 else sa.glide(dur, (0, 500), (dur, 800))
+    if v == 2:
+        dur = .33
+        f = sa.glide(dur, (0, 425), (.103, 850), (.155, 757), (dur, 375))
     howl = sa.bandpass(sa.soft_saw(f, dur, 10, 3000), 500, 1400) * sa.swell(dur, dur * 0.4, 1.5)
+    if v == 2:
+        howl += .137 * sa.norm(sa.bandpass(sa.noise(dur, rng), 725, 2330)) * sa.swell(dur, .074, 1.8)
     bell = sa.bell(sa.note(D, 2), 1.0, 0.5, 2.0, 0.8, 0.01) * (0.4 if v == 0 else 0.0)
     return sa.finish(sa.reverb(sa.mix(howl * 0.6, bell), 1.2 if v == 0 else 0.4, 0.3), "grand" if v == 0 else "effect")
 
@@ -281,7 +291,7 @@ EVENTS = [
     event("arcane_kindle", lambda v, rng: arcane_kindle(0, rng), subtitle="cast"),
     event("arcane_kindle_hum", lambda v, rng: arcane_kindle(1, rng), role="tick", subtitle="field"),
     event("arcane_howl", lambda v, rng: arcane_howl(0, rng), role="grand", subtitle="cast"),
-    event("arcane_yip", lambda v, rng: arcane_howl(1, rng), variants=2, subtitle="cast"),
+    event("arcane_yip", lambda v, rng: arcane_howl(1 + v, rng), variants=2, subtitle="cast"),
     event("arcane_halo", lambda v, rng: arcane_halo(0, rng), subtitle="cast"),
     event("arcane_halo_zap", lambda v, rng: arcane_halo(1, rng), role="impact", subtitle="hit"),
     event("arcane_stamp", lambda v, rng: arcane_stamp(0, rng), role="impact", subtitle="hit"),

@@ -16,6 +16,7 @@ writes and prunes its own folder, so two people working on two parts never touch
 files are shared, and they are regenerated, so a conflict there is resolved by running --merge.
 """
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -116,8 +117,21 @@ def merge():
     print(f"merged: {len(json.loads(kit)['events'])} kit events into sounds.json and kit_sounds.json")
 
 
+def duplicate_cuts(folder):
+    """A shared clip has one address. Printing it twice does not give
+    the sound engine a choice of performances."""
+    seen = {}
+    for clip in sorted(folder.rglob("*.ogg")):
+        digest = hashlib.sha256(clip.read_bytes()).digest()
+        name = clip.relative_to(folder).as_posix()
+        if digest in seen:
+            yield f"Identical recordings at {seen[digest]} and {name}"
+        else:
+            seen[digest] = name
+
+
 def check():
-    problems = []
+    problems = list(duplicate_cuts(SOUNDS))
     sounds, kit = merged()
     for name, text in (("sounds.json", sounds), ("kit_sounds.json", kit)):
         if (ASSETS / name).read_text(encoding="utf-8") != text:

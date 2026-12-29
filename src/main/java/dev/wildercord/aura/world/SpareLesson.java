@@ -53,9 +53,9 @@ final class SpareLesson {
             return SectDay.doAt(VIGIL,-22,4,1,0);
         if(r.phase()!=SUBSTITUTE || day!=r.day()+1 || t<1560 || t>=4770)return null;
         return switch(who){
-            case INNER->SectDay.doAt(WATCH,-17,3,-1,0);
-            case INSTRUCTOR->SectDay.doAt(WATCH,-19,6,0,-1);
-            case WANDERER->SectDay.doAt(DRILL,-20,3,1,0);
+            case INNER->SectDay.doAt(WATCH,-17,-1,-1,0);
+            case INSTRUCTOR->SectDay.doAt(WATCH,-19,-4,0,1);
+            case WANDERER->SectDay.doAt(DRILL,-21,-1,1,0);
             default->null;
         };
     }
@@ -116,7 +116,7 @@ final class SpareLesson {
      * frozen daylight cycle. A blockade can prevent the lesson. */
     private static void teach(SectMember m,ServerLevel world,FallenChalk r,long now){
         if(m.person()!=WANDERER || now<r.after() || r.seen(FINISHED) || m.duty()!=DRILL ||
-                !m.local(-20,3).closerToCenterThan(m.position(),1.16) || Utterance.speaking(m))return;
+                !m.local(-21,-1).closerToCenterThan(m.position(),1.16) || Utterance.speaking(m))return;
         var watcher=ready(m,INNER);
         var coach=ready(m,INSTRUCTOR);
         if(coach==null)return;
@@ -199,10 +199,13 @@ final class SpareLesson {
         if(m.distanceToSqr(caller)>9){
             if(asked){end(m);return false;}
             m.attend(TRAVEL);
-            if(m.tickCount%17==0 || m.getNavigation().isDone())m.getNavigation().moveTo(caller,.89);
+            if(m.tickCount%17==0)m.getNavigation().moveTo(caller,.89);
         }else{
             m.getNavigation().stop();
             m.attend(SPEAK);
+            var dir=caller.position().subtract(m.position());
+            var facing=(float)Math.toDegrees(Math.atan2(-dir.x,dir.z));
+            m.face(net.minecraft.util.Mth.rotLerp(.21F,m.getYRot(),facing));
             if(!asked && !Utterance.listening(caller)){
                 if(Utterance.begin(m,caller,null,"cuff/lesson",Utterance.PRIVATE)>0){
                     asked=true;

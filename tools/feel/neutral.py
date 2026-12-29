@@ -74,6 +74,9 @@ def gesture_beam(v, rng):
     f = sa.glide(dur, (0, sa.note(D, 0)), (0.12, sa.note(A, 0)), (dur, sa.note(A, 0)))
     hum = sa.lowpass(sa.soft_saw(f, harmonics=8), 2600) * sa.env(dur, (0, 0), (0.03, 1), (0.25, 0.5), (dur, 0))
     zing = sa.glass(sa.note(A, 1), dur, 0.1)
+    if v:
+        jet = sa.norm(sa.bandpass(sa.noise(.33, rng), 420, 2420)) * sa.swell(.33, .127)
+        return _clean(sa.mix(.28 * jet, (.044, .39 * sa.norm(hum)), (.145, .16 * zing)), "cast")
     return _clean(sa.mix(0.45 * sa.norm(hum), 0.3 * zing), "cast")
 
 

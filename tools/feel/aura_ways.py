@@ -165,7 +165,13 @@ def aura_way_reflect(v, rng):
     dur = 0.6
     clang = sa.partials(sa.note(A, 1), 0.5, ((1.0, 1.0, 1.0), (2.76, 0.5, 0.5), (5.4, 0.25, 0.3)), 0.1)
     knock = sa.thump(170, 90, 0.15, 0.04, drive=1.4)
-    x = sa.mix(0.55 * sa.norm(clang), 0.4 * sa.highpass(knock, 80))
+    if v:
+        # The edge slides over the guard before the catch.
+        scrape = sa.norm(sa.bandpass(sa.noise(.17, rng), 1270, 5200)) * sa.swell(.17, .082)
+        x = sa.mix(.27 * scrape, (.081, .38 * sa.highpass(knock, 80)),
+                   (.086, .57 * sa.norm(clang)), (.141, .12 * sa.norm(clang)))
+    else:
+        x = sa.mix(0.55 * sa.norm(clang), 0.4 * sa.highpass(knock, 80))
     return _clean(x, "impact", 0.5, 0.12, 9000)
 
 

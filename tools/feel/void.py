@@ -107,9 +107,12 @@ def void_sonar_ping(v, rng):
     """A pure ping, then three echoes, each softer and lower: the pulse coming back."""
     ping = sa.sine(1200, 0.14) * sa.decay(0.14, 0.04, 0.003)
     parts = [ping]
+    if v:
+        # An air bubble trapped under stone, heard from the other side.
+        parts = [sa.glass(1070, .31, .091), (.056, .14 * sa.thump(473, 282, .22, .04, 1.1))]
     t = 0.0
     for i in range(1, 4):
-        t += 0.22 + 0.05 * i
+        t += (.19 + .027 * i * i) if v else 0.22 + 0.05 * i
         parts.append((t, sa.sine(1200 - 180 * i, 0.14) * sa.decay(0.14, 0.05, 0.003) * (0.55 ** i)))
     return sa.finish(sa.reverb(sa.mix(*parts), 0.8, 0.25), "effect")
 
@@ -356,6 +359,10 @@ def void_breath_roar(v, rng):
 def void_zeno_beat(v, rng):
     """A two-note thump over a glassy hum: a heartbeat in a bubble where time thickens."""
     beat = sa.mix(sa.thump(58, 40, 0.3, 0.07, 1.4), (0.22, 0.7 * sa.thump(52, 38, 0.3, 0.07, 1.4)))
+    if v:
+        valve = sa.norm(sa.bandpass(sa.noise(.106, rng), 320, 1090)) * sa.swell(.106, .023)
+        beat = sa.mix(sa.thump(79, 46, .28, .089, 1.4), (.128, 1.26 * valve),
+                      (.171, .72 * sa.thump(60, 41, .36, .053, 1.25)))
     hum = 0.06 * sa.mix(sa.glass(sa.note(sa.A, 1), 0.9, 0.5), sa.glass(sa.note(sa.D, 2), 0.9, 0.5))
     return sa.finish(sa.reverb(sa.mix(beat, hum), 0.8, 0.2), "effect")
 

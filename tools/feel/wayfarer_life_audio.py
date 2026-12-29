@@ -12,7 +12,9 @@ def slime_sense(v, r):
 
 # Potion Steep: a glass tap and a long brewing swell.
 def potion_steep(v, r):
-    return [(0, .36*seed(tone(A, 1), .1)), (.08, .24*seed(tone(D, 2), .1))], [(0, .3*tissue(tone(D, 1), .6)), (.18, .26*sap(tone(F, 1)+v*8, .44)), (.4, .18*seed(tone(A, 1)))]
+    cue = [(.0, .22*sap(420, .136)), (.064, .17*seed(718, .073)), (.128, .13*fibre(r, .132, 640, 1800))] if v else [
+        (0, .36*seed(tone(A, 1), .1)), (.08, .24*seed(tone(D, 2), .1))]
+    return cue, [(0, .3*tissue(tone(D, 1), .6)), (.18, .26*sap(tone(F, 1)+v*8, .44)), (.4, .18*seed(tone(A, 1)))]
 
 
 # Dye Wash: a soft brush stroke washing over, and a bright settling note.

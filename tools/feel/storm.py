@@ -199,7 +199,11 @@ def storm_sun(v, rng):
     """S16: a warm bell swell with nothing electric in it (Ripple's sunlight)."""
     dur = 0.7
     chord = sa.bell(sa.note(sa.D, 1), dur, 0.3, ratio=2.0, brightness=0.8) + 0.7 * sa.bell(sa.note(sa.A, 1), dur, 0.25, ratio=2.0, brightness=0.8)
-    x = sa.chorus(chord * sa.env(dur, (0, 0), (0.15, 1), (dur, 0)))
+    if v:
+        flare = sa.norm(sa.bandpass(sa.noise(dur, rng), 2400, 6120)) * sa.swell(dur, .267)
+        x = sa.mix(.13 * flare, sa.chorus(chord * sa.swell(dur, .22)), (.132, .28 * chord))
+    else:
+        x = sa.chorus(chord * sa.env(dur, (0, 0), (0.15, 1), (dur, 0)))
     return sa.finish(sa.reverb(x, 0.8, 0.2), "impact")
 
 

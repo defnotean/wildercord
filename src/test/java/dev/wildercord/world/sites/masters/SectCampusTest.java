@@ -63,6 +63,17 @@ class SectCampusTest {
         assertTrue(errors.isEmpty(),errors.toString());
     }
 
+    @Test void noScheduledBladeBetweenTheTwoClassmates(){
+        var scene=SectDay.pair(SectDay.Incident.BOUT);
+        for(int k=0;k<=2;k++)for(var seat:SectRoster.CLASS){
+            var p=seat.drill();
+            if(p.y()!=1)continue;
+            int dx=p.x()-scene.taskX()-k*scene.dx();
+            int dz=p.z()-scene.taskZ()-k*scene.dz();
+            assertTrue(dx*dx+dz*dz>=9,"reserved "+p);
+        }
+    }
+
     @Test void gatesAndJettyHaveOpenWalkways(){
         for(int id=0;id<MastersRules.SCHOOLS;id++){
             String school=MastersRules.schoolId(id);

@@ -259,7 +259,12 @@ def stinger(kind):
     """The 0.15 to 0.4 s role stingers layered under life's cast sound."""
     def build(v, rng):
         if kind == "restore":
-            x = sa.mix(marimba(sa.note(D, 1), 0.3, 0.1), (0.09, marimba(sa.note(FS, 1), 0.3, 0.1)))
+            if v:
+                wood = sa.norm(sa.bandpass(sa.noise(.051, rng), 380, 1620)) * sa.decay(.051, .009, .001)
+                x = sa.mix(.124 * wood, marimba(sa.note(D, 1), .26, .065),
+                           (.128, .66 * marimba(sa.note(FS, 1), .231, .095)))
+            else:
+                x = sa.mix(marimba(sa.note(D, 1), 0.3, 0.1), (0.09, marimba(sa.note(FS, 1), 0.3, 0.1)))
         elif kind == "ward":
             x = sa.mix(*[sa.sine(sa.note(n, 0), 0.35) * sa.swell(0.35, 0.15) * 0.4 for n in (D, A)], 0.2 * sa.norm(sa.bandpass(sa.noise(0.03, rng), 1500, 4000)) * sa.decay(0.03, 0.004))
         elif kind == "world":

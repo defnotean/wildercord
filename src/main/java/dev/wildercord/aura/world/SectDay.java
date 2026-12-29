@@ -167,8 +167,10 @@ public final class SectDay {
         DELIVER,DELIVER,-21,-12);
     private static final Pair PARCHMENT=new Pair(SectCast.READER,SectCast.INSTRUCTOR,-40,11,1,0,
         STUDY,COPY,-37,10);
+    // Leave the four occupied files (-34, -28, -22, -16) clear.
+    // At z=2 there is another pupil teaching through cleanup.
     private static final Pair DARE=new Pair(SectCast.WANDERER,SectCast.INNER,-19,3,1,0,
-        DRILL,SWEEP,-23,2);
+        DRILL,SWEEP,-20,6);
 
     public static Pair pair(Incident incident){
         return switch(incident){

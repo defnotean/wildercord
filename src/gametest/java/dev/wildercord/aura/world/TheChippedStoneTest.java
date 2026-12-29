@@ -120,7 +120,7 @@ public final class TheChippedStoneTest extends BuildingGallery {
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             // Prefer the front of the speaker, just off the partner's line.
-            for(double range:new double[]{2.57,2.13,3.33,1.71})for(int i:new int[]{1,-1,2,-2,0,3,-3,4,-4,5,-5,6}){
+            for(double range:new double[]{3.05,2.63,2.21,3.33,1.71})for(int i:new int[]{2,-2,1,-1,0,3,-3,4,-4,5,-5,6}){
                 float angle=m.getYRot()+30*i;
                 double a=Math.toRadians(angle);
                 var seat=m.position().add(-sin(a)*range,0,cos(a)*range);
@@ -136,7 +136,7 @@ public final class TheChippedStoneTest extends BuildingGallery {
             }
             throw new AssertionError("No standing room beside "+who);
         });
-        client.waitForScreen(ConversationScreen.class);client.waitTicks(8);
+        client.waitForScreen(ConversationScreen.class);client.waitTicks(8);show();
     }
     private void pick(int key,String word){
         client.getInput().pressKey(InputConstants.KEY_1+key-1);
@@ -203,13 +203,19 @@ public final class TheChippedStoneTest extends BuildingGallery {
             }
             server(()->check(roll()!=null && roll().turn()==9,"missing first conversation "+roll()));
             photo("attendance");
-            view("chips",-21.88,2.56,-2.32,-22,2.24,2);
+            view("chips",-19.12,2.43,2.53,-19,2.18,6);
             time(dawn+10730);
             for(int i=0;i<60;i++){
                 record(10);
                 if(world.getServer().computeOnServer(s->roll().seen(ARRANGED) && roll().after()<=level.getGameTime()))break;
             }
-            server(()->check(roll().seen(ARRANGED),"no stand-in "+roll()));
+            server(()->{
+                check(roll().seen(ARRANGED),"no stand-in "+roll());
+                var a=cast.get(INNER);var b=cast.get(WANDERER);
+                var speech=new AABB(a.position(),b.position()).inflate(.7,1,.7);
+                check(level.getEntitiesOfClass(SectMember.class,speech,e->e!=a && e!=b).isEmpty(),
+                    "a classmate standing in the conversation");
+            });
             privateWord();
             time(dawn+14600);
             view("column",-19.74,2.53,5.4,-22,2.18,4);
@@ -222,7 +228,7 @@ public final class TheChippedStoneTest extends BuildingGallery {
                 user().setGameMode(GameType.SPECTATOR);
             });
             time(dawn+24000+2090);
-            view("substitute",-18.74,2.76,-2.93,-18.41,2.174,3.49);
+            view("substitute",-18.91,2.74,4.46,-19.11,2.29,-1.79);
             waitUntil("class",1360,()->reached(WANDERER) && reached(INNER) && reached(INSTRUCTOR));
             for(int n=0;n<60;n++){
                 record(9);
@@ -231,6 +237,7 @@ public final class TheChippedStoneTest extends BuildingGallery {
             photo("taught");
             server(()->{
                 var a=cast.get(INNER);var b=cast.get(WANDERER);
+                check(a.distanceToSqr(b)>3.0*3.0,"practice sword within reach of seated observer");
                 check(roll().seen(FINISHED|WATCHED) && a.duty()==SectDuty.WATCH && b.duty()==SectDuty.DRILL,
                     "no lesson "+roll());
                 check(Life.history(a).last(Life.identity(b),LifeHistory.Event.COVERED)!=null,"no memory");
@@ -250,14 +257,44 @@ public final class TheChippedStoneTest extends BuildingGallery {
                 count();
                 check(roll().court()==court && roll().reply()==Reply.KEPT && roll().seen(FINISHED|WATCHED),"lost record");
             });
-            time(dawn+3*24000+2500);
+            client.waitTicks(77);
+            // Stand in the open court before dawn while she's still at
+            // the west stone. The world clock advances, the pupil walks.
+            view("dawn",-13.7,2.62,5.7,-17.2,2.33,-1.43);
+            server(()->{
+                user().setGameMode(GameType.SURVIVAL);
+                user().resetFallDistance();
+                user().setDeltaMovement(Vec3.ZERO);
+            });
+            client.waitTicks(7);
+            time(dawn+3*24000+1010);
             waitUntil("recovered",850,()->roll().phase()==WELL && cast.get(INNER).wrist()==0);
             server(()->{
                 check(Friendship.of(user(),cast.get(INNER)).shared(Friendship.Part.WRIST),"lost confidence");
                 System.out.println("CHALK returned "+roll());
             });
+            waitUntil("an invitation on her own feet",480,()->roll().seen(RETURNED));
+            show();client.waitTicks(17);photo("called");
+            server(()->{
+                var a=cast.get(INNER);
+                check(user().distanceToSqr(a)<11 && !FolkTalk.inConversation(user()),"remote or compulsory lesson");
+                check(!a.company().busy(),"accepted without a reply");
+            });
+            client.waitTicks(38);
             call(INNER);
-            pick(2,"fist");client.waitTicks(22);photo("returned");leave();
+            pick(2,"fist");client.waitTicks(42);photo("returned");
+            pick(1,"catch");client.waitTicks(44);leave();
+            server(()->{
+                var a=cast.get(INNER);var p=user();
+                var step=p.position().subtract(a.position()).normalize();
+                var mark=a.position().add(step.scale(1.96));
+                p.teleportTo(level,mark.x,mark.y,mark.z,Set.of(),p.getYRot(),p.getXRot(),false);
+                check(a.company().with(p),"not my class");
+            });
+            waitUntil("first attack",130,()->SectCompany.lesson(cast.get(INNER).matchCode()));
+            client.waitTicks(10);photo("catch");
+            waitUntil("a complete lesson",564,()->!cast.get(INNER).company().busy());
+            server(()->check(Friendship.of(user(),cast.get(INNER)).practices()==1,"no practice memory"));
         }
     }
 }
