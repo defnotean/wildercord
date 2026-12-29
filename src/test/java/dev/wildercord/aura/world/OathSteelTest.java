@@ -75,6 +75,11 @@ class OathSteelTest {
     @Test void aTurningHalberdCanConnectWithTheHaftOrTheHead() {
         var f=new OathForm(FALCON,OathboundHalberdierRules.TEMPEST_WHIRL);
         assertTrue(connects(f,0,0,0,-3.3,0));
+        assertTrue(connects(f,0,0,0,1.38,0));
+        assertFalse(connects(f,0,0,0,-4.91,0));
+        var jab=new OathForm(FALCON,8);
+        assertTrue(connects(jab,0,0,0,1.25,0));
+        for(int i=0;i<jab.strokes();i++)assertFalse(connects(jab,i,1.27,0,1.25,0));
         assertTrue(connects(f,0,0,0,-1.25,0));
         assertFalse(connects(f,0,0,2,-1.25,0));
         assertTrue(connects(f,0,0,0,3.5,0));

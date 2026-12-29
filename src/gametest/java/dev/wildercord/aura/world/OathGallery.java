@@ -74,9 +74,9 @@ abstract class OathGallery extends TimedGallery {
         }
         if(t==warning-4) {
             if(damage || wall) moveTarget(origin.add(x,0,z));
-            else if(event.equals("tempest_whirl"))moveTarget(origin.add(0,0,1.38));
+            else if(event.startsWith("tempest_whirl"))moveTarget(origin.add(0,0,-4.91));
             else if(event.equals("guillotine_slam"))moveTarget(origin.add(1.73,0,z));
-            else if(event.equals("storm_jab_1"))moveTarget(origin.add(0,0,1.25));
+            else if(event.startsWith("storm_jab_1"))moveTarget(origin.add(1.27,0,1.25));
             else if(event.equals("severing_arc"))moveTarget(origin.add(0,1.27,z));
             else if(event.equals("consecrated_ground"))moveTarget(origin.add(0,0,1.27));
             else moveTarget(origin.add(8.86,0,-2));
