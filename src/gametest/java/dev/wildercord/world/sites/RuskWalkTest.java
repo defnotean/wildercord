@@ -239,6 +239,10 @@ public class RuskWalkTest extends NamesAtDawnTest {
             server(()->{
                 var p=user();
                 check(hound().trust()==7 && RuskBond.of(p).rescues()==1,"kept after logout");
+                check(hound().individual().equals(RuskBond.friendOf(p.getUUID())) &&
+                    hound().story().last(p.getUUID(),dev.wildercord.folk.LifeHistory.Event.FED)!=null &&
+                    hound().story().last(p.getUUID(),dev.wildercord.folk.LifeHistory.Event.RESCUE)!=null,
+                    "Rusk's meals and rescue after logout");
                 check(RuskBond.of(p).safeAfter()>level.getGameTime(),"still tired");
                 var before=hound();
                 p.kill(level);
@@ -277,6 +281,8 @@ public class RuskWalkTest extends NamesAtDawnTest {
                 check(p.getInventory().countItem(Items.COPPER_INGOT)==1 && p.getInventory().countItem(RuskBell.BELL)==1,"one plain ingot for a new bell");
                 openRoad();
                 check(hound().trust()==7 && RuskBond.of(p).rescues()==1,"same dog");
+                check(hound().story().last(p.getUUID(),dev.wildercord.folk.LifeHistory.Event.RESCUE)!=null,
+                        "the second bell lost the first rescue");
                 System.out.println("RUSK daily trust 7, scent, home, air, relog, death, recovery, replacement");
             });
         }

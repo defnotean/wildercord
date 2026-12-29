@@ -133,6 +133,11 @@ def inventory(log, out, compare=None):
                "carrier_missing": sorted(k for k in seen - set(bridge) if k.startswith("wildercord:")),
                "observations": {k: v for k, v in tables.items() if k.startswith("STREET-")},
                "source_matches": sites(out), "sound": sounds(out)}
+    if __package__:
+        from .living_families import pages
+    else:
+        from living_families import pages
+    pages(out, out, ROOT)
     if compare:
         with compare.open(encoding="utf8") as f:
             old = {r["id"] for r in csv.DictReader(f, delimiter="\t")}

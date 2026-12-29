@@ -1,6 +1,9 @@
 package dev.wildercord.pet;
 
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import dev.wildercord.folk.Temperament.Trait;
 import java.util.Comparator;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -37,7 +40,7 @@ import static java.lang.Math.*;
 /** The dock dog leads in short stretches and turns to check you have
  * followed. Care, the last rescue and the current owner live on the player.
  * Rusk himself is deliberately ephemeral. */
-public final class RuskHound extends PathfinderMob {
+public final class RuskHound extends PathfinderMob implements Life.Journal {
     private static final EntityDataAccessor<Integer> ACT=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BEADS=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> WHEN=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.LONG);
@@ -124,8 +127,17 @@ public final class RuskHound extends PathfinderMob {
         entityData.set(WHEN,level().getGameTime());
     }
 
+    private @Nullable UUID self;
+    private long nextGreeting;
+    @Override public UUID individual(){return self==null?getUUID():self;}
+    @Override public LifeHistory story(){return keeper==null?LifeHistory.EMPTY:RuskBond.stories(keeper);}
+    @Override public void story(LifeHistory next){
+        if(keeper!=null && belongsTo(keeper))RuskBond.remember(keeper,next);
+    }
     void befriend(ServerPlayer player){
         keeper=player;
+        self=RuskBond.friendOf(player.getUUID());
+        nextGreeting=level().getGameTime()+99;
         entityData.set(BEADS,RuskBond.of(player).trust());
         perform(ALERT,13);
     }
@@ -210,7 +222,10 @@ public final class RuskHound extends PathfinderMob {
             RuskBell.tell(p,"He puts his chin on your knee. One fish was enough for today.");
             return;
         }
+        String dish=meal.is(Items.SALMON) || meal.is(Items.COOKED_SALMON)?"salmon":"cod";
         if(!p.isCreative())meal.shrink(1);
+        Life.remember(this,p,LifeHistory.Event.FED,dish);
+        Life.remember(p,this,LifeHistory.Event.SHARED,"rusk_"+dish);
         after.keep(p);
         entityData.set(BEADS,after.trust());
         perform(MEAL,47);
@@ -278,6 +293,8 @@ public final class RuskHound extends PathfinderMob {
         var after=before.save(level.getGameTime(),p.getAirSupply(),true,distanceToSqr(p));
         if(before==after)return;
         after.keep(p);
+        Life.remember(this,p,LifeHistory.Event.RESCUE,"found_air");
+        Life.remember(p,this,LifeHistory.Event.RESCUE,"blue_ribbon");
         p.setAirSupply(p.getMaxAirSupply());
         p.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING,20*after.seconds(),0,false,true,true));
         var a=getEyePosition();
@@ -321,8 +338,47 @@ public final class RuskHound extends PathfinderMob {
         }else{
             still=min(100,still+1);
             if(range<3 || still>22)getNavigation().stop();
+            if(still>35 && trail==null && rest==0 && range<5.8 && !isInWater() && onGround()
+                    && level.getGameTime()>=nextGreeting && hasLineOfSight(p)){
+                nextGreeting=level.getGameTime()+436+Life.trait(this,Trait.PATIENCE)*6;
+                if(checkIn(p,level.getGameTime()))return;
+            }
             signal(still>53?WAIT:WALK);
         }
+    }
+
+    // Give a hint through movement before the one-line thought. Never
+    // interrupt a scent, a delivery, swimming or an actual call for air.
+    private boolean checkIn(ServerPlayer p,long now){
+        var entry=story().last(p.getUUID(),LifeHistory.Event.RESCUE);
+        boolean saved=entry!=null && now>=entry.when() && now-entry.when()<4800;
+        String note;
+        int posture;
+        if(p.isSleeping()){
+            signal(WAIT);return true;
+        }else if(p.getHealth()<p.getMaxHealth()*.45F){
+            note="His nose finds the cut before you do.";
+            posture=FOLLOW_NOSE;
+        }else if(saved && (p.isInWater() || p.fishing!=null || p.isHolding(Items.FISHING_ROD))){
+            note="He noses your sleeve away from the water. It's the same cuff he pulled on last time.";
+            posture=ALERT;
+        }else if(p.fishing!=null && Life.trait(this,Trait.CURIOSITY)+4*trust()>55){
+            note="One ear follows the float. The other is waiting for the fish.";
+            posture=FOLLOW_NOSE;
+        }else if(trust()>=RuskBond.FRIEND && Life.trait(this,Trait.PLAYFULNESS)+6*trust()>65){
+            note="A paw settles on your boot. He's found the loose lace again.";
+            posture=PAW;
+        }else return false;
+        perform(posture,27);
+        if(now-lastTouch>230 && !p.isSleeping() && p.getLastHurtByMob()==null){
+            var previous=story().last(p.getUUID(),LifeHistory.Event.MET);
+            String what=saved?"river_cuff":posture==PAW?"loose_lace":"nose";
+            if(previous==null || previous.when()+4800<now){
+                Life.remember(this,p,LifeHistory.Event.MET,what);
+                dev.wildercord.folk.Aside.to(p,this,"Rusk",note,false);
+            }
+        }
+        return true;
     }
 
     private boolean lead(ServerLevel level,ServerPlayer p,double range){
@@ -342,6 +398,11 @@ public final class RuskHound extends PathfinderMob {
                 case HOME->"A few hairs on your pillow. Home.";
                 case GRAVE->"Rusk touches the ground where he lost your trail.";
             };
+            Life.remember(this,p,LifeHistory.Event.TRIP,switch(trail){
+                case FRIEND->"rusk_friend";
+                case HOME->"rusk_home";
+                case GRAVE->"rusk_last_trail";
+            });
             clear(p);
             playSound(SoundEvents.WOLF_AMBIENT_BABY.value(),.471F,1.217F);
             RuskBell.tell(p,message);
@@ -389,6 +450,8 @@ public final class RuskHound extends PathfinderMob {
                 signal(WALK);
                 return false;
             }
+            Life.remember(this,pupil.getUUID(),LifeHistory.Event.HELP,"carried_bread",p,1);
+            Life.remember(pupil,individual(),LifeHistory.Event.FED,"rusk_bread",p,1);
             p.level().sendParticles(ParticleTypes.HEART,pupil.getX(),pupil.getEyeY()+.22,pupil.getZ(),4,.19,.12,.22,.03);
             playSound(SoundEvents.WOLF_AMBIENT_BABY.value(),.36F,1.32F);
             perform(PAW,32);

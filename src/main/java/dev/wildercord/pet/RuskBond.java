@@ -1,8 +1,10 @@
 package dev.wildercord.pet;
 
 import com.mojang.serialization.Codec;
+import java.util.UUID;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wildercord.Wildercord;
+import dev.wildercord.folk.LifeHistory;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -12,6 +14,9 @@ import net.minecraft.world.entity.player.Player;
 /** The bell is a call, not storage for the animal. A player's second
  * bell sees the same dog, the same dinners and the same rescue clock. */
 public record RuskBond(boolean walking,int trust,long supper,long safeAfter,int rescues){
+    public static UUID friendOf(UUID owner){
+        return UUID.nameUUIDFromBytes(("wildercord.rusk/"+owner).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
     public static final int FRIEND=3,FAMILY=7;
     public static final RuskBond PIER=new RuskBond(false,0,-1,0,0);
     static final Codec<RuskBond> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -23,6 +28,8 @@ public record RuskBond(boolean walking,int trust,long supper,long safeAfter,int 
     ).apply(i,RuskBond::new));
 
     private static final class Data {
+        static final AttachmentType<LifeHistory> MEMORIES=AttachmentRegistry.create(Wildercord.id("rusk_memories"),
+            b->b.persistent(LifeHistory.CODEC).copyOnDeath());
         static final AttachmentType<RuskBond> BOOK=AttachmentRegistry.create(Wildercord.id("rusk_companion"),
             b->b.persistent(CODEC).copyOnDeath());
         static final AttachmentType<Boolean> OUT=AttachmentRegistry.create(Wildercord.id("rusk_travelling"),
@@ -35,6 +42,8 @@ public record RuskBond(boolean walking,int trust,long supper,long safeAfter,int 
     }
     static void init(){Data.init();}
     public static RuskBond of(Player p){return p.getAttachedOrElse(Data.BOOK,PIER);}
+    public static LifeHistory stories(Player p){return p.getAttachedOrElse(Data.MEMORIES,LifeHistory.EMPTY);}
+    static void remember(Player p,LifeHistory next){p.setAttached(Data.MEMORIES,next);}
     public static boolean onRoad(Player p){return p.getAttachedOrElse(Data.OUT,false);}
     void keep(Player p){
         p.setAttached(Data.BOOK,this);

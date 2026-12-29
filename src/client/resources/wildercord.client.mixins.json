@@ -21,6 +21,7 @@
 		"AvatarRendererStyleMixin",
 		"AvatarRendererGearMixin",
 		"BossHealthOverlayAccessor",
+		"ChatLinesAccessor",
 		"SubtitleOverlayMixin",
 		"ServerStatusPingerMixin",
 		"QuadParticleRenderStateMixin",

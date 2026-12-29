@@ -197,7 +197,7 @@ public final class StreetVoices {
         if(width<76)return;
         var lines=font.split(text,width-13);
         int height=lines.size()*10+8;
-        int x=(g.guiWidth()-width)/2,y=g.guiHeight()-height-66;
+        int x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-height-InPassing.margin(mc));
         g.fill(x,y,x+width,y+height,0xCB100E17);
         g.fill(x,y,x+2,y+height,near.muffled?0xFF998989:0xFF78D6B7);
         for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),x+7,y+4+i*10,0xFFFFFFFF,false);

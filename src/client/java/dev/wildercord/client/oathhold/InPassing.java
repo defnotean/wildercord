@@ -43,6 +43,18 @@ final class InPassing {
         return Component.literal(a.name()+"  ").withColor(0xFBD291)
                 .append(Component.literal(a.words()).withColor(0xFFF8E4));
     }
+    static int margin(Minecraft mc){
+        var hud=mc.gui.hud;
+        var chat=hud.getChat();
+        if(!(chat instanceof dev.wildercord.client.mixin.ChatLinesAccessor access))return 52;
+        var lines=access.wildercord$rows();
+        int rows=0,end=min(lines.size(),chat.getLinesPerPage());
+        while(rows<end && hud.getGuiTicks()-lines.get(rows).addedTime()<200)rows++;
+        return room(rows,mc.options.chatScale().get(),mc.options.chatLineSpacing().get());
+    }
+    static int room(int rows,double scale,double spacing){
+        return max(52,46+(int)ceil(rows*ceil(9*(1+spacing))*scale));
+    }
     static boolean paint(Minecraft mc,GuiGraphicsExtractor g,boolean voice){
         if(latest==null || voice && !latest.direct())return false;
         var font=mc.font;
@@ -64,7 +76,7 @@ final class InPassing {
             int first=min(page*rows,reply.size()-1);
             lines.addAll(reply.subList(first,min(reply.size(),first+rows)));
         }
-        int h=lines.size()*10+8,x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-h-52);
+        int h=lines.size()*10+8,x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-h-margin(mc));
         g.fill(x,y,x+width,y+h,0xD619151D);
         for(int i=0;i<lines.size();i++){
             int top=y+i*10+4;

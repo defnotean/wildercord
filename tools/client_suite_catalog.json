@@ -1691,6 +1691,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.BesideTheWatchTest"]
   },
+  "meadow-days": {
+    "description": "Track a stick to its keeper, stay when told, settle on a shelf, graze and remember a single conversion after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.PastureTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
