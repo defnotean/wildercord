@@ -62,8 +62,8 @@ final class BehindTheCurtain {
             // Valo has to walk round the sill. He does not acquire
             // knowledge until his own entrance check below.
             if(f.id()==WEST){
-                if(!walk(a,post.offset(-2,0,3),.491,.347))return true;
-                face(a,Vec3.atCenterOf(post).add(0,.87,1.244));
+                if(!walk(a,post.offset(-1,0,2),.514,.218))return true;
+                face(a,Vec3.atCenterOf(post).add(0,.87,1.618));
                 return true;
             }
             if(f.id()==EAST){
@@ -116,7 +116,29 @@ final class BehindTheCurtain {
         }
         if(!a.level().hasChunkAt(to))return false;
         var nav=a.getNavigation();
-        if(a.tickCount%22==0 || nav.isDone() && a.tickCount%6==0)nav.moveTo(v.x,v.y,v.z,speed);
+        // The coordinate overload is allowed to finish a full block
+        // short. A counter needs the actual standing tile. Settle the
+        // last fraction on dry, unobstructed ground without snapping.
+        Vec3 delta=v.subtract(a.position());
+        double r=delta.horizontalDistance();
+        if(abs(delta.y)<.09 && r<1.82 && r>.002){
+            double scale=min(1.,speed*.207/r);
+            var foot=delta.scale(scale);
+            if(StreetStep.paved(a.level(),a.getX()+foot.x*1.83,v.y,a.getZ()+foot.z*1.83) &&
+                a.level().noCollision(a,a.getBoundingBox().move(foot))){
+                nav.stop();
+                a.setXxa(0);a.setZza(0);
+                float turn=(float)toDegrees(atan2(-delta.x,delta.z));
+                float yaw=Mth.rotLerp(.29F,a.getYRot(),turn);
+                a.setYRot(yaw);a.setYBodyRot(yaw);a.setYHeadRot(yaw);
+                a.move(net.minecraft.world.entity.MoverType.SELF,foot);
+                return false;
+            }
+        }
+        if(a.tickCount%22==0 || nav.isDone() && a.tickCount%6==0){
+            var path=nav.createPath(to,0);
+            if(path!=null)nav.moveTo(path,speed);
+        }
         return false;
     }
     static void face(OathholdCitizen a,Vec3 v){

@@ -19,7 +19,9 @@ import static dev.wildercord.client.oathhold.ShopFrame.*;
 final class SmallGoods {
     private SmallGoods(){}
     static void show(FairPaint d,OpenHouses h,double t,int k){
-        d.push(-3,2.111,.102).scale(1.038,.756,.864);
+        // Keep the centre of each sill below the line from the
+        // customer's eyes to the maker's mouth and working hands.
+        d.push(-3,2.111,.068).scale(1.011,.512,.789);
         int job=h.job();
         if(h.colour()==1)d.scale(-1,1,1);
         switch(job){
@@ -80,14 +82,14 @@ final class SmallGoods {
     private static void dress(FairPaint d,double t,int k){
         int[] palette={0x6d1e76,0xe63965,0x384080,0x941378};
         for(int i=0;i<4;i++){
-            d.push(-.867,.064+.124*i,.089).yaw(.076+.084*sin(i*2.47));
+            d.push(-.992,.064+.124*i,.089).scale(.741,1,1).yaw(.076+.084*sin(i*2.47));
             d.box(0,0,0,.936,.124,.519,palette[i]);
             d.box(-.097,.009,.249,.706,.046,.042,brighten(palette[i],88));
             d.box(.141,0,.269,.046,.127,.031,SUN);
             d.box(.238,0,.269,.019,.127,.032,CANDLE);
             d.pop();
         }
-        d.push(-.621,.493,.347);
+        d.push(-.773,.493,.347);
         int brocade=0xa01963;
         bend(d,brocade,.095,0,0,-.181,0,-.119,.116,0,-.413,.263,0,-.459,.492);
         for(int i=-1;i<=1;i++){
@@ -101,7 +103,7 @@ final class SmallGoods {
             d.pop();
         }
         d.pop();
-        d.push(.882,0,.058).yaw(.311*sin(.038*t));
+        d.push(1.065,0,.058).yaw(.311*sin(.038*t));
         turn(d,8,OXIDE,0,.224,.035,.224,.102,.044,.797,.042);
         turn(d,8,0xedb46b,.18,.182,.301,.132,.454,.166,.566,.231,.634,.206,.694,.074,.733,.069);
         turn(d,8,0xcd3456,.185,.211,.297,.151,.474,.19,.531,.236);

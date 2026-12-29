@@ -76,7 +76,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
     @Override protected void record(){
         street("cast",-176,128,-113,175,true);
         time(7024);
-        view("window",-141.131,2.624,159.901,-139,2.384,157.043);
+        view("window",-136.761,2.624,159.225,-139.126,2.388,157.145);
         loaded(-139,1,157);
         server(()->{
             names();
@@ -92,6 +92,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
         time(8341);
         world.getServer().waitFor(s->turn(level)>=0,714);
         client.waitTicks(2);
+        reveal();
         boolean film="wave".equals(System.getenv("ALSOFT_DRIVERS"));
         long start=world.getServer().computeOnServer(s->level.getGameTime());
         int last=-2;
@@ -127,7 +128,12 @@ public class AStitchedSleeveTest extends FourTradesTest {
         leave();
         time(25691);
         view("next",-139.912,2.64,159.62,-139.12,2.41,156.136);
-        world.getServer().waitFor(s->state(level).cover()==1,528);
+        for(int i=0;i<18;i++){
+            if(world.getServer().computeOnServer(s->state(level).cover())==1)break;
+            server(()->System.out.println("SLEEVE relief hua="+cast(level,11).position()+" esme="+cast(level,12).position()));
+            client.waitTicks(27);
+        }
+        world.getServer().waitFor(s->state(level).cover()==1,88);
         picture("holding_the_till");
         server(()->{
             var a=cast(level,11);
