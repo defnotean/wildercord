@@ -93,7 +93,7 @@ public final class AbbeySeatTest extends CrewWalkTest {
         });
         time(side>0?9190:11165);
         view("aisle",cx+.53,2.63,-637,cx+.5,2,-642);
-        loaded(cx,1,-642);
+        loaded(cx,0,-642);
         server(this::make);
         client.waitTicks(21);
         server(()->{

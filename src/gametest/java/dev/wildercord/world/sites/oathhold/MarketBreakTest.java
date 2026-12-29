@@ -84,7 +84,7 @@ public final class MarketBreakTest extends CrewWalkTest {
         });
         time(3140);
         view("before",-45.7,2.63,617.6,-41,1.91,615);
-        loaded(-41,1,615);
+        loaded(-41,0,615);
         server(()->{
             OathholdLaw.registerCityNow(level,0,169,0);
             guest=user().getUUID();
