@@ -80,7 +80,9 @@ public final class ChargeCircles {
 	 */
 	private static void sing(ClientLevel level, Player player, WildercordAttachments.Charge charge) {
 		int n = charge.runes().size();
-		if (n == 0) {
+		// Physical preparation now starts from the authoritative held state.
+		// Do not replay each ingredient from a second clock on the client.
+		if (n == 0 || dev.wildercord.cast.feel.RuneSound.held(charge.runes()) != null) {
 			return;
 		}
 		double progress = Charging.progress(player, charge, level.getGameTime());

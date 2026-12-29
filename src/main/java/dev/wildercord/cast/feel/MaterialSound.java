@@ -20,8 +20,28 @@ public final class MaterialSound {
     private static final Map<ServerLevel,Room> ROOMS = new WeakHashMap<>();
     private static final int CELLS = 512;
     private record Cell(int x,int y,int z) {}
-    private static final class Room {
+    record Mark(Vec3 from, long end) {}
+    static final class Room {
         final Map<Cell,Budget> parts = new HashMap<>();
+        final Map<String, java.util.ArrayDeque<Mark>> positions = new HashMap<>();
+        private long last;
+
+        /** Two projectiles in a fan can be either side of a chunk boundary.
+         * De-duplicate by measured distance, while preserving distant fights. */
+        boolean admit(long tick, Vec3 at, String id, Lane lane) {
+            if (tick < last) positions.clear();
+            last = tick;
+            var points = positions.computeIfAbsent(id, key -> new java.util.ArrayDeque<>());
+            points.removeIf(m -> m.end <= tick);
+            for (var m : points)
+                if (Math.abs(m.from.y - at.y) < 4 && m.from.distanceToSqr(at) < 81) return false;
+            var b = at(tick, at);
+            if (b == null || !b.take(tick, id, lane)) return false;
+            if (points.size() == 16) points.removeFirst();
+            points.addLast(new Mark(at, tick + (lane == Lane.FLIGHT ? 14 : 4)));
+            return true;
+        }
+
         long cleared;
         Budget at(long tick, Vec3 p) {
             if (tick < cleared || tick - cleared >= 80 || parts.size() >= CELLS) {
@@ -67,8 +87,7 @@ public final class MaterialSound {
     private static boolean allowed(ServerLevel level, Vec3 at, String name, Lane lane) {
         if (Fx.muted()) return false;
         long t = level.getGameTime();
-        var budget = ROOMS.computeIfAbsent(level, k -> new Room()).at(t, at);
-        return budget != null && budget.take(t, name, lane);
+        return ROOMS.computeIfAbsent(level, k -> new Room()).admit(t, at, name, lane);
     }
 
     static boolean body(ServerLevel level, Vec3 at, String name) {
@@ -92,15 +111,22 @@ public final class MaterialSound {
     public static boolean hold(ServerLevel level, Vec3 at, List<String> ids, boolean broken) {
         RuneSound voice = RuneSound.held(ids);
         if (voice == null) return false;
-        play(level, at, voice, broken ? BROKEN : READY, broken ? Lane.IMPACT : Lane.DETAIL, broken ? .46F : .285F, 1);
+        play(level, at, voice, broken ? BROKEN : READY, broken ? Lane.IMPACT : Lane.DETAIL, broken ? .46F : .435F, 1);
         return true;
     }
 
     static boolean shape(ServerLevel level, Vec3 at, Feel feel, float volume, float pitch) {
         RuneSound sound = RuneSound.of(feel.shapeId());
         if (sound == null) return false;
-        play(level, at, sound, RELEASE, Lane.DETAIL, .49F*volume*feel.band().volume, .65F + .35F*pitch);
+        var effect = RuneSound.of(feel.effectId());
+        if (effect == null || !sound.at(RELEASE).equals(effect.at(RELEASE)))
+            play(level, at, sound, RELEASE, Lane.DETAIL, .29F*volume*feel.band().volume, .65F + .35F*pitch);
         return true;
+    }
+
+    static void fresh(ServerLevel level, Vec3 at, String take) {
+        String name = "matter_" + take;
+        if (allowed(level, at, name, Lane.DETAIL)) Feels.sound(level, at, name, .163F, 1.057F);
     }
 
     static void modifier(ServerLevel level, Vec3 at, Map<String,Integer> counts) {
@@ -126,7 +152,7 @@ public final class MaterialSound {
             Vec3 at = origin.pos();
             float weight = feel.band().volume;
             float pitch = (float)(1.075 - .085*feel.scale());
-            play(cast.level, at, lead, RELEASE, Lane.RELEASE, .51F*weight, pitch);
+            play(cast.level, at, lead, RELEASE, Lane.RELEASE, .62F*weight, pitch);
             // Complex spells have one second timbre, chosen by mana share.
             if (!feel.accent().isEmpty()) {
                 String colour = group.effects.getFirst().effect.element().equals(feel.element()) ? feel.accent() : feel.element();
@@ -142,7 +168,7 @@ public final class MaterialSound {
 
     static void flight(ServerLevel level, Vec3 at, Feel feel, int tick) {
         if (tick < 3 || (tick-3) % 22 != 0) return;
-        play(level, at, RuneSound.of(feel.effectId()), PASS, Lane.FLIGHT, .15F*feel.band().volume, 1.07F);
+        play(level, at, RuneSound.of(feel.effectId()), PASS, Lane.FLIGHT, .214F*feel.band().volume, 1.07F);
     }
 
     /** Only physical collision is known. Never signal a heal, kill, status

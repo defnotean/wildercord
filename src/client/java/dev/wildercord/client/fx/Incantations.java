@@ -121,7 +121,8 @@ public final class Incantations {
 		RuneDef rune = Runes.get(id).orElse(null);
 		int color = rune == null ? 0xE8C46A : RuneColors.of(rune);
 		u.words.add(new Word(Incantation.syllable(id), color, now));
-		// A breath of a whisper on the rune's own degree of the scale, under its note.
+		if (dev.wildercord.cast.feel.RuneSound.held(u.runes) != null) return;
+		// Older and external formations have a soft syllable beneath the note.
 		net.minecraft.sounds.SoundEvent whisper = dev.wildercord.content.WildercordSounds.kit("incant_whisper");
 		if (whisper != null) {
 			int degree = Math.floorMod(id.hashCode(), 5);

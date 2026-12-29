@@ -52,7 +52,10 @@ public final class ChargeHum extends AbstractTickableSoundInstance {
 		PLAYING.values().removeIf(hum -> hum.isStopped() || !hum.charging() || hum.caster.level() != level);
 		for (Player player : level.players()) {
 			WildercordAttachments.Charge charge = player.getAttached(WildercordAttachments.CHARGE);
-			if (charge == null || PLAYING.containsKey(player.getId())) {
+			// A real material leads until full charge. The overchannel strain
+			// still warns both the caster and everyone in earshot.
+			if (charge == null || PLAYING.containsKey(player.getId()) ||
+					(charge.stage() == 0 && dev.wildercord.cast.feel.RuneSound.held(charge.runes()) != null)) {
 				continue;
 			}
 			ChargeHum hum = new ChargeHum(player, charge.start(), keyOf(ChargeCircles.element(charge)));

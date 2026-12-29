@@ -110,7 +110,11 @@ public final class UnderTheBellTest extends BuildingGallery {
         if (film.enabled()) {
             for (var s:expected.split(" ")) check(list.contains("matter_"+s),example+" missing "+s+" "+list);
             if (cancel) check(!list.contains("matter_flare"),"fire escaped cancellation");
-            check(!list.contains("tap_release")&&!list.contains("note_mod"),"duplicate taps");
+            for (String stray:List.of("tap_release","release","note_shape","note_mod","note_effect",
+                    "charge_loop","incant_whisper","tell_tick","circle_open"))
+                check(!list.contains(stray),"duplicate "+stray+" in "+example);
+            if (pattern.contains("split"))
+                check(java.util.Collections.frequency(list,"matter_ash")<=1,"stacked ashes");
         }
     }
 

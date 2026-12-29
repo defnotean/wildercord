@@ -34,7 +34,7 @@ public record RuneSound(RuneFamily family, float pitch, List<String> takes) {
     public static int count() { return TABLE.size(); }
 
     /** Only the initial group. A gated payload never makes a sound during preparation. */
-    static RuneSound held(List<String> ids) {
+    public static RuneSound held(List<String> ids) {
         boolean shape = false;
         for (String id : ids) {
             RuneSound voice = of(id);

@@ -84,7 +84,18 @@ public final class MarkHalos {
 		TRACKED.put(target.getUUID(), target);
 		if (fresh) {
 			show(level, target, mark);
-			Feels.sound(level, target.getBoundingBox().getCenter(), "tell_tick", 0.25F, Feels.step(mark.ordinal() % 5 + 3));
+			MaterialSound.fresh(level, target.getBoundingBox().getCenter(), switch (mark) {
+				case FROZEN -> "crunch";
+				case RESONANT -> "chime";
+				case EXPOSED -> "glint";
+				case WINDSWEPT, AIRBORNE -> "drift";
+				case PULLED -> "inhale";
+				case SOAKED, WET -> "spray";
+				case BLEEDING -> "heart";
+				case SHADOWED -> "breath";
+				case IONISED -> "arc";
+				case CRACKED -> "scree";
+			});
 		}
 	}
 

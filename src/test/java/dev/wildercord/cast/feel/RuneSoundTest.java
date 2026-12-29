@@ -54,6 +54,17 @@ class RuneSoundTest {
         assertEquals("matter_notch", RuneSound.accent(m).at(READY));
     }
 
+    @Test void aSplitBetweenTwoVolumesDoesNotRepeatTheSameTake() {
+        var room = new MaterialSound.Room();
+        var p = new net.minecraft.world.phys.Vec3(-.1, 5, -.4);
+        assertTrue(room.admit(1, p, "ash", FLIGHT));
+        assertFalse(room.admit(2, p.add(.5,1,1), "ash", FLIGHT));
+        assertTrue(room.admit(2, p.add(12,0,0), "ash", FLIGHT));
+        assertTrue(room.admit(2, p.add(0,6,0), "ash", FLIGHT));
+        assertTrue(room.admit(30, p, "ash", FLIGHT));
+        assertTrue(room.admit(1, p, "ash", FLIGHT));
+    }
+
     @Test void thirtyCreaturesDoNotDrownOutTheActualImpact() {
         var room = new MaterialSound.Budget();
         assertTrue(room.take(0,"sweep",DETAIL));
