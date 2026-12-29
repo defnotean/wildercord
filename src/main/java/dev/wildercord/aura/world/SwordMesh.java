@@ -17,9 +17,9 @@ import org.joml.Matrix4f;
 public final class SwordMesh {
     /** 512px atlas, sixteen 32px swatches including the five training metals and woods. */
     public static final int MATERIALS=16;
-    public static final Map<String,SwordMesh> SCHOOL=read("master_blades");
+    public static final Map<String,SwordMesh> SCHOOL=read("master_blades",true);
     private static final class Exercise {
-        private static final Map<String,SwordMesh> ARMS=read("disciple_blades");
+        private static final Map<String,SwordMesh> ARMS=read("disciple_blades",false);
     }
 
     public static SwordMesh practice(int school,int grade){
@@ -27,7 +27,7 @@ public final class SwordMesh {
     }
 
     private static final class Road {
-        private static final Map<String,SwordMesh> ARMS=read("road_arms");
+        private static final Map<String,SwordMesh> ARMS=read("road_arms",false);
     }
     static SwordMesh road(String id){return Road.ARMS.get(id);}
 
@@ -53,19 +53,19 @@ public final class SwordMesh {
         throw new IllegalStateException("Incomplete blade");
     }
 
-    private static Map<String,SwordMesh> read(String file) {
+    private static Map<String,SwordMesh> read(String file,boolean edgeOnly) {
         var models=new HashMap<String,SwordMesh>();
         try(var in=SwordMesh.class.getResourceAsStream("/assets/wildercord/rigs/"+file+".json")) {
             if(in==null) throw new IllegalStateException("Missing forged school weapons");
             var entries=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject();
-            for(var entry:entries.entrySet()) models.put(entry.getKey(),new SwordMesh(entry.getValue().getAsJsonObject()));
+            for(var entry:entries.entrySet()) models.put(entry.getKey(),new SwordMesh(entry.getValue().getAsJsonObject(),edgeOnly));
         } catch(IOException problem) {
             throw new IllegalStateException("Unable to read forged school weapons",problem);
         }
         return Map.copyOf(models);
     }
 
-    private SwordMesh(JsonObject obj) {
+    private SwordMesh(JsonObject obj,boolean edgeOnly) {
         row=obj.get("row").getAsInt();
         var path=obj.getAsJsonArray("spine");
         spine=new float[path==null?0:2*path.size()];
@@ -85,18 +85,21 @@ public final class SwordMesh {
         reach=end;
         var quads=obj.getAsJsonArray("faces");
         faces=new int[quads.size()*5];
-        weapon=new int[quads.size()*4];
-
         int first=obj.get("steel").getAsInt(),after=obj.get("stop").getAsInt();
+        if(first<0 || first>=after || after>quads.size() || reach<=0)
+            throw new IllegalArgumentException("Invalid cutting edge on row "+row);
+        // A master's ordinary cut is edge-first. Fittings and hanging
+        // cloth still take part in ground clearance but cannot cut.
+        // Road techniques and practice include haft and guard strikes.
+        if(!edgeOnly){first=0;after=quads.size();}
+        weapon=new int[(after-first)*4];
         for(int f=0;f<quads.size();f++) {
             var quad=quads.get(f).getAsJsonArray();
             for(int i=0;i<5;i++) faces[5*f+i]=quad.get(i).getAsInt();
             if(material(f)<0 || material(f)>=MATERIALS)throw new IllegalArgumentException("Unknown blade metal");
-            // A physical interception can also meet the guard, shaft or pommel.
-            for(int i=0;i<4;i++)weapon[4*f+i]=faces[5*f+i+1]*3;
+            if(f>=first && f<after)
+                for(int i=0;i<4;i++)weapon[4*(f-first)+i]=faces[5*f+i+1]*3;
         }
-        if(first<0 || first>=after || after>quads.size() || reach<=0)
-            throw new IllegalArgumentException("Invalid cutting edge on row "+row);
     }
 
     public int row() { return row; }

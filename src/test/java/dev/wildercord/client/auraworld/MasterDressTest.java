@@ -40,6 +40,26 @@ class MasterDressTest {
         }
     }
 
+    @Test void atEaseBothFeetAreOnThePavementAndTheMaskFacesTheGuest(){
+        var rig=MasterRig.get();
+        var attitudes=new HashSet<MasterCourtesy.Rest>();
+        for(int i=0;i<MastersRules.SCHOOLS;i++){
+            var id=MastersRules.schoolId(i);
+            assertTrue(attitudes.add(MasterCourtesy.ease(id)));
+            for(float t=0;t<3.2;t+=.1f) {
+                var pose=rig.sample(rig.clip("idle"),t,rig.newPose());
+                MasterCourtesy.rest(rig,pose,id);
+                var at=rig.matrices(pose);
+                for(String foot:new String[]{"foot_r","foot_l"}){
+                    var sole=at[rig.index(foot)].transformPosition(0,-2,0,new Vector3f());
+                    assertEquals(0,sole.y,.01,id);
+                }
+                var face=at[rig.head].transformDirection(0,0,-1,new Vector3f());
+                assertTrue(face.z<-.97f,id);
+            }
+        }
+    }
+
     @Test void theCeremonyKeepsTheSameHandAtTheGuard(){
         var rig=MasterRig.get();
         var distinct=new HashSet<MasterCourtesy.Salute>();

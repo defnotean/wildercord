@@ -243,8 +243,8 @@ def middle(p):
     if k in ('rime','dawn'):
         for s in S:
             for z in (-1.74,1.54):
-                leaves(b,s,'white','snow' if k=='rime' else 'ivory',5.31,z,1.36,6)
-                b.box('white',s*4.16,5.01,z,4.89,2.16,3.09,rz=-s*22)
+                leaves(b,s,'white','snow' if k=='rime' else 'ivory',4.48,z,1.31,6)
+                b.box('white',s*4.22,4.38,z,4.34,1.97,2.86,rz=-s*22)
         if k=='dawn':
             for ang in range(0,180,30):
                 b.box(m,0,2.71,-3.65,.49,6.69,.53,rz=ang)
@@ -308,22 +308,22 @@ def middle(p):
 # Length, spread, material on each side. The front flaps are bound to
 # the advancing thigh and the back folds to the two independent coat tails.
 FOLDS={
-    'ember':(6.12,3.71,'garnet','wine'),
-    'gale':(5.11,2.71,'teal','mint'),
-    'stone':(6.41,4.33,'basalt','basalt'),
-    'rime':(9.18,4.71,'frost','cerulean'),
-    'thunder':(2.56,3.95,'iris','tawny'),
-    'verdant':(6.27,3.06,'fir','leaf'),
-    'hollow':(10.24,3.16,'plum','sable'),
-    'starlit':(8.63,3.86,'midnight','iris'),
-    'hourglass':(7.41,3.69,'tawny','cobalt'),
-    'crimson':(8.26,3.74,'garnet','wine'),
-    'tide':(9.1,4.04,'cobalt','lagoon'),
-    'iron':(5.09,3.65,'steel','char'),
-    'dune':(7.49,3.31,'walnut','tawny'),
-    'echo':(4.58,3.31,'orchid','amethyst'),
-    'dawn':(9.74,4.17,'ivory','lava'),
-    'venom':(6.12,3.23,'iris','plum')
+    'ember':(7.66,3.41,'garnet','wine'),
+    'gale':(6.87,2.14,'teal','mint'),
+    'stone':(7.48,4.05,'basalt','basalt'),
+    'rime':(11.23,3.01,'snow','frost'),
+    'thunder':(3.14,2.76,'iris','tawny'),
+    'verdant':(7.83,2.67,'fir','leaf'),
+    'hollow':(11.27,2.36,'plum','sable'),
+    'starlit':(9.14,2.76,'midnight','iris'),
+    'hourglass':(8.56,3.03,'tawny','cobalt'),
+    'crimson':(8.94,2.78,'garnet','wine'),
+    'tide':(10.27,3.12,'cobalt','lagoon'),
+    'iron':(5.71,2.91,'steel','char'),
+    'dune':(8.35,2.53,'walnut','tawny'),
+    'echo':(6.62,2.05,'orchid','amethyst'),
+    'dawn':(11.26,3.62,'ivory','lava'),
+    'venom':(5.12,2.07,'iris','plum')
 }
 
 
@@ -338,15 +338,15 @@ def skirts(p):
         for j in range(3):
             at=span*(.45+.29*j)
             y=1.82-(j+.59)*dy/3
-            edge=m if k not in ('echo','hollow','rime') else a
+            edge=m if k not in ('echo','hollow','rime','venom') else a
             roll=s*(20-j*4)
             if k=='crimson' and s>0 and j>0:continue
-            l.box(cloth,s*at,y,.11,4.52,dy*.45,5.91+.49*j,rz=roll)
+            l.box(cloth,s*at,y,.11,4.17,dy*.45,5.81+.47*j,rz=roll)
             l.box(edge,s*(at+.12),y-dy*.193,-2.87-j*.26,4.57,.39,.46,rz=roll)
             if k=='stone':
                 l.box('char',s*(at+.77),y+.44,-2.66-j*.23,1.94,dy*.44,1.12,rz=roll)
                 l.box('tawny',s*(at+.87),y-.26,-3.27-j*.21,1.94,.29,.37,rz=roll)
-            if k in ('echo','crimson','tide','rime','venom'):
+            if k in ('echo','crimson','tide','rime','venom') and (k in ('venom','echo') or j==2):
                 l.box(cloth,s*(at-.74),y+.13,-3.01-j*.29,4.05,dy*.39,.55,
                       rz=roll,north='sigil')
             if k in ('dawn','tide','rime','hollow'):
@@ -364,10 +364,15 @@ def skirts(p):
             split= k in ('stone','hourglass','rime','tide','dawn')
             if split or s<0:
                 width=3.74 if split else 5.15
-                collar='ivory' if k=='hourglass' else 'lava' if k=='stone' else cloth
+                collar='ivory' if k in ('hourglass','dawn') else 'lava' if k=='stone' else 'snow' if k=='rime' else cloth
                 l.box(collar,s*.03,1.29-dy*.48,-3.93,width,dy+.31,.64,
-                      rz=s*(9 if split else 19),north='sigil')
+                      rz=s*(5 if split else 16),north=collar if k in ('rime','stone') else 'sigil')
+                if k in ('rime','stone'):
+                    l.box(collar,s*1.17,2.98-dy,-4.37,3.23,3.91,.37,rz=s*7,north='sigil')
                 l.box(m,s*.48,1.32-dy,-4.2,width+.17,.43,.56,rz=s*9)
+        if k=='venom' and s>0:
+            l.box('willow',.66,-2.46,-3.36,1.59,8.81,.74,rz=19)
+            l.box('leaf',1.43,-1.82,-3.05,1.11,7.93,.73,rz=25)
         if k=='starlit' and s<0:
             coat.box('royal',-3.59,-4.26,1.88,5.31,12.66,.96,rz=-18,north='sigil')
         if k=='iron' and s>0:
@@ -388,13 +393,31 @@ def skirts(p):
         pendant(p.hips,hue,m,1.57,-1.12,-4.66,4.79,.79)
     # The long case is worn behind the hip. The separate pommel only
     # appears while the right hand is empty.
-    p.scabbard.box(d,.12,0,3.12,1.61,2.14,18.61)
-    for z in (-5.81,-4.27,10.51,11.97):
+    p.scabbard.box(d,.12,0,8.11,1.61,2.14,28.64)
+    for z in (-5.81,-4.27,18.24,22.19):
         p.scabbard.box(m,.11,0,z,1.82,2.44,.54)
-    p.sheath_hilt.box(d,0,0,-3.01,1.33,1.41,6.22)
-    p.sheath_hilt.box(m,0,0,-.12,1.62,5.55,.86)
-    p.sheath_hilt.box(m,0,0,-6.41,1.73,1.71,1.23)
-    p.sheath_hilt.box(p.lamp,0,0,-7.04,.92,.93,.87)
+    grip=p.sheath_hilt
+    grip.box(d,0,0,-3.78,1.36,1.39,7.91)
+    for j in range(5):
+        grip.box(hue,0,0,-1.36-j*1.19,1.49,1.53,.61,rx=-23 if k in ('gale','dune','starlit') else 23)
+    grip.box(m,0,0,-.12,1.62,5.55,.86)
+    grip.box(m,0,0,-7.69,1.91,1.86,1.34,rx=45)
+    grip.box(p.lamp,.16,0,-8.29,1.24,1.3,1.21,rx=45)
+    for sign in S:
+        if k in ('gale','dawn','rime','verdant'):
+            for n in range(3):
+                grip.box(a,0,sign*(1.72+.41*n),.29+.57*n,1.21,.78,2.36,rx=sign*(19*n-34))
+        elif k in ('ember','starlit','hollow','thunder','dune','tide'):
+            grip.box(m,0,sign*2.87,.48,1.22,1.57,1.32,rx=-sign*21)
+            grip.box(m,0,sign*2.89,1.41,.79,.93,1.68,rx=sign*17)
+        elif k in ('stone','iron'):
+            grip.box(c,0,sign*2.97,0,1.66,1.42,1.41)
+    if k in ('echo','hourglass','tide'):
+        grip.hoop(m,0,0,-.43,1.73,.59,.37,n=12)
+    if k=='dune':
+        pendant(grip,'scarlet',m,.36,-2.81,-.49,3.72,.64)
+    if k=='iron':
+        for j in range(4):grip.hoop('silver',0,-1.18-j*.87,-7.59,.63,.27,.24,n=7)
 
 
 def habit(p):

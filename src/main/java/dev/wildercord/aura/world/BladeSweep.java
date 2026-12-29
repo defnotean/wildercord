@@ -8,8 +8,8 @@ import org.joml.Matrix4f;
 /**
  * The only melee contact surface is the swept steel. Every corner comes
  * from the same indexed vertices used to draw this school's blade. Each
- * strip of the stroke joins corresponding edges between two consecutive
- * poses, never the convex hull of the whole arc. Open forks stay open.
+ * face travels between two consecutive poses. The full arc never
+ * becomes a convex hull. Open forks stay open.
  *
  * All math here stays relative to the entity. Keep the world coordinates
  * in doubles until after subtracting the master, even near the world border.
@@ -76,9 +76,9 @@ public final class BladeSweep {
             }
             for(int f=0;f<faces.length;f+=4) {
                 int p=faces[f],q=faces[f+1],r=faces[f+2],s=faces[f+3];
+                if(prior!=null && (half.moves(prior,now,p,q,r)
+                        || s!=r && half.moves(prior,now,p,r,s)))return true;
                 if(half.triangle(now,p,now,q,now,r) || (s!=r && half.triangle(now,p,now,r,now,s))) return true;
-                if(prior!=null && (half.strip(prior,now,p,q) || half.strip(prior,now,q,r)
-                        || (s!=r && half.strip(prior,now,r,s)) || half.strip(prior,now,s,p))) return true;
             }
             float[] reuse=prior;
             prior=now;
@@ -136,12 +136,12 @@ public final class BladeSweep {
             else {a=start.getZsize();b=end.getZsize();d=v.z;}
             return .5*(a+(b-a)*p.t)-sign*d;
         }
-        private boolean witness(float[] a,int i,float[] b,int j,float[] c,int k){
+        private boolean witness(Sample first,Sample second,Sample third){
             // Three original vertices and at most one more per plane.
             Sample[] polygon=new Sample[10],out=new Sample[10];
-            polygon[0]=sample(a,i);
-            polygon[1]=sample(b,j);
-            polygon[2]=sample(c,k);
+            polygon[0]=first;
+            polygon[1]=second;
+            polygon[2]=third;
             int count=3;
             for(int axis=0;axis<3;axis++)for(int sign=-1;sign<=1;sign+=2){
                 Sample last=polygon[count-1];
@@ -169,9 +169,119 @@ public final class BladeSweep {
             return true;
         }
 
-        boolean strip(float[] a,float[] b,int u,int v) {
-            return triangle(a,u,a,v,b,v) || triangle(a,u,b,v,b,u);
+        // Test a whole moving face. The perimeter alone misses a small
+        // target which starts and ends outside the blade but passes through
+        // the interior of one broad facet. A four-corner strip can also
+        // claim contact at the wrong time when the edge changes direction.
+        private Passage pass;
+
+        boolean moves(float[] a,float[] b,int i,int j,int k){
+            if(separated(a,b,i,j,k,x) || separated(a,b,i+1,j+1,k+1,y)
+                    || separated(a,b,i+2,j+2,k+2,z))return false;
+            if(pass==null)pass=new Passage();
+            return pass.scan(a,b,i,j,k);
         }
+
+        private static boolean separated(float[] a,float[] b,int i,int j,int k,float half){
+            return a[i]>half && a[j]>half && a[k]>half && b[i]>half && b[j]>half && b[k]>half
+                || a[i]<-half && a[j]<-half && a[k]<-half && b[i]<-half && b[j]<-half && b[k]<-half;
+        }
+
+        /**
+         * Conservative advancement in the target's moving frame. Project
+         * the triangle and box onto the thirteen SAT axes of the instant.
+         * On any fixed separating axis, all three distances to the box
+         * support plane are affine until the next sample. No contact is
+         * possible before at least one vertex can reach that plane.
+         * Rebuild the axes there. A hit must pass all axes at ONE time.
+         */
+        private final class Passage {
+            private final double[] base=new double[9],v=new double[9],p=new double[9];
+            private double hx,hy,hz,dx,dy,dz,next;
+
+            private void corner(float[] a,float[] b,int i,int slot){
+                for(int n=0;n<3;n++) {
+                    base[slot+n]=a[i+n];
+                    v[slot+n]=b[i+n]-base[slot+n];
+                }
+            }
+
+            private boolean scan(float[] a,float[] b,int i,int j,int k){
+                corner(a,b,i,0);
+                corner(a,b,j,3);
+                corner(a,b,k,6);
+                double span=after-before;
+                double ex=.5*(end.getXsize()-start.getXsize());
+                double ey=.5*(end.getYsize()-start.getYsize());
+                double ez=.5*(end.getZsize()-start.getZsize());
+                dx=span*ex; dy=span*ey; dz=span*ez;
+                double t=0;
+                for(int iteration=0;iteration<48;iteration++){
+                    double u=before+t*span;
+                    hx=.5*start.getXsize()+u*ex;
+                    hy=.5*start.getYsize()+u*ey;
+                    hz=.5*start.getZsize()+u*ez;
+                    for(int n=0;n<9;n++)p[n]=base[n]+t*v[n];
+                    next=0;
+                    plane(1,0,0);
+                    plane(0,1,0);
+                    plane(0,0,1);
+                    if(t+next>1+1e-11)return false;
+                    double ax=p[3]-p[0],ay=p[4]-p[1],az=p[5]-p[2];
+                    double bx=p[6]-p[0],by=p[7]-p[1],bz=p[8]-p[2];
+                    plane(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx);
+                    edges(ax,ay,az);
+                    edges(bx,by,bz);
+                    edges(bx-ax,by-ay,bz-az);
+                    if(next==0){
+                        if(!precise || witness(at(0,u),at(3,u),at(6,u)))return true;
+                        // The separating plane and the clipping pass can
+                        // round to opposite sides of a coplanar corner.
+                        next=1e-10;
+                    }
+                    if(t>=1 || t+next>1+1e-11)return false;
+                    t=Math.min(1,t+Math.max(next,1e-12));
+                }
+                // Never award a collision on iteration exhaustion.
+                return false;
+            }
+
+            private Sample at(int i,double time){
+                return new Sample(new Vec3(p[i],p[i+1],p[i+2]),time);
+            }
+
+            private void edges(double a,double b,double c){
+                plane(0,-c,b);
+                plane(c,0,-a);
+                plane(-b,a,0);
+            }
+
+            private double project(double[] w,int i,double a,double b,double c){
+                return w[i]*a+w[i+1]*b+w[i+2]*c;
+            }
+
+            private void plane(double a,double b,double c){
+                double r=Math.abs(a)*hx+Math.abs(b)*hy+Math.abs(c)*hz;
+                double i=project(p,0,a,b,c);
+                double j=project(p,3,a,b,c);
+                double k=project(p,6,a,b,c);
+                double epsilon=1e-12*(Math.abs(a)+Math.abs(b)+Math.abs(c));
+                double side;
+                if(i>r+epsilon && j>r+epsilon && k>r+epsilon)side=1;
+                else if(i< -r-epsilon && j< -r-epsilon && k< -r-epsilon)side=-1;
+                else return;
+                double growth=Math.abs(a)*dx+Math.abs(b)*dy+Math.abs(c)*dz;
+                double ea=growth-side*project(v,0,a,b,c);
+                double eb=growth-side*project(v,3,a,b,c);
+                double ec=growth-side*project(v,6,a,b,c);
+                double wait=Double.POSITIVE_INFINITY;
+                if(ea>0)wait=(side*i-r)/ea;
+                if(eb>0)wait=Math.min(wait,(side*j-r)/eb);
+                if(ec>0)wait=Math.min(wait,(side*k-r)/ec);
+                next=Math.max(next,wait);
+            }
+        }
+
 
         boolean triangle(float[] a,int i,float[] b,int j,float[] c,int k) {
             float ax=a[i],bx=b[j],cx=c[k];
@@ -186,7 +296,7 @@ public final class BladeSweep {
             return !outside(ux,uy,uz,ax,ay,az,cx,cy,cz)
                 && !outside(vx,vy,vz,ax,ay,az,bx,by,bz)
                 && !outside(cx-bx,cy-by,cz-bz,bx,by,bz,ax,ay,az)
-                && (!precise || witness(a,i,b,j,c,k));
+                && (!precise || witness(sample(a,i),sample(b,j),sample(c,k)));
         }
 
         private boolean outside(float u,float v,float w,float a,float b,float c,float p,float q,float r) {

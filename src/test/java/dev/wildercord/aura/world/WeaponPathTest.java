@@ -35,6 +35,43 @@ class WeaponPathTest {
             assertNotNull(arm(-1,1).touch(p,body(p,0,1.8),a));
         }
     }
+    @Test void tinyTargetsCanPassThroughTheMiddleOfASingleFacet(){
+        float[] face={0,-1,-1,0,1,-1,0,.2f,1};
+        for(double at:new double[]{.013,.12345,.37,.50001,.845,.998}){
+            var blade=new BladeSweep(face,new int[]{0,3,6,6},List.of(
+                    new Matrix4f(),new Matrix4f().translation(1,0,0)),4);
+            var foot=new Vec3(25_000_000,74,-28_000_000);
+            var box=AABB.ofSize(foot.add(at,.21,.22),.0001,.0002,.0001);
+            assertTrue(blade.hits(foot,box));
+            var t=blade.touch(foot,box,box);
+            assertNotNull(t);
+            assertEquals(at-.00005,t.t(),1e-7);
+            assertEquals(foot.x+t.t(),t.point().x,1e-7);
+            assertTrue(box.inflate(1e-7).contains(t.point()));
+            var miss=box.move(0,.5,.63);
+            assertFalse(blade.hits(foot,miss));
+            assertNull(blade.touch(foot,miss,miss));
+            assertNull(blade.touch(foot,box,box.move(1,0,0)));
+        }
+    }
+
+    @Test void rotatingFacesMustShareTheSamePlaceAndTime(){
+        // At x=.5, the top vertex is halfway along the straight chord
+        // from +Y to +Z. A diagonal across the swept strip would fill
+        // the wrong side of this motion.
+        var turn=new BladeSweep(new float[]{0,0,0,0,1,0,0,1,.02f,0,0,.02f},
+                new int[]{0,3,6,9},List.of(new Matrix4f(),
+                new Matrix4f().translation(1,0,0).rotateX((float)Math.PI/2)),4);
+        var contact=AABB.ofSize(new Vec3(.5,.23,.24),.002,.002,.002);
+        var air=AABB.ofSize(new Vec3(.5,.1,.4),.002,.002,.002);
+        assertTrue(turn.hits(Vec3.ZERO,contact));
+        var p=turn.touch(Vec3.ZERO,contact,contact);
+        assertNotNull(p);
+        assertEquals(.5,p.t(),.00101);
+        assertFalse(turn.hits(Vec3.ZERO,air));
+        assertNull(turn.touch(Vec3.ZERO,air,air));
+    }
+
     @Test void dodgingDownLowBeforeTheEdgeArrives(){
         Vec3 p=Vec3.ZERO;
         var edge=arm(0,1.66F);

@@ -33,19 +33,59 @@ final class MasterCourtesy {
         };
     }
 
+    // Angles in degrees. Resting weight, chin, the open side of the
+    // body and which hand approaches the hip are personal, even when
+    // there is no challenger. Hands and feet still use combat joints.
+    record Rest(float open,float lean,float chin,float spread,
+                float right,float rightBend,float left,float leftBend) {}
+    static Rest ease(String id) {
+        return switch(id) {
+            case "ember" -> new Rest(-11, 2, 4,8, 14,9,21,14);
+            case "gale" -> new Rest(-16,-3,-3,3, 12,17,9,11);
+            case "stone" -> new Rest(-4,0,1,10, 18,10,17,13);
+            case "rime" -> new Rest(-6,1,-4,4, 12,13,15,6);
+            case "thunder" -> new Rest(-13,-3,6,8, 18,9,23,19);
+            case "verdant" -> new Rest(9,4,3,6, 41,42,26,17);
+            case "hollow" -> new Rest(-14,-4,-7,3, 26,15,22,29);
+            case "starlit" -> new Rest(14,2,5,5, 14,14,37,93);
+            case "hourglass" -> new Rest(-8,-1,-2,4, 24,31,13,14);
+            case "crimson" -> new Rest(-21,3,2,6, 18,16,22,34);
+            case "tide" -> new Rest(-9,2,3,11, 23,12,18,19);
+            case "iron" -> new Rest(-5,0,-1,9, 17,12,17,11);
+            case "dune" -> new Rest(13,-2,1,7, 21,16,13,20);
+            case "echo" -> new Rest(7,4,0,6, 13,8,16,11);
+            case "dawn" -> new Rest(-3,-1,3,4, 26,23,23,29);
+            case "venom" -> new Rest(-17,2,-6,7, 12,13,15,22);
+            default -> throw new IllegalArgumentException(id);
+        };
+    }
+
     static void rest(MasterRig rig,MasterRig.Pose pose,String school){
         var s=of(school);
-        float turn=s.cant*(float)Math.PI/180;
-        pose.preRotate(rig.head,new Quaternionf().rotateZ(turn*.31f));
+        var r=ease(school);
+        final float rad=(float)Math.PI/180;
+        int hip=rig.index("hips");
+        float spread=r.spread*rad;
+        pose.p[hip*3+1]=2f+10f*(float)Math.cos(spread);
+        SchoolGuard.set(pose,hip,new Quaternionf().rotateY(r.open*rad));
+        SchoolGuard.set(pose,rig.torso,new Quaternionf().rotateZ(r.lean*rad));
+        SchoolGuard.set(pose,rig.index("chest"),new Quaternionf().rotateY(r.open*.11f*rad));
+        SchoolGuard.set(pose,rig.head,new Quaternionf().rotationYXZ(-r.open*.94f*rad,r.chin*rad,
+                (.26f*s.cant-r.lean)*rad));
         for(int i:new int[]{-1,1}){
             String end=i<0?"_r":"_l";
+            float shoulder=i<0?r.right:r.left;
+            float bent=i<0?r.rightBend:r.leftBend;
             SchoolGuard.set(pose,rig.index("arm"+end),
-                    new Quaternionf().rotationZYX(i*(.225f+.003f*s.bow),turn*.24f,-.07f+i*turn*.32f));
-            SchoolGuard.set(pose,rig.index("forearm"+end),new Quaternionf().rotateX(.18f+.17f*(1+i*turn)));
-            SchoolGuard.set(pose,rig.index("hand"+end),new Quaternionf());
-            SchoolGuard.set(pose,rig.index("leg"+end),new Quaternionf().rotateZ(.104f*i));
+                    new Quaternionf().rotationZYX((i*shoulder-r.lean)*rad,.06f*i,(-bent*.32f-1)*rad));
+            SchoolGuard.set(pose,rig.index("forearm"+end),
+                    new Quaternionf().rotationZYX(-i*bent*.38f*rad,i*bent*.15f*rad,bent*rad));
+            SchoolGuard.set(pose,rig.index("hand"+end),
+                    new Quaternionf().rotateY(i*(bent>35?1.23f:.16f)));
+            SchoolGuard.set(pose,rig.index("leg"+end),new Quaternionf().rotateZ(spread*i));
             SchoolGuard.set(pose,rig.index("shin"+end),new Quaternionf());
-            SchoolGuard.set(pose,rig.index("foot"+end),new Quaternionf().rotateZ(-.104f*i));
+            SchoolGuard.set(pose,rig.index("foot"+end),new Quaternionf().rotateZ(-spread*i)
+                    .rotateY(-i*(.087f+spread*.73f)));
         }
     }
 

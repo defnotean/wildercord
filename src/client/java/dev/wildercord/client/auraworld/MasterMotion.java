@@ -191,8 +191,13 @@ public final class MasterMotion {
 			if (state.bow>.001F && master.attackAnimation()==0 && !master.isDeadOrDying())
 				ready=MasterCourtesy.bend(rig,loco,state.method,ready,state.bow);
 			SchoolGuard.wield(rig, loco, blade, ready, 0);
-		} else if (discipline!=null && blade!=null && moving<.05F && !master.state(AuraFighter.DRAWN)) {
+		} else if (discipline!=null && blade!=null && !master.state(AuraFighter.DRAWN)) {
 			MasterCourtesy.rest(rig,loco,state.method);
+			if (moving>0) {
+				var walk = rig.clip("walk");
+				var next = rig.sample(walk,state.walkAnimationPos/STRIDE*walk.length(),rig.newPose());
+				MasterRig.blend(loco,next,smooth(moving),loco);
+			}
 		} else if (moving > 0) {
 			MasterRig.Clip walk = rig.clip("walk");
 			MasterRig.Pose step = rig.sample(walk, state.walkAnimationPos / STRIDE * walk.length(), rig.newPose());

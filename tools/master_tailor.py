@@ -76,7 +76,17 @@ class Figure:
                 if id(b) in self.detail:flags|=8
                 if 'pivot' in b:
                     assert all(abs(c-a-d*.5)<.002 for a,d,c in zip(b['origin'],b['size'],b['pivot']))
-                cubes.append([flags,*b['origin'],*b['size'],*b.get('rotation',(0,0,0)),
+                # Scale the entire head assembly, including the hanging
+                # bones, about the neck. The base armature has a 32-pixel
+                # adult and the headwear needs clearance above both eyes.
+                origin,dimensions=b['origin'],b['size']
+                if n in ('head','ponytail','band_tails'):
+                    small=self.school in ('rime','starlit','echo','gale','crimson','venom','hollow')
+                    ratio=.817 if small else .857 if self.school!='stone' else .895
+                    y,z=(6,4) if n=='ponytail' else (5,4.5) if n=='band_tails' else (0,0)
+                    origin=[round((a+d)*ratio-d,4) for a,d in zip(origin,(0,y,z))]
+                    dimensions=[round(a*ratio,4) for a in dimensions]
+                cubes.append([flags,*origin,*dimensions,*b.get('rotation',(0,0,0)),
                               *(v for t in faces for v in (*t['uv'],*t['uv_size']))])
             if cubes:grouped[n]=cubes
         return grouped
