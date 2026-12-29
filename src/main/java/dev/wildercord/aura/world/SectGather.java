@@ -225,11 +225,16 @@ public final class SectGather {
         if(!near || quarry==null || !eligible(quarry,m.address(),false))return;
         double dx=quarry.getX()-m.getX(),dz=quarry.getZ()-m.getZ();
         m.face((float)Math.toDegrees(Math.atan2(-dx,dz)));
-        var stroke=DiscipleForm.of(m.person()).sample(level.getGameTime(),0,m.strength(),m.power());
+        var stroke=m.practice(0);
         if(stroke.offset()<-.5 || stroke.offset()>=.5 || level.getGameTime()-m.changed()<4
                 || m.distanceToSqr(quarry)>6.25 || !m.hasLineOfSight(quarry))return;
-        noise(level,m.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,.46F);
-        if(catchOne(level,m,false))loaded(m);
+        // The visible throw already displaced air on its own clock.
+        // Only a confirmed catch gets a second, material contact sound.
+        var contact=quarry.position().add(0,quarry.getBbHeight()*.5,0);
+        if(catchOne(level,m,false)){
+            FenceSound.at(level,contact,FenceSound.Cut.CHECK,false,.24+stroke.force()*.12,1.05);
+            loaded(m);
+        }
     }
 
     private void fish(ServerLevel level,SectMember m){

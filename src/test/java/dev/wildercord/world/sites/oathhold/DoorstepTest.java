@@ -63,6 +63,24 @@ class DoorstepTest {
         System.out.println("Doors with a booked route "+checked+" available "+available+" watch "+watches);
         assertTrue(checked>500 && available>300 && watches>0);
     }
+    @Test void handoffPairsOnlyTheRightTwoActorsOnOneClock(){
+        for(long t:new long[]{37,0x3fff_fff8L,(1L<<34)+253,Long.MAX_VALUE-80}){
+            int self=12,peer=Integer.MAX_VALUE;
+            long a=BreadPass.cue(peer,t,BreadPass.Turn.OFFER);
+            long b=BreadPass.cue(self,t,BreadPass.Turn.ACCEPT);
+            assertTrue(BreadPass.matched(a,b,self,peer));
+            assertFalse(BreadPass.matched(a,b,self,248));
+            assertFalse(BreadPass.matched(a,a,peer,peer));
+            assertFalse(BreadPass.matched(a,BreadPass.cue(self,t+1,BreadPass.Turn.ACCEPT),self,peer));
+            assertFalse(BreadPass.matched(a,BreadPass.cue(self,t,BreadPass.Turn.LISTEN),self,peer));
+            for(int k=0;k<=BreadPass.END;k++)assertEquals(k,BreadPass.age(a,t+k));
+            assertEquals(BreadPass.CONTACT,BreadPass.age(b,t+24));
+        }
+        assertTrue(BreadPass.inReach(new net.minecraft.world.phys.Vec3(1,.5,.26)));
+        assertFalse(BreadPass.inReach(new net.minecraft.world.phys.Vec3(1,1,0)));
+        assertFalse(BreadPass.inReach(new net.minecraft.world.phys.Vec3(1.9,0,.26)));
+        assertFalse(BreadPass.inReach(net.minecraft.world.phys.Vec3.ZERO));
+    }
     @Test void connectedTurnsHaveDistinctOpeningsAndBoundedCaptions(){
         var questions=new HashSet<String>();
         for(var role:Archetype.values()){

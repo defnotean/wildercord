@@ -60,7 +60,14 @@ DYES={
     'dawn':'35212a 724129 b96e32 e3a046 fcd98e',
     'pumpkin':'451e17 8b3d14 ca7319 e89922 f7bc53',
     'cream':'875947 c08765 e1b698 f6d6b8 fff2da',
-    'silverhair':'715450 986e5d bc9585 d7bda7 f8e6d6',
+    'winter':'96796e cbb3a6 eddcd1 f8ede2 fffff3',
+    'powder':'85696a c09c94 dbc8bf f2e6dc fff7ec',
+    'pique':'aa7e72 cdad9b e9d5bf fbe9d3 fff9e9',
+    'crust':'81421e b76b30 dd8f41 f6b55b ffc276',
+    'crumb':'b46731 d99549 f6b562 ffce88 ffedbb',
+    'shears':'615863 897887 aa999d d6c7c3 f8ebd9',
+    'rush':'8a4a21 bb7530 eca752 ffcf73 ffe799',
+    'shingle':'343132 565248 736e5e 999487 c7c1b4',
     'gull':'43445b 6a6a83 848aab bec0cf f1eadd',
     'haircoal':'120e17 20161f 2b1c23 403037 6c4748',
     'heather':'2c1c43 492c70 714096 ac67cf ec9cfe',
@@ -71,14 +78,14 @@ DYES={
 }
 # Hair, outer fabric and turned edge of the foremost outfit.
 LIVERY=(
-    ('sorrel','indigo','deep'), ('silverhair','deep','indigo'),
+    ('sorrel','indigo','deep'), ('winter','deep','indigo'),
     ('honey','saddle','suede'), ('raven','thorn','briar'),
     ('sorrel','cream','indigo'), ('haircoal','plum','seam'),
     ('copper','oilskin','indigo'), ('haircoal','deep','indigo'),
     ('haircoal','verdigris','briar'), ('bark','carmine','berryred'),
-    ('sorrel','saddle','indigo'), ('cloud','cream','asea'),
+    ('sorrel','saddle','indigo'), ('winter','cream','asea'),
     ('bark','morning','indigo'), ('sorrel','briar','sage'),
-    ('haircoal','pumpkin','indigo'), ('cloud','palace','seam'),
+    ('haircoal','pumpkin','indigo'), ('powder','palace','seam'),
 )
 
 
@@ -120,7 +127,7 @@ def figure(name,i,v,swatches):
     cloth=Cut(i,v)
     shades=LIVERY[i]
     if i==SAILOR and v:
-        shades=(('haircoal','saffronred','lapis'),('silverhair','deep','goldfoil'),
+        shades=(('haircoal','saffronred','lapis'),('powder','deep','goldfoil'),
                 ('haircoal','breadcloth','indigo'))[v-1]
     for mat,colour in zip((K,A,F),shades):
         shift,dyes=swatches[mat]

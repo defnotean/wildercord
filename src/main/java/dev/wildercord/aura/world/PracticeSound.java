@@ -62,13 +62,12 @@ final class PracticeSound {
     }
 
     static void step(ServerLevel world,SectMember pupil){
-        var form=DiscipleForm.of(pupil.person(),pupil.rank());
-        var stroke=form.sample(world.getGameTime(),0,pupil.strength(),pupil.power());
+        var stroke=pupil.practice(0);
         var sound=cue(pupil.school(),stroke);
         if(sound==null)return;
         var p=pupil.position();
         if(sound.foot){
-            var surface=world.getBlockState(pupil.blockPosition().below()).getSoundType();
+            var surface=pupil.getBlockStateOn().getSoundType();
             if(surface!=net.minecraft.world.level.block.SoundType.STONE){
                 world.playSound(null,pupil.blockPosition(),surface.getStepSound(),SoundSource.NEUTRAL,
                     sound.gain,sound.rate);

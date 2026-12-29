@@ -1745,6 +1745,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.oathhold.DoorstepPlayTest"]
   },
+  "partner-practice": {
+    "description": "Follow a paired school lesson across uneven mats, including an obstructed bind.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.PartnerPracticeTest"]
+  },
+  "practice-tempo": {
+    "description": "Catch a moving hand through promotion, a repeated stroke and a reopened academy.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.PracticeTempoTest"]
+  },
+  "city-steps": {
+    "description": "Watch nine actual crossings from a fixed camera, measuring each subject’s client stride and server path.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.WalkAcrossTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

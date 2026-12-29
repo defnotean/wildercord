@@ -88,15 +88,18 @@ class EncounterSculptureTest(unittest.TestCase):
                     self.assertTrue(set(v['bones'])<=seen)
 
     def test_trial_stroke_geometry(self):
-        # TrialStroke and OathSteel use the original hammer and halberd
-        # edge cubes. Pin their physical transforms independently of the
+        # TrialStroke, OathSteel and EventDuel use the original hammer,
+        # halberd and axe. Pin their physical transforms independently of the
         # atlas packing. Artwork alone must not change a strike's reach.
-        references={'kharvok':'dc3f5ba9fa3570144bc6629d','vaelkhor':'b7b18663525d6e4012bc3ed7'}
+        references={'kharvok':('edge','dc3f5ba9fa3570144bc6629d'),
+                    'vaelkhor':('edge','b7b18663525d6e4012bc3ed7'),
+                    'bandit_captain':('axe_edge','d047970616b43df6f3ab8afd')}
         for model in self.models:
             if model.name not in references:continue
-            edge=[{k:v for k,v in c.items() if k!='uv'} for c in model.joints['edge'].boxes]
+            name,expected=references[model.name]
+            edge=[{k:v for k,v in c.items() if k!='uv'} for c in model.joints[name].boxes]
             geometry=json.dumps(edge,separators=(',',':'),sort_keys=True).encode()
-            self.assertEqual(hashlib.sha256(geometry).hexdigest()[:24],references[model.name],model.name)
+            self.assertEqual(hashlib.sha256(geometry).hexdigest()[:24],expected,model.name)
 
     def test_rake_knuckles_and_claw_tips(self):
         # TimberRake.point uses the centres of two pieces per digit.

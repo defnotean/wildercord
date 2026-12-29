@@ -26,7 +26,7 @@ public final class HarborTradesWalkTest extends FleetWalk {
             far=Math.max(far,path.steps(p.lx(),p.ly()-1,p.lz()));
             count++;
         }
-        check(count==(bath?18:38),"posts "+count);
+        check(count==(bath?25:38),"posts "+count);
         int staff=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(a-3,0,t-2),pos(b+3,20,u+2))).size();
         check(staff>=count,"workers "+staff);
         System.out.println("SHORE "+(bath?"baths":"loft")+" crew "+count+" far "+far);

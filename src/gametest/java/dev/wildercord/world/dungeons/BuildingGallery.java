@@ -135,7 +135,20 @@ public abstract class BuildingGallery implements FabricClientGameTest {
     }
 
     /** A neutral daylight studio for moving inhabitants, in real chunks. */
+    private boolean sightlineCheck;
+
     protected final void square(String label,int half){
+        square(label,half,-7);
+    }
+
+    /** The second row is ten blocks behind the first. A backdrop
+     * between the camera and either sitter invalidates that portrait. */
+    protected final void twoRows(String label,int half){
+        sightlineCheck=true;
+        square(label,half,-14);
+    }
+
+    private void square(String label,int half,int back){
         name=label;
         first=true;
         server(()->{
@@ -144,11 +157,12 @@ public abstract class BuildingGallery implements FabricClientGameTest {
             north=new Vec3(0,0,1);
             eye.teleportTo(level,0,172,9,Set.<Relative>of(),180,10,false);
             for(int x=-half;x<=half;x++)for(int z=-14;z<=14;z++){
-                boolean beam=z== -7 && Math.floorMod(x,6)==3;
+                boolean beam=z==back && Math.floorMod(x,6)==3;
                 level.setBlock(new BlockPos(x,168,z),(z%5==0?Blocks.SMOOTH_STONE:Blocks.POLISHED_ANDESITE).defaultBlockState(),2);
-                if(z!= -7)continue;
+                if(z!=back)continue;
                 for(int i=0;i<9;i++){
-                    Block b=beam || i==0 || i==6?Blocks.STRIPPED_DARK_OAK_LOG:Blocks.CALCITE;
+                    Block b=sightlineCheck?Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY):
+                        beam || i==0 || i==6?Blocks.STRIPPED_DARK_OAK_LOG:Blocks.CALCITE;
                     level.setBlock(new BlockPos(x,169+i,z),b.defaultBlockState(),2);
                 }
             }
@@ -178,6 +192,18 @@ public abstract class BuildingGallery implements FabricClientGameTest {
         server(()->eye.teleportTo(level,from.x,from.y-eye.getEyeHeight(),from.z,Set.<Relative>of(),yaw,pitch,false));
         client.waitTicks(delay(first));
         first=false;
+        if(sightlineCheck){
+            client.runOnClient(mc->{
+                var camera=mc.player.getEyePosition();
+                var target=pos(tx,ty,tz);
+                check(camera.distanceToSqr(from)<.08,"camera has not arrived "+angle+" "+camera+" "+from);
+                var hit=mc.level.clip(new net.minecraft.world.level.ClipContext(camera,target,
+                    net.minecraft.world.level.ClipContext.Block.VISUAL,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE,mc.player));
+                check(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS ||
+                    hit.getLocation().distanceToSqr(target)<.055,"blocked portrait "+angle+" "+hit.getBlockPos());
+            });
+        }
         client.runOnClient(mc->mc.gui.toastManager().clear());
         client.takeScreenshot(TestScreenshotOptions.of("build_"+name+"_"+angle).disableCounterPrefix());
     }

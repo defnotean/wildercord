@@ -5,6 +5,7 @@ import dev.wildercord.world.sites.oathhold.EighthTurn;
 import dev.wildercord.world.sites.oathhold.SixPrints;
 import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.FolkTalk.Page;
+import dev.wildercord.folk.Life;
 import dev.wildercord.folk.VisitorBook;
 import java.util.ArrayList;
 import java.util.List;
@@ -88,7 +89,31 @@ final class SectVisits {
         menu.add(BACK);
         var text=t("company",t("bond."+lower(memory.bond())),t("mood."+m.life().mood(m.level().getGameTime()).id()),
             memory.walks(),memory.practices(),memory.defences());
+        String last=shared();
+        if(!last.isEmpty())text=text.copy().append("\n").append(last);
         return new Page(text,menu,0);
+    }
+
+    /** Only this guest's own pages can recall a shared walk or lesson. */
+    private String shared(){
+        var book=Life.history(m).memories();
+        var who=Life.identity(guest);
+        for(int i=book.size()-1;i>=0;i--){
+            var note=book.get(i);
+            if(!note.other().equals(who))continue;
+            switch(note.what()){
+                case TRIP->{
+                    var stop=CourtWalk.Visit.parse(note.subject());
+                    if(stop!=null)return stop.recall();
+                }
+                case TRAINED->{
+                    var mark=TrainingNotes.Mark.parse(note.subject());
+                    if(mark!=null)return mark.recall();
+                }
+                default->{}
+            }
+        }
+        return "";
     }
 
     private Page news(){
@@ -206,7 +231,12 @@ final class SectVisits {
         if(!train && memory.affinity()<8)return response(t("stranger"));
         if(!m.company().reserve(m,guest,train?SectCompany.Activity.PRACTICE:SectCompany.Activity.WALK))
             return response(t("busy"));
-        return new Page(t(train?"rules":"stroll"),List.of(),0);
+        var rules=t(train?"rules":"stroll");
+        if(train){
+            var mark=TrainingNotes.last(m,guest);
+            if(mark!=null && mark.repeat())rules=rules.copy().append("\n").append(mark.advice());
+        }
+        return new Page(rules,List.of(),0);
     }
 
     private static final int SHOW=40,TEACH=48;

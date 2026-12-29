@@ -5,6 +5,9 @@ import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.aura.world.SectDuty;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory.Event;
+import dev.wildercord.world.sites.oathhold.Knock;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import java.util.EnumMap;
 import java.util.Set;
@@ -164,23 +167,76 @@ public final class CompanionTest extends BuildingGallery {
         });
     }
 
+    private boolean booked(){
+        return !Knock.free(user(),roll.get(SectCast.ELDER)) && Knock.free(user(),friend);
+    }
+
+    private void memories(){
+        var book=Life.history(friend);
+        var who=Life.identity(user());
+        check(book.memories().stream().anyMatch(m->m.other().equals(who) && m.what()==Event.TRAINED
+            && m.subject().startsWith("yard/")),"missing private lesson "+book.memories());
+        check(book.memories().stream().anyMatch(m->m.other().equals(who) && m.what()==Event.TRIP
+            && m.subject().startsWith("walk/")),"missing private walk "+book.memories());
+    }
+
     private void walk(){
         meet(SectCast.NOVICE);
         key(5);
         key(2);
         read("walk","short walk");
+        // Read longer than a lease. Stay at the lectern until the
+        // visitor closes the page. Then decline before earning a step.
+        client.waitTicks(257);
+        server(()->check(booked() && friend.company().walking() && memory().walks()==0,"lost the reader"));
         leave();
-        var base=world.getServer().computeOnServer(s->friend.position());
-        for(int i=1;i<=5;i++){
-            double x=base.x+4*i;
-            server(()->user().teleportTo(level,x,base.y,base.z+3,Set.<Relative>of(),90,4,false));
-            client.waitTicks(33);
-            if(i==3)client.takeScreenshot(TestScreenshotOptions.of("company_stroll").disableCounterPrefix());
-            server(()->check(friend.company().walking() && friend.distanceToSqr(user())<60,"lost guest "+friend.position()));
+        client.getInput().pressKey(o->o.keyUse);
+        client.waitTicks(9);
+        server(()->check(Knock.free(user(),roll.get(SectCast.ELDER))
+            && !friend.company().busy() && memory().walks()==0,"lost the way to leave"));
+        if(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen))leave();
+        meet(SectCast.NOVICE);
+        key(5);
+        key(2);
+        leave();
+
+        // Five short walks down the aisle on the same ground as the
+        // pupil. Turn back to hear each reply. No teleport or path override.
+        var start=world.getServer().computeOnServer(s->user().position());
+        var old=client.computeOnClient(mc->new boolean[]{mc.options.keyUp.isDown(),mc.options.keyShift.isDown()});
+        try{
+            for(int i=1;i<=5;i++){
+                client.runOnClient(mc->{
+                    mc.player.setYRot(-90);
+                    mc.player.setXRot(4);
+                    mc.options.keyUp.setDown(true);
+                });
+                client.waitTicks(18);
+                var eye=world.getServer().computeOnServer(s->friend.position().add(0,1.12,0));
+                client.runOnClient(mc->{
+                    mc.options.keyUp.setDown(false);
+                    var d=eye.subtract(mc.player.getEyePosition());
+                    mc.player.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+                    mc.player.setXRot((float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance())));
+                });
+                client.waitTicks(15);
+                if(i==3)client.takeScreenshot(TestScreenshotOptions.of("company_stroll").disableCounterPrefix());
+                server(()->check(booked() && friend.company().walking() && friend.distanceToSqr(user())<60,
+                    "lost guest "+friend.position()+" "+user().position()));
+            }
+            client.runOnClient(mc->mc.options.keyShift.setDown(true));
+            client.waitTicks(28);
+        }finally{
+            client.runOnClient(mc->{
+                mc.options.keyUp.setDown(old[0]);
+                mc.options.keyShift.setDown(old[1]);
+            });
         }
-        client.waitTicks(143);
+        world.getServer().waitFor(s->!friend.company().busy(),280);
         server(()->{
-            check(memory().walks()==1 && !friend.company().busy(),"walk "+memory());
+            check(user().position().distanceTo(start)>14 && friend.position().distanceTo(start)>12,"no shared path");
+            check(memory().walks()==1 && Knock.free(user(),roll.get(SectCast.ELDER)),"walk "+memory());
+            memories();
             System.out.println("COMPANY WALK "+memory()+" "+friend.position());
         });
         client.waitTicks(124);
@@ -222,6 +278,7 @@ public final class CompanionTest extends BuildingGallery {
                 discover();
                 friend=roll.get(SectCast.NOVICE);
                 check(saved.equals(memory()),"memory after reload "+memory());
+                memories();
                 check(friend.strength()>=levelled && !friend.company().busy(),"progress after reload");
             });
             meet(SectCast.NOVICE);

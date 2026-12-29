@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.wildercord.aura.world.DiscipleForm;
 import dev.wildercord.aura.world.FencingPass;
+import dev.wildercord.aura.world.FencingGround;
 import dev.wildercord.aura.world.FighterRig;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectMember;
@@ -26,7 +27,11 @@ import org.joml.Vector3f;
  * Interpolation may deliver their positions at different times. Resolve
  * only the short visual remainder back to the shared floor inlays. */
 public record SparringView(FencingPass pass,FencingPass.Motion motion,boolean lead,
-                           Vec3 correction,float bearing,float height,int school,int grade,float power){
+                           Vec3 correction,float bearing,float height,int school,int grade,float power,FencingGround floor){
+    public SparringView(FencingPass pass,FencingPass.Motion motion,boolean lead,Vec3 correction,
+                        float bearing,float height,int school,int grade,float power){
+        this(pass,motion,lead,correction,bearing,height,school,grade,power,FencingGround.FLAT);
+    }
     private static final MasterBlade[][] SWORDS=new MasterBlade[MastersRules.SCHOOLS][4];
 
     public static SparringView sample(SectMember m,LivingEntityRenderState state,float partial){
@@ -41,14 +46,14 @@ public record SparringView(FencingPass pass,FencingPass.Motion motion,boolean le
         if(delta.lengthSqr()>2.5*2.5)return null;
         var form=DiscipleForm.of(m.person());
         return new SparringView(pass,motion,lead,delta,SectSparring.bearing(m.matchCode()),m.person().height,
-            m.school(),form.grade(m.strength()),form.progress(m.strength())*(m.power()+1)/(m.strength()+1));
+            m.school(),form.grade(m.strength()),form.progress(m.strength())*(m.power()+1)/(m.strength()+1),m.sparring().ground(m));
     }
 
     public void submit(BedrockGeoRig mesh,Identifier skin,PoseStack stack,SubmitNodeCollector collector,
                        LivingEntityRenderState v,int light,int overlay){
         var blade=SWORDS[school][grade];
         if(blade==null)SWORDS[school][grade]=blade=MasterBlade.bake(SwordMesh.practice(school,grade));
-        var pose=FighterRig.pose(motion,lead,height,blade.mesh(),true);
+        var pose=FighterRig.pose(motion,lead,height,blade.mesh(),true,floor);
         stack.pushPose();
         try{
             stack.translate(correction.x,correction.y,correction.z);
@@ -69,7 +74,7 @@ public record SparringView(FencingPass pass,FencingPass.Motion motion,boolean le
 
     private Matrix4f at(float t,MasterBlade blade){
         var past=pass.sample(t);
-        var grip=FighterRig.pose(past,lead,height,blade.mesh(),false).weapon();
+        var grip=FighterRig.pose(past,lead,height,blade.mesh(),false,floor).weapon();
         return grip.translateLocal((past.x(lead)-motion.x(lead))/height,0,(past.z(lead)-motion.z(lead))/height);
     }
 
@@ -86,12 +91,14 @@ public record SparringView(FencingPass pass,FencingPass.Motion motion,boolean le
                 break;
             }
         }
-        boolean wind=after.cue()==FencingPass.Cue.CROSS || after.cue()==FencingPass.Cue.MISS && lead;
-        boolean tail=before.cue()==FencingPass.Cue.CROSS || before.cue()==FencingPass.Cue.MISS && lead;
+        boolean delivering=motion.initiator()==lead;
+        boolean wind=after.cue()==FencingPass.Cue.CROSS || after.cue()==FencingPass.Cue.MISS && delivering;
+        boolean tail=before.cue()==FencingPass.Cue.CROSS || before.cue()==FencingPass.Cue.MISS
+            && pass.sample(before.tick()-1).initiator()==lead;
         if(!wind && !tail)return;
         float dt=wind?-motion.until():motion.since();
         if(dt< -5.5F || dt>2.65F)return;
-        if(dt< -2 && lead && !MagicQuality.reducedFlash && MagicQuality.others!=MagicQuality.Level.MINIMAL
+        if(dt< -2 && delivering && !MagicQuality.reducedFlash && MagicQuality.others!=MagicQuality.Level.MINIMAL
                 && MagicQuality.bladeTrails!=MagicQuality.Trails.SUBTLE){
             float ghost=(dt+5.5F)*(-dt-2)*.073F;
             blade.intent(stack,collector,at(after.tick(),blade),0x76b6c3,0xe6ffef,ghost,

@@ -25,15 +25,15 @@ import static dev.wildercord.aura.world.SectDuty.*;
  * or delivery still belongs to the usual kitchen or gathering schedule. */
 final class SectOuting {
     enum Job {
-        TRACK(Outing.FIELD,SectErrand.GAME,"Track the school rabbits"),
-        POND(Outing.FIELD,SectErrand.FISHING,"Help land the salmon"),
-        SPRING(Outing.FIELD,SectErrand.WATERCOURSE,"Lift the water pails"),
-        FIELD(Outing.FIELD,SectErrand.HARVEST,"Bind the ripe sheaves"),
-        SWEEP_UP(Outing.BROOM,SectErrand.NONE,"Gather the sweepings"),
-        POT(Outing.COOK,SectErrand.NONE,"Prepare a meal together"),
+        TRACK(Outing.FIELD,SectErrand.GAME,"Spot rabbits"),
+        POND(Outing.FIELD,SectErrand.FISHING,"Net a salmon"),
+        SPRING(Outing.FIELD,SectErrand.WATERCOURSE,"Lift the pails"),
+        FIELD(Outing.FIELD,SectErrand.HARVEST,"Tie the sheaves"),
+        SWEEP_UP(Outing.BROOM,SectErrand.NONE,"Bag the leaves"),
+        POT(Outing.COOK,SectErrand.NONE,"Cook together"),
         BOWL(Outing.TABLE,SectErrand.NONE,"Share a bowl"),
-        DUSK(Outing.SKY,SectErrand.NONE,"Walk out to see the sunset"),
-        NIGHT(Outing.SKY,SectErrand.NONE,"Walk out to watch the stars");
+        DUSK(Outing.SKY,SectErrand.NONE,"Watch sunset"),
+        NIGHT(Outing.SKY,SectErrand.NONE,"Watch stars");
 
         final Outing part;
         final SectErrand errand;
@@ -67,6 +67,7 @@ final class SectOuting {
     private long lease,expires,day,lastHint,askAgain;
     private Vec3 prior,other;
     private double walked;
+    private float companionYaw;
 
     boolean active(){return guest!=null;}
     boolean permits(ServerPlayer p){return !active() || p==guest;}
@@ -187,9 +188,7 @@ final class SectOuting {
 
     private void tell(SectMember m,String words){
         if(quiet || !close(m,8))return;
-        var line=Component.literal(words);
-        m.tell(line,m.level().getGameTime()+76);
-        guest.sendSystemMessage(m.getName().copy().append("   ").append(line));
+        m.tell(Component.literal(words),m.level().getGameTime()+Math.clamp(24+words.length(),67,112));
     }
     private void hint(String words){
         guest.sendOverlayMessage(Component.literal(words).withColor(0xFFE5A3));
@@ -212,7 +211,7 @@ final class SectOuting {
         if(p!=guest)p.sendOverlayMessage(Component.literal("They're working together. Give them a moment."));
         else if(!close(m,5))return true;
         else if(p.isShiftKeyDown())hint(SectOutingTalk.cue(job));
-        else end(m,"You part ways. Their day continues.");
+        else end(m,"You part ways.");
         return true;
     }
 
@@ -230,8 +229,7 @@ final class SectOuting {
         askAgain=now+9800;
         var words=Component.literal(SectOutingTalk.invitation(task));
         m.tell(words,now+100);
-        p.sendSystemMessage(m.getName().copy().append("   ").append(words));
-        p.sendOverlayMessage(Component.literal("Talk → Help → Join in. Keep walking to pass."));
+        p.sendOverlayMessage(Component.literal("Talk → Help → Join in"));
         // No one is being followed. Keep the player's quiet period
         // without tying up the companion slot for an unaccepted offer.
         Knock.finish(p,m);
@@ -264,7 +262,7 @@ final class SectOuting {
                     || job==Job.POT && !m.kitchen().working() && work(m)!=job
                     || job==Job.SWEEP_UP && plan.duty()!=SWEEP
                     || job.sky() && (!window(job,clock) || !SectDay.canWatch(plan) || m.life().hungry() || world.isRaining())){
-                end(m,"The hour has changed. Your friend returns to their duties.");
+                end(m,"The bell calls your friend back.");
                 return;
             }
         }
@@ -287,7 +285,7 @@ final class SectOuting {
         }
         if(unseen==0)walked+=together;
         if(now-lastHint>=160 && !quiet){
-            if(unseen>=25)hint("Stay close enough to see your companion.");
+            if(unseen>=25)hint("Keep your companion in sight.");
             else if(!helped && !job.sky())hint(SectOutingTalk.cue(job));
         }
     }
@@ -341,7 +339,7 @@ final class SectOuting {
         if(!active() || !job.field() || loaded)return;
         if(job==Job.TRACK)helped=caught!=null && caught.getUUID().equals(quarry);
         loaded=true;
-        if(helped)hint("Walk back together. Stay beside the delivery.");
+        if(helped)hint("Walk back with me to the kitchen.");
     }
     private boolean remember(SectMember m,Event event,String subject){
         var priorBond=Friendship.of(guest,m);
@@ -384,6 +382,18 @@ final class SectOuting {
         }
     }
 
+    /** The ordinary day pose restores the station bearing each tick.
+     * Turn from the previous live bearing, even if the visitor passes
+     * directly behind us. Leave a few beats to face the station again. */
+    private void turn(SectMember m,boolean toGuest){
+        float base=m.getYRot();
+        if(elapsed==1)companionYaw=base;
+        float aim=toGuest && guest.position().subtract(m.position()).horizontalDistanceSqr()>.12
+            ?(float)Math.toDegrees(Math.atan2(m.getX()-guest.getX(),guest.getZ()-m.getZ())):base;
+        companionYaw=net.minecraft.util.Mth.rotLerp(.18F,companionYaw,aim);
+        m.face(companionYaw);
+    }
+
     /** The feet have reached the scheduled tile. Walking and head
      * direction come from the normal plan and the school's own axes. */
     void arrived(SectMember m,ServerLevel world,Plan plan){
@@ -421,7 +431,8 @@ final class SectOuting {
                 tell(m,SectOutingTalk.taste(dish));
             }
             if(++elapsed%24==1)SectHearth.noise(world,m.blockPosition(),net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(),.24F);
-            m.getLookControl().setLookAt(guest,18,15);
+            turn(m,elapsed<61);
+            if(elapsed<61)m.getLookControl().setLookAt(guest,18,15);
             if(elapsed>=76)end(m,"");
         }else if(job.sky() && plan==destination){
             if(!close(m,4.2) || !world.canSeeSky(guest.blockPosition().above()))return;
@@ -431,6 +442,7 @@ final class SectOuting {
             }
             elapsed++;
             boolean glance=!quiet && elapsed>=76 && elapsed<123;
+            turn(m,glance);
             if(glance)m.getLookControl().setLookAt(guest,26,18);
             else m.getLookControl().setLookAt(m.getX()-7,m.getEyeY()+(job==Job.DUSK?1:5),m.getZ(),22,12);
             if(elapsed==18)tell(m,job==Job.DUSK?"Look west. See how the light climbs the walls?":"Give your eyes a moment to settle.");

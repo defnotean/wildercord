@@ -4,7 +4,7 @@ Leave eyelids, lips, brows and the resting irises on the replaceable
 joints. Spectacles and the jeweler's lens stay attached to the skull.
 """
 from math import sin,cos,radians
-from carving import ring as R,cut,bands,bevel
+from carving import ring as R,cut,bands,bevel,strip
 from sect_anatomy import swatch
 from folk_window_cut import H,K,E,F,G,S
 from folk_window_head import lock,coil
@@ -48,7 +48,10 @@ def portrait(p,f):
         chin+=(.077,-.063,-.144,.089)[f.v]
         brows+=(6,4,-7,-5)[f.v]
         lid+=(.013,.095,-.076,.082)[f.v]
-        if j==SAILOR:w-=.487
+        if j==SAILOR:
+            w-=.487
+            brows=(9,-3,-1,3)[f.v]
+            tilt=(.291,.324,.112,.171)[f.v]
     cut(p.body,H,R(23.661,f.neck*1.246,f.neck*1.18,.417,0,-.138),
         R(26.711,f.neck,f.neck+.162,.413,0,.053))
     r1=R(chin,jaw,4.751,.619,0,-.557)
@@ -201,6 +204,23 @@ def coiffure(p,f,w):
     if j==SAILOR and not f.v:
         for s in S:
             lock(k,s*3.233,29.399,-1.842,1.692,3.382,1.149,-s*9)
+    elif j==SAILOR and f.v==2:
+        for s in S:
+            lock(k,s*3.417,29.166,-2.219,1.184,2.596,1.491,s*3)
+            for n in range(3):
+                lock(k,s*(3.994-.173*n),29.988-.897*n,-.184+n*.997,
+                     2.447,1.137,2.977,s*(16-14*n),-8*s)
+    elif j==TAILOR and f.first:
+        # Away from his forehead. One dark waved crest and two curls
+        # behind the ears leave the glasses and their chain in daylight.
+        for s in S:
+            lock(k,s*2.679,31.124,-2.426,2.312,1.816,2.392,s*-31,s*-21)
+            lock(k,s*3.401,30.511,-1.269,1.898,2.526,3.282,s*-34,s*16)
+            coil(k,s*3.719,30.327,.862,1.449,-s*21)
+            coil(k,s*3.974,28.947,2.422,1.623,-s*29)
+            lock(k,s*2.876,28.182,2.976,3.352,1.686,3.012,s*17)
+        lock(k,.59,32.285,-2.633,2.453,2.309,3.236,-24,13,16)
+        lock(k,-.904,31.456,-3.287,1.897,1.482,2.014,26,11,-12)
     elif j in (DESK,HERB,BAKER,TAILOR,SCHOLAR,BANKER,HERALD,MARKET) and f.v!=2:
         for s in S:
             loops=2 if f.girl and j in (BANKER,MARKET,SCHOLAR) else 1
@@ -213,13 +233,26 @@ def coiffure(p,f,w):
         lock(k,2.186,30.966,-3.529,3.239,1.348,1.119,26)
         lock(k,3.174,29.952,-2.771,1.24,2.323,1.723,16)
     elif j in (MASTER,CLERIC,NOBLE):
+        # Comb silver hair back over the temple in steps. The high
+        # hairline leaves visible space between the brows and the crown.
         for s in S:
-            for i in range(4):
-                lock(k,s*(1.383+i*.865),32.063-i*.764,-3.178+i*.768,
-                     1.964,2.596,2.982,s*(-57+8*i),-6*s,5)
-            for i in range(2):
-                lock(k,s*3.497,28.854+i*1.14,2.893-i*.041,2.013,2.47,3.096,-s*41)
-        if j!=CLERIC:lock(k,part*1.331,31.341,-3.654,3.749,1.674,1.583,32*part)
+            for i in range(3):
+                lock(k,s*(w*.361+i*.666),31.527-i*.991,-2.197+i*1.421,
+                     2.036,1.736,3.191,s*(-33+6*i),-12*s,23)
+            lock(k,s*w*.482,28.245,1.824,1.832,2.319,3.782,-s*16,0,24)
+            lock(k,s*3.146,27.823,3.217,2.116,1.943,3.064,-s*28)
+        if j==MASTER:
+            lock(k,.122,32.351,-1.969,4.247,1.629,3.781,-4,1,15)
+            lock(k,2.263,31.688,-2.976,2.213,1.421,1.743,23,-21,11)
+            if not f.alt:
+                lock(k,3.157,29.147,3.897,3.919,2.141,2.827,21,14)
+                lock(k,4.766,28.341,4.512,2.637,1.684,2.367,-11,16)
+        elif j==NOBLE:
+            lock(k,part*.663,31.979,-2.435,2.597,1.987,3.128,21*part,22*part,-16)
+            lock(k,-part*1.36,32.541,-2.214,2.041,1.773,3.341,-11*part,-23*part,13)
+            lock(k,-part*1.233,31.004,-3.187,3.126,1.418,1.823,27*part)
+            for s in S:
+                lock(k,s*3.294,29.371,-1.663,2.272,1.527,2.738,-s*17,14)
     else:
         for i in range(5):
             x=(i-2)*1.274
@@ -228,7 +261,7 @@ def coiffure(p,f,w):
         for s in S:
             lock(k,s*w*.548,29.357,.063,1.426,3.611,2.361,-11*s)
             lock(k,s*w*.417,28.297,2.449,1.824,2.916,2.989,s*26)
-    if f.alt:
+    if f.alt and j!=SAILOR:
         lock(k,-1.137*part,30.728,-3.889,1.387,2.043,.963,-31*part)
         lock(k,2.107*part,30.756,-3.752,1.162,2.592,.887,31*part)
     if j==SMITH:
@@ -250,17 +283,25 @@ def coiffure(p,f,w):
 def whiskers(p,f,w):
     i=f.job
     q=p.head
-    if i==TAILOR or f.v==2 and i not in (MASTER,CLERIC,SAILOR,SMITH):
+    if i==TAILOR:
+        cut(q,K,R(25.243,.947,.548,.126,.096,-2.764),
+                R(25.637,1.279,.399,.109,.066,-2.968))
+        q.box(K,.134,25.652,-3.111,.271,.343,.184,rz=-4)
+        return
+    if f.v==2 and i not in (MASTER,CLERIC,SAILOR,SMITH):
         lock(q,-.174,25.802,-3.252,1.814,.597,1.211,6)
         lock(q,.21,26.034,-3.421,.395,.536,.814,-4)
         return
     if i not in (MASTER,SMITH,SAILOR,CLERIC,WATCH):return
     if i==SAILOR and f.v==2:
         for s in S:
-            lock(q,s*1.167,27.484,-3.947,.487,2.299,1.114,s*78)
-            lock(q,s*2.271,27.649,-3.967,.631,1.267,.939,-s*54)
+            lock(q,s*1.134,27.422,-3.941,.641,2.433,1.166,s*81)
+            lock(q,s*2.291,27.581,-3.937,.639,1.319,.941,-s*49)
         return
-    chin={MASTER:23.314,SMITH:24.203,SAILOR:24.014,CLERIC:22.038,WATCH:24.889}[i]
+    if i in (MASTER,CLERIC):
+        winter_beard(p,f,w)
+        return
+    chin={SMITH:24.203,SAILOR:23.674,WATCH:24.889}[i]
     if f.alt:chin+=.694
     for s in S:
         lock(q,s*w*.461,27.199,-1.967,1.393,3.839,2.519,-s*8)
@@ -268,7 +309,7 @@ def whiskers(p,f,w):
         if i!=SMITH:
             lock(q,s*1.481,27.386,-3.827,.648,3.057,1.167,s*75)
             lock(q,s*2.276,26.696,-3.937,.633,1.666,1.164,s*29)
-    high=26.491 if i in (CLERIC,MASTER) else 25.793
+    high=25.793
     cut(q,K,R(chin,w*.729,4.013,.912,0,-2.031),R(high,w*1.13,4.994,1.193,0,-1.739),north='curl')
     for n in range(6):
         x=(n-2.5)*w*.156
@@ -278,5 +319,46 @@ def whiskers(p,f,w):
     if i==SMITH:
         for s in S:
             plait(p,'beard_'+str(1+s),(s*2.873,26.316,-3.698),(s*3.011,21.685,-4.564),1.074,'gear')
-    if i==MASTER and not f.alt:
-        plait(p,'knot',(0,24.592,-3.547),(.122,21.437,-4.921),1.401)
+
+
+def winter_beard(p,f,w):
+    q=p.head
+    master=f.job==MASTER
+    chin=(23.471 if master else 21.973)+.621*f.alt
+    for s in S:
+        lock(q,s*w*.467,27.198,-1.964,1.271,3.651,2.021,-s*4)
+        lock(q,s*w*.397,26.122,-2.861,1.992,2.194,2.178,s*12)
+        # The moustache parts directly beneath the nose, turning out
+        # over the cheek. Keep the corners of the mouth visible below it.
+        strip(q,K,(s*.034,27.583,-4.069),(s*1.407,27.339,-4.159),
+              .642,.967,end=(.786,1.173))
+        strip(q,K,(s*1.368,27.372,-4.133),(s*2.431,26.782,-4.082),
+              .843,1.219,end=(.737,.931))
+        strip(q,K,(s*2.324,26.788,-4.138),(s*2.944,26.632,-3.978),
+              .814,1.014,end=(.428,.657))
+    # A deep, rounded beard in staggered sections. Shorter layers on
+    # the sides make the cleric’s chin read in profile below the circlet.
+    bands(q,K,R(chin,w*.397,3.016,.719,0,-2.683),
+          R(chin+.773,w*.846,4.069,.986,0,-2.468),
+          R(25.622,w*1.114,4.731,1.051,0,-2.136),
+          R(26.423,w*.934,4.647,1.127,0,-1.948),north='curl')
+    for n in range(-3,4):
+        x=n*w*.136
+        y=chin+(.113 if master else .143)*x*x+.169*abs(n%2)
+        top=26.388-.053*x*x
+        mid=top+(y-top)*.36
+        bands(q,K,R(y,1.023,1.459,.263,x*.914,-4.357+.119*x*x),
+              R(mid,1.469,1.767,.318,x*1.055,-4.291+.103*x*x),
+              R(top,1.417,1.524,.263,x*.907,-3.897+.068*x*x),north='curl')
+    if master and not f.alt:
+        tie=q.joint('knot',0,24.041,-4.336)
+        bands(tie,K,R(19.191,1.727,1.913,.417,0,-5.111),
+              R(20.312,2.724,2.695,.613,0,-5.041),
+              R(21.613,1.913,2.047,.442,0,-4.916),
+              R(23.248,3.284,3.317,.722,0,-4.614),
+              R(24.461,2.814,2.881,.669,0,-4.039),north='curl')
+        for s in S:
+            lock(tie,s*.817,20.076,-5.481,1.249,1.751,1.912,-s*5)
+        bevel(tie,G,0,21.469,-4.973,2.502,.782,2.576,.207,rz=4)
+        bevel(tie,'marigold',0,21.378,-4.953,2.597,.277,2.691,.214,rz=4)
+        p.motion.append(('knot',(3.193,2.314,3.067),.307))

@@ -82,7 +82,7 @@ public final class SectMember extends PathfinderMob {
     public boolean readingNews(){return news.active();}
     boolean busy(){return outing.active() || lantern()!=0 || news.active() || plate()!=0 || visitor!=null || company.busy() || inCircle();}
     boolean holdingClass(ServerPlayer guest){return !outing.active() && visitor==guest && !company.busy() && !inCircle();}
-    boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0;}
+    boolean onDuty(long clock){return hearth.working() || gathering.active(clock) || exchange.inConversation() || matchStart()!=0 || sparring.reviewing();}
     void attend(SectDuty action){act(action.ordinal());}
     void tell(Component words,long end){
         entityData.set(VOICE,words);
@@ -121,6 +121,25 @@ public final class SectMember extends PathfinderMob {
     // contact, hunger and relationship at the instant the dog lets go.
     private static final EntityDataAccessor<Long> CRUST=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> BREAD_YAW=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Long> PRACTICE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    /** A late observer gets the current throw directly from the server.
+     * The next change of rate waits for the return to guard. */
+    public DiscipleForm.Stroke practice(float partial){
+        var form=DiscipleForm.of(person(),rank());
+        long now=level().getGameTime();
+        if(matchStart()!=0 || duty()!=SectDuty.DRILL && duty()!=SectDuty.TAKE)
+            return form.sample(now,partial,strength(),power());
+        long cycle=entityData.get(PRACTICE);
+        if(level() instanceof ServerLevel && (!PracticeClock.valid(cycle)
+                || Math.floorMod(now-PracticeClock.start(cycle),(int)cycle&255)==0)){
+            int pace=PracticeClock.tempo(dev.wildercord.folk.Life.trait(this,dev.wildercord.folk.Temperament.Trait.DISCIPLINE),
+                dev.wildercord.folk.Life.trait(this,dev.wildercord.folk.Temperament.Trait.CAUTION));
+            long next=PracticeClock.next(cycle,now,form,school(),pace,strength(),power(),getUUID().hashCode());
+            if(next!=cycle)entityData.set(PRACTICE,cycle=next);
+        }
+        return PracticeClock.valid(cycle)?PracticeClock.sample(cycle,now,partial,form,school()):
+            form.sample(now,partial,strength(),power());
+    }
     public float breadYaw(){return entityData.get(BREAD_YAW);}
     private long lastOffer;
     public long crust(){return entityData.get(CRUST);}
@@ -301,6 +320,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(PLATE,0L);
         builder.define(CRUST,0L);
         builder.define(BREAD_YAW,0F);
+        builder.define(PRACTICE,0L);
         builder.define(PAGES,0L);
         builder.define(LANTERN,0L);
         builder.define(GUEST,0L);
@@ -436,6 +456,7 @@ public final class SectMember extends PathfinderMob {
             updateFitness();
         }
         if(outing.active())outing.tick(this,level,now);
+        if(company.busy())company.hold(this,level,now);
         if(lamp.tick(this,now) || news.tick(this,now) || lunch.tick(this,now)){
             if(crust()!=0)entityData.set(CRUST,0L);
             return;
@@ -669,6 +690,8 @@ public final class SectMember extends PathfinderMob {
         gathering.write(out);
         friends.write(out);
         sparring.write(out);
+        long clock=entityData.get(PRACTICE);
+        if(PracticeClock.valid(clock))out.putLong("PracticeClock",clock);
         out.putString("House",MastersRules.schoolId(school()));
         out.putString("Rank",rank().id());
         out.putInt("Seat",seat());
@@ -691,6 +714,8 @@ public final class SectMember extends PathfinderMob {
         friends=new SectFriends(person(),campus);
         friends.read(in);
         sparring.read(in);
+        long clock=in.getLongOr("PracticeClock",0);
+        entityData.set(PRACTICE,PracticeClock.valid(clock)?clock:0);
         updateFitness();
         yaw=in.getFloatOr("Facing",0);
         var path=new java.util.ArrayList<BlockPos>();

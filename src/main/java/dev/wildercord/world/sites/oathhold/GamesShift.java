@@ -2,6 +2,9 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.aura.world.FencingPass;
 import dev.wildercord.aura.world.SectSparring;
+import dev.wildercord.aura.world.FencingGround;
+import dev.wildercord.aura.world.PracticeLane;
+import dev.wildercord.aura.world.SwordMesh;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +29,7 @@ final class GamesShift extends Goal {
     private final boolean fencer;
     private GamesShift partner;
     private int number,age;
-    private long next;
+    private long next,arrived=Long.MIN_VALUE;
     private BlockPos last;
 
     GamesShift(OathholdCitizen person,int i){
@@ -155,7 +158,7 @@ final class GamesShift extends Goal {
                 c.games.ready() && member.hasLineOfSight(c));
         if(peers.size()!=1)return;
         var foe=peers.getFirst().games;
-        if(foe.next>now)return;
+        if(foe.next>now || PracticeLane.occupied(level,member,foe.member))return;
         int round=floorMod(number++,12);
         join(foe,round,now+6);
         foe.join(this,round,now+6);
@@ -167,7 +170,7 @@ final class GamesShift extends Goal {
         member.pair(TrialPair.pack(index,round,start));
     }
     private void reset(long now,int delay){
-        partner=null;next=now+delay;
+        partner=null;next=now+delay;arrived=Long.MIN_VALUE;
         member.pair(TrialPair.pack(index,0,0));
         last=null;
     }
@@ -193,6 +196,13 @@ final class GamesShift extends Goal {
             breakOff(now,49);return;
         }
         if(dt>trial.pass().duration()){breakOff(now,32);return;}
+        boolean leading=slot==trial.pass().leader();
+        if((leading && PracticeLane.occupied(level,member,partner.member))
+                || !PracticeLane.clear(level,member,partner.member,member.workplace(),trial.bearingCode(slot),
+                    trial.pass(),dt,leading,TrialPair.pupil(road,slot).height,
+                    SwordMesh.practice(TrialPair.house(road,slot),2),FencingGround.FLAT)){
+            breakOff(now,46);return;
+        }
         var step=trial.pass().sample(dt);
         var target=trial.place(member.workplace(),slot,step);
         var below=BlockPos.containing(target).below();
@@ -208,7 +218,13 @@ final class GamesShift extends Goal {
         member.move(MoverType.SELF,delta.multiply(1,0,1));
         if(member.distanceToSqr(target)>.055){breakOff(now,45);return;}
         face(member,trial.bearing(slot));
-        if(dt<0 || slot!=trial.pass().leader())return;
+        arrived=now;
+        if(dt<0 || partner.arrived!=now)return;
+        // Both collision boxes arrived and both edges cleared the crowd.
+        // The second tick can belong to either performer.
+        (leading?this:partner).call(level,trial,dt);
+    }
+    private void call(ServerLevel level,TrialPair trial,int dt){
         var beat=trial.pass().cue(dt);
         if(beat==null)return;
         switch(beat.cue()){

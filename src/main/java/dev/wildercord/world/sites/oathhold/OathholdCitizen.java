@@ -431,6 +431,10 @@ public class OathholdCitizen extends WanderingTrader {
     private AfterWork away;
     private static final EntityDataAccessor<Long> ON_GUARD =
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> ON_DOORSTEP =
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    public long doorstep(){return entityData.get(ON_DOORSTEP);}
+    void doorstep(long role){entityData.set(ON_DOORSTEP,role);}
     private WatchPatrol response;
     private int dutyCount;
     private long standDown;
@@ -505,6 +509,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(DATA_STYLE, 0);
 		builder.define(OUTING,0L);
         builder.define(ON_GUARD,0L);
+        builder.define(ON_DOORSTEP,0L);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);

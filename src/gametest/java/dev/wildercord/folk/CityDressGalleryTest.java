@@ -25,7 +25,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
     @Override protected int distance(){return 10;}
 
     @Override protected void record(){
-        square("city",86);
+        twoRows("city",86);
         client.runOnClient(mc->mc.options.broadcastOptions());
         server(()->{
             level.getServer().getPlayerList().setViewDistance(distance());

@@ -61,7 +61,7 @@ public final class BerthWalkTest extends FleetWalk {
             steps=Math.max(steps,path.steps(a.lx(),a.ly()-1,a.lz()));
             n++;
         }
-        check(n==(north?162:105),"posts "+n);
+        check(n==(north?178:105),"posts "+n);
         var volume=new AABB(pos(481,0,north?-290:218),pos(last+2,26,north?-218:290));
         var workers=level.getEntitiesOfClass(OathholdCitizen.class,volume);
         check(workers.size()>=n,"staff "+workers.size());

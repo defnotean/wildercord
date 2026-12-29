@@ -87,11 +87,22 @@ public final class PracticeGalleryTest extends BuildingGallery {
     private void strike(SectMember m,int x,int z,String prefix,int cut){
         String id=prefix+m.person().rig();
         view("open"+id,x+1.49,1.48,z+5.14,x,.99,z);
+        // A promotion changes rate on the next return to guard. Keep
+        // the screenshot on the actual visible beat, including late joins.
+        client.waitFor(mc->{
+            if(!(mc.level.getEntity(m.getId()) instanceof SectMember actor)
+                    || actor.action()!=SectMember.WORK)return false;
+            var form=DiscipleForm.of(actor.person());
+            var target=form.sample(mc.level.getGameTime(),0,actor.strength(),actor.power());
+            var visible=actor.practice(0);
+            return visible.accent()>=0 && visible.grade()==target.grade()
+                    && Math.abs(visible.force()-target.force())<.002;
+        },260);
         long delay=client.computeOnClient(mc->{
             var actor=(SectMember)mc.level.getEntity(m.getId());
             check(actor!=null && actor.action()==SectMember.WORK,"on mark "+id);
             var form=DiscipleForm.of(actor.person());
-            var s=form.sample(mc.level.getGameTime(),0,actor.strength(),actor.power());
+            var s=actor.practice(0);
             float delta=s.duration()*(form.hit(cut)-s.phase());
             return Math.round(delta<0?delta+s.duration():delta);
         });

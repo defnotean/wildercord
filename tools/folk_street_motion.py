@@ -1,12 +1,12 @@
 """Author palms in the chest frame. The hand and its carrying surface
 move as one. The long key, cane, broom and halberd rest on the ground.
 """
-from math import sin,cos,pi,radians,hypot,degrees,atan2
+from math import sin,pi,radians,hypot,degrees,atan2
 from rig_art import SIDES
 from sect_anatomy import set_pose,stand,SHOULDER,TOP,ELBOW,PALM,angles,transpose
 from sect_youth import solve
 from folk_motion import matrix, product
-from folk_portraits import (DESK,MASTER,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
+from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
     BANKER,HERALD,MASON,CLERIC,WATCH,SWEEP,MARKET,NOBLE)
 
 
@@ -51,7 +51,7 @@ POSES=(
      ((8.677,18.651,-5.617),(1,-1,.33),(0,0,0)),
      ((-11.933,25.193,-4.976),(-1,-1,.12),(1,13,-3))),
     ((-1,-19,-1),(4,21,-1),(12.04,12,5.718,1),
-     ((11.624,16.354,-2.052),(1,-1,.397),(-2,3,1)),
+     ((11.624,16.354,-2.052),(1,-1,.397),(-2,3,-5)),
      ((-5.147,16.921,-3.594),(-1,-.34,.139),(0,0,0))),
     ((1,-11,-1),(8,-13,-7),(7.3,16,5.317,1),
      ((6.848,14.943,-3.218),(1,-1,.21),(-3,4,-4)),
@@ -127,6 +127,22 @@ WORK={
         (.63,-.133,22.749,-5.62,9,-13,29),
         (.72,-.894,23.777,-5.938,10,-12,27),
         (.84,-4.227,21.977,-6.391,10,-11,16)),
+    # Roll the hammer outside the smith's right shoulder, then return
+    # the striking face to the same point on the anvil for both blows.
+    (SMITH,1):(
+        (.117,7.387,23.618,-6.947,47,9,-12),
+        (.231,8.424,26.388,-6.517,33,1,-8),
+        (.269,8.447,24.623,-8.237,1,2,-6),
+        (.313,6.761,20.711,-8.573,-49,1,-4),
+        (.34,4.297,18.321,-7.863,-76,0,0),
+        (.392,4.754,18.787,-7.741,-58,-3,-2),
+        (.488,7.316,22.113,-8.477,-16,-4,-4),
+        (.58,8.291,25.068,-7.027,23,0,-7),
+        (.628,8.191,22.672,-8.393,-16,-2,-9),
+        (.69,5.146,18.392,-8.031,-74,0,0),
+        (.77,5.438,18.627,-7.947,-62,1,-3),
+        (.867,8.113,20.677,-7.643,3,4,-9),
+        (.937,6.816,21.556,-6.548,48,8,-13)),
     (HERB,1):(
         (.21,.693,17.286,-5.637,1,7,3),
         (.53,.741,17.221,-5.677,4,-8,-4),
@@ -256,14 +272,13 @@ def cuff(a,s,side):
     continuous(a,name,result)
 
 
-def level(a,t,hand,world,job,s,walk):
+def level(a,t,hand,world,job,s):
     x,y,z=hand
     length,dz,allowance=FLOOR[job,s]
     torso=matrix(shift(a,'body',t))
     if job==SWEEP:
         allowance+=4.87*abs(sin(radians(world[2])))+2.67*abs(sin(radians(world[0])))
     rise=shift(a,'root',t,'position')[1]
-    if walk:allowance+=.964+.741*sin(2*pi*t*s)
     target=matrix(world)
     foot=apply(target,(0,-length,dz))
     height=14.18
@@ -273,13 +288,12 @@ def level(a,t,hand,world,job,s,walk):
 
 def direct(a,f,s,side,name):
     job=f.job
-    walk=name=='walk'
     work=name=='work'
     ground=(job,s) in FLOOR
     cargo=job in (BAKER,MARKET)
     guided=WORK.get((job,s)) if work else None
     if name=='repair' and job==MASON and s==1:guided=REPAIR
-    if not (cargo or ground or guided or walk):return False
+    if not (cargo or ground or guided):return False
     hand=(TIDE[f.v-1] if job==SAILOR and f.v else POSES[job][3:])[int(s<0)]
     initial,pole,tool=hand
     rest=(*initial,*tool)
@@ -296,7 +310,6 @@ def direct(a,f,s,side,name):
     names=('arm_'+side,'fore_'+side,'grip_'+side)
     curves=[{}, {}, {}]
     for t in sorted(times):
-        u=2*pi*t
         v=interpolate(t,frames)
         palm=v[:3]
         orient=v[3:]
@@ -306,17 +319,7 @@ def direct(a,f,s,side,name):
             offset=shift(a,basket,t,'position')
             p=apply(rot,(initial[0],0,0))
             palm=(p[0]+offset[0],initial[1]+p[1]+offset[1],initial[2]+p[2]+offset[2])
-        elif walk:
-            # Reserve the shoulder beat for walking. The horn drops to a
-            # carrying position until the crier is back at the stand.
-            dx=.216*cos(u)
-            dy=.243*sin(2*u)+(.42 if job==MASON and s==1 else 0)
-            dz=s*(.963 if ground else .54)*cos(u)
-            if job==HERALD:
-                palm=(s*7.011,17.643,-4.621)
-                orient=(2,11,19)
-            palm=(palm[0]+dx,palm[1]+dy,palm[2]+dz)
-        if ground:palm,orient=level(a,t,palm,orient,job,s,walk)
+        if ground:palm,orient=level(a,t,palm,orient,job,s)
         x,y,z=palm
         # Keep the wrist inside the elbow arc if a heavy tip is planted
         # during a deep bow. Only reduce horizontal reach.
@@ -354,6 +357,28 @@ def settle(a,base,side):
         continuous(a,key,keys)
 
 
+def apron(a,f,name):
+    # The upper bib moves with the chest. The lower leather hangs from
+    # the waist, lifted by the advancing knee. Balance the underlayer
+    # separately so it does not kick backward during a downward blow.
+    times={i/16 for i in range(17)}
+    for key in ('body','leg_right','leg_left'):
+        times.update(float(t)/a.seconds for t in a.tracks.get(key,{}).get('rotation',{}))
+    cloth={}
+    hem={}
+    for t in times:
+        bend,turn,roll=shift(a,'body',t)
+        old,twist,lean=shift(a,'hem',t)
+        lead=max(shift(a,'leg_'+side,t)[0] for s,side in SIDES)
+        advance=max(0,lead-5) if name=='walk' else 0
+        open_side=.684 if f.job==MASON else .488
+        give=.644 if f.job==SMITH else .816
+        cloth[t]=(1.271+give*advance-.958*bend,-turn*open_side,-.376*roll)
+        hem[t]=(.319*old-.914*bend,.42*twist-.23*turn,.518*lean-.267*roll)
+    continuous(a,'work_apron',cloth)
+    continuous(a,'hem',hem)
+
+
 def fit(p,f):
     base,stance=offsets(f)
     c=p.rig.clips['animation.'+p.role+'.idle']
@@ -364,15 +389,21 @@ def fit(p,f):
         else:set_pose(c,joint,render)
     for key,a in p.rig.clips.items():
         name=key.split('.')[-1]
+        if name=='walk':
+            from folk_street_walk import walking
+            walking(a,f)
+            continue
         if name in ('work','greet','talk','repair'):
             stand(a,*stance)
         if name in ('study','drink','lunch','row'):
             for d in a.tracks['root']['position'].values():
                 d[1]=round(d[1]-2.84,5)
-        if name in ('idle','work','walk','greet','talk','repair'):
+        if name in ('idle','work','greet','talk','repair'):
             for s,side in SIDES:
                 if not direct(a,f,s,side,name) and name!='idle':
                     settle(a,base,side)
+        if f.job in (SMITH,MASON) and name in ('idle','work','greet','talk','repair'):
+            apron(a,f,name)
         if f.job==CLERIC:
             for s,side in SIDES:
                 if name=='sleep':set_pose(a,'drape_'+side,(-7,s*17,-s*5))

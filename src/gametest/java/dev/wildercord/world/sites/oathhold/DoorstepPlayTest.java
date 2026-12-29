@@ -161,7 +161,23 @@ public final class DoorstepPlayTest extends CrewWalkTest {
         waitForTrip(0);
         int meet=world.getServer().computeOnServer(s->(int)baker.day().door().arrangement().meet());
         time(meet);
-        view("next_shift",648.1,2.62,-940.45,647,2.15,-943.2);
+        view("next_shift",644.1,2.51,-939.54,643.55,2.11,-943.2);
+        for(int i=0;i<810;i++){
+            if(world.getServer().computeOnServer(s->BreadPass.passing(baker.doorstep())))break;
+            client.waitTicks(1);
+        }
+        server(()->{
+            check(BreadPass.matched(baker.doorstep(),tenant.doorstep(),baker.getId(),tenant.getId())
+                && BreadPass.turn(baker.doorstep())==BreadPass.Turn.OFFER,"no paired offer "+describe());
+            check(loaves(tenant.getInventory())==0 && loaves(baker.getInventory())==1,"before contact "+describe());
+            System.out.println("BREAD shared clock "+BreadPass.age(baker.doorstep(),level.getGameTime())+" "+describe());
+        });
+        picture("offering");
+        for(int i=0;i<25;i++){
+            if(world.getServer().computeOnServer(s->BreadPass.age(baker.doorstep(),level.getGameTime())>=20))break;
+            client.waitTicks(1);
+        }
+        picture("palms");
         waitForTrip(1);
         server(()->{
             var result=tenant.day().door().arrangement();
@@ -172,7 +188,8 @@ public final class DoorstepPlayTest extends CrewWalkTest {
         });
         view("loaf",644.4,2.68,-939.4,643.65,2.13,-943);
         client.waitTicks(122);
-        server(()->check(loaves(tenant.getInventory())==1 && loaves(baker.getInventory())==0,"repeat payment"));
+        server(()->check(loaves(tenant.getInventory())==1 && loaves(baker.getInventory())==0
+            && baker.doorstep()==0 && tenant.doorstep()==0,"repeat payment or stuck pose"));
         meet("Quinn","thank_you",c->c.getUUID().equals(resident),true);
         pick(0);picture("kept");
         leave();

@@ -1,26 +1,42 @@
 package dev.wildercord.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.wildercord.aura.world.OathForm;
+import dev.wildercord.client.combat.ArticulatedCombat;
+import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.cast.events.EventLeader;
 import dev.wildercord.player.WildercordAttachments;
 import java.util.EnumMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.ZombieRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
 /** Per-renderer geometry and per-frame immutable data for event leaders.
- * The rival keeps the original player profile, armour and held items. */
+ * The rival still carries the original equipment and copied spell. The
+ * small reflected item belongs to a moving shard on the new body. */
 public final class EventMantle {
     private static final EventLeader[] ROLES=EventLeader.values();
-    private record Frame(EventLeader role,int move,float yaw,float age,double stride) {}
+    static final String SHARD="left_glass0";
+    private record Frame(EventLeader role,int move,float yaw,float age,double stride,
+                         @Nullable ItemStackRenderState reflection) {}
     private static final RenderStateDataKey<Frame> KEY=RenderStateDataKey.create(()->"wildercord:leader");
     private final EnumMap<EventLeader,BeastRig> rigs=new EnumMap<>(EventLeader.class);
 
     public static void extract(LivingEntity entity,LivingEntityRenderState state,float partial){
+        if(state.getData(KEY)!=null)state.setData(KEY,null);
         var pose=entity.getAttached(WildercordAttachments.LEADER_POSE);
         if(pose==null || !(entity instanceof Mob mob) || pose.role()<0 || pose.role()>=ROLES.length)return;
         EventLeader role=ROLES[pose.role()];
@@ -40,7 +56,31 @@ public final class EventMantle {
                 stride=OathForm.direction(yaw).clear(mob,move.distance(future(move,t)));
         }
         if(role==EventLeader.SHADOW && id>0)state.bodyRot=yaw;
-        state.setData(KEY,new Frame(role,id,yaw,t,stride));
+        ItemStackRenderState reflection=null;
+        if(role==EventLeader.SHADOW && state instanceof ZombieRenderState && !state.isInvisible) {
+            ItemStack held=mob.getMainHandItem();
+            if(reflects(held)){
+                var item=new ItemStackRenderState();
+                Minecraft.getInstance().getItemModelResolver().updateForLiving(item,held,ItemDisplayContext.NONE,mob);
+                if(!item.isEmpty())reflection=item;
+            }
+        }
+        state.setData(KEY,new Frame(role,id,yaw,t,stride,reflection));
+    }
+
+    /** The game supplies an iron sword when the player has no held item.
+     * Never resolve a skull or a dynamic profile for the tiny reflection.
+     * The shard has its own painted surface when the item is absent. */
+    public static boolean reflects(ItemStack held){
+        return !held.isEmpty() && reflects(held.getItem(),held.has(DataComponents.PROFILE));
+    }
+
+    static boolean reflects(net.minecraft.world.item.Item item,boolean hasProfile){
+        return !hasProfile && item!=Items.PLAYER_HEAD && item!=Items.AIR;
+    }
+
+    static boolean ownsReflection(boolean zombie,@Nullable Boolean knownLayers){
+        return zombie && !Boolean.FALSE.equals(knownLayers);
     }
 
     private static float future(EventLeader.Move move,float t){
@@ -49,15 +89,17 @@ public final class EventMantle {
 
     public static boolean replace(LivingEntityRenderState state){
         Frame s=state.getData(KEY);
-        return s!=null && s.role!=EventLeader.SHADOW;
+        return s!=null && (s.role!=EventLeader.SHADOW || ownsReflection(state instanceof ZombieRenderState,
+            state.getData(ArticulatedCombat.KNOWN_LAYERS)));
     }
 
     public static boolean rival(LivingEntityRenderState state){
         Frame s=state.getData(KEY);
-        return s!=null && s.role==EventLeader.SHADOW;
+        return s!=null && s.role==EventLeader.SHADOW && !replace(state);
     }
 
-    /** Keep vanilla head, hands, equipment and armour layers on their
+    /** Compatibility for a rival with unrecognised renderer layers.
+     * Keep vanilla head, hands, equipment and armour layers on their
      * original skeleton. Replace the two outstretched zombie arms with
      * a low guard and a free hand that directs the reflected spell. */
     public static void conduct(net.minecraft.client.model.monster.zombie.ZombieModel<?> model,
@@ -96,12 +138,12 @@ public final class EventMantle {
     }
 
     public static boolean present(LivingEntityRenderState state){
-        return state.getData(KEY)!=null;
+        return replace(state);
     }
 
     public void submit(LivingEntityRenderState v,PoseStack stack,SubmitNodeCollector collector){
         Frame s=v.getData(KEY);
-        if(s==null || v.isInvisibleToPlayer)return;
+        if(s==null || v.isInvisibleToPlayer || !replace(v))return;
         BeastRig rig=rigs.computeIfAbsent(s.role,role->new BeastRig(role.model));
         var move=s.move==0?null:s.role.move(s.move);
         float age=s.age;
@@ -115,9 +157,25 @@ public final class EventMantle {
             int hit=move.field()==null?move.warning():move.field().contact(move.field().current(age));
             light+=.44F*Mth.clamp(1-Math.abs(hit-age)/14,0,1);
         }
-        float opacity=v.isInvisible?.17F:s.role==EventLeader.SHADOW?.83F:1;
+        float opacity=v.isInvisible?.17F:1;
         rig.submit(stack,collector,v.lightCoords,s.yaw,v.scale,v.hasRedOverlay,v.walkAnimationSpeed>.06F,
             v.ageInTicks,motion,light,1,opacity);
+        if(s.reflection!=null && !v.isInvisible && v.deathTime<=0) {
+            var socket=rig.socket(SHARD,v.walkAnimationSpeed>.06F,v.ageInTicks,motion);
+            stack.pushPose();
+            try {
+                RenderCompat.rotateDegrees(stack,Axis.YP,180-s.yaw);
+                float unit=v.scale/16;
+                stack.scale(unit,unit,unit);
+                stack.mulPose(socket);
+                stack.translate(0,0,-1.13);
+                RenderCompat.rotateDegrees(stack,Axis.ZP,32);
+                stack.scale(2.48F,2.48F,.19F);
+                s.reflection.submit(stack,collector,v.lightCoords,OverlayTexture.NO_OVERLAY,0);
+            } finally {
+                stack.popPose();
+            }
+        }
         if(move==null || !move.steel() || age>=move.warning() || v.deathTime>0 || v.isInvisible)return;
         float u=age/move.warning();
         int alpha=(int)(57*Mth.clamp(u*4,0,1)*Mth.clamp((1-u)*7,0,1));

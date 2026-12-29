@@ -29,6 +29,42 @@ final class Doorstep {
     private long lastGift=Long.MIN_VALUE;
     private boolean greeted;
 
+    private static void pair(OathholdCitizen a,OathholdCitizen b,boolean bread,long t){
+        a.doorstep(BreadPass.cue(b.getId(),t,bread?BreadPass.Turn.OFFER:BreadPass.Turn.SPEAK));
+        b.doorstep(BreadPass.cue(a.getId(),t,bread?BreadPass.Turn.ACCEPT:BreadPass.Turn.LISTEN));
+    }
+    private void release(@Nullable Doorstep other){
+        long cue=me.doorstep();
+        if(other!=null && BreadPass.matched(cue,other.me.doorstep(),me.getId(),other.me.getId()))
+            other.me.doorstep(0);
+        me.doorstep(0);
+    }
+    // A look can continue between turns. The host and courier stay at
+    // their own feet through the exchange, including the recovery.
+    private void face(OathholdCitizen peer){
+        var delta=peer.position().subtract(me.position());
+        me.day().feet.look(delta.x,delta.z,.43F);
+        me.getLookControl().setLookAt(peer,32,19);
+    }
+    private boolean handover(ServerLevel level,long cue){
+        if(!BreadPass.passing(cue))return false;
+        int age=BreadPass.age(cue,now());
+        var peer=level.getEntity(BreadPass.other(cue)) instanceof OathholdCitizen p?p:null;
+        var home=peer==null?null:peer.day().door();
+        if(age>=BreadPass.END || home==null || !BreadPass.matched(cue,peer.doorstep(),me.getId(),peer.getId())
+            || !safe() || !home.safe() || !me.freeForWork() || !peer.freeForWork()
+            || !BreadPass.inReach(peer.position().subtract(me.position())) || !me.hasLineOfSight(peer)){
+            release(home);
+            return false;
+        }
+        face(peer);
+        if(age==BreadPass.CONTACT && BreadPass.turn(cue)==BreadPass.Turn.OFFER){
+            if(parcel==null || !parcel.carrying() || !parcel.round(sky()) ||
+                !parcel.opposite(home.parcel,me.getUUID(),peer.getUUID()) || !deliver(home))release(home);
+        }
+        return true;
+    }
+
     Doorstep(OathholdCitizen who){me=who;}
     void load(ValueInput in){
         parcel=in.read("BreakfastRound",TwoLoaves.CODEC).orElse(null);
@@ -113,10 +149,15 @@ final class Doorstep {
         var door=host.day().door();
         if(door==null || !door.safe() || me.distanceToSqr(host)>12.25 || !me.hasLineOfSight(host))return;
         long t=now(),sky=sky();
-        if(talk!=null || door.talk!=null)return;
+        if(talk!=null || door.talk!=null || me.doorstep()!=0 || host.doorstep()!=0)return;
         refresh(sky);door.refresh(sky);
         if(parcel!=null && parcel.carrying() && parcel.round(sky) && parcel.opposite(door.parcel,me.getUUID(),host.getUUID())){
-            deliver(door);return;
+            if(me.freeForWork() && host.freeForWork() && BreadPass.inReach(host.position().subtract(me.position()))
+                && TwoLoaves.slot(me.getInventory(),false)>=0 && TwoLoaves.slot(host.getInventory(),true)>=0){
+                pair(me,host,true,t);
+                face(host);door.face(me);
+            }
+            return;
         }
         if(t<quietUntil || t<door.quietUntil || !me.freeForWork() || !host.freeForWork())return;
         var clock=me.day().hours();
@@ -139,11 +180,13 @@ final class Doorstep {
     }
 
     private void end(@Nullable Doorstep other){
+        release(other);
         if(other!=null && other.talk==talk)other.talk=null;
         talk=null;
     }
     void tick(ServerLevel l){
         long t=now();
+        if(handover(l,me.doorstep()))return;
         if(talk==null){
             if((t+me.getId())%79==0){
                 refresh(sky());
@@ -171,8 +214,8 @@ final class Doorstep {
         }
         if(!me.freeForWork() || !other.freeForWork())return;
         if(!a.out.equals(me.getUUID()))return;
-        me.getLookControl().setLookAt(other,26,19);
-        other.getLookControl().setLookAt(me,26,19);
+        face(other);
+        pal.face(me);
         if(t<a.next || Utterance.speaking(me) || Utterance.speaking(other))return;
         if(a.part==4){
             if(a.topic==2){
@@ -190,8 +233,8 @@ final class Doorstep {
         var listener=speaker==me?other:me;
         String words=a.topic==2?roundLine(beat,other.day().hunger(),Life.trait(other,PRIDE)):
             DayBook.of(other.archetype()).line(a.topic,beat);
+        pair(speaker,listener,false,t);
         speak(speaker,listener,words);
-        if(beat==1 || beat==2)speaker.triggerWorkSwing();
         a.next=t+clamp(words.length()+29,64,135);
     }
     static String roundLine(int i,int hunger,int pride){
@@ -225,18 +268,18 @@ final class Doorstep {
         Life.remember(host.me,me,PROMISE,"bread round");
         return true;
     }
-    private void deliver(Doorstep host){
-        if(!me.freeForWork() || !host.me.freeForWork() || !Knock.peaceful(host.me))return;
-        if(!TwoLoaves.transfer(me.getInventory(),host.me.getInventory()))return;
+    private boolean deliver(Doorstep host){
+        if(!TwoLoaves.transfer(me.getInventory(),host.me.getInventory()))return false;
         parcel=parcel.close(TwoLoaves.GIVEN);host.parcel=host.parcel.close(TwoLoaves.GIVEN);
         Life.remember(host.me,me,KEPT,"bread round");
         Life.remember(me,host.me,SHARED,"bread round");
         if(!parcel.sponsor().equals(LifeHistory.NONE))
             Life.remember(host.me,parcel.sponsor(),HELP,"paid bread",me,1);
-        me.triggerWorkSwing();host.me.triggerWorkSwing();
         quietUntil=host.quietUntil=now()+3400;
+        host.offeredAt=now()+141;
         speak(host.me,me,parcel.meet()-parcel.agreed()>CityHours.DAY+16000?
             "I thought you'd forgotten. Come lean here. I'll break it.":"You did bring it! Here, you have the heel. It's still warm.");
+        return true;
     }
 
     private void thank(ServerLevel level){

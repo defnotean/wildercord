@@ -124,14 +124,18 @@ def herald(p,f):
     horn(p.grip[-1],-f.shoulder)
 
 def stonework(p,a):
-    worn=p.rig.texture('plaster_fleck',26,29,lambda x,y:
-        ('plaster',3-((x+y*5)%3))
-        if (x*41+y*13)%19<((y-13)**2*.024+2) and y>13 or
-        (x-4)**2+(y-24)**2<11 or (x-6)**2+(y-21)**2<9 or
-        (x-20)**2+(y-26)**2<19 else None)
-    panel(a,A,(.109,5.559,-3.864,7.691),(0,16.624,-2.963,6.567),
+    def dust(x,y):
+        white=(x-4)**2+(y-24)**2<13 or (x-7)**2+(y-21)**2<7 or (x-19)**2+(y-26)**2<14
+        fleck=y>13 and (x*31+y*197+x*y*11)%107<max(2,(y-13)*.88)
+        if white or fleck:
+            return ('plaster',3 if (x*7+y*11)%17<10 else 2)
+        return None
+    worn=p.rig.texture('plaster_fleck',26,29,dust)
+    tools=a
+    a=a.joint('work_apron',0,16.473,-3.093)
+    panel(a,A,(.109,5.559,-4.131,7.947),(0,16.624,-3.097,6.567),
           d=.968,face=worn,fall=.053)
-    panel(a,D,(-.214,11.139,-3.612,5.981),(-.154,15.992,-3.294,5.336),d=.797,fall=.09)
+    panel(a,D,(-.214,11.139,-3.844,5.981),(-.154,15.992,-3.361,5.336),d=.797,fall=.09)
     bevel(a,A,-.086,15.893,-3.608,5.676,.774,1.372,.166,rz=4)
     for s in S:
         bevel(a,'marigold',s*2.614,15.86+s*.141,-4.329,.341,.368,.197,.134)
@@ -139,10 +143,10 @@ def stonework(p,a):
     for i in (-1,0,1):
         x=i*1.413
         y=20.057 if not i else 18.356+.471*i
-        strip(a,L,(x,15.597,-3.829),(x*1.337,y,-3.619),.473,.593)
-        bevel(a,'links',x*1.277,y-.286,-3.626,.783,1.626,1.039,.182,rz=-11*i)
+        strip(tools,L,(x,15.597,-3.829),(x*1.337,y,-3.619),.473,.593)
+        bevel(tools,'links',x*1.277,y-.286,-3.626,.783,1.626,1.039,.182,rz=-11*i)
         if not i:
-            bevel(a,'silver',0,y+.274,-3.639,2.228,1.014,1.383,.141,rz=3)
+            bevel(tools,'silver',0,y+.274,-3.639,2.228,1.014,1.383,.141,rz=3)
     pts=[(-4.547,10.769,-4.667),(-3.096,14.946,-4.528),(-.393,11.669,-4.779)]
     for k in range(3):
         strip(a,G,pts[k],pts[(k+1)%3],.624,.583)
@@ -392,13 +396,20 @@ def casque(p,f):
     bevel(b,'gear',0,34.527,.468,2.617,1.452,2.969,.21)
     bevel(b,G,0,35.127,.591,2.093,.672,2.341,.203)
     a=b.joint('crest',0,35.391,.601)
-    for n in range(8):
-        x=.844*n
-        y=35.806+n*1.276-.257*n*n
-        z=.67+n*.336
-        r=1.114+.099*n-.024*n*n
-        bevel(a,A,x,y,z,r*2.347,2.294,r*2.393,.218,rz=33-11*n)
-        bevel(a,F,x+.571,y-.726,z-.878,r*1.987,1.748,r*1.543,.219,rz=27-9*n)
+    # Arch from the socket in a broad curve, then hang free of the
+    # helmet. Split the vane into shorter stepped feathers along the keel.
+    sweep=[(.117,35.691,.667),(1.09,36.587,.76),(2.394,37.193,.739),
+           (3.757,37.271,.774),(5.152,36.748,.863),(6.143,35.825,.931),
+           (6.684,34.623,1.123),(6.924,33.037,1.277),(6.811,31.528,1.439),
+           (6.528,30.172,1.621)]
+    for n,((x,y,z),end) in enumerate(zip(sweep,sweep[1:])):
+        w=2.567 if n<6 else 2.346-.479*(n-6)
+        strip(a,A,(x,y,z),end,w,2.637,end=(w if n<8 else .672,2.113),lap=.411)
+        t=radians(32-n*13)
+        dx,dy=sin(t),-cos(t)
+        length=1.637+sin(radians(n*23))*.514
+        strip(a,F,(x+.219,y-.231,z-.661),(x+length*dx,y+length*dy,z-1.043),
+              1.683,1.719,end=(.811,1.164))
     p.motion.append(('crest',(8,6,3),.16))
 
 

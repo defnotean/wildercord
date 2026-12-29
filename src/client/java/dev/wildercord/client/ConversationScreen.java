@@ -53,8 +53,13 @@ public final class ConversationScreen extends Screen {
             }
         });
     }
+    private static Component heading(Component name,Component place){
+        String before=name.getString(),shortName=DialogueSize.speaker(before,place.getString());
+        return before.equals(shortName)?name:Component.literal(shortName).withStyle(name.getStyle());
+    }
+
     private ConversationScreen(LivingEntity speaker,Say page){
-        super(speaker.getName());
+        super(heading(speaker.getName(),page.place()));
         this.speaker=speaker;
         this.page=page;
         SpeakingPace.log(title,page.words());

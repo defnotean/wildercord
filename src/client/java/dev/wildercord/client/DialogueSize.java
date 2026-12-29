@@ -5,6 +5,13 @@ package dev.wildercord.client;
  * make a paragraph fit. The reader can turn the text independently. */
 record DialogueSize(int width,int height,int columns,int rows,int lines,int header,int step,
                     int reply,int meter,int textWidth,int cell,boolean pages) {
+    /** Ordinary city names may already carry their job after a dash. */
+    static String speaker(String name,String place){
+        String tail=" — "+place;
+        return !place.isBlank() && name.length()>tail.length() && name.endsWith(tail)
+            ?name.substring(0,name.length()-tail.length()):name;
+    }
+
     static DialogueSize fit(int width,int height,int choices,int longest,int words,boolean bars,boolean large){
         if(choices<0 || choices>6)throw new IllegalArgumentException("Unexpected replies");
         int w=Math.max(144,Math.min(large?662:556,width-(width<400?8:16)));

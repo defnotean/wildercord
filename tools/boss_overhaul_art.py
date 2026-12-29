@@ -58,6 +58,7 @@ PORTRAITS=(
     rootcoil_bloom,sandmaw_wyrm,hollow_bell,kiln_widow,
     timbermaul_bear,giant_matriarch,giant_elder,giant_colossus,
     guardian_yuki,guardian_odie,guardian_freya,guardian_kuro,
+    bandit_captain,riftcaller,tribulation_herald,tribulation_shadow,
 )
 
 

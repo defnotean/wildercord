@@ -3,11 +3,14 @@ package dev.wildercord.aura.world;
 import dev.wildercord.aura.world.Friendship.Part;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.world.sites.oathhold.EighthTurn;
+import dev.wildercord.world.sites.oathhold.Knock;
+import dev.wildercord.aura.world.TrainingNotes.Outcome;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.AABB;
 
 /** A visitor can invite one of the residents to take a walk or spar.
  * Only settled memories persist. Nothing here can hit a bystander,
@@ -21,12 +24,16 @@ public final class SectCompany {
     private ServerPlayer guest;
     private int score,round;
     private long begin=-1,turn,expires,next;
-    private boolean crouched,parried,struck;
+    private boolean crouched,guard,contact;
+    private AABB origin;
+    private boolean crossed;
+    private long lease;
+    private TrainingNotes.Mark focus,previous;
+    private CourtWalk walk;
     private float yaw;
     private RoadForm form;
     private java.util.List<RoadForm.Cut> sequence;
     private double distance;
-    private net.minecraft.world.phys.Vec3 prior;
     private int line,eating;
     void snack(){eating=56;}
 
@@ -72,19 +79,25 @@ public final class SectCompany {
     }
     private boolean reserve(SectMember m,ServerPlayer p,Activity kind,int style){
         if(busy() || !free(m) || kind!=Activity.WALK && kind!=Activity.RIBBON && !m.rank().sword())return false;
-        dance=kind==Activity.RIBBON?new RibbonLesson(style):null;
+        if(m.level()!=p.level() || p.isRemoved() || p.distanceToSqr(m)>49 || !m.hasLineOfSight(p)
+                || m.talkingWithAnother(p) || !Knock.peaceful(m) || !Knock.peaceful(p))return false;
         if(kind==Activity.RECITAL){
             int ending=CourtHistories.read(p,m).ending();
             if(ending<1)return false;
             sequence=CourtLesson.of(m.school()).form(ending);
         }else sequence=null;
+        if(kind!=Activity.RIBBON && !Knock.reserve(p,m,240))return false;
+        lease=kind==Activity.RIBBON?0:m.level().getGameTime()+240;
+        dance=kind==Activity.RIBBON?new RibbonLesson(style):null;
         guest=p;
         job=kind;
         score=round=line=0;
         turn=begin=-1;
-        expires=m.level().getGameTime()+FolkTalk.TIMEOUT+40;
+        expires=m.level().getGameTime()+FolkTalk.TIMEOUT;
         distance=0;
-        prior=m.position();
+        walk=null;
+        focus=null;
+        previous=kind==Activity.PRACTICE?TrainingNotes.last(m,p):null;
         return true;
     }
 
@@ -96,8 +109,9 @@ public final class SectCompany {
         }else if(success){
             boolean walk=job==Activity.WALK;
             if(Friendship.record(guest,m,walk?Part.WALK:Part.PRACTICE,walk?12:7+score*4,score)){
-                if(walk)m.friends().adjust(m.person().friend(),2);
+                if(walk)this.walk.remember(m,guest);
                 else{
+                    TrainingNotes.save(m,guest,focus);
                     m.life().lesson(m.level().getGameTime());
                     m.life().improve(75+score*51,m.level().getGameTime());
                 }
@@ -108,6 +122,11 @@ public final class SectCompany {
         if(lesson(m.matchCode()))m.match(0,0,BlockPos.ZERO);
         m.getNavigation().stop();
         m.reconsider();
+        if(lease>0 && !guest.isRemoved())Knock.finish(guest,m);
+        lease=0;
+        walk=null;
+        previous=focus=null;
+        origin=null;
         guest=null;
         job=null;
         form=null;
@@ -133,6 +152,21 @@ public final class SectCompany {
         return true;
     }
 
+    /** Runs before the conversation's early return. A reader may take
+     * the full page timeout, but cannot keep a place from another room. */
+    void hold(SectMember m,ServerLevel level,long now){
+        if(lease==0)return;
+        if(guest.level()!=level || guest.isRemoved() || !Knock.peaceful(guest) || !Knock.peaceful(m)
+                || now>=lease || !Knock.free(guest,m)
+                || begin<0 && (now>=expires || guest.distanceToSqr(m)>36 || !guest.hasLineOfSight(m)
+                    || FolkTalk.inConversation(guest) && !FolkTalk.listening(guest,m))
+                || now+80>=lease && !Knock.reserve(guest,m,240)){
+            done(m,false);
+            return;
+        }
+        if(now+80>=lease)lease=now+240;
+    }
+
     boolean tick(SectMember m,ServerLevel level,long now){
         if(eating>0 && (!busy() || walking())){
             if(busy()){
@@ -142,7 +176,7 @@ public final class SectCompany {
                 }else{
                     if(begin>=0)begin++;
                     expires++;
-                    prior=m.position();
+                    if(walk!=null)walk.pause(m,guest);
                 }
             }
             m.getNavigation().stop();
@@ -159,6 +193,7 @@ public final class SectCompany {
         }
         if(begin<0){
             begin=now;
+            if(job==Activity.WALK)walk=new CourtWalk(m,guest);
             expires=now+(job==Activity.WALK?1460:610);
             next=begin;
             crouched=guest.isShiftKeyDown();
@@ -180,8 +215,7 @@ public final class SectCompany {
             done(m,false);
             return;
         }
-        distance+=Math.min(.47,m.position().distanceTo(prior));
-        prior=m.position();
+        distance=walk.advance(m,guest,now,line);
         var nav=m.getNavigation();
         if(m.distanceToSqr(guest)>6.25){
             if(now>=next){
@@ -192,18 +226,15 @@ public final class SectCompany {
         }else{
             nav.stop();
             m.attend(m.speechEnd()>now?SectDuty.SOCIAL:SectDuty.LISTEN);
+            if(m.position().subtract(guest.position()).horizontalDistanceSqr()>.28){
+                float to=(float)Math.toDegrees(Math.atan2(m.getX()-guest.getX(),guest.getZ()-m.getZ()));
+                m.face(net.minecraft.util.Mth.rotLerp(.19F,m.getYRot(),to));
+            }
         }
         m.getLookControl().setLookAt(guest,22,19);
-        if(line<3 && (line==0 || distance>=line*6) && now-begin>=line*100 && m.distanceToSqr(guest)<40){
-            var words=switch(line++){
-                case 0 -> text("walk_open",guest.getName());
-                case 1 -> text("walk."+m.person().rig(),m.person().friend().nameIn(m.campus()));
-                default -> text("walk_home");
-            };
-            guest.sendSystemMessage(m.getName().copy().append("  ").append(words));
-            m.tell(words,now+84);
-        }
-        if(line>=3 && now>=begin+292 && m.distanceToSqr(guest)<20)done(m,true);
+        if(line<3 && (line==0 || distance>=line*6) && now-begin>=line*100 && m.distanceToSqr(guest)<40
+                && m.hasLineOfSight(guest) && m.speechEnd()<=now)walk.speak(m,guest,now,line++);
+        if(line>=3 && now>=begin+292 && m.distanceToSqr(guest)<20 && m.hasLineOfSight(guest))done(m,true);
     }
 
     private void beginTurn(SectMember m,long now){
@@ -215,27 +246,31 @@ public final class SectCompany {
         int level=Math.clamp(1+m.power()/17,1,5);
         int index=m.seat()+Friendship.of(guest,m).practices()*3+round;
         var kind=new RoadForm.Figure(RoadForm.Kind.TEACHER,m.school());
-        var cut=sequence!=null?sequence.get(round):kind.decide(index,round==1 && m.distanceToSqr(guest)>6,round==2 && score>0,false);
+        var cut=sequence!=null?sequence.get(round):
+            round==0 && previous!=null && previous.repeat()?previous.cut():
+            kind.decide(index,round==1 && m.distanceToSqr(guest)>6,round==2 && score>0,false);
         int code=LESSON|cut.ordinal()|grade<<4|level<<6;
         form=move(m,code);
         m.match(code,turn,m.blockPosition());
-        struck=parried=false;
+        guard=contact=crossed=false;
+        origin=guest.getBoundingBox();
         overlay("read",round+1);
     }
 
     private void respond(long now){
-        if(form==null || struck || parried)return;
+        if(form==null || contact || guard)return;
         int t=(int)(now-turn);
         if(t<form.launch-5){overlay("soon");return;}
         if(t>form.contact+1)return;
-        parried=true;
-        overlay("caught");
+        guard=true;
+        guest.sendOverlayMessage(Component.literal("Guard set. Watch the edge."));
     }
 
     private void practice(SectMember m,ServerLevel level,long now){
         double range=m.distanceToSqr(guest);
         boolean sight=m.hasLineOfSight(guest);
-        if(range>6*6 || !sight || Math.abs(guest.getY()-m.getY())>1.08){
+        if(range>6*6 || !sight || Math.abs(guest.getY()-m.getY())>1.08
+                || PracticeLane.occupied(level,m,guest)){
             done(m,false);
             return;
         }
@@ -267,21 +302,40 @@ public final class SectCompany {
         boolean key=guest.isShiftKeyDown();
         if(key && !crouched)respond(now);
         crouched=key;
-        if(t==form.launch)FenceSound.at(level,m.position().add(0,1,0),FenceSound.lesson(form.cut),false,.49,1.08);
-        if(t==form.contact && parried){
-            var hit=WeaponPath.meet(m,form.sweep(t,yaw,0,0),m.position(),guest);
-            if(hit!=null)FenceSound.at(level,hit.point(),FenceSound.Cut.GLANCE,false,.56,1.09);
+        if(t==form.launch){
+            WeaponPath.observe(guest);
+            FenceSound.at(level,m.position().add(0,1,0),FenceSound.lesson(form.cut),false,.49,1.08);
         }
-        if(!struck && !parried && form.dangerous(t) &&
-                WeaponPath.meet(m,form.sweep(t,yaw,0,0),m.position(),guest)!=null){
-            struck=true;
-            FenceSound.at(level,guest.position().add(0,1,0),FenceSound.Cut.CHECK,false,.22,1.06);
-            overlay("point");
+        if(!contact && form.dangerous(t)){
+            var sweep=form.sweep(t,yaw,0,0);
+            var hit=WeaponPath.meet(m,sweep,m.position(),guest);
+            // A sidestep earns a dodge only when that same edge crossed
+            // the visitor's original stance. A short cut stays a miss.
+            if(!crossed && sweep.touch(m.position(),origin,origin)!=null)crossed=true;
+            if(hit!=null){
+                contact=true;
+                FenceSound.at(level,hit.point(),guard?FenceSound.Cut.GLANCE:FenceSound.Cut.CHECK,
+                    false,guard?.56:.22,guard?1.09:1.06);
+                overlay(guard?"caught":"point");
+            }
         }
         if(t==form.finish+1){
-            boolean fair=range<=13;
-            if(!struck && fair)score++;
-            overlay(!fair?"boundary":struck?"tag":parried?"guard":"evade",score,round+1);
+            boolean step=crossed && guest.position().subtract(origin.getBottomCenter()).horizontalDistanceSqr()>.24*.24;
+            Outcome result=TrainingNotes.result(guard,contact,step,range<=13);
+            var mark=new TrainingNotes.Mark(form.cut,result);
+            focus=TrainingNotes.remember(focus,mark);
+            if(result.earned)score++;
+            if(result==Outcome.SET || result==Outcome.SHORT){
+                guest.sendOverlayMessage(Component.literal(mark.answer()+"  ·  "+score+" / "+(round+1)));
+            }else{
+                overlay(switch(result){
+                    case OUT->"boundary";
+                    case TOUCH->"tag";
+                    case PARRY->"guard";
+                    default->"evade";
+                },score,round+1);
+                m.tell(Component.literal(mark.answer()),now+form.length-form.finish+20);
+            }
         }
         if(t>=form.length){
             round++;

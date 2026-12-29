@@ -16,7 +16,7 @@ final class SectOutingTalk {
     static final int TOPIC=60, ROTA=61, TOMORROW=62, MEMORY=63, START=64, SILENT=80;
     private static final Job[] JOBS=Job.values();
     private static Choice say(String line,int next){return new Choice(Component.literal(line),next);}
-    static Choice topic(){return say("Join in or check the rota.",TOPIC);}
+    static Choice topic(){return say("Join in or plan",TOPIC);}
     private static Choice back(){return SectVisits.ask("back",0);}
 
     static boolean accepts(int route){
@@ -26,7 +26,7 @@ final class SectOutingTalk {
         if(route==ROTA || route==TOMORROW){
             boolean tomorrow=route==TOMORROW;
             String line=m.gathering().grounds()?rota(m.campus(),Friendship.day(m)+(tomorrow?1:0),tomorrow):
-                "Our school has no hunting grounds. You can still work with the cook or help sweep the court.";
+                "No hunting grounds here. Try the cook or the sweeper.";
             return new Page(Component.literal(line),0,say(tomorrow?"Today":"Tomorrow",tomorrow?ROTA:TOMORROW),topic(),back());
         }
         String memory=recall(m,p);
@@ -36,7 +36,7 @@ final class SectOutingTalk {
             Job task=JOBS[route-(silent?SILENT:START)];
             String reason=m.outing.begin(m,p,task,silent);
             if(!reason.isEmpty())return new Page(Component.literal(reason),0,topic(),back());
-            return new Page(Component.literal("Close this page and follow me. "+cue(task)+" Use on me again to leave."),0);
+            return new Page(Component.literal("Close this page. "+cue(task)+" Use on me to leave."),0);
         }
         var options=new ArrayList<Choice>();
         Job current=SectOuting.work(m);
@@ -45,13 +45,13 @@ final class SectOutingTalk {
         Job sky=SectDay.sunset(clock)?Job.DUSK:Job.NIGHT;
         if(SectOuting.enoughTime(sky,clock)){
             options.add(say(sky.title,START+sky.ordinal()));
-            options.add(say("Watch quietly together.",SILENT+sky.ordinal()));
+            options.add(say("Quiet company",SILENT+sky.ordinal()));
         }
-        options.add(say("Who's out gathering?",ROTA));
-        if(!memory.isEmpty())options.add(say("Remember last time?",MEMORY));
+        options.add(say("Who's on duty?",ROTA));
+        if(!memory.isEmpty())options.add(say("Last time?",MEMORY));
         options.add(back());
         String line=current!=null?invitation(current):SectOuting.enoughTime(sky,clock)?invitation(sky):
-            "We head out at midday. The cooks need hands at dawn and in the afternoon. For a walk, try a clear evening.";
+            "We gather at noon, cook at dawn and walk at dusk.";
         return new Page(Component.literal(line),options,0);
     }
 
@@ -70,28 +70,28 @@ final class SectOutingTalk {
 
     static String invitation(Job task){
         return switch(task){
-            case TRACK->"Two sets of eyes see more. Point out a rabbit in the school wood and I'll make the cut.";
-            case POND->"I can work the line if you hold the net. Will you come down to the jetty?";
-            case SPRING->"One end of that pole will be digging into my shoulder all morning. Take the other end at the spring?";
-            case FIELD->"Can you catch the stalks as I cut? We lose half the grain to the path if I tie them myself.";
-            case SWEEP_UP->"The wind keeps throwing the leaves back at me. Hold the sack down for a minute?";
-            case POT->"I'll show you where to cut. If we're both hungry when the bell goes, we'll split the first bowl.";
-            case BOWL->"There's room at the table. Let's eat from the same bowl and leave the next one for a late arrival.";
-            case DUSK->"The sun's about to drop behind the roofs. Come out for a moment?";
-            case NIGHT->"See that gap in the roofs? You can see right out to the edge of the sky from there.";
+            case TRACK->"The rabbits see me coming. Spot one for me?";
+            case POND->"I'll work the line. Can you hold the net?";
+            case SPRING->"This pole cuts into my shoulder. Take the other end?";
+            case FIELD->"Catch the stalks as I cut? We lose less grain that way.";
+            case SWEEP_UP->"The wind's winning. Can you hold the sack open?";
+            case POT->"I'll show you where to cut. Want a taste later?";
+            case BOWL->"Move up a bit. Shall we split a bowl?";
+            case DUSK->"One more minute of sun on the tiles. Coming?";
+            case NIGHT->"See that gap in the roofs? We can watch the stars.";
         };
     }
 
     static String cue(Job task){
         return switch(task){
-            case TRACK->"Crouch empty-handed beside me and look at a rabbit in the wood.";
-            case POND->"Crouch empty-handed beside me at the float.";
-            case SPRING->"Crouch empty-handed beside me as I draw water.";
-            case FIELD->"Crouch empty-handed beside me in the ripe row.";
-            case SWEEP_UP->"Crouch empty-handed beside the broom. Stay until the path is clear.";
-            case POT->"Crouch empty-handed beside me at the board or stove, then follow the pot.";
-            case BOWL->"Crouch empty-handed beside me at my seat to share the bowl.";
-            case DUSK,NIGHT->"Walk with me. Stay close under the open sky.";
+            case TRACK->"Crouch empty-handed and look at a rabbit.";
+            case POND->"Crouch empty-handed by my float.";
+            case SPRING->"Crouch empty-handed by the spring.";
+            case FIELD->"Crouch empty-handed in my row.";
+            case SWEEP_UP->"Crouch empty-handed by my broom.";
+            case POT->"Crouch empty-handed by the board or stove.";
+            case BOWL->"Crouch empty-handed by my seat.";
+            case DUSK,NIGHT->"Walk beside me under the open sky.";
         };
     }
     static String support(Job task){
@@ -101,7 +101,7 @@ final class SectOutingTalk {
             case SPRING->"There we go. Up with the other end!";
             case FIELD->"A thumb's width below the ears. Hold them there.";
             case SWEEP_UP->"Good. Put a foot on that corner.";
-            case POT->"Keep that rhythm. The last bit cooks faster than the first.";
+            case POT->"Good. Now keep your thumb tucked in.";
             default->throw new IllegalArgumentException(task.name());
         };
     }
@@ -109,9 +109,9 @@ final class SectOutingTalk {
         return switch(task){
             case TRACK->"That's supper on the shelf. You saw it well before I did.";
             case POND->"Straight into the basket. My sleeves are dry for once!";
-            case SPRING->"Look at the waterline. All that way and hardly a drop spilled.";
+            case SPRING->"All that way and hardly a drop spilled.";
             case FIELD->"Hear that rattle in the crate? That's tomorrow's bread.";
-            case SWEEP_UP->"That's the last leaf. I'm going to enjoy this for as long as the wind lets me.";
+            case SWEEP_UP->"The last leaf. Quick, before the wind turns!";
             default->throw new IllegalArgumentException(task.name());
         };
     }
@@ -127,8 +127,8 @@ final class SectOutingTalk {
     }
     static String taste(Dish dish){
         return switch(dish){
-            case BROTH->"Take the first sip. I like the greens that collect at the bottom.";
-            case DUMPLINGS->"Bite the corner. If you try it all at once the broth goes down your shirt.";
+            case BROTH->"First sip's yours. I like the greens at the bottom.";
+            case DUMPLINGS->"Bite the corner or you'll wear the broth.";
             case FLATBREAD->"You take the soft middle. I like the burnt edges.";
             case FISH_CAKES->"Break it in two. You can still see the pink through the crust.";
             case HOTPOT->"There. I fished out a good piece for you. Mind the steam.";

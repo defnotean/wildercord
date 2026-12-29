@@ -74,7 +74,7 @@ public final class QuayWalkTest extends FleetWalk {
             far=Math.max(far,path.steps(a.lx(),a.ly()-1,a.lz()));
             people++;
         }
-        check(people==114 && beds==28,"planned jobs "+people+" and beds "+beds);
+        check(people==142 && beds==28,"planned jobs "+people+" and beds "+beds);
         int n=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(498,0,-225),pos(558,31,225))).size();
         check(n>=people,"missing harbor staff "+n);
         var fish=level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,

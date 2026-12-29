@@ -45,7 +45,7 @@ public final class PracticeSteel {
         if(distance>30*30)return;
         float force=s.force();
         float diff=s.offset();
-        float span=s.duration()*(.105F-.066F*force);
+        float span=s.duration()*(.105F-.066F*force)*Math.clamp(s.wake(),.86F,1.12F);
         boolean cutting=hand.moving && weight>.44F && diff> -span-3 && diff<4;
         float flare=cutting?Math.max(0,1-Math.abs(diff)/4):0;
         int alpha=(int)(255*Math.min(1,.11F+.69F*force+.4F*flare));
@@ -54,10 +54,11 @@ public final class PracticeSteel {
         var frames=new ArrayList<Matrix4f>();
         int n=MagicQuality.others==MagicQuality.Level.MINIMAL?3:5+Math.round(6*force);
         float from=Math.max(0,diff);
-        float tail=Math.min(diff+span,3.5F+4.5F*force+from);
+        float tail=Math.min(diff+span,(3.5F+4.5F*force)*s.wake()+from);
         if(tail>from)for(int i=n;i>0;i--){
             float earlier=Mth.lerp(i/(float)n,from,tail);
-            frames.add(grip(model,blade,hand,idle,clock,clip,s.seconds(earlier),weight));
+            float blend=Mth.clamp(weight*s.weight(earlier)/s.weight(),0,1);
+            frames.add(grip(model,blade,hand,idle,clock-earlier/20,clip,s.seconds(earlier),blend));
         }
         float load=diff<0?Math.max(0,1-Math.abs(diff+.6F)/(span+2))*(.31F+.66F*force):0;
         var trace=new MasterFlourish.Trace(load,diff,flare*(.14F+.86F*force),List.copyOf(frames));

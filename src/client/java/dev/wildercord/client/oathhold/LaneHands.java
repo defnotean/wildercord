@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.Wildercord;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
+import dev.wildercord.world.sites.oathhold.BreadPass;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,7 +25,33 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
     private static final Identifier WHITE=Wildercord.id("textures/entity/aura/haze.png");
     private static final RenderStateDataKey<LaneHands> KIT=RenderStateDataKey.create(()->"wildercord:street_goods");
 
+    private static final int BREAKFAST=-1;
+    private static LaneHands doorstep(OathholdCitizen actor,LivingEntityRenderState v,float p,long cue){
+        if(!(actor.level().getEntity(BreadPass.other(cue)) instanceof OathholdCitizen peer)
+            || !BreadPass.matched(cue,peer.doorstep(),actor.getId(),peer.getId())
+            || peer.distanceToSqr(actor)>15)return null;
+        float t=BreadPass.age(cue,actor.level().getGameTime())+p;
+        var role=BreadPass.turn(cue);
+        if(!BreadPass.passing(cue)){
+            boolean voice=role==BreadPass.Turn.SPEAK && t<61;
+            return new LaneHands(REST,voice?"answer":"attend",voice?t/20:t/20%3.2F,
+                clamp(t/5,0,1)*(voice?1:.804F),0,null);
+        }
+        if(t>=BreadPass.END)return null;
+        float sec=t/20,blend=clamp(min(t,BreadPass.END-t)/6,0,1);
+        var offset=peer.getPosition(p).subtract(actor.getPosition(p));
+        var pass=ParcelPass.meet(offset.x,offset.y,offset.z,v.bodyRot,sec);
+        boolean offer=role==BreadPass.Turn.OFFER;
+        var f=new LaneHands(offer?HANDOFF:COLLECT,offer?"give":"take",sec,blend,BREAKFAST,pass);
+        v.setData(KIT,f);
+        return f;
+    }
+
     public static LaneHands between(OathholdCitizen actor,LivingEntityRenderState v,float p){
+        if(actor.doorstep()!=0){
+            var meeting=doorstep(actor,v,p,actor.doorstep());
+            if(meeting!=null)return meeting;
+        }
         var duty=actor.activity();
         float t=max(0,actor.level().getGameTime()-(actor.outing()>>>6)+p);
         float seconds=t/20;
@@ -176,7 +203,33 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         stack.popPose();
     }
 
+    private static void bread(FairPaint d){
+        // Wheat loaf with a floured, scored crust in a checked napkin.
+        d.push(0,.057,-.113);
+        d.box(0,-.094,0,.459,.037,.312,0xd7bd97);
+        d.box(0,-.069,0,.392,.043,.231,0x8b4222);
+        for(int i=-4;i<=4;i++){
+            int n=abs(i);
+            double x=i*.048,h=.173-n*n*.0049,w=.264-n*n*.0064;
+            d.box(x,h/2-.069,0,.049,h,w,n==4?0x964824:n<3?0xbf6426:0xa85228);
+            d.box(x,h-.061,-.009,.05,.032,w*.81,n<3?0xdc8735:0xc56b28);
+            if(n<4 && n%2==1){
+                d.push(x,h-.04,-.014).tip(-.094).lean(.126);
+                d.box(0,0,0,.028,.019,.168,0x8f411c);
+                d.box(-.012,.007,-.002,.012,.014,.154,0xf3c576);
+                d.pop();
+            }
+        }
+        for(int i=-1;i<=1;i+=2){
+            d.box(i*.186,-.071,0,.024,.018,.317,0xad3134);
+            d.box(i*.218,-.039,0,.032,.12,.315,0xe5d1b4);
+            d.box(i*.218,-.035,-.079,.037,.134,.028,0xad3134);
+            d.box(0,-.091,i*.149,.462,.044,.019,0xb44c43);
+        }
+        d.pop();
+    }
     private void prop(FairPaint d,double sway){
+        if(tone==BREAKFAST && (pose==HANDOFF || pose==COLLECT)){bread(d);return;}
         switch(pose){
             case LOAF->{
                 d.push(0,-.177,-.039).scale(.796);

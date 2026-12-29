@@ -182,7 +182,7 @@ final class AfterWork extends Goal {
         return actor.line()!=0 || actor.atOars();
     }
     private void plan(long now){
-        if(now<checkAt)return;
+        if(now<checkAt || BreadPass.passing(actor.doorstep()))return;
         checkAt=now+17+(actor.getId()&7);
         long sky=actor.level().getOverworldClockTime();
         boolean rain=actor.level().isRaining();
@@ -269,7 +269,7 @@ final class AfterWork extends Goal {
     }
     @Override public void tick(){
         long now=actor.level().getGameTime();
-        if(interrupted || actor.isSleeping() || actor.isTrading() || now<blockedUntil)return;
+        if(interrupted || actor.isSleeping() || actor.isTrading() || now<blockedUntil || BreadPass.passing(actor.doorstep()))return;
         boolean urgent=appointment(actor.level().getOverworldClockTime());
         int next=urgent?0:trip();
         if(road==0 && next!=0 && failed<3)takeRoad(next);

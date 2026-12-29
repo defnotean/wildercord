@@ -73,7 +73,7 @@ public final class CanalWalkTest extends OathholdWalk {
         var people=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(pos(-27,0,0),pos(27,11,213)));
         int live=people.size();
         long stitchers=people.stream().filter(a->a.buttonMaker()!=null).count();
-        check(stitchers==4 && live-stitchers>=28 && n==32,
+        check(stitchers==4 && live>=n && n==36,
             "canal crew, runners and ribbon traders "+n+" planned, "+live+" live including "+stitchers+" traders");
         System.out.println("SIX LIGHTS "+steps+" steps from the south road to the palace landing, "+
             live+" people, six books, two 26-step crossings, 149 clear canal rows");

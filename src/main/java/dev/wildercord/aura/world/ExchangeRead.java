@@ -52,6 +52,35 @@ final class ExchangeRead {
             min(30,history.rounds()),history.lastTurn(),history.lastWinner()==m.seat(),
             round((1-m.getHealth()/max(1,m.getMaxHealth()))*100));
     }
+    /** Both students make this choice. Caution changes the reserve a
+     * person keeps for their walk home, even against a trusted partner. */
+    static boolean accepts(Student s){
+        return s.rest>=28+max(0,s.caution-55)/8 && s.hurt<=24 && s.trust>=-24;
+    }
+    static String decline(Student s){
+        if(s.hurt>24)return "My arm still aches. Let me watch your feet instead.";
+        if(s.trust< -24)return "I don't feel safe crossing blades with you. I'll practise alone.";
+        return "Give me a few minutes. I can't keep my guard up.";
+    }
+    /** Changing initiative changes who has the first committed step.
+     * Keep the lesson, power, bearing and unsigned score fields intact. */
+    static int approach(int code,Student a,Student b,int first,int invited){
+        if(invited==first)code|=16;
+        if(invited==first+1)code&=~16;
+        var front=(code&16)!=0?a:b;
+        var back=front==a?b:a;
+        int variation=code>>21&3;
+        if(!front.won && front.practice>0 && front.sense>46){
+            variation=switch(turns[front.last]){
+                case PRESS,WRIST->2; // leave by the side gate
+                case RISE,LET_PASS->3; // hold and catch the recovery
+                default->1;
+            };
+        }else if(front.sense<42 && front.practice<3 || front.rest<42)variation=1;
+        else if(front.pride>70 && front.nerve>back.caution && back.trust>=0)variation=0;
+        return (code&~(3<<21))|(variation<<21);
+    }
+
     private static double control(Student s,Grip g){
         double experience=min(s.practice,12)*.85;
         double grip=clamp(.58-g.section,-.36,.36)*21;
@@ -69,7 +98,7 @@ final class ExchangeRead {
         boolean open=b.angle*line<-.08;
         boolean late=back.sense+back.power+back.rest/2<109 || back.hurt>24;
         Turn r;
-        if(max(lead.hurt,back.hurt)>26 || min(lead.rest,back.rest)<28 || min(lead.trust,back.trust)<-24)
+        if(!accepts(lead) || !accepts(back))
             r=Turn.RESET;
         else if(a.balance>.8 && a.speed>.48 && back.sense>42)r=Turn.LET_PASS;
         else if(b.height<1.35 || style==7 || margin<1 && pressure>9 && open)r=Turn.RISE;
@@ -102,17 +131,20 @@ final class ExchangeRead {
         return 2*g.balance+max(0,50-s.rest)*.11+max(0,42-s.sense)*.09;
     }
     static Grip grip(FencingPass pass,int age,boolean lead,float height,SwordMesh blade){
+        return grip(pass,age,lead,height,blade,FencingGround.FLAT);
+    }
+    static Grip grip(FencingPass pass,int age,boolean lead,float height,SwordMesh blade,FencingGround floor){
         var motion=pass.sample(age);
         var mark=motion.from().meet();
         if(mark==null)return null;
         var at=FighterRig.crossing(mark,motion,lead,height);
-        var weapon=FighterRig.pose(motion,lead,height,blade,false).weapon();
+        var weapon=FighterRig.pose(motion,lead,height,blade,false,floor).weapon();
         var hand=weapon.getTranslation(new Vector3f());
         var d=hand.distance(at);
         var centre=weapon.transformPosition(blade.centerline(d));
         if(!centre.isFinite() || d<=4 || d>=blade.reach() || centre.distance(at)>.024F)return null;
         var previous=pass.sample(age-1);
-        var then=FighterRig.pose(previous,lead,height,blade,false).weapon().transformPosition(blade.centerline(d));
+        var then=FighterRig.pose(previous,lead,height,blade,false,floor).weapon().transformPosition(blade.centerline(d));
         then.add((previous.x(lead)-motion.x(lead))/height,0,(previous.z(lead)-motion.z(lead))/height);
         var stance=motion.start(lead).pose();
         double reach=(abs(stance.lean())*.018+abs(stance.bank())*.014+abs(stance.raised())*.08);
@@ -122,7 +154,7 @@ final class ExchangeRead {
     static Grip grip(SectMember m,FencingPass pass,int age,boolean lead){
         var form=DiscipleForm.of(m.person());
         var blade=SwordMesh.practice(m.school(),form.grade(m.strength()));
-        return grip(pass,age,lead,m.person().height,blade);
+        return grip(pass,age,lead,m.person().height,blade,m.sparring().ground(m));
     }
     static Decision assess(SectMember m,SectMember n,FencingPass pass,int age){
         var a=grip(m,pass,age,true);

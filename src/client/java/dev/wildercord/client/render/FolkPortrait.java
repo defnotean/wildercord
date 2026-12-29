@@ -190,7 +190,7 @@ public final class FolkPortrait {
                 if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
                 v.setData(KEY,snap);return;
             }
-            if(citizen.outing()!=0 && !citizen.atOars() && !citizen.isPassenger()){
+            if((citizen.outing()!=0 || citizen.doorstep()!=0) && !citizen.atOars() && !citizen.isPassenger()){
                 var h=LaneHands.between(citizen,v,partial);
                 var off=new Frame(snap.role,snap.dye,snap.scale,snap.yaw,snap.age,h==null?null:h.motion(),
                     h==null?0:h.sec(),h==null?0:h.mix(),h==null?.963F:.287F,"unarmed",snap.palette,null);
@@ -313,7 +313,8 @@ public final class FolkPortrait {
             seconds=Math.max(0,16-swinging)/20F;
             weight=Mth.clamp(Math.min(seconds,.8F-seconds)*11,0,1);
         }
-        if(v.walkAnimationSpeed>.1F)weight=0;
+        if(StreetStride.articulated(rig))weight*=StreetStride.work(v.walkAnimationSpeed);
+        else if(v.walkAnimationSpeed>.1F)weight=0;
         float gaze=1-.67F*weight;
         // Rei has to keep his eye to the glass throughout the sweep.
         if(rig.equals("dawn_rei") && action.equals("work") && duration>0){
@@ -413,7 +414,7 @@ public final class FolkPortrait {
         }
         if(role.sword() && "kit_steel".equals(kit)){
             boolean cutting=duty==SectDuty.DRILL || duty==SectDuty.TAKE;
-            var stroke=DiscipleForm.of(pupil,role).sample(clock,partial,m.strength(),m.power());
+            var stroke=m.practice(partial);
             hand=new PracticeSteel.Hand(m.school(),stroke,cutting);
             if(cutting){
                 act="form_"+school;
@@ -491,11 +492,18 @@ public final class FolkPortrait {
         var mesh=model(s.role,v.distanceToCameraSq>24*24);
         var skin=skins.computeIfAbsent(s.role+s.dye,k->Wildercord.id("textures/entity/folk/"+k+".png"));
         var prefix="animation."+s.role+".";
-        boolean moving=v.walkAnimationSpeed>.1F;
-        float age=moving?v.walkAnimationPos*.16F:s.age/20F;
         boolean away="amble".equals(s.gesture);
+        // Do not replace an active stroke, farewell, cast or grip layer.
+        boolean step=!away && s.weight<=0 && StreetStride.articulated(s.role);
+        float blend=step?StreetStride.walk(v.walkAnimationSpeed):0;
+        boolean entering=blend>0 && blend<1;
+        boolean moving=step?blend>=1:v.walkAnimationSpeed>.1F;
+        float phase=StreetStride.phase(s.role,v.walkAnimationPos,s.scale*v.scale);
+        float age=moving?phase:s.age/20F;
         String base=prefix+(away?"amble":moving?"walk":"idle");
-        String action=s.gesture==null || away?null:prefix+s.gesture;
+        String action=entering?prefix+"walk":s.gesture==null || away?null:prefix+s.gesture;
+        float seconds=entering?phase:s.t;
+        float weight=entering?blend:s.weight;
         float yaw=Mth.clamp(v.yRot,-46,46)*s.gaze;
         float pitch=Mth.clamp(v.xRot,-31,33)*s.gaze;
         int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(v.hasRedOverlay));
@@ -563,22 +571,22 @@ public final class FolkPortrait {
             float unit=v.scale*s.scale/16;
             stack.scale(unit,unit,unit);
             if("cook".equals(s.role) && !"sleep".equals(s.gesture))TeaSteam.pan(stack,collector,mesh,base,age,
-                action,s.t,s.weight,s.age,v.distanceToCameraSq,light);
-            if("road_beekeeper".equals(s.role) && "work".equals(s.gesture))
-                TeaSteam.smoker(stack,collector,mesh,base,age,action,s.t,s.weight,s.age,v.distanceToCameraSq,light);
+                action,seconds,weight,s.age,v.distanceToCameraSq,light);
+            if("road_beekeeper".equals(s.role) && "work".equals(s.gesture) && s.weight>0)
+                TeaSteam.smoker(stack,collector,mesh,base,age,action,seconds,weight,s.age,v.distanceToCameraSq,light);
             if("kit_mortar".equals(s.kit))TeaSteam.draw(stack,collector,mesh,base,age,action,
-                s.t,s.weight,s.age,v.distanceToCameraSq,light);
+                seconds,weight,s.age,v.distanceToCameraSq,light);
             if("cast".equals(s.gesture) && v.distanceToCameraSq<36*36){
                 var hit=v.getData(HOOK);
-                if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,s.t,s.weight,hit,unit,light);
+                if(hit!=null)FishingLine.draw(stack,collector,mesh,base,age,action,seconds,weight,hit,unit,light);
             }
-            LaneHands.draw(v,stack,collector,mesh,base,age,action,s.t,s.weight,v.scale*s.scale);
-            if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,s.t,s.weight,
+            LaneHands.draw(v,stack,collector,mesh,base,age,action,seconds,weight,v.scale*s.scale);
+            if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,seconds,weight,
                 s.age,v.distanceToCameraSq,light,overlay);
             if(!dev.wildercord.client.oathhold.AtTheStone.submit(v,stack,collector,mesh,skin,base,age,action,
-                    s.t,s.weight,s.kit,s.palette,light,overlay))
+                    seconds,weight,s.kit,s.palette,light,overlay))
                 collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                    (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
+                    (pose,buffer)->mesh.resident(base,age,action,seconds,weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
         }finally{
             stack.popPose();
         }

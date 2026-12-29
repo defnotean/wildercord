@@ -32,6 +32,14 @@ public final class BeastRig {
 
     public record Action(String clip,float seconds,float weight) {}
 
+    /** Sample an attachment in model pixels on the same mesh and clock as submit. */
+    org.joml.Matrix4f socket(String joint,boolean moving,float age,Action action) {
+        if(rig==null)rig=BedrockGeoRig.load(geo,animation);
+        return rig.socket(joint,prefix+(moving?"walk":"idle"),age/20F,
+            action==null?null:prefix+action.clip,
+            action==null?0:action.seconds,action==null?0:action.weight);
+    }
+
     public static Action beat(dev.wildercord.combat.EncounterPattern form,float age) {
         return new Action(form.clip(age),form.clipTime(age),form.weight(age));
     }

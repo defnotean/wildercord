@@ -4,8 +4,10 @@ from unittest import TestCase
 
 if __package__:
     from .test_folk_street import model, actions, world_point, frames
+    from .test_folk_walk import Walk, ground
 else:
     from test_folk_street import model, actions, world_point, frames
+    from test_folk_walk import Walk, ground
 
 
 ROLES = ('miller', 'netweaver', 'boatwright', 'tutor', 'delver', 'factor', 'runesmith', 'courier',
@@ -126,3 +128,55 @@ class RoadRigTest(TestCase):
             self.assertGreater(gap(beat - .02), 1)
             self.assertLess(gap(beat), .146)
             self.assertGreater(gap(beat + .02), 1)
+
+    def test_support_intervals_share_the_street_clock(self):
+        # sample by travelled distance with the renderer's short-arc
+        # quaternion interpolation. This includes poses between keys.
+        def stay(walk, joint, local, start, stop):
+            path = []
+            for i in range(19):
+                phase = start + (stop - start) * i / 18
+                x, y, z = walk.at(phase)(joint, local)
+                path.append((x, y, z - phase * 25 * walk.duration))
+            self.assertLess(max(dist(v, path[0]) for v in path), .019)
+
+        for role in ROLES:
+            with self.subTest(role=role):
+                walk = Walk('road_' + role)
+                support = list(ground(walk))
+                self.assertGreater(min(min(pair) for pair in support), -.036)
+                self.assertLess(max(min(pair) for pair in support), .027)
+                for shoe in zip(*support):
+                    self.assertGreater(max(shoe), .97)
+                stay(walk, 'foot_right', (0, -1.46, 0), .098, .367)
+                stay(walk, 'foot_left', (0, -1.46, 0), .598, .867)
+                if role == 'boatwright':
+                    stay(walk, 'grip_left', (0, -18.696, -.769), .062, .403)
+                elif role == 'shepherd':
+                    stay(walk, 'grip_right', (0, -17.547, -.769), .581, .886)
+
+    def test_travel_loops_and_overlapping_garments(self):
+        for role in ROLES:
+            with self.subTest(role=role):
+                walk = Walk('road_' + role)
+                start, end = walk.at(0), walk.at(1)
+                for joint in walk.channels:
+                    point = (.11, -2.7, .931)
+                    self.assertLess(dist(start(joint, point), end(joint, point)), .001, joint)
+                if 'train' in walk.bones:
+                    cloth = ('train', 'lining')
+                else:
+                    cloth = ('front_left',) if role == 'delver' else ('front_left', 'front_right')
+                for joint in cloth:
+                    self.assertEqual(walk.bones[joint]['parent'], 'hem')
+                    self.assertGreater(len(walk.channels[joint][0]), 16)
+                paths = [('head', (0, 0, 0), .13), ('root', (0, 0, 0), .11),
+                         ('grip_left', (0, 0, 0), .29), ('grip_right', (0, 0, 0), .29)]
+                if role == 'courier':
+                    # Lower outside corner of the satchel on the quick
+                    # transfer between knees. Check the recovery too.
+                    paths.append(('mailbag', (4.6, -5, -2), .25))
+                for joint, offset, limit in paths:
+                    points = [walk.at(i / 128)(joint, offset) for i in range(129)]
+                    travel = [dist(a, b) for a, b in zip(points, points[1:])]
+                    self.assertLess(max(travel), limit, joint)

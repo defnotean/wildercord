@@ -3,8 +3,6 @@ package dev.wildercord.aura.world;
 import dev.wildercord.folk.Life;
 import dev.wildercord.folk.LifeHistory;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,9 +19,25 @@ public final class SectSparring {
     private static final int FIRST=12,LAST=15;
     private SectMember peer;
     private FencingPass pass;
-    private long stepped=Long.MIN_VALUE,replyAt;
-    private SectMember talkTo;
-    private String answer;
+    private long stepped=Long.MIN_VALUE,agreement=Long.MIN_VALUE,restUntil;
+    private PracticeTalk talk;
+    private int said=-1,leadNext=-1;
+    private long sampleAt=Long.MIN_VALUE;
+    private FencingGround floor=FencingGround.FLAT;
+    private BlockPos sampled;
+    private int axis;
+    public boolean reviewing(){return talk!=null;}
+    public FencingGround ground(SectMember m){
+        int code=m.matchCode()>>23&3;
+        long now=m.level().getGameTime();
+        if(sampleAt!=now || code!=axis || !m.matchMark().equals(sampled)){
+            axis=code;
+            sampleAt=now;
+            sampled=m.matchMark();
+            floor=FencingGround.read(m.level(),sampled,m.matchCode());
+        }
+        return floor;
+    }
     private int rounds,wins;
     private long lastCredit=Long.MIN_VALUE,next;
     private int contacts;
@@ -50,33 +64,76 @@ public final class SectSparring {
     }
 
     private static BlockPos mark(SectMember m){return m.post(SectRole.Period.DRILL);}
-    private static boolean willing(SectMember m){
+    private static boolean available(SectMember m){
         var plan=m.plan();
         return !m.busy() && m.isAlive() && !m.isRemoved() && !m.isPassenger() && !m.isSleeping()
             && m.getHealth()>m.getMaxHealth()*.60 && m.hurtTime==0 && m.getTarget()==null
-            && !m.life().hungry() && !m.life().tired() && m.duty()==SectDuty.DRILL
+            && !m.life().hungry() && !m.life().tired() && !SpareLesson.resting(m) && m.wrist()==0
             && plan.duty()==SectDuty.DRILL && plan.place()==SectDay.Place.MARK
             && plan.beat()==SectDay.Beat.NONE;
     }
 
     private boolean ready(SectMember m,long now){
-        return now>=next && peer==null && m.resident() && willing(m)
-            && mark(m).closerToCenterThan(m.position(),.86) && m.onGround();
+        var p=Vec3.atBottomCenterOf(mark(m));
+        return now>=next && talk==null && peer==null && m.resident() && available(m)
+            && (m.duty()==SectDuty.DRILL || m.duty()==SectDuty.WATCH && now<=restUntil+2)
+            && m.distanceToSqr(p)<.64 && Math.abs(m.getY()-p.y)<=.51 && m.onGround();
     }
 
-    private static boolean occupied(ServerLevel level,SectMember m,SectMember n){
-        // School spectators can stand beside the square. The strip
-        // between the partners belongs to anyone who walks into it.
-        var a=m.position().add(0,.83,0);
-        var b=n.position().add(0,.83,0);
-        var strip=new AABB(a,b).inflate(.51,.66,.51);
-        for(var e:level.getEntitiesOfClass(LivingEntity.class,strip,
-                e->e!=m && e!=n && !e.isSpectator() && e.isAlive() && !e.isPassenger())){
-            var box=e.getBoundingBox().inflate(.38,.65,.38);
-            if(box.contains(a) || box.contains(b) || box.clip(a,b).isPresent())return true;
+    private void meet(SectMember m,PracticeTalk scene,long now){
+        talk=scene;
+        said=-1;
+        m.getNavigation().stop();
+        listen(m,now);
+    }
+
+    private void listen(SectMember m,long now){
+        int phase=talk.phase(now);
+        m.getLookControl().setLookAt(talk.other(m),18,20);
+        boolean speaking=m==talk.speaker(phase);
+        m.attend(speaking?SectDuty.SOCIAL:SectDuty.LISTEN);
+        if(speaking && said!=phase){
+            said=phase;
+            m.tell(Component.literal(talk.line(phase)),talk.start()+(phase+1)*PracticeTalk.LINE-4);
         }
+    }
+    private boolean conversation(SectMember m,ServerLevel level,long now){
+        var n=talk.other(m);
+        if(n.level()!=level || n.sparring().talk!=talk || !available(m) || !available(n)
+                || m.distanceToSqr(n)>20 || !m.hasLineOfSight(n) || PracticeLane.occupied(level,m,n)){
+            leave(m,now);
+            return false;
+        }
+        if(now<talk.end()){
+            listen(m,now);
+            return true;
+        }
+        var scene=talk;
+        // If a chunk was paused while a reply was due, there was no
+        // agreement. Neither student can spend the other's unheard turn.
+        boolean heard=scene.first().sparring().said==(scene.close().isEmpty()?0:2)
+            && scene.second().sparring().said==1;
+        stopTalking(m,scene,now,heard);
+        n.sparring().stopTalking(n,scene,now,heard);
         return false;
     }
+    private void stopTalking(SectMember m,PracticeTalk scene,long now,boolean heard){
+        if(talk!=scene)return;
+        talk=null;
+        if(said>=0 && m.speechEnd()<=scene.end())m.quiet();
+        if(heard && scene.agreed()){
+            agreement=Math.floorDiv(m.level().getOverworldClockTime(),24000);
+            next=now+5;
+            if(scene.coaching())leadNext=scene.second().seat();
+        }else{
+            agreement=Long.MIN_VALUE;
+            leadNext=-1;
+            next=now+(heard?520:56);
+            restUntil=next;
+        }
+        m.reconsider();
+    }
+
     private void begin(SectMember m,ServerLevel level,long now){
         if((m.seat()&1)!=0 || now<next || !ready(m,now))return;
         next=now+24;
@@ -86,9 +143,24 @@ public final class SectSparring {
         if(partners.size()!=1)return;
         var n=partners.getFirst();
         BlockPos v=mark(n).subtract(mark(m));
-        if(v.getY()!=0 || v.getX()*v.getX()+v.getZ()*v.getZ()!=9 || !m.hasLineOfSight(n) || occupied(level,m,n))return;
+        if(v.getY()!=0 || v.getX()*v.getX()+v.getZ()*v.getZ()!=9 || !m.hasLineOfSight(n))return;
+        if(PracticeLane.occupied(level,m,n)){
+            next=restUntil=now+24;
+            n.sparring().next=n.sparring().restUntil=next;
+            return;
+        }
+        long day=Math.floorDiv(level.getOverworldClockTime(),24000);
+        var a=ExchangeRead.profile(m,n);
+        var b=ExchangeRead.profile(n,m);
+        if(day!=agreement || day!=n.sparring().agreement || !ExchangeRead.accepts(a) || !ExchangeRead.accepts(b)){
+            var ask=PracticeTalk.ask(m,n,now,a,b);
+            meet(m,ask,now);
+            n.sparring().meet(n,ask,now);
+            return;
+        }
         int card=v.getZ()>0?0:v.getX()<0?1:v.getZ()<0?2:3;
         int code=ExchangeRead.OPEN|FencingPass.deal(m.school(),rounds,m.campus(),m.seat(),m.power(),n.power());
+        code=ExchangeRead.approach(code,a,b,m.seat(),leadNext);
         long start=now+5;
         var match=new FencingPass(m.school(),m.seat(),code);
         join(m,n,match,start,code | card<<23);
@@ -98,6 +170,9 @@ public final class SectSparring {
     private void join(SectMember m,SectMember n,FencingPass match,long start,int code){
         peer=n;
         pass=match;
+        leadNext=-1;
+        restUntil=0;
+        m.attend(SectDuty.DRILL);
         m.getNavigation().stop();
         m.match(code,start,mark(m));
         m.face(bearing(code));
@@ -118,59 +193,57 @@ public final class SectSparring {
 
     boolean tick(SectMember m,ServerLevel level,long now){
         if(!onPlatform(m.seat()))return false;
-        if(talkTo!=null){
-            if(!willing(m) || !willing(talkTo) || now>=replyAt+65 || !talkTo.isAlive() ||
-                    talkTo.level()!=level || m.distanceToSqr(talkTo)>20 || !m.hasLineOfSight(talkTo)){
-                talkTo=null;answer=null;
-            }else{
-                m.getLookControl().setLookAt(talkTo,15,20);
-                if(answer!=null && now>=replyAt){
-                    if(talkTo.speechEnd()<=now && m.speechEnd()<=now)m.tell(Component.literal(answer),replyAt+59);
-                    answer=null;
-                }
-                return true;
-            }
+        if(talk!=null)return conversation(m,level,now);
+        if(peer==null && now<restUntil && available(m)){
+            m.attend(SectDuty.WATCH);
+            return true;
         }
         if(peer==null)begin(m,level,now);
-        if(peer==null)return false;
+        if(peer==null)return talk!=null;
         int age=(int)(now-m.matchStart());
-        if(peer.level()!=level || peer.sparring().peer!=m || !willing(m) || !willing(peer)
-                || !m.hasLineOfSight(peer) || Math.abs(m.getY()-m.matchMark().getY())>.34){
+        if(peer.level()!=level || peer.sparring().peer!=m || !available(m) || !available(peer)
+                || m.duty()!=SectDuty.DRILL || peer.duty()!=SectDuty.DRILL
+                || !m.hasLineOfSight(peer) || Math.abs(m.getY()-m.matchMark().getY())>.58){
             leave(m,now);
             return false;
         }
-        if(m.seat()==pass.leader() && occupied(level,m,peer)){
+        if(m.seat()==pass.leader() && PracticeLane.occupied(level,m,peer)){
             leave(m,now);
-            return false;
+            return true;
         }
         if(age>pass.duration()){
-            if(!pass.answered()){leave(m,now);return false;}
-            var n=peer;
-            long day=Math.floorDiv(level.getOverworldClockTime(),24000);
-            finish(m,now,day);
-            n.sparring().finish(n,now,day);
-            leave(m,now);
-            return false;
+            if(!pass.answered() || stepped!=now-1 || peer.sparring().stepped!=now-1){
+                leave(m,now);
+                return true;
+            }
+            return settle(m,level,now);
         }
         int code=m.matchCode();
         boolean lead=m.seat()==pass.leader();
         var motion=pass.sample(age);
-        var at=world(m.matchMark(),code,motion.x(lead),0,motion.z(lead));
-        var below=BlockPos.containing(at).below();
-        var delta=at.subtract(m.position()).multiply(1,0,1);
-        if(!level.hasChunkAt(below) || !level.getBlockState(below).entityCanStandOn(level,below,m)
-                || delta.lengthSqr()>1.25){
+        var floor=ground(m);
+        float h=m.person().height;
+        float y=floor.stance(motion.x(lead),motion.z(lead),m.getBbWidth()*8-.001F);
+        var at=world(m.matchMark(),code,motion.x(lead),y,motion.z(lead));
+        var delta=at.subtract(m.position());
+        var steel=SwordMesh.practice(m.school(),DiscipleForm.of(m.person()).grade(m.strength()));
+        if(!Float.isFinite(y) || Math.abs(delta.y)>.52 || delta.horizontalDistanceSqr()>1.25
+                || !FighterRig.planted(motion,lead,h,floor)
+                || !PracticeLane.clear(level,m,peer,m.matchMark(),code,pass,age,lead,h,steel,floor)){
             leave(m,now);
-            return false;
+            return true;
         }
         m.face(bearing(code));
         m.setXxa(0);
         m.setZza(0);
         m.setDeltaMovement(Vec3.ZERO);
-        m.move(MoverType.SELF,delta);
+        // Let collision handle the step up and the descent. A blocked
+        // knee or a missing tread cancels the bout before either touch.
+        m.move(MoverType.SELF,delta.multiply(1,0,1));
+        if(at.y<m.getY()-.001)m.move(MoverType.SELF,new Vec3(0,at.y-m.getY()-.001,0));
         if(m.distanceToSqr(at)>.055){
             leave(m,now);
-            return false;
+            return true;
         }
         stepped=now;
         // One report, after both roots have actually arrived. The actor
@@ -211,6 +284,29 @@ public final class SectSparring {
         }
     }
 
+    private boolean settle(SectMember m,ServerLevel level,long now){
+        var n=peer;
+        long day=Math.floorDiv(level.getOverworldClockTime(),24000);
+        var reply=ExchangeRead.turn(m.matchCode());
+        boolean stop=reply==ExchangeRead.Turn.RESET;
+        boolean review=day>lastCredit && day>n.sparring().lastCredit;
+        if(!stop){
+            finish(m,now,day);
+            n.sparring().finish(n,now,day);
+        }
+        var winner=m.seat()==pass.winner()?m:n;
+        var scene=stop || review?PracticeTalk.review(winner,winner==m?n:m,now,reply,
+            winner.seat()==pass.leader()):null;
+        // Normal completion keeps the lesson. Only interruption clears
+        // both turns. There is no third swing under a teacher's reply.
+        release(m,now,false);
+        n.sparring().release(n,now,false);
+        if(scene==null)return false;
+        meet(m,scene,now);
+        n.sparring().meet(n,scene,now);
+        return true;
+    }
+
     private void finish(SectMember m,long now,long day){
         rounds++;
         lastWinner=pass.winner();
@@ -222,11 +318,6 @@ public final class SectSparring {
             var reply=ExchangeRead.turn(m.matchCode());
             Life.remember(m,peer,won?LifeHistory.Event.WON:LifeHistory.Event.DEFEAT,
                     "practice_"+reply.name().toLowerCase(java.util.Locale.ROOT));
-            String note=ExchangeRead.after(reply,won,m.seat()==pass.leader());
-            talkTo=peer;
-            replyAt=now+69;
-            if(won)m.tell(Component.literal(note),now+63);
-            else answer=note;
             // The pupil on the receiving end has more to learn.
             m.life().improve(won?17:31,now);
             m.friends().adjust(peer.person(),2);
@@ -235,22 +326,28 @@ public final class SectSparring {
     }
 
     void leave(SectMember m,long now){
-        if(talkTo!=null){
-            var other=talkTo.sparring();
-            if(other.talkTo==m){other.talkTo=null;other.answer=null;}
-            talkTo=null;answer=null;
+        if(talk!=null){
+            var scene=talk;
+            var n=scene.other(m);
+            n.sparring().stopTalking(n,scene,now,false);
+            stopTalking(m,scene,now,false);
         }
         if(peer==null)return;
         var other=peer;
-        if(other.sparring().peer==m)other.sparring().release(other,now);
-        release(m,now);
+        if(other.sparring().peer==m)other.sparring().release(other,now,true);
+        release(m,now,true);
     }
 
-    private void release(SectMember m,long now){
+    private void release(SectMember m,long now,boolean interrupted){
         m.match(0,0,BlockPos.ZERO);
         peer=null;
         pass=null;
-        next=now+(talkTo!=null?135:23)+(rounds%4)*4;
+        stepped=Long.MIN_VALUE;
+        next=now+(interrupted?23:42)+(rounds%4)*4;
+        if(interrupted){
+            restUntil=next;
+            m.attend(SectDuty.WATCH);
+        }
         m.reconsider();
     }
 

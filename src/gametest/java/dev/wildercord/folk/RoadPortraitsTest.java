@@ -25,7 +25,7 @@ public final class RoadPortraitsTest extends BuildingGallery {
     @Override protected int delay(boolean first){return first?45:13;}
 
     @Override protected void record(){
-        square("road",48);
+        twoRows("road",48);
         server(()->{
             for(var role:RoadHand.values()){
                 var at=pos(column(role),0,0);

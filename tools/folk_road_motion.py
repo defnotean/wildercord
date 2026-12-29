@@ -3,54 +3,15 @@
 All solves run before export. The moving shapes, object and hands sample
 the same tracks, with no per-frame search or per-person runtime solver.
 """
-from math import sin,cos,pi,atan2,acos,sqrt,hypot,degrees
+from math import sin,cos,pi,atan2,sqrt,hypot,degrees
 from rig_art import SIDES,add
 from sect_anatomy import stand,angles,transpose
 from folk_motion import Motion,hold,matrix,product,say
 from folk_street_motion import reach,shift,mix,interpolate,continuous,apply
-from folk_road_cut import (NETWEAVER,BOATWRIGHT,TUTOR,DELVER,FACTOR,RUNESMITH,
+from folk_road_cut import (NETWEAVER,BOATWRIGHT,TUTOR,FACTOR,RUNESMITH,
     COURIER,PAPERMAKER,BEEKEEPER,SHEPHERD,HERBALIST,LIGHTKEEPER,ASSAYER,SURVEYOR,LOOKOUT)
 from folk_road_work import REST,CLOCK,WORK,SUPPORT,BODY,HEAD
-
-
-def gait(a,f):
-    # The stance foot rolls straight past the hips. The other folds and
-    # swings through with a lifted toe. Drop the hips by the loss of
-    # vertical reach at both heel strikes, leaving the soles on the plane.
-    j=f.job
-    run=j==COURIER
-    step=CLOCK[j][-1]
-    lift=3.584 if run else 1.678 if j in (DELVER,SHEPHERD,SURVEYOR) else 1.164
-    spread=REST[j][2][0]*.109
-    high,low=7.35,5.73
-    c=high+low
-    root={}
-    for s,k in SIDES:
-        legs={}
-        shins={}
-        feet={}
-        for i in range(25):
-            t=i/24
-            u=2*pi*t+(pi if s<0 else 0)
-            lift_at=max(0,-sin(u))
-            z=-step*cos(u)
-            up=sqrt(c*c-z*z-spread*spread)-.167
-            root[t]=(.276*sin(2*pi*t),up-c,0)
-            y=up-lift*lift_at**1.16
-            d=hypot(z,y,spread)
-            knee=-degrees(acos((d*d-high*high-low*low)/(2*high*low)))
-            thigh=degrees(acos((high*high+d*d-low*low)/(2*high*d))+atan2(-z,hypot(y,spread)))
-            hip=degrees(atan2(spread*s,y))
-            legs[t]=(thigh,0,hip)
-            shins[t]=(knee,0,0)
-            sole=matrix(((16 if run else 9)*lift_at*cos(u),-s*10,0))
-            feet[t]=angles(product(transpose(matrix((thigh+knee,0,hip))),sole))
-        for key,track in (('leg_',legs),('shin_',shins),('foot_',feet)):
-            continuous(a,key+k,track)
-    a.tracks.pop('root',None)
-    a.move('root',root)
-    if j==HERBALIST:
-        a.move('hem',{t:(0,.39-v[1]*.693,0) for t,v in root.items()})
+from folk_road_walk import gait,carried,surface
 
 
 def sub(a,b):return tuple(x-y for x,y in zip(a,b))
@@ -64,9 +25,7 @@ def carry(a,f,t,action):
     x,y,z,rx,ry,rz=pose
     u=t*2*pi
     if action=='walk':
-        x+=.248*cos(u)
-        y+=.273*sin(2*u)
-        rz+=2.716*sin(u)
+        x,y,z,rx,ry,rz=surface(a,j,t,origin)
     elif action in ('talk','greet') and j==PAPERMAKER:
         x-=.417*(1-cos(u))
         y-=1.846*(1-cos(u))
@@ -96,12 +55,10 @@ def carry(a,f,t,action):
     return center,attitude
 
 
-def touch(a,j,t,palm,tool,action):
+def touch(a,j,t,palm,tool):
     # Height of the planted paddle or crook in the world. Its shaft may
     # sway but its brass foot may not pass through the floor during a bow.
     length,allowance=(18.697,.103) if j==BOATWRIGHT else (17.549,.211)
-    if action=='walk':
-        allowance+=1.137+.479*sin(t*2*pi)
     torso=matrix(shift(a,'body',t))
     floor=apply(matrix(tool),(0,-length,-1.009))
     x,y,z=palm
@@ -178,7 +135,7 @@ def paths(a,f,action):
     work=action=='work'
     walk=action=='walk'
     paths={}
-    times={k/(24 if walk else 16) for k in range(25 if walk else 17)}
+    times=set() if walk else {k/16 for k in range(17)}
     if j==HERBALIST and work:times.update(k/36 for k in range(37))
     if j in (*SUPPORT,LOOKOUT,SURVEYOR) and work:
         # The paper's corner and clapper tethers trace tight arcs between
@@ -209,6 +166,8 @@ def paths(a,f,action):
         curves=[{},{},{}]
         laces=[{},{}]
         pole=REST[j][3 if s>0 else 4][-1]
+        if walk and (j,s) in ((BOATWRIGHT,1),(SHEPHERD,-1),(RUNESMITH,1)):
+            pole=(s*.671,.178,.977)
         for t in times:
             u=2*pi*t
             sample=interpolate(t,paths[s])
@@ -219,18 +178,15 @@ def paths(a,f,action):
                 palm=add(center,apply(matrix(tool),contact))
             elif j==HERBALIST and s<0:
                 palm,tool=pestle(t,action,*bowls[t])
+            elif walk:
+                palm,tool=carried(a,j,s,t,palm,tool)
             else:
                 movement=.223 if work else .14
                 palm=add(palm,(0,movement*sin(u+s*.4),.087*cos(u)))
-                if walk:
-                    if j==COURIER:
-                        palm=add(palm,(.351*s*cos(u),.752*s*sin(u),2.061*s*cos(u)))
-                    else:
-                        palm=add(palm,(.241*sin(u),.242*sin(2*u),.648*s*cos(u)))
-                elif action=='talk':
+                if action=='talk':
                     palm=add(palm,(.18*cos(u),.34*(1-cos(u)),.309*sin(u)))
                 if (j,s) in ((BOATWRIGHT,-1),(SHEPHERD,1)):
-                    palm,tool=touch(a,j,t,palm,tool,action)
+                    palm,tool=touch(a,j,t,palm,tool)
                 if (j,s) in ((LIGHTKEEPER,1),(FACTOR,-1)):
                     tool=angles(product(transpose(matrix(shift(a,'body',t))),matrix(tool)))
                 if j==SURVEYOR and s<0 and work:
@@ -256,7 +212,6 @@ def paths(a,f,action):
         a.tracks.pop('grip_'+side,None)
         for channel,frames in zip(('arm_','fore_','hand_'),curves):
             continuous(a,channel+side,frames)
-
 
         if j==LOOKOUT:
             for part,frames in zip(('grip_lace_','thread_'),laces):

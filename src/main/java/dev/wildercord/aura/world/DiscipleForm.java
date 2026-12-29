@@ -79,10 +79,22 @@ public final class DiscipleForm {
         return Math.round(period*(1.14F-.55F*progress(strength)));
     }
 
-    public record Stroke(DiscipleForm form,int grade,float force,int duration,float phase,float beat){
+    public record Stroke(DiscipleForm form,int grade,float force,int duration,float phase,float beat,
+                         SchoolCadence cadence,int accent){
+        // Fixed recital clocks keep their existing cycle.
+        public Stroke(DiscipleForm form,int grade,float force,int duration,float phase,float beat){
+            this(form,grade,force,duration,phase,beat,SchoolCadence.EMBER,-1);
+        }
         public float offset(){return (phase-beat)*duration;}
-        public float seconds(float earlier){return form.warp(phase-earlier/duration,force)*4.8F;}
-        public float weight(){return .78F+.22F*force;}
+        public float seconds(float earlier){
+            float t=phase-earlier/duration;
+            return form.warp(accent<0?t:PracticeClock.phrase(this,t),force)*4.8F;
+        }
+        public float weight(){return weight(0);}
+        public float weight(float earlier){
+            return accent<0?.78F+.22F*force:PracticeClock.reach(this,phase-earlier/duration);
+        }
+        public float wake(){return accent<0?1:PracticeClock.wake(this);}
     }
 
     /** Earlier plant, fast finish and increasingly decisive stop. The

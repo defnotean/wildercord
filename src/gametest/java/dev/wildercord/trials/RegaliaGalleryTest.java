@@ -2,6 +2,9 @@ package dev.wildercord.trials;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.cast.events.EventActors;
+import dev.wildercord.client.render.EventMantle;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import dev.wildercord.cast.events.EventLeader;
 import dev.wildercord.player.WildercordAttachments;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -210,9 +213,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
             c.runOnClient(mc -> { sharedModels(); checkGait(); });
             var server = w.getServer();
             for (var command : List.of("gamerule spawn_mobs false","time set 3000","weather clear",
-                    "fill -16 180 -16 16 180 16 polished_deepslate",
-                    "fill -16 181 -12 16 199 -12 gray_concrete",
-                    "fill -16 181 -11 16 181 -11 sea_lantern",
+                    "fill -23 180 -23 23 180 23 light_gray_terracotta",
+                    "fill -23 181 -23 23 204 -23 light_gray_terracotta",
+                    "fill -23 181 -23 -23 204 23 light_gray_terracotta",
+                    "fill 23 181 -23 23 204 23 light_gray_terracotta",
+                    "fill -23 181 23 23 204 23 light_gray_terracotta",
                     "gamemode spectator @a","tp @a 0 181 7 180 0")) server.runCommand(command);
             c.waitTicks(24);
             c.runOnClient(mc -> {
@@ -234,7 +239,16 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 int id = server.computeOnServer(s -> {
                     var level = s.overworld();
                     Mob mob;
-                    if (leader!=null) mob=EventActors.make(level,leader,true);
+                    if (leader!=null){
+                        mob=EventActors.make(level,leader,true);
+                        if(leader==EventLeader.SHADOW){
+                            var sword=new ItemStack(Items.IRON_SWORD);
+                            if(!EventMantle.reflects(sword) || !EventMantle.reflects(new ItemStack(Items.FISHING_ROD))
+                                || EventMantle.reflects(new ItemStack(Items.PLAYER_HEAD)) || EventMantle.reflects(ItemStack.EMPTY))
+                                throw new AssertionError("Unsafe or missing shard reflection");
+                            mob.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,sword);
+                        }
+                    }
                     else if (giant) {
                         var kind = dev.wildercord.monster.GiantRules.Kind.valueOf(name.substring(6).toUpperCase(java.util.Locale.ROOT));
                         mob = dev.wildercord.monster.Giants.make(level,kind,new net.minecraft.world.phys.Vec3(0,181,0),1,false);
@@ -258,27 +272,29 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         var key = portrait.equals("shrine_cat") ? "YUKI" : portrait.substring(4).toUpperCase(java.util.Locale.ROOT);
                         cat.configureGuardian(dev.wildercord.wildlife.ShrineCatRules.Variant.valueOf(key),
                             new net.minecraft.core.BlockPos(0,181,0),new net.minecraft.core.BlockPos(0,181,0));
+                        cat.setCustomName(null);
+                        cat.setCustomNameVisible(false);
                     }
                     float turn=switch(name) {
                         case "archivist","thalassor","storm_conductor","tide_scribe","star_eater" -> 9;
                         case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
                         case "ashen_stag" -> 37;
                         case "hollow_bell","hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 5;
-                        case "frost_wyrmling" -> 32;
+                        case "frost_wyrmling" -> 19;
                         case "drowned_bell_warden" -> 12;
                         case "lantern_bearer" -> -5;
                         case "kiln_widow" -> 14;
-                        case "rootcoil_serpent" -> 22;
+                        case "rootcoil_serpent" -> 17;
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
-                        case "giant_matriarch" -> 48;
+                        case "giant_matriarch" -> 44;
                         case "tribulation_shadow","tribulation_herald" -> 7;
                         case "bandit_captain" -> 11;
                         case "riftcaller" -> -7;
                         case "shrine_cat" -> switch(portrait) {
-                            case "cat_odie" -> 26;
-                            case "cat_freya" -> -14;
-                            case "cat_kuro" -> 35;
+                            case "cat_odie" -> 18;
+                            case "cat_freya" -> -22;
+                            case "cat_kuro" -> 19;
                             default -> 28;
                         };
                         case "oathbound_bastion","oathbound_banner_marshal" -> 9;
@@ -308,30 +324,30 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     return (double)mob.getBbHeight();
                 });
                 double distance = switch(name) {
-                    case "rootcoil_serpent" -> 8.84;
+                    case "rootcoil_serpent" -> 7.88;
                     case "tribulation_shadow","riftcaller" -> 4.64;
                     case "tribulation_herald","bandit_captain" -> 4.86;
-                    case "giant_elder" -> 9.67;
-                    case "giant_colossus" -> 10.74;
-                    case "giant_matriarch" -> 6.72;
+                    case "giant_elder" -> 8.46;
+                    case "giant_colossus" -> 9.47;
+                    case "giant_matriarch" -> 5.94;
                     case "glass_cartographer" -> 4.25;
                     case "hollow_bell" -> 4.91;
                     case "kiln_widow" -> 5.2;
                     case "mojito" -> 7.8;
-                    case "frost_wyrmling" -> 5.6;
+                    case "frost_wyrmling" -> 5.97;
                     case "lantern_bearer" -> 4.48;
-                    case "ashen_stag" -> 7.42;
+                    case "ashen_stag" -> 5.92;
                     case "thalassor","hollow_matron" -> 4.8;
                     case "sandmaw_wyrm" -> 5.88;
                     case "reed_crowned_ferryman" -> 4.62;
                     case "drowned_bell_warden" -> 6.03;
                     case "kharvok" -> 5.56;
                     case "nyxara","vaelkhor" -> 5.16;
-                    case "timbermaul_bear" -> 6.35;
-                    case "shrine_cat" -> 4.24;
+                    case "timbermaul_bear" -> 5.38;
+                    case "shrine_cat" -> portrait.equals("cat_freya")?2.19:portrait.equals("cat_kuro")?2.81:2.55;
                     case "cinder_warden" -> 3.7;
                     case "tide_scribe","star_eater","storm_conductor" -> 4.55;
-                    case "root_guardian" -> 5.2;
+                    case "root_guardian" -> 4.55;
                     case "archivist","gravekeeper" -> 4.4;
                     case "oathbound_blade_champion" -> 4.3;
                     case "oathbound_banner_marshal" -> 4.79;
@@ -346,15 +362,15 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "glass_cartographer" -> 1.65;
                     case "hollow_bell" -> 1.8;
                     case "kiln_widow" -> 1.57;
-                    case "timbermaul_bear" -> 1.52;
-                    case "shrine_cat" -> portrait.equals("cat_kuro")?.92:1.02;
+                    case "timbermaul_bear" -> 1.41;
+                    case "shrine_cat" -> portrait.equals("cat_kuro")?.86:portrait.equals("cat_odie")?.87:.966;
                     case "giant_elder" -> 3.22;
                     case "giant_colossus" -> 2.96;
                     case "giant_matriarch" -> 1.54;
                     case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
-                    case "frost_wyrmling" -> 1.92;
+                    case "frost_wyrmling" -> 1.74;
                     case "sandmaw_wyrm" -> 1.95;
                     case "oathbound_halberdier" -> 1.21;
                     case "oathbound_blade_champion","oathbound_banner_marshal" -> 1.51;
@@ -369,9 +385,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "kiln_widow" -> 1.17;
                     case "frost_wyrmling" -> 1.08;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater","storm_conductor" -> .23;
-                    case "shrine_cat" -> .33;
-                    case "giant_colossus" -> 2.47;
-                    case "giant_matriarch" -> 1.09;
+                    case "shrine_cat" -> .186;
+                    case "giant_colossus" -> 1.38;
+                    case "giant_matriarch" -> .51;
                     default -> .71;
                 };
                 double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));
@@ -379,7 +395,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
                 if (name.equals("gravekeeper")) spadeFrames(c,id,"front");
-                if (name.equals("rootcoil_serpent") || name.equals("shrine_cat") || name.equals("hollow_bell")){
+                if (name.equals("rootcoil_serpent") || name.equals("shrine_cat") || name.equals("hollow_bell") || leader!=null || giant || name.equals("root_guardian")){
                     double turn= Math.toRadians(name.equals("shrine_cat")?23:-27);
                     double under=name.equals("hollow_bell")?.45:eye-.291;
                     double tilt=Math.toDegrees(Math.atan2(under-focus,distance));
@@ -397,7 +413,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 c.waitTicks(5);
                 c.takeScreenshot(TestScreenshotOptions.of("approach_"+portrait).disableCounterPrefix());
                 double rad=Math.toRadians(111);
-                double side=distance*1.23;
+                double side=distance*(name.equals("sandmaw_wyrm")?1.57:1.23);
                 double dip=Math.toDegrees(Math.atan2(eye-focus,side));
                 server.runCommand("tp @a "+(Math.sin(rad)*side)+" "+(181+eye-1.62)+" "+
                     (Math.cos(rad)*side)+" 69 "+dip);

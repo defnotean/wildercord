@@ -118,3 +118,48 @@ class StreetRigTest(TestCase):
             if standard is None:
                 standard = grip
             self.assertEqual(standard, grip)
+
+    def test_artisan_apron_clears_the_leading_knee(self):
+        for name in cuts('artisan'):
+            bones = model(name)
+            book = actions(name)
+            joint = 'work_apron'
+            self.assertEqual(bones[joint]['parent'], 'fine_trim')
+            panel = bones[joint]['cubes'][0]
+            low, high = panel['wildercord_sections']
+            # Compare in the moving plane of the apron, using its inner
+            # surface at the centre of each ring, not the thicker tool pouch.
+            slope = (high[1] - low[1] + (high[3] - low[3]) * .5) / panel['size'][1]
+            _, y, z = bones[joint]['pivot']
+            origin = (0, panel['origin'][1] - y,
+                      panel['origin'][2] + panel['size'][2] * .5 + low[1] + low[3] * .5 - z)
+            normal = (0, origin[1] - slope, origin[2] + 1)
+            for action in ('idle', 'walk', 'work', 'repair'):
+                with self.subTest(name=name, action=action):
+                    clip = book[action]
+                    for time in frames(clip):
+                        start = world_point(bones, clip, joint, time, origin)
+                        end = world_point(bones, clip, joint, time, normal)
+                        for side in ('right', 'left'):
+                            for limb, local in (('leg_', (0, -6.578, -1.533)),
+                                                ('shin_', (0, -1.139, -1.41))):
+                                knee = world_point(bones, clip, limb + side, time, local)
+                                clearance = sum((k-a)*(b-a) for k, a, b in zip(knee, start, end))
+                                self.assertGreater(clearance, .3, (side, time))
+
+    def test_smith_swings_beside_the_head_and_returns_to_the_anvil(self):
+        for name in cuts('blacksmith'):
+            bones = model(name)
+            clip = actions(name)['work']
+            with self.subTest(name=name):
+                def hammer(t):
+                    return world_point(bones, clip, 'grip_right', t, (0, 8.437, -.997))
+
+                for t in frames(clip):
+                    x, y, _ = hammer(t)
+                    face = world_point(bones, clip, 'head', t, (0, 3.23, -3.48))
+                    if abs(y - face[1]) < 3.8:
+                        self.assertGreater(x - face[0], 6.5)
+                # Preserve the two original work beats and positions.
+                for phase, target in ((.34, (9.598, 9.565, -14.174)), (.69, (9.961, 10.995, -14.831))):
+                    self.assertLess(dist(hammer(clip['animation_length'] * phase), target), .15)

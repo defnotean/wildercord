@@ -19,17 +19,19 @@ def embroidery(p,f):
             for i,k in enumerate(row):
                 if k!='.' and 0<=y+j<18 and 0<=x+i<26:sea[y+j][x+i]=k
     if v==0:
-        stitch(2,2,(
-            '.........ff...........',
-            '........fwf...........',
-            '.......wwww.......ff..',
-            '....fffffffffff..ff...',
-            '..fffffhhhhhfffffff...',
-            '.fffXffffffffffwwf....',
-            'ffffffhffffffffffff...',
-            '..wwwwhhwwwww....fff..',
-            '....hhhhhhh........ff.',
-            '........hh............'))
+        # Keep the oil-dark apron and flecks of salt from the guild
+        # portrait. The harbour fish mark is worked in faded thread.
+        for y in range(18):
+            for x in range(26):
+                k=(x*29+83*y+x*y*37)%101
+                if k<2+.079*y*y:sea[y][x]='d' if k%3 else 'e'
+        stitch(11,11,(
+            '......dd.....',
+            '...ddddddd..d',
+            '.ddddddddddd.',
+            'ddddddddddddd',
+            '..dddddd.....',
+            '.....dd......'))
     elif v==1:
         stitch(2,1,(
             '.........ffffffff....',
@@ -73,7 +75,7 @@ def embroidery(p,f):
             'f...ff.wwwwwwww.ff...f',
             '...f....ff..ff....f...',
             '..f....f......f....f..'))
-    for k in (-6,7,20):
+    for k in (() if not v else (-6,7,20)):
         stitch(k,12 if v==0 or v==3 else 13,(
             '...ffff........',
             '..ff..ff.....ff',
@@ -81,15 +83,16 @@ def embroidery(p,f):
             'ff.wwww.fffff..',
             'f.wbbbbwwwww..b',
             'wwwbbbbbbbbbwww'))
-    inks={'h':('straw',2),'X':(I,0),'f':(L,3),'w':('mist',2),'b':('sea',2)}
+    inks={'h':('straw',2),'f':(L,3),'w':('mist',2),'b':('sea',2),
+          'd':('shingle',2),'e':('shingle',3)}
     p.rig.texture('apron',26,18,lambda x,y:inks.get(sea[y][x]))
     low=(5.239,4.147,5.743,6.861)[v]
     top=15.773
     wide=(12.336,11.341,11.624,11.164)[v]
     z=(-5.877,-5.034,-4.754,-4.812)[v]
     if v==2:
-        panel(p.skirt,mat,(-3.171,low,z,6.218),(-1.823,top,-3.23,3.639),
-              d=.709,face='apron')
+        panel(p.skirt,mat,(-3.171,low,z-.537,6.218),(-1.823,top,-3.497,3.639),
+              d=.926,face='apron')
     else:
         panel(p.skirt,mat,(0,low,z,wide),(0,top,-f.depth*.5-.862,f.waist+.923),
               d=.781,face='apron',fall=.061 if v==0 else -.039)
@@ -206,12 +209,17 @@ def oilskins(p,f,tool):
     bevel(a,A,0,17.947,-3.849,9.266,3.316,1.291,.147,rz=3)
     belt(p,f,'saddle','straw',.11,1.02,angle=-4,plain=True)
     a=p.head
-    cap(a,F,30.723,9.77,8.446,3.941,-8,.411)
-    bevel(a,'indigo',.041,31.151,-.013,10.027,1.191,8.662,.209,rz=-8)
-    for n in range(8):
-        u=n-3.5
-        bevel(a,F,u*1.157,31.151-.181*u,-4.537+.092*u*u,1.073,1.238,
-              .711,.169,ry=-u*7,rz=-8)
+    bands(a,F,R(30.284,9.677,8.674,1.922,.436,.171,-.12),
+          R(31.782,10.157,9.011,2.122,.616,.358,-.117),
+          R(33.686,8.591,8.113,2.01,1.034,.644,-.07),
+          R(34.273,5.497,6.096,1.558,1.339,.821,-.08))
+    bevel(a,'indigo',.041,31.151,-.013,10.287,1.391,8.912,.209,rz=-8)
+    for n in range(9):
+        u=n-4
+        bevel(a,F,u*1.092,31.127-.16*u,-4.621+.052*u*u,1.021,1.519,
+              .621,.169,ry=-u*7,rz=-8)
+        strip(a,F,(u*1.06,31.524-.16*u,-4.327+.056*u*u),
+              (.817+u*.783,33.763-.081*u,-3.312+.063*u*u),.729,.531,end=(.473,.391))
     bevel(p.body,'berryred',0,24.163,-.329,10.876,2.11,7.463,.221,rz=-7)
     for s in S:
         strip(p.body,'claret',(s*4.834,24.381,-2.288),(-.617,22.269,-4.154),1.464,1.497)
@@ -279,18 +287,21 @@ def shoremist(p,f,tool):
     for n in range(6):
         r=18.319-2.819*n
         y=31.319+.879*n
-        cut(h,'straw',R(y,r,r,.271*r),R(y+1.123,r-2.314,r-2.314,.241*(r-2.314)))
-    bevel(h,'marigold',0,31.489,.049,18.528,.473,18.511,.268)
+        cut(h,'rush',R(y,r,r,.271*r),R(y+1.123,r-2.314,r-2.314,.241*(r-2.314)))
+    bevel(h,'rush',0,31.489,.049,18.528,.567,18.511,.268)
     for j in range(16):
         t=j*22.5
-        strip(h,'canary',(8.912*cos(t*pi/180),31.681,8.941*sin(t*pi/180)),
+        strip(h,'crumb',(8.912*cos(t*pi/180),31.681,8.941*sin(t*pi/180)),
               (1.321*cos(t*pi/180),36.112,1.332*sin(t*pi/180)),.318,.339)
     for s in S:
         x=s*6.953
         charm=h.joint('shell'+str(1+s),x,31.951,-4.277)
         y=27.577-s*1.326
         strip(charm,'ruby',(x,31.921,-4.288),(x,y,-4.311),.21,.239)
-        bevel(charm,'ruby',x,31.631,-4.476,1.039,.981,.917,.241,rz=35)
+        bevel(charm,'ruby',x,31.431,-4.476,1.039,.981,.917,.241,rz=35)
+        for q in S:
+            charm.hoop('ruby',x+q*.611,31.081,-4.676,.481,.211,.242,n=6)
+        strip(charm,'ruby',(x,31.239,-4.476),(x+s*.337,29.334,-4.643),.241,.258)
         for n in range(4):
             bevel(charm,'flax' if n%2 else U,x+(n-1.5)*.286,y,-4.28,.437,
                   1.661,.638,.214,rz=(n-1.5)*21)
@@ -306,18 +317,27 @@ def shoremist(p,f,tool):
 
 def pilot(p,f,tool):
     h=p.head
-    cap(h,A,30.878,10.417,9.526,3.621,4)
+    bands(h,A,R(30.881,9.674,8.964,2.183,0,.106,.069),
+          R(32.271,10.241,9.319,2.033,0,.162,.061),
+          R(33.497,12.213,10.011,2.416,.11,.261,.05),
+          R(34.474,10.679,9.379,2.354,.184,.489,.037),
+          R(34.839,8.497,7.641,1.979,.317,.617,.027))
     bevel(h,F,0,31.329,0,10.854,.683,9.692,.247,rz=4)
     bevel(h,'deep',0,30.914,-4.121,9.464,.619,3.471,.239,rz=4,rx=-6)
     bevel(h,F,0,30.858,-5.633,9.017,.293,.696,.232,rz=4)
-    brass(h,0,32.849,-4.953,.704,.296)
+    brass(h,0,33.169,-5.148,.784,.419)
     skirt(p,f,A,4.424,15.813,9.311,folds=8,edge=G)
     belt(p,f,'saddle',B,0,1.465,angle=-7)
     for s in S:
-        strip(p.body,A,(s*3.676,24.079,-1.641),(-.294*s,18.043,-3.36),1.976,.984)
-        strip(p.body,F,(s*4.191,24.085,-1.991),(s*.211,17.711,-3.997),.311,.458)
+        panel(p.body,A,(s*.913,20.216,-3.264,1.641),(s*2.749,24.127,-2.661,2.794),
+              d=.881,fall=.261*s)
+        strip(p.body,F,(s*3.998,24.117,-2.997),(s*3.124,22.879,-3.306),.289,.497)
+        strip(p.body,F,(s*3.143,22.918,-3.312),(s*3.864,22.219,-3.339),.291,.461)
+        strip(p.body,F,(s*3.878,22.257,-3.327),(s*.707,20.047,-3.964),.319,.452)
         for k in range(4):
-            bevel(p.trim,G,s*(1.943-.071*k),13.647+2.359*k,-3.491,.657,.717,.611,.149)
+            bevel(p.trim,G,s*(1.893-.061*k),13.047+2.171*k,-3.864,.771,.824,.549,.114)
+        strip(p.pack,'straw',(s*1.577,24.637,5.669),(s*5.631,25.899,6.143),1.153,1.637)
+        strip(p.pack,'saddle',(s*2.173,25.593,6.168),(s*5.128,24.426,5.989),1.013,1.418)
         a=p.pack
         for n in range(2):
             a.hoop('straw' if n else 'saddle',s*3.837,18.723,5.613+n*1.817,

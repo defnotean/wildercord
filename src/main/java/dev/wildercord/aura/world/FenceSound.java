@@ -65,7 +65,7 @@ final class FenceSound {
         if(motion.until()==1 && b.cue()==FencingPass.Cue.RETURN)
             at(l,v,Cut.TURN,false,.16,rate);
         if(motion.until()==2 && a.meet()==null && (b.cue()==MISS || b.cue()==CROSS)){
-            boolean first=length(a.lead(),b.lead())>length(a.reply(),b.reply());
+            boolean first=motion.initiator();
             var side=first?b.lead():b.reply();
             var pose=side.pose();
             var cut=pose==GuardPose.LUNGE?Cut.THRUST:pose==GuardPose.RISE?Cut.RISE:
@@ -75,8 +75,9 @@ final class FenceSound {
         if(motion.since()==1 && a.cue()==LOCK && b.cue()==LOCK){
             var scrape=slip(a,b);
             if(scrape!=null){
-                var p=a.meet();
-                at(l,SectSparring.world(m.matchMark(),m.matchCode(),p.x(),p.y(),p.z()),
+                var p=a.meet();var q=b.meet();float t=motion.amount();
+                at(l,SectSparring.world(m.matchMark(),m.matchCode(),p.x()+(q.x()-p.x())*t,
+                        p.y()+(q.y()-p.y())*t,p.z()+(q.z()-p.z())*t),
                         scrape,false,.22,rate-.09);
             }
         }
@@ -86,8 +87,13 @@ final class FenceSound {
         if(a.cue()==CROSS){
             var mark=a.meet();
             var p=SectSparring.world(m.matchMark(),m.matchCode(),mark.x(),mark.y(),mark.z());
-            var u=a.lead().pose();var w=a.reply().pose();
-            double angle=abs(sin(toRadians(u.turn()-w.turn()+u.edge()-w.edge())));
+            var left=ExchangeRead.grip(m,pass,age,true);
+            var right=ExchangeRead.grip(other,pass,age,false);
+            if(left==null || right==null)return;
+            // Closing speed at the meeting point, in blocks per tick.
+            // A long reaching touch should not sound like a guard break.
+            pace=min(1.3,(left.speed()+right.speed())*.73);
+            double angle=abs(sin(asin(clamp(left.angle(),-1,1))-asin(clamp(right.angle(),-1,1))));
             at(l,p,meet(false,pace,angle,weight),false,.31+min(.32,pace*.27),rate-.11*pace);
         }else if(a.cue()==CHECK || a.cue()==HEEL){
             at(l,v.lerp(other.position().add(0,a.cue()==HEEL?.35:1,0),.64),Cut.CHECK,false,.48,rate);
@@ -97,7 +103,7 @@ final class FenceSound {
         }else if(a.cue()==STEP && age>=14 && pace>.62 && b.cue()!=CROSS){
             var foot=length(before.lead(),a.lead())>length(before.reply(),a.reply())?m:other;
             if(foot.onGround() && !foot.isInWater()){
-                var floor=l.getBlockState(foot.blockPosition().below()).getSoundType();
+                var floor=foot.getBlockStateOn().getSoundType();
                 if(floor==net.minecraft.world.level.block.SoundType.STONE)
                     at(l,foot.position(),Cut.PLANT,false,.15,rate);
                 else l.playSound(null,foot.blockPosition(),floor.getStepSound(),SoundSource.NEUTRAL,.21F,(float)rate);

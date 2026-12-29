@@ -112,6 +112,8 @@ public final class SectOutingPlayTest extends BuildingGallery {
         var trail=new ArrayDeque<Vec3>();
         var old=client.computeOnClient(mc->new boolean[]{mc.options.keyUp.isDown(),mc.options.keyShift.isDown(),mc.options.keyJump.isDown()});
         int atWork=0;
+        int actor=world.getServer().computeOnServer(s->m.getId());
+        SectDuty previous=null;
         try{
             for(int ticks=0;ticks<timeout;ticks+=2){
                 Step step=world.getServer().computeOnServer(s->new Step(m.position(),m.duty(),m.distanceToSqr(visitor()),
@@ -123,15 +125,18 @@ public final class SectOutingPlayTest extends BuildingGallery {
                     case PREPARE, COOK, EAT, DRAW_WATER, SWEEP -> true;
                     default -> false;
                 };
-                if(hands)atWork+=2;
-                if((hands && atWork>=14 || step.duty==WATER || step.duty==VIGIL && step.distance<12)
-                        && seen.add(step.duty))shot(step.duty.name().toLowerCase(java.util.Locale.ROOT));
+                if(previous!=step.duty){
+                    previous=step.duty;
+                    atWork=0;
+                }
+                if(step.watching && step.distance<16)atWork+=2;
                 client.runOnClient(mc->{
                     var p=mc.player;
                     while(trail.size()>1 && p.position().distanceToSqr(trail.getFirst())<1.21)trail.removeFirst();
                     boolean move=step.distance>4.75 || !step.watching;
-                    var target=move?trail.getFirst():step.at;
-                    var look=target.add(0,1.14,0).subtract(p.getEyePosition());
+                    var host=mc.level.getEntity(actor);
+                    var target=move?trail.getFirst():host!=null?host.position():step.at;
+                    var look=target.add(0,step.duty==EAT?.92:1.14,0).subtract(p.getEyePosition());
                     p.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
                     p.setXRot((float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance())));
                     mc.options.keyUp.setDown(move);
@@ -139,6 +144,24 @@ public final class SectOutingPlayTest extends BuildingGallery {
                     mc.options.keyShift.setDown(!move && hands);
                 });
                 client.waitTicks(2);
+                // Wait for the new task on BOTH sides and give the camera a
+                // chance to follow the cook around the corner to the stove.
+                int poseAt=switch(step.duty){
+                    case PREPARE, DRAW_WATER, SWEEP->16;
+                    case COOK, WATER->20;
+                    case EAT->44;
+                    case VIGIL->99;
+                    default->Integer.MAX_VALUE;
+                };
+                if(atWork>=poseAt && !seen.contains(step.duty) && client.computeOnClient(mc->{
+                    if(!(mc.level.getEntity(actor) instanceof SectMember host) || host.duty()!=step.duty
+                            || !mc.player.hasLineOfSight(host))return false;
+                    var toward=host.getBoundingBox().getCenter().subtract(mc.player.getEyePosition());
+                    return toward.lengthSqr()<16 && toward.normalize().dot(mc.player.getLookAngle())>.84;
+                })){
+                    shot(step.duty.name().toLowerCase(java.util.Locale.ROOT));
+                    seen.add(step.duty);
+                }
             }
             server(()->check(false,"missed "+expected+" at "+m.position()+" guest "+visitor().position()+
                 " duty "+m.duty()+" heading "+m.destination()+" diary "+memory(m)+" pantry "+stock()+" seen "+seen));

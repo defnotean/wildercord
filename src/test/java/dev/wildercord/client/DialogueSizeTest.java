@@ -4,6 +4,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DialogueSizeTest {
+    @Test void useEachExactJobTitleOnce(){
+        assertEquals("Quinn Yvette Ironbrow",DialogueSize.speaker("Quinn Yvette Ironbrow — Citizen","Citizen"));
+        assertEquals("Quinn — Citizen",DialogueSize.speaker("Quinn — Citizen","Canals"));
+        assertEquals("Citizen",DialogueSize.speaker("Citizen","Citizen"));
+        assertEquals("Mina — North",DialogueSize.speaker("Mina — North — Pupil","Pupil"));
+        assertEquals("橋の下 — 船頭",DialogueSize.speaker("橋の下 — 船頭",""));
+    }
+
     @Test void readShortRepliesAndScrollLongConversationsWithoutLosingTheScene(){
         int n=0;
         for(int width:new int[]{320,356,400,427,640,960,1920})
