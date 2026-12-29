@@ -1523,6 +1523,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.KitchenReplyTest"]
   },
+  "four-trades": {
+    "description": "Cross four guild streets under the phoenix, lion, owl and seahorse. Inspect work aisles, both kerbs and all sixteen workshop displays in Minecraft.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourTradesTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

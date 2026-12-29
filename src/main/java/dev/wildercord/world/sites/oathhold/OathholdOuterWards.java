@@ -29,6 +29,7 @@ public final class OathholdOuterWards {
         Turnkey.place(c);
         FeatherFair.place(c);
         EightLadles.place(c);
+        TradeWalk.place(c);
 	}
 
 	private static void buildUrbanGrid(OathholdCanvas c) {

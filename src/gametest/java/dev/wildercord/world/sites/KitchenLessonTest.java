@@ -153,8 +153,16 @@ public class KitchenLessonTest extends EightLadlesTest {
             mc.player.setYRot(-90);mc.player.setXRot(-6);
         });
         client.waitFor(mc->mc.player.getMainHandItem().is(Pleats.ALL.get(f)),93);
-        client.waitTicks(13);
-        picture(f.key+"_hand");
+        boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
+        if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
+        try{
+            client.waitTicks(13);
+            check(client.computeOnClient(mc->!mc.gui.hud.isHidden() && mc.player.getMainHandItem().is(Pleats.ALL.get(f))),
+                "show the held dish "+f);
+            picture(f.key+"_hand");
+        }finally{
+            if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
+        }
         var k=client.getInput();
         try{
             k.holdKey(o->o.keyUse);
