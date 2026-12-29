@@ -122,6 +122,8 @@ public final class BesideTheWatchTest extends BuildingGallery {
         client.waitTicks(7);
         server(()->check(lead.mobInteract(p,MAIN_HAND)==InteractionResult.SUCCESS,"invitation"));
         caption("Empty hand");
+        face(pos(-1,1.6,-2));
+        client.waitTicks(34);
         snap("offer");
         client.waitTicks(8);
         server(()->{

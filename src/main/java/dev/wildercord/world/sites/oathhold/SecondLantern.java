@@ -55,6 +55,9 @@ final class SecondLantern {
         boolean arrived(BlockPos point){
             return paced>=16 && from.distSqr(point)>=25;
         }
+        boolean awaitsAnswer(long now,double distanceSquared,boolean visible){
+            return phase==OFFER && current(now) && now-since<=132 && visible && distanceSquared<=25;
+        }
         boolean holds(long now){
             return (phase==ASK || phase==RETURN_WORD) && now>=since && now-since<240 && current(now);
         }
@@ -118,7 +121,7 @@ final class SecondLantern {
             return true;
         }
         if(r==null){
-            long end=now+219;
+            long end=now+133;
             var last=Life.history(knight).last(p.getUUID(),TRIP);
             String welcome=last==null?"Ever walked "+post.district()+" at my shoulder?":
                     switch(last.subject()){
@@ -233,7 +236,14 @@ final class SecondLantern {
             release(k,p,r,r.phase==OFFER?"":"That's as far as we go today. I'll keep the keys.");
             return false;
         }
-        if(r.phase==OFFER)return false;
+        if(r.phase==OFFER){
+            // Give a walker a chance to answer an invitation while the
+            // patrol is moving. Danger and shift changes still win.
+            if(p==null || !r.awaitsAnswer(now,p.distanceToSqr(k),k.hasLineOfSight(p))){
+                release(k,p,r,"");return false;
+            }
+            return true;
+        }
         if(now%6==Math.floorMod(k.getId(),6) && p!=null && p.distanceToSqr(k)<12*12 && k.hasLineOfSight(p)){
             // Standing still beside the same doorway is not a walk.
             r=r.walk(now,step);

@@ -472,7 +472,9 @@ public final class KnightBeat extends Goal {
             }
             if(SecondLantern.follow(self,l,now,use,steps)){
                 self.getNavigation().stop();
-                leave=now+63;
+                self.setXxa(0);self.setZza(0);
+                if(guest.phase()==SecondLantern.OFFER)check=0;
+                else leave=now+63;
                 if(p!=null && now%11==self.getId()%11)self.getLookControl().setLookAt(p,23,21);
                 return;
             }

@@ -20,6 +20,27 @@ class SecondLanternTest {
         assertTrue(b.arrived(BlockPos.ZERO.north(5)));
         assertFalse(b.holds(207));
     }
+    @Test void anInvitationHasTimeToBeReadButTheKnightDoesNotWaitForAnAbsentGuest(){
+        var a=new Round(UUID.randomUUID(),500,110,110,OFFER,BlockPos.ZERO,UUID.randomUUID(),QUIET,0);
+        assertTrue(a.awaitsAnswer(200,15,true));
+        assertTrue(a.awaitsAnswer(242,25,true));
+        assertFalse(a.awaitsAnswer(243,12,true));
+        assertFalse(a.awaitsAnswer(204,26,true));
+        assertFalse(a.awaitsAnswer(210,15,false));
+        assertFalse(a.then(WALK,118,BlockPos.ZERO,a.witness(),QUIET).awaitsAnswer(130,9,true));
+    }
+    @Test void onlyThePromisedFollowUpCounts(){
+        var k=UUID.randomUUID();
+        var w=UUID.randomUUID();
+        var event=dev.wildercord.folk.LifeHistory.Event.PROMISE;
+        var p=new dev.wildercord.folk.LifeHistory.Memory(w,k,event,"watch_loaf",BlockPos.ZERO,160,0);
+        var book=dev.wildercord.folk.LifeHistory.EMPTY.learn(k,p);
+        assertFalse(Check.owed(book,p,355));
+        assertTrue(Check.owed(book,p,356));
+        var fulfilled=book.learn(k,new dev.wildercord.folk.LifeHistory.Memory(w,k,
+            dev.wildercord.folk.LifeHistory.Event.KEPT,"watch_checked",BlockPos.ZERO,490,0));
+        assertFalse(Check.owed(fulfilled,p,512));
+    }
     @Test void aLateAnswerCannotHoldTheBeat(){
         var a=new Round(UUID.randomUUID(),590,114,320,ASK,BlockPos.ZERO,UUID.randomUUID(),INJURY,99);
         assertTrue(a.holds(353));

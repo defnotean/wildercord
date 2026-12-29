@@ -42,7 +42,8 @@ public record LifeHistory(Temperament nature,List<Tie> ties,List<Memory> memorie
     public record Memory(UUID other,UUID witness,Event what,String subject,BlockPos where,long when,int cost){
         static final Codec<Memory> CODEC=RecordCodecBuilder.create(i->i.group(
             UUIDUtil.CODEC.fieldOf("other").forGetter(Memory::other),
-            UUIDUtil.CODEC.optionalFieldOf("witness",NONE).forGetter(Memory::witness),
+            // A standalone Memory can load before LifeHistory's codec.
+            UUIDUtil.CODEC.optionalFieldOf("witness",new UUID(0,0)).forGetter(Memory::witness),
             Event.CODEC.fieldOf("event").forGetter(Memory::what),
             Codec.string(0,96).fieldOf("about").forGetter(Memory::subject),
             BlockPos.CODEC.fieldOf("at").forGetter(Memory::where),

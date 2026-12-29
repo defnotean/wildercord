@@ -64,7 +64,7 @@ final class InPassing {
             int first=min(page*rows,reply.size()-1);
             lines.addAll(reply.subList(first,min(reply.size(),first+rows)));
         }
-        int h=lines.size()*10+8,x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-h-67);
+        int h=lines.size()*10+8,x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-h-52);
         g.fill(x,y,x+width,y+h,0xD619151D);
         for(int i=0;i<lines.size();i++){
             int top=y+i*10+4;
