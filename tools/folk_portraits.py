@@ -9,8 +9,6 @@ from folk_art import HAND as X, S, star, purse, SWATCH
 from folk_motion import hold, facing
 from folk_city import A,F,K,E,U,G,D,W,L,B,H,Y,flask,feather
 
-LEADS=(1,0,0,1,1,0,0,1,1,0,1,0,1,0,1,0)
-
 # Hair, broad fabric, facing and trim, from the day clothes.
 DEEP='131328 262642 393959 555481 8784aa'
 INDIGO='1c1c36 2a3057 3e4c80 5e6fa1 9fa0bd'
@@ -64,7 +62,7 @@ def palette(p,i,v):
         code=p.rig.skin.order[mat]
         cluster=((x//3)*73+(y//2)*25+code*5+3*(y//5+x//2))%37
         if mat=='skin':
-            return mat,(3 if y<h*.62 and x<w*.64 or cluster<4 else 2)
+            return mat,(3 if y<h*.84 or h<4 else 2)
         c=2
         if y>h*.7 or x>=w*.89:c=1
         if x==0 and w>3 or y==0:c=3
@@ -162,7 +160,7 @@ def smile(p,wide=False):
     a.box('blossom',-.084,25.12 if wide else 25.219,-4.577,w*.563,.284,.179)
     for s in S:
         a.box('lip',s*(w/2-.111),25.718,-4.376,.514,.678,.31,rz=-s*21)
-        p.face.box('skin',s*2.49,26.182,-4.322,1.48,.327,.268,rz=s*5)
+        p.face.box('skin',s*2.49,26.182,-4.278,.734,.182,.154,rz=s*5)
 
 def eyelids(p):
     # Smile high with crinkled lids. During speech the lids rise so
@@ -214,8 +212,18 @@ def desk(p,v):
     a.box(B,X,Y+2.119,-2.96,1.011,4.89,.993)
     a.box('carmine',X+.41,Y+1.088,-1.45,.59,5.17,.261,rz=4)
     p.grip[-1].translate(0,-.268,-.28)
-    setpose(p,1,hold(20,62,-23,out=23,reach=7,turn=19))
-    setpose(p,-1,hold(19,83,-9,out=21,roll=3,turn=24))
+    for j in range(4):
+        a.box(G,X+2.546+1.163*cos(j*1.57),Y+2.217+1.163*sin(j*1.57),-2.45,
+              .667,.719,.557,rz=45)
+    a.hoop(G,X+2.548,Y+2.221,-2.525,.952,.384,.535,8)
+    a.box(G,X+2.538,Y+2.233,-2.661,.573,.649,.439,rz=45)
+    p.body.box(G,0,19.874,-4.619,2.717,2.863,.442,rz=45)
+    p.body.box(A,0,19.874,-4.859,2.212,2.306,.434,rz=45)
+    for j in range(3):
+        p.body.box(G,(j-1)*.667,20.127,-5.151,.279,1.281,.311)
+    p.body.box(G,0,19.641,-5.16,1.471,.282,.32)
+    setpose(p,1,hold(21,68,-24,out=19,reach=14,turn=-21))
+    setpose(p,-1,hold(32,75,-16,out=23,roll=-12,turn=9))
     smile(p)
     fold(p,F,3.32,None)
     for s in S:
@@ -235,14 +243,24 @@ def desk(p,v):
         curls(p.hair,-4.297,29.4,-2.821,3,-1,.921)
 
 def mantle(p,v):
+    p.body.box(B,0,13.884,-3.654,9.16,2.381,1.561)
+    p.body.box(G,.6,14.001,-4.521,3.411,2.681,.624)
+    p.body.box(B,.6,14.001,-4.866,2.233,1.665,.311)
+    p.rig.skin.color[W]=tone('6f4a3d a77457 d6a982 eac6a3 f3ddbb')
+    if v==0:
+        q=p.rig.joints['knot']
+        q.translate(-.46,.217,-1.287)
     for s in S:
         a=p.arms[s]
+        for j in range(3):
+            p.body.box(W,s*(3.594+j*1.262),23.263-.17*j,-2.921,3.099,3.672,4.121,rx=13,rz=-s*(11+j*8))
+            p.trim.box(G,s*(1.922+j*.551),17.141+j*1.51,-4.762,1.124,.621,.464,rz=s*(22-j*17))
         for j in range(5):
             x=s*(3.641+1.367*j)
             y=23.228-.43*j+.39*(j%2)
             a.box(L,x,y,-.496,3.015,3.611,7.911-j*.361,rx=8,rz=-s*(11+j*7))
             a.box(W,x-.367*s,y+.663,-2.132,2.431,2.618,5.38-j*.255,rx=12,rz=s*(23+j))
-            a.box(W,x+.21*s,y-.61*(j%3),-3.863,2.866-j*.14,2.747,2.129,rx=22,rz=22-j*21)
+            a.box(W,x+.21*s,y-.61*(j%3),-4.163,2.966-j*.14,3.327,2.693,rx=22,rz=22-j*21)
         for j in range(3):
             x=(3.55+j*1.14)*s
             a=p.cape
@@ -275,10 +293,11 @@ def mantle(p,v):
     a.box(G,X,Y+14.361,-1.273,1,2.77,1.111)
     a.box(G,X,Y+15.381,-1.273,2.54,.862,1.231)
     a.box(F,X+2.84,Y+4.774,-.314,5.73,7.98,.712,rz=-8)
+    a.box(F,X+2.961,Y+1.528,-.453,5.159,3.498,.649,rz=-13)
     for j in S:
         a.box(G,X+2.798+2.505*j,Y+4.822-.388*j,-.811,.475,8.092,.415,rz=-8)
     star(a,X+2.72,Y+4.906,-.819,G,1.04)
-    setpose(p,1,hold(13,71,-5,out=22,roll=-6,turn=-5))
+    setpose(p,1,hold(19,71,-5,out=36,roll=-1,turn=-8))
     setpose(p,-1,hold(-6,27,-29,out=14,roll=-24))
 
 
@@ -300,14 +319,15 @@ def forge(p,v):
         a.beam(D,(1.97,11.41,-5.096),(2+s*.831,5.487,-5.092),.524,.617)
     if v==0:
         smile(p)
+        p.mouth.translate(.161,.739,-1.652)
         for s in S:
             p.head.box(K,s*3.47,25.793,-3.051,1.918,3.851,2.989,rx=-11,rz=4*s)
             for j in range(2):
                 a=p.arms[1]
                 a.box(B,X+2.755,18.74,-.505+s*.44, .34,1.428,.416,rx=40*s)
         p.head.box(K,.76,33.178,2.323,5.788,4.197,5.39,rz=-12)
-    setpose(p,1,hold(26,105,59,out=29,roll=-22,turn=-4))
-    inward(p,-1)
+    setpose(p,1,hold(46,96,52,out=38,roll=-24,turn=25))
+    setpose(p,-1,hold(-21,77,4,out=49,reach=41,swing=51))
     a=p.grip[1]
     for s in S:
         a.box('brass',X+s*2.48,Y+8.65,-2.994,.29,1.168,1.128,rz=s*11,rx=35)
@@ -326,6 +346,9 @@ def violet(a,x,y,z,n,step=.334):
 
 def herb(p,v):
     h=p.head
+    h.box(A,2.416,31.417,1.334,8.445,3.171,10.629,rx=-13,rz=19)
+    for j in range(5):
+        h.box('sage',5.124-j*1.692,31.171+j*.47,-3.767,1.131,4.029,2.244,rz=-29,rx=-19)
     for s in S:
         curls(p.hair,4.398*s,29.34,-2.374,3,s,.93)
         a=p.skirt
@@ -346,28 +369,35 @@ def herb(p,v):
     a.box('mist',X+.34,Y+7.44,-.31,1.673,2.043,1.777,rz=-17)
     a.box('mist',X+.11,Y+6.04,-.316,1.274,4.357,1.279,rz=-17)
     violet(p.grip[-1],-X+.797,Y+5.764,-2.171,3,.278)
-    tuck(p,1)
-    setpose(p,-1,hold(42,87,-10,out=26,roll=23,turn=-15))
+    setpose(p,1,hold(24,56,-7,out=0,reach=42,swing=14,turn=5))
+    setpose(p,-1,hold(76,68,-14,out=30,roll=36,turn=26))
 
 def loaves(p,v):
     a=p.rig.joints['loaves']
-    pivoted(a,lambda x,y,z:y>18.5,move=(0,1.216,0),scale=(1,1.169,1),anchor=(0,18,0))
+    pivoted(a,lambda x,y,z:y>18.5,move=(0,.743,0),scale=(1,1.117,1),anchor=(0,18,0))
+    for j in range(3):
+        p.head.box(W,2.724+j*.938,31.264,.759+j,2.893,5.721,8.526,rz=21-j*8)
+    p.head.box(W,1.118,33.111,1.044,8.671,3.672,8.294,rz=11)
+    p.head.box(W,3.112,31.746,-3.714,3.271,3.913,2.476,rz=32)
     for j in range(9):
         x=(j-4)*1.288
-        a.box('straw' if j%2 else H,x,17.617,-10.938+.05*x*x,1.015,.932,.913,ry=x*4)
+        a.box('straw' if j%2 else H,x,17.617,-11.438+.05*x*x,1.015,.932,.913,ry=x*4)
         for k in range(3):
-            a.box('wood' if (k+j)%2 else 'brass',x,14.151+k*1.009,-10.543+.036*x*x,
+            a.box('wood' if (k+j)%2 else 'brass',x,14.151+k*1.009,-11.143+.036*x*x,
                   1.213,.893,.684,ry=x*3)
     for s in S:
         a.box(G,s*3.861,17.331,-10.76,.66,2.58,1.013)
         p.head.box(A,4.22*s,30.862,1.318,3.002,4.871,6.145,rz=s*24)
         p.arms[s].box(A,X*s,20.117,.166,5.91,5.539,6.319,rx=12,rz=s*8)
-        setpose(p,s,hold(27,42,-4,reach=5,out=3))
+        setpose(p,s,hold(36,21,-4,reach=4,out=5))
+    a.translate(-.32,-1.363,-.221)
     if v==1:
         curls(p.hair,-3.636,29.314,-3.426,3,-1,.76)
         curls(p.hair,3.123,29.072,-3.016,3,1,.73)
         curls(p.hair,4.76,26.277,4.819,8,1,1.04)
     fold(p,'chestnut',3.47,None)
+    p.skirt.box(L,0,8.207,-4.048,8.305,9.346,.632)
+    p.skirt.box(G,0,3.871,-4.028,8.35,.482,.74)
     smile(p)
     if v<2:eyelids(p)
 
@@ -394,14 +424,21 @@ def scissors(p,v):
     for j in range(4):
         a.box('silver',X+j*.918-1.219,Y+1.612,-2.628,.151,2.79,.216,rz=34-21*j)
         a.box('gold' if j%2 else 'blossom',X+j*1.339-1.872,Y+2.989,-2.628,.571,.59,.61,rz=45)
-    inward(p,1)
-    setpose(p,-1,hold(26,89,6,out=24,roll=-11,turn=2))
+    setpose(p,1,hold(-12,62,9,out=41,reach=48,swing=25))
+    setpose(p,-1,hold(33,79,6,out=24,roll=-11,turn=2))
+    pivoted(p.skirt,lambda x,y,z: x>-.24 and y<11.81,scale=(.916,.752,1),anchor=(0,12,0))
 
 def wharf(p,v):
     if v!=0:return
     # A knitted cap, salt-grey oilskins with the rope draped over
     # one shoulder. Keep the other three maritime outfits distinct.
     p.rig.skin.color['sea']=tone(INDIGO)
+    p.swatches[A]=(4,('2b242c 413a39 5c574c 877761 bda785',*p.swatches[A][1][1:]))
+    p.body.box(A,0,15.736,-4.93,8.647,5.948,1.061)
+    p.body.box(H,0,13.769,-5.482,9.228,.836,.966,rz=-3)
+    p.head.box('lip',0,25.277,-6.316,2.761,1.133,.992)
+    p.head.box('ink',0,25.43,-6.696,2.938,1.064,.645)
+    p.head.box(W,0,25.611,-6.972,2.587,.423,.389)
     h=p.head
     pivoted(h,lambda x,y,z:y>=31,scale=(.862,1,.878))
     for j in range(8):
@@ -423,7 +460,7 @@ def wharf(p,v):
         a.box(W if j==0 else 'mist',-X+.72,-.972*j+5.314,-3.239,2.448,.733,.812,rz=14)
     a=p.rig.joints['carried_net']
     pivoted(a,every,move=(-1,-2,0))
-    setpose(p,-1,hold(54,79,-4,out=28,roll=5))
+    setpose(p,-1,hold(71,73,-4,out=35,roll=11,turn=6))
     setpose(p,1,hold(5,40,-3,out=27,roll=13,turn=-18))
 
 def books(p,v):
@@ -440,8 +477,9 @@ def books(p,v):
         a.box(F,s*3.599,8.276,-4.778,2.236,10.072,.947,rz=s*6)
     p.rig.joints['armillary'].translate(0,-.234,-1.831)
     pivoted(p.grip[1],every,scale=(1.198,1.049,1.089),anchor=(X,Y,-1.12))
-    tuck(p,1,27)
-    setpose(p,-1,hold(21,68,-11,out=21,roll=3))
+    p.skirt.box(W,0,7.511,-4.491,3.726,9.871,1.122)
+    setpose(p,1,hold(22,48,-1,out=16,reach=15,swing=5,turn=17))
+    setpose(p,-1,hold(44,71,-11,out=21,roll=1))
 
 
 def banker(p,v):
@@ -464,9 +502,15 @@ def banker(p,v):
     p.skirt.box(L,0,9.138,-4.132,3.31,7.528,.657)
     p.skirt.box(G,0,5.474,-4.32,3.71,.615,.714)
     a=p.rig.joints['shilling']
-    a.translate(0,1.029,0)
+    a.translate(0,1.749,0)
+    a.box(G,-X,Y+4.531,-1.61,3.237,2.793,.869,rz=45)
+    for j in range(3):
+        a.box('brass',-X+(j-1)*.674,Y+4.663,-2.184,.361,1.347,.413)
+    for s in S:
+        for j in range(3):
+            p.skirt.box(G,s*(1.174+j*1.097),5.217+j*.051,-4.88,1.101,.611,.543,rz=24*(-1)**j)
     tuck(p,1,21)
-    setpose(p,-1,hold(25,96,-7,out=19,turn=-11))
+    setpose(p,-1,hold(51,88,-6,out=24,turn=25))
 
 def herald(p,v):
     a=p.head
@@ -489,8 +533,11 @@ def herald(p,v):
             q.box(G,x+s*1.987,5.447+j*.375,z,2.479,1.518,2.049,rz=s*16)
     p.grip[1].boxes.clear()
     p.fore[1].box(L,X,15.58,-.128,4.693,2.557,4.756)
-    setpose(p,1,hold(38,31,4,out=72,reach=3))
-    setpose(p,-1,hold(37,92,-12,out=13,reach=22,turn=-63))
+    for j in range(4):
+        p.fore[1].box('skin',X+j*.811-1.28,10.341,-.953,.683,3.431-.223*abs(j-1),1.224,
+                      rx=-11,rz=6-j*4)
+    setpose(p,1,hold(7,13,5,out=89,reach=7))
+    setpose(p,-1,hold(67,91,14,out=31,reach=16,turn=-53))
 
 def artisan(p,v):
     a=p.head
@@ -498,7 +545,10 @@ def artisan(p,v):
     for j in range(3):
         a.box(F,3.291,31.214+j*.924,-2.38+j,4.172-j*.277,1.987,4.671,rz=16,rx=5)
         a.box(G,4.611-j*.984,30.723+j*.939,-4.581+j*.616,.871,.828,.631,rz=37)
-    p.pack.translate(2.419,-.511,.984)
+    p.pack.translate(4.17,-.511,.961)
+    if v==1:
+        curls(p.hair,-4.692,30.721,-3.731,4,-1,.853,1.417)
+    pivoted(p.skirt,lambda x,y,z: x<-.9 and z< -4.116,move=(0,-.702,-.926))
     for j in range(3):
         p.skirt.box(F,5.422+j*.828,10.021,-2.834+j*1.218,1.42,6.57-j*.361,1.413,rz=22)
     for s in S:
@@ -530,8 +580,12 @@ def incense(p,v):
         a.box(L,s*2.961,17.262,-4.844,3.716,9.152,.744,rz=s*7)
         a.box(G,s*4.675,17.121,-5.192,.493,9.35,.516,rz=s*7)
         p.fore[s].box(A,s*X,15.237,.698,5.871,4.689,6.613,rx=6)
-    setpose(p,1,hold(26,62,-11,out=34))
-    setpose(p,-1,hold(37,83,-4,out=27,turn=-6))
+    a=p.body
+    a.box(L,0,17.772,-4.558,4.083,5.364,1.542)
+    a.hoop(G,0,17.986,-5.512,1.179,.483,.816,8)
+    a.box('ochre',0,17.917,-5.723,1.671,1.463,.538,rz=34)
+    setpose(p,1,hold(46,47,-11,out=32))
+    setpose(p,-1,hold(78,71,-4,out=43,turn=-7))
     for j in range(4):
         p.fore[-1].box('skin',-X+1.153-.731*j,10.492,-1.172,
                        .664,3.164-.327*abs(j-1),1.209,rx=-21)
@@ -541,16 +595,16 @@ def gate(p,v):
     a=p.rig.joints['crest']
     a.boxes.clear()
     for j in range(8):
-        x=j*1.167
-        y=36.52+j*1.92-j*j*.406
-        z=1.744+.591*j
+        x=j*1.438
+        y=36.52+j*1.824-j*j*.406
+        z=1.744+.176*j
         a.box(A,x,y,z,2.938-.183*j,2.618-.073*j,3.085-.161*j,rz=38-j*8)
         a.box(F,x+.314,y-.846,z-.812,2.366-.126*j,2.484-.079*j,1.379,rz=34-j*6)
     if v%2:
         for j in range(7):
-            h.box(K,4.318+.822*j+.453*(-1)**j,26.571-j*1.561,3.212-.67*j,
+            h.box(K,5.841+.77*j+.453*(-1)**j,26.571-j*1.561,1.12-.714*j,
                   2.741-j*.088,2.66-j*.093,2.629-.08*j,rx=-19,rz=29*(-1)**j)
-        h.box(G,9.432,16.414,-.964,2.256,1.199,1.991,rz=23)
+        h.box(G,10.215,16.414,-3.441,2.256,1.199,1.991,rz=23)
     for s in S:
         a=p.arms[s]
         a.box(D,X*s,22.691,-.309,6.677,2.862,7.343,rz=-s*22)
@@ -569,8 +623,8 @@ def gate(p,v):
     pivoted(a,lambda x,y,z:y>Y+12,scale=(.888,1.047,.931),anchor=(X,Y+15,-1.41))
     a.box(D,X-3.271,Y+15.637,-1.487,2.696,1.354,1.538,rz=-16)
     a.box('silver',X-4.847,Y+15.306,-1.48,1.61,.937,.961,rz=-15)
-    setpose(p,1,hold(12,66,1,out=28,roll=0))
-    inward(p,-1)
+    setpose(p,1,hold(14,62,1,out=39,roll=0,turn=7))
+    setpose(p,-1,hold(-19,61,5,out=43,reach=45,swing=53))
 
 
 def swept(p,v):
@@ -589,7 +643,10 @@ def swept(p,v):
               .922,7.298-j%2,1.231,rx=-17+j*3,rz=x*9)
     for j in range(3):
         a.box('straw',-X,Y-7.926-j*.474,-1.22,4.313+j*.713,.489,4.114+j*.61,rz=3-j*6)
-    setpose(p,-1,hold(26,94,3,out=16,roll=-9))
+    for j in range(4):
+        h=p.skirt
+        h.box(A,4.018-j*2.61,9.17,-1.278,2.989,6.411,5.44,rz=7*(2-j))
+    setpose(p,-1,hold(51,72,-3,out=24,roll=-6))
     setpose(p,1,hold(5,13,-2,out=22,turn=-4))
 
 def fruit(p,v):
@@ -600,6 +657,9 @@ def fruit(p,v):
             curls(p.hair,s*4.935,26.115,2.482,4,s,.946)
             for j in range(3):
                 p.head.box('carmine',s*(2.31+j*1.043),32.609-j*.891,-4.006+j*.701,.737,1.217,.749,rz=-s*24)
+    p.head.box(L,1.192,32.18,2.29,9.826,4.892,8.351,rz=11)
+    for j in range(3):
+        p.head.box('carmine',5.011,32.868-j*.361,.449+j*1.217,.441,1.346,.669,rz=29)
     a=p.rig.joints['apples']
     for j in range(3):
         x=4.281-j*2.441
@@ -609,7 +669,7 @@ def fruit(p,v):
         a.box('moss',x-.627,y+1.933,-7.659,1.747,.719,.82,rz=-18)
     for s in S:
         p.arms[s].box(A,s*X,19.617,.184,5.954,4.416,6.111,rz=12*s)
-        setpose(p,s,hold(31,39,-8,reach=3,out=3))
+        setpose(p,s,hold(32,36,-8,reach=3,out=5))
         p.skirt.box(F,s*2.879,3.942,-4.111,6.774,1.691,1.984)
         a.box('straw',s*5.038,16.643,-9.853,.813,4.732,.934,rz=-s*14)
     fold(p,A,3.371,None)
@@ -629,9 +689,16 @@ def court(p,v):
         q.box('coal',13.147-j*.864,5.296+j*2.262,-3.988,.61,1.181,.702,rz=11)
     for j in range(4):
         p.arms[1].box(G,X-1.36+j*.942,19.486+j*.611,-2.861,.792,1.281,.821,rz=43-52*(j%2))
-    p.grip[-1].translate(0,-.29,-.21)
-    setpose(p,1,hold(-10,34,5,out=17,reach=11))
-    setpose(p,-1,hold(16,74,-1,reach=6,out=17,turn=-19))
+    p.grip[-1].translate(0,-1.851,-.21)
+    for s in S:
+        q=p.rig.joints['shin_'+('right' if s==1 else 'left')]
+        q.box('coal',s*2.07,4.367,-.268,3.74,4.536,4.377)
+        a=p.fore[s]
+        a.box(W,X*s,15.378,-.116,5.763,3.518,5.867,rz=-9*s)
+        for j in range(4):
+            a.box('coal',X*s+(j-2)*1.388,14.443+j%2*1.311,-3.132,.672,1.034,.421,rz=19)
+    setpose(p,1,hold(-28,58,5,out=32,reach=27,swing=34))
+    setpose(p,-1,hold(41,44,4,reach=4,out=24,turn=-17))
 
 def refine(p,i,v):
     palette(p,i,v)

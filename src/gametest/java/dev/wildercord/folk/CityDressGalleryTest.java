@@ -64,10 +64,11 @@ public final class CityDressGalleryTest extends BuildingGallery {
             String name=person.job().id;
             double scale=CityDress.height(person.job(),person.style());
             boolean high=person.job()==Archetype.CITY_WATCHMAN || person.job()==Archetype.PRIEST_CLERIC;
-            double height=scale*(high?1.238:1.091);
-            double range=scale*(high?4.08:3.544);
+            boolean crown=person.job()==Archetype.GUILD_MASTER || person.job()==Archetype.JEWELER_BANKER;
+            double height=scale*(high?1.238:crown?1.162:1.089);
+            double range=scale*(high?4.22:crown?4.03:3.773);
             waitPose(person,false);
-            view(name,x-.286*range,height+.198,.964*range,x,height,0);
+            view(name,x-.484*range,height+.332,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);
             waitPose(person,true);
             view(name+"_work",x-.413*range,height+.31,.98*range,x,height,0);
