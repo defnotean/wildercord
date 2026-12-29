@@ -10,38 +10,9 @@ from math import sqrt, atan2, asin, degrees, cos, sin, radians, pi, dist
 from rig_art import SIDES, add
 from oath_forge import walking_keep, crimson_duelist, storm_falcon, dawn_regent
 from oath_drill import (
-    REST, solve, shift, sub, scale, dot, unit, turn, between, lerp, high, aim, recoil,
+    plant, REST, solve, shift, sub, scale, dot, unit, turn, between, lerp, high, aim, recoil,
     slash, rush, dip, brace, chop, rising, thrust, whirl, bash
 )
-
-
-def cross(a,b):
-    x,y,z=a
-    u,v,w=b
-    return y*w-z*v,z*u-x*w,x*v-y*u
-
-
-def rot_to(v,w):
-    a,b=unit(v),unit(w)
-    return unit((*cross(a,b),1+dot(a,b)))
-
-
-def apply(q,v):
-    t=scale(cross(q[:3],v),2)
-    return add(add(v,scale(t,q[3])),cross(q[:3],t))
-
-
-def times(a,b):
-    p,q=a[:3],b[:3]
-    return (*add(add(scale(p,b[3]),scale(q,a[3])),cross(p,q)),a[3]*b[3]-dot(p,q))
-
-
-def xyz(q):
-    x,y,z,w=unit(q)
-    return tuple(map(degrees,(
-        atan2(2*(w*x+y*z),1-2*(x*x+y*y)),
-        asin(max(-1,min(1,2*(w*y-z*x)))),
-        atan2(2*(w*z+x*y),1-2*(y*y+z*z)))))
 
 
 def boots(rig,kind,frames,paths):
@@ -90,24 +61,7 @@ def boots(rig,kind,frames,paths):
             anchor=lerp(ref,anchor,min(1,time/6,(last-time)/6))
             lift=sin(pi*k0)*min(3.7,.26*dist(floor(a),floor(b)))
             aim_foot=add(turn(*sub(anchor,(px,0,pz)),0,yaw-180,0),(0,lift,0))
-            axis=unit(sub(aim_foot,hip))
-            gap=max(.01,dist(hip,aim_foot))
-            pole=(.26*side,0,-1)
-            bend=unit(sub(pole,scale(axis,dot(axis,pole))))
-            d=(u*u-w*w+gap*gap)/2/gap
-            knee=add(add(hip,scale(axis,d)),scale(bend,sqrt(max(.09,u*u-d*d))))
-            thigh_q=rot_to(sub(k,h),sub(knee,hip))
-            undo=(-thigh_q[0],-thigh_q[1],-thigh_q[2],thigh_q[3])
-            foot_q=rot_to(sub(ankle,k),sub(aim_foot,knee))
-            # Absorb reach error in the overlapping plate above the knee.
-            pivot=sub(aim_foot,apply(foot_q,sub(ankle,k)))
-            # A separate ankle lets the greave fold while the sole lies
-            # flush against the sand. Pull the toe up on the free step.
-            rise=radians(3.46*lift)*.5
-            sole=times((-foot_q[0],-foot_q[1],-foot_q[2],foot_q[3]),(sin(rise),0,0,cos(rise)))
-            data[boot]=(xyz(sole),(0,0,0))
-            data[thigh]=(xyz(thigh_q),sub(hip,h))
-            data[shin]=(xyz(times(undo,foot_q)),sub(apply(undo,sub(pivot,hip)),sub(k,h)))
+            plant(data,side,n,h,k,ankle,u,w,hip,aim_foot,lift)
 
 
 def front(rig,k,pose,bone,depth,spur=0):

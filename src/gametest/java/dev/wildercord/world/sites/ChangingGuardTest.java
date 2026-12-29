@@ -49,7 +49,7 @@ public final class ChangingGuardTest extends FourTradesTest {
             for(int i=0;i<3;i++){
                 var m=watch[i];
                 check(m.isAlive() && m.getUUID().equals(ids[i]),"same watch");
-                s.append("  ").append(KnightBeat.name(m)).append(" ").append(m.blockPosition().toShortString());
+                s.append("  ").append(KnightBeat.name(m)).append(" ").append(String.format(java.util.Locale.ROOT,"%.2f %.2f %.2f",m.getX(),m.getY(),m.getZ()));
                 s.append(" ").append(m.isSleeping()?"bunk":KnightBeat.action(KnightBeat.pose(m)));
                 if(m.getTarget()!=null)s.append(" target ").append(m.getTarget().getName().getString());
             }

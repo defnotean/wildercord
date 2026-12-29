@@ -46,6 +46,8 @@ public final class FourStandardsTest extends BuildingGallery {
             double angle=new double[]{.063,-.26,-.797,-.127}[k];
             double d=3.59*h+.49;
             view(id,x+lean+Math.sin(angle)*d,h-.318,Math.cos(angle)*d,x+lean,h,0);
+            double whole=kind==OathForm.House.FALCON?1.36:1.19;
+            view(id+"_whole",x+lean+Math.sin(angle)*d*whole,h-.318,Math.cos(angle)*d*whole,x+lean,h,0);
             view(id+"_side",x+.67*d,h+.341,.772*d,x,h,0);
             view(id+"_street",x-3,1.61,10.14,x,1.33,0);
             server(()->{

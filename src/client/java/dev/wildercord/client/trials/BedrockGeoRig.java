@@ -647,8 +647,9 @@ public final class BedrockGeoRig {
         // The guard has put down the lance, shield and packs. Keep
         // both gauntlets on the very same wrists the weapons used.
         boolean asleep="bunk".equals(carried);
-        if(asleep && (node.name.endsWith("_mantle") || node.name.endsWith("_train") || node.name.endsWith("_wing")
-                || node.name.equals("crest") || node.name.equals("halo")))return;
+        if(node.name.equals("guard_quilt") && !asleep)return;
+        if(asleep && !(node.name.equals("root") || node.name.equals("mask") || node.name.equals("breast")
+                || node.name.equals("guard_quilt")))return;
         if(node.name.equals("ration") && !"ration".equals(carried)
                 || node.name.equals("key_ring") && !"key_ring".equals(carried))return;
         if((asleep || "ration".equals(carried) || "key_ring".equals(carried)) &&
@@ -687,7 +688,7 @@ public final class BedrockGeoRig {
 				RenderCompat.rotate(stack, q);
 			}
 			PoseStack.Pose pose = stack.last();
-			if (!("covered".equals(carried) && node.name.equals("body"))) {
+			if (!("covered".equals(carried) && node.name.equals("body")) && !(asleep && node.name.equals("breast"))) {
 				for (BakedQuad quad : node.quads) {
 					// Four equal bands of texels. A per-face channel selects
 					// two bits without making a material or a draw per swatch.

@@ -56,14 +56,14 @@ class GarrisonRollTest {
             assertEquals(room.at(-4,0,-8),room.step().relative(room.forward()));
             assertEquals(room.at(1,0,0),room.at(0,0,0).relative(room.across()));
             var steps=new java.util.ArrayList<BlockPos>();
-            steps.add(room.step());
+            steps.add(room.at(-4,0,-11));steps.add(room.at(-4,0,-10));steps.add(room.step());
             for(int h=0;h<8;h++)steps.add(room.at(-4,h+1,h-8));
             steps.add(room.at(-4,8,0));
-            var walk=new CivicRoads.Walk(steps,1,8);
-            assertEquals(9,walk.last());
-            for(int j=0;j<10;j++){
+            var walk=new CivicRoads.Walk(steps,3,10);
+            assertEquals(11,walk.last());
+            for(int j=0;j<12;j++){
                 assertEquals(steps.get(j),CivicRoads.local(walk.step(j)));
-                assertEquals(j>0 && j<9,walk.stair(j));
+                assertEquals(j>=3 && j<=10,walk.stair(j));
                 assertFalse(walk.slab(j) || walk.door(j));
             }
         }

@@ -154,18 +154,91 @@ def solve(r,kind,pose,flutter=0,walk=False,unarmed=False):
     return out
 
 
+def cross(a,b):
+    x,y,z=a
+    u,v,w=b
+    return y*w-z*v,z*u-x*w,x*v-y*u
+
+
+def rot_to(v,w):
+    a,b=unit(v),unit(w)
+    return unit((*cross(a,b),1+dot(a,b)))
+
+
+def apply(q,v):
+    t=scale(cross(q[:3],v),2)
+    return add(add(v,scale(t,q[3])),cross(q[:3],t))
+
+
+def times(a,b):
+    p,q=a[:3],b[:3]
+    return (*add(add(scale(p,b[3]),scale(q,a[3])),cross(p,q)),a[3]*b[3]-dot(p,q))
+
+
+def xyz(q):
+    x,y,z,w=unit(q)
+    return tuple(map(degrees,(
+        atan2(2*(w*x+y*z),1-2*(x*x+y*y)),
+        asin(max(-1,min(1,2*(w*y-z*x)))),
+        atan2(2*(w*z+x*y),1-2*(y*y+z*z)))))
+
+
+def plant(data,side,n,h,k,ankle,u,w,hip,aim_foot,lift):
+    """Two links and a free ankle, in the same frame as the held steel."""
+    thigh,shin,boot=n+'_thigh',n+'_greave',n+'_boot'
+    axis=unit(sub(aim_foot,hip))
+    gap=max(.01,dist(hip,aim_foot))
+    pole=(.26*side,0,-1)
+    bend=unit(sub(pole,scale(axis,dot(axis,pole))))
+    d=(u*u-w*w+gap*gap)/2/gap
+    knee=add(add(hip,scale(axis,d)),scale(bend,sqrt(max(.09,u*u-d*d))))
+    thigh_q=rot_to(sub(k,h),sub(knee,hip))
+    undo=(-thigh_q[0],-thigh_q[1],-thigh_q[2],thigh_q[3])
+    foot_q=rot_to(sub(ankle,k),sub(aim_foot,knee))
+    # Absorb reach error in the overlapping plate above the knee.
+    pivot=sub(aim_foot,apply(foot_q,sub(ankle,k)))
+    # A separate ankle lets the greave fold while the sole lies
+    # flush against the sand. Pull the toe up on the free step.
+    rise=radians(3.46*lift)*.5
+    sole=times((-foot_q[0],-foot_q[1],-foot_q[2],foot_q[3]),(sin(rise),0,0,cos(rise)))
+    data[boot]=(xyz(sole),(0,0,0))
+    data[thigh]=(xyz(thigh_q),sub(hip,h))
+    data[shin]=(xyz(times(undo,foot_q)),sub(apply(undo,sub(pivot,hip)),sub(k,h)))
+
+
+def stance(r,kind,values,name,phase):
+    """Resting feet stay put through a breath. While walking, the planted
+    toe travels back under the hip and each free foot rolls forward."""
+    for s,k in SIDES:
+        h=r.joints[k+'_thigh'].point
+        knee=r.joints[k+'_greave'].point
+        ankle=r.joints[k+'_boot'].point
+        u,w=dist(h,knee),dist(ankle,knee)
+        step=rise=0.
+        if name=='walk':
+            t=((phase+(.5 if s<0 else 0))%1)*2
+            size={'champion':5.82,'bastion':5.44,'falcon':5.92,'marshal':4.83}[kind]
+            if t<1:
+                step=size*(2*t-1)
+            else:
+                t-=1
+                rise=sin(t*pi)**2*3.56
+                step=size*(1-2*t*t*(3-2*t))
+        x=s*2.31 if kind=='falcon' else 0
+        z=-s*.58 if kind=='bastion' else 0
+        target=offset(ankle,x=x,y=rise+(.14 if kind=='falcon' else -.09),z=z+step)
+        hip=add(h,values[k+'_thigh'][1])
+        plant(values,s,k,h,knee,ankle,u,w,hip,target,rise)
+
+
 def clip(r,kind,name,duration,states,loop=False):
     c=r.clip(name,duration,loop)
     tracks={}
     for t,(pose,flutter) in sorted(states.items()):
         values=solve(r,kind,pose,flutter,name=='walk',name in ('bunk','mess','relief'))
-        if kind=='falcon' and name in ('idle','walk'):
-            for side,k in SIDES:
-                a,b=values[k+'_thigh']
-                bend=1.0 if name=='idle' else .57
-                values[k+'_thigh']=offset(a,x=7.6*bend,z=side*4.13*bend),offset(b,x=side*2.13*bend,y=1.26*bend)
-                a,b=values[k+'_greave']
-                values[k+'_greave']=offset(a,x=-13.41*bend,z=side*10.46*bend),b
+        if kind in ('falcon','champion','bastion','marshal') and name in (
+                'idle','walk','inspect','relief','kneel','mess','rehearse'):
+            stance(r,kind,values,name,t/duration)
         if kind=='falcon' and name=='m7':
             # Pivot on the far boot and thrust the right sabaton through
             # center. At full extension the steel toe points forward.

@@ -131,11 +131,15 @@ public final class KnightBeat extends Goal {
         var room=owner.room();
         if(room!=null){
             var steps=new ArrayList<BlockPos>(16);
+            // Turn before the first riser. Coming in obliquely can
+            // catch the last few centimetres of a wide boot on it.
+            steps.add(room.at(-4,0,-11));
+            steps.add(room.at(-4,0,-10));
             steps.add(room.step());
             for(int h=0;h<8;h++)steps.add(room.at(-4,h+1,h-8));
             steps.add(room.at(-4,8,0));steps.add(room.at(-4,8,1));
             for(int u=-3;u<=room.pillow(owner.slot());u++)steps.add(room.at(u,8,1));
-            stair=new CivicRoads.Walk(steps,1,8);
+            stair=new CivicRoads.Walk(steps,3,10);
             inside=self.getY()-base.getY()>room.height()+.63 && self.distanceToSqr(Vec3.atBottomCenterOf(base.offset(room.aisle(owner.slot()))))<196;
         }
         rate=83+Life.trait(self,DISCIPLINE)/5+(owner.house()==OathForm.House.FALCON?24:0);
@@ -195,11 +199,19 @@ public final class KnightBeat extends Goal {
         }
         if(r<=2.66 && abs(diff.y)<.51 && self.onGround()){
             var delta=diff.multiply(1,0,1).scale(min(.117,r)/max(.0001,r));
-            var projected=self.getBoundingBox().move(delta);
-            if(l.noCollision(self,projected) && !l.noCollision(self,projected.move(0,-.185,0))){
-                nav.stop();feet.look(diff.x,diff.z,.51F);
-                self.move(MoverType.SELF,delta);
-                return false;
+            for(int turn=0;turn<3;turn++){
+                var step=switch(turn){
+                    case 1->new Vec3(delta.x,0,0);
+                    case 2->new Vec3(0,0,delta.z);
+                    default->delta;
+                };
+                if(step.horizontalDistanceSqr()<.00012)continue;
+                var projected=self.getBoundingBox().move(step);
+                if(l.noCollision(self,projected) && !l.noCollision(self,projected.move(0,-.185,0))){
+                    nav.stop();feet.look(step.x,step.z,.51F);
+                    self.move(MoverType.SELF,step);
+                    return false;
+                }
             }
         }
         check=now+14+owner.number()%6;
@@ -216,7 +228,7 @@ public final class KnightBeat extends Goal {
         motion(0);
         if(!inside){
             if(returning)return true;
-            if(!go(room.step(),34,now)){
+            if(!go(room.at(-4,0,-11),68,now)){
                 if(failed>6)fail(now);
                 return false;
             }
@@ -227,7 +239,7 @@ public final class KnightBeat extends Goal {
             case BLOCKED,UNLOADED->{feet.loseWay();failedAt=now+48;return false;}
             case WALKING->{return false;}
             case ARRIVED->{
-                if(returning){inside=false;feet.loseWay();destination=null;}
+                if(returning){inside=false;feet.loseWay();destination=null;check=0;}
                 return true;
             }
         }

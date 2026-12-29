@@ -90,6 +90,26 @@ def blade_grip(r,kind):
         loop.box('gold',s*.56,-4,-.72,.4,3.32,.53,rz=s*7)
         loop.box('old',s*1.18,-5.31,-.72,1.18,.57,.62)
     palm.joint('haft',*ZERO)
+    # Folded issue blanket, fastened at the shoulders. Its axes follow
+    # the reclining suit. No metal hips or spurs through the covers.
+    quilt=r.root.joint('guard_quilt',0,0,0)
+    colour={'falcon':'blue','marshal':'green','bastion':'navy','champion':'garnet'}[kind]
+    trim='lunar' if kind=='falcon' else 'gold'
+    top={'falcon':22.17,'marshal':26.78,'bastion':27.31,'champion':27.12}[kind]
+    quilt.box(colour,0,top-14.66,-.66,18.64,29.68,10.73)
+    quilt.box(colour,0,top-12,-4.46,16.66,25.03,5.37)
+    quilt.box(colour,0,top-5,-6.11,14.52,10.73,4.26)
+    quilt.box('ermine',0,top-1.33,-7.77,17.4,3.71,2.74)
+    quilt.box('snow',0,top-3.61,-7.94,16.71,1.23,2.01)
+    for sign,_ in SIDES:
+        quilt.box(trim,sign*7.6,top-14.81,-6.63,1.03,21.98,1.39)
+        quilt.box('iron',sign*8.4,top-17.62,-1.11,1.92,18.44,3.81)
+        quilt.box(colour,sign*9.11,top-16.62,-.35,1.73,21.86,8.94)
+        for row in range(3):
+            quilt.box(trim,sign*1.76,top-7.29-row*3.95,-8.28+row*.48,
+                      4.86,.77,.83,rz=sign*28)
+    quilt.box(trim,0,top-25.03,-6.41,17.37,1.34,1.71)
+    quilt.box(colour,0,top-27.12,-4.04,17.73,3.17,4.16)
     return palm,other
 
 
