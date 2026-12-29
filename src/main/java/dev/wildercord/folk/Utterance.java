@@ -34,7 +34,11 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         static void init(){}
     }
     private record Take(Utterance line,long until,Set<UUID> told,@Nullable UUID owner){}
-    public static void init(){Data.init();PayloadTypeRegistry.clientboundPlay().register(TYPE,CODEC);}
+    public static void init(){
+        Data.init();
+        PayloadTypeRegistry.clientboundPlay().register(TYPE,CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Aside.TYPE,Aside.CODEC);
+    }
     @Override public Type<Utterance> type(){return TYPE;}
     private void write(RegistryFriendlyByteBuf b){
         b.writeVarInt(id);b.writeUUID(actor);b.writeVarInt(listener);b.writeVarInt(witness);

@@ -78,6 +78,7 @@ public final class ChangingGuardTest extends FourTradesTest {
         view("cots",2.2,11.42,375.23,-1,9.69,371.3);
         view("bread",-2.87,10.54,374.42,1,10.17,376.32);
         observe("rest",4);
+        view("des",-.38,11.81,373.78,-1,10,371.83);
         time(8350);
         observe("reveille",3);
         view("coming_down",-2.02,4.53,385.7,-4,4.5,378.58);
@@ -94,6 +95,7 @@ public final class ChangingGuardTest extends FourTradesTest {
         view("relief",3.2,2.71,381,0,2.31,372.8);
         observe("turn",8);
         view("second",-3.37,11.26,374.6,1,9.49,371);
+        view("olvan",.44,11.88,373.92,1,9.94,371.84);
         time(13700);
         observe("patrol",7);
         check(slept && ate,"Des asleep "+slept+" Olvan ate "+ate);

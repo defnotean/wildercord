@@ -72,6 +72,10 @@ public final class BesideTheWatchTest extends BuildingGallery {
         server(()->System.out.println("LANTERN "+title+" knight "+lead.position()+" player "+p.position()+" witness "
                 +neighbour.getHealth()+" known "+Life.history(lead).memories()));
     }
+    private void caption(String expected){
+        client.waitFor(mc->dev.wildercord.client.oathhold.StreetVoices.remark().contains(expected)
+                && mc.gui.screen()==null && !mc.gui.hud.isHidden(),22);
+    }
     private void post(){
         lead=AuraWorld.OATHBOUND_HALBERDIER.create(level,EntitySpawnReason.STRUCTURE);
         KnightBeat.assign(lead,new BlockPos(0,168,-386),-4,1,360);
@@ -88,10 +92,18 @@ public final class BesideTheWatchTest extends BuildingGallery {
         check(level.addFreshEntity(neighbour),"witness");
         other=new Other(level);
         other.snapTo(-2.5,169,-3.5,0,0);
-        check(lead.mobInteract(p,MAIN_HAND)==InteractionResult.SUCCESS,"invitation");
     }
     @Override protected void record(){
         square("watch",25);
+        // The whole four-stop beat must be walkable, including the far
+        // pair of posts behind the gallery backdrop.
+        server(()->{
+            for(int x=-6;x<=6;x++)for(int z=-40;z<=21;z++){
+                var footing=new BlockPos(x,168,z);
+                if(z< -14 || z>14)level.setBlock(footing,net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(),2);
+                if(z== -7)for(int i=1;i<=6;i++)level.setBlock(footing.above(i),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+            }
+        });
         world.getServer().runCommand("difficulty normal");
         time(2410);
         view("road",2,1.6,-4,0,1.3,0);
@@ -107,6 +119,10 @@ public final class BesideTheWatchTest extends BuildingGallery {
             if(mc.gui.hud.isHidden())mc.gui.hud.toggle();
         });
         server(this::post);
+        client.waitTicks(7);
+        server(()->check(lead.mobInteract(p,MAIN_HAND)==InteractionResult.SUCCESS,"invitation"));
+        caption("Empty hand");
+        snap("offer");
         client.waitTicks(8);
         server(()->{
             check(lead.mobInteract(p,MAIN_HAND)==InteractionResult.SUCCESS,"accept at "+lead.position()+" "+p.position());
@@ -115,6 +131,7 @@ public final class BesideTheWatchTest extends BuildingGallery {
             lead.mobInteract(other,MAIN_HAND);
             check(Life.history(lead).last(other.getUUID(),MET)==null,"double booking");
         });
+        caption("shop side");
         snap("invite");
         move(1,6);
         face(pos(-1,1.3,10));
@@ -125,6 +142,7 @@ public final class BesideTheWatchTest extends BuildingGallery {
             server(()->done=Life.history(neighbour).last(lead.getUUID(),MET)!=null);
         }
         face(pos(3,1.32,10));
+        caption("Crouch and ask");
         snap("witness");
         check(done,"no interview");
         client.getInput().holdKey(o->o.keyShift);
@@ -141,12 +159,14 @@ public final class BesideTheWatchTest extends BuildingGallery {
         }finally{client.getInput().releaseKey(o->o.keyShift);}
         client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(7));
         client.waitTicks(8);
+        caption("supper");
         snap("supper");
         face(pos(-1,1.5,10));
         server(()->{
             check(p.getMainHandItem().isEmpty() && !p.isSecondaryUseActive(),"report");
             check(lead.mobInteract(p,MAIN_HAND)==InteractionResult.SUCCESS,"bring word");
         });
+        caption("check back");
         snap("report");
         client.waitTicks(66);
         move(0,-3);
@@ -159,7 +179,25 @@ public final class BesideTheWatchTest extends BuildingGallery {
             check(Life.history(p).last(lead.getUUID(),TRIP)!=null,"missing return");
             check(Life.history(other).last(lead.getUUID(),TRIP)==null,"private result");
             check(distance>21,"short walk "+distance);
+            check(Life.history(lead).last(neighbour.getUUID(),PROMISE)!=null,"no promise");
             System.out.println("LANTERN walked "+distance+" blocks and shared one loaf");
         });
+        // Stand back while the patrol completes its circuit.
+        move(1,17);
+        face(pos(1,1.4,10));
+        done=false;
+        for(int i=0;i<56 && !done;i++){
+            client.waitTicks(25);
+            server(()->done=Life.history(neighbour).last(lead.getUUID(),HELP)!=null);
+        }
+        check(done,"watch never came back");
+        server(()->{
+            var promise=Life.history(lead).last(neighbour.getUUID(),PROMISE);
+            var kept=Life.history(lead).last(neighbour.getUUID(),KEPT);
+            check(kept!=null && kept.subject().equals("watch_checked")
+                && kept.when()>=promise.when()+196,"check-in");
+            System.out.println("LANTERN checked on "+neighbour.getName().getString()+" "+(kept.when()-promise.when())+" ticks later");
+        });
+        snap("checked");
     }
 }

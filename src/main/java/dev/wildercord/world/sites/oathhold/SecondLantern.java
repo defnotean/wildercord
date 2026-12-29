@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.chat.Component;
+import dev.wildercord.folk.Aside;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -67,8 +67,7 @@ final class SecondLantern {
     static void init(){Data.init();}
     private static void tell(ServerPlayer p,Mob m,String words){
         String name=m instanceof OathholdCitizen c?c.neighbourName():KnightBeat.name(m);
-        p.sendSystemMessage(Component.literal(name+"   ·   ").withColor(0xE7C478)
-            .append(Component.literal(words).withColor(0xECF5F9)));
+        Aside.to(p,m,name,words,true);
         m.getLookControl().setLookAt(p,31,21);
     }
     private static boolean ready(ServerPlayer p,Mob m){
@@ -129,7 +128,7 @@ final class SecondLantern {
                         default->"I kept your side of the street free. Walk again?";
                     };
             knight.setAttached(Data.WALKER,new Round(p.getUUID(),end,now,now,OFFER,knight.blockPosition(),NONE,QUIET,0));
-            tell(p,knight,welcome+"  Use an empty hand again to join. Crouch and use to leave.");
+            tell(p,knight,welcome+"  Empty hand to join. Crouch and use to leave.");
             return true;
         }
         if(now-r.since<7)return true;
@@ -148,7 +147,7 @@ final class SecondLantern {
             case RETURN_WORD->{
                 String answer=switch(r.story){
                     case HELPED->"Good. You fed them. I'll check back when I come past.";
-                    case INJURY->"I'll stay until they're steady. Let the next watch know too.";
+                    case INJURY->"I'll stand with them a minute. Keep an eye on the street.";
                     case RAID->"Here? Then I'll double back. Don't go ahead of me.";
                     case WET->"Good catch. I'll take the outside where they can see me.";
                     case SHIFT->"I'll keep the way back clear for them. One more stop.";
@@ -156,6 +155,13 @@ final class SecondLantern {
                 };
                 tell(p,knight,answer);
                 Life.remember(knight,r.witness,r.story==RAID?DANGER:MET,"watch_word",p,0);
+                String visit=switch(r.story){
+                    case HELPED->"watch_loaf";
+                    case INJURY->"watch_stay";
+                    case RAID->"watch_twice";
+                    default->"";
+                };
+                if(!visit.isEmpty())Life.remember(knight,r.witness,PROMISE,visit,p,0);
                 var witness=level.getEntity(r.witness);
                 if(witness instanceof OathholdCitizen c && c.isAlive() && knight.hasLineOfSight(c) && c.distanceToSqr(knight)<144)
                     knight.getLookControl().setLookAt(c,28,24);
@@ -243,6 +249,75 @@ final class SecondLantern {
         }
         return r.holds(now);
     }
+    /** The return belongs to the knight. The player need not be online.
+     * Use a witnessed concern, never promote a rumour to a conviction.
+     * An interruption discards the conversation, not the obligation. */
+    record Check(UUID who,long began,long appointment,int word){
+        static int kind(String subject){
+            return switch(subject){
+                case "watch_loaf"->HELPED;
+                case "watch_stay"->INJURY;
+                case "watch_twice"->RAID;
+                default->QUIET;
+            };
+        }
+        static boolean owed(LifeHistory history,LifeHistory.Memory m,long now){
+            if(m.what()!=PROMISE || kind(m.subject())==QUIET || now<m.when())return false;
+            if(history.last(m.other(),PROMISE)!=m)return false;
+            var closed=history.last(m.other(),KEPT);
+            return (closed==null || closed.when()<m.when()) && (kind(m.subject())==INJURY || now-m.when()>=196);
+        }
+        static Check nearby(Mob k,ServerLevel l,long now){
+            var history=Life.history(k);
+            var walker=k.getAttached(Data.WALKER);
+            for(int i=history.memories().size()-1;i>=0;i--){
+                var m=history.memories().get(i);
+                if(!owed(history,m,now) || !(l.getEntity(m.other()) instanceof OathholdCitizen c))continue;
+                int word=kind(m.subject());
+                if(walker!=null && (walker.phase!=FINISH || word!=INJURY || !walker.witness.equals(m.other())))continue;
+                if(!available(k,c))continue;
+                var visit=new Check(m.other(),now,m.when(),word);
+                visit.address(l,k,KnightBeat.name(k),switch(word){
+                    case RAID->"Back round again. Have you seen them since?";
+                    case INJURY->"Easy. Take a breath. I'll stand here with you.";
+                    default->"I said I'd look in. Did the bread help?";
+                });
+                return visit;
+            }
+            return null;
+        }
+        private static boolean available(Mob k,OathholdCitizen c){
+            return c.isAlive() && !c.isSleeping() && c.freeForWork() && k.distanceToSqr(c)<=100 &&
+                Math.abs(k.getY()-c.getY())<=2.25 && k.hasLineOfSight(c) && c.hasLineOfSight(k);
+        }
+        private void address(ServerLevel l,Mob m,String name,String line){
+            for(var p:l.getEntitiesOfClass(ServerPlayer.class,m.getBoundingBox().inflate(10,4,10)))
+                if(!p.isSpectator() && p.hasLineOfSight(m))Aside.to(p,m,name,line,false);
+        }
+        boolean visit(Mob k,ServerLevel l,long now){
+            if(now<began || now-began>158 || !(l.getEntity(who) instanceof OathholdCitizen c)
+                    || !available(k,c))return false;
+            var last=Life.history(k).last(who,PROMISE);
+            if(last==null || last.when()!=appointment)return false;
+            k.getLookControl().setLookAt(c,29,22);c.getLookControl().setLookAt(k,31,18);
+            if(now-began<(word==INJURY?103:59))return true;
+            boolean hurt=c.getHealth()<=c.getMaxHealth()-2;
+            var threat=Life.history(c).memories().stream().anyMatch(e->e.when()>appointment && (e.what()==HARM || e.what()==FRIGHT));
+            String answer=switch(word){
+                case RAID->threat?"Something's frightened me since. Please keep coming this way.":
+                    "No, it's been quiet since. I knew that step was yours.";
+                case INJURY->hurt?"It still hurts. Thank you for staying. I'll rest a little longer.":
+                    "There. The shaking's stopped. You can go on.";
+                default->hurt?"Enough to get me through. You remembered.":
+                    "A full stomach and a familiar face. Both helped.";
+            };
+            address(l,c,c.neighbourName(),answer);
+            String result=word==RAID?"watch_returned":word==INJURY?"watch_stayed":"watch_checked";
+            Life.remember(k,c,KEPT,result);
+            Life.remember(c,k,HELP,result);
+            return false;
+        }
+    }
     static int stop(Mob k,ServerLevel l,long now){
         var r=k.getAttached(Data.WALKER);
         if(r==null || !r.current(now) || r.phase==OFFER || r.holds(now) || !r.arrived(k.blockPosition()))return 0;
@@ -256,7 +331,7 @@ final class SecondLantern {
             if(c==null){
                 k.setAttached(Data.WALKER,r.then(FINISH,now,k.blockPosition(),NONE,QUIET));
                 tell(p,k,l.isRainingAt(k.blockPosition())?"Everyone's out of the rain. Watch the next bend.":
-                    "Nobody in sight to ask. Keep an eye on the far end. We'll try the next bend.");
+                    "No one here. Keep an eye on the far end till the next bend.");
                 return 0;
             }
             k.setAttached(Data.WALKER,r.then(ASK,now,k.blockPosition(),c.getUUID(),QUIET));
@@ -264,8 +339,8 @@ final class SecondLantern {
             c.getLookControl().setLookAt(k,24,22);
             tell(p,c,Life.history(c).last(k.getUUID(),MET)!=null?
                 "Back this way already?":"Who's walking with you today?");
-            tell(p,k,"A friend.  Crouch and ask "+c.neighbourName()+" with an empty hand."+
-                (concern(l,c)==INJURY?" They're hurt. You can bring a plain loaf instead.":""));
+            tell(p,k,"A friend.  Crouch and ask "+c.neighbourName()+
+                (concern(l,c)==INJURY?". Empty hand or a plain loaf.":" with an empty hand."));
             Life.remember(c,k,MET,"roadside");
             return 1;
         }

@@ -9,7 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
-final class SpeakingPace {
+public final class SpeakingPace {
     private SpeakingPace(){}
     private static final String[] SPEED={"instant","quick","steady","slow"};
     private static final int[] RATES={0,52,30,16};
@@ -57,7 +57,7 @@ final class SpeakingPace {
             default->throw new IllegalArgumentException();
         };
     }
-    static void log(Component name,Component words){
+    public static void log(Component name,Component words){
         if(RECENT.size()>=24)RECENT.removeFirst();
         RECENT.addLast(name.copy().withStyle(net.minecraft.ChatFormatting.GOLD).append(Component.literal("   "))
             .append(words.copy().withStyle(net.minecraft.ChatFormatting.WHITE)));

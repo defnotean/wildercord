@@ -115,6 +115,7 @@ public final class KnightBeat extends Goal {
     private long check,leave,brief,report,failedAt,escort;
     private Mob colleague;
     private Vec3 guestMark,escortMark;
+    private SecondLantern.Check visit;
     private int leg=-1;
     private int checkpoint,failed,reached,rate,polite;
     private boolean inside,homebound;
@@ -163,6 +164,7 @@ public final class KnightBeat extends Goal {
         self.getNavigation().stop();
     }
     @Override public void stop(){
+        visit=null;
         feet.loseWay();
         self.getNavigation().stop();
         motion(0);
@@ -257,9 +259,8 @@ public final class KnightBeat extends Goal {
         feet.look(goal.x-self.getX(),goal.z-self.getZ(),.19F);
     }
     private void say(ServerLevel level,String text){
-        var line=Component.literal(owner.name()+"   ·   "+text);
         for(ServerPlayer p:level.getEntitiesOfClass(ServerPlayer.class,self.getBoundingBox().inflate(10,4,10)))
-            if(p.distanceToSqr(self)<=100 && p.hasLineOfSight(self))p.sendOverlayMessage(line);
+            if(p.distanceToSqr(self)<=100 && p.hasLineOfSight(self))dev.wildercord.folk.Aside.to(p,self,owner.name(),text,false);
     }
     private void talk(ServerLevel level,long sky,long now){
         int current=owner.caller(sky);
@@ -420,6 +421,13 @@ public final class KnightBeat extends Goal {
             leave=now+47+polite;
             motion(2);
         }
+        if(visit==null && (reached==1 || reached%13==2))visit=SecondLantern.Check.nearby(self,level,now);
+        if(visit!=null){
+            if(visit.visit(self,level,now)){
+                leave=now+34;motion(2);return;
+            }
+            visit=null;
+        }
         if(now>=leave){
             reached=0;leave=0;checkpoint=(checkpoint+1)&3;
             destination=null;motion(0);return;
@@ -450,7 +458,7 @@ public final class KnightBeat extends Goal {
         long now=l.getGameTime(),sky=l.getOverworldClockTime();
         var use=owner.plan(sky,l.isRaining(),self.getHealth()<self.getMaxHealth()*.45F);
         if(use!=last){
-            failedAt=brief=leave=escort=0;colleague=null;
+            failedAt=brief=leave=escort=0;colleague=null;visit=null;
             destination=null;
             check=0;last=use;motion(0);
         }

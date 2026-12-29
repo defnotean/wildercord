@@ -32,12 +32,14 @@ public final class StreetVoices {
     private static final int NEARBY=4;
     private StreetVoices(){}
     public static void register(){
+        ClientPlayNetworking.registerGlobalReceiver(dev.wildercord.folk.Aside.TYPE,(p,c)->InPassing.receive(c.client(),p));
         ClientPlayNetworking.registerGlobalReceiver(Utterance.TYPE,(p,c)->receive(c.client(),p));
         ClientTickEvents.END_CLIENT_TICK.register(StreetVoices::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((h,mc)->clear());
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,Wildercord.id("neighbourhood_words"),StreetVoices::caption);
     }
-    private static void clear(){voices.values().forEach(Turn::cancel);voices.clear();}
+    public static String remark(){return InPassing.current();}
+    private static void clear(){InPassing.clear();voices.values().forEach(Turn::cancel);voices.clear();}
     private static void receive(Minecraft mc,Utterance cue){
         if(mc.level==null || mc.player==null)return;
         var old=voices.get(cue.id());
@@ -62,6 +64,7 @@ public final class StreetVoices {
         voices.put(cue.id(),new Turn(cue,line,who));
     }
     private static void tick(Minecraft mc){
+        InPassing.tick(mc);
         if(voices.isEmpty())return;
         if(mc.level==null || mc.player==null){clear();return;}
         voices.values().removeIf(turn->{
@@ -176,7 +179,7 @@ public final class StreetVoices {
             v.sound!=null && Minecraft.getInstance().getSoundManager().isActive(v.sound));
     }
     private static void caption(GuiGraphicsExtractor g,DeltaTracker delta){
-        if(voices.isEmpty())return;
+        if(voices.isEmpty() && InPassing.current().isEmpty())return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.gui.screen()!=null || mc.gui.hud.isHidden())return;
         Turn near=null;
@@ -185,6 +188,7 @@ public final class StreetVoices {
             double d=turn.actor.distanceToSqr(mc.player)*(turn.cue.listener()==mc.player.getId()?.21:1);
             if(turn.live() && d<best){best=d;near=turn;}
         }
+        if((near==null || near.cue.volume()!=Utterance.PRIVATE) && InPassing.paint(mc,g,near!=null))return;
         if(near==null)return;
         var font=mc.font;
         var text=Component.literal(near.line.speaker()+"  ").withColor(0xFAD193)
