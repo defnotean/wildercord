@@ -138,7 +138,7 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
         });
         reveal();
         time(80512);
-        try(var roll=new StreetSoundRoll()){
+        try(var roll=new StreetSoundRoll(client)){
             until(2,456,roll);
             watch(86,roll);
             check(client.computeOnClient(mc->mc.gui.screen()==null),"forced offer");

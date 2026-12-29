@@ -19,7 +19,9 @@ final class StreetSoundRoll implements AutoCloseable {
         .name("Street proof ",0).daemon(true).factory());
     private final ArrayDeque<CompletableFuture<Void>> pending=new ArrayDeque<>();
     private final Path sound;
-    StreetSoundRoll(){
+    private final net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client;
+    StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
+        this.client=client;
         var c=System.getenv("ALSOFT_CONF");
         sound=c!=null && c.endsWith(".ini") && "wave".equals(System.getenv("ALSOFT_DRIVERS"))?
             Path.of(c.substring(0,c.length()-4)+".wav"):null;
@@ -41,6 +43,7 @@ final class StreetSoundRoll implements AutoCloseable {
         var ready=new CompletableFuture<Void>();
         pending.addLast(ready);
         Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(),image->{
+            if(writers.isShutdown()){image.close();return;}
             writers.execute(()->{
                 try(image){
                     image.writeToFile(Path.of("screenshots",name+".png"));
@@ -48,6 +51,8 @@ final class StreetSoundRoll implements AutoCloseable {
                 }catch(Throwable t){ready.completeExceptionally(t);}
             });
         });
+        RenderSystem.getDevice().createCommandEncoder().submit();
+        RenderSystem.executePendingTasks();
         System.out.println("SLEEVE frame "+name+" "+clock+" "+bytes+" "+line);
     }
     void throttle(){
@@ -56,7 +61,16 @@ final class StreetSoundRoll implements AutoCloseable {
     }
     @Override public void close(){
         try{
-            for(var wait:pending)wait.orTimeout(13,java.util.concurrent.TimeUnit.SECONDS).join();
+            // A readback is completed on a subsequent render task. The
+            // test thread must release the client for the last two callbacks.
+            for(int i=0;i<32 && pending.stream().anyMatch(f->!f.isDone());i++){
+                client.runOnClient(mc->{
+                    RenderSystem.getDevice().createCommandEncoder().submit();
+                    RenderSystem.executePendingTasks();
+                });
+                client.waitTicks(1);
+            }
+            for(var wait:pending)wait.orTimeout(5,java.util.concurrent.TimeUnit.SECONDS).join();
         }finally{writers.shutdown();}
     }
 }

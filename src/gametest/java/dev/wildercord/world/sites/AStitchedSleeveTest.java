@@ -68,7 +68,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
     @Override protected void record(){
         street("cast",-176,128,-113,175,true);
         time(7024);
-        view("window",-136.451,2.624,158.066,-139.098,2.376,157.576);
+        view("window",-136.754,2.624,158.454,-139.098,2.435,157.691);
         loaded(-139,1,157);
         server(()->{
             names();
@@ -85,7 +85,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
         world.getServer().waitFor(s->turn(level)>=0,714);
         client.waitTicks(2);
         reveal();
-        try(var roll=new StreetSoundRoll()){
+        try(var roll=new StreetSoundRoll(client)){
         boolean film=roll.enabled();
         long start=world.getServer().computeOnServer(s->level.getGameTime());
         int last=-2;
