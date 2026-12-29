@@ -1667,6 +1667,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.DefendMarketTest"]
   },
+  "four-witnesses": {
+    "description": "One survival player in sight of four knights. Track a last sighting, loss, second charge, pardon and the safety of an innocent standing in the path of a knight defending them.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourWitnessesTest"]
+  },
+  "four-standards": {
+    "description": "The four armours at the painted angle, in profile, on the road and walking toward the viewer in the game client.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourStandardsTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

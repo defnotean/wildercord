@@ -1239,7 +1239,7 @@ public class OathholdCitizen extends WanderingTrader {
         @Override public boolean canUse(){
             if(mob.pursuitTargetId==null || mob.isSleeping() || mob.isTrading())return false;
             var suspect=target();
-            if(suspect==null || !mob.hasLineOfSight(suspect)){mob.clearPursuit();return false;}
+            if(suspect==null || suspect.isInvisible() || !mob.hasLineOfSight(suspect)){mob.clearPursuit();return false;}
             heard=suspect.position();
             return true;
         }
@@ -1248,7 +1248,7 @@ public class OathholdCitizen extends WanderingTrader {
         }
         @Override public boolean canContinueToUse(){
             long now=mob.level().getGameTime();
-            return now<until && now-last<76 && from.distanceToSqr(mob.position())<=36*36 && target()!=null;
+            return GuardDetail.within(now,last,until,from.distanceToSqr(mob.position())) && target()!=null;
         }
         @Override public void stop(){
             mob.clearPursuit();
@@ -1259,7 +1259,8 @@ public class OathholdCitizen extends WanderingTrader {
             var suspect=target();
             if(suspect==null)return;
             long now=mob.level().getGameTime();
-            if(mob.distanceToSqr(suspect)<38*38 && mob.hasLineOfSight(suspect)){
+            if(GuardDetail.fresh(now,last,mob.distanceToSqr(suspect),mob.level()==suspect.level(),
+                    !suspect.isInvisible() && mob.hasLineOfSight(suspect))){
                 last=now;heard=suspect.position();
             }
             mob.getLookControl().setLookAt(heard.x,heard.y+1.4,heard.z,30,30);

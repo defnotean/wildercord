@@ -245,6 +245,8 @@
       "dev.wildercord.world.sites.BelowTheStepsTest",
       "dev.wildercord.world.sites.LightsOutTest",
       "dev.wildercord.world.sites.DefendMarketTest",
+      "dev.wildercord.world.sites.FourWitnessesTest",
+      "dev.wildercord.world.sites.FourStandardsTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

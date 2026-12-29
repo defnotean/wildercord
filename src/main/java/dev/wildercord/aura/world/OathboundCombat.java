@@ -19,13 +19,16 @@ import java.util.List;
 public final class OathboundCombat {
 	private OathboundCombat() {}
 
-	/** Every living target a knight is allowed to hurt: players in survival, iron golems, and whatever it is hunting. */
+	/** Only an active assailant is eligible in the street. Preserve the choice of opponent for a formal bout. */
 	public static List<LivingEntity> targetsIn(ServerLevel level, LivingEntity self, Vec3 center, double radius) {
 		AABB box = new AABB(center, center).inflate(radius, 3.0, radius);
 		LivingEntity current = self instanceof Mob mob ? mob.getTarget() : null;
+        boolean patrol=self instanceof Mob m && dev.wildercord.world.sites.oathhold.GuardDetail.inService(m);
 		return level.getEntitiesOfClass(LivingEntity.class, box, e ->
 				e.isAlive() && e != self && !isOathbound(e)
-						&& TournamentRound.opponent(self, e) && !TournamentRound.duelist(e)
+						&& (!patrol || e==current && !dev.wildercord.world.sites.oathhold.OathholdLaw.isProtectedPerson(e)
+                            && !(e instanceof Player))
+                        && TournamentRound.opponent(self, e) && !TournamentRound.duelist(e)
                         && (!(e instanceof Player human) || !human.isCreative() && !human.isSpectator())
 						&& (e instanceof Player p && !p.isCreative() && !p.isSpectator()
 						|| e instanceof IronGolem

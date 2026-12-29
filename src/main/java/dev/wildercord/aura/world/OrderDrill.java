@@ -41,6 +41,7 @@ public final class OrderDrill extends Goal {
     public static void place(Mob knight,BlockPos court){
         if(knight!=null)knight.setAttached(Data.HOME,court);
     }
+    public static boolean posted(Mob knight){return knight.hasAttached(Data.HOME);}
     public static Session current(Mob knight){return knight.getAttached(Data.PASS);}
     private final Mob self;
     private long next;

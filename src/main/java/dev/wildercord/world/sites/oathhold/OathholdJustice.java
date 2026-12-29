@@ -330,18 +330,16 @@ public final class OathholdJustice {
 	private static void dispatchGuardsForArrest(ServerLevel level, ServerPlayer culprit) {
         var file=PERSECUTION.get(culprit.getUUID());
         if(file==null || culprit.level()!=level || culprit.isSpectator() || culprit.isCreative())return;
-        file.detail.removeIf(id->!(level.getEntity(id) instanceof OathholdCitizen c) || !c.isAlive()
-            || !culprit.getUUID().equals(c.pursuitTargetId()));
+        file.detail.removeIf(id->!(level.getEntity(id) instanceof Mob m) || !GuardDetail.reports(m,culprit.getUUID()));
         if(file.detail.size()>=2)return;
-        var available=level.getEntitiesOfClass(OathholdCitizen.class,culprit.getBoundingBox().inflate(29,5,29),
-            c->c.availableForPursuit() && c.hasLineOfSight(culprit));
+        var available=level.getEntitiesOfClass(Mob.class,culprit.getBoundingBox().inflate(29,5,29),
+            c->(c instanceof OathholdCitizen person?person.availableForPursuit():GuardDetail.ready(c))
+                && c.distanceToSqr(culprit)<=29*29 && c.hasLineOfSight(culprit));
         available.sort(java.util.Comparator.comparingDouble(c->c.distanceToSqr(culprit)));
-        for(var watchman:available){
+        for(var m:available){
             if(file.detail.size()>=2)break;
-            if(!file.detail.add(watchman.getUUID()))continue;
-            watchman.assignPursuit(culprit.getUUID());
-            dev.wildercord.folk.Life.remember(watchman,culprit,dev.wildercord.folk.LifeHistory.Event.REPORTED,
-                "structural_damage");
+            if(!file.detail.contains(m.getUUID()) && GuardDetail.send(level,culprit,m,"structural_damage"))
+                file.detail.add(m.getUUID());
         }
 	}
 
@@ -564,7 +562,7 @@ public final class OathholdJustice {
         var file=PERSECUTION.remove(playerId);
         if(file==null)return;
         if(level.getEntity(playerId) instanceof ServerPlayer visitor && !OathholdLaw.isWanted(visitor)){
-            for(var id:file.detail)if(level.getEntity(id) instanceof OathholdCitizen watchman)
+            for(var id:file.detail)if(level.getEntity(id) instanceof Mob watchman && GuardDetail.reports(watchman,playerId))
                 dev.wildercord.folk.Life.remember(watchman,visitor,dev.wildercord.folk.LifeHistory.Event.PARDON,
                     "settled");
         }
@@ -572,8 +570,7 @@ public final class OathholdJustice {
     }
     private static void releaseDetail(ServerLevel level,UUID playerId,Persecution file){
         for(var id:file.detail){
-            if(level.getEntity(id) instanceof OathholdCitizen citizen && playerId.equals(citizen.pursuitTargetId()))
-                citizen.clearPursuit();
+            if(level.getEntity(id) instanceof Mob m)GuardDetail.release(m,playerId);
         }
         file.detail.clear();
     }

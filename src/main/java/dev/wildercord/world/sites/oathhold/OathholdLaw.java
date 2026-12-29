@@ -160,6 +160,7 @@ public final class OathholdLaw {
 
 	public static void init() {
 		OathholdJustice.init();
+        GuardDetail.init();
 		ExchangeTime.init();
 		TurningGlass.init();
 		ShipyardWheel.init();
@@ -694,23 +695,20 @@ public final class OathholdLaw {
 				+ " Emeralds. Guards are watching - you will be imprisoned at one heart. Sneak-pay a Watchman/Prelate or run /adventurer payfine.")
 			.withStyle(ChatFormatting.RED));
 		criminal.level().playSound(null, criminal.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.55F, 1.25F);
-		alertNearbyKnights((ServerLevel) criminal.level(), criminal);
+        // A structural incident assigns both uniforms from the
+        // repair site. Do not call a second detail for the charge.
+        if(crime!=OathholdLawRules.CrimeKind.DEMOLITION && crime!=OathholdLawRules.CrimeKind.VANDALISM)
+            alertNearbyKnights((ServerLevel)criminal.level(),criminal);
 	}
 
 	public static void alertNearbyKnights(ServerLevel level, ServerPlayer criminal) {
-		AABB box = criminal.getBoundingBox().inflate(44.0);
-        var witnesses=level.getEntitiesOfClass(Mob.class,box,m->isKnightEntity(m) && m.isAlive()
-            && !m.isSleeping() && !m.entityTags().contains(ARENA_DUELIST_TAG) && m.hasLineOfSight(criminal));
-        witnesses.sort(java.util.Comparator.comparingDouble(m->m.distanceToSqr(criminal)));
-        for (Mob knight:witnesses.subList(0,Math.min(2,witnesses.size()))) {
-            // Keep other posts staffed. Evidence can pass by report.
-            dev.wildercord.folk.Life.remember(knight,criminal,dev.wildercord.folk.LifeHistory.Event.REPORTED,
-                "witnessed_charge");
-			knight.getLookControl().setLookAt(criminal, 30.0F, 30.0F);
-			if (knight.getTarget() == criminal) {
-				knight.setTarget(null);
-			}
-		}
+        var visible=level.getEntitiesOfClass(Mob.class,criminal.getBoundingBox().inflate(37,6,37),
+            m->GuardDetail.ready(m) && m.distanceToSqr(criminal)<=38*38 && m.hasLineOfSight(criminal));
+        visible.sort(java.util.Comparator.comparingDouble(m->m.distanceToSqr(criminal)));
+        int sent=0;
+        for(var m:visible){
+            if(GuardDetail.send(level,criminal,m,"witnessed_charge") && ++sent==2)break;
+        }
 	}
 
 	public static void onExplosionBlocks(ServerLevel level, ServerExplosion explosion, Vec3 center, List<BlockPos> blown) {
@@ -823,6 +821,7 @@ public final class OathholdLaw {
 	}
 
 	public static void clearCrime(ServerPlayer player, boolean pacifyNearbyKnights) {
+        GuardDetail.clear(player,pacifyNearbyKnights);
         player.setAttached(CRIME, CrimeRecord.CLEAN);
         OathholdJustice.dismiss(player.level().getServer().overworld(),player.getUUID());
         if (pacifyNearbyKnights) {
@@ -891,6 +890,9 @@ public final class OathholdLaw {
 
 		@Override
 		public boolean canUse() {
+            // A warrant grants authority to a specific detail only.
+            // Targeting is exclusively for agreed bouts.
+            if (!mob.entityTags().contains(ARENA_DUELIST_TAG) || mob.isSleeping())return false;
 			if (!(mob.level() instanceof ServerLevel level)) return false;
 			if (scanCooldown > 0) {
 				scanCooldown--;
@@ -913,21 +915,9 @@ public final class OathholdLaw {
 
 		@Override
 		public void start() {
-			// Only a sanctioned opponent fights. Patrols still just watch.
-			mob.setTarget(TournamentRound.duelist(mob) ? candidate : null);
-			super.start();
-		}
-
-		@Override
-		public void tick() {
-			if (TournamentRound.duelist(mob)) return;
-			if (candidate != null && candidate.isAlive()) {
-				mob.getLookControl().setLookAt(candidate, 30.0F, 30.0F);
-				if (mob.distanceToSqr(candidate) > 16.0) {
-					mob.getNavigation().moveTo(candidate, 0.8);
-				}
-			}
-		}
+            mob.setTarget(candidate);
+            super.start();
+        }
 
 		@Override
 		public boolean canContinueToUse() {
@@ -961,7 +951,7 @@ public final class OathholdLaw {
 
 		@Override
 		public boolean canUse() {
-			if (mob.entityTags().contains(ARENA_DUELIST_TAG)) return false;
+			if (mob.entityTags().contains(ARENA_DUELIST_TAG) || mob.isSleeping()) return false;
 			if (!(mob.level() instanceof ServerLevel level)) return false;
 			if (scanCooldown > 0) {
 				scanCooldown--;

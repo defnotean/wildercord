@@ -33,7 +33,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import dev.wildercord.world.sites.oathhold.GuardDetail;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -112,11 +112,12 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, new OrderDrill(this));
+		goalSelector.addGoal(2, new GuardDetail(this));
 		goalSelector.addGoal(6, new OathCourse.Stroll(this, 0.72));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
-		targetSelector.addGoal(1, new HurtByTargetGoal(this));
+		targetSelector.addGoal(1, new GuardDetail.SelfDefence(this));
 		targetSelector.addGoal(2, new OathholdLaw.LawEnforcementTargetGoal(this));
 		targetSelector.addGoal(3, new OathholdLaw.CityMonsterDefenseGoal(this));
 	}

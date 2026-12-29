@@ -716,6 +716,7 @@ public class OathholdCanvas {
 		T mob = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
 		if (mob == null) return null;
 		if (persistent) mob.setPersistenceRequired();
+        if(persistent && mob instanceof dev.wildercord.aura.world.OathForm.Knight)mob.addTag(GuardDetail.CITY);
 		mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
 		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
 		level.addFreshEntityWithPassengers(mob);
