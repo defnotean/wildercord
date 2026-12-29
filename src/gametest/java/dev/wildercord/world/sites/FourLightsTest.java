@@ -45,8 +45,12 @@ public class FourLightsTest extends FourTradesTest {
                 (float)toDegrees(atan2(-l.ax(),l.az())),pitch,false);
             p.setGameMode(GameType.SURVIVAL);
             p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);
+            p.getInventory().setSelectedSlot(8);
             p.setItemInHand(InteractionHand.MAIN_HAND,compass?new ItemStack(Items.COMPASS):ItemStack.EMPTY);
         });
+        // Meeting a runner used the ninth hotbar slot on the server.
+        // Select that same slot on the real client before following.
+        client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(8));
         client.waitFor(mc->mc.player.isHolding(Items.COMPASS)==compass && !mc.player.isSpectator(),77);
         client.waitTicks(14);
     }

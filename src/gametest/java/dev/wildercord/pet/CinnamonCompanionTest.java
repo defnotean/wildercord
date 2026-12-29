@@ -87,6 +87,30 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 		player.teleportTo(server.overworld(), px, py, pz, Set.<Relative>of(), yaw, pitch, false);
 	}
 
+	/** The dog can wander between harnessing and mounting. A click into
+	 * empty space or on a rider says nothing about the reserved seat. */
+	private static void useOnDog(ClientGameTestContext context, int dogId, String step) {
+		context.waitTicks(3);
+		for (int tick = 0; tick < 36; tick++) {
+			context.runOnClient(mc -> {
+				if (!(mc.level.getEntity(dogId) instanceof CinnamonDog dog)) return;
+				double dx = dog.getX() - mc.player.getX();
+				double dz = dog.getZ() - mc.player.getZ();
+				double dy = dog.getY() + 0.35D * dog.getBbHeight() - mc.player.getEyeY();
+				mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+				mc.player.setXRot((float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+			});
+			context.waitTicks(1);
+			if (context.computeOnClient(mc -> mc.crosshairPickEntity instanceof CinnamonDog dog && dog.getId() == dogId)) {
+				System.out.println("CINNAMON " + step + " targeted in " + (tick + 1) + " ticks");
+				context.getInput().pressKey(o -> o.keyUse);
+				return;
+			}
+		}
+		throw new AssertionError(step + " never aimed at Cinnamon, saw " +
+			context.computeOnClient(mc -> mc.hitResult + " from " + mc.player.position() + " dog " + mc.level.getEntity(dogId)));
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		String priorConfig = null;
@@ -192,6 +216,7 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 				});
 
 				// 3. Permanent Grand Bow: equip via real use key, verify stats + permanence after resetGrowth().
+				int dogId = world.getServer().computeOnServer(s -> findCinnamon(s).getId());
 				world.getServer().runOnServer(server -> {
 					ServerPlayer p = owner(server);
 					CinnamonDog dog = findCinnamon(server);
@@ -201,8 +226,7 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CinnamonContent.GRAND_BOW));
 					aimAtCinnamon(server, p, dog, 0.5, 101, 0.8);
 				});
-				context.waitTicks(3);
-				context.getInput().pressKey(o -> o.keyUse);
+				useOnDog(context, dogId, "grand bow");
 				context.waitTicks(6);
 				world.getServer().runOnServer(server -> {
 					CinnamonDog dog = findCinnamon(server);
@@ -224,8 +248,7 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CinnamonContent.HARNESS));
 					aimAtCinnamon(server, p, dog, 0.5, 101, 0.5);
 				});
-				context.waitTicks(3);
-				context.getInput().pressKey(o -> o.keyUse);
+				useOnDog(context, dogId, "harness");
 				context.waitTicks(6);
 
 				PartyMate[] partyRiders = new PartyMate[4];
@@ -257,17 +280,17 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 					check(dog.getControllingPassenger() == null, "Non-owner party riders cannot steer Cinnamon");
 					check(!partyRiders[3].startRiding(dog), "4th non-owner is rejected so owner always has a seat");
 
-					// Dismount teammates cleanly for close-up screenshot after verifying owner takes the 4th seat.
+					// Stand just outside the current front edge, clear of the three occupied seats.
 					p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-					aimAtCinnamon(server, p, dog, 0.5, 101, 0.5);
+					aimAtCinnamon(server, p, dog, dog.getX(), 101, dog.getZ() - dog.getBbWidth() * 0.5 - 1.34);
 				});
-				context.waitTicks(3);
-				context.getInput().pressKey(o -> o.keyUse);
+				useOnDog(context, dogId, "fourth seat");
 				context.waitTicks(5);
 				world.getServer().runOnServer(server -> {
 					ServerPlayer p = owner(server);
 					CinnamonDog dog = findCinnamon(server);
-					check(p.getVehicle() == dog, "Owner mounts Cinnamon as the 4th rider");
+					check(p.getVehicle() == dog, "Owner mounts Cinnamon as the 4th rider at " + p.position() +
+						" dog " + dog.position() + " riders " + dog.getPassengers().size() + " exhausted " + dog.isExhausted());
 					check(dog.getPassengers().size() == 4, "Four riders seated together on Cinnamon");
 					check(dog.getControllingPassenger() == p, "Owner takes exclusive flight/steering control");
 
