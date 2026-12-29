@@ -33,7 +33,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -113,12 +112,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, new OrderDrill(this));
-		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.72) {
-			@Override
-			public boolean canUse() {
-				return move() == OathboundBastionRules.IDLE_MARCH && getTarget() == null && super.canUse();
-			}
-		});
+		goalSelector.addGoal(6, new OathCourse.Stroll(this, 0.72));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
@@ -183,7 +177,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 		entityData.set(BEGAN, level.getGameTime());
 		moveTicksLeft = duration;
 		course.reset();
-		getNavigation().stop();
+		OathCourse.plant(this);
 
 		if (target != null && nextMove != 0) {
 			aim = yawTo(target.position());
@@ -480,7 +474,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 	}
 
 	private void still() {
-		getNavigation().stop();
+		OathCourse.plant(this);
 		Vec3 v = getDeltaMovement();
 		setDeltaMovement(0.0, Math.min(0.0, v.y), 0.0);
 	}

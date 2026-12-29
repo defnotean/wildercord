@@ -37,8 +37,9 @@ public final class ReadingTest extends FourTradesTest {
         picture(tag);
     }
     private void stress(){
-        // Exercise the same packet and widgets with deliberately long
-        // text. This sample never carries a valid server choice token.
+        // Keep the speaker in an actual conversation across the
+        // translation test. The only reply here is Escape.
+        long offer=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
         server(()->{
             var body=Component.literal(("Hay que guardar las cartas antes de que llegue la primera barca. "+
                 "La tinta tarda en secarse y el patrón siempre salpica en el último peldaño. "+
@@ -46,10 +47,10 @@ public final class ReadingTest extends FourTradesTest {
             var label=Component.literal("The very long name of a household beyond the western end of the grand avenue");
             List<Component> answers=List.of(label,Component.literal("Naar de brug"),Component.literal("Tomorrow"),
                 Component.literal("Ask about the landing"),Component.literal("¿Podemos vernos en el muelle?"),Component.literal("Wait"));
-            ServerPlayNetworking.send(user(),new FolkTalk.Say(actor,1002,true,label,body,answers,
+            ServerPlayNetworking.send(user(),new FolkTalk.Say(actor,offer,false,label,body,answers,
                 17|(62<<7)|(84<<14)|(41<<21)));
         });
-        client.waitForScreen(ConversationScreen.class);
+        client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen page && page.words().getString().startsWith("Hay que"));
         sizes("narrow",800,480,2,false);
         key(InputConstants.KEY_PAGEDOWN);
         check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).lineIndex()>0),"next lines");
@@ -102,7 +103,9 @@ public final class ReadingTest extends FourTradesTest {
             client.waitTicks(5);
             for(int i=0;i<120 && client.computeOnClient(mc->mc.gui.overlay()!=null);i++)client.waitTicks(3);
             check(client.computeOnClient(mc->mc.gui.overlay()==null),"pack still loading");
+            meet(f.name(),"after_reload",a->a.atSill()==f);
             stress();
+            server(()->check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor)),"large page closed"));
             System.out.println("READING walked "+distance+" and kept the original reply");
         }finally{
             client.runOnClient(mc->{

@@ -32,7 +32,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import dev.wildercord.world.sites.oathhold.OathholdLaw;
 import net.minecraft.world.entity.monster.Enemy;
@@ -116,7 +115,7 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, new OrderDrill(this));
-		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.72));
+		goalSelector.addGoal(6, new OathCourse.Stroll(this, 0.72));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -190,7 +189,7 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 		entityData.set(RIPOSTE_BEGAN, 0L);
 		moveTicksLeft = duration;
 		course.reset();
-		getNavigation().stop();
+		OathCourse.plant(this);
 
 		if (target != null && nextMove != 0) {
 			aim = yawTo(target.position());
@@ -417,7 +416,7 @@ public final class OathboundBladeChampion extends PathfinderMob implements Enemy
 	}
 
 	private void still() {
-		getNavigation().stop();
+		OathCourse.plant(this);
 		Vec3 v = getDeltaMovement();
 		setDeltaMovement(0.0, Math.min(0.0, v.y), 0.0);
 	}

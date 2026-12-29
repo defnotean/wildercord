@@ -236,6 +236,7 @@ public final class ConversationScreen extends Screen {
     int panelHeight(){return box.height();}
     int lineIndex(){return offset;}
     Component words(){return page.words();}
+    long offer(){return page.offer();}
     int walkAge(){return age;}
     private int pageLength(){return starts[Math.min(offset+box.lines(),lines.size())]-starts[offset];}
     @Override public void tick(){

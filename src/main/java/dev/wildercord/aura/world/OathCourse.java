@@ -17,6 +17,23 @@ import org.jspecify.annotations.Nullable;
 /** One knight's committed bearing, spell and per-stroke contact history.
  * No further steering is allowed once a player sees the rehearsal. */
 final class OathCourse {
+    /** Navigation.stop() does not revoke the controller's last request.
+     * An idle stroll must not keep moving a foot during a held windup. */
+    static final class Stroll extends net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal {
+        private final Mob self;
+        Stroll(net.minecraft.world.entity.PathfinderMob knight,double speed){super(knight,speed);self=knight;}
+        private boolean free(){return self.getTarget()==null && ((OathForm.Knight)self).move()==0;}
+        @Override public boolean canUse(){return free() && super.canUse();}
+        @Override public boolean canContinueToUse(){return free() && super.canContinueToUse();}
+    }
+
+    static void plant(Mob knight){
+        knight.getNavigation().stop();
+        knight.setXxa(0);
+        knight.setZza(0);
+        knight.getMoveControl().setWantedPosition(knight.getX(),knight.getY(),knight.getZ(),0);
+    }
+
     private final Set<UUID> struck=new HashSet<>();
     private int warned=-1,frame=-1;
     private @Nullable StrikeCue cast;

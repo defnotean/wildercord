@@ -127,6 +127,10 @@ public abstract class CombatGallery implements FabricClientGameTest {
         target.snapTo(at.x,at.y,at.z,180,0);
         target.setYHeadRot(180);
         target.setYBodyRot(180);
+        // Match a real join. The observing client otherwise discards
+        // the spawn as an unknown player, hiding the receiving pose.
+        observer.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
+            .createPlayerInitializing(List.of(target)));
         level.addNewPlayer(target);
     }
 
@@ -137,7 +141,11 @@ public abstract class CombatGallery implements FabricClientGameTest {
 
     protected final void clear() {
         if(actor!=null) { actor.discard(); actor=null; }
-        if(target!=null) { target.discard(); target=null; }
+        if(target!=null) {
+            target.discard();
+            observer.connection.send(new net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket(List.of(target.getUUID())));
+            target=null;
+        }
     }
 
     protected final void server(Runnable todo) {

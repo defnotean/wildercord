@@ -162,7 +162,10 @@ def clip(r,kind,name,duration,states,loop=False):
             # center. At full extension the steel toe points forward.
             a,b=values['right_thigh']
             v=min(1,max(0,(t-.65)/.35),max(0,(1.63-t)/.5))
-            values['right_thigh']=lerp(a,(57,6,-37),v),offset(b,x=-v*6.48,y=v*2.24,z=-v*1.16)
+            # Narrow a wide guard before lifting. The original planted
+            # foot skimmed a centred opponent with the outermost spur.
+            seat=max(0,min(1,(t-.55)/.21,(1.09-t)/.23))
+            values['right_thigh']=lerp(a,(57,6,-37),v),offset(b,x=-v*6.48-2.46*seat,y=v*2.24,z=-v*1.16)
             a,b=values['right_greave']
             values['right_greave']=lerp(a,(8,-6,12),v),b
         for bone,channels in values.items():
