@@ -1541,6 +1541,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.HotDeliveryTest"]
   },
+  "archive-blink": {
+    "description": "Test actual Archivist landing sites against a cave behind the dome, a pillar and a floor gap.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.ArchiveBlinkTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

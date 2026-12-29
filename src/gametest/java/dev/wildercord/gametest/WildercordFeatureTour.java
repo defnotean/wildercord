@@ -9,6 +9,7 @@ import dev.wildercord.cast.Runebound;
 import dev.wildercord.cast.SpellCaster;
 import dev.wildercord.cast.TrainingDummy;
 import dev.wildercord.cast.WildercordEntities;
+import dev.wildercord.client.BreakthroughScreen;
 import dev.wildercord.client.CordScreen;
 import dev.wildercord.client.SpellWheelScreen;
 import dev.wildercord.client.WildercordKeys;
@@ -33,6 +34,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.CameraType;
+import net.minecraft.commands.arguments.EntityAnchorArgument.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -1186,6 +1188,12 @@ public class WildercordFeatureTour implements FabricClientGameTest {
 		});
 		context.waitTicks(70);
 		shot(context, "innate_awaken");
+		// Keep the actual breakthrough in its own shot. The screen stays
+		// open until dismissed, including through changes of game mode.
+		context.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof BreakthroughScreen lesson) lesson.onClose();
+		});
+		context.waitFor(mc -> mc.gui.screen() == null, 60);
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			check(!Heart.innate(player).isEmpty(), "the 1st Circle awakens an innate rune");
@@ -1429,15 +1437,29 @@ public class WildercordFeatureTour implements FabricClientGameTest {
 			player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 2400, 4, false, false));
 			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 2400, 3, false, false));
 		});
+		// Tricks and recovery turns can fill several hands of its deck.
+		// Only a real spell aimed at this survival player counts. Follow
+		// the caster after a blink so the camera still catches the tell.
+		long start = world.getServer().computeOnServer(server -> player(server).level().getGameTime());
 		world.getServer().waitFor(server -> {
-			for (Archivist boss : player(server).level().getEntitiesOfClass(Archivist.class, player(server).getBoundingBox().inflate(40))) {
-				if (boss.isCastingSpell()) {
+			ServerPlayer p = player(server);
+			long elapsed = p.level().getGameTime() - start;
+			for (Archivist boss : p.level().getEntitiesOfClass(Archivist.class, p.getBoundingBox().inflate(40))) {
+				boolean casting = boss.isCastingSpell() && boss.getTarget() == p;
+				if (elapsed % 100 == 0 || casting) {
+					System.out.println("ARCHIVE combat tick " + elapsed + " gap " + boss.distanceTo(p)
+						+ " move " + boss.currentMove() + " sight " + boss.hasLineOfSight(p)
+						+ " target " + (boss.getTarget() == p) + " spell " + casting);
+				}
+				if (casting) {
+					p.lookAt(Anchor.EYES, boss.getBoundingBox().getCenter());
 					return true;
 				}
 			}
 			return false;
-		}, 400);
+		}, 1080);
 		context.waitTicks(12);
+		check(context.computeOnClient(mc -> mc.gui.screen() == null), "an unobstructed spell preview");
 		shot(context, "archivist");
 		Vec3 boss = world.getServer().computeOnServer(server -> {
 			List<Archivist> found = player(server).level().getEntitiesOfClass(Archivist.class, player(server).getBoundingBox().inflate(40));
@@ -1475,9 +1497,7 @@ public class WildercordFeatureTour implements FabricClientGameTest {
 			ServerPlayer player = player(server);
 			ServerLevel level = player.level();
 			List<Archivist> found = level.getEntitiesOfClass(Archivist.class, player.getBoundingBox().inflate(40));
-			if (found.isEmpty()) {
-				return;
-			}
+			check(!found.isEmpty(), "the Archivist remains in the arena through the giant blow");
 			Archivist archivist = found.getFirst();
 			float max = archivist.getMaxHealth();
 			archivist.hurtServer(level, level.damageSources().playerAttack(player), max * 10);

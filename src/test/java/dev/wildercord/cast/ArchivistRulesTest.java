@@ -198,6 +198,20 @@ class ArchivistRulesTest {
 		assertFalse(cone(5, 0, 3.5, 3));
 	}
 
+	@Test void aBlinkCannotLeaveTheFloorEvenWhenThereIsAirBeyondTheWall() {
+		assertTrue(onFloor(0, 0, 0));
+		assertFalse(onFloor(0, 4, 0));
+		assertFalse(onFloor(0, -2, 0));
+		for (int d = 0; d < 360; d++) {
+			double a = Math.toRadians(d);
+			double x = 19 * Math.cos(a), z = 19 * Math.sin(a);
+			assertFalse(onFloor(x, -1, z));
+			double[] edge = within(x, z);
+			assertTrue(onFloor(edge[0], -1, edge[1]));
+			assertEquals(ARENA, Math.hypot(edge[0], edge[1]), 1e-9);
+		}
+	}
+
 	@Test void theHushTheArenaAndTheBookmarkKeepTheirBounds() {
 		assertFalse(moved(0.5, 0.5));
 		assertTrue(moved(1, 0.5));

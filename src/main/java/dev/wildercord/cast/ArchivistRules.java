@@ -444,6 +444,13 @@ public final class ArchivistRules {
 		return new double[] {dx * ARENA / d, dz * ARENA / d};
 	}
 
+	/** The lectern anchor is one block above the arena floor. A blink
+	 * can reach the step at the lectern, but never the roof, the void
+	 * below the tiles or a pocket of air behind the dome. */
+	public static boolean onFloor(double dx, double dy, double dz) {
+		return dy >= -1.01 && dy <= 0.51 && dx * dx + dz * dz <= ARENA * ARENA + 1.0E-6;
+	}
+
 	/** Where a bookmark at {@code mx}, {@code mz} has crept to after a tick following its foe at {@code tx}, {@code tz}. */
 	public static double[] creep(double mx, double mz, double tx, double tz) {
 		double dx = tx - mx;

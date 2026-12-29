@@ -743,7 +743,7 @@ public class Archivist extends SpellcasterIllager {
 			Vfx.radial(level, ParticleTypes.REVERSE_PORTAL, from.add(0, 1.2, 0), 24, 0.3);
 			Vfx.radial(level, PAGE, from.add(0, 1.2, 0), 12, 0.3);
 			// It steps through the page onto the mark, if there is room for it there; the burst lands either way.
-			if (level.noCollision(this, getDimensions(getPose()).makeBoundingBox(mark))) {
+			if (canLand(level, mark)) {
 				teleportTo(mark.x, mark.y, mark.z);
 			}
 			Omen.FOLIO.field(level, mark, 0, ArchivistRules.BOOKMARK_RADIUS + .3, Height.FULL, GOLD, 8, true);
@@ -1040,10 +1040,24 @@ public class Archivist extends SpellcasterIllager {
 		}
 	}
 
-	private void blink(ServerLevel level, Vec3 to) {
-		Vec3 spot = CastEngine.ground(level, to.add(0, 3, 0));
-		if (!level.noCollision(this, getDimensions(getPose()).makeBoundingBox(spot))) {
-			return;
+	private boolean canLand(ServerLevel level, Vec3 at) {
+		if (home == null || !level.hasChunkAt(BlockPos.containing(at))) return false;
+		Vec3 delta = at.subtract(Vec3.atBottomCenterOf(home));
+		if (!ArchivistRules.onFloor(delta.x, delta.y, delta.z)) return false;
+		AABB box = getDimensions(getPose()).makeBoundingBox(at);
+		return level.noCollision(this, box) && !level.noCollision(box.move(0, -0.0625, 0));
+	}
+
+	// Resolve the blink against the lectern's floor. A foe standing by
+	// the wall can otherwise send the Archivist into a dry cave behind it.
+	void blink(ServerLevel level, Vec3 to) {
+		if (home == null) return;
+		Vec3 center = Vec3.atBottomCenterOf(home);
+		Vec3 spot = spot(level, to.x, to.z, center.y + 1);
+		if (!canLand(level, spot)) {
+			// A column may occupy the rim. Try the inner ring once.
+			spot = spot(level, (spot.x + center.x) * .5, (spot.z + center.z) * .5, center.y + 1);
+			if (!canLand(level, spot)) return;
 		}
 		Vec3 from = position();
 		Vfx.radial(level, ParticleTypes.REVERSE_PORTAL, from.add(0, 1.2, 0), 30, 0.3);
