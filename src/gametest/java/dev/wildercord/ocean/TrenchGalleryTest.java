@@ -10,11 +10,15 @@ import net.minecraft.world.phys.Vec3;
 
 /** A water tank. Drive the normal phase-two planner through all seven
  * actions, first in the danger volumes and then outside them. */
-public final class TrenchGalleryTest extends CombatGallery {
+public class TrenchGalleryTest extends CombatGallery {
     private AbyssalHunt action;
     private AbyssalHunt.Track track;
-    private boolean want,started,done;
-    private int frame,beat,hits,dodges;
+    private boolean want;
+    private int hits,dodges;
+    protected boolean started;
+    protected volatile boolean done;
+    protected int frame,beat;
+    protected DepthField preview;
     private float hp;
     private Vec3 selected;
 
@@ -54,7 +58,7 @@ public final class TrenchGalleryTest extends CombatGallery {
         System.out.println("Thalassor confirmed "+hits+" underwater hits and "+dodges+" escapes");
     }
 
-    private void spawn(AbyssalHunt hunt,boolean hit) {
+    protected final void spawn(AbyssalHunt hunt,boolean hit) {
         hp=HEALTH;
         frame=beat=0;
         done=started=false;
@@ -84,6 +88,10 @@ public final class TrenchGalleryTest extends CombatGallery {
         } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
         boss.setTarget(target);
         level.addFreshEntity(boss);
+        watchPoint(hunt);
+    }
+
+    protected final void watchPoint(AbyssalHunt hunt) {
         boolean deep=hunt==AbyssalHunt.BITE || hunt==AbyssalHunt.BREACH;
         if(deep) camera(-10,2.64,8,0,1.1,4);
         else camera(-6.8,2.4,9,0,1.1,1.81);
@@ -124,6 +132,7 @@ public final class TrenchGalleryTest extends CombatGallery {
     private void locate() {
         var latest=target.getBoundingBox().getCenter();
         var shape=action.field(track,latest,beat);
+        preview=shape;
         double nearest=Double.POSITIVE_INFINITY;
         selected=null;
         // Prefer vertical escapes when possible.

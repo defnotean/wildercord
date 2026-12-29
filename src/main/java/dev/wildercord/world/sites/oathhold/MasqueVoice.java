@@ -24,10 +24,14 @@ public record MasqueVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             (f.side()<0?"Marigold":"Raincoat")+"   ·   "+part);
     }
     @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public long context(){return actor.day().stage().context();}
     @Override public Page page(ServerPlayer p,int n,VisitorBook h){
         if(!actor.willing(p) || !SeventhPane.valid(p))
             return new Page(Component.literal("Walk with me for a moment. I must get back in step."),0);
-        return menu(n,h,n==3?RunningSilk.offer(p,role()):RunningSilk.page(p));
+        var talk=actor.day().stage();
+        if(n>=MasqueTalk.ASK)return talk.answer(p,n);
+        var page=menu(n,h,n==3?RunningSilk.offer(p,role()):RunningSilk.page(p));
+        return n==0?talk.invite(page):page;
     }
     @Override public Page page(int n,VisitorBook h){return menu(n,h,0);}
     private Page menu(int n,VisitorBook h,int bits){

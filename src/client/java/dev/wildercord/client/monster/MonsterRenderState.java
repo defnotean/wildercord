@@ -14,6 +14,8 @@ public class MonsterRenderState extends LivingEntityRenderState {
 	public float stunned;
 	/** Hidden in the dark (the Gloomstalker): 1 fully hidden. */
 	public float veil;
+	/** The closed coffer greeting its keeper. Never an attack tell. */
+	public float welcome;
 	/** A second move (calling lightning, a mouth opening, slinking away). */
 	public float alt;
 	/** A frog that has just eaten (its throat stays swollen). */

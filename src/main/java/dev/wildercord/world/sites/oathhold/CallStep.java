@@ -43,6 +43,7 @@ final class CallStep extends Goal {
     @Override public boolean canUse(){return actor.freeForWork();}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public void stop(){
+        if(GroundDance.actor(part))GroundEnd.stop(actor);
         actor.getNavigation().stop();
         actor.performance(false);
     }
@@ -59,6 +60,7 @@ final class CallStep extends Goal {
         var home=Vec3.atBottomCenterOf(actor.workplace());
         long now=actor.level().getGameTime(),start=actor.chorusTime(),age=now-start;
         boolean show=start>=0 && age>=0 && age<StreetChorus.DURATION;
+        if(GroundDance.actor(part) && GroundEnd.step(actor,part,show))return;
         Vec3 offset=actor.position().subtract(home);
         if(abs(offset.y)>.196 || offset.horizontalDistance()>part.post().tether()+1){
             actor.performance(false);
@@ -69,6 +71,7 @@ final class CallStep extends Goal {
         actor.setXxa(0);
         actor.setZza(0);
         var mark=show?part.show(age):part.move(now);
+        if(!show && GroundDance.actor(part))mark=GroundDance.after(part,GroundEnd.frame(actor),mark,now);
         double x=mark.x()-offset.x,z=mark.z()-offset.z;
         double length=hypot(x,z);
         boolean playing=true;

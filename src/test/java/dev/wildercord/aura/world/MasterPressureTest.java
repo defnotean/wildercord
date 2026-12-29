@@ -29,6 +29,15 @@ class MasterPressureTest {
         return impact;
     }
 
+    @Test void aShieldCanStillChallengeAndCanRiseOnEitherArmAfterTheBell(){
+        assertFalse(MasterPressure.raiseHere(false,true,true));
+        assertFalse(MasterPressure.raiseHere(false,true,false));
+        assertFalse(MasterPressure.raiseHere(false,false,true));
+        assertFalse(MasterPressure.raiseHere(true,false,false));
+        assertTrue(MasterPressure.raiseHere(true,false,true));
+        assertTrue(MasterPressure.raiseHere(true,true,false));
+    }
+
     @Test void dodgeMemoryBelongsToTheChamberAndTheChallenger(){
         var p=new MasterPressure();
         p.observe(0,false,false);
@@ -174,6 +183,90 @@ class MasterPressureTest {
             }
             assertTrue(answers.add(phrase.toString()),school.toString());
         }
+    }
+
+    private static Vec3 orbit(int tick,double radius,double pace){
+        double a=tick*pace/radius;
+        return TEACHER.add(Math.cos(a)*radius,1,Math.sin(a)*radius);
+    }
+    private static double error(SchoolForms.Form form,SchoolForms.Beat beat,Vec3 at,Vec3 mark,
+                                double radius,double pace){
+        var path=SwordApproach.plan(TEACHER,mark,new Vec3(1,0,0),
+            SchoolCadence.of(MastersRules.schoolId(form.school())),beat.tell(),beat.across(),
+            beat.advance(),form.range(),beat.backhand());
+        var pupil=at;
+        for(int t=1;t<=beat.tell();t++){
+            var dir=pupil.subtract(path.at(beat.tell()-t)).multiply(1,0,1);
+            double inward=Math.clamp((dir.length()-radius)*.106,-.17,.17);
+            var n=dir.normalize();
+            pupil=pupil.add(-n.x*inward-n.z*pace,0,-n.z*inward+n.x*pace);
+        }
+        return mark.distanceTo(pupil);
+    }
+
+    @Test void aMovingCentreMattersOnlyAfterLearningWhichWayThePupilWheels(){
+        int reads=0,baits=0;
+        double planted=0,moving=0;
+        for(double speed:new double[]{-.2,.166,.21})for(double radius:new double[]{2.66,3.3}){
+            var book=new SecondIntention();
+            for(int t=-39;t<=0;t++)book.observe(t,TEACHER,orbit(t,radius,speed),20,false,false,true);
+            var at=orbit(0,radius,speed);
+            for(var form:SchoolForms.all()){
+                var school=SchoolReading.of(form.school());
+                var beat=form.beats().getFirst();
+                var aim=book.mark(TEACHER,at,0,beat.tell(),school,0,false);
+                var turn=book.pivot(TEACHER,at,0,beat,new Vec3(1,0,0),school,form.range(),aim);
+                if(turn==aim)continue;
+                reads++;
+                assertTrue(turn.distanceTo(at)<3.17001);
+                assertTrue(turn.distanceTo(aim)<.981);
+                assertSame(aim,book.pivot(TEACHER,at,1,beat,new Vec3(1,0,0),school,form.range(),aim));
+                planted+=error(form,beat,at,aim,radius,speed);
+                moving+=error(form,beat,at,turn,radius,speed);
+                if(error(form,beat,at,turn,radius,-speed)>1.2)baits++;
+            }
+        }
+        assertTrue(reads>96 && baits>.84*reads,reads+" turns, "+baits+" reversals");
+        assertTrue(moving<.85*planted,"forecast sum "+moving+" vs stationary centre "+planted);
+    }
+
+    @Test void aCrossingConsumesSomeOfTheTravelAvailableForClosing(){
+        Vec3 facing=new Vec3(1,0,0);
+        for(var form:SchoolForms.all()){
+            var step=form.beats().getFirst();
+            var target=facing.scale(SwordApproach.opening(form));
+            var path=SwordApproach.plan(Vec3.ZERO,target,facing,SchoolCadence.of(MastersRules.schoolId(form.school())),
+                step.tell(),step.across(),step.advance(),form.range(),step.backhand());
+            double budget=Math.min(form.range(),(step.tell()-2)*.39);
+            assertEquals(budget,path.landing().length(),1e-6,form.combo().key());
+            assertEquals(Math.clamp(2.53-.19*step.advance(),1.72,2.77),
+                path.landing().distanceTo(target),1e-6,form.combo().key());
+        }
+    }
+
+    @Test void archersCanBaitARunByHoldingStillThenAdvancing(){
+        var p=new MasterPressure();
+        var from=new Vec3(10,0,0);
+        var base=p.pursuit(SchoolReading.TIDE,VISITOR,from,.12,0,0);
+        for(int t=1;t<=8;t++){
+            p.observe(t,false,true);
+            p.retreat(t,true,.16);
+        }
+        assertEquals(base,p.pursuit(SchoolReading.TIDE,VISITOR,from,.12,0,0));
+        p.observe(9,false,true);p.retreat(9,true,.16);
+        var committed=p.pursuit(SchoolReading.TIDE,VISITOR,from,.12,0,0);
+        assertTrue(committed.second().x>base.second().x+2);
+        assertTrue(committed.close(2.8));
+        assertFalse(committed.close(5.9));
+        p.observe(10,false,true);p.retreat(10,true,-.14);
+        assertEquals(base,p.pursuit(SchoolReading.TIDE,VISITOR,from,.12,0,0));
+        assertTrue(committed.second().x>10);
+        for(int t=11;t<=20;t++){
+            p.observe(t,false,true);
+            p.retreat(t,true,.16);
+        }
+        see(p,21,93,false);
+        assertEquals(base,p.pursuit(SchoolReading.TIDE,VISITOR,from,.12,0,0));
     }
 
     @Test void rangePursuitNeedsAnObservedHabitActualVolleyAndReachableTarget(){

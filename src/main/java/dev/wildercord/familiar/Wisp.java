@@ -1,6 +1,9 @@
 package dev.wildercord.familiar;
 
 import dev.wildercord.cast.LeyWalker;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import dev.wildercord.folk.Temperament;
 import dev.wildercord.spell.RuneColors;
 import dev.wildercord.world.LeyLines;
 import net.minecraft.core.BlockPos;
@@ -56,7 +59,7 @@ import java.util.UUID;
  * with the world (it lives on the player, in {@link Bonds}, and is called out again as needed);
  * only one left waiting at a Wellstone is.</p>
  */
-public class Wisp extends PathfinderMob implements OwnableEntity {
+public class Wisp extends PathfinderMob implements OwnableEntity, Life.Journal {
 	public static final byte WILD = 0;
 	public static final byte FOLLOW = 1;
 	public static final byte STAY = 2;
@@ -75,6 +78,28 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 
 	/** Its bond's id, once it's a familiar. */
 	String bondId = "";
+	private @Nullable UUID original;
+	private LifeHistory experiences = LifeHistory.EMPTY;
+	private WispVisits.@Nullable Flight flight;
+
+	@Override public UUID individual() { return original == null ? getUUID() : original; }
+	@Override public LifeHistory story() { return experiences; }
+	@Override public boolean writable() {
+		return !isRemoved() && isAlive() && (wild() || Familiars.current(ownerPlayer(),this));
+	}
+	@Override public void story(LifeHistory next) {
+		if (!writable()) return;
+		restore(next);
+		if (!wild()) WispVisits.write(ownerPlayer(),this,next,-1);
+	}
+	void restore(LifeHistory next) {
+		experiences = next;
+		flight = null;
+	}
+	private void identify(@Nullable UUID owner) {
+		original = owner == null || bondId.isEmpty() ? null : WispVisits.identity(owner,bondId);
+		flight = null;
+	}
 	/** Where a familiar told to stay hovers. */
 	Vec3 home;
 	/** Server only: taming so far, the last cast offered (so one cast counts once), and a fright. */
@@ -194,7 +219,12 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 	}
 
 	void setOwner(@Nullable UUID owner) {
+		if (ownerId()!=null && !ownerId().equals(owner)) {
+			Familiars.forget(this);
+			restore(LifeHistory.EMPTY);
+		}
 		entityData.set(DATA_OWNER, Optional.ofNullable(owner).map(EntityReference::<LivingEntity>of));
+		identify(owner);
 	}
 
 	public @Nullable UUID ownerId() {
@@ -261,9 +291,13 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 		WispRules.Step step = WispRules.offer(taming, player.getStringUUID(), offered, element(), level().getGameTime());
 		taming = step.taming();
 		switch (step.outcome()) {
-			case PROGRESS -> Familiars.tamingProgress(this, player, taming.hits());
+			case PROGRESS -> {
+				Life.remember(this,player,LifeHistory.Event.FED,cast==null?"first_taste":"drank_magic");
+				Familiars.tamingProgress(this, player, taming.hits());
+			}
 			case BONDED -> Familiars.bond(player, this);
 			case SPOOKED -> {
+				Life.remember(this,player,LifeHistory.Event.FRIGHT,"wrong_element");
 				frightened = 60;
 				Familiars.spooked(this, player, offered);
 			}
@@ -359,13 +393,16 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 		};
 	}
 
-	/** Where a familiar floats: just above and behind its owner's right shoulder, bobbing a little. */
+	/** Its preferred shoulder and rhythm follow the bond across lantern calls. */
 	Vec3 shoulder(LivingEntity owner) {
 		double yaw = Math.toRadians(owner.yBodyRot);
 		Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
 		Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
-		double bob = Math.sin(tickCount * 0.1) * 0.12;
-		return owner.position().add(right.scale(0.75)).add(back.scale(0.3)).add(0, owner.getBbHeight() + 0.1 + bob, 0);
+		if (flight == null) flight = WispVisits.flight(individual(),story(),owner.getUUID());
+		Vec3 offset = flight.offset(level().getGameTime(),owner.getHealth()<owner.getMaxHealth()*.48,
+				owner.isShiftKeyDown() || owner.isSleeping());
+		return owner.position().add(right.scale(offset.x)).add(back.scale(offset.z))
+				.add(0,owner.getBbHeight()+offset.y,0);
 	}
 
 	// ------------------------------------------------------------------ the goals
@@ -507,7 +544,10 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 			repath = 10;
 			Vec3 away = position().subtract(from.position()).multiply(1, 0, 1);
 			away = away.lengthSqr() < 1.0E-4 ? new Vec3(random.nextDouble() - 0.5, 0, random.nextDouble() - 0.5) : away;
-			Vec3 to = position().add(away.normalize().scale(6));
+			double caution=Life.trait(Wisp.this,Temperament.Trait.CAUTION);
+			double alarm=Life.toward(Wisp.this,from.getUUID()).fear();
+			Vec3 to = position().add(away.normalize().scale(4.95+.017*caution+Math.min(1.5,alarm*.065)));
+			if (!level().hasChunkAt(BlockPos.containing(to))) return;
 			double ground = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(to.x), Mth.floor(to.z));
 			getNavigation().moveTo(to.x, Math.max(ground + 1.5, Math.min(ground + 4, to.y + 0.5)), to.z, frightened > 0 ? 2.2 : 1.6);
 		}
@@ -526,7 +566,7 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 
 		@Override
 		public boolean canUse() {
-			return wild() && getNavigation().isDone() && random.nextInt(30) == 0;
+			return wild() && getNavigation().isDone() && random.nextInt(44-Life.trait(Wisp.this,Temperament.Trait.CURIOSITY)/4) == 0;
 		}
 
 		@Override
@@ -542,6 +582,7 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 			for (int i = 0; i < 8; i++) {
 				double x = getX() + (random.nextDouble() - 0.5) * 24;
 				double z = getZ() + (random.nextDouble() - 0.5) * 24;
+				if (!level().hasChunkAt(BlockPos.containing(x,getY(),z))) continue;
 				double score = (level().dimension() == Level.OVERWORLD ? LeyLines.strength(seed, x, z) : 0) + random.nextDouble() * 0.2;
 				if (score > bestScore) {
 					bestScore = score;
@@ -677,6 +718,7 @@ public class Wisp extends PathfinderMob implements OwnableEntity {
 		setFamiliarLevel(input.getIntOr("level", 1));
 		EntityReference<LivingEntity> owner = EntityReference.read(input, "owner");
 		entityData.set(DATA_OWNER, Optional.ofNullable(owner));
+		identify(ownerId());
 		if (!Double.isNaN(input.getDoubleOr("home_y", Double.NaN))) {
 			home = new Vec3(input.getDoubleOr("home_x", getX()), input.getDoubleOr("home_y", getY()), input.getDoubleOr("home_z", getZ()));
 		}

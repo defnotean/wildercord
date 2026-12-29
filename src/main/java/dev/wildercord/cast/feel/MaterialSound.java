@@ -3,6 +3,7 @@ package dev.wildercord.cast.feel;
 import dev.wildercord.cast.Cast;
 import dev.wildercord.cast.Fx;
 import dev.wildercord.cast.Scheduler;
+import dev.wildercord.spell.RuneDef;
 import dev.wildercord.spell.SpellPlan;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +30,11 @@ public final class MaterialSound {
         /** Two projectiles in a fan can be either side of a chunk boundary.
          * De-duplicate by measured distance, while preserving distant fights. */
         boolean admit(long tick, Vec3 at, String id, Lane lane) {
-            if (tick < last) positions.clear();
+            if (tick < last) {
+                positions.clear();
+                parts.clear();
+                cleared = tick;
+            }
             last = tick;
             var points = positions.computeIfAbsent(id, key -> new java.util.ArrayDeque<>());
             points.removeIf(m -> m.end <= tick);
@@ -63,7 +68,10 @@ public final class MaterialSound {
         private final int[] used = new int[Lane.values().length];
         boolean take(long tick, String id, Lane lane) {
             long group = Math.floorDiv(tick, 5);
-            if (tick < time) until.clear();
+            if (tick < time) {
+                until.clear();
+                time = -1;
+            }
             if (time < 0 || Math.floorDiv(time,5) != group) {
                 java.util.Arrays.fill(used,0);
                 until.values().removeIf(due -> due <= tick);
@@ -107,11 +115,48 @@ public final class MaterialSound {
             Feels.sound(level, at, key, Math.min(.74F, volume), Math.clamp(sound.pitch()*pitch, .63F, 1.52F));
     }
 
+    /** A secret, carried cast or master lesson with its own release clock.
+     * The caller supplies a real action, never the entire recipe. The same
+     * spatial limits apply to that action as to a normal spell segment. */
+    public static boolean action(ServerLevel level, Vec3 at, RuneDef rune, RuneSound.Stage phase,
+                                 float gain, float pitch) {
+        var part = RuneSound.of(rune.id());
+        if (part == null) return false;
+        // Some disconnect hooks retire a pending action off the game thread.
+        // A retired focus must never dispatch a late packet or mutate the mix.
+        if (!level.getServer().isSameThread()) return true;
+        play(level, at, part, phase, lane(phase), gain, pitch);
+        return true;
+    }
+
+    static Lane lane(RuneSound.Stage phase) {
+        return switch (phase) {
+            case READY -> Lane.DETAIL;
+            case RELEASE -> Lane.RELEASE;
+            case PASS, FADE -> Lane.FLIGHT;
+            case CONTACT -> Lane.IMPACT;
+            case BROKEN -> Lane.BODY;
+        };
+    }
+
     /** A held charge, or the immediate collapse of that particular charge. */
     public static boolean hold(ServerLevel level, Vec3 at, List<String> ids, boolean broken) {
         RuneSound voice = RuneSound.held(ids);
         if (voice == null) return false;
         play(level, at, voice, broken ? BROKEN : READY, broken ? Lane.IMPACT : Lane.DETAIL, broken ? .46F : .435F, 1);
+        return true;
+    }
+
+    /** Prefer a body slot for a visible threat. If both are taken, compete
+     * with detail instead. Neither preparation nor interruption may spend
+     * the one actual release or impact slot, even in a crowded fight. */
+    public static boolean intent(ServerLevel level, Vec3 hand, List<String> ids, boolean broken) {
+        RuneSound lead = RuneSound.held(ids);
+        if (lead == null) return false;
+        String name = lead.at(broken ? BROKEN : READY);
+        if (allowed(level, hand, name, Lane.BODY) || allowed(level, hand, name, Lane.DETAIL))
+            Feels.sound(level, hand, name, broken ? .49F : .73F, lead.pitch());
+        // A declined sound is not a request to stack a stock alert.
         return true;
     }
 

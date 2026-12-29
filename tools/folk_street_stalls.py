@@ -6,7 +6,8 @@ from carving import ring as R,bevel,bands,strip
 from folk_window_cut import A,F,G,D,L,U,B,S,panel,PALM as Y
 from folk_window_seams import skirt,belt,goldleaf,pouch,border,wheat
 from folk_window_caps import brass,leaf,star,cap
-from folk_street_guild import quill,shawl,badge
+from folk_street_guild import quill,shawl,badge,steady,pinch
+from rig_art import SIDES
 from folk_portraits import BAKER,TAILOR,SCHOLAR,BANKER
 
 
@@ -17,6 +18,23 @@ def basket(p,f,bread):
     r=5.667 if bread else 5.412
     name='loaves' if bread else 'apples'
     b=p.body.joint(name,0,y,z)
+    # A willow hoop rests against the heel of each hand. Four small
+    # fingers curl over the front edge as the load tips and rises.
+    palm=5.761 if bread else 5.561
+    for s,side in SIDES:
+        edge=s*palm
+        hand=b.joint('basket_'+side,edge,y,z)
+        strip(hand,'skin',(edge,y,z),(s*(r-.041),y-.233,z-2.391),
+              1.252*f.palm,2.137*f.palm,end=(1.459*f.palm,2.279*f.palm))
+        for n in range(4):
+            q=1.788-.218*abs(n-1.338)
+            h=y-.932+n*.489
+            strip(hand,'skin',(s*r,h,z-2.014),(s*(r-.473),h+.117,z-3.151),
+                  .546,.886,end=(.487,.749))
+            strip(hand,'skin',(s*(r-.443),h+.117,z-3.127),(s*(r-q),h+.173,z-3.941),
+                  .51,.816,end=(.416,.619))
+        strip(hand,'skin',(edge+s*.114,y+.513,z-1.623),(s*(r-.573),y+1.282,z-2.957),
+              .689,.843,end=(.634,.61))
     for n in range(4):
         w=r-.883+.333*n
         d=2.871+.217*n
@@ -25,22 +43,26 @@ def basket(p,f,bread):
               R(y-1.737+n*1.044,w*2+.718,2*d+.51,.487*d,0,z))
         for k in range(8):
             u=(k-3.5+.18*(n%2))*w*.232
-            e=z-d-.261+.071*u*u
-            b.box('saddle' if (n+k)%2 else 'lock',u,y-2.257+n*1.044,e,
-                  w*.238,.873,.717,ry=-u*6)
+            e=z-d-.196+.106*max(0,abs(u)-2.481)**2
+            b.box('saddle' if (n+k)%3 else 'lock',u,y-2.257+n*1.044,e,
+                  w*.234,.861,.471,ry=-u*2.67)
     bevel(b,'saddle',0,y+1.468,z,2*r+.942,.734,7.729,.214)
-    bevel(b,'straw',0,y+1.922,z,2*r+1.176,.461,7.821,.204)
+    bevel(b,'lock',0,y+1.922,z,2*r+1.176,.461,7.821,.204)
+    for n in range(-4,5):
+        x=1.257*n
+        bevel(b,'canary' if n%3==0 else 'saddle',x,y+1.857,z-3.856+.163*max(0,abs(x)-3.55),
+              .686,.566,.488,.203,rz=8,ry=-x*2.84)
     for s in S:
         bevel(b,'marigold',s*r*.713,y+1.497,z-3.646,.782,1.748,1.019,.133,rz=-s*14)
     p.motion.append((name,(.97,1.186,1.039),.14 if bread else .21))
     if bread:
         # Three scored loaves and a round boule nestled in front.
         for k in range(3):
-            x=1.691-2.737*k
-            h=y+(8.537,8.137,6.228)[k]
+            x=1.187-2.741*k
+            h=y+(8.487,8.571,6.372)[k]
             u=z+1.664-.653*k
             pivot=(x,y+1.147,u)
-            lean=(12,25,31)[k]
+            lean=(11,20,27)[k]
             bands(b,'crust',
                   R(y+.634,2.324,2.692,.566,x,u),
                   R(h-2.761,2.776,2.964,.718,x,u),
@@ -48,13 +70,13 @@ def basket(p,f,bread):
                   R(h+.217,1.417,1.637,.368,x,u),
                   rz=lean,pivot=pivot)
             for n in range(3):
-                yy=h-4.571+n*1.727
+                yy=h-4.893+n*1.767
                 if yy<y+1.537:continue
                 a=lean*pi/180
                 cx=x-(yy-y-1.147)*sin(a)
                 cy=pivot[1]+(yy-pivot[1])*cos(a)
                 bevel(b,'crumb',cx+.13,cy,u-1.287,
-                      1.839,.572,.481,.177,rz=lean+18)
+                      2.148,.694,.528,.177,rz=lean+18)
         u=z-1.541
         bands(b,'crust',R(y+1.29,5.597,3.927,.837,2.116,u),
               R(y+2.731,6.472,4.452,1.138,2.116,u),
@@ -69,22 +91,48 @@ def basket(p,f,bread):
             strip(b,'crumb',(dx+.741,peak-.784,u-1.853+.21*k*k),
                   (dx+1.029,peak-1.397,u-2.23+.335*k*k),.459,.347,end=(.147,.167))
     else:
-        for n in range(9):
-            x=(n%3-1)*3.371+.291*(n//3)
-            h=y+2.19+.831*(n//3)+.384*sin(5*n)
-            u=z-2.669+2.391*(n//3)
-            apple=('ruby','indianred','berryred','pepper','ruby','shamrock')[n%6]
-            bands(b,apple,R(h-1.031,1.683,1.81,.318,x,u),
-                  R(h,2.696,2.639,.563,x,u),R(h+.839,2.353,2.31,.397,x,u),
-                  R(h+1.148,1.544,1.497,.243,x,u))
-            b.box(D,x+.083,h+1.338,u,.227,.769,.216,rz=17+n)
-            if n%2:leaf(b,x,h+1.47,u,.714,1.487,49+9*n)
-        panel(b,U,(-2.811,y-2.198,z-4.438,4.422),(-2.508,y+2.13,z-3.814,4.5),d=.534,fall=.167)
-        for k in range(3):
-            strip(b,'berryred',(-4.721+1.631*k,y-2.466,z-4.733),
-                  (-4.342+1.681*k,y+2.111,z-4.089),.321,.214)
-            b.box('berryred',-2.834,y-1.658+1.581*k,z-4.714+.231*k,4.181,.287,.312,
-                  rz=8,rx=-4)
+        # Three irregular rows. A taller rosy apple and two branches
+        # stand above the rest. The fruit moves with the same willow rim.
+        for i,(x,v,w,hue,size) in enumerate((
+                (-3.274,2.538,-2.17,'berryred',.946),(-.579,2.714,-2.227,'indianred',1.023),
+                (2.134,2.374,-2.421,'ruby',.957),(4.111,2.019,-1.143,'shamrock',.789),
+                (3.463,3.796,.573,'indianred',.864),(.971,3.343,.511,'berryred',1.044),
+                (-1.748,3.922,.096,'ruby',.977),(-4.033,3.391,.328,'pepper',.817),
+                (-.763,4.804,1.941,'sorrel',.932),(2.311,4.327,2.247,'saffronred',.786))):
+            h=y+v
+            u=z+w
+            def ring(t,a):return R(h+t*size,2.688*a*size,2.691*a*size,.498*a*size,x,u)
+            bands(b,hue,ring(-1.076,.602),ring(-.067,1),ring(.707,.884),ring(1.043,.599))
+            for s in S:
+                bevel(b,hue,x+.451*size*s,h+.936*size,u,1.042*size,.533*size,1.097*size,
+                      .192,rz=11*s)
+            b.box(D,x+.083,h+1.279*size,u,.226,.762,.231,rz=17+i)
+            if i%2:
+                leaf(b,x,h+1.273*size,u,.774,1.473,49+7*i)
+            if i in (1,2,6,7):
+                bevel(b,'cream',x-.448*size,h+.623*size,u-1.171*size,.339,.376,.167,.137,rz=-13)
+        strip(b,'seaweed',(-2.991,y+2.217,z-.211),(-5.121,y+5.118,z-.413),.251,.227)
+        for n in range(3):
+            leaf(b,-5.027+.413*n,y+4.961-.636*n,z-.716,1.071,2.111,71+n*17,'briar','seaweed')
+        # Alternating blush and dark threads turn with the gingham,
+        # including the short return folded over the lip of the basket.
+        def checks(u,v):
+            a=(u+1)%6<2
+            b=(v+2)%6<2
+            if a and b:return ('berryred',2)
+            if a or b:return ('berryred',4) if u%2 else ('dustwhite',1)
+            return ('pique',4 if (u+v)%4 else 3)
+        gingham=p.rig.texture('checked_napkin',15,16,checks)
+        panel(b,U,(-3.243,y-1.966,z-4.458,3.927),(-2.379,y+2.366,z-3.809,4.271),
+              d=.613,fall=.291,lean=.119,face=gingham)
+        bevel(b,'pique',-2.437,y+2.04,z-3.192,4.352,.586,1.51,.171,rz=6,north=gingham)
+        for n in range(3):
+            u=-4.073+n*1.417
+            strip(b,'berryred',(u,y+2.247,z-2.461),(u-.181,y+2.382,z-3.917),.469,.419)
+        for n in range(5):
+            u=-4.959+.751*n
+            h=y-2.57+.218*n
+            strip(b,'pique',(u,h+.269,z-4.463),(u-.194,h-.359,z-4.637),.384,.513)
 
 
 def baker(p,f):
@@ -115,7 +163,8 @@ def baker(p,f):
     a=p.head.joint('cap_knot',5.197,29.812,2.891)
     bevel(a,F,5.386,29.447,2.794,1.741,1.873,1.856,.218,rz=34)
     for s in S:
-        strip(a,F,(5.517,29.334,2.743),(7.477+s*.979,26.573+s*1.092,2.976),1.687,1.392)
+        strip(a,F,(5.517,29.334,2.743),(7.941+s*.981,25.837+s*1.104,3.516),
+              1.461,1.411,end=(2.146,1.049))
     p.motion.append(('cap_knot',(5.46,3.619,5.731),.26))
     for s in S:
         strip(p.body,F,(s*3.886,24.916,-2.417),(s*3.773,17.013,-3.617),1.441,1.231)
@@ -123,19 +172,39 @@ def baker(p,f):
         bevel(p.body,G,s*3.798,21.271,-3.867,.729,.739,.556,.144,rz=11*s)
     bevel(p.body,F,0,19.978,-3.478,7.178,3.477,1.416,.186)
     hem=3.631 if f.girl else 7.911
-    skirt(p,f,'saddle',hem,18.191 if f.girl else 14.347,10.644,folds=11)
+    skirt(p,f,'saddle',hem,19.776 if f.girl else 14.347,10.644,folds=11)
     a=p.skirt
     panel(a,F,(-1.819,hem-.164,-5.527,7.065),(-.946,15.929,-3.434,5.341),d=.923)
     panel(a,A,(0,hem+2.011,-6.069,11.737),(0,16.718,-3.744,8.46),d=1.089,fall=-.082)
     panel(a,A,(0,hem+2.497,-6.718,6.371),(0,hem+7.774,-5.663,4.341),d=.279,face=wheat(p))
     a.box('wash',0,hem+2.341,-6.681,11.584,.268,.339,rz=-4)
-    pouch(p.pack,6.613,10.021,-2.339,4.203,4.729,3.929,flap=False,roll=16,strap='wash')
+    # A second towel folds over the apron. Let the border and wheat
+    # motif remain visible on the longer working layer.
+    if f.girl:
+        panel(a,U,(4.977,10.229,-6.196,4.643),(3.661,16.953,-4.059,3.019),d=1.179,fall=-.149)
+        panel(a,'wash',(4.823,10.794,-6.751,4.491),(4.749,11.128,-6.688,4.434),d=.564,
+              fall=-.141,lean=-.132)
+        panel(a,F,(-2.012,hem-.096,-5.731,6.891),(-1.872,hem+2.274,-5.357,6.166),
+              d=.796,fall=-.043)
+        for n in range(4):
+            bevel(a,'marigold',-4.227+n*1.387,hem+.771,-6.141,.821,.512,.247,.178,rz=16)
+    pouch(p.pack,7.121,10.021,-2.589,4.203,4.729,3.929,flap=False,roll=16,strap='wash')
+    panel(p.pack,'wash',(7.411,8.634,-4.461,4.028),(6.612,12.717,-4.973,3.644),d=.696,fall=-.29)
+    panel(p.pack,'pique',(6.887,11.967,-5.321,4.481),(6.587,12.877,-5.301,4.117),
+          d=.391,fall=-.302,lean=-.296)
+    tie=p.pack.joint('apron_tie',4.089,16.382,3.556)
+    for s in S:
+        strip(tie,U,(4.077,16.536,3.69),(7.137,17.124+s*1.109,5.841),
+              1.37,1.412,end=(2.417,2.829))
+        strip(tie,U,(5.643,16.038,4.311),(8.143+s*.811,9.634+s*.669,5.178),
+              1.274,1.218,end=(2.132,1.791))
+    p.motion.append(('apron_tie',(4.13,4.211,2.741),.16))
     for s in (-1,0,1):
-        x=6.238+s*.683
-        strip(p.pack,'canary',(x,11.416,-2.397),(x+s*.886,15.347,-2.638),.253,.289)
+        x=6.917+s*.701
+        strip(p.pack,'canary',(x,11.416,-3.759),(x+s*1.197,15.784,-3.619),.253,.289)
         for k in range(3):
-            bevel(p.pack,'marigold',x+s*.711,14.07+k*.708,-2.558,
-                  .717,1.072,.791,.227,rz=24*s+18*(-1)**k)
+            bevel(p.pack,'marigold',x+s*(.457+.276*k),13.927+k*.797,-3.573,
+                  .736,1.254,.791,.227,rz=-26*s+21*(-1)**k)
     basket(p,f,True)
 
 
@@ -163,26 +232,35 @@ def tailor(p,f):
               d=.54,fall=-.311*s,face=None if s==1 else line)
         panel(q,A,(s*5.693,low+.647,-4.088,3.787),(s*2.313,17.446,-2.819,2.327),
               d=.286,fall=-.317*s,face=None if s==1 else line)
-        panel(p.cape,A,(s*5.732,8.889,3.534,4.727),(s*2.013,23.781,1.633,3.341),
-              d=2.573,fall=.382*s)
+        panel(p.cape,A,(s*4.268,6.846,3.268,4.113),(s*2.013,23.781,1.633,3.341),
+              d=2.217,fall=.382*s)
         a=p.trim
-        x=s*2.641
+        x=s*2.723
         top=(s*2.317,24.661,-1.296)
-        strip(a,G,(s*2.273,21.983,-2.933),top,.827,.386)
-        strip(a,G,(x,12.591,-3.291),(s*2.263,22.089,-2.967),.891,.364)
-        for n in range(14):
-            a.box('marigold',x-s*n*.025,12.906+n*.626,-3.501+n*.021,
-                  .719 if n%2==0 else .443,.127,.213)
+        bottom=12.247 if s==1 else 15.191
+        strip(a,'marigold',(s*2.537,21.983,-3.264),top,1.022,.556)
+        strip(a,'marigold',(x,bottom,-3.794),(s*2.543,22.089,-3.301),1.012,.462)
+        for n in range(16 if s==1 else 11):
+            a.box(B,x-s*(n*.014+.056),bottom+.26+n*.621,-4.067+n*.033,
+                  .677 if n%2==0 else .382,.107,.167)
     b=p.pack
-    bevel(b,'indigo',-6.477,7.127,.711,5.223,8.38,5.06,.263,rz=-12)
-    for y in (3.196,11.107):bevel(b,G,-6.523-.186*(y-7),y,.698,5.449,.617,5.291,.253,rz=-12)
-    for k in range(3):
-        x=-6.327-.891*k
-        z=1.116-1.292*(k%2)
-        h=15.483+.961*(k%2)
-        bevel(b,(A,'indigo','plum')[k],x,h-1.741,z,1.743,9.557,1.761,.219,rz=-6-5*k)
-        bevel(b,'flax',x-.314-.291*k,h+2.941,z,1.797,.581,1.821,.218,rz=-6-5*k)
-        bevel(b,D,x-.374-.302*k,h+3.216,z,.816,.184,.866,.197,rz=-6-5*k)
+    # Narrow cylindrical quiver. The three bolts fan outward above
+    # the rim and have separate pale cloth edges and hollow cores.
+    bucket=-7.816
+    bands(b,'indigo',R(2.148,4.369,4.241,.861,bucket,-1.352),
+          R(3.412,4.751,4.431,.882,bucket,-1.331),
+          R(9.827,5.689,5.194,1.105,bucket+.481,-1.193))
+    for h,x0,w in ((2.344,bucket,4.673),(9.927,bucket+.48,5.927)):
+        bevel(b,G,x0,h,-1.356,w,.673,w*.931,.219)
+    brass(b,bucket+.157,6.111,-3.944,1.062,.317)
+    star(b,bucket+.163,6.127,-4.063,1.464,13)
+    for k,(key,angle,span) in enumerate(((A,3,9.438),('indigo',12,10.64),('plum',25,6.437))):
+        x=bucket+1.731-1.438*k
+        z=-1.76+.678*(k%2)
+        pivot=(x,8.626,z)
+        for ink,h,width,size in ((key,span*.5,1.786,span),
+                 ('flax',span+.137,1.802,.571),(D,span+.456,.849,.143)):
+            bevel(b,ink,x,8.626+h,z,width,size,width,.205,pivot=pivot,rz=angle)
     x=f.shoulder
     # Pin cushion attached to the working wrist above the thumb.
     b=p.fore[1]
@@ -194,21 +272,29 @@ def tailor(p,f):
         strip(b,'silver',(x+dx,y,-2.413),(x+dx+.271,y+.253*n-.31,-3.607),.157,.144)
         bevel(b,('ruby',G,'cream','heather')[n],x+dx+.271,y+.253*n-.31,-3.741,.386,.428,.419,.241)
     b=p.grip[-1]
-    bevel(b,'links',-x,Y+2.419,-1.113,.893,.937,.713,.221)
+    # Pivot, two finger loops and the opposing scissor edges. Each
+    # blade slides along its own plane while the outer faces pass.
+    bevel(b,'links',-x,Y+2.419,-1.113,1.146,1.228,1.297,.221)
+    bevel(b,'skin',-x-.194,Y+.141,-.744,1.631,2.337,1.884,.222,rz=13)
+    bevel(b,U,-x,Y-.821,-.711,2.521,1.127,2.241,.244,rz=11)
     for s in S:
         blade=b.joint('snip'+str(1+s),-x,Y+2.437,-1.099)
-        blade.hoop(G,-x+s*.594,Y+.141,-1.127,.584,.311,.447,8)
-        strip(blade,D,(-x+s*.551,Y+.764,-1.116),(-x,Y+2.472,-1.127),.447,.479)
-        strip(blade,'shears',(-x,Y+2.328,-1.052),(-x-s*1.164,Y+5.61,-1.071),1.181,.688)
-        strip(blade,'shears',(-x-s*1.166,Y+5.481,-1.096),(-x-s*1.382,Y+8.742,-1.311),
-              1.134,.689,end=(.133,.183))
-        strip(blade,'pique',(-x-s*.689,Y+5.463,-1.429),(-x-s*1.381,Y+8.643,-1.386),
-              .247,.146,end=(.063,.071))
-    b.box(G,-x,Y+2.435,-1.536,.541,.527,.342,rz=16)
+        z=-1.179-s*.287
+        blade.hoop(G,-x+s*.817,Y+.236,z,.741,.339,.549,9)
+        bevel(blade,'skin',-x+s*.761,Y+.233,z-.368,.997,.957,.668,.237,rz=s*22)
+        strip(blade,D,(-x+s*.723,Y+.819,z),(-x,Y+2.472,z),.532,.488)
+        strip(blade,'shears',(-x,Y+2.328,z),(-x-s*1.419,Y+5.914,z),
+              1.161,.511,end=(1.487,.511))
+        strip(blade,'shears',(-x-s*1.423,Y+5.824,z),(-x-s*1.785,Y+9.473,z),
+              1.487,.511,end=(.114,.156))
+        strip(blade,'pique',(-x-s*.746,Y+5.811,z-.264),(-x-s*1.779,Y+9.441,z-.089),
+              .297,.073,end=(.054,.046))
+    bevel(b,G,-x,Y+2.437,-1.802,.791,.781,.346,.219,rz=18)
+    b.box('marigold',-x,Y+2.437,-2.023,.412,.453,.167,rz=18)
 
 
 def scholar(p,f):
-    low=1.996 if f.girl else 3.086
+    low=2.069 if f.girl else 3.086
     belt(p,f,D,L)
     skirt(p,f,U,low,14.134,8.854,folds=10)
     a=p.skirt
@@ -216,29 +302,68 @@ def scholar(p,f):
         panel(a,A,(s*5.883,low+1.124,-1.916,5.354),(s*1.813,16.441,-1.143,2.617),
               d=5.966,fall=-s*.29)
         x=s*3.698
-        panel(a,G,(x,low+.891,-4.833,3.917),(s*1.833,16.129,-2.693,2.186),d=.637,fall=s*.318)
-        panel(a,A,(x,low+1.447,-5.281,3.491),(s*1.777,16.121,-2.948,1.871),d=.431,fall=s*.306)
-        star(a,x,low+3.111,-5.467,.783,27)
+        if s==1:
+            panel(a,F,(x,low+2.843,-4.833,4.717),(1.833,16.129,-2.693,2.486),
+                  d=.681,fall=-.077)
+            panel(a,A,(x,low+3.176,-5.303,3.961),(1.777,16.121,-2.948,1.971),
+                  d=.393,fall=-.066)
+        else:
+            # The sash has one pointed tail with an eight-spoke sun.
+            # Keep the opposite panel plain under the turning armillary.
+            panel(a,G,(x,low+.753,-5.281,.511),(-3.693,low+2.337,-5.09,4.483),d=.644)
+            panel(a,G,(-3.693,low+2.334,-5.097,4.493),(-1.821,16.129,-2.833,2.757),d=.641)
+            panel(a,A,(x,low+1.341,-5.636,.431),(-3.66,low+2.671,-5.385,3.651),d=.412)
+            panel(a,A,(-3.66,low+2.669,-5.389,3.673),(-1.795,16.193,-3.167,2.063),d=.421)
+            star(a,x+.326,low+4.047,-5.47,1.036,-9)
+            brass(a,x+.326,low+4.047,-5.576,.619,.247)
     b=p.cape
-    panel(b,F,(0,4.481,5.341,20.24),(0,24.316,1.781,7.046),d=2.971)
+    panel(b,F,(0,6.147,5.021,17.997),(0,24.316,1.781,7.046),d=2.829)
     for s in S:
-        panel(b,A,(s*8.861,6.17,1.813,7.15),(s*3.376,24.087,.437,3.797),d=6.11,fall=-s*.239)
-        panel(b,G,(s*9.413,7.387,-1.382,.501),(s*3.441,23.868,-1.572,.389),d=.481)
-        strip(b,G,(s*5.174,6.909,-1.453),(s*11.917,5.132,-1.401),.388,.491)
+        panel(b,A,(s*7.416,7.237,2.327,5.673),(s*3.287,24.087,.511,3.649),d=4.693,fall=-s*.249)
+        panel(b,G,(s*9.911,6.692,-.137,.423),(s*4.032,23.868,-1.572,.361),d=.441)
+        strip(b,G,(s*4.747,7.914,-.214),(s*10.187,6.557,-.173),.384,.493)
+    for s,side in SIDES:
+        # The cloth falls from the elbow with a visible ivory lining.
+        # It can move independently of the books or the writing hand.
+        x=s*f.shoulder
+        outer=p.arms[s].joint('drape_'+side,x,18.617,.071)
+        low_cuff=12.461 if s>0 else 13.283
+        bands(outer,U,R(low_cuff,4.243,4.197,1.021,x,.373),
+              R(low_cuff+1.304,4.787,4.382,.917,x+s*.133,.317),
+              R(19.035,3.371,3.467,.867,x,.013))
+        panel(outer,A,(x+s*1.372,low_cuff-.616,.703,3.536),
+              (x+s*.819,19.341,.053,2.041),d=4.396,fall=-.35*s)
+        strip(outer,G,(x+s*.263,low_cuff-.143,-1.531),(x+s*3.051,low_cuff-.889,-1.506),.396,.481)
+        strip(outer,G,(x+s*.189,low_cuff-.113,-1.543),(x+s*.193,18.823,-2.117),.387,.453)
+        strip(p.fore[s],U,(x,14.746,-.024),(x,18.247,0),2.337,2.739,
+              end=(3.144,3.311))
     shawl(p,f,A,G)
     p.body.box(U,0,23.883,-2.389,4.917,1.529,1.582,rz=9)
+    # Leather under the turned-out stole, below the standing collar.
+    panel(p.body,A,(0,15.719,-2.445,6.783),(0,21.346,-2.657,7.815),d=1.069)
+    panel(p.trim,L,(0,15.307,-2.96,7.923),(0,17.463,-3.177,7.623),d=.829,fall=.043)
+    for s in S:
+        bevel(p.trim,G,s*.929,16.432,-3.642,.341,1.929,.436,.141)
+        bevel(p.trim,G,0,16.432+s*.819,-3.662,2.017,.338,.422,.145)
+        strip(p.body,U,(s*.317,22.712,-3.193),(s*2.472,24.537,-2.036),.613,.647)
     brass(p.body,-.319,21.299,-4.678,.676,.324)
     a=p.head
     cap(a,A,31.316,9.328,8.586,2.482,-12,.411)
     bevel(a,F,.441,33.299,.686,13.773,.768,11.571,.073,rz=-17,ry=-8,rx=9)
     bevel(a,A,.432,33.621,.707,13.76,.756,11.636,.069,rz=-17,ry=-8,rx=9)
-    star(a,.818,32.313,-4.212,.659,-23)
-    a=a.joint('tassel',6.388,31.925,-2.721)
-    bevel(a,G,6.387,29.157,-2.751,.209,5.632,.294,.224)
-    bevel(a,'marigold',6.412,26.517,-2.744,.889,1.088,.932,.193,rz=9)
+    panel(a,A,(1.766,31.612,-4.361,3.976),(1.729,33.891,-4.864,3.784),
+          d=1.471,fall=-.311,lean=-.311)
+    star(a,1.848,32.773,-5.274,.817,-17)
+    brass(a,1.848,32.773,-5.332,.467,.199)
+    # Fasten the tassel to the far edge of the cap. Its arc must stay
+    # behind the top volume when she inclines her head to read it.
+    strip(a,G,(6.717,31.148,1.796),(7.576,30.941,1.864),.418,.417)
+    a=a.joint('tassel',7.477,30.952,1.845)
+    bevel(a,G,7.478,28.648,1.844,.251,4.668,.307,.213)
+    bevel(a,'marigold',7.471,26.152,1.853,1.169,1.089,1.181,.218,rz=9)
     for n in range(5):
-        bevel(a,G if n%2 else 'marigold',6.381+(n-2)*.233,24.526,-2.768+.17*(n%2),
-              .388,3.21,1.389,.197,rz=(n-2)*7)
+        bevel(a,G if n%2 else 'marigold',7.473+(n-2)*.249,24.306,1.779+.154*(n%2),
+              .451,3.333,1.328,.202,rz=(n-2)*7)
     p.motion.append(('tassel',(5.212,4.133,8.847),.14))
     b=p.skirt.joint('armillary',3.683,14.443,-3.991)
     b.hoop(G,3.683,13.661,-4.068,.627,.214,.362,8)
@@ -263,7 +388,13 @@ def scholar(p,f):
             bevel(b,G,u+s*2.192,h,-2.924-s*.172*(k-1),.347,1.786,.441,.143,ry=v)
         bevel(b,ink,u,h,-2.874,7.611,1.731,.54,.147,ry=v)
         b.box(G,u,h,-3.221,.682,.741,.236,rz=45)
+        if k==2:
+            b.hoop(G,u,h,-3.217,.478,.129,.239,8)
+            for side in S:
+                bevel(b,'marigold',u+side*3.221,h,-3.072,.326,1.879,.273,.146,ry=v)
+    steady(b,x,Y+.196,-3.332,f.palm,True)
     quill(p.grip[-1],-x,Y,-1.153,'cream')
+    pinch(p,f,-1.153)
 
 
 def banker(p,f):
@@ -272,15 +403,17 @@ def banker(p,f):
     line=goldleaf(p)
     gold=border(p)
     a=p.cape
-    panel(a,A,(0,3.829,5.333,18.721),(0,23.147,2.396,8.751),d=3.321)
+    panel(a,A,(0,5.816,5.107,16.541),(0,23.217,2.513,8.751),d=3.027)
     for s in S:
-        x=s*7.881
-        panel(a,A,(x,5.314,1.517,7.413),(s*3.711,23.991,1.031,3.571),d=6.591,fall=-s*.297)
-        panel(a,A,(x,5.614,-1.911,7.191),(s*5.911,11.61,-1.297,5.256),d=.507,face=line,fall=-s*.29)
+        x=s*6.941
+        panel(a,A,(x,6.287,1.717,5.716),(s*3.711,23.991,1.031,3.571),d=5.131,fall=-s*.273)
+        panel(a,A,(x,6.331,-1.193,5.417),(s*5.911,11.61,-1.027,4.446),d=.539,face=line,fall=-s*.278)
         panel(p.skirt,A,(s*4.191,5.617,-4.968,5.483),(s*2.169,15.913,-2.533,3.571),
               d=1.127,fall=s*.146,face=line)
         strip(p.skirt,G,(s*1.326,5.162,-5.526),(s*.36,15.93,-3.161),.386,.283)
-        strip(p.body,G,(s*.242,16.151,-2.754),(s*3.279,23.959,-2.347),.317,.339)
+        panel(p.body,A,(s*1.689,16.237,-2.837,3.241),(s*3.109,23.788,-2.147,3.043),
+              d=1.141,face=line)
+        strip(p.body,G,(s*.209,16.427,-3.409),(s*3.169,23.894,-2.901),.367,.571)
         b=p.arms[s]
         bevel(b,A,s*f.shoulder,21.517,.088,4.693,4.679,4.981,.238,rz=s*7,north=line)
         bevel(b,A,s*f.shoulder,20.179,.021,4.883,1.836,5.163,.215,rz=s*7,north=gold)
@@ -288,11 +421,29 @@ def banker(p,f):
         strip(p.pack,D,(s*3.013,15.83,-2.532),(s*5.143,13.842,-3.157),.727,.781)
         brass(p.pack,s*4.977,13.348,-5.623,.551)
     for n in range(6):
-        bevel(p.body,U,(n-2.5)*.836,23.731,-2.396,.936,2.567,1.349,.219,rz=19-9*n)
+        bevel(p.body,U,(n-2.5)*.71,23.828,-2.585,.807,2.233,1.421,.219,rz=19-9*n)
+    panel(p.body,F,(0,17.431,-2.994,1.441),(0,23.37,-2.692,4.491),d=.637,face=line)
+    panel(p.skirt,'wash',(0,8.373,-5.311,3.373),(0,15.729,-3.441,1.694),d=.497,face=line)
+    for n in range(3):
+        brass(p.trim,.038,17.671+n*1.089,-3.442,.414,.173)
+    for s in S:
+        strip(p.trim,G,(s*1.072,14.707,-3.921),(s*1.024,16.753,-3.651),.364,.561)
+        bevel(p.trim,G,0,15.791+s*.882,-3.839,2.284,.341,.593,.161)
     a=p.head
     cap(a,'verdigris',31.061,10.27,9.559,3.063,-7,.617)
     bevel(a,G,.414,31.373,.117,10.93,.863,10.397,.227,rz=-7)
-    bevel(a,A,.386,33.136,.044,12.417,2.479,10.668,.212,rz=-11)
+    # The left corner turns up over her monocle. A shaped brim
+    # reveals hair under the lower right side of the crown.
+    path=[(-5.164,33.337,-2.111),(-4.214,33.828,-4.353),(-2.537,33.271,-4.951),
+          (.134,32.519,-5.183),(2.861,31.831,-5.047),(4.88,31.457,-3.617),
+          (5.773,31.586,-1.677),(5.557,32.19,1.956),(4.281,32.677,3.784),
+          (.411,33.317,4.661),(-3.931,33.593,3.847),(-5.293,33.616,1.491)]
+    for n,point in enumerate(path):
+        strip(a,A,point,path[(n+1)%len(path)],1.769,1.973,lap=.419)
+    bands(a,A,R(32.457,10.316,8.463,1.921,.371,.319,-.216),
+          R(33.516,9.451,7.184,1.849,-.213,.616,-.124),
+          R(34.293,6.444,6.241,1.533,-.033,.874,-.113))
+    strip(a,G,(-4.786,33.584,-3.741),(-3.281,33.681,-4.637),.207,.151)
     brass(a,2.892,31.498,-5.321,1.023,.374)
     feather=a.joint('goose',2.916,32.228,-4.412)
     path=[(2.739,32.417,-4.303),(4.336,34.227,-4.218),(6.496,35.038,-3.896),
@@ -309,11 +460,20 @@ def banker(p,f):
     for s in S:bevel(a,D,x,Y+1.482,-.814+s*.921,5.687,6.336,.439,.165,rz=17)
     a.box(G,x,Y+1.481,-2.026,3.571,3.647,.284,rz=17)
     a.box(D,x,Y+1.497,-2.193,3.182,3.191,.157,rz=17,north=badge(p))
+    # Palm comes up around the bottom corner of the ledger and the
+    # other thumb holds the coin against the crook of a bent finger.
+    steady(a,x,Y-1.294,-2.283,f.palm,False)
+    bevel(a,'skin',x-.062,Y-.172,-2.409,1.427,.617,.594,.241,rz=-13)
+    pinch(p,f,-1.182)
+    bevel(p.grip[-1],'skin',-x+.391,Y+1.193,-1.861,.797,.811,.667,.247,rz=32)
     a=p.grip[-1].joint('shilling',-x,Y+2.247,-1.183)
     a.hoop(G,-x,Y+2.242,-1.139,1.601,.369,.661,11)
     bevel(a,'marigold',-x,Y+2.239,-1.113,2.939,2.838,.491,.228,rz=11)
     for n in range(3):a.box(G,-x+(n-1)*.55,Y+2.163,-1.543,.239,1.541,.281)
     a.box(G,-x,Y+2.707,-1.531,1.594,.283,.287)
+    for s in S:
+        bevel(a,G,-x+s*.491,Y+2.884,-.851,.814,.264,.237,.151,rz=-s*27)
+        a.box(G,-x+s*.671,Y+2.127,-.827,.207,1.487,.221)
 
 
 def stalls(p,f):

@@ -95,6 +95,8 @@ def equipped(i,school):
     belongings(p,i)
     tailor(i).finish(p,i)
     equip(p)
+    from sect_footing import divisions
+    divisions(p,i)
     return p
 
 

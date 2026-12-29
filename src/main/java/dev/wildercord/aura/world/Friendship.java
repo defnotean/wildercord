@@ -29,7 +29,7 @@ public record Friendship(List<Memory> entries){
         entries=List.copyOf(entries.subList(Math.max(0,entries.size()-LIMIT),entries.size()));
     }
     public record Memory(String home,int affinity,int milestones,long lastDay,int today,
-                         int practices,int defences,int gifts,int walks,int request,int outings){
+                         int practices,int defences,int gifts,int walks,int request,int outings,String practiceNote){
         public static final Codec<Memory> CODEC=RecordCodecBuilder.create(i->i.group(
             Codec.STRING.fieldOf("who").forGetter(Memory::home),
             Codec.intRange(0,100).fieldOf("bond").forGetter(Memory::affinity),
@@ -41,11 +41,22 @@ public record Friendship(List<Memory> entries){
             Codec.INT.fieldOf("gifts").forGetter(Memory::gifts),
             Codec.INT.fieldOf("walks").forGetter(Memory::walks),
             Codec.intRange(0,2).fieldOf("request").forGetter(Memory::request),
-            Codec.INT.optionalFieldOf("outings",0).forGetter(Memory::outings)
+            Codec.INT.optionalFieldOf("outings",0).forGetter(Memory::outings),
+            Codec.string(0,96).optionalFieldOf("practice_note","").forGetter(Memory::practiceNote)
         ).apply(i,Memory::new));
         public Memory(String home,int affinity,int milestones,long lastDay,int today,
                       int practices,int defences,int gifts,int walks,int request){
             this(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,request,0);
+        }
+        public Memory(String home,int affinity,int milestones,long lastDay,int today,
+                      int practices,int defences,int gifts,int walks,int request,int outings){
+            this(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,request,outings,"");
+        }
+        /** A second bout can change tomorrow's lesson without consuming
+         * a second day, growing the bond or changing the visit counters. */
+        Memory note(String subject,long day){
+            if(!shared(Part.PRACTICE) || day<lastDay || practiceNote.equals(subject) || subject.length()>96)return this;
+            return new Memory(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,request,outings,subject);
         }
         public Memory(String key){this(key,0,0,Long.MIN_VALUE,0,0,0,0,0,0);}
         public Tie bond(){
@@ -66,11 +77,11 @@ public record Friendship(List<Memory> entries){
             if(!available(kind,day))return this;
             boolean fresh=day>lastDay;
             return new Memory(home,Math.min(100,affinity+kind.points),milestones,day,fresh?0:today,
-                practices,defences,gifts,walks,request,(fresh?0:outings)|(1<<kind.ordinal()));
+                practices,defences,gifts,walks,request,(fresh?0:outings)|(1<<kind.ordinal()),practiceNote);
         }
         public Memory accept(int path){
             if(request!=0 || shared(Part.HELP) || path<1 || path>2)return this;
-            return new Memory(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,path,outings);
+            return new Memory(home,affinity,milestones,lastDay,today,practices,defences,gifts,walks,path,outings,practiceNote);
         }
         public Memory share(Part kind,int points,long day,int score){
             if(!available(kind,day))return this;
@@ -78,7 +89,7 @@ public record Friendship(List<Memory> entries){
             boolean lesson=kind==Part.PRACTICE;
             return new Memory(home,Math.clamp(affinity+points,0,100),milestones|mark,Math.max(lastDay,day),
                 (day>lastDay?0:today)|mark,practices+(lesson?1:0),defences+(lesson?Math.clamp(score,0,3):0),
-                gifts+(kind==Part.MEAL || kind==Part.KITCHEN?1:0),walks+(kind==Part.WALK?1:0),request,day>lastDay?0:outings);
+                gifts+(kind==Part.MEAL || kind==Part.KITCHEN?1:0),walks+(kind==Part.WALK?1:0),request,day>lastDay?0:outings,practiceNote);
         }
     }
 

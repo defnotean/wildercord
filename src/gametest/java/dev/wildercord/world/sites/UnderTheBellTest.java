@@ -9,13 +9,10 @@ import dev.wildercord.player.Spellbooks;
 import dev.wildercord.player.WildercordAttachments;
 import dev.wildercord.spell.Runes;
 import dev.wildercord.world.dungeons.BuildingGallery;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
-import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -26,7 +23,7 @@ import net.minecraft.world.level.GameType;
 /** Resolve the whole acoustic table, then listen to the actual packet and playback
  * paths on a survival client. Looking up a buffer is not counted as playing it. */
 public final class UnderTheBellTest extends BuildingGallery {
-    private final List<String> heard = new CopyOnWriteArrayList<>();
+    private SoundCheck channels;
     private StreetSoundRoll film;
     private Mob target;
     private int frame;
@@ -60,10 +57,12 @@ public final class UnderTheBellTest extends BuildingGallery {
     private void waitAndRecord(int ticks) {
         for (int i=0;i<ticks;i++) {
             String name=String.format(Locale.ROOT,"casting_%04d",frame++);
-            if (film.enabled()) {
-                client.runOnClient(mc -> film.render(mc,name,example));
-                film.throttle();
-            } else if (i==Math.min(5,ticks-1))
+            client.runOnClient(mc -> {
+                channels.poll(mc);
+                film.render(mc,name,example);
+            });
+            if (film.enabled()) film.throttle();
+            else if (i==Math.min(5,ticks-1))
                 client.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
             client.waitTicks(1);
         }
@@ -72,7 +71,7 @@ public final class UnderTheBellTest extends BuildingGallery {
     private void cast(String pattern, String expected, boolean cancel) {
         var ids=java.util.Arrays.stream(pattern.split(" ")).map(k->"wildercord:"+k).toList();
         example=pattern.replace(' ','_')+(cancel?"_interrupt":"");
-        heard.clear();
+        channels.clear();
         server(()->{
             ServerPlayer p=player();
             if (target!=null) target.discard();
@@ -105,17 +104,17 @@ public final class UnderTheBellTest extends BuildingGallery {
             check(!p.hasAttached(WildercordAttachments.CHARGE),"still held");
         });
         waitAndRecord(cancel?28:pattern.contains("delay")?83:58);
-        var list=new ArrayList<>(heard);
-        System.out.println("MATERIAL heard "+example+" "+list);
-        if (film.enabled()) {
-            for (var s:expected.split(" ")) check(list.contains("matter_"+s),example+" missing "+s+" "+list);
-            if (cancel) check(!list.contains("matter_flare"),"fire escaped cancellation");
-            for (String stray:List.of("tap_release","release","note_shape","note_mod","note_effect",
-                    "charge_loop","incant_whisper","tell_tick","circle_open"))
-                check(!list.contains(stray),"duplicate "+stray+" in "+example);
-            if (pattern.contains("split"))
-                check(java.util.Collections.frequency(list,"matter_ash")<=1,"stacked ashes");
-        }
+        var list=channels.active().stream().map(SoundCheck.Cue::key).toList();
+        var requested=channels.requested();
+        System.out.println("MATERIAL channels "+example+" "+list);
+        for (var s:expected.split(" ")) check(list.contains("matter_"+s),
+            example+" missing "+s+" "+list+" requested "+requested);
+        if (cancel) check(!requested.contains("matter_flare"),"fire escaped cancellation");
+        for (String stray:List.of("tap_release","release","note_shape","note_mod","note_effect",
+                "charge_loop","incant_whisper","tell_tick","circle_open"))
+            check(!requested.contains(stray),"duplicate "+stray+" in "+example);
+        if (pattern.contains("split"))
+            check(java.util.Collections.frequency(requested,"matter_ash")<=1,"stacked ashes");
     }
 
     @Override protected void record() {
@@ -130,14 +129,8 @@ public final class UnderTheBellTest extends BuildingGallery {
             Spellbooks.setCord(p,new ItemStack(WildercordItems.ECHO_CORD));
         });
         client.waitTicks(15);
-        SoundEventListener listener=(sound,event,distance)->{
-            var id=sound.getIdentifier();
-            if (!id.getNamespace().equals("wildercord")) return;
-            heard.add(id.getPath());
-            System.out.println("MATERIAL play "+frame+" "+id+" "+sound.getVolume()+" "+sound.getPitch());
-        };
-        client.runOnClient(mc->mc.getSoundManager().addListener(listener));
-        try (var camera=new StreetSoundRoll(client)) {
+        try (var watch=new SoundCheck(client); var camera=new StreetSoundRoll(client)) {
+            channels=watch;
             film=camera;
             cast("bolt fire","light wick",true);
             cast("bolt fire","light flare spit",false);
@@ -152,9 +145,9 @@ public final class UnderTheBellTest extends BuildingGallery {
             cast("bolt bleed","heart breath sip",false);
             cast("self accelerate","notch spring",false);
             cast("bolt split fire frost","spit flare",false);
-            cast("bolt plasma","static short fork",false);
+            cast("bolt plasma","charge arc short",false);
             cast("bolt shock delay bolt frost","short notch crunch",false);
             server(()->check(target.getHealth()<target.getMaxHealth(),"no injury from live bolt"));
-        } finally { client.runOnClient(mc->mc.getSoundManager().removeListener(listener)); }
+        }
     }
 }

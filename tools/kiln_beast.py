@@ -2,7 +2,9 @@
 while the weight of each forearm transfers to four articulated knuckles."""
 from carving import ring as R, cut, bevel, strip, bands
 from encounter_sculpture import cross, keel, taper
-from rig_art import Rig, SIDES, ZERO, offset
+from rig_art import Rig, SIDES, ZERO, offset, add
+from giant_steps import at as sample_frame,solve,surface
+from beast_steps import apply,angles,scale,difference,arc_turn,product,transpose,dot
 
 
 def cinder_warden():
@@ -11,11 +13,11 @@ def cinder_warden():
         'basalt':'1a131f 312334 49313d 66424a 95625b',
         'char':'19121b 271d27 483038 734139 985143',
         'iron':'191221 352c3a 433848 675864 8e7982',
-        'bronze':'411b1e 722f1c a95428 eb8938 ffcd79',
+        'bronze':'39151a 662d1b a14b28 d27331 ffd990',
         'copper':'431724 86302c b9482e e16634 ff9e49',
         'vent':'851707 e74009 ff840c',
-        'melt':'ee3405 ff8208 ffd038',
-        'fire':'e94809 ff9b0b ffed70',
+        'melt':'e73404 ff7107 ffaa15',
+        'fire':'df4107 ff940b ffe462',
         'eye':'9e1514 d7240f ff3d14',
         'glare':'ff5c12 ff7a08 ffd444',
     },{'vent':'glow','melt':'glow','fire':'glow','eye':'eyes','glare':'eyes'})
@@ -36,6 +38,27 @@ def cinder_warden():
         if (x<3 and y in (4,10)) or (x>10 and y==7):
             return 'coal',1
     r.texture('rift',16,14,plates)
+    def brick(x,y):
+        if y in (0,8,15) or (x+(y//8)*5)%11==0:return 'char',0
+        if y in (1,9):return 'iron',3 if (x//3+y)%3 else 4
+        if (x+7*y)%41<3:return 'char',3
+        return 'basalt',2 if (x//4+y//5)%5 else 1
+    r.texture('slab',24,16,brick)
+
+    def glow(x,y):
+        if x in (0,18) or y in (0,11):return 'vent',1
+        if (x//3+y//3)%4==0:return 'vent',3
+        if 3<=y<=9 and 4<=x<=14:return 'melt',2+int(7<=x<=10)
+        return 'melt',1
+    r.texture('glass',19,12,glow)
+
+    def blaze(x,y):
+        if y<3 or y>18:return 'vent',1
+        if x in (0,4):return 'vent',3
+        if y<8:return 'melt',2
+        return 'fire',2+(x==2)+int(11<=y<17)
+    r.texture('flame',5,21,blaze)
+
     pelvis=r.root.joint('haunches',0,15,8)
     bands(pelvis,('coal','iron','coal'),R(8.67,14,11,3,0,8),R(13.17,21,16,4.2,0,9),
           R(16.44,22,15,4,0,9),R(21.16,15,12,2.69,0,7))
@@ -51,33 +74,36 @@ def cinder_warden():
     bands(trunk,('bronze','coal','copper','melt','bronze'),R(10.91,14,13.62,3.6,0,-6.28),
           R(11.84,16.39,17.73,4.43,0,-6.98),R(12.78,19.32,18.75,4.49,0,-7.26),
           R(13.31,20.16,19.07,4.69,0,-7.28),R(19.83,23.8,20.04,5.42,0,-7.09),
-          R(21.39,25.59,21.25,5.8,0,-6.75))
-    cut(trunk,'fire',R(13.89,3.16,.51,.11,0,-16.82),R(18.58,4.21,.92,.17,0,-17.14))
+          R(21.39,25.59,21.25,5.8,0,-6.75),north='glass',east='glass',west='glass')
+    bevel(trunk,'coal',0,11.88,-7.46,17.81,1.11,18.42,.27)
+    bevel(trunk,'char',0,20.14,-7.08,24.61,1.61,21.26,.27)
+    cut(trunk,'melt',R(13.79,3.16,.51,.11,0,-16.82),R(18.58,4.21,.92,.17,0,-17.14),north='glass')
     for s,n in SIDES:
         for j in range(3):
             x=(2.49,5.28,8.66)[j]
             z=(-16.75,-16.75,-13.96)[j]
-            strip(trunk,'bronze',(x*s,13.07,z),((x+1.09)*s,20.21,z-.47),.96,1.3,end=(1.24,1.52))
+            strip(trunk,'bronze',(x*s,13.07,z),((x+1.09)*s,20.21,z-.47),1.21,1.43,end=(1.54,1.72))
     for s,n in SIDES:
         # Reinforced stacks with open mouths and a slotted refractory lining.
         chimney=trunk.joint('stack_'+n,s*6,35,3.5)
-        cx=5.19*s
+        cx=5.48*s
         bands(chimney,('char','iron','coal','char','basalt'),
               R(33.29,10.64,10.64,2.57,cx,3.5),R(38.04,10.41,10.41,2.26,cx,3.5),
               R(39.29,10.03,10.03,2.21,cx,3.5),R(40.24,6.24,6.24,1.61,cx,3.5),
-              R(46.58,6.23,6.23,1.53,cx,3.5),R(48.32,6.63,6.63,1.57,cx,3.5),south='kiln')
-        for y in (40.11,44.91,46.53):
+              R(48.22,6.23,6.23,1.53,cx,3.5),R(49.91,6.63,6.63,1.57,cx,3.5),south='kiln',east='slab',west='slab')
+        for y in (40.11,46.42,48.53):
             bevel(chimney,'coal',cx,y,3.5,6.82,.43,6.85,.27)
-        bevel(chimney,'vent',cx,42.11,.37,2.14,4.84,.56)
-        bevel(chimney,'melt',cx,41.82,.09,1.47,3.91,.37)
-        bevel(chimney,'melt',cx,48.26,3.5,5.68,.57,5.68,.23)
+        bevel(chimney,'vent',cx,43.11,.37,2.14,5.84,.56)
+        bevel(chimney,'melt',cx,43.02,.09,1.47,5.61,.37,north='flame')
+        bevel(chimney,'melt',cx,49.92,3.5,5.68,.57,5.68,.23)
         for k in (-1,1):
-            bevel(chimney,'iron',cx,49.32,3.5+k*3.03,6.78,1.86,1.35)
-            bevel(chimney,'iron',cx+k*3.05,49.32,3.5,1.48,1.87,5.69)
-        taper(trunk,'bronze',(s*7.9,39.04,4.97,1.1),(s*13.1,38.53,4.97,1.12),
-              (s*14.25,37.43,4.97,1.13),(s*14.25,31.17,4.97,1.12))
+            bevel(chimney,'iron',cx,50.98,3.5+k*3.03,6.78,1.86,1.35)
+            bevel(chimney,'iron',cx+k*3.05,50.98,3.5,1.48,1.87,5.69)
+        taper(trunk,'bronze',(s*7.9,42.45,2.13,1.1),(s*13.1,42.25,2.13,1.12),
+              (s*14.25,41.15,2.13,1.13),(s*14.25,31.17,2.13,1.12))
         for j in (0,1):
-            bevel(trunk,'char',s*(10.13+j*2.49),38.93-j*.37,4.97,.62,1.42,1.4)
+            bevel(trunk,'char',s*(10.13+j*2.49),42.32-j*.23,2.13,.62,1.42,1.4)
+        bevel(trunk,'bronze',14.24*s,37.77,2.13,1.58,1.22,1.58)
         for j in range(3):
             trunk.box('bronze',s*(10.7+j*.43),30-5*j,-8.3,3.83,5.65,5.3,rz=s*(13-j*9))
             trunk.box('iron',s*(10.7+j*.43),30-5*j,-11.37,1.43,1.56,1.26)
@@ -93,17 +119,21 @@ def cinder_warden():
         bevel(head,'basalt',s*6.72,28.79,-13.42,3.24,9.97,8.14,.25,rz=-s*8)
         bevel(head,'bronze',s*7.81,29,-13,1.94,7.14,5.63)
         bevel(head,'iron',s*8.74,29,-13,1.22,3.21,3.11,.26,rx=45)
-        bevel(head,'eye',s*3.23,30.79,-18.32,2.07,1.44,1.27,.22,rz=14*s)
-        bevel(head,'glare',s*3.24,30.73,-19.09,.87,.81,.51,.27,rz=14*s)
+        bevel(head,'eye',s*3.23,30.79,-18.32,2.14,1.15,1.27,.14,rz=21*s)
+        bevel(head,'glare',s*3.11,30.72,-19.09,.82,.64,.51,.21,rz=21*s)
         strip(head,'basalt',(s*.14,31.82,-19.34),(s*5.49,33.3,-18.09),1.78,2.87,end=(2.21,2.53))
         strip(head,'iron',(s*.32,32.46,-20.53),(s*5.37,33.89,-19.17),.49,.81,end=(.31,.59))
+        bevel(head,'basalt',s*2.87,33.83,-18.73,5.37,2.49,5.41,.11,rz=s*9,north='slab')
+        bevel(head,'iron',s*2.54,35.76,-16.29,4.62,2.38,6.23,.14,north='slab')
         bevel(head,'coal',s*1.28,28.91,-22.09,1.16,1.12,.65,.26,rz=s*9)
     jaw=head.joint('grille',0,25,-12)
     keel(jaw,'char',(-12,0,24.37,13.47,7.69,.23),(-17.41,0,24.36,13.54,8.69,.18),
          (-21.72,0,24.28,12.71,7.18,.21))
     bevel(jaw,'vent',0,24,-21.54,11.41,5.69,1.48)
     bevel(jaw,'melt',0,23.96,-22.27,11.02,4.28,.9)
-    bevel(jaw,'fire',0,23.34,-22.77,10.51,2.82,.59)
+    bevel(jaw,'fire',0,23.95,-22.77,10.51,4.29,.59)
+    for i in range(6):
+        bevel(jaw,'melt',(i-2.5)*1.77,24,-23.12,1.25,4.77,.49,.13,north='flame')
     for i in range(-3,4):
         bevel(jaw,'char',i*1.77,24,-23.08,.66,5.04,1.72,.21,rx=-5)
         bevel(jaw,'bronze',i*1.77,25.66,-24.06,.61,1.54,.58,.22)
@@ -139,9 +169,16 @@ def cinder_warden():
         for j in (0,1,2):
             bevel(shoulder,'basalt',s*(18.28+j*2.71),32.72-j*2.8,-3.7-j*.93,
                   6.82,5.32,13.26,.23,rx=9,rz=s*(27-j*4))
-        taper(shoulder,'melt',(s*15.35,34.18,-10.23,.47),(s*17.06,32.3,-11.18,.8),
-              (s*16.87,31.14,-12.17,.87),(s*19.23,29.92,-12.64,.93),
-              (s*21.61,26.61,-12.97,.79),(s*21.47,24.57,-12.24,.63))
+        # Split slag blocks with a hot seam crossing three courses.
+        for j in range(3):
+            x,y,z=15.87+j*2.48,34.67-j*3.49,-8.32-j*1.37
+            bevel(shoulder,'basalt',s*(x+2.11),y,z,6.32,5.01,5.72,
+                  .13,rx=13+j*2,rz=s*(29-j*3),north='slab')
+            bevel(shoulder,'char',s*(x-2.46),y-.62,z-.27,4.11,3.63,4.57,
+                  .16,rx=11+j*2,rz=s*(24-j*3),north='slab')
+        taper(shoulder,'melt',(s*14.86,36.69,-11.57,.68),(s*17.06,32.3,-12.61,.91),
+              (s*16.87,31.14,-12.76,1.17),(s*19.23,29.92,-13.76,1.23),
+              (s*21.61,26.61,-14.31,1.16),(s*21.47,24.57,-12.24,.93))
         elbow=shoulder.joint('elbow_'+n,s*21.66,20.19,-6.76)
         strip(elbow,'char',(s*21.48,23.36,-5.93),(s*24.96,7.64,-15.58),
               9.66,10.79,end=(12.64,13.64))
@@ -160,6 +197,14 @@ def cinder_warden():
         taper(elbow,'melt',(s*23.38,21.21,-14.64,.61),(s*22.7,18.91,-18.45,.94),
               (s*22.23,15.78,-20.26,.91),(s*24.98,14.86,-20.86,.98),
               (s*25.32,13.41,-21.64,1.28),(s*29.69,14.04,-20.21,.66))
+        for j in range(3):
+            x=s*(21.83+4.14*j)
+            bevel(elbow,'basalt',x,10.65+.59*j,-21+abs(j-1),
+                  4.17,3.41,3.88,.14,rx=12,rz=4*s,north='slab')
+            bevel(elbow,'basalt',x,15.61+.47*j,-18.86+abs(j-1),
+                  4.34,4.66,5.21,.14,rx=29,rz=5*s,north='slab')
+        strip(elbow,'melt',(s*17.66,11.94,-21.97),(s*24.79,13.45,-22.18),1.03,1.31)
+        strip(elbow,'melt',(s*24.73,13.42,-22.18),(s*31.48,13.99,-20.54),1.04,1.36)
         palm=elbow.joint('palm_'+n,s*24.86,9.6,-13.3)
         bands(palm,('coal','char','basalt'),R(1.43,13.72,11.01,2.98,s*25,-15.84),
               R(7.72,16.93,14.52,3.09,s*25,-16.98),R(10.28,17.31,14.98,3.18,s*25,-15.27),
@@ -173,8 +218,8 @@ def cinder_warden():
                   R(0,3.31,4.67,.68,x-s*.12,zd-.42),R(1.31,3.64,5.51,.65,x,zd-.47),
                   R(h*.45,3.71,5.95,.69,x,zd-.72),R(h*.49,3.73,5.64,.67,x,zd-.69),
                   R(h,3.82,6.14,.81,x+s*.04,zd+.32))
-            bevel(finger,'basalt',x,h-.97,zd-.9,3.69,3.48,5.46,.17,rx=17)
-            bevel(finger,'iron',x,1.86,zd-2.52,3.28,2.54,2.41,.21)
+            bevel(finger,'basalt',x,h-1.57,zd-1.39,3.71,4.16,5.67,.13,rx=17)
+            bevel(finger,'char',x,2.04,zd-2.52,3.36,3.18,2.52,.14)
         bevel(palm,'char',s*17.7,5.2,-15.93,4.93,8.82,6.77,.26,rz=-s*17)
         bevel(palm,'basalt',s*17.5,3.11,-18,4.39,3.5,3.65,.26,rz=-s*17)
         thigh=pelvis.joint('leg_'+n,s*6.8,16.3,9.44)
@@ -187,7 +232,9 @@ def cinder_warden():
         for j in (-1,0,1):
             bevel(foot,'basalt',s*(9.4+3.46*j),2,3,3.34,4,6.2,rx=0)
 
-    head.translate(0,2.94,2.11)
+    head.translate(0,3.04,2.51)
+    for s,n in SIDES:
+        r.joints['arm_'+n].translate(-s*1.72,0,1.26)
     # A little piston travel on the shoulder leaves the fists grounded.
     idle=r.clip('idle',3.4,True)
     idle.sway(trunk,(0,.85,0),move=True).sway(head,(3,7,2),.25)
@@ -216,15 +263,15 @@ def cinder_warden():
         ('chain_sweep',1.55,.51,41,39,39,12,-1),
         ('seam',1.44,.56,102,9,16,13,1),
         ('slag',1.63,.51,81,57,-20,23,-1),
-        ('bellows',2.43,.37,26,11,0,43,0),
         ('haul',1.49,.63,43,11,-28,24,1),
         ('vent',1.73,.59,21,32,-7,31,0),
         ('knuckle_run',1.73,.49,48,8,19,17,1)]:
         c=r.clip(action,length)
         # Brace, lift both arms or turn on the loaded one, then rebound.
-        c.attack(trunk,(3,-tilt,0),(-2,tilt*.79,0),(0,-.14*tilt,0),at)
-        c.attack(trunk,(0,2,1.8),(0,.78,-1.2),(0,1.05,-.7),at,True)
-        c.attack(head,(9,tilt*.63,0),(-roar*.65,-tilt*.52,0),(-8,0,0),at)
+        hammer=action=='hammerfall'
+        c.attack(trunk,(3,-tilt,0),(-17,0,0) if hammer else (-2,tilt*.79,0),(0,-.14*tilt,0),at)
+        c.attack(trunk,(0,2,1.8),(0,-2.89,-5.31) if hammer else (0,.78,-1.2),(0,1.05,-.7),at,True)
+        c.attack(head,(9,tilt*.63,0),(15,0,0) if hammer else (-roar*.65,-tilt*.52,0),(-8,0,0),at)
         c.attack(jaw,(-4,0,0),(-roar,0,0),(-roar*.64,0,0),at)
         for s,n in SIDES:
             hard=s==active or active==0
@@ -238,10 +285,89 @@ def cinder_warden():
             c.attack('palm_'+n,(-21 if hard else 0,0,-s*11),(-6,0,s*3),(0,0,0),at)
             c.attack('stack_'+n,(0,-.88,0),(0,3.76 if roar>25 else 1.56,0),(0,.64,0),at,True)
             for i in range(4):
-                c.attack(n+'_knuckle_'+str(i),(-17+i*3,0,0),(7,0,0),(-4,0,0),at)
+                brace=hammer or action in ('seam','knuckle_run') and hard
+                c.attack(n+'_knuckle_'+str(i),(-17+i*3,0,0),ZERO if brace else (7,0,0),(-4,0,0),at)
+            if brace:ground(c,n,s,action,at)
+    pulse(r)
     c=r.clip('spent_slump',1.6,True)
     c.sway(head,(4,0,1),.42,(-27,0,0)).sway(jaw,(4,0,0),0,(-13,0,0))
     c.sway(trunk,(0,.68,0),0,(0,-4,-.86),move=True)
     for s,n in SIDES:
-        c.sway('arm_'+n,(0,-.68,0),0,(0,4,.86),move=True)
+        ground(c,n,s,'spent_slump',0)
     return r
+
+
+def pulse(r):
+    """Hold the combustion chamber toward the actual fan for three strokes.
+
+    Breathing is driven by independent stack recoil while the outlet
+    directs the stream. The body itself turns to each pulse on the server.
+    """
+    c=r.clip('bellows',2.67)
+    c.contact=1.
+    def play(name,wind,opened,release,move=False):
+        c.keys(name,{0:ZERO,.59/2.67:wind,.82/2.67:wind,1/2.67:opened,
+                     2.24/2.67:opened,2.49/2.67:release,1:ZERO},
+               'position' if move else 'rotation')
+    play('kiln',(8,0,0),ZERO,(-4,0,0))
+    play('kiln',(0,1.44,2.67),(0,1.91,.19),(0,1.13,0),True)
+    play('brow',(14,0,0),(10,0,0),(-11,0,0))
+    play('grille',(-4,0,0),(-16.843,0,0),(-22,0,0))
+    for s,n in SIDES:
+        play('arm_'+n,(12,-s*6,s*6),(9,0,s*2),(7,0,0))
+        play('elbow_'+n,(6,0,s*4),(-4,0,0),(1,0,0))
+        play('palm_'+n,(-8,s*11,-s*6),(-6,0,0),(4,0,0))
+        phases={0:ZERO,.61:(0,-1.71,0),.83:(0,-1.71,0),2.46:(0,-.73,0),2.67:ZERO}
+        vent={0:ZERO,.7:(0,0,-s*3),2.67:ZERO}
+        for i in range(3):
+            begin=1+.4*i
+            lead=1 if i==2 or s==(-1)**i else .53
+            phases[begin]=(0,4.26*lead,-.83)
+            phases[begin+.17]=(0,1.79*lead,0)
+            phases[begin+.31]=(0,.28,0)
+            vent[begin]=(5*lead,0,-s*13*lead)
+            vent[begin+.22]=(-4*lead,0,-s*2)
+        c.move('stack_'+n,{t/2.67:v for t,v in phases.items()})
+        c.rot('stack_'+n,{t/2.67:v for t,v in vent.items()})
+
+
+def ground(c,n,s,action,hit):
+    """Set down the knuckles together. The outward elbow carries the
+    weight of the compressed piston until the return stroke."""
+    arm,elbow,palm=limb=tuple(c.rig.joints[node+n] for node in ('arm_','elbow_','palm_'))
+    if hit:
+        times={0,hit*.61,hit-.09,hit,hit+.06,hit+(1-hit)*.64,1}
+        times.update(hit-.09+i*.0075 for i in range(12))
+        times.update(hit+.06+i*.016 for i in range(1,11))
+    else:
+        times=[i/16 for i in range(17)]
+    x,z={'hammerfall':(10.64,-25.04),'spent_slump':(12.81,-20.11),
+         'knuckle_run':(14.93,-21.43),'seam':(4.31,-18.81)}[action]
+    target=s*x,palm.point[1]+.08,z
+    poses={}
+    fingers=[c.rig.joints[n+'_knuckle_'+str(i)] for i in range(4)]
+    steps={j.name:tuple(surface(j)) for j in (palm,*fingers)}
+    for t in sorted(times):
+        weight=1. if not hit else min(1,max(0,(t-hit+.09)/.09),max(0,(hit+.22-t)/.16))
+        frame=sample_frame(c,t)
+        parent=frame(arm.data['parent'])[0]
+        a,b,w=(frame(j.name)[0] for j in limb)
+        def locate(j):return add(apply(frame(j.name)[0],j.point),frame(j.name)[1])
+        base=locate(arm)
+        point=add(scale(locate(palm),1-weight),scale(target,weight))
+        guide=add(scale(difference(locate(elbow),base),1-weight),scale((16*s,-4,2),weight))
+        hand=arc_turn(angles(w),ZERO,weight)
+        # Keep trailing fingers clear while the palm rolls back up.
+        row=product(hand,transpose(w))[1]
+        minimum=100.
+        for name,vertices in steps.items():
+            rot,v=frame(name)
+            x,y,z=apply(transpose(rot),row)
+            lo=dot(row,difference(v,locate(palm)))
+            minimum=min(minimum,lo+min(i*x+j*y+k*z for i,j,k in vertices))
+        at_floor=.08+.23*(1-weight) if t not in (0,1) else .08*weight
+        point=(point[0],max(point[1],at_floor-minimum),point[2])
+        poses[t]=solve(limb,base,parent,point,guide,hand,a,b)
+    for j in limb:c.tracks.pop(j.name,None)
+    c.move(arm,{t:v[0] for t,v in poses.items()})
+    for i,j in enumerate(limb):c.rot(j,{t:v[i+1] for t,v in poses.items()})

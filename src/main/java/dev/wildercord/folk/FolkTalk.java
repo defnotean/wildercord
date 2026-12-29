@@ -1,6 +1,7 @@
 package dev.wildercord.folk;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.bedrock.BedrockConversation;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectVoice;
 import java.util.Arrays;
@@ -179,12 +180,7 @@ public final class FolkTalk {
     public static boolean greet(ServerPlayer player,LivingEntity entity){
         var narrator=speaker(entity);
         if(narrator==null || !near(player,entity) || !narrator.admits(player))return false;
-        if(!ServerPlayNetworking.canSend(player,Say.TYPE)){
-            var text=narrator.page(INTRO,book(player)).words();
-            player.sendSystemMessage(entity.getName().copy().append("  ").append(text));
-            narrator.listen(player,true,true);
-            return true;
-        }
+        BedrockConversation.dismiss(player);
         show(player,entity,narrator,INTRO,true);
         return true;
     }
@@ -198,8 +194,10 @@ public final class FolkTalk {
         player.setAttached(SESSION,new Audience(offer,entity.getId(),entity.getUUID(),
             player.level().getGameTime()+TIMEOUT,narrator.context(),menu.stream().map(Choice::next).toList()));
         narrator.listen(player,first,false);
-        ServerPlayNetworking.send(player,new Say(entity.getId(),offer,first,narrator.place(),page.words(),
-            menu.stream().map(Choice::text).toList(),narrator.meters(player)));
+        var packet=new Say(entity.getId(),offer,first,narrator.place(),page.words(),
+            menu.stream().map(Choice::text).toList(),narrator.meters(player));
+        if(ServerPlayNetworking.canSend(player,Say.TYPE))ServerPlayNetworking.send(player,packet);
+        else BedrockConversation.show(player,entity,packet,FolkTalk::answer);
     }
 
     private static void answer(ServerPlayer player,Reply reply){

@@ -33,7 +33,55 @@ import static java.lang.Math.*;
  * A second watch can take the other side. Nobody else abandons their post.
  */
 final class WatchPatrol extends Goal {
+    enum Manner {
+        STEADY(4,.51,"Keep the crossing open. I need another pair of hands."),
+        PROTECTIVE(2,.57,"Someone get the injured clear. I'll hold them here!"),
+        IMPATIENT(0,.61,"Back! Give me room! Where's my relief?");
+        final int pause;
+        final double pace;
+        final String alarm;
+        Manner(int pause,double pace,String alarm){this.pause=pause;this.pace=pace;this.alarm=alarm;}
+        static Manner of(int patience,int compassion,int temper){
+            if(compassion>=patience && compassion>=temper)return PROTECTIVE;
+            return temper>patience+7?IMPATIENT:STEADY;
+        }
+        double priority(double distanceSq,int others,boolean injured,boolean personal){
+            if(personal)return distanceSq-246;
+            return distanceSq+others*190-(injured?switch(this){
+                case PROTECTIVE->137;
+                case STEADY->63;
+                case IMPATIENT->19;
+            }:0);
+        }
+        String settled(boolean again){
+            return switch(this){
+                case PROTECTIVE->again?"You're clear. Is everyone all right this time?":"All paid. Go on, your people will be waiting.";
+                case STEADY->again?"Paid up again. Let's keep the rest of the page blank.":"I've crossed your name out. You're free to go.";
+                case IMPATIENT->again?"Paid again. Stop making me chase you.":"We're square. Let the carts through.";
+            };
+        }
+        static Manner read(Mob officer){
+            return of(Life.trait(officer,PATIENCE),Life.trait(officer,COMPASSION),Life.trait(officer,TEMPER));
+        }
+        boolean cover(boolean veteran,int beat){
+            if(veteran)return beat%2==0;
+            return beat%3==switch(this){case STEADY->0;case PROTECTIVE->1;case IMPATIENT->2;};
+        }
+    }
+    // A live route, never a saved teleport or a new permanent home.
+    record Return(Vec3 post,UUID ward,long until){
+        boolean plausible(long now,Vec3 position){
+            return now<until && post.distanceToSqr(position)<=27*27 && abs(position.y-post.y)<5;
+        }
+        boolean arrived(Vec3 position){
+            return post.distanceToSqr(position)<=1.85 && abs(position.y-post.y)<.72;
+        }
+    }
     private final OathholdCitizen self;
+    private @Nullable Return route;
+    private Manner manner=Manner.STEADY;
+    private long repath;
+    private boolean returning;
     private @Nullable Mob threat;
     private @Nullable LivingEntity protectedPerson;
     private Vec3 seen,origin,previous;
@@ -66,7 +114,7 @@ final class WatchPatrol extends Goal {
             && !self.isSleeping() && !self.isPassenger() && !self.isTrading() && !self.isNoAi()
             && !TournamentRound.duelist(self);
     }
-    boolean engaged(Mob danger){return threat==danger && self.guardCue()!=0;}
+    boolean engaged(Mob danger){return threat==danger && self.guardCue()!=0 && self.guardMove()!=STAND;}
     private static boolean citizen(LivingEntity person){return WatchRelief.protects(person);}
     private boolean hostile(Mob m){
         if(!WatchRelief.enemy(self,m))return false;
@@ -80,23 +128,29 @@ final class WatchPatrol extends Goal {
     private boolean sight(Mob m){
         return abs(m.getY()-self.getY())<3.6 && self.hasLineOfSight(m) && !m.isInvisible();
     }
-    @Override public boolean canUse(){
-        if(!available() || !(self.level() instanceof ServerLevel l))return false;
-        long now=l.getGameTime();
+    boolean onDuty(){
+        return switch(self.activity()){
+            case DUTY,WATCH,BEAT,RELIEF,INSPECT,GUARD,COVER,QUESTION->true;
+            default->false;
+        };
+    }
+    private boolean urgent(ServerLevel l,long now){
         if(now<check || now<rest)return false;
         check=now+10+(self.getId()&7);
         Mob best=null;
         double score=Double.POSITIVE_INFINITY;
         var answer=WatchRelief.calledFor(l,self);
-        if(answer!=null && hostile(answer) && self.distanceToSqr(answer)<=18*18 && sight(answer)
+        if(answer!=null && onDuty() && hostile(answer) && self.distanceToSqr(answer)<=18*18 && sight(answer)
                 && WatchRelief.allowed(l,self,answer,false))best=answer;
         if(best==null)for(var danger:l.getEntitiesOfClass(Mob.class,self.getBoundingBox().inflate(12,4,12),this::hostile)){
             double d=danger.distanceToSqr(self);
-            if(d>144 || !sight(danger))continue;
+            if(d>144 || !onDuty() && d>36 && danger.getTarget()!=self || !sight(danger))continue;
             if(!WatchRelief.allowed(l,self,danger,d<=6.25))continue;
             int responders=nearby(l,danger);
             var ward=danger.getTarget();
-            double priority=d+(ward==self?-246:ward instanceof OathholdCitizen?-41:7)+responders*190;
+            if(responders!=0 && ward!=self && self.getHealth()<self.getMaxHealth()*.36F)continue;
+            double priority=Manner.read(self).priority(d,responders,ward!=null && ward.getHealth()<=8,ward==self)
+                -(ward instanceof OathholdCitizen?41:0);
             if(priority<score){score=priority;best=danger;}
         }
         if(best==null)return false;
@@ -106,18 +160,38 @@ final class WatchPatrol extends Goal {
         threat=best;
         return true;
     }
+    private boolean canReturn(long now){
+        if(route==null)return false;
+        if(!route.plausible(now,self.position()) || !self.level().hasChunkAt(net.minecraft.core.BlockPos.containing(route.post))){
+            route=null;
+            return false;
+        }
+        return self.pursuitTargetId()==null && now>=rest;
+    }
+    @Override public boolean canUse(){
+        if(!available() || !(self.level() instanceof ServerLevel l))return false;
+        long now=l.getGameTime();
+        return urgent(l,now) || canReturn(now);
+    }
     @Override public boolean canContinueToUse(){
-        if(!available() || threat==null || self.level()!=threat.level())return false;
+        if(!available())return false;
         long now=self.level().getGameTime();
-        if(now>=until || self.position().distanceToSqr(origin)>23*23 || now-lastDanger>70)return false;
-        if(threat.isAlive() && hostile(threat))return true;
-        // Recover after a successful blow. A dead or pacified target
-        // never authorizes a new attack, even inside a recovery clip.
-        return self.guardMove().strike() && age(now)<self.guardMove().duration;
+        if(returning)return canReturn(now);
+        if(threat==null || self.level()!=threat.level())return false;
+        if(self.guardMove()==STAND)return age(now)<STAND.duration;
+        return now<until && self.position().distanceToSqr(origin)<=23*23 && now-lastDanger<=70;
     }
     @Override public boolean requiresUpdateEveryTick(){return true;}
     @Override public void start(){
         long now=self.level().getGameTime();
+        returning=threat==null;
+        if(returning){
+            failed=0;repath=0;
+            self.getNavigation().stop();
+            self.showTask(CityHours.Task.RELIEF);
+            return;
+        }
+        manner=Manner.read(self);
         origin=previous=self.position();
         seen=threat.position();
         veteran=veteran(self.getUUID(),self.service());
@@ -135,14 +209,45 @@ final class WatchPatrol extends Goal {
     }
     @Override public void stop(){
         long now=self.level().getGameTime();
-        check=now+(backing?146:now>=until || now-lastDanger>70?94:16);
         if(!self.isSleeping())self.showTask(CityHours.Task.DUTY);
         self.getNavigation().stop();self.guardCue(0);
+        if(returning){returning=false;return;}
+        check=now+(backing?146:now>=until || now-lastDanger>70?94:16);
         if(backing)rest=now+146;
+        if(route!=null && !route.plausible(now,self.position()))route=null;
+        if(route==null && threat!=null && self.isAlive() && self.distanceToSqr(origin)>2.2){
+            var other=protectedPerson==null || protectedPerson==self?threat:protectedPerson;
+            route=new Return(origin,Life.identity(other),now+334);
+        }
         threat=null;protectedPerson=null;
         backing=second=called=false;
     }
-    private int age(long now){return (int)(now-Action.start(self.guardCue()));}
+    private void returnToPost(ServerLevel l,long now){
+        if(route==null)return;
+        if(urgent(l,now)){start();return;}
+        if(route.arrived(self.position())){
+            self.getNavigation().stop();
+            Life.remember(self,route.ward,LifeHistory.Event.RETURN,"back_at_post",null,0);
+            route=null;
+            return;
+        }
+        if(now<repath)return;
+        repath=now+19+(self.getId()&3);
+        var nav=self.getNavigation();
+        if(!nav.isDone())return;
+        var path=nav.createPath(net.minecraft.core.BlockPos.containing(route.post),0);
+        if(path!=null && path.canReach() && path.getNodeCount()>1){
+            // Leave an active fight behind the relief. In particular a
+            // wounded officer must not cut back through a second detail.
+            var dangers=l.getEntitiesOfClass(Mob.class,self.getBoundingBox().inflate(12,4,12),
+                m->hostile(m) && sight(m));
+            for(var m:dangers)for(int i=path.getNextNodeIndex();i<path.getNodeCount();i++)
+                if(path.getEntityPosAtNode(self,i).distanceToSqr(m.position())<4)return;
+            if(nav.moveTo(path,manner.pace)){failed=0;return;}
+        }
+        if(++failed>=4)route=null;
+    }
+    private int age(long now){return Action.age(now,self.guardCue());}
     private void sound(String name,Vec3 p,float volume,float pitch){
         var noise=WildercordSounds.kit(name);
         if(noise!=null)self.level().playSound(null,p.x,p.y,p.z,noise,SoundSource.NEUTRAL,volume,pitch);
@@ -151,7 +256,11 @@ final class WatchPatrol extends Goal {
         if(move!=WALK && move!=YIELD)self.getNavigation().stop();
         if(move.strike() || move==POST)last=move;
         landed=false;
-        long cue=move.send(now,self.getYRot());
+        // Walk navigation turns the collision body along the path.
+        // A wounded guard keeps the point toward the danger while
+        // yielding ground and as they return to the upright stance.
+        float facing=move==STAND && self.guardMove()==YIELD?yaw:self.getYRot();
+        long cue=move.send(now,facing,veteran,self.guardCue());
         yaw=Action.bearing(cue);
         previous=self.position();
         self.guardCue(cue);
@@ -184,7 +293,7 @@ final class WatchPatrol extends Goal {
                 || !WatchRelief.visible(helper,threat))return false;
         if(helper instanceof OathholdCitizen c){
             var other=c.response();
-            return other.available() && c.guardCue()==0 && c.pursuitTargetId()==null && now>=other.rest
+            return other.available() && other.onDuty() && c.guardCue()==0 && c.pursuitTargetId()==null && now>=other.rest
                 && c.getHealth()>.4F*c.getMaxHealth() && other.sight(threat);
         }
         return KnightBeat.available(helper,l,threat,true) && WatchRelief.enemy(helper,threat);
@@ -212,7 +321,7 @@ final class WatchPatrol extends Goal {
             }else{
                 word=KnightBeat.name(helper)+(backing?", cover me! I have to get clear!":", hold the road! I'll take the inside!");
             }
-        }else word="Keep the street clear! I need another pair of hands!";
+        }else word=manner.alarm;
         sound("duelist_challenge",self.position(),.72F,veteran?.931F:1.159F);
         for(ServerPlayer p:l.getEntitiesOfClass(ServerPlayer.class,self.getBoundingBox().inflate(11,4,11))){
             if(p.hasLineOfSight(self))dev.wildercord.folk.Aside.to(p,self,self.neighbourName(),word,false);
@@ -244,13 +353,14 @@ final class WatchPatrol extends Goal {
             backing=true;failed=0;
             call(l,now);
             Life.remember(self,threat,LifeHistory.Event.FRIGHT,"held_the_line");
+            face(seen,veteran?29:19);
             begin(YIELD,now);
             self.showTask(CityHours.Task.FALL_BACK);
         }
         var away=self.position().subtract(seen).multiply(1,0,1).normalize();
         if(away.lengthSqr()<.1)away=new Vec3(0,0,-1);
         if(self.distanceToSqr(seen)>64 || age(now)>=YIELD.duration){
-            until=now;return;
+            begin(STAND,now);return;
         }
         if(age(now)%9==0 || self.getNavigation().isDone() && age(now)%5==1){
             var rear=self.position().add(away.scale(5.7));
@@ -359,10 +469,18 @@ final class WatchPatrol extends Goal {
     }
 
     @Override public void tick(){
-        if(!(self.level() instanceof ServerLevel l) || threat==null || !available())return;
+        if(!(self.level() instanceof ServerLevel l) || !available())return;
         long now=l.getGameTime();
+        if(returning){returnToPost(l,now);return;}
+        if(threat==null)return;
         Action action=self.guardMove();
         int age=age(now);
+        if(action==STAND){plant();return;}
+        // Finish the spent stroke even if the opponent fell or stood
+        // down. Return the haft to the street pose without a new hit.
+        if(!hostile(threat) && (action==WALK || action==YIELD || age>=action.duration)){
+            begin(STAND,now);return;
+        }
         if(action.strike()){
             plant();
             if(threat.isAlive() && hostile(threat)){
@@ -372,7 +490,7 @@ final class WatchPatrol extends Goal {
             }
             previous=self.position();
             if(age<action.duration || !threat.isAlive())return;
-            reaction=veteran?1:5;
+            reaction=(veteran?1:3)+(veteran?manner.pause/2:manner.pause);
         }else if(action!=WALK && action!=YIELD && age<action.duration){
             if(action==SET)face(seen,19);else plant();
             return;
@@ -380,22 +498,25 @@ final class WatchPatrol extends Goal {
         if(!hostile(threat))return;
         double d=self.position().subtract(threat.position()).horizontalDistance();
         if(!sight(threat)){
-            if(backing){until=now;return;}
+            if(backing){begin(STAND,now);return;}
             if(age>=action.duration || action!=WALK)begin(WALK,now);
             if(now%12==0 && self.distanceToSqr(seen)>1.7)nextStep(seen,.44);
             return;
         }
         lastDanger=now;seen=threat.position();
         int support=nearby(l,threat);
-        if(support==0)second=false;
+        if(support==0){
+            second=false;
+            if(called && !backing && now-reported>211 && !WatchRelief.waiting(l,threat))called=false;
+        }
         if(backing || fallback(veteran,Life.trait(self,COURAGE),self.getHealth(),self.getMaxHealth(),
                 threat.getHealth(),support)){
             retreat(l,now);return;
         }
         if(!called && !second && support==0 && (threat.getHealth()>self.getMaxHealth() || self.getHealth()<.68F*self.getMaxHealth()
-                || protectedPerson!=null && protectedPerson.getHealth()<=8)){
+                || protectedPerson!=null && protectedPerson.getHealth()<=(manner==Manner.PROTECTIVE?12:8))){
             call(l,now);
-            if(d>=3){begin(SIGNAL,now);return;}
+            if(d>=3 && called){begin(SIGNAL,now);return;}
         }
         if(d>1.931 || abs(threat.getY()-self.getY())>1.28){
             if(age>=action.duration || action!=WALK)begin(WALK,now);
@@ -420,7 +541,7 @@ final class WatchPatrol extends Goal {
         turns=0;
         boolean pressured=threat.getTarget()==self;
         boolean cover=pressured && now>=nextGuard && d>1.03 && d<1.72
-            && (veteran?sequence%2==0:sequence%3==2);
+            && manner.cover(veteran,sequence);
         begin(choose(veteran,sequence,d,last,cover,cover || crowded(l)),now);
     }
 }

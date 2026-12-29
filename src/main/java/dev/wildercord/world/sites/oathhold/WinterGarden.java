@@ -134,14 +134,17 @@ final class WinterGarden {
         }
         // Wool reserve, above dry flagstones.
         p.box(-28,0,3,-24,0,7,PALE);
-        p.across(-28,1,4,-24,LOOM);
+        // A visitor coming from the abbey needs a sightline to the
+        // gilt stone from the west as well as the white path.
+        p.across(-29,1,4,-26,LOOM);
+        p.put(-24,1,4,LOOM);
         p.put(-27,2,4,WOOL.white());
         p.put(-28,2,4,WOOL.lightBlue());
         p.put(-26,2,4,LANTERN);
         p.put(-25,0,3,BRASS);
         p.put(-25,1,3,GILDED_BLACKSTONE);
-        p.put(-25,2,4,WOOL.white());
-        bed(p,-36,4,5,4,true);
+        bed(p,-36,3,5,2,true);
+        WashCourt.draw(p);
     }
     private static void apiary(Stonework p){
         bed(p,24,4,5,4,true);

@@ -387,7 +387,7 @@ def riftcaller():
     lower=core.joint('whorl',0,15.64,.18)
     taper(lower,'basalt',(0,16,0,4.71),(-1.6,9.73,0,3.46),(1.33,7.71,.5,3.21),
           (4.13,6.83,.12,2.76),(4.21,4.55,-.21,2.33),(.31,2.83,0,1.63),
-          (1.16,1.53,0,.94),(-.27,.23,0,.19))
+          (1.16,1.94,0,.91),(-.27,1.08,0,.19))
     taper(lower,'violet',(1.51,8.93,.42,1.16),(4.17,7,-.83,1.13),
           (4.28,5.01,-1.31,.66),(-.31,2.69,.05,.16))
     taper(lower,'pit',(0,14,0,2.73),(2.88,11,1,2.37),(-1,7,-.37,1.91),
@@ -580,184 +580,255 @@ def breach_drill(r):
 
 def tribulation_herald():
     r=regalia('tribulation_herald')
-    torso=r.root.joint('torso',0,17.91,0)
+    torso=r.root.joint('torso',0,22.73,0)
     def vow(x,y):
-        if x in (0,12) or y in (0,35):return 'gold',3
-        if y>=30 and y<33:return ('gold' if x%3 else 'old'),2
-        j=abs(6-x)
+        j=abs(7-x)
+        if j==7 or y in (0,35):return 'gold',3
+        if j==6 or y in (1,34):return 'old',2
+        if 29<=y<32:return ('gold' if x%3 else 'old'),2
         if (j in (3,4) and y in range(2,8)) or (j<=4 and y in (7,8)):return 'jade',3
         if j in (1,2) and y in (4,5):return 'jade',2
-        if j<1+(y<7) and y<=29:return 'jade',2+(y//3)%2
+        if j<1+(y<7) and y<=29:return 'jade',2+(y//4)%2
         return 'porcelain',2+(x%4>1)
     def seam(x,y):
-        if x in (0,13) or y in (0,31):return 'gold',3
-        if x<3 or x>10:return 'linen',3
-        if (x in (5,6,7,8) and y in (8,9,16,17,25,26)) or (x in (7,8) and 17<y<26):
+        if x in (0,14) or y in (0,35):return 'gold',3
+        if x in (1,2,12,13) or y in (1,2,33,34):return 'porcelain',3
+        if (x in range(5,10) and y in (9,10,16,17,25,26)) or (x in (8,9) and 17<y<26):
             return 'linen',3
-        if (x in (4,5) and 2<=y<=9) or (x in (8,9) and y<4):return 'porcelain',2
-        return 'jade',2+(x//3+y//3)%2
-    r.texture('votive',13,36,vow)
-    r.texture('edged',14,32,seam)
-    # Suspended mannequin. Narrow dark hinges separate the enamel plates.
-    bands(torso,('jade','night','jade','night'),R(15.27,5.34,4.37,1.23),R(19.17,4.61,3.89,1.14),
-          R(22.39,3.27,3.17,.93),R(25.13,5.11,3.97,1.1),R(27.97,2.61,2.81,.74))
-    bands(torso,('old','linen','porcelain'),R(21.01,4.31,3.21,.93,0,-.73),
-          R(22.16,5.12,4.11,1.02,0,-.56),R(24.41,6.17,4.91,1.22,0,-.47),
-          R(25.23,4.28,3.98,.94,0,-.34))
-    bevel(torso,'old',0,18.27,-.08,6.63,1.28,5.07,.27)
-    bevel(torso,'gold',0,18.47,-.04,6.79,.57,5.22,.27)
-    gem(torso,0,23.24,-3.22,1.89,'aegis')
-    veil=torso.joint('veil',0,24.82,0)
-    bands(veil,('old','jade','old'),R(27.04,3.23,3.49,.88,0,-.17),
-          R(28.93,5.51,5.47,1.18,0,-.21),R(32.77,5.73,5.66,1.49,0,-.13),
-          R(34.84,3.68,4.12,1.01))
-    bands(veil,'porcelain',R(26.43,.73,1.38,.18,0,-3.47),R(27.57,2.77,2.21,.69,0,-3.19),
-          R(29.61,4.31,2.44,.77,0,-3.17),R(31.96,4.17,2.31,.69,0,-3.13),
-          R(32.67,2.37,1.96,.57,0,-3.03))
-    bevel(veil,'old',0,33.47,-.21,6.37,1.17,5.71,.26)
-    bevel(veil,'gold',0,34.19,-.21,6.54,.66,5.88,.26)
-    bevel(veil,'old',0,34.83,-2.84,3.09,4.51,2.22,.18)
-    bevel(veil,'jade',0,35.31,-3.61,2.43,3.17,1.08,.17)
-    bevel(veil,'gold',0,37.17,-2.84,3.31,.49,2.36)
-    gem(veil,0,35.54,-4.31,1.01,'aegis')
-    bands(torso,('linen','jade','jade'),R(1.13,.49,1.37,.17,0,.57),
-          R(2.34,2.41,4.77,.68,0,.71),R(5.68,7.36,5.26,1.31,0,.92),
-          R(17.64,5.18,4.81,1.21,0,.19))
-    apron=torso.joint('apron',0,17.69,-3.41)
-    bands(apron,('porcelain','jade','jade'),R(1.11,.61,.91,.18,0,-4.93),
-          R(2.81,3.44,1.01,.23,0,-4.81),R(5.37,4.87,1.18,.31,0,-4.47),
-          R(17.46,3.79,1.21,.32,0,-3.21))
-    bevel(apron,'gold',0,5.22,-5.16,3.41,.73,.52)
-    bevel(apron,'gold',0,13.42,-4.61,.71,7.87,.57,rx=5)
-    gem(apron,0,15.99,-4.54,1.63,'aegis','gold')
-    for j in (1,2,3):
-        bevel(apron,'old',0,16.14-j,-4.97,1.13,.61,.59)
-    bevel(apron,'old',0,9.68,-4.87,1.16,3.91,.83,rx=4)
-    bevel(apron,'gold',0,9.68,-5.16,.47,3.84,.38,rx=4)
+        if x in (5,6) and y<=10 or x in (8,9) and y<=5:return 'porcelain',2
+        return 'jade',2+(x//3+y//4)%2
+    def pennant(x,y):
+        j=abs(9-x)
+        if j==9:return 'old',2
+        if j==8:return 'gold',2
+        if j==7:return 'linen',3
+        if y<11:
+            if j<=3 and y in (9,10) or j in (3,4) and y in range(2,11):return 'gold',2
+        if y in (32,33) and j<=5 or j==5 and y>=32:return 'porcelain',3
+        if y in (39,40) and j<=5 or (j in (4,5) and 34<=y<39):return 'gold',2
+        if 36<=y<=39 and j<2 or j==2 and y in (36,37):return 'gold',3
+        return 'jade',1+int(x>7)+int(x>13 and y%4!=2)
+    r.texture('votive',15,36,vow)
+    r.texture('edged',15,36,seam)
+    r.texture('pennant',19,42,pennant)
+    # The breastplate is suspended above a short articulated waist.
+    bands(torso,('jade','night','jade','night'),R(18.33,4.47,4.24,1.23),
+          R(21.41,3.64,3.46,1.14),R(24.39,3.05,3.01,.93),
+          R(27.41,4.44,3.78,1.1),R(31.33,1.67,1.77,.54))
+    bands(torso,('old','linen','porcelain','gold'),R(24.81,4.03,3.21,.83,0,-.73),
+          R(25.11,4.89,3.81,1.02,0,-.56),R(27.41,5.38,4.51,1.12,0,-.37),
+          R(28.22,4.27,3.84,.94,0,-.34),R(28.44,4.27,3.84,.94,0,-.34))
+    bevel(torso,'old',0,22.81,-.08,4.85,1.11,4.23,.27)
+    bevel(torso,'gold',0,22.95,-.04,4.96,.62,4.35,.27)
+    bevel(torso,'old',0,22.88,-2.21,1.71,1.17,.49)
+    bevel(torso,'gold',0,22.97,-2.51,1.28,.81,.21)
+    taper(torso,'gold',(0,28.36,-2.64,2.54,.74),(0,25.51,-3.07,2.21,.57),
+          (0,24.25,-2.68,.52,.74))
+    taper(torso,'jade',(0,27.93,-3.13,1.86,.56),(0,26.59,-3.31,1.47,.57),
+          (0,25.41,-3.46,.43,.48))
+    bevel(torso,'aegis',0,27.16,-3.64,.98,.94,.36,.29)
+    veil=torso.joint('veil',0,28.97,0)
+    bands(veil,('night','jade','old'),R(29.32,2.79,3.14,.88,0,-.17),
+          R(30.71,4.16,4.34,1.18,0,-.21),R(34.42,4.97,4.71,1.39,0,-.13),
+          R(35.27,3.68,4.12,1.01))
+    # A narrow, warm white funerary mask. Ink-dark slits remain legible
+    # beneath the crown at range. Tear lines glow separately at night.
+    bands(veil,'porcelain',R(29.12,.71,1.16,.17,0,-2.91),R(30.07,2.58,1.94,.54,0,-2.79),
+          R(31.77,3.31,2.08,.51,0,-2.71),R(33.16,3.31,1.96,.49,0,-2.64),
+          R(33.57,2.17,1.49,.49,0,-2.54))
+    taper(veil,'porcelain',(0,30.05,-3.74,.04),(0,31.44,-3.74,.28),(0,33.17,-3.57,.13))
+    veil.hoop('old',0,32.71,.34,4.46,.78,1.62,6,28,152)
+    veil.hoop('gold',0,32.71,-.38,4.58,.45,.49,6,28,152)
+    bevel(veil,'old',0,34.44,-.21,5.41,.81,4.79,.26)
+    bevel(veil,'gold',0,34.93,-.21,5.69,.39,4.97,.26)
+    bevel(veil,'old',0,35.76,-2.77,2.76,4.38,1.79,.18)
+    bevel(veil,'jade',0,36.53,-3.61,2.17,2.48,.84,.17)
+    bevel(veil,'gold',0,38.04,-2.84,3.14,.49,2.13)
+    bevel(veil,'gold',0,34.44,-3.66,1.41,2.87,.93)
+    bevel(veil,'porcelain',0,34.28,-4.17,.93,1.92,.31)
+    bevel(veil,'aegis',0,34.55,-4.48,.54,.58,.31)
+    # Fluted skirts with separately articulated outer plates.
+    bands(torso,('linen','porcelain','jade','jade'),R(1.19,.49,.81,.17,0,.57),
+          R(2.16,1.87,2.77,.58,0,.71),R(4.61,2.78,3.79,.86,0,.92),
+          R(6.56,7.11,5.16,1.23,0,.67),R(22.39,4.47,4.81,1.21,0,.19))
+    apron=torso.joint('apron',0,22.37,-3.16)
+    cut(apron,'jade',R(6.81,5.41,1.16,.31,0,-4.64),
+        R(22.34,3.46,1.17,.27,0,-2.91),north='pennant')
+    bands(apron,('porcelain','green','gold','jade'),R(3.89,.69,.91,.18,0,-4.93),
+          R(4.64,1.26,1.01,.23,0,-4.81),R(5.69,2.21,1.16,.28,0,-4.7),
+          R(6.02,3.77,1.21,.28,0,-4.67),R(6.81,4.41,1.15,.28,0,-4.64))
+    bevel(apron,'old',0,20.43,-3.81,2.87,3.07,.72)
+    bevel(apron,'gold',0,20.46,-4.13,2.71,2.92,.42)
+    bevel(apron,'jade',0,20.31,-4.37,2.14,1.97,.49)
+    bevel(apron,'gold',0,21.13,-4.72,1.06,2.21,.37)
+    bevel(apron,'aegis',0,20.06,-4.81,.51,.46,.29)
+    for j in range(3):
+        bevel(apron,'gold' if j!=1 else 'old',0,18.44-j*.56,-4.77,1.13-j*.14,.52,.59)
+    bevel(apron,'old',0,14.39,-4.87,1.16,4.68,.83,rx=6)
+    bevel(apron,'gold',0,14.39,-5.16,.71,4.62,.38,rx=6)
     for s,n in SIDES:
-        # Hollow eye slits trail into the cheeks of a porcelain mask.
-        strip(veil,'jade',(s*.81,29.41,-4.48),(s*1.61,29.78,-4.29),.19,.28,end=(.29,.37))
-        strip(veil,'aegis',(s*.91,29.42,-4.46),(s*.91,28.29,-4.43),.13,.17,end=(.04,.11))
-        taper(veil,'gold',(s*2.68,27.68,-2.51,.77,2.26),
-              (s*2.58,31.34,-2.82,.84,2.61),(s*1.17,32.99,-2.9,.66,2.04))
-        taper(veil,'porcelain',(s*3.22,28.49,-2.13,1.24,2.63),
-              (s*3.03,31.84,-2.43,1.11,2.41),(s*1.49,33.14,-2.41,.72,2.37))
-        strip(veil,'gold',(0,33.26,-.71),(s*6.78,33.26,-.87),.61,.79)
+        strip(veil,'night',(s*.46,31.64,-3.81),(s*1.34,31.98,-3.67),.29,.31,end=(.39,.51))
+        strip(veil,'jade',(s*.71,31.64,-3.79),(s*.73,30.22,-3.79),.14,.17,end=(.06,.12))
+        strip(veil,'aegis',(s*.73,31.47,-3.91),(s*.73,30.49,-3.86),.11,.14,end=(.04,.11))
+        taper(veil,'gold',(s*2.08,30.79,-2.22,.68,2.27),
+              (s*2.06,33.43,-2.39,.76,2.61),(s*.58,34.26,-2.21,.69,2.21))
+        taper(veil,'porcelain',(s*2.51,31.14,-1.69,1.09,2.84),
+              (s*2.21,33.63,-1.79,1.21,2.99),(s*.53,34.58,-1.92,.64,2.72))
+        bevel(veil,'old',s*1.87,30.45,-1.28,.43,2.84,1.82)
+        strip(veil,'gold',(0,33.91,.34),(s*7.13,33.91,.34),.57,.72)
         for j in (0,1):
-            x=s*(4.32+j*1.91)
-            y=28.83-j*.46
-            bevel(veil,'old',x,32.46,-.91,.34,1.69,.43)
-            bevel(veil,'gold',x,31.61,-.91,.68,.62,.61)
-            cut(veil,'jade',R(y-1.63,.73,.83,.21,x,-.88),R(31.39,.52,.64,.16,x,-.9))
-        strip(torso,'old',(s*1.73,24.96,-2.31),(s*1.86,22.39,-2.31),.51,.76)
-        cross(torso,'old',s,(2.71,24.12,.03,1.51,4.74,.18),
-              (4.61,24.38,.14,2.24,5.71,.19),(7.46,23.08,.39,1.21,4.87,.24))
-        cross(torso,'porcelain',s,(2.91,24.76,-.12,1.24,4.58,.21),
-              (4.57,25.04,.11,1.94,5.39,.19),(7.54,23.79,.37,1.16,4.66,.21))
-        strip(torso,'gold',(s*4.14,25.81,-.27),(s*4.49,25.94,-.27),.53,5.26)
-        skirt=torso.joint(n+'_skirt',s*2.43,17.5,.9)
-        cut(skirt,'jade',R(2.07,4.83,5.29,1.37,s*3.11,1.63,s*.37),
-            R(17.73,2.98,4.31,1.09,s*1.47,.56))
+            x=s*(4.27+j*1.58)
+            y=29.47-j*.38
+            bevel(veil,'old',x,33.36,.34,.31,1.46,.37)
+            bevel(veil,'gold',x,32.63,.34,.67,.56,.57)
+            cut(veil,'jade',R(y-1.17,.77,.84,.21,x,.34),R(32.36,.58,.64,.16,x,.34))
+        strip(torso,'gold',(s*1.36,28.07,-2.36),(s*1.84,25.39,-2.52),.48,.61)
+        strip(torso,'old',(s*1.54,27.75,-2.11),(s*1.89,25.11,-2.23),.55,.68)
+        cross(torso,'old',s,(2.21,27.12,.03,1.11,3.91,.18),
+              (3.61,27.11,.14,2.03,4.38,.19),(7.39,25.92,.47,1.29,4.01,.24))
+        cross(torso,'gold',s,(2.49,26.76,-.12,.49,4.41,.17),
+              (3.81,26.46,.12,.59,5.23,.17),(7.58,26.04,.29,.57,4.98,.17))
+        cross(torso,'porcelain',s,(2.64,27.18,-.12,.76,4.31,.21),
+              (3.71,27.53,.11,1.51,4.94,.19),(6.31,27.22,.12,1.46,4.79,.21),
+              (7.62,26.52,.27,.56,4.41,.21))
+        strip(torso,'gold',(s*3.27,28.31,-.11),(s*4.13,26.39,-.21),.67,4.91)
+        skirt=torso.joint(n+'_skirt',s*1.97,22.21,.9)
+        cut(skirt,'green',R(5.09,4.49,5.29,1.37,s*3.11,1.63,s*.51),
+            R(22.14,2.94,4.31,1.09,s*1.07,.56))
+        for j in range(3):
+            low=3.04+j*1.39
+            x=s*(1.11+j*1.57)
+            cut(skirt,('jade','green','porcelain')[j],R(low,2.53,5.87,.86,x+s*1.56,-.33,s*.42),
+                R(21.97,1.76,4.12,.54,s*(1.07+j*.46),-.17))
         for j in range(4):
-            x=s*(3.31+j*.86)
-            y=17.93-3.69*j
-            w=3.11-j*.23
-            d=6.98+j*.29
-            low=R(y-4.56,w+1.61,d+.37,.88,x+s*.63,.43,-s*.67)
-            edge=R(y-4.01,w+1.31,d+.33,.73,x+s*.56,.41,-s*.67)
-            top=R(y,w,d,.84,x-s*.76,.17,-s*.36)
+            x=s*(2.91+j*1.03)
+            y=22.42-3.67*j
+            w=2.73-j*.07
+            d=6.11+j*.29
+            low=R(y-4.43,w+1.52,d+.31,.49,x+s*.74,-.18,-s*.61)
+            edge=R(y-3.96,w+1.39,d+.23,.48,x+s*.67,-.18,-s*.61)
+            top=R(y,w,d,.69,x-s*.64,.07,-s*.24)
             bands(skirt,('gold' if j<2 else 'linen','porcelain'),low,edge,top)
-            strip(skirt,'linen',(x-s*.71,y-.21,-d*.46),(x+s*1.03,y-4.06,-d*.53),
-                  .81,.51,end=(1.11,.31))
-        strip(apron,'gold',(s*1.87,17.14,-3.76),(s*2.34,5.13,-5.04),.31,.41)
-        strip(apron,'gold',(s*1.37,5.47,-5.09),(s*1.37,6.72,-5.03),.41,.39)
-        cut(skirt,'jade',R(1.93,1.61,4.27,.63,s*4,.38,s*.26),
-            R(16.36,1.68,3.89,.52,s*1.78,.21))
-        arm=torso.joint(n+'_bicep',s*6.1,24.12,0)
-        strip(arm,'night',(s*5.36,24.41,0),(s*8.41,19.93,.33),2.16,2.27)
-        strip(arm,'linen',(s*5.77,23.93,0),(s*7.58,21.21,.16),2.91,3.34,end=(3.66,3.77))
-        elbow=arm.joint(n+'_sleeve',s*10.35,19.56,.34)
-        wrist=(s*13.15,20.13 if s>0 else 18.92,-6.73)
-        strip(arm,'night',(s*8.11,20,.19),(s*10.35,19.56,.34),2.34,2.32)
-        strip(elbow,'jade',(s*10.35,19.56,.34),wrist,2.78,3.26,end=(3.07,3.21))
-        # The silk falls from the wrist rather than filling the gap
-        # between the shoulder and skirt.
-        cut(elbow,'linen',R(7.01,3.61,5.26,1.16,s*11.31,-3.33,-s*.61),
-            R(wrist[1]+1.64,4.11,7.13,1.21,s*11.54,-2.91))
-        cut(elbow,'porcelain',R(8.36,4.41,1.13,.24,s*11.41,-6.27,-s*.61),
-            R(wrist[1]+1.36,4.36,1.16,.26,s*11.71,-6.66),north='edged')
-        taper(elbow,'jade',(s*13.97,wrist[1]+1.24,-6.73,.79),
-              (s*13.94,wrist[1]-4.81,-6.81,.91),(s*13.76,6.64,-6.72,.67))
-        bevel(elbow,'gold',s*13.76,6.41,-6.71,.93,.67,.85)
-        hand=elbow.joint(n+'_palm',*wrist)
-        if s<0:
-            bevel(hand,'pearl',-14.31,18.93,-6.73,3.46,1.48,3.21,.26,rz=-8)
-            for j in range(4):
-                tip=-17.71-.81*sin(pi*j/3)
-                taper(hand,'porcelain',(-15.41,18.96,-7.98+j*.77,.61),
-                      (-16.86,18.74,-8.13+j*.91,.54),(tip,18.91,-8.26+j*.98,.41))
-            taper(hand,'linen',(-13.51,19,-7.86,.84),(-14.97,19.61,-9.01,.61),(-15.94,19.79,-9.16,.38))
-            continue
-        bevel(hand,'porcelain',*wrist,2.69,2.91,2.64,.27)
-        for j in range(4):
-            y=18.94+.67*j
-            taper(hand,'linen',(14.11,y,-7.11,.76),(14.36,y,-8.29,.67),(12.79,y,-8.67,.54))
-        pole=hand.joint('staff',*wrist)
-        bevel(pole,'leather',13.61,20.03,-7.32,.99,38.63,.98,.29)
-        bevel(pole,'old',13.61,20.77,-7.74,.31,37.53,.31)
-        for y in (1.52,2.33,6.22,16.89,23.11,26.92,36.98,39.02):
-            bevel(pole,'gold',13.61,y,-7.32,1.89,1.07,1.86,.29)
-            bevel(pole,'old',13.61,y-.47,-7.32,1.94,.41,1.91,.29)
-        wheel=pole.joint('chime',13.61,31.83,-7.32)
-        for j in (-1,1):
-            pts=[]
-            for i in range(17):
-                a=i*pi/8
-                pts.append((13.61+j*1.91+3.49*sin(a),31.83+j*.11+4.61*cos(a),
-                            -7.04+j*2.76*sin(a)-.78*j,.78,.97))
-            taper(wheel,'gold',*pts)
-        for j in (-1,1):
-            x=18.73 if j>0 else 16.94
-            clapper=wheel.joint('clapper'+str(1+j),x,29.67,-6.87)
-            y=23.94 if j>0 else 22.23
-            strip(wheel,'old',(x,31.57 if j>0 else 27.76,-5.48),(x,29.67,-6.87),.28,.34)
-            strip(clapper,'old',(x,29.67,-6.87),(x,y,-8.21),.24,.31)
-            cut(clapper,'jade',R(y-2.47,1.04,1.16,.29,x,-8.21),R(y+1.93,.61,.71,.16,x,-8.21))
-            for offset_y in (3.01,2.04):
-                bevel(clapper,'gold',x,y+offset_y,-8.09,.87,.48,.83)
-            bevel(clapper,'jade',x,y+3.72,-8.01,1.21,1.07,1.22,.27)
-
-    dial=torso.joint('dial',0,24.33,5.47)
-    dial.hoop('old',0,24.33,5.47,10.56,.74,1.04,16,-18,198)
+            strip(skirt,'old' if j<2 else 'linen',(x-s*.93,y-3.67,-d*.54),
+                  (x+s*2.37,y-5.41,-d*.54),.39,.46,end=(.49,.41))
+        strip(apron,'gold',(s*1.66,22.28,-3.51),(s*2.63,6.71,-5.16),.18,.34)
+        temple_arm(torso,s,n)
+    dial=torso.joint('dial',0,22.92,4.24)
     for j in range(9):
-        a=90+(j-4)*20.56
-        x,y,z=arc(0,24.33,16.67,a,5.46)
+        # Each gold-edged tablet is an independent moving part.
+        a=90+(j-4)*20.07
+        x,y,z=arc(0,22.92,17.28,a,4.24)
         plate=dial.joint('vow'+str(j),x,y,z)
         p=dict(rz=a-90,pivot=(x,y,z))
-        cut(plate,'porcelain',R(y-4.57,2.33,1.29,.22,x,z),
-            R(y+4.03,3.38,1.27,.23,x,z),north='votive',south='votive',**p)
-        cut(plate,'porcelain',R(y+4,3.39,1.27,.26,x,z),R(y+5.4,.19,.51,.06,x,z),**p)
-        bevel(plate,'aureole',x,y-4.12,z,2.71,.56,1.46,.19,**p)
-        bevel(plate,'jade',x,y+3.26,z-.77,.76,.73,.41,**p)
+        cut(plate,'porcelain',R(y-5.81,2.63,1.44,.19,x,z),
+            R(y+4.17,3.69,1.41,.21,x,z),north='votive',south='votive',**p)
+        cut(plate,'porcelain',R(y+4.13,3.68,1.41,.22,x,z),R(y+5.64,.19,.54,.06,x,z),**p)
+        bevel(plate,'aureole',x,y-5.31,z,2.99,.72,1.62,.19,**p)
+        bevel(plate,'old',x,y-4.68,z,2.92,.31,1.57,.19,**p)
+        bevel(plate,'jade',x,y+3.18,z-.77,.66,.79,.41,**p)
     return temple_drill(r)
+
+
+def temple_arm(torso,s,n):
+    arm=torso.joint(n+'_bicep',s*4.43,26.72,0)
+    strip(arm,'night',(s*4.29,26.87,0),(s*6.08,21.27,.33),1.62,2.08)
+    strip(arm,'linen',(s*4.37,26.14,0),(s*5.64,23.37,.16),2.41,3.14,end=(2.93,3.47))
+    strip(arm,'porcelain',(s*4.83,25.23,0),(s*5.96,23.76,.16),2.58,3.51,end=(3.04,3.68))
+    strip(arm,'linen',(s*4.21,25.16,-1.21),(s*4.91,22.63,-1.46),.69,1.37,end=(1.06,1.48))
+    elbow=arm.joint(n+'_sleeve',s*6.31,21.37,.34)
+    wrist=(12.56 if s>0 else -10.71,22.51 if s>0 else 18.91,-6.61)
+    tip=wrist[1]
+    strip(arm,'night',(s*5.97,22.04,.19),(s*6.53,21.36,.34),1.94,2.02)
+    strip(elbow,'night',(s*6.33,21.36,.33),wrist,1.77,2.02,end=(1.93,2.39))
+    grip=(s*7.31,21.54 if s>0 else 20.76,-1.31)
+    strip(elbow,'porcelain',grip,wrist,3.06,3.29,end=(2.87,3.12))
+    strip(elbow,'linen',grip,(s*8.31,21.79 if s>0 else 20.41,-2.71),
+          3.23,3.37,end=(3.41,3.42))
+    # One bell sleeve held high against the shaft, the other offering a hand.
+    # The trailing fold has a heavier hem and hangs below the jade braid.
+    x=10.19 if s>0 else 8.43
+    a=s*x
+    d=1.51 if s>0 else 0
+    cut(elbow,'linen',R(10.36+d,4.53,5.91,.84,a,-2.81,-s*.53),
+        R(22.93,3.11,3.97,.87,s*7.32,-.81,-s*.57))
+    cut(elbow,'porcelain',R(9.57+d,4.36,4.96,.89,a+s*.12,-4.51,-s*.61),
+        R(tip+1.44,4.37,5.59,1.17,a-s*.21,-4.37,-s*.23))
+    cut(elbow,'jade',R(9.03+d,3.07,1.31,.29,a+s*.11,-6.67,-s*.56),
+        R(tip+1.31,3.21,1.16,.23,a,-6.87,-s*.23),north='edged')
+    cut(elbow,'jade',R(9.34+d,3.47,1.39,.33,a+s*.17,-2.68,-s*.56),
+        R(tip+.96,3.61,1.29,.27,a,-2.41,-s*.23),south='edged')
+    cut(elbow,'jade',R(8.22+d,.81,4.57,.18,a+s*1.94,-4.99),
+        R(tip+1.14,.94,4.96,.19,a+s*1.71,-4.74))
+    taper(elbow,'jade',(a+s*2.03,tip+1.12,-6.73,.79),
+          (a+s*2.09,tip-4.18,-6.81,.93),(a+s*2.34,7.17+d,-6.72,.66))
+    bevel(elbow,'gold',a+s*2.27,8.41+d,-6.71,.93,.67,.85)
+    hand=elbow.joint(n+'_palm',*wrist)
+    if s<0:
+        bevel(hand,'pearl',-11.39,18.91,-6.61,2.39,1.14,2.54,.26,rz=14)
+        for j in range(4):
+            tip=-14.41-.52*sin(pi*j/3)
+            taper(hand,'porcelain',(-12.27,18.69,-7.54+j*.61,.51),
+                  (-13.56,18.11,-7.61+j*.72,.49),(tip,18.31,-7.73+j*.81,.37))
+        taper(hand,'linen',(-11.59,19,-5.86,.71),(-12.31,19.57,-4.89,.59),(-13.21,19.71,-4.79,.41))
+        return
+    bevel(hand,'porcelain',*wrist,2.23,2.46,2.34,.27,rz=-10)
+    for j in range(4):
+        y=21.49+.58*j
+        x=12.46+.09*j
+        taper(hand,'linen',(x+.76,y,-7.01,.66),(x+.69,y,-8.29,.57),(x-.71,y+.19,-8.49,.49))
+    taper(hand,'porcelain',(11.93,22.97,-6.77,.71),(11.67,23.04,-8.01,.59),(11.98,23.48,-8.17,.43))
+    pole=hand.joint('staff',*wrist)
+    bevel(pole,'leather',12.67,23.02,-7.32,.88,42.94,.89,.29)
+    bevel(pole,'old',12.67,22.94,-7.71,.29,42.91,.27)
+    for y in (2.13,3.04,7.18,9.89,28.66,30.83,32.81,39.04,41.79,43.78):
+        bevel(pole,'gold',12.67,y,-7.32,1.78,.96,1.75,.29)
+        bevel(pole,'old',12.67,y-.41,-7.32,1.83,.39,1.79,.29)
+    bevel(pole,'aureole',12.67,43.51,-7.32,3.87,1.23,1.17)
+    bevel(pole,'gold',12.67,42.87,-7.32,1.38,3.77,1.99)
+    wheel=pole.joint('chime',12.67,37.61,-7.32)
+    for j in (-1,1):
+        pts=[]
+        for i in range(17):
+            a=i*pi/8
+            pts.append((12.67+j*1.97+3.49*sin(a),37.61+j*.31+4.74*cos(a),
+                        -7.36+j*2.69*sin(a)-.94*j,1.17,1.46))
+        taper(wheel,'gold',*pts)
+        for i in range(2,16,4):
+            u,v=pts[i],pts[i+1]
+            mid=tuple(.5*(a+b) for a,b in zip(u,v))
+            bevel(wheel,'old',*mid[:3],1.41,1.41,1.48,.31,rz=-22.5*i)
+    for j in (-1,1):
+        x=18.21 if j>0 else 15.03
+        start=37.61 if j>0 else 33.34
+        clapper=wheel.joint('clapper'+str(1+j),x,start,-6.64)
+        y=29.18 if j>0 else 24.53
+        strip(wheel,'old',(x,37.76 if j>0 else 33.43,-5.54),(x,start,-6.64),.31,.37)
+        strip(clapper,'old',(x,start,-6.64),(x,y,-8.21),.31,.34)
+        cut(clapper,'jade',R(y-2.41,1.17,1.26,.26,x,-8.21),R(y+2.61,.92,1.03,.21,x,-8.21))
+        bevel(clapper,'gold',x,y+2.44,-8.09,1.04,.61,1.03)
+        for i in range(1 if j>0 else 2):
+            h=y+4.19+1.91*i
+            z=-8.21+.13*(h-y)
+            bevel(clapper,'gold',x,h-.97,z-.11,.87,.57,.87)
+            bevel(clapper,'jade',x,h,z,1.46,1.25,1.39,.33)
 
 
 def temple_drill(r):
     for walk in (False,True):
         c=r.clip('walk' if walk else 'idle',2.21 if walk else 4.2,True)
-        c.sway('torso',(.42,.84,.44),move=True)
-        c.sway('torso',(1.86,3.42,1.81),base=(-6 if walk else 1,0,0))
+        c.sway('torso',(.32,.51,.32),move=True)
+        c.sway('torso',(1.49,2.98,1.38),base=(-5 if walk else 0,0,0))
         c.sway('veil',(-3,4,-1),.24)
         c.sway('apron',(-5,1,1),.37,base=(-16 if walk else 0,0,0))
-        c.sway('staff',(3,3,2),.38,base=(1,0,-12))
-        c.sway('chime',(4,16,3),.28)
+        c.sway('staff',(2,3,1.3),.38,base=(1,0,-11))
+        c.sway('chime',(2,6,3),.28,base=(4,-19,1))
         c.sway('dial',(2,4,3),.14)
         for s,n in SIDES:
             c.sway(n+'_skirt',(-8,4*s,3*s),s*.27,base=(-17 if walk else -2,0,0))
-            c.sway(n+'_bicep',(3,4*s,5*s),s*.24)
-            c.sway(n+'_sleeve',(-2,1,3*s),s*.24)
-            c.sway(n+'_palm',(-4,-4,2*s),s*.19)
-            c.sway('clapper'+str(s+1),(5,11,s*15),s*.21)
+            c.sway(n+'_bicep',(2,3*s,2.1*s),s*.24)
+            c.sway(n+'_sleeve',(-2,1,1.7*s),s*.24)
+            c.sway(n+'_palm',(-3,-3,1.3*s),s*.19)
+            c.sway('clapper'+str(s+1),(5,8,s*7),s*.21,base=(0,0,11))
         for j in range(9):
             c.sway('vow'+str(j),(.42*cos(j*.69),.94,.24),j/9,cycles=2,move=True)
             c.sway('vow'+str(j),(0,8,2.4),j/9+.23)
@@ -779,11 +850,11 @@ def temple_drill(r):
         c=r.clip(name,1.87)
         dying=name=='die'
         c.attack('torso',wind,(59,12,-24) if dying else hit,(71,18,-38) if dying else ZERO)
-        c.attack('torso',(0,2.88,-.24),(0,-13 if dying else -1.15+mode*.77,-1.1),
+        c.attack('torso',(0,2.88,-.24),(0,-13 if dying else (2.04 if i==9 else .07+mode*.63),-1.1),
                  (0,-14,0) if dying else ZERO,move=True)
         c.attack('veil',(8,-wind[1]*.7,0),(-12,-hit[1]*.71,5))
         c.attack('apron',(-11,3,0),(-22,6,-3))
-        c.attack('staff',(-11,6,toss),(13,-33,-toss*1.14))
+        c.attack('staff',(-11,6,toss),(13,-33,-toss*1.14),rest=(1,0,-11))
         c.attack('chime',(7,-44,22),(-12,56,-42))
         c.attack('dial',(4,2,-toss*.51),(-9,-hit[1]*.48,toss*.63))
         for s,n in SIDES:

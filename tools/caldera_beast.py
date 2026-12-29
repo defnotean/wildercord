@@ -2,20 +2,21 @@
 from math import pi,cos,sin,degrees
 from carving import ring as R, cut, bevel, strip, bands
 from encounter_sculpture import cross, keel, taper
-from rig_art import Rig,SIDES,ZERO,offset,backhand
+from rig_art import Rig,SIDES,offset,backhand
+from giant_steps import plant
 
 
 def giant_colossus():
     r=Rig('overhaul/giant_colossus',{
         'pitch':'0e0913 180f1b 231720 32202c 462934',
-        'stone':'130e1c 201921 32242c 54404a 70525b',
+        'stone':'17121b 261d26 372b33 4c3d47 634f5b',
         'scoria':'1c1222 302432 483440 62464b 8f6660',
         'ash':'201826 3b303b 55434b 71545a a8776e',
         'rim':'2b111a 4b1c1f 8b2d20 bf4927 e77334',
         'trunk':'1e1117 3b1d19 633322 884125 b7753d',
         'log':'47201e 733422 9f562d d5894a e8ac6e',
-        'brass':'391c15 733915 ad6328 de9641 ffd26a',
-        'gilt':'6b3420 8f512b db8c3f fbc453 fffe91',
+        'brass':'381e14 734327 965d2e c88741 edb757',
+        'gilt':'713f23 a55c2c e39741 f1b75f fff285',
         'ember':'a81508 cd2408 eb3805 ff5108 ff7e0c',
         'vein':'d72903 ec4003 fe6410 ff9921 ffc924',
         'metal':'d53504 ff6303 ffac18 ffe25a fff686',
@@ -37,6 +38,14 @@ def giant_colossus():
         w=(x//3+int(d)*2+y//4+3*(x//5))%9
         return ('vein' if w<3 else 'metal',1+w%4)
     r.texture('melt',32,32,lake)
+
+    def forge(x,y):
+        # The bases of the chimney slats are still glowing white-hot.
+        if x in (0,7):return 'ember',1+y//7
+        if y<5:return 'ember',2
+        if x in (1,6) or y<10:return 'vein',2+(x+y//4)%2
+        return 'metal',1+int(y>13)+(x+y)%2
+    r.texture('grate',8,20,forge)
 
     def rift(x,y):
         # Branching cooling seam in the tilted basalt columns.
@@ -83,7 +92,7 @@ def giant_colossus():
     for i in range(16):
         a=i*pi/8
         x,z=sin(a),-cos(a)
-        h=(0,1,3,5,4,6,9,7,8,11,6,8,6,3,3,2)[i]
+        h=(0,1,3,6,5,6,8,6,8,10,6,8,6,3,3,2)[i]
         # Flaring scorched inner wall. The back wall is taller and
         # catches the bright orange light just above the lava line.
         strip(well,'ember',(x*13,45,2+z*13),(x*15,48.9+.54*h,2+z*15),6.5,5.67)
@@ -95,6 +104,15 @@ def giant_colossus():
               ry=-degrees(a),rx=4+i%3,rz=(-6,5,-2,1)[i%4])
         if i%3==0:
             bevel(well,'stone',x*12.61,48+h*.61,2+z*12.61,3.36,4.2,3.02,ry=-degrees(a))
+    # The wall has broken open by the north spillway. Dark
+    # crust floats in the pool, displaced around the brighter runnels.
+    for x,z,w in ((-7,-4,3.8),(2,-6,4.3),(4.7,5,3.),(-5.7,9,4.7)):
+        bevel(well,'rim',x,50.17,z,w+.74,.83,w*.92)
+        bevel(well,'stone',x,50.45,z,w,1.51,w*.72,rz=x,ry=z*3,up='ash')
+    taper(well,('vein','metal','vein','ember'),(-2.23,50,-8,2.35),
+          (-2.97,50.74,-12.72,2.48),(-3.17,49.46,-17.35,1.79),
+          (-3.11,44.27,-17.44,1.23),(-1.13,40.02,-15.4,1.02))
+    strip(well,'metal',(-3.47,49.14,-17.96),(-3.43,46.6,-17.98),.57,.61)
     for s in (-1,1):
         taper(well,('vein','ember','vein'),(s*5,50.2,-9,.87),(s*5.8,50.72,-14.5,.98),
               (s*5.28,43.3,-15.7,.85),(s*6.8,39,-14.3,.69))
@@ -107,13 +125,13 @@ def giant_colossus():
     bevel(neck,'log',0,34.95,-23.95,3.49,.7,1.04)
     bands(neck,('scoria','ash'),R(37.81,4.2,5.5,.77,0,-21.7),R(42.25,8.83,8.1,1.66,0,-20.8),
           R(43.2,7.69,7.55,1.04,0,-20.93))
-    bevel(jaw,'rim',0,31.5,-21.09,7.27,.56,2.36)
+    bevel(jaw,'pitch',0,31.65,-21.47,7.27,.91,2.36)
     cut(jaw,'stone',R(28.74,6.7,4.05,.85,0,-19.79),R(31.31,8.59,4.36,.86,0,-20.42))
     taper(jaw,('trunk','rim'),(0,30,-17.9,5.2,5.6),(0,25.11,-17.3,4.3,4.2),(0,21,-16,1.01,1.52))
     for s,n in SIDES:
-        bevel(neck,'vein',s*3.3,36.42,-22.45,3.42,1.56,1.12,.26,rz=s*26)
-        bevel(neck,'gold',s*3.3,36.42,-23.05,1.67,.81,.46,rz=s*27)
-        strip(neck,'stone',(s*.67,36.94,-23.52),(s*6.72,39.59,-22.58),1.71,1.52,end=(2.72,2.41))
+        bevel(neck,'ember',s*3.27,36.38,-22.45,3.65,1.83,1.29,.26,rz=s*22)
+        bevel(neck,'gold',s*3.01,36.46,-23.05,1.51,.71,.46,rz=s*20)
+        strip(neck,'stone',(s*.35,36.82,-23.52),(s*6.72,39.26,-22.58),1.72,1.76,end=(2.92,2.96))
         cross(neck,('scoria','scoria'),s,(.42,40.09,-21.25,4.49,7.49,.19),
               (5.9,40.41,-20.13,6.79,9.04,.15),(10.05,40.73,-18.89,4.91,7.02,.21),up='ash')
         bevel(neck,'ash',5.7*s,43.22,-20.3,8.62,1.11,7.91,rx=-7,ry=-s*14,rz=s*3)
@@ -121,6 +139,11 @@ def giant_colossus():
               (s*7.03,34.33,-19.65,4,5.09),(s*7.6,28.38,-19.27,2.09,3.2))
         strip(neck,'ash',(s*6.91,35.42,-22.19),(s*7.42,29.56,-21.58),1.12,.76,end=(.48,.43))
         strip(neck,'scoria',(s*1.64,34.34,-23.2),(s*3.7,32.4,-22.8),1.8,1.87,end=(1.3,1.45))
+        strip(neck,'ash',(s*.28,42.95,-25.67),(s*6.17,43.65,-24.91),.89,1.77)
+        bevel(neck,'stone',s*2.14,40.39,-24.48,4.35,4.94,2.08,.13,ry=s*7,rz=s*4,up='ash')
+        bevel(neck,'scoria',s*6.33,40.51,-23.95,4.09,4.75,2.13,.12,ry=-s*9,rz=s*2,up='ash')
+        strip(jaw,'trunk',(s*1.43,28.51,-20.34),(s*.78,21.07,-17.99),
+              2.45,3.47,end=(1.32,2.53),north='rim')
         for i in range(2):
             x=s*(1.68+2.68*i)
             taper(jaw,('pitch','rim'),(x,30.6,-18.22,3.51,5.1),(x,26.4,-17.42,2.9,4),
@@ -140,14 +163,15 @@ def giant_colossus():
         strip(thigh,'stone',(11*s,20,6),(15*s,10,5),8,12,end=(4.8,9.34),up='ash')
         bevel(thigh,'scoria',s*15.4,14.9,-1.4,5.25,4.75,5.5,rx=9,rz=-s*23)
         strip(shin,'stone',(12*s,13,3),(13*s,5,8),9,10,end=(6.7,8.81),north='cooling')
-        bands(shin,'pitch',R(.31,13,15,2.42,s*13,5),R(3.2,13.4,16.3,3.42,s*13,5),
+        foot=shin.joint('sole_'+n,12*s,4.71,5)
+        bands(foot,'pitch',R(.31,13,15,2.42,s*13,5),R(3.2,13.4,16.3,3.42,s*13,5),
               R(7.2,9.61,13,2.83,s*13,6))
         for i in range(3):
             x,z=s*(8.87+i*4.31),-1.3+(i-1)**2
-            cut(shin,'scoria',R(.1,4.2,7.15,1.1,x,z),R(4.81,3.78,6.91,.81,x,z+1.16))
+            cut(foot,'scoria',R(.16,4.2,7.15,1.1,x,z),R(4.81,3.78,6.91,.81,x,z+1.16))
         vent=torso.joint('foundry_'+n,20*s,40,1)
-        base=(20*s,41,2)
-        lip=(25*s,54,2)
+        base=(17.32*s,42.57,2)
+        lip=(23.61*s,55.87,2)
         strip(vent,'ember',base,lip,10,10,end=(7.79,7.79))
         for i in range(8):
             x,z=cos(i*pi/4),sin(i*pi/4)
@@ -155,20 +179,27 @@ def giant_colossus():
             strip(vent,'stone',p,q,1.71,1.77,end=(1.45,1.58))
             a=(i+.5)*pi/4
             u,v=cos(a),sin(a)
-            strip(vent,'metal',offset(base,x=4.89*u,z=4.89*v),offset(lip,x=3.87*u,z=3.87*v),
-                  1.95,2.13,end=(1.72,1.83))
+            strip(vent,'vein',offset(base,x=4.89*u,z=4.89*v),offset(lip,x=3.87*u,z=3.87*v),
+                  2.37,2.45,end=(1.89,2.06),north='grate',south='grate',east='grate',west='grate')
         bevel(vent,'stone',*lip,11.38,3.86,11.38,.28,rz=-s*22)
-        bevel(vent,'ash',s*25.68,55.73,2,11.48,1.17,11.48,.28,rz=-s*22)
-        bevel(vent,'pitch',s*25.87,56.22,2,8.75,.74,8.75,.28,rz=-s*22)
+        bevel(vent,'ash',s*24.29,57.6,2,11.48,1.17,11.48,.28,rz=-s*22)
+        bevel(vent,'pitch',s*24.48,58.09,2,8.75,.74,8.75,.28,rz=-s*22)
         arm=torso.joint('bicep_'+n,s*19,36,0)
         elbow=arm.joint('pillar_'+n,s*28,24,-6)
         fist=elbow.joint('crucible_'+n,s*24,14,-16)
+        taper(torso,('vein','ember','vein','metal','ember'),(13.25*s,43.3,-13.4,1.14),
+              (13.01*s,40.88,-14.89,1.31),(16.77*s,39.71,-14.1,1.02),
+              (17.32*s,35.74,-14.02,1.31),(19*s,32.94,-13.86,.93),(19.48*s,30,-12.1,1.17))
         strip(arm,'ember',(21*s,39,0),(28*s,22,-7),15.4,16,end=(12.7,13))
         bands(arm,('stone','scoria'),R(32,13,14,4,s*23,-1),R(40,18,19,5,s*22,-1),
               R(44,11,13,4,s*21,-1),rx=-9,rz=-s*14,north='fissure')
         for i in range(3):
-            x=s*(15+5.6*i)
-            billet(arm,(x,37,-9),(x+4*s,47-i*1.81,-8),4.49)
+            x=s*(14.79+5.6*i)
+            if i!=1:
+                billet(arm,(x+3.9*s,35.17,-10.3),(x-.76*s,47.92-i*1.64,-10.66),3.87)
+            else:
+                strip(arm,'stone',(x+3.9*s,35.17,-10.06),(x-.17*s,41,-9.86),
+                      8.48,8.79,end=(6.42,6.91),up='ash')
             strip(arm,'stone',(x+5*s,22,-12),(x,37-i,-8),4.92,6.45,end=(5.66,8.5),
                   north='fissure' if i==1 else 'scoria',up='ash')
         for i in range(4):
@@ -210,36 +241,56 @@ def giant_colossus():
         bevel(fist,'pitch',24*s,10,-17.41,20,12,21,.22)
         bevel(fist,'brass',*p,21.41,5.77,23.45,.24,**turn)
         for y in (10.55,15.94):
-            bevel(fist,'gilt',s*24,y,-17.96,21.8,.92,23.84,.24,**turn)
-        for i in range(8):
-            a=i*pi/4
-            bevel(fist,'gilt',s*24+sin(a)*10.72,13.25,-17.96+cos(a)*11.77,2.7,2.86,2.86,.13,**turn)
+            bevel(fist,'gilt',s*24,y,-17.96,21.8,.61,23.84,.24,**turn)
         for u in (-1,1):
-            for v in (-1,1):
-                bevel(fist,'gilt',s*24+u*4.43,13.25,-17.96+v*11.77,2.41,2.83,2.11,.16,**turn)
-                bevel(fist,'gilt',s*24+u*10.72,13.25,-17.96+v*5.03,2.11,2.83,2.41,.16,**turn)
+            for v in (-1,0,1):
+                # Square studs. A lip of dark forged iron under each
+                # cap leaves a readable shadow even at arena distance.
+                bevel(fist,'trunk',s*24+v*6.34,13.18,-17.96+u*11.82,
+                      3.64,3.58,1.42,.08,**turn)
+                bevel(fist,'gilt',s*24+v*6.34,13.39,-17.96+u*12.39,
+                      2.82,2.79,1.65,.11,up='gilt',**turn)
+                bevel(fist,'trunk',s*24+u*10.72,13.18,-17.96+v*7.09,
+                      1.41,3.64,3.67,.08,**turn)
+                bevel(fist,'gilt',s*24+u*11.29,13.39,-17.96+v*7.09,
+                      1.71,2.73,2.84,.11,**turn)
         bevel(fist,'ember',24*s,6.51,-18.33,18.4,8.82,17.11,.21)
         for i in range(4):
             k=i-1.5
             x=s*(24+k*4.92)
             z=-23+.74*abs(k)
             h=8.47-k*.87
+            join=4.33+(.85,-.55,.15,1.22)[i]
             bands(fist,('pitch','stone'),R(.16,4.18,10,1.22,x-s*.73,z+.25),
                   R(3.41,4.74,13.41,.93,x,z),R(h+2.95,4.52,13.72,1,x+s*.97,z+1.11),
                   north='cooling' if i==2 else 'scoria')
-            strip(fist,'scoria',(x,5.84,-28.1+abs(k)),(x+s*1.18,h+1.93,-26.72+abs(k)),
+            strip(fist,'scoria',(x,join+.92,-28.1+abs(k)),(x+s*1.18,h+1.93,-26.72+abs(k)),
                   4.52,5.74,end=(4.31,4.93),up='ash')
-            strip(fist,'stone',(x,4.86,-27.93+abs(k)),(x-s*.91,.93,-26.84+abs(k)),
+            strip(fist,'stone',(x,join,-27.93+abs(k)),(x-s*.91,1.34,-26.84+abs(k)),
                   4.51,5.67,end=(4.04,4.9),north='scoria')
             if i>0:
-                strip(fist,'vein',(x-s*2.64,3.97,-28.92+abs(k)),(x-s*1.43,h+3.73,-27.47+abs(k)),
-                      .63,.96,end=(.31,.86))
-            strip(fist,'ember',(x-1.77,4.88,-30.38+abs(k)),(x+1.77,5.23,-30.38+abs(k)),.56,.53)
-            strip(fist,'stone',(x-.39*s,.98,-18.13),(x+s*.51,6.39,-10.22),4.89,5.41,
+                taper(fist,('ember','vein','metal'),
+                      (x-s*2.34,1.76,-29.48+abs(k),.42),
+                      (x-s*2.16,join+.13,-30.78+abs(k),.87),
+                      (x-s*2.39,h-.37,-30.39+abs(k),.71),
+                      (x-s*1.73,h+3.29,-29.25+abs(k),.44))
+            strip(fist,'ember',(x-1.94,join+.06,-30.66+abs(k)),
+                  (x+1.95,join+.25,-30.66+abs(k)),.63,.72)
+            bevel(fist,'stone',x+s*.29,join+2.67,-29.65+abs(k),
+                  4.26,3.92,3.11,.16,up='ash',rz=s*(6+i*3),rx=8)
+            strip(fist,'stone',(x-.39*s,2.67,-18.13),(x+s*.51,6.39,-10.22),4.89,5.41,
                   end=(4.73,6.89),south='fissure' if i==1 else 'stone',down='scoria')
         taper(fist,'scoria',(s*15.96,10.37,-14,6.33,10),(s*13.72,5.07,-17,5.11,7.22),
               (s*15.92,2.55,-20.36,4.13,5.63))
+        taper(hips,('rim','ember','rim'),(s*9.91,23,-6.45,1.71),
+              (s*8.66,20.21,-5.65,1.46),(s*6.42,18.77,-4.13,.81),(s*6.27,16,-.46,.48))
+        strip(hips,'stone',(s*7.32,22,-6.66),(s*3.31,14.37,-1.94),4.32,5.4,
+              end=(3.94,3.42))
     foundry_motion(r)
+    for name,c in r.clips.items():
+        for _,n in SIDES:
+            plant(c,name.split('.')[-1],('thigh_'+n,'hock_'+n,'sole_'+n),
+                  ('bicep_'+n,'pillar_'+n,'crucible_'+n),[],iron=True)
     backhand(r,'m2','m28')
     return r
 
@@ -247,6 +298,7 @@ def giant_colossus():
 def foundry_motion(r):
     for step in (False,True):
         c=r.clip('walk' if step else 'idle',1.93 if step else 4.25,True)
+        c.sway('root',(0,.43 if step else .21,0),.22,(0,1.31,0),cycles=2,move=True)
         c.sway('foundation',(1.7,6,3.6) if step else (1,0,.31))
         c.sway('basin',(-2.17,-10,-1.4) if step else (1.31,1.47,.47),.18)
         c.sway('brow',(2,5,1),.41)
@@ -257,18 +309,12 @@ def foundry_motion(r):
             c.sway('bicep_'+n,(19,3*s,3*s) if step else (-.84,1.7*s,s*.78),phase)
             c.sway('pillar_'+n,(-12,0,-2*s) if step else (-.9,-s*1.62,s*.81),phase+.17)
             c.sway('crucible_'+n,(-18,0,-2*s) if step else (1,-s,s),phase-.09)
-            c.sway('thigh_'+n,(-25,0,3*s) if step else (-1.41,-s*.53,.71),phase)
-            c.sway('hock_'+n,(18,s,-2*s) if step else (1,0,-.71),phase+.17)
             c.sway('foundry_'+n,(3,s*1.41,s*2),phase+.28)
-            if step:
-                for limb,delta in [('bicep_',1),('thigh_',-1)]:
-                    c.move(limb+n,{i/16:(0,max(0,delta*s*cos(i*pi/8))*5,-2.4*delta*s*sin(i*pi/8))
-                                     for i in range(17)})
     # Weight over the pivots, shoulder lead, arm at lift and
     # impact, backhand twist, squat and vent opening angles.
     motions={
         'cast':(-6,13,0,8,26,4,-28),'open':(5,-21,0,2,-8,9,17),
-        'die':(17,-33,-1,32,-29,6,37),
+        'die':(17,-24,-1,32,-17,6,37),
         'm1':(9,-14,-1,19,8,5,3),'m2':(0,3,1,78,46,54,8),
         'm3':(21,-6,1,122,29,22,-8),'m4':(12,-9,0,30,10,4,-23),
         'm5':(-6,4,-1,-14,65,22,-2),'m6':(8,14,-1,59,94,11,-4),
@@ -295,12 +341,12 @@ def foundry_motion(r):
         c=r.clip(name,1.95)
         dead=name=='die'
         wind=lead*yaw
-        c.attack('foundation',(lean*.36,-wind*.36,lead*4),(bow*.49,wind*.43,-lead*8 if not dead else 72),
-                 (bow*.22,wind*.19,3*lead if not dead else 81))
+        c.attack('foundation',(lean*.36,-wind*.36,lead*4),(bow*.49,wind*.43,-lead*8 if not dead else 8),
+                 (bow*.22,wind*.19,3*lead if not dead else 10))
         c.attack('basin',(lean*.64,-wind*.64,-lead*7),(bow*.51,wind*.57,lead*7),
                  (bow*.37,wind*.27,-2*lead))
         c.attack('root',(0,1,-.14),(0,-6 if dead else -2 if bow<-8 else .4,-3.2 if drive>45 else -.74),
-                 (0,-5 if dead else -1,-1),move=True)
+                 (0,-7 if dead else -1,-1),move=True,rest=(0,1.31,0))
         c.attack('brow',(-lean*.67,wind*.46,lead*5),(-bow*.37,-wind*.48,-lead*4),
                  (7,-wind*.15,lead*3))
         c.attack('jaw',(-6,0,0),(-31 if not lead else -14,0,0),(-18,0,0))
@@ -317,6 +363,3 @@ def foundry_motion(r):
             c.attack('crucible_'+n,((-8 if live else -2),s*13,-9*s),
                      (-14 if live else 3,-s*8,10*s),(-1,0,-3*s))
             c.attack('foundry_'+n,(-vents*.4,0,vents*.52*s),(vents,0,-vents*s*.63),(3,0,-s*2))
-            c.attack('thigh_'+n,(-lean*.41+(-17 if name=='m1' and live else 0),0,6*s),
-                     (-bow*.48,-wind*.33,-2*s),(-bow*.22,0,2*s))
-            c.attack('hock_'+n,(lean*.16,2*s,0),(bow*.31,s*6,-4*s))

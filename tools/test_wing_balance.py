@@ -67,20 +67,43 @@ class WingBalanceTest(unittest.TestCase):
     def test_podium_clearance(self):
         self.measure('storm_conductor')
 
+    def test_nyxara_streamers_and_wings(self):
+        self.measure('nyxara')
+
+    def test_vaelkhor_and_his_weapon(self):
+        self.measure('vaelkhor')
+
     def test_wyrmling_wings_and_claws(self):
         self.measure('frost_wyrmling')
+
+    def test_herald_grip_and_wheel(self):
+        self.measure('tribulation_herald')
+
+    def test_rift_whorl(self):
+        self.measure('riftcaller')
 
     def test_ink_and_quill(self):
         self.measure('tide_scribe')
 
     def measure(self,actor):
-        file='overhaul/'+actor
+        file=('trials/' if actor in ('nyxara','vaelkhor') else 'overhaul/')+actor
         geo=ASSETS/'models/entity'/f'{file}.geo.json'
         clips=ASSETS/'animations/entity'/f'{file}.animation.json'
         bones=json.loads(geo.read_bytes())['minecraft:geometry'][0]['bones']
         book=json.loads(clips.read_bytes())['animations']
         if actor=='storm_conductor':
             self.assertEqual(22,sum(b['name'].startswith('pipe_') for b in bones))
+        if actor=='vaelkhor':
+            parts={bone['name']:bone for bone in bones}
+            self.assertEqual('palm_right',parts['halberd']['parent'])
+            for i in range(4):
+                self.assertEqual('halberd',parts[f'finger_right{i}']['parent'])
+        if actor=='tribulation_herald':
+            parts={bone['name']:bone for bone in bones}
+            self.assertEqual('right_palm',parts['staff']['parent'])
+            self.assertEqual(parts['staff']['pivot'],parts['right_palm']['pivot'])
+            self.assertEqual('staff',parts['chime']['parent'])
+            self.assertEqual(9,sum(b.get('parent')=='dial' for b in bones))
         if actor=='tide_scribe':
             parts={bone['name']:bone for bone in bones}
             for side,item in [('left','scroll'),('right','quill')]:
@@ -90,8 +113,9 @@ class WingBalanceTest(unittest.TestCase):
                 self.assertEqual(tip['pivot'],parts[item]['pivot'])
         points={b['name']:[p for c in b.get('cubes',[]) for p in vertices(c)] for b in bones}
         for name,action in book.items():
-            # The death pose intentionally sinks below the waterline.
-            if actor=='tide_scribe' and name.endswith('.die'):continue
+            # Defeat disperses the whorl and deposits the Herald's tablets.
+            # The Scribe sinks below the waterline.
+            if actor in ('riftcaller','tribulation_herald','tide_scribe') and name.endswith('.die'):continue
             with self.subTest(clip=name):
                 for k in range(49):
                     time=k*action['animation_length']/48
@@ -104,6 +128,8 @@ class WingBalanceTest(unittest.TestCase):
                         row=ordinate(world[bone.get('parent')],bone,channels,time)
                         world[key]=row
                         a,b,c,d=row
+                        if actor=='nyxara' and key=='mask' and name.endswith('.idle'):
+                            self.assertAlmostEqual((b*34.94-c*9.47+d)/16,2.68,delta=.135)
                         low=min((a*x+b*y+c*z+d for x,y,z in points[key]),default=100.)
                         self.assertGreater(low,.01 if actor=='frost_wyrmling' else .16,(key,time))
                         if key.startswith('toe_') and low<.27:planted+=1

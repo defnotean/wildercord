@@ -108,6 +108,9 @@ final class RoadSurvey {
     }
 
     static @Nullable Site choose(ServerLevel l,Mob worker,RoadHand job,Activity activity){
+        return choose(l,worker,job,activity,null);
+    }
+    static @Nullable Site choose(ServerLevel l,Mob worker,RoadHand job,Activity activity,@Nullable Place interest){
         var origin=worker.blockPosition();
         var options=new ArrayList<Site>();
         if(activity==Activity.BENCH){
@@ -129,6 +132,8 @@ final class RoadSurvey {
                     Place place=view(l,spot);
                     int score=40-3*Math.abs(radius-focus)-Math.abs(y)*2;
                     if(place==preferred(job))score+=16;
+                    if(interest==Place.SKY && l.canSeeSky(spot.above()) || interest==Place.RIVER && place==Place.RIVER)
+                        score+=48;
                     if(place!=Place.EAVES && place!=Place.SKY)score+=7;
                     if(l.isRainingAt(spot))score-=18;
                     options.add(new Site(spot,patch,place,score));

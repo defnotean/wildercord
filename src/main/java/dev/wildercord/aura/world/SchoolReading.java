@@ -113,7 +113,7 @@ enum SchoolReading {
             case GALE      -> exit.choose(0,late?2:1,2,3);                // cut across the other wing
             case STONE     -> exit.choose(2,phase>0?1:0,1,3);             // press or wait on the stamp
             case RIME      -> exit.choose(late?3:0,2,1,3);                // lattice and weave
-            case THUNDER   -> exit.choose(phase==0?1:2,phase==0?1:2,3,0); // draw, then three aimed drops
+            case THUNDER   -> exit.choose(phase==0?1:2,phase==0?1:2,3,0); // two aimed drops, then draw
             case VERDANT   -> exit.choose(2,late?1:0,3,1);                // turn the hook or close the roots
             case HOLLOW    -> exit.choose(late?3:1,3,2,0);                // two flanks on a single mark
             case STARLIT   -> exit.choose(phase==0?3:1,phase==0?3:1,2,0); // one mark becomes three
@@ -125,6 +125,93 @@ enum SchoolReading {
             case ECHO      -> exit.choose(phase==0?0:2,phase==0?0:2,3,1); // second point turns
             case DAWN      -> exit.choose(2,3,late?3:0,1);                // turn twice or climb
             case VENOM     -> exit.choose(1,phase>0?3:2,3,0);             // hook the return or chase
+        };
+    }
+
+    /** The four local slots in the published catalogue. The reserve
+     * fills a collision with the opening. The other three are chosen
+     * by a completed strike, a checked one or a complete escape. */
+    private record Return(int reserve,int landed,int checked,int escaped){}
+    private Return returns(){
+        return switch(this){
+            //                      spare  hit  stop  miss
+            case EMBER     -> new Return(1, 3, 2, 0); // Bonfire on a hit, fan on the shield
+            case GALE      -> new Return(2, 0, 1, 3); // vault over the brace, turn on a runner
+            case STONE     -> new Return(3, 2, 0, 1); // go under a guard or press a sidestep
+            case RIME      -> new Return(1, 2, 3, 0); // skate through, split or pin
+            case THUNDER   -> new Return(2, 3, 1, 0); // change height after contact
+            case VERDANT   -> new Return(3, 1, 2, 0); // vault to hook, gather a checked edge
+            case HOLLOW    -> new Return(2, 1, 0, 3); // catch the abandoned mark from both sides
+            case STARLIT   -> new Return(1, 3, 0, 2); // hold a block under the falling point
+            case HOURGLASS -> new Return(3, 0, 1, 2); // pendulum a shield, wind round a miss
+            case CRIMSON   -> new Return(1, 0, 2, 3); // cross, squeeze or chase with claws
+            case TIDE      -> new Return(2, 0, 3, 1); // return from the crest or reel the runner
+            case IRON      -> new Return(3, 1, 0, 2); // pin after a hit, ram a brace
+            case DUNE      -> new Return(3, 2, 1, 0); // slide under a guard or change flanks
+            case ECHO      -> new Return(2, 1, 3, 0); // fold the fork against a stop
+            case DAWN      -> new Return(1, 2, 0, 3); // salute a guard, climb after a miss
+            case VENOM     -> new Return(2, 3, 0, 1); // bury the fangs or leave a coil
+        };
+    }
+
+    int replyTo(int opening,MasterRematch.Result result){
+        Return route=returns();
+        int pick=result.follow(route.landed,route.checked,route.escaped);
+        return pick==opening?route.reserve:pick;
+    }
+
+    int rematch(Habit habit,int phase,MasterRematch.Trial trial,int meetings){
+        // A school remembers the visitor's particular habit. Their
+        // previous win, later phases and the Gauntlet change which
+        // answer opens the test. A new visitor still sees the primer.
+        int first=selection(habit,0,false,-1);
+        if(first==0)first=returns().reserve;
+        var response=switch(habit){
+            case BRACE,REPLY -> MasterRematch.Result.CHECKED;
+            case CLOSE,LAND -> MasterRematch.Result.LANDED;
+            default -> MasterRematch.Result.EVADED;
+        };
+        int next=replyTo(first,response);
+        if(next==0)next=replyTo(first,response==MasterRematch.Result.EVADED?
+            MasterRematch.Result.CHECKED:MasterRematch.Result.EVADED);
+        // The third distinct choice among local forms 1, 2 and 3.
+        int last=6-first-next;
+        // Recognition grows over three meetings. Rotate every mode
+        // together so the same pupil can still tell which trial it is.
+        int offset=switch(trial){
+            case CHALLENGE -> 0;
+            case RETURN -> 1;
+            case GAUNTLET -> 2;
+        };
+        return switch((phase+offset+meetings-1)%3){
+            case 0 -> first;
+            case 1 -> next;
+            default -> last;
+        };
+    }
+
+    /** The three signatures drawn as ordinary blade techniques also
+     * have a deliberate entry against a familiar habit. The other
+     * schools already have their own dedicated signature slots. */
+    boolean invitesSignature(Habit current){
+        return switch(this){
+            case ECHO -> current==Habit.BRACE || current==Habit.CLOSE || current==Habit.REPLY || current==Habit.ORBIT;
+            case DAWN -> current==Habit.BRACE || current==Habit.LAND || current==Habit.REPLY || current==Habit.ORBIT;
+            case VENOM -> current==Habit.BRACE || current==Habit.CLOSE || current==Habit.SPRING || current==Habit.ORBIT;
+            default -> false;
+        };
+    }
+
+    int afterSignature(MasterRematch.Result result){
+        // Echo tests the same line twice, then asks for a change of
+        // height or a new mark. Dawn and Venom both punish a missed
+        // turn, but only the former asks the pupil to look away.
+        return switch(this){
+            //                     hit  stop  miss
+            case ECHO  -> result.follow(1, 3, 2); // Chamber Music, Twin Overtones, Answering Bells
+            case DAWN  -> result.follow(1, 2, 3); // Solar Disc, Sundial Sweep, Sky Ladder
+            case VENOM -> result.follow(3, 2, 1); // Snake's Nest, Hooked Fangs, Shed Skin
+            default -> -1;
         };
     }
 

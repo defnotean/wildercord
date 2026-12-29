@@ -75,14 +75,14 @@ public final class AuraSlash {
 		Entity[] first = {null};
 		int edge = carrying ? spell.color() : -1;
 		dev.wildercord.compat.McEntities.swing(player, InteractionHand.MAIN_HAND, true);
-		Aura.sound(player, "aura_slash", 1.0F, weak ? 0.8F : 1.0F);
-		if (carrying) {
+		Aura.sound(player, "aura_slash", carrying ? .8F : 1.0F, weak ? 0.8F : 1.0F);
+		if (carrying && !dev.wildercord.cast.BladeCasting.releaseSound(spell.cast(), spell.root(), origin)) {
 			Aura.sound(player, "aura_spellblade", 1.0F, 1.25F);
 		}
 		AuraVfx.slashStart(player.level(), origin, flat, color);
 		// The blade's draw as the crescent leaves it, and the method's technique sound under the slash's own.
 		AuraFx.trail(player, AuraFxRules.Stroke.DRAW, false, weak ? 1.0F : 1.3F);
-		AuraFx.sound(player, AuraFx.Sound.ART, 0.6F, weak ? 0.85F : 1.1F);
+		AuraFx.sound(player, AuraFx.Sound.ART, carrying ? .32F : 0.6F, weak ? 0.85F : 1.1F);
 		Crescents.Cut base = cutter(player);
 		Crescents.Cut cut = !carrying ? base : (flight, target) -> {
 			float taken = base.cut(flight, target);

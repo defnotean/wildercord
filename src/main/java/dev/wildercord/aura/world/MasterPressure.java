@@ -10,6 +10,10 @@ import static java.lang.Math.*;
  * The record lives and dies with the challenger in SecondIntention.
  */
 final class MasterPressure {
+    static boolean raiseHere(boolean fighting,boolean main,boolean off){
+        return fighting && (main || off);
+    }
+
     enum Exit {
         UNKNOWN, LEFT, RIGHT, THROUGH, BACK;
         int choose(int left,int right,int through,int back){
@@ -67,23 +71,29 @@ final class MasterPressure {
     }
     private final Evidence[] replies={new Evidence(),new Evidence(),new Evidence()};
     private Warning watching;
+    final MasterFootwork footwork=new MasterFootwork();
     private long seen=Long.MIN_VALUE;
     private long latestBlock=-1000,bindAt=-1,restUntil=-1,lastVolley=-1000;
     private int confirmed,raised,volleys;
+    private int backing;
+    private double stride,retreat;
+    private long lastRetreat=-1000;
     private int blocks,binds,catches,adjusted,approaches;
     private int beats,contacts,wounds,changed;
 
     void observe(long now,boolean shielding,boolean continuous){
         if(!continuous){
             for(var answer:replies)answer.record(Exit.UNKNOWN,now);
-            confirmed=volleys=0;
+            confirmed=volleys=backing=0;
+            stride=retreat=0;
         }
         // Losing sight at *any* point breaks the hold. A visitor can
         // also tap down the shield after the warning and raise it late.
         if(!continuous || now!=seen+1){
-            raised=0;
+            raised=backing=0;
             bindAt=-1;
             watching=null;
+            footwork.clear();
         }
         seen=now;
         raised=shielding?min(80,raised+1):0;
@@ -105,7 +115,8 @@ final class MasterPressure {
 
     Exit answer(MasterTechniques.Technique opening,long now){
         if(now!=seen)return Exit.UNKNOWN;
-        return replies[tell(opening).ordinal()].guess(now);
+        var turn=footwork.guess(now);
+        return turn!=Exit.UNKNOWN?turn:replies[tell(opening).ordinal()].guess(now);
     }
 
     /** Read only at a new warning. Prefer the existing velocity lead if
@@ -125,6 +136,7 @@ final class MasterPressure {
             default -> n;
         };
         double advance=clamp(opening.impact(0)*.12*school.lead+.074*phase,.68,1.89);
+        if(footwork.guess(now)==direction)advance=footwork.offset(range,school);
         if(direction==Exit.THROUGH)advance=min(advance,range-1.34);
         var predicted=original.subtract(at);
         double covered=predicted.dot(exit);
@@ -132,6 +144,7 @@ final class MasterPressure {
         if(covered<-.23 || covered>=advance)return original;
         var next=predicted.add(exit.scale((advance-covered)*.82));
         if(next.lengthSqr()>3.17*3.17)return original;
+        footwork.proposed(now);
         adjusted++;
         return at.add(next);
     }
@@ -166,6 +179,7 @@ final class MasterPressure {
 
     /** A cancelled exchange grants no free second attempt. */
     void cancel(){
+        footwork.clear();
         bindAt=-1;
         watching=null;
     }
@@ -181,10 +195,29 @@ final class MasterPressure {
             || habit==SecondIntention.Habit.HEAL;
     }
 
+    /** An archer can stand still while the arrow flies and then back
+     * away as the master arrives. Remember a sustained, visible retreat
+     * briefly. An actual advance defeats that assumption. */
+    void retreat(long now,boolean bow,double out){
+        if(!bow || out<-.095){
+            backing=0;
+            retreat=0;
+            return;
+        }
+        if(out<.08){backing=0;return;}
+        stride=backing==0?out:stride*.78+out*.22;
+        if(++backing>=9){
+            backing=9;
+            retreat=clamp(stride,0,.21);
+            lastRetreat=now;
+        }
+    }
+
     /** Two real navigation goals, both committed on the observed side
      * of a runner. If they turn, the master has to finish the approach
      * before trying a fresh tell. The pathfinder can reject either leg. */
-    record Route(Vec3 first,Vec3 second,int turn,int duration,double speed){
+    record Route(Vec3 first,Vec3 second,int turn,int duration,double speed,double range){
+        boolean close(double gap){return gap<=range;}
         Vec3 point(int elapsed){return elapsed<turn?first:second;}
         boolean advance(int elapsed){return elapsed>=0 && elapsed<duration;}
     }
@@ -193,13 +226,23 @@ final class MasterPressure {
         var n=target.subtract(start).multiply(1,0,1).normalize();
         double sign=abs(across)<.035?(approaches%2==1?-1:1):signum(across);
         var side=new Vec3(-n.z,0,n.x).scale(sign);
-        double lead=clamp(abs(across)*15,0,2.5);
+        double lead=clamp(abs(across)*20,0,3.11);
         double distance=start.distanceTo(target);
-        double reach=clamp(distance-2.46+clamp(outward*17,-1.6,3.27),3.1,12.8);
         var run=school.pursuit(lead,approaches,phase);
+        double pace=outward;
+        if(outward>=-.04 && seen>=lastRetreat && seen-lastRetreat<=70)
+            pace=max(outward,retreat*.92);
+        double time=run.turn()+.64*(run.limit()-run.turn());
+        double reach=clamp(distance-2.26+clamp(pace*time,-1.6,4.18),3.1,12.8);
         var first=start.add(n.scale(reach*run.first())).add(side.scale(run.angle()));
         var second=start.add(n.scale(reach)).add(side.scale(run.intercept()));
-        return new Route(first,second,run.turn(),run.limit(),run.speed());
+        // Six blocks was an admission threshold, not a good place to
+        // cut. Work back from the usual entry's available travel. The
+        // following choice must still pass all the ordinary checks.
+        int form=SchoolForms.FIRST+school.ordinal()*SchoolForms.PER_SCHOOL+school.reach;
+        var entry=SchoolForms.byId(form);
+        double horizon=SwordApproach.opening(entry)-max(0,pace)*entry.beats().getFirst().tell();
+        return new Route(first,second,run.turn(),run.limit(),run.speed(),clamp(horizon-.47,2.85,4.3));
     }
 
     boolean firstApproach(){return approaches==0;}

@@ -67,8 +67,13 @@ public final class CityDressGalleryTest extends BuildingGallery {
             boolean crown=person.job()==Archetype.GUILD_MASTER || person.job()==Archetype.JEWELER_BANKER;
             double height=scale*(high?1.238:crown?1.162:1.089);
             double range=scale*(person.job()==Archetype.CITY_WATCHMAN?4.70:high?4.22:crown?4.03:3.773);
+            // The quill, open folio and key stand forward of the body.
+            // A flatter view keeps both shoes and the top of the key in
+            // the portrait while showing the front of the book and cloak.
+            boolean guild=person.job()==Archetype.GUILD_RECEPTIONIST || person.job()==Archetype.GUILD_MASTER;
+            double rise=guild?.14*scale:.332;
             waitPose(person,false);
-            view(name,x-.484*range,height+.332,.886*range,x,height,0);
+            view(name,x-.484*range,height+rise,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);
             waitPose(person,true);
             boolean across=person.job()==Archetype.CARPENTER_MASON || person.job()==Archetype.BLACKSMITH;
@@ -81,7 +86,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
                 double ox=other.x(),ratio=CityDress.height(other.job(),other.style())/scale;
                 double r=range*ratio;
                 String id=name+"_cut_"+other.cut();
-                view(id,ox-.484*r,height*ratio+.332,.886*r,ox,height*ratio,0);
+                view(id,ox-.484*r,height*ratio+(guild?rise*ratio:rise),.886*r,ox,height*ratio,0);
                 view(id+"_turn",ox+.59*r,height*ratio+.2,.92*r,ox,height*ratio,0);
                 client.runOnClient(mc->{
                     var e=mc.level.getEntity(other.network());
@@ -131,18 +136,30 @@ public final class CityDressGalleryTest extends BuildingGallery {
             waitPose(model,false);
             double x=model.x();
             String label="catch_"+model.cut();
-            view(label,x-1.25,1.41,-6.25,x,1.14,-10);
-            view(label+"_turn",x+1.66,1.36,-6.35,x,1.11,-10);
+            double angle=model.cut()==3?-1:1;
+            view(label,x-1.25*angle,1.41,-6.25,x,1.14,-10);
+            view(label+"_turn",x+1.66*angle,1.36,-6.35,x,1.11,-10);
+            // Fan extended, balance tipped and crab snapping shut.
+            waitPose(model,switch(model.cut()){
+                case 1 -> .35F;
+                case 2 -> .31F;
+                default -> .51F;
+            });
+            view(label+"_work",x-.96*angle,1.37,-6.22,x,1.14,-10);
         }
     }
 
     private void waitPose(Model person,boolean working){
+        waitPose(person,working?.424F:-1F);
+    }
+
+    private void waitPose(Model person,float phase){
         int n=person.network();
         float length=CityDress.seconds(person.job());
         int wait=client.computeOnClient(mc->{
             int elapsed=mc.level.getEntity(n).tickCount+Math.floorMod(n*71,239)+delay(false);
             float period=(length+2.9F)*20;
-            float remaining=(working?length*8.48F:length*20+11)-elapsed%period;
+            float remaining=(phase<0?length*20+11:length*20*phase)-elapsed%period;
             return (int)Math.ceil(remaining<0?remaining+period:remaining);
         });
         if(wait>0)client.waitTicks(wait);

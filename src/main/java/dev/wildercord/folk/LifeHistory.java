@@ -27,7 +27,8 @@ public record LifeHistory(Temperament nature,List<Tie> ties,List<Memory> memorie
         LIED(5,CAUTION,1), APOLOGY(4,PATIENCE,1), TRIP(5,CURIOSITY,1), CATCH(4,PLAYFULNESS,1),
         RETURN(3,SOCIABILITY,1), RIVAL(4,PRIDE,1), REPAIR(6,HONESTY,1), REFUSED(2,INDEPENDENCE,1),
         RUMOUR(1,CURIOSITY,0), FIRST_SUCCESS(8,COURAGE,1), PARDON(5,TEMPER,-1),
-        REPORTED(4,DISCIPLINE,1), DANGER(3,CAUTION,1), INVITED(2,SOCIABILITY,0), LOST_FISH(2,PATIENCE,1);
+        REPORTED(4,DISCIPLINE,1), DANGER(3,CAUTION,1), INVITED(2,SOCIABILITY,0), LOST_FISH(2,PATIENCE,1),
+        BIRTH(9,LOYALTY,0);
         final int weight,delta;
         final Temperament.Trait trait;
         Event(int significance,Temperament.Trait trait,int delta){
@@ -51,6 +52,9 @@ public record LifeHistory(Temperament nature,List<Tie> ties,List<Memory> memorie
             Codec.INT.optionalFieldOf("cost",0).forGetter(Memory::cost)
         ).apply(i,Memory::new));
         int importance(long now){
+            // Keep the two people who raised us even in a very busy
+            // household. Successive litters may outgrow a parent's book.
+            if(what==Event.BIRTH && subject.equals("my_child"))return 64-(int)min(22,max(0,now-when)/24000);
             return what.weight>=6?80+what.weight:what.weight*8-(int)min(40,max(0,now-when)/24000);
         }
     }
@@ -76,6 +80,7 @@ public record LifeHistory(Temperament nature,List<Tie> ties,List<Memory> memorie
         Tie change(Event e){
             return switch(e){
                 case RESCUE->plus(14,10,12,12,-7,-10,6,1);
+                case BIRTH->plus(10,12,1,13,0,-3,5,0);
                 case MET->plus(0,0,0,0,0,0,1,0);
                 case FED,SHARED->plus(3,5,1,2,-2,-3,4,0);
                 case HELP,COVERED->plus(7,6,5,4,-2,-2,5,1);
@@ -118,9 +123,14 @@ public record LifeHistory(Temperament nature,List<Tie> ties,List<Memory> memorie
         }
         return null;
     }
+    public boolean raisedBy(UUID parent){
+        var birth=last(parent,Event.BIRTH);
+        return birth!=null && birth.subject.equals("my_parent");
+    }
     public LifeHistory learn(UUID self,Memory m){
         if(m.other.equals(self) || m.other.equals(NONE))return this;
         Memory recent=last(m.other,m.what);
+        if(recent!=null && m.what==Event.BIRTH)return this;
         if(recent!=null && m.when>=recent.when && m.when-recent.when<(m.what.weight<=3?1100:48)
             && m.subject.equals(recent.subject))return this;
         var next=new ArrayList<>(ties);

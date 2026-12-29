@@ -18,7 +18,8 @@ def nyxara():
         'pink':'bc1886 ff46ad ff9cca',
         'blush':'efa5e5 ffcbef fffffa',
         'star':'7827ae b757dc e299f5',
-    },{'pink':'glow','blush':'glow','star':'glow'})
+        'light':'533673 824e94 ac74cc d397f1 fbcaff',
+    },{'pink':'glow','blush':'glow','star':'glow','light':'glow'})
     body=r.root.joint('thorax',0,33,0)
     bands(body,('black','violet','indigo'),
           R(26.72,3.45,3.94,1.01,0,1.41),R(31.23,5.23,6.12,1.28,0,.42),
@@ -42,7 +43,7 @@ def nyxara():
     # craggy muted silhouette behind the bright rim is the eclipsed face.
     halo=body.joint('orbital',0,57,1.5)
     r.texture('crater',8,5,lambda x,y:('indigo',1 if (x+y*3)%11 else 2))
-    r.texture('silver',7,4,lambda x,y:('lilac',2 if (x+y*3)%7 else 3))
+    r.texture('silver',7,4,lambda x,y:('light',2 if (x+y*3)%7 else 3))
     def moon(ink,rows,z):
         for (y0,i,o),(y1,u,v) in zip(rows,rows[1:]):
             cut(halo,ink,R(y0,o-i,2.11,min(.12,(o-i)*.17),(o+i)/2,z),
@@ -59,42 +60,55 @@ def nyxara():
               .93+(d%3)*.64,1.49,1.0,.21)
     for i in range(11):
         p=arc(0,56,9.68+(i%3)*.86,17+i*32,1-1.47*(i%3))
-        halo.box(('violet','purple','star')[i%3],*p,1.07+(i%4)*.2,1.23+(i%2)*.6,1.64,rz=31*i)
+        halo.box(('violet','indigo','violet')[i%3],*p,1.04+(i%4)*.17,1.17+(i%2)*.5,1.61,rz=31*i)
 
     # (height, inside edge, outside edge, sweep). The forward and
     # reverse sides share the same markings, including under a roll.
-    upper=[(33.57,1.62,6.53,0),(33.79,2.31,17.01,-.32),(34.09,5.24,25.71,-.76),
-           (40.09,10.41,28.86,-1.01),(44.28,14.06,30.04,-1.03),
+    upper=[(33.57,1.62,6.53,0),(34.04,2.31,11.01,-.32),(34.74,3.99,17.21,-.76),
+           (35.19,5.12,22.73,-.82),(35.53,6.21,26.47,-.83),(40.09,10.41,28.86,-1.01),(44.28,14.06,30.04,-1.03),
            (48.86,16.55,30.69,-.51),(53.77,17.63,29.27,.14),
            (57.86,17.67,26.79,.82),(61.83,16.19,23.15,1.4),
            (65.24,13.11,18.48,1.92),(67.72,9.57,13.53,2.32),(69.16,6.22,6.47,2.71)]
-    lower=[(-.81,22.33,22.58,2.6),(3.83,22.53,24.73,1.96),
-           (9.74,20.27,26.26,1.09),(14.13,17.59,26.34,.21),
-           (19.49,13.78,25.94,-.49),(23.83,10.23,26.49,-.84),
+    lower=[(2.53,24.64,24.88,2.6),(5.47,23.17,25.96,1.96),
+           (9.63,20.26,27.52,1.09),(14.13,18.03,27.89,.21),
+           (19.49,13.78,27.24,-.49),(23.83,10.23,26.49,-.84),
            (26.69,8.46,25.21,-.57),(31.83,5.11,20.31,.23),
            (32.51,2.62,13.41,.8),(33.48,2.11,5.76,1.02)]
     def sample(a,b,x,y,first):
-        cx,cy=(23.26,41.83) if first else (15.21,25.72)
+        cx,cy=(23.26,41.83) if first else (15.21,25.03)
         dx,dy=abs(x-cx),abs(y-cy)
         d=max(dx,dy,(dx+dy)*.76)
         if d<4.62:
-            if d<1.66:return ('blush',4) if dx>1.11 and y>cy+.63 else ('indigo',0)
-            if d<2.32:return 'blush',3 if y<cy-.69 else 2
-            if d<3.16:return 'pink',3 if x<cx else 2
+            if d<1.36:return ('blush',2) if dx>.86 and y>cy+.67 else ('indigo',1)
+            if d<1.83:return 'blush',2 if y<cy-.69 else 1
+            if d<2.63:return 'pink',2 if x<cx else 1
+            if d<3.27:return 'pink',0
             return 'purple',1 if d<3.89 else 0
         u,v=int(x*2),int(y*2)
-        if (u*17+v*31)%203==6:return 'blush',4
+        if (u*17+v*31)%193==6:return 'blush',4
+        grain=(u//4+v//3+(u+v*5)%3)%7
         edge=min(x-a,b-x)
         if edge<.61:return ('glass',4 if y>57 else 2) if first else ('lilac',4)
         if first:
             if y>48 and x-a<1.84:return 'indigo',0
-            if y>44 and b-x<max(1,(y-43)*.31):
-                return ('glass',4) if b-x<2.2 and y>58 else ('lilac',3 if (u+v)%7<4 else 2)
+            # The broken edge of the eclipse lights the upper margin
+            # in flecks. The dark diagonal beneath it is the main rib.
+            arc=b-x
+            if y>44 and arc<max(1,(y-43)*.33)+(grain==4):
+                if grain==3 and y>=55:return 'blush',2
+                return ('glass',4) if arc<1.61 and y>58 else ('light',3 if grain<4 else 2)
+            if arc<max(1,(y-43)*.33)+1.54 and y>49:return 'violet',0
             if abs(y-33.33-x*.72)<.74:return 'violet',3
-            if y<37.26 and x>7:return 'purple',2
+            if y<36.87+.043*x and x>7:
+                if y<34.63+x*.071:return 'lilac',2
+                return 'purple',2 if grain<4 else 1
             if y>46.31:return 'indigo',1 if x-a<6.93 else 2
-        elif b-x<1.94 or y<11.4:
-            return 'lilac',4 if y<4 else 2
+        else:
+            if y<15.36+(grain==4) and x-a<1.48+(14.8-y)*.41:
+                return 'light',3+int(grain==1) if y<10.12 else 2
+            if b-x<1.67 or x-a<1.31:return 'lilac',3
+            if y>30-.16*(x-15):return 'lilac',2+int(grain<3)
+            if abs(y-30+(x-6)*.51)<.57:return 'violet',2
         if (u+v*2)%17<3 or (u*2+v)%29<2:return 'violet',2
         return 'indigo',3 if x>22 else 2
     def wing_sheet(joint,outline,first,s,offset):
@@ -133,16 +147,16 @@ def nyxara():
             y=39.62+i*1.51
             x=(2.82,3.61,4.43,5.41,7.01,8.62,10.21)[i]
             p=(s*x,y,-4.94+i*.18)
-            strip(horn,'pearl',p,offset(p,-s*(.33+i*.06),3.23-i*.18),1.02,.69,end=(.12,.18))
-            strip(horn,'pearl',p,offset(p,s*2.49,.69),1.13,.75,end=(.12,.14))
+            strip(horn,'pearl',p,offset(p,-s*(.33+i*.06),3.23-i*.18),1.52,.84,end=(.14,.22))
+            strip(horn,'pearl',p,offset(p,s*2.49,.69),1.59,.87,end=(.14,.16))
         for i in range(3):
             leg=body.joint(n+'_leg_'+str(i),3*s,32-i,0)
             end=(s*(8.61-i*1.62),26.41-2.13*i,-5.87+i*1.63)
             foot=leg.joint(n+'_tarsus_'+str(i),*end)
             strip(leg,'black',(3*s,32-i,0),end,1.24,1.08,end=(.67,.71))
             bevel(leg,'purple',*end,1.01,1.09,.97,.22,rz=s*45)
-            mid=offset(end,s*.71,-6.41,1.2)
-            taper(foot,('indigo','black'),(*end,.73),(*mid,.63),(*offset(mid,s*1.82,-4.17,2.74),.16))
+            mid=offset(end,s*.71,-5.08,1.2)
+            taper(foot,('indigo','black'),(*end,.73),(*mid,.63),(*offset(mid,s*1.82,-3.29,2.74),.16))
         for j,outline in enumerate((upper,lower)):
             primary=j==0
             segment=('upper_' if primary else 'lower_')+n
@@ -154,34 +168,49 @@ def nyxara():
             if primary:
                 vein('violet',(1.76,34,-.53,1.32),(10.11,37.06,-1.38,.76),
                      (16.78,45.08,-1.37,.61),(26.01,52.46,-.63,.12))
-                vein('lilac',(25.53,37.41,-.57,2.22),(25.94,33.02,-.32,.19))
+                vein(('purple','lilac'),(27.54,40.89,-.64,2.79),
+                     (26.95,36.43,-.47,2.21),(25.02,33.95,-.29,.16))
                 vein(('purple','glass'),(29.11,53.76,.1,1.47),(31.36,47.12,-.34,1.51),(31.79,40.71,-.91,.19))
             else:
                 vein(('violet','lilac'),(5.86,31.29,-.53,2.72),(11.23,24.04,-1.06,2.19),
-                     (16.51,11.79,-.49,.17))
-                vein(('purple','lilac'),(17.72,29.23,-.36,2.37),(25.43,27.11,-.68,3.12),
+                     (18.81,13.97,-.49,.17))
+                vein(('purple','lilac'),(17.72,29.23,-.36,2.81),(25.43,27.11,-.68,3.64),
                      (30.54,21.56,-.81,.16))
             stars=[(26.57,52.68,-.44),(14.89,39.73,-1.6),(19,60,.91)] if primary else [
                     (21.54,22.39,-1.33),(19.63,17.14,-.98),(23.56,8.01,.53)]
             for i,(x,y,z) in enumerate(stars):
                 wing.box('blush' if i==0 else 'star',s*x,y,t+z,1.86,.47,.48)
                 wing.box('blush' if i==0 else 'star',s*x,y,t+z-.07,.43,2.45,.49)
-        silk=body
-        p=(s*2,27,4.64)
-        for i,(x,y) in enumerate([(5,20),(6,14),(11,9),(12,5),(10,1.65)]):
+        # Wind the two streamers behind the tarsi and let the light
+        # spread along the folds. A ribbon has broad faces and a broken hem.
+        silk=r.joints['abdomen_2']
+        p=(s*.87,21.49,5.13)
+        for i,(x,y) in enumerate([(1.73,16.43),(4.48,11.39),(8.91,7.44),(11.64,4.11),(11.85,-1.49)]):
             t=silk.joint('silk_'+n+str(i),*p)
-            q=(x*s,y,5.36+1.3*sin(i))
-            w=(.53,.86,1.37,1.91,1.47,.11)
-            strip(t,'purple' if i<3 else 'lilac',p,q,w[i],.69,end=(w[i+1],.67))
-            if i<4:bevel(t,'star',*offset(q,z=-.43),.77,.89,.51,rz=45)
+            q=((x+max(s,0)*min(1,i/3)*2.1)*s,y,7.18+1.3*sin(i))
+            w=(.42,.76,1.76,3.27,2.94,.19)
+            m=('indigo','violet','purple','lilac','light')[i]
+            cut(t,m,R(y,w[i+1],.79,min(.08,w[i+1]*.24),q[0],q[2]),
+                R(p[1],w[i],.79,min(.08,w[i]*.24),p[0],p[2]))
+            if i in (2,3,4):
+                strip(t,'light',offset(p,x=s*w[i]*.38,z=-.36),
+                      offset(q,x=s*w[i+1]*.34,z=-.36),.61,.46,end=(.32,.37))
+                strip(t,'light',offset(p,x=-s*w[i]*.37),
+                      offset(p,x=-s*w[i]*.18,y=-2.62-.64*i),.72,.53,end=(.11,.19))
+            if i<4:bevel(t,'star' if i%2 else 'blush',*offset(q,z=-.43),.72,.78,.44,rz=45)
             silk,p=t,q
     # Central train trails the last abdomen joint through a bank.
-    taper(abdomen,('purple','lilac','lilac','pink'),(0,16,5.71,.9),(-.81,8.21,6.35,1.37),
-          (1.67,3.81,6.76,2.83),(5.21,.04,6.15,2.49),(6.46,-4.17,5.67,.14))
+    taper(abdomen,('violet','purple','lilac','light','light'),
+          (0,16,5.71,1.21,.97),(.62,10,6.72,1.62,.93),(2.58,5.61,6.39,2.78,.88),
+          (7.15,1.88,6.04,3.51,.92),(9.54,-2.62,5.89,2.28,.82),(9.84,-6.13,5.91,.12,.25))
+    for x,y,z in ((.79,9.32,6.08),(2.67,5.38,5.76),(6.61,2.19,5.36),(9.78,-2.03,5.23)):
+        bevel(abdomen,'blush',x,y,z,.63,.87,.48,.23,rz=45)
+    for x,y in ((2.83,4.64),(5.47,2.59),(7.61,.51),(9.11,-1.56)):
+        strip(abdomen,'light',(x,y,6.22),(x-.65,y-3.69,6.03),1.27,.59,end=(.19,.23))
 
     for name,tempo,flap in [('idle',2.16,19),('stride',1.13,36)]:
         c=r.clip(name,tempo,True)
-        c.sway(body,(0,.93,0),move=True).sway(body,(3,4,3),.32)
+        c.sway(body,(0,.78,0),move=True).sway(body,(2,3,1.82),.32)
         c.sway(head,(-4,5,-6),.25).sway(halo,(0,12,8),.35)
         c.sway(halo,(0,1.57,.66),.54,move=True)
         for s,n in SIDES:
@@ -189,12 +218,12 @@ def nyxara():
             c.sway('lower_'+n,(0,flap*.73*s,-6*s),.039,base=(0,-s*8,-s*4))
             c.sway('plume_'+n,(-5,0,s*7),.44)
             for i in range(5):
-                c.sway('silk_'+n+str(i),(14,s*6,s*11),.3-i*.1)
+                c.sway('silk_'+n+str(i),(6.72,s*4,s*3.11),.3-i*.1)
             for i in range(3):
                 c.sway(n+'_leg_'+str(i),(9,7,s*6),.44-i*.09)
                 c.sway(n+'_tarsus_'+str(i),(-11,2,s*8),.32-i*.09)
         for i in range(5):
-            c.sway('abdomen_'+str(i),(7,1,4),.23-i*.07)
+            c.sway('abdomen_'+str(i),(3.51,1,1.29),.23-i*.07)
     for name,duration,at,fold,roll,wing in [
         ('crescent_sever',1.5,.44,-41,-34,53),
         ('prism_convergence',2.14,.57,46,7,-39),
@@ -206,7 +235,7 @@ def nyxara():
         c=r.clip(name,duration)
         eclipse=name=='total_eclipse'
         c.attack(body,(-8,roll*.41,roll),(24,-roll*.91,-roll*.71),(6,3,4),at)
-        c.attack(body,(0,5,1.84),(0,-.75,-9 if name=='lunar_dive' else -3),ZERO,at,True)
+        c.attack(body,(0,7,1.84),(0,.17,-9 if name=='lunar_dive' else -3),ZERO,at,True)
         c.attack(head,(0,-roll,-roll),(7,roll,roll*.66),ZERO,at)
         c.attack(halo,(13,34,-23),(-17,-58,40),(16,13,11),at)
         c.attack(halo,(0,5,-4),(0,-21 if eclipse else -4,-18 if eclipse else -7),
@@ -220,4 +249,7 @@ def nyxara():
             for i in range(3):
                 c.attack(n+'_leg_'+str(i),(11,17*s,12*s),(31,29*s,-14*s),ZERO,at+i*.02)
                 c.attack(n+'_tarsus_'+str(i),(7,-4,31*s),(4,-4,-11*s),ZERO,at+.05)
+    # Align the eyes with the 2.68-block gaze height used by the trial.
+    for clip in r.clips.values():
+        clip.move('root',{0:(0,7.94,0),1:(0,7.94,0)})
     return r

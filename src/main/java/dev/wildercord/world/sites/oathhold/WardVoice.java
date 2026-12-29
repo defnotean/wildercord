@@ -4,6 +4,7 @@ import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
+import dev.wildercord.folk.NumberNine;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
 import net.minecraft.network.chat.Component;
@@ -30,7 +31,9 @@ public record WardVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             int place=route==5?suggest(chart(b,proof)):route==7?LOOM:f.place();
             LanternRegister.point(p,new MarinerChart.Pin(MarinerRoute.WARDS,place));
         }
-        return words(f,b,proof,route);
+        var page=words(f,b,proof,route);
+        return f.story()!=null && f.story().gift()==Keepsake.WHORL?
+            NumberNine.bedside(actor,p,route,page):page;
     }
     private static final Choice ROAD=ask("Where should I take my news?",5);
     private static final Choice FIRE=ask("How does the quilt work?",4);

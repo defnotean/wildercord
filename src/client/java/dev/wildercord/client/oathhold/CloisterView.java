@@ -4,6 +4,7 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.world.sites.oathhold.Playbill;
 import dev.wildercord.world.sites.oathhold.Daybreak;
 import dev.wildercord.world.sites.oathhold.AbbeyLinen;
+import dev.wildercord.world.sites.oathhold.WashCourt;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -45,6 +46,8 @@ public final class CloisterView {
             var box=new AABB(x-11,y,z-40,x+11,y+17,z+40);
             if(!camera.cullFrustum.isVisible(box))continue;
             double u=(eye.z-z)*s,v=(x-eye.x)*s,dy=eye.y-y;
+            boolean arcade=s==1 && abs(u-WashCourt.LINE-4)<29 && abs(v-7)<27 && dy<23
+                && WashCourt.strung(level,o);
             var stack=context.poseStack();
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
@@ -66,6 +69,10 @@ public final class CloisterView {
                     int a=j*14-18;
                     if(abs(u-a-4)>37 || abs(v-7)>33 || dy>26)continue;
                     DryingLine.show(d,a,east,t,abs(u-a-4)<20 && abs(v-7)<17);
+                }
+                if(arcade){
+                    DryingLine.show(d,WashCourt.LINE,true,t,abs(u-WashCourt.LINE-4)<18 && abs(v-7)<15);
+                    if(abs(u+29)<14 && abs(v-4)<12)rack(d,-29,2,4);
                 }
                 if(east && u>2 && u<61 && v>-32 && dy<23)DryingLine.honey(d,t,night);
                 if(abs(u+30)<30 && dy<23 && abs(v)<30){

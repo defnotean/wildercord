@@ -25,5 +25,6 @@ public class CofferMimicRenderer extends WildMonsterRenderer<CofferMimic, Coffer
 	public void extractRenderState(CofferMimic mimic, MonsterRenderState state, float partial) {
 		super.extractRenderState(mimic, state, partial);
 		state.veil = mimic.shut(partial);
+		state.welcome = mimic.welcome(partial);
 	}
 }

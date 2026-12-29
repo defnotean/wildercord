@@ -54,6 +54,7 @@ public final class PilotBook {
     }
     static void init(){
         Data.init();
+        SecondWick.init();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var players=server.getPlayerList().getPlayers();
             boolean worked=false;

@@ -3,6 +3,7 @@ package dev.wildercord.wildlife;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.wildercord.Wildercord;
+import dev.wildercord.folk.FoxFriend;
 import dev.wildercord.mixin.FoxAccessor;
 import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -33,15 +34,20 @@ public final class FoxCompanions {
   var held=p.getItemInHand(hand);var bond=fox.getAttached(BOND);
   if(bond==null && fish(held)) {
    if(fox.level() instanceof ServerLevel level) {
-    held.consume(1,p);boolean success=fox.getRandom().nextDouble()<WildlifeRules.TAME_CHANCE;
-    if(success) {fox.setAttached(BOND,new Bond(p.getUUID(),true));fox.setPersistenceRequired();((FoxAccessor)fox).wildercord$trust(p);wake(fox);fox.setSitting(true);fox.getNavigation().stop();fox.setTarget(null);}
+    var offered=held.getItem();held.consume(1,p);boolean success=fox.getRandom().nextDouble()<WildlifeRules.TAME_CHANCE;
+    if(success) {fox.setAttached(BOND,new Bond(p.getUUID(),true));fox.setPersistenceRequired();((FoxAccessor)fox).wildercord$trust(p);wake(fox);fox.setSitting(true);fox.getNavigation().stop();fox.setTarget(null);
+     FoxFriend.fed(fox,p,offered,true);}
     level.sendParticles(success?ParticleTypes.HEART:ParticleTypes.SMOKE,fox.getX(),fox.getY()+.5,fox.getZ(),7,.3,.25,.3,.01);
    }
    return InteractionResult.SUCCESS;
   }
   if(bond==null || !bond.owner().equals(p.getUUID()))return InteractionResult.PASS;
   if(fish(held)) {
-   if(fox.getHealth()<fox.getMaxHealth() && !fox.level().isClientSide()) {held.consume(1,p);fox.heal(3);}
+   if(fox.getHealth()<fox.getMaxHealth() && !fox.level().isClientSide()) {
+    float before=fox.getHealth();var offered=held.getItem();
+    held.consume(1,p);fox.heal(3);
+    if(fox.getHealth()>before)FoxFriend.fed(fox,p,offered,false);
+   }
    return InteractionResult.SUCCESS;
   }
   if(held.isEmpty()) {
@@ -54,17 +60,36 @@ public final class FoxCompanions {
  public static void goals(Fox f) {f.getGoalSelector().addGoal(1,new Sit(f));f.getGoalSelector().addGoal(3,new Follow(f));}
  private static final class Sit extends Goal {
   private final Fox f;
+  private int attention,recheck;
+  private boolean watching;
   Sit(Fox f) {this.f=f;setFlags(EnumSet.of(Flag.MOVE,Flag.JUMP,Flag.LOOK));}
   public boolean canUse() {var b=f.getAttached(BOND);return b!=null && b.sitting() && !f.isInWater() && f.onGround();}
   public void start() {f.getNavigation().stop();wake(f);f.setSitting(true);}
-  public void tick() {f.getNavigation().stop();f.setSitting(true);}
-  public void stop() {f.setSitting(false);}
+  public void tick() {
+   f.getNavigation().stop();f.setSitting(true);
+   if(attention==0 && recheck-->0)return;
+   var bond=f.getAttached(BOND);
+   var keeper=bond==null?null:f.level().getPlayerByUUID(bond.owner());
+   if(keeper!=null && FoxFriend.watches(f,keeper)){
+    if(attention==0){
+     attention=15+Math.floorMod(f.getUUID().hashCode(),12);
+     if(!f.isInterested()){f.setIsInterested(true);watching=true;}
+    }
+    f.getLookControl().setLookAt(keeper,27,21);
+    if(--attention>0)return;
+    recheck=94;
+   }else recheck=7;
+   relax();
+  }
+  private void relax(){if(watching)f.setIsInterested(false);watching=false;attention=0;}
+  public void stop() {relax();recheck=0;f.setSitting(false);}
  }
  private static final class Follow extends Goal {
   private final Fox f;private Player owner;private int repath;
   Follow(Fox f) {this.f=f;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
   public boolean canUse() {var b=f.getAttached(BOND);owner=b==null || b.sitting()?null:f.level().getPlayerByUUID(b.owner());return owner!=null && owner.isAlive() && !owner.isSpectator() && f.distanceToSqr(owner)>64;}
-  public boolean canContinueToUse() {var b=f.getAttached(BOND);return b!=null && !b.sitting() && owner!=null && owner.isAlive() && !owner.isSpectator() && f.distanceToSqr(owner)>9;}
+  public boolean canContinueToUse() {var b=f.getAttached(BOND);return b!=null && !b.sitting() && owner!=null && b.owner().equals(owner.getUUID())
+    && owner.level()==f.level() && owner.isAlive() && !owner.isRemoved() && !owner.isSpectator() && f.distanceToSqr(owner)>9;}
   public void start() {wake(f);f.setSitting(false);repath=0;}
   public void tick() {f.getLookControl().setLookAt(owner,30,30);if(--repath<=0) {repath=10;f.getNavigation().moveTo(owner,1.2);}}
   public void stop() {owner=null;f.getNavigation().stop();}

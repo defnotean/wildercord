@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -72,7 +74,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
     private final Bout[] tests=new Bout[RINGS];
     private boolean running;
     private Throwable fail;
-    private int ticks,catches,approaches,blocks,adjusted,changed,clean,claims;
+    private int ticks,catches,approaches,blocks,adjusted,changed,clean,claims,reads;
     private Vec3 ring(int slot){return base.add((slot%4-1.5)*44,0,slot<4?-22:22);}
     private final class Bout {
         final SwordMaster master;
@@ -83,6 +85,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
         int drawings,recognized,contributors;
         int start=-1,finished=-1,offence=-1,retorts,shieldRest;
         MasterPressure.Result ledger=MasterPressure.Result.NONE;
+        MasterFootwork.Counts stepsRead=MasterFootwork.Counts.NONE;
         int guardTicks,fullSwings,attacks,chains,repeats,hits,threshold=-1,opportunities,escapes,
             punished,counters,shots,steps,attempts,rollAt,beatAt=-1,lastMove,swings,age,nextSwing,under;
         long began=-1,first=-1;
@@ -106,6 +109,9 @@ public final class SevenReadsTest implements FabricClientGameTest {
             guest.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
             guest.setAttached(AuraAttachments.AURA,new AuraAttachments.Data("gale",AuraRules.SOVEREIGN,
                 AuraRules.threshold(AuraRules.SOVEREIGN),100,0));
+            // Without the ordinary profile packet the observer drops the
+            // spawn, leaving an invisible opponent in the screen captures.
+            eye.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(guest)));
             level.addNewPlayer(guest);
             master=AuraWorld.SWORD_MASTER.create(level,EntitySpawnReason.COMMAND);
             if(master==null)throw new AssertionError("no Master");
@@ -125,7 +131,10 @@ public final class SevenReadsTest implements FabricClientGameTest {
             // Once a challenger dies the encounter can release their
             // record. Read each live total once, before the next tick.
             var observed=master.trialNotes(guest);
-            if(observed!=MasterPressure.Result.NONE)ledger=observed;
+            if(observed!=MasterPressure.Result.NONE){
+                ledger=observed;
+                stepsRead=master.departures(guest);
+            }
             if(guest.getCooldowns().isOnCooldown(guest.getOffhandItem()))shieldRest++;
             float loss=before-guest.getHealth();
             before=guest.getHealth();
@@ -248,6 +257,13 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 " blocks="+ledger.blocks()+" catches="+ledger.catches()+" binds="+ledger.binds()+
                 " shieldRest="+shieldRest+" approaches="+ledger.approaches()+" adjusted="+ledger.adjusted()+
                 " changed="+ledger.changed()+" retorts="+retorts+" start="+start+" stopped="+finished+" end="+end);
+            if(stepsRead.longest()>stepsRead.turns() || stepsRead.correct()+stepsRead.wrong()>stepsRead.attempts()
+                    || stepsRead.attempts()>0 && stepsRead.longest()<4)
+                throw new AssertionError("invalid observations "+id+" "+reply+" "+stepsRead);
+            System.out.println("FOOTWORK "+id+" "+MastersRules.schoolId(id)+" "+reply+
+                " turns="+stepsRead.turns()+" longest="+stepsRead.longest()+" attempts="+stepsRead.attempts()+
+                " correct="+stepsRead.correct()+" wrong="+stepsRead.wrong());
+            if(reply==Reply.READ)reads+=stepsRead.attempts();
             catches+=ledger.catches();
             blocks+=ledger.blocks();
             approaches+=ledger.approaches();
@@ -256,6 +272,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
             if(reply==Reply.READ && hits==0)clean++;
             if(reply==Reply.READ)claims+=counters;
             master.discard();guest.discard();
+            eye.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(guest.getUUID())));
             if(reply==Reply.SHIELD && guardTicks==0 || reply==Reply.HUG && fullSwings==0)
                 throw new AssertionError("player clocks "+id+" "+reply+" raised="+guardTicks+" swings="+fullSwings);
             if(first<0 || chains==0 || attacks==0)throw new AssertionError("did not fight "+id+" "+reply);
@@ -307,6 +324,9 @@ public final class SevenReadsTest implements FabricClientGameTest {
                     int r=n;
                     w.getServer().runOnServer(s->look(r));
                     c.waitTicks(23);
+                    int guestId=w.getServer().computeOnServer(s->tests[r].guest.getId());
+                    if(w.getServer().computeOnServer(s->tests[r].guest.isAlive()))
+                        c.waitFor(mc->mc.level.getEntity(guestId) instanceof net.minecraft.world.entity.player.Player,16);
                     c.takeScreenshot(TestScreenshotOptions.of("school_"+school+"_"+how.name().toLowerCase(java.util.Locale.ROOT)).disableCounterPrefix());
                 }
                 w.getServer().waitFor(s->fail!=null || !running,TIME+130);
@@ -316,6 +336,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
                 });
                 c.waitTicks(7);
             }
+            if(reads==0)throw new AssertionError("No alternating departure was recognized in sixteen timing controls");
             if(blocks==0 || catches==0 || approaches==0 || adjusted+changed==0 || clean==0 || claims==0)
                 throw new AssertionError("pressure totals blocks="+blocks+" catches="+catches+
                     " approaches="+approaches+" adjusted="+adjusted+" changed="+changed+" clean="+clean+" returns="+claims);

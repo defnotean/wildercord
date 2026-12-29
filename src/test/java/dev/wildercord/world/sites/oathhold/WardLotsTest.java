@@ -125,4 +125,97 @@ class WardLotsTest {
             assertFalse(OathholdOrigin.overlapsMajorFeature(a*600-20,b*744-20,a*600+20,b*744+20));
         }
     }
+
+    private static void mark(it.unimi.dsi.fastutil.ints.IntSet busy,CivicPlan p,int x,int z,int height){
+        var b=p.bounds();
+        for(int u=b[0];u<=b[2];u++)for(int v=b[1];v<=b[3];v++)for(int h=1;h<=height;h++){
+            var state=p.at(u,h,v);
+            if(state!=null && !state.isAir())busy.add(CivicRoads.pack(x+u,h+1,z+v));
+        }
+    }
+
+    @Test void serviceWindowsAndWellsMissExistingDoorsSleepersAndErrands(){
+        var busy=new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
+        var tools=java.util.EnumSet.noneOf(Trade.class);
+        var fountains=new java.util.HashMap<String,CivicPlan>();
+        int fronts=0,wells=0,courts=0;
+        for(int cx=-888;cx<=888;cx+=48)for(int cz=-888;cz<=888;cz+=48){
+            if(OathholdOrigin.overlapsMajorFeature(cx-20,cz-20,cx+20,cz+20))continue;
+            var b=WardPlan.at(cx-20,cz-20);
+            if(b.layout()!=WardPlan.Layout.STREET)continue;
+            var street=WardStreets.addresses(b);
+            int seats=0;
+            for(int i=0;i<street.length;i++){
+                var home=street[i];
+                var w=ServiceWindow.at(b,home,i);
+                var p=w.plan();
+                int x=w.u(4*w.hand())-home.x(),f=w.face();
+                assertTrue(p.at(x,1,0).is(ServiceWindow.tool(home.trade()).getBlock()));
+                assertTrue(home.house().plan().at(x,1,(home.house().d()+1)*f).is(SPRUCE_SLAB));
+                assertTrue(p.at(x,1,f).isAir(),"clear the working sill");
+                clear(p,x,0,f);
+                clear(p,x,0,2*f);
+                for(int u=-6;u<=6;u++)for(int v=0;v<=2;v++){
+                    for(int y=1;y<=5;y++){
+                        var set=p.at(u,y,v*f);
+                        if(Math.abs(u)<2)assertNull(set,"door");
+                        if(set==null || set.isAir() || y>3)continue;
+                        var was=home.house().plan().at(u,y,(home.house().d()+v)*f);
+                        assertTrue(was!=null && !was.isAir(),"new footprint at "+home+" "+u+","+y+","+v);
+                    }
+                }
+                if(w.home()==0){
+                    var seat=p.at(-x,1,f);
+                    assertEquals(f<0?Direction.NORTH:Direction.SOUTH,StreetSeat.Place.facing(seat));
+                    assertTrue(StreetSeat.Place.row(seat,p.at(-x+f,1,f)));
+                    clear(p,-x,0,2*f);
+                    clear(p,-x+f,0,2*f);
+                    seats++;
+                }
+                mark(busy,p,w.x(),w.z(),5);
+                tools.add(home.trade());
+                fronts++;
+            }
+            assertEquals(1,seats);
+            courts++;
+            int trim=b.roll()/3%3;
+            if(trim==0)continue;
+            var theme=WardStreets.theme(b);
+            var fixture=fountains.computeIfAbsent(theme.name()+trim,k->{
+                var drawing=new CivicPlan(p->SmallGardens.fountain(p,theme,trim==2));
+                ShipyardTest.together(k,drawing);
+                return drawing;
+            });
+            var p=WardStreets.yard(b);
+            int side=trim==2?-1:1;
+            assertEquals(3,p.at(side,3,0).getValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL));
+            assertTrue(p.at(side,3,0).is(WATER_CAULDRON));
+            for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
+                if(Math.max(Math.abs(x),Math.abs(z))<2){
+                    if(trim==2 || x!=0 || z!=0)assertTrue(p.at(x,1,z).is(WATER));
+                }else if(trim==1 || z!=0)clear(p,x,1,z);
+            }
+            mark(busy,fixture,cx,cz,12);
+            wells++;
+        }
+        assertEquals(291,courts);
+        assertEquals(1164,fronts);
+        assertEquals(199,wells);
+        assertEquals(8,fountains.size());
+        assertEquals(java.util.EnumSet.allOf(Trade.class),tools);
+        assertFalse(CivicRoads.all().isEmpty());
+        for(var h:CivicRoads.all()){
+            var head=CivicRoads.local(h.pillow);
+            var foot=head.relative(h.head.getOpposite());
+            assertFalse(busy.contains(h.pillow));
+            assertFalse(busy.contains(CivicRoads.pack(foot.getX(),foot.getY(),foot.getZ())));
+            for(var path:java.util.List.of(h.sleep,h.wash,h.dinner,h.leisure,h.visit))
+                for(int j=0;j<=path.last();j++){
+                    int p=path.step(j);
+                    if(CivicRoads.y(p)>13)continue;
+                    if(busy.contains(p)||busy.contains(p+1)||busy.contains(p+2))
+                        fail("route to "+path.place+" at "+CivicRoads.local(p));
+                }
+        }
+    }
 }

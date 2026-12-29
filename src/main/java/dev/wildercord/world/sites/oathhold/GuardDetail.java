@@ -13,6 +13,10 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -28,7 +32,14 @@ import org.jspecify.annotations.Nullable;
  */
 public final class GuardDetail extends Goal {
     private record Order(UUID subject,Vec3 post,Vec3 mark,long seen,long deadline){}
+    // A vanilla sweep passes the same source instance to the primary
+    // strike and its collateral contacts before setLastHurtMob runs.
+    // Only the player's own direct strike is retained. No entity lookup
+    // by old target id, and no saved or networked combat history.
+    private record Swing(DamageSource source,Vec3 at,long tick,boolean warned){}
     private static final class Data {
+        static final AttachmentType<Swing> CUT=AttachmentRegistry.create(Wildercord.id("watch_rescue_cut"));
+        static final AttachmentType<Long> WARNED=AttachmentRegistry.create(Wildercord.id("watch_last_warning"));
         static final AttachmentType<Set<UUID>> DETAIL=AttachmentRegistry.create(Wildercord.id("watch_detail"));
         static final AttachmentType<Order> ORDER=AttachmentRegistry.create(Wildercord.id("knight_report"));
         static final AttachmentType<Long> REST=AttachmentRegistry.create(Wildercord.id("guard_break"));
@@ -61,7 +72,54 @@ public final class GuardDetail extends Goal {
         }
         @Override public void start(){super.start();reaction.start(knight);}
         @Override public boolean canContinueToUse(){return reaction.current(knight) && super.canContinueToUse();}
-        @Override public void stop(){reaction.stop(knight);super.stop();}
+        @Override public void stop(){if(reaction.stop(knight))super.stop();}
+    }
+    enum Contact {ASSAULT,DEFENCE,WARNING,IGNORE}
+    static boolean collateral(boolean sameSource,long when,long now,double separation,float force,boolean fatal){
+        return sameSource && when==now && separation<=3.24 && force>=0 && force<=1.5F && !fatal;
+    }
+    static Contact response(boolean reflected,boolean defending,boolean stray,boolean warnedThisSwing,
+                            boolean wanted,long lastCaution,long now){
+        if(reflected)return Contact.IGNORE;
+        if(defending && !wanted)return Contact.DEFENCE;
+        if(!stray || wanted)return Contact.ASSAULT;
+        if(warnedThisSwing)return Contact.IGNORE;
+        return lastCaution<=now-2400?Contact.WARNING:Contact.ASSAULT;
+    }
+    static Contact assess(ServerLevel level,ServerPlayer attacker,LivingEntity victim,DamageSource source,
+                          float force,boolean fatal){
+        if(attacker.level()!=level || attacker.isCreative() || attacker.isSpectator() || victim==attacker
+                || TournamentRound.duelist(victim) || victim.entityTags().contains(OathholdLaw.ARENA_DUELIST_TAG))
+            return Contact.IGNORE;
+        long now=level.getGameTime();
+        boolean hand=source.getDirectEntity()==attacker && source.is(DamageTypes.PLAYER_ATTACK);
+        if(!OathholdLaw.isProtectedPerson(victim)){
+            if(hand && victim instanceof Mob m && m instanceof Enemy && WatchRelief.protects(m.getTarget())
+                    && attacker.distanceToSqr(victim)<=16 && attacker.hasLineOfSight(victim))
+                attacker.setAttached(Data.CUT,new Swing(source,victim.position(),now,false));
+            return Contact.IGNORE;
+        }
+        var swing=attacker.getAttached(Data.CUT);
+        boolean stray=hand && swing!=null && collateral(swing.source==source,swing.tick,now,
+            swing.at.distanceToSqr(victim.position()),force,fatal);
+        // A brief, direct answer to an actual aggressor. A grudge,
+        // proximity or another player's fight cannot authorize a hit.
+        int age=attacker.tickCount-attacker.getLastHurtByMobTimestamp();
+        boolean defending=hand && age>=0 && age<=36 && attacker.getLastHurtByMob()==victim
+            && victim instanceof Mob m && m.getTarget()==attacker && attacker.distanceToSqr(victim)<=16;
+        var contact=response(source.is(DamageTypes.THORNS),defending,stray,swing!=null && swing.warned,
+            OathholdLaw.isWanted(attacker) || OathholdJustice.isPersecuted(attacker),
+            attacker.getAttachedOrElse(Data.WARNED,-2400L),now);
+        if(contact==Contact.WARNING && swing!=null){
+            attacker.setAttached(Data.CUT,new Swing(source,swing.at,now,true));
+            attacker.setAttached(Data.WARNED,now);
+            // The ordinary injury listener records the harm once. Keep
+            // the speaker's warning separate from that injury.
+            Life.remember(victim,attacker,Event.MET,"crowded_cut");
+            attacker.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "["+victim.getName().getString()+"] Easy! Your swing caught me. Give us a moment to get clear."));
+        }
+        return contact;
     }
     static void standDown(Mob officer){
         officer.setAttached(Data.REST,officer.level().getGameTime()+123L);
@@ -91,28 +149,42 @@ public final class GuardDetail extends Goal {
         return note==null?null:note.mark;
     }
     static boolean reports(Mob m,UUID id){
-        if(!m.isAlive() || !id.equals(subject(m)))return false;
-        if(m instanceof OathholdCitizen)return true;
+        if(!m.isAlive() || m.isRemoved() || m.isNoAi() || m.isSleeping() || m.isPassenger()
+                || !id.equals(subject(m)))return false;
+        if(m.getTarget()!=null)return false;
+        if(m instanceof OathholdCitizen c)return c.guardCue()==0;
         var o=m.getAttached(Data.ORDER);
         return o!=null && within(m.level().getGameTime(),o.seen,o.deadline,m.distanceToSqr(o.post));
     }
+    static boolean assigned(ServerPlayer visitor,Mob officer){
+        return visitor.getAttachedOrElse(Data.DETAIL,Set.of()).contains(officer.getUUID())
+            && reports(officer,visitor.getUUID());
+    }
+    static boolean available(Mob m){
+        if(m instanceof OathholdCitizen c)return !c.isNoAi() && c.availableForPursuit() && c.response().onDuty();
+        return ready(m);
+    }
     static boolean send(ServerLevel level,ServerPlayer suspect,Mob guard,String charge){
+        return send(level,suspect,guard,charge,guard);
+    }
+    static boolean send(ServerLevel level,ServerPlayer suspect,Mob guard,String charge,Mob witness){
         if(!suspect.isAlive() || suspect.level()!=level || guard.level()!=level || suspect.isInvisible() ||
-                !guard.hasLineOfSight(suspect) || !guard.isAlive() || suspect.isSpectator() || suspect.isCreative())return false;
+                !guard.hasLineOfSight(suspect) || !guard.isAlive() || guard.isNoAi() || suspect.isSpectator() || suspect.isCreative())return false;
         var id=suspect.getUUID();
         var roster=new HashSet<>(suspect.getAttachedOrElse(Data.DETAIL,Set.of()));
         roster.removeIf(key->!(level.getEntity(key) instanceof Mob m) || !reports(m,id));
         if(roster.size()>=2 || !roster.add(guard.getUUID()))return false;
         if(guard instanceof OathholdCitizen c){
-            if(!c.availableForPursuit())return false;
+            if(!available(c))return false;
             c.assignPursuit(id);
         }else{
-            if(!ready(guard))return false;
+            if(!ready(guard) || !KnightBeat.canPursue(guard,level,suspect.position()))return false;
             long now=level.getGameTime();
+            WatchRelief.forget(guard);
             guard.setAttached(Data.ORDER,new Order(id,guard.position(),suspect.position(),now,now+451));
         }
         suspect.setAttached(Data.DETAIL,Set.copyOf(roster));
-        Life.remember(guard,suspect,Event.REPORTED,charge);
+        Life.remember(guard,Life.identity(suspect),Event.REPORTED,charge,guard==witness?null:witness,0);
         guard.getLookControl().setLookAt(suspect,30,30);
         return true;
     }
@@ -123,13 +195,29 @@ public final class GuardDetail extends Goal {
             m.removeAttached(Data.ORDER);
             standDown(m);
         }
-        if(m.getTarget()==null)m.getNavigation().stop();
+        if(m.getTarget()==null && (!(m instanceof OathholdCitizen c) || c.guardCue()==0))m.getNavigation().stop();
     }
     static void clear(ServerPlayer player,boolean settled){
+        // After a portal crossing, the original detail may still be
+        // loaded in the previous dimension. Never force any chunk.
         var level=player.level();
+        boolean spoken=false;
         for(var id:player.getAttachedOrElse(Data.DETAIL,Set.of())){
-            if(level.getEntity(id) instanceof Mob m && player.getUUID().equals(subject(m))){
-                if(settled)Life.remember(m,player,Event.PARDON,"settled");
+            var found=level.getEntity(id);
+            if(found==null)for(var other:level.getServer().getAllLevels()){
+                if(other!=level && (found=other.getEntity(id))!=null)break;
+            }
+            if(found instanceof Mob m && player.getUUID().equals(subject(m))){
+                if(settled && m.isAlive()){
+                    if(!spoken && m.level()==level && !m.isSleeping() && m.distanceToSqr(player)<=100
+                            && !player.isInvisible() && m.hasLineOfSight(player)){
+                        boolean again=Life.history(m).last(Life.identity(player),Event.PARDON)!=null;
+                        String name=m instanceof OathholdCitizen c?c.neighbourName():KnightBeat.name(m);
+                        dev.wildercord.folk.Aside.to(player,m,name,WatchPatrol.Manner.read(m).settled(again),false);
+                        spoken=true;
+                    }
+                    Life.remember(m,player,Event.PARDON,"settled");
+                }
                 release(m,player.getUUID());
             }
         }
@@ -141,6 +229,7 @@ public final class GuardDetail extends Goal {
         var suspect=l.getServer().getPlayerList().getPlayer(o.subject);
         boolean ok=suspect!=null && suspect.level()==l && OathholdLaw.shouldKnightAttack(officer,suspect)
             && !TournamentRound.duelist(officer) && !officer.isSleeping() && officer.getTarget()==null
+            && KnightBeat.canPursue(officer,l,o.mark)
             && officer instanceof OathForm.Knight k && k.move()==0
             && suspect.getAttachedOrElse(Data.DETAIL,Set.of()).contains(officer.getUUID())
             && within(l.getGameTime(),o.seen,o.deadline,officer.distanceToSqr(o.post));
@@ -159,6 +248,9 @@ public final class GuardDetail extends Goal {
         if(suspect==null || o==null)return;
         long now=officer.level().getGameTime();
         if(fresh(now,o.seen,officer.distanceToSqr(suspect),officer.level()==suspect.level(),!suspect.isInvisible() && officer.hasLineOfSight(suspect))){
+            if(!KnightBeat.canPursue(officer,(ServerLevel)officer.level(),suspect.position())){
+                release(officer,o.subject);return;
+            }
             o=new Order(o.subject,o.post,suspect.position(),now,o.deadline);
             officer.setAttached(Data.ORDER,o);
         }

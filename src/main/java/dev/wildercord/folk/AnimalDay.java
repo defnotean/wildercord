@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +33,7 @@ public final class AnimalDay extends Goal {
     public enum Action {
         WAIT, WATCH, HEARTH, PERCH, BEDSIDE, SUNNING, SHELTER, HUDDLE, FORAGE, DRINK,
         SCHOOL, HERD, MIND_YOUNG, SHY, GREET, WATCH_ROD, REASSURE, FETCH, BRING, COME_HOME, LANDING,
-        CHASE, STALK, IN_HAND, VISIT;
+        CHASE, STALK, IN_HAND, VISIT, GIVE_SPACE;
         boolean rest(){return this==HEARTH || this==PERCH || this==BEDSIDE || this==SUNNING
                 || this==SHELTER || this==HUDDLE || this==COME_HOME;}
         boolean food(){return this==FORAGE;}
@@ -52,6 +53,9 @@ public final class AnimalDay extends Goal {
     private YardCompany.Invitation pending;
     private YardCompany game;
     private BarnVisit visit;
+    private Recall.Room invited,room;
+    private Recall.Hello hello=Recall.Hello.PLAIN;
+    private boolean atPlace,paused;
     AnimalDay(Mob m,Kindred k){
         self=m;kind=k;
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
@@ -93,15 +97,27 @@ public final class AnimalDay extends Goal {
                 break;
             }
         }
+        if(!welcome && tie.fear()>6){
+            var wait=Recall.Room.offer(m,p);
+            if(wait!=null)for(var current:m.getGoalSelector().getAvailableGoals()){
+                if(!(current.getGoal() instanceof AnimalDay day) || day.game!=null || day.pending!=null
+                        || day.room!=null || day.invited!=null || day.work==FETCH || day.work==BRING
+                        || day.work==MIND_YOUNG)continue;
+                day.invited=wait;
+                text="A flinch. Empty both hands, back away a few steps and wait.";
+                break;
+            }
+        }
         Everyday.keep(m,home.greet(welcome?p.getUUID():home.friend(),FamiliarGround.here(m),""));
-        Life.remember(m,p,welcome?SHARED:MET,welcome?"a_light_touch":"gave_room");
+        Life.remember(m,p,welcome?SHARED:MET,welcome?"a_light_touch":tie.fear()>6?"flinched":"gave_room");
         if(welcome)l.sendParticles(ParticleTypes.HEART,m.getX(),m.getEyeY()+.12,m.getZ(),1,.06,.1,.06,.008);
         Aside.to(p,m,m.getName().getString(),text,true);
     }
     static boolean busy(Mob m){
-        return !m.isAlive() || m.isRemoved() || m.isNoAi() || m.isPassenger() || m.isVehicle() || m.isLeashed()
+        return !m.isAlive() || m.isRemoved() || Life.temporary(m) || m.isNoAi() || m.isPassenger() || m.isVehicle() || m.isLeashed()
                 || m.isSleeping() || m.isUsingItem() || m.isOnFire() || m.isInLava()
                 || m.hurtTime>0 || m.getTarget()!=null || m.isInWater() && m.getAirSupply()<100
+                || m instanceof Fox fox && FoxFriend.occupied(fox)
                 || m instanceof TamableAnimal t && t.isOrderedToSit()
                 || m instanceof Animal a && a.isInLove()
                 || m instanceof dev.wildercord.pet.CinnamonDog c && (c.isExhausted() || c.isHitPaused())
@@ -155,11 +171,11 @@ public final class AnimalDay extends Goal {
     }
     private LivingEntity keeper(ServerLevel l,FamiliarGround home){
         var id=Everyday.owner(self);
+        if(self instanceof net.minecraft.world.entity.OwnableEntity || self instanceof Fox)return nearby(l,id);
         if(id.equals(LifeHistory.NONE) && kind==Kindred.MOUNT && home.rides()>0)id=home.rider();
         if(id.equals(LifeHistory.NONE) && !home.friend().equals(LifeHistory.NONE))id=home.friend();
         var visible=nearby(l,id);
         if(visible!=null && (visible instanceof ServerPlayer || !Everyday.owner(self).equals(LifeHistory.NONE)))return visible;
-        if(kind==Kindred.MOUNT && home.rides()>0 && !home.rider().equals(id))return nearby(l,home.rider());
         return null;
     }
     private LivingEntity nearby(ServerLevel l,UUID id){
@@ -174,8 +190,11 @@ public final class AnimalDay extends Goal {
         boolean homecoming=!nearby.equals(person.getUUID()) && (apart==0 || now-apart>520);
         nearby=person.getUUID();
         var tie=Life.toward(self,Life.identity(person));
-        if(tie.fear()>max(7,tie.trust()) && self.distanceToSqr(person)<21)
-            return reach(Pasture.away(self,person.position()),SHY);
+        if(tie.fear()>max(7,tie.trust())){
+            // A wary animal must not flee at arm's length, then forget
+            // its fear and run straight back when the keeper steps away.
+            return self.distanceToSqr(person)<21 && reach(Pasture.away(self,person.position()),SHY);
+        }
         if(person.isSleeping())return site(l,person.blockPosition(),BEDSIDE,seed);
         if(person.getHealth()<person.getMaxHealth()*.62 && nature(LOYALTY)+tie.trust()>24)
             return watch(person,REASSURE);
@@ -185,35 +204,56 @@ public final class AnimalDay extends Goal {
                 return watch(p,WATCH_ROD);
         }
         var prior=Life.history(self).last(Life.identity(person),RETURN);
-        if(homecoming && home.energy()>=23 && (prior==null || now-prior.when()>=1100)
-                && (kind==Kindred.MOUNT && home.rider().equals(person.getUUID()) && home.rides()>0
-                    || nature(SOCIABILITY)+tie.affection()+tie.familiarity()/2>=45))return watch(person,GREET);
+        if(homecoming && home.energy()>=23 && (prior==null || now-prior.when()>=1100)){
+            var greeting=Recall.hello(kind,Life.history(self),Life.identity(person),now);
+            if((Recall.lesson(greeting) || self instanceof Fox && Life.history(self).last(person.getUUID(),FED)!=null
+                    || kind==Kindred.MOUNT && home.rider().equals(person.getUUID()) && home.rides()>0
+                    || nature(SOCIABILITY)+tie.affection()+tie.familiarity()/2>=45) && watch(person,GREET)){
+                hello=greeting;
+                Vec3 usual=switch(hello){
+                    case SHELF->Pasture.remembered(l,self,home.bed(),PERCH);
+                    case GATE->Pasture.remembered(l,self,home.landing(),LANDING);
+                    default->null;
+                };
+                if(usual!=null && person.distanceToSqr(usual)<=25 && person.distanceToSqr(usual)>1){
+                    where=usual;atPlace=true;
+                }else if(hello==Recall.Hello.GATE)hello=Recall.Hello.PLAIN;
+                return true;
+            }
+        }
         if(kind==Kindred.CAT && home.energy()>=38 && nature(INDEPENDENCE)>44 && home.energy()>32 && (seed&3)==0)
             return watch(person,WATCH);
         return false;
     }
     private boolean group(ServerLevel l,FamiliarGround home,long seed){
+        var yard=BarnVisit.of(self);
         var mates=l.getEntitiesOfClass(Mob.class,self.getBoundingBox().inflate(8,4,8),
-                a->a!=self && a.getType()==self.getType() && !a.isRemoved() && a.isAlive()
+                a->a!=self && (a.getType()==self.getType() || (yard==BarnVisit.EQUINE || yard==BarnVisit.CATTLE) && BarnVisit.of(a)==yard)
+                    && !a.isRemoved() && a.isAlive() && !Life.temporary(a)
                     && a.distanceToSqr(self)<=75 && !a.isPassenger() && !a.isVehicle());
         if(mates.isEmpty())return false;
-        var yard=BarnVisit.of(self);
+        UUID us=Life.identity(self);
+        var ourBook=Life.history(self);
         Mob peer=null;
         double best=1000;
         for(int i=0;i<min(12,mates.size());i++){
             var candidate=mates.get(i);
             boolean young=candidate.isBaby() && !self.isBaby();
             if(yard!=null && BarnVisit.of(candidate)!=yard)continue;
-            double score=self.distanceToSqr(candidate)+(young?-96:0)
-                    +(Life.identity(candidate).equals(home.friend())?-21:0);
+            UUID them=Life.identity(candidate);
+            boolean family=young && Life.history(candidate).raisedBy(us)
+                    || self.isBaby() && ourBook.raisedBy(them);
+            if(candidate.getType()!=self.getType() && !family)continue;
+            double score=self.distanceToSqr(candidate)+(young?-96:0)+(family?-115:0)
+                    +(them.equals(home.friend())?-21:0);
             if(yard!=null && !young && !self.isBaby()){
                 if(busy(candidate))continue;
-                score-=BarnVisit.preference(Life.toward(self,Life.identity(candidate)));
+                score-=BarnVisit.preference(Life.toward(self,them));
             }
             if(score<best && self.hasLineOfSight(candidate)){best=score;peer=candidate;}
         }
         if(peer==null)return false;
-        if(peer.isBaby() && !self.isBaby() && nature(COMPASSION)+nature(LOYALTY)>74)
+        if(peer.isBaby() && !self.isBaby() && (Life.history(peer).raisedBy(us) || nature(COMPASSION)+nature(LOYALTY)>74))
             return watch(peer,MIND_YOUNG);
         if(yard!=null && yard.visit(self,peer,home) && watch(peer,VISIT)){
             visit=yard;
@@ -228,7 +268,8 @@ public final class AnimalDay extends Goal {
         if(!(self.level() instanceof ServerLevel l))return false;
         long now=l.getGameTime();
         if(pending!=null && now>pending.until())pending=null;
-        if(pending==null && now<assess){
+        if(invited!=null && now-invited.began>40)invited=null;
+        if(invited==null && pending==null && now<assess){
             // A sleepy pet should notice its owner's hearth before the
             // optional random stroll moves it away. Once, on first wake.
             if(self.tickCount>3 || !(self instanceof TamableAnimal t) || !t.isTame()
@@ -240,7 +281,18 @@ public final class AnimalDay extends Goal {
         if(self.getLastHurtByMob()!=null && self.tickCount-self.getLastHurtByMobTimestamp()<130)return false;
         var seed=Temperament.mix(Temperament.seed(Life.identity(self))+floorDiv(now,167));
         companion=null;toy=null;visit=null;work=WAIT;
+        hello=Recall.Hello.PLAIN;
+        atPlace=paused=false;
         var home=Everyday.begin(self);
+        if(invited!=null){
+            var wait=invited;
+            invited=null;
+            if(l.getEntity(wait.visitor) instanceof ServerPlayer p && wait.active(self,p,now)
+                    && watch(p,GIVE_SPACE)){
+                room=wait;
+                return true;
+            }
+        }
         if(pending!=null){
             var request=pending;
             pending=null;
@@ -293,6 +345,13 @@ public final class AnimalDay extends Goal {
             case REASSURE,MIND_YOUNG,GREET->.81+nature(LOYALTY)*.0026;
             default->.56+nature(CURIOSITY)*.003;
         };
+        if(work==GREET)pace=switch(hello){
+            case TURN->1.12+nature(PLAYFULNESS)*.002;
+            case SHELF->.60;
+            case HALT->.81+nature(COURAGE)*.0021;
+            case SLOW->.53;
+            default->pace;
+        };
         length=switch(work){
             case HEARTH,BEDSIDE,COME_HOME,SHELTER,PERCH,SUNNING->97+nature(PATIENCE);
             case REASSURE,WATCH_ROD->61+nature(LOYALTY);
@@ -304,7 +363,11 @@ public final class AnimalDay extends Goal {
         };
     }
     @Override public boolean canContinueToUse(){
-        if(done || busy(self) || pending!=null)return false;
+        if(done || busy(self) || pending!=null || invited!=null)return false;
+        if(companion instanceof ServerPlayer && (self instanceof net.minecraft.world.entity.OwnableEntity || self instanceof Fox)
+                && !Everyday.owner(self).equals(companion.getUUID()))return false;
+        if(room!=null)return room.active(self,(ServerPlayer)companion,self.level().getGameTime());
+        if(work==GREET && (!visual() || atPlace && companion.distanceToSqr(where)>36))return false;
         if(game!=null)return game.active(self.level().getGameTime());
         if(visit!=null && !visit.available(self,(Mob)companion))return false;
         long t=self.level().getGameTime()-began;
@@ -321,7 +384,9 @@ public final class AnimalDay extends Goal {
     private void look(long now){
         var aim=work==FETCH?toy:work==WATCH_ROD && companion instanceof ServerPlayer p && p.fishing!=null?
                 p.fishing:companion;
-        if(aim!=null)self.getLookControl().setLookAt(aim,24,28);
+        if(work==GREET && (hello==Recall.Hello.SHELF || hello==Recall.Hello.SLOW))
+            self.getLookControl().setLookAt(companion.getX(),companion.getEyeY()-.74,companion.getZ(),23,24);
+        else if(aim!=null)self.getLookControl().setLookAt(aim,24,28);
         else if(work==FORAGE || work==DRINK || work.rest()){
             Vec3 front=self.getLookAngle().multiply(1,0,1).normalize().scale(.89);
             self.getLookControl().setLookAt(self.getX()+front.x,self.getY()+.024,self.getZ()+front.z,18,24);
@@ -332,10 +397,14 @@ public final class AnimalDay extends Goal {
         if(work==FORAGE && self instanceof AbstractHorse h && !h.isEating()){
             h.setEating(true);ate=true;
         }
+        if((work==GREET || work==REASSURE) && self instanceof Fox fox && !fox.isInterested()){
+            fox.setIsInterested(true);interested=true;
+        }
         if((work==WATCH_ROD || work==GREET || work==REASSURE) && self instanceof Wolf w && !w.isInterested()){
             w.setIsInterested(true);interested=true;
         }
-        if(work.rest() || work==REASSURE || work==WATCH_ROD){
+        if(work.rest() || work==REASSURE || work==WATCH_ROD ||
+                work==GREET && atPlace && hello==Recall.Hello.SHELF){
             if(self instanceof Cat c && !c.isLying()){c.setLying(true);lay=true;}
             else if(self instanceof TamableAnimal a && a.isTame() && !a.isInSittingPose()){
                 a.setInSittingPose(true);sat=true;
@@ -378,14 +447,22 @@ public final class AnimalDay extends Goal {
     @Override public void tick(){
         if(done || !(self.level() instanceof ServerLevel l))return;
         long now=l.getGameTime();
+        if(room!=null){done=room.step(self,(ServerPlayer)companion,now);return;}
         if(game!=null){done=game.step(l,now);return;}
         if(work==BRING && !carry()){done=true;return;}
         look(now);
-        boolean fixed=work==WATCH || work==WATCH_ROD;
+        boolean fixed=work==WATCH || work==WATCH_ROD || atPlace;
         if(companion!=null && !fixed && work!=MIND_YOUNG && work!=FETCH)where=companion.position();
         if(work==FETCH)where=toy.position();
         double near=switch(work){
-            case REASSURE,BRING,GREET,MIND_YOUNG,HUDDLE->1.11+(self.getBbWidth()+companion.getBbWidth())*.35;
+            case GREET->atPlace?.72:switch(hello){
+                case TURN->paused?1.48:3.38;
+                case SHELF->1.22;
+                case SLOW->2.49;
+                case HALT->1.98;
+                default->1.11+(self.getBbWidth()+companion.getBbWidth())*.35;
+            };
+            case REASSURE,BRING,MIND_YOUNG,HUDDLE->1.11+(self.getBbWidth()+companion.getBbWidth())*.35;
             case SCHOOL,HERD->1.57+self.getBbWidth()*.82;
             case VISIT->visit.distance(self,(Mob)companion);
             case FETCH->.94;
@@ -393,6 +470,9 @@ public final class AnimalDay extends Goal {
             default->.72;
         };
         var nav=self.getNavigation();
+        if(atPlace && settled>=0 && (!self.onGround() || !self.blockPosition().equals(BlockPos.containing(where)))){
+            done=true;return;
+        }
         if(settled<0){
             if(self.distanceToSqr(where)>near*near || !visual()){
                 if(nav.isDone() && lastStep())return;
@@ -405,7 +485,7 @@ public final class AnimalDay extends Goal {
             }
             // The approach to a shelf crosses the arrival radius while
             // the cat is still in the air. Begin the whole rest on landing.
-            if(!landed(work,self.onGround(),self.blockPosition().equals(BlockPos.containing(where)))){
+            if(!landed(atPlace?COME_HOME:work,self.onGround(),self.blockPosition().equals(BlockPos.containing(where)))){
                 if(self.onGround())lastStep();
                 return;
             }
@@ -418,6 +498,12 @@ public final class AnimalDay extends Goal {
             rest();
             if(work==GREET && kind==Kindred.MOUNT && self instanceof AbstractHorse && nature(SOCIABILITY)>38)
                 self.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE,.4F,.91F+nature(PRIDE)*.002F);
+        }
+        if(work==GREET && hello==Recall.Hello.TURN && !paused && now-settled>=16+nature(PATIENCE)/6){
+            // Pause where the keeper used to catch up. Come the last
+            // two strides at a walk, even if the keeper stays put.
+            paused=true;settled=-1;step=0;pace=.74;
+            return;
         }
         if(!visual() || !fixed && self.distanceToSqr(where)>pow(near+1.26,2) ||
                 !landed(work,self.onGround(),self.blockPosition().equals(BlockPos.containing(where)))){
@@ -447,7 +533,10 @@ public final class AnimalDay extends Goal {
                 Life.remember(companion,self,MET,"familiar_footsteps");
             }
             case REASSURE->Life.remember(self,companion,HELP,"close_while_hurt");
-            case GREET->Life.remember(self,companion,RETURN,"recognition");
+            case GREET->{
+                if(atPlace && !Pasture.allowed(l,self,self.blockPosition(),hello==Recall.Hello.SHELF?PERCH:LANDING))return;
+                Life.remember(self,companion,RETURN,hello.memory);
+            }
             case WATCH_ROD->Life.remember(self,companion,SHARED,"line_in_water");
             default->{}
         }
@@ -458,11 +547,13 @@ public final class AnimalDay extends Goal {
     }
     @Override public void stop(){
         self.getNavigation().stop();
+        room=null;
         if(game!=null){game.release();game=null;}
         if(sat && self instanceof TamableAnimal a && !a.isOrderedToSit())a.setInSittingPose(false);
         if(lay && self instanceof Cat c)c.setLying(false);
         if(ate && self instanceof AbstractHorse h)h.setEating(false);
         if(interested && self instanceof Wolf w)w.setIsInterested(false);
+        if(interested && self instanceof Fox fox)fox.setIsInterested(false);
         assess=self.level().getGameTime()+(settled>=0?151:55)+floorMod(self.getId()*7+self.tickCount,106);
         work=WAIT;companion=null;toy=null;where=null;visit=null;done=true;
     }

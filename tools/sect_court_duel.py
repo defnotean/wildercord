@@ -10,6 +10,7 @@ from sect_anatomy import SHOULDER, PALM, HIP
 from sect_court_stitch import (C,F,M,SHADE,RIM,DARK,LINEN,lozenge,drop,plume,
                                doublet,boots,trousers,bare_arm,fist)
 from sect_court_heads import wing, silk_stream
+from sect_court_silk import feather, brocade, mantle, neckline
 
 
 def blade(p,royal):
@@ -175,16 +176,20 @@ def long_sleeve(p,s,elder=False):
     # Overlapping bright pinions give the shoulder its long outer
     # contour. Anchor at the clavicle so an upturned hand stays free.
     a=p.body
-    wing(a,s*3.384,23.26,-2.614,s,.951)
-    plume(a,(s*3.476,23.217,-2.569),(s*5.221,22.49,-2.588),.723)
+    if elder:
+        wing(a,s*3.384,23.26,-2.614,s,.951)
+        plume(a,(s*3.476,23.217,-2.569),(s*5.221,22.49,-2.588),.723)
+    else:
+        feather(a,s*3.426,23.386,-2.669,s,1.068)
     wing(a,s*3.731,23.382,.23,s,.842)
     a.box('shadowgold',s*3.945,23.937,-.375,.811,1.27,2.74,rz=-s*43)
     bare_arm(p,s,.971)
     a=p.fore[s]
-    cut(a,LINEN,R(15.088,3.463,3.37,.688,x,.26),R(18.711,3.028,3.182,.617,x))
-    cut(a,ink,R(15.718,3.867,4.032,.716,x,.351),R(18.943,3.68,3.877,.726,x,.367))
-    bevel(a,M,x,16.04,.314,4.023,.41,4.024)
-    cut(a,ink,R(16.213,3.725,.592,.136,x,-1.669),
+    cuff=0 if elder or s>0 else 1.031
+    cut(a,LINEN,R(15.088+cuff,3.463,3.37,.688,x,.26),R(18.711,3.028,3.182,.617,x))
+    cut(a,ink,R(15.718+cuff,3.867,4.032,.716,x,.351),R(18.943,3.68,3.877,.726,x,.367))
+    bevel(a,M,x,16.04+cuff,.314,4.023,.41,4.024)
+    cut(a,ink,R(16.213+cuff,3.725,.592,.136,x,-1.669),
         R(18.713,3.364,.531,.121,x,-1.449),north='meander')
 
 
@@ -207,11 +212,20 @@ def drape(p,s,elder=False):
 def train(p,elder=False):
     a=p.skirt
     outer=DARK if elder else C
+    rear=front=a
+    if not elder:
+        brocade(p)
+        front=a.joint('silk_front',0,17.438,-2.257)
+        rear=a.joint('silk_back',0,17.438,1.935)
     # Contrasting base and two traversing fan-folds. They rise from
     # narrow roots beneath the belt and spread only near the floor.
     bands(a,SHADE,R(.376,19.32,11.96,2.43,0,1.288),R(5.687,14.042,9.133,1.783,0,.63),
           R(13.43,8.577,5.77,1.113,0,.17),R(18.26,5.827,4.12,.817))
+    if not elder:
+        cut(rear,SHADE,R(.716,18.741,2.03,.427,0,6.117),R(17.756,5.637,1.327,.293,0,1.628),south='court_reverse')
+        cut(front,C,R(.865,15.817,2.54,.356,0,-3.372),R(17.269,6.116,1.126,.23,0,-1.835),north='sidefold')
     for s,_ in SIDES:
+        a=rear
         for t in range(3):
             q=s*(6.837+2.064*t)
             level=.428+.188*t
@@ -219,6 +233,7 @@ def train(p,elder=False):
             top=R(17.59,2.137,2.271,.463,(1.341+.517*t)*s,1.318)
             cut(a,SHADE if t==1 else outer,bottom,top)
             cut(a,M if elder else SHADE,bottom,R(level+.472,5.501,4.983,.91,q,1.298+t*1.361))
+        a=front
         cut(a,LINEN,R(.56,5.45,1.027,.186,s*2.566,-4.51),
             R(17.849,1.795,1.081,.214,s*.832,-1.986),north='wraps')
         cut(a,outer,R(1.161,6.418,1.878,.354,s*5.751,-3.449),
@@ -237,7 +252,7 @@ def train(p,elder=False):
         R(17.822,2.596,1.094,.241,1.414,-2.225))
     cut(a,C,R(2.197,8.338,.523,.123,7.419,-4.738,-.224),R(18.164,2.066,.49,.119,1.323,-2.587))
     cut(a,C,R(2.245,8.147,.468,.107,7.442,-5.163,-.224),
-        R(10.32,5.322,.392,.092,4.362,-3.932,.024),north='bird')
+        R(10.32,5.322,.392,.092,4.362,-3.932,.024),north='bird' if elder else 'court_flight')
     strip(a,M,(3.398,3.106,-5.471),(11.529,1.344,-5.478),.478,.524)
     strip(a,RIM,(3.462,3.337,-5.525),(11.481,1.591,-5.555),.172,.375)
     strip(a,M,(3.115,3.154,-5.367),(0,18.117,-2.927),.36,.39)
@@ -247,23 +262,25 @@ def train(p,elder=False):
     b=p.cape
     for s,_ in SIDES:
         cut(b,outer,R(2.044,9.16,1.58,.32,5.241*s,5.573,.138*s),
-            R(23.128,3.476,1.534,.333,2.031*s,1.968))
+            R(23.128,3.476,1.534,.333,2.031*s,1.968),south=outer if elder else 'court_reverse')
         b.box(M,5.24*s,2.169,5.75,8.96,.417,1.866,rz=s*7)
     silk_stream(p,p.trim,'belt_ribbon',[(-2.342,18.087,-1.991),(-4.439,13.653,-2.681),
                    (-9.833,10.614,-1.882),(-11.365,7.563,-.79),(-10.72,5.337,-.381)],
                    C,1.062,.527,(4.293,4.87,7.212))
     if elder:return
+    mantle(p)
     drop(p,p.trim,'pendant',-.314,18.318,-3.411,5.571,C)
     drop(p,p.trim,'silk_knot',-.711,12.894,-4.399,6.874,M)
 
 
 def ceremony(p):
     doublet(p,high=19.344,inner=True)
+    neckline(p)
     for s,_ in SIDES:
         long_sleeve(p,s)
         drape(p,s)
         boots(p,s,.847)
-        trousers(p,s,.87)
+        trousers(p,s,.727)
     train(p)
     # The left hand is always free for the two-finger declaration.
     # A second lining travels with that wrist wherever it goes.
@@ -272,10 +289,10 @@ def ceremony(p):
     for j,(mat,dx,y,z,w) in enumerate(((SHADE,-1.103,5.282,1.993,5.816),(C,-.667,6.173,.412,5.438),
                                        (LINEN,.183,8.239,-.833,3.849))):
         cut(cuff,mat,R(y,w,1.328,.219,x+dx,z+1.917,-.518),
-            R(15.792,2.479,1.385,.253,x+.023,z,-.087))
-    strip(cuff,'pale',(x-.548,15.773,-1.499),(x+.128,8.144,.648),.518,.466)
+            R(14.773,2.479 if mat!=LINEN else 1.827,1.385,.253,x+.023,z+.643,-.087))
+    strip(cuff,'pale',(x-.548,14.66,-.798),(x+.128,8.144,.648),.518,.466)
     strip(cuff,M,(x-1.627,9.211,.354),(x+2.038,7.269,.323),.307,.418)
-    strip(cuff,M,(x+1.327,15.178,-.671),(x+2.086,7.203,.416),.266,.361)
+    strip(cuff,M,(x+1.327,14.638,-.389),(x+2.086,7.203,.416),.266,.361)
     p.motion.append(('linen_cuff_l',(3.17,3.58,2.91),.32))
     for s,_ in SIDES:
         a=p.rig.joints['hanging_'+str(s)]

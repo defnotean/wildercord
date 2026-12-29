@@ -7,12 +7,20 @@ import static java.lang.Math.*;
 /** Bounded to one enrolled opponent and one encounter. Only displacement,
  * sighted equipment, damage and landed counters enter the estimate. No
  * move intent, input, client timer or future position is consulted. */
-final class SecondIntention {
+sealed class SecondIntention permits SecondIntention.Visitor {
     enum Habit {NONE,ORBIT,SPRING,FALL_BACK,CLOSE,BRACE,BOW,LAND,HEAL,REPLY}
     final MasterPressure pressure = new MasterPressure();
+    /** The live roster always has both the short-term read and an
+     * independently owned school record. The motion model can also
+     * stand alone for prediction and replay tests. */
+    static final class Visitor extends SecondIntention {
+        final MasterRematch rematch;
+        Visitor(MasterRematch rematch){this.rematch=java.util.Objects.requireNonNull(rematch);}
+    }
+
     private Vec3 previous;
     private long seen=Long.MIN_VALUE;
-    private double radial,side,health;
+    private double radial,side,health,circuit;
     private int circle,inside,braced,far,away,air;
     private long lastStep=-1000,lastHop=-1000,lastMeal=-1000,lastReply=-1000;
     private int dashes,hops,heals,replies,period,foot;
@@ -29,6 +37,7 @@ final class SecondIntention {
         pressure.observe(tick,shield,continuous);
         if(!continuous){
             side=radial=0;circle=inside=braced=far=away=air=0;
+            circuit=radius;
             if(previous!=null && (tick<seen || tick-seen>120)){
                 dashes=hops=heals=replies=attempts=misses=victories=period=0;
                 lastStep=lastMeal=lastHop=lastReply=lastTest=tick-1000;
@@ -40,10 +49,12 @@ final class SecondIntention {
             var n=radius<.03?Vec3.ZERO:gap.scale(1/radius);
             double along=n.dot(step);
             double across=n.x*step.z-n.z*step.x;
+            pressure.retreat(tick,ranged,along);
             side=.72*side+.28*clamp(across,-.33,.33);
             radial=.64*radial+.36*clamp(along,-.3,.3);
             int direction=across>0?1:-1;
             if(abs(across)>.073 && radius>1.23){
+                circuit=abs(circle)<2?radius:.925*circuit+.075*radius;
                 if(circle*direction<0)circle+=direction*min(abs(circle),4);
                 else circle=clamp(circle+direction,-55,55);
             }else circle-=Integer.signum(circle)*min(2,abs(circle));
@@ -122,6 +133,41 @@ final class SecondIntention {
         double budget=projectile?4.06:3.17;
         if(adjustment.lengthSqr()>budget*budget)adjustment=adjustment.normalize().scale(budget);
         return at.add(adjustment);
+    }
+
+    /**
+     * If a pupil has kept circling, they have been turning around a
+     * person. The usual lead assumes that person stays planted. Trace
+     * a single proposed step locally, then make one bounded correction
+     * before showing it. No live input or later adjustment is possible.
+     */
+    Vec3 pivot(Vec3 teacher,Vec3 at,long now,SchoolForms.Beat beat,Vec3 facing,
+               SchoolReading school,double reach,Vec3 original){
+        if(now!=seen || abs(circle)<20 || abs(side)<.083 || circle*side<=0 ||
+                circuit<1.49 || circuit>5.7 || abs(radial)>.19)return original;
+        Habit action=habit(now);
+        if(action!=Habit.ORBIT && action!=Habit.SPRING)return original;
+        var gap=at.subtract(teacher).multiply(1,0,1);
+        if(gap.lengthSqr()<1.48*1.48 || gap.lengthSqr()>5.7*5.7)return original;
+        var tempo=SchoolCadence.of(MastersRules.schoolId(school.ordinal()));
+        var proposal=SwordApproach.plan(teacher,original,facing,tempo,beat.tell(),
+            beat.across(),beat.advance(),reach,beat.backhand());
+        if(proposal.landing().distanceToSqr(teacher)<.043)return original;
+        double pace=clamp(side,-.264,.264)*(.48+.52*school.lead);
+        var estimate=at;
+        for(int t=1;t<=min(16,beat.tell());t++){
+            var axis=estimate.subtract(proposal.at(beat.tell()-t)).multiply(1,0,1);
+            double gapNow=axis.length();
+            if(gapNow<.69)return original;
+            var n=axis.scale(1/gapNow);
+            double draw=clamp((circuit-gapNow)*.074,-.122,.141);
+            estimate=estimate.add(n.x*draw-n.z*pace,0,n.z*draw+n.x*pace);
+        }
+        var delta=estimate.subtract(original);
+        if(delta.lengthSqr()<.09*.09)return original;
+        var offset=original.subtract(at).add(delta.scale(min(.81,.98/delta.length())));
+        if(offset.lengthSqr()>3.17*3.17)offset=offset.normalize().scale(3.17);
+        return at.add(offset);
     }
 
     double across(){return side;}

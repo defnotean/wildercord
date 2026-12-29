@@ -66,6 +66,19 @@ public final class SchoolForms {
 
     public static List<Form> all() { return List.of(FORMS); }
 
+    private static boolean available(Form form,double distance,double aura,int last){
+        return form.id()!=last && distance<=form.range() && aura>=form.combo().cost()+MastersRules.GUARD_COST;
+    }
+
+    /** A returning visitor can elicit a particular form. Never label a
+     * fallback as that response or revive either of the last two. */
+    static Form preferred(int school,double distance,double aura,int last,int prior,int local){
+        if(school<0 || school>=MastersRules.SCHOOLS || local<0 || local>=PER_SCHOOL ||
+                !Double.isFinite(distance+aura) || distance<0)return null;
+        var form=FORMS[school*PER_SCHOOL+local];
+        return form.id()!=prior && available(form,distance,aura,last)?form:null;
+    }
+
     /** A school-specific first exchange, then a rotation with no immediate
      * repeats. Avoid the last two forms when range and aura permit. */
     static Form choose(int school,double distance,double aura,int phase,int last,int prior,int roll) {
@@ -75,7 +88,7 @@ public final class SchoolForms {
         Form fallback=null;
         for (int i=0;i<PER_SCHOOL;i++) {
             var candidate=FORMS[start+(first+i)%PER_SCHOOL];
-            if (candidate.id()==last || distance>candidate.range() || aura<candidate.combo().cost()+MastersRules.GUARD_COST) continue;
+            if (!available(candidate,distance,aura,last)) continue;
             if (candidate.id()!=prior) return candidate;
             fallback=candidate;
         }

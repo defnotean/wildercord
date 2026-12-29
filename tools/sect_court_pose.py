@@ -71,7 +71,7 @@ def ready(p,i):
         set_pose(a,'hem',(-4,-2,4),(1.71,2.24,1.34),.317)
     else:
         body=(4.5,20,4)
-        gaze=(4,16,-3)
+        gaze=(7.5,18,-2)
         stand(a,7,12,4)
         right,_=carry(a,1,matrix(body),(7.291,16.746,-6.237),(.91,-.1,.85),(2,-8,121),breath=.39)
         left,fore=carry(a,-1,matrix(body),(-10.286,25.882,-3.452),(-.491,-1,.179),(4,3,-156),(-1,-7,146),.36)
@@ -105,12 +105,27 @@ def settle(p,i):
     from math import pi, sin
     for key,a in p.rig.clips.items():
         name=key.rsplit('.',1)[1]
+        if i in (12,13):
+            from sect_court_silk import motion
+            motion(a,name,i)
+        if i in (17,18) and name in ('walk','amble'):
+            from sect_court_heirlooms import gather
+            gather(a,i)
+        if i==17:
+            from sect_court_heirlooms import waves
+            waves(a,name)
+        if i==18:
+            from sect_court_heirlooms import pages
+            pages(a,name)
+        if i==13:
+            from sect_court_silk import pleats
+            pleats(a,name)
         if name in ('sleep','at_ease') or name=='idle' and i==17:continue
         hanging=(('hanging_1',1,False),('hanging_-1',-1,False),
                  ('linen_cuff',-1,True),('linen_cuff_l',-1,True),('linen_cuff_r',1,True))
         layers=[row for row in hanging if row[0] in p.rig.joints]
         seated=name in ('doze','vigil')
-        train=i in (13,17) and not seated
+        train=i==17 and not seated
         if not layers and not train:continue
         times={0.,a.seconds}
         for joint in ('body','arm_right','fore_right','arm_left','fore_left','hem','root'):

@@ -729,6 +729,478 @@
           "end": 73.8
         }
       ]
+    },
+    "alix": {
+      "name": "Alix Cramm",
+      "pronounce": "AL iks KRAM",
+      "direction": "Lamp trimmer on the north pier. A brisk forward sound, almost counting the beats between words. Anger gives way to a little catch of gratitude. Calls across the water with ease.",
+      "voice": "voice_vc_e73ffe29789c_72b72f523aee45f8a868a68816b78fc4",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 54 s reading.",
+      "source": "89a94dd5084712a3cef2c4d40964f9e063cd348a5285225c37f0d57f3ab51880",
+      "takes": [
+        {
+          "key": "wick",
+          "cue": "counting her stores, irritated, restrained",
+          "text": "One wick left. Where's the other one?",
+          "start": 0.4,
+          "end": 3.9
+        },
+        {
+          "key": "shoe",
+          "cue": "half incredulous, half hurt",
+          "text": "You cut my wick for a shoe?",
+          "start": 4.5,
+          "end": 7
+        },
+        {
+          "key": "tonight",
+          "cue": "hesitation, worried, letting the anger go",
+          "text": "I've enough for tonight. What do I light tomorrow?",
+          "start": 7.6,
+          "end": 11.6
+        },
+        {
+          "key": "watch",
+          "cue": "quietly admitting why it matters",
+          "text": "My husband watches for two lights. One says my shift is over.",
+          "start": 12.2,
+          "end": 17.3
+        },
+        {
+          "key": "home",
+          "cue": "softer, a little catch, more private",
+          "text": "That I got home safe. Twelve years, and I've never missed one.",
+          "start": 17.9,
+          "end": 23
+        },
+        {
+          "key": "pocket",
+          "cue": "stopping a friend from doing something drastic",
+          "text": "Wait. That's the last thing she made you.",
+          "start": 23.6,
+          "end": 26.7
+        },
+        {
+          "key": "thread",
+          "cue": "feeling the thread in her fingers, relieved",
+          "text": "Good strong thread. Hold that end while I put a twist in it.",
+          "start": 27.3,
+          "end": 31.8
+        },
+        {
+          "key": "late",
+          "cue": "hurt, quiet disappointment",
+          "text": "I wish you'd told me. We waited till the tide went out.",
+          "start": 32.4,
+          "end": 36.7
+        },
+        {
+          "key": "come",
+          "cue": "warm public call to a friend a few steps away",
+          "text": "Come down to the blue awning! I want to show you something.",
+          "start": 37.3,
+          "end": 41.9
+        },
+        {
+          "key": "one",
+          "cue": "a deliberate count at the first flash",
+          "text": "One. That's the end of my shift.",
+          "start": 42.5,
+          "end": 45.7
+        },
+        {
+          "key": "two",
+          "cue": "long breath and quiet satisfaction",
+          "text": "Two. Home safe.",
+          "start": 46.3,
+          "end": 49
+        },
+        {
+          "key": "sew",
+          "cue": "gently scolding, almost laughing",
+          "text": "Sit still. You'll make me sew you into it.",
+          "start": 49.6,
+          "end": 53.1
+        }
+      ]
+    },
+    "leonid": {
+      "name": "Leonid Grail",
+      "pronounce": "LEE uh nid GRAYL",
+      "direction": "Pearl diver. Dry, lightly worn low register. Thinks between phrases, saves his air, almost smiles before admitting a mistake. Relieved to find a small joke in a disagreement.",
+      "voice": "voice_vc_e73ffe29789c_965e0738c5e64aa6b4f7023060ed8370",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 54 s reading.",
+      "source": "73e2552d8f0b1e422f7ed7e74d1c8365da812e6873c49e092fd612b921b74866",
+      "takes": [
+        {
+          "key": "pier",
+          "cue": "quiet, expecting an argument",
+          "text": "Under the pier. Holding a little girl's shoe together.",
+          "start": 0.4,
+          "end": 4.4
+        },
+        {
+          "key": "shell",
+          "cue": "earnest correction, small smile at the end",
+          "text": "For her foot. A shell went in deep. She still wanted her shoe.",
+          "start": 5,
+          "end": 10.2
+        },
+        {
+          "key": "one",
+          "cue": "puzzled, offering a solution",
+          "text": "Couldn't you light just one?",
+          "start": 10.8,
+          "end": 13.1
+        },
+        {
+          "key": "other",
+          "cue": "gently curious, listening",
+          "text": "And the other?",
+          "start": 13.7,
+          "end": 15.4
+        },
+        {
+          "key": "hem",
+          "cue": "thinking aloud, patting his coat",
+          "text": "I can unpick my pocket. Mum left a yard of thread in the hem.",
+          "start": 16,
+          "end": 21
+        },
+        {
+          "key": "saved",
+          "cue": "soft laugh, fondness for his mother",
+          "text": "She'd ask me if I'd saved the shoe.",
+          "start": 21.6,
+          "end": 24.7
+        },
+        {
+          "key": "carry",
+          "cue": "warm promise, self-deprecating",
+          "text": "I'll carry it over myself. Watch I don't drop it.",
+          "start": 25.3,
+          "end": 29.2
+        },
+        {
+          "key": "braid",
+          "cue": "carefully explaining, then pleased",
+          "text": "Start at the loose end. See? There's enough for two.",
+          "start": 29.8,
+          "end": 34.1
+        },
+        {
+          "key": "cut",
+          "cue": "covering a pang with a joke",
+          "text": "I kept my pearls in there. I'll have to swallow them now.",
+          "start": 34.7,
+          "end": 39.3
+        },
+        {
+          "key": "late",
+          "cue": "wounded, trailing off",
+          "text": "I kept the pocket inside out. Thought you might still come.",
+          "start": 39.9,
+          "end": 44.3
+        },
+        {
+          "key": "give",
+          "cue": "soft, settling a difference",
+          "text": "Here. Two short wicks. And I'm sorry I didn't ask.",
+          "start": 44.9,
+          "end": 49.2
+        },
+        {
+          "key": "answer",
+          "cue": "sigh of relief, gentle joke",
+          "text": "Next time I'll take a needle down with me.",
+          "start": 49.8,
+          "end": 53.1
+        }
+      ]
+    },
+    "june": {
+      "name": "June Orchard",
+      "pronounce": "JOON OR cherd",
+      "direction": "Brisk teacher of the Wheel of Hours. Puts her weight on the hard first consonant, then checks herself, speaking more softly once Willow admits what happens above the street.",
+      "voice": "voice_vc_e73ffe29789c_e16cd0ba165f43568e60881e9ca4e5ab",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 10 responses retained from a dry 40.8 s reading.",
+      "source": "b1ea710e5d8a09f20f09624ca7a7c1bda40c6f859c4e1359cfbc32824e5b096e",
+      "takes": [
+        {
+          "key": "torn",
+          "cue": "brisk practical check, slight amusement",
+          "text": "You've worn a hole right through the end of that silk.",
+          "start": 0.4,
+          "end": 4.2
+        },
+        {
+          "key": "short",
+          "cue": "thinking aloud, a bit too quick to solve it",
+          "text": "I can cut it a yard shorter.",
+          "start": 4.8,
+          "end": 7.4
+        },
+        {
+          "key": "top",
+          "cue": "drops her voice, checking rather than teasing",
+          "text": "Is it the top of the wheel again?",
+          "start": 8,
+          "end": 11.1
+        },
+        {
+          "key": "mouth",
+          "cue": "gentle surprise, not scolding",
+          "text": "Why didn't you say so?",
+          "start": 11.7,
+          "end": 13.7
+        },
+        {
+          "key": "lower",
+          "cue": "apologetic, changing direction",
+          "text": "Right. I'll put the wheel down. You tell me when to turn.",
+          "start": 14.3,
+          "end": 18.7
+        },
+        {
+          "key": "mark",
+          "cue": "giving space, measured",
+          "text": "I can see your mark. Shall we try it?",
+          "start": 19.3,
+          "end": 22.4
+        },
+        {
+          "key": "wait",
+          "cue": "protective, lightly out of breath",
+          "text": "Stop there. I'll wait. We've got all evening.",
+          "start": 23,
+          "end": 26.8
+        },
+        {
+          "key": "alone",
+          "cue": "quietly offering a second chance",
+          "text": "There's nobody to impress. Shall I take the outside?",
+          "start": 27.4,
+          "end": 31.1
+        },
+        {
+          "key": "turn",
+          "cue": "pleased and surprised to follow",
+          "text": "Oh, you've turned me right around!",
+          "start": 31.7,
+          "end": 34.3
+        },
+        {
+          "key": "following",
+          "cue": "private, kind, slightly sheepish",
+          "text": "I thought I was teaching her. I'm still trying to follow that left foot.",
+          "start": 34.9,
+          "end": 39.9
+        }
+      ]
+    },
+    "willow": {
+      "name": "Willow Gold",
+      "pronounce": "WILL oh GOHLD",
+      "direction": "Silk dancer. Careful, compact phrases with breath between thoughts. Brighter and louder when frightened, stubborn or exhilarated. Slow, level counts with a trusted partner.",
+      "voice": "voice_vc_e73ffe29789c_888d3c39063041c78f5a38ec137fcef0",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 51.7 s reading.",
+      "source": "e4c9d5538e37ab8006f3ac512ef49c21a5e747dc271130283b83136bf6b558e8",
+      "takes": [
+        {
+          "key": "edge",
+          "cue": "distracted, protecting the worn hem",
+          "text": "I know. That's the end that touches the ground.",
+          "start": 0.4,
+          "end": 4
+        },
+        {
+          "key": "please",
+          "cue": "too quick, then a breath",
+          "text": "Please don't. I need to feel it catch.",
+          "start": 4.6,
+          "end": 7.6
+        },
+        {
+          "key": "shake",
+          "cue": "quiet on the admission, short pause before 'hands'",
+          "text": "Up there my hands shake. If the silk catches, I know where I am.",
+          "start": 8.2,
+          "end": 13.2
+        },
+        {
+          "key": "crowd",
+          "cue": "wry attempt at a smile, slower on the last words",
+          "text": "There were six hundred people looking up. You had your mouth open to count.",
+          "start": 13.8,
+          "end": 18.7
+        },
+        {
+          "key": "start",
+          "cue": "testing the idea, a little lighter",
+          "text": "Could we start with both our feet on the pavement?",
+          "start": 19.3,
+          "end": 22.9
+        },
+        {
+          "key": "here",
+          "cue": "only to the helper, unguarded relief",
+          "text": "There you are. Keep still a moment. I can see your shoulders.",
+          "start": 23.5,
+          "end": 27.6
+        },
+        {
+          "key": "first",
+          "cue": "short intake of breath before the count",
+          "text": "Now. Left foot first.",
+          "start": 28.2,
+          "end": 30.3
+        },
+        {
+          "key": "no",
+          "cue": "cut short, caught by the noise",
+          "text": "No. Wait. I can't find the end.",
+          "start": 30.9,
+          "end": 33.7
+        },
+        {
+          "key": "choice",
+          "cue": "steady, setting a boundary",
+          "text": "I'd like another go. I do the counting this time.",
+          "start": 34.3,
+          "end": 38
+        },
+        {
+          "key": "ready",
+          "cue": "pleased, still a little breathless",
+          "text": "June, look. It never touched the ground.",
+          "start": 38.6,
+          "end": 41.7
+        },
+        {
+          "key": "secret",
+          "cue": "very quiet with a little laugh",
+          "text": "We do that bit before the others get here. It's just ours.",
+          "start": 42.3,
+          "end": 46.4
+        },
+        {
+          "key": "apology",
+          "cue": "private, not ready to forgive everything",
+          "text": "I heard your apology. Let me try it my way.",
+          "start": 47,
+          "end": 50.8
+        }
+      ]
+    },
+    "tyne": {
+      "name": "Tyne Velvet",
+      "pronounce": "TINE VEL vit",
+      "direction": "Marigold dancer. Short quiet calls while lifting the pole. Tender about the ferry. Mischievous only with a partner who knows the joke.",
+      "voice": "voice_vc_e73ffe29789c_99bfb95a04c8443f83a3c5b4dec82ace",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 6 responses retained from a dry 26.1 s reading.",
+      "source": "968abbb1f4f930d9d35694c0a4690571658dee06b20196d0222a07d2afbc8cf4",
+      "takes": [
+        {
+          "key": "weight",
+          "cue": "strain, urgent quiet appeal",
+          "text": "Nash, take some of the weight. That nail’s through my glove again.",
+          "start": 0.4,
+          "end": 5.3
+        },
+        {
+          "key": "ferry",
+          "cue": "the weight of a sudden memory, softening",
+          "text": "That nail held the ferry rope. Six of us hung on to it.",
+          "start": 5.9,
+          "end": 10.2
+        },
+        {
+          "key": "hand",
+          "cue": "tentative, asking for a moment",
+          "text": "Take your hand away a moment.",
+          "start": 10.8,
+          "end": 13.6
+        },
+        {
+          "key": "thumb",
+          "cue": "testing the bandage then pleasantly surprised",
+          "text": "No. I can still feel where to put my thumb.",
+          "start": 14.2,
+          "end": 17.8
+        },
+        {
+          "key": "closer",
+          "cue": "a private joke",
+          "text": "Your son’s getting closer.",
+          "start": 18.4,
+          "end": 20.7
+        },
+        {
+          "key": "win",
+          "cue": "laughing, willing a child to win",
+          "text": "Stop turning your head. Let the little lad win.",
+          "start": 21.3,
+          "end": 25.2
+        }
+      ]
+    },
+    "nash": {
+      "name": "Nash Caper",
+      "pronounce": "NASH KAY per",
+      "direction": "Marigold dancer. Reassuring low register, short replies through the physical effort of keeping the dance aloft. Breath breaks into laughter at his son's aim.",
+      "voice": "voice_vc_e73ffe29789c_e1bb6f10c7a54e9dbc29cbf7060a5641",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 6 responses retained from a dry 24.2 s reading.",
+      "source": "8b81bb7ae1fdad3d3001e4aed0510c02c754ea5b96814d6994c91cd65628239b",
+      "takes": [
+        {
+          "key": "pincers",
+          "cue": "matter of fact, eager to help",
+          "text": "Let me pull it. I’ve got pincers.",
+          "start": 0.4,
+          "end": 3.5
+        },
+        {
+          "key": "wrap",
+          "cue": "immediately accepting, then considering a solution",
+          "text": "Then it stays. What if we wrap the grip instead?",
+          "start": 4.1,
+          "end": 8.1
+        },
+        {
+          "key": "bite",
+          "cue": "checking a friend's face, worried",
+          "text": "You’ve got the whole weight. Does it bite?",
+          "start": 8.7,
+          "end": 12
+        },
+        {
+          "key": "sweets",
+          "cue": "relieved, mischievous",
+          "text": "Good. Now I can worry about the sweets.",
+          "start": 12.6,
+          "end": 15.8
+        },
+        {
+          "key": "pink",
+          "cue": "startled, wincing, then bemused",
+          "text": "Ow. Pink one. Right on the ear.",
+          "start": 16.4,
+          "end": 19.6
+        },
+        {
+          "key": "nose",
+          "cue": "with a broad smile, feigning annoyance",
+          "text": "He’s been aiming for my nose all week.",
+          "start": 20.2,
+          "end": 23.3
+        }
+      ]
     }
   }
 }

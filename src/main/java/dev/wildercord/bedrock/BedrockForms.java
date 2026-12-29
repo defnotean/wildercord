@@ -121,8 +121,17 @@ public final class BedrockForms {
 		}
 		initialized = true;
 
+		BedrockConversation.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
 			literal("wc")
+				.then(BedrockConversation.replyCommand())
+				.then(literal("talk")
+					.executes(ctx -> BedrockConversation.resume(ctx.getSource().getPlayerOrException()))
+					.then(literal("text").executes(ctx -> BedrockConversation.presentation(ctx.getSource().getPlayerOrException(), true)))
+					.then(literal("buttons").executes(ctx -> BedrockConversation.presentation(ctx.getSource().getPlayerOrException(), false))))
+				.then(literal("cues")
+					.then(literal("plain").executes(ctx -> BedrockConversation.cues(ctx.getSource().getPlayerOrException(), true)))
+					.then(literal("pack").executes(ctx -> BedrockConversation.cues(ctx.getSource().getPlayerOrException(), false))))
 				.executes(ctx -> {
 					openHub(ctx.getSource().getPlayerOrException());
 					return 1;
@@ -245,6 +254,7 @@ public final class BedrockForms {
 		));
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			BedrockConversation.tick(server);
 			int n = NEXT_TICK.size();
 			for (int i = 0; i < n; i++) {
 				Runnable task = NEXT_TICK.poll();
@@ -477,7 +487,7 @@ public final class BedrockForms {
 			return;
 		}
 		player.sendSystemMessage(Component.literal(
-			"[Wildercord] Use /wc cast [1-5], /wc next, /wc equip, /wc backpack, /wc board, /wc loadout, /wc aura, /wc lessons, /wc hud, /wc silk."
+			"[Wildercord] Use /wc cast [1-5], /wc next, /wc equip, /wc backpack, /wc board, /wc loadout, /wc aura, /wc lessons, /wc hud, /wc silk. /wc talk [text|buttons] for replies. /wc cues plain|pack for Bedrock sound."
 		).withStyle(ChatFormatting.AQUA));
 		openEquipmentChest(player);
 	}
@@ -745,7 +755,7 @@ public final class BedrockForms {
 
 			SimpleForm form = SimpleForm.builder()
 				.title("Wildercord Magic & Crossplay Hub")
-				.content(summary)
+				.content(summary + "\n/wc talk [text|buttons] for replies. /wc cues plain|pack for sound.")
 				.button("Cast / Charge / Switch Spell")
 				.button("Weave Runes Into Spell (Dynamic Sockets)")
 				.button("Passive Spells & Spell Loadouts")
@@ -755,8 +765,9 @@ public final class BedrockForms {
 				.button("Aura & Knights Hub")
 				.button("Guild Request Board")
 				.button("Codex, Runes, Lessons & Status")
+				.button(BedrockConversation.plain(player) ? "Use pack sounds and voices" : "Use vanilla combat sounds and captions")
 				.validResultHandler(resp -> server.execute(() -> {
-					if (!player.isAlive()) return;
+					if (!player.isAlive() || player.hasDisconnected() || server.getPlayerList().getPlayer(player.getUUID()) != player) return;
 					switch (resp.clickedButtonId()) {
 						case 0 -> openCastingAndSwitchForm(player);
 						case 1 -> openChooseSlotToWeaveForm(player);
@@ -767,6 +778,7 @@ public final class BedrockForms {
 						case 6 -> BedrockAuraForms.openAuraHub(player);
 						case 7 -> openGuildContractsForm(player);
 						case 8 -> openCodexAndLessonsForm(player);
+						case 9 -> BedrockConversation.cues(player, !BedrockConversation.plain(player));
 						default -> {}
 					}
 				}))

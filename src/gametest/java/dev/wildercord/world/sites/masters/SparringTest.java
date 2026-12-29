@@ -68,8 +68,10 @@ public class SparringTest extends BuildingGallery {
         }
     }
 
+    protected String schoolName(){return "starlit";}
+
     @Override protected void record(){
-        var upper=new SchoolCourtPiece(BlockPos.ZERO,Direction.WEST,"starlit",-12);
+        var upper=new SchoolCourtPiece(BlockPos.ZERO,Direction.WEST,schoolName(),-12);
         mount("spar",SchoolCourtPiece.campus(upper,-6),-6);
         if(followAtSpeed()){
             finish();
@@ -165,7 +167,7 @@ public class SparringTest extends BuildingGallery {
         view("leave",14.62,4.1,1.93,22,3.19,5.5);
     }
 
-    private long next(){
+    protected final long next(){
         var s=world.getServer();
         s.runOnServer(server->{
             previous=level.getGameTime();

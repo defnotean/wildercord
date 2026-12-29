@@ -6,6 +6,7 @@ from folk_window_seams import belt,skirt,chart
 from folk_window_caps import cap,brass
 from folk_inns import B,L,C,W,I,M
 from folk_city import D
+from rig_art import SIDES
 
 
 def embroidery(p,f):
@@ -85,7 +86,14 @@ def embroidery(p,f):
             'wwwbbbbbbbbbwww'))
     inks={'h':('straw',2),'f':(L,3),'w':('mist',2),'b':('sea',2),
           'd':('shingle',2),'e':('shingle',3)}
-    p.rig.texture('apron',26,18,lambda x,y:inks.get(sea[y][x]))
+    def nap(x,y):
+        spot=inks.get(sea[y][x])
+        if spot or v:return spot
+        k=(11*(x//3)+17*(y//3)+3*(x//2)*(y//2))%19
+        shade=1 if k<5 else 2 if k<16 else 3
+        if y>13 and (x*17+y*7)%16<y-11:return 'gull',2
+        return A,shade
+    p.rig.texture('apron',26,18,nap)
     low=(5.239,4.147,5.743,6.861)[v]
     top=15.773
     wide=(12.336,11.341,11.624,11.164)[v]
@@ -98,27 +106,65 @@ def embroidery(p,f):
               d=.781,face='apron',fall=.061 if v==0 else -.039)
 
 
-def cargo(a,v,X):
+def fixed_grip(b,x,depth,scale=1):
+    # Keep the fingers on the article while the wrist turns. The
+    # fishing rod replaces both the article and these curled fingers.
+    y=Y
+    s=1 if x>0 else -1
+    bevel(b,'skin',x+s*.073,y+.046,depth+.361,1.981*scale,2.217*scale,
+          1.581*scale,.183,rz=-s*4)
+    for n in range(4):
+        h=y+(1.5-n)*.483*scale
+        outer=x+s*(.836-.043*abs(1.5-n))*scale
+        strip(b,'skin',(outer,h,depth+.087),(outer+s*.044,h,depth-.611*scale),
+              .631*scale,.557*scale)
+        strip(b,'skin',(outer,h,depth-.616*scale),
+              (x-s*(.617-.143*abs(1-n))*scale,h-.063,depth-.813*scale),
+              .463*scale,.711*scale,end=(.413*scale,.496*scale))
+    strip(b,'skin',(x-s*.964*scale,y+.061,depth+.473),
+          (x-s*.681*scale,y+.914*scale,depth-.493*scale),
+          .757*scale,.876*scale)
+
+
+def cargo(p,a,v,X):
     if v==0:
         # One fresh catch. The tail is in the fist and the longer belly
         # hangs free down the side of the coat, pivoting on the wrist.
         x=-X
-        bands(a,['gull','gull','silver','gull','links'],
-              R(Y-15.637,.821,1.196,.157,x,-1.174),
-              R(Y-14.117,2.726,2.357,.481,x,-1.174),
-              R(Y-9.683,4.561,3.566,.797,x,-1.154),
-              R(Y-6.213,4.573,3.639,.751,x,-1.234),
-              R(Y-2.839,2.317,2.149,.484,x,-1.187),
-              R(Y+.616,1.231,1.472,.218,x,-1.164))
+        # A dark back and pale belly, with separate flecks of silver
+        # and slate. Paint across all the tapered cuts in fish space.
+        def scales(i,j):
+            k=(i*19+j*37+i*j*7)%23
+            edge=(i*7+j*5)%11
+            if i<3:return 'gull',1 if k<11 else 2
+            if i<6:return 'gull',2 if k<19 else 4
+            if i<9:return 'gull',3 if k<18 else 4
+            return 'silver',3 if edge<7 else 2
+        flecks=p.rig.texture('shoal',12,13,scales)
+        def r(v,w,d):return R(Y+v,w,d,.207*min(w,d),x,-1.183)
+        bands(a,['gull','gull','gull','links'],
+              r(-15.926,1.019,1.172),r(-14.677,2.778,2.573),
+              r(-11.163,4.566,3.471),r(-7.275,5.416,3.881),
+              r(-5.832,4.872,3.639),north=flecks,south=flecks)
+        bands(a,['gull','links'],r(-5.832,4.872,3.639),
+              r(-2.831,2.826,2.287),r(.664,1.448,1.479),north=flecks,south=flecks)
         for s in S:
-            strip(a,'links',(x,Y+.397,-1.291),(x+s*1.611,Y+2.536,-1.137),.811,1.182,
-                  end=(1.369,1.477))
-            strip(a,'gull',(x+s*2.03,Y-9.149,-1.141),
-                  (x+s*2.871,Y-7.077,-1.169),1.211,1.373,end=(.327,.251))
-            bevel(a,'canary',x+s*.766,Y-12.741,-2.339,.941,1.184,.479,.191,rz=17*s)
-            bevel(a,I,x+s*.781,Y-12.681,-2.61,.663,.819,.311,.186)
-        for k in range(5):
-            a.box('mist',x-.916,Y-5.881-k*1.141,-2.927,.717,.629,.347,rz=16*k)
+            strip(a,'gull',(x,Y+.279,-1.291),(x+s*1.648,Y+2.846,-1.137),1.287,1.184,
+                  end=(1.642,1.514))
+            strip(a,'silver',(x+.743*s,Y+1.296,-1.878),(x+1.676*s,Y+2.613,-1.944),
+                  .491,.347,end=(.267,.371))
+            strip(a,'gull',(x+s*2.078,Y-9.883,-1.141),
+                  (x+s*3.013,Y-6.923,-1.169),1.413,1.377,end=(.339,.327))
+            # The eyes lie on opposite flanks. A side view sees a single iris.
+            front=-1.184+s*1.359
+            bevel(a,'canary',x+.423,Y-13.296,front,1.213,1.303,.549,.291,rx=s*5)
+            bevel(a,I,x+.466,Y-13.294,front+s*.276,.893,.979,.331,.277)
+            bevel(a,W,x+.591,Y-13.074,front+s*.47,.289,.261,.246,.174)
+            strip(a,'gull',(x-.738,Y-11.934,-1.273+1.618*s),
+                  (x+1.736,Y-9.177,-1.178+2.067*s),1.012,.871,end=(.443,.359))
+            strip(a,'links',(x-1.619,Y-12.531,-1.218+1.176*s),
+                  (x+.021,Y-11.917,-1.136+1.877*s),.269,.291)
+        strip(a,'links',(x-.745,Y-15.363,-1.963),(x+.632,Y-15.204,-2.064),.241,.234)
     elif v==1:
         # A silver stringer of two red sea bream to go with the fan.
         for s in S:
@@ -136,14 +182,15 @@ def cargo(a,v,X):
             for j in S:a.box(C,x+.73*j-s*.76,y-2.56,-1.74,1.31,2.36,1.28,rz=37*j)
     elif v==2:
         # A ring of stamped weights for the hand balance.
-        a.hoop(M,-X,Y-2.3,-1.79,2.71,.69,.78,n=12)
+        a.hoop(M,-X,Y-1.401,-1.423,1.631,.443,.517,n=12)
         for j in range(3):
-            x=-X-2.35+2.09*j
-            y=Y-5.84+(j-1)**2
-            a.box(M,x,y,-1.71,.48,3.82,.69)
-            a.box(D,x,y-1.32,-1.71,1.94,2+j*.81,1.99)
-            a.box(G,x,y-2.51-j*.35,-1.71,2.06,.59,2.16)
-            a.box('silver',x,y-1.36,-2.75,.97,.91,.37,rz=45)
+            x=-X-1.481+1.447*j
+            y=Y-4.911+.716*(j-1)**2
+            strip(a,M,(x,Y-2.271+.194*(j-1)**2,-1.418),
+                  (x,y+.331,-1.523),.373,.463)
+            bevel(a,D,x,y-.711,-1.572,1.249,1.631+j*.389,1.438,.192)
+            bevel(a,G,x,y-1.697-j*.194,-1.572,1.369,.483,1.693,.169)
+            bevel(a,'silver',x,y-.711,-2.267,.731,.739,.236,.189,rz=45)
     else:
         # One blue crab. The claws and swimmerets work independently.
         bands(a,['sea','blue','sea'],R(Y-5.431,3.13,2.35,.444,-X,-2.518),
@@ -206,8 +253,27 @@ def oilskins(p,f,tool):
         strip(a,D,(s*3.681,17.214,-4.368),(s*4.627,24.826,-2.732),1.371,1.227)
         brass(a,s*3.981,19.043,-4.794,.479,.236)
         bevel(p.fore[s],'gear',x*s,14.883,-.227,3.287,1.852,3.719,.193)
-    bevel(a,A,0,17.947,-3.849,9.266,3.316,1.291,.147,rz=3)
+    bevel(a,A,0,17.897,-3.974,9.799,3.426,1.374,.164,rz=3)
+    panel(a,A,(0,15.633,-4.619,11.231),(.026,19.266,-4.576,9.617),d=1.121,fall=.071)
+    for s in S:
+        brass(a,s*4.087,18.924,-5.226,.611,.256)
+        leg=p.legs[s]
+        x0=2.197*s
+        bands(leg,'cocoa',R(5.041,4.817,5.113,.944,x0),R(8.476,5.493,5.512,1.103,x0),
+              R(14.571,4.477,5.926,.953,x0))
+        bevel(leg,'gear',x0,5.411,-.091,4.951,1.144,5.278,.188,rz=-s*4)
+    skirt(p,f,'cocoa',5.361,15.871,9.291,folds=8)
     belt(p,f,'saddle','straw',.11,1.02,angle=-4,plain=True)
+    b=p.trim
+    strip(b,'straw',(-5.961,16.127,-4.241),(-2.713,16.29,-5.491),.826,.874)
+    strip(b,'straw',(-2.713,16.29,-5.491),(3.923,16.363,-5.611),.826,.873)
+    strip(b,'straw',(3.923,16.363,-5.611),(5.873,16.269,-4.217),.819,.893)
+    for i in range(11):
+        x0=-3.224+.636*i
+        bevel(b,'flax',x0,16.382,-5.942,.316,.787,.317,.171,rz=-37)
+    b.hoop('straw',2.313,15.234,-5.637,.931,.573,.649,9)
+    strip(b,'flax',(2.611,16.416,-5.867),(3.531,12.631,-6.127),.553,.587)
+    bevel(b,'straw',3.411,12.889,-6.108,1.119,.931,.914,.188,rz=12)
     a=p.head
     bands(a,F,R(30.284,9.677,8.674,1.922,.436,.171,-.12),
           R(31.782,10.157,9.011,2.122,.616,.358,-.117),
@@ -230,16 +296,23 @@ def oilskins(p,f,tool):
         path=[(2.646+n*1.239,22.624,5.386),(4.914+n*.761,24.894,1.553),
               (5.263+n*.737,24.833,-2.048),(5.784+n*.791,21.788,-3.284),
               (6.448+n*.819,18.756,-4.111)]
-        a.path('flax' if n==1 else 'straw',path,.694,.714,.22)
+        a.path('flax' if n==1 else 'straw',path,.72,.748,.22)
+        for i in range(4):
+            u=5.41+.721*n+.381*i
+            bevel(a,'flax',u,24.431-1.546*i,-2.876-.563*i,.989,.763,.737,.224,rz=-27)
     def point(n,k):
-        return (x+.113+k*.986+(n%2)*.487+.643*sin(.449*n),Y+2.817-1.457*n+.34*cos(k),
-                -.417+.27*(k-2)**2+.223*n)
+        return (x+.167+k*1.153+(n%2)*.551+.663*sin(.449*n),Y+2.746-1.566*n+.34*cos(k),
+                -.422+.381*(k-2)**2+.221*n)
     for n in range(8):
         for k in range(5):
             for q in (0,1 if n%2 else -1):
                 if 0<=k+q<5:
-                    tool.beam('straw' if n%2 else 'flax',point(n,k),point(n+1,k+q),.271,.314,.109)
-    for k in (0,4):tool.path('canary',[point(n,k) for n in range(9)],.47,.514,.122)
+                    tool.beam('straw' if n%2 else 'flax',point(n,k),point(n+1,k+q),.413,.431,.189)
+    for k in (0,4):tool.path('straw',[point(n,k) for n in range(9)],.554,.597,.199)
+    for n in (0,2,4,6,8):
+        for k in range(5):
+            bevel(tool,'flax',*point(n,k),.539,.614,.632,.213,rz=18)
+    strip(tool,'flax',(x,Y,-1.053),point(0,0),.423,.583)
     for k in range(2):
         u=x-1.364-k*1.316
         strip(tool,'straw',(x,Y,-1.076),(u,Y-2.817+k,-1.11),.251,.283)
@@ -266,29 +339,56 @@ def rustle(p,f,night=False):
         x=s*f.shoulder
         panel(p.skirt,A,(s*6.154,5.393,-1.673,5.056),(s*3.142,16.046,-.717,2.416),
               d=5.983,fall=.141*s,face=motif)
+        panel(p.skirt,A,(s*6.766,6.542,-3.951,2.978),(s*4.017,15.881,-2.417,1.771),
+              d=1.166,fall=.264*s,face=motif)
+        strip(p.skirt,'saffronred',(s*5.301,5.336,-4.784),(s*3.279,16.031,-3.138),
+              .524,.693)
         strip(p.body,U,(s*2.877,24.732,-1.561),(-s*.634,19.563,-2.766),.737,.798)
         strip(p.body,'berryred',(s*3.132,24.591,-1.323),(-s*.337,19.146,-2.861),.679,.721)
         b=p.arms[s]
-        panel(b,A,(x+s*.779,15.917,-1.111,4.829),(x,23.317,-.347,3.641),
-              d=3.767,fall=s*.21,face=motif)
-        bevel(p.fore[s],U,x,14.872,-.139,4.094,.717,4.603,.239)
+        bands(b,A,R(16.457,4.644,4.737,1.079,x+s*.618,.311,s*.211),
+              R(19.217,4.133,4.628,.921,x+s*.379,.146,s*.068),
+              R(23.617,3.911,4.169,.957,x-s*.213,.051))
+        panel(b,A,(x+s*.711,16.111,-1.749,4.628),(x,23.561,-1.417,3.329),
+              d=1.753,fall=s*.242,face=motif)
+        bevel(b,'cream' if night else 'berryred',x+s*.717,16.279,-.106,
+              4.913,.693,5.273,.218,rz=s*11)
+        bevel(p.fore[s],U,x,15.077,-.139,3.842,.779,4.033,.211)
+        if night:
+            for n in range(3):
+                x0=x+s*(.452+.57*n)
+                h=17.966+1.664*n
+                bevel(b,'cream',x0,h,-2.704,.438,1.217,.391,.159,rz=6*s)
+                bevel(b,U,x0,h,-2.718,1.234,.417,.394,.157,rz=-9*s)
+                bevel(b,'canary',x0,h,-2.952,.361,.361,.208,.191)
     bevel(p.body,accent,0,16.044,-.229,f.waist+1.842,2.647,f.depth+1.302,.192,rz=-2)
     bevel(p.body,'lapis' if not night else 'violet',0,16.811,-.241,
           f.waist+1.926,.714,f.depth+1.394,.192,rz=1)
     bevel(p.trim,accent,-1.427,16.448,-3.431,1.784,1.781,1.417,.199,rz=11)
     for s in S:
-        strip(p.trim,accent,(-1.29,16.318,-3.673),(-1.33+1.23*s,12.34,-4.124),1.069,.814)
+        strip(p.trim,accent,(-1.29,16.318,-3.673),(-1.33+1.23*s,11.962,-4.437),
+              .982,.862,end=(1.471,.756))
+        strip(p.trim,accent,(-1.356,16.442,-3.516),(-1.377+s*2.183,16.748,-3.827),
+              .967,.872,end=(1.511,1.021))
+        strip(p.trim,'violet' if night else 'lapis',(-1.233,16.733,-3.958),
+              (-1.327+s*2.084,16.834,-4.267),.234,.219)
 
 
 def shoremist(p,f,tool):
     rustle(p,f)
-    creel(p,2.922)
+    creel(p,4.217)
     h=p.head
     for n in range(6):
         r=18.319-2.819*n
         y=31.319+.879*n
         cut(h,'rush',R(y,r,r,.271*r),R(y+1.123,r-2.314,r-2.314,.241*(r-2.314)))
     bevel(h,'rush',0,31.489,.049,18.528,.567,18.511,.268)
+    for n in range(4):
+        y=31.729+n*1.113
+        r=18.069-3.544*n
+        bevel(h,'crumb' if n==0 else 'straw',0,y,.027,r,.377,r,.271)
+    bevel(h,'rush',0,36.391,.014,2.837,.741,2.973,.267)
+    bevel(h,'crumb',0,36.941,.011,1.688,.514,1.922,.238)
     for j in range(16):
         t=j*22.5
         strip(h,'crumb',(8.912*cos(t*pi/180),31.681,8.941*sin(t*pi/180)),
@@ -296,7 +396,7 @@ def shoremist(p,f,tool):
     for s in S:
         x=s*6.953
         charm=h.joint('shell'+str(1+s),x,31.951,-4.277)
-        y=27.577-s*1.326
+        y=26.737-s*1.358
         strip(charm,'ruby',(x,31.921,-4.288),(x,y,-4.311),.21,.239)
         bevel(charm,'ruby',x,31.431,-4.476,1.039,.981,.917,.241,rz=35)
         for q in S:
@@ -305,6 +405,9 @@ def shoremist(p,f,tool):
         for n in range(4):
             bevel(charm,'flax' if n%2 else U,x+(n-1.5)*.286,y,-4.28,.437,
                   1.661,.638,.214,rz=(n-1.5)*21)
+        strip(charm,'ruby',(x,31.418,-4.441),(x+s*.917,y+.317,-4.441),.244,.239)
+        for n in range(-1,2):
+            bevel(charm,U,x+.936*s+.361*n,y+.294,-4.427,.498,1.204,.649,.193,rz=16*n)
         p.motion.append((charm.name,(9,6,5),.26*s))
     x=f.shoulder
     for n in range(-5,6):
@@ -312,6 +415,9 @@ def shoremist(p,f,tool):
         tool.box('saddle',x,Y+2.487,-1.028,.387,5.439,.446,rz=n*11,pivot=pivot)
         tool.box('mist' if n%2 else U,x,Y+5.577,-1.047,1.318,3.291,.436,rz=n*11,pivot=pivot)
         tool.box('gull',x,Y+7.109,-1.094,1.474,1.133,.521,rz=n*11,pivot=pivot)
+        tool.box('silver' if n%2 else 'mist',x,Y+7.783-.236*abs(n%2),-1.137,
+                 1.08,.711,.534,rz=n*11,pivot=pivot)
+        tool.box('crust',x,Y+4.513,-1.293,.187,2.151,.217,rz=n*11,pivot=pivot)
     bevel(tool,G,x,Y,-1.391,.571,.627,.398,.199)
 
 
@@ -323,11 +429,24 @@ def pilot(p,f,tool):
           R(34.474,10.679,9.379,2.354,.184,.489,.037),
           R(34.839,8.497,7.641,1.979,.317,.617,.027))
     bevel(h,F,0,31.329,0,10.854,.683,9.692,.247,rz=4)
+    for n in range(-4,5):
+        x=1.238*n
+        bevel(h,'deep',x,33.828+.046*n-.023*x*x,-4.647+.059*x*x,
+              1.361,1.637,1.133,.213,ry=-9*n,rz=4)
     bevel(h,'deep',0,30.914,-4.121,9.464,.619,3.471,.239,rz=4,rx=-6)
     bevel(h,F,0,30.858,-5.633,9.017,.293,.696,.232,rz=4)
-    brass(h,0,33.169,-5.148,.784,.419)
+    bevel(h,G,0,33.616,-5.336,1.653,1.637,.783,.181,rz=4)
+    bevel(h,'marigold',0,33.691,-5.766,1.134,1.028,.269,.173,rz=4)
+    bevel(h,G,0,31.569,-5.079,1.137,1.191,.641,.179,rz=4)
     skirt(p,f,A,4.424,15.813,9.311,folds=8,edge=G)
     belt(p,f,'saddle',B,0,1.465,angle=-7)
+    panel(p.body,A,(-.493,15.924,-2.834,6.037),(0,22.283,-2.763,7.044),d=1.137)
+    strip(p.body,F,(-.913,23.413,-3.222),(.913,20.81,-3.517),.457,.621)
+    strip(p.body,A,(-.719,23.319,-3.197),(1.223,20.749,-3.51),1.538,.591)
+    strip(p.body,'deep',(-.613,23.687,-3.479),(1.292,20.783,-3.905),.727,.643)
+    strip(p.body,'saddle',(-4.075,16.421,-2.997),(4.773,14.616,-3.373),.743,.541)
+    for n in range(4):
+        bevel(p.body,'gear',1.174+n*.866,15.376-n*.187,-3.677,.379,.591,.339,.179,rz=-13)
     for s in S:
         panel(p.body,A,(s*.913,20.216,-3.264,1.641),(s*2.749,24.127,-2.661,2.794),
               d=.881,fall=.261*s)
@@ -339,21 +458,42 @@ def pilot(p,f,tool):
         strip(p.pack,'straw',(s*1.577,24.637,5.669),(s*5.631,25.899,6.143),1.153,1.637)
         strip(p.pack,'saddle',(s*2.173,25.593,6.168),(s*5.128,24.426,5.989),1.013,1.418)
         a=p.pack
+        # Coils rise behind the shoulders. Red-tipped cork markers
+        # hang at staggered levels from doubled lines.
+        for n in range(3):
+            a.hoop(('straw','flax','straw')[n],s*(4.147+.178*n),19.248+.272*n,5.29+n*1.113,
+                   5.361-.433*n,1.107,1.494,n=14)
         for n in range(2):
-            a.hoop('straw' if n else 'saddle',s*3.837,18.723,5.613+n*1.817,
-                   5.927-.451*n,1.258,2.369,n=16)
-        for k in range(3):
-            bevel(a,C if k==1 else U,s*9.346,17.459+1.427*k,5.398,2.872,1.512,3.013,.173)
+            a.hoop('straw' if n else 'flax',s*(4.946-.297*n),19.231+.288*n,
+                   5.147+n*.992,4.139-n*1.057,1.319,1.455,n=13)
+        a.hoop('straw',s*5.467,24.478,6.149,1.71,1.027,1.511,n=10)
+        strip(a,'flax',(s*3.913,24.977,4.881),(s*6.576,23.613,5.113),.596,.723)
+        for n in range(7):
+            theta=n*.877+.236
+            u,v=s*(4.351+5.143*cos(theta)),19.494+5.139*sin(theta)
+            bevel(a,'flax',u,v,5.018,1.542,.91,1.397,.189,rz=s*n*51)
+        for n in range(2):
+            x0=s*(8.594+n*1.339)
+            base=17.591+2.476*n
+            strip(a,'straw',(s*(4.392+n*1.647),25.911,5.741),
+                  (x0,base+2.973,4.374),.677,.813)
+            for j in range(3):
+                bevel(a,C if j==1 else U,x0,base+j*1.171,4.377,
+                      2.147,1.278,2.379,.211,rz=-s*11)
+        strip(p.body,'suede',(s*3.687,24.231,-2.294),(s*4.179,17.812,-2.434),.801,.827)
     x=f.shoulder
     strip(tool,'marigold',(x,Y+.491,-1.131),(x,Y-2.977,-1.158),.483,.527)
     bevel(tool,G,x,Y-2.717,-1.133,6.163,.498,.682,.197)
     for s in S:
         u=x+s*2.916
+        brass(tool,u,Y-2.717,-1.137,.417,.198)
+        pan=tool.joint('balance_'+str(s+1),u,Y-2.717,-1.137)
         for k in (-1,0,1):
-            strip(tool,G,(u,Y-2.796,-1.149),(u+k*1.072,Y-5.487,-1.067),.141,.169)
-        cut(tool,'marigold',R(Y-6.118,1.831,1.693,.419,u,-1.074),
+            strip(pan,G,(u,Y-2.796,-1.149),(u+k*1.104,Y-5.517,-1.114 if k else -.074),
+                  .211,.219)
+        cut(pan,'marigold',R(Y-6.184,1.843,1.697,.419,u,-1.074),
             R(Y-5.411,2.791,2.716,.562,u,-1.079))
-        bevel(tool,G,u,Y-5.444,-1.079,2.921,.329,2.873,.187)
+        bevel(pan,G,u,Y-5.444,-1.079,2.921,.329,2.873,.187)
 
 
 def diver(p,f,tool):
@@ -361,51 +501,113 @@ def diver(p,f,tool):
     h=p.head
     cap(h,'ruby',31.198,10.584,9.893,3.587,-9)
     bevel(h,C,-.393,31.964,.077,10.882,1.249,10.109,.239,rz=6)
-    bevel(h,'ruby',-.613,34.818,-3.431,2.317,2.477,2.137,.221,rz=-31)
+    bevel(h,'ruby',-.611,34.148,-3.836,1.814,2.139,2.037,.211,rz=-11)
+    strip(h,'ruby',(-.877,34.247,-3.987),(.857,36.421,-3.029),.854,1.713,
+          end=(1.681,1.619))
+    strip(h,C,(.197,35.124,-4.491),(.758,36.259,-3.748),.391,.461)
+    strip(h,'suede',(-4.719,31.581,-2.773),(-2.927,31.926,-4.496),.659,.763)
+    strip(h,'suede',(4.688,32.473,-2.613),(2.926,32.316,-4.498),.721,.747)
+    strip(h,G,(-1.196,32.114,-5.091),(1.076,32.441,-5.113),.378,.519)
     for s in S:
-        strip(h,'ruby',(-.631,34.917,-3.46),(-.617+s*3.014,35.611,-2.671),1.742,2.183,
-              end=(2.516,3.246))
-        h.hoop(G,s*1.841,31.981,-4.721,1.308,.388,.793,n=9)
-        bevel(h,'seaglass',s*1.846,31.98,-4.656,2.47,2.47,.931,.214,rz=17)
-        h.box('silver',s*1.866+.567,32.391,-5.163,.406,1.119,.174,rz=-37)
+        # Twin folded loops over the knot, swept back against the scarf.
+        strip(h,'ruby',(-.611,34.249,-3.554),(-.619+s*4.299,34.439+s*.286,-2.164),
+              1.327,1.883,end=(2.941,3.316))
+        strip(h,C,(-.614,34.016,-4.073),(-.612+s*4.039,34.173+s*.387,-3.738),
+              .361,.442,end=(.769,.433))
+        strip(h,'ruby',(-.558,34.413,-4.243),(-.622+s*4.047,35.141+s*.343,-3.347),
+              .409,.514,end=(.771,.682))
+        strip(h,'ruby',(-.671+s*3.812,34.026,-2.819),
+              (-.322+s*5.197,30.157+s*.947,.118),1.517,1.396,end=(1.196,2.819))
+        x=s*1.677-.096
+        y=32.136+s*.214
+        bevel(h,'suede',x,y,-4.561,3.236,1.137,3.114,.273,rx=90)
+        bevel(h,'lapis',x,y,-5.151,2.534,.661,2.523,.272,rx=90)
+        h.hoop(G,x,y,-5.338,1.393,.396,.694,n=8,start=22.5,stop=382.5)
+        h.box('gull',x-.236,y-.297,-5.491,1.512,.714,.189,rz=17)
+        h.box(W,x+.596,y+.314,-5.531,.354,1.014,.179,rz=-37)
         a=p.arms[s]
         for k in range(2 if s==1 else 1):
-            u=s*(f.shoulder+.986*k)
-            y=23.828+.472*k
-            z=-2.343+2.743*k
-            bevel(a,'sedge',u,y,z,2.617,2.543,2.697,.275,rz=11)
-            bevel(a,'canary',u,y,z,2.716,.277,2.736,.253,rz=11)
-            bevel(a,'canary',u,y,z,.318,2.67,2.813,.147,rz=-17)
-            a.box(W,u+.561,y+.686,z-1.347,.436,.516,.264)
-    a=p.pack
-    for k in range(6):
-        bevel(a,'lapis',-2.661,13.111+2.411*k,6.697,11.137,.668,7.127,.212)
-        a.box('lapis',-7.673+2.023*k,19.247,10.14,.528,12.462,.578)
-    for s in S:
-        bevel(a,'canary',-2.66,19.18+s*6.277,6.693,11.328,.752,7.313,.217)
-        for n in range(3):
-            a.box('lapis',-2.659+s*5.369,19.181,4.831+2.071*n,.608,12.239,.614)
-        bevel(a,'ruby',-2.781+s*3.664,21.441,6.763,2.711,2.613,3.191,.183,rz=s*23)
-    bevel(a,'pepper',-2.736,19.118,6.627,7.243,3.844,4.239,.214)
-    x=f.shoulder
-    b=tool.joint('bait',x,Y,-1.178)
-    b.hoop(G,x,Y-1.291,-1.141,1.493,.413,.561,8)
-    bevel(b,'light',x,Y-5.127,-1.12,3.696,4.106,3.637,.182)
-    bevel(b,'canary',x,Y-5.133,-1.117,3.736,2.139,3.714,.213)
-    for m in S:b.box('light',x+m*.673,Y-5.11,-3.013,.419,4.026,.213)
-    for n in S:
-        bevel(b,'marigold',x,Y-5.139+n*1.952,-1.121,4.291,.928,4.318,.179)
-        bevel(b,G,x,Y-5.146+n*2.421,-1.121,3.321,.559,3.312,.213)
-        for s in S:
-            bevel(b,G,x+s*1.638,Y-5.121,-1.127+n*1.677,.343,4.213,.347,.116)
+            u=s*(f.shoulder+1.164*k+.361)
+            y=23.472+.974*k
+            z=-2.469+2.681*k
+            bands(a,'sedge',R(y-1.538,1.376,1.416,.312,u,z),
+                  R(y-.661,2.973,3.121,.741,u,z),R(y+.497,3.138,3.182,.788,u,z),
+                  R(y+1.582,1.491,1.429,.362,u,z))
+            bevel(a,'flax',u,y,z,3.265,.288,3.356,.253,rz=31)
+            bevel(a,'straw',u,y,z,.271,3.237,3.337,.201,rz=34)
+            bevel(a,'flax',u,y,z,3.206,3.206,.298,.219,rx=19)
+            bevel(a,'flax',u,y,z-1.632,.593,.539,.353,.198,rz=27)
+            a.box(W,u+.536,y+.717,z-1.409,.436,.516,.264)
+    pot(p.pack)
+    lamp(tool,-f.shoulder)
     p.motion.append(('bait',(14,6,5),.12))
 
 
+def pot(a):
+    # Open cage on the far shoulder. Both the upper and lower races
+    # are carried all the way around the pot so the crabs show through.
+    x=-5.691
+    z=7.193
+    for n in range(6):
+        r=.519*(n-2.5)**2
+        bevel(a,'lapis',x,13.748+2.791*n,z,11.612-r,.504,7.071-.358*r,.231)
+    for s in S:
+        for n in range(-2,3):
+            u=x+n*2.255
+            t=z+s*(3.464-.223*n*n)
+            strip(a,'lapis',(u,16.352,t),(u,24.887,t),.471,.523)
+            for q in S:
+                strip(a,'lapis',(u,20.623+q*4.191,t),(x+n*1.734,20.638+q*7.106,
+                      t-.741*s),.544,.586)
+        for k in range(3):
+            strip(a,'lapis',(x+s*5.681,16.397,z+1.583*(k-1)),
+                  (x+s*5.694,24.938,z+1.585*(k-1)),.471,.619)
+    for y,width in ((13.671,8.793),(21.96,11.939),(27.781,8.872)):
+        bevel(a,'straw',x,y,z,width,.691,7.141,.216)
+        for n in range(5):
+            x0=x+(n-2)*width*.174
+            bevel(a,'flax',x0,y,z-3.411+.116*(n-2)**2,.473,.937,.471,.173,rz=-17)
+    for j in range(2):
+        u=x-1.437+2.718*j
+        v=23.193-5.923*j
+        bevel(a,'pepper',u,v,z,5.357,2.043,4.711,.257,rz=11-j*14)
+        for s in S:
+            bevel(a,'saffronred',u+s*2.611,v+.664,z-.961,1.766,1.713,2.684,.173,rz=s*31)
+            a.box(I,u+s*.934,v+.384,z-2.401,.439,.566,.416)
+    a.hoop('straw',x,27.787,z,1.037,.561,.724,n=8)
+
+
+def lamp(tool,x):
+    b=tool.joint('bait',x,Y,-1.178)
+    z=-1.194
+    b.box(G,x,Y,z,3.413,.439,.553)
+    b.box(G,x,Y-2.553,z,3.482,.384,.549)
+    bevel(b,'cream',x,Y-5.594,z,3.319,3.889,3.256,.174)
+    for s in S:
+        b.box(G,x+s*1.537,Y-1.261,z,.434,2.821,.513)
+        for k in (-1,1):
+            # Pale panes are separated by one fine muntin on each face.
+            b.box('white',x+.676*k,Y-5.672,z+s*1.664,1.136,2.577,.169)
+            b.box('white',x+s*1.644,Y-5.591,z+.661*k,.196,2.637,1.138)
+            bevel(b,M,x+s*1.599,Y-5.599,z+k*1.602,.344,3.791,.359,.196)
+        b.box('canary',x,Y-5.584,z+1.672*s,.231,3.633,.281)
+        b.box('canary',x+s*1.671,Y-5.595,z,.291,3.632,.237)
+        bevel(b,G,x,Y-5.618+1.664*s,z,3.852,.547,3.847,.177)
+        bevel(b,'marigold',x,Y-5.613+s*1.993,z,4.193,.421,4.198,.176)
+    bevel(b,M,x,Y-5.658,z,3.791,.161,3.801,.179)
+    cut(b,'canary',R(Y-3.593,4.153,4.171,.881,x,z),R(Y-2.861,1.456,1.397,.293,x,z))
+    bevel(b,G,x,Y-2.771,z,1.138,.747,1.171,.194)
+    bevel(b,M,x,Y-7.978,z,3.611,.521,3.563,.164)
+
+
 def wharf(p,f):
-    x=f.shoulder
-    tool=p.grip[1].joint('carried_net',x,Y,-.24)
+    side=-1 if f.v==3 else 1
+    x=side*f.shoulder
+    tool=p.grip[side].joint('carried_net',x,Y,-.24)
     (oilskins,shoremist,pilot,diver)[f.v](p,f,tool)
-    a=p.grip[-1].joint('cod',-x,Y-.3,-1.06)
-    cargo(a,f.v,x)
+    a=p.grip[-side].joint('cod',-x,Y-.3,-1.06)
+    cargo(p,a,f.v,x)
+    fixed_grip(tool,x,-1.084,f.palm)
+    fixed_grip(a,-x,-1.061,f.palm)
     embroidery(p,f)
     p.motion.append(('cod',((9,13,5),(6,18,9),(3,4,4),(8,14,12))[f.v],.23+f.v*.13))

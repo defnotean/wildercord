@@ -1,6 +1,8 @@
 package dev.wildercord.world.sites;
 
+import dev.wildercord.world.sites.oathhold.Playbill;
 import dev.wildercord.world.sites.oathhold.StreetSeat;
+import dev.wildercord.world.sites.oathhold.WateringYard;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -59,6 +61,7 @@ public final class WateringWalkTest extends CrewWalkTest {
             var state=level.getBlockState(at);
             check(state.is(WATER_CAULDRON) && state.getValue(LayeredCauldronBlock.LEVEL)==3,"full trough "+at);
         }
+        for(int s:new int[]{-1,1})check(WateringYard.intact(level,q.at(0,s*6).above(7)),"crest "+q+" "+s);
         check(level.getBlockState(q.at(-3,-3)).is(q.trade),"local trade");
         check(level.getBlockState(q.at(3,-3)).is(CRAFTING_TABLE),"repair stand");
         check(level.getBlockState(q.at(-3,3)).is(SPRUCE_FENCE),"tether");
@@ -72,9 +75,21 @@ public final class WateringWalkTest extends CrewWalkTest {
 
     private void visit(Stop q){
         street("watering_"+q.name,q.x-43,q.z-43,q.x+43,q.z+43,true);
-        server(()->inspect(q));
+        server(()->{
+            inspect(q);
+            // The street fixture starts 43 blocks south of the works.
+            // At Clock Road that is outside the wall and its city chart.
+            var p=q.at(0,19);
+            user().teleportTo(level,p.getX()+.5,171,p.getZ()+.5,Set.of(),180,0,false);
+        });
         loaded(q.x,6,q.z);
+        client.waitFor(mc->Playbill.watching(mc.player)!=null &&
+            WateringYard.intact(mc.level,q.at(0,6).above(7)) &&
+            WateringYard.intact(mc.level,q.at(0,-6).above(7)),90);
         photograph(q,"gate",.41,2.62,19.32,0,6.75,0);
+        photograph(q,"badge",-.74,4.28,12.53,0,8.4,6.51);
+        photograph(q,"return",.65,2.62,-13.14,0,7.41,-6.51);
+        if(q==CLOCK)missingWindow(q);
         photograph(q,"street",-8.82,2.61,13.54,0,5.49,1.39);
         photograph(q,"through",.61,2.65,7.47,-.06,2.12,.12);
         photograph(q,"work",.41,2.52,-.08,-3.36,1.87,-3.54);
@@ -83,6 +98,21 @@ public final class WateringWalkTest extends CrewWalkTest {
         time(15970);
         photograph(q,"night",6.34,2.65,14.36,0,5.12,1.47);
         time(3589);
+    }
+
+    // Remove one pane in the disposable fixture. The other approach
+    // must retain its badge. Restore the window before riding or saving.
+    private void missingWindow(Stop q){
+        var marker=q.at(0,-6).above(7);
+        server(()->level.setBlock(marker,AIR.defaultBlockState(),2));
+        try{
+            client.waitFor(mc->mc.level.hasChunkAt(marker) && mc.level.getBlockState(marker).isAir() &&
+                !WateringYard.intact(mc.level,marker) && WateringYard.intact(mc.level,q.at(0,6).above(7)),60);
+            photograph(q,"unmarked",.65,2.62,-13.14,0,7.41,-6.51);
+        }finally{
+            server(()->level.setBlock(marker,STAINED_GLASS.white().defaultBlockState(),2));
+        }
+        client.waitFor(mc->WateringYard.intact(mc.level,marker),60);
     }
 
     private void shot(String label){

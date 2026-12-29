@@ -86,7 +86,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private boolean auraFixed;
 	private long sidestepReadyAt;
 	private int discipline, sequence, partySize = 1, quiet;
-	private boolean started, guardNext;
+	private boolean guardNext;
 	/** When it last lost health; regeneration waits {@link MastersRules#REGEN_DELAY} after it. */
 	private long lastCut;
 	private MastersRules.Move attack;
@@ -129,24 +129,29 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private int lastForm, priorForm;
 	/** Temporary training observations belong to this encounter only.
 	 * A change of opponent can never transfer the previous pupil's habits. */
-	private final Map<UUID,SecondIntention> readings=new HashMap<>();
+	private final Map<UUID,SecondIntention.Visitor> readings=new HashMap<>();
 	private UUID showing;
 	private long untilDraw;
 	private int drewOn=-1;
 	private boolean hitThisBeat;
 	private MasterPressure.Route pressureRoute;
+	private boolean gauntlet;
 	private static final EntityDataAccessor<Long> PROBE =
 		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.LONG);
+	private static final EntityDataAccessor<Boolean> IN_TRIAL =
+		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.BOOLEAN);
 
 	private int currentPhase(){return MastersRules.phase(getHealth(),getMaxHealth());}
 	private SchoolReading lesson(){return SchoolReading.of(school());}
 
 	private void notice(LivingEntity p,long now){
-		if(!techniques || !participant(p) || !hasLineOfSight(p))return;
-		var book=readings.computeIfAbsent(p.getUUID(),k->new SecondIntention());
+		if(!techniques || !(p instanceof ServerPlayer player) || !participant(p) || !hasLineOfSight(p))return;
+		var book=readings.computeIfAbsent(p.getUUID(),k->new SecondIntention.Visitor(
+			MasterRematch.arrive(player,school(),now,gauntlet && k.equals(challenger))));
 		var hand=p.getMainHandItem();
 		boolean shot=hand.is(Items.BOW) || hand.is(Items.CROSSBOW);
 		book.observe(now,position(),p.position(),p.getHealth(),p.isBlocking(),shot,p.onGround());
+		book.pressure.footwork.watch(now,p.position(),p.getHealth());
 	}
 	SecondIntention.Habit habit(LivingEntity target){
 		var book=readings.get(target.getUUID());
@@ -172,12 +177,19 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			original,lesson(),currentPhase());
 	}
 
+	Vec3 readTurn(LivingEntity visitor,SchoolForms.Beat beat,Vec3 bearing,double range,Vec3 mark){
+		var book=readings.get(visitor.getUUID());
+		if(!techniques || sequence==0 || book==null)return mark;
+		return book.pivot(position(),visitor.position(),level().getGameTime(),beat,bearing,lesson(),range,mark);
+	}
+
 	/** A runner gets a real approach after a crescent. Both navigation
 	 * goals come from the same observation. Nothing controls a paid
 	 * attack until a fresh, legal opening succeeds below. */
 	private boolean pressRunner(ServerLevel level,LivingEntity target,SecondIntention seen,long now){
 		if(!techniques || seen==null || !onGround() || !hasLineOfSight(target)
-				|| distanceTo(target)<=6 || Math.abs(getY()-target.getY())>1.25){
+				|| Math.abs(getY()-target.getY())>1.25
+				|| pressureRoute!=null && pressureRoute.close(distanceTo(target))){
 			stopRoute();
 			return false;
 		}
@@ -228,7 +240,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		stopRoute();
 		if(getTarget()!=null){
 			var notes=readings.get(getTarget().getUUID());
-			if(notes!=null)notes.pressure.cancel();
+			if(notes!=null){
+				notes.pressure.cancel();
+				notes.rematch.cancel();
+			}
 		}
 	}
 
@@ -303,6 +318,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		super.defineSynchedData(builder);
 		builder.define(DATA_ATTACK, 0);
 		builder.define(PROBE,0L);
+		builder.define(IN_TRIAL,false);
 		builder.define(DATA_ATTACK_BEGIN, 0L);
 		builder.define(DATA_ATTACK_AIM_PITCH, 0F);
 		builder.define(DATA_TECHNIQUE, 0);
@@ -381,6 +397,16 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		return BladeMotion.of(this,edgeTick()).sweep(edgeYaw(),getScale(),getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
 	}
 
+	MasterFootwork.Counts departures(LivingEntity target){
+		var book=readings.get(target.getUUID());
+		return book==null?MasterFootwork.Counts.NONE:book.pressure.footwork.counts();
+	}
+
+	int rememberedExchanges(LivingEntity target,boolean responses){
+		var book=readings.get(target.getUUID());
+		return book==null?0:responses?book.rematch.continuations():book.rematch.tests();
+	}
+
 	MasterPressure.Result trialNotes(LivingEntity target){
 		var book=readings.get(target.getUUID());
 		return book==null?MasterPressure.Result.NONE:book.pressure.results();
@@ -457,6 +483,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	public static void init() {
 		MasterVictories.init();
+		MasterRematch.init();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target,source,base,taken,blocked)->{
 			if(blocked && base>0 && source.getDirectEntity() instanceof SwordMaster)
 				MasterHitReceipt.shield(target,source);
@@ -537,7 +564,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	static SwordMaster gauntletTrial(ServerPlayer player, int school) {
 		if (spawn(player, school, true) == 0) return null;
 		SwordMaster master = ACTIVE.stream().filter(m -> !m.isRemoved() && player.getUUID().equals(m.challenger)).findFirst().orElse(null);
-		if (master != null) master.begins = player.level().getGameTime() + GauntletRules.OPENING_TICKS;
+		if (master != null) {
+			master.gauntlet=true;
+			master.begins = player.level().getGameTime() + GauntletRules.OPENING_TICKS;
+		}
 		return master;
 	}
 
@@ -668,14 +698,18 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-		if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+		// A main-hand greeting used to consume right click on the
+		// client before an off-hand shield could come back up.
+		if (hand != InteractionHand.MAIN_HAND || MasterPressure.raiseHere(started(),
+				player.getMainHandItem().is(Items.SHIELD),player.getOffhandItem().is(Items.SHIELD)))
+			return InteractionResult.PASS;
 		if (!(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
 		if (home == null && waitingFor != null && !waitingFor.equals(player.getUUID())) {
 			refuse(server, "reserved");
 			return InteractionResult.SUCCESS;
 		}
-		if (started || home != null && !lobbyOpen() || participants.contains(player.getUUID())) {
-			refuse(server, started || home != null && !lobbyOpen() ? "in_progress" : "waiting");
+		if (started() || home != null && !lobbyOpen() || participants.contains(player.getUUID())) {
+			refuse(server, started() || home != null && !lobbyOpen() ? "in_progress" : "waiting");
 			return InteractionResult.SUCCESS;
 		}
 		if (!mayEnter(server) || level().getDifficulty() == Difficulty.PEACEFUL) {
@@ -715,18 +749,18 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	public boolean canHarmParticipant(Entity entity) {
-		return started && isAlive() && !isRemoved() && entity instanceof LivingEntity living && participant(living);
+		return started() && isAlive() && !isRemoved() && entity instanceof LivingEntity living && participant(living);
 	}
 
 	/** Incoming attacks and control effects share the same enrollment boundary, including a challenger's summons. */
 	public boolean acceptsHarmFrom(Entity entity) {
 		ServerPlayer owner = MasterVictories.owner(entity);
-		return started && isAlive() && !isRemoved() && owner != null && participant(owner);
+		return started() && isAlive() && !isRemoved() && owner != null && participant(owner);
 	}
 
 	/** Active trials reject outside or unattributed influence; self-authored mechanics and enrolled sources remain valid. */
 	public boolean acceptsInfluence(Entity source) {
-		return !started || source == this || acceptsHarmFrom(source);
+		return !started() || source == this || acceptsHarmFrom(source);
 	}
 
 	@Override
@@ -749,8 +783,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	/** Read-only encounter information for UI and contract tests. */
-	public boolean started() { return started; }
-	public int challengerCount() { return started ? partySize : participants.size(); }
+	public boolean started() { return entityData.get(IN_TRIAL); }
+	public int challengerCount() { return started() ? partySize : participants.size(); }
 	public Set<UUID> challengers() { return Set.copyOf(participants); }
 	public double auraRemaining() { return aura; }
 
@@ -893,7 +927,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	/** A wake may never outlive its master, arena or last eligible challenger, even when ticked independently. */
 	boolean canMaintainAfterburn() {
-		return started && isAlive() && !isRemoved() && home != null && level() instanceof ServerLevel level
+		return started() && isAlive() && !isRemoved() && home != null && level() instanceof ServerLevel level
 			&& level.getGameTime() < expires && level.getDifficulty() != Difficulty.PEACEFUL && !staggered() && !Stance.opened(this)
 			&& distanceToSqr(Vec3.atCenterOf(home)) <= MastersRules.ARENA_RADIUS * MastersRules.ARENA_RADIUS
 			&& Math.abs(getY() - home.getY()) <= 8
@@ -901,7 +935,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	private boolean lobbyOpen() {
-		return home != null && !started && level().getGameTime() < begins;
+		return home != null && !started() && level().getGameTime() < begins;
 	}
 
 	private boolean enrolled(ServerPlayer player) {
@@ -923,7 +957,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return started && participant(target) && super.canAttack(target);
+		return started() && participant(target) && super.canAttack(target);
 	}
 
 	@Override
@@ -933,11 +967,11 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		long now = level.getGameTime();
 		// Spellbane comes before anything else: whatever the Master is doing, no spell reaches it.
 		eraseBolts(level, now);
-		if (started) {
+		if (started()) {
 			double most = MastersRules.evadeFocus(partySize);
 			evadeFocus = evadeFocus < 0 ? most : Math.min(most, evadeFocus + MastersRules.evadeRegen(partySize));
 		}
-		if (started && !auraFixed && now >= breathingUntil && Double.isFinite(aura) && aura >= 0) aura = Math.min(MastersRules.AURA_MAX, aura + MastersRules.auraTrickle(partySize));
+		if (started() && !auraFixed && now >= breathingUntil && Double.isFinite(aura) && aura >= 0) aura = Math.min(MastersRules.AURA_MAX, aura + MastersRules.auraTrickle(partySize));
 		if (attackAnimation() != 0 && now >= entityData.get(DATA_ATTACK_BEGIN) + attackTellTicks() + attackActiveTicks() + attackRecoveryTicks()) {
 			clearSteel();
 			entityData.set(DATA_ATTACK, 0);
@@ -971,13 +1005,13 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 				if (participant(player)) bar.addPlayer(player);
 			}
 			bar.setProgress(getHealth() / getMaxHealth());
-			Component activity = !started
+			Component activity = !started()
 				? Component.translatable("boss.wildercord.master.prepare", participants.size(), MastersRules.MAX_PARTICIPANTS, Math.max(0, (begins - now + 19) / 20))
 				: Component.translatable("boss.wildercord.master." + (attack != null ? pursuit != null && pursuit.strikeWarned() ? "pursuit_strike" : reprise != null && reprise.replyWarned() ? "crosswind_reply" : fracture != null && fracture.replyWarned() ? "fracture_reply" : attack == MastersRules.Move.TECHNIQUE && technique != null ? "technique." + technique.key() : attack.name().toLowerCase(java.util.Locale.ROOT) : afterburn != null ? "afterburn"
 					: staggered() || Stance.opened(this) ? "broken" : now < breathingUntil ? "breathing" : now < recoverUntil ? "recover" : guarding() ? "guard" : "ready"));
 			bar.setName(Component.translatable("boss.wildercord.master.status", MasterVictories.schoolName(school()), activity));
 		}
-		if(!started){
+		if(!started()){
 			boolean greet=!participants.isEmpty() && saluting(school(),begins-now);
 			if(greet!=state(BOW)){
 				setState(BOW,greet);
@@ -991,12 +1025,12 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			if (++quiet >= MastersRules.ABANDON_TICKS) discard();
 			return;
 		}
-		if (!started) {
+		if (!started()) {
 			quiet = 0;
 			getNavigation().stop();
 			if (now < begins) return;
 			removeAllEffects(); // Staging buffs cannot be smuggled into the locked encounter.
-			started = true;
+			entityData.set(IN_TRIAL,true);
 			partySize = MastersRules.participants(participants.size());
 			ordinaryPlanner = new MasterOrdinaryPlanner(discipline, MasterOrdinaryPlanner.encounterSeed(getUUID(), challenger));
 			getAttribute(Attributes.MAX_HEALTH).setBaseValue(MastersRules.health(partySize));
@@ -1149,7 +1183,11 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		// mixing blade work into the remainder of its pattern.
 		boolean wantsField=pace().usesField(sequence,distanceTo(target),currentPhase());
 		var seen=readings.get(target.getUUID());
-		if(seen!=null && (seen.testShown() || seen.pressure.ready(now) || (seen.missed() && sequence%3!=0 &&
+		// Crossing into nominal range need not discard a committed
+		// second step. Stop for a real opening, a wall or a reversal.
+		if(pressureRoute!=null && pressRunner(level,target,seen,now))return;
+		if(seen!=null && (seen.testShown() || seen.pressure.ready(now) ||
+				seen.rematch.wants(seen.habit(now),currentPhase(),now) || (seen.missed() && sequence%3!=0 &&
 				seen.habit(now)!=SecondIntention.Habit.NONE)))wantsField=true;
 		if ((lastForm==0 || distanceTo(target)>6 && wantsField) && beginSchoolForm(level,target,now)) return;
 		if(pressRunner(level,target,seen,now))return;
@@ -1198,6 +1236,16 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			&& !(target.hasAttached(WildercordAttachments.CHARGE) && distanceTo(target) <= 4)
 			&& target instanceof ServerPlayer player) {
 			if (beginWave(level,player,now)) return;
+		}
+		// Echo, Dawn and Venom have named blade signatures in the normal
+		// draw instead of standalone executors. Give a repeated, observed
+		// habit one chance to elicit that signature before another field.
+		if (techniques && packSchool>=0 && sequence>=2 && lastForm!=0 && seen!=null && ordinaryPlanner!=null
+				&& !MastersRules.needsCrescent(distanceTo(target),targetHeight)
+				&& !target.hasAttached(WildercordAttachments.CHARGE) && getTarget()==target && canHarmParticipant(target)
+				&& Math.abs(target.getY()-getY())<=1.35 && !seen.pressure.ready(now)) {
+			var offer=seen.rematch.signature(seen.habit(now),currentPhase(),now,distanceTo(target),aura,recentTechniques);
+			if (offer!=null && startTechnique(level,target,offer,now,true)) return;
 		}
 		// Preserve the specialist signatures above. Mix a blade technique
 		// between field techniques, with occasional plain cuts or parries.
@@ -1323,6 +1371,11 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 				recoverUntil = Math.max(recoverUntil, attackAt + pace().recovery(move));
 				guardReadyAt = Math.max(guardReadyAt, recoverUntil);
 			}
+		}
+		if(notes!=null && target instanceof ServerPlayer visitor && canHarmParticipant(visitor)
+				&& hasLineOfSight(visitor)){
+			notes.rematch.observe(visitor,now,notes.habit(now));
+			notes.pressure.footwork.warn(now,attackAt,position(),visitor.position(),visitor.getHealth());
 		}
 		lockedAim = null;
 		lockedOrigin = null;
@@ -1620,6 +1673,19 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			int prior=(lastForm-SchoolForms.FIRST)%SchoolForms.PER_SCHOOL;
 			proposal=lesson().selection(book.habit(now),phase,book.missed(),prior)-phase;
 		}
+		if(book!=null && target instanceof ServerPlayer visitor){
+			var visit=book.rematch;
+			var recalled=visit.choose(book.habit(now),phase,now,lastForm,priorForm,distanceTo(target),aura);
+			if(recalled!=null){
+				if(!openForm(level,target,now,recalled.form()))return false;
+				if(technique==recalled.form().combo() && getTarget()==target){
+					visit.committed(recalled,book.pressure.results());
+					if(!recalled.response() && visit.tests()==1)
+						visitor.sendSystemMessage(Component.translatable(visit.line(),MasterVictories.schoolName(school())).withColor(auraColor()));
+				}
+				return true;
+			}
+		}
 		var choice=SchoolForms.choose(school(),distanceTo(target),aura,phase,lastForm,priorForm,proposal);
 		if (choice==null) return false;
 		if(book!=null && lastForm!=0){
@@ -1680,6 +1746,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	private boolean startTechnique(ServerLevel level, LivingEntity target, MasterTechniques.Technique chosen, long now) {
+		return startTechnique(level,target,chosen,now,false);
+	}
+
+	private boolean startTechnique(ServerLevel level,LivingEntity target,MasterTechniques.Technique chosen,long now,boolean deliberate) {
 		technique = chosen;
 		firstMark=exchange==null?readOpening(target,chosen):null;
 		techniqueStrike = 0;
@@ -1691,6 +1761,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		commitStrike(target);
 		var detail=readings.get(target.getUUID());
 		if(techniques && detail!=null && target instanceof ServerPlayer p){
+			if(packSchool>=0 && MethodsBMasters.signature(chosen.key())!=null)
+				detail.rematch.playedSignature(currentPhase(),detail.pressure.results(),deliberate);
 			detail.pressure.warning(now,chosen,position(),p.position());
 			if(exchange!=null && chosen.strikes().size()>1 && raisedShield(p) && detail.pressure.bind(now,chosen.impact(0))){
 				p.sendOverlayMessage(Component.translatable("message.wildercord.master.bind").withColor(0xFFCE78));
@@ -1810,6 +1882,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	private void finishTechnique(ServerLevel level, long now, MasterTechniques.Technique combo) {
+		var book=getTarget()==null?null:readings.get(getTarget().getUUID());
+		if(book!=null)book.rematch.finished(now,book.pressure.results());
 		technique = null;
 		techniqueStrike = 0;
 		attack = null;
@@ -1839,7 +1913,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	 */
 	private void eraseBolts(ServerLevel level, long now) {
 		for (RuneBolt bolt : level.getEntitiesOfClass(RuneBolt.class, getBoundingBox().inflate(MastersRules.SPELLBANE_RANGE))) {
-			boolean redirected = started && guarding() && now >= redirectReadyAt && aura >= MastersRules.REDIRECT_COST
+			boolean redirected = started() && guarding() && now >= redirectReadyAt && aura >= MastersRules.REDIRECT_COST
 				&& bolt.getOwner() instanceof LivingEntity owner && participant(owner) && bolt.swordRedirect(this);
 			if (redirected) {
 				aura -= MastersRules.REDIRECT_COST;
@@ -1890,7 +1964,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	 */
 	private boolean evaded(ServerLevel level, DamageSource source) {
 		long now = level.getGameTime();
-		if (!started || home == null || !(source.getEntity() instanceof LivingEntity by) || !participant(by)) return false;
+		if (!started() || home == null || !(source.getEntity() instanceof LivingEntity by) || !participant(by)) return false;
 		if (staggered() || showing!=null || attack == null && now < recoverUntil) return false;
 		if (now < dodgeUntil) {
 			slip(level, false);
@@ -2039,7 +2113,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	/** Shared Statuses.interrupt owns the per-target immunity; this is the master's genuinely interruptible window. */
 	public boolean interruptWindup() {
 		long now = level().getGameTime();
-		if (!started || !isAlive() || underSpell() || !acceptsInfluence(dev.wildercord.cast.Effects.applying())
+		if (!started() || !isAlive() || underSpell() || !acceptsInfluence(dev.wildercord.cast.Effects.applying())
 			|| !MastersRules.interruptible(attack != null, now, attackAt)) return false;
 		cancelAttack();
 		dropGuard();
@@ -2053,7 +2127,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	/** A Master's blade goes through {@link MastersRules#PIERCE} of what armour, Protection and Resistance would stop. */
 	@Override
 	public float projected(LivingEntity target, double damage) {
-		if (!started || !participant(target)) return 0;
+		if (!started() || !participant(target)) return 0;
 		cutting++;
 		try {
 			return super.projected(target, damage);
@@ -2158,7 +2232,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (level() instanceof ServerLevel level) {
 			ServerPlayer finisher = MasterVictories.owner(source.getEntity());
 			if (finisher == null) finisher = MasterVictories.owner(source.getDirectEntity());
-			boolean legitimate = MasterVictoryRules.legitimate(started, !isNoAi(), source.is(DamageTypeTags.BYPASSES_INVULNERABILITY),
+			boolean legitimate = MasterVictoryRules.legitimate(started(), !isNoAi(), source.is(DamageTypeTags.BYPASSES_INVULNERABILITY),
 				finisher != null && participant(finisher));
 			Set<UUID> present = new HashSet<>();
 			for (ServerPlayer player : level.players()) if (participant(player)) present.add(player.getUUID());

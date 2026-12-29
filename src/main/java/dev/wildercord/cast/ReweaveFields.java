@@ -1,6 +1,8 @@
 package dev.wildercord.cast;
 
 import dev.wildercord.aura.arts.ReleasedArtOwner;
+import dev.wildercord.cast.feel.MaterialSound;
+import dev.wildercord.cast.feel.RuneSound.Stage;
 import dev.wildercord.content.CordTier;
 import dev.wildercord.player.Heart;
 import dev.wildercord.player.Spellbooks;
@@ -8,6 +10,7 @@ import dev.wildercord.spell.Feats;
 import dev.wildercord.spell.RelayGeometry;
 import dev.wildercord.spell.RelayInputRules;
 import dev.wildercord.spell.ReweaveRules;
+import dev.wildercord.spell.Runes;
 import dev.wildercord.spell.SpellCompiler;
 import dev.wildercord.world.dungeons.DungeonWards;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -254,7 +257,7 @@ public final class ReweaveFields {
                 new dev.wildercord.player.WildercordAttachments.CastPose(ReweaveRules.ID, p.level().getGameTime()));
             FormationVfx.send(field.cast, ReweaveRules.RUNES);
             RunicAnimations.reweave(p, () -> field.valid() && field.geometry(field.direction));
-            Fx.sound(field.level, at, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .45F, .85F);
+            MaterialSound.action(field.level, at, ReweaveRules.RUNE, Stage.RELEASE, .49F, .96F);
         }
     }
     private static void convert(Field field) {
@@ -273,7 +276,7 @@ public final class ReweaveFields {
         field.timeline = converted;
         field.direction = direction;
         publish(field);
-        Fx.sound(field.level, field.center, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .4F, 1.35F);
+        MaterialSound.action(field.level, field.center, Runes.HARM, Stage.READY, .44F, 1.19F);
     }
     private static void tick(Field field) {
         if (!field.valid()) { cancel(field.player); return; }
@@ -286,6 +289,8 @@ public final class ReweaveFields {
             field.level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(LivingEntity.class), field.bounds(field.direction),
                 e -> e != field.player && e.isAlive(), targets, Cast.MAX_ENTITIES + 1);
             if (targets.size() > Cast.MAX_ENTITIES) return;
+            // One pulse for the field. Individual impacts remain with the cast engine.
+            MaterialSound.action(field.level, field.center, Runes.HARM, Stage.RELEASE, .32F, field.direction == null ? .85F : 1.08F);
             targets.sort(Comparator.comparingDouble((LivingEntity e) -> e.distanceToSqr(field.center)).thenComparingInt(Entity::getId));
             field.impactActive = true;
             try {

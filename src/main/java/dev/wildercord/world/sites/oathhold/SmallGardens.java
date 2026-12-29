@@ -144,24 +144,118 @@ final class SmallGardens {
                 if(r<2)p.put(x,1,z,WATER);
                 else p.put(x,1,z,Math.abs(x)+Math.abs(z)==4?accent:PALE);
             }
-            if(trim==1){
-                p.post(0,1,0,4,QUARTZ_PILLAR);
-                base(p,0,4,0,1,1,1,MINT);
-                p.put(0,5,0,GOLD);
-                p.put(0,6,0,LIT);
-                p.put(0,7,0,END_ROD);
-            }else{
-                for(int t:SIDES){
-                    p.post(2*t,1,0,6,OAK);
-                    p.put(2*t,4,0,GOLD);
-                    p.lamp(t,5,0,2,false);
-                    p.across(-2,6,0,2,OAK);
-                    p.rib(3*t,6,-2,0,9,-2,accent);
-                    p.rib(3*t,6,2,0,9,2,accent);
+            fountain(p,district,trim==2);
+        }
+    }
+
+    /** A water carrier can stand on the whole stone rim. The tray and
+     * bucket cantilever over the basin, leaving both dipping edges clear. */
+    static void fountain(Stonework p,Theme district,boolean covered){
+        int side=covered?-1:1;
+        p.ledge(side,2,0,SPRUCE_SLAB);
+        p.ledge(-side,2,0,SPRUCE_SLAB);
+        p.put(side,3,0,WATER_CAULDRON.defaultBlockState().setValue(
+            net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL,3));
+        switch(district){
+            case IRONWORKS_NW->p.put(-side,3,0,GRINDSTONE);
+            case SCHOLARS_NE->p.put(-side,3,0,POTTED_BAMBOO);
+            case MERCHANTS_SW->p.put(-side,3,0,WOOL.white());
+            case MARITIME_SE->p.put(-side,3,0,cargo(DEAD_TUBE_CORAL));
+            default->p.put(-side,3,0,FLOWER_POT);
+        }
+        if(covered)windlass(p,district);
+        else column(p,district);
+    }
+
+    private static void column(Stonework p,Theme district){
+        p.post(0,1,0,4,QUARTZ_PILLAR);
+        p.along(0,4,-1,1,color(district));
+        p.put(0,5,0,LIT);
+        switch(district){
+            case IRONWORKS_NW->{
+                for(int i:SIDES){
+                    p.put(i,5,0,BRICKS);
+                    p.stair(i,6,0,DEEPSLATE_TILE_STAIRS,i>0?WEST:EAST);
+                    p.put(0,5,i,IRON_BARS);
                 }
-                for(int x=-3;x<=3;x++)p.along(x,9-Math.abs(x),-1,1,accent);
-                p.post(0,4,0,8,IRON_CHAIN);
-                p.put(0,3,0,CAULDRON);
+                p.put(0,6,0,COPPER);
+                p.post(0,7,0,8,DEEPSLATE_TILE_WALL);
+                slab(p,0,9,0,DEEPSLATE_TILE_SLAB);
+            }
+            case SCHOLARS_NE->{
+                // An open book with gilt corners and a lamp at its spine.
+                p.along(0,6,-1,1,MINT);
+                for(int s:SIDES){
+                    p.along(s,6,-1,1,TEAL);
+                    p.along(2*s,6,-1,1,MINT);
+                    for(int v=-1;v<=1;v++){
+                        p.stair(s,7,v,QUARTZ_STAIRS,s>0?EAST:WEST);
+                        p.put(s*2,7,v,v==0?WHITE:GOLD);
+                    }
+                    p.put(0,5,s,GOLD);
+                }
+                p.put(0,7,0,END_ROD);
+            }
+            case MERCHANTS_SW->{
+                for(int i=-2;i<=2;i++){
+                    p.along(i,6,-1,1,i%2==0?WOOL.magenta():WOOL.white());
+                    for(int s:SIDES)
+                        p.put(i,5,s,i==0?GOLD:i%2!=0?WOOL.pink():WOOL.magenta());
+                }
+                p.across(-1,7,0,1,OAK);
+                p.put(0,8,0,LANTERN);
+            }
+            case MARITIME_SE->{
+                p.post(0,6,0,10,OAK);
+                p.across(-2,6,0,2,DARK_PRISMARINE);
+                p.along(0,5,-1,1,LIT);
+                p.post(-1,7,0,9,WOOL.white());
+                p.put(-2,7,0,WOOL.lightBlue());
+                p.put(1,7,0,WOOL.cyan());
+                p.put(1,8,0,WOOL.white());
+                p.put(1,10,0,WOOL.red());
+                p.put(0,11,0,LANTERN);
+            }
+            default->p.put(0,6,0,GOLD);
+        }
+    }
+
+    private static void windlass(Stonework p,Theme district){
+        boolean smith=district==Theme.IRONWORKS_NW;
+        boolean silk=district==Theme.MERCHANTS_SW;
+        boolean tide=district==Theme.MARITIME_SE;
+        Block beam=smith?DEEPSLATE_BRICKS:tide?STRIPPED_SPRUCE_LOG:OAK;
+        for(int s:SIDES){
+            p.post(2*s,1,0,6,beam);
+            p.put(2*s,4,0,GOLD);
+            p.along(2*s,6,-2,2,beam);
+            p.along(s,6,-1,1,beam);
+            p.lamp(s,5,s,2,false);
+        }
+        p.along(0,6,-2,2,beam);
+        p.post(0,4,0,5,IRON_CHAIN);
+        p.put(0,3,0,CAULDRON);
+
+        for(int x=-3;x<=3;x++){
+            int u=Math.abs(x);
+            int peak=silk?8-u/2:tide?9-u/2:9-u;
+            Block tile=silk?(u%2==0?WOOL.red():WOOL.white()):smith?DEEPSLATE_TILES:tide?DARK_PRISMARINE:TEAL;
+            Block step=smith?DEEPSLATE_TILE_STAIRS:tide?DARK_PRISMARINE_STAIRS:CUT_COPPER_STAIRS.waxed().oxidized();
+            for(int z=-2;z<=2;z++){
+                p.post(x,Math.min(7,peak),z,peak-1,Math.abs(z)==2?beam:tile);
+                if(silk || x==0)p.put(x,peak,z,tile);
+                else p.stair(x,peak,z,step,x>0?WEST:EAST);
+                if(silk && Math.abs(z)==2)p.put(x,peak-1,z,u%2==0?WOOL.red():WOOL.yellow());
+            }
+        }
+        for(int s:SIDES){
+            p.put(0,silk?7:8,s*2,LIT);
+            if(smith)p.put(0,9,s*2,COPPER);
+            else if(tide)p.put(0,9,s*2,SEA_LANTERN);
+            else if(!silk){
+                p.put(0,10,s*2,GOLD);
+                p.put(3*s,7,2,MINT);
+                p.put(3*s,7,-2,MINT);
             }
         }
     }

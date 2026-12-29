@@ -513,7 +513,7 @@ public final class OathholdLaw {
 					&& (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock)
 					&& findContainingCity(level, pos).isPresent()
 					&& !ledger.isPlaced(pos.asLong())
-					&& hasWitness(level, pos, 24.0)) {
+					&& hasWitness(level,server,pos,24.0)) {
 				long now = level.getGameTime();
 				long last = LAST_THEFT_WARN.getOrDefault(server.getUUID(), -100L);
 				if (now - last >= 40L) {
@@ -566,8 +566,8 @@ public final class OathholdLaw {
 		});
 
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			if (entity.level() instanceof ServerLevel level) {
-				onEntityAttacked(level, entity, source);
+			if (entity.level() instanceof ServerLevel level && !blocked && taken>0) {
+				onContact(level,entity,source,taken,false);
 			}
 		});
 
@@ -578,9 +578,7 @@ public final class OathholdLaw {
 				dead.sendSystemMessage(Component.literal("[Oathhold Watch] Your bounty was settled by defeat.").withStyle(ChatFormatting.GRAY));
 				return;
 			}
-			if (source.getEntity() instanceof ServerPlayer killer && !killer.isCreative() && !killer.isSpectator() && isProtectedPerson(entity)) {
-				recordCrime(killer, OathholdLawRules.CrimeKind.MURDER);
-			}
+			onContact((ServerLevel)entity.level(),entity,source,Float.MAX_VALUE,true);
 		});
 	}
 
@@ -647,13 +645,15 @@ public final class OathholdLaw {
 	}
 
 	public static void onEntityAttacked(ServerLevel level, LivingEntity victim, DamageSource source) {
-		if (!(source.getEntity() instanceof ServerPlayer attacker) || attacker.isCreative() || attacker.isSpectator()) {
-			return;
-		}
-		if (!isProtectedPerson(victim)) {
-			return;
-		}
-		recordCrime(attacker, OathholdLawRules.CrimeKind.ASSAULT);
+		// Essential residents can refuse the damage. A direct blow is
+		// still a deliberate strike even when it cannot lower health.
+		onContact(level,victim,source,0,false);
+	}
+
+	private static void onContact(ServerLevel level,LivingEntity victim,DamageSource source,float force,boolean fatal){
+		if(!(source.getEntity() instanceof ServerPlayer attacker))return;
+		if(GuardDetail.assess(level,attacker,victim,source,force,fatal)!=GuardDetail.Contact.ASSAULT)return;
+		recordCrime(attacker,fatal?OathholdLawRules.CrimeKind.MURDER:OathholdLawRules.CrimeKind.ASSAULT,victim);
 	}
 
 	public static boolean isProtectedPerson(net.minecraft.world.entity.Entity e) {
@@ -687,6 +687,11 @@ public final class OathholdLaw {
 	}
 
 	public static void recordCrime(ServerPlayer criminal, OathholdLawRules.CrimeKind crime) {
+		recordCrime(criminal,crime,null);
+	}
+
+	private static void recordCrime(ServerPlayer criminal,OathholdLawRules.CrimeKind crime,
+			@org.jspecify.annotations.Nullable LivingEntity victim){
 		if (crime == OathholdLawRules.CrimeKind.NONE || criminal.isCreative() || criminal.isSpectator()) return;
 		ServerLevel overworld = criminal.level().getServer().overworld();
 		long now = overworld.getGameTime();
@@ -696,20 +701,28 @@ public final class OathholdLaw {
 		long nextUntil = OathholdLawRules.updatedWantedUntil(cur.wantedUntil(), now);
 		criminal.setAttached(CRIME, new CrimeRecord(nextBounty, nextUntil, crime.id));
 
+		boolean structural=crime==OathholdLawRules.CrimeKind.DEMOLITION || crime==OathholdLawRules.CrimeKind.VANDALISM;
 		criminal.sendSystemMessage(Component.literal(
-			"[Oathhold Watch] Crime committed (" + crime.id + ")! Bounty is now " + nextBounty
-				+ " Emeralds. Guards are watching - you will be imprisoned at one heart. Sneak-pay a Watchman/Prelate or run /adventurer payfine.")
+			"[Oathhold Watch] "+crime.id+" costs you a bounty of "+nextBounty
+				+" emeralds. "+(structural?"At one heart the watch can arrest you. ":"")
+				+"Sneak and pay a watchman or prelate, or run /adventurer payfine.")
 			.withStyle(ChatFormatting.RED));
 		criminal.level().playSound(null, criminal.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.55F, 1.25F);
         // A structural incident assigns both uniforms from the
         // repair site. Do not call a second detail for the charge.
-        if(crime!=OathholdLawRules.CrimeKind.DEMOLITION && crime!=OathholdLawRules.CrimeKind.VANDALISM)
-            alertNearbyKnights((ServerLevel)criminal.level(),criminal);
+        if(!structural)
+            alertNearbyKnights((ServerLevel)criminal.level(),criminal,victim);
 	}
 
 	public static void alertNearbyKnights(ServerLevel level, ServerPlayer criminal) {
+        alertNearbyKnights(level,criminal,null);
+    }
+
+    private static void alertNearbyKnights(ServerLevel level,ServerPlayer criminal,
+                                            @org.jspecify.annotations.Nullable LivingEntity victim){
         var visible=level.getEntitiesOfClass(Mob.class,criminal.getBoundingBox().inflate(37,6,37),
-            m->GuardDetail.ready(m) && m.distanceToSqr(criminal)<=38*38 && m.hasLineOfSight(criminal));
+            m->GuardDetail.available(m) && m.distanceToSqr(criminal)<=38*38 && m.hasLineOfSight(criminal)
+                && (victim==null || m==victim || m.hasLineOfSight(victim)));
         visible.sort(java.util.Comparator.comparingDouble(m->m.distanceToSqr(criminal)));
         int sent=0;
         for(var m:visible){
@@ -865,10 +878,16 @@ public final class OathholdLaw {
 		return true;
 	}
 
-	private static boolean hasWitness(ServerLevel level, BlockPos pos, double radius) {
-		AABB box = new AABB(pos).inflate(radius);
-		return !level.getEntitiesOfClass(Mob.class, box,
-			m -> m.isAlive() && (m instanceof OathholdCitizen || isKnightEntity(m))).isEmpty();
+	private static boolean hasWitness(ServerLevel level,ServerPlayer visitor,BlockPos pos,double radius){
+		if(visitor.isInvisible())return false;
+		Vec3 box=Vec3.atCenterOf(pos);
+		for(var m:level.getEntitiesOfClass(Mob.class,new AABB(pos).inflate(radius),
+				a->a instanceof OathholdCitizen || isKnightEntity(a))){
+			if(m.isAlive() && !m.isSleeping() && !m.isNoAi() && !TournamentRound.duelist(m)
+					&& m.distanceToSqr(box)<=radius*radius && m.hasLineOfSight(visitor)
+					&& OathholdJustice.hasClearBlockSight(level,m,box,pos))return true;
+		}
+		return false;
 	}
 
 	/** True when {@code knight} is permitted to initiate combat against {@code player}. */

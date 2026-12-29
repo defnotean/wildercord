@@ -14,7 +14,7 @@ from sect_anatomy import angles,transpose
 from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
     BANKER,HERALD,MASON,CLERIC,WATCH,SWEEP,MARKET,NOBLE)
 from folk_street_basics import BOOT
-from folk_street_motion import (POSES,TIDE,FLOOR,apply,continuous,reach,shift,apron,cuff)
+from folk_street_motion import (POSES,TIDE,FLOOR,SHEARS,apply,continuous,reach,shift,apron,cuff)
 
 
 @dataclass(frozen=True)
@@ -307,12 +307,12 @@ def carried(a,f,t,s,initial,pose,rise):
             else:
                 x,y,z=-7.931,16.447+.317*pulse,-3.581+1.239*front
                 pitch,yaw,roll=-dx+3*front,7,-tilt+1.291*swing
-        elif s>0:  # lamp on a loose bail
-            x,y,z=7.631,16.679+.347*pulse,-4.736+1.237*front
-            pitch,yaw,roll=-dx+2*front,2,-tilt
+        elif s<0:  # lamp on a loose bail
+            x,y,z=-7.631,16.679+.347*pulse,-4.736+1.237*front
+            pitch,yaw,roll=-dx+2*front,-2,-tilt
         else:
-            x,y,z=-7.713,19.647+.413*pulse,-5.713+.791*front
-            pitch,yaw,roll=-dx+4*front,6,-tilt-4.731
+            x,y,z=7.713,19.647+.413*pulse,-5.713+.791*front
+            pitch,yaw,roll=-dx+4*front,-6,-tilt+4.731
     elif j==SCHOLAR:
         if s>0:
             x,y,z=4.617,17.263-rise*.19,-6.411+.261*front
@@ -452,7 +452,7 @@ def hands(a,f,g,root):
                              roll*sin(2*pi*t-.441)) for t in root})
     if j==TAILOR:
         for s,side in SIDES:
-            continuous(a,'snip'+str(1+s),{0:(0,0,-8.12*s)})
+            continuous(a,'snip'+str(1+s),{0:(0,0,-SHEARS*s)})
 
 
 def walking(a,f):
@@ -463,7 +463,7 @@ def walking(a,f):
     hands(a,f,g,root)
     if f.job in (SMITH,MASON):
         apron(a,f,'walk')
-    if f.job==CLERIC:
+    if f.job in (CLERIC,SCHOLAR,NOBLE):
         for s,side in SIDES:cuff(a,s,side)
     from folk_street_drape import folds
     folds(a,f,root)

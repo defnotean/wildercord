@@ -8,7 +8,7 @@ import hashlib
 import json
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -20,9 +20,10 @@ FIELDS = ("index school response ticks chains consecutive threats untouched loss
           "offering recognized habits sequence").split()
 EXTRA = ("beats contacts wounds blocks catches binds shieldRest approaches adjusted "
          "changed retorts start stopped end").split()
+TURNS = "turns longest attempts correct wrong".split()
 ENTRY = "dev.wildercord.aura.world.SevenReadsTest"
 IDENTITY = re.compile(r"^\[[^]]+\] \[Server thread/INFO\] \(Minecraft\) \[STDOUT\]: "
-                      r"(SEVEN|PRESSURE) (\d+) (\w+) (\w+) (.+)$")
+                      r"(SEVEN|PRESSURE|FOOTWORK) (\d+) (\w+) (\w+) (.+)$")
 
 # The route, matching later form and response are design notes. Their
 # appearance in a particular trial is recorded separately by the game.
@@ -31,7 +32,7 @@ LESSONS = {
     "gale": "Watch the raised knee. The chase runs outside the shoulder. A repeated right escape can draw Swallow Stairs late. Wait for both vaults and jump the sweep.",
     "stone": "Two hands on the hilt, little lateral drift. Dolmen Press can replace the low stamps. Get around the overhead or meet the brace with an axe.",
     "rime": "The point comes to rest before a glide. Whiteout Shards can follow a repeated left escape late. Change direction between the broad cut and the newly aimed thrust.",
-    "thunder": "The hand waits at the scabbard. A diagonal escape can draw three aimed drops in place of the early switch. Keep moving through the third warning and avoid clustering under the rods.",
+    "thunder": "The hand waits at the scabbard. A lateral escape can draw two aimed drops and a fast draw in place of the early switch. Keep moving through the third warning and avoid clustering under the rods.",
     "verdant": "A low sowing motion precedes the hook. Late right escapes can draw Trellis Vault. Jump the low entry, then dodge the new hook separately.",
     "hollow": "The turned back hides a low cut. The approach crosses the old firing line. A late left exit can call both flanks of Noonday Void. Abandon the mark and sprint against the pull.",
     "starlit": "Follow the raised point. Five Lanterns can become Hunting Stars after a repeated lateral escape. Leave each fresh mark and watch the last lift.",
@@ -52,6 +53,7 @@ class Run:
     launch: str
     rows: dict
     pressure: dict
+    footwork: dict = field(default_factory=dict)
 
 
 def require(ok, why):
@@ -81,8 +83,8 @@ def read_values(data, names, key):
     return row
 
 
-def parse(log, *, need_pressure=False):
-    rows, extra = {}, {}
+def parse(log, *, need_pressure=False, include_turns=False):
+    rows, extra, footwork = {}, {}, {}
     for line in log.splitlines():
         item = IDENTITY.fullmatch(line)
         if not item:
@@ -92,6 +94,10 @@ def parse(log, *, need_pressure=False):
         key = (index, reply)
         require(0 <= index < len(SCHOOLS) and SCHOOLS[index] == school and reply in RESPONSES,
                 f"Unknown school or response {key}")
+        if family == "FOOTWORK":
+            require(key not in footwork, f"Duplicate footwork sample for {key}")
+            footwork[key] = read_values(values, TURNS, key)
+            continue
         if family == "PRESSURE":
             require(key not in extra, f"Duplicate pressure sample for {key}")
             extra[key] = read_values(values, EXTRA, key)
@@ -130,26 +136,37 @@ def parse(log, *, need_pressure=False):
                 and p["retorts"] <= r["arrow"] + r["swings"]
                 and p["start"] == int(r["sequence"].split(",", 1)[0].split("@")[1]),
                 f"Contradictory pressure sample for {key}")
-    return rows, extra
+    if footwork:
+        require(footwork.keys() == rows.keys() == extra.keys(), "Missing alternating turns")
+        for key, t in footwork.items():
+            require(t["longest"] <= min(8, t["turns"]) and t["turns"] <= rows[key]["chains"]
+                    and (not t["attempts"] or t["longest"] >= 4)
+                    and t["correct"] + t["wrong"] <= t["attempts"] <= extra[key]["adjusted"],
+                    f"Contradictory footwork sample for {key}")
+    return (rows, extra, footwork) if include_turns else (rows, extra)
 
 
-def read_run(folder, *, need_pressure=False):
+def checked_log(folder, suite, entry):
     result = json.loads((folder/"result.json").read_bytes())
     manifest = json.loads((folder/"manifest.json").read_bytes())
     head = result["head"]
     launch = result["launchId"]
     require(re.fullmatch("[0-9a-f]{40}", head) and re.fullmatch("[0-9a-f-]{36}", launch)
-            and result["suite"] == "seven-reads" and result["status"] == "passed"
+            and result["suite"] == suite and result["status"] == "passed"
             and result["verificationIssues"] == [] and manifest["verificationIssues"] == []
-            and manifest["focusedClientGate"] == "passed" and manifest["completedEntries"] == [ENTRY]
+            and manifest["focusedClientGate"] == "passed" and manifest["completedEntries"] == [entry]
             and manifest["provenance"]["checkoutSha"] == head and manifest["provenance"]["launchId"] == launch,
-            f"Incomplete seven-reads receipt in {folder}")
+            f"Incomplete {suite} receipt in {folder}")
     commands = [cmd for cmd in result["commands"] if cmd.get("log") == "native.log"]
     raw = (folder/"native.log").read_bytes()
     require(len(commands) == 1 and commands[0]["exit"] == 0
             and hashlib.sha256(raw).hexdigest() == commands[0]["logSha256"], "Receipt/log mismatch")
-    rows, extra = parse(raw.decode("utf-8", errors="replace"), need_pressure=need_pressure)
-    return Run(head, launch, rows, extra)
+    return head, launch, raw.decode("utf-8", errors="replace")
+
+
+def read_run(folder, *, need_pressure=False):
+    head, launch, log = checked_log(folder, "seven-reads", ENTRY)
+    return Run(head, launch, *parse(log, need_pressure=need_pressure, include_turns=True))
 
 
 def table(path, fields, rows):
@@ -168,7 +185,8 @@ def elapsed(t):
 
 
 def scored(r, p):
-    return (ratio(p["wounds"], p["beats"]), ratio(p["retorts"], r["swings"]+r["arrow"]),
+    return (ratio(p["wounds"], p["beats"]), ratio(p["beats"]-p["contacts"], p["beats"]),
+            ratio(p["retorts"], r["swings"]+r["arrow"]),
             ratio(r["consecutive"], r["chains"]-1), ratio(r["returned"], r["returnedOf"]))
 
 
@@ -204,13 +222,29 @@ def report(before, after):
         "A technique beat counts one completed named or school-form strike against the current challenger. "
         "A contact needs a valid physical crossing and admission. An escape means no admitted contact. "
         "A wound requires a net health loss on that very strike. Blocks and invulnerability can prevent it.", "",
-        "The reply column counts challenger attacks followed by lost health within eleven ticks, once per attempt. It measures timing, not intent. "
+        "The reply column counts challenger attacks followed by lost health within eleven ticks, once per attempt. It measures timing alone. "
         "Repeats count identical consecutive attack starts. Counters count recovery attacks that landed. "
         "The first 20 HP lost and the actual finish are separate. A dash means no event or no attempts. "
         "Earlier runs lack contact measurements, so only like-for-like fields are paired. "
-        "Later-phase examples below describe the move choices, without implying a phase was reached in these bouts.", "",
+        "Later-phase examples below describe the move choices. The 112 control bouts are separate from any late-phase fixtures.", "",
         "[Original fields](Seven-replies.tsv) · [Additional measurements](Master-pressure.tsv)",
     ])
+    if after.footwork:
+        note.extend([
+            "", "## Alternating exits", "",
+            "The timing challenger alternates sides. A master can estimate the next departure only after "
+            "four consecutive visible turns. These counts describe opening marks against READ. A matching "
+            "direction can still miss. Unresolved guesses include pauses, injury, sight breaks and interrupted cuts. "
+            "The longest observed run is capped at eight.", "",
+            "[All seven responses per school](Master-footwork.tsv)", "",
+            "| School | Visible turns | Longest alternating run | Adjusted marks | Same side as forecast | Other side | Unresolved |",
+            "|---|---|---|---|---|---|---|",
+        ])
+        for i, name in enumerate(SCHOOLS):
+            t = after.footwork[i, "READ"]
+            unresolved = t["attempts"] - t["correct"] - t["wrong"]
+            note.append(f"| {name.title()} | {t['turns']} | {t['longest']} | {t['attempts']} | "
+                        f"{t['correct']} | {t['wrong']} | {unresolved} |")
     for i, name in enumerate(SCHOOLS):
         entries = [after.pressure[i, action] for action in RESPONSES]
         def total(label):
@@ -221,8 +255,8 @@ def report(before, after):
             f"and adjusted {total('adjusted')} opening marks after seeing repeated exits. "
             f"Of {total('blocks')} confirmed shield blocks, {total('catches')} held binds turned the shield. "
             f"The master signalled {total('binds')} binds.", "",
-            "| Response | Losses before → now | First 20 before → now | Wounds | Replies | Repeats | Counters | Finish |",
-            "|---|---|---|---|---|---|---|---|",
+            "| Response | Losses before → now | First 20 before → now | Wounds | Escapes | Replies | Repeats | Counters | Finish |",
+            "|---|---|---|---|---|---|---|---|---|",
         ])
         for action in RESPONSES:
             key = (i, action)
@@ -248,6 +282,9 @@ def main():
     table(args.output/"Seven-replies.tsv", FIELDS, (later.rows[k] for k in keys))
     table(args.output/"Master-pressure.tsv", FIELDS[:3]+EXTRA,
           (dict(index=i, school=SCHOOLS[i], response=how, **later.pressure[i, how]) for i, how in keys))
+    if later.footwork:
+        table(args.output/"Master-footwork.tsv", FIELDS[:3]+TURNS,
+              (dict(index=i, school=SCHOOLS[i], response=how, **later.footwork[i, how]) for i, how in keys))
     (args.output/"Master-comparison.md").write_text(summary, encoding="utf-8", newline="\n")
     for line in summary.splitlines()[8:19]:
         print(line.replace("→", "->").replace("—", "-"))

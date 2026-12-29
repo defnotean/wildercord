@@ -37,6 +37,62 @@ class WinterGardenTest {
         }
     }
 
+    private static void openWalk(int x,int z){
+        var p=WinterGarden.PLAN;
+        assertTrue(p.at(x,0,z).isSolidRender(),()->"soft ground at "+x+","+z);
+        for(int y=1;y<=2;y++){
+            var b=p.at(x,y,z);
+            assertTrue(b==null || b.isAir(),()->"no walk at "+x+","+z+" "+b);
+        }
+    }
+
+    @Test void senCanOfferTheSpareFromEitherSideOfTheLoom(){
+        var p=WinterGarden.PLAN;
+        for(int x=79;x<=86;x++)if(x!=82)openWalk(x,-605);
+        assertTrue(p.at(82,1,-605).is(GILDED_BLACKSTONE));
+        assertTrue(p.at(82,0,-605).is(RoyalMasonry.BRASS));
+        assertNull(p.at(82,2,-605));
+        for(int z=-609;z<=-604;z++)if(z!=-605)assertTrue(p.at(81,1,z).is(LOOM));
+        // Neither the pail on the last loom nor the basket on the
+        // first should intersect a lintel or the folded wool.
+        assertNull(p.at(81,2,-604));
+        assertNull(p.at(81,2,-609));
+        for(int z=-619;z<=-602;z++){
+            openWalk(80,z);
+            for(int x=84;x<=86;x++)openWalk(x,z);
+        }
+    }
+
+    @Test void theDryingLineHangsBetweenBothPegsAndTheSeatLooksTowardThePool(){
+        var p=WinterGarden.PLAN;
+        int start=WinterGarden.CZ+WashCourt.LINE;
+        for(int z:new int[]{start,start+9})assertTrue(p.at(78,4,z).is(STRIPPED_BIRCH_LOG));
+        for(int z=start+1;z<start+9;z++){
+            for(int y=2;y<=4;y++)for(int x=77;x<=78;x++)assertNull(p.at(x,y,z),x+","+y+","+z);
+        }
+        for(int z=-607;z<=-605;z++){
+            var s=p.at(78,1,z);
+            assertTrue(s.is(CHERRY_STAIRS));
+            assertEquals(net.minecraft.core.Direction.EAST,StreetSeat.Place.facing(s));
+            assertNull(p.at(78,2,z));
+            assertNull(p.at(78,3,z));
+            openWalk(79,z);
+        }
+        // Use only the part of the plan on this side of the abbey.
+        var works=new CivicPlan(a->{
+            a.box(-40,0,-10,-20,0,9,STONE_BRICKS);
+            WashCourt.draw(a);
+        },true);
+        ShipyardTest.together("wash arcade",works);
+        for(int z=-615;z<=-607;z++)for(int x=89;x<=93;x++){
+            if(x==93 && (z==-615 || z==-607))continue;
+            assertTrue(p.at(x,1,z).is(WATER));
+        }
+        assertTrue(p.at(93,2,-611).is(WATER_CAULDRON));
+        assertTrue(p.at(93,3,-611).is(GOLD_BLOCK));
+        for(int x=89;x<=92;x++)assertTrue(p.at(x,1,-605).is(WATER_CAULDRON));
+    }
+
     @Test void witnessesHaveUniqueSeatsAndNames(){
         var census=OathholdPopulation.sampleAllPlannedCitizens();
         for(var w:DawnWitness.values()){

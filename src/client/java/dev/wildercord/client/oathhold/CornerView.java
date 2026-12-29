@@ -37,6 +37,7 @@ public final class CornerView {
         double t=level.getGameTime()%95200+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         long day=level.getOverworldClockTime();
         boolean night=Playbill.night(day);
+        YardBadge.submit(context,level,o,BLANK,night);
         for(int u=cx-48;u<=cx+48;u+=48)for(int v=cz-48;v<=cz+48;v+=48){
             var site=Waypost.at(u,v);
             if(site==null)continue;

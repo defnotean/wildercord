@@ -21,11 +21,10 @@ final class WallGardens {
             var shade=Garrison.color(q.turn());
             switch(q.use()){
                 case STAIRS -> {
-                    if(s>0)shade(a,shade);
-                    else {
-                        a.box(-6,0,-4,6,0,4,SMOOTH_SANDSTONE);
-                        for(int i:new int[]{-5,0,5})dummy(a,i,-1);
-                    }
+                    if(s>0){
+                        shade(a,shade);
+                        PracticeRange.bench(a,q);
+                    }else PracticeRange.drill(a,q);
                 }
                 case STABLE -> {
                     if(s<0)wagon(a,shade);
@@ -41,10 +40,7 @@ final class WallGardens {
                         a.put(3,2,-2,LANTERN);
                         a.put(-3,1,2,ANVIL);
                         a.put(4,1,1,CRAFTING_TABLE);
-                    }else{
-                        a.box(-6,0,-4,6,0,4,COARSE_DIRT);
-                        for(int t:SIDES)dummy(a,t*3,0);
-                    }
+                    }else PracticeRange.drill(a,q);
                 }
                 case MESS -> {
                     shade(a,shade);
@@ -72,18 +68,6 @@ final class WallGardens {
                 }
             }
         }
-    }
-
-    private static void dummy(Stonework a,int x,int v){
-        a.put(x,1,v,CHISELED_STONE_BRICKS);
-        a.post(x,2,v,6,SPRUCE_FENCE);
-        a.across(x-2,4,v,x+2,STRIPPED_OAK_LOG);
-        a.put(x,4,v,HAY_BLOCK);
-        a.put(x,4,v+1,TARGET);
-        a.put(x,5,v,HAY_BLOCK);
-        a.put(x,6,v,CARVED_PUMPKIN.defaultBlockState().setValue(
-            net.minecraft.world.level.block.CarvedPumpkinBlock.FACING,SOUTH));
-        a.put(x,7,v,DARK_OAK_SLAB);
     }
 
     private static void shade(Stonework a,Block cloth){

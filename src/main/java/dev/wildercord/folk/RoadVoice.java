@@ -103,6 +103,9 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     }
 
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
+        if(route>=NumberNineDesk.OPEN && resident instanceof Mob who)return NumberNine.desk(who,p,route);
+        var replies=resident instanceof Mob m?new RoadReplyVoice(m,p):null;
+        if(replies!=null && route>=RoadReplyVoice.OPEN)return replies.page(route);
         var visit=stories(p);
         if(visit!=null && route>=RoadStories.VISIT)return visit.page(route);
         var local=visit==null?post(p):null;
@@ -165,6 +168,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         Component welcome=words(work,response);
         if(visit!=null)welcome=visit.greeting(menu,welcome);
         else if(local!=null)welcome=local.greeting(menu,welcome);
+        if(replies!=null)replies.greeting(menu);
+        if(resident instanceof Mob who)NumberNine.greeting(who,p,menu);
         return new Page(welcome,menu,memory.find(key())==0?VISIT:0);
     }
 }

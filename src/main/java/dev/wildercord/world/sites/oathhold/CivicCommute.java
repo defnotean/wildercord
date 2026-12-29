@@ -28,7 +28,7 @@ record CivicCommute(int basinTurn,int tableTurn,int breakfast,int work,int open,
         while(turn<last && a.step(turn+1)==b.step(turn+1))turn++;
         return turn;
     }
-    private static int walk(CivicRoads.Walk road,int start,int pace){
+    static int walk(CivicRoads.Walk road,int start,int pace){
         // AfterWork uses 87% pace on a tired morning. A bend needs
         // a turn and a stair can slow a step even in a clear street.
         int ticks=(int)ceil((road.last()-start)*1000./(.87*pace));
@@ -44,12 +44,13 @@ record CivicCommute(int basinTurn,int tableTurn,int breakfast,int work,int open,
         int wash=walk(h.sleep,pump,pace)+walk(h.wash,pump,pace);
         int eat=walk(h.wash,table,pace)+walk(h.dinner,table,pace);
         int back=walk(h.dinner,0,pace);
-        int breakfast=max(work/2,DRESS+wash+WASH+CHANGE*2);
-        int leave=max(work,breakfast+eat+BITE+CHANGE*2);
+        int extra=CounterQueue.allowance(h.dinner,true);
+        int breakfast=max(work/2,DRESS+wash+WASH+CHANGE*2+CounterQueue.allowance(h.wash,false));
+        int leave=max(work,breakfast+eat+BITE+CHANGE*2+extra);
         // On a free day the longest approach to lunch is from a
         // friend's door. A shopper is already at the food counter.
         int visit=walk(h.visit,0,pace);
-        int midday=max(length,visit+back+BITE+CHANGE*2);
+        int midday=max(length,visit+back+BITE+CHANGE*2+extra);
         int settle=max(visit,walk(h.leisure,0,pace))+CHANGE;
         return new CivicCommute(pump,table,breakfast,leave,leave+back+CHANGE,midday,settle);
     }

@@ -210,7 +210,7 @@ public final class RoadCompany {
         actor.setAttached(SEARCH,now+24);
         var detour=road==null?null:RoadStops.choose(actor,guest,road);
         if(road!=null && detour==null)return "unavailable."+id(road);
-        var site=detour==null?RoadSurvey.choose(l,actor,role,kind):detour.site();
+        var site=detour==null?RoadSurvey.choose(l,actor,role,kind,RoadReplies.wish(actor,guest,kind)):detour.site();
         if(site==null)return kind==Activity.BENCH?"no_table":kind==Activity.PICNIC?"no_patch":"blocked";
         for(var other:LIVE.keySet()){
             var a=trip(other);
@@ -428,6 +428,7 @@ public final class RoadCompany {
         }
         waitHere(m,p);
         faceTask(m,a);
+        RoadReplies.watch(m,p,a,now);
         if(!settled(m,p,a))return;
         if(a.leg()==Leg.OUT){
             if(a.activity()==Activity.WALK){
@@ -497,5 +498,6 @@ public final class RoadCompany {
             pair(m,p,TRAINED,a.memory(),cost);
             tell(m,job,p,job.id+".finish");
         }
+        RoadReplies.made(m,p,a);
     }
 }

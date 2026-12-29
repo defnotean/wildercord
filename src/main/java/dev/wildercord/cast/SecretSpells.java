@@ -1,6 +1,10 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.cast.feel.Feels;
+import dev.wildercord.cast.feel.MaterialSound;
+import dev.wildercord.cast.feel.RuneSound.Stage;
 import dev.wildercord.content.SigilOption;
+import dev.wildercord.spell.Runes;
 import dev.wildercord.spell.Secrets;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -162,7 +166,7 @@ public final class SecretSpells {
 				ElementFx.ring(level, head, dir, ElementFx.FROST.secondary(), 0.1, 0.8, 0.04, 6);
 				ElementFx.shards(level, head, 0.7, 2);
 				Vfx.emit(level, ParticleTypes.SNOWFLAKE, head, 4, 0.2, 0.02);
-				Fx.sound(level, from.add(dir.scale(b)), SoundEvents.GLASS_HIT, 0.6F, 1.6F);
+				if (tick == 1) MaterialSound.action(level, head, Runes.FROST, Stage.PASS, .41F, 1.1F);
 			});
 		}
 		// It hangs in the air, frozen, and bursts into frost where it ends.
@@ -171,6 +175,7 @@ public final class SecretSpells {
 				Light.ray(level, from.add(dir.scale(LANCE_START)), end, 0xCFF4FF, 0.07, 12);
 			}
 			ElementFx.frostImpact(level, end, 1.5);
+			MaterialSound.action(level, end, Runes.FROST, Stage.CONTACT, .56F, .93F);
 		});
 		for (LivingEntity t : pierced) {
 			int delay = 1 + (int) Math.floor(flight * t.distanceTo(caster) / Math.max(1.0, length));
@@ -207,10 +212,9 @@ public final class SecretSpells {
 				Effects.hurt(cast, t, level.damageSources().source(DamageTypes.LIGHTNING_BOLT, caster), 5 * power);
 				prev = c;
 			}
-			Fx.sound(level, from, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8F, 1.5F);
+			MaterialSound.action(level, from, Runes.SHOCK, Stage.RELEASE, .61F, 1.08F);
 		});
-		Fx.sound(level, from, SoundEvents.TRIDENT_THROW, 1.0F, 0.6F);
-		Fx.sound(level, from, SoundEvents.GLASS_BREAK, 0.8F, 1.8F);
+		MaterialSound.action(level, from, Runes.FROST, Stage.RELEASE, .66F, .9F);
 	}
 
 	/** How far out along the aim Glacial Lance's light begins: clear of the caster's own view. */
@@ -223,6 +227,7 @@ public final class SecretSpells {
 		ServerLevel level = cast.level;
 		Vec3 point = CastEngine.ground(level, aim(cast, CastEngine.AIM_RANGE));
 		int fall = 36;
+		MaterialSound.action(level, cast.caster.getEyePosition(), Runes.FIRE, Stage.RELEASE, .69F, .81F);
 		dev.wildercord.combat.Omen.SUN.field(level, point, 0, SUN_RADIUS,
 			dev.wildercord.combat.StrikeField.Height.FULL, 0xFF8A30, fall + 2, false);
 		for (int t = 0; t <= fall; t += 2) {
@@ -245,9 +250,9 @@ public final class SecretSpells {
 				}
 				Vfx.emit(level, ParticleTypes.FLAME, sun, 6, r * 0.6, 0.02);
 				Vfx.emit(level, ParticleTypes.LAVA, sun, 1, r * 0.4, 0.0);
-				if (tick % 8 == 0) {
-					Fx.sound(level, sun, SoundEvents.BLAZE_BURN, 1.0F, 0.6F + (float) k * 0.4F);
-				}
+				if (tick == 0) Feels.sound(level, sun, "fire_sun", .63F, .78F);
+				if (tick == 16) MaterialSound.action(level, sun, Runes.EXPLODE, Stage.PASS, .48F, .9F);
+				if (tick == 32) MaterialSound.action(level, sun, Runes.FIRE, Stage.PASS, .44F, 1.12F);
 			});
 		}
 		Scheduler.later(fall + 2, () -> {
@@ -273,10 +278,11 @@ public final class SecretSpells {
 			ElementFx.flameBurst(level, c, 3.5, 8);
 			Vfx.radial(level, ParticleTypes.FLAME, c, 36, 0.5);
 			Vfx.radial(level, ParticleTypes.LAVA, c, 12, 0.3);
-			Fx.sound(level, c, SoundEvents.GENERIC_EXPLODE, 1.4F, 0.6F);
-			Fx.sound(level, c, SoundEvents.FIRECHARGE_USE, 1.0F, 0.5F);
+			// Effects.explode supplies the lead blast.
+			MaterialSound.action(level, c, Runes.EXPLODE, Stage.CONTACT, .32F, .87F);
 			// The ground burns for a few seconds.
 			for (int s = 0; s < 4; s++) {
+				boolean last = s == 3;
 				Cast pulse = cast.pulse();
 				Scheduler.later(10 + s * 20, () -> {
 					if (!pulse.alive()) {
@@ -287,6 +293,7 @@ public final class SecretSpells {
 						double rr = Math.sqrt(level.getRandom().nextDouble()) * 5.5;
 						Vfx.emit(level, ParticleTypes.FLAME, point.add(Math.cos(a) * rr, 0.15, Math.sin(a) * rr), 1, 0.05, 0.02);
 					}
+					if (last) MaterialSound.action(level, point, Runes.FIRE, Stage.FADE, .31F, .9F);
 					// The burning ground: a ring of fire round it and flame tongues leaping up inside.
 					ElementFx.groundRing(level, point, ElementFx.FIRE.primary(), 5.0, 5.5, 0.1, 20);
 					for (int i = 0; i < 5; i++) {
@@ -311,8 +318,8 @@ public final class SecretSpells {
 		Vec3 fwd = flat(caster.getLookAngle());
 		Vec3 side = fwd.cross(new Vec3(0, 1, 0)).normalize();
 		Set<UUID> cut = new HashSet<>();
-		Fx.sound(level, eye, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.5F);
-		Fx.sound(level, eye, SoundEvents.TRIDENT_RIPTIDE_1, 1.0F, 1.4F);
+		MaterialSound.action(level, eye, Runes.CLEAVE, Stage.RELEASE, .68F, .8F);
+		Feels.sound(level, eye, "wind_slash", .34F, .75F);
 		for (int t = 0; t < 6; t++) {
 			int tick = t;
 			Scheduler.later(t + 1, () -> {
@@ -350,7 +357,7 @@ public final class SecretSpells {
 		ServerLevel level = cast.level;
 		LivingEntity caster = cast.caster;
 		int ticks = (int) Math.round(160 * cast.duration);
-		Fx.sound(level, caster.position(), SoundEvents.CHERRY_LEAVES_BREAK, 1.2F, 0.8F);
+		MaterialSound.action(level, caster.position(), Runes.VENOM, Stage.RELEASE, .58F, 1.15F);
 		Sigils.ground(level, caster.position(), 0xFFA8D8, 0xFFE8F4, 2.4F, 30);
 		for (int t = 0; t < ticks; t += 2) {
 			int tick = t;
@@ -401,7 +408,9 @@ public final class SecretSpells {
 							Vfx.emit(level, dust(0xE060A0, 1.0F), hit, 3, 0.3, 0.0);
 						}
 					}
-					Fx.sound(level, c, SoundEvents.CHERRY_LEAVES_STEP, 0.8F, 1.2F);
+					if (tick % 60 == 0) Feels.sound(level, c, "life_petals", .36F, 1.07F);
+					else if (tick % 40 == 0) MaterialSound.action(level, c, Runes.VENOM, Stage.PASS, .23F, .87F);
+					else MaterialSound.action(level, c, Runes.HEAL, Stage.FADE, .19F, 1.16F);
 				}
 			});
 		}
@@ -425,10 +434,11 @@ public final class SecretSpells {
 			from = next.position();
 		}
 		if (path.isEmpty()) {
+			MaterialSound.action(level, caster.position(), Runes.SHOCK, Stage.BROKEN, .31F, .79F);
 			Casters.tell(caster, Component.translatable("message.wildercord.no_targets"));
 			return;
 		}
-		Fx.sound(level, caster.position(), SoundEvents.TRIDENT_THUNDER, 0.8F, 1.6F);
+		MaterialSound.action(level, caster.position(), Runes.SHOCK, Stage.RELEASE, .68F, .96F);
 		for (int i = 0; i < path.size(); i++) {
 			LivingEntity target = path.get(i);
 			Scheduler.later(1 + i * 3, () -> {
@@ -453,7 +463,8 @@ public final class SecretSpells {
 				ElementFx.groundRing(level, target.position(), ElementFx.STORM.primary(), 0.3, 2.4, 0.08, 8);
 				Effects.hurt(cast, target, level.damageSources().source(DamageTypes.LIGHTNING_BOLT, caster), 8 * power * Reactions.storm(cast, target));
 				Effects.push(target, away.scale(0.6).add(0, 0.3, 0));
-				Fx.sound(level, c, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6F, 1.8F);
+				// shockArc already owns the electrical impact. Let the displaced air land underneath.
+				MaterialSound.action(level, c, Runes.PUSH, Stage.CONTACT, .31F, 1.16F);
 			});
 		}
 	}
@@ -467,7 +478,7 @@ public final class SecretSpells {
 		Vec3 stop = aim(cast, 12).subtract(dir.scale(0.8));
 		double travel = stop.distanceTo(start);
 		int drift = Math.max(4, (int) (travel / 0.6));
-		Fx.sound(level, start, SoundEvents.WARDEN_SONIC_CHARGE, 1.0F, 0.6F);
+		MaterialSound.action(level, start, Runes.GRAVITY_WELL, Stage.RELEASE, .72F, 1.04F);
 		for (int t = 0; t <= drift; t++) {
 			int tick = t;
 			Scheduler.later(t + 1, () -> {
@@ -518,7 +529,9 @@ public final class SecretSpells {
 					}
 				}
 				if (tick % 20 == 0) {
-					Fx.sound(level, stop, SoundEvents.BEACON_AMBIENT, 1.2F, 0.5F);
+					if (tick == 0) MaterialSound.action(level, stop, Runes.GRAVITY_WELL, Stage.PASS, .47F, 1);
+					else if (tick == 20) MaterialSound.action(level, stop, Runes.PULL, Stage.PASS, .37F, .89F);
+					else Feels.sound(level, stop, "void_starmaw_gulp", .49F, .76F);
 				}
 			});
 		}
@@ -534,7 +547,7 @@ public final class SecretSpells {
 			}
 			Vfx.radial(level, ParticleTypes.REVERSE_PORTAL, stop, 30, 0.7);
 			Sigils.flash(level, stop, 0xFFB080FF, 3.0F);
-			Fx.sound(level, stop, SoundEvents.WARDEN_SONIC_BOOM, 1.0F, 0.7F);
+			MaterialSound.action(level, stop, Runes.GRAVITY_WELL, Stage.CONTACT, .4F, 1.11F);
 		});
 	}
 
@@ -546,8 +559,9 @@ public final class SecretSpells {
 		Vec3 c = caster.position();
 		Sigils.ground(level, c, 0xF2D98A, 0xFFFFFF, 6.0F, ticks);
 		Sigils.layer(level, c.add(0, 0.1, 0), new Vec3(0, 1, 0), SigilOption.RING, 0xF2D98A, 20.0F, ticks, 0.01F);
-		Fx.sound(level, c, SoundEvents.BELL_BLOCK, 1.5F, 0.4F);
-		Fx.sound(level, c, SoundEvents.BEACON_DEACTIVATE, 1.2F, 0.5F);
+		// The targets' own stasis and release clocks supply time_stop and time_resume.
+		MaterialSound.action(level, c, Runes.STASIS, Stage.RELEASE, .72F, .88F);
+
 		// Time stops: a white shockwave races out to the edge, and the whole circle becomes a clock face, the
 		// hours marked round its rim, its hands sweeping round it once over the stop.
 		Sigils.flash(level, c.add(0, 1, 0), 0xFFFFFF, 3.0F);
@@ -586,6 +600,7 @@ public final class SecretSpells {
 		LivingEntity caster = cast.caster;
 		int resting = DeathsDoor.restingFromRebirth(caster);
 		if (resting > 0) {
+			MaterialSound.action(cast.level, caster.position(), Runes.REVERSAL, Stage.BROKEN, .36F, .86F);
 			// Recast every few seconds it would never let its caster die: it rests after it burns (see DeathsDoor).
 			Casters.tell(caster, Component.translatableWithFallback("message.wildercord.rebirth_resting",
 				"Too soon to be reborn again (%s s)", resting).withColor(0xFF7040));
@@ -614,8 +629,8 @@ public final class SecretSpells {
 				}
 			});
 		}
-		Fx.sound(cast.level, c, SoundEvents.BLAZE_AMBIENT, 1.0F, 0.6F);
-		Fx.sound(cast.level, c, SoundEvents.TOTEM_USE, 0.4F, 1.6F);
+		MaterialSound.action(cast.level, c, Runes.REVERSAL, Stage.RELEASE, .56F, 1.14F);
+		Feels.sound(cast.level, c, "fire_kindly", .36F, .83F);
 	}
 
 	private static void reborn(ServerLevel level, LivingEntity entity, double power) {
@@ -655,8 +670,8 @@ public final class SecretSpells {
 		Vfx.radial(level, ParticleTypes.FLAME, c, 36, 0.45);
 		Vfx.radial(level, ParticleTypes.TOTEM_OF_UNDYING, c, 24, 0.5);
 		Vfx.shockwave(level, entity.position(), 6.0, Vfx.theme("fire"), 6);
-		Fx.sound(level, c, SoundEvents.TOTEM_USE, 1.0F, 0.9F);
-		Fx.sound(level, c, SoundEvents.BLAZE_SHOOT, 1.0F, 0.5F);
+		MaterialSound.action(level, c, Runes.HEAL, Stage.CONTACT, .74F, .89F);
+		Feels.sound(level, c, "fire_pyre", .61F, .85F);
 		if (entity instanceof ServerPlayer player) {
 			player.sendOverlayMessage(Component.translatable("message.wildercord.reborn").withColor(0xFF9050));
 		}
@@ -669,6 +684,7 @@ public final class SecretSpells {
 		Vec3 fwd = flat(caster.getLookAngle());
 		Vec3 base = caster.position();
 		Set<UUID> hit = new HashSet<>();
+		MaterialSound.action(level, base, Runes.TREMOR, Stage.RELEASE, .69F, .86F);
 		BlockParticleOption stone = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DRIPSTONE_BLOCK.defaultBlockState());
 		BlockParticleOption deep = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.TUFF.defaultBlockState());
 		for (int i = 1; i <= 20; i++) {
@@ -689,8 +705,13 @@ public final class SecretSpells {
 				ElementFx.groundRing(level, p, ElementFx.EARTH.primary(), 0.3, 1.6, 0.08, 10);
 				if (step % 2 == 0) {
 					ElementFx.flatSigil(level, p, SigilOption.CRACKED, ElementFx.EARTH.secondary(), 1.3, 30, 0.0);
-					Fx.sound(level, p, SoundEvents.POINTED_DRIPSTONE_LAND, 1.0F, 0.6F);
-					Fx.sound(level, p, SoundEvents.MACE_SMASH_GROUND, 0.6F, 0.8F);
+					// Let the rift travel, with a pressure front, rising wall, strike and falling stones.
+					switch (step) {
+						case 2 -> MaterialSound.action(level, p, Runes.TREMOR, Stage.CONTACT, .62F, .81F);
+						case 8 -> MaterialSound.action(level, p, Runes.RAMPART, Stage.PASS, .45F, .95F);
+						case 14 -> MaterialSound.action(level, p, Runes.RAMPART, Stage.CONTACT, .64F, .9F);
+						case 20 -> MaterialSound.action(level, p, Runes.TREMOR, Stage.FADE, .42F, 1.04F);
+					}
 				}
 				for (LivingEntity t : enemiesNear(cast, p.add(0, 1, 0), 1.8)) {
 					if (hit.add(t.getUUID())) {
@@ -712,8 +733,8 @@ public final class SecretSpells {
 		Vfx.beam(level, from.add(caster.getLookAngle().scale(0.8)), end, Vfx.theme("arcane"));
 		Light.ray(level, from.add(dir.scale(0.06)), end, 0xE8F0FF, 0.05, 16);
 		ElementFx.starSeal(level, end.add(0, 0.2, 0), new Vec3(0, 1, 0), 1.2, 60);
-		Fx.sound(level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.8F);
-		Fx.sound(level, from, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.6F);
+		// The beam and the falling stars already sound at their actual positions.
+		MaterialSound.action(level, from, Runes.STARFALL, Stage.RELEASE, .41F, 1.32F);
 		Vec3 side = flat(dir).cross(new Vec3(0, 1, 0)).normalize();
 		for (int i = 0; i < 24; i++) {
 			double along = 0.15 + 0.85 * level.getRandom().nextDouble();

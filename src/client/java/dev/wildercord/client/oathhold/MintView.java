@@ -32,6 +32,7 @@ public final class MintView {
         if(bill==null)return;
         var camera=context.levelState().cameraRenderState;
         var eye=camera.pos;
+        ExchangeView.submit(context,level,bill.origin(),TEXTURE);
         var root=bill.origin().offset(0,0,578);
         if(abs(eye.z-root.getZ())>69 || abs(abs(eye.x-root.getX())-85)>56)return;
         long time=level.getGameTime();

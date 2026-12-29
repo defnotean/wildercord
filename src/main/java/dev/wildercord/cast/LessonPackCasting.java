@@ -1,13 +1,15 @@
 package dev.wildercord.cast;
 
 import dev.wildercord.aura.arts.ReleasedArtOwner;
+import dev.wildercord.cast.feel.MaterialSound;
+import dev.wildercord.cast.feel.RuneSound.Stage;
 import dev.wildercord.content.CordTier;
 import dev.wildercord.player.Heart;
 import dev.wildercord.player.MasterStudies;
 import dev.wildercord.player.Spellbooks;
 import dev.wildercord.player.WildercordAttachments;
-import dev.wildercord.spell.LessonPackRules;
 import dev.wildercord.spell.LessonPackRules.Lesson;
+import dev.wildercord.spell.LessonPackRules;
 import dev.wildercord.spell.RelayInputRules;
 import dev.wildercord.spell.SpellCompiler;
 import dev.wildercord.world.dungeons.DungeonWards;
@@ -20,7 +22,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -211,12 +212,12 @@ public final class LessonPackCasting {
         FormationVfx.send(p, Vfx.theme(lesson.rune), lesson.runes);
         publish(placed);
         switch (placed) {
-            case Gate g -> Fx.sound(g.level, g.centre, SoundEvents.BELL_BLOCK, .5F, .7F);
+            case Gate g -> MaterialSound.action(g.level, g.centre, g.lesson.rune, Stage.RELEASE, .54F, .92F);
             case Line l -> {
-                Fx.sound(l.level, l.ally.position(), SoundEvents.LEAD_TIED, .9F, 1.3F);
+                MaterialSound.action(l.level, l.ally.position(), l.lesson.rune, Stage.RELEASE, .57F, 1.02F);
                 if (l.ally instanceof ServerPlayer friend) friend.sendSystemMessage(Component.translatable("message.wildercord.lifeline_lesson.offered", p.getDisplayName()));
             }
-            case Rod r -> Fx.sound(r.level, r.top, SoundEvents.LIGHTNING_BOLT_IMPACT, .35F, 1.7F);
+            case Rod r -> MaterialSound.action(r.level, r.top, r.lesson.rune, Stage.RELEASE, .5F, 1.08F);
             default -> {}
         }
     }
@@ -293,8 +294,8 @@ public final class LessonPackCasting {
         else { ally.teleportTo(best.x, best.y, best.z); if (ally instanceof Mob mob) mob.getNavigation().stop(); }
         ally.setDeltaMovement(Vec3.ZERO); ally.resetFallDistance();
         Light.ray(level, from.add(0, ally.getBbHeight() * .5, 0), best.add(0, ally.getBbHeight() * .5, 0), Vfx.theme(line.lesson.rune).primary(), .08, 10);
-        Fx.sound(level, best, SoundEvents.AMETHYST_BLOCK_RESONATE, .9F, 1.4F);
-        retire(line);
+        MaterialSound.action(level, best, line.lesson.rune, Stage.CONTACT, .66F, 1.1F);
+        retire(line, true);
         MasterStudies.completePractice(p, Lesson.LIFELINE);
     }
 
@@ -309,7 +310,7 @@ public final class LessonPackCasting {
         if (rod.spark >= 0) return;
         rod.spark = now(rod.player);
         rod.player.setAttached(WildercordAttachments.CAST_POSE, new WildercordAttachments.CastPose(rod.lesson.shape.id(), rod.player.level().getGameTime()));
-        Fx.sound(rod.level, rod.player.position(), SoundEvents.BEACON_POWER_SELECT, .7F, 1.8F);
+        MaterialSound.action(rod.level, rod.player.position(), rod.lesson.rune, Stage.READY, .51F, 1.14F);
         publish(rod);
     }
     /** Arrival needs the rod in sight and in reach, a safe landing in the same ward, and no foe grounding it. */
@@ -321,16 +322,21 @@ public final class LessonPackCasting {
         BlockPos cell = BlockPos.containing(rod.top);
         if (!available(p) || p.position().distanceToSqr(rod.top) > LessonPackRules.ROD_ARRIVE * LessonPackRules.ROD_ARRIVE
             || level.clip(new ClipContext(eye, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) {
-            fail(p, "The Conduit rod is out of sight or reach."); publish(rod); return;
+            fail(p, "The Conduit rod is out of sight or reach.");
+            MaterialSound.action(level, p.position(), rod.lesson.rune, Stage.BROKEN, .32F, .81F);
+            publish(rod); return;
         }
         if (!Casters.mayEdit(p, level, cell) || !sameWard(level, cell, p.blockPosition()) || !Effects.safeSpot(level, p, rod.top)) {
-            fail(p, "The Conduit rod has no safe landing."); publish(rod); return;
+            fail(p, "The Conduit rod has no safe landing.");
+            MaterialSound.action(level, p.position(), rod.lesson.rune, Stage.BROKEN, .35F, .91F);
+            publish(rod); return;
         }
         boolean grounded = !level.getEntitiesOfClass(LivingEntity.class, new AABB(rod.top, rod.top).inflate(LessonPackRules.ROD_GROUND + 1),
             e -> e instanceof Enemy && Targets.canHarm(p, e) && LessonPackRules.grounded(e.position().distanceTo(rod.top))).isEmpty();
         if (grounded) {
             fail(p, "A foe grounds the Conduit rod.");
-            Fx.sound(level, rod.top, SoundEvents.BEACON_DEACTIVATE, .6F, 1.6F); publish(rod); return;
+            MaterialSound.action(level, rod.top, rod.lesson.rune, Stage.BROKEN, .51F, .78F);
+            publish(rod); return;
         }
         Vec3 from = p.position();
         p.teleportTo(level, rod.top.x, rod.top.y, rod.top.z, Set.of(), p.getYRot(), p.getXRot(), false);
@@ -338,7 +344,7 @@ public final class LessonPackCasting {
         int color = Vfx.theme(rod.lesson.rune).primary();
         Light.ray(level, from.add(0, 1, 0), rod.top.add(0, 1, 0), color, .12, 8);
         Fx.particle(level, ParticleTypes.ELECTRIC_SPARK, rod.top.add(0, 1, 0), 24, .5, .1);
-        Fx.sound(level, rod.top, SoundEvents.TRIDENT_THUNDER, .45F, 1.9F);
+        MaterialSound.action(level, rod.top, rod.lesson.rune, Stage.CONTACT, .63F, 1.13F);
         retire(rod);
         MasterStudies.completePractice(p, Lesson.CONDUIT);
     }
@@ -362,7 +368,8 @@ public final class LessonPackCasting {
             if (!VoidTime.anchored(e)) e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
             Effects.push(e, normal.scale(side * LessonPackRules.GATE_PUSH).add(0, .15, 0));
             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, LessonPackRules.GATE_SLOW_TICKS, 1, false, true), g.player);
-            Fx.sound(g.level, e.position(), SoundEvents.BELL_BLOCK, .8F, 1.2F + .15F * (LessonPackRules.GATE_TOLLS - g.tolls));
+            MaterialSound.action(g.level, e.position(), g.lesson.rune, Stage.CONTACT, .69F,
+                .94F + .14F * (LessonPackRules.GATE_TOLLS - g.tolls));
             Fx.particle(g.level, ParticleTypes.WAX_OFF, e.position().add(0, e.getBbHeight() * .5, 0), 10, .3, .05);
             if (e instanceof Enemy && !g.practiced) { g.practiced = true; MasterStudies.completePractice(g.player, Lesson.TOLLGATE); }
             if (--g.tolls <= 0) { retire(g); return; }
@@ -394,13 +401,17 @@ public final class LessonPackCasting {
         placed.player.setAttached(LessonPackState.VIEW, new LessonPackState(placed.lesson.ordinal(), placed.slot, until, at, now(placed.player),
             placed.player.level().getGameTime()));
     }
-    private static void retire(Placed placed) {
+    private static void retire(Placed placed) { retire(placed, false); }
+    private static void retire(Placed placed, boolean reeled) {
         if (placed.retired) return;
         placed.retired = true;
         boolean removed = switch (placed) {
             case Gate g -> GATES.remove(g.player, g); case Line l -> LINES.remove(l.player, l); case Rod r -> RODS.remove(r.player, r); default -> false;
         };
-        if (placed instanceof Line l && removed && l.level == l.player.level()) Fx.sound(l.level, l.player.position(), SoundEvents.LEAD_BREAK, .5F, 1.2F);
+        // Reeling an ally in used to trigger the same break as a refusal.
+        if (!reeled && placed instanceof Line l && removed && l.level.getServer().isSameThread()
+                && l.level == l.player.level() && l.player.isAlive())
+            MaterialSound.action(l.level, l.player.position(), l.lesson.rune, Stage.BROKEN, .42F, .84F);
         var view = placed.player.getAttached(LessonPackState.VIEW);
         if (view != null && view.lesson() == placed.lesson.ordinal()) placed.player.removeAttached(LessonPackState.VIEW);
     }
@@ -414,7 +425,12 @@ public final class LessonPackCasting {
     /** Damage, a cast lock or a changed book breaks a pending Conduit spark; the rod stays. */
     public static void cancelSpark(ServerPlayer p) {
         Rod rod = RODS.get(p);
-        if (rod != null && rod.spark >= 0) { rod.spark = -1; publish(rod); Fx.sound(rod.level, p.position(), SoundEvents.BEACON_DEACTIVATE, .5F, 1.9F); }
+        if (rod != null && rod.spark >= 0) {
+            rod.spark = -1;
+            publish(rod);
+            if (p.level() == rod.level && p.isAlive())
+                MaterialSound.action(rod.level, p.position(), rod.lesson.rune, Stage.BROKEN, .39F, 1.05F);
+        }
     }
     /** Lifecycle clears every body-bound object; rest deadlines are never renewed by this cleanup. */
     public static void retire(ServerPlayer p) {

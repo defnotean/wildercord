@@ -777,9 +777,15 @@ public class CinderWarden extends DungeonBoss {
 		return breathAxis + switch (pulse) { case 0 -> -29; case 1 -> 29; default -> 0; };
 	}
 
+	Vec3 bellowsSource() {
+		var outlet = bellowsOutlet(moveSince(0));
+		return position().add(ahead(getYRot()).scale(outlet.forward())).add(0, outlet.height(), 0);
+	}
+
 	private void bellows(ServerLevel level, int t, LivingEntity target) {
 		Vec3 feet = position();
-		Vec3 mouth = mouth();
+		// Keep the existing line-of-sight origin independent of the animated jet.
+		Vec3 coverOrigin = mouth();
 		int tell = moveTell;
 		if (t < tell) {
 			if (t == 0) {
@@ -788,6 +794,7 @@ public class CinderWarden extends DungeonBoss {
 				cone(level, aim, BREATH_REACH, BREATH_HALF, ACCENT, tell + 1);
 			}
 			turn(aim, TURN);
+			Vec3 mouth = bellowsSource();
 			// Its chest swells, drawing the hall's heat in at its mouth.
 			for (int i = 0; i < 3; i++) {
 				double a = level.getRandom().nextDouble() * Math.PI * 2;
@@ -810,6 +817,7 @@ public class CinderWarden extends DungeonBoss {
 					cone(level, bellowsAim(pulse + 1), BREATH_REACH, BREATH_HALF, ACCENT, BREATH_EVERY);
 				}
 			}
+			Vec3 mouth = bellowsSource();
 			for (int i = 0; i < 5; i++) {
 				Vec3 dir = ahead(aim + (level.getRandom().nextDouble() * 2 - 1) * BREATH_HALF).add(0, -0.12, 0);
 				Vfx.fling(level, ParticleTypes.FLAME, mouth, dir, 0.45 + level.getRandom().nextDouble() * 0.35);
@@ -828,7 +836,7 @@ public class CinderWarden extends DungeonBoss {
 			if (k % BREATH_EVERY == 0) for (LivingEntity e : foes(level, feet, BREATH_REACH + 1)) {
 				double[] at = local(feet, aim, e.position());
 				double above = e.getY() - feet.y;
-				if (inCone(at[0], at[1], BREATH_REACH, BREATH_HALF) && above > -1 && above < 3 && !sheltered(level, mouth, e)
+				if (inCone(at[0], at[1], BREATH_REACH, BREATH_HALF) && above > -1 && above < 3 && !sheltered(level, coverOrigin, e)
 						&& now - scorched.getOrDefault(e.getUUID(), -BREATH_EVERY * 2L) >= BREATH_EVERY) {
 					scorched.put(e.getUUID(), now);
 					hurt(level, e, BREATH_DAMAGE, 3);
@@ -842,6 +850,7 @@ public class CinderWarden extends DungeonBoss {
 			return;
 		}
 		face(aim);
+		Vec3 mouth = bellowsSource();
 		Motes.smoke(level, mouth, 1, 0.15);
 		if (k == BREATH_TICKS) {
 			Fx.sound(level, mouth, SoundEvents.FIRE_EXTINGUISH, 0.8F, 0.6F);

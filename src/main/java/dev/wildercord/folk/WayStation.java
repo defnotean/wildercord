@@ -86,7 +86,30 @@ record WayStation(BlockPos floor,BlockPos tool,int score) {
         return select(l,actor,options);
     }
 
+    // For a real work shift, keep the usable face of the tool that is
+    // already under the worker's hands. A tie-break for another side
+    // used to send villagers over their own stove.
+    static int score(Duty duty,BlockPos feet,BlockPos candidate,BlockPos anchor,
+                     int priority,int spread,boolean raining){
+        boolean stroll=duty==Duty.CALL || duty==Duty.VISIT;
+        boolean working=duty==Duty.CRAFT || duty==Duty.SETUP;
+        boolean ready=working && candidate.equals(feet);
+        return priority*15+(ready?-1:spread)+(int)candidate.distSqr(anchor)*(stroll?-1:1)
+            +(raining?22:0);
+    }
+
+    boolean arrived(net.minecraft.world.phys.Vec3 feet){
+        // A villager can briefly stand on the tool instead of beside
+        // it. Don't start a work clock there, even within arm's reach.
+        return Math.abs(feet.y-floor.getY())<.64 && floor.closerToCenterThan(feet,1.32);
+    }
+
     static WayStation choose(ServerLevel l,Mob actor,WayRole role,Duty duty,BlockPos anchor,long day){
+        return choose(l,actor,role,duty,anchor,day,null);
+    }
+
+    static WayStation choose(ServerLevel l,Mob actor,WayRole role,Duty duty,BlockPos anchor,long day,
+                             @Nullable BlockPos stalled){
         if(duty==Duty.COVER){
             var cover=RoadStops.shelter(actor,l);
             if(cover!=null)return new WayStation(cover,anchor,0);
@@ -105,8 +128,8 @@ record WayStation(BlockPos floor,BlockPos tool,int score) {
                 var tile=new BlockPos(near.getX(),anchor.getY(),near.getZ());
                 if(!foot(l,tile,role) || tile.distSqr(anchor)>radius*radius)continue;
                 int spread=Math.floorMod(Temperament.mix(seed^tile.asLong()),11);
-                int score=priority*15+spread+(int)tile.distSqr(anchor)*(strolling?-1:1);
-                if(l.isRainingAt(tile))score+=22;
+                int score=score(duty,actor.blockPosition(),tile,anchor,priority,spread,l.isRainingAt(tile));
+                if(tile.equals(stalled))score+=96;
                 options.add(new WayStation(tile,pos.immutable(),score));
                 if(options.size()>=96)break;
             }

@@ -180,6 +180,7 @@ public final class AuraGuard {
 		}
 		long now = player.level().getGameTime();
 		if (perfectNow(player)) {
+			dev.wildercord.aura.world.RoadCombat.guarded(player, source, true);
 			perfect(player, source, damage);
 			return -1;
 		}
@@ -191,6 +192,7 @@ public final class AuraGuard {
 			breaks(player, now);
 			return damage;
 		}
+		dev.wildercord.aura.world.RoadCombat.guarded(player, source, false);
 		Aura.spend(player, absorbed * AuraRules.GUARD_COST_PER_POINT * cost, "guard");
 		AuraVfx.held(player, Aura.color(player), source);
 		// In a duel the guard takes the wear itself: pressure on a held guard breaks it in the end.

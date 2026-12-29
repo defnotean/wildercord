@@ -14,6 +14,9 @@ import dev.wildercord.aura.world.FighterRig;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.GroundDance;
+import dev.wildercord.world.sites.oathhold.GroundEnd;
+import org.jspecify.annotations.Nullable;
 import dev.wildercord.world.sites.oathhold.StreetChorus;
 import dev.wildercord.world.sites.oathhold.LanternRegister;
 import net.minecraft.client.Minecraft;
@@ -35,7 +38,11 @@ import org.joml.Vector3f;
  * mallet tip meets the near drum skin on the downbeat. The silk
  * follows successive positions of the actual wands in the air. */
 public record ChorusHands(StreetChorus f,double t,double stride,double speed,float lift,float yaw,float size,
-                          double a,double cheer,boolean sealed,boolean playing){
+                          double a,double cheer,boolean sealed,boolean playing,@Nullable GroundHands dance){
+    public ChorusHands(StreetChorus f,double t,double stride,double speed,float lift,float yaw,float size,
+                       double a,double cheer,boolean sealed,boolean playing){
+        this(f,t,stride,speed,lift,yaw,size,a,cheer,sealed,playing,null);
+    }
     private static final RenderStateDataKey<ChorusHands> KEY=RenderStateDataKey.create(()->"wildercord:chorus");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static ChorusHands read(LivingEntityRenderState v){return v.getData(KEY);}
@@ -47,8 +54,13 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
         float scale=CityDress.height(role.costume().coat(),role.costume().wear(actor.style()))*v.scale;
         var turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+p;
-        v.setData(KEY,at(role,t,turn,scale,actor.chorusTime(),actor.singing(),v.walkAnimationPos,
-            v.walkAnimationSpeed,sealed));
+        var view=at(role,t,turn,scale,actor.chorusTime(),actor.singing(),v.walkAnimationPos,
+            v.walkAnimationSpeed,sealed);
+        if(GroundDance.actor(role) && v.distanceToCameraSq<35*35){
+            var voice=v.distanceToCameraSq<24*24?StreetVoices.pose(actor,turn,role.id()):null;
+            view=GroundHands.dress(view,GroundEnd.frame(actor),voice,CityDress.palette(actor.skinTone(),actor.style()));
+        }
+        v.setData(KEY,view);
     }
     static ChorusHands at(StreetChorus role,double t,float turn,float size,long call,
                            boolean active,double pos,double vel,boolean sealed){
@@ -66,6 +78,7 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
     private double press(){return (playing?.759:0)+cheer*2.621;}
     Vector3f hand(int s){return hand(s,a);}
     private Vector3f hand(int s,double p){
+        if(dance!=null)return dance.hand(this,s,p);
         double x,y,z;
         switch(f.part()){
             case CROWN->{
@@ -96,14 +109,17 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
         float twist=(float)(.104*sin(stride)*speed+.111*sin(a)+.139*cheer*cos(a));
         float tilt=(float)((f.part()==StreetChorus.Part.SILK?.135:.067)*sway());
         var spine=new Quaternionf().rotationYXZ(twist,(float)(-.054-.081*speed+.08*cheer),tilt);
+        if(dance!=null)spine=dance.spine(this);
         m.put("body",spine);
         m.put("head",new Quaternionf(spine).conjugate().mul(new Quaternionf().rotationYXZ(
             (float)(.237*sin(a-.43)),(float)(-.075+.119*cheer+.083*cos(a*2)),-tilt*.473F)));
+        if(dance!=null)m.put("head",new Quaternionf(spine).conjugate().mul(dance.head()));
         m.put("hem",new Quaternionf().rotationY((float)(.171*speed*sin(stride))));
         m.put("cape",new Quaternionf().rotationX((float)(-.197-.33*speed+.094*cos(2*stride))));
         m.put("mouth",new Quaternionf().rotationX(playing?(float)(.12+.107*cos(4*a)):0));
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));
+            if(dance!=null && dance.part()!=GroundDance.WALK){dance.step(m,this,s);continue;}
             double b=stride+(s>0?0:PI);
             double up=max(0,sin(b))*speed;
             double step=cheer*max(0,s*sin(a));
@@ -122,7 +138,7 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
         stack.scale(size/16,size/16,size/16);
         stack.translate(0,lift,0);
         collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-            (pose,ink)->mesh.articulated(links,"unarmed",palette,pose,ink,light,overlay,-1));
+            (pose,ink)->mesh.articulated(links,dance==null?"unarmed":"talking_worker",palette,pose,ink,light,overlay,-1));
         stack.popPose();
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
@@ -135,6 +151,7 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
     void draw(FairPaint d,int detail,int light){
         d.push(0,0,0).scale(size/16);
         int cloth=ChorusBadge.field(f),trim=ChorusBadge.fringe(f);
+        if(dance!=null)dance.draw(d,this,detail,trim);
         switch(f.part()){
             case CROWN->staff(d,detail,cloth);
             case DRUM->drum(d,detail,cloth);
@@ -152,11 +169,19 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
     }
 
     private void staff(FairPaint d,int detail,int cloth){
-        var grip=hand(-1);
+        var grip=dance==null?hand(-1):dance.grip(this,-1,a);
         var high=hand(1);
         var stem=high.sub(grip,new Vector3f()).normalize();
         var foot=grip.fma(-12,stem,new Vector3f());
         var head=high.fma(30,stem,new Vector3f());
+        // June slides the same length of shaft through her hands
+        // when she rests its ferrule on the cobbles.
+        if(dance!=null && stem.y>.01){
+            float drop=(float)((.48-foot.y)/stem.y);
+            float move=drop>0?drop:drop*(float)dance.lower();
+            foot.fma(move,stem);
+            head.fma(move,stem);
+        }
         rod(d,OXIDE,1.357,foot.x,foot.y,foot.z,head.x,head.y,head.z);
         rod(d,GOLD,.341,foot.x,foot.y,foot.z-.69,head.x,head.y,head.z-.69);
         for(int i:new int[]{-11,11,14,23,26}){
@@ -247,10 +272,12 @@ public record ChorusHands(StreetChorus f,double t,double stride,double speed,flo
             double width=(2.664+.813*cheer)*min(1,u*11)*min(1,(1-u)*4);
             double twist=1.48*sin(flow*.779);
             double dx=width*sin(twist),dy=width*cos(twist);
+            if(dance!=null)y=max(.24+abs(dy),y+(.38-y)*dance.brush()*u*u);
             var hi=d.pos(x+dx,y+dy,z);
             var lo=d.pos(x-dx,y-dy,z);
             if(i==1)prev=bottom=d.pos(grip.x,grip.y,grip.z);
             int color=i%9==4?GOLD:brighten(ink,(int)(37+37*sin(flow)));
+            if(dance!=null && u>.78)color=dance.cuff(color);
             d.panel(prev,hi,lo,bottom,color);
             d.panel(hi,prev,bottom,lo,tone(color,189));
             if(detail>0){

@@ -261,5 +261,6 @@ final class Remounts {
             p.put(10*s,1,19,BARREL);
             p.put(10*s,2,19,LANTERN);
         }
+        BowyerGallery.fit(p,flag);
     }
 }

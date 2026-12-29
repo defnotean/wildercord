@@ -96,34 +96,57 @@ public final class ButtercupTest extends BuildingGallery {
         check(now!=null && key.equals(now.key()),"expected "+key+" got "+now);
         System.out.println("ORCHARD "+now);
     }
-    private void remember(StreetSoundRoll roll,String thought){
-        heard(thought);
-        if(!roll.enabled())return;
+    private void replyOnFilm(StreetSoundRoll roll,int choice,String page,String thought){
+        if(!roll.enabled()){
+            pick(choice);
+            picture(page);
+            heard(thought);
+            return;
+        }
         int id=world.getServer().computeOnServer(s->sister.getId());
         String key="pella/"+thought;
         int duration=Speech.get(key).duration(),last=-1;
         int quiet=0,frames=0;
-        boolean audible=false;
-        for(int i=0;i<duration/20+40;i++){
-            var current=client.computeOnClient(mc->StreetVoices.status(id));
-            if(current==null){
-                if(++quiet==3)break;
-            }else{
-                check(current.key().equals(key) && current.ms()>=last,"voice and speaker clock");
-                last=current.ms();
-                audible|=current.playing();
-                frames++;
+        boolean audible=false,snapped=false;
+        int code=InputConstants.KEY_1+choice;
+        client.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
+        // Record from the actual key press. The first phoneme often arrives
+        // before the old pick-and-screenshot helper returned.
+        boolean held=true;
+        try{
+            client.getInput().pressKey(code);
+            for(int i=0;i<duration/20+40;i++){
+                var current=client.computeOnClient(mc->StreetVoices.status(id));
+                if(current!=null && current.key().equals(key)){
+                    check(current.ms()>=last && quiet==0,"voice and speaker clock");
+                    if(last==-1)System.out.println("ORCHARD "+current);
+                    last=current.ms();
+                    audible|=current.playing();
+                    frames++;
+                }else if(frames>0){
+                    check(current==null,"unexpected speaker transition");
+                    if(++quiet==3)break;
+                }else check(i<28,"no reply to "+key+" got "+current);
+                String tag=String.format(java.util.Locale.ROOT,"pen_%04d",frame++);
+                client.runOnClient(mc->{
+                    var turn=StreetVoices.status(id);
+                    roll.render(mc,tag,turn==null?"rest":turn.key()+"/"+turn.ms());
+                });
+                if(!snapped && last>=450){
+                    check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"reply "+choice);
+                    client.takeScreenshot(TestScreenshotOptions.of("vigil_"+page).disableCounterPrefix());
+                    snapped=true;
+                }
+                roll.throttle();
+                client.waitTicks(1);
+                if(held && i==1){
+                    client.getInput().releaseKey(code);
+                    held=false;
+                }
             }
-            String tag=String.format(java.util.Locale.ROOT,"pen_%04d",frame++);
-            client.runOnClient(mc->{
-                var turn=StreetVoices.status(id);
-                roll.render(mc,tag,turn==null?"rest":turn.key()+"/"+turn.ms());
-            });
-            roll.throttle();
-            client.waitTicks(1);
-        }
+        }finally{if(held)client.getInput().releaseKey(code);}
         System.out.println("ORCHARD take "+key+" audible="+audible+" frames="+frames+" through="+last+" duration="+duration);
-        check(audible && frames>8 && last>duration-650 && quiet>0,"natural end of "+key);
+        check(snapped && audible && frames>8 && last>duration-650 && quiet>0,"natural end of "+key);
         check(client.computeOnClient(mc->StreetVoices.status(id)==null),"listener at rest");
     }
 
@@ -152,12 +175,22 @@ public final class ButtercupTest extends BuildingGallery {
         view("ear",5.1,1.88,15.17,7,1.61,17);
         view("pella",12.38,2.14,19.39,11,2,17);
         view("sleeping",4.99,1.596,15.719,7,1.589,17);
-        view("keeper",9.786,2.095,19.003,11,2.017,17);
-        view("profile",9.177,2.066,17.972,11,2.017,17);
-        view("spectacles",10.703,2.708,18.136,11,2.636,17);
-        view("needlework",10.866,1.817,18.421,11,1.846,17);
+        view("keeper",11.57,2.183,19.56,11,2.017,17);
+        view("profile",13.323,2.066,17.945,11,2.017,17);
+        server(()->{
+            sister.setYBodyRot(-36);
+            sister.setYRot(-36);
+            sister.setYHeadRot(-29);
+        });
+        client.waitTicks(11);
+        view("bonnet",11.18,2.094,19.52,11,2.024,17);
+        view("seams",11.342,2.169,18.678,11,2.184,17);
+        server(this::still);
+        client.waitTicks(9);
+        view("spectacles",11.365,2.576,18.183,11,2.575,17);
+        view("needlework",11.235,1.817,18.48,11,1.846,17);
         view("arrival",11.401,2.584,21.768,11,2.132,17);
-        view("hands",11.007,2.235,19.319,11,2.061,17);
+        view("hands",11.231,2.134,19.442,11,2.060,17);
         for(int i=1;i<=12;i++){
             client.waitTicks(10);
             client.takeScreenshot(TestScreenshotOptions.of("keeper_"+i).disableCounterPrefix());
@@ -182,14 +215,19 @@ public final class ButtercupTest extends BuildingGallery {
             check(stage(sister,pig)==COLD && user().getInventory().countItem(Items.CARROT)==2,"short offer");
         });
         pick(0);
+        var grunts=new java.util.concurrent.atomic.AtomicInteger();
+        net.minecraft.client.sounds.SoundEventListener ear=(clip,set,volume)->{
+            if(clip.getIdentifier().toString().equals("minecraft:entity.villager.ambient"))grunts.incrementAndGet();
+        };
+        client.runOnClient(mc->mc.getSoundManager().addListener(ear));
         try(var film=new StreetSoundRoll(client)){
-            pick(1);
-            picture("river");
-            remember(film,"brother");
-            pick(0);
-            picture("brother");
-            remember(film,"door");
-        }
+            // Trigger the vanilla ambient roll on purpose. She must still be
+            // able to speak naturally to this visitor, without a second voice.
+            server(()->{check(!sister.isSilent(),"muted keeper");sister.playAmbientSound();});
+            replyOnFilm(film,1,"river","brother");
+            replyOnFilm(film,0,"brother","door");
+            check(grunts.get()==0,"a villager grunt interrupted the bedside story");
+        }finally{client.runOnClient(mc->mc.getSoundManager().removeListener(ear));}
         pick(0);
         server(()->{
             check(FolkTalk.book(user()).find("pen."+first)==2,"story");

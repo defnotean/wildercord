@@ -5,6 +5,15 @@ import dev.wildercord.world.sites.oathhold.WardSurvey;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+
+import static net.minecraft.world.InteractionHand.MAIN_HAND;
+import static net.minecraft.world.level.block.Blocks.*;
 
 public final class WardWalkTest extends OathholdWalk {
     private void streets(){
@@ -65,6 +74,91 @@ public final class WardWalkTest extends OathholdWalk {
         System.out.println("WARD WALK 16 blocks, "+shops+" shops with "+beds+" loft beds, "+doors+" original entrances, "+n+" people, "+attics+" roof rooms and "+links/13+" crossings");
     }
 
+    private void courtyards(){
+        var path=new CityFootpath(level,169,152,8,343,103).from(200,0,56);
+        int seats=0;
+        var trades=new java.util.HashSet<String>();
+        for(var w:WardSurvey.sills()){
+            int x=w.x(),z=w.z(),f=w.face();
+            check(at(x,2,z).is(w.work()),"wrong work at "+w);
+            path.steps(x,1,z+f);
+            path.steps(x,1,z+2*f);
+            trades.add(w.trade());
+            if(w.bench()!=0)for(int i=0;i<2;i++){
+                int u=w.bench()+i*f;
+                check(at(u,2,z+f).is(SPRUCE_STAIRS),"window seat "+w);
+                path.steps(u,1,z+2*f);
+                seats++;
+            }
+        }
+        check(trades.size()==9 && seats==16,"missing work or seating "+trades+" / "+seats);
+        for(var q:WardSurvey.wells()){
+            int x=q.x(),z=q.z();
+            check(at(x+q.bucket(),4,z).is(WATER_CAULDRON),"empty tray "+q);
+            for(int i=-1;i<=1;i++)for(int j:new int[]{-1,1}){
+                check(at(x+i,2,z+j).is(WATER),"source "+q);
+                path.steps(x+i,1,z+3*j);
+                path.steps(x+3*j,1,z+i);
+            }
+        }
+        System.out.println("WARD WINDOWS walked to 32 household counters, 16 seats, eight wells and "+trades);
+    }
+
+    private void press(int x,int z,int approach,int height,float pitch,ItemStack held){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.setGameMode(GameType.SURVIVAL);
+            if(held.is(Items.BUCKET)){
+                p.getInventory().clearContent();
+                p.getInventory().setSelectedSlot(0);
+                p.setItemInHand(MAIN_HAND,held);
+            }else if(held.isEmpty())p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+            else check(p.getMainHandItem().is(held.getItem()),"keep the water from the well");
+            var v=pos(x,2,z+approach);
+            p.teleportTo(level,v.x,v.y,v.z,java.util.Set.of(),approach>0?180:0,pitch,false);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.waitTicks(17);
+        var target=BlockPos.containing(pos(x,height,z));
+        client.waitFor(mc->mc.player.onGround() && mc.hitResult instanceof BlockHitResult h
+            && h.getBlockPos().equals(target) && (held.isEmpty()?mc.player.getMainHandItem().isEmpty():
+            mc.player.getMainHandItem().is(held.getItem())),60);
+        var keys=client.getInput();
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+    }
+
+    private void drawWater(){
+        var q=WardSurvey.wells().getFirst();
+        int x=q.x()+q.bucket();
+        press(x,q.z(),3,4,-16,new ItemStack(Items.BUCKET));
+        client.waitFor(mc->mc.player.getMainHandItem().is(Items.WATER_BUCKET),65);
+        server(()->check(at(x,4,q.z()).is(CAULDRON),"the well gave up a bucket"));
+        press(x,q.z(),3,4,-16,new ItemStack(Items.WATER_BUCKET));
+        client.waitFor(mc->mc.player.getMainHandItem().is(Items.BUCKET),65);
+        server(()->check(at(x,4,q.z()).is(WATER_CAULDRON),"well refilled"));
+        var sawyer=WardSurvey.sills().stream().filter(s->s.work()==CRAFTING_TABLE).findFirst().orElseThrow();
+        press(sawyer.x(),sawyer.z(),sawyer.face()*2,2,29,ItemStack.EMPTY);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof CraftingMenu,65);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,65);
+        System.out.println("WARD WINDOWS drew and returned a bucket and opened the sawyer's table from the lane");
+    }
+
+    private void visitLanes(){
+        time(3850);
+        place("courtyards",152,8,343,103,WardSurvey::courtyards);
+        server(this::courtyards);
+        for(var q:WardSurvey.wells()){
+            view(q.name(),q.x()-5.67,3.62,q.z()+3.55,q.x(),5.82,q.z());
+        }
+        var shown=new java.util.HashSet<String>();
+        for(var w:WardSurvey.sills())if(shown.add(w.trade()))
+            view(w.trade(),w.x()-.82,3.62,w.z()+w.face()*4.87,w.x(),3.16,w.z());
+        drawWater();
+    }
+
     @Override protected void record(){
         place("wards",-92,0,108,204,WardSurvey::draw);
         server(this::streets);
@@ -116,5 +210,6 @@ public final class WardWalkTest extends OathholdWalk {
         view("night",7,30,102,85,6,97);
         view("sails",70,11,191,81,13,174);
         view("silk",-72,9,196,-65,6,176);
+        visitLanes();
     }
 }

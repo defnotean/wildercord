@@ -4,18 +4,18 @@ Generate Bedrock Edition Resource Pack (.mcpack), combined Add-on (.mcaddon),
 and Java <-> Bedrock Geyser translator mappings directly from Wildercord assets.
 
 Usage:
-    python tools/bedrock_export.py [--no-sounds] [--output-dir artifacts/bedrock]
+    python tools/bedrock_export.py [--no-sounds] [--no-update-bundle] [--output-dir artifacts/bedrock]
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
+import filecmp
 import io
 import json
 import pathlib
 import re
-import shutil
+import tempfile
 import uuid
 import zipfile
 from typing import Any
@@ -371,6 +371,33 @@ class BridgeSlots:
         return self.notes[key]
 
 
+def write_archive(path: pathlib.Path, files: dict[str, bytes]) -> None:
+    """A rebuild with identical assets must not change either pack's bytes."""
+    with zipfile.ZipFile(path, "w") as zf:
+        for rel, payload in sorted(files.items()):
+            item = zipfile.ZipInfo(rel, date_time=(1980, 1, 1, 0, 0, 0))
+            item.create_system = 3
+            item.external_attr = 0o100644 << 16
+            zf.writestr(item, payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
+
+def recording_keys(assets: pathlib.Path, definitions: dict[str, Any]) -> set[str]:
+    """Only lines in the performance bank are required to have a recording."""
+    bank = assets / "performances.json"
+    if not bank.is_file():
+        return set()
+    events = set()
+    for key, line in read_json(bank)["lines"].items():
+        event = f"{MOD_ID}.{line['event']}"
+        clips = definitions.get(event, {}).get("sounds", [])
+        if len(clips) != 1 or not clips[0]["name"].startswith(f"sounds/{MOD_ID}/voice/"):
+            raise ValueError(f"Recording {key} needs one voice sample in {event}")
+        if event in events:
+            raise ValueError(f"Duplicate voice event {event} at {key}")
+        events.add(event)
+    return events
+
+
 def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool = True,
                *, update_bundle: bool = True) -> dict[str, Any]:
     assets = root / "src" / "main" / "resources" / "assets" / MOD_ID
@@ -642,8 +669,8 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
     if flipbooks:
         rp_files["textures/flipbook_textures.json"] = write_json_bytes(flipbooks)
 
-    sound_count = 0
-    if include_sounds and (assets / "sounds.json").exists():
+    sound_count = voice_count = 0
+    if include_sounds:
         raw_sounds = read_json(assets / "sounds.json")
         bedrock_sounds: dict[str, Any] = {}
         copied_ogg: set[pathlib.Path] = set()
@@ -651,23 +678,30 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
             entries = []
             for s in spec.get("sounds", []):
                 sname = s["name"] if isinstance(s, dict) else str(s)
-                if sname.startswith(f"{MOD_ID}:"):
-                    srel = sname.split(":", 1)[1]
-                else:
-                    srel = sname
+                if ":" in sname and not sname.startswith(f"{MOD_ID}:"):
+                    # An external sound event isn't a local sample to redistribute.
+                    continue
+                srel = sname.removeprefix(f"{MOD_ID}:")
+                if not re.fullmatch(r"[a-z0-9_./-]+", srel) or srel.startswith("/") or ".." in srel.split("/"):
+                    raise ValueError(f"Invalid sample path for {evt_name}: {sname}")
                 ogg_path = assets / "sounds" / f"{srel}.ogg"
-                if ogg_path.exists():
-                    dest_rel = f"sounds/{MOD_ID}/{srel}"
-                    if ogg_path not in copied_ogg:
-                        rp_files[f"{dest_rel}.ogg"] = ogg_path.read_bytes()
-                        copied_ogg.add(ogg_path)
-                    entries.append({"name": dest_rel, "volume": 1.0})
+                dest_rel = f"sounds/{MOD_ID}/{srel}"
+                if ogg_path not in copied_ogg:
+                    if not ogg_path.is_file():
+                        raise ValueError(f"Missing sample for {evt_name}: {sname}")
+                    data = ogg_path.read_bytes()
+                    if not data.startswith(b"OggS"):
+                        raise ValueError(f"Invalid Ogg sample for {evt_name}: {sname}")
+                    rp_files[f"{dest_rel}.ogg"] = data
+                    copied_ogg.add(ogg_path)
+                entries.append({"name": dest_rel, "volume": 1.0})
             if entries:
                 bedrock_sounds[f"{MOD_ID}.{evt_name}"] = {
                     "category": "neutral",
                     "sounds": entries,
                 }
                 sound_count += 1
+        voice_count = len(recording_keys(assets, bedrock_sounds))
         rp_files["sounds/sound_definitions.json"] = write_json_bytes({
             "format_version": "1.20.20",
             "sound_definitions": bedrock_sounds,
@@ -695,18 +729,7 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
     }
     bp_files["manifest.json"] = write_json_bytes(bp_manifest)
 
-    # 10. Write RP .mcpack and combined .mcaddon
-    with zipfile.ZipFile(rp_mcpack, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        for rel, data in sorted(rp_files.items()):
-            zf.writestr(rel, data)
-
-    with zipfile.ZipFile(mcaddon, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        for rel, data in sorted(rp_files.items()):
-            zf.writestr(f"wildercord_rp/{rel}", data)
-        for rel, data in sorted(bp_files.items()):
-            zf.writestr(f"wildercord_bp/{rel}", data)
-
-    # 11. Emit Geyser / Fabric bridge mappings.json
+    # 10. Keep the Geyser mappings and both archives on the same source snapshot.
     mappings_doc = {
         "formatVersion": 1,
         "modVersion": version_str,
@@ -718,10 +741,28 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
         "particles": particles_map,
     }
     mappings_bytes = write_json_bytes(mappings_doc)
-    mappings_out.write_bytes(mappings_bytes)
-    if update_bundle:
+    # Validate a complete candidate before replacing anything in the output folder.
+    # Preserve existing modification times on byte-identical rebuilds.
+    with tempfile.TemporaryDirectory(dir=out_dir) as temp:
+        stage = pathlib.Path(temp)
+        write_archive(stage / rp_mcpack.name, rp_files)
+        combined = {f"wildercord_rp/{rel}": data for rel, data in rp_files.items()}
+        combined.update({f"wildercord_bp/{rel}": data for rel, data in bp_files.items()})
+        write_archive(stage / mcaddon.name, combined)
+        (stage / mappings_out.name).write_bytes(mappings_bytes)
+        errors = validate_outputs(stage / rp_mcpack.name, stage / mcaddon.name, stage / mappings_out.name)
+        if errors:
+            raise ValueError("Invalid Bedrock export: " + ", ".join(errors[:8]))
+        for target in (rp_mcpack, mcaddon, mappings_out):
+            candidate = stage / target.name
+            if not target.is_file() or not filecmp.cmp(candidate, target, shallow=False):
+                candidate.replace(target)
+    if update_bundle and (not bundled_mappings.is_file() or bundled_mappings.read_bytes() != mappings_bytes):
         bundled_mappings.parent.mkdir(parents=True, exist_ok=True)
-        bundled_mappings.write_bytes(mappings_bytes)
+        with tempfile.TemporaryDirectory(dir=bundled_mappings.parent) as temp:
+            candidate = pathlib.Path(temp) / bundled_mappings.name
+            candidate.write_bytes(mappings_bytes)
+            candidate.replace(bundled_mappings)
 
     return {
         "rp_mcpack": rp_mcpack,
@@ -734,6 +775,7 @@ def build_pack(root: pathlib.Path, out_dir: pathlib.Path, include_sounds: bool =
         "entities": len(entities_map),
         "particles": len(particles_map),
         "sounds": sound_count,
+        "recordings": voice_count,
         "rp_mb": rp_mcpack.stat().st_size / (1024 * 1024),
         "mcaddon_mb": mcaddon.stat().st_size / (1024 * 1024),
     }
@@ -752,12 +794,30 @@ def validate_outputs(rp_path: pathlib.Path, mcaddon_path: pathlib.Path, mappings
 
     with zipfile.ZipFile(rp_path, "r") as zf:
         names = set(zf.namelist())
+        contents = {i.filename: (i.file_size, i.CRC) for i in zf.infolist()}
+        if len(names) != len(zf.infolist()):
+            errors.append("Duplicate resource pack entry")
+        header = {}
         if "manifest.json" not in names:
             errors.append("Missing manifest.json in RP .mcpack")
         else:
             man = json.loads(zf.read("manifest.json"))
-            uuid.UUID(man["header"]["uuid"])
+            header = man["header"]
+            uuid.UUID(header["uuid"])
             uuid.UUID(man["modules"][0]["uuid"])
+            if header["uuid"] != mappings["rpUuid"] or header["version"] != man["modules"][0]["version"]:
+                errors.append("Resource pack manifest disagrees with mappings or module")
+            if ".".join(map(str, header["version"])) != mappings["modVersion"]:
+                errors.append("Resource pack version disagrees with mappings")
+
+        atlas = "sounds/sound_definitions.json"
+        if atlas in names:
+            sounds = json.loads(zf.read(atlas))["sound_definitions"]
+            for event, spec in sounds.items():
+                for sample in spec["sounds"]:
+                    rel = sample["name"] + ".ogg"
+                    if rel not in names:
+                        errors.append(f"Missing {rel} referenced by {event}")
 
         for jf in ("textures/item_texture.json", "textures/terrain_texture.json", "blocks.json"):
             if jf not in names:
@@ -779,9 +839,21 @@ def validate_outputs(rp_path: pathlib.Path, mcaddon_path: pathlib.Path, mappings
 
     with zipfile.ZipFile(mcaddon_path, "r") as zf:
         names = set(zf.namelist())
+        if len(names) != len(zf.infolist()):
+            errors.append("Duplicate add-on entry")
+        embedded = {i.filename.removeprefix("wildercord_rp/"): (i.file_size, i.CRC)
+                    for i in zf.infolist() if i.filename.startswith("wildercord_rp/")}
+        if embedded != contents:
+            errors.append("Add-on embeds a different resource pack")
         for req in ("wildercord_rp/manifest.json", "wildercord_bp/manifest.json"):
             if req not in names:
                 errors.append(f"Missing {req} in .mcaddon")
+        if header and "wildercord_bp/manifest.json" in names:
+            bp = json.loads(zf.read("wildercord_bp/manifest.json"))
+            needed = {"uuid": header["uuid"], "version": header["version"]}
+            if needed not in bp["dependencies"] or bp["header"]["version"] != header["version"] or (
+                    bp["modules"][0]["version"] != header["version"]):
+                errors.append("Behavior pack dependency or version disagrees with resource pack")
 
     return errors
 
@@ -789,6 +861,8 @@ def validate_outputs(rp_path: pathlib.Path, mcaddon_path: pathlib.Path, mappings
 def main() -> int:
     parser = argparse.ArgumentParser(description="Export Wildercord Bedrock pack and Geyser mappings.")
     parser.add_argument("--no-sounds", action="store_true", help="Omit .ogg sound assets for smaller downloads.")
+    parser.add_argument("--no-update-bundle", action="store_true",
+                        help="Leave src/main/resources unchanged and write only the output directory.")
     parser.add_argument("--output-dir", default="artifacts/bedrock", help="Output directory relative to repo root.")
     args = parser.parse_args()
 
@@ -797,21 +871,22 @@ def main() -> int:
     if not out_dir.is_absolute():
         out_dir = root / out_dir
 
-    summary = build_pack(root, out_dir, include_sounds=not args.no_sounds)
-    errors = validate_outputs(summary["rp_mcpack"], summary["mcaddon"], summary["mappings"])
+    try:
+        summary = build_pack(root, out_dir, include_sounds=not args.no_sounds, update_bundle=not args.no_update_bundle)
+    except (ValueError, OSError) as exc:
+        print(f"Bedrock export failed: {exc}")
+        return 1
     print(
         f"Exported Wildercord Bedrock pack: items={summary['items']}, runes={summary['runes']}, "
-        f"blocks={summary['blocks']}, entities={summary['entities']}, sounds={summary['sounds']}"
+        f"blocks={summary['blocks']}, entities={summary['entities']}, sounds={summary['sounds']}, "
+        f"recordings={summary['recordings']}"
     )
     print(f"  RP (.mcpack):  {summary['rp_mcpack']} ({summary['rp_mb']:.2f} MB)")
     print(f"  Add-on (.mcaddon): {summary['mcaddon']} ({summary['mcaddon_mb']:.2f} MB)")
-    print(f"  Mappings:      {summary['mappings']} & {summary['bundled_mappings']}")
-    if errors:
-        print(f"VALIDATION FAILED ({len(errors)} errors):")
-        for e in errors[:20]:
-            print("  -", e)
-        return 1
-    print("Console & Bedrock pack validation PASSED (0 errors).")
+    print(f"  Mappings:      {summary['mappings']}")
+    if not args.no_update_bundle:
+        print(f"  Bundled mappings:  {summary['bundled_mappings']}")
+    print("Bedrock archive and mappings validation passed.")
     return 0
 
 

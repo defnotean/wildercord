@@ -55,6 +55,33 @@ class MasterResultsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             results.parse(self.log+"\n"+next(samples()))
 
+    def test_previous_candidates_do_not_gain_unsampled_footwork(self):
+        rows, extra, feet = results.parse(self.log, include_turns=True)
+        run = results.Run("unit", "unit", rows, extra, feet)
+        self.assertFalse(feet)
+        self.assertNotIn("Alternating exits", results.report(run, run))
+
+    def test_alternating_exits_need_real_counts_and_a_matching_launch(self):
+        lines = self.log.replace("chains=2", "chains=8").replace(
+            "1200@21,-3@60,", "1200@21,-3@60,1201@97,1202@143,1200@181,1203@233,-3@320,1201@390,")
+        lines = lines.replace("adjusted=0", "adjusted=3")
+        for row in samples():
+            if "PRESSURE " in row:
+                key = row.split(" beats=", 1)[0].replace("PRESSURE ", "FOOTWORK ")
+                lines += "\n"+key+" turns=7 longest=5 attempts=3 correct=1 wrong=1"
+        rows, extra, feet = results.parse(lines, include_turns=True)
+        current = results.Run("unit", "unit", rows, extra, feet)
+        self.assertEqual(len(feet), 112)
+        self.assertIn("| Gale | 7 | 5 | 3 | 1 | 1 | 1 |", results.report(current, current))
+        for value, bad in (("turns=7", "turns=9"), ("longest=5", "longest=3"), ("correct=1", "correct=3"),
+                           ("FOOTWORK 0 ember", "FOOTWORK 0 stone"), ("adjusted=3", "adjusted=1")):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                results.parse(lines.replace(value, bad, 1))
+        with self.assertRaises(ValueError):
+            results.parse(lines.rsplit("\n", 1)[0])
+        with self.assertRaises(ValueError):
+            results.parse(lines+"\n"+lines.rsplit("\n", 1)[1])
+
     def test_contradictions_are_rejected(self):
         for source, forged in (("first20=78", "first20=701"), ("consecutive=0", "consecutive=1"),
                                ("SEVEN 0 ember", "SEVEN 0 iron"), ("hp=20.0", "hp=nan"),

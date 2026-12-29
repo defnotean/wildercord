@@ -20,13 +20,15 @@ public record WatchCallout(WatchWeapon.Pose pose,float angle) {
         long cue=guard.guardCue();
         if(cue==0)return false;
         var action=WatchWeapon.Action.of(cue);
-        float age=guard.level().getGameTime()-WatchWeapon.Action.start(cue)-1+partial;
+        float age=WatchWeapon.Action.age(guard.level().getGameTime(),cue)-1+partial;
         if(age>action.duration+5 || action==WatchWeapon.Action.NONE)return false;
         float yaw=switch(action){
-            case SET,WALK,YIELD->state.bodyRot;
+            case SET,WALK->state.bodyRot;
             default->WatchWeapon.Action.bearing(cue);
         };
-        state.setData(KEY,new WatchCallout(WatchWeapon.pose(action,age,true),yaw));
+        float travel=Math.clamp(state.walkAnimationSpeed*3.17F,0,1);
+        var pose=WatchWeapon.fromCue(cue,age,travel);
+        state.setData(KEY,new WatchCallout(pose,yaw));
         return true;
     }
     public static boolean submit(LivingEntityRenderState state,PoseStack stack,SubmitNodeCollector collector,

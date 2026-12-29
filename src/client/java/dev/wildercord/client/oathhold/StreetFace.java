@@ -2,6 +2,7 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.folk.Speech.Mouth;
 import dev.wildercord.world.sites.oathhold.SillFolk;
+import dev.wildercord.world.sites.oathhold.DockHand;
 import static java.lang.Math.*;
 import static dev.wildercord.client.oathhold.FairPaint.*;
 import static dev.wildercord.client.oathhold.CrownWorkshop.PAIR;
@@ -76,6 +77,21 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
             d.box(0,0,0,wire,wire+.036,3.396,rim);
             d.pop();
         }
+    }
+    static StreetFace quay(DockHand f,int palette,double t){
+        boolean diver=f.job()==DockHand.Job.DIVER;
+        return new StreetFace(palette&3,palette>>>8&3,Mouth.CLOSED,diver?.17:.04,
+            diver?.09:.18,0,diver?.13:.04,.113*sin(t*.047+f.id()),-.082,0,.4);
+    }
+    void atLamp(FairPaint d,boolean diver,double t,int detail){
+        d.push(0,.31,-.193).scale(diver?.736:.763,.683,.75);
+        paint(d,t,detail,diver?14:9,false,false,!diver,false,diver?0x45201b:0x33242e,
+            IRIS[colour],SKIN[skin],FLUSH[skin],false);
+        if(detail==2 && diver){
+            d.box(-2.584,3.019,-4.297,.253,.196,.189,FLUSH[skin]);
+            d.box(-2.962,2.776,-4.088,.189,.174,.16,FLUSH[skin]);
+        }
+        d.pop();
     }
     void pella(FairPaint d,double t,int detail){
         // At rest the pupil centres are 1.49 either side of the bridge.

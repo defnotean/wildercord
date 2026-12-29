@@ -226,11 +226,18 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	}
 
 	@Override
+	protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean full) {
+		crossing.blocked(defender, source);
+		super.blockedByItem(defender, source, damage, full);
+	}
+
+	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
 		coat();
+		Vec3 meeting = crossing.effect(target);
 		boolean hit = super.doHurtTarget(level, target);
 		if (hit) {
-			Vec3 at = target.getBoundingBox().getCenter();
+			Vec3 at = meeting != null ? meeting : target.getBoundingBox().getCenter();
 			Motes.burst(level, at, 4, AuraVfx.hot(auraColor(), 0.3), 0.07, 12, 0.08);
 			Fx.send(level, ParticleTypes.CRIT, at, 4, 0.2, 0.15);
 		}
@@ -338,12 +345,14 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 			Fx.send(level, ParticleTypes.CRIT, position().add(0, 1.1, 0).add(look.scale(0.8)), 3, 0.2, 0.15);
 			return (float) AuraWorldRules.spellThroughGuard(damage);
 		}
-		if (perfectNow()) {
+		boolean parry = perfectNow();
+		Vec3 meeting = RoadCombat.guarded(this, source, parry);
+		if (parry) {
 			perfect(level, source);
 			return -1;
 		}
 		Vec3 look = flatLook();
-		Vec3 at = position().add(0, 1.1, 0).add(look.scale(0.8));
+		Vec3 at = meeting != null ? meeting : position().add(0, 1.1, 0).add(look.scale(0.8));
 		Light.ring(level, at, look, auraColor(), 0.1, 1.1, 0.05, 6);
 		Fx.send(level, ParticleTypes.CRIT, at, 4, 0.2, 0.15);
 		return (float) AuraWorldRules.throughGuard(damage);
@@ -361,13 +370,14 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 			stagger(attacker);
 		}
 		Vec3 look = flatLook();
-		Vec3 at = position().add(0, 1.1, 0).add(look.scale(0.8));
+		Vec3 meeting = RoadCombat.parried(this, source);
+		Vec3 at = meeting != null ? meeting : position().add(0, 1.1, 0).add(look.scale(0.8));
 		Sigils.flash(level, at, 0xFF000000 | 0xFFD54A, 1.8F);
 		Light.ring(level, at, look, 0xFFD54A, 0.2, 2.2, 0.08, 9);
 		Light.ring(level, at, look, auraColor(), 0.1, 1.5, 0.05, 7);
 		Fx.send(level, ParticleTypes.WAX_OFF, at, 12, 0.3, 0.4);
 		Feels.sound(level, at, "aura_perfect_guard", 1.0F, 1.0F);
-		Fx.sound(level, position(), WildercordSounds.SHIELD_PARRY, 0.8F, 1.2F);
+		Fx.sound(level, meeting != null ? meeting : position(), WildercordSounds.SHIELD_PARRY, 0.8F, 1.2F);
 	}
 
 	/** Whoever struck into its perfect guard: thrown back, slowed and weakened a moment, their swing spent. */

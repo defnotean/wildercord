@@ -28,6 +28,33 @@ class WatchReliefTest {
         assertEquals(2,firstGone.join(C).count());
         assertSame(WatchRelief.Pair.EMPTY,both.keep(id->false));
     }
+    @Test void hearingACrashIsNotPositiveIdentification(){
+        assertFalse(WatchRelief.evidence(true,false,true));
+        assertFalse(WatchRelief.evidence(true,false,false));
+        assertFalse(WatchRelief.evidence(false,true,false));
+        assertTrue(WatchRelief.evidence(true,true,false));
+        assertTrue(WatchRelief.evidence(false,true,true));
+        var trail=new WatchRelief.Trail(net.minecraft.world.phys.Vec3.ZERO,119);
+        assertTrue(trail.live(118,31*31));
+        assertFalse(trail.live(118,31*31+.3));
+        assertFalse(trail.live(119,1));
+    }
+    @Test void onlyACurrentMissedHandoverDelaysTheMealAndSleepStillWins(){
+        assertFalse(KnightBeat.absent(8200,0,0));
+        assertFalse(KnightBeat.absent(8200,8070,55));
+        assertTrue(KnightBeat.absent(8400,8070,55));
+        var post=GarrisonRoll.ALL.get(5);
+        long duty=post.mate(post.slot()+1).arrival();
+        assertEquals(BRIEF,post.plan(duty+682,false,false));
+        assertEquals(ROUND,KnightBeat.relief(post,duty+682,BRIEF,duty));
+        assertEquals(BRIEF,KnightBeat.relief(post,duty+682,BRIEF,duty-24000));
+        int meal=1288+post.number()*747%413;
+        assertEquals(MEAL,post.plan(duty+meal,false,false));
+        assertEquals(ROUND,KnightBeat.relief(post,duty+meal,MEAL,duty));
+        assertEquals(MEAL,KnightBeat.relief(post,duty+meal+581,MEAL,duty));
+        assertEquals(REST,KnightBeat.relief(post,duty+1378,REST,duty));
+        assertEquals(TURN_IN,KnightBeat.relief(post,duty+1378,TURN_IN,duty));
+    }
     @Test void openCallIsShortAndCannotSummonAThirdGuard(){
         var call=new WatchRelief.Call(A,B,C,104);
         assertFalse(call.live(103));

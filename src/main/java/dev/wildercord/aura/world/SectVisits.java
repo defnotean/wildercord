@@ -81,7 +81,10 @@ final class SectVisits {
 
     private Page handbook(){
         var menu=new ArrayList<Choice>();
-        if(m.rank().sword())menu.add(ask("practice",PRACTICE));
+        if(m.rank().sword()){
+            boolean known=memory.shared(Part.PRACTICE) && TrainingNotes.last(m,guest)!=null;
+            menu.add(ask("practice",known?REVIEW:PRACTICE));
+        }
         menu.add(ask("walk",WALK));
         menu.add(ask("food",FOOD));
         menu.add(ask("circle",CIRCLE));
@@ -116,7 +119,12 @@ final class SectVisits {
                 }
                 case TRAINED->{
                     var mark=TrainingNotes.Mark.parse(note.subject());
-                    if(mark!=null)return Component.literal(mark.recall());
+                    if(mark!=null){
+                        var report=ReturnLesson.Report.parse(memory.practiceNote());
+                        if(report!=null)return Component.literal(report.recall());
+                        var latest=TrainingNotes.Mark.parse(memory.practiceNote());
+                        return Component.literal((latest==null?mark:latest).recall());
+                    }
                 }
                 default->{}
             }
@@ -247,7 +255,23 @@ final class SectVisits {
         return new Page(rules,List.of(),0);
     }
 
-    private static final int SHOW=40,TEACH=48;
+    private static final int SHOW=40,TEACH=48,REVIEW=56,RETURN=57;
+    private Page review(boolean begin){
+        if(!memory.shared(Part.PRACTICE) || !m.rank().sword())return handbook();
+        var old=TrainingNotes.last(m,guest);
+        if(old==null)return handbook();
+        if(begin){
+            if(!ReturnLesson.armed(guest))return response(Component.literal(
+                "Bring a sword in your main hand and stand on the ground. I'll wait."));
+            if(!m.company().returnLesson(m,guest))return response(t("busy"));
+            return new Page(Component.literal("Stand two blocks away. Tap Sneak to catch my blade or sidestep the cut. "+
+                "On my cue, step in and press Use on my jacket. Never attack. Put the sword away to stop. Close to start."),0);
+        }
+        var report=ReturnLesson.Report.parse(memory.practiceNote());
+        String recall=report==null?old.recall():report.recall();
+        return new Page(Component.literal(recall+" Shall we try the return? Bring a sword. Three passes, no blows."),
+            0,ask("practice",PRACTICE),new Choice(Component.literal("Show me the return."),RETURN),HERE,BACK);
+    }
     private Page turn(int route){
         int style=(route-SHOW)%8;
         int card=EighthTurn.card(guest);
@@ -298,6 +322,7 @@ final class SectVisits {
         if(route>100)return incident(false,route-100);
         return switch(route){
             case COMPANY -> handbook();
+            case REVIEW,RETURN -> review(route==RETURN);
             case STARS,REASON,INVITE -> stars(route);
             case FOOD,FEED -> meal(route==FEED);
             case WALK,PRACTICE -> arrange(route==PRACTICE);

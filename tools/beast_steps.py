@@ -1,5 +1,5 @@
 """Balance articulated forelegs and hind legs against a moving rib cage."""
-from math import pi, sin, cos, sqrt, asin, atan2, degrees
+from math import pi, sin, cos, sqrt, acos, asin, atan2, degrees, radians
 from rig_art import ZERO,add
 from folk_motion import matrix,product
 
@@ -48,11 +48,34 @@ def angles(m):
                                atan2(m[1][0],m[0][0]))))
 
 
-def frame(c,name,t):
+def arc_turn(a,b,f):
+    """Follow the shorter quaternion arc of a fast-rotating prop or limb."""
+    def quaternion(v):
+        p,q,r=(.5*radians(i) for i in v)
+        x,y,z=cos(p),cos(q),cos(r)
+        i,j,k=sin(p),sin(q),sin(r)
+        return x*y*z+i*j*k,i*y*z-x*j*k,x*j*z+i*y*k,x*y*k-i*j*z
+    left,right=quaternion(a),quaternion(b)
+    d=dot(left,right)
+    if d<0:
+        right=scale(right,-1)
+        d=-d
+    if d>.999999:
+        out=add(scale(left,1-f),scale(right,f))
+    else:
+        theta=acos(d)
+        out=add(scale(left,sin(theta*(1-f))),scale(right,sin(theta*f)))
+    w,x,y,z=normal(out)
+    return ((1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)),
+            (2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)),
+            (2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)))
+
+
+def frame(c,name,t,*,spherical=False):
     """Parent frame at a fraction of this clip before the strike warp."""
     if name is None:return matrix(ZERO),ZERO
     joint=c.rig.joints[name]
-    r,p=frame(c,joint.data.get('parent'),t)
+    r,p=frame(c,joint.data.get('parent'),t,spherical=spherical)
     def sample(channel):
         keys=c.tracks.get(name,{}).get(channel)
         if not keys:return ZERO
@@ -60,6 +83,7 @@ def frame(c,name,t):
         for (a,u),(b,v) in zip(rows,rows[1:]):
             if t<=b:
                 f=max(0,(t-a)/(b-a))
+                if spherical and channel=='rotation':return angles(arc_turn(u,v,f))
                 return add(scale(u,1-f),scale(v,f))
         return rows[-1][1]
     at=add(p,apply(r,add(joint.point,sample('position'))))

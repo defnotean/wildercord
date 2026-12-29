@@ -70,7 +70,12 @@ public record ChorusVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var r=actor.chorus();
         return Component.literal(r.street().road+"   ·   "+r.banner());
     }
+    @Override public long context(){
+        var d=GroundEnd.read(actor);
+        return d==null?0:d.stamp();
+    }
     @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        if(done && GroundDance.actor(actor.chorus()))GroundEnd.close(actor,p);
         if(done)actor.beginSong(p);
         actor.listenAtWindow(p,first,done);
     }
@@ -91,7 +96,8 @@ public record ChorusVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         int ink=s.page(p);
         if(n==1)actor.promiseSong(p);
         if(n==3)LanternRegister.follow(p,s.ordinal());
-        return menu(r,n,s.finished(ink),s.in(LanternRegister.letters(p)),s.other(ink));
+        var standard=menu(r,n,s.finished(ink),s.in(LanternRegister.letters(p)),s.other(ink));
+        return GroundDance.actor(r)?GroundTalk.offer(actor,p,n,standard):standard;
     }
     static Page menu(StreetChorus r,int n,boolean ready,boolean stamped,boolean other){
         var s=r.story();

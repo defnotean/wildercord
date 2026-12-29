@@ -161,8 +161,11 @@ def drill(clip,i,school):
 
 
 def follow(p,i):
+    from sect_footing import posture, entrances
     for tag,clip in p.rig.clips.items():
         name=tag.split('.')[-1]
+        if name in ('idle','greet','stalk','doze','vigil'):
+            posture(clip,i,name)
         if name in ('walk','amble','porter','laden','pursue'):
             walk(clip,i,name)
         if name.startswith('form_') and 'shin_right' not in clip.tracks:
@@ -172,3 +175,4 @@ def follow(p,i):
             if step:
                 ground(clip,[(float(t)/clip.seconds,point,{1:(3.86,0,-3.39,-17,0),-1:(-3.31,0,1.5,19,0)})
                              for t,point in step.items()])
+    entrances(p.rig,i)

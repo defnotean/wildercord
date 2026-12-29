@@ -1,6 +1,7 @@
 package dev.wildercord.monster;
 
 import dev.wildercord.cast.Targets;
+import dev.wildercord.folk.KeeperGreeting;
 import dev.wildercord.spell.RuneDef;
 import dev.wildercord.spell.Runes;
 import net.minecraft.core.BlockPos;
@@ -78,6 +79,10 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 	private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER =
 		SynchedEntityData.defineId(CofferMimic.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
 
+	private static final EntityDataAccessor<Long> WELCOME =
+		SynchedEntityData.defineId(CofferMimic.class, EntityDataSerializers.LONG);
+	private @Nullable KeeperGreeting greeting;
+
 	private enum Phase { DISGUISED, WAKE, HUNT, BITE, LASH, CROUCH, LUNGE, FLIPPED, CLAMP }
 
 	private Phase phase = Phase.DISGUISED;
@@ -146,6 +151,7 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_OWNER, Optional.empty());
+		builder.define(WELCOME, 0L);
 	}
 
 	@Override
@@ -184,6 +190,8 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 
 	/** Takes to this player: it drops whatever it was after, and won't wander off or despawn. */
 	public void tame(Player player) {
+		greeting = null;
+		entityData.set(WELCOME, 0L);
 		entityData.set(DATA_OWNER, Optional.of(EntityReference.<LivingEntity>of(player.getUUID())));
 		setTarget(null);
 		setLastHurtByMob(null);
@@ -400,6 +408,20 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 		setState(ALT, phase == Phase.LASH);
 		setState(GUARD, phase == Phase.CLAMP);
 		setState(STUNNED, phase == Phase.FLIPPED);
+		if (tamed()) {
+			if (greeting == null) greeting = new KeeperGreeting();
+			long welcome = greeting.tick(level, this, "heard_the_latch",
+				staying && opened == 0 && phase == Phase.DISGUISED && now >= twitchUntil);
+			if (welcome != entityData.get(WELCOME)) {
+				entityData.set(WELCOME, welcome);
+				if (welcome != 0) play(level, SoundEvents.BOOK_PAGE_TURN, 0.35F, 0.87F);
+			}
+		}
+	}
+
+	public float welcome(float partial) {
+		return tamed() && disguised() && isAlive()
+			? KeeperGreeting.pulse(entityData.get(WELCOME), level().getGameTime(), partial) : 0;
 	}
 
 	/** Shut: holds still and square, heals, and twitches now and then when someone's about. */
@@ -695,17 +717,22 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 
 	/** Eats a book: an untamed one may take to whoever fed it; its owner's book mends it a little. */
 	private void feed(ServerLevel level, Player player, ItemStack book) {
+		int count = book.getCount();
 		book.consume(1, player);
+		int cost = count - book.getCount();
 		play(level, SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.7F);
 		play(level, SoundEvents.GENERIC_EAT.value(), 0.7F, 0.8F);
 		if (tamed()) {
+			float before = getHealth();
 			heal(MimicRules.BOOK_HEAL);
+			if (getHealth() > before) KeeperGreeting.book(this, player, false, cost);
 			level.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 2, 0.3, 0.2, 0.3, 0);
 			return;
 		}
 		if (MimicRules.tames(random.nextFloat())) {
 			tame(player);
 			heal(MimicRules.BOOK_HEAL);
+			KeeperGreeting.book(this, player, true, cost);
 			level.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 7, 0.4, 0.3, 0.4, 0);
 			player.sendOverlayMessage(Component.translatable("message.wildercord.coffer_mimic.tamed").withColor(0xE8B820));
 		} else {
@@ -715,6 +742,7 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 
 	/** Its owner strokes it: its lid lifts and it purrs (as much as a coffer can). */
 	private void pet(ServerLevel level, Player player) {
+		KeeperGreeting.scratch(this, player);
 		twitchUntil = level.getGameTime() + MimicRules.TWITCH_TICKS * 2;
 		level.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 3, 0.3, 0.2, 0.3, 0);
 		play(level, SoundEvents.CAT_PURR_BABY.value(), 1.0F, 0.5F);
@@ -763,6 +791,8 @@ public class CofferMimic extends WildMonster implements OwnableEntity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
+		greeting = null;
+		entityData.set(WELCOME, 0L);
 		entityData.set(DATA_OWNER, Optional.ofNullable(EntityReference.read(input, "Owner")));
 		staying = input.getBooleanOr("Staying", false);
 		belly.clearContent();

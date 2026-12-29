@@ -69,8 +69,15 @@ public final class FencingPass {
     public int turn(){return response.ordinal();}
     public boolean answered(){return live && turn()!=0;}
 
+    // The opening read may earn a low catch, never an automatic
+    // riposte. Both answers share one clock through the loaded guard.
+    private int catchAt=-1,loadAt=-1,freeAt=-1;
+    int catchAt(){return catchAt;}
+    int loadAt(){return loadAt;}
+    int freeAt(){return freeAt;}
+
     /** The recital score is fixed. On the school's actual practice
-     * marks the first live bind can replace its continuation once. */
+     * marks a low catch still has to survive the moving bind. */
     public static int deal(int school,int round,int home,int first,int pa,int pb){
         var method=FencingSchool.of(school);
         int salt=SectFriends.mix((long)home*31+first*167L+round*73L);
@@ -116,7 +123,7 @@ public final class FencingPass {
                 return;
             }
         }
-        if(!answered() || (code&ExchangeRead.EARLY)==0)switch(style){
+        if(!answered() || (code&ExchangeRead.EARLY)==0 && !(style==7 && response==ExchangeRead.Turn.RISE))switch(style){
             case 0 -> forge();
             case 1 -> passing();
             case 2 -> shoulder();
@@ -201,6 +208,8 @@ public final class FencingPass {
             .lead(4,2,-5,-66,30,-23).free(-1,-7.13F,2);
     static final GuardPose CATCH=KNEEL.body(-7,18,16,-6.6F,5,0)
             .lead(1,5,-7,-48,43,-1).free(2,1,-6);
+    private static final GuardPose LEVER=COVER.body(-10,26,8,-3.8F,4,0)
+            .lead(-2,2,-7,-58,43,-25).free(3,-2,-6);
     private static final GuardPose TURN=RISE.body(-24,27,19,-5,4,0)
             .lead(-1,-1,-6,45,8,34).free(-1,-7,4);
 
@@ -394,14 +403,29 @@ public final class FencingPass {
                 lock(6,s(DROP,1,20),s(KNEEL,2,23),-5,14,-2);
                 step(6,s(HIGH,4,24),s(PROP,-3,29));
                 cross(5,s(DROP,1,22),s(CATCH,2,24),5,21,-5);
+                catchAt=last;
                 hold(3);
-                lock(4,s(SWING,1,23),s(BRACE,1,22),8,23,-2);
-                lock(4,s(SWING,0,24),s(COVER,0,21),9,24,1);
-                lock(5,s(OPEN,0,25),s(RISE,1,20),7,30,3);
-                // The pursuit changes hands. There is space to turn
-                // the first attack away, but not to reset the stance.
-                step(5,s(STAGGER,5,31),s(COIL,-2,21));
-                cross(4,s(DEFLECT,6,29),s(LUNGE,-4,20),7,17,4);
+                // Keep the front foot forward under pressure. Pivoting
+                // both knees twice here used to take away the support.
+                lock(4,s(SWING,1,23),s(CATCH,1,23),8,22,-3);
+                lock(4,s(SWING,0,24),s(LEVER,0,21),9,25,1);
+                loadAt=last;
+                hold(2);
+                if(leadWins){
+                    // The pursuer closes the line and rolls over the
+                    // weaker end of the rising blade before thrusting.
+                    lock(5,s(PARRY,1,21),s(DEFLECT,2,25),5,22,-1);
+                    freeAt=last;
+                    step(5,s(COIL,-2,21),s(OPEN,4,29));
+                    cross(4,s(LUNGE,-3,20),s(PARRY,5,28),-6,19,-4);
+                }else{
+                    // The rear boot comes loose on the stagger, after
+                    // the last crossing. Until then it bears weight.
+                    lock(5,s(OPEN.body(17,-34,15,-2,3,0),0,25),s(RISE,1,20),7,30,3);
+                    freeAt=last;
+                    step(5,s(STAGGER,5,31),s(COIL,-2,21));
+                    cross(4,s(DEFLECT,6,29),s(LUNGE,-4,20),7,17,4);
+                }
                 hold(2);
             }
             case LET_PASS->{

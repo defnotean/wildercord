@@ -1,15 +1,20 @@
 package dev.wildercord.cast.feel;
 
 import com.google.gson.JsonParser;
+import dev.wildercord.spell.RuneFamily;
 import dev.wildercord.spell.Runes;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-import static dev.wildercord.cast.feel.MaterialSound.Lane.*;
+import static dev.wildercord.cast.feel.MaterialSound.Lane.BODY;
+import static dev.wildercord.cast.feel.MaterialSound.Lane.DETAIL;
+import static dev.wildercord.cast.feel.MaterialSound.Lane.IMPACT;
+import static dev.wildercord.cast.feel.MaterialSound.Lane.FLIGHT;
 import static dev.wildercord.cast.feel.RuneSound.Stage.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,6 +36,33 @@ class RuneSoundTest {
                 .collect(java.util.stream.Collectors.toSet()), used);
         }
         assertNull(RuneSound.of("other:fire"));
+    }
+
+    @Test void distinctMaterialsSurviveChangingThePitch() {
+        var effects = new HashMap<List<String>,String>();
+        var accents = new HashMap<String,HashMap<Float,String>>();
+        for (var rune : Runes.all()) {
+            if (!rune.id().startsWith("wildercord:")) continue;
+            var voice = RuneSound.of(rune.id());
+            if (voice.family() == RuneFamily.EFFECT) {
+                var key = List.of(voice.at(READY), voice.at(RELEASE), voice.at(CONTACT));
+                String other = effects.put(key, rune.id());
+                assertNull(other, rune.id() + " repeats " + other + " " + key);
+                assertNotEquals(voice.at(READY), voice.at(RELEASE), rune.id());
+                assertNotEquals(voice.at(READY), voice.at(BROKEN), rune.id());
+                assertNotEquals(voice.at(RELEASE), voice.at(PASS), rune.id());
+                assertNotEquals(voice.at(RELEASE), voice.at(CONTACT), rune.id());
+                assertNotEquals(voice.at(PASS), voice.at(CONTACT), rune.id());
+                assertNotEquals(voice.at(CONTACT), voice.at(FADE), rune.id());
+            } else {
+                // Separate nearby accents by at least the normal +/-3% performance variation.
+                var nearby = accents.computeIfAbsent(voice.family() + "/" + voice.at(RELEASE), k -> new HashMap<>());
+                nearby.forEach((pitch, other) -> assertTrue(
+                    Math.max(pitch, voice.pitch()) * .97F > Math.min(pitch, voice.pitch()) * 1.03F,
+                    rune.id() + " overlaps " + other));
+                nearby.put(voice.pitch(), rune.id());
+            }
+        }
     }
 
     @Test void chargeIsNotARequestToPlayThePayloadBehindALink() {
@@ -63,6 +95,26 @@ class RuneSoundTest {
         assertTrue(room.admit(2, p.add(0,6,0), "ash", FLIGHT));
         assertTrue(room.admit(30, p, "ash", FLIGHT));
         assertTrue(room.admit(1, p, "ash", FLIGHT));
+    }
+
+    @Test void threatAndInterruptedChargeCannotSpendReleaseOrImpactSlots() {
+        var room = new MaterialSound.Room();
+        var at = net.minecraft.world.phys.Vec3.ZERO;
+        for (int i=0; i<6; i++) {
+            var id = "warning-" + i;
+            boolean admitted = room.admit(4, at, id, BODY) || room.admit(4, at, id, DETAIL);
+            assertEquals(i<4, admitted);
+        }
+        assertTrue(room.admit(4, at, "flare", MaterialSound.Lane.RELEASE));
+        assertTrue(room.admit(4, at, "spit", IMPACT));
+        assertFalse(room.admit(4, at, "shard", IMPACT));
+        // A clock correction within this same five-tick interval resets every lane.
+        assertTrue(room.admit(1, at, "warning-0", BODY));
+        assertTrue(room.admit(1, at, "flare", MaterialSound.Lane.RELEASE));
+        assertTrue(room.admit(1, at, "spit", IMPACT));
+        var budget = new MaterialSound.Budget();
+        assertTrue(budget.take(4, "shard", IMPACT));
+        assertTrue(budget.take(1, "shard", IMPACT));
     }
 
     @Test void thirtyCreaturesDoNotDrownOutTheActualImpact() {

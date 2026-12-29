@@ -4,6 +4,8 @@ import dev.wildercord.world.sites.oathhold.SlippingSteel;
 import dev.wildercord.aura.world.RoadForm.Cut;
 import dev.wildercord.aura.world.RoadForm.Figure;
 import dev.wildercord.aura.world.RoadForm.Kind;
+import dev.wildercord.monster.MageHunter;
+import net.minecraft.world.damagesource.DamageSource;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -11,8 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -58,17 +59,104 @@ public final class RoadCombat {
     private final PathfinderMob mob;
     private final Channel key;
     private RoadForm plan;
+    private RoadRecovery recovery;
+    private RoadGuard reception;
     private int lastCode=-1;
     private Figure lastFigure;
     private LivingEntity opponent;
+    private final Contact effect=new Contact();
     private boolean spent,shield;
     private long replyUntil,ready;
     private int number;
 
     public RoadCombat(PathfinderMob owner,Channel key){this.mob=owner;this.key=key;}
 
+    /** Only the actual damage call gets the measured location. Never
+     * look up the last probe on a target; multiple arms may test it. */
+    static final class Contact {
+        private int id;
+        private BladeSweep.Touch point;
+        private boolean emitted;
+        private Answer answer=Answer.NONE;
+
+        void begin(int target,BladeSweep.Touch hit){
+            clear();
+            id=target;
+            point=hit;
+        }
+        Vec3 take(int target){
+            if(point==null || target!=id || emitted)return null;
+            emitted=true;
+            return point.point();
+        }
+        Vec3 admit(int target,Answer defence){
+            if(point==null || target!=id || answer!=Answer.NONE || defence==Answer.NONE)return null;
+            answer=defence;
+            return point.point();
+        }
+        Answer answer(){return answer;}
+        void clear(){
+            emitted=false;
+            answer=Answer.NONE;
+            point=null;
+        }
+    }
+
+    enum Answer { NONE, SHIELD, GUARD, PARRY }
+
+    /** Called by vanilla only after positive item absorption. A raised
+     * shield on the far side of a traveller never reaches this callback. */
+    public void blocked(LivingEntity target,DamageSource source){
+        if(target==opponent && source.getDirectEntity()==mob && source.getEntity()==mob)
+            effect.admit(target.getId(),Answer.SHIELD);
+    }
+
+    private static RoadCombat directAttack(LivingEntity target,DamageSource source){
+        var direct=source.getDirectEntity();
+        if(direct==null || direct!=source.getEntity())return null;
+        var attack=direct instanceof AuraFighter a?a.crossing():direct instanceof MageHunter h?h.crossing():null;
+        return attack!=null && attack.opponent==target?attack:null;
+    }
+
+    static Vec3 parried(LivingEntity target,DamageSource source){
+        var attack=directAttack(target,source);
+        return attack!=null && attack.effect.answer()==Answer.PARRY?attack.effect.point.point():null;
+    }
+
+    /** The guard itself decides admission, including timing, facing,
+     * guard breaks and costs. A rejected blow or a projectile cannot
+     * borrow a melee contact. */
+    public static Vec3 guarded(LivingEntity target,DamageSource source,boolean perfect){
+        var attack=directAttack(target,source);
+        if(attack==null)return null;
+        var point=attack.effect.admit(target.getId(),perfect?Answer.PARRY:Answer.GUARD);
+        if(point!=null && target instanceof AuraFighter defender && !(target instanceof SwordMaster))
+            defender.crossing().receive(attack.effect.point,perfect);
+        return point;
+    }
+
+    private void receive(BladeSweep.Touch hit,boolean parry){
+        var then=WeaponPath.observe(mob).getBottomCenter();
+        var at=then.lerp(mob.position(),hit.t());
+        var local=hit.point().subtract(at).yRot((mob.yBodyRot-180)*FighterRig.RAD).scale(16/mob.getScale());
+        var stamp=RoadGuard.pack(mob.level().getGameTime(),hit.t(),local,parry);
+        mob.getEntityData().set(key.deflect,stamp);
+    }
+
+    Vec3 effect(net.minecraft.world.entity.Entity target){
+        return target==opponent?effect.take(target.getId()):null;
+    }
+
     public long start(){return mob.getEntityData().get(key.clock)-1;}
-    public long recoil(){return mob.getEntityData().get(key.deflect)-1;}
+    public long guardContact(){return mob.getEntityData().get(key.deflect);}
+    public long recoil(){return RoadGuard.time(guardContact());}
+    public RoadGuard reception(){
+        long mark=guardContact();
+        if(mark>=0)return null;
+        var who=figure();
+        if(reception==null || reception.signal!=mark || !reception.who.equals(who))reception=new RoadGuard(who,mark);
+        return reception;
+    }
     public boolean busy(){return start()>=0;}
     public float yaw(){return mob.getEntityData().get(key.yaw);}
     public int count(){return number;}
@@ -81,7 +169,7 @@ public final class RoadCombat {
 
     public RoadForm current(){
         if(!busy())return null;
-        int code=mob.getEntityData().get(key.action);
+        int code=mob.getEntityData().get(key.action)&0xffff;
         var actor=figure();
         if(code!=lastCode || !actor.equals(lastFigure)){
             lastCode=code;
@@ -89,6 +177,18 @@ public final class RoadCombat {
             plan=new RoadForm(actor,CUTS[(code&15)%CUTS.length],code>>5&7,(code&16)!=0,code>>8&255);
         }
         return plan;
+    }
+
+    /** Action bits 0..15 identify the committed form. Bits 16..30
+     * record the first contact. A fresh action clears the old signal. */
+    public int reaction(){return busy()?mob.getEntityData().get(key.action)>>>16:0;}
+    public RoadRecovery recovery(){
+        int signal=reaction();
+        if(signal==0)return null;
+        var form=current();
+        if(recovery==null || recovery.form!=form || recovery.signal!=signal)
+            recovery=new RoadRecovery(form,signal);
+        return recovery;
     }
 
     private void start(LivingEntity target,Cut move,int wave){
@@ -130,13 +230,15 @@ public final class RoadCombat {
         shield=false;
         start(target,cut,0);
         ready=now+Math.max(current().length,mob instanceof Duelist pupil?AuraWorldRules.duelistAttackTicks(pupil.stage()):21);
-        mob.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(),.56F,who.kind()==Kind.CROWN?.81F:1.22F);
+        if(mob.level() instanceof ServerLevel world)
+            FenceSound.at(world,mob.position().add(0,1,0),FenceSound.Cut.GRIP,true,
+                .39F,who.kind()==Kind.CROWN?.81F:1.18F);
         return true;
     }
 
     /** A parry leaves the upper hand for the next exchange. */
     void turn(long now){
-        mob.getEntityData().set(key.deflect,now+1);
+        if(recoil()!=now || guardContact()>=0)mob.getEntityData().set(key.deflect,now+1);
         replyUntil=now+48;
     }
 
@@ -162,6 +264,7 @@ public final class RoadCombat {
         cancel();
         ready=replyUntil=0;
         shield=spent=false;
+        mob.getEntityData().set(key.deflect,0L);
         number=0;
     }
 
@@ -197,25 +300,57 @@ public final class RoadCombat {
         if(wave)return true;
         if(t==form.launch)WeaponPath.observe(opponent);
         Vec3 from=mob.position();
-        step(world,form,t);
-        if(t==form.launch || t==form.finish+1){
+        if(!spent)step(world,form,t);
+        if(t==form.launch || !spent && t==form.finish+1){
             var under=mob.getBlockStateOn();
             if(!under.isAir() && mob.onGround())world.sendParticles(
                 new BlockParticleOption(ParticleTypes.BLOCK,under),mob.getX(),mob.getY()+.08,mob.getZ(),5,.12,.04,.12,.036);
-            if(t==form.launch)world.playSound(null,mob.getX(),mob.getY()+1,mob.getZ(),SoundEvents.PLAYER_ATTACK_SWEEP,
-                SoundSource.HOSTILE,.68F,form.actor.kind()==Kind.CROWN?.66F:form.actor.kind()==Kind.HUNTER?.79F:1.27F);
+            if(t==form.launch)FenceSound.at(world,mob.position().add(0,1,0),FenceSound.lesson(form.cut),true,
+                .51F,form.actor.kind()==Kind.CROWN?.79F:form.actor.kind()==Kind.HUNTER?.96F:1.16F);
         }
         if(!spent && form.dangerous(t) && mob.hasLineOfSight(opponent) && mob.distanceToSqr(opponent)<26){
             Vec3 d=mob.position().subtract(from);
-            if(SlippingSteel.contact(mob,form.stride(t,yaw(),d),from,opponent,form.finish-t)){
+            var edge=form.stride(t,yaw(),d);
+            var touch=WeaponPath.meet(mob,edge,from,opponent);
+            SlippingSteel.observe(mob,edge,from,opponent,form.finish-t,touch!=null);
+            if(touch!=null){
                 spent=true;
                 var caught=opponent;
-                boolean braced=caught.isBlocking() || caught instanceof AuraFighter f && f.guarding();
-                boolean hit=mob.doHurtTarget(world,caught);
+                boolean plate=caught instanceof IronGolem || caught.getArmorValue()>=8;
+                float health=caught.getHealth()+caught.getAbsorptionAmount();
+                boolean hit;
+                Answer answer;
+                effect.begin(caught.getId(),touch);
+                try{
+                    hit=mob.doHurtTarget(world,caught);
+                    answer=effect.answer();
+                }finally{effect.clear();}
+                boolean braced=answer!=Answer.NONE;
+                boolean hurt=hit && caught.getHealth()+caught.getAbsorptionAmount()<health;
                 if(braced){
                     shield=true;
                     mob.getEntityData().set(key.deflect,world.getGameTime()+1);
-                }else if(hit)world.sendParticles(ParticleTypes.CRIT,caught.getX(),caught.getY()+.98,caught.getZ(),4,.12,.14,.12,.13);
+                }
+                var result=braced?RoadRecovery.Stop.BLOCK:!hurt?RoadRecovery.Stop.CHECK:
+                    plate?RoadRecovery.Stop.PLATE:RoadRecovery.Stop.CUT;
+                if(busy()){
+                    int mark=RoadRecovery.encode(t,touch.t(),result);
+                    var data=mob.getEntityData();
+                    data.set(key.action,(data.get(key.action)&0xffff)|(mark<<16));
+                }
+                if(hurt || braced){
+                    var point=touch.point();
+                    boolean hard=result==RoadRecovery.Stop.PLATE || result==RoadRecovery.Stop.BLOCK;
+                    var cue=switch(answer){
+                        case SHIELD->FenceSound.Cut.SHIELD;
+                        case PARRY->FenceSound.Cut.STOP;
+                        case GUARD->FenceSound.Cut.GLANCE;
+                        case NONE->hard?FenceSound.Cut.PLATES:FenceSound.Cut.CHECK;
+                    };
+                    FenceSound.at(world,point,cue,true,braced?.32F:hard?.6F:.36F,
+                        form.actor.kind()==Kind.CROWN?.88F:1.06F);
+                    if(hard)world.sendParticles(ParticleTypes.ELECTRIC_SPARK,point.x,point.y,point.z,4,.025,.035,.025,.06);
+                }
             }
         }
         return true;

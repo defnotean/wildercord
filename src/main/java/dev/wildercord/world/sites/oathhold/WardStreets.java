@@ -104,6 +104,8 @@ final class WardStreets {
             if(address.house().lookout())RoofGarden.fit(c,address);
         }
         for(var a:homes)LaneWindows.place(c,Lane.address(b,a));
+        if(b.layout()==WardPlan.Layout.STREET)for(int i=0;i<homes.length;i++)
+            ServiceWindow.at(b,homes[i],i).place(c);
         var crossing=GalleryLink.forBlock(b,homes);
         if(crossing!=null)crossing.place(c);
         for(var a:homes)if(a.house().attic())LostMail.place(c,a);

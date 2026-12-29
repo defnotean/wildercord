@@ -28,9 +28,9 @@ public final class MossveilDormouseModel extends EntityModel<MossveilDormouseSta
   body.addOrReplaceChild("moss_tuft",CubeListBuilder.create().texOffs(0,38).addBox(-2,-1,-1,4,1,3),PartPose.offset(0,-5,2));
   return LayerDefinition.create(mesh,96,64);
  }
- @Override public void setupAnim(MossveilDormouseState s){super.setupAnim(s);float t=s.ageInTicks,c=s.curl;body.y=21+c*.45F;body.zRot=c*.15F;body.xRot=-c*.1F+Mth.sin(t*.085F)*.015F;head.xRot=c*.65F+s.sniff*Mth.sin(t*.9F)*.09F;head.yRot=Mth.sin(t*.045F)*.1F*(1-c);nose.z=-4+Mth.sin(t*1.2F)*s.sniff*.18F;
+ @Override public void setupAnim(MossveilDormouseState s){super.setupAnim(s);float t=s.ageInTicks,c=s.curl;body.y=21+c*.45F;body.zRot=c*.15F;body.xRot=-c*.1F+Mth.sin(t*.085F)*.015F;head.xRot=c*.65F-s.welcome*.46F+s.sniff*Mth.sin(t*.9F)*.09F;head.yRot=Mth.sin(t*.045F)*.1F*(1-c);nose.z=-4-s.welcome*.32F+Mth.sin(t*1.2F)*s.sniff*.18F;
   for(int i=0;i<4;i++){feet[i].xRot=Mth.cos(s.walkAnimationPos*1.4F+(i==0||i==3?0:Mth.PI))*s.walkAnimationSpeed*.5F*(1-c);feet[i].zRot=(i%2==0?1:-1)*c*.6F;}
-  tail[0].yRot=c*1.2F+Mth.sin(t*.08F)*.06F;tail[1].yRot=c*1.35F;tail[2].yRot=c*1.2F;
-  for(int i=0;i<2;i++){int side=i==0?-1:1;whiskers[i].yRot=side*s.sniff*Mth.sin(t*.7F)*.12F;ears[i].zRot=side*(.25F+c*.2F+Mth.sin(t*.15F+i)*s.sniff*.08F);}
+  tail[0].yRot=c*1.2F+Mth.sin(t*.08F)*.06F;tail[1].yRot=c*1.35F;tail[2].yRot=c*1.2F-s.welcome*.24F;
+  for(int i=0;i<2;i++){int side=i==0?-1:1;whiskers[i].yRot=side*(s.welcome*.19F+s.sniff*Mth.sin(t*.7F)*.12F);ears[i].zRot=side*(.25F+c*.2F-s.welcome*.34F+Mth.sin(t*.15F+i)*s.sniff*.08F);}
  }
 }

@@ -131,6 +131,9 @@ public final class CompanyStreetTest extends DoorstepPlayTest {
         picture("beside");
         server(()->{
             check(visit().stage()==ASK && tenant.position().distanceToSqr(initial)>1.56,"no approach "+report());
+            check(tenant.distanceToSqr(user())<=6.25 && tenant.distanceToSqr(user())>1 &&
+                tenant.hasLineOfSight(user()),"out of speaking distance "+report());
+            System.out.println("STROLL reached guest "+report());
             check(Life.history(tenant).last(sponsor,LifeHistory.Event.INVITED)!=null,"wrong addressee "+report());
             check(!Knock.free(user(),baker),"second appointment "+report());
         });

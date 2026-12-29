@@ -16,10 +16,12 @@ import org.joml.Vector3f;
 final class PierWork {
     private PierWork(){}
     static boolean show(FairPaint d,DockHand f,Vector3f h,Vector3f l,Vector3f m,
-                        double t,int s,int detail,double work,double lift){
+                        double t,int s,int detail,double work,double lift,LampHands frame){
         int c=f.vessel().paint,r=f.vessel().edge,ink=tone(c,136);
         boolean wet=f.job()==DockHand.Job.DIVER || f.job()==DockHand.Job.SHRIMP;
-        d.push(0,14.06+lift,0);
+        boolean inScene=WickHands.active(frame) && frame.expression()!=null;
+        if(inScene)d.push(0,14.18+lift,0).rotate(frame.spine()).push(0,-.12,0);
+        else d.push(0,14.06+lift,0);
         d.box(0,-.161,0,8.741,1.552,5.041,ink);
         d.box(0,.264,0,8.869,.558,5.074,r);
         d.box(s*1.519,-.181,-2.585,1.276,1.373,.508,GOLD);
@@ -37,7 +39,13 @@ final class PierWork {
             d.box(-3.552*s,-.758,-3.191,2.613,1.181,.548,COPPER);
             d.box(-3.552*s,-.992,-3.571,.751,.524,.34,GOLD);
         }
+        if(f.job()==DockHand.Job.DIVER && SecondWick.actor(f))WickHands.lining(d,frame.settlement(),detail);
         d.pop();
+        if(inScene){
+            d.pop();
+            WickHands.draw(d,frame,f,l,h,detail);
+            return true;
+        }
         switch(f.job()){
             case HAUL->{
                 d.push(m.x,m.y,m.z).lean(atan2(s*(h.y-l.y),s*(h.x-l.x)));

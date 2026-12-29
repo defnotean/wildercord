@@ -102,6 +102,7 @@ public final class EventDuel extends Goal {
     }
 
     private void rest(int ticks){
+        if(move!=0 && !released && role.move(move).rune()) Runebound.breakIntent(self,Runebound.spellOf(self));
         ready=Math.max(ready,now()+ticks);
         field=null;
         struck.clear();
@@ -196,7 +197,9 @@ public final class EventDuel extends Goal {
         struck.clear();
         deck.played(id);
         publish();
-        sound(level,true);
+        // A Cord owns both its preparation and release. A role cue
+        // here used to double the Herald’s amethyst on the same tick.
+        if(!action.rune()) sound(level,true);
         if(action.field()!=null){
             field=new EncounterExchange(action.field(),level,self,foe,self.position(),12,role.color);
         }else if(action.rune()){
@@ -230,10 +233,10 @@ public final class EventDuel extends Goal {
                 var spell=Runebound.spellOf(self);
                 if(!spell.isEmpty()){
                     released=true;
-                    sound(level,false);
                     Runebound.cast(level,self,spell,Runebound.power(level)*(self.entityTags().contains("wildercord.adept")?1.15:1));
                 }
             }
+            if(t==action.warning() && !released) Runebound.breakIntent(self,Runebound.spellOf(self));
         }else if(field!=null){
             var hit=field.advance(level,self,opponent,t);
             if(hit!=null){

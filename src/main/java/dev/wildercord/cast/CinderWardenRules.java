@@ -104,6 +104,39 @@ public final class CinderWardenRules {
 	 */
 	public static final int BELLOWS_TELL = 16, BREATH_LOCK = 4, BREATH_TICKS = 24, BELLOWS_RECOVER = 10, BREATH_EVERY = 8, FANNED_TICKS = 80;
 	public static final double BREATH_REACH = 9, BREATH_HALF = 28, BREATH_TURN = 3, BREATH_TURN_LAST = 5, BREATH_DAMAGE = 4;
+
+	// Distances from the Warden's feet to the centre of its open grille, in blocks.
+	// Sampled from kiln_beast's bellows clip at the inhale, release and recoil.
+	record Outlet(double height, double forward) {
+		Outlet toward(Outlet other, double fraction) {
+			return new Outlet(height + (other.height - height) * fraction, forward + (other.forward - forward) * fraction);
+		}
+	}
+
+	private static final Outlet REST = new Outlet(1.521, 1.17338);
+	private static final Outlet LIFT = new Outlet(1.76486, 1.09);
+	private static final Outlet INHALE = new Outlet(2.01294, .97553);
+	private static final Outlet OPEN = new Outlet(1.811, 1.10907);
+	private static final Outlet JET = new Outlet(1.60660, 1.20576);
+	private static final Outlet DROP = new Outlet(1.33671, 1.11886);
+	private static final Outlet LOW = new Outlet(1.10228, .97909);
+	private static final Outlet RISE = new Outlet(1.29579, 1.10908);
+
+	/** The animation advances to second one at contact, then runs in real time. */
+	static Outlet bellowsOutlet(double age) {
+		double t = age < BELLOWS_TELL ? age / BELLOWS_TELL : 1 + (age - BELLOWS_TELL) / 20;
+		if (t <= 0 || t >= 2.67) return REST;
+		if (t < .295) return REST.toward(LIFT, t / .295);
+		if (t < .59) return LIFT.toward(INHALE, (t - .295) / .295);
+		if (t < .82) return INHALE;
+		if (t < .91) return INHALE.toward(OPEN, (t - .82) / .09);
+		if (t < 1) return OPEN.toward(JET, (t - .91) / .09);
+		if (t <= 2.24) return JET;
+		if (t < 2.365) return JET.toward(DROP, (t - 2.24) / .125);
+		if (t < 2.49) return DROP.toward(LOW, (t - 2.365) / .125);
+		if (t < 2.58) return LOW.toward(RISE, (t - 2.49) / .09);
+		return RISE.toward(REST, (t - 2.58) / .09);
+	}
 	/**
 	 * The flare: its tell, how long it gathers after, how long at least between flares; how far the burst reaches, what it does, how hard
 	 * it throws; then how long it stands spent and how long it stays brittle.

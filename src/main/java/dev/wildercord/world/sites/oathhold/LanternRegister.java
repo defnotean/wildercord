@@ -70,6 +70,7 @@ public final class LanternRegister {
 
     static void init(){
         Data.init();
+        GroundEnd.init();
         PayloadTypeRegistry.clientboundPlay().register(Page.TYPE,Page.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(MarinerChart.TYPE,MarinerChart.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(server->{

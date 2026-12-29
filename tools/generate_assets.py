@@ -1220,6 +1220,10 @@ def write_lang(runes):
     lang.update(road_messages.LANG)
     import road_company
     lang.update(road_company.LANG)
+    import second_wick
+    lang.update(second_wick.LANG)
+    import ground_end
+    lang.update(ground_end.LANG)
     import returned_letters
     lang.update(returned_letters.LANG)
     import rusks_bell
@@ -1334,6 +1338,8 @@ def write_lang(runes):
     lang.update(rune_sounds.captions())
     import house_sounds
     lang.update(house_sounds.captions())
+    import tidal_sounds
+    lang.update(tidal_sounds.captions())
     write_json(ASSETS / "lang/en_us.json", lang)
 
 

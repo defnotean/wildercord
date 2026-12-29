@@ -113,6 +113,7 @@ public class CofferMimicModel extends EntityModel<MonsterRenderState> {
 		float lift = awake * (1 - 0.5F * windup);
 		body.y = Mth.lerp(flipped, 24.0F - 4.0F * lift, 9.0F);
 		body.zRot = Mth.PI * flipped + Mth.sin(walk * 1.3F) * 0.08F * stride * awake;
+		body.zRot += state.welcome * shut * 0.028F;
 		body.yScale = 1 - 0.08F * windup * awake;
 		body.xRot = -0.12F * windup * awake;
 
@@ -122,7 +123,8 @@ public class CofferMimicModel extends EntityModel<MonsterRenderState> {
 			+ state.acting * 1.1F
 			+ state.alt * 0.7F
 			+ windup * awake * 0.3F * Math.abs(Mth.sin(t * 1.4F))
-			+ windup * shut * 0.14F;
+			+ windup * shut * 0.14F
+			+ state.welcome * shut * 0.32F;
 		open *= 1 - 0.95F * state.guard;
 		open = Math.max(open, 0.7F * flipped);
 		lid.xRot = -Math.min(open, 1.9F);

@@ -277,8 +277,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     }
                     float turn=switch(name) {
                         case "storm_conductor","tide_scribe" -> 0;
-                        case "archivist","thalassor","star_eater" -> 9;
-                        case "cinder_warden","nyxara","vaelkhor","gravekeeper" -> 13;
+                        case "archivist","star_eater" -> 9;
+                        case "thalassor" -> 26;
+                        case "cinder_warden","gravekeeper" -> 13;
+                        case "vaelkhor" -> 0;
+                        case "nyxara" -> 0;
                         case "ashen_stag" -> 37;
                         case "hollow_bell","hollow_matron","glass_cartographer","reed_crowned_ferryman" -> 5;
                         case "frost_wyrmling" -> 19;
@@ -288,7 +291,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "rootcoil_serpent" -> 17;
                         case "sandmaw_wyrm" -> 32;
                         case "timbermaul_bear" -> 14;
-                        case "giant_matriarch" -> 44;
+                        case "giant_matriarch" -> 60;
                         case "tribulation_shadow","tribulation_herald" -> 7;
                         case "bandit_captain" -> 11;
                         case "riftcaller" -> -7;
@@ -301,7 +304,8 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "oathbound_bastion","oathbound_banner_marshal" -> 9;
                         case "oathbound_halberdier" -> 5;
                         case "oathbound_blade_champion" -> 9;
-                        case "giant_elder","giant_colossus" -> 9;
+                        case "giant_elder" -> 16;
+                        case "giant_colossus" -> 0;
                         default -> 21;
                     };
                     mob.snapTo(0,181,0,turn,0);
@@ -328,7 +332,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "rootcoil_serpent" -> 7.88;
                     case "tribulation_shadow","riftcaller" -> 4.64;
                     case "tribulation_herald","bandit_captain" -> 4.86;
-                    case "giant_elder" -> 8.46;
+                    case "giant_elder" -> 9.35;
                     case "giant_colossus" -> 9.47;
                     case "giant_matriarch" -> 5.94;
                     case "glass_cartographer" -> 4.25;
@@ -346,7 +350,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "nyxara","vaelkhor" -> 5.16;
                     case "timbermaul_bear" -> 5.38;
                     case "shrine_cat" -> portrait.equals("cat_freya")?2.19:portrait.equals("cat_kuro")?2.81:2.55;
-                    case "cinder_warden" -> 3.7;
+                    case "cinder_warden" -> 4.07;
                     case "tide_scribe","star_eater","storm_conductor" -> 4.55;
                     case "root_guardian" -> 4.55;
                     case "archivist","gravekeeper" -> 4.4;
@@ -365,9 +369,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "kiln_widow" -> 1.57;
                     case "timbermaul_bear" -> 1.41;
                     case "shrine_cat" -> portrait.equals("cat_kuro")?.86:portrait.equals("cat_odie")?.87:.966;
-                    case "giant_elder" -> 3.22;
+                    case "giant_elder" -> 3.70;
                     case "giant_colossus" -> 2.96;
                     case "giant_matriarch" -> 1.54;
+                    case "nyxara" -> height*.54+.45;
+                    case "vaelkhor" -> height*.54+.30;
                     case "thalassor" -> 1.4;
                     case "hollow_matron","reed_crowned_ferryman" -> 1.69;
                     case "ashen_stag" -> 2.72;
@@ -395,6 +401,12 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 double pitch = Math.toDegrees(Math.atan2(eye-focus,distance));
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
+                if(name.equals("vaelkhor")){
+                    c.waitFor(mc->{
+                        var live=mc.level.getEntity(id);
+                        return live!=null && live.tickCount%92>=32 && live.tickCount%92<=36;
+                    },149);
+                }
                 if(name.equals("storm_conductor")){
                     c.waitFor(mc->{
                         var live=mc.level.getEntity(id);
@@ -402,6 +414,13 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         double tick=live.tickCount%58.8;
                         return tick>=18 && tick<=21;
                     },115);
+                }
+                if(name.equals("giant_matriarch") || name.equals("giant_colossus") || name.equals("nyxara")){
+                    int period=name.equals("giant_matriarch")?73:name.equals("nyxara")?43:85;
+                    c.waitFor(mc->{
+                        var live=mc.level.getEntity(id);
+                        return live!=null && live.tickCount%period>=3 && live.tickCount%period<=5;
+                    },135);
                 }
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
                 if (name.equals("gravekeeper")) spadeFrames(c,id,"front");

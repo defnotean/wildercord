@@ -1,38 +1,42 @@
 """A barrow deer with charcoal limbs, ivory death mask and a hovering
 coal sun. Flexion at shoulder, carpus, hock and hoof is kept separate."""
-from math import cos, sin, radians
+from math import cos, sin, radians, pi
 from carving import ring as R, cut, bevel, strip, bands
 from encounter_sculpture import cross, keel, taper
-from rig_art import Rig, SIDES, ZERO, arc, offset
+from rig_art import Rig, SIDES, ZERO, arc, offset, add
+from beast_steps import (scale, length, difference, apply, angles, transpose, product,
+                         align, matrix, hinge_point, frame)
 
 
 def ashen_stag():
     r=Rig('overhaul/ashen_stag',{
         'pitch':'100e1c 231a2a 362939 4b3541 775058',
         'ash':'2a2028 493236 674944 7e544e a27664',
-        'smoke':'311d2a 472f3e 674861 805b71 a27a8c',
-        'bark':'261628 44212b 6c3031 85342e b04a30',
-        'ivory':'704a3f 8d615c c39283 d6b59c f6e3cb',
+        'smoke':'261826 3d2833 553847 704557 9e6c77',
+        'bark':'201222 35202a 4c2d34 692f2f a34430',
+        'ivory':'65403d 87584d b68674 e2bf9e f6e3cb',
         'bone':'7b524d a27569 d2b5a9 f1d2b4 fff5e5',
         'iron':'3e262f 633e41 805f60 976c5f b98766',
         'blood':'4b030e 870715 b51816 db2719 f74621',
-        'coal':'950612 d51917 ff4721',
+        'coal':'b20f13 ea2d13 ff5e16',
         'fire':'b22312 fb430c ffa127',
         'eye':'db2a08 ff600e fffeb6',
-        'sun':'b51318 f54312 ff9857',
+        'sun':'df1818 ff4422 ff9a71',
     },{'coal':'glow','fire':'glow','sun':'glow','eye':'eyes'})
 
     def fracture(x,y):
-        if (x==3+y//2 or x==12-y//2 or x==4+y%7 and y>5): return 'coal',3
-        if x==5 and y in (6,8): return 'fire',4
-        if (x+y//3)%5<1: return 'ash',1
+        if x==5+y//2 and y<5 or x==8+(y-5)//3 and 4<=y<9:return 'coal',3
+        if x==11-y//4 and 7<y<11:return 'fire',4
+        if x+y//4 in (2,5,14):return 'ash',2
+        if (x+y//3)%5<1:return 'pitch',1
+        return 'pitch',2+(x+y//3)%7//6
     r.texture('split',16,13,fracture)
     back=r.joint('back',0,29,2)
     # The narrow space under the flank and the high croup are visible
     # from both directions. Each rib has real air behind its outer arc.
     keel(back,('ash','pitch','pitch','bark','ash'),
-         (20.91,0,29.51,7.03,7.71,.24),(15.71,0,29.87,12.61,12.73,.29),
-         (7.74,0,30.41,8.63,9.49,.26),(-2.71,0,30.27,8.96,10.66,.23),
+         (20.91,0,30.39,6.97,6.71,.24),(15.71,0,29.87,11.71,11.84,.29),
+         (7.74,0,30.41,6.34,8.11,.26),(-2.71,0,30.27,6.57,9.36,.23),
          (-10.81,0,29.78,12.07,15.88,.27),(-16.47,0,28.39,8.61,13.63,.31))
     for k in range(7):
         z=-10.34+4.21*k
@@ -53,28 +57,31 @@ def ashen_stag():
     mask=neck.joint('mask',0,45.76,-20)
     # Hollow orbital plate, a long sloped bridge and two open nostrils.
     keel(mask,('ash','ivory','bone','ivory'),
-         (-17.46,0,46.72,6.63,7.74,.31),(-22.23,0,46.33,9.71,8.64,.31),
-         (-27.64,0,45.17,6.64,6.31,.27),(-31.61,0,42.87,4.16,4.37,.23),
-         (-35.46,0,39.91,2.93,3.37,.31))
-    taper(mask,'bone',(0,50.27,-20.87,2.71,1.39),(0,49.31,-25.93,2.19,1.17),
-          (0,45.17,-31.47,1.21,.81),(0,41.46,-35.38,.46,.37))
+         (-17.46,0,46.72,5.69,6.83,.31),(-22.23,0,46.33,8.11,7.73,.31),
+         (-27.37,0,45.41,5.67,5.74,.27),(-30.01,0,43.69,3.41,3.79,.23),
+         (-32.76,0,41.03,2.39,3.11,.31))
+    taper(mask,'bone',(0,50.01,-20.87,2.21,1.29),(0,48.52,-25.93,1.77,1.06),
+          (0,45.49,-30.01,1.17,.84),(0,42.37,-32.74,.41,.38))
     jaw=mask.joint('jaw',0,42,-25)
-    keel(jaw,('pitch','ivory'),(-22.94,0,42.43,5.66,3.03,.29),
-         (-29.18,0,40.47,4.23,2.21,.27),(-34.61,0,38.37,2.29,.98,.21))
+    keel(jaw,('pitch','ivory'),(-22.94,0,42.69,4.71,2.19,.29),
+         (-28.39,0,41.47,3.69,1.81,.27),(-32.14,0,39.47,2.18,.87,.21))
     for s,n in SIDES:
-        strip(mask,'pitch',(s*4.39,46.59,-23.41),(s*2.96,44.94,-29.41),
-              3.11,2.89,end=(1.09,1.46))
-        strip(mask,'eye',(s*3.31,45.27,-29.22),(s*5.03,46.23,-26.78),1.01,1.12,end=(.61,.67))
-        taper(mask,'bone',(s*1.19,46.19,-30.06,.87,1.28),(s*4.61,47.23,-26.46,1.41,1.66),
-              (s*5.33,48.56,-21.96,.31,.83))
-        taper(mask,'ivory',(s*4.61,46.08,-22.11,1.03),(s*4.86,44.73,-25.17,1.14),
-              (s*2.71,43.39,-29.73,.64))
-        bevel(mask,'pitch',s*.77,39.81,-35.11,.89,1.59,1.31,.23,rx=-17,rz=-s*11)
-        strip(mask,'ash',(s*3.81,47.81,-21),(s*11.61,50.61,-15.34),3.13,3.71,end=(.16,.33))
-        strip(mask,'blood',(s*5.11,48.74,-21.43),(s*10.13,50.29,-16.93),1.38,2.21,end=(.16,.29))
+        # A hot pinprick in a hollow, sloped socket rather than a band
+        # of bright enamel around the muzzle.
+        taper(mask,'pitch',(s*3.64,46.89,-23.49,1.33,1.19),
+              (s*3.56,45.96,-26.26,2.34,2.41),(s*2.43,44.97,-28.91,.83,1.46))
+        bevel(mask,'coal',s*3.77,45.81,-27.28,1.33,1.18,1.29,.31,rx=12,ry=-s*31)
+        bevel(mask,'eye',s*4.23,45.79,-27.79,.91,.83,1.09,.29,rx=11,ry=-s*31)
+        taper(mask,'bone',(s*1.18,46.01,-29.28,.69,1.14),(s*3.91,47.13,-26.21,1.34,1.38),
+              (s*4.76,48.69,-21.16,.31,.71))
+        taper(mask,'ivory',(s*3.92,46.01,-22.11,.94),(s*4.23,44.39,-25.17,1.06),
+              (s*2.17,43.74,-28.89,.58))
+        bevel(mask,'pitch',s*.71,40.91,-32.69,.81,1.96,1.18,.23,rx=-17,rz=-s*11)
+        strip(mask,'ash',(s*3.47,47.71,-21),(s*9.47,49.79,-15.36),3.01,3.27,end=(.16,.33))
+        strip(mask,'blood',(s*5.11,48.02,-21.43),(s*8.77,49.68,-16.93),1.03,2.17,end=(.16,.29))
         for i in range(3):
-            strip(mask,'bone',(s*(2.14-i*.21),41.91-i*.62,-29.38-i*1.37),
-                  (s*(2.03-i*.19),40.53-i*.66,-29.17-i*1.41),.81,.99,end=(.31,.47))
+            strip(mask,'bone',(s*(1.94-i*.21),42.87-i*.66,-28.16-i*.98),
+                  (s*(1.81-i*.17),41.81-i*.61,-28.31-i*.97),.67,.84,end=(.21,.37))
         # Charred trees sprouting from either side of the split crown.
         antler=mask.joint('antler_'+n,s*3.4,49.89,-22)
         def fork(points,w):
@@ -82,30 +89,39 @@ def ashen_stag():
             for k,(p,q) in enumerate(zip(pts,pts[1:])):
                 size=w*(1-.54*k/len(points))
                 end=.36 if k==len(pts)-2 else size*.86
-                strip(antler,'bark' if k<len(pts)-2 else 'blood',p,q,size,size,end=(end,end),lap=.36)
-                strip(antler,'coal',offset(p,z=-size*.46),offset(q,z=-end*.44),
-                      size*.21,.47,end=(end*.21,.26))
-                bevel(antler,'ash',*p,size*1.04,size*.91,size*1.06,.24,rz=-s*21)
+                strip(antler,'pitch' if k<len(pts)-2 else 'bark',p,q,size,size,end=(end,end),lap=.36)
+                strip(antler,'coal' if k<len(pts)-2 else 'fire',
+                      offset(p,z=-size*.46),offset(q,z=-end*.44),
+                      size*.23,.51,end=(end*.21,.34))
+                if k==len(pts)-2:
+                    strip(antler,'fire',offset(p,x=s*size*.44),offset(q,x=s*end*.46),
+                          size*.33,.69,end=(end*.41,.39))
+                bevel(antler,'pitch',*p,size*1.01,size*.93,size*1.03,.24,rz=-s*21)
             strip(antler,'fire',offset(pts[-1],y=-.31),offset(pts[-1],x=s*.33,y=w*.71),
                   w*.44,w*.46,end=(.11,.14))
-        fork([(3,49,-22),(9,54,-20),(17,55.7,-18),(25,55,-14),(31,59,-10),(32,64,-9)],3.61)
-        fork([(10,54.6,-20),(11,60,-18),(15,64,-16),(14,68,-14),(18,71,-11)],2.38)
+        fork([(3,49,-22),(9,53.1,-20),(17,54.1,-18),(25,53.37,-14),(31,58.64,-10),(32,64,-9)],3.38)
+        fork([(10,53.5,-20),(11,59.19,-18),(15,63.77,-16),(14,67.47,-14),(18,70.57,-11)],2.16)
         fork([(15,64,-16),(20,65,-14),(22,68,-11)],1.46)
         fork([(18,56,-18),(24,61,-18),(24,65,-18),(27.5,69,-17)],2.32)
-        fork([(24,60,-18),(28,62,-15),(30,68,-15)],1.53)
+        fork([(24,60,-18),(28,62,-15),(28,65,-13),(27.21,67.67,-15)],1.53)
         fork([(25,55,-15),(30,53,-14),(35,56,-12),(37,60,-10)],2.12)
         fork([(31,59,-10),(34,63,-10),(38,65,-9)],1.43)
         # A few finer aerial roots pierce the smoke above the crown.
         fork([(17,55.7,-18),(18.34,59.13,-20),(17.81,61.41,-20.11)],1.34)
         fork([(24,55.3,-14),(27.21,57.06,-16.46),(28.61,59.41,-17.01)],1.43)
         fork([(32,64,-9),(31.1,66.73,-8.49),(32.44,69.18,-8.91)],1.21)
-        for j in range(5):
-            z=-4.56+2.57*j
-            taper(back,'ivory' if j%2 else 'bone',
-                  (s*3.41,36.66-j*.29,z,1.29,1.29),(s*6.22,33.38,z-.6,1.48,1.51),
-                  (s*6.79,29.76+j*.24,z-.27,1.51,1.31),(s*6.11,26.81+j*.44,z+.21,1.24,1.36),
-                  (s*3.26,24.71+j*.61,z+1.23,.84,.83))
-            strip(back,'coal',(s*4.79,28.27,z+.96),(s*4.51,31.17,z+.39),.48,.44,end=(.19,.27))
+        for j in range(4):
+            # The rib arches taper and sweep forward to the sternum.
+            z=-4.21+3.21*j
+            taper(back,('iron','bone','ivory','ivory','iron'),
+                  (s*2.11,36.67-j*.42,z,1.34,1.41),(s*5.13,34.71-j*.37,z+1.01,1.19,1.62),
+                  (s*6.31,31.17+j*.13,z+1.91,1.03,1.31),(s*5.86,27.31+j*.41,z+1.83,1.11,1.21),
+                  (s*4.33,25.37+j*.67,z+1.13,.91,1.14),(s*1.99,24.63+j*.73,z-.04,.57,.66))
+            strip(back,'coal',(s*3.21,27.84,z-.64),(s*3.41,31.31,z+.54),.43,.41,end=(.19,.28))
+        taper(back,'fire',(s*5.33,33.24,-8.11,.66),(s*6.17,31.91,-6.67,.97),
+              (s*5.94,28.67,-6.81,.83),(s*6.11,27.41,-8.71,.24))
+        taper(back,'coal',(s*4.26,31.39,8.01,.61),(s*5.67,32.17,11.67,.94),
+              (s*5.91,30.34,13.81,.43))
         # Ragged carbon plates and the hot seams underneath turn with
         # the neck. A comb trails backwards rather than a square collar.
         for i in range(6):
@@ -132,31 +148,49 @@ def ashen_stag():
             # Each hoof follows a folded pastern. The rear hock hinges toward the tail.
             prefix=n+str(f)
             shoulder=r.joint('limb_'+prefix,s*6,31,z)
-            knee=(s*6.1,16.1,z+(3.34 if f else 1.15))
+            knee=(s*6.1,16.1,z+(4.87 if f else -1.81))
             wrist=(s*6.1,6.2,z+(-.52 if f else -.27))
             bands(shoulder,('ash','pitch','ash'),
-                  R(15.63,2.51,3.01,.71,knee[0],knee[2]),
-                  R(21.44,3.39,4.67,1.06,s*6,z+(-2.31 if f else .21)),
-                  R(28.46,5.24,8.63,1.51,s*5.51,z+(-1.31 if f else -.53)),
+                  R(15.63,2.13,2.84,.66,knee[0],knee[2]),
+                  R(21.44,2.94,4.21,.94,s*6,z+(-1.67 if f else -.21)),
+                  R(28.46,4.48,6.61,1.43,s*5.51,z+(-1.31 if f else -.53)),
                   R(34.27,3.33,4.61,.93,s*5.24,z+.41),east='split',west='split')
-            bevel(shoulder,'iron',*knee,3.03,3.16,3.41,.26,rx=-29 if f else 22)
+            bevel(shoulder,'iron',*knee,2.69,3.14,3.04,.26,rx=-29 if f else 22)
+            taper(shoulder,'ash',(s*6.43,33.71,z-2.06,1.83,2.46),
+                  (s*7.61,30.91,z-2.61,2.34,3.72),(s*7.77,27.41,z-1.37,2.01,2.62),
+                  (s*7.17,23.74,z-.86,.43,.89))
+            taper(shoulder,'coal',(s*7.59,31.64,z-2.67,.51),
+                  (s*8.29,30.41,z-.53,.76),(s*7.83,26.28,z+.13,.33))
+            strip(shoulder,'iron',(s*7.43,27.34,z-.31),(s*7.17,23.04,z-1.49),
+                  1.43,2.29,end=(.84,1.61))
+            if not f:
+                taper(shoulder,'iron',(s*7.03,33.72,z-3.53,2.19,2.79),
+                      (s*8.41,30.89,z-4.21,2.71,3.01),(s*8.31,26.81,z-3.48,2.16,2.69),
+                      (s*7.37,25.72,z-2.94,.38,1.09))
+                strip(shoulder,'ash',(s*9.31,31.71,z-4.18),(s*9.19,27.47,z-3.91),
+                      .61,1.83,end=(.54,1.36))
             strip(shoulder,'coal',offset(knee,x=s*1.44,y=.23),offset(knee,x=s*1.54,y=1.67,z=-.73),
                   .44,.62,end=(.27,.29))
             shin=shoulder.joint('hock_'+prefix,*knee)
-            strip(shin,'ash',knee,wrist,1.97,2.37,end=(1.31,1.49))
+            strip(shin,'pitch',knee,wrist,1.76,2.08,end=(1.17,1.41))
             strip(shin,'coal',offset(knee,x=s*.94),offset(wrist,x=s*.67),.29,.41,end=(.13,.23))
+            strip(shin,'iron',offset(knee,x=s*.83,z=-.57),offset(wrist,x=s*.58,z=-.29),
+                  .59,.66,end=(.34,.49))
+            bevel(shin,'ash',*offset(knee,y=-1.79,z=-.71 if f else .27),2.38,2.27,2.73,.27,rx=-16)
             hoof=shin.joint('hoof_'+prefix,*wrist)
             bevel(hoof,'iron',*wrist,2.27,2.36,2.78,.27)
             strip(hoof,'pitch',wrist,(s*6,3.04,z-.96),1.29,1.61,end=(2.07,2.34))
             for t in (-1,1):
                 x=s*6+t*.69
-                bands(hoof,('coal','pitch'),R(.01,1.41,4.13,.31,x,z-1.34),
-                      R(.49,1.43,3.99,.31,x,z-1.27),R(3.11,1.17,2.61,.31,x,z-.4))
+                bands(hoof,('coal','pitch'),R(.14,1.29,3.89,.29,x,z-1.34),
+                      R(.43,1.31,3.76,.29,x,z-1.27),R(3.11,1.09,2.49,.31,x,z-.4))
+                strip(hoof,'coal',(x,.41,z-3.17),(x-.31*t,2.31,z-2.11),.49,.53,end=(.14,.21))
 
     eclipse=mask.joint('eclipse',0,62,-16)
-    bevel(eclipse,'pitch',0,62,-16,9.53,2.41,9.53,.29,rx=-90)
-    eclipse.hoop('sun',0,62,-17.2,4.91,.66,.84,16)
-    eclipse.hoop('blood',0,62,-15.77,5.31,.77,1.01,17)
+    bevel(eclipse,'pitch',0,62,-16,8.24,1.11,8.24,.29,rx=-90)
+    eclipse.hoop('sun',0,62,-16.49,4.21,.68,.79,20)
+    eclipse.hoop('coal',0,62,-16.41,4.69,.33,.63,20)
+    eclipse.hoop('blood',0,62,-15.47,4.43,.41,.72,20)
     for s in (-1,1):
         taper(eclipse,'smoke',(s*1.84,62.04+s*1.53,-18.11,.51),
               (s*6.17,62.31+s*1.61,-18.47,.91),(s*9.13,62.04+s*1.81,-18.24,.19))
@@ -217,40 +251,35 @@ def ashen_stag():
               (s*6.84,33.17,-15.07,.67),(s*7.11,29.46,-14.38,.34))
         taper(tail,'fire',(s*3.48,34.43,17.76,.69),(s*4.66,33.07,22.16,.94),
               (s*5.34,31.61,26.88,.26))
+        taper(neck,'fire',(s*4.81,38.49,-18.79,.74),(s*5.41,34.72,-19.79,1.64),
+              (s*4.17,33.22,-20.19,1.35),(s*4.66,30.91,-20.36,.78),
+              (s*3.28,28.71,-20.46,.49))
+        taper(neck,'coal',(s*4.49,34.61,-19.74,.71),(s*5.17,35.36,-17.71,1.41),
+              (s*5.73,32.16,-15.87,.93),(s*6.41,30.93,-15.12,.38))
+        taper(tail,'fire',(s*2.47,34.61,18.74,.46),(s*2.19,33.67,25.38,.77),
+              (s*3.41,32.67,29.21,.43),(s*4.81,33.17,32.69,.23))
+        for i in range(4):
+            bevel(tail,'fire',s*(5.64+i*.79),22.51+1.03*i*i,28.67+i*3.26,
+                  .39,.63,.46,rz=s*(16+i*19))
     for key,duration,walk in [('idle',3.69,False),('walk',1.43,True)]:
         c=r.clip(key,duration,True)
         c.sway(back,(2.56 if walk else .94,1,1.22),.16)
         c.sway(back,(.2,1.06 if walk else .44,0),.16,cycles=2 if walk else 1,move=True)
-        c.sway(neck,(-3,7,1.33))
-        c.sway(mask,(3,6,-3.26),.085)
-        c.sway(tail,(-9,16,3),.41)
-        c.sway(eclipse,(0,.92,0),.32,move=True)
+        c.sway(neck,(-2,5,1.33),base=(2,0 if walk else 5,0))
+        c.sway(neck,(0,.23,0),.16,base=(0,1.24,0),move=True)
+        c.sway(mask,(2,5,-2.16),.035,base=(-4,0 if walk else 8,0))
+        c.sway(tail,(-7,9,3),.41)
+        c.sway(eclipse,(0,.73,0),.32,move=True)
+        c.sway(eclipse,(0,3,0),.09,base=(0,0 if walk else 21,0))
         for s,n in SIDES:
             c.sway('antler_'+n,(1.42,0,1.43),.11+s*.03)
-            for j in range(2):
-                if not walk: continue
-                k=n+str(j)
-                p=(.5 if s<0 else 0)+j*.38
-                angles={}; lifts={}
-                for step in range(17):
-                    a=(step/16+p)*6.2831853
-                    fold=max(0,sin(a))
-                    angles[step/16]=(fold*(34 if j else -27),0,0)
-                    lifts[step/16]=(0,fold*2.42,0)
-                c.sway('limb_'+k,(23,0,1.6),p+.25)
-                c.move('limb_'+k,lifts)
-                c.rot('hock_'+k,angles)
-                c.sway('hoof_'+k,(-17,0,1),p+.25)
+        step(c,key)
     bed=r.clip('bed',1.9,True)
-    bed.sway(back,(0,.54,0),base=(0,-16,0),move=True)
+    bed.sway(back,(0,.26,0),base=(0,-16.31,0),move=True)
+    bed.sway(tail,(1.3,2,0),base=(-18,-24,0))
     bed.sway(neck,(1.83,0,0),base=(-28,23,0))
     bed.sway(mask,(1.29,2,0),.16,base=(-21,-16,6))
-    for s,n in SIDES:
-        for j in range(2):
-            k=n+str(j)
-            bed.sway('limb_'+k,(0,.27,0),base=(0,-16,0),move=True)
-            bed.sway('limb_'+k,(1,0,0),base=(64 if j==0 else -63,0,3*s))
-            bed.sway('hock_'+k,(1,0,0),base=(-128 if j==0 else 124,0,0))
+    step(bed,'bed')
     for j,(length,nod,turn,rear,kick,fore,halo) in enumerate([
         (2,32,-6,0,0,2,2),(1.6,7,9,0,0,6,2),(1.86,-12,14,0,0,8,-1),
         (1.42,-46,14,3,0,28,1),(1.3,-31,-26,-15,68,8,-2),(1.76,9,3,29,0,63,4),
@@ -262,8 +291,8 @@ def ashen_stag():
         (1.73,-23,9,1,0,2,-5),(2.14,-28,-19,-9,42,33,-8)]):
         key='m'+str(j+1) if j<20 else ('cast','open','die')[j-20]
         c=r.clip(key,length)
-        c.attack(back,(rear,-turn*.25,-3),(-rear*.43,turn*.31,2),(2,1,1))
-        c.attack(back,(0,abs(rear)*.19,2),(0,-1,-2),ZERO,move=True)
+        c.attack(back,(rear,-turn*.25,-3),(-21 if key=='m5' else -rear*.43,turn*.31,2),(2,1,1))
+        c.attack(back,(0,abs(rear)*.19,2),(0,3.21 if key=='m5' else -1,-2),ZERO,move=True)
         c.attack(neck,(nod,-turn*.7,-4),(-nod*.71,turn*.9,5),(1,-8,1))
         c.attack(mask,(nod*.34,-turn*.5,3),(-nod*.42,turn*.31,-8),at=.58)
         c.attack(jaw,(3,0,0),(-23,0,0))
@@ -271,12 +300,89 @@ def ashen_stag():
         c.attack(tail,(-31,3,6),(28,37,5),at=.61)
         for s,n in SIDES:
             c.attack('antler_'+n,(-4,0,-s*3),(6,s*5,3*s),at=.61)
-            c.attack('limb_'+n+'0',(fore+s*5,1,6*s),(-14+s*6,0,-4*s))
-            c.attack('limb_'+n+'0',(0,rear*.46,0),(0,0,0),move=True)
-            c.attack('hock_'+n+'0',(-fore*.66,0,0),(11,0,0),at=.55)
-            c.attack('limb_'+n+'1',(kick*.33,0,2*s),(-kick,1,8*s))
-            c.attack('hock_'+n+'1',(-kick*.22,0,0),(kick*.14,0,0))
+        step(c,key,fore,kick,rear)
     return r
+
+
+def step(c,mode,fore=0,kick=0,rise=0):
+    """Solve against the sternum's actual pose. A hock bends to the rear
+    and a carpus to the front. Hold the other hooves at the ground as
+    the chest pitches down for the hind kick and banks into the rake.
+    """
+    keys=(0,.041,.085,.17,.256,.311,.3416,.47,.4775,.485,.5,.515,.53,.545,.5525,.56,
+          .62,.648,.675,.73,.785,.821,.8416,.92,1)
+    if mode in ('walk','idle','bed'):
+        phases=32 if mode=='walk' else 16
+        keys=[i/phases for i in range(phases+1)]
+    for s,n in SIDES:
+        for hind in (0,1):
+            suffix=n+str(hind)
+            hip=c.rig.joints['limb_'+suffix]
+            shin=c.rig.joints['hock_'+suffix]
+            foot=c.rig.joints['hoof_'+suffix]
+            upper=difference(shin.point,hip.point)
+            lower=difference(foot.point,shin.point)
+            a,b=length(upper),length(lower)
+            stride={}
+            bend={}
+            ankle={}
+            slide={}
+            for t in keys:
+                turn,at=frame(c,'back',t,spherical=True)
+                base=add(at,apply(turn,hip.point))
+                target=foot.point
+                pitch=0
+                yaw=-s*(6 if hind else 4)
+                if mode=='idle':
+                    if hind:
+                        target=offset(target,z=-4.13 if s>0 else 7.21)
+                    elif s>0:
+                        lift=.5+.5*sin(2*pi*(t+.03))
+                        lift=min(1,lift*1.46)**2
+                        pitch=-12*lift
+                        target=offset(target,x=s*.74*lift,y=4.31*lift,z=-1.31-2.47*lift)
+                    else:
+                        target=offset(target,z=-1.21)
+                elif mode=='walk':
+                    phase=2*pi*(t+(.5 if s<0 else 0)+(.37 if hind else 0))
+                    lift=max(0,cos(phase))**2
+                    pitch=(-17 if hind else -13)*lift
+                    target=offset(target,x=s*.37*lift,y=3.97*lift,z=-5.61*sin(phase))
+                elif mode=='bed':
+                    base=offset(hip.point,y=-16.43)
+                    target=(s*(7.11 if hind else 6.33),5.21 if hind else 5.92,
+                            hip.point[2]+(-.83 if hind else .73))
+                    pitch=68 if hind else -71
+                else:
+                    charge=min(1,t/.3416)
+                    strike=max(0,min(1,(t-.47)/.09))
+                    relax=1-max(0,min(1,(t-.62)/.2216))
+                    wind=charge*(1-strike)
+                    snap=strike*relax
+                    if hind:
+                        lift=max(0,kick)*.324*snap
+                        advance=20.93*min(1,kick/59)*snap
+                        pitch=-61*min(1,kick/48)*snap
+                    else:
+                        lift=(max(0,fore-5)*.21+max(rise,0)*.32)*wind
+                        advance=-min(12.71,fore*.21)*wind+2.09*snap
+                        pitch=-min(42,fore*.51)*wind
+                    target=offset(target,x=s*min(1.77,lift*.13),y=lift,z=advance)
+                limb=difference(target,base)
+                span=length(limb)
+                base=add(base,scale(limb,max(0,1-(a+b-.14)/span)))
+                guide=(s*.11,-.23,1 if hind else -1)
+                joint=hinge_point(base,target,guide,a,b)
+                first=align(upper,difference(joint,base))
+                second=align(lower,difference(target,joint))
+                slide[t]=difference(base,hip.point)
+                stride[t]=angles(first)
+                bend[t]=angles(product(transpose(first),second))
+                ankle[t]=angles(product(transpose(second),matrix((pitch,yaw,0))))
+            c.move(hip,slide)
+            c.rot(hip,stride)
+            c.rot(shin,bend)
+            c.rot(foot,ankle)
 
 
 def ember_deer():

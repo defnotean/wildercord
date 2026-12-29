@@ -1,5 +1,6 @@
 package dev.wildercord.mixin;
 
+import dev.wildercord.bedrock.BedrockConversation;
 import dev.wildercord.bedrock.BedrockMappings;
 import dev.wildercord.bedrock.BedrockPlayers;
 import dev.wildercord.bedrock.BedrockTextTranslator;
@@ -311,7 +312,7 @@ public abstract class BedrockPacketTranslatorMixin {
 		}
 
 		if (packet instanceof ClientboundSoundPacket soundPacket) {
-			Holder<SoundEvent> mapped = BedrockMappings.translateSound(soundPacket.getSound());
+			Holder<SoundEvent> mapped = BedrockConversation.sound(player, soundPacket.getSound());
 			if (mapped != soundPacket.getSound()) {
 				return new ClientboundSoundPacket(
 					mapped,
@@ -328,15 +329,17 @@ public abstract class BedrockPacketTranslatorMixin {
 		}
 
 		if (packet instanceof ClientboundSoundEntityPacket soundEntity) {
-			Holder<SoundEvent> mapped = BedrockMappings.translateSound(soundEntity.getSound());
+			Holder<SoundEvent> mapped = BedrockConversation.sound(player, soundEntity.getSound());
 			if (mapped != soundEntity.getSound()) {
-				// Broadcast at listener's position if direct entity lookup isn't needed for modded registry translation
+				// Preserve the emitter's position when resolving the carrier is safe on this thread.
+				var level = player.level();
+				var actor = level.getServer().isSameThread() ? level.getEntity(soundEntity.getId()) : null;
 				return new ClientboundSoundPacket(
 					mapped,
 					soundEntity.getSource(),
-					player.getX(),
-					player.getY(),
-					player.getZ(),
+					actor == null ? player.getX() : actor.getX(),
+					actor == null ? player.getY() : actor.getY(),
+					actor == null ? player.getZ() : actor.getZ(),
 					soundEntity.getVolume(),
 					soundEntity.getPitch(),
 					soundEntity.getSeed()

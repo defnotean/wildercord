@@ -18,7 +18,8 @@ public final class AboutTown implements FolkTalk.Speaker {
     private final OathholdCitizen me;
     private final AfterWork day;
     private static final int TODAY=1,DREAM=2,WHY=3,VISIT=4,SHARE=5,CONFIRM=6,ASK=7,PAY=8,
-        YES=9,NO=10,LAUGH=11,BACK=12,FOLLOW=13,SORRY=14,HISTORY=15;
+        YES=9,NO=10,LAUGH=11,BACK=12,FOLLOW=13,SORRY=14,HISTORY=15,PEOPLE=16,PERSON=17,
+        PASS_WORD=PERSON+PostNews.LIMIT,CHECK_IN=PASS_WORD+PostNews.LIMIT;
     AboutTown(OathholdCitizen who){me=who;day=me.day();}
     @Override public String key(){return "street/"+me.getUUID();}
     @Override public Component place(){return text(me.archetype().title);}
@@ -29,12 +30,13 @@ public final class AboutTown implements FolkTalk.Speaker {
     private static Page tell(String s,Choice... choices){return new Page(text(s),0,choices);}
     private static Choice again(){return ask("One other thing…",INTRO);}
     @Override public void listen(ServerPlayer p,boolean first,boolean finished){
-        if(finished)day.call().left(p);
+        if(finished){day.call().left(p);day.news().end(p.getUUID());}
         if(first && !finished)Life.remember(me,p,MET,"in the street");
         me.listenAtWindow(p,first,finished);
     }
     @Override public Page page(int number,VisitorBook history){return tell(today());}
     private String today(){
+        if(day.relief!=null && day.relief.minding(me))return day.relief.word();
         if(day.hunger()>74)return "I keep losing my place. I ought to stop and find some bread.";
         if(day.fatigue()>80)return "I've run out of day before I've run out of things to do.";
         if(me.getHealth()<me.getMaxHealth()*.78F)return "I'm moving rather carefully. Even the steps are hard work today.";
@@ -78,6 +80,7 @@ public final class AboutTown implements FolkTalk.Speaker {
     private String last(ServerPlayer p,LifeHistory.Tie tie){
         if(tie.fear()>7)return "You frightened me. Please keep a little distance.";
         if(tie.resentment()>9)return "I remember what happened. I need a little longer.";
+        if(day.relief!=null && day.relief.minding(me))return day.relief.word();
         var history=Life.history(me);
         for(var m:history.memories().reversed()){
             if(!m.other().equals(p.getUUID()) || m.what()==MET)continue;
@@ -90,7 +93,9 @@ public final class AboutTown implements FolkTalk.Speaker {
                     "Remember our "+m.subject()+"? I still go there when I've got a little time.":"I enjoyed the walk last time.";
                 case CONFIDENCE->m.subject().equals("the quiet spot")?
                     "Have you been back to our quiet spot? It's my turn to guess who lives behind the next window.":today();
-                case SHARED,RETURN->"I enjoyed the company last time. Stay a little longer today.";
+                case SHARED,RETURN->m.subject().equals(LeftWord.CHECKED)?
+                    "You came back to see how I was. I still remember that. How are you doing?":
+                    "I enjoyed the company last time. Stay a little longer today.";
                 case APOLOGY->"I know you meant it. Let's take our time.";
                 case RIVAL->"You took the other side, as I recall. I rather like having to make my case.";
                 case REFUSED->"I remember you said no. I won't ask again today.";
@@ -105,13 +110,44 @@ public final class AboutTown implements FolkTalk.Speaker {
         if(!admits(p))return tell("Let's leave this for later.");
         var invitation=door.stroll.conversation(p,number,door.previousCarrier(p));
         if(invitation!=null)return invitation;
+        if(number==PEOPLE){
+            var menu=new java.util.ArrayList<Choice>();
+            for(var n:day.news().ask(me,p))menu.add(ask(n.name(),PERSON+menu.size()));
+            if(menu.isEmpty())return tell("I haven't seen anyone come or go lately. Try the next counter.",again());
+            menu.add(again());
+            return new Page(text("Who are you looking for?"),menu,0);
+        }
         var tie=Life.toward(me,p.getUUID());
+        boolean comfortable=tie.fear()<=7 && tie.resentment()<=9;
+        if(number>=PERSON && number<PASS_WORD){
+            int index=number-PERSON;
+            var shift=day.news().attendant(me,p,index);
+            var line=day.news().answer(me,p,index);
+            if(shift!=null && comfortable)
+                return tell(line,ask("Tell "+PostNews.firstName(shift.owner().name())+" I came by.",PASS_WORD+index),
+                    ask("And someone else?",PEOPLE),again());
+            return tell(line,ask("And someone else?",PEOPLE),again());
+        }
+        if(number>=PASS_WORD && number<CHECK_IN){
+            var shift=day.news().attendant(me,p,number-PASS_WORD);
+            if(shift==null || !comfortable)return tell("I can't pass that along now. Ask at the counter.",again());
+            return tell(shift.pass(p.getUUID()),again());
+        }
+        var message=comfortable && day.relief==null && !door.talking()?
+            LeftWord.waiting(Life.history(me),p.getUUID(),me.level().getGameTime()):null;
         return switch(number){
-            case TODAY->tell(today(),ask("When can I find you?",VISIT),ask("What are you working towards?",DREAM),again());
+            case CHECK_IN->{
+                if(message==null)yield tell("Sorry, where were we?",again());
+                Life.remember(me,p,SHARED,LeftWord.CHECKED);
+                Life.remember(p,me,RETURN,"checked in after a call");
+                yield tell(LeftWord.answer(message),ask("How are you feeling now?",TODAY),again());
+            }
+            case TODAY->tell(today(),ask("When can I find you?",VISIT),ask("What are you working towards?",DREAM),
+                ask("Who works near here?",PEOPLE),again());
             case VISIT->{
                 var h=day.hours();
                 var post=me.workplace();
-                yield tell("My post is at "+post.getX()+", "+post.getY()+", "+post.getZ()+"."+
+                yield tell("My post is "+PostNews.directions(me.blockPosition(),post)+"."+
                     (h==null?"":" I start about "+h.opening()+". Give me time to get there from home."),again());
             }
             case DREAM->tell(DayBook.of(me.archetype()).ambition(),ask("What keeps you going?",WHY),again());
@@ -168,6 +204,7 @@ public final class AboutTown implements FolkTalk.Speaker {
             default->{
                 door.left(p);
                 var menu=new java.util.ArrayList<Choice>();
+                if(message!=null)menu.add(ask("I wanted to see how you were.",CHECK_IN));
                 if(door.talking())menu.add(ask("May I join you?",ASK));
                 if(door.arrangement()!=null)menu.add(ask("How did breakfast go?",FOLLOW));
                 menu.add(ask("How's your day?",TODAY));
@@ -175,7 +212,9 @@ public final class AboutTown implements FolkTalk.Speaker {
                 if(tie.resentment()>0 || tie.fear()>7)menu.add(ask("I'm sorry about what happened.",SORRY));
                 else menu.add(ask("Would you like some bread?",SHARE));
                 if(tie.familiarity()>1)menu.add(ask("Do you remember me?",HISTORY));
-                yield new Page(text(door.talking()?"One moment. We were in the middle of something.":last(p,tie)),menu,0);
+                if(menu.size()<6)menu.add(ask("Who works near here?",PEOPLE));
+                yield new Page(text(door.talking()?"One moment. We were in the middle of something.":
+                    message!=null?LeftWord.greeting(message):last(p,tie)),menu,0);
             }
         };
     }

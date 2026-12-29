@@ -436,6 +436,7 @@ public abstract class DungeonBoss extends Monster {
 		// One phase at a time: a blow is held at the start of the next (a command setting its health is not).
 		phase++;
 		shifting = SHIFT_TICKS;
+		if (castAt > 0 && casting != null) Runebound.breakIntent(this, casting);
 		castAt = 0;
 		casting = null;
 		deck.clear();
@@ -508,6 +509,7 @@ public abstract class DungeonBoss extends Monster {
 		List<RuneDef> spell = casting;
 		casting = null;
 		if (spell == null || target == null || !target.isAlive() || target.level() != level) {
+			if (spell != null) Runebound.breakIntent(this, spell);
 			return;
 		}
 		Runebound.aimAt(this, target);
@@ -592,6 +594,7 @@ public abstract class DungeonBoss extends Monster {
 
 	/** Breaks off a spell it was telegraphing or its own move (stunned, stranded, its shield shattered). */
 	protected void interrupt() {
+		if (castAt > 0 && casting != null) Runebound.breakIntent(this, casting);
 		castAt = 0;
 		casting = null;
 		setState(CASTING, false);

@@ -29,6 +29,8 @@ public final class SectCompany {
     private boolean crossed;
     private long lease;
     private TrainingNotes.Mark focus,previous;
+    private ReturnLesson returns;
+    private long attended;
     private CourtWalk walk;
     private float yaw;
     private RoadForm form;
@@ -70,6 +72,14 @@ public final class SectCompany {
         sequence=java.util.List.of(RoadForm.Cut.SCYTHE,RoadForm.Cut.ASCEND,RoadForm.Cut.RIPOSTE);
         return true;
     }
+    boolean returnLesson(SectMember m,ServerPlayer p){
+        var memory=Friendship.of(p,m);
+        if(!memory.shared(Part.PRACTICE) || !ReturnLesson.armed(p) || TrainingNotes.last(m,p)==null
+                || !reserve(m,p,Activity.PRACTICE))return false;
+        returns=new ReturnLesson(previous,ReturnLesson.Report.parse(memory.practiceNote()));
+        attended=-1;
+        return true;
+    }
     boolean ribbon(SectMember m,ServerPlayer p,int style){
         return Friendship.of(p,m).affinity()>=8 && EighthTurn.knows(EighthTurn.card(p),style)
             && reserve(m,p,Activity.RIBBON,style);
@@ -102,22 +112,33 @@ public final class SectCompany {
     }
 
     private void done(SectMember m,boolean success){
+        if(returns!=null && returns.report()==null)success=false;
         m.quiet();
         if(dance!=null){
             dance.finish(m,guest,m.level().getGameTime(),success);
             dance=null;
         }else if(success){
             boolean walk=job==Activity.WALK;
-            if(Friendship.record(guest,m,walk?Part.WALK:Part.PRACTICE,walk?12:7+score*4,score)){
+            boolean daily=Friendship.record(guest,m,walk?Part.WALK:Part.PRACTICE,walk?12:7+score*4,score);
+            if(daily){
                 if(walk)this.walk.remember(m,guest);
                 else{
-                    TrainingNotes.save(m,guest,focus);
                     m.life().lesson(m.level().getGameTime());
                     m.life().improve(75+score*51,m.level().getGameTime());
                 }
                 m.updateFitness();
                 overlay(walk?"end_walk":"end",score,m.strength());
             }else overlay(walk?"again_walk":"again",score);
+            if(!walk){
+                var report=returns==null?null:returns.report();
+                TrainingNotes.save(m,guest,report==null?focus:report.last(),report,daily);
+                if(report!=null){
+                    guest.sendOverlayMessage(Component.literal("Returns  ·  "+returns.count()+" / 3"));
+                    String review=report.recall();
+                    if(returns.count()>0)review+=" "+ReturnLesson.credit(m.person());
+                    guest.sendSystemMessage(m.getName().copy().append("   ").append(review));
+                }
+            }
         }else if(guest.isAlive() && !guest.isRemoved())overlay("cancel");
         if(lesson(m.matchCode()))m.match(0,0,BlockPos.ZERO);
         m.getNavigation().stop();
@@ -126,6 +147,7 @@ public final class SectCompany {
         lease=0;
         walk=null;
         previous=focus=null;
+        returns=null;
         origin=null;
         guest=null;
         job=null;
@@ -148,7 +170,11 @@ public final class SectCompany {
             done(m,distance>=12 && begin>=0 && m.level().getGameTime()-begin>=100);
             return false;
         }
-        respond(m,m.level().getGameTime());
+        if(returns!=null){
+            if(!ReturnLesson.armed(p))done(m,false);
+            else returns.use(m,p,m.level().getGameTime());
+        }
+        else respond(m,m.level().getGameTime());
         return true;
     }
 
@@ -157,7 +183,7 @@ public final class SectCompany {
     void hold(SectMember m,ServerLevel level,long now){
         if(lease==0)return;
         if(guest.level()!=level || guest.isRemoved() || !Knock.peaceful(guest) || !Knock.peaceful(m)
-                || now>=lease || !Knock.free(guest,m)
+                || returns!=null && !ReturnLesson.armed(guest) || now>=lease || !Knock.free(guest,m)
                 || begin<0 && (now>=expires || guest.distanceToSqr(m)>36 || !guest.hasLineOfSight(m)
                     || FolkTalk.inConversation(guest) && !FolkTalk.listening(guest,m))
                 || now+80>=lease && !Knock.reserve(guest,m,240)){
@@ -246,7 +272,11 @@ public final class SectCompany {
         int level=Math.clamp(1+m.power()/17,1,5);
         int index=m.seat()+Friendship.of(guest,m).practices()*3+round;
         var kind=new RoadForm.Figure(RoadForm.Kind.TEACHER,m.school());
-        var cut=sequence!=null?sequence.get(round):
+        if(returns!=null){
+            returns.start();
+            level=returns.level(level);
+        }
+        var cut=returns!=null?returns.opening(kind,m.seat()):sequence!=null?sequence.get(round):
             round==0 && previous!=null && previous.repeat()?previous.cut():
             kind.decide(index,round==1 && m.distanceToSqr(guest)>6,round==2 && score>0,false);
         int code=LESSON|cut.ordinal()|grade<<4|level<<6;
@@ -270,14 +300,22 @@ public final class SectCompany {
     private void practice(SectMember m,ServerLevel level,long now){
         double range=m.distanceToSqr(guest);
         boolean sight=m.hasLineOfSight(guest);
-        if(range>6*6 || !sight || Math.abs(guest.getY()-m.getY())>1.08
+        // A higher-priority activity can interrupt the actor's day. It
+        // must not skip a contact and later credit a three-pass session.
+        boolean skipped=returns!=null && attended>=0 && now!=attended+1;
+        attended=now;
+        if(skipped || range>6*6 || !sight || Math.abs(guest.getY()-m.getY())>1.08
                 || PracticeLane.occupied(level,m,guest)){
             done(m,false);
             return;
         }
         m.getLookControl().setLookAt(guest,38,14);
         if(form==null){
-            if(now<next)return;
+            if(now<next){
+                if(returns!=null && round<3 && now==next-10 && !returns.answered())
+                    guest.sendOverlayMessage(Component.literal("Again. Same opening."));
+                return;
+            }
             if(round>=3){
                 done(m,true);
                 return;
@@ -312,7 +350,10 @@ public final class SectCompany {
             var hit=WeaponPath.meet(m,sweep,m.position(),guest);
             // A sidestep earns a dodge only when that same edge crossed
             // the visitor's original stance. A short cut stays a miss.
-            if(!crossed && sweep.touch(m.position(),origin,origin)!=null)crossed=true;
+            if(!crossed){
+                var opening=sweep.touch(m.position(),origin,origin);
+                crossed=returns==null?opening!=null:ReturnLesson.threat(m,opening);
+            }
             if(hit!=null){
                 contact=true;
                 if(guard)m.lessonHands(LessonGuard.check(m,guest,form,t,hit));
@@ -330,7 +371,10 @@ public final class SectCompany {
             var mark=new TrainingNotes.Mark(form.cut,result);
             focus=TrainingNotes.remember(focus,mark);
             if(result.earned)score++;
-            if(result==Outcome.SET || result==Outcome.SHORT || result==Outcome.CHECK){
+            if(returns!=null){
+                String tip=returns.review(mark,now,guest.position(),m.position());
+                guest.sendOverlayMessage(Component.literal(tip));
+            }else if(result==Outcome.SET || result==Outcome.SHORT || result==Outcome.CHECK){
                 guest.sendOverlayMessage(Component.literal(mark.answer()+"  ·  "+score+" / "+(round+1)));
             }else{
                 overlay(switch(result){
@@ -347,7 +391,8 @@ public final class SectCompany {
             form=null;
             m.match(0,0,BlockPos.ZERO);
             m.attend(SectDuty.LISTEN);
-            next=now+23;
+            int breath=returns==null?0:Math.clamp(DiscipleForm.of(m.person()).period(m.strength())/6,7,25);
+            next=now+23+breath;
         }
     }
 }

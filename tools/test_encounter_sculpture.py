@@ -101,6 +101,24 @@ class EncounterSculptureTest(unittest.TestCase):
             geometry=json.dumps(edge,separators=(',',':'),sort_keys=True).encode()
             self.assertEqual(hashlib.sha256(geometry).hexdigest()[:24],expected,model.name)
 
+    def test_trial_strike_transforms(self):
+        # A changed ancestor moves a strike even when every contact
+        # face is identical. Follow the chain through the entire action.
+        strokes={'vaelkhor':('halberd_cleave','370b73099ce3ac78f63a9dc7'),
+                 'kharvok':('anvil_shatter','50d15fb5a8cf128cefeb53d1')}
+        for model in self.models:
+            if model.name not in strokes:continue
+            action,expected=strokes[model.name]
+            clip=model.clips[f'animation.{model.name}.{action}'].export()
+            lineage=[]
+            name='edge'
+            while name:
+                bone=model.joints[name].data
+                lineage.append((name,bone['pivot'],clip['bones'].get(name)))
+                name=bone.get('parent')
+            encoded=json.dumps((clip['animation_length'],lineage),separators=(',',':'),sort_keys=True).encode()
+            self.assertEqual(hashlib.sha256(encoded).hexdigest()[:24],expected,model.name)
+
     def test_rake_knuckles_and_claw_tips(self):
         # TimberRake.point uses the centres of two pieces per digit.
         # WindthrowTest additionally checks animated positions.

@@ -70,6 +70,8 @@ public final class WayLife {
 
     private static final class Shift {
         long next,wait,observed,revision,until,moving;
+        int stalled;
+        double remaining=Double.POSITIVE_INFINITY;
         @Nullable Duty duty;
         @Nullable WayStation place;
     }
@@ -336,20 +338,33 @@ public final class WayLife {
         if(helping && (work!=Duty.REST || job==WayRole.CARAVANEER))work=Duty.CRAFT;
         if(state.place==null || state.duty!=work || now>=state.until){
             state.duty=work;
-            state.place=WayStation.choose(l,m,job,work,anchor,Math.floorDiv(clock,24000));
+            var missed=state.place!=null && state.stalled>=3?state.place.floor():null;
+            state.place=WayStation.choose(l,m,job,work,anchor,Math.floorDiv(clock,24000),missed);
+            state.stalled=0;
+            state.remaining=Double.POSITIVE_INFINITY;
             state.until=now+640+Math.floorMod(Temperament.seed(Life.identity(m)),440);
             state.next=now;
             animate(m,-1);
         }
         var station=state.place;
-        if(!station.floor().closerToCenterThan(m.position(),1.32)){
+        if(!station.arrived(m.position())){
             animate(m,-1);
             if(now>=state.next && l.isLoaded(station.floor())){
+                // No progress over three navigation attempts. Reconsider
+                // the standing place without moving the worker or the tool.
+                double remaining=station.floor().distToCenterSqr(m.position());
+                if(remaining<state.remaining-.04){state.remaining=remaining;state.stalled=0;}
+                else if(++state.stalled>=3){
+                    state.until=now;
+                    return;
+                }
                 state.next=now+34;
                 walk(m,station.floor(),.39F+.0015F*Life.trait(m,Temperament.Trait.AMBITION));
             }
             return;
         }
+        state.stalled=0;
+        state.remaining=Double.POSITIVE_INFINITY;
         stand(m);
         if(!station.floor().equals(station.tool())){
             var tool=station.tool();

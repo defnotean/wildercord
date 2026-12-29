@@ -1,5 +1,8 @@
 package dev.wildercord.cast;
 
+import dev.wildercord.cast.feel.MaterialSound;
+import dev.wildercord.cast.feel.RuneSound;
+import dev.wildercord.spell.RuneDef;
 import dev.wildercord.spell.Runes;
 import dev.wildercord.spell.SpellPlan;
 import net.minecraft.core.BlockPos;
@@ -27,15 +30,7 @@ public final class BladeCasting {
 
 	/** Whether a spell has anything for a blade to carry: a group in its first part that reaches out. */
 	public static boolean rides(SpellPlan.Segment root) {
-		if (root == null) {
-			return false;
-		}
-		for (SpellPlan.Group g : root.groups) {
-			if (!onCaster(g) && !g.effects.isEmpty()) {
-				return true;
-			}
-		}
-		return false;
+		return root != null && payload(root) != null;
 	}
 
 	/** The colour the blade shows while it holds this spell: its first reaching group's element. */
@@ -46,6 +41,19 @@ public final class BladeCasting {
 			}
 		}
 		return root.groups.isEmpty() ? 0xFFFFFF : CastEngine.colorOf(root.groups.getFirst());
+	}
+
+	/** The first reaching effect rides the steel. Self groups and effects
+	 * behind a link already own their own delivery and sound. */
+	static RuneDef payload(SpellPlan.Segment root) {
+		for (var group : root.groups)
+			if (!onCaster(group) && !group.effects.isEmpty()) return group.effects.getFirst().effect;
+		return null;
+	}
+
+	public static boolean releaseSound(Cast cast, SpellPlan.Segment root, Vec3 origin) {
+		var rune = payload(root);
+		return rune != null && MaterialSound.action(cast.level, origin, rune, RuneSound.Stage.RELEASE, .56F, 1.06F);
 	}
 
 	private static SpellPlan.Link anchored(SpellPlan.Segment root, SpellPlan.Group g) {

@@ -1,11 +1,13 @@
 """Last along the high street, a street cleaner, a shopper and a courtier."""
 from math import cos,sin,radians
-from carving import ring as R,cut,strip,bevel
+from carving import ring as R,bands,cut,strip,bevel
 from folk_window_cut import A,F,G,S,U,D,L,B,panel,PALM as Y
 from folk_window_seams import belt,skirt,pouch,chart,goldleaf
 from folk_window_caps import brass,cap
 from folk_street_stalls import basket
+from folk_street_guild import planted_grip
 from folk_portraits import SWEEP
+from rig_art import SIDES
 
 
 def broom(b,x):
@@ -14,6 +16,11 @@ def broom(b,x):
     strip(b,'saddle',(x,y-16.139,z),(x,y+4.263,z),1.143,1.136)
     for n in range(3):
         bevel(b,'lock',x,y-1.97+2.87*n,z,1.183,.248,1.207,.164,rz=-9+n*11)
+    for n in range(9):
+        t=radians(40*n)
+        foot=(x+2.811*cos(t),y-21.387+.113*sin(3*t),z+1.821*sin(t)-.426)
+        strip(b,D if n%2 else 'lock',(x+.731*cos(t),y-15.211,z+.569*sin(t)),
+              foot,.897,.869,end=(.851,.942),lap=.117)
     for j in range(19):
         t=radians(j*360/19)
         u=cos(t); v=sin(t)
@@ -32,39 +39,67 @@ def broom(b,x):
     for j,k in enumerate((10.93,11.477,14.856,15.573)):
         w=2.532+.849*(j>1)+.133*j
         bevel(b,'straw' if j%2 else 'canary',x,y-k,z,w,.641,w*.86,.221,rz=4-j*4)
+        strip(b,'cream' if j%2 else 'crust',(x-.411*w,y-k+.221,z-.412*w),
+              (x+.374*w,y-k-.143,z-.41*w),.217,.361)
 
 
 def bucket(p,x):
     b=p.grip[1].joint('pail',x,Y,-.659)
-    q=Y-4.66
-    z=-1.083
-    b.hoop(D,x,q+.918,z,3.458,.563,.637,10,0,180)
+    q=Y-4.613
+    z=-.997
+    # Twelve individually sloped staves, dark iron hoops and a soaked
+    # cloth folded twice over the outside rim. Let the handle pivot in
+    # the fist while the bottom swings below it.
+    b.hoop(D,x,q+.917,z,3.249,.522,.683,10,0,180)
     for n in range(12):
         t=radians(n*30)
-        u=x+3.41*sin(t)
-        v=z+2.776*cos(t)
-        cut(b,L if n%2 else 'lock',R(q-5.981,1.941,.967,.217,x+(u-x)*.833,z+(v-z)*.843),
-            R(q+.663,2.04,1.154,.221,u,v),ry=n*30)
-    bevel(b,'gear',x,q+.156,z,6.747,.329,5.231,.234)
-    bevel(b,B,x,q-5.743,z,6.464,.473,5.986,.244)
+        u=x+2.896*sin(t)
+        v=z+2.526*cos(t)
+        cut(b,(L,'lock',D)[n%3],R(q-5.817,1.443,.858,.184,x+(u-x)*.851,z+(v-z)*.864),
+            R(q+.593+.169*(n%2),1.622,.983,.211,u,v),ry=n*30)
+    bevel(b,B,x,q-.091,z,5.834,.391,5.124,.242)
+    bevel(b,B,x,q-5.646,z,5.876,.526,5.411,.222)
     for j in range(2):
-        bevel(b,'gear',x,q-5.39+j*5.437,z,7.382+.982*j,.743,6.61+.896*j,.251)
+        v=q-5.347+j*5.39
+        bevel(b,'gear',x,v,z,6.122+.873*j,.719,5.819+.674*j,.261)
+        bevel(b,'links',x,v+.29,z,6.168+.874*j,.192,5.876+.687*j,.261)
         for s in S:
-            bevel(b,'links',x+2.721*s,q-5.39+j*5.437,z-2.717,.326,.365,.411,.207)
+            bevel(b,'links',x+2.341*s,v,z-2.749-.282*j,.324,.391,.453,.212)
+    for s in S:
+        strip(b,D,(x+3.247*s,q+.921,z),(x+3.292*s,q-.534,z),.459,.687)
+        bevel(b,'gear',x+3.397*s,q-.241,z,.691,.521,1.093,.199,rx=12)
     for n in range(4):
-        u=x-.989+.674*n
-        h=q-3.161+(.271 if n%2 else -.166)
-        panel(b,U if n%2 else 'wash',(u-.223,h,z-4.013,1.128),
-              (u,q+.949,z-3.419,.979),d=.747)
-        bevel(b,U,u,q+.832,z-2.997,1.124,.741,1.719,.16,rx=-6)
+        u=x-.987+.647*n
+        h=q-3.182+(.283 if n%2 else -.218)-.317*n
+        panel(b,U if n%2 else 'wash',(u-.337,h,z-3.637,.924),
+              (u,q+.976,z-3.149,.848),d=.741)
+        bevel(b,U,u,q+.923,z-2.738,1.087,.674,1.761,.159,rx=-6)
+        bevel(b,'cream',u-.213,h+.792,z-3.932,.994,.427,.397,.17,rz=-12)
     p.motion.append(('pail',(6.21,4.23,5.397),.237))
+
+
+def handle(p,f):
+    # Fingers curl down around the bucket handle across the palm.
+    x=f.shoulder
+    b=p.grip[1].joint('bucket_hold',x,Y,-.659)
+    bevel(b,'skin',x,Y+.089,-.659,2.057,1.476,1.599,.197,rz=-7)
+    for i in range(4):
+        u=x+(i-1.5)*.529
+        end=Y-.641-.276*(i in (1,2))
+        strip(b,'skin',(u,Y+.381,-.811),(u+.043,end,-1.526),.574,.817)
+        strip(b,'skin',(u+.043,end,-1.526),(u-.064,end-.139,-.834),.483,.612)
+    strip(b,'skin',(x-.847,Y+.291,-.353),(x-1.019,Y-.427,-1.573),.672,.811)
+    planted_grip(p,f,-1,Y,-1.063,False)
 
 
 def nightcap(p,f):
     h=p.head
-    cap(h,A,30.266,10.369,9.216,3.731,-22,.009)
-    bevel(h,F,-.061,30.966,-.063,10.684,1.541,9.741,.24,rz=-22)
-    bevel(h,A,-.037,30.521,.037,10.794,.458,9.631,.199,rz=-22)
+    cap(h,A,30.688,9.838,8.378,3.636,-19,.164)
+    bevel(h,'saddle',.347,32.371,.011,9.968,1.081,8.796,.249,rz=-19)
+    bevel(h,F,-.061,31.421,-.063,10.137,1.423,8.931,.24,rz=-19)
+    bevel(h,A,-.037,30.907,.037,10.206,.587,8.933,.199,rz=-19)
+    for k in range(5):
+        bevel(h,'sage',2.233+k*.432,30.961-.151*k,-4.434,.217,.477,.227,.166,rz=-27)
     strip(h,A,(1.27,32.79,.612),(5.172,33.183,1.476),3.681,7.844,end=(3.122,5.324))
     strip(h,D,(3.438,32.86,.738),(4.792,33.197,1.191),4.382,6.878,end=(3.997,6.181))
     strip(h,A,(4.961,33.228,1.239),(7.833,32.012,.911),3.387,5.897,end=(2.413,3.611))
@@ -88,6 +123,7 @@ def patch(b,x,y,z,size,mat,turn=-8):
 
 def sweeper(p,f):
     nightcap(p,f)
+    handle(p,f)
     b=p.body
     for s in S:
         panel(b,A,(s*2.497,14.416,-1.071,2.694),(s*2.763,24.529,-.667,2.374),
@@ -99,10 +135,17 @@ def sweeper(p,f):
         x=s*f.shoulder
         bevel(p.fore[s],'wash',x,16.261,-.091,3.611,.763,3.716,.213,rz=4*s)
         bevel(p.fore[s],U,x,15.976,-.168,3.479,.653,3.842,.198,rz=7*s)
-        bevel(p.legs[s],B,2.071*s,7.84,.053,3.178,1.371,3.661,.216,rz=5*s)
+        bands(p.legs[s],B,R(6.917,3.356,3.816,.764,2.07*s),
+              R(9.283,3.783,4.219,.913,2.07*s),R(13.128,3.541,3.961,.873,2.071*s))
+        bevel(p.legs[s],D,2.071*s,7.614,.053,3.697,1.256,4.167,.216,rz=5*s)
     belt(p,f,D,B,.21,1.337)
     for i in range(4):
-        bevel(b,'straw',1.274,17.738+1.543*i,-2.974,.317,.344,.236,.167)
+        bevel(b,'straw',1.429,17.738+1.543*i,-3.178,.398,.421,.319,.167)
+    for n in range(2):
+        strip(p.skirt,L,(-.141,16.147,-2.814),(-.924+.542*n,12.417+.369*n,-3.018),
+              .392,.441)
+        bevel(p.skirt,'straw',-.921+.541*n,12.711+.369*n,-3.083,.469,.586,.428,.181)
+    patch(p.body,2.018,17.663,-2.889,1.483,'saddle',11)
     bevel(b,'sorrel',.041,23.957,-.393,5.521,1.884,4.506,.247,rz=-7)
     bevel(b,'berryred',-.227,22.984,-2.936,1.217,1.069,1.223,.183,rz=-9)
     for s in S:
@@ -158,27 +201,42 @@ def linen(p):
 def market(p,f):
     h=p.head
     printwork=posies(p)
-    cap(h,U,30.934,10.832,8.379,3.369,-24,.661)
-    bevel(h,'cream',2.969,31.313,.169,4.923,3.832,8.564,.209,rz=-17,north=printwork)
-    bevel(h,U,3.249,31.083,-2.243,3.499,4.278,4.238,.212,rz=-31,north=printwork)
-    panel(h,U,(5.31,29.474,1.537,4.916),(2.619,33.939,.931,3.774),
-          d=7.459,fall=-.393,face=printwork)
+    cap(h,U,30.619,10.267,7.863,3.046,-14,.733)
+    bevel(h,'cream',2.974,31.557,1.447,4.611,3.878,8.247,.211,rz=-17,north=printwork)
+    bevel(h,U,3.249,31.287,.119,3.544,3.976,4.167,.207,rz=-22,north=printwork)
+    panel(h,U,(5.31,29.474,1.997,4.916),(2.474,33.583,1.431,3.773),
+          d=7.121,fall=-.393,face=printwork)
+    for i in range(3):
+        strip(h,'pique',(2.449+i*.964,33.223-i*.386,-1.984),
+              (4.073+.956*i,29.481,-1.707),.663,.917,end=(.881,.887))
+        bevel(h,'berryred',4.953+.796*i,30.313+.396*(i%2),-1.942,.443,.464,.564,.139,rz=24)
     bevel(h,U,5.197,28.609,2.386,2.029,2.134,2.077,.198,rz=17)
     for n in S:
         strip(h,U,(5.383,28.891,2.514),(5.786+.576*n,26.084+.585*n,2.741),
               .751,1.613,end=(1.259,1.866))
-    skirt(p,f,F,2.193,20.651,12.571,folds=12,edge='deep',fall=-.107)
-    skirt(p,f,A,3.671,20.527,12.979,folds=11,edge='breadcloth',top=f.hip+1.184,depth=7.161)
+    skirt(p,f,F,3.096,20.131,12.881,folds=12,edge='deep',fall=-.043)
+    skirt(p,f,A,4.021,20.347,13.343,folds=11,edge='breadcloth',top=f.hip+1.184,depth=7.161)
     q=p.skirt
     panel(q,U,(.014,8.021,-5.817,9.881),(0,16.327,-3.866,6.462),
           d=1.287,fall=.053)
     for i in range(-2,3):
         panel(q,'wash' if i%2 else U,(1.942*i,8.121,-6.111,1.767),
               (1.158*i,16.021,-4.121,1.141),d=.838,fall=.052)
-    panel(q,U,(.012,5.317,-6.341,11.527),(.029,8.979,-6.19,10.016),
+    for s in S:
+        for n in range(2):
+            edge=s*(6.179+1.751*n)
+            panel(q,A,(edge,4.213+.73*n,-5.709+n*.931,2.893),
+                  (s*(3.576+.823*n),15.447,-2.361+.487*n,1.289),
+                  d=1.471,fall=-s*.116)
+            strip(q,'breadcloth',(edge-.731*s,4.417+.73*n,-6.139+n*.917),
+                  (s*(3.503+.794*n),15.179,-2.551+.477*n),
+                  .498,.456,end=(.251,.283))
+    panel(q,U,(.012,5.841,-6.654,11.148),(.029,9.021,-6.217,10.083),
           d=1.203,face=linen(p),fall=.044,lean=.049)
     b=p.body
-    panel(b,F,(0,16.167,-3.476,7.971),(0,22.577,-3.066,7.413),d=1.111)
+    panel(b,F,(0,16.167,-3.476,7.971),(0,22.867,-3.066,7.413),d=1.111)
+    panel(b,U,(0,22.703,-3.017,5.561),(0,23.541,-2.887,5.311),d=1.291)
+    panel(b,'skin',(0,23.429,-2.663,3.941),(0,25.071,-1.487,4.577),d=1.217,face='shell_light')
     for s in S:
         strip(b,U,(s*2.71,22.344,-3.169),(s*2.694,24.514,-2.219),2.124,1.351)
         strip(b,F,(s*3.446,21.326,-3.471),(s*3.134,24.841,-1.923),.927,1.631)
@@ -189,7 +247,7 @@ def market(p,f):
                   (-.642*s,20.17+n*.832,-3.883),.323,.419)
     belt(p,f,F,'deep',.11,1.463,plain=True)
     strip(p.trim,D,(4.631,16.076,-1.739),(6.304,12.861,-4.026),.942,.816)
-    pouch(p.skirt,6.674,11.787,-4.427,4.137,4.439,2.663,roll=-16)
+    pouch(p.skirt,6.341,12.329,-4.337,4.461,4.636,2.961,roll=-14)
     bevel(p.skirt,'marigold',4.503,13.183,-4.412,1.132,1.477,2.132,.169,rz=-16)
     basket(p,f,False)
 
@@ -200,8 +258,12 @@ def ermine(b,start,finish,w,d,count):
     for i in range(count):
         t=(i+.5)/count
         h=.237*w*cos(3.03*i)
-        bevel(b,'gear',x+(u-x)*t+h,y+(v-y)*t,z+(q-z)*t-d*.457,
-              w*.193,w*.431,.269,.146,rz=12*cos(i*4))
+        xx=x+(u-x)*t
+        yy=y+(v-y)*t
+        zz=z+(q-z)*t
+        bevel(b,'pique' if i%2 else U,xx-h*.347,yy,zz-d*.279,
+              w*.916,w*.814,d*.747,.227,rz=13*sin(i*7))
+        bevel(b,'gear',xx+h,yy,zz-d*.706,w*.223,w*.394,.311,.146,rz=12*cos(i*4))
 
 
 def longtrain(p,f):
@@ -210,7 +272,7 @@ def longtrain(p,f):
     for i in range(7):
         t=i/6
         x=-6.071+18.937*t
-        y=5.336-3.846*t+.617*sin(7*t)
+        y=5.336-3.487*t+.584*sin(7*t)
         z=3.941+2.754*sin(5*t)-2.813*t
         u=-4.179+8.471*t
         v=1.327+1.768*sin(t*3.142)
@@ -219,23 +281,36 @@ def longtrain(p,f):
               back=brocade if i%2 else None)
     panel(q,A,(9.738,4.116,-1.899,6.234),(4.614,23.842,-.172,3.246),
           d=2.941,fall=-.311,face=brocade)
-    ermine(q,(13.816,1.424,-3.693),(7.641,6.194,-3.861),2.749,2.296,3)
+    ermine(q,(13.816,1.683,-3.693),(7.641,6.194,-3.861),2.749,2.296,3)
     ermine(q,(7.65,6.071,-3.833),(4.233,19.737,-2.664),2.553,2.267,5)
-    ermine(q,(13.917,1.573,-3.26),(12.181,1.967,3.021),2.671,1.981,2)
-    for s in S:
+    ermine(q,(13.917,1.937,-3.26),(12.181,2.173,3.021),2.671,1.981,2)
+    # Narrow shoulders under the mantle. Each turned-back sleeve hangs
+    # from the elbow, so the ermine falls free when he raises his arm.
+    for s,side in SIDES:
         a=p.arms[s]
         x=f.shoulder*s
-        bevel(a,A,x,23.713,.161,4.771,2.326,5.324,.187,rz=-13*s)
-        panel(a,A,(x+.843*s,19.038,-1.167,4.983),(x,23.674,-1.138,3.743),
-              d=3.041,face=brocade,fall=-.253*s)
+        bands(a,A,R(18.567,4.276,4.571,.897,x,.162,-s*.157),
+              R(21.536,4.536,4.939,1.117,x,.172,-s*.124),
+              R(23.617,4.062,4.438,.947,x-s*.177,.173,-s*.171),
+              R(24.793,3.071,3.414,.631,x-s*.889,.164,-s*.312))
+        panel(a,A,(x+.171*s,19.346,-1.971,3.719),(x,23.536,-1.594,3.331),
+              d=1.373,face=brocade,fall=-.117*s)
+        strip(a,F,(x-1.857*s,24.671,-1.527),(x+1.841*s,23.479,-1.127),
+              .776,2.916,end=(.982,2.481))
         if s<0:
-            ermine(a,(x-1.953,23.193,-2.137),(x+1.538,24.493,-1.762),2.323,2.319,3)
+            ermine(a,(x-1.999,23.557,-2.118),(x+1.611,24.536,-1.834),2.319,2.641,3)
+        cuff=a.joint('drape_'+side,x,18.617,.071)
+        bottom=10.511 if s>0 else 12.384
+        panel(cuff,A,(x+s*1.037,bottom,1.251,4.681),(x,19.946,.131,3.947),
+              d=3.911,fall=-s*.319,face=brocade)
+        ermine(cuff,(x-s*.873,bottom+.437,-1.436),(x-s*1.117,19.149,-1.783),
+               1.617,1.836,4)
         wrist=p.fore[s]
-        bevel(wrist,U,x,16.017,-.113,4.431,2.741,4.747,.196,rz=s*9)
+        bevel(wrist,U,x,16.017,-.113,3.847,2.71,4.159,.196,rz=s*9)
         for n in range(-1,2):
-            bevel(wrist,'gear',x+1.227*n,16.016+.467*cos(3*n),-2.367,
+            bevel(wrist,'gear',x+1.116*n,16.016+.416*cos(3*n),-2.157,
                   .431,.782,.386,.131,rz=7*s)
-        bevel(wrist,'wash',x,14.967,-.231,4.162,.616,4.432,.243,rz=-s*4)
+        bevel(wrist,'wash',x,14.967,-.231,3.588,.616,3.987,.243,rz=-s*4)
 
 
 def eagle(b,x):
@@ -254,21 +329,35 @@ def eagle(b,x):
         bevel(b,'ink',x+.933,Y-1.494,z+s*.946,.432,.539,.237,.216,rz=13)
         strip(b,G,(x+.002,Y-.866,z+s*.817),(x+1.423,Y-1.131,z+s*.988),.324,.344)
     strip(b,G,(x-1.196,Y-.541,z),(x+.281,Y-.391,z),1.223,1.373)
+    h=b.joint('eagle_rest',x,Y,z)
+    bevel(h,'skin',x-.339,Y+.284,z+.14,2.291,1.431,2.019,.211,rz=-7)
+    for n in range(4):
+        u=x-.951+n*.526
+        down=Y-.614+.156*abs(1.437-n)
+        strip(h,'skin',(u,Y+.483,z+.311),(u-.117,Y+.124,z-1.136),
+              .592,.694,end=(.466,.676))
+        strip(h,'skin',(u-.117,Y+.124,z-1.136),(u-.149,down,z-1.074),
+              .493,.583,end=(.423,.491))
+    strip(h,'skin',(x+.749,Y+.437,z+.266),(x+1.318,Y-.233,z-.414),.726,.774)
 
 
 def noble(p,f):
     longtrain(p,f)
     a=p.body
     for s in S:
-        panel(a,'gear',(s*1.611,14.313,-1.891,3.738),(s*1.647,23.844,-1.803,3.624),
+        panel(a,'mallet',(s*1.611,14.313,-1.891,3.738),(s*1.647,23.844,-1.803,3.624),
               d=1.914,fall=.263*s)
-        panel(a,'gear',(s*3.311,11.044,-2.016,2.821),(s*1.536,17.526,-2.121,3.997),
+        panel(a,'mallet',(s*2.947,11.044,-2.016,2.661),(s*1.536,17.526,-2.121,3.997),
               d=1.843,fall=-.687*s)
         strip(a,'seam',(s*.819,18.214,-2.57),(s*3.059,24.161,-2.624),.479,.978)
         strip(a,U,(s*.621,23.213,-2.476),(s*2.113,25.733,-1.422),1.286,1.477)
         panel(a,U,(s*.701,21.727,-2.993,1.376),(s*.246,23.761,-2.427,.845),
               d=.761,fall=.171*s)
         brass(a,2.651*s,22.397,-3.337,.614,.257)
+        strip(a,'links',(s*1.249,17.151,-3.088),(s*3.351,11.577,-2.936),.396,.427)
+        strip(a,'gear',(s*1.504,20.813,-2.928),(s*1.583,16.188,-2.981),.463,.413)
+        strip(a,'cream',(s*.424,23.311,-3.064),(s*.691,21.451,-3.388),
+              .741,.633,end=(1.347,.561))
         bevel(p.legs[s],'gear',2.094*s,8.321,-.017,2.933,3.271,3.163,.194,rz=4*s)
         bevel(p.rig.joints['shin_'+('left' if s<0 else 'right')],G,
               2.073*s,5.136,-.176,2.761,.673,2.947,.223)
@@ -280,6 +369,9 @@ def noble(p,f):
             bevel(a,G if i%2 else 'marigold',x,y,-3.377,
                   .774,.559,.459,.224,rz=i*9)
     belt(p,f,L,D,.097,1.039,-9)
+    bevel(a,D,.063,17.023,-3.051,6.436,1.054,.627,.174,rz=-7)
+    bevel(a,G,-.734,17.149,-3.339,1.708,1.041,.422,.183,rz=-7)
+    bevel(a,D,-.734,17.149,-3.547,1.139,.613,.207,.169,rz=-7)
     eagle(p.grip[-1],-f.shoulder)
 
 

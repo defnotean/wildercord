@@ -3,7 +3,15 @@ package dev.wildercord.world.sites;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.world.sites.oathhold.*;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -54,6 +62,62 @@ public final class GarthWalkTest extends ANewDay {
         check(n==24,"hours "+n);
         System.out.println("GARTH two long walks, 4 patient beds, 2 galleries, 24 work places, 4 books and 6 counters");
     }
+    private void arcade(){
+        var p=new CityFootpath(level,169,74,-620,95,-601).from(85,0,-605);
+        for(int z=-619;z<=-602;z++)p.steps(80,0,z);
+        for(int x=79;x<=86;x++)if(x!=82)p.steps(x,0,-605);
+        for(int z=-607;z<=-605;z++){
+            p.steps(79,0,z);
+            check(at(78,1,z).is(CHERRY_STAIRS),"window bench "+z);
+        }
+        var origin=new BlockPos(0,169,-580);
+        check(WashCourt.strung(level,origin),"both pegs in place");
+        check(at(82,1,-605).is(GILDED_BLACKSTONE),"reserve");
+        check(at(93,2,-611).is(WATER_CAULDRON) && at(93,3,-611).is(GOLD_BLOCK),"water spout");
+        for(int x:new int[]{80,84}){
+            var from=pos(x,2.62,-605);
+            var to=pos(82,1.5,-605);
+            var hit=level.clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,user()));
+            check(hit.getType()==HitResult.Type.BLOCK && hit.getBlockPos().equals(new BlockPos(82,170,-605)),
+                "reserve obstructed from "+x+" by "+hit.getBlockPos());
+        }
+    }
+
+    private void collectFleece(){
+        var pad=new BlockPos(82,170,-605);
+        server(()->{
+            var p=user();
+            var bag=p.getInventory();
+            bag.setSelectedSlot(8);
+            if(!bag.getItem(8).isEmpty()){
+                int slot=bag.getFreeSlot();
+                check(slot>=0 && slot!=8,"free hand for wool");
+                bag.setItem(slot,bag.removeItem(8,bag.getItem(8).getCount()));
+            }
+            var west=pos(80,1,-605);
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(level,west.x,west.y,west.z,Set.of(),-90,29,false);
+            p.setDeltaMovement(Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(8));
+        client.waitFor(mc->mc.player.onGround() && mc.player.getMainHandItem().isEmpty()
+            && mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(pad),99);
+        client.takeScreenshot(TestScreenshotOptions.of("garth_fleece_before").disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+        client.waitFor(mc->(pages(mc.player)&FLEECE)!=0,80);
+        client.waitTicks(7);
+        client.takeScreenshot(TestScreenshotOptions.of("garth_fleece_after").disableCounterPrefix());
+        server(()->{
+            var p=user();
+            check(p.getInventory().countItem(WOOL.white().asItem())==1,"one real pickup from west");
+            p.setGameMode(GameType.SPECTATOR);
+            System.out.println("GARTH collected the spare from the west through the client");
+        });
+    }
+
     private void wrong(){
         var p=user();
         var heirloom=new ItemStack(WOOL.white());
@@ -74,6 +138,7 @@ public final class GarthWalkTest extends ANewDay {
         time(2777);
         cloister();
         server(this::beds);
+        server(this::arcade);
         view("garden",81,5.492,-545,84,5.13,-572);
         loaded(89,6,-580);
         client.waitFor(mc->Playbill.watching(mc.player)!=null,90);
@@ -94,10 +159,16 @@ public final class GarthWalkTest extends ANewDay {
         view("loft",90,8.383,-584,90,8.53,-571);
         view("yard",87,3.42,-602,92,2.62,-611);
         view("wash",84,3.21,-602,81.99,2.47,-605);
+        view("arcade",85.45,2.65,-620.43,80.78,4.38,-609.73);
+        view("sheets",80.09,2.59,-609.774,77.939,3.11,-613.66);
+        view("pool",84.512,2.644,-610.393,94.784,5.341,-611);
+        view("mark",86.273,2.588,-600.396,83.329,4.097,-606.236);
+        view("bench",80.451,2.419,-605.057,78.137,1.629,-606.442);
         view("roofs",113,31.28,-530,81,6.248,-580);
         view("both",76,12.43,-623,74,8.71,-573);
         witness("Sen Bellis","sen",1);
         server(this::wrong);
+        collectFleece();
         server(this::sew);
         client.waitFor(mc->(pages(mc.player)&MEND)!=0,96);
         view("patch",85.391,3.217,-576.565,87,2.133,-576.782);

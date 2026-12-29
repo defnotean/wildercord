@@ -50,6 +50,8 @@ public final class KnightBeat extends Goal {
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
         static final AttachmentType<Long> HANDOVER=AttachmentRegistry.create(Wildercord.id("watch_docket"),
             b->b.persistent(Codec.LONG));
+        static final AttachmentType<Long> COVER=AttachmentRegistry.create(Wildercord.id("watch_double_round"),
+            b->b.persistent(Codec.LONG));
         static final AttachmentType<Long> ATE=AttachmentRegistry.create(Wildercord.id("watch_supper"),
             b->b.persistent(Codec.LONG));
         static void init(){}
@@ -72,6 +74,42 @@ public final class KnightBeat extends Goal {
         var p=m.getAttached(Data.HOME);
         return p!=null && !p.person().training();
     }
+    // The officer who actually waited on the landing covers a missing
+    // hand. Delay the meal, never skip sleep or replace a whole shift.
+    static GarrisonRoll.Task relief(GarrisonRoll.Post post,long sky,GarrisonRoll.Task duty,long covered){
+        if(sky-post.turn(sky)!=covered)return duty;
+        if(duty==BRIEF)return ROUND;
+        int meal=1288+(post.number()*747)%413;
+        if(duty==MEAL && post.turn(sky)<meal+581)return ROUND;
+        return duty;
+    }
+    private static GarrisonRoll.Task shift(Mob officer,ServerLevel level,GarrisonRoll.Post post){
+        long sky=level.getOverworldClockTime();
+        var duty=post.plan(sky,level.isRaining(),officer.getHealth()<officer.getMaxHealth()*.45F);
+        return relief(post,sky,duty,officer.getAttachedOrElse(Data.COVER,Long.MIN_VALUE));
+    }
+    static boolean canContinueReport(Mob officer,ServerLevel level){
+        var home=officer.getAttached(Data.HOME);
+        if(home==null)return true;
+        var walker=officer.getAttached(SecondLantern.Data.WALKER);
+        return !home.person().training() && shift(officer,level,home.person()).station()
+            && (walker==null || !walker.current(level.getGameTime()));
+    }
+    static boolean canPursue(Mob officer,ServerLevel level,Vec3 suspect){
+        var home=officer.getAttached(Data.HOME);
+        if(home==null)return true;
+        if(!canContinueReport(officer,level))return false;
+        // Leave the gate staffed. Its keeper deals only with trouble
+        // right beside the post, including a returning suspect.
+        return shift(officer,level,home.person())!=POST ||
+            suspect.distanceToSqr(Vec3.atBottomCenterOf(home.origin.offset(home.person().position())))<=64;
+    }
+    public static boolean covering(Mob officer){
+        var home=officer.getAttached(Data.HOME);
+        if(home==null || !(officer.level() instanceof ServerLevel level))return false;
+        long sky=level.getOverworldClockTime();
+        return sky-home.person().turn(sky)==officer.getAttachedOrElse(Data.COVER,Long.MIN_VALUE);
+    }
     static boolean available(Mob officer,ServerLevel level,Mob danger,boolean called){
         var post=officer.getAttached(Data.HOME);
         if(post==null || !GuardDetail.ready(officer) || !WatchRelief.posted(officer)
@@ -79,8 +117,7 @@ public final class KnightBeat extends Goal {
         var walker=officer.getAttached(SecondLantern.Data.WALKER);
         if(walker!=null && walker.current(level.getGameTime())
                 && (danger.getTarget()==null || !walker.guest().equals(danger.getTarget().getUUID())))return false;
-        var duty=post.person().plan(level.getOverworldClockTime(),level.isRaining(),
-                officer.getHealth()<officer.getMaxHealth()*.45F);
+        var duty=shift(officer,level,post.person());
         return WatchRelief.onDuty(duty,officer.distanceToSqr(danger),WatchRelief.protects(danger.getTarget()),called);
     }
     public static int number(Mob actor){
@@ -127,7 +164,7 @@ public final class KnightBeat extends Goal {
     private GarrisonRoll.Post owner;
     private GarrisonRoll.Task last;
     private CivicRoads.Walk stair;
-    private long check,leave,brief,report,failedAt,escort;
+    private long check,leave,brief,report,failedAt,escort,waitingFor;
     private Mob colleague;
     private Vec3 guestMark,escortMark;
     private SecondLantern.Check visit;
@@ -314,16 +351,36 @@ public final class KnightBeat extends Goal {
         String way=x==0?(z>0?"south":"north"):(x>0?"east":"west");
         return (abs(offset)>10?"the far ":"the near ")+way+" post";
     }
+    private boolean partner(Mob a,int post){
+        if(a==self || !a.isAlive() || a.isRemoved() || a.isSleeping() || a.isNoAi()
+                || a.getTarget()!=null || GuardDetail.subject(a)!=null || !(a instanceof OathForm.Knight k)
+                || k.move()!=0 || !WatchRelief.posted(a))return false;
+        var at=a.getAttached(Data.HOME);
+        return at!=null && at.number==post && base.equals(at.origin) && WatchRelief.visible(self,a)
+            && WatchRelief.visible(a,self);
+    }
+    static boolean absent(long now,long waitingSince,int patience){
+        return waitingSince>0 && now-waitingSince>=257+patience;
+    }
     private void talk(ServerLevel level,long sky,long now){
         int current=owner.caller(sky);
         boolean taking=owner.slot()==current;
         var next=owner.mate(current+(taking?-1:0));
         if(reached>1 && reached%14!=1)return;
         var partner=level.getEntitiesOfClass(Mob.class,self.getBoundingBox().inflate(5,3,5),
-            a->a!=self && a instanceof OathForm.Knight && a.isAlive() && !a.isSleeping() && a.getTarget()==null
-            && number(a)==next.number() && GuardDetail.subject(a)==null && a.hasLineOfSight(self))
-            .stream().findFirst().orElse(null);
-        if(partner==null)return;
+            a->partner(a,next.number())).stream().findFirst().orElse(null);
+        if(partner==null){
+            if(waitingFor==0)waitingFor=now;
+            long shift=sky-owner.turn(sky);
+            if(self.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)!=shift && absent(now,waitingFor,polite)){
+                self.setAttached(Data.COVER,shift);
+                motion(1);
+                say(level,taking?"No word from "+first(next.name())+". I'll walk both ends.":
+                    first(next.name())+" hasn't made it. I'll take another round before I eat.");
+            }
+            return;
+        }
+        waitingFor=0;
         var d=partner.position().subtract(self.position());
         feet.look(d.x,d.z,.7F);
         self.getLookControl().setLookAt(partner,29,32);
@@ -460,19 +517,26 @@ public final class KnightBeat extends Goal {
             escort=now+29;
             int partner=owner.opposite(sky).number();
             colleague=l.getEntitiesOfClass(Mob.class,self.getBoundingBox().inflate(17,2,17),
-                a->a!=self && a instanceof OathForm.Knight && number(a)==partner
-                    && a.getTarget()==null && !a.isSleeping() && GuardDetail.subject(a)==null && self.hasLineOfSight(a))
-                    .stream().findFirst().orElse(null);
+                a->partner(a,partner)).stream().findFirst().orElse(null);
+            if(colleague!=null && covering(self) && self.distanceToSqr(colleague)<=16){
+                // A late arrival is learned face to face, not from the
+                // fact that their chunk has just loaded.
+                self.removeAttached(Data.COVER);
+                Life.remember(colleague,self,LifeHistory.Event.COVERED,"held_the_post");
+                Life.remember(self,colleague,LifeHistory.Event.MET,"late_relief");
+                say(l,first(owner.opposite(sky).name())+"! I held the crossing for you. Are you all right?");
+            }
         }
-        if(colleague==null || !colleague.isAlive() || colleague.getTarget()!=null || colleague.isSleeping())return;
+        if(colleague==null || !colleague.isAlive() || colleague.isRemoved() || colleague.getTarget()!=null
+                || colleague.isSleeping() || GuardDetail.subject(colleague)!=null)return;
         if(lead==owner.slot()){
-            if(leave!=0 && now+8>=leave && reached<162 && self.distanceToSqr(colleague)>31){
+            if(leave!=0 && now+8>=leave && reached<162 && self.distanceToSqr(colleague)>31 && self.hasLineOfSight(colleague)){
                 leave+=13;
                 self.getLookControl().setLookAt(colleague,21,22);
             }
         }else{
             BlockPos goal=colleague.getNavigation().getTargetPos();
-            if(goal==null || colleague.getNavigation().isDone())return;
+            if(goal==null || colleague.getNavigation().isDone() || !self.hasLineOfSight(colleague))return;
             for(int j=0;j<4;j++){
                 var step=owner.room().at(j==1 || j==2?-2:-1,0,post(j));
                 if(checkpoint!=j && base.offset(step).equals(goal)){
@@ -538,9 +602,10 @@ public final class KnightBeat extends Goal {
     @Override public void tick(){
         if(!(self.level() instanceof ServerLevel l) || owner==null || self.isSleeping())return;
         long now=l.getGameTime(),sky=l.getOverworldClockTime();
-        var use=owner.plan(sky,l.isRaining(),self.getHealth()<self.getMaxHealth()*.45F);
+        var use=shift(self,l,owner);
         if(use!=last){
-            failedAt=brief=leave=escort=0;colleague=null;visit=null;
+            if(!use.station())WatchRelief.forget(self);
+            failedAt=brief=waitingFor=leave=escort=0;colleague=null;visit=null;
             destination=null;
             if(use==BRIEF)leg=-1;
             check=0;last=use;motion(0);

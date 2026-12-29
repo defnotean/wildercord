@@ -850,7 +850,7 @@ public final class BedrockGeoRig {
                 (node.name.equals("haft") || node.name.equals("board") || node.name.equals("edge")
                 || node.name.equals("pommel")))return;
         // The near face has separate eyelids, brows, pupils and lips.
-        boolean handPose="expression_hands".equals(carried);
+        boolean handPose="expression_hands".equals(carried) || "talking_worker".equals(carried);
         if(handPose && node.name.startsWith("static_fingers_"))return;
         if((performing || "expression".equals(carried) || handPose) && ("fine_face".equals(node.name) || "blink".equals(node.name)
                 || "mouth".equals(node.name) || "still_eyes".equals(node.name)))return;
@@ -865,7 +865,7 @@ public final class BedrockGeoRig {
         // from the torso. Put those down with the single-hand tools.
         if(("unarmed".equals(carried) || "bedside".equals(carried))
                 && (node.name.equals("apples") || node.name.equals("loaves")))return;
-        if("unarmed".equals(carried) && node.name.startsWith("grip_"))return;
+        if(("unarmed".equals(carried) || "talking_worker".equals(carried)) && node.name.startsWith("grip_"))return;
         if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("road_hat") || node.name.equals("pack")
                 || node.name.equals("cape") || node.name.equals("queue")))return;
 		if (carried != null && node.name.startsWith("kit_") && !node.name.equals(carried)

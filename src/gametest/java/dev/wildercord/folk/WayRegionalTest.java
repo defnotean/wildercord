@@ -208,6 +208,14 @@ public final class WayRegionalTest extends BuildingGallery {
         });
         client.waitTicks(39);
         client.takeScreenshot(TestScreenshotOptions.of("way_tea_work").disableCounterPrefix());
+        server(()->{
+            var potter=people.get(KILNKEEPER);
+            var floor=WayLife.home(potter,level);
+            var tool=floor.north();
+            check(level.getBlockState(tool).is(Blocks.FURNACE),"no kiln");
+            check(WayLife.working(potter)<0 || new WayStation(floor,tool,0).arrived(potter.position()),
+                "working while off the floor "+potter.position());
+        });
         for(int i=0;i<130 && !ready;i++){
             server(()->ready=people.entrySet().stream().allMatch(e->e.getKey()==REEDKEEPER
                     || WayLife.mine(e.getValue(),e.getKey(),user()).phase()==READY));
@@ -218,7 +226,8 @@ public final class WayRegionalTest extends BuildingGallery {
             var p=user();
             for(var job:ALL){
                 var m=people.get(job);
-                check(level.getEntity(m.getUUID())==m && WayLife.stored(m)==null,"unworked "+job+" "+m.position());
+                check(level.getEntity(m.getUUID())==m && WayLife.stored(m)==null,"unworked "+job+" "+m.position()+" clock "+WayLife.working(m)+
+                    " home "+WayLife.home(m,level)+" shift "+WayLife.current(m,job)+" order "+WayLife.mine(m,job,p));
                 var status=WayLife.mine(m,job,p);
                 check(status.phase()==(job==REEDKEEPER?PROMISED:READY),"work status "+job+" "+status);
                 if(Life.history(m).last(Life.identity(p),LifeHistory.Event.INVITED)!=null)notices++;

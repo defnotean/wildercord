@@ -9,6 +9,44 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpeakingPoseTest {
+    @Test void theDancerOnlyUnclenchesAfterSheTriesTheBraid(){
+        var tryIt=Speech.get("tyne/hand");
+        var first=SpeakingPose.frame(tryIt,tryIt.duration()/2,true,0,0,6);
+        var worked=Speech.get("tyne/thumb");
+        var now=SpeakingPose.frame(worked,worked.duration()*4/5,true,0,0,6);
+        assertTrue(now.worry()<first.worry()-.4 && now.joy()>first.joy()+.5);
+        var pink=Speech.get("nash/pink");
+        var hit=SpeakingPose.frame(pink,pink.duration()/10,true,0,0,7);
+        var smile=SpeakingPose.frame(pink,pink.duration()*3/4,true,0,0,7);
+        assertTrue(hit.tired()>.7 && smile.joy()>.6 && smile.anger()==0);
+    }
+    @Test void losingTheSilkAndGettingTheTurnAreDifferentPerformances(){
+        var stop=Speech.get("willow/no");
+        var turn=Speech.get("willow/ready");
+        var lost=SpeakingPose.frame(stop,stop.duration()/3,true,0,0,23);
+        var relief=SpeakingPose.frame(turn,turn.duration()/2,true,0,0,23);
+        assertTrue(lost.worry()>.8 && lost.joy()<0 && lost.roll()<0);
+        assertTrue(relief.joy()>.88 && relief.worry()<.15);
+        assertEquals(SpeakingPose.Action.REACH,lost.action());
+        assertEquals(SpeakingPose.Action.LAUGH,relief.action());
+    }
+    @Test void theSecondLightIsReliefAndTheLostPocketStillHurtsBehindTheJoke(){
+        var anger=Speech.get("alix/shoe");
+        var clash=SpeakingPose.frame(anger,anger.duration()/2,true,0,0,3);
+        assertTrue(clash.anger()>.62 && clash.joy()<0);
+        var reaction=SpeakingPose.frame(anger,anger.duration()*3/4,false,0,0,2);
+        assertTrue(reaction.worry()>.66 && reaction.anger()<clash.anger()/2);
+        assertEquals(Speech.Mouth.CLOSED,reaction.mouth());
+        var one=Speech.get("alix/one");
+        var two=Speech.get("alix/two");
+        var cautious=SpeakingPose.frame(one,one.duration()*3/4,true,0,0,3);
+        var home=SpeakingPose.frame(two,two.duration()*3/4,true,0,0,3);
+        assertTrue(home.joy()>cautious.joy()+.3);
+        assertEquals(SpeakingPose.Action.THANK,home.action());
+        var loss=Speech.get("leonid/cut");
+        var memory=SpeakingPose.frame(loss,loss.duration()*3/4,true,0,0,2);
+        assertTrue(memory.worry()>.3 && memory.joy()>.56);
+    }
     @Test void theKeeperRelaxesAfterTheBellAndDropsHerGazeAtTheDoor(){
         var breath=Speech.get("pella/well");
         var start=SpeakingPose.frame(breath,320,true,0,0,12);

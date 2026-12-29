@@ -40,6 +40,6 @@ final class MasqueStep extends Goal {
         float yaw=Mth.rotLerp(.318F,actor.getYRot(),step.yaw());
         actor.setYRot(yaw);
         actor.setYBodyRot(yaw);
-        actor.setYHeadRot(yaw);
+        actor.setYHeadRot(actor.day().stage().glance(yaw));
     }
 }

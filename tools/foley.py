@@ -48,13 +48,14 @@ def files(bank, cues):
                     yield f"{bank}_{env}_{key}", radius, f"{env}_{key}_{i+1}", (reel, start, end)
 
 
-def add_sounds(bank, cues, events, kit):
+def add_sounds(bank, cues, events, kit, *, part=None):
+    category = part or bank
     for key, distance, stem, _ in files(bank, cues):
-        if key in events and kit.get(key) != {"part": bank}:
+        if key in events and kit.get(key) != {"part": category}:
             raise ValueError("Name conflict " + key)
         group = events.setdefault(key, {"subtitle": "subtitles.wildercord." + key, "sounds": []})
         group["sounds"].append({"name": f"wildercord:{bank}/{stem}", "attenuation_distance": distance})
-        kit[key] = {"part": bank}
+        kit[key] = {"part": category}
 
 
 def source(bank, reel, sources):

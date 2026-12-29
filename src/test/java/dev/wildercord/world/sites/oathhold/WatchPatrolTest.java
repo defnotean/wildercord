@@ -29,6 +29,36 @@ class WatchPatrolTest {
         assertEquals(SWING,WatchPatrol.choose(true,2,1.5,THRUST,false,false));
         assertEquals(SWING,WatchPatrol.choose(false,1,1.5,DRIVE,false,false));
     }
+    @Test void peopleWithTheSameRankMakeDifferentCalls(){
+        var steady=WatchPatrol.Manner.of(87,51,13);
+        var hurried=WatchPatrol.Manner.of(47,71,88);
+        var protective=WatchPatrol.Manner.of(36,85,65);
+        assertEquals(WatchPatrol.Manner.STEADY,steady);
+        assertEquals(WatchPatrol.Manner.IMPATIENT,hurried);
+        assertEquals(WatchPatrol.Manner.PROTECTIVE,protective);
+        assertTrue(steady.cover(false,0));
+        assertFalse(hurried.cover(false,0));
+        assertTrue(hurried.pause<steady.pause);
+        assertTrue(protective.priority(95,0,true,false)<protective.priority(7,0,false,false));
+        assertTrue(hurried.priority(95,0,true,false)>hurried.priority(7,0,false,false));
+        for(var manner:WatchPatrol.Manner.values()){
+            assertTrue(manner.priority(6,0,false,false)<manner.priority(3,1,true,false));
+            assertTrue(manner.cover(true,0));
+            assertFalse(manner.cover(true,1));
+            assertNotEquals(manner.settled(false),manner.settled(true));
+        }
+    }
+    @Test void aLiveRouteEndsAtTheActualPostOrTimesOut(){
+        var p=new net.minecraft.world.phys.Vec3(53,218,47);
+        var route=new WatchPatrol.Return(p,new UUID(9,3),3367);
+        assertTrue(route.plausible(3366,p.add(16,-2,7)));
+        assertFalse(route.plausible(3367,p));
+        assertFalse(route.plausible(3100,p.add(29,0,0)));
+        assertFalse(route.plausible(3100,p.add(0,7,0)));
+        assertFalse(route.arrived(p.add(0,1,0)));
+        assertFalse(route.arrived(p.add(2.1,0,0)));
+        assertTrue(route.arrived(p.add(.57,.11,.4)));
+    }
     @Test void retreatCannotCutBetweenTheThreatAndItsVictim(){
         var at=net.minecraft.world.phys.Vec3.ZERO;
         var threat=at.add(0,0,1.2);

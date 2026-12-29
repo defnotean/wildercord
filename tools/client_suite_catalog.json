@@ -1841,6 +1841,234 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.StreetWeatherTest"]
   },
+  "second-wick": {
+    "description": "Meet Alix and Leonid at the pier, offer thread and watch the two lights on the following evening.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.SecondWickPlayTest"]
+  },
+  "wick-choices": {
+    "description": "Follow the pier through a missed meeting, mediation, blame and the decision they make alone.",
+    "purpose": "area",
+    "expectedCount": 4,
+    "entries": [
+      "dev.wildercord.world.sites.oathhold.WickUnaidedTest",
+      "dev.wildercord.world.sites.oathhold.WickMissedTest",
+      "dev.wildercord.world.sites.oathhold.WickMediationTest",
+      "dev.wildercord.world.sites.oathhold.WickBlameTest"
+    ]
+  },
+  "master-returns": {
+    "description": "Meet all sixteen masters again, testing challenge memory, habits and the chance to change tactics.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterReturnTest"]
+  },
+  "shared-counter": {
+    "description": "Give another customer room at the counter and let both workers reach their places.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.SharedCounterTest"]
+  },
+  "animal-revisit": {
+    "description": "Meet familiar animals again and check which visits they remember.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RevisitTest"]
+  },
+  "homestead": {
+    "description": "Follow a herd animal, a former keeper, a split and a spirit companion across a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.HomesteadTest"]
+  },
+  "road-replies": {
+    "description": "Carry a sealed letter back to the friend who earned it.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadReplyJourneyTest"]
+  },
+  "road-keepsakes": {
+    "description": "Revisit the private keepsake outcomes from the Lantern Register.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadReplyKeepsakeTest"]
+  },
+  "road-outings": {
+    "description": "Return to the people who shared the Register journeys.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RoadReplyOutingTest"]
+  },
+  "foundry-sound": {
+    "description": "Listen for a craftsman at work. Check the visible step, room, distance and live playback.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FoundrySoundTest"]
+  },
+  "counter-relief": {
+    "description": "Cover another worker's counter and ask a neighbour where to find the usual keeper after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.MindingTheCounterTest"]
+  },
+  "household": {
+    "description": "Follow two village generations, a real pasture birth and a conversion through a reloaded world.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.HouseholdTest"]
+  },
+  "low-bind": {
+    "description": "Watch a Rime pair meet low, rise through the bind and yield to an actual bystander.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.LowBindTest"]
+  },
+  "school-rest": {
+    "description": "Follow a disciple into a low hunt, kneeling vigil and nap. Track their feet as they rise.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SchoolRestPlayTest"]
+  },
+  "number-nine": {
+    "description": "Follow the Dune Temple survey through the ward, the Surveyor, a field report and a new address.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.NumberNineJourneyTest"]
+  },
+  "lunch-shift": {
+    "description": "Walk with Darius as Gideon minds the counter, share the kitchen and return for the handover.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LunchShiftTest"]
+  },
+  "lantern-memory": {
+    "description": "Call the same wisp after two reloads, healing and an interrupted journey.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.familiar.LanternMemoryTest"]
+  },
+  "enemy-cue": {
+    "description": "Hear the spell actually prepared by an enemy. Check interrupted and obstructed casts.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.events.EnemyCueTest"]
+  },
+  "trench-hearing": {
+    "description": "Escape a chain beneath the waves and listen for the seven distinct dives.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.ocean.TrenchHearingTest"]
+  },
+  "ground-end": {
+    "description": "Help Willow and June rehearse, wait at the gold and see how the show changes.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.GroundEndPlayTest"]
+  },
+  "ground-break": {
+    "description": "Miss or rush the appointment, offer an apology and return to the wheel.",
+    "purpose": "area",
+    "expectedCount": 2,
+    "entries": [
+      "dev.wildercord.world.sites.oathhold.GroundMissTest",
+      "dev.wildercord.world.sites.oathhold.GroundPressTest"
+    ]
+  },
+  "ground-reprise": {
+    "description": "Watch the quiet duet, the public alternative and their own decision without help.",
+    "purpose": "area",
+    "expectedCount": 3,
+    "entries": [
+      "dev.wildercord.world.sites.oathhold.GroundQuietTest",
+      "dev.wildercord.world.sites.oathhold.GroundRedTest",
+      "dev.wildercord.world.sites.oathhold.GroundUnaidedTest"
+    ]
+  },
+  "ground-gifts": {
+    "description": "Bring a marker and follow both alternative stage signals to their conclusion.",
+    "purpose": "area",
+    "expectedCount": 2,
+    "entries": [
+      "dev.wildercord.world.sites.oathhold.GroundSleeveTest",
+      "dev.wildercord.world.sites.oathhold.GroundChimeTest"
+    ]
+  },
+  "private-return": {
+    "description": "Protect the sealed recipient at a second counter. Revisit the original guest.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.GroundSecretTest"]
+  },
+  "road-witnesses": {
+    "description": "Revisit the other six witnesses after voyages, late returns and village errands.",
+    "purpose": "area",
+    "expectedCount": 2,
+    "entries": [
+      "dev.wildercord.folk.RoadReplyWatersideTest",
+      "dev.wildercord.folk.RoadReplyLongWayTest"
+    ]
+  },
+  "bridle-fox": {
+    "description": "Meet a recalled skyray and an injured fox, follow the keeper and reopen their world.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.BridleFoxTest"]
+  },
+  "visitor-choices": {
+    "description": "Test two separate non-payload visitors choosing different turns, declining and returning.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.bedrock.VisitorConversationTest"]
+  },
+  "master-rematches": {
+    "description": "Meet a master a second time, switch habits and compare a familiar visitor with a fresh partner.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterRecallTest"]
+  },
+  "secret-sound": {
+    "description": "Listen to the secret releases and a committed spellblade from inside the client.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.SecretSoundTest"]
+  },
+  "lesson-sound": {
+    "description": "Exercise a toll, reel, interrupted flight, field rewrite, relay and severed zone.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.LessonSoundTest"]
+  },
+  "return-lesson": {
+    "description": "Earn a second chance against the same pupil and mark the jacket during a safe opening.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.ReturnLessonTest"]
+  },
+  "book-and-gills": {
+    "description": "Hear from a returning keeper. Reopen the coffer and check how a dormouse responds after a real absence.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.BookAndGillsTest"]
+  },
+  "forge-bellows": {
+    "description": "Match the three bursts to the opening grille and verify the stone shelter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.cast.ForgeBellowsTest"]
+  },
+  "marigold-grip": {
+    "description": "Carry thread to Tyne and Nash in the market, see what they make of it and come back after the next performance.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.MarigoldTest"]
+  },
+  "market-home": {
+    "description": "Block the pantry and follow a resident all the way back to bed and to the next morning shift.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.MarketHomeTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

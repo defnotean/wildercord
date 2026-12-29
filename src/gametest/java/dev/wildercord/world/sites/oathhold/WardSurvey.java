@@ -2,6 +2,7 @@ package dev.wildercord.world.sites.oathhold;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Bring together sixteen real addresses, one of each type per district.
@@ -31,8 +32,50 @@ public final class WardSurvey {
         new Sample(264,696,32,128)
     );
 
-    public static void draw(OathholdCanvas c){
-        for(var s:SAMPLES){
+    /** Eight more real blocks in a second clearing. This covers both
+     * types of well in every quarter and all nine workshop trades. */
+    private static final List<Sample> WELLS=List.of(
+        new Sample(-840,-888,176,32),
+        new Sample(72,-504,224,32),
+        new Sample(-888,600,272,32),
+        new Sample(120,696,320,32),
+        new Sample(-888,-792,176,80),
+        new Sample(168,-360,224,80),
+        new Sample(-888,504,272,80),
+        new Sample(72,408,320,80)
+    );
+
+    public record Sill(String trade,int x,int z,int face,Block work,int bench){}
+    public record Well(String name,int x,int z,int bucket){}
+    public static List<Sill> sills(){
+        var list=new ArrayList<Sill>();
+        for(var s:WELLS){
+            var town=WardPlan.at(s.x-20,s.z-20);
+            var pair=WardStreets.addresses(town);
+            for(int i=0;i<pair.length;i++){
+                var w=ServiceWindow.at(town,pair[i],i);
+                list.add(new Sill(w.trade().name().toLowerCase(java.util.Locale.ROOT),s.dx()+w.u(w.hand()*4),
+                    s.dz()+w.z(),w.face(),ServiceWindow.tool(w.trade()).getBlock(),
+                    w.home()==0?s.dx()+w.u(-w.hand()*4):0));
+            }
+        }
+        return list;
+    }
+    public static List<Well> wells(){
+        var list=new ArrayList<Well>();
+        for(var s:WELLS){
+            var town=WardPlan.at(s.x-20,s.z-20);
+            boolean roof=town.roll()/3%3==2;
+            String name=WardStreets.theme(town).name().toLowerCase(java.util.Locale.ROOT);
+            list.add(new Well(name+(roof?"_hoist":"_spring"),s.u,s.v,roof?-1:1));
+        }
+        return list;
+    }
+    public static void draw(OathholdCanvas c){draw(c,SAMPLES);}
+    public static void courtyards(OathholdCanvas c){draw(c,WELLS);}
+
+    private static void draw(OathholdCanvas c,List<Sample> sites){
+        for(var s:sites){
             var clip=c.clip();
             if(!c.intersects(s.u-24,s.v-24,s.u+23,s.v+23))continue;
             var bound=new BoundingBox(Math.max(clip.minX(),s.u-24),clip.minY(),Math.max(clip.minZ(),s.v-24),

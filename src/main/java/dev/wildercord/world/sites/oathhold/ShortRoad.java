@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -154,6 +156,35 @@ final class ShortRoad {
             || p.containerMenu!=p.inventoryMenu || FolkTalk.inConversation(p)))end(p);
     }
 
+    // Navigation can finish a whole paving stone short of its goal.
+    // On a level, clear approach take the final steps in person. Keep
+    // the same speaking distance, and use navigation for any detour.
+    static Vec3 stride(Vec3 gap,double pace,boolean shy){
+        if(abs(gap.y)>.24 || gap.lengthSqr()<=6.25 || gap.horizontalDistanceSqr()>42.25)return Vec3.ZERO;
+        double d=gap.horizontalDistance();
+        double step=min(d-2.28,min(.135,pace)*(shy?.63:.81));
+        return new Vec3(gap.x*step/d,0,gap.z*step/d);
+    }
+    private boolean approach(ServerLevel level,Vec3 gap){
+        if(!me.onGround())return false;
+        var step=stride(gap,day.hours().speed(),shy());
+        if(step==Vec3.ZERO)return false;
+        var to=BlockPos.containing(me.position().add(step));
+        if(!level.hasChunkAt(to) || !level.getFluidState(to).isEmpty())return false;
+        var floor=to.below();
+        var support=level.getBlockState(floor);
+        if(!support.isCollisionShapeFullBlock(level,floor) || !support.getFluidState().isEmpty() ||
+            support.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK))return false;
+        var pass=me.getBoundingBox().expandTowards(step);
+        if(!level.noCollision(me,pass) || !level.getEntitiesOfClass(LivingEntity.class,pass,
+                a->a!=me && a.isAlive() && !a.isSpectator()).isEmpty())return false;
+        me.getNavigation().stop();
+        me.setXxa(0);me.setZza(0);
+        me.move(MoverType.SELF,step);
+        faults=0;
+        return true;
+    }
+
     /** Called by the existing schedule, never by a parallel movement goal. */
     boolean move(ServerLevel l){
         var p=visitor(l);
@@ -185,6 +216,7 @@ final class ShortRoad {
             if(!see){me.getNavigation().stop();return true;}
             me.showTask(Task.LEAVE);
             if(shy() && age<19)return true;
+            if(approach(l,d))return true;
             if(age%16==1 || me.getNavigation().isDone() && age%9==0){
                 var nav=me.getNavigation();
                 var stop=p.position().add(new Vec3(d.x,0,d.z).normalize().scale(-1.67));

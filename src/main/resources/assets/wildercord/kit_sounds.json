@@ -3126,6 +3126,63 @@
     "tell_zap": {
       "part": "neutral"
     },
+    "thalassor_breach_dive": {
+      "part": "monster"
+    },
+    "thalassor_breach_surge": {
+      "part": "monster"
+    },
+    "thalassor_breath": {
+      "part": "monster"
+    },
+    "thalassor_call": {
+      "part": "monster"
+    },
+    "thalassor_death": {
+      "part": "monster"
+    },
+    "thalassor_eddy_crush": {
+      "part": "monster"
+    },
+    "thalassor_eddy_draw": {
+      "part": "monster"
+    },
+    "thalassor_hurt": {
+      "part": "monster"
+    },
+    "thalassor_jaw_open": {
+      "part": "monster"
+    },
+    "thalassor_jaw_snap": {
+      "part": "monster"
+    },
+    "thalassor_jet_break": {
+      "part": "monster"
+    },
+    "thalassor_jet_draw": {
+      "part": "monster"
+    },
+    "thalassor_lure_burst": {
+      "part": "monster"
+    },
+    "thalassor_lure_glow": {
+      "part": "monster"
+    },
+    "thalassor_net_close": {
+      "part": "monster"
+    },
+    "thalassor_net_pull": {
+      "part": "monster"
+    },
+    "thalassor_roar": {
+      "part": "monster"
+    },
+    "thalassor_tail_coil": {
+      "part": "monster"
+    },
+    "thalassor_tail_whip": {
+      "part": "monster"
+    },
     "tideward_glass_warning": {
       "part": "tideward"
     },
@@ -3191,6 +3248,42 @@
     },
     "time_wind": {
       "part": "time"
+    },
+    "voice_alix_come": {
+      "part": "voice"
+    },
+    "voice_alix_home": {
+      "part": "voice"
+    },
+    "voice_alix_late": {
+      "part": "voice"
+    },
+    "voice_alix_one": {
+      "part": "voice"
+    },
+    "voice_alix_pocket": {
+      "part": "voice"
+    },
+    "voice_alix_sew": {
+      "part": "voice"
+    },
+    "voice_alix_shoe": {
+      "part": "voice"
+    },
+    "voice_alix_thread": {
+      "part": "voice"
+    },
+    "voice_alix_tonight": {
+      "part": "voice"
+    },
+    "voice_alix_two": {
+      "part": "voice"
+    },
+    "voice_alix_watch": {
+      "part": "voice"
+    },
+    "voice_alix_wick": {
+      "part": "voice"
     },
     "voice_cuff_alone": {
       "part": "voice"
@@ -3339,6 +3432,90 @@
     "voice_hua_want": {
       "part": "voice"
     },
+    "voice_june_alone": {
+      "part": "voice"
+    },
+    "voice_june_following": {
+      "part": "voice"
+    },
+    "voice_june_lower": {
+      "part": "voice"
+    },
+    "voice_june_mark": {
+      "part": "voice"
+    },
+    "voice_june_mouth": {
+      "part": "voice"
+    },
+    "voice_june_short": {
+      "part": "voice"
+    },
+    "voice_june_top": {
+      "part": "voice"
+    },
+    "voice_june_torn": {
+      "part": "voice"
+    },
+    "voice_june_turn": {
+      "part": "voice"
+    },
+    "voice_june_wait": {
+      "part": "voice"
+    },
+    "voice_leonid_answer": {
+      "part": "voice"
+    },
+    "voice_leonid_braid": {
+      "part": "voice"
+    },
+    "voice_leonid_carry": {
+      "part": "voice"
+    },
+    "voice_leonid_cut": {
+      "part": "voice"
+    },
+    "voice_leonid_give": {
+      "part": "voice"
+    },
+    "voice_leonid_hem": {
+      "part": "voice"
+    },
+    "voice_leonid_late": {
+      "part": "voice"
+    },
+    "voice_leonid_one": {
+      "part": "voice"
+    },
+    "voice_leonid_other": {
+      "part": "voice"
+    },
+    "voice_leonid_pier": {
+      "part": "voice"
+    },
+    "voice_leonid_saved": {
+      "part": "voice"
+    },
+    "voice_leonid_shell": {
+      "part": "voice"
+    },
+    "voice_nash_bite": {
+      "part": "voice"
+    },
+    "voice_nash_nose": {
+      "part": "voice"
+    },
+    "voice_nash_pincers": {
+      "part": "voice"
+    },
+    "voice_nash_pink": {
+      "part": "voice"
+    },
+    "voice_nash_sweets": {
+      "part": "voice"
+    },
+    "voice_nash_wrap": {
+      "part": "voice"
+    },
     "voice_pebble_admit": {
       "part": "voice"
     },
@@ -3453,6 +3630,24 @@
     "voice_slate_wrist": {
       "part": "voice"
     },
+    "voice_tyne_closer": {
+      "part": "voice"
+    },
+    "voice_tyne_ferry": {
+      "part": "voice"
+    },
+    "voice_tyne_hand": {
+      "part": "voice"
+    },
+    "voice_tyne_thumb": {
+      "part": "voice"
+    },
+    "voice_tyne_weight": {
+      "part": "voice"
+    },
+    "voice_tyne_win": {
+      "part": "voice"
+    },
     "voice_valo_ask": {
       "part": "voice"
     },
@@ -3475,6 +3670,42 @@
       "part": "voice"
     },
     "voice_valo_spring": {
+      "part": "voice"
+    },
+    "voice_willow_apology": {
+      "part": "voice"
+    },
+    "voice_willow_choice": {
+      "part": "voice"
+    },
+    "voice_willow_crowd": {
+      "part": "voice"
+    },
+    "voice_willow_edge": {
+      "part": "voice"
+    },
+    "voice_willow_first": {
+      "part": "voice"
+    },
+    "voice_willow_here": {
+      "part": "voice"
+    },
+    "voice_willow_no": {
+      "part": "voice"
+    },
+    "voice_willow_please": {
+      "part": "voice"
+    },
+    "voice_willow_ready": {
+      "part": "voice"
+    },
+    "voice_willow_secret": {
+      "part": "voice"
+    },
+    "voice_willow_shake": {
+      "part": "voice"
+    },
+    "voice_willow_start": {
       "part": "voice"
     },
     "void_anchor_clank": {

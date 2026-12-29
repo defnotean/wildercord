@@ -446,6 +446,9 @@ public final class FolkPortrait {
             if(role==SectRole.ELDER)kit="kit_ember";
             if(role==SectRole.SWEEPER && (pupil!=SectCast.GARDENER || duty!=SectDuty.IDLE))kit="kit_broom";
         }
+        var rest=dev.wildercord.client.auraworld.SchoolRest.sample(m,act,kit,t,partial,
+            sparring==null && m.matchStart()==0 && !m.skyWatch() && !m.isSleeping() && v.walkAnimationSpeed<.06F);
+        if(rest!=null){act=rest.clip();seconds=rest.seconds();w=rest.blend();}
         return new Frame(rig,dye,scale,yaw,age,act,seconds,w,
             m.skyWatch() || duty==SectDuty.IDLE || duty==SectDuty.BOW || duty==SectDuty.SPEAK?1:0,kit,0,hand);
     }

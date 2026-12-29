@@ -17,59 +17,59 @@ POSES=(
     ((1,-3,-1),(10,17,-3),(6.1,12,2.7,1),
      ((6.031,15.746,-5.552),(1,-1,.24),(17,-9,-6)),
      ((-7.792,19.837,-5.369),(-1,-.96,.44),(13,-17,19))),
-    ((1,-11,1),(11,14,-2),(11.8,14,2.2,-1),
+    ((1,-11,1),(15,12,-2),(11.8,14,2.2,-1),
      ((9.378,18.984,-6.603),(1,-1,.56),(0,7,-5.9)),
      ((-7.017,15.163,-4.47),(-1,-.43,.79),(17,8,-29))),
     ((2,-4,-1),(12,16,-5),(13.1,16,3.1,1),
      ((6.731,21.291,-6.763),(1,-.51,.19),(43,22,-33)),
      ((-7.241,16.322,-2.613),(-1,-.27,.331),(0,0,0))),
-    ((-1,6,1),(11,19,8),(6.1,13,2.1,1),
+    ((-1,6,1),(13,1,6),(6.1,13,2.1,1),
      ((.211,17.376,-5.861),(1,-1,.67),(-2,-4,0)),
      ((-10.611,27.076,-4.713),(-.69,-1,.24),(7,-8,-11))),
-    ((-2,7,-1),(11,-15,3),(5.31,13,4.2,1),
+    ((-2,11,-1),(14,7,-4),(5.31,13,2.7,1),
      ((5.761,17.282,-6.933),(1,-1,.3),(0,0,0)),
      ((-5.761,17.282,-6.933),(-1,-1,.3),(0,0,0))),
-    ((0,-6,-3),(9,3,6),(9.18,16,5.3,-1),
-     ((4.247,16.887,-3.736),(1,0,.05),(10,-33,-12)),
-     ((-5.976,21.357,-5.217),(-1,-1,.13),(-8,4,22))),
-    ((0,-11,-.7),(9,-13,5),(11.513,16,3.717,1),
-     ((7.946,15.913,-4.937),(1,-1,.09),(-5,-6,4)),
-     ((-9.384,25.417,-5.158),(-1,-1,.23),(3,-16,5))),
-    ((1,3,-2),(8,2,-3),(4.7,10,2.11,-1),
-     ((5.271,17.274,-6.671),(1,-1,.43),(-4,5,2)),
-     ((-6.741,20.844,-5.67),(-1,-1,.42),(6,-8,23))),
-    ((-1,2,-2),(3,6,0),(6.31,8,3.03,-1),
-     ((5.483,17.568,-5.849),(1,-1,.07),(3,13,-14)),
-     ((-7.914,23.925,-5.533),(-1,-1,.07),(5,-18,7))),
-    ((1,-12,1),(13,-13,7),(8.24,18,4.319,1),
-     ((13.676,21.899,-2.517),(.31,-1,.569),(9,-8,-13)),
+    ((1,4,3),(14,13,-3),(8.06,17,3.737,1),
+     ((4.417,16.971,-3.336),(1,0,.05),(10,-33,-12)),
+     ((-6.889,21.533,-4.894),(-1,-1,.13),(-3,3,18))),
+    ((0,-3,-.7),(9,8,3),(11.513,16,3.717,1),
+     ((8.328,16.389,-4.291),(1,-1,.09),(-4,-6,2)),
+     ((-9.383,26.391,-4.812),(-1,-1,.23),(2,-11,3))),
+    ((1,2,-1),(10,13,0),(4.7,10,1.93,-1),
+     ((4.417,17.438,-6.341),(1,-1,.43),(-3,21,2)),
+     ((-7.688,21.911,-5.67),(-1,-1,.42),(4,-8,14))),
+    ((1,12,1),(8,18,1),(6.31,8,2.227,-1),
+     ((4.286,17.657,-5.337),(1,-1,.07),(3,-4,-3)),
+     ((-7.977,24.843,-5.197),(-1,-1,.07),(5,-18,7))),
+    ((1,-13,1),(17,-9,5),(8.24,18,2.897,1),
+     ((13.427,22.887,-3.111),(.31,-1,.569),(9,-8,-13)),
      ((-5.707,23.831,-5.927),(-1,-1,.43),(3,8,3))),
     ((1,-17,1),(-1,-9,-5),(12.21,19,3.671,-1),
-     ((7.415,14.91,-3.214),(1,-.25,.77),(183,4,7)),
+     ((5.933,14.347,-2.119),(1,-.25,.77),(187,7,13)),
      ((-4.244,17.451,-3.471),(-1,-.19,.17),(0,0,0))),
-    ((0,-12,-2),(16,7,7),(5.4,11,3.183,1),
-     ((8.677,18.651,-5.617),(1,-1,.33),(0,0,0)),
-     ((-11.933,25.193,-4.976),(-1,-1,.12),(1,13,-3))),
-    ((-1,-19,-1),(4,21,-1),(12.04,12,5.718,1),
-     ((11.624,16.354,-2.052),(1,-1,.397),(-2,3,-5)),
-     ((-5.147,16.921,-3.594),(-1,-.34,.139),(0,0,0))),
-    ((1,-11,-1),(8,-13,-7),(7.3,16,5.317,1),
-     ((6.848,14.943,-3.218),(1,-1,.21),(-3,4,-4)),
+    ((0,-13,-1),(22,-7,4),(5.4,11,3.183,1),
+     ((8.463,19.824,-5.681),(1,-1,.33),(0,-12,-3)),
+     ((-10.927,26.471,-4.713),(-1,-1,.12),(0,-11,0))),
+    ((-1,-17,-1),(6,-1,1),(11.37,14,4.417,1),
+     ((11.633,16.354,-2.393),(1,-1,.397),(0,6,.8)),
+     ((-5.447,16.941,-3.566),(-1,-.19,.306),(0,0,0))),
+    ((1,-11,-1),(12,4,-5),(7.3,16,4.711,1),
+     ((7.611,14.934,-2.779),(1,-1,.21),(0,4,0)),
      ((-6.984,22.343,-4.572),(-1,-1,.21),(0,-8,-6))),
-    ((-3,-21,-1),(8,-10,5),(5.1,14,4.7,1),
+    ((-2,-13,-1),(14,9,4),(5.1,14,3.517,1),
      ((5.561,17.731,-6.773),(1,-1,.27),(0,0,0)),
      ((-5.561,17.731,-6.773),(-1,-1,.27),(0,0,0))),
-    ((1,-17,-3),(11,-14,-2),(7.73,18,4.17,-1),
-     ((4.121,16.018,-2.337),(1,-.11,.37),(5,-13,-1)),
+    ((-2,6,-1),(17,16,1),(5.8,16,4.437,1),
+     ((3.954,16.223,-.847),(1,-.11,.543),(5,-13,-1)),
      ((-8.641,18.271,-4.547),(-1,-.81,.074),(1,8,-2))),
 )
 TIDE=(
-    (((1.448,18.569,-5.217),(1,-.61,.81),(6,-11,-19)),
-     ((-5.331,14.52,-2.588),(-1,-.71,.41),(9,9,4))),
-    (((6.274,15.419,-4.143),(1,-.88,.54),(1,1,-4)),
-     ((-4.461,14.617,-2.031),(-1,-.61,.74),(5,4,0))),
-    (((5.212,15.941,-4.62),(1,-.66,.29),(0,2,7)),
-     ((-6.923,19.312,-5.463),(-1,-1,.33),(-5,6,-6))),
+    (((-.867,18.241,-6.328),(1,-.61,.81),(4,-12,-12)),
+     ((-7.23,14.914,-2.959),(-1,-.71,.41),(0,7,0))),
+    (((6.723,15.989,-4.473),(1,-.88,.54),(0,4,0)),
+     ((-6.471,15.736,-3.941),(-1,-.61,.74),(0,9,0))),
+    (((8.417,19.741,-4.633),(1,-1,.33),(-3,-3,7)),
+     ((-7.217,16.311,-4.23),(-1,-.66,.29),(0,4,0))),
 )
 
 
@@ -99,6 +99,10 @@ def offsets(f):
     torso,head,stance,right,left=POSES[f.job]
     if f.job==SAILOR and f.v:
         right,left=TIDE[f.v-1]
+        torso,head,stance=(
+            ((1,-6,1),(6,12,4),(6.31,13,1.817,-1)),
+            ((-2,3,-1),(8,7,1),(7.17,12,3.043,1)),
+            ((-1,-4,1),(5,4,1),(9.71,15,2.756,1)))[f.v-1]
     if not f.first:
         a,b,c=head
         head=a-3+f.v,b+(5,7,-8,11)[f.v],c+(1,4,-4,-6)[f.v]
@@ -136,16 +140,18 @@ WORK={
         (.867,8.113,20.677,-7.643,3,4,-9),
         (.937,7.051,21.863,-6.848,46,19,-31)),
     (HERB,1):(
-        (.21,.693,17.286,-5.637,1,7,3),
-        (.53,.741,17.221,-5.677,4,-8,-4),
-        (.7,.944,17.156,-5.719,1,-4,-1)),
+        (.21,.913,16.867,-5.619,1,7,3),
+        (.53,1.172,16.141,-5.637,4,-8,-4),
+        (.7,1.196,16.213,-5.629,1,-4,-1)),
     (HERB,-1):(
-        (.181,-6.683,25.441,-6.239,7,-11,23),
-        (.336,-3.242,25.018,-6.372,11,-1,39),
-        (.486,-.93,22.857,-6.116,3,1,24),
-        (.613,-1.16,22.544,-6.076,-7,3,34),
-        (.728,-1.738,22.877,-6.229,4,-7,27),
-        (.883,-6.483,24.614,-5.747,13,-11,23)),
+        # Smell the blossom at arm's length, then turn the wrist and
+        # lower the trailing flowers over the mortar below the chin.
+        (.181,-9.721,25.127,-5.217,7,-7,5),
+        (.336,-7.591,22.969,-5.893,1,3,-29),
+        (.486,-2.469,23.261,-4.932,3,1,-57),
+        (.613,-2.241,23.544,-4.667,-2,3,-62),
+        (.728,-2.617,23.499,-5.073,1,1,-57),
+        (.883,-8.473,24.319,-5.137,5,-7,-13)),
     (TAILOR,-1):(
         (.206,-5.182,22.237,-6.318,-12,-9,8),
         (.347,-4.737,18.975,-6.217,-51,13,-21),
@@ -166,12 +172,6 @@ WORK={
         (.479,-3.667,23.474,-7.227,8,4,11),
         (.681,-4.399,22.139,-7.212,5,9,-8),
         (.821,-7.171,21.169,-6.929,3,-18,7)),
-    (HERALD,-1):(
-        (.143,-6.134,22.631,-5.714,8,21,5),
-        (.238,-4.196,23.741,-5.733,2,-13,3),
-        (.358,-4.137,23.837,-5.777,0,-14,3),
-        (.648,-4.272,23.744,-5.794,3,-14,3),
-        (.832,-6.177,21.419,-6.121,3,9,11)),
     (MASON,1):(
         (.188,7.267,16.157,-4.919,217,-1,4),
         (.328,7.776,21.169,-7.43,316,7,4),
@@ -199,9 +199,23 @@ REPAIR=(
     (.614,6.021,18.453,-7.191,274,-4,3),
     (.743,7.317,18.717,-6.139,243,-2,7),
 )
+# At closure both tips meet on the centreline of the pivot.
+SHEARS=degrees(atan2(1.785,9.473-2.437))
+
+
+def cutting(a):
+    for s,side in SIDES:
+        key='snip'+str(1+s)
+        # Keep the four original snips. Greater force never folds the
+        # blades through one another, leaving an open V on the far side.
+        values=a.tracks[key]['rotation']
+        continuous(a,key,{float(second)/a.seconds:(0,0,-s*SHEARS*min(1,abs(rot[2])/15))
+                          for second,rot in values.items()})
+
+
 # Ground-bearing socket, tool length, depth and lowest brass or reed allowance.
-FLOOR={(MASTER,1):(18.593,-.837,.114),(NOBLE,-1):(17.94,-.557,.087),
-       (WATCH,1):(16.031,-1.12,.096),(SWEEP,-1):(21.59,-1.239,.249)}
+FLOOR={(MASTER,1):(18.593,-.837,.114),(NOBLE,-1):(17.94,-.557,.129),
+       (WATCH,1):(16.031,-1.12,.096),(SWEEP,-1):(21.59,-1.239,.472)}
 
 
 def mix(a,b,t):
@@ -269,7 +283,9 @@ def level(a,t,hand,world,job,s):
     length,dz,allowance=FLOOR[job,s]
     torso=matrix(shift(a,'body',t))
     if job==SWEEP:
-        allowance+=4.87*abs(sin(radians(world[2])))+2.67*abs(sin(radians(world[0])))
+        # The bundle is a fan. At a rake, its outside twigs touch
+        # the paving before the central handle would reach the floor.
+        allowance+=4.377*abs(sin(radians(world[2])))+1.657*abs(sin(radians(world[0])))
     rise=shift(a,'root',t,'position')[1]
     target=matrix(world)
     foot=apply(target,(0,-length,dz))
@@ -316,16 +332,90 @@ def write(t,rest):
     return nib(t)
 
 
+# Mouthpiece length and side-fired throat. The horn is sighted from the
+# speaker's moving lip, so it doesn't bury itself in a cheek on a turn.
+HORN_AXIS=(-34,0,84)
+HORN_MOUNT=(0,3.323,-.707)
+HORN_THROAT=3.524
+CALL=(
+    (0,2.171,4,14,-7),(.143,2.611,9,16,-2),(.241,1.563,1,3,-3),
+    (.367,1.519,-4,6,-7),(.638,1.534,3,9,-6),
+    (.817,2.773,5,17,6),(1,2.171,4,14,-7))
+
+
+def announce(a,t,name):
+    if name=='work':
+        distance,*tool=interpolate(t,CALL)
+    else:
+        distance,*tool=CALL[0][1:]
+    lip=apply(matrix(shift(a,'head',t)),(-.856,1.435,-3.81))
+    # Extend the bore to the mouth and recover the handle from it.
+    along=apply(matrix(HORN_AXIS),(0,-HORN_THROAT-distance,0))
+    offset=apply(matrix(tool),tuple(x+y for x,y in zip(HORN_MOUNT,along)))
+    return lip[0]-offset[0],25.19+lip[1]-offset[1],lip[2]-offset[2],*tool
+
+
+# Keep the fan below the eyes, raise the catch outside the coat, and
+# bring the beam of the scale to eye level with the other arm free.
+WATERFRONT={
+    (0,-1):((.226,-10.241,27.491,-4.731,-1,-13,0),
+            (.443,-9.424,26.676,-6.391,0,18,0),
+            (.631,-11.076,24.516,-5.043,0,-11,-1),
+            (.822,-9.028,23.614,-6.267,-2,-7,-3)),
+    (1,1):((.17,-.831,18.823,-5.972,1,-7,-11),
+           (.425,.132,18.217,-6.731,-1,4,-12),
+           (.614,1.233,18.793,-6.192,4,-17,-27),
+           (.802,2.721,17.261,-5.383,5,-7,8)),
+    (1,-1):((.51,-7.044,15.774,-3.617,0,-9,0),
+            (.732,-10.811,22.447,-4.411,0,-11,0),
+            (.887,-9.638,20.76,-4.339,2,-3,-1)),
+    (2,1):((.24,7.931,20.833,-6.177,0,4,0),
+           (.51,7.691,25.43,-7.663,0,-9,0),
+           (.77,8.293,21.473,-6.916,0,-6,0)),
+    (2,-1):((.24,-8.393,22.846,-5.617,0,11,0),
+            (.51,-7.678,20.188,-6.617,0,12,0),
+            (.77,-6.447,19.207,-5.817,0,-7,0)),
+    (3,-1):((.29,-7.216,19.973,-5.711,0,7,0),
+            (.51,-8.143,22.479,-6.161,0,3,0),
+            (.63,-8.816,16.916,-5.329,0,-14,0)),
+    (3,1):((.22,10.191,21.924,-6.537,-4,16,2),
+           (.46,8.911,23.021,-7.812,4,-14,9),
+           (.53,12.121,19.283,-4.673,-8,-7,-9),
+           (.734,9.621,20.893,-5.697,-3,-4,-4)),
+}
+
+
+def balances(a):
+    # The beam may tip under a test weight. Each hanging brass pan
+    # hangs from its own end of the beam, swinging only a few degrees.
+    axis='carried_net'
+    clock={n/32 for n in range(33)}
+    clock.update(min(float(t)/a.seconds,1) for t in a.tracks.get(axis,{}).get('rotation',{}))
+    for side in (-1,1):
+        track={}
+        for t in clock:
+            swing=shift(a,axis,t)
+            lag=shift(a,axis,max(0,t-.124/a.seconds))
+            q=matrix((.319*lag[0],swing[1],.177*lag[2]))
+            track[t]=angles(product(transpose(matrix(swing)),q))
+        continuous(a,'balance_'+str(side+1),track)
+
+
 def direct(a,f,s,side,name):
     job=f.job
     work=name=='work'
     ground=(job,s) in FLOOR
     writing=job==DESK and work
-    bowl=job==HERB and s==1
+    trumpet=job==HERALD and s<0
+    hanging={(CLERIC,-1):'censer',(SWEEP,1):'pail'}.get((job,s))
+    if job==SAILOR and s<0:hanging='bait' if f.v==3 else 'cod'
+    balanced=job in (HERB,SCHOLAR) and s==1 or hanging or job==SAILOR and f.v==2
     cargo=job in (BAKER,MARKET)
     guided=WORK.get((job,s)) if work else None
+    if work and job==SAILOR:guided=WATERFRONT.get((f.v,s))
     if name=='repair' and job==MASON and s==1:guided=REPAIR
-    if not (cargo or ground or guided or writing or bowl):return False
+    if not (cargo or ground or guided or writing or trumpet or balanced
+            or job==MASON and s==1):return False
     hand=(TIDE[f.v-1] if job==SAILOR and f.v else POSES[job][3:])[int(s<0)]
     initial,pole,tool=hand
     rest=(*initial,*tool)
@@ -336,6 +426,11 @@ def direct(a,f,s,side,name):
         frames[-1]=(1,*frames[0][1:])
     times={i/16 for i in range(17)}
     times.update(frame[0] for frame in frames)
+    if trumpet:
+        times.update(float(t)/a.seconds for t in a.tracks['head']['rotation'])
+        if work:
+            times.update(frame[0] for frame in CALL)
+            times.update(i/48 for i in range(48))
     if writing:
         times.update(frame[0] for frame in (*STROKE,*WORK[DESK,1]))
         times.update((.088,.832,.924))
@@ -345,8 +440,12 @@ def direct(a,f,s,side,name):
             times.update(min(1,float(t)/a.seconds) for t in track)
     names=('arm_'+side,'fore_'+side,'grip_'+side)
     curves=[{}, {}, {}]
+    pendulum={}
+    if hanging:
+        times.update(float(t)/a.seconds for t in a.tracks[hanging]['rotation'])
     for t in sorted(times):
         v=write(t,rest) if writing and s<0 else interpolate(t,frames)
+        if trumpet:v=announce(a,t,name)
         palm=v[:3]
         orient=v[3:]
         if cargo:
@@ -355,7 +454,19 @@ def direct(a,f,s,side,name):
             offset=shift(a,basket,t,'position')
             p=apply(rot,(initial[0],0,0))
             palm=(p[0]+offset[0],initial[1]+p[1]+offset[1],initial[2]+p[2]+offset[2])
-        if bowl:orient=angles(product(transpose(matrix(shift(a,'body',t))),matrix(orient)))
+        if hanging:
+            # The pin at the palm is free to turn. Counter the wrist so
+            # a hanging censer or pail doesn't follow the hand's roll.
+            px,py,pz=shift(a,hanging,t)
+            k={
+                'censer':.691 if work else .351,
+                'pail':.896 if work else .546,
+                'cod':.521 if work else .414,
+                'bait':.661 if work else .417,
+            }[hanging]
+            sway=matrix((k*px,.621*py,k*pz))
+            pendulum[t]=angles(product(transpose(matrix(orient)),sway))
+        if balanced:orient=angles(product(transpose(matrix(shift(a,'body',t))),matrix(orient)))
         if ground:palm,orient=level(a,t,palm,orient,job,s)
         x,y,z=palm
         # Keep the wrist inside the elbow arc if a heavy tip is planted
@@ -371,6 +482,7 @@ def direct(a,f,s,side,name):
             poses[t]=v
     for joint,keys in zip(names,curves):
         continuous(a,joint,keys)
+    if hanging:continuous(a,hanging,pendulum)
     return True
 
 
@@ -416,6 +528,53 @@ def apron(a,f,name):
     continuous(a,'hem',hem)
 
 
+def low_edges(cape):
+    # Use the real chamfered endpoints of gold tassels and fur binding.
+    # The crown, shoulders, etc. cannot reach the road in these actions.
+    for box in cape.boxes:
+        x,y,z=box['origin']
+        w,h,d=box['size']
+        if y>6:continue
+        pivot=box.get('pivot',(0,0,0))
+        rotate=matrix(box.get('rotation',(0,0,0)))
+        ends=box.get('wildercord_sections',[(0,0,w,d,0,0,0)]*2)
+        for i,(dx,dz,width,depth,r,tilt,fall) in enumerate(ends):
+            for u,v in ((r,0),(0,r)):
+                for sx in (-1,1):
+                    for sz in (-1,1):
+                        a=sx*(width*.5-u)
+                        b=sz*(depth*.5-v)
+                        p=(x+w*.5+dx+a,y+h*i+a*tilt+b*fall,z+d*.5+dz+b)
+                        q=apply(rotate,tuple(t-o for t,o in zip(p,pivot)))
+                        if q[1]+pivot[1]<1.741:
+                            yield tuple(t+o-s for t,o,s in zip(q,pivot,cape.point))
+
+
+def train(a):
+    # Roll the train around the shoulders on a deep bow, just far enough
+    # for its lowest corner to clear the paving. The short side floats.
+    cape=a.rig.joints['cape']
+    points=tuple(low_edges(cape))
+    clock={n/32 for n in range(33)}
+    for joint in ('cape','body','root'):
+        for track in a.tracks.get(joint,{}).values():
+            clock.update(min(float(t)/a.seconds,1) for t in track)
+    result={}
+    for t in clock:
+        body=matrix(shift(a,'body',t))
+        dx,dy,dz=shift(a,'cape',t,'position')
+        x,y,z=cape.point
+        height=14.18+shift(a,'root',t,'position')[1]+apply(body,(x+dx,y+dy-14.18,z+dz))[1]
+        pitch,yaw,roll=shift(a,'cape',t)
+        for _ in range(4):
+            row=product(body,matrix((pitch,yaw,roll)))[1]
+            low,side=min((height+sum(v*u for v,u in zip(row,p)),p[0]) for p in points)
+            if low>.116:break
+            roll+=degrees((.123-low)/side)
+        result[t]=(pitch,yaw,roll)
+    continuous(a,'cape',result)
+
+
 def fit(p,f):
     base,stance=offsets(f)
     c=p.rig.clips['animation.'+p.role+'.idle']
@@ -429,9 +588,16 @@ def fit(p,f):
         if name=='walk':
             from folk_street_walk import walking
             walking(a,f)
+            if f.job in (HERALD,NOBLE):train(a)
             continue
         if name in ('work','greet','talk','repair'):
             stand(a,*stance)
+        if name=='work' and f.job==TAILOR:cutting(a)
+        if name=='work' and f.job==SAILOR and f.v==3:
+            # Follow the crab on the right, flinching back from its claws.
+            for joint in ('head','body'):
+                for key in a.tracks[joint]['rotation'].values():
+                    key[1],key[2]=-key[1],-key[2]
         if name in ('study','drink','lunch','row'):
             for d in a.tracks['root']['position'].values():
                 d[1]=round(d[1]-2.84,5)
@@ -441,7 +607,11 @@ def fit(p,f):
                     settle(a,base,side)
         if f.job in (SMITH,MASON) and name in ('idle','work','greet','talk','repair'):
             apron(a,f,name)
-        if f.job==CLERIC:
+        if f.job in (HERALD,NOBLE) and name in ('idle','work','greet','talk'):
+            train(a)
+        if f.job==SAILOR and f.v==2 and name in ('idle','work','greet','talk'):
+            balances(a)
+        if f.job in (CLERIC,SCHOLAR,NOBLE):
             for s,side in SIDES:
                 if name=='sleep':set_pose(a,'drape_'+side,(-7,s*17,-s*5))
                 else:cuff(a,s,side)

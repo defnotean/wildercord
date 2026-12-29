@@ -307,6 +307,7 @@ public class Archivist extends SpellcasterIllager {
 		boolean locked = CastLock.locked(this);
 		if (locked && !wasLocked) {
 			if (castAt > 0) {
+				breakIntent();
 				castAt = 0;
 				setIsCastingSpell(IllagerSpell.NONE);
 				updateName(null);
@@ -404,7 +405,7 @@ public class Archivist extends SpellcasterIllager {
 			// Its circle spells Sunfall out, rune by rune, for anyone watching closely enough to learn it.
 			Vec3 look = target.getBoundingBox().getCenter().subtract(getEyePosition()).normalize();
 			RuneWake.sun(level, this, look, 0, TELEGRAPH);
-			Fx.sound(level, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.2F, 0.6F);
+			Runebound.prepare(level, this, Secrets.SUNFALL.runes(), look);
 			return;
 		}
 		casting = choice - ArchivistRules.SPELL;
@@ -413,10 +414,20 @@ public class Archivist extends SpellcasterIllager {
 		Runebound.telegraph(level, this, spell, target, TELEGRAPH);
 	}
 
+	private void breakIntent() {
+		if (casting == DOMAIN_SECRET) {
+			Runebound.breakIntent(this, Secrets.SUNFALL.runes());
+			return;
+		}
+		var choices = spells();
+		if (casting >= 0 && casting < choices.size()) Runebound.breakIntent(this, choices.get(casting));
+	}
+
 	private void fire(ServerLevel level) {
 		LivingEntity target = castTarget;
 		setIsCastingSpell(IllagerSpell.NONE);
 		if (target == null || !target.isAlive() || target.level() != level) {
+			breakIntent();
 			return;
 		}
 		Runebound.aimAt(this, target);
@@ -442,6 +453,8 @@ public class Archivist extends SpellcasterIllager {
 		if (rewriting > 0 || isDeadOrDying() || BossRules.phaseFor(getHealth(), getMaxHealth()) <= phase) {
 			return false;
 		}
+		// Resolve the interrupted spell against the old page before turning it.
+		if (castAt > 0) breakIntent();
 		phase++;
 		rewrite(level);
 		return true;

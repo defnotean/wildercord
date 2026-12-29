@@ -64,6 +64,7 @@ public final class DefendMarketTest extends BuildingGallery {
     private void log(String label){
         System.out.println("DEFEND "+label+" time="+level.getGameTime()+" guard="+first.guardMove()
             +" age="+(level.getGameTime()-start(first.guardCue()))+" guardHP="+first.getHealth()
+            +" service="+first.service()+" veteran="+veteran(first.guardCue())
             +" d="+first.distanceTo(raider)+" threatHP="+raider.getHealth()+" wardHP="+friend.getHealth()
             +" move="+initial.distanceTo(first.position()));
     }
@@ -104,6 +105,77 @@ public final class DefendMarketTest extends BuildingGallery {
             +" reserve="+third.guardMove()+" Cora="+champion.getTarget()+" Barley="+bastion.getTarget()
             +" hidden="+!champion.hasLineOfSight(raider)+" first="+raider.getHealth()
             +" second="+(accomplice==null?"absent":accomplice.getHealth()));
+    }
+    private Vec3 onPost,lastStep;
+    private boolean back;
+    private void returnToDuty(){
+        server(()->{
+            check(second.distanceToSqr(onPost)>4,"second responder never left the post");
+            raider.setTarget(null);
+            lastStep=second.position();
+        });
+        for(int i=0;i<93 && !back;i++){
+            client.waitTicks(3);
+            server(()->{
+                check(second.position().distanceTo(lastStep)<1.85,"jumped back to the post");
+                lastStep=second.position();
+                var record=Life.history(second).last(friend.getUUID(),RETURN);
+                if(record!=null && record.subject().equals("back_at_post")){
+                    check(second.guardCue()==0 && second.distanceToSqr(onPost)<3,"return reported at the wrong place");
+                    back=true;
+                }
+            });
+        }
+        check(back,"watchman failed to walk back to the market");
+        view("back_on_post",-.71,1.73,2.53,-4,1.11,0);
+        server(()->System.out.println("DEFEND relief walked back to "+second.position()+" expected "+onPost));
+    }
+    private void promotion(){
+        server(()->{
+            for(var m:cast)m.discard();
+            cast.clear();
+            var guard=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+            // A reproducible recruit. The service record and all five
+            // weapon hits must come from the guard's own actions.
+            guard.setUUID(new java.util.UUID(48,1));
+            guard.configure(CITY_WATCHMAN,2027,14,3,BlockPos.containing(pos(0,0,0)),6);
+            first=enter(guard,0,0,0,false);
+            initial=first.position();
+            friend=atPost(TOWNSFOLK,3.73,4.13);
+        });
+        for(int i=0;i<5;i++){
+            int previous=i;
+            boolean trained=previous>=4;
+            if(i!=0)client.waitTicks(17);
+            server(()->{
+                check(first.service()==previous && first.guardCue()==0,"incorrect service or unsettled post");
+                // Reset the marks between trials for the same range,
+                // angle and framing, keeping the original officer.
+                first.getNavigation().stop();
+                first.snapTo(initial.x,initial.y,initial.z,0,0);
+                first.setYBodyRot(0);
+                first.setYHeadRot(0);
+                first.setDeltaMovement(Vec3.ZERO);
+                raider=enter(EntityTypes.HUSK.create(level,EntitySpawnReason.COMMAND),0,1.58,180,true);
+                raider.setTarget(friend);
+                raider.setHealth(1);
+            });
+            until("service draw",65,()->first.guardMove()==THRUST);
+            server(()->check(veteran(first.guardCue())==trained,"incorrect opening rank"));
+            int id=first.getId();
+            client.waitFor(mc->mc.level.getEntity(id) instanceof OathholdCitizen guard
+                && guard.guardMove()==THRUST && veteran(guard.guardCue())==trained
+                && age(mc.level.getGameTime(),guard.guardCue())>=4,18);
+            if(previous==0 || trained)view(trained?"veteran":"recruit",3.31,1.38,1.78,0,1.18,.38);
+            until("service confirmed",28,()->!raider.isAlive());
+            until("lower the haft",38,()->first.guardMove()==STAND);
+            server(()->{
+                check(first.service()==previous+1,"no record of service");
+                check(veteran(first.guardCue())==trained,"changed stance mid-exchange");
+                check(Life.history(first).last(raider.getUUID(),WON)!=null,"no memory of defending a buyer");
+            });
+            until("back on post",27,()->first.guardCue()==0);
+        }
     }
     private void mixed(){
         time(2343);
@@ -200,6 +272,7 @@ public final class DefendMarketTest extends BuildingGallery {
             scene(5,true);
             first.setHealth(6);
             second=atPost(CITY_WATCHMAN,-4,0);
+            onPost=second.position();
             third=atPost(CITY_WATCHMAN,8,0);
         });
         until("relief",52,()->first.guardMove()==YIELD && second.guardCue()!=0);
@@ -212,8 +285,7 @@ public final class DefendMarketTest extends BuildingGallery {
         until("fall back",45,()->first.guardCue()==0);
         server(()->check(initial.distanceTo(first.position())>1.35,"retreated in place"));
         until("relief lands",149,()->raider.getHealth()<health);
-        server(()->raider.setTarget(null));
-        client.waitTicks(46);
+        returnToDuty();
         server(()->{
             check(answering()==0,"failed to disengage");
             scene(5.76,false);
@@ -229,6 +301,7 @@ public final class DefendMarketTest extends BuildingGallery {
             check(raider.getTarget()==first,"attacker not responding");
             check(Life.history(friend).last(first.getUUID(),RESCUE)!=null,"buyer did not witness the rescue");
         });
+        promotion();
         mixed();
     }
 }

@@ -24,11 +24,11 @@ SHAPES=(
     (6.872,4.729,25.379,4,.877,1.726,.241),
     (6.913,4.796,25.294,-5,.951,2.518,.327),
     (6.327,4.287,25.61,13,.847,1.892,.147),
-    (7.061,4.773,25.137,-9,1.087,1.824,.146),
-    (6.626,4.936,25.329,16,.827,1.639,-.114),
+    (7.061,4.773,25.137,-8,.582,1.824,.146),
+    (6.626,4.936,25.329,14,.669,1.817,-.163),
     (6.131,4.092,25.604,-14,1.178,1.987,.203),
     (7.031,4.938,25.331,-5,1.092,2.236,.324),
-    (6.192,4.528,25.587,2,.742,1.947,.139),
+    (6.237,4.526,25.328,4,.624,1.911,.071),
 )
 
 
@@ -52,6 +52,8 @@ def portrait(p,f):
             w-=.487
             brows=(9,-3,-1,3)[f.v]
             tilt=(.291,.324,.112,.171)[f.v]
+            lid=(.836,1.117,.676,.983)[f.v]
+            mouth=(2.487,2.137,1.613,1.937)[f.v]
     cut(p.body,H,R(23.661,f.neck*1.246,f.neck*1.18,.417,0,-.138),
         R(26.711,f.neck,f.neck+.162,.413,0,.053))
     r1=R(chin,jaw,4.751,.619,0,-.557)
@@ -111,14 +113,17 @@ def expression(p,f,w,slope,lid,mouth,rise):
         if f.girl:
             face.box('hairline',x+s*.776,y+(-.164 if close else lid*.514),-3.509,.448,.191,.144,rz=s*18)
         thick=.563 if f.stocky or f.senior or j==WATCH else .344
+        if j==SAILOR and f.girl:thick=.376
         high=1.197+.149*(s==1 and j in (BANKER,MASON,HERALD,SWEEP))
         face.box(K,x,y+high,-3.504,1.83,thick,.435,rz=s*slope)
         face.box(K,x+s*.878,y+high+slope*.015-.115,-3.452,.482,.297,.347,rz=s*(slope-27))
         p.lids.box(H,x,y+1.291,-2.681,1.984,lid+.461,.234,north='shell_light')
         p.lids.box('hairline',x,y+.783,-2.792,1.938,.179,.179)
-        if j in (DESK,MASON,SWEEP) or f.alt:
+        if j in (DESK,MASON,SWEEP) or f.alt or j==SAILOR and f.v==1:
             for k in range(3):
                 face.box(H,s*(1.16+.361*k),27.615+.19*(k%2),-3.354,.162,.142,.114,north='ear')
+        if j==SAILOR and f.v==3 and s>0:
+            face.box(K,2.479,27.467,-3.391,.296,.296,.171,rz=12)
         if f.senior:
             face.box(H,x+s*.733,y-.563,-3.397,.441,.113,.16,rz=-17*s,north='ear')
     width=.833 if f.stocky or f.senior else .586
@@ -126,7 +131,7 @@ def expression(p,f,w,slope,lid,mouth,rise):
     face.box(H,0,27.482,-3.656,width,.194,.742,north='ear')
     m=p.mouth
     if j in (DESK,SMITH,BAKER,HERALD,MARKET) or j==SAILOR and f.v<2:
-        h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .661 if j==SMITH else .523
+        h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .984 if j==SAILOR and f.v==1 else .661 if j==SMITH else .523
         cut(m,'lip',R(27.187-h,mouth*.561,.217,.031,0,-3.477),
             R(27.241,mouth,.238,.024,0,-3.452),north=None)
         m.box('white',0,27.111,-3.594,mouth*.819,.174,.129,north='vellum')
@@ -204,6 +209,18 @@ def coiffure(p,f,w):
     if j==SAILOR and not f.v:
         for s in S:
             lock(k,s*3.233,29.399,-1.842,1.692,3.382,1.149,-s*9)
+    elif j==SAILOR and f.girl:
+        # Draw hair away from the eyes toward the tied plaits.
+        for s in S:
+            lock(k,s*2.441,30.467,-2.967,2.234,2.472,2.043,s*36,-18*s)
+            lock(k,s*3.477,29.137,-2.019,1.417,3.161,2.263,s*12,-14*s)
+            lock(k,s*3.634,28.372,.021,1.937,3.183,2.979,-s*13,17*s)
+            lock(k,s*3.079,28.179,2.721,2.631,3.113,3.013,-s*16)
+            bevel(p.head,G,s*3.907,26.819,-2.316,.734,1.129,.638,.162,rz=4*s)
+        lock(k,-.384,31.077,-2.782,3.141,1.936,2.349,11,-13,12)
+        if f.v==1:
+            lock(k,-2.619,28.377,-2.813,.791,3.881,1.131,-6)
+            knot(p,-.817,29.639,4.043,1.479)
     elif j==SAILOR and f.v==2:
         for s in S:
             lock(k,s*3.417,29.166,-2.219,1.184,2.596,1.491,s*3)
@@ -221,6 +238,31 @@ def coiffure(p,f,w):
             lock(k,s*2.876,28.182,2.976,3.352,1.686,3.012,s*17)
         lock(k,.59,32.285,-2.633,2.453,2.309,3.236,-24,13,16)
         lock(k,-.904,31.456,-3.287,1.897,1.482,2.014,26,11,-12)
+        coil(k,3.947,31.736,1.814,1.073,16)
+        lock(k,-1.974,31.785,-2.817,1.199,1.338,2.621,17)
+    elif j==BANKER and f.first:
+        for s in S:
+            for n,(x,h,z,r) in enumerate(((2.997,30.071,-2.938,1.114),(3.574,28.869,-1.717,1.063),
+                    (4.047,29.217,.277,1.367),(4.388,27.742,2.174,1.549),
+                    (4.076,26.321,2.811,1.637),(1.084,29.793,3.351,1.441))):
+                coil(k,s*x,h,z,r,(31+n*17)*s)
+        lock(k,1.561,30.912,-3.074,3.437,1.244,2.671,-17)
+        lock(k,-2.921,30.244,-3.083,1.557,1.531,1.934,22)
+        lock(k,-3.114,29.027,-3.421,.827,1.981,.983,-36)
+        coil(k,5.079,27.207,3.841,1.211,43)
+    elif j==BAKER and f.first:
+        # A high, off-centre gap above her smiling eyes. Leave the
+        # scullery knot and the near gold earring outside the fringe.
+        for s in S:
+            coil(k,s*3.476,30.167,-2.243,1.422,-s*27)
+            coil(k,s*4.067,29.657,-.372,1.399,-s*7)
+            coil(k,s*4.114,27.627,1.287,1.341,s*29)
+            coil(k,s*3.719,26.336,2.627,1.686,-s*11)
+            bevel(p.head,G,s*3.944,26.701,-2.336,.824,1.029,.696,.178,rz=s*17)
+        lock(k,-2.596,31.344,-3.218,1.357,2.577,1.576,33,12)
+        coil(k,-1.321,32.093,-3.064,1.217,-13)
+        lock(k,.771,31.494,-3.494,3.277,1.567,2.313,-17,-3,16)
+        lock(k,2.324,30.912,-3.338,1.812,1.462,2.238,-19,-26,3)
     elif j==SMITH and f.first:
         # Hair swept into a knot, temples clipped back on both sides.
         # Keep his raised brow exposed under the bright forelock.
@@ -243,17 +285,70 @@ def coiffure(p,f,w):
         coil(k,1.028,32.276,-2.816,1.277,21)
         coil(k,2.347,31.039,-3.168,1.046,-38)
         lock(k,3.764,28.918,-2.459,1.117,2.347,1.583,-39)
+    elif j==MARKET and f.first:
+        # The tied scarf sits behind the parting. Long falling curls
+        # frame the near cheek without hiding the eyes or earring.
+        for s in S:
+            for i,(x,y,z,r) in enumerate(((2.771,31.441,-2.771,1.433),
+                    (3.816,30.139,-1.829,1.471),(4.469,28.749,.041,1.416),
+                    (4.583,27.526,1.017,1.626),(4.113,26.184,2.916,1.714),
+                    (3.531,25.129,4.211,1.809))):
+                coil(k,s*x,y,z,r,s*(17-i*12))
+        coil(k,-1.061,32.068,-2.586,1.471,-12)
+        lock(k,.971,31.737,-3.136,2.824,1.976,2.738,-27,6,-9)
+        lock(k,-1.847,31.391,-3.357,1.574,1.612,1.567,22)
+        coil(k,-4.831,27.686,-1.981,1.216,34)
+        coil(k,-5.746,27.089,.121,1.539,-17)
+        coil(k,-5.174,25.73,1.564,1.471,19)
+        coil(k,5.774,26.761,3.724,1.761,-26)
+        coil(k,6.047,25.161,4.727,1.729,14)
+        coil(k,5.926,23.639,4.533,1.672,24)
+    elif j==SWEEP and f.first:
+        # Fringe under the cap, ears and the outside brow in daylight.
+        for s in S:
+            coil(k,s*3.571,29.879,-1.953,1.054,-s*12)
+            coil(k,s*3.726,29.035,-.183,1.376,s*37)
+            coil(k,s*3.867,28.347,1.721,1.244,-s*17)
+            lock(k,s*3.012,27.489,2.834,2.524,2.039,2.637,-s*16)
+        coil(k,-2.927,30.927,-2.898,1.181,-19)
+        lock(k,-3.992,30.014,-2.611,1.759,1.279,1.777,-28,11,-14)
+        lock(k,-2.347,29.711,-3.247,.927,1.689,1.341,28,-7)
+        lock(k,-.387,30.317,-3.276,2.757,1.434,1.672,-14,7)
+        lock(k,1.763,30.149,-3.031,2.223,1.543,1.726,-33,21)
+    elif j==HERALD and f.first:
+        for s in S:
+            for i in range(4):
+                coil(k,s*(4.136+.193*cos(i*2)),29.738-i*.796,-.343+i*1.033,
+                     1.267+.134*i,s*(16-i*9))
+            lock(k,s*2.483,30.967,-2.711,2.757,1.832,2.176,s*-21)
+        coil(k,-1.517,32.064,-2.586,1.38,-12)
+        lock(k,.447,32.23,-2.864,2.367,2.218,2.798,-19,7,-18)
+        lock(k,.754,31.112,-3.349,1.031,1.454,1.762,14,-11,-11)
+        lock(k,-2.874,30.613,-3.218,1.139,1.719,1.574,38)
     elif j in (DESK,HERB,BAKER,TAILOR,SCHOLAR,BANKER,HERALD,MARKET) and f.v!=2:
         for s in S:
             loops=2 if f.girl and j in (BANKER,MARKET,SCHOLAR) else 1
             coif(k,s,w,1.182 if j in (BANKER,MARKET,DESK) else 1.04,loops)
     elif j==MASON and f.girl:
+        # One shorn temple below the kerchief, long red curls on the
+        # far side. Keep the near eye, high brow and ear uncovered.
         for i in range(5):
-            coil(k,-1.364-i*.799,32.041-i*.587,-3.517+i*.463,1.336,-52+i*11)
+            coil(k,-1.164-i*.809,32.164-i*.517,-3.197+i*.307,1.431,-52+i*11)
         for i in range(3):
-            coil(k,-5.441+i*.439,29.736-i*1.366,-.311,1.12,-28+i*11)
-        lock(k,2.186,30.966,-3.529,3.239,1.348,1.119,26)
-        lock(k,3.174,29.952,-2.771,1.24,2.323,1.723,16)
+            coil(k,-4.467-i*.593,29.986-i*1.401,-1.137+i*.331,1.493,-28+i*11)
+        lock(k,-3.062,30.284,-3.597,2.178,2.179,1.737,34,-23)
+        lock(k,-1.398,31.652,-3.598,1.182,2.004,1.361,27,-17)
+        lock(k,1.684,31.182,-2.972,2.712,1.073,1.342,16)
+        lock(k,3.024,29.908,-2.487,1.191,1.914,1.298,12)
+        for i,(x,y,z) in enumerate(((-4.791,30.374,-2.411),(-5.817,29.647,-1.812),
+                                   (-5.732,27.034,-1.139))):
+            strip(k,K,(x,y,z),(x-1.357,y-.416,z-.733),
+                  1.033,1.067,end=(.761,.873))
+            strip(k,K,(x-1.357,y-.416,z-.733),(x-1.451,y-1.368,z-.937),
+                  .774,.841,end=(.538,.613))
+            if i:
+                strip(k,K,(x-1.451,y-1.368,z-.937),(x-.983,y-1.779,z-1.047),
+                      .612,.676,end=(.312,.342))
     elif j in (MASTER,CLERIC,NOBLE):
         # Comb silver hair back over the temple in steps. The high
         # hairline leaves visible space between the brows and the crown.
@@ -263,18 +358,28 @@ def coiffure(p,f,w):
                      2.036,1.736,3.191,s*(-33+6*i),-12*s,23)
             lock(k,s*w*.482,28.245,1.824,1.832,2.319,3.782,-s*16,0,24)
             lock(k,s*3.146,27.823,3.217,2.116,1.943,3.064,-s*28)
-        if j==MASTER:
+        if j==CLERIC:
+            for s in S:
+                lock(k,s*3.401,28.587,.064,1.826,3.379,3.517,s*23,-4,-16)
+                lock(k,s*3.212,26.573,2.964,2.016,2.526,3.186,s*13)
+                lock(k,s*2.491,26.739,3.782,2.654,2.743,2.671,-s*17,6,-13)
+        elif j==MASTER:
             lock(k,.122,32.351,-1.969,4.247,1.629,3.781,-4,1,15)
             lock(k,2.263,31.688,-2.976,2.213,1.421,1.743,23,-21,11)
             if not f.alt:
                 lock(k,3.157,29.147,3.897,3.919,2.141,2.827,21,14)
                 lock(k,4.766,28.341,4.512,2.637,1.684,2.367,-11,16)
         elif j==NOBLE:
-            lock(k,part*.663,31.979,-2.435,2.597,1.987,3.128,21*part,22*part,-16)
+            lock(k,part*.663,32.067,-2.435,2.597,2.327,3.128,21*part,22*part,-16)
             lock(k,-part*1.36,32.541,-2.214,2.041,1.773,3.341,-11*part,-23*part,13)
             lock(k,-part*1.233,31.004,-3.187,3.126,1.418,1.823,27*part)
             for s in S:
                 lock(k,s*3.294,29.371,-1.663,2.272,1.527,2.738,-s*17,14)
+                coil(k,s*3.379,30.827,-1.737,1.367,s*13)
+                coil(k,s*3.791,29.971,.746,1.476,s*27)
+                lock(k,s*4.194,29.712,2.713,2.666,1.713,2.734,-s*21,11,-6)
+                lock(k,s*3.742,28.569,3.482,2.961,1.918,2.858,s*16,23,9)
+                lock(k,s*2.582,27.167,3.394,2.651,1.711,2.619,-s*12,18,-11)
     else:
         for i in range(5):
             x=(i-2)*1.274
@@ -295,8 +400,11 @@ def coiffure(p,f,w):
     if f.girl and j not in (MASON,HERALD):
         for s in (S if f.alt else [1]):
             name='braid'+str(1+s)
-            if j==WATCH or j==SAILOR and f.v in (1,3):
-                plait(p,name,(s*3.526,27.749,.019),(s*4.664,20.078,-4.334),1.047)
+            if j==WATCH:
+                plait(p,name,(s*3.596,27.336,-.063),(s*5.143,19.198,-4.679),1.241,'gear')
+            elif j==SAILOR and f.v in (1,3):
+                plait(p,name,(s*3.526,27.429,-1.141),(s*4.143,19.611,-4.754),
+                      1.142,'ruby' if f.v==1 else G)
             elif j in (HERB,DESK,SCHOLAR,TAILOR,BANKER):
                 plait(p,name,(s*3.149,28.459,2.7),(s*4.21,24.016,4.414),.981,F)
             else:plait(p,name,(s*3.237,28.479,2.566),(s*4.278,19.357,4.832),1.153,F)
@@ -317,8 +425,9 @@ def whiskers(p,f,w):
     if i not in (MASTER,SMITH,SAILOR,CLERIC,WATCH):return
     if i==SAILOR and f.v==2:
         for s in S:
-            lock(q,s*1.134,27.422,-3.941,.641,2.433,1.166,s*81)
-            lock(q,s*2.291,27.581,-3.937,.639,1.319,.941,-s*49)
+            lock(q,s*1.134,27.347,-3.941,.782,2.446,1.17,s*76)
+            lock(q,s*2.279,27.311,-3.987,.667,1.388,1.003,-s*46)
+            lock(q,s*2.647,27.818,-3.871,.724,.961,.874,-s*19)
         return
     if i in (MASTER,CLERIC):
         winter_beard(p,f,w)
@@ -350,7 +459,7 @@ def whiskers(p,f,w):
 def winter_beard(p,f,w):
     q=p.head
     master=f.job==MASTER
-    chin=(23.471 if master else 21.973)+.621*f.alt
+    chin=(23.471 if master else 21.647)+.621*f.alt
     for s in S:
         lock(q,s*w*.467,27.198,-1.964,1.271,3.651,2.021,-s*4)
         lock(q,s*w*.397,26.122,-2.861,1.992,2.194,2.178,s*12)

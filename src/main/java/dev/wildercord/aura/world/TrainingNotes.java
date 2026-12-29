@@ -89,6 +89,11 @@ final class TrainingNotes {
         return next.result==Outcome.PARRY || old.result!=Outcome.PARRY?next:old;
     }
     static Mark last(SectMember host,ServerPlayer guest){
+        var current=Friendship.of(guest,host).practiceNote();
+        var report=ReturnLesson.Report.parse(current);
+        if(report!=null)return report.last();
+        Mark saved=Mark.parse(current);
+        if(saved!=null)return saved;
         var book=Life.history(host).memories();
         var id=Life.identity(guest);
         for(int i=book.size()-1;i>=0;i--){
@@ -99,7 +104,13 @@ final class TrainingNotes {
         }
         return null;
     }
-    static void save(SectMember host,ServerPlayer guest,Mark mark){
-        if(mark!=null)Life.remember(host,guest,LifeHistory.Event.TRAINED,mark.key());
+    static void save(SectMember host,ServerPlayer guest,Mark mark,ReturnLesson.Report report,boolean daily){
+        if(mark==null)return;
+        var before=Friendship.of(guest,host);
+        var after=before.note(report==null?mark.key():report.key(),Friendship.day(host));
+        if(after!=before)Friendship.write(guest,after);
+        // A Life event changes the pupil's trust and respect as well as
+        // adding a story. Keep it on the original daily reward cadence.
+        if(daily)Life.remember(host,guest,LifeHistory.Event.TRAINED,mark.key());
     }
 }

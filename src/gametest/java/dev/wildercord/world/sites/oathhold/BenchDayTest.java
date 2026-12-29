@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * instructions, audience spawns, assigned UUIDs or staged conversations.
  * The scene is a reconstruction on fresh ground, not a player's save. */
 public final class BenchDayTest extends BenchViewTest {
+    private final BenchTiming meter=new BenchTiming();
     private int nearest,observations;
     private int stamp;
     private final Map<UUID,Vec3> seen=new HashMap<>();
@@ -40,7 +41,7 @@ public final class BenchDayTest extends BenchViewTest {
             }catch(java.io.IOException e){throw new AssertionError(e);}
         });
     }
-    private static String summary(List<Number> data,double unit){
+    static String summary(List<Number> data,double unit){
         var sorted=data.stream().mapToDouble(x->x.doubleValue()/unit).sorted().toArray();
         if(sorted.length==0)return "-";
         return String.format(Locale.ROOT,"%.3f/%.3f/%.3f",sorted[sorted.length/2],
@@ -48,12 +49,14 @@ public final class BenchDayTest extends BenchViewTest {
     }
 
     private void survey(){
+        long began=System.nanoTime();
         var p=user();
         check(p.getVehicle() instanceof StreetSeat,"visitor forced off at "+level.getGameTime());
         var s=level.getServer();
         long[] ring=s.getTickTimesNanos();
         int now=s.getTickCount();
-        for(int i=Math.max(stamp,now-ring.length);i<now;i++)tickMs.add(ring[i%ring.length]);
+        int advanced=now-stamp;
+        BenchTiming.ticks(tickMs,ring,stamp,now);
         if(stamp!=0 && now-stamp>ring.length)System.out.println("SEAT skipped "+(now-stamp-ring.length)+" ticks");
         stamp=now;
         var eye=p.getEyePosition();
@@ -62,6 +65,7 @@ public final class BenchDayTest extends BenchViewTest {
         var near=level.getEntitiesOfClass(OathholdCitizen.class,p.getBoundingBox().inflate(42));
         people.add(near.size());
         for(var who:near){
+            meter.observe(who);
             var ray=who.getEyePosition().subtract(eye);
             if(ray.lengthSqr()>27*27 || look.dot(ray.normalize())<.768 || !p.hasLineOfSight(who))continue;
             var uid=who.getUUID();
@@ -74,6 +78,7 @@ public final class BenchDayTest extends BenchViewTest {
         observations++;
         if(!row.isEmpty())nearest++;
         System.out.println("SEAT view "+(now-start)+" "+level.getOverworldClockTime()+" "+near.size()+" "+row);
+        meter.surveyed(System.nanoTime()-began,advanced);
     }
 
     private void monitor(StreetSoundRoll roll){
@@ -83,8 +88,11 @@ public final class BenchDayTest extends BenchViewTest {
             roll.throttle();
             nextVideo=t+55_000_000L;
         }
+        long queued=System.nanoTime();
         client.waitTicks(1);
+        long waited=System.nanoTime()-queued;
         client.runOnClient(mc->{
+            meter.frame(mc,capture?queued-t:-1,waited);
             var wire=mc.getConnection().getConnection();
             frameMs.add(mc.getFrameTimeNs());
             rx.add(wire.getAverageReceivedPackets());tx.add(wire.getAverageSentPackets());
@@ -97,7 +105,11 @@ public final class BenchDayTest extends BenchViewTest {
                 }
                 line=text;
             }
-            if(capture)roll.render(mc,"bench_"+(++sequence),Long.toString(mc.level.getGameTime()));
+            if(capture){
+                long submit=System.nanoTime();
+                roll.render(mc,"bench_"+(++sequence),Long.toString(mc.level.getGameTime()));
+                meter.submitted(System.nanoTime()-submit);
+            }
         });
     }
     private long nextVideo;
@@ -109,11 +121,13 @@ public final class BenchDayTest extends BenchViewTest {
         var prev=client.computeOnClient(mc->mc.gui.hud.isHidden());
         SoundEventListener listen=(clip,set,reach)->calls.merge(clip.getIdentifier().toString(),1,Integer::sum);
         long bytes=disk();
+        var idle=client.computeOnClient(mc->mc.options.inactivityFpsLimit().get());
         client.runOnClient(mc->{
             if(mc.gui.hud.isHidden())mc.gui.hud.toggle();
             mc.getSoundManager().addListener(listen);
         });
         try(var roll=new StreetSoundRoll(client,true)){
+            client.runOnClient(mc->meter.configure(mc,roll.enabled()));
             frame("before");
             world.getServer().runCommand("gamerule advance_time true");
             server(()->start=stamp=level.getServer().getTickCount());
@@ -127,7 +141,9 @@ public final class BenchDayTest extends BenchViewTest {
                     server(this::survey);
                     next=elapsed+980_000_000L;
                     check(elapsed<3_600_000_000_000L,"ticking too slowly "+stamp);
-                    if(elapsed>=1_200_000_000_000L && stamp-start>=24000)break;
+                    boolean done=elapsed>=1_200_000_000_000L && stamp-start>=24000;
+                    meter.report(elapsed,tickMs,done);
+                    if(done)break;
                 }
                 if(elapsed>(minute+1)*60_000_000_000L)frame("minute_"+(++minute));
             }
@@ -143,8 +159,10 @@ public final class BenchDayTest extends BenchViewTest {
             check(seen.size()>=3 && observations>800,"no street");
         }finally{
             client.runOnClient(mc->{
+                mc.options.inactivityFpsLimit().set(idle);
                 mc.getSoundManager().removeListener(listen);
                 if(mc.gui.hud.isHidden()!=prev)mc.gui.hud.toggle();
+                check(mc.options.inactivityFpsLimit().get()==idle,"idle frame limit was not restored");
             });
         }
         System.out.println("SEAT disk "+bytes+" "+disk());

@@ -9,7 +9,7 @@ from folk_art import HAND
 from sect_anatomy import SHOULDER, PALM, HIP, set_pose, stand
 from sect_court_stitch import (LINEN, RIM, DARK, SHADE, lozenge, plume, drop, boots,
                                trousers, bare_arm, fist, doublet)
-from sect_court_heads import lock, silk_stream, wing, sweep
+from sect_court_heads import lock, silk_stream
 from sect_court_pose import carry, matrix, local
 
 
@@ -181,54 +181,6 @@ def folded(p):
     carry(a,-1,spine,(-.837,21.38,-4.138),(-1.812,-.74,-.521),(0,0,113),breath=.267)
 
 
-def silver_hair(p):
-    sweep(p,17)
-    h=p.head
-    a=p.hair
-    # A split coronet, scrolls behind each ear and a long bronze pin.
-    bevel(h,DARK,1.324,33.227,1.976,3.73,1.961,3.854)
-    bevel(a,M,1.224,33.391,.387,3.941,.74,1.035,rz=-14)
-    lozenge(a,1.266,33.892,-.176,1.134,C)
-    for k in range(3):
-        plume(a,(1.267+k*.516,33.897,.217),(2.017+k*.976,35.619-k*.117,.114),.738)
-    wing(a,2.097,32.905,.026,1,1.017)
-    strip(a,M,(.5,32.853,.136),(9.874,31.569,-1.673),.219,.352)
-    for k,x in enumerate((9.694,8.276)):
-        lozenge(a,x,31.598+k*.14,-1.578,.581,C)
-        drop(p,h,'pin_'+str(k),x,31.504+k*.16,-1.547,3.551-.573*k,C if k==0 else M)
-    # Overlapping streams, carried at different depths and different
-    # rhythms to give the falling mass a pale edge from either side.
-    b=h.joint('fall',0,31.836,3.532)
-    for k in range(5):
-        y=32-k*.279
-        x=(k-2)*1.35
-        end=5.167+2.373*k
-        z=3.632+1.061*(k%3)
-        line=[(x,y,2.423),(x+.273,y-2.327,z),(x+1.15,y-5.324,z+.654),
-              (x+3.862,y-8.219,z+1.529),(x+7.341,y-9.751-.519*k,z+2.334),
-              (end-1.036,y-12.739-.474*k,z+3.436),(end+.374,y-15.463-.344*k,z+3.831),
-              (end-.726,y-17.89-.338*k,z+3.67)]
-        for n,(u,v) in enumerate(zip(line,line[1:])):
-            w=2.611-.156*n
-            b.beam('raven_trim' if k in (1,3) else 'locks',u,v,w,w+.486,lap=.454)
-            b.beam('strand',(*u[:2],u[2]-.391*w),(*v[:2],v[2]-.391*w),w*.681,w*.472,lap=.397)
-    # Soft intermediate folds join the long locks. Close the dark
-    # negative space between the two windblown silver curls.
-    for y,x,z,w in ((25.216,6.143,4.476,2.583),(23.911,9.48,5.264,2.197),
-                    (21.556,12.514,6.182,1.827),(18.114,14.479,6.142,1.718)):
-        lock(b,x,y,z,w,5.718,w+1.917,63-(25.216-y)*8,-6)
-        lock(b,x+.671,y+.447,z-.874,w*.591,4.778,w,63-(25.216-y)*8,-6,ink='strand')
-    p.motion.append(('fall',(4.16,5.37,6.17),.48))
-    for k in (0,1):
-        q=[(1.06,31.372-k*.617,2.871),(4.013,28.374,3.633),(5.368,26.38-k,3.858),
-           (8.692,25.359-1.57*k,4.146),(11.924,25.084-2.11*k,4.687),
-           (14.728,23.568-2.713*k,4.834),(15.591,21.51-2.931*k,5.621),
-           (15.461,20.011-2.791*k,5.726)]
-        a=silk_stream(p,b,'salt_'+str(k),q,'strand',1.209-.447*k,1.433-.621*k,
-                      (5.86,3.74,3.93+1.35*k))
-        a.box('locks',q[-1][0]+.361,q[-1][1]+.17,q[-1][2],.614,.738,1.076)
-
-
 def seal(p):
     """A free ember in a faceted cage over the left hand."""
     x=-HAND
@@ -291,10 +243,21 @@ def trim_train(p):
 
 def elder(p):
     from sect_court_duel import long_sleeve, drape, train
+    from sect_court_heirlooms import silver_hair
     silver_hair(p)
     doublet(p,C,.964,18.847,inner=True)
     for s,_ in SIDES:
         long_sleeve(p,s,True)
+        # Turn the lowest vanes around a second, rounded brooch.
+        for k in range(2):
+            z=-3.024+.18*k
+            strip(p.body,'shadowgold',(s*3.437,23.071,z),(s*5.273,23.161+.592*k,z),
+                  .626,.437,end=(.711,.536))
+            strip(p.body,RIM,(s*5.182,23.257+.571*k,z-.081),
+                  (s*(6.813+.411*k),23.597+1.199*k,z+.067),
+                  .551,.487,end=(.228,.199))
+        lozenge(p.body,s*3.748,23.16,-3.293,1.091,C)
+        strip(p.trim,LINEN,(s*.633,24.961,-1.396),(s*2.338,23.618,-1.882),.386,.554)
         drape(p,s,True)
         boots(p,s,.871)
         trousers(p,s,.896)
@@ -362,7 +325,7 @@ def invocation(p):
     spine=matrix(body)
     stand(a,4.21,8,2)
     set_pose(a,'body',body,(.59,1.23,.518),.124)
-    set_pose(a,'head',(7.91,14,-2.47),(-1.261,2.79,.652),.287)
+    set_pose(a,'head',(9.921,17.31,-2.47),(-1.261,2.79,.652),.287)
     set_pose(a,'hem',(-4,-10,-2.51),(.32,1.266,.291),.263)
     set_pose(a,'cape',(-8,-7,-2.1),(2.619,3.218,1.276),.31)
     right,_=carry(a,1,spine,(7.334,14.723,1.419),(.47,-.18,.53),(0,-16,12),breath=.32)

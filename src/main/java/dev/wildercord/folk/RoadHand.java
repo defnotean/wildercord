@@ -73,6 +73,8 @@ public enum RoadHand {
         WatchCall.init();
         RoadCompany.init();
         WayLife.init();
+        RoadReplies.init();
+        NumberNine.init();
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->{
             if(entity instanceof Villager || entity instanceof WanderingTrader){
                 var who=tagged(entity.entityTags());

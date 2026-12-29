@@ -8,6 +8,19 @@ import net.minecraft.world.phys.Vec3;
  * transform. Footwork cannot chase an opponent after the preview.
  */
 record SwordApproach(Vec3 foot,Vec3 landing,Vec3 aim,Vec3 flank,SchoolCadence pace,int tell) {
+    private static double crossing(double flank){return Math.clamp(flank*.31,-1.13,1.13);}
+    private static double spacing(double drive){return Math.clamp(2.53-.19*drive,1.72,2.77);}
+    private static double travel(int tell,double reach){return Math.max(0,Math.min(reach,(tell-2)*.39));}
+
+    /** Furthest mark at which this particular step can still plant at
+     * its intended spacing. A crossing spends some travel sideways. */
+    static double opening(SchoolForms.Form form){
+        var beat=form.beats().getFirst();
+        double distance=spacing(beat.advance()),angle=crossing(beat.across());
+        double side=distance*Math.sin(angle),budget=travel(beat.tell(),form.range());
+        return distance*Math.cos(angle)+Math.sqrt(Math.max(0,budget*budget-side*side));
+    }
+
     static SwordApproach plan(Vec3 here,Vec3 marked,Vec3 facing,SchoolCadence pace,int tell,
                               double flank,double drive,double reach,boolean reverse) {
         var flat=marked.subtract(here).multiply(1,0,1);
@@ -15,11 +28,11 @@ record SwordApproach(Vec3 foot,Vec3 landing,Vec3 aim,Vec3 flank,SchoolCadence pa
         var side=new Vec3(-toward.z,0,toward.x);
         // A passing step turns into the committed opening. The older
         // steps marched straight past the place the sword should meet.
-        double angle=Math.clamp(flank*.31,-1.13,1.13);
+        double angle=crossing(flank);
         var attack=toward.scale(Math.cos(angle)).subtract(side.scale(Math.sin(angle)));
-        double distance=Math.clamp(2.53-.19*drive,1.72,2.77);
+        double distance=spacing(drive);
         var offset=flat.subtract(attack.scale(distance));
-        double budget=Math.max(0,Math.min(reach,(tell-2)*.39));
+        double budget=travel(tell,reach);
         if(offset.lengthSqr()>budget*budget) offset=offset.normalize().scale(budget);
         var finalAim=flat.subtract(offset);
         if(finalAim.lengthSqr()<.01) finalAim=toward;

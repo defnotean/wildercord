@@ -16,6 +16,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -76,6 +79,131 @@ public final class FourWitnessesTest extends BuildingGallery {
         client.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
             .of("witness_"+name).disableCounterPrefix());
     }
+    private Mob witness,replacement;
+    private OathholdCitizen buyer,watchman;
+    private double range;
+    private void swordInACrowd(){
+        server(()->{
+            for(var m:line)m.discard();
+            line.clear();
+            step(0,3);
+            visitor.setSprinting(false);
+            visitor.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));
+        });
+        client.waitTicks(32);
+        server(()->{
+            var danger=EntityTypes.HUSK.create(level,EntitySpawnReason.COMMAND);
+            var at=pos(0,0,1.29);
+            danger.snapTo(at.x,at.y,at.z,0,0);
+            danger.setNoAi(true);
+            check(level.addFreshEntity(danger),"attacker missing");
+            buyer=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+            at=pos(.84,0,1.39);
+            buyer.configure(OathholdCitizenRules.Archetype.TOWNSFOLK,2042,14,3,BlockPos.containing(at),6);
+            buyer.snapTo(at.x,at.y,at.z,0,0);
+            buyer.setNoAi(true);
+            check(level.addFreshEntity(buyer),"buyer missing");
+            danger.setTarget(visitor);
+            visitor.attack(danger);
+            check(danger.getHealth()<danger.getMaxHealth(),"rescue stroke missed");
+            check(buyer.getHealth()<buyer.getMaxHealth(),"sweep did not touch buyer");
+            check(!OathholdLaw.isWanted(visitor),"light collateral contact became a charge");
+            check(Life.history(buyer).memories().stream().anyMatch(m->m.other().equals(visitor.getUUID())
+                && m.subject().equals("crowded_cut")),"no personal warning");
+            danger.discard();
+            visitor.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        });
+        client.waitTicks(21);
+        snap("warning");
+        server(()->{
+            var at=pos(2,0,-4);
+            watchman=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+            watchman.configure(OathholdCitizenRules.Archetype.CITY_WATCHMAN,2058,14,3,BlockPos.containing(at),6);
+            watchman.snapTo(at.x,at.y,at.z,0,0);
+            check(level.addFreshEntity(watchman),"watchman");
+            range=watchman.distanceTo(visitor);
+            hp=visitor.getHealth();
+            visitor.attack(buyer);
+            check(OathholdLaw.bountyOf(visitor)==OathholdLawRules.CrimeKind.ASSAULT.bountyEmeralds,
+                "direct attack escaped the charge or counted twice");
+            check(visitor.getUUID().equals(GuardDetail.subject(watchman)),"watchman missed the assault");
+        });
+        client.waitTicks(24);
+        snap("watchman");
+        server(()->{
+            check(watchman.distanceTo(visitor)<range-.74 && visitor.getUUID().equals(GuardDetail.subject(watchman)),
+                "watchman did not approach a witnessed assault");
+            check(watchman.guardCue()==0 && watchman.getTarget()==null && visitor.getHealth()>=hp,
+                "a charge became a halberd attack");
+            visitor.getInventory().add(new ItemStack(Items.EMERALD,OathholdLaw.bountyOf(visitor)));
+            check(OathholdLaw.tryPayFine(visitor) && GuardDetail.subject(watchman)==null,"watchman ignored the fine");
+            check(Life.history(watchman).last(visitor.getUUID(),LifeHistory.Event.PARDON)!=null,"missing pardon");
+            buyer.discard();
+            watchman.discard();
+            System.out.println("DETAIL sword sweep warning, direct attack charged, watchman closed without violence");
+        });
+    }
+    private Mob spare(double x,double z){
+        Mob m=AuraWorld.OATHBOUND_HALBERDIER.create(level,EntitySpawnReason.STRUCTURE);
+        var at=pos(x,0,z);
+        m.snapTo(at.x,at.y,at.z,0,0);
+        m.addTag(GuardDetail.CITY);
+        m.setPersistenceRequired();
+        check(level.addFreshEntity(m),"reserve");
+        line.add(m);
+        return m;
+    }
+    private void lostOfficer(){
+        server(()->{
+            step(0,9);
+            spare(-2,-3);spare(2,-3);
+            var damage=BlockPos.containing(pos(0,0,6));
+            screen(true);
+            check(!OathholdJustice.witnessedByGuard(level,visitor,damage,false),"a noise named an unseen suspect");
+            screen(false);
+            check(OathholdJustice.witnessedByGuard(level,visitor,damage,false),"open street lacked witnesses");
+            var slab=Blocks.BRICKS.defaultBlockState();
+            level.setBlock(damage,slab,2);
+            level.setBlock(damage,Blocks.AIR.defaultBlockState(),2);
+            OathholdJustice.onCityDamaged(level,visitor,damage,List.of(new OathholdJustice.SavedBlock(damage,slab)),false);
+            check(active().size()==2 && OathholdJustice.isPersecuted(visitor),"missing structural detail");
+            // A third officer arrives late, standing right beside the
+            // visitor. Proximity is neither a report nor an arrest order.
+            spare(-1.5,8.5);
+            visitor.setHealth(2);
+        });
+        client.waitTicks(4);
+        server(()->{
+            check(!OathholdJustice.isImprisoned(visitor) && active().size()==2,"uninformed bystander arrested visitor");
+            visitor.setHealth(visitor.getMaxHealth());
+            line.get(2).discard();
+            line.remove(2);
+            witness=line.getFirst();
+            line.remove(1).discard();
+            replacement=spare(1.85,-2);
+            check(active().size()==1,"missing post did not open");
+        });
+        client.waitTicks(23);
+        server(()->{
+            check(active().size()==2 && active().contains(replacement),"visible relief did not join");
+            var note=Life.history(replacement).last(visitor.getUUID(),LifeHistory.Event.REPORTED);
+            check(note!=null && note.subject().equals("watch_relay") && note.witness().equals(witness.getUUID()),
+                "late arrival was treated as an eyewitness");
+            int fine=OathholdLaw.bountyOf(visitor);
+            visitor.getInventory().add(new ItemStack(Items.EMERALD,fine));
+            check(OathholdLaw.tryPayFine(visitor),"payment failed");
+            check(active().isEmpty() && !OathholdLaw.isWanted(visitor) && !OathholdJustice.isPersecuted(visitor),
+                "paid charge still active");
+            for(var officer:line)check(Life.history(officer).last(visitor.getUUID(),LifeHistory.Event.PARDON)!=null,
+                "officer missed pardon");
+        });
+        client.waitTicks(21);
+        snap("settled");
+        server(()->{
+            check(active().isEmpty() && !OathholdJustice.isImprisoned(visitor),"paid charge reopened");
+            System.out.println("DETAIL obscured damage, unseen bystander, source of replacement report and payment checked");
+        });
+    }
     private Mob bystanderThreat;
     private float hp;
     private boolean contact;
@@ -128,6 +256,8 @@ public final class FourWitnessesTest extends BuildingGallery {
         });
         client.waitTicks(16);
         snap("pardon");
+        swordInACrowd();
+        lostOfficer();
         server(()->{
             for(var knight:line)knight.discard();
             line.clear();

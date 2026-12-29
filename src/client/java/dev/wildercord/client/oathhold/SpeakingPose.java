@@ -30,6 +30,146 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
         Action a;
         String key=line.key();
         switch(key){
+            case "tyne/weight","tyne/ferry"->{
+                boolean hurt=key.endsWith("weight");
+                a=Action.COVER;cue=arc(t,hurt?.282:.016,hurt?.632:.381,.981);
+                worry=.373+.491*cue;anger=hurt?.238*cue:0;tired=.469;joy=.03;
+                down-=.82*cue;aside+=hurt?.159*cue:-.73*response;
+                nod=hurt?.362*nod:-.428*response;tilt=-.117;lean=hurt?.139:-.018;
+            }
+            case "nash/pincers","nash/bite","nash/wrap"->{
+                a=Action.REACH;
+                down-=.543*cue;worry=.284+.458*cue;
+                tilt=.114;lean=.136;joy=.126+.286*response;nod*=.724;
+                if(key.endsWith("wrap"))nod+=.702*arc(t,0,.194,.373);
+            }
+            case "tyne/hand","tyne/thumb"->{
+                a=Action.SHOW;
+                boolean works=key.endsWith("thumb");
+                double ease=works?smooth((t-.149)/.627):.08;
+                worry=.652-.554*ease;joy=.129+.721*ease;tired=.341-.27*ease;
+                down-=.746*arc(t,.018,.38,.818);tilt=-.108;nod=works?.64*response:-.4*cue;
+            }
+            case "nash/pink"->{
+                double wince=arc(t,0,.104,.371);
+                a=Action.COVER;nod=wince*1.294-.772*response;
+                tilt=-.184;anger=.417*wince;tired=.811*wince;joy=.717*response;
+                aside+=.841*cue;lean=-.154;
+            }
+            case "nash/nose","nash/sweets","tyne/closer","tyne/win"->{
+                a=Action.LAUGH;lean=-.071;tilt=.124;
+                joy=.536+.421*cue;aside+=.375*cue;
+                nod=.472*nod+.436*sin(ms*.024)*arc(t,0,.132,.661);
+            }
+            case "june/torn","june/short","june/top","june/mouth"->{
+                boolean hard=key.endsWith("short") || key.endsWith("torn");
+                a=hard?Action.SHOW:Action.LEAN;tilt=hard?-.061:.147;
+                down+=key.endsWith("top")?.812*cue:-.534*cue;
+                worry=hard?.148:.397+.221*response;joy=hard?.426-.268*response:.092;
+                lean=.093;nod=(hard?.78:-.612)*nod;
+            }
+            case "willow/edge","willow/please","willow/shake","willow/no"->{
+                boolean stop=key.endsWith("no");
+                a=stop?Action.REACH:Action.COVER;
+                double recoil=arc(t,0,.23,.687);
+                worry=stop?.918:.357+.539*recoil;joy=key.endsWith("edge")?.298-.314*cue:-.078;
+                tired=.17+.441*response;aside-=.727*cue;down-=.803*response;
+                nod=.585*nod+sin(ms*.026)*recoil*.16;
+                tilt=-.106;lean=stop?-.19:.074;
+            }
+            case "willow/crowd","willow/secret"->{
+                a=Action.HUSH;tilt=.102;lean=.118;joy=.131+.429*response;
+                aside+=.611*cue;worry=key.endsWith("crowd")?.423:.171;nod*=.463;
+            }
+            case "june/lower","june/wait","june/alone"->{
+                a=Action.THANK;lean=.104;tilt=-.101;
+                down-=.562*arc(t,.027,.221,.651);worry=.437-.306*response;
+                joy=.181+.268*response;nod=.654*arc(t,.346,.599,.949);
+            }
+            case "willow/start","willow/here","june/mark"->{
+                a=Action.POINT;cue=arc(t,.065,.295,.724);tilt=-.101;
+                down-=.832*cue;nod*=.471;lean=.107;
+                worry=key.endsWith("start")?.474:.274;joy=.219+.268*response;
+            }
+            case "willow/apology","willow/first","willow/choice"->{
+                a=Action.COUNT;tilt=-.067;lean=.067;
+                double beat=arc(t,.027,.214,.369)+arc(t,.425,.644,.879);
+                cue=beat;nod=.72*beat;anger=key.endsWith("apology")?.371*(1-response):.04;
+                joy=.142+.262*response;worry=.207;
+            }
+            case "june/turn","june/following","willow/ready"->{
+                a=Action.LAUGH;tilt=.117;lean=-.069;joy=.416+.565*cue;
+                down-=.415*response;nod=.441*nod+.412*sin(ms*.024)*response;
+            }
+            case "alix/wick","alix/shoe"->{
+                boolean shoe=key.endsWith("shoe");
+                a=shoe?Action.FOLD:Action.COUNT;
+                double turn=smooth((t-.27)/.23);
+                anger=(shoe?.673:.347)*(.43+.57*turn);
+                worry=(shoe?.57:.311)*response;joy=-.12;
+                tilt=shoe?.14:-.071;lean=shoe?-.106:.089;
+                down-=.633*(1-turn);nod=arc(t,.27,.419,.613)-.3*response;
+            }
+            case "alix/tonight","alix/watch","alix/home"->{
+                // Her eyes go to the lamp before the private explanation.
+                boolean admit=key.endsWith("home");
+                a=admit?Action.HAND:key.endsWith("watch")?Action.POINT:Action.SHOW;
+                double consider=arc(t,.027,.388,.798);
+                aside+=.764*consider;down-=admit?.655*response:.524*consider;
+                worry=.216+.486*consider;tired=.277;
+                joy=admit?.109+.364*response:.053;anger=key.endsWith("tonight")?.32*(1-response)*cue:0;
+                nod*=.42;lean=admit?.114:.032;tilt=admit?-.089:.069;
+            }
+            case "alix/pocket"->{
+                a=Action.REACH;cue=arc(t,0,.189,.78);nod=-.836*cue;worry=.38+.54*cue;
+                lean=.171;joy=.054;down-=.501*response;
+            }
+            case "alix/thread","leonid/braid","leonid/give"->{
+                boolean offer=key.endsWith("give");
+                a=offer?Action.REACH:Action.SHOW;cue=arc(t,.04,.34,.882);
+                joy=.102+(offer?.238:.559)*response;worry=(offer?.573:.24)*(1-response);
+                down-=.81*cue;aside+=.317*cue;lean=.135;tilt=-.091;nod*=.654;
+            }
+            case "alix/one","alix/two"->{
+                boolean home=key.endsWith("two");
+                a=home?Action.THANK:Action.COUNT;
+                cue=arc(t,.012,.206,.691);aside+=.571*cue;down+=.534*cue;
+                joy=home?.428+.49*response:.214+.307*response;
+                worry=(home?.174:.39)*(1-response);
+                nod=.694*response;lean=home?-.093:.065;tilt=.109;
+            }
+            case "alix/come"->{
+                a=Action.GREET;joy=.733+.228*cue;tilt=.031;nod=-.768*cue;
+                response=sin(ms*.013)*cue;lean=.095;
+            }
+            case "leonid/pier","leonid/shell"->{
+                a=Action.LEAN;tilt=-.117;lean=-.072;
+                double soften=key.endsWith("shell")?smooth((t-.56)/.313):0;
+                aside-=.419*cue;down-=.664*cue;nod*=.526;
+                worry=.59-.34*soften;joy=.037+.421*soften;tired=.233;
+            }
+            case "leonid/one","leonid/other"->{
+                a=Action.HAND;tilt=.171;lean=.062;joy=.176;worry=.397*cue;
+                nod=-.848*arc(t,.391,.717,.99);aside-=.348*cue;
+            }
+            case "leonid/hem","leonid/carry"->{
+                a=Action.SHOW;tilt=-.083;lean=.109;
+                down-=.826*cue;joy=.197+.403*response;worry=.377*(1-response);
+                nod*=.71;
+            }
+            case "alix/sew","leonid/saved","leonid/cut","leonid/answer"->{
+                boolean rueful=key.endsWith("cut");
+                a=Action.LAUGH;lean=-.068;tilt=.131;
+                double levity=smooth((t-.34)/.39);
+                joy=(rueful?.084:.371)+.552*levity;worry=rueful?.651-.251*levity:.048;
+                down-=.477*cue;aside-=.389*cue;nod=.49*nod+.457*response*sin(ms*.023);
+            }
+            case "alix/late","leonid/late"->{
+                boolean hurt=key.startsWith("alix");
+                a=Action.FOLD;lean=-.131;joy=-.19;anger=hurt?.486*cue:.064;
+                tired=.528;worry=.348+.337*response;nod*=.234;
+                aside+=(hurt?.487:-.733)*response;down-=.716*response;
+            }
             case "pella/cold","pella/together"->{
                 a=Action.HUSH;tilt=-.09;lean=.134;worry=.621-.263*response;tired=.36;
                 down-=.721*cue;aside+=.57*cue;nod*=.41;joy=key.endsWith("together")?.322:.067;

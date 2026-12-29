@@ -120,6 +120,39 @@ public final class ChangingGuardTest extends FourTradesTest {
     private void observe(String phase,int slices){
         for(int i=0;i<slices;i++){client.waitTicks(42);tally(phase+i);}
     }
+    private boolean covering,walked;
+    private Vec3 lastStep,meeting;
+    private void missingRelief(){
+        // Olvan cannot come down for the next bell. Des should wait
+        // on the landing, then walk another round without inventing
+        // a conversation, new recruit, or replacement set of keys.
+        server(()->{
+            watch[2].setNoAi(true);
+            lastStep=watch[1].position();
+        });
+        time(16890);
+        for(int n=0;n<112 && !walked;n++){
+            client.waitTicks(8);
+            server(()->{
+                var des=watch[1];
+                check(ids[1].equals(des.getUUID()) && des.isAlive() && !des.isSleeping(),"lost the outgoing officer");
+                check(lastStep.distanceTo(des.position())<4.9,"jumped straight to a post");
+                lastStep=des.position();
+                check(!log(1,2,"passed_the_keys") && !log(2,1,"took_the_keys"),"briefed an absent partner");
+                if(!covering && KnightBeat.covering(des)){
+                    meeting=des.position();covering=true;
+                    check(Math.abs(meeting.z-373)<2 && Math.abs(meeting.x)<3,"skipped the landing "+meeting);
+                }
+                walked=covering && meeting.distanceTo(des.position())>=8 && des.getY()<171;
+            });
+        }
+        check(covering && walked,"Des did not take another turn in Olvan's absence");
+        view("single_round",3.32,2.68,lastStep.z+3,0,2.1,lastStep.z);
+        server(()->{
+            System.out.println("THIRD CHIME held the crossing, walked "+meeting+" -> "+lastStep+" without a relief");
+            watch[2].setNoAi(false);
+        });
+    }
     @Override protected void record(){
         time(2410);
         street("watches",-49,305,48,431,true);
@@ -158,5 +191,6 @@ public final class ChangingGuardTest extends FourTradesTest {
         check(relief && answered,"both halves of handover "+relief+" "+answered);
         check(next && returned,"Olvan asleep "+next+" Des on rounds "+returned);
         check(rechecked,"incoming shift did not revisit the place reported by Keva");
+        missingRelief();
     }
 }

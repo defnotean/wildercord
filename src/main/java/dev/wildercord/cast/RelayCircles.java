@@ -1,6 +1,8 @@
 package dev.wildercord.cast;
 
 import dev.wildercord.aura.arts.ReleasedArtOwner;
+import dev.wildercord.cast.feel.MaterialSound;
+import dev.wildercord.cast.feel.RuneSound.Stage;
 import dev.wildercord.content.CordTier;
 import dev.wildercord.player.Heart;
 import dev.wildercord.player.MasterStudies;
@@ -60,7 +62,7 @@ public final class RelayCircles {
 		Cast cast;
 		Vec3 end;
 		long releaseAt;
-		boolean retired;
+		boolean retired, sounded;
 
 		Focus(ServerPlayer player, int slot, List<RuneDef> runes, SpellCompiler.Compiled compiled, Vec3 pos, BlockPos floor) {
 			this.player = player; this.owner = ReleasedArtOwner.capture(player); this.level = player.level();
@@ -221,7 +223,7 @@ public final class RelayCircles {
 		HeartCircles.onCast(player);
 		if (!focus.valid()) { cancel(player); return; }
 		player.setAttached(RelayState.VIEW, new RelayState(RelayState.PLACED, slot, focus.created, focus.expires, at, at, focus.color));
-		Fx.sound(player.level(), at, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .55F, 1.1F);
+		MaterialSound.action(player.level(), at, Runes.RELAY, Stage.RELEASE, .48F, .9F);
 		dev.wildercord.api.WildercordEvents.AFTER_CAST.invoker().afterCast(player, slot, runes, cost);
 		if (!focus.valid()) cancel(player);
 	}
@@ -254,6 +256,7 @@ public final class RelayCircles {
 		if (!focus.valid()) { cancel(focus.player); return; }
 		focus.end = end;
 		focus.releaseAt = now(focus.player) + RelayRules.WARN_TICKS;
+		MaterialSound.action(focus.level, focus.pos, focus.runes.get(1), Stage.READY, .53F, .92F);
 		dev.wildercord.aura.MasterForms.cancel(focus.player);
 		focus.player.setAttached(RelayState.VIEW, new RelayState(RelayState.WARNING, focus.slot, now(focus.player), focus.releaseAt, focus.pos, focus.end, focus.color));
 	}
@@ -273,6 +276,8 @@ public final class RelayCircles {
 			: e.getBoundingBox().inflate(LANE_RADIUS).clip(focus.pos, focus.end).orElse(e.getBoundingBox().getCenter()).distanceToSqr(focus.pos)).thenComparingInt(Entity::getId));
 		Entity first = targets.isEmpty() ? null : targets.getFirst();
 		Vec3 stop = first == null ? focus.end : first.getBoundingBox().getCenter();
+		focus.sounded = true;
+		MaterialSound.action(focus.level, focus.pos, focus.runes.get(1), Stage.RELEASE, .61F, 1.03F);
 		Light.ray(focus.level, focus.pos, stop, focus.color, .07, 5);
 		if (first != null && focus.admits(first)) {
 			long before = first instanceof TrainingDummy dummy ? dummy.hitSequence() : -1;
@@ -294,6 +299,11 @@ public final class RelayCircles {
 	/** No mana/rest refund, and the original receipt is permanently unusable. */
 	public static void cancel(ServerPlayer player) {
 		Focus focus = FOCI.remove(player);
+		// A callback during onHit may retire a successfully discharged focus.
+		if (focus != null && focus.end != null && !focus.sounded
+				&& focus.level.getServer().isSameThread() && player.isAlive()
+				&& player.level() == focus.level && focus.level.hasChunkAt(focus.floor))
+			MaterialSound.action(focus.level, focus.pos, focus.runes.get(1), Stage.BROKEN, .39F, .9F);
 		if (focus != null) { focus.retired = true; if (focus.cast != null) { focus.cast.cancel(); dev.wildercord.aura.ResonantStrikes.retire(focus.cast); } }
 		player.removeAttached(RelayState.VIEW);
 	}

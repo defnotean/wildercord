@@ -20,6 +20,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.illager.Vindicator;
@@ -113,6 +114,12 @@ public class MageHunter extends Vindicator implements RuneboundKin {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (spellHarm(source)) damage = MageHunterRules.spellHarm(damage);
 		return super.hurtServer(level, source, damage);
+	}
+
+	@Override
+	protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean full) {
+		crossing.blocked(defender, source);
+		super.blockedByItem(defender, source, damage, full);
 	}
 
 	@Override

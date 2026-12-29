@@ -1,6 +1,8 @@
 package dev.wildercord.folk;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.wildlife.BondedSkyray;
+import net.minecraft.world.entity.animal.fox.Fox;
 import dev.wildercord.world.sites.oathhold.TournamentRound;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,24 +32,31 @@ public final class Everyday {
     private Everyday(){}
     private static final AttachmentType<FamiliarGround> HAUNTS=AttachmentRegistry.create(
         Wildercord.id("familiar_ground"),b->b.persistent(FamiliarGround.CODEC));
+    // Wild animals can weigh up an idle action without a disk record.
+    // Completed visits, found places, bonds and tame animals persist.
+    private static final AttachmentType<FamiliarGround> TODAY=AttachmentRegistry.create(
+        Wildercord.id("considering_ground"),b->{});
     private static final AttachmentType<Ride> TOGETHER=AttachmentRegistry.create(Wildercord.id("riding_out"),b->{});
     private static final AttachmentType<List<Offered>> FOOD=AttachmentRegistry.create(Wildercord.id("offered_today"),b->{});
     private static final AttachmentType<Long> ALARM=AttachmentRegistry.create(Wildercord.id("last_startle"),b->{});
     static void init(){
+        FamilyTable.init();
         ServerEntityEvents.ENTITY_LOAD.register((e,l)->{
             if(e instanceof Mob m)enrol(m);
         });
         ServerLivingEntityEvents.MOB_CONVERSION.register((from,into,params)->{
-            if(params.type()!=net.minecraft.world.entity.ConversionType.SINGLE || !Kindred.of(from.getType()).knows()
+            if(params.type()!=net.minecraft.world.entity.ConversionType.SINGLE || Life.temporary(from)
+                    || Life.temporary(into) || !Kindred.of(from.getType()).knows()
                     || !Kindred.of(into.getType()).knows())return;
             Life.inherit(from,into);
+            FamilyTable.register(into);
             var before=from.getAttached(HAUNTS);
-            if(before!=null)into.setAttached(HAUNTS,before);
+            if(before!=null)keep(into,before);
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register(Everyday::hurt);
         ServerLivingEntityEvents.AFTER_DEATH.register(Everyday::loss);
         UseEntityCallback.EVENT.register((player,l,hand,entity,hit)->{
-            if(!(entity instanceof Mob m) || m instanceof Life.Journal || hand!=InteractionHand.MAIN_HAND ||
+            if(!(entity instanceof Mob m) || m instanceof Life.Journal || Life.temporary(m) || hand!=InteractionHand.MAIN_HAND ||
                     !(l instanceof ServerLevel level) || !(player instanceof ServerPlayer p) || !close(p,m))
                 return InteractionResult.PASS;
             Kindred family=Kindred.of(m.getType());
@@ -82,6 +91,11 @@ public final class Everyday {
         });
     }
     static UUID owner(Mob m){
+        if(m instanceof Fox fox)return FoxFriend.keeper(fox);
+        if(m instanceof BondedSkyray ray && ray.owner()!=null)return ray.owner();
+        if(m instanceof net.minecraft.world.entity.TamableAnimal pet && !pet.isTame()
+                || m instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse && !horse.isTamed())
+            return LifeHistory.NONE;
         return m instanceof OwnableEntity o && o.getOwnerReference()!=null?o.getOwnerReference().getUUID():LifeHistory.NONE;
     }
     static boolean close(ServerPlayer p,Mob m){
@@ -89,7 +103,7 @@ public final class Everyday {
             && !m.isRemoved() && p.distanceToSqr(m)<=20 && p.hasLineOfSight(m);
     }
     static void enrol(Mob m){
-        if(m instanceof Life.Journal)return;
+        if(m instanceof Life.Journal || Life.temporary(m))return;
         Kindred kind=Kindred.of(m.getType());
         if(!kind.companion() && !kind.wild() && !kind.hunts())return;
         int idle=8;
@@ -97,24 +111,48 @@ public final class Everyday {
             if(current.getGoal() instanceof AnimalDay || current.getGoal() instanceof HoldGround)return;
             if(current.getGoal() instanceof RandomStrollGoal)idle=Math.min(idle,current.getPriority());
         }
-        if(kind.hunts())m.getGoalSelector().addGoal(2,new HoldGround(m,kind));
+        if(kind.hunts())m.getGoalSelector().addGoal(HoldGround.priority(m),new HoldGround(m,kind));
         else m.getGoalSelector().addGoal(Math.max(5,idle-1),new AnimalDay(m,kind));
     }
+    static boolean hasHome(Mob m){return m.hasAttached(HAUNTS);}
+    public static java.util.Optional<FamiliarGround> savedGround(Mob m){
+        return java.util.Optional.ofNullable(m.getAttached(HAUNTS));
+    }
+    private static boolean managed(Mob m){
+        return m instanceof OwnableEntity || m instanceof BondedSkyray || m instanceof Fox;
+    }
     public static FamiliarGround ground(Mob m){
-        var before=m.getAttached(HAUNTS);
+        var before=m instanceof BondedSkyray ray?ray.route():null;
+        if(before==null)before=m.getAttached(HAUNTS);
+        if(before==null)before=m.getAttached(TODAY);
         long now=m.level().getGameTime();
-        return before==null?FamiliarGround.first(Life.identity(m),now):before.at(now);
+        var day=before==null?FamiliarGround.first(Life.identity(m),now):before.at(now);
+        return day.withKeeper(owner(m),managed(m));
     }
     static FamiliarGround begin(Mob m){
-        var value=ground(m);
-        if(!m.hasAttached(HAUNTS))keep(m,value);
-        return value;
+        var day=ground(m);
+        if(Life.temporary(m))return day;
+        var saved=m.getAttached(HAUNTS);
+        if(saved!=null){
+            if(!saved.keeper().equals(day.keeper()) || !saved.rider().equals(day.rider()))keep(m,day);
+        }else if(!day.keeper().equals(LifeHistory.NONE) || m.hasCustomName() || m.isPersistenceRequired()
+                 || !Life.history(m).ties().isEmpty())keep(m,day);
+        else if(!m.hasAttached(TODAY))m.setAttached(TODAY,day);
+        return day;
     }
-    static void keep(Mob m,FamiliarGround now){m.setAttached(HAUNTS,now);}
+    static void keep(Mob m,FamiliarGround now){
+        if(Life.temporary(m))return;
+        if(m.hasAttached(TODAY))m.removeAttached(TODAY);
+        var next=now.withKeeper(owner(m),managed(m));
+        if(m instanceof BondedSkyray ray)ray.rememberLanding(next);
+        else m.setAttached(HAUNTS,next);
+    }
     private record Offered(Animal actor,ServerPlayer giver,ItemStack food,int before,float health,int age,
                            boolean mating,UUID keeper,String flavour){
         void finish(ServerLevel l){
-            if(actor.level()!=l || !close(giver,actor) || flavour.length()>96)return;
+            if(actor.level()!=l || Life.temporary(actor) || !close(giver,actor) || flavour.length()>96)return;
+            UUID actual=owner(actor);
+            if(!actual.equals(keeper) && !actual.equals(giver.getUUID()))return;
             boolean consumed=food.getCount()<before && (giver.getMainHandItem()==food || food.isEmpty());
             boolean changed=actor.getHealth()>health || !mating && actor.isInLove() ||
                 age<0 && actor.getAge()>age+2 || !keeper.equals(owner(actor)) && owner(actor).equals(giver.getUUID());
@@ -129,22 +167,25 @@ public final class Everyday {
                 actor.getLookControl().setLookAt(giver,18,17);
         }
     }
-    private record Ride(Mob mount,Vec3 last,long began,double blocks){}
+    private record Ride(Mob mount,UUID keeper,Vec3 last,long began,double blocks){}
     private static void ride(ServerLevel l,ServerPlayer p){
         Ride r=p.getAttached(TOGETHER);
         Mob next=p.getVehicle() instanceof Mob m && m.getControllingPassenger()==p &&
-            Kindred.of(m.getType())==Kindred.MOUNT?m:null;
+            Kindred.of(m.getType())==Kindred.MOUNT && !Life.temporary(m)?m:null;
         long now=l.getGameTime();
-        if(r!=null && (r.mount!=next || !p.isAlive() || p.isSpectator())){
+        if(r!=null && (r.mount!=next || !owner(r.mount).equals(r.keeper) || !p.isAlive() || p.isSpectator())){
             p.removeAttached(TOGETHER);
             var m=r.mount;
-            if(m.level()==l && !m.isRemoved() && m.isAlive() && p.isAlive() && !p.isSpectator()
+            if(m.level()==l && !Life.temporary(m) && (!(m instanceof Life.Journal journal) || journal.writable()) && owner(m).equals(r.keeper) && !m.isRemoved() && m.isAlive() && p.isAlive() && !p.isSpectator()
                     && r.blocks>=14 && now>=r.began+48 && m.distanceToSqr(p)<64){
                 var past=ground(m);
-                if(past.lastRide()<0 || now-past.lastRide()>=407){
-                    keep(m,past.homecoming(p.getUUID(),FamiliarGround.here(m)));
-                    Life.remember(m,p,TRIP,"ride_home");
-                    if(past.rides()==0 || past.rides()==4)Life.remember(p,m,TRIP,"ride_home");
+                boolean train=!managed(m) || r.keeper.equals(p.getUUID());
+                var trip=Life.history(m).last(p.getUUID(),TRIP);
+                if((trip==null || now-trip.when()>=407) && (!train || past.lastRide()<0 || now-past.lastRide()>=407)){
+                    if(train)keep(m,past.homecoming(p.getUUID(),FamiliarGround.here(m)));
+                    Life.remember(m,p,TRIP,train?"ride_home":"borrowed_saddle");
+                    if(Life.history(p).last(Life.identity(m),TRIP)==null || train && past.rides()==4)
+                        Life.remember(p,m,TRIP,train?"ride_home":"borrowed_saddle");
                 }
             }
             r=null;
@@ -152,27 +193,30 @@ public final class Everyday {
         if(next==null || !p.isAlive() || p.isSpectator())return;
         Vec3 at=next.position();
         double step=r==null?0:r.last.distanceTo(at);
-        p.setAttached(TOGETHER,r==null?new Ride(next,at,now,0):
-                new Ride(next,at,r.began,r.blocks+(step>0.18 && step<18?step:0)));
+        p.setAttached(TOGETHER,r==null?new Ride(next,owner(next),at,now,0):
+                new Ride(next,r.keeper,at,r.began,r.blocks+(step>0.18 && step<18?step:0)));
     }
     private static void hurt(LivingEntity entity,DamageSource source,float base,float taken,boolean blocked){
         if(blocked || taken<=0 || !(entity instanceof Mob m) || !(m.level() instanceof ServerLevel l)
-                || !(source.getEntity() instanceof LivingEntity other) || other==m || !m.isAlive()
+                || !(source.getEntity() instanceof LivingEntity other) || other==m || !m.isAlive() || Life.temporary(other)
                 || !Kindred.of(m.getType()).knows() || TournamentRound.duelist(m) || TournamentRound.duelist(other))return;
         Kindred kind=Kindred.of(m.getType());
         var attacker=Life.identity(other);
         var last=Life.history(m).last(attacker,HARM);
         if(last!=null && l.getGameTime()>=last.when() && l.getGameTime()-last.when()<280)return;
-        Life.remember(m,attacker,HARM,kind.hunts()?"wounded":"hurt",null,Math.clamp((int)Math.ceil(taken),1,72));
+        String detail=kind.hunts()?(source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)?"shot":"wounded"):"hurt";
+        Life.remember(m,attacker,HARM,detail,null,Math.clamp((int)Math.ceil(taken),1,72));
     }
     private static void loss(LivingEntity entity,DamageSource source){
         if(!(entity instanceof Mob fallen) || !(fallen.level() instanceof ServerLevel l))return;
         Kindred kind=Kindred.of(fallen.getType());
-        if(!kind.knows() || TournamentRound.duelist(fallen))return;
+        if(!kind.knows() || Life.temporary(fallen) || TournamentRound.duelist(fallen))return;
         LivingEntity cause=source.getEntity() instanceof LivingEntity killer?killer:null;
         if(cause!=null && cause!=fallen && (cause instanceof Mob && Kindred.of(cause.getType()).knows()
                 || cause instanceof ServerPlayer && (kind==Kindred.CHAMPION || kind==Kindred.TEACHER)))
             Life.remember(cause,fallen,WON,"last_stand");
+        if(fallen instanceof net.minecraft.world.entity.npc.villager.Villager villager)
+            FamilyTable.loss(l,villager,cause);
         if(!kind.hunts() && !kind.wild() && !kind.companion())return;
         long now=l.getGameTime();
         var near=l.getEntitiesOfClass(Mob.class,fallen.getBoundingBox().inflate(10,5,10),
@@ -182,7 +226,7 @@ public final class Everyday {
         for(int i=0;i<Math.min(4,near.size());i++){
             var a=near.get(i);
             a.setAttached(ALARM,now+317);
-            boolean saw=cause!=null && cause!=a && a.distanceToSqr(cause)<=256 && !cause.isInvisible() && a.hasLineOfSight(cause);
+            boolean saw=cause!=null && !Life.temporary(cause) && cause!=a && a.distanceToSqr(cause)<=256 && !cause.isInvisible() && a.hasLineOfSight(cause);
             Life.remember(a,Life.identity(fallen),LOSS,"nearby_fall",saw?cause:null,0);
             if(saw)Life.remember(a,cause,FRIGHT,"saw_it");
         }

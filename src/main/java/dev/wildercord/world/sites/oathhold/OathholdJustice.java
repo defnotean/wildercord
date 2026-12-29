@@ -151,7 +151,8 @@ public final class OathholdJustice {
 		}
 	}
 
-	private record Persecution(long until, BlockPos anchor, UUID siteId, boolean explosion, java.util.Set<UUID> detail) {}
+	private record Persecution(long until,BlockPos anchor,UUID siteId,boolean explosion,
+                                 java.util.Set<UUID> detail,java.util.Set<UUID> witnesses) {}
 	private record TntPlacer(UUID playerId, long placedAt) {}
 
 	private static final Map<UUID, Persecution> PERSECUTION = new HashMap<>();
@@ -245,30 +246,42 @@ public final class OathholdJustice {
 		return false;
 	}
 
-	public static boolean witnessedByGuard(ServerLevel level, ServerPlayer player, BlockPos crimePos, boolean isExplosion) {
-		double maxRange = isExplosion ? OathholdLawRules.GUARD_EXPLOSION_WITNESS_RANGE : OathholdLawRules.GUARD_BREAK_WITNESS_RANGE;
-		double earshot = isExplosion ? OathholdLawRules.GUARD_EXPLOSION_EARSHOT_RANGE : OathholdLawRules.GUARD_BREAK_EARSHOT_RANGE;
-		AABB box = new AABB(crimePos).inflate(maxRange).minmax(player.getBoundingBox().inflate(maxRange));
-		Vec3 crimeVec = Vec3.atCenterOf(crimePos);
-		for (Mob guard : level.getEntitiesOfClass(Mob.class, box, OathholdJustice::isGuardEntity)) {
-			if (guard.distanceToSqr(crimeVec) <= earshot * earshot || guard.distanceToSqr(player) <= earshot * earshot) {
-				return true;
-			}
-			if (guard.distanceToSqr(player) <= maxRange * maxRange && guard.getSensing().hasLineOfSight(player)) {
-				return true;
-			}
-			if (guard.distanceToSqr(crimeVec) <= maxRange * maxRange && hasClearBlockSight(level, guard, crimeVec, crimePos)) {
-				return true;
-			}
-		}
-		return false;
+	public static boolean witnessedByGuard(ServerLevel level,ServerPlayer player,BlockPos place,boolean explosion){
+		return !witnesses(level,player,place,explosion,false).isEmpty();
 	}
 
-	private static boolean hasClearBlockSight(ServerLevel level, Mob guard, Vec3 targetVec, BlockPos targetPos) {
-		Vec3 eye = guard.getEyePosition();
-		BlockHitResult hit = level.clip(new ClipContext(eye, targetVec, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, guard));
-		return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(targetPos)
-			|| hit.getBlockPos().distSqr(targetPos) <= 2.0;
+	// Hearing a collapse tells a patrol where to look. Only officers
+	// who could identify the culprit become witnesses. Scan the site,
+	// never the entire rectangle between it and a distant TNT owner.
+	private static java.util.Set<UUID> witnesses(ServerLevel level,ServerPlayer player,BlockPos place,boolean explosion,boolean respond){
+		if(player.level()!=level || player.isCreative() || player.isSpectator())return java.util.Set.of();
+		double range=explosion?OathholdLawRules.GUARD_EXPLOSION_WITNESS_RANGE:OathholdLawRules.GUARD_BREAK_WITNESS_RANGE;
+		double earshot=explosion?OathholdLawRules.GUARD_EXPLOSION_EARSHOT_RANGE:OathholdLawRules.GUARD_BREAK_EARSHOT_RANGE;
+		Vec3 site=Vec3.atCenterOf(place);
+		var observed=new java.util.LinkedHashSet<UUID>();
+		Mob listener=null;
+		double nearest=Double.POSITIVE_INFINITY;
+		for(var guard:level.getEntitiesOfClass(Mob.class,new AABB(place).inflate(range),OathholdJustice::isGuardEntity)){
+			double d=guard.distanceToSqr(site);
+			if(d>range*range || guard.isSleeping() || guard.isNoAi() || TournamentRound.duelist(guard))continue;
+			boolean heard=d<=earshot*earshot;
+			boolean saw=!player.isInvisible() && guard.distanceToSqr(player)<=range*range && guard.hasLineOfSight(player);
+			if(WatchRelief.evidence(heard,saw,saw && hasClearBlockSight(level,guard,site,place))){
+				observed.add(guard.getUUID());
+				if(observed.size()>=16)break;
+			}else if(heard && d<nearest && WatchRelief.posted(guard) && GuardDetail.ready(guard)){
+				listener=guard;nearest=d;
+			}
+		}
+		if(respond && observed.isEmpty() && listener!=null)WatchRelief.heard(listener,level,site);
+		return observed;
+	}
+
+	static boolean hasClearBlockSight(ServerLevel level,Mob guard,Vec3 targetVec,BlockPos targetPos){
+		if(!level.hasChunkAt(targetPos))return false;
+		var hit=level.clip(new ClipContext(guard.getEyePosition(),targetVec,
+			ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,guard));
+		return hit.getType()==HitResult.Type.MISS || hit.getBlockPos().equals(targetPos);
 	}
 
 	public static void onCityDamaged(ServerLevel level, @Nullable ServerPlayer culprit, BlockPos anchor,
@@ -309,12 +322,12 @@ public final class OathholdJustice {
 		sortRepairQueue(targetSite.remaining);
 		data.setDirty();
 
-		if (culprit != null && !culprit.isCreative() && !culprit.isSpectator() && !isImprisoned(culprit)
-				&& witnessedByGuard(level, culprit, anchor, isExplosion)) {
+		var seen=culprit==null || isImprisoned(culprit)?java.util.Set.<UUID>of():witnesses(level,culprit,anchor,isExplosion,true);
+		if(culprit!=null && !seen.isEmpty()){
 			OathholdLaw.recordCrime(culprit, isExplosion ? OathholdLawRules.CrimeKind.DEMOLITION : OathholdLawRules.CrimeKind.VANDALISM);
             var earlier=PERSECUTION.get(culprit.getUUID());
             PERSECUTION.put(culprit.getUUID(),new Persecution(now+OathholdLawRules.PERSECUTION_DURATION_TICKS,
-                targetSite.anchor,targetSite.id,isExplosion,earlier==null?new java.util.HashSet<>():earlier.detail));
+                targetSite.anchor,targetSite.id,isExplosion,earlier==null?new java.util.HashSet<>():earlier.detail,seen));
 			targetSite.startRepairAt = Math.min(targetSite.startRepairAt, now + 25L);
 			data.setDirty();
 			dispatchGuardsForArrest(level, culprit);
@@ -327,18 +340,48 @@ public final class OathholdJustice {
 		}
 	}
 
+    private static @Nullable Mob source(ServerLevel level,Persecution file,Mob helper,ServerPlayer player){
+        long start=file.until-OathholdLawRules.PERSECUTION_DURATION_TICKS;
+        if(level.getGameTime()-start<76 && file.witnesses.contains(helper.getUUID()))return helper;
+        // A replacement needs a nearby colleague who still sees the
+        // suspect. An old charge by itself does not move the pursuit.
+        for(var id:file.detail){
+            if(level.getEntity(id) instanceof Mob witness && GuardDetail.reports(witness,player.getUUID())
+                    && witness.distanceToSqr(helper)<=12*12 && witness.hasLineOfSight(helper)
+                    && witness.hasLineOfSight(player) && helper.hasLineOfSight(witness))return witness;
+        }
+        return null;
+    }
+    private static boolean mayCapture(Persecution file,Mob guard,ServerPlayer player){
+        return file!=null && file.detail.contains(guard.getUUID()) && isGuardEntity(guard)
+            && GuardDetail.assigned(player,guard) && !player.isInvisible()
+            && guard.distanceToSqr(player)<=OathholdLawRules.ARREST_CAPTURE_RANGE*OathholdLawRules.ARREST_CAPTURE_RANGE
+            && guard.hasLineOfSight(player);
+    }
 	private static void dispatchGuardsForArrest(ServerLevel level, ServerPlayer culprit) {
         var file=PERSECUTION.get(culprit.getUUID());
-        if(file==null || culprit.level()!=level || culprit.isSpectator() || culprit.isCreative())return;
-        file.detail.removeIf(id->!(level.getEntity(id) instanceof Mob m) || !GuardDetail.reports(m,culprit.getUUID()));
+        if(file==null || culprit.level()!=level || culprit.isSpectator() || culprit.isCreative() || culprit.isInvisible())return;
+        file.detail.removeIf(id->!(level.getEntity(id) instanceof Mob m) || !GuardDetail.assigned(culprit,m));
+        // A charge may escalate while a pair is already following an
+        // assault. Give those actual eyewitnesses the new responsibility
+        // without dispatching a second pair or overriding another case.
+        if(file.detail.size()<2 && level.getGameTime()<file.until-OathholdLawRules.PERSECUTION_DURATION_TICKS+76){
+            for(var id:file.witnesses){
+                if(level.getEntity(id) instanceof Mob m && GuardDetail.assigned(culprit,m))file.detail.add(id);
+                if(file.detail.size()>=2)break;
+            }
+        }
         if(file.detail.size()>=2)return;
         var available=level.getEntitiesOfClass(Mob.class,culprit.getBoundingBox().inflate(29,5,29),
-            c->(c instanceof OathholdCitizen person?person.availableForPursuit():GuardDetail.ready(c))
+            c->GuardDetail.available(c)
                 && c.distanceToSqr(culprit)<=29*29 && c.hasLineOfSight(culprit));
         available.sort(java.util.Comparator.comparingDouble(c->c.distanceToSqr(culprit)));
         for(var m:available){
             if(file.detail.size()>=2)break;
-            if(!file.detail.contains(m.getUUID()) && GuardDetail.send(level,culprit,m,"structural_damage"))
+            if(file.detail.contains(m.getUUID()))continue;
+            var source=source(level,file,m,culprit);
+            if(source==null)continue;
+            if(GuardDetail.send(level,culprit,m,source==m?"structural_damage":"watch_relay",source))
                 file.detail.add(m.getUUID());
         }
 	}
@@ -349,7 +392,7 @@ public final class OathholdJustice {
 		if (isPersecuted(sp) && isGuardEntity(source.getEntity()) && sp.level() instanceof ServerLevel level) {
 			// Guards watch instead of attacking; arrest only at one heart.
 			Persecution p = PERSECUTION.get(sp.getUUID());
-			if (sp.getHealth() <= 2.0F) {
+			if (sp.getHealth() <= 2.0F && source.getEntity() instanceof Mob guard && mayCapture(p,guard,sp)) {
 				imprisonPlayer(level, sp, p);
 			}
 			return false;
@@ -608,10 +651,8 @@ public final class OathholdJustice {
 			if(player.level()!=overworld){
                 releaseDetail(overworld,entry.getKey(),p);continue;
             }
-            AABB captureBox = player.getBoundingBox().inflate(OathholdLawRules.ARREST_CAPTURE_RANGE);
-			List<Mob> capturingGuards = overworld.getEntitiesOfClass(Mob.class, captureBox,
-                guard->isGuardEntity(guard) && !guard.isSleeping() && guard.hasLineOfSight(player));
-            if (!capturingGuards.isEmpty() && player.getHealth() <= 2.0F) {
+            if(player.getHealth()<=2 && p.detail.stream().anyMatch(id->
+                    overworld.getEntity(id) instanceof Mob guard && mayCapture(p,guard,player))){
                 releaseDetail(overworld,entry.getKey(),p);
                 it.remove();
 				imprisonPlayer(overworld, player, p);

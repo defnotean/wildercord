@@ -31,19 +31,45 @@ import static java.lang.Math.*;
 final class AfterWork extends Goal {
     final OathholdCitizen actor;
     final AlongTheStreet feet;
+    final CounterQueue queue=new CounterQueue();
+    private @Nullable Task leftEarly;
     private CivicRoads.@Nullable Home home;
     private CityHours.@Nullable Rhythm clock;
     private BlockPos base;
     private boolean needsAddress;
     private Task plan=DUTY;
-    private int road,wait,failed,working;
-    private long checkAt,blockedUntil,dated=Long.MIN_VALUE,lastTick;
+    private int road,wait,working;
+    private long checkAt,dated=Long.MIN_VALUE,lastTick;
+    private RoutePause pause=RoutePause.CLEAR;
     private int meals,spent,hunger=19,fatigue=13;
     private boolean resting,interrupted;
     private int mealTokens=3;
     private long lastRest,conversation;
     private @Nullable UUID visited;
     private @Nullable Doorstep step;
+    private @Nullable MasqueTalk scene;
+    MasqueTalk stage(){
+        if(scene==null)scene=new MasqueTalk(actor);
+        return scene;
+    }
+    private @Nullable PostNews heard;
+    private boolean leaving;
+    @Nullable CounterRelief relief;
+    PostNews news(){
+        if(heard==null)heard=new PostNews();
+        return heard;
+    }
+    void relieve(@Nullable CounterRelief shift){
+        relief=shift;checkAt=0;
+        queue.clear();
+    }
+    void handBack(boolean helper){
+        if(helper)leftEarly=VISIT;
+        relieve(null);
+    }
+    boolean bedReady(){return intact(false);}
+    boolean needsLunch(){return (meals&2)==0 && (mealTokens>0 || TwoLoaves.loaves(actor.getInventory())>0);}
+    void backAfterLunch(){spent|=2;}
     @Nullable Doorstep door(){return step;}
     Doorstep call(){
         if(step==null)step=new Doorstep(actor);
@@ -66,6 +92,7 @@ final class AfterWork extends Goal {
     int hunger(){return hunger;}
     int fatigue(){return fatigue;}
     int road(){return road;}
+    RoutePause pause(){return pause;}
     Task goal(){return plan;}
     boolean hasPlans(){return home!=null;}
     private void schedule(){
@@ -76,6 +103,7 @@ final class AfterWork extends Goal {
     }
     void load(ValueInput in,boolean resident){
         if(!resident)return;
+        if(actor.company!=null)stage().load(in);
         int address=in.getIntOr("LanternStreet",0);
         if(address>0 && address<=CivicRoads.MASK){
             var h=CivicRoads.find(CivicRoads.x(address),CivicRoads.y(address),CivicRoads.z(address),actor.archetype());
@@ -92,8 +120,12 @@ final class AfterWork extends Goal {
         lastRest=in.getLongOr("LastHourHome",0L);
         conversation=in.getLongOr("LastCall",0L);
         if(in.getBooleanOr("PersonalTies",false))call().load(in);
+        in.read("AtTheCounter",PostNews.RECORDS).ifPresent(records->{
+            for(var n:records.reversed())if(n.mapped())news().hear(n);
+        });
     }
     void save(ValueOutput out){
+        if(scene!=null && actor.company!=null)scene.save(out);
         if(home==null)return;
         out.putInt("LanternStreet",home.post);
         if(step!=null){
@@ -101,6 +133,10 @@ final class AfterWork extends Goal {
             step.save(out);
         }
         if(road>0)out.putInt("Outward",road);
+        if(heard!=null){
+            var records=heard.records(actor.level().getGameTime(),actor.level().getOverworldClockTime());
+            if(!records.isEmpty())out.store("AtTheCounter",PostNews.RECORDS,records);
+        }
         if(dated!=Long.MIN_VALUE)out.putLong("LocalDate",dated);
         out.putInt("MealsToday",meals);out.putInt("OnAccount",spent);
         out.putInt("SupperMoney",mealTokens);
@@ -121,6 +157,7 @@ final class AfterWork extends Goal {
             state.getValue(BedBlock.OCCUPIED)==occupied;
     }
     void visitClock(ServerLevel l){
+        if(actor.company!=null)stage().tick(l);
         if(needsAddress && actor.tickCount%47==1){
             var p=actor.workplace();
             var origin=OathholdLaw.chart(l,p).orElse(null);
@@ -133,10 +170,12 @@ final class AfterWork extends Goal {
         if(home==null)return;
         schedule();
         long sky=l.getOverworldClockTime(),now=l.getGameTime();
-        if(step!=null)step.tick(l);
+        if(relief!=null)relief.tick(l,actor);
+        else if(step!=null)step.tick(l);
         if((actor.tickCount&3)==0)feet.close(now);
         if(actor.isSleeping() && (actor.tickCount%11==0 || actor.tickCount==1)){
-            if(!clock.sleeping(sky) || !CivicRoads.at(base,home.pillow).equals(actor.getSleepingPos().orElse(null))
+            if(!(clock.sleeping(sky) || relief!=null && relief.resting(actor)) ||
+                    !CivicRoads.at(base,home.pillow).equals(actor.getSleepingPos().orElse(null))
                     || !intact(true) || actor.calledOut()){
                 actor.stopSleeping();
                 feet.loseWay();
@@ -148,17 +187,7 @@ final class AfterWork extends Goal {
             }
         }
         if((actor.tickCount+actor.getId())%83!=0 && actor.tickCount!=1)return;
-        long date=clock.date(sky);
-        if(dated==Long.MIN_VALUE || dated<date){
-            if(dated!=Long.MIN_VALUE && date>dated+1){
-                // Resolve uneventful days without creating items, a
-                // witnessed conversation or a new friendship offscreen.
-                hunger=clamp(hunger,22,58);fatigue=clamp(fatigue,12,53);
-                mealTokens=max(mealTokens,2);
-            }
-            dated=date;meals=spent=working=0;
-            visited=null;
-        }
+        startDay(clock.date(sky));
         if(now>=lastTick+165 || now<lastTick){
             long elapsed=now-lastTick;
             int units=lastTick==0?1:(int)clamp(elapsed/165,0,11);
@@ -169,6 +198,18 @@ final class AfterWork extends Goal {
         if(road==0 && plan==DUTY && !actor.isSleeping() && actor.freeForWork() && (spent&4)==0 && ++working>=6){
             mealTokens=min(7,mealTokens+3);spent|=4;
         }
+    }
+
+    private void startDay(long date){
+        if(dated>=date)return;
+        if(dated!=Long.MIN_VALUE && date>dated+1){
+            // Resolve uneventful days without creating items, a
+            // witnessed conversation or a new friendship offscreen.
+            hunger=clamp(hunger,22,58);fatigue=clamp(fatigue,12,53);
+            mealTokens=max(mealTokens,2);
+        }
+        dated=date;meals=spent=working=0;leftEarly=null;
+        visited=null;
     }
 
     private boolean appointment(long sky){
@@ -188,8 +229,20 @@ final class AfterWork extends Goal {
         long sky=actor.level().getOverworldClockTime();
         boolean rain=actor.level().isRaining();
         boolean hurt=actor.getHealth()<actor.getMaxHealth()*.48F;
+        // A clock skip or chunk reload can put a person at the counter
+        // before the next staggered appetite update.
+        if(clock.commute().personal())startDay(clock.date(sky));
         Task next=clock.plan(sky,rain,hurt,hunger,fatigue,meals);
-        if(step!=null){
+        if(clock.commute().personal()){
+            // A colleague gave up part of a day off. Someone who has
+            // handed the counter back after eating can serve again.
+            if(next==DINNER && (spent&2)!=0 && (meals&2)!=0)next=DUTY;
+            if(dated==clock.date(sky))next=CounterQueue.next(next,meals,(spent&1)!=0);
+            if(next==leftEarly)next=RECOVER;
+            else leftEarly=null;
+        }
+        if(relief!=null)next=relief.task(actor);
+        else if(step!=null){
             if(next==VISIT && step.avoid(sky))next=STROLL;
             next=step.adjust(next,sky);
         }
@@ -214,8 +267,7 @@ final class AfterWork extends Goal {
             };
         }
         if(next!=plan){
-            plan=next;wait=0;
-            if(plan==DUTY)failed=0;
+            queue.clear();plan=next;wait=0;
         }
     }
     @Override public boolean requiresUpdateEveryTick(){return true;}
@@ -223,7 +275,6 @@ final class AfterWork extends Goal {
         if(home==null || actor.isSleeping() || !actor.freeForWork() || !actor.isAlive())return false;
         schedule();
         long now=actor.level().getGameTime();
-        if(now<blockedUntil)return false;
         plan(now);
         if(step!=null && step.stroll.busy())return true;
         if(road==0 && (plan==DUTY || appointment(actor.level().getOverworldClockTime())))return false;
@@ -235,6 +286,7 @@ final class AfterWork extends Goal {
         actor.getNavigation().stop();feet.loseWay();interrupted=false;
     }
     @Override public void stop(){
+        queue.clear();
         actor.getNavigation().stop();
         feet.loseWay();
         resting=false;
@@ -266,53 +318,93 @@ final class AfterWork extends Goal {
         };
     }
     private void takeRoad(int next){
-        road=next;wait=0;feet.loseWay();
+        leaving=road==0 && next!=0 && relief==null && PostNews.atPost(actor);
+        queue.clear();road=next;wait=0;feet.loseWay();
     }
     private void signal(Task show){actor.showTask(show);}
-    private void breakOff(long now,boolean unloaded){
-        blockedUntil=now+(unloaded?184:min(480,67+46*failed++));
-        if(road!=0 && actor.position().distanceToSqr(Vec3.atBottomCenterOf(actor.workplace()))<3.14)takeRoad(0);
-        interrupted=true;
+    private void breakOff(long now,boolean back,boolean unloaded){
+        queue.clear();
+        if(relief!=null)relief.cancel(actor);
+        pause=pause.blocked(road,back,unloaded,now);
+        // Keep the assigned route. A lower-priority home tether cannot
+        // pull someone straight through a queue or away from the steps.
+        actor.getNavigation().stop();
+        feet.loseWay();
+        wait=0;
+        signal(WATCH);
     }
     @Override public void tick(){
         long now=actor.level().getGameTime();
-        if(interrupted || actor.isSleeping() || actor.isTrading() || now<blockedUntil || BreadPass.passing(actor.doorstep()))return;
+        if(interrupted || actor.isSleeping() || actor.isTrading() || BreadPass.passing(actor.doorstep())){
+            queue.clear();return;
+        }
         if(step!=null && step.stroll.busy() && actor.level() instanceof ServerLevel l){
+            queue.clear();
             if(step.stroll.walking() && road==0)takeRoad(4);
             if(step.stroll.move(l))return;
         }
         boolean urgent=appointment(actor.level().getOverworldClockTime());
         int next=urgent?0:trip();
-        if(road==0 && next!=0 && failed<3)takeRoad(next);
-        if(road!=0 && next!=0 && road!=next && failed==0 &&
+        if(pause.waitHere(road,next,now)){
+            queue.clear();
+            actor.getNavigation().stop();
+            resting=road==0;
+            signal(resting?RECOVER:WATCH);
+            return;
+        }
+        if(road==0 && next!=0){
+            pause=pause.depart(next,now);
+            takeRoad(next);
+        }
+        if(road!=0 && next!=0 && road!=next && pause.lane()!=road &&
                 clock.commute().joins(road,plan,path(),base,actor.getX(),actor.getY(),actor.getZ()))takeRoad(next);
         if(road!=0){
-            boolean back=road!=next || failed>=3;
+            boolean back=road!=next || pause.turnBack(road);
             var route=path();
             double pace=clock.speed()*(fatigue>=75?.87:1)*(actor.level().isRaining()?1.082:1);
+            if(!back && clock.commute().personal() && (plan==WASH || plan==SHOP || plan.food())
+                    && feet.index()>=route.last()-5){
+                if(actor.hurtTime>0 || actor.isOnFire() || !actor.freeForWork()){
+                    queue.clear();return;
+                }
+                switch(queue.step(this,CivicRoads.at(base,route.end()),now,pace,wait)){
+                    case WALK->{}
+                    case YIELD->{signal(WATCH);return;}
+                    case LEAVE->{
+                        leftEarly=plan;checkAt=0;signal(LEAVE);
+                        if(relief!=null)relief.leaveKitchen(actor,false);
+                        return;
+                    }
+                }
+            }else queue.clear();
             var progress=feet.go(base,route,back,pace);
             switch(progress){
                 case BLOCKED,UNLOADED->{
-                    breakOff(now,progress==AlongTheStreet.Progress.UNLOADED);
+                    breakOff(now,back,progress==AlongTheStreet.Progress.UNLOADED);
                     return;
                 }
                 case WALKING->{
+                    if(leaving && !back && actor.position().distanceToSqr(Vec3.atBottomCenterOf(actor.workplace()))>=2.25){
+                        leaving=false;
+                        PostNews.announce(actor,PostNews.LEFT,null);
+                    }
                     signal(back?LEAVE:plan==SLEEP?GO_HOME:LEAVE);
                     resting=false;wait=0;
                     return;
                 }
                 case ARRIVED->{
                     if(back){
+                        pause=pause.home(now);
                         takeRoad(0);
+                        if(relief==null)PostNews.announce(actor,PostNews.BACK,null);
                         if(plan==DUTY || urgent)signal(DUTY);
                         return;
                     }
-                    failed=0;
+                    pause=RoutePause.CLEAR;
                 }
             }
         }
         if(urgent || plan==DUTY){signal(DUTY);return;}
-        if(road==0 && next!=0){signal(RECOVER);resting=true;return;}
         actor.getNavigation().stop();
         if(++wait<7)return;
         switch(plan){
@@ -324,7 +416,10 @@ final class AfterWork extends Goal {
                 signal(DRESS);resting=true;
             }
             case WASH->{
-                if(wait==42)hunger=max(0,hunger-4);
+                if(wait==42){
+                    hunger=max(0,hunger-4);
+                    if(clock.commute().personal()){spent|=1;checkAt=0;}
+                }
                 signal(wait<91?WASH:DRESS);
             }
             case BREAKFAST,SUPPER,DINNER->eat(now);
@@ -336,11 +431,17 @@ final class AfterWork extends Goal {
             default->{
                 signal(plan);
                 if(wait%207==65 && (plan==INSPECT || plan==MAKE || plan==SHOP))actor.triggerWorkSwing();
+                if(wait>=78 && plan==SHOP && clock.commute().personal()){leftEarly=plan;checkAt=0;}
             }
         }
     }
     private void eat(long now){
-        int bit=plan==BREAKFAST?1:plan==DINNER?2:4;
+        int bit=CounterQueue.portion(plan);
+        if(relief!=null && plan==DINNER && (wait==18 || wait==86) &&
+                (!queue.serving() || !LunchCover.open(this))){
+            relief.leaveKitchen(actor,false);
+            return;
+        }
         if((meals&bit)!=0 || wait>182){
             signal(RECOVER);resting=true;return;
         }
@@ -368,15 +469,21 @@ final class AfterWork extends Goal {
                 break;
             }
         }
+        if(wait==86 && clock.commute().personal()){
+            if((meals&bit)==0)leftEarly=plan;
+            if(relief!=null && plan==DINNER)relief.leaveKitchen(actor,(meals&bit)!=0);
+            checkAt=0;
+        }
     }
     private void visit(long now){
+        if(relief!=null){signal(relief.atCounter());return;}
         if(wait==7)visited=null;
         if(wait==7 || wait%38==0){
             var pal=home.friend();
             var to=pal==null?null:CivicRoads.at(base,pal.post);
             if(to!=null){
                 for(var other:actor.level().getEntitiesOfClass(OathholdCitizen.class,actor.getBoundingBox().inflate(3.27),
-                        c->c!=actor && c.workplace().equals(to) && c.freeForWork() && !c.isSleeping()
+                        c->c!=actor && c.workplace().equals(to) && c.freeForWork() && !c.isSleeping() && c.day().relief==null
                             && actor.hasLineOfSight(c))){
                     var q=other.position().subtract(actor.position());
                     feet.look(q.x,q.z,.85F);
@@ -392,6 +499,7 @@ final class AfterWork extends Goal {
                         }
                     }
                     if(actor.ordinary() && other.ordinary() && plan==VISIT){
+                        if(CounterRelief.offer(actor,other)){signal(TALK);return;}
                         other.day().call();
                         call().arrive(other);
                     }

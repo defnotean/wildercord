@@ -1,5 +1,7 @@
 """Private visits, promises and joint craft marks for the sixteen road workers."""
 
+import number_nine
+import road_replies
 import way_station
 
 PREFIX = "company.wildercord."
@@ -412,4 +414,6 @@ LINES.update({
 })
 
 LINES.update(way_station.LINES)
+LINES.update(road_replies.LINES)
+LINES.update(number_nine.LINES)
 LANG = {PREFIX + key: line for key, line in LINES.items()}

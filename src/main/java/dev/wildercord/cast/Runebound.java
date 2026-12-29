@@ -343,6 +343,7 @@ public final class Runebound {
 		if (state == null || spell.isEmpty()) {
 			return;
 		}
+		if (state.castAt > 0) breakIntent(mob, spell);
 		state.castAt = 0;
 		state.readyAt = Math.max(state.readyAt, mob.level().getGameTime() + delay);
 		var marks = mob.getAttached(WildercordAttachments.RUNE_MARKS);
@@ -390,6 +391,8 @@ public final class Runebound {
 				if (target != null && target.isAlive() && target.level() == level && mob.hasLineOfSight(target)) {
 					aimAt(mob, target);
 					cast(level, mob, spell, power(level) * (adept ? 1.15 : 1.0));
+				} else {
+					breakIntent(mob, spell);
 				}
 				state.readyAt = now + 70 + mob.getRandom().nextInt(50);
 			}
@@ -434,6 +437,7 @@ public final class Runebound {
 		state.readyAt = mob.level().getGameTime() + 40;
 		List<RuneDef> spell = spellOf(mob);
 		if (!spell.isEmpty()) {
+			breakIntent(mob, spell);
 			mob.setCustomName(nameplate(spell, mob.entityTags().contains("wildercord.adept"), false));
 		}
 		WildercordAttachments.RuneMarks marks = mob.getAttached(WildercordAttachments.RUNE_MARKS);
@@ -473,7 +477,7 @@ public final class Runebound {
 	/** Enemy spells disturb the terrain. Friendly casts keep the readable hand seal. */
 	public static void telegraph(ServerLevel level, Mob mob, List<RuneDef> spell, LivingEntity target, int ticks) {
 		Vec3 look = target.getBoundingBox().getCenter().subtract(mob.getEyePosition()).normalize();
-		chime(level, mob);
+		prepare(level, mob, spell, look);
 		RuneWake.warn(level, mob, spell, look, 0, ticks);
 	}
 
@@ -487,12 +491,22 @@ public final class Runebound {
 		int color = elementColor(spell);
 		Vec3 look = target.getBoundingBox().getCenter().subtract(mob.getEyePosition()).normalize();
 		Sigils.spell(level, hands(mob, look, TELEGRAPH_RADIUS), look, spell, color, TELEGRAPH_RADIUS, ticks + 4);
-		chime(level, mob);
+		prepare(level, mob, spell, look);
 	}
 
-	private static void chime(ServerLevel level, Mob mob) {
-		Fx.sound(level, mob.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 0.9F, 1.2F);
-		Fx.sound(level, mob.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F);
+	static void prepare(ServerLevel level, Mob mob, List<RuneDef> spell, Vec3 look) {
+		if (mob.isSilent() || !mob.isAlive() || mob.level() != level) return;
+		Vec3 hand = hands(mob, look, TELEGRAPH_RADIUS);
+		if (!dev.wildercord.cast.feel.MaterialSound.intent(level, hand, spell.stream().map(RuneDef::id).toList(), false))
+			Fx.sound(level, hand, SoundEvents.EVOKER_PREPARE_ATTACK, 0.9F, 1.2F);
+	}
+
+	/** Called by the owner of a live windup. A pulse of intent particles
+	 * does not start a second voice, and losing the target never releases it. */
+	public static void breakIntent(Mob mob, List<RuneDef> spell) {
+		if (mob.isSilent() || !mob.isAlive() || !(mob.level() instanceof ServerLevel level) || spell.isEmpty()) return;
+		dev.wildercord.cast.feel.MaterialSound.intent(level, hands(mob, mob.getLookAngle(), TELEGRAPH_RADIUS),
+			spell.stream().map(RuneDef::id).toList(), true);
 	}
 
 	public static void cast(ServerLevel level, Mob mob, List<RuneDef> spell, double power) {

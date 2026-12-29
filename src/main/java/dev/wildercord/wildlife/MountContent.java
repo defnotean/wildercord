@@ -81,6 +81,7 @@ public final class MountContent {
 	public static final TagKey<Block> MOLE_GROUND = TagKey.create(Registries.BLOCK, Wildercord.id("spawns_on/delver_mole"));
 
 	public static void init() {
+		SkyBond.init();
 		FabricDefaultAttributeRegistry.register(REEFBACK_TURTLE, ReefbackTurtle.createAttributes());
 		FabricDefaultAttributeRegistry.register(DELVER_MOLE, DelverMole.createAttributes());
 		SpawnPlacements.register(REEFBACK_TURTLE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

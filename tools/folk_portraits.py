@@ -167,7 +167,36 @@ def figure(name,i,v,swatches):
     return p
 
 
+def close_stitches(p):
+    # Keep each chamfer on fingers, embroidery and basket stitching in
+    # close views. Beyond 24 blocks the existing renderer skips fine_
+    # parts. Keep the flowers and the pilot's coiled ropes at all ranges.
+    candidates={'body','fore_right','fore_left','hem','work_apron',
+                'static_fingers_right','static_fingers_left','cradle',
+                'wrapped_right','wrapped_left','basket_right','basket_left',
+                'loaves','apples','bucket_hold','goose','eagle_rest'}
+    if p.trade not in (HERB,SAILOR):candidates.add('pack')
+    for name,joint in tuple(p.rig.joints.items()):
+        if name not in candidates:continue
+        trim=[]
+        main=[]
+        for box in joint.boxes:
+            x,y,z=box['size']
+            if ('wildercord_sections' in box and max(x,y,z)<2.05
+                    and x*y+x*z+y*z<4.91):
+                trim.append(box)
+            else:main.append(box)
+        # The body already has its own fixed layer. For a moving part
+        # reuse its exact pivot and avoid a new joint for sparse marks.
+        if name=='body':detail=p.trim
+        elif len(trim)>=8:detail=joint.joint('fine_stitch_'+name,*joint.point)
+        else:continue
+        detail.boxes.extend(trim)
+        joint.boxes[:]=main
+
+
 def refine(p,i,v):
     from folk_street_motion import fit
     assert (p.trade,p.fold)==(i,v)
     fit(p,p.fit)
+    if i!=WATCH:close_stitches(p)

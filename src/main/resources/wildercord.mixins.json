@@ -26,6 +26,8 @@
 		"PistonBaseBlockMixin",
 		"FurnaceResultSlotMixin",
 		"TameAnimalTriggerMixin",
+		"AnimalBirthMixin",
+		"VillagerBirthMixin",
 		"LivingEntityHealMixin",
 		"ProjectileMixin",
 		"BlockItemMixin",

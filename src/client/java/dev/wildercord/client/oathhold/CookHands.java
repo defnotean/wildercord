@@ -37,7 +37,7 @@ final class CookHands {
     static double bow(StreetCook f,double t,double work){
         return work*(f.prepare(t)*(.304+.119*sin(stroke(f,t)))+f.finish(t)*.203-f.offer(t)*.156);
     }
-    private static double stroke(StreetCook f,double t){
+    static double stroke(StreetCook f,double t){
         return t*(.215+(f.dish().school%5)*.039)+f.id();
     }
     static Vector3f hand(LampHands p,StreetCook f,int s,boolean lead){

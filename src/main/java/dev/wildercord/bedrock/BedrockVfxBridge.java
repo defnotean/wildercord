@@ -10,6 +10,10 @@ import dev.wildercord.aura.MasterFormLessons;
 import dev.wildercord.aura.MasterForms;
 import dev.wildercord.aura.MastersArts;
 import dev.wildercord.aura.SwordStrings;
+import dev.wildercord.aura.world.BedrockWatch;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import dev.wildercord.cast.CampConcordFx;
 import dev.wildercord.cast.MasteryChoices;
 import dev.wildercord.cast.PlayerAffinities;
@@ -97,11 +101,47 @@ public final class BedrockVfxBridge {
 					continue;
 				}
 				emitNearbyBoltTrails(player);
+				emitOfficers(player);
 				if ((tickCounter & 7) == 0) emitTrialStations(player);
 			}
 		});
 
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> tickCounter = 0);
+	}
+
+	// The server owns the attack. Only visible markers are translated.
+	// Bound both the number of actor samples and the outgoing packet budget.
+	private static void emitOfficers(ServerPlayer visitor) {
+		var out = officerPackets(visitor);
+		if (!out.isEmpty()) visitor.connection.send(new ClientboundBundlePacket(out));
+	}
+
+	static List<Packet<? super ClientGamePacketListener>> officerPackets(ServerPlayer visitor) {
+		var id = visitor.getUUID();
+		var level = visitor.level();
+		var guards = level.getEntitiesOfClass(Mob.class, visitor.getBoundingBox().inflate(16, 6, 16),
+			m -> BedrockWatch.active(m, id) && m.distanceToSqr(visitor) <= 256 && !m.isInvisibleTo(visitor));
+		if (guards.isEmpty()) return List.of();
+		guards.sort(java.util.Comparator.comparingDouble(m -> visitor.distanceToSqr(m)
+			- (m.getTarget() == visitor || id.equals(dev.wildercord.world.sites.oathhold.GuardDetail.subject(m)) ? 300 : 0)));
+		List<Packet<? super ClientGamePacketListener>> out = new ArrayList<>(12);
+		int seen = 0, samples = 0;
+		for (Mob officer : guards) {
+			if (++seen > 8 || samples >= 12) break;
+			if (!visitor.hasLineOfSight(officer)) continue;
+			var cue = BedrockWatch.read(officer, id, level.getGameTime());
+			if (cue == null) continue;
+			boolean strike = cue.beat() == BedrockWatch.Beat.STRIKE;
+			var tint = dust(cue.tint(), strike ? 1.36F : cue.beat() == BedrockWatch.Beat.LOAD ? 1.08F : .77F);
+			for (Vec3 offset : cue.offsets()) {
+				if (samples++ >= 12) break;
+				Vec3 point = officer.position().add(offset);
+				if (level.clip(new ClipContext(visitor.getEyePosition(), point, ClipContext.Block.COLLIDER,
+					ClipContext.Fluid.NONE, visitor)).getType() != HitResult.Type.MISS) continue;
+				out.add(single(tint, false, false, point.x, point.y, point.z, .017F, .017F, .017F, 0, strike ? 2 : 1));
+			}
+		}
+		return out;
 	}
 
 	// Entity rigs are client-only. Preserve the playable locations on

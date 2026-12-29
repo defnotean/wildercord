@@ -37,8 +37,14 @@ public final class FamiliarMagic {
 	private static final double REACH = 16.0;
 
 	static void tick(ServerLevel level, Wisp wisp, ServerPlayer owner, int familiarLevel) {
-		if(FamiliarRoles.get(owner)!=FamiliarRoles.Role.COMPANION) {
-			if(--wisp.helpCooldown<=0)wisp.helpCooldown=FamiliarRoles.help(owner,wisp)?WispRules.helpInterval(familiarLevel):40;
+		var role=FamiliarRoles.get(owner);
+		if(role!=FamiliarRoles.Role.COMPANION) {
+			if(--wisp.helpCooldown<=0){
+				boolean helped=FamiliarRoles.help(owner,wisp);
+				wisp.helpCooldown=helped?WispRules.helpInterval(familiarLevel):40;
+				if(helped)WispVisits.lesson(owner,wisp,"role_"+role.name().toLowerCase(java.util.Locale.ROOT),
+						role==FamiliarRoles.Role.GUARDIAN && owner.getHealth()<owner.getMaxHealth()*.4);
+			}
 			return;
 		}
 		if (--wisp.watchCooldown <= 0) {
@@ -47,7 +53,11 @@ public final class FamiliarMagic {
 		}
 		if (--wisp.helpCooldown <= 0) {
 			// Nothing to do yet: look again in a second.
-			wisp.helpCooldown = help(level, wisp, owner, familiarLevel) ? WispRules.helpInterval(familiarLevel) : 20;
+			float before=owner.getHealth();
+			boolean cast=help(level,wisp,owner,familiarLevel);
+			wisp.helpCooldown = cast ? WispRules.helpInterval(familiarLevel) : 20;
+			if(cast)WispVisits.lesson(owner,wisp,"practised_"+wisp.element(),
+					before<owner.getMaxHealth()*.4 && owner.getHealth()>before);
 		}
 	}
 
@@ -57,6 +67,7 @@ public final class FamiliarMagic {
 			case "wind" -> {
 				if (owner.fallDistance > 4 && !owner.hasEffect(MobEffects.SLOW_FALLING) && !owner.getAbilities().flying) {
 					owner.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, true));
+					if(owner.hasEffect(MobEffects.SLOW_FALLING))WispVisits.lesson(owner,wisp,"caught_my_fall",true);
 					cast(level, wisp, owner.position().add(0, 1, 0));
 					ElementFx.windImpact(level, owner.position(), 0.6);
 				}
@@ -70,14 +81,13 @@ public final class FamiliarMagic {
 				// never another player's things, their death drops or their experience.
 				for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box, i -> i.isAlive() && i.getAge() > 10
 						&& ((dev.wildercord.mixin.ItemEntityAccessor) i).wildercord$thrower() == null && !othersNear(level, owner, i))) {
-					pull(item, to);
-					pulled = true;
+					pulled |= pull(item,to);
 				}
 				for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, box, o -> o.isAlive() && !othersNear(level, owner, o))) {
-					pull(orb, to);
-					pulled = true;
+					pulled |= pull(orb,to);
 				}
 				if (pulled && level.getGameTime() % 40 == 0) {
+					WispVisits.lesson(owner,wisp,"gathered_drops",false);
 					ElementFx.implode(level, wisp.position().add(0, 0.2, 0), 0.6, 10);
 				}
 			}
@@ -98,12 +108,14 @@ public final class FamiliarMagic {
 		return false;
 	}
 
-	private static void pull(net.minecraft.world.entity.Entity thing, Vec3 to) {
+	private static boolean pull(net.minecraft.world.entity.Entity thing, Vec3 to) {
 		Vec3 d = to.subtract(thing.position());
 		if (d.lengthSqr() > 1.5) {
 			thing.setDeltaMovement(d.normalize().scale(0.45));
 			thing.needsSync = true;
+			return true;
 		}
+		return false;
 	}
 
 	/** One little spell, if there's a reason for it. Returns whether it cast. */

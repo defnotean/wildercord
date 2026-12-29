@@ -24,6 +24,25 @@ final class WayStationTest {
         Bootstrap.bootStrap();
     }
 
+    @Test void tendingTheStoveMeansBesideItWithoutClimbingOnTop(){
+        var floor=new net.minecraft.core.BlockPos(8,169,-2);
+        var fire=floor.north();
+        var spot=new WayStation(floor,fire,0);
+        assertTrue(spot.arrived(net.minecraft.world.phys.Vec3.atBottomCenterOf(floor).add(0,.125,0)));
+        assertFalse(spot.arrived(new net.minecraft.world.phys.Vec3(8.950313,170,-2.474953)));
+        assertFalse(spot.arrived(net.minecraft.world.phys.Vec3.atBottomCenterOf(floor.below())));
+        for(var duty:List.of(Duty.CRAFT,Duty.SETUP)){
+            for(int spread=0;spread<=10;spread++){
+                int front=WayStation.score(duty,floor,floor,floor,2,spread,false);
+                int back=WayStation.score(duty,floor,fire.north(),floor,2,0,false);
+                assertTrue(front<back);
+                assertTrue(WayStation.score(duty,floor,fire.east(),floor,1,0,false)<front);
+            }
+        }
+        assertTrue(WayStation.score(Duty.VISIT,floor,fire.north(),floor,2,0,false)
+            <WayStation.score(Duty.VISIT,floor,floor,floor,2,0,false));
+    }
+
     @Test void seventeenDistinctRolesKeepTheirPlaceInBothExistingRenderTables(){
         assertEquals(17,WayRole.ALL.length);
         int i=0;

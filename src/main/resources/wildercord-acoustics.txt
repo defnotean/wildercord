@@ -1,185 +1,766 @@
-# Spell materials. Rows list family, pitch percent, ready, release, moving air, contact, decay, broken hold, then the runes.
-# An effect leads the gesture. A shape adds one attack. Modifiers compete for one accent. A link sounds when its condition is tested.
+# Effect rows use pitch percent, preparation, release, flight, contact, decay, interruption and rune ID.
+# Shape, modifier and link rows use pitch percent, one accent and the rune ID.
+# Each material names an existing recording. Reuse never adds an extra voice to a cast.
+
 # Warmth rises from tiny work flames to a storm front.
-effect 102 light flare coal spit ash wick fire searing_edge kindling
-effect 89 light pyre burn slam ash coal explode inferno conflagration hellmouth firestorm phoenix_pyre
-effect 78 coal flare burn fracture spit ash meteor skyburst
-effect 114 wick light coal knock spit ash primer flashfire starfire blazecall
-effect 89 light spit burn wood coal wick ember everburn seethe cinderheart
-effect 93 wick coal burn strike ash sand fireward cinder_sieve cinder_bulwark emberguard lavaseal
-effect 101 sip flare spray surge ash slosh boiling_surge steam
-effect 87 static flare vacuum crush coal ash soulfire cinderbrand sunscorch
-effect 116 wick coal drift sand ash breath ashen_veil smoke_signal calmsmoke
-effect 111 notch wick burn light coal spit warm_cloak ember_rest sunbask thawfield barnwarmth hearthglow
-effect 94 light coal burn knock ash spit smelt hearthcook bakehouse kilnbake torchfall lamplighter trail_blaze
-effect 108 pool light slosh sip ash spit stewpot quickbrew
-effect 97 light chime burn wood glint wick feastday gold_parley hearthsong morale
-effect 84 coal wick static latch drift ash portal_sense fortress_sense lava_sense
+effect 102 light flare coal spit ash wick fire
+effect 114 wick spit flare strike coal ash searing_edge
+effect 117 wood light wick spit coal ash kindling
+effect 89 light pyre burn slam ash coal explode
+effect 78 coal burn pyre flare ash wick inferno
+effect 96 wick flare burn pyre coal spit conflagration
+effect 73 vacuum pyre burn crush ash coal hellmouth
+effect 92 billow flare pyre slam spit ash firestorm
+effect 109 heart pyre flare light shimmer ash phoenix_pyre
+effect 78 coal flare burn fracture spit ash meteor
+effect 88 charge pyre billow fork ash spit skyburst
+effect 114 wick light coal knock spit ash primer
+effect 126 spit flare light burn ash wick flashfire
+effect 111 glint flare burn shatter spit ash starfire
+effect 102 light burn billow flare coal ash blazecall
+effect 89 light spit burn wood coal wick ember
+effect 84 coal light burn flare spit ash everburn
+effect 94 pool burn slosh spit drift wick seethe
+effect 97 heart coal burn race ash stop cinderheart
+effect 93 wick coal burn strike ash sand fireward
+effect 106 sand spit coal slide ash wick cinder_sieve
+effect 84 light strike coal fracture ash slam cinder_bulwark
+effect 105 heart spit burn latch coal wick emberguard
+effect 80 coal roll burn strike ash fracture lavaseal
+effect 101 sip flare spray surge ash slosh boiling_surge
+effect 117 pool spit billow spray drift ash steam
+effect 87 static flare vacuum crush coal ash soulfire
+effect 94 coal strike flare spit ash knock cinderbrand
+effect 103 shimmer pyre burn light ash spit sunscorch
+effect 116 wick coal drift sand ash breath ashen_veil
+effect 105 light billow coal spit drift ash smoke_signal
+effect 88 breath drift ash leaves inhale wick calmsmoke
+effect 111 notch wick burn light coal spit warm_cloak
+effect 81 heart light coal breath ash wick ember_rest
+effect 104 shimmer light drift burn glint ash sunbask
+effect 97 rime spit burn melt pool ash thawfield
+effect 89 wood wick burn trunk coal ash barnwarmth
+effect 92 wick burn coal glint ash spit hearthglow
+effect 94 light coal burn knock ash spit smelt
+effect 99 wick spit coal slosh ash breath hearthcook
+effect 93 wood light burn knock coal ash bakehouse
+effect 86 sand burn coal strike ash fracture kilnbake
+effect 112 wick flare drift wood spit ash torchfall
+effect 123 glint wick light spit ash breath lamplighter
+effect 106 wood flare coal vine ash sand trail_blaze
+effect 108 pool light slosh sip ash spit stewpot
+effect 118 notch spit spray slosh sip ash quickbrew
+effect 97 light chime burn wood glint wick feastday
+effect 106 glint chime shimmer knock clear latch gold_parley
+effect 89 coal bowl burn heart shimmer wick hearthsong
+effect 116 heart flare breath chime race ash morale
+effect 84 vacuum wick static latch drift ash portal_sense
+effect 81 coal knock burn latch slide ash fortress_sense
+effect 92 coal spit drift slosh ash wick lava_sense
 
-# Separate moving water from ice even though both consume frost mana.
-effect 107 rime crunch strain shard melt breath frost freeze frostbite hoarfrost frost_molt
-effect 114 inhale rime drift crunch melt breath chill frostbloom
-effect 91 rime shard strain shelf melt crunch icicle coldsnap hail avalanche flash_freeze
-effect 77 strain crunch billow shelf shard melt glacier blizzard absolute_zero
-effect 83 rime strain drift crunch shard melt frostward mirrorfrost rime_seal cryostasis
-effect 109 sand crunch drift knock rime melt icepath black_ice rime_causeway skaters_edge ice_auger
-effect 92 pool lift slosh spray melt sip tidebreath springbed tidewrit springseek spring_draw brimming
-effect 105 spray sip slosh pool melt breath basinfill bubble pocket_current quench wring dewcatch milkmaid salve
-effect 82 lift slosh spray surge pool sip tidal_lift tidecall undertow drowning_word dolphin_call refloat upwell
-effect 114 sip spray slosh lift melt pool tidehook current currentkin angler_lure reeling_tide shoal_herd drift_net sluice soak_through
-effect 96 pool spray drift sip glint slosh axolotl_kinship oceans_favor coral_mend lily_path porpoise skimstep divers_hands
-effect 81 pool chime slosh bowl melt sip diving_bell kelpsong mooring_call sounding drown_ward shipwreck_sense
-effect 122 inhale sip drift spray melt breath air_pocket inkveil snuffout lava_crust mending_mist firebreak staunch
+# Ice starts in rime. Listen for the shelf splitting on a full glacial strike.
+effect 107 rime crunch strain shard melt breath frost
+effect 92 strain rime drift shelf shard melt freeze
+effect 118 breath shard rime crunch stop gasp frostbite
+effect 123 inhale crunch drift rime glint melt hoarfrost
+effect 85 rime shelf strain shard drift crunch frost_molt
+effect 114 inhale rime drift crunch melt breath chill
+effect 111 seed rime leaves shard glint melt frostbloom
+effect 101 rime shard strain shelf melt crunch icicle
+effect 128 breath snap rime crunch shard drift coldsnap
+effect 109 billow shard spray crunch melt rime hail
+effect 70 strain roll billow shelf scree crunch avalanche
+effect 121 snap rime strain shelf glint shard flash_freeze
+effect 77 strain crunch billow shelf shard melt glacier
+effect 92 rime gust billow shard drift crunch blizzard
+effect 71 vacuum strain rime crush shard stop absolute_zero
+effect 83 rime strain drift crunch shard melt frostward
+effect 96 shimmer shard drift clear melt shatter mirrorfrost
+effect 113 notch rime strain latch glint crunch rime_seal
+effect 81 heart strain rime stop melt breath cryostasis
+effect 109 sand crunch drift knock rime melt icepath
+effect 88 vacuum rime drift slide shard melt black_ice
+effect 96 roll crunch strain strike rime shelf rime_causeway
+effect 117 rime slide drift crunch spray melt skaters_edge
+effect 93 wind strain rime shelf spray crunch ice_auger
 
-# Air, magnetism, static and thunder.
-effect 94 static short charge fork thunder arc lightning thunderbird plasma riftbolt thunderhead tempest
-effect 83 charge fork billow slam thunder short thunderclap thunderquake
-effect 111 static short arc snap charge notch shock jolt magnetize galvanize stormweave
-effect 99 inhale snap static short arc charge ripple surge thunder_walk thunderstep dynamo_stride
-effect 86 charge arc drift heart thunder static stormheart stormclock
+# Tides, fresh water and marine work.
+effect 92 pool lift slosh spray melt sip tidebreath
+effect 86 sand pool slosh lift drift sip springbed
+effect 107 glint spray slosh clear pool breath tidewrit
+effect 113 pool glint drift sip spray slosh springseek
+effect 99 inhale lift slosh pool sip spray spring_draw
+effect 109 sip pool lift slosh spray breath brimming
+effect 105 spray sip slosh pool melt breath basinfill
+effect 127 sip lift slosh spit pool breath bubble
+effect 114 pool slosh spray lift drift sip pocket_current
+effect 82 coal spray slosh spit ash sip quench
+effect 95 slosh snap spray sip pool drift wring
+effect 117 leaves sip spray pool glint drift dewcatch
+effect 106 wood slosh spray sip pool knock milkmaid
+effect 111 heart sip slosh glint breath spray salve
+effect 96 pool surge slosh lift spray sip tidal_lift
+effect 82 lift slosh spray surge pool sip tidecall
+effect 78 vacuum slosh lift surge drift breath undertow
+effect 84 breath sip vacuum surge gasp stop drowning_word
+effect 122 spray chime drift lift pool sip dolphin_call
+effect 87 wood lift slosh surge spray knock refloat
+effect 92 slosh lift pool surge spray breath upwell
+effect 114 sip spray slosh lift melt pool tidehook
+effect 106 spray slosh drift surge pool sip current
+effect 111 heart slosh spray lift pool breath currentkin
+effect 123 glint sip drift spray pool latch angler_lure
+effect 94 wind slosh spray lift spring sip reeling_tide
+effect 108 slosh spray billow surge pool drift shoal_herd
+effect 91 leaves slosh drift latch spray sip drift_net
+effect 89 latch surge spray slosh pool knock sluice
+effect 96 sip slosh spray surge drift breath soak_through
+effect 96 pool spray drift sip glint slosh axolotl_kinship
+effect 82 bowl surge slosh spray shimmer pool oceans_favor
+effect 99 shelf sip spray heart glint melt coral_mend
+effect 108 leaves spray drift pool sip vine lily_path
+effect 118 spray lift drift slosh pool breath porpoise
+effect 116 inhale spray slosh snap drift sip skimstep
+effect 87 breath pool slosh latch spray sip divers_hands
+effect 81 pool chime slosh bowl melt sip diving_bell
+effect 92 leaves bowl slosh chime glint breath kelpsong
+effect 87 wood chime billow latch pool knock mooring_call
+effect 94 sip bowl slosh clear pool breath sounding
+effect 99 breath lift spray latch pool gasp drown_ward
+effect 73 slosh knock drift trunk pool wood shipwreck_sense
+effect 122 inhale sip drift spray melt breath air_pocket
+effect 94 vacuum spray slosh sip drift breath inkveil
+effect 117 wick spray drift ash spit breath snuffout
+effect 75 coal slosh spray strike scree ash lava_crust
+effect 119 spray drift slosh heart shimmer sip mending_mist
+effect 92 flare spray billow ash slosh spit firebreak
+effect 88 flow sip drift stop breath gasp staunch
+
+# Lightning leaves its thunder after the flash. Plasma breaks with a shorter arc.
+effect 94 static short charge fork thunder arc lightning
+effect 106 billow arc static fork thunder gust thunderbird
+effect 123 charge arc burn short ash static plasma
+effect 104 vacuum short warp fork charge crush riftbolt
+effect 88 charge billow static fork thunder short thunderhead
+effect 78 static gust spray fork thunder breath tempest
+effect 83 charge fork billow slam thunder short thunderclap
+effect 74 roll fork scree fracture thunder static thunderquake
+effect 111 static short arc snap charge notch shock
+effect 129 charge snap static short arc breath jolt
+effect 95 static latch charge knock arc switch magnetize
+effect 106 notch charge arc strike static short galvanize
+effect 117 charge static drift arc fork snap stormweave
+effect 99 inhale snap static short arc charge ripple
+effect 91 static fork charge slam thunder arc surge
+effect 84 charge strike static fork thunder knock thunder_walk
+effect 122 static snap arc short thunder breath thunderstep
+effect 98 wind short charge strike spring static dynamo_stride
+effect 86 charge arc drift heart thunder static stormheart
+effect 103 notch arc static switch thunder spring stormclock
 effect 101 pool lift charge fork spray arc thunder_tide
-effect 123 static arc rime shard glint charge frostwire storm_glass
-effect 91 static chime charge clear drift arc conduit skyread sky_reading
-effect 118 pool spray drift slosh melt sip rain_cloud dewfall dewkeep ditchwater
-effect 97 notch latch static switch spring arc leverflip buttonpush doorcall
-effect 106 inhale gust billow slam drift breath push launch repel cyclone downdraft updraft gale_mantle
-effect 97 inhale snap gust strike drift billow windcut razorgale thresherwind deflect recoil disarm arrowveil
-effect 112 inhale drift billow snap leaves breath swift dash leap wind_steps skylatch soar trot beeline fieldstride evade withdraw
-effect 81 billow gust sand slide drift breath summit_wind dust_devil
-effect 118 inhale leaves drift wood billow breath feather_fall levitate cushion zephyr softsole glidewind gentlehand nudge
-effect 98 inhale chime drift bowl glint leaves skyglyph steedsong whistle wayfarer_hymn herdcall folk_call rally suzu_chime
-effect 111 spray drift billow pool melt inhale fair_wind sea_breeze
-effect 94 leaves seed drift vine sand wood prune scarecrow fleece pollinate leaffall honeydew hayloft
-effect 105 inhale wind drift latch glint switch hollowsense spawn_bearing home_bearing village_sense
-effect 126 inhale snap drift wood leaves breath snuff_out shrug_off heel corral
+effect 123 static arc rime shard glint charge frostwire
+effect 111 shimmer short static shatter thunder glint storm_glass
+effect 91 static chime charge clear drift arc conduit
+effect 120 charge chime drift glint static breath skyread
+effect 104 billow chime charge clear glint static sky_reading
+effect 118 pool spray drift slosh melt sip rain_cloud
+effect 123 drift spray leaves sip glint breath dewfall
+effect 113 leaves pool drift sip shimmer spray dewkeep
+effect 97 sand slosh spray pool sip slide ditchwater
+effect 97 notch latch static switch spring arc leverflip
+effect 123 switch knock static latch glint notch buttonpush
+effect 90 wood latch drift switch spring knock doorcall
 
-# Living matter, bowstrings and blood.
-effect 104 leaves glint drift heart melt inhale heal regrowth cleanse nourish restore haven lifebloom bloomstep remedy steedmend
-effect 93 seed vine leaves wood drift sand grow root_carry harvest ancient_seed glowvine
-effect 95 leaves seed drift gasp flow breath venom sporebloom drowse slowburn
-effect 86 leaves vine billow trunk sand wood bramble root_bulwark vinelash rootsnare
-effect 114 glint seed leaves chime shimmer drift glimmer fortune bloom moonpetal luckcharm sign_glow
-effect 107 heart leaves inhale bowl glint breath reversal soulbond second_wind ashen_mercy petward hearthbond
-effect 96 inhale heart drift spring leaves stop pulse_ferry stitchtime excise lullaby
-effect 108 pool sip spray slosh melt leaves dew_drink slime_sense potion_steep dye_wash checker_dye
-effect 91 leaves snap drift wood sand inhale trailblaze
-effect 103 heart snap flow gasp stop breath cleave dismantle rend gash
-effect 89 heart breath flow sip stop gasp leech bleed lifesteal parasite blood_moss
-effect 97 heart race inhale slam stop gasp overdrive bloodboil warcry taunt
+# Air, balance and movement.
+effect 106 inhale gust billow slam drift breath push
+effect 119 billow snap gust slam drift inhale launch
+effect 90 inhale slam billow snap gust breath repel
+effect 82 gust billow drift slam leaves breath cyclone
+effect 89 billow slam gust strike sand drift downdraft
+effect 108 inhale billow gust lift leaves breath updraft
+effect 102 breath gust drift snap billow inhale gale_mantle
+effect 97 inhale snap gust strike drift billow windcut
+effect 126 gust snap billow shatter drift breath razorgale
+effect 91 leaves gust billow vine drift seed thresherwind
+effect 112 snap gust drift switch glint inhale deflect
+effect 88 breath snap drift slam billow gasp recoil
+effect 116 inhale switch gust knock drift latch disarm
+effect 101 wood gust billow snap leaves inhale arrowveil
+effect 112 inhale drift billow snap leaves breath swift
+effect 122 breath slam gust snap drift inhale dash
+effect 118 inhale lift billow slam sand breath leap
+effect 108 drift gust billow knock leaves breath wind_steps
+effect 93 billow latch drift snap spring breath skylatch
+effect 88 gust lift billow drift leaves breath soar
+effect 94 wood snap drift knock leaves breath trot
+effect 121 glint gust drift snap leaves inhale beeline
+effect 99 leaves drift billow strike sand inhale fieldstride
+effect 123 gasp drift gust snap billow breath evade
+effect 94 breath billow drift slam leaves inhale withdraw
+effect 81 billow gust sand slide drift breath summit_wind
+effect 97 sand gust scree slide billow breath dust_devil
+effect 118 inhale leaves drift wood billow breath feather_fall
+effect 95 vacuum lift drift gust shimmer breath levitate
+effect 86 leaves billow drift wood inhale breath cushion
+effect 124 inhale gust drift leaves glint breath zephyr
+effect 105 leaves drift sand wood inhale breath softsole
+effect 111 billow drift gust leaves shimmer breath glidewind
+effect 116 breath leaves drift knock glint inhale gentlehand
+effect 123 inhale knock drift wood leaves breath nudge
+effect 98 inhale chime drift bowl glint leaves skyglyph
+effect 96 heart bowl drift wood chime breath steedsong
+effect 128 inhale clear gust snap drift breath whistle
+effect 95 leaves chime billow bowl shimmer breath wayfarer_hymn
+effect 88 inhale wood gust trunk drift leaves herdcall
+effect 104 breath chime drift heart glint inhale folk_call
+effect 113 heart gust billow slam chime breath rally
+effect 124 shimmer clear drift chime glint leaves suzu_chime
+effect 111 spray drift billow pool melt inhale fair_wind
+effect 107 spray gust drift slosh pool inhale sea_breeze
+
+# Rural work and finding a way home.
+effect 94 leaves seed drift vine sand wood prune
+effect 84 sand wood billow trunk leaves vine scarecrow
+effect 115 leaves drift inhale snap billow breath fleece
+effect 121 seed drift leaves glint shimmer vine pollinate
+effect 104 billow leaves drift sand wood breath leaffall
+effect 119 seed sip leaves pool glint spray honeydew
+effect 88 wood leaves billow trunk sand vine hayloft
+effect 105 inhale wind drift latch glint switch hollowsense
+effect 98 heart notch drift latch glint breath spawn_bearing
+effect 100 wood wind drift latch glint switch home_bearing
+effect 112 leaves wind drift chime wood latch village_sense
+effect 126 inhale snap drift wood leaves breath snuff_out
+effect 108 breath gust drift latch leaves gasp shrug_off
+effect 98 wood knock drift snap leaves breath heel
+effect 92 wood slam billow trunk leaves knock corral
+
+# Tending, growth and poison.
+effect 104 leaves glint drift heart melt inhale heal
+effect 96 seed leaves drift heart vine wood regrowth
+effect 113 spray glint billow clear drift breath cleanse
+effect 92 seed sip leaves heart drift breath nourish
+effect 107 heart glint drift clear shimmer breath restore
+effect 86 leaves bowl drift heart glint wood haven
+effect 114 seed glint leaves heart shimmer vine lifebloom
+effect 119 leaves snap drift seed glint wood bloomstep
+effect 106 sip leaves drift heart glint gasp remedy
+effect 97 breath leaves drift heart wood inhale steedmend
+effect 93 seed vine leaves wood drift sand grow
+effect 84 trunk vine leaves wood sand drift root_carry
+effect 102 leaves vine drift seed wood sand harvest
+effect 72 wood seed billow trunk leaves vine ancient_seed
+effect 119 shimmer vine leaves glint drift wood glowvine
+effect 95 leaves seed drift gasp flow breath venom
+effect 111 seed billow leaves gasp drift breath sporebloom
+effect 84 breath drift leaves stop inhale gasp drowse
+effect 93 wick seed drift burn flow ash slowburn
+effect 86 leaves vine billow trunk sand wood bramble
+effect 79 wood trunk leaves strike sand vine root_bulwark
+effect 112 leaves snap vine wood drift seed vinelash
+effect 88 seed latch vine trunk leaves wood rootsnare
+effect 114 glint seed leaves chime shimmer drift glimmer
+effect 123 shimmer seed drift chime glint breath fortune
+effect 108 leaves glint drift seed shimmer vine bloom
+effect 91 bowl leaves shimmer seed glint drift moonpetal
+effect 131 glint chime drift seed leaves notch luckcharm
+effect 118 glint light leaves wood shimmer wick sign_glow
+effect 107 heart leaves inhale bowl glint breath reversal
+effect 92 breath heart shimmer latch glint gasp soulbond
+effect 113 heart inhale gust race drift breath second_wind
+effect 86 ash heart drift breath coal stop ashen_mercy
+effect 105 leaves latch drift heart glint breath petward
+effect 93 wood heart burn latch coal wick hearthbond
+effect 96 inhale heart drift spring leaves stop pulse_ferry
+effect 112 notch heart shimmer latch grains stop stitchtime
+effect 123 vine snap breath switch drift stop excise
+effect 87 breath bowl leaves heart drift inhale lullaby
+effect 108 pool sip spray slosh melt leaves dew_drink
+effect 118 slosh sip drift pool glint breath slime_sense
+effect 95 leaves slosh spray sip shimmer breath potion_steep
+effect 103 spray pool slosh knock drift sip dye_wash
+effect 127 glint slosh spray switch pool sip checker_dye
+effect 91 leaves snap drift trunk sand inhale trailblaze
+
+# Blood, pulses and costs.
+effect 103 heart snap flow gasp stop breath cleave
+effect 91 notch snap flow fracture stop breath dismantle
+effect 111 heart short flow snap gasp breath rend
+effect 97 breath snap flow sip stop gasp gash
+effect 84 inhale flow drift sip stop gasp leech
+effect 89 heart breath flow sip stop gasp bleed
+effect 97 flow inhale drift heart breath stop lifesteal
+effect 114 seed breath flow heart gasp stop parasite
+effect 88 leaves flow drift seed stop breath blood_moss
+effect 97 heart race inhale slam stop gasp overdrive
+effect 106 heart burn flow race ash stop bloodboil
+effect 89 breath race billow slam heart stop warcry
+effect 117 inhale race drift snap gasp breath taunt
 effect 80 heart stop vacuum crush breath gasp heartstopper
-effect 106 heart flow drift sip stop breath blood_thread crimson_mist transfusion sanguine_rite hemomancy
-effect 95 heart notch flow latch spring stop red_ledger blood_escrow clot heartsense
+effect 106 heart flow drift sip stop breath blood_thread
+effect 103 flow billow spray gasp stop breath crimson_mist
+effect 93 sip flow drift heart breath stop transfusion
+effect 79 bowl flow inhale heart stop gasp sanguine_rite
+effect 94 breath flow vacuum crush heart stop hemomancy
+effect 95 heart notch flow switch grains stop red_ledger
+effect 88 flow latch drift heart breath stop blood_escrow
+effect 82 flow stop drift knock breath gasp clot
+effect 110 notch heart inhale glint stop breath heartsense
 
-# Terrain, tools and crops.
-effect 92 sand strike scree fracture slide knock break tremor excavate aftershock sinkhole bonespur stalactite
-effect 82 roll slide scree fracture sand knock monolith strata_rise basalt_surge citadel
-effect 94 sand knock roll strike slide scree shield stoneskin rampart brace stoneform fossilize shellback shoreup shieldwall
-effect 88 scree roll sand knock slide strike root weigh shackle mire clockroot tollgate
-effect 116 sand knock scree strike glint notch chisel tunnel vein keenkeep glyph_carve
-effect 105 scree seed drift strike slide knock pelt infest sandstorm
+# Stone, protection and excavation.
+effect 105 knock strike scree fracture sand slide break
+effect 92 sand strike scree fracture slide knock tremor
+effect 87 knock roll scree strike sand fracture excavate
+effect 78 roll strike slide fracture scree knock aftershock
+effect 73 sand fracture vacuum crush scree slide sinkhole
+effect 119 heart strike scree snap knock gasp bonespur
+effect 97 scree fracture drift strike sand knock stalactite
+effect 82 roll slide scree fracture sand knock monolith
+effect 88 sand roll scree strike slide knock strata_rise
+effect 79 coal slide roll fracture scree ash basalt_surge
+effect 74 knock strike roll slam sand fracture citadel
+effect 94 sand knock roll strike slide scree shield
+effect 88 breath roll scree knock sand strike stoneskin
+effect 84 roll knock scree slam sand fracture rampart
+effect 97 heart knock sand strike slide breath brace
+effect 83 sand latch roll strike scree fracture stoneform
+effect 90 heart roll sand latch slide strike fossilize
+effect 96 knock latch slide strike sand fracture shellback
+effect 101 wood strike roll knock slide trunk shoreup
+effect 86 strike latch roll slam scree fracture shieldwall
+effect 88 scree roll sand knock slide strike root
+effect 73 vacuum roll drift crush sand knock weigh
+effect 95 knock switch roll latch sand fracture shackle
+effect 84 slosh slide sand knock pool sip mire
+effect 95 notch roll grains latch spring stop clockroot
+effect 88 latch knock roll gong glint switch tollgate
+effect 116 sand knock scree fracture glint notch chisel
+effect 84 knock fracture roll strike scree slide tunnel
+effect 113 glint knock scree strike sand notch vein
+effect 102 strike clear sand knock glint switch keenkeep
+effect 111 notch knock drift strike sand glint glyph_carve
+effect 105 scree seed drift strike slide knock pelt
+effect 98 leaves scree drift seed sand vine infest
+effect 86 billow slide sand slam drift scree sandstorm
 effect 83 sand flare roll fracture coal ash magma
 effect 86 inhale roll drift trunk slide wood tusk_charge
-effect 108 sand glint drift knock shimmer scree geode prospect landread deepwarn deepsound land_reading depth_sounding ruin_sense relic_sense motherlode
-effect 112 notch spring drift latch glint knock tinker_hum long_arm plumbline oretally
-effect 91 scree slide sand knock drift leaves surefoot sandbar tillage tilth plowline fallow compost siftfall gangue levelground holefill pitfloor
-effect 96 leaves wood drift trunk vine seed fell reed_cut stalkrise saplingrise barkstrip coppice barkhide stilt plankway
-effect 115 seed leaves drift wood sand vine nest_tend sow gourdcall berrybless fodder wildflower saplingsow picnic leafshade sapflow
-effect 101 sand knock slide strike scree wood stairdelve riser orepluck luckstrike deepway blockpack unpack millstone brickwork concreteset floorlay
-effect 121 sand slide drift knock glint notch polish agestone steady_brush aftercare
-effect 87 notch strike drift knock heart stop caveward guardlink stoutheart ironhold hearthguard blastward tend keepsafe
+effect 108 sand glint drift knock shimmer scree geode
+effect 105 knock glint drift strike scree notch prospect
+effect 96 roll glint sand knock drift slide landread
+effect 76 scree knock vacuum gong roll slide deepwarn
+effect 82 knock bowl drift strike roll scree deepsound
+effect 104 sand clear drift knock glint notch land_reading
+effect 89 pool knock vacuum bowl slosh breath depth_sounding
+effect 81 scree clear drift knock grains sand ruin_sense
+effect 107 glint wind sand latch shimmer knock relic_sense
+effect 94 roll clear scree fracture glint sand motherlode
+effect 112 notch spring drift latch glint knock tinker_hum
+effect 101 wind latch drift knock spring switch long_arm
+effect 94 knock wind drift strike grains latch plumbline
+effect 116 glint notch sand knock latch switch oretally
 
-# Shadow, displacement, time, glass and stars.
-effect 86 vacuum warp inhale crush breath drift pull gravity_well hollow infinity anchor devour singularity starmaw
-effect 106 inhale snap vacuum warp drift breath blink zipper shadowstep banish warp portalfall warp_step riftcall homeward void_step
-effect 85 inhale gasp vacuum slam drift breath sonic_boom dragon_breath phantom resonant_shriek spook
-effect 92 breath inhale drift gasp vacuum stop wither veil blind shades hex malison umbra hush enderhush stillbind
-effect 91 vacuum short static crush coal ash blackspark blackflame entropy eclipse
-effect 102 inhale latch drift knock vacuum switch grapple collect nullcatch shulkershell lodepull lure hobble
-effect 112 inhale notch vacuum switch drift latch night_seam softfoot hollow_pocket chestsort stow restock unburden packtidy frame_veil hexguard
-effect 81 vacuum pool drift chime glint breath echolocate delvemark grave_bearing portal_reckoning stronghold_compass spire_sense spawner_sense
-effect 99 notch wind drift latch spring switch foresight rewind time_skip borrowed_time timesteal chronoshift
-effect 82 wind latch vacuum switch grains stop stasis countdown reckoning doomclock
-effect 113 notch spring drift switch grains latch accelerate riposte prolong tarry
-effect 97 wind chime shimmer gong grains notch second_bell moon_reading sun_reading trade_renew
-effect 105 grains notch leaves wood spring latch savor ripen cloche henhouse hivehum
-effect 108 shimmer chime glint clear bowl latch light empower reveal resonance halo rally_light grace beacon_swell managift manawell
-effect 87 bowl clear shimmer gong shatter notch summon smite starfall decree cometfall
-effect 102 shimmer glint static shatter chime latch harm twin_star prismatic_burst starshard manaburn fangs
-effect 91 inhale notch vacuum crush drift latch silence nullify quietus
-effect 95 bowl glint drift clear shimmer switch reflect swap barrier last_lantern lifeline camp_ward beastguard bellward sanctuary aegis sentry ofuda_ward
-effect 112 notch chime drift glint shimmer wind night_eye haste watchweft manabraid wayline shard_compass starlight_tether spellbrand lodestar waymark orbcall lantern_soul
-effect 93 glint wind drift clear bowl latch span treasure_sense gravefinder nightwatch hearthpath lostfind stillwell starchart fieldsense gloomsight lumenpath headlamp
-effect 104 pool chime spray glint shimmer sip manatide bait_blessing school_sight bobber_bell water_reading tide_lantern tide_marker shore_sense fathom wreck_sense pearl_sight
-effect 98 glint leaves drift chime heart breath courtship herdsense pacify truce accord soothe faithful
-effect 117 notch latch glint knock spring switch tackle_mend silklift toolmend chalkline stocktake lux_reading chalk_line appraise haggle folk_census lapis_thrift lore_reading shelf_count stand_pose worst_first
+# Fields, paths and building trades.
+effect 91 scree slide sand knock drift leaves surefoot
+effect 90 slosh slide sand strike pool drift sandbar
+effect 98 wood slide sand knock leaves vine tillage
+effect 102 sand leaves drift knock seed wood tilth
+effect 84 wood roll sand strike slide trunk plowline
+effect 92 leaves slide drift seed sand wood fallow
+effect 96 vine leaves sand wood drift seed compost
+effect 121 scree sand drift knock slide glint siftfall
+effect 88 knock slide scree strike sand fracture gangue
+effect 86 sand slide roll slam drift knock levelground
+effect 101 scree knock sand strike slide roll holefill
+effect 81 roll slam sand strike scree fracture pitfloor
+effect 96 leaves wood drift trunk vine seed fell
+effect 116 leaves vine drift snap spray wood reed_cut
+effect 113 seed wood drift vine leaves sand stalkrise
+effect 108 seed trunk leaves wood vine drift saplingrise
+effect 90 trunk snap drift wood leaves vine barkstrip
+effect 98 wood vine leaves trunk sand seed coppice
+effect 88 trunk wood leaves knock drift vine barkhide
+effect 94 wood knock spray strike slosh trunk stilt
+effect 102 knock wood drift trunk sand vine plankway
+effect 115 seed leaves drift wood sand vine nest_tend
+effect 123 sand seed drift leaves wood vine sow
+effect 96 wood seed leaves knock drift vine gourdcall
+effect 128 seed chime leaves sip glint vine berrybless
+effect 110 leaves wood drift seed sand breath fodder
+effect 129 glint leaves drift seed shimmer wood wildflower
+effect 119 leaves seed sand wood drift vine saplingsow
+effect 101 wood leaves drift sip glint knock picnic
+effect 89 billow leaves drift wood sand breath leafshade
+effect 88 trunk sip drift wood leaves vine sapflow
+effect 101 slide knock sand strike scree wood stairdelve
+effect 111 knock lift sand strike slide scree riser
+effect 118 glint snap scree knock sand strike orepluck
+effect 104 shimmer strike drift knock glint scree luckstrike
+effect 83 roll fracture sand latch drift knock deepway
+effect 107 strike knock scree latch glint switch blockpack
+effect 118 latch snap sand knock slide switch unpack
+effect 77 wind roll sand strike grains knock millstone
+effect 104 knock strike sand wood scree slide brickwork
+effect 86 slosh strike sand knock slide scree concreteset
+effect 88 sand wood slide strike scree knock floorlay
+effect 121 sand slide drift knock glint notch polish
+effect 92 grains roll sand latch slide knock agestone
+effect 115 breath slide sand glint drift knock steady_brush
+effect 113 leaves slide drift clear glint breath aftercare
+effect 87 notch strike drift knock heart stop caveward
+effect 111 heart latch drift strike glint breath guardlink
+effect 92 breath strike drift heart knock gasp stoutheart
+effect 88 knock strike drift latch scree switch ironhold
+effect 91 coal latch drift heart wood wick hearthguard
+effect 84 billow strike drift slam ash knock blastward
+effect 105 leaves heart drift knock shimmer breath tend
+effect 100 notch latch drift heart glint breath keepsafe
+
+# Weight, displacement and shadow.
+effect 86 vacuum warp inhale crush breath drift pull
+effect 72 inhale crush vacuum slam drift gasp gravity_well
+effect 79 breath vacuum drift crush inhale stop hollow
+effect 89 shimmer warp vacuum clear drift breath infinity
+effect 74 knock crush roll latch sand fracture anchor
+effect 81 breath crush inhale gasp vacuum stop devour
+effect 68 vacuum crush warp slam drift stop singularity
+effect 76 bowl warp vacuum crush glint gasp starmaw
+effect 106 inhale snap vacuum warp drift breath blink
+effect 119 notch snap drift latch spring breath zipper
+effect 98 vacuum drift inhale snap breath gasp shadowstep
+effect 83 bowl snap vacuum slam drift latch banish
+effect 97 inhale warp vacuum snap drift breath warp
+effect 92 vacuum latch drift slam warp breath portalfall
+effect 116 notch warp drift snap vacuum breath warp_step
+effect 91 breath warp vacuum fork static drift riftcall
+effect 101 heart warp drift latch wood breath homeward
+effect 109 inhale vacuum drift warp snap gasp void_step
+effect 85 inhale gasp vacuum slam drift breath sonic_boom
+effect 79 inhale burn billow slam ash gasp dragon_breath
+effect 97 vacuum gasp drift breath inhale stop phantom
+effect 114 bowl gasp billow shatter drift breath resonant_shriek
+effect 121 gasp snap drift breath heart stop spook
+effect 92 breath inhale drift gasp vacuum stop wither
+effect 98 inhale drift vacuum breath shimmer gasp veil
+effect 78 breath vacuum drift stop glint gasp blind
+effect 85 inhale vacuum drift gasp breath stop shades
+effect 91 notch inhale vacuum latch breath gasp hex
+effect 83 heart inhale flow gasp drift stop malison
+effect 75 bowl vacuum drift crush breath stop umbra
+effect 87 breath stop drift vacuum inhale gasp hush
+effect 81 warp stop vacuum crush drift breath enderhush
+effect 89 inhale stop vacuum latch drift gasp stillbind
+effect 91 vacuum short static crush coal ash blackspark
+effect 83 vacuum flare burn crush ash wick blackflame
+effect 72 grains warp drift fracture ash stop entropy
+effect 78 shimmer vacuum drift crush glint ash eclipse
+effect 102 inhale latch drift knock vacuum switch grapple
+effect 119 glint latch drift knock spring switch collect
+effect 83 vacuum switch drift latch glint breath nullcatch
+effect 98 knock switch drift snap slide latch shulkershell
+effect 94 static warp drift strike knock arc lodepull
+effect 107 glint inhale drift latch shimmer breath lure
+effect 89 wood latch drift knock breath vine hobble
+effect 112 inhale notch vacuum switch drift latch night_seam
+effect 107 breath drift sand knock leaves inhale softfoot
+effect 81 vacuum notch drift latch spring breath hollow_pocket
+effect 112 wood switch drift latch knock glint chestsort
+effect 95 knock latch drift wood glint switch stow
+effect 111 latch switch drift knock spring glint restock
+effect 121 breath switch drift wood leaves inhale unburden
+effect 117 notch spring drift wood glint switch packtidy
+effect 89 shimmer drift vacuum latch glint breath frame_veil
+effect 102 breath clear drift latch glint stop hexguard
+effect 81 vacuum pool drift chime glint breath echolocate
+effect 94 scree notch drift clear glint knock delvemark
+effect 80 breath notch drift gong grains stop grave_bearing
+effect 86 warp notch vacuum clear glint switch portal_reckoning
+effect 91 notch knock drift bowl glint latch stronghold_compass
+effect 109 glint clear billow knock drift breath spire_sense
+effect 86 heart spring vacuum latch wind stop spawner_sense
+
+# Time and stored motion.
+effect 99 notch wind drift latch spring switch foresight
+effect 91 spring wind grains switch notch latch rewind
+effect 124 notch switch drift spring grains stop time_skip
+effect 101 heart wind grains latch notch stop borrowed_time
+effect 89 inhale spring grains gasp notch stop timesteal
+effect 96 wind warp grains switch spring latch chronoshift
+effect 82 wind latch vacuum switch grains stop stasis
+effect 107 notch grains drift switch spring stop countdown
+effect 79 grains switch vacuum gong notch stop reckoning
+effect 75 heart latch grains gong spring stop doomclock
+effect 113 notch spring drift switch grains latch accelerate
+effect 119 switch spring gust strike drift latch riposte
+effect 90 grains wind drift latch spring notch prolong
+effect 81 spring latch vacuum notch grains switch tarry
+effect 97 wind chime shimmer gong grains notch second_bell
+effect 88 bowl notch shimmer clear drift grains moon_reading
+effect 111 shimmer notch glint chime grains latch sun_reading
+effect 103 latch wind drift switch glint notch trade_renew
+effect 105 grains notch leaves wood spring latch savor
+effect 114 seed notch leaves glint grains vine ripen
+effect 106 bowl wind leaves latch grains glint cloche
+effect 103 wood notch leaves knock grains latch henhouse
+effect 119 seed bowl drift wood grains leaves hivehum
+
+# Light, wards and crystal.
+effect 108 shimmer chime glint clear bowl latch light
+effect 101 heart clear shimmer strike glint breath empower
+effect 126 glint clear drift chime shimmer latch reveal
+effect 92 bowl chime shimmer clear glint shatter resonance
+effect 96 chime shimmer drift clear bowl glint halo
+effect 112 heart chime glint slam shimmer breath rally_light
+effect 104 breath glint shimmer heart clear drift grace
+effect 91 bowl shimmer billow gong chime breath beacon_swell
+effect 113 glint heart drift clear shimmer latch managift
+effect 86 bowl lift shimmer clear pool glint manawell
+effect 87 bowl clear shimmer gong shatter notch summon
+effect 93 shimmer gong billow slam clear shatter smite
+effect 83 glint billow shimmer shatter chime drift starfall
+effect 78 chime gong drift clear glint latch decree
+effect 88 bowl flare burn fracture shatter ash cometfall
+effect 102 shimmer glint static shatter chime latch harm
+effect 115 glint shimmer drift snap clear shatter twin_star
+effect 118 shimmer snap glint shatter clear bowl prismatic_burst
+effect 125 bowl glint drift shatter shimmer latch starshard
+effect 95 charge flare shimmer crush ash glint manaburn
+effect 88 knock snap drift strike scree breath fangs
+effect 91 inhale notch vacuum crush drift latch silence
+effect 84 vacuum snap shimmer shatter drift breath nullify
+effect 79 breath notch vacuum stop drift gasp quietus
+effect 95 bowl glint drift clear shimmer switch reflect
+effect 111 switch glint vacuum warp shimmer latch swap
+effect 99 shimmer latch drift clear glint shatter barrier
+effect 76 wick chime burn clear ash stop last_lantern
+effect 113 heart latch shimmer breath glint stop lifeline
+effect 91 wood bowl drift latch coal ash camp_ward
+effect 95 breath latch leaves heart wood gasp beastguard
+effect 82 bowl chime drift gong clear shatter bellward
+effect 80 bowl shimmer drift heart clear breath sanctuary
+effect 94 clear latch billow strike glint shatter aegis
+effect 113 notch clear drift latch glint switch sentry
+effect 122 leaves latch drift chime shimmer vine ofuda_ward
+effect 112 notch chime drift glint shimmer wind night_eye
+effect 126 glint spring gust snap grains latch haste
+effect 119 wind notch drift latch shimmer switch watchweft
+effect 101 shimmer wind drift glint clear latch manabraid
+effect 111 glint drift shimmer clear notch latch wayline
+effect 118 switch chime drift glint clear latch shard_compass
+effect 113 glint latch shimmer clear drift breath starlight_tether
+effect 89 clear flare glint strike ash latch spellbrand
+effect 96 static clear shimmer chime glint switch lodestar
+effect 108 notch glint drift wood chime latch waymark
+effect 102 bowl chime glint latch shimmer breath orbcall
+effect 87 heart wick shimmer chime ash breath lantern_soul
+effect 93 glint wind drift clear bowl latch span
+effect 116 notch glint drift clear shimmer switch treasure_sense
+effect 82 grains chime vacuum knock glint stop gravefinder
+effect 96 notch bowl drift clear heart latch nightwatch
+effect 101 glint wick drift wood coal ash hearthpath
+effect 112 wind glint drift latch clear switch lostfind
+effect 89 pool bowl shimmer clear glint sip stillwell
+effect 109 glint notch shimmer clear chime latch starchart
+effect 113 seed wind leaves glint drift switch fieldsense
+effect 92 vacuum glint drift clear breath stop gloomsight
+effect 122 shimmer drift glint chime clear breath lumenpath
+effect 117 switch light drift glint ash wick headlamp
+
+# Reading the water.
+effect 104 pool chime spray glint shimmer sip manatide
+effect 114 leaves chime drift spray glint sip bait_blessing
+effect 105 slosh glint spray clear drift sip school_sight
+effect 128 sip chime drift pool glint latch bobber_bell
+effect 102 pool clear slosh notch drift breath water_reading
+effect 91 wick lift spray clear glint ash tide_lantern
+effect 98 spray chime drift latch pool sip tide_marker
+effect 94 sand spray drift knock slosh sip shore_sense
+effect 81 vacuum slosh drift bowl pool breath fathom
+effect 85 wood pool drift knock glint trunk wreck_sense
+effect 123 pool clear spray glint shimmer sip pearl_sight
+
+# Trust and company.
+effect 98 glint leaves drift chime heart breath courtship
+effect 83 leaves heart drift trunk wood breath herdsense
+effect 89 breath leaves drift stop heart inhale pacify
+effect 100 heart clear drift latch shimmer breath truce
+effect 94 bowl heart shimmer clear drift latch accord
+effect 102 breath drift leaves heart glint inhale soothe
+effect 95 leaves heart shimmer latch glint breath faithful
+
+# Tools, records and trade.
+effect 117 notch latch glint knock spring switch tackle_mend
+effect 122 leaves lift drift latch glint vine silklift
+effect 99 knock glint drift latch spring strike toolmend
+effect 111 sand snap drift notch glint slide chalkline
+effect 109 notch switch glint knock latch wind stocktake
+effect 126 shimmer glint drift notch clear latch lux_reading
+effect 118 notch slide sand knock glint switch chalk_line
+effect 112 glint switch drift clear notch latch appraise
+effect 103 knock chime drift latch glint switch haggle
+effect 104 heart switch drift knock glint notch folk_census
+effect 111 glint grains shimmer knock drift switch lapis_thrift
+effect 96 leaves glint drift notch clear latch lore_reading
+effect 106 wood switch drift knock glint notch shelf_count
+effect 99 switch wood drift latch knock spring stand_pose
+effect 95 latch strike drift knock spring switch worst_first
 
 # The shape is heard at the hand, with the shape's existing gesture pitch.
 shape 96 heart self
 shape 108 knock touch
-shape 111 snap bolt ray lance
-shape 86 inhale beam prism
-shape 95 slam burst nova collapse
-shape 105 sand zone plot perimeter
-shape 107 spray rain shoreline
-shape 112 arc arc spark
-shape 94 gust cone wave fan
-shape 120 drift trail wisp stream
-shape 87 slide wall pillar spire shaft
-shape 112 wind orbit ring spiral
-shape 90 latch mine snare
-shape 93 wood totem canopy
-shape 81 bowl domain aureole
-shape 103 snap crescent sweep glaive
-shape 117 seed barrage cluster
-shape 93 glint orb constellation
-shape 89 flare blitz comet
+shape 111 snap bolt
+shape 121 clear ray
+shape 86 strike lance
+shape 86 inhale beam
+shape 122 shimmer prism
+shape 95 slam burst
+shape 108 flare nova
+shape 76 crush collapse
+shape 105 sand zone
+shape 112 seed plot
+shape 97 slide perimeter
+shape 107 spray rain
+shape 92 surge shoreline
+shape 112 arc arc
+shape 127 short spark
+shape 94 gust cone
+shape 90 billow wave
+shape 119 drift fan
+shape 90 drift trail
+shape 117 glint wisp
+shape 99 slosh stream
+shape 87 slide wall
+shape 85 roll pillar
+shape 106 fracture spire
+shape 104 scree shaft
+shape 112 wind orbit
+shape 106 clear ring
+shape 94 spring spiral
+shape 90 latch mine
+shape 101 vine snare
+shape 93 wood totem
+shape 89 leaves canopy
+shape 81 bowl domain
+shape 104 shimmer aureole
+shape 103 snap crescent
+shape 82 gust sweep
+shape 84 slam glaive
+shape 125 seed barrage
+shape 114 spit cluster
+shape 93 glint orb
+shape 107 chime constellation
+shape 89 flare blitz
+shape 82 burn comet
 shape 125 knock ricochet
-shape 86 vacuum vortex pit
-shape 115 notch imprint latch relay
-shape 93 spring reweave seam lattice
-shape 108 leaves furrow seedbed hedgerow
-shape 95 strike stairwell corridor facade footing causeway
-shape 90 switch dome crossway stepstones
-shape 121 chime lodeseek vault lamplit rosette
+shape 86 vacuum vortex
+shape 76 roll pit
+shape 123 notch imprint
+shape 89 switch latch
+shape 123 arc relay
+shape 113 spring reweave
+shape 112 vine seam
+shape 121 latch lattice
+shape 108 leaves furrow
+shape 104 seed seedbed
+shape 87 trunk hedgerow
+shape 95 strike stairwell
+shape 78 knock corridor
+shape 109 wood facade
+shape 77 strike footing
+shape 92 scree causeway
+shape 104 switch dome
+shape 112 slide crossway
+shape 122 strike stepstones
+shape 121 chime lodeseek
+shape 80 latch vault
+shape 116 wick lamplit
+shape 123 leaves rosette
 shape 82 scree fissure
-shape 115 pool bobber shoal
-shape 105 billow herd flock
-shape 87 heart fellowship packbond nursery
-shape 102 wood saddle tether
-shape 94 latch rearguard sentinel
+shape 115 pool bobber
+shape 114 slosh shoal
+shape 105 billow herd
+shape 117 gust flock
+shape 87 heart fellowship
+shape 95 breath packbond
+shape 123 heart nursery
+shape 102 wood saddle
+shape 109 latch tether
+shape 99 latch rearguard
+shape 109 notch sentinel
 shape 90 gasp grudge
 
 # One foreground accent. Heavy work, aim, pursuit, tending and care all use different attacks.
-modifier 124 notch needle_circle focus quicken
-modifier 105 seed bloom_circle replanting sowing fertile
-modifier 112 billow gyre_circle widen tapering
-modifier 78 knock anchor_circle steady level_ground
-modifier 86 sip reservoir_circle pooled thirst
-modifier 107 coal crucible_circle kindled kilned torchset
-modifier 121 glint confluence_circle kindred matchmaking
-modifier 118 drift pilgrim_circle cushioned fetching
-modifier 108 latch vigil_circle trial_key inward
-modifier 116 heart mercy_circle selfless sparing triage
-modifier 104 short tempest_circle magnetic unstable
-modifier 81 inhale eclipse_circle overcharge
+modifier 131 switch needle_circle
+modifier 104 inhale focus
+modifier 124 notch quicken
+modifier 105 seed bloom_circle
+modifier 107 leaves replanting
+modifier 117 sand sowing
+modifier 97 vine fertile
+modifier 112 billow gyre_circle
+modifier 96 gust widen
+modifier 130 drift tapering
+modifier 78 knock anchor_circle
+modifier 101 breath steady
+modifier 91 slide level_ground
+modifier 86 sip reservoir_circle
+modifier 101 pool pooled
+modifier 123 sip thirst
+modifier 107 coal crucible_circle
+modifier 122 light kindled
+modifier 87 burn kilned
+modifier 119 wick torchset
+modifier 110 glint confluence_circle
+modifier 107 heart kindred
+modifier 127 chime matchmaking
+modifier 118 drift pilgrim_circle
+modifier 86 leaves cushioned
+modifier 109 latch fetching
+modifier 85 latch vigil_circle
+modifier 98 switch trial_key
+modifier 93 vacuum inward
+modifier 116 heart mercy_circle
+modifier 97 inhale selfless
+modifier 110 breath sparing
+modifier 126 race triage
+modifier 104 short tempest_circle
+modifier 106 charge magnetic
+modifier 88 static unstable
+modifier 81 inhale eclipse_circle
+modifier 83 billow overcharge
 modifier 79 strike amplify
-modifier 95 spring extend linger
-modifier 124 snap pierce execute culling
+modifier 95 spring extend
+modifier 89 grains linger
+modifier 124 snap pierce
+modifier 81 crush execute
+modifier 93 stop culling
 modifier 132 knock bounce
-modifier 122 spit split volley
-modifier 100 switch homing
-modifier 106 arc chain rapid
-modifier 113 grains frugal tidy
-modifier 89 chime vow hallowed
-modifier 84 stop blood_price headhunting
-modifier 96 notch belated ore_sensing
-modifier 120 leaves silken windfall fleecing
-modifier 94 slide veinfollow furrowing
+modifier 122 spit split
+modifier 118 seed volley
+modifier 116 switch homing
+modifier 106 arc chain
+modifier 127 short rapid
+modifier 113 grains frugal
+modifier 118 latch tidy
+modifier 89 chime vow
+modifier 101 bowl hallowed
+modifier 84 stop blood_price
+modifier 91 flow headhunting
+modifier 96 notch belated
+modifier 108 knock ore_sensing
+modifier 120 leaves silken
+modifier 96 billow windfall
+modifier 99 snap fleecing
+modifier 112 slide veinfollow
+modifier 89 scree furrowing
 modifier 82 wood timbering
 modifier 116 spray damp
-modifier 126 glint bountiful sunlit
-modifier 120 inhale gentle soothing
-modifier 101 pool mending nourishing purifying
+modifier 126 glint bountiful
+modifier 119 shimmer sunlit
+modifier 120 inhale gentle
+modifier 90 drift soothing
+modifier 102 shimmer mending
+modifier 92 seed nourishing
+modifier 114 clear purifying
 
 # Some links are armed long before a reaction occurs. The arm and resolve cues remain separate.
 link 92 notch delay
@@ -190,19 +771,29 @@ link 131 glint echo
 link 95 heart pulse
 link 105 gasp on_hurt
 link 89 latch if_sneaking
-link 118 heart on_low_health if_wounded
+link 118 heart on_low_health
+link 96 flow if_wounded
 link 124 drift if_airborne
 link 104 switch combo
 link 88 chime imbue
-link 120 short if_outnumbered on_reaction on_weakness
-link 111 spray if_wet if_raining on_splash
+link 120 short if_outnumbered
+link 114 arc on_reaction
+link 103 fracture on_weakness
+link 111 spray if_wet
+link 112 pool if_raining
+link 102 slosh on_splash
 link 95 shimmer if_night
-link 124 glint if_day if_brimming
-link 80 knock if_underground on_mine
+link 116 glint if_day
+link 116 lift if_brimming
+link 80 knock if_underground
+link 104 strike on_mine
 link 109 breath if_alone
 link 118 chime if_near_ally
-link 102 pool if_unhurt on_catch
-link 120 wood if_holding_tool on_mount
-link 104 leaves if_in_fields on_harvest
+link 85 heart if_unhurt
+link 117 sip on_catch
+link 120 wood if_holding_tool
+link 96 latch on_mount
+link 104 leaves if_in_fields
+link 111 seed on_harvest
 link 113 snap on_sprint
 link 121 notch on_wake

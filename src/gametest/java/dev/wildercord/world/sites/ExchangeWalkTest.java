@@ -5,7 +5,13 @@ import dev.wildercord.world.sites.oathhold.OathholdContent;
 import dev.wildercord.world.sites.oathhold.OathholdOuterLandmarks;
 import dev.wildercord.world.sites.oathhold.OathholdOuterWards;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation;
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
+import dev.wildercord.world.sites.oathhold.StreetSeat;
+import dev.wildercord.world.sites.oathhold.Playbill;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.level.GameType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.phys.AABB;
@@ -84,6 +90,7 @@ public final class ExchangeWalkTest extends OathholdWalk {
             check(at(4*s,70,563).is(BELL),"bell "+s);
             route.near(4*s,69,563);
         }
+        alcoves(route);
         int far=0,people=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(p.lx())>73 || Math.abs(p.lz()-604)>70)continue;
@@ -103,6 +110,86 @@ public final class ExchangeWalkTest extends OathholdWalk {
             n+" residents. Furthest post from south road "+far);
     }
 
+    private void alcoves(CityFootpath route){
+        for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){
+            int z=t<0?546:581;
+            var trade=s<0?(t<0?CRAFTING_TABLE:SMOKER):(t<0?LOOM:SMITHING_TABLE);
+            var sample=s<0?(t<0?CARTOGRAPHY_TABLE:CRAFTING_TABLE):(t<0?LOOM:ANVIL);
+            check(at(13*s,1,z).is(trade),"counter "+trade);
+            route.steps(13*s,0,z-t);
+            route.steps(13*s,0,z-2*t);
+            check(at(22*s,13,563+18*t).is(sample),"samples "+sample);
+            route.steps(22*s,12,563+17*t);
+            for(int i=10;i<=13;i++){
+                check(at(s*13,13,563+i*t).is(SPRUCE_STAIRS),"balcony");
+                route.steps(s*12,12,563+i*t);
+            }
+            for(int x=33;x<=35;x++){
+                check(at(s*x,13,563+14*t).is(SPRUCE_STAIRS),"long table");
+                route.steps(s*x,12,563+15*t);
+            }
+            for(int x=22;x<=58;x+=12){
+                check(at(s*x,18,563+20*t).isAir(),"blind window "+s*x);
+                check(at(s*x,18,563+21*t).is(STAINED_GLASS.yellow()),"amber glass "+s*x);
+            }
+        }
+        check(at(0,18,561).is(OCHRE_FROGLIGHT),"moon");
+        for(int x:new int[]{-7,7}){
+            route.steps(x,0,561);
+            check(at(x,7,561).is(OCHRE_FROGLIGHT),"scale");
+        }
+    }
+
+    private void approach(int x,int y,int z,float yaw,float pitch){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            var v=pos(x,y,z);
+            p.teleportTo(level,v.x,v.y,v.z,java.util.Set.of(),yaw,pitch,false);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.waitTicks(16);
+        client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(pos(x,y,z))<.08,60);
+    }
+
+    private void use(int x,int y,int z){
+        var here=BlockPos.containing(pos(x,y,z));
+        var keys=client.getInput();
+        client.runOnClient(mc->check(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h
+            && h.getBlockPos().equals(here),"line of sight to "+here+" stopped at "+mc.hitResult));
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+    }
+
+    private void visit(){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SURVIVAL);
+        });
+        approach(13,1,548,180,29);
+        use(13,1,546);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof LoomMenu,60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+        approach(12,13,574,-90,47);
+        use(13,13,574);
+        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
+        client.runOnClient(mc->{mc.player.setXRot(9);mc.player.setYRot(133);});
+        client.waitTicks(13);
+        client.takeScreenshot(TestScreenshotOptions.of("build_exchange_balcony").disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
+        finally{keys.releaseKey(o->o.keyShift);}
+        client.waitTicks(12);
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            check(!p.isPassenger() && p.onGround() && level.noCollision(p),"leave balcony seat");
+            p.setGameMode(GameType.SPECTATOR);
+            System.out.println("EXCHANGE used loom and sat above the scales, 28 seats approachable");
+        });
+    }
+
     private void fountain(){
         for(int x=-22;x<=22;x++)for(int z=-22;z<=22;z++)if(Math.hypot(x,z)>15.5)
             check(at(x,1,628+z).getFluidState().isEmpty(),"flooded "+x+" "+z);
@@ -120,6 +207,8 @@ public final class ExchangeWalkTest extends OathholdWalk {
             OathholdPopulation.build(c);
         });
         server(this::street);
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
+        client.waitFor(mc->Playbill.watching(mc.player)!=null,90);
         client.runOnClient(mc->mc.options.broadcastOptions());
         view("towers",74,28,670,1,37,568);
         loaded(0,131,563);
@@ -155,6 +244,15 @@ public final class ExchangeWalkTest extends OathholdWalk {
         view("moon",-40,7,560,2,19,561);
         view("low",55,4,547,54,9,560);
         view("hallway",52,15,572,18,14,575);
+        view("balance",2.1,2.62,583.45,0,9.94,561);
+        view("lamps",-10.76,2.62,552.1,-13,3.5,546);
+        view("flagmaker",10.71,2.61,552.29,13,3.65,546);
+        view("pastry",-10.1,2.61,574.74,-13,3.43,581);
+        view("repair",10.56,2.58,574.29,13,3.4,581);
+        view("trial",13.13,2.62,576.6,13,4.66,581.4);
+        view("arcade",17.32,14.62,577.22,12.02,14.81,573.45);
+        view("charts",-27.77,14.62,550.31,-22.7,15.07,545);
+        view("amber",25.77,14.68,575.37,34.2,19.6,582.49);
         view("steps",-52,16,579,-29,34,579);
         view("machinery",3,44,582,-1,52,565);
         view("cogs",-3,52,573,0,54,563);
@@ -174,8 +272,10 @@ public final class ExchangeWalkTest extends OathholdWalk {
         view("lower",11,4,568,41,19,566);
         view("pool",24,5,640,2,10,629);
         view("night",24,11,655,0,28,588);
+        view("trial_late",13.13,2.62,576.6,13,4.66,581.4);
         server(this::fountain);
         view("close",4,45,565,-4,51,573);
+        visit();
     }
 
     @Override protected void afterClose(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save){

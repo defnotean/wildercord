@@ -28,7 +28,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.Nullable;
 import java.util.Map;
 
 /**
@@ -46,10 +48,12 @@ public final class Familiars {
 	/** How far a Wellstone may be for a familiar told to stay to wait there instead. */
 	private static final int WELL_REACH = 12;
 
-	/** The body of each familiar that's out or waiting, by bond id. */
-	private static final Map<String, Wisp> LIVE = new HashMap<>();
+	/** Only one body may act for a particular keeper and bond. */
+	private record Key(UUID owner,String bond) {}
+	private static final Map<Key,Wisp> LIVE = new ConcurrentHashMap<>();
 
 	public static void init() {
+		WispVisits.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			int tick = server.getTickCount();
 			if (tick % 10 == 0) {
@@ -96,14 +100,34 @@ public final class Familiars {
 	/** The body of the player's familiar that's out, if it's in the world. */
 	public static Wisp live(Player player) {
 		Bonds bonds = get(player);
-		Wisp wisp = bonds.out().isEmpty() ? null : LIVE.get(bonds.out());
-		return wisp != null && !wisp.isRemoved() ? wisp : null;
+		Wisp wisp = bonds.out().isEmpty() ? null : LIVE.get(new Key(player.getUUID(),bonds.out()));
+		return wisp != null && wisp.isOwnedBy(player) && !wisp.isRemoved() && !wisp.wild() ? wisp : null;
 	}
 
 	static void forget(Wisp wisp) {
-		if (!wisp.bondId.isEmpty()) {
-			LIVE.remove(wisp.bondId, wisp);
+		if (!wisp.bondId.isEmpty() && wisp.ownerId()!=null) {
+			LIVE.computeIfPresent(new Key(wisp.ownerId(),wisp.bondId),(key,body)->body==wisp?null:body);
 		}
+	}
+
+	static boolean current(@Nullable ServerPlayer player,Wisp wisp) {
+		if (player==null || wisp.ownerPlayer()!=player || wisp.isRemoved() || !wisp.isAlive() || wisp.wild()
+				|| LIVE.get(new Key(player.getUUID(),wisp.bondId))!=wisp) return false;
+		var bonds=get(player);
+		var bond=bonds.get(wisp.bondId);
+		if (bond==null || !bond.element().equals(wisp.element())) return false;
+		return wisp.mode()==Wisp.WAITING ? bond.waiting()
+				: !bond.waiting() && bonds.out().equals(bond.id()) && player.level()==wisp.level();
+	}
+
+	/** A waiting body loaded from an older world can be there before its
+	 * keeper. It may rejoin the lantern only while the bond still agrees. */
+	private static boolean present(ServerPlayer player,Wisp wisp) {
+		if (current(player,wisp)) return true;
+		if (wisp.ownerPlayer()!=player || wisp.isRemoved() || !wisp.isAlive() || wisp.wild() || !stillWanted(wisp)) return false;
+		LIVE.put(new Key(player.getUUID(),wisp.bondId),wisp);
+		WispVisits.arrive(player,wisp);
+		return current(player,wisp);
 	}
 
 	// ------------------------------------------------------------------ taming
@@ -161,7 +185,8 @@ public final class Familiars {
 		wisp.setFamiliarLevel(1);
 		wisp.setPersistenceRequired();
 		wisp.updateName(player.getGameProfile().name(), "");
-		LIVE.put(id, wisp);
+		LIVE.put(new Key(player.getUUID(),id),wisp);
+		WispVisits.bonded(player,wisp);
 
 		ServerLevel level = (ServerLevel) wisp.level();
 		wisp.flare();
@@ -182,22 +207,29 @@ public final class Familiars {
 
 	/** Calls a familiar out next to its owner. */
 	static Wisp summon(ServerPlayer player, Bonds.Bond bond) {
+		var selected=get(player).outBond();
+		if (selected==null || !selected.id().equals(bond.id()) || selected.waiting()) return null;
+		bond=selected;
 		ServerLevel level = player.level();
 		Wisp wisp = FamiliarContent.WISP.create(level, EntitySpawnReason.MOB_SUMMONED);
 		if (wisp == null) {
 			return null;
 		}
 		wisp.setElement(bond.element());
-		Vec3 at = wisp.shoulder(player);
-		wisp.snapTo(at.x, at.y, at.z, player.getYRot(), 0);
 		wisp.bondId = bond.id();
 		wisp.setOwner(player.getUUID());
 		wisp.setMode(Wisp.FOLLOW);
 		wisp.setFamiliarLevel(bond.level());
 		wisp.setPersistenceRequired();
 		wisp.updateName(player.getGameProfile().name(), bond.name());
-		level.addFreshEntity(wisp);
-		LIVE.put(bond.id(), wisp);
+		var past=WispVisits.book(player).find(wisp.individual());
+		if (past!=null) wisp.restore(past.history());
+		Vec3 at = wisp.shoulder(player);
+		wisp.snapTo(at.x, at.y, at.z, player.getYRot(), 0);
+		if (!level.addFreshEntity(wisp)) return null;
+		var prior=LIVE.put(new Key(player.getUUID(),bond.id()),wisp);
+		if (prior!=null && prior!=wisp && !prior.isRemoved()) prior.discard();
+		WispVisits.arrive(player,wisp);
 		wisp.flare();
 		Fx.send(level, Wisp.elementParticle(bond.element()), at.add(0, 0.2, 0), 8, 0.2, 0.02);
 		return wisp;
@@ -212,6 +244,7 @@ public final class Familiars {
 		}
 		Wisp wisp = live(player);
 		if (wisp != null) {
+			WispVisits.leave(player,wisp);
 			if (!quiet) {
 				Fx.sound(player.level(), wisp.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6F, 1.6F);
 			}
@@ -227,6 +260,8 @@ public final class Familiars {
 
 	/** Calls a familiar out by its bond (a waiting one leaves its Wellstone). */
 	static void callOut(ServerPlayer player, Bonds.Bond bond) {
+		bond=get(player).get(bond.id());
+		if (bond==null) return;
 		recall(player, true);
 		Bonds bonds = get(player);
 		if (bond.waiting()) {
@@ -241,6 +276,8 @@ public final class Familiars {
 
 	/** Sneak-use on your own familiar: follow becomes stay (or waiting, near an awake Wellstone), and back. */
 	static void toggleStay(ServerPlayer player, Wisp wisp) {
+		if (!player.isAlive() || player.isSpectator() || player.level()!=wisp.level()
+				|| !present(player,wisp)) return;
 		Bonds bonds = get(player);
 		Bonds.Bond bond = bonds.get(wisp.bondId);
 		if (bond == null) {
@@ -270,7 +307,7 @@ public final class Familiars {
 				}
 				wisp.setMode(Wisp.FOLLOW);
 				set(player, bonds.with(bond.withWaiting(false)).withOut(bond.id()));
-				LIVE.put(bond.id(), wisp);
+				LIVE.put(new Key(player.getUUID(),bond.id()),wisp);
 				player.sendOverlayMessage(Component.translatable("message.wildercord.wisp.follow", displayName(bond)).withColor(color(bond)));
 			}
 			default -> { }
@@ -348,14 +385,8 @@ public final class Familiars {
 			wisp.discard();
 			return;
 		}
-		if (wisp.mode() == Wisp.WAITING) {
-			return;
-		}
 		ServerPlayer owner = wisp.ownerPlayer();
-		if (owner == null || owner.level() != level) {
-			return;
-		}
-		LIVE.putIfAbsent(wisp.bondId, wisp);
+		if (owner==null || !present(owner,wisp) || wisp.mode()==Wisp.WAITING || owner.level()!=level) return;
 		if (owner.isAlive() && !owner.isSpectator() && wisp.distanceTo(owner) <= NEAR) {
 			Bonds.Bond bond = get(owner).get(wisp.bondId);
 			FamiliarMagic.tick(level, wisp, owner, bond == null ? 1 : bond.level());
@@ -377,14 +408,15 @@ public final class Familiars {
 		if (bond == null) {
 			return false;
 		}
-		Wisp other = LIVE.get(bond.id());
+		if (!bond.element().equals(wisp.element())) return false;
+		Wisp other = LIVE.get(new Key(owner.getUUID(),bond.id()));
 		if (other != null && other != wisp && !other.isRemoved()) {
 			return false;
 		}
 		if (wisp.mode() == Wisp.WAITING) {
 			return bond.waiting();
 		}
-		return bonds.out().equals(bond.id()) && owner.level() == wisp.level();
+		return !bond.waiting() && bonds.out().equals(bond.id()) && owner.level() == wisp.level();
 	}
 
 	/** Experience for the familiar that's out, if it's near; a new level is announced. */
@@ -400,6 +432,7 @@ public final class Familiars {
 		set(player, bonds.with(grown));
 		if (grown.level() > before) {
 			wisp.setFamiliarLevel(grown.level());
+			WispVisits.lesson(player,wisp,"lantern_level_"+grown.level(),false);
 			wisp.flare();
 			ServerLevel level = (ServerLevel) wisp.level();
 			Fx.sound(level, wisp.position(), FamiliarContent.WISP_LEVEL, 1.0F, 1.0F);

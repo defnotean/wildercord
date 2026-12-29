@@ -12,11 +12,6 @@ from folk_art import HAND
 
 
 def papyrus(p):
-    from sect_tailor import PHOENIX
-    def cinnabar(x,y):
-        tone=PHOENIX[y][x]
-        return (C,int(tone)) if tone!=' ' else (LINEN,3)
-    p.rig.texture('cinnabar',19,24,cinnabar)
     def corner(x,y):
         if x<2 or y>21:return M,4 if x+y==1 else 2
         if y>18 and x<7:return M,3
@@ -28,35 +23,9 @@ def papyrus(p):
 
 
 def scholar(p):
-    h=p.head
-    a=p.hair
-    for x,y,z,w,length,d,angle in (
-            (1.878,32.313,-2.188,1.257,3.837,2.36,44),(.886,32.071,-2.711,1.129,3.182,1.981,21),
-            (-.995,32.234,-2.72,1.292,3.121,2.061,-21),(-1.874,32.147,-2.284,1.317,3.537,2.118,-47),
-            (2.758,31.121,-3.334,1.122,3.745,1.792,43),(3.169,30.196,-3.174,1.01,3.371,1.49,53),
-            (4.143,29.824,-2.357,.825,2.481,1.173,69),(3.728,30.023,-1.767,1.621,3.434,2.137,63),
-            (4.736,29.4,-.916,.926,2.184,1.254,51),(-3.476,30.539,-2.018,1.261,3.628,1.947,-53),
-            (-4.592,29.741,-1.666,.844,1.946,1.39,-51),(-3.054,29.953,-2.88,1.066,3.027,1.472,-19),
-            (-3.184,28.479,-3.089,.674,2.99,.925,-7),(3.249,28.538,-3.129,.823,2.676,1.092,16),
-            (3.134,26.312,-2.991,.604,3.189,.766,2),(-3.264,26.994,-2.81,.564,2.535,.886,-3)):
-        lock(a,x,y,z,w,length,d,angle)
-    b=h.joint('fall',0,29.494,2.843)
-    bands(b,'locks',R(19.279,2.963,1.556,.421,1.214,4.926),
-          R(24.225,4.526,2.431,.514,1.064,3.527),R(29.992,5.079,3.611,.736,0,2.291))
-    p.motion.append(('fall',(4.66,5.276,4.932),.173))
-    # He never quite puts the official cap on straight. The right
-    # ear of the hat has a tassel and a trailing strip of leather.
-    hinge=(0,35.692,.209)
-    for mat,y,w,t,d in ((DARK,31.636,7.028,.817,6.813),(M,31.947,7.178,.528,6.913),
-                         (SHADE,33.691,7.046,3.481,6.66),(C,35.38,6.951,.583,6.684)):
-        bevel(h,mat,.13,y,.058,w,t,d,corner=.109,rz=-12,pivot=hinge)
-    h.box(C,-.14,33.768,-3.391,4.274,3.203,.482,rz=-12,pivot=hinge,north='bird')
-    h.box(RIM,.16,31.91,-3.408,6.357,.297,.366,rz=-12,pivot=hinge,north='braid')
-    strip(h,SHADE,(3.348,32.549,.05),(6.493,33.427,-.424),.549,1.12)
-    strip(h,C,(3.238,32.685,.02),(6.451,33.548,-.48),.151,1.246)
-    drop(p,h,'drop_1',6.43,33.31,-.479,5.311,C)
-    h.box('leather',7.397,30.762,-.57,.392,1.538,.35,rz=19)
-    h.box(M,7.064,31.61,-.52,.348,.477,.364,rz=21)
+    from sect_court_heirlooms import embroidery, archive_cap
+    embroidery(p,False)
+    archive_cap(p)
 
 
 def scrolls(p):
@@ -134,19 +103,20 @@ def loose_cuff(p,s):
           R(24.497,3.085,3.922,.662,x,.082))
     bevel(a,M,x,22.853,.074,3.892,.427,4.413)
     a.box(C,x,22.669,-2.128,2.607,2.587,.376,north='crest')
-    bare_arm(p,s,.916)
+    # A small fold reaches over the elbow where the loose silk opens.
+    bands(a,C,R(18.193,3.781,4.317,.819,x,.248),
+          R(18.987,4.187,4.593,.941,x,.134),R(20.391,3.932,4.531,.783,x,.177))
     a=p.fore[s]
+    bands(a,'skin',R(PALM-.157,1.544,1.734,.331,x,-.247),
+          R(PALM+.991,1.698,1.883,.374,x,-.137),
+          R(15.72,1.883,1.959,.436,x,-.042))
     cut(a,LINEN,R(15.52,3.377,3.801,.533,x,.028),R(19.093,3.816,4.146,.573,x,.134))
     bevel(a,M,x,15.862,.003,3.479,.376,3.864)
     bevel(a,SHADE,x,15.379,.012,3.574,.646,3.958)
-    fist(p,s,.998)
+    from sect_court_heirlooms import archive_cuff, archive_hand
+    archive_hand(p,s)
     a=p.fore[s].joint('linen_cuff_'+('r' if s>0 else 'l'),x,15.829,.182)
-    for idx,(ink,dy,z,dx) in enumerate(((SHADE,-.92,2.06,2.836),(LINEN,-.45,.92,2.972),
-                                        (C,.278,.121,2.413),(LINEN,1.082,-.88,2.023))):
-        cut(a,ink,R(6.214+dy,4.374,1.51,.297,x+s*dx,z+.412,.357*s),
-            R(16.293,3.157,1.635,.289,x,z,.037*s),north='corner' if ink==LINEN else ink)
-    strip(a,M,(x+s*.161,6.39,-1.181),(x+s*3.957,7.815,-1.272),.267,.33)
-    strip(a,M,(x+s*.066,6.511,-1.143),(x-s*1.416,16.137,-1.712),.246,.318)
+    archive_cuff(p,a,s)
 
 
 def archivist(p):
@@ -162,6 +132,8 @@ def archivist(p):
         strip(p.trim,LINEN,(s*2.446,18.212,-2.117),(s*3.176,24.384,-1.714),1.451,.621)
         strip(p.trim,M,(s*2.958,18.812,-2.416),(s*3.646,24.12,-2.017),.244,.37)
     scholar_cloth(p)
+    from sect_court_heirlooms import archive_back
+    archive_back(p)
     scrolls(p)
 
 

@@ -1,6 +1,11 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.world.dungeons.Stonework;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
@@ -17,8 +22,41 @@ import static net.minecraft.world.level.block.Blocks.*;
  * yard, +z points across the cart track to the horses. The walking
  * surface is shared by both entrances, including the old flower bed.
  * All differences are keyed by side and turn, like Garrison's cache. */
-final class WateringYard {
+public final class WateringYard {
     private WateringYard(){}
+
+    public enum Trade { OATS, SHOE, LINEN, SAIL }
+    public record Sign(int x,int z,Direction face,Trade trade) {}
+    public static final int RING=GateRoad.OUTER-37,HEIGHT=8;
+    public static final List<Sign> SIGNS=signs();
+
+    private static Trade trade(WallCourt q){
+        return switch(q.side()){
+            case SOUTH -> Trade.OATS;
+            case WEST -> Trade.SHOE;
+            case NORTH -> Trade.LINEN;
+            case EAST -> Trade.SAIL;
+        };
+    }
+
+    private static List<Sign> signs(){
+        var signs=new ArrayList<Sign>();
+        for(var q:WallCourt.COURTS)if(q.use()==WallCourt.Use.STABLE){
+            for(int d:new int[]{-1,1}){
+                int v=37-6*d;
+                var face=q.side().face;
+                signs.add(new Sign(q.x(10,v),q.z(10,v),d>0?face:face.getOpposite(),trade(q)));
+            }
+        }
+        return List.copyOf(signs);
+    }
+
+    // All three blocks are in the same column. Older courts have
+    // open sky above the troughs, so they receive no suspended sign.
+    public static boolean intact(Level level,BlockPos p){
+        return level.hasChunkAt(p) && level.getBlockState(p).is(PEARL)
+            && level.getBlockState(p.above(2)).is(GOLD) && level.getBlockState(p.below(2)).is(LIT);
+    }
 
     static void draw(Stonework a,WallCourt q){
         Block cloth=Garrison.color(q.turn());
@@ -31,11 +69,11 @@ final class WateringYard {
         paving(a,metal);
         troughs(a,metal,cloth,q.turn());
         frame(a,metal,cloth);
-        switch(q.side()){
-            case SOUTH -> grain(a,cloth);
-            case WEST -> farrier(a,cloth);
-            case NORTH -> linen(a,cloth);
-            case EAST -> ropes(a,cloth);
+        switch(trade(q)){
+            case OATS -> grain(a,cloth);
+            case SHOE -> farrier(a,cloth);
+            case LINEN -> linen(a,cloth);
+            case SAIL -> ropes(a,cloth);
         }
         crest(a,metal);
     }

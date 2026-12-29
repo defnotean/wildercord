@@ -9,7 +9,7 @@ from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
 # Trouser hem, shaft of boot, ankle width, toe depth and trouser cloth.
 BOOT=(
     (4.31,4.77,2.81,4.579,'deep'),(4.8,5.527,3.616,5.94,'deep'),
-    (5.141,5.736,3.633,5.553,'gear'),(4.1,4.533,2.689,4.383,'gear'),
+    (5.141,5.736,3.919,5.753,'gear'),(4.1,4.533,2.689,4.383,'gear'),
     (4.214,4.733,3.151,4.663,'saddle'),(3.279,3.416,2.224,4.197,'seam'),
     (6.03,5.908,3.721,5.993,'gear'),(3.818,4.323,2.547,4.261,'seam'),
     (4.251,4.532,2.796,4.487,'gear'),(7.257,4.347,2.734,4.541,'cream'),
@@ -87,7 +87,7 @@ def boot(p,f,s,side):
           (x+.444*toe,1.088,-tip*.468-.727),.267,.207)
     cut(lower,leather,r(1.373,width*.913),r(shaft,width*1.039))
     bevel(lower,'gear' if j==WATCH else D,x,shaft-.121,-.042,width*1.163,.714,width*1.297,.203,rz=-s*6)
-    if j in (NOBLE,TAILOR,BANKER,HERALD) or j==SAILOR and f.v==2:
+    if j in (NOBLE,TAILOR,BANKER,HERALD,SWEEP) or j==SAILOR and f.v==2:
         bevel(lower,G,x,2.617,-width*.571,1.428,1.209,.567,.104,rx=-9)
         lower.box(D,x,2.628,-width*.58-.288,.873,.679,.198,rx=-9)
     if j==WATCH:
@@ -115,6 +115,12 @@ def sleeve(p,f,s,side):
         a.boxes.clear()
         if j==WATCH and s==1:
             a=p.grip[1].joint('gauntlet_hold',x,PALM,-1.36)
+            for n in range(4):
+                y=PALM+(n-1.5)*f.palm*.483
+                strip(a,glove,(x+.914,y,-.792),(x+1.121,y,-2.011),.779,.642)
+                strip(a,glove,(x+1.121,y,-2.011),(x-.693,y+.076,-2.174),
+                      .563,.814,end=(.488,.637))
+                bevel(a,'lock',x+.511,y+.133,-2.441,.963,.176,.237,.181,rz=-3)
         palm=f.palm
         bevel(wrist,glove,x,PALM,-.158,2.144*palm,2.129*palm,2.193*palm,.248)
         for n in range(4):
@@ -156,6 +162,13 @@ def sleeve(p,f,s,side):
     low=14.69 if j!=SWEEP else 16.141
     cuff=q*(1.284 if j in (SCHOLAR,NOBLE) else .881 if j==MASTER else 1.036)
     if j==MASTER:low=15.687
+    if j==TAILOR:low,cuff=15.327,q*.952
+    if j==SCHOLAR:low,cuff=15.862,q*.914
+    if j==BANKER:
+        low,cuff=15.816,q*.771
+        for n in range(6):
+            bevel(wrist,U,x+(n-2.5)*.429,15.316,-.899,.664,1.218,1.066,
+                  .197,rz=s*(n-2.5)*8)
     bands(wrist,hue,r(low,cuff),r(low+.819,cuff*.994),r(18.861,q*.834))
     trim=U if j in (BANKER,HERALD,SWEEP) else G
     bevel(wrist,trim,x,low+.19,-.083,cuff+.191,.682,cuff*1.067+.226,.207,rz=-s*8)

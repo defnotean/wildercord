@@ -20,7 +20,7 @@ final class GuildTools {
     private static int dye(BenchWork f){
         return BINDING[(f.craft().ordinal()+f.trim()*3)%8];
     }
-    private static double tick(BenchWork f,double time){
+    static double tick(BenchWork f,double time){
         return time*(.169+.023*(f.rhythm()%7))+f.id()*1.25;
     }
     private static double swing(double a){

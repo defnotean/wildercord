@@ -1,22 +1,27 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.BreathingMethods;
+import dev.wildercord.monster.MageHunter;
 import dev.wildercord.monster.MonsterContent;
 import dev.wildercord.world.dungeons.BuildingGallery;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import org.joml.Matrix4f;
 
 /** Screen test of all travelling coats followed by live AI-driven attacks.
  * The first two targets are golems. The last duel uses the local player. */
@@ -31,6 +36,8 @@ public final class RoadFighterTest extends BuildingGallery {
     private boolean touched;
     private float hp;
     private int seen;
+    private int mark;
+    private boolean freed;
 
     private ServerPlayer player(){return level.getServer().getPlayerList().getPlayers().getFirst();}
 
@@ -70,7 +77,7 @@ public final class RoadFighterTest extends BuildingGallery {
         }
     }
 
-    private void enemy(boolean hook){
+    private void arm(boolean hook){
         if(hook){
             var hunter=MonsterContent.MAGE_HUNTER.create(level,EntitySpawnReason.EVENT);
             hunter.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_AXE));
@@ -85,9 +92,37 @@ public final class RoadFighterTest extends BuildingGallery {
             road=knight.crossing();
         }
         put(fighter,-1.39,-1.92,-90);
+    }
+
+    private void enemy(boolean hook){
+        arm(hook);
         dummy=EntityTypes.IRON_GOLEM.create(level,EntitySpawnReason.EVENT);
         put(dummy,1.24,-1.92,90);
         hp=dummy.getHealth();
+    }
+
+    private void arrest(String name,int tick,LivingEntity target){
+        var hit=WeaponPath.contact(fighter,target);
+        check(hit!=null && mark==0,"no first contact "+name);
+        mark=road.reaction();
+        var motion=road.recovery();
+        check(mark!=0 && motion!=null,"no recovery "+name);
+        double at=tick-1+hit.t();
+        check(motion.time()<=at && at-motion.time()<1./128,"wrong clock "+at+" "+motion.time());
+        if(target instanceof IronGolem)
+            check(RoadRecovery.kind(mark)==RoadRecovery.Stop.PLATE,"iron should resist the edge");
+        System.out.println("ROAD ARREST "+name+" "+motion.time()+" "+RoadRecovery.kind(mark)+" at "+hit.point());
+    }
+
+    private void pulledClear(String name,int t){
+        if(mark==0 || freed || t<road.recovery().time()+4)return;
+        var who=road.current().actor;
+        var weapon=road.recovery().frame(t).weapon();
+        var matrix=new Matrix4f().rotationY((180-road.yaw())*FighterRig.RAD).scale(who.scale()/16).mul(weapon);
+        if(!new BladeSweep(who.weapon(),List.of(matrix),who.scale()).hits(fighter.position(),dummy.getBoundingBox())){
+            System.out.println("ROAD CLEAR "+name+" "+t);
+            freed=true;
+        }
     }
 
     private void recordEnemy(String name,boolean hook,boolean dodge){
@@ -102,8 +137,8 @@ public final class RoadFighterTest extends BuildingGallery {
                 if(!hook)((FallenKnight)fighter).nextSlashAt=Long.MAX_VALUE;
             });
             boolean started=false;
-            seen=0;
-            touched=false;
+            seen=mark=0;
+            touched=freed=false;
             for(int i=0;i<130;i++){
                 long tick=next();
                 int t=world.getServer().computeOnServer(s->road.busy()?(int)(tick-road.start()):-1);
@@ -122,15 +157,20 @@ public final class RoadFighterTest extends BuildingGallery {
                     }
                     if(dummy.getHealth()<hp){
                         check(!dodge && !touched && form.dangerous(t) && road.struck(),"invalid hit "+name+" "+t);
+                        arrest(name,t,dummy);
                         System.out.println("ROAD HIT "+name+" "+t+" "+(hp-dummy.getHealth()));
                         touched=true;
                         hp=dummy.getHealth();
                     }
+                    check(road.reaction()==mark,"premature or repeated stop "+name);
+                    check(road.effect(dummy)==null && road.effect(player())==null,"stale impact point "+name);
+                    if(!dodge)pulledClear(name,t);
                     if(t==form.length && dodge)check(!road.struck(),"dodge reached by steel");
                 });
                 if(!dodge)photo(name,tick,t);
                 if(world.getServer().computeOnServer(s->t==road.current().length))break;
             }
+            check(dodge?mark==0:freed,"wrong withdrawal "+name);
             check(started && seen>15 && touched!=dodge,"no actual exchange "+name+" frames "+seen+" struck "+touched);
             System.out.println("ROAD DONE "+name+" "+seen+" "+touched);
             server(()->{
@@ -139,6 +179,121 @@ public final class RoadFighterTest extends BuildingGallery {
             });
         }finally{freeze(false);}
         client.waitTicks(4);
+    }
+
+    private enum Defence { LATE, TIMED, BEHIND, SHIELD, BACK_OF_SHIELD }
+    private PathfinderMob defender;
+    private boolean ready;
+    private long receive;
+    private int receiver;
+
+    private void faceGuard(Defence test){
+        boolean item=test==Defence.SHIELD || test==Defence.BACK_OF_SHIELD;
+        boolean rear=test==Defence.BEHIND || test==Defence.BACK_OF_SHIELD;
+        server(()->{
+            arm(item);
+            if(item){
+                defender=EntityTypes.HUSK.create(level,EntitySpawnReason.EVENT);
+                defender.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
+            }else{
+                var knight=AuraWorld.FALLEN_KNIGHT.create(level,EntitySpawnReason.EVENT);
+                knight.setRank(1);
+                knight.setMethod(BreathingMethods.EMBER);
+                knight.holdPose(AuraFighter.DRAWN);
+                knight.nextSlashAt=Long.MAX_VALUE;
+                defender=knight;
+            }
+            put(defender,1.24,-1.92,rear?-90:90);
+            receiver=defender.getId();
+            hp=defender.getHealth();
+        });
+        view("guard_"+test.name().toLowerCase(Locale.ROOT),-1.19,1.92,4.55,0,1.67,-1.93);
+        freeze(true);
+        try{
+            server(()->{
+                fighter.setNoAi(false);
+                fighter.setTarget(defender);
+                if(fighter instanceof FallenKnight f)f.nextSlashAt=Long.MAX_VALUE;
+                if(item)defender.startUsingItem(InteractionHand.OFF_HAND);
+                else if(test==Defence.LATE)check(((FallenKnight)defender).raiseGuard(),"late guard");
+                check(road.open(defender),"could not open "+test);
+                mark=0;
+                ready=false;
+                receive=0;
+            });
+            for(int i=0;i<36 && mark==0;i++){
+                long tick=next();
+                server(()->{
+                    int age=(int)(tick-road.start());
+                    check(road.busy(),"guard encounter stopped "+test);
+                    if(age==road.current().launch && !item && test!=Defence.LATE)
+                        check(((FallenKnight)defender).raiseGuard(),"timed guard");
+                    mark=road.reaction();
+                    if(mark==0){
+                        ready=item?defender.isBlocking():((FallenKnight)defender).guarding();
+                        return;
+                    }
+                    var contact=WeaponPath.contact(fighter,defender);
+                    check(ready && contact!=null && road.struck(),"no physical guard encounter "+test);
+                    var stop=RoadRecovery.kind(mark);
+                    check((stop==RoadRecovery.Stop.BLOCK)==!rear,"incorrect admission "+test+" "+stop);
+                    check((road.recoil()==tick)==!rear,"false defence cue "+test);
+                    check((defender.getHealth()<hp)==(rear || test==Defence.LATE),"wrong damage "+test);
+                    if(!item){
+                        var guard=((FallenKnight)defender).crossing();
+                        receive=guard.guardContact();
+                        check((receive<0)==!rear,"defender reacted through their back "+test);
+                        if(!rear){
+                            check(RoadGuard.parry(receive)==(test==Defence.TIMED),"parry timing");
+                            check(Math.abs(RoadRecovery.time(mark)-(age-RoadGuard.advance(receive)))<.016,
+                                "different guard clocks");
+                        }
+                    }
+                    System.out.println("ROAD GUARD "+test+" age "+age+" at "+contact.point()+
+                        " verdict "+stop+" loss "+(hp-defender.getHealth()));
+                });
+                if(mark!=0){
+                    if(receive<0)client.waitFor(mc->mc.level.getEntity(receiver) instanceof FallenKnight f
+                        && f.crossing().guardContact()==receive,16);
+                    photo("contact_"+test.name().toLowerCase(Locale.ROOT),tick,i+1);
+                }
+            }
+            check(mark!=0,"blade missed "+test);
+            if(test==Defence.TIMED)riposte();
+        }finally{
+            server(()->{fighter.discard();defender.discard();});
+            freeze(false);
+        }
+    }
+
+    private void riposte(){
+        // Let the actual guard expire and the AI take the earned reply.
+        // Keep the first actor in place as an available opponent.
+        server(()->{
+            fighter.setTarget(null);
+            fighter.setNoAi(true);
+            road.cancel();
+            defender.setNoAi(false);
+            defender.setTarget(fighter);
+        });
+        for(int i=0;i<48;i++){
+            long tick=next();
+            boolean attacking=world.getServer().computeOnServer(s->{
+                var counter=((FallenKnight)defender).crossing();
+                if(!counter.busy())return false;
+                check(counter.current().cut==RoadForm.Cut.RIPOSTE,"lost counter window");
+                return tick-counter.start()>=counter.current().launch;
+            });
+            if(attacking){
+                server(()->player().connection.send(new ClientboundSetTimePacket(tick,java.util.Map.of())));
+                client.waitFor(mc->mc.level.getGameTime()==tick && mc.level.getEntity(receiver) instanceof FallenKnight f
+                    && f.crossing().busy() && f.crossing().current().cut==RoadForm.Cut.RIPOSTE,20);
+                client.takeScreenshot(TestScreenshotOptions.of("road_earned_reply").disableCounterPrefix());
+                System.out.println("ROAD RETURN tick "+i);
+                return;
+            }
+        }
+        throw new AssertionError("No return after timed parry");
     }
 
     private void live(){
@@ -161,7 +316,7 @@ public final class RoadFighterTest extends BuildingGallery {
         freeze(true);
         try{
             touched=false;
-            seen=0;
+            seen=mark=0;
             for(int i=0;i<164;i++){
                 long tick=next();
                 int t=world.getServer().computeOnServer(s->road.busy()?(int)(tick-road.start()):-1);
@@ -171,10 +326,13 @@ public final class RoadFighterTest extends BuildingGallery {
                     check(DuelistDuels.fighting((Duelist)fighter),"uninvited attack");
                     if(player().getHealth()<hp){
                         check(!touched && road.struck() && road.current().dangerous(t),"early or repeated damage");
+                        arrest("player",t,player());
                         System.out.println("ROAD PLAYER "+road.current().cut+" "+t+" "+(hp-player().getHealth()));
                         hp=player().getHealth();
                         touched=true;
                     }
+                    check(road.reaction()==mark,"lost duel contact");
+                    check(road.effect(player())==null,"stale player impact");
                 });
                 photo("player",tick,t);
                 if(world.getServer().computeOnServer(s->t==road.current().length))break;
@@ -204,7 +362,17 @@ public final class RoadFighterTest extends BuildingGallery {
 
     private void photo(String name,long tick,int t){
         server(()->player().connection.send(new ClientboundSetTimePacket(tick,java.util.Map.of())));
-        client.waitFor(mc->mc.level.getGameTime()==tick,15);
+        int signal=mark;
+        int id=fighter.getId();
+        client.waitFor(mc->{
+            if(mc.level.getGameTime()!=tick)return false;
+            if(signal==0)return true;
+            var actor=mc.level.getEntity(id);
+            var observed=actor instanceof AuraFighter f?f.crossing():
+                actor instanceof MageHunter h?h.crossing():null;
+            return observed!=null && observed.reaction()==signal && observed.recovery()!=null
+                && observed.recovery().time()==RoadRecovery.time(signal);
+        },15);
         client.takeScreenshot(TestScreenshotOptions.of("road_"+name+"_"+String.format(Locale.ROOT,"%03d",t)).disableCounterPrefix());
     }
 
@@ -230,6 +398,7 @@ public final class RoadFighterTest extends BuildingGallery {
         recordEnemy("sidestep",false,true);
         recordEnemy("hook",true,false);
         recordEnemy("escape",true,true);
+        for(var test:Defence.values())faceGuard(test);
         live();
     }
 }

@@ -64,6 +64,7 @@ import dev.wildercord.world.sites.oathhold.BenchWork;
 import dev.wildercord.world.sites.oathhold.WashDay;
 import dev.wildercord.world.sites.oathhold.BellCrew;
 import dev.wildercord.world.sites.oathhold.DockHand;
+import dev.wildercord.world.sites.oathhold.SecondWick;
 import dev.wildercord.world.sites.oathhold.GardenStreet;
 import static dev.wildercord.world.sites.oathhold.LoftFolk.Trade.*;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -134,10 +135,15 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 t=RoadSalute.pose(g,age,verdict==2);
             }
         }
+        if(f instanceof DockHand dock && SecondWick.actor(dock) && v.distanceToCameraSq<35*35)
+            verdict=WickHands.frame(SecondWick.grip(actor),t);
         var view=at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty(),verdict);
         if(f instanceof SillFolk maker && v.distanceToCameraSq<24*24){
             var role=StreetVoices.pose(actor,turn);
             if(role!=null)view=view.perform(role,maker.palette(actor.skinTone(),actor.style()));
+        }else if(f instanceof DockHand dock && SecondWick.actor(dock) && v.distanceToCameraSq<24*24){
+            var role=StreetVoices.pose(actor,turn,dock.id());
+            if(role!=null)view=view.perform(role,CityDress.palette(actor.skinTone(),actor.style()));
         }
         v.setData(KEY,view);
     }
@@ -467,6 +473,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 z=lead?-6.141-.376*v:-7.19;
             }
         }
+        if(f instanceof DockHand a && WickHands.active(this))return WickHands.hand(this,a,s);
         if(f instanceof DockHand a)switch(a.job()){
             case HAUL->{x=5.098;y=14.49+lift+2.313*work+.32*breath;z=-7.923;}
             case WINCH->{x=4.316;y+=lead?2.314*work+4.273*v:-1.107;z-=lead?1.19*work:0;}
@@ -522,6 +529,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var axis=AtTheWindow.spine(this,g);
             return acting==null?axis:acting.spine(axis);
         }
+        if(f instanceof DockHand a && WickHands.active(this))return WickHands.spine(this,a);
         if(f instanceof BenchHand g && !portrait())return BenchHands.spine(this,g);
         if(f instanceof Teahouse g && !portrait())return KitchenHands.spine(this,g);
         if(f instanceof FeatherFolk g && !portrait())return PaperHands.spine(this,g);
@@ -542,6 +550,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             (float)(-.065-.327*bow+(player?.049:f.gesture()==CHOIR?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
     }
     Quaternionf gaze(){
+        if(f instanceof DockHand a && WickHands.active(this))return WickHands.gaze(this,a);
         if(acting!=null)return acting.head(new Quaternionf().rotationYXZ(
             (float)(.197*sin(.062*t+f.id())*(1-work)),(float)(-.043-.43*bow+.052*breath),
             (float)(.09*cos(t*.083+f.id()))));
@@ -668,7 +677,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         boolean close=f instanceof SillFolk && distance<35*35;
         var body=close && expression==null?wearing(StreetFace.working((SillFolk)f,palette,t)):this;
         boolean fingers=close && !portrait && work>0 && !SilkLine.busy(this);
-        String kit=close?(fingers?"expression_hands":"expression"):
+        boolean quay=f instanceof DockHand && WickHands.active(this) && distance<35*35;
+        if(quay && expression==null)body=wearing(StreetFace.quay((DockHand)f,palette,t));
+        var dressed=body;
+        String kit=quay?"talking_worker":close?(fingers?"expression_hands":"expression"):
             f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
         stack.pushPose();
         if(f instanceof Teahouse g && g.seated() && work>0 && !portrait())stack.translate(0,0,.693);
@@ -684,7 +696,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
-            body.draw(d,distance<21*21?2:distance<43*43?1:0,light);
+            dressed.draw(d,distance<21*21?2:distance<43*43?1:0,light);
         });
         stack.popPose();
     }
@@ -901,7 +913,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof BellCrew keeper)
             wearing=BellTools.wear(d,keeper,hi,lo,middle,t,s,detail,work,lift);
         if(f instanceof DockHand hand)
-            wearing=PierWork.show(d,hand,hi,lo,middle,t,s,detail,work,lift);
+            wearing=PierWork.show(d,hand,hi,lo,middle,t,s,detail,work,lift,this);
         if(f instanceof WashDay dyer)
             wearing=WorkSmocks.show(d,dyer,hi,lo,middle,t,s,detail,work,breath,lift);
         if(f instanceof WingMaker maker)

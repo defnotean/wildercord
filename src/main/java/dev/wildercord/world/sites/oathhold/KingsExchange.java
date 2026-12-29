@@ -52,10 +52,11 @@ final class KingsExchange {
             if(u==5 || u==67 || z==667)b=z%8==4 && u!=67?LIT:BOND;
             p.put(x,0,z,b);
         }
-        var t=p.facade(0,0,563,SOUTH);
+        var t=p.facade(0,0,ExchangeRooms.CROSSING,SOUTH);
         ExchangeGallery.hall(t);
         ExchangeSteeple.build(t);
         ExchangeGallery.stairs(t);
+        ExchangeRooms.fit(t);
         FountainMarket.place(p);
     }
 }

@@ -1,0 +1,209 @@
+"""Check the personal reward registry against the source and optionally print a review sheet."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+DEFAULT = Path(__file__).resolve().parents[1]
+BASE = Path("src/main/java/dev/wildercord")
+CITY = "world/sites/oathhold/"
+EVENTS = {"RiftSiege", "Tribulation", "InnRaid"}
+HELPERS = {"Guardians", "BedrockPacketTranslatorMixin", "DungeonBoss", "EliteMonster"}
+GROUPS = {"giant": "Giants", "thalassor": "ThalassorBoss", "nyxara": "NyxaraBoss",
+          "kharvok": "KharvokBoss", "vaelkhor": "VaelkhorBoss",
+          **{cat: "ShrineCat" for cat in ("odie", "yuki", "freya", "kuro")}}
+REGIONAL = {
+    "SKIFF": ("ferryman", "last_crossing", "wildbloom petals"),
+    "DIVIDER": ("cartographer", "glass_cartographer", "bottled gales"),
+    "FORKS": ("hollowbell", "hollow_bell", "geode grit"),
+    "BELLOWS": ("kilnwidow", "kiln_widow", "cinder ash"),
+}
+TRIAL = {
+    "GAUNTLET": ("crucible", "Crucible Maul or Forgeheart Censer"),
+    "MASK": ("eclipse", "Eclipse Twinblade or Astrolabe Dial"),
+    "SHIELD": ("leyline", "Sovereign Halberd or Leyline Bell Charm"),
+}
+CATS = {"PORCELAIN": "Resistance", "MITT": "Regeneration and fire resistance",
+        "FAN": "Absorption and haste", "CRESCENT": "Speed, strength, night vision and sanctuary taming"}
+SIDE = {"FIREFLIES": "Help three people", "MILEPOST": "Return all eight letters"}
+EXTRA = {"DIVIDER": "First Rain", "QUILL": "First Rain", "RODS": "Pocket Monsoon", "CANTEEN": "Pocket Monsoon"}
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def actor(source):
+    if source.startswith("master_"):
+        return "SwordMaster"
+    return GROUPS.get(source, "".join(p.capitalize() for p in source.split("_")))
+
+
+def links(text):
+    result = {}
+    for line in text.splitlines():
+        match = re.match(r' +([A-Z]+)\((.*),([A-Z]+),$', line)
+        if match:
+            result[match[3]] = (match[1], re.findall(r'"([^"]+)"', match[2]))
+    return result
+
+
+def drops(root, source):
+    src = root / "src/main/resources/data/wildercord/loot_table/entities" / f"{source}.json"
+    names = []
+    for pool in json.loads(src.read_text(encoding="utf-8"))["pools"]:
+        for entry in pool["entries"]:
+            name = entry.get("name", "").split(":")[-1].replace("_", " ")
+            if name and name not in names:
+                names.append(name)
+    check(names, f"No entity table entries for {source}")
+    return ", ".join(names)
+
+
+def build(root):
+    def read(path):
+        return (root / BASE / (path + ".java")).read_text(encoding="utf-8")
+
+    lang = json.loads((root / "src/main/resources/assets/wildercord/lang/en_us.json").read_text(encoding="utf-8"))
+    row = re.compile(r'^\s*([A-Z]+)\((\d+),\s*"([a-z_]+)",\s*(-?\d+),\s*(\d+),', re.M)
+    slots = {int(i): (key, source, int(letter), int(cd))
+             for key, i, source, letter, cd in row.findall(read("lore/Keepsake"))}
+    check(sorted(slots) == list(range(48)) and slots[29][0] == "SATCHEL", "Review satchel layout")
+    powers = set(re.findall(r"case ([A-Z]+) ->", read("lore/KeepsakePowers")))
+    quilts = {}
+    for key, strings in re.findall(r'new FourPillows\(Keepsake\.([A-Z]+),(.*?)\)(?:,|\s*\n)',
+                                   read(CITY + "FourPillows"), re.S):
+        parts = re.findall(r'"([^"]*)"', strings)
+        check(len(parts) == 7 and all(parts), f"Missing quilt writing for {key}")
+        quilts[key] = parts[0], parts[3], parts[4]
+    rooms = re.findall(r'^\s*[A-Z]+\("([^"]+)",[A-Z]+,-?\d+,\d+\)', read(CITY + "Ward"), re.M)
+    check(len(rooms) == 11, "Review room indexing")
+    lamps = {}
+    for title, members in re.findall(r'^\s*[A-Z]+\(\d+,"([^"]+)".*?\n *([A-Z,]+)\)', read(CITY + "GlassRoad"), re.M | re.S):
+        for member in members.split(","):
+            check(member not in lamps, f"Repeated lamp {member}")
+            lamps[member] = title
+    check(len(quilts) == 45 and len(lamps) == 47, f"Quilts {len(quilts)}, lamps {len(lamps)}")
+    voyages, bells = links(read(CITY+"Manifest")), links(read(CITY+"BellMould"))
+    check(len(voyages) == 7 and len(bells) == 4, "Review harbour links")
+    techniques = {}
+    for typ in ("MasterVictoryRules", "ElementalMasters", "MethodsAMasters", "MethodsBMasters"):
+        pairs = re.findall(r'case (?:\w+\.)?([A-Z]+) -> (?:dev\.wildercord\.aura\.)?TechniqueRules\.([A-Z]+);',
+                           read("aura/world/" + typ))
+        techniques.update(pairs)
+    # Some bars are for waves. Keep those owners in the review queue too.
+    present = {p.stem for p in (root / BASE).rglob("*.java")
+               if re.search(r"ServerBossEvent|BossEvent\.BossBarColor|extends (?:DungeonBoss|EliteMonster|TrialBoss)\b",
+                            p.read_text(encoding="utf-8"))}
+    known = {actor(s) for k, s, _, _ in slots.values() if k not in SIDE and k != "SATCHEL"}
+    observed = present - EVENTS - HELPERS
+    check(observed == known, f"Review boss paths. New {sorted(observed-known)}, missing {sorted(known-observed)}")
+    title = [OVERVIEW, "## Encounters and service rewards\n",
+             "| Slot | Receipt source | Gift and recovery | Direct result or loot pool | School reader | Lamp | Other links |",
+             "|---:|---|---|---|---|---|---|"]
+    stories = ["\n## Individual hooks\n", "| Gift | Satchel memory | Ward and resident | Warmth or Wind | Active power |",
+               "|---|---|---|---|---|"]
+    for number in sorted(slots):
+        key, source, letter, seconds = slots[number]
+        if key == "SATCHEL":
+            continue
+        check(key in powers and key in lamps, f"Missing power or lamp {key}")
+
+        def line(part):
+            value = lang[f"post.wildercord.{key.lower()}.{part}"]
+            check(value.strip(), f"Missing {key}.{part}")
+            return value.replace("|", " / ")
+
+        home = patches = reader = "—"
+        if key not in SIDE:
+            friend, a, b = quilts[key]
+            seat = number - (0 if number < 5 else 1 if number < 29 else 4)
+            room = "Great Still" if key == "COLLAR" else rooms[seat // 4]
+            home, patches = f"{friend} at {room}", f"{a} / {b}"
+            reader = lang[f"post.wildercord.letter.{letter}.role"].capitalize()
+        extra = []
+        if key in voyages:
+            extra.append(voyages[key][1][0])
+        if key in bells:
+            extra.append(bells[key][0].capitalize()+" bell")
+        if key in EXTRA:
+            extra.append(EXTRA[key])
+        if key == "WHORL" and (root / BASE / "folk/NumberNine.java").is_file():
+            extra.append("Number Nine")
+        if number < 8:
+            result = "Guardian, " + drops(root, source)
+        elif key in REGIONAL:
+            folder, learned, ingredient = REGIONAL[key]
+            check("learned:"+learned in read("world/"+folder+"/"+actor(source)), f"Missing regional receipt {source}")
+            result = "Region, " + ingredient
+        elif number == 12:
+            result = "Tier IV rune, 2 pages, 3 crystals, 2 shards, manual, 50% staff, 250 XP"
+        elif number < 18:
+            result = "Dungeon, " + drops(root, source)
+        elif key in TRIAL:
+            trial, result = TRIAL[key]
+            check(f'case "{trial}" -> dev.wildercord.lore.Keepsake.{key}' in read("trials/TrialTreasuryBlockEntity"), key)
+        elif number < 24:
+            result = drops(root, source)
+        elif key in CATS:
+            result = CATS[key]
+        elif key == "BOOT":
+            result = "1 or 2 giant hearts, 2 shards, crystal, 150 XP"
+        elif key in SIDE:
+            result = SIDE[key]
+        else:
+            result = f"Master, {techniques[key].title()}"
+        title.append(f"| {number} | {source.replace('_',' ').title()} | {line('name')} · {seconds}s | "
+                     f"{result} | {reader} | {lamps[key]} | {', '.join(extra) or '—'} |")
+        stories.append(f"| {line('name')} | {line('memory')} | {home} | {patches} | {line('power')} |")
+        line("source")
+    return "\n".join(title + stories + [SCOPE])
+
+
+OVERVIEW = """# Personal boss rewards and return visits
+
+This is a source audit of the satchel registry, shipped English, Java payout hooks and loot tables. Use the native test receipts to confirm play.
+
+## Shared rewards
+
+- The 47 personal gifts include 45 encounter slots and two service rewards. Slot 29 is the satchel itself. Frost Gloomstalker Matriarch, Ash Bramblewalker Colossus and Elder Bramblewalker all count toward one giant slot.
+- A receipt is private. Carrying someone else’s satchel never supplies their proof. Field credit in Returns requires a living, non-creative, non-spectator participant within 96 blocks. A qualifying final hit or recorded damage within 2,400 ticks counts. Disabled AI and invulnerability-bypassing damage are excluded. Other drops use separate admission rules.
+- A school reader pays 60 XP and one of two supplies once for that letter. A reply cuts recovery by 20% for its entire group. The two service gifts have no school reader.
+- Every encounter can be retold to a specific resident. Their first square pays 46 XP, or 160 when it completes a room. The first picture gives Warmth, the second Wind. The lead patch sets the camp effect. Each square adds two seconds and each complete room six. The current patch can be changed later.
+- A lamp records evidence for a shared glass route. Other links include direct checks in Manifest, BellMould, FirstRain and PocketMonsoon. A shared lamp does not imply an individual quest for each gift.
+
+## Direct rewards
+
+- An entity table names possible results. Bonus rolls, conditions and quantities still apply. Other players can collect loose drops. The satchel is independent of loot-table luck.
+- Guardians pay shards and crystals by tier, one torn page and one manual page, doubled for Heroic and Dread, plus a rune with a Tier III or Tier IV threshold. Gravekeeper uses Apprentice supplies and its own 100 XP value. Nearby bystanders can qualify for guardian materials without a satchel receipt.
+- The four regional encounters award contributors a compass, 180 XP, two shards, two crystals, a torn page, three regional reagents and a manual page when available. Ferryman can add a shared-victory shard. Their journal entries feed Postbag.restore during the regular poll.
+- The five dungeon bosses pay eligible fighters a Tier IV rune, two shards and a manual page when available. Table loot goes to the killer or altar. Additional rolls include a 45% staff chance and a 25% chance of a Sacred Pig Map. The 250 XP is dropped at the altar. Archivist uses separate shared drops.
+- A trial treasury pays one claim per eligible contributor per clear. A relic roll accompanies the trial seal, two crystals, four blanks, two shards, two diamonds and a rune when available. Apex awards four crystals, four shards, four diamonds, six blanks and a Sovereign Crown. The keepsake arrives at the claim.
+- The four cats yield without dying. Their local perks and the radius for personal credit differ. Kuro’s yield lets a visitor tame the sanctuary cats.
+- A credited first school win teaches a technique part, records the master’s parting line and gives two shards, a crystal, two master steel and a personal keepsake. A credited repeat gives one steel. Technique parts repeat across schools. The sixteen keepsake powers are separate.
+"""
+
+SCOPE = """
+## Scope and maintenance
+
+The Java bar and superclass check also finds event encounters in RiftSiege, Tribulation and InnRaid. These have separate event payouts. Oathbound elites, local knight ranks, unbarred hostiles, vanilla mobs and third-party entities are outside this receipt registry. The scan cannot establish that every new mob has a boss bar.
+
+Run `python tools/audit_boss_returns.py` to check the source paths. Use `--report docs/audit/boss-returns.md` to regenerate these tables. Review numeric notes against Guardians, MasterVictories, BladeSmithingRules, DungeonBoss, Archivist, TrialTreasuryBlockEntity, ShrineCat, Giants and the regional handlers after balance changes.
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DEFAULT)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+    report = build(args.root)
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(report, encoding="utf-8", newline="\n")
+    print("47 gifts, 45 encounter slots, 45 named quilt stories, 8 school readers and 8 lamps")
+
+
+if __name__ == "__main__":
+    main()

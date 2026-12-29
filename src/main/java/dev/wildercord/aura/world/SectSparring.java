@@ -19,6 +19,7 @@ public final class SectSparring {
     private static final int FIRST=12,LAST=15;
     private SectMember peer;
     private FencingPass pass;
+    private LiftBind bind;
     private long stepped=Long.MIN_VALUE,agreement=Long.MIN_VALUE,restUntil;
     private PracticeTalk talk;
     private int said=-1,leadNext=-1;
@@ -222,7 +223,8 @@ public final class SectSparring {
             return true;
         }
         if(age>pass.duration()){
-            if(!pass.answered() || stepped!=now-1 || peer.sparring().stepped!=now-1){
+            if(!pass.answered() || stepped!=now-1 || peer.sparring().stepped!=now-1
+                    || pass.catchAt()>=0 && (bind==null || !bind.complete(pass))){
                 halt(m,now,"missed answer or step",peer.position());
                 return true;
             }
@@ -282,21 +284,46 @@ public final class SectSparring {
         return true;
     }
 
+    private void continueWith(SectMember m,ExchangeRead.Decision decision){
+        int code=decision.apply(m.matchCode());
+        if(m.matchCode()==code)return;
+        pass=new FencingPass(m.school(),m.seat()&~1,code);
+        peer.sparring().pass=pass;
+        m.match(code,m.matchStart(),m.matchMark());
+        peer.match(decision.apply(peer.matchCode()),peer.matchStart(),peer.matchMark());
+    }
+
+    private boolean holdLine(SectMember m,int age){
+        if(pass.catchAt()<0 || age<pass.catchAt())return true;
+        if(age==pass.catchAt())bind=peer.sparring().bind=new LiftBind();
+        if(bind==null)return false;
+        if(age>pass.freeAt())return bind.complete(pass);
+        if(!bind.follow(pass,age,m,peer))return false;
+        if(age==pass.loadAt()){
+            var a=ExchangeRead.profile(m,peer);
+            var b=ExchangeRead.profile(peer,m);
+            if(!ExchangeRead.accepts(a) || !ExchangeRead.accepts(b))return false;
+            boolean drive=bind.press(pass,a,b);
+            continueWith(m,new ExchangeRead.Decision(ExchangeRead.Turn.RISE,drive,
+                (m.matchCode()&ExchangeRead.EARLY)!=0));
+        }
+        return true;
+    }
+
     private void punctuate(SectMember m,ServerLevel level,int age){
         var beat=pass.cue(age);
         if(beat!=null && beat.cue()==FencingPass.Cue.CROSS){
             if(!pass.answered()){
                 var decision=ExchangeRead.assess(m,peer,pass,age);
                 if(decision==null){halt(m,level.getGameTime(),"first crossing",peer.position());return;}
-                int code=decision.apply(m.matchCode());
-                var continuation=new FencingPass(m.school(),m.seat()&~1,code);
-                pass=continuation;
-                peer.sparring().pass=continuation;
-                m.match(code,m.matchStart(),m.matchMark());
-                peer.match(decision.apply(peer.matchCode()),peer.matchStart(),peer.matchMark());
+                continueWith(m,decision);
             }else if(ExchangeRead.grip(m,pass,age,true)==null || ExchangeRead.grip(peer,pass,age,false)==null){
                 halt(m,level.getGameTime(),"later crossing",peer.position());return;
             }
+        }
+        if(!holdLine(m,age)){
+            halt(m,level.getGameTime(),"lost bind or support",peer.position());
+            return;
         }
         FenceSound.drill(level,m,peer,pass,age);
         if(beat==null)return;
@@ -369,6 +396,7 @@ public final class SectSparring {
         m.match(0,0,BlockPos.ZERO);
         peer=null;
         pass=null;
+        bind=null;
         stepped=Long.MIN_VALUE;
         next=now+(interrupted?23:42)+(rounds%4)*4;
         if(interrupted){

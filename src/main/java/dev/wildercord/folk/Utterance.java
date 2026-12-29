@@ -1,6 +1,11 @@
 package dev.wildercord.folk;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.bedrock.BedrockConversation;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import dev.wildercord.world.sites.oathhold.SecondWick;
+import dev.wildercord.world.sites.oathhold.GroundDance;
+import dev.wildercord.world.sites.oathhold.MasqueTalk;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -79,8 +84,14 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
                 default -> false;
             };
         }
-        return actor instanceof dev.wildercord.world.sites.oathhold.OathholdCitizen
-            && actor.getName().getString().startsWith(line.speaker());
+        if(!(actor instanceof OathholdCitizen citizen))return false;
+        if(line.key().startsWith("tyne/") || line.key().startsWith("nash/") || citizen.mask()!=null)
+            return MasqueTalk.voice(citizen,line.key());
+        if(line.key().startsWith("june/") || line.key().startsWith("willow/") || GroundDance.actor(citizen.chorus()))
+            return GroundDance.voice(citizen,line.key());
+        if(line.key().startsWith("alix/") || line.key().startsWith("leonid/") || SecondWick.actor(citizen))
+            return SecondWick.voice(citizen,line.key());
+        return citizen.getName().getString().startsWith(line.speaker());
     }
     public static String label(LivingEntity actor,Speech.Line line){
         return actor instanceof dev.wildercord.aura.world.SectMember?actor.getName().getString():line.speaker();
@@ -118,8 +129,10 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         if(take==null)return;
         actor.removeAttached(Data.CURRENT);
         var cue=take.line;
-        for(var p:level.players())if(take.told.contains(p.getUUID()) && ServerPlayNetworking.canSend(p,TYPE)){
-            ServerPlayNetworking.send(p,new Utterance(cue.id,cue.actor,-1,-1,cue.start,cue.key,STOP));
+        for(var p:level.players())if(take.told.contains(p.getUUID())){
+            if(ServerPlayNetworking.canSend(p,TYPE))
+                ServerPlayNetworking.send(p,new Utterance(cue.id,cue.actor,-1,-1,cue.start,cue.key,STOP));
+            else BedrockConversation.hush(p,cue);
         }
     }
     static long through(long old,long until){return Math.max(old,until+7);}
@@ -152,7 +165,10 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             if(ServerPlayNetworking.canSend(p,TYPE))ServerPlayNetworking.send(p,cue);
             else {
                 var line=Speech.get(cue.key);
-                if(line!=null)p.sendSystemMessage(Component.literal(label(actor,line)+"   ·   "+line.words()));
+                if(line!=null){
+                    p.sendSystemMessage(Component.literal(label(actor,line)+"   ·   "+line.words()));
+                    BedrockConversation.hear(p,actor,cue,line);
+                }
             }
         }
     }

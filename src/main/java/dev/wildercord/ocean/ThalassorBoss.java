@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -197,6 +196,7 @@ public class ThalassorBoss extends Monster {
 		if (phase>=2 && summonCooldown<=0) summonEscort(server,phase);
 		double range=distanceTo(target);
 		if (phase!=lastPhase) {
+			HuntSound.transition(server,this,lastPhase,phase);
 			lastPhase=phase;
 			completed=0;
 		}
@@ -263,12 +263,7 @@ public class ThalassorBoss extends Monster {
 	private void warn(ServerLevel server,LivingEntity target) {
 		field=hunt.field(track,target.getBoundingBox().getCenter(),beat);
 		field.show(server,dev.wildercord.combat.Omen.water(hunt.clip),hunt.color,hunt.warning(beat)+1,false);
-		playSound(switch(hunt) {
-			case MAELSTROM,NET -> SoundEvents.ELDER_GUARDIAN_CURSE;
-			case BREACH,WHIP -> SoundEvents.PLAYER_SPLASH;
-			case LANTERN -> SoundEvents.AMETHYST_BLOCK_CHIME;
-			case HYDRO_BEAM,BITE -> SoundEvents.GUARDIAN_ATTACK;
-		},1.54F,.62F+beat*.17F);
+		if (beat==0) HuntSound.beat(server,this,hunt,field,beat,false);
 	}
 
 	private void advance(ServerLevel server,LivingEntity target,int phase) {
@@ -284,6 +279,8 @@ public class ThalassorBoss extends Monster {
 			if (by.lengthSqr()>.00001 && server.getFluidState(BlockPos.containing(position().add(by)))
 					.is(net.minecraft.tags.FluidTags.WATER)) move(MoverType.SELF,by);
 		}
+		if (beat>0 && beat<hunt.count() && age==HuntSound.drawAt(hunt,beat))
+			HuntSound.beat(server,this,hunt,field,beat,false);
 		if (beat<hunt.count() && age==hunt.impact(beat)) {
 			release(server,target);
 			if (++beat<hunt.count()) warn(server,target);
@@ -312,8 +309,7 @@ public class ThalassorBoss extends Monster {
 
 	private void release(ServerLevel server,LivingEntity target) {
 		field.show(server,dev.wildercord.combat.Omen.water(hunt.clip),hunt.color,8,true);
-		playSound(hunt==AbyssalHunt.BITE?SoundEvents.PLAYER_ATTACK_STRONG:SoundEvents.PLAYER_SPLASH,
-			1.6F,.46F+beat*.13F);
+		HuntSound.beat(server,this,hunt,field,beat,true);
 		Vec3 at=hunt==AbyssalHunt.LANTERN?track.mark():track.mouth();
 		server.sendParticles(ParticleTypes.BUBBLE_POP,at.x,at.y,at.z,24,1.7,.89,1.7,.14);
 		// Include a non-player aggressor, without harming neutral wildlife
@@ -363,18 +359,18 @@ public class ThalassorBoss extends Monster {
 	}
 
 	@Override
-	protected SoundEvent getAmbientSound() {
-		return SoundEvents.ELDER_GUARDIAN_AMBIENT;
+	protected @Nullable SoundEvent getAmbientSound() {
+		return getAttackMode()!=0 ? null : HuntSound.BREATH.sound();
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.ELDER_GUARDIAN_HURT;
+		return HuntSound.HURT.sound();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.ELDER_GUARDIAN_DEATH;
+		return HuntSound.DEATH.sound();
 	}
 
 	@Override

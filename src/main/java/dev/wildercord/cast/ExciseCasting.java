@@ -1,6 +1,8 @@
 package dev.wildercord.cast;
 
 import dev.wildercord.aura.arts.ReleasedArtOwner;
+import dev.wildercord.cast.feel.MaterialSound;
+import dev.wildercord.cast.feel.RuneSound.Stage;
 import dev.wildercord.content.CordTier;
 import dev.wildercord.player.Heart;
 import dev.wildercord.player.MasterStudies;
@@ -127,7 +129,7 @@ public final class ExciseCasting {
             dev.wildercord.api.WildercordEvents.AFTER_CAST.invoker().afterCast(p, slot, ExciseRules.RUNES, cost);
             if (!focus.valid()) cancel(p); else {
                 publish(focus, ExciseState.HOLDING, tick + ExciseRules.COMMIT_TICKS);
-                dev.wildercord.cast.feel.Feels.sound(p.level(), p.position(), "life_stinger_thorn", .3F, 1.12F);
+                MaterialSound.action(p.level(), p.position(), ExciseRules.RUNE, Stage.READY, .37F, 1);
             }
             } finally { ADMITTING.remove(p.getUUID()); }
         }
@@ -144,7 +146,7 @@ public final class ExciseCasting {
         f.player.setAttached(ExciseState.RECOVERY, until);
         publish(f, cut ? ExciseState.CUT : ExciseState.CANCELLED, until);
         if (f.player.level() == f.level && f.player.isAlive())
-            dev.wildercord.cast.feel.Feels.sound(f.level, f.emitter.core, "life_stinger_thorn", .35F, cut ? 1.5F : .7F);
+            MaterialSound.action(f.level, f.emitter.core, ExciseRules.RUNE, cut ? Stage.CONTACT : Stage.BROKEN, cut ? .52F : .35F, 1);
         if (cut) { Mastery.onExcise(f.player); MasterStudies.completeExcisePractice(f.player); }
     }
     public static void cancel(ServerPlayer p) { Focus f = FOCI.get(p); if (f != null) finish(f, false); }

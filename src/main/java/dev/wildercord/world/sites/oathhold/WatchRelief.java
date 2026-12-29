@@ -41,7 +41,12 @@ final class WatchRelief {
     record Call(UUID helper,UUID from,UUID danger,long when){
         boolean live(long now){return now>=when && now-when<64;}
     }
-    private record Trail(Vec3 mark,long until){}
+    record Trail(Vec3 mark,long until){
+        boolean live(long now,double distanceSq){return now<until && distanceSq<=31*31;}
+    }
+    static boolean evidence(boolean heard,boolean sawVisitor,boolean sawDamage){
+        return sawVisitor && (heard || sawDamage);
+    }
     private static final class Data {
         static final AttachmentType<Pair> PAIR=AttachmentRegistry.create(Wildercord.id("watch_pair"));
         static final AttachmentType<Call> BELL=AttachmentRegistry.create(Wildercord.id("watch_signal"));
@@ -106,9 +111,13 @@ final class WatchRelief {
         var call=danger.getAttached(Data.BELL);
         if(call==null || !call.live(l.getGameTime()) || !call.danger.equals(danger.getUUID()))return null;
         if(!(l.getEntity(call.helper) instanceof Mob helper) || !helper.isAlive() || helper.isRemoved()
-                || helper.isNoAi() || helper.isSleeping() || helper.getAttached(Data.BELL)!=call)return null;
+                || helper.isNoAi() || helper.isSleeping() || helper.getAttached(Data.BELL)!=call
+                || helper.isPassenger() || helper.distanceToSqr(danger)>18*18 || !visible(helper,danger)
+                || helper.getTarget()!=null && helper.getTarget()!=danger
+                || GuardDetail.subject(helper)!=null)return null;
         return call;
     }
+    static boolean waiting(ServerLevel level,Mob danger){return open(level,danger)!=null;}
     static @Nullable Mob calledFor(ServerLevel l,Mob helper){
         var call=helper.getAttached(Data.BELL);
         if(call==null)return null;
@@ -193,10 +202,17 @@ final class WatchRelief {
             return true;
         }
     }
+    static void heard(Mob guard,ServerLevel level,Vec3 mark){
+        if(guard.hasAttached(Data.LAST) || !KnightBeat.canContinueReport(guard,level))return;
+        guard.setAttached(Data.LAST,new Trail(mark,level.getGameTime()+73));
+    }
+    static void forget(Mob guard){
+        if(guard.hasAttached(Data.LAST))guard.removeAttached(Data.LAST);
+    }
     static boolean search(Mob guard,ServerLevel level,long now){
         var trail=guard.getAttached(Data.LAST);
         if(trail==null)return false;
-        if(now>=trail.until || guard.distanceToSqr(trail.mark)>31*31 || !level.hasChunkAt(net.minecraft.core.BlockPos.containing(trail.mark))){
+        if(!trail.live(now,guard.distanceToSqr(trail.mark)) || !level.hasChunkAt(net.minecraft.core.BlockPos.containing(trail.mark))){
             guard.removeAttached(Data.LAST);
             guard.getNavigation().stop();
             return false;
@@ -205,7 +221,10 @@ final class WatchRelief {
         double look=(trail.until-now<34?1:-1)*.94;
         guard.getLookControl().setLookAt(at.x+look,at.y+1.3,at.z,23,25);
         if(guard.distanceToSqr(at)<1.83)guard.getNavigation().stop();
-        else if((trail.until-now)%14==3)guard.getNavigation().moveTo(at.x,at.y,at.z,.63);
+        else if((trail.until-now)%14==3){
+            var path=guard.getNavigation().createPath(net.minecraft.core.BlockPos.containing(at),1);
+            if(path!=null && path.getNodeCount()>1)guard.getNavigation().moveTo(path,.63);
+        }
         return true;
     }
 }

@@ -319,7 +319,13 @@ public class OathholdCitizen extends WanderingTrader {
     }
     @Nullable Mummer company;
     private @Nullable MasqueStep dancing;
-    public @Nullable Mummer mask(){return Mummer.part(entityData.get(MASK));}
+    // Low bits keep the saved FestivalRole. The wrap itself comes
+    // from the same performer's journal and only needs two bits.
+    public @Nullable Mummer mask(){return Mummer.part(entityData.get(MASK)&63);}
+    public int masqueWrap(){return (entityData.get(MASK)>>>6)&3;}
+    void masqueWrap(int braid){
+        if(company!=null)entityData.set(MASK,(company.id()&63)|((braid&3)<<6));
+    }
     private void join(@Nullable Mummer act){
         if(dancing!=null)goalSelector.removeGoal(dancing);
         company=act;
@@ -813,10 +819,12 @@ public class OathholdCitizen extends WanderingTrader {
             away.visitClock(server);
             if(pursuitTargetId!=null && tickCount%13==0){
                 var visitor=server.getServer().getPlayerList().getPlayer(pursuitTargetId);
-                if(visitor==null || visitor.level()!=level() || !OathholdJustice.isPersecuted(visitor))clearPursuit();
+                if(visitor==null || visitor.level()!=level() || !(OathholdJustice.isPersecuted(visitor) || OathholdLaw.isWanted(visitor)))clearPursuit();
             }
         }
-        if(!level().isClientSide() && atSill()!=null)dev.wildercord.folk.Utterance.tick(this);
+        if(!level().isClientSide() && (atSill()!=null
+                || light!=null && light.role instanceof DockHand dock && SecondWick.actor(dock)
+                || singer!=null && GroundDance.actor(singer.part)))dev.wildercord.folk.Utterance.tick(this);
         if(restUntil>0 && level().getGameTime()>=restUntil)restUntil(0);
         if(isSleeping() && light!=null && light.role instanceof RailShift.Tenant watch && level() instanceof ServerLevel)
             RailShift.wake(this,watch);
@@ -1254,7 +1262,7 @@ public class OathholdCitizen extends WanderingTrader {
             if(mob.pursuitTargetId==null || !(mob.level() instanceof ServerLevel l))return null;
             var suspect=l.getServer().getPlayerList().getPlayer(mob.pursuitTargetId);
             if(suspect==null || !suspect.isAlive() || suspect.level()!=l || suspect.isSpectator()
-                    || suspect.isCreative() || !OathholdJustice.isPersecuted(suspect) || OathholdJustice.isImprisoned(suspect))
+                    || suspect.isCreative() || !(OathholdJustice.isPersecuted(suspect) || OathholdLaw.isWanted(suspect)) || OathholdJustice.isImprisoned(suspect))
                 return null;
             return suspect;
         }

@@ -46,9 +46,9 @@ def interpolate(keys, t):
 
 
 class Walk:
-    def __init__(self, name):
+    def __init__(self, name, action='walk'):
         self.bones = model(name)
-        clip = actions(name)['walk']
+        clip = actions(name)[action]
         self.duration = clip['animation_length']
         self.channels = {
             key: (sorted((float(k), rotation(*v)) for k, v in track.get('rotation', {}).items()),

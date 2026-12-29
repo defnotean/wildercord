@@ -4,7 +4,9 @@ import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.folk.RoadCompany;
 import dev.wildercord.folk.RoadHand;
+import dev.wildercord.world.sites.oathhold.CityHours;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import dev.wildercord.world.sites.oathhold.Teahouse;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -35,9 +37,6 @@ public final class HearTheStreet {
     private static long scan,opportunity,clock,release;
     private static int sequence;
     private static final String HOUSE="house_";
-    private static final String[] FORGE={"tongs","ring","heavy","billet","rasp","hone","bellows","sheet","quench","flue"};
-    private static final String[] DINNER={"cups","lid","stir","chop","pour","wipe"};
-    private static final String[] SCRIBE={"write","turn","write","tear","turn","write"};
 
     public static void register(){
         ClientTickEvents.END_CLIENT_TICK.register(HearTheStreet::tick);
@@ -64,7 +63,7 @@ public final class HearTheStreet {
             near.clear();
             near.addAll(sources.subList(0,Math.min(sources.size(),CAP)));
             due.values().removeIf(t->t+140<now);
-            last.values().removeIf(t->t+400<now);
+            last.entrySet().removeIf(e->e.getValue()+CounterSound.cooldown(e.getKey())<=now);
         }
         if(now<release)return;
         int start=near.isEmpty()?0:Math.floorMod(sequence++,near.size());
@@ -80,8 +79,16 @@ public final class HearTheStreet {
                 actor instanceof OathholdCitizen a?town(a,now,seed):road(actor,now);
             if(sound==null)continue;
             due.put(actor.getId(),now+24+Math.floorMod(seed+now,31));
-            if(emit(eye,actor.position().add(0,actor.getBbHeight()*.53,0),sound.startsWith("yard_")?sound:HOUSE+sound,
-                    .45F, .892F+.013F*(seed%12)+.005F*Math.floorMod(now,7),now)){
+            Vec3 at=actor.position().add(0,actor.getBbHeight()*.53,0);
+            float gain=.45F,pitch=.892F+.013F*(seed%12)+.005F*Math.floorMod(now,7);
+            if(sound.equals("toll") && actor instanceof OathholdCitizen founder){
+                at=WorkshopSound.bell(founder,now);
+                if(at==null)continue;
+                var maker=founder.founder();
+                pitch=1.091F-.073F*maker.house().ordinal();
+                if(maker.beat(now)==395)gain=.31F;
+            }
+            if(emit(eye,at,sound.startsWith("yard_")?sound:HOUSE+sound,gain,pitch,now)){
                 release=now+9;
                 return;
             }
@@ -138,6 +145,15 @@ public final class HearTheStreet {
         if(f!=null)return a.lighting()?CounterSound.at(f,now):null;
         long t=now-(a.outing()>>>6);
         int i=Math.floorMod(now/73+seed,120);
+        var job=a.procession();
+        // A work sway is part of the tool animation. Test the actual
+        // target clock before using displacement to recognize a walk.
+        if(job!=null && a.lighting() && !a.onRound() && a.activity()==CityHours.Task.DUTY){
+            String cue=WorkshopSound.at(job,now);
+            if(cue!=null && job instanceof Teahouse pair && pair.part()==Teahouse.Part.TASTE
+                    && !pair.together(a,now))return null;
+            return cue;
+        }
         boolean active=moving(a);
         if(active){
             if(a.onRound() && (now+seed)%86==0)return "cart";
@@ -157,52 +173,7 @@ public final class HearTheStreet {
             };
             if(home!=null)return home;
         }
-        var job=a.procession();
-        if(job!=null){
-            if(!a.lighting() || (now+seed)%47!=3 || job.step(now).work()<.55)return null;
-            if(a.stevedore()!=null)return switch(a.stevedore().job()){
-                case HAUL->"rig";
-                case WINCH->i%2==0?"block":"windlass";
-                case SOUND->"line";
-                case LOAN->"write";
-                case DIVER->"wake";
-                default->null;
-            };
-            if(a.boatwatch()!=null)return switch(a.boatwatch().job()){
-                case COIL->"rig";
-                case MALLET->"knock";
-                case RIBBON->"silk";
-                case HERBS->"leaf";
-                case READER->i%2==0?"write":"turn";
-                case FLY->"snip";
-                case SALT->"cloth";
-                default->null;
-            };
-            if(a.founder()!=null)return switch(a.founder().job()){
-                case FOUNDER->FORGE[i%FORGE.length];
-                case TUNER->"chit";
-                case NOTE,VELLUM->SCRIBE[i%SCRIBE.length];
-                case TONGS->"tongs";
-                default->null;
-            };
-            if(a.atSteamer()!=null || a.kitchen()!=null)return DINNER[i%DINNER.length];
-            if(a.atMarket()!=null)return i%2==0?"count":"purse";
-            if(a.atFairDesk()!=null)return "turn";
-            if(a.washer()!=null)return i%2==0?"pour":"cloth";
-            if(a.rig()!=null)return "rig";
-            if(a.lamplighter()!=null)return switch(job.gesture()){
-                case CUTTER->"snip";
-                case NECTAR->"pour";
-                case READER->"turn";
-                case SPOOL,LACER->"bolt";
-                case FOLDER,LEDGER->SCRIBE[i%SCRIBE.length];
-                case HOST->"cups";
-                case PATCH->"rasp";
-                default->null;
-            };
-            return null;
-        }
-        if(a.activity()!=dev.wildercord.world.sites.oathhold.CityHours.Task.DUTY || a.portrait()!=null)return null;
+        if(job!=null || a.activity()!=CityHours.Task.DUTY || a.portrait()!=null)return null;
         // Match the job clock used by FolkPortrait.resident(). A wave on
         // greeting is a social gesture and must not sound like a hammer.
         if(!CounterSound.working(a.archetype(),a.tickCount,a.getId(),a.waveTick()))return null;

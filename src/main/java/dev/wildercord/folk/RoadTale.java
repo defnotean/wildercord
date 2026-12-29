@@ -38,6 +38,7 @@ record RoadTale(RoadTrail.Stop stop,Turn event,String dish,long day) {
     /** A third person only witnesses an arrival or a meal if still there. */
     static void record(Mob worker,ServerPlayer p,RoadTrip a,Turn event,int cost,@Nullable Mob host){
         var route=a.trail().orElseThrow();
+        RoadReplies.outing(worker,p,a,event,host);
         String meal=event==Turn.SUPPER?route.recipe():"-";
         String note=new RoadTale(route.stop(),event,meal,day(p)).subject(a.job());
         var kind=switch(event){

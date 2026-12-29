@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Unit tests for Wildercord Bedrock pack & Geyser mappings exporter."""
 
+import hashlib
 import json
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 import uuid
 import zipfile
 
@@ -48,6 +50,84 @@ class BedrockExportTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             be.BridgeSlots(old)
 
+    def test_archive_metadata_is_independent_of_clock_order_and_platform(self):
+        with tempfile.TemporaryDirectory() as temp:
+            first = pathlib.Path(temp) / "a.zip"
+            second = pathlib.Path(temp) / "b.zip"
+            be.write_archive(first, {"two": b"2", "one": b"1"})
+            be.write_archive(second, {"one": b"1", "two": b"2"})
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            with zipfile.ZipFile(first) as zf:
+                self.assertEqual(zf.namelist(), ["one", "two"])
+                for info in zf.infolist():
+                    self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
+                    self.assertEqual(info.create_system, 3)
+                    self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
+
+    def test_recorded_lines_require_one_individually_stoppable_voice_event(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = pathlib.Path(tmp)
+            path = assets / "performances.json"
+            bank = {"lines": {"guard/gate": {"event": "voice_guard_gate"}}}
+            path.write_text(json.dumps(bank), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "guard/gate"):
+                be.recording_keys(assets, {})
+            event = "wildercord.voice_guard_gate"
+            clip = {"name": "sounds/wildercord/voice/en_us/guard/gate"}
+            good = {event: {"sounds": [clip]}}
+            self.assertEqual(be.recording_keys(assets, good), {event})
+            with self.assertRaisesRegex(ValueError, "guard/gate"):
+                be.recording_keys(assets, {event: {"sounds": [clip, clip]}})
+            bank["lines"]["guard/door"] = bank["lines"]["guard/gate"]
+            path.write_text(json.dumps(bank), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate voice"):
+                be.recording_keys(assets, good)
+
+    def test_voice_pack_covers_every_recorded_line_and_matches_the_addon(self):
+        root = be.repo_root()
+        assets = root / "src/main/resources/assets/wildercord"
+        lines = be.read_json(assets / "performances.json")["lines"]
+        events = be.read_json(assets / "sounds.json")
+        mapping = root / "src/main/resources/wildercord-bedrock-mappings.json"
+        old = mapping.read_bytes(), mapping.stat().st_mtime_ns
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            result = be.build_pack(root, out, include_sounds=True, update_bundle=False)
+            self.assertEqual(result["recordings"], len(lines))
+            self.assertGreater(len(lines), 0)
+            with zipfile.ZipFile(result["rp_mcpack"]) as pack, zipfile.ZipFile(result["mcaddon"]) as addon:
+                table = json.loads(pack.read("sounds/sound_definitions.json"))["sound_definitions"]
+                self.assertEqual(len(table), result["sounds"])
+                for line in lines.values():
+                    event = line["event"]
+                    source = events[event]["sounds"][0]
+                    sample = source["name"] if isinstance(source, dict) else source
+                    relative = sample.removeprefix("wildercord:")
+                    audio = table["wildercord." + event]["sounds"]
+                    self.assertEqual([a["name"] for a in audio], ["sounds/wildercord/" + relative])
+                    clip = pack.read(audio[0]["name"] + ".ogg")
+                    self.assertEqual(clip, (assets / "sounds" / (relative + ".ogg")).read_bytes())
+                for name in pack.namelist():
+                    self.assertEqual(pack.read(name), addon.read("wildercord_rp/" + name), name)
+            original = {p.name: (hashlib.sha256(p.read_bytes()).digest(), p.stat().st_mtime_ns)
+                        for p in out.iterdir()}
+            be.build_pack(root, out, include_sounds=True, update_bundle=False)
+            self.assertEqual(original, {p.name: (hashlib.sha256(p.read_bytes()).digest(), p.stat().st_mtime_ns)
+                                        for p in out.iterdir()})
+            self.assertEqual(old, (mapping.read_bytes(), mapping.stat().st_mtime_ns))
+
+    def test_failed_validation_does_not_replace_working_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            names = ("wildercord-bedrock-rp.mcpack", "wildercord-bedrock.mcaddon", "wildercord-geyser-mappings.json")
+            for name in names:
+                (out / name).write_bytes(b"previous")
+            with mock.patch.object(be, "validate_outputs", return_value=["missing pack dependency"]):
+                with self.assertRaisesRegex(ValueError, "missing pack dependency"):
+                    be.build_pack(be.repo_root(), out, include_sounds=False, update_bundle=False)
+            self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()},
+                             {name: b"previous" for name in names})
+
     def test_export_builds_valid_console_ready_pack(self):
         root = be.repo_root()
         with tempfile.TemporaryDirectory() as tmp:
@@ -88,7 +168,10 @@ class BedrockExportTest(unittest.TestCase):
             ]
             self.assertEqual(len(cmds), len(set(cmds)))
 
+            self.assertEqual(summary["recordings"], 0)
             with zipfile.ZipFile(summary["rp_mcpack"]) as zf:
+                self.assertNotIn("sounds/sound_definitions.json", zf.namelist())
+                self.assertFalse(any(n.endswith(".ogg") for n in zf.namelist()))
                 man = json.loads(zf.read("manifest.json"))
                 self.assertEqual(man["format_version"], 2)
                 self.assertEqual(man["header"]["min_engine_version"], [1, 21, 0])

@@ -15,12 +15,22 @@ public record WharfVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var hand=actor.stevedore();
         return Component.literal(hand.vessel().ship+"   ·   "+hand.job().name);
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public long context(){
+        var d=SecondWick.read(actor);
+        return d==null?0:d.stamp();
+    }
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        actor.listenAtWindow(p,first,done);
+        if(done && SecondWick.actor(actor))SecondWick.closePage(actor,p);
+    }
     @Override public Page page(int route,VisitorBook book){return words(actor.stevedore(),0,0,route);}
     @Override public Page page(ServerPlayer p,int route,VisitorBook book){
         var f=actor.stevedore();
         if(route==2)PilotBook.directions(p,f.vessel());
-        return words(f,PilotBook.notes(p),Postbag.record(p),route);
+        Page old=words(f,PilotBook.notes(p),Postbag.record(p),route);
+        if(!SecondWick.actor(f))return old;
+        SecondWick.closePage(actor,p);
+        return WickConversation.offer(actor,p,route,old);
     }
     private static final String[][] QUAY={
         {"My first day, I carried a case of mirrors upside down. Every gull on the water tried to land on my feet.",
