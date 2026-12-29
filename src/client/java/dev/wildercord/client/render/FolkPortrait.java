@@ -323,6 +323,38 @@ public final class FolkPortrait {
         return new Frame(rig,"",scale,v.bodyRot,age,action,seconds,weight,gaze,"",palette,null);
     }
 
+    static String keepsake(SectCast pupil){
+        return switch(pupil){
+            case COPYIST->"kit_roll";
+            case ORCHARD->"kit_basket";
+            case VOTARY,SLEEPER->"unarmed";
+            case DANCER->"kit_fan";
+            case HERBALIST->"kit_mortar";
+            case ANGLER->"kit_catch";
+            case READER->"kit_ledger";
+            case ARCHIVIST->"kit_brush";
+            case SWEEPER->"kit_broom";
+            default->null;
+        };
+    }
+
+    static boolean between(SectCast pupil,SectDuty duty,float elapsed){
+        // Small pauses during the corresponding job. A meal, lesson,
+        // conversation, delivery on the road or an emergency takes priority.
+        if(duty==SectDuty.IDLE)return true;
+        if(elapsed<120 || elapsed%379>=106)return false;
+        return switch(pupil){
+            case COPYIST,READER,ARCHIVIST->duty==SectDuty.COPY || duty==SectDuty.STUDY;
+            case HERBALIST->duty==SectDuty.PREPARE || duty==SectDuty.COOK;
+            case DANCER->duty==SectDuty.LEISURE;
+            case ORCHARD->duty==SectDuty.DELIVER;
+            case VOTARY->duty==SectDuty.VIGIL;
+            case ANGLER->duty==SectDuty.CREEL;
+            case SWEEPER->duty==SectDuty.SWEEP;
+            default->false;
+        };
+    }
+
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
         TravellerView.captureLesson(m,v,partial);
         var sparring=SparringView.sample(m,v,partial);
@@ -367,6 +399,13 @@ public final class FolkPortrait {
                     w=1;
                 }
             }
+        }
+        // On a quiet mark, retain a person's own belongings. Any
+        // assignment, active partner, injury scene or new duty wins.
+        if(pupil.rank==role && sparring==null && m.matchStart()==0 && between(pupil,duty,t)
+                && !m.isSleeping() && v.walkAnimationSpeed<.06F){
+            String held=keepsake(pupil);
+            if(held!=null){kit=held;act="at_ease";seconds=age/20;w=1;}
         }
         if(role.sword() && "kit_steel".equals(kit)){
             var user=pupil.rank==role?pupil:switch(role){

@@ -316,7 +316,9 @@ class Day(Motion):
 
 
 def life(p,i,k):
+    from sect_tailor import carry
     d=Day(p,i)
+    carry(d)
     d.sitting()
     d.listen()
     if i<16:d.goods()

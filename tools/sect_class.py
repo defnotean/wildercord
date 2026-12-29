@@ -288,7 +288,7 @@ def clothes(p,i,coat):
             p.arms[1].box('iron',HAND,19.66,0,5.56,4.12,5.73,north='crest')
 
 
-def make(i,school):
+def dressed(i,school):
     from sect_art import command,matriarch,keeper,helper
     if i in (16,17,18,19):
         return (command,matriarch,keeper,helper)[i-16](school)
@@ -321,6 +321,13 @@ def make(i,school):
     return p
 
 
+def make(i,school):
+    from sect_tailor import fit
+    p=dressed(i,school)
+    fit(p,i)
+    return p
+
+
 def write(g):
     from sect_forms import timing
     timing(g)
@@ -332,6 +339,8 @@ def write(g):
         for school in HOUSES:
             p=make(i,school)
             tools(p,i)
+            from sect_tailor import belongings
+            belongings(p,i)
             r=p.rig
             if school=='ember':
                 study(p,k)

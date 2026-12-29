@@ -37,6 +37,18 @@ def robes(name,school,skin,hair,coat,shirt,trousers,**kwargs):
     # These four slots have constant tile coordinates across all variants.
     dyes={k:SWATCH[v] for k,v in [(C,a),(F,b),(M,c),('fire',d)]}
     dyes['locks']=SWATCH[hair]
+    dyes['blush']='8b3932 b75e4f e4836b f09b7d fbc3aa'
+    if name!='outer':
+        from folk_art import SKINS
+        dyes['skin']=SKINS[skin]
+        if school=='ember':
+            dyes[C]='511926 822338 b33535 df5540 ff9256'
+            dyes[F]='622128 a44127 d4753c f1a54b ffc87c'
+            dyes[M]='753432 b65b31 e59e4b ffda7b fff0ad'
+            if hair==K:dyes['locks']='100f19 281822 3e232a 593138 74423b'
+            if hair=='cloud':dyes['locks']='686178 9f96a4 cdc4c5 e4dede fff2e9'
+            if name=='herbalist':dyes['locks']='172422 233a34 405c4c 57715e 7c9583'
+            if name=='sweeper':dyes['iron']='2b2028 403033 614844 85665a b1907a'
     p=Person(name,skin,'locks',coat,shirt,trousers,dyes=dyes,**kwargs)
     rows=[int(row,16) for row in mark.split()]
     p.rig.texture('crest',11,11,lambda x,y:
