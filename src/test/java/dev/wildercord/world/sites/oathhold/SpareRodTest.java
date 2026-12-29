@@ -9,6 +9,14 @@ class SpareRodTest {
     final UUID player=new UUID(1412,1729), other=new UUID(1821,1325);
     final SpareRod open=seek(player,8225,120,FishBasket.NEW);
 
+    @Test void dialogueKeepsOnlyTheActivityThatWasAlreadyInHand(){
+        var trip=open.accept(8277,167);
+        for(int step=FIND;step<=REFUSED;step++){
+            var at=trip.stage(step,237);
+            assertEquals(step==FISH || step==FIRE || step==EAT,at.beside(player));
+            assertFalse(at.beside(other));
+        }
+    }
     @Test void asksOnceThenLeavesAndNeverTransfersAnInvitation(){
         assertTrue(open.own(player,8225));
         assertFalse(open.own(other,8225));

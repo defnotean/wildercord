@@ -1643,6 +1643,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.MissedRehearsalTest"]
   },
+  "seven-reads": {
+    "description": "Repeat seven fighting habits across sixteen live school duels. Read damage and recoveries on the server.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SevenReadsTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

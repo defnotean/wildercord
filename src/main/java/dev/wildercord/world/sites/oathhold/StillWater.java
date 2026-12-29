@@ -85,7 +85,7 @@ final class StillWater {
             if(next==null)return false;
             e=remember(a,next);
         }
-        var p=level.getEntity(e.guest()) instanceof ServerPlayer friend?friend:null;
+        var p=level.getEntity(e.guest()) instanceof ServerPlayer friend && !friend.isSpectator()?friend:null;
         var b=e.clock(sky,now);
         if(b!=e){
             endCast(a);
@@ -99,8 +99,10 @@ final class StillWater {
         boolean here=close(a,p,10);
         if(here)e=remember(a,e.within(now));
         if(e.phase()==HOME)return home(a,p,e,city,now,here);
-        if(a.hurtTime>0 || level.isThundering() || p!=null && !Knock.peaceful(p)
-                || p!=null && (OathholdLaw.isWanted(p) || OathholdJustice.isPersecuted(p))){
+        // A person keeping an appointment cannot see a remote fight
+        // or a spectator. Only react to trouble in their own company.
+        if(a.hurtTime>0 || level.isThundering() || here &&
+                (!Knock.peaceful(p) || OathholdLaw.isWanted(p) || OathholdJustice.isPersecuted(p))){
             endCast(a);
             if(p!=null)Knock.finish(p,a);
             remember(a,e.stage(e.onRoad()?HOME:PARTED,now));
@@ -209,7 +211,7 @@ final class StillWater {
             endCast(a);
             remember(a,e.stage(HOME,now));return;
         }
-        if(!walk(a,Dyewater.bank(city),.41,.668)){
+        if(!walk(a,Dyewater.bank(city),.41,a.line()==0?.581:.924)){
             endCast(a);
             if(now-e.changed()>859)remember(a,e.stage(HOME,now));
             return;
@@ -268,17 +270,12 @@ final class StillWater {
         if(t>=QuayAngler.CAST)endCast(a);
     }
 
-    static void conversing(OathholdCitizen a,ServerPlayer p){
+    // The original movement goal keeps the rod or pan while hands
+    // are occupied. Opening dialogue must not start a walk to the shop
+    // or run the fishing clock a second time on the same tick.
+    static boolean handsBusy(OathholdCitizen a,java.util.UUID visitor){
         var e=trip(a);
-        if(e==null || e.phase()!=FISH || !e.guest().equals(p.getUUID()))return;
-        if(!close(a,p,6) || !Knock.peaceful(p) || !Knock.peaceful(a)){
-            endCast(a);return;
-        }
-        var level=(ServerLevel)a.level();
-        long now=level.getGameTime();
-        e=remember(a,e.within(now).clock(level.getOverworldClockTime(),now));
-        if(e.phase()==FISH)bank(a,p,level,ThreadBook.city(a),e,now);
-        else endCast(a);
+        return e!=null && e.beside(visitor);
     }
 
     /** Do not place or destroy blocks in a player's town. The hearth

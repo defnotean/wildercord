@@ -19,7 +19,7 @@ final class LampRound extends Goal {
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
     }
     @Override public boolean requiresUpdateEveryTick(){return true;}
-    @Override public boolean canUse(){return actor.freeForWork();}
+    @Override public boolean canUse(){return actor.freeForWork() || actor.workingBesideGuest();}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public void stop(){
         actor.getNavigation().stop();

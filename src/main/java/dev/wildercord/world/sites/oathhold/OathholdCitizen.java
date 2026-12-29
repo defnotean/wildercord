@@ -489,7 +489,10 @@ public class OathholdCitizen extends WanderingTrader {
 		windowShift = new LaneShift(this);
 		goalSelector.addGoal(3, windowShift);
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));
-		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.30));
+		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.30) {
+            @Override public boolean canUse(){return neighbour==null && super.canUse();}
+            @Override public boolean canContinueToUse(){return neighbour==null && super.canContinueToUse();}
+        });
 		goalSelector.addGoal(9, new InteractGoal(this, Player.class, 3.0F, 0.5F));
 		goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
 	}
@@ -503,6 +506,10 @@ public class OathholdCitizen extends WanderingTrader {
 	public int marketTrips() { return angler == null ? 0 : angler.batches(); }
 	public int basket() { return angler == null ? -1 : angler.stock(); }
 	public BlockPos workplace() { return new BlockPos(homeX, homeY, homeZ); }
+    boolean workingBesideGuest(){
+        return neighbour!=null && atSill()!=null && !temporaryCrew && !isTrading() && !isPassenger() && !isSleeping()
+            && pursuitTargetId==null && repairTargetPos==null && StillWater.handsBusy(this,neighbour);
+    }
 	boolean freeForWork() {
 		return hasHome && neighbour == null && attention == null && !temporaryCrew && pursuitTargetId == null
 			&& repairTargetPos == null && !isTrading() && !isPassenger() && !isSleeping();
@@ -531,7 +538,7 @@ public class OathholdCitizen extends WanderingTrader {
             }
             neighbour=p.getUUID();
             listeningUntil=level().getGameTime()+dev.wildercord.folk.FolkTalk.TIMEOUT;
-            if(first)triggerWorkSwing();
+            if(first && line()==0)triggerWorkSwing();
             dev.wildercord.folk.LocalFolk.greet(this,first);
             getNavigation().stop();
         }
@@ -552,10 +559,7 @@ public class OathholdCitizen extends WanderingTrader {
             }
             getNavigation().stop();
             getLookControl().setLookAt(guest,34,28);
-            if(atSill()!=null && line()!=0){
-                StillWater.conversing(this,guest);
-                return;
-            }
+            if(workingBesideGuest())return;
             if(round!=null && round.role.seller())return;
             float to=(float)Math.toDegrees(Math.atan2(getX()-guest.getX(),guest.getZ()-getZ()));
             setYRot(net.minecraft.util.Mth.rotLerp(.29F,getYRot(),to));
@@ -1229,7 +1233,7 @@ public class OathholdCitizen extends WanderingTrader {
 
 		@Override
 		public boolean canUse() {
-			if (!mob.hasHome || mob.repairTargetPos != null || mob.pursuitTargetId != null) return false;
+			if (!mob.freeForWork()) return false;
 			double dx = mob.getX() - (mob.homeX + 0.5);
 			double dy = mob.getY() - mob.homeY;
 			double dz = mob.getZ() - (mob.homeZ + 0.5);

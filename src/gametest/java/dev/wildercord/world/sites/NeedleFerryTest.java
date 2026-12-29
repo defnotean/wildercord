@@ -116,10 +116,15 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
         world.getServer().waitFor(s->user().fishing!=null,44);
         watch(26,roll);
         server(()->System.out.println("DYER rod "+user().position()+" float "+user().fishing.position()));
-        face(-125.58,170.71,152.86);
+        face(-125.78,171.22,153.58);
         picture("float");
+        long cast=world.getServer().computeOnServer(s->friend().line());
+        check(cast!=0,"the dancer has no line");
         say("rod_and_line");picture("while_fishing");
-        server(()->check(user().fishing!=null && friend().line()!=0,"talk interrupted the cast"));
+        server(()->check(user().fishing!=null && friend().line()!=0,"talk interrupted the cast "+
+            friend().position()+" rod="+(user().fishing!=null)+" line="+friend().line()+" "+details(level)));
+        client.waitTicks(13);
+        server(()->check(friend().line()==cast && user().fishing!=null,"reset after greeting "+details(level)));
         quiet();
         int before=world.getServer().computeOnServer(s->caught());
         face(-124.448,169.71,149.283);

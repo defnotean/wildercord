@@ -37,6 +37,7 @@ record SpareRod(UUID guest,int phase,long earliest,long last,long changed,long s
     }
     boolean invited(UUID p){return guest.equals(p);}
     boolean onRoad(){return phase>=OUT && phase<=HOME;}
+    boolean beside(UUID who){return invited(who) && (phase==FISH || phase==FIRE || phase==EAT);}
     boolean waiting(){return phase==LATER || phase==WAIT;}
     boolean over(){return phase>=PARTED;}
     boolean mark(int bit){return (flags&bit)!=0;}
