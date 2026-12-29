@@ -101,7 +101,7 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
     }
     private void ownRod(StreetSoundRoll roll){
         int selected=client.computeOnClient(mc->mc.player.getInventory().getSelectedSlot());
-        server(()->System.out.println("DYER before "+belt(user())));
+        server(()->check(selected==user().getInventory().getSelectedSlot(),"player hand before the cast "+belt(user())));
         int slot=client.computeOnClient(mc->{
             for(int i=0;i<9;i++)if(mc.player.getInventory().getItem(i).is(Items.FISHING_ROD))return i;
             throw new AssertionError("no rod "+belt(mc.player));

@@ -21,7 +21,7 @@ public final class OathholdPopulation {
 
 	public static void build(OathholdCanvas c) {
 		placeGuildBoards(c);
-		emitCityCitizens(c.clipMinLx(), c.clipMaxLx(), c.clipMinLz(), c.clipMaxLz(),
+		StreetIndex.in(c.clipMinLx(), c.clipMaxLx(), c.clipMinLz(), c.clipMaxLz(),
 			p -> c.spawnCitizen(p.lx(), p.ly(), p.lz(), p.archetype(), p.tether(), p.yaw()));
 		spawnBoulevardKnightPatrols(c);
 	}

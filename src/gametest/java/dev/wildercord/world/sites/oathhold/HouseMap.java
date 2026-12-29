@@ -32,7 +32,8 @@ public final class HouseMap implements AutoCloseable {
     private final BlockState[] volume=new BlockState[HEIGHT*256];
     private int made,beds,refused,columns;
     private final class Tile extends OathholdCanvas {
-        private Tile(ServerLevel level,int x,int z){
+        private final boolean census;
+        private Tile(ServerLevel level,int x,int z,boolean census){
             super((WorldGenLevel)Proxy.newProxyInstance(WorldGenLevel.class.getClassLoader(),
                 new Class<?>[]{WorldGenLevel.class},(o,m,args)->switch(m.getName()){
                     case "getHeight" -> 0;
@@ -41,6 +42,7 @@ public final class HouseMap implements AutoCloseable {
                     case "addFreshEntityWithPassengers","getBlockEntity" -> null;
                     default -> throw new UnsupportedOperationException(m.getName());
                 }),new BoundingBox(x,BASE,z,x+15,BASE+HEIGHT-1,z+15),0,0,0,RandomSource.create(20261121));
+            this.census=census;
             Arrays.fill(volume,AIR);
         }
         private int col(int x,int z){return ((z&15)*16+(x&15))*HEIGHT;}
@@ -58,7 +60,7 @@ public final class HouseMap implements AutoCloseable {
             return null;
         }
         @Override public OathholdCitizen spawnCitizen(int x,int y,int z,OathholdCitizenRules.Archetype job,int radius,float yaw){
-            if(!inClip(x,y,z))return null;
+            if(!census || !inClip(x,y,z))return null;
             var at=findSafeStandPos(x,y,z);
             var who=OathholdCitizenRules.identityFor(x,y,z,job);
             if(at==null)refused++;else made++;
@@ -118,7 +120,7 @@ public final class HouseMap implements AutoCloseable {
     public void band(ServerLevel l,int z){
         try{
             for(int x=-EDGE;x<EDGE;x+=16){
-                var tile=new Tile(l,x,z);
+                var tile=new Tile(l,x,z,true);
                 OathholdSectorPiece.buildCity(tile);
                 tile.collect();
             }
@@ -128,7 +130,7 @@ public final class HouseMap implements AutoCloseable {
     public void compare(ServerLevel l,BlockPos origin){
         int samples=0,fail=0;
         for(int z=128;z<=144;z+=16){
-            var tile=new Tile(l,-128,z);
+            var tile=new Tile(l,-128,z,false);
             OathholdSectorPiece.buildCity(tile);
             for(int y=-2;y<=4;y++)for(int x=-127;x<=-123;x++)for(int k=0;k<16;k++){
                 if(z+k<136 || z+k>155)continue;

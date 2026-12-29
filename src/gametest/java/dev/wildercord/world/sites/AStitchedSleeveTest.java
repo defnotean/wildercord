@@ -65,7 +65,7 @@ public class AStitchedSleeveTest extends FourTradesTest {
         var item=user().getInventory().getItem(i);
         check(n==0?item.isEmpty():item.is(Items.STRING) && item.getCount()==n,"string in "+i+" "+item);
     }
-    @Override protected void record(){
+    protected void openStreet(){
         street("cast",-176,128,-113,175,true);
         time(7024);
         view("window",-136.754,2.624,158.454,-139.098,2.435,157.691);
@@ -75,16 +75,24 @@ public class AStitchedSleeveTest extends FourTradesTest {
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
-            p.getInventory().setSelectedSlot(8);
             var named=new ItemStack(Items.STRING);
             named.set(DataComponents.CUSTOM_NAME,Component.literal("Grandmother's thread"));
             p.getInventory().setItem(4,named);
         });
         reveal();
+        // Select through the game. Changing only the server's index leaves
+        // an empty hand on one side when the first gift fills slot zero.
+        client.getInput().pressKey(o->o.keyHotbarSlots[8]);
+        client.waitTicks(5);
+        check(client.computeOnClient(mc->mc.player.getInventory().getSelectedSlot()==8),"hotbar before visit");
+        server(()->check(user().getInventory().getSelectedSlot()==8,"empty hand before visit"));
         time(8341);
         world.getServer().waitFor(s->turn(level)>=0,714);
         client.waitTicks(2);
         reveal();
+    }
+    @Override protected void record(){
+        openStreet();
         try(var roll=new StreetSoundRoll(client)){
         boolean film=roll.enabled();
         long start=world.getServer().computeOnServer(s->level.getGameTime());

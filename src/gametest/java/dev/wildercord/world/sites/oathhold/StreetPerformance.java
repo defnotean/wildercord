@@ -31,6 +31,15 @@ public final class StreetPerformance {
         var e=StillWater.trip(cast(l,12));return e==null?0:e.basket().raw();
     }
     public static String details(ServerLevel l){return String.valueOf(StillWater.trip(cast(l,12)));}
+    public static boolean keptWaiting(ServerLevel l){
+        var e=StillWater.trip(cast(l,12));
+        return e!=null && e.phase()==SpareRod.WAIT && e.mark(SpareRod.HERE);
+    }
+    public static boolean outcome(ServerLevel l,boolean lie){
+        var d=state(l);
+        return d!=null && (lie?d.choice()==CottonDay.LIE && d.outcome()==CottonDay.BROKEN:
+            d.choice()==CottonDay.NONE && d.outcome()==CottonDay.UNPICKED);
+    }
     public static boolean meal(ServerLevel l,ServerPlayer p){
         var e=StillWater.trip(cast(l,12));
         return e!=null && e.invited(p.getUUID()) && !e.basket().spare() && e.basket().landings()>0 &&

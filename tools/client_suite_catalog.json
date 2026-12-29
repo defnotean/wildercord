@@ -1625,6 +1625,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.RoomSurveyTest"]
   },
+  "without-me": {
+    "description": "Overhear the dancers without accepting work and return after opening night.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.UnaskedTest"]
+  },
+  "empty-basket": {
+    "description": "Mislead Hua about her thread, return three days later, apologize and reopen the world.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.TheEmptyBasketTest"]
+  },
+  "missing-rehearsal": {
+    "description": "Arrange another day, miss a real meeting, apologize and make plans through a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.MissedRehearsalTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
