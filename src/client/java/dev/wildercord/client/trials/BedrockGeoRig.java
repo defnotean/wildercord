@@ -516,7 +516,12 @@ public final class BedrockGeoRig {
         poseClip(base,age,clip,sec,weight,from);
         scratchStack.last().pose().set(rootPose.pose());
         scratchStack.last().normal().set(rootPose.normal());
-        submit(scratchStack,consumer,light,overlay,color);
+        boolean sleeping=clip!=null && clip.endsWith(".bunk");
+        boolean eating=clip!=null && clip.endsWith(".mess");
+        if(sleeping || eating || clip!=null && clip.endsWith(".relief"))
+            carried=sleeping?"bunk":eating?"ration":"key_ring";
+        try{submit(scratchStack,consumer,light,overlay,color);}
+        finally{carried=null;}
     }
 
 	public synchronized void poseAndSubmit(
@@ -639,6 +644,16 @@ public final class BedrockGeoRig {
 	}
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
+        // The guard has put down the lance, shield and packs. Keep
+        // both gauntlets on the very same wrists the weapons used.
+        boolean asleep="bunk".equals(carried);
+        if(asleep && (node.name.endsWith("_mantle") || node.name.endsWith("_train") || node.name.endsWith("_wing")
+                || node.name.equals("crest") || node.name.equals("halo")))return;
+        if(node.name.equals("ration") && !"ration".equals(carried)
+                || node.name.equals("key_ring") && !"key_ring".equals(carried))return;
+        if((asleep || "ration".equals(carried) || "key_ring".equals(carried)) &&
+                (node.name.equals("haft") || node.name.equals("board") || node.name.equals("edge")
+                || node.name.equals("pommel")))return;
         // The near face has separate eyelids, brows, pupils and lips.
         if("expression".equals(carried) && ("fine_face".equals(node.name) || "blink".equals(node.name)
                 || "mouth".equals(node.name)))return;
@@ -662,7 +677,7 @@ public final class BedrockGeoRig {
 				&& !(node.name.equals("kit_spoon") && carried.equals("kit_pan"))) return;
 		// Emissive attachments retain the scene light on faces and clothes.
 		if (carried != null && node.name.startsWith("lit_")) light = 0xF000F0;
-		int color = node.name.equals(strikingPart) ? steel : tint;
+		int color = node.name.equals(strikingPart) || "sword".equals(strikingPart) && node.name.equals("haft") ? steel : tint;
 		int off = node.index * 3;
 		stack.pushPose();
 		try {

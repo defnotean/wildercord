@@ -22,7 +22,7 @@ final class OathCourse {
     static final class Stroll extends net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal {
         private final Mob self;
         Stroll(net.minecraft.world.entity.PathfinderMob knight,double speed){super(knight,speed);self=knight;}
-        private boolean free(){return self.getTarget()==null && ((OathForm.Knight)self).move()==0;}
+        private boolean free(){return !dev.wildercord.world.sites.oathhold.KnightBeat.posted(self) && self.getTarget()==null && ((OathForm.Knight)self).move()==0;}
         @Override public boolean canUse(){return free() && super.canUse();}
         @Override public boolean canContinueToUse(){return free() && super.canContinueToUse();}
     }

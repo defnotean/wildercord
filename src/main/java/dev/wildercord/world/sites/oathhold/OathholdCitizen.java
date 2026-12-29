@@ -911,6 +911,7 @@ public class OathholdCitizen extends WanderingTrader {
 			return InteractionResult.SUCCESS;
 		}
 
+        if(SecondLantern.interview(this,server))return InteractionResult.SUCCESS;
         if(guardCue()!=0){
             server.sendOverlayMessage(Component.literal(givenName+"  ·  Behind me. Leave me room to turn."));
             return InteractionResult.SUCCESS;

@@ -1679,6 +1679,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.FourStandardsTest"]
   },
+  "change-of-watch": {
+    "description": "Follow three knights on Clock Road from the barracks through a real change of watch.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.ChangingGuardTest"]
+  },
+  "beside-the-watch": {
+    "description": "Walk Clock Road with Keva Lorne and carry a report from an injured neighbour.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BesideTheWatchTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

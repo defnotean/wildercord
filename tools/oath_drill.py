@@ -84,7 +84,7 @@ def shift(a,hand=ZERO+ZERO,off=ZERO+ZERO,lean=ZERO,hips=ZERO,step=0,cloth=0):
     return add(p,hand),add(q,off),add(b,lean),add(h,hips),x+step,f+cloth
 
 
-def solve(r,kind,pose,flutter=0,walk=False):
+def solve(r,kind,pose,flutter=0,walk=False,unarmed=False):
     p,q,lean,hips,x,f=pose
     spread,y,length=REACH[kind]
     pivot=r.joints['breast'].point
@@ -115,7 +115,7 @@ def solve(r,kind,pose,flutter=0,walk=False):
 
     p=shoulder_limit(p,1)
     sword=grip_rotation(*p[3:])
-    if kind=='falcon':
+    if kind=='falcon' and not unarmed:
         # Slide the guide hand down the haft. If the blade is cast
         # too far for the second hand to follow, release and balance.
         point=shoulder(-1)
@@ -147,6 +147,8 @@ def solve(r,kind,pose,flutter=0,walk=False):
         put(n+'_fold',(s*x*.7-3-abs(f)*.29,-s*f*.33,s*abs(f)*.26))
         if n+'_wing' in r.joints:
             put(n+'_wing',(f*.14,s*f*.14,s*(flutter*3+f*.4)))
+        if n+'_train' in r.joints:
+            put(n+'_train',(-f*.28-flutter*4+s*x*.17,s*f*.24,s*(f*.09+flutter*2)))
         if n+'_mantle' in r.joints:
             put(n+'_mantle',(-f*.51-flutter*7+s*x*.2,s*f*.4,s*(f*.13+flutter*5)))
     return out
@@ -156,7 +158,14 @@ def clip(r,kind,name,duration,states,loop=False):
     c=r.clip(name,duration,loop)
     tracks={}
     for t,(pose,flutter) in sorted(states.items()):
-        values=solve(r,kind,pose,flutter,name=='walk')
+        values=solve(r,kind,pose,flutter,name=='walk',name in ('bunk','mess','relief'))
+        if kind=='falcon' and name in ('idle','walk'):
+            for side,k in SIDES:
+                a,b=values[k+'_thigh']
+                bend=1.0 if name=='idle' else .57
+                values[k+'_thigh']=offset(a,x=7.6*bend,z=side*4.13*bend),offset(b,x=side*2.13*bend,y=1.26*bend)
+                a,b=values[k+'_greave']
+                values[k+'_greave']=offset(a,x=-13.41*bend,z=side*10.46*bend),b
         if kind=='falcon' and name=='m7':
             # Pivot on the far boot and thrust the right sabaton through
             # center. At full extension the steel toe points forward.
@@ -207,6 +216,16 @@ def living(r,kind):
                        lean=(4*c-8,11*a,5*b),hips=(1.76*b,.92*c,-.68*c),step=19*a,cloth=13+5*c)
                 waiting=shift(rest,(.88*a,.54*a,1.12*b,4*b,2.41*a,3*c),
                        lean=(1.91*b,3.51*a,1.91*b),hips=(.89*a,.43*c,0),step=1.44*a,cloth=4*c)
+            if kind=='bastion':
+                waiting=shift(waiting,(-1,1.21,-.45,13,-8,4),(-1.48,.76,0,-7,0,3),lean=(1,3,-1))
+            elif kind=='champion':
+                waiting=shift(waiting,(0,1.07,.66,-2,1.87,0),(-.57,-1.71,0,1,0,0),
+                              lean=(1,-5,0),cloth=1.74)
+            elif kind=='marshal':
+                waiting=shift(waiting,(.47,-1,0,8,-5,0),(-1.89,0,0,-9,0,0),lean=(-1,3,1))
+            else:
+                waiting=shift(waiting,(1.02,-.35,0,-10,-1.16,0),lean=(-5,1,0),hips=(0,-1.38,0))
+                moving=shift(moving,hips=(0,-.71,0))
             t[i/16]=(moving if walking else waiting,a)
         seconds={'champion':(3.03,1.17),'bastion':(4.41,1.72),'marshal':(3.78,1.51),'falcon':(2.48,.95)}[kind][walking]
         clip(r,kind,'walk' if walking else 'idle',seconds,{k*seconds:v for k,v in t.items()},True)
@@ -534,8 +553,41 @@ def infighting(kind):
     return (wind,press,full,pull),yield_back
 
 
+def barracks(r,k):
+    rest=REST[k]
+    span,top,_=REACH[k]
+    def empty(a,b,lean=ZERO,hips=ZERO):
+        return a,b,lean,hips,0,2
+
+    # Same shoulder span, both gauntlets folded on the breastplate.
+    height=top-7
+    down=empty((2,height,-7,6,-42,24),(-2,height-4,-8,-3,-41,-16),(0,2,0))
+    d={'bastion':5.15,'champion':4.21,'falcon':3.97,'marshal':4.75}[k]
+    clip(r,k,'bunk',d,{0:(down,0),d*.41:(shift(down,(0,0,-.47,0,0,2),(0,0,-.35,0,0,1),
+        lean=(-1,0,0),hips=(0,0,-.36)),.34),d:(down,0)},True)
+    night=r.clips['animation.'+r.name+'.bunk']
+    night.rot('root',{0:(90,180,0)})
+    night.move('root',{0:(0,3.99,top+1.79)})
+    # The other arm supports the wrist when the wearer lifts the visor.
+    low=empty((span,height,-8,1,-9,0),(-span,height-4,-5,1,-30,0),(-2,0,0))
+    high=empty((1,top+3.31,-9.46,3,23,0),(-4,top,-8,5,21,-25),(7,4,-2))
+    clip(r,k,'mess',4.84,{0:(low,0),.7:(high,.24),1.21:(shift(high,lean=(-7,0,1)),.85),
+        1.49:(high,.4),2.31:(low,-.2),3.22:(high,.62),3.67:(shift(high,lean=(-6,2,2)),.24),4.84:(low,0)})
+    show=empty((1.2,top-4,-13,.6,1,0),(-span,height,-6,-21,36,3),(-6,14,3))
+    clip(r,k,'relief',4.42,{0:(low,0),.57:(show,.6),1.11:(shift(show,lean=(-6,1,2)),.25),
+        1.93:(show,.05),3.14:(shift(show,(-1,1,-1,3,2,0)),.41),4.42:(low,0)})
+    clip(r,k,'inspect',4.6,{0:(rest,0),1.1:(shift(rest,lean=(-6,24,4),cloth=6),1),
+        2:(shift(rest,lean=(-3,17,1)),.48),3.34:(shift(rest,lean=(6,-23,-5),cloth=8),-.71),4.6:(rest,0)},True)
+    lowered=shift(rest,lean=(-8,0,1),hips=(0,-.62,0),step=3)
+    clip(r,k,'kneel',4.93,{0:(lowered,0),2.02:(shift(lowered,lean=(-3,9,2),cloth=2),.4),4.93:(lowered,0)},True)
+    a,b,c=invocation(k,3,37)
+    clip(r,k,'rehearse',4.88,{0:(rest,0),.9:(a,-.4),1.44:(b,.3),2.13:(c,1),
+        3.64:(a,.4),4.88:(rest,0)})
+
+
 def drill(r,kind):
     living(r,kind)
+    barracks(r,kind)
     guard,book={'falcon':falcon_book,'champion':champion_book,
                 'marshal':marshal_book,'bastion':bastion_book}[kind](kind)
     check,draw=infighting(kind)

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.aura.world.OathForm;
 import dev.wildercord.aura.world.KnightPass;
 import dev.wildercord.aura.world.OrderDrill;
+import dev.wildercord.world.sites.oathhold.KnightBeat;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -34,6 +35,27 @@ public final class OathKnightRenderer<T extends Mob & OathForm.Knight> extends E
         s.glow=knight.empowered()?.82F:.46F;
         s.gaze=.99F;
         if(knight.move()<=0){
+            if(knight.isSleeping()){
+                var bed=knight.getBedOrientation();
+                if(bed!=null)s.yaw=bed.toYRot();
+                knight.getSleepingPos().ifPresent(at->{
+                    var state=knight.level().getBlockState(at);
+                    if(state.getBlock() instanceof net.minecraft.world.level.block.AbstractBedBlock b)
+                        b.getSleepHeight(state,knight.level(),at).ifPresent(h->{
+                            s.x=at.getX()+.5;s.y=at.getY()+h+.125;s.z=at.getZ()+.5;
+                        });
+                });
+                s.action=new BeastRig.Action("bunk",s.ageInTicks/20,1);
+                s.scale=.807F;s.walking=false;s.gaze=s.glow=0;
+                return;
+            }
+            long shift=KnightBeat.pose(knight);
+            if(shift!=0 && !s.walking){
+                float t=(knight.level().getGameTime()-(shift>>>4)-1+partial)/20F;
+                s.action=new BeastRig.Action(KnightBeat.action(shift),Math.max(0,t),1);
+                if((shift&15)==3 || (shift&15)==4)s.glow=.16F;
+                return;
+            }
             var session=OrderDrill.current(knight);
             if(session!=null && knight.isAlive()){
                 var pass=KnightPass.of(knight.house());

@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import dev.wildercord.world.sites.oathhold.GuardDetail;
+import dev.wildercord.world.sites.oathhold.KnightBeat;
 import dev.wildercord.world.sites.oathhold.OathholdLaw;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -98,11 +99,20 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 		builder.define(PREVIEW_ELAPSED, -1.0F);
 	}
 
+    @Override public net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand){
+        if(hand==net.minecraft.world.InteractionHand.MAIN_HAND &&
+                player instanceof net.minecraft.server.level.ServerPlayer guest && KnightBeat.walkWith(this,guest))
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        return super.mobInteract(player,hand);
+    }
+
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, new OrderDrill(this));
 		goalSelector.addGoal(2, new GuardDetail(this));
+		goalSelector.addGoal(4, new KnightBeat(this));
 		goalSelector.addGoal(6, new OathCourse.Stroll(this, 0.78));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -203,6 +213,8 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		KnightBeat.wake(this,level);
+		if(isSleeping())return;
 
 		if (!empowered() && OathboundHalberdierRules.empowered(getHealth(), getMaxHealth())) {
 			entityData.set(EMPOWERED, true);

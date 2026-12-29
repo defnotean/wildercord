@@ -164,11 +164,17 @@ public final class OathSteel {
         }
         striking.putAll(metal);
         if(folder.equals("overhaul") && model.startsWith("oathbound_")){
+            // The haft can be put aside in the barracks. It shares the
+            // fighting wrist's rigid frame, including the warning cue.
+            if(metal.containsKey("sword") && bones.containsKey("haft")){
+                assemble("sword",bones,anim,"sword","haft");
+                metal.put("sword",striking.get("sword"));
+            }
             for(String name:metal.keySet()){
                 switch(name){
-                    case "edge" -> assemble(name,bones,anim,"sword","edge","pommel");
+                    case "edge" -> assemble(name,bones,anim,"sword","haft","edge","pommel");
                     case "board" -> assemble(name,bones,anim,"off","board");
-                    case "sword","pommel" -> assemble(name,bones,anim,"sword","pommel");
+                    case "sword","pommel" -> assemble(name,bones,anim,"sword","haft","pommel");
                 }
             }
         }

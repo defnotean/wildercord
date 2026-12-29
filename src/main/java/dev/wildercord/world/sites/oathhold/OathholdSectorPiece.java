@@ -88,6 +88,7 @@ public final class OathholdSectorPiece extends StructurePiece {
 	private static void homes(OathholdCanvas canvas, boolean furnished) {
 		LamplightRooms.place(canvas);
 		ShipwrightRow.place(canvas);
+        BridgeGuardroom.place(canvas);
 		if(furnished)CivicRoads.furnish(canvas);
 	}
 }

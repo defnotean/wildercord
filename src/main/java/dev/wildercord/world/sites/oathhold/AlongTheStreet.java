@@ -19,7 +19,7 @@ import static java.lang.Math.*;
  */
 final class AlongTheStreet {
     enum Progress { WALKING, ARRIVED, BLOCKED, UNLOADED }
-    private final OathholdCitizen actor;
+    private final net.minecraft.world.entity.PathfinderMob actor;
     private CivicRoads.@Nullable Walk using;
     private int index,step,stuck,tired;
     private BlockPos latch;
@@ -27,7 +27,7 @@ final class AlongTheStreet {
     private double best=Double.POSITIVE_INFINITY;
     private int detour;
     private boolean back;
-    AlongTheStreet(OathholdCitizen actor){this.actor=actor;}
+    AlongTheStreet(net.minecraft.world.entity.PathfinderMob actor){this.actor=actor;}
     int index(){return index;}
     int stuck(){return stuck;}
     void loseWay(){

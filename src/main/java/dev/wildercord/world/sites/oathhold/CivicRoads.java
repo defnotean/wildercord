@@ -38,6 +38,15 @@ final class CivicRoads {
         final Place place;
         final int neighbour;
         private final int[] path;
+        Walk(List<BlockPos> marks,int from,int to){
+            place=Place.HOME;
+            neighbour=0;
+            path=new int[marks.size()];
+            for(int i=0;i<path.length;i++){
+                var q=marks.get(i);
+                path[i]=pack(q.getX(),q.getY(),q.getZ()) | (i>=from && i<=to?1<<30:0);
+            }
+        }
         Walk(DataInputStream in,int post,boolean bed)throws IOException{
             int k=bed?0:in.readUnsignedByte();
             if(k>=Place.values().length)throw new IOException("unknown place");

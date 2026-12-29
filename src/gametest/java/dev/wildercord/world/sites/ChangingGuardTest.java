@@ -1,0 +1,103 @@
+package dev.wildercord.world.sites;
+
+import dev.wildercord.folk.Life;
+import dev.wildercord.world.sites.oathhold.KnightBeat;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** On Clock Road. Only the sky clock and spectator move between scenes. */
+public final class ChangingGuardTest extends FourTradesTest {
+    @Override protected int distance(){return 6;}
+    @Override protected int delay(boolean init){return init?39:5;}
+    @Override protected int fieldOfView(){return 66;}
+    private final Mob[] watch=new Mob[3];
+    private final UUID[] ids=new UUID[3];
+    private int supplies;
+    private boolean slept,ate,relief,answered,next,returned;
+    private Vec3 onWatch;
+    private int remaining(){
+        var pos=new BlockPos(0,178,377);
+        check(level.getBlockEntity(pos) instanceof BarrelBlockEntity,"stores "+level.getBlockState(pos));
+        var b=(BarrelBlockEntity)level.getBlockEntity(pos);
+        return b.getItem(0).getCount()+b.getItem(1).getCount();
+    }
+    private void muster(){
+        var area=new AABB(pos(-18,-2,321),pos(18,21,424));
+        var roster=level.getEntitiesOfClass(Mob.class,area,KnightBeat::posted);
+        var slots=List.of(4,5,16);
+        for(int i=0;i<3;i++){
+            int id=slots.get(i);
+            var members=roster.stream().filter(a->KnightBeat.number(a)==id).toList();
+            check(members.size()==1,"post "+id+" in "+roster.stream().map(KnightBeat::name).toList());
+            watch[i]=members.getFirst();
+            ids[i]=watch[i].getUUID();
+        }
+        supplies=remaining();
+        check(supplies==21,"bread and cod "+supplies);
+    }
+    private boolean log(int a,int b,String action){
+        return Life.history(watch[a]).memories().stream().anyMatch(m->m.other().equals(ids[b]) && m.subject().equals(action));
+    }
+    private void tally(String phase){
+        server(()->{
+            StringBuilder s=new StringBuilder("THIRD CHIME ").append(phase).append(" ").append(level.getOverworldClockTime());
+            for(int i=0;i<3;i++){
+                var m=watch[i];
+                check(m.isAlive() && m.getUUID().equals(ids[i]),"same watch");
+                s.append("  ").append(KnightBeat.name(m)).append(" ").append(m.blockPosition().toShortString());
+                s.append(" ").append(m.isSleeping()?"bunk":KnightBeat.action(KnightBeat.pose(m)));
+                if(m.getTarget()!=null)s.append(" target ").append(m.getTarget().getName().getString());
+            }
+            slept|=watch[1].isSleeping() && watch[1].getSleepingPos().orElseThrow().equals(new BlockPos(-1,178,371));
+            ate|=remaining()==supplies-1 && watch[2].getY()>177.5;
+            relief|=log(0,1,"passed_the_keys");
+            answered|=log(1,0,"took_the_keys");
+            next|=watch[2].isSleeping() && watch[2].getSleepingPos().orElseThrow().equals(new BlockPos(1,178,371));
+            returned|=onWatch!=null && onWatch.distanceTo(watch[1].position())>9 && watch[1].getY()<171;
+            System.out.println(s+" food "+remaining()+" first "+slept+" relief "+relief+"/"+answered+" second "+next);
+        });
+    }
+    private void observe(String phase,int slices){
+        for(int i=0;i<slices;i++){client.waitTicks(42);tally(phase+i);}
+    }
+    @Override protected void record(){
+        time(2410);
+        street("watches",-49,305,48,431,true);
+        view("third_chime",3.12,3.61,394.6,0,7.8,374);
+        server(this::muster);
+        observe("in",2);
+        view("steps",-2.01,4.76,385.6,-4,4.14,378.7);
+        observe("stairs",5);
+        view("landing",1.91,11.54,374.5,-3.5,10.22,374.2);
+        observe("end",5);
+        view("cots",2.2,11.42,375.23,-1,9.69,371.3);
+        view("bread",-2.87,10.54,374.42,1,10.17,376.32);
+        observe("rest",4);
+        time(8350);
+        observe("reveille",3);
+        view("coming_down",-2.02,4.53,385.7,-4,4.5,378.58);
+        observe("out",6);
+        time(8920);
+        observe("change",4);
+        view("key",.43,2.61,377.65,0,2.42,373);
+        observe("word",5);
+        view("book",3.56,2.58,369.57,0,2.28,373);
+        observe("exchange",3);
+        server(()->onWatch=watch[1].position());
+        time(10000);
+        observe("away",6);
+        view("relief",3.2,2.71,381,0,2.31,372.8);
+        observe("turn",8);
+        view("second",-3.37,11.26,374.6,1,9.49,371);
+        time(13700);
+        observe("patrol",7);
+        check(slept && ate,"Des asleep "+slept+" Olvan ate "+ate);
+        check(relief && answered,"both halves of handover "+relief+" "+answered);
+        check(next && returned,"Olvan asleep "+next+" Des on rounds "+returned);
+    }
+}

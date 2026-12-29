@@ -161,6 +161,7 @@ public final class OathholdLaw {
 	public static void init() {
 		OathholdJustice.init();
         GuardDetail.init();
+        KnightBeat.init();
 		ExchangeTime.init();
 		TurningGlass.init();
 		ShipyardWheel.init();
