@@ -51,7 +51,7 @@ public final class StreetVoices {
         Speech.Line line=Speech.get(cue.key());
         if(line==null || cue.range()<=0 || !cue.viable(mc.level.getGameTime(),line.ticks())
             || !(mc.level.getEntity(cue.id()) instanceof LivingEntity who)
-            || !cue.matches(who.getUUID(),who.getId()) || !who.isAlive() || !who.getName().getString().startsWith(line.speaker())
+            || !cue.matches(who.getUUID(),who.getId()) || !who.isAlive() || !Utterance.fits(who,line)
             || cue.volume()==Utterance.PRIVATE && cue.listener()!=mc.player.getId())return;
         if(old!=null)old.cancel();
         else if(voices.size()>=NEARBY){
@@ -158,6 +158,9 @@ public final class StreetVoices {
         return null;
     }
     static @Nullable SpeakingPose pose(OathholdCitizen actor,float yaw){
+        return pose(actor,yaw,actor.atSill().id());
+    }
+    static @Nullable SpeakingPose pose(LivingEntity actor,float yaw,int seed){
         var turn=current(actor.getId());
         if(turn==null)return null;
         boolean speaking=turn.actor==actor;
@@ -168,7 +171,7 @@ public final class StreetVoices {
             h=clamp(net.minecraft.util.Mth.wrapDegrees((float)toDegrees(atan2(-d.x,d.z))-yaw),-48,48);
             v=clamp(toDegrees(atan2(d.y,d.horizontalDistance())),-32,33);
         }
-        return SpeakingPose.frame(turn.line,turn.ms(),speaking,h,v,actor.atSill().id());
+        return SpeakingPose.frame(turn.line,turn.ms(),speaking,h,v,seed);
     }
 
     public record State(String key,int ms,int id,boolean submitted,boolean playing){}
@@ -191,7 +194,7 @@ public final class StreetVoices {
         if((near==null || near.cue.volume()!=Utterance.PRIVATE) && InPassing.paint(mc,g,near!=null))return;
         if(near==null)return;
         var font=mc.font;
-        var text=Component.literal(near.line.speaker()+"  ").withColor(0xFAD193)
+        var text=Component.literal(Utterance.label(near.actor,near.line)+"  ").withColor(0xFAD193)
             .append(Component.literal(near.line.words()).withColor(0xFFF3D7));
         int width=min(min(g.guiWidth()-32,362),font.width(text)+16);
         if(width<76)return;

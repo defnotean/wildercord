@@ -1703,6 +1703,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.SteelOnStoneTest"]
   },
+  "chipped-stone": {
+    "description": "Hear the pupils in Ember, keep a confidence, give plain wool, find cover at the west stone and visit after reloading.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.TheChippedStoneTest"]
+  },
+  "one-day-off": {
+    "description": "Three practice courts, two simultaneous simulated visitors, a betrayed confidence, missed commitment, refusal and repair.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.OneDayOffTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

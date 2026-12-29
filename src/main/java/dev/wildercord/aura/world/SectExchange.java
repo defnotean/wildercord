@@ -44,7 +44,7 @@ public final class SectExchange {
         if(actor.exchange().meeting!=null || actor.isSleeping() || actor.busy() || !actor.isAlive()
             || actor.isRemoved() || !actor.resident() || !actor.friends().free(stamp))return false;
         var p=actor.plan();
-        if(p.beat()!=Beat.NONE || actor.gathering().active(clock) || actor.life().hungry())return false;
+        if(SpareLesson.reserved(actor) || p.beat()!=Beat.NONE || actor.gathering().active(clock) || actor.life().hungry())return false;
         return switch(p.duty()){
             case SLEEP, EAT, COOK, PREPARE, SERVE, DELIVER, WATER, PROVISIONS -> false;
             default -> true;
@@ -137,7 +137,7 @@ public final class SectExchange {
     }
 
     void episode(SectMember actor,Plan plan,long time,SectMember other){
-        if(other==null || plan.beat()==Beat.MISCHIEF)return;
+        if(other==null || plan.beat()==Beat.MISCHIEF || SpareLesson.episode(actor,other,plan,time))return;
         long day=Math.floorDiv(time,24000L);
         boolean repair=plan.beat()==Beat.REPAIR;
         long code=day*32+plan.event().ordinal()*2+(repair?1:0);

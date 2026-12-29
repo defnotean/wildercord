@@ -63,11 +63,30 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
     }
     private static int number(@Nullable LivingEntity who){return who==null?-1:who.getId();}
 
+    /** The named citizens have their printed names on both sides. A
+     * school roll has a local family name and a translated rank. Match
+     * the voice to its synchronized seat, never to a substring of it. */
+    public static boolean fits(LivingEntity actor,Speech.Line line){
+        if(actor instanceof dev.wildercord.aura.world.SectMember member){
+            if(!dev.wildercord.aura.world.MastersRules.schoolId(member.school()).equals("ember"))return false;
+            return switch(member.person()){
+                case INNER -> line.key().startsWith("cuff/");
+                case WANDERER -> line.key().startsWith("pebble/");
+                case INSTRUCTOR -> line.key().startsWith("slate/");
+                default -> false;
+            };
+        }
+        return actor instanceof dev.wildercord.world.sites.oathhold.OathholdCitizen
+            && actor.getName().getString().startsWith(line.speaker());
+    }
+    public static String label(LivingEntity actor,Speech.Line line){
+        return actor instanceof dev.wildercord.aura.world.SectMember?actor.getName().getString():line.speaker();
+    }
     public static int begin(LivingEntity actor,@Nullable LivingEntity to,@Nullable LivingEntity other,
                             String key,int volume){
         if(!(actor.level() instanceof ServerLevel level) || !actor.isAlive() || actor.isRemoved())return 0;
         var line=Speech.get(key);
-        if(line==null || !actor.getName().getString().startsWith(line.speaker()) || volume<QUIET || volume>=STOP)return 0;
+        if(line==null || !fits(actor,line) || volume<QUIET || volume>=STOP)return 0;
         if(volume==PRIVATE && !(to instanceof ServerPlayer))return 0;
         if(to!=null && (to.level()!=level || !to.isAlive() || to.distanceToSqr(actor)>400))return 0;
         if(other!=null && (other.level()!=level || !other.isAlive() || other.distanceToSqr(actor)>400))other=null;
@@ -119,7 +138,7 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             if(ServerPlayNetworking.canSend(p,TYPE))ServerPlayNetworking.send(p,cue);
             else {
                 var line=Speech.get(cue.key);
-                if(line!=null)p.sendSystemMessage(Component.literal(line.speaker()+"   ·   "+line.words()));
+                if(line!=null)p.sendSystemMessage(Component.literal(label(actor,line)+"   ·   "+line.words()));
             }
         }
     }

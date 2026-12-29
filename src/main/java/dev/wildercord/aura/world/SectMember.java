@@ -52,6 +52,10 @@ public final class SectMember extends PathfinderMob {
     public void setGrounds(boolean enabled){gathering.grounds(enabled);}
     private static final EntityDataAccessor<Component> VOICE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.COMPONENT);
     private static final EntityDataAccessor<Long> FADE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> WRIST=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.INT);
+    public int wrist(){return entityData.get(WRIST);}
+    void wrist(int condition){if(wrist()!=condition)entityData.set(WRIST,condition);}
+    private final SpareLesson chippedStone=new SpareLesson();
     private final SectExchange exchange=new SectExchange();
     private SectFriends friends=new SectFriends(SectCast.NOVICE,0);
     public SectFriends friends(){return friends;}
@@ -247,7 +251,9 @@ public final class SectMember extends PathfinderMob {
         var trip=gathering.choose(this,calendar,time);
         if(trip!=calendar)return trip;
         var chores=hearth.choose(this,calendar,time);
-        return chores==calendar?exchange.choose(this,chores):chores;
+        if(chores!=calendar)return chores;
+        var lesson=SpareLesson.duty(this,calendar,time);
+        return lesson==calendar?exchange.choose(this,chores):lesson;
     }
     void reconsider(){schedule=null;}
     public BlockPos destination(){return destination==null?blockPosition():destination;}
@@ -285,6 +291,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(CHANGED,0L);
         builder.define(FITNESS,0);
         builder.define(VOICE,Component.empty());
+        builder.define(WRIST,0);
         builder.define(FADE,0L);
         builder.define(START,0L);
         builder.define(PLATE,0L);
@@ -430,6 +437,7 @@ public final class SectMember extends PathfinderMob {
         }
         if(awaitingBread(now))return;
         if(now<until && visitor!=null && visitor.isAlive() && !visitor.isRemoved()
+                && (!(visitor instanceof ServerPlayer guest) || now+54>=until || FolkTalk.listening(guest,this))
                 && visitor.level()==level && distanceToSqr(visitor)<100){
             if(now>=speaking && action()==BOW)act(TALK);
             getLookControl().setLookAt(visitor,22,18);
@@ -440,6 +448,7 @@ public final class SectMember extends PathfinderMob {
         if(camp.visit(this,now) || company.tick(this,level,now))return;
         if(resident()){
             gathering.update(this,level,level.getOverworldClockTime());
+            if(chippedStone.tick(this,level,now))return;
             exchange.tick(level,this,level.getOverworldClockTime());
             if(!sparring.tick(this,level,now))day(level);
             return;
@@ -490,6 +499,7 @@ public final class SectMember extends PathfinderMob {
 
     @Override public void tick(){
         super.tick();
+        if(!level().isClientSide())dev.wildercord.folk.Utterance.tick(this);
         if(!level().isClientSide() && isSleeping() && resident() &&
                 (plan().duty()!=SectDuty.SLEEP || !level().getBlockState(pillow()).is(net.minecraft.tags.BlockTags.BEDS))){
             if(Math.floorMod(level().getOverworldClockTime(),24000)<6000)life.sleptThroughDawn();
@@ -601,6 +611,10 @@ public final class SectMember extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
         if(plate()!=0)return InteractionResult.SUCCESS;
+        if(player instanceof ServerPlayer other && SpareLesson.cast(this) && talkingWithAnother(other)){
+            other.sendOverlayMessage(Component.literal("They're still talking. Give them a moment."));
+            return InteractionResult.SUCCESS;
+        }
         if(player instanceof ServerPlayer server && !company.use(this,server) && !FolkTalk.greet(server,this))return InteractionResult.PASS;
         return InteractionResult.SUCCESS;
     }
@@ -610,7 +624,12 @@ public final class SectMember extends PathfinderMob {
         return "sect/"+school()+"/"+home+"/"+seat.rig();
     }
 
+    boolean talkingWithAnother(ServerPlayer guest){
+        return visitor instanceof ServerPlayer p && p!=guest && until>level().getGameTime()
+            && FolkTalk.listening(p,this) && FolkTalk.inConversation(p);
+    }
     public void speak(ServerPlayer player,boolean hello,boolean finished){
+        if(hello)chippedStone.leave(this);
         if(finished && !hello){
             if(visitor==player)until=0;
             return;

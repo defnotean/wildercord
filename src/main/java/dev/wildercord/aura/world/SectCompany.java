@@ -49,7 +49,7 @@ public final class SectCompany {
     }
 
     static boolean free(SectMember m){
-        if(!m.resident() || m.life().hungry() || m.life().tired() || m.isSleeping())return false;
+        if(!m.resident() || SpareLesson.reserved(m) || SpareLesson.resting(m) || m.life().hungry() || m.life().tired() || m.isSleeping())return false;
         if(m.gathering().active(m.level().getOverworldClockTime()))return false;
         var p=m.plan();
         if(p.beat()!=SectDay.Beat.NONE)return false;
@@ -57,6 +57,11 @@ public final class SectCompany {
             case COOK, SERVE, PREPARE, DELIVER, PROVISIONS, EAT, SLEEP -> false;
             default -> true;
         };
+    }
+    boolean catchLesson(SectMember m,ServerPlayer p){
+        if(!reserve(m,p,Activity.PRACTICE))return false;
+        sequence=java.util.List.of(RoadForm.Cut.SCYTHE,RoadForm.Cut.ASCEND,RoadForm.Cut.RIPOSTE);
+        return true;
     }
     boolean ribbon(SectMember m,ServerPlayer p,int style){
         return Friendship.of(p,m).affinity()>=8 && EighthTurn.knows(EighthTurn.card(p),style)

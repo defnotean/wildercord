@@ -2574,6 +2574,57 @@
     "time_wind": {
       "part": "time"
     },
+    "voice_cuff_alone": {
+      "part": "voice"
+    },
+    "voice_cuff_ask": {
+      "part": "voice"
+    },
+    "voice_cuff_broom": {
+      "part": "voice"
+    },
+    "voice_cuff_crack": {
+      "part": "voice"
+    },
+    "voice_cuff_flinch": {
+      "part": "voice"
+    },
+    "voice_cuff_know": {
+      "part": "voice"
+    },
+    "voice_cuff_late": {
+      "part": "voice"
+    },
+    "voice_cuff_lesson": {
+      "part": "voice"
+    },
+    "voice_cuff_place": {
+      "part": "voice"
+    },
+    "voice_cuff_quiet": {
+      "part": "voice"
+    },
+    "voice_cuff_recovery": {
+      "part": "voice"
+    },
+    "voice_cuff_sheet": {
+      "part": "voice"
+    },
+    "voice_cuff_speak": {
+      "part": "voice"
+    },
+    "voice_cuff_stranger": {
+      "part": "voice"
+    },
+    "voice_cuff_tease": {
+      "part": "voice"
+    },
+    "voice_cuff_trust": {
+      "part": "voice"
+    },
+    "voice_cuff_wrap": {
+      "part": "voice"
+    },
     "voice_esme_alone": {
       "part": "voice"
     },
@@ -2668,6 +2719,72 @@
       "part": "voice"
     },
     "voice_hua_want": {
+      "part": "voice"
+    },
+    "voice_pebble_admit": {
+      "part": "voice"
+    },
+    "voice_pebble_book": {
+      "part": "voice"
+    },
+    "voice_pebble_chip": {
+      "part": "voice"
+    },
+    "voice_pebble_coins": {
+      "part": "voice"
+    },
+    "voice_pebble_cover": {
+      "part": "voice"
+    },
+    "voice_pebble_hand": {
+      "part": "voice"
+    },
+    "voice_pebble_lie": {
+      "part": "voice"
+    },
+    "voice_pebble_stayed": {
+      "part": "voice"
+    },
+    "voice_pebble_step": {
+      "part": "voice"
+    },
+    "voice_pebble_stood": {
+      "part": "voice"
+    },
+    "voice_pebble_teach": {
+      "part": "voice"
+    },
+    "voice_pebble_thanks": {
+      "part": "voice"
+    },
+    "voice_pebble_turn": {
+      "part": "voice"
+    },
+    "voice_pebble_what": {
+      "part": "voice"
+    },
+    "voice_slate_back": {
+      "part": "voice"
+    },
+    "voice_slate_fair": {
+      "part": "voice"
+    },
+    "voice_slate_flat": {
+      "part": "voice"
+    },
+    "voice_slate_name": {
+      "part": "voice"
+    },
+    "voice_slate_safe": {
+      "part": "voice"
+    },
+    "voice_slate_watch": {
+      "part": "voice"
+    },
+    "voice_slate_what": {
+      "part": "voice"
+    },
+    "voice_slate_wrist": {
       "part": "voice"
     },
     "voice_valo_ask": {

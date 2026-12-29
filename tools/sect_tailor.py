@@ -425,7 +425,7 @@ def carry(d):
             (1,-12,3),(1,21,-4)),
         11:(hold(39,65,-3,reach=56,out=3,roll=15),hold(26,64,68,reach=49,out=2),
             (1,-7,-5),(1,9,2)),
-        18:(hold(19,54,4,reach=13,out=14,roll=5),hold(55,81,-5,reach=-12,out=34,roll=56),
+        18:(hold(19,54,4,reach=13,out=14,roll=5),hold(57,84,-4,reach=-19,out=28,roll=-56),
             (3,5,1),(0,-11,2)),
         19:(hold(101,63,87,out=16,reach=4),hold(13,48,0,out=13,roll=-5),
             (-6,9,3),(-2,-11,1))

@@ -21,7 +21,7 @@ import static net.minecraft.commands.Commands.literal;
 /** Walking up to ask is separate from consent. One caller gets the
  * pavement near each player. An unacknowledged offer never opens a
  * screen, and rejoining a server cannot empty a queue of requests. */
-final class Knock {
+public final class Knock {
     private Knock(){}
     static final int NEVER=0, OCCASIONAL=1, NEIGHBOURS=2, OFTEN=3;
     record Space(int frequency,long quiet,UUID companion,long until){
@@ -45,15 +45,15 @@ final class Knock {
         Wildercord.id("company"),b->b.persistent(Space.CODEC).copyOnDeath());
     private static final WeakHashMap<MinecraftServer,HashMap<UUID,Long>> visitors=new WeakHashMap<>();
     static Space space(ServerPlayer p){return p.getAttachedOrElse(ROOM,Space.CLEAR);}
-    static boolean peaceful(LivingEntity e){
+    public static boolean peaceful(LivingEntity e){
         if(!e.isAlive() || e.isSpectator() || e.isSleeping() || e.isPassenger() || e.hurtTime>0)return false;
         int stamp=Math.max(e.getLastHurtByMobTimestamp(),e.getLastHurtMobTimestamp());
         return stamp<=0 || e.tickCount-stamp>=106;
     }
-    static boolean free(ServerPlayer p,LivingEntity host){
+    public static boolean free(ServerPlayer p,LivingEntity host){
         return space(p).free(p.level().getGameTime(),host.getUUID());
     }
-    static boolean begin(ServerPlayer p,LivingEntity host){
+    public static boolean begin(ServerPlayer p,LivingEntity host){
         long now=p.level().getGameTime();
         if(!space(p).welcomes(now) || p.tickCount<132 || !peaceful(p) || !peaceful(host)
             || host.level()!=p.level() || dev.wildercord.folk.Utterance.listening(p)
@@ -67,12 +67,12 @@ final class Knock {
         reserve(p,host,680);
         return true;
     }
-    static boolean reserve(ServerPlayer p,LivingEntity host,long ticks){
+    public static boolean reserve(ServerPlayer p,LivingEntity host,long ticks){
         if(!free(p,host))return false;
         p.setAttached(ROOM,space(p).reserving(p.level().getGameTime(),host.getUUID(),ticks));
         return true;
     }
-    static void finish(ServerPlayer p,LivingEntity host){
+    public static void finish(ServerPlayer p,LivingEntity host){
         var s=space(p);
         if(!s.companion.equals(host.getUUID()))return;
         p.setAttached(ROOM,new Space(s.frequency,s.quiet,LifeHistory.NONE,-1));

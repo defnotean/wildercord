@@ -124,12 +124,15 @@ class Person:
         h.box('skin',0,23.22,0,4.2,1.6,3.95)
         f.box('skin',0,26.61,-4.36,.75+face%3*.13,.51+(face*3%4)*.08,.54+(face*7%5)*.07)
         m.box('lip',0,25.43,-4.29,1.55,.32,.22)
+        # Keep both large irises at distance. A close performance can
+        # now replace them without covering the lids with a skin patch.
+        eyes=h.joint('still_eyes',0,23.25,0) if role in ('inner','wanderer','instructor') else h
         for s in S:
             h.box('skin',4.35*s,26.85,.16,1.03,1.84,1.6)
             if not bald:h.box(hair,s*4.09,29.48,-.85,1.0,3.55,5.28)
             x=s*(1.84+(face*3%5)*.082)
-            h.box('white',x,27.58,-4.29,1.94+.09*(face%3),1.24+.08*(face%4),.27)
-            h.box(eye,x-s*.12,27.56,-4.51,1.14+.09*(face%3),1.26+.08*(face%4),.25)
+            eyes.box('white',x,27.58,-4.29,1.94+.09*(face%3),1.24+.08*(face%4),.27)
+            eyes.box(eye,x-s*.12,27.56,-4.51,1.14+.09*(face%3),1.26+.08*(face%4),.25)
             f.box('pupil',x-s*.14,27.81,-4.69,1.1,1.03,.23)
             f.box('white',x-.43,27.97,-4.85,.4,.43,.17)
             f.box('ink',x,28.24,-4.68,2.03,.29,.25)

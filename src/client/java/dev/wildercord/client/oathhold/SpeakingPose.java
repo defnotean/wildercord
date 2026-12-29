@@ -30,6 +30,34 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
         Action a;
         String key=line.key();
         switch(key){
+            case "cuff/crack","cuff/flinch","cuff/stranger","cuff/broom"->{
+                a=Action.COVER;
+                boolean forced=key.endsWith("flinch") || key.endsWith("broom");
+                double wince=arc(t,0,.196,.523);
+                cue=arc(t,.061,.417,.929);
+                response=arc(t,.428,.748,.958);
+                joy=forced?.91*response:.106;
+                anger=.21*wince;worry=.452+.44*cue;tired=.25+.61*wince;
+                aside+=.812*cue;down-=.923*wince+.339*cue;
+                nod=1.126*wince-.354*response;lean=.206*cue;tilt=-.179;
+            }
+            case "cuff/trust","cuff/wrap","cuff/place","cuff/ask"->{
+                a=Action.COVER;
+                double ease=smooth((t-.28)/.49);
+                boolean relieved=key.endsWith("wrap");
+                cue=.884-.704*ease;
+                response=ease;worry=.913-.46*ease;joy=relieved?.451*ease:.079;
+                tired=.34+.43*cue;aside-=.92*cue;down-=.761*cue;
+                lean=.132+.139*ease;nod+=.574*ease;tilt=.103;
+            }
+            case "slate/flat","pebble/step"->{a=Action.POINT;lean=.141;tilt=-.096;down-=.607*cue;nod*=1.5;}
+            case "slate/what","slate/fair","slate/watch","pebble/teach","pebble/stood"->{
+                a=Action.FOLD;worry=.218;lean=-.104;tilt=.129;anger=.354*cue;joy=.058;nod*=.535;
+            }
+            case "cuff/speak","cuff/late","pebble/lie","cuff/sheet","cuff/know"->{
+                a=Action.FOLD;anger=key.endsWith("late")?.09:.506+.42*cue;
+                joy=-.319;worry=.278+.317*response;down-=.452*response;aside+=.471*response;lean=-.163;
+            }
             case "hua/finger"->{
                 a=Action.COVER;
                 // The first "just" ends at 720 ms, followed by a breath,
@@ -43,17 +71,17 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
                 tired=.24+.51*hide;nod=1.2*hide+.87*response;tilt=-.118;lean=.154*hide;
             }
             case "hua/still","esme/thread"->{a=Action.SHOW;joy=.27+.369*cue;down-=.412*cue;tilt=-.111;}
-            case "esme/thumb","hua/want","esme/friend","valo/offer","esme/cover"->{
+            case "pebble/hand","slate/wrist","pebble/what","cuff/alone","esme/thumb","hua/want","esme/friend","valo/offer","esme/cover"->{
                 a=Action.REACH;lean=.128;worry=.451+.321*response;joy=.238-.192*response;down-=.487*response;
             }
-            case "hua/hush","esme/trust","esme/bite"->{
+            case "cuff/quiet","hua/hush","esme/trust","esme/bite"->{
                 a=Action.HUSH;tilt=.108;worry=.421+.327*cue;lean=.174;aside-=.72*response;
             }
-            case "esme/shoes","esme/boot","esme/return","valo/shop","hua/line"->{
+            case "pebble/coins","cuff/tease","esme/shoes","esme/boot","esme/return","valo/shop","hua/line"->{
                 a=Action.LAUGH;joy=.683+.278*cue;tilt=.136;nod=.734*nod+cue*.671*sin(ms*.018);
                 lean=-.129;down+=.36*cue;
             }
-            case "hua/rest","hua/thanks","esme/bread","esme/home","hua/quiet","valo/spring"->{
+            case "slate/safe","pebble/stayed","pebble/thanks","pebble/admit","pebble/cover","hua/rest","hua/thanks","esme/bread","esme/home","hua/quiet","valo/spring"->{
                 a=Action.THANK;joy=.202+.416*response;worry=.47*(1-t);tilt=-.109;
                 nod=1.381*arc(t,.18,.531,.967);lean=.096;
             }
@@ -62,13 +90,13 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
                 worry=.409+.207*cue;joy=-.181;aside+=.47*cue;down-=.391*response;lean=-.14;
             }
             case "hua/short","hua/coin"->{a=Action.HAND;tired=.791;worry=.421;joy=.07;lean=.12;}
-            case "esme/found","esme/bite2","valo/back","hua/better"->{
+            case "pebble/chip","slate/back","cuff/lesson","esme/found","esme/bite2","valo/back","hua/better"->{
                 a=Action.GREET;joy=.867+.11*response;tilt=.073;nod=-.83*nod;
                 cue=arc(t,0,.283,.887);response=sin(ms*.016)*cue;
             }
-            case "esme/walk","valo/close"->{a=Action.POINT;joy=.571;tilt=-.081;}
-            case "hua/shoe","valo/knew","esme/later"->{a=Action.COUNT;joy=.39;tilt=-.124;aside-=.44*cue;}
-            case "valo/ask","esme/fish"->{a=Action.SHOW;joy=.61;lean=.121;tilt=.113;}
+            case "pebble/turn","esme/walk","valo/close"->{a=Action.POINT;joy=.571;tilt=-.081;}
+            case "pebble/book","slate/name","hua/shoe","valo/knew","esme/later"->{a=Action.COUNT;joy=.39;tilt=-.124;aside-=.44*cue;}
+            case "cuff/recovery","valo/ask","esme/fish"->{a=Action.SHOW;joy=.61;lean=.121;tilt=.113;}
             default->a=Action.LEAN;
         }
         if(!mine){

@@ -3,6 +3,7 @@
 python tools/performance.py --check        # audit the committed clips, no models needed
 python tools/performance.py --align        # forced alignment from those same clips
 python tools/performance.py --master esme=...wav --master hua=...wav --align
+python tools/performance.py --master cuff=...wav --master pebble=...wav --master slate=...wav --align
 python tools/feel/build.py --merge         # then regenerate language via generate_assets
 
 The private source recordings are optional. Cutting verifies each SHA-256 first.
@@ -91,6 +92,13 @@ def cut(actor, path, person):
     for i, take in enumerate(takes):
         key = actor + "/" + take["key"]
         lo, hi = cuts[i:i+2]
+        # Room clicks and false starts can be present before a clean
+        # reading. Keep the retake boundary in the production manifest.
+        if "in" in take:
+            at = round(take["in"] * FRAMES)
+            if not lo <= at < hi or rms[at] > .007:
+                raise ValueError(f"Bad take boundary on {key}")
+            lo = at
         active = np.nonzero(rms[lo:hi] > .0017)[0]
         start, end = max(lo, lo + active[0] - 8), min(hi, lo + active[-1] + 13)
         wave = signal[start*window:end*window] * gain

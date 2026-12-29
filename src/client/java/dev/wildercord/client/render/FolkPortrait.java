@@ -358,6 +358,7 @@ public final class FolkPortrait {
 
     private static Frame student(SectMember m,LivingEntityRenderState v,float partial){
         TravellerView.captureLesson(m,v,partial);
+        dev.wildercord.client.oathhold.AtTheStone.capture(m,v);
         var sparring=SparringView.sample(m,v,partial);
         if(sparring!=null)v.setData(MATCH,sparring);
         var role=m.rank();
@@ -572,8 +573,10 @@ public final class FolkPortrait {
             LaneHands.draw(v,stack,collector,mesh,base,age,action,s.t,s.weight,v.scale*s.scale);
             if(s.hand!=null)PracticeSteel.draw(s.hand,mesh,stack,collector,base,age,action,s.t,s.weight,
                 s.age,v.distanceToCameraSq,light,overlay);
-            collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
+            if(!dev.wildercord.client.oathhold.AtTheStone.submit(v,stack,collector,mesh,skin,base,age,action,
+                    s.t,s.weight,s.kit,s.palette,light,overlay))
+                collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
+                    (pose,buffer)->mesh.resident(base,age,action,s.t,s.weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay,-1));
         }finally{
             stack.popPose();
         }

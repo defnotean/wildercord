@@ -115,7 +115,7 @@ final class SectVisits {
 
     private Page help(){
         var choices=new ArrayList<Choice>();
-        if(m.plan().event()!=SectDay.Incident.NONE)choices.add(ask("trouble",TROUBLE));
+        if(m.plan().event()!=SectDay.Incident.NONE && !SpareLesson.owns(m))choices.add(ask("trouble",TROUBLE));
         Component words;
         if(memory.shared(Part.HELP)){
             words=own(memory.request()==2?"thanks_b":"thanks_a");
@@ -182,6 +182,7 @@ final class SectVisits {
     }
 
     private Page incident(boolean offer,int id){
+        if(SpareLesson.owns(m))return TheBandage.gone();
         var plan=m.plan();
         if(plan.event()==SectDay.Incident.NONE || id!=plan.event().ordinal())return response(t("moved"));
         var pair=SectDay.pair(plan.event());

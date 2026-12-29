@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
  * not replace a different player's answer or grant duplicate rewards. */
 public record Friendship(List<Memory> entries){
     public static final int LIMIT=1024;
-    public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT, LETTER, HISTORY, VERDICT, WING, HOMELETTER, PLEDGE, CLASS, CATCH, TURN, CAMP, KITCHEN, PRESS, LANTERN, STARS, WISH, RUSK}
+    public enum Part {STORY, TRUST, MEAL, PRACTICE, WALK, HELP, PACK, EVENT, CHAT, LETTER, HISTORY, VERDICT, WING, HOMELETTER, PLEDGE, CLASS, CATCH, TURN, CAMP, KITCHEN, PRESS, LANTERN, STARS, WISH, RUSK, WRIST, DRESSING, STONE, FORGIVE, DELIVERED, FAVOUR}
     public enum Tie {STRANGER, FAMILIAR, FRIEND, CLOSE, KIN}
     public static final Friendship EMPTY=new Friendship(List.of());
     public Friendship{
@@ -43,7 +43,7 @@ public record Friendship(List<Memory> entries){
         public boolean shared(Part kind){return (milestones&(1<<kind.ordinal()))!=0;}
         public boolean available(Part kind,long day){
             return switch(kind){
-                case STORY,TRUST,HELP,PACK,LETTER,HISTORY,VERDICT,WING,PLEDGE,WISH -> !shared(kind);
+                case STORY,TRUST,HELP,PACK,LETTER,HISTORY,VERDICT,WING,PLEDGE,WISH,WRIST,DRESSING,STONE,FORGIVE,DELIVERED,FAVOUR -> !shared(kind);
                 default -> day>lastDay || (day==lastDay && (today&(1<<kind.ordinal()))==0);
             };
         }
@@ -81,7 +81,7 @@ public record Friendship(List<Memory> entries){
         return new Friendship(all);
     }
 
-    public static void init(){java.util.Objects.requireNonNull(Data.VISITS);RibbonLesson.init();CourtHistories.init();}
+    public static void init(){java.util.Objects.requireNonNull(Data.VISITS);RibbonLesson.init();CourtHistories.init();FallenChalk.init();}
 
     private static Friendship journal(ServerPlayer guest){
         return guest.getAttachedOrElse(Data.VISITS,EMPTY);

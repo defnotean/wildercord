@@ -51,20 +51,31 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
             && joy>.33 && abs(aside)<.31 && sin(t*.061+f.id())>.76;
         int brow=old?0xefd8b5:f.job()==SillFolk.Job.ROWER || f.job()==SillFolk.Job.HORSE?0xa75a24:
             f.job()==SillFolk.Job.BREAD?0x8d2915:0x271622;
+        paint(d,t,k,f.id(),old,glasses,soft,facesAway,brow,IRIS[colour],SKIN[skin],FLUSH[skin],false);
+    }
+    void pupil(FairPaint d,int seat,double t,int detail){
+        boolean instructor=seat==16,inner=seat==13;
+        int skinTone=inner?0xf6bb96:instructor?0xf3a971:0xb47149;
+        int eyes=inner?0xa13534:instructor?0x542d24:0x6c646f;
+        int flush=inner?0xe98775:instructor?0xdf825e:0x884638;
+        paint(d,t,detail,seat,instructor,false,inner,false,0x2c202c,eyes,skinTone,flush,instructor);
+    }
+    private void paint(FairPaint d,double t,int k,int id,boolean old,boolean glasses,boolean soft,
+                       boolean facesAway,int brow,int iris,int tone,int blush,boolean beard){
         int ink=0x26131d;
         // The lens sits just in front of the lashes. The bridge is open
         // around the pupils so that gaze remains legible while working.
-        double spread=glasses?1.995:1.838+.113*(f.id()%4);
-        double angle=.17*anger-.21*worry-.046*joy;
+        double spread=beard?1.84:glasses?1.995:1.838+.113*(id%4);
+        double angle=(beard?.279:0)+.17*anger-.21*worry-.046*joy;
         for(int s:PAIR){
             double x=s*spread;
-            double upper=4.214+(f.id()%3)*.071;
-            double close=facesAway?.973:lid(s,f.id(),t);
+            double upper=4.214+(id%3)*.071;
+            double close=facesAway?.973:lid(s,id,t);
             double h=(1-close)*(soft?1.301:1.379);
             double cx=x+aside*.465-.067*s;
             if(h>.148){
                 d.box(x,upper-.174*close,-4.282,1.853,h,.287,0xffe4c3);
-                d.box(cx,upper+down*.262-.117*close,-4.482,1.081,h,.304,IRIS[colour]);
+                d.box(cx,upper+down*.262-.117*close,-4.482,1.081,h,.304,iris);
                 if(k>0){
                     d.box(cx-.049*s,upper+down*.276+.038-.165*close,-4.672,.809,h*.841,.165,ink);
                     if(h>.67)d.box(cx-.254,upper+.293+down*.151,-4.792,.297,.33,.147,0xffefd1);
@@ -77,24 +88,41 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
                 if(soft)d.box(s*1.036,.093,.023,.527,.33,.176,ink);
                 d.pop();
                 if(!glasses && h>.89 && k>1){
-                    d.box(s*2.716,3.274+joy*.086,-4.248,.948,.376,.187,FLUSH[skin]);
-                    d.box(s*3.271,3.505+joy*.096,-4.243,.261,.283,.173,FLUSH[skin]);
+                    d.box(s*2.716,3.274+joy*.086,-4.248,.948,.376,.187,blush);
+                    d.box(s*3.271,3.505+joy*.096,-4.243,.261,.283,.173,blush);
                 }
             }
             double y=(glasses?5.927:5.754)+worry*.426-.26*anger+.112*joy+s*aside*.219;
-            d.push(x,y,-4.455).lean(s*(angle-.079+.033*(f.id()%4))+.144*worry);
-            d.box(0,0,0,2.237,old?.512:.402+f.id()%3*.046,.576,brow);
+            d.push(x,y,-4.455).lean(s*(angle-.079+.033*(id%4))+.144*worry);
+            d.box(0,0,0,2.237,old?.512:.402+id%3*.046,.576,brow);
             if(k>1)d.box(s*1.164,-.079,.04,.58,.309,.448,brow);
             d.pop();
         }
         // Small stepped nose and cheek planes carry light without changing skin tone.
-        d.box(0,3.516,-4.497,old?1.114:.827,.779,.827,SKIN[skin]);
-        if(k>0)d.box(0,3.151,-4.472,old?1.101:.841,.241,.716,FLUSH[skin]);
+        d.box(0,3.516,-4.497,old?1.114:.827,.779,.827,tone);
+        if(k>0)d.box(0,3.151,-4.472,old?1.101:.841,.241,.716,blush);
         double smile=joy*.243-.241*worry-.179*anger;
         double openness=mouth.open();
         double w=mouth.width()*2.451+.426*max(0,joy);
         double y=2.194-.12*openness-.081*tired;
-        double z=-4.462-.431*mouth.round();
+        double z=(beard?-5.094:-4.462)-.431*mouth.round();
+        if(beard){
+            // Keep the instructor's split whiskers, stepped chin and scar.
+            double jaw=openness*.49;
+            d.box(0,.75-jaw,-4.47,5.2,1.67,1.49,brow);
+            d.box(0,.34-jaw,-4.86,3.61,1.71,1.15,0x191523);
+            for(int s:PAIR){
+                d.push(0,0,0).lean(-s*.26);
+                d.box(s*.73,3.006,-4.831,2.581,.79,.823,brow);
+                d.pop();
+                d.box(s*2.86,1.625-jaw*.55,-4.14,1.41,2.34,1.45,brow);
+                d.box(s*3.698,2.69,-3.62,1.02,2.98,1.96,0x191523);
+            }
+            d.push(2.93,2.94,-4.8).lean(-.49);
+            d.box(0,0,0,.35,1.93,.31,0x902d27);d.pop();
+            d.push(3.27,5.41,-4.44).lean(-.49);
+            d.box(0,0,0,.39,1.61,.33,0x902d27);d.pop();
+        }
         if(openness>.048){
             double a=openness*1.042;
             d.box(0,y-a*.367,z,w,a,.37,0x400e20);
@@ -102,7 +130,7 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
                 d.box(0,y+a*.093,z-.218,.88*w,min(a*.632,.416*mouth.teeth()),.133,0xffedcb);
             if(k>0 && mouth.tongue()>.08)
                 d.box(0,y-a*.682,z-.212,.651*w,min(a*.38,.413*mouth.tongue()),.14,0xc25a54);
-            if(k>0)d.box(0,y-a-.437,-4.206,1.937,.659,.364,SKIN[skin]);
+            if(k>0)d.box(0,y-a-.437,-4.206,1.937,.659,.364,tone);
         }
         d.box(0,y+.073,z-.171,w,.218,.205,LIP[skin]);
         if(openness>.072)d.box(0,y-.943*openness,z-.181,w*.84,.203,.211,LIP[skin]);

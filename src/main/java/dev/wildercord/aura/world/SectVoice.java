@@ -56,6 +56,10 @@ public record SectVoice(SectMember student) implements Speaker {
     }
 
     @Override public Page page(ServerPlayer guest,int route,VisitorBook book){
+        if(TheBandage.accepts(route)){
+            var lesson=TheBandage.find(student,guest);
+            return lesson==null?TheBandage.gone():lesson.choose(route);
+        }
         if(route>=dev.wildercord.lore.RoadLetters.POST)
             return dev.wildercord.lore.RoadLetters.read(guest,student,route,
                 ()->Friendship.record(guest,student,Friendship.Part.LETTER,16,0));
@@ -75,6 +79,8 @@ public record SectVoice(SectMember student) implements Speaker {
         if(route!=HOME || !student.resident())return page;
         Friendship.record(guest,student,Friendship.Part.CHAT,2,0);
         var menu=new java.util.ArrayList<>(page.menu());
+        var injury=TheBandage.find(student,guest);
+        if(injury!=null)menu.replaceAll(option->option.next()==TODAY?injury.topic():option);
         menu.add(SectVisits.ask("company",SectVisits.COMPANY));
         menu.add(SectVisits.ask("help",SectVisits.HELP));
         return new Page(page.words(),menu,page.remember());

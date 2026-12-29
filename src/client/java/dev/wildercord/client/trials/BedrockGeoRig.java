@@ -568,7 +568,7 @@ public final class BedrockGeoRig {
 			int off = node.index * 3;
 			// The search unwinds from the wrist toward the root. Apply
 			// the parent's rotation and then translation on the left.
-			Quaternionf q = quatBuffer[node.index];
+			Quaternionf q = joints == null ? quatBuffer[node.index] : joints.getOrDefault(node.name, quatBuffer[node.index]);
 			result.rotateLocal(q);
 			result.translateLocal(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
 		}
@@ -600,6 +600,32 @@ public final class BedrockGeoRig {
 	}
 
     private Map<String, Quaternionf> joints;
+    private boolean performing;
+
+    /** Read and draw from the very same layered pose. A performer
+     * keeps walking, breathing and holding the current tool. Overrides
+     * change only the named joints for this one submission. */
+    public synchronized Matrix4f posedSocket(String name, Map<String,Quaternionf> local,
+        String base,float time,String action,float seconds,float weight) {
+        joints=local;
+        try {
+            return socket(name,base,time,action,seconds,weight);
+        } finally {
+            joints=null;
+        }
+    }
+    public synchronized void performance(Map<String,Quaternionf> local,
+        String base,float time,String action,float seconds,float weight,String kit,int shades,
+        PoseStack.Pose root,VertexConsumer consumer,int light,int overlay) {
+        joints=local;
+        performing=true;
+        try {
+            resident(base,time,action,seconds,weight,0,0,kit,shades,root,consumer,light,overlay,-1);
+        } finally {
+            joints=null;
+            performing=false;
+        }
+    }
 
     /** A solved pose has no residual translation from an idle clip.
      * Matrices belong to the immutable render snapshot. The clip cache
@@ -656,8 +682,8 @@ public final class BedrockGeoRig {
                 (node.name.equals("haft") || node.name.equals("board") || node.name.equals("edge")
                 || node.name.equals("pommel")))return;
         // The near face has separate eyelids, brows, pupils and lips.
-        if("expression".equals(carried) && ("fine_face".equals(node.name) || "blink".equals(node.name)
-                || "mouth".equals(node.name)))return;
+        if((performing || "expression".equals(carried)) && ("fine_face".equals(node.name) || "blink".equals(node.name)
+                || "mouth".equals(node.name) || "still_eyes".equals(node.name)))return;
         if("kit_line".equals(carried) && (node.name.equals("carried_net") || node.name.equals("cod")))return;
         // The occupied pillow carries its own folded quilt. Do not let
         // bent feet, sleeves or everyday equipment cut through the cloth.
