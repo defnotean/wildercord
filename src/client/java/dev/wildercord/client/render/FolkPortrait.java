@@ -186,6 +186,10 @@ public final class FolkPortrait {
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
                 return;
             }
+            if(citizen.guardCue()!=0 && dev.wildercord.client.oathhold.WatchCallout.read(citizen,v,partial)){
+                if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
+                v.setData(KEY,snap);return;
+            }
             if(citizen.outing()!=0 && !citizen.atOars() && !citizen.isPassenger()){
                 var h=LaneHands.between(citizen,v,partial);
                 var off=new Frame(snap.role,snap.dye,snap.scale,snap.yaw,snap.age,h==null?null:h.motion(),
@@ -459,6 +463,8 @@ public final class FolkPortrait {
         float pitch=Mth.clamp(v.xRot,-31,33)*s.gaze;
         int overlay=OverlayTexture.pack(OverlayTexture.u(0),OverlayTexture.v(v.hasRedOverlay));
         int light=v.lightCoords;
+        if(dev.wildercord.client.oathhold.WatchCallout.submit(v,stack,collector,mesh,skin,s.palette,s.scale,light,overlay))
+            return;
         if(TravellerView.present(v)){
             partner.drawRig(v,stack,collector,mesh,skin);
             return;

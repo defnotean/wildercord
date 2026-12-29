@@ -1661,6 +1661,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.LightsOutTest"]
   },
+  "defend-market": {
+    "description": "A real halberd intercepts an attack at the counter. Check moving targets, a crossing neighbour, lost sight, a single reinforcement and a wounded watchman yielding.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.DefendMarketTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

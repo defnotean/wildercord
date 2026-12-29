@@ -131,13 +131,21 @@ public final class FighterRig {
      * and rotate the body at its pelvis before placing both palms. */
     public static void reach(Map<String,Quaternionf> joints,Quaternionf spine,float lift,
             int side,Vector3f point){
-        var socket=spine.transform(new Vector3f(6.25F*side,9.85F,.12F)).add(0,11.4F+lift,0);
+        reach(joints,spine,lift,side,point,6.25F);
+    }
+
+    /** Broader plate has a wider shoulder. Return the forearm bearing
+     * so a held object can be solved back into wrist space. */
+    static Quaternionf reach(Map<String,Quaternionf> joints,Quaternionf spine,float lift,
+                             int side,Vector3f point,float shoulder){
+        var socket=spine.transform(new Vector3f(shoulder*side,9.85F,.12F)).add(0,11.4F+lift,0);
         var relative=new Vector3f(point).sub(socket);
         keep(relative,1.45F,8.76F);
         var elbow=arm(relative,side);
         String name=side>0?"right":"left";
         joints.put("arm_"+name,new Quaternionf(spine).conjugate().mul(elbow.upper));
         joints.put("fore_"+name,new Quaternionf(elbow.upper).conjugate().mul(elbow.lower));
+        return elbow.lower;
     }
 
     /** A stage mark in model coordinates, including the ankle offset. */

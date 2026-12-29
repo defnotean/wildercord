@@ -30,7 +30,7 @@ public final class OathSteel {
     private final Map<String,Mesh> striking=new HashMap<>();
     private final Map<Integer,Map<String,Track>> clips=new HashMap<>();
 
-    private record Mesh(float[] vertices,int[] quads,List<String> lineage) {}
+    record Mesh(float[] vertices,int[] quads,List<String> lineage) {}
     private record Pose(float stamp,Vector3f offset,Quaternionf rotation) {}
     private record Track(Vector3f pivot,List<Pose> positions,List<Pose> rotations) {
         static List<Pose> read(JsonObject bone,String channel,boolean orientation) {
@@ -71,20 +71,20 @@ public final class OathSteel {
         }
     }
 
-    private static Vector3f vec(JsonElement v) {
+    static Vector3f vec(JsonElement v) {
         var a=v.getAsJsonArray();
         return new Vector3f(a.get(0).getAsFloat(),a.get(1).getAsFloat(),a.get(2).getAsFloat());
     }
     private static Quaternionf rot(Vector3f v) {
         return new Quaternionf().rotationZYX(v.z*DEG,v.y*DEG,v.x*DEG);
     }
-    private static JsonObject resource(String path) {
+    static JsonObject resource(String path) {
         try(var data=OathSteel.class.getResourceAsStream("/assets/wildercord/"+path)){
             if(data==null)throw new IllegalStateException("Missing "+path);
             return JsonParser.parseReader(new InputStreamReader(data,StandardCharsets.UTF_8)).getAsJsonObject();
         } catch(IOException ex){throw new IllegalStateException(path,ex);}
     }
-    private static Mesh mesh(JsonObject e,Vector3f pivot,List<String> path) {
+    static Mesh mesh(JsonObject e,Vector3f pivot,List<String> path) {
         var boxes=e.getAsJsonArray("cubes");
         float[] points=new float[boxes.size()*24];
         int[] index=new int[boxes.size()*24];

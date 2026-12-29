@@ -427,6 +427,28 @@ public class OathholdCitizen extends WanderingTrader {
 	private static final EntityDataAccessor<Long> OUTING =
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
     private AfterWork away;
+    private static final EntityDataAccessor<Long> ON_GUARD =
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private WatchPatrol response;
+    private int dutyCount;
+    private long standDown;
+    public int service(){return dutyCount;}
+    void served(){dutyCount=Math.min(250,dutyCount+1);}
+    WatchPatrol response(){return response;}
+    public long guardCue(){return entityData.get(ON_GUARD);}
+    void guardCue(long cue){entityData.set(ON_GUARD,cue);}
+    public dev.wildercord.aura.world.WatchWeapon.Action guardMove(){
+        return dev.wildercord.aura.world.WatchWeapon.Action.of(guardCue());
+    }
+    boolean mayAnswer(){
+        return hasHome && !temporaryCrew && neighbour==null && fighter()==null && !atGames()
+            && atSill()==null && !atOars() && watch()==null && rail()==null && ward()==null && attention==null;
+    }
+    boolean availableForPursuit(){
+        return pursuitTargetId==null && guardCue()==0 && level().getGameTime()>=standDown && mayAnswer()
+            && archetype()==OathholdCitizenRules.Archetype.CITY_WATCHMAN && isAlive() && !isSleeping()
+            && !isTrading() && !isPassenger() && getHealth()>getMaxHealth()*.35F;
+    }
     public long outing(){return entityData.get(OUTING);}
     public CityHours.Task activity(){return CityHours.Task.read(outing());}
     void showTask(CityHours.Task task){
@@ -480,6 +502,7 @@ public class OathholdCitizen extends WanderingTrader {
         builder.define(GARDEN,0L);
 		builder.define(DATA_STYLE, 0);
 		builder.define(OUTING,0L);
+        builder.define(ON_GUARD,0L);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);
@@ -492,7 +515,13 @@ public class OathholdCitizen extends WanderingTrader {
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
 		goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
-		goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Zombie.class, 8.0F, 0.5, 0.55));
+		response=new WatchPatrol(this);
+        goalSelector.addGoal(1,response);
+        goalSelector.addGoal(1,new AvoidEntityGoal<Zombie>(this, Zombie.class, 8.0F, 0.5, 0.55){
+            @Override public boolean canUse(){
+                return (archetype()!=OathholdCitizenRules.Archetype.CITY_WATCHMAN || !mayAnswer()) && super.canUse();
+            }
+        });
 		goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
 		goalSelector.addGoal(2, new WatchmanPursuitGoal(this, 0.72));
 		goalSelector.addGoal(2, new RepairWorkGoal(this, 0.62));
@@ -528,7 +557,7 @@ public class OathholdCitizen extends WanderingTrader {
             && pursuitTargetId==null && repairTargetPos==null && StillWater.handsBusy(this,neighbour);
     }
 	boolean freeForWork() {
-		return hasHome && neighbour == null && attention == null && !temporaryCrew && pursuitTargetId == null
+		return hasHome && guardCue()==0 && neighbour == null && attention == null && !temporaryCrew && pursuitTargetId == null
 			&& repairTargetPos == null && !isTrading() && !isPassenger() && !isSleeping();
 	}
 
@@ -767,7 +796,13 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
-        if(!temporaryCrew && hasHome && level() instanceof ServerLevel server)away.visitClock(server);
+        if(!temporaryCrew && hasHome && level() instanceof ServerLevel server){
+            away.visitClock(server);
+            if(pursuitTargetId!=null && tickCount%13==0){
+                var visitor=server.getServer().getPlayerList().getPlayer(pursuitTargetId);
+                if(visitor==null || visitor.level()!=level() || !OathholdJustice.isPersecuted(visitor))clearPursuit();
+            }
+        }
         if(!level().isClientSide() && atSill()!=null)dev.wildercord.folk.Utterance.tick(this);
         if(restUntil>0 && level().getGameTime()>=restUntil)restUntil(0);
         if(isSleeping() && light!=null && light.role instanceof RailShift.Tenant watch && level() instanceof ServerLevel)
@@ -811,15 +846,21 @@ public class OathholdCitizen extends WanderingTrader {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		OathholdCitizenRules.Archetype role = archetype();
 		if(sand!=null)sand.interrupt();
+        boolean watcher=role==OathholdCitizenRules.Archetype.CITY_WATCHMAN && response!=null;
+        float offered=amount;
+        if(watcher)amount=response.resist(level,source,amount);
         if ((role.essential || sand!=null) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			float allowed = Math.max(0.0F, getHealth() - 4.0F);
 			boolean damaged = allowed > 0.0F && super.hurtServer(level, source, Math.min(amount, allowed));
 			if (!damaged) {
 				OathholdLaw.onEntityAttacked(level, this, source);
 			}
-			return damaged;
-		}
-		return super.hurtServer(level, source, amount);
+            if(watcher && damaged)response.hit(level,source,offered,amount<offered);
+            return damaged;
+        }
+        boolean hurt=super.hurtServer(level,source,amount);
+        if(watcher && hurt)response.hit(level,source,offered,amount<offered);
+        return hurt;
 	}
 
 	@Override
@@ -870,6 +911,10 @@ public class OathholdCitizen extends WanderingTrader {
 			return InteractionResult.SUCCESS;
 		}
 
+        if(guardCue()!=0){
+            server.sendOverlayMessage(Component.literal(givenName+"  ·  Behind me. Leave me room to turn."));
+            return InteractionResult.SUCCESS;
+        }
         // At the two original counters normal use still opens the
         // board or the trade. Crouch there for a personal conversation.
         var staff=guildHand();
@@ -1075,6 +1120,7 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putInt("SkinTone", skinTone());
 		output.putInt("CityDress", style());
 		output.putString("GivenName", givenName);
+        if(dutyCount>0)output.putInt("WatchService",dutyCount);
 		if (stall != null) output.putString("ShopCounter", stall.name());
 		output.putBoolean("HasHome", hasHome);
 		if(!temporaryCrew && hasHome)away.save(output);
@@ -1120,6 +1166,7 @@ public class OathholdCitizen extends WanderingTrader {
 		entityData.set(DATA_ARCHETYPE, role.ordinal());
 		entityData.set(DATA_SKIN_TONE, input.getIntOr("SkinTone", 0));
 		givenName = input.getStringOr("GivenName", "Citizen");
+        dutyCount=Math.clamp(input.getIntOr("WatchService",0),0,250);
 		stall = null;
 		String craft = input.getStringOr("ShopCounter", "");
 		for (var s : Frontage.Shop.values()) {
@@ -1171,45 +1218,56 @@ public class OathholdCitizen extends WanderingTrader {
 		setPersistenceRequired();
 	}
 
-	private static final class WatchmanPursuitGoal extends Goal {
-		private final OathholdCitizen mob;
-		private final double speed;
-
-		WatchmanPursuitGoal(OathholdCitizen mob, double speed) {
-			this.mob = mob;
-			this.speed = speed;
-			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-		}
-
-		@Override
-		public boolean canUse() {
-			return mob.pursuitTargetId != null && mob.level() instanceof ServerLevel sl
-				&& sl.getServer().getPlayerList().getPlayer(mob.pursuitTargetId) != null;
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			if (mob.pursuitTargetId == null || !(mob.level() instanceof ServerLevel sl)) return false;
-			ServerPlayer target = sl.getServer().getPlayerList().getPlayer(mob.pursuitTargetId);
-			if (target == null || !target.isAlive() || !OathholdJustice.isPersecuted(target)) {
-				mob.pursuitTargetId = null;
-				return false;
-			}
-			return true;
-		}
-
-		@Override
-		public void tick() {
-			if (!(mob.level() instanceof ServerLevel sl) || mob.pursuitTargetId == null) return;
-			ServerPlayer target = sl.getServer().getPlayerList().getPlayer(mob.pursuitTargetId);
-			if (target == null || !OathholdJustice.isPersecuted(target)) {
-				mob.pursuitTargetId = null;
-				return;
-			}
-			mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-			mob.getNavigation().moveTo(target, speed);
-		}
-	}
+    /** Follow only the last observed position. Other watchmen keep
+     * their posts. Disengage if the warrant lapses or the trail goes cold. */
+    private static final class WatchmanPursuitGoal extends Goal {
+        private final OathholdCitizen mob;
+        private final double speed;
+        private net.minecraft.world.phys.Vec3 heard,from;
+        private long last,until;
+        WatchmanPursuitGoal(OathholdCitizen mob,double speed){
+            this.mob=mob;this.speed=speed;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
+        }
+        private @Nullable ServerPlayer target(){
+            if(mob.pursuitTargetId==null || !(mob.level() instanceof ServerLevel l))return null;
+            var suspect=l.getServer().getPlayerList().getPlayer(mob.pursuitTargetId);
+            if(suspect==null || !suspect.isAlive() || suspect.level()!=l || suspect.isSpectator()
+                    || suspect.isCreative() || !OathholdJustice.isPersecuted(suspect) || OathholdJustice.isImprisoned(suspect))
+                return null;
+            return suspect;
+        }
+        @Override public boolean canUse(){
+            if(mob.pursuitTargetId==null || mob.isSleeping() || mob.isTrading())return false;
+            var suspect=target();
+            if(suspect==null || !mob.hasLineOfSight(suspect)){mob.clearPursuit();return false;}
+            heard=suspect.position();
+            return true;
+        }
+        @Override public void start(){
+            from=mob.position();last=mob.level().getGameTime();until=last+451;
+        }
+        @Override public boolean canContinueToUse(){
+            long now=mob.level().getGameTime();
+            return now<until && now-last<76 && from.distanceToSqr(mob.position())<=36*36 && target()!=null;
+        }
+        @Override public void stop(){
+            mob.clearPursuit();
+            mob.getNavigation().stop();
+            mob.standDown=mob.level().getGameTime()+123;
+        }
+        @Override public void tick(){
+            var suspect=target();
+            if(suspect==null)return;
+            long now=mob.level().getGameTime();
+            if(mob.distanceToSqr(suspect)<38*38 && mob.hasLineOfSight(suspect)){
+                last=now;heard=suspect.position();
+            }
+            mob.getLookControl().setLookAt(heard.x,heard.y+1.4,heard.z,30,30);
+            if(mob.distanceToSqr(heard)<3.39)mob.getNavigation().stop();
+            else if(mob.getNavigation().isDone() || now%9<2)
+                mob.getNavigation().moveTo(heard.x,heard.y,heard.z,speed);
+        }
+    }
 
 	private static final class RepairWorkGoal extends Goal {
 		private final OathholdCitizen mob;

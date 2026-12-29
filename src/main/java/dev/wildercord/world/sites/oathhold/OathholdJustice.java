@@ -151,7 +151,7 @@ public final class OathholdJustice {
 		}
 	}
 
-	private record Persecution(long until, BlockPos anchor, UUID siteId, boolean explosion) {}
+	private record Persecution(long until, BlockPos anchor, UUID siteId, boolean explosion, java.util.Set<UUID> detail) {}
 	private record TntPlacer(UUID playerId, long placedAt) {}
 
 	private static final Map<UUID, Persecution> PERSECUTION = new HashMap<>();
@@ -312,8 +312,9 @@ public final class OathholdJustice {
 		if (culprit != null && !culprit.isCreative() && !culprit.isSpectator() && !isImprisoned(culprit)
 				&& witnessedByGuard(level, culprit, anchor, isExplosion)) {
 			OathholdLaw.recordCrime(culprit, isExplosion ? OathholdLawRules.CrimeKind.DEMOLITION : OathholdLawRules.CrimeKind.VANDALISM);
-			PERSECUTION.put(culprit.getUUID(), new Persecution(now + OathholdLawRules.PERSECUTION_DURATION_TICKS,
-				targetSite.anchor, targetSite.id, isExplosion));
+            var earlier=PERSECUTION.get(culprit.getUUID());
+            PERSECUTION.put(culprit.getUUID(),new Persecution(now+OathholdLawRules.PERSECUTION_DURATION_TICKS,
+                targetSite.anchor,targetSite.id,isExplosion,earlier==null?new java.util.HashSet<>():earlier.detail));
 			targetSite.startRepairAt = Math.min(targetSite.startRepairAt, now + 25L);
 			data.setDirty();
 			dispatchGuardsForArrest(level, culprit);
@@ -327,12 +328,21 @@ public final class OathholdJustice {
 	}
 
 	private static void dispatchGuardsForArrest(ServerLevel level, ServerPlayer culprit) {
-		OathholdLaw.alertNearbyKnights(level, culprit);
-		AABB box = culprit.getBoundingBox().inflate(48.0);
-		for (OathholdCitizen watchman : level.getEntitiesOfClass(OathholdCitizen.class, box,
-				c -> c.isAlive() && c.archetype() == OathholdCitizenRules.Archetype.CITY_WATCHMAN)) {
-			watchman.assignPursuit(culprit.getUUID());
-		}
+        var file=PERSECUTION.get(culprit.getUUID());
+        if(file==null || culprit.level()!=level || culprit.isSpectator() || culprit.isCreative())return;
+        file.detail.removeIf(id->!(level.getEntity(id) instanceof OathholdCitizen c) || !c.isAlive()
+            || !culprit.getUUID().equals(c.pursuitTargetId()));
+        if(file.detail.size()>=2)return;
+        var available=level.getEntitiesOfClass(OathholdCitizen.class,culprit.getBoundingBox().inflate(29,5,29),
+            c->c.availableForPursuit() && c.hasLineOfSight(culprit));
+        available.sort(java.util.Comparator.comparingDouble(c->c.distanceToSqr(culprit)));
+        for(var watchman:available){
+            if(file.detail.size()>=2)break;
+            if(!file.detail.add(watchman.getUUID()))continue;
+            watchman.assignPursuit(culprit.getUUID());
+            dev.wildercord.folk.Life.remember(watchman,culprit,dev.wildercord.folk.LifeHistory.Event.REPORTED,
+                "structural_damage");
+        }
 	}
 
 	public static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
@@ -368,9 +378,8 @@ public final class OathholdJustice {
 		player.setDeltaMovement(Vec3.ZERO);
 		player.setHealth(Math.max(player.getHealth(), Math.min(player.getMaxHealth(), 10.0F)));
 
-		PERSECUTION.remove(player.getUUID());
-		OathholdLaw.pacifyKnightsFor(player);
-		clearWatchmanPursuits(level, player.getUUID());
+        dismiss(level,player.getUUID());
+        OathholdLaw.pacifyKnightsFor(player);
 
 		int damagedCount = site != null ? Math.max(site.totalOriginal, site.remaining.size()) : 4;
 		long duration = OathholdLawRules.sentenceTicks(damagedCount, persecution.explosion);
@@ -540,7 +549,7 @@ public final class OathholdJustice {
 		ServerPlayer player = server.getPlayerList().getPlayer(record.prisonerId);
 		if (player != null) {
 			OathholdLaw.clearCrime(player, true);
-			clearWatchmanPursuits(level, player.getUUID());
+	        dismiss(level,player.getUUID());
 			player.teleportTo(level, record.cellCenter.getX() + 0.5, record.cellCenter.getY(), record.cellCenter.getZ() + 0.5,
 				java.util.Set.of(), player.getYRot(), player.getXRot(), false);
 			level.playSound(null, record.cellCenter, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.9F, 1.0F);
@@ -551,13 +560,23 @@ public final class OathholdJustice {
 		}
 	}
 
-	private static void clearWatchmanPursuits(ServerLevel level, UUID playerId) {
-		for (Entity e : level.getAllEntities()) {
-			if (e instanceof OathholdCitizen citizen && playerId.equals(citizen.pursuitTargetId())) {
-				citizen.clearPursuit();
-			}
-		}
-	}
+    static void dismiss(ServerLevel level,UUID playerId){
+        var file=PERSECUTION.remove(playerId);
+        if(file==null)return;
+        if(level.getEntity(playerId) instanceof ServerPlayer visitor && !OathholdLaw.isWanted(visitor)){
+            for(var id:file.detail)if(level.getEntity(id) instanceof OathholdCitizen watchman)
+                dev.wildercord.folk.Life.remember(watchman,visitor,dev.wildercord.folk.LifeHistory.Event.PARDON,
+                    "settled");
+        }
+        releaseDetail(level,playerId,file);
+    }
+    private static void releaseDetail(ServerLevel level,UUID playerId,Persecution file){
+        for(var id:file.detail){
+            if(level.getEntity(id) instanceof OathholdCitizen citizen && playerId.equals(citizen.pursuitTargetId()))
+                citizen.clearPursuit();
+        }
+        file.detail.clear();
+    }
 
 	private static void tick(MinecraftServer server) {
 		ServerLevel overworld = server.overworld();
@@ -584,15 +603,20 @@ public final class OathholdJustice {
 			Map.Entry<UUID, Persecution> entry = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
 			Persecution p = entry.getValue();
-			if (player == null || now >= p.until || player.isCreative() || player.isSpectator() || !player.isAlive()) {
-				it.remove();
+            if (player == null || now >= p.until || player.isCreative() || player.isSpectator() || !player.isAlive()) {
+                releaseDetail(overworld,entry.getKey(),p);
+                it.remove();
 				continue;
 			}
-			if (player.level() != overworld) continue;
-			AABB captureBox = player.getBoundingBox().inflate(OathholdLawRules.ARREST_CAPTURE_RANGE);
-			List<Mob> capturingGuards = overworld.getEntitiesOfClass(Mob.class, captureBox, OathholdJustice::isGuardEntity);
-			if (!capturingGuards.isEmpty() && player.getHealth() <= 2.0F) {
-				it.remove();
+			if(player.level()!=overworld){
+                releaseDetail(overworld,entry.getKey(),p);continue;
+            }
+            AABB captureBox = player.getBoundingBox().inflate(OathholdLawRules.ARREST_CAPTURE_RANGE);
+			List<Mob> capturingGuards = overworld.getEntitiesOfClass(Mob.class, captureBox,
+                guard->isGuardEntity(guard) && !guard.isSleeping() && guard.hasLineOfSight(player));
+            if (!capturingGuards.isEmpty() && player.getHealth() <= 2.0F) {
+                releaseDetail(overworld,entry.getKey(),p);
+                it.remove();
 				imprisonPlayer(overworld, player, p);
 				continue;
 			}

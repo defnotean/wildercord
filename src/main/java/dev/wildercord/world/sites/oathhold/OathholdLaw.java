@@ -699,9 +699,13 @@ public final class OathholdLaw {
 
 	public static void alertNearbyKnights(ServerLevel level, ServerPlayer criminal) {
 		AABB box = criminal.getBoundingBox().inflate(44.0);
-		for (Mob knight : level.getEntitiesOfClass(Mob.class, box,
-				m -> isKnightEntity(m) && m.isAlive() && !m.entityTags().contains(ARENA_DUELIST_TAG))) {
-			// Guards watch; do not force attack target.
+        var witnesses=level.getEntitiesOfClass(Mob.class,box,m->isKnightEntity(m) && m.isAlive()
+            && !m.isSleeping() && !m.entityTags().contains(ARENA_DUELIST_TAG) && m.hasLineOfSight(criminal));
+        witnesses.sort(java.util.Comparator.comparingDouble(m->m.distanceToSqr(criminal)));
+        for (Mob knight:witnesses.subList(0,Math.min(2,witnesses.size()))) {
+            // Keep other posts staffed. Evidence can pass by report.
+            dev.wildercord.folk.Life.remember(knight,criminal,dev.wildercord.folk.LifeHistory.Event.REPORTED,
+                "witnessed_charge");
 			knight.getLookControl().setLookAt(criminal, 30.0F, 30.0F);
 			if (knight.getTarget() == criminal) {
 				knight.setTarget(null);
@@ -819,8 +823,9 @@ public final class OathholdLaw {
 	}
 
 	public static void clearCrime(ServerPlayer player, boolean pacifyNearbyKnights) {
-		player.setAttached(CRIME, CrimeRecord.CLEAN);
-		if (pacifyNearbyKnights) {
+        player.setAttached(CRIME, CrimeRecord.CLEAN);
+        OathholdJustice.dismiss(player.level().getServer().overworld(),player.getUUID());
+        if (pacifyNearbyKnights) {
 			pacifyKnightsFor(player);
 		}
 	}
