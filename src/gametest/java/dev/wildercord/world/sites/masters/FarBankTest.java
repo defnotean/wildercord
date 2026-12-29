@@ -21,6 +21,7 @@ public final class FarBankTest extends BuildingGallery {
     private AbstractFish outside,named,bucket;
     private double first,closest;
     private boolean arrived,pulled,delivered;
+    private int samples;
 
     @Override protected int distance(){return 12;}
     @Override protected int delay(boolean first){return first?44:8;}
@@ -36,6 +37,10 @@ public final class FarBankTest extends BuildingGallery {
             f.setDeltaMovement(Vec3.ZERO);
         }
         outside=fish.get(0);
+        // Keep its swimming physics. NoAI also disables travel from
+        // external motion, including the draw of a fishing line.
+        outside.removeAllGoals(g->true);
+        outside.setNoAi(false);
         named=fish.get(1);
         bucket=fish.get(2);
         named.setCustomName(Component.literal("Nettle"));
@@ -64,6 +69,7 @@ public final class FarBankTest extends BuildingGallery {
             check(first>38 && named.distanceToSqr(reader)<16 && bucket.distanceToSqr(reader)<16,"far bank");
         }
         if(arrived && outside.isAlive()){
+            if(samples++%12==0)System.out.println("FAR BANK "+reader.duty()+" at "+reader.position()+" line "+outside.position()+" velocity "+outside.getDeltaMovement()+" wet "+outside.isInWater());
             closest=Math.min(closest,reader.distanceToSqr(outside));
             if(closest<24) pulled=true;
         }
@@ -99,7 +105,7 @@ public final class FarBankTest extends BuildingGallery {
                 view("line",31.098,2.83,-27.5,28.3,.671,-25.31);
             }
         }
-        check(delivered,"still on the edge");
+        check(delivered,"still on the edge d2="+closest+" arrived="+arrived+" pulled="+pulled);
         view("store",63,3,-17,67,2,-20);
     }
 }
