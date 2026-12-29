@@ -19,7 +19,7 @@ public final class FighterRig {
     static final float RAD=(float)Math.PI/180;
     public record Pose(float lift,Map<String,Quaternionf> joints,Matrix4f weapon){}
     private record Foot(float x,float y,float z,float roll){}
-    private record Limb(Quaternionf upper,Quaternionf lower){}
+    record Limb(Quaternionf upper,Quaternionf lower){}
 
     public static Pose pose(FencingPass.Motion move,boolean lead,float scale,SwordMesh steel,boolean body){
         return pose(move,lead,scale,steel,body,0);
@@ -159,7 +159,7 @@ public final class FighterRig {
             new Vector3f(0,-4.73F,-.12F),new Vector3f(0,-4.05F,-.24F));
     }
 
-    private static Limb solve(Vector3f target,Vector3f outward,Vector3f start,Vector3f end){
+    static Limb solve(Vector3f target,Vector3f outward,Vector3f start,Vector3f end){
         float distance=target.length();
         var axis=new Vector3f(target).div(distance);
         float along=(distance*distance+start.lengthSquared()-end.lengthSquared())/(2*distance);

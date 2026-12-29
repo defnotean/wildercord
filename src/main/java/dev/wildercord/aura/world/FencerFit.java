@@ -1,0 +1,71 @@
+package dev.wildercord.aura.world;
+
+import java.util.HashMap;
+import java.util.Map;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Re-fit a paired exchange (or a teacher's lesson) to the school figure.
+ * The simulation owns the actual wrist and sole trajectories. Reconstruct
+ * each old endpoint once, then solve back from that endpoint using the new
+ * limb lengths. A fully extended cut draws the clavicle forward. This
+ * changes neither the opponent's guard nor the contact point on the steel.
+ */
+public final class FencerFit {
+    private FencerFit(){}
+    public record Pose(Map<String,Quaternionf> angles, Map<String,Vector3f> shifts) {}
+    private static final String[] SIDES={"left","right"};
+
+    public static Pose school(Map<String,Quaternionf> source){
+        var angles=new HashMap<>(source);
+        var shifts=new HashMap<String,Vector3f>(4);
+        var spine=source.get("body");
+        if(spine==null)return new Pose(angles,shifts);
+        for(var side:SIDES){
+            int s=side.equals("right")?1:-1;
+            if(source.containsKey("fore_"+side) && source.containsKey("arm_"+side)){
+                var upper=new Quaternionf(spine).mul(source.get("arm_"+side));
+                var lower=new Quaternionf(upper).mul(source.get("fore_"+side));
+                var old=new Vector3f(s*6.25F,9.85F,.12F).rotate(spine).add(0,11.4F,0);
+                var elbow=new Vector3f(0,-4.73F,-.12F).rotate(upper).add(old);
+                var palm=new Vector3f(0,-4.05F,-.24F).rotate(lower).add(elbow);
+                var shoulder=new Vector3f(s*4.03F,9.26F,.12F).rotate(spine).add(0,14.18F,0);
+                fit(angles,shifts,spine,shoulder,elbow,palm,lower,"arm_"+side,"fore_"+side,
+                    "grip_"+side,new Vector3f(0,-5.03F,-.12F),new Vector3f(0,-4.85F,-.24F));
+            }
+            if(source.containsKey("leg_"+side) && source.containsKey("shin_"+side)){
+                var leg=source.get("leg_"+side);
+                var shin=new Quaternionf(leg).mul(source.get("shin_"+side));
+                var knee=new Vector3f(0,-5.79F,0).rotate(leg).add(2.07F*s,11.7F,0);
+                var ankle=new Vector3f(0,-4.29F,0).rotate(shin).add(knee);
+                fit(angles,shifts,new Quaternionf(),new Vector3f(1.79F*s,14.54F,0),knee,
+                    ankle.add(0,-.16F,0),shin,"leg_"+side,"shin_"+side,"foot_"+side,
+                    new Vector3f(0,-7.35F,0),new Vector3f(0,-5.73F,0));
+            }
+        }
+        return new Pose(angles,shifts);
+    }
+
+    private static void fit(Map<String,Quaternionf> angles,Map<String,Vector3f> shifts,
+            Quaternionf parent,Vector3f origin,Vector3f bend,Vector3f end,Quaternionf oldLower,
+            String first,String second,String tip,Vector3f a,Vector3f b) {
+        var target=new Vector3f(end).sub(origin);
+        float distance=target.length();
+        var back=new Quaternionf(parent).conjugate();
+        float valid=Math.clamp(distance,Math.abs(a.length()-b.length())+.003F,a.length()+b.length()-.003F);
+        if(distance!=valid){
+            if(distance<.00001F)target.set(0,-1,0);
+            target.normalize(valid);
+            var move=new Vector3f(end).sub(target).sub(origin);
+            origin.add(move);
+            shifts.put(first,move.rotate(back));
+        }
+        var solve=FighterRig.solve(target,bend.sub(origin),a,b);
+        angles.put(first,back.mul(solve.upper()));
+        angles.put(second,new Quaternionf(solve.upper()).conjugate().mul(solve.lower()));
+        var bearing=new Quaternionf(solve.lower()).conjugate().mul(oldLower);
+        if(angles.containsKey(tip))bearing.mul(angles.get(tip));
+        angles.put(tip,bearing);
+    }
+}

@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.wildercord.Wildercord;
+import dev.wildercord.aura.world.FencerFit;
 import dev.wildercord.client.compat.RenderCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -166,6 +167,8 @@ public final class BedrockGeoRig {
 
 	private final List<BoneNode> roots;
 	private final int headIndex;
+    private boolean schoolFrame;
+    private FencerFit.Pose fitted;
 	private String carried;
 	private int palette;
 	private final int boneCount;
@@ -234,7 +237,7 @@ public final class BedrockGeoRig {
 						if (name.startsWith("fine_") || name.equals("blink")) continue;
 						float[] s = vec3(cube.get("size"));
 						float area = s[0] * s[1] + s[1] * s[2] + s[0] * s[2];
-						if (area < 21 && !name.equals("head") && !name.equals("mouth") && !name.startsWith("reed_")) continue;
+						if (area < 21 && !cube.has("wildercord_sections") && !name.equals("head") && !name.equals("mouth") && !name.startsWith("reed_")) continue;
 					}
 					bakeCube(cube, piv, texW, texH, quads);
 				}
@@ -308,7 +311,10 @@ public final class BedrockGeoRig {
                 clips.put(clip+"_standing",new Clip(length,loop,arms,new Track[arms.length]));
             }
 		}
-		return new BedrockGeoRig(roots, order.size(), clips, indices.getOrDefault("head", -1));
+		var mesh=new BedrockGeoRig(roots, order.size(), clips, indices.getOrDefault("head", -1));
+        mesh.schoolFrame=indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
+            && Math.abs(rawPivots.get("body")[1]-14.18F)<.001F;
+        return mesh;
 	}
 
 	private static Track parseTrack(JsonObject obj) {
@@ -330,6 +336,66 @@ public final class BedrockGeoRig {
 		}
 		return new Track(times, values);
 	}
+
+    /** A ring of eight vertices at either end of a piece of cloth, flesh
+     * or armour. This is baked once at load like a cube. Even a diagonal
+     * seam, a tilted cuff or an offset knee has real side and back faces.
+     * The ordinary six-face box in the file is a compatibility envelope. */
+    private static Vector3f[] section(JsonElement element,float x,float y,float z) {
+        var a=element.getAsJsonArray();
+        if(a.size()!=7)throw new IllegalArgumentException("Invalid section");
+        x+=a.get(0).getAsFloat();
+        z+=a.get(1).getAsFloat();
+        float w=a.get(2).getAsFloat()/2,h=a.get(3).getAsFloat()/2;
+        float r=a.get(4).getAsFloat(),rise=a.get(5).getAsFloat(),fall=a.get(6).getAsFloat();
+        if(!(w>r && h>r && r>0 && Float.isFinite(x+y+z+w+h+rise+fall)))
+            throw new IllegalArgumentException("Invalid section dimensions");
+        Vector3f[] rim={v(w-r,0,-h),v(r-w,0,-h),v(-w,0,r-h),v(-w,0,h-r),
+                       v(r-w,0,h),v(w-r,0,h),v(w,0,h-r),v(w,0,r-h)};
+        for(var p:rim)p.add(x,y+rise*p.x+fall*p.z,z);
+        return rim;
+    }
+
+    private static void panel(List<BakedQuad> out,JsonObject uv,String side,float w,float h,
+            float s,float t,float u,float v,Vector3f a,Vector3f b,Vector3f c,Vector3f d) {
+        if(!uv.has(side))return;
+        var f=uv.getAsJsonObject(side);
+        var p=vec2(f.get("uv"));
+        var extent=vec2(f.get("uv_size"));
+        // Use the two diagonals for the normal on twisted cloth panels.
+        var normal=new Vector3f(c).sub(a).cross(new Vector3f(d).sub(b)).normalize();
+        if(!normal.isFinite())throw new IllegalArgumentException("Collapsed section in "+side);
+        out.add(new BakedQuad(new Vector3f[]{a,b,c,d},(p[0]+s*extent[0])/w,(p[1]+t*extent[1])/h,
+            (p[0]+u*extent[0])/w,(p[1]+v*extent[1])/h,normal,
+            f.has("wildercord_dye")?f.get("wildercord_dye").getAsInt():-1));
+    }
+
+    private static void carve(JsonObject c,float[] pivot,float texW,float texH,List<BakedQuad> out,
+            float x,float low,float high,float z,Matrix3f turn,float[] center,JsonObject uv) {
+        var rings=c.getAsJsonArray("wildercord_sections");
+        var bottom=section(rings.get(0),x,low,z);
+        var top=section(rings.get(1),x,high,z);
+        for(var ring:new Vector3f[][]{bottom,top}){
+            for(var p:ring){
+                if(turn!=null)turn.transform(p.sub(center[0],center[1],center[2])).add(center[0],center[1],center[2]);
+                p.sub(pivot[0],pivot[1],pivot[2]);
+            }
+        }
+        String[] sides={"north","west","south","east"};
+        for(int i=0;i<8;i++){
+            int j=(i+1)%8;
+            // Keep the whole embroidery on the broad face. The chamfer
+            // borrows a selvedge from the following flank.
+            boolean edge=(i&1)!=0;
+            panel(out,uv,sides[j/2],texW,texH,0,0,edge?.21F:1,1,top[i],bottom[i],bottom[j],top[j]);
+        }
+        for(int i=1;i<=3;i++){
+            int j=i+1;
+            float from=i==1?0:i==2?.21F:.79F,to=i==1?.21F:i==2?.79F:1;
+            panel(out,uv,"up",texW,texH,0,from,1,to,top[i],top[j],top[9-j&7],top[9-i&7]);
+            panel(out,uv,"down",texW,texH,0,1-to,1,1-from,bottom[j],bottom[i],bottom[9-i&7],bottom[9-j&7]);
+        }
+    }
 
 	private static void bakeCube(JsonObject c, float[] bonePivot, float texW, float texH, List<BakedQuad> out) {
 		float[] origin = vec3(c.get("origin"));
@@ -354,6 +420,10 @@ public final class BedrockGeoRig {
 
 		JsonObject uvObj = c.has("uv") && c.get("uv").isJsonObject() ? c.getAsJsonObject("uv") : null;
 		if (uvObj == null) return;
+        if(c.has("wildercord_sections")){
+            carve(c,bonePivot,texW,texH,out,(x0+x1)*.5F,y0,y1,(z0+z1)*.5F,cubeRot,cPivot,uvObj);
+            return;
+        }
 
 		for (String face : FACE_ORDER) {
 			if (!uvObj.has(face)) continue;
@@ -637,13 +707,15 @@ public final class BedrockGeoRig {
         poseClip("", 0, null, 0, 0);
         scratchStack.last().pose().set(root.pose());
         scratchStack.last().normal().set(root.normal());
-        joints = rotations;
+        fitted=schoolFrame?FencerFit.school(rotations):null;
+        joints = fitted==null?rotations:fitted.angles();
         carried = kit;
         palette = shades;
         try {
             submit(scratchStack, consumer, light, overlay, tint);
         } finally {
             joints = null;
+            fitted = null;
             carried = null;
             palette = 0;
         }
@@ -709,6 +781,10 @@ public final class BedrockGeoRig {
 		stack.pushPose();
 		try {
 			stack.translate(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
+            if(fitted!=null){
+                var shift=fitted.shifts().get(node.name);
+                if(shift!=null)stack.translate(shift.x,shift.y,shift.z);
+            }
 			Quaternionf q = joints == null ? quatBuffer[node.index] : joints.getOrDefault(node.name, quatBuffer[node.index]);
 			if (q.x != 0.0F || q.y != 0.0F || q.z != 0.0F || q.w != 1.0F) {
 				RenderCompat.rotate(stack, q);

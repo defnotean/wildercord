@@ -324,7 +324,15 @@ def dressed(i,school):
     return p
 
 
+def tailor(i):
+    if i==0:
+        import ember_novice
+        return ember_novice
+    return None
+
+
 def make(i,school):
+    if (specialist:=tailor(i)):return specialist.make(i,school)
     from sect_tailor import fit
     p=dressed(i,school)
     fit(p,i)
@@ -344,10 +352,15 @@ def write(g):
             tools(p,i)
             from sect_tailor import belongings
             belongings(p,i)
+            if (specialist:=tailor(i)):
+                from sect_anatomy import equip
+                specialist.finish(p,i)
+                equip(p)
             r=p.rig
             if school=='ember':
                 study(p,k)
                 life(p,i,k)
+                if specialist:specialist.pose(p,i)
                 r.write(g)
                 template=[j.data for j in r.joints.values()]
             else:

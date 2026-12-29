@@ -22,6 +22,10 @@ public final class SectPortraitTest extends BuildingGallery {
         square("disciples",68);
         time(6400);
         server(()->{
+            for(int x=-68;x<=68;x++)for(int y=0;y<=5;y++){
+                level.setBlock(BlockPos.containing(pos(x,y,-6)),
+                    net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(),2);
+            }
             for(var person:SectCast.ROLL){
                 var apprentice=resident("ember",person.rank,person.ordinal()*6-60,0,person.ordinal());
                 classList.add(apprentice);
@@ -30,6 +34,13 @@ public final class SectPortraitTest extends BuildingGallery {
                 resident(MastersRules.schoolId(i),SectRole.INTERMEDIATE,i*6-48,9,i);
         });
         view("assembly",-4,3,20,-4,1,0);
+        client.runOnClient(mc->mc.options.fov().set(30));
+        view("novice_study",-59.21,1.033,4.19,-60,1.014,0);
+        view("novice_straight",-60,1.124,4.28,-60,1.015,0);
+        view("novice_profile",-55.82,1.14,1.016,-60,1.009,0);
+        view("novice_turn",-62.44,1.22,3.71,-60,1.016,0);
+        view("novice_detail",-59.46,1.66,1.79,-60,1.596,0);
+        client.runOnClient(mc->mc.options.fov().set(fieldOfView()));
         for(var person:SectCast.ROLL){
             double x=person.ordinal()*6-60;
             face(person.rig(),x,0);
@@ -60,6 +71,7 @@ public final class SectPortraitTest extends BuildingGallery {
         time(2300);
         client.waitTicks(36);
         for(var person:SectCast.ROLL)face(person.rig()+"_work",person.ordinal()*6-60,0);
+        for(int i=0;i<6;i++)view("wood"+i,-59.41,1.33,4.61,-60,1.05,0);
         for(int i=0;i<8;i++)view("form"+i,12.3,1.6,4.56,12,1.12,0);
         server(()->{
             for(var m:classList)check(m.action()==SectMember.WORK,"drill period "+m.rank());
