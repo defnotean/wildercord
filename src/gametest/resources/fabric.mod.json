@@ -250,6 +250,7 @@
       "dev.wildercord.world.sites.ChangingGuardTest",
       "dev.wildercord.world.sites.BesideTheWatchTest",
       "dev.wildercord.folk.PastureTest",
+      "dev.wildercord.world.sites.masters.SteelOnStoneTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

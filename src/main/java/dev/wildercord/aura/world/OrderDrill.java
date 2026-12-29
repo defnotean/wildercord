@@ -13,8 +13,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -141,9 +139,9 @@ public final class OrderDrill extends Goal {
             Vec3 point=Vec3.atBottomCenterOf(home).add(touch.point());
             boolean shield=touch.part().equals("board");
             boolean last=pass.duration()-age<52;
-            level.playSound(null,point.x,point.y,point.z,
-                shield?SoundEvents.SHIELD_BLOCK.value():SoundEvents.ANVIL_LAND,
-                SoundSource.NEUTRAL,shield?.84F:.28F,(pass.lead()==House.FALCON?1.32F:.86F)+age%4*.09F);
+            var cue=FenceSound.meet(shield,last?1.02:.58,touch.hook()!=0?.55:.9,
+                    pass.lead()==House.FALCON?.84:1.31);
+            FenceSound.at(level,point,cue,false,last?.73:.51,pass.lead()==House.FALCON?1.09:.84);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK,point.x,point.y,point.z,
                 last?14:7,.065,.1,.074,.125);
             for(Mob actor:new Mob[]{self,other}){

@@ -1236,7 +1236,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		syncAnimationPitch(move == MastersRules.Move.CRESCENT ? target.getBoundingBox().getCenter().subtract(slashOrigin()) : Vec3.ZERO);
 		setState(WINDUP, true);
 		getNavigation().stop();
-		Feels.sound(level, position(), "duelist_knight_windup", exchange!=null?.58F:1, move == MastersRules.Move.BREAK_CAST ? 1.3F : pace().pitch);
+		FenceSound.at(level,position().add(0,1.06,0),move==MastersRules.Move.BREAK_CAST?FenceSound.Cut.TURN:
+			exchange==null?FenceSound.Cut.LOOSE:FenceSound.Cut.DRAW,true,exchange==null?.65:.46,pace().pitch);
 		if(exchange!=null)Feels.sound(level,position(),lesson().cue(),.49F,1);
 		AuraFx.banner(this, Component.translatable("boss.wildercord.master." + (move == MastersRules.Move.TECHNIQUE && technique != null
 			? "technique." + technique.key() : move.name().toLowerCase(java.util.Locale.ROOT))),
@@ -1455,7 +1456,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		} else {
 			var contact=steel();
 			AuraFx.trail(this, (released == MastersRules.Move.SWEEP || released == MastersRules.Move.CINDER_WAKE) ? AuraFxRules.Stroke.SWEEP : AuraFxRules.Stroke.THRUST, false, auraColor(), stage(), 1.2F);
-			Feels.sound(level, position(), "aura_slash", 1, pace().pitch);
+			FenceSound.at(level,position().add(0,1.1,0),
+				released==MastersRules.Move.THRUST?FenceSound.Cut.THRUST:FenceSound.Cut.SWING,true,.64,pace().pitch);
 			for (ServerPlayer player : new ArrayList<>(level.players())) {
 				if (attack != released || !canMaintainAfterburn()) {
 					if (attack == released) cancelAttack();
@@ -1591,7 +1593,10 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		var trail=pattern!=null?pattern.trail():strike.shape()==MasterTechniques.Shape.LANE?
 			AuraFxRules.Stroke.THRUST:AuraFxRules.Stroke.SWEEP;
 		AuraFx.trail(this,trail,strike.mirrored(),auraColor(),stage(),strike.heavy()?1.43F:1.21F);
-		Feels.sound(level,position(),"aura_slash",1,pace().pitch*(strike.heavy() || strike.damage()>.74?.83F:strike.quick()?1.12F:1));
+		FenceSound.at(level,position().add(0,1.1,0),
+			strike.heavy()?FenceSound.Cut.CUT:strike.shape()==MasterTechniques.Shape.LANE?
+			FenceSound.Cut.THRUST:strike.mirrored()?FenceSound.Cut.RISE:FenceSound.Cut.SWING,
+			true,strike.heavy()?.86:.67,pace().pitch*(strike.heavy() || strike.damage()>.74?.88:strike.quick()?1.12:1));
 		double damage=MastersRules.damage(partySize,discipline,MastersRules.Move.TECHNIQUE)*strike.damage();
 		if(contact!=null) for(var player:new ArrayList<>(level.players())) {
 			if(attack!=MastersRules.Move.TECHNIQUE || technique!=combo) return;
@@ -1600,6 +1605,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			// defeat the enchantment. Neither can add uncut victims.
 			if(signature!=null && !MethodsBMasters.permits(signature,this,player)) continue;
 			if(projected(player,damage)>0 && technique==combo && canHarmParticipant(player)) {
+				FenceSound.hit(level,player,player.getBoundingBox().getCenter(),strike.heavy()?1.2:.71);
 				if(signature!=null) MethodsBMasters.afflict(signature,this,player);
 				if(pattern!=null) pattern.afterHit(this,player);
 			}

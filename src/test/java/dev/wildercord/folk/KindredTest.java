@@ -62,6 +62,13 @@ class KindredTest {
         assertFalse(AnimalDay.closeEnoughToStep(1.23*1.23,0,false,true));
         assertFalse(AnimalDay.closeEnoughToStep(5.8,0,true,true));
     }
+    @Test void doNotCountTimeInFlightOrRestBesideAShelf(){
+        assertFalse(AnimalDay.landed(AnimalDay.Action.PERCH,false,true));
+        assertFalse(AnimalDay.landed(AnimalDay.Action.PERCH,true,false));
+        assertTrue(AnimalDay.landed(AnimalDay.Action.PERCH,true,true));
+        assertTrue(AnimalDay.landed(AnimalDay.Action.HUDDLE,true,false));
+        assertTrue(AnimalDay.landed(AnimalDay.Action.BRING,false,false));
+    }
     @Test void wornOutAnimalsCanSettleOutsideWithTheirKeeper(){
         assertTrue(AnimalDay.curl(CAT,true,1,36,false));
         assertTrue(AnimalDay.curl(HOUND,true,22,9,false));

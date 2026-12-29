@@ -3023,6 +3023,63 @@
     },
     "wind_whirl": {
       "part": "wind"
+    },
+    "yard_bind": {
+      "part": "yard"
+    },
+    "yard_check": {
+      "part": "yard"
+    },
+    "yard_cut": {
+      "part": "yard"
+    },
+    "yard_draw": {
+      "part": "yard"
+    },
+    "yard_glance": {
+      "part": "yard"
+    },
+    "yard_grip": {
+      "part": "yard"
+    },
+    "yard_loose": {
+      "part": "yard"
+    },
+    "yard_pivot": {
+      "part": "yard"
+    },
+    "yard_plant": {
+      "part": "yard"
+    },
+    "yard_plates": {
+      "part": "yard"
+    },
+    "yard_pressure": {
+      "part": "yard"
+    },
+    "yard_rise": {
+      "part": "yard"
+    },
+    "yard_seat": {
+      "part": "yard"
+    },
+    "yard_shield": {
+      "part": "yard"
+    },
+    "yard_stop": {
+      "part": "yard"
+    },
+    "yard_swing": {
+      "part": "yard"
+    },
+    "yard_tap": {
+      "part": "yard"
+    },
+    "yard_thrust": {
+      "part": "yard"
+    },
+    "yard_turn": {
+      "part": "yard"
     }
   }
 }

@@ -133,8 +133,7 @@ final class OathCourse {
                     Vec3 p=hit.point();
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,p.x,p.y,p.z,
                         6,.05,.04,.05,.035);
-                    level.playSound(null,p.x,p.y,p.z,SoundEvents.PLAYER_ATTACK_STRONG,SoundSource.HOSTILE,
-                        .72F,form.house()==OathForm.House.BASTION?.64F:.87F);
+                    FenceSound.hit(level,foe,p,form.house()==OathForm.House.BASTION?1.24:.82);
                 }
             }
         }
@@ -180,6 +179,18 @@ final class OathCourse {
     }
 
     private static void sound(ServerLevel level,Mob knight,OathForm form,boolean load) {
+        if(form.bone(0)!=null){
+            var cue=switch(form.house()){
+                case CHAMPION->load?FenceSound.Cut.LOOSE:FenceSound.Cut.CUT;
+                case BASTION->load?FenceSound.Cut.PLATES:FenceSound.Cut.SWING;
+                case FALCON->load?FenceSound.Cut.TURN:FenceSound.Cut.THRUST;
+                case MARSHAL->load?FenceSound.Cut.DRAW:FenceSound.Cut.RISE;
+            };
+            double pitch=switch(form.house()){case BASTION->.77;case CHAMPION->.91;case FALCON->1.17;case MARSHAL->1.03;};
+            if(form.move()==OathForm.CHECK)cue=load?FenceSound.Cut.GRIP:FenceSound.Cut.TURN;
+            FenceSound.at(level,knight.position().add(0,knight.getBbHeight()*.61,0),cue,true,load?.53:.71,pitch);
+            return;
+        }
         var sound=switch(form.house()){
             case CHAMPION -> load?SoundEvents.ARMOR_EQUIP_IRON.value():SoundEvents.PLAYER_ATTACK_SWEEP;
             case BASTION -> load?SoundEvents.SHIELD_BLOCK.value():SoundEvents.MACE_SMASH_GROUND;

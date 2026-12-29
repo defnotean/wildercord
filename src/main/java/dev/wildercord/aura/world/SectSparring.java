@@ -4,8 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -18,6 +16,7 @@ public final class SectSparring {
     private static final int FIRST=12,LAST=15;
     private SectMember peer;
     private FencingPass pass;
+    private long stepped=Long.MIN_VALUE;
     private int rounds,wins;
     private long lastCredit=Long.MIN_VALUE,next;
     private int contacts;
@@ -133,32 +132,28 @@ public final class SectSparring {
             leave(m,now);
             return false;
         }
-        if(lead && age>=0){
-            var beat=pass.cue(age);
-            if(beat!=null)punctuate(m,level,beat);
+        stepped=now;
+        // One report, after both roots have actually arrived. The actor
+        // that ticked first must not announce an interrupted crossing.
+        if(age>=0 && peer.sparring().stepped==now){
+            var front=lead?m:peer;
+            front.sparring().punctuate(front,level,age);
         }
         return true;
     }
 
-    private void punctuate(SectMember m,ServerLevel level,FencingPass.Beat beat){
+    private void punctuate(SectMember m,ServerLevel level,int age){
+        FenceSound.drill(level,m,peer,pass,age);
+        var beat=pass.cue(age);
+        if(beat==null)return;
         if(beat.cue()==FencingPass.Cue.CROSS){
-            var point=beat.meet();
-            Vec3 v=world(m.matchMark(),m.matchCode(),point.x(),point.y(),point.z());
             contacts++;
             peer.sparring().contacts++;
-            level.playSound(null,v.x,v.y,v.z,SoundEvents.CHAIN_HIT,SoundSource.NEUTRAL,
-                .32F,.94F+Math.min(.64F,(m.power()+peer.power())*.004F));
-            level.playSound(null,v.x,v.y,v.z,SoundEvents.TRIDENT_HIT,SoundSource.NEUTRAL,.24F,1.54F);
-        }else if(beat.cue()==FencingPass.Cue.MISS){
-            m.playSound(SoundEvents.PLAYER_ATTACK_SWEEP,.32F,1.33F);
-        }else if(beat.cue()==FencingPass.Cue.CHECK || beat.cue()==FencingPass.Cue.HEEL){
-            peer.playSound(SoundEvents.SHIELD_BLOCK.value(),.23F,1.18F);
         }else if(beat.cue()==FencingPass.Cue.YIELD){
             var yielding=pass.winner()==m.seat()?peer:m;
             var block=level.getBlockState(yielding.blockPosition().below());
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,block),
                 yielding.getX(),yielding.getY()+.08,yielding.getZ(),6,.17,.04,.17,.056);
-            yielding.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK,.19F,.97F);
         }
     }
 

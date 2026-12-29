@@ -7907,5 +7907,220 @@
         "attenuation_distance": 14
       }
     ]
+  },
+  "yard_tap": {
+    "subtitle": "subtitles.wildercord.yard_tap",
+    "sounds": [
+      {
+        "name": "wildercord:yard/tap_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "wildercord:yard/tap_2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_glance": {
+    "subtitle": "subtitles.wildercord.yard_glance",
+    "sounds": [
+      {
+        "name": "wildercord:yard/glance_1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "wildercord:yard/glance_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "yard_stop": {
+    "subtitle": "subtitles.wildercord.yard_stop",
+    "sounds": [
+      {
+        "name": "wildercord:yard/stop_1",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_bind": {
+    "subtitle": "subtitles.wildercord.yard_bind",
+    "sounds": [
+      {
+        "name": "wildercord:yard/bind_1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "wildercord:yard/bind_2",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_shield": {
+    "subtitle": "subtitles.wildercord.yard_shield",
+    "sounds": [
+      {
+        "name": "wildercord:yard/shield_1",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "yard_swing": {
+    "subtitle": "subtitles.wildercord.yard_swing",
+    "sounds": [
+      {
+        "name": "wildercord:yard/swing_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "wildercord:yard/swing_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "wildercord:yard/swing_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_cut": {
+    "subtitle": "subtitles.wildercord.yard_cut",
+    "sounds": [
+      {
+        "name": "wildercord:yard/cut_1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "wildercord:yard/cut_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "yard_thrust": {
+    "subtitle": "subtitles.wildercord.yard_thrust",
+    "sounds": [
+      {
+        "name": "wildercord:yard/thrust_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_rise": {
+    "subtitle": "subtitles.wildercord.yard_rise",
+    "sounds": [
+      {
+        "name": "wildercord:yard/rise_1",
+        "attenuation_distance": 13
+      },
+      {
+        "name": "wildercord:yard/rise_2",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "yard_turn": {
+    "subtitle": "subtitles.wildercord.yard_turn",
+    "sounds": [
+      {
+        "name": "wildercord:yard/turn_1",
+        "attenuation_distance": 7
+      },
+      {
+        "name": "wildercord:yard/turn_2",
+        "attenuation_distance": 7
+      }
+    ]
+  },
+  "yard_grip": {
+    "subtitle": "subtitles.wildercord.yard_grip",
+    "sounds": [
+      {
+        "name": "wildercord:yard/grip_1",
+        "attenuation_distance": 6
+      },
+      {
+        "name": "wildercord:yard/grip_2",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "yard_plates": {
+    "subtitle": "subtitles.wildercord.yard_plates",
+    "sounds": [
+      {
+        "name": "wildercord:yard/plates_1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "wildercord:yard/plates_2",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_plant": {
+    "subtitle": "subtitles.wildercord.yard_plant",
+    "sounds": [
+      {
+        "name": "wildercord:yard/plant_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "yard_pivot": {
+    "subtitle": "subtitles.wildercord.yard_pivot",
+    "sounds": [
+      {
+        "name": "wildercord:yard/pivot_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "yard_check": {
+    "subtitle": "subtitles.wildercord.yard_check",
+    "sounds": [
+      {
+        "name": "wildercord:yard/check_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_draw": {
+    "subtitle": "subtitles.wildercord.yard_draw",
+    "sounds": [
+      {
+        "name": "wildercord:yard/draw_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "yard_loose": {
+    "subtitle": "subtitles.wildercord.yard_loose",
+    "sounds": [
+      {
+        "name": "wildercord:yard/loose_1",
+        "attenuation_distance": 9
+      },
+      {
+        "name": "wildercord:yard/loose_2",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "yard_seat": {
+    "subtitle": "subtitles.wildercord.yard_seat",
+    "sounds": [
+      {
+        "name": "wildercord:yard/seat_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "yard_pressure": {
+    "subtitle": "subtitles.wildercord.yard_pressure",
+    "sounds": [
+      {
+        "name": "wildercord:yard/pressure_1",
+        "attenuation_distance": 13
+      }
+    ]
   }
 }

@@ -308,6 +308,10 @@ public final class AnimalDay extends Goal {
     static boolean closeEnoughToStep(double sq,double height,boolean ground,boolean sees){
         return ground && sees && sq>=0 && sq<=5.76 && abs(height)<=.65;
     }
+    static boolean landed(Action work,boolean grounded,boolean sameBlock){
+        if(!work.rest() && !work.food() && work!=DRINK)return true;
+        return grounded && (work==HUDDLE || sameBlock);
+    }
     private boolean lastStep(){
         if(!closeEnoughToStep(self.distanceToSqr(where),self.getY()-where.y,self.onGround() && !self.isInWater(),visual()) ||
                 work==FETCH && !self.hasLineOfSight(toy))return false;
@@ -344,6 +348,12 @@ public final class AnimalDay extends Goal {
                 }
                 return;
             }
+            // The approach to a shelf crosses the arrival radius while
+            // the cat is still in the air. Begin the whole rest on landing.
+            if(!landed(work,self.onGround(),self.blockPosition().equals(BlockPos.containing(where)))){
+                if(self.onGround())lastStep();
+                return;
+            }
             nav.stop();
             if(work==FETCH){
                 if(!carry()){done=true;return;}
@@ -354,7 +364,10 @@ public final class AnimalDay extends Goal {
             if(work==GREET && kind==Kindred.MOUNT && self instanceof AbstractHorse && nature(SOCIABILITY)>38)
                 self.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE,.4F,.91F+nature(PRIDE)*.002F);
         }
-        if(!visual() || !fixed && self.distanceToSqr(where)>pow(near+1.26,2)){done=true;return;}
+        if(!visual() || !fixed && self.distanceToSqr(where)>pow(near+1.26,2) ||
+                !landed(work,self.onGround(),self.blockPosition().equals(BlockPos.containing(where)))){
+            done=true;return;
+        }
         if(now-settled<length)return;
         done=true;
         if((work==DRINK || work==FORAGE || work.rest() && work!=HUDDLE) &&

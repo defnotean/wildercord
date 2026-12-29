@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 
 /** A visitor can invite one of the residents to take a walk or spar.
  * Only settled memories persist. Nothing here can hit a bystander,
@@ -258,18 +257,20 @@ public final class SectCompany {
         int t=(int)(now-turn);
         if(t==form.launch-5){
             overlay("now");
-            m.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(),.65F,1.68F);
+            FenceSound.at(level,m.position().add(0,1,0),FenceSound.Cut.GRIP,false,.44,1.11);
         }
         boolean key=guest.isShiftKeyDown();
         if(key && !crouched)respond(now);
         crouched=key;
-        if(t==form.launch)m.playSound(SoundEvents.PLAYER_ATTACK_SWEEP,.45F,1.26F);
+        if(t==form.launch)FenceSound.at(level,m.position().add(0,1,0),FenceSound.lesson(form.cut),false,.49,1.08);
         if(t==form.contact && parried){
-            level.playSound(null,m.getX(),m.getY()+1,m.getZ(),SoundEvents.TRIDENT_HIT,SoundSource.NEUTRAL,.39F,1.72F);
+            var hit=WeaponPath.meet(m,form.sweep(t,yaw,0,0),m.position(),guest);
+            if(hit!=null)FenceSound.at(level,hit.point(),FenceSound.Cut.GLANCE,false,.56,1.09);
         }
         if(!struck && !parried && form.dangerous(t) &&
                 WeaponPath.meet(m,form.sweep(t,yaw,0,0),m.position(),guest)!=null){
             struck=true;
+            FenceSound.at(level,guest.position().add(0,1,0),FenceSound.Cut.CHECK,false,.22,1.06);
             overlay("point");
         }
         if(t==form.finish+1){

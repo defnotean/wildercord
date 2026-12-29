@@ -104,6 +104,8 @@ def merged():
             kit[name] = {"part": part}
     from performance import add_sounds
     add_sounds(events, kit)
+    import yard_sounds
+    yard_sounds.add_sounds(events, kit)
     return json.dumps(events, indent=2) + "\n", json.dumps({"events": kit}, indent=2, sort_keys=True) + "\n"
 
 
@@ -131,6 +133,8 @@ def check():
     from performance import check as voice_check
     try:
         voice_check()
+        import yard_sounds
+        yard_sounds.check()
     except (OSError, ValueError, KeyError) as exc:
         problems.append(str(exc))
     for p in problems:

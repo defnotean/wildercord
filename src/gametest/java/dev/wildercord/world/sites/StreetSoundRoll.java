@@ -14,25 +14,25 @@ import net.minecraft.client.Screenshot;
 /** Native render target and an independent game-audio clock. Encode PNGs
  * off the render thread. Bound readbacks to eight pending frames so an
  * overloaded machine applies backpressure instead of exhausting memory. */
-final class StreetSoundRoll implements AutoCloseable {
+public final class StreetSoundRoll implements AutoCloseable {
     private final ExecutorService writers=Executors.newFixedThreadPool(3,Thread.ofPlatform()
         .name("Street proof ",0).daemon(true).factory());
     private final ArrayDeque<CompletableFuture<Void>> pending=new ArrayDeque<>();
     private final Path sound;
     private final net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client;
-    StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
+    public StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
         this.client=client;
         var c=System.getenv("ALSOFT_CONF");
         sound=c!=null && c.endsWith(".ini") && "wave".equals(System.getenv("ALSOFT_DRIVERS"))?
             Path.of(c.substring(0,c.length()-4)+".wav"):null;
     }
-    boolean enabled(){return sound!=null;}
+    public boolean enabled(){return sound!=null;}
     private long sample(){
         if(sound==null)return -1;
         try{return java.nio.file.Files.size(sound);}
         catch(java.io.IOException e){return -2;}
     }
-    void render(Minecraft mc,String name,String line){
+    public void render(Minecraft mc,String name,String line){
         if(!enabled())return;
         long clock=System.nanoTime(),bytes=sample();
         var delta=DeltaTracker.ONE;
@@ -55,7 +55,7 @@ final class StreetSoundRoll implements AutoCloseable {
         RenderSystem.executePendingTasks();
         System.out.println("SLEEVE frame "+name+" "+clock+" "+bytes+" "+line);
     }
-    void throttle(){
+    public void throttle(){
         while(pending.size()>=8 || !pending.isEmpty() && pending.getFirst().isDone())
             pending.removeFirst().orTimeout(13,java.util.concurrent.TimeUnit.SECONDS).join();
     }

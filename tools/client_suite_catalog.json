@@ -1697,6 +1697,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.PastureTest"]
   },
+  "steel-on-stone": {
+    "description": "Follow two real-time exchanges from different seats and measure the two pupils at every crossing.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.SteelOnStoneTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

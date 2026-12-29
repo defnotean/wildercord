@@ -16,8 +16,8 @@ import net.minecraft.world.phys.AABB;
 
 /** No staged entities or animation switches. Watch two real classes
  * on the platform, one game tick per frame for the first exchange. */
-public final class SparringTest extends BuildingGallery {
-    private final SectMember[] club=new SectMember[4];
+public class SparringTest extends BuildingGallery {
+    protected final SectMember[] club=new SectMember[4];
     private final int[] victories=new int[4],rounds=new int[4];
     private final HashSet<BlockPos> steps=new HashSet<>();
     private AABB ring;
@@ -44,13 +44,13 @@ public final class SparringTest extends BuildingGallery {
         collect();
     }
 
-    private int least(){
+    protected int least(){
         int result=Integer.MAX_VALUE;
         for(var actor:club)result=Math.min(result,actor.sparring().rounds());
         return result;
     }
 
-    private void pairs(){
+    protected void pairs(){
         for(int i=0;i<4;i+=2){
             var a=club[i];
             var b=club[i+1];
@@ -71,6 +71,10 @@ public final class SparringTest extends BuildingGallery {
     @Override protected void record(){
         var upper=new SchoolCourtPiece(BlockPos.ZERO,Direction.WEST,"starlit",-12);
         mount("spar",SchoolCourtPiece.campus(upper,-6),-6);
+        if(followAtSpeed()){
+            finish();
+            return;
+        }
         view("both",23.5,5.38,-3.8,23.5,3.2,5);
         view("side",14.27,3.78,3.75,20,3.57,5.45);
         boolean[] ready={false};
@@ -139,6 +143,12 @@ public final class SparringTest extends BuildingGallery {
             check(club[0].matchStart()==0 && club[1].matchStart()==0,"visitor ignored");
             club[1].speak(observer(),false,true);
         });
+        finish();
+    }
+
+    protected boolean followAtSpeed(){return false;}
+
+    private void finish(){
         time(6080);
         client.waitTicks(12);
         server(()->{
